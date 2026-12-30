@@ -1,7 +1,7 @@
-# TC · 0.9.6 nghề Sát Thủ (hệ Ám) · 13 US, 140 dòng AC
-Phiên bản: v1.00 · 2026-12-31 · (QC) Helen (QT-1) · thẻ K-251231-554 (S96-06) · Chờ QC lead duyệt (không tự duyệt TC mình viết). Chưa chạy test (chưa có mã): cột kết quả gần nhất = TBD, mọi TC "Chờ mã". Không sửa US / AC / SPEC / code / test.
+# TC · 0.9.6 nghề Sát Thủ (hệ Ám) · 13 US, 141 dòng AC
+Phiên bản: v1.01 · 2026-12-31 · (QC) Helen (QT-1) · thẻ K-251231-562 (đồng bộ US v1.03 + PD-639..647 + bảng số v1.01) · Chờ QC lead duyệt (không tự duyệt TC mình viết). Chưa chạy test (chưa có mã): cột kết quả gần nhất = TBD, mọi TC "Chờ mã". Không sửa US / AC / SPEC / code / test.
 
-Nguồn (đọc 31/12/2026, bản mới nhất): `Docs/product/US-096-SAT-THU.md` v1.00 (nhánh `origin/docs/us-093`, commit c9e60612 của Celine; chưa thấy v1.01 của Mia ở thời điểm đọc, khi có v1.01 thì QC đối chiếu bằng v1.01 của TC) · `Docs/product/SAT-THU-SKILL-NUMBERS.md` v1.00 (Kane, 31/12; mọi số [TẠM]) · mẫu TC: `Docs/qa/TC-093-D1.md` v1.02 trên `docs/tc-093`.
+Nguồn (đọc 31/12/2026, bản mới nhất): `Docs/product/US-096-SAT-THU.md` v1.03 (nhánh `origin/docs/us-093`, commit 892243f7) · `Docs/product/PO-DECISIONS.md` PD-639..647 · `Docs/product/SAT-THU-SKILL-NUMBERS.md` v1.01 (Kane c476d0a2; mọi số [TẠM]) · mẫu TC: `Docs/qa/TC-093-D1.md` v1.02 trên `docs/tc-093`.
 
 Quy ước: khổ **A** = 667×375, **B** = 932×430, **C** = 812×375 sa21 (`sa: { t: 0, r: 47, b: 21, l: 47 }`), "—" = không có giao diện (sim / dữ liệu / lệnh). Luật cứng (CLAUDE.md): không cuộn dọc, nút ≥ 44 px, icon trước chữ, `--sa-*`, giảm chuyển động, không PvP / chat chữ / hộp may rủi / streak, không chữ "giết". Loại: **vitest** (gồm lệnh máy, script quét), **e2e** (Playwright), **tay** (người soát: PO, Dom, bench Tester). Ưu tiên: **High** = luật cứng, golden, save, an toàn trẻ em, co-op, cơ chế lõi (tàng hình, aggro, đòn hiểm); **Medium** = chức năng thường; **Low** = chỉ dấu / ma trận icon. Cột "Mở": mã câu mở (mục 4) hoặc [tạm] mà TC phụ thuộc; số [tạm] nằm trong dữ liệu, TC so với dữ liệu, không cứng số khi US không cho số. Mọi TC đều ở trạng thái **TBD (Chờ mã S96-07…S96-13; PIC Tester sau khi có mã)**.
 
@@ -10,33 +10,33 @@ Quy ước: khổ **A** = 667×375, **B** = 932×430, **C** = 812×375 sa21 (`sa
 | US | Nội dung | AC | TC 1-1 | High | Medium | Low | Có câu mở | vitest | e2e | tay |
 |---|---|---|---|---|---|---|---|---|---|---|
 | US-096-1 | Nghề, chọn nghề | 13 | 13 | 10 | 3 | 0 | 4 | 8 | 5 | 0 |
-| US-096-2 | Tàng hình | 9 | 9 | 6 | 3 | 0 | 4 | 9 | 0 | 0 |
+| US-096-2 | Tàng hình | 9 | 9 | 6 | 3 | 0 | 1 | 9 | 0 | 0 |
 | US-096-3 | Aggro | 10 | 10 | 7 | 3 | 0 | 2 | 10 | 1 | 1 |
 | US-096-4 | Lướt sau lưng | 7 | 7 | 7 | 0 | 0 | 3 | 7 | 0 | 0 |
-| US-096-5 | Đòn hiểm | 8 | 8 | 6 | 2 | 0 | 2 | 8 | 1 | 0 |
-| US-096-6 | Hệ Ám + vòng khắc chế | 9 | 9 | 5 | 3 | 1 | 4 | 7 | 2 | 2 |
-| US-096-7 | 3 vũ khí | 12 | 12 | 8 | 4 | 0 | 5 | 11 | 0 | 1 |
-| US-096-8 | 10 chiêu | 17 | 17 | 12 | 5 | 0 | 12 | 17 | 3 | 0 |
-| US-096-9 | Bộ Bóng Đêm Sao | 9 | 9 | 6 | 3 | 0 | 4 | 9 | 2 | 1 |
+| US-096-5 | Đòn hiểm | 9 | 9 | 7 | 2 | 0 | 2 | 9 | 1 | 0 |
+| US-096-6 | Hệ Ám + vòng khắc chế | 9 | 9 | 5 | 3 | 1 | 1 | 7 | 2 | 2 |
+| US-096-7 | 3 vũ khí | 12 | 12 | 8 | 4 | 0 | 6 | 11 | 0 | 1 |
+| US-096-8 | 10 chiêu | 17 | 17 | 12 | 5 | 0 | 13 | 17 | 3 | 0 |
+| US-096-9 | Bộ Bóng Đêm Sao | 9 | 9 | 6 | 3 | 0 | 2 | 9 | 2 | 1 |
 | US-096-10 | Cây 16 nút | 16 | 16 | 13 | 3 | 0 | 4 | 13 | 7 | 0 |
-| US-096-11 | Co-op | 12 | 12 | 10 | 2 | 0 | 4 | 6 | 8 | 1 |
-| US-096-12 | HUD | 10 | 10 | 6 | 3 | 1 | 4 | 5 | 7 | 2 |
+| US-096-11 | Co-op | 12 | 12 | 10 | 2 | 0 | 2 | 6 | 8 | 1 |
+| US-096-12 | HUD | 10 | 10 | 6 | 3 | 1 | 3 | 5 | 7 | 2 |
 | US-096-13 | Điều kiện chung | 8 | 8 | 8 | 0 | 0 | 1 | 5 | 2 | 3 |
 | ma trận | AC-096-8-14 mở 30 ô (§2.1) | 0 (đã tính ở 8-14) | 30 | 6 | 24 | 0 | 30 | 30 | 0 | 0 |
-| X | TC chéo (§2.2) | 0 | 7 | 5 | 2 | 0 | 3 | 5 | 3 | 0 |
-| **Tổng** | | **140** | **177** | **115** | **60** | **2** | | | | |
+| X | TC chéo (§2.2) | 0 | 7 | 5 | 2 | 0 | 2 | 5 | 3 | 0 |
+| **Tổng** | | **141** | **178** | **116** | **60** | **2** | | | | |
 
-Truy vết AC → TC = **140 / 140 (100 %)**, mỗi dòng AC có đúng 1 TC cùng số (mục 3). Tổng **177 TC** = 140 TC 1-1 (TC-096-8-14 là TC tổng, mở thành 30 TC ma trận ô) + 30 TC ma trận + 7 TC chéo. Cột "Có câu mở" đếm TC có ghi mã câu mở hoặc số [tạm] ở cột Mở.
+Truy vết AC → TC = **141 / 141 (100 %)**, mỗi dòng AC có đúng 1 TC cùng số (mục 3). Tổng **178 TC** = 141 TC 1-1 (TC-096-8-14 là TC tổng, mở thành 30 TC ma trận ô) + 30 TC ma trận + 7 TC chéo. Cột "Có câu mở" đếm TC còn mã câu mở, số [tạm] hoặc đề xuất BA đang chờ ở cột Mở (TC chỉ dẫn PD đã chốt không đếm).
 
 ### 1.1 Phủ chiều kiểm yêu cầu → TC chính
 
 | Chiều kiểm | TC chính |
 |---|---|
-| Chọn nghề (thẻ, lưu, `saveVersion`, `cls2` tắt) | 1-1…1-13, X-1, X-3 |
+| Chọn nghề (thẻ, `SAVE_VERSION` 4 + migrate 3→4, `?cls2` ẩn / hiện) | 1-1…1-13, X-1, X-3 |
 | Tàng hình | 2-1…2-9, 12-1, 12-2, X-1 |
 | Aggro n=1 / n=2 / n=3 / boss | 3-1 (n=1), 3-3, 3-4 (n=2), 3-5, 3-4 (n=3), 3-6 + 3-8 (boss), 11-4, X-4, X-5 |
 | Lướt (3 ô, sau lưng, tường, tất định) | 4-1…4-7, 8-5, 8-7, 8-11 |
-| Đòn hiểm (biên 120°, không RNG, chí mạng, boss) | 5-1…5-8, X-4 |
+| Đòn hiểm (biên 120°, không RNG, chí mạng, boss, vùng Màn Đêm) | 5-1…5-9, X-4 |
 | Hệ Ám + vòng khắc chế | 6-1…6-9, 9-6 |
 | 3 vũ khí × 10 chiêu | 7-1…7-12, 8-1…8-17, ma trận 8-14-01…30 |
 | Bộ đồ | 9-1…9-9 |
@@ -62,18 +62,18 @@ Truy vết AC → TC = **140 / 140 (100 %)**, mỗi dòng AC có đúng 1 TC cù
 | TC | AC | Tiền điều kiện | Bước | Kết quả mong đợi (đo được) | Khổ | Loại | Ưu | Mở |
 |---|---|---|---|---|---|---|---|---|
 | TC-096-1-1 | AC-096-1-1 | Mã `release/0.9.6` có thẻ S96-07 | 1) `npx tsc --noEmit`. 2) vitest `src/content` (classes, classKit) | tsc 0 lỗi; mọi `Record<ClassId, …>` có khoá `assassin`; `classes.json` và `classKit.json` đều có lớp `assassin` (đếm = 1 mỗi tệp) | — | vitest | High | |
-| TC-096-1-2 | AC-096-1-2 | `cls2` tắt (mặc định), hồ sơ mới D-ACC0 | Mở màn đăng ký; đếm `.class-card`; chụp ảnh | Đúng **3** thẻ (Hộ vệ, Pháp sư, Xạ thủ), 0 thẻ chứa "Sát Thủ" hoặc "Sắp có"; ảnh so mẫu 0.9.5 = 0 % điểm ảnh lệch | A, B | e2e | High | Q-PO-2 |
-| TC-096-1-3 | AC-096-1-3 | `cls2` bật (cờ app) | Mở màn đăng ký; đọc thẻ thứ 4: DOM, `getComputedStyle` | **4** `.class-card`; thẻ 4: tên "Sát Thủ", phụ đề "Ninja Bóng Đêm"; icon 🌙🗡 đứng trước chữ trong DOM (chỉ số node icon < chỉ số node chữ); `--class-color` = `#4B3B8F`; không `disabled`, không "Sắp có" | A, B | e2e | High | |
+| TC-096-1-2 | AC-096-1-2 | Không có `?cls2` (mặc định), hồ sơ mới D-ACC0 | Mở màn đăng ký; đếm `.class-card`; chụp ảnh | Đúng **3** thẻ (Hộ vệ, Pháp sư, Xạ thủ), 0 thẻ chứa "Sát Thủ" hoặc "Sắp có"; ảnh so mẫu 0.9.5 = 0 % điểm ảnh lệch | A, B | e2e | High | PD-640 |
+| TC-096-1-3 | AC-096-1-3 | Có `?cls2` (cờ app) | Mở màn đăng ký; đọc thẻ thứ 4: DOM, `getComputedStyle` | **4** `.class-card`; thẻ 4: tên "Sát Thủ", phụ đề "Ninja Bóng Đêm"; icon 🌙🗡 đứng trước chữ trong DOM (chỉ số node icon < chỉ số node chữ); `--class-color` = `#4B3B8F`; không `disabled`, không "Sắp có" | A, B | e2e | High |  |
 | TC-096-1-4 | AC-096-1-4 | `cls2` bật; giới tính đang chọn = nữ | Bấm thẻ Sát Thủ; đọc `classId`, giới; nhập tên "Bơ" | `classId = assassin`; giới vẫn = nữ (không bị preset đổi); nút Chơi bật khi tên hợp lệ, tắt khi tên rỗng | A | e2e | Medium | |
 | TC-096-1-5 | AC-096-1-5 | `cls2` bật | Mở màn đăng ký ở 667×375, 932×430, 812×375 sa21; đo `scrollHeight` / `clientHeight`; đo `getBoundingClientRect` từng thẻ | `scrollHeight <= clientHeight` ở cả 3 khổ; 4/4 thẻ ≥ 44 × 44 px; thẻ không tràn vùng `--sa-b` 21 px | A, B, C | e2e | High | |
 | TC-096-1-6 | AC-096-1-6 | Chuỗi hiển thị thẻ Sát Thủ (tên, phụ đề, `aria-label`, mô tả) | Quét chuỗi bằng regex `/giết/i`; đếm từ mô tả | 0 khớp "giết"; mô tả ≤ 12 từ | — | vitest | High | |
-| TC-096-1-7 | AC-096-1-7 | Tạo 1 nhân vật mỗi nghề (4 nghề) | Lưu; đọc `saveVersion` từng bundle | Sát Thủ = `3`; Hộ vệ, Pháp sư, Xạ thủ = `2` (đúng 3/3 nghề cũ vẫn `2`) | — | vitest | High | |
-| TC-096-1-8 | AC-096-1-8 | Bản lưu D-OLD092 / 0.9.5 (3 nhân vật, `saveVersion 2`) | Mở bằng 0.9.6; so JSON trước / sau migrate 2→3 (deep-diff) | 3/3 nhân vật mở được; 0 khoá mất, 0 giá trị đổi (deep-diff rỗng) | — | vitest | High | |
-| TC-096-1-9 | AC-096-1-9 | Trình đọc giả lập `maxSaveVersion = 2`; bản lưu có 1 Sát Thủ (v3) + 2 nghề cũ (v2) | Đọc bản lưu; băm tệp trước / sau | Lỗi rõ "hãy cập nhật game" chỉ cho nhân vật Sát Thủ; 2 nghề cũ đọc được; băm bản lưu trước = sau (0 ghi đè) | — | vitest | High | |
+| TC-096-1-7 | AC-096-1-7 | Khoá lưu toàn cục `SAVE_VERSION` (`src/domain/records.ts`); ca (a) có nhân vật Sát Thủ (b) chỉ 3 nghề cũ | Ghi bản lưu bằng 0.9.6; đọc `SAVE_VERSION` và `saveVersion` từng bundle | `SAVE_VERSION` = 4 (từ 3); 2/2 ca: mọi bundle ghi `saveVersion = 4`, không theo từng nghề (Hộ vệ / Pháp sư / Xạ thủ cũng 4) | — | vitest | High |  |
+| TC-096-1-8 | AC-096-1-8 | Bản lưu `saveVersion 3` (D-OLD092 / 0.9.5, 3 nghề) và 1 bản `saveVersion 2` | Mở bằng 0.9.6; so JSON trước / sau migrate 3→4 (deep-diff, bỏ trường `saveVersion`); bản v2 đi qua chuỗi migrate tới 4 | Migrate 3→4 chạy (bước rỗng); 3/3 nhân vật mở được, 0 khoá mất, 0 giá trị đổi; bản v2 lên 4 không mất dữ liệu | — | vitest | High |  |
+| TC-096-1-9 | AC-096-1-9 | Trình đọc 0.9.5 giả lập (`maxSaveVersion = 3`); bản lưu `saveVersion 4` do 0.9.6 xuất (ca có và không có Sát Thủ) | Đọc bản lưu; băm tệp trước / sau | Lỗi rõ "hãy cập nhật game" cho cả bản lưu (2/2 ca); không nhập nửa chừng; băm trước = sau (0 ghi đè) | — | vitest | High |  |
 | TC-096-1-10 | AC-096-1-10 | `classKit.json` lớp `assassin` | Parse zod; quét `NaN` / âm; `git diff v0.9.5 -- <dữ liệu 3 nghề cũ>` | Đủ 9 trường như nghề cũ (`baseStats` hp/mana/atk/def, `growth`, `baseSpeed`, `manaRegen`, `hpRegenPct`, `cdr`, `crit`, `basicMul`); `lines` = 2 (Ám, Gió); 0 `NaN`, 0 giá trị âm; diff 3 nghề cũ = 0 dòng | — | vitest | High | G10 (số do Ben/Kane) |
 | TC-096-1-11 | AC-096-1-11 | Atlas Sát Thủ cho 2 giới | Chạy script quét bảng clip: đếm trạng thái × vũ khí × giới | 15 hình / giới = 30; 5 trạng thái (đứng, chạy, đánh, ngã, tàng hình mờ) × 3 vũ khí; thiếu = 0 | — | vitest (script) | Medium | S96-04 Dom |
 | TC-096-1-12 | AC-096-1-12 | Hình Sát Thủ trong ván, 2 giới | Chụp 667×375 và 932×430; so mẫu Dom | Viền không bị cắt (mọi cạnh nhân vật nằm trong khung); lệch ≤ 3 % điểm ảnh [tạm] | A, B | e2e (ảnh) | Medium | Q-Dom-1; ngưỡng 3 % [tạm] |
-| TC-096-1-13 | FC-096-1-13 | `cls2` tắt, và biến thể: máy cũ (hello không có `cls2`) | Nạp content; đếm lớp `assassin`, vũ khí, bộ đồ, cây Sát Thủ trong `app.content` | Cả 4 nhóm = 0 mục | — | vitest | High | |
+| TC-096-1-13 | FC-096-1-13 | Không `?cls2` và biến thể máy cũ (hello không có `cls2`) | Nạp content; đếm lớp `assassin`, vũ khí, bộ đồ, cây Sát Thủ trong `app.content`; đếm thẻ nghề và ghế Sát Thủ ở màn đăng ký / phòng | Dữ liệu `assassin` luôn được nạp: cả 4 nhóm ≥ 1 mục; cờ `?cls2` chỉ ẩn: 0 thẻ nghề Sát Thủ, 0 ghế chọn được nghề Sát Thủ | — | vitest | High | Quyết định Jarvis 562; FC-1-13 US v1.03 còn ghi "không nạp": đề xuất BA sửa FC |
 
 ### US-096-2 · Tàng hình (9 AC → 9 TC)
 
@@ -81,9 +81,9 @@ Truy vết AC → TC = **140 / 140 (100 %)**, mỗi dòng AC có đúng 1 TC cù
 |---|---|---|---|---|---|---|---|---|
 | TC-096-2-1 | AC-096-2-1 | Sát Thủ cấp ≥ 10, mana đầy, có Hóa Bóng ở ô chiêu; `time = T0` | Cast Hóa Bóng | `stealthUntil = T0 + 3000`; mana giảm đúng 14; hồi chiêu = 8000 ms bắt đầu ở T0 | — | vitest | High | số [tạm] |
 | TC-096-2-2 | AC-096-2-2 | Đang tàng hình, không đánh, không bị trúng | Chạy tick tới T0 + 2999 rồi T0 + 3000 | Ở 2999: `stealthUntil > time`; ở 3000: `stealthUntil <= time`, trạng thái tắt đúng tick đó (không trễ 1 tick) | — | vitest | High | |
-| TC-096-2-3 | AC-096-2-3 | Đang tàng hình, có quái cạnh | (a) đòn thường (b) 1 chiêu gây sát thương | Cả 2 ca: `stealthUntil = 0` ở tick ra đòn; đòn đó nhân ×2,5 (đòn hiểm) | — | vitest | High | Q-PO-1 |
-| TC-096-2-4 | AC-096-2-4 | Đang tàng hình | Sát Thủ nhận sát thương lần lượt từ (a) quái (b) boss (c) bẫy | 3/3 ca: `stealthUntil = 0` ngay tick bị trúng | — | vitest | High | Q-PO-1 |
-| TC-096-2-5 | AC-096-2-5 | Đang tàng hình; có Màn Đêm mở khoá | (a) cast Màn Đêm (b) di chuyển 2 s | Cả 2 ca: `stealthUntil` không đổi, vẫn tàng hình tới đủ 3000 ms | — | vitest | Medium | Q-PO-1 |
+| TC-096-2-3 | AC-096-2-3 | Đang tàng hình, có quái cạnh | (a) đòn thường (b) 1 chiêu gây sát thương | Cả 2 ca: `stealthUntil = 0` ở tick ra đòn; đòn đó nhân ×2,5 (đòn hiểm) | — | vitest | High | PD-639 |
+| TC-096-2-4 | AC-096-2-4 | Đang tàng hình | Sát Thủ nhận sát thương lần lượt từ (a) quái (b) boss (c) bẫy | 3/3 ca: `stealthUntil = 0` ngay tick bị trúng | — | vitest | High | PD-639 |
+| TC-096-2-5 | AC-096-2-5 | Đang tàng hình; có Màn Đêm mở khoá | (a) cast Màn Đêm (b) di chuyển 2 s | Cả 2 ca: `stealthUntil` không đổi, vẫn tàng hình tới đủ 3000 ms | — | vitest | Medium | PD-639 |
 | TC-096-2-6 | AC-096-2-6 | Đang tàng hình, Hóa Bóng đang hồi | Cast lại Hóa Bóng ở T0 + 1000 | Cast bị từ chối; `stealthUntil` giữ nguyên `T0 + 3000`; mana không giảm; hồi chiêu còn 7000 ms | — | vitest | Medium | |
 | TC-096-2-7 | AC-096-2-7 | Ván golden (3 nghề cũ) | `npx vitest run src/sim/golden`; chạy kèm test bit-parity | 35/35 đạt, bitparity 3/3; `stealthUntil` luôn 0 ở mọi tick; dòng RNG + vị trí quái giống từng bit 0.9.5 | — | vitest | High | |
 | TC-096-2-8 | AC-096-2-8 | `src/sim/skills.ts` behavior `stealth` | Quét mã: grep `Math.random`, `Date.now`; `node tools/check-boundaries.mjs` | 0 khớp; boundaries sạch; bộ đếm `rng` trước / sau cast bằng nhau | — | vitest | High | |
@@ -116,7 +116,7 @@ Truy vết AC → TC = **140 / 140 (100 %)**, mỗi dòng AC có đúng 1 TC cù
 | TC-096-4-6 | AC-096-4-6 | `dash` của 3 nghề cũ (không `behind`) | `npx vitest run src/sim/golden` | 35/35, bitparity 3/3; kết quả giống 0.9.5 | — | vitest | High | |
 | TC-096-4-7 | AC-096-4-7 | Mọi nhánh `behind` | Quét `Math.random`/`Date.now`; chạy cùng đầu vào 2 lần, so bit | 0 khớp; 2 lần chạy bằng nhau từng bit (hash trạng thái trùng) | — | vitest | High | |
 
-### US-096-5 · Đòn hiểm (8 AC → 8 TC)
+### US-096-5 · Đòn hiểm (9 AC → 9 TC)
 
 | TC | AC | Tiền điều kiện | Bước | Kết quả mong đợi (đo được) | Khổ | Loại | Ưu | Mở |
 |---|---|---|---|---|---|---|---|---|
@@ -128,20 +128,21 @@ Truy vết AC → TC = **140 / 140 (100 %)**, mỗi dòng AC có đúng 1 TC cù
 | TC-096-5-6 | AC-096-5-6 | (a) tinh anh (b) boss; Sát Thủ sau lưng | Đánh thường | Cả 2 ca ×2,5 | — | vitest | Medium | G3 |
 | TC-096-5-7 | AC-096-5-7 | Đòn hiểm trúng quái trong ván | Chụp ảnh; đếm sao vàng; quét chuỗi `/giết/i`; đo quái bị đánh văng | 1 sao vàng xuất hiện; quái bị đánh văng (vị trí đổi > 0 như nghề khác); 0 "giết", 0 vệt máu | A, B | e2e (ảnh) + vitest | Medium | |
 | TC-096-5-8 | AC-096-5-8 | Hero Hộ vệ / Pháp sư / Xạ thủ trúng quái từ sau lưng | Tính sát thương; golden | Hệ số 1 (3/3 nghề); golden 35/35 không đổi | — | vitest | High | |
+| TC-096-5-9 | AC-096-5-9 | Sát Thủ đứng trong vùng Màn Đêm (không tàng hình); quái nhìn +x | Đánh trúng quái lần lượt (a) từ trước (0°) (b) góc 120° (c) góc 121° (sau lưng); ghi sát thương | (a) và (b): hệ số 1, không `backstabMul`; (c): ×2,5; Màn Đêm không tự cho ×2,5 mọi hướng (khác tàng hình thật, AC-5-2) | — | vitest | High | PD-646 |
 
 ### US-096-6 · Hệ Ám + vòng khắc chế (9 AC → 9 TC)
 
 | TC | AC | Tiền điều kiện | Bước | Kết quả mong đợi (đo được) | Khổ | Loại | Ưu | Mở |
 |---|---|---|---|---|---|---|---|---|
 | TC-096-6-1 | AC-096-6-1 | `combat.elements` trong dữ liệu | Quét | Có `Ám`; vòng phụ đúng thứ tự Gió → Độc dược → Sinh Vật → Ám → Sét → Gió (6 cạnh); mạnh = 1,25; yếu = 0,8; không hệ = 1 | — | vitest | High | Q-Ben-5; hệ số [tạm] |
-| TC-096-6-2 | AC-096-6-2 | `elements` bật; quái thử hệ Sét | Chiêu Ám đánh quái; so với quái không hệ | Sát thương = ×1,25 so với không hệ | — | vitest | High | quái thử (G7) |
+| TC-096-6-2 | AC-096-6-2 | `elements` bật; quái thử hệ Sét | Chiêu Ám đánh quái; so với quái không hệ | Sát thương = ×1,25 so với không hệ | — | vitest | High | quái thử (PD-641) |
 | TC-096-6-3 | AC-096-6-3 | `elements` bật; quái thử hệ Sinh Vật | Chiêu Ám đánh quái | ×0,8 | — | vitest | High | |
 | TC-096-6-4 | AC-096-6-4 | `elements` bật; quái hệ Kim, hệ Lửa, và không hệ | Chiêu Ám đánh 3 quái | 3/3 ca ×1 | — | vitest | Medium | |
 | TC-096-6-5 | AC-096-6-5 | 10 chiêu Sát Thủ | Quét `element` mỗi chiêu | 5 chiêu dòng Ám có `element = Ám`; 5 chiêu dòng Gió có `element = Gió`; 10/10 có hệ | — | vitest | High | |
 | TC-096-6-6 | AC-096-6-6 | `elements` tắt; 3 nghề cũ | Chạy sim + golden; đếm lần đọc `element`, lần rút RNG | 0 lần đọc `element`; RNG không thêm; sát thương giống 0.9.5 từng bit; golden 35/35 | — | vitest | High | |
-| TC-096-6-7 | AC-096-6-7 | `elements` bật; quái thử hệ Sét và hệ Sinh Vật | Mở bảng chiêu; chụp ảnh ô chiêu Ám | Chiêu "mạnh với" sáng viền + dấu ▲; "yếu với" mờ + dấu ▽; 0 chữ, 0 số trên ô | A, B | e2e (ảnh) | Medium | quái thử |
+| TC-096-6-7 | AC-096-6-7 | `elements` bật; quái thử hệ Sét và hệ Sinh Vật | Mở bảng chiêu; chụp ảnh ô chiêu Ám | Chiêu "mạnh với" sáng viền + dấu ▲; "yếu với" mờ + dấu ▽; 0 chữ, 0 số trên ô | A, B | e2e (ảnh) | Medium | quái thử (PD-641) |
 | TC-096-6-8 | AC-096-6-8 | Cast chiêu Ám; bật giảm chuyển động | Chụp khung hiệu ứng; đo màu; đo tần số nhấp nháy | Màu chủ đạo `#1B1F3B` + viền `#B9A7FF`; 0 vết nứt tím phát sáng; nhấp nháy = 0 khi giảm chuyển động; Dom soát | A, B | e2e (ảnh) + tay (Dom) | Medium | |
-| TC-096-6-9 | AC-096-6-9 | Bản phát hành 0.9.6 | Quét `enemies.json` đếm quái có `element`; đọc báo cáo phát hành | Nếu đếm = 0: báo cáo có dòng "vòng khắc chế chưa hiện trong ván"; test 6-2 và 6-3 dùng quái thử | — | vitest + tay (PO) | Low | Q-PO-3 |
+| TC-096-6-9 | AC-096-6-9 | Bản phát hành 0.9.6 | Quét `enemies.json` đếm quái có `element`; đọc báo cáo phát hành | Nếu đếm = 0: báo cáo có dòng "vòng khắc chế chưa hiện trong ván"; test 6-2 và 6-3 dùng quái thử | — | vitest + tay (PO) | Low | PD-641 |
 
 ### US-096-7 · Ba vũ khí Sát Thủ (12 AC → 12 TC)
 
@@ -155,7 +156,7 @@ Truy vết AC → TC = **140 / 140 (100 %)**, mỗi dòng AC có đúng 1 TC cù
 | TC-096-7-6 | AC-096-7-6 | Phi tiêu trúng quái 1; (a) có quái 2 trong tầm (b) không có quái 2 | Đánh thường | (a) nảy đúng 1 lần sang quái gần nhất khác, không nảy lần 2; (b) tan bóng, 0 lần nảy | — | vitest | High | |
 | TC-096-7-7 | AC-096-7-7 | Móng Vuốt Bóng; quái ở -60° / 0° / +60° / +61° và 180° | Đánh thường; đo khoảng giữa 2 đòn; so 2 vũ khí kia | Trúng quái ở −60°…+60°, không trúng ở 61° và 180° (cung 120°); khoảng giữa 2 đòn > cả Song Đoản Đao và Phi Tiêu Bóng | — | vitest | High | |
 | TC-096-7-8 | AC-096-7-8 | Móng Vuốt Bóng; 4 quái quanh bé | Đánh liên tiếp 9 đòn; rồi đổi vũ khí giữa chừng; rồi ngã sau đòn 2 | Đòn 3, 6, 9 = "xé bóng" đánh vùng (bán kính = dữ liệu), đòn 1, 2, 4, 5, 7, 8 = thường; bộ đếm về 0 khi đổi vũ khí và khi ngã | — | vitest | High | |
-| TC-096-7-9 | AC-096-7-9 | `cls2` tắt; phòng có máy cũ | Đổi / rơi / nạp vũ khí; mở Balo; bắt tin `start` | 3 vũ khí: 0 rơi, 0 nạp, 0 trong Balo; 0 tin `start` chứa vũ khí lạ | — | vitest (`src/net`) | High | |
+| TC-096-7-9 | AC-096-7-9 | `cls2` tắt; phòng có máy cũ | Đổi / rơi / nạp vũ khí; mở Balo; bắt tin `start` | 3 vũ khí: 0 rơi, 0 vào ván, 0 trong Balo; 0 tin `start` chứa vũ khí lạ | — | vitest (`src/net`) | High | Quyết định Jarvis 562 (dữ liệu luôn nạp): "nạp" hiểu là vào ván; đề xuất BA sửa AC-7-9 |
 | TC-096-7-10 | AC-096-7-10 | n=1, cấp ≥ 10; Hóa Bóng ở ô chiêu | Cầm Song Đoản Đao → cast; đổi Phi Tiêu Bóng → cast; đổi Móng Vuốt Bóng → cast | 3 lần cast cho 3 dạng khác nhau: a để lại bóng, b bóng ném phi tiêu, c bóng cào; dạng đổi ngay ở cast kế tiếp | — | vitest | Medium | Q-Ben-1 |
 | TC-096-7-11 | AC-096-7-11 | Ma trận icon | Chạy script quét | 3/3 icon vũ khí có (thiếu = 0); không còn emoji [tạm] khi tới cổng 13-8 | — | vitest (script) | Medium | S96-05 |
 | TC-096-7-12 | FC-096-7-12 | Hình + hiệu ứng 3 vũ khí | Quét hiệu ứng (không đích bé khác, không máu); xem ảnh | 0 hiệu ứng lên bé khác; 0 máu; màu Ám; Móng Vuốt "ngầu như mèo đen", không dễ thương (PO + Dom ký) | A, B | tay (PO, Dom) | Medium | |
@@ -165,71 +166,71 @@ Truy vết AC → TC = **140 / 140 (100 %)**, mỗi dòng AC có đúng 1 TC cù
 | TC | AC | Tiền điều kiện | Bước | Kết quả mong đợi (đo được) | Khổ | Loại | Ưu | Mở |
 |---|---|---|---|---|---|---|---|---|
 | TC-096-8-1 | AC-096-8-1 | `classKit.json` lớp `assassin` | Quét | Đúng 10 chiêu kho: 5 Ám + 5 Gió, mốc 10 / 20 / 30 / 40 / 50 mỗi dòng 1; `unlock` = `kit_10`…`kit_50`; tên, icon, mana, hồi chiêu khớp bảng US-096-8 (10/10) | — | vitest | High | mana, hồi chiêu [tạm] |
-| TC-096-8-2 | AC-096-8-2 | `weaponSkills` Sát Thủ | Quét: đếm ô; mana, hồi chiêu, tầm mỗi ô | 30 ô (10 × 3); mana > 0, hồi chiêu > 0 mọi ô; tầm > 0 ở ô có tầm đánh (Hóa Bóng, Màn Đêm không có tầm đánh: ghi "—" theo `SAT-THU-SKILL-NUMBERS`); ô trống = 0 | — | vitest | High | Q-Kane-1, Q-Ben-4 |
+| TC-096-8-2 | AC-096-8-2 | `weaponSkills` Sát Thủ | Quét: đếm ô; mana, hồi chiêu, tầm mỗi ô | 30 ô (10 × 3); mana > 0, hồi chiêu > 0 mọi ô; tầm > 0 ở ô có tầm đánh (Hóa Bóng, Màn Đêm không có tầm đánh: ghi "—" theo `SAT-THU-SKILL-NUMBERS`); ô trống = 0 | — | vitest | High | Q-Ben-4; số Kane v1.01 [TẠM] |
 | TC-096-8-3 | AC-096-8-3 | Sát Thủ cấp 9, 10, 29, 30, 49, 50 | Mở bảng chiêu; thử gán vào 3 ô theo thứ tự tuỳ ý | Chiêu mốc N mở đúng ở cấp N (9 → khoá 🔒, 10 → mở); chiêu chưa mở không gán được; gán tự do 3 ô như 3 nghề cũ | A, B | vitest + e2e | High | |
 | TC-096-8-4 | AC-096-8-4 | Hóa Bóng ở 3 dạng | Cast dạng a, b, c | 3/3 tàng hình 3000 ms (AC-096-2-1); a để lại 1 bóng, b bóng ném phi tiêu, c bóng cào vùng; không ném lỗi | — | vitest | High | Q-Ben-1 |
-| TC-096-8-5 | AC-096-8-5 | Lướt Gió ở 3 dạng | Cast a, b, c | 3/3 lướt 3 ô; a 2 nhát; b ném 2 phi tiêu khi lướt; c vệt vùng | — | vitest | High | Q-Kane-1 (b/c) |
-| TC-096-8-6 | AC-096-8-6 | Nhát Sau Lưng ở 3 dạng; quái nhìn +x | Cast a, b, c | 3/3 lướt ra sau quái, ×2,5; a nối thêm 1 nhát; b ném sau lưng; c xé vùng nhỏ | — | vitest | High | Q-Kane-1 |
-| TC-096-8-7 | AC-096-8-7 | Lướt Chẻ Đôi | Cast; đếm lần lướt; đọc mana, hồi chiêu | 2 lần lướt liền, mỗi lần 3 ô; mana 18; hồi chiêu 6000 ms | — | vitest | Medium | số [tạm] (Kane: dạng a mỗi lần 4,8 ô tổng) |
+| TC-096-8-5 | AC-096-8-5 | Lướt Gió ở 3 dạng | Cast a, b, c | 3/3 lướt 3 ô; a 2 nhát; b ném 2 phi tiêu khi lướt; c vệt vùng | — | vitest | High | số Kane v1.01 [TẠM] |
+| TC-096-8-6 | AC-096-8-6 | Nhát Sau Lưng ở 3 dạng; quái nhìn +x | Cast a, b, c | 3/3 lướt ra sau quái, ×2,5; a nối thêm 1 nhát; b ném sau lưng; c xé vùng nhỏ | — | vitest | High | số Kane v1.01 [TẠM] |
+| TC-096-8-7 | AC-096-8-7 | Lướt Chẻ Đôi | Cast; đếm lần lướt; đọc mana, hồi chiêu | Theo dữ liệu bảng số v1.01 (không cứng số): `repeat` 2 × 2,4 ô (tổng 4,8); mana 18; hồi chiêu 6000 ms | — | vitest | Medium | AC-8-7 ghi "mỗi lần 3 ô", lệch bảng số v1.01 (2,4 ô): đề xuất BA sửa AC; TC theo dữ liệu [TẠM] |
 | TC-096-8-8 | AC-096-8-8 | Bóng Đánh Theo; 3 quái | Cast; để Sát Thủ chạy 6 s; đo bóng, mục tiêu quái, công sát thương | Bóng theo Sát Thủ và đánh trong 6000 ms rồi tan; a 3 nhát / b ném / c cào; 0 quái chọn bóng làm mục tiêu; sát thương ghi công cho Sát Thủ (id nguồn = Sát Thủ) | — | vitest | High | Q-Ben-1 |
-| TC-096-8-9 | AC-096-8-9 | Lốc Dao; quái ở 2 và 4 ô cách tâm | Cast; đo khoảng cách tới tâm trước / sau | Khoảng cách sau < trước với mọi quái trong tầm; quái ngoài tầm không đổi; lực kéo = dữ liệu; a nhanh / b tia xa / c vùng lớn | — | vitest | Medium | Q-Ben-4 (lực kéo) |
-| TC-096-8-10 | AC-096-8-10 | Màn Đêm; bé trong vùng, rồi ra khỏi vùng; có bẫy trong vùng | Cast; để quái đuổi; bé đánh trong vùng; rời vùng; chờ 5 s | Vùng sống 5000 ms; bé trong vùng ra khỏi pool và KHÔNG hết ẩn khi đánh; ra khỏi vùng → trở lại pool; đường đi và bẫy không bị che; a nhỏ / b xa / c rộng | A, B | vitest + e2e | High | G4, Q-PO-6 |
-| TC-096-8-11 | AC-096-8-11 | Lướt Liên Hoàn; 4 quái thẳng hàng | Cast dạng a, b, c | Lướt qua đúng 3 quái, quái thứ 4 không bị lướt qua; 3/3 dạng | — | vitest | Medium | |
-| TC-096-8-12 | AC-096-8-12 | Phân Thân Bóng; quái trong tầm | Cast; đo mục tiêu quái từng tick; đợi 4 s; đo choáng | 2 bóng giả; quái trong tầm chọn bóng thay Sát Thủ; hết 4000 ms bóng nổ choáng (thời gian = dữ liệu); a chém / b ném / c cào | — | vitest | High | Q-Ben-1, Q-Ben-4 (choáng) |
+| TC-096-8-9 | AC-096-8-9 | Lốc Dao; quái ở 2 và 4 ô cách tâm | Cast; đo khoảng cách tới tâm trước / sau | Khoảng cách sau < trước với mọi quái trong tầm; quái ngoài tầm không đổi; lực kéo `pull` 160 px/s (a, c), nhịp 250 ms, không kéo quá tâm; boss và quái cầm khiên không bị kéo; dạng b không kéo; a nhanh / b tia xa / c vùng lớn | — | vitest | Medium | Q-Ben-4; `pull` 160 và 250 ms theo Kane v1.01 [TẠM] |
+| TC-096-8-10 | AC-096-8-10 | Màn Đêm; bé trong vùng, rồi ra khỏi vùng; có bẫy trong vùng | Cast; để quái đuổi; bé đánh trong vùng; rời vùng; chờ 5 s | Vùng sống 5000 ms; bé trong vùng ra khỏi pool và KHÔNG hết ẩn khi đánh; ra khỏi vùng → trở lại pool; đường đi và bẫy không bị che; a nhỏ / b xa / c rộng | A, B | vitest + e2e | High | PD-644 |
+| TC-096-8-11 | AC-096-8-11 | Lướt Liên Hoàn; 4 quái thẳng hàng | Cast dạng a, b, c | Theo dữ liệu bảng số v1.01 (không cứng số): `repeat` 3 × 2 ô (tổng 6); lướt qua đúng 3 quái, quái thứ 4 không bị lướt qua; 3/3 dạng | — | vitest | Medium | Quyết định Jarvis 562 (gọi là "AC-8-7 Lướt Liên Hoàn", trong US là AC-8-11); số Kane v1.01 [TẠM] |
+| TC-096-8-12 | AC-096-8-12 | Phân Thân Bóng; quái trong tầm | Cast; đo mục tiêu quái từng tick; đợi 4 s; đo choáng | 2 bóng (`count 2`) cách nhau 3 ô, chỉ là hình (không phải thực thể); quái trong tầm KHÔNG chọn bóng làm mục tiêu (0 tick `target` = bóng; vẫn chọn theo luật thường); hết 4000 ms bóng nổ choáng quái trong tầm (a 1000 / b 800 / c 1000 ms = dữ liệu); a chém / b ném 2 phi tiêu mỗi bóng / c nổ rộng 192 | — | vitest | High | Q-Ben-4 (choáng); bóng chỉ là hình (TECH §7.3, Jarvis 562) |
 | TC-096-8-13 | AC-096-8-13 | Bão Dao | Cast a, b, c; đếm đợt | 4 đợt dao gió, vùng 3 ô (bán kính theo dữ liệu); 3/3 dạng | — | vitest | Medium | |
-| TC-096-8-14 | AC-096-8-14 | 10 chiêu × 3 vũ khí | Chạy test dữ liệu 30 ca (xem §2.1: 30 TC) | 30/30 ca không ném lỗi, có hiệu ứng, trừ đúng mana, hồi đúng chiêu | — | vitest | High | Q-Kane-1 |
+| TC-096-8-14 | AC-096-8-14 | 10 chiêu × 3 vũ khí | Chạy test dữ liệu 30 ca (xem §2.1: 30 TC) | 30/30 ca không ném lỗi, có hiệu ứng, trừ đúng mana, hồi đúng chiêu | — | vitest | High | số Kane v1.01 [TẠM] |
 | TC-096-8-15 | AC-096-8-15 | Icon 10 chiêu | Script quét; đo nút chiêu ở 667×375 | 10/10 icon (thiếu = 0); nút chiêu ≥ 44 px | A | vitest (script) + e2e | Medium | S96-05 |
-| TC-096-8-16 | AC-096-8-16 | `cls2` tắt | Quét kho chiêu | 10 chiêu Sát Thủ 0 nạp; kho 3 nghề cũ = 35 chiêu, giống 0.9.5 | — | vitest | High | |
+| TC-096-8-16 | AC-096-8-16 | `cls2` tắt | Quét kho chiêu | 10 chiêu Sát Thủ 0 vào kho chơi được; kho 3 nghề cũ = 35 chiêu, giống 0.9.5 | — | vitest | High | Quyết định Jarvis 562; đề xuất BA sửa AC-8-16 ("0 nạp") |
 | TC-096-8-17 | FC-096-8-17 | Mọi chiêu | Quét sát thương lên bé khác; quét `/giết/i` tên + mô tả | 0 chiêu gây sát thương lên bé; 0 "giết" | — | vitest | High | |
 
-#### 2.1 Ma trận 30 TC cho AC-096-8-14 (10 chiêu × 3 vũ khí; số từ `SAT-THU-SKILL-NUMBERS.md` v1.00, mọi số [TẠM])
+#### 2.1 Ma trận 30 TC cho AC-096-8-14 (10 chiêu × 3 vũ khí; số từ `SAT-THU-SKILL-NUMBERS.md` v1.01, mọi số [TẠM])
 
-Mỗi dòng: Tiền điều kiện = Sát Thủ cấp ≥ mốc, mana đầy, đúng vũ khí, 1–3 quái trong tầm. Bước = cast 1 lần. Kết quả mong đợi = không ném lỗi + có hiệu ứng (≥ 1 thực thể hiệu ứng) + mana trừ đúng cột 💧 + hồi chiêu = cột ⏱ (đo ở tick cast). Loại = vitest, Khổ = — , Mở = Q-Kane-1 (số b/c), Q-Ben-1 (bóng) nếu có "bóng".
+Mỗi dòng: Tiền điều kiện = Sát Thủ cấp ≥ mốc, mana đầy, đúng vũ khí, 1–3 quái trong tầm. Bước = cast 1 lần. Kết quả mong đợi = không ném lỗi + có hiệu ứng (≥ 1 thực thể hiệu ứng) + mana trừ đúng cột 💧 + hồi chiêu = cột ⏱ (đo ở tick cast). Loại = vitest, Khổ = — , Mở = "số Kane v1.01 [TẠM]" (Q-Kane-1 đã trả lời), thêm Q-Ben-1 (bóng) / Q-Ben-4 nếu có.
 
 | TC | Mốc · chiêu · vũ khí | 💧 | ⏱ | Tầm (ô) | Hiệu ứng riêng cần thấy | Ưu | Mở |
 |---|---|---|---|---|---|---|---|
-| TC-096-8-14-01 | 10 · Hóa Bóng 🌙👤 · a · Song Đoản Đao | 14 | 8 s (8000) | — | để lại 1 bóng nhử đứng cạnh 1,5 s; không sát thương; sát thương tổng — | High | Q-Kane-1, Q-Ben-1 |
-| TC-096-8-14-02 | 10 · Hóa Bóng 🌙👤 · b · Phi Tiêu Bóng | 16 | 8 s (8000) | 7 | bóng ném 2 phi tiêu × 0,9 (`count` 2); sát thương tổng 1,8 | High | Q-Kane-1, Q-Ben-1 |
-| TC-096-8-14-03 | 10 · Hóa Bóng 🌙👤 · c · Móng Vuốt Bóng | 16 | 8,8 s (8800) | 2,25 | bóng cào 1 lần vùng bán kính 144 (2,25 ô) × 1,8; sát thương tổng 1,8 | High | Q-Kane-1, Q-Ben-1 |
-| TC-096-8-14-04 | 10 · Lướt Gió 💨🗡 · a · Song Đoản Đao | 14 | 4 s (4000) | 3,0 | 2 nhát × 1,0 trên đường lướt; sát thương tổng 2,0 | High | Q-Kane-1 |
-| TC-096-8-14-05 | 10 · Lướt Gió 💨🗡 · b · Phi Tiêu Bóng | 16 | 4,4 s (4400) | 7 | ném 2 phi tiêu × 0,95 khi lướt (`count` 2), tầm ném 7 ô; sát thương tổng 1,9 | High | Q-Kane-1 |
-| TC-096-8-14-06 | 10 · Lướt Gió 💨🗡 · c · Móng Vuốt Bóng | 16 | 4,6 s (4600) | 3,0 | vệt vùng dọc đường lướt bán kính 128 × 1,8 (đánh mọi quái trong vệt); sát thương tổng 1,8 | High | Q-Kane-1 |
-| TC-096-8-14-07 | 20 · Nhát Sau Lưng 🌙🗡 · a · Song Đoản Đao | 18 | 6 s (6000) | 3,0 | lướt 3 ô; nhát sau lưng 1,2 × 2,5 = 3,0 + nối thêm 1 nhát 0,3; sát thương tổng 3,3 | Medium | Q-Kane-1 |
-| TC-096-8-14-08 | 20 · Nhát Sau Lưng 🌙🗡 · b · Phi Tiêu Bóng | 20 | 6,6 s (6600) | 8 | lướt 2 ô ra sau rồi ném 2 phi tiêu: 2 × 0,6 × 2,5 = 3,0; tầm ném 8 ô; sát thương tổng 3,0 | Medium | Q-Kane-1 |
-| TC-096-8-14-09 | 20 · Nhát Sau Lưng 🌙🗡 · c · Móng Vuốt Bóng | 20 | 6,8 s (6800) | 2,5 | lướt 2,5 ô; xé vùng nhỏ bán kính 112 (1,75 ô): 1,12 × 2,5 = 2,8, đánh mọi quái trong vùng; sát thương tổng 2,8 | Medium | Q-Kane-1 |
-| TC-096-8-14-10 | 20 · Lướt Chẻ Đôi 💨🗡 · a · Song Đoản Đao | 18 | 6 s (6000) | 4,8 | mỗi lần lướt chém 1 nhát × 1,0; sát thương tổng 2,0 | Medium | Q-Kane-1 |
-| TC-096-8-14-11 | 20 · Lướt Chẻ Đôi 💨🗡 · b · Phi Tiêu Bóng | 20 | 6,6 s (6600) | 8 | mỗi lần lướt ném 1 phi tiêu × 1,1; tầm ném 8 ô; sát thương tổng 2,2 | Medium | Q-Kane-1 |
-| TC-096-8-14-12 | 20 · Lướt Chẻ Đôi 💨🗡 · c · Móng Vuốt Bóng | 20 | 6,8 s (6800) | 4,8 | mỗi lần lướt để vệt vùng bán kính 96 × 1,2; sát thương tổng 2,4 | Medium | Q-Kane-1 |
-| TC-096-8-14-13 | 30 · Bóng Đánh Theo 🌙👥 · a · Song Đoản Đao | 24 | 10 s (10000) | 1,5 | bóng chém 3 nhát × 0,8, tầm 1,5 ô; sát thương tổng 2,4 | Medium | Q-Kane-1, Q-Ben-1 |
-| TC-096-8-14-14 | 30 · Bóng Đánh Theo 🌙👥 · b · Phi Tiêu Bóng | 26 | 10,5 s (10500) | 6,0 | bóng ném 3 phi tiêu × 0,9, tầm 6 ô; sát thương tổng 2,7 | Medium | Q-Kane-1, Q-Ben-1 |
-| TC-096-8-14-15 | 30 · Bóng Đánh Theo 🌙👥 · c · Móng Vuốt Bóng | 26 | 10,8 s (10800) | 2,0 | bóng cào 3 lần vùng bán kính 128 (2 ô) × 0,9; sát thương tổng 2,7 | Medium | Q-Kane-1, Q-Ben-1 |
-| TC-096-8-14-16 | 30 · Lốc Dao 💨🌀 · a · Song Đoản Đao | 24 | 9 s (9000) | 1,5 | 4 vòng × 0,7, bán kính 96 (1,5 ô), nhanh; sát thương tổng 2,8 | Medium | Q-Kane-1, Q-Ben-4 |
-| TC-096-8-14-17 | 30 · Lốc Dao 💨🌀 · b · Phi Tiêu Bóng | 26 | 9,5 s (9500) | 6,0 | 3 tia dao ra xa × 0,9, tầm 6 ô; sát thương tổng 2,7 | Medium | Q-Kane-1, Q-Ben-4 |
-| TC-096-8-14-18 | 30 · Lốc Dao 💨🌀 · c · Móng Vuốt Bóng | 26 | 10 s (10000) | 3,0 | 2 vòng × 1,4, bán kính 192 (3 ô), vùng lớn; sát thương tổng 2,8 | Medium | Q-Kane-1, Q-Ben-4 |
-| TC-096-8-14-19 | 40 · Màn Đêm 🌙⭕ · a · Song Đoản Đao | 34 | 14 s (14000) | — | vùng nhỏ bán kính 128 (2 ô) quanh người; sát thương tổng — | Medium | Q-Kane-1 |
-| TC-096-8-14-20 | 40 · Màn Đêm 🌙⭕ · b · Phi Tiêu Bóng | 36 | 14 s (14000) | — | đặt vùng cách người 6 ô, bán kính 128 (2 ô); sát thương tổng — | Medium | Q-Kane-1 |
-| TC-096-8-14-21 | 40 · Màn Đêm 🌙⭕ · c · Móng Vuốt Bóng | 36 | 15 s (15000) | — | vùng rộng bán kính 224 (3,5 ô) quanh người; sát thương tổng — | Medium | Q-Kane-1 |
-| TC-096-8-14-22 | 40 · Lướt Liên Hoàn 💨🔗 · a · Song Đoản Đao | 34 | 14 s (14000) | 6,0 | mỗi lần lướt chém × 1,3; sát thương tổng 3,9 | Medium | Q-Kane-1 |
-| TC-096-8-14-23 | 40 · Lướt Liên Hoàn 💨🔗 · b · Phi Tiêu Bóng | 36 | 14,5 s (14500) | 8 | mỗi lần lướt ném 1 phi tiêu × 1,2; tầm ném 8 ô; sát thương tổng 3,6 | Medium | Q-Kane-1 |
-| TC-096-8-14-24 | 40 · Lướt Liên Hoàn 💨🔗 · c · Móng Vuốt Bóng | 36 | 15 s (15000) | 6,0 | mỗi lần lướt vệt vùng bán kính 96 × 1,25; sát thương tổng 3,75 | Medium | Q-Kane-1 |
-| TC-096-8-14-25 | 50 · Phân Thân Bóng 🌙✖2 · a · Song Đoản Đao | 44 | 20 s (20000) | 5,5 | 2 bóng đặt cách 3 ô; nổ bán kính 160 (2,5 ô) × 1,8 mỗi bóng; choáng 1000 ms; sát thương tổng 3,6 | Medium | Q-Kane-1, Q-Ben-1, Q-Ben-4 |
-| TC-096-8-14-26 | 50 · Phân Thân Bóng 🌙✖2 · b · Phi Tiêu Bóng | 46 | 21 s (21000) | 8 | 2 bóng, mỗi bóng ném 2 phi tiêu × 0,9 trong 4 s; nổ choáng 800 ms (không sát thươn); tầm 8 ô; sát thương tổng 3,6 | Medium | Q-Kane-1, Q-Ben-1, Q-Ben-4 |
-| TC-096-8-14-27 | 50 · Phân Thân Bóng 🌙✖2 · c · Móng Vuốt Bóng | 46 | 22 s (22000) | 6,0 | 2 bóng, mỗi bóng cào 2 lần × 1,0; nổ bán kính 192 (3 ô) choáng 1000 ms; sát thương tổng 4,0 | Medium | Q-Kane-1, Q-Ben-1, Q-Ben-4 |
-| TC-096-8-14-28 | 50 · Bão Dao 💨🌪 · a · Song Đoản Đao | 44 | 20 s (20000) | 4,5 | 4 × 1,3; vùng bán kính 192 (3 ô) đặt trước người 1,5 ô; cách 300 ms; sát thương tổng 5,2 | Medium | Q-Kane-1 |
-| TC-096-8-14-29 | 50 · Bão Dao 💨🌪 · b · Phi Tiêu Bóng | 46 | 21 s (21000) | 6,0 | 4 × 1,1; dao bay ra: vùng bán kính 128 (2 ô) đặt trước người 4 ô; sát thương tổng 4,4 | Medium | Q-Kane-1 |
-| TC-096-8-14-30 | 50 · Bão Dao 💨🌪 · c · Móng Vuốt Bóng | 46 | 22 s (22000) | 5,5 | 4 × 1,2; vùng lớn bán kính 224 (3,5 ô) đặt trước người 2 ô; sát thương tổng 4,8 | Medium | Q-Kane-1 |
+| TC-096-8-14-01 | 10 · Hóa Bóng 🌙👤 · a · Song Đoản Đao | 14 | 8 s (8000) | — | để lại 1 bóng nhử đứng cạnh 1,5 s; không sát thương; sát thương tổng — | High | số Kane v1.01 [TẠM], Q-Ben-1 |
+| TC-096-8-14-02 | 10 · Hóa Bóng 🌙👤 · b · Phi Tiêu Bóng | 16 | 8 s (8000) | 7 | bóng ném 2 phi tiêu × 0,9 (`count` 2); sát thương tổng 1,8 | High | số Kane v1.01 [TẠM], Q-Ben-1 |
+| TC-096-8-14-03 | 10 · Hóa Bóng 🌙👤 · c · Móng Vuốt Bóng | 16 | 8,8 s (8800) | 2,25 | bóng cào 1 lần vùng bán kính 144 (2,25 ô) × 1,8; sát thương tổng 1,8 | High | số Kane v1.01 [TẠM], Q-Ben-1 |
+| TC-096-8-14-04 | 10 · Lướt Gió 💨🗡 · a · Song Đoản Đao | 14 | 4 s (4000) | 3,0 | 2 nhát × 1,0 trên đường lướt; sát thương tổng 2,0 | High | số Kane v1.01 [TẠM] |
+| TC-096-8-14-05 | 10 · Lướt Gió 💨🗡 · b · Phi Tiêu Bóng | 16 | 4,4 s (4400) | 7 | ném 2 phi tiêu × 0,95 khi lướt (`count` 2), tầm ném 7 ô; sát thương tổng 1,9 | High | số Kane v1.01 [TẠM] |
+| TC-096-8-14-06 | 10 · Lướt Gió 💨🗡 · c · Móng Vuốt Bóng | 16 | 4,6 s (4600) | 3,0 | vệt vùng dọc đường lướt bán kính 128 × 1,8 (đánh mọi quái trong vệt); sát thương tổng 1,8 | High | số Kane v1.01 [TẠM] |
+| TC-096-8-14-07 | 20 · Nhát Sau Lưng 🌙🗡 · a · Song Đoản Đao | 18 | 6 s (6000) | 3,0 | lướt 3 ô; nhát sau lưng 1,2 × 2,5 = 3,0 + nối thêm 1 nhát 0,3; sát thương tổng 3,3 | Medium | số Kane v1.01 [TẠM] |
+| TC-096-8-14-08 | 20 · Nhát Sau Lưng 🌙🗡 · b · Phi Tiêu Bóng | 20 | 6,6 s (6600) | 8 | lướt 2 ô ra sau rồi ném 2 phi tiêu: 2 × 0,6 × 2,5 = 3,0; tầm ném 8 ô; sát thương tổng 3,0 | Medium | số Kane v1.01 [TẠM] |
+| TC-096-8-14-09 | 20 · Nhát Sau Lưng 🌙🗡 · c · Móng Vuốt Bóng | 20 | 6,8 s (6800) | 2,5 | lướt 2,5 ô; xé vùng nhỏ bán kính 112 (1,75 ô): 1,12 × 2,5 = 2,8, đánh mọi quái trong vùng; sát thương tổng 2,8 | Medium | số Kane v1.01 [TẠM] |
+| TC-096-8-14-10 | 20 · Lướt Chẻ Đôi 💨🗡 · a · Song Đoản Đao | 18 | 6 s (6000) | 4,8 | `repeat` 2 × 2,4 ô; mỗi lần lướt chém 1 nhát × 1,0; sát thương tổng 2,0 | Medium | số Kane v1.01 [TẠM] |
+| TC-096-8-14-11 | 20 · Lướt Chẻ Đôi 💨🗡 · b · Phi Tiêu Bóng | 20 | 6,6 s (6600) | 8 | mỗi lần lướt ném 1 phi tiêu × 1,1; tầm ném 8 ô; sát thương tổng 2,2 | Medium | số Kane v1.01 [TẠM] |
+| TC-096-8-14-12 | 20 · Lướt Chẻ Đôi 💨🗡 · c · Móng Vuốt Bóng | 20 | 6,8 s (6800) | 4,8 | mỗi lần lướt để vệt vùng bán kính 96 × 1,2; sát thương tổng 2,4 | Medium | số Kane v1.01 [TẠM] |
+| TC-096-8-14-13 | 30 · Bóng Đánh Theo 🌙👥 · a · Song Đoản Đao | 24 | 10 s (10000) | 1,5 | bóng chém 3 nhát × 0,8, tầm 1,5 ô; sát thương tổng 2,4 | Medium | số Kane v1.01 [TẠM], Q-Ben-1 |
+| TC-096-8-14-14 | 30 · Bóng Đánh Theo 🌙👥 · b · Phi Tiêu Bóng | 26 | 10,5 s (10500) | 6,0 | bóng ném 3 phi tiêu × 0,9, tầm 6 ô; sát thương tổng 2,7 | Medium | số Kane v1.01 [TẠM], Q-Ben-1 |
+| TC-096-8-14-15 | 30 · Bóng Đánh Theo 🌙👥 · c · Móng Vuốt Bóng | 26 | 10,8 s (10800) | 2,0 | bóng cào 3 lần vùng bán kính 128 (2 ô) × 0,9; sát thương tổng 2,7 | Medium | số Kane v1.01 [TẠM], Q-Ben-1 |
+| TC-096-8-14-16 | 30 · Lốc Dao 💨🌀 · a · Song Đoản Đao | 24 | 9 s (9000) | 1,5 | 4 vòng × 0,7, bán kính 96 (1,5 ô), cách 250 ms, hút `pull` 160; sát thương tổng 2,8 | Medium | số Kane v1.01 [TẠM], Q-Ben-4 |
+| TC-096-8-14-17 | 30 · Lốc Dao 💨🌀 · b · Phi Tiêu Bóng | 26 | 9,5 s (9500) | 6,0 | 3 tia dao ra xa × 0,9, tầm 6 ô; sát thương tổng 2,7 | Medium | số Kane v1.01 [TẠM], Q-Ben-4 |
+| TC-096-8-14-18 | 30 · Lốc Dao 💨🌀 · c · Móng Vuốt Bóng | 26 | 10 s (10000) | 3,0 | 2 vòng × 1,4, bán kính 192 (3 ô), vùng lớn, hút `pull` 160; sát thương tổng 2,8 | Medium | số Kane v1.01 [TẠM], Q-Ben-4 |
+| TC-096-8-14-19 | 40 · Màn Đêm 🌙⭕ · a · Song Đoản Đao | 34 | 14 s (14000) | — | vùng nhỏ bán kính 128 (2 ô) quanh người; sát thương tổng — | Medium | số Kane v1.01 [TẠM] |
+| TC-096-8-14-20 | 40 · Màn Đêm 🌙⭕ · b · Phi Tiêu Bóng | 36 | 14 s (14000) | — | đặt vùng cách người 6 ô, bán kính 128 (2 ô); sát thương tổng — | Medium | số Kane v1.01 [TẠM] |
+| TC-096-8-14-21 | 40 · Màn Đêm 🌙⭕ · c · Móng Vuốt Bóng | 36 | 15 s (15000) | — | vùng rộng bán kính 224 (3,5 ô) quanh người; sát thương tổng — | Medium | số Kane v1.01 [TẠM] |
+| TC-096-8-14-22 | 40 · Lướt Liên Hoàn 💨🔗 · a · Song Đoản Đao | 34 | 14 s (14000) | 6,0 | `repeat` 3 × 2 ô; mỗi lần lướt chém × 1,3; sát thương tổng 3,9 | Medium | số Kane v1.01 [TẠM] |
+| TC-096-8-14-23 | 40 · Lướt Liên Hoàn 💨🔗 · b · Phi Tiêu Bóng | 36 | 14,5 s (14500) | 8 | `repeat` 3 × 2 ô; mỗi lần lướt ném 1 phi tiêu × 1,2; tầm ném 8 ô; sát thương tổng 3,6 | Medium | số Kane v1.01 [TẠM] |
+| TC-096-8-14-24 | 40 · Lướt Liên Hoàn 💨🔗 · c · Móng Vuốt Bóng | 36 | 15 s (15000) | 6,0 | `repeat` 3 × 2 ô; mỗi lần lướt vệt vùng bán kính 96 × 1,25; sát thương tổng 3,75 | Medium | số Kane v1.01 [TẠM] |
+| TC-096-8-14-25 | 50 · Phân Thân Bóng 🌙✖2 · a · Song Đoản Đao | 44 | 20 s (20000) | 5,5 | 2 bóng đặt cách 3 ô; nổ bán kính 160 (2,5 ô) × 1,8 mỗi bóng; choáng 1000 ms; sát thương tổng 3,6 | Medium | số Kane v1.01 [TẠM], Q-Ben-1, Q-Ben-4 |
+| TC-096-8-14-26 | 50 · Phân Thân Bóng 🌙✖2 · b · Phi Tiêu Bóng | 46 | 21 s (21000) | 8 | 2 bóng, mỗi bóng ném 2 phi tiêu × 0,9 trong 4 s; nổ choáng 800 ms (không sát thương); tầm 8 ô; sát thương tổng 3,6 | Medium | số Kane v1.01 [TẠM], Q-Ben-1, Q-Ben-4 |
+| TC-096-8-14-27 | 50 · Phân Thân Bóng 🌙✖2 · c · Móng Vuốt Bóng | 46 | 22 s (22000) | 6,0 | 2 bóng, mỗi bóng cào 2 lần × 1,0; nổ bán kính 192 (3 ô) choáng 1000 ms; sát thương tổng 4,0 | Medium | số Kane v1.01 [TẠM], Q-Ben-1, Q-Ben-4 |
+| TC-096-8-14-28 | 50 · Bão Dao 💨🌪 · a · Song Đoản Đao | 44 | 20 s (20000) | 4,5 | 4 × 1,3; vùng bán kính 192 (3 ô) đặt trước người 1,5 ô; cách 300 ms; sát thương tổng 5,2 | Medium | số Kane v1.01 [TẠM] |
+| TC-096-8-14-29 | 50 · Bão Dao 💨🌪 · b · Phi Tiêu Bóng | 46 | 21 s (21000) | 6,0 | 4 × 1,1; dao bay ra: vùng bán kính 128 (2 ô) đặt trước người 4 ô; sát thương tổng 4,4 | Medium | số Kane v1.01 [TẠM] |
+| TC-096-8-14-30 | 50 · Bão Dao 💨🌪 · c · Móng Vuốt Bóng | 46 | 22 s (22000) | 5,5 | 4 × 1,2; vùng lớn bán kính 224 (3,5 ô) đặt trước người 2 ô; sát thương tổng 4,8 | Medium | số Kane v1.01 [TẠM] |
 
 ### US-096-9 · Bộ đồ Bóng Đêm Sao (9 AC → 9 TC)
 
 | TC | AC | Tiền điều kiện | Bước | Kết quả mong đợi (đo được) | Khổ | Loại | Ưu | Mở |
 |---|---|---|---|---|---|---|---|---|
-| TC-096-9-1 | AC-096-9-1 | `sets.json` | Quét bộ `Bóng Đêm Sao` | `classAffinity = assassin`, `element = Ám`; đủ mẫu cho 10 ô (mũ, áo, dây lưng, quần, bao tay, giày, dây chuyền, nhẫn, nhẫn 2, áo choàng); thiếu ô = 0 | — | vitest | High | Q-PO-5 |
-| TC-096-9-2 | AC-096-9-2 | `sets.json` mẫu vũ khí | Quét theo loại vũ khí | Mỗi loại trong 3 vũ khí có ≥ 1 mẫu mang tên / hình / màu Bóng Đêm Sao (3/3) | — | vitest | Medium | Q-PO-5 (10 đồ + 3 vũ khí = 13 mẫu) |
+| TC-096-9-1 | AC-096-9-1 | `sets.json` | Quét bộ `Bóng Đêm Sao` | `classAffinity = assassin`, `element = Ám`; đủ mẫu cho 10 ô (mũ, áo, dây lưng, quần, bao tay, giày, dây chuyền, nhẫn, nhẫn 2, áo choàng); thiếu ô = 0 | — | vitest | High | PD-643 |
+| TC-096-9-2 | AC-096-9-2 | `sets.json` mẫu vũ khí | Quét theo loại vũ khí | Mỗi loại trong 3 vũ khí có ≥ 1 mẫu mang tên / hình / màu Bóng Đêm Sao (3/3) | — | vitest | Medium | PD-643 (10 đồ + 3 vũ khí = 13 mẫu) |
 | TC-096-9-3 | AC-096-9-3 | `setTiers.json` | Quét `bySet` + `display` | Có mục cho bộ; màu hệ Ám ở 4 bậc (uncommon, rare, legendary, mythic): 4/4 bậc có màu | — | vitest | Medium | |
 | TC-096-9-4 | AC-096-9-4 | Mẫu đồ cũ, id `${prefix}_${slot}` | `git diff v0.9.5` dữ liệu đồ; quét bảng `craftItemSpec` rút; golden | 0 mẫu cũ đổi; 0 thuộc tính phụ thêm vào bảng dùng chung; golden 35/35 | — | vitest + git diff | High | |
-| TC-096-9-5 | AC-096-9-5 | `cls2` bật; bảng rơi boss / vùng | Mô phỏng rơi N lượt (seed cố định) đủ để mỗi ô ra ≥ 1; Sát Thủ mặc; mở Balo + búp bê | ≥ 1 mẫu bộ rơi cho mỗi ô trong 10 ô; Sát Thủ mặc được; đồ nằm đúng ô trên búp bê | A | vitest + e2e | High | Q-PO-5 (tỉ lệ rơi) |
+| TC-096-9-5 | AC-096-9-5 | `cls2` bật; bảng rơi boss / vùng | Mô phỏng rơi N lượt (seed cố định) đủ để mỗi ô ra ≥ 1; Sát Thủ mặc; mở Balo + búp bê | ≥ 1 mẫu bộ rơi cho mỗi ô trong 10 ô; Sát Thủ mặc được; đồ nằm đúng ô trên búp bê | A | vitest + e2e | High | PD-643 (tỉ lệ rơi) |
 | TC-096-9-6 | AC-096-9-6 | Sát Thủ mặc đủ bộ, `elements` bật rồi tắt | Đọc Chiến lực hiển thị; tính lại bằng `characterPower` | Số hiển thị = số hàm tính (sai số 0); thưởng "+% sát thương hệ" có hiệu lực khi `elements` bật, bằng 0 khi tắt | — | vitest | High | |
-| TC-096-9-7 | AC-096-9-7 | `cls2` tắt | Quét bảng rơi và Balo | Mẫu Bóng Đêm Sao: 0 rơi, 0 nạp | — | vitest | High | |
+| TC-096-9-7 | AC-096-9-7 | `cls2` tắt | Quét bảng rơi và Balo | Mẫu Bóng Đêm Sao: 0 rơi, 0 vào Balo | — | vitest | High | Quyết định Jarvis 562; đề xuất BA sửa AC-9-7 ("0 nạp") |
 | TC-096-9-8 | AC-096-9-8 | Hình + icon đồ | Script quét; xem icon ở Balo 667×375 | Đủ 10 icon đồ + 3 icon vũ khí (13/13); icon hiển thị ≥ 44 px đọc được; hình theo PLAN 3.4 (mũ trùm tím nhạt, áo choàng sao, bao tay móng bạc) | A | vitest (script) + e2e | Medium | S96-04/05 |
 | TC-096-9-9 | FC-096-9-9 | Rơi bộ | Quét nguồn rơi; quét đường nạp tiền | 0 hộp may rủi mới (dùng bảng boss / vùng có sẵn); 0 ép nạp tiền; PO soát | — | vitest + tay (PO) | High | |
 
@@ -239,7 +240,7 @@ Mỗi dòng: Tiền điều kiện = Sát Thủ cấp ≥ mốc, mana đầy, đ
 |---|---|---|---|---|---|---|---|---|
 | TC-096-10-1 | AC-096-10-1 | `talents.json` | Script so từng dòng với bảng 16 nút của US-096-10 (id, giá, cổng cấp, Requires, Excludes); cộng giá | 16 nút; 0 lệch ở 16 × 5 trường; tổng giá 27; tổng mở hết 23 (mỗi rẽ tính 1 nút) | — | vitest | High | |
 | TC-096-10-2 | AC-096-10-2 | `cls2` bật; Sát Thủ | Mở Trấn Phái; đếm `[data-testid=talent-ring]`, `[data-testid^=talent-node-]`; so chuỗi cấu trúc 6 cây | 1 `talent-ring`; 16 `talent-node-*`; hình "Dao chéo" khác 5 cây còn lại (0 cặp cùng chuỗi cấu trúc) | A, B | e2e | High | |
-| TC-096-10-3 | AC-096-10-3 | `cls2` tắt | Mở Trấn Phái; nạp `talents.json`; so 3 cây cũ với 0.9.5 | Cây Sát Thủ không hiện, không nạp; 3 cây cũ giống 0.9.5 (diff rỗng) | A | vitest + e2e | High | |
+| TC-096-10-3 | AC-096-10-3 | `cls2` tắt | Mở Trấn Phái; nạp `talents.json`; so 3 cây cũ với 0.9.5 | Cây Sát Thủ không hiện ở Trấn Phái (dữ liệu có thể đã nạp); 3 cây cũ giống 0.9.5 (diff rỗng) | A | vitest + e2e | High | Quyết định Jarvis 562; AC-10-3 còn ghi "không nạp": đề xuất BA sửa |
 | TC-096-10-4 | AC-096-10-4 | Sát Thủ cấp 10 / 20 / 30 / 40 | Đếm điểm kiếm được từng mốc; thử mở nút theo mọi thứ tự khả dĩ | Điểm tích luỹ 2 / 5 / 8 / 12 (lịch 2 / 3 / 3 / 4); `earned ≤ 12`; 8 điểm đủ mở xong cấp 30; mỗi mốc còn ≥ 1 nút mở được (không kẹt điểm) | — | vitest | High | |
 | TC-096-10-5 | AC-096-10-5 | Build Bóng Đông (8 điểm) | Mở lần lượt Bóng Phụ, Bóng Nổ, Nhát Nhanh, Nhát Sâu, Hóa Bóng, Bước Nhẹ | 6 nút mở, mỗi nút qua đủ cổng cấp + Requires; 0 nút bị Excludes chặn; điểm còn = 0 (1+2+1+1+2+1 = 8) | A | vitest + e2e | High | |
 | TC-096-10-6 | AC-096-10-6 | Build Phi Tiêu Gió | Mở Lướt Gió, Tiêu Nhanh, Tiêu Xa, Tiêu Nảy, Áo Chàm | 5 nút, điểm còn = 0 (2+1+1+2+2 = 8); mỗi nút đủ cổng; 0 Excludes chặn | A | vitest + e2e | High | |
@@ -259,7 +260,7 @@ Mỗi dòng: Tiền điều kiện = Sát Thủ cấp ≥ mốc, mana đầy, đ
 | TC | AC | Tiền điều kiện | Bước | Kết quả mong đợi (đo được) | Khổ | Loại | Ưu | Mở |
 |---|---|---|---|---|---|---|---|---|
 | TC-096-11-1 | AC-096-11-1 | Snapshot; phòng có `cls2` và phòng không có | Bé tàng hình → đọc `st`; hết tàng hình; phòng không `cls2` | `st = 1` khi `stealthUntil > time`; vắng hoặc 0 khi không; phòng không `cls2`: 0 tin có `st` | — | vitest (`src/net`) | High | |
-| TC-096-11-2 | AC-096-11-2 | Host = Sát Thủ + 1 khách Hộ vệ (2 context) | Sát Thủ tàng hình; đọc độ mờ ở máy khách; hết tàng hình | Máy khách vẽ Sát Thủ mờ 0,5; hết tàng hình = 1 | A | e2e `coop` | High | Q-PO-7 |
+| TC-096-11-2 | AC-096-11-2 | Host = Sát Thủ + 1 khách Hộ vệ (2 context) | Sát Thủ tàng hình; đọc độ mờ ở máy khách; hết tàng hình | Máy khách vẽ Sát Thủ mờ 0,5; hết tàng hình = 1 | A | e2e `coop` | High | PD-645 |
 | TC-096-11-3 | AC-096-11-3 | Như 11-2; quái đuổi | Sát Thủ tàng hình; so `target` quái trên 2 máy | Cả 2 máy: quái đuổi khách (pool loại Sát Thủ); `target` hai máy bằng nhau theo snapshot | A | e2e `coop` | High | |
 | TC-096-11-4 | AC-096-11-4 | Boss; Sát Thủ tàng hình; n=2 và n=3 | Boss chọn mục tiêu; các bạn ngã lần lượt | Ưu tiên Sát Thủ giảm; mọi bạn ngã → boss đuổi Sát Thủ; 0 tick `target = null` khi còn ≥ 1 bé sống | A | vitest + e2e | High | Q-Ben-2 |
 | TC-096-11-5 | AC-096-11-5 | Phòng có Sát Thủ; máy giả `cls2` tắt | Máy `cls2` tắt vào phòng | Sảnh hiện 🔒 + lời nhắc cập nhật ≤ 12 từ; không im lặng, không treo (phản hồi trong ≤ 3 s) | A | e2e `lan_party` | High | |
@@ -275,7 +276,7 @@ Mỗi dòng: Tiền điều kiện = Sát Thủ cấp ≥ mốc, mana đầy, đ
 
 | TC | AC | Tiền điều kiện | Bước | Kết quả mong đợi (đo được) | Khổ | Loại | Ưu | Mở |
 |---|---|---|---|---|---|---|---|---|
-| TC-096-12-1 | AC-096-12-1 | Sát Thủ tàng hình | Chụp ảnh; đọc cờ HUD (hook `buff-hud`) ở tick đầu, tick hết | Hình mờ 50 % + viền bóng + icon 🌙 cùng hiện; cả 3 tắt đúng tick hết tàng hình | A, B | e2e (ảnh) + vitest | High | Q-PO-7, Q-Dom-1 |
+| TC-096-12-1 | AC-096-12-1 | Sát Thủ tàng hình | Chụp ảnh; đọc cờ HUD (hook `buff-hud`) ở tick đầu, tick hết | Hình mờ 50 % + viền bóng + icon 🌙 cùng hiện; cả 3 tắt đúng tick hết tàng hình | A, B | e2e (ảnh) + vitest | High | PD-645; Q-Dom-1 |
 | TC-096-12-2 | AC-096-12-2 | Icon 🌙; bật `prefers-reduced-motion` | Quét chữ / số trên icon; đo nhấp nháy | 0 số / chữ đếm ngược; nhấp nháy = 0 khi giảm chuyển động | A | vitest + e2e | High | |
 | TC-096-12-3 | AC-096-12-3 | Quái lang thang vì tàng hình | Chụp ảnh ở 2 khổ; đếm dấu "?" mỗi quái | ≤ 1 dấu / quái; 0 chữ; dấu thấy rõ (kích thước theo spec Dom, đo bằng pixel) | A, B | e2e (ảnh) | Medium | Q-Dom-1 |
 | TC-096-12-4 | AC-096-12-4 | Mọi chuỗi HUD, tên chiêu, thẻ nghề, mô tả Sát Thủ | Quét `/giết/i` | 0 khớp | — | vitest | High | |
@@ -305,13 +306,13 @@ Mỗi dòng: Tiền điều kiện = Sát Thủ cấp ≥ mốc, mana đầy, đ
 |---|---|---|---|---|---|---|---|---|
 | TC-096-X-1 | 1-3, 1-4, 2-1, 5-2, 12-1 | `cls2` bật, hồ sơ mới | Tạo Sát Thủ "Bơ" → vào ván → Hóa Bóng → đánh quái từ trước mặt | Đường đi liền mạch 1 lần: `classId = assassin`; tàng hình; đòn đầu ×2,5 và hết tàng hình; icon 🌙 + mờ tắt cùng tick; 0 lỗi console | A | e2e | High | |
 | TC-096-X-2 | 11-5, 11-6, 11-7 | 1 máy mới (`cls2`) + 1 máy cũ (`cls2` tắt, giả `hello`) | (a) máy cũ vào phòng có Sát Thủ (b) Sát Thủ vào phòng có máy cũ (c) host bắt tin `start` | (a) máy cũ thấy 🔒 + lời nhắc, không treo (b) Sát Thủ bị khoá, bạn khác vào bình thường (c) 0 tin lạ tới máy cũ; 3/3 chiều đúng | A | e2e `lan_party` + vitest | High | |
-| TC-096-X-3 | 1-7, 1-8, 1-9, 10-13 | Bản lưu có 3 nghề cũ + 1 Sát Thủ có cây | Mở 0.9.6 (bật `cls2`) → tắt `cls2` → mở lại; mở bằng đọc giả lập v2 | Bật: 4 nhân vật đọc được; tắt: Sát Thủ ẩn nhưng bản lưu giữ nguyên (băm không đổi); đọc v2: chỉ Sát Thủ báo lỗi | — | vitest | High | G1 |
+| TC-096-X-3 | 1-7, 1-8, 1-9, 10-13 | Bản lưu có 3 nghề cũ + 1 Sát Thủ có cây | Mở 0.9.6 (có `?cls2`) → bỏ `?cls2` → mở lại; mở bằng đọc giả lập v3 (tối đa 3) | Có: 4 nhân vật đọc được; bỏ: Sát Thủ ẩn (3 thẻ nghề), bản lưu giữ nguyên (băm không đổi); đọc giả lập v3: báo lỗi "cập nhật game" cho cả bản lưu, 0 ghi đè | — | vitest | High | PD-640 |
 | TC-096-X-4 | 3-6, 5-6, 5-5 | Boss; Sát Thủ tàng hình rồi đánh từ sau lưng, ép chí mạng | Chạy đủ chu kỳ tàng hình → đánh | Boss vẫn có mục tiêu suốt; đòn đầu ×2,5 × chí mạng; số lần rút RNG = ca chỉ chí mạng | — | vitest | High | Q-Ben-2, G3 |
-| TC-096-X-5 | 8-10, 8-12, 3-3, 3-5 | n=3: Sát Thủ + 2 bé; Màn Đêm và Phân Thân Bóng chồng nhau | Cast cả 2 chiêu; theo dõi pool và `target` từng tick | Pool không chứa Sát Thủ khi trong vùng; quái chọn bóng khi trong tầm nhử; khi bóng nổ và vùng hết, quay lại luật chọn thường (khoảng cách, `uid`); 0 `target` treo | — | vitest | Medium | Q-Ben-1, G4 |
+| TC-096-X-5 | 8-10, 8-12, 3-3, 3-5 | n=3: Sát Thủ + 2 bé; Màn Đêm và Phân Thân Bóng chồng nhau | Cast cả 2 chiêu; theo dõi pool và `target` từng tick | Pool không chứa Sát Thủ khi trong vùng Màn Đêm; quái KHÔNG chọn bóng Phân Thân làm mục tiêu (bóng chỉ là hình); khi bóng nổ và vùng hết, quay lại luật chọn thường (khoảng cách, `uid`); 0 `target` treo | — | vitest | Medium | Q-Ben-1; PD-644; bóng chỉ là hình (Jarvis 562) |
 | TC-096-X-6 | 10-2, 10-9, 7-2 | Sát Thủ mở `vk2.*`; đổi vũ khí | Cầm Phi Tiêu Bóng → chỉ số; đổi Song Đoản Đao → chỉ số; thử Hộ vệ mặc | Nhánh `vk2.*` chỉ cộng khi cầm Phi Tiêu Bóng; Hộ vệ không mặc được vũ khí; chỉ số cây kẹp trần | — | vitest | Medium | |
 | TC-096-X-7 | 1-5, 10-15, 12-5, 13-6 | `cls2` bật | Duyệt 3 màn mới (đăng ký, Trấn Phái, ván) ở 3 khổ: đo cuộn, nút, `--sa-*` | 9/9 ô đạt: `scrollHeight <= clientHeight`; nút ≥ 44 px; không lấn vùng an toàn | A, B, C | e2e | High | |
 
-## 3. Bảng truy vết AC → TC (140 / 140)
+## 3. Bảng truy vết AC → TC (141 / 141)
 
 | AC | TC | AC | TC | AC | TC | AC | TC |
 |---|---|---|---|---|---|---|---|
@@ -326,61 +327,81 @@ Mỗi dòng: Tiền điều kiện = Sát Thủ cấp ≥ mốc, mana đầy, đ
 | AC-096-4-1 | TC-096-4-1 | AC-096-4-2 | TC-096-4-2 | AC-096-4-3 | TC-096-4-3 | AC-096-4-4 | TC-096-4-4 |
 | AC-096-4-5 | TC-096-4-5 | AC-096-4-6 | TC-096-4-6 | AC-096-4-7 | TC-096-4-7 | AC-096-5-1 | TC-096-5-1 |
 | AC-096-5-2 | TC-096-5-2 | AC-096-5-3 | TC-096-5-3 | AC-096-5-4 | TC-096-5-4 | AC-096-5-5 | TC-096-5-5 |
-| AC-096-5-6 | TC-096-5-6 | AC-096-5-7 | TC-096-5-7 | AC-096-5-8 | TC-096-5-8 | AC-096-6-1 | TC-096-6-1 |
-| AC-096-6-2 | TC-096-6-2 | AC-096-6-3 | TC-096-6-3 | AC-096-6-4 | TC-096-6-4 | AC-096-6-5 | TC-096-6-5 |
-| AC-096-6-6 | TC-096-6-6 | AC-096-6-7 | TC-096-6-7 | AC-096-6-8 | TC-096-6-8 | AC-096-6-9 | TC-096-6-9 |
-| AC-096-7-1 | TC-096-7-1 | AC-096-7-2 | TC-096-7-2 | AC-096-7-3 | TC-096-7-3 | AC-096-7-4 | TC-096-7-4 |
-| AC-096-7-5 | TC-096-7-5 | AC-096-7-6 | TC-096-7-6 | AC-096-7-7 | TC-096-7-7 | AC-096-7-8 | TC-096-7-8 |
-| AC-096-7-9 | TC-096-7-9 | AC-096-7-10 | TC-096-7-10 | AC-096-7-11 | TC-096-7-11 | FC-096-7-12 | TC-096-7-12 |
-| AC-096-8-1 | TC-096-8-1 | AC-096-8-2 | TC-096-8-2 | AC-096-8-3 | TC-096-8-3 | AC-096-8-4 | TC-096-8-4 |
-| AC-096-8-5 | TC-096-8-5 | AC-096-8-6 | TC-096-8-6 | AC-096-8-7 | TC-096-8-7 | AC-096-8-8 | TC-096-8-8 |
-| AC-096-8-9 | TC-096-8-9 | AC-096-8-10 | TC-096-8-10 | AC-096-8-11 | TC-096-8-11 | AC-096-8-12 | TC-096-8-12 |
-| AC-096-8-13 | TC-096-8-13 | AC-096-8-14 | TC-096-8-14 (+30 ô: 8-14-01…30) | AC-096-8-15 | TC-096-8-15 | AC-096-8-16 | TC-096-8-16 |
-| FC-096-8-17 | TC-096-8-17 | AC-096-9-1 | TC-096-9-1 | AC-096-9-2 | TC-096-9-2 | AC-096-9-3 | TC-096-9-3 |
-| AC-096-9-4 | TC-096-9-4 | AC-096-9-5 | TC-096-9-5 | AC-096-9-6 | TC-096-9-6 | AC-096-9-7 | TC-096-9-7 |
-| AC-096-9-8 | TC-096-9-8 | FC-096-9-9 | TC-096-9-9 | AC-096-10-1 | TC-096-10-1 | AC-096-10-2 | TC-096-10-2 |
-| AC-096-10-3 | TC-096-10-3 | AC-096-10-4 | TC-096-10-4 | AC-096-10-5 | TC-096-10-5 | AC-096-10-6 | TC-096-10-6 |
-| AC-096-10-7 | TC-096-10-7 | AC-096-10-8 | TC-096-10-8 | AC-096-10-9 | TC-096-10-9 | AC-096-10-10 | TC-096-10-10 |
-| AC-096-10-11 | TC-096-10-11 | AC-096-10-12 | TC-096-10-12 | AC-096-10-13 | TC-096-10-13 | AC-096-10-14 | TC-096-10-14 |
-| AC-096-10-15 | TC-096-10-15 | AC-096-10-16 | TC-096-10-16 | AC-096-11-1 | TC-096-11-1 | AC-096-11-2 | TC-096-11-2 |
-| AC-096-11-3 | TC-096-11-3 | AC-096-11-4 | TC-096-11-4 | AC-096-11-5 | TC-096-11-5 | AC-096-11-6 | TC-096-11-6 |
-| AC-096-11-7 | TC-096-11-7 | AC-096-11-8 | TC-096-11-8 | AC-096-11-9 | TC-096-11-9 | AC-096-11-10 | TC-096-11-10 |
-| AC-096-11-11 | TC-096-11-11 | AC-096-11-12 | TC-096-11-12 | AC-096-12-1 | TC-096-12-1 | AC-096-12-2 | TC-096-12-2 |
-| AC-096-12-3 | TC-096-12-3 | AC-096-12-4 | TC-096-12-4 | AC-096-12-5 | TC-096-12-5 | AC-096-12-6 | TC-096-12-6 |
-| AC-096-12-7 | TC-096-12-7 | AC-096-12-8 | TC-096-12-8 | AC-096-12-9 | TC-096-12-9 | FC-096-12-10 | TC-096-12-10 |
-| AC-096-13-1 | TC-096-13-1 | AC-096-13-2 | TC-096-13-2 | AC-096-13-3 | TC-096-13-3 | AC-096-13-4 | TC-096-13-4 |
-| AC-096-13-5 | TC-096-13-5 | AC-096-13-6 | TC-096-13-6 | AC-096-13-7 | TC-096-13-7 | AC-096-13-8 | TC-096-13-8 |
+| AC-096-5-6 | TC-096-5-6 | AC-096-5-7 | TC-096-5-7 | AC-096-5-8 | TC-096-5-8 | AC-096-5-9 | TC-096-5-9 |
+| AC-096-6-1 | TC-096-6-1 | AC-096-6-2 | TC-096-6-2 | AC-096-6-3 | TC-096-6-3 | AC-096-6-4 | TC-096-6-4 |
+| AC-096-6-5 | TC-096-6-5 | AC-096-6-6 | TC-096-6-6 | AC-096-6-7 | TC-096-6-7 | AC-096-6-8 | TC-096-6-8 |
+| AC-096-6-9 | TC-096-6-9 | AC-096-7-1 | TC-096-7-1 | AC-096-7-2 | TC-096-7-2 | AC-096-7-3 | TC-096-7-3 |
+| AC-096-7-4 | TC-096-7-4 | AC-096-7-5 | TC-096-7-5 | AC-096-7-6 | TC-096-7-6 | AC-096-7-7 | TC-096-7-7 |
+| AC-096-7-8 | TC-096-7-8 | AC-096-7-9 | TC-096-7-9 | AC-096-7-10 | TC-096-7-10 | AC-096-7-11 | TC-096-7-11 |
+| FC-096-7-12 | TC-096-7-12 | AC-096-8-1 | TC-096-8-1 | AC-096-8-2 | TC-096-8-2 | AC-096-8-3 | TC-096-8-3 |
+| AC-096-8-4 | TC-096-8-4 | AC-096-8-5 | TC-096-8-5 | AC-096-8-6 | TC-096-8-6 | AC-096-8-7 | TC-096-8-7 |
+| AC-096-8-8 | TC-096-8-8 | AC-096-8-9 | TC-096-8-9 | AC-096-8-10 | TC-096-8-10 | AC-096-8-11 | TC-096-8-11 |
+| AC-096-8-12 | TC-096-8-12 | AC-096-8-13 | TC-096-8-13 | AC-096-8-14 | TC-096-8-14 | AC-096-8-15 | TC-096-8-15 |
+| AC-096-8-16 | TC-096-8-16 | FC-096-8-17 | TC-096-8-17 | AC-096-9-1 | TC-096-9-1 | AC-096-9-2 | TC-096-9-2 |
+| AC-096-9-3 | TC-096-9-3 | AC-096-9-4 | TC-096-9-4 | AC-096-9-5 | TC-096-9-5 | AC-096-9-6 | TC-096-9-6 |
+| AC-096-9-7 | TC-096-9-7 | AC-096-9-8 | TC-096-9-8 | FC-096-9-9 | TC-096-9-9 | AC-096-10-1 | TC-096-10-1 |
+| AC-096-10-2 | TC-096-10-2 | AC-096-10-3 | TC-096-10-3 | AC-096-10-4 | TC-096-10-4 | AC-096-10-5 | TC-096-10-5 |
+| AC-096-10-6 | TC-096-10-6 | AC-096-10-7 | TC-096-10-7 | AC-096-10-8 | TC-096-10-8 | AC-096-10-9 | TC-096-10-9 |
+| AC-096-10-10 | TC-096-10-10 | AC-096-10-11 | TC-096-10-11 | AC-096-10-12 | TC-096-10-12 | AC-096-10-13 | TC-096-10-13 |
+| AC-096-10-14 | TC-096-10-14 | AC-096-10-15 | TC-096-10-15 | AC-096-10-16 | TC-096-10-16 | AC-096-11-1 | TC-096-11-1 |
+| AC-096-11-2 | TC-096-11-2 | AC-096-11-3 | TC-096-11-3 | AC-096-11-4 | TC-096-11-4 | AC-096-11-5 | TC-096-11-5 |
+| AC-096-11-6 | TC-096-11-6 | AC-096-11-7 | TC-096-11-7 | AC-096-11-8 | TC-096-11-8 | AC-096-11-9 | TC-096-11-9 |
+| AC-096-11-10 | TC-096-11-10 | AC-096-11-11 | TC-096-11-11 | AC-096-11-12 | TC-096-11-12 | AC-096-12-1 | TC-096-12-1 |
+| AC-096-12-2 | TC-096-12-2 | AC-096-12-3 | TC-096-12-3 | AC-096-12-4 | TC-096-12-4 | AC-096-12-5 | TC-096-12-5 |
+| AC-096-12-6 | TC-096-12-6 | AC-096-12-7 | TC-096-12-7 | AC-096-12-8 | TC-096-12-8 | AC-096-12-9 | TC-096-12-9 |
+| FC-096-12-10 | TC-096-12-10 | AC-096-13-1 | TC-096-13-1 | AC-096-13-2 | TC-096-13-2 | AC-096-13-3 | TC-096-13-3 |
+| AC-096-13-4 | TC-096-13-4 | AC-096-13-5 | TC-096-13-5 | AC-096-13-6 | TC-096-13-6 | AC-096-13-7 | TC-096-13-7 |
+| AC-096-13-8 | TC-096-13-8 |
 
-Kiểm máy: script đếm dòng `AC-096-*` / `FC-096-*` của US-096-SAT-THU v1.00 = 140, mỗi mã có ≥ 1 TC ở bảng trên (thiếu 0, thừa 0).
+Kiểm máy (31/12): script đếm dòng `AC-096-*` / `FC-096-*` của US-096-SAT-THU v1.03 (892243f7) = 141 mã; mã có TC cùng số trong §2 = 141; thiếu 0, thừa 0 (AC-096-5-9 mới ← TC-096-5-9).
 
-## 4. TC phụ thuộc câu còn mở
+## 4. TC phụ thuộc câu mở và các điểm đã chốt
+
+### 4.1 Đã chốt (bỏ cờ câu mở; TC viết theo PD)
+
+| Câu | Chốt | TC | Ghi chú |
+|---|---|---|---|
+| Q-PO-1 | PD-639: hết tàng hình khi đủ 3 s, đòn thường, chiêu gây sát thương, nhận sát thương; Hóa Bóng / Màn Đêm không làm hết | 2-3, 2-4, 2-5 | Kết quả mong đợi giữ nguyên, Mở chỉ còn PD-639 |
+| Q-PO-2 | PD-640: ẩn thẻ Sát Thủ khi không `?cls2` (3 thẻ) | 1-2, X-3 | 10-3 xem 4.3 |
+| Q-PO-3 | PD-641: 0.9.6 không gán hệ quái; kiểm bằng quái thử | 6-2, 6-7, 6-9 | |
+| Q-PO-4 | PD-642: không Lối riêng | (không có TC) | |
+| Q-PO-5 | PD-643: 10 đồ + 3 vũ khí = 13 mẫu, rơi theo bảng có sẵn | 9-1, 9-2, 9-5 | |
+| Q-PO-6 | PD-644: Màn Đêm loại khỏi pool, 5 s, không hết khi đánh | 8-10, X-5 | |
+| Q-PO-7 | PD-645: mờ 50 % + viền bóng + 🌙 | 11-2, 12-1 | 12-1 còn Q-Dom-1 |
+| Q-PO-8 | PD-646: đòn hiểm trong Màn Đêm chỉ khi sau lưng (> 120°) | **5-9 (TC mới)** | Biên 120° → ×1, 121° → ×2,5 |
+| Q-Kane-1 | Kane v1.01: 30 ô đủ số; `repeat` Liên Hoàn 3 × 2 ô, Chẻ Đôi 2 × 2,4 ô; Lốc Dao `pull` 160, nhịp 250 ms | 8-2, 8-5, 8-6, 8-7, 8-9, 8-11, 8-14, 30 ô ma trận | Số vẫn [TẠM], Helen đo lại ở S96-15 |
+| 3 quyết định Jarvis (thẻ 562) | (1) dữ liệu `assassin` luôn nạp, `?cls2` chỉ ẩn thẻ nghề + ghế; (2) Liên Hoàn / Chẻ Đôi kiểm theo dữ liệu bảng số v1.01; (3) bóng Phân Thân chỉ là hình, quái không chọn | 1-13, 7-9, 8-16, 9-7, 10-3 / 8-7, 8-11 / 8-12, X-5 | US v1.03 còn chữ cũ (xem 4.3) |
+
+### 4.2 Còn mở
 
 | Câu mở | Nội dung | TC bị ảnh hưởng | Cách xử lý |
 |---|---|---|---|
-| Q-PO-1 (G2) | Tàng hình hết khi nào | 2-3, 2-4, 2-5 | Viết theo mặc định US (đòn / chiêu gây sát thương / nhận sát thương); PO đổi thì sửa Kết quả |
-| Q-PO-2 (G1) | Thẻ Sát Thủ khi `cls2` tắt: ẩn hay "Sắp có" | 1-2, 10-3 | Mặc định: ẩn, 3 thẻ |
-| Q-PO-3 (G7) | Gán hệ quái | 6-2, 6-3, 6-7, 6-9 | Dùng quái thử; không kiểm vòng khắc chế trong ván thật |
-| Q-PO-4 | Lối / cỗ máy riêng | (không có TC) | Ngoài phạm vi 0.9.6; không viết TC |
-| Q-PO-5 | Bộ 10 đồ + 3 vũ khí, tỉ lệ rơi | 9-1, 9-2, 9-5 | Mặc định 13 mẫu; tỉ lệ rơi đo theo bảng có sẵn |
-| Q-PO-6 (G4) | Màn Đêm khó thấy = loại khỏi pool | 8-10, X-5 | Mặc định: loại khỏi pool, 5 s |
-| Q-PO-7 (G5) | Độ mờ tàng hình 50 % | 11-2, 12-1 | Mặc định 50 % + viền bóng + 🌙 |
-| Q-Ben-1 (G11) | Thực thể "bóng" dựng thế nào | 7-10, 8-4, 8-8, 8-12, X-5, ma trận Hóa Bóng / Bóng Đánh Theo / Phân Thân (9 ô) | TC theo hành vi bé thấy; không phụ thuộc cách dựng |
+| Q-Ben-1 (G11) | Thực thể "bóng" dựng thế nào (Phân Thân đã chốt chỉ là hình) | 7-10, 8-4, 8-8, 8-12, X-5, ma trận Hóa Bóng / Bóng Đánh Theo / Phân Thân (9 ô) | TC theo hành vi bé thấy; không phụ thuộc cách dựng |
 | Q-Ben-2 | Số boss giảm ưu tiên | 3-6, 11-4, X-4 | Chỉ kiểm "không bỏ mục tiêu"; số so với `combat.json` |
 | Q-Ben-3 | Đường vũ khí (enum mới hay dùng lại loại sim) | 7-1, 7-3, 7-4 | TC theo hành vi, không cứng enum |
 | Q-Ben-4 | Choáng, lực kéo, tầm Nhát Sau Lưng | 4-3, 8-2, 8-9, 8-12 | So với dữ liệu; tầm 3 ô theo mặc định |
 | Q-Ben-5 | `combat.elements` đủ 5 hệ | 6-1 | Mặc định đủ 5 hệ |
-| Q-Kane-1 | 20 ô b / c trống, số 30 ô | 8-2, 8-5, 8-6, 8-14, 30 ô ma trận | Số Kane [TẠM]; QC đo lại ở S96-15 |
 | Q-Dom-1 | Kích thước dấu "?", viền, độ mờ | 1-12, 3-7, 12-1, 12-3, 12-9 | Đo pixel theo spec Dom khi có |
+| G3 · G10 · số [tạm] | Giả định BA, số trong dữ liệu | 5-5, 5-6, 1-10 và các TC ghi [tạm] | So với dữ liệu |
+
+### 4.3 Đề xuất BA (chữ US v1.03 lệch quyết định Jarvis 562; TC đã viết theo quyết định)
+
+| Mã AC | Chữ hiện tại | Đề xuất |
+|---|---|---|
+| FC-096-1-13, AC-096-10-3, AC-096-7-9, AC-096-8-16, AC-096-9-7 | "không nạp" khi `cls2` tắt | Dữ liệu luôn nạp; chỉ ẩn thẻ nghề, ghế, cây; 0 rơi, 0 vào ván |
+| AC-096-8-7 | Chẻ Đôi "mỗi lần 3 ô" | Theo dữ liệu bảng số v1.01: `repeat` 2 × 2,4 ô (tổng 4,8) |
+| Thẻ 562 gọi "AC-8-7 Lướt Liên Hoàn" | Liên Hoàn là AC-096-8-11 | TC 8-11 kiểm `repeat` 3 × 2 ô theo dữ liệu |
 
 Ngưỡng ảnh chụp ≤ 3 % [tạm] (1-12, 12-9): QC chỉnh khi có mẫu Dom.
 
 ## 5. Giả định QC và tư duy phía sau
 
-- Giả định TẠM (ghi cho QC lead soát, không hỏi Harry): (1) TC-096-8-14 là TC tổng, 30 ô ma trận là TC con của nó, đếm riêng nên tổng 177; (2) "Chờ mã" áp mọi TC vì chưa có commit nào cho `assassin`; (3) hệ số, mana, hồi chiêu lấy từ US + `SAT-THU-SKILL-NUMBERS` [TẠM], TC so với dữ liệu; (4) bench 13-5 là việc của Tester (Helen) khi có mã, ngoài phạm vi viết TC này.
-- Nguồn: US-096-SAT-THU v1.00, SAT-THU-SKILL-NUMBERS v1.00, mẫu TC-093-D1. Lựa chọn: mỗi AC một TC cùng số để truy vết 100 %; riêng AC-8-14 mở 30 ô vì "30 / 30 ca chạy được" cần 30 kết quả riêng; thêm 7 TC chéo cho luồng đi qua nhiều US. Vì sao: bản code sai nào vẫn qua? Ví dụ quên biên 120° vs 121° (5-3), nảy phi tiêu 2 lần (7-6), boss `target = null` (3-6), máy cũ nhận `assassin` (11-7), `stealthUntil` lọt vào golden (2-7). Độ tin cậy 75 %: cao ở sim / cây (có số); thấp ở "bóng" (Q-Ben-1) và HUD (chờ spec Dom).
+- Giả định TẠM (ghi cho QC lead soát, không hỏi Harry): (1) TC-096-8-14 là TC tổng, 30 ô ma trận là TC con của nó, đếm riêng nên tổng 178; (2) "Chờ mã" áp mọi TC vì chưa có commit nào cho `assassin`; (3) hệ số, mana, hồi chiêu lấy từ US + `SAT-THU-SKILL-NUMBERS` [TẠM], TC so với dữ liệu; (4) bench 13-5 là việc của Tester (Helen) khi có mã, ngoài phạm vi viết TC này.
+- Nguồn: US-096-SAT-THU v1.03 (892243f7), SAT-THU-SKILL-NUMBERS v1.01 (c476d0a2), PO-DECISIONS PD-639..647, mẫu TC-093-D1. Lựa chọn: mỗi AC một TC cùng số để truy vết 100 %; riêng AC-8-14 mở 30 ô vì "30 / 30 ca chạy được" cần 30 kết quả riêng; thêm 7 TC chéo cho luồng đi qua nhiều US. Vì sao: bản code sai nào vẫn qua? Ví dụ quên biên 120° vs 121° (5-3), nảy phi tiêu 2 lần (7-6), boss `target = null` (3-6), máy cũ nhận `assassin` (11-7), `stealthUntil` lọt vào golden (2-7). v1.01: 3 quyết định Jarvis đi trước chữ US v1.03 nên ghi ở 4.3 chờ BA sửa. Độ tin cậy 80 %: cao ở sim / cây (có số); thấp ở "bóng" (Q-Ben-1) và HUD (chờ spec Dom).
 
 ## Lịch sử
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2026-12-31 | Đồng bộ US v1.03: bỏ cờ câu mở đã chốt (Q-PO-1..8, Q-Kane-1 → PD-639..646, Kane v1.01); +TC-096-5-9 (AC-5-9, PD-646) → 141 AC / 178 TC, truy vết 141/141; AC-1-7/1-8/1-9 theo `SAVE_VERSION` 4 + migrate 3→4; 3 quyết định Jarvis (dữ liệu luôn nạp, Liên Hoàn / Chẻ Đôi theo dữ liệu, bóng Phân Thân chỉ là hình); 30 ô ma trận cập nhật theo bảng số v1.01 (6 ô đổi: Chẻ Đôi, Lốc Dao, Liên Hoàn); mục 4 chia 4.1 / 4.2 / 4.3; thẻ K-251231-562 | (QC) Helen (QT-1) |
 | v1.00 | 2026-12-31 | Bản đầu: 177 TC (140 TC 1-1, 30 TC ma trận ô chiêu, 7 TC chéo), truy vết AC → TC 140 / 140, 15 câu mở đánh dấu; thẻ K-251231-554 (S96-06) | (QC) Helen (QT-1) |
