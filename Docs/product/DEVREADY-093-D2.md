@@ -1,4 +1,4 @@
-Phiên bản: v1.04 · 2026-12-30
+Phiên bản: v1.05 · 2026-12-30
 
 # DEVREADY-093-D2 · Đợt 2 của 0.9.3 "Gameplay + Trấn Phái": 10 thẻ E2 thành Dev-Ready (AC · ma trận data × UI · testid đề xuất · ca biên)
 
@@ -149,7 +149,7 @@ Hiện trạng 0.9.3: `TL-<nghề>-10` = 1 bước `elite` (đạt AC-4a-1); `-2
 | AC-E2-5-5 | `earnLive` **bật**, bé hoàn thành 1 quest thử luyện (kịch bản test) | xong bước `elite` | cờ `story:TL-…` được đặt; `talentEarned` tăng đúng theo mốc: +2 (mốc 10), +3 (mốc 20), +3 (mốc 30), +4 (mốc 40); tích luỹ **2 / 5 / 8 / 12**; làm xong cả 4 mốc ⇒ `earned = 12` và mọi lúc `spent ≤ earned ≤ 12`; chưa đạt mốc ⇒ không tăng | AC-093-4a-3 (US-093-4a: giữ +2 / +3 / +3 / +4 = 12); PD-559; AC-TP-17; TRAN-PHAI L3, mục 5. **[chờ Harry duyệt H-49]** |
 | AC-E2-5-6 | đã nhận thưởng mốc X | gọi lại lệnh nhận thưởng / làm lại quest | **không** tăng `earned` lần 2 (idempotent theo cờ `story:TL-…`) | AC-093-4a-4 |
 | AC-E2-5-7 | 12 quest | đọc `exp`, `gold` | `exp > 0` và `gold > 0`; `gold` ≈ 50 % `exp` theo tỉ lệ hợp đồng Dễ cùng cấp (sai ≤ 10 %), số nằm trong dữ liệu; QC đo, không chỉnh theo cảm giác. Số gốc chưa có bảng: câu Q4 | US-093-4a luật 5 |
-| AC-E2-5-8 | đang làm quest thử luyện, thua màn theo **luồng thua có sẵn** (`App.ts`) | thua | phát sự kiện về Làng; `quests[TL-…].progress` về 0 (đứng ở bước 1, quái và tiến độ bước xoá); cờ hoàn thành **không** đặt; `earned` của mốc trước **không đổi**; **không** mất đồ, **không** mất vàng (so `inventory` + `gold` trước / sau) | AC-093-4a-5; PD-553; PD-559. Câu Q5 |
+| AC-E2-5-8 | **khi chơi một mình** (không có tổ), đang làm quest thử luyện, thua màn theo **luồng thua có sẵn** (`App.ts`, nhánh «Về Làng một mình»); tổ ≥ 2 bé: xem dòng cuối ô «Mong đợi» | thua | phát sự kiện về Làng; `quests[TL-…].progress` về 0 (đứng ở bước 1, quái và tiến độ bước xoá); cờ hoàn thành **không** đặt; `earned` của mốc trước **không đổi**; **không** mất đồ, **không** mất vàng (so `inventory` + `gold` trước / sau). **Tổ không vào Thử Luyện** (sảnh tổ chỉ nhận quest cốt truyện chính và quest đội «Hai Đèn»; không mở Thử Luyện cho tổ). Thua ở tổ theo **luồng đội có sẵn**: về điểm an toàn, **không** về Làng, **không** đặt lại tiến độ quest; ngã vẫn được đỡ; 0 mất đồ / vàng; cờ hoàn thành và `earned` không đổi (ván giả lập `TL-…` ở tổ chỉ là đường kiểm thử, không phải đường người chơi) | AC-093-4a-5; PD-553; PD-559; PD-583 (thu hẹp sang một mình); PD-620 |
 | AC-E2-5-9 | thẻ Thử Luyện | bấm `trial-go` | hiện `talent-trial-warn` **trước** khi đổi màn; chưa bấm `trial-warn-go` thì `screen` không đổi; `trial-warn-no` đóng hộp, ở lại nơi cũ, không đổi trạng thái quest | AC-093-4a-6; PD-553 |
 | AC-E2-5-10 | hộp cảnh báo | đo | `trial-warn-go` và `trial-warn-no` rộng và cao ≥ **44** px, có `aria-label`; nằm trong vùng an toàn `sa21`; chữ tối đa **1 câu ngắn** (≤ 12 từ: đếm các từ tiếng Việt cách nhau bằng dấu cách trong **câu cảnh báo**; không tính icon, tên boss / vùng, chữ trên 2 nút) | AC-093-4a-6, -7 |
 | AC-E2-5-11 | 3 khổ | mở hộp | không cuộn dọc (`scrollHeight ≤ clientHeight`); icon **💀 → 🏘**, icon boss (bảng 2.1) và **🎁 +n** (n = **2 / 3 / 3 / 4** theo mốc 10 / 20 / 30 / 40, lấy từ hàm domain, không ghi cứng) đứng **trước** chữ trong thứ tự DOM; có đủ 4 icon | AC-093-4a-7; US-093-4a luật 4; TRAN-PHAI L3. **[chờ Harry duyệt H-49]** |
@@ -411,7 +411,7 @@ PD đã trả lời "cái gì thắng ở 0.9.3" nhưng **chưa trả lời** d�
 | **Q2** | E2-7 | Vật **Bất tử**: US-093-7 / Harry nêu **20 s**, mã live (`buffs.ts` `invincible`) là **30 s** | **Mia** | giữ **30 s** (đã live 0.9.2); AC-E2-7-6 không ghi con số | đổi dữ liệu 20 s, thêm 1 AC số |
 | **Q3** | E2-7 | US-093-7 nói cờ `BUFF_PROP_LIVE` + `buffProps.json` + "màn thắng ghi phần thưởng nhận được"; mã không có hai thứ đầu (cờ thật `buffDrops`) và AC gốc không có AC cho màn thắng | **Mia** | D2 bám mã thật (AC-E2-7-9); màn thắng chỉ hồi quy 0.9.2; **không** AC mới | thêm AC màn thắng (S, FE) |
 | **Q4** | E2-5 | Số EXP / vàng thưởng của 12 quest thử luyện ("≈ 1 hợp đồng Dễ cùng cấp, vàng ≈ 50 %"): lấy từ đâu | **Mia** | công thức `quests.json` `reward` × `difficulties.easy` (EXP) và 50 % (vàng), QC đo | Mia đưa bảng số |
-| **Q5** | E2-5 | Tổ ≥ 2 bé trong Thử Luyện: "chết" = **thua màn** theo luồng thua có sẵn, hay từng bé ngã? | **Mia** | thua màn theo luồng sẵn có (không thêm luật mới); từng bé ngã vẫn được đỡ dậy | thêm luật; sửa AC-E2-5-8 |
+| **Q5** | E2-5 | Tổ ≥ 2 bé trong Thử Luyện: "chết" = **thua màn** theo luồng thua có sẵn, hay từng bé ngã? | **Mia** | **ĐÃ TRẢ LỜI (PD-620):** tổ không vào Thử Luyện; thua ở tổ theo luồng đội có sẵn (về điểm an toàn, không về Làng, không đặt lại tiến độ quest), ngã vẫn được đỡ; «về Làng, tiến độ về 0» chỉ khi một mình (AC-E2-5-8) | không còn mở |
 | **Q6** | E2-10 / 13 | Nhiệm vụ Rừng có **2 vai**; ván cho tới **3 bé**. Bé thứ 3 vai gì, huy hiệu gì? | **Mia** | bé thứ 3 nhận vai gán xoay vòng theo thứ tự ghế (Giữ Cửa, Thắp Đèn, Giữ Cửa); huy hiệu = vai đó | thêm vai thứ 3 = đổi dữ liệu Rừng |
 | **Q7** | E2-5 | `earnLive` tắt: dữ liệu mới của 4a (boss ở mốc 20 / 30) vẫn có, cờ chỉ điều khiển **điểm + hộp cảnh báo**? | **Mia** (0.9.2; PD-576 đã nói "4a dời thì ngân sách 8") | đúng như vậy | tách thêm cờ dữ liệu quest |
 | **Q8** | E2-6 | Nút nhỏ có `powerDelta = 0`: hiện "▲ +0" (theo chữ AC-093-5-1) hay ẩn dải? | **Dom** | hiện theo AC gốc | ẩn: sửa AC-E2-6-3 |
@@ -456,6 +456,13 @@ Hai câu trong D1 của DEVREADY-093-D1 (Q10, Q12, Q13) do Mia xử lý ở K-44
 ## Tư duy phía sau
 Nguồn: 8 tài liệu 30/12 trên `origin/docs/us-093` + DECISIONS K410…K443 + mã `origin/release/0.9.3` (`talentTab.tsx`, `talentModel.ts`, `talentQuests.json`, `HudScene.ts` phần buff, `buffs.ts`, `buffIcons.ts`, `questBoard.tsx`; `git grep coop` rỗng). Chọn: giữ mã AC gốc ở cột Nguồn thay vì chép lại cả US-092 (tránh hai bản sự thật); với thẻ đã cắt (E2-11, 12) chỉ viết AC chặn rò vì PD-568 đã quyết, không tự viết lại Thử Đội co-op; lệch mã ↔ US (Bất tử 30 s / 20 s, `BUFF_PROP_LIVE`, tinh anh 1,3–1,5 / 1,2) đưa thành câu mở thay vì chọn một phía. Giả định: testid và khoá sự kiện (`talentUnlocked`, `bossName`, `hello.f.coop`) là hint; "chết" ở tổ nhiều bé = thua màn theo luồng sẵn có; ngưỡng ảnh 1 % chỉ là gợi ý cho QC. Độ tin cậy 80 %: chưa chạy test nào, "đã xong" dựa trên đọc commit và DECISIONS, E2-6 / E2-8 phụ thuộc SPEC-093-D2 của Dom.
 
+**AC đổi chữ v1.04 → v1.05** (cho QC June sửa TC tương ứng; cũ → mới):
+
+| AC | Cũ (v1.04) | Mới (v1.05) | Căn cứ | TC cần sửa |
+|---|---|---|---|---|
+| AC-E2-5-8 | đang làm quest thử luyện, thua màn theo luồng thua có sẵn → về Làng, `progress` về 0 (không nêu một mình hay tổ) | + «**khi chơi một mình**»; + tổ không vào Thử Luyện; thua ở tổ theo luồng đội có sẵn: về điểm an toàn, không về Làng, không đặt lại tiến độ, 0 mất đồ / vàng, cờ và `earned` không đổi | PD-620 (PO-DECISIONS v1.59) | TC-093-D2-X-2 (June đang sửa Expected theo PD-620): tổ không vào Thử Luyện qua UI; ván giả lập thua ở tổ → về điểm an toàn |
+| §9 Q5 | câu hỏi mở cho Mia | đã trả lời theo PD-620; không còn mở | PD-620 | không |
+
 **AC đổi chữ v1.03 → v1.04** (cho QC June sửa TC tương ứng; cũ → mới):
 
 | AC | Cũ (v1.03) | Mới (v1.04) | Căn cứ | TC cần sửa |
@@ -467,6 +474,7 @@ Nguồn: 8 tài liệu 30/12 trên `origin/docs/us-093` + DECISIONS K410…K443 
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.05 | 2026-12-30 | PD-620: AC-E2-5-8 thêm «khi chơi một mình» cho «về Làng, tiến độ về 0»; thêm tổ không vào Thử Luyện, thua ở tổ về điểm an toàn theo luồng đội (không về Làng, không đặt lại tiến độ); mục 9 Q5 ghi đã trả lời. +2 dòng bảng "AC đổi chữ v1.04 → v1.05" cho June. Tổng AC không đổi, không đổi mã | (BA) Celine (BA-1), K-251230-502 |
 | v1.04 | 2026-12-30 | PD-619: AC-E2-10-10 ghi "ô 🎁 chỉ icon, không in số EXP / vàng"; ngoại lệ tương ứng ở D1 AC-E1-4-7 (D1 lên v1.03). +2 dòng bảng "AC đổi chữ v1.03 → v1.04" cho June. Không đổi phạm vi, không đổi mã | (BA) Celine (BA-1), K-251230-493 |
 | v1.03 | 2026-12-30 | Sửa chữ, không đổi phạm vi: (1) AC-E2-8-10 "42 ca" → **8/8** (số đo được, Tiara B-2); (2) AC-E2-5-10 nói rõ cách đếm "≤ 12 từ" (Tiara B-2); (3) AC-E2-10-4 / -5: thưởng chỉ lần đầu, làm lại không cộng (PD-616); (4) D7 + §10.1: icon 4 vai chốt ✋ 💡 🚩 👀 (SPEC-093-D2 v1.01 §5d). Bảng "AC đổi chữ" cho QC ở cuối tệp | (BA) Celine (BA-1), K-251230-482 |
 | v1.02 | 2026-12-30 | Sửa lệch nguồn (PD > RING > AC cũ): (1) ⭐ → ◆ cho điểm Trấn Phái (PD-598) ở AC-E2-3-7, -9, -13 và ma trận §1.1; (2) chọn bên AC cho icon từ chối, `aria-label`, `data-kind`, tên 5 nhóm vẽ, danh sách DQ D9–D12 cho Dom (không sửa RING); (3) PD-610 / PD-614: AC-E2-10-1 `together` → `role` (và Phạm vi §7). Bảng đổi v1.01 → v1.02 bên dưới | (BA) Celine (BA-1), K-251230-478 |

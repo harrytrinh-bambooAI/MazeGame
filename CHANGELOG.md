@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+
+- Tài liệu 0.9.3 đợt 2: viết rõ «thua rồi về Làng, tiến độ về 0» chỉ khi chơi một mình; chơi tổ đội thì không vào Thử Luyện, thua ở tổ về điểm an toàn, game không đổi (Celine, K-251230-502)
 - Chốt rõ: nhóm chơi cùng không vào Thử Luyện (Thử Luyện chỉ cho một bé); thua khi đang chơi nhóm thì về điểm an toàn như hiện tại, chỉ khi chơi một mình mới về Làng; chỉ sửa chữ tài liệu yêu cầu, không đổi game (Mia, K-251230-501).
 - Tài liệu yêu cầu: ghi ngoại lệ thẻ nhiệm vụ đội «Hai Đèn» chỉ hiện icon 🎁, không số (D2 v1.04, D1 v1.03); chỉ sửa chữ, không đổi game.
 - Chốt ô thưởng 🎁 trên thẻ nhiệm vụ đội «Hai Đèn»: chỉ hiện icon 🎁, không in số EXP / vàng (thưởng thật tính theo cấp của bé nên số cố định sẽ sai); thẻ đã làm xong thì giữ nguyên, chỉ sửa chữ tài liệu yêu cầu.
