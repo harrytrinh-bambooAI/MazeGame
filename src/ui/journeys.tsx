@@ -6,7 +6,8 @@ import type { CharacterRecord } from '@/domain/records';
 import { bossQuestFor, missingPrereqs, storyDone } from '@/domain/story/story';
 import { regionLevelHint } from '@/domain/story/progress';
 import { bossRunId, veryHardLocked } from '@/domain/story/bossDifficulty';
-import { bossMissing, mainDoneCount, mainQuests, nextCard, pathRegions, playingStage, regionState, sideRows, sideStats } from '@/domain/story/journeyView';
+import { bossMissing, mainDoneCount, mainQuests, nextCard, pathRegions, playingStage, regionState, rewardRowOf, sideRows, sideStats, type RewardChip, type RewardTarget } from '@/domain/story/journeyView';
+import type { Content } from '@/content';
 import { CoopIcon, Icon } from './icons';
 import { CloseX } from './closeX';
 import { useKeyboardNav, useStore } from './hooks';
@@ -20,6 +21,41 @@ const DIFFS = [
   { id: 'hard', tid: 'hard', skulls: '⭐⭐', name: 'Vừa', mul: '🎁×1,25' },
   { id: 'very_hard', tid: 'very_hard', skulls: '⭐⭐⭐', name: 'Khó', mul: '🎁×1,5' },
 ] as const;
+
+const CHIP_ICON = { gold: '🪙', exp: '⭐', item: '🎒', book: '📖', potion: '🧪' } as const;
+const fmt = (n: number) => n.toLocaleString('vi-VN');
+const chipText = (c: RewardChip) => (c.kind === 'gold' || c.kind === 'exp' ? `+${fmt(c.n)}` : c.kind === 'item' ? (c.sure ? String(c.n) : `+${c.n}`) : '');
+/** Câu đọc to của dòng thưởng (chip mờ nói "có thể có"). */
+const rewardLabel = (chips: readonly RewardChip[]) =>
+  chips
+    .map((c) => {
+      const may = c.sure ? '' : 'có thể có ';
+      return c.kind === 'gold' ? `Vàng ${fmt(c.n)}` : c.kind === 'exp' ? `Kinh nghiệm ${fmt(c.n)}` : c.kind === 'item' ? `${may}${c.n} món đồ` : c.kind === 'book' ? `${may}trang sách` : `${may}bình thuốc`;
+    })
+    .join(', ');
+const rewardShort = (chips: readonly RewardChip[]) => {
+  const g = chips.find((c) => c.kind === 'gold' && c.sure);
+  const e = chips.find((c) => c.kind === 'exp' && c.sure);
+  const n = chips.filter((c) => c.kind === 'item' && c.sure).reduce((a, c) => a + c.n, 0);
+  return `thưởng ${g ? `${fmt(g.n)} vàng` : ''}${e ? `, ${fmt(e.n)} kinh nghiệm` : ''}${n ? `, ${n} món đồ` : ''}`;
+};
+
+/** E2-8 (SPEC-093-D2 §5c): dòng thưởng dùng chung cho hàng nhiệm vụ phụ và thẻ độ khó boss. Số từ `rewardRowOf` (loot.json), không viết tay. */
+function RewardRow({ content, character, target }: { content: Content; character: CharacterRecord; target: RewardTarget }) {
+  const chips = rewardRowOf(content, character, target);
+  if (chips.length === 0) return null;
+  return (
+    <span class="reward-row" role="group" data-testid="reward-row" aria-label={rewardLabel(chips)}>
+      {chips.map((c, i) => (
+        <span key={i} class="reward-chip" data-testid="reward-chip" data-kind={c.kind} data-sure={c.sure ? '1' : '0'} data-n={c.n} {...(c.rarity ? { 'data-rarity': c.rarity } : {})}>
+          <i aria-hidden="true">{CHIP_ICON[c.kind]}</i>
+          {chipText(c) && <b>{chipText(c)}</b>}
+          {c.rarity && c.sure && <em class={`rr-${c.rarity}`}>{content.rarityById.get(c.rarity as never)?.name}</em>}
+        </span>
+      ))}
+    </span>
+  );
+}
 
 type Sub = null | { k: 'diff'; target: 'maze' | 'boss' } | { k: 'side' } | { k: 'main' };
 
@@ -87,6 +123,7 @@ export function Journeys({ app, character, onBack, onRace, onParty, partyLive }:
     app.store.set({ questDifficulty: d as typeof diff });
     void app.play(character.id, app.newMazeId(region.id));
   };
+  const bossTarget = (d: string): RewardTarget => ({ kind: 'boss', regionId: region.id, difficulty: d as 'medium' | 'hard' | 'very_hard', level: bossLevel });
   const playBoss = (d: string) => {
     app.store.set({ questDifficulty: d as typeof diff });
     void app.play(character.id, bossRunId(content, character.flags, region.id, d));
@@ -125,10 +162,11 @@ export function Journeys({ app, character, onBack, onRace, onParty, partyLive }:
               const locked = boss && d.id === 'very_hard' && vhLocked;
               return (
                 <button key={d.id} class={`jn-diff${diff === d.id ? ' selected' : ''}`} data-nav data-testid={`journey-diff-${d.tid}`} aria-pressed={diff === d.id} disabled={locked}
-                  aria-label={`${d.name} · thưởng ${d.mul.replace('🎁', '')}`} onClick={() => (boss ? playBoss(d.id) : playMaze(d.id))}>
+                  aria-label={`${d.name} · ${boss ? rewardShort(rewardRowOf(content, character, bossTarget(d.id))) : `thưởng ${d.mul.replace('🎁', '')}`}`} onClick={() => (boss ? playBoss(d.id) : playMaze(d.id))}>
                   <span class="sk" aria-hidden="true">{d.skulls}</span>
                   <i class="jn-dn">{d.name}</i>
                   <b>{d.mul}</b>
+                  {boss && <RewardRow content={content} character={character} target={bossTarget(d.id)} />}
                   {locked ? <span class="jn-lockic" data-testid="journey-boss-vh-locked" title="Khó mở sau khi thanh tẩy Rồng — trận này chơi bản Vừa">🔒</span> : <span class="jn-go-sm" aria-hidden="true">▶</span>}
                 </button>
               );
@@ -177,14 +215,20 @@ export function Journeys({ app, character, onBack, onRace, onParty, partyLive }:
             <CloseX onClose={onBack} label="Đóng" testid="journeys-close" />
           </div>
           <div class="jn-rows">
-            {rows.map(({ quest: q, status, need }) => (
-              <button key={q.id} class={`jn-row ${status}`} data-nav data-testid={`story-start-${q.id}`} disabled={status !== 'available'} title={need ? `Xong "${need}" trước` : undefined} aria-label={`${q.title}${status === 'need_level' ? ` · cần cấp ${q.minLevel}` : need ? ` · xong ${need} trước` : ''}`} onClick={() => app.startStory(character.id, q.id)}>
-                <span class="jn-rt"><i aria-hidden="true">◆</i> {q.title}</span>
-                <span class="jn-rr">
-                  {status === 'done' ? '✓' : status === 'available' ? <>🎁 +{q.gold.toLocaleString('vi-VN')} <b>▶</b></> : status === 'need_level' ? `🔒 Cấp ${q.minLevel}` : '🔒 📜'}
-                </span>
-              </button>
-            ))}
+            {rows.map(({ quest: q, status, need }) => {
+              const target: RewardTarget = { kind: 'side', quest: q };
+              return (
+                <button key={q.id} class={`jn-row ${status}`} data-nav data-testid={`story-start-${q.id}`} disabled={status !== 'available'} title={need ? `Xong "${need}" trước` : undefined} aria-label={`${q.title} · ${rewardShort(rewardRowOf(content, character, target))}${status === 'need_level' ? ` · cần cấp ${q.minLevel}` : need ? ` · xong ${need} trước` : ''}`} onClick={() => app.startStory(character.id, q.id)}>
+                  <span class="jn-rl">
+                    <span class="jn-rt"><i aria-hidden="true">◆</i> {q.title}</span>
+                    <RewardRow content={content} character={character} target={target} />
+                  </span>
+                  <span class="jn-rr">
+                    {status === 'done' ? '✓' : status === 'available' ? <b class="jn-go-sm" aria-hidden="true">▶</b> : status === 'need_level' ? `🔒 Cấp ${q.minLevel}` : '🔒 📜'}
+                  </span>
+                </button>
+              );
+            })}
           </div>
           <SceneLibrary app={app} character={character} />
         </div>

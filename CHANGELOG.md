@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Sửa 2 chỗ lệch nhỏ: bài kiểm phần thưởng boss tính cả 1 trang sách chắc có lần đầu (luật rơi mới PD-569/587, không đổi game) và khung mục tiêu trên máy tính cao đúng 30 px mỗi hàng như bản thiết kế (Hank, K-251230-452)
+- Khung chọn nhiệm vụ phụ và bảng độ khó Boss hiện dòng phần thưởng (🪙 vàng · ⭐ kinh nghiệm · 🎒 số món + độ hiếm · 📖 · 🧪 mờ nếu "có thể có"), số lấy thẳng từ bảng rơi, không đổi luật rơi (Charlie, K-251230-453)
 - Sửa 4 bài kiểm Playwright đỏ do tải máy hoặc kỳ vọng cũ, không đổi game: khoảng cách ✕ tính theo px CSS (PC Full HD phóng 2,2×), chuỗi Lời Nhắn tách mỗi chuỗi một ca và chờ thắng ván 30 s, thông báo nổi phát lại ngay trước khi đo, đồng hồ cỗ máy chờ World có mặt (June K-251230-420).
 - Trấn Phái: 12 nút nhỏ nhánh phụ đã có hiệu lực trên chiêu phụ (tầm, vùng, thời lượng, làm chậm, hồi chiêu riêng chiêu); Tường Lâu / Dây Lâu / Quái Chậm dùng đúng khoá thời lượng và làm chậm (Justin K-251230-441, E2-2a nối).
 - Trấn Phái: 6 chiêu phụ tạm (Lao Cứu, Núi Trấn, Tường Băng, Mưa Phép, Bẫy Dây, Phát Xuyên) vào kho chiêu khi mua nút lớn phụ, nhánh phụ hết khoá tạm (chỉ còn khoá nhau); cờ tắt giữ nguyên từng bit (Justin K-251230-441, E2-2a).

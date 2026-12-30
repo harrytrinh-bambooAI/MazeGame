@@ -1,6 +1,7 @@
 // IN-27: dữ liệu thuần cho màn Chọn hành trình (đường vùng, thẻ "Chơi tiếp", thẻ phụ). Chỉ đọc content + cờ nhân vật, không luật mới.
 import type { Content, StoryQuest } from '@/content';
 import { missingPrereqs, storyDone, storyStatus, type StoryActor, type StoryStatus } from './story';
+import type { BossDiff } from './bossDifficulty';
 
 export type RegionState = 'done' | 'cur' | 'open' | 'locked';
 
@@ -79,4 +80,71 @@ export function playingStage(content: Content, levelId: string | null | undefine
   if (q.kind !== 'main') return { title: q.title };
   const mains = mainQuests(content, q.region);
   return { title: q.title, no: mains.findIndex((m) => m.id === q.id) + 1, total: mains.length };
+}
+
+/** E2-8 (SPEC-093-D2 §5c): một mục trong dòng thưởng. `sure` = chắc chắn; không chắc = "có thể có" (hiện mờ, không có xác suất). */
+export interface RewardChip {
+  kind: 'gold' | 'exp' | 'item' | 'book' | 'potion';
+  sure: boolean;
+  n: number;
+  /** Món đồ: độ hiếm thấp nhất được bảo đảm (chip chắc) — id trong rarities.json. */
+  rarity?: string;
+}
+export type RewardTarget = { kind: 'side'; quest: StoryQuest } | { kind: 'boss'; regionId: string; difficulty: BossDiff; level: number };
+
+/** Độ hiếm thấp nhất có trọng số > 0 trong các bảng (theo `tier` của rarities.json). */
+const lowestRarity = (content: Content, tables: readonly Readonly<Record<string, number>>[]): string | undefined => {
+  const have = new Set(tables.flatMap((t) => Object.entries(t).filter(([, w]) => w > 0).map(([id]) => id)));
+  return content.rarities.find((r) => have.has(r.id))?.id;
+};
+
+/** Dòng thưởng ở khung chọn nhiệm vụ phụ / độ khó boss: mọi số đọc từ story.json + loot.json (không viết tay). Rỗng khi không có gì để hiện. */
+export function rewardRowOf(content: Content, c: StoryActor, target: RewardTarget): RewardChip[] {
+  const loot = content.loot;
+  const live = loot.lootLive ? loot.live : undefined;
+  const out: RewardChip[] = [];
+  if (target.kind === 'side') {
+    const q = target.quest;
+    const g = q.grants;
+    out.push({ kind: 'gold', sure: true, n: q.gold }, { kind: 'exp', sure: true, n: q.exp });
+    const stacks = Object.keys(g.stacks ?? {});
+    const sureItems = (g.gear?.slots.length ?? 0) + (g.milestone ? g.milestone.set.length + g.milestone.other.length : 0) + (g.chest ? 1 : 0);
+    const rars = [g.gear?.rarity, g.milestone?.rarity, g.chest?.rarity].filter((r): r is string => !!r);
+    const elite = q.stages.some((s) => s.type === 'elite');
+    const eTier = elite && live ? live.elite.medium : undefined;
+    const n = sureItems + (eTier?.min ?? 0);
+    if (n > 0) {
+      const low = lowestRarity(content, [...rars.map((r) => ({ [r]: 1 })), ...(eTier ? [eTier.w] : [])]);
+      out.push({ kind: 'item', sure: true, n, ...(low ? { rarity: low } : {}) });
+    }
+    if (eTier ? eTier.bonusChance > 0 : elite && loot.sources.elite!.equipChance > 0) out.push({ kind: 'item', sure: false, n: 1 });
+    const bookSure = (g.pages ?? 0) > 0 || stacks.includes('page:skill');
+    if (bookSure) out.push({ kind: 'book', sure: true, n: g.pages ?? 1 });
+    else if (elite && live && live.page.elite > 0) out.push({ kind: 'book', sure: false, n: 1 });
+    if (stacks.some((k) => k.startsWith('use:'))) out.push({ kind: 'potion', sure: true, n: Object.entries(g.stacks ?? {}).filter(([k]) => k.startsWith('use:')).reduce((s, [, v]) => s + v, 0) });
+    else if (elite && loot.sources.elite!.consumableChance > 0) out.push({ kind: 'potion', sure: false, n: 1 });
+    return out;
+  }
+  const region = content.regionById.get(target.regionId);
+  if (!region?.levelRange) return out;
+  const b = loot.boss;
+  const lv = Math.max(region.levelRange[0], Math.min(region.levelRange[1], Math.round(target.level)));
+  const bd = content.quests.difficulties.find((d) => d.id === target.difficulty);
+  const first = !region.bossId || !c.flags[`boss:${region.bossId}`];
+  out.push(
+    { kind: 'gold', sure: true, n: Math.round((b.gold.base + b.gold.perLevel * (lv - 1)) * (bd?.goldMul ?? 1) * (live?.goldMultiplier ?? 1)) },
+    { kind: 'exp', sure: true, n: Math.round(Math.round((b.exp.base + b.exp.perLevel * (lv - 1)) * (bd?.rewardMul ?? 1)) * (live?.bossExpMultiplier ?? 1)) },
+  );
+  if (live) {
+    const t = first ? live.bossFirst[target.difficulty]! : live.bossRepeat[target.difficulty]!;
+    const low = lowestRarity(content, [...(t.first && t.min === 1 ? [t.first] : t.first ? [t.first, t.w] : [t.w])]);
+    out.push({ kind: 'item', sure: true, n: t.min, ...(low ? { rarity: low } : {}) });
+    if (t.bonusChance > 0) out.push({ kind: 'item', sure: false, n: 1 });
+    if (first ? live.page.bossFirst > 0 : live.page.bossRepeat > 0) out.push({ kind: 'book', sure: first, n: first ? live.page.bossFirst : 1 });
+  } else {
+    out.push({ kind: 'item', sure: true, n: 1 });
+    if (b.bonusEquipChance > 0) out.push({ kind: 'item', sure: false, n: 1 });
+  }
+  if (loot.sources.boss!.consumableChance > 0) out.push({ kind: 'potion', sure: false, n: 1 });
+  return out;
 }
