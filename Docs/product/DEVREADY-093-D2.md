@@ -1,8 +1,8 @@
-Phiên bản: v1.03 · 2026-12-30
+Phiên bản: v1.04 · 2026-12-30
 
 # DEVREADY-093-D2 · Đợt 2 của 0.9.3 "Gameplay + Trấn Phái": 10 thẻ E2 thành Dev-Ready (AC · ma trận data × UI · testid đề xuất · ca biên)
 
-Thẻ K-251230-442 (v1.00), K-251230-470 (v1.01), **K-251230-478 (v1.02)**, **K-251230-482 (v1.03)** · (BA) Celine (BA-1). Chỉ tài liệu: không đổi `src/`, test, golden, SPEC (Dom làm song song K-443), TC (K-444), quyết định PO. Không thêm tính năng ngoài PLAN-093 / EST-093 / US.
+Thẻ K-251230-442 (v1.00), K-251230-470 (v1.01), **K-251230-478 (v1.02)**, K-251230-482 (v1.03), **K-251230-493 (v1.04)** · (BA) Celine (BA-1). Chỉ tài liệu: không đổi `src/`, test, golden, SPEC (Dom làm song song K-443), TC (K-444), quyết định PO. Không thêm tính năng ngoài PLAN-093 / EST-093 / US.
 Nguồn (đọc 30/12/2026, nhánh `origin/docs/us-093`, mã `origin/release/0.9.3` @ `2f4cd42d`): `Docs/product/EST-093.md` v1.01 (§2 đợt 2, §3 tệp nóng, §4 rủi ro, §6 cắt, §8 E2 Ascendancy) · `Docs/product/PLAN-093.md` v1.01 · `Docs/product/US-093-HARRY-1229.md` v1.01 (4a mục 3, 5 mục 5, 7 mục 7, 8 mục 8) · `Docs/product/TRAN-PHAI-ASCENDANCY.md` v1.03 (mục 3, 7, 10: AC-TP-4…10) · `Docs/product/US-092.md` (US-092-1, 7, 8, 9, 10, 18; dời 0.9.3 theo PD-536) · `Docs/product/PO-DECISIONS.md` v1.50 (PD-527/528/529, 551…553, 559, 568…570, 576) · `.claude/DECISIONS.md` (K410…K443) · `Docs/product/DEVREADY-093-D1.md` v1.02 (khổ đo, golden, mã đợt 1). Mã đọc bằng `git show origin/release/0.9.3:<tệp>` (grep có mục tiêu).
 **v1.01 (K-251230-470):** cập nhật theo cây Trấn Phái mới `TRAN-PHAI-ASCENDANCY` v1.07 (6 cây = 6 nghề, PD-590..609; 0.9.3 có 3 cây Hộ vệ / Pháp sư / Xạ thủ = 46 nút), `TRAN-PHAI-RING` v1.00 (testid vòng của Dom; Dom đang vẽ v1.01) và `REVIEW-TP-POE` v1.01 §7 (B1–B4 của Ben). Mọi AC thuộc cây ghi **[chờ Harry duyệt H-49]** ở cột Nguồn; bảng đổi AC (cũ → mới) ở mục Lịch sử. Không đổi phạm vi, không thêm AC.
 
@@ -331,7 +331,7 @@ Cửa đã xong (✔ / `done`) vẫn hiện thưởng làm lại (nếu làm l�
 | AC-E2-10-7 | mọi lời thoại | quét | trường thoại rỗng / T.B.D; chỉ nguyên văn kịch bản khi có; chữ hiển thị 100 % tiếng Việt | AC-092-8-6 |
 | AC-E2-10-8 | nhiệm vụ | quét | không đếm ngược, không phạt thất bại ngoài hồi sinh sẵn có, không streak, không xếp hạng, không ô nhập chữ | FC-092-8-7 |
 | AC-E2-10-9 | 3 khổ, 2 bé | vào ván | dấu vai (Giữ Cửa / Thắp Đèn) hiện bằng icon; không cuộn dọc; không che nút chiêu / joystick | AC-092-9-6 (cùng luật); AC-092-7-8 |
-| AC-E2-10-10 | thẻ nhiệm vụ đội trong bảng 3 cột | chạy bộ E1-4 | qua đủ AC-E1-4-* (📍 nơi, 🧑 người giao nếu có, 🎁 thưởng, bước): không ngoại lệ; golden không đổi (dữ liệu + `coopQuests` tắt) | D1 E1-4; EST (cột "dữ liệu") |
+| AC-E2-10-10 | thẻ nhiệm vụ đội trong bảng 3 cột | chạy bộ E1-4 | qua đủ AC-E1-4-* (📍 nơi, 🧑 người giao nếu có, 🎁 thưởng, bước), **một ngoại lệ (PD-619): ô 🎁 chỉ icon, không in số EXP / vàng** (thưởng tính theo cấp của bé; số 40/39 trong JSON không được in; D1 AC-E1-4-7 ghi cùng ngoại lệ); golden không đổi (dữ liệu + `coopQuests` tắt) | D1 E1-4; EST (cột "dữ liệu") |
 
 ### 7.3 Ca biên
 Một bé rớt mạng giữa nhiệm vụ: theo AC-E2-9-7. Bé thứ 3 vào đội (Rừng có 2 vai): câu Q6. Không làm: lời thoại; vai mới; phần thưởng khác PD-528.
@@ -456,10 +456,18 @@ Hai câu trong D1 của DEVREADY-093-D1 (Q10, Q12, Q13) do Mia xử lý ở K-44
 ## Tư duy phía sau
 Nguồn: 8 tài liệu 30/12 trên `origin/docs/us-093` + DECISIONS K410…K443 + mã `origin/release/0.9.3` (`talentTab.tsx`, `talentModel.ts`, `talentQuests.json`, `HudScene.ts` phần buff, `buffs.ts`, `buffIcons.ts`, `questBoard.tsx`; `git grep coop` rỗng). Chọn: giữ mã AC gốc ở cột Nguồn thay vì chép lại cả US-092 (tránh hai bản sự thật); với thẻ đã cắt (E2-11, 12) chỉ viết AC chặn rò vì PD-568 đã quyết, không tự viết lại Thử Đội co-op; lệch mã ↔ US (Bất tử 30 s / 20 s, `BUFF_PROP_LIVE`, tinh anh 1,3–1,5 / 1,2) đưa thành câu mở thay vì chọn một phía. Giả định: testid và khoá sự kiện (`talentUnlocked`, `bossName`, `hello.f.coop`) là hint; "chết" ở tổ nhiều bé = thua màn theo luồng sẵn có; ngưỡng ảnh 1 % chỉ là gợi ý cho QC. Độ tin cậy 80 %: chưa chạy test nào, "đã xong" dựa trên đọc commit và DECISIONS, E2-6 / E2-8 phụ thuộc SPEC-093-D2 của Dom.
 
+**AC đổi chữ v1.03 → v1.04** (cho QC June sửa TC tương ứng; cũ → mới):
+
+| AC | Cũ (v1.03) | Mới (v1.04) | Căn cứ | TC cần sửa |
+|---|---|---|---|---|
+| AC-E2-10-10 | qua đủ AC-E1-4-* (📍, 🧑, 🎁 thưởng, bước): không ngoại lệ | + ô 🎁 **chỉ icon, không in số EXP / vàng** (thưởng tính theo cấp bé); một ngoại lệ so với E1-4 | PD-619 | TC-093-D2-10-10: thẻ có 🎁, không có `⭐` / `🪙` |
+| D1 AC-E1-4-7 (tệp `DEVREADY-093-D1.md` v1.03) | quest có `exp` / `gold` hiện `⭐` / `🪙`; quest có `grants` thêm 🎁 | + ngoại lệ: thẻ quest đội («Hai Đèn») chỉ 1 icon 🎁, không `⭐` / `🪙` | PD-619 | TC thẻ quest thường giữ; TC thẻ quest đội: ngược lại (có 🎁, thiếu ⭐ / 🪙) |
+
 ## Lịch sử
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.04 | 2026-12-30 | PD-619: AC-E2-10-10 ghi "ô 🎁 chỉ icon, không in số EXP / vàng"; ngoại lệ tương ứng ở D1 AC-E1-4-7 (D1 lên v1.03). +2 dòng bảng "AC đổi chữ v1.03 → v1.04" cho June. Không đổi phạm vi, không đổi mã | (BA) Celine (BA-1), K-251230-493 |
 | v1.03 | 2026-12-30 | Sửa chữ, không đổi phạm vi: (1) AC-E2-8-10 "42 ca" → **8/8** (số đo được, Tiara B-2); (2) AC-E2-5-10 nói rõ cách đếm "≤ 12 từ" (Tiara B-2); (3) AC-E2-10-4 / -5: thưởng chỉ lần đầu, làm lại không cộng (PD-616); (4) D7 + §10.1: icon 4 vai chốt ✋ 💡 🚩 👀 (SPEC-093-D2 v1.01 §5d). Bảng "AC đổi chữ" cho QC ở cuối tệp | (BA) Celine (BA-1), K-251230-482 |
 | v1.02 | 2026-12-30 | Sửa lệch nguồn (PD > RING > AC cũ): (1) ⭐ → ◆ cho điểm Trấn Phái (PD-598) ở AC-E2-3-7, -9, -13 và ma trận §1.1; (2) chọn bên AC cho icon từ chối, `aria-label`, `data-kind`, tên 5 nhóm vẽ, danh sách DQ D9–D12 cho Dom (không sửa RING); (3) PD-610 / PD-614: AC-E2-10-1 `together` → `role` (và Phạm vi §7). Bảng đổi v1.01 → v1.02 bên dưới | (BA) Celine (BA-1), K-251230-478 |
 | v1.01 | 2026-12-30 | Cập nhật theo cây Trấn Phái mới (TRAN-PHAI v1.07, PD-590..609; RING v1.00; REVIEW-TP-POE v1.01 §7). Không thêm AC (vẫn 107); AC thuộc cây đánh dấu chờ Harry duyệt H-49. Bảng đổi AC bên dưới | (BA) Celine (BA-1), K-251230-470 |

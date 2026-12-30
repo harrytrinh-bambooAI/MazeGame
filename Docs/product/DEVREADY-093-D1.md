@@ -1,4 +1,4 @@
-Phiên bản: v1.02 · 2026-12-30
+Phiên bản: v1.03 · 2026-12-30
 
 # DEVREADY-093-D1 · Đợt 1 của 0.9.3 "Vào game dễ": 6 slot thành Dev-Ready (story · AC · ma trận data × UI · ca biên)
 
@@ -202,7 +202,7 @@ Mục 0.2. HUD là lớp game; không thêm RNG; không chạm `src/sim`.
 | AC-E1-4-4 | nhiệm vụ có `giver` + `region` + thưởng | đọc `[data-testid=quest-story]` | có `quest-where`, `quest-giver`, `quest-reward`, `quest-steps`; ≥ 3 phần tử trong đó có icon (`<img>` hoặc emoji `aria-hidden="true"`) đứng **trước** chữ |
 | AC-E1-4-5 | nhiệm vụ không có thưởng (không `exp`, `gold`, `grants`) | đọc thẻ | không có `quest-reward` hiển thị; còn `quest-where`, `quest-steps` |
 | AC-E1-4-6 | 71 quest trong `story.json` | test quét dữ liệu | `quest-giver` = tên `npcs[giver].name` với mọi quest (0 quest thiếu); `quest-where` = icon + tên vùng của `region` (6 vùng đều có icon) |
-| AC-E1-4-7 | nhiệm vụ có `exp` / `gold` | đọc `quest-reward` | hiện `⭐ <exp>` và `🪙 <gold>` **đúng bằng** `exp`, `gold` trong dữ liệu (sai lệch 0); không dùng và không in `rewardText` (câu dài); quest có `grants` thêm 1 icon 🎁 (không in chuỗi) |
+| AC-E1-4-7 | nhiệm vụ có `exp` / `gold` | đọc `quest-reward` | hiện `⭐ <exp>` và `🪙 <gold>` **đúng bằng** `exp`, `gold` trong dữ liệu (sai lệch 0); không dùng và không in `rewardText` (câu dài); quest có `grants` thêm 1 icon 🎁 (không in chuỗi). **Ngoại lệ (PD-619):** thẻ quest đội («Hai Đèn», `coopQuests`) chỉ có 1 icon 🎁, **không** có `⭐` / `🪙` (thưởng tính theo cấp của bé, số trong JSON chỉ là chỗ giữ chỗ); xem AC-E2-10-10 ở D2 |
 | AC-E1-4-8 | chọn cửa ở cột TRÁI | chạm `quest-door-go` | đổi màn như bản 0.9.2; các test hiện có `quest-door-*` / `quest-door-go` đạt sau khi đổi vị trí (không sửa test, chỉ đổi toạ độ nếu test đo toạ độ) |
 | AC-E1-4-9 | chọn thẻ Thử Luyện | chạm `trial-card` | canvas `quest-map` **không** bị thay; thẻ hiện trong cột PHẢI; `trial-go` ≥ 44 px |
 | AC-E1-4-10 | `prefers-reduced-motion` | mở bảng | không có chuyển động trượt khi mở |
@@ -441,6 +441,7 @@ v1.00: Nguồn: 7 tài liệu 30/12 trên `origin/docs/us-093` + grep có mục 
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.03 | 2026-12-30 | K-251230-493: AC-E1-4-7 thêm ngoại lệ thẻ quest đội: chỉ icon 🎁, không `⭐` / `🪙` (PD-619). Tổng AC giữ **82** | (BA) Celine (BA-1) |
 | v1.02 | 2026-12-30 | K-251230-428: AC-E1-1-9 tách (a) còn tên trống / (b) hết tên trống giữ tên nghề + `nameProblem` (DQ-6, `84ba3bf9`); AC-E1-3-10 tách (a) chạm khung mở bảng nhiệm vụ như 0.9.2 / (b) `objectiveOpen` đổi qua hook `toggleObjective()` (K417-DONE, `a9d46a70`); AC-E1-6-7 khoá theo nhánh, bỏ `characterStats`, thêm `dur` / `slow` (PD-571); AC-E1-6-13 bỏ vế "gate của nút lớn cha" (mâu thuẫn: 30/30 cùng `tier`, lệch 6 nút; Tiara `c22add4b`). Tổng AC giữ **82** | (BA) Celine (BA-1) |
 | v1.01 | 2026-12-30 | Rà độ phủ so với US gốc (K-251230-419): +bảng truy vết mục 9 (58 dòng US, 100 %); +9 AC (E1-3-17, E1-4-12…14, E1-5-13…16, E1-6-13; tổng 82) gồm EXP boss × 1,5 và mảnh + 1; áp DQ-1, 3, 4, 5, 6, 7 vào AC-E1-1-9…11, E1-3-7, -8, -12, -14, -15; +Q14, Q15; trạng thái theo `6e156f47`, `dad0b0bd` | (BA) Celine (BA-1) |
 | v1.00 | 2026-12-30 | Bản đầu: 6 slot đợt 1 (E1-1…E1-6) thành Dev-Ready, 73 AC, ma trận data × UI, ca biên, 5 rủi ro chéo (R1–R5), 13 câu mở có người quyết; thẻ K-251230-411 | (BA) Celine (BA-1) |
