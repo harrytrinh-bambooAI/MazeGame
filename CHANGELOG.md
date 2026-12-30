@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: tiêu chí Sát Thủ sửa cho khớp bản kỹ thuật: tin trạng thái ẩn gửi `st = [stealthUntil, veilUntil]` khi > 0; mốc golden cho phép đúng 1 dòng kiểu dữ liệu đã duyệt (PD-651, K-251231-616).
 - Tài liệu: bảng số Sát Thủ sửa cho khớp tiêu chí: Lướt Chẻ Đôi và Lướt Liên Hoàn dạng phi tiêu chỉ ném 1 lượt cho cả chuỗi lướt (sát thương 1,1 và 1,2), code vốn đã đúng (PD-650, K-251231-606).
 - Tài liệu: màu nghề Sát Thủ đổi sang tím sáng hơn để đọc rõ trên nền tối; chữ tên nghề phải đủ rõ (PD-649, US-096 v1.07).
 - Tài liệu: Ben soát lại phần sửa Sát Thủ: các lỗi lớn đã sửa đúng, nhưng lần sửa hồi chiêu / hồi mana mới làm nút cây Trấn Phái tính gấp đôi (cả Hộ vệ, Pháp sư), phải hoàn tác trước khi QC chạy (K-251231-594).

@@ -1,4 +1,4 @@
-Phiên bản: v1.08 · 2026-12-31
+Phiên bản: v1.09 · 2026-12-31
 
 # 0.9.6 · Nghề Sát Thủ (hệ Ám) · User Story + AC Dev-Ready
 
@@ -337,7 +337,7 @@ Cờ `cls2` trong `hello.f`; snapshot thêm cờ tùy chọn `st` cho bé tàng 
 
 | Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
 |---|---|---|---|---|---|
-| AC-096-11-1 | SPRINT S96-13 · TECH | Snapshot | Bé tàng hình | `st = 1` khi `stealthUntil > time`, vắng hoặc 0 khi không; chỉ gửi khi phòng có `cls2` | vitest `src/net` |
+| AC-096-11-1 | SPRINT S96-13 · TECH | Snapshot | Bé tàng hình | `st = [stealthUntil, veilUntil]`, mỗi phần tử chỉ gửi khi > 0 (không phải cờ 1/0), theo TECH-SAT-THU-096 v1.01; chỉ gửi khi phòng có `cls2` | vitest `src/net` |
 | AC-096-11-2 | SPRINT S96-13 | Host + 1 khách (Hộ vệ); Sát Thủ là chủ phòng | Sát Thủ tàng hình | Máy khách vẽ Sát Thủ **mờ 50 %** (độ mờ 0,5); khi hết tàng hình độ mờ 1 | e2e `coop` host + khách |
 | AC-096-11-3 | SPRINT S96-13 | Như AC-096-11-2, Sát Thủ tàng hình | Quái chọn mục tiêu | Trên **cả hai** máy quái đuổi khách (pool loại Sát Thủ), cùng mục tiêu theo snapshot | e2e `coop` |
 | AC-096-11-4 | SPRINT S96-13 · TECH | Boss; Sát Thủ tàng hình, các bạn còn đứng | Boss chọn mục tiêu | Giảm ưu tiên Sát Thủ; mọi bạn ngã thì boss vẫn đuổi Sát Thủ; 0 tick `target = null` khi còn ≥ 1 bé sống | vitest n=2/3 + e2e |
@@ -373,7 +373,7 @@ HUD là canvas Phaser (kiểm qua vùng / hotspot và ảnh chụp); hook kiểm
 
 | Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
 |---|---|---|---|---|---|
-| AC-096-13-1 | luật cứng 2 · CLAUDE.md | Mọi thẻ code | Sau mỗi bước | `npx vitest run src/sim/golden` đạt **35/35**, bitparity **3/3**; `git diff --stat v0.9.5 -- src/sim/golden` = **0** dòng; không tạo lại `src/sim/golden/*` | lệnh máy |
+| AC-096-13-1 | luật cứng 2 · CLAUDE.md | Mọi thẻ code | Sau mỗi bước | `npx vitest run src/sim/golden` đạt **35/35**, bitparity **3/3**; `git diff --stat v0.9.5 -- src/sim/golden` chỉ cho phép **đúng 1 dòng** kiểu dữ liệu ở `scenarios.ts:15` (thêm `assassin` vào map `WEAPON`, Jarvis đã duyệt, không phải tạo lại golden), mọi thứ khác = **0**; không tạo lại `src/sim/golden/*` | lệnh máy |
 | AC-096-13-2 | luật cứng 4 | Mọi thẻ code | Trước handoff | `node tools/check-boundaries.mjs` sạch; `npx tsc --noEmit` sạch; `src/sim` 0 `Math.random` / `Date.now` | lệnh máy |
 | AC-096-13-3 | luật cứng 1 | Cờ `cls2` và `elements` | Phát hành 0.9.6 | Mặc định tắt trong `WorldOptions`; tắt cả hai = mọi hành vi 3 nghề cũ giống từng bit 0.9.5 (golden 3 ca n=1) | golden + vitest |
 | AC-096-13-4 | SPRINT-096 cổng phát hành | Hồi quy | Trước phát hành | Chỉ chạy phần bị ảnh hưởng (`vitest related`, `mobile_shell`, core, `coop`, `lan_party`); `npm run build` sạch | lệnh máy |
@@ -428,6 +428,7 @@ Nguồn: SPRINT-096 (phạm vi và độ sẵn sàng), PLAN 0B.1 / 0B.2 / 3.1 / 
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.09 | 2026-12-31 | AC-096-11-1 sửa chữ cho khớp TECH (`st = [stealthUntil, veilUntil]`, chỉ gửi khi > 0); AC-096-13-1 cho phép đúng 1 dòng kiểu dữ liệu `scenarios.ts:15` (PD-651, K-251231-616); AC-096-12-6 giữ nguyên | Mia (PO-1) |
 | v1.08 | 2026-12-31 | AC-096-8-7 và AC-096-8-11 ghi rõ dạng b ném 1 lượt cho cả chuỗi lướt (Chẻ Đôi, Liên Hoàn), trỏ bảng số v1.03; khớp code (PD-650, K-251231-606) | Mia (PO-1) |
 | v1.07 | 2026-12-31 | Đổi màu Sát Thủ sang `#8676EA` (màu cũ tím sẫm) ở AC-096-1-3 và AC-096-11-10 (PD-649, K-251231-601; màu cũ chỉ ~1,9:1 trên nền tối, màu mới 4,6–5,0:1); bỏ nhãn [tạm] của màu | Mia (PO-1) |
 | v1.06 | 2026-12-31 | Làm rõ Q-PO-4 theo PD-648 (K-251231-580): `loi1` / `loi2` là nhánh thường, tab Trấn Phái hiện không cần Lối trong engines | Mia (PO-1) |
