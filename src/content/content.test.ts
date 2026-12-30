@@ -92,4 +92,11 @@ describe('trang bị, loot, cửa hàng, chế tạo', () => {
     it.slotAffixPool['pants'] = ['def', 'hp'];
     expect(() => buildContent({ ...RAW_CONTENT, itemization: it })).toThrow(/pants × nghề guardian/);
   });
+
+  it('mẫu nhiệm vụ gõ sai tên vùng (forrest) thì ném lỗi', () => {
+    const q = structuredClone(RAW_CONTENT.quests) as { templates: { regions: string[] }[] };
+    q.templates[0]!.regions = ['forrest'];
+    expect(() => buildContent({ ...RAW_CONTENT, quests: q })).toThrow(ContentError);
+    expect(() => buildContent({ ...RAW_CONTENT, quests: q })).toThrow(/vùng forrest không tồn tại/);
+  });
 });

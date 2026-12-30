@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Gõ sai tên vùng trong mẫu nhiệm vụ nay báo lỗi ngay khi tải dữ liệu thay vì lặng lẽ bỏ qua (Hank, K-251230-534, không đổi game)
 - Gõ sai tên vùng trong bảng trần quái một mình nay báo lỗi ngay khi tải dữ liệu thay vì lặng lẽ mất trần (Hank, K-251230-532, sửa L1 Ben soát, không đổi game)
 - Soát kỹ thuật trần quái một mình: số quái và bản ghi kiểm tự động đúng, còn 1 chỗ cần báo lỗi khi gõ sai tên vùng trong dữ liệu (Ben, K-251230-532, không đổi game)
 - Chơi một mình ở Đầm Sương Mù và Thành Bánh Răng không còn gặp quá nhiều quái dồn một màn: tối đa 45 quái ở Đầm, 55 ở Thành (Rừng, Mỏ, Nhật Nguyệt và chơi nhóm giữ nguyên) (Hank, K-251230-532, PD-634)

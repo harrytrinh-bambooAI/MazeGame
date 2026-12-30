@@ -341,6 +341,7 @@ export function buildContent(raw: RawContent): Content {
   byId(mapSkins, 'mapSkins');
   for (const sk of mapSkins) for (const r of Object.keys(sk.regions)) if (!regionById.has(r)) errors.push(`mapSkins ${sk.id}: vùng ${r} không tồn tại`);
   for (const r of Object.keys(combat.soloEnemyCap)) if (!regionById.has(r)) errors.push(`combat.soloEnemyCap: vùng ${r} không tồn tại`);
+  for (const t of quests.templates) for (const r of t.regions) if (!regionById.has(r)) errors.push(`quests ${t.id}: vùng ${r} không tồn tại`);
   const album = parse('album', AlbumSchema, raw.album ?? albumJson);
   const questChains = parse('questChains', QuestChainsSchema, raw.questChains ?? questChainsJson);
   const engines = parse('engines', EnginesSchema, raw.engines ?? enginesJson);
