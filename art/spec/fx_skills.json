@@ -857,6 +857,46 @@
         "side"
       ],
       "frames": 5
+    },
+    "kit_assassin_am_10": {
+      "fps": 14,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "kit_assassin_am_20": {
+      "fps": 16,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "kit_assassin_am_30": {
+      "fps": 14,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 7
+    },
+    "kit_assassin_am_40": {
+      "fps": 14,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "kit_assassin_am_50": {
+      "fps": 14,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
     }
   }
 }

@@ -8,7 +8,7 @@ const cfg = content.skillFx;
 const AX = ['size', 'hat', 'bright', 'hot', 'ms'] as const;
 
 describe('FX-PROGRESSION-094 · chiêu mạnh dần theo mốc', () => {
-  it('dữ liệu thật: 7 hệ × 4 bước = 28, mỗi bước tăng ≥ 2 trục, không giảm trục nào (0/28 vi phạm)', () => {
+  it('dữ liệu thật: 8 hệ (thêm Ám) × 4 bước = 32, mỗi bước tăng ≥ 2 trục, không giảm trục nào (0/28 vi phạm)', () => {
     let steps = 0;
     const bad: string[] = [];
     for (const [e, el] of Object.entries(cfg.elements))
@@ -20,7 +20,7 @@ describe('FX-PROGRESSION-094 · chiêu mạnh dần theo mốc', () => {
         const down = AX.filter((x) => b[x] < a[x]);
         if (up < 2 || down.length) bad.push(`${e}${b.level}`);
       }
-    expect(steps).toBe(28);
+    expect(steps).toBe(32);
     expect(bad).toEqual([]);
   });
   it('trần: thời gian ≤ 700 ms, hạt ≤ trần cỗ máy 60', () => {
