@@ -29,6 +29,8 @@ const setupRole = (page: Page, role: string, coop = true, extra?: { role: string
     w.quests.push(mine);
     if (ex && '${extra?.at}' === 'after') w.quests.push(ex);
   `);
+/** Chờ HUD vẽ lại sau khi đổi world (3 khung hình) — dùng trước khẳng định «không có dấu», vì toHaveCount(0) đỗ ngay khi chưa vẽ. */
+const hudSettled = (page: Page) => page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => r())))));
 const clearQuest = (page: Page) => run(page, `m.world.quests = m.world.quests.filter((q) => q.id !== 'rm-q1' && q.id !== 'rm-q2'); m.world.level.spawns.splice(m.world.level.spawns.findIndex((s) => s.id === 'rm-b1'), 1);`);
 
 const VPS = [
@@ -47,7 +49,7 @@ for (const vp of VPS) {
       await run(page, "await app.play(app.store.get().charId, 'gen:forest:b475-1');");
       await page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'gen:forest:b475-1' && !!window.__mca?.hud());
       await run(page, 'm.god = true;');
-      await page.waitForTimeout(600);
+      await expect.poll(() => run<boolean>(page, 'return m.god === true && !!m.world.hero;')).toBe(true);
     });
 
     test('AC-E2-9-11 · dấu vai của mình: icon (không chữ), ≥ 44 px, trong vùng an toàn, không giao khung / nút khác, không cuộn dọc', async ({ page }) => {
@@ -82,7 +84,7 @@ for (const vp of VPS) {
 
     test('AC-E2-9-11 · icon riêng từng vai; 2 vai / 2 bé (Q6): vai của bé kia thì máy này không có dấu', async ({ page }) => {
       await setupRole(page, 'light', true, { role: 'hold_door', at: 'before' }); // vai [Giữ Cửa, Thắp Đèn] → Thắp Đèn = ghế 1 (bé kia)
-      await page.waitForTimeout(300);
+      await hudSettled(page);
       await expect(page.getByTestId('role-mark')).toHaveCount(0);
       await clearQuest(page);
       for (const [role, icon] of [['hold_door', '✋'], ['guide', '🚩'], ['guard', '👀'], ['light', '💡']] as const) { // vai đứng đầu danh sách → ghế 0
@@ -95,7 +97,7 @@ for (const vp of VPS) {
 
     test('AC-E2-9-6/-11 · cờ tắt, hạ dạng một người, bước xong → không dấu', async ({ page }) => {
       await setupRole(page, 'hold_door', false);
-      await page.waitForTimeout(300);
+      await hudSettled(page);
       await expect(page.getByTestId('role-mark'), 'cờ coopQuests tắt').toHaveCount(0);
       await run(page, 'm.world.coopQuests = true;');
       await expect(page.getByTestId('role-mark')).toHaveCount(1);

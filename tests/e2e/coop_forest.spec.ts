@@ -19,11 +19,16 @@ async function pressAt(A: Page, P: Page, seat: number, id: string) {
     const sp = w.level.spawns.find((x) => x.id === i)!;
     window.__mca!.partyMove(s as number, sp.tx, sp.ty);
   }, [seat, id] as const);
-  await A.waitForTimeout(200);
+  // Chờ ghế đã tới ô vật rồi mới giữ E (thay sleep 200 ms).
+  await A.waitForFunction(([s, i]) => {
+    const m = window.__mca!.maze()!;
+    const sp = m.world.level.spawns.find((x) => x.id === i)!;
+    const h = m.world.heroes[s as number];
+    return !!h && Math.floor(h.pos.x / 64) === sp.tx && Math.floor(h.pos.y / 64) === sp.ty;
+  }, [seat, id] as const, { timeout: 10_000 });
   await P.keyboard.down('e');
-  await A.waitForTimeout(400);
+  await P.waitForTimeout(400); // giữ E đủ lâu: thời gian giữ là một phần của hành vi, không phải chờ trạng thái
   await P.keyboard.up('e');
-  await A.waitForTimeout(200);
 }
 
 test('Hai Đèn: 2 ghế, mỗi bé một việc, hoàn thành', async ({ browser }) => {
