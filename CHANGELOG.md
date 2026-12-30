@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Tài liệu: chốt giảm nhẹ đòn quái riêng ở Đầm (Nấm Lao Sương đánh như quái thường) để bé Pháp sư không bị hạ liên tục; Rừng, Làng, Thành và vùng khác không đổi; game chưa đổi (Mia, K-251230-536)
 - Tài liệu: tìm gốc vì sao Đầm vẫn làm Pháp sư bị hạ 8 lần sau khi đặt trần quái (do Nấm Lao Sương đánh mạnh đứng thành cụm, hạ trần thêm không đỡ); đề xuất giảm nhẹ đòn quái riêng ở Đầm; game chưa đổi (Ben, K-251230-536)
 - Tài liệu: chốt đặt trần quái khi chơi một mình ở Đầm (45) và Thành (55) để bé không bị kẹt ở màn quá đông; Rừng, Làng và các vùng khác không đổi; game chưa đổi (Mia, K-251230-531)
 - Tài liệu: đo số quái mê cung theo 200 seed mỗi vùng, đề xuất đặt trần quái khi chơi một mình ở Đầm (45) và Thành (55) để bé không bị kẹt ở bản đồ quá đông; game chưa đổi (Ben, K-251230-531)
