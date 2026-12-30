@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Đăng ký: đủ 3 hồ sơ Sữa/Bơ/Kem thì ô tên giữ tên nghề và hiện lý do "đã có người chơi tên…" thay vì để trống; màn chọn người chơi trên điện thoại có tai thỏ không còn cuộn cả trang, danh sách tự cuộn trong khung (Mason, K-251230-434)
+- Bảng nhiệm vụ: nút cửa đọc đủ "tên vùng · Màn n · cấp", tên vùng xuống dòng thay vì bị cắt "…" ở 667, và bản đồ vừa khít cột giữa, không bị cắt viền phải (BUG-093-L1-02, K-251230-435)
 - Trấn Phái: điểm kiếm được = 2 điểm mỗi mốc Thử Luyện đã xong, tính từ cờ nhiệm vụ (không lưu thêm, save cũ giữ điểm đã tiêu); đang TẮT bằng cờ earnLive nên vẫn 8 điểm như nay (Justin K-251230-425, E2-1).
 - Trấn Phái: hai nút loại trừ nhau không còn mua được cả hai (trạng thái 🚫 "Đã chọn nút kia"), nút nhỏ và nhánh phụ chưa có hiệu lực nên chưa mua được; Tẩy điểm gỡ khoá (Justin K-251230-425, E2-1).
 - Trấn Phái: 12 nút nhỏ của Lối đã có hiệu lực và mua được (cộng một chỉ số của Lối, có trần; chưa mua thì y như cũ); Lớp Dày đổi thành Nổ Sớm (khiên nổ sớm hơn 1 lớp); chơi chung gửi kèm nút nhỏ, máy chủ phòng tự tính lại (Justin K-251230-429, E2-2a).

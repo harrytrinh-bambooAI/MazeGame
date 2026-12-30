@@ -49,7 +49,7 @@ function Doors({ m }: { m: QuestBoardMap }) {
   return (
     <div class="qb-doors" data-testid="quest-doors" role="group" aria-label="Cửa sang bản đồ khác">
       {m.doors.map((dr) => (
-        <button key={dr.id} class={`btn qb-door${pick === dr.id ? ' selected' : ''}`} data-nav data-testid={`quest-door-${dr.id}`} aria-pressed={pick === dr.id} aria-label={dr.label} onClick={() => setPick(dr.id)}>
+        <button key={dr.id} class={`btn qb-door${pick === dr.id ? ' selected' : ''}`} data-nav data-testid={`quest-door-${dr.id}`} aria-pressed={pick === dr.id} aria-label={`${dr.name} · ${dr.label}`} onClick={() => setPick(dr.id)}>
           <span aria-hidden="true">{QUEST_REGION_ICON[dr.id] ?? '🚪'}</span>
           <span class="qb-dtx"><b>{dr.name}</b><small>{dr.label}</small></span>
         </button>

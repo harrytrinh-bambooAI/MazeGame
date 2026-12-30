@@ -73,6 +73,9 @@ const measure = (page: Page) =>
       listScrolls: list.scrollHeight > list.clientHeight,
       mapScrolls: (() => { const e = document.querySelector<HTMLElement>('[data-testid=quest-map]')!; return e.scrollHeight > e.clientHeight + 1; })(),
       doorsScrolls: (() => { const e = document.querySelector<HTMLElement>('[data-testid=quest-doors]')!; return e.scrollHeight > e.clientHeight + 1; })(),
+      canvasOver: (() => { const c = document.querySelector<HTMLElement>('[data-testid=quest-map] canvas')!; return c.scrollWidth - (c.parentElement as HTMLElement).clientWidth; })(),
+      doorTrunc: [...document.querySelectorAll<HTMLElement>('[data-testid=quest-doors] .qb-dtx b')].filter((b) => b.scrollHeight > b.clientHeight + 1).length,
+      doorLabels: [...document.querySelectorAll<HTMLElement>('[data-testid^=quest-door-]:not([data-testid=quest-door-go])')].map((b) => ({ a: b.getAttribute('aria-label') ?? '', n: b.querySelector('b')!.textContent ?? '' })),
       small, bottom: pn.bottom, right: pn.right, ov: document.documentElement.scrollHeight - innerHeight,
     };
   });
@@ -91,6 +94,9 @@ for (const { w, h, sa } of SIZES) {
       expect(m.sh, 'AC-E1-4-2 không cuộn').toBeLessThanOrEqual(m.ch + 1);
       expect(m.small, 'AC-E1-4-3 nút ≥ 44').toBe(0);
       expect(m.ov).toBeLessThanOrEqual(1);
+      expect(m.canvasOver, 'canvas vừa cột GIỮA').toBeLessThanOrEqual(0);
+      expect(m.doorTrunc, 'AC-E1-4-12 tên cửa hiện đủ').toBe(0);
+      for (const d of m.doorLabels) expect(d.a, 'AC-E1-4-12 aria-label có tên vùng').toContain(d.n);
       expect(m.bottom).toBeLessThanOrEqual(h - (sa ? 21 : 0) + 1);
       const goBox = await page.getByTestId('quest-door-go').boundingBox();
       expect(goBox!.width).toBeGreaterThanOrEqual(44);
