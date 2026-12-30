@@ -1,8 +1,8 @@
-Phiên bản: v1.02 · 2026-12-30
+Phiên bản: v1.03 · 2026-12-30
 
 # DEVREADY-093-D2 · Đợt 2 của 0.9.3 "Gameplay + Trấn Phái": 10 thẻ E2 thành Dev-Ready (AC · ma trận data × UI · testid đề xuất · ca biên)
 
-Thẻ K-251230-442 (v1.00), K-251230-470 (v1.01), **K-251230-478 (v1.02)** · (BA) Celine (BA-1). Chỉ tài liệu: không đổi `src/`, test, golden, SPEC (Dom làm song song K-443), TC (K-444), quyết định PO. Không thêm tính năng ngoài PLAN-093 / EST-093 / US.
+Thẻ K-251230-442 (v1.00), K-251230-470 (v1.01), **K-251230-478 (v1.02)**, **K-251230-482 (v1.03)** · (BA) Celine (BA-1). Chỉ tài liệu: không đổi `src/`, test, golden, SPEC (Dom làm song song K-443), TC (K-444), quyết định PO. Không thêm tính năng ngoài PLAN-093 / EST-093 / US.
 Nguồn (đọc 30/12/2026, nhánh `origin/docs/us-093`, mã `origin/release/0.9.3` @ `2f4cd42d`): `Docs/product/EST-093.md` v1.01 (§2 đợt 2, §3 tệp nóng, §4 rủi ro, §6 cắt, §8 E2 Ascendancy) · `Docs/product/PLAN-093.md` v1.01 · `Docs/product/US-093-HARRY-1229.md` v1.01 (4a mục 3, 5 mục 5, 7 mục 7, 8 mục 8) · `Docs/product/TRAN-PHAI-ASCENDANCY.md` v1.03 (mục 3, 7, 10: AC-TP-4…10) · `Docs/product/US-092.md` (US-092-1, 7, 8, 9, 10, 18; dời 0.9.3 theo PD-536) · `Docs/product/PO-DECISIONS.md` v1.50 (PD-527/528/529, 551…553, 559, 568…570, 576) · `.claude/DECISIONS.md` (K410…K443) · `Docs/product/DEVREADY-093-D1.md` v1.02 (khổ đo, golden, mã đợt 1). Mã đọc bằng `git show origin/release/0.9.3:<tệp>` (grep có mục tiêu).
 **v1.01 (K-251230-470):** cập nhật theo cây Trấn Phái mới `TRAN-PHAI-ASCENDANCY` v1.07 (6 cây = 6 nghề, PD-590..609; 0.9.3 có 3 cây Hộ vệ / Pháp sư / Xạ thủ = 46 nút), `TRAN-PHAI-RING` v1.00 (testid vòng của Dom; Dom đang vẽ v1.01) và `REVIEW-TP-POE` v1.01 §7 (B1–B4 của Ben). Mọi AC thuộc cây ghi **[chờ Harry duyệt H-49]** ở cột Nguồn; bảng đổi AC (cũ → mới) ở mục Lịch sử. Không đổi phạm vi, không thêm AC.
 
@@ -151,7 +151,7 @@ Hiện trạng 0.9.3: `TL-<nghề>-10` = 1 bước `elite` (đạt AC-4a-1); `-2
 | AC-E2-5-7 | 12 quest | đọc `exp`, `gold` | `exp > 0` và `gold > 0`; `gold` ≈ 50 % `exp` theo tỉ lệ hợp đồng Dễ cùng cấp (sai ≤ 10 %), số nằm trong dữ liệu; QC đo, không chỉnh theo cảm giác. Số gốc chưa có bảng: câu Q4 | US-093-4a luật 5 |
 | AC-E2-5-8 | đang làm quest thử luyện, thua màn theo **luồng thua có sẵn** (`App.ts`) | thua | phát sự kiện về Làng; `quests[TL-…].progress` về 0 (đứng ở bước 1, quái và tiến độ bước xoá); cờ hoàn thành **không** đặt; `earned` của mốc trước **không đổi**; **không** mất đồ, **không** mất vàng (so `inventory` + `gold` trước / sau) | AC-093-4a-5; PD-553; PD-559. Câu Q5 |
 | AC-E2-5-9 | thẻ Thử Luyện | bấm `trial-go` | hiện `talent-trial-warn` **trước** khi đổi màn; chưa bấm `trial-warn-go` thì `screen` không đổi; `trial-warn-no` đóng hộp, ở lại nơi cũ, không đổi trạng thái quest | AC-093-4a-6; PD-553 |
-| AC-E2-5-10 | hộp cảnh báo | đo | `trial-warn-go` và `trial-warn-no` rộng và cao ≥ **44** px, có `aria-label`; nằm trong vùng an toàn `sa21`; chữ tối đa **1 câu ngắn** (≤ 12 từ) | AC-093-4a-6, -7 |
+| AC-E2-5-10 | hộp cảnh báo | đo | `trial-warn-go` và `trial-warn-no` rộng và cao ≥ **44** px, có `aria-label`; nằm trong vùng an toàn `sa21`; chữ tối đa **1 câu ngắn** (≤ 12 từ: đếm các từ tiếng Việt cách nhau bằng dấu cách trong **câu cảnh báo**; không tính icon, tên boss / vùng, chữ trên 2 nút) | AC-093-4a-6, -7 |
 | AC-E2-5-11 | 3 khổ | mở hộp | không cuộn dọc (`scrollHeight ≤ clientHeight`); icon **💀 → 🏘**, icon boss (bảng 2.1) và **🎁 +n** (n = **2 / 3 / 3 / 4** theo mốc 10 / 20 / 30 / 40, lấy từ hàm domain, không ghi cứng) đứng **trước** chữ trong thứ tự DOM; có đủ 4 icon | AC-093-4a-7; US-093-4a luật 4; TRAN-PHAI L3. **[chờ Harry duyệt H-49]** |
 | AC-E2-5-12 | vào thử luyện lần 2, 3 | bấm `trial-go` | hộp hiện lại **mỗi lần**; không có ô / nút "đừng hiện nữa" (`input[type=checkbox]` và nút tên chứa "đừng" = 0) | AC-093-4a-8 |
 | AC-E2-5-13 | tab Trấn Phái + thẻ Thử Luyện + hộp cảnh báo + tên boss | quét mọi chuỗi hiển thị | **0** từ ASCII tiếng Anh (danh sách cho phép rỗng); mọi tên nút của 3 cây (46 tên, ≤ 2 từ, TRAN-PHAI mục 7) đều tiếng Việt | AC-093-4a-9; PD-551 |
@@ -261,7 +261,7 @@ Khác biệt tài liệu ↔ mã (đã đối chiếu): US-093-7 nói cờ `BUFF
 | AC-E2-8-7 | mọi `reward-row` | quét DOM | **không** có "mở quà", nút nạp tiền, ký tự `%`, "tỉ lệ", từ "may mắn"; chỉ thưởng **chắc chắn** (`data-certain=true`) và "có thể có" bằng icon **mờ** (`opacity < 1`, `data-certain=false`); 0 chip hiển thị xác suất | AC-093-8-7; CLAUDE.md |
 | AC-E2-8-8 | cửa tới map thường (không phụ, không boss) | xem | **không bắt buộc** có `reward-row`; nếu Dom chọn hiện thì cùng AC-E2-8-2…8 (D5) | US-093-8 ("màn phụ và boss") |
 | AC-E2-8-9 | `reward-row` | đọc `aria-label` | tiếng Việt, đọc đủ thưởng ("Vàng …, Kinh nghiệm …, … món đồ"); chip mờ nói "có thể có" | quy ước aria D1 |
-| AC-E2-8-10 | bảng nhiệm vụ | chạy bộ E1-4 | **42/42** ca `quest_board_093` / `in22_questboard` vẫn xanh (3 khổ); `reward-row` không làm tên cửa > 2 dòng, không đè `quest-door-go` | AC-E1-4-*; K-435 |
+| AC-E2-8-10 | bảng nhiệm vụ | chạy bộ E1-4 | **8/8** ca (số test thật của `quest_board_093` + `in22_questboard`, đo RUN-093-D2-L1) vẫn xanh (3 khổ); số ca đổi thì đếm lại, không chép số cũ; `reward-row` không làm tên cửa > 2 dòng, không đè `quest-door-go` | AC-E1-4-*; K-435 |
 
 ### 5.3 Ca biên
 Cửa đã xong (✔ / `done`) vẫn hiện thưởng làm lại (nếu làm lại được). Bé level thấp: khoảng vàng / EXP theo cấp của bé, không theo cấp vùng. Không làm: thêm cột "xác suất"; đổi bảng loot.
@@ -295,7 +295,7 @@ Cửa đã xong (✔ / `done`) vẫn hiện thưởng làm lại (nếu làm l�
 | AC-E2-9-8 | phòng, mọi bé có cờ `coop` | host chọn nhiệm vụ | chọn nhiệm vụ đội khi nó đang mở; **một máy thiếu `coop`** (giả lập v6) → chọn nhiệm vụ thường, không treo; `src/net/protocol.ts` chỉ **thêm** cờ có điều kiện, không đổi nghĩa trường cũ, app v6 vẫn vào phòng (≤ 3); **tên chốt (B2):** hằng `COOP_FLAG = 'coop'` cạnh `ENG_FLAG`; `helloMsg` thêm `'coop'` vào `f` **chỉ khi** máy bật tính năng; host bật `WorldOptions.coopQuests = true` **chỉ khi mọi ghế của ván có cờ** (khuôn `enginesForParty`; một máy thiếu cờ ⇒ tắt cho cả ván, không theo riêng host); `PROTOCOL_VERSION` giữ **6**; `f` ≤ 8 chuỗi, mỗi chuỗi ≤ 8 ký tự (`coop` là cờ thứ 6); không sửa relay | AC-092-7-6; AC-092-1-5; **B2 (Ben, REVIEW-TP-POE §7)**: `protocol.ts:15, 24, 162`, `session.ts:466`, `party/summary.ts:90-95`; test như `party6Session.test.ts:51/60` |
 | AC-E2-9-9 | nhiệm vụ đội là mục mới | so với 0.9.2 | id nhiệm vụ đội **không trùng** id quest có sẵn; thêm nhiệm vụ **không đổi** thứ tự RNG / lựa chọn của quest cũ (cùng seed chọn quest như 0.9.2) | US-092-7 ("mục mới riêng") |
 | AC-E2-9-10 | bé ngã giữa bước | đỡ dậy | đỡ như luật hiện có; bước **không thất bại**, không "thua" | AC-092-7-7 |
-| AC-E2-9-11 | 3 khổ, ván nhiệm vụ đội | mở ván | dấu vai của mình hiện bằng **icon** (`role-mark`, đề xuất, Dom chốt D7), không chữ dài; không cuộn dọc; ≥ 44 px nếu chạm được; hộp bao `role-mark` không giao nút chiêu / joystick; e2e `mobile_shell.spec.ts` mở rộng | AC-092-7-8 |
+| AC-E2-9-11 | 3 khổ, ván nhiệm vụ đội | mở ván | dấu vai của mình hiện bằng **icon** (`role-mark`, đề xuất; icon chốt ở SPEC-093-D2 §5d), không chữ dài; không cuộn dọc; ≥ 44 px nếu chạm được; hộp bao `role-mark` không giao nút chiêu / joystick; e2e `mobile_shell.spec.ts` mở rộng | AC-092-7-8 |
 | AC-E2-9-12 | `reduceMotion` bật | chơi bước mới | không nhấp nháy; **không** đồng hồ đếm ngược nhìn thấy (cửa sổ `together` là độ trễ mạng, không ép bé) | AC-092-7-9 |
 | AC-E2-9-13 | `coopQuests` tắt | `git diff v0.9.2 -- src/sim/quests` | cờ tắt: không đăng ký loại bước mới; `QuestLogic` cũ **không đổi hành vi**; `grep` `Math.random\|Date.now` trong `src/sim` = 0; `node tools/check-boundaries.mjs` sạch | FC-092-7-10; FC-092-1-6 |
 | AC-E2-9-14 | golden | chạy | `npx vitest run src/sim/golden` **35/35**; `git diff --stat -- src/sim/golden` rỗng (**không** tạo lại); **Ben soát diff** trước khi gộp; không chạy cùng thẻ khác chạm `src/sim` (EST §3): **E2-9 → E2-2R nối đuôi** (E2-2R sửa `lanes.ts` + ảnh chụp `lanesMinor`; B4) | PD-418; EST R1; **B4 (Ben, REVIEW-TP-POE §7)**: K-441 chỉ chạm test `lanesMinor.test.ts`, không chặn E2-9 |
@@ -325,8 +325,8 @@ Cửa đã xong (✔ / `done`) vẫn hiện thưởng làm lại (nếu làm l�
 | AC-E2-10-1 | dữ liệu | nạp (vitest `src/content/coopQuests.test.ts`) | **đúng 1** nhiệm vụ đội vùng Rừng, id mới, `kind: 'side'`, bước chỉ gồm `role` (Giữ Cửa, Thắp Đèn; `st_role`, `mark` = `hold_door` và `light`, 2 bước song song, `target` 1 và 3); **không** dùng `together`; gắn cờ `coopQuests`; qua zod | AC-092-8-1; PD-610, PD-614 |
 | AC-E2-10-2 | 2 bé cùng đội, mọi máy có `coop` | một bé giữ công tắc cổng, bé kia bật đủ 3 đèn trụ | cổng mở; nhiệm vụ hoàn thành (e2e `coop_forest.spec.ts`, 2 ghế) | AC-092-8-2 |
 | AC-E2-10-3 | 1 bé (hoặc có máy cũ trong phòng) | làm nhiệm vụ | **dạng một người**: giữ công tắc rồi tự bật 3 đèn lần lượt; hoàn thành được; không kẹt | AC-092-8-3 |
-| AC-E2-10-4 | hoàn thành ở 1, 2, 3 bé | so thưởng | EXP / vàng / vật **giống nhau từng đơn vị**; = `reward` hợp đồng Trung bình cùng vùng và cấp; kèm **1 vật cosmetic** không sức mạnh, nhận lần đầu, **không** vào `KEEPSAKES`; Chiến lực trước / sau cosmetic bằng nhau; **không** phạt chơi một mình | AC-092-8-4; PD-528 |
-| AC-E2-10-5 | vùng Rừng đã mở | xem Nhật ký | nhiệm vụ **mở khi vùng Rừng đã mở** (không cần boss); làm lại được, **không** giới hạn lượt, **không** đếm ngược | PD-528 |
+| AC-E2-10-4 | hoàn thành ở 1, 2, 3 bé | so thưởng | EXP / vàng / vật **giống nhau từng đơn vị**; thưởng EXP / vàng / danh hiệu chỉ nhận **lần đầu xong**; = `reward` hợp đồng Trung bình cùng vùng và cấp; kèm **1 vật cosmetic** không sức mạnh, nhận lần đầu, **không** vào `KEEPSAKES`; Chiến lực trước / sau cosmetic bằng nhau; **không** phạt chơi một mình | AC-092-8-4; PD-528 |
+| AC-E2-10-5 | vùng Rừng đã mở | xem Nhật ký | nhiệm vụ **mở khi vùng Rừng đã mở** (không cần boss); làm lại được, **không** giới hạn lượt, **không** đếm ngược; làm lại **không** cộng EXP / vàng / danh hiệu, **không** phạt, **không** báo lỗi đỏ (bảng thưởng ẩn dòng EXP / vàng) | PD-528; PD-616 |
 | AC-E2-10-6 | `coopQuests` tắt | mở Nhật ký | **không** thấy nhiệm vụ này | AC-092-8-5 |
 | AC-E2-10-7 | mọi lời thoại | quét | trường thoại rỗng / T.B.D; chỉ nguyên văn kịch bản khi có; chữ hiển thị 100 % tiếng Việt | AC-092-8-6 |
 | AC-E2-10-8 | nhiệm vụ | quét | không đếm ngược, không phạt thất bại ngoài hồi sinh sẵn có, không streak, không xếp hạng, không ô nhập chữ | FC-092-8-7 |
@@ -381,7 +381,7 @@ PD đã trả lời "cái gì thắng ở 0.9.3" nhưng **chưa trả lời** d�
 | Dữ liệu | UI | Ghi chú |
 |---|---|---|
 | vai gán lúc vào nhiệm vụ (PD-527) | `role-badge` (icon + chữ ngắn) | mỗi bé đúng 1 |
-| bảng ánh xạ vai → huy hiệu (dữ liệu, 4 huy hiệu: Giữ Cửa, Thắp Đèn, Dẫn Đường, Canh Gác) | icon Lá chắn / Mũi tên / Ngôi sao … (Dom chốt, D7) | không huy hiệu thứ 5 |
+| bảng ánh xạ vai → huy hiệu (dữ liệu, 4 huy hiệu: Giữ Cửa, Thắp Đèn, Dẫn Đường, Canh Gác) | icon theo SPEC-093-D2 §5d: ✋ Giữ Cửa · 💡 Thắp Đèn · 🚩 Dẫn Đường · 👀 Canh Gác | không huy hiệu thứ 5 |
 | số bé thật trong nhiệm vụ | hiện / không hiện | < 2 ⇒ không hiện |
 
 ### 10.2 AC
@@ -426,7 +426,7 @@ PD đã trả lời "cái gì thắng ở 0.9.3" nhưng **chưa trả lời** d�
 | **D4** | E2-6 | Dải ▲ Chiến lực: vị trí, hiện bao lâu; cue âm nào của bộ có sẵn | **Dom** | hiện tới khi mua tiếp / đổi tab; cue mở khoá có sẵn | thêm số ms vào AC-E2-6-3 |
 | **D5** | E2-8 | "Khung chọn màn phụ / boss" ở những chỗ nào; nhãn hiếm 🎒 lấy từ đâu | **Dom** | cửa `quest-door-*` đích màn phụ / boss; nhãn = hiếm cao nhất có thể rơi theo bảng (màu viền chip) | thêm vị trí: AC-E2-8-1 mở rộng |
 | **D6** | E2-5 | Hình boss trong ván = **hình tinh anh có sẵn** của vùng (chỉ đổi tên), icon 🐅⚔ … chỉ ở hộp cảnh báo | **Dom** | đúng như vậy (không vẽ boss mới) | Dom vẽ hình: thêm việc ngoài EST |
-| **D7** | E2-9 / 13 | Icon 4 vai (`role-mark`) và 4 huy hiệu; vị trí không đè joystick | **Dom** | Giữ Cửa 🛡, Thắp Đèn 💡, Dẫn Đường 🧭, Canh Gác ⭐ (tạm) | đổi icon bằng dữ liệu |
+| **D7** | E2-9 / 13 | Icon 4 vai (`role-mark`) và 4 huy hiệu; vị trí không đè joystick | **Dom** | **Đã chốt** SPEC-093-D2 v1.01 §5d: ✋ Giữ Cửa · 💡 Thắp Đèn · 🚩 Dẫn Đường · 👀 Canh Gác | đổi icon bằng dữ liệu |
 | **B1** | E2-5 | Khoá tên boss ở stage `elite`: dùng `label` hay thêm `bossName` vào zod | **Ben** | **ĐÃ TRẢ LỜI (REVIEW-TP-POE v1.01 §7):** thêm `bossName` tuỳ chọn; `label` là câu "Hạ …"; AC-E2-5-3 đã ghi | — |
 | **B2** | E2-9 | Cờ `coop` trong `hello.f` và `WorldOptions.coopQuests`; chỉ **thêm** cờ, `PROTOCOL_VERSION` giữ | **Ben** | **ĐÃ TRẢ LỜI (§7):** `COOP_FLAG = 'coop'`, host bật khi mọi ghế có cờ, `PROTOCOL_VERSION` 6; AC-E2-9-8 đã ghi | — |
 | **B3** | E2-3 | `TierState 'lock'` của `talentModel.ts` (= cấp) trùng chữ với `lock` domain (= loại trừ) | **Ben** | **ĐÃ TRẢ LỜI (§7):** `TierState` = `owned / can / level / quest / prev / points / excl` (map 1-1 từ `TalentState`); AC-E2-3-9 đã ghi | — |
@@ -460,6 +460,7 @@ Nguồn: 8 tài liệu 30/12 trên `origin/docs/us-093` + DECISIONS K410…K443 
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.03 | 2026-12-30 | Sửa chữ, không đổi phạm vi: (1) AC-E2-8-10 "42 ca" → **8/8** (số đo được, Tiara B-2); (2) AC-E2-5-10 nói rõ cách đếm "≤ 12 từ" (Tiara B-2); (3) AC-E2-10-4 / -5: thưởng chỉ lần đầu, làm lại không cộng (PD-616); (4) D7 + §10.1: icon 4 vai chốt ✋ 💡 🚩 👀 (SPEC-093-D2 v1.01 §5d). Bảng "AC đổi chữ" cho QC ở cuối tệp | (BA) Celine (BA-1), K-251230-482 |
 | v1.02 | 2026-12-30 | Sửa lệch nguồn (PD > RING > AC cũ): (1) ⭐ → ◆ cho điểm Trấn Phái (PD-598) ở AC-E2-3-7, -9, -13 và ma trận §1.1; (2) chọn bên AC cho icon từ chối, `aria-label`, `data-kind`, tên 5 nhóm vẽ, danh sách DQ D9–D12 cho Dom (không sửa RING); (3) PD-610 / PD-614: AC-E2-10-1 `together` → `role` (và Phạm vi §7). Bảng đổi v1.01 → v1.02 bên dưới | (BA) Celine (BA-1), K-251230-478 |
 | v1.01 | 2026-12-30 | Cập nhật theo cây Trấn Phái mới (TRAN-PHAI v1.07, PD-590..609; RING v1.00; REVIEW-TP-POE v1.01 §7). Không thêm AC (vẫn 107); AC thuộc cây đánh dấu chờ Harry duyệt H-49. Bảng đổi AC bên dưới | (BA) Celine (BA-1), K-251230-470 |
 | v1.00 | 2026-12-30 | Bản đầu: 10 thẻ đợt 2 (E2-3, 5, 6, 7, 8, 9, 10, 11, 12, 13) thành Dev-Ready, 107 AC (22 / 15 / 12 / 9 / 10 / 15 / 10 / 2 / 3 / 9), ma trận data × UI, testid đề xuất, phần đã xong ở đợt 1 / K-425 / K-429 / K-436 và K-441 đang làm, E2-11 và E2-12 cắt theo PD-568, 19 câu mở cho Mia / Dom / Ben; thẻ K-251230-442 | (BA) Celine (BA-1) |
@@ -506,3 +507,14 @@ Nguồn: 8 tài liệu 30/12 trên `origin/docs/us-093` + DECISIONS K410…K443 
 | AC-E2-10-1 | bước chỉ gồm `together`, `light` | bước chỉ gồm `role` (Giữ Cửa, Thắp Đèn; `st_role`, `mark` `hold_door` / `light`, 2 bước song song); không dùng `together` | PD-610, PD-614 |
 | §7 Phạm vi | bước `together` + `light` | hai bước `role` song song | PD-610 |
 | US-092 AC-092-8-1 (tệp `US-092.md` v1.05) | bước chỉ gồm `together`, `light` | bước chỉ gồm `role` (Giữ Cửa, Thắp Đèn); không dùng `together`; cùng dòng "Kế hoạch" và G8 phần Rừng | PD-610, PD-614 |
+
+**AC đổi chữ v1.02 → v1.03** (cho QC June sửa TC tương ứng; cũ → mới):
+
+| AC | Cũ (v1.02) | Mới (v1.03) | Căn cứ | TC cần sửa |
+|---|---|---|---|---|
+| AC-E2-8-10 | **42/42** ca xanh | **8/8** ca xanh (đo thật; số ca đổi thì đếm lại) | RUN-093-D2-L1 mục 3 B-2 | TC-093-D2-8-10: bỏ "42", đối chiếu 8/8 |
+| AC-E2-5-10 | chữ ≤ 12 từ (không nói đếm gì) | ≤ 12 từ trong **câu cảnh báo**, từ tiếng Việt cách nhau bằng dấu cách; không tính icon, tên boss / vùng, chữ 2 nút | RUN-093-D2-L1 B-2 (Pass*, 8 từ vs 16 từ) | TC-093-D2-5-10: ghi cách đếm; bỏ dấu Pass* |
+| AC-E2-10-4 | thưởng giống nhau ở 1, 2, 3 bé | + thưởng EXP / vàng / danh hiệu chỉ **lần đầu xong** | PD-616 | TC-093-D2-10-4: kiểm lần đầu |
+| AC-E2-10-5 | làm lại không giới hạn lượt, không đếm ngược | + làm lại **không** cộng EXP / vàng / danh hiệu, không phạt, không báo lỗi đỏ | PD-616 | TC-093-D2-10-5: thêm bước làm lại lần 2, thưởng không đổi |
+| D7 / §10.1 | Giữ Cửa 🛡, Dẫn Đường 🧭, Canh Gác ⭐ (tạm) | ✋ Giữ Cửa · 💡 Thắp Đèn · 🚩 Dẫn Đường · 👀 Canh Gác (chốt) | SPEC-093-D2 v1.01 §5d (Dom 4699d8fb) | TC của AC-E2-9-11 / E2-13: icon mong đợi theo §5d |
+| US-092 AC-092-8-4 (tệp `US-092.md` v1.06) | EXP / vàng / vật giống nhau | + nhận **lần đầu xong** | PD-616 | TC 092-8-4 nếu có |
