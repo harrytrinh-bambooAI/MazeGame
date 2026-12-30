@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa bộ ca kiểm tra nghề Sát Thủ lên v1.02 (nay 179 ca, vẫn phủ 141/141 dòng yêu cầu) theo 16 điểm soát độc lập: quái không có mục tiêu giữ hướng đi cuối (chưa đi thì nhìn xuống), sát thương do bóng của Hóa Bóng không làm hết tàng hình, thêm ca đòn hiểm khi quái đã bỏ rượt; chưa chạy (K-251231-566)
 - Soát độc lập bộ 178 ca kiểm tra nghề Sát Thủ: phủ đủ 141/141 dòng yêu cầu và 30/30 ô chiêu đúng bảng số; tìm 16 điểm cần sửa (2 nặng: hướng quái nhìn khi quái đã bỏ rượt, tàng hình có bị chính bóng của chiêu làm hết không), kết luận đạt có điều kiện (K-251231-565)
 - Cập nhật ca kiểm tra nghề Sát Thủ lên v1.01 (nay 178 ca, phủ 141/141 dòng yêu cầu): bỏ các câu đã chốt, thêm ca đòn hiểm trong vùng Màn Đêm, bản lưu lên số 4, số 30 ô chiêu theo bảng số mới; chưa chạy (K-251231-562)
 - Viết 177 ca kiểm tra cho nghề Sát Thủ (tàng hình, quái bỏ rượt, lướt sau lưng, đòn hiểm, hệ Ám, 3 vũ khí × 10 chiêu, bộ đồ, cây 16 nút, chơi nhóm, giao diện): phủ đủ 140/140 dòng yêu cầu, chưa chạy vì chưa có mã (K-251231-554)
