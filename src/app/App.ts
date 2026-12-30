@@ -357,7 +357,7 @@ export class App {
   /** EQ-AUTO-02: coach đang bật mà chưa xong bước 'equip' → bé phải tự học mặc đồ trước; ⏭ bỏ qua/xong equip thì chạy lại. */
   autoEquipPaused(): boolean {
     const st = this.coach.store.get();
-    return st.active && !st.done.includes('equip');
+    return (st.active && !st.done.includes('equip')) || (this.inGroup && this.store.get().screen === 'playing'); // tổ ≥ 2 bé: không tự đổi đồ giữa ván (K-545)
   }
 
   /** 🧥 Nút "Mặc đồ tốt nhất" trong Balo (EQ-AUTO-03): mặc mọi món OWNED trong balo theo đúng luật EQ-AUTO-01. Trả số món đã mặc. */
@@ -1014,6 +1014,7 @@ export class App {
   /** Mở balo khi đang chơi (Tab) — tạm dừng mô phỏng, đồng hồ ngày đêm dừng. */
   openBag() {
     if (this.store.get().screen !== 'playing') return;
+    if (this.inGroup) return this.toast('🔒', 'warn'); // chơi nhóm: đồ/kit/vũ khí/Trấn Phái khoá tới hết ván (K-545)
     this.bus.emit('saveNow', undefined);
     this.bus.emit('pause', undefined);
     if (this.coach.active) this.coach.signal('hasEquip', this.hasEquipToWear() ? 1 : 0);
