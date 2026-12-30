@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 import { skipTutorials } from './helpers';
 
 type Mca = { __mca: { app: any } }; // eslint-disable-line @typescript-eslint/no-explicit-any
-const SIZES = [{ w: 667, h: 375 }, { w: 932, h: 430 }];
+const SIZES = [{ w: 667, h: 375 }, { w: 932, h: 430 }, { w: 812, h: 375, sa: [0, 47, 21, 47] }]; // 812 sa21 = tai thỏ (--sa-*)
 
 for (const s of SIZES) {
   test.describe(`cls2 chọn nghề · ${s.w}x${s.h}`, () => {
@@ -14,6 +14,7 @@ for (const s of SIZES) {
         await skipTutorials(page);
         await page.goto(on ? '/?res=1&cls2' : '/?res=1');
         await page.waitForFunction(() => (window as unknown as Mca).__mca?.app.store.get().screen === 'title');
+        if (s.sa) await page.evaluate((a) => (window as unknown as { __mcaSafeArea?: (...n: number[]) => void }).__mcaSafeArea?.(a[0]!, a[1]!, a[2]!, a[3]!), s.sa);
         const cards = page.locator('.class-card');
         await expect(cards).toHaveCount(on ? 4 : 3);
         for (const c of await cards.all()) {
@@ -29,10 +30,23 @@ for (const s of SIZES) {
         expect(sc.doc).toBeLessThanOrEqual(0);
         if (on) {
           await expect(cards.nth(3)).toContainText('Sát Thủ');
+          // AC-096-1-3: phụ đề, icon 🌙🗡 đứng trước chữ trong DOM, màu #4B3B8F, hình đầu là atlas thật (không phải hình Xạ thủ)
+          await expect(cards.nth(3).locator('.class-sub')).toHaveText('Ninja Bóng Đêm');
+          await expect(cards.nth(3).locator('.class-ico')).toHaveText('🌙🗡');
+          const order = await cards.nth(3).evaluate((e) => [...e.children].map((c) => c.className));
+          expect(order.indexOf('class-ico')).toBeGreaterThanOrEqual(0);
+          expect(order.indexOf('class-ico')).toBeLessThan(order.indexOf('class-name'));
+          expect(order.indexOf('class-ico')).toBeLessThan(order.indexOf('class-sub'));
+          expect(await cards.nth(3).evaluate((e) => getComputedStyle(e).getPropertyValue('--class-color').trim().toLowerCase())).toBe('#4b3b8f');
+          await expect(cards.nth(3)).not.toBeDisabled();
+          await expect(cards.nth(3)).not.toContainText('Sắp có');
+          await expect(cards.nth(3).getByTestId('head-assassin').locator('.asprite:not(.ph)')).toBeVisible();
+          expect(await cards.nth(3).locator('.head-pic').evaluate((e) => getComputedStyle(e).backgroundImage)).not.toContain('ranger');
           await cards.nth(3).click();
           await expect(cards.nth(3)).toHaveClass(/selected/);
+          await expect(page.getByTestId('lobby-hero-assassin').locator('span:not(.ph)').first()).toBeVisible(); // hình lớn Sát Thủ từ atlas thật
           await expect(page.getByTestId('start')).toBeEnabled();
-          await page.screenshot({ path: `${process.env['SHOTS'] ?? '/tmp'}/pick-${s.w}.png` });
+          await page.screenshot({ path: `${process.env['SHOTS'] ?? '/tmp'}/pick-${s.w}${s.sa ? '-sa21' : ''}.png` });
         } else {
           await expect(page.locator('.lobby-reg, .overlay.center')).not.toContainText('Sát Thủ');
         }

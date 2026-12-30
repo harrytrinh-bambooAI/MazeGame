@@ -30,6 +30,7 @@ import { onTouchDetected, touchActive, windowAdvice } from '@/app/touch';
 import { hintText } from '@/domain/input/controlHint';
 import { useControlMode, useKeyboardNav, usePhoneLand, useStore } from './hooks';
 import { Journeys } from './journeys';
+import { AtlasSprite } from './atlasSprite';
 import { mapBadge, playingRegion } from './mapBadge';
 import { PACK_REVEAL_VARIANT, revealSteps } from '@/domain/character/packReveal';
 
@@ -565,7 +566,11 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
       <div class="panel wide lobby-panel" role="dialog" aria-label="Người chơi mới. Bạn là ai trong Đội Thám Hiểm?">
         <h2 class="sr-only">Bạn là ai trong Đội Thám Hiểm?</h2>
         <div class="lobby-hero">
-          <img class="lobby-hero-img" src={`/ui/lobby/${classId}_${sx}.svg`} alt={`Anh hùng ${cls?.name ?? ''}`} onError={(e) => ((e.currentTarget as HTMLImageElement).style.visibility = 'hidden')} />
+          {classId === 'assassin' ? (
+            <AtlasSprite group={`assassin_${sx}`} names={['idle_down']} size={Math.min(300, Math.round(window.innerHeight * 0.58))} testid="lobby-hero-assassin" />
+          ) : (
+            <img class="lobby-hero-img" src={`/ui/lobby/${classId}_${sx}.svg`} alt={`Anh hùng ${cls?.name ?? ''}`} onError={(e) => ((e.currentTarget as HTMLImageElement).style.visibility = 'hidden')} />
+          )}
           <div class="row lobby-gender">
             {(['male', 'female'] as const).map((g) => (
               <button key={g} class={`chip ${gender === g ? 'selected' : ''}`} data-nav onClick={() => setGender(g)}>
@@ -634,9 +639,17 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
                     if (nameAuto) setName(freeName(p?.name));
                   }}
                 >
-                  {/* S96-07: hình đầu Sát Thủ dùng tạm hình Xạ thủ, Dom thay bằng hình thật ở thẻ khác */}
-                  <span class="head-pic" style={{ backgroundImage: `url(/ui/lobby/${c.id === 'assassin' ? 'ranger' : c.id}_${hg}_head.svg)` }} />
+                  {/* K-596: hình đầu Sát Thủ lấy atlas Dom (assassin_m/f idle_down), không dùng hình Xạ thủ */}
+                  {c.id === 'assassin' ? (
+                    <span class="head-pic head-atlas" data-testid="head-assassin">
+                      <AtlasSprite group={`assassin_${hg}`} names={['idle_down']} size={180} />
+                    </span>
+                  ) : (
+                    <span class="head-pic" style={{ backgroundImage: `url(/ui/lobby/${c.id}_${hg}_head.svg)` }} />
+                  )}
+                  {c.id === 'assassin' && <span class="class-ico" aria-hidden="true">🌙🗡</span>}
                   <span class="class-name">{c.name}</span>
+                  {c.id === 'assassin' && <span class="class-sub">Ninja Bóng Đêm</span>}
                   {!info.ready && <span class="soon">Sắp có</span>}
                 </button>
               );
