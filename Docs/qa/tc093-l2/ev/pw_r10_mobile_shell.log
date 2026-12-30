@@ -1,0 +1,6 @@
+
+Running 30 tests using 1 worker
+
+  ✘   1 [chromium] › tests/e2e/mobile_shell.spec.ts:179:3 › MOBILE · se 667x375: mọi bảng DOM vừa màn, nút ≥ 44px, không cuộn ngang (2.5m)
+  ✘   2 [chromium] › tests/e2e/mobile_shell.spec.ts:179:3 › MOBILE · 844 844x390: mọi bảng DOM vừa màn, nút ≥ 44px, không cuộn ngang (2.5m)
+  ✘   3 [chromium] › tests/e2e/mobile_shell.spec.ts:179:3 › MOBILE · pixel7 915x412: mọi bảng DOM vừa màn, nút ≥ 44px, không cuộn ngang (2.5m)

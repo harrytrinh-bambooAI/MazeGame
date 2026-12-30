@@ -1,0 +1,23 @@
+
+Running 15 tests using 1 worker
+
+  ✓   1 [chromium] › tests/e2e/journey_start.spec.ts:52:5 › journey-start 667x375 › thẻ lớn = ⏯ Chơi tiếp cốt truyện chính (không 🌀); chưa bấm nút tự do thì không thấy lựa chọn tự do (26.8s)
+  ✓   2 [chromium] › tests/e2e/journey_start.spec.ts:73:5 › journey-start 667x375 › bấm 🌀 Mê cung tự do mới thấy lựa chọn tự do (≥44px, không cuộn), vào được mê cung mới (13.0s)
+  ✓   3 [chromium] › tests/e2e/journey_start.spec.ts:85:5 › journey-start 667x375 › có lượt mê cung TỰ DO dở: vẫn thấy ⏯ Chơi tiếp cốt truyện ở chỗ ưu tiên (vào ván |s=); lượt tự do chỉ ở bảng tự do (23.1s)
+  ✓   4 [chromium] › tests/e2e/journey_start.spec.ts:110:5 › journey-start 667x375 › có lượt tự do dở → bấm ⏯ Chơi tiếp thẻ lớn vào ván cốt truyện |s= (19.6s)
+  ✓   5 [chromium] › tests/e2e/journey_start.spec.ts:117:5 › journey-start 667x375 › ván tự do: Tạm dừng ghi Tiếp tục; thắng ván tự do không có "Chơi tiếp" dẫn mê cung (nút ghi Mê cung nữa) (15.7s)
+  ✓   6 [chromium] › tests/e2e/journey_start.spec.ts:52:5 › journey-start 932x430 › thẻ lớn = ⏯ Chơi tiếp cốt truyện chính (không 🌀); chưa bấm nút tự do thì không thấy lựa chọn tự do (41.4s)
+  ✓   7 [chromium] › tests/e2e/journey_start.spec.ts:73:5 › journey-start 932x430 › bấm 🌀 Mê cung tự do mới thấy lựa chọn tự do (≥44px, không cuộn), vào được mê cung mới (21.0s)
+  ✓   8 [chromium] › tests/e2e/journey_start.spec.ts:85:5 › journey-start 932x430 › có lượt mê cung TỰ DO dở: vẫn thấy ⏯ Chơi tiếp cốt truyện ở chỗ ưu tiên (vào ván |s=); lượt tự do chỉ ở bảng tự do (21.7s)
+  ✓   9 [chromium] › tests/e2e/journey_start.spec.ts:110:5 › journey-start 932x430 › có lượt tự do dở → bấm ⏯ Chơi tiếp thẻ lớn vào ván cốt truyện |s= (27.4s)
+  ✓  10 [chromium] › tests/e2e/journey_start.spec.ts:117:5 › journey-start 932x430 › ván tự do: Tạm dừng ghi Tiếp tục; thắng ván tự do không có "Chơi tiếp" dẫn mê cung (nút ghi Mê cung nữa) (29.0s)
+  ✓  11 [chromium] › tests/e2e/journey_start.spec.ts:52:5 › journey-start 1920x1080 › thẻ lớn = ⏯ Chơi tiếp cốt truyện chính (không 🌀); chưa bấm nút tự do thì không thấy lựa chọn tự do (29.9s)
+  ✓  12 [chromium] › tests/e2e/journey_start.spec.ts:73:5 › journey-start 1920x1080 › bấm 🌀 Mê cung tự do mới thấy lựa chọn tự do (≥44px, không cuộn), vào được mê cung mới (15.1s)
+  ✓  13 [chromium] › tests/e2e/journey_start.spec.ts:85:5 › journey-start 1920x1080 › có lượt mê cung TỰ DO dở: vẫn thấy ⏯ Chơi tiếp cốt truyện ở chỗ ưu tiên (vào ván |s=); lượt tự do chỉ ở bảng tự do (20.5s)
+  ✓  14 [chromium] › tests/e2e/journey_start.spec.ts:110:5 › journey-start 1920x1080 › có lượt tự do dở → bấm ⏯ Chơi tiếp thẻ lớn vào ván cốt truyện |s= (26.8s)
+  ✓  15 [chromium] › tests/e2e/journey_start.spec.ts:117:5 › journey-start 1920x1080 › ván tự do: Tạm dừng ghi Tiếp tục; thắng ván tự do không có "Chơi tiếp" dẫn mê cung (nút ghi Mê cung nữa) (18.6s)
+
+  Slow test file: [chromium] › tests/e2e/journey_start.spec.ts (5.8m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  15 passed (5.9m)
+EXIT=0

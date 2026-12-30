@@ -1,0 +1,11 @@
+
+Running 3 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/party_hud6.spec.ts:112:5 › HUD 6 @667x375 › cờ TẮT hoặc phòng ≤ 3 bé: HUD y như 0.9.1, không có ô team6 (AC-12-7) (1.6m)
+  ✓  2 [chromium] › tests/e2e/party_hud6.spec.ts:112:5 › HUD 6 @932x430 › cờ TẮT hoặc phòng ≤ 3 bé: HUD y như 0.9.1, không có ô team6 (AC-12-7) (2.0m)
+  ✓  3 [chromium] › tests/e2e/party_hud6.spec.ts:112:5 › HUD 6 @812x375 sa21 › cờ TẮT hoặc phòng ≤ 3 bé: HUD y như 0.9.1, không có ô team6 (AC-12-7) (1.6m)
+
+  Slow test file: [chromium] › tests/e2e/party_hud6.spec.ts (5.2m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  3 passed (5.3m)
+EXIT=0

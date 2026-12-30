@@ -1,0 +1,39 @@
+// PROBE TẠM Tiara: nạp save tạo bằng v0.9.2 vào mã tip 0.9.3, so với bản gốc.
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { getContent } from '@/content';
+import { newRequestId } from '@/core/ids';
+import { LocalGameService } from '@/services/local/LocalGameService';
+import { MemoryStorage } from '@/storage/memoryStorage';
+import { talentOwned, talentSpend, talentTreeOf } from '@/domain/character/talents';
+const h = (x: unknown) => createHash('sha1').update(JSON.stringify(x)).digest('hex').slice(0, 10);
+it('nạp save 0.9.2', async () => {
+  const raw = JSON.parse(readFileSync('/Users/harry/.claude/jobs/51cfd598/tmp/t431data/save092.json', 'utf8'));
+  const st = new MemoryStorage();
+  await st.replaceAll(raw);
+  const content = getContent();
+  const svc = new LocalGameService(st, content, { allowDev: true });
+  await svc.init();
+  const chars = await st.listCharacters();
+  const res: string[] = [];
+  for (const c of chars) {
+    const before = raw.characters.find((x: any) => x.id === c.id);
+    await svc.openCharacter(c.id);
+    const ls = await st.loadCharacterState(c.id);
+    const tree = talentTreeOf(content, c.classId)!;
+    const owned = talentOwned(content, c.classId, c.flags);
+    const sp = talentSpend(content, tree, owned, c.level, c.flags);
+    const newOwned = [...owned].filter((i) => !/\.t[0-4]$/.test(i));
+    res.push(`${c.name}: lvl ${c.level}/${before.level} gold ${c.gold ?? '-'}/${before.gold ?? '-'} hash(char)=${h(c) === h(before) ? 'giữ' : 'ĐỔI'} items ${ls!.items.length}/${raw.items.filter((i: any) => i.charId === c.id).length} spent ${sp.spent} nútMớiSởHữu ${newOwned.length} cờ tal ${Object.keys(c.flags).filter((f: string) => f.startsWith('tal:')).length}`);
+    expect(h(c)).toBe(h(before));
+    expect(newOwned.length).toBe(0);
+    expect(sp.spent).toBe(3);
+  }
+  const after = await st.exportData();
+  console.log('PROBE-SAVE-LOAD', res.join(' | '), '· exportData giữ nguyên:', h(after.characters) === h(raw.characters), h(after.items) === h(raw.items), h(after.stacks) === h(raw.stacks));
+  // thao tác tiếp: mua tiếp / nhận thưởng không lỗi
+  const c0 = chars[0]!;
+  const r = await svc.dispatch<{ gold: number }>({ type: 'reward.claim', charId: c0.id, requestId: newRequestId(), source: { kind: 'enemy', key: 'run:after', enemyId: [...content.enemies.values()][0]!.id, level: 5 } });
+  console.log('PROBE-SAVE-AFTER claim ok=', r.ok);
+  expect(r.ok).toBe(true);
+}, 120000);

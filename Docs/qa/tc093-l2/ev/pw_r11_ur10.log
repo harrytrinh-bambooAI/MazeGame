@@ -1,0 +1,8 @@
+
+Running 2 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/ur09_10_bag_panels.spec.ts:65:3 › UR-10 bảng Bán nhanh vừa khung, Xác nhận bấm được · 932 (59.2s)
+  ✓  2 [chromium] › tests/e2e/ur09_10_bag_panels.spec.ts:65:3 › UR-10 bảng Bán nhanh vừa khung, Xác nhận bấm được · 667 (27.5s)
+
+  2 passed (1.5m)
+EXIT=0
