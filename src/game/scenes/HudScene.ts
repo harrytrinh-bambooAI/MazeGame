@@ -1795,7 +1795,7 @@ export class HudScene extends Phaser.Scene {
     this.clockOn = w.hasDayNight && !isRaceTrack(w.level.id) && raceKindOf(w.level.id) !== 'quick';
     this.goalRow.setVisible(full).setFontSize(fs1).setText(full ? iconsLine : '');
     if (full) {
-      this.objective.setFontSize(13 * os).setLineSpacing(-4).setWordWrapWidth(this.objW - 2 * pad);
+      this.objective.setFontSize(14 * os).setLineSpacing(-6).setWordWrapWidth(this.objW - 2 * pad);
       this.objective.setText(open || more === 0 ? lines.join('\n') : lines[0]!);
       if (!open) {
         const wl = this.objective.getWrappedText();
