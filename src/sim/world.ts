@@ -17,7 +17,7 @@ import './enemyAttacks'; // đăng ký đòn riêng quái vùng 2–5
 import { FlowField } from './flowField';
 import { Grid, Tile, TILE, type Vec } from './grid';
 import { getSkill } from './skills';
-import { COOP_AWAY_MS, COOP_TEMPLATES, isComplete, newQuestState, questLogic, roleSeat, type CoopCtx, type QuestEventHook, type QuestState } from './quests';
+import { COOP_AWAY_MS, COOP_TEMPLATES, isComplete, newQuestState, questLogic, seatHasRole, type CoopCtx, type QuestEventHook, type QuestState } from './quests';
 import { Hero } from './hero';
 import type { LevelDef, Spawn } from './level';
 import { VILLAGE_ID } from './village';
@@ -2451,11 +2451,18 @@ export class World {
     if (q.vals?.['solo']) return true;
     const present = this.heroes.reduce((n, _h, i) => n + (this.seatPresent(i) ? 1 : 0), 0);
     if (q.templateId === 'st_together') return present < q.target;
-    return present < 2 || !this.seatPresent(roleSeat(String(this.level.spawns.find((x) => x.questId === q.id)?.data?.['role'] ?? ''), this.heroes.length));
+    const role = String(this.level.spawns.find((x) => x.questId === q.id)?.data?.['role'] ?? '');
+    const roles = this.coopRoles(q);
+    return present < 2 || !this.heroes.some((_h, i) => this.seatPresent(i) && seatHasRole(role, roles, this.heroes.length, i));
+  }
+
+  /** Vai của quest: `mark` của các bước `role` cùng nhiệm vụ cốt truyện, theo thứ tự bước, không trùng. */
+  private coopRoles(q: QuestState): string[] {
+    return [...new Set(this.quests.filter((x) => x.templateId === 'st_role' && x.storyId === q.storyId).map((x) => x.mark ?? ''))];
   }
 
   private coopCtx(q: QuestState, seat: number): CoopCtx {
-    return { seat, time: this.time, seats: this.heroes.length, solo: this.coopSolo(q) };
+    return { seat, time: this.time, seats: this.heroes.length, roles: this.coopRoles(q), solo: this.coopSolo(q) };
   }
 
   /** E2-9 (mỗi tick, chỉ khi cờ bật): chốt dạng một người cho bước đội đang chạy — bạn về lại giữa bước cũng KHÔNG quay lại dạng đôi. */

@@ -9,7 +9,7 @@ import { defaultLanUrl, LAN_ENABLED, LanSession, LAST_KIND_KEY, netChoices, prob
 import { CODE_LEN, CODE_LEN_INTERNET, VILLAGE_REGION, type HeroProfile, type RoomCard, type SeatSummary, type StartInfo } from '@/net/protocol';
 import { createPartyContext } from '@/party/context';
 import { pingLevel, PING_BARS } from '@/party/pingLevel';
-import { baseOf, buildSummary } from '@/party/summary';
+import { baseOf, buildSummary, coopForParty } from '@/party/summary';
 import { regionOf, type Member, type RoomError } from '@/net/room';
 import { partyStoryQuest, stageOf, storyIndex } from '@/domain/story/partyStory';
 import { useKeyboardNav, useStore } from './hooks';
@@ -523,7 +523,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
     } catch {
       storage = undefined;
     }
-    sref.current = app.takeLobbySession(endpoint.kind) ?? new LanSession({ url: endpoint.url, kind: endpoint.kind, WebSocketCtor: WebSocket as never, hero, storage, party6: app.party6 });
+    sref.current = app.takeLobbySession(endpoint.kind) ?? new LanSession({ url: endpoint.url, kind: endpoint.kind, WebSocketCtor: WebSocket as never, hero, storage, party6: app.party6, coop: app.coop });
   }
   const s = sref.current;
   const len = codeLen(endpoint.kind);
@@ -586,7 +586,12 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
   const [mode, setMode] = useState<'s' | 'f'>('f');
   const roomNow = s.room;
   const isLead = roomNow.me < 0 || roomNow.me === roomNow.host;
-  const wantStory = (isLead ? mode : (roomNow.picks[roomNow.host]?.m ?? 'f')) === 's';
+  // E2-10 (PD-614): thẻ nhiệm vụ đội hiện khi cờ `coop` của app bật + mọi bé trong ván có cờ `coop`; CHỈ chủ phòng bấm chọn, không tự chọn, không đụng bốc thăm quest cũ.
+  const coopQ = app.coop ? app.content.coopQuests[0] : undefined;
+  const coopShow = !!coopQ && isLead && coopForParty(roomNow.members.filter((m) => !m.away).map((m) => m.seat), roomNow, s.coop);
+  const [coopPick, setCoopPick] = useState(false);
+  const coopOn = coopShow && coopPick;
+  const wantStory = !coopOn && (isLead ? mode : (roomNow.picks[roomNow.host]?.m ?? 'f')) === 's';
   const storyIdx = char ? storyIndex(app.content, char) : 0;
   useEffect(() => {
     if (s.room.me >= 0) s.announceStory(storyIdx);
@@ -594,7 +599,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
   const storyVals = roomNow.members.filter((m) => !m.away).map((m) => roomNow.story[m.seat]).filter((n): n is number => n !== undefined);
   const storyQ = wantStory ? partyStoryQuest(app.content, storyVals.length ? storyVals : [storyIdx]) : null;
   const storyStage = storyQ ? stageOf(app.content, storyQ) : null;
-  const pickRegion = storyQ ? storyQ.region : region;
+  const pickRegion = coopOn ? coopQ!.region : storyQ ? storyQ.region : region;
   // 0.7.10: mức boss (⭐ Dễ / ⭐⭐ Vừa / ⭐⭐⭐ Khó) chỉ khi màn của đội là boss. Đội trưởng chọn, khách xem mức đội trưởng đang chọn; khoá khi bắt đầu đếm 3-2-1.
   const [bossDiff, setBossDiff] = useState<'medium' | 'hard' | 'very_hard'>('medium');
   const bossStage = !!storyQ?.stages.some((st) => st.type === 'boss');
@@ -609,8 +614,8 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
     if (s.room.me >= 0 && s.room.me !== s.room.host && leadRegion) setRegion(leadRegion);
   }, [leadRegion, s.room.me, s.room.host]);
   // Host: dựng thông tin ván cho nhóm (màn + hạt giống + chỗ). Chưa có tóm tắt nhân vật thì không dựng (nhóm cũng chưa tính bạn đó).
-  const hostRef = useRef({ char, sum, story: false, diff: 'medium' as 'medium' | 'hard' | 'very_hard' });
-  hostRef.current = { char, sum, story: !!storyQ, diff: bossStage ? bossDiff : 'medium' };
+  const hostRef = useRef({ char, sum, story: false, coop: false, diff: 'medium' as 'medium' | 'hard' | 'very_hard' });
+  hostRef.current = { char, sum, story: !!storyQ, coop: coopOn, diff: bossStage ? bossDiff : 'medium' };
   useEffect(() => {
     s.setStarter((party, r): StartInfo | null => {
       const { char: c, sum: me } = hostRef.current;
@@ -619,7 +624,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
       // Cốt truyện: màn = nhiệm vụ chính thấp nhất trong các bé SẼ vào ván (mỗi máy tự nhận thưởng nhiệm vụ khi xong).
       const sq = hostRef.current.story ? partyStoryQuest(app.content, members.map((m) => s.room.story[m.seat]).filter((n): n is number => n !== undefined)) : null;
       return {
-        level: r === VILLAGE_REGION ? 'village' : sq ? app.storyLevelId(sq, hostRef.current.diff) : app.newMazeId(r, undefined, c), // 🏡 làng chung (tổ 6, AC-092-11-5): màn 'village'
+        level: r === VILLAGE_REGION ? 'village' : hostRef.current.coop && coopForParty(party, s.room, s.coop) ? app.storyLevelId(app.content.coopQuests[0]!) : sq ? app.storyLevelId(sq, hostRef.current.diff) : app.newMazeId(r, undefined, c), // 🏡 làng chung (tổ 6, AC-092-11-5): màn 'village'
         lv: Math.max(1, Math.min(999, c.level)),
         seed: Array.from({ length: 12 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join(''),
         seats: members.map((m) => baseOf(m.sum!)),
@@ -990,6 +995,9 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
             <>
               <span class="lb-modes" role="radiogroup" aria-label="Chế độ chơi cùng nhau" data-testid="lobby-modes">
                 <button data-nav role="radio" aria-checked={mode === 's'} class={`lb-btn icon lb-mode${mode === 's' ? ' on' : ''}`} data-testid="lobby-mode-story" disabled={!!room.count} onClick={() => setMode('s')} aria-label="Cốt truyện" title="Cốt truyện">📜</button>
+                {coopShow && (
+                  <button data-nav role="radio" aria-checked={coopPick} class={`lb-btn icon lb-mode${coopPick ? ' on' : ''}`} data-testid="lobby-coop-quest" disabled={!!room.count} onClick={() => setCoopPick((v) => !v)} aria-label={coopQ!.title} title={coopQ!.title}>🔦</button>
+                )}
                 <button data-nav role="radio" aria-checked={mode === 'f'} class={`lb-btn icon lb-mode${mode === 'f' ? ' on' : ''}`} data-testid="lobby-mode-free" disabled={!!room.count} onClick={() => setMode('f')} aria-label="Tự do" title="Tự do">🌀</button>
               </span>
               {bossStage && <BossDiffChips value={shownDiff} disabled={!!room.count} onPick={setBossDiff} />}

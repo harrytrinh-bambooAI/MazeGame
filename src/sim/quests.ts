@@ -1,6 +1,7 @@
 // Nhiệm vụ phụ trong mê cung (Input 11). Mỗi mẫu = một "logic mục tiêu" đăng ký ở đây (ObjectiveRegistry);
 // bộ sinh mê cung đặt vật thể (spawn có questId), World gọi các hook khi người chơi tương tác / hạ quái / nhặt.
 // Thêm loại nhiệm vụ mới: thêm mẫu trong content/quests.json + một logic + cách đặt vật thể trong maze/questPlacement.
+import { COOP_ROLES } from '@/core/coop';
 import type { QuestDifficulty } from '@/content';
 import type { QuestSpec } from '@/domain/quest/specs';
 import type { Spawn } from './level';
@@ -66,8 +67,8 @@ export type QuestEventHook = 'interact' | 'pickup' | 'enemyDefeated' | 'chestOpe
 export const TOGETHER_MIN_MS = 1500;
 /** E2-9: bạn vắng mặt từng này ms (world.time) thì bước đội hạ về dạng một người (PD-529: 5 s > 1,5 s + độ trễ). */
 export const COOP_AWAY_MS = 5000;
-/** E2-9: 4 vai hành động (theo hành động, không theo nghề) — thứ tự = thứ tự giao ghế (vai i → ghế i mod số bé). */
-export const COOP_ROLES = ['hold_door', 'light', 'guide', 'guard'] as const;
+/** E2-9: 4 vai hành động (theo hành động, không theo nghề) — danh sách vai HỢP LỆ; giao ghế theo danh sách vai của quest (`roleSeat`). */
+export { COOP_ROLES };
 /** E2-9: bước đội chỉ hoạt động khi `WorldOptions.coopQuests` bật. */
 export const COOP_TEMPLATES: ReadonlySet<string> = new Set(['st_together', 'st_role']);
 
@@ -79,6 +80,8 @@ export interface CoopCtx {
   time: number;
   /** Số ghế trong ván. */
   seats: number;
+  /** Vai của quest (theo thứ tự bước `role`, không trùng) — giao ghế theo `roleSeat`. */
+  roles: readonly string[];
   /** Bước đã hạ về dạng một người (n = 1, đội thiếu người, hoặc bạn rớt mạng ≥ `COOP_AWAY_MS`). */
   solo: boolean;
 }
@@ -471,7 +474,7 @@ registerQuestLogic('st_together', {
   },
 });
 
-/** E2-9: bước vai — vật chỉ bé được giao vai (`COOP_ROLES` thứ i → ghế i mod số bé) gạt được; dạng một người: bé nào cũng gạt được. */
+/** E2-9: bước vai — vật chỉ bé được giao vai (`roleSeat`) gạt được; dạng một người: bé nào cũng gạt được. */
 registerQuestLogic('st_role', {
   targetKey: '',
   place(ctx, q) {
@@ -483,14 +486,21 @@ registerQuestLogic('st_role', {
   on(q, h, spawn, ctx) {
     const c = ctx.coop;
     if (!c || h !== 'interact' || spawn.kind !== 'beacon' || c.seat < 0 || ctx.done.has(spawn.id)) return false;
-    if (!c.solo && c.seat !== roleSeat(String(spawn.data?.role ?? ''), c.seats)) return false;
+    if (!c.solo && !seatHasRole(String(spawn.data?.role ?? ''), c.roles, c.seats, c.seat)) return false;
     ctx.done.add(spawn.id);
     q.progress++;
     return true;
   },
 });
 
-/** Ghế được giao một vai (−1 nếu vai lạ). */
+/** Ghế `seat` làm được vai `role` không: k = min(số vai, số bé); vai thứ r (trong `roles` của quest) giao cho ghế g khi r mod k == g mod k (PD-611, Q6). Vai lạ → false. */
+export function seatHasRole(role: string, roles: readonly string[], seats: number, seat: number): boolean {
+  const r = roles.indexOf(role);
+  const k = Math.min(roles.length, seats);
+  return r >= 0 && k >= 1 && seat >= 0 && r % k === seat % k;
+}
+
+/** Giữ nguyên chữ ký cũ chỉ cho `game/view/roleMark.ts` (K-475, Charlie): vai i trong 4 vai toàn cục → ghế i mod số bé. Sim KHÔNG dùng; K-475 chuyển sang `seatHasRole` (Q6) rồi xoá hàm này. */
 export function roleSeat(role: string, seats: number): number {
   const i = (COOP_ROLES as readonly string[]).indexOf(role);
   return i < 0 || seats < 1 ? -1 : i % seats;

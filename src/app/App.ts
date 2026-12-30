@@ -251,6 +251,8 @@ export class App {
   private lobbySess: LanSession | null = null;
   /** Cờ `party6` (0.9.2b, PD-538/540): tổ 6 bé ở làng / sảnh (ván vẫn ≤ 3). Mặc định TẮT = y như 0.9.1; bật thử bằng `?party6`. */
   readonly party6 = typeof location !== 'undefined' && new URLSearchParams(location.search).has('party6');
+  /** Cờ `coop` (0.9.3, E2-9/E2-10): nhiệm vụ đội — máy báo cờ `coop` cho phòng + chủ phòng thấy thẻ «Hai Đèn». Mặc định TẮT; bật thử bằng `?coop`. */
+  readonly coop = typeof location !== 'undefined' && new URLSearchParams(location.search).has('coop');
   private lobbyKeepTimer: ReturnType<typeof setTimeout> | null = null;
   /** Chỉ hook test (`__mca.load`): hạt giống cho màn kế tiếp (dùng một lần) — cùng hạt giống + cùng input → cùng ván. */
   nextRunSeed: string | null = null;

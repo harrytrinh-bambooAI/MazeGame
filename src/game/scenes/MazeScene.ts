@@ -451,6 +451,7 @@ export class MazeScene extends Phaser.Scene {
         creepLive: true, // CREEP-X3 (IN-50) + BAL-08: chơi thật một mình; chơi chung bật cùng cờ ở nhánh party
         buffDrops: BUFF_DROPS_LIVE, // K-393: hạ quái rơi vật bổ trợ (thay Pin kỹ năng)
         heroKit: CLASS_KIT_LIVE ? kitCombat(content, char.classId, char.level) : null,
+        coopQuests: true, // E2-10 R1: một mình cũng bật cờ để bước đội tự hạ dạng một người (không có bước đội thì trùng bit, AC-E2-9-2)
       });
     }
     const start = party.info.start;

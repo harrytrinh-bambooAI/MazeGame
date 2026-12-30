@@ -19,15 +19,7 @@ describe('E2-9 dạng một người', () => {
     expect(w.drainEvents().some((e) => e.type === 'questComplete')).toBe(true);
   });
 
-  it('role: đúng bé được giao gạt được; bé khác không (không phụ thuộc nghề) (AC-E2-9-5)', () => {
-    const w = mkCoop(2, { templateId: 'st_role', target: 1, mark: 'light' }); // vai thứ 2 → ghế 1
-    at(w, 0, 1);
-    at(w, 1, 1);
-    w.step(press(2, 0));
-    expect(quest(w).progress).toBe(0);
-    w.step(press(2, 1));
-    expect(quest(w).progress).toBe(1);
-  });
+  // Giao vai đúng/sai theo ghế: xem roles.test.ts (Q6: vai theo danh sách vai của quest, một bước một vai thì mọi ghế làm được).
 
   it('role: vai lạ → ném lỗi lúc đặt vật (fail-loud)', () => {
     const noCtx = { spread: () => [0], put: () => ({}) } as never;

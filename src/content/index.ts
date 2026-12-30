@@ -31,6 +31,7 @@ import questChainsJson from './data/questChains.json';
 import enginesJson from './data/engines.json';
 import talentsJson from './data/talents.json';
 import talentQuestsJson from './data/talentQuests.json';
+import coopQuestsJson from './data/coopQuests.json';
 import juiceJson from './data/juice.json';
 import { validateEconomy } from './validateEconomy';
 import { buildWithOverrides, fetchFileOverrides, NAMES_FILE_URL, OVERRIDES_FILE_URL, readLocalOverrides, type OverrideResult } from './overrides';
@@ -60,6 +61,7 @@ import {
   QuestsSchema,
   QuestChainsSchema,
   type QuestChainsConfig,
+  CoopQuestSchema,
   StoryQuestSchema,
   StorySchema,
   NpcSchema,
@@ -75,6 +77,7 @@ import {
   type PetsConfig,
   type StoryConfig,
   type StoryQuest,
+  type CoopQuest,
   type ItemTemplate,
   type Itemization,
   type EquipmentSetDef,
@@ -141,6 +144,8 @@ export interface RawContent {
   engines?: unknown;
   talents?: unknown;
   talentQuests?: unknown;
+  /** E2-10: nhiệm vụ đội (cờ `coopQuests`); vắng = dữ liệu gốc. */
+  coopQuests?: unknown;
 }
 
 /** Bộ nguyên liệu của một vùng (Input 16.4). */
@@ -188,6 +193,8 @@ export interface Content {
   talents: TalentsConfig;
   /** 12 nhiệm vụ Thử Luyện (US-091-10); có trong `storyById` nhưng KHÔNG trong `story.quests`. */
   talentQuests: readonly StoryQuest[];
+  /** Nhiệm vụ đội (E2-10, PD-610); có trong `storyById` nhưng KHÔNG trong `story.quests`. */
+  coopQuests: readonly CoopQuest[];
   story: StoryConfig;
   storyById: ReadonlyMap<string, StoryQuest>;
   /** NPC theo mã làng/sprite (tên đổi được trong npcs.json hoặc file tên gọi). */
@@ -337,6 +344,12 @@ export function buildContent(raw: RawContent): Content {
     storyById.set(q.id, q);
     if (!regionById.has(q.region)) errors.push(`talentQuests ${q.id}: vùng ${q.region} không tồn tại`);
   }
+  const coopQuests = parse('coopQuests', z.object({ quests: z.array(CoopQuestSchema) }), raw.coopQuests ?? coopQuestsJson).quests;
+  for (const q of coopQuests) {
+    if (storyById.has(q.id)) errors.push(`coopQuests ${q.id}: trùng id nhiệm vụ cốt truyện`);
+    storyById.set(q.id, q);
+    if (!regionById.has(q.region)) errors.push(`coopQuests ${q.id}: vùng ${q.region} không tồn tại`);
+  }
   const laneIds = new Set(engines.lanes.map((l) => l.id));
   for (const t of talents.trees)
     for (const b of t.branches) {
@@ -421,6 +434,7 @@ export function buildContent(raw: RawContent): Content {
     engines,
     talents,
     talentQuests,
+    coopQuests,
     juice,
     speakerRename,
   };
@@ -459,6 +473,7 @@ export const RAW_CONTENT: RawContent = {
   engines: enginesJson,
   talents: talentsJson,
   talentQuests: talentQuestsJson,
+  coopQuests: coopQuestsJson,
 };
 
 let cached: Content | undefined;

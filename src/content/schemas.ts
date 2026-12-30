@@ -2,6 +2,7 @@
 // (lúc khởi động bản dev và trong CI). Số liệu đánh dấu "[cân bằng]" là phương án cơ sở theo Input,
 // chỉnh ở file dữ liệu, không sửa code.
 import { z } from 'zod';
+import { COOP_ROLES } from '@/core/coop';
 
 export const StatId = z.enum(['hp', 'mana', 'atk', 'def', 'speed']);
 export type StatId = z.infer<typeof StatId>;
@@ -767,7 +768,7 @@ export type RecipeDef = z.infer<typeof RecipeSchema>;
 export const StageType = z.enum(['defeat', 'light', 'visit', 'pickup', 'rescue', 'clue', 'elite', 'treasure', 'escort', 'boss', 'skill', 'rotate', 'sequence', 'spawner', 'anchor', 'together', 'role']);
 export type StageType = z.infer<typeof StageType>;
 
-export const StoryStageSchema = z.object({
+const StoryStageBase = z.object({
   type: StageType,
   /** Câu mục tiêu hiện trên HUD. */
   label: z.string(),
@@ -804,6 +805,11 @@ export const StoryStageSchema = z.object({
   /** Bước elite của Thử Luyện Trấn Phái (US-093-4a, PD-570): tên + icon boss tinh anh, hiện ở thẻ Thử Luyện và hộp cảnh báo (`label` là câu "Hạ …"). */
   bossName: z.string().optional(),
   bossIcon: z.string().optional(),
+});
+/** R2 (Ben REVIEW-E2-9): vai sai chính tả / `windowMs` ở bước không phải `together` lộ lúc nạp dữ liệu, không đợi bé vào màn. */
+export const StoryStageSchema = StoryStageBase.superRefine((st, ctx) => {
+  if (st.type === 'role' && !(COOP_ROLES as readonly string[]).includes(st.mark ?? '')) ctx.addIssue({ code: 'custom', path: ['mark'], message: `bước role: vai "${st.mark ?? ''}" không hợp lệ (${COOP_ROLES.join(', ')})` });
+  if (st.windowMs !== undefined && st.type !== 'together') ctx.addIssue({ code: 'custom', path: ['windowMs'], message: 'windowMs chỉ dùng cho bước together' });
 });
 export type StoryStage = z.infer<typeof StoryStageSchema>;
 
@@ -927,6 +933,10 @@ export const StoryQuestSchema = z.object({
   grants: StoryGrantsSchema,
 });
 export type StoryQuest = z.infer<typeof StoryQuestSchema>;
+
+/** Nhiệm vụ đội (E2-10, PD-610): như nhiệm vụ cốt truyện, kèm cờ tính năng `coopQuests` (chỉ hiện khi mọi bé trong ván có cờ `coop`). */
+export const CoopQuestSchema = StoryQuestSchema.extend({ flag: z.literal('coopQuests') });
+export type CoopQuest = z.infer<typeof CoopQuestSchema>;
 
 export const StoryLineSchema = z.object({ who: z.string(), text: z.string() });
 export type StoryLine = z.infer<typeof StoryLineSchema>;
