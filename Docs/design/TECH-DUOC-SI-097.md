@@ -1,5 +1,5 @@
 # TECH-DUOC-SI-097 · Kế hoạch kỹ thuật nghề Dược Sĩ (0.9.7)
-Phiên bản: v1.00 · 2026-12-31 · (Tech Lead) Ben, TL-1 · thẻ K-251231-649 (S97-02)
+Phiên bản: v1.01 · 2026-12-31 · (Tech Lead) Ben, TL-1 · thẻ K-251231-649 (S97-02)
 
 Nguồn: mã `origin/release/0.9.7` = tag `v0.9.6` @ 49a957c2 (đọc 31/12 13:40; mọi `tệp:dòng` dưới đây theo commit này); `Docs/product/SPRINT-097.md` v1.00 (§2, §3, §4 S97-02 / 12..18 / 24); `PO-DECISIONS.md` v1.75 (PD-656..660); `GAMEPLAY-NEXT-PLAN.md` (3.3 Dược Sĩ chi tiết, 0B.1 vũ khí, 0B.2 bảng 10 chiêu, cây ~dòng 515); `TRAN-PHAI-ASCENDANCY.md` v1.07 (cây Dược Sĩ 13 nút, dòng 316–328); `Docs/tech/GAMEPLAY-NEXT-TECH.md` v1.04 (dòng 124–138, 270, 283, 424: kế hoạch cũ và 3 số cũ); `Docs/tech/TECH-SAT-THU-096.md` v1.01 (mẫu); `.claude/DECISIONS.md` K-592/594/623 (bài học H1, cộng hai lần, pet). Tất cả trên `docs/us-093` @ 97f8bc9a.
 Chỉ là kế hoạch, chưa sửa mã. Không thêm tính năng ngoài SPRINT-097 / PD-657. Số cân bằng không đặt ở đây (thuộc S97-03 Kane, S97-23 Helen); chỗ nào cần số ghi "[số S97-03]". Giáp Cỗ Máy + T4 chỉ ghi phần ảnh hưởng tới Dược Sĩ (mục 8); kế hoạch đầy đủ là S97-08.
@@ -43,7 +43,7 @@ Luật chung, áp mọi dòng:
 | D5 | Đòn pet | `pet.ts:85` (`noKit`) | **không** (L4) | — | — | test: sát thương pet bằng nhau khi chủ có / không buff |
 | D6 | Đòn cỗ máy (Lối nghề cũ) | `engines/index.ts:101` (`engine: true`) | **không** (như K-393) | — | — | Dược Sĩ không có Lối (PD-658) |
 | D7 | Nhịp độc lên quái | vòng độc mới (mục 3) → `hitEnemy(..., { seat, engine: true })` | tính **một lần lúc bám**, nhịp sau không nhân lại | — | — | `engine: true` = không rút `rng`, không kích móc cỗ máy (`world.ts:125`) |
-| D8 | Nhịp độc lên boss | chưa có đường | chờ AC (Q-Ben-1); mặc định **không bám boss** (như `slow_zone` không tác dụng boss) | — | — | nếu AC cho bám: đi `takeHit` sẽ nhân lại `:401` → phải truyền sát thương đã chốt và bỏ nhân lần 2 |
+| D8 | Nhịp độc lên boss | chưa có đường; US-097 G5 / AC-097-2-4: boss **nhận** sát thương độc (có trần AC-097-2-7), **không** chậm, **không** 💤 | tính một lần lúc bám (như D7). Nhịp gọi `takeHit(w, dmg, seat, true)` (`shadow = true`: không đòn hiểm) **và** thêm tham số tuỳ chọn bỏ nhân buff ở `base.ts:401` cho nhịp độc, nếu không sẽ nhân hai lần | — | — | Test: nhịp độc lên boss bằng nhau khi bật / tắt buff sau lúc bám; trần theo AC-097-2-7 |
 | D9 | Bé chạy (host) | `world.ts:1071` | — | nhân cạnh `buffOn('speed')` | — | |
 | D10 | Bé chạy (máy khách tự đoán) | `party/link.ts:674-691` | — | **phải** nhân cùng hệ số (bài NET-LAG-02) | — | Hiện `:691` **thiếu** cả buff tốc độ K-393 (lỗi có sẵn, R4) |
 | D11 | Quái / đạn / bẫy đánh bé | `damageHero world.ts:2087`; người gọi: `enemy.ts:371`, `enemies/shared.ts:39`, `enemies/castle.ts:129`, `world.ts:2893` (đạn quái), `:2932` (bẫy), `mechanisms/hazard.ts:94` | — | — | `mitigate(atk, h.def × (1 + buffDef))` ở `:2132`, **sau** `blocked` (`:2123`) | Test bắt buộc: Hộ vệ cầm khiên + buff giáp, đòn từ sau lưng → `heroHurt` + bị đẩy, **không** `heroBlock` |
@@ -138,13 +138,14 @@ Ba số cũ trong `GAMEPLAY-NEXT-TECH.md`: **12–15** (dòng 138, 283, bản v1
 ## 10. Câu hỏi (không chặn; mặc định dùng nếu chưa trả lời)
 | # | Cho ai | Câu | Mặc định |
 |---|---|---|---|
-| Q-Ben-1 | Celine (S97-01) | Độc có bám boss không? | Không (như `slow_zone`) |
+| Q-Ben-1 | Celine (S97-01) | Độc có bám boss không? | **Đã trả lời** ở US-097 G5 / AC-097-2-4: có sát thương độc (có trần), không chậm, không 💤 → D8 |
 | Q-Ben-2 | Celine | Buff giáp có giảm sàn sát thương boss live không? | Không (sàn đứng ngoài `mitigate`, D12) |
-| Q-Ben-3 | Celine | 💤 là dấu vẽ của "chậm" hay là choáng thật? | Dấu vẽ của chậm |
+| Q-Ben-3 | Celine | 💤 là dấu vẽ của "chậm" hay là choáng thật? | **Đã trả lời** ở US-097 G4: dấu vẽ khi quái đang chậm, không choáng (khớp mục 3) |
 | Q-Ben-4 | Mia | S97-20 "Dược Sĩ mua được T4" mâu thuẫn PD-658 | Bỏ "Dược Sĩ" khỏi Xong khi S97-20 |
 | Q-Ben-5 | Mia | Buff Dược Sĩ chồng với vật bổ trợ K-393 cùng loại: nhân hay lấy lớn nhất? | Nhân (hai nguồn khác nhau, L3 chỉ áp trong cùng nguồn) |
 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2026-12-31 | Đối chiếu `US-097-DUOC-SI.md` (Celine, đến sau bản đầu): D8 đổi sang "độc có lên boss, có trần, không chậm" theo G5 / AC-097-2-4; Q-Ben-1 và Q-Ben-3 đã có trả lời | (Tech Lead) Ben |
 | v1.00 | 2026-12-31 | Bản đầu: bảng 15 đường sát thương / buff / hồi máu kèm luật H1 / pet / cộng hai lần, độc bám quái, golden G1–G8 (ngoại lệ `scenarios.ts:15`), chốt `cls3` / `SAVE_VERSION 5` / không tăng `PROTOCOL_VERSION`, 12 commit, ước 18,5 (17–21) thay 12–15 / 17–22 / 20–25, ảnh hưởng Giáp / T4, 5 câu hỏi (K-251231-649) | (Tech Lead) Ben |
