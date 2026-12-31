@@ -13,6 +13,7 @@ import { addRegionSetIcons } from './set_regions.mjs';
 import { addClassSetIcons, addRegionSetRings, addCloakIcons } from './set_class.mjs';
 import { addSetWeaponIcons } from './set_weapons.mjs';
 import { addShadowStarIcons } from './set_shadow_star.mjs';
+import { addAlchemistSetIcons, addCls23WeaponIcons } from './set_alchemist.mjs';
 
 const ATLAS = 'icons_items';
 const OUT = `icons/${ATLAS}`;
@@ -446,6 +447,9 @@ addCloakIcons(put, icon, { cel });
 addSetWeaponIcons(put, icon, { cel, symbol });
 // BỘ BÓNG ĐÊM SAO (Sát Thủ, hệ Ám) — 9 ô đồ + 3 vũ khí, vẽ trong set_shadow_star.mjs (K-251231-577)
 addShadowStarIcons(put, icon, { cel });
+// VŨ KHÍ CHUNG Sát Thủ + Dược Sĩ và 2 BỘ DƯỢC SĨ (Y dược, Độc dược) — vẽ trong set_alchemist.mjs (K-251231-737)
+addCls23WeaponIcons(put, icon, { cel });
+addAlchemistSetIcons(put, icon, { cel });
 
 cleanDir(OUT);
 for (const [n, svg] of Object.entries(files)) writeArt(`${OUT}/${n}.svg`, svg);
