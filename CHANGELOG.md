@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- K-251231-765: chạy lô mô phỏng cuối của nghề Dược Sĩ 0.9.7: 45/47 ca đạt, 0 lỗi mới; 1 ca chờ người duyệt hiệu ứng đánh của bộ đồ, 1 ca Khiên bong bóng cần thử trên trình duyệt.
 - Tài liệu kiểm thử Dược Sĩ: chốt danh sách ca phải chạy trước khi phát hành 0.9.7, thêm ca cho Khiên bong bóng, đổi chủ phòng và câu mô tả bình sức mạnh (K-251231-757).
 - Tài liệu kiểm thử Dược Sĩ: cập nhật Vạc Độc, thêm ca kiểm lại các lỗi cũ đã sửa (Giày gió, mẹo chiêu, icon Kho chiêu…) và chừa chỗ cho 3 bản sửa đang làm (K-251231-755).
 - K-251231-720: chạy thử phần còn lại chưa chạy của nghề Dược Sĩ 0.9.7 (chơi chung, buff, độc, tương thích bản cũ): 29/30 ca đạt, 1 ca không đạt do lỗi đã biết (quái chậm vì đứng trong vạc chưa hiện 💤), không có lỗi mới.
