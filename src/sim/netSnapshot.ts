@@ -212,6 +212,8 @@ function heroRec(h: Hero, time: number): Rec {
     cd: [q2(h.cooldownUntil.K ?? 0), q2(h.cooldownUntil.L ?? 0), q2(h.cooldownUntil.SPACE ?? 0)],
     gs: qi(h.gearShield),
     gu: q2(h.gearShieldUntil),
+    // K-892 H7: hạn khiên bong bóng (khiên đồ không được đè). Chỉ chủ mới đọc; máy cũ bỏ qua khoá lạ.
+    ...(h.itemShieldUntil > time ? { isu: q2(h.itemShieldUntil) } : {}),
     du: q2(h.downedUntil),
     rm: qi(h.reviveMs),
     rb: h.reviveBy,
@@ -899,6 +901,7 @@ export function promoteMirror(mirror: NetMirror, frame: NetFrame, seats: readonl
     // K-739: phản chiếu chỉ giữ % tốc độ → lấy lại đủ nguồn + mức từ `abs` (chủ phòng cũ không gửi: giữ như cũ). Rỗng = đã hết hạn (`abs` cũ còn trong bản ghi).
     const abs = h.alchBuff.length ? readAbs(frame.h[h.seat]?.['abs']) : null;
     if (abs) h.alchBuff = abs;
+    h.itemShieldUntil = num(frame.h[h.seat]?.['isu']); // mốc đã qua còn trong bản ghi cũng vô hại
     // Phản chiếu chỉ có "hình" của chiêu đang niệm → bỏ chiêu, đứng yên (ngã giữ nguyên để còn cứu).
     h.castSkill = null;
     if (h.state === 'cast' || h.state === 'attack' || h.state === 'hurt' || h.state === 'block') h.setState('idle', w.time);
@@ -917,6 +920,7 @@ export function promoteMirror(mirror: NetMirror, frame: NetFrame, seats: readonl
   (w as { engines: Engines | null }).engines = engines ? new Engines(engines) : null;
   w.reseedRng(rngSeed);
   w.restoreSpawnerCounts();
+  w.restoreBuffSeq();
   w.netRefresh();
   return w;
 }

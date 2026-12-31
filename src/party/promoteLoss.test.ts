@@ -146,4 +146,40 @@ describe('S98-18 đổi chủ phòng', () => {
     for (const h of r.worlds[1]!.heroes) expect(h.gearShieldPct).toBe(content.combat.liveRules.gearShieldMax);
   });
 
+
+  it('H1: vật bổ trợ rơi sau đổi chủ không trùng số với vật còn trên đất (K-892)', async () => {
+    const r = await rig(mk(false), 2);
+    const w0 = r.worlds[0]! as unknown as { buffSeq: number; buffDrops: { id: number; kind: string; x: number; y: number }[] };
+    w0.buffSeq = 2;
+    w0.buffDrops.push({ id: 1, kind: 'speed', x: 16, y: 16 }, { id: 2, kind: 'regen', x: 48, y: 16 });
+    for (let i = 0; i < 20; i++) await r.tick();
+    await r.dropHost();
+    const w = r.worlds[1]! as unknown as { buffDrops: { id: number }[]; buffRng: { chance(p: number): boolean }; maybeDropBuff(e: unknown): void; enemies: unknown[] };
+    expect(w.buffDrops.map((d) => d.id)).toEqual([1, 2]);
+    w.buffRng.chance = () => true;
+    w.maybeDropBuff(w.enemies[0]);
+    expect(w.buffDrops.map((d) => d.id)).toEqual([1, 2, 3]);
+  });
+
+  it('H2: quái có sẵn giữ máu tối đa của chủ cũ; chưa bị đánh thì đầy máu, đã bị đánh giữ đúng máu (K-892)', async () => {
+    const r = await rig(mk(false), 2);
+    const dump = (w: World) => w.enemies.map((e) => [e.uid, e.hp, e.maxHp, e.atk]);
+    r.worlds[0]!.enemies[1]!.hp -= 50;
+    for (let i = 0; i < 20; i++) await r.tick();
+    const before = dump(r.worlds[0]!);
+    await r.dropHost();
+    expect(dump(r.worlds[1]!)).toEqual(before);
+  });
+
+  it('H7: mốc khiên bong bóng còn sau đổi chủ nên khiên đồ không đè (K-892)', async () => {
+    const r = await rig(mk(false), 2);
+    const w0 = r.worlds[0]!;
+    const h = w0.heroes[1]!;
+    h.gearShield = 120;
+    h.gearShieldUntil = h.itemShieldUntil = w0.time + 60_000;
+    for (let i = 0; i < 20; i++) await r.tick();
+    const until = h.itemShieldUntil;
+    await r.dropHost();
+    expect(r.worlds[1]!.heroes[1]!.itemShieldUntil).toBeCloseTo(until, 0);
+  });
 });

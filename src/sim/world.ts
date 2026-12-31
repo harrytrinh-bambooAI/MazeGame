@@ -572,7 +572,22 @@ export class World {
 
   /** K-739: chủ phòng mới (World dựng từ phản chiếu chỉ có phần cơ bản) tính lại sàn quái sau khi đã gán đủ kit + chỉ số cho anh hùng. */
   rebuildCreep() {
-    if (this.creepBase) this.creep = this.buildCreep(this.creepBase);
+    if (!this.creepBase) return;
+    this.creep = this.buildCreep(this.creepBase);
+    // K-892 H2: quái có sẵn trên bản phản chiếu dựng theo sàn thiếu kit → nâng máu tối đa; chưa bị đánh thì đầy máu, đã bị đánh giữ máu từ chủ cũ.
+    for (const e of this.enemies) {
+      if (!e.alive) continue;
+      const fresh = new Enemy(e.uid, e.spawnId, e.def, e.level, e.pos, e.elite);
+      fresh.applyParty(this.scale, this.creep);
+      if (fresh.maxHp <= e.maxHp) continue;
+      if (e.hp === e.maxHp) e.hp = fresh.maxHp;
+      e.maxHp = fresh.maxHp;
+    }
+  }
+
+  /** K-892 H1: chủ mới đánh số vật bổ trợ tiếp sau số lớn nhất còn trên đất. */
+  restoreBuffSeq() {
+    this.buffSeq = Math.max(this.buffSeq, ...this.buffDrops.map((d) => d.id));
   }
 
   /**
