@@ -1,4 +1,4 @@
-Phiên bản: v1.01 · 2026-12-31
+Phiên bản: v1.02 · 2026-12-31
 
 # 0.9.7 · Giáp Cỗ Máy + mở T4 · User Story + AC Dev-Ready
 
@@ -101,11 +101,11 @@ Dữ liệu mới (tên khoá TẠM, Ben xác nhận Q-Ben-G3): `combat.json` kh
 | `diff.medium` / `diff.hard` / `diff.very_hard` | 1 / 0,75 / 0,5 | nhân vào trần theo mức boss (US-097G-4) |
 | `breakMul` | 3 | ngưỡng vỡ giáp = `breakMul × cap` (US-097G-2) |
 | `stunMs` | 1000 | choáng khi vỡ giáp (US-097G-2) |
-| `breakCdMs.boss` / `breakCdMs.elite` | 8000 / 5000 | hồi giữa hai lần vỡ giáp (US-097G-2) |
+| `breakCdMsBoss` / `breakCdMsElite` | 8000 / 5000 | hồi giữa hai lần vỡ giáp (US-097G-2) |
 
 | Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
 |---|---|---|---|---|---|
-| AC-097G-1-1 | PLAN 0.9 · S97-07 | `combat.json` | Parse bằng zod | Có khoá `engineArmor` đủ trường: `capPctBoss`, `capPctElite`, `diff.medium` / `diff.hard` / `diff.very_hard`, `breakMul`, `stunMs`, `breakCdMs.boss`, `breakCdMs.elite` (tên khoá TẠM, Ben đổi được); `capPctBoss`, `capPctElite` ∈ (0, 1]; `diff.*` ∈ (0, 1]; `stunMs`, `breakCdMs.*` số nguyên ≥ 0; 0 giá trị `NaN` / âm; thiếu khoá thì nạp lỗi rõ ràng, không rơi về mặc định ngầm | vitest content |
+| AC-097G-1-1 | PLAN 0.9 · S97-07 | `combat.json` | Parse bằng zod | Có khoá `engineArmor` đủ trường: `capPctBoss`, `capPctElite`, `diff.medium` / `diff.hard` / `diff.very_hard`, `breakMul`, `stunMs`, `breakCdMsBoss`, `breakCdMsElite` (tên khoá phẳng theo TECH-GIAP-T4-097 Q-Ben-G3, PD-678); `capPctBoss`, `capPctElite` ∈ (0, 1]; `diff.*` ∈ (0, 1]; `stunMs`, `breakCdMsBoss` / `breakCdMsElite` số nguyên ≥ 0; 0 giá trị `NaN` / âm; thiếu khoá thì nạp lỗi rõ ràng, không rơi về mặc định ngầm | vitest content |
 | AC-097G-1-2 | PLAN 0.9 · PD-675 | `t4Live = true`, mức `medium`, boss `maxHp = M`, cỗ máy cố gây `10 × floor(M × 0,04)` trong **một** cửa sổ giây (cố định, AC-097G-1-4) | Chạy 1 cửa sổ | Tổng **số trừ máu thực** (sau mọi nhân tố của `takeHit`, xem AC-097G-1-12) của sát thương cỗ máy lên boss trong cửa sổ = `floor(M × 0,04)` đúng bằng (sai số 0); M kiểm với 5 boss thật (mỗi vùng 1) | vitest bảng `src/sim/engines/armor.test.ts` |
 | AC-097G-1-3 | PLAN 0.9 · PD-675 | Như 1-2, mục tiêu là tinh anh (Enemy có cờ `elite` ở spawn, hoặc `role: elite`: định nghĩa ở mục 1) `maxHp = M` | Chạy 1 cửa sổ | Tổng = `floor(M × 0,10)` | vitest bảng |
 | AC-097G-1-4 | G3 · PD-676 | Hai cửa sổ cố định liên tiếp `floor(tick / 60)` = k và k + 1 (tick **toàn cục** của sim, cùng gốc với `ENGINE_CAP.perSecond`) | Cỗ máy ngập sát thương cả 2 cửa sổ | Mỗi cửa sổ trừ đúng `cap`; cửa sổ sau **không** mang số dư của cửa sổ trước; 10 cửa sổ liên tục tổng = `10 × cap`. Ghi nhận biên: đổ `cap` ở tick 59 và `cap` ở tick 60 là hợp lệ (2 × cap trong 2 tick liền, mỗi cửa sổ vẫn ≤ cap) | vitest bảng |
@@ -116,7 +116,7 @@ Dữ liệu mới (tên khoá TẠM, Ben xác nhận Q-Ben-G3): `combat.json` kh
 | AC-097G-1-9 | G2 | Boss mức `very_hard`, n = 3 (máu đã nhân `bossHp`, `partyScale`, mức) | Tính trần | `cap = floor(maxHp thực × pct × diff)`; bảng test có ≥ 6 dòng (3 mức × n = 1, 3) khớp công thức | vitest bảng |
 | AC-097G-1-10 | luật cứng 4 | Cùng seed, cùng chuỗi đòn, chạy 2 lần | So băm trạng thái cuối | Bằng nhau (tất định); `src/sim` 0 `Math.random` / `Date.now`; Giáp không gọi `rng` | vitest + grep |
 | AC-097G-1-11 | M4 · PD-675 [TẠM] | Cỗ máy đánh mục tiêu mà `takeHit` trả 0 (boss `dormant` / `phase_change` / `defeated`, giáp tự bọc `armorOn`, `guarded()`, hoặc `shieldBlocks`) | Cỗ máy gây sát thương | **Không** tính vào trần, **không** cộng thanh dư, 0 số nổi; hết bất tử thì cửa sổ và thanh chạy như bình thường (không "nạp sẵn" thanh để vỡ giáp ngay khi hết bất tử) | vitest bảng (mỗi trạng thái 1 dòng) |
-| AC-097G-1-12 | M5 · PD-675 [TẠM] | Cỗ máy đánh boss qua `takeHit` | Tính sát thương | Trần áp lên **số trừ máu thực** (sau `mitigate(def)`, `exposedDamageMul`, `trial.damageMul`, buff `damage`). Đường `engine: true` lên boss **giống** đường `hitEnemy engine: true`: bỏ variance, chí mạng, giảm `def`, buff `damage`, đòn hiểm; **giữ** `exposedDamageMul` (Ben xác nhận ở K-660 thì theo Ben) | vitest bảng (boss lộ lõi / không lộ lõi) |
+| AC-097G-1-12 | M5 · PD-675 [TẠM] | Cỗ máy đánh boss qua `takeHit` | Tính sát thương | Trần áp lên **số trừ máu thực** (sau các nhân tố boss được giữ: `exposedDamageMul`, `trial.damageMul`; `mitigate(def)` và buff `damage` đã bỏ ở đường cỗ máy). Đường `engine: true` lên boss **giống** đường `hitEnemy engine: true`: bỏ variance, chí mạng, giảm `def`, buff `damage`, đòn hiểm; **giữ** `exposedDamageMul` và `trial.damageMul` (cơ chế boss, rồi mới kẹp trần; Ben GA3 / M5) | vitest bảng (boss lộ lõi / không lộ lõi) |
 | AC-097G-1-13 | M2 · PD-675 | Tinh anh sinh từ spawn `elite: true` (quái bất kỳ kiểu) và Golem Thạch Anh (`role: elite`) | Cỗ máy ngập sát thương 1 cửa sổ | Cả hai chịu trần `floor(M × 0,10)` như AC-097G-1-3; quái cùng kiểu **không** có cờ `elite` coi là quái thường (AC-097G-1-5) | vitest bảng |
 
 ### US-097G-2 · Phần dư thành vỡ giáp (B)
@@ -129,13 +129,13 @@ Dữ liệu mới (tên khoá TẠM, Ben xác nhận Q-Ben-G3): `combat.json` kh
 | AC-097G-2-2 | PLAN 0.9 · G5 | Thanh dư của boss `maxHp = M`, mức `medium` | Chạm `breakMul × cap = 3 × floor(M × 0,04)` | Đúng **1** sự kiện `armorBreak`; thanh về 0; không vỡ khi thanh còn thiếu 1 đơn vị | vitest bảng |
 | AC-097G-2-3 | PLAN 0.9 · PD-675 | Tinh anh (định nghĩa mục 1) | Chạm `3 × floor(M × 0,10)` | Như 2-2 cho tinh anh | vitest bảng |
 | AC-097G-2-4 | PLAN 0.9 · PD-675 [TẠM] | Mục tiêu vừa vỡ giáp | Quan sát `stunMs` (1000 ms) | Quan sát được: mục tiêu **không di chuyển, không ra đòn** đúng `stunMs`, rồi chạy lại bình thường. Tinh anh dùng `freezeUntil`. Boss: dùng trạng thái choáng **sẵn có** nếu Ben xác nhận có đường chung (K-660). **Nếu `Boss` base chưa có choáng chung: vỡ giáp chỉ về thanh 0 + hình nổ (AC-097G-2-6), KHÔNG thêm cơ chế choáng mới** (thêm = tính năng mới, cần PO duyệt) | vitest đếm tick |
-| AC-097G-2-5 | G5 · A9 | Cỗ máy ngập sát thương 60 giây lên 1 boss (mức `medium`) | Đếm | Số lần vỡ giáp ≤ `ceil(60000 / breakCdMs.boss)` = **8** (hồi tính **từ lúc vỡ**, không từ lúc hết choáng); tổng thời gian choáng ≤ **8000 ms** (≤ 1/7 thời gian); trong `breakCdMs` sau mỗi vỡ giáp thanh dư **không tăng** | vitest bảng |
+| AC-097G-2-5 | G5 · A9 | Cỗ máy ngập sát thương 60 giây lên 1 boss (mức `medium`) | Đếm | Số lần vỡ giáp ≤ `ceil(60000 / breakCdMsBoss)` = **8**; tinh anh (ca phụ): ≤ `ceil(60000 / breakCdMsElite)` = **12** (hồi tính **từ lúc vỡ**, không từ lúc hết choáng); tổng thời gian choáng ≤ **8000 ms** (≤ 1/7 thời gian); trong `breakCdMsBoss` (tinh anh: `breakCdMsElite`) sau mỗi vỡ giáp thanh dư **không tăng** | vitest bảng |
 | AC-097G-2-6 | G6 · A6 | Sự kiện `armorBreak` | Xử lý | Phát clip `shockwave` (atlas `fx_enemies`) **đúng 1 lần** tại tick vỡ giáp + chớp màu hệ; **0** sát thương thêm lên mục tiêu; **0** sát thương lên bé; không kích `onHit` của cỗ máy. "Nổ đủ lớn / đẹp" là việc review PO / Heather, không tính AC đo máy | vitest + e2e |
 | AC-097G-2-7 | luật cứng 6 · O2 | **Bỏ (v1.01, PD-677):** không thêm chuỗi hiển thị mới "Vỡ giáp" (trẻ chưa biết đọc; PLAN chỉ nói hiệu ứng nổ) | - | Chỉ icon 🛡💥 + hình; 0 chuỗi chữ mới. AC-097G-10-6 vẫn quét 0 chữ "giết" | (bỏ) |
 | AC-097G-2-8 | G5 | Mục tiêu chết hoặc rời ván | Xoá | Thanh dư của mục tiêu bị xoá; ván kế tiếp bắt đầu 0; 0 rò bộ nhớ (map thanh dư không giữ id chết) | vitest |
 | AC-097G-2-9 | luật cứng 4 | Cùng seed hai lần | So số lần vỡ giáp và tick của chúng | Bằng nhau từng giá trị | vitest |
 | AC-097G-2-10 | hiệu năng | Ván 3 bé, boss, 60 giây, cỗ máy tối đa | Đo | Hình nổ vỡ giáp tuân trần 60 hạt của AC-091-13-1; ≥ 30 fps ở bench máy thấp (TBD + PIC nếu chưa có máy thật, không báo đạt) | vitest đếm hạt + bench (Tester, TBD có PIC) |
-| AC-097G-2-11 | M3 · PD-675 [TẠM] | Thanh dư chạm ngưỡng đúng lúc boss sắp `phase_change` / `dormant` | Xử lý | Thanh không tích khi boss bất tử (AC-097G-1-11) nên vỡ giáp không xảy ra trong lúc bất tử; nếu chạm ngưỡng ngay tick trước khi chuyển pha thì **hoãn** vỡ giáp tới khi boss hoạt động lại, tối đa 1 vỡ chờ | vitest bảng |
+| AC-097G-2-11 | M3 · PD-675 · PD-679 | Boss bất tử (`phase_change` / `dormant` / giáp tự bọc), hoặc khiên chặn đòn (khiên / biến hình / khiên pha lê) | Cỗ máy đánh trúng | Đòn bị chặn trả 0: **không** tích thanh dư, **không** vỡ giáp, không tính trần (theo `TECH-GIAP-T4-097` GA2 / GA9, J5). Không có chuyện "chờ vỡ": thanh chỉ vỡ ở lượt đòn **trúng** khi boss hoạt động. Thanh đã tích trước đó giữ nguyên | vitest bảng |
 
 ### US-097G-3 · Cỗ máy đánh được boss (xử lý PD-525) (C)
 
@@ -186,7 +186,7 @@ T4 mở theo **PD-591 và mã**: nút `<lối>.t1..t4` `auto: true`, `cost: 0`, 
 | AC-097G-5-6 | PD-532 · PD-591 | `t4Live = true`; bé có cờ `tal:*` đã có từ 0.9.6 | Mở bản 0.9.7 | Cờ `tal:*` và điểm (kiếm / hoàn) **giữ nguyên**, không mất điểm; Tẩy ở Làng hoàn điểm theo luật có sẵn; T4 tự mở khi đủ điều kiện, không trừ điểm | vitest save cũ |
 | AC-097G-5-7 | PD-516 | Bản lưu có cờ T4 (từ playtest cũ) khi `t4Live` **tắt**, rồi bật | Mở save, đổi cờ | `t4Live = false`: Lối kẹp ≤ T3 (như `laneOfLoadout` / `talentMaxTier` trong `lanes.ts`); bật `true`: **giữ** cờ T4 đã có, không mất; tắt lại: kẹp ≤ T3 nhưng **không xoá** cờ T4 trong save | vitest save |
 | AC-097G-5-8 | PD-516 | UI tab Trấn Phái, `t4Live = false` | Mở | Nút T4 xám 🔒, không số, không nút Mua, nhãn "chưa mở" (như hiện có, SPEC-093-D2 dòng 139) | e2e `talent_t4_lock` |
-| AC-097G-5-9 | SPEC-093-D2 · PD-674 | UI tab Trấn Phái, `t4Live = true` | Mở ở các trạng thái: T4 tự mở (đủ điều kiện), chưa đủ cấp (🔒 40), thiếu Thử Lòng (📜) | Mỗi trạng thái hiện đúng nhãn / icon theo `talentTab.tsx`; **không** có nút Mua cho T4 (`auto`); ô T4 ≥ 44 px; không cuộn dọc ở 667×375 và 932×430; có `data-testid="talent-node-t4"` | e2e `talent_t4_*` mới |
+| AC-097G-5-9 | SPEC-093-D2 · PD-674 | UI tab Trấn Phái, `t4Live = true` | Mở ở các trạng thái: T4 tự mở (đủ điều kiện), chưa đủ cấp (icon khoá + số 40), thiếu Thử Lòng (icon Thử Lòng) | Mỗi trạng thái hiện đúng icon theo `talentTab.tsx` (so id khung atlas / svg, không đòi ký tự emoji); **không** có nút Mua cho T4 (`auto`); ô T4 ≥ 44 px; không cuộn dọc ở 667×375 và 932×430; có `data-testid="talent-node-t4"` | e2e `talent_t4_*` mới |
 | AC-097G-5-10 | luật cứng 5 | `t4Live = true`, 6 Lối × T4 | Chụp ở 667×375 và 932×430 | 12 ảnh: không cắt, không chữ tràn; T4 lớn và sáng hơn T0 là việc review PO / Heather (AC-092-17-7 giữ) | e2e ảnh (QC chụp, TC) |
 
 ### US-097G-6 · Chiêu lớn T4 vào Kho chiêu và hiển thị (F)
@@ -198,7 +198,7 @@ T4 mở theo **PD-591 và mã**: nút `<lối>.t1..t4` `auto: true`, `cost: 0`, 
 | AC-097G-6-1 | PD-499 · PD-516 · PD-674 | `t4Live = true`, bé đã **mở** T4 | Mở Balo → Sách → 📖 Kho chiêu | Chiêu lớn T4 của Lối **có trong Kho chiêu** (6 chiêu cho 6 Lối: Khiên Bùng, Sét Phủ, Phát Bắn Hạ Gục, Giáo Rền, Phép Vòng, Hạ Rền); chọn vào 1 trong **3 ô** K / L / Space; **không** nút thứ 4 | vitest `talentKit` + e2e |
 | AC-097G-6-2 | PD-516 | `t4Live = false` | Mở Kho chiêu | **Không** có chiêu T4 (như `talentKit.test.ts:105`); chiêu T1 đến T3 còn nguyên | vitest |
 | AC-097G-6-3 | PD-499 | Chiêu lớn T4 đã gắn ô | Tung | Chồng lên cỗ máy, **không thay** cỗ máy; chiêu thường đã gắn không đổi; mana đúng `manaCost` dữ liệu | vitest đường thật |
-| AC-097G-6-4 | G7 · A5 [TẠM] | Chiêu lớn T4 tung lên boss | Đo sát thương mỗi giây của phần `engine: true` | ≤ `cap`; phần chiêu kho (không `engine`) nằm trong biên chiêu kho **T3 cùng nghề** (số lấy từ dữ liệu `skills.json`, không để trống; Ben / Kane đổi biên ở Q-Ben-G2) | vitest |
+| AC-097G-6-4 | G7 · A5 [TẠM] | Chiêu lớn T4 tung lên boss | Đo sát thương mỗi giây của phần `engine: true` | ≤ `cap`; phần chiêu kho (không `engine`) nằm trong biên chiêu kho **T3 cùng nghề** (PD-680: số đọc từ dữ liệu `skills.json` của chiêu kho T3 cùng nghề, US không chép số thứ hai; không để trống; Kane đổ số vào dữ liệu) | vitest |
 | AC-097G-6-5 | AC-092-17-3 (hở, K373 / K378) | `t4Live = true`, 6 Lối × tầng T4 ở 667×375 | Tung chiêu T4 | Clip T4 **không rỗng** cho cả 6 Lối (đặc biệt Pháp sư, Xạ thủ đã đỏ ở K373); clip theo `fxPrefix` + icon hệ trước ×N (K349); vẽ cả đường 2D và 3D, số nổi 3D không chồng | e2e `x13` (`Docs/qa/tc091-r3/june/`, ngoài `tests/e2e`) mở rộng |
 | AC-097G-6-6 | AC-092-17-8 (hở, K349) · A6 | Vòng Khiên Bùng khi tung | Xem màu | Màu Kim **cyan**, không vàng (giá trị = `elementStyles.kim`, so bằng máy); "đẹp" là review Heather | e2e + ảnh (QC chụp) |
 | AC-097G-6-7 | AC-091-13-1 · luật cứng 5 | Cỗ máy T4 tạo > 60 hạt | Vẽ | Vẫn ≤ 60 hạt; T4 phủ rộng nhất nhờ cỡ / sáng | vitest đếm sprite |
@@ -215,7 +215,7 @@ T4 mở theo **PD-591 và mã**: nút `<lối>.t1..t4` `auto: true`, `cost: 0`, 
 | AC-097G-7-3 | S97-07 · A1 · PD-676 | Bé Hộ vệ / Pháp sư / Xạ thủ, n = 1, vùng 1 đến 5; **có hoặc không** mua nút Lối (T0 mặc định đã là cỗ máy); chỉ đánh **quái thường** (không boss, không tinh anh) | So `t4Live = false` với `true`, cùng seed, cùng chuỗi đòn | Băm trạng thái cuối **bằng nhau** (từng bit). Khi `t4Live = true`, boss và tinh anh **có** Giáp cho mọi bé có cỗ máy (kể cả T0 mặc định): **không** đòi băm bằng nhau ở boss / tinh anh (PD-676) | vitest so cặp (3 nghề × 5 vùng) |
 | AC-097G-7-4 | luật cứng 3 · A7 | Bé 3 nghề cũ có Lối, n = 1, chỉ đánh **quái thường** | So `t4Live` tắt / bật | Như AC-097G-1-5 (tham chiếu): từng đơn vị sát thương bằng nhau | vitest so cặp |
 | AC-097G-7-5 | PD-658 · PD-648 | Sát Thủ (`assassin`), cây 16 nút, `t4Live` tắt rồi bật | Mở tab Trấn Phái và đánh boss | **Không** có nút T4 (Sát Thủ không Lối trong `engines.json`); số sát thương lên boss từng đơn vị **bằng nhau** giữa tắt / bật (vì không `engine: true`); `?cls2` tắt thì không đổi gì | vitest so cặp + e2e |
-| AC-097G-7-6 | PD-658 | Dược Sĩ (`alchemist`), cây 13 nút, `t4Live` tắt rồi bật | Như 7-5 | **Không** có nút T4; nút DÒNG chỉ đổi tham số chiêu (không `engine: true`); sát thương lên boss từng đơn vị bằng nhau; độc lên boss theo trần độc của Dược Sĩ **không** bị Giáp trần lần hai (độc không phải `engine: true`) | vitest so cặp + e2e |
+| AC-097G-7-6 | PD-658 | Dược Sĩ (`alchemist`), cây 13 nút, `t4Live` tắt rồi bật | Như 7-5 | **Không** có nút T4; nút DÒNG chỉ đổi tham số chiêu (không `engine: true`); sát thương lên boss từng đơn vị bằng nhau; độc lên boss theo trần độc của Dược Sĩ (PD-667: lớp ≤ 6, ≤ 1,2 hệ số / s mỗi quái) **không** bị Giáp trần lần hai (độc không phải `engine: true`) | vitest so cặp + e2e |
 | AC-097G-7-7 | PD-663 | Đồng bộ với tệp Dược Sĩ | Đối chiếu `US-097-DUOC-SI.md` | 0 AC của tệp đó nói "Dược Sĩ mua T4"; cột S97-20 "Dược Sĩ mua được T4" của SPRINT-097 được thay bằng AC-097G-7-6 (PD-663, Jarvis sửa chữ ở SPRINT lần sau) | grep + review PO |
 | AC-097G-7-8 | PD-663 · A7 | Hộ vệ / Pháp sư / Xạ thủ, `t4Live = true`, có Lối | Chơi một mình | T4 tự mở khi đủ điều kiện (AC gốc AC-097G-5-2); **cả hai** Lối của nghề đều có T4; chiêu lớn dùng được (AC gốc AC-097G-6-1) | vitest + e2e |
 
@@ -244,7 +244,7 @@ T4 mở theo **PD-591 và mã**: nút `<lối>.t1..t4` `auto: true`, `cost: 0`, 
 | Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
 |---|---|---|---|---|---|
 | AC-097G-9-1 | G1 · PLAN 0.9 (1 đến 6 bé) · S3 | Phòng n = 2, 3 và 6 bé, `t4Live = true`, mọi ghế có cỗ máy | Cùng đánh 1 boss | Trần **một** mục tiêu cho cả đội: tổng cỗ máy mọi ghế ≤ `cap` mỗi cửa sổ (không `cap × số bé`) | vitest `party` (bảng n = 2, 3, 6) |
-| AC-097G-9-2 | PLAN 0.9 · A4 [TẠM] | Như 9-1 | Xem phần công | Tổng công ở sự kiện `bossDefeated` (trường công theo ghế, tên Ben xác nhận, ví dụ `creditSeat`) = 100 %; mỗi ghế có ≥ 1 đòn trúng thì công > 0 | vitest |
+| AC-097G-9-2 | PLAN 0.9 · A4 [TẠM] | Như 9-1 | Xem phần công | Tổng công ở sự kiện `bossDefeated` (trường công theo ghế; tên trường do Ben đặt khi làm mã, TECH v1.00 chưa đặt; US không đặt tên) = 100 %; mỗi ghế có ≥ 1 đòn trúng thì công > 0 | vitest |
 | AC-097G-9-3 | G2 · `partyScale` · S3 | Boss n = 3 và n = 6 (máu theo hàng `partyScale` tương ứng) | Tính trần | `cap` theo `maxHp` đã nhân `partyScale` (AC-097G-1-9) | vitest bảng |
 | AC-097G-9-4 | `engNet` · `engTrust` | Khách gửi `t = 4` khi host `t4Live = false` | Host xử | Host **kẹp ≤ T3** như hiện có (`laneOfLoadout` / `talentMaxTier` trong `lanes.ts`); host `t4Live = true` thì giữ T4; trần và thanh dư tính **ở host**, khách không tự tính | vitest `engTrust` |
 | AC-097G-9-5 | `engNet` | Sự kiện `armorBreak` | Gửi qua mạng | **1 gói gộp** (id mục tiêu, tick), không 1 tin mỗi hit; khách thấy hình nổ + choáng đúng tick ± 1 tick; thanh dư **không** vào snapshot | vitest `engNet` |
@@ -328,12 +328,31 @@ Trạng thái: **Đã sửa** · **Không sửa** (kèm lý do) · **Chuyển** 
 | A6 | Thấp | Đã sửa một phần | 2-6 (clip `shockwave` 1 lần), 5-10, 6-6: phần "đẹp / lớn" chuyển review PO / Heather; không đặt N × bán kính (Heather chốt, Q-Heather-G1) |
 | A7 | Thấp | Đã sửa | 10-1, 10-3 là AC gốc; 7-1, 7-2, 7-4, 7-8, 3-4 tham chiếu |
 | A8 | Thấp | Đã sửa | 8-1: "bé cấp ≥ 40" |
-| A9 | Thấp | Đã sửa | 1-1 tên khoá `breakCdMs.boss` / `.elite`; 2-5 hồi tính từ lúc vỡ |
+| A9 | Thấp | Đã sửa | 1-1 tên khoá (v1.02: `breakCdMsBoss` / `breakCdMsElite`, mục 7); 2-5 hồi tính từ lúc vỡ |
 | A10 | Thấp | Đã sửa | 3-4, 10-8 ghi "review Ben, không tính AC đo máy" |
 | O1 | Trung | Đã sửa (PD-677) | 9-6 bỏ; "Không làm" ghi máy lệch bản không hỗ trợ |
 | O2 | Thấp | Đã sửa (PD-677) | 2-7 bỏ: chỉ icon 🛡💥 |
 | O3 | Thấp | Không sửa | Giữ 6-5, 6-6 vì có nguồn AC-092-17-3 / 17-8. Chuyển Jarvis: xếp vào thẻ S97-20 hoặc S97-06 |
 | O4 | Thấp | Không sửa | Số PD-664 giữ [TẠM] (đã gắn ở Q-PO-G3, 8-9); Chuyển Helen: số trong PD-664 vào danh sách chỉnh ở S97-23 |
+
+## 7. Xử lý đợt v1.02 (K-251231-676)
+
+Nguồn: `TECH-GIAP-T4-097.md` v1.00 (Ben, mục Câu chuyển Mia), 7 đề xuất BA ở `TC-097G-GIAP-T4.md` v1.01 §4.3 (June), quyết định Jarvis 31/12. PD-678..680.
+
+| # | Việc | Trạng thái | Chỗ sửa / lý do |
+|---|---|---|---|
+| V1 | 2-11 theo Ben GA9 | Đã sửa (PD-679) | Bất tử hoặc khiên chặn: không tích thanh dư, không vỡ giáp; bỏ chữ "hoãn vỡ" |
+| V2 | Tên khoá `breakCdMsBoss` / `breakCdMsElite` | Đã sửa (PD-678) | 1-1, bảng khoá mục US-097G-1, 2-5; khoá phẳng theo TECH Q-Ben-G3 |
+| V3a | 2-5 giới hạn tinh anh | Đã sửa | Thêm ca phụ ≤ 12 lần (`ceil(60000 / 5000)`), suy từ cùng công thức, không thêm cơ chế |
+| V3b | 5-9 chữ 🔒 / 📜 | Đã sửa | Đổi "icon khoá" / "icon Thử Lòng", so id khung icon; khớp X-7 (0 hình tạm) |
+| V3c | 6-4 số biên chiêu kho | Đã sửa (PD-680) | Quy tắc: biên = chiêu kho T3 cùng nghề, số đọc từ `skills.json`; không chép số vào US (tránh hai nguồn lệch) |
+| V3d | 7-6 trần độc Dược Sĩ | Đã sửa | Ghi số theo PD-667 (lớp ≤ 6, ≤ 1,2 hệ số / s); không đụng US Dược Sĩ (K-675) |
+| V3e | 1-12 `trial.damageMul` | Đã sửa | Vào nhóm "giữ" theo Ben GA3 / M5 |
+| V3f | 1-1 tên khoá | Đã sửa | Trùng V2 |
+| V3g | 9-2 tên trường công | Không sửa | TECH chưa đặt tên; US không tự đặt (NO-EXTRA); bỏ ví dụ `creditSeat`, Ben đặt khi làm mã |
+| V4 | X-1 / X-6 lệch bản | Đã ghi | PD-677: máy lệch bản không hỗ trợ. X-1 / X-6 (bundle v0.9.6 thật) **chỉ ghi nhận hành vi, không phải tiêu chí Pass / Fail**, không có AC; kết quả không chặn phát hành |
+| V5 | P1b, P6 (Ben chuyển) | Đã ghi PD-680 | P1b: T4 mở khi đạt T3 theo nút **và** xong `TL-<nghề>-40`, không thêm nút (AC-097G-5-2 giữ [TẠM] Ben chỉ đường mã); P6: xem V3c |
+| V6 | TC bị kéo theo (June sửa) | Chuyển June | TC-097G-1-1, 1-12, 2-5, 2-11, 5-2, 5-9, 6-4, 7-6, 9-2, X-1, X-6 (+ bảng truy vết, §4.3, mục "hoãn vỡ giáp" ở §1 và §5 dòng "2-11 hoãn vỡ giáp"); TC 2-5 và 5-9 / 6-4 / 7-6 / 1-12 đã khớp ý, chỉ đổi tên khoá / chữ |
 
 ## Tư duy phía sau
 
@@ -345,5 +364,6 @@ Nguồn: SPRINT-097 S97-07 (đề bài, "Xong khi"), PD-499 / 500 / 516 / 525 / 
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.02 | 2026-12-31 | Theo TECH Ben và §4.3 của June: 2-11 bất tử / khiên không tích, không vỡ (bỏ "hoãn vỡ"); khoá `breakCdMsBoss` / `breakCdMsElite`; sửa 2-5, 5-9, 6-4, 7-6, 1-12; 9-2 không sửa; X-1 / X-6 chỉ ghi nhận; PD-678..680; TC kéo theo: 1-1, 1-12, 2-5, 2-11, 5-2, 5-9, 6-4, 7-6, 9-2, X-1, X-6; mục 7; K-251231-676 | (PO) Mia |
 | v1.01 | 2026-12-31 | Sửa theo review Celine (26 phát hiện, 7 Cao): T4 theo PD-591 (bỏ giá 3, ngân sách 8, mở sớm 35 + ⭐4), tinh anh = cờ `elite`, AC [TẠM] cho choáng boss / bất tử / thứ tự trần, phạm vi "từng bit" chỉ khi `t4Live = false`, cửa sổ trần cố định, bỏ 9-6 và 2-7; +7 AC, 4 AC bỏ; PD-674..677; bảng xử lý mục 6; K-251231-669 | (PO) Mia |
 | v1.00 | 2026-12-31 | Bản đầu: 10 US, 82 AC (cột Cho / Khi / Thì / Kiểm bằng), 9 giả định G1..G9, 4 quyết định Q-PO-G1..G4 (PD-662..665), 5 câu Ben, 2 câu Heather / Helen; đối chiếu mã `release/0.9.7` (Giáp chưa có mã, `t4Live` đã có); gồm AC-092-17-3 / 17-8 còn hở; thẻ K-251231-654 (S97-07) | (PO) Mia |
