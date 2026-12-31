@@ -3247,28 +3247,29 @@ export class World {
     return 'Tìm lối thoát (cổng xanh lá)';
   }
 
-  /** Mục tiêu kế tiếp gần nhất theo đường đi (cho gợi ý mức 2–3): vật nhiệm vụ → chìa → cửa → lối thoát. */
-  nextGoal(): { x: number; y: number; label: string } | null {
-    const cands: { tx: number; ty: number; label: string }[] = [];
+  /** Mục tiêu kế tiếp gần nhất theo đường đi (cho gợi ý mức 2–3): vật nhiệm vụ → chìa → cửa → lối thoát.
+   *  `step` = mã bước của đích (id bước nhiệm vụ, hoặc `key` · `door` · `exit` · `mech`), cho màn bản đồ to (S98-02). */
+  nextGoal(): { x: number; y: number; label: string; step: string } | null {
+    const cands: { tx: number; ty: number; label: string; step: string }[] = [];
     for (const q of this.quests) {
       if (isComplete(q) || this.stageLocked(q)) continue;
       for (const sp of questLogic(q.templateId).pending(q, this.level.spawns, this.questDone)) {
         const e = this.enemies.find((x) => x.spawnId === sp.id);
         if (e && !e.alive) continue;
-        cands.push(e ? { tx: Grid.tileOf(e.pos.x), ty: Grid.tileOf(e.pos.y), label: q.name } : { tx: sp.tx, ty: sp.ty, label: q.name });
+        cands.push(e ? { tx: Grid.tileOf(e.pos.x), ty: Grid.tileOf(e.pos.y), label: q.name, step: q.id } : { tx: sp.tx, ty: sp.ty, label: q.name, step: q.id });
       }
     }
-    for (const k of this.keysOnGround) cands.push({ tx: k.tx, ty: k.ty, label: 'Chìa khóa' });
-    for (const g of this.mechGoals()) cands.push(g);
-    if (this.partyKeys > 0) for (const d of this.doors) if (this.grid.get(d.tx, d.ty) === Tile.Door) cands.push({ tx: d.tx, ty: d.ty, label: 'Cửa khóa' });
+    for (const k of this.keysOnGround) cands.push({ tx: k.tx, ty: k.ty, label: 'Chìa khóa', step: 'key' });
+    for (const g of this.mechGoals()) cands.push({ ...g, step: 'mech' });
+    if (this.partyKeys > 0) for (const d of this.doors) if (this.grid.get(d.tx, d.ty) === Tile.Door) cands.push({ tx: d.tx, ty: d.ty, label: 'Cửa khóa', step: 'door' });
     const reach = (c: { tx: number; ty: number }) =>
       Math.min(...[[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => this.flow.distanceAt(c.tx + dx!, c.ty + dy!)));
-    let best: { tx: number; ty: number; label: string } | undefined = cands
+    let best: (typeof cands)[number] | undefined = cands
       .map((c) => ({ c, d: reach(c) }))
       .filter((x) => Number.isFinite(x.d))
       .sort((a, b) => a.d - b.d)[0]?.c;
-    if (!best && !this.boss?.alive) best = this.exits[0] ? { tx: this.exits[0].tx, ty: this.exits[0].ty, label: 'Lối thoát' } : undefined;
-    return best ? { x: best.tx * TILE + TILE / 2, y: best.ty * TILE + TILE / 2, label: best.label } : null;
+    if (!best && !this.boss?.alive) best = this.exits[0] ? { tx: this.exits[0].tx, ty: this.exits[0].ty, label: 'Lối thoát', step: 'exit' } : undefined;
+    return best ? { x: best.tx * TILE + TILE / 2, y: best.ty * TILE + TILE / 2, label: best.label, step: best.step } : null;
   }
 
   get aliveEnemies() {
