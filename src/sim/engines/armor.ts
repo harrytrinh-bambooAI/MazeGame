@@ -2,6 +2,7 @@
 // Chỉ có khi `EnginesOptions.armor` có mặt (chỉ gắn lúc `talents.t4Live`); tắt = không có đối tượng này, không đổi một bit. Trạng thái nằm trong đối tượng (theo World), không có biến cấp module.
 // Không rút `rng`, không gọi `damageHero`, vỡ giáp không gây sát thương và không kích móc `onHit`.
 import type { CombatDef } from '@/content';
+import type { BossBase } from '../boss/base';
 import type { Enemy } from '../enemy';
 import type { World } from '../world';
 
@@ -28,11 +29,17 @@ export class Armor {
     return Math.floor(e.maxHp * this.cfg.capPctElite * (this.cfg.diff[d] ?? this.cfg.diff.medium));
   }
 
+  /** Cửa sổ giây hiện tại của mục tiêu `uid` (đổi giây thì làm mới, không mang dư). */
+  private window(w: World, uid: number) {
+    const sec = Math.floor(w.tick / 60);
+    let u = this.used.get(uid);
+    if (!u || u.sec !== sec) this.used.set(uid, (u = { sec, n: 0 }));
+    return u;
+  }
+
   /** Một đòn cỗ máy `dmg` lên tinh anh: trừ tối đa phần còn lại của trần, dư vào thanh. Hết trần thì không gọi `hitEnemy`. */
   hitElite(w: World, e: Enemy, dmg: number, seat: number, from: { x: number; y: number }) {
-    const sec = Math.floor(w.tick / 60);
-    let u = this.used.get(e.uid);
-    if (!u || u.sec !== sec) this.used.set(e.uid, (u = { sec, n: 0 }));
+    const u = this.window(w, e.uid);
     const cap = this.cap(w, e);
     const room = Math.max(0, cap - u.n);
     const allowed = Math.min(dmg, room);
@@ -45,6 +52,23 @@ export class Armor {
       if (!e.alive) return;
     } else if (!e.targetable || e.state === 'transform' || w.time < e.invulUntil || e.shieldBlocks(from, w.time) || e.ward > 0) return; // như `hitEnemy` chặn đòn
     this.charge(w, e, dmg - allowed, cap);
+  }
+
+  /** Một đòn cỗ máy `dmg` lên boss (GA3): số thật sau lộ lõi / thử thách (`engineDamage`, 0 nếu bất tử / khiên chặn), kẹp phần còn lại của trần `floor(maxHp × capPctBoss × diff[mức])`, dư vào thanh. */
+  hitBoss(w: World, b: BossBase, dmg: number, seat: number) {
+    const real = b.engineDamage(w, dmg, seat);
+    if (real <= 0) return;
+    const u = this.window(w, b.uid);
+    const cap = Math.floor(b.maxHp * this.cfg.capPctBoss * (this.cfg.diff[b.difficulty] ?? this.cfg.diff.medium));
+    const allowed = Math.min(real, Math.max(0, cap - u.n));
+    if (allowed > 0) {
+      const exposed = b.exposed;
+      b.applyDamage(w, allowed, seat);
+      u.n += allowed;
+      w.emit({ type: 'bossHit', damage: allowed, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat });
+      if (!b.alive) return;
+    }
+    if (real > allowed) this.bar.set(b.uid, (this.bar.get(b.uid) ?? 0) + real - allowed); // thanh dư của boss (vỡ giáp boss: bước C5)
   }
 
   /** Cộng phần dư vào thanh (trừ lúc đang hồi vỡ giáp); chạm `breakMul × cap` thì vỡ: thanh về 0, choáng `stunMs`, sự kiện `armorBreak`. */

@@ -1280,6 +1280,7 @@ export class World {
             if (p.poison && b.alive) this.applyPoison(b, p.poison, p.ownerSeat); // boss: độc có sát thương, không chậm
             if (dmg > 0) this.skillHeal(p.healPct, this.heroes[p.ownerSeat]);
             this.emit(dmg > 0 || !b.alive ? { type: 'bossHit', damage: dmg, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: p.ownerSeat, ...(cm > 1 ? { crit: true } : {}), ...(b.backstab ? { backstab: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
+            if (dmg > 0 && this.engines?.armor) this.engines.onHit(this, b, p.ownerSeat, dmg, !b.alive); // Giáp: boss là nguồn kích cỗ máy (GA4)
           }
           hitAt = { ...b.pos };
           gone = true;
@@ -1481,6 +1482,7 @@ export class World {
           const cm = this.critMulFor(h.seat);
           const dmg = b.takeHit(this, Math.round(atk * vr * cm * h.kitDmgMul), h.seat, !first);
           this.emit(dmg > 0 || !b.alive ? { type: 'bossHit', damage: dmg, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: h.seat, ...(cm > 1 ? { crit: true } : {}), ...(b.backstab ? { backstab: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
+          if (dmg > 0 && this.engines?.armor) this.engines.onHit(this, b, h.seat, dmg, !b.alive);
         }
       }
     }
@@ -1743,6 +1745,7 @@ export class World {
         if (st.poison && b.alive) this.applyPoison(b, st.poison, st.seat ?? 0);
         if (dmg > 0) this.skillHeal(st.healPct, this.heroes[st.seat ?? 0]);
         this.emit(dmg > 0 || !b.alive ? { type: 'bossHit', damage: dmg, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: st.seat ?? 0, ...(cm > 1 ? { crit: true } : {}), ...(b.backstab ? { backstab: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
+        if (dmg > 0 && this.engines?.armor) this.engines.onHit(this, b, st.seat ?? 0, dmg, !b.alive);
       }
       this.emit({ type: 'strike', x: st.x, y: st.y, radius: st.r, fx: st.fx });
     }

@@ -1,6 +1,7 @@
 // Khung cỗ máy 0.9.1 (US-091-1..4): kiểu dùng chung. Sim chỉ nhận SỐ ĐÃ TÍNH (luật cây / ⭐ nằm ở domain, US-091-7/9).
 // Kiểu tạm theo thẻ B-314 (Charlie, dữ liệu Lối): `EngineLane` = { kind, params } cho từng chỗ; khi có engines.json chỉ cần đổ số vào đây.
 import type { CombatDef, SkillDef } from '@/content';
+import type { BossBase } from '../boss/base';
 import type { Enemy } from '../enemy';
 import type { Hero } from '../hero';
 import type { World } from '../world';
@@ -32,6 +33,9 @@ export interface LaneParams {
 /** Cộng thêm theo ⭐ (`mastery.perStar`): chỉ cộng vào khoá ĐÃ có trong tham số; không đổi sát thương đòn đơn. */
 export type PerStar = Partial<Record<keyof LaneParams, number>>;
 
+/** Mục tiêu của cỗ máy: quái, hoặc boss (uid −1) khi có Giáp (S97-19 C4). */
+export type Target = Enemy | BossBase;
+
 export interface EngineLane {
   kind: string;
   params: LaneParams;
@@ -62,8 +66,8 @@ export interface Activation {
 }
 
 export interface EngineHooks {
-  onHit?(en: EngineCtx, w: World, e: Enemy, seat: number, dmg: number, killed: boolean, lane: EngineLane): void;
-  onKill?(en: EngineCtx, w: World, e: Enemy): void;
+  onHit?(en: EngineCtx, w: World, e: Target, seat: number, dmg: number, killed: boolean, lane: EngineLane): void;
+  onKill?(en: EngineCtx, w: World, e: Target): void;
   /** Bé chặn một đòn (heroBlock, đầy hoặc một phần). */
   onBlock?(en: EngineCtx, w: World, h: Hero, lane: EngineLane): void;
   /** Bé vừa thả chiêu `skill` (đường tung chiêu thường, sau `castMs`). */
@@ -75,8 +79,8 @@ export interface EngineHooks {
 /** Phần Engines mà hook được dùng. */
 export interface EngineCtx {
   enqueue(act: Activation, from?: Activation): boolean;
-  query(w: World, x: number, y: number, rangePx: number): Enemy[];
-  damage(w: World, e: Enemy, dmg: number, seat: number, from: { x: number; y: number }): void;
+  query(w: World, x: number, y: number, rangePx: number): Target[];
+  damage(w: World, e: Target, dmg: number, seat: number, from: { x: number; y: number }): void;
   stacks: Map<number, number[]>;
   /** Lớp khiên theo chỗ (Khiên Dày Lên, chồng lên bé). */
   layers: number[];

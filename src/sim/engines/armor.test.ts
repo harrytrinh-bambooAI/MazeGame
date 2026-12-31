@@ -2,9 +2,14 @@
 // Đòn gọi thẳng `Engines.damage` (cửa duy nhất của Giáp); tick / time đặt tay, không chạy `step`.
 import { buildContent, RAW_CONTENT } from '@/content';
 import { Enemy } from '../enemy';
-import type { World } from '../world';
-import { content, mkWorld } from './testkit';
+import { World } from '../world';
+import { addEnemy, content, idle, mkWorld } from './testkit';
 import { engineOptionsFor } from './lanes';
+import { referenceHeroStats } from '@/domain/testing/heroes';
+import { resolveLevel } from '../resolveLevel';
+import type { BossBase } from '../boss/base';
+import { getSkill } from '../skills';
+import type { EngineLane } from './types';
 
 const CFG = content.combat.engineArmor;
 const DEF = [...content.enemies.values()].find((d) => d.role !== 'elite')!;
@@ -286,5 +291,197 @@ describe('bất tử / khiên chặn: không trần, không tích thanh (AC 1-11
     e.invulUntil = 0;
     w.engines!.damage(w, e, 500, 0, FROM);
     expect(w.engines!.armor!.barOf(e.uid)).toBe(1500);
+  });
+});
+
+// ---- S97-19 C4 · Giáp lên BOSS (US-097G-1-2, 1-7, 1-8, 1-9, 3-2..3-6, M6) ----
+describe('C4 · boss làm mục tiêu và nguồn kích', () => {
+  const REG = [['forest', 10], ['crystal_mine', 20], ['mist_swamp', 30], ['gear_citadel', 40], ['sun_moon_castle', 50]] as const;
+  type Diff = 'medium' | 'hard' | 'very_hard';
+  function mkBoss(region: string, lv: number, d: Diff = 'medium', n = 1, lanes: EngineLane[] = [], armed = true) {
+    const level = resolveLevel(content, d === 'medium' ? `boss:${region}` : `boss:${region}|d=${d}`, lv, undefined, n).level;
+    const stats = referenceHeroStats(content, 'guardian', lv, undefined, undefined, true);
+    const opts = { seed: 'c4', engines: { lanes, ...(armed ? { armor: CFG } : {}) }, ...(n === 1 ? { heroStats: stats } : { party: Array.from({ length: n }, () => ({ stats, petId: null })) }) };
+    const w = new World(level, content, opts);
+    const b = w.boss!;
+    b.set('idle', 0);
+    w.enemies.length = 0;
+    w.tick = 600;
+    // Bé đứng SAU LƯNG boss: khiên hiệp sĩ máy (gear_citadel) chỉ chặn phía trước.
+    w.heroes.forEach((h) => (h.pos = { x: b.pos.x - b.facing.x * 60, y: b.pos.y - b.facing.y * 60 }));
+    return { w, b };
+  }
+  const capB = (M: number, d: Diff = 'medium') => Math.floor(M * CFG.capPctBoss * CFG.diff[d]);
+  const bossHits = (w: World) => w.drainEvents().filter((x) => x.type === 'bossHit').length;
+
+  it.each(REG)('1-2 · %s: ngập 10 × cap trong một cửa sổ → trừ đúng floor(M × 0,04)', (r, lv) => {
+    const { w, b } = mkBoss(r, lv);
+    const M = b.maxHp;
+    w.engines!.damage(w, b, 10 * capB(M), 0, FROM);
+    expect(M - b.hp).toBe(capB(M));
+    expect(w.engines!.armor!.barOf(-1)).toBe(9 * capB(M));
+  });
+
+  it('1-7 · trần đầy: 0 sự kiện bossHit mới, hp không đổi, phần chặn vào thanh', () => {
+    const { w, b } = mkBoss('forest', 10);
+    const cap = capB(b.maxHp);
+    w.engines!.damage(w, b, cap, 0, FROM);
+    w.drainEvents();
+    const hp = b.hp;
+    w.engines!.damage(w, b, 777, 0, FROM);
+    expect(bossHits(w)).toBe(0);
+    expect(b.hp).toBe(hp);
+    expect(w.engines!.armor!.barOf(-1)).toBe(777);
+  });
+
+  it('1-8 · n = 1 và n = 2: cùng công thức trần (không miễn trần khi chơi một mình)', () => {
+    for (const n of [1, 2]) {
+      const { w, b } = mkBoss('forest', 10, 'medium', n);
+      w.engines!.damage(w, b, 10 * capB(b.maxHp), 0, FROM);
+      expect(b.maxHp - b.hp, `n=${n}`).toBe(capB(b.maxHp));
+    }
+  });
+
+  it.each(['medium', 'hard', 'very_hard'] as const)('1-9 · mức %s × n = 1 và 3: cap = floor(maxHp thực × pct × diff)', (d) => {
+    for (const n of [1, 3]) {
+      const { w, b } = mkBoss('mist_swamp', 30, d, n);
+      expect(b.difficulty).toBe(d);
+      w.engines!.damage(w, b, 10 * capB(b.maxHp, d), 0, FROM);
+      expect(b.maxHp - b.hp, `n=${n}`).toBe(capB(b.maxHp, d));
+    }
+  });
+
+  it('1-12 · lộ lõi nhân trước khi kẹp trần (số trừ thật vẫn = cap)', () => {
+    const { w, b } = mkBoss('forest', 10);
+    b.liveExposedUntil = 1e12;
+    const cap = capB(b.maxHp);
+    w.engines!.damage(w, b, 10 * cap, 0, FROM);
+    expect(b.maxHp - b.hp).toBe(cap);
+    const { w: w2, b: b2 } = mkBoss('forest', 10);
+    b2.liveExposedUntil = 1e12;
+    w2.engines!.damage(w2, b2, 100, 0, FROM);
+    expect(b2.maxHp - b2.hp).toBe(Math.round(100 * b2.spec.exposedDamageMul));
+  });
+
+  it('3-5 · giáp tự bọc / ngủ / đổi pha: 0 trừ máu, không trần, không vào thanh', () => {
+    for (const setup of [(b: BossBase) => void (b.armorOn = true), (b: BossBase) => b.set('dormant', 0), (b: BossBase) => b.set('phase_change', 0, 99999)]) {
+      const { w, b } = mkBoss('forest', 10);
+      setup(b);
+      const hp = b.hp;
+      w.engines!.damage(w, b, 10 * capB(b.maxHp), 0, FROM);
+      expect(b.hp).toBe(hp);
+      expect(w.engines!.armor!.barOf(-1)).toBe(0);
+    }
+  });
+
+  it('1-11 / 3-5 · khiên chặn phía trước (hiệp sĩ máy): 0 trừ máu, không trần, không vào thanh', () => {
+    const { w, b } = mkBoss('gear_citadel', 40);
+    w.hero.pos = { x: b.pos.x + b.facing.x * 60, y: b.pos.y + b.facing.y * 60 };
+    const hp = b.hp;
+    w.engines!.damage(w, b, 10 * capB(b.maxHp), 0, FROM);
+    expect(b.hp).toBe(hp);
+    expect(w.engines!.armor!.barOf(-1)).toBe(0);
+  });
+
+  it('3-1 / PD-525 · không Giáp: boss không vào query, damage lên boss không làm gì', () => {
+    const { w, b } = mkBoss('forest', 10, 'medium', 1, [], false);
+    expect(w.engines!.armor).toBeNull();
+    expect(w.engines!.query(w, b.pos.x, b.pos.y, 10)).toEqual([]);
+    const hp = b.hp;
+    w.engines!.damage(w, b, 1e6, 0, FROM);
+    expect(b.hp).toBe(hp);
+  });
+
+  it('3-6 · tinh anh dưới trần: số trừ máu bật Giáp = tắt Giáp', () => {
+    const dealt = [true, false].map((armed) => {
+      const w = mkWorld({ lanes: [], ...(armed ? { armor: CFG } : {}) });
+      const e = elite(w, 100_000);
+      w.engines!.damage(w, e, capOf(100_000) - 1, 0, FROM);
+      return 100_000 - e.hp;
+    });
+    expect(dealt).toEqual([capOf(100_000) - 1, capOf(100_000) - 1]);
+  });
+
+  const skillOf = (behavior: string, params: Record<string, number>) => ({ ...[...content.skills.values()].find((s) => s.behavior === behavior)!, params });
+  const PATHS: [string, (w: World, b: BossBase) => void][] = [
+    ['đòn thường', (w) => w['swordHit'](w.hero)],
+    ['đạn', (w) => (getSkill('power_shot').release(w, skillOf('power_shot', { rangeTiles: 7, damageMul: 3 }), w.hero), idle(w, 20))],
+    ['strike', (w, b) => (w.strikes.push({ at: w.time, x: b.pos.x, y: b.pos.y, r: 200, dmg: 300, fx: 'slash', seat: 0 }), idle(w))],
+    ['slam', (w) => getSkill('slam').release(w, skillOf('slam', { radius: 200, damageMul: 3 }), w.hero)],
+    ['dash', (w) => getSkill('dash').release(w, skillOf('dash', { tiles: 1, damageMul: 3, pushRadius: 70 }), w.hero)],
+    ['slow_zone', (w) => getSkill('slow_zone').release(w, skillOf('slow_zone', { aheadTiles: 1, radius: 120, damageMul: 3 }), w.hero)],
+  ];
+
+  it.each(PATHS)('GA4 / 3-3 · %s: kích cỗ máy đúng 1 lần, kitDmgMul nhân đúng 1 lần', (_n, hit) => {
+    const dealt = [1, 2].map((kit) => {
+      const { w, b } = mkBoss('forest', 10);
+      (b as unknown as { def: number }).def = 0;
+      const h = w.hero;
+      h.pos = { x: b.pos.x - 60, y: b.pos.y };
+      h.facing = { x: 1, y: 0 };
+      h.kitDmgMul = kit;
+      const spy = vi.spyOn(w.engines!, 'onHit');
+      const hp = b.hp;
+      hit(w, b);
+      expect(spy.mock.calls.filter((c) => c[1] === b)).toHaveLength(1);
+      return hp - b.hp;
+    });
+    expect(dealt[0]).toBeGreaterThan(0);
+    expect(Math.abs(dealt[1]! - 2 * dealt[0]!)).toBeLessThanOrEqual(2);
+  });
+
+  it('3-3 · đòn cỗ máy KHÔNG nhân kitDmgMul', () => {
+    const { w, b } = mkBoss('forest', 10);
+    w.hero.kitDmgMul = 2;
+    const hp = b.hp;
+    w.engines!.damage(w, b, 100, 0, FROM);
+    expect(hp - b.hp).toBe(100);
+  });
+
+  it('3-2 / 3-7 · LAN: đòn lên quái nhảy sang boss, có sát thương engine > 0 và ≤ cap', () => {
+    const { w, b } = mkBoss('forest', 10, 'medium', 1, [{ kind: 'spread', params: { jumps: 1, range: 3 } }]);
+    const e = addEnemy(w, 800, b.pos.x + 60, b.pos.y);
+    const hp = b.hp;
+    w.hitEnemy(e, 100, { x: e.pos.x - 10, y: e.pos.y }, 0, 0, { seat: 0 });
+    idle(w, 3);
+    expect(hp - b.hp).toBeGreaterThan(0);
+    expect(hp - b.hp).toBeLessThanOrEqual(capB(b.maxHp));
+  });
+
+  it.each([
+    ['đòn cỗ máy', (w: World, b: BossBase) => w.engines!.damage(w, b, 10 * capB(b.maxHp), 0, FROM)],
+    ['đòn khác (độc, thường)', (w: World, b: BossBase) => void b.takeHit(w, 1e9)],
+  ])('3-8 / 2-8 · TÍCH: dấu lên boss (uid −1), đủ lớp thì nổ ≤ cap; boss hạ bằng %s thì xoá dấu', (_n, kill) => {
+    const { w, b } = mkBoss('forest', 10, 'medium', 1, [{ kind: 'stack', params: { threshold: 2, radius: 2, burstMul: 1 } }]);
+    w.engines!.onHit(w, b, 0, 300, false);
+    expect(w.engines!.stacks.get(-1)?.[0]).toBe(1);
+    const hp = b.hp;
+    w.engines!.onHit(w, b, 0, 300, false);
+    idle(w, 2);
+    expect(hp - b.hp).toBeGreaterThan(0);
+    expect(hp - b.hp).toBeLessThanOrEqual(capB(b.maxHp));
+    w.engines!.onHit(w, b, 0, 1, false);
+    expect(w.engines!.stacks.has(-1)).toBe(true);
+    b.hp = 1;
+    w.tick += 60; // sang cửa sổ giây mới (cửa sổ trước đã đầy trần)
+    kill(w, b);
+    expect(b.alive).toBe(false);
+    expect(w.engines!.stacks.has(-1)).toBe(false);
+    expect(w.engines!.armor!.size()).toBe(0);
+  });
+
+  it('3-9 · CHUỖI: quái kề boss bị hạ → boss là mục tiêu hợp lệ, chiêu nối đánh trúng boss', () => {
+    const { w, b } = mkBoss('forest', 10, 'medium', 1, [{ kind: 'chain', params: { onKill: 1, range: 3 } }]);
+    const h = w.heroes[0]!;
+    const sk = [...content.skills.values()].find((s) => s.behavior === 'slam')!;
+    h.skills = { K: { ...sk, key: 'K', cooldownMs: 0, manaCost: 0, params: { radius: 200, damageMul: 1 } } };
+    h.mana = h.maxMana = 1e6;
+    const e = addEnemy(w, 801, b.pos.x + 60, b.pos.y, 10);
+    w.drainEvents();
+    const hp = b.hp;
+    w.hitEnemy(e, 999, { x: e.pos.x - 10, y: e.pos.y }, 0, 0, { seat: 0 });
+    idle(w, 3);
+    expect(w.drainEvents().some((x) => x.type === 'skillCast')).toBe(true);
+    expect(b.hp).toBeLessThan(hp);
   });
 });

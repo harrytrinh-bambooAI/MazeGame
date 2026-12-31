@@ -412,6 +412,16 @@ export abstract class BossBase {
     return this.applyDamage(w, dmg, seat);
   }
 
+  /** Uid quy ước của boss làm mục tiêu cỗ máy (như `p.hit.has(-1)`, S97-19 C4 GA5). */
+  readonly uid = -1;
+
+  /** Đòn cỗ máy (S97-19 C4, GA3, như `hitEnemy` có `engine`): số trừ máu TRƯỚC trần = `atk` × lộ lõi × thử thách; bỏ buff, đòn hiểm, `mitigate`. 0 khi bất tử / khiên chặn (không tính trần, không vào thanh dư). */
+  engineDamage(w: World, atk: number, seat: number): number {
+    this.backstab = false;
+    if (this.invulnerable || this.shieldBlocks(w, w.heroes[seat] ?? w.hero)) return 0;
+    return Math.round(atk * (this.exposed || w.time < this.liveExposedUntil ? this.spec.exposedDamageMul : 1) * (this.trial?.damageMul(w, this) ?? 1));
+  }
+
   /** Đuôi `takeHit` (S97-19 C3, tách nguyên thứ tự): trừ máu, hạ boss / đổi pha; dùng chung cho đòn thường và đòn cỗ máy. Trả `dmg`. */
   applyDamage(w: World, dmg: number, seat: number): number {
     this.hp = Math.max(0, this.hp - dmg);
@@ -419,6 +429,7 @@ export abstract class BossBase {
     this.onHit(w);
     if (this.hp <= 0) {
       this.set('defeated', w.time);
+      if (w.engines?.armor) w.engines.onKill(w, this); // Giáp: xoá dấu TÍCH (uid −1) và trạng thái (AC-097G-2-8), mọi kiểu hạ
       w.clearDangers(this);
       this.onDefeated(w);
       w.emit({ type: 'bossDefeated', bossId: this.spec.id, spawnId: this.spawnId, level: this.level, x: this.pos.x, y: this.pos.y, ...(this.difficulty !== 'medium' ? { difficulty: this.difficulty } : {}), seat, credit: w.creditSeats(this.pos, seat) });

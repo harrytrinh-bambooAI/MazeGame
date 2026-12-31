@@ -27,14 +27,14 @@ function flagsFor(cls: ClassId, laneId: string, t: number) {
 }
 
 /** Một trận 3600 tick; băm trạng thái + sự kiện + máu boss + số đòn cỗ máy. `target`: vùng của boss, hoặc `elite` (1 tinh anh cạnh bé, màn rừng). */
-function run(cls: ClassId, laneId: string, t: number, target: string, lv: number) {
-  const engines = engineOptionsFor(off, [{ classId: cls, flags: flagsFor(cls, laneId, t) }])!;
-  const level = resolveLevel(off, target === 'elite' ? 'gen:forest:g1' : `boss:${target}`, lv, undefined, 1).level;
-  const w = new World(level, off, { seed: 'ap1', heroStats: referenceHeroStats(off, cls, lv), heroGear: referenceHeroGear(off, cls, lv), petId: null, engines });
-  w.heroes[0]!.skills = skillsFor(off, cls, lv);
+function run(cls: ClassId, laneId: string, t: number, target: string, lv: number, c = off) {
+  const engines = engineOptionsFor(c, [{ classId: cls, flags: flagsFor(cls, laneId, t) }])!;
+  const level = resolveLevel(c, target === 'elite' ? 'gen:forest:g1' : `boss:${target}`, lv, undefined, 1).level;
+  const w = new World(level, c, { seed: 'ap1', heroStats: referenceHeroStats(c, cls, lv), heroGear: referenceHeroGear(c, cls, lv), petId: null, engines });
+  w.heroes[0]!.skills = skillsFor(c, cls, lv);
   if (target === 'elite') {
     const h = w.heroes[0]!;
-    w.enemies.push(new Enemy(9001, 'elite9001', [...off.enemies.values()][0]!, lv, { x: h.pos.x + 90, y: h.pos.y }, true));
+    w.enemies.push(new Enemy(9001, 'elite9001', [...c.enemies.values()][0]!, lv, { x: h.pos.x + 90, y: h.pos.y }, true));
   }
   const bot = new Bot(w);
   let ev = 2166136261;
@@ -63,6 +63,15 @@ if (GEN) {
     it('đủ 36 ca trong ảnh chụp', () => expect(Object.keys(snap).length).toBe(CASES.length));
     it.each(CASES.map((c) => [`${c[0]}|${c[1]}|T${c[2]}|${c[3]}`, ...c] as const))('%s', (key, cls, lane, t, target, lv) => {
       expect(run(cls, lane, t, target, lv)).toBe(snap[key]);
+    }, 400_000);
+    it('B5 · tắt → bật → tắt trong cùng tiến trình: không rò trạng thái Giáp (armor = null khi tắt)', () => {
+      const on = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: true } });
+      const args = ['ranger', 'dau_chong', 3, 'forest', 10] as const;
+      expect('armor' in engineOptionsFor(off, [{ classId: 'ranger', flags: flagsFor('ranger', 'dau_chong', 3) }])!).toBe(false);
+      const a = run(...args);
+      expect(run(...args, on)).not.toBe(a);
+      expect(run(...args)).toBe(a);
+      expect(a).toBe(snap['ranger|dau_chong|T3|forest']);
     }, 400_000);
   });
 }
