@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ: bài kiểm "giống từng bit" của cỗ máy không còn báo đỏ giả khi máy đang tải nặng (K-251231-719).
 - Nội bộ: gộp bản 0.9.7 (đủ Dược Sĩ) vào nhánh Giáp Cỗ Máy (K-251231-719).
 - Giáp Cỗ Máy (chưa mở): phần sát thương vượt trần lên boss dồn thành thanh, thanh đầy thì boss vỡ giáp với vòng sóng nổ (chỉ là hình, boss không bị choáng); lúc boss bất tử hoặc giơ khiên thì không dồn (S97-19, bước C5).
 - Giáp Cỗ Máy (chưa mở), sửa theo soát lại: quái tinh anh máu rất ít vẫn bị trừ ít nhất 1 máu mỗi giây, khiên pha lê vẫn vỡ như cũ khi đã chạm trần, quái biến mất khỏi màn thì xoá thanh giáp, bảng số gõ sai khoá thì báo lỗi ngay; thêm bài kiểm để chắc khi chưa bật Giáp thì y như bản 0.9.6 (S97-19).
