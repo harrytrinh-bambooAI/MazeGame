@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Dược Sĩ (thử nghiệm): chiêu Độc không còn thỉnh thoảng hụt nhịp trừ máu cuối cùng.
+- Dược Sĩ chưa mở: chơi chung, máy của bạn cũng thấy 💤 trên quái đang bị chiêu Độc làm chậm (S97-16).
 - Dược Sĩ (thử nghiệm): quái đã đủ lớp độc đứng trong Vạc Bong Bóng Lớn không còn bị kéo dài độc mãi (cả 3 dạng vạc).
 - Nội bộ: nút cây Trấn Phái Dược Sĩ cũng được kiểm tự động qua đúng đường vào trận như 4 nghề kia.
 - Sửa: dấu ✔ trên cây Trấn Phái gọn lại đúng cỡ, không còn đè sang nút bên cạnh.

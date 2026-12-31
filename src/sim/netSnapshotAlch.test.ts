@@ -1,4 +1,5 @@
-// S97-18 (C11): `ab` (buff Dược Sĩ trên bé) + `pz` (độc bám quái) qua ảnh co-op. Chỉ gửi khi còn hạn; hết hạn gửi 0 một lần; máy cũ bỏ qua khoá lạ; ≤ 2 KB.
+// S97-18 (C11): `ab` (buff Dược Sĩ trên bé) + `pz` (độc bám quái) + `su` (hạn chậm, 💤) qua ảnh co-op. Chỉ gửi khi còn hạn; hết hạn gửi 0 một lần; máy cũ bỏ qua khoá lạ; ≤ 2 KB.
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { getContent } from '@/content';
 import { buildWorld, type Scenario } from '@/sim/golden/scenarios';
@@ -169,5 +170,52 @@ describe('S97-18 ab / pz qua ảnh co-op', () => {
     const pz = JSON.stringify(Object.fromEntries(Object.entries(enemyRecs(full)).filter(([, r]) => 'pz' in r).map(([k, r]) => [k, r['pz']])));
     expect(ab.length + pz.length).toBeLessThanOrEqual(2048);
     expect(pz.length).toBeGreaterThan(0);
+  });
+
+  it('su (💤): hạn chậm chỉ khi slowUntil > time; khách nhận hạn, không nhận mức; hết hạn gửi 0 một lần', () => {
+    const host = buildWorld(SC, 3);
+    const mirror = buildWorld(SC, 3);
+    mirror.viewSeat = 1;
+    const nm = new NetMirror(mirror);
+    let frame = mergeSnap(emptyFrame(), wire(host.netFull()) as never);
+    host.netSnapshot();
+    host.netTap = true;
+    const e = host.enemies[0]!;
+    e.slowUntil = host.time + 2000;
+    e.slowMul = 0.6;
+    const d = host.netSnapshot();
+    expect(enemyRecs(d)[e.uid]!['su']).toBe(q2(host.time + 2000));
+    frame = mergeSnap(frame, wire(d) as never);
+    nm.apply(frame, null, 0, frame.t);
+    const me = mirror.enemies[0]!;
+    expect(me.slowUntil).toBeCloseTo(e.slowUntil, 1);
+    expect(me.slowMul).toBe(1);
+    e.slowUntil = 0;
+    const d2 = host.netSnapshot();
+    expect(enemyRecs(d2)[e.uid]!['su']).toBe(0);
+    frame = mergeSnap(frame, wire(d2) as never);
+    nm.apply(frame, null, 0, frame.t);
+    expect(me.slowUntil).toBe(0);
+    expect('su' in (enemyRecs(host.netSnapshot())[e.uid] ?? {})).toBe(false);
+    // ảnh rác / chuyển quyền chủ phòng
+    (frame.e[String(e.uid)] as Record<string, unknown>)['su'] = 'x';
+    nm.apply(frame, null, 0, frame.t);
+    expect(me.slowUntil).toBe(0);
+    (frame.e[String(e.uid)] as Record<string, unknown>)['su'] = frame.t + 2000;
+    expect(promoteMirror(nm, frame, [], 'promote').enemies[0]!.slowUntil).toBe(0);
+  });
+
+  it('ván không Dược Sĩ: ảnh đầy đủ + delta giống hệt từng byte bản trước khi thêm su', () => {
+    const host = buildWorld(SC, 3);
+    host.netTap = true;
+    const h = createHash('sha256');
+    h.update(JSON.stringify(host.netFull()));
+    for (let i = 1; i <= 600; i++) {
+      if (i % 20 === 0) for (const e of host.enemies.slice(0, 8)) host.hitEnemy(e, 1, host.heroes[0]!.pos, 50, 40, { seat: 0, stunMs: 200 });
+      host.step({ ...NO_INPUT });
+      if (i % 3 === 0) h.update(JSON.stringify(host.netSnapshot()));
+    }
+    h.update(JSON.stringify(host.netFull()));
+    expect(h.digest('hex')).toBe('00b0ecb5988d849c7381e66ae836ae07d0cfbdb13df1a90f398e9667dbde5d91');
   });
 });
