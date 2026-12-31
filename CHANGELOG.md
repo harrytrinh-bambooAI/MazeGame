@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Tài liệu: viết yêu cầu Giáp Cỗ Máy và mở chiêu cuối T4 cho 0.9.7: cỗ máy rất mạnh với quái thường nhưng bị trần mỗi giây lên boss và tinh anh, phần dư thành vỡ giáp (boss choáng ngắn và nổ lớn), T4 chỉ bật khi đo trần boss đạt, nghề cũ chơi một mình giữ y như trước (PD-662..665, K-251231-654).
+- Tài liệu: soát chéo yêu cầu nghề Dược Sĩ 0.9.7 với số chiêu, kế hoạch sprint và các quyết định: 34 chỗ cần sửa (6 nặng: số chiêu theo từng vũ khí, trần lớp độc, cách cộng buff, buff Giáp, cách chọn bạn nhận bình), chờ người viết sửa (K-251231-657).
 - Tài liệu: định nghĩa lại ngưỡng đo cân bằng cho các nghề ẩn (sức đánh đo bằng bot, số lần bị hạ tính theo từng ô, tối thiểu 3 lần đo, ngưỡng riêng cho Dược Sĩ) để Sát Thủ và Dược Sĩ có thước rõ trước lần đo đầu 0.9.7 (PD-661, K-251231-653).
 - Tài liệu: viết yêu cầu nghề Dược Sĩ cho 0.9.7 (ẩn sau cờ `?cls3`): 12 nhóm, 149 tiêu chí đo được cho độc bám quái, bình buff cho bạn (một mình tự buff), buff đi đúng đường đỡ đòn / boss / pet, 3 vũ khí, 10 chiêu, 2 bộ đồ, cây 13 nút, chơi chung và bảng 10 điểm gắn hình thật; câu chưa rõ kèm mặc định tạm (K-251231-648, S97-01).
 - Tài liệu: số liệu 10 chiêu × 3 vũ khí nghề Dược Sĩ (30 ô mana, hồi chiêu, tầm, sát thương, độc / buff, đòn thường, trần), nằm trong biên các nghề hiện có, kèm 10 câu hành vi chuyển Ben (S97-03, K-251231-650).
