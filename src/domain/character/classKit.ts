@@ -36,6 +36,9 @@ export interface KitCombat {
   /** Nút vũ khí Sát Thủ (K-590): `projSpeed` = tốc đạn phi tiêu đánh thường +δ (Tiêu Nhanh); `bounceAdd` = nảy thêm (Tiêu Nảy). Vắng = 0. */
   projSpeed?: number;
   bounceAdd?: number;
+  /** Dược Sĩ · Ống Dài (vk3.1): đòn thường Ống Phun thêm `shotAdd` bong bóng, tầm × (1 + `shotRange`). Vắng = 0. */
+  shotAdd?: number;
+  shotRange?: number;
   /** K-251231-587 (combat.classIdentity): tốc đánh / tốc đạn (nhân) / hệ số sát thương của nghề. Vắng = 1. Tên `projSpeedMul` để không trùng `projSpeed` (+δ) của Sát Thủ ở trên. */
   atkSpeed?: number;
   projSpeedMul?: number;
@@ -72,6 +75,7 @@ export function kitCombat(content: Content, classId: ClassId, level: number, tal
     ...(k.backstabMul ? { backstabMul: k.backstabMul } : {}),
     ...(tal.projSpeed ? { projSpeed: tal.projSpeed } : {}),
     ...(tal.bounces ? { bounceAdd: tal.bounces } : {}),
+    ...(tal.count ? { shotAdd: tal.count, shotRange: tal.range ?? 0 } : {}), // chỉ Ống Dài có `count`; `range` của nghề khác không chạm đòn thường
     ...(content.combat.classIdentity?.[classId] ? (({ projSpeed, ...r }) => ({ ...r, projSpeedMul: projSpeed }))(content.combat.classIdentity[classId]!) : {}),
   };
 }
@@ -267,10 +271,17 @@ const ZONE_BEHAVIORS: readonly string[] = ['slam', 'shield_slam', 'slow_zone', '
 
 /** Nút VŨ KHÍ của Trấn Phái (K-535 M1): chiêu theo vũ khí `radius` + δ ô (vùng nổ / vùng đặt), `range` + δ × tầm bắn (`rangeTiles`). Khoá vắng → giữ nguyên chiêu. */
 function weaponFx(skill: SkillDef, tal: Readonly<Record<string, number>>): SkillDef {
-  if (!(skill as KitSkill).weapon || (!tal.radius && !tal.range && !tal.projSpeed)) return skill;
+  // Dược Sĩ: Bình Ném là bộ gốc (chiêu không mang `weapon`); nút vk1 chỉ có trong `tal` khi đang cầm Bình Ném.
+  const k = skill as Partial<KitSkill>;
+  if ((!k.weapon && !(skill.classId === 'alchemist' && k.line)) || (!tal.radius && !tal.range && !tal.projSpeed && !tal.dur && !tal.count)) return skill;
   const params = { ...skill.params };
   const aoe = typeof params.aoeRadius === 'number' ? 'aoeRadius' : ZONE_BEHAVIORS.includes(skill.behavior) && typeof params.radius === 'number' ? 'radius' : undefined;
   if (tal.radius && aoe) params[aoe] = (params[aoe] as number) + tal.radius * AUX_TILE_PX;
+  if (skill.classId === 'alchemist') {
+    if (tal.radius && skill.behavior === 'potion' && params.pick === 'self_zone' && typeof params.radius === 'number') params.radius += tal.radius * AUX_TILE_PX; // Vạc Rộng: vùng thuốc quanh mình
+    if (tal.dur && skill.behavior === 'slow_zone' && typeof params.durationMs === 'number') params.durationMs += tal.dur; // Vạc Lâu
+    if (tal.count && typeof params.count === 'number') params.count += tal.count; // Ống Dài
+  }
   if (tal.range && typeof params.rangeTiles === 'number') params.rangeTiles = params.rangeTiles * (1 + tal.range);
   if (tal.radius && typeof params.burstRadius === 'number') params.burstRadius += tal.radius * AUX_TILE_PX; // Sát Thủ: Móng Xé rộng cả vùng xé cuối (stealth / dash b, c)
   if (tal.projSpeed && typeof params.projectileSpeed === 'number') params.projectileSpeed = params.projectileSpeed * (1 + tal.projSpeed); // Tiêu Nhanh: tốc đạn chiêu phi tiêu
@@ -282,6 +293,7 @@ function weaponFx(skill: SkillDef, tal: Readonly<Record<string, number>>): Skill
  * `burstMul` (loi2.2 Nhát Sâu, US-096 v1.06) chỉ áp cho Nhát Sau Lưng (`dash` có `behind`): `damageMul` +δ; không áp cho Phân Thân Bóng (K-595 N2). Khoá vắng / chiêu khác → nguyên chiêu.
  */
 function lineFx(skill: SkillDef, tal: Readonly<Record<string, number>>): SkillDef {
+  if (skill.classId === 'alchemist') return poisonLineFx(skill, tal);
   if (skill.classId !== 'assassin') return skill;
   if (skill.behavior === 'dash' && tal.burstMul && Number(skill.params.behind ?? 0) > 0) return { ...skill, params: { ...skill.params, damageMul: (typeof skill.params.damageMul === 'number' ? skill.params.damageMul : 0) + tal.burstMul } };
   if (skill.behavior !== 'shadow' || (!tal.jumps && !tal.dur && !tal.radius)) return skill;
@@ -290,6 +302,19 @@ function lineFx(skill: SkillDef, tal: Readonly<Record<string, number>>): SkillDe
   if (tal.radius && typeof p.radius === 'number' && p.radius > 0) p.radius += tal.radius * AUX_TILE_PX;
   if (tal.radius && typeof p.burstRadius === 'number' && p.burstRadius > 0) p.burstRadius += tal.radius * AUX_TILE_PX; // loi1.f0 Bóng Nổ: bóng hết giờ nổ rộng thêm (K-595 M9)
   if (tal.dur && typeof p.durationMs === 'number') p.durationMs += tal.dur;
+  return { ...skill, params: p };
+}
+
+/**
+ * Nút Dòng của Dược Sĩ (PD-658: chỉ đổi tham số, không có động cơ Lối), chỉ áp chiêu dòng Độc (`line: 'doc'`; chiêu phụ của cây không có `line` nên giữ số bảng 3.1):
+ * Độc Xa `rangeTiles` × (1 + δ); Độc Nảy `bounces` + δ (chiêu vốn nảy); Độc Chồng `poisonStacks` + δ (trần 6 lớp do sim kẹp). Khoá vắng → nguyên chiêu.
+ */
+function poisonLineFx(skill: SkillDef, tal: Readonly<Record<string, number>>): SkillDef {
+  if ((skill as Partial<KitSkill>).line !== 'doc' || (!tal.lineRange && !tal.jumps && !tal.stack)) return skill;
+  const p = { ...skill.params };
+  if (tal.lineRange && typeof p.rangeTiles === 'number') p.rangeTiles *= 1 + tal.lineRange;
+  if (tal.jumps && typeof p.bounces === 'number') p.bounces += tal.jumps;
+  if (tal.stack && typeof p.poisonStacks === 'number') p.poisonStacks += tal.stack;
   return { ...skill, params: p };
 }
 

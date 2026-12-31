@@ -342,7 +342,10 @@ registerSkill('slow_zone', {
       }
     }
     const every = num(s, 'poisonEveryMs');
-    w.slowZones.push({ x: here.x, y: here.y, r: num(s, 'radius', 96), until: w.time + ms, mul: num(s, 'slowMul', 0.5), ...(num(s, 'veil') > 0 ? { veil: true } : {}), ...(num(s, 'follow') > 0 ? { follow: h.seat } : {}), ...(every > 0 && pz.poison ? { poison: { spec: pz.poison, seat: h.seat, every, nextAt: w.time + every } } : {}) });
+    const healEvery = num(s, 'healEveryMs'); // S97-17 Vùng Hồi: vùng hồi theo nhịp; vắng = đường cũ
+    const heal = healEvery > 0 && num(s, 'healTeamPct') > 0 ? { heal: { pct: num(s, 'healTeamPct'), every: healEvery, from: w.time } } : {};
+    if (healEvery > 0 && num(s, 'healTeamPct') > 0) w.anyHealZone = true;
+    w.slowZones.push({ ...heal, x: here.x, y: here.y, r: num(s, 'radius', 96), until: w.time + ms, mul: num(s, 'slowMul', 0.5), ...(num(s, 'veil') > 0 ? { veil: true } : {}), ...(num(s, 'follow') > 0 ? { follow: h.seat } : {}), ...(every > 0 && pz.poison ? { poison: { spec: pz.poison, seat: h.seat, every, nextAt: w.time + every } } : {}) });
     if (every > 0 && pz.poison) w.anyPoison = true; // vòng nhịp độc chạy để thêm lớp theo chu kỳ
     w.emit({ type: 'zoneOn', x: here.x, y: here.y, radius: num(s, 'radius', 96), ms, fx: String(s.params['fx'] ?? 'ice') });
   },

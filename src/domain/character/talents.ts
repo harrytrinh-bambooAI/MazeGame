@@ -172,8 +172,13 @@ export function talentEffectsOf(content: Content, classId: ClassId, flags: Flags
   for (const b of tree.branches) {
     if (b.dir === 'L' && !b.laneId) { /* nhánh Dòng không Lối (Sát Thủ, PD-648): nút có tác dụng trực tiếp (K-585 M9) */ } else if ((b.dir !== 'V' && b.dir !== 'H') || (b.dir === 'V' && b.weapon !== weapon)) continue;
     for (const n of b.nodes) {
-      if (!n.effect || !owned.has(n.id) || n.tier > talentMaxTier(content)) continue;
-      out[n.effect.param] = (out[n.effect.param] ?? 0) + Math.sign(n.effect.delta) * Math.min(Math.abs(n.effect.delta), n.effect.cap);
+      if (!owned.has(n.id) || n.tier > talentMaxTier(content)) continue;
+      for (const e of [n.effect, n.effect2]) {
+        if (!e) continue;
+        // `range` của nút Dòng (Dược Sĩ · Độc Xa) chỉ dành cho chiêu Độc: khoá riêng, không cộng vào `range` của nút VŨ KHÍ (áp mọi chiêu theo vũ khí).
+        const k = b.dir === 'L' && e.param === 'range' ? 'lineRange' : e.param;
+        out[k] = (out[k] ?? 0) + Math.sign(e.delta) * Math.min(Math.abs(e.delta), e.cap);
+      }
     }
   }
   return out;

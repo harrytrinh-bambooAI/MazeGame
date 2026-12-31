@@ -5,6 +5,10 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 ## [Chưa phát hành]
 - Dược Sĩ chưa mở: máy tự chơi (bot đo cân bằng) biết ném bình buff cho bạn gần nhất và dùng chiêu Độc; nghề cũ không đổi (S97-16).
 - Dược Sĩ chưa mở: bật ?cls3 thấy hình thật ở thẻ nghề, chân dung, nút đánh / chiêu, đạn bình và bong bóng, vùng Vạc đi theo bé, icon buff trên đầu bạn, dấu độc và 💤 trên quái; màu nghề hồng #FF4F9A (S97-16).
+- Nội bộ: thêm kiểm tự động để nút Ống Dài của Dược Sĩ luôn tới được máy chủ phòng khi chơi chung.
+- Chơi chung: "Đi tiếp" / "Chơi lại" bị chặn vì có máy bản cũ thì hiện 🔒🔄 (nhắc cập nhật) thay vì báo lỗi chung.
+- Dược Sĩ (thử nghiệm): đổi tên 2 nút trong cây Trấn Phái, «Độc Xa» và «Vùng Hồi».
+- Nội bộ: chuyển kiểm tự động của lời mời / ván kế về đúng lớp mã.
 - Sửa (Dược Sĩ thử nghiệm): 5 bong bóng của Ống Phun bay chụm lại (rộng 3° thay vì 12°), đứng trước quái là trúng đủ 5.
 - Nội bộ: thêm kiểm tự động để sảnh luôn chặn bắt đầu khi đội có máy bản cũ không hiểu nghề mới.
 - Sửa (Dược Sĩ thử nghiệm): sát thương nổ và nổ lan của độc nay cũng được tính là hệ Độc dược (nhận thưởng bộ).
@@ -17,6 +21,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Dược Sĩ (chưa mở): chùm bình buff dạng Ống Phun rộng góc toàn phần 60° (nửa góc 30°), số tạm (S97-15).
 - Vạc Bong Bóng Lớn dạng Vạc của Dược Sĩ (chưa mở) giờ đi theo bạn Dược Sĩ trong 6 giây thay vì đứng yên; các dạng khác và 4 nghề cũ không đổi (S97-15).
 - Chơi nhóm có Dược Sĩ (chưa mở): máy thấy vòng buff trên bạn và quái dính độc; phòng có Dược Sĩ mà có máy bản cũ thì không bắt đầu được, ghế hiện khoá 🔒 (S97-18, bước C11).
+- Dược Sĩ có cây Trấn Phái 13 nút "Bình thuốc" (bật bằng ?cls3): chiêu Độc bay xa hơn, nảy thêm, chồng thêm độc; nút theo 3 loại vũ khí và hỗ trợ; chọn 1 trong 2 chiêu phụ Vạc Độc (vùng độc nhẹ) hoặc Phước Hồng (vùng hồi nhẹ cho bạn).
 - Dược Sĩ chưa mở: vùng Vạc Bong Bóng Lớn không còn kéo dài độc khi quái đã đủ lớp của vùng (nhịp thêm lớp 950 / 1150 ms để vẫn đủ 6 / 5 lớp); đủ 6 lớp chung thì vẫn làm mới độc (K-251231-674).
 - Dược Sĩ chưa mở: 2 bộ đồ Thầy Thuốc Đom Đóm (hồng đào) và Pháp Chế Bong Bóng (xanh lime), mỗi bộ 10 đồ + 3 vũ khí; chỉ rơi cho Dược Sĩ, bộ lime +8% sát thương hệ Độc dược khi mặc đủ 6 món; hình và số là tạm (S97-15).
 - Chiêu của nghề Dược Sĩ (chưa mở) đã có thể ném bình buff cho bạn gần nhất (một mình thì rơi lên mình) và gây độc: độc nhảy sang quái kề, chồng lớp rồi nổ, vùng độc thêm lớp theo chu kỳ; chiêu của 4 nghề cũ không đổi (S97-13, bước C5).

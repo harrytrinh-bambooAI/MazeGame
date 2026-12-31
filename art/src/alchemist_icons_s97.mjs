@@ -211,7 +211,7 @@ export function addAlchemistIcons(icon0) {
   });
 
   // ============================================================ CÂY TRẤN PHÁI · tp_alchemist_<id>
-  // loi1.1 Độc Gần (range +): bong bóng + mũi tên dài vươn ra xa, 2 vạch tầm.
+  // loi1.1 Độc Xa (range +): bong bóng + mũi tên dài vươn ra xa, 2 vạch tầm.
   icon('tp_alchemist_loi1_1', (s) => {
     s.add(s.glow(18, 44, 22, DOC.c, 0.35));
     s.add(bubble(16, 46, 11));
@@ -233,7 +233,7 @@ export function addAlchemistIcons(icon0) {
     s.add(bubble(20, 28, 6), bubble(34, 18, 7), bubble(46, 30, 4.5), bubble(28, 46, 3.5, DOC.c));
     s.add(glass(54, 12, 5, DOC.l));
   });
-  // loi1.f1 Phước Hồng (vùng hồi cho bạn): vòng năng lượng trên đất, chữ thập năng lượng + cộng bay lên.
+  // loi1.f1 Vùng Hồi (vùng hồi cho bạn): vòng năng lượng trên đất, chữ thập năng lượng + cộng bay lên.
   icon('tp_alchemist_loi1_f1', (s) => {
     s.add(...zone(32, 48, 28, 11, YD.c));
     s.add(s.glow(32, 26, 22, YD.c, 0.4));
