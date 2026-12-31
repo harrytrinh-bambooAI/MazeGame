@@ -29,8 +29,8 @@ import { PAL, toX, toZ } from './units';
 const AUTOSAVE_MS = 30_000;
 const MAX_STEPS = 6;
 const MAX_STEPS_FAST = 40;
-const CLASS_NAME: Record<string, string> = { guardian: 'Hộ vệ', ranger: 'Xạ thủ', mage: 'Pháp sư' };
-const CLASS_COLOR: Record<string, string> = { guardian: '#2F6BFF', ranger: '#2E8B57', mage: '#6A3DE8' };
+const CLASS_NAME: Record<string, string> = { guardian: 'Hộ vệ', ranger: 'Xạ thủ', mage: 'Pháp sư', assassin: 'Sát Thủ' };
+const CLASS_COLOR: Record<string, string> = { guardian: '#2F6BFF', ranger: '#2E8B57', mage: '#6A3DE8', assassin: '#8676EA' };
 
 export interface RunData {
   charId: string;
@@ -107,8 +107,8 @@ export class Render3dRun {
     const weaponId = char.equipment.weapon;
     const item = weaponId ? view.items.get(weaponId) : undefined;
     const type = item ? content.itemTemplates.get(item.templateId)?.weaponType : undefined;
-    const map: Record<string, HeroWeapon> = { sword: 'sword', hammer: 'hammer', bow: 'bow', crossbow: 'crossbow', gun: 'gun', wand: 'wand', scepter: 'scepter', beam_cannon: 'beam_cannon' };
-    const fallback: Record<string, HeroWeapon> = { guardian: 'sword', ranger: 'bow', mage: 'wand' };
+    const map: Record<string, HeroWeapon> = { sword: 'sword', hammer: 'hammer', bow: 'bow', crossbow: 'crossbow', gun: 'gun', wand: 'wand', scepter: 'scepter', beam_cannon: 'beam_cannon', dagger: 'dagger', shuriken: 'shuriken', claw: 'claw' };
+    const fallback: Record<string, HeroWeapon> = { guardian: 'sword', ranger: 'bow', mage: 'wand', assassin: 'dagger' };
     const h = this.world.hero;
     h.weapon = (type && map[type]) || fallback[char.classId] || 'sword';
     h.hasShield = !!char.equipment.shield && !!view.items.get(char.equipment.shield);

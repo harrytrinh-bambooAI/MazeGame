@@ -105,6 +105,22 @@
         "side"
       ],
       "frames": 6
+    },
+    "shuriken_star": {
+      "fps": 16,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "backstab_star": {
+      "fps": 1,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 1
     }
   }
 }

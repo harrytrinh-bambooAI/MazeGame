@@ -11,7 +11,7 @@ const none = new Map();
 
 describe('classKit: bảng nghề + 35 chiêu mốc', () => {
   it('35 chiêu (Kem 15 / Bơ 10 / Sữa 10), 20 chiêu mới kitOnly, 15 giữ có `from` trỏ chiêu có thật; id không trùng skills.json', () => {
-    const all = content.classKit.skills;
+    const all = content.classKit.skills.filter((s) => s.classId !== 'assassin'); // AC-096-8-16: 35 chiêu 3 nghề cũ y như 0.9.5
     expect(all).toHaveLength(35);
     expect(kitSkillsOf(content, 'mage')).toHaveLength(15);
     expect(kitSkillsOf(content, 'ranger')).toHaveLength(10);
@@ -21,7 +21,7 @@ describe('classKit: bảng nghề + 35 chiêu mốc', () => {
     for (const s of all) expect(content.skills.has(s.id), s.id).toBe(false);
     // mỗi dòng có đúng 1 chiêu ở mỗi mốc 10..50
     for (const c of content.classKit.classes)
-      for (const l of c.lines) expect(all.filter((s) => s.classId === c.id && s.line === l.id).map((s) => s.level).sort((a, b) => a - b), `${c.id}/${l.id}`).toEqual([10, 20, 30, 40, 50]);
+      for (const l of c.lines) expect(content.classKit.skills.filter((s) => s.classId === c.id && s.line === l.id).map((s) => s.level).sort((a, b) => a - b), `${c.id}/${l.id}`).toEqual([10, 20, 30, 40, 50]);
   });
 
   it('chỉ số mới ở cấp 50 đúng bảng mục 1 (HP / Mana / Công / Thủ)', () => {
@@ -30,9 +30,9 @@ describe('classKit: bảng nghề + 35 chiêu mốc', () => {
       return [s.hp, s.mana, s.atk, s.def];
     };
     expect(at50('guardian')).toEqual([1130, 104, 139, 128]);
-    expect(at50('mage')).toEqual([536, 492, 150, 37]);
+    expect(at50('mage')).toEqual([472, 492, 161, 31]);
     expect(at50('ranger')).toEqual([639, 232, 130, 54]);
-    expect(characterStats(content, mk('ranger', 1, true), none).speed).toBe(220);
+    expect(characterStats(content, mk('ranger', 1, true), none).speed).toBe(228);
   });
 
   it('cờ tắt / vắng = chỉ số cũ y hệt (classes.json + nội tại gói)', () => {
@@ -60,11 +60,11 @@ describe('classKit: bảng nghề + 35 chiêu mốc', () => {
 
 const speeds = (lv: number, kit: boolean) => Object.fromEntries(CLASSES.map((c) => [c, characterStats(content, mk(c, lv, kit), none).speed]));
 describe('classKit: không còn hệ số cũ nhân chồng lên số §1 (CLASS-SPD, BUG-KIT-ST-01)', () => {
-  it('tốc chạy cấp 50 = 200/200/220 khi cờ bật (không nhân mốc tốc độ cũ)', () => {
-    expect(speeds(50, true)).toEqual({ guardian: 200, mage: 200, ranger: 220 });
+  it('tốc chạy cấp 50 = 200/200/228 (K-251231-587) khi cờ bật (không nhân mốc tốc độ cũ)', () => {
+    expect(speeds(50, true)).toEqual({ guardian: 200, mage: 200, ranger: 228 });
   });
   it('tốc chạy giữ đúng tốc nền ở mọi cấp (1/10/30/50) khi cờ bật', () => {
-    for (const lv of [1, 10, 30, 50]) expect(speeds(lv, true), `lv${lv}`).toEqual({ guardian: 200, mage: 200, ranger: 220 });
+    for (const lv of [1, 10, 30, 50]) expect(speeds(lv, true), `lv${lv}`).toEqual({ guardian: 200, mage: 200, ranger: 228 });
   });
   it('cờ tắt giữ tốc cũ có mốc: cấp 50 = 220/220/237 (Bơ nền 215)', () => {
     const old = speeds(50, false);
@@ -79,8 +79,8 @@ describe('classKit: không còn hệ số cũ nhân chồng lên số §1 (CLASS
   it('Chiến lực cờ bật cấp 50 dùng tốc §1 (Sữa/Kem/Bơ)', () => {
     const power = (c: (typeof CLASSES)[number]) => powerOfStats(characterStats(content, mk(c, 50, true), none), true);
     expect(power('guardian')).toBe(Math.round(1130 / 10 + 104 / 10 + 2 * 139 + 128 + 200 / 10));
-    expect(power('mage')).toBe(Math.round(536 / 10 + 492 / 10 + 2 * 150 + 37 + 200 / 10));
-    expect(power('ranger')).toBe(Math.round(639 / 10 + 232 / 10 + 2 * 130 + 54 + 220 / 10));
+    expect(power('mage')).toBe(Math.round(472 / 10 + 492 / 10 + 2 * 161 + 31 + 200 / 10));
+    expect(power('ranger')).toBe(Math.round(639 / 10 + 232 / 10 + 2 * 130 + 54 + 228 / 10));
   });
 });
 

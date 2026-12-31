@@ -88,7 +88,59 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Chốt 10 quyết định còn thiếu cho đợt 0.9.2 và điền số vào bản yêu cầu (gợi ý Lối bằng 3 biểu tượng, huy hiệu vai, thưởng nhiệm vụ đội, giây hạ bước khi rớt mạng, chia nhóm tổ 6 bé, số đích 4 khoản nợ): chỉ tài liệu, game không đổi (Mia, K-251229-342).
 - Viết yêu cầu đợt 0.9.2 (19 mục: chuỗi phép nối nhau, 3 Lối thứ hai, đổi Lối, gợi ý Lối, nhiệm vụ đội Hội Đom Đóm, huy hiệu vai, tổ 6 bé ở làng, 4 việc còn nợ từ 0.9.1): chỉ thêm tài liệu, game không đổi (Celine, K-251229-338).
 - Chốt phạm vi đợt 0.9.2 (chỉ tài liệu, game không đổi): tách 0.9.2a (Lối thứ hai cho 3 nghề, đổi Lối, gợi ý Lối) và 0.9.2b (tổ 6 bé ở làng, nhiệm vụ Hội Đom Đóm, huy hiệu vai), đặt mục tiêu đo cho 4 khoản nợ của 0.9.1, và sửa lại quyết định cũ: tính năng Lối đã bật từ 0.9.1, chỉ chiêu cuối tầng 4 còn khoá (Mia, B-K-251229-337)
+## [0.9.6] · 2026-12-31
+- Sao vàng đòn hiểm của Sát Thủ giờ là hình vẽ riêng (sao vàng viền mực, vệt chém tím Ám) thay cho ký tự chữ, vẫn nảy lên rồi mờ; bật giảm chuyển động thì đứng yên rồi mờ (Heather, K-251231-640).
+- Sửa 3 ca kiểm chỉ số nghề cũ kỹ (Pháp sư máu 95→80, công 13→14; Xạ thủ tốc 220→228; sức mạnh Pháp sư 469) theo bản sắc 3 nghề đã duyệt K-587; chỉ đổi bài kiểm, game và golden không đổi (Justin, K-251231-641).
+- Thêm bài kiểm đường chạy thật cho Lướt Liên Hoàn dạng Gió b: ném đúng 3 phi tiêu, tổng 3 × 1,2 (K-633, không đổi luật chơi).
+- Cân bằng Sát Thủ theo đo K-610 (K-633): đòn thường Song Đoản Đao 1,0 → 0,7 sát thương, Phi Tiêu 0,9 → 0,7, Móng Vuốt 1,2 → 1,5; chiêu Liên Hoàn dạng Gió ném 3 phi tiêu thay vì 1 (nghề cũ giữ nguyên).
+- Sửa bài kiểm sát thương tối thiểu của boss (K-631): Hộ vệ nhận một nửa nên số mong đợi cấp 10 từ 37/50/62 xuống 19/25/31 (Vừa/Khó/Rất khó, đòn nặng); chỉ đổi bài kiểm, game không đổi.
+- Thưởng +8 % sát thương hệ Ám của bộ Bóng Đêm Sao giờ cũng tính khi đánh boss (trước chỉ quái thường); sửa bài kiểm tiếng cho đủ 4 nghề (K-627).
+- Phi Tiêu của Sát Thủ giờ bay bằng hình sao 4 cánh thép viền tím, xoay khi bay (trước mượn mũi tên Xạ thủ); bật giảm chuyển động thì sao đứng yên (K-632).
+
+- Sát Thủ hạ quái tan thành đom đóm tím (hệ Ám) thay vì hạt xanh lá; chân dung Sát Thủ hiện trên khung nhân vật / đội, nút Đánh đúng icon vũ khí Sát Thủ, Phi Tiêu có hoạt ảnh ném (K-251231-628).
+- Sửa soát vòng 3 (K-624): Hộ vệ bị đánh không khiên lại bị đẩy lùi như thường (không còn tính là đỡ đòn), chiêu đập đất/lao/vùng chậm trúng boss nhận đủ sức mạnh nghề, thú cưng không nhân sức mạnh nghề của chủ.
+- Gộp Sát Thủ và bản sắc 3 nghề vào bản 0.9.6: khoá tốc đạn nhân của bản sắc đổi tên `projSpeedMul` để không trùng tốc đạn cộng của Sát Thủ; Sát Thủ không chịu bản sắc nghề (có test) (Justin, K-251231-622).
+- Bộ Bóng Đêm Sao đủ 6 món: chiêu hệ Ám mạnh thêm 8 % khi bật hệ (không đổi theo màu đồ; chiến lực và 3 nghề cũ giữ nguyên) (Justin, K-251231-619, AC-096-9-6).
+- Sửa lỗi phát hành BUG-K607-01: test màu nấc bộ đồ chuyển sang lớp giao diện, lớp dữ liệu không còn import giao diện (K-251231-615).
+- Sát Thủ: sao vàng ★ khi đánh hiểm giờ hiện cả với boss, đạn bắn lúc ẩn và máy khách chơi nhóm (sim chỉ thêm cờ đọc, không đổi số) (Charlie, K-251231-612).
+- Bộ Bóng Đêm Sao (Sát Thủ) đổi màu theo hệ Ám qua 4 bậc: dấu bậc, chấm mốc và nhãn bậc hiện tím Ám sáng dần (#8676EA → #A399FF → #C6BFFF → #EEEBFF), hình bậc ◆ ⬢ ★ 👑 giữ nguyên; bộ của 3 nghề cũ giữ màu cũ (Heather, K-251231-611)
+- Sát Thủ: đòn hiểm hiện sao vàng ★ trên quái lúc trúng; ô chiêu hiện ▲ (khắc) / ▽ (bị khắc) theo hệ chiêu với quái đang nhắm, khi bật hệ Ám (Charlie, K-251231-603)
+- Chữ tên Hộ vệ / Xạ thủ / Pháp sư ở màn đăng ký sáng hơn cùng tông, đọc rõ (tương phản 3,0–4,4 → 5,4–5,5 trên nền sảnh/thẻ); màu nhận diện nghề (viền, quầng, chấm bản đồ, HUD) giữ nguyên (Heather, K-251231-600)
+- Sát Thủ sửa 4 lỗi QC: Nhát Sau Lưng luôn tính đánh sau lưng (×2,5) cả khi quái đang nhìn về bé, Song Đoản Đao là vũ khí 1 tay, Phi Tiêu trúng quái đứng thẳng ở 4–5 ô (góc mở 12° → 8°), Bóng Đánh Theo có hạn bóng gửi qua mạng (Justin, K-251231-602)
+- Chữ tên "Sát Thủ" ở màn đăng ký sáng hơn, đọc rõ như 3 nghề kia: màu nghề đổi sang tím Ám #8676EA (tương phản 2,0 → 5,1 trên nền thẻ); chấm bản đồ, viền thẻ, thẻ đội, 3D HUD đổi theo (Heather, K-251231-599)
+- Thẻ Sát Thủ ở màn đăng ký có phụ đề "Ninja Bóng Đêm", icon 🌙🗡 trước tên và hình Sát Thủ thật (không còn dùng hình Xạ thủ); chân dung Sát Thủ ở sảnh, thẻ đội, danh sách nhân vật cũng hiện hình thật thay vì ô trống (K-251231-596)
+- Sát Thủ sửa theo Ben vòng 2: nút Nhát Sâu làm Nhát Sau Lưng mạnh hơn (không còn tăng Phân Thân Bóng), Bóng Nổ làm vùng nổ Phân Thân Bóng rộng hơn, chữ nút Nhát Nhanh đúng là giảm hồi chiêu 3 %, Phi Tiêu lúc ẩn chỉ viên đầu nhân ×2,5; thêm test nút Trấn Phái đi đúng một lần vào chỉ số (Justin, K-251231-595)
+- Chơi nhóm: vào phòng có chủ phòng chưa cập nhật (thiếu cờ cls2) thì thẻ Sát Thủ khoá 🔒, đang cầm Sát Thủ sẽ tự đổi sang bé khác, không làm máy chủ cũ sập (Justin, K-251231-591)
+- Hoàn tác K-592: nút giảm hồi chiêu / hồi mana của cây Trấn Phái đã được tính một lần qua đồ, cộng thêm ở bộ chiêu làm số gấp đôi (Justin, K-251231-595)
+- Sảnh chơi nhóm: ghế Sát Thủ hiện 🔒🔄 khi trong tổ có máy chưa cập nhật (thiếu cờ cls2), kể cả host cũ; bot Sát Thủ có test dùng Hóa Bóng (Charlie, K-251231-589)
+- Sát Thủ sửa nốt lỗi Ben soát: Song Đoản Đao chỉ nhát đầu là đòn hiểm, quái nhìn về mục tiêu khi tính đòn hiểm, Tiêu Nhanh tăng tốc phi tiêu, Tiêu Xa / Tiêu Nảy / Móng Xé có tác dụng thật, hệ Ám / Gió đồng nhất id, màu Sát Thủ cho chế độ 3D (Justin, K-251231-590)
+- Sát Thủ gộp thành một bản chơi được: nút vũ khí trong cây Trấn Phái có tác dụng, chiêu gây sát thương làm lộ ngay lúc tung, Nhát Sau Lưng không tung khi không có quái, Lướt Liên Hoàn trúng tối đa 3 quái, các nút Dòng thêm bóng / kéo dài / tăng sức nổ, dấu trăng và dấu hỏi dùng hình của Dom (K-251231-585)
+- Bộ Bóng Đêm Sao (13 món) có icon riêng trong túi đồ (Dom, K-251231-579)
+- Sát Thủ chơi được: Hóa Bóng làm bé mờ đi, Nhát Sau Lưng ra đòn hiểm, Lốc Dao hút quái, lướt nhiều lần, Màn Đêm, bóng đánh không làm lộ; Song Đoản Đao 3 nhát, Phi Tiêu 2 viên nảy, Móng Vuốt xé vùng (Justin, K-251231-579)
+- Cây Trấn Phái Sát Thủ hiện hình thật cho 16 nút: nút vũ khí là Song Đoản Đao / Phi Tiêu Bóng / Móng Vuốt Bóng, không còn kiếm, cung, búa hay biểu tượng chữ (Will, K-251231-584)
+- Tab Trấn Phái của Sát Thủ có icon riêng (bóng mũ trùm trước trăng liềm, dao găm bạc), hết hình vỡ (Heather, K-251231-583)
+- Nghề Sát Thủ có bộ hình riêng: 3 vũ khí, 10 chiêu, 16 nút cây Trấn Phái, dấu 🌙 tàng hình và dấu "?" trên quái (trăng liềm, bóng mũ trùm, khói chàm; chưa nối vào game) (Heather, S96-05)
+- Sát Thủ có hiệu ứng chiêu hệ Ám mạnh dần từ cấp 10 tới 50 (vệt trăng, khói chàm, bóng mũ trùm không tai) và huy hiệu dòng Ám; chưa nối vào game (Heather, K-251231-558)
+- Chơi nhóm với Sát Thủ (bản thử `?cls2`): bạn tàng hình và quái mất dấu hiện đúng trên máy các bạn; phòng có Sát Thủ chỉ bắt đầu khi mọi máy đã có bản mới, máy cũ không bị sập ván (K-251231-575).
+- Sát Thủ ẩn thân: bé mờ một nửa kèm vòng đếm 3 giây và dấu 🌙 trên màn hình, quái mất dấu hiện dấu "?" trên đầu; tạo bé Sát Thủ không còn làm ván lỗi (K-251231-576).
+
+- Hệ Ám cho Sát Thủ (cơ chế, chưa gán hệ cho quái nên chưa thấy trong ván): Ám mạnh hơn Sét, yếu trước Sinh Vật; bắn ra là hết tàng hình ngay kể cả bắn trượt; quái mất mục tiêu vì bé ẩn có cờ để hiện dấu "?" (K-251231-573).
+- Nghề Sát Thủ (cơ chế, chưa có giao diện): tàng hình 3 giây khiến quái bỏ đuổi và đứng yên, lướt ra sau lưng quái, đòn hiểm gấp 2,5 lần khi đánh từ sau lưng hoặc lúc đang ẩn (K-251231-569).
+- Nền cho nghề Sát Thủ (bản thử, bật bằng `?cls2`): thêm nghề vào dữ liệu, bản lưu lên bản 4, máy báo cờ `cls2` khi vào phòng; chưa có chiêu và tàng hình.
+- Sát Thủ (bản thử `?cls2`) có 10 chiêu × 3 vũ khí (Song Đoản Đao, Phi Tiêu Bóng, Móng Vuốt Bóng) và bộ đồ Bóng Đêm Sao (10 đồ + 3 vũ khí); chiêu Hóa Bóng, tàng hình, kéo quái, lướt sau lưng chờ phần mô phỏng của Hank (K-251231-571).
+- Hình nghề Sát Thủ (nam, nữ) với bộ Bóng Đêm Sao: mũ trùm tai nhọn, áo choàng khói điểm sao, Song Đoản Đao, Phi Tiêu Bóng, Móng Vuốt Bóng; đủ dáng đứng, chạy, đánh, trúng đòn (tan khói bóng), ngã, lên cấp; chưa bật trong game (Dom, K-251231-551)
+- Icon riêng cho 12 món bộ Bóng Đêm Sao (mũ trùm không tai, áo, đai, quần, bao tay móng bạc, giày, dây chuyền, nhẫn, áo choàng, Song Đoản Đao, Phi Tiêu, Móng Vuốt) trong túi đồ; không giống icon món nào khác (Dom, K-251231-577)
+- Cây Trấn Phái vòng tròn 16 nút cho Sát Thủ (bản thử, dữ liệu và vị trí nút; chưa hiện trong Sách vì Lối riêng của nghề chưa có).
+- Sách của Sát Thủ nay hiện tab Trấn Phái với cây vòng tròn 16 nút (không có Lối), vũ khí mặc định Kiếm khi chưa cầm gì (Will, K-251231-582).
+
+- Hộ vệ bớt "bất tử": nhận sát thương ×0,5 thay vì ×0,25 (đo thật thấy 0,25 quá trâu); vùng Thành Cổ Hộ vệ vẫn nhận nhiều, cần theo dõi (K-621).
+- Hộ vệ bền và mạnh hơn khi chơi thật: nhận ít sát thương hơn nhiều, đánh mạnh hơn một chút nên ít ngã và qua màn nhanh ngang các nghề khác (K-608).
+
+- Ba nghề khác nhau rõ hơn: Hộ vệ vẫn trâu nhất (giáp, thủ, hồi máu), Xạ thủ chạy nhanh, đánh nhanh, đạn bay nhanh nhất; Pháp sư máu và thủ yếu nhất nhưng phép mạnh nhất (K-251231-587).
+- Sửa 3 bài kiểm tự động lỗi thời (không đổi game): chơi chung LAN theo hệ chiêu mới, chữ nổi hệ nhận đúng số mới, nút ▶ Chơi sáng khi tên điền sẵn (K-546).
+
 ## [0.9.5] · 2026-12-31
+- Chơi nhóm: đang trong ván thì Balo, đổi chiêu, vũ khí và Trấn Phái bị khoá 🔒 (cả chủ phòng), đồ không còn tự mặc giữa ván; một mình vẫn đổi được (Charlie, K-251230-545)
 
 ## [0.9.4] · 2026-12-30
 

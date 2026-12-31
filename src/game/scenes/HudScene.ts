@@ -9,7 +9,7 @@ import { GEAR_LIGHTS } from '../view/gearLights';
 import Phaser from 'phaser';
 import { pendingRitual } from '@/domain/character/skills';
 import { talentLaneOf, talentPendingRitual, talentQuestsFor, talentTreeOf } from '@/domain/character/talents';
-import { attackPopupInfo, kitIconFrame, HOVER_MS, hideSkillPopup, hideSkillPopupGrace, lockedPopupInfo, showSkillPopup, skillPopupInfo, type PopupInfo } from '@/app/skillPopupApi';
+import { ATK_FRAME, attackPopupInfo, kitIconFrame, HOVER_MS, hideSkillPopup, hideSkillPopupGrace, lockedPopupInfo, showSkillPopup, skillPopupInfo, type PopupInfo } from '@/app/skillPopupApi';
 import type { App } from '@/app/App';
 import { expToNext } from '@/domain/character/progression';
 import { Tile } from '@/sim/grid';
@@ -28,6 +28,7 @@ import { actLabel, hintText } from '@/domain/input/controlHint';
 import { onSafeAreaChange, safeArea } from '@/app/safeArea';
 import { getPotionPick, setPotionPick } from '@/app/potionPick';
 import { frameSource } from '../assets/AssetLoader';
+import { domIcon } from '@/assets/iconFrames';
 import { BUFFS, BUFF_IDS, type BuffId } from '@/sim/buffs';
 import { BUFF_LABEL, buffTexKey, ensureBuffTextures } from '../view/buffIcons';
 import { roleMarkOf } from '../view/roleMark';
@@ -150,6 +151,8 @@ export class HudScene extends Phaser.Scene {
   private buffImgs = new Map<BuffId, Phaser.GameObjects.Image>();
   private buffDom: HTMLElement | null = null;
   private roleDom: HTMLElement | null = null;
+  private stealthDom: HTMLElement | null = null;
+  private anchorCache: { key: string; c: { x: number; y: number } } | null = null;
   /** Gợi ý tìm đường: 0 tắt · 1 nhắc mục tiêu · 2 đánh dấu bản đồ · 3 mũi tên chỉ hướng (Input 18.3). Giữ qua các màn. */
   private hintLevel = 1;
   /** Khung mục tiêu mở hết (null = mặc định theo cỡ màn: màn nhỏ thu 1 dòng). Giữ qua các màn. */
@@ -375,6 +378,8 @@ export class HudScene extends Phaser.Scene {
     this.buffDom = null;
     this.roleDom?.remove();
     this.roleDom = null;
+    this.stealthDom?.remove();
+    this.stealthDom = null;
     this.buffImgs = new Map();
     this.buffGfx = this.add.graphics().setDepth(4);
     ensureBuffTextures(this);
@@ -456,6 +461,8 @@ export class HudScene extends Phaser.Scene {
       this.buffDom = null;
       this.roleDom?.remove();
       this.roleDom = null;
+      this.stealthDom?.remove();
+      this.stealthDom = null;
       offSa();
       this.game.events.off(LAYOUT_EVENT, onLayout);
       this.scale.off(Phaser.Scale.Events.RESIZE, onScale);
@@ -475,8 +482,8 @@ export class HudScene extends Phaser.Scene {
     // 0.7.7: cột trái căn giữa x=66 (chân dung → nhãn Lv gối mép vòng → chip ⚡ riêng); cột phải căn lề x=118, hàng cuối (vàng · lá · chip ⚡) cùng trục y=122.
     st(this.add.circle(66, 60, 32, 0x1c2045).setStrokeStyle(4, 0x2f6bff));
     const me = this.app.character;
-    const psrc = me ? frameSource(this, 'icons_portraits', portraitFrame(me.classId, me.gender)) : null;
-    if (psrc) st(this.add.image(66, 58, psrc.key, psrc.frame).setDisplaySize(54, 54));
+    const psrc = me ? this.portraitSrc(me.classId, me.gender) : null;
+    if (psrc) st(this.fitPortrait(this.add.image(66, 58, psrc.key, psrc.frame), psrc.head, 54));
     this.lvChip = st(this.add.rectangle(66, 92, 54, 18, 0x14122b, 0.95).setStrokeStyle(2, 0x2f6bff)).setInteractive({ useHandCursor: true }).on('pointerdown', () => !this.touchOn && this.app.openBag());
     this.levelText = st(this.text(66, 92, 13, '#FFFFFF', true).setOrigin(0.5));
     this.powerChip = st(this.add.rectangle(66, 122, 76, 20, 0x14122b, 0.95).setStrokeStyle(2, 0xffd23f, 0.8)).setInteractive({ useHandCursor: true }).on('pointerdown', () => !this.touchOn && this.app.openBag());
@@ -653,11 +660,11 @@ export class HudScene extends Phaser.Scene {
       const pulse = down && !calm ? 0.55 + 0.45 * Math.abs(Math.sin(this.time.now / 250)) : 1;
       g.fillStyle(0x14122b, 0.72).fillRoundedRect(c.x, c.y, c.w, c.h, 8 * u);
       g.lineStyle((down ? 3 : 2) * u, col, (wait || gone ? 0.35 : 0.9) * pulse).strokeRoundedRect(c.x, c.y, c.w, c.h, 8 * u);
-      const src = prof ? frameSource(this, 'icons_portraits', portraitFrame(prof.cls, prof.g)) : null;
+      const src = prof ? this.portraitSrc(prof.cls, prof.g) : null;
       const dim = wait ? 0.35 : gone ? 0.4 : 1;
       if (src) {
         const pic = (t.pic[i] ??= this.add.image(0, 0, src.key, src.frame));
-        pic.setVisible(true).setDisplaySize(c.w - 12 * u, c.w - 12 * u).setPosition(c.x + c.w / 2, c.y + c.w / 2 - 3 * u).setAlpha(dim);
+        this.fitPortrait(pic.setVisible(true), src.head, c.w - 12 * u).setPosition(c.x + c.w / 2, c.y + c.w / 2 - 3 * u).setAlpha(dim);
       }
       t.glyph[i]!.setText(CLASS_GLYPH[prof?.cls ?? ''] ?? '').setPosition(c.x + c.w - 8 * u, c.y + 8 * u).setFontSize(12 * u).setAlpha(dim);
       t.flag[i]!.setText(wait ? '⏳' : gone ? '📡' : down ? '💤' : '').setPosition(c.x + c.w / 2, c.y + c.h / 2 - 3 * u).setFontSize(22 * u);
@@ -716,9 +723,9 @@ export class HudScene extends Phaser.Scene {
         if (o.state !== 'down') g.fillStyle(frac > 0.5 ? 0x3fe07f : frac > 0.25 ? COLORS.gold : COLORS.danger).fillRoundedRect(bx, y0 + 10, Math.max(2, bw * frac), 9, 3);
         const prof = this.maze.party!.info.profiles[seat];
         // IN-05: chân dung nghề (không còn 🛡/🔮); chưa có atlas thì giữ glyph cũ.
-        const src = prof ? frameSource(this, 'icons_portraits', portraitFrame(prof.cls, prof.g)) : null;
+        const src = prof ? this.portraitSrc(prof.cls, prof.g) : null;
         if (src) {
-          const pic = (this.teamPics[i] ??= this.add.image(0, 0, src.key, src.frame).setDisplaySize(24, 24));
+          const pic = (this.teamPics[i] ??= this.fitPortrait(this.add.image(0, 0, src.key, src.frame), src.head, 24));
           pic.setPosition(x + 17, y0 + 14).setAlpha(o.removed ? 0.4 : 1);
           t.glyph[i]!.setText('');
         } else t.glyph[i]!.setText(CLASS_GLYPH[prof?.cls ?? ''] ?? '🙂').setPosition(x + 17, y0 + 15).setAlpha(o.removed ? 0.4 : 1);
@@ -852,6 +859,7 @@ export class HudScene extends Phaser.Scene {
   /** IN-32: chạm khung nhân vật → bảng nhân vật; ván tạm dừng khi bảng mở, đóng thì tiếp tục + áp chiêu vừa đổi. */
   openCharPanel(form = false) {
     if (charPanel.isOpen() || this.bigMap || this.app.store.get().screen !== 'playing') return;
+    if (this.app.inGroup) return this.app.toast('🔒', 'warn'); // chơi nhóm: không đổi kit giữa ván (K-545)
     this.app.bus.emit('pause', undefined);
     charPanel.open(() => {
       this.app.bus.emit('resume', undefined);
@@ -1070,6 +1078,21 @@ export class HudScene extends Phaser.Scene {
       host,
     );
     this.touchUi.setOptions({ size: st.touchSize ?? 'M', opacity: st.touchOpacity ?? 0.85, lefty: !!st.touchLefty, haptics: st.haptics ?? true });
+  }
+
+  /** Chân dung nghề: atlas icons_portraits; Sát Thủ chưa có khung ở đó → đầu lấy từ atlas Dom `assassin_<m|f>` (cùng cách Icon của UI, K-596). */
+  private portraitSrc(cls: string, g: string): { key: string; frame: string; head: boolean } | null {
+    const p = frameSource(this, 'icons_portraits', portraitFrame(cls, g));
+    if (p) return { ...p, head: false };
+    const a = cls === 'assassin' ? frameSource(this, `assassin_${g === 'f' || g === 'female' ? 'f' : 'm'}`, 'idle_down/00') : null;
+    return a ? { ...a, head: true } : null;
+  }
+
+  /** Vừa chân dung vào ô vuông `size`; khung thân đầy đủ (Sát Thủ) thì cắt vuông phần đầu + vai. */
+  private fitPortrait(pic: Phaser.GameObjects.Image, head: boolean, size: number) {
+    if (!head) return pic.setDisplaySize(size, size);
+    const f = pic.frame; // khung đã cắt viền trống: toạ độ cắt tính trong khung gốc (realWidth × realHeight), nội dung bắt đầu ở (f.x, f.y)
+    return pic.setCrop(f.x, f.y, f.cutWidth, f.cutWidth).setOrigin((f.x + f.cutWidth / 2) / f.realWidth, (f.y + f.cutWidth / 2) / f.realHeight).setScale(size / f.cutWidth);
   }
 
   private iconFrame(id: string): SlotView['icon'] {
@@ -1365,9 +1388,8 @@ export class HudScene extends Phaser.Scene {
       this.roleDom = null;
       return;
     }
-    const top = [...document.querySelectorAll<HTMLElement>('.tb-top')].filter((e) => !e.hidden && e.offsetWidth > 0).map((e) => e.getBoundingClientRect());
     const size = 46; // CSS px (≥ 44)
-    const c = top.length ? { x: (Math.min(...top.map((r) => r.left)) + Math.max(...top.map((r) => r.right))) / 2, y: Math.max(...top.map((r) => r.bottom)) + 6 } : { x: this.toCss(this.cx, 0).x, y: this.toCss(0, this.T).y };
+    const c = this.markAnchor();
     if (!this.roleDom) {
       this.roleDom = document.createElement('div');
       this.roleDom.dataset['testid'] = 'role-mark';
@@ -1379,6 +1401,41 @@ export class HudScene extends Phaser.Scene {
     el.setAttribute('aria-label', `Việc của bạn: ${m.label}`);
     if (el.textContent !== m.icon) el.textContent = m.icon;
     el.style.cssText = `position:fixed;pointer-events:none;z-index:5;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(20,18,43,.82);border:3px solid #2de2ff;font-size:${Math.round(size * 0.56)}px;line-height:1;left:${c.x - size / 2}px;top:${c.y}px;width:${size}px;height:${size}px`;
+  }
+
+  /** Điểm đặt dấu vai / dấu 🌙 (CSS px) dưới hàng `.tb-top`; chỉ đọc DOM lại khi kích thước màn đổi (K-590 L7: không truy vấn DOM mỗi khung hình). */
+  private markAnchor(): { x: number; y: number } {
+    const key = `${window.innerWidth}x${window.innerHeight}`;
+    if (this.anchorCache?.key === key) return this.anchorCache.c;
+    const top = [...document.querySelectorAll<HTMLElement>('.tb-top')].filter((e) => !e.hidden && e.offsetWidth > 0).map((e) => e.getBoundingClientRect());
+    const c = top.length ? { x: (Math.min(...top.map((r) => r.left)) + Math.max(...top.map((r) => r.right))) / 2, y: Math.max(...top.map((r) => r.bottom)) + 6 } : { x: this.toCss(this.cx, 0).x, y: this.toCss(0, this.T).y };
+    if (top.length) this.anchorCache = { key, c };
+    return c;
+  }
+
+  /**
+   * 0.9.6 US-096-12: dấu 🌙 khi bé máy này đang ẩn (Hóa Bóng / Màn Đêm). Một đĩa 46 px, chỉ icon, không số, không hoạt ảnh, không nhận chạm;
+   * đứng dưới hàng `.tb-top` giữa khe trên (lệch phải khi đang có dấu vai). Icon = khung `mark_stealth` (atlas icons_skills).
+   */
+  private updateStealthMark(w: MazeScene['world']) {
+    const h = w.heroes[this.maze.mySeat];
+    if (!h || !(h.stealthUntil > w.time || h.veilUntil > w.time) || h.state === 'down') {
+      this.stealthDom?.remove();
+      this.stealthDom = null;
+      return;
+    }
+    const size = 46; // CSS px (≥ 44)
+    const c = this.markAnchor();
+    const x = c.x - size / 2 + (this.roleDom ? size + 8 : 0);
+    if (!this.stealthDom) {
+      this.stealthDom = document.createElement('div');
+      this.stealthDom.dataset['testid'] = 'stealth-mark';
+      this.stealthDom.setAttribute('role', 'img');
+      this.stealthDom.setAttribute('aria-label', 'Đang ẩn');
+      this.stealthDom.append(domIcon('icons_skills', 'mark_stealth', Math.round(size * 0.78))); // khung `mark_stealth` của Dom (atlas icons_skills)
+      document.body.append(this.stealthDom);
+    }
+    this.stealthDom.style.cssText = `position:fixed;pointer-events:none;z-index:5;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(27,31,59,.88);border:3px solid #b9a7ff;font-size:${Math.round(size * 0.56)}px;line-height:1;left:${x}px;top:${c.y}px;width:${size}px;height:${size}px`;
   }
 
   /** US-VIS-05: 🏮 + giây còn lại khi đèn lồng sáng; ngay sau chữ đồng hồ (màn không có đồng hồ: đứng chỗ đồng hồ). */
@@ -1411,8 +1468,8 @@ export class HudScene extends Phaser.Scene {
     const g = this.cdGfx.clear();
     const now = this.maze.world.time;
     const tv = this.touchUi;
-    if (tv) tv.setSlot('J', { label: jLabel[h.weapon] ?? 'Đánh', icon: tv ? this.iconFrame(`atk_${h.weapon}`) : null, cd: 0, dim: false, locked: false });
-    this.setSlotIcon(this.skillJ, `atk_${h.weapon}`);
+    if (tv) tv.setSlot('J', { label: jLabel[h.weapon] ?? 'Đánh', icon: tv ? this.iconFrame(ATK_FRAME[h.weapon] ?? `atk_${h.weapon}`) : null, cd: 0, dim: false, locked: false });
+    this.setSlotIcon(this.skillJ, ATK_FRAME[h.weapon] ?? `atk_${h.weapon}`);
     const slots: [Phaser.GameObjects.Container, 'K' | 'L' | 'SPACE', string][] = [
       [this.skillK, 'K', 'Cấp 3'],
       [this.skillL, 'L', 'Cấp 40'],
@@ -1424,9 +1481,27 @@ export class HudScene extends Phaser.Scene {
       const next = kitNextLevel(this.app.content, ch.classId, ch.level);
       for (const s of slots) s[2] = next ? `Cấp ${next}` : '—';
     }
+    // US-096-6 (AC-096-6-7): chỉ khi cờ `elements` bật; hệ lấy từ CHIÊU, hệ số do sim (`elementMul`, chỉ đọc). Quái đang nhắm = quái gần nhất trong ±60° hướng nhìn và ≤ 360 px (Jarvis duyệt cách hiểu "đang nhắm"; như ngắm hỗ trợ).
+    const w = this.maze.world;
+    let aim: (typeof w.enemies)[number] | null = null;
+    if (w.elements) {
+      let bd = Infinity;
+      for (const e of w.enemies) {
+        if (!e.targetable) continue;
+        const dx = e.pos.x - h.pos.x;
+        const dy = e.pos.y - h.pos.y;
+        const d = Math.hypot(dx, dy);
+        if (d < 1 || d > 360 || (dx * h.facing.x + dy * h.facing.y) / d < 0.5 || d >= bd) continue;
+        bd = d;
+        aim = e;
+      }
+    }
     for (const [slot, key, locked] of slots) {
       const sk = h.skills[key];
       const label = slot.list[2] as Phaser.GameObjects.Text;
+      const advT = slot.getData('adv') as Phaser.GameObjects.Text;
+      const adv: -1 | 0 | 1 = sk && aim ? (Math.sign(w.elementMul(sk.element, aim) - 1) as -1 | 0 | 1) : 0;
+      advT.setText(adv > 0 ? '▲' : adv < 0 ? '▽' : '');
       if (!sk) {
         this.setSlotIcon(slot, null);
         slot.setAlpha(key === 'K' ? 0.45 : 0.3);
@@ -1440,10 +1515,10 @@ export class HudScene extends Phaser.Scene {
       const iconId = sk.variantOf && !frameSource(this, 'icons_skills', sk.id) ? sk.variantOf : kitIconFrame(sk, (f) => !!frameSource(this, 'icons_skills', f)); // biến thể có icon riêng → dùng, thiếu → icon gốc
       this.setSlotIcon(slot, iconId);
       const left = Math.max(0, (h.cooldownUntil[key] ?? 0) - now);
-      slot.setAlpha(h.mana < h.skillCost(sk) ? 0.6 : 1);
+      slot.setAlpha(adv < 0 ? 0.5 : h.mana < h.skillCost(sk) ? 0.6 : 1);
       if (left > 0) label.setData('want', null).setText(`${(left / 1000).toFixed(1)}s`);
       else this.fitLabel(label, sk.name.split(' ·')[0]!, ` · ${h.skillCost(sk)}`);
-      tv?.setSlot(key, { label: left > 0 ? `${(left / 1000).toFixed(1)}s` : sk.name.split(' ·')[0]!, icon: tv ? this.iconFrame(iconId) : null, cd: left > 0 ? left / Math.max(1, h.skillCooldown(sk)) : 0, dim: h.mana < h.skillCost(sk), locked: false });
+      tv?.setSlot(key, { label: left > 0 ? `${(left / 1000).toFixed(1)}s` : sk.name.split(' ·')[0]!, icon: tv ? this.iconFrame(iconId) : null, cd: left > 0 ? left / Math.max(1, h.skillCooldown(sk)) : 0, dim: h.mana < h.skillCost(sk), locked: false, adv });
       if (left > 0 && !this.touchOn) g.fillStyle(0x000000, 0.55).slice(slot.x, slot.y, 30, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (left / Math.max(1, h.skillCooldown(sk)))).fillPath();
     }
   }
@@ -1468,7 +1543,9 @@ export class HudScene extends Phaser.Scene {
     const bg = frame ? this.add.image(0, 0, frame.key, frame.frame).setDisplaySize(64, 64) : this.add.circle(0, 0, 30, 0x1c2045);
     const k = this.text(0, -4, 24, '#FFFFFF', true).setText(key).setOrigin(0.5);
     const l = this.text(0, 40, 12, '#C9C6E0').setText(label).setOrigin(0.5);
-    const c = this.add.container(x, y, [bg, k, l]);
+    const adv = this.text(-24, -26, 16, '#FFD23F', true).setOrigin(0.5); // US-096-6: ▲ / ▽ (khắc hệ quái đang nhắm)
+    const c = this.add.container(x, y, [bg, k, l, adv]);
+    c.setData('adv', adv);
     c.setAlpha(enabled ? 1 : 0.45);
     // Máy tính: rê chuột lên ô chiêu ~0,4 s → pop-up mô tả (DES-SKILL-01); rời chuột → ẩn ngay.
     const skey = key === '␣' ? 'SPACE' : (key as 'J' | 'K' | 'L');
@@ -1859,6 +1936,7 @@ export class HudScene extends Phaser.Scene {
     this.updateLantern();
     this.updateBuffRow(w);
     this.updateRoleMark(w);
+    this.updateStealthMark(w);
     this.updateBossBar();
 
     const near = h.state !== 'down' ? w.nearbyInteractable() : null;

@@ -38,7 +38,7 @@ async function create(page: Page, name = 'Kem') {
 
 for (const v of SIZES) {
   test.describe(`UI top10 · ${v.w}x${v.h}`, () => {
-    test('#8 đăng ký: thẻ nghề có hình, không đoạn hướng dẫn, nút ≥ 44, không cuộn; nút Bắt đầu vô hiệu kiểu chung', async ({ browser }) => {
+    test('#8 đăng ký: thẻ nghề có hình, không đoạn hướng dẫn, nút ≥ 44, không cuộn; nút ▶ Chơi bật khi tên điền sẵn, vô hiệu kiểu chung khi tên rỗng', async ({ browser }) => {
       const { ctx, page } = await phone(browser, v, { tutorialSeen: SEEN_BUT_MOVE, coachDone: ['*'] });
       await page.goto('/?res=1');
       await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible();
@@ -49,6 +49,11 @@ for (const v of SIZES) {
       await expect(page.locator('.lobby-reg')).not.toContainText('Nhập tên của bạn rồi bấm');
       for (const c of await cards.all()) expect((await c.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       const start = page.getByTestId('start');
+      // DR-04-05-SPEC (PD-561): tên điền sẵn → ▶ Chơi sáng; chỉ mờ khi busy hoặc tên có vấn đề (K-251231-546, BUG-K530-01).
+      await expect(page.getByTestId('register-name')).not.toHaveValue('');
+      await expect(start).toBeEnabled();
+      expect(Number(await start.evaluate((el) => getComputedStyle(el).opacity))).toBeGreaterThan(0.41);
+      await page.getByTestId('register-name').fill('');
       await expect(start).toBeDisabled();
       expect(Number(await start.evaluate((el) => getComputedStyle(el).opacity))).toBeLessThanOrEqual(0.41);
       const sc = await noScroll(page);

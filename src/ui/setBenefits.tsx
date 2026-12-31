@@ -15,18 +15,24 @@ function effectLabel(app: App, e: Record<string, unknown>, mult: number, fallbac
   return `${STAT_ICON[stat] ?? name} ${num}`;
 }
 
+/** Màu nấc; bộ có hệ trong setTiers.colorByElement (Bóng Đêm Sao = Ám, K-251231-611) dùng màu của hệ. */
+export function tierColor(app: App, tier: string, setId?: string): string | undefined {
+  const el = setId ? app.content.sets.get(setId)?.element : undefined;
+  return (el && app.content.setTiers.colorByElement?.[el]?.[tier]) || app.content.setTiers.tiers[tier]?.color;
+}
+
 /** Dấu nấc: biểu tượng khác hình cho từng nấc (không chỉ dựa vào màu) + màu viền; tên nấc chỉ ở title/aria. */
-export function SetTierMark({ app, tier, testid }: { app: App; tier: string | undefined; testid?: string }) {
+export function SetTierMark({ app, tier, setId, testid }: { app: App; tier: string | undefined; setId?: string; testid?: string }) {
   const t = tier ? app.content.setTiers.tiers[tier] : undefined;
   if (!t) return null;
   return (
-    <i class="stm" data-testid={testid ?? 'set-tier-mark'} data-tier={tier} title={t.name} aria-label={t.name} role="img" style={{ '--tc': t.color }}>{t.icon}</i>
+    <i class="stm" data-testid={testid ?? 'set-tier-mark'} data-tier={tier} title={t.name} aria-label={t.name} role="img" style={{ '--tc': tierColor(app, tier!, setId) }}>{t.icon}</i>
   );
 }
 
 /** Chip bộ: [biểu tượng nấc cao nhất đang bật] n/12 (+ 6 chấm mốc nếu `dots`). */
 export function SetChip({ app, s, dots }: { app: App; s: SetStatus | null; dots?: boolean }) {
-  const mark = s?.color ? <SetTierMark app={app} tier={s.color} testid={`set-chip-mark-${s.setId}`} /> : <i class="stm none" aria-hidden="true">◇</i>;
+  const mark = s?.color ? <SetTierMark app={app} tier={s.color} setId={s.setId} testid={`set-chip-mark-${s.setId}`} /> : <i class="stm none" aria-hidden="true">◇</i>;
   return (
     <span class="stc" data-testid={s ? `set-chip-${s.setId}` : 'set-chip-none'} data-tier={s?.color ?? ''} data-n={s?.pieces ?? 0}>
       {mark}
@@ -34,7 +40,7 @@ export function SetChip({ app, s, dots }: { app: App; s: SetStatus | null; dots?
       {dots && s && (
         <span class="std" aria-hidden="true">
           {app.content.setTiers.display.alwaysShowMilestones.map((k) => (
-            <u key={k} class={s.active.includes(k) ? 'on' : ''} style={s.tiers?.[k] ? { '--tc': app.content.setTiers.tiers[s.tiers[k]!]?.color } : undefined} />
+            <u key={k} class={s.active.includes(k) ? 'on' : ''} style={s.tiers?.[k] ? { '--tc': tierColor(app, s.tiers[k]!, s.setId) } : undefined} />
           ))}
         </span>
       )}
@@ -53,7 +59,7 @@ export function SetBenefits({ app, sets }: { app: App; sets: SetStatus[] }) {
         return (
           <section key={s.setId} class="sb-set" data-testid={`set-benefit-${s.setId}`} data-color={s.color ?? ''}>
             <h4>⭐ {s.name} {table.tiered ? <SetChip app={app} s={s} /> : <b>{s.pieces}/{table.bonuses.reduce((m, b) => Math.max(m, b.pieces), 0)}</b>}
-              {tier && <i class="sb-chip" data-testid={`sb-color-${s.setId}`} style={{ '--sb-color': tier.color }}>{tier.name}</i>}
+              {tier && <i class="sb-chip" data-testid={`sb-color-${s.setId}`} style={{ '--sb-color': tierColor(app, s.color!, s.setId) }}>{tier.name}</i>}
               {table.tiered && <em class="sb-next" data-testid={`sb-next-${s.setId}`}>{s.next ? `mốc kế ${s.next}` : '✅'}</em>}
             </h4>
             {table.bonuses.map((b) => {
@@ -62,7 +68,7 @@ export function SetBenefits({ app, sets }: { app: App; sets: SetStatus[] }) {
                 <p key={b.pieces} class={`sb-row${on ? ' on' : ''}`} data-testid={`sb-${s.setId}-${b.pieces}`} data-on={on ? '1' : '0'} data-tier={on ? (b.tier ?? '') : ''}>
                   <i aria-hidden="true">{on ? '✅' : '🔒'}</i>
                   <b>{b.pieces}</b>
-                  {on && <SetTierMark app={app} tier={b.tier} testid={`sb-mark-${s.setId}-${b.pieces}`} />}
+                  {on && <SetTierMark app={app} tier={b.tier} setId={s.setId} testid={`sb-mark-${s.setId}-${b.pieces}`} />}
                   <span>{b.effects.map((e, i) => <span key={i} class="sb-eff">{effectLabel(app, e as Record<string, unknown>, s.multiplier, b.text)}</span>)}</span>
                   {b.needSlot && <small class="sb-need" data-testid={`sb-need-${s.setId}-${b.pieces}`}>cần ô mới</small>}
                 </p>

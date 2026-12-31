@@ -62,5 +62,13 @@
       {"pieces": 4, "text": "Vành nhật thực: +8% tấn công, +8% phòng thủ", "effects": [{"stat": "atk", "kind": "pct", "value": 0.08}, {"stat": "def", "kind": "pct", "value": 0.08}]},
       {"pieces": 6, "text": "Bình minh trọn vẹn: +10% HP, +10% tấn công, +10% phòng thủ", "effects": [{"stat": "hp", "kind": "pct", "value": 0.1}, {"stat": "atk", "kind": "pct", "value": 0.1}, {"stat": "def", "kind": "pct", "value": 0.1}]}
     ]
+  },
+  {
+    "id": "shadow_star", "name": "Bóng Đêm Sao", "classAffinity": "assassin", "element": "am", "slots": ["helmet", "armor", "belt", "pants", "gloves", "boots", "necklace", "ring", "ring2", "cloak", "weapon"],
+    "bonuses": [
+      {"pieces": 2, "text": "Chân nhẹ như bóng", "effects": [{"stat": "speed", "kind": "pct", "value": 0.04}]},
+      {"pieces": 4, "text": "Đòn đau hơn", "effects": [{"stat": "atk", "kind": "pct", "value": 0.06}]},
+      {"pieces": 6, "text": "Giảm tiêu hao chiêu, chiêu Ám mạnh hơn", "effects": [{"stat": "skillCost", "kind": "pct", "value": -0.05}, {"stat": "elementDamage", "kind": "pct", "value": 0.08}]}
+    ]
   }
 ]

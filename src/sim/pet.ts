@@ -82,7 +82,7 @@ export class Pet {
         this.stateUntil = now + 400;
         this.face(e.pos.x - this.pos.x, e.pos.y - this.pos.y);
         w.emit({ type: 'petBeam', fromX: this.pos.x, fromY: this.pos.y, toX: e.pos.x, toY: e.pos.y });
-        w.hitEnemy(e, Math.max(1, Math.round(h.atk * 0.25)), this.pos, 60, 30, { seat: this.ownerSeat, noCrit: true });
+        w.hitEnemy(e, Math.max(1, Math.round(h.atk * 0.25)), this.pos, 60, 30, { seat: this.ownerSeat, noCrit: true, shadow: true, noKit: true }); // đòn pet coi như bóng: không đòn hiểm, không phá ẩn chủ
       }
     }
   }

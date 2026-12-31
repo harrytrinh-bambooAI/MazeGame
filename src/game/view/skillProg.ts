@@ -3,7 +3,7 @@
 import type { SkillFxConfig } from '@/content/skillFxSchemas';
 
 /** `kit_<nghề>_<hệ>_<mốc>` (+ vũ khí biến thể, + `_hit`); `_counter` / `_wrap` / `_bind` không khớp (không phải chiêu chính). */
-export const KIT_FX_RE = /^kit_(?:guardian|mage|ranger)_(kim|tho|lua|bang|set|gio|thucvat)_(10|20|30|40|50)(?:_(?:hammer|scepter|gun|crossbow|beam_cannon)(?:_v1)?)?(_hit)?$/;
+export const KIT_FX_RE = /^kit_(?:guardian|mage|ranger|assassin)_(kim|tho|lua|bang|set|gio|thucvat|am)_(10|20|30|40|50)(?:_(?:hammer|scepter|gun|crossbow|beam_cannon|shuriken|claw)(?:_v1)?)?(_hit)?$/;
 
 export function kitFxOf(id: string): { element: string; level: number } | null {
   const m = KIT_FX_RE.exec(id);

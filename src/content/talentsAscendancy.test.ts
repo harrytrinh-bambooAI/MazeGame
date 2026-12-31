@@ -4,7 +4,8 @@ import { buildContent, getContent, RAW_CONTENT } from '@/content';
 import { EFFECT_PARAMS, TalentsSchema } from '@/content/talentSchemas';
 
 const content = getContent();
-const trees = content.talents.trees;
+// 3 nghề cũ (0.9.5); cây Sát Thủ (0.9.6) kiểm ở talentsAssassin.test.ts.
+const trees = content.talents.trees.filter((t) => t.classId !== 'assassin');
 
 const nodesOf = (classId: string) => trees.find((t) => t.classId === classId)!.branches.flatMap((b) => b.nodes);
 /** Nút người chơi mua được (bỏ T0 và tầng tự mở của Lối). */

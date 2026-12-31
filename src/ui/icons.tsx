@@ -3,6 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { iconFrames as frames, iconStyle, loadIconFrames, onIconsLoaded } from '@/assets/iconFrames';
 import type { Content, RarityId } from '@/content';
 import type { ItemRecord } from '@/domain/records';
+import { AtlasSprite } from './atlasSprite';
 
 export function Icon({ atlas, frame, size = 40, title }: { atlas: string; frame: string; size?: number; title?: string }) {
   const [, force] = useState(0);
@@ -13,6 +14,17 @@ export function Icon({ atlas, frame, size = 40, title }: { atlas: string; frame:
   }, []);
   const f = frames.get(`${atlas}/${frame}`);
   const px = `${size}px`;
+  // K-596: icons_portraits chưa có khung Sát Thủ → lấy đầu từ atlas assassin_m/f (Dom), không để ô trống / hình nghề khác
+  if (!f && atlas === 'icons_portraits' && frame.startsWith('assassin_')) {
+    const g = frame.endsWith('female') || frame.endsWith('_f') ? 'f' : 'm';
+    return (
+      <span class="icon" title={title} style={{ width: px, height: px, position: 'relative', overflow: 'hidden', display: 'inline-block', borderRadius: '50%' }}>
+        <span style={{ position: 'absolute', left: `${-1.033 * size}px`, top: `${-0.417 * size}px` }}>
+          <AtlasSprite group={`assassin_${g}`} names={['idle_down']} size={Math.round(size * 3)} />
+        </span>
+      </span>
+    );
+  }
   if (!f) return <span class="icon ph" style={{ width: px, height: px }} title={title} />;
   return <span class="icon" title={title} style={{ width: px, height: px, ...iconStyle(f, size) }} />;
 }

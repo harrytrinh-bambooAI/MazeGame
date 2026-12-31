@@ -188,7 +188,7 @@ function ItemLine({ app, item, onPick, selected, extra }: { app: App; item: Read
         {land && extra && <span class="meta-row">{extra}</span>}
       </span>
       {!land && extra}
-      {SET_TIER_LIVE && item.setId && <span class="il-setmark"><SetTierMark app={app} tier={setTierOfRarity(app.content, item.rarity)} testid="item-set-mark" /></span>}
+      {SET_TIER_LIVE && item.setId && <span class="il-setmark"><SetTierMark app={app} tier={setTierOfRarity(app.content, item.rarity)} setId={item.setId} testid="item-set-mark" /></span>}
     </button>
   );
 }
@@ -506,7 +506,7 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
                     <i class="lv" aria-hidden="true" data-testid="bag-item-lv">{it.level}</i>
                     {(() => { const d = powerDelta(app, view, it); return d && <i class={`pw ${d}`} data-testid="bag-item-power" data-delta={d} aria-hidden="true"><Icon atlas="icons_ui" frame={POWER_MARK[d]} size={16} /></i>; })()}
                     {it.level > c.level && <i class="lk" aria-hidden="true"><Icon atlas="icons_ui" frame="lock" size={14} /></i>}
-                    {SET_TIER_LIVE && it.setId && <span class="il-setmark tile"><SetTierMark app={app} tier={setTierOfRarity(app.content, it.rarity)} testid="item-set-mark" /></span>}
+                    {SET_TIER_LIVE && it.setId && <span class="il-setmark tile"><SetTierMark app={app} tier={setTierOfRarity(app.content, it.rarity)} setId={it.setId} testid="item-set-mark" /></span>}
                   </button>
                 );
               })}

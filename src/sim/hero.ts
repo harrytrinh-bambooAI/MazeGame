@@ -8,8 +8,8 @@ import type { Facing4 } from './types';
 import type { BuffId } from './buffs';
 
 export type HeroState = 'idle' | 'run' | 'attack' | 'cast' | 'hurt' | 'block' | 'down';
-export type HeroWeapon = 'sword' | 'hammer' | 'bow' | 'crossbow' | 'gun' | 'wand' | 'scepter' | 'beam_cannon';
-export const RANGED_WEAPONS: readonly HeroWeapon[] = ['bow', 'crossbow', 'gun', 'wand', 'scepter', 'beam_cannon'];
+export type HeroWeapon = 'sword' | 'hammer' | 'bow' | 'crossbow' | 'gun' | 'wand' | 'scepter' | 'beam_cannon' | 'dagger' | 'shuriken' | 'claw';
+export const RANGED_WEAPONS: readonly HeroWeapon[] = ['bow', 'crossbow', 'gun', 'wand', 'scepter', 'beam_cannon', 'shuriken'];
 
 export class Hero {
   pos: Vec;
@@ -43,6 +43,13 @@ export class Hero {
   castDone = false;
   /** Cờ castRefund: mana đã trừ + hồi chiêu cũ của lần tung đang chờ thả; bị ngắt trước khi thả thì trả lại. */
   castUndo: { key: SkillDef['key']; mana: number; cd: number } | null = null;
+  /** Bóng Đánh Theo / Phân Thân Bóng (S96-10): các nhát bóng chờ tới giờ; rỗng với nghề cũ. Bóng không phải thực thể. */
+  /** Song Đoản Đao: giờ các nhát còn lại của một lần đánh; Móng Vuốt: số đòn liên tiếp (xé vùng mỗi `rendEvery` đòn). Nghề cũ: rỗng / 0. */
+  extraHits: number[] = [];
+  clawStreak = 0;
+  /** Bóng Đánh Theo: hạn của bóng (t0 + durationMs; 0 = không có). Chỉ snapshot `sdu` khi > time. */
+  shadowUntil = 0;
+  shadowJobs: { at: number; ox: number; oy: number; fromHero: boolean; rank: number; rangePx: number; radius: number; dmg: number; fx: string }[] = [];
   /** Khiên Sao đang bật tới thời điểm này. */
   starShieldUntil = 0;
   starShieldArcDeg = 170;
@@ -61,6 +68,8 @@ export class Hero {
   // --- Trang bị chiến đấu (chỉ số phụ + hiệu ứng 6 món bộ nghề), đặt qua applyGear — đã kẹp trần.
   /** Hệ số sát thương đạn (1 + rangedDamage). */
   rangedMul = 1;
+  /** Hệ số sát thương chiêu hệ Ám (1 + elementDamage, kẹp rangedDamageCap); PD-652. */
+  elementMul = 1;
   /** Hệ số mana kỹ năng (1 + skillCost, ≥ 1 − skillCostCap). */
   costMul = 1;
   /** Hệ số hồi chiêu kỹ năng (1 − cdr, cdr ≤ cdrCap). */
@@ -83,6 +92,13 @@ export class Hero {
   /** Chí mạng: tỉ lệ (0 = không roll RNG) và hệ số sát thương. */
   critRate = 0;
   critMul = 1;
+  /** 0.9.6 Sát Thủ: tàng hình tới world.time này (0 = không; nghề cũ luôn 0); đòn hiểm ×`backstabMul` (0 = không có); `veilUntil` > time = đang trong vùng Màn Đêm (ẩn riêng, không hết khi đánh/trúng; đòn hiểm chỉ từ sau lưng). */
+  stealthUntil = 0;
+  veilUntil = 0;
+  backstabMul = 0;
+  /** K-590 nút vũ khí Sát Thủ: tốc đạn đánh thường +`projSpeed`, nảy thêm `bounceAdd` (chỉ phi tiêu có nảy). Nghề cũ: 0. */
+  projSpeed = 0;
+  bounceAdd = 0;
   /** Hồi máu: tỉ lệ HP tối đa mỗi giây; phần lẻ cộng dồn tới khi đủ 1 máu. */
   hpRegenPct = 0;
   hpRegenAcc = 0;
@@ -90,6 +106,12 @@ export class Hero {
   kitPierce = false;
   /** Hệ số sát thương đòn thường cận chiến (nội tại Hộ vệ). */
   basicMul = 1;
+  /** K-251231-587: bản sắc nghề (tốc đánh, tốc đạn, nhân sát thương); 1 = không đổi. */
+  kitAtkSpeed = 1;
+  kitProjSpeed = 1;
+  kitDmgMul = 1;
+  /** K-251231-608: nhân sát thương nhận vào (bản sắc Hộ vệ). */
+  kitDmgTaken = 1;
   /** Giảm hồi chiêu của nghề (cộng với đồ, tổng kẹp ở combat.gear.cdrCap) và phần từ đồ gần nhất. */
   kitCdr = 0;
   gearCdr = 0;
@@ -155,6 +177,7 @@ export class Hero {
     const caps = this.cfg.gear;
     const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Number.isFinite(v) ? v : 0));
     this.rangedMul = 1 + clamp(g.rangedDamage, -0.5, caps.rangedDamageCap);
+    this.elementMul = 1 + clamp(g.elementDamage ?? 0, 0, caps.rangedDamageCap);
     this.costMul = 1 + clamp(g.skillCost, -caps.skillCostCap, 1);
     this.gearCdr = clamp(g.cdr, 0, caps.cdrCap);
     // kitCdr = 0 (cờ tắt): 1 − min(cap, 0 + đồ) = 1 − đồ, giống hệt cũ.
@@ -178,6 +201,13 @@ export class Hero {
     this.hpRegenPct = k.hpRegenPct;
     this.kitPierce = k.pierce;
     this.basicMul = k.basicMul;
+    this.backstabMul = k.backstabMul ?? 0;
+    this.projSpeed = k.projSpeed ?? 0;
+    this.bounceAdd = k.bounceAdd ?? 0;
+    this.kitAtkSpeed = k.atkSpeed ?? 1;
+    this.kitProjSpeed = k.projSpeedMul ?? 1;
+    this.kitDmgMul = k.dmgMul ?? 1;
+    this.kitDmgTaken = k.dmgTakenMul ?? 1;
     this.kitCdr = k.cdr;
     this.manaRegenBase = k.manaRegen;
     this.applyGear(this.gearCur);

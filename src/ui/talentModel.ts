@@ -60,6 +60,12 @@ type Flags = Readonly<Record<string, true>>;
 export function talentModel(content: Content, c: { classId: ClassId; level: number; flags: Flags }, viewLane?: string | null): LoiView | null {
   if (!talentLive(content)) return null;
   const tree = talentTreeOf(content, c.classId);
+  // Nghề chưa có Lối trong engines.json (Sát Thủ, PD-648): mọi nhánh thường, không có laneId → chỉ dựng khung cho cây vòng tròn (không có thẻ Lối / tầng).
+  if (tree && !tree.branches.some((b) => b.laneId)) {
+    const sp = talentSpend(content, tree, talentOwned(content, c.classId, c.flags), c.level, c.flags);
+    const left = content.talents.budget - sp.spent;
+    return { laneId: '', chosen: true, lanes: [], key: c.classId, name: '', desc: '', el: 'kim', eng: 'TICH', stars: 0, tiers: [], spent: sp.spent, free: Math.max(0, left), later: 0 };
+  }
   const chosenId = talentLaneOf(content, c.classId, c.flags);
   const laneId = viewLane && tree?.branches.some((b) => b.laneId === viewLane) ? viewLane! : chosenId;
   const lane = content.engines.lanes.find((l) => l.id === laneId);
@@ -113,6 +119,10 @@ export interface RingNode {
   branchId: string;
   branchLabel: string;
   weapon?: string;
+  /** Khung icon riêng trong atlas icons_skills (Sát Thủ: `atk_<vũ khí>` / `tp_assassin_<id>`); vắng = icon chung. */
+  frame?: string;
+  /** Tên vũ khí hiển thị riêng của nghề (Sát Thủ), vắng = tên theo loại vũ khí. */
+  weaponName?: string;
   laneId?: string;
   /** Màu hệ: kim / set / tv / tho… (DÒNG theo Lối, HỆ CHIÊU theo nhánh), `vk` VŨ KHÍ, `ht` HỖ TRỢ. */
   el: string;
@@ -143,6 +153,13 @@ export interface RingView {
   otherLane?: { laneId: string; name: string };
 }
 
+/** Sát Thủ dùng 3 loại vũ khí sẵn có của sim (dagger / shuriken / claw, TECH v1.01), vẽ và gọi tên theo Song Đoản Đao / Phi Tiêu Bóng / Móng Vuốt Bóng. */
+const ASSASSIN_WEAPON: Record<string, { frame: string; name: string }> = {
+  dagger: { frame: 'atk_twin_dagger', name: 'Song Đoản Đao' },
+  shuriken: { frame: 'atk_shadow_star', name: 'Phi Tiêu Bóng' },
+  claw: { frame: 'atk_shadow_claw', name: 'Móng Vuốt Bóng' },
+};
+
 const GAIN = [{ level: 10, n: 2 }, { level: 20, n: 3 }, { level: 30, n: 3 }, { level: 40, n: 4 }];
 
 /** Cờ TALENT_LIVE tắt / nghề không có cây vòng tròn (`dir`) → null (dùng giao diện cũ hoặc ẩn tab). */
@@ -152,7 +169,8 @@ export function ringModel(content: Content, c: { classId: ClassId; level: number
   if (!tree || !tree.branches.some((b) => b.dir)) return null;
   const laneId = talentLaneOf(content, c.classId, c.flags);
   const lane = content.engines.lanes.find((l) => l.id === laneId);
-  if (!lane) return null;
+  // Nhánh không có laneId (Sát Thủ, PD-648) thì không có Lối: vẫn dựng cây, laneId / laneName rỗng, không có nút Đổi Lối.
+  if (!lane && tree.branches.some((b) => b.laneId)) return null;
   const owned = talentOwned(content, c.classId, c.flags);
   const sp = talentSpend(content, tree, owned, c.level, c.flags);
   const nodes: RingNode[] = tree.branches.flatMap((b) => {
@@ -179,6 +197,11 @@ export function ringModel(content: Content, c: { classId: ClassId; level: number
       };
       if (b.weapon) node.weapon = b.weapon;
       if (b.laneId) node.laneId = b.laneId;
+      if (c.classId === 'assassin') {
+        const w = b.dir === 'V' && b.weapon ? ASSASSIN_WEAPON[b.weapon] : undefined;
+        node.frame = w ? w.frame : `tp_assassin_${n.id.replace('.', '_')}`;
+        if (w) node.weaponName = w.name;
+      }
       const req = n.requires.find((r) => !r.endsWith('.t0'));
       if (req) node.req = req;
       const by = ex.find((x) => owned.has(x));
@@ -205,8 +228,8 @@ export function ringModel(content: Content, c: { classId: ClassId; level: number
     free: Math.max(0, Math.min(sp.left, unowned)),
     total,
     groups: GAIN,
-    laneId: lane.id,
-    laneName: lane.name,
+    laneId: lane?.id ?? '',
+    laneName: lane?.name ?? '',
     ...(otherLane ? { otherLane: { laneId: otherLane.id, name: otherLane.name } } : {}),
   };
 }

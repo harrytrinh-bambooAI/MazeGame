@@ -38,6 +38,7 @@ export interface FeelHost {
   bossView: () => BossView | null;
   heroView: () => HeroView;
   mySeat: () => number;
+  clsOf: (seat: number) => string | undefined;
   toast: (text: string) => void;
 }
 
@@ -98,6 +99,7 @@ export class CombatFeel {
         fx.debris(ev.x, ev.y, this.debrisColor(), j.particles.hit);
         const v = this.h.enemyView(ev.uid);
         v?.flash(now, j.flashMs);
+        if (mine && ev.backstab) fx.backstabStar(ev.x, ev.y - 30); // đòn hiểm: sao vàng khung fx_weapons.backstab_star (K-251231-640); không chữ "giết", không máu
         if (v && !this.h.reduceMotion()) {
           const dx = ev.x - actor.pos.x;
           const dy = ev.y - actor.pos.y;
@@ -109,10 +111,11 @@ export class CombatFeel {
       }
       case 'bossHit':
         if (mine) this.onMyHit(now, ev.killed);
+        if (mine && ev.backstab) fx.backstabStar(ev.x + 34, ev.y - 40); // đòn hiểm lên boss (cờ từ sim, đi qua mạng trong `ev`)
         fx.debris(ev.x, ev.y - 20, this.debrisColor(), j.particles.hit);
         return false;
       case 'enemyDefeated':
-        fx.killBurst(ev.x, ev.y, 0x9bff3c, j.particles.kill);
+        fx.killBurst(ev.x, ev.y, 0x9bff3c, j.particles.kill, this.h.clsOf(ev.seat ?? this.h.mySeat()) === 'assassin' ? 'am' : undefined);
         this.dodge.cancelNear(ev.x, ev.y);
         return false;
       case 'telegraph':

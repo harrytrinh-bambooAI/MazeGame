@@ -162,7 +162,7 @@ export function talentLaneTier(content: Content, classId: ClassId, laneId: strin
 
 /**
  * Hiệu lực nút VŨ KHÍ (chỉ khi cầm đúng loại vũ khí của nhánh) và HỖ TRỢ (E2-4, K-535 M1): tổng `delta` (|δ| ≤ `cap`) của từng khoá `effect.param` trên mọi nút đã có.
- * Nhánh DÒNG (sim, `lanes.ts`) và HỆ CHIÊU (chiêu phụ) không tính ở đây. Cờ TALENT_LIVE tắt / không cờ → rỗng. Thuần, không sửa dữ liệu.
+ * Nhánh DÒNG có Lối (sim, `lanes.ts`; Sát Thủ không có Lối thì tính ở đây) và HỆ CHIÊU (chiêu phụ) không tính ở đây. Cờ TALENT_LIVE tắt / không cờ → rỗng. Thuần, không sửa dữ liệu.
  */
 export function talentEffectsOf(content: Content, classId: ClassId, flags: Flags | undefined, weapon?: string): Record<string, number> {
   const out: Record<string, number> = {};
@@ -170,7 +170,7 @@ export function talentEffectsOf(content: Content, classId: ClassId, flags: Flags
   if (!tree || !flags) return out;
   const owned = talentOwned(content, classId, flags);
   for (const b of tree.branches) {
-    if ((b.dir !== 'V' && b.dir !== 'H') || (b.dir === 'V' && b.weapon !== weapon)) continue;
+    if (b.dir === 'L' && !b.laneId) { /* nhánh Dòng không Lối (Sát Thủ, PD-648): nút có tác dụng trực tiếp (K-585 M9) */ } else if ((b.dir !== 'V' && b.dir !== 'H') || (b.dir === 'V' && b.weapon !== weapon)) continue;
     for (const n of b.nodes) {
       if (!n.effect || !owned.has(n.id) || n.tier > talentMaxTier(content)) continue;
       out[n.effect.param] = (out[n.effect.param] ?? 0) + Math.sign(n.effect.delta) * Math.min(Math.abs(n.effect.delta), n.effect.cap);

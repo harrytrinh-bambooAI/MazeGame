@@ -62,7 +62,7 @@ export interface NetSnap {
 
 const HERO_STATES: HeroState[] = ['idle', 'run', 'attack', 'cast', 'hurt', 'block', 'down'];
 const ENEMY_STATES: EnemyState[] = ['idle', 'chase', 'telegraph', 'attack', 'recover', 'hurt', 'dead', 'return', 'transform'];
-const WEAPONS = ['sword', 'hammer', 'bow', 'gun', 'wand', 'scepter', 'crossbow', 'beam_cannon'] as const;
+const WEAPONS = ['sword', 'hammer', 'bow', 'gun', 'wand', 'scepter', 'crossbow', 'beam_cannon', 'dagger', 'shuriken', 'claw'] as const; // chỉ thêm cuối: chỉ số cũ giữ nguyên
 const F4 = ['down', 'side', 'up'] as const;
 const TRAP_PHASE = ['hidden', 'warn', 'active', 'retract'] as const;
 const PET_STATES = ['follow', 'alert', 'beam'] as const;
@@ -186,7 +186,7 @@ function diffRec(prev: Rec | undefined, cur: Rec): Rec | null {
   return out;
 }
 
-function heroRec(h: Hero): Rec {
+function heroRec(h: Hero, time: number): Rec {
   return {
     x: qi(h.pos.x),
     y: qi(h.pos.y),
@@ -218,6 +218,10 @@ function heroRec(h: Hero): Rec {
     cp: [qi(h.checkpoint.x), qi(h.checkpoint.y)],
     // K-393: hạn vật bổ trợ theo thứ tự BUFF_IDS — chỉ khi cờ `buffDrops` (cờ tắt: bản ghi y như cũ).
     ...(h.buffLive ? { bf: BUFF_IDS.map((id) => q2(h.buffUntil[id] ?? 0)) } : {}),
+    // S96-13: Sát Thủ — hạn ẩn thân + hạn Màn Đêm; CHỈ khi còn hạn (> time; K-590 L3, nghề cũ: bản ghi y như 0.9.5). Hết hạn gửi [0,0] một lần (xem build).
+    ...(h.stealthUntil > time || h.veilUntil > time ? { st: [q2(h.stealthUntil), q2(h.veilUntil)] } : {}),
+    // K-602 (TECH §8.2): hạn bóng Bóng Đánh Theo, CHỈ khi còn hạn; hết hạn gửi 0 một lần (xem build). Máy cũ bỏ qua khoá lạ.
+    ...(h.shadowUntil > time ? { sdu: q2(h.shadowUntil) } : {}),
   };
 }
 
@@ -233,6 +237,8 @@ function enemyRec(e: Enemy): Rec {
     l: e.linkUid,
     t: e.transformed,
     a: e.aggro,
+    // S96-13: mất dấu mục tiêu (dấu "?"); CHỈ khi bật. Tắt gửi ls:false một lần (xem build).
+    ...(e.lostSight ? { ls: true } : {}),
   };
 }
 
@@ -307,7 +313,9 @@ export class NetEncoder {
     // Anh hùng / quái / pet: bản ghi theo trường, chỉ trường đổi.
     const h: Record<string, Rec> = {};
     for (const x of w.heroes) {
-      const cur = heroRec(x);
+      const cur = heroRec(x, w.time);
+      if (!cur['st'] && L.h.get(x.seat)?.['st']) cur['st'] = [0, 0];
+      if (!cur['sdu'] && L.h.get(x.seat)?.['sdu']) cur['sdu'] = 0;
       const d = full ? cur : diffRec(L.h.get(x.seat), cur);
       if (d) h[x.seat] = d;
       if (commit) L.h.set(x.seat, cur);
@@ -318,6 +326,7 @@ export class NetEncoder {
     for (let i = 0; i < w.enemies.length; i++) {
       const en = w.enemies[i]!;
       const cur = enemyRec(en);
+      if (!cur['ls'] && L.e.get(en.uid)?.['ls']) cur['ls'] = false;
       const prev = full ? undefined : L.e.get(en.uid);
       if (full && this.base?.e.get(en.uid) === JSON.stringify(cur)) continue; // còn nguyên như lúc dựng màn
       const d = diffRec(prev, cur);
@@ -623,6 +632,10 @@ export class NetMirror {
       hero.reviveBy = num(ra['rb'], -1);
       hero.removed = ra['rv'] === true;
       hero.helpCdUntil = num(ra['hc']);
+      const st = arr<number>(ra['st'], [0, 0]); // S96-13: thiếu/rác = không ẩn (máy cũ gửi ảnh không có `st`)
+      hero.stealthUntil = num(st[0]);
+      hero.veilUntil = num(st[1]);
+      hero.shadowUntil = num(ra['sdu']); // K-602: thiếu = không có bóng
       if (Array.isArray(ra['bf'])) {
         const bf = ra['bf'] as unknown[];
         hero.buffLive = true;
@@ -668,6 +681,7 @@ export class NetMirror {
       e.linkUid = num(ra['l'], -1);
       e.transformed = ra['t'] === true;
       e.aggro = ra['a'] === true;
+      e.lostSight = ra['ls'] === true;
     }
     // Pet
     for (const p of w.pets) {

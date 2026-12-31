@@ -186,6 +186,21 @@ export class FxView {
     });
   }
 
+  /** Dấu đòn hiểm Sát Thủ (K-251231-640): khung fx_weapons.backstab_star thay glyph chữ '★', nảy lên rồi mờ như số; giảm chuyển động: đứng yên rồi mờ. */
+  backstabStar(x: number, y: number) {
+    const key = 'fx_weapons.backstab_star.side';
+    if (!this.scene.anims.exists(key)) return;
+    const x0 = x, y0 = y - 40;
+    const s = this.scene.add.sprite(x0, y0, this.clipTexture(key), this.scene.anims.get(key).frames[0]!.frame.name).setOrigin(0.5).setDepth(DEPTH.fx + 1);
+    const k = 1 / RES;
+    const done = { targets: s, alpha: 0, delay: 560, duration: 260, onComplete: () => s.destroy() };
+    if (this.reduceMotion()) return void (s.setScale(k), this.scene.tweens.add(done));
+    s.setScale(0.6 * k);
+    this.scene.tweens.add({ targets: s, scale: k, duration: 90, ease: 'Back.out' });
+    this.scene.tweens.add({ targets: s, y: y0 - 34, duration: 200, ease: 'Quad.out', onComplete: () => this.scene.tweens.add({ targets: s, y: y0 - 14, duration: 320, ease: 'Bounce.out' }) });
+    this.scene.tweens.add(done);
+  }
+
   /** Số nảy đang bay (test). */
   get activeNumbers() {
     return this.numbers.filter((n) => n.active).length;
@@ -213,11 +228,13 @@ export class FxView {
   }
 
   /** Đợt 1A: hạ quái — nổ mảnh lớn + vòng sáng lan. */
-  killBurst(x: number, y: number, color: number, count: number) {
-    this.burst(x, y, color, count);
-    this.debris(x, y, 0xffffff, Math.round(count / 2));
+  killBurst(x: number, y: number, color: number, count: number, element?: string) {
+    const pal = element ? this.prog.cfg?.elements[element]?.palette : undefined; // US-096 AC-096-12-7: Sát Thủ hạ quái = đom đóm tím (palette hệ Ám)
+    const main = pal ? parseInt(pal[1]!.slice(1), 16) : color;
+    this.burst(x, y, main, count);
+    this.debris(x, y, pal ? parseInt(pal[2]!.slice(1), 16) : 0xffffff, Math.round(count / 2));
     const g = this.scene.add.graphics().setDepth(DEPTH.fx).setPosition(x, y - 24);
-    g.lineStyle(5, color, 0.9).strokeCircle(0, 0, 18);
+    g.lineStyle(5, main, 0.9).strokeCircle(0, 0, 18);
     this.scene.tweens.add({ targets: g, scale: 3, alpha: 0, duration: 320, ease: 'Quad.out', onComplete: () => g.destroy() });
   }
 
@@ -275,15 +292,15 @@ export class FxView {
       let s = this.shots.get(p.id);
       if (!s) {
         // IN-58/IN-60: đổi hình theo vũ khí ở lớp hình (tên fx trong combat.json giữ nguyên vì golden băm tên). Gậy 1 tay = light_orb;
-        // light_orb_big bán kính 14: Pháo = cannon_shot, Quyền trượng = scepter_orb (chiêu dùng light_orb_big bán kính 11 giữ nguyên); Nỏ = arrow → crossbow_bolt (đóng DQ-WV-04).
+        // light_orb_big bán kính 14: Pháo = cannon_shot, Quyền trượng = scepter_orb (chiêu dùng light_orb_big bán kính 11 giữ nguyên); Nỏ = arrow → crossbow_bolt (đóng DQ-WV-04); Phi Tiêu = arrow → shuriken_star (K-251231-632).
         const wp = weaponOf(p.ownerSeat);
-        const fx = p.fx === 'light_orb' ? 'wand_bolt' : p.fx === 'light_orb_big' && p.radius === 14 ? (wp === 'beam_cannon' ? 'cannon_shot' : 'scepter_orb') : p.fx === 'light_orb_big' && p.radius === 11 ? 'kit_mage_set_10' : p.fx === 'arrow' && wp === 'crossbow' ? 'crossbow_bolt' : p.fx;
+        const fx = p.fx === 'light_orb' ? 'wand_bolt' : p.fx === 'light_orb_big' && p.radius === 14 ? (wp === 'beam_cannon' ? 'cannon_shot' : 'scepter_orb') : p.fx === 'light_orb_big' && p.radius === 11 ? 'kit_mage_set_10' : p.fx === 'arrow' && wp === 'crossbow' ? 'crossbow_bolt' : p.fx === 'arrow' && wp === 'shuriken' ? 'shuriken_star' : p.fx;
         const atlas = ['fx_ranged', 'fx_magic', 'fx_skills', 'fx_skills_ranger', 'fx_weapons'].find((a) => this.scene.anims.exists(`${a}.${fx}.side`));
         // B-293: thiếu atlas (chưa tải xong / đã nhả khi đổi vùng) thì KHÔNG vẽ hình thay, khung sau thử lại tới khi có clip đúng.
         if (!atlas) continue;
         s = this.scene.add.sprite(0, 0, this.clipTexture(`${atlas}.${fx}.side`)).play(`${atlas}.${fx}.side`).setScale(1 / RES);
-        // Giảm chuyển động: đạn Nỏ/Pháo đứng ở khung 00.
-        if (this.reduceMotion() && (fx === 'crossbow_bolt' || fx === 'cannon_shot')) (s.anims.stop(), s.setFrame(this.scene.anims.get(`${atlas}.${fx}.side`).frames[0]!.frame));
+        // Giảm chuyển động: đạn Nỏ/Pháo/Phi Tiêu (K-251231-632, không xoay) đứng ở khung 00.
+        if (this.reduceMotion() && (fx === 'crossbow_bolt' || fx === 'cannon_shot' || fx === 'shuriken_star')) (s.anims.stop(), s.setFrame(this.scene.anims.get(`${atlas}.${fx}.side`).frames[0]!.frame));
         this.shots.set(p.id, s);
       }
       // Khung đạn neo theo bóng dưới đất (y=112), viên đạn ở y≈64 → xoay theo hướng bay và bù neo để TÂM đạn trùng điểm va chạm.

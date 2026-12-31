@@ -19,5 +19,12 @@
     "growth": { "hp": 9, "mana": 6, "atk": 2.4, "def": 0.9 },
     "baseSpeed": 200,
     "weapons": ["wand", "scepter"], "starterWeapon": "wand", "basicAttack": "light_orb"
+  },
+  {
+    "id": "assassin", "name": "Sát Thủ", "color": "#8676EA",
+    "baseStats": { "hp": 90, "mana": 55, "atk": 13, "def": 4 },
+    "growth": { "hp": 10, "mana": 3.5, "atk": 2.6, "def": 0.9 },
+    "baseSpeed": 225,
+    "weapons": ["dagger", "shuriken", "claw"], "starterWeapon": "dagger", "basicAttack": "slash"
   }
 ]
