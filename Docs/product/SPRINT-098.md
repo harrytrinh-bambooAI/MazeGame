@@ -1,5 +1,5 @@
 # SPRINT-098 · Phạm vi 0.9.8 (bản đồ phóng to, màn chào, bật T4 / Giáp, lỗi còn lại) và 0.9.9 (Người Gọi Thú)
-Phiên bản: v1.04 · 2026-12-31 · Mia (PO-1) · thẻ K-251231-816 (trước đó v1.03, K-251231-806; v1.02, K-251231-803; v1.01, K-251231-785 / 798)
+Phiên bản: v1.05 · 2026-12-31 · Mia (PO-1) · thẻ K-251231-820 (trước đó v1.04, K-251231-816; v1.03, K-251231-806; v1.02, K-251231-803; v1.01, K-251231-785 / 798)
 Nguồn (đọc 31/12, `origin/docs/us-093` @705ba0c8): `SPRINT-097.md` v1.05 (mẫu); `PO-DECISIONS.md` v1.88; `US-098-BAN-DO-LON.md` v1.00; `MAP-GUIDE-TEXT.md`; `Docs/design/MAP-FULL-098.md` v1.01, `SPLASH-098.md` v1.00, `T4-LAYOUT-098.md`; `GAMEPLAY-NEXT-PLAN.md` §3, §5, §7; `GAMEPLAY-NEXT-TECH.md`; `NGUONG-DO-NGHE-AN.md`; `.claude/queue.md` thẻ REL-0.9.8 và `.claude/DECISIONS.md` (tới 31/12 22:21).
 Tất cả là chốt TẠM. Không thêm tính năng: chỉ xếp việc Harry đã giao, việc trong PLAN và lỗi đã ghi thẻ. Cỡ và agent-ngày chỉ lấy từ Ben (`Docs/tech/EST-098-103.md` v1.00), chưa có thì ghi "chờ Ben". Lộ trình đủ sáu bản: mục 6.
 
@@ -50,6 +50,8 @@ PIC theo TEAM_ROSTER, Jarvis đổi người cùng vai được. Ước (S98-00 
 | S98-24 | Danh sách cờ mạng thứ hai `hello.x` (KT-1) | Dev BE | — | không | test: máy 0.9.6 nhận được `hello` khi có cờ `cls4`; `hello.f` ≤ 8 |
 | S98-25 | **Bảo vệ bản lưu (BL, PD-761, 762)**: máy chủ không nhận bản lưu số thấp hơn bản đang giữ; app gặp dữ liệu mới hơn thì không khôi phục bản sao cũ, không ghi, hiện 🔄. Làm đầu tiên trong nhóm code không chờ Harry | Dev BE · Justin; Dev FE; soát Ben | — | không | test đỏ rồi xanh: PUT bản lưu 4 lên bản 5 → `saved:false`, dữ liệu máy chủ không đổi; mở app với số bản lưu máy lớn hơn app và có bản sao cũ → dữ liệu không đổi, số không hạ; e2e nút 🔄 ≥ 44 px ở 667×375 |
 | S98-26 | Sửa lỗi đồng bộ khi máy chủ giữ bản mới hơn (PD-774, 775); làm cùng S98-25 | Dev FE; soát Ben | S98-25 | không | AC-BL-1..5 xanh, test đỏ trước khi sửa |
+| S98-27 | Chiêu nhập môn cấp 3 cho Sát Thủ, Dược Sĩ (PD-777) | Dev BE; soát Ben | — | không | AC-NM-1..6 xanh |
+| S98-28 | Áp số Dược Sĩ (PD-778), đo lại (K-815), đo và nếu cần chỉnh Móng Vuốt (PD-780) | Dev BE; Tester · Helen; BA · Kane | S98-27 | không | báo cáo đo ghi Đạt / Không đạt theo PD-661 cho từng vũ khí Dược Sĩ và Sát Thủ Rừng |
 | **E. Cổng 0.9.8** | | | | | |
 | S98-22 | Soát độc lập diff + demo PO rồi Harry | Ben, Mia | A..D, F | Harry xem khi tiện | 0 Cao chưa xử lý; golden n=1 xanh toàn bộ; `check-boundaries` sạch; `npm run build` sạch; test phần bị ảnh hưởng xanh; 0 hình tạm; tag + push, **không deploy** |
 
@@ -63,6 +65,16 @@ Việc A, B, D, F không chờ nhau. Khi H-55 chưa trả lời: chỉ S98-01, 0
 | AC-BL-3 | Hai nhân vật, đồng bộ cái đầu gặp bản mới hơn | Đồng bộ nền | Cái sau vẫn đồng bộ | vitest |
 | AC-BL-4 | Máy chưa có nhân vật; ID đang được máy khác dùng, bản máy chủ mới hơn | Nhập ID | Hiện 🔄, không «❓ ID chưa đúng», không tính lần sai, không tạo nhân vật; máy kia không bị đá (lần đồng bộ sau của nó vẫn được) | vitest relay + e2e |
 | AC-BL-5 | Mất mạng, sai ID, bị đá phiên | Như hiện nay | Hành vi và lời báo không đổi | test hiện có xanh |
+
+### AC của S98-27 (chiêu nhập môn, PD-777; số ở `BALANCE-NEW-CLASSES.md` mục 2)
+| Mã | Cho | Khi | Thì | Kiểm bằng |
+|---|---|---|---|---|
+| AC-NM-1 | Sát Thủ / Dược Sĩ cấp 1–2 | Mở màn chơi | Ô K trống (như 3 nghề cũ) | vitest |
+| AC-NM-2 | Cấp 3 đến 9, mọi vũ khí của nghề | Vào màn | Ô K có đúng chiêu nhập môn của nghề, tung được; L và Space trống | vitest 2 nghề × mọi vũ khí + e2e |
+| AC-NM-3 | Nhân vật Sát Thủ / Dược Sĩ cấp 3–9 tạo từ bản cũ, đang đứng ở `MQ01-03` | Mở ở bản mới, bấm K lên bia tập | Có chiêu ngay, không làm lại nhân vật; bước 1 đạt 1/1, nhiệm vụ đi tiếp | vitest từ bản lưu cũ cấp 3, 6, 9 |
+| AC-NM-4 | Đạt cấp 10 | Mở ô chiêu | Chiêu mốc 10 thay chiêu nhập môn; kho không còn bản nhập môn | vitest |
+| AC-NM-5 | 3 nghề cũ | So với trước | Không đổi số; golden n = 1 giữ từng bit | golden |
+| AC-NM-6 | Sát Thủ / Dược Sĩ từ cấp 3, nhiệm vụ chính từ `MQ01-01` | Đi tới `MQ01-04` | Không bước nào đứng | e2e |
 
 ## 3. Thẻ 0.9.9: Người Gọi Thú
 Phạm vi theo PLAN §3, §7: nghề Gọi Thú pha 1 (thú chớp), hệ Sinh Vật, 3 vũ khí, 10 chiêu, bộ đồ Bạn Thú Giáp, cây Trấn Phái; ẩn sau cờ riêng **`?cls4`** (PD-729); không có T4, Lối là thẻ sau (như PD-658). Pha 2 (thú đi theo, có máu) ở 1.1, sau 1.03 (PD-754). Ước của Ben (`EST-098-103.md`): 0.9.9 cả bản = Dev 25 (Gọi Thú 16,5 + vũ khí 2 + lõi đổi nghề và Tủ đồ 6,5) · Designer 9 · QC 11,5.
@@ -81,6 +93,7 @@ Phạm vi theo PLAN §3, §7: nghề Gọi Thú pha 1 (thú chớp), hệ Sinh V
 | S99-10 | US đổi nghề + Tủ đồ + Phòng Thử Chiêu (`US-100-DOI-NGHE.md`), có vũ khí khởi đầu PD-760 | BA · Celine | PD-756 | không | v1.01: Q-Mia đã đóng (PD-765..772); Mia + Ben duyệt **trước khi** S99-11 code |
 | S99-11 | Lõi đổi nghề + Tủ đồ, khoá sau `HERO_PICK_LIVE` (tắt); nâng bản lưu 5 → 6 **một lần**, chung với `beastmaster` | Dev BE | S99-10, nền Gọi Thú | không | cờ tắt giống 0.9.8; test bản lưu cũ; golden không đổi |
 | S99-12 | Bảng hệ cho 22 quái (PD-759), chỉ tài liệu | BA · Kane → Mia chốt, Ben soát | — | không | 22/22 quái có dòng hệ hoặc ghi "không hệ" kèm lý do; PD ghi bảng |
+| S99-13 | Sửa `US-099-GOI-THU.md`: thêm chiêu Gọi Sói · Nhập môn cấp 3 (PD-777, AC theo AC-NM-1..6); ghi 1 dòng trỏ PD-777 vào US-096, US-097 | BA · Celine | PD-777 | không | US lên phiên bản; AC-099-5-15 không còn chỉ tính mốc 10..50; Mia duyệt **trước khi** S99-08 code |
 
 ## 4. Mốc deploy mới và cổng kiểm thêm (PD-732)
 Harry 31/12: **chỉ deploy sau khi xong 1.0.3.** Live đứng ở 0.9.6. Thứ tự: 0.9.7 → 0.9.8 → 0.9.9 → 1.0.0 → 1.0.1 → 1.0.2 → 1.0.3 → deploy. Mỗi bản vẫn có tag, push và cổng riêng. Vì bé sẽ nhảy thẳng 0.9.6 → 1.0.3, trước lần deploy phải qua thêm (thẻ G, làm trên bản ứng viên 1.0.3):
@@ -128,6 +141,7 @@ Harry 31/12: **chỉ deploy sau khi xong 1.0.3.** Live đứng ở 0.9.6. Thứ 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.05 | 2026-12-31 | +S98-27, S98-28, S99-13, AC-NM-1..6 (PD-777..780) | Mia (PO-1), K-251231-820 |
 | v1.04 | 2026-12-31 | +S98-26 và AC-BL-1..5; cổng G8 theo PD-776 (PD-774..776) | Mia (PO-1), K-251231-816 |
 | v1.03 | 2026-12-31 | G15 chờ H-58 (PD-773); S99-10 trỏ US-100 v1.01 | Mia (PO-1), K-251231-806 |
 | v1.02 | 2026-12-31 | +thẻ S98-23..25, S99-10..12; cổng G4, G8 sửa, +G10..G15; mục 6 lộ trình; thú pha 2 ghi 1.1 (PD-755..764) | Mia (PO-1), K-251231-803 |

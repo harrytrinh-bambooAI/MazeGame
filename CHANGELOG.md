@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: chốt thêm chiêu nhập môn cấp 3 cho Sát Thủ, Dược Sĩ, Người Gọi Thú để bé không kẹt cốt truyện, chỉnh số Dược Sĩ và đo lại trước khi mở nghề; game chưa đổi (K-251231-820).
 - Tài liệu: chốt cách xử khi máy còn bản game cũ gặp bản lưu mới (vẫn vào chơi được, hiện 🔄, không màn mới) và quy tắc bản quay lui không làm mất tiến độ; game chưa đổi (K-251231-816).
 - Tài liệu: phát hiện bé Sát Thủ, Dược Sĩ chưa có chiêu nào trước cấp 10 (kẹt nhiệm vụ chính ở cấp 3), đề xuất thêm chiêu nhập môn và số mới cho Dược Sĩ; chờ duyệt, game chưa đổi (K-251231-814).
 - Tài liệu: chốt các câu còn mở của đổi nghề (US-100 v1.01): hình bé chỉ đổi khi bé tự bấm, quà đã nhận không mất, đang dở mê cung thì đi xong rồi mới đổi; game chưa đổi (K-251231-806).
