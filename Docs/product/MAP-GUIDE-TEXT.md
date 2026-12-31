@@ -1,5 +1,5 @@
 # Câu chữ màn bản đồ to và Cẩm nang đi map (MAP-GUIDE-TEXT)
-Phiên bản: v1.01 · 2026-12-31 · (PO) Mia · thẻ K-251231-781 (K-251231-770, 0.9.8) · trạng thái: câu chữ đã chốt của PO (PD-719), chưa áp vào src
+Phiên bản: v1.02 · 2026-12-31 · (PO) Mia · thẻ K-251231-785 (K-251231-770, 0.9.8) · trạng thái: câu chữ đã chốt của PO (PD-719, PD-728), chưa áp vào src
 
 Nguồn: `Docs/design/MAP-FULL-098.md` v1.00; dữ liệu và mã `origin/feat/duoc-si-097` b026a23b; bảng câu đang có ở `origin/feat/map-guide` (`src/domain/mapGuide.ts`).
 
@@ -66,7 +66,11 @@ Chỉ hiện mục nào map đang mở có thật. "Vật" = `kind` trong `world
 | Cửa khóa | Mở bằng chìa khóa van. | như trên; `mist_swamp` | 3 |
 | Cửa khóa | Mở bằng chìa khóa dây cót. | như trên; `gear_citadel` | 4 |
 | Cửa khóa | Mở bằng chìa khóa mặt trời. | như trên; `sun_moon_castle` | 5 |
-| Bẫy gai | Đợi gai thụt xuống rồi đi. | vật `spike` | 1–5 |
+| Bẫy gai | Đợi gai thụt xuống rồi đi. | vật `spike`, `regionId` = forest | 1 |
+| Bẫy đá | Đợi đá biến mất rồi đi. | vật `spike`, `crystal_mine` | 2 |
+| Cột bùn | Đợi cột bùn xẹp rồi đi. | vật `spike`, `mist_swamp` | 3 |
+| Máy dập | Đợi đầu dập nhấc lên rồi đi. | vật `spike`, `gear_citadel` | 4 |
+| Vạch sáng | Đợi vạch sáng tắt rồi đi. | vật `spike`, `sun_moon_castle` | 5 |
 | Rêu tối | Đi trên rêu sẽ chậm hơn. | vật `moss` (màn vẽ tay) | 1 |
 | Ban đêm | Trời tối, chỉ nhìn được gần. | `world.hasDayNight` | 1–5 |
 | Cửa pha lê | Giẫm hết công tắc thì cửa mở. | vật `cdoor`, `cswitch` | 2 |
@@ -157,5 +161,6 @@ Thử Luyện (`talentQuests.json`): bước khóa có `bossName` (Bọ Cạp Ph
 Hợp đồng (`quests.json`) không có truyện: giữ chữ gốc.
 
 ## Lịch sử
+- v1.02 · 2026-12-31 · dòng «Bẫy gai» tách theo vùng cho khớp hình (Bẫy đá, Cột bùn, Máy dập, Vạch sáng); rà các dòng Chú ý khác không thấy lệch; PD-728 · (PO) Mia · K-251231-785
 - v1.01 · 2026-12-31 · đưa lên repo; soát 22 quái và 5 boss theo dữ liệu b026a23b (9 câu sửa hoặc thêm, câu Gấu Rêu và Rồng chỉnh chữ); thêm Đòn đỏ, mục Chú ý 5 vùng, nhóm mở cổng, tên Lời Nhắn, câu khi trống, bước dễ lộ truyện · (PO) Mia · K-251231-781
 - v1.00 · 2026-12-27 · tạo mới: 22 quái + 5 boss, bảng id · câu cũ · câu mới · (PO) Mia · K-251227-191
