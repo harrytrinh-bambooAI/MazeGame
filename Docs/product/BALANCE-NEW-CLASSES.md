@@ -166,7 +166,7 @@ Nguồn: `origin/integrate/097-giap` @f168c8b8, đọc mã và dữ liệu, **kh
 | 19 | Xưởng rèn | `craft.ts:23-25`; `recipes.json` `byClass` | Công thức theo nghề đủ cho `assassin`, `alchemist` (vũ khí ra Đoản Đao / Bình Ném, như nghề cũ mỗi nghề một loại); công thức cố định ra đồ chung | Không | — | — |
 | 20 | Đổi lõi, chế Ấn | `craftCommands.ts:80`; `skillBookCommands.ts:123` | Món chung; Ấn gắn được vào chiêu mốc bậc 3 | Không | — | — |
 | 21 | Trao đổi giữa bé; mua lại | `tradeCommands.ts:130`; `itemCommands.ts:150` | Bé tự chọn món | Không | — | — |
-| 22 | Máy gacha điểm | (chưa có mã) | Không tìm thấy `gacha`, `capsule` | — | Rà khi làm | — |
+| 22 | Máy gacha điểm | (chưa có mã) | Không có mã gacha điểm (grep chỉ khớp hình khối `capsule` của 3D và một chú thích) | — | Rà khi làm | — |
 | — | Lệnh thử nghiệm (`dev.grant`, cheat) | `characterCommands.ts:74-86`; `cheatCommands.ts:89-102` | Không phải đường của người chơi | — | — | — |
 
 Quà mốc cấp (lên cấp) không trao món, chỉ mở chiêu (mục 1).
