@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: soát độc lập lần cuối nghề Dược Sĩ trước khi gộp (K-251231-713): 8 lỗi lần trước đã sửa xong, các nghề cũ chơi y như 0.9.6, gộp được vào 0.9.7; trước khi mở nghề cho bé cần chỉnh nút «Độc Chồng» (đang làm yếu vài chiêu khi dùng lẻ) và đổi 2 tên nút; game chưa đổi.
 - Tài liệu: chốt chữ nghề Dược Sĩ (K-251231-715): nút «Độc Gần» đổi thành «Độc Xa», «Phước Hồng» đổi thành «Vùng Hồi»; khi «Chơi tiếp» bị chặn vì có máy bản cũ thì hiện 🔒🔄; game chưa đổi.
 - Tài liệu: sửa yêu cầu nghề Dược Sĩ (bản 1.07, K-251231-712): bé được buff Chạy Nhanh trên máy khách chỉ trượt tối đa 6 px khi thả cần và không bị kéo lùi.
 - Tài liệu: sửa yêu cầu (bản 1.06) và bảng số (bản 1.05) nghề Dược Sĩ (K-251231-708): chùm bong bóng độc tỏa đúng 3 độ (mỗi viên cách nhau 0,75 độ), Dịch Bùng Phát nổ tối đa 3 lần mỗi lần dùng chiêu, Y dược màu hồng, Độc dược màu lime.

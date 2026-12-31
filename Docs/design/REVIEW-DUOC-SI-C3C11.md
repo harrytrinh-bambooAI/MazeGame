@@ -1,9 +1,33 @@
 # REVIEW-DUOC-SI-C3C11 · Soát độc lập C3..C9 + C11 nghề Dược Sĩ (S97-13, 14, 15, 18)
-Phiên bản: v1.00 · 2026-12-31 · (Tech Lead) Ben, TL-1 · thẻ K-251231-701
+Phiên bản: v1.01 · 2026-12-31 · (Tech Lead) Ben, TL-1 · thẻ K-251231-701, soát lại K-251231-713
 
 Nguồn: diff `eda601ba..106e7bcb` trên `origin/feat/duoc-si-097` (C3..C5 Hank: `e2e94b16`, `8e565b49`, `62b0d367`; C6..C9, R1, sửa `applyPoison`, C11, `follow`, `spreadDeg` 60 Justin: `1d914bb3`..`106e7bcb`; 39 tệp, +3260 / −61). Tiêu chí: `TECH-DUOC-SI-097.md` v1.04; `US-097-DUOC-SI.md` v1.04 (`cf31a7ab`); `DUOC-SI-SKILL-NUMBERS.md` v1.03 (`41d60575`); PD-666..673. Mọi `tệp:dòng` theo `106e7bcb`. Chỉ báo lỗi, không sửa mã. Không soát C10 (Will) và C12 (Charlie).
 
-## Kết luận: **Đạt có điều kiện**
+## Soát lại v1.01 (K-251231-713): **Đạt, P1–P7 và D-5 đã sửa xong**
+Soát `b3eb136e..885dd26e` và `ebdb6401` (Justin, K-707) ở đầu nhánh `ebdb6401`. Gộp được vào `release/0.9.7`; lệnh kiểm chung và phần còn thiếu ở `REVIEW-DUOC-SI-C10.md` v1.00. Phần từ "Kết luận v1.00" trở xuống giữ nguyên làm lịch sử, `tệp:dòng` ở đó theo `106e7bcb`.
+
+| # | Trạng thái | Đo lại đúng cảnh cũ (trước → sau) | Hoàn tác bản sửa thì test đỏ? |
+|---|---|---|---|
+| P1 `b3eb136e` | ✅ Đã sửa | Vạc, 10 quái sẵn 4 lớp: 26 → **3** lần nổ; quái chịu nhiều nhất 94 → 12,3 × ATK; cả đám 938 → 114 × ATK. Dạng a, c cũng 3 lần. Độc Tích Lớp vẫn nổ trên từng quái | ✅ 2 đỏ; gộp nhầm cả `chainMax` 1: 1 đỏ |
+| P2 `fb8cdcf6` (`cls3`) | ✅ Đã sửa | Ván kế: phòng Dược Sĩ + khách 0.9.6 → `null`. Lời mời: chặn cả hai chiều 🔄, và hỏi lại lúc bạn bấm ✔ | ✅ ván kế 2 đỏ; màn thắng không đưa cờ 1 đỏ; lời mời 4 đỏ; không hỏi lại 1 đỏ |
+| P2 `74bd83b7` (`cls2`) | ✅ Đã sửa | Sát Thủ theo cùng luật. **Tổ chỉ có 3 nghề cũ không đổi:** 1152 / 1152 tổ 2–3 bé (đủ kiểu máy cũ, mới, không cờ) ra đúng kết quả của mã `v0.9.6`, 0 tổ bị chặn | ✅ ván kế 1 đỏ; lời mời 1 đỏ |
+| P3 `b70ad169` | ✅ Đã sửa | Buff gắn ở host, qua ảnh thật. Trượt sau khi thả cần: RTT 80 ms 44,9 → **4,6 px**; 220 ms 81,0 → **4,6 px**. Dẫn host −26,1 → +13,9 và −25,6 → +32,2 px. Đạt AC-097-3-9 (≤ 6 px, dẫn không âm) | ✅ máy khách bỏ mức 3 đỏ; host gửi số cũ 4 đỏ |
+| P4 `21427f24` | ✅ Đã sửa | Chuyển quyền ở phút thứ 5, thêm độc, 1 bước: 601 → **0** nhịp, mất 5409 → 0 máu | ✅ 1 đỏ |
+| P5 `7903d0de` | ✅ Đã sửa | Hệ số thử 1,5 lên boss, Vạc mốc 10 / 20 / 30 / 50: 129 → 195, 129 → 195, 72 → 109, 115 → 173 (trước sửa: không đổi). Nghề cũ không bị ảnh hưởng: vùng của Sát Thủ không có `damageMul`, vùng của nghề khác không có hệ | ✅ 4 đỏ |
+| P6 `b44c3cc7` | ✅ Đã sửa | Hệ số thử 1,5: đòn nổ 506 → 758, nổ lan 506 → 758 (trước sửa: không đổi) | ✅ mỗi chỗ 1 đỏ |
+| P7 `44fa730f` | ✅ Đã sửa | Có ca sảnh khách thiếu cờ; bỏ phần so rng vô nghĩa | ✅ xoá `cls3ForParty` ở sảnh (`lobby.tsx:647`): 1 đỏ (trước: 0) |
+| D-5 `885dd26e` (Helen) | ✅ Đã sửa | Đòn thường và 4 chiêu Ống Phun: tỏa đúng **3,000°**, trúng 5 / 5 ở 2 ô và 3,9 ô | ✅ đòn thường 1 đỏ; chiêu 5 đỏ |
+| P8 | Giữ như v1.00 | Không sửa | — |
+| P9 | ✅ Đóng | US v1.06 ghi luật "ghế nhỏ nhất", khớp mã | — |
+| P10 | Còn mở | Thuộc C12 (Charlie, K-706), ngoài phạm vi lần này | — |
+
+**Mới, P11 · Thấp** · `src/sim/netSnapshot.ts:662`, `src/sim/hero.ts:284` · Sau P3, máy khách lên làm host giữ buff tốc độ dưới nguồn `net:speed`. Nếu bé nhận lại cùng loại bình trong lúc buff cũ chưa hết, hai nguồn cộng nhau, tốc độ lên tối đa +30 % thay vì +25 %, trong ≤ 6 s. Đọc mã, chưa đo. Đề xuất: chấp nhận, không cần sửa.
+
+Hai đột biến khác không bị bắt, không phải lỗi mã: bỏ hỏi `cls3` ở dòng vẽ 🔒 trên ghế (`lobby.tsx:302`, chỉ là hình, cửa bắt đầu vẫn chặn), và gọi `mods` theo từng viên ở `power_shot` (không đổi hành vi, vì chùm chỉ có viên giữa mang độc).
+
+Hiệu lực thật của P5 và P6 còn phụ thuộc cờ `elements` (chưa ván nào bật) và T2 ở `REVIEW-DUOC-SI-C10.md` (chơi chung mất hệ của chiêu).
+
+## Kết luận v1.00: **Đạt có điều kiện**
 Phần nền đúng: nghề cũ giữ 0.9.6 từng bit, thứ tự giáp / đỡ đòn, pet, trần +30 %, K-393, trần 6 lớp đều đúng và có test bắt được khi cố ý làm hỏng. **Chưa gộp vào `release/0.9.7`** cho đến khi sửa xong 3 lỗi Cao (P1, P2, P3) và P4; các lỗi này chỉ gặp khi bật `?cls3`. P5, P6, P7 sửa trước khi Helen đo S97-23 (đổi sát thương thì phải đo lại).
 
 ## Lệnh kiểm
@@ -77,4 +101,5 @@ Nguồn: diff và bốn tài liệu ở đầu tệp (đều 31/12); trước l�
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2026-12-31 | Soát lại 8 bản sửa K-707 và phần `cls2`: P1–P7, D-5 đã sửa, đo lại đúng cảnh cũ, 17 đột biến hoàn tác đều bị bắt; đóng P9; thêm P11 (Thấp); kết luận gộp được (K-251231-713) | (Tech Lead) Ben |
 | v1.00 | 2026-12-31 | Bản đầu: soát C3..C9 + C11 (39 tệp); 10 phát hiện (Cao 3 · Trung 4 · Thấp 3); 9 đột biến (8 bắt, 1 lọt); kết luận Đạt có điều kiện (K-251231-701) | (Tech Lead) Ben |
