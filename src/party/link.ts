@@ -88,6 +88,8 @@ interface Remote {
 }
 
 const HELD_STALE_MS = 400;
+/** K-839: gói trễ quá `HELD_STALE_MS` khi đang đỡ bạn → giữ nguyên tiến độ (không cộng) tối đa chừng này, rồi mới coi là đã nhả. */
+const REVIVE_WAIT_MS = 3000;
 
 export class HostLink implements LinkCommon {
   readonly role = 'host' as const;
@@ -344,6 +346,7 @@ export class HostLink implements LinkCommon {
         interact: r.interact,
         skill: r.skill,
         revive: fresh && r.revive,
+        ...(!fresh && r.revive && now - r.at <= REVIVE_WAIT_MS ? { reviveWait: true } : {}),
         help: r.help ? { ...r.help, healPct: this.sums[r.seat]?.potionPct ?? 0 } : null,
       };
       r.attack = r.interact = false;

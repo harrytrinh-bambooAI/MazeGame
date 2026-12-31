@@ -977,3 +977,115 @@ describe('US-PARTY-19 emote + Thẻ Đội qua PartyContext', () => {
     expect(worst).toBeLessThanOrEqual(2);
   });
 });
+
+describe('K-839 · gói phím tới trễ khi đang đỡ bạn dậy (giờ mô phỏng)', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+  const FRAME = 1000 / 60;
+
+  /** Ba bé đứng sát, bé 2 ngã. `lag(ms)` = đường gửi phím của máy khách chỗ 1 đứng `ms`, rồi dồn đủ gói, đúng thứ tự. */
+  async function fallen() {
+    const r = await rig(true);
+    for (let i = 0; i < 10; i++) await r.tick();
+    const w = r.hostWorld;
+    for (const h of w.heroes) {
+      h.pos = { x: w.heroes[0]!.pos.x + h.seat * 40, y: w.heroes[0]!.pos.y };
+      h.prev = { ...h.pos };
+    }
+    const kid = w.heroes[2]!;
+    kid.hp = 1;
+    w.damageHero(1e9, { x: 0, y: 0 }, 0, kid);
+    for (let i = 0; i < 30; i++) await r.tick();
+    const session = r.sessions[1]!;
+    const send = session.sendApp.bind(session);
+    const queue: Parameters<typeof send>[] = [];
+    let until = 0;
+    let drop = 0;
+    session.sendApp = (...a: Parameters<typeof send>) => {
+      if (a[0].k === 'in' && drop > 0) return drop-- > 0;
+      if (r.now.t < until) return queue.push(a) > 0;
+      while (queue.length) send(...queue.shift()!);
+      return send(...a);
+    };
+    const lag = (ms: number) => void (until = r.now.t + ms);
+    const lose = () => void (drop = 1);
+    return { r, w, kid, lag, lose };
+  }
+
+  /** Giữ đỡ tới khi bạn dậy (tối đa `max` ms); `at` = làm trễ / mất gói sau 0,5 s. Trả thời gian và lần tiến độ bị tụt. */
+  async function hold(f: Awaited<ReturnType<typeof fallen>>, who: 'host' | 'client', at: () => void, max = 8000) {
+    let lost = 0;
+    let prev = 0;
+    for (let n = 0; n * FRAME < max; n++) {
+      if (n === 30) at();
+      await f.r.tick(who === 'host' ? { host: { ...idle, revive: true }, clients: [{ ...idle }, null] } : { clients: [{ ...idle }, null], revive: [true, false] });
+      if (f.kid.state !== 'down') return { ms: Math.round((n + 1) * FRAME), lost: Math.round(lost) };
+      lost += Math.max(0, prev - f.kid.reviveMs);
+      prev = f.kid.reviveMs;
+    }
+    return { ms: Infinity, lost: Math.round(lost) };
+  }
+
+  it.each([0, 300, 500, 1000, 2000])('máy khách đỡ, gói trễ %i ms: không mất tiến độ đã đỡ', async (gap) => {
+    const f = await fallen();
+    const out = await hold(f, 'client', () => f.lag(gap));
+    console.log(`K839 khách trễ ${gap} ms → dậy sau ${out.ms} ms, mất ${out.lost} ms tiến độ`);
+    expect(out.lost).toBe(0);
+    expect(out.ms).toBeLessThan(1500 + gap + 200);
+  });
+
+  it('máy khách đỡ, mất 1 gói: không mất tiến độ', async () => {
+    const f = await fallen();
+    const out = await hold(f, 'client', f.lose);
+    expect(out.lost).toBe(0);
+    expect(out.ms).toBeLessThan(1700);
+  });
+
+  it.each([300, 500, 1000, 2000])('chủ phòng đỡ, gói máy khách trễ %i ms: không ảnh hưởng', async (gap) => {
+    const f = await fallen();
+    const out = await hold(f, 'host', () => f.lag(gap));
+    expect(out).toEqual({ ms: expect.any(Number), lost: 0 });
+    expect(out.ms).toBeLessThan(1700);
+  });
+
+  it('mạng khựng 0,6 s cứ mỗi giây (lỗi Helen gặp): bạn vẫn dậy', async () => {
+    const f = await fallen();
+    let n = 0;
+    let ms = Infinity;
+    for (; n * FRAME < 10_000; n++) {
+      if (n % 60 === 0) f.lag(600);
+      await f.r.tick({ clients: [{ ...idle }, null], revive: [true, false] });
+      if (f.kid.state !== 'down') {
+        ms = Math.round((n + 1) * FRAME);
+        break;
+      }
+    }
+    console.log(`K839 khựng 600 ms mỗi giây → dậy sau ${ms} ms`);
+    expect(ms).toBeLessThan(6000);
+  });
+
+  it('gói im hẳn khi đang đỡ: tiến độ đứng, bạn KHÔNG tự dậy; quá 3 s thì tính lại từ đầu; cần gạt vẫn dừng sau 400 ms', async () => {
+    const f = await fallen();
+    for (let i = 0; i < 30; i++) await f.r.tick({ clients: [{ ...idle }, null], revive: [true, false] });
+    f.lag(1e9);
+    for (let i = 0; i < 60; i++) await f.r.tick({ clients: [{ ...idle, mx: 1 }, null], revive: [true, false] });
+    const frozen = f.kid.reviveMs;
+    expect(f.kid.state).toBe('down');
+    expect(frozen).toBeGreaterThan(0);
+    expect(frozen).toBeLessThan(1000); // chỉ cộng trong 400 ms đầu
+    for (let i = 0; i < 60; i++) await f.r.tick();
+    expect(f.kid.reviveMs).toBe(frozen);
+    for (let i = 0; i < 120; i++) await f.r.tick();
+    expect(f.kid.state).toBe('down');
+    expect(f.kid.reviveMs).toBe(0);
+  });
+
+  it('nhả nút trong lúc gói trễ: gói tới thì bỏ tiến độ, bạn không dậy', async () => {
+    const f = await fallen();
+    for (let i = 0; i < 30; i++) await f.r.tick({ clients: [{ ...idle }, null], revive: [true, false] });
+    f.lag(1000);
+    for (let i = 0; i < 100; i++) await f.r.tick();
+    expect(f.kid.state).toBe('down');
+    expect(f.kid.reviveMs).toBe(0);
+  });
+});
