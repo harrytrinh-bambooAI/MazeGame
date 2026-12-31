@@ -67,8 +67,9 @@ export function KitVault({ app, c, inMaze, qty, initialPick }: { app: App; c: Ch
     void app.cmd('kit.setSlot', { slot, skillId: pick });
     setPick(null);
   };
+  // rows4: đếm trước khi lọc theo chiêu đang chọn, chạm chiêu không làm các ô nhảy chỗ (T4-LAYOUT-098 §2.2).
   return (
-    <div class="kit-vault" data-testid="kit-vault">
+    <div class={`kit-vault${vault.length >= 4 ? ' rows4' : ''}`} data-testid="kit-vault">
       <div class="kit-head">
       <div class="kit-slots" role="group" aria-label="Ba ô chiêu">
         {slots.map((s, i) => (
