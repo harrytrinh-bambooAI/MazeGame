@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Balo → Sách: mô tả chiêu biến thể không còn vỡ mỗi dòng một chữ, nút «Đổi 6 trang» nằm trọn trong khung.
 - Nút 🔄 trong ván không còn đè lên ô nhiệm vụ ở màn hình 932×430.
 - Sách biến thể thành 6 trang sách kỹ năng cho mọi nghề: nhiệm vụ và rương trao trang, sách bé đã có tự đổi một lần khi mở nhân vật.
 - Nội bộ (chơi chung): thêm danh sách cờ thứ hai để bản sau bật nghề mới mà máy 0.9.6 vẫn thấy bạn trong phòng; bé chơi y như cũ (K-251231-843).
