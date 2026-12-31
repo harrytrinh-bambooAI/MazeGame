@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa chữ (Dược Sĩ thử nghiệm): mô tả Độc Tích Lớp và Dịch Bùng Phát không ghi số lớp nữa, vì có nút Độc Chồng thì số đổi.
 - Sửa (Dược Sĩ thử nghiệm): mua nút Độc Chồng không còn làm chiêu Độc nổ yếu đi hay Vạc Bong Bóng Lớn mạnh quá mức.
 - Nội bộ: thêm kiểm tự động để nút Ống Dài của Dược Sĩ luôn tới được máy chủ phòng khi chơi chung.
 - Chơi chung: "Đi tiếp" / "Chơi lại" bị chặn vì có máy bản cũ thì hiện 🔒🔄 (nhắc cập nhật) thay vì báo lỗi chung.
