@@ -210,10 +210,11 @@ export class App {
         return (await this.service.importCharacter(JSON.stringify(save))).id;
       },
       refresh: () => this.refreshCharacters(),
+      frozen: () => !!this.service.newerData,
     }, { get: (k) => localStorage.getItem(k), set: (k, v) => localStorage.setItem(k, v) }, (charId) => this.onKicked(charId), () => this.onNewer());
   }
   private newerAt = 0;
-  /** Máy chủ giữ bản lưu của bản game mới hơn (PD-774, 775): icon 🔄 và hỏi bản mới bằng đường cập nhật sẵn có; gộp các lần gọi dồn. */
+  /** Bản lưu (trên máy chủ hoặc trên máy) của bản game mới hơn (PD-761, 774, 775): icon 🔄 và hỏi bản mới bằng đường cập nhật sẵn có; gộp các lần gọi dồn. */
   private onNewer() {
     if (Date.now() - this.newerAt < 10_000) return;
     this.newerAt = Date.now();
@@ -342,6 +343,7 @@ export class App {
       }
       if (e.type === 'save.restored') this.toast('Dữ liệu lỗi đã được khôi phục từ bản sao lưu.', 'warn');
       if (e.type === 'save.error') this.store.set({ error: e.message });
+      if (e.type === 'save.newer') this.onNewer();
       if (e.type === 'domain' && e.event.type === 'character.levelUp') {
         const to = Number(e.event['to']);
         this.toast(`Lên cấp ${to}!`, 'level');
@@ -540,6 +542,7 @@ export class App {
   }
   /** Chọn người chơi ở sảnh: kéo bản mới hơn của đúng ID đó về trước khi mở (tối đa 3 giây, offline bỏ qua). */
   private async pullFor(charId: string) {
+    if (this.service.newerData) return this.onNewer(); // chọn nhân vật: nhắc 🔄 lại
     if (this.store.get().screen !== 'title' || !(this.accounts instanceof SyncedAccountStore)) return;
     await Promise.race([this.accounts.sync(charId, this.canApplySync), new Promise((ok) => setTimeout(ok, 3000))]);
   }
@@ -576,6 +579,8 @@ export class App {
 
   /** Xóa người chơi và toàn bộ tiến độ (sao lưu trước khi xóa để còn đường lui). */
   async deleteAccount(charId: string) {
+    // Dữ liệu trên máy mới hơn app: xoá không lưu được, mà ID / PIN thì mất thật → không làm.
+    if (this.service.newerData) return this.onNewer();
     await this.service.backupNow().catch(() => {});
     await this.service.deleteCharacter(charId);
     await this.pins.clear(charId);

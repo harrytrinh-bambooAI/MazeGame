@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa: máy gặp dữ liệu do bản game mới hơn ghi thì vẫn chơi được nhưng không lưu đè gì lên dữ liệu đó, hiện 🔄 và hỏi bản mới (K-251231-825).
 - Sửa: khi tài khoản đã có bản lưu của bản game mới hơn, máy vẫn mở được nhân vật, bàn phím ID không bị đơ, hiện 🔄 thay cho báo sai ID và không đẩy máy đang chơi ra (K-251231-817).
 - Sửa: máy còn bản game cũ dùng chung ID không còn ghi đè bản lưu mới hơn trên máy chủ; máy gặp dữ liệu của bản mới hơn thì giữ nguyên, không quay về bản sao cũ (K-251231-805).
 - Nội bộ: sửa một bài kiểm tự động cũ theo luật mở tầng 4; tầng 4 vẫn khoá, bé chơi y như cũ (K-251231-818).

@@ -88,6 +88,8 @@ export interface SaveBridge {
   importSave(save: object): Promise<string | null>;
   /** Gọi sau khi đã gắn ID cho nhân vật vừa nhập (làm mới danh sách; không cấp ID thừa). */
   refresh?(): Promise<void>;
+  /** Dữ liệu trên máy do bản mới hơn ghi: không gửi, không nhận bản lưu, không cấp ID. */
+  frozen?(): boolean;
 }
 
 /** Kết quả một lần đồng bộ: kéo về / đẩy lên / bằng nhau / bỏ qua (đang trong ván) / offline / máy chủ giữ bản app này chưa đọc được. */
@@ -202,7 +204,7 @@ export class SyncedAccountStore implements AccountStore {
   async ensure(charId: string, name: string) {
     const have = await this.local.idOf(charId);
     if (have) return have;
-    if (this.hot()) return null;
+    if (this.bridge.frozen?.() || this.hot()) return null;
     try {
       const snap = await this.bridge.exportSave(charId).catch(() => null);
       const r = await this.api.create(name, snap?.save, snap?.updatedAt);
@@ -231,6 +233,10 @@ export class SyncedAccountStore implements AccountStore {
    */
   async sync(charId: string, canApply: () => boolean = () => true, pull = true, login = false): Promise<SyncResult> {
     if (!canApply()) return 'skipped';
+    if (this.bridge.frozen?.()) {
+      this.onNewer();
+      return 'newer';
+    }
     if (this.hot()) return 'offline';
     let id: string | null = null;
     try {
@@ -300,6 +306,10 @@ export class SyncedAccountStore implements AccountStore {
       await Promise.race([this.sync(here, () => !late, true, true), new Promise((ok) => setTimeout(ok, 3000))]);
       late = true;
       return this.local.login(id);
+    }
+    if (this.bridge.frozen?.()) {
+      this.onNewer(); // không tải được nhân vật về máy này: không hỏi máy chủ, không báo sai ID
+      return { ok: false, newer: true, lockLeftMs: 0, triesLeft: MAX_FAILS };
     }
     try {
       // Đọc trước, chưa nhận phiên: bản app này không đọc được thì không đá máy đang chơi và không tính là nhập sai.

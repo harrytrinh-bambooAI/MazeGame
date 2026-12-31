@@ -5,6 +5,7 @@ import { newRequestId, uuidFrom } from '@/core/ids';
 import { Rng } from '@/core/rng';
 import { nameProblem, newCharacter, type NewCharacterInput } from '@/domain/character/character';
 import { SAVE_VERSION } from '@/domain/records';
+import { MemoryStorage } from '@/storage/memoryStorage';
 import { makeBundle, migrateData, readBundle, SaveFormatError, validateData } from '@/storage/saveBundle';
 import type { SaveData, StorageAdapter } from '@/storage/types';
 import { makeCharacterBundle, mergeCharacterInto, readCharacterBundle } from '@/storage/characterBundle';
@@ -26,11 +27,13 @@ export class LocalGameService implements GameService {
   private processor: CommandProcessor;
   private bus = new EventBus<{ e: ServiceEvent }>();
   private now: () => number;
+  /** Dữ liệu trên máy do bản game mới hơn ghi: sau `init`, mọi thao tác ghi chỉ vào bộ nhớ (PD-761). */
+  newerData = false;
 
   constructor(
     private storage: StorageAdapter,
     private content: Content,
-    opts: LocalServiceOptions,
+    private opts: LocalServiceOptions,
   ) {
     this.now = opts.now ?? Date.now;
     this.processor = new CommandProcessor(storage, content, { allowDev: opts.allowDev, now: this.now });
@@ -39,9 +42,15 @@ export class LocalGameService implements GameService {
   async init() {
     const version = (await this.storage.getMeta<number>('saveVersion')) ?? SAVE_VERSION;
     let data = await this.storage.exportData();
-    // Dữ liệu do bản game mới hơn ghi (vd vừa quay lui bản): giữ nguyên, không khôi phục bản sao cũ, không hạ số phiên bản.
-    if (version > SAVE_VERSION && data.characters.length) {
-      this.emit({ type: 'save.error', message: 'Dữ liệu từ phiên bản game mới hơn' });
+    // Dữ liệu do bản game mới hơn ghi (vd vừa quay lui bản): đổi sang bản chép trong bộ nhớ, từ đây không đụng ổ đĩa —
+    // chơi được nhưng không lưu (không khóa chơi, PD-775), dữ liệu còn nguyên cho tới khi app cập nhật.
+    if (version > SAVE_VERSION) {
+      const copy = new MemoryStorage();
+      await copy.replaceAll(data);
+      this.storage = copy;
+      this.processor = new CommandProcessor(copy, this.content, { allowDev: this.opts.allowDev, now: this.now });
+      this.newerData = true;
+      this.emit({ type: 'save.newer' });
       return;
     }
     let migrateError: string | null = null;
