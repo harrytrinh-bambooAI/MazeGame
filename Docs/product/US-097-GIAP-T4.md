@@ -1,4 +1,4 @@
-Phiên bản: v1.05 · 2026-12-31
+Phiên bản: v1.06 · 2026-12-31
 
 # 0.9.7 · Giáp Cỗ Máy + mở T4 · User Story + AC Dev-Ready
 
@@ -153,7 +153,7 @@ Ghi nhận đúng mã: boss nhận sát thương qua `takeHit` (`boss/base.ts`),
 | AC-097G-3-6 | PD-525 · PD-675 | Tinh anh (mục 1) | `t4Live = true` | Cỗ máy đánh tinh anh như hiện nay (đã đánh được), chỉ **thêm** trần AC-097G-1-3; `t4Live = false`: số y như 0.9.6 | vitest so cặp (tầng hàm) |
 | AC-097G-3-7 | M6 · S97-19 | `t4Live = true`, Lối LAN `spread`, boss trong vùng lan | Chạy 1 giây thử | Có sát thương `engine: true` lên boss > 0 và ≤ `cap`; vùng lan chạm boss tính **một** mục tiêu | vitest bảng |
 | AC-097G-3-8 | M6 · S97-19 | `t4Live = true`, Lối TÍCH `stack` | Chạy 1 giây thử | Dấu Chồng đặt lên boss được và nổ có sát thương `engine: true` > 0 và ≤ `cap` | vitest bảng |
-| AC-097G-3-9 | M6 · S97-19 · PD-689 [TẠM] | `t4Live = true`, trận boss, 2 Lối CHUỖI: (a) **Hạ Một Nổ Nhiều**: hạ 1 quái phụ, boss là mục tiêu gần nhất trong tầm; (b) **Phép Kích Phép**: tự tung đủ `threshold` lần trước boss | Cỗ máy kích và thả chiêu kế | Chiêu được thả trúng boss (máu boss giảm > 0); (a) nhắm vào boss. Đó là **sát thương chiêu** như bé bấm tay (nhân `burstMul` của tầng): **không** `engine: true`, **không** vào trần, **không** nạp thanh dư, không tự làm vỡ giáp. **Giới hạn bằng chính chiêu:** trừ đúng mana và vào hồi chiêu như bấm tay; thiếu mana hoặc đang hồi thì **không** thả; chuỗi dừng ở `maxDepth` 4. Ngưỡng đổi luật: PD-689 | vitest bảng (2 Lối + ca thiếu mana + ca đang hồi) |
+| AC-097G-3-9 | M6 · S97-19 · PD-689 [TẠM] · PD-693 | `t4Live = true`, trận boss, 2 Lối CHUỖI: (a) **Hạ Một Nổ Nhiều**: hạ 1 quái phụ, boss là mục tiêu gần nhất trong tầm; (b) **Phép Kích Phép**: tự tung đủ `threshold` lần trước boss | Cỗ máy kích và thả chiêu kế | Chiêu được thả trúng boss (máu boss giảm > 0); (a) nhắm vào boss. Đó là **sát thương chiêu** như bé bấm tay (nhân `burstMul` của tầng): **không** `engine: true`, **không** vào trần, **không** nạp thanh dư, không tự làm vỡ giáp. **Giới hạn bằng chính chiêu:** trừ đúng mana và vào hồi chiêu như bấm tay; thiếu mana hoặc đang hồi thì **không** thả; chuỗi **tung chiêu** (b) dừng ở `maxDepth` 4; chuỗi **hạ quái** (a) **không** bị độ sâu chặn (mỗi lần hạ mở kích hoạt mới ở độ sâu 0), chỉ bị chặn bởi mana, hồi chiêu từng ô, còn quái trong tầm, trần động cơ 8 / nhịp và 64 / giây mỗi bé. Ngưỡng đổi luật: PD-689 | vitest bảng (2 Lối + ca thiếu mana + ca đang hồi) |
 
 ### US-097G-4 · Thẻ map khó thêm giáp dày hơn (D)
 
@@ -239,14 +239,14 @@ T4 mở theo **PD-591 và mã**: nút `<lối>.t1..t4` `auto: true`, `cost: 0`, 
 
 ### US-097G-9 · Chơi chung (I)
 
-**Là** nhóm 2 đến 6 bé, **tôi muốn** trần và vỡ giáp tính chung cho cả đội, **để** không ai thấy mình vô dụng và boss vẫn công bằng.
+**Là** nhóm 2 đến 3 bé, **tôi muốn** trần và vỡ giáp tính chung cho cả đội, **để** không ai thấy mình vô dụng và boss vẫn công bằng.
 
 | Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
 |---|---|---|---|---|---|
-| AC-097G-9-1 | G1 · PLAN 0.9 (1 đến 6 bé) · S3 | Phòng n = 2, 3 và 6 bé, `t4Live = true`, mọi ghế có cỗ máy | Cùng đánh 1 boss | Trần **một** mục tiêu cho cả đội: tổng cỗ máy mọi ghế ≤ `cap` mỗi cửa sổ (không `cap × số bé`) | vitest `party` (bảng n = 2, 3, 6) |
+| AC-097G-9-1 | G1 · PLAN 0.9 · S3 · PD-691 | Ván thật n = 2 và 3 bé (`MAX_PARTY = 3`), `t4Live = true`, mọi ghế có cỗ máy | Cùng đánh 1 boss | Trần **một** mục tiêu cho cả đội: tổng cỗ máy mọi ghế ≤ `cap` mỗi cửa sổ (không `cap × số bé`); luật này kiểm thêm ở tầng Giáp với 6 số ghế 0..5 (gọi thẳng hàm, **không** phải ván 6 bé) | vitest `party` (ván: n = 2, 3) + vitest tầng Giáp (6 số ghế) |
 | AC-097G-9-2 | PLAN 0.9 · PD-683 · PD-686 | Như 9-1 | Xem phần công | `bossDefeated` có trường **`dmgShare?: number[]`**: chỉ số mảng = ghế (0..n − 1), giá trị = phần trăm **nguyên** máu boss bị trừ thực (sau Giáp / trần / `mitigate`, gồm đòn cỗ máy và độc) do ghế đó gây; tổng **đúng 100**; đòn không có ghế không tính. **Cách chia (PD-686)**, với `d[g]` = máu boss bị trừ thực do ghế `g`, `T` = tổng `d`: (1) ghế `d = 0` nhận 0; (2) suất `100 × d ÷ T`: ghế `d > 0` có suất < 1 nhận **đúng 1** và không tham gia bước sau; ghế còn lại nhận phần nguyên của suất; (3) tổng < 100: mỗi ghế còn lại nhận thêm tối đa 1, theo phần dư lớn nhất trước (bằng nhau, lệch < 1e-9: ghế số nhỏ trước) tới khi đủ 100; (4) tổng > 100 (do các suất 1): trừ từng 1 vào ghế đang có số lớn nhất (bằng nhau: phần dư nhỏ hơn bị trừ trước, vẫn bằng thì ghế số lớn hơn) tới khi còn 100. Ví dụ: `d` [600, 399, 1] → [60, 39, 1]; [100, 100, 100] → [34, 33, 33]; [995, 1, 1, 1, 1, 1] → [95, 1, 1, 1, 1, 1]; [496, 496, 2, 2, 2, 2] → [48, 48, 1, 1, 1, 1]. Chỉ phát khi `t4Live = true`. **Không dùng tên `credit`** (đã là danh sách ghế có mặt) | vitest |
-| AC-097G-9-3 | G2 · `partyScale` · S3 | Boss n = 3 và n = 6 (máu theo hàng `partyScale` tương ứng) | Tính trần | `cap` theo `maxHp` đã nhân `partyScale` (AC-097G-1-9) | vitest bảng |
-| AC-097G-9-4 | `engNet` · `engTrust` | Khách gửi `t = 4` khi host `t4Live = false` | Host xử | Host **kẹp ≤ T3** như hiện có (`laneOfLoadout` / `talentMaxTier` trong `lanes.ts`); host `t4Live = true` thì giữ T4; trần và thanh dư tính **ở host**, khách không tự tính | vitest `engTrust` |
+| AC-097G-9-3 | G2 · `partyScale` · S3 · PD-691 | Boss n = 2 và n = 3 (máu theo hàng `partyScale` tương ứng) | Tính trần | `cap` theo `maxHp` đã nhân `partyScale` (AC-097G-1-9) | vitest bảng |
+| AC-097G-9-4 | `engNet` · `engTrust` · PD-692 | Khách gửi `t = 4` khi host `t4Live = false` | Host xử | Host **kẹp ≤ T3** như hiện có (`laneOfLoadout` / `talentMaxTier` trong `lanes.ts`); host `t4Live = true` thì giữ T4; trần và thanh dư tính **ở host**, khách không tự tính; host **không** kiểm lại `TL-<nghề>-40` của khách (`SeatSummary` không mang, cùng mức tin như chỉ số và chiêu khách gửi), máy khách tự kẹp tầng theo bản lưu của mình | vitest `engTrust` |
 | AC-097G-9-5 | `engNet` | Sự kiện `armorBreak` | Gửi qua mạng | **1 gói gộp** (id mục tiêu, tick), không 1 tin mỗi hit; khách thấy hình nổ + choáng đúng tick ± 1 tick; thanh dư **không** vào snapshot | vitest `engNet` |
 | AC-097G-9-6 | luật cứng 2 · O1 · PD-677 | **Bỏ (v1.01):** máy cũ vào phòng host `t4Live` bật | - | `t4Live` là cờ dữ liệu, không đi qua mạng; chặn theo cờ là cờ giao thức mới (trái PD-662, không có trong nguồn). 0.9.7: cùng tag nên cùng dữ liệu; máy lệch bản không hỗ trợ (ghi ở "Không làm") | (bỏ) |
 | AC-097G-9-7 | luật cứng 6 | Mọi hiệu ứng vỡ giáp trong phòng | Quét | 0 sát thương lên bé khác; 0 PvP | vitest |
@@ -399,10 +399,21 @@ Nguồn: SPRINT-097 S97-07 (đề bài, "Xong khi"), PD-499 / 500 / 516 / 525 / 
 
 **v1.04:** nguồn Ben G2, Helen G-1..G-3 và Jarvis chốt. Lựa chọn cho `dmgShare`: giữ chỗ 1 % cho ghế dưới 1 % rồi mới chia (ra đúng ví dụ [60, 39, 1]); chia 100 rồi mới bù ra [60, 40, 0], chia phần còn lại theo tỉ lệ ra [59, 40, 1] nên loại. Bước (4) là [TẠM] của PO vì đề bài không nói trường hợp tổng vượt 100. Đã chạy thử luật bằng script trên 4 ví dụ và 100 000 bộ số ngẫu nhiên (tổng 100, ghế có sát thương ≥ 1); chưa chạy test game. Độ tin cậy: cao.
 
+## 11. Xử lý đợt v1.06 (K-251231-735)
+
+Nguồn: mã `origin/feat/giap-t4-097` @ 5d746f70 (`chain.ts`, `engines/index.ts`, `lanes.ts`, `party/summary.ts`, `party.ts`). PD-691..693. Không sửa TC / TECH / mã. Không bỏ AC, tổng giữ nguyên.
+
+| # | Việc | AC | TC bị kéo theo (June) | Việc Dev |
+|---|---|---|---|---|
+| Z1 | Trận boss tối đa 3 bé (PD-691) | 9-1, 9-3 | TC-097G-9-1, 9-3 | không |
+| Z2 | Tin T4 do khách khai (PD-692) | 9-4 | TC-097G-9-4 | không |
+| Z3 | Giới hạn thật của chuỗi (PD-693) | 3-9 | TC-097G-3-9 | không |
+
 ## Lịch sử
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.06 | 2026-12-31 | PD-691..693 (mục 11): ván n = 2/3 (9-1, 9-3), tin T4 của khách (9-4), giới hạn chuỗi (3-9); không thêm, không bỏ AC; K-251231-735 | (PO) Mia |
 | v1.05 | 2026-12-31 | CHUỖI lên boss là sát thương chiêu, ngoài trần, có ngưỡng đổi luật (PD-689): 3-9, 3-2, từ điển; vỡ giáp chỉ clip `shockwave`, bỏ chớp màu hệ (PD-690): 2-6, Q-Heather-G1; mục 10; TC kéo theo: 2-6, 3-2, 3-9; thẻ K-251231-723 | (PO) Mia (PO-1) |
 | v1.04 | 2026-12-31 | Trần tinh anh `max(1, floor(…))` (PD-685): 1-3, 1-9, 1-13, 2-3, 4-3, từ điển; luật chia `dmgShare` 4 bước (PD-686): 9-2; 2-11 ngưỡng theo loại mục tiêu (Helen G-1); mục 9; TC kéo theo: 1-3, 1-13, 2-3, 2-11, 4-3, 6-4, 9-2; thẻ K-251231-703 | (PO) Mia (PO-1) |
 | v1.03 | 2026-12-31 | Theo TECH v1.01 mục 10 (Ben) và review TC của Anna: 6-4 biên Hộ vệ G-a (khiên 0,194, PD-681); 5-2 đường mã `talents.ts:154/160`, `classKit.ts:182`, P1b chốt, gỡ [TẠM Ben] (PD-682); 9-2 `dmgShare` (PD-683); 2-11 thêm tinh anh bất tử (PD-684); mục 8 xử lý đợt v1.03; M-1..M-4, T-1..T-9 thuộc TC chuyển June; TC kéo theo: 5-2, 6-4, 9-2, 2-11, 7-8; thẻ K-251231-690 | (PO) Mia (PO-1) |

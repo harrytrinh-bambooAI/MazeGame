@@ -1,4 +1,4 @@
-Phiên bản: v1.09 · 2026-12-31
+Phiên bản: v1.10 · 2026-12-31
 
 # 0.9.7 · Nghề Dược Sĩ (hệ Độc dược + Y dược) · User Story + AC Dev-Ready
 
@@ -132,7 +132,7 @@ Bảng AC: **Mã · Gốc (nguồn) · Cho · Khi · Thì · Kiểm bằng.** "F
 | AC-097-1-11 | G14 · SPRINT S97-12 | `classKit.json` lớp `alchemist` | Parse bằng zod | Đủ trường như 4 nghề cũ (`baseStats` hp/mana/atk/def, `growth`, `baseSpeed`, `manaRegen`, `hpRegenPct`, `cdr`, `crit`, `basicMul`), 2 dòng `lines`: Độc dược và Y dược; 0 giá trị `NaN` / âm; `git diff v0.9.6 --` dữ liệu 4 nghề cũ = 0 dòng | vitest content + git diff |
 | AC-097-1-12 | SPRINT S97-04 · A5 | Atlas / hình Dược Sĩ cho **mỗi giới mà Dom chốt có** (Q-Dom-3) | Quét bảng clip | Mỗi giới có đủ trạng thái **đứng, chạy, đánh, ném bình, ngã, buff** (6) × 3 vũ khí = **18** hình; tổng = 18 × số giới Dom chốt ở S97-04 (36 nếu 2 giới, 18 nếu 1 giới; AC-097-1-5 nói nghề này không có preset tên / giới); thiếu **0** | script quét |
 | AC-097-1-13 | SPRINT S97-04 | Hình nghề ở 667×375 và 932×430 | Chụp | Nhìn rõ, không cắt viền; so mẫu Dom ≤ 3 % điểm ảnh lệch [tạm, QC chỉnh] | e2e ảnh chụp |
-| FC-097-1-14 | G2 · luật cứng 1 | `cls3` tắt hoặc máy cũ | Quét dữ liệu nạp | Dữ liệu `alchemist` (lớp, vũ khí, bộ đồ, cây) **luôn được nạp** vào `app.content`; cờ `cls3` chỉ ẩn thẻ nghề, ghế Dược Sĩ, rơi đồ và hiển thị | vitest |
+| FC-097-1-14 | G2 · luật cứng 1 | `cls3` tắt hoặc máy cũ | Quét dữ liệu nạp | Dữ liệu `alchemist` (lớp, vũ khí, bộ đồ, cây) **luôn được nạp** vào `app.content`; cờ `cls3` chỉ ẩn thẻ nghề, ghế Dược Sĩ, rơi đồ và hiển thị; nhân vật Dược Sĩ đã tạo thì **không** bị giấu (PD-697) | vitest |
 
 ### US-097-2 · Độc bám quái (B)
 
@@ -286,13 +286,13 @@ Khung classKit: 2 dòng (Độc dược, Y dược) × 5 mốc 10 / 20 / 30 / 40
 
 **Là** bé Dược Sĩ, **tôi muốn** hai bộ đồ riêng (hồng đào hoặc xanh lime), **để** nhìn thấy mình là thầy thuốc bong bóng.
 
-PLAN 3.4: **Thầy Thuốc Đom Đóm** (Y dược): mũ tròn có dấu trái tim nhỏ, áo giáp trắng kiểu áo choàng bác sĩ robot, đai gắn bình thuốc; hồng đào + trắng; vũ khí mẫu Bình Hồi Sức / Hộp Thuốc Thần; đánh ra bình bay vòng cung hồng, hạt tim nhỏ. **Pháp Chế Bong Bóng** (Độc dược): kính bảo hộ neon lime, áo giáp xám than có ống dẫn, đai bình bong bóng; xanh lime + xám than; mẫu Bình Bong Bóng / Vạc Bong Bóng; bong bóng lime bay, nổ "bụp", 💤. Mỗi bộ = **10 đồ + 3 mẫu vũ khí = 13 mẫu** (PD-657). Màu độ hiếm **TÍM** (PD-643), bảng mốc tím 2 / 4 / 6 / 8 / 10 / 12 × hệ số 1,2 có sẵn, **không thêm hiệu ứng số mới** ngoài AC-097-8-5.
+PLAN 3.4: **Thầy Thuốc Đom Đóm** (Y dược): mũ có dấu cộng nhỏ (PD-696), áo giáp trắng kiểu áo choàng bác sĩ robot, đai gắn bình thuốc; hồng đào + trắng; vũ khí mẫu Bình Hồi Sức / Hộp Thuốc Thần; đánh ra bình bay vòng cung hồng, hạt dấu cộng nhỏ (PD-696). **Pháp Chế Bong Bóng** (Độc dược): kính bảo hộ neon lime, áo giáp xám than có ống dẫn, đai bình bong bóng; xanh lime + xám than; mẫu Bình Bong Bóng / Vạc Bong Bóng; bong bóng lime bay, nổ "bụp", 💤. Mỗi bộ = **10 đồ + 3 mẫu vũ khí = 13 mẫu** (PD-657). Màu độ hiếm **TÍM** (PD-643), bảng mốc tím 2 / 4 / 6 / 8 / 10 / 12 × hệ số 1,2 có sẵn, **không thêm hiệu ứng số mới** ngoài AC-097-8-5.
 
 | Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
 |---|---|---|---|---|---|
 | AC-097-8-1 | PLAN 3.4 · PD-657 | `sets.json` | Quét | Có 2 bộ `Thầy Thuốc Đom Đóm` (`element = Y dược`) và `Pháp Chế Bong Bóng` (`element = Độc dược`), `classAffinity = alchemist`; mỗi bộ đủ mẫu cho **10 ô đồ mặc** (mũ, áo, dây lưng, quần, bao tay, giày, dây chuyền, nhẫn, nhẫn 2, áo choàng) → **20** mẫu đồ | vitest content |
 | AC-097-8-2 | PD-657 | Vũ khí của bộ | Quét | Mỗi loại trong 3 vũ khí Dược Sĩ có ≥ 1 mẫu mang tên / hình / màu của **mỗi** bộ (3 mẫu vũ khí × 2 bộ = **6**); tổng 2 bộ = **26** mẫu | vitest content |
-| AC-097-8-3 | PD-643 · SET-TIER-COLOR | `setTiers.json` | Quét | Có `bySet` + `display` cho 2 bộ; màu độ hiếm **tím**; thân đồ + hiệu ứng theo màu hệ (hồng `#FF4F9A` cho Y dược, lime `#B6F03C` cho Độc dược); thẻ món hiện chấm icon hệ (🧪❤ hoặc 🧪🫧); 4 / 4 bậc có màu | vitest content |
+| AC-097-8-3 | PD-643 · SET-TIER-COLOR · PD-694 | `setTiers.json` | Quét | Có `bySet` + `display` cho 2 bộ; màu độ hiếm **tím**; thân đồ + hiệu ứng theo màu hệ (hồng `#FF4F9A` cho Y dược, lime `#B6F03C` cho Độc dược); **không** thêm chấm icon hệ trên thẻ món: bé nhận hệ qua hình món (Thầy Thuốc Đom Đóm: dấu cộng; Pháp Chế Bong Bóng: giọt / bong bóng lime), màu và tên bộ; 4 / 4 bậc có màu | vitest content |
 | AC-097-8-4 | luật cứng 2 | Mẫu đồ cũ, id `${prefix}_${slot}` của golden | Diff dữ liệu | 0 mẫu cũ bị đổi; không thêm thuộc tính phụ vào bảng dùng chung mà `craftItemSpec` đang rút | `git diff` + golden 35/35 |
 | AC-097-8-5 | PD-652 (tiền lệ) · Q-PO-7 | Dược Sĩ mặc đủ **6 món** bộ Pháp Chế Bong Bóng | Xem Chiến lực | Thưởng mốc 6 món có **+8 % sát thương hệ Độc dược** (`elementDamage` 0,08, [TẠM]) chỉ hiệu lực khi `elements` bật (tắt, hoặc dưới 6 món → 0, Chiến lực không đổi); bộ Thầy Thuốc Đom Đóm: chỉ chỉ số thường theo bảng tím (không `elementDamage`) | vitest |
 | AC-097-8-6 | TECH v1.03 | Dược Sĩ mặc bộ | Xem Chiến lực | `characterPower` đi qua `characterStats` + thưởng bộ; số hiển thị = số tính lại bằng hàm (sai số 0) | vitest |
@@ -301,6 +301,8 @@ PLAN 3.4: **Thầy Thuốc Đom Đóm** (Y dược): mũ tròn có dấu trái t
 | AC-097-8-9 | luật cứng 1 | `cls3` tắt | Quét bảng rơi và Balo | Dữ liệu 2 bộ vẫn nạp, nhưng mẫu không rơi, không hiện trong Balo | vitest |
 | AC-097-8-10 | SPRINT S97-04, S97-05 | Hình + icon đồ | Quét | Đủ icon **10 ô × 2 bộ + 6 vũ khí = 26**; hình đồ đúng ý PLAN 3.4; icon 44 px đọc được ở Balo ở 667×375 | script quét + e2e |
 | AC-097-8-11 | PLAN 3.4 (ART-SYNC) | Mỗi bộ | Đối chiếu | "icon = hình món = hiệu ứng đánh = hệ" khớp từng bộ (ca ART-SYNC); Mia duyệt "ngầu, không máu me, độc dược vui" | review PO + Dom |
+| AC-097-8-12 | PD-695 | Dược Sĩ nhận quà mốc có món bộ, hoặc mở rương «chọn 1» có `set:<ô>` | Nhận | Món là của bộ **Thầy Thuốc Đom Đóm**, nhãn rương ghi đúng tên bộ; món **Pháp Chế Bong Bóng** chỉ từ rơi đồ có sẵn (AC-097-8-8); không thêm lựa chọn | vitest `milestoneSpecs` / `chestPick` |
+| AC-097-8-13 | PD-696 | `items.json`, 2 bộ Dược Sĩ | Quét `name` | 4 tên mới: «Mũ Bác Sĩ Robot», «Áo Giáp Bác Sĩ Robot», «Dây Chuyền Cánh Hồng», «Ống Phun Thuốc Hồng»; **0** tên món của 2 bộ có chữ «Tim»; id và số không đổi | vitest content |
 | FC-097-8-12 | luật cứng 6 | Rơi bộ | Quét | Không hộp may rủi mới; không ép nạp tiền | review PO |
 
 ### US-097-9 · Cây Trấn Phái Dược Sĩ 13 nút (I)
@@ -626,6 +628,7 @@ Nguồn: SPRINT-097 (phạm vi S97-01, 3 bài học 0.9.6), PD-656..660 (cờ `c
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.10 | 2026-12-31 | PD-694..697 (K-251231-735): 8-3 bỏ vế chấm icon hệ; **thêm** 8-12 (bộ tặng), 8-13 (4 tên món); chữ «tim» thành dấu cộng; FC 1-14 thêm ý không giấu nhân vật; bỏ 0 AC, tổng 163 → 165. TC bị kéo theo (June): TC-097-8-3 sửa, thêm TC 8-12, 8-13; đóng BUG-K720-07. Dev: đổi 4 `name` trong `items.json` | Mia (PO-1) |
 | v1.09 | 2026-12-31 | Theo Jarvis 31/12, bảng số v1.07 mục 3.2 (Kane, df0e7a3c), `REVIEW-DUOC-SI-C10.md` T1 và điểm 2 (Ben, 5e92e6f9): Độc Chồng +1 lớp, ngưỡng nổ +1, vùng tăng lớp dần không đổi; chữ mô tả 6 ô chiêu nổ không ghi số lớp; Bình Nổ không tăng đòn thường (giữ mã); Vạc Lâu giữ (không đổi AC). **AC đổi 4:** 7-6, 7-8, 7-10, 9-4 (kèm dòng bảng `loi2.1`, `vk1.2`, bảng 10 chiêu); thêm 0, bỏ 0, tổng 163. **TC của Tiara bị kéo theo:** TC 9-4; thêm ca có nút cho TC 7-6, 7-8, 7-10; TC đọc chữ mô tả chiêu (nếu có). Thẻ K-251231-721 | (BA) Celine |
 | v1.08 | 2026-12-31 | PD-687 (K-251231-715): đổi tên nút `loi1.1` «Độc Gần» → «Độc Xa», `loi1.f1` «Phước Hồng» → «Vùng Hồi»; id, số, tác dụng không đổi | Mia (PO-1) |
 | v1.07 | 2026-12-31 | Theo Jarvis 31/12 và `REVIEW-DUOC-SI-C3C11.md` mục "Câu 1" (Ben): **AC đổi 1:** 3-9 (bỏ "sai lệch không lớn hơn bé không buff" vì bản đúng cũng đỏ: 4,6 px so với 3,6 px; thay bằng trượt sau khi thả cần ≤ 6 px ở RTT 80 và 220 ms, dẫn host không âm); thêm 0, bỏ 0, tổng 163. **TC bị kéo theo:** TC 3-9 và X-11 (Tiara đã đặt đúng ngưỡng 6 px ở TC v1.07, fd0a265c; chỉ còn gỡ nhãn [TẠM-số-QC]). Thẻ K-251231-712 | (BA) Celine |
