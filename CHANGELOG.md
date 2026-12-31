@@ -3,11 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
-<<<<<<< HEAD
 - K-655: viết bộ test case cho nghề Dược Sĩ 0.9.7 (204 ca, phủ đủ 149 tiêu chí và 7 luật cấm của bản mô tả, gồm ca riêng cho 4 bài học 0.9.6: hình tạm, buff đi đường thật, cờ lệch giữa máy chủ và máy khách, golden một người); chưa chạy vì chưa có mã.
-=======
 - K-251231-658: viết 90 ca kiểm Giáp Cỗ Máy và mở T4 (0.9.7): phủ đủ 82/82 yêu cầu, có cặp bật/tắt `t4Live` (tắt phải giống 0.9.6 từng bit), co-op, save cũ, cổng đo bật T4; chưa chạy vì chưa có mã.
->>>>>>> e5fc2324 (K-251231-658: TC-097G-GIAP-T4 v1.00 (S97-11): 90 TC, truy vết 82/82 AC)
 - K-644: chạy nốt 52 ca còn lại của story và contracts trên release 0.9.6: đạt 52/52, không lỗi; 4 ca Lâu Đài/Cầu chạy trên 300 giây khi máy tải cao nên cần trần thời gian lớn hơn khi kiểm.
 - K-634: đo lại 45 lượt Sát Thủ sau khi đổi số (dao 0,7, phi tiêu 0,7, vuốt 1,5, Liên Hoàn b 3 phi tiêu): đạt 1/5 ngưỡng (thời gian ±25 % cả 3 vũ khí), còn kẹt 1/45 và vuốt ngã tối đa 8 lần ở Rừng, dao/phi tiêu vẫn mạnh hơn Pháp sư; chưa bỏ nhãn [TẠM], đề xuất dao 0,65 / phi tiêu 0,55 / vuốt 1,8.
 - K-629: chạy lại 7 TC Sát Thủ còn mở trên release 0.9.6 (3 đạt, 2 đạt có điều kiện, 2 lỗi: sao ★ còn là hình tạm, 3 test cũ đỏ sau bản sắc 3 nghề); lũy kế 183 TC: 153 đạt, 28 đạt có điều kiện, 2 lỗi.
