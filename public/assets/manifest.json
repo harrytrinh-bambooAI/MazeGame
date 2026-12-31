@@ -12654,6 +12654,15 @@
       "loop": false
     },
     {
+      "key": "fx_weapons.backstab_star.side",
+      "atlas": "fx_weapons",
+      "frames": [
+        "backstab_star_side/00"
+      ],
+      "fps": 1,
+      "loop": false
+    },
+    {
       "key": "fx_weapons.shuriken_star.side",
       "atlas": "fx_weapons",
       "frames": [

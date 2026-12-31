@@ -119,7 +119,7 @@ for (const vp of VPS) {
     test('đòn hiểm: sao vàng khi đang ẩn, không sao khi không có đòn hiểm', async ({ page }) => {
       await run(page, `
         const fx = m.feel.h.fx(); window.__nums = []; const orig = fx.number.bind(fx);
-        fx.number = (x, y, t, ...r) => { window.__nums.push(String(t)); return orig(x, y, t, ...r); };
+        fx.number = (x, y, t, ...r) => { window.__nums.push(String(t)); return orig(x, y, t, ...r); }; const ob = fx.backstabStar.bind(fx); fx.backstabStar = (x, y) => { window.__nums.push('★'); return ob(x, y); }; // K-640: sao đòn hiểm là khung atlas, ghi '★' để giữ kiểm cũ
         const w = m.world, h = w.hero; h.backstabMul = 2.5; h.setFacing(1, 0);
         const near = w.enemies.filter((x) => x.alive).sort((a, b) => Math.hypot(a.pos.x - h.pos.x, a.pos.y - h.pos.y) - Math.hypot(b.pos.x - h.pos.x, b.pos.y - h.pos.y));
         for (const o of near.slice(1)) o.pos.x = o.pos.y = -9999;
@@ -148,7 +148,7 @@ for (const vp of VPS) {
       await run(page, `
         m.god = true;
         const fx = m.feel.h.fx(); window.__nums = []; const orig = fx.number.bind(fx);
-        fx.number = (x, y, t, ...r) => { window.__nums.push(String(t)); return orig(x, y, t, ...r); };
+        fx.number = (x, y, t, ...r) => { window.__nums.push(String(t)); return orig(x, y, t, ...r); }; const ob = fx.backstabStar.bind(fx); fx.backstabStar = (x, y) => { window.__nums.push('★'); return ob(x, y); }; // K-640: sao đòn hiểm là khung atlas, ghi '★' để giữ kiểm cũ
         const w = m.world, h = w.hero, b = w.boss; h.backstabMul = 2.5; h.stealthUntil = w.time + 8000;
         b.hp = b.maxHp = 9999999; h.pos.x = b.pos.x + b.radius + 30; h.pos.y = b.pos.y; h.setFacing(-1, 0);`);
       await page.keyboard.down('j');

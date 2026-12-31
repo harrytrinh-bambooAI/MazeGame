@@ -44,6 +44,8 @@ export const WEAPON_CLIPS = {
   cannon_hit: { fps: 20, loop: false, facings: ['side'], frames: 6 },
   // K-251231-632 (Heather): Sát Thủ — Phi Tiêu Bóng (sao 4 cánh thép, xoay khi bay, vệt khói chàm hệ Ám).
   shuriken_star: { fps: 16, loop: true, facings: ['side'], frames: 4 },
+  // K-251231-640 (Heather): dấu đòn hiểm Sát Thủ (thay glyph chữ '★'); 1 khung tĩnh, nảy/mờ do FxView.backstabStar.
+  backstab_star: { fps: 1, loop: false, facings: ['side'], frames: 1 },
 };
 
 const rad = (d) => (d * Math.PI) / 180;
@@ -480,6 +482,29 @@ function shurikenStar(f) {
   return s;
 }
 
+// backstab_star — 1 khung: sao 5 cánh vàng #FFD23F nhọn sắc, viền mực, mặt cắt sáng/tối như kim loại; điểm nhấn tím Ám
+// (vệt chém chéo sau lưng sao + 2 tia hình thoi). Tâm (64,64), bán kính ≈ 21 → rộng ≈ 42 px như glyph cỡ 26 × 1,6 cũ.
+function backstabStar() {
+  const s = new Svg(S);
+  const X = 64, R = 21;
+  s.add(s.glow(X, Y, 30, AM.c, 0.38, 26));
+  // Vệt chém chéo tím Ám (dao găm) xuyên sau sao: lõi sáng, mép chàm.
+  s.add(path(`M${X - 30} ${Y + 22} L${X + 30} ${Y - 24} L${X + 26} ${Y - 18} Z`, AM.m, { sw: 2 }));
+  s.add(line(X - 26, Y + 19, X + 27, Y - 21, AM.l, 1.6, { op: 0.9 }));
+  // Thân sao: 5 cánh nhọn, nửa sáng / nửa tối theo từng cánh (mặt vát), viền mực dày.
+  const P = star(X, Y, R, R * 0.42, 5, -90);
+  s.add(poly(P, GOLD, { sw: 3.2 }));
+  for (let k = 0; k < 5; k++) {
+    const tip = P[2 * k], next = P[(2 * k + 1) % 10];
+    s.add(poly([[X, Y], tip, next], '#E0A000', { sw: 0, op: 0.55 }));
+  }
+  s.add(poly(P, 'none', { sw: 3.2 }));
+  s.add(poly(star(X - 2, Y - 3, R * 0.36, R * 0.16, 5, -90), GOLD_L, { sw: 0, op: 0.85 }));
+  // Tia Ám hình thoi ở hai góc.
+  for (const [x, y, r] of [[X + 24, Y + 14, 5], [X - 23, Y - 15, 4]]) s.add(poly(star(x, y, r, r * 0.3, 4, -90), AM.c, { sw: 1.2 }));
+  return s;
+}
+
 export const WEAPON_GEN = {
   sword_slash: swordSlash,
   sword_hit: swordHit,
@@ -495,6 +520,7 @@ export const WEAPON_GEN = {
   cannon_shot: cannonShot,
   cannon_hit: cannonHit,
   shuriken_star: shurikenStar,
+  backstab_star: backstabStar,
 };
 
 // Ghi file khi chạy trực tiếp (import để soát sheet thì không ghi).

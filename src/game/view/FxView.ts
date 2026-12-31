@@ -186,6 +186,21 @@ export class FxView {
     });
   }
 
+  /** Dấu đòn hiểm Sát Thủ (K-251231-640): khung fx_weapons.backstab_star thay glyph chữ '★', nảy lên rồi mờ như số; giảm chuyển động: đứng yên rồi mờ. */
+  backstabStar(x: number, y: number) {
+    const key = 'fx_weapons.backstab_star.side';
+    if (!this.scene.anims.exists(key)) return;
+    const x0 = x, y0 = y - 40;
+    const s = this.scene.add.sprite(x0, y0, this.clipTexture(key), this.scene.anims.get(key).frames[0]!.frame.name).setOrigin(0.5).setDepth(DEPTH.fx + 1);
+    const k = 1 / RES;
+    const done = { targets: s, alpha: 0, delay: 560, duration: 260, onComplete: () => s.destroy() };
+    if (this.reduceMotion()) return void (s.setScale(k), this.scene.tweens.add(done));
+    s.setScale(0.6 * k);
+    this.scene.tweens.add({ targets: s, scale: k, duration: 90, ease: 'Back.out' });
+    this.scene.tweens.add({ targets: s, y: y0 - 34, duration: 200, ease: 'Quad.out', onComplete: () => this.scene.tweens.add({ targets: s, y: y0 - 14, duration: 320, ease: 'Bounce.out' }) });
+    this.scene.tweens.add(done);
+  }
+
   /** Số nảy đang bay (test). */
   get activeNumbers() {
     return this.numbers.filter((n) => n.active).length;

@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sao vàng đòn hiểm của Sát Thủ giờ là hình vẽ riêng (sao vàng viền mực, vệt chém tím Ám) thay cho ký tự chữ, vẫn nảy lên rồi mờ; bật giảm chuyển động thì đứng yên rồi mờ (Heather, K-251231-640).
 - Thêm bài kiểm đường chạy thật cho Lướt Liên Hoàn dạng Gió b: ném đúng 3 phi tiêu, tổng 3 × 1,2 (K-633, không đổi luật chơi).
 - Cân bằng Sát Thủ theo đo K-610 (K-633): đòn thường Song Đoản Đao 1,0 → 0,7 sát thương, Phi Tiêu 0,9 → 0,7, Móng Vuốt 1,2 → 1,5; chiêu Liên Hoàn dạng Gió ném 3 phi tiêu thay vì 1 (nghề cũ giữ nguyên).
 - Sửa bài kiểm sát thương tối thiểu của boss (K-631): Hộ vệ nhận một nửa nên số mong đợi cấp 10 từ 37/50/62 xuống 19/25/31 (Vừa/Khó/Rất khó, đòn nặng); chỉ đổi bài kiểm, game không đổi.
