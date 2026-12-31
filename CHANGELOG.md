@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Dược Sĩ chưa mở: máy tự chơi (bot đo cân bằng) biết ném bình buff cho bạn gần nhất và dùng chiêu Độc; nghề cũ không đổi (S97-16).
+- Dược Sĩ chưa mở: bật ?cls3 thấy hình thật ở thẻ nghề, chân dung, nút đánh / chiêu, đạn bình và bong bóng, vùng Vạc đi theo bé, icon buff trên đầu bạn, dấu độc và 💤 trên quái; màu nghề hồng #FF4F9A (S97-16).
 - Sửa (Dược Sĩ thử nghiệm): 5 bong bóng của Ống Phun bay chụm lại (rộng 3° thay vì 12°), đứng trước quái là trúng đủ 5.
 - Nội bộ: thêm kiểm tự động để sảnh luôn chặn bắt đầu khi đội có máy bản cũ không hiểu nghề mới.
 - Sửa (Dược Sĩ thử nghiệm): sát thương nổ và nổ lan của độc nay cũng được tính là hệ Độc dược (nhận thưởng bộ).

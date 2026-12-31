@@ -305,13 +305,15 @@ export class FxView {
         // IN-58/IN-60: đổi hình theo vũ khí ở lớp hình (tên fx trong combat.json giữ nguyên vì golden băm tên). Gậy 1 tay = light_orb;
         // light_orb_big bán kính 14: Pháo = cannon_shot, Quyền trượng = scepter_orb (chiêu dùng light_orb_big bán kính 11 giữ nguyên); Nỏ = arrow → crossbow_bolt (đóng DQ-WV-04); Phi Tiêu = arrow → shuriken_star (K-251231-632).
         const wp = weaponOf(p.ownerSeat);
-        const fx = p.fx === 'light_orb' ? 'wand_bolt' : p.fx === 'light_orb_big' && p.radius === 14 ? (wp === 'beam_cannon' ? 'cannon_shot' : 'scepter_orb') : p.fx === 'light_orb_big' && p.radius === 11 ? 'kit_mage_set_10' : p.fx === 'arrow' && wp === 'crossbow' ? 'crossbow_bolt' : p.fx === 'arrow' && wp === 'shuriken' ? 'shuriken_star' : p.fx;
+        // S97-16: đạn Dược Sĩ theo vũ khí (cả chiêu `kit_alchemist_*` không có clip bay riêng): Bình Ném → bình, Vạc / Ống Phun → bong bóng.
+        const alch = (wp === 'flask' || wp === 'bubbler' || wp === 'cauldron') && (p.fx === 'light_orb' || p.fx.startsWith('kit_alchemist_'));
+        const fx = alch ? (wp === 'flask' ? 'flask_lob' : 'bubble_shot') : p.fx === 'light_orb' ? 'wand_bolt' : p.fx === 'light_orb_big' && p.radius === 14 ? (wp === 'beam_cannon' ? 'cannon_shot' : 'scepter_orb') : p.fx === 'light_orb_big' && p.radius === 11 ? 'kit_mage_set_10' : p.fx === 'arrow' && wp === 'crossbow' ? 'crossbow_bolt' : p.fx === 'arrow' && wp === 'shuriken' ? 'shuriken_star' : p.fx;
         const atlas = ['fx_ranged', 'fx_magic', 'fx_skills', 'fx_skills_ranger', 'fx_weapons'].find((a) => this.scene.anims.exists(`${a}.${fx}.side`));
         // B-293: thiếu atlas (chưa tải xong / đã nhả khi đổi vùng) thì KHÔNG vẽ hình thay, khung sau thử lại tới khi có clip đúng.
         if (!atlas) continue;
         s = this.scene.add.sprite(0, 0, this.clipTexture(`${atlas}.${fx}.side`)).play(`${atlas}.${fx}.side`).setScale(1 / RES);
         // Giảm chuyển động: đạn Nỏ/Pháo/Phi Tiêu (K-251231-632, không xoay) đứng ở khung 00.
-        if (this.reduceMotion() && (fx === 'crossbow_bolt' || fx === 'cannon_shot' || fx === 'shuriken_star')) (s.anims.stop(), s.setFrame(this.scene.anims.get(`${atlas}.${fx}.side`).frames[0]!.frame));
+        if (this.reduceMotion() && (fx === 'crossbow_bolt' || fx === 'cannon_shot' || fx === 'shuriken_star' || fx === 'flask_lob' || fx === 'bubble_shot')) (s.anims.stop(), s.setFrame(this.scene.anims.get(`${atlas}.${fx}.side`).frames[0]!.frame));
         this.shots.set(p.id, s);
       }
       // Khung đạn neo theo bóng dưới đất (y=112), viên đạn ở y≈64 → xoay theo hướng bay và bù neo để TÂM đạn trùng điểm va chạm.
@@ -406,7 +408,8 @@ export class FxView {
   }
 
   /** Vùng kỹ năng (sự kiện zoneOn): clip theo fx (dash/vine/ice) + vòng màu mờ dần làm hình thay/viền vùng. */
-  skillZone(ev: { x: number; y: number; radius: number; ms: number; fx: string }) {
+  skillZone(ev: { x: number; y: number; radius: number; ms: number; fx: string }, follow?: () => { x: number; y: number }) {
+    if (ev.fx.startsWith('kit_alchemist_')) return this.alchZone(ev, follow);
     const CLIP: Record<string, string> = { dash: 'thunder_step_2', vine: 'vine_trap_2', ice: 'ice_ring_2' };
     // Chiêu có clip riêng (IN-41a): fx = id clip. Vùng giữ (ms dài) giữ khung cuối; sóng nện (ms 400) phát một lần.
     if (!CLIP[ev.fx] && ev.fx.startsWith('kit_') && this.skillClip(ev.fx, ev.x, ev.y, { radius: ev.radius, holdMs: ev.ms > 1000 ? ev.ms : 0 })) {
@@ -433,6 +436,18 @@ export class FxView {
     if (!hasClip) g.lineStyle(3, col, 0.8).strokeCircle(ev.x, ev.y, ev.radius);
     this.scene.tweens.add({ targets: g, alpha: 0, delay: Math.max(0, ev.ms - 300), duration: 300, onComplete: () => g.destroy() });
     if (ev.fx === 'dash') this.burst(ev.x, ev.y, 0xffd23f, 12);
+  }
+
+  /** Vùng chiêu Dược Sĩ: vòng màu hệ (Độc lime / Y dược hồng) + bong bóng nổ. `follow` = vùng đi theo bé (REVIEW P10): vị trí lấy từ lớp hình, không thêm trường mạng. */
+  private alchZone(ev: { x: number; y: number; radius: number; ms: number; fx: string }, follow?: () => { x: number; y: number }) {
+    const col = ev.fx.includes('_doc_') ? 0xb6f03c : 0xff4f9a;
+    const at = follow?.() ?? ev;
+    const g = this.scene.add.graphics().setDepth(DEPTH.floorObjects + 1).setPosition(at.x, at.y);
+    g.fillStyle(col, 0.22).fillCircle(0, 0, ev.radius);
+    g.lineStyle(3, col, 0.85).strokeCircle(0, 0, ev.radius);
+    this.skillClip('alc_bubble_pop', at.x, at.y, { radius: ev.radius });
+    if (follow) this.scene.tweens.addCounter({ from: 0, to: 1, duration: ev.ms, onUpdate: () => { const p = follow(); g.setPosition(p.x, p.y); } });
+    this.scene.tweens.add({ targets: g, alpha: 0, delay: Math.max(0, ev.ms - 300), duration: 300, onComplete: () => g.destroy() });
   }
 
   /** Sấm Rền: vòng sóng sấm lan từ tâm tới bán kính choáng. */

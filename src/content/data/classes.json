@@ -28,7 +28,7 @@
     "weapons": ["dagger", "shuriken", "claw"], "starterWeapon": "dagger", "basicAttack": "slash"
   },
   {
-    "id": "alchemist", "name": "Dược Sĩ", "color": "#3DBB8A",
+    "id": "alchemist", "name": "Dược Sĩ", "color": "#FF4F9A",
     "baseStats": { "hp": 80, "mana": 100, "atk": 14, "def": 2 },
     "growth": { "hp": 8, "mana": 8, "atk": 3, "def": 0.6 },
     "baseSpeed": 200,
