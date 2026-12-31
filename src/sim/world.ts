@@ -1929,7 +1929,7 @@ export class World {
    * Nhịp đầu tại T0 + POISON_TICK_MS (chỉ khi mới dính); thêm lớp giữa hai nhịp không dời `poisonNextAt`. `poisonDmg` chốt lúc bám (buff Sức Mạnh, hệ, bản sắc),
    * không đòn hiểm, không rút `rng`. Quá trần lớp: chỉ làm mới `poisonUntil`. `e` = quái (để tính khắc hệ); boss: không truyền `e`.
    */
-  applyPoison(t: PoisonFields, p: PoisonSpec, seat: number, e?: Enemy, chain?: PoisonChain) {
+  applyPoison(t: PoisonFields, p: PoisonSpec, seat: number, e?: Enemy, chain?: PoisonChain, fromZone = false) {
     const h = this.heroes[seat];
     if (!h) return;
     const now = this.time;
@@ -1939,8 +1939,8 @@ export class World {
       t.poisonDmg = 0;
       t.poisonNextAt = now + POISON_TICK_MS;
     }
-    // TECH v1.04 §11.5: đã ở trần RIÊNG của vùng (`max` nhỏ hơn trần chung) thì không làm mới hạn; ở trần chung 6 lớp vẫn làm mới (B12c).
-    const atZoneCap = p.max !== undefined && p.max < POISON_MAX_STACKS && t.poisonStacks >= cap;
+    // TECH v1.04 §11.5 + BUG-K720-03: lớp do VÙNG thêm mà đã ở trần của vùng thì không làm mới hạn (kể cả trần 6); chiêu thường ở trần 6 vẫn làm mới (B12c).
+    const atZoneCap = fromZone && t.poisonStacks >= cap;
     t.poisonStacks = Math.max(t.poisonStacks, Math.min(cap, t.poisonStacks + p.stacks));
     if (!atZoneCap) t.poisonUntil = Math.max(t.poisonUntil, now + p.ms);
     // Nổ khi đủ lớp (B4): 1 lần mỗi lần đủ lớp, lớp về 0; chuyền qua quái kề tối đa `chainMax` lần nổ mỗi lần cast, mỗi quái 1 lần. Boss không nổ.
@@ -2003,10 +2003,10 @@ export class World {
         z.poison.nextAt += z.poison.every;
         for (const e of this.enemies) {
           if (!e.alive || !e.targetable || Math.hypot(e.pos.x - z.x, e.pos.y - z.y) > z.r + e.radius || !this.grid.lineOfSight(z.x, z.y, e.pos.x, e.pos.y)) continue;
-          this.applyPoison(e, z.poison.spec, z.poison.seat, e);
+          this.applyPoison(e, z.poison.spec, z.poison.seat, e, undefined, true);
         }
         const zb = this.boss;
-        if (zb?.alive && !zb.invulnerable && Math.hypot(zb.pos.x - z.x, zb.pos.y - z.y) <= z.r + zb.radius) this.applyPoison(zb, z.poison.spec, z.poison.seat);
+        if (zb?.alive && !zb.invulnerable && Math.hypot(zb.pos.x - z.x, zb.pos.y - z.y) <= z.r + zb.radius) this.applyPoison(zb, z.poison.spec, z.poison.seat, undefined, undefined, true);
       }
     }
     for (const e of this.enemies) if (e.poisonUntil > 0 && tick(e, e)) any = true;

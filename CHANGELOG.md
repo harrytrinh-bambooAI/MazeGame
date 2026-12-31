@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Dược Sĩ (thử nghiệm): quái đã đủ lớp độc đứng trong Vạc Bong Bóng Lớn không còn bị kéo dài độc mãi (cả 3 dạng vạc).
 - Nội bộ: nút cây Trấn Phái Dược Sĩ cũng được kiểm tự động qua đúng đường vào trận như 4 nghề kia.
 - Sửa: dấu ✔ trên cây Trấn Phái gọn lại đúng cỡ, không còn đè sang nút bên cạnh.
 - Dược Sĩ chưa mở: vùng Vạc Độc (lime) và Phước Hồng (hồng) của cây Trấn Phái nay khác màu, bé phân biệt được (S97-16).

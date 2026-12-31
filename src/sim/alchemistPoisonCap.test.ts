@@ -1,5 +1,5 @@
-// K-251231-674 (TECH-DUOC-SI v1.04 mục 11.5, lỗi C5): ở trần RIÊNG của vùng (`poisonMax` 5 hoặc 6 nhỏ hơn trần chung) KHÔNG làm mới hạn độc;
-// ở trần CHUNG 6 lớp vẫn làm mới `poisonUntil` (B12c, AC-097-2-5).
+// K-251231-674 (TECH-DUOC-SI v1.04 mục 11.5) + K-251231-730 (BUG-K720-03): lớp do VÙNG thêm mà quái đã ở trần của vùng (`poisonMax`, kể cả 6) KHÔNG làm mới hạn độc;
+// lớp do chiêu thường ở trần CHUNG 6 lớp vẫn làm mới `poisonUntil` (B12c, AC-097-2-5).
 import { describe, expect, it } from 'vitest';
 import { getContent } from '@/content';
 import { baseStats } from '@/domain/character/stats';
@@ -25,28 +25,37 @@ const wait = (w: World, ms: number) => {
   }
 };
 
+/** Vùng độc của Vạc Lớn đặt ngay chỗ quái, đi qua vòng thêm lớp thật (`updatePoison`). */
+function zoneAt(w: World, x: number, y: number, every: number, max: number) {
+  w.slowZones.push({ x, y, r: 96, until: w.time + 6000, mul: 0.45, poison: { spec: { stacks: 1, ms: 5000, max }, seat: 0, every, nextAt: w.time + every } });
+  w.anyPoison = true;
+}
+
 describe('độc: làm mới hạn ở trần vùng và trần chung', () => {
-  it('trần riêng của vùng (poisonMax 5): lớp thứ 5 xong thì lần thêm sau KHÔNG làm mới poisonUntil', () => {
+  // BUG-K720-03 (B12c): phân biệt bằng NGUỒN lớp (vùng hay chiêu), không bằng số trần.
+  it.each([
+    ['a', 950, 6],
+    ['b', 1150, 5],
+    ['c', 1150, 5],
+  ])('vạc dạng %s (mỗi %i ms, trần %i): quái đã ở trần của vùng thì nhịp vùng KHÔNG làm mới hạn', (_, every, max) => {
     const { w, e } = setup();
-    const spec = { stacks: 1, ms: 5000, max: 5 };
-    for (let i = 0; i < 5; i++) w.applyPoison(e, spec, 0, e);
-    expect(e.poisonStacks).toBe(5);
+    w.applyPoison(e, { stacks: max, ms: 5000 }, 0, e);
     const until = e.poisonUntil;
-    wait(w, 1000);
-    w.applyPoison(e, spec, 0, e);
-    expect(e.poisonStacks).toBe(5);
+    zoneAt(w, e.pos.x, e.pos.y, every, max);
+    wait(w, 9000); // wait() đi 1 khung mỗi 50 → 180 khung = 3 s: đủ 2–3 nhịp vùng
+    expect(e.poisonStacks).toBe(max);
     expect(e.poisonUntil).toBe(until);
   });
-  it('chưa chạm trần vùng thì vẫn làm mới (lớp mới đẩy hạn ra xa)', () => {
+  it('vùng: chưa chạm trần thì lớp mới vẫn làm mới hạn', () => {
     const { w, e } = setup();
-    const spec = { stacks: 1, ms: 5000, max: 5 };
-    w.applyPoison(e, spec, 0, e);
-    const u1 = e.poisonUntil;
-    wait(w, 1000);
-    w.applyPoison(e, spec, 0, e);
-    expect(e.poisonUntil).toBeGreaterThan(u1);
+    w.applyPoison(e, { stacks: 1, ms: 5000 }, 0, e);
+    const until = e.poisonUntil;
+    zoneAt(w, e.pos.x, e.pos.y, 950, 6);
+    wait(w, 3000);
+    expect(e.poisonStacks).toBe(2);
+    expect(e.poisonUntil).toBeGreaterThan(until);
   });
-  it('trần chung 6 lớp (không max riêng): vẫn làm mới poisonUntil, không thêm lớp (B12c)', () => {
+  it('chiêu thường ở trần chung 6: vẫn làm mới poisonUntil, không thêm lớp (B12c, PD-667)', () => {
     const { w, e } = setup();
     const spec = { stacks: 1, ms: 5000 };
     for (let i = 0; i < 6; i++) w.applyPoison(e, spec, 0, e);
@@ -55,15 +64,6 @@ describe('độc: làm mới hạn ở trần vùng và trần chung', () => {
     wait(w, 1000);
     w.applyPoison(e, spec, 0, e);
     expect(e.poisonStacks).toBe(6);
-    expect(e.poisonUntil).toBeGreaterThan(until);
-  });
-  it('trần vùng 6 (= trần chung): vẫn làm mới', () => {
-    const { w, e } = setup();
-    const spec = { stacks: 1, ms: 5000, max: 6 };
-    for (let i = 0; i < 6; i++) w.applyPoison(e, spec, 0, e);
-    const until = e.poisonUntil;
-    wait(w, 1000);
-    w.applyPoison(e, spec, 0, e);
     expect(e.poisonUntil).toBeGreaterThan(until);
   });
 });
