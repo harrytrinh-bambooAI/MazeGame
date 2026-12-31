@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - K-251231-670: cập nhật bộ ca kiểm Giáp Cỗ Máy + T4 (0.9.7) lên v1.01 theo bản mô tả mới: 100 ca, phủ đủ 89/89 yêu cầu (thêm 7, bỏ 4), sửa hết 9 điểm QC lead nêu (gồm dùng bản v0.9.6 thật để thử co-op lệch bản, quét máy hình tạm, ca buff +30 % của Dược Sĩ lên cỗ máy); chưa chạy vì chưa có mã.
+- K-251231-664: sửa bộ ca kiểm nghề Dược Sĩ 0.9.7 lên v1.01 theo bản mô tả mới và soát của QC lead: 212 ca (206 chạy, 6 bỏ), phủ đủ 163/163 yêu cầu, điền số thật cho 30 ô chiêu, đổi các ca đang ngược quyết định mới (cộng dồn buff, trần độc, bình ném bạn gần nhất); chưa chạy vì chưa có mã.
 - K-251231-667: soát lại hai bộ ca kiểm 0.9.7 (Dược Sĩ 204 ca, Giáp + T4 90 ca): phủ đủ 156/156 và 82/82 yêu cầu nhưng cần sửa trước khi chạy (Dược Sĩ 17 điểm, Giáp 9 điểm), gồm số liệu bảng chiêu và các quyết định mới của chủ sản phẩm.
 - K-655: viết bộ test case cho nghề Dược Sĩ 0.9.7 (204 ca, phủ đủ 149 tiêu chí và 7 luật cấm của bản mô tả, gồm ca riêng cho 4 bài học 0.9.6: hình tạm, buff đi đường thật, cờ lệch giữa máy chủ và máy khách, golden một người); chưa chạy vì chưa có mã.
 - K-251231-658: viết 90 ca kiểm Giáp Cỗ Máy và mở T4 (0.9.7): phủ đủ 82/82 yêu cầu, có cặp bật/tắt `t4Live` (tắt phải giống 0.9.6 từng bit), co-op, save cũ, cổng đo bật T4; chưa chạy vì chưa có mã.
