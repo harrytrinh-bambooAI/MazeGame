@@ -1,5 +1,5 @@
 # K-251231-681 · Soát độc lập TC-097G Giáp + T4 v1.02
-Phiên bản: v1.00 · 2026-12-31 · (QC) Anna (QT-2) · thẻ K-251231-681 · chỉ báo lỗi, không sửa TC / US / TECH · không chạy TC · kết luận: **ĐẠT CÓ ĐIỀU KIỆN** (0 Cao, 4 Trung, 9 Thấp)
+Phiên bản: v1.01 · 2026-12-31 · (QC) Anna (QT-2) · thẻ K-251231-681 · chỉ báo lỗi, không sửa TC / US / TECH · không chạy TC · kết luận: **ĐẠT CÓ ĐIỀU KIỆN** (0 Cao, 4 Trung, 9 Thấp)
 
 Đối tượng: `Docs/qa/TC-097G-GIAP-T4.md` v1.02 (June, `2582ee0e`, `origin/docs/tc-093`; 100 TC).
 Đối chiếu (đọc 31/12/2026, `origin/docs/us-093`): `US-097-GIAP-T4.md` v1.02 (Mia, `e6c680c4`), `PO-DECISIONS.md` PD-674..680, `TECH-GIAP-T4-097.md` v1.00 (Ben, `22a1b670`); dữ liệu `origin/release/0.9.7` (`skills.json`, `combat.json`, `talents.json`, đọc bằng `git show`).
@@ -62,8 +62,43 @@ Phiên bản: v1.00 · 2026-12-31 · (QC) Anna (QT-2) · thẻ K-251231-681 · c
 
 Nguồn: bảng AC của US v1.02 (đếm bằng script `-I`), TECH GA2..GA9 / B4 / P1b / P6, PD-674..680, `git show` dữ liệu 0.9.7. Chọn đọc kỳ vọng từng TC rủi ro (1-x, 2-11, 6-4, 5-2) thay vì đọc đều. Giả định: tag `v0.9.6` có (đã `git tag -l`); cách đếm [TẠM] chỉ cột Mở. Không chạy TC. Độ tin cậy: cao cho phần đếm; trung bình cho M-3 (c) và T-9 (cần Mia / Ben).
 
+## Soát lại v1.03 (thẻ K-251231-697)
+
+Đối tượng: `TC-097G-GIAP-T4.md` v1.03 (June, `4f74c280`) so với v1.02 (`2582ee0e`). Đối chiếu: mục 3 của review này (M-1..M-4, T-1..T-9), US Giáp v1.03 (`77249ea7`), PD-681..684, TECH Giáp v1.01 mục 10, `skills.json` `origin/release/0.9.7`. Không chạy TC, không sửa TC / US. **Kết luận: ĐẠT CÓ ĐIỀU KIỆN** (0 Cao, 1 Trung, 2 Thấp): giao Tester được sau khi June sửa G-1.
+
+| Mục Anna | Kết quả v1.03 |
+|---|---|
+| M-1 | Đóng: 1-1 có (c1) chỉ khoá lồng, (c2) cả hai; 19 ca xấu = 9 + 8 + 2 đếm lại đúng |
+| M-2 | Đóng: 1-5, 3-6, 7-4, 3-1 gắn `armorParity.v096.json` chụp trên tag `v0.9.6` (hoặc worktree `--detach v0.9.6`) |
+| M-3 | Đóng: "6 Lối / 3 nghề", chọn chiêu T3 bằng `classId` + `pack_3` + hậu tố `_3`, Hộ vệ theo G-a (PD-681), ca âm ép Khiên Bùng 0,25 > 0,194 đỏ, hết nhánh TBD vô thời hạn |
+| M-4 | Đóng một phần: tách 10 dòng (A1..A3, B1..B3, D1..D3, C) nhưng số của D1..D3 sai (G-1) |
+| T-1..T-8 | Đóng (kiểm bằng `grep`: `[TẠM-QC-ngưỡng ảnh]`, `breakCdMsBoss` ở 8-4, X-4 = 0,833, 2-10 / 8-1 = e2e, P-1 "icon khoá", 7-7 mẫu "mua được T4"). T-3 "đóng một phần" chấp nhận: 4 chữ "hoãn vỡ" còn lại đều là câu phủ định / lịch sử |
+| T-9 | Đóng một phần chấp nhận: "96 = 94 Pass / Fail + 2 ghi nhận"; elite bất tử nay có ca D1..D3 (PD-684) |
+| Đếm | 100 TC, 100 mã không trùng; 34 TC có `[TẠM` ở cột Mở (script `python3 -I`, khớp); 89 / 89 AC |
+
+**Ba giả định của June**
+
+1. **2-11 ngưỡng 3 × cap = 1 200, G = 1 199: ĐÚNG cho boss.** AC 2-2: ngưỡng = `3 × floor(M × 0,04)` = 3 × 400 = 1 200 (M = 10 000, mức `medium`); G = ngưỡng − 1; bước 3 d = 500, dư 100 → 1 299 ≥ 1 200 vỡ đúng; bản "tích khi bất tử" (1 199 + 4 600) đỏ ở bước 2. **Nhưng sai cho tinh anh (G-1).**
+2. **Tên trạng thái theo GA2: ĐÚNG.** Boss A1 `phase_change`, A2 `dormant`, A3 giáp tự bọc `armorOn` (TECH GA8 / GA9, `base.ts:264`); B1..B3 khiên / biến hình / khiên pha lê (AC 2-11); tinh anh D1 bất tử, D2 `ward`, D3 khiên (GA2: `hitEnemy` tự chặn "bất tử, khiên, ward"; PD-684). Không đòi `guarded` / `defeated` vì AC không liệt kê: chấp nhận.
+3. **9-2 ca 1 `[34, 33, 33]`: ĐÚNG** (3 × 100 / 300: 33,33 mỗi ghế, dư 1 cho ghế nhỏ trước theo US 9-2). Ca 2: xem G-2.
+
+### Phát hiện mới
+
+| # | Mức | TC | Phát hiện | Đề xuất |
+|---|---|---|---|---|
+| G-1 | Trung | 2-11 (D1..D3) | Phần mở đầu đặt "boss `medium`, M = 10 000: cap = 400, ngưỡng 1 200, G = 1 199" rồi áp CHUNG cho cả 10 dòng, kể cả tinh anh. Tinh anh theo AC 2-3: ngưỡng = `3 × floor(M × 0,10)` (cap tinh anh 10 %): với M = 10 000 là cap 1 000, ngưỡng **3 000**, G = **2 999**. Với G = 1 199 và d = 500, dư 100 thì tinh anh chưa tới ngưỡng ở bước 3: D1..D3 báo "vỡ" sẽ sai và bản đúng bị Fail oan (3 dòng) | Cho D1..D3 số riêng: M tinh anh ghi rõ, cap = floor(M × 0,10), G = 3 × cap − 1, d ở bước 3 lớn hơn phần còn trong cửa sổ (ví dụ d = cap + 100) |
+| G-2 | Thấp | 9-2 ca 2 | Ghế trừ 600 / 399 / 1 (tổng 1 000): phần dư lớn nhất cho [60, 40, 0], mà US cũng đòi ghế trừ thực > 0 thì ≥ 1 và tổng đúng 100. US không nói lấy 1 điểm từ đâu: TC để "ghi vector thực nhận vào Remark", kỳ vọng Pass khó phán | Đề xuất Mia / Ben chốt một dòng (ví dụ [60, 39, 1]) rồi June ghi vector; tạm thời chỉ kiểm hai điều kiện (tổng 100, ghế 2 ≥ 1): chấp nhận |
+| G-3 | Thấp | 6-4 | Số biên `star_rain_3` 2,2 × 3 đợt ÷ 16 s = 0,4125; `light_storm_3` 2,4 × 3 ÷ 16 = 0,45 (đọc `skills.json`, `waves` 3); Giáo Rền 4,8 ÷ 30 = 0,16: trong biên đúng. TC ghi "× số đợt" nhưng chưa nêu `waves`: nếu Tester bỏ qua `waves` thì biên 0,1375 < 0,16 và ra Fail oan | Thêm "× `params.waves`" vào bước 3 |
+
+**`spreadDeg` toàn phần:** TC-097G không ghi `spreadDeg` / nửa góc (`grep`: 0 dòng): không có gì cần sửa.
+
+**Điều kiện giao Tester:** June sửa G-1 (G-2, G-3 cùng lượt hoặc ghi lý do); chỉ soát `git diff` ba dòng này.
+
+Tư duy phía sau (v1.01): đọc từng dòng bị Anna nêu và 3 giả định của June thay vì đọc đều; tính lại ngưỡng, thứ tự dư lớn nhất và biên 6-4 từ `skills.json` thật. Nguồn: US Giáp v1.03 AC 2-2 / 2-3 / 2-11 / 9-2 / 6-4, PD-681..684, TECH GA2 / GA8 / GA9. Giả định: số tinh anh M = 10 000 chỉ là ví dụ tính, June chọn số cụ thể. Độ tin cậy: cao cho G-1 (công thức AC 2-3); trung bình cho G-2 (cần PO / Ben).
+
 ## Lịch sử
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2026-12-31 | +mục Soát lại v1.03: M-1..M-3, T-1..T-8 đóng; 3 giả định của June 2 đúng, 2-11 sai số tinh anh (G-1); 1 Trung, 2 Thấp; Đạt có điều kiện (K-251231-697) | (QC) Helen |
 | v1.00 | 2026-12-31 | Bản đầu: soát độc lập TC-097G v1.02 (2582ee0e), 4 Trung, 9 Thấp; thẻ K-251231-681 | (QC) Anna (QT-2) |

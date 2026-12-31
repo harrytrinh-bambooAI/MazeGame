@@ -1,5 +1,5 @@
 # Soát độc lập TC-097 Dược Sĩ v1.02
-Phiên bản: v1.01 · 2026-12-31 · (QC) Helen (QT-1) · thẻ K-251231-680, K-251231-687 (v1.01: +mục Soát lại v1.03) · soát `Docs/qa/TC-097-DUOC-SI.md` v1.02 (Tiara, `086c2530`). Chỉ báo lỗi: không sửa TC, US, TECH; không chạy TC; không đụng TC-097G.
+Phiên bản: v1.02 · 2026-12-31 · (QC) Helen (QT-1) · thẻ K-251231-680, K-251231-687 (v1.01: +mục Soát lại v1.03) · soát `Docs/qa/TC-097-DUOC-SI.md` v1.02 (Tiara, `086c2530`). Chỉ báo lỗi: không sửa TC, US, TECH; không chạy TC; không đụng TC-097G.
 
 Nguồn đối chiếu (đọc 31/12/2026, nhánh `origin/docs/us-093`): `US-097-DUOC-SI.md` v1.02 (`60949781`), `DUOC-SI-SKILL-NUMBERS.md` v1.02 (`1b99dceb`), `TECH-DUOC-SI-097.md` v1.03 mục 11.4 (Ben, `393bbf4f`), `REVIEW-C1C2-DUOC-SI.md` (R2).
 
@@ -76,8 +76,38 @@ Soát `git diff 086c2530 02d9641f` của `TC-097-DUOC-SI.md` (Tiara, v1.03) so v
 
 Tư duy phía sau (v1.01): nguồn là diff git đúng 2 commit và grep từng TC trong tệp v1.03, không tin bảng xử lý mục 8 của TC. Chọn "cần sửa" cho N1 vì tệp vẫn còn ngưỡng 5 HP dù đã có công thức; giả định Jarvis muốn bỏ hẳn dung sai chứ không chỉ thêm công thức (tin cậy 75 %). Chưa mở lại US v1.03 từng AC ngoài 9-9, 9-22; C2 mới thấy tận mắt ở 7-3.
 
+## Soát lại v1.04 (thẻ K-251231-697)
+
+Đối tượng: `TC-097-DUOC-SI.md` v1.04 (Tiara, `9f45daaa`) so với v1.03 (`02d9641f`). Đối chiếu: US v1.04 (`cf31a7ab`) mục 6.8, bảng số v1.03 (`41d60575`), cả hai trên `origin/docs/us-093`. Không chạy TC, không sửa TC / US. **Kết luận: ĐẠT CÓ ĐIỀU KIỆN** (0 Cao, 2 Trung, 3 Thấp): giao Tester được sau khi Tiara sửa D-1 và D-2; ba mục còn lại không chặn.
+
+| Dòng | Kiểm | Kết quả |
+|---|---|---|
+| 7-8 | Nhịp 950 / 1150 ms, lớp 1 ở +950 / +1150, lớp cuối +5700 / +5750, trần 6 / 5 / 5, không lớp lúc đặt: khớp AC 7-8 v1.04. Tính lại bằng tay: a 19 nhịp = 1 / 2 / 2 / 2 / 2 / 10 nhịp ở 1..6 lớp, (1 + 4 + 6 + 8 + 10 + 60) × 0,1 = **8,9**; b / c 19 nhịp = 2 / 2 / 2 / 3 / 10 nhịp ở 1..5 lớp, (2 + 4 + 6 + 12 + 50) × 0,1 = **7,4** | Đóng |
+| 9-22 | Mốc lớp 0 / 1 / 2 ở +1000 / +2000, tổng 2,2 ± 0,1 = [2,1; 2,3], bỏ ca bội 500, làm mới ở trần 2,9 / 3,1 đỏ, `slowMul` = 1: khớp AC. Còn lỗ ở D-1 | Đóng có D-1 |
+| 9-9 | **N1 đóng:** Pass so đúng `min(maxHp − hp, max(1, round(maxHp × 0,01)))` từng nhịp; `maxHp` 100 / 200 / 150 / 40 = 10 / 20 / 20 / 10 HP đúng công thức (150: round(1,5) = 2; 40: sàn 1); không còn "≤ 5 HP" trong TC (`grep`: chỉ còn 4 dòng lịch sử / bảng xử lý ở mục 8, 9, Lịch sử) | Đóng |
+| 10-10 | **N2 đóng:** Tiền điều kiện + cột Mở ghi "chạy sau C11, cần `ab`"; 10-10 nằm trong danh sách C11 mục 1 (f); đếm lại "18 TC chạy sau C11" = 8 + 2 + 3 + 1 + 3 + 1 = 18 khớp cột Master; vitest n = 2 chạy trước, e2e chưa chạy được thì TBD "chờ C11", không Fail. X-19 (AC mẹ có 10-10) ghi rõ vitest đường thật, không cần C11: chấp nhận | Đóng |
+| 7-2, 7-12-19..21 | 7-2 ô 40 = 8,9 / 7,4 / 7,4, đọc bảng v1.03; 7-12-19 sát thương 8,9, 950 ms; 7-12-20 / 21 nhịp 1150 ms; không còn 9,0 / 4,2 + 4,8 / 3,6 + 3,8 / 1000 / 1200 ms ở TC (chỉ còn trong bảng lịch sử mục 7) | Đóng; xem D-3, D-4 |
+
+**Ca lệch pha 250 ms ở 7-8 (Tiara tự thêm): GIỮ.** Lý do: AC 7-8 cấm rõ "không theo mốc chung `floor(time / 500)`, không làm tròn lên bội 500"; đặt vùng đúng bội 500 chạy tốt cả với bản sai, chỉ ca lệch 250 ms mới làm bản sai "bám mốc chung" lộ ra (tổng 7,4 của b / c cũng không phân biệt được nhịp, nên mốc lớp là tiêu chí chính). Không thêm hành vi: chỉ đổi thời điểm cast trong vitest sim. Cùng kiểu với 9-22 (AC cho phép) và 9-9 (chồng vùng lệch 250 ms, AC B12b). Đề xuất (không chặn) cho Celine: thêm 5 chữ "đặt lệch pha 250 ms" vào AC 7-8 để TC không đi trước AC.
+
+### Phát hiện mới
+
+| # | Mức | TC | Phát hiện | Đề xuất |
+|---|---|---|---|---|
+| D-1 | Trung | 9-22 | Bước đo ghi "tổng sát thương hết 5 s" nhưng không ghi "gồm độc chạy tiếp sau khi vùng tắt (tới +7000 ms)"; 7-8 thì có. Công thức 2,3 = 0,1 + 11 × 0,2 của bảng số v1.03 là 12 nhịp tới +7000 ms. Tester đọc ở +5000 ms sẽ ra khoảng 1,4 và ghi Fail oan | Thêm câu "đo tới khi độc hết (+7000 ms), gồm độc chạy tiếp" vào bước và kết quả 9-22 |
+| D-2 | Trung | 3-1, 3-14, 6-5, 6-7, 7-4, 7-7, 7-9, 7-12-06 / 12 / 18 / 24, 7-12 tổng (mục "Mỗi dòng"), bảng bảng số mục 2.1 (dòng 207, 213, 219, 225), đầu TC ([TẠM-K1]) | **`spreadDeg` là GÓC TOÀN PHẦN (Jarvis chốt):** các TC viết "nửa góc `spreadDeg` 30°" và đòi đọc dữ liệu `spreadDeg` = 30. Theo chốt: chùm buff `spreadDeg` = **60** (nửa góc 30°; ca biên 29° nhận / 31° không giữ nguyên). Đọc 30 là bản sai | Sửa các TC trên: đọc `spreadDeg` = 60 (nửa góc 30°). Cần Celine / Kane sửa cùng chữ ở US (AC 3-1, 3-14, 7-4, 7-7, 7-9) và bảng số mục 7 để ba nơi khớp |
+| D-3 | Thấp | 6-5 (và 6-7, 7-3, 7-5, 7-6, 7-10, 7-12-03 / 09 / 15 / 27, mục "Mỗi dòng") | Chùm độc ghi "`spreadDeg` ≤ 3° (nửa góc)". Theo chốt toàn phần, "≤ 3" là toàn phần (nửa góc ≤ 1,5°); nhãn "(nửa góc)" ở 6-5 sai nghĩa. Ngưỡng ≤ 3 vẫn đo được, 5 / 5 bong bóng trúng còn dễ hơn | Bỏ chữ "nửa góc" ở 6-5; ghi "toàn phần ≤ 3°" (Kane xác nhận số 3 vẫn là toàn phần) |
+| D-4 | Thấp | 7-2; 7-12-21 | (a) 7-2 trỏ bảng số v1.03, AC 7-2 của US v1.04 vẫn ghi "v1.02 mục 3": TC đúng hơn US, đề xuất Celine đổi chữ AC. (b) 7-12-21 (dạng c) viết "không có lớp lúc đặt" nhưng thiếu mốc "lớp 1 ở +1150 ms" như 7-12-20 | Đồng nhất 7-12-21 với 7-12-20 |
+
+Số đếm: 212 TC, 212 mã không trùng, 71 TC có `[TẠM` (script `python3 -I`, khớp bảng master). Truy vết 163 / 163 giữ.
+
+**Điều kiện giao Tester:** Tiara sửa D-1, D-2 (D-3, D-4 cùng lượt); không cần soát lại toàn bộ, chỉ `git diff` các dòng đó.
+
+Tư duy phía sau (v1.04): chỉ soát 4 TC bị kéo theo + 7-2 / 7-12-19..21 bằng `git diff` và tính lại số 8,9 / 7,4 bằng tay thay vì tin bảng xử lý Tiara tự khai. Nguồn: US v1.04 mục 6.8, bảng số v1.03, chốt `spreadDeg` toàn phần của Jarvis. Giả định: "đo hết 5 s" của US 9-22 là mơ hồ chứ không cố ý chặn ở +5000 ms (vì 2,3 chỉ ra được khi tính tới +7000). Độ tin cậy: cao cho N1 / N2 / số học; trung bình cho D-2 (cần Kane xác nhận số 60 ở dữ liệu).
+
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.02 | 2026-12-31 | +mục Soát lại v1.04: N1, N2 đóng; ca lệch pha 250 ms ở 7-8 giữ; 2 Trung (đo 9-22 thiếu "độc chạy tiếp", `spreadDeg` toàn phần = 60), 2 Thấp; Đạt có điều kiện (K-251231-697) | (QC) Helen |
 | v1.01 | 2026-12-31 | +mục Soát lại v1.03: 9 / 10 mục Đóng, B2 chờ Ben; N1 và N2 cần sửa nhỏ; kết luận Đạt có điều kiện (K-251231-687) | (QC) Helen |
 | v1.00 | 2026-12-31 | Bản đầu: soát TC-097 v1.02 theo US v1.02, bảng số v1.02, TECH v1.03 mục 11.4; 3 Cao, 3 Trung (+1), 3 Thấp; kết luận Đạt có điều kiện (K-251231-680) | (QC) Helen |

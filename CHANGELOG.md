@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- K-251231-697: soát lại hai bộ ca kiểm 0.9.7: Dược Sĩ v1.04 đạt có điều kiện (hai điểm đã đóng, giữ ca lệch pha 250 ms, cần sửa cách đo ca Vạc Độc và góc chùm buff ghi theo góc toàn phần), Giáp + T4 v1.03 đạt có điều kiện (ca vỡ giáp tinh anh còn dùng số của boss)
 - K-251231-691: sửa bộ ca kiểm nghề Dược Sĩ 0.9.7 lên v1.04 theo bản mô tả v1.04 và soát lại của Helen: chiêu Vạc Bong Bóng Lớn thêm lớp độc mỗi 950 / 1150 ms tính từ lúc đặt (tổng 8,9 / 7,4 / 7,4), chiêu Vạc Độc tổng 2,2 ± 0,1 có ca đo số lớp theo mốc, chiêu Phước Hồng so đúng công thức từng nhịp (bỏ dung sai 5 HP), ca 2 Dược Sĩ phần hiện icon chạy sau C11; mỗi ca đổi có bản sai phải đỏ, truy vết 163/163, 71 ca tạm.
 - K-251231-685: sửa bộ ca kiểm Giáp Cỗ Máy + T4 (0.9.7) lên v1.03 theo soát của Anna và bản mô tả v1.03: thêm ca khoá hồi vỡ giáp dạng lồng, mọi chỗ "giống 0.9.6" gắn ảnh băm chụp trên bản 0.9.6 thật, ca vỡ giáp tách từng trạng thái bất tử (thêm tinh anh), Hộ vệ có biên khiên 0,194, T4 có đường mã và ca âm, công theo ghế `dmgShare`; 100 ca, phủ đủ 89/89, 34 ca tạm.
 - K-251231-687: soát lại bộ ca kiểm Dược Sĩ 0.9.7 bản v1.03: 9/10 điểm cũ đã đóng, 1 điểm chờ Ben, nêu 2 chỗ cần sửa nhỏ (ca hồi máu Phước Hồng còn ngưỡng 5 HP cố định, ca 2 Dược Sĩ chưa ghi chạy sau C11); kết luận đạt có điều kiện
