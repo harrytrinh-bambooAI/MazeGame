@@ -50,6 +50,12 @@ function forgetLeft(info: PartyInfo, room: LanSession['room']) {
   });
 }
 
+/** Bé mới được cấp lại số `ls`: anh hùng cũ mang số đó (máy lỡ tin `leave`) thôi mang. */
+function dropReused(info: PartyInfo, ls: number) {
+  const i = info.party.indexOf(ls);
+  if (i >= 0) info.party[i] = -1;
+}
+
 export const SNAP_EVERY_TICKS = 3; // 20 Hz
 export const FULL_EVERY_MS = 8000;
 /** Độ trễ nội suy tối thiểu phía client (ms); tự co giãn 100–200 theo jitter đo được (xem interp.ts). */
@@ -231,6 +237,7 @@ export class HostLink implements LinkCommon {
     if (!w || this.closed || !this.session.addToParty(ls, base)) return false;
     const i = w.addSeat(seat);
     this.engJoin(w, i, ls, sum);
+    dropReused(this.info, ls);
     this.info.party.push(ls);
     this.info.profiles.push(this.session.room.members.find((m) => m.seat === ls)?.hero ?? null);
     this.info.start = { ...this.info.start, seats: [...this.info.start.seats, base] };
@@ -594,6 +601,7 @@ export class ClientLink implements LinkCommon {
       const w = this.world;
       if (!w || d.i !== this.info.party.length || w.heroes.length !== d.i) return;
       w.addSeat(seatFromBase(d.base));
+      dropReused(this.info, d.ls);
       this.info.party.push(d.ls);
       this.info.profiles.push(this.session.room.members.find((m) => m.seat === d.ls)?.hero ?? null);
       this.info.start = { ...this.info.start, seats: [...this.info.start.seats, d.base] };
