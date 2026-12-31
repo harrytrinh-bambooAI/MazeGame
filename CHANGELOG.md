@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Tài liệu kiểm thử: thêm bộ ca kiểm cho màn bản đồ to của 0.9.8 (chưa chạy), và sửa ca Độc Truyền Nhiễm của Dược Sĩ: chỉ độc không lan khi quái chết (K-251231-800).
+- K-251231-776: đo cân bằng nghề Dược Sĩ lần cuối trước 0.9.7: không quá mạnh, phát hành ẩn được và giữ nhãn tạm; còn yếu và chậm hơn Pháp sư / Xạ thủ (nhất là Vạc Thuốc và vùng Rừng).
 - K-251231-765: chạy lô mô phỏng cuối của nghề Dược Sĩ 0.9.7: 45/47 ca đạt, 0 lỗi mới; 1 ca chờ người duyệt hiệu ứng đánh của bộ đồ, 1 ca Khiên bong bóng cần thử trên trình duyệt.
 - Tài liệu kiểm thử Dược Sĩ: chốt danh sách ca phải chạy trước khi phát hành 0.9.7, thêm ca cho Khiên bong bóng, đổi chủ phòng và câu mô tả bình sức mạnh (K-251231-757).
 - Tài liệu kiểm thử Dược Sĩ: cập nhật Vạc Độc, thêm ca kiểm lại các lỗi cũ đã sửa (Giày gió, mẹo chiêu, icon Kho chiêu…) và chừa chỗ cho 3 bản sửa đang làm (K-251231-755).
