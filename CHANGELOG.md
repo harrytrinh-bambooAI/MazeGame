@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa: bảng giải thích chiêu phụ Vạc Độc, Vùng Hồi, Màn Đêm không còn khuyên "đặt vùng chậm" (K-251231-744).
 - Sửa: Giày gió nay dùng được trong mê cung (Balo → Vật phẩm dùng → Dùng): chạy nhanh hơn 15 % trong 20 giây; đang không nhanh thêm được thì không mất giày (K-251231-746).
 - Bản 3D thử nghiệm: Dược Sĩ mặc giáp than chì viền hồng neon như bản 2D, không còn trắng xám (K-251231-732).
 - Kho chiêu: hàng Độc, Y dược và Trấn Phái có huy hiệu riêng; 11 chiêu phụ Trấn Phái của Hộ Vệ, Pháp Sư, Xạ Thủ mỗi chiêu một hình riêng, bé nhìn là phân biệt được (K-251231-732).
