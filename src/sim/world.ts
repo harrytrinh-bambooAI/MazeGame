@@ -1126,8 +1126,8 @@ export class World {
     if (now < (h.cooldownUntil[key] ?? 0)) return this.emit({ type: 'skillFail', key, reason: 'cooldown', seat: h.seat });
     const cost = h.skillCost(skill);
     if (h.mana < cost) return this.emit({ type: 'skillFail', key, reason: 'mana', seat: h.seat });
-    // AC-096-4-3 (K-585, H2): Nhát Sau Lưng không có quái trong tầm thì bỏ lần bấm: không lướt, không trừ mana, không hồi chiêu.
-    if (Number(skill.params['behind'] ?? 0) > 0 && !behindPlan(this, h, Number(skill.params['tiles'] ?? 3) * TILE)) return;
+    // AC-096-4-3 (K-585, H2): Nhát Sau Lưng không có quái / boss trong tầm thì bỏ lần bấm: không lướt, không trừ mana, không hồi chiêu; báo cho bé (AC-096-4-9, PD-799).
+    if (Number(skill.params['behind'] ?? 0) > 0 && !behindPlan(this, h, Number(skill.params['tiles'] ?? 3) * TILE)) return this.emit({ type: 'skillFail', key, reason: 'no_target', seat: h.seat });
     if (this.castRefund) h.castUndo = { key, mana: cost, cd: h.cooldownUntil[key] ?? 0 };
     h.mana -= cost;
     h.cooldownUntil[key] = now + h.skillCooldown(skill);

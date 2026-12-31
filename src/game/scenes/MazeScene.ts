@@ -18,6 +18,7 @@ import { CLASS_KIT_LIVE, kitCombat, kitSkillsFor, kitWeaponOf } from '@/domain/c
 import { questKeyText, regionKeyName } from '@/domain/regionKeys';
 import { characterGear, characterStats, equipmentBonuses, SET_TIER_LIVE } from '@/domain/items/equipment';
 import { setAura } from '../view/setAura';
+import { spawnShadows } from '../view/shadowClones';
 import { towerSegments } from '@/domain/story/progress';
 import type { HeroWeapon } from '@/sim/hero';
 import type { Pet } from '@/sim/pet';
@@ -310,6 +311,7 @@ export class MazeScene extends Phaser.Scene {
       v.setAura(null, () => !!app.store.get().settings.reduceMotion); // S97-16: hiệu ứng buff của mọi bé tôn trọng giảm chuyển động
       return v;
     };
+    this.shadows = []; // cảnh dựng lại: sprite cũ đã bị huỷ cùng cảnh
     this.heroViews = this.world.heroes.map(this.mkHeroView);
     this.heroView = this.heroViews[this.mySeat]!;
     // Chạm bạn → thẻ thông tin (US-SOC-2): chạm nhanh (≤ 300 ms, ≤ 10 px) lên canvas hoặc vùng cần ảo. Kéo cần ảo không mở thẻ.
@@ -782,6 +784,7 @@ export class MazeScene extends Phaser.Scene {
     this.fx.syncTethers(this.world.enemies);
     this.fx.syncHeroShots(this.world.heroShots, alpha, (seat) => this.world.heroes[seat]?.weapon);
     this.fx.update(now);
+    if (this.shadows.length) this.shadows = this.shadows.filter((x) => this.world.time < x.until || (x.s.destroy(), false));
     this.feel.frame();
     this.levelView.sync();
     this.levelView.updateCart(alpha);
@@ -874,6 +877,8 @@ export class MazeScene extends Phaser.Scene {
   }
 
   private lastCastId = '';
+  /** Bóng Phân Thân đang đứng (PD-801): bỏ khi tới giờ nổ. */
+  private shadows: { s: Phaser.GameObjects.Sprite; until: number }[] = [];
 
   private onSimEvent(ev: SimEvent) {
     const { app, fx, sfx } = this;
@@ -961,9 +966,15 @@ export class MazeScene extends Phaser.Scene {
         sfx.clang();
         break;
       }
+      case 'shadowOn': {
+        const hv = this.heroViews[ev.seat];
+        if (hv) this.shadows.push(...spawnShadows(this, hv.sprite, actor.pos, ev.pts).map((s) => ({ s, until: now + ev.ms })));
+        break;
+      }
       case 'skillFail':
         if (!mine) break;
         if (ev.reason === 'mana') app.toast('Chưa đủ mana — đợi thanh xanh hồi lại.', 'warn');
+        else if (ev.reason === 'no_target') app.toast('🎯 Lại gần quái hơn', 'warn');
         else if (ev.reason === 'locked') {
           const c = app.character;
           const key = ev.key as 'K' | 'L' | 'SPACE';
