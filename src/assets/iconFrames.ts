@@ -53,7 +53,10 @@ export function loadIconFrames(): Promise<void> {
 
 export function iconStyle(f: IconFrame, size: number) {
   const k = size / Math.max(f.w, f.h);
+  // K-893: khung không vuông để hở hai mép ô → xén, không thì lộ vệt của hình kề bên trong atlas.
+  const cut = (side: number) => `${((size - side * k) / 2 / size) * 100}%`;
   return {
+    clipPath: `inset(${cut(f.h)} ${cut(f.w)})`,
     backgroundImage: `url(${f.url})`,
     backgroundPosition: `${-f.x * k + (size - f.w * k) / 2}px ${-f.y * k + (size - f.h * k) / 2}px`,
     backgroundSize: `${f.sheetW * k}px ${f.sheetH * k}px`,

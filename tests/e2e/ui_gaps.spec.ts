@@ -79,6 +79,7 @@ test('UI-12 · số phiên bản khớp package.json ở tiêu đề, Cài đặ
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('pause-version')).toHaveText(`v${VERSION}`);
   await run(page, 'app.openSettings();');
+  await page.getByTestId('settings-tab-adv').click(); // số phiên bản ở thẻ Phụ huynh (mọi màn ≥ 600 px)
   await expect(page.getByTestId('app-version')).toHaveText(`Phiên bản ${VERSION}`);
   await run(page, 'app.closeSettings(); await app.quitToTitle();');
   await expect(page.getByTestId('new-player')).toBeVisible();
