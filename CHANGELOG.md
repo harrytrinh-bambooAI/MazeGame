@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Tài liệu: cập nhật yêu cầu màn bản đồ to (tên trùm, quầng sáng, chia trang, máy khách khi chơi chung) và Người Gọi Thú (thú ở lại đủ giây, đóng các câu đã chốt); game chưa đổi (K-251231-799).
+- Tài liệu: ước công các bản 0.9.8 tới 1.0.3, đề xuất làm sớm phần lõi đổi nghề và lùi ván đội 4–6 bé khỏi 1.0.0, thêm các bước kiểm để bé không mất tiến độ khi lên bản mới; game chưa đổi (K-251231-791).
 - Tài liệu: rà kế hoạch đã duyệt so với game, thấy nhiều việc chưa làm (nhất là chọn nhân vật và đổi nghề tự do) và xếp lại vào các bản; đổi nghề vào 1.0.0; game chưa đổi (K-251231-798).
 - Tài liệu: chốt các câu còn mở của màn bản đồ to (tên trùm, sang trang, quầng sáng, câu của quái) và Người Gọi Thú (3 vũ khí, cây 16 nút, thú của chiêu ở lại đủ giây); game chưa đổi (K-251231-795).
 - Tài liệu: soát bản gộp Dược Sĩ và Giáp Cỗ Máy cho 0.9.7: gộp được, tầng 4 vẫn khoá, các nghề cũ chơi như 0.9.6; còn 5 điểm nhỏ không chặn (K-251231-788).
