@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Tài liệu: chốt cách xử khi máy còn bản game cũ gặp bản lưu mới (vẫn vào chơi được, hiện 🔄, không màn mới) và quy tắc bản quay lui không làm mất tiến độ; game chưa đổi (K-251231-816).
+- Tài liệu: phát hiện bé Sát Thủ, Dược Sĩ chưa có chiêu nào trước cấp 10 (kẹt nhiệm vụ chính ở cấp 3), đề xuất thêm chiêu nhập môn và số mới cho Dược Sĩ; chờ duyệt, game chưa đổi (K-251231-814).
 - Tài liệu: chốt các câu còn mở của đổi nghề (US-100 v1.01): hình bé chỉ đổi khi bé tự bấm, quà đã nhận không mất, đang dở mê cung thì đi xong rồi mới đổi; game chưa đổi (K-251231-806).
 - Tài liệu: viết yêu cầu cho chọn bé (Bơ, Sữa, Kem) và đổi nghề tự do ở Làng, Tủ đồ nghề, Phòng Thử Chiêu (US-100, dự kiến bản 1.0.0); game chưa đổi.
 - Tài liệu: chốt lộ trình 0.9.8 tới 1.0.3: ván đông 4–6 bé làm sau 1.0.0, Phòng Đố Vui trở lại 1.0.1, máy chưa cập nhật không được đè tiến độ mới của bé; game chưa đổi (K-251231-803).
