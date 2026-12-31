@@ -52,7 +52,8 @@ function classBlocked(party: PartyContext, invitee: Member): boolean {
 export function inviteBlock(app: App, seat: number): '👑' | '🚫' | '🔄' | '⏳' | null {
   const party = app.party;
   if (!party?.host) return '👑';
-  if (party.info.party.length >= MAX_TEAM) return '🚫';
+  // K-879: bé mới trùng số ghế của bé đã rời → `addToParty` từ chối, đừng hiện ➕ (mời được từ ván sau).
+  if (party.info.party.length >= MAX_TEAM || party.session.room.party.includes(seat)) return '🚫';
   const m = party.session.room.members.find((x) => x.seat === seat);
   if (!m?.f?.includes('mid') || !m.f.includes(SOC_FLAG) || classBlocked(party, m)) return '🔄';
   return inviterOf(app, party).waiting(seat) ? '⏳' : null;

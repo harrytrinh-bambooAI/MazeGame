@@ -24,7 +24,7 @@ function partyApp(party: M[], guest: M, flags: { cls2?: boolean; cls3?: boolean 
   let onApp: (from: number, d: unknown) => void = () => {};
   const added: number[] = [];
   const members = [...party.filter((x) => !gone.includes(x.seat)), guest].map((x) => ({ seat: x.seat, hero: hero(x.cls), sum, f: x.f }));
-  const session = { room: { me: 0, host: 0, members }, cls2: !!flags.cls2, cls3: !!flags.cls3, sendApp: () => true, onApp: (fn: typeof onApp) => ((onApp = fn), () => {}) };
+  const session = { room: { me: 0, host: 0, members, party: party.map((x) => x.seat) }, cls2: !!flags.cls2, cls3: !!flags.cls3, sendApp: () => true, onApp: (fn: typeof onApp) => ((onApp = fn), () => {}) };
   const app = { toast: () => {}, party: { host: { addMember: (ls: number) => (added.push(ls), true) }, session, info: { party: party.map((x) => x.seat), profiles: party.map((x) => hero(x.cls)) } } } as unknown as App;
   return { app, added, members, answer: (from: number) => onApp(from, { k: 'invAns', ok: true }) };
 }
@@ -68,6 +68,15 @@ describe('K-707 P2 · cls3 ở lời mời giữa ván (inviteBlock)', () => {
     await flush();
     await new Promise((res) => setTimeout(res, 50));
     expect(r.added).toEqual([]);
+  });
+});
+
+describe('K-879 · bé rời, bé mới nhận lại đúng số ghế', () => {
+  it('nhóm của phiên còn số ghế đó → 🚫 (ẩn ➕), không gửi lời mời hỏng', () => {
+    const r = partyApp([{ seat: 0, cls: 'mage' }, { seat: 1, cls: 'mage', f: OK }], { seat: 1, cls: 'mage', f: OK }, {}, [1]);
+    r.app.party!.info.party[1] = -1; // ghế sim của bé đã rời (link.ts)
+    expect(inviteBlock(r.app, 1)).toBe('🚫');
+    expect(inviteToParty(r.app, 1)).toBe(false);
   });
 });
 

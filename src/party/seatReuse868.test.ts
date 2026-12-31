@@ -186,3 +186,74 @@ describe('K-868 — bé mới nhận lại số ghế phòng', () => {
     expect(r.world.heroes.map((h) => h.removed)).toEqual([false, true, true]);
   });
 });
+
+describe('K-879 — phiên nhớ ghế đã rời (room.party của phiên còn số cũ)', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+  type Rig = Awaited<ReturnType<typeof setup>>;
+  /** Chớp mạng 5 giây của máy dùng socket mới nhất / socket `i`. */
+  const blink = async (r: Rig, sock = r.net.all.length - 1) => {
+    r.net.all[sock]!.drop();
+    await flush();
+    await vi.advanceTimersByTimeAsync(5000);
+    await flush();
+    await r.tick();
+  };
+  const relayParty = (r: Rig) => [...r.net.rooms.get(r.sessions[0]!.room.code!)!.party!].sort();
+  /** Máy thứ tư (ngoài 3 máy của rig) vào phòng. */
+  const fourth = async (r: Rig) => {
+    const s = new LanSession({ url: 'ws://x/lan', WebSocketCtor: r.net.WebSocketCtor, hero: { cls: 'mage', g: 'm', n: 'Mít', lv: LV }, summary: r.sums[2], pingMs: 1000, graceMs: 20_000 });
+    s.join(r.sessions[0]!.room.code!);
+    await flush();
+    await r.tick();
+    return s;
+  };
+
+  for (const how of ['mất mạng quá hạn', 'bấm rời'] as const)
+    it(`tổ 2 bé, ${how}, bé mới trùng số ghế chớp mạng → vẫn chờ, không bị kéo vào ván`, async () => {
+      const r = await setup();
+      if (how === 'bấm rời') {
+        r.sessions[1]!.leave();
+        await flush();
+        await r.tick();
+      } else await r.lose(1);
+      await r.join(2);
+      expect(r.sessions[2]!.room).toMatchObject({ me: 1, waiting: true, phase: 'lobby' });
+      await blink(r);
+      expect(r.sessions[2]!.room).toMatchObject({ waiting: true, phase: 'lobby' });
+    });
+
+  it('mời bé khác: nhóm ở máy chủ phòng không gom bé trùng số ghế đang chờ', async () => {
+    const r = await setup();
+    await r.lose(1);
+    await r.join(2);
+    const waitSock = r.net.all.length - 1;
+    const s4 = await fourth(r);
+    expect(r.host.addMember(s4.room.me, seatFromSummary(r.sums[2]!), baseOf(r.sums[2]!), r.sums[2])).toBe(true);
+    await flush();
+    expect(relayParty(r)).toEqual([0, 2]);
+    expect(s4.room.phase).toBe('started');
+    expect(s4.room.party).toHaveLength(3); // tin `start` giữ nguyên độ dài: chỗ trong sim không xê dịch
+    await blink(r, waitSock);
+    expect(r.sessions[2]!.room).toMatchObject({ waiting: true, phase: 'lobby' });
+  });
+
+  it('ván kết thúc thì quên ghế đã rời: bé mới chơi được ván sau, mời thêm bạn vẫn giữ bé trong nhóm', async () => {
+    const r = await setup();
+    await r.lose(1);
+    await r.join(2);
+    r.host.end('quit');
+    await flush();
+    expect(r.sessions[2]!.room.waiting).toBe(false);
+    r.sessions[2]!.setReady(true);
+    await flush();
+    const seats = [r.sums[0]!, r.sums[2]!].map(baseOf);
+    expect(r.sessions[0]!.start({ level: 'gen:forest:mid1', lv: LV, seed: 's2', seats })).toBe(true);
+    await flush();
+    expect(r.sessions[2]!.room.phase).toBe('started');
+    const s4 = await fourth(r);
+    expect(r.sessions[0]!.addToParty(s4.room.me, baseOf(r.sums[2]!))).toBe(true);
+    await flush();
+    expect(relayParty(r)).toEqual([0, 1, 2]);
+  });
+});
