@@ -354,3 +354,49 @@ test.describe('cảm ứng 667x375', () => {
     await expect(page.getByTestId('map-full')).toHaveCount(0);
   });
 });
+
+test('AC 2-6: vòng gợi ý chỉ hiện ở mức ≥ 2, kể cả đích chưa khám phá, đứng yên', async ({ page }) => {
+  await start(page, 932, 430);
+  const level = () => hud<number>(page, 'hintLevelNow');
+  while ((await level()) !== 1) await page.keyboard.press('g');
+  await openM(page);
+  await expect(page.getByTestId('map-goal')).toHaveCount(0);
+  await page.keyboard.press('m');
+  await page.keyboard.press('g'); // mức 2
+  await openM(page);
+  const ring = page.getByTestId('map-goal');
+  await expect(ring).toBeVisible();
+  const unseen = await page.evaluate(() => {
+    const w = window.__mca!.maze()!.world;
+    const g = w.nextGoal()!;
+    return !w.vision.explored[Math.floor(g.y / 64) * w.grid.w + Math.floor(g.x / 64)];
+  });
+  expect(unseen, 'đầu màn: đích còn ở ô chưa khám phá').toBe(true);
+  const a = await ring.screenshot();
+  await page.waitForTimeout(400);
+  expect((await ring.screenshot()).equals(a), 'vòng vẽ liền, không nhấp nháy').toBe(true);
+  await shot(page, '932-goi-y');
+});
+
+test('AC 5-11: màn đua và chạy nhanh dùng cùng cột phải', async ({ page }) => {
+  await start(page, 667, 375);
+  for (const [name, id] of [['dua', 'race:forest:2'], ['nhanh', 'quick:forest:k866']] as const) {
+    await loadLevel(page, id);
+    await openM(page);
+    await settled(page);
+    await expect(page.getByTestId('race-clock')).toBeHidden(); // AC 2-1
+    const want = await page.evaluate(() => window.__mca!.maze()!.world.quests.map((q) => q.id));
+    const seen = new Set<string>();
+    for (;;) {
+      for (const s of await page.locator('[data-testid=map-quests] .mf-paged:not(.measuring) [data-testid=map-step]').all()) seen.add((await s.getAttribute('data-step'))!);
+      const next = page.getByTestId('map-quests-next');
+      if (!(await next.count()) || (await next.isDisabled())) break;
+      await next.click();
+    }
+    expect([...seen]).toEqual(expect.arrayContaining([...want, 'gate:exit']));
+    expect(await clipped(page)).toEqual([]);
+    await shot(page, `667-${name}`);
+    await page.keyboard.press('m');
+    await expect(page.getByTestId('map-full')).toHaveCount(0);
+  }
+});

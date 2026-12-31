@@ -105,3 +105,5 @@ body.race-run [data-testid=touch-controls] .tb-potion,
 body.race-run [data-testid=touch-controls] .tb-help,
 body.race-run [data-testid=touch-controls] .tb-lantern,
 body.race-run [data-testid=touch-controls] .tb-e:not(.ready) { display: none !important }
+/* AC-098M-2-1: màn bản đồ to mở thì đồng hồ đua / chạy nhanh ẩn. */
+body:has(.mf) .race-clock { display: none; }
