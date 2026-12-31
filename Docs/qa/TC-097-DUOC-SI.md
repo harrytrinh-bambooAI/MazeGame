@@ -1,5 +1,5 @@
-# TC · 0.9.7 nghề Dược Sĩ (hệ Độc dược + Y dược) · 12 US, 158 AC + 7 FC (US v1.13)
-Phiên bản: v1.10 · 2026-12-31 · (QC) Tiara (QT-3) · thẻ K-251231-755 (v1.10: theo US v1.13 `d56956a2`, mã `c7e0c346`, xem mục 15) · thẻ K-251231-726 (v1.09: theo US v1.12 `7a002473` mục 6.11, xem mục 14) · thẻ K-251231-717 (v1.08: theo US v1.09, bảng số v1.07, PD-687 / 688, xem mục 13) · thẻ K-251231-710 (v1.07: theo US v1.06 `495d04a8` / `f78420b4` mục 6.10 và bảng số v1.05, xem mục 12) · (v1.06: theo `REVIEW-TC-097-V102.md` v1.03 "Soát lại v1.05" Helen `391d50f9` và `REVIEW-DUOC-SI-C3C11.md` v1.00 Ben `c7c493b7`, bảng xử lý ở mục 11) · v1.05 thẻ K-251231-698 (sửa v1.04 theo US v1.05 Celine `d34eff33` mục 6.9 và `REVIEW-TC-097-V102.md` v1.02 mục "Soát lại v1.04" Helen `82bb902d`: bảng xử lý ở mục 10) · chờ QC lead duyệt lại (không tự duyệt TC mình viết). C11 đã có code (`6376ed45`, chạy được từ `106e7bcb` trên `origin/feat/duoc-si-097`). Kết quả TC chưa có: lượt này không chạy TC; không sửa US / AC / SPEC / code / test.
+# TC · 0.9.7 nghề Dược Sĩ (hệ Độc dược + Y dược) · 12 US, 159 AC + 7 FC (US v1.14)
+Phiên bản: v1.11 · 2026-12-31 · (QC) Tiara (QT-3) · thẻ K-251231-757 (v1.11: theo US v1.14 `b1baf488`, mã `d63b8d04`, xem mục 16) · thẻ K-251231-755 (v1.10: theo US v1.13 `d56956a2`, mã `c7e0c346`, xem mục 15) · thẻ K-251231-726 (v1.09: theo US v1.12 `7a002473` mục 6.11, xem mục 14) · thẻ K-251231-717 (v1.08: theo US v1.09, bảng số v1.07, PD-687 / 688, xem mục 13) · thẻ K-251231-710 (v1.07: theo US v1.06 `495d04a8` / `f78420b4` mục 6.10 và bảng số v1.05, xem mục 12) · (v1.06: theo `REVIEW-TC-097-V102.md` v1.03 "Soát lại v1.05" Helen `391d50f9` và `REVIEW-DUOC-SI-C3C11.md` v1.00 Ben `c7c493b7`, bảng xử lý ở mục 11) · v1.05 thẻ K-251231-698 (sửa v1.04 theo US v1.05 Celine `d34eff33` mục 6.9 và `REVIEW-TC-097-V102.md` v1.02 mục "Soát lại v1.04" Helen `82bb902d`: bảng xử lý ở mục 10) · chờ QC lead duyệt lại (không tự duyệt TC mình viết). C11 đã có code (`6376ed45`, chạy được từ `106e7bcb` trên `origin/feat/duoc-si-097`). Kết quả TC chưa có: lượt này không chạy TC; không sửa US / AC / SPEC / code / test.
 
 Nguồn (đọc 31/12/2026): **hiện hành:** `US-097-DUOC-SI.md` **v1.12** (`7a002473`), mã đối chiếu `origin/feat/duoc-si-097` @ `ee4db2fe` · v1.08 dùng `US-097-DUOC-SI.md` **v1.09** (`474ca0c0`), `DUOC-SI-SKILL-NUMBERS.md` **v1.07** (`df0e7a3c`), PD-687 / 688 (`1307534c`), `REVIEW-DUOC-SI-C10.md` v1.00 (Ben, `5e92e6f9`) · trước đó: `US-097-DUOC-SI.md` **v1.06** (Celine, `495d04a8` + `f78420b4`) và `DUOC-SI-SKILL-NUMBERS.md` **v1.05**, thay v1.05 / v1.04 ghi tiếp dưới đây · `Docs/product/US-097-DUOC-SI.md` **v1.05** (Celine, `d34eff33`, mục 6.9: đổi 14 AC, thêm 0, bỏ 0; bảng số `DUOC-SI-SKILL-NUMBERS.md` **v1.04** cùng commit; `REVIEW-TC-097-V102.md` **v1.02** "Soát lại v1.04", Helen `82bb902d`) · các bản trước: **v1.04** (Celine, `cf31a7ab`, nhánh `origin/docs/us-093`: 163 dòng AC / FC; v1.04 đổi 4 AC (7-8, 9-9, 9-22, 10-10), thêm 0, bỏ 0, mục 6.8; v1.03 `d06cae29` đổi 16 AC, mục 6.7; v1.02 `60949781` đổi 17 AC, mục 6.6) · `Docs/product/DUOC-SI-SKILL-NUMBERS.md` **v1.03** (Kane, `41d60575`: Vạc 40 nhịp 950 / 1150 ms, tổng 8,9 / 7,4 / 7,4; v1.02 `1b99dceb`: 30 ô mục 3 + 2 chiêu phụ mục 3.1, δ tầm 0,05, `spreadDeg`, mục 7) · `Docs/design/TECH-DUOC-SI-097.md` **v1.04** mục 11.5 (Ben, `44d7bfed`: B2a..B2f, vùng độc đếm riêng từ lúc đặt; B11, B12a..c ở v1.03 mục 11.4 `393bbf4f`) · `Docs/qa/REVIEW-TC-097-V102.md` v1.01 (Helen, `59642fcf`: Soát lại v1.03, N1, N2; v1.00 `cd76ae70`, bảng xử lý ở mục 8 và 9) · `Docs/product/PO-DECISIONS.md` PD-656..673 · `Docs/qa/REVIEW-TC-097.md` v1.00 (Helen, `3bf7f731`; 17 phát hiện, 7 Cao: bảng xử lý ở mục 6) · `Docs/product/NGUONG-DO-NGHE-AN.md` v1.00 (ngưỡng 12-5) · mẫu format `Docs/qa/TC-096-SAT-THU.md` v1.07 · `Docs/qa/K565-REVIEW-TC-096.md` (16 lỗi) · bài học 0.9.6 (PD-659) · bài K-644 (trần thời gian).
 
@@ -26,14 +26,14 @@ Quy ước: khổ **A** = 667×375, **B** = 932×430, **C** = 812×375 sa21 (`sa
 | US-097-9 | Cây Trấn Phái 13 nút | 22 | 22 | 1 | 21 | 16 | 5 | 0 | 4 (0 / 0 / 0 / 4) | 19 | 7 | 1 |
 | US-097-10 | Co-op và cờ ẩn khi chơi chung | 17 | 17 | 1 | 16 | 16 | 0 | 0 | 1 (0 / 0 / 1 / 0) | 7 | 11 | 1 |
 | US-097-11 | HUD và 10 điểm gắn hình thật | 13 | 13 | 2 | 11 | 7 | 4 | 0 | 1 (1 / 0 / 0 / 0) | 6 | 9 | 3 |
-| US-097-12 | Điều kiện chung | 10 | 10 | 0 | 10 | 9 | 1 | 0 | 1 (0 / 0 / 0 / 0) | 5 | 2 | 4 |
+| US-097-12 | Điều kiện chung | 11 | 11 | 0 | 11 | 10 | 1 | 0 | 1 (0 / 0 / 0 / 0) | 6 | 2 | 5 |
 | ma trận | AC-097-7-12 mở 30 ô (mục 2.1) | 0 (đã tính ở 7-12) | 30 | 0 | 30 | 6 | 24 | 0 | 30 (4 / 0 / 0 / 30) | 30 | 0 | 0 |
 | X | TC chéo (mục 2.2) | 0 | 27 | 0 | 27 | 24 | 3 | 0 | 4 (1 / 0 / 2 / 1) | 23 | 7 | 0 |
 | R | Hồi quy lỗi sẵn có (mục 2.3) | 0 | 10 | 0 | 10 | 3 | 7 | 0 | 0 (0 / 0 / 0 / 0) | 5 | 7 | 0 |
-| W | Chờ commit (mục 2.4) | 0 | 6 | 0 | 6 | 6 | 0 | 0 | 2 (0 / 0 / 0 / 2) | 3 | 5 | 0 |
-| **Tổng** | | **165** | **238** | **6** | **232** | **167** | **65** | **0** | **74 (13 / 7 / 15 / 50)** | **189** | **64** | **18** |
+| W | Bản sửa trong đợt phát hành (mục 2.4) | 0 | 7 | 0 | 7 | 7 | 0 | 0 | 0 (0 / 0 / 0 / 0) | 4 | 4 | 0 |
+| **Tổng** | | **166** | **240** | **6** | **234** | **169** | **65** | **0** | **72 (13 / 7 / 15 / 48)** | **191** | **63** | **19** |
 
-Truy vết AC → TC = **165 / 165 dòng AC + FC của US v1.12** (158 AC + 7 FC, trong đó 6 AC bỏ giữ mã), mỗi dòng có đúng 1 TC (cùng số, trừ AC-097-8-12 → TC-097-8-13 và AC-097-8-13 → TC-097-8-14; mục 3, đếm bằng script). Tổng **238 TC** (+10 hồi quy R, +6 chờ commit W từ v1.10) = 165 TC 1-1 (TC-097-7-12 là TC tổng, mở thành 30 TC ma trận ô; 6 TC bỏ giữ mã) + 30 TC ma trận + 27 TC chéo + 10 R + 6 W. **Cách đếm nhãn [TẠM]:** một TC tính là "có nhãn" khi cột Mở chứa `[TẠM` (cả hai nhánh `TẠM-Q-…` câu mở còn lại, `TẠM-G…` giả định của US, cộng `TẠM-PD-…` quyết định PO đã chốt nhưng còn tạm đến khi đo và `TẠM-số-Kane` số bảng chiêu); TC bỏ không đếm; ngoặc (Q / G / PD / số) là số TC theo từng nhánh, một TC có thể mang 2 nhánh nên 4 số cộng lại có thể lớn hơn tổng. **v1.06:** thêm X-20…X-23; 3-9, X-11 mang `[TẠM-số-QC]` (71 → 73); TC "chạy sau C11" 18 → 21 (X-20, X-21, X-22). **v1.08:** thêm X-24, gỡ `[TẠM-số-QC]` ở 3-9, X-11 (73 → 71), TC "chạy sau C11" 21 → 22. **Từ v1.04:** `[TẠM-B2]` đã gỡ khỏi 3 TC (7-8, 9-9, 9-22; từng là nhánh riêng chồng lên nhánh số, cả 3 TC vẫn mang `[TẠM-số-Kane]`) nên tổng 71 và nhánh Q / G / PD / số (15 / 7 / 15 / 47) không đổi, nhánh B2 = 0; **18** TC mang "chạy sau C11" ở cột Mở (v1.03: 17, thêm 10-10; không tính vào nhãn [TẠM]). Đếm [TẠM] bằng script tính cả nhánh (đọc cột Mở từ cuối dòng).
+Truy vết AC → TC = **166 / 166 dòng AC + FC của US v1.14** (159 AC + 7 FC, trong đó 6 AC bỏ giữ mã), mỗi dòng có đúng 1 TC (cùng số, trừ AC-097-8-12 → TC-097-8-13 và AC-097-8-13 → TC-097-8-14; mục 3, đếm bằng script). Tổng **240 TC** (10 hồi quy R, 7 W) = 166 TC 1-1 (TC-097-7-12 là TC tổng, mở thành 30 TC ma trận ô; 6 TC bỏ giữ mã) + 30 TC ma trận + 27 TC chéo + 10 R + 7 W. **v1.11:** +12-11, +W-7; W-3, W-4 bỏ nhãn [TẠM] vì ngưỡng 3 giây đã chốt (74 → 72). **Cách đếm nhãn [TẠM]:** một TC tính là "có nhãn" khi cột Mở chứa `[TẠM` (cả hai nhánh `TẠM-Q-…` câu mở còn lại, `TẠM-G…` giả định của US, cộng `TẠM-PD-…` quyết định PO đã chốt nhưng còn tạm đến khi đo và `TẠM-số-Kane` số bảng chiêu); TC bỏ không đếm; ngoặc (Q / G / PD / số) là số TC theo từng nhánh, một TC có thể mang 2 nhánh nên 4 số cộng lại có thể lớn hơn tổng. **v1.06:** thêm X-20…X-23; 3-9, X-11 mang `[TẠM-số-QC]` (71 → 73); TC "chạy sau C11" 18 → 21 (X-20, X-21, X-22). **v1.08:** thêm X-24, gỡ `[TẠM-số-QC]` ở 3-9, X-11 (73 → 71), TC "chạy sau C11" 21 → 22. **Từ v1.04:** `[TẠM-B2]` đã gỡ khỏi 3 TC (7-8, 9-9, 9-22; từng là nhánh riêng chồng lên nhánh số, cả 3 TC vẫn mang `[TẠM-số-Kane]`) nên tổng 71 và nhánh Q / G / PD / số (15 / 7 / 15 / 47) không đổi, nhánh B2 = 0; **18** TC mang "chạy sau C11" ở cột Mở (v1.03: 17, thêm 10-10; không tính vào nhãn [TẠM]). Đếm [TẠM] bằng script tính cả nhánh (đọc cột Mở từ cuối dòng).
 
 ### 1.1 Phủ chiều kiểm yêu cầu → TC chính
 
@@ -58,34 +58,42 @@ Truy vết AC → TC = **165 / 165 dòng AC + FC của US v1.12** (158 AC + 7 FC
 | Không cuộn dọc, nút ≥ 44 px (3 khổ) | 1-6, 7-14, 9-18, 11-8, 11-11, 12-6, X-14 |
 | Cổng chung (check-boundaries, tsc, hồi quy, bench) | 12-1…12-10 |
 
-### 1.2 Danh sách chạy tiếp (v1.10, thay danh sách v1.09)
+### 1.2 Danh sách chạy tiếp (v1.11, thay danh sách v1.10)
 
-Đếm bằng script: **231 TC trong danh sách** (232 trừ TC tổng 7-12), **227 chạy được ngay** + **4 chờ commit** = **138 đã có kết quả** (L1a 43, L2a 45, L2b 51, trùng 1 là 7-8) + **77 chưa chạy** (S2, L3a, L3b) + **10 hồi quy R** + **6 W** (2 chạy được, 4 chờ commit). Báo cáo cũ: `K704-RUN-097-L1A.md` (bản `ebdb6401`), `K720-RUN-097-L2A.md` (`a5486d7e`), `K720-RUN-097-L2B.md` (`d6434e48`). Đầu nhánh mã khi viết: `e46b0fab`.
+Đếm bằng script: **233 TC** (240 trừ 6 TC bỏ, trừ TC tổng 7-12) = **118 đã xong** + **113 phải chạy trước khi phát hành 0.9.7** + **2 của 0.9.8** (W-5, W-6). **Mỗi TC nằm đúng một dòng** ở hai bảng dưới. Báo cáo cũ: `K704-RUN-097-L1A.md`, `K720-RUN-097-L2A.md`, `K720-RUN-097-L2B.md`, `K720-RUN-097-S2.md` (`ee4db2fe`, June, `d0503cb0`). Đầu nhánh mã khi viết: `d63b8d04`.
 
-**A · Đã có kết quả (138):**
+**A · Đã xong (118):**
 
-| Nhóm | Số | TC | Vì sao |
+| Nhóm | Số | TC | Ghi chú |
 |---|---|---|---|
-| Còn dùng được | 92 | 1-1, 1-7…1-12, 2-9…2-11, 3-1, 3-3…3-5, 3-7, 3-8, 3-10…3-14, 4-1…4-4, 4-6…4-9, 5-1…5-6, 5-9, 6-1…6-3, 6-6, 6-8, 6-9, 7-2, 7-4, 7-7…7-9, 7-12-04…06, 10…12, 16…24, 28, 29, 7-15…7-17, 8-1, 8-4…8-9, 8-12, 9-1, 9-4…9-17, 9-20, X-18 | TC không đổi tiêu chí, hoặc số đo cũ đã phủ tiêu chí mới (7-8, 9-9, 9-14); mã đổi sau đó không đụng đường đang đo |
-| Chấm lại, không cần chạy | 4 | 7-11, 7-12-30, 7-13, 8-3 | chỉ TC đổi theo đúng số đã đo: Mưa c một mình nhận 3 buff; 9 test 0 ô thiếu; thẻ món không có chấm hệ. Tester ghi kết quả mới kèm bằng chứng cũ |
-| Chạy lại (lô S1) | 39 | 2-1…2-7, 2-12, 2-13, 4-5, 5-10, 7-1, 7-3, 7-5, 7-6, 7-10, 7-12-01…03, 07…09, 13…15, 25…27, 1-14, 6-4, 6-5, 6-10, 8-2, 8-10, 8-11, 9-3, 9-21, 9-22, X-16 | mã độc đổi (`091a077e`, `99936667`), hình và icon mới (`c9f96d91`, `54adad4e`, `6a8fc97f`, `838a9b28`), hoặc TC thêm điểm đo; 9-22 đổi kỳ vọng (2,3 × ATK, 12 nhịp) |
-| Blocked, chuyển L3a | 3 | 3-6, 5-7, 5-8 | cần ảnh; icon buff đã có mã vẽ |
+| A1 còn dùng được | 87 | 1-1, 1-7…1-12, 2-9…2-11, 3-1, 3-3…3-5, 3-7, 3-8, 3-10…3-14, 4-1…4-4, 4-6…4-9, 5-1…5-6, 5-9, 6-1…6-3, 6-6, 6-8, 6-9, 7-2, 7-4, 7-7…7-9, 7-12-04…06, 7-12-10…12, 7-12-16…24, 7-12-28, 7-12-29, 7-15…7-17, 8-1, 8-4…8-7, 8-9, 8-12, 9-1, 9-4, 9-5, 9-9…9-16, 9-20, X-18 | L1a, L2a, L2b; tiêu chí không đổi hoặc số cũ đã phủ |
+| A2 chấm lại, không cần chạy | 4 | 7-11, 7-12-30, 7-13, 8-3 | Tester ghi kết quả mới kèm bằng chứng cũ |
+| A3 lô S2 (đã chạy) | 27 | 8-13, 8-14, 10-1, 10-8, 10-16, 11-10, 12-1…12-3, 12-7, X-2…X-6, X-8…X-10, X-12, X-19…X-26 | 26 Pass, 1 Pass* (X-25); 8-13 giữ kết quả, chữ kỳ vọng sửa theo PD-706; 12-7 PO ký Đạt (PD-704) |
 
-**B · Lô còn phải chạy (mỗi lô ≤ 45; một TC có thể vừa ở lô sim vừa nợ phần ảnh ở L3a):**
+Lô S2 có 31 TC; 4 TC còn lại chuyển lô: X-17 **Fail** (lỗi K-731, đã sửa `48294fa0`) sang S1 chạy lại; 10-15 sang L3a (cần Chromium); 10-17, 11-13 phần máy Pass, **PO chưa ký** (PD-704, chặn tag) sang L3b.
+
+**B · Phải chạy trước khi phát hành 0.9.7 (mỗi lô ≤ 45):**
+
+| Lô | Số | High | TC | Điều kiện |
+|---|---|---|---|---|
+| S1 sim, chạy lại + mới | 41 | 27 | 1-14, 2-1…2-7, 2-12, 2-13, 4-5, 5-10, 6-4, 6-5, 6-10, 7-1, 7-3, 7-5, 7-6, 7-10, 7-12-01…03, 7-12-07…09, 7-12-13…15, 7-12-25…27, 8-2, 8-10, 8-11, 9-3, 9-21, 9-22, 12-11, X-16, X-17 | bản ≥ `d63b8d04`; 2-3, 7-3, 8-10, 9-3 chụp phần ảnh cùng buổi L3a (không đếm lại) |
+| L3a trình duyệt, một máy + người soát | 38 | 27 | 1-2…1-6, 1-13, 3-6, 5-7, 5-8, 6-7, 6-12, 7-14, 8-8, 9-2, 9-6…9-8, 9-17, 9-18, 10-15, 11-1…11-3, 11-5, 11-6, 11-8, 11-9, 11-11, 11-12, 12-4…12-6, 12-8…12-10, X-1, X-13, X-14 | bản có hình thật; 3-6, 5-7, 5-8 trước đó Blocked (cần ảnh); 8-8, 9-6…9-8, 9-17 chỉ còn phần ảnh / e2e; "tay" thiếu người ký thì TBD + PIC |
+| L3b chơi chung (trần 900 s) | 19 | 18 | 3-2, 3-9, 10-2…10-7, 10-9…10-13, 10-17, 11-13, X-7, X-11, X-15, X-27 | bản ≥ `d63b8d04`; 10-17, 11-13: Anna chụp 4 ảnh (PD-704), Mia ký |
+| R-sim · hồi quy | 2 | 1 | R-2, R-6 | bản ≥ `d63b8d04` |
+| R-trình duyệt · hồi quy | 5 | 1 | R-1, R-4, R-7, R-9, R-10 | bản ≥ `d63b8d04` |
+| R-chơi chung · hồi quy (trần 900 s) | 3 | 1 | R-3, R-5, R-8 | bản ≥ `d63b8d04` |
+| W-sim | 2 | 2 | W-2, W-7 | bản ≥ `d63b8d04` |
+| W-chơi chung (trần 900 s) | 1 | 1 | W-1 | bản ≥ `d63b8d04` |
+| W-trình duyệt · chờ commit K-751 | 1 | 1 | W-3 | chưa chạy được |
+| W-chơi chung · chờ commit K-751 (trần 900 s) | 1 | 1 | W-4 | chưa chạy được |
+
+**C · Của 0.9.8, không tính vào 0.9.7:**
 
 | Lô | Số | TC | Điều kiện |
 |---|---|---|---|
-| S1 sim, chạy lại | 39 | như dòng "Chạy lại" ở bảng A | bản ≥ `e46b0fab` (gồm `569660a1` và `48294fa0` sửa 💤 theo vùng, nên 2-3, 7-3 dạng b chạy đủ) |
-| S2 sim, chưa chạy | 31 | 8-13, 8-14, 10-1, 10-8, 10-15…10-17, 11-10, 11-13, 12-1…12-3, 12-7, X-2…X-6, X-8…X-10, X-12, X-17, X-19…X-26 | bản ≥ `ee4db2fe` (đã gồm C11) |
-| L3a trình duyệt, một máy + người soát | 41 | chưa chạy (29): 1-2…1-6, 1-13, 6-7, 6-12, 7-14, 9-2, 9-18, 11-1…11-3, 11-5, 11-6, 11-8, 11-9, 11-11, 11-12, 12-4…12-6, 12-8…12-10, X-1, X-13, X-14 · nợ phần ảnh / e2e (12): 2-3, 3-6, 5-7, 5-8, 7-3, 8-8, 8-10, 9-3, 9-6…9-8, 9-17 | bản có hình thật; mục "tay" cần PO / Ben / Dom / Helen (bench 12-5), thiếu người ký thì TBD + PIC |
-| L3b chơi chung (trần 900 s) | 17 | 3-2, 3-9, 10-2…10-7, 10-9…10-13, X-7, X-11, X-15, X-27 | bản ≥ `e46b0fab` (gồm C11 và sửa 💤 `48294fa0`) |
-| H-sim · hồi quy | 2 | R-2, R-6 | bản ≥ `e46b0fab` |
-| H-trình duyệt · hồi quy | 5 | R-1, R-4, R-7, R-9, R-10 | bản ≥ `e46b0fab` |
-| H-chơi chung · hồi quy (trần 900 s) | 3 | R-3, R-5, R-8 | bản ≥ `e46b0fab` |
-| W-sim · chờ commit | 1 | W-6 | chờ K-753 |
-| W-trình duyệt · chờ commit | 2 | W-3, W-5 | chờ K-751, K-753 |
-| W-chơi chung · đã có commit (trần 900 s) | 2 | W-1, W-2 | bản ≥ `c7e0c346` |
-| W-chơi chung · chờ commit (trần 900 s) | 1 | W-4 | chờ K-751 |
+| 0.9.8 · Khiên bong bóng (PD-709) | 2 | W-5, W-6 | mã `592e31c9` đã có trên nhánh; chờ PO xếp bản |
+
+PD-708 (La bàn, Bùa) và PD-711 (đèn lồng 3D) chưa có TC trong tệp này.
 
 **TC chạy sau commit C11 (S97-18, Helen A1 / A1b; mục 8):** (a) cần cờ `cls3ForParty` / sảnh 🔒, không cần `pz`: 6-8, 10-4, 10-5, 10-6, 10-7, 10-9, X-7, X-8, X-20, X-21, X-24; (b) 🔒 và `pz` / `ab`: 10-1, 10-8; (c) cần snapshot buff `ab`: 3-9, 10-2, X-11; (d) cần `pz` (độc): 10-3, X-22; (e) cần `ab` và `pz`: 10-11, 10-12, X-15; (f) cần `ab`, chỉ phần e2e (vitest n = 2 chạy trước): 10-10. Tổng **22 TC**. **C11 đã có code (`6376ed45`), 22 TC này chạy được từ commit `106e7bcb`** trên `origin/feat/duoc-si-097`; bản dựng trước commit đó áp câu dưới. Trước C11: KHÔNG bật `?cls3` trong phòng có khách 0.9.6 hoặc bundle thật (R2 của `REVIEW-C1C2-DUOC-SI`); chưa xong C11 thì ghi TBD "chờ C11", không ghi Fail. 10-10 đã vào danh sách từ v1.04 (N2 của Jarvis 31/12, Helen "Soát lại v1.03", US v1.04 mục 6.8); X-19 (vitest đường thật) không cần C11.
 
@@ -268,7 +276,7 @@ Mỗi dòng: Tiền điều kiện = Dược Sĩ cấp ≥ mốc, mana đầy, �
 | TC-097-8-10 | AC-097-8-10 | Ma trận icon 26 + hình đồ; Balo ở 667×375 | Script quét: 10 ô × 2 bộ + 6 vũ khí = 26 icon; mở Balo đo icon | Đủ 26 icon, thiếu 0; icon 44 px đọc được ở Balo; hình đúng ý PLAN 3.4 (Dom ký) | A | vitest (script) + e2e | Medium | chờ S97-04, S97-05 |
 | TC-097-8-11 | AC-097-8-11 | Mỗi bộ; ART-SYNC | Đối chiếu icon, hình món, hiệu ứng đánh, hệ của từng bộ; PO duyệt | "icon = hình món = hiệu ứng đánh = hệ" khớp ở 2/2 bộ; Mia ký "ngầu, không máu me, độc dược vui"; phần quét máy: script so tên icon, hình món, khung hiệu ứng và hệ của từng bộ trong dữ liệu (4 trường khớp ở 2/2 bộ); phần "ngầu" là loại tay (Mia ký) | — | vitest (script) + tay (PO, Dom) | Medium |  |
 | TC-097-8-12 | FC-097-8-12 | Quét luật rơi bộ | Quét hộp may rủi mới, ép nạp tiền | 0 hộp may rủi mới; 0 ép nạp tiền; PO ký; phần quét máy: script quét bảng rơi đếm hộp may rủi mới = 0, ép nạp tiền = 0; PO ký là loại tay | — | vitest (quét) + tay (PO) | High |  |
-| TC-097-8-13 | AC-097-8-12 | `cls3` bật; Dược Sĩ, 3 vũ khí; mọi mốc cốt truyện có quà (`grants.milestone`) và mọi rương «chọn 1» có `set:<ô>` | Gọi `milestoneSpecs` cho từng mốc × 3 vũ khí và `chestPick` cho từng rương; đọc bộ của từng món, nhãn rương; đếm lựa chọn và so với nghề khác | Mọi món bộ tặng thuộc bộ **Thầy Thuốc Đom Đóm**, nhãn ghi đúng tên bộ; **0** món Pháp Chế Bong Bóng (chỉ từ rơi đồ, TC-097-8-8); số lựa chọn không tăng | — | vitest | Medium | PD-695 |
+| TC-097-8-13 | AC-097-8-12 | `cls3` bật; Dược Sĩ, 3 vũ khí; mọi mốc cốt truyện có quà (`grants.milestone`) và mọi rương «chọn 1» có `set:<ô>` | Gọi `milestoneSpecs` cho từng mốc × 3 vũ khí và `chestPick` cho từng rương; đọc bộ của từng món, nhãn rương; đếm lựa chọn và so với nghề khác | Mọi món bộ từ **quà mốc** và lựa chọn **`set:<ô>`** thuộc bộ **Thầy Thuốc Đom Đóm**, nhãn rương ghi đúng tên bộ; **0** món Pháp Chế Bong Bóng từ hai nguồn đó. Lựa chọn rương **«Món ở ô đang trống»** bốc ngẫu nhiên nên **được phép** ra Pháp Chế (tính là rơi đồ, PD-706), không ghi lỗi; số lựa chọn không tăng | — | vitest | Medium | PD-695, PD-706 |
 | TC-097-8-14 | AC-097-8-13 | `items.json` hiện tại và bản trước commit đổi tên `24ec4ace` | Quét `name` của món 2 bộ Dược Sĩ; so từng mục (id, mọi trường số) với bản trước | Có đúng 4 tên «Mũ Bác Sĩ Robot», «Áo Giáp Bác Sĩ Robot», «Dây Chuyền Cánh Hồng», «Ống Phun Thuốc Hồng» (mỗi tên 1 món); **0** tên món của 2 bộ có chữ «Tim»; so bản trước chỉ 4 `name` đổi, 0 id và 0 số đổi | — | vitest | Medium | PD-696 |
 
 ### US-097-9 · Cây Trấn Phái 13 nút (22 dòng → 22 TC, 1 bỏ)
@@ -310,7 +318,7 @@ Mỗi dòng: Tiền điều kiện = Dược Sĩ cấp ≥ mốc, mana đầy, �
 | TC-097-10-6 | AC-097-10-6 | **Chạy sau C11 (S97-18; `cls3ForParty` / `cls3HostLock`, sảnh 🔒)**: trước C11 không bật `?cls3` trong phòng có khách 0.9.6 hoặc bundle thật (R2: khách vẫn vào được, không 🔒 nên TC đỏ giả hoặc nhầm ván). Host TẮT `?cls3`, khách BẬT `?cls3` | Khách mở màn chọn nghề trong sảnh phòng | Khách không thấy / không chọn được Dược Sĩ (tính năng theo GIAO của mọi máy, như `cls2`); không "Sắp có"; 4 thẻ như 0.9.6 (không `?cls2`: 3 thẻ) | A | e2e `lan_party` | High | chạy sau C11, bài 0.9.6 (cờ lệch host / khách) |
 | TC-097-10-7 | AC-097-10-7 | **Chạy sau C11 (S97-18; `cls3ForParty` / `cls3HostLock`, sảnh 🔒)**: trước C11 không bật `?cls3` trong phòng có khách 0.9.6 hoặc bundle thật (R2: khách vẫn vào được, không 🔒 nên TC đỏ giả hoặc nhầm ván). Host BẬT `?cls3`, khách TẮT | Khách vào phòng chưa có Dược Sĩ; rồi host chọn Dược Sĩ cho mình | Khách vào được; ghế Dược Sĩ không mở cho khách; sau khi host chọn Dược Sĩ khách bị chặn như 10-4 | A | e2e `lan_party` | High | chạy sau C11, bài 0.9.6 (cờ lệch host / khách) |
 | TC-097-10-8 | AC-097-10-8 | **Chạy sau C11 (S97-18; `cls3ForParty` / `cls3HostLock`, sảnh 🔒)**: trước C11 không bật `?cls3` trong phòng có khách 0.9.6 hoặc bundle thật (R2: khách vẫn vào được, không 🔒 nên TC đỏ giả hoặc nhầm ván). Cần `pz` + `ab` (đếm 0 tin `pz` ở máy cũ chỉ có nghĩa khi `pz` đã có). Host chọn tính năng theo giao mọi bé; máy không `cls3` | Bắt toàn bộ tin `start` tới máy không `cls3` (`src/net`, `src/party`) | 0 tin chứa `alchemist`, vũ khí Dược Sĩ, `pz`, buff lạ ở máy không `cls3` (đếm = 0 trên 3 ván mẫu) | — | vitest | High | chạy sau C11 |
-| TC-097-10-9 | AC-097-10-9 | **Chạy sau C11 (S97-18; `cls3ForParty` / `cls3HostLock`, sảnh 🔒)**: trước C11 không bật `?cls3` trong phòng có khách 0.9.6 hoặc bundle thật (R2: khách vẫn vào được, không 🔒 nên TC đỏ giả hoặc nhầm ván). Máy A `cls2` + `cls3`, máy B chỉ `cls2`, máy C chỉ `cls3`; thử mọi tổ hợp 2 máy và 3 máy [TẠM-PD-670] | Mở sảnh chung; xem thẻ nghề mỗi máy; đổi 1 máy bỏ cờ giữa chừng | Mỗi nghề mới chỉ hiện khi MỌI máy có cờ tương ứng: Sát Thủ cần `cls2` ở cả 3 máy, Dược Sĩ cần `cls3` ở cả 3; A+B: chỉ Sát Thủ; A+C: chỉ Dược Sĩ; A+B+C: cả hai KHÔNG hiện; không máy nào treo | A | vitest (`src/party`) + e2e | High | chạy sau C11, [TẠM-PD-670]; bài 0.9.6 (trộn `cls2` / `cls3`) |
+| TC-097-10-9 | AC-097-10-9 | **Chạy sau C11 (S97-18; `cls3ForParty` / `cls3HostLock`, sảnh 🔒)**: trước C11 không bật `?cls3` trong phòng có khách 0.9.6 hoặc bundle thật (R2: khách vẫn vào được, không 🔒 nên TC đỏ giả hoặc nhầm ván). Máy A `cls2` + `cls3`, máy B chỉ `cls2`, máy C chỉ `cls3`; thử mọi tổ hợp 2 máy và 3 máy [TẠM-PD-670] | Mở sảnh chung; xem thẻ nghề mỗi máy; đổi 1 máy bỏ cờ giữa chừng | Thẻ nghề mới hiện **theo cờ của chính máy đó**. Phòng chỉ bắt đầu ván có nghề mới khi **mọi** máy trong phòng có cờ tương ứng (Sát Thủ cần `cls2`, Dược Sĩ cần `cls3`), thiếu thì khoá **🔒** và **0** tin `start` (PD-707). A+B: Sát Thủ bắt đầu được, Dược Sĩ 🔒; A+C: Dược Sĩ bắt đầu được, Sát Thủ 🔒; A+B+C: cả hai 🔒; không máy nào treo | A | vitest (`src/party`) + e2e | High | chạy sau C11, [TẠM-PD-670]; bài 0.9.6 (trộn `cls2` / `cls3`) |
 | TC-097-10-10 | AC-097-10-10 | **Phần e2e chạy sau C11** (S97-18; cần snapshot `ab`, TECH 11.4 bảng C11; khách cả hai là 0.9.7 thì không cần 🔒 nhưng vẫn cần `ab`); phần vitest (n = 2) chạy trước được. Phòng 2 Dược Sĩ (D1, D2); bé X | Cả hai ném bình buff lên X (A→B rồi B→A); đọc buff của X và của D1, D2; e2e: đọc icon buff trên đầu X, D1, D2 | Mỗi bé có buff riêng; trùng loại CỘNG DỒN kẹp **+30 %** (PD-666): +20 % + 20 % → +30 % (không +40 %); mỗi nguồn hạn riêng; icon buff ≤ 3 trên đầu mỗi bé. Trước C11 không bật `?cls3` trong phòng 2 Dược Sĩ có khách 0.9.6 hoặc bundle thật (R2); e2e chưa chạy được thì ghi TBD "chờ C11", không ghi Fail. Bản sai đỏ (sau C11): snapshot `ab` không đưa buff tới khách nên icon không hiện, hoặc hiện > 3 icon; hành vi không đổi | A | vitest (n = 2) + e2e | High | chạy sau C11 (phần e2e) |
 | TC-097-10-11 | AC-097-10-11 | **Chạy sau C11** (cần snapshot `ab` + `pz`, TECH 11.4 bảng C11; khách cả hai là 0.9.7 thì không cần 🔒 nhưng vẫn cần snapshot). Tổ 3 bé có 1 Dược Sĩ; seed cố định | Chạy ván từ Rừng tới Nhật Nguyệt (trần 900 s mỗi ván); quét console | Ván chạy trọn không lỗi; đo: số lần buff áp ≥ 1, số nhịp độc ≥ 10, 0 `console.error`; 0 lượt kẹt | A | e2e `coop` 3 bé (trần 900 s) | High | chạy sau C11 |
 | TC-097-10-12 | AC-097-10-12 | **Chạy sau C11** (cần snapshot `ab` / `pz` (theo US: ván nhóm có Dược Sĩ), TECH 11.4 bảng C11; khách cả hai là 0.9.7 thì không cần 🔒 nhưng vẫn cần snapshot). Dược Sĩ ở ván nhóm | Mở Balo, đổi chiêu, đổi vũ khí, Trấn Phái giữa ván; chờ nhặt đồ | Khoá 🔒 như 4 nghề cũ (4/4 thao tác); đồ không tự mặc giữa ván | A | e2e `coop` | High | chạy sau C11 |
@@ -338,7 +346,7 @@ Mỗi dòng: Tiền điều kiện = Dược Sĩ cấp ≥ mốc, mana đầy, �
 | TC-097-11-12 | AC-097-11-12 | Hiệu ứng bong bóng nổ "bụp", vòng hồng buff, vệt hồng chạy nhanh, khiên hồng mờ; giảm chuyển động bật | Quét atlas 4 hiệu ứng; chụp | Mỗi hiệu ứng có khung atlas (4/4); giữ khung đầu; không nhấp nháy | A | e2e | Medium | chờ S97-06 |
 | TC-097-11-13 | FC-097-11-13 | Toàn HUD Dược Sĩ | Quét chat chữ, dữ liệu cá nhân, đếm ngược | 0 chat chữ; 0 dữ liệu cá nhân; 0 đếm ngược gây áp lực; PO ký; phần quét máy: script đếm ô chat = 0, trường dữ liệu cá nhân = 0, đếm ngược = 0; PO ký là loại tay | — | vitest (quét) + tay (PO) | High |  |
 
-### US-097-12 · Điều kiện chung (10 dòng → 10 TC)
+### US-097-12 · Điều kiện chung (11 dòng → 11 TC)
 
 | TC | AC | Tiền điều kiện | Bước | Kết quả mong đợi (đo được) | Khổ | Loại | Ưu | Mở |
 |---|---|---|---|---|---|---|---|---|
@@ -352,6 +360,7 @@ Mỗi dòng: Tiền điều kiện = Dược Sĩ cấp ≥ mốc, mana đầy, �
 | TC-097-12-8 | AC-097-12-8 | Trước tag phát hành | Chạy TC-097-11-1; xem ảnh 10 điểm; hỏi Mia | 0 hình tạm (kết quả 11-1 = 20/20 ô Đạt); Mia không nhận hình tạm; Jarvis xem ảnh 10 điểm và ký; điều kiện: số ngoại lệ hình tạm = 0 (TC-097-11-1) | — | tay (PO, Jarvis) | High | bài 0.9.6 (0 hình tạm) |
 | TC-097-12-9 | AC-097-12-9 | Soát độc lập diff lần 2 (S97-24) | Đọc báo cáo của Ben; tìm mục thứ tự buff / đỡ đòn và 3 đường boss | Báo cáo ghi riêng thứ tự buff / đỡ đòn (4-2, 4-3) và 3 đường boss (4-4); 0 lỗi Cao chưa xử lý | — | tay (Ben) | High |  |
 | TC-097-12-10 | AC-097-12-10 | Mỗi lần đổi số hoặc AC trong US | Đọc mục Lịch sử của US; so các AC đổi với TC | Mục Lịch sử liệt kê AC / TC bị kéo theo; cổng "= 0 dòng" ghi ngoại lệ `tệp:dòng`; TC bị kéo theo được sửa cùng lần | — | tay (BA, QC) | Medium |  |
+| TC-097-12-11 | AC-097-12-11 | Dữ liệu ở bản ≥ `d63b8d04` | Đọc `desc` của `kit_alchemist_yduoc_10` và quét mọi chuỗi trong `src/content/data` (mô tả chiêu, đồ, thẻ nghề) tìm «tự uống». Câu này nằm ở `desc`, giao diện không hiện, nên chấm ở dữ liệu | `desc` kết bằng «(một mình thì dùng cho mình).»; **0** chữ «tự uống» trong `src/content/data` | — | vitest + tay (PO) | High | PD-705 (PO đã soát chữ) |
 
 ### 2.2 TC chéo (X): ghép nhiều US, không thay TC 1-1; gồm TC riêng cho bài học 0.9.6
 
@@ -387,35 +396,36 @@ Mỗi dòng: Tiền điều kiện = Dược Sĩ cấp ≥ mốc, mana đầy, �
 
 ### 2.3 Hồi quy lỗi sẵn có (lỗi từ 0.9.6 trở về trước, đã sửa trên `origin/feat/duoc-si-097` @ `e46b0fab`; chỉ theo hành vi bé thấy)
 
-Không có AC trong US-097 (câu hỏi cho BA ở mục 15).
+Không có AC trong US-097 và không cần AC mới: nhóm R, W trỏ mã thẻ K và PD-467 (lỗi món / màn bé thấy).
 
 | TC | Ghép AC | Tiền điều kiện | Bước | Kết quả mong đợi (đo được) | Khổ | Loại | Ưu | Mở |
 |---|---|---|---|---|---|---|---|---|
-| TC-097-R-1 | — (K-746) | Bé bất kỳ trong mê cung, một mình; Balo có 2 Giày Gió; không đang nhặt 👟 | Mở Balo → Vật phẩm dùng → Giày gió → **Dùng**; chạy thẳng; đợi quá 20 giây, chạy lại | Có nút Dùng ≥ 44 px; bấm thì balo đóng, hiện «👟 Giày gió: chạy nhanh hơn 20 giây.», còn 1 đôi; chạy nhanh hơn **15 %** (cùng quãng so lúc chưa dùng; nghề đã sát trần tốc thì chỉ tới trần); sau 20 giây về tốc cũ; không cuộn dọc | A, B | e2e (`windBoots.spec.ts`) | High |  |
-| TC-097-R-2 | — (K-746) | Sim n = 1; ca (a) dùng lại ở giây 15; ca (b) đang chạy 👟 nhặt trên map (+25 %); ca (c) tốc đã kịch trần nghề; ca (d) bé đang ngã | Dùng Giày Gió ở mỗi ca; đọc tốc, hạn, số món; ca (e) nhặt 👟 sau khi đã đi Giày Gió | (a) hạn mới = 20 giây từ lần dùng sau, vẫn +15 % (không cộng dồn); (b)(c)(d) **không trừ món**, hiện «👟 Chưa nhanh thêm được, để dành nhé.» (lấy từ balo); (e) lấy lớn nhất (+25 %), không thành +40 % | — | vitest (`sim/windBoots`, `app/windBoots`) | High |  |
-| TC-097-R-3 | — (K-746, K-545) | Chơi chung 2 máy (chủ phòng + khách), cả hai có Giày Gió | Mỗi máy mở Balo giữa ván (nút balo / phím Tab) | Cả 2 máy hiện **🔒**, balo không mở, số Giày Gió giữ nguyên. Đây là **đúng**, không ghi lỗi | A | e2e `coop` (trần 900 s) | Medium |  |
-| TC-097-R-4 | — (K-744) | Dược Sĩ mở Vạc Độc, Vùng Hồi; Sát Thủ mở Màn Đêm; một chiêu vùng chậm thật (`slowMul` < 1) | Mở pop-up giải thích của từng chiêu | Vạc Độc: «Đặt vào chỗ quái tụ lại.»; Vùng Hồi và Màn Đêm: không có dòng mẹo; **0** chỗ nói «vùng chậm» ở 3 chiêu này; chiêu vùng chậm thật vẫn «Đặt vùng chậm trên đường quái đi tới.» | A | e2e | Medium |  |
-| TC-097-R-5 | — (K-727) | Chơi chung 2 máy, vật bổ trợ bật; khách nhặt 👟 trên map; mạng giả RTT 80 và 220 ms | Khách chạy thẳng rồi thả cần; so với khi không có 👟 | Khi có 👟 khách chạy xa hơn > 15 %; thả cần thì quãng trượt ≤ lúc không có 👟 + 2 px, người không giật lùi | A | vitest (`party/link`) + xem trên 2 máy | High |  |
-| TC-097-R-6 | — (K-732) | Atlas `icons_skills`; 5 nghề + cây Trấn Phái | Vitest `talentSkillIcon`: đọc khung icon của mọi chiêu phụ và mọi hàng Kho chiêu, kể cả đổi Lối | Đủ huy hiệu cho 3 hàng Độc / Y dược / Trấn Phái; **11** chiêu phụ của Hộ vệ (4), Pháp sư (3), Xạ thủ (4) mỗi chiêu một hình; 0 khung thiếu; 0 trùng trong cùng nghề | — | vitest | Medium |  |
-| TC-097-R-7 | — (K-732) | Nhân vật Hộ vệ, Pháp sư, Xạ thủ, Dược Sĩ đã mở chiêu phụ | Mở Kho chiêu từng nhân vật, cuộn hết các hàng; chụp ảnh ở 667×375 | Hàng Độc, Y dược, Trấn Phái có huy hiệu; 11 chiêu phụ của 3 nghề cũ mỗi chiêu một hình khác nhau; **0** ô trống / ô vỡ hình; không cuộn dọc cả trang | A | e2e (ảnh) | Medium |  |
-| TC-097-R-8 | — (K-744 U3) | Chơi chung; Bong Bóng Ngủ Gật dạng b (vùng); quái đang 💤 trong vùng | Đánh cho quái chết trong vùng; nhìn cả 2 máy | Quái chết thì 💤 biến mất ở cả 2 máy, không còn 💤 lơ lửng chỗ quái đã chết | A | e2e `coop` (trần 900 s); vitest `alchemistDrowsy` | Medium |  |
-| TC-097-R-9 | — (K-744 U2) | Bé gắn chiêu phụ Trấn Phái vào ô K / L; đang trong ván | Xoay máy (dọc rồi ngang) và rời màn rồi vào lại, gồm lúc icon đang nạp | Ô chiêu phụ luôn có hình sau khi HUD dựng lại; không ô trống tới khi tải lại trang | A, B | e2e (ảnh) | Medium |  |
-| TC-097-R-10 | — (K-744 U4) | Bật giảm chuyển động; Dược Sĩ có chiêu nổ bong bóng | Cast cho bong bóng nổ; chụp 2 ảnh cách nhau ~50 ms; lặp lại khi tắt giảm chuyển động | Bật: hình nổ **đứng yên** một khung ~150 ms rồi tắt; tắt: phát đủ hoạt hình như cũ | A | e2e (ảnh); vitest `fxBubblePopCalm` | Medium |  |
+| TC-097-R-1 | — (K-746 · PD-467) | Bé bất kỳ trong mê cung, một mình; Balo có 2 Giày Gió; không đang nhặt 👟 | Mở Balo → Vật phẩm dùng → Giày gió → **Dùng**; chạy thẳng; đợi quá 20 giây, chạy lại | Có nút Dùng ≥ 44 px; bấm thì balo đóng, hiện «👟 Giày gió: chạy nhanh hơn 20 giây.», còn 1 đôi; chạy nhanh hơn **15 %** (cùng quãng so lúc chưa dùng; nghề đã sát trần tốc thì chỉ tới trần); sau 20 giây về tốc cũ; không cuộn dọc | A, B | e2e (`windBoots.spec.ts`) | High |  |
+| TC-097-R-2 | — (K-746 · PD-467) | Sim n = 1; ca (a) dùng lại ở giây 15; ca (b) đang chạy 👟 nhặt trên map (+25 %); ca (c) tốc đã kịch trần nghề; ca (d) bé đang ngã | Dùng Giày Gió ở mỗi ca; đọc tốc, hạn, số món; ca (e) nhặt 👟 sau khi đã đi Giày Gió | (a) hạn mới = 20 giây từ lần dùng sau, vẫn +15 % (không cộng dồn); (b)(c)(d) **không trừ món**, hiện «👟 Chưa nhanh thêm được, để dành nhé.» (lấy từ balo); (e) lấy lớn nhất (+25 %), không thành +40 % | — | vitest (`sim/windBoots`, `app/windBoots`) | High |  |
+| TC-097-R-3 | — (K-746, K-545 · PD-467) | Chơi chung 2 máy (chủ phòng + khách), cả hai có Giày Gió | Mỗi máy mở Balo giữa ván (nút balo / phím Tab) | Cả 2 máy hiện **🔒**, balo không mở, số Giày Gió giữ nguyên. Đây là **đúng**, không ghi lỗi | A | e2e `coop` (trần 900 s) | Medium |  |
+| TC-097-R-4 | — (K-744 · PD-467) | Dược Sĩ mở Vạc Độc, Vùng Hồi; Sát Thủ mở Màn Đêm; một chiêu vùng chậm thật (`slowMul` < 1) | Mở pop-up giải thích của từng chiêu | Vạc Độc: «Đặt vào chỗ quái tụ lại.»; Vùng Hồi và Màn Đêm: không có dòng mẹo; **0** chỗ nói «vùng chậm» ở 3 chiêu này; chiêu vùng chậm thật vẫn «Đặt vùng chậm trên đường quái đi tới.» | A | e2e | Medium |  |
+| TC-097-R-5 | — (K-727 · PD-467) | Chơi chung 2 máy, vật bổ trợ bật; khách nhặt 👟 trên map; mạng giả RTT 80 và 220 ms | Khách chạy thẳng rồi thả cần; so với khi không có 👟 | Khi có 👟 khách chạy xa hơn > 15 %; thả cần thì quãng trượt ≤ lúc không có 👟 + 2 px, người không giật lùi | A | vitest (`party/link`) + xem trên 2 máy | High |  |
+| TC-097-R-6 | — (K-732 · PD-467) | Atlas `icons_skills`; 5 nghề + cây Trấn Phái | Vitest `talentSkillIcon`: đọc khung icon của mọi chiêu phụ và mọi hàng Kho chiêu, kể cả đổi Lối | Đủ huy hiệu cho 3 hàng Độc / Y dược / Trấn Phái; **11** chiêu phụ của Hộ vệ (4), Pháp sư (3), Xạ thủ (4) mỗi chiêu một hình; 0 khung thiếu; 0 trùng trong cùng nghề | — | vitest | Medium |  |
+| TC-097-R-7 | — (K-732 · PD-467) | Nhân vật Hộ vệ, Pháp sư, Xạ thủ, Dược Sĩ đã mở chiêu phụ | Mở Kho chiêu từng nhân vật, cuộn hết các hàng; chụp ảnh ở 667×375 | Hàng Độc, Y dược, Trấn Phái có huy hiệu; 11 chiêu phụ của 3 nghề cũ mỗi chiêu một hình khác nhau; **0** ô trống / ô vỡ hình; không cuộn dọc cả trang | A | e2e (ảnh) | Medium |  |
+| TC-097-R-8 | — (K-744 U3 · PD-467) | Chơi chung; Bong Bóng Ngủ Gật dạng b (vùng); quái đang 💤 trong vùng | Đánh cho quái chết trong vùng; nhìn cả 2 máy | Quái chết thì 💤 biến mất ở cả 2 máy, không còn 💤 lơ lửng chỗ quái đã chết | A | e2e `coop` (trần 900 s); vitest `alchemistDrowsy` | Medium |  |
+| TC-097-R-9 | — (K-744 U2 · PD-467) | Bé gắn chiêu phụ Trấn Phái vào ô K / L; đang trong ván | Xoay máy (dọc rồi ngang) và rời màn rồi vào lại, gồm lúc icon đang nạp | Ô chiêu phụ luôn có hình sau khi HUD dựng lại; không ô trống tới khi tải lại trang | A, B | e2e (ảnh) | Medium |  |
+| TC-097-R-10 | — (K-744 U4 · PD-467) | Bật giảm chuyển động; Dược Sĩ có chiêu nổ bong bóng | Cast cho bong bóng nổ; chụp 2 ảnh cách nhau ~50 ms; lặp lại khi tắt giảm chuyển động | Bật: hình nổ **đứng yên** một khung ~150 ms rồi tắt; tắt: phát đủ hoạt hình như cũ | A | e2e (ảnh); vitest `fxBubblePopCalm` | Medium |  |
 
-### 2.4 Chờ commit (viết theo hành vi mong đợi; **phải kiểm lại TC khi có commit**, chưa chạy, không ghi Fail)
+### 2.4 Bản sửa trong đợt phát hành (K-745, K-751, K-753, K-756)
 
-K-745 (W-1, W-2): **đã gộp** `8dd9abe0` vào `origin/feat/duoc-si-097` (`c7e0c346`) trong lúc viết; đã đối chiếu, chạy được. K-751, K-753 (W-3…W-6): chưa thấy commit.
+Đã gộp vào `origin/feat/duoc-si-097` (@ `d63b8d04`): K-745 (`8dd9abe0`), K-753 (`592e31c9`), K-756 (`28ba0039`). **K-751 chưa push: W-3, W-4 giữ nhãn chờ commit, phải kiểm lại khi có commit, không ghi Fail.** W-5, W-6 thuộc PD-709 (0.9.8), không tính vào tập phải chạy của 0.9.7.
 
 | TC | Ghép AC | Tiền điều kiện | Bước | Kết quả mong đợi (đo được) | Khổ | Loại | Ưu | Mở |
 |---|---|---|---|---|---|---|---|---|
-| TC-097-W-1 | — (K-745) | Chơi chung 2 máy; bạn khách sắp đủ điểm lên cấp, máu < 100 %; ca (b) đang ngã | Khách lên cấp giữa màn (19→20); đọc chỉ số ở máy chủ và máy khách; đánh quái, chạy rồi thả cần | Có tác dụng **ngay trong ván**: đầy máu và mana, sát thương / giáp / tốc / chiêu mới theo cấp 20 ở cả 2 máy; thả cần không trượt thêm; (b) đang ngã thì máu không đổi, không tự dậy | A | e2e `coop` (trần 900 s); vitest | High | đã có commit `8dd9abe0` |
-| TC-097-W-2 | — (K-745) | Chơi chung 2 máy; khách có vũ khí khác loại (cung → nỏ) và giày +tốc | Khách đổi vũ khí / đồ giữa màn bằng đường UI thật (không gọi lệnh dev; không có đường thì ghi TBD, không Fail) | Hình vũ khí, kiểu đánh, sát thương, giáp, tốc đổi đúng ở cả 2 máy; tỉ lệ máu giữ nguyên (không được hồi đầy); thả cần không trượt | A | e2e `coop` (trần 900 s); vitest | High | đã có commit `8dd9abe0`; chờ BA (đường đổi đồ khi Balo 🔒) |
-| TC-097-W-3 | — (K-751) | **Chờ commit.** Một mình; lần lượt 4 Lối có hình cỗ máy (Hộ vệ kim, Pháp sư sét, Pháp sư lửa, Xạ thủ thực vật), các tầng có clip lặp: kim T0; sét T0; lửa T0, T1; thực vật T0, T3 (T4 đang khoá ở 0.9.7) | Cho cỗ máy đánh nhiều lần rồi ngừng đánh, đi ra xa; chờ; lặp 3 đợt; chụp ảnh sau mỗi đợt | Hình hiệu ứng tự biến mất: ≤ 3 s sau đòn cuối còn **0** hình cỗ máy đứng lại trên sàn / quanh chỗ quái; sau 3 đợt không chồng đống; không tụt khung hình thấy bằng mắt | A | e2e (ảnh) | High | chờ commit K-751; 3 s [TẠM-số-QC] |
-| TC-097-W-4 | — (K-751) | **Chờ commit.** Chơi chung: bạn kia dùng Lối cỗ máy (máy mình vẽ lại đòn của bạn); ca (b) bật giảm chuyển động | Bạn đánh nhiều đợt rồi ngừng; xem trên máy mình | Như W-3 ở máy xem: ≤ 3 s còn 0 hình đứng lại, cả khi giảm chuyển động (đứng yên rồi mờ hẳn) | A | e2e `coop` (trần 900 s) | High | chờ commit K-751; 3 s [TẠM-số-QC] |
-| TC-097-W-5 | — (K-753) | **Chờ commit.** Một mình trong mê cung; Balo có 2 Khiên bong bóng; máu đầy | Balo → Vật phẩm dùng → Khiên bong bóng → Dùng; để quái đánh; sau đó mở Balo khi chơi chung | Trừ 1 món, thấy khiên trên người; khiên đỡ đúng **30 % máu tối đa** (máu không giảm tới khi đỡ đủ, phần dư trừ vào máu); khiên tắt sau **15 giây** hoặc khi hết; chơi chung: Balo 🔒, không trừ món (đúng) | A | e2e | High | chờ commit K-753 |
-| TC-097-W-6 | — (K-753) | **Chờ commit.** Sim; ca (a) khiên đã mòn một phần thì dùng cái thứ hai; ca (b) đúng 14,9 s và 15 s; ca (c) bé đang ngã | Đọc lượng khiên, hạn, số món | (a) thay bằng khiên mới đúng 30 %, hạn mới 15 s, **không cộng** thành 60 % (`stacking: replace`); (b) còn ở 14,9 s, hết ở 15 s; (c) không trừ món | — | vitest | High | chờ commit K-753; (c) chờ BA |
+| TC-097-W-1 | — (K-745 · PD-467) | Chơi chung 2 máy; bạn khách sắp đủ điểm lên cấp, máu < 100 %; ca (b) đang ngã | Khách lên cấp giữa màn (19→20); đọc chỉ số ở máy chủ và máy khách; đánh quái, chạy rồi thả cần | Có tác dụng **ngay trong ván**: đầy máu và mana, sát thương / giáp / tốc / chiêu mới theo cấp 20 ở cả 2 máy; thả cần không trượt thêm; (b) đang ngã thì máu không đổi, không tự dậy | A | e2e `coop` (trần 900 s); vitest | High | đã có commit `8dd9abe0` |
+| TC-097-W-2 | — (K-745 · PD-467) | Chơi chung 2 máy (dựng trong test); khách có vũ khí khác loại (cung → nỏ) và giày +tốc. Balo khoá 🔒 khi chơi chung nên bé **không đổi đồ được qua giao diện**: chấm bằng test | Chạy `npx vitest run tests/unit/partyStatSync.test.ts` (khối K-745: đổi giày, đổi cung → nỏ, độ trượt RTT 80 / 220 ms) | Test xanh: chủ phòng và khách có cùng tốc, sát thương, giáp, vũ khí mới; tỉ lệ máu giữ nguyên (không hồi đầy); không trượt thêm | — | vitest | High | đã có commit `8dd9abe0` |
+| TC-097-W-3 | — (K-751 · PD-467) | **Chờ commit.** Một mình; lần lượt 4 Lối có hình cỗ máy (Hộ vệ kim, Pháp sư sét, Pháp sư lửa, Xạ thủ thực vật), các tầng có clip lặp: kim T0; sét T0; lửa T0, T1; thực vật T0, T3 (T4 đang khoá ở 0.9.7) | Cho cỗ máy đánh nhiều lần rồi ngừng đánh, đi ra xa; chờ; lặp 3 đợt; chụp ảnh sau mỗi đợt | Hình hiệu ứng **tự biến mất theo thời lượng clip, tối đa 3 giây** sau đòn cuối, còn **0** hình đứng lại trên sàn / quanh chỗ quái; riêng hình của **vùng còn sống** thì còn đúng tới khi vùng hết. Sau 3 đợt không chồng đống | A | e2e (ảnh) | High | chờ commit K-751 |
+| TC-097-W-4 | — (K-751 · PD-467) | **Chờ commit.** Chơi chung: bạn kia dùng Lối cỗ máy (máy mình vẽ lại đòn của bạn); ca (b) bật giảm chuyển động | Bạn đánh nhiều đợt rồi ngừng; xem trên máy mình | Như W-3 ở máy xem: hình biến mất theo thời lượng clip, tối đa 3 giây (trừ vùng còn sống), cả khi giảm chuyển động (đứng yên rồi mờ hẳn) | A | e2e `coop` (trần 900 s) | High | chờ commit K-751 |
+| TC-097-W-5 | — (K-753 · PD-467) | Một mình trong mê cung; Balo có 2 Khiên bong bóng; máu đầy; không có khiên lớn hơn | Balo → Vật phẩm dùng → Khiên bong bóng → **Dùng**; để quái đánh; chờ quá 15 giây; sau đó mở Balo khi chơi chung | Trừ 1 món, hiện «🛡️ Khiên bong bóng: đỡ đòn 15 giây.», thanh máu ghi `(+N)` với N = **30 % máu tối đa**; đòn trừ khiên trước, máu không giảm tới khi đỡ đủ; hết 15 giây khiên mất và **số `(+N)` trên thanh máu cũng mất**; chơi chung: Balo 🔒, không trừ món (đúng) | A | e2e | High | đã có commit `592e31c9`; PD-709 (0.9.8) |
+| TC-097-W-6 | — (K-753 · PD-467) | Sim; ca (a) khiên đã mòn một phần thì dùng cái thứ hai; (b) đúng 14,9 s và 15 s; (c) bé đang ngã; (d) đang có khiên **lớn hơn**; (e) khiên bộ đồ (5 giây) bật trong lúc khiên món còn | Đọc lượng khiên, hạn, số món (`src/sim/bubbleShield.test.ts`, `src/app/windBoots.test.ts`) | (a) đầy lại đúng 30 %, hạn mới 15 s, **không cộng dồn** thành 60 %; (b) còn ở 14,9 s, hết ở 15 s; (c) và (d) **không trừ món** (khiên lớn kia giữ nguyên; hết hạn rồi thì dùng được), từ Balo hiện «🛡️ Chưa cần thêm khiên, để dành nhé.»; (e) khiên bộ đồ **không xoá / đè** khiên của món | — | vitest | High | đã có commit `592e31c9`; PD-709 (0.9.8) |
+| TC-097-W-7 | — (K-756 · PD-467) | Chơi chung 3 máy (dựng trong test); ca (a) không đổi gì, ca (b) cả 3 lên cấp 20, một bé đổi giày, một bé đổi vũ khí; máu mỗi bé 50 % | Chủ phòng rớt quá ân hạn, khách chỗ 1 lên làm chủ; chủ cũ nối lại; rồi một khách đổi đồ lần nữa. Chạy `npx vitest run tests/unit/partyStatSync.test.ts` (khối K-756) | Ở chủ mới, khách còn lại và chủ cũ quay lại: tốc, sát thương, giáp, máu tối đa, mana tối đa, vũ khí **giữ đúng số mới** như trước khi đổi chủ; máu **không bị hồi đầy**; đổi đồ sau đó không bị tính là lên cấp | — | vitest | High | đã có commit `28ba0039` |
 
-## 3. Bảng truy vết AC → TC (158 AC + 7 FC = 165 dòng của US v1.12)
+## 3. Bảng truy vết AC → TC (159 AC + 7 FC = 166 dòng của US v1.14)
 
 | AC / FC | TC | AC / FC | TC | AC / FC | TC | AC / FC | TC |
 |---|---|---|---|---|---|---|---|
@@ -460,6 +470,7 @@ K-745 (W-1, W-2): **đã gộp** `8dd9abe0` vào `origin/feat/duoc-si-097` (`c7e
 | FC-097-11-13 | TC-097-11-13 | AC-097-12-1 | TC-097-12-1 | AC-097-12-2 | TC-097-12-2 | AC-097-12-3 | TC-097-12-3 |
 | AC-097-12-4 | TC-097-12-4 | AC-097-12-5 | TC-097-12-5 | AC-097-12-6 | TC-097-12-6 | AC-097-12-7 | TC-097-12-7 |
 | AC-097-12-8 | TC-097-12-8 | AC-097-12-9 | TC-097-12-9 | AC-097-12-10 | TC-097-12-10 | AC-097-8-12 | TC-097-8-13 |
+| AC-097-12-11 | TC-097-12-11 |  |  |  |  |  |  |
 | AC-097-8-13 | TC-097-8-14 |  |  |
 
 Hai dòng cuối lệch số có chủ ý: `TC-097-8-12` đã dùng cho FC-097-8-12 (US mục 6.11).
@@ -758,16 +769,23 @@ Số sau v1.09: 222 TC (6 bỏ), truy vết 165 / 165, 72 TC [TẠM] (13 / 7 / 1
 | K-745 (đã gộp `c7e0c346`), K-751, K-753 (chưa có commit) | W-1…W-6 | thêm mục 2.4; W-3…W-6 phải kiểm lại khi có commit |
 | Chia lô | mục 1.2 | thêm lô H và W; 💤 theo vùng đã có ở `48294fa0` |
 
-**Câu hỏi cho BA (không tự sửa US):**
-1. R-1…R-10 và W-1…W-6 không có AC trong US-097: ghi AC ở US nào, hay để là hồi quy không AC?
-2. K-745: chơi chung Balo khoá 🔒, vậy khách đổi đồ / vũ khí giữa màn bằng đường nào? Không có đường thì W-2 bỏ.
-3. K-753: khiên gặp khiên của bộ đồ thì cộng, thay hay lấy lớn? Đang ngã / đang có khiên mạnh hơn thì có giữ món như Giày Gió không? Chơi chung khoá 🔒 là đúng?
-4. K-751: bao lâu thì hình phải biến mất (TC tạm ≤ 3 s)?
+**4 câu hỏi của v1.10 đã được trả lời (thẻ K-251231-757), xem mục 16.**
+
+## 16. Sửa v1.11 theo US v1.14, PD-704..711 và `origin/feat/duoc-si-097` @ `d63b8d04` (thẻ K-251231-757)
+
+| Việc | TC | Đổi gì |
+|---|---|---|
+| Trả lời 4 câu | R, W | trỏ mã thẻ K + PD-467, không cần AC mới; W-2 chấm vitest, sang lô sim; khiên theo `592e31c9`; hình cỗ máy theo thời lượng clip, tối đa 3 s, trừ vùng còn sống |
+| PD-705..707 | 8-13, 10-9, 12-11 (mới) | sửa chữ kỳ vọng; thêm ca quét «tự uống» |
+| K-756 (`28ba0039`) | W-7 (mới) | đổi chủ phòng giữ chỉ số mới, không hồi đầy máu |
+| Lô S2 (`d0503cb0`) | mục 1.2 | 27 xong; X-17 sang S1; 10-15 sang L3a; 10-17, 11-13 sang L3b |
+| Đối chiếu số v1.10 | mục 1.2 | lệch 12 = 4 TC đếm hai lần (2-3, 7-3, 8-10, 9-3 vừa ở S1 vừa nợ ảnh L3a) + 8 TC tính là "đã có kết quả" nhưng còn phải chạy (3-6, 5-7, 5-8 Blocked; 8-8, 9-6, 9-7, 9-8, 9-17 nợ ảnh). Nay mỗi TC đúng một lô |
 
 ## Lịch sử
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.11 | 2026-12-31 | Theo US v1.14, PD-704..711, mã `d63b8d04`, báo cáo lô S2. Sửa 8-13, 10-9, W-1…W-6; thêm 12-11, W-7; chia lại lô (118 xong, 113 phải chạy cho 0.9.7, 2 của 0.9.8). 240 TC. Mục 16; thẻ K-251231-757 | (QC) Tiara (QT-3) |
 | v1.10 | 2026-12-31 | Theo US v1.13: **9-22** đúng 2,3 × ATK, 12 nhịp mọi pha. **Thêm:** R-1…R-10 (hồi quy lỗi sẵn có, mục 2.3), W-1…W-6 (K-745 đã có commit; 751 / 753 chờ, mục 2.4). Bảng lô 1.2: 231 TC trong danh sách, 227 chạy được, 4 chờ commit. 238 TC. Mục 15; thẻ K-251231-755 | (QC) Tiara (QT-3) |
 | v1.09 | 2026-12-31 | Theo US v1.12 (mục 6.11) và lỗi vừa sửa. **Sửa:** 1-14, 2-2, 2-3, 2-5, 3-9, 3-14, 6-4, 6-5, 7-3, 7-8, 7-11, 7-12-02, 7-12-30, 7-13, 8-3, 9-3, 9-9, 9-14, 9-21, 9-22, X-11, X-16; mục 1, 1.1, 1.2, 3, 4.2. **Thêm:** 8-13, 8-14, X-25, X-26, X-27. 222 TC, truy vết 165 / 165. Mục 14; thẻ K-251231-726 | (QC) Tiara (QT-3) |
 | v1.08 | 2026-12-31 | Theo US v1.09, bảng số v1.07, PD-687 / 688, review C10: tên nút «Độc Xa» / «Vùng Hồi»; cảnh Độc Chồng ở 9-4, 7-6, 7-8, 7-10; X-24; Vạc Rộng, Bình Nổ ở 9-14; gỡ `[TẠM-số-QC]`. Mục 13. Thẻ K-251231-717 | (QC) Tiara (QT-3) |
