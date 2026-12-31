@@ -16,6 +16,11 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ (chưa gắn vào game): tờ ảnh riêng cho màn chào mới, đủ 6 nhân vật và 5 boss, nhẹ hơn màn chào hiện nay (K-251231-865, Dom).
 - Nội bộ (chưa vào game): vẽ hình gốc Người Gọi Thú, mũ giáp đầu sói và Còi Thú hổ phách, để làm màn chào mới và nhân vật ở bản sau (K-251231-784).
 - Sửa (Sát Thủ): 5 chiêu hệ Gió dùng hình riêng, không còn mượn hình Sét; hình lướt quay theo hướng bé lướt; vòng Lốc Dao và Bão Dao khớp đúng vùng đánh (K-251231-862).
+- Nội bộ: bài kiểm số phiên bản đọc đúng chữ «v…» ở màn Dừng mới.
+- Bấm Dừng giờ mở thẳng màn bản đồ to: các nút cũ (Chơi tiếp, Chơi cùng, Cài đặt, Đổi người, Học chơi, Đọc to, Tải lại, Về làng, Đổi chiêu, Cài app, Bố mẹ) nằm một hàng trên cùng (S98-07).
+- Bản đồ to: bước chưa tới lượt hiện ổ khoá và chữ mờ; vài bước giấu bớt truyện bằng câu khác (S98-06).
+- Bản đồ to: bên trái có quái, lời chú ý và việc phụ, bên phải đủ mọi bước nhiệm vụ; nhiều quá thì bấm ◀ ▶ sang trang; tia sét tầng đầu của cỗ máy Sét dễ thấy hơn (S98-04).
+- Bản đồ to mới: bản đồ lớn nằm giữa hai cột, có nút ✖ để đóng, lúc mở thì mọi nút và ô trên màn chơi ẩn đi (S98-03).
 - Sửa (Sát Thủ): bấm Nhát Sau Lưng khi chưa có quái gần thì hiện «🎯 Lại gần quái hơn»; chiêu này đánh được cả boss; Phân Thân Bóng thấy bóng mờ của bé ở chỗ sắp nổ (K-251231-860).
 - Máy nhẹ hơn khi chơi: hình Sát Thủ và Dược Sĩ chỉ nạp khi trong màn có bé cần (bé nghề khác đỡ khoảng 98 MB bộ nhớ hình ở máy màn nét).
 - Nội bộ (Sát Thủ, chưa mở cho bé): vẽ 5 hình hiệu ứng riêng cho chiêu hệ Gió: Lướt Gió, Lướt Chẻ Đôi, Lốc Dao, Lướt Liên Hoàn, Bão Dao, thay hình tia sét đang mượn; chưa nối vào chiêu lướt (K-251231-848).
@@ -61,6 +66,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Chuẩn bị màn bản đồ to (chưa hiện trên màn): đọc được thư đang chuyển để sau này đặt tên nhiệm vụ "Thư tới <vùng>" (K-251231-790).
 - Chuẩn bị màn bản đồ to (chưa hiện trên màn): gom đủ bước nhiệm vụ kèm bước nên làm tiếp, nhóm mở cổng, quái, lời chú ý và việc phụ của map đang chơi (K-251231-790).
 - Chuẩn bị màn bản đồ to (chưa hiện trên màn): câu cách đánh 22 quái, 5 trùm và các lời Chú ý đã thành dữ liệu; có cách chia trang cho hai cột bên (K-251231-790).
+- Chuẩn bị màn bản đồ to: 21 hình mới cho mục "Chú ý", hình Tí Tách, và tia sét tầng đầu của cỗ máy Sét vẽ lại cho dễ thấy (hình đã có trong bộ ảnh, chưa gắn vào màn chơi) (K-251231-783, K-251231-772).
 - Nội bộ: thêm kiểm tự động cho chỉ số giữa ván chơi chung và món Giày Gió / Khiên bong bóng (K-251231-774).
 - Sửa (chơi chung qua mạng): đổi đồ giữa màn, khiên bộ đồ vẫn giữ mức trần như lúc vào phòng (K-251231-774).
 - Sửa (chơi chung qua mạng): bé mới vào phòng trùng số ghế của bé đã rời không còn làm Thẻ Đội hiện sai bé (K-251231-774).

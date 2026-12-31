@@ -14266,6 +14266,19 @@
       "loop": false
     },
     {
+      "key": "fx_weapons.kit_mage_set_10_engine.side",
+      "atlas": "fx_weapons",
+      "frames": [
+        "kit_mage_set_10_engine_side/00",
+        "kit_mage_set_10_engine_side/01",
+        "kit_mage_set_10_engine_side/02",
+        "kit_mage_set_10_engine_side/03",
+        "kit_mage_set_10_engine_side/04"
+      ],
+      "fps": 16,
+      "loop": false
+    },
+    {
       "key": "fx_weapons.scepter_blast.side",
       "atlas": "fx_weapons",
       "frames": [

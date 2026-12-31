@@ -101,7 +101,7 @@ export class KeyInput {
 /** Lớp nút cảm ứng của game (cần ảo + J/K/L/Space/E/bình + Dừng/Balo/Gợi ý), gắn vào #touch như HudScene làm. */
 export function makeTouch(input: KeyInput, cb: { onPause: () => void; onBag: () => void; onPotion: () => void; onHint: () => void; onMap: () => void }, opts: TouchOptions): TouchControls {
   const host = document.getElementById('touch') ?? document.body;
-  const tc = new TouchControls(input as unknown as InputMap, { ...cb, onMapClose: () => {}, onObjective: () => {} }, host);
+  const tc = new TouchControls(input as unknown as InputMap, { ...cb, onObjective: () => {} }, host);
   tc.setOptions(opts);
   return tc;
 }

@@ -52,7 +52,7 @@ for (const { w, h } of SIZES) {
         await page.screenshot({ path: `test-results-dlg/${name}-${w}x${h}.png` });
       };
       await page.evaluate(() => window.__mca!.app.store.set({ screen: 'paused' }));
-      await check('[data-testid="dlg-close"]', 'pause');
+      await expect(page.getByTestId('resume')).toBeVisible(); // US-098 AC-098M-9A-1: màn Dừng không có ✕
       await page.keyboard.press('Escape');
       await expect.poll(() => screen(page)).toBe('playing');
       await page.evaluate(() => window.__mca!.app.store.set({ screen: 'bag' }));

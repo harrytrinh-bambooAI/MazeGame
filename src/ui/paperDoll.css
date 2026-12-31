@@ -71,11 +71,6 @@ p.bag-empty { flex: none; box-sizing: border-box; height: 144px; margin: 0; disp
 .coop-icon { display: inline-block; vertical-align: middle; flex: none }
 .doll-stats { gap: 4px }
 .doll-stats li { font-size: 12px; gap: 2px }
-.pause-main { display: grid; gap: 6px }
-.pause-main.two { grid-template-columns: 1fr 1fr }
-.pause-main .coop-btn { min-height: 48px }
-.pause-main .btn.coop-btn { border: 3px solid var(--cyan); background: #1c2045 }
-.pause-main .btn.coop-btn:disabled { border-color: var(--line) }
 /* EQ-AUTO-03: nút Mặc đồ tốt nhất + công tắc tự mặc trong Balo */
 .auto-equip-bar { display: inline-flex; align-items: center; gap: 4px }
 .auto-equip-bar .chip { min-width: 52px }

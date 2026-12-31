@@ -1569,17 +1569,6 @@ kbd {
 .th-hot.down {
   box-shadow: inset 0 0 0 2px #2de2ffcc, 0 0 14px #2de2ff66;
 }
-.th-map-close {
-  display: none;
-  position: absolute;
-  inset: 0;
-  background: transparent;
-  border: 0;
-  pointer-events: auto;
-}
-.touch-controls.map-open .th-map-close {
-  display: block;
-}
 .touch-controls.map-open .tb,
 .touch-controls.map-open .tj-zone,
 .touch-controls.map-open .tj-hint,
@@ -3148,33 +3137,6 @@ body.touch-on .toasts {
     white-space: nowrap;
   }
 
-  /* --- Tạm dừng: gọn một màn --- */
-  .pause-panel {
-    gap: 6px;
-    padding: 8px 16px;
-    max-width: min(640px, 100%);
-    width: 100%;
-  }
-  .pause-panel > .eyebrow,
-  .pause-panel > p.muted {
-    display: none;
-  }
-  .pause-panel > h2 {
-    margin: 0;
-    font-size: 1.3em;
-  }
-  /* IN-21: [X] (48 px, góc trên phải) không đè hàng Chơi tiếp / Chơi cùng */
-  .pause-panel > .pause-main {
-    margin-right: 54px;
-  }
-  .pause-panel .btn-grid {
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 6px;
-  }
-  .pause-panel .app-version {
-    align-self: center;
-  }
-
   /* Trạm NPC: thanh trên không chen nhau; hợp đồng 3 hàng gọn */
   .station-bar h2 {
     flex: 0 1 auto;
@@ -3485,8 +3447,6 @@ body:has(.jn-sub) .reload-chip { display: none; }
 .stats-list li em .icon { flex: none } /* icon so sánh không bị .stats-list li span { flex: 1 } kéo dãn */
 
 /* K-245 UR-17: hàng icon Tạm dừng (🔄 📖 🏠 🔒) cùng 52×52; "Học chơi" và "Đọc to" cùng cao 52 px. */
-.pause-panel .pause-extra > .btn { width: 52px; min-width: 52px; height: 52px; min-height: 52px; padding: 0; display: inline-grid; place-items: center; flex: none }
-.pause-panel .coach-tools-row .btn, .pause-panel .coach-tools-row .speak-toggle { min-height: 52px; height: 52px; box-sizing: border-box }
 
 /* US-090-3 · màn chọn bộ map (Căn cứ → 🎨). Không chuyển động, không cuộn dọc ở 667×375. */
 .mapskin { display: flex; flex-direction: column; gap: 10px; }

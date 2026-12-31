@@ -29,6 +29,16 @@ const spawn = (w: World, kind: string, data?: Spawn['data']) => w.level.spawns.p
 const noteNames = (w: World) => view(w).notes.map((n) => n.name);
 
 describe('US-098M-3 cột phải', () => {
+  it('AC-098M-8A-2 đủ 17 câu thay: khoá thì có altText đúng bảng', () => {
+    const keys = Object.keys(t.lockedSteps);
+    expect(keys.length).toBe(17);
+    const bad = keys.filter((k) => {
+      const [id, n] = k.split(':') as [string, string];
+      const w = world(`gen:${content.storyById.get(id)!.region}:a|s=${id}`, 20);
+      return rowsOf(w).find((r) => r.id === `s${n}`)?.altText !== t.lockedSteps[k];
+    });
+    expect(bad).toEqual([]);
+  });
   it('AC-098M-3-1 hai hợp đồng 8 bước: đủ 8 dòng, không trùng, gom theo nhóm, giữ thứ tự', () => {
     const w = world(TWO, 20);
     expect(w.quests.length).toBe(8);

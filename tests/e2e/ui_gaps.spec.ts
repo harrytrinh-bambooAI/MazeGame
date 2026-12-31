@@ -77,7 +77,7 @@ for (const vp of [
 test('UI-12 · số phiên bản khớp package.json ở tiêu đề, Cài đặt, Tạm dừng', async ({ page }) => {
   await newGameByKeyboard(page, 'Ver');
   await page.keyboard.press('Escape');
-  await expect(page.getByTestId('pause-version')).toHaveText(`Phiên bản ${VERSION}`);
+  await expect(page.getByTestId('pause-version')).toHaveText(`v${VERSION}`);
   await run(page, 'app.openSettings();');
   await expect(page.getByTestId('app-version')).toHaveText(`Phiên bản ${VERSION}`);
   await run(page, 'app.closeSettings(); await app.quitToTitle();');

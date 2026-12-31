@@ -56,7 +56,6 @@ interface Callbacks {
   onPotionPick?: (kind: PotionKind) => void;
   onHint: () => void;
   onMap: () => void;
-  onMapClose: () => void;
   onObjective: () => void;
   /** IN-32: chạm khung nhân vật → bảng nhân vật. */
   onStatus?: () => void;
@@ -108,7 +107,6 @@ export class TouchControls {
   private top: HTMLElement[] = [];
   private hot = new Map<Hotspot, HTMLElement>();
   private hotRects = new Map<Hotspot, Rect | null>();
-  private mapClose: HTMLElement;
   private joyPointer = -1;
   private joyR = 56;
   private origin = { x: 0, y: 0 };
@@ -222,11 +220,6 @@ export class TouchControls {
       el.append(kb);
       this.kb.set(act, kb);
     }
-
-    // Bản đồ lớn đang mở: cả màn là nút đóng (mọi nút khác ẩn).
-    this.mapClose = this.button('th-map-close', 'touch-map-close');
-    this.mapClose.setAttribute('aria-label', 'Đóng bản đồ');
-    this.hold(this.mapClose, () => this.cb.onMapClose(), () => {}, 0);
 
     host.append(this.root);
     window.addEventListener('resize', this.onResize);
@@ -664,7 +657,7 @@ export class TouchControls {
       });
   }
 
-  /** Bản đồ lớn mở: ẩn mọi nút, cả màn là nút đóng. */
+  /** Màn bản đồ to mở: ẩn mọi nút (đóng bằng ✕ của màn đó). */
   setMapOpen(on: boolean) {
     if (on === this.mapOpen) return;
     this.mapOpen = on;

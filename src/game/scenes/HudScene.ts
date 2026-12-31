@@ -15,6 +15,8 @@ import { expToNext } from '@/domain/character/progression';
 import { Tile } from '@/sim/grid';
 import { mapSpecials, paintMapPixels } from '../view/minimapPixels';
 import { npcMapIcons } from '../view/npcIcons';
+import { mapFull, type MapLive } from '@/app/mapFullApi';
+import { buildMapScreen } from '../mapScreen';
 import { quickObjective, raceKindOf } from '@/domain/race';
 import { pathRegions, playingStage } from '@/domain/story/journeyView';
 import { goalIcons, questChips, questSummary } from '../hudGoals';
@@ -177,7 +179,8 @@ export class HudScene extends Phaser.Scene {
     marks: { o: { setPosition(x: number, y: number): unknown }; dx: number; dy: number }[];
   };
   /** Bản đồ lớn (chạm bản đồ nhỏ / phím M) — mô phỏng dừng khi mở. */
-  private bigMap: { layer: Phaser.GameObjects.Container; img: { x: number; y: number }; dot: Phaser.GameObjects.Arc; goal: Phaser.GameObjects.Graphics; scale: number } | null = null;
+  /** Màn bản đồ to (lớp DOM `ui/mapFull`) đang mở. */
+  private bigMap = false;
   private clockIcon!: Phaser.GameObjects.Graphics;
   private bossBar?: { g: Phaser.GameObjects.Graphics; name: Phaser.GameObjects.Text; tip: Phaser.GameObjects.Text };
   /** US-VIS-05: huy hiệu 🏮 + giây còn lại khi đèn lồng đang sáng (cùng hàng đồng hồ ngày/đêm). */
@@ -348,7 +351,7 @@ export class HudScene extends Phaser.Scene {
     this.hud6 = !!sess && sess.party6 && sess.room.members.length > 3;
     this.t6 = undefined;
     this.bossBar = undefined;
-    this.bigMap = null;
+    this.bigMap = false;
     this.mini = undefined;
     this.measureCanvas();
     this.applyInsets();
@@ -453,7 +456,9 @@ export class HudScene extends Phaser.Scene {
     };
     syncCover();
     const offCover = this.app.store.subscribe(syncCover);
+    const offMap = mapFull.bind(() => this.mapLive());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      offMap();
       offCover();
       removeEventListener('pointerdown', tipAway, true);
       domRoot.remove();
@@ -888,7 +893,7 @@ export class HudScene extends Phaser.Scene {
   }
 
   get mapOpen() {
-    return !!this.bigMap;
+    return this.bigMap;
   }
 
   /** Hook test US-MAZE-05: số ô bản đồ đang có màu (= số ô đã khám phá) và cỡ nút mở (CSS px). */
@@ -901,61 +906,37 @@ export class HudScene extends Phaser.Scene {
     return { drawn: m.drawn, explored, total: v.explored.length, button: this.toCss(m.bg.x, m.bg.y, m.bg.width, m.bg.height) };
   }
 
-  /** Bản đồ lớn: chạm bản đồ nhỏ / phím M mở; chạm bất kỳ / M đóng. Mở thì mô phỏng dừng. */
+  /** Màn bản đồ to (US-098): chạm bản đồ nhỏ / M / R2 mở; ✕ / M / Esc / R2 đóng. Chơi một mình thì mô phỏng dừng. */
   toggleMap(on = !this.bigMap) {
-    if (on === !!this.bigMap) return;
-    const m = this.mini;
-    if (on && (!m || this.app.store.get().screen !== 'playing')) return;
-    if (!on) {
-      this.bigMap!.layer.destroy();
-      this.bigMap = null;
-      this.maze.mapCloser = null;
-      this.maze.setMapPause(false);
-      this.touchUi?.setMapOpen(false);
-      return;
-    }
-    const { W, H, cx } = this;
-    const { w: gw, h: gh } = this.maze.world.grid;
-    // Khung bản đồ nằm trong vùng an toàn (nền tối vẫn phủ cả màn).
-    const sw = W - this.ins.l - this.ins.r;
-    const sh = H - this.ins.t - this.ins.b;
-    const scale = Math.max(4, Math.floor(Math.min((sw * 0.84) / gw, (sh * 0.78) / gh)));
-    const mw = gw * scale;
-    const mh = gh * scale;
-    const x = cx - mw / 2;
-    const y = this.ins.t + sh / 2 - mh / 2 + 14;
-    const dim = this.add.rectangle(0, 0, W, H, 0x05060f, 0.82).setOrigin(0).setInteractive().on('pointerdown', () => !this.touchOn && this.toggleMap(false));
-    const frame = this.add.rectangle(x - 10, y - 10, mw + 20, mh + 20, 0x14122b, 0.95).setOrigin(0).setStrokeStyle(3, COLORS.cyan, 0.8);
-    // Vẽ từng ô (sắc nét ở mọi cỡ) từ đúng điểm ảnh của bản đồ nhỏ.
-    const tiles = this.add.graphics();
-    const px = m!.data.data;
-    for (let i = 0; i < gw * gh; i++) {
-      const a = px[i * 4 + 3]!;
-      if (!a) continue;
-      tiles.fillStyle((px[i * 4]! << 16) | (px[i * 4 + 1]! << 8) | px[i * 4 + 2]!, a / 255).fillRect(x + (i % gw) * scale, y + Math.floor(i / gw) * scale, scale, scale);
-    }
-    const img = { x, y };
-    const goal = this.add.graphics();
-    const dot = this.add.circle(0, 0, Math.max(5, scale * 0.6), 0xffffff).setStrokeStyle(3, 0x14122b);
-    const title = this.text(cx, y - 34, 20, '#2DE2FF', true).setOrigin(0.5).setText('BẢN ĐỒ');
-    const close = this.text(cx, Math.min(H - this.ins.b - 14, y + mh + 26), 15, '#C9C6E0').setOrigin(0.5).setText(controlMode(this.app.store.get().settings.touchControls) === 'touch' ? 'Chạm để đóng · trò chơi đang dừng' : 'M / Esc / chạm để đóng · trò chơi đang dừng');
-    const npcIcons = npcMapIcons(this.maze.world.npcs, this.maze.world.content.npcs).map((n) => this.icon(x + (n.tx + 0.5) * scale, y + (n.ty + 0.5) * scale, n.frame, Math.max(18, scale * 2.2), 'icons_ui')); // IN-26 + K-245
-    const layer = this.add.container(0, 0, [dim, frame, tiles, ...npcIcons, goal, dot, title, close]).setDepth(1000);
-    this.bigMap = { layer, img, dot, goal, scale };
-    this.maze.mapCloser = () => this.toggleMap(false);
-    this.maze.setMapPause(true);
-    this.touchUi?.setMapOpen(true);
-    this.updateBigMap();
+    if (on === this.bigMap) return;
+    if (on && (!this.mini || this.app.store.get().screen !== 'playing')) return;
+    this.bigMap = on;
+    this.maze.mapCloser = on ? () => this.toggleMap(false) : null;
+    this.maze.setMapPause(on);
+    this.touchUi?.setMapOpen(on);
+    if (on) mapFull.show(() => this.toggleMap(false));
+    else mapFull.hide();
   }
 
-  private updateBigMap() {
-    const b = this.bigMap;
-    if (!b) return;
+  /** Dữ liệu một lần đọc cho màn bản đồ to (cả màn Dừng). */
+  private mapLive(): MapLive | null {
     const w = this.maze.world;
-    b.dot.setPosition(b.img.x + (w.hero.pos.x / 64) * b.scale, b.img.y + (w.hero.pos.y / 64) * b.scale);
-    const g = b.goal.clear();
+    const m = this.mini;
+    if (!w || !m) return null;
+    const { charId, levelId } = this.app.store.get();
+    const character = charId ? (this.app.service.view(charId)?.character ?? null) : null;
+    const tile = (p: { x: number; y: number }) => ({ x: p.x / 64, y: p.y / 64 });
     const goal = this.hintLevel >= 2 ? w.nextGoal() : null;
-    if (goal && Math.floor(this.time.now / 350) % 2 === 0) g.lineStyle(3, COLORS.gold).strokeCircle(b.img.x + (goal.x / 64) * b.scale, b.img.y + (goal.y / 64) * b.scale, b.scale * 1.4);
+    return {
+      data: buildMapScreen(w, { character, coop: this.app.coop, chain: levelId ? this.app.chainRun(levelId) : undefined }),
+      gw: w.grid.w,
+      gh: w.grid.h,
+      pixels: m.data.data,
+      version: m.version,
+      hero: tile(w.hero.pos),
+      npcs: npcMapIcons(w.npcs, w.content.npcs).map((n) => ({ x: n.tx + 0.5, y: n.ty + 0.5, frame: n.frame })),
+      goal: goal ? tile(goal) : null,
+    };
   }
 
   /** Khung các mảng HUD (CSS px) — test kiểm nút cảm ứng không đè HUD. */
@@ -1067,7 +1048,6 @@ export class HudScene extends Phaser.Scene {
         },
         onHint: () => this.cycleHint(),
         onMap: () => this.toggleMap(true),
-        onMapClose: () => this.toggleMap(false),
         onObjective: () => this.openQuestBoard(),
         onStatus: () => this.openCharPanel(),
         onHelp: () => this.maze.useHelp(),
@@ -1974,7 +1954,6 @@ export class HudScene extends Phaser.Scene {
     this.placePrompt();
     this.touchUi?.setInteractReady(!!near, near ? (E_LABEL[near.kind] ?? 'Dùng') : 'Dùng');
     this.app.coach.signal('near', near ? 1 : 0);
-    this.updateBigMap();
     this.touchUi?.setPotionCd(this.maze.potionCdFrac());
     if (this.touchOn && this.time.now - this.potionAt > 400) {
       this.potionAt = this.time.now;
