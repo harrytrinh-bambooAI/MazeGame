@@ -339,7 +339,7 @@ registerSkill('slow_zone', {
       }
     }
     const every = num(s, 'poisonEveryMs');
-    w.slowZones.push({ x: here.x, y: here.y, r: num(s, 'radius', 96), until: w.time + ms, mul: num(s, 'slowMul', 0.5), ...(num(s, 'veil') > 0 ? { veil: true } : {}), ...(every > 0 && pz.poison ? { poison: { spec: pz.poison, seat: h.seat, every, nextAt: w.time + every } } : {}) });
+    w.slowZones.push({ x: here.x, y: here.y, r: num(s, 'radius', 96), until: w.time + ms, mul: num(s, 'slowMul', 0.5), ...(num(s, 'veil') > 0 ? { veil: true } : {}), ...(num(s, 'follow') > 0 ? { follow: h.seat } : {}), ...(every > 0 && pz.poison ? { poison: { spec: pz.poison, seat: h.seat, every, nextAt: w.time + every } } : {}) });
     if (every > 0 && pz.poison) w.anyPoison = true; // vòng nhịp độc chạy để thêm lớp theo chu kỳ
     w.emit({ type: 'zoneOn', x: here.x, y: here.y, radius: num(s, 'radius', 96), ms, fx: String(s.params['fx'] ?? 'ice') });
   },

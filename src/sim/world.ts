@@ -335,7 +335,7 @@ export class World {
   private repairCartGo: { at: number; x: number; y: number } | null = null;
   private readonly stops: Spawn[] = [];
   /** Vùng làm chậm quái (kỹ năng gói II) và các đợt đòn đang chờ (gói III). */
-  readonly slowZones: { x: number; y: number; r: number; until: number; mul: number; veil?: boolean; poison?: { spec: PoisonSpec; seat: number; every: number; nextAt: number } }[] = [];
+  readonly slowZones: { x: number; y: number; r: number; until: number; mul: number; veil?: boolean; follow?: number; poison?: { spec: PoisonSpec; seat: number; every: number; nextAt: number } }[] = [];
   readonly strikes: { at: number; x: number; y: number; r: number; dmg: number; fx: string; seat?: number; stunMs?: number; healPct?: number; element?: string; shadow?: boolean; behind?: boolean; pull?: number; poison?: PoisonSpec; slow?: { ms: number; mul: number }; chain?: PoisonChain }[] = [];
   /** Tường kỹ năng tạm (biến thể Khiên Neo / Tường Băng). */
   readonly barriers: Barrier[] = [];
@@ -900,6 +900,7 @@ export class World {
       for (let i = 1; i < heroes.length; i++) this.updateHero(heroes[i]!, NO_INPUT, dt);
     }
     if (this.partyN > 1) this.updateDowned(dt);
+    for (const z of this.slowZones) if (z.follow !== undefined) { const f = heroes[z.follow]; if (f) { z.x = f.pos.x; z.y = f.pos.y; } } // S97-15 Vạc dạng b: vùng đi theo bé (vắng follow = đứng yên như cũ)
     this.computePool();
     for (const m of this.mechs) m.inst.update?.(this, dt);
     this.refreshFlow();

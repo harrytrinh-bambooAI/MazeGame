@@ -4458,6 +4458,7 @@
     "aheadTiles": 0,
     "radius": 224,
     "durationMs": 6000,
+    "follow": 1,
     "slowMul": 0.45,
     "poisonStacks": 1,
     "poisonEveryMs": 1150,

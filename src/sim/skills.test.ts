@@ -283,6 +283,25 @@ describe('tham số độc trên slow_zone (T1, T3) và rain', () => {
     expect(e.poisonStacks).toBe(3); // trần poisonMax 3
     expect((b as unknown as { slowUntil?: number }).slowUntil).toBeUndefined();
   });
+  it('slow_zone có follow: vùng đi theo bé (Vạc dạng b, AC-097-7-8); vắng follow thì đứng yên như cũ', () => {
+    for (const follow of [true, false]) {
+      const w = mk(1);
+      for (let i = 0; i < 3; i++) w.step(NO_INPUT);
+      const e = foe(w, 500);
+      const x0 = w.hero.pos.x;
+      cast(w, sk('slow_zone', { aheadTiles: 0, radius: 100, durationMs: 6000, slowMul: 0.45, poisonStacks: 1, poisonMs: 5000, poisonEveryMs: 500, poisonMax: 5, ...(follow ? { follow: 1 } : {}) }));
+      w.hero.pos = { x: x0 + 450, y: w.hero.pos.y }; // bé đi tới gần quái
+      w.hero.prev = { ...w.hero.pos };
+      run(w, 120);
+      if (follow) {
+        expect(e.poisonStacks).toBeGreaterThan(0);
+        expect(w.slowZones[0]!.x).toBeCloseTo(w.hero.pos.x, 0);
+      } else {
+        expect(e.poisonStacks).toBe(0);
+        expect(w.slowZones[0]!.x).toBeCloseTo(x0, 0);
+      }
+    }
+  });
   it('slow_zone vắng tham số độc: y như cũ (không độc)', () => {
     const w = mk(1);
     const e = foe(w, 100);

@@ -127,6 +127,8 @@ describe('S97-15 · dữ liệu 10 chiêu + 30 ô (AC-097-7-1, 7-2, 5-5)', () =>
     expect(get(idOf('doc_20', 0)).params).toMatchObject({ bounces: 2, bounceRangeTiles: 3, poisonMs: 6000 });
     expect(get(idOf('doc_40', 0)).params).toMatchObject({ radius: 256, durationMs: 6000, poisonEveryMs: 950, poisonMax: 6, slowMul: 0.45 });
     for (const i of [1, 2]) expect(get(idOf('doc_40', i)).params).toMatchObject({ durationMs: 6000, poisonEveryMs: 1150, poisonMax: 5 });
+    expect(get(idOf('doc_40', 1)).params).toMatchObject({ follow: 1 }); // dạng b đi theo Dược Sĩ (AC-097-7-8)
+    for (const i of [0, 2]) expect(get(idOf('doc_40', i)).params['follow']).toBeUndefined();
     for (let i = 0; i < 3; i++) expect(get(idOf('doc_50', i)).params).toMatchObject({ burstAt: 5, burstRadius: 192, burstMul: 3.5, chainMax: 3 });
     for (let i = 0; i < 3; i++) expect(get(idOf('yduoc_40', i)).params).toMatchObject({ perAlly: 1, maxAllies: 5 });
     for (const i of [0, 1, 2]) expect(get(idOf('doc_30', i)).params).toMatchObject({ burstAt: 3, burstRadius: 96, burstMul: 1, chainMax: 1 });
