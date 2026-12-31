@@ -1,5 +1,5 @@
 # BALANCE-NEW-CLASSES · Cấp 1–9 của nghề mới, số Dược Sĩ, đồ «hợp nghề»
-Phiên bản: v1.02 · 2027-01-01 · (BA) Kane (BA-2) · thẻ K-251231-814, K-251231-823, K-251231-871
+Phiên bản: v1.03 · 2027-01-01 · (BA) Kane (BA-2) · thẻ K-251231-814, K-251231-823, K-251231-871, K-251231-884
 
 **Đây là đề xuất. Mia (PO) quyết.** Không sửa `src/`, US hay PD. Mọi số mới đều là **[TẠM]**, chưa chạy ván đo nào.
 
@@ -289,7 +289,130 @@ Rừng cấp 5 (Sát Thủ, so 72 s): Dao 75 s, Phi Tiêu 71 s, Vuốt 77 s; dps
 | Q-BA-4 | Sát Thủ: Dao 0,60, Phi Tiêu 0,52, Vuốt 1,20? Harry chơi thử rồi chỉnh thì số Harry thắng (PD-731) | **Có** | Phi Tiêu vẫn khoảng 116 % Pháp sư ở Rừng |
 | Q-BA-5 | N3 gộp theo vùng (cách C) thay cách gộp mọi lượt? | **Có**, áp cho mọi lần đo từ vòng 2 | Giữ A: Vuốt không đạt ±25 %; đề xuất ưu tiên lời Harry (≤ 100 %) và ghi lý do Vuốt chậm |
 
+## 9. Vì sao hai vòng chỉnh chưa cân, và đề xuất vòng 3 (K-251231-884)
+Mọi số mới là **[TẠM]**, Mia quyết. Không sửa mã. Script, harness, số tách nguồn: `Docs/product/k884/`.
+
+Nguồn: K776, K815, K881, K610, K634 (`origin/docs/tc-093` @e9978fd0); mã đo `64386f96` (phần `src/sim`, `src/domain`, `src/content` trùng `rc/0.9.8` @f66b9072); 6 lượt ngắn mới (Đầm, Thành × 3 vũ khí Sát Thủ, s1), **thời gian và sát thương trùng khít K881**.
+
+### 9.1 Kết luận
+1. **Giảm `damageMul` có tác dụng (bằng khoảng 2/3 mức tính theo từng đòn); thước gộp mọi lượt (A) đo sai cỡ.** Theo tổng (S, mục 9.5) Sát Thủ từ 113 % xuống **100 %** Pháp sư; theo A là 124 → 113 %. Số «trước» của 4 vùng đo bằng công cụ khác (mục 9.3).
+2. **Chỉ Phi Tiêu thật sự còn trội** (112–121 % theo mọi cách gộp).
+3. **Vạc «+77 % ở Đầm» là một ván (s1).** Tổng 3 ván Đầm giảm 6 % sau đổi.
+4. **Thước A không đủ tin để chấm ±25 %:** lấy lại mẫu theo seed thì kết luận lật 25 % số lần; thước tổng (S) 0 %.
+
+### 9.2 Sát thương Sát Thủ theo nguồn (đã đo, 6 lượt)
+% tổng sát thương. «Đòn thường» gồm mọi thứ chịu `damageMul` của vũ khí: nhát vung, nhát 2–3 của Song Đao, cú xé của Vuốt, đạn Phi Tiêu (cả nảy).
+
+| Vũ khí · vùng | Vung / đạn đầu | Nhát 2–3 | Xé vùng | **Chịu `damageMul`** | Chiêu vùng / hẹn giờ (gồm bóng) | Chiêu trúng trực tiếp (lướt, ném) | **Không chịu** | Phần cộng nhờ đòn sau lưng | Phần cộng nhờ chí mạng | Sát thương dư (quá máu quái) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Dao · Đầm | 31 | 38 | — | **69** | 0 | 31 | **31** | 26 | 23 | 12 |
+| Phi Tiêu · Đầm | 63 | — | — | **63** | 0 | 37 | **37** | 23 | 24 | 9 |
+| Vuốt · Đầm | 44 | — | 18 | **61** | 0 | 39 | **39** | 32 | 21 | 15 |
+| Dao · Thành | 36 | 52 | — | **88** | 12 | 0 | **12** | 2 | 32 | 6 |
+| Phi Tiêu · Thành | 64 | — | — | **64** | 9 | 27 | **36** | 4 | 27 | 6 |
+| Vuốt · Thành | 61 | — | 19 | **80** | 20 | 0 | **20** | 2 | 29 | 11 |
+
+- **Không chịu `damageMul`: chỉ phần chiêu** (`h.atk` × `damageMul` riêng của chiêu). Cả 45 lượt s1–s3 của K881: Dao 10 %, Phi Tiêu 31 %, Vuốt 36 %.
+- **Đòn sau lưng và chí mạng là hệ số nhân**, nên trên đòn thường chúng giảm theo `damageMul`; không phải nguồn riêng. Nhát 2–3 của Song Đao không ăn đòn sau lưng (mã đánh dấu như đòn bóng).
+- **Sát thương dư được tính vào dps** (6–15 %). Chưa đo cho Pháp sư nên chưa biết nó nghiêng về ai.
+- **Rừng so bốn vùng** (tỉ trọng chiêu, % s1–s3):
+
+| Vũ khí | Rừng | Mỏ | Đầm | Thành | Nhật Nguyệt |
+|---|---|---|---|---|---|
+| Dao | 26 | 0 | 31 | 13 | 0 |
+| Phi Tiêu | 39 | 34 | 35 | 35 | 25 |
+| Vuốt | 50 | 37 | 56 | 41 | 24 |
+
+- Rừng có số trước / sau cùng công cụ (s1–s6): đòn thường mỗi giây Dao −4 % (`damageMul` −14 %), Phi Tiêu −10 % (−26 %), Vuốt −26 % (−20 %). Số đòn mỗi giây tăng nhẹ (Phi Tiêu 0,78 → 0,83). Dao giảm ít và Vuốt giảm nhiều hơn `damageMul` thì **chưa rõ vì sao**.
+- **Đoán, chưa đo:** Rừng không tách được đòn sau lưng / chí mạng (hết 6 lượt).
+
+### 9.3 Vì sao ước 98 % mà đo ra 112,6 %
+| Cùng dữ liệu, % Pháp sư | Trước · A | Sau · A | Trước · S | Sau · S |
+|---|---|---|---|---|
+| Dao | 115 | 112 | 103 | 92 |
+| Phi Tiêu | 130 | 121 | 127 | 112 |
+| Vuốt | 129 | 113 | 111 | 97 |
+| Cả Sát Thủ | 124 | 113 | 113 | 100 |
+
+(«Trước» = K634 bốn vùng, Chromium 0.9.6, cộng Rừng K815; đối chứng headless; K881 ghi «trước» 118 % theo cách ghép khác. Hai công cụ cho Pháp sư lệch A 5 %, S 0 %.)
+- **Đã kiểm:** A lấy một lượt giữa của 45 lượt Sát Thủ chia cho một lượt giữa của 15 lượt Pháp sư (109,1, là một lượt Đầm). Hai lượt đó khác bản đồ, nên tỉ lệ không đo sức vũ khí.
+- **Đã kiểm:** theo S, mức giảm thật là Dao −11 %, Phi Tiêu −12 %, Vuốt −13 %. Phi Tiêu đáng lẽ giảm khoảng 18 % nếu chỉ tính số đòn (đòn thường 69 %, `damageMul` −26 %); phần thiếu là do số đòn mỗi giây tăng.
+- **Lỗi của tôi ở mục 8.4:** ước bằng thước A trên nền khác công cụ, và ước 98 % cho một thước dao động ±16 điểm.
+
+### 9.4 Vạc Thuốc ở Đầm
+Đối chứng Đầm (giữa 6 lượt Pháp sư, Xạ thủ): 209 s.
+
+| seed | Giờ cũ → mới (s) | Vung cũ → mới | Giờ không vung cũ → mới (s) | Vung hụt (mới) | Hạ quái (mới) |
+|---|---|---|---|---|---|
+| s1 | 333 → **369** | 163 → 149 | 248 → 291 | 50/131 | 33/34 (ra cửa) |
+| s2 | 187 → 189 | 88 → 79 | 141 → 148 | 24/71 | 17/17 |
+| s3 | 523 → **427** | 219 → 183 | 409 → 332 | 59/164 | 44/45 |
+
+- **Đã kiểm:** giữa 3 ván là s1, nên +60 → +77 % chỉ phản ánh s1 chậm thêm 36 s. s3 nhanh hơn 96 s; tổng 1 043 → 985 s (−6 %); theo S, Đầm +28 → +21 %.
+- **Đã kiểm:** Vạc mất giờ ở lúc không vung đòn (khoảng 3/4 đến 4/5 lượt); vung hụt 34–38 %, mỗi lượt tốn khoảng 12–31 s.
+- **Đoán, chưa đo:** phần còn lại là đuổi theo quái bị đẩy văng và đường đi của bot; bot bấm đánh ở ≤ 3 ô, xa hơn tầm Vạc.
+
+### 9.5 Độ ổn định của từng cách gộp
+Lấy lại mẫu 4 000 lần: trong mỗi vùng rút lại 3 seed, dùng cùng seed cho vũ khí và đối chứng. «Rộng» = bề rộng khoảng 90 %; «lật» = tỉ lệ mẫu cho kết luận Đạt / Không khác kết luận gốc. Trung bình trên 8 mục: Bình, Ống, Vạc, Dao, Phi Tiêu, Vuốt, Pháp sư, Xạ thủ. **Hộ vệ không có trong K776: TBD.**
+
+| Cách | Giờ: rộng / lật | dps: rộng / lật | Vạc cũ → mới, giờ (tổng giờ thật −5 %) |
+|---|---|---|---|
+| A: giữa mọi lượt (PD-804) | 38,8 / 25,2 % | 17,2 / 7,5 % | +44 → +50 %, **ngược chiều** |
+| C: giữa 5 tỉ lệ vùng | 18,8 / 8,6 % | 13,9 / 10,2 % | +41 → +14 % |
+| G: trung bình nhân 5 vùng | 15,1 / 14,3 % | 10,0 / 7,5 % | +34 → +27 % |
+| **S: tổng 5 vùng** | **7,6 / 0,0 %** | **7,4 / 7,3 %** | **+19 → +13 %, cùng chiều** |
+
+Số gốc theo từng cách (giờ so đối chứng % · dps % Pháp sư):
+
+| Mục | A | C | G | S |
+|---|---|---|---|---|
+| Vạc | +50 · 86 | +14 · 86 | +27 · 88 | +13 · 86 |
+| Bình | +15 · 78 | +11 · 78 | +21 · 75 | +17 · 76 |
+| Ống | +24 · 77 | +19 · 71 | +16 · 71 | +15 · 74 |
+| Dao | +34 · 112 | −3 · 95 | +1 · 95 | +0 · 92 |
+| Phi Tiêu | −3 · 121 | −6 · 120 | −5 · 117 | −15 · 112 |
+| Vuốt | +31 · 113 | +18 · 93 | +18 · 96 | +14 · 97 |
+| Cả Sát Thủ | +18 · 113 | +2 · 101 | +4 · 104 | +0 · 100 |
+| Cả Dược Sĩ | +24 · 84 | +15 · 79 | +20 · 78 | +15 · 78 |
+| Pháp sư | −15 · 100 | +1 · 100 | +1 · 100 | −1 · 100 |
+| Xạ thủ | +5 · 94 | −1 · 101 | +5 · 95 | +1 · 100 |
+
+**Đề xuất: S, chốt trước vòng 3, áp cho mọi nghề, luôn in A bên cạnh.**
+- Giờ: Σ (trung bình giờ 3 seed của vũ khí, từng vùng) ÷ Σ (cùng vậy của Pháp sư và Xạ thủ).
+- dps: (Σ trung bình sát thương ÷ Σ trung bình giờ) của vũ khí ÷ cùng vậy của Pháp sư. Cả nghề: gộp các vũ khí, mỗi vũ khí trọng số bằng nhau.
+- Ngưỡng ±25 %, ≤ 100 %, N1, N2, N5 giữ nguyên.
+- **Cần biết trước khi nhận:** tôi đã thấy kết quả lúc chọn; tiêu chí là độ ổn định và cùng chiều giờ thật, nhưng S làm Vạc, Dao, Vuốt đạt. S cho vùng dài (Thành, Nhật Nguyệt) trọng số lớn, Rừng rất nhỏ: Vạc Rừng +34 % không còn hiện ở số gộp, nên vẫn phải in bảng theo vùng.
+- **dps sát 100 % không phân định được:** Xạ thủ 100 % [98; 103], lật 36 %; Vuốt 97 % lật 21 %. Với 15 lượt, chênh dưới khoảng 5 điểm là nhiễu.
+
+### 9.6 Số chỉnh lần ba: một khoá
+| Khoá `combat.json` | Cũ → mới | Ước theo S | Ước theo A | Tin cậy |
+|---|---|---|---|---|
+| `ranged.shuriken.damageMul` | 0,52 → **0,42** | dps 97–102 % Pháp sư; giờ −7 … −2 % | dps 105–110 % (vẫn vượt) | Vừa |
+| Nếu Mia giữ A | 0,52 → **0,38** | dps 91–98 % | dps 99–106 % | Thấp |
+
+- Công thức: m = 1 − 0,69 × (1 − x), x = số mới ÷ 0,52; dps mới = dps × m^k, k = 0,65 (suy từ vòng 2, nền khác công cụ) đến 1; giờ mới ≈ giờ ÷ m^k.
+- **Không đổi:** Vạc (`range` 160, 1,70), Dao 0,60, Vuốt 1,20. Theo S cả ba đạt. Theo A, Dao và Vuốt vượt cả giờ lẫn dps: giảm sát thương thì giờ tệ thêm, tăng thì dps tệ thêm, nên không có số nào đạt cả hai.
+- Phi Tiêu Thành đang 130 %: sau đổi ô này ước vẫn trên 100 %. Ngưỡng chấm trên cả vũ khí, không theo ô.
+
+### 9.7 Đo vòng 3 (sau khi dev áp số)
+| Nhóm | Lượt |
+|---|---|
+| Phi Tiêu: 5 vùng × s1–s3 | 15 |
+| Kiểm trôi: Pháp sư Rừng s1, Song Đao Mỏ s1 | 2 |
+| **Tổng** | **17** |
+
+- Mọi số khác dùng lại K881 / K815 / K776 nếu 2 lượt kiểm trôi trùng khít. Đổi `OUT` của harness.
+- Chốt cách gộp (Q-BA-6) **trước** khi chạy. Báo cáo in S và A, kèm bảng theo vùng.
+- Phi Tiêu còn trên 100 % theo S: chỉnh tiếp bằng m^k đo được ở vòng này, không đổi thước.
+
+### 9.8 Câu cho Mia (thay Q-BA-5)
+| # | Câu | Mặc định đề xuất | Nếu không |
+|---|---|---|---|
+| Q-BA-6 | Đổi cách gộp của PD-804 sang S (tổng 5 vùng), áp mọi nghề từ vòng 3, in A bên cạnh? | **Có** | Giữ A: ghi rõ Đạt / Không của A dao động (lật 25 % ở giờ); Vạc, Dao, Vuốt vẫn «Không đạt», không đề xuất số cho chúng |
+| Q-BA-7 | Phi Tiêu `damageMul` 0,52 → 0,42? | **Có** (giữ A thì 0,38) | Phi Tiêu vẫn 112 % Pháp sư, trái lời Harry |
+
 ## Lịch sử
+- v1.03 · 2027-01-01 · thêm mục 9: gốc của hai vòng chỉnh chưa cân (tách nguồn sát thương, Vạc Đầm, độ ổn định cách gộp), đề xuất thước tổng và Phi Tiêu 0,42 (K-251231-884) · (BA) Kane
 - v1.02 · 2027-01-01 · thêm mục 8: số bước 2 cho Vạc và Sát Thủ sau K-815, chọn cách gộp N3, kế hoạch đo vòng 2 (K-251231-871) · (BA) Kane
 - v1.01 · 2026-12-31 · thêm mục 7: rà chỗ trao món «hợp nghề» cho nghề mới (K-251231-823) · (BA) Kane
 - v1.00 · 2026-12-31 · tạo: khoảng trống cấp 3–9, chiêu nhập môn cho 3 nghề mới, số Dược Sĩ, kiểm Sát Thủ, cách đo lại · (BA) Kane

@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: tìm ra vì sao chỉnh nghề ẩn hai lần vẫn chưa cân (chủ yếu do cách chấm điểm), đề xuất chỉ giảm thêm Phi Tiêu và đổi cách chấm; chờ duyệt, game chưa đổi (K-251231-884).
 - Tài liệu: chốt số mới cho Vạc Thuốc và 3 vũ khí Sát Thủ (nghề còn ẩn) để Pháp sư vẫn đánh mạnh nhất, giữ nguyên cách chấm điểm cũ; game chưa đổi (K-251231-873).
 - Tài liệu: đề xuất chỉnh số lần hai sau khi đo (Vạc Thuốc với xa hơn một chút, Sát Thủ đánh nhẹ hơn để Pháp sư vẫn mạnh nhất); chờ duyệt, game chưa đổi (K-251231-871).
 - Tài liệu: chốt màn chào mới có 6 nhân vật và đủ 5 boss, xếp lại để boss bớt che nhau, kèm bảng vị trí cho 4 cỡ màn; game chưa đổi (K-251231-865).
