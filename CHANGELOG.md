@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chuẩn bị Giáp Cỗ Máy lên boss (chưa mở): tách phần trừ máu của boss thành một hàm chung, không đổi cách boss nhận đòn nên bé chơi y như cũ (S97-19, bước C3).
 - Giáp Cỗ Máy lên quái tinh anh (chưa mở, chỉ khi bật T4): cỗ máy chỉ trừ tối đa 10 % máu tinh anh mỗi giây, phần thừa dồn thành thanh, thanh đầy thì tinh anh vỡ giáp và choáng 1 giây; quái thường và khi chưa bật thì y như cũ (S97-19, bước C2).
 - Giáp Cỗ Máy (chưa mở): thêm bảng số trần sát thương và vỡ giáp cho cỗ máy lên boss / quái tinh anh (số tạm), chưa bật nên bé chơi y như cũ (S97-19, bước C1).
 - Chuẩn bị Giáp Cỗ Máy (chưa mở): chụp sẵn "dấu vân tay" các trận có cỗ máy, boss và quái tinh anh của bản 0.9.6 để chắc chắn khi chưa bật Giáp thì bé chơi y như cũ (S97-19, bước C0).

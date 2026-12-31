@@ -409,6 +409,11 @@ export abstract class BossBase {
     this.backstab = bs > 1;
     atk *= bs; // 0.9.6 đòn hiểm (backstabMul = 0 → ×1); phá ẩn chỉ ở đánh thường / bắn / cast / bị trúng (TECH §8.5)
     const dmg = Math.round(mitigate(atk, this.def) * (this.exposed || w.time < this.liveExposedUntil ? this.spec.exposedDamageMul : 1) * (this.trial?.damageMul(w, this) ?? 1));
+    return this.applyDamage(w, dmg, seat);
+  }
+
+  /** Đuôi `takeHit` (S97-19 C3, tách nguyên thứ tự): trừ máu, hạ boss / đổi pha; dùng chung cho đòn thường và đòn cỗ máy. Trả `dmg`. */
+  applyDamage(w: World, dmg: number, seat: number): number {
     this.hp = Math.max(0, this.hp - dmg);
     if (dmg > 0) this.lastDamagedAt = w.time;
     this.onHit(w);
