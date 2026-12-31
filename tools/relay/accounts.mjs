@@ -223,22 +223,28 @@ export function createAccountApi(o) {
         return err(req, res, e?.code === 'too_large' ? 413 : 400, e?.code === 'too_large' ? 'too_large' : 'bad_request'), true;
       }
       if (!validSave(body?.save) || !validTs(body?.updatedAt)) return err(req, res, 400, 'bad_request'), true;
-      // A-4: đọc lại SAU khi nhận thân yêu cầu (bản mới nhất trong kho).
-      const fresh = await store.getAccount(id);
-      if (!fresh) return err(req, res, 404, 'not_found'), true;
+      // A-4: đọc lại SAU khi nhận thân yêu cầu (bản mới nhất trong kho). Kho Redis chỉ ghi khi bản đó chưa đổi (nhiều instance):
+      // trả false → máy khác vừa ghi xen → đọc lại và xét lại.
       const tNow = now();
       const ts = Math.min(body.updatedAt, tNow + futureSlack);
-      // Máy còn bản cũ không được đè bản lưu định dạng mới hơn (mất đồ, điểm nghề mới): trả saved=false như khi giờ cũ hơn.
-      if (ts > fresh.updatedAt && saveVersionOf(body.save) >= saveVersionOf(fresh.save)) {
+      for (let tries = 0; tries < 3; tries++) {
+        const fresh = await store.getAccount(id);
+        if (!fresh) return err(req, res, 404, 'not_found'), true;
+        // Máy còn bản cũ không được đè bản lưu định dạng mới hơn (mất đồ, điểm nghề mới): trả saved=false như khi giờ cũ hơn.
+        if (!(ts > fresh.updatedAt && saveVersionOf(body.save) >= saveVersionOf(fresh.save))) {
+          send(req, res, 200, { saved: false, save: fresh.save, updatedAt: fresh.updatedAt, name: fresh.name, serverNow: tNow });
+          return true;
+        }
         const rec = { ...fresh, save: body.save, updatedAt: ts };
         const prev = bytesOf(fresh);
         const delta = bytesOf(rec) - prev;
         if (delta > 0 && (await store.stats()).bytes + delta > maxTotalBytes) return err(req, res, 503, 'full'), true;
-        await store.putAccount(id, rec, prev);
-        send(req, res, 200, { saved: true, updatedAt: ts, serverNow: tNow });
-      } else {
-        send(req, res, 200, { saved: false, save: fresh.save, updatedAt: fresh.updatedAt, name: fresh.name, serverNow: tNow });
+        if ((await store.putAccount(id, rec, prev, fresh)) !== false) {
+          send(req, res, 200, { saved: true, updatedAt: ts, serverNow: tNow });
+          return true;
+        }
       }
+      err(req, res, 503, 'store');
       return true;
     } catch (e) {
       if (e?.code === 'store') err(req, res, 503, 'store');

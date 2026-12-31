@@ -1,4 +1,5 @@
 // Test kho tài khoản (ACC-06/07): lõi chạy trên memoryStore và redisStore (fetch giả mô phỏng Upstash REST).
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { createAccountApi } from './accounts.mjs';
 import { memoryStore, redisEnv, redisStore } from './accounts-store.mjs';
@@ -40,17 +41,30 @@ function fakeUpstash(now: () => number) {
       case 'RPUSH': { const l = lists.get(k) ?? []; l.push(...c.slice(2).map(String)); lists.set(k, l); return l.length; }
       case 'LTRIM': { const l = lists.get(k) ?? []; const a = Number(c[2]); lists.set(k, l.slice(a < 0 ? Math.max(0, l.length + a) : a)); return 'OK'; }
       case 'LRANGE': return [...(lists.get(k) ?? [])];
+      // Mô phỏng script "ghi nếu bản đang giữ chưa đổi": EVAL script 2 khoáBản khoáDungLượng sha1 bảnMới chênh
+      case 'EVAL': {
+        expect(k).toContain('redis.sha1hex');
+        const [key, bytes, sum, val, delta] = c.slice(3).map(String) as [string, string, string, string, string];
+        const cur = live(key)?.v;
+        if (cur === undefined || createHash('sha1').update(cur).digest('hex') !== sum) return 0;
+        kv.set(key, { v: val, exp: Infinity });
+        kv.set(bytes, { v: String(Number(live(bytes)?.v ?? 0) + Number(delta)), exp: Infinity });
+        return 1;
+      }
       default: throw new Error('lệnh lạ ' + op);
     }
   };
+  /** `gate.hold`: gói lệnh khớp thì đứng chờ ngoài cửa (máy khác ghi xen vào), một lần. */
+  const gate: { hold?: (cmds: string) => Promise<void> | undefined } = {};
   const fetch = (async (url: string, init: any) => {
     auths.push(init.headers.Authorization);
     await Promise.resolve();
+    await gate.hold?.(String(init.body));
     expect(url.endsWith('/pipeline')).toBe(true);
     const out = (JSON.parse(init.body) as any[]).map((c) => ({ result: run(c) }));
     return { ok: true, json: async () => out };
   }) as unknown as typeof globalThis.fetch;
-  return { fetch, kv, lists, log, auths };
+  return { fetch, kv, lists, log, auths, gate };
 }
 
 function fakeRes() {
@@ -285,5 +299,46 @@ describe('redisStore riêng', () => {
     await s.stats();
     expect(f.auths).toEqual(['Bearer SECRET-TOKEN']);
     expect(JSON.stringify(f.log)).not.toContain('SECRET-TOKEN');
+  });
+});
+
+describe('K-834 L2 · kiểm và ghi trên Redis là một lệnh: hai máy ghi xen nhau', () => {
+  const save = (saveVersion: number, mark: string) => ({ saveVersion, mark });
+  /** Máy chậm PUT `slow`: đã qua kiểm, lệnh ghi bị giữ; máy nhanh đăng nhập và PUT `fast`; rồi thả máy chậm. */
+  async function race(slow: { v: number; at: number }, fast: { v: number; at: number }) {
+    const f = fakeUpstash(() => 0);
+    const api = createAccountApi({ ...common, store: redisStore({ url: 'https://x', token: 'T', fetch: f.fetch }), now: () => 1e6 });
+    const c = (await call(api, 'POST', '/api/accounts', '1.1.1.1', { name: 'Kem', save: save(4, 'dau'), updatedAt: 1000 })).body;
+    const put = (token: string, v: number, mark: string, at: number) => call(api, 'PUT', `/api/accounts/${c.id}`, '1.1.1.1', { save: save(v, mark), updatedAt: at }, { authorization: `Bearer ${token}` });
+    let go = () => {}, reached = () => {};
+    const open = new Promise<void>((ok) => (go = ok));
+    const held = new Promise<void>((ok) => (reached = ok));
+    let once = true;
+    f.gate.hold = (body) => {
+      if (!once || !body.includes('cham') || body.startsWith('[["GET"')) return undefined;
+      once = false;
+      reached();
+      return open;
+    };
+    const pending = put(c.token, slow.v, 'cham', slow.at);
+    await held;
+    const login = (await call(api, 'GET', `/api/accounts/${c.id}?login=1`, '1.1.1.1')).body;
+    expect((await put(login.token, fast.v, 'nhanh', fast.at)).body.saved).toBe(true);
+    go();
+    const late = (await pending).body;
+    const kept = (await call(api, 'GET', `/api/accounts/${c.id}`, '1.1.1.1')).body.save;
+    return { late, kept: [kept.saveVersion, kept.mark] };
+  }
+
+  it('bản cũ tới sau không đè bản mới vừa ghi', async () => {
+    const { late, kept } = await race({ v: 4, at: 5000 }, { v: 5, at: 3000 });
+    expect(late).toMatchObject({ saved: false, save: { mark: 'nhanh' } });
+    expect(kept).toEqual([5, 'nhanh']);
+  });
+
+  it('cùng phiên bản, giờ mới hơn: vẫn ghi được (xét lại trên bản vừa đổi)', async () => {
+    const { late, kept } = await race({ v: 4, at: 5000 }, { v: 4, at: 3000 });
+    expect(late.saved).toBe(true);
+    expect(kept).toEqual([4, 'cham']);
   });
 });

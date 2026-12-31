@@ -1,11 +1,11 @@
 // Kho cho API tài khoản (ACC-06): lõi accounts.mjs chỉ nói chuyện với giao diện này (bất đồng bộ), nên chạy được trên
 // tệp (relay cục bộ/LAN), bộ nhớ (test), hoặc Upstash Redis (Vercel Functions: instance serverless không chung bộ nhớ).
-// Giao diện: getTokens(id) · addToken(id, hash, max) (token nằm riêng khỏi bản ghi save trên Redis; putAccount không đụng token) · getAccount(id) · createAccount(id, rec) → boolean (chỉ khi id MỚI, nguyên tử) · putAccount(id, rec, prevBytes)
+// Giao diện: getTokens(id) · addToken(id, hash, max) (token nằm riêng khỏi bản ghi save trên Redis; putAccount không đụng token) · getAccount(id) · createAccount(id, rec) → boolean (chỉ khi id MỚI, nguyên tử) · putAccount(id, rec, prevBytes, prev) → false = bản đang giữ đã khác `prev` (bản getAccount trả), chưa ghi
 //   stats() → {count, bytes} · incr(key, ttlMs) → số đếm trong cửa sổ (đặt TTL ở lần đầu) · peek(keys[]) → số[] · flag(key, ttlMs).
 // KHÔNG BAO GIỜ log/in token hay biến môi trường bí mật.
 import { mkdirSync, readFileSync, readdirSync, statSync, openSync, writeSync, fsyncSync, closeSync, renameSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 
 const bytesOf = (rec) => Buffer.byteLength(JSON.stringify(rec));
 
@@ -128,6 +128,9 @@ export function redisEnv(env = process.env) {
   return url && token ? { url, token } : null;
 }
 
+/** Ghi bản lưu CHỈ KHI bản đang giữ còn đúng bản đã đọc (so sha1), một lệnh nguyên tử giữa các instance. */
+const PUT_IF_UNCHANGED = "local v = redis.call('GET', KEYS[1]) if not v or redis.sha1hex(v) ~= ARGV[1] then return 0 end redis.call('SET', KEYS[1], ARGV[2]) redis.call('INCRBY', KEYS[2], ARGV[3]) return 1";
+
 const storeError = () => Object.assign(new Error('store'), { code: 'store' });
 /** Mọi khoá có tiền tố `mcas_` (DB-01: dùng chung Redis sos-gm2-kv): mcas_acc:<id> · mcas_tok:<id> · mcas_n · mcas_b · mcas_gg · mcas_gf:<ip> · mcas_gl:<ip> · mcas_rm:<ipHash> · mcas_rh */
 
@@ -160,10 +163,14 @@ export function redisStore({ url, token, fetch, prefix = 'mcas_' }) {
   const strip = (rec) => { const { tokens: _t, ...r } = rec; return r; };
   const CNT = K('n');
   const BYTES = K('b');
+  const raw = new WeakMap(); // bản ghi getAccount trả ra → chuỗi y nguyên đang nằm trong kho
   return {
     async getAccount(id) {
       const [v] = await pipeline([['GET', A(id)]]);
-      return v == null ? null : JSON.parse(v);
+      if (v == null) return null;
+      const rec = JSON.parse(v);
+      raw.set(rec, v);
+      return rec;
     },
     async createAccount(id, rec) {
       const s = JSON.stringify(strip(rec));
@@ -173,10 +180,12 @@ export function redisStore({ url, token, fetch, prefix = 'mcas_' }) {
       await pipeline([['INCR', CNT], ['INCRBY', BYTES, Buffer.byteLength(s)], ...(toks.length ? [['RPUSH', T(id), ...toks]] : [])]);
       return true;
     },
-    async putAccount(id, rec, prevBytes = 0) {
+    async putAccount(id, rec, _prevBytes, prev) {
+      const was = raw.get(prev);
       const s = JSON.stringify(strip(rec));
-      const delta = Buffer.byteLength(s) - prevBytes;
-      await pipeline([['SET', A(id), s, 'XX'], ['INCRBY', BYTES, delta]]);
+      const sum = createHash('sha1').update(was).digest('hex');
+      const [ok] = await pipeline([['EVAL', PUT_IF_UNCHANGED, 2, A(id), BYTES, sum, s, Buffer.byteLength(s) - Buffer.byteLength(was)]]);
+      return Number(ok) === 1;
     },
     async getTokens(id) { const [l] = await pipeline([['LRANGE', T(id), 0, -1]]); return Array.isArray(l) ? l : []; },
     // RPUSH + LTRIM: mỗi lệnh nguyên tử trên khoá token riêng, không đụng khoá save.
