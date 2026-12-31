@@ -1,4 +1,4 @@
-Phiên bản: v1.14 · 2026-12-31
+Phiên bản: v1.15 · 2026-12-31
 
 # 0.9.7 · Nghề Dược Sĩ (hệ Độc dược + Y dược) · User Story + AC Dev-Ready
 
@@ -301,7 +301,7 @@ PLAN 3.4: **Thầy Thuốc Đom Đóm** (Y dược): mũ có dấu cộng nhỏ 
 | AC-097-8-8 | PLAN 3.4 | Dược Sĩ | Rơi / mặc đồ bộ | Mẫu 2 bộ nằm trong bảng rơi boss / vùng / Thử Luyện **có sẵn**, tỉ lệ như bộ nghề hiện có (Q-PO-5 của US-096 đã chốt cùng kiểu); rơi được ≥ 1 mẫu mỗi ô; mặc được; đồ hiện ở Balo / búp bê đúng ô; **không** nguồn rơi mới | vitest drop + e2e |
 | AC-097-8-9 | luật cứng 1 | `cls3` tắt | Quét bảng rơi và Balo | Dữ liệu 2 bộ vẫn nạp, nhưng mẫu không rơi, không hiện trong Balo | vitest |
 | AC-097-8-10 | SPRINT S97-04, S97-05 | Hình + icon đồ | Quét | Đủ icon **10 ô × 2 bộ + 6 vũ khí = 26**; hình đồ đúng ý PLAN 3.4; icon 44 px đọc được ở Balo ở 667×375 | script quét + e2e |
-| AC-097-8-11 | PLAN 3.4 (ART-SYNC) | Mỗi bộ | Đối chiếu | "icon = hình món = hiệu ứng đánh = hệ" khớp từng bộ (ca ART-SYNC); Mia duyệt "ngầu, không máu me, độc dược vui" | review PO + Dom |
+| AC-097-8-11 | PLAN 3.4 (ART-SYNC) | Mỗi bộ | Đối chiếu | "icon = hình món = hệ" khớp từng bộ (ca ART-SYNC); ở 0.9.7 hiệu ứng đánh thường theo vũ khí, chung cho mọi bộ (PD-717); Mia duyệt "ngầu, không máu me, độc dược vui" | review PO + Dom |
 | AC-097-8-12 | PD-695 | Dược Sĩ nhận quà mốc có món bộ, hoặc mở rương «chọn 1» có `set:<ô>` | Nhận | Món là của bộ **Thầy Thuốc Đom Đóm**, nhãn rương ghi đúng tên bộ; món **Pháp Chế Bong Bóng** chỉ ra từ bốc ngẫu nhiên: rơi đồ có sẵn (AC-097-8-8) và lựa chọn rương «Món ở ô đang trống» (PD-706), không bao giờ từ quà mốc hay `set:<ô>`; không thêm lựa chọn | vitest `milestoneSpecs` / `chestPick` |
 | AC-097-8-13 | PD-696 | `items.json`, 2 bộ Dược Sĩ | Quét `name` | 4 tên mới: «Mũ Bác Sĩ Robot», «Áo Giáp Bác Sĩ Robot», «Dây Chuyền Cánh Hồng», «Ống Phun Thuốc Hồng»; **0** tên món của 2 bộ có chữ «Tim»; id và số không đổi | vitest content |
 | FC-097-8-12 | luật cứng 6 | Rơi bộ | Quét | Không hộp may rủi mới; không ép nạp tiền | review PO |
@@ -379,7 +379,7 @@ Cờ `cls3` trong `hello.f`; snapshot thêm cờ độc `pz` (quái ánh lime `#
 | AC-097-10-14 | bỏ (v1.01) | — | — | **Bỏ ở v1.01** (trùng AC-097-3-9: dự đoán bước đi đo ở 3-9, A11). Giữ số để TC của Tiara truy vết. | — |
 | AC-097-10-15 | PD-659 (c) · PD-661 · SPRINT S97-16 | Bot đo cân bằng Dược Sĩ | Chạy ván bot **một mình** | Bot ném bình buff **≥ 1 lần** mỗi ván (một mình: dạng a / b rơi lên mình) và dùng chiêu Độc **≥ 1 lần**; 0 ngoại lệ; bench `BENCH=1` chạy xong; số đo chốt bằng **Chromium**, không chỉ headless (K-609). Chơi một mình: **buff không có thước đo riêng** (PD-661 ý 5) | vitest bot (≥ 4 test) + bench |
 | AC-097-10-16 | PD-659 (c) | Bot ván 2–3 bé có bạn Dược Sĩ | Chạy | Bot **không** treo / ném lỗi khi trúng bình buff; 0 lượt kẹt do buff | vitest bot + bench |
-| FC-097-10-17 | luật cứng 6 | Co-op Dược Sĩ | Quét | Không chiêu / hiệu ứng nào gây sát thương hoặc buff xấu lên bé khác; không chat chữ; emote là icon | vitest quét + review PO |
+| FC-097-10-17 | luật cứng 6 | Co-op Dược Sĩ | Quét | Không chiêu / hiệu ứng nào gây sát thương hoặc buff xấu lên bé khác; không chat chữ; không có nút emote (gỡ từ 0.6.0, IN-02; PD-713) | vitest quét + review PO |
 
 ### US-097-11 · HUD và 10 điểm gắn hình thật (K)
 
@@ -672,6 +672,7 @@ Nguồn: SPRINT-097 (phạm vi S97-01, 3 bài học 0.9.6), PD-656..660 (cờ `c
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.15 | 2026-12-31 | K-251231-771 (PD-713, 717). **AC đổi 2:** FC-10-17, 8-11; thêm 0, bỏ 0. TC kéo theo: 10-17, 8-11 | Mia (PO-1) |
 | v1.14 | 2026-12-31 | K-251231-758 (PD-705..707). **AC đổi 2:** 8-12, 10-9; **thêm 1:** 12-11; bỏ 0. TC kéo theo: 8-13, 10-9, 12-11 (mới) | Mia (PO-1) |
 | v1.13 | 2026-12-31 | K-251231-748, theo `569660a1` (nhịp thêm lớp của vùng độc dùng `TIME_EPS`): Vạc Độc **2,3 × ATK, 12 nhịp ở mọi pha** (thay 2,2 ± 0,1). **AC đổi 1:** 9-22; thêm 0, bỏ 0. TC kéo theo: TC-097-9-22 (mục 6.12) | (BA) Celine |
 | v1.12 | 2026-12-31 | Jarvis chốt 3 câu (không đổi mã): Ống Phun đạn bay 4 ô từ điểm bắn; Bong Bóng Ngủ Gật dạng b là vùng, 💤 theo chậm; `cls3` tắt nhân vật đã tạo giữ cả cây. **AC đổi 5:** 2-3, 6-5, 7-3, 9-3, 9-21; tổng 165. Bảng QC 6.11 cập nhật, mã TC mới 8-13, 8-14. Thẻ K-251231-726 | (BA) Celine |

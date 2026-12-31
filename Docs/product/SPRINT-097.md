@@ -1,5 +1,5 @@
 # SPRINT-097 · Phạm vi sprint 0.9.7 (Mê Cung Ánh Sáng): nghề Dược Sĩ + Giáp Cỗ Máy / mở T4
-Phiên bản: v1.04 · 2026-12-31 · Mia (PO-1) · thẻ K-251231-647, K-251231-661, K-251231-669, K-251231-742, K-251231-758
+Phiên bản: v1.05 · 2026-12-31 · Mia (PO-1) · thẻ K-251231-647, K-251231-661, K-251231-669, K-251231-742, K-251231-758, K-251231-771
 Nguồn: `Docs/product/PO-DECISIONS.md` v1.73 (PD-636, 640..642, 647, 656..660 mới); `GAMEPLAY-NEXT-PLAN.md` v0.06 (Mục 0.2, 0B.1, 0B.2 Dược Sĩ, 3.3, 3.4, Mục 4 hàng Dược Sĩ, cây NGHỀ Dược Sĩ ~dòng 515, Giáp Cỗ Máy dòng 142); `TRAN-PHAI-ASCENDANCY.md` v1.07 (cây Dược Sĩ 13 nút, PD-604..609); `GAMEPLAY-NEXT-TECH.md` v1.04 (hàng Dược Sĩ, số cũ); `SPRINT-096.md` v1.00 (mẫu); `.claude/DECISIONS.md` dòng K-548..K-646 và 29/12 12:43 "HARRY-GIU-TIEN-DO" (đọc 31/12); mã nguồn `v0.9.6` (tag 49a957c2). Bản đã phát hành: 0.9.6 (Sát Thủ, ẩn sau `?cls2`).
 Tất cả là chốt TẠM (Harry xem lại sau). Không thêm tính năng ngoài PLAN: chỉ xếp thẻ cho phạm vi Harry đã duyệt (PLAN-1.0-GO 29/12, dời số bản theo PD-636) và 4 thẻ backlog 0.9.7 đã có.
 
@@ -151,17 +151,30 @@ Harry 31/12 giao Mia và Jarvis tự quyết việc nào vào bản nào.
 
 | Bản | Việc | PD | Người |
 |---|---|---|---|
-| 0.9.7 (chặn tag) | Chụp 4 ảnh chơi chung / HUD buff / thẻ nghề, rồi PO ký TC 10-17, 11-13 | PD-704 | Anna, Mia |
-| 0.9.7 (chặn tag) | Sửa chuỗi «tự uống» (AC-097-12-11), thêm TC 12-11 | PD-705 | Justin, June |
+| 0.9.7 (xong) | 11 ảnh đã chụp, PO ký TC 10-17, 11-13 Đạt | PD-704, 712 | Anna, Mia |
+| 0.9.7 | Chuỗi «tự uống» đã sửa (`d63b8d04`, cần gộp `release/0.9.7`); còn thêm TC 12-11 | PD-705 | Justin, June |
 | 0.9.7 | Chỉ sửa chữ AC-097-8-12, 10-9 và kỳ vọng TC 8-13, 10-9 (không sửa mã) | PD-706, 707 | June |
 | 0.9.8 | Bỏ La bàn, Bùa khỏi bảng rơi | PD-708 | Dev BE |
-| 0.9.8 | Khiên bong bóng dùng được trong Balo | PD-709 | Dev FE |
+| 0.9.7 (xong, chờ gộp) | Khiên bong bóng dùng được trong Balo (`592e31c9`) | PD-709 | Jarvis giữ ở 0.9.7 |
 | 0.9.8 | Bản 3D không trừ đèn lồng | PD-711 | Dev FE |
 | không làm | Lối dùng món khi chơi chung | PD-710 | |
+
+## Chốt K-771 (31/12, Mia)
+
+**Việc đầu tiên của 0.9.8:** bản đồ phóng to có bảng nhiệm vụ và thông tin quái. Harry yêu cầu 31/12. K-251231-770, Heather đang vẽ mẫu. **Chưa viết US** (PD-718).
+
+| Bản | Việc | PD |
+|---|---|---|
+| 0.9.7 | Gộp `feat/duoc-si-097` (có `d63b8d04`, `592e31c9`) vào `release/0.9.7` trước tag | PD-709, 712 |
+| 0.9.7 | Sửa chữ TC 10-17 (bỏ emote), TC 8-11 (hiệu ứng theo vũ khí): June | PD-713, 717 |
+| 0.9.8 (sau bản đồ) | Hàng icon buff đè nhau (BUG-K760-01, Thấp) | PD-714 |
+| 0.9.8 | Thưởng bộ đồ khi chơi chung (`fix/coop-set-tier-098`), kèm đo cân bằng boss | PD-716 |
+| không sửa | Sảnh đếm 3-2-1 | PD-715 |
 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.05 | 2026-12-31 | +mục "Chốt K-771" (PD-712..718), cập nhật bảng K-758; việc đầu tiên 0.9.8 = bản đồ phóng to | Mia (PO-1) |
 | v1.04 | 2026-12-31 | +mục "Chốt K-758" (PD-704..711) | Mia (PO-1) |
 | v1.03 | 2026-12-31 | +mục "Chốt K-742" (PD-698..703): 0.9.7 phát hành T4 tắt, danh sách còn lại và danh sách dời 0.9.8; sửa câu cổng phát hành và Q-H1 (K-251231-742) | Mia (PO-1) |
 | v1.02 | 2026-12-31 | Sửa chữ "giá 3" và "mở cấp 35 + ⭐4" của S97-07 / S97-20 / mục 5 theo PD-591, PD-674 (review K-659) | Mia (PO-1) |
