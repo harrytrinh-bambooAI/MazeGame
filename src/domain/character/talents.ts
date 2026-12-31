@@ -141,7 +141,8 @@ export function talentQuestsFor(content: Content, classId: ClassId, level: numbe
 
 /**
  * Tầng thật của Lối theo cây vòng tròn (TRAN-PHAI L5): chưa mua nút = T0; ≥ 1 nút = trần T2; ≥ 2 nút hoặc 1 nút giá ≥ 2 = trần T3;
- * tầng thật = min(trần theo nút, tầng theo cổng Thử Luyện của `t1..t3`, tầng tối đa). Chỉ xét Thử Luyện (cờ story), không cần cấp: Thử Luyện chỉ nhận khi đủ cấp.
+ * T4 (PD-680 / 682) không có luật nút riêng: đã đạt T3 theo nút thì trần là 4, và cổng T4 chỉ mở bằng Thử Luyện (cờ T4 cũ không tính).
+ * tầng thật = min(trần theo nút, tầng theo cổng Thử Luyện của `t1..t4`, tầng tối đa; `t4Live` tắt = 3). Chỉ xét Thử Luyện (cờ story), không cần cấp: Thử Luyện chỉ nhận khi đủ cấp.
  * Nhánh Lối không có `dir` (cây kiểu cũ) → `undefined`, chỗ gọi dùng cách cũ (tầng cao nhất của nút lớn đã có).
  */
 export function talentLaneTier(content: Content, classId: ClassId, laneId: string, flags: Flags): number | undefined {
@@ -151,13 +152,13 @@ export function talentLaneTier(content: Content, classId: ClassId, laneId: strin
   const mine = branch.nodes.filter((n) => !n.auto && n.tier > 0 && owned.has(n.id));
   const cap = mine.length >= 2 || mine.some((n) => n.cost >= 2) ? 3 : mine.length >= 1 ? 2 : 0;
   let gate = 0;
-  for (const n of branch.nodes.filter((x) => x.auto && x.tier <= 3).sort((a, b) => a.tier - b.tier)) {
+  for (const n of branch.nodes.filter((x) => x.auto && x.tier <= talentMaxTier(content)).sort((a, b) => a.tier - b.tier)) {
     const q = n.gate.story ? content.storyById.get(n.gate.story) : undefined;
     // Save cũ: cờ của tầng tự mở (`t1..t3`) cho biết cổng đã qua dù chưa có cờ Thử Luyện (cheat / dữ liệu cũ).
-    if (q && !owned.has(n.id) && !storyDone(content, { level: 0, flags }, q)) break;
+    if (q && !(n.tier < 4 && owned.has(n.id)) && !storyDone(content, { level: 0, flags }, q)) break;
     gate = n.tier;
   }
-  return Math.min(cap, gate, talentMaxTier(content));
+  return Math.min(cap === 3 ? 4 : cap, gate, talentMaxTier(content));
 }
 
 /**
