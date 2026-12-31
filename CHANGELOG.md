@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa (chơi chung): máy vừa mất sóng rồi nối lại vẫn nhớ đúng bạn nào đã rời, kể cả khi đã sang ván mới (K-251231-875).
 - Sửa (chơi chung): ở phòng chờ, bé mới vào không còn bị ghi nhầm «Đang trong ván» (K-251231-875).
 - Sửa (chơi chung): bé mới (hoặc bé quay lại) nhận số chỗ của bạn đã rời vẫn mời vào ván được; bé được mời sau không thấy nhân vật đứng yên mang tên bé đang chờ (K-251231-875).
 - Sửa (chơi chung, có tác dụng khi máy chủ phòng được cập nhật): đổi chủ phòng thì chọn bé đang chơi, không chọn bé đang chờ nên ván không bị ngắt ngang (K-251231-876).

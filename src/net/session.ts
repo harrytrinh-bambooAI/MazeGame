@@ -306,6 +306,12 @@ export class LanSession {
     const { phase, waiting, party, members } = this.room;
     if (phase !== 'started' && !waiting) this.left.clear();
     else {
+      // Nối lại: nhóm relay gửi (`joined.party`) là nhóm đang chơi. Ghế cũ vắng trong đó = đã rời lúc mình mất sóng (S6); ghế có trong đó = ván mới (S8).
+      const live = ev.type === 'server' && ev.msg.t === 'joined' ? ev.msg.party : undefined;
+      if (live) {
+        for (const s of before) if (s !== this.room.me && !live.includes(s)) this.left.add(s);
+        for (const s of live) this.left.delete(s);
+      }
       // Bé mới vào giữa ván (tin `seat`): số ghế đó có người lại.
       if (party.length === before.length + 1) this.left.delete(party[party.length - 1]!);
       for (const s of party) if (!members.some((m) => m.seat === s)) this.left.add(s);

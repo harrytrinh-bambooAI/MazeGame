@@ -43,10 +43,10 @@ export function partyInfoFromSession(s: LanSession): PartyInfo | null {
  * K-868: bé rời HẲN (không còn trong phòng; mất mạng trong hạn thì vẫn còn, cờ `away`) → ghế sim đó thành -1.
  * Relay cấp lại số ghế phòng cho bé mới vào: mọi chỗ tra theo số ghế không được dính gì vào anh hùng cũ.
  */
-function forgetLeft(info: PartyInfo, room: LanSession['room']) {
+function forgetLeft(info: PartyInfo, room: LanSession['room'], left: ReadonlySet<number>) {
   if (room.phase !== 'started') return;
   info.party.forEach((ls, seat) => {
-    if (ls >= 0 && !room.members.some((m) => m.seat === ls)) info.party[seat] = -1;
+    if (ls >= 0 && (left.has(ls) || !room.members.some((m) => m.seat === ls))) info.party[seat] = -1;
   });
 }
 
@@ -261,7 +261,7 @@ export class HostLink implements LinkCommon {
   /** Rớt/nối lại: gỡ chỗ (bóng đứng yên) / trả chỗ + gửi ảnh đầy đủ. */
   private onRoom() {
     if (this.closed) return;
-    forgetLeft(this.info, this.session.room); // trước cả khi dựng xong màn: bé mới có thể vào ngay sau khi bé cũ rời
+    forgetLeft(this.info, this.session.room, this.session.leftSeats); // trước cả khi dựng xong màn: bé mới có thể vào ngay sau khi bé cũ rời
     const w = this.world;
     if (!w) return;
     if (this.session.room.phase === 'closed') return this.finish('closed');
@@ -569,7 +569,7 @@ export class ClientLink implements LinkCommon {
     const r = this.session.room;
     if (this.closed) return;
     if (r.phase === 'closed') return this.finish('closed');
-    forgetLeft(this.info, r); // khách cũng nhớ: lỡ được làm chủ phòng thì không lấy tóm tắt của bé mới cho anh hùng cũ
+    forgetLeft(this.info, r, this.session.leftSeats); // khách cũng nhớ: lỡ được làm chủ phòng thì không lấy tóm tắt của bé mới cho anh hùng cũ
     // Chủ phòng đổi (chuyển quyền giữa ván): số thứ tự ảnh của host mới bắt đầu lại → bỏ nền cũ, xin ảnh đầy đủ từ host mới.
     if (this.hostSeen === -2) this.hostSeen = r.host;
     else if (r.host !== this.hostSeen) {
