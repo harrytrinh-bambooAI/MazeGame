@@ -1,5 +1,5 @@
 # Số liệu 10 chiêu × 3 vũ khí nghề Sát Thủ (S96-03)
-Phiên bản: v1.04 · 2026-12-31
+Phiên bản: v1.05 · 2026-12-31
 Tác giả: (BA) Kane (BA-2) · thẻ K-251231-550 · Nguồn: `GAMEPLAY-NEXT-PLAN.md` Mục 0B.1 (3 vũ khí) và 0B.2 (bảng 10 chiêu, 💧 · ⏱ gốc [tạm]); `SPRINT-096.md` v1.00 mục S96-03; mẫu số và biên: `src/content/data/classKit.json` trên `origin/release/0.9.6` (35 chiêu gốc + 77 chiêu theo vũ khí của Hộ vệ, Pháp sư, Xạ thủ); cách đặt biến thể theo vũ khí: `WEAPON-SKILL-VARIANTS.md` v1.00 (đọc bản của 27/12, chưa vào git)
 Trạng thái: đề xuất BA, chờ Ben soát (S96-03). v1.01 (K-251231-557): chốt số lần lướt `repeat` và đối chiếu TECH-SAT-THU-096 mục 7 (xem mục 6). **Mọi số là [TẠM]**: chưa có chiêu Sát Thủ nào trong code để đo; Helen đo cân bằng ở S96-15.
 
@@ -49,7 +49,7 @@ Chiêu chung: Hóa Bóng · tàng hình 3000 ms, quái bỏ mục tiêu; Lướt
 | 40 | Ám | Màn Đêm 🌙⭕ | b · Phi Tiêu Bóng | 36 | 14 s (14000) | — | — | đặt vùng cách người 6 ô, bán kính 128 (2 ô) [TẠM] |
 | 40 | Ám | Màn Đêm 🌙⭕ | c · Móng Vuốt Bóng | 36 | 15 s (15000) | — | — | vùng rộng bán kính 224 (3,5 ô) quanh người [TẠM] |
 | 40 | Gió | Lướt Liên Hoàn 💨🔗 | a · Song Đoản Đao | 34 | 14 s (14000) | 6,0 | 3,9 | `repeat` 3 × 2 ô; mỗi lần lướt chém × 1,3 [TẠM] |
-| 40 | Gió | Lướt Liên Hoàn 💨🔗 | b · Phi Tiêu Bóng | 36 | 14,5 s (14500) | 8 | 1,2 | `repeat` 3 × 2 ô; cả chuỗi lướt ném **1 lượt** phi tiêu × 1,2 (không ném mỗi lần lướt); tầm ném 8 ô [TẠM] |
+| 40 | Gió | Lướt Liên Hoàn 💨🔗 | b · Phi Tiêu Bóng | 36 | 14,5 s (14500) | 8 | 3,6 | `repeat` 3 × 2 ô; mỗi lần lướt ném 1 phi tiêu: `throwCount` 3 × 1,2 = 3,6; tầm ném 8 ô [TẠM, PD-653, chờ đo lại K-634] |
 | 40 | Gió | Lướt Liên Hoàn 💨🔗 | c · Móng Vuốt Bóng | 36 | 15 s (15000) | 6,0 | 3,75 | `repeat` 3 × 2 ô; mỗi lần lướt vệt vùng bán kính 96 × 1,25 [TẠM] |
 | 50 | Ám | Phân Thân Bóng 🌙✖2 | a · Song Đoản Đao | 44 | 20 s (20000) | 5,5 | 3,6 | 2 bóng đặt cách 3 ô; nổ bán kính 160 (2,5 ô) × 1,8 mỗi bóng; choáng 1000 ms [TẠM] |
 | 50 | Ám | Phân Thân Bóng 🌙✖2 | b · Phi Tiêu Bóng | 46 | 21 s (21000) | 8 | 3,6 | 2 bóng, mỗi bóng ném 2 phi tiêu × 0,9 trong 4 s; nổ choáng 800 ms (không sát thương); tầm 8 ô [TẠM] |
@@ -59,13 +59,13 @@ Chiêu chung: Hóa Bóng · tàng hình 3000 ms, quái bỏ mục tiêu; Lướt
 | 50 | Gió | Bão Dao 💨🌪 | c · Móng Vuốt Bóng | 46 | 22 s (22000) | 5,5 | 4,8 | 4 × 1,2; vùng lớn bán kính 224 (3,5 ô) đặt trước người 2 ô [TẠM] |
 
 ## 4. Đối chiếu biên theo mốc
-Script kiểm 30 / 30 ô: mana, hồi chiêu, sát thương (khi có) nằm trong biên mục 2; tầm nằm trong biên nhóm xa hoặc gần/vùng cùng cấp (khi có tầm đánh). Vi phạm: **1** (Lướt Liên Hoàn b, sát thương 1,2 < 3,6, theo PD-650; giữ [TẠM] cho Helen đo).
+Script kiểm 30 / 30 ô: mana, hồi chiêu, sát thương (khi có) nằm trong biên mục 2; tầm nằm trong biên nhóm xa hoặc gần/vùng cùng cấp (khi có tầm đánh). Vi phạm: **0** (Lướt Liên Hoàn b đã lên 3,6 = sàn biên theo PD-653; [TẠM] chờ đo lại K-634).
 | Mốc | 💧 Sát Thủ (6 ô) | ⏱ Sát Thủ | Sát thương Sát Thủ | Kết quả |
 |---|---|---|---|---|
 | 10 | 14–16 | 4–8,8 s | 1,8–2,0 | trong biên |
 | 20 | 18–20 | 6–6,8 s | 1,1–3,3 | trong biên (biên 0,8–5,7) |
 | 30 | 24–26 | 9–10,8 s | 2,4–2,8 | trong biên |
-| 40 | 34–36 | 14–15 s | 1,2–3,9 | mana, hồi chiêu trong biên; sát thương Liên Hoàn b (1,2) thấp hơn biên 3,6 (PD-650, Helen đo ở S96-15) |
+| 40 | 34–36 | 14–15 s | 3,6–3,9 | trong biên (Liên Hoàn b 3,6 = sàn, PD-653) |
 | 50 | 44–46 | 20–22 s | 3,6–5,2 | trong biên |
 
 ## 5. [TẠM] và việc cho Helen (S96-15)
@@ -77,9 +77,9 @@ Script kiểm 30 / 30 ô: mana, hồi chiêu, sát thương (khi có) nằm tron
 Nguồn: `Docs/tech/TECH-SAT-THU-096.md` v1.00 (Ben, commit `740de10f`) mục 7; đọc 31/12.
 
 **6.1 Số lần lướt `repeat` (Q-Kane-1 phần Lướt Liên Hoàn, Ben hỏi ở TECH 7.3) [TẠM]**
-- Lướt Liên Hoàn (cấp 40, cả 3 dạng): `repeat` = **3**, mỗi lần lướt **2 ô** (`tiles` 2), tổng 6 ô đúng cột Tầm của bảng (a, c). Nhận đề xuất "3 × 2 ô" của Ben. Hệ số mỗi lần = hệ số bảng ÷ 3 (1,3 / 1,2 / 1,25), tổng giữ 3,9 / 3,75 cho a / c. **Dạng b (v1.03, PD-650): cả chuỗi lướt chỉ ném 1 lượt phi tiêu × 1,2, tổng 1,2** (không chia 3, không nhân 3). Khớp mô tả "lướt qua tối đa 3 quái".
+- Lướt Liên Hoàn (cấp 40, cả 3 dạng): `repeat` = **3**, mỗi lần lướt **2 ô** (`tiles` 2), tổng 6 ô đúng cột Tầm của bảng (a, c). Nhận đề xuất "3 × 2 ô" của Ben. Hệ số mỗi lần = hệ số bảng ÷ 3 (1,3 / 1,2 / 1,25), tổng giữ 3,9 / 3,75 cho a / c. **Dạng b (v1.05, PD-653, thay v1.03): `throwCount` 3, mỗi lần lướt ném 1 phi tiêu × 1,2, tổng 3,6** (Chẻ Đôi b vẫn 1 lượt, tổng 1,1). Khớp mô tả "lướt qua tối đa 3 quái".
 - Lướt Chẻ Đôi (cấp 20, cả 3 dạng): `repeat` = **2**, mỗi lần 2,4 ô, tổng 4,8 ô đúng bảng (đã có trong TECH 7.3, ghi lại cho khớp). **Dạng b (v1.03, PD-650): cả chuỗi lướt ném 1 lượt phi tiêu × 1,1, tổng 1,1** (khớp AC-096-8-7 / 8-11 và code).
-- Biên 3 nghề cũ: cấp 40 sát thương 3,6–10,5, tầm gần/vùng 3,0–7,5; tầm 6 ô trong biên, sát thương 3,75–3,9 trong biên, riêng Liên Hoàn b 1,2 dưới biên. Kiểm biên: vi phạm **1** / 30 ô (chủ ý, [TẠM], Helen đo).
+- Biên 3 nghề cũ: cấp 40 sát thương 3,6–10,5, tầm gần/vùng 3,0–7,5; tầm 6 ô trong biên, sát thương 3,75–3,9 trong biên, Liên Hoàn b 3,6 bằng sàn biên. Kiểm biên: vi phạm **0** / 30 ô ([TẠM], chờ đo lại K-634).
 
 **6.2 Trả lời Q-Kane-1 (ghi cả ở US-096 v1.02)**
 30 ô `weaponSkills` đã đủ số mana, hồi chiêu, tầm, sát thương (mục 3); 20 ô dạng b / c không còn trống từ v1.00. Tất cả [TẠM], nằm trong biên 3 nghề cũ cùng cấp (mục 4), Helen đo ở S96-15, Ben soát ở S96-03.
@@ -105,9 +105,21 @@ Nguồn thang: `src/content/data/setTiers.json` và `sets.json` trên `origin/fe
 | Bậc màu | Không nhân theo bậc (không đổi số khi nâng bậc) | mốc 2..6 của bộ cũ cũng không nhân; chỉ mốc 8–12 nhân `tiers.mult` |
 Lý do: thưởng 6 món của bộ cũ cộng 8–12% sức mạnh (cao nhất 3 chỉ số +10%); +8% nằm ở đáy thang, vì sát thương hệ chỉ ăn thêm khi trúng hệ khắc (`strongMul` 1,25) nên tổng không vượt mốc 6 của bộ cũ. Không tạo cơ chế mốc mới. Việc cho Dev: `elementDamage` là khoá phụ MỚI, đi cùng đường với `rangedDamage` (cộng gộp, trần dùng chung kiểu `rangedDamageCap`); chỉ nhân vào sát thương gây ra bằng chiêu có hệ Ám khi `elements` bật. Helen đo ở S96-15.
 
+## 8. Đòn thường 3 vũ khí và Liên Hoàn b (v1.05, PD-653, [TẠM] chờ đo lại K-634)
+Nguồn: `Docs/qa/K610-SAT-THU-BALANCE.md` v1.00 (Helen, 45 lượt @50e5eb45). Mục đích: Pháp sư mạnh nhất về sát thương phép (Harry 31/12).
+| Mục [TẠM] | Khoá | Cũ | Mới |
+|---|---|---|---|
+| Song Đoản Đao đòn thường | `combat.json` `dagger` `damageMul` (`hits` 3 giữ) | 1,0 | **0,7** |
+| Phi Tiêu Bóng đòn thường | `ranged.shuriken` `damageMul` (`count` 2 giữ) | 0,9 | **0,7** |
+| Móng Vuốt Bóng đòn thường | `claw` `damageMul` | 1,2 | **1,5** |
+| Lướt Liên Hoàn b | `kit_assassin_gio_40_shuriken` `throwCount` (`damageMul` 1,2 giữ) | 1 (tổng 1,2) | **3 (tổng 3,6)** |
+| Đòn hiểm; thưởng bộ Ám | `backstabMul`; `elementDamage` | ×2,5; +8% | giữ nguyên |
+Dự kiến theo Helen (ngoại suy, chưa đo): dao dps bot ≈ 97, phi tiêu ≈ 113, vuốt thời gian ≈ 250 s. Đo lại 45 lượt ở K-634.
+
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.05 | 2026-12-31 | Theo PD-653 (K-251231-630): Liên Hoàn b `throwCount` 3, tổng 1,2 → 3,6 (sửa ô, mục 4, mục 6, vi phạm biên 1 → 0); +mục 8 đòn thường dao / phi tiêu 0,7, vuốt 1,5; ghi chờ đo lại K-634 | (PO) Mia |
 | v1.04 | 2026-12-31 | +mục 7: bộ Bóng Đêm Sao mốc 6 món +8% sát thương hệ Ám (`elementDamage` 0,08), theo thang bộ cũ (PD-652, K-251231-618) | (PO) Mia |
 | v1.03 | 2026-12-31 | Chẻ Đôi b và Liên Hoàn b là 1 lượt phi tiêu cho cả chuỗi lướt: tổng hệ số 2,2 → 1,1 và 3,6 → 1,2; sửa biên mục 4 và mục 6 cho khớp (PD-650, K-251231-606) | (PO) Mia |
 | v1.02 | 2026-12-31 | Sửa chính tả ô Phân Thân b: "sát thươn" → "sát thương" (K-251231-563) | (BA) Celine |
