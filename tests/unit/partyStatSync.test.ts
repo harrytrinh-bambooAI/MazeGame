@@ -3,8 +3,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getContent } from '@/content';
 import { CLASS_KIT_LIVE } from '@/domain/character/classKit';
+import { SET_TIER_LIVE } from '@/domain/items/equipment';
 import { referenceRarity } from '@/domain/testing/heroes';
-import { craftItemSpec, makeItemRecord } from '@/domain/items/items';
+import { characterGear, characterStats } from '@/domain/items/equipment';
+import { craftItemSpec, isTwoHanded, makeItemRecord, usableByClass } from '@/domain/items/items';
 import type { CharacterRecord, ItemRecord } from '@/domain/records';
 import { FakeNetwork } from '@/net/fake';
 import { LanSession } from '@/net/session';
@@ -337,5 +339,39 @@ describe('K-756: đổi chủ phòng giữa ván giữ chỉ số mới nhất',
     r.scene(2).refreshStats();
     await r.tick(12);
     expect.soft(nw.heroes[2]!.hp, 'đổi đồ').toBeLessThan(nw.heroes[2]!.maxHp * 0.6);
+  });
+});
+
+// ------------------------------------------------------------------ K-762: chơi chung dùng cùng bảng thưởng bộ đồ như một mình
+/** Đủ 5 nghề × mọi bộ nghề: mặc n món đầu (vũ khí 1 tay). */
+const setCases = (['guardian', 'ranger', 'mage', 'assassin', 'alchemist'] as const).flatMap((cls) =>
+  [...content.sets.values()]
+    .filter((set) => set.classAffinity === cls)
+    .flatMap((set) => {
+      const tpls = [...content.itemTemplates.values()].filter((t) => t.setId === set.id && usableByClass(content, t, cls));
+      const picked = set.slots.flatMap((slot) => {
+        const t = tpls.find((x) => x.slot === (slot === 'ring2' ? 'ring' : slot) && (slot !== 'weapon' || !isTwoHanded(content, x.id)));
+        return t ? [{ slot, t }] : [];
+      });
+      return [2, 4, picked.length].map((n) => ({ cls, set: set.id, n, picked: picked.slice(0, n) }));
+    }),
+);
+
+describe('K-762: chỉ số ghế chơi chung = chỉ số chơi một mình', () => {
+  it('có đủ 5 nghề', () => expect(new Set(setCases.map((c) => c.cls)).size).toBe(5));
+  it.each(setCases)('$cls $set $n món', ({ cls, picked }) => {
+    const items = new Map<string, ItemRecord>();
+    const equipment: Record<string, string> = {};
+    for (const { slot, t } of picked) {
+      const spec = craftItemSpec(content, { template: t, level: Math.max(t.minLevel, Math.min(t.maxLevel, 50)), rarity: 'legendary', forClass: cls, variant: content.itemization.defaultVariant[cls] });
+      items.set(slot, makeItemRecord(spec, { id: slot, charId: 'x', source: 'CRAFT', now: 0 }));
+      equipment[slot] = slot;
+    }
+    const char = { id: 'x', classId: cls, level: 50, equipment, flags: {}, petId: null } as unknown as CharacterRecord;
+    const sum = buildSummary(content, char, items);
+    // Đúng các tham số mà cảnh một mình dùng (MazeScene: classKit + setTier).
+    expect(sum.stats).toEqual(characterStats(content, { classId: cls, level: 50, equipment, flags: {}, classKit: CLASS_KIT_LIVE, setTier: SET_TIER_LIVE }, items));
+    const g = characterGear(content, char, items, SET_TIER_LIVE);
+    expect(sum.gear).toEqual({ rangedDamage: g.rangedDamage, skillCost: g.skillCost, elementDamage: g.elementDamage, cdr: g.cdr, manaRegen: g.manaRegen, specials: g.specials.map((x) => ({ id: x.id, value: x.value, cooldownMs: x.cooldownMs })) });
   });
 });

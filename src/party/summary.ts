@@ -4,7 +4,7 @@ import type { CharacterRecord } from '@/domain/records';
 import type { Content, SkillDef } from '@/content';
 import { skillsFor } from '@/domain/character/skills';
 import { CLASS_KIT_LIVE, kitCombat, kitSkillsFor, kitWeaponOf } from '@/domain/character/classKit';
-import { characterGear, characterStats } from '@/domain/items/equipment';
+import { characterGear, characterStats, SET_TIER_LIVE } from '@/domain/items/equipment';
 import type { ItemRecord } from '@/domain/records';
 import type { HeroWeapon } from '@/sim/hero';
 import type { PartySeat } from '@/sim/world';
@@ -33,10 +33,10 @@ export function potionPct(content: Content): number {
 }
 
 export function buildSummary(content: Content, char: CharacterRecord, items: ReadonlyMap<string, ItemRecord>): SeatSummary {
-  const stats = characterStats(content, { ...char, classKit: CLASS_KIT_LIVE }, items) as Stats;
+  const stats = characterStats(content, { ...char, classKit: CLASS_KIT_LIVE, setTier: SET_TIER_LIVE }, items) as Stats; // K-762: cùng bảng bộ đồ như chơi một mình
   const { weapon, shield } = weaponOf(content, char, items);
   const skills = CLASS_KIT_LIVE ? kitSkillsFor(content, char.classId, char.level, char.flags, kitWeaponOf(content, char, items)) : skillsFor(content, char.classId, char.level, char.flags);
-  const gear = characterGear(content, char, items);
+  const gear = characterGear(content, char, items, SET_TIER_LIVE);
   const clean = Object.fromEntries(Object.entries(stats).map(([k, v]) => [k, Number.isFinite(v) ? v : 0]));
   const sum: SeatSummary = {
     stats: clean,
