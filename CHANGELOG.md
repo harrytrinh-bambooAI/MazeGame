@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: ảnh mẫu màn bản đồ to cho 0.9.8, quái và chú ý bên trái, bản đồ ở giữa, nhiệm vụ đủ từng bước bên phải; chờ Harry duyệt, game chưa đổi (Heather, K-251231-770).
 - Tài liệu: soát loạt sửa cuối của 0.9.7 (chơi chung, Giày Gió, Khiên bong bóng, hiệu ứng) và gộp thử với nhánh Giáp: gộp được, các nghề cũ chơi y như 0.9.6, còn 1 điểm nên lấy thêm là thưởng bộ đồ khi chơi chung (K-251231-764).
 - Tài liệu: đã ký phần an toàn cho trẻ của chơi chung Dược Sĩ (xem ảnh thật); thưởng bộ đồ khi chơi chung dời 0.9.8, và việc đầu tiên của 0.9.8 là bản đồ phóng to có bảng nhiệm vụ, thông tin quái (K-251231-771).
 - Tài liệu: xét an toàn cho trẻ của nghề Dược Sĩ: còn đổi 1 câu mô tả (bỏ chữ «tự uống») và chụp thêm màn chơi chung trước khi phát hành 0.9.7; xếp các món không dùng được (La bàn, Bùa, Khiên bong bóng, đèn lồng bản 3D) vào 0.9.8 (K-251231-758).
