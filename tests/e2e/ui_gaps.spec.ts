@@ -79,10 +79,10 @@ test('UI-12 · số phiên bản khớp package.json ở tiêu đề, Cài đặ
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('pause-version')).toHaveText(`v${VERSION}`);
   await run(page, 'app.openSettings();');
-  await expect(page.getByTestId('app-version')).toHaveText(`v${VERSION}`);
+  await expect(page.getByTestId('app-version')).toHaveText(`Phiên bản ${VERSION}`);
   await run(page, 'app.closeSettings(); await app.quitToTitle();');
   await expect(page.getByTestId('new-player')).toBeVisible();
-  await expect(page.locator('.app-version').first()).toHaveText(`v${VERSION}`);
+  await expect(page.locator('.app-version').first()).toHaveText(`Phiên bản ${VERSION}`);
 });
 
 // ---------- US-VIS-06 đồng hồ ngày/đêm + nhạc ----------
