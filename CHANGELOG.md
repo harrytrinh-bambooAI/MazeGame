@@ -46,6 +46,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Chuẩn bị màn bản đồ to (chưa hiện trên màn): đọc được thư đang chuyển để sau này đặt tên nhiệm vụ "Thư tới <vùng>" (K-251231-790).
 - Chuẩn bị màn bản đồ to (chưa hiện trên màn): gom đủ bước nhiệm vụ kèm bước nên làm tiếp, nhóm mở cổng, quái, lời chú ý và việc phụ của map đang chơi (K-251231-790).
 - Chuẩn bị màn bản đồ to (chưa hiện trên màn): câu cách đánh 22 quái, 5 trùm và các lời Chú ý đã thành dữ liệu; có cách chia trang cho hai cột bên (K-251231-790).
+- Chuẩn bị màn bản đồ to: 21 hình mới cho mục "Chú ý", hình Tí Tách, và tia sét tầng đầu của cỗ máy Sét vẽ lại cho dễ thấy (hình đã có trong bộ ảnh, chưa gắn vào màn chơi) (K-251231-783, K-251231-772).
 - Nội bộ: thêm kiểm tự động cho chỉ số giữa ván chơi chung và món Giày Gió / Khiên bong bóng (K-251231-774).
 - Sửa (chơi chung qua mạng): đổi đồ giữa màn, khiên bộ đồ vẫn giữ mức trần như lúc vào phòng (K-251231-774).
 - Sửa (chơi chung qua mạng): bé mới vào phòng trùng số ghế của bé đã rời không còn làm Thẻ Đội hiện sai bé (K-251231-774).

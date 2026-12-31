@@ -60,6 +60,8 @@ export const WEAPON_CLIPS = {
   // K-251231-725 C9 (Heather): cỗ máy tầng 4 của 2 Lối hệ Kim (Khiên Dày Lên, Giáo Xuyên Nảy). Clip khiên cũ kit_guardian_kim_50 vàng và lặp mãi, chỉ hợp ôm quanh bé.
   // Khung 05 đứng một mình được (giảm chuyển động giữ khung này).
   kit_guardian_kim_50_engine: { fps: 18, loop: false, facings: ['side'], frames: 8 },
+  // K-251231-772 (Heather): cỗ máy Sét tầng T0 — thay kit_mage_set_10 (đạn thu còn ~13 px, không thấy ở 667×375).
+  kit_mage_set_10_engine: { fps: 16, loop: false, facings: ['side'], frames: 5 },
 };
 
 const rad = (d) => (d * Math.PI) / 180;
@@ -680,6 +682,40 @@ function kimEngine(f) {
   return s;
 }
 
+// kit_mage_set_10_engine — 5 · 16 (~310 ms): một tia sét đậm đánh từ trên xuống rồi vỡ mảnh.
+// Vẽ ở bán kính 20 (tỉ lệ 0,37) nên nét rất dày: viền mực 9, tím Sét, lõi trắng. Dáng ĐỨNG và hẹp để không che quái;
+// T1 là chuỗi sét NẰM NGANG, dài gấp đôi. Khung 01 đứng một mình được (giảm chuyển động).
+function setEngineT0(f) {
+  const s = new Svg(S);
+  const out = [];
+  const add = (...p) => out.push(...p);
+  // Thu quanh tâm: diện tích thấy được phải nhỏ hơn T1 (kit_mage_set_20 ở bán kính 28).
+  const done = () => s.add(g('translate(64 64) scale(0.69) translate(-66 -64)', ...out));
+  const SET = '#B266FF', SET_D = '#7746C2';
+  const op = [1, 1, 1, 0.85, 0.45][f];
+  s.add(s.glow(64, 66, [44, 58, 54, 44, 34][f], SET, [0.55, 0.75, 0.55, 0.35, 0.15][f]));
+  const B = [[70, 6], [32, 66], [56, 66], [42, 122], [100, 50], [76, 50], [98, 6]];
+  if (f === 0) {
+    // Mũi sét chạm: nửa trên của tia + chớp 4 cánh ở điểm đánh.
+    const H = [[72, 6], [38, 60], [62, 60], [98, 48], [74, 48], [96, 6]];
+    add(poly(H, SET, { sw: 10 }), poly(H, SET, { sw: 0 }), poly([[80, 8], [54, 54], [66, 54], [68, 46], [88, 8]], C.white, { sw: 0 }));
+    add(poly(star(58, 78, 28, 9, 4), C.white, { sw: 7 }));
+    return done();
+  }
+  if (f <= 2) {
+    add(poly(B, SET, { sw: 10 }), poly(B, SET, { sw: 0 }), poly([[98, 6], [76, 50], [100, 50], [42, 122], [66, 60], [62, 56], [86, 6]], SET_D, { sw: 0 }));
+    add(poly(f === 1 ? [[78, 8], [46, 60], [66, 60], [52, 104], [84, 55], [66, 55], [90, 8]] : [[80, 10], [54, 58], [68, 58], [58, 92], [76, 56], [64, 54], [86, 10]], C.white, { sw: 0 }));
+    return done();
+  }
+  // Vỡ: năm mảnh thoi tím lõi trắng văng ra, thu nhỏ rồi tắt.
+  const k = f === 3 ? 1 : 0.75, d = f === 3 ? 0 : 6;
+  for (const [x, y, a, r] of [[84, 22 - d, 28, 20], [62, 64, 28, 17], [50, 104 + d, 28, 15], [22 - d, 66, 70, 13], [108 + d, 78, -60, 13]]) {
+    const q = (m) => [[0, -r * m], [r * 0.5 * m, 0], [0, r * m], [-r * 0.5 * m, 0]];
+    add(g(`translate(${x} ${y}) rotate(${a}) scale(${k})`, poly(q(1), SET, { sw: 8, op }), poly(q(1), SET, { sw: 0, op }), poly(q(0.55), C.white, { sw: 0, op })));
+  }
+  return done();
+}
+
 export const WEAPON_GEN = {
   sword_slash: swordSlash,
   sword_hit: swordHit,
@@ -704,6 +740,7 @@ export const WEAPON_GEN = {
   alc_haste_trail: alcHasteTrail,
   alc_shield: alcShield,
   kit_guardian_kim_50_engine: kimEngine,
+  kit_mage_set_10_engine: setEngineT0,
 };
 
 // Ghi file khi chạy trực tiếp (import để soát sheet thì không ghi).
