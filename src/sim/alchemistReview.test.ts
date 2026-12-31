@@ -110,3 +110,38 @@ describe('P5 · 4 chiêu Độc dạng Vạc: đòn lúc đặt vùng lên boss 
     expect(bossHit(id, 1.5) / base).toBeCloseTo(1.5, 1);
   });
 });
+
+describe('P6 · đòn nổ và nổ lan của độc giữ hệ Độc dược (AC-097-5-10)', () => {
+  const pair = (elementMul: number) => {
+    const w = mk();
+    w.hero.elementMul = elementMul;
+    const [a, b] = [w.spawnEnemy('moss_wolf', 3, 3), w.spawnEnemy('moss_wolf', 4, 3)];
+    park(w, a, 150, 0);
+    park(w, b, 190, 0);
+    return { w, a, b };
+  };
+  const burst = (m: number) => {
+    const { w, a, b } = pair(m);
+    w.applyPoison(a, { stacks: 1, ms: 5000, element: 'doc', burstAt: 1, burstRadius: 96, burstMul: 3 }, 0, a);
+    w.step(NO);
+    return 1e9 - b.hp;
+  };
+  const splash = (m: number, poison: boolean) => {
+    const { w, a, b } = pair(m);
+    w.fireHeroShot({ x: 1, y: 0 }, { speed: 500, rangeTiles: 6, radius: 9, damageMul: 3, fx: 'light', pierce: 0, aoeRadius: 96, aoeMul: 1, element: poison ? 'doc' : 'am', ...(poison ? { poison: { stacks: 1, ms: 5000, element: 'doc' } } : {}) });
+    void a;
+    for (let i = 0; i < 40 && b.hp === 1e9; i++) w.step(NO);
+    return 1e9 - b.hp;
+  };
+  it('strike của lần nổ: ×1,5', () => {
+    expect(burst(1)).toBeGreaterThan(0);
+    expect(burst(1.5) / burst(1)).toBeCloseTo(1.5, 1);
+  });
+  it('phần nổ lan của đạn độc (Bong Bóng Ngủ Gật a): ×1,5', () => {
+    expect(splash(1, true)).toBeGreaterThan(0);
+    expect(splash(1.5, true) / splash(1, true)).toBeCloseTo(1.5, 1);
+  });
+  it('đạn nổ không mang độc (nghề cũ): nổ lan y như cũ', () => {
+    expect(splash(1.5, false)).toBe(splash(1, false));
+  });
+});

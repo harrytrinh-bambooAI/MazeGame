@@ -1303,7 +1303,7 @@ export class World {
       if (!e.targetable || p.hit.has(e.uid)) continue;
       if (Math.hypot(e.pos.x - p.pos.x, e.pos.y - p.pos.y) > p.aoeRadius + e.radius) continue;
       if (!this.grid.lineOfSight(p.prev.x, p.prev.y, e.pos.x, e.pos.y)) continue;
-      this.hitEnemy(e, p.aoeDamage, p.pos, 160, 40, { stunMs: p.stunMs, healPct: p.healPct, seat: p.ownerSeat, ...(p.poison ? { poison: p.poison } : {}), ...(p.slow ? { slow: p.slow } : {}) });
+      this.hitEnemy(e, p.aoeDamage, p.pos, 160, 40, { stunMs: p.stunMs, healPct: p.healPct, seat: p.ownerSeat, ...(p.poison ? { poison: p.poison, element: p.element } : {}), ...(p.slow ? { slow: p.slow } : {}) });
     }
   }
 
@@ -1949,7 +1949,7 @@ export class World {
         t.poisonDmg = 0;
         t.poisonUntil = 0;
         t.poisonNextAt = 0;
-        this.strikes.push({ at: now, x: e.pos.x, y: e.pos.y, r: p.burstRadius, dmg: Math.round(h.atk * (p.burstMul ?? 1)), fx: p.fx ?? 'light', seat, ...(ch.left > 0 ? { chain: ch } : {}) });
+        this.strikes.push({ at: now, x: e.pos.x, y: e.pos.y, r: p.burstRadius, dmg: Math.round(h.atk * (p.burstMul ?? 1)), fx: p.fx ?? 'light', seat, ...(p.element ? { element: p.element } : {}), ...(ch.left > 0 ? { chain: ch } : {}) });
         return;
       }
     }

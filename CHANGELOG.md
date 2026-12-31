@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa (Dược Sĩ thử nghiệm): sát thương nổ và nổ lan của độc nay cũng được tính là hệ Độc dược (nhận thưởng bộ).
 - Sửa (Dược Sĩ thử nghiệm): 4 chiêu Độc dạng Vạc nay nhận thưởng +% của bộ Pháp Chế Bong Bóng khi đánh boss.
 - Sửa (chơi chung, Dược Sĩ thử nghiệm): đổi chủ phòng khi quái đang dính độc không còn làm quái mất máu dồn cả đống.
 - Sửa (chơi chung, Dược Sĩ thử nghiệm): bé ở máy khách được uống Chạy Nhanh không còn bị giật / trượt khi thả cần.
