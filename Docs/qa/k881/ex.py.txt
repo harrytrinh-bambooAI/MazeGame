@@ -1,0 +1,9 @@
+exec(open('/Users/harry/.claude/jobs/51cfd598/tmp/ti881-tmp/an881.py').read())
+mm={(r['region'],r['seed']):r['dps'] for r in sel(o776,['mage'],None,ALL6)}
+for nm,w in [('dagger',['dagger']),('shuriken',['shuriken']),('claw',['claw']),('SAT',ASN),('cauldron',['cauldron'])]:
+    a=sel(new,w)
+    cell=[D(sel(new,[x],g))/D(sel(o776,['mage'],g)) for x in w for g in REG]
+    print(nm,'paired',round(100*med([r['dps']/mm[(r['region'],r['seed'])] for r in a])),'cellmed',round(100*med(cell)),'over100cells',sum(c>1 for c in cell),len(cell))
+o={(r['region'],r['seed']):r for r in sel(o815,['cauldron'])}
+a=sel(new,['cauldron']); print('vac paired time',med([r['t']/o[(r['region'],r['seed'])]['t'] for r in a]), sum(r['t'] for r in a)/sum(x['t'] for x in o.values()))
+print([(r['region'][:3],r['seed'],round(r['t']/1000)) for r in sorted(a,key=lambda r:r['t'])][7])

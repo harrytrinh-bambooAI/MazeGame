@@ -1,0 +1,33 @@
+exec(open('/Users/harry/.claude/jobs/51cfd598/tmp/ti881-tmp/an881.py').read())
+print('n',len(new),'CTL',CTL,'MG',MG,'k634',len(k634),len(k610))
+def grp(rs,who,seeds=(1,2,3)):
+    rs=sel(rs,who,None,seeds)
+    reg=[T_(sel(rs,who,g,seeds))/T_(sel(o776,['mage','ranger'],g))-1 for g in REG if sel(rs,who,g,seeds)]
+    return f"n={len(rs)} t={T_(rs):.0f} N3={100*(T_(rs)/CTL-1):+.1f}% C={100*med(reg):+.0f}% dps={D(rs):.1f} {100*D(rs)/MG:.1f}% downsTot={sum(dn(rs))} max={max(dn(rs))} skmax={max(map(sh,rs)):.0f}"
+for nm,w in [('cauldron',['cauldron']),('dagger',['dagger']),('shuriken',['shuriken']),('claw',['claw']),('SAT',ASN)]:
+    print(nm,'NEW',grp(new,w))
+    if w!=['cauldron']: print(nm,'NEW+s4-6',grp(new,w,ALL6))
+print('cauldron OLD',grp(o815,['cauldron']))
+alc=sel(o815,['flask','bubbler'])+sel(new,['cauldron']); alc=[r for r in alc if r['who'] in ('flask','cauldron','bubbler')]
+assert len(alc)==45
+print('DUOCSI n45 N3',100*(T_(alc)/CTL-1),T_(alc),'dps',100*D(alc)/MG,'skmax',max(map(sh,alc)))
+reg=[T_([r for r in alc if r['who']==w and r['region']==g])/T_(sel(o776,['mage','ranger'],g))-1 for w in ['flask','cauldron','bubbler'] for g in REG]; print('DUOCSI C',100*med(reg))
+for w in ['flask','bubbler']: print(w,grp(o815,[w]))
+def stuck(rs): return [r['id'] for r in rs if r['why'] in ('maxDowns','timeout','stuck20')]
+print('N1',stuck(new))
+print('over6',[r['id'] for r in new if len(r['downs'])>6])
+for w in ['cauldron']+ASN:
+    for g in REG:
+        a=sel(new,[w],g); b,bc,bm,tool=before(w,g); c=T_(sel(o776,['mage','ranger'],g)); m=D(sel(o776,['mage'],g))
+        x=sel(new,[w],g,ALL6)
+        n5=med(dn(a)); lim=4 if g=='sun_moon_castle' else 3
+        print(f"| {VN[g]} | {VN[w]} | {100*D(b)/D(bm):.0f} % → {100*D(a)/m:.0f} % | {T_(b):.0f} → {T_(a):.0f} | {100*(T_(b)/T_(bc)-1):+.0f} % → {100*(T_(a)/c-1):+.0f} % | {' · '.join(map(str,dn(b)))} → {' · '.join(map(str,dn(a)))}"+(f" (s4–s6: {' · '.join(map(str,dn(x)[3:]))})" if len(x)>3 else '')+f" | {max(map(sh,a)):.0f} % | N1 {'Đạt' if not stuck(x) else 'Không'} · N2 {'Đạt' if max(dn(x))<=6 else 'Không'} · N5 {'Đạt' if n5<=lim else 'Không'} |")
+print('rung6', 'ctl',T_(sel(o776,['mage','ranger'],'forest',ALL6)),D(sel(o776,['mage'],'forest',ALL6)))
+for w in ASN:
+    a=sel(new,[w],'forest',ALL6); m={r['seed']:r['dps'] for r in sel(o776,['mage'],'forest',ALL6)}
+    print(w,T_(a),100*D(a)/med(m.values()),'paired',100*med([r['dps']/m[r['seed']] for r in a]))
+print('VAC swing/nonswing')
+for g in REG:
+    for nm,rs in (('old',sel(o815,['cauldron'],g)),('new',sel(new,['cauldron'],g)),('flask',sel(o815,['flask'],g))):
+        per=0.52 if nm!='flask' else 0.4
+        print(g,nm,'swing',round(med([r['attacks']*per for r in rs])),'non',round(med([r['t']/1000-r['attacks']*per for r in rs])),'att',[r['attacks'] for r in rs],'whiff%',[round(100*r['whiffs']/r['swings']) if r.get('swings') else None for r in rs],'t',[round(r['t']/1000) for r in rs],'dealt/kill',round(sum(r['dealt'] for r in rs)/sum(r['kills'] for r in rs)))

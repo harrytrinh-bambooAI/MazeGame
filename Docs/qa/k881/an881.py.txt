@@ -1,0 +1,32 @@
+import json,glob,statistics as st
+T='/Users/harry/.claude/jobs/51cfd598/tmp/'; Q=T+'ti881d/Docs/qa/'
+med=st.median
+jl=lambda p:[json.loads(l) for l in open(p) if l.strip()]
+js=lambda p:[json.load(open(f)) for f in sorted(glob.glob(p))]
+o776=jl(Q+'k776/sim-runs.jsonl'); o815=jl(Q+'k815/sim-runs.jsonl')
+new=js(T+'ti881-tmp/res/*.json')
+REG=['forest','crystal_mine','mist_swamp','gear_citadel','sun_moon_castle']
+VN={'forest':'Rừng','crystal_mine':'Mỏ','mist_swamp':'Đầm','gear_citadel':'Thành','sun_moon_castle':'Nhật Nguyệt','cauldron':'Vạc Thuốc','dagger':'Song Đao','shuriken':'Phi Tiêu','claw':'Móng Vuốt','flask':'Bình Ném','bubbler':'Ống Phun'}
+ASN=['dagger','shuriken','claw']
+S=lambda r:int(r['seed'][1:])
+def sel(rs,who,reg=None,seeds=(1,2,3)):
+    return [r for r in rs if r['who'] in who and (reg is None or r['region']==reg) and S(r) in seeds]
+T_=lambda rs:med([r['t'] for r in rs])/1000
+D=lambda rs:med([r['dps'] for r in rs])
+dn=lambda rs:[len(r['downs']) for r in sorted(rs,key=lambda r:(REG.index(r['region']),S(r)))]
+sh=lambda r:100*(r['by']['skill']+r['by']['poison'])/r['dealt']
+CTL=T_(sel(o776,['mage','ranger'])); MG=D(sel(o776,['mage']))
+# K634 / K610 (Chromium 0.9.6): "trước" của Sát Thủ ngoài Rừng
+def chrom(p,who):
+    out=[]
+    for f in glob.glob(p):
+        r=json.load(open(f)); cid=r['c']['id']; reg=cid.split('-')[0]
+        seed=[x for x in cid.split('-') if x[0]=='s' and x[1:].isdigit()][0]
+        w=cid.split('assassin-')[1] if 'assassin-' in cid else cid.split('-')[-1]
+        if w in who: out.append({'region':reg,'seed':seed,'who':w,'t':r['t'],'dps':r['dealt']/r['t']*1000,'downs':r['downs']})
+    return out
+k634=chrom(Q+'k634/raw/*.json',ASN); k610=chrom(Q+'k610/raw/*.json',['mage','ranger'])
+ALL6=(1,2,3,4,5,6)
+def before(w,g):
+    if w=='cauldron' or g=='forest': return sel(o815,[w],g), sel(o776,['mage','ranger'],g), sel(o776,['mage'],g), 'headless'
+    return sel(k634,[w],g), sel(k610,['mage','ranger'],g), sel(k610,['mage'],g), 'K634'
