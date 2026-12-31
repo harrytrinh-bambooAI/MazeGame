@@ -1,5 +1,5 @@
 # Soát độc lập TC-097 Dược Sĩ v1.02
-Phiên bản: v1.02 · 2026-12-31 · (QC) Helen (QT-1) · thẻ K-251231-680, K-251231-687 (v1.01: +mục Soát lại v1.03) · soát `Docs/qa/TC-097-DUOC-SI.md` v1.02 (Tiara, `086c2530`). Chỉ báo lỗi: không sửa TC, US, TECH; không chạy TC; không đụng TC-097G.
+Phiên bản: v1.03 · 2026-12-31 · (QC) Helen K-251231-709 (v1.03: +mục Soát lại v1.05) · trước đó (QC) Helen (QT-1) · thẻ K-251231-680, K-251231-687 (v1.01: +mục Soát lại v1.03) · soát `Docs/qa/TC-097-DUOC-SI.md` v1.02 (Tiara, `086c2530`). Chỉ báo lỗi: không sửa TC, US, TECH; không chạy TC; không đụng TC-097G.
 
 Nguồn đối chiếu (đọc 31/12/2026, nhánh `origin/docs/us-093`): `US-097-DUOC-SI.md` v1.02 (`60949781`), `DUOC-SI-SKILL-NUMBERS.md` v1.02 (`1b99dceb`), `TECH-DUOC-SI-097.md` v1.03 mục 11.4 (Ben, `393bbf4f`), `REVIEW-C1C2-DUOC-SI.md` (R2).
 
@@ -105,9 +105,48 @@ Số đếm: 212 TC, 212 mã không trùng, 71 TC có `[TẠM` (script `python3 
 
 Tư duy phía sau (v1.04): chỉ soát 4 TC bị kéo theo + 7-2 / 7-12-19..21 bằng `git diff` và tính lại số 8,9 / 7,4 bằng tay thay vì tin bảng xử lý Tiara tự khai. Nguồn: US v1.04 mục 6.8, bảng số v1.03, chốt `spreadDeg` toàn phần của Jarvis. Giả định: "đo hết 5 s" của US 9-22 là mơ hồ chứ không cố ý chặn ở +5000 ms (vì 2,3 chỉ ra được khi tính tới +7000). Độ tin cậy: cao cho N1 / N2 / số học; trung bình cho D-2 (cần Kane xác nhận số 60 ở dữ liệu).
 
+## Soát lại v1.05 (thẻ K-251231-709)
+
+Đối tượng: `TC-097-DUOC-SI.md` v1.05 (Tiara, `46015f35`) so với v1.04 (`9f45daaa`). Đối chiếu: US v1.05 và bảng số v1.04 (`d34eff33`), mã `106e7bcb` (chỉ đọc), `REVIEW-DUOC-SI-C3C11.md` (Ben, `c7c493b7`). Không chạy TC / test, không sửa TC / US / mã. **Kết luận: ĐẠT CÓ ĐIỀU KIỆN** (1 Cao, 0 Trung, 1 Thấp; 5 lỗ phủ P2..P6).
+
+| Mục | Kết quả |
+|---|---|
+| D-1 (9-22 đo tới +7000 ms) | Đóng |
+| D-2 (chùm buff `spreadDeg` 60) | Đóng: khớp mã (`potion` dạng nón dùng cos(`spreadDeg`/2), 29° nhận / 31° không); các dòng 3-1, 3-14, 6-7, 7-4, 7-7, 7-9, 7-12-06 / 12 / 18 / 24 đã đổi |
+| D-3 (chùm độc / đòn thường "góc toàn phần") | Đã sửa chữ, nhưng **chữ này sai so với mã**: đề xuất v1.02 của chính tôi cũng sai, xem D-5 |
+| D-4 (7-2 bảng số v1.04; 7-12-21 mốc +1150 / +5750) | Đóng (1150 × 5 = 5750) |
+| Đếm | 212 TC, 71 TC `[TẠM]` (script `python3 -I`, khớp) |
+
+### Tính lại 6-5 (độ lệch bong bóng ngoài cùng ở 3,9 ô)
+
+Phép tính của Tiara đúng số học (249,6 × tan 1,5° = 6,5 px) nhưng sai tiền đề. Với đạn, mã coi `spreadDeg` là **góc giữa hai bong bóng kề nhau**, không phải góc toàn phần: `world.ts` (đòn thường) và `skills.ts` `power_shot` (chiêu) đều dùng góc `(i − 2) × spreadDeg`. `spreadDeg` 3 cho 5 góc −6°, −3°, 0°, +3°, +6° (toàn phần **12°**). Chỉ nón buff coi là toàn phần.
+
+Đường bong bóng đi qua tâm bé, nên lệch ngang ở 249,6 px: góc 3° = 13,1 px; góc 6° = **26,1 px**. Trúng khi lệch ≤ bán kính quái + 9. Quái có bán kính 15..18 nên bong bóng ngoài cùng chỉ trúng quái bán kính 18; bán kính 15..17 chỉ trúng **3 / 5** (tính tay + mô phỏng nhịp 60 Hz; chưa chạy game).
+
+| # | Mức | TC | Phát hiện | Đề xuất |
+|---|---|---|---|---|
+| D-5 | **Cao** | 6-5 (kèm 7-3, 7-5, 7-6, 7-10, 7-12-03 / 09 / 15 / 27, "Mỗi dòng") | AC 6-5 đòi chùm ≤ 3° toàn phần, 5 bong bóng cùng trúng 1 quái ở 2..4 ô; mã cho 12°. TC kiểm dữ liệu `spreadDeg` ≤ 3 nên xanh dù góc thật sai. Câu "≈ 7 px ≤ bán kính, lớn hơn thì đổi quái to hơn" làm Tester chọn quái to cho tới khi xanh, che mất lỗi | Jarvis / PO chốt: (a) giữ AC, Dev đổi góc bước còn 0,75 (toàn phần 3°), TC đo góc của `vel` 5 viên (max − min ≤ 3°); hoặc (b) AC đổi thành "3° giữa hai viên". Dù chọn gì: 6-5 dùng quái mẫu **bán kính 15**, kỳ vọng 5 / 5 ở 2 ô và 3,9 ô, không đổi quái; bỏ số 7 px (mã hiện tại: 3,9 ô ra 3 / 5) |
+| D-6 | Thấp | 9-22 | "đọc ở +5000 ms chỉ ra khoảng 1,4": đếm nhịp ra 1,5 (tới đúng +5000) hoặc 1,3 (trước +5000) | Ghi "1,3–1,5" |
+
+### P1..P6 của Ben đã có TC nào bắt chưa (đọc TC, không chạy)
+
+| Ben | Trạng thái | TC gần nhất | Ca đề xuất (chưa viết vào tệp TC) |
+|---|---|---|---|
+| P1 Vạc nổ quá 3 lần | **Có** (suy luận): 7-10 đòi tổng ≤ 3 lần nổ mỗi cast, cả 3 vũ khí | 7-10 | Không bắt buộc: thêm ca dạng b 10 quái sẵn 4 lớp → đúng 3 lần nổ (mã `106e7bcb`: 26) |
+| P2 "Chơi tiếp", mời giữa ván | **Chưa**: 10-8 chỉ bắt tin `start` từ sảnh; không TC nào nhắc hai cửa này | 10-8 | Host Dược Sĩ + khách 0.9.6 thắng màn → bấm lần lượt Chơi tiếp / Chơi lại / Về làng: `buildNextStart` = `null`, 0 tin `start` / `seat` chứa `alchemist` / `flask`. Mời giữa ván 2 chiều (máy 0.9.6 vào tổ có Dược Sĩ; Dược Sĩ vào tổ có máy 0.9.6): `inviteBlock` = 🔄, 0 tin |
+| P3 giật khi buff tốc độ | **Chưa chắc bắt**: 3-9, X-11 không buộc gắn buff ở host, chỉ chạy thẳng, so trị tuyệt đối (RTT 220 ms: 25,6 ≤ 25,8 vẫn xanh), ngưỡng kéo lại > 1 ô (64 px) trong khi trượt 45 px | 3-9, X-11 | Dược Sĩ ở HOST thả Chạy Nhanh (+25 %) thật lên bé khách; RTT 80 và 220 ms; chạy phải 100 khung rồi thả cần. Kỳ vọng: khách dẫn host (dương) khi đang chạy; trượt sau thả ≤ 6 px [TẠM] (không buff 3,6; khách biết mức 4,6; lỗi 45 / 81); bước mỗi khung 4,57 ± 0,1 |
+| P4 chuyển chủ phòng khi quái đang độc | **Chưa**: 0 TC | — | Quái thường 3 lớp độc ở phút 5 → `promoteMirror` → đọc `poisonStacks`, `poisonUntil` = 0; thêm 1 lớp, chạy 1 giây: mất ≤ 2 nhịp × (số lớp × 0,1 × ATK), không nhịp nào trước +500 ms (lỗi: 601 nhịp, 5409 máu). Boss giữ nguyên lớp và nhịp |
+| P5 4 chiêu Vạc không nhận thưởng hệ lên boss | **Chưa chắc bắt**: 8-7 ghi "cùng chiêu Độc dược", không buộc dạng b | 8-7, 5-2 | 6 món Pháp Chế, `elements` bật, boss: Độc mốc 10, 20, 30, 50 × dạng b, đo có / không bộ: ×1,08 (± 1 HP mỗi đòn), bằng quái thường đối chứng (lỗi: ×1,00) |
+| P6 đòn nổ mất hệ Độc dược | **Chưa**: 5-10 chỉ đo 4 nhịp độc dù AC 5-10 ghi "nhịp **và nổ**"; 8-7 không tách phần nổ | 5-10, 8-7 | Quái thử hệ Sinh Vật: Độc Tích Lớp và Dịch Bùng Phát đủ lớp → đo riêng phần nổ: ×1,25 (3,16 ATK → 3,95); phần lan của Bong Bóng Ngủ Gật a ×1,25 (0,90 → 1,13). Lỗi: ×1,00 |
+
+**Điều kiện giao Tester:** giao được ngay các TC còn lại; giữ 6-5 ở TBD (PIC Jarvis / PO) đến khi chốt D-5; Tiara bổ sung ca P2, P4, P6 (AC đã có: 10-8, 5-10) và siết 3-9 / 8-7 (P3, P5) trước khi Tester chạy các TC đó. Ở `106e7bcb`, P1..P6 là lỗi Ben đã đo: TC chạy trên bản này có thể đỏ đúng.
+
+Tư duy phía sau (v1.05): tính lại 6-5 từ mã thay vì từ chữ US, vì số 7 px chưa ai đo; đọc `git diff` và các TC dính P1..P6, không soát lại phần không đổi. Giả định: số đo P1..P6 của Ben đúng (không chạy lại). Độ tin cậy: cao cho công thức góc (đọc hai chỗ mã); trung bình cho số trúng 3 / 5 và cho "7-10 bắt được P1" (chưa chạy).
+
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.03 | 2026-12-31 | +mục Soát lại v1.05: D-1, D-2, D-4 đóng; D-5 Cao (`spreadDeg` của đạn là góc bước, chùm thật 12°), D-6 Thấp; P1 có TC, P2..P6 chưa đủ; Đạt có điều kiện (K-251231-709) | (QC) Helen |
 | v1.02 | 2026-12-31 | +mục Soát lại v1.04: N1, N2 đóng; ca lệch pha 250 ms ở 7-8 giữ; 2 Trung (đo 9-22 thiếu "độc chạy tiếp", `spreadDeg` toàn phần = 60), 2 Thấp; Đạt có điều kiện (K-251231-697) | (QC) Helen |
 | v1.01 | 2026-12-31 | +mục Soát lại v1.03: 9 / 10 mục Đóng, B2 chờ Ben; N1 và N2 cần sửa nhỏ; kết luận Đạt có điều kiện (K-251231-687) | (QC) Helen |
 | v1.00 | 2026-12-31 | Bản đầu: soát TC-097 v1.02 theo US v1.02, bảng số v1.02, TECH v1.03 mục 11.4; 3 Cao, 3 Trung (+1), 3 Thấp; kết luận Đạt có điều kiện (K-251231-680) | (QC) Helen |

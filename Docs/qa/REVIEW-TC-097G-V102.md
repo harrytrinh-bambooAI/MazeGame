@@ -1,5 +1,5 @@
 # K-251231-681 · Soát độc lập TC-097G Giáp + T4 v1.02
-Phiên bản: v1.01 · 2026-12-31 · (QC) Anna (QT-2) · thẻ K-251231-681 · chỉ báo lỗi, không sửa TC / US / TECH · không chạy TC · kết luận: **ĐẠT CÓ ĐIỀU KIỆN** (0 Cao, 4 Trung, 9 Thấp)
+Phiên bản: v1.02 · 2026-12-31 · (QC) Helen K-251231-709 (v1.02: +mục Soát lại v1.04) · trước đó (QC) Anna (QT-2) · thẻ K-251231-681 · chỉ báo lỗi, không sửa TC / US / TECH · không chạy TC · kết luận: **ĐẠT CÓ ĐIỀU KIỆN** (0 Cao, 4 Trung, 9 Thấp)
 
 Đối tượng: `Docs/qa/TC-097G-GIAP-T4.md` v1.02 (June, `2582ee0e`, `origin/docs/tc-093`; 100 TC).
 Đối chiếu (đọc 31/12/2026, `origin/docs/us-093`): `US-097-GIAP-T4.md` v1.02 (Mia, `e6c680c4`), `PO-DECISIONS.md` PD-674..680, `TECH-GIAP-T4-097.md` v1.00 (Ben, `22a1b670`); dữ liệu `origin/release/0.9.7` (`skills.json`, `combat.json`, `talents.json`, đọc bằng `git show`).
@@ -96,9 +96,31 @@ Nguồn: bảng AC của US v1.02 (đếm bằng script `-I`), TECH GA2..GA9 / B
 
 Tư duy phía sau (v1.01): đọc từng dòng bị Anna nêu và 3 giả định của June thay vì đọc đều; tính lại ngưỡng, thứ tự dư lớn nhất và biên 6-4 từ `skills.json` thật. Nguồn: US Giáp v1.03 AC 2-2 / 2-3 / 2-11 / 9-2 / 6-4, PD-681..684, TECH GA2 / GA8 / GA9. Giả định: số tinh anh M = 10 000 chỉ là ví dụ tính, June chọn số cụ thể. Độ tin cậy: cao cho G-1 (công thức AC 2-3); trung bình cho G-2 (cần PO / Ben).
 
+## Soát lại v1.04 (thẻ K-251231-709)
+
+Đối tượng: `TC-097G-GIAP-T4.md` v1.04 (June, `a609dc20`) so với v1.03 (`4f74c280`). Đối chiếu: US Giáp v1.04, PD-685 / PD-686 (`33b0d6ae`), quyết định Jarvis 31/12 về ca 2-8 T3. Không chạy TC, không sửa TC / US. **Kết luận: ĐẠT CÓ ĐIỀU KIỆN** (0 Cao, 1 Trung, 1 Thấp).
+
+| Mục | Kết quả |
+|---|---|
+| G-1 (2-11 số tinh anh) | Đóng: M = 10 000 → cap 1 000, ngưỡng 3 000, G = 2 999, d = 1 100 → 3 099 vỡ; boss 1 199 + 100 = 1 299 vỡ |
+| G-2 (9-2) | Đóng theo PD-686. Tính tay: [600, 399, 1] → [60, 39, 1]; ca 5 [50, 48, 1, 1]; ca 6 [49, 49, 1, 1]; ca 7 [95, 1, 1, 1, 1, 1]; ca 8 [48, 48, 1, 1, 1, 1]; các vector "bản sai" cũng đúng |
+| G-3 (6-4 × `params.waves`) | Đóng |
+| Trần tinh anh M nhỏ (PD-685) | Đóng: 1-3 / 1-13 M = 9 → 1; 2-3 ngưỡng 3 (dư 2 chưa vỡ); M = 999 → 99, ngưỡng 297; M = 2 500 → 250, 750; 4-3 `very_hard` M = 19 → 1, 999 → 49, 2 500 → 125 |
+| Đếm | 100 TC, 35 TC `[TẠM]` (script `python3 -I`, khớp) |
+
+| # | Mức | TC | Phát hiện | Đề xuất |
+|---|---|---|---|---|
+| H-1 | Trung | 2-8 (ca T3), bảng §5.5 dòng G6 | TC còn ghi "T3 đỏ thì TBD + PIC Mia chốt, KHÔNG báo Fail" và `[TẠM-G6]`. Jarvis đã chốt giữ AC 2-8 "rời ván: xoá", Hank đang sửa mã | Bỏ câu TBD / "Ben cho là không cần sửa" và nhãn `[TẠM-G6]`: T3 đỏ là Fail. Số TC `[TẠM]` giữ 35 (2-8 còn `[TẠM-G5]`) |
+| H-2 | Thấp | 9-2 | Không ca nào phân biệt luật hoà ở bước 4 theo phần dư (ca 8 hai phần dư bằng nhau) | Thêm `d` = [500, 494, 2, 2, 2] → [48, 49, 1, 1, 1]; bản bỏ phần dư ra [49, 48, 1, 1, 1] |
+
+**Điều kiện giao Tester:** June sửa H-1 (chỉ 1 dòng TC và 1 dòng bảng); các TC khác giao được ngay. Ca T3 chạy trên bản có sửa của Hank.
+
+Tư duy phía sau (v1.04): tính lại từng vector theo 4 bước của AC 9-2 và từng trần theo `max(1, floor)`, không tin bảng xử lý của June. Giả định: quyết định 2-8 T3 lấy theo lời giao việc (chưa thấy dòng PD trong repo). Độ tin cậy: cao.
+
 ## Lịch sử
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.02 | 2026-12-31 | +mục Soát lại v1.04: G-1..G-3 đóng, trần M nhỏ và `dmgShare` khớp; H-1 Trung (2-8 T3 bỏ TBD), H-2 Thấp; Đạt có điều kiện (K-251231-709) | (QC) Helen |
 | v1.01 | 2026-12-31 | +mục Soát lại v1.03: M-1..M-3, T-1..T-8 đóng; 3 giả định của June 2 đúng, 2-11 sai số tinh anh (G-1); 1 Trung, 2 Thấp; Đạt có điều kiện (K-251231-697) | (QC) Helen |
 | v1.00 | 2026-12-31 | Bản đầu: soát độc lập TC-097G v1.02 (2582ee0e), 4 Trung, 9 Thấp; thẻ K-251231-681 | (QC) Anna (QT-2) |
