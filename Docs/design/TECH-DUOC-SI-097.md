@@ -1,5 +1,5 @@
 # TECH-DUOC-SI-097 · Kế hoạch kỹ thuật nghề Dược Sĩ (0.9.7)
-Phiên bản: v1.01 · 2026-12-31 · (Tech Lead) Ben, TL-1 · thẻ K-251231-649 (S97-02)
+Phiên bản: v1.02 · 2026-12-31 · (Tech Lead) Ben, TL-1 · thẻ K-251231-649 (S97-02), K-251231-656 (mục 11, 12)
 
 Nguồn: mã `origin/release/0.9.7` = tag `v0.9.6` @ 49a957c2 (đọc 31/12 13:40; mọi `tệp:dòng` dưới đây theo commit này); `Docs/product/SPRINT-097.md` v1.00 (§2, §3, §4 S97-02 / 12..18 / 24); `PO-DECISIONS.md` v1.75 (PD-656..660); `GAMEPLAY-NEXT-PLAN.md` (3.3 Dược Sĩ chi tiết, 0B.1 vũ khí, 0B.2 bảng 10 chiêu, cây ~dòng 515); `TRAN-PHAI-ASCENDANCY.md` v1.07 (cây Dược Sĩ 13 nút, dòng 316–328); `Docs/tech/GAMEPLAY-NEXT-TECH.md` v1.04 (dòng 124–138, 270, 283, 424: kế hoạch cũ và 3 số cũ); `Docs/tech/TECH-SAT-THU-096.md` v1.01 (mẫu); `.claude/DECISIONS.md` K-592/594/623 (bài học H1, cộng hai lần, pet). Tất cả trên `docs/us-093` @ 97f8bc9a.
 Chỉ là kế hoạch, chưa sửa mã. Không thêm tính năng ngoài SPRINT-097 / PD-657. Số cân bằng không đặt ở đây (thuộc S97-03 Kane, S97-23 Helen); chỗ nào cần số ghi "[số S97-03]". Giáp Cỗ Máy + T4 chỉ ghi phần ảnh hưởng tới Dược Sĩ (mục 8); kế hoạch đầy đủ là S97-08.
@@ -105,14 +105,14 @@ Ba số cũ trong `GAMEPLAY-NEXT-TECH.md`: **12–15** (dòng 138, 283, bản v1
 | Thẻ | Agent-ngày | Lý do |
 |---|---|---|
 | S97-12 | 2,5 | như S96-07 (2,5): enum + 3 bảng zod + save 5 + cờ + 3 vũ khí + rà 10 tệp |
-| S97-13 | 4,5 | độc (trường, nhịp, chậm, nhảy, lớp, nổ) + buff 3 loại ở 12 đường + `potion` + dự đoán máy khách + test bảng n = 1/2/3 |
+| S97-13 | 5 | độc (trường, nhịp, chậm, nhảy, lớp, nổ) + buff 3 loại ở 12 đường, cộng dồn theo nguồn có trần (PD-666, v1.02 +0,5) + `potion` + dự đoán máy khách + test bảng n = 1/2/3 |
 | S97-14 | 1 | Độc dược đã có trong vòng, Y dược ngoài vòng = ×1 sẵn; chỉ gắn hệ + test |
 | S97-15 | 4 | 30 ô chiêu + 3 vũ khí + **26 mẫu đồ** (gấp đôi Sát Thủ, PD-657) |
 | S97-16 | 3 | UI + bot buff (bot phải biết chọn bạn để ném) |
 | S97-17 | 1,5 | dữ liệu + layout + ánh xạ tham số độc |
 | S97-18 | 2 | `ab`, `pz`, cổng `cls3`, e2e host + 1 khách |
-| **Tổng Dược Sĩ** | **18,5 (17–21)** | Thấp hơn 20–25 vì không có Lối (PD-658) và khung buff K-393 / hệ / cây không Lối đã có; cao hơn 12–15 vì 3 vũ khí mới, 26 mẫu đồ, save 5 |
-Đường găng: S97-12 → S97-13 → S97-18 = **9 agent-ngày lịch**; sau S97-12 chạy song song S97-15, S97-16, S97-17. Chia chủ tệp: `world.ts` / `enemy.ts` / `skills.ts` / `boss/base.ts` = người S97-13 (S97-14 sửa `world.ts:1819` sau C5); `classKit.json` = S97-15; `talents.json` = S97-17; `MazeScene.ts` = S97-16. Không gồm: Giáp + T4 (S97-08), S97-21 (K-645, 0,5), vẽ, US / TC, đo, soát S97-24 (0,5–1).
+| **Tổng Dược Sĩ** | **19 (17,5–21,5)** | Thấp hơn 20–25 vì không có Lối (PD-658) và khung buff K-393 / hệ / cây không Lối đã có; cao hơn 12–15 vì 3 vũ khí mới, 26 mẫu đồ, save 5 |
+Đường găng: S97-12 → S97-13 → S97-18 = **9,5 agent-ngày lịch**; sau S97-12 chạy song song S97-15, S97-16, S97-17. Chia chủ tệp: `world.ts` / `enemy.ts` / `skills.ts` / `boss/base.ts` = người S97-13 (S97-14 sửa `world.ts:1819` sau C5); `classKit.json` = S97-15; `talents.json` = S97-17; `MazeScene.ts` = S97-16. Không gồm: Giáp + T4 (S97-08), S97-21 (K-645, 0,5), vẽ, US / TC, đo, soát S97-24 (0,5–1).
 
 ## 8. Giáp Cỗ Máy và T4: chỉ phần ảnh hưởng tới Dược Sĩ (đầy đủ ở S97-08)
 | # | Ảnh hưởng | Vì sao (mã / PD) | Việc cho S97-08 |
@@ -130,7 +130,7 @@ Ba số cũ trong `GAMEPLAY-NEXT-TECH.md`: **12–15** (dòng 138, 283, bản v1
 | Cao | R2: buff sát thương áp lên pet hoặc nhân hai lần (D4 nhân lại sau D7) | L4, D7, D8; test D5 và test nhịp độc không đổi khi bật / tắt buff |
 | Trung | R3: save 5: máy 0.9.6 không nhập được **mọi** bản xuất 0.9.7 | chấp nhận như Sát Thủ (TECH-SAT-THU R "Save 4") |
 | Trung | R4: máy khách đoán bước thiếu buff tốc độ → giật (đã có với K-393 ở `link.ts:691`) | D10 bắt buộc cho Dược Sĩ; lỗi K-393 có sẵn báo Jarvis, **không** sửa trong thẻ này |
-| Trung | R5: `cls3` lấp chỗ thứ 8/8 của `hello.f`; 0.9.8 Gọi Thú không còn chỗ (máy cũ từ chối `f` > 8) | Ghi cho kế hoạch 0.9.8; không đổi ở 0.9.7 |
+| Trung | R5: `cls3` lấp chỗ thứ 8/8 của `hello.f`; 0.9.8 Gọi Thú không còn chỗ (máy cũ từ chối `f` > 8) | Ghi cho kế hoạch 0.9.8; không đổi ở 0.9.7. Phương án: mục 12 |
 | Trung | R6: Phước Vô Tận "càng nhiều bạn càng mạnh" làm Dược Sĩ thành bắt buộc khi chơi nhóm | trần [số S97-03]; đo S97-23 theo ngưỡng S97-09 |
 | Thấp | R7: `elementGearMul` cứng `'am'` (`world.ts:1819`) | chỉ sửa khi S97-03 có thưởng hệ (C6) |
 | Thấp | R8: thiếu dòng `alchemist` trong `recipes.json` / `itemization.json` làm content nạp lỗi toàn app | C1 chạy `src/content` |
@@ -144,8 +144,54 @@ Ba số cũ trong `GAMEPLAY-NEXT-TECH.md`: **12–15** (dòng 138, 283, bản v1
 | Q-Ben-4 | Mia | S97-20 "Dược Sĩ mua được T4" mâu thuẫn PD-658 | Bỏ "Dược Sĩ" khỏi Xong khi S97-20 |
 | Q-Ben-5 | Mia | Buff Dược Sĩ chồng với vật bổ trợ K-393 cùng loại: nhân hay lấy lớn nhất? | Nhân (hai nguồn khác nhau, L3 chỉ áp trong cùng nguồn) |
 
+## 11. Trả lời Q (K-251231-656)
+Nguồn: `US-097-DUOC-SI.md` v1.00 (Celine, mục Q-Ben-1..7), `DUOC-SI-SKILL-NUMBERS.md` v1.01 (Kane, mục 8 B1–B10), `PO-DECISIONS.md` v1.77 (PD-666..673), trên `docs/us-093` @b667b1e2 (đọc lại ngay trước push; PD-666 cộng dồn, PD-667 trần 6 lớp, PD-668 bình a ném 1 bạn gần nhất, PD-672 câu Giáp / B3 / B4 giao Ben chốt); mã `origin/release/0.9.7` @49a957c2. "Chuyển Mia" = quyết định thuộc PO, ở đây chỉ đề xuất. Soát 30 ô số: `REVIEW-DUOC-SI-NUMBERS.md` v1.00.
+
+### 11.1 Q-Ben của US-097 (Celine)
+| # | Quyết định kỹ thuật | Tệp:dòng | Ảnh hưởng AC |
+|---|---|---|---|
+| Q-Ben-1 | `ClassId` **`alchemist`**; 3 loại vũ khí sim mới **`flask`** (Bình Ném, xa), **`cauldron`** (Vạc Thuốc, cận chiến vùng 360°), **`bubbler`** (Ống Phun, xa); cờ **`cls3`**; `SAVE_VERSION` **4 → 5** (mục 5) | `schemas.ts:12, 15`; `sim/hero.ts:11-12`; `net/protocol.ts:62`; `records.ts:7`; `combat.json` (khoá `ranged` enum `schemas.ts:342`, khoá cận chiến như `hammer`) | Không đổi hành vi. BA thay tên mã vào AC-097-1-1, 1-8..1-10, 6-1, 6-6; G3, G13 xác nhận |
+| Q-Ben-2 | **Mỗi loại buff một hạn**, và theo PD-666 mỗi loại giữ **danh sách nguồn**: `alchBuff[loại]` = tối đa 18 mục {nguồn = ghế × chiêu, `amt`, `until`} (6 ghế × 3 chiêu Y dược có loại đó); cùng nguồn thì ghi đè (làm mới), đọc tại chỗ dùng = min(0,30, tổng `amt` còn hạn). Khung K-393 (`buffUntil: Partial<Record<BuffId, number>>`) đã là mỗi loại một mốc; buff Dược Sĩ là trường riêng, không dùng chung `BUFFS` (số K-393 cố định). Snapshot gửi tổng mỗi loại (đã kẹp) + hạn gần nhất, không gửi danh sách | `sim/hero.ts:131, 266`; `sim/buffs.ts` | Khớp AC-097-3-6 (3 hạn riêng, tối đa 3 icon) và AC trần PD-666 (2 × 20 % = 30 %). Ước S97-13: 4,5 → **5** (+0,5 cho danh sách nguồn) |
+| Q-Ben-3 | Bảng đủ là mục 2 (D1–D15). Thêm 3 dòng do bảng số Kane: **D16** nhịp độc của vùng Vạc 40 (đi như D7 / D8), **D17** nổ khi đủ lớp (Độc Tích Lớp, Dịch Bùng Phát) qua `w.strikes` → `hitEnemy` / `takeHit` (như D3 / D4, có nhân buff một lần), **D18** vùng hồi Phước Hồng (`skillHeal` có `ignoreLock`, như D14) | `world.ts:1712-1727` (strike), `:1902`; `skills.ts:51-53` | BA thêm AC ngoài 9 ca AC-097-4-4 cho: D2 (nổ vùng bình), D5, D7, D8, D10, D11, D12, D13, D16, D17, D18 (≥ 1 test mỗi dòng, AC-097-4-5) |
+| Q-Ben-4 | **Có hiệu lực không cần động cơ Lối.** `talentEffectsOf` đã tính nhánh `dir: 'L'` không `laneId` (PD-648). Nhưng `lineFx` thoát sớm nếu `classId !== 'assassin'` → S97-17 thêm nhánh `alchemist`: `jumps` → `bounces` của `bounce_shot` (Độc Truyền Nhiễm a, c), `stack` → `poisonStacks` (Độc Chồng `loi2.1`). `range` đi `weaponFx` có sẵn, nhưng ở đó `range` là **× (1 + δ)** của `rangeTiles`: "`range` +0,5" = +50 % tầm, không phải +0,5 ô | `domain/character/talents.ts:173-176`; `classKit.ts:269-279` (`weaponFx`), `:284-293` (`lineFx`) | AC-097-9-4 giữ. Celine / Kane ghi rõ `loi1.1` là "+δ × tầm" và chọn δ (0,5 = +50 % là lớn) |
+| Q-Ben-5 | **Chốt (PD-672 giao Ben): `def` × (1 + tổng giáp, kẹp 0,30) đưa vào `mitigate`** ở `world.ts:2132`: `mitigate(atk, h.def × (1 + g))`, **sau** cờ đỡ đòn (`:2123`) và trước `mul` (khiên, Kit). Không dùng `teamShieldPct`, không hệ số < 1 lên sát thương nhận (PD-659 d). Sàn boss live đứng ngoài `mitigate` nên không giảm (D12). Lưu ý cân bằng cho Helen S97-23: `mitigate = d × 50 / (50 + def)` nên +25 % `def` chỉ giảm 4 % (def 10) đến 12 % (def 60) sát thương nhận; muốn bé thấy rõ thì đổi **số** (Kane / Helen), không đổi đường | `world.ts:2118-2132`; `domain/character/stats.ts:55` | Khớp G9, AC-097-3-4, 4-2, 4-3 (thứ tự: đỡ đòn → `def` → Kit). Không cần sửa AC |
+| Q-Ben-6 | Không theo Sát Thủ: `loi1.f0` Sát Thủ (Bóng Nổ) chỉ đổi tham số (`classKit.ts:291`). Cơ chế "chiêu phụ" có sẵn là **nút mang `skill`** ở nhánh không `laneId` (E2-2a): `talentSkillsOf` thêm chiêu vào kho, bé gắn vào ô K / L / Space như chiêu mở thêm. Vạc Độc = `slow_zone` + tham số độc; Phước Hồng = vùng hồi theo nhịp 500 ms (cùng vòng nhịp độc, chỉ chạy khi có) | `classKit.ts:173-192`; `talentSchemas.ts:198-203` | Celine ghi ở AC-097-9-9 / 9-10: chiêu phụ vào kho rồi gắn ô, không tự kích |
+| Q-Ben-7 | **Dùng lại được**: `kitPool` theo `classId`; `combat.elements` đã có `doc`; mẫu snapshot `st` / `ls`; khoá ghế / Balo co-op chép `cls2ForParty` / `cls2HostLock` (không gộp cờ). Golden không đụng, trừ `scenarios.ts:15` (mục 4) | `party/summary.ts:106-121`; `sim/netSnapshot.ts:222, 241, 317` | Không đổi AC |
+
+### 11.2 B1–B10 của bảng số (Kane)
+| # | Quyết định kỹ thuật | Tệp:dòng | Ảnh hưởng AC / số |
+|---|---|---|---|
+| B1 | 💤 **không choáng** (US G4). Cần trường chậm **trên quái** `slowUntil` / `slowMul` (hiện chỉ có vùng chậm `w.slowAt`), vì chậm 2 s khác độc 5 s | `enemy.ts:272`; `world.ts:1895` (`stunEnemy` không dùng) | Giữ AC-097-2-x; số cấp 10 giữ |
+| B2 | **Một mốc chung** `poisonUntil` + `poisonStacks`; thêm lớp làm mới mốc | mục 3 | Đúng giả định Kane. Hệ quả: vùng Vạc 40 cho tổng lớn hơn công thức Kane (REVIEW K4) |
+| B3 | Dùng `bounce_shot` có sẵn: "3 quái gồm quái đầu" = `bounces` 2, `bounceRangeTiles` 3. Bỏ qua quái **viên này đã trúng** (luật có sẵn), không thêm luật "đã dính độc" | `skills.ts:94-113` | Kane sửa câu (REVIEW K2) |
+| B4 | Nổ 1 lần mỗi lần đủ lớp, lớp về 0; Dịch Bùng Phát chuyền tối đa 3 lần qua `w.strikes` (có đếm, không đệ quy) | `world.ts:1712` | Một lần dùng chỉ cho 2 lớp, không tự nổ: cột sát thương 30 / 50 là combo (REVIEW K3) |
+| B5 | Theo PD-668. Một behavior `potion`, tham số `pick`: **a** `nearest` = bé gần nhất khác mình, còn sống, không `removed`, trong `rangeTiles` và thấy được (`lineOfSight`); hoà khoảng cách thì ghế nhỏ hơn; không có → chính mình (không rút `rng`). **b** `self_zone` = mọi bé trong bán kính quanh mình, gồm mình. **c** `cone` = mọi bé (trừ mình) trong `rangeTiles` và trong nón ± nửa góc chùm quanh `h.facing`; không ai → không buff ("bạn nào bị chùm trúng"). Áp **lúc thả chiêu**, bình / chùm bay chỉ là hình; không thêm va chạm đạn với bạn. Phước Vô Tận a: vòng 192 quanh bé được chọn | `skills.ts:34` (`ahead`, mẫu chặn tường), `world.ts` `aimRanged` (không dùng: nhắm quái) | Khớp PD-668, AC-097-3-1 / 3-2 sau khi Celine sửa theo PD-668. Dạng c một mình không có bạn → không có tác dụng: Celine ghi rõ (PD-668 chỉ nói dạng a rơi lên mình) |
+| B6 | Tốc độ = **di chuyển**, nhân cạnh buff K-393 (`world.ts:1071`) và ở dự đoán máy khách (D10). Phòng thủ: `def` × (1 + g) trong `mitigate` (Q-Ben-5, đã chốt) | `world.ts:1071`; `party/link.ts:691` | AC-097-3-3 (`speedMul`) nên ghi rõ là tốc độ chạy |
+| B7 | `slow_zone` hiện **không** có nhịp (chỉ đánh 1 lần lúc đặt, rồi chỉ làm chậm). Thêm tham số tuỳ chọn `poisonEveryMs` / `poisonMax` trên vùng, chạy trong vòng nhịp độc (chỉ khi `anyPoison`). Giữ giả định Kane | `skills.ts:291-321` | Không cần đổi thành "1 lớp khi vào vùng" |
+| B8 | `ranged` đòn thường có `count`, `spreadDeg`, `bounces`; **không** có `aoeRadius` (`world.ts:1043` cứng 0). Thêm khoá tuỳ chọn `aoeRadius` / `aoeMul`, vắng = 0 (vũ khí cũ y nguyên). Chùm không xuyên (`pierce` 0 trừ bộ Lữ Khách) | `schemas.ts:341-357`; `world.ts:1036-1044` | Kane thêm `spreadDeg` cho Ống Phun (REVIEW K1) |
+| B9 | Nhịp độc đi `engine: true` nên bỏ `kitDmgMul`, biến thiên, đòn hiểm, khắc hệ, `mitigate`. Chốt **lúc bám**: `poisonDmg` = làm tròn(lớp × 0,1 × ATK × `kitDmgMul` (bản sắc) × buff Sức Mạnh × `elementMul('doc', quái)` × `elementGearMul`) qua `mitigate` với `defense` quái; **không** đòn hiểm, không rút `rng`. Nhiều bé bám cùng quái: giữ `poisonDmg` lớn nhất | `world.ts:1837-1842` | Đúng Kane trừ "nhân ATK như chiêu thường": có khắc hệ khi cờ `elements` bật, không crit. Khớp G8, AC-097-2-7 |
+| B10 | Đếm mọi `Hero` còn sống, không `removed`, trong vòng, **gồm mình**; pet không phải `Hero` nên không bao giờ được đếm; tối đa 5; chốt lúc ném | `world.ts` `w.heroes`; `pet.ts:76` | Khớp AC-097-7-9 |
+
+### 11.3 Chuyển Mia (đề xuất, không tự chốt)
+PD-666..668 và PD-672 (đọc trước push) đã chốt các điểm Giáp, cộng dồn, trần lớp, ai nhận bình; Ben đã theo ở trên. Còn **1** câu thuộc PO:
+| # | Câu | Đề xuất Ben |
+|---|---|---|
+| Mia-1 | Buff Dược Sĩ gặp vật bổ trợ K-393 cùng loại (sát thương 0,3, tốc độ 0,25; khi cờ `buffDrops` bật): nhân hay lấy lớn nhất? PD-666 chỉ nói "mọi nguồn Dược Sĩ". Nhân thì Hộ vệ 1,3 × 1,3 × 1,3 ≈ 2,2 > Pháp sư 2,0, phá luật bản sắc thứ nhất (bảng số mục 2) | **Lấy lớn nhất** giữa K-393 và tổng Dược Sĩ (đã kẹp 0,30) cho từng loại; thay mặc định "nhân" ở mục 10 Q-Ben-5 |
+
+## 12. Phương án khi `hello.f` hết chỗ (cho 0.9.8 Gọi Thú; chỉ đề xuất, không sửa mã)
+Hiện trạng: `hello.f` = `z.array(z.string().min(1).max(8)).max(8)` (`protocol.ts:175`). Máy gửi luôn `mid`, `vlg`, `soc` + tuỳ cờ `coop`, `cls2`, `eng`, `p6` (`session.ts:475`) = 7; `cls3` lấp **8/8**. Tin sai dạng bị bỏ **cả tin** (`parseAppMsg`, `protocol.ts:353-356`), nên máy gửi cờ thứ 9 sẽ "biến mất" khỏi sảnh của máy cũ. Đối tượng `hello` **không** `.strict()` (zod mặc định bỏ khoá lạ). Cờ được lưu vào thành viên một chỗ: `room.ts:179`; nơi đọc: `summary.ts:92, 102, 111, 121`, `link.ts:220`, `nextRound.ts:55`, `trade.ts:754`, `infoCard.tsx:60`, `partyInvite.tsx:44`.
+
+| # | Phương án | Chi phí | Rủi ro | `PROTOCOL_VERSION` |
+|---|---|---|---|---|
+| **P1** | **Danh sách cờ thứ hai** `hello.x` (tuỳ chọn, ≤ 16 cờ, mỗi cờ ≤ 8 ký tự). `f` giữ 8 cờ hiện có; cờ mới từ 0.9.8 (ví dụ cờ Gọi Thú) gửi trong `x`. Máy nhận gộp một lần ở `room.ts:179`: `f = [...f, ...x]`, mọi chỗ `.f?.includes(..)` giữ nguyên | ~0,5 agent-ngày ở 0.9.8: `protocol.ts:175` + `session.ts:475` + `room.ts:179` + 3 test (máy cũ parse được và bỏ `x`; máy mới gộp; 9+ cờ) | Thấp. Máy 0.9.6 / 0.9.7 bỏ khoá `x` nên coi như thiếu cờ mới → khoá đúng tính năng mới (như `cls2` / `cls3`) | **Giữ 6** (P6 giữ 7) |
+| P2 | **Cờ bit**: thay chữ `cls3` ở ô 8 bằng một cờ kiểu `x` + hex (bit 0 = Dược Sĩ, bit 1 = Gọi Thú …, tối đa 28 bit) | ~0,25 agent-ngày, nhưng phải làm **ngay ở 0.9.7** (C1), làm sau thì ô 8 đã bị `cls3` giữ | Trung: đổi tên cờ trên dây đã chốt ở PD-656 (cần Mia); khó đọc khi gỡ lỗi; máy 0.9.7 phải hiểu bit từ đầu | Giữ 6 |
+| P3 | Nâng `.max(8)` lên `.max(16)` và gửi 9+ cờ | ~0,25 agent-ngày mã, nhưng máy 0.9.6 / 0.9.7 bỏ **cả** `hello` của máy mới → bé vô hình ở sảnh, host thiếu tóm tắt ghế. Muốn an toàn phải tăng bản giao thức (6 → 8, P6 7 → 9) + sửa relay (`tools/lan-server.mjs`) để tách máy cũ: ≥ 2 agent-ngày + triển khai relay | Cao: chơi lẫn bản 0.9.7 ↔ 0.9.8 hỏng hoặc bị tách phòng | **Tăng** (6 → 8, P6 7 → 9) |
+
+Ben khuyên **P1, làm ở 0.9.8**: 0.9.7 không đổi gì (`cls3` vẫn ở ô 8 như mục 5), không đổi `PROTOCOL_VERSION`, không đụng relay, chơi lẫn bản vẫn đúng. Bỏ cờ luôn bật `mid` / `vlg` để lấy chỗ **không** nên: máy cũ đọc hai cờ này (`partyInvite.tsx:44`, `nextRound.ts:55`) nên mời tổ / ván tiếp sẽ tắt khi chơi lẫn bản. Lưu ý thêm cho 0.9.8: `SeatBase.weapon` là enum đóng (`protocol.ts:62`), vũ khí mới của Gọi Thú vẫn cần cờ chặn từ sảnh như `cls3`.
+
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.02 | 2026-12-31 | Thêm mục 11 "Trả lời Q": 7 câu Q-Ben của US-097 + 10 câu B1–B10 của DUOC-SI-SKILL-NUMBERS v1.01 (quyết định, tệp:dòng, ảnh hưởng AC) theo PD-666..673; chốt Giáp `def` × (1 + g) trong `mitigate` (PD-672), `potion` chọn người nhận theo PD-668, buff theo danh sách nguồn (PD-666, S97-13 4,5 → 5, tổng 18,5 → 19); 1 câu chuyển Mia (K-393 nhân hay lấy lớn nhất); mục 12 phương án khi `hello.f` hết chỗ (khuyên P1, giữ `PROTOCOL_VERSION`); R5 trỏ mục 12. Soát 30 ô ở `REVIEW-DUOC-SI-NUMBERS.md` v1.00 (K-251231-656) | (Tech Lead) Ben |
 | v1.01 | 2026-12-31 | Đối chiếu `US-097-DUOC-SI.md` (Celine, đến sau bản đầu): D8 đổi sang "độc có lên boss, có trần, không chậm" theo G5 / AC-097-2-4; Q-Ben-1 và Q-Ben-3 đã có trả lời | (Tech Lead) Ben |
 | v1.00 | 2026-12-31 | Bản đầu: bảng 15 đường sát thương / buff / hồi máu kèm luật H1 / pet / cộng hai lần, độc bám quái, golden G1–G8 (ngoại lệ `scenarios.ts:15`), chốt `cls3` / `SAVE_VERSION 5` / không tăng `PROTOCOL_VERSION`, 12 commit, ước 18,5 (17–21) thay 12–15 / 17–22 / 20–25, ảnh hưởng Giáp / T4, 5 câu hỏi (K-251231-649) | (Tech Lead) Ben |
