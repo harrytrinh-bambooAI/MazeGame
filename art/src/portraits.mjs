@@ -12,8 +12,8 @@ const CLASSES = {
   guardian: { col: '#2F6BFF', dark: '#14214F', acc: C.cyan },
   ranger: { col: '#2E8B57', dark: '#0F2E1F', acc: C.orange },
   mage: { col: '#6A3DE8', dark: '#22134F', acc: C.gold },
-  // Dược Sĩ (S97-04, K-251231-651 Dom): hồng nhận diện #FF4F9A, điểm lime bong bóng.
-  alchemist: { col: '#FF4F9A', dark: '#3F1430', acc: '#B6F03C' },
+  // Dược Sĩ (S97-04, K-251231-651 Dom; K-686 nền tối hơn, hồng chỉ còn quầng / vành neon): hồng #FF4F9A, điểm lime bong bóng.
+  alchemist: { col: '#FF4F9A', dark: '#1E1428', acc: '#B6F03C', glow: 0.4 },
 };
 const GENDERS = { male: 'm', female: 'f' };
 // Vùng cắt trong khung sprite 128 (đầu + vai), theo nghề (mũ trùm pháp sư cao hơn).
@@ -37,7 +37,7 @@ for (const [cls, K] of Object.entries(CLASSES)) {
     s.defs.push(`<clipPath id="${clip}"><polygon points="${ngon(32, 32, 29, 6, -90).map((p) => p.join(',')).join(' ')}"/></clipPath>`);
     // Nền: lục giác tối màu nghề + quầng sáng sau đầu + vạch tốc độ chéo (chất truyện tranh).
     s.add(poly(hex, K.dark, { sw: 0 }));
-    const bg = [s.glow(32, 26, 30, K.col, 0.9), s.glow(32, 22, 14, K.acc, 0.35)];
+    const bg = [s.glow(32, 26, 30, K.col, K.glow ?? 0.9), s.glow(32, 22, 14, K.acc, 0.35)];
     for (const x of [-6, 6, 18, 46, 58, 70]) bg.push(line(x, 64, x + 22, 0, K.col, 3, { op: 0.35 }));
     const c = CROP[cls];
     const k = 64 / c.size;

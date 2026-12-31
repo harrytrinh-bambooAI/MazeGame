@@ -3,8 +3,9 @@
 //
 // Cách dựng (cùng đường rẻ của Sát Thủ K-551, PLAN §3.4 "dùng khung búp bê có sẵn, vẽ riêng chi tiết"):
 //  - Khung xương, tư thế, số khung, fps, sự kiện: rig Hộ vệ (guardian_rig.mjs, KHÔNG sửa tệp đó) → 41 clip như Sát Thủ.
-//  - Bộ phận vẽ mới (ghi đè theo id): mũ giáp tròn robot + kính 2 tròng neon, dấu tim-chữ thập trên trán, giáp trắng kiểu
-//    áo choàng bác sĩ robot, đai gắn 3 lọ thuốc, bình bồn sau lưng có ống dẫn; bình ném (tay chính), lọ hồng (tay phụ).
+//  - Bộ phận vẽ mới (ghi đè theo id): mũ giáp góc cạnh + tấm che mặt (visor) chữ V neon + mặt nạ thở, dấu cộng y tế sắc
+//    trong lục giác hoá học, giáp tối kiểu áo choàng bác sĩ robot, đai gắn 3 lọ thuốc, bình bồn sau lưng có ống dẫn neon;
+//    bình ném (tay chính), lọ hồng (tay phụ). K-251231-686: tông "anh hùng ngầu" — bỏ tim / kính tròn / giáp trắng.
 //  - Vũ khí (PLAN 0B.1 cột "dùng lại"): Bình Ném = bộ kiếm (vung ném vòng cung, gỡ vệt chém, thêm bình bay + bong bóng) ·
 //    Vạc Thuốc = bộ búa (vạc thay đầu búa, cùng hitbox vùng; bong bóng nở ở khung nện) · Ống Phun Bong Bóng = bộ gun
 //    (suy từ clip kiếm như Phi Tiêu Sát Thủ; chùm bong bóng ở khung bắn).
@@ -22,8 +23,8 @@ const INK = '#14122B';
 
 /** Hai bảng màu theo bộ. lime = thuốc độc (bong bóng), ne = neon nghề (hồng Y dược). */
 export const LOOKS = {
-  // Thầy Thuốc Đom Đóm: giáp trắng ngọc + hồng đào, neon hồng, lót than; bình độc lime.
-  dd: { main: '#E3E8F0', shade: '#A9B3C4', light: '#FFFFFF', dk: '#3A3346', ne: '#FF4F9A', neW: '#FFE0EE', acc: '#FFA77A', accD: '#E07A55', lime: '#B6F03C', limeD: '#6FA61B', glass: '#DFF7FF' },
+  // Thầy Thuốc Đom Đóm (K-686): giáp than chì (gần không sắc độ, tách khỏi dải lam Hộ vệ khi đo giống), hồng #FF4F9A CHỈ ở neon (viền, đèn, ống dẫn); bình độc lime.
+  dd: { main: '#4D4F5B', shade: '#35363F', light: '#717483', dk: '#17171D', ne: '#FF4F9A', neW: '#FFD3E6', acc: '#62646F', accD: '#42434D', lime: '#B6F03C', limeD: '#6FA61B', glass: '#DFF7FF' },
   // Pháp Chế Bong Bóng: giáp xám than + lime, neon lime, ống dẫn; điểm hồng nhỏ.
   bb: { main: '#5A6070', shade: '#3C4150', light: '#7C8396', dk: '#24232E', ne: '#B6F03C', neW: '#F2FFD6', acc: '#B6F03C', accD: '#6FA61B', lime: '#B6F03C', limeD: '#6FA61B', glass: '#E8FFD0' },
 };
@@ -52,9 +53,14 @@ const palOf = (L) => ({
 /** Bong bóng (tròn + chấm sáng). */
 const bub = (x, y, r, fill, op = 1) =>
   `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" fill-opacity="${(0.55 * op).toFixed(2)}" stroke="${INK}" stroke-width="${r > 5 ? 2 : 1.4}" stroke-opacity="${op.toFixed(2)}"/><circle cx="${(x - r * 0.35).toFixed(1)}" cy="${(y - r * 0.35).toFixed(1)}" r="${(r * 0.28).toFixed(1)}" fill="#FFFFFF" opacity="${(0.9 * op).toFixed(2)}"/>`;
-/** Dấu tim-chữ thập (Y dược). */
-const heartCross = (x, y, s, fill) =>
-  `<path d="M${x} ${y + 4 * s} C${x - 7 * s} ${y - 1 * s} ${x - 5 * s} ${y - 6 * s} ${x} ${y - 3 * s} C${x + 5 * s} ${y - 6 * s} ${x + 7 * s} ${y - 1 * s} ${x} ${y + 4 * s} Z" fill="${fill}" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/><path d="M${x} ${y - 2 * s} L${x} ${y + 1.6 * s} M${x - 1.8 * s} ${y - 0.2 * s} L${x + 1.8 * s} ${y - 0.2 * s}" stroke="#FFFFFF" stroke-width="${(1.2 * s).toFixed(1)}" stroke-linecap="round"/>`;
+/** Điểm lục giác quanh (x, y), đỉnh nhọn trên. */
+const hexPts = (x, y, r) => [0, 60, 120, 180, 240, 300].map((a) => { const t = ((a - 90) * Math.PI) / 180; return `${(x + Math.cos(t) * r).toFixed(1)},${(y + Math.sin(t) * r).toFixed(1)}`; }).join(' ');
+/** Dấu nghề (Y dược, K-686): lục giác hoá học tối + dấu cộng y tế sắc neon (thay dấu tim). */
+const medMark = (x, y, s, fill) => {
+  const a = 1.3 * s, b = 4.2 * s;
+  const plus = `M${x - a} ${y - b} L${x + a} ${y - b} L${x + a} ${y - a} L${x + b} ${y - a} L${x + b} ${y + a} L${x + a} ${y + a} L${x + a} ${y + b} L${x - a} ${y + b} L${x - a} ${y + a} L${x - b} ${y + a} L${x - b} ${y - a} L${x - a} ${y - a} Z`;
+  return `<polygon points="${hexPts(x, y, 6.2 * s)}" fill="#161827" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/><polygon points="${hexPts(x, y, 6.2 * s)}" fill="none" stroke="${fill}" stroke-width="${(0.9 * s).toFixed(1)}" stroke-opacity="0.55"/><path d="${plus}" fill="${fill}" stroke="${INK}" stroke-width="1" stroke-linejoin="miter"/>`;
+};
 /** Lọ thuốc nhỏ trên đai (đứng). */
 const vial = (x, y, fill) => `<path d="M${x - 2} ${y - 7} L${x + 2} ${y - 7} L${x + 2} ${y - 4} L${x + 3.5} ${y - 2} L${x + 3.5} ${y + 3} L${x - 3.5} ${y + 3} L${x - 3.5} ${y - 2} L${x - 2} ${y - 4} Z" fill="${fill}" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>`;
 
@@ -68,54 +74,69 @@ export function alchemistDefs({ hair, L }) {
   const thigh = (P) => `<path d="M-7 -3 L7 -3 L6.5 25 L-6.5 25 Z" fill="${L.dk}"/><path d="M-5.5 2 L7.5 1 L7 14 L-4.5 15 Z" fill="${P.main}" stroke-width="2.5"/>`;
   const shin = (P) => `<path d="M-6.5 0 L7 0 L7.5 23 L-7 23 Z" fill="${P.main}"/><path d="M-6.5 7 L7 7" stroke="${L.ne}" stroke-width="2.2"/><path d="M-6.5 16 L7 16 L7.5 23 L-7 23 Z" fill="${L.dk}" stroke-width="2"/>`;
   const foot = (P) => `<path d="M-8 -3 L6 -3 L16 3 L16 8 L-9 8 Z" fill="${P.main}"/><path d="M-9 4.5 L16 4.5 L16 8 L-9 8 Z" fill="${L.dk}" stroke-width="2"/><circle cx="9" cy="1" r="1.6" fill="${L.ne}" stroke="none"/>`;
-  // Mũ giáp tròn robot hướng ngang (nhìn phải): vòm + đĩa tai, kính tròng tròn neon, trán dấu tim, cằm giáp.
+  // Mũ giáp góc cạnh hướng ngang (nhìn phải): khối mặt phẳng + ống tai lục giác, visor neon nhọn, mặt nạ thở, gai ăng-ten.
+  const SH = 'M-19 -24 L-13 -40 L3 -46 L17 -39 L21 -27 L21 -12 L9 1 L-12 -3 L-20 -10 Z';
   const sideHelm =
-    `<path d="M-19 -22 Q-19 -44 2 -45 Q20 -44 21 -26 L21 -12 L9 1 L-12 -3 L-20 -10 Z" fill="${L.main}"/><path d="M-18 -22 Q-17 -40 -4 -43 L-7 -4 L-12 -3 L-19 -10 Z" fill="${L.shade}" stroke="none"/><path d="M-19 -22 Q-19 -44 2 -45 Q20 -44 21 -26 L21 -12 L9 1 L-12 -3 L-20 -10 Z" fill="none"/>` +
-    `<path d="M6 -14 L20 -14 L19 -3 L7 0 Z" fill="${SKIN}" stroke-width="2.5"/><path d="M4 -27 L21 -27 L20 -22 L13 -23 L8 -20 L5 -22 Z" fill="${hair}" stroke-width="2"/>` +
-    `<path d="M-10 -26 A7 7 0 1 1 -9.9 -26 Z" fill="${L.dk}" stroke-width="2.5"/><circle cx="-10" cy="-19" r="3.4" fill="${L.lime}" stroke-width="1.6"/>` +
-    `<path d="M-14 -44 L-8 -52 L-4 -44" fill="${L.dk}" stroke-width="2.2"/>`;
-  const sideHelmFx = `<rect x="9" y="-24" width="13" height="8.5" rx="4" fill="${L.ne}" stroke="${INK}" stroke-width="2"/><path d="M12 -21.5 L17 -21.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/><path d="M2 -21 L9 -21" stroke="${L.dk}" stroke-width="2.4"/>${heartCross(8, -36, 1, L.ne)}<path d="M-13 -40 Q0 -46 15 -38" fill="none" stroke="${L.neW}" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>`;
-  // Mũ giáp mặt trước: vòm tròn, 2 đĩa tai, 2 tròng kính tròn neon, tim trên trán, ăng-ten ngắn.
+    `<path d="${SH}" fill="${L.main}"/><path d="M-18 -24 L-13 -38 L-4 -42 L-7 -4 L-12 -3 L-19 -10 Z" fill="${L.shade}" stroke="none"/><path d="${SH}" fill="none"/>` +
+    `<path d="M6 -14 L20 -14 L19 -3 L7 0 Z" fill="${SKIN}" stroke-width="2.5"/><path d="M4 -27 L21 -27 L20 -23 L13 -24 L8 -21 L5 -23 Z" fill="${hair}" stroke-width="2"/>` +
+    // Mặt nạ thở (che nửa dưới mặt): tấm giáp tối + khe neon.
+    `<path d="M7 -10 L21 -11 L20 -3 L9 1 Z" fill="${L.dk}" stroke-width="2.2"/>` +
+    `<polygon points="${hexPts(-10, -19, 7.5)}" fill="${L.dk}" stroke-width="2.5"/><polygon points="${hexPts(-10, -19, 3.4)}" fill="${L.lime}" stroke-width="1.6"/>` +
+    `<path d="M-13 -42 L-9 -55 L-4 -44" fill="${L.dk}" stroke-width="2.2"/>`;
+  const sideHelmFx = `<path d="M3 -27 L22 -26 L21 -18 L8 -20 Z" fill="${L.ne}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M3 -27 L22 -26 L21 -18 L8 -20 Z" fill="${L.ne}" opacity="0.55" filter="url(#gmA-blur)"/><path d="M12 -23.5 L20 -22 L12 -21 Z" fill="#FFFFFF"/><path d="M11 -6 L19 -7" stroke="${L.ne}" stroke-width="1.8" stroke-linecap="round"/>${medMark(5, -36, 0.9, L.ne)}<path d="M-12 -38 L3 -44 L15 -38" fill="none" stroke="${L.ne}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>`;
+  // Mũ giáp mặt trước: khối góc cạnh, 2 ống tai lục giác, visor chữ V neon (cùng ngôn ngữ Hộ vệ), mặt nạ thở, 2 gai ăng-ten.
+  const FH = 'M-21 -26 L-16 -42 L0 -48 L16 -42 L21 -26 L21 -11 L12 -1 L0 2 L-12 -1 L-21 -11 Z';
+  const FH_R = 'M0 -48 L16 -42 L21 -26 L21 -11 L12 -1 L0 2 Z';
+  const antenna = `<path d="M-8 -45 L-12 -56 L-5 -46 Z" fill="${L.dk}" stroke-width="2"/><path d="M8 -45 L12 -56 L5 -46 Z" fill="${L.dk}" stroke-width="2"/>`;
+  const ears = `<polygon points="${hexPts(-23, -21, 7)}" fill="${L.dk}" stroke-width="2.5"/><polygon points="${hexPts(23, -21, 7)}" fill="${L.dk}" stroke-width="2.5"/>`;
   const frontHelm =
-    `<path d="M-21 -24 Q-21 -46 0 -47 Q21 -46 21 -24 L21 -11 L12 -1 L0 2 L-12 -1 L-21 -11 Z" fill="${L.main}"/><path d="M0 -47 Q21 -46 21 -24 L21 -11 L12 -1 L0 2 Z" fill="${L.shade}" stroke="none"/><path d="M-21 -24 Q-21 -46 0 -47 Q21 -46 21 -24 L21 -11 L12 -1 L0 2 L-12 -1 L-21 -11 Z" fill="none"/>` +
-    `<path d="M-13 -15 L13 -15 L11 -4 L0 0 L-11 -4 Z" fill="${SKIN}" stroke-width="2.5"/><path d="M-14 -27 L14 -27 L14 -22 L8 -24 L3 -21 L-2 -24 L-8 -21.5 L-14 -23 Z" fill="${hair}" stroke-width="2"/>` +
-    `<circle cx="-23" cy="-21" r="6" fill="${L.dk}" stroke-width="2.5"/><circle cx="23" cy="-21" r="6" fill="${L.dk}" stroke-width="2.5"/><circle cx="-23" cy="-21" r="2.6" fill="${L.lime}" stroke-width="1.4"/><circle cx="23" cy="-21" r="2.6" fill="${L.lime}" stroke-width="1.4"/>` +
-    `<path d="M-2 -46 L-2 -54 L2 -54 L2 -46 Z" fill="${L.dk}" stroke-width="2"/><circle cx="0" cy="-56" r="2.6" fill="${L.ne}" stroke-width="1.6"/>`;
-  const frontHelmFx = `<path d="M-15 -21 L15 -21" stroke="${L.dk}" stroke-width="3"/><circle cx="-7" cy="-20" r="5.2" fill="${L.ne}" stroke="${INK}" stroke-width="2"/><circle cx="7" cy="-20" r="5.2" fill="${L.ne}" stroke="${INK}" stroke-width="2"/><path d="M-9 -22 L-6 -23 M5 -22 L8 -23" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>${heartCross(0, -35, 1.1, L.ne)}<path d="M-16 -40 Q0 -47 16 -40" fill="none" stroke="${L.neW}" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/><path d="M-4 -6 Q1 -4 6 -8" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`;
+    `<path d="${FH}" fill="${L.main}"/><path d="${FH_R}" fill="${L.shade}" stroke="none"/><path d="${FH}" fill="none"/>` +
+    `<path d="M-13 -15 L13 -15 L11 -4 L0 0 L-11 -4 Z" fill="${SKIN}" stroke-width="2.5"/><path d="M-14 -28 L14 -28 L14 -24 L8 -25 L3 -23 L-2 -25 L-8 -23.5 L-14 -24.5 Z" fill="${hair}" stroke-width="2"/>` +
+    // Mặt nạ thở: tấm tối che miệng + cằm (nét mặt nghiêm, không cười).
+    `<path d="M-12 -11 L12 -11 L10 -3 L0 1 L-10 -3 Z" fill="${L.dk}" stroke-width="2.2"/>` +
+    ears + `<polygon points="${hexPts(-23, -21, 3)}" fill="${L.lime}" stroke-width="1.4"/><polygon points="${hexPts(23, -21, 3)}" fill="${L.lime}" stroke-width="1.4"/>` +
+    antenna;
+  // Visor chữ V: mép dưới nhọn xuống giữa, 2 vệt sáng xiên (ánh mắt nghiêm).
+  const VIS = 'M-17 -29 L17 -29 L15 -19 L3 -16 L0 -14 L-3 -16 L-15 -19 Z';
+  const frontHelmFx =
+    `<path d="${VIS}" fill="${L.ne}" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><path d="${VIS}" fill="${L.ne}" opacity="0.55" filter="url(#gmA-blur)"/>` +
+    `<path d="M-13 -22 L-3.5 -25.5 L-4 -21.5 Z" fill="#FFFFFF"/><path d="M13 -22 L3.5 -25.5 L4 -21.5 Z" fill="#FFFFFF"/><path d="M-14 -27 L14 -27" stroke="${L.neW}" stroke-width="1.4"/>` +
+    `<path d="M-7 -7 L-2 -7 M2 -7 L7 -7" stroke="${L.ne}" stroke-width="1.8" stroke-linecap="round"/>${medMark(0, -37, 0.95, L.ne)}` +
+    `<path d="M-16 -40 L0 -46 L16 -40" fill="none" stroke="${L.ne}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>`;
   const backHelm =
-    `<path d="M-21 -24 Q-21 -46 0 -47 Q21 -46 21 -24 L21 -11 L12 -1 L0 2 L-12 -1 L-21 -11 Z" fill="${L.main}"/><path d="M0 -47 Q21 -46 21 -24 L21 -11 L12 -1 L0 2 Z" fill="${L.shade}" stroke="none"/><path d="M-21 -24 Q-21 -46 0 -47 Q21 -46 21 -24 L21 -11 L12 -1 L0 2 L-12 -1 L-21 -11 Z" fill="none"/>` +
-    `<circle cx="-23" cy="-21" r="6" fill="${L.dk}" stroke-width="2.5"/><circle cx="23" cy="-21" r="6" fill="${L.dk}" stroke-width="2.5"/><path d="M-2 -46 L-2 -54 L2 -54 L2 -46 Z" fill="${L.dk}" stroke-width="2"/><circle cx="0" cy="-56" r="2.6" fill="${L.ne}" stroke-width="1.6"/>` +
-    `<path d="M-15 -21 L15 -21" stroke-width="3"/><path d="M-9 -16 L9 -16 L8 -6 L-8 -6 Z" fill="${L.dk}" stroke-width="2.5"/>`;
-  const backHelmFx = `<path d="M-15 -21 L15 -21" stroke="${L.dk}" stroke-width="2.5"/><path d="M-5 -12 L5 -12" stroke="${L.ne}" stroke-width="2"/><path d="M-16 -40 Q0 -47 16 -40" fill="none" stroke="${L.neW}" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>`;
-  // Bình bồn sau lưng (hướng ngang): bồn lime + ống dẫn cong ra trước.
+    `<path d="${FH}" fill="${L.main}"/><path d="${FH_R}" fill="${L.shade}" stroke="none"/><path d="${FH}" fill="none"/>` +
+    ears + antenna +
+    `<path d="M0 -46 L0 -26" stroke-width="2"/><path d="M-9 -18 L9 -18 L8 -6 L-8 -6 Z" fill="${L.dk}" stroke-width="2.5"/>`;
+  const backHelmFx = `<path d="M-15 -24 L15 -24" stroke="${L.ne}" stroke-width="1.8" opacity="0.85"/><path d="M-5 -14 L5 -14 M-5 -10 L5 -10" stroke="${L.ne}" stroke-width="2"/><path d="M-16 -40 L0 -46 L16 -40" fill="none" stroke="${L.ne}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>`;
+  // Bình bồn sau lưng (hướng ngang): bồn lime + ống dẫn neon cong ra trước.
   const tankSide =
     `<path d="M-24 -46 L-12 -46 L-12 -12 L-24 -12 Z" fill="${L.dk}"/><path d="M-22.5 -42 L-13.5 -42 L-13.5 -16 L-22.5 -16 Z" fill="${L.lime}" stroke-width="2"/><path d="M-21 -39 L-21 -20" stroke="#FFFFFF" stroke-width="1.6" opacity="0.8"/>${bub(-17, -30, 2.4, L.neW)}` +
-    `<path d="M-18 -46 Q-16 -56 -4 -52" fill="none" stroke="${INK}" stroke-width="5"/><path d="M-18 -46 Q-16 -56 -4 -52" fill="none" stroke="${L.acc}" stroke-width="2.4"/>`;
+    `<path d="M-18 -46 Q-16 -56 -4 -52" fill="none" stroke="${INK}" stroke-width="5"/><path d="M-18 -46 Q-16 -56 -4 -52" fill="none" stroke="${L.ne}" stroke-width="2.4"/>`;
   // Vạt áo choàng bác sĩ robot sau lưng (hướng ngang).
   const coatSide = `<path d="M-10 -10 L-22 -6 L-28 14 L-16 10 L-10 4 Z" fill="${L.main}"/><path d="M-12 -6 L-22 -2 L-25 10 L-16 8 Z" fill="${L.acc}" stroke="none" opacity="0.65"/>`;
   const belt = (w) => `<path d="M${-w} -10 L${w} -10 L${w - 0.5} 2 L${-w + 0.5} 2 Z" fill="${L.dk}" stroke-width="2.5"/>`;
   const torsoSide =
     tankSide + coatSide +
     `<path d="M-5 -49 L5 -49 L5 -42 L-5 -42 Z" fill="${L.dk}"/><path d="M-13 -44 L9 -46 L17 -36 L15 -20 L10 -8 L10 4 L-11 4 L-12 -8 L-15 -26 Z" fill="${L.main}"/><path d="M-12 -43 L-3 -44 L-5 -9 L-10 3 L-11 -8 L-14 -26 Z" fill="${L.shade}" stroke="none"/><path d="M-13 -44 L9 -46 L17 -36 L15 -20 L10 -8 L10 4 L-11 4 L-12 -8 L-15 -26 Z" fill="none"/>` +
-    `<path d="M4 -45 L9 -46 L16 -36 L14 -22 L9 -12 Z" fill="${L.light}" stroke-width="2"/><path d="M2 -44 L7 -12" stroke="${L.ne}" stroke-width="2.2"/>${heartCross(9, -32, 1, L.ne)}` +
+    `<path d="M4 -45 L9 -46 L16 -36 L14 -22 L9 -12 Z" fill="${L.light}" stroke-width="2"/><path d="M2 -44 L7 -12" stroke="${L.ne}" stroke-width="2.2"/>${medMark(9, -32, 0.95, L.ne)}` +
     belt(12) + vial(-6, -4, L.lime) + vial(1, -4, L.ne) + vial(8, -4, L.lime);
   const torsoFront =
     `<path d="M-6 -50 L6 -50 L6 -42 L-6 -42 Z" fill="${L.dk}"/><path d="M-21 -46 L21 -46 L18 -28 L13 -11 L15 6 L-15 6 L-13 -11 L-18 -28 Z" fill="${L.main}"/><path d="M0 -46 L21 -46 L18 -28 L13 -11 L15 6 L0 6 Z" fill="${L.shade}" stroke="none"/><path d="M-21 -46 L21 -46 L18 -28 L13 -11 L15 6 L-15 6 L-13 -11 L-18 -28 Z" fill="none"/>` +
-    // Ve áo choàng bác sĩ: hai vạt chéo màu đào, đường giữa than.
-    `<path d="M-14 -46 L-3 -46 L0 -30 L-9 -14 L-12 -14 Z" fill="${L.acc}" stroke-width="2.2"/><path d="M14 -46 L3 -46 L0 -30 L9 -14 L12 -14 Z" fill="${L.accD}" stroke-width="2.2"/><path d="M0 -30 L0 -12" stroke="${L.dk}" stroke-width="2.4"/>` +
-    `${heartCross(-10, -36, 1, L.ne)}<path d="M-18 -22 L-13 -22 M13 -22 L18 -22" stroke="${L.ne}" stroke-width="2"/>` +
+    // Ve áo choàng bác sĩ robot: hai vạt chéo giáp tối, mép neon, đường giữa than; dấu cộng y tế trong lục giác.
+    `<path d="M-14 -46 L-3 -46 L0 -30 L-9 -14 L-12 -14 Z" fill="${L.acc}" stroke-width="2.2"/><path d="M14 -46 L3 -46 L0 -30 L9 -14 L12 -14 Z" fill="${L.accD}" stroke-width="2.2"/><path d="M-3 -45 L0 -30 L-8 -16 M3 -45 L0 -30 L8 -16" fill="none" stroke="${L.ne}" stroke-width="1.6" stroke-linejoin="round"/><path d="M0 -30 L0 -12" stroke="${L.dk}" stroke-width="2.4"/>` +
+    `${medMark(-10, -36, 0.95, L.ne)}<path d="M-18 -22 L-13 -22 M13 -22 L18 -22" stroke="${L.ne}" stroke-width="2"/>` +
     belt(13) + vial(-7, -4, L.lime) + vial(0, -4, L.ne) + vial(7, -4, L.lime);
   const torsoBack =
     `<path d="M-6 -50 L6 -50 L6 -42 L-6 -42 Z" fill="${L.dk}"/><path d="M-21 -46 L21 -46 L18 -28 L13 -11 L15 6 L-15 6 L-13 -11 L-18 -28 Z" fill="${L.main}"/><path d="M0 -46 L21 -46 L18 -28 L13 -11 L15 6 L0 6 Z" fill="${L.shade}" stroke="none"/><path d="M-21 -46 L21 -46 L18 -28 L13 -11 L15 6 L-15 6 L-13 -11 L-18 -28 Z" fill="none"/>` +
-    // Bình bồn lime sau lưng + 2 ống dẫn đào lên vai.
+    // Bình bồn lime sau lưng + 2 ống dẫn neon lên vai.
     `<path d="M-10 -44 L10 -44 L10 -12 L-10 -12 Z" fill="${L.dk}" stroke-width="2.5"/><path d="M-7.5 -40 L7.5 -40 L7.5 -16 L-7.5 -16 Z" fill="${L.lime}" stroke-width="2"/><path d="M-5 -37 L-5 -19" stroke="#FFFFFF" stroke-width="1.8" opacity="0.8"/>${bub(2, -30, 2.6, L.neW)}${bub(-1, -22, 1.8, L.neW)}` +
-    `<path d="M-8 -44 Q-14 -52 -18 -46 M8 -44 Q14 -52 18 -46" fill="none" stroke="${INK}" stroke-width="5"/><path d="M-8 -44 Q-14 -52 -18 -46 M8 -44 Q14 -52 18 -46" fill="none" stroke="${L.acc}" stroke-width="2.4"/>` +
-    `<path d="M-13 -11 L13 -11 L13 2 L-13 2 Z" fill="${L.dk}" stroke-width="2.5"/>${heartCross(0, -5, 0.9, L.ne)}`;
+    `<path d="M-8 -44 Q-14 -52 -18 -46 M8 -44 Q14 -52 18 -46" fill="none" stroke="${INK}" stroke-width="5"/><path d="M-8 -44 Q-14 -52 -18 -46 M8 -44 Q14 -52 18 -46" fill="none" stroke="${L.ne}" stroke-width="2.4"/>` +
+    `<path d="M-13 -11 L13 -11 L13 2 L-13 2 Z" fill="${L.dk}" stroke-width="2.5"/>${medMark(0, -5, 0.8, L.ne)}`;
   return {
     'gmA-thigh-n': g('gmA-thigh-n', thigh(n)),
     'gmA-shin-n': g('gmA-shin-n', shin(n)),
     'gmA-foot-n': g('gmA-foot-n', foot(n)),
-    'gmA-uarm-n': g('gmA-uarm-n', `<path d="M-5 -3 L5 -3 L4.5 17 L-4.5 17 Z" fill="${L.main}"/><path d="M-5 8 L5 8" stroke="${L.acc}" stroke-width="2.2"/>`),
+    'gmA-uarm-n': g('gmA-uarm-n', `<path d="M-5 -3 L5 -3 L4.5 17 L-4.5 17 Z" fill="${L.main}"/><path d="M-5 8 L5 8" stroke="${L.ne}" stroke-width="2.2"/>`),
     'gmA-farm-n': g('gmA-farm-n', `<path d="M-5 -1 L5 -1 L6.5 13 L-6.5 13 Z" fill="${L.dk}"/><path d="M-5.5 5 L5.5 5" stroke="${L.ne}" stroke-width="2.2"/>`),
     'gmA-fist-n': g('gmA-fist-n', `<path d="M-6 -5 L6 -5 L7 5 L-6 6 Z" fill="${L.main}"/><path d="M-5 0 L6 0" stroke="${L.shade}" stroke-width="1.6"/>`, 2.5),
     'gmA-pad-n': g('gmA-pad-n', `<path d="M-9 -6 Q0 -10 8 -6 L10 2 L-7 6 Z" fill="${L.acc}"/><circle cx="0" cy="-1" r="2" fill="${L.ne}" stroke-width="1.4"/>`),
@@ -128,7 +149,7 @@ export function alchemistDefs({ hair, L }) {
     'gmA-pad-f': g('gmA-pad-f', `<path d="M-9 -6 Q0 -10 8 -6 L10 2 L-7 6 Z" fill="${L.accD}"/>`),
     'gmA-torso': g('gmA-torso', torsoSide),
     'gmA-head': `<g id="gmA-head"><g stroke="${INK}" stroke-width="3" stroke-linejoin="round">${sideHelm}</g>${sideHelmFx}</g>`,
-    'gmA-corehex': `<g id="gmA-corehex" stroke="${INK}" stroke-linejoin="round">${heartCross(0, 0, 1.2, L.ne)}</g>`,
+    'gmA-corehex': `<g id="gmA-corehex" stroke="${INK}" stroke-linejoin="round">${medMark(0, 0, 1.1, L.ne)}</g>`,
     // Bình Ném (tay chính): cổ bình + bầu tròn thuốc lime, nút bần, quầng lime.
     'gmA-sword': `<g id="gmA-sword"><circle cx="17" cy="0" r="13" fill="${L.lime}" opacity="0.45" filter="url(#gmA-blur)"/><g stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"><path d="M-6 -2.5 L0 -2.5 L0 2.5 L-6 2.5 Z" fill="${L.dk}"/><path d="M0 -4 L6 -4 L6 4 L0 4 Z" fill="${L.accD}"/><path d="M6 -3.5 L9 -3.5 Q10 -10 17 -10 Q27 -10 27 0 Q27 10 17 10 Q10 10 9 3.5 L6 3.5 Z" fill="${L.glass}"/><path d="M10.5 1 Q11 9 17 9 Q25.5 9 25.5 1 Z" fill="${L.lime}" stroke-width="1.8"/></g><circle cx="20" cy="-4" r="2.2" fill="#FFFFFF"/><circle cx="15" cy="4" r="1.8" fill="${L.neW}"/><circle cx="21" cy="5" r="1.2" fill="${L.neW}"/></g>`,
     // Tay phụ (thay khiên): lọ thuốc hồng treo tay (Y dược) — mặt trước và lưng.
@@ -148,8 +169,8 @@ export function alchemistDefs({ hair, L }) {
     'gB-head': `<g id="gB-head"><g stroke="${INK}" stroke-width="3" stroke-linejoin="round">${backHelm}</g>${backHelmFx}</g>`,
     // Bản nữ: đuôi tóc buộc cao thò sau mũ giáp + vạt áo choàng bác sĩ (thay váy giáp).
     'gfA-sec': g('gfA-sec', `<path d="M2 -5 L-10 -10 L-24 -8 L-34 0 L-38 12 L-29 8 L-22 16 L-13 10 L-6 16 L2 6 Z" fill="${hair}"/><path d="M-10 -1 L-24 -2 L-34 6 L-29 8 L-22 16 L-13 10 L-6 16 L-2 9 Z" fill="${hairD}" stroke="none"/><path d="M-4 -8 L3 -4 L2 5 L-5 1 Z" fill="${L.ne}" stroke-width="2"/>`, 2.5),
-    'gfA-skirt-f': g('gfA-skirt-f', `<path d="M-15 -3 L15 -3 L19 20 L4 20 L0 8 L-4 20 L-19 20 Z" fill="${L.main}"/><path d="M0 -3 L15 -3 L19 20 L4 20 L0 8 Z" fill="${L.shade}" stroke="none"/><path d="M-15 -3 L15 -3 L19 20 L4 20 L0 8 L-4 20 L-19 20 Z" fill="none"/><path d="M-17 15 L-5 15 M5 15 L17 15" stroke="${L.acc}" stroke-width="2.4"/>`),
-    'gfA-skirt-b': g('gfA-skirt-b', `<path d="M-15 -3 L15 -3 L19 20 L-19 20 Z" fill="${L.shade}"/><path d="M-17 15 L17 15" stroke="${L.acc}" stroke-width="2.4"/>`),
+    'gfA-skirt-f': g('gfA-skirt-f', `<path d="M-15 -3 L15 -3 L19 20 L4 20 L0 8 L-4 20 L-19 20 Z" fill="${L.main}"/><path d="M0 -3 L15 -3 L19 20 L4 20 L0 8 Z" fill="${L.shade}" stroke="none"/><path d="M-15 -3 L15 -3 L19 20 L4 20 L0 8 L-4 20 L-19 20 Z" fill="none"/><path d="M-17 15 L-5 15 M5 15 L17 15" stroke="${L.ne}" stroke-width="2.4"/>`),
+    'gfA-skirt-b': g('gfA-skirt-b', `<path d="M-15 -3 L15 -3 L19 20 L-19 20 Z" fill="${L.shade}"/><path d="M-17 15 L17 15" stroke="${L.ne}" stroke-width="2.4"/>`),
   };
 }
 
@@ -158,7 +179,7 @@ const cauldron = (L) =>
   `<g id="gmA-hammer"><circle cx="40" cy="0" r="19" fill="${L.lime}" opacity="0.4" filter="url(#gmA-blur)"/><g stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"><path d="M-14 -3 L26 -3.5 L26 3.5 L-14 3 Z" fill="${L.dk}"/><path d="M-17 -3.5 L-12 -3.5 L-12 3.5 L-17 3.5 Z" fill="${L.accD}"/>` +
   `<path d="M26 -15 L30 -15 Q32 -20 40 -20 Q54 -20 54 -3 L54 3 Q54 20 40 20 Q32 20 30 15 L26 15 Z" fill="${L.main}"/><path d="M40 -20 Q54 -20 54 -3 L54 3 Q54 20 40 20 Z" fill="${L.shade}" stroke="none"/><path d="M26 -15 L30 -15 Q32 -20 40 -20 Q54 -20 54 -3 L54 3 Q54 20 40 20 Q32 20 30 15 L26 15 Z" fill="none"/>` +
   `<path d="M52 -16 L58 -16 L58 16 L52 16 Z" fill="${L.dk}"/><path d="M54 -13 L57 -13 L57 13 L54 13 Z" fill="${L.lime}" stroke-width="1.6"/><path d="M32 -8 L46 -8 M32 8 L46 8" stroke="${L.ne}" stroke-width="2.2"/></g>` +
-  `${bub(62, -9, 4.5, L.lime)}${bub(66, 4, 3.4, L.lime)}${bub(63, 13, 2.4, L.lime)}${heartCross(40, 0, 1, L.ne)}</g>`;
+  `${bub(62, -9, 4.5, L.lime)}${bub(66, 4, 3.4, L.lime)}${bub(63, 13, 2.4, L.lime)}${medMark(40, 0, 1, L.ne)}</g>`;
 /** Ống Phun Bong Bóng cầm tay (thay kiếm trong clip *_gun): thân ống than, bồn lime, nòng loe neon. */
 const blaster = (L) =>
   `<g id="al-blaster"><g stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"><path d="M-6 -3 L0 -3 L0 3 L-6 3 Z" fill="${L.dk}"/><path d="M0 -5 L22 -5 L22 5 L0 5 Z" fill="${L.main}"/><path d="M4 -13 L14 -13 L14 -5 L4 -5 Z" fill="${L.glass}"/><path d="M5.5 -10 L12.5 -10 L12.5 -6.5 L5.5 -6.5 Z" fill="${L.lime}" stroke-width="1.4"/><path d="M22 -4 L30 -8 L30 8 L22 4 Z" fill="${L.ne}"/><path d="M2 5 L7 5 L6 11 L2 11 Z" fill="${L.dk}"/></g><path d="M3 0 L20 0" stroke="${L.ne}" stroke-width="1.8"/>${bub(35, -2, 3, L.lime)}</g>`;
@@ -209,13 +230,13 @@ function hurtPop(face, k, L) {
   const bx = face === 'side' ? -40 : face === 'down' ? -34 : 34;
   return `<g opacity="${k.toFixed(2)}">${bub(bx, -78, 7, L.neW)}${bub(bx - 8, -98, 5, L.ne)}${bub(bx + 6, -58, 4, L.neW)}${bub(-bx * 0.8, -100, 4, L.ne)}<path d="M${bx + 12} -90 l6 -4 M${bx + 14} -78 l8 0 M${bx + 12} -66 l6 4" stroke="${L.ne}" stroke-width="2.4" stroke-linecap="round"/></g>`;
 }
-/** Buff (đỡ đòn → khiên hồng mờ): vòm lục giác hồng trong suốt quanh bé. k = độ đậm. */
+/** Buff (đỡ đòn → khiên neon hồng mờ): vòm lục giác trong suốt quanh bé + dấu cộng y tế. k = độ đậm. */
 function buffDome(k, L) {
   const pts = [0, 60, 120, 180, 240, 300].map((a) => {
     const r = ((a - 90) * Math.PI) / 180;
     return `${(Math.cos(r) * 40).toFixed(1)},${(-60 + Math.sin(r) * 54).toFixed(1)}`;
   });
-  return `<polygon points="${pts.join(' ')}" fill="${L.ne}" fill-opacity="${(0.16 * k).toFixed(2)}" stroke="${L.ne}" stroke-width="3" stroke-opacity="${(0.85 * k).toFixed(2)}" stroke-linejoin="round"/>${heartCross(30, -104, 1.3, L.ne)}`;
+  return `<polygon points="${pts.join(' ')}" fill="${L.ne}" fill-opacity="${(0.16 * k).toFixed(2)}" stroke="${L.ne}" stroke-width="3" stroke-opacity="${(0.85 * k).toFixed(2)}" stroke-linejoin="round"/>${medMark(30, -104, 1.3, L.ne)}`;
 }
 /** Lên cấp: vòng bong bóng lime + hồng xoay quanh bé. */
 function bubbleRing(k, L) {
