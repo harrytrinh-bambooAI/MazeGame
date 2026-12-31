@@ -388,7 +388,7 @@ export class WorldLogger {
         if (bad(e.damage) || e.damage < 0) this.warn('dmg_invalid', { target: en?.def.id ?? e.uid, dmg: e.damage });
         this.addTot(this.totals.dealt, via, e.damage);
         if (b.shotId >= 0) this.shotHit.add(b.shotId);
-        return this.ev('hit', { u: e.uid, id: en?.def.id, dmg: e.damage, hp: en ? Math.max(0, Math.round(en.hp)) : undefined, maxHp: en?.maxHp, killed: e.killed ? 1 : 0, via, x: R1(e.x), y: R1(e.y), d: R1(dist(e, h.pos)) });
+        return this.ev('hit', { u: e.uid, id: en?.def.id, dmg: e.damage, hp: en ? Math.max(0, Math.round(en.hp)) : undefined, maxHp: en?.maxHp, killed: e.killed ? 1 : 0, via, x: R1(e.x), y: R1(e.y), d: R1(dist(e, h.pos)), ...(e.eng ? { eng: 1 } : {}) });
       }
       case 'blocked':
         return this.ev('hit.blocked', { u: e.uid, id: this.enByUid.get(e.uid)?.def.id ?? (e.uid < 0 ? 'boss' : undefined), x: R1(e.x), y: R1(e.y), via: this.via(b, now) });
@@ -401,7 +401,7 @@ export class WorldLogger {
         this.addTot(this.totals.dealt, via, e.damage);
         if (b.shotId >= 0) this.shotHit.add(b.shotId);
         const bo = w.boss;
-        return this.ev('bhit', { dmg: e.damage, hp: bo ? Math.max(0, Math.round(bo.hp)) : undefined, maxHp: bo?.maxHp, exposed: e.exposed ? 1 : 0, killed: e.killed ? 1 : 0, via, x: R1(e.x), y: R1(e.y) });
+        return this.ev('bhit', { dmg: e.damage, hp: bo ? Math.max(0, Math.round(bo.hp)) : undefined, maxHp: bo?.maxHp, exposed: e.exposed ? 1 : 0, killed: e.killed ? 1 : 0, via, x: R1(e.x), y: R1(e.y), ...(e.eng ? { eng: 1 } : {}) });
       }
       case 'telegraph': {
         const s = e.shape;
