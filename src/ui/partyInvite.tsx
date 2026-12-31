@@ -3,7 +3,9 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import type { LanSession } from '@/net/session';
-import { SOC_FLAG } from '@/net/protocol';
+import { CLS3_FLAG, SOC_FLAG } from '@/net/protocol';
+import type { Member } from '@/net/room';
+import { cls3ForParty } from '@/party/summary';
 import { INVITE_MS, Inviter, InviteInbox, MAX_TEAM, type InviteEnd } from '@/party/invite';
 import type { PartyContext } from '@/party/context';
 import { infoCard, infoCardActions } from '@/app/infoCardApi';
@@ -21,7 +23,7 @@ function inviterOf(app: App, party: PartyContext): Inviter {
       party.session,
       (seat) => {
         const m = party.session.room.members.find((x) => x.seat === seat);
-        if (!m?.sum || !party.host) return false;
+        if (!m?.sum || !party.host || classBlocked(party, m)) return false; // hỏi lại lúc ✔: tổ có thể đã đổi sau lời mời
         void (async () => {
           const mod = await import('@/party/summary');
           if (!party.host?.addMember(seat, mod.seatFromSummary(m.sum!), mod.baseOf(m.sum!), m.sum)) app.toast('😕', 'warn');
@@ -35,13 +37,23 @@ function inviterOf(app: App, party: PartyContext): Inviter {
   return v;
 }
 
-/** Vì sao KHÔNG mời được bạn `seat` (icon huy hiệu xám) hoặc null = mời được: 👑 không phải đội trưởng, 🚫 tổ đủ, 🔄 máy cũ (thiếu cờ `mid`/`soc`), ⏳ đang chờ trả lời. */
+/**
+ * Tổ + bạn sắp vào có nghề mới mà có máy thiếu cờ (máy cũ từ chối tin `seat` / `start`). Nghề lấy theo bé đang có trong ván;
+ * bạn đã rời phòng không còn máy để thiếu cờ, nhưng bé của bạn vẫn nằm trong ván.
+ */
+function classBlocked(party: PartyContext, invitee: Member): boolean {
+  const { room, cls3 } = party.session;
+  const team = party.info.party.map((ls, i) => ({ seat: ls, hero: party.info.profiles[i], f: room.members.find((x) => x.seat === ls)?.f ?? (room.members.some((x) => x.seat === ls) ? [] : [CLS3_FLAG]) }));
+  return !cls3ForParty({ me: room.me, members: [...team, invitee] as Member[] }, cls3);
+}
+
+/** Vì sao KHÔNG mời được bạn `seat` (icon huy hiệu xám) hoặc null = mời được: 👑 không phải đội trưởng, 🚫 tổ đủ, 🔄 máy cũ (thiếu cờ `mid`/`soc`, hoặc thiếu cờ nghề mới cho tổ này), ⏳ đang chờ trả lời. */
 export function inviteBlock(app: App, seat: number): '👑' | '🚫' | '🔄' | '⏳' | null {
   const party = app.party;
   if (!party?.host) return '👑';
   if (party.info.party.length >= MAX_TEAM) return '🚫';
   const m = party.session.room.members.find((x) => x.seat === seat);
-  if (!m?.f?.includes('mid') || !m.f.includes(SOC_FLAG)) return '🔄';
+  if (!m?.f?.includes('mid') || !m.f.includes(SOC_FLAG) || classBlocked(party, m)) return '🔄';
   return inviterOf(app, party).waiting(seat) ? '⏳' : null;
 }
 

@@ -102,7 +102,7 @@ export function useVictoryParty(app: App, regionFallback: string, levelId: strin
       : [];
   const start = (level: string) => {
     if (!s || !c || s.room.me !== s.room.host) return false;
-    const info = buildNextStart(s.room, level, c.level, hexSeed());
+    const info = buildNextStart(s.room, level, c.level, hexSeed(), s);
     return !!info && s.start(info);
   };
   const regions = (app.character?.unlockedRegions ?? ['forest'])
