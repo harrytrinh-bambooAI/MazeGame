@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: chốt thêm cách giữ tiến trình khi kho trên máy hỏng: không mất vàng / đồ vừa kiếm, nhập đúng ID là lấy lại được bé, bản hỏng không đè bản tốt trên máy chủ; game chưa đổi (K-251231-853).
 - Tài liệu: duyệt 4 phần giao diện 0.9.8: Xưởng chưa mở và Màn thắng đạt; hình pet lớn (Cáo, Rùa bị cắt chân) và Balo / kệ ghim trống cần sửa 5 việc; game chưa đổi (Dom, K-251231-849).
 - Tài liệu: chốt đổi sách biến thể thành trang sách cho mọi nghề để bé không nhận món không dùng được (sách đã có cũng đổi), bản khôi phục từ bản sao cũ không được đè tiến trình tốt trên máy chủ, giữ nút 🔄 khi đang chơi mà không lưu được; game chưa đổi (K-251231-835).
 - Tài liệu: cách dùng hình Bệ Đổi Nghề và bù nhìn tập, trả lời 3 câu thiết kế của màn bản đồ to (nút sáng sẵn khi Dừng, cách tô vạch màn, bài thử ít chữ); game chưa đổi (K-251231-813).

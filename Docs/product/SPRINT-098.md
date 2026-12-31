@@ -1,5 +1,5 @@
 # SPRINT-098 · Phạm vi 0.9.8 (bản đồ phóng to, màn chào, bật T4 / Giáp, lỗi còn lại) và 0.9.9 (Người Gọi Thú)
-Phiên bản: v1.08 · 2027-01-01 · Mia (PO-1) · thẻ K-251231-835 (trước đó v1.07, K-251231-830; v1.06, K-251231-826; v1.05, K-251231-820; v1.04, K-251231-816; v1.03, K-251231-806; v1.02, K-251231-803; v1.01, K-251231-785 / 798)
+Phiên bản: v1.09 · 2027-01-01 · Mia (PO-1) · thẻ K-251231-853 (trước đó v1.08, K-251231-835; v1.07, K-251231-830; v1.06, K-251231-826; v1.05, K-251231-820; v1.04, K-251231-816; v1.03, K-251231-806; v1.02, K-251231-803; v1.01, K-251231-785 / 798)
 Nguồn (đọc 31/12, `origin/docs/us-093` @705ba0c8): `SPRINT-097.md` v1.05 (mẫu); `PO-DECISIONS.md` v1.88; `US-098-BAN-DO-LON.md` v1.00; `MAP-GUIDE-TEXT.md`; `Docs/design/MAP-FULL-098.md` v1.01, `SPLASH-098.md` v1.00, `T4-LAYOUT-098.md`; `GAMEPLAY-NEXT-PLAN.md` §3, §5, §7; `GAMEPLAY-NEXT-TECH.md`; `NGUONG-DO-NGHE-AN.md`; `.claude/queue.md` thẻ REL-0.9.8 và `.claude/DECISIONS.md` (tới 31/12 22:21).
 Tất cả là chốt TẠM. Không thêm tính năng: chỉ xếp việc Harry đã giao, việc trong PLAN và lỗi đã ghi thẻ. Cỡ và agent-ngày chỉ lấy từ Ben (`Docs/tech/EST-098-103.md` v1.00), chưa có thì ghi "chờ Ben". Lộ trình đủ sáu bản: mục 6.
 
@@ -15,7 +15,7 @@ Vì sao tách: Gọi Thú là một nghề trọn (US, kỹ thuật, số, hình
 Chưa tính vào 0.9.8: thẻ còn mở của 0.9.7 (K-769, 776, 778, 788) làm xong ở 0.9.7.
 
 ## 2. Thẻ 0.9.8 theo thứ tự
-PIC theo TEAM_ROSTER, Jarvis đổi người cùng vai được. Ước (S98-00 đã xong): 0.9.8 = Dev 21,25 (20,75 của Ben + 0,5 chặn ghi đè chuyển từ 1.0.3, PD-761) · Designer 3,5 · QC 11,75; phần app của S98-25 chờ Ben ước. K-251231-835 thêm (ước của PO): Dev ≈ +1,25 (S99-14 nới, S98-31..33, trừ S98-29) · QC ≈ +1.
+PIC theo TEAM_ROSTER, Jarvis đổi người cùng vai được. Ước (S98-00 đã xong): 0.9.8 = Dev 21,25 (20,75 của Ben + 0,5 chặn ghi đè chuyển từ 1.0.3, PD-761) · Designer 3,5 · QC 11,75; phần app của S98-25 chờ Ben ước. K-251231-835 thêm (ước của PO): Dev ≈ +1,25 (S99-14 nới, S98-31..33, trừ S98-29) · QC ≈ +1. K-251231-853 thêm S98-35: Dev ≈ +0,85 · QC ≈ +0,75.
 
 | # | Việc | Vai · PIC | Cần trước | Chờ Harry | Xong khi (kiểm được) |
 |---|---|---|---|---|---|
@@ -46,7 +46,7 @@ PIC theo TEAM_ROSTER, Jarvis đổi người cùng vai được. Ước (S98-00 
 | S98-20 | Rùa Long ở góc tường không mở khiên (K-767) | PO · Mia chốt → Dev | — | không | PD ghi đổi hay giữ; đổi thì có test tái hiện |
 | S98-21 | Nợ backlog nếu 0.9.7 chưa xong: K-639, K-643, K-645 | Designer · Heather; Dev BE · Justin | — | không | thẻ done kèm commit |
 | **F. Thêm theo EST-098-103 (làm trước nhóm E)** | | | | | |
-| S98-23 | Bốn phần giao diện làm lại từ `pet-preview` / `k207` (KT-2, PD-764): Xưởng chưa mở, hình pet lớn, Balo / kệ ghim trống, Màn thắng. Làm lại bằng tay, không gộp nhánh | Dev FE; Designer · Dom xem ảnh | — | không | ảnh 667×375 và 932×430 từng phần, Dom ghi đạt; không cuộn dọc; Màn thắng đủ 6 nghề |
+| S98-23 | Bốn phần giao diện làm lại từ `pet-preview` / `k207` (KT-2, PD-764): Xưởng chưa mở, hình pet lớn, Balo / kệ ghim trống, Màn thắng. Làm lại bằng tay, không gộp nhánh | Dev FE; Designer · Dom xem ảnh | — | không | ảnh 667×375 và 932×430 từng phần, Dom ghi đạt; không cuộn dọc; Màn thắng đủ 5 nghề (Gọi Thú bổ sung ở 0.9.9) |
 | S98-24 | Danh sách cờ mạng thứ hai `hello.x` (KT-1) | Dev BE | — | không | test: máy 0.9.6 nhận được `hello` khi có cờ `cls4`; `hello.f` ≤ 8 |
 | S98-25 | **Bảo vệ bản lưu (BL, PD-761, 762)**: máy chủ không nhận bản lưu số thấp hơn bản đang giữ; app gặp dữ liệu mới hơn thì không khôi phục bản sao cũ, không ghi, hiện 🔄. Làm đầu tiên trong nhóm code không chờ Harry | Dev BE · Justin; Dev FE; soát Ben | — | không | test đỏ rồi xanh: PUT bản lưu 4 lên bản 5 → `saved:false`, dữ liệu máy chủ không đổi; mở app với số bản lưu máy lớn hơn app và có bản sao cũ → dữ liệu không đổi, số không hạ; e2e nút 🔄 ≥ 44 px ở 667×375 |
 | S98-26 | Sửa lỗi đồng bộ khi máy chủ giữ bản mới hơn (PD-774, 775); làm cùng S98-25 | Dev FE; soát Ben | S98-25 | không | AC-BL-1..5 xanh, test đỏ trước khi sửa |
@@ -59,6 +59,7 @@ PIC theo TEAM_ROSTER, Jarvis đổi người cùng vai được. Ước (S98-00 
 | S98-32 | Nút 🔄 không đè ô nhiệm vụ (PD-792, BUG-K824-01). Dev 0,25 | Dev FE | S98-25 | không | AC-NU-1 |
 | S98-33 | Bố cục dòng biến thể, nút «Đổi 6 trang» (PD-793, BUG-K827-01). Dev 0,25 | Dev FE | S99-14 | không | AC-BC-1 |
 | S98-34 | Đỡ bạn dậy khi mạng khựng, giữ tối đa 3 s (PD-794; đã code `85dfe980`, gộp `rc/0.9.8`) | QC kiểm | — | không | AC-DD-1, 2; golden n = 1 không đổi |
+| S98-35 | Ba chỗ hở còn lại của bản lưu (PD-795..798; Ben M3, M4, M5, M7). Dev 0,85. Làm trên `feat/restore-guard-098`, trước deploy | Dev FE; soát Ben | S98-31 | không | AC-KP-6..12 xanh, test đỏ trước khi sửa; AC-KP-1..5 vẫn xanh |
 | **E. Cổng 0.9.8** | | | | | |
 | S98-22 | Soát độc lập diff + demo PO rồi Harry | Ben, Mia | A..D, F | Harry xem khi tiện | 0 Cao chưa xử lý; golden n=1 xanh toàn bộ; `check-boundaries` sạch; `npm run build` sạch; test phần bị ảnh hưởng xanh; 0 hình tạm; tag + push, **không deploy** |
 
@@ -102,6 +103,19 @@ AC-SB-1, 2 (sửa chữ hướng dẫn, S98-29) bỏ theo PD-790.
 | AC-KP-3 | Sau khôi phục, chơi ngoài mạng tới cấp / EXP cao hơn máy chủ | Đồng bộ | Máy này thắng, đẩy lên; dấu được xoá | vitest |
 | AC-KP-4 | Phụ huynh nhập tệp `.json` cũ, máy chủ không đổi từ lần đồng bộ trước | Đồng bộ | Tệp thắng, đẩy lên như hiện nay (kể cả khi trước đó đang có dấu khôi phục) | vitest |
 | AC-KP-5 | Không khôi phục gì | Đồng bộ | Luật hiện hành không đổi | test hiện có xanh |
+
+### AC của S98-35 (PD-795..798)
+«Mốc» = lần đồng bộ thành công gần nhất của máy này.
+
+| Mã | Cho | Khi | Thì | Kiểm bằng |
+|---|---|---|---|---|
+| AC-KP-6 | Máy chủ 500 vàng; sau mốc bé chơi ngoài mạng lên 750 (cùng cấp + EXP, gồm cấp tối đa), app đã sao lưu; kho hỏng, khôi phục đúng bản 750; máy chủ chưa đổi | Đồng bộ | Đẩy lên, máy và máy chủ đều 750; dấu được xóa | vitest relay, cấp thường + cấp tối đa |
+| AC-KP-7 | Bản sao có từ trước mốc (hoặc đúng bằng mốc); khôi phục rồi chơi tiếp ngoài mạng, cùng cấp + EXP | Đồng bộ | Máy chủ thắng như AC-KP-1 (xét `updatedAt` lúc khôi phục, không xét lúc đồng bộ) | vitest |
+| AC-KP-8 | Giờ máy bị chỉnh lùi 1 ngày, rồi chơi / đồng bộ / sao lưu | Lặp AC-KP-6 và AC-KP-7 | `updatedAt` của nhân vật vẫn tăng sau mỗi thay đổi; kết quả như hai ca trên | vitest giờ giả |
+| AC-KP-9 | ID còn trên máy, dữ liệu nhân vật không còn (tạo sau lần sao lưu rồi bị khôi phục); máy chủ còn bản | Nhập đúng ID, có mạng | Nhân vật tải về, vào được | vitest relay + e2e |
+| AC-KP-10 | Như trên nhưng mất mạng | Nhập ID, sau đó có mạng nhập lại | Không lỗi không bắt, không ghi gì lên máy chủ; lần sau tải về được | vitest |
+| AC-KP-11 | Kho và mọi bản sao đều không qua kiểm; máy chủ có bản (cấp thấp hơn hoặc cao hơn số đọc được ở bản hỏng) | Mở app, đồng bộ; mất mạng rồi tải lại rồi đồng bộ | Máy chủ không nhận gì từ bản hỏng; máy nhận bản máy chủ; máy chủ chưa có bản thì không gửi | vitest relay |
+| AC-KP-12 | Dấu được xóa bởi một lần đồng bộ khác đúng lúc đang đọc bản khôi phục | Đồng bộ | Không có ca nào gửi dữ liệu khôi phục mà thiếu dấu (đọc dấu trước dữ liệu) | vitest ép thứ tự |
 
 ### AC của S98-32, 33, 34 (PD-792..794)
 | Mã | Cho | Khi | Thì | Kiểm bằng |
@@ -176,6 +190,7 @@ Harry 31/12: **chỉ deploy sau khi xong 1.0.3.** Live đứng ở 0.9.6. Thứ 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.09 | 2027-01-01 | +S98-35, AC-KP-6..12 (PD-795..798); S98-23 sửa «đủ 6 nghề» → 5 nghề | Mia (PO-1), K-251231-853 |
 | v1.08 | 2027-01-01 | S98-29 bỏ; S99-14 nới cho mọi nghề + đổi sách đã có; +S98-31..34; AC-SB-3..7 (bỏ SB-1, 2), AC-KP-1..5, NU-1, BC-1, DD-1, 2 (PD-790..794) | Mia (PO-1), K-251231-835 |
 | v1.07 | 2026-12-31 | +S98-30 (DN-0); S99-14 sang 0.9.8; tổ 6 sang 1.0.1; 0.9.9 đầy (Dev 25), H-56 còn chặn thì kéo DN-7 (dây chuyền + 1 cặp) sang lúc rảnh (PD-784..789) | Mia (PO-1), K-251231-830 |
 | v1.06 | 2026-12-31 | +S98-29, S99-14, AC-SB-1..6; S99-13 thêm 4 AC Gọi Thú (PD-781..783) | Mia (PO-1), K-251231-826 |
