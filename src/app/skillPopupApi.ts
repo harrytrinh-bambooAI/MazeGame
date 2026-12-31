@@ -61,8 +61,12 @@ const short = (s: { descShort?: string; desc?: string }) => s.descShort ?? s.des
 
 /** Khung icon của chiêu mốc nghề mới (CLASS-KIT-ICONS DQ-CK-01): chiêu MỚI (`kitOnly`) = khung cùng id; chiêu GIỮ dùng icon cũ theo trường `from`. */
 /** Có khung icon riêng `icons_skills/<id chiêu>` (hỏi qua `has`) thì dùng trước; chưa có thì giữ luật cũ: chiêu theo vũ khí (counterpart) dùng chung hình với chiêu gốc. */
-export const kitIconFrame = (sk: { id: string; kitOnly?: boolean; from?: string; counterpart?: string }, has?: (frame: string) => boolean): string =>
-  has?.(sk.id) ? sk.id : sk.kitOnly === false && sk.from ? sk.from : (sk.counterpart ?? sk.id).replace('kit_alchemist_yduoc_', 'kit_alchemist_y_');
+export const kitIconFrame = (sk: { id: string; kitOnly?: boolean; from?: string; counterpart?: string }, has?: (frame: string) => boolean, lane?: string): string => {
+  if (has?.(sk.id)) return sk.id;
+  // Chiêu phụ Trấn Phái (`tal_…`): nút có hình riêng `tp_…` (cây không có Lối); nút chỉ có emoji → icon tab Lối đang chọn (đường dẫn `.svg` dưới BASE_URL).
+  if (sk.id.startsWith('tal_')) return lane ? `icons/talent/${lane}_loi.svg` : sk.id.replace('tal_', 'tp_');
+  return sk.kitOnly === false && sk.from ? sk.from : (sk.counterpart ?? sk.id).replace('kit_alchemist_yduoc_', 'kit_alchemist_y_');
+};
 
 
 const LINE_COLOR: Record<string, string> = { kim: '#C9D3E6', tho: '#D9A45B', lua: '#FF7A3D', bang: '#5CC8FF', set: '#FFE04D', thucvat: '#7ED957', gio: '#B9F0E0' };
@@ -99,7 +103,8 @@ export function skillPopupLines(sk: Pick<SkillDef, 'behavior' | 'params'>, atk?:
     if (b === 'shield_slam' && n('durationMs') > 0) out.push(`🛡️ Chặn mọi đòn ${sec(n('durationMs'))} giây`);
   } else if (b === 'slow_zone') {
     if (n('damageMul') > 0) dmg('⚔️', n('damageMul'));
-    out.push(`🐌 Làm chậm ${100 - pct(n('slowMul'))}% · ${sec(n('durationMs'))} giây · ${tiles(n('radius'))} ô`);
+    const slow = 100 - pct(n('slowMul')); // vùng độc / hồi máu không làm chậm (slowMul 1): không ghi "Làm chậm 0%"
+    out.push(`${slow > 0 ? `🐌 Làm chậm ${slow}% · ` : ''}${sec(n('durationMs'))} giây · ${tiles(n('radius'))} ô`);
   } else if (b === 'root_zone') {
     if (n('damageMul') > 0) dmg('⚔️', n('damageMul'));
     out.push(`🌿 Trói ${sec(n('rootMs'))} giây · bẫy ${sec(n('durationMs'))} giây`);

@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa: pop-up chiêu vùng độc / hồi máu không còn ghi "Làm chậm 0%".
+- Sửa: chiêu phụ của cây Trấn Phái không còn ô trống ở nút bấm, bảng chiêu và pop-up (Hộ Vệ, Pháp Sư, Cung Thủ dùng hình Lối đang chọn).
 - Dược Sĩ chưa mở: chơi chung, máy của bạn cũng thấy 💤 trên quái đang bị chiêu Độc làm chậm (S97-16).
 - Dược Sĩ (thử nghiệm): quái đã đủ lớp độc đứng trong Vạc Bong Bóng Lớn không còn bị kéo dài độc mãi (cả 3 dạng vạc).
 - Nội bộ: nút cây Trấn Phái Dược Sĩ cũng được kiểm tự động qua đúng đường vào trận như 4 nghề kia.

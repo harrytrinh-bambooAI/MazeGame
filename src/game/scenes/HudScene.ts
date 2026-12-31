@@ -1097,7 +1097,7 @@ export class HudScene extends Phaser.Scene {
   }
 
   private iconFrame(id: string): SlotView['icon'] {
-    const src = frameSource(this, 'icons_skills', id);
+    const src = this.skillSrc(id);
     if (!src) return null;
     const fr = this.textures.get(src.key).get(src.frame);
     return { id, src: fr.source.image as CanvasImageSource, x: fr.cutX, y: fr.cutY, w: fr.cutWidth, h: fr.cutHeight };
@@ -1513,7 +1513,7 @@ export class HudScene extends Phaser.Scene {
         tv?.setSlot(key, { label: ritual ? 'Nghi thức' : locked, icon: null, cd: 0, dim: false, locked: true });
         continue;
       }
-      const iconId = sk.variantOf && !frameSource(this, 'icons_skills', sk.id) ? sk.variantOf : kitIconFrame(sk, (f) => !!frameSource(this, 'icons_skills', f)); // biến thể có icon riêng → dùng, thiếu → icon gốc
+      const iconId = sk.variantOf && !frameSource(this, 'icons_skills', sk.id) ? sk.variantOf : kitIconFrame(sk, (f) => !!frameSource(this, 'icons_skills', f), this.talentLane()); // biến thể có icon riêng → dùng, thiếu → icon gốc
       this.setSlotIcon(slot, iconId);
       const left = Math.max(0, (h.cooldownUntil[key] ?? 0) - now);
       slot.setAlpha(adv < 0 ? 0.5 : h.mana < h.skillCost(sk) ? 0.6 : 1);
@@ -1576,8 +1576,26 @@ export class HudScene extends Phaser.Scene {
     if (key === 'J') return attackPopupInfo(this.app.content, h.weapon, cls);
     const sk = h.skills[key];
     if (!sk) return cls ? lockedPopupInfo(this.app.content, key, cls, key === 'K' ? 3 : key === 'L' ? 40 : 50) : null;
-    const frame = sk.variantOf && !frameSource(this, 'icons_skills', sk.id) ? sk.variantOf : kitIconFrame(sk, (f) => !!frameSource(this, 'icons_skills', f));
+    const frame = sk.variantOf && !frameSource(this, 'icons_skills', sk.id) ? sk.variantOf : kitIconFrame(sk, (f) => !!frameSource(this, 'icons_skills', f), this.talentLane());
     return skillPopupInfo(sk, { frame, manaLow: h.mana < h.skillCost(sk), cdLeftMs: (h.cooldownUntil[key] ?? 0) - w.time, atk: h.atk, content: this.app.content });
+  }
+
+  private talentLane() {
+    const c = this.app.character;
+    return c ? talentLaneOf(this.app.content, c.classId, c.flags) : undefined;
+  }
+
+  private svgAsked = new Set<string>();
+  /** Nguồn hình của ô chiêu: khung atlas icons_skills, hoặc icon tab `.svg` (chiêu phụ Trấn Phái; chưa nạp thì nạp rồi ô tự vẽ lại). */
+  private skillSrc(id: string): { key: string; frame?: string } | null {
+    if (!id.endsWith('.svg')) return frameSource(this, 'icons_skills', id);
+    if (this.textures.exists(id)) return { key: id };
+    if (this.svgAsked.has(id)) return null; // đang nạp (hoặc nạp lỗi): không xếp hàng lại mỗi khung
+    this.svgAsked.add(id);
+    this.load.svg(id, `${import.meta.env.BASE_URL}${id}`, { width: 72, height: 72 });
+    this.load.once(`filecomplete-svg-${id}`, () => this.slotIcons.forEach((v) => v.id === id && (v.id = null)));
+    this.load.start();
+    return null;
   }
 
   /** Icon kỹ năng (atlas icons_skills, tên khung = id kỹ năng) trong ô; thiếu khung → giữ chữ phím ở giữa như cũ. */
@@ -1587,7 +1605,7 @@ export class HudScene extends Phaser.Scene {
     if (cur.id === skillId && this.slotIcons.has(slot)) return;
     this.slotIcons.set(slot, cur);
     cur.id = skillId;
-    const src = skillId ? frameSource(this, 'icons_skills', skillId) : null;
+    const src = skillId ? this.skillSrc(skillId) : null;
     const keyText = slot.list[1] as Phaser.GameObjects.Text;
     if (!src) {
       cur.img?.setVisible(false);

@@ -1,0 +1,37 @@
+// K-251231-731: ô chiêu phụ Trấn Phái không còn trống. Atlas không có khung theo id chiêu (`tal_…`): dùng icon của nút trong cây (`tp_…`), nút chỉ có emoji thì dùng icon tab Lối đang chọn.
+import { existsSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { getContent } from '@/content';
+import { talentLaneOf } from '@/domain/character/talents';
+import { kitIconFrame, skillPopupInfo } from './skillPopupApi';
+
+const content = getContent();
+const atlas = JSON.parse(readFileSync('public/assets/atlases/icons_skills.json', 'utf8')) as { frames?: Record<string, unknown>; textures?: { frames: { filename: string }[] }[] };
+const frames = new Set(atlas.textures ? atlas.textures.flatMap((t) => t.frames.map((f) => f.filename)) : Object.keys(atlas.frames ?? {}));
+const skills = content.talents.trees.flatMap((t) => t.branches.flatMap((b) => b.nodes.flatMap((n) => (n.skill ? [{ classId: t.classId, sk: n.skill }] : []))));
+
+describe('icon chiêu phụ Trấn Phái', () => {
+  it('mọi chiêu phụ của cả 5 nghề (kể cả khi đã đổi Lối) đều có hình thật', () => {
+    expect([...new Set(skills.map((s) => s.classId))].sort()).toEqual(['alchemist', 'guardian', 'mage', 'ranger']); // Sát Thủ: cây không có chiêu phụ
+    for (const { classId, sk } of skills) {
+      const lanes = content.talents.trees.find((t) => t.classId === classId)!.branches.flatMap((b) => (b.laneId ? [b.laneId] : []));
+      for (const lane of lanes.length ? lanes : [talentLaneOf(content, classId, {})]) {
+        const f = kitIconFrame(sk, (x) => frames.has(x), lane);
+        expect(f.endsWith('.svg') ? existsSync(`public/${f}`) : frames.has(f), `${sk.id} → ${f}`).toBe(true);
+      }
+    }
+  });
+
+  it('Dược Sĩ: đúng hình của nút trong cây; 3 nghề chỉ có emoji: icon tab Lối đang chọn', () => {
+    expect(kitIconFrame({ id: 'tal_alchemist_loi1_f1' }, undefined, talentLaneOf(content, 'alchemist', {}))).toBe('tp_alchemist_loi1_f1');
+    expect(kitIconFrame({ id: 'tal_guardian_he1_f0' }, undefined, 'giao_xuyen_nay')).toBe('icons/talent/giao_xuyen_nay_loi.svg');
+  });
+
+  it('pop-up vùng không làm chậm không ghi "Làm chậm 0%"', () => {
+    for (const { sk } of skills) expect(skillPopupInfo(sk, { content }).lines?.join(' ') ?? '').not.toContain('Làm chậm 0%');
+  });
+
+  it('chiêu kho không đổi khi có Lối', () => {
+    expect(kitIconFrame({ id: 'kit_mage_lua_10' }, (x) => frames.has(x), 'set_nhay')).toBe('kit_mage_lua_10');
+  });
+});

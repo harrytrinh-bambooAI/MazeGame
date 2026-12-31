@@ -14,6 +14,7 @@ export function Icon({ atlas, frame, size = 40, title }: { atlas: string; frame:
   }, []);
   const f = frames.get(`${atlas}/${frame}`);
   const px = `${size}px`;
+  if (frame.endsWith('.svg')) return <img class="icon" src={`${import.meta.env.BASE_URL}${frame}`} alt="" title={title} style={{ width: px, height: px }} />; // icon tab Trấn Phái (chiêu phụ)
   // K-596: icons_portraits chưa có khung Sát Thủ → lấy đầu từ atlas assassin_m/f (Dom), không để ô trống / hình nghề khác
   if (!f && atlas === 'icons_portraits' && frame.startsWith('assassin_')) {
     const g = frame.endsWith('female') || frame.endsWith('_f') ? 'f' : 'm';
