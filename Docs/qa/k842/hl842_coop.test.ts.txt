@@ -1,0 +1,451 @@
+
+import { getSkill } from '@/sim/skills';
+import { Bot } from '@/sim/bot';
+import { TILE } from '@/sim/grid';
+// Ván chơi chung headless: một host (World chuẩn) + hai client (World phản chiếu) qua relay giả trong bộ nhớ (src/net/fake.ts).
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { getContent } from '@/content';
+import { skillsFor } from '@/domain/character/skills';
+import { referenceHeroGear, referenceHeroStats } from '@/domain/testing/heroes';
+import { FakeNetwork } from '@/net/fake';
+import { LanSession } from '@/net/session';
+import { SeatSummary } from '@/net/protocol';
+import { parseAsciiLevel } from '@/sim/level';
+import { resolveLevel } from '@/sim/resolveLevel';
+import type { HeroInput, SimEvent } from '@/sim/types';
+import { World } from '@/sim/world';
+import { PartyContext } from './context';
+import { ClientLink, HostLink, partyInfoFromSession } from './link';
+import { baseOf, seatFromBase, seatFromSummary } from './summary';
+
+const content = getContent();
+const flush = async () => {
+  for (let i = 0; i < 25; i++) await Promise.resolve();
+};
+let CLASSES: ('guardian' | 'ranger' | 'mage' | 'alchemist')[] = ['alchemist', 'guardian', 'mage'];
+const WEAPON = { guardian: 'sword', ranger: 'bow', mage: 'wand', alchemist: 'flask' } as Record<string, any>;
+let LEVEL_ID = 'gen:forest:link1';
+const LEVEL = 'gen:forest:link1';
+const LV = Number(process.env['HLV'] ?? 10);
+
+function summaryOf(clsx: (typeof CLASSES)[number] | string): SeatSummary {
+  const cls = clsx as any;
+  const sk = skillsFor(content, cls, LV);
+  const gear = referenceHeroGear(content, cls, LV);
+  return SeatSummary.parse({
+    stats: referenceHeroStats(content, cls, LV),
+    weapon: WEAPON[cls],
+    shield: cls === 'guardian',
+    pet: null,
+    skills: Object.fromEntries(Object.entries(sk).map(([k, s]) => [k, { id: s.id, classId: s.classId, name: s.name, key: s.key, unlock: s.unlock, manaCost: s.manaCost, cooldownMs: s.cooldownMs, castMs: s.castMs, behavior: s.behavior, params: s.params, desc: s.desc }])),
+    gear: { rangedDamage: gear.rangedDamage, skillCost: gear.skillCost, cdr: gear.cdr, manaRegen: gear.manaRegen, specials: gear.specials },
+    potionPct: 0.35,
+  });
+}
+
+const idle: HeroInput = { mx: 0, my: 0, attack: false, interact: false };
+
+interface Rig {
+  net: FakeNetwork;
+  sessions: LanSession[];
+  host: HostLink;
+  clients: ClientLink[];
+  hostWorld: World;
+  mirrors: World[];
+  now: { t: number };
+  events: SimEvent[][];
+  hostEvents: SimEvent[];
+  hist: { t: number; pos: { x: number; y: number }[] }[];
+  /** Một bước sim ở host + một khung hình ở mỗi client. */
+  tick(opts?: { host?: HeroInput; clients?: (HeroInput | null)[]; revive?: boolean[]; stall?: boolean }): Promise<void>;
+}
+
+const ARENA = ['#'.repeat(40), ...Array.from({ length: 14 }, (_, i) => (i === 6 ? '#.....P' + '.'.repeat(26) + '#' : '#' + '.'.repeat(38) + '#')), '#'.repeat(40)];
+
+async function rig(open = false): Promise<Rig> {
+  const net = new FakeNetwork();
+  const now = { t: 1000 };
+  const sums = CLASSES.map(summaryOf);
+  const profile = (i: number) => ({ cls: CLASSES[i]!, g: 'm' as const, n: ['Bơ', 'Sữa', 'Kem'][i]!, lv: LV });
+  const sessions = CLASSES.map((_, i) => new LanSession({ url: 'ws://x/lan', WebSocketCtor: net.WebSocketCtor, hero: profile(i), summary: sums[i], pingMs: 1000, graceMs: 20_000 }));
+  sessions[0]!.create();
+  await flush();
+  for (const s of sessions.slice(1)) {
+    s.join(sessions[0]!.room.code!);
+    await flush();
+    s.setReady(true);
+    await flush();
+  }
+  const members = sessions[0]!.room.members;
+  expect(members.every((m) => m.sum)).toBe(true); // hồ sơ + tóm tắt của mọi bạn đã tới host
+  const mk = () => (open ? parseAsciiLevel('t', 'forest', LV, ARENA) : resolveLevel(content, LEVEL_ID, LV).level);
+  const level = mk();
+  const start = { level: LEVEL_ID, lv: LV, seed: 'link-seed', seats: sums.map(baseOf) };
+  expect(sessions[0]!.start(start)).toBe(true);
+  await flush();
+  const infos = sessions.map((s) => partyInfoFromSession(s)!);
+  expect(infos.every((i) => i && i.start.seed === 'link-seed')).toBe(true);
+  const hostSums = infos[0]!.party.map((ls) => sessions[0]!.room.members.find((m) => m.seat === ls)!.sum);
+  const hostWorld = new World(level, content, { seed: start.seed, party: hostSums.map((s) => seatFromSummary(s!)) });
+  const clock = { now: () => now.t };
+  const host = new HostLink(sessions[0]!, infos[0]!, hostSums, clock);
+  host.attach(hostWorld);
+  const mirrors: World[] = [];
+  const clients: ClientLink[] = [];
+  for (const i of [1, 2]) {
+    const m = new World(mk(), content, { seed: start.seed, party: start.seats.map(seatFromBase) });
+    const c = new ClientLink(sessions[i]!, infos[i]!, clock);
+    c.attach(m);
+    mirrors.push(m);
+    clients.push(c);
+  }
+  await flush();
+  const events: SimEvent[][] = [[], []];
+  const hostEvents: SimEvent[] = [];
+  const hist: Rig['hist'] = [];
+  const r: Rig = {
+    net,
+    sessions,
+    host,
+    clients,
+    hostWorld,
+    mirrors,
+    now,
+    events,
+    hostEvents,
+    hist,
+    async tick(o = {}) {
+      now.t += 1000 / 60;
+      if (!host.paused && !o.stall) {
+        hostWorld.step(host.inputs(o.host ?? idle));
+        hostEvents.push(...hostWorld.drainEvents());
+        host.afterStep();
+        hist.push({ t: hostWorld.time, pos: hostWorld.heroes.map((h) => ({ x: h.pos.x, y: h.pos.y })) });
+      }
+      if (hostWorld.tick % 3 === 0 || o.stall) await flush();
+      clients.forEach((c, i) => {
+        events[i]!.push(...c.frame(1000 / 60));
+        const inp = o.clients?.[i];
+        if (inp !== undefined && inp !== null) c.push(inp, !!o.revive?.[i]);
+        else c.push(idle, !!o.revive?.[i]);
+      });
+    },
+  };
+  return r;
+}
+
+const histAt = (r: Rig, t: number) => {
+  const h = r.hist;
+  let lo = 0;
+  for (let i = 0; i < h.length; i++) if (h[i]!.t <= t) lo = i;
+  const a = h[lo]!;
+  const b = h[Math.min(lo + 1, h.length - 1)]!;
+  const k = b.t > a.t ? (t - a.t) / (b.t - a.t) : 0;
+  return a.pos.map((p, i) => ({ x: p.x + (b.pos[i]!.x - p.x) * k, y: p.y + (b.pos[i]!.y - p.y) * k }));
+};
+
+
+  const addLag = (r: Rig, ms: number) => {
+    const q: { at: number; fn: () => void }[] = [];
+    for (const s of r.sessions) {
+      const orig = s.sendApp.bind(s);
+      (s as unknown as { sendApp: typeof s.sendApp }).sendApp = (d, to) => {
+        q.push({ at: r.now.t + ms, fn: () => void orig(d, to) });
+        return true;
+      };
+    }
+    return async () => {
+      for (let i = 0; i < q.length; ) {
+        if (q[i]!.at <= r.now.t) q.splice(i, 1)[0]!.fn();
+        else i++;
+      }
+      await flush();
+    };
+  };
+
+
+const skAll = [...content.classKit.skills, ...content.classKit.weaponSkills] as any[];
+const skill = (id: string) => skAll.find((s) => s.id === id)!;
+const cast = (w: World, id: string, seat = 0) => getSkill(skill(id).behavior).release(w, skill(id), w.heroes[seat]!);
+const out = (s: string) => process.stdout.write(`\n[HL842] ${s}\n`);
+const place = (w: World, seat: number, dx: number, dy = 0) => { const a = w.heroes[0]!; const h = w.heroes[seat]!; h.pos.x = h.prev.x = a.pos.x + dx; h.pos.y = h.prev.y = a.pos.y + dy; };
+const foe = (w: World, dx: number, dy = 0, elite = false) => { const h = w.heroes[0]!; const e = w.spawnEnemy('moss_wolf', Math.floor((h.pos.x + dx) / TILE), Math.floor((h.pos.y + dy) / TILE)); e.pos = { x: h.pos.x + dx, y: h.pos.y + dy }; e.prev = { ...e.pos }; (e as any).home = { ...e.pos }; e.hp = e.maxHp = 1e6; e.cooldownUntil = 1e9; e.freezeUntil = 1e9; (e as any).elite = elite; return e; };
+const boot = async () => { const r = await rig(true); r.clients.forEach((c) => (c.predictSelf = true)); return r; };
+
+describe('HL842 chơi chung Dược Sĩ', () => {
+  beforeEach(() => { vi.useFakeTimers(); CLASSES = ['alchemist', 'guardian', 'mage']; LEVEL_ID = 'gen:forest:link1'; });
+  afterEach(() => vi.useRealTimers());
+
+  it.each([80, 220])('TC-3-9 / X-11: cast Chạy Nhanh THẬT ở host, RTT %i', async (rtt) => {
+    const run = async (buff: boolean) => {
+      const r = await boot();
+      const pump = addLag(r, rtt / 2);
+      const step = async (mx: number, my = 0) => { await pump(); await r.tick({ clients: [{ ...idle, mx, my }, null] }); };
+      for (let i = 0; i < 60; i++) await step(0);
+      place(r.hostWorld, 1, 24); place(r.hostWorld, 2, -200);
+      for (let i = 0; i < 40; i++) await step(0);
+      const hh = r.hostWorld.heroes[1]!; const me = r.mirrors[0]!.heroes[1]!;
+      if (buff) cast(r.hostWorld, 'kit_alchemist_yduoc_20');
+      for (let i = 0; i < 40; i++) await step(0);
+      const amt = [hh.alchAmt('speed', r.hostWorld.time), me.alchAmt('speed', r.mirrors[0]!.time)];
+      const x0 = me.pos.x; const leads: number[] = []; let back = 0, snaps = 0, prev = me.pos.x; const steps: number[] = [];
+      for (let f = 0; f < 100; f++) { await step(1); const d = me.pos.x - prev; prev = me.pos.x; if (f > 20) { leads.push(me.pos.x - hh.pos.x); steps.push(d); } if (d < -0.5) back++; if (Math.abs(d) > TILE) snaps++; }
+      const stopAt = me.pos.x;
+      for (let f = 0; f < 150; f++) await step(0);
+      const slide = Math.abs(me.pos.x - stopAt);
+      // X-11: chạy thẳng 5 s + ngoặt
+      let neg = 0, p2 = me.pos.x, backTurn = 0, sn2 = 0;
+      if (buff) cast(r.hostWorld, 'kit_alchemist_yduoc_20');
+      for (let f = 0; f < 30; f++) await step(0);
+      let minLead = 1e9;
+      for (let f = 0; f < 300; f++) { await step(-1); const d = me.pos.x - p2; p2 = me.pos.x; if (d > 0.5) backTurn++; if (Math.abs(d) > TILE) sn2++; if (f > 20 && me.pos.x - x0 !== 0) minLead = Math.min(minLead, hh.pos.x - me.pos.x); }
+      for (let f = 0; f < 40; f++) await step(0, 1);
+      const y1 = me.pos.y; for (let f = 0; f < 150; f++) await step(0);
+      return { amt, ran: stopAt - x0, lead: leads.reduce((a, b) => a + b, 0) / leads.length, minLeadRun1: Math.min(...leads), slide, back, snaps, step: steps.reduce((a, b) => a + b, 0) / steps.length, minLeadLong: minLead, backLong: backTurn, snapsLong: sn2, slideTurn: Math.abs(me.pos.y - y1), end: Math.abs(me.pos.y - hh.pos.y) };
+    };
+    const plain = await run(false); const fast = await run(true);
+    out(`3-9 RTT ${rtt} plain=${JSON.stringify(plain)}`); out(`3-9 RTT ${rtt} buff=${JSON.stringify(fast)}`);
+    expect(fast.amt).toEqual([0.25, 0.25]);
+    expect(fast.lead).toBeGreaterThanOrEqual(0);
+    expect(fast.slide).toBeLessThanOrEqual(6);
+    expect(fast.slideTurn).toBeLessThanOrEqual(6);
+  });
+
+  it('TC-10-2: ba bình (Sức Mạnh / Chạy Nhanh / Giáp) host -> khách Hộ vệ, chỉ số thật đổi và khách biết qua ảnh', async () => {
+    const r = await boot();
+    for (let i = 0; i < 30; i++) await r.tick();
+    place(r.hostWorld, 1, 24); place(r.hostWorld, 2, -300);
+    for (let i = 0; i < 10; i++) await r.tick();
+    const hh = r.hostWorld.heroes[1]!; const spd0 = hh.runSpeed(1, r.hostWorld.time);
+    const res: any = {};
+    for (const [n, id] of [['damage', 'kit_alchemist_yduoc_10'], ['speed', 'kit_alchemist_yduoc_20'], ['def', 'kit_alchemist_yduoc_30']] as const) {
+      cast(r.hostWorld, id);
+      for (let i = 0; i < 60; i++) await r.tick();
+      res[n] = [hh.alchAmt(n, r.hostWorld.time), r.mirrors[0]!.heroes[1]!.alchAmt(n, r.mirrors[0]!.time), r.mirrors[1]!.heroes[1]!.alchAmt(n, r.mirrors[1]!.time)];
+    }
+    res.speedRatio = hh.runSpeed(1, r.hostWorld.time) / spd0;
+    out(`10-2 ${JSON.stringify(res)}`);
+    for (const k of ['damage', 'speed', 'def']) expect(res[k][0]).toBeGreaterThan(0);
+    const has = r.mirrors.map((m) => ['damage', 'speed', 'def'].map((k) => m.heroes[1]!.alchBuff.some((q: any) => q.kind === k && q.until > m.time)));
+    out(`10-2 icon khách=${JSON.stringify(has)}`);
+    expect(has).toEqual([[true, true, true], [true, true, true]]);
+    expect(res.speedRatio).toBeGreaterThan(1.1);
+  });
+
+  it('TC-10-3: độc trên quái đồng bộ host / khách (lệch <= 1 nhịp)', async () => {
+    const r = await boot();
+    for (let i = 0; i < 30; i++) await r.tick();
+    const e = foe(r.hostWorld, 90); r.hostWorld.heroes[0]!.setFacing(1, 0);
+    for (let i = 0; i < 20; i++) await r.tick();
+    cast(r.hostWorld, 'kit_alchemist_doc_10');
+    const m = () => r.mirrors[0]!.enemies.find((x) => x.uid === e.uid)!;
+    let seen = 0, maxLag = 0, lagStart = -1; const hp: number[] = [];
+    for (let i = 0; i < 420; i++) {
+      await r.tick();
+      const g = m(); if (!g) continue;
+      if ((g as any).poisonStacks > 0 || (g as any).poisonUntil > r.mirrors[0]!.time) seen++;
+      if (g.hp !== e.hp) { if (lagStart < 0) lagStart = r.now.t; maxLag = Math.max(maxLag, r.now.t - lagStart); } else lagStart = -1;
+      hp.push(e.hp);
+    }
+    out(`10-3 lost=${1e6 - e.hp} guestLost=${1e6 - m().hp} framesGuestPoison=${seen} maxLagMs=${Math.round(maxLag)} stacks=${(e as any).poisonStacks}`);
+    expect(seen).toBeGreaterThan(0); expect(1e6 - e.hp).toBeGreaterThan(0); expect(m().hp).toBe(e.hp); expect(maxLag).toBeLessThanOrEqual(500);
+  });
+
+  it('TC-10-10: 2 Dược Sĩ buff lên bé X, cộng dồn kẹp 30 %, hạn riêng, khách thấy', async () => {
+    CLASSES = ['alchemist', 'alchemist', 'guardian'];
+    const r = await boot();
+    for (let i = 0; i < 30; i++) await r.tick();
+    place(r.hostWorld, 2, 24); place(r.hostWorld, 1, 48);
+    for (let i = 0; i < 10; i++) await r.tick();
+    const amts = () => r.hostWorld.heroes.map((h) => +h.alchAmt('damage', r.hostWorld.time).toFixed(3));
+    cast(r.hostWorld, 'kit_alchemist_yduoc_10', 0); for (let i = 0; i < 60; i++) await r.tick();
+    const a = amts();
+    cast(r.hostWorld, 'kit_alchemist_yduoc_10', 1); for (let i = 0; i < 30; i++) await r.tick();
+    const b = amts();
+    const x = r.hostWorld.heroes[2]!;
+    const src = x.alchBuff.map((q: any) => `${q.src ?? q.source}@${Math.round(q.until)}`);
+    const mir = r.mirrors.map((m) => m.heroes.map((h) => +h.alchAmt('damage', m.time).toFixed(3)));
+    out(`10-10 sau A=${JSON.stringify(a)} sau A+B=${JSON.stringify(b)} nguonX=${JSON.stringify(src)} mirrors=${JSON.stringify(mir)}`);
+    expect(b[2]).toBeLessThanOrEqual(0.3); expect(b[2]).toBeGreaterThan(a[2]!);
+    for (const m of r.mirrors) expect(m.heroes[2]!.alchBuff.some((q: any) => q.kind === 'damage' && q.until > m.time)).toBe(true);
+  });
+
+  it.each(['kit_alchemist_doc_10', 'kit_alchemist_doc_10_cauldron', 'kit_alchemist_doc_10_bubbler'])('TC-X-27: 💤 %s host vs khách mỗi khung', async (id) => {
+    const r = await boot();
+    for (let i = 0; i < 30; i++) await r.tick();
+    const e = foe(r.hostWorld, 90); r.hostWorld.heroes[0]!.setFacing(1, 0);
+    for (let i = 0; i < 20; i++) await r.tick();
+    cast(r.hostWorld, id);
+    const m = () => r.mirrors[0]!.enemies.find((x) => x.uid === e.uid)!;
+    let on = 0, mon = 0, diff = 0, maxRun = 0, run = 0;
+    const host = () => r.hostWorld.drowsyUntil(e) > r.hostWorld.time;
+    const gst = () => r.mirrors[0]!.drowsyUntil(m()) > r.mirrors[0]!.time;
+    for (let i = 0; i < 480; i++) {
+      await r.tick();
+      const h = host(), g = gst(); if (h) on++; if (g) mon++;
+      if (h !== g) { diff++; run++; maxRun = Math.max(maxRun, run); } else run = 0;
+    }
+    let out1 = null;
+    if (id.endsWith('cauldron')) { cast(r.hostWorld, id); for (let i = 0; i < 60; i++) await r.tick(); const inside = [host(), gst()]; e.pos.x += 600; e.prev.x = e.pos.x; for (let i = 0; i < 30; i++) await r.tick(); out1 = { inside, outside: [host(), gst()] }; }
+    out(`X-27 ${id} hostFrames=${on} guestFrames=${mon} khácNhau=${diff} chuỗiLệchDài=${maxRun} zone=${JSON.stringify(out1)} end=${JSON.stringify([host(), gst()])}`);
+    expect(on).toBeGreaterThan(0); expect(mon).toBeGreaterThan(0); expect(maxRun).toBeLessThanOrEqual(12); expect(gst()).toBe(false);
+  });
+
+  it('TC-R-8: quái chết trong vùng ngủ gật -> hết 💤 ở khách', async () => {
+    const r = await boot();
+    for (let i = 0; i < 30; i++) await r.tick();
+    const e = foe(r.hostWorld, 90);
+    for (let i = 0; i < 20; i++) await r.tick();
+    cast(r.hostWorld, 'kit_alchemist_doc_10_cauldron');
+    for (let i = 0; i < 40; i++) await r.tick();
+    const g0 = r.mirrors[0]!.enemies.find((x) => x.uid === e.uid)!;
+    const before = r.mirrors[0]!.drowsyUntil(g0) > r.mirrors[0]!.time;
+    e.hp = 1; (r.hostWorld as any).applyPoison?.(e, r.hostWorld.heroes[0]);
+    cast(r.hostWorld, 'kit_alchemist_doc_10_cauldron');
+    for (let i = 0; i < 120; i++) await r.tick();
+    const g = r.mirrors.map((m) => { const x = m.enemies.find((q) => q.uid === e.uid); return x ? { alive: x.alive, drowsy: m.drowsyUntil(x) > m.time } : 'gone'; });
+    out(`R-8 before=${before} hostAlive=${e.alive} mirrors=${JSON.stringify(g)}`);
+    expect(before).toBe(true); expect(e.alive).toBe(false);
+    for (const x of g) if (x !== 'gone') expect(x.alive).toBe(false);
+  });
+
+  it.each(['forest'])('TC-10-12 (sim) giữa ván đồ không tự mặc: trường chỉ số ghế Dược Sĩ giữ nguyên %s', async () => {
+    const r = await boot();
+    const h = r.hostWorld.heroes[0]!; const before = JSON.stringify([h.weapon, Object.values(h.skills).map((s: any) => s?.id)]);
+    for (let i = 0; i < 600; i++) await r.tick();
+    expect(JSON.stringify([h.weapon, Object.values(h.skills).map((s: any) => s?.id)])).toBe(before);
+  });
+});
+interface CRig {
+  net: FakeNetwork;
+  sessions: LanSession[];
+  ctx: PartyContext[];
+  worlds: World[];
+  now: { t: number };
+  ends: string[][];
+  roles: string[][];
+  tick(inputs?: (HeroInput | null)[]): Promise<void>;
+}
+
+/** Ba máy như MazeScene: mỗi máy một PartyContext + World (host: chuẩn; client: phản chiếu); `attachClients` = false để client chưa có ảnh nào. */
+async function ctxRig(attachClients: boolean | number[] = true): Promise<CRig> {
+  const net = new FakeNetwork();
+  net.hostGraceMs = 2000;
+  const now = { t: 1000 };
+  const clock = { now: () => now.t };
+  const sums = CLASSES.map(summaryOf);
+  const profile = (i: number) => ({ cls: CLASSES[i]!, g: 'm' as const, n: ['Bơ', 'Sữa', 'Kem'][i]!, lv: LV });
+  const sessions = CLASSES.map((_, i) => new LanSession({ url: 'ws://x/lan', WebSocketCtor: net.WebSocketCtor, hero: profile(i), summary: sums[i], pingMs: 1000, graceMs: 20_000 }));
+  sessions[0]!.create();
+  await flush();
+  for (const s of sessions.slice(1)) {
+    s.join(sessions[0]!.room.code!);
+    await flush();
+    s.setReady(true);
+    await flush();
+  }
+  const start = { level: LEVEL_ID, lv: LV, seed: 'mig-seed', seats: sums.map(baseOf) };
+  expect(sessions[0]!.start(start)).toBe(true);
+  await flush();
+  const ctx = sessions.map((s) => {
+    const info = partyInfoFromSession(s)!;
+    return new PartyContext(s, info, info.party.map((ls) => s.room.members.find((m) => m.seat === ls)?.sum), clock);
+  });
+  const worlds = ctx.map((c, i) => {
+    const w = new World(resolveLevel(content, LEVEL_ID, LV).level, content, { seed: start.seed, party: start.seats.map((b, k) => (c.isHost && c.sums[k] ? seatFromSummary(c.sums[k]!) : seatFromBase(b))) });
+    if (c.host) c.host.attach(w);
+    else if (attachClients === true || (Array.isArray(attachClients) && attachClients.includes(i))) c.client!.attach(w);
+    return w;
+  });
+  await flush();
+  const ends: string[][] = [[], [], []];
+  const roles: string[][] = [[], [], []];
+  ctx.forEach((c, i) => {
+    c.onEnd((w) => ends[i]!.push(w));
+    c.onRole((r, ok) => roles[i]!.push(`${r}${ok ? '' : '!'}`));
+  });
+  return {
+    net,
+    sessions,
+    ctx,
+    worlds,
+    now,
+    ends,
+    roles,
+    async tick(inputs = []) {
+      now.t += 1000 / 60;
+      ctx.forEach((c, i) => {
+        const inp = inputs[i] ?? idle;
+        const h = c.host;
+        if (h) {
+          if (h.paused) return;
+          worlds[i]!.step(h.inputs(inp));
+          worlds[i]!.drainEvents();
+          h.afterStep();
+        } else {
+          c.client!.frame(1000 / 60);
+          c.client!.push(inp, false);
+        }
+      });
+      await flush();
+    },
+  };
+}
+
+
+describe('HL842 đổi chủ phòng khi quái đã hết chậm (95f9a341)', () => {
+  beforeEach(() => { vi.useFakeTimers(); CLASSES = ['alchemist', 'guardian', 'mage']; LEVEL_ID = 'gen:forest:link1'; });
+  afterEach(() => vi.useRealTimers());
+  it.each(['kit_alchemist_doc_10', 'kit_alchemist_doc_10_cauldron'])('%s', async (id) => {
+    const r = await ctxRig();
+    for (let i = 0; i < 30; i++) await r.tick();
+    const w = r.worlds[0]!; const h = w.heroes[0]!; h.setFacing(1, 0);
+    const e = w.spawnEnemy('moss_wolf', Math.floor((h.pos.x + 90) / TILE), Math.floor(h.pos.y / TILE)); e.pos = { x: h.pos.x + 90, y: h.pos.y }; e.prev = { ...e.pos }; e.hp = e.maxHp = 1e6; e.cooldownUntil = 1e9; e.freezeUntil = 1e9;
+    for (let i = 0; i < 20; i++) await r.tick();
+    getSkill(skill(id).behavior).release(w, skill(id), h);
+    let seen = false;
+    for (let i = 0; i < 40; i++) { await r.tick(); const g = r.worlds[1]!.enemies.find((x) => x.uid === e.uid)!; if (r.worlds[1]!.drowsyUntil(g) > r.worlds[1]!.time) seen = true; }
+    for (let i = 0; i < 360; i++) await r.tick();
+    r.net.down = true; r.net.all[0]!.drop(); await flush();
+    for (let i = 0; i < 30; i++) await r.tick();
+    await vi.advanceTimersByTimeAsync(2100); await flush();
+    const nw = r.worlds[1]!;
+    let after = 0;
+    for (let i = 0; i < 180; i++) { await r.tick(); const a = nw.enemies.find((x) => x.uid === e.uid); const b = r.worlds[2]!.enemies.find((x) => x.uid === e.uid); if (a && nw.drowsyUntil(a) > nw.time) after++; if (b && r.worlds[2]!.drowsyUntil(b) > r.worlds[2]!.time) after++; }
+    out(`X-27 đổi chủ ${id} khách thấy 💤 trước=${seen} chủ mới=${r.ctx[1]!.isHost} khung còn 💤 sau đổi=${after}`);
+    expect(seen).toBe(true); expect(r.ctx[1]!.isHost).toBe(true); expect(after).toBe(0);
+  });
+});
+describe('HL842 TC-10-11 / X-15: trọn 5 vùng, 3 bé (Dược Sĩ + Hộ vệ + Pháp sư) host + 2 khách', () => {
+  beforeEach(() => { vi.useFakeTimers(); CLASSES = ['alchemist', 'guardian', 'mage']; });
+  afterEach(() => vi.useRealTimers());
+  it.each((process.env['REG'] ?? 'forest,crystal_mine,mist_swamp,gear_citadel,sun_moon_castle').split(','))('%s', async (rs) => { const [region, sd = 'hl842'] = rs.split(':') as [string, string?];
+    LEVEL_ID = `gen:${region}:${sd}`;
+    const errs: string[] = []; const spy = vi.spyOn(console, 'error').mockImplementation((...a) => void errs.push(a.join(' ').slice(0, 200)));
+    const r = await rig();
+    const w = r.hostWorld;
+    w.heroes[0]!.skills = { ...w.heroes[0]!.skills, K: skill('kit_alchemist_doc_10'), L: skill('kit_alchemist_yduoc_10') } as any;
+    const bots = w.heroes.map((_, i) => new Bot(w, i));
+    let buffs = 0, pticks = 0, prevBuff = 0, stuck = 0, lastPos = '', lastMove = 0, done = '';
+    const stacksSeen = new Set<string>(); let mirrorPoison = 0, mirrorBuff = 0, maxSkew = 0;
+    const max = Math.ceil(900_000 / (1000 / 60));
+    let i = 0;
+    for (; i < max; i++) {
+      const inp = bots.map((b) => b.input());
+      await r.tick({ host: inp[0], clients: [inp[1]!, inp[2]!], revive: [false, false] });
+      const ev = r.hostEvents.splice(0); r.events.forEach((e) => e.splice(0));
+      if (ev.some((e) => e.type === 'exitReached')) { done = 'exit'; break; }
+      const n = w.heroes.reduce((a, h) => a + h.alchBuff.length, 0); if (n > prevBuff) buffs += n - prevBuff; prevBuff = n;
+      for (const e of w.enemies) if (e.alive && e.poisonUntil > w.time) stacksSeen.add(`${e.uid}:${(e as any).poisonNextAt}`);
+      if (i % 30 === 0) {
+        for (const m of r.mirrors) { if (m.enemies.some((e) => e.poisonUntil > m.time)) mirrorPoison++; if (m.heroes.some((h) => h.alchBuff.some((b) => b.until > m.time))) mirrorBuff++; maxSkew = Math.max(maxSkew, Math.abs(w.time - m.time)); }
+        const p = w.heroes.map((h) => `${Math.round(h.pos.x / 16)},${Math.round(h.pos.y / 16)}`).join(' ') + w.enemies.filter((e) => e.alive).length;
+        if (p !== lastPos) { lastPos = p; lastMove = w.time; } else if (w.time - lastMove > 30_000) { stuck++; lastMove = w.time; }
+      }
+    }
+    pticks = stacksSeen.size;
+    out(`10-11 ${region} done=${done || 'timeout'} t=${Math.round(w.time / 1000)}s buffApply=${buffs} nhipDoc=${pticks} consoleError=${errs.length} ketLuot=${stuck} khachThayDoc=${mirrorPoison} khachThayBuff=${mirrorBuff} lechMs=${Math.round(maxSkew)} hp=${w.heroes.map((h) => `${Math.round(h.hp)}/${h.state}`)} songKhach=${r.clients.map((c) => c.state())} enemiesKhop=${r.mirrors.map((m) => m.enemies.filter((e) => e.alive).length)}vs${w.enemies.filter((e) => e.alive).length} ${errs[0] ?? ''}`);
+    spy.mockRestore();
+    expect(errs).toEqual([]);
+  });
+});
