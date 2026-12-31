@@ -1,4 +1,4 @@
-Phiên bản: v1.13 · 2026-12-31
+Phiên bản: v1.14 · 2027-01-01
 
 # 0.9.6 · Nghề Sát Thủ (hệ Ám) · User Story + AC Dev-Ready
 
@@ -163,11 +163,13 @@ Tham số mới `behind: 1` cho behavior `dash` có sẵn. Chiêu dùng: **Nhát
 |---|---|---|---|---|---|
 | AC-096-4-1 | TECH v1.02 | `dash` có `behind: 1`, quái nhìn hướng `f`: quái có mục tiêu thì `f` = vector quái → mục tiêu; quái không có mục tiêu thì `f` = hướng di chuyển cuối (`Enemy.facing`), chưa từng đi thì nhìn xuống (0, +1) (TECH §8.5) | Cast Nhát Sau Lưng lên quái Q | Điểm đến = vị trí Q + **1 ô** theo hướng ngược `f` (đứng sau lưng Q) | vitest sim |
 | AC-096-4-2 | TECH v1.02 | Điểm đến bị tường chắn (`grid.clearPath` sai) | Cast | Không có chỗ sau lưng → **lướt thường** tới Q; không xuyên tường, không kẹt | vitest sim |
-| AC-096-4-3 | G9 · Q-Kane-1 · TECH §7.3 | Quái gần nhất trong tầm Nhát Sau Lưng: dạng a **3 ô**, b **2 ô**, c **2,5 ô** | Cast Nhát Sau Lưng | Chọn quái gần nhất (hòa thì `uid` nhỏ); không quái trong tầm thì không cast, **không trừ mana**, không bắt đầu hồi chiêu | vitest sim |
+| AC-096-4-3 | G9 · Q-Kane-1 · TECH §7.3 | Quái gần nhất trong tầm Nhát Sau Lưng: dạng a **3 ô**, b **2 ô**, c **2,5 ô** | Cast Nhát Sau Lưng | Chọn quái gần nhất (hòa thì `uid` nhỏ); không quái trong tầm thì không cast, **không trừ mana**, không bắt đầu hồi chiêu; có phản hồi theo AC-096-4-9 (PD-799) | vitest sim |
 | AC-096-4-4 | PLAN 0B.2 | Nhát Sau Lưng tới nơi | Đến đích | Gây sát thương ×2,5 (đòn hiểm, AC-096-5-1); mana 18, hồi chiêu 6000 ms | vitest sim |
 | AC-096-4-5 | PLAN 0B.2 | Lướt Gió (mốc 10) | Cast | Lướt **3 ô** theo hướng đang nhìn, chém quái trên đường đi; mana 14, hồi chiêu 4000 ms | vitest sim |
 | AC-096-4-6 | luật cứng 2 | `dash` của 3 nghề cũ (không `behind`) | Chạy golden | Kết quả y như 0.9.5 | golden 35/35 |
 | AC-096-4-7 | luật cứng 3 | Mọi nhánh `behind` | Quét | 0 `Math.random` / `Date.now`; kết quả tất định với cùng đầu vào | vitest 2 lần chạy so bit |
+| AC-096-4-8 | PD-800 · G3 | Chỉ có boss (còn sống, đã thức) trong tầm, có đường nhìn | Cast Nhát Sau Lưng dạng a / b / c | Tung được, lướt tới sau lưng boss, đứng ngoài thân boss và không trong tường; boss nhận đòn ×2,5 (boss đang bất khả xâm phạm thì như đòn khác); có cả quái thì vẫn chọn mục tiêu gần nhất | vitest 3 ca |
+| AC-096-4-9 | PD-799 | Không có quái / boss trong tầm | Bấm nút chiêu | Toast cảnh báo cùng kiểu «Chưa đủ mana», chữ «🎯 Lại gần quái hơn», 2D và 3D; chỉ bé bấm thấy; chiêu và nghề khác không đổi | vitest + e2e 667×375 |
 
 ### US-096-5 · Đòn hiểm (B)
 
@@ -265,6 +267,7 @@ Khung classKit: 2 dòng (Ám, Gió) × 5 mốc 10 / 20 / 30 / 40 / 50 = **10 chi
 | AC-096-8-14 | SPRINT S96-10 | 10 chiêu × 3 vũ khí | Chạy test dữ liệu | 30 / 30 ca chạy được (không ném lỗi, có hiệu ứng, trừ đúng mana, hồi đúng chiêu) | vitest 30 ca |
 | AC-096-8-15 | SPRINT S96-05 | Icon 10 chiêu | Quét ma trận | Đủ **10** icon (thay emoji [tạm]); nút chiêu ≥ 44 px; thiếu **0** | script quét + e2e |
 | AC-096-8-16 | PD-505 · luật cứng 1 | `cls2` tắt | Quét kho chiêu | dữ liệu 10 chiêu vẫn nạp, nhưng 3 nghề cũ không thấy chiêu nào của Sát Thủ; kho chiêu 3 nghề cũ y như 0.9.5 (35 chiêu) | vitest |
+| AC-096-8-17 | PD-801 · AC-096-8-12 | Cast Phân Thân Bóng, dạng a / b / c | Trong 4 s | Thấy 2 bóng mờ hình bé Sát Thủ tại 2 chỗ sẽ nổ, biến mất khi nổ; không file hình mới; bóng không là mục tiêu của quái; giảm chuyển động thì không nhấp nháy | e2e + ảnh |
 | FC-096-8-17 | luật cứng 6 | Mọi chiêu | Quét | Không chiêu nào gây sát thương lên bé khác (không PvP); tên / mô tả 0 chữ "giết" | vitest quét |
 
 ### US-096-9 · Bộ đồ Bóng Đêm Sao (E)
@@ -430,6 +433,7 @@ Nguồn: SPRINT-096 (phạm vi và độ sẵn sàng), PLAN 0B.1 / 0B.2 / 3.1 / 
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.14 | 2027-01-01 | AC-096-4-3 sửa; +AC-096-4-8, 4-9, 8-17 (PD-799..801; 0.9.8, Dev 1,25) (K-251231-858) | Mia (PO-1) |
 | v1.13 | 2026-12-31 | +1 dòng trỏ PD-777 (chiêu nhập môn cấp 3, AC-NM-1..6); không đổi AC (K-251231-830) | Mia (PO-1) |
 | v1.12 | 2026-12-31 | AC-096-8-11 và dòng bảng chiêu mốc 40: Liên Hoàn dạng b ném 1 chùm 3 phi tiêu (tỏa 12°) ở cuối chuỗi lướt, mỗi viên 1,2, tổng 3,6; bỏ ý "mỗi lần lướt 1 viên" của v1.11 (PD-655 theo code Justin 1862352a; tổng sát thương không đổi); thẻ K-251231-637 | (BA) Celine |
 | v1.11 | 2026-12-31 | AC-096-8-11 (và dòng bảng chiêu mốc 40): Liên Hoàn dạng b ném 3 phi tiêu, mỗi lần lướt 1, tổng 3,6 (PD-653, thay ý 1 lượt của PD-650 riêng cho Liên Hoàn b; AC-096-8-7 Chẻ Đôi b giữ nguyên); US không ghi số đòn thường nên không đổi (dao 0,7, phi tiêu 0,7, vuốt 1,5 nằm ở bảng số); thẻ K-251231-635 | (BA) Celine |
