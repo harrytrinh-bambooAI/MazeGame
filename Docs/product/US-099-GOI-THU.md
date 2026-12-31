@@ -1,0 +1,292 @@
+Phiên bản: v1.00 · 2026-12-31
+
+# 0.9.9 · Người Gọi Thú (hệ Sinh Vật + Thực vật) · User Story + AC Dev-Ready
+
+Thẻ K-251231-789 (S99-01) · (BA) Celine (BA-1) · nghề thứ sáu, sau cờ `?cls4`. Trạng thái: chờ Mia (PO) và Ben (Tech Lead) duyệt.
+
+Nguồn (đọc 31/12/2026, `origin/docs/us-093` từ `0eef1a3f`):
+- `Docs/product/SPRINT-098.md` v1.00 mục 1, 3 · `PO-DECISIONS.md` PD-721, 729, 730, 732, 560, 649, 652, 658, 659, 661, 662, 694, 695, 697, 703, 705.
+- `Docs/product/GAMEPLAY-NEXT-PLAN.md` v0.07 (gọi tắt PLAN): mục 0.4, 0B, 2.4, 3, 4, 5, 7, 8.
+- `Docs/product/TRAN-PHAI-ASCENDANCY.md` v1.07 (gọi tắt TP): mục 4, 5, 7, 8 (cây Người Gọi Thú).
+- `Docs/tech/GAMEPLAY-NEXT-TECH.md` v1.04 (gọi tắt TECH): mục 2.3, 2.6, 8.
+- Mã `origin/release/0.9.7` (`e42c0bab`): `ClassId` 5 nghề, `SAVE_VERSION = 5`, `PROTOCOL_VERSION = 6`, `MAX_PARTY = 3`.
+- Mẫu format: `US-097-DUOC-SI.md` v1.16; bài học `REVIEW-US-097-DUOC-SI.md` (34 phát hiện).
+
+Chỉ tài liệu; chưa chạy test, chưa sửa mã. **[TẠM]** = số hoặc cách làm chưa có nguồn chốt, ghi kèm người chốt (Kane: số chiêu; Ben: kỹ thuật; Mia: luật; Dom: hình). Hình nhân vật, thú và màu chờ Harry (**H-56**).
+
+## 0. Phạm vi và luật cứng
+
+**Làm (SPRINT-098 mục 3):** nghề Người Gọi Thú pha 1 (**thú chớp**), hệ Sinh Vật, 3 vũ khí, 10 chiêu, bộ đồ Bạn Thú Giáp, cây Trấn Phái 16 nút.
+
+**Không làm:** thú đi theo / có máu / bị quái đánh (pha 2, 1.0.0 nếu Ben duyệt); động cơ Lối và T4 (PD-729); 8 chiêu học chéo (Q-Mia-1); nội tại riêng (Q-Mia-2); Phản Ứng Hệ; ván đội 4–6 bé; gán hệ cho quái (PD-641); số chiêu (S99-03); kế hoạch kỹ thuật (S99-02); TC (S99-07); vẽ (S99-04, 05); ngưỡng đo (S99-06).
+
+**Pha 1 nghĩa là gì [TẠM] (Ben, Q-Ben-2):** không có thực thể thú tự đi. Thú là **hình** của một chiêu: hoặc lao một lần rồi tan (**thú chớp**), hoặc ở lại trong thời hạn của chiêu (**vật thú**: gấu, hổ, thú cây, cây lớn đứng yên; chim bay quanh bé), dựng từ hành vi có sẵn (`power_shot`, `rain`, `slow_zone`, `root_zone`).
+
+**Luật cứng (đo ở US-099-11):** cờ `cls4` mặc định tắt; golden không đổi; `src/sim` không `Math.random` / `Date.now`; không cuộn dọc ở 667×375 và 932×430; nút ≥ 44 px; icon trước chữ; `--sa-*`; giảm chuyển động; không PvP, không chat chữ, không dữ liệu cá nhân, không hộp may rủi, không ép nạp, không streak; không máu; không chữ "giết".
+
+## 1. Từ điển
+
+| Từ | Nghĩa |
+|---|---|
+| Người Gọi Thú | `classId = beastmaster` [TẠM] (Ben; TP đã dùng `TL-beastmaster-N`); phụ đề "Bạn Của Thú", icon 🐾 |
+| `cls4` | cờ bật nghề, bật bằng `?cls4` (PD-729) |
+| `elements` | cờ hệ số hệ, mặc định tắt |
+| Còi Thú · Trượng Bạn Thú · Roi Dây Leo | 3 vũ khí; mã loại `whistle` / `beaststaff` / `vinewhip` [TẠM] (Ben); dạng chiêu a / b / c theo thứ tự này |
+| Thú chớp | hình thú lao ra đánh một lần rồi tan; không máu, không chặn đường, không bị nhắm |
+| Vật thú | hình thú có thời hạn, đứng yên tại chỗ (riêng chim bay quanh bé gọi, TP / PLAN 0B.2); không máu, không tự đi đánh, không bị nhắm |
+| Trói | quái đứng yên tại chỗ trong thời hạn (hành vi `root_zone`), khác với chậm |
+| Đánh dấu | dấu trên quái do chim; một quái tối đa 1 dấu |
+| Pet | thú đồng hành có sẵn, không đánh, không phải thú của nghề này |
+| 1 ô | 64 đơn vị sim |
+
+## 2. Giả định TẠM của BA
+
+| # | Giả định | Ai chốt |
+|---|---|---|
+| G1 | Dữ liệu `beastmaster` luôn được nạp; cờ chỉ ẩn thẻ, ghế, rơi đồ, hiển thị (tiền lệ Dược Sĩ) | Ben |
+| G2 | Đòn của thú tính bằng chỉ số của bé gọi, công hạ quái và nhiệm vụ tính cho bé đó (TECH 2.3) | Ben |
+| G3 | Sát thương của thú không gắn cờ động cơ nên không chịu trần Giáp Cỗ Máy (PD-662) | Mia |
+| G4 | Boss không bị kéo, không bị trói; vẫn nhận sát thương và dấu. Tinh anh chịu như quái thường | Mia |
+| G5 | "Gấu kéo quái" làm bằng lực kéo về chỗ gấu (`pull` có sẵn), không đổi luật quái chọn mục tiêu | Ben |
+| G6 | "Chim soi bẫy / quái ẩn" = hiện dấu trên bẫy đang ẩn và quái chưa trồi lên trong tầm chim | Ben |
+
+## 3. Thứ tự làm (gợi ý; Ben chốt)
+
+US-099-1 → 2, 3 → 4, 5, 6 → 7, 8 → 9 → 10; US-099-11 áp cho mọi thẻ.
+
+## 4. Các User Story
+
+Bảng AC: **Mã · Gốc · Cho · Khi · Thì · Kiểm bằng.**
+
+### US-099-1 · Nghề và chọn nghề
+
+**Là** bé, **con muốn** chọn Người Gọi Thú khi tạo nhân vật, **để** có bạn thú đánh cùng.
+
+| Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
+|---|---|---|---|---|---|
+| AC-099-1-1 | TECH 2.3 | Mã nguồn | Thêm `beastmaster` vào `ClassId` | `npx tsc --noEmit` 0 lỗi; `classes.json` có đúng 3 vũ khí của nghề; `classKit.json` có lớp này với 2 dòng (Sinh Vật, Thực vật) | tsc + vitest content |
+| AC-099-1-2 | PD-729 | Không có `?cls4` (`cls2`, `cls3` như nhau ở hai bản) | Mở màn đăng ký | Số `.class-card` và ảnh màn giống 0.9.8; không thẻ Gọi Thú, không thẻ "Sắp có" | e2e + ảnh |
+| AC-099-1-3 | PD-729 · PLAN 3.1 · PD-649 | Chỉ `?cls4` | Mở màn đăng ký | 4 `.class-card`; thẻ mới: icon 🐾 đứng trước chữ, tên "Người Gọi Thú", phụ đề "Bạn Của Thú"; chữ tên nghề tương phản ≥ 4,5 : 1 | e2e |
+| AC-099-1-4 | PLAN 3 | Có `?cls2&cls3&cls4`, 667×375 (chừa dưới 21 px) và 932×430 | Mở màn đăng ký | 6 thẻ, không trùng, không cuộn dọc, mỗi thẻ ≥ 44 × 44 px | e2e |
+| AC-099-1-5 | mã đăng ký có sẵn | `cls4` bật | Bấm thẻ Gọi Thú rồi Chơi | Nhân vật tạo ra có `classId = beastmaster`, cầm Còi Thú, giới tính giữ như đang chọn | e2e |
+| AC-099-1-6 | tiền lệ `SAVE_VERSION` | Bản lưu 0.9.8 | Mở bằng 0.9.9 | `SAVE_VERSION` tăng đúng 1 so với 0.9.8 [TẠM] (Ben); migrate không mất khoá, không đổi giá trị | vitest migrate |
+| AC-099-1-7 | tiền lệ · fail-loud | Trình đọc 0.9.8 | Đọc bản lưu do 0.9.9 ghi | Báo "hãy cập nhật game", không nhập nửa chừng, không ghi đè dữ liệu | vitest |
+| AC-099-1-8 | PD-697 | Nhân vật Gọi Thú đã tạo | Mở lại không có `?cls4` | Nhân vật vẫn hiện và chơi đủ vũ khí, chiêu, đồ, cây | e2e |
+
+### US-099-2 · Thú xuất hiện và biến mất
+
+**Là** bé, **con muốn** thấy bạn thú nhảy ra khi con gọi rồi về, **để** biết thú của con vừa làm gì.
+
+| Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
+|---|---|---|---|---|---|
+| AC-099-2-1 | PLAN 3.1 pha 1 | Đủ mana, hết hồi, có quái trong tầm | Gọi một chiêu thú chớp | Trong ≤ 100 ms [TẠM] (Ben) có hình thú xuất phát từ chỗ bé, lao tới quái gần nhất; cùng khoảng cách thì chọn `uid` nhỏ hơn | vitest sim |
+| AC-099-2-2 | PLAN 0B.2 | Thú chớp đang lao | Chạm đích | Gây đòn đúng 1 lần (trừ phần cắn thêm của AC-099-5-2, 5-7), rồi tan trong ≤ 300 ms [TẠM] (Dom) | vitest sim + ảnh |
+| AC-099-2-3 | hành vi `power_shot` [TẠM] (Ben) | Không quái trong tầm | Gọi thú chớp | Thú lao theo hướng bé đang quay, hết tầm thì tan; mana và hồi chiêu tính như chiêu thường; 0 lỗi | vitest sim |
+| AC-099-2-4 | PLAN 3.1 | Vật thú đang đứng | Hết thời hạn của chiêu (AC-099-5) | Vật thú và hiệu lực của nó tắt cùng một nhịp; không còn hình sót | vitest + e2e |
+| AC-099-2-5 | TECH 2.3 | Vật thú của một bé đang đứng | Bé đó ngã, rời phòng, hoặc đổi map | Vật thú và hiệu lực tắt ngay | vitest |
+| AC-099-2-6 | TECH 2.3 · 2.6 [TẠM] (Ben) | Đã có 2 vật thú của một bé, hoặc 4 trong ván | Gọi thêm một vật thú | Vật cũ nhất (của bé đó; với trần ván là của cả ván) tắt, vật mới hiện; không bao giờ quá 2 mỗi bé và 4 mỗi ván | vitest |
+| AC-099-2-7 | TECH 2.3 | Vật thú đang đứng cạnh quái | Quái chọn mục tiêu, bé đi ngang | Quái không nhắm vật thú; vật thú không chặn bé, quái, đạn; chỉ tường chặn thú chớp | vitest |
+| AC-099-2-8 | `setMapPause` | Chơi một mình | Tạm dừng 10 s rồi chơi tiếp | Thời hạn vật thú không trôi trong lúc dừng | vitest |
+| AC-099-2-9 | TECH 2.3 | Pet đồng hành đang theo bé | Gọi thú | Pet vẫn đi theo, không đánh; hình thú của nghề khác hẳn hình pet (khung atlas khác) | vitest + ảnh |
+
+### US-099-3 · Hệ Sinh Vật
+
+**Là** bé, **con muốn** chiêu gọi thú có hệ riêng dễ nhận, **để** biết đánh quái nào lợi hơn.
+
+| Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
+|---|---|---|---|---|---|
+| AC-099-3-1 | PLAN 3.2 | Dữ liệu chiêu | Quét | Đủ 5 chiêu hệ Sinh Vật và 5 chiêu hệ Thực vật đúng bảng US-099-5 | vitest content |
+| AC-099-3-2 | PLAN 3.2 vòng phụ | `elements` bật, quái thử hệ Ám | Đòn Sinh Vật trúng | Sát thương × 1,25 [TẠM] (Kane), viền sáng kèm ▲, không chữ, không số | vitest dữ liệu thử + ảnh |
+| AC-099-3-3 | PLAN 3.2 | `elements` bật, quái thử hệ Độc dược | Đòn Sinh Vật trúng | Sát thương × 0,8 [TẠM] (Kane), viền mờ kèm ▽ | vitest + ảnh |
+| AC-099-3-4 | PD-641 | `enemies.json` bản phát hành | Quét, rồi đánh với `elements` bật | 0 quái có hệ; mọi đòn × 1 | vitest |
+| AC-099-3-5 | PLAN 3.2 | Hiệu ứng Sinh Vật | Xem | Màu hổ phách `#FFC857` + kem, icon 🐾, dấu chân sáng và lông bay; màu cuối chờ H-56 | ảnh + Dom duyệt |
+
+### US-099-4 · Ba vũ khí
+
+**Là** bé, **con muốn** 3 vũ khí gọi thú khác nhau, **để** chọn cách đánh mình thích.
+
+| Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
+|---|---|---|---|---|---|
+| AC-099-4-1 | PLAN 0B.1 | Dữ liệu vũ khí | Quét | Đúng 3 vũ khí: Còi Thú (1 tay, xa), Trượng Bạn Thú (2 tay, vùng), Roi Dây Leo (1 tay, gần - trung); đủ tên, icon, hình, chỉ số > 0 | vitest content |
+| AC-099-4-2 | tiền lệ `WRONG_CLASS` | 5 nghề cũ | Thử mặc 3 vũ khí này | Bị từ chối `WRONG_CLASS`; dữ liệu vũ khí nghề cũ không đổi | vitest + git diff |
+| AC-099-4-3 | PLAN 0B.1 | Cầm Còi Thú | Đánh thường | Sóng còi tầm tối đa 5 ô (320) | vitest sim |
+| AC-099-4-4 | PLAN 0B.1 | Cầm Còi Thú, đã có 2 đòn thường trúng | Đòn thường thứ 3 trúng | Đúng 1 thú nhỏ lao theo mục tiêu đó rồi tan; bộ đếm về 0; đòn trượt không đếm [TẠM] (Kane: đếm đòn trúng, sát thương thú nhỏ) | vitest sim |
+| AC-099-4-5 | PLAN 0B.1 | Cầm Trượng; đích = quái gần nhất trong tầm [TẠM] (Kane: tầm, bán kính; mặc định bán kính 1 ô) | Đánh thường | Thú nhảy vào đích, mọi quái cách đích trong bán kính nhận đòn đúng 1 lần | vitest sim |
+| AC-099-4-6 | PLAN 0B.1 "chậm" | Cầm Trượng | Giữ nút đánh 6 s | Số đòn ít hơn số đòn của Còi Thú trong cùng 6 s; nhịp ghi ở dữ liệu [TẠM] (Kane) | vitest sim |
+| AC-099-4-7 | PLAN 0B.1 | Cầm Roi, quái cách ≤ 3 ô (192) trong cung trước mặt | Đánh thường | Quái trong cung nhận đòn và bị trói 0,5 s; góc cung [TẠM] (Kane) | vitest sim |
+| AC-099-4-8 | G4 | Cầm Roi | Quất trúng boss | Boss nhận sát thương, không bị trói | vitest sim |
+
+### US-099-5 · Mười chiêu
+
+**Là** bé, **con muốn** 10 chiêu gọi thú và cây, chọn 3 chiêu mang theo, **để** đổi bạn thú tuỳ thích.
+
+Mana, hồi chiêu dưới đây là của **dạng a** theo PLAN 0B.2 [TẠM] (Kane). Dạng b, c, sát thương, tầm, bán kính, hồi máu: theo **hàng tương ứng** của `GOI-THU-SKILL-NUMBERS.md` (S99-03, Kane, chưa có); kiểm máy bằng so dữ liệu với bảng đó.
+
+| Mã | Gốc (mốc, dòng) | Chiêu · mana · hồi (dạng a) | Khi | Thì | Kiểm bằng |
+|---|---|---|---|---|---|
+| AC-099-5-1 | 10 Sinh Vật | 🐺 Gọi Sói · 16 · 5 s | Tung | 1 sói chớp lao cắn quái gần nhất đúng 1 lần (khi chưa mở nút cây) rồi tan. a: sói nhanh · b: sói to · c: sói cắn kèm trói | vitest sim × 3 vũ khí |
+| AC-099-5-2 | TP `loi1.1` | Gọi Sói có nút Sói Con | Tung | Thêm đúng 1 sói con: tổng 2 đòn cắn, mỗi sói 1 đòn | vitest |
+| AC-099-5-3 | 10 Thực vật | 🌿🪢 Roi Dây · 14 · 5 s | Tung trúng vùng | Quái thường / tinh anh trong vùng nhỏ bị trói 1 s | vitest sim × 3 |
+| AC-099-5-4 | 20 Sinh Vật | 🐦 Gọi Chim Sáng · 18 · 8 s | Tung | 1 chim bay quanh bé 8 s (là vật thú theo bé, không đánh). a: chim nhỏ · b: chim lớn · c: chim kéo dây (trói) | vitest + e2e |
+| AC-099-5-5 | 20 · G6 | Gọi Chim Sáng đang bay | Bẫy ẩn hoặc quái chưa trồi vào tầm chim | Hiện dấu tại chỗ đó; chim hết thì dấu tắt | vitest + ảnh |
+| AC-099-5-6 | 20 · PLAN 0.4 | Gọi Chim Sáng đang bay | Quái vào tầm chim | Quái có đúng 1 dấu (kể cả 2 bé cùng gọi chim); chưa mở nút cây thì dấu **không** đổi sát thương [TẠM] (Mia) | vitest |
+| AC-099-5-7 | 40 Sinh Vật | 🐺🐺 Bầy Sói · 34 · 14 s | Tung | Nhiều sói chớp lao cắn, mỗi sói đẻ 1 sói con cắn 1 lần; sói con không đẻ tiếp; số sói [TẠM] (Kane), tổng ≤ 8 đòn một lần tung [TẠM] | vitest sim |
+| AC-099-5-8 | 20 Thực vật | 🌿↗ Dây Trói Lan · 20 · 7 s | Trúng 1 quái, có quái kề | Trói quái đó, dây lan sang quái kề; mỗi quái bị trói 1 lần mỗi lần tung; số quái lan và giây trói [TẠM] (Kane) | vitest sim |
+| AC-099-5-9 | 30 Sinh Vật · G5 | 🐻 Gọi Gấu Giữ Quái · 24 · 10 s | Tung | Gấu đứng yên 5 s, quái thường / tinh anh trong tầm bị kéo về phía gấu. a: gấu nhỏ · b: gấu to · c: gấu kéo kèm trói | vitest sim |
+| AC-099-5-10 | 30 · G4 | Gấu đang đứng gần boss | Chạy 5 s | Boss không bị dời chỗ, không đổi mục tiêu | vitest sim |
+| AC-099-5-11 | 30 Thực vật | 🌿🐾 Thú Cây Nở · 24 · 9 s | Tung | Thú cây trồi tại chỗ, trói quái trong vùng và hồi nhẹ máu bé trong vùng; giây trói, % hồi [TẠM] (Kane); không hồi quá máu tối đa | vitest sim |
+| AC-099-5-12 | 40 Thực vật | 🌿🐾 Rừng Thú · 34 · 14 s | Tung | Vùng rừng tồn tại 5 s, thú cây nhỏ (hình) nở trong vùng và trói quái trúng; số thú nở [TẠM] (Kane) | vitest sim + ảnh |
+| AC-099-5-13 | 50 Sinh Vật | 🐯 Gọi Thú Lớn · 44 · 20 s | Tung | Hổ đứng tại chỗ 8 s, đánh quái trong tầm theo nhịp. a: hổ nhanh · b: hổ to · c: hổ đánh kèm trói; nhịp, tầm [TẠM] (Kane) | vitest sim |
+| AC-099-5-14 | 50 Thực vật | 🌳 Cây Sinh Mệnh · 44 · 20 s | Tung | Cây lớn đứng 6 s, hồi nhẹ bé trong vùng và trói quái trong vùng | vitest sim |
+| AC-099-5-15 | PLAN 0B.2 | Bé đủ cấp 10 / 20 / 30 / 40 / 50 | Mở kho chiêu | Mỗi mốc mở đúng 2 chiêu (1 Sinh Vật, 1 Thực vật); gắn tối đa 3 chiêu vào K, L, SPACE | vitest |
+| AC-099-5-16 | TECH 2.3 | 5 chiêu trói / gấu / cây | Đánh boss | Boss nhận sát thương (nếu chiêu có), không bị trói (G4) | vitest sim |
+
+### US-099-6 · Thú với boss và tinh anh
+
+**Là** bé, **con muốn** bạn thú giúp đánh trùm, **để** không phải đánh một mình.
+
+| Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
+|---|---|---|---|---|---|
+| AC-099-6-1 | G2 · PD-659 (d) | 5 boss, mỗi đường sát thương của thú (chớp, vùng, nhịp, thú nhỏ của Còi) | Thú đánh boss | Máu boss giảm đúng theo chỉ số và buff của bé gọi, qua cùng đường sát thương như đòn của bé; khiên / giai đoạn của boss chặn thì đòn thú cũng bị chặn | vitest 5 boss |
+| AC-099-6-2 | G3 · PD-662 | `t4Live` bật | Thú đánh boss | Không bị trần Giáp, không cộng vào thanh Giáp | vitest |
+| AC-099-6-3 | G2 | Đòn cuối do thú | Quái hoặc boss ngất | Công hạ, EXP, đồ, tiến độ nhiệm vụ tính cho bé gọi như đòn thường; quái tan thành đom đóm | vitest + e2e |
+| AC-099-6-4 | đường thật · PD-659 (d) | Bé mặc đồ, có cây, có buff | Dựng qua `characterGear → applyGear → applyKit` | Đòn thú dùng đúng chỉ số đó, không cộng hai lần, pet không hưởng | vitest |
+
+### US-099-7 · Bộ đồ Bạn Thú Giáp
+
+**Là** bé, **con muốn** gom bộ giáp tai thú, **để** trông như bạn của thú.
+
+| Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
+|---|---|---|---|---|---|
+| AC-099-7-1 | PLAN 3.4 · tiền lệ 13 mẫu (PD-643) | `sets.json` | Quét | Bộ "Bạn Thú Giáp", hệ Sinh Vật, `classAffinity = beastmaster`: 10 ô đồ mặc + 3 mẫu vũ khí = 13 mẫu [TẠM] (Mia; PLAN còn ghi 2 vũ khí) | vitest content |
+| AC-099-7-2 | PLAN 3.4 | Dữ liệu bậc màu | Quét | Màu độ hiếm tím, dùng bảng mốc 2/4/6/8/10/12 × 1,2 có sẵn, không thêm hiệu ứng số mới; không chấm icon hệ trên thẻ món (PD-694) | vitest |
+| AC-099-7-3 | PD-652 (tiền lệ) | Mặc ≥ 6 món, `elements` bật | Đánh quái và boss | +8 % sát thương hệ Sinh Vật [TẠM] (Mia); `elements` tắt hoặc < 6 món = 0 | vitest |
+| AC-099-7-4 | PLAN 3.4 | `cls4` bật | Boss, tinh anh rơi đồ, xưởng chế, Thử Luyện có sẵn | Mỗi ô rơi được ≥ 1 mẫu, tỉ lệ như bộ nghề khác; không nguồn rơi mới, không hộp may rủi | vitest drop |
+| AC-099-7-5 | PD-695 | Bé Gọi Thú nhận quà mốc hoặc rương "chọn 1" có món bộ | Nhận | Món thuộc Bạn Thú Giáp, nhãn ghi đúng tên bộ | vitest |
+| AC-099-7-6 | PD-729 | `cls4` tắt, chưa có nhân vật Gọi Thú | Rơi đồ, mở Balo | 0 mẫu của bộ này rơi hoặc hiện | vitest |
+| AC-099-7-7 | PLAN 3.4 (ART-SYNC) | 13 mẫu | Đối chiếu ở Balo 667×375 | Đủ 13 icon đọc được ở 44 px; icon, hình món, hệ cùng ý (mũ tai thú, áo choàng có đuôi, bao tay vuốt, giày dấu chân); hình chờ H-56 | script + Dom |
+
+### US-099-8 · Cây Trấn Phái "Bầy Bạn Thú"
+
+**Là** bé, **con muốn** cây riêng cho bạn thú, **để** tiêu điểm theo con thú mình thích.
+
+Nguồn: TP mục 7, bảng "Người Gọi Thú". Nút DÒNG chỉ đổi tham số chiêu, không có động cơ Lối (PD-729, như PD-658). Số là [TẠM] (Kane, Ben).
+
+| Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
+|---|---|---|---|---|---|
+| AC-099-8-1 | TP mục 7 | `talents.json` | Quét cây | 16 nút đúng id, giá, cổng cấp, Requires, Excludes của bảng; mở hết 23 điểm; 2 rẽ chọn 1 (`he1`, `vk3`) | vitest |
+| AC-099-8-2 | TP mục 5 · PD-560 | Cấp 10 / 20 / 30 / 40 | Qua Thử Luyện `TL-beastmaster-N` | Điểm 2 / 5 / 8 / 12; `earned ≤ 12`; không kẹt điểm; lưu theo (bé, nghề) | vitest |
+| AC-099-8-3 | TP mục 8 | Ba build Đàn Sói, Bạn Cây, Gấu Giữ | Mua 8 rồi 12 điểm | Mua được đúng danh sách nút; Chiến lực lệch nhau ≤ 12 % | vitest |
+| AC-099-8-4 | `loi1.2` | Có nút Sói Nhanh | Đo hồi Gọi Sói, Bầy Sói | Giảm 3 % [TẠM]; chiêu khác không đổi | vitest |
+| AC-099-8-5 | `loi1.3` | Có nút Sói Đàn | Tung Gọi Sói, Bầy Sói | Số sói tối đa +1 so với khi chưa mua | vitest |
+| AC-099-8-6 | `loi2.1` | Có nút Chim Sáng, quái mang dấu | Bất kỳ bé nào trong đội đánh | Sát thương +6 % [TẠM]; 2 nguồn dấu vẫn +6 % | vitest |
+| AC-099-8-7 | `he1.f0` / `he1.f1` | Mua một trong hai | Tung chiêu chủ [TẠM] (Kane) | Gấu Chắn: gấu phụ đứng 4 s; hoặc Dây Siết: trói 3 s; mua cái này thì cái kia khoá | vitest |
+| AC-099-8-8 | `vk1.*` | Cầm Còi Thú | Tính chỉ số | Còi Vang: tầm sóng 5,5 ô; Còi Gấp: thú nhỏ lao nhanh hơn 6 % [TẠM] | vitest |
+| AC-099-8-9 | `vk2.*` · PD-596 | Cầm Trượng | Đo đòn thường | Chỉ Thú: sát thương đòn thường +8 %; Chỉ Rộng: bán kính +0,5 ô. Ben xác nhận tham số có tác dụng với vũ khí này (Q-Ben-3) | vitest sim |
+| AC-099-8-10 | `vk3.*` | Cầm Roi | Đo đòn thường | Roi Dài: tầm 3,5 ô; Roi Trói: trói 1,0 s; Roi Hoa: hồi nhẹ bạn gần [TẠM] (Kane: %, tầm); hai nút cuối chọn 1 | vitest sim |
+| AC-099-8-11 | TP AC-TP-18 | Có nút vũ khí | Cầm vũ khí khác loại | Chỉ số và hành vi y như chưa mua | vitest |
+| AC-099-8-12 | `ht1.*` | Mua 3 nút, cầm bất kỳ vũ khí | Tính chỉ số | `def` +7,5 %, tốc +6 %, hồi máu +0,0075 [TẠM] | vitest `characterStats` |
+| AC-099-8-13 | luật cứng | 667×375, 932×430 | Mở cây | 16 nút ≥ 44 px, icon trước chữ, không cuộn dọc, hình khác 5 cây kia | e2e |
+
+### US-099-9 · Một mình, chơi chung, máy cũ, đổi chủ phòng
+
+**Là** bé, **con muốn** bạn trong đội cũng thấy thú của con, **để** cùng chơi vui.
+
+| Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
+|---|---|---|---|---|---|
+| AC-099-9-1 | PLAN 3.1 | Một mình, không bạn | Tung đủ 10 chiêu | Chiêu nào cũng có tác dụng; hồi của cây / thú cây áp lên chính bé | vitest sim |
+| AC-099-9-2 | TECH 2.3 | Chủ phòng và 2 khách đều có `cls4` | Một bé gọi thú | Cả 3 máy thấy hình thú đúng chỗ, đúng thời hạn; sát thương, trói, kéo, dấu do chủ phòng tính | e2e 3 máy |
+| AC-099-9-3 | TECH 2.3 | Khách là Gọi Thú | Tung chiêu | Công hạ tính cho khách; lệch vị trí hình giữa hai máy ≤ 1 ô [TẠM] (Ben) ở RTT 220 ms | e2e có trễ |
+| AC-099-9-4 | PD-729 | Một máy không có `cls4` | Phòng có bé Gọi Thú | Ghế đó khoá bằng icon 🔒, ván không bắt đầu; máy thiếu cờ không nhận tin `start` chứa `beastmaster` hay vũ khí mới; không treo | e2e `lan_party` |
+| AC-099-9-5 | PD-729 | Chủ phòng tắt `cls4`, khách bật | Khách vào phòng | Khách không chọn được Gọi Thú trong phòng đó | e2e |
+| AC-099-9-6 | tiền lệ `cls3` | Mã giao thức | Thêm cờ `cls4` ở `hello.f` | `PROTOCOL_VERSION` không đổi; phòng không có Gọi Thú chơi như 0.9.8, snapshot không thêm trường [TẠM] (Ben) | vitest net |
+| AC-099-9-7 | PD-521 · TECH 2.6 | Đội 3 Gọi Thú | Cả 3 gọi vật thú liên tục 60 s | Không quá 4 vật thú trong ván (AC-099-2-6); snapshot thêm ≤ 2 KB [TẠM] (Ben) | bench |
+| AC-099-9-8 | PD-703 · S98-18 [TẠM] (Ben) | Vật thú đang đứng, chủ phòng rời | Khách lên làm chủ | Vật thú đang chạy tắt; không nhân đôi; hồi chiêu đã tính giữ nguyên; chiêu mới dùng được; 0 lỗi console | e2e đổi chủ |
+| AC-099-9-9 | PD-638 | Ván nhóm | Mở Balo, đổi chiêu, vũ khí, cây giữa ván | Khoá 🔒 như nghề cũ | e2e |
+
+### US-099-10 · HUD, hình thật, giảm chuyển động, máy yếu, an toàn trẻ
+
+**Là** bé chưa biết đọc, **con muốn** nhìn hình là biết thú nào đang giúp, **để** không bị rối.
+
+**10 điểm gắn hình** (như Dược Sĩ): 1 thẻ nghề · 2 chân dung HUD · 3 chân dung đội · 4 nút J · 5 popup đòn thường · 6 nút chiêu · 7 đạn / đòn của từng vũ khí · 8 hiệu ứng trúng · 9 hạt hạ quái · 10 màn kết quả.
+
+| Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
+|---|---|---|---|---|---|
+| AC-099-10-1 | PD-659 (a) · H-56 | Bản phát hành | Quét 10 điểm ở 667×375 và 932×430 | 10 / 10 hình thật của Gọi Thú; 0 emoji, 0 hình nghề khác | e2e ảnh |
+| AC-099-10-2 | SPRINT S99-04 · H-56 | Atlas | Quét clip | Nghề: đứng, chạy, đánh, gọi thú, ngã × 3 vũ khí cho mỗi giới Dom chốt; thú: sói, chim, gấu, thú cây, hổ, cây lớn, thú nhỏ của Còi, 0 thiếu | script |
+| AC-099-10-3 | PLAN 3.1 | Vật thú đè lên hình một bé | Vẽ | Vật thú mờ còn 50 % [TẠM] (Dom); bé vẫn thấy mình | ảnh |
+| AC-099-10-4 | PLAN 3.1 | Mọi hình thú | Đo | Sói, chim, thú nhỏ ≤ 1 ô; gấu, hổ, cây lớn ≤ 2 × 2 ô [TẠM] (Dom); không che nút và khung HUD | ảnh 667×375 |
+| AC-099-10-5 | PLAN 3.1 | Hình thú | Dom, Mia xem | Thú dễ thương mà ngầu (giáp, mắt neon); đòn cắn không máu, không vết thương; thú tan thành dấu chân sáng, không "chết" | review |
+| AC-099-10-6 | luật cứng | Giảm chuyển động bật | Gọi thú | Thú chớp hiện tại đích khung đầu trong ≤ 300 ms, không bay, không nhấp nháy, không rung màn; hiệu lực không đổi | e2e 2 ảnh |
+| AC-099-10-7 | PLAN 0.8 | 3 bé Gọi Thú, máy thấp, 667×375 | Gọi thú liên tục 60 s | ≥ 30 fps; hạt / vòng cùng lúc ≤ 60 (gộp khi vượt); kết quả sim không đổi theo cấu hình máy | bench `BENCH=1 BENCH_N=3` + máy thật |
+| AC-099-10-8 | luật cứng | Ô 3 chiêu | Xem 2 cỡ màn | Icon đúng chiêu, nút ≥ 44 px, hồi chiêu hiện như nghề khác, không thêm nút mới | e2e |
+| AC-099-10-9 | PD-705 · luật trẻ em | Mọi tên, mô tả, tên đọc của nghề | Quét | 0 chữ "giết"; mô tả chiêu ≤ 12 từ; 0 chat chữ, 0 dữ liệu cá nhân; không tên thú do bé gõ | vitest quét chuỗi + Mia |
+| AC-099-10-10 | luật cứng | Co-op | Quét | Không chiêu thú nào đánh, trói, kéo bé khác | vitest |
+
+### US-099-11 · Điều kiện chung
+
+| Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
+|---|---|---|---|---|---|
+| AC-099-11-1 | CLAUDE.md | Mọi thẻ code | Trước handoff | `npx vitest run src/sim/golden` và bitparity đạt 100 %; `git diff --stat v0.9.8 -- src/sim/golden` = 0 dòng, ngoại lệ tối đa 1 dòng kiểu dữ liệu vũ khí ở `scenarios.ts` (Jarvis duyệt) | lệnh máy |
+| AC-099-11-2 | PD-729 | `cls4` và `elements` tắt | Chạy 5 nghề cũ | Hành vi và số giống 0.9.8 từng bit; không rút thêm `rng` | golden + vitest |
+| AC-099-11-3 | CLAUDE.md | Mọi thẻ code | Trước handoff | `node tools/check-boundaries.mjs` sạch; `npx tsc --noEmit` sạch; `npm run build` sạch | lệnh máy |
+| AC-099-11-4 | PD-661 · S99-06 · PD-659 (b) | Bench nghề mới, 5 vùng × ≥ 3 seed, Chromium, 2 vòng | Đo | Từng ngưỡng của S99-06 ghi Đạt / Không đạt | báo cáo Helen |
+| AC-099-11-5 | PD-659 (c) | Bot một mình và 3 bé | Chạy ván | Bot gọi thú ≥ 1 lần mỗi ván; 0 ngoại lệ, 0 lượt kẹt | vitest bot |
+| AC-099-11-6 | PD-659 (e) | Đổi số hoặc AC trong tệp này | Sửa | Lịch sử liệt kê AC / TC bị kéo theo | review |
+
+## 5. Nguồn ↔ AC (mọi ý của PLAN về Gọi Thú)
+
+| Ý trong PLAN | Mục | AC, hoặc lý do bỏ |
+|---|---|---|
+| Vai "đánh cùng bạn thú": sói đánh, gấu giữ, thú cây trói, đội "có thêm bạn" | 3, 3.1 | 5-1, 5-9, 5-11, 9-2 |
+| Tên, phụ đề "Bạn Của Thú" 🐾 | 3.1 | 1-3 |
+| Bé thích đổi thú; mang tối đa 3 thú trong 3 ô chiêu | 3.1 | 5-15 |
+| Thú dễ thương, ngầu (giáp, mắt neon) | 3.1 | 10-5 |
+| Rủi ro thú che tầm nhìn: giới hạn cỡ, mờ khi bé chạm | 3.1 | 10-3, 10-4 |
+| Pha 1 thú chớp bằng hành vi có sẵn | 3.1 | 2-1..2-3 |
+| Pha 2 thú ở lại, thực thể thật | 3.1 | Bỏ: 1.0.0 nếu Ben duyệt (SPRINT-098 mục 3). Vật thú đứng yên: Q-Ben-2 |
+| Hai dòng Sinh Vật + Thực vật, 10 chiêu mốc 10..50, chọn 3 | 0B.2, 3.1 | 5-1..5-16 |
+| Dạng a / b / c theo vũ khí | 0B.2 | 5-1, 5-4, 5-9, 5-13; số ở S99-03 |
+| Nội tại riêng | 3.1 | Bỏ: PLAN không nói nội tại nào (Q-Mia-2) |
+| 3 vũ khí riêng Còi, Trượng, Roi | 0B.1 | 4-1..4-8 |
+| Bảng 3.1 chỉ 2 vũ khí (Còi Thú, Trượng Thú) | 3.1 | Thay bằng 3 vũ khí của 0B.1 (SPRINT-098) |
+| Vũ khí dùng clip gậy / quyền trượng, Roi vẽ mới | 0B.1 | 10-2; kỹ thuật ở S99-02 |
+| Hệ Sinh Vật: màu, icon, họ hình, hiệu ứng, tiếng thú nhỏ | 3.2 | 3-5; âm thanh: Q-Mia-3 |
+| Vòng khắc chế phụ, ▲ / ▽, hệ số ×1,25 / ×0,8 | 3.2 | 3-2..3-4 |
+| Phản Ứng Hệ (Ám + Sinh Vật) | 3.3 | Bỏ: chưa duyệt |
+| F2 pet đánh | 3.3 | Bỏ: chỉ xét khi xong pha 2 |
+| Bộ Bạn Thú Giáp, màu tím, vũ khí của bộ, nguồn rơi | 3.4 | 7-1..7-7 |
+| Chấm icon hệ trên thẻ món | 3.4 | Bỏ: PD-694 |
+| Thưởng "+ % sát thương hệ" | TECH 2.3 | 7-3 |
+| 5 Lối: Bầy Sói, Chim Đánh Dấu, Gấu Gầm Dồn, Dây Lan, Thú Hợp Thể; combo; T4; Độ Thuần Thục; "gợi ý Lối" | 0 | Bỏ: Lối là thẻ sau (PD-729). "Mỗi sói đẻ sói con" giữ ở 5-7 vì là chữ của chiêu |
+| 8 chiêu học chéo, gồm Gọi Chim Nhỏ, Gọi Sói Đôi cho nghề cũ | 0B.3 | Bỏ: SPRINT-098 không có (Q-Mia-1) |
+| Vai đội bằng icon 🐾 / 💚, HUD 6 bé, gợi ý đội hình | 2.4 | Bỏ: thuộc đợt 6 bé, không thuộc 0.9.9 |
+| Chọn bé tách nghề, đổi nghề miễn phí ở Làng, Tủ đồ nghề, `look` | 4 | Bỏ: không phải việc của nghề mới; `release/0.9.7` chưa có đổi nghề (Q-Mia-4) |
+| Nghề khoá trong ván, không ép đội hình | 4.5 | 9-9 |
+| Cây "Bầy Bạn Thú" 5 hướng, ngân sách 8 | 5.5 | Thay bằng TP v1.07 16 nút (PD-604..609): 8-1..8-13 |
+| Thử Luyện theo mốc | 5.2 | 8-2; dùng cơ chế có sẵn, không viết nhiệm vụ mới |
+| Cân bằng, ngưỡng đo | 0.9, 7 | 11-4 |
+| Luật an toàn trẻ em | 8 | 10-9, 10-10 |
+
+## 6. Câu hỏi còn mở (làm theo mặc định, không chặn)
+
+| Mã | Hỏi | Ai | Mặc định |
+|---|---|---|---|
+| H-56 | Hình người Gọi Thú, thú, màu | Harry | chưa chốt: S99-04, 05 chờ |
+| Q-Mia-1 | 2 chiêu học chéo Sinh Vật (Gọi Chim Nhỏ, Gọi Sói Đôi): TECH 8.4 xếp cùng đợt Gọi Thú, SPRINT-098 không có | Mia | không làm ở 0.9.9 |
+| Q-Mia-2 | PLAN 3.1 nói mỗi nghề có "nội tại riêng" nhưng không nói Gọi Thú có gì | Mia | không có |
+| Q-Mia-3 | "Tiếng thú nhỏ" (PLAN 3.2): cần âm mới không? | Mia | dùng âm có sẵn |
+| Q-Mia-4 | Đổi nghề ở Làng (PLAN 4) chưa có trong mã; 1.0.0 mở nghề thì có cần không? | Mia | ngoài 0.9.9 |
+| Q-Mia-5 | Nhận G3, G4; bộ 13 mẫu (7-1); +8 % (7-3); dấu chim không nút thì không tăng sát thương (5-6) | Mia | như đã ghi |
+| Q-Ben-1 | Mã `beastmaster`, 3 mã vũ khí, `SAVE_VERSION` + 1 | Ben | như mục 1, 1-6 |
+| Q-Ben-2 | PLAN 3.1 "pha 1 không có thực thể sống lâu" nhưng 0B.2 có gấu 5 s, chim 8 s, hổ 8 s "ở lại"; TECH 2.3 lại đề xuất thực thể `Summon`. Vật thú đứng yên có đủ không? | Ben | đứng yên, không `Summon` |
+| Q-Ben-3 | `basicMul`, bán kính của nút Trượng có tác dụng với vũ khí này không (bài PD-596)? | Ben | đổi sang tham số có tác dụng, giữ 8 % |
+| Q-Ben-4 | Kéo quái (`pull`), soi bẫy ẩn (G6), đổi chủ phòng (9-8), trần vật thú (2-6: TECH ghi ≤ 4 mỗi ván ở 2.3, ≤ 6 khi ≥ 4 bé ở 2.6) | Ben | như đã ghi |
+| Q-Kane-1 | Bảng số 10 chiêu × 3 vũ khí, gồm dạng b / c của 4 chiêu cây chưa mô tả | Kane | S99-03 |
+| Q-Kane-2 | Số của Còi (đếm đòn, sát thương thú nhỏ), Trượng (vùng, nhịp), Roi (góc), Bầy Sói (số sói), chiêu chủ của `he1` | Kane | như đã ghi |
+
+## Lịch sử
+
+| Phiên bản | Ngày | Thay đổi | Ai |
+|---|---|---|---|
+| v1.00 | 2026-12-31 | K-251231-789 (S99-01): tạo mới | (BA) Celine |
