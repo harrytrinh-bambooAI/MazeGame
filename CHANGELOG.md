@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: sửa yêu cầu (bản 1.06) và bảng số (bản 1.05) nghề Dược Sĩ (K-251231-708): chùm bong bóng độc tỏa đúng 3 độ (mỗi viên cách nhau 0,75 độ), Dịch Bùng Phát nổ tối đa 3 lần mỗi lần dùng chiêu, Y dược màu hồng, Độc dược màu lime.
 - Tài liệu: soát độc lập nghề Dược Sĩ phần chiêu, độc, buff và chơi chung (K-251231-701): nghề cũ chơi y như 0.9.6; cần sửa trước khi gộp: Dịch Bùng Phát dạng Vạc nổ quá nhiều lần, bạn dùng bản cũ vẫn lọt vào ván kế có Dược Sĩ, bé được buff chạy nhanh bị trượt khi chơi chung, độc nổ dồn khi đổi chủ phòng.
 - Tài liệu: chốt hai điểm của Giáp Cỗ Máy 0.9.7: quái tinh anh ít máu vẫn bị cỗ máy trừ ít nhất 1 mỗi giây (không còn miễn nhiễm và choáng liên tục); phần công hạ boss chia tổng đúng 100 %, bé nào có đánh trúng thì được ít nhất 1 % (K-251231-703).
 - Tài liệu: sửa yêu cầu (bản 1.05) và bảng số (bản 1.04) nghề Dược Sĩ (K-251231-700): góc chùm bong bóng ghi theo góc toàn phần (chùm buff 60, tức lệch mỗi bên 30 độ), nói rõ cách đo vạc đặt lệch nhịp và đo Vạc Độc đến khi độc hết.
