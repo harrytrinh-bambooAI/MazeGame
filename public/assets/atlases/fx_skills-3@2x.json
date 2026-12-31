@@ -1,5 +1,821 @@
 {
  "frames": {
+  "kit_mage_bang_20_scepter_v1_side/00": {
+   "frame": {
+    "x": 2,
+    "y": 1950,
+    "w": 49,
+    "h": 44
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 104,
+    "y": 106,
+    "w": 49,
+    "h": 44
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_20_scepter_v1_side/01": {
+   "frame": {
+    "x": 1808,
+    "y": 1811,
+    "w": 88,
+    "h": 88
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 84,
+    "y": 84,
+    "w": 88,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_20_scepter_v1_side/02": {
+   "frame": {
+    "x": 634,
+    "y": 1811,
+    "w": 130,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 63,
+    "y": 63,
+    "w": 130,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_20_scepter_v1_side/03": {
+   "frame": {
+    "x": 1141,
+    "y": 1151,
+    "w": 174,
+    "h": 174
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 41,
+    "y": 41,
+    "w": 174,
+    "h": 174
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_20_scepter_v1_side/04": {
+   "frame": {
+    "x": 1580,
+    "y": 507,
+    "w": 216,
+    "h": 216
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 20,
+    "y": 20,
+    "w": 216,
+    "h": 216
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_20_scepter_v1_side/05": {
+   "frame": {
+    "x": 1800,
+    "y": 507,
+    "w": 216,
+    "h": 216
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 20,
+    "y": 20,
+    "w": 216,
+    "h": 216
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_20_scepter_v1_side/06": {
+   "frame": {
+    "x": 2,
+    "y": 737,
+    "w": 216,
+    "h": 216
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 20,
+    "y": 20,
+    "w": 216,
+    "h": 216
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_20_scepter_v1_side/07": {
+   "frame": {
+    "x": 222,
+    "y": 737,
+    "w": 216,
+    "h": 216
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 20,
+    "y": 20,
+    "w": 216,
+    "h": 216
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_30_scepter_side/00": {
+   "frame": {
+    "x": 1900,
+    "y": 1811,
+    "w": 140,
+    "h": 59
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 58,
+    "y": 197,
+    "w": 140,
+    "h": 59
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_30_scepter_side/01": {
+   "frame": {
+    "x": 1664,
+    "y": 1811,
+    "w": 140,
+    "h": 97
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 58,
+    "y": 141,
+    "w": 140,
+    "h": 97
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_30_scepter_side/02": {
+   "frame": {
+    "x": 958,
+    "y": 957,
+    "w": 140,
+    "h": 185
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 58,
+    "y": 53,
+    "w": 140,
+    "h": 185
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_30_scepter_side/03": {
+   "frame": {
+    "x": 1577,
+    "y": 1662,
+    "w": 140,
+    "h": 137
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 58,
+    "y": 101,
+    "w": 140,
+    "h": 137
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_30_scepter_side/04": {
+   "frame": {
+    "x": 1289,
+    "y": 1662,
+    "w": 140,
+    "h": 141
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 58,
+    "y": 97,
+    "w": 140,
+    "h": 141
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_30_scepter_side/05": {
+   "frame": {
+    "x": 1433,
+    "y": 1662,
+    "w": 140,
+    "h": 141
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 58,
+    "y": 97,
+    "w": 140,
+    "h": 141
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_30_side/00": {
+   "frame": {
+    "x": 318,
+    "y": 1811,
+    "w": 154,
+    "h": 134
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 51,
+    "y": 106,
+    "w": 154,
+    "h": 134
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_30_side/01": {
+   "frame": {
+    "x": 2,
+    "y": 1811,
+    "w": 154,
+    "h": 135
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 51,
+    "y": 105,
+    "w": 154,
+    "h": 135
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_30_side/02": {
+   "frame": {
+    "x": 160,
+    "y": 1811,
+    "w": 154,
+    "h": 135
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 51,
+    "y": 105,
+    "w": 154,
+    "h": 135
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_30_side/03": {
+   "frame": {
+    "x": 556,
+    "y": 1506,
+    "w": 154,
+    "h": 151
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 51,
+    "y": 89,
+    "w": 154,
+    "h": 151
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_30_side/04": {
+   "frame": {
+    "x": 714,
+    "y": 1506,
+    "w": 154,
+    "h": 151
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 51,
+    "y": 89,
+    "w": 154,
+    "h": 151
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_30_side/05": {
+   "frame": {
+    "x": 872,
+    "y": 1506,
+    "w": 154,
+    "h": 151
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 51,
+    "y": 89,
+    "w": 154,
+    "h": 151
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_40_scepter_side/00": {
+   "frame": {
+    "x": 1570,
+    "y": 1811,
+    "w": 90,
+    "h": 98
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 83,
+    "y": 79,
+    "w": 90,
+    "h": 98
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_40_scepter_side/01": {
+   "frame": {
+    "x": 1342,
+    "y": 1811,
+    "w": 122,
+    "h": 108
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 67,
+    "y": 74,
+    "w": 122,
+    "h": 108
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_40_scepter_side/02": {
+   "frame": {
+    "x": 476,
+    "y": 1811,
+    "w": 154,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 51,
+    "y": 63,
+    "w": 154,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_40_scepter_side/03": {
+   "frame": {
+    "x": 392,
+    "y": 1506,
+    "w": 160,
+    "h": 152
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 48,
+    "y": 52,
+    "w": 160,
+    "h": 152
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_40_scepter_side/04": {
+   "frame": {
+    "x": 1319,
+    "y": 1151,
+    "w": 174,
+    "h": 174
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 41,
+    "y": 41,
+    "w": 174,
+    "h": 174
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_40_scepter_side/05": {
+   "frame": {
+    "x": 442,
+    "y": 737,
+    "w": 196,
+    "h": 212
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 30,
+    "y": 22,
+    "w": 196,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_40_scepter_side/06": {
+   "frame": {
+    "x": 950,
+    "y": 262,
+    "w": 216,
+    "h": 234
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 20,
+    "y": 11,
+    "w": 216,
+    "h": 234
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_40_side/00": {
+   "frame": {
+    "x": 1468,
+    "y": 1811,
+    "w": 98,
+    "h": 98
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 79,
+    "y": 78,
+    "w": 98,
+    "h": 98
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_40_side/01": {
+   "frame": {
+    "x": 1100,
+    "y": 1811,
+    "w": 122,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 67,
+    "y": 65,
+    "w": 122,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_40_side/02": {
+   "frame": {
+    "x": 1678,
+    "y": 1506,
+    "w": 146,
+    "h": 146
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 55,
+    "y": 52,
+    "w": 146,
+    "h": 146
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_40_side/03": {
+   "frame": {
+    "x": 1497,
+    "y": 1151,
+    "w": 168,
+    "h": 171
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 44,
+    "y": 39,
+    "w": 168,
+    "h": 171
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_40_side/04": {
+   "frame": {
+    "x": 1704,
+    "y": 737,
+    "w": 192,
+    "h": 198
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 32,
+    "y": 26,
+    "w": 192,
+    "h": 198
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_40_side/05": {
+   "frame": {
+    "x": 1362,
+    "y": 507,
+    "w": 214,
+    "h": 220
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 21,
+    "y": 14,
+    "w": 214,
+    "h": 220
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_40_side/06": {
+   "frame": {
+    "x": 1802,
+    "y": 2,
+    "w": 239,
+    "h": 245
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 9,
+    "y": 1,
+    "w": 239,
+    "h": 245
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
   "kit_mage_bang_50_scepter_side/00": {
    "frame": {
     "x": 2,
@@ -50,8 +866,8 @@
   },
   "kit_mage_bang_50_scepter_side/02": {
    "frame": {
-    "x": 230,
-    "y": 750,
+    "x": 2,
+    "y": 507,
     "w": 226,
     "h": 226
    },
@@ -74,8 +890,8 @@
   },
   "kit_mage_bang_50_scepter_side/03": {
    "frame": {
-    "x": 1804,
-    "y": 981,
+    "x": 770,
+    "y": 957,
     "w": 184,
     "h": 188
    },
@@ -98,8 +914,8 @@
   },
   "kit_mage_bang_50_scepter_side/04": {
    "frame": {
-    "x": 1430,
-    "y": 981,
+    "x": 396,
+    "y": 957,
     "w": 178,
     "h": 190
    },
@@ -122,8 +938,8 @@
   },
   "kit_mage_bang_50_scepter_side/05": {
    "frame": {
-    "x": 1292,
-    "y": 1195,
+    "x": 353,
+    "y": 1151,
     "w": 192,
     "h": 176
    },
@@ -146,8 +962,8 @@
   },
   "kit_mage_bang_50_scepter_side/06": {
    "frame": {
-    "x": 378,
-    "y": 1195,
+    "x": 1478,
+    "y": 957,
     "w": 191,
     "h": 182
    },
@@ -170,8 +986,8 @@
   },
   "kit_mage_bang_50_scepter_side/07": {
    "frame": {
-    "x": 1230,
-    "y": 981,
+    "x": 2,
+    "y": 957,
     "w": 196,
     "h": 190
    },
@@ -192,10 +1008,178 @@
     "y": 0.875
    }
   },
-  "kit_mage_lua_10_hit_side/00": {
+  "kit_mage_bang_50_side/00": {
    "frame": {
     "x": 695,
-    "y": 1721,
+    "y": 1662,
+    "w": 152,
+    "h": 142
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 48,
+    "y": 60,
+    "w": 152,
+    "h": 142
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_50_side/01": {
+   "frame": {
+    "x": 202,
+    "y": 957,
+    "w": 190,
+    "h": 190
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 33,
+    "y": 33,
+    "w": 190,
+    "h": 190
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_50_side/02": {
+   "frame": {
+    "x": 232,
+    "y": 507,
+    "w": 222,
+    "h": 222
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 17,
+    "y": 17,
+    "w": 222,
+    "h": 222
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_50_side/03": {
+   "frame": {
+    "x": 458,
+    "y": 507,
+    "w": 222,
+    "h": 222
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 17,
+    "y": 17,
+    "w": 222,
+    "h": 222
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_50_side/04": {
+   "frame": {
+    "x": 684,
+    "y": 507,
+    "w": 222,
+    "h": 222
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 17,
+    "y": 17,
+    "w": 222,
+    "h": 222
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_50_side/05": {
+   "frame": {
+    "x": 910,
+    "y": 507,
+    "w": 222,
+    "h": 222
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 17,
+    "y": 17,
+    "w": 222,
+    "h": 222
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_bang_50_side/06": {
+   "frame": {
+    "x": 1136,
+    "y": 507,
+    "w": 222,
+    "h": 222
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 17,
+    "y": 17,
+    "w": 222,
+    "h": 222
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_mage_lua_10_hit_side/00": {
+   "frame": {
+    "x": 851,
+    "y": 1662,
     "w": 142,
     "h": 142
    },
@@ -218,8 +1202,8 @@
   },
   "kit_mage_lua_10_hit_side/01": {
    "frame": {
-    "x": 799,
-    "y": 1383,
+    "x": 169,
+    "y": 1335,
     "w": 166,
     "h": 166
    },
@@ -242,8 +1226,8 @@
   },
   "kit_mage_lua_10_hit_side/02": {
    "frame": {
-    "x": 1612,
-    "y": 981,
+    "x": 578,
+    "y": 957,
     "w": 188,
     "h": 188
    },
@@ -266,8 +1250,8 @@
   },
   "kit_mage_lua_10_hit_side/03": {
    "frame": {
-    "x": 1810,
-    "y": 750,
+    "x": 642,
+    "y": 737,
     "w": 210,
     "h": 210
    },
@@ -290,8 +1274,8 @@
   },
   "kit_mage_lua_10_hit_side/04": {
    "frame": {
-    "x": 910,
-    "y": 507,
+    "x": 1170,
+    "y": 262,
     "w": 232,
     "h": 232
    },
@@ -338,8 +1322,8 @@
   },
   "kit_mage_lua_10_scepter_hit_side/00": {
    "frame": {
-    "x": 841,
-    "y": 1721,
+    "x": 997,
+    "y": 1662,
     "w": 142,
     "h": 142
    },
@@ -362,8 +1346,8 @@
   },
   "kit_mage_lua_10_scepter_hit_side/01": {
    "frame": {
-    "x": 1139,
-    "y": 1383,
+    "x": 509,
+    "y": 1335,
     "w": 164,
     "h": 164
    },
@@ -386,8 +1370,8 @@
   },
   "kit_mage_lua_10_scepter_hit_side/02": {
    "frame": {
-    "x": 2,
-    "y": 1195,
+    "x": 1102,
+    "y": 957,
     "w": 184,
     "h": 184
    },
@@ -410,8 +1394,8 @@
   },
   "kit_mage_lua_10_scepter_hit_side/03": {
    "frame": {
-    "x": 430,
-    "y": 981,
+    "x": 1284,
+    "y": 737,
     "w": 206,
     "h": 206
    },
@@ -434,8 +1418,8 @@
   },
   "kit_mage_lua_10_scepter_hit_side/04": {
    "frame": {
-    "x": 1146,
-    "y": 507,
+    "x": 1406,
+    "y": 262,
     "w": 228,
     "h": 228
    },
@@ -506,8 +1490,8 @@
   },
   "kit_mage_lua_10_scepter_side/00": {
    "frame": {
-    "x": 1668,
-    "y": 1195,
+    "x": 549,
+    "y": 1151,
     "w": 144,
     "h": 176
    },
@@ -530,8 +1514,8 @@
   },
   "kit_mage_lua_10_scepter_side/01": {
    "frame": {
-    "x": 1816,
-    "y": 1195,
+    "x": 697,
+    "y": 1151,
     "w": 144,
     "h": 176
    },
@@ -554,8 +1538,8 @@
   },
   "kit_mage_lua_10_scepter_side/02": {
    "frame": {
-    "x": 2,
-    "y": 1383,
+    "x": 845,
+    "y": 1151,
     "w": 144,
     "h": 176
    },
@@ -578,8 +1562,8 @@
   },
   "kit_mage_lua_10_scepter_side/03": {
    "frame": {
-    "x": 150,
-    "y": 1383,
+    "x": 993,
+    "y": 1151,
     "w": 144,
     "h": 176
    },
@@ -602,8 +1586,8 @@
   },
   "kit_mage_lua_10_scepter_v1_hit_side/00": {
    "frame": {
-    "x": 987,
-    "y": 1721,
+    "x": 1143,
+    "y": 1662,
     "w": 142,
     "h": 142
    },
@@ -626,8 +1610,8 @@
   },
   "kit_mage_lua_10_scepter_v1_hit_side/01": {
    "frame": {
-    "x": 1307,
-    "y": 1383,
+    "x": 677,
+    "y": 1335,
     "w": 164,
     "h": 164
    },
@@ -650,8 +1634,8 @@
   },
   "kit_mage_lua_10_scepter_v1_hit_side/02": {
    "frame": {
-    "x": 190,
-    "y": 1195,
+    "x": 1290,
+    "y": 957,
     "w": 184,
     "h": 184
    },
@@ -674,8 +1658,8 @@
   },
   "kit_mage_lua_10_scepter_v1_hit_side/03": {
    "frame": {
-    "x": 640,
-    "y": 981,
+    "x": 1494,
+    "y": 737,
     "w": 206,
     "h": 206
    },
@@ -698,8 +1682,8 @@
   },
   "kit_mage_lua_10_scepter_v1_hit_side/04": {
    "frame": {
-    "x": 1378,
-    "y": 507,
+    "x": 1638,
+    "y": 262,
     "w": 228,
     "h": 228
    },
@@ -770,8 +1754,8 @@
   },
   "kit_mage_lua_10_scepter_v1_side/00": {
    "frame": {
-    "x": 298,
-    "y": 1383,
+    "x": 1669,
+    "y": 1151,
     "w": 163,
     "h": 167
    },
@@ -794,8 +1778,8 @@
   },
   "kit_mage_lua_10_scepter_v1_side/01": {
    "frame": {
-    "x": 465,
-    "y": 1383,
+    "x": 1836,
+    "y": 1151,
     "w": 163,
     "h": 167
    },
@@ -818,8 +1802,8 @@
   },
   "kit_mage_lua_10_scepter_v1_side/02": {
    "frame": {
-    "x": 1125,
-    "y": 1195,
+    "x": 186,
+    "y": 1151,
     "w": 163,
     "h": 178
    },
@@ -842,8 +1826,8 @@
   },
   "kit_mage_lua_10_scepter_v1_side/03": {
    "frame": {
-    "x": 632,
-    "y": 1383,
+    "x": 2,
+    "y": 1335,
     "w": 163,
     "h": 167
    },
@@ -866,8 +1850,8 @@
   },
   "kit_mage_lua_10_side/00": {
    "frame": {
-    "x": 1843,
-    "y": 1383,
+    "x": 1049,
+    "y": 1335,
     "w": 163,
     "h": 154
    },
@@ -890,8 +1874,8 @@
   },
   "kit_mage_lua_10_side/01": {
    "frame": {
-    "x": 2,
-    "y": 1563,
+    "x": 1216,
+    "y": 1335,
     "w": 163,
     "h": 154
    },
@@ -914,8 +1898,8 @@
   },
   "kit_mage_lua_10_side/02": {
    "frame": {
-    "x": 169,
-    "y": 1563,
+    "x": 1383,
+    "y": 1335,
     "w": 163,
     "h": 154
    },
@@ -938,8 +1922,8 @@
   },
   "kit_mage_lua_10_side/03": {
    "frame": {
-    "x": 336,
-    "y": 1563,
+    "x": 1550,
+    "y": 1335,
     "w": 163,
     "h": 154
    },
@@ -962,8 +1946,8 @@
   },
   "kit_mage_lua_20_hit_side/00": {
    "frame": {
-    "x": 1795,
-    "y": 1721,
+    "x": 1226,
+    "y": 1811,
     "w": 112,
     "h": 112
    },
@@ -986,8 +1970,8 @@
   },
   "kit_mage_lua_20_hit_side/01": {
    "frame": {
-    "x": 1321,
-    "y": 1721,
+    "x": 768,
+    "y": 1811,
     "w": 130,
     "h": 130
    },
@@ -1010,8 +1994,8 @@
   },
   "kit_mage_lua_20_hit_side/02": {
    "frame": {
-    "x": 1413,
-    "y": 1563,
+    "x": 1338,
+    "y": 1506,
     "w": 148,
     "h": 148
    },
@@ -1034,8 +2018,8 @@
   },
   "kit_mage_lua_20_hit_side/03": {
    "frame": {
-    "x": 969,
-    "y": 1383,
+    "x": 339,
+    "y": 1335,
     "w": 166,
     "h": 166
    },
@@ -1058,8 +2042,8 @@
   },
   "kit_mage_lua_20_hit_side/04": {
    "frame": {
-    "x": 573,
-    "y": 1195,
+    "x": 1673,
+    "y": 957,
     "w": 180,
     "h": 180
    },
@@ -1082,8 +2066,8 @@
   },
   "kit_mage_lua_20_scepter_hit_side/00": {
    "frame": {
-    "x": 1105,
-    "y": 1563,
+    "x": 1030,
+    "y": 1506,
     "w": 150,
     "h": 150
    },
@@ -1106,8 +2090,8 @@
   },
   "kit_mage_lua_20_scepter_hit_side/01": {
    "frame": {
-    "x": 757,
-    "y": 1195,
+    "x": 1857,
+    "y": 957,
     "w": 180,
     "h": 180
    },
@@ -1130,8 +2114,8 @@
   },
   "kit_mage_lua_20_scepter_hit_side/02": {
    "frame": {
-    "x": 2,
-    "y": 981,
+    "x": 856,
+    "y": 737,
     "w": 210,
     "h": 210
    },
@@ -1202,8 +2186,8 @@
   },
   "kit_mage_lua_20_scepter_side/00": {
    "frame": {
-    "x": 503,
-    "y": 1563,
+    "x": 1717,
+    "y": 1335,
     "w": 208,
     "h": 152
    },
@@ -1226,8 +2210,8 @@
   },
   "kit_mage_lua_20_scepter_side/01": {
    "frame": {
-    "x": 1639,
-    "y": 1383,
+    "x": 845,
+    "y": 1335,
     "w": 200,
     "h": 154
    },
@@ -1250,8 +2234,8 @@
   },
   "kit_mage_lua_20_scepter_side/02": {
    "frame": {
-    "x": 919,
-    "y": 1563,
+    "x": 206,
+    "y": 1506,
     "w": 182,
     "h": 152
    },
@@ -1274,8 +2258,8 @@
   },
   "kit_mage_lua_20_scepter_side/03": {
    "frame": {
-    "x": 715,
-    "y": 1563,
+    "x": 2,
+    "y": 1506,
     "w": 200,
     "h": 152
    },
@@ -1298,8 +2282,8 @@
   },
   "kit_mage_lua_20_scepter_v1_hit_side/00": {
    "frame": {
-    "x": 1259,
-    "y": 1563,
+    "x": 1184,
+    "y": 1506,
     "w": 150,
     "h": 150
    },
@@ -1322,8 +2306,8 @@
   },
   "kit_mage_lua_20_scepter_v1_hit_side/01": {
    "frame": {
-    "x": 941,
-    "y": 1195,
+    "x": 2,
+    "y": 1151,
     "w": 180,
     "h": 180
    },
@@ -1346,8 +2330,8 @@
   },
   "kit_mage_lua_20_scepter_v1_hit_side/02": {
    "frame": {
-    "x": 216,
-    "y": 981,
+    "x": 1070,
+    "y": 737,
     "w": 210,
     "h": 210
    },
@@ -1418,8 +2402,8 @@
   },
   "kit_mage_lua_20_scepter_v1_side/00": {
    "frame": {
-    "x": 1455,
-    "y": 1721,
+    "x": 902,
+    "y": 1811,
     "w": 194,
     "h": 128
    },
@@ -1442,8 +2426,8 @@
   },
   "kit_mage_lua_20_scepter_v1_side/01": {
    "frame": {
-    "x": 1133,
-    "y": 1721,
+    "x": 1721,
+    "y": 1662,
     "w": 184,
     "h": 136
    },
@@ -1467,7 +2451,7 @@
   "kit_mage_lua_20_scepter_v1_side/02": {
    "frame": {
     "x": 497,
-    "y": 1721,
+    "y": 1662,
     "w": 194,
     "h": 143
    },
@@ -1490,8 +2474,8 @@
   },
   "kit_mage_lua_20_scepter_v1_side/03": {
    "frame": {
-    "x": 1565,
-    "y": 1563,
+    "x": 1490,
+    "y": 1506,
     "w": 184,
     "h": 147
    },
@@ -1514,8 +2498,8 @@
   },
   "kit_mage_lua_20_side/00": {
    "frame": {
-    "x": 1753,
-    "y": 1563,
+    "x": 1828,
+    "y": 1506,
     "w": 161,
     "h": 145
    },
@@ -1539,7 +2523,7 @@
   "kit_mage_lua_20_side/01": {
    "frame": {
     "x": 2,
-    "y": 1721,
+    "y": 1662,
     "w": 161,
     "h": 145
    },
@@ -1563,7 +2547,7 @@
   "kit_mage_lua_20_side/02": {
    "frame": {
     "x": 167,
-    "y": 1721,
+    "y": 1662,
     "w": 161,
     "h": 145
    },
@@ -1587,7 +2571,7 @@
   "kit_mage_lua_20_side/03": {
    "frame": {
     "x": 332,
-    "y": 1721,
+    "y": 1662,
     "w": 161,
     "h": 145
    },
@@ -1607,534 +2591,6 @@
     "x": 0.5,
     "y": 0.875
    }
-  },
-  "kit_mage_lua_30_scepter_side/00": {
-   "frame": {
-    "x": 1802,
-    "y": 2,
-    "w": 241,
-    "h": 241
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 15,
-    "y": 0,
-    "w": 241,
-    "h": 241
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_mage_lua_30_scepter_side/01": {
-   "frame": {
-    "x": 454,
-    "y": 507,
-    "w": 226,
-    "h": 238
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 15,
-    "y": 3,
-    "w": 226,
-    "h": 238
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_mage_lua_30_scepter_side/02": {
-   "frame": {
-    "x": 460,
-    "y": 750,
-    "w": 226,
-    "h": 226
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 15,
-    "y": 15,
-    "w": 226,
-    "h": 226
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_mage_lua_30_scepter_side/03": {
-   "frame": {
-    "x": 1475,
-    "y": 1383,
-    "w": 160,
-    "h": 160
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 48,
-    "y": 48,
-    "w": 160,
-    "h": 160
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_mage_lua_30_scepter_side/04": {
-   "frame": {
-    "x": 1488,
-    "y": 1195,
-    "w": 176,
-    "h": 176
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 40,
-    "y": 40,
-    "w": 176,
-    "h": 176
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_mage_lua_30_scepter_side/05": {
-   "frame": {
-    "x": 1032,
-    "y": 981,
-    "w": 194,
-    "h": 194
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 31,
-    "y": 31,
-    "w": 194,
-    "h": 194
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_mage_lua_30_scepter_side/06": {
-   "frame": {
-    "x": 1594,
-    "y": 750,
-    "w": 212,
-    "h": 212
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 22,
-    "y": 22,
-    "w": 212,
-    "h": 212
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_mage_lua_30_scepter_side/07": {
-   "frame": {
-    "x": 1610,
-    "y": 507,
-    "w": 228,
-    "h": 228
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 14,
-    "y": 14,
-    "w": 228,
-    "h": 228
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_mage_lua_30_side/00": {
-   "frame": {
-    "x": 950,
-    "y": 262,
-    "w": 231,
-    "h": 239
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 8,
-    "y": 0,
-    "w": 231,
-    "h": 239
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_mage_lua_30_side/01": {
-   "frame": {
-    "x": 1419,
-    "y": 262,
-    "w": 222,
-    "h": 239
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 17,
-    "y": 0,
-    "w": 222,
-    "h": 239
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_mage_lua_30_side/02": {
-   "frame": {
-    "x": 916,
-    "y": 750,
-    "w": 222,
-    "h": 223
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 17,
-    "y": 16,
-    "w": 222,
-    "h": 223
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_mage_lua_30_side/03": {
-   "frame": {
-    "x": 1142,
-    "y": 750,
-    "w": 222,
-    "h": 222
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 17,
-    "y": 17,
-    "w": 222,
-    "h": 222
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_mage_lua_30_side/04": {
-   "frame": {
-    "x": 1368,
-    "y": 750,
-    "w": 222,
-    "h": 222
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 17,
-    "y": 17,
-    "w": 222,
-    "h": 222
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_mage_lua_30_side/05": {
-   "frame": {
-    "x": 2,
-    "y": 750,
-    "w": 224,
-    "h": 227
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 16,
-    "y": 17,
-    "w": 224,
-    "h": 227
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_mage_lua_30_side/06": {
-   "frame": {
-    "x": 1185,
-    "y": 262,
-    "w": 230,
-    "h": 239
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 13,
-    "y": 8,
-    "w": 230,
-    "h": 239
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_mage_lua_40_side/00": {
-   "frame": {
-    "x": 1653,
-    "y": 1721,
-    "w": 138,
-    "h": 117
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 71,
-    "y": 68,
-    "w": 138,
-    "h": 117
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_mage_lua_40_side/01": {
-   "frame": {
-    "x": 850,
-    "y": 981,
-    "w": 178,
-    "h": 197
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 39,
-    "y": 20,
-    "w": 178,
-    "h": 197
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_mage_lua_40_side/02": {
-   "frame": {
-    "x": 1645,
-    "y": 262,
-    "w": 222,
-    "h": 239
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 17,
-    "y": 0,
-    "w": 222,
-    "h": 239
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_mage_lua_40_side/03": {
-   "frame": {
-    "x": 2,
-    "y": 507,
-    "w": 222,
-    "h": 239
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 17,
-    "y": 0,
-    "w": 222,
-    "h": 239
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_mage_lua_40_side/04": {
-   "frame": {
-    "x": 228,
-    "y": 507,
-    "w": 222,
-    "h": 239
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 17,
-    "y": 0,
-    "w": 222,
-    "h": 239
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_mage_lua_40_side/05": {
-   "frame": {
-    "x": 684,
-    "y": 507,
-    "w": 222,
-    "h": 234
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 17,
-    "y": 5,
-    "w": 222,
-    "h": 234
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_mage_lua_40_side/06": {
-   "frame": {
-    "x": 690,
-    "y": 750,
-    "w": 222,
-    "h": 225
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 17,
-    "y": 14,
-    "w": 222,
-    "h": 225
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
   }
  },
  "meta": {
@@ -2144,7 +2600,7 @@
   "format": "RGBA8888",
   "size": {
    "w": 2048,
-   "h": 1868
+   "h": 1996
   },
   "scale": "2"
  }

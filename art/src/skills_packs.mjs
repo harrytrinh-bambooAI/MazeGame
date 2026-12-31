@@ -22,6 +22,7 @@ import { addTalentT4Icons } from './talent_t4_icons_k747.mjs';
 import { addSkillVfxLot2 } from './skill_vfx_lot2.mjs';
 import { addSkillVfxHammerScepter } from './skill_vfx_hammer_scepter.mjs';
 import { addSkillVfxAssassinAm } from './skill_vfx_assassin_am.mjs';
+import { addSkillVfxAssassinGio } from './skill_vfx_assassin_gio.mjs';
 
 const ICONS = 'icons_skills';
 const FX = 'fx_skills';
@@ -890,6 +891,9 @@ addSkillVfxHammerScepter(CLIPS, GEN);
 
 // Hiệu ứng chiêu hệ Ám của Sát Thủ (K-251231-558, Heather): 5 clip kit_assassin_am_<mốc> (vệt trăng, khói chàm, bóng mũ trùm không tai), vẽ ở skill_vfx_assassin_am.mjs.
 addSkillVfxAssassinAm(CLIPS, GEN);
+
+// Hiệu ứng chiêu hệ Gió của Sát Thủ (K-251231-848, Heather): 5 clip kit_assassin_gio_<mốc> (vệt gió bạc hà + đoản đao), vẽ ở skill_vfx_assassin_gio.mjs.
+addSkillVfxAssassinGio(CLIPS, GEN);
 
 // ----------------------------------------------------------------------- ghi file
 cleanDir(`icons/${ICONS}`);
