@@ -176,7 +176,7 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
       if (!d) return v;
       switch (d.k) {
         case 'hello':
-          return upd(v, msg.from, (m) => ({ ...m, hero: d.hero, ...(d.sum ? { sum: d.sum } : {}), ...(d.f ? { f: d.f } : {}) }));
+          return upd(v, msg.from, (m) => ({ ...m, hero: d.hero, ...(d.sum ? { sum: d.sum } : {}), ...(d.f || d.x ? { f: [...(d.f ?? []), ...(d.x ?? [])] } : {}) }));
         case 'ready':
           return upd(v, msg.from, (m) => ({ ...m, ready: d.on }));
         case 'pick':
