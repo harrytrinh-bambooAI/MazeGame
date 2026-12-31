@@ -1,5 +1,5 @@
-# BALANCE-NEW-CLASSES · Cấp 1–9 của nghề mới và số Dược Sĩ
-Phiên bản: v1.00 · 2026-12-31 · (BA) Kane (BA-2) · thẻ K-251231-814
+# BALANCE-NEW-CLASSES · Cấp 1–9 của nghề mới, số Dược Sĩ, đồ «hợp nghề»
+Phiên bản: v1.01 · 2026-12-31 · (BA) Kane (BA-2) · thẻ K-251231-814, K-251231-823
 
 **Đây là đề xuất. Mia (PO) quyết.** Không sửa `src/`, US hay PD. Mọi số mới đều là **[TẠM]**, chưa chạy ván đo nào.
 
@@ -133,5 +133,68 @@ Công cụ: `Docs/qa/k776/harness.ts.txt`.
 | Q-BA-1 | Thêm chiêu nhập môn cấp 3 cho Sát Thủ, Dược Sĩ (và ghi vào US-099 cho Gọi Thú)? | **Có**, bảng mục 2; trước 1.0.0 (nghề mới mở cho mọi bé theo PD-730) | Không làm thì bé nghề mới kẹt cốt truyện từ cấp 3 tới 9 |
 | Q-BA-2 | Nhận bộ số Dược Sĩ mục 3.2 dù Vạc ước chưa đạt N3? | **Có**, đo một vòng rồi mới làm bước 2 | Vạc vẫn chậm hơn hai vũ khí kia |
 
+## 7. Chỗ trao món «hợp nghề» cho 3 nghề mới (K-251231-823)
+Nguồn: `origin/integrate/097-giap` @f168c8b8, đọc mã và dữ liệu, **không chạy ván**. Mục này không dùng nguồn của mục 1–5.
+
+### 7.1 Kết luận
+- **Không chỗ trao nào làm bé kẹt.** Kẹt duy nhất vẫn là `MQ01-03` (mục 1, PD-777, PD-779).
+- **Một chỗ ra món không dùng được:** sách biến thể cho Sát Thủ, Dược Sĩ (dòng 1). Còn lại dùng được hoặc là món chung.
+- **Không chỗ nào âm thầm đổi sang đồ của nghề mặc định** khi trao đồ. Chữ `?? 'guardian'` trong mã chỉ là hình khi thiếu dữ liệu nhân vật.
+- **Gọi Thú** chưa có trong mã (`ClassId` có 5 nghề): phải thêm ở các chỗ liệt kê tại 7.3.
+
+### 7.2 Bảng chỗ trao (Sát Thủ, Dược Sĩ)
+| # | Chỗ trao | Tệp:dòng | Nghề mới nhận gì, dùng được không | Mức | Đề xuất nhỏ nhất | Bản |
+|---|---|---|---|---|---|---|
+| 1 | Sách biến thể: `SQ-THU-03`, `SQ-THU-05`, `SQ-BANDO-05` (trao thẳng); `SQ-BANDO-03`, `-04` (lựa chọn rương) | `rewardCommands.ts:272,292-303`; `milestone.ts` `chestPick` (`kind === 'book'`); `kitVault.tsx:173-200` | Nhận `book:variant*`. **Không dùng được:** 0 chiêu gói, 0 chiêu mốc có biến thể (`classKit.json`), nên nút «Học bằng sách» không bao giờ hiện; màn dạy `variantBook` vẫn chỉ tới nút đó | **Vừa** | Lúc trao, nghề không có chiêu biến thể nào thì đổi 1 sách thành 6 trang (`page:skill`, `pagesPerBook`), món đã có sẵn; nhãn rương ghi đúng trang. Sách đã nhận để yên | 1.0.0 |
+| 2 | Đồ khởi đầu | `characterCommands.ts:96-121` | `forest_dagger` / `forest_flask` + 3 bình máu: dùng được. Không kèm khiên, trong khi Pháp sư (cũng vũ khí 1 tay) có | Thấp | Giữ; nếu Mia muốn ngang Pháp sư thì thêm `forest_shield` (món có sẵn) | (không đề xuất) |
+| 3 | Quái thường, tinh anh rơi | `loot.ts:16-28, 50-105` | `classBias` phần hợp nghề; phần còn lại nghề nào cũng được (như nghề cũ). Ô nào cũng có mẫu từ cấp 1. Phi Tiêu, Móng Vuốt chỉ 1 mẫu rơi mỗi cấp (nghề cũ 3) | Thấp | Không làm gì | — |
+| 4 | Boss rơi (món đầu luôn hợp nghề) | `loot.ts` `rollLoot`; `rewardCommands.ts:~223-250, 336` | Dùng được | Không | — | — |
+| 5 | Boss: món bảo đảm Huyền thoại | `loot.ts` `rollPityPiece` | Vũ khí đúng loại đang cầm: dùng được | Không | — | — |
+| 6 | Boss: món bộ vùng | `loot.ts` `rollRegionSetPiece`; `rewardCommands.ts:~343` | Chỉ đồ mặc và khiên dùng được. Bộ vùng không có mẫu vũ khí cho 6 loại mới, nên tối đa 11 mảnh thay vì 12; mốc thưởng bộ 2 / 4 / 6 không đổi | Thấp | Không làm gì | — |
+| 7 | Boss: nguyên liệu bảo đảm | `rewardCommands.ts` nhánh `boss` | Món chung | Không | — | — |
+| 8 | Boss: chọn 1 trong 3 (trang sách / mảnh / bình) | `bossPick.ts`; `wave1bCommands.ts:35-47` | Món chung; trang sách dùng được từ cấp 10 (nâng bậc chiêu mốc) | Không | — | — |
+| 9 | Rương, kho báu trên bản đồ | `rewardCommands.ts:~180-197` → `rollLoot` | Như dòng 3 | Không | — | — |
+| 10 | Hợp đồng (nhiệm vụ bảng) | `rewardCommands.ts:~198-214` | Vàng, EXP, trang sách, đồ kho báu: dùng được | Không | — | — |
+| 11 | Chuỗi Lời Nhắn; nhiệm vụ đội | `rewardCommands.ts:~215-227`; nhánh `coopQuests` | Vàng + EXP | Không | — | — |
+| 12 | Thử Luyện | `talentQuests.json` | EXP + vàng (PD-582) | Không | — | — |
+| 13 | Quà mốc tuyến chính (`MQxx-04`, `MQ10-03`) | `milestone.ts:13-55` | Vũ khí `guide_<loại>` có đủ 6 loại; món bộ Bóng Đêm Sao / Thầy Thuốc; món thường hợp nghề: dùng được | Không | — | — |
+| 14 | Rương «chọn 1»: ô đồ, `set:<ô>`, `missing` | `milestone.ts:60-80` | Dùng được (cả lựa chọn mặc định của `SQ-BANDO-03`, `-04`) | Không | — | — |
+| 15 | Quà truyện `gear.slots` | `rewardCommands.ts:286-290` | Chưa nhiệm vụ nào dùng | Không | — | — |
+| 16 | Trang sách (quái, `SQ-THU-*`, rương `pages:N`) | `loot.ts` nhánh `page` | Dùng được từ cấp 10; trước đó giữ trong Balo | Không | — | — |
+| 17 | Cửa hàng đồ | `shop.ts:40-99` | Đề nghị «dùng được» theo nghề; hàng nghề khác là chủ đích như nghề cũ | Không | — | — |
+| 18 | Quầy đồ tiêu hao | `shopCommands.ts:122` | Món chung. Món mua mà không bấm dùng được đã ở K-754 (PD-708..711), **không ghi lại ở đây** | — | — | — |
+| 19 | Xưởng rèn | `craft.ts:23-25`; `recipes.json` `byClass` | Công thức theo nghề đủ cho `assassin`, `alchemist` (vũ khí ra Đoản Đao / Bình Ném, như nghề cũ mỗi nghề một loại); công thức cố định ra đồ chung | Không | — | — |
+| 20 | Đổi lõi, chế Ấn | `craftCommands.ts:80`; `skillBookCommands.ts:123` | Món chung; Ấn gắn được vào chiêu mốc bậc 3 | Không | — | — |
+| 21 | Trao đổi giữa bé; mua lại | `tradeCommands.ts:130`; `itemCommands.ts:150` | Bé tự chọn món | Không | — | — |
+| 22 | Máy gacha điểm | (chưa có mã) | Không tìm thấy `gacha`, `capsule` | — | Rà khi làm | — |
+| — | Lệnh thử nghiệm (`dev.grant`, cheat) | `characterCommands.ts:74-86`; `cheatCommands.ts:89-102` | Không phải đường của người chơi | — | — | — |
+
+Quà mốc cấp (lên cấp) không trao món, chỉ mở chiêu (mục 1).
+
+### 7.3 Gọi Thú (0.9.9): chỗ phải thêm, nếu thiếu thì ra sao
+| Chỗ | Tệp:dòng | Thiếu thì | US-099 đã nói? |
+|---|---|---|---|
+| Đồ khởi đầu `STARTER_KIT` | `characterCommands.ts:96` | **Không được vũ khí** (`?? []`) | AC-099-1-5 (cầm Còi Thú) |
+| Lọc mẫu riêng nghề (`cls2Only` / `cls3Only` → thêm cờ `cls4`) | `items.ts` `pickTemplate` | Nghề khác nhặt được vũ khí Gọi Thú, hoặc ngược lại | AC-099-7-6 (cờ tắt) |
+| Vũ khí quà mốc `guide_<3 loại>` | `milestone.ts:18-24` | Quà mốc không có vũ khí | **Chưa** |
+| Biến thể chỉ số quà mốc `VARIANT` | `milestone.ts:11` | Rơi về `attack` | **Chưa** |
+| Công thức `byClass` | `recipes.json` | Bảng kiểu đòi đủ mọi nghề; thiếu thì lỗi nạp dữ liệu hoặc không rèn được | **Chưa** |
+| Sách biến thể | như dòng 1 | Món không dùng được | **Chưa** |
+
+Đề xuất: BA sửa US-099 thêm 4 dòng «Chưa» thành AC (bản 0.9.9).
+
+### 7.4 Thấy thêm, ngoài phạm vi (chuyển Mia)
+Nghề cũ cầm **kiếm, cung, gậy phép** cũng không có nút «Học bằng sách»: biến thể chiêu mốc chỉ có ở búa, quyền trượng, súng, nỏ, pháo (`classKit.json` `variantOf`; `skills.json` `variantOf` trỏ id chiêu cũ). Đọc mã, chưa mở màn kiểm. Nên có một thẻ riêng.
+
+### 7.5 Lệnh đã dùng (`R=f168c8b8`)
+```
+git grep -nE "rollItemSpec\(|craftItemSpec\(|makeItemRecord\(|rollLoot|chestPick|milestoneSpecs|createItem\(" $R -- src ':!*.test.ts'
+git grep -nE "addStack\(|putItem\(" $R -- src ':!*.test.ts'
+git grep -nE "forClass|classAffinity|byClass|classId === '|guardian:|\?\? *'(guardian|ranger|mage)'" $R -- src ':!*.test.ts' ':!src/content/data'
+git grep -niE "gacha|capsule|máy quay|quay thưởng" $R -- src ':!*.test.ts'
+```
+Thêm: đếm mẫu theo nghề / ô / cấp bằng script đọc `items.json`, `classes.json`, `recipes.json`, `story.json`, `classKit.json`.
+
 ## Lịch sử
+- v1.01 · 2026-12-31 · thêm mục 7: rà chỗ trao món «hợp nghề» cho nghề mới (K-251231-823) · (BA) Kane
 - v1.00 · 2026-12-31 · tạo: khoảng trống cấp 3–9, chiêu nhập môn cho 3 nghề mới, số Dược Sĩ, kiểm Sát Thủ, cách đo lại · (BA) Kane

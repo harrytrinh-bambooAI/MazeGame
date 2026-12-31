@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Tài liệu: ảnh mẫu chọn bé, chọn nghề, Bệ Đổi Nghề ở Làng, dấu bộ đồ nghề khác trong balo và Phòng Thử Chiêu cho 1.0.0; đã thử ghép đầu Sữa, Bơ, Kem lên thân các nghề, không phải vẽ thêm đầu; chờ Harry chọn 2 câu, game chưa đổi (Dom, K-251231-808).
+- Tài liệu: rà mọi chỗ tặng đồ cho 3 nghề mới, không chỗ nào làm bé kẹt; sách biến thể thì Sát Thủ, Dược Sĩ nhận mà chưa dùng được, đề xuất đổi thành trang sách; game chưa đổi (K-251231-823).
 - Tài liệu: hợp đồng máy chủ tài khoản ghi thêm luật không cho bản cũ ghi đè bản lưu mới (K-251231-817).
 - Tài liệu: chốt thêm chiêu nhập môn cấp 3 cho Sát Thủ, Dược Sĩ, Người Gọi Thú để bé không kẹt cốt truyện, chỉnh số Dược Sĩ và đo lại trước khi mở nghề; game chưa đổi (K-251231-820).
 - Tài liệu: chốt cách xử khi máy còn bản game cũ gặp bản lưu mới (vẫn vào chơi được, hiện 🔄, không màn mới) và quy tắc bản quay lui không làm mất tiến độ; game chưa đổi (K-251231-816).
