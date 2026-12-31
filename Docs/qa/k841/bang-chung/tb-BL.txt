@@ -1,0 +1,55 @@
+# lượt 1 (BL-6, BL-7 chưa bị đá đạt; 2 ca đỏ ở bước chuẩn bị)
+BL6 {"w":667,"ms":994,"checks":1,"toasts":["🔄"],"bad":false,"puts":0,"errors":[],"before":{"name":"Kem","level":1,"exp":0,"gold":77,"saveVersion":5,"items":2,"hasMark":false},"after":{"name":"Kem","level":1,"exp":0,"gold":77,"saveVersion":5,"items":2,"hasMark":false},"serverSame":true,"noScroll":true}
+  ✓  1 [chromium] › tests/e2e/k841/bl.spec.ts:83:3 › TC-098-BL-6 · chọn nhân vật · 667x375 (36.4s)
+BL6 {"w":932,"ms":977,"checks":1,"toasts":["🔄"],"bad":false,"puts":0,"errors":[],"before":{"name":"Kem","level":1,"exp":0,"gold":77,"saveVersion":5,"items":2,"hasMark":false},"after":{"name":"Kem","level":1,"exp":0,"gold":77,"saveVersion":5,"items":2,"hasMark":false},"serverSame":true,"noScroll":true}
+  ✓  2 [chromium] › tests/e2e/k841/bl.spec.ts:83:3 › TC-098-BL-6 · chọn nhân vật · 932x430 (41.7s)
+BL7 {"kicked":false,"msOut":331,"checks":1,"toasts":["🔄"],"bad":false,"puts":0,"errors":[],"after":{"name":"Kem","level":1,"exp":0,"gold":77,"saveVersion":5,"items":2,"hasMark":false},"serverSame":true}
+  ✓  3 [chromium] › tests/e2e/k841/bl.spec.ts:117:3 › TC-098-BL-7 · nhập ID · máy chưa bị đá (32.7s)
+  ✘  4 [chromium] › tests/e2e/k841/bl.spec.ts:117:3 › TC-098-BL-7 · nhập ID · máy từng bị đá (44.8s)
+  ✘  5 [chromium] › tests/e2e/k841/bl.spec.ts:153:1 › TC-098-BL-8 · máy trống B nhập ID 6 lần, máy A không bị đá (44.9s)
+    Expected: 77
+    Received: undefined
+    Expected: 77
+    Received: undefined
+  2 failed
+  3 passed (3.6m)
+# chạy riêng BL-8, BL-7 bị đá
+BL8 {"msgs":["🔄","🔄","🔄","🔄","🔄","🔄"],"chars":0,"checks":1,"toasts":["🔄"],"bad":false,"errorsA":[],"errorsB":[],"putsB":0,"aGet":200,"aPutSaved":true,"serverSameBeforeAPut":true}
+  ✓  1 [chromium] › tests/e2e/k841/bl.spec.ts:153:1 › TC-098-BL-8 · máy trống B nhập ID 6 lần, máy A không bị đá (27.8s)
+  1 passed (31.7s)
+BL7 {"kicked":true,"msOut":360,"checks":1,"toasts":["🔄"],"bad":false,"puts":0,"errors":[],"after":{"name":"Kem","level":1,"exp":0,"gold":77,"saveVersion":5,"items":2,"hasMark":false},"serverSame":true}
+  ✓  1 [chromium] › tests/e2e/k841/bl.spec.ts:117:3 › TC-098-BL-7 · nhập ID · máy từng bị đá (33.8s)
+  1 passed (37.8s)
+# lượt chạy lại cả bl.spec (BL-6 P2 đỏ vì spec đọc ID "…")
+WAIT 200  save= true gold= 0 token= true
+BL6 {"w":667,"ms":1749,"checks":1,"toasts":["🔄"],"bad":false,"puts":0,"errors":[],"before":{"name":"Kem","level":1,"exp":0,"gold":77,"saveVersion":5,"items":2,"hasMark":false},"after":{"name":"Kem","level":1,"exp":0,"gold":77,"saveVersion":5,"items":2,"hasMark":false},"serverSame":true,"noScroll":true}
+  ✓  1 [chromium] › tests/e2e/k841/bl.spec.ts:83:3 › TC-098-BL-6 · chọn nhân vật · 667x375 (47.6s)
+WAIT 404 not_found save= false gold= undefined token= false
+WAIT 404 not_found save= false gold= undefined token= false
+WAIT 404 not_found save= false gold= undefined token= false
+WAIT 404 not_found save= false gold= undefined token= false
+WAIT 404 not_found save= false gold= undefined token= false
+WAIT 404 not_found save= false gold= undefined token= false
+WAIT 404 not_found save= false gold= undefined token= false
+WAIT 404 not_found save= false gold= undefined token= false
+WAIT 404 not_found save= false gold= undefined token= false
+WAIT 404 not_found save= false gold= undefined token= false
+WAIT 429 try_later save= false gold= undefined token= false
+WAIT 429 try_later save= false gold= undefined token= false
+WAIT 429 try_later save= false gold= undefined token= false
+WAIT 429 try_later save= false gold= undefined token= false
+  ✘  2 [chromium] › tests/e2e/k841/bl.spec.ts:83:3 › TC-098-BL-6 · chọn nhân vật · 932x430 (1.3m)
+BL7 {"kicked":false,"msOut":553,"checks":1,"toasts":["🔄"],"bad":false,"puts":0,"errors":[],"after":{"name":"Kem","level":1,"exp":0,"gold":77,"saveVersion":5,"items":2,"hasMark":false},"serverSame":true}
+  ✓  3 [chromium] › tests/e2e/k841/bl.spec.ts:117:3 › TC-098-BL-7 · nhập ID · máy chưa bị đá (30.8s)
+WAIT 200  save= true gold= 0 token= true
+BL7 {"kicked":true,"msOut":263,"checks":1,"toasts":["🔄"],"bad":false,"puts":0,"errors":[],"after":{"name":"Kem","level":1,"exp":0,"gold":77,"saveVersion":5,"items":2,"hasMark":false},"serverSame":true}
+  ✓  4 [chromium] › tests/e2e/k841/bl.spec.ts:117:3 › TC-098-BL-7 · nhập ID · máy từng bị đá (30.4s)
+WAIT 200  save= true gold= 0 token= true
+BL8 {"msgs":["🔄","🔄","🔄","🔄","🔄","🔄"],"chars":0,"checks":2,"toasts":["🔄"],"bad":false,"errorsA":[],"errorsB":[],"putsB":0,"aGet":200,"aPutSaved":true,"serverSameBeforeAPut":true}
+  ✓  5 [chromium] › tests/e2e/k841/bl.spec.ts:153:1 › TC-098-BL-8 · máy trống B nhập ID 6 lần, máy A không bị đá (24.8s)
+  1 failed
+  4 passed (3.7m)
+# BL-6 P2 sau khi sửa spec
+BL6 {"w":932,"ms":1625,"checks":1,"toasts":["🔄"],"bad":false,"puts":0,"errors":[],"before":{"name":"Kem","level":1,"exp":0,"gold":77,"saveVersion":5,"items":2,"hasMark":false},"after":{"name":"Kem","level":1,"exp":0,"gold":77,"saveVersion":5,"items":2,"hasMark":false},"serverSame":true,"noScroll":true}
+  ✓  1 [chromium] › tests/e2e/k841/bl.spec.ts:84:3 › TC-098-BL-6 · chọn nhân vật · 932x430 (43.2s)
+  1 passed (47.1s)

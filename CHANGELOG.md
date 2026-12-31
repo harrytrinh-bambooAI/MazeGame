@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- K-251231-841: chạy 18 ca giữ bản lưu và chiêu cấp 3 trên bản gộp 0.9.8: 16 đạt, 2 đạt kèm ghi chú, 0 lỗi mất dữ liệu; thấy 1 lỗi vẽ số sát thương lúc có lúc không.
 - K-251231-872: viết thêm 49 ca kiểm cho các phần còn lại của 0.9.8 (sách thành trang, chống mất bản lưu, Sát Thủ, màn chào, chơi chung khi ghế dùng lại); chưa chạy.
 - K-251231-881: đo lại lần hai sau khi chỉnh số: Vạc Thuốc nhanh hơn ở đa số vùng nhưng vẫn chưa đạt mức giờ; Sát Thủ không bị hạ quá mức nhưng sát thương vẫn cao hơn Pháp sư, rõ nhất là Phi Tiêu.
 - K-251231-769: chạy lô trên trình duyệt cuối của Dược Sĩ 0.9.7 (45 ca): 34 đạt, 3 không đạt (thẻ nghề bị đè khi bật cả hai cờ ẩn, hàng thẻ lệch 4 px so bản cũ khi bật cờ Sát Thủ, một bài kiểm Sát Thủ đỏ), 8 ca chờ người ký hoặc chờ máy rảnh.

@@ -1,0 +1,36 @@
+ ✓ src/sim/introNewClass.test.ts > S98-27 · assassin > số đúng bảng, tên "· Nhập môn", lấy hình của chiêu mốc 10 4ms
+ ✓ src/sim/introNewClass.test.ts > S98-27 · assassin > AC-NM-1/2/4 · dagger: cấp 1–2 trống; 3–9 chỉ ô K; cấp 10 chiêu mốc thay chỗ 6ms
+ ✓ src/sim/introNewClass.test.ts > S98-27 · assassin > AC-NM-1/2/4 · shuriken: cấp 1–2 trống; 3–9 chỉ ô K; cấp 10 chiêu mốc thay chỗ 9ms
+ ✓ src/sim/introNewClass.test.ts > S98-27 · assassin > AC-NM-1/2/4 · claw: cấp 1–2 trống; 3–9 chỉ ô K; cấp 10 chiêu mốc thay chỗ 1ms
+ ✓ src/sim/introNewClass.test.ts > S98-27 · assassin > AC-NM-3 · dagger cấp 3: nhân vật cũ tung K ngay, MQ01-03 bước 1 đạt 1/1 70ms
+ ✓ src/sim/introNewClass.test.ts > S98-27 · assassin > AC-NM-3 · dagger cấp 6: nhân vật cũ tung K ngay, MQ01-03 bước 1 đạt 1/1 41ms
+ ✓ src/sim/introNewClass.test.ts > S98-27 · assassin > AC-NM-3 · dagger cấp 9: nhân vật cũ tung K ngay, MQ01-03 bước 1 đạt 1/1 4ms
+ ✓ src/sim/introNewClass.test.ts > S98-27 · assassin > AC-NM-3 · shuriken cấp 3: nhân vật cũ tung K ngay, MQ01-03 bước 1 đạt 1/1 2ms
+ ✓ src/sim/introNewClass.test.ts > S98-27 · assassin > AC-NM-3 · shuriken cấp 6: nhân vật cũ tung K ngay, MQ01-03 bước 1 đạt 1/1 2ms
+ ✓ src/sim/introNewClass.test.ts > S98-27 · assassin > AC-NM-3 · shuriken cấp 9: nhân vật cũ tung K ngay, MQ01-03 bước 1 đạt 1/1 3ms
+ ✓ src/sim/introNewClass.test.ts > S98-27 · assassin > AC-NM-3 · claw cấp 3: nhân vật cũ tung K ngay, MQ01-03 bước 1 đạt 1/1 33ms
+ ✓ src/sim/introNewClass.test.ts > S98-27 · assassin > AC-NM-3 · claw cấp 6: nhân vật cũ tung K ngay, MQ01-03 bước 1 đạt 1/1 11ms
+ ✓ src/sim/introNewClass.test.ts > S98-27 · assassin > AC-NM-3 · claw cấp 9: nhân vật cũ tung K ngay, MQ01-03 bước 1 đạt 1/1 4ms
+ ✓ src/sim/introNewClass.test.ts > S98-27 · assassin > AC-NM-6 · MQ01-01: bot chơi xong, không bước nào đứng 2471ms
+ ✓ src/sim/introNewClass.test.ts > S98-27 · assassin > AC-NM-6 · MQ01-02: bot chơi xong, không bước nào đứng 1249ms
+ ✓ src/sim/introNewClass.test.ts > S98-27 · assassin > AC-NM-6 · MQ01-03: bot chơi xong, không bước nào đứng 1935ms
+ ✓ src/sim/introNewClass.test.ts > S98-27 · assassin > AC-NM-6 · MQ01-04: bot chơi xong, không bước nào đứng 2014ms
+ ✓ src/sim/introNewClass.test.ts > S98-27 · alchemist > số đúng bảng, tên "· Nhập môn", lấy hình của chiêu mốc 10 0ms
+ ✓ src/sim/introNewClass.test.ts > S98-27 · alchemist > AC-NM-1/2/4 · flask: cấp 1–2 trống; 3–9 chỉ ô K; cấp 10 chiêu mốc thay chỗ 3ms
+ ✓ src/sim/introNewClass.test.ts > S98-27 · alchemist > AC-NM-1/2/4 · bubbler: cấp 1–2 trống; 3–9 chỉ ô K; cấp 10 chiêu mốc thay chỗ 14ms
+ ✓ src/sim/introNewClass.test.ts > S98-27 · alchemist > AC-NM-1/2/4 · cauldron: cấp 1–2 trống; 3–9 chỉ ô K; cấp 10 chiêu mốc thay chỗ 13ms
+ ✓ src/sim/introNewClass.test.ts > S98-27 · alchemist > AC-NM-3 · flask cấp 3: nhân vật cũ tung K ngay, MQ01-03 bước 1 đạt 1/1 2ms
+ ✓ src/sim/introNewClass.test.ts > S98-27 · alchemist > AC-NM-3 · flask cấp 6: nhân vật cũ tung K ngay, MQ01-03 bước 1 đạt 1/1 1ms
+ ✓ src/sim/introNewClass.test.ts > S98-27 · alchemist > AC-NM-3 · flask cấp 9: nhân vật cũ tung K ngay, MQ01-03 bước 1 đạt 1/1 14ms
+ ✓ src/sim/introNewClass.test.ts > S98-27 · alchemist > AC-NM-3 · bubbler cấp 3: nhân vật cũ tung K ngay, MQ01-03 bước 1 đạt 1/1 6ms
+ ✓ src/sim/introNewClass.test.ts > S98-27 · alchemist > AC-NM-3 · bubbler cấp 6: nhân vật cũ tung K ngay, MQ01-03 bước 1 đạt 1/1 7ms
+ ✓ src/sim/introNewClass.test.ts > S98-27 · alchemist > AC-NM-3 · bubbler cấp 9: nhân vật cũ tung K ngay, MQ01-03 bước 1 đạt 1/1 19ms
+ ✓ src/sim/introNewClass.test.ts > S98-27 · alchemist > AC-NM-3 · cauldron cấp 3: nhân vật cũ tung K ngay, MQ01-03 bước 1 đạt 1/1 5ms
+ ✓ src/sim/introNewClass.test.ts > S98-27 · alchemist > AC-NM-3 · cauldron cấp 6: nhân vật cũ tung K ngay, MQ01-03 bước 1 đạt 1/1 15ms
+ ✓ src/sim/introNewClass.test.ts > S98-27 · alchemist > AC-NM-3 · cauldron cấp 9: nhân vật cũ tung K ngay, MQ01-03 bước 1 đạt 1/1 1ms
+ ✓ src/sim/introNewClass.test.ts > S98-27 · alchemist > AC-NM-6 · MQ01-01: bot chơi xong, không bước nào đứng 2722ms
+ ✓ src/sim/introNewClass.test.ts > S98-27 · alchemist > AC-NM-6 · MQ01-02: bot chơi xong, không bước nào đứng 2161ms
+ ✓ src/sim/introNewClass.test.ts > S98-27 · alchemist > AC-NM-6 · MQ01-03: bot chơi xong, không bước nào đứng 2218ms
+ ✓ src/sim/introNewClass.test.ts > S98-27 · alchemist > AC-NM-6 · MQ01-04: bot chơi xong, không bước nào đứng 2847ms
+ Test Files  1 passed (1)
+      Tests  34 passed (34)

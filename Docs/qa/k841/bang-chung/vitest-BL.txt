@@ -1,0 +1,136 @@
+ ✓ src/app/accountServer.test.ts > accountApiBase > wss→https, bỏ /lan; vắng/sai → null 2ms
+ ✓ src/app/accountServer.test.ts > resolveAccountBase (ACC-06) > VITE_ACCOUNT_BASE thắng mọi thứ (bỏ dấu / cuối) 0ms
+ ✓ src/app/accountServer.test.ts > resolveAccountBase (ACC-06) > https + host công khai → cùng domain 0ms
+ ✓ src/app/accountServer.test.ts > resolveAccountBase (ACC-06) > dev (localhost, IPv6, .local, http) → suy từ relay như cũ; IP LAN → Vercel (ACC-08) 1ms
+ ✓ src/app/accountServer.test.ts > HttpAccountApi (giả fetch) > gọi đúng đường dẫn/phương thức/thân; lỗi thành ApiError theo mã 72ms
+ ✓ src/app/accountServer.test.ts > SyncedAccountStore > save cũ: gửi kèm save + updatedAt để nhận ID máy chủ, giữ ID; không gọi lại khi đã có 1ms
+ ✓ src/app/accountServer.test.ts > SyncedAccountStore > C-1 mất mạng: KHÔNG tạo ID giả (null); có mạng lại thì tự đăng ký; sync lúc chưa có ID không gọi máy chủ 1ms
+ ✓ src/app/accountServer.test.ts > SyncedAccountStore > C-1 máy chủ báo 404 cho ID này thì không thử lặp trong phiên 0ms
+ ✓ src/app/accountServer.test.ts > SyncedAccountStore > 429 thì nghỉ, không gọi máy chủ dồn; 503 full lúc đăng ký = như mất mạng (không ID giả) 0ms
+ ✓ src/app/accountServer.test.ts > SyncedAccountStore > token thiết bị: lưu từ POST/GET, gửi kèm PUT, không in ra 0ms
+ ✓ src/app/accountServer.test.ts > SyncedAccountStore > C-2 lệch giờ: máy chậm 1 giờ chơi thêm vẫn thắng (không bị kéo bản cũ về), PUT dùng giờ máy chủ 0ms
+ ✓ src/app/accountServer.test.ts > SyncedAccountStore > C-2 chỉ máy chủ đổi → kéo về 0ms
+ ✓ tools/relay/restore-guard.test.ts > S98-31 · bản app tự khôi phục > AC-KP-1: máy chủ tiến độ bằng hoặc hơn → máy nhận bản máy chủ, máy chủ không đổi, bản khôi phục được sao lưu trước 179ms
+ ✓ tools/relay/restore-guard.test.ts > S98-31 · bản app tự khôi phục > AC-KP-2: mất mạng lúc khôi phục rồi tải lại app → dấu còn, có mạng thì như KP-1; chơi thêm cùng cấp vẫn không đè 71ms
+ ✓ tools/relay/restore-guard.test.ts > S98-31 · bản app tự khôi phục > AC-KP-3: chơi ngoài mạng vượt cấp máy chủ → máy này thắng, đẩy lên, xoá dấu 52ms
+ ✓ tools/relay/restore-guard.test.ts > S98-31 · bản app tự khôi phục > AC-KP-4: phụ huynh nhập tệp cũ (đang có dấu) → tệp thắng như hiện nay, xoá dấu 8ms
+ ✓ tools/relay/restore-guard.test.ts > S98-31 · bản app tự khôi phục > AC-KP-4: nhập cả bản lưu (.json toàn máy) cũng xoá dấu 6ms
+ ✓ tools/relay/restore-guard.test.ts > S98-31 · bản app tự khôi phục > đóng app ngay sau khi ghi dấu, trước khi khôi phục xong → mở lại vẫn khôi phục và vẫn có dấu 9ms
+ ✓ tools/relay/restore-guard.test.ts > S98-31 · bản app tự khôi phục > đóng app giữa lúc kéo bản máy chủ về → máy chủ không đổi, dấu còn, lần sau làm tiếp 71ms
+ ✓ tools/relay/restore-guard.test.ts > S98-31 · bản app tự khôi phục > chưa có ID lúc khôi phục: tạo ID xong thì dấu được xoá, chơi thêm vẫn đẩy lên 18ms
+ ✓ tools/relay/restore-guard.test.ts > S98-31 · bản app tự khôi phục > AC-KP-5: không khôi phục gì → không có dấu, chơi ngoài mạng cùng cấp vẫn đẩy lên như trước 7ms
+ ✓ tools/relay/restore-guard.test.ts > K-852 · soát của Ben (M1, M2, M6) > M1: hai nhân vật xong đồng bộ cùng lúc → không sót dấu nào 14ms
+ ✓ tools/relay/restore-guard.test.ts > K-852 · soát của Ben (M1, M2, M6) > M1: dấu ghi kiểu cũ (một mảng) vẫn đọc và xoá được 7ms
+ ✓ tools/relay/restore-guard.test.ts > K-852 · soát của Ben (M1, M2, M6) > M2: máy chủ nhận PUT mà mất trả lời → chơi tiếp cùng cấp không bị bản máy chủ thay 56ms
+ ✓ tools/relay/restore-guard.test.ts > K-852 · soát của Ben (M1, M2, M6) > M2: lần gửi cũ không mở cửa cho một lần khôi phục MỚI đè máy chủ 27ms
+ ✓ tools/relay/restore-guard.test.ts > K-852 · soát của Ben (M1, M2, M6) > M6: tab khác nâng dữ liệu đúng lúc đồng bộ → không PUT bản đọc bằng mã cũ 23ms
+ ✓ tools/relay/restore-guard.test.ts > K-852 · soát của Ben (M1, M2, M6) > M6: cấp ID đúng lúc tab khác nâng dữ liệu → không gửi bản đọc bằng mã cũ 15ms
+ ✓ tools/relay/restore-guard.test.ts > S98-35 · PD-795: bản sao mới hơn mốc và máy chủ chưa đổi thì đẩy > AC-KP-6 (cấp tối đa: false): đẩy lên, xoá dấu 15ms
+ ✓ tools/relay/restore-guard.test.ts > S98-35 · PD-795: bản sao mới hơn mốc và máy chủ chưa đổi thì đẩy > AC-KP-6 (cấp tối đa: true): đẩy lên, xoá dấu 22ms
+ ✓ tools/relay/restore-guard.test.ts > S98-35 · PD-795: bản sao mới hơn mốc và máy chủ chưa đổi thì đẩy > AC-KP-7: bản sao đúng bằng mốc, khôi phục rồi chơi tiếp → máy chủ thắng (xét lúc khôi phục) 28ms
+ ✓ tools/relay/restore-guard.test.ts > S98-35 · PD-795: bản sao mới hơn mốc và máy chủ chưa đổi thì đẩy > máy chủ đã đổi từ mốc (máy khác ghi) → PD-791, không đẩy 52ms
+ ✓ tools/relay/restore-guard.test.ts > S98-35 · PD-795: bản sao mới hơn mốc và máy chủ chưa đổi thì đẩy > khôi phục lần hai từ bản sao chụp SAU lần khôi phục đầu (chưa đối chiếu) → vẫn không đè máy chủ 51ms
+ ✓ tools/relay/restore-guard.test.ts > S98-35 · PD-795: bản sao mới hơn mốc và máy chủ chưa đổi thì đẩy > AC-KP-8: giờ máy chỉnh lùi 1 ngày → updatedAt vẫn tăng; KP-6 như cũ 18ms
+ ✓ tools/relay/restore-guard.test.ts > S98-35 · PD-795: bản sao mới hơn mốc và máy chủ chưa đổi thì đẩy > AC-KP-8: giờ máy chỉnh lùi 1 ngày → KP-7 như cũ (bản sao cũ không trông như mới) 30ms
+ ✓ tools/relay/restore-guard.test.ts > S98-35 · PD-795: bản sao mới hơn mốc và máy chủ chưa đổi thì đẩy > kéo bản có updatedAt thấp hơn (máy khác giờ chậm) không làm số của máy lùi → bản sao trước đó không đè được 49ms
+ ✓ tools/relay/restore-guard.test.ts > S98-35 · PD-795: bản sao mới hơn mốc và máy chủ chưa đổi thì đẩy > giờ máy nhanh 1 giờ (máy chủ kẹp updatedAt) và mất trả lời PUT → vẫn nhận ra bản mình đã gửi 8ms
+ ✓ tools/relay/restore-guard.test.ts > S98-35 · PD-796: nhập ID lấy lại nhân vật máy không còn > AC-KP-9: có mạng → tải về, vào được 11ms
+ ✓ tools/relay/restore-guard.test.ts > S98-35 · PD-796: nhập ID lấy lại nhân vật máy không còn > AC-KP-10: mất mạng → báo chưa được, không ghi gì, không tính là sai; có mạng nhập lại thì về 8ms
+ ✓ tools/relay/restore-guard.test.ts > S98-35 · PD-797: kho và mọi bản sao đều hỏng > AC-KP-11 (bản hỏng ghi cấp 1): không gửi gì từ bản hỏng, tải lại vẫn vậy, có mạng thì nhận bản máy chủ 10ms
+ ✓ tools/relay/restore-guard.test.ts > S98-35 · PD-797: kho và mọi bản sao đều hỏng > AC-KP-11 (bản hỏng ghi cấp 99): không gửi gì từ bản hỏng, tải lại vẫn vậy, có mạng thì nhận bản máy chủ 9ms
+ ✓ tools/relay/restore-guard.test.ts > S98-35 · PD-797: kho và mọi bản sao đều hỏng > AC-KP-11: hai nhân vật cùng hỏng → cả hai kéo về được 7ms
+ ✓ tools/relay/restore-guard.test.ts > S98-35 · PD-797: kho và mọi bản sao đều hỏng > AC-KP-11: máy chủ chưa có bản → không cấp ID, không gửi, dữ liệu máy còn nguyên 1ms
+ ✓ tools/relay/restore-guard.test.ts > S98-35 · PD-798 > AC-KP-12: dấu bị một lần đồng bộ khác xoá đúng lúc đang đọc → bản cũ không đi lên 6ms
+ ✓ tools/relay/restore-guard.test.ts > K-857 · soát của Ben (G1, G2, G3, F1, F2) > G1: nhân vật khác hỏng không kéo lùi nhân vật lành, mở lại nhiều lần vẫn vậy 11ms
+ ✓ tools/relay/restore-guard.test.ts > K-857 · soát của Ben (G1, G2, G3, F1, F2) > G1: nhân vật lành vẫn kéo bản máy chủ về được khi bản ghi hỏng khác còn đó 6ms
+ ✓ tools/relay/restore-guard.test.ts > K-857 · soát của Ben (G1, G2, G3, F1, F2) > G1: chỉ đồ của một nhân vật hỏng → chỉ nhân vật đó bị đánh dấu 2ms
+ ✓ tools/relay/restore-guard.test.ts > K-857 · soát của Ben (G1, G2, G3, F1, F2) > G2: dữ liệu đã lành → dấu hỏng hạ thành dấu thường, phần chơi thêm cao hơn được đẩy 10ms
+ ✓ tools/relay/restore-guard.test.ts > K-857 · soát của Ben (G1, G2, G3, F1, F2) > G3: dữ liệu hỏng giữa phiên → mọi bản sao vẫn qua kiểm; lành lại thì sao lưu như thường 5ms
+ ✓ tools/relay/restore-guard.test.ts > K-857 · soát của Ben (G1, G2, G3, F1, F2) > G3: một nhân vật hỏng → nhân vật lành vẫn được sao lưu bản mới, khôi phục không kéo lùi 2ms
+ ✓ tools/relay/restore-guard.test.ts > K-857 · soát của Ben (G1, G2, G3, F1, F2) > G3: nhân vật hỏng không có bản tốt nào → không ghi đè bản sao nào 61ms
+ ✓ tools/relay/restore-guard.test.ts > K-857 · soát của Ben (G1, G2, G3, F1, F2) > F1: giờ máy ở tương lai rồi về đúng → vẫn đẩy đều, không kẹt 29ms
+ ✓ tools/relay/restore-guard.test.ts > K-857 · soát của Ben (G1, G2, G3, F1, F2) > F2: máy từng ở tương lai bị đá, nhập lại ID kéo bản máy khác (push song song như App), chơi tiếp không mất 20ms
+ ✓ tools/relay/accounts-store.test.ts > lõi tài khoản trên memoryStore > đăng ký → GET lấy token mới → PUT lưu, thua bản cũ hơn 6ms
+ ✓ tools/relay/accounts-store.test.ts > lõi tài khoản trên memoryStore > R2: đăng nhập song song với PUT: không mất save, đúng MỘT token còn sống (một phiên mỗi ID) 2ms
+ ✓ tools/relay/accounts-store.test.ts > lõi tài khoản trên memoryStore > R4: toàn cục bị chặn → ID-only GET và đoán ID bị 429, nhưng PUT/GET có token đúng vẫn qua 1ms
+ ✓ tools/relay/accounts-store.test.ts > lõi tài khoản trên memoryStore > R4: GET có Bearer hợp lệ không cấp token mới và không đẩy token cũ ra; PUT token cũ → 409 session_replaced, không tính đoán sai 4ms
+ ✓ tools/relay/accounts-store.test.ts > lõi tài khoản trên memoryStore > kẹp updatedAt tương lai và có serverNow 1ms
+ ✓ tools/relay/accounts-store.test.ts > lõi tài khoản trên memoryStore > một phiên mỗi ID: đăng nhập lần sau thu hồi token trước (409), GET không login không cấp token 1ms
+ ✓ tools/relay/accounts-store.test.ts > lõi tài khoản trên memoryStore > khoá IP sau 10 lần sai (gộp /64), mở lại sau thời gian khoá 1ms
+ ✓ tools/relay/accounts-store.test.ts > lõi tài khoản trên memoryStore > toàn cục: ≥100 sai/phút (nhiều IP) thì mọi GET bị 429 1ms
+ ✓ tools/relay/accounts-store.test.ts > lõi tài khoản trên memoryStore > 10 đăng ký/phút/IP; 200/giờ toàn cục → 503; trần số tài khoản → 503 1ms
+ ✓ tools/relay/accounts-store.test.ts > lõi tài khoản trên memoryStore > trần dung lượng → 503; thân quá lớn → 413 0ms
+ ✓ tools/relay/accounts-store.test.ts > lõi tài khoản trên memoryStore > ID đăng ký không trùng qua 300 lần cùng chữ 6ms
+ ✓ tools/relay/accounts-store.test.ts > lõi tài khoản trên redisStore > đăng ký → GET lấy token mới → PUT lưu, thua bản cũ hơn 7ms
+ ✓ tools/relay/accounts-store.test.ts > lõi tài khoản trên redisStore > R2: đăng nhập song song với PUT: không mất save, đúng MỘT token còn sống (một phiên mỗi ID) 2ms
+ ✓ tools/relay/accounts-store.test.ts > lõi tài khoản trên redisStore > R4: toàn cục bị chặn → ID-only GET và đoán ID bị 429, nhưng PUT/GET có token đúng vẫn qua 2ms
+ ✓ tools/relay/accounts-store.test.ts > lõi tài khoản trên redisStore > R4: GET có Bearer hợp lệ không cấp token mới và không đẩy token cũ ra; PUT token cũ → 409 session_replaced, không tính đoán sai 18ms
+ ✓ tools/relay/accounts-store.test.ts > lõi tài khoản trên redisStore > kẹp updatedAt tương lai và có serverNow 0ms
+ ✓ tools/relay/accounts-store.test.ts > lõi tài khoản trên redisStore > một phiên mỗi ID: đăng nhập lần sau thu hồi token trước (409), GET không login không cấp token 1ms
+ ✓ tools/relay/accounts-store.test.ts > lõi tài khoản trên redisStore > khoá IP sau 10 lần sai (gộp /64), mở lại sau thời gian khoá 1ms
+ ✓ tools/relay/accounts-store.test.ts > lõi tài khoản trên redisStore > toàn cục: ≥100 sai/phút (nhiều IP) thì mọi GET bị 429 53ms
+ ✓ tools/relay/accounts-store.test.ts > lõi tài khoản trên redisStore > 10 đăng ký/phút/IP; 200/giờ toàn cục → 503; trần số tài khoản → 503 3ms
+ ✓ tools/relay/accounts-store.test.ts > lõi tài khoản trên redisStore > trần dung lượng → 503; thân quá lớn → 413 0ms
+ ✓ tools/relay/accounts-store.test.ts > lõi tài khoản trên redisStore > ID đăng ký không trùng qua 300 lần cùng chữ 53ms
+ ✓ tools/relay/accounts-store.test.ts > khoá IP băm và trần mặc định (ACC-07) > Redis không bao giờ thấy IP thô; khoá đếm/khoá có TTL 1ms
+ ✓ tools/relay/accounts-store.test.ts > khoá IP băm và trần mặc định (ACC-07) > trần mặc định tổng dung lượng 200 MB 0ms
+ ✓ tools/relay/accounts-store.test.ts > muối băm IP > khoá IP trong kho phụ thuộc muối ACCOUNTS_IP_SALT và không chứa IP thô 0ms
+ ✓ tools/relay/accounts-store.test.ts > redisStore riêng > tạo ID bằng SET NX; trùng thì false và không tăng đếm 0ms
+ ✓ tools/relay/accounts-store.test.ts > redisStore riêng > incr đặt TTL khi tạo khoá (SET NX PX rồi INCR, không dùng PEXPIRE) và đếm hết hạn 0ms
+ ✓ tools/relay/accounts-store.test.ts > redisStore riêng > lỗi HTTP → ném code=store, không lộ token/URL 5ms
+ ✓ tools/relay/accounts-store.test.ts > redisStore riêng > lõi trả 503 {error:store} khi kho hỏng 0ms
+ ✓ tools/relay/accounts-store.test.ts > redisStore riêng > redisEnv đọc KV_* rồi UPSTASH_*; thiếu thì null 0ms
+ ✓ tools/relay/accounts-store.test.ts > redisStore riêng > mọi yêu cầu gửi Authorization Bearer, token không xuất hiện trong thân lệnh 0ms
+ ✓ tools/relay/accounts-store.test.ts > K-834 L2 · kiểm và ghi trên Redis là một lệnh: hai máy ghi xen nhau > bản cũ tới sau không đè bản mới vừa ghi 2ms
+ ✓ tools/relay/accounts-store.test.ts > K-834 L2 · kiểm và ghi trên Redis là một lệnh: hai máy ghi xen nhau > cùng phiên bản, giờ mới hơn: vẫn ghi được (xét lại trên bản vừa đổi) 6ms
+ ✓ tools/relay/accounts-store.test.ts > K-844 · nhà cung cấp từ chối lệnh ghi nguyên tử: lùi về kiểm-rồi-ghi > EVAL bị từ chối: vẫn lưu được, đếm dung lượng đúng, bản cũ không đè bản mới, một dòng log không lộ gì 8ms
+ ✓ tools/relay/accounts-store.test.ts > K-844 · nhà cung cấp từ chối lệnh ghi nguyên tử: lùi về kiểm-rồi-ghi > EVAL bị từ chối và máy khác ghi bản mới xen giữa: bản cũ tới sau không đè 4ms
+ ✓ tools/relay/accounts-store.test.ts > K-844 · nhà cung cấp từ chối lệnh ghi nguyên tử: lùi về kiểm-rồi-ghi > đường lùi không dựng lại tài khoản vừa bị xoá / đổi mã giữa lúc kiểm và ghi (M8) 1ms
+ ✓ tools/relay/accounts-store.test.ts > K-844 · nhà cung cấp từ chối lệnh ghi nguyên tử: lùi về kiểm-rồi-ghi > lỗi network ở lệnh ghi: không lùi, 503 và giữ bản cũ 1ms
+ ✓ tools/relay/accounts-store.test.ts > K-844 · nhà cung cấp từ chối lệnh ghi nguyên tử: lùi về kiểm-rồi-ghi > lỗi http ở lệnh ghi: không lùi, 503 và giữ bản cũ 1ms
+ ✓ tools/relay/save-guard.test.ts > máy chủ: phiên bản bản lưu > cũ đè mới bị từ chối: saved=false, kèm bản đang giữ 102ms
+ ✓ tools/relay/save-guard.test.ts > máy chủ: phiên bản bản lưu > bằng nhau: vẫn ghi 73ms
+ ✓ src/app/accountServer.test.ts > SyncedAccountStore > C-3 login: hết 3 giây thì sync chạy nền không nhập đè 3604ms
+ ✓ src/app/accountServer.test.ts > SyncedAccountStore > đăng nhập máy khác: tải save theo ID, nhập thành nhân vật, ID gắn vào; ID gõ thường vẫn nhận 1ms
+ ✓ src/app/accountServer.test.ts > SyncedAccountStore > ID sai báo trung tính + đếm sai; máy chủ khoá 429 thì báo ⏳ 0ms
+ ✓ src/app/accountServer.test.ts > SyncedAccountStore > push: gửi save mới hơn; máy chủ mới hơn thì không ghi đè 0ms
+ ✓ src/app/accountServer.test.ts > SyncedAccountStore > sync: máy chủ mới hơn → ghi đè bản máy này (importSave + refresh) 0ms
+ ✓ src/app/accountServer.test.ts > SyncedAccountStore > sync: cục bộ mới hơn → PUT; bằng nhau → không làm gì 0ms
+ ✓ src/app/accountServer.test.ts > SyncedAccountStore > sync: không ghi đè giữa ván (kể cả khi vào ván trong lúc chờ mạng) 0ms
+ ✓ src/app/accountServer.test.ts > SyncedAccountStore > sync: offline / 404 / bị khoá 429 không ném lỗi 0ms
+ ✓ src/app/accountServer.test.ts > SyncedAccountStore > login nhân vật đã có trên máy: kéo bản mới hơn của ID đó về trước khi vào 0ms
+ ✓ src/app/accountServer.test.ts > B-K-251227-241: bản tiến độ thấp không đè bản cao hơn > máy A cấp 11 đang mở, máy chủ cấp 20 (updatedAt cũ hơn) → kéo cấp 20, không đẩy bản 11 0ms
+ ✓ src/app/accountServer.test.ts > B-K-251227-241: bản tiến độ thấp không đè bản cao hơn > push() (không kéo) cũng không ghi đè bản máy chủ cao hơn 0ms
+ ✓ src/app/accountServer.test.ts > B-K-251227-241: bản tiến độ thấp không đè bản cao hơn > ca bình thường: máy chơi tiến lên (cấp 12 > máy chủ 11) dù máy chủ có đổi → vẫn đẩy lên 0ms
+ ✓ src/app/accountServer.test.ts > B-K-251227-241: bản tiến độ thấp không đè bản cao hơn > cấp bằng nhau: so EXP; bằng cả cấp lẫn EXP thì bản lưu sau (updatedAt) 0ms
+ ✓ src/app/accountServer.test.ts > B-K-251227-241: bản tiến độ thấp không đè bản cao hơn > Ben Thấp-2: bản đã xong nhiệm vụ (xoá cờ tạm, ít cờ hơn) vẫn hơn bản đang dở nhiều cờ 0ms
+ ✓ src/app/accountServer.test.ts > B-K-251227-241: bản tiến độ thấp không đè bản cao hơn > nhiều nhân vật lệch khác chiều: mỗi nhân vật so riêng (Kem kéo về, Bơ đẩy lên) 0ms
+ ✓ src/app/accountServer.test.ts > B-K-251227-241: bản tiến độ thấp không đè bản cao hơn > cùng nhân vật hai bên đổi khác nhau: giữ bản tiến độ cao hơn, bản kia (vàng/đồ mới nhặt) bị bỏ — hành vi có chủ đích 0ms
+ ✓ src/app/accountServer.test.ts > ACC-08: trang LAN dùng tài khoản Vercel > IP nội bộ → máy chủ Vercel; localhost/dev vẫn theo relay; Vercel cùng domain 0ms
+ ✓ src/app/accountServer.test.ts > K-251229-383 · một phiên mỗi ID > 2 máy cùng ID: máy 2 đăng nhập → máy 1 bị đá (kicked), không ghi được nữa, phải nhập lại ID 1ms
+ ✓ src/app/accountServer.test.ts > K-251229-383 · một phiên mỗi ID > PUT bị 409: không ghi đè dù máy chủ có bản cũ hơn 0ms
+ ✓ src/app/accountServer.test.ts > K-251229-383 · một phiên mỗi ID > gộp 2 bản lệch lúc đăng nhập: cấp cao hơn → EXP cao hơn → bản lưu sau 1ms
+ ✓ src/app/accountServer.test.ts > K-251229-383 · một phiên mỗi ID > 1 máy bình thường: sync/push dùng token cũ, không đổi token, không bị đá 1ms
+ ✓ src/app/accountServer.test.ts > K-251229-383 · một phiên mỗi ID > K-389 hai máy lệch sẵn (A cấp 12, B cấp 10): đăng nhập lần lượt → cả hai cấp 12, máy chủ chỉ 1 bản; máy bị đá nhập lại NHẬN bản máy chủ 1ms
+ ✓ src/app/accountServer.test.ts > K-251229-383 · một phiên mỗi ID > K-389 máy bị đá có bản cục bộ CAO hơn máy chủ vẫn nhận bản máy chủ khi nhập lại ID (không đẩy bản cũ lên) 0ms
+ ✓ src/app/accountServer.test.ts > K-251229-383 · một phiên mỗi ID > K-389 gỡ khỏi máy này (✖): bản cục bộ + token mất, bản máy chủ còn; nhập ID lấy lại được 0ms
+ ✓ tools/relay/save-guard.test.ts > máy chủ: phiên bản bản lưu > mới đè cũ: vẫn ghi 64ms
+ ✓ tools/relay/save-guard.test.ts > máy chủ: phiên bản bản lưu > cả hai thiếu trường: vẫn ghi 14ms
+ ✓ tools/relay/save-guard.test.ts > máy chủ: phiên bản bản lưu > bản đang giữ thiếu trường: vẫn ghi 31ms
+ ✓ tools/relay/save-guard.test.ts > máy chủ: phiên bản bản lưu > bản đang giữ có giá trị lạ: vẫn ghi 8ms
+ ✓ tools/relay/save-guard.test.ts > máy chủ: phiên bản bản lưu > đang giữ số 5, gửi lên undefined: từ chối 20ms
+ ✓ tools/relay/save-guard.test.ts > máy chủ: phiên bản bản lưu > đang giữ số 5, gửi lên 9: từ chối 28ms
+ ✓ tools/relay/save-guard.test.ts > máy chủ: phiên bản bản lưu > đang giữ số 5, gửi lên 4.5: từ chối 5ms
+ ✓ tools/relay/save-guard.test.ts > máy chủ: phiên bản bản lưu > đang giữ số 5, gửi lên -1: từ chối 8ms
+ ✓ tools/relay/save-guard.test.ts > máy chủ: phiên bản bản lưu > đang giữ số 5, gửi lên null: từ chối 10ms
+ ✓ tools/relay/save-guard.test.ts > máy chủ: phiên bản bản lưu > đang giữ số 5, gửi lên 1e+300: từ chối 3ms
+ ✓ tools/relay/save-guard.test.ts > máy chủ giữ bản định dạng mới hơn app (S98-26) > AC-BL-1 · chọn nhân vật: không lỗi, không đè hai phía, báo cần bản mới 24ms
+ ✓ tools/relay/save-guard.test.ts > máy chủ giữ bản định dạng mới hơn app (S98-26) > AC-BL-2 · nhập ID trên bàn phím: vào được bằng bản trên máy (kể cả máy từng bị đá) 13ms
+ ✓ tools/relay/save-guard.test.ts > máy chủ giữ bản định dạng mới hơn app (S98-26) > AC-BL-2 · đọc bản tải về lỗi bất kỳ: sync không ném 62ms
+ ✓ tools/relay/save-guard.test.ts > máy chủ giữ bản định dạng mới hơn app (S98-26) > AC-BL-3 · nhân vật đầu gặp bản mới hơn, nhân vật sau vẫn đồng bộ 77ms
+ ✓ tools/relay/save-guard.test.ts > máy chủ giữ bản định dạng mới hơn app (S98-26) > AC-BL-4 · máy chưa có nhân vật: báo cần bản mới, không tính lần sai, không tạo nhân vật, máy kia không bị đá 81ms
+ ✓ tools/relay/save-guard.test.ts > máy chủ giữ bản định dạng mới hơn app (S98-26) > bản máy chủ đọc được: máy mới vẫn đăng nhập và nhận phiên như trước 37ms
+ ✓ tools/relay/save-guard.test.ts > dữ liệu trên máy mới hơn app (K-251231-825): không gửi, không nhận > sync, push, cấp ID, nhập ID: không gọi máy chủ, không đọc / ghi bản lưu 5ms
+ ✓ tools/relay/save-guard.test.ts > K-834 L1 · máy bản cũ từng bị đá nhập lại ID > không đá máy đang chơi; cập nhật xong nhận bản máy chủ, không đẩy bản cũ đè 135ms
+ Test Files  4 passed (4)
+      Tests  134 passed (134)

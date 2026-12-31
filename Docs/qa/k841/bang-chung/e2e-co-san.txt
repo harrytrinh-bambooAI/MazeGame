@@ -1,0 +1,16 @@
+  ✓   1 [chromium] › tests/e2e/account_id.spec.ts:22:3 › ACC-ID · đăng ký thấy ID, thoát, nhập ID vào đúng nhân vật, ID sai, chặn tạm · 667×375 (45.4s)
+  ✓   2 [chromium] › tests/e2e/account_id.spec.ts:22:3 › ACC-ID · đăng ký thấy ID, thoát, nhập ID vào đúng nhân vật, ID sai, chặn tạm · 932×430 (45.3s)
+  ✓   3 [chromium] › tests/e2e/account_id.spec.ts:91:1 › ACC-ID · save cũ (chưa ID) được cấp ID, hiện cho bé, dữ liệu giữ nguyên (23.2s)
+  -   4 [chromium] › tests/e2e/account_id.spec.ts:120:1 › ACC-ID · máy chủ: đăng ký ở máy A, nhập ID ở máy B (trình duyệt mới) ra đúng nhân vật + save
+  -   5 [chromium] › tests/e2e/account_id.spec.ts:169:1 › ACC-ID · một phiên mỗi ID: B đăng nhập cùng ID → A bị đá về màn nhập ID, không ghi đè được
+  -   6 [chromium] › tests/e2e/account_id.spec.ts:229:1 › ACC-ID · ✖ gỡ khỏi máy này (máy chủ còn) + máy bị đá nhập lại ID nhận bản máy chủ
+  ✓   7 [chromium] › tests/e2e/account_id.spec.ts:294:1 › ACC-ID · host công khai: đăng ký gọi /api cùng domain, hiện ID máy chủ cấp (14.0s)
+  ✓   8 [chromium] › tests/e2e/accounts.spec.ts:6:1 › ACC · đăng ký bằng tên, chặn trùng, đổi người chơi giữ tiến độ riêng (27.7s)
+  ✓   9 [chromium] › tests/e2e/accounts.spec.ts:53:1 › ACC · hướng dẫn tính theo từng người chơi (5.4s)
+  ✓  10 [chromium] › tests/e2e/accounts.spec.ts:77:1 › ACC · ngữ cảnh không an toàn (không có crypto.randomUUID) vẫn đăng ký được (5.9s)
+  ✓  11 [chromium] › tests/e2e/intro_new_class.spec.ts:15:7 › wind_dash_intro · 667x375 › cấp 3: ô K có chiêu, tung được, MQ01-03 bước 1 đạt (22.5s)
+  ✓  12 [chromium] › tests/e2e/intro_new_class.spec.ts:15:7 › sleep_bubble_intro · 667x375 › cấp 3: ô K có chiêu, tung được, MQ01-03 bước 1 đạt (25.6s)
+  ✓  13 [chromium] › tests/e2e/intro_new_class.spec.ts:15:7 › wind_dash_intro · 932x430 › cấp 3: ô K có chiêu, tung được, MQ01-03 bước 1 đạt (27.1s)
+  ✓  14 [chromium] › tests/e2e/intro_new_class.spec.ts:15:7 › sleep_bubble_intro · 932x430 › cấp 3: ô K có chiêu, tung được, MQ01-03 bước 1 đạt (29.7s)
+  3 skipped
+  11 passed (4.7m)

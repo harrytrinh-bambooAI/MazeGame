@@ -1,0 +1,16 @@
+OLD {"name":"S3cu","lv":3,"gold":123,"oldK":null,"step":0}
+OLD {"name":"S6cu","lv":6,"gold":123,"oldK":null,"step":0}
+OLD {"name":"S9cu","lv":9,"gold":123,"oldK":null,"step":0}
+OLD {"name":"D3cu","lv":3,"gold":123,"oldK":null,"step":0}
+OLD {"name":"D6cu","lv":6,"gold":123,"oldK":null,"step":0}
+OLD {"name":"D9cu","lv":9,"gold":123,"oldK":null,"step":0}
+OLDLIST ["S6cu:6","S3cu:3","D9cu:9","D6cu:6","D3cu:3","S9cu:9"]
+OLD errors []
+NEWLIST ["S6cu:6","S3cu:3","D9cu:9","D6cu:6","D3cu:3","S9cu:9"]
+NEW {"name":"S3cu","lv":3,"oldK":null,"same":[],"landed":"village","pre":{"K":"wind_dash_intro","q":["st_skill:0","st_visit:0","st_pickup:0:khoá","st_visit:0:khoá"]},"post":{"K":"wind_dash_intro","q":["st_skill:1","st_visit:0","st_pickup:0:khoá","st_visit:0:khoá"]},"afterDiff":[],"ok":true}
+NEW {"name":"S6cu","lv":6,"oldK":null,"same":[],"landed":"village","pre":{"K":"wind_dash_intro","q":["st_skill:0","st_visit:0","st_pickup:0:khoá","st_visit:0:khoá"]},"post":{"K":"wind_dash_intro","q":["st_skill:1","st_visit:0","st_pickup:0:khoá","st_visit:0:khoá"]},"afterDiff":[],"ok":true}
+NEW {"name":"S9cu","lv":9,"oldK":null,"same":[],"landed":"village","pre":{"K":"wind_dash_intro","q":["st_skill:0","st_visit:0","st_pickup:0:khoá","st_visit:0:khoá"]},"post":{"K":"wind_dash_intro","q":["st_skill:1","st_visit:0","st_pickup:0:khoá","st_visit:0:khoá"]},"afterDiff":[],"ok":true}
+NEW {"name":"D3cu","lv":3,"oldK":null,"same":[],"landed":"village","pre":{"K":"sleep_bubble_intro","q":["st_skill:0","st_visit:0","st_pickup:0:khoá","st_visit:0:khoá"]},"post":{"K":"sleep_bubble_intro","q":["st_skill:1","st_visit:0","st_pickup:0:khoá","st_visit:0:khoá"]},"afterDiff":[],"ok":true}
+NEW {"name":"D6cu","lv":6,"oldK":null,"same":[],"landed":"village","pre":{"K":"sleep_bubble_intro","q":["st_skill:0","st_visit:0","st_pickup:0:khoá","st_visit:0:khoá"]},"post":{"K":"sleep_bubble_intro","q":["st_skill:1","st_visit:0","st_pickup:0:khoá","st_visit:0:khoá"]},"afterDiff":[],"ok":true}
+NEW {"name":"D9cu","lv":9,"oldK":null,"same":[],"landed":"village","pre":{"K":"sleep_bubble_intro","q":["st_skill:0","st_visit:0","st_pickup:0:khoá","st_visit:0:khoá"]},"post":{"K":"sleep_bubble_intro","q":["st_skill:1","st_visit:0","st_pickup:0:khoá","st_visit:0:khoá"]},"afterDiff":[],"ok":true}
+NEW errors [] FAILED 0/6

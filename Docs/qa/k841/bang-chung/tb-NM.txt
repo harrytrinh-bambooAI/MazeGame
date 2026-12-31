@@ -1,0 +1,40 @@
+NM8 {"weapon":"dagger","K":"wind_dash_intro","L":null,"SPACE":null,"casts":["wind_dash_intro"],"manaBefore":83,"manaAfter":75.0833333333338,"cost":12,"cdMs":3500,"cdLeft":3717,"lspaceCd":{}}
+NM8 {"weapon":"shuriken","K":"wind_dash_intro","L":null,"SPACE":null,"casts":["wind_dash_intro"],"manaBefore":83,"manaAfter":75.33333333333383,"cost":12,"cdMs":3500,"cdLeft":3700,"lspaceCd":{}}
+NM8 {"weapon":"claw","K":"wind_dash_intro","L":null,"SPACE":null,"casts":["wind_dash_intro"],"manaBefore":83,"manaAfter":75.33333333333383,"cost":12,"cdMs":3500,"cdLeft":3717,"lspaceCd":{}}
+  ✓  1 [chromium] › tests/e2e/k841/nm.spec.ts:22:3 › TC-098-NM-8 · wind_dash_intro · cấp 9 đủ vũ khí (56.5s)
+NM8 {"weapon":"flask","K":"sleep_bubble_intro","L":null,"SPACE":null,"casts":["sleep_bubble_intro"],"manaBefore":180,"manaAfter":172.9000000000011,"cost":12,"cdMs":3500,"cdLeft":3542,"lspaceCd":{}}
+NM8 {"weapon":"bubbler","K":"sleep_bubble_intro","L":null,"SPACE":null,"casts":["sleep_bubble_intro"],"manaBefore":179,"manaAfter":171.9000000000011,"cost":12,"cdMs":3500,"cdLeft":3542,"lspaceCd":{}}
+NM8 {"weapon":"cauldron","K":"sleep_bubble_intro","L":null,"SPACE":null,"casts":["sleep_bubble_intro"],"manaBefore":164,"manaAfter":156.9000000000011,"cost":12,"cdMs":3500,"cdLeft":3542,"lspaceCd":{}}
+  ✓  2 [chromium] › tests/e2e/k841/nm.spec.ts:22:3 › TC-098-NM-8 · sleep_bubble_intro · cấp 9 đủ vũ khí (50.2s)
+  2 passed (1.8m)
+NM10 wind_dash_intro MQ01-01 {"done":true,"levelBefore":3,"sec":100,"last":"playing {\"q\":[\"st_defeat:3\",\"st_visit:1\"],\"hp\":125,\"t\":113}"}
+NM10 wind_dash_intro MQ01-02 {"done":true,"levelBefore":4,"sec":38,"last":"victory {\"q\":[\"st_light:3\"],\"hp\":153,\"t\":103}"}
+NM10 wind_dash_intro MQ01-03 {"done":true,"levelBefore":5,"sec":58,"last":"victory {\"q\":[\"st_skill:1\",\"st_visit:1\",\"st_pickup:1\",\"st_visit:1\"],\"hp\":276,\"t\":122}"}
+NM10 wind_dash_intro MQ01-04 {"done":true,"levelBefore":6,"sec":45,"last":"victory {\"q\":[\"st_visit:1\",\"st_defeat:3\",\"st_escort:2\"],\"hp\":320,\"t\":89}"}
+NM10-END wind_dash_intro {"level":7,"flags":["story:MQ01-01","story:MQ01-02","story:MQ01-03","story:MQ01-04"],"next":"MQ02-01"}
+  ✓  1 [chromium] › tests/e2e/k841/nm.spec.ts:64:3 › TC-098-NM-10 · wind_dash_intro · chơi liền MQ01-01 → 04 (4.5m)
+  1 passed (4.6m)
+# NM-10 Dược Sĩ lượt 1
+NM10 sleep_bubble_intro MQ01-01 {"done":true,"levelBefore":3,"sec":86,"last":"playing {\"q\":[\"st_defeat:3\",\"st_visit:1\"],\"hp\":143,\"t\":140}"}
+NM10 sleep_bubble_intro MQ01-02 {"done":true,"levelBefore":4,"sec":52,"last":"playing {\"q\":[\"st_light:3\"],\"hp\":197,\"t\":96}"}
+[WebServer] 4:46:07 AM [vite] (client) [Unhandled rejection] TypeError: Cannot read properties of null (reading 'drawImage')
+[WebServer]  > Frame.updateUVs node_modules/phaser/dist/phaser.js:215394:27
+[WebServer]  > Frame.setCutPosition node_modules/phaser/dist/phaser.js:215013:20
+[WebServer]  > Frame.setSize node_modules/phaser/dist/phaser.js:215056:13
+[WebServer]  > Text.updateText node_modules/phaser/dist/phaser.js:82941:23
+[WebServer]  > Text.setText node_modules/phaser/dist/phaser.js:82264:17
+[WebServer]  > FxView.number src/game/view/FxView.ts:151:39
+[WebServer]  > src/game/scenes/MazeScene.ts:1168:15
+NM10 sleep_bubble_intro MQ01-03 {"done":true,"levelBefore":5,"sec":54,"last":"victory {\"q\":[\"st_skill:1\",\"st_visit:1\",\"st_pickup:1\",\"st_visit:1\"],\"hp\":266,\"t\":94}"}
+NM10 sleep_bubble_intro MQ01-04 {"done":true,"levelBefore":6,"sec":63,"last":"victory {\"q\":[\"st_visit:1\",\"st_defeat:3\",\"st_escort:2\"],\"hp\":277,\"t\":114}"}
+NM10-END sleep_bubble_intro {"level":7,"flags":["story:MQ01-01","story:MQ01-02","story:MQ01-03","story:MQ01-04"],"next":"MQ02-01"}
+  ✘  1 [chromium] › tests/e2e/k841/nm.spec.ts:64:3 › TC-098-NM-10 · sleep_bubble_intro · chơi liền MQ01-01 → 04 (4.9m)
+  1 failed
+# NM-10 Dược Sĩ lượt 2
+NM10 sleep_bubble_intro MQ01-01 {"done":true,"levelBefore":3,"sec":71,"last":"playing {\"q\":[\"st_defeat:3\",\"st_visit:1\"],\"hp\":144,\"t\":98}"}
+NM10 sleep_bubble_intro MQ01-02 {"done":true,"levelBefore":4,"sec":61,"last":"victory {\"q\":[\"st_light:3\"],\"hp\":271,\"t\":102}"}
+NM10 sleep_bubble_intro MQ01-03 {"done":true,"levelBefore":5,"sec":50,"last":"victory {\"q\":[\"st_skill:1\",\"st_visit:1\",\"st_pickup:1\",\"st_visit:1\"],\"hp\":281,\"t\":96}"}
+NM10 sleep_bubble_intro MQ01-04 {"done":true,"levelBefore":6,"sec":61,"last":"playing {\"q\":[\"st_visit:1\",\"st_defeat:3\",\"st_escort:2\"],\"hp\":336,\"t\":92}"}
+NM10-END sleep_bubble_intro {"level":7,"flags":["story:MQ01-01","story:MQ01-02","story:MQ01-03","story:MQ01-04"],"next":"MQ02-01"}
+  ✓  1 [chromium] › tests/e2e/k841/nm.spec.ts:64:3 › TC-098-NM-10 · sleep_bubble_intro · chơi liền MQ01-01 → 04 (4.6m)
+  1 passed (4.6m)
