@@ -1,4 +1,4 @@
-Phiên bản: v1.00 · 2026-12-31
+Phiên bản: v1.01 · 2026-12-31
 
 # Màn bản đồ to 3 cột (0.9.8)
 Thẻ K-251231-770 · (Designer) Heather (DES-2) · trạng thái: chờ Harry duyệt ảnh mẫu, dev chưa làm.
@@ -8,7 +8,7 @@ Thẻ K-251231-770 · (Designer) Heather (DES-2) · trạng thái: chờ Harry d
 - **Xong khi:** Harry chọn 2 câu ở mục 1; dev dựng khớp ảnh ở 4 cỡ màn, không cuộn, không chữ cắt.
 - **Ngoài phạm vi:** luật chơi, cách vẽ ô bản đồ, nhận nhiệm vụ hoặc đổi map từ màn này.
 
-Ảnh mẫu: `Docs/design/map-full-098/map_v1.png`. Map, quái, tên nhiệm vụ xuất từ mã game; số tiến độ là ví dụ.
+Ảnh mẫu: `Docs/design/map-full-098/map_v1.png`. Map, quái, tên nhiệm vụ xuất từ mã game; số tiến độ là ví dụ. Câu trong ảnh này là câu nháp; chữ đúng lấy ở `Docs/product/MAP-GUIDE-TEXT.md` v1.01. Hình mục "Chú ý" và hàng nút 11 nút: `map-full-098/map_icons_v1.png`.
 
 ## 1. Cần Harry chọn
 | Câu | Đề xuất (đang vẽ) | Cách khác |
@@ -52,10 +52,25 @@ Khung bao trừ `--sa-*` rồi mới chia cột. Hai cột bên rộng bằng nh
 | Ca | 667 trái / phải | 932 | iPad | PC |
 |---|---|---|---|---|
 | Rừng, 3 bước, 3 quái, 2 việc phụ | 2 / 2 trang | 2 / 1 | 1 / 1 | 1 / 1 |
-| Mỏ, 8 bước, 5 quái, 5 việc phụ | 3 / 3 | 3 / 3 | 2 / 1 | 2 / 1 |
+| Mỏ, 8 bước, 5 quái (có tinh anh), 5 việc phụ | 4 / 3 | 3 / 3 | 2 / 1 | 3 / 1 |
 | 1 nhiệm vụ, 1 quái | 1 / 1 | 1 / 1 | 1 / 1 | 1 / 1 |
 | Phòng trùm | 1 / 1 | 1 / 1 | 1 / 1 | 1 / 1 |
 | Làng | 1 / 1 | 1 / 1 | 1 / 1 | 1 / 1 |
+
+Hàng "Mỏ" tăng trang so với v1.00 (667: 3 → 4, PC: 2 → 3) vì có tinh anh thì thêm hai dòng "Đòn đỏ" và "Quầng sáng".
+
+### Câu chữ v1.01 có vừa không
+Đo cả 31 dòng Chú ý, 22 quái và 5 trùm ở bốn cỡ màn: không câu nào bị cắt hay tràn ngang.
+
+| Cỡ màn | Chú ý: số dòng câu, cao nhất | Quái và trùm: số dòng câu, cao nhất |
+|---|---|---|
+| 667×375 | 2 dòng, 41 px | 3 dòng, 56 px |
+| 932×430 | 2 dòng, 45 px | 3 dòng, 61 px |
+| 1366×1024 | 2 dòng, 57 px | 2 dòng, 78 px |
+| 1920×1080 | 2 dòng, 85 px | 2 dòng, 117 px |
+
+- Chỉ hai câu dài 3 dòng ở điện thoại: Thợ Vặn Ốc và Gấu Rêu (Gấu Rêu cả ở 932).
+- Ở 667 một trang chứa được 6 dòng Chú ý. Vùng 2 đến 5 khi có đủ mọi vật thì mục này dài hơn một trang và phải ngắt giữa hai dòng. Đếm với 5 loại quái và đủ mọi dòng Chú ý của vùng, chưa kể việc phụ: cột trái tối đa 4 trang ở 667, 3 ở 932, 2 ở iPad, 3 ở PC.
 
 ## 4. Ô trên màn lấy từ đâu
 | Ô | Trường dữ liệu | Có sẵn? |
@@ -69,16 +84,16 @@ Khung bao trừ `--sa-*` rồi mới chia cột. Hai cột bên rộng bằng nh
 | Bước xong | `step === 'Hoàn thành!'` | có |
 | Bước bị khoá | `world.stageLocked(q)` (dựa trên `after`) | có |
 | Bước làm tiếp theo | `world.nextGoal()` chọn đích gần nhất | **thiếu mã bước**, xem mục 6 |
-| "Mở cổng ra khỏi map" | `world.doors` (cửa còn khoá), `teamBag(w).keys`, `regionKeyName()`, `world.exits` | có; chữ 3 dòng là câu nháp |
+| "Mở cổng ra khỏi map" | `world.doors` (cửa còn khoá), `teamBag(w).keys`, `regionKeyName()`, `world.exits` | có; chữ ở v1.01 mục 4 |
 | Quái: hình, tên | `world.enemies[].def` → `atlas` khung `idle_down/00`, `name`; gom theo `def.id` | có |
 | Quái: dấu 👑 | `enemies[].elite` | có |
 | Quái: câu cách đánh | `foeMoves()` và `bossTip()` ở `feat/map-guide` | có, chưa vào bản chính |
 | Chú ý: cửa khoá | `world.doors` còn `Tile.Door`, `regionKeyName()` | có |
-| Chú ý: bẫy gai, cửa pha lê | loại vật trong `world.level.spawns`: `spike`, `cdoor` | loại có, **câu nhắc thiếu** |
-| Chú ý: ban đêm | `world.hasDayNight` | loại có, **câu nhắc thiếu** |
+| Chú ý: bẫy gai, cửa pha lê | loại vật trong `world.level.spawns`: `spike`, `cdoor` | có, câu ở v1.01 |
+| Chú ý: ban đêm | `world.hasDayNight` | có, câu ở v1.01 |
 | Việc phụ | `sideRows(content, nhân vật, vùng)`, lấy dòng `available`; thêm Thử Luyện từ `talentQuestsFor` đúng vùng | có |
 | "4 việc nữa mở sau" | số dòng `need_prereq` và `need_level` của `sideRows` | có |
-| Người giao | `story.json` `giver` → `npcs`; hình từ atlas `npc_*` | có, trừ Tí Tách |
+| Người giao | `story.json` `giver` → `npcs`; hình từ atlas `npc_*`; Tí Tách dùng `icons_ui/npc_titach` | có, chờ gộp `art/098-map` |
 
 Danh sách quái chỉ ghi loại, không ghi số con hay vị trí.
 
@@ -99,12 +114,8 @@ Màn đứng yên, không có hiệu ứng chuyển động.
 | Thiếu | Cần ai | Tạm dùng trong ảnh |
 |---|---|---|
 | `nextGoal()` chỉ trả toạ độ và nhãn, không cho biết là bước nào | Dev FE | bước chưa khoá đầu tiên |
-| Câu nhắc cho bẫy gai, cửa pha lê, ban đêm | PO Mia duyệt | "Đợi gai thụt xuống rồi đi." · "Mở bằng công tắc." · "Trời tối, chỉ thấy gần." |
-| Câu nhắc cho cơ chế các vùng 3–5 và `hazard`, `cswitch` | PO Mia viết | chưa vẽ |
-| Chữ nhóm "Mở cổng ra khỏi map" (3 dòng) | PO Mia duyệt | "Tìm chìa khóa hình lá" · "Mở cửa khóa" · "Ra lối thoát" |
-| Hình Tí Tách trong bộ người giao | Designer | dấu nhiệm vụ `icons_core/quest_marker` |
+| Bẫy gai ở vùng 2 đến 5 trong game không phải gai (đá, cột bùn, búa máy, vạch sáng) nên câu "Đợi gai thụt xuống rồi đi." lệch hình | PO Mia | giữ câu v1.01, hình theo vùng |
 | Thời hạn của map | không có dữ liệu ở mê cung thường | không vẽ |
-| Lời Nhắn L1–L5 chưa có tên | PO Mia | không vẽ |
 
 Các quái golem của Mỏ Pha Lê khá giống nhau ở cỡ nhỏ; đó là hình đang có trong game.
 
@@ -127,7 +138,14 @@ Một hàng nút trên cùng, hai cột và bản đồ thấp xuống. Bản đ
 - `aria-label` và điều kiện ẩn / mờ của từng nút giữ như hiện nay. Nút ẩn thì "Tiếp tục" rộng ra.
 - Nút ✕ bỏ ở màn Dừng vì trùng việc với "Tiếp tục".
 - Số phiên bản chuyển lên góc cột phải.
-- Nút "Cài app" (`InstallButton`) chỉ hiện trên máy chưa cài và chưa vẽ. Khi có đủ cả 11 nút ở 667 thì các nút phụ chỉ để hình, vẫn 44 px.
+- Nút "Cài app" (`InstallButton`, `install-app`) đứng ngay trước "Bố mẹ", chỉ hiện khi `canInstall()`; dùng lại hình `InstallIcon` đang có. Không hiện thì hàng nút như v1.00.
+
+| Cỡ màn, đủ 11 nút | Nút phụ | "Tiếp tục" |
+|---|---|---|
+| 667×375 | 44 px, chỉ có hình 32 px | 155 px |
+| 932×430 | 59 px, hình 24 px và chữ 11 px | 128 px |
+| 1366×1024 | 104 px, có chữ | 182 px |
+| 1920×1080 | theo chữ | 275 px |
 - Hàng nhắc phím (W A S D, J, K…) không vẽ: CSS hiện nay đã ẩn nó ở mọi cỡ màn trong bảng Dừng (`.panel .help`).
 
 ## 8. Tên cho nút và vùng (đề xuất, để dev và tester dùng)
@@ -151,5 +169,59 @@ Từ bản hiện tại: `src/ui/questBoard.tsx` đã có bản đồ (`MapPane`
 - Chạm một dòng để nghe đọc to câu đó.
 - Gộp bảng nhiệm vụ (chạm khung mục tiêu) vào màn này, để chỉ còn một chỗ xem nhiệm vụ. Cần chỗ cho cột "cửa sang map khác" của bảng đó.
 
+## 11. Tên khung cho từng dòng "Chú ý"
+Nhánh hình: `art/098-map` (từ `feat/duoc-si-097`), nguồn `art/src/icons_ui_notes.mjs`. Hình đặt trong ô 22 / 27 / 38 / 53 px theo bốn cỡ màn, giữ tỉ lệ, không cần nền.
+
+| Tên mục | Vùng | Khung | Hình |
+|---|---|---|---|
+| Đòn đỏ | 1–5 | `icons_ui/note_red_strike` | mới: dấu chấm than trên vùng đỏ |
+| Quầng sáng | 1–5 | `icons_ui/note_shield_glow` | mới: đầu quái có sừng trong vòng khiên |
+| Cửa khóa | 1 | `tiles_forest/door_locked` | dùng lại |
+| Cửa khóa | 2 | `tiles_crystal_mine/door_locked` | dùng lại |
+| Cửa khóa | 3 | `tiles_mist_swamp/door_locked` | dùng lại |
+| Cửa khóa | 4 | `tiles_gear_citadel/door_locked` | dùng lại |
+| Cửa khóa | 5 | `tiles_sun_moon_castle/door_locked` | dùng lại |
+| Bẫy gai | 1–5 | `tiles_<vùng>/spike_2` | dùng lại, đúng hình trong vùng |
+| Rêu tối | 1 | `icons_ui/note_dark_moss` | mới: bụi rêu nhọn |
+| Ban đêm | 1–5 | `icons_ui/note_night` | mới: trăng khuyết và sao |
+| Cửa pha lê | 2 | `tiles_crystal_mine/crystal_door_closed` | dùng lại |
+| Xe mỏ | 2 | `tiles_crystal_mine/cart_0` | dùng lại |
+| Đá rơi | 2 | `icons_ui/note_rockfall` | mới: tảng đá rơi xuống vòng cam |
+| Xe lao | 2 | `icons_ui/note_cart_rush` | mới: goòng nhìn thẳng, đèn pha |
+| Bãi bùn | 3 | `icons_ui/note_mud` | mới: ủng lún trong bùn |
+| Sương dày | 3 | `icons_ui/note_fog` | mới: ba dải sương và đèn cam |
+| Cầu gãy | 3 | `icons_ui/note_bridge_broken` | mới: hai đầu ván gãy, nước bên dưới |
+| Cầu ánh sáng | 3 | `icons_ui/note_bridge_light` | mới: vòm sáng nối hai trụ |
+| Cửa van | 3 | `icons_ui/note_valve_gate` | mới: bánh van trên cửa cống |
+| Bùn phun | 3 | `icons_ui/note_geyser` | mới: miệng hố sủi ba bong bóng |
+| Tường đổi chỗ | 4 | `icons_ui/note_shift_wall` | mới: tường gạch, mũi tên hai bên |
+| Búa đập | 4 | `icons_ui/note_piston` | mới: đầu búa máy sọc vàng |
+| Băng chuyền | 4 | `tiles_gear_citadel/conveyor_0` | dùng lại |
+| Đẩy hộp | 4 | `icons_ui/note_push_crate` | mới: mũi tên đẩy thùng |
+| Phòng xoay | 4 | `tiles_gear_citadel/turntable` | dùng lại |
+| Cửa Nguyệt | 5 | `icons_ui/note_sunmoon_gate` | mới: cửa vòm, đĩa nửa mặt trời nửa trăng |
+| Gương xoay | 5 | `icons_ui/note_mirror` | mới: tia gấp góc ở gương chéo |
+| Tia nắng | 5 | `icons_ui/note_sunbeam` | mới: mặt trời chiếu xuống ô sàn |
+| Cầu trên cao | 5 | `icons_ui/note_high_bridge` | mới: cầu trên cao có bậc thang |
+| Xe tốc hành | 2 | `icons_ui/note_express_cart` | mới: goòng phóng, ba vệt gió |
+| Căn cứ | làng | `icons_ui/note_base` | mới: Đèn Trụ trong khiên |
+
+- Người giao Tí Tách: `icons_ui/npc_titach`, cắt từ thú đồng hành `pet_titach/idle_down/00`.
+- Khung `tiles_*` của vùng lấy theo bộ gốc, không theo bộ ô nền đổi kiểu (neon, robot…).
+
+## 12. Tia sét tầng đầu của cỗ máy Sét (K-251231-772)
+Ảnh: `map-full-098/set_t0_v1.png`. Hiện nay T0 vẽ lại viên đạn `kit_mage_set_10` thu nhỏ còn khoảng 17×12 px ở 667×375. Clip mới `fx_weapons.kit_mage_set_10_engine` (5 khung, 16 khung/giây, 310 ms) là một tia sét đứng, nét dày, rồi vỡ mảnh.
+
+| | Rộng × cao lớn nhất (px màn 667) | Diện tích lớn nhất (px²) |
+|---|---|---|
+| T0 hiện nay | 17 × 12 | 59 |
+| T0 mới | 20 × 22 | 147 |
+| T1 (không đổi) | 44 × 10 | 157 |
+
+- **Dev nối:** `engineClipOf` trả `kit_mage_set_10_engine` thay cho `kit_mage_set_10`, giống cách nhánh Giáp đã làm với `kit_guardian_kim_50_engine`. Giữ bán kính 20 và vị trí hiện nay. Chiêu Sét của bé vẫn dùng `kit_mage_set_10`.
+- Giảm chuyển động: đứng yên ở khung 01 khoảng 150 ms, như `crossbow_hit`.
+- Nhánh `feat/giap-t4-097` cũng thêm khung vào `fx_weapons`: khi gộp phải dựng lại atlas từ SVG, không chọn một bên của tệp ảnh.
+
 ## Lịch sử
+- v1.01 · 2026-12-31 · câu chữ v1.01: số đo và số trang mới; thêm bảng tên khung mục Chú ý, hình Tí Tách, chỗ nút "Cài app", tia sét T0; bỏ các dòng "còn thiếu" đã có · (Designer) Heather · K-251231-783, K-251231-772
 - v1.00 · 2026-12-31 · tạo mới: ảnh mẫu 4 cỡ màn, màn Dừng, bảng dữ liệu, phần còn thiếu · (Designer) Heather · K-251231-770
