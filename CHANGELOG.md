@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu kiểm thử Dược Sĩ: cập nhật Vạc Độc, thêm ca kiểm lại các lỗi cũ đã sửa (Giày gió, mẹo chiêu, icon Kho chiêu…) và chừa chỗ cho 3 bản sửa đang làm (K-251231-755).
 - Tài liệu kiểm thử 0.9.7: cập nhật bộ ca kiểm nghề Dược Sĩ và Giáp Cỗ Máy theo yêu cầu mới, thêm ca cho các lỗi vừa sửa và danh sách lô cần chạy tiếp (K-251231-726).
 - K-251231-720: chạy thử nghề, vũ khí, bộ đồ và cây Trấn Phái Dược Sĩ (0.9.7): 45/51 ca đạt; vũ khí và bộ đồ Dược Sĩ còn thiếu hình trong Balo, thẻ món chưa có chấm hệ, tắt cờ thử thì Dược Sĩ đã tạo vẫn hiện.
 - K-251231-720: chạy thử mười chiêu Dược Sĩ (0.9.7): 39/45 ca đạt; còn thiếu icon 5 chiêu bình và dấu 💤 ở bản đã thử, Mưa Thuốc Ống Phun vẫn tiếp sức khi chơi một mình, độc đôi lúc hụt nhịp cuối.
