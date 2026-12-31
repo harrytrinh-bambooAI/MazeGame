@@ -4,7 +4,7 @@ import type { LanSession } from '@/net/session';
 import { hostPaused } from '@/net/room';
 import { ENG_FLAG, type AppMsg, type HeroProfile, type SeatBase, type SeatSummary, type StartInfo } from '@/net/protocol';
 import { foldEngEvents } from './eng';
-import { seatFromBase } from './summary';
+import { seatFromBase, seatFromSummary } from './summary';
 import { EXTRAP_MAX_MS, extrapolate, INTERP_MIN_MS, JitterMeter } from './interp';
 import { SelfPredictor } from './predict';
 import { laneOfLoadout } from '@/sim/engines/lanes';
@@ -249,10 +249,38 @@ export class HostLink implements LinkCommon {
         this.sendFull(r.lobbySeat);
       }
     }
+    for (const m of this.session.room.members) this.applySum(w, m);
     const left = this.info.party.filter((ls) => ls !== this.session.room.me).some((ls) => !this.session.room.members.some((m) => m.seat === ls));
     if (left) {
       for (const m of this.remotes.values()) if (!this.session.room.members.some((x) => x.seat === m.lobbySeat) && !w.heroes[m.seat]!.removed) w.removeSeat(m.seat);
     }
+  }
+
+  /**
+   * K-745: bạn lên cấp / đổi đồ giữa ván → máy đó gửi lại `hello.sum`; áp vào anh hùng chuẩn theo đúng luật máy chủ phòng dùng cho chính mình
+   * (lên cấp: đầy máu + mana; đổi đồ: giữ tỉ lệ máu). Đang ngã thì không đụng máu.
+   */
+  private applySum(w: World, m: { seat: number; hero: HeroProfile | null; sum?: SeatSummary }) {
+    const r = this.remotes.get(m.seat);
+    const old = r && this.sums[r.seat];
+    if (!r || !old || !m.sum || m.sum === old) return;
+    const level = m.hero?.lv ?? 0;
+    const up = level > (this.info.profiles[r.seat]?.lv ?? Infinity);
+    (this.sums as (SeatSummary | undefined)[])[r.seat] = m.sum;
+    if (!up && JSON.stringify(m.sum) === JSON.stringify(old)) return; // chào lại khi nối lại: không đổi gì
+    this.info.profiles[r.seat] = m.hero;
+    const h = w.heroes[r.seat]!;
+    const s = seatFromSummary(m.sum);
+    const hpRatio = h.hp / h.maxHp;
+    const t = s.stats!;
+    Object.assign(h, { maxHp: t.hp, maxMana: t.mana, atk: t.atk, def: t.def, speed: t.speed });
+    if (h.state !== 'down') h.hp = up ? t.hp : Math.max(1, Math.round(t.hp * hpRatio));
+    h.mana = up ? t.mana : Math.min(h.mana, t.mana);
+    h.weapon = s.weapon!;
+    h.hasShield = s.hasShield!;
+    h.skills = s.skills!;
+    h.applyGear(s.gear);
+    if (w.classKit && s.kit) h.applyKit(s.kit);
   }
 
   /** Chỗ `seat` vừa uống bình của mình (máy đó đã trừ bình): hồi `potionPct` máu tối đa nếu còn đứng. Bình là đồ của người chơi, sim không có túi nên host áp thẳng. */

@@ -23,7 +23,7 @@ import type { HeroWeapon } from '@/sim/hero';
 import type { Pet } from '@/sim/pet';
 import type { PartyContext } from '@/party/context';
 import type { ClientLink, HostLink } from '@/party/link';
-import { coopForParty, enginesForParty, seatFromBase, seatFromSummary } from '@/party/summary';
+import { buildSummary, coopForParty, enginesForParty, seatFromBase, seatFromSummary } from '@/party/summary';
 import { REVIVE_RANGE } from '@/sim/party';
 import type { WorldTrace } from '@/sim/trace';
 import { NO_INPUT, type HeroInput } from '@/sim/types';
@@ -1822,6 +1822,18 @@ export class MazeScene extends Phaser.Scene {
     Object.assign(h, { maxHp: s.hp, maxMana: s.mana, atk: s.atk, def: s.def, speed: s.speed });
     h.hp = Math.max(1, Math.round(s.hp * hpRatio));
     h.mana = Math.min(h.mana, s.mana);
+    this.shareSeat();
+  }
+
+  /** K-745: máy khách đổi chỉ số / vũ khí giữa ván → gửi lại tóm tắt ghế (tin `hello` sẵn có) để chủ phòng tính đúng. */
+  private shareSeat() {
+    const s = this.party?.client ? this.party.session : null;
+    const char = this.app.character;
+    const hero = s?.room.members.find((m) => m.seat === s.room.me)?.hero;
+    if (!s || !char || !hero) return;
+    const sum = buildSummary(this.app.content, char, this.app.service.view(char.id)!.items);
+    this.world.hero.speed = sum.stats['speed']!; // bước đoán đi đúng bằng tốc host sẽ dùng
+    s.setHero({ ...hero, lv: char.level }, sum);
   }
 
   private onLevelUp() {
@@ -1837,5 +1849,6 @@ export class MazeScene extends Phaser.Scene {
     }
     this.fx.burst(h.pos.x, h.pos.y, 0xffd23f, 24);
     this.sfx.levelUp();
+    this.shareSeat();
   }
 }
