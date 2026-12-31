@@ -1,5 +1,5 @@
 # SPRINT-097 · Phạm vi sprint 0.9.7 (Mê Cung Ánh Sáng): nghề Dược Sĩ + Giáp Cỗ Máy / mở T4
-Phiên bản: v1.00 · 2026-12-31 · Mia (PO-1) · thẻ K-251231-647
+Phiên bản: v1.01 · 2026-12-31 · Mia (PO-1) · thẻ K-251231-647, K-251231-661
 Nguồn: `Docs/product/PO-DECISIONS.md` v1.73 (PD-636, 640..642, 647, 656..660 mới); `GAMEPLAY-NEXT-PLAN.md` v0.06 (Mục 0.2, 0B.1, 0B.2 Dược Sĩ, 3.3, 3.4, Mục 4 hàng Dược Sĩ, cây NGHỀ Dược Sĩ ~dòng 515, Giáp Cỗ Máy dòng 142); `TRAN-PHAI-ASCENDANCY.md` v1.07 (cây Dược Sĩ 13 nút, PD-604..609); `GAMEPLAY-NEXT-TECH.md` v1.04 (hàng Dược Sĩ, số cũ); `SPRINT-096.md` v1.00 (mẫu); `.claude/DECISIONS.md` dòng K-548..K-646 và 29/12 12:43 "HARRY-GIU-TIEN-DO" (đọc 31/12); mã nguồn `v0.9.6` (tag 49a957c2). Bản đã phát hành: 0.9.6 (Sát Thủ, ẩn sau `?cls2`).
 Tất cả là chốt TẠM (Harry xem lại sau). Không thêm tính năng ngoài PLAN: chỉ xếp thẻ cho phạm vi Harry đã duyệt (PLAN-1.0-GO 29/12, dời số bản theo PD-636) và 4 thẻ backlog 0.9.7 đã có.
 
@@ -29,12 +29,12 @@ Kết luận: **chưa sẵn sàng để code**. Thiếu US/AC, hình thật và 
 ## 3. Bài học 0.9.6 đưa vào sprint này (không phải tính năng mới)
 | Bài học (DECISIONS K-548..K-646) | Biến thành | Ở thẻ |
 |---|---|---|
-| Nợ hình tạm: Sát Thủ phát hành rồi mới sửa 4 chỗ hình tạm (chân dung HUD / đội, nút J, popup đòn thường, clip đạn K-628), đạn phi tiêu vẽ arrow (K-632), sao ★ (K-640) | **Bảng 10 điểm gắn hình** viết trước ở S97-04/05; cổng phát hành: 0 điểm còn hình tạm (xem "ba cổng rút từ 0.9.6" cuối mục 4) | S97-04, 05, 06, 22 |
-| Cân bằng [TẠM]: đo muộn (K-610 sau khi code xong), 3 vòng sửa số, cuối vẫn 1/5 ngưỡng (K-634) | Ngưỡng định nghĩa **trước khi code** (K-642); Helen đo **2 vòng**: giữa Pha B và cuối | S97-09, 20, 21 |
-| Đo bot: bot headless lệch (Hộ vệ ×0,25 chỉ đúng ở headless, K-609); bot phải biết tàng hình (K-589) | Bot biết ném bình / uống buff khi một mình; số liệu chốt bằng **Chromium**, không chỉ headless | S97-16, 21 |
-| H1 đỡ đòn (K-623): hệ số sát thương nhận nhân trước kiểm đỡ đòn, Hộ vệ mọi đòn thành đỡ | Buff Dược Sĩ (+20 % sát thương, +25 % tốc độ, +25 % phòng thủ) phải qua **test đường thật** (`characterGear → applyGear → applyKit`) và rà **mọi đường `takeHit` / boss** (slam, dash, slow_zone), pet không thừa hưởng; buff cộng không ghi đè / không cộng hai lần (K-592, K-594) | S97-02, 13, 19 |
+| Nợ hình tạm: Sát Thủ phát hành rồi mới sửa 4 chỗ hình tạm (chân dung HUD / đội, nút J, popup đòn thường, clip đạn K-628), đạn phi tiêu vẽ arrow (K-632), sao ★ (K-640) | **Bảng 10 điểm gắn hình** viết trước ở S97-04/05; cổng phát hành: 0 điểm còn hình tạm (PD-659 a; xem "ba cổng rút từ 0.9.6" cuối mục 4) | S97-04, 05, 06, 22 |
+| Cân bằng [TẠM]: đo muộn (K-610 sau khi code xong), 3 vòng sửa số, cuối vẫn 1/5 ngưỡng (K-634) | (PD-659 b) Ngưỡng định nghĩa **trước khi code** (K-642); Helen đo **2 vòng**: giữa Pha B và cuối | S97-09, 20, 21 |
+| Đo bot: bot headless lệch (Hộ vệ ×0,25 chỉ đúng ở headless, K-609); bot phải biết tàng hình (K-589) | (PD-659 c) Bot biết ném bình / uống buff khi một mình; số liệu chốt bằng **Chromium**, không chỉ headless | S97-16, 21 |
+| H1 đỡ đòn (K-623): hệ số sát thương nhận nhân trước kiểm đỡ đòn, Hộ vệ mọi đòn thành đỡ | (PD-659 d) Buff Dược Sĩ (+20 % sát thương, +25 % tốc độ, +25 % phòng thủ) phải qua **test đường thật** (`characterGear → applyGear → applyKit`) và rà **mọi đường `takeHit` / boss** (slam, dash, slow_zone), pet không thừa hưởng; buff cộng không ghi đè / không cộng hai lần (K-592, K-594) | S97-02, 13, 19 |
 | Luật 14 (rà ngang): sửa một chỗ thì rà mọi chỗ cùng giả định (K-584: nút vũ khí Sát Thủ vẫn sword / bow / hammer) | Mỗi thẻ code ghi danh sách "chỗ giả định theo nghề cũ" đã rà (vũ khí `wand`, nhãn hệ, bot, UI sảnh, cây) | S97-12..19 |
-| AC lệch TECH / số đổi kéo theo AC / TC (PD-650, 651, 653, 655) | Mỗi lần đổi số: liệt kê AC / TC bị kéo theo ngay ở PD; cổng "= 0 dòng" ghi ngoại lệ `tệp:dòng` | mọi thẻ BA / QC |
+| AC lệch TECH / số đổi kéo theo AC / TC (PD-650, 651, 653, 655) | (PD-659 e) Mỗi lần đổi số: liệt kê AC / TC bị kéo theo ngay ở PD; cổng "= 0 dòng" ghi ngoại lệ `tệp:dòng` | mọi thẻ BA / QC |
 | Golden: 35/35, thêm đúng 1 dòng `scenarios.ts` được duyệt (AC-096-13-1) | Dược Sĩ cho phép đúng 1 dòng kiểu dữ liệu tương tự, ghi `tệp:dòng`; còn lại `git diff --stat src/sim/golden` = 0 | S97-02, 12 |
 
 ## 4. Thẻ theo pha
@@ -66,7 +66,7 @@ Cỡ S/M/L là TẠM; số agent-ngày chỉ ghi khi Ben đã có; còn lại "B
 | S97-17 | Cây Trấn Phái Dược Sĩ 13 nút vào vòng tròn hiện có, khoá theo `cls3`; nút "DÒNG" chỉ đổi tham số chiêu, chưa có động cơ Lối riêng (PD-658) | Dev FE · Will | M | S97-02, S97-05 | `[data-testid=talent-ring]` đúng 1, `talent-node-*` = 13; 8 điểm mở đúng build mẫu (Độc Lan / Thầy Thuốc / Ống Phun); `cls3` tắt thì cây không hiện; rà `talents.json` không còn giả định vũ khí nghề cũ (bài K-584) |
 | S97-18 | Co-op: snapshot độc `pz` + buff, bạn thấy buff, máy thiếu `cls3` không vào phòng có Dược Sĩ, tổ 3 bé | Dev BE · Justin (Ben soát) | M | S97-02 | Test host + 1 khách: khách thấy vòng buff + độc; máy không có `cls3` bị chặn rõ ràng; byte snapshot ≤ 2 KB; e2e `coop` xanh |
 | S97-19 | Giáp Cỗ Máy: trần mỗi giây lên boss / tinh anh, vỡ giáp (choáng ngắn + nổ), đường `bossHit` gọi cỗ máy; kitDmgMul mọi đường boss (bài K-624) | Dev BE · Hank | Ben ước? | S97-07, S97-08 | Test bảng: sát thương cỗ máy lên boss ≤ trần mỗi giây; phần dư thành vỡ giáp; cờ `t4Live=false` thì giống v0.9.6 từng bit; golden 35/35; boss* / live* test xanh |
-| S97-20 | Mở T4: giá 3, mở cấp 40 hoặc 35 + ⭐4, Kho chiêu, UI khoá nhả, save cũ | Dev FE · Will | Ben ước? | S97-07, S97-19 | Test `talent_t4_*`; 3 nghề cũ + Dược Sĩ mua được T4 khi đủ điều kiện; `t4Live` tắt thì y như 0.9.6 (e2e `talent_t4_lock`); không cuộn dọc 667×375 / 932×430 |
+| S97-20 | Mở T4: giá 3, mở cấp 40 hoặc 35 + ⭐4, Kho chiêu, UI khoá nhả, save cũ | Dev FE · Will | Ben ước? | S97-07, S97-19 | Test `talent_t4_*`; 3 nghề cũ mua được T4 khi đủ điều kiện (cả 2 Lối mỗi nghề); Sát Thủ và Dược Sĩ không có T4 (PD-663, PD-648, PD-658); `t4Live` tắt thì y như 0.9.6 (e2e `talent_t4_lock`); không cuộn dọc 667×375 / 932×430 |
 | S97-21 | **K-645** Nâng trần thời gian riêng cho ca dài story / contracts (Lâu Đài + MQ10, 355–685 s khi máy tải) | Dev BE · Justin | S | K-644 (trần tạm 1500 s, không commit) | Trần riêng ghi trong cấu hình test, các ca khác giữ 300 s; story 26/26 + contracts 26/26 xanh khi máy tải |
 
 ### Pha C · Kiểm và cổng phát hành
@@ -77,7 +77,7 @@ Cỡ S/M/L là TẠM; số agent-ngày chỉ ghi khi Ben đã có; còn lại "B
 | S97-24 | Soát độc lập diff: lần 1 giữa Pha B (sim buff / độc), lần 2 trước phát hành (cả diff) | Tech Lead · Ben | S | diff `release/0.9.7` | Báo cáo chỉ lỗi; 0 lỗi Cao chưa xử lý; kiểm riêng thứ tự buff / đỡ đòn (H1 0.9.6) |
 | S97-25 | Rà hình tạm trước phát hành: 10 điểm gắn hình + `'★'` + đạn từng vũ khí + `grep` emoji [tạm] trong sảnh / HUD / popup | PO · Mia (Jarvis xem ảnh) | S | bảng 10 điểm từ S97-04 | 10/10 điểm ảnh thật ở 667×375 và 932×430; 0 dòng hình [tạm] còn ở điểm gắn (ngoại lệ ghi `tệp:dòng`); Mia không nhận hình tạm ở bản phát hành |
 
-**Cổng phát hành 0.9.7:** (1) S97-01..25 xong; (2) golden 35/35 + bitparity 3/3 (ngoại lệ 1 dòng `scenarios.ts` đã ghi); `check-boundaries` sạch; hồi quy chỉ phần bị ảnh hưởng (vitest related, mobile_shell, core, coop, talent_t4) xanh; story 26/26 + contracts 26/26; `npm run build` sạch; (3) **ba cổng rút từ 0.9.6**: 0 hình tạm (S97-25); ngưỡng cân bằng đã đo 2 vòng và ghi Đạt / lý do (S97-23); test đường thật buff + rà mọi `takeHit` (S97-13, 24); (4) demo PO rồi owner. Dược Sĩ ẩn sau `?cls3` nên số cân bằng [TẠM] không chặn phát hành (tiền lệ K-634); **T4** chỉ bật mặc định khi S97-23 đo trần boss Đạt, không thì `t4Live=false` và Dược Sĩ vẫn phát hành (PD-660).
+**Cổng phát hành 0.9.7:** (1) S97-01..25 xong; (2) golden 35/35 + bitparity 3/3 (ngoại lệ 1 dòng `scenarios.ts` đã ghi); `check-boundaries` sạch; hồi quy chỉ phần bị ảnh hưởng (vitest related, mobile_shell, core, coop, talent_t4) xanh; story 26/26 + contracts 26/26; `npm run build` sạch; (3) **ba cổng rút từ 0.9.6** (nhãn PD-659): (a) 0 hình tạm (S97-25); (b) ngưỡng cân bằng đã đo 2 vòng và ghi Đạt / lý do (S97-23); (d) test đường thật buff + rà mọi `takeHit` (S97-13, 24); (c) bot và (e) đổi số là luật thẻ, không phải cổng, không có cổng cờ ẩn co-op (cờ ẩn: PD-656 + PD-640); (4) demo PO rồi owner. Dược Sĩ ẩn sau `?cls3` nên số cân bằng [TẠM] không chặn phát hành (tiền lệ K-634); **T4** chỉ bật mặc định khi S97-23 đo trần boss Đạt, không thì `t4Live=false` và Dược Sĩ vẫn phát hành (PD-660).
 
 ## 5. Thẻ backlog 0.9.7 đang có và quyết định
 | Thẻ | Nội dung | Quyết định | Vào thẻ |
@@ -103,7 +103,21 @@ Cỡ S/M/L là TẠM; số agent-ngày chỉ ghi khi Ben đã có; còn lại "B
 | Q-H2 | **Phản Ứng Hệ** (hai chiêu khác hệ chạm cùng quái thì bật hiệu ứng vui): PLAN ghi "nếu duyệt", chưa thấy duyệt; không có trong 0.9.7 | Nội dung: có đưa vào không | "Có / không / để sau 0.9.8" | **Không** đưa vào 0.9.7 (NO-EXTRA); nếu Harry duyệt thì thêm thẻ Pha A riêng |
 | Q-H3 | H-50 (hướng mũ trùm / tai nhọn của hình Sát Thủ) và H-51 (Harry chơi thử + cân bằng Sát Thủ) còn chờ: Dom làm hình Dược Sĩ và Mia làm ngưỡng đo cần biết hướng | Cả hai thẻ đang trên board Harry | Trả lời H-50 / H-51 khi tiện | Dom giữ phong cách hiện tại, không tai nhọn; ngưỡng đo viết trên dữ liệu K-634, chỉnh sau khi Harry trả lời H-51 |
 
+## Chốt K-661 (31/12, Mia): quyết định cho US Dược Sĩ v1.01 và bảng số v1.01
+Nguồn: `REVIEW-US-097-DUOC-SI.md` v1.00 (Kane, 456bc469); PD-666..673 trong `PO-DECISIONS.md` v1.77. Tất cả TẠM.
+| Việc | PD | Ai sửa |
+|---|---|---|
+| Buff cộng dồn tới trần +30 % mọi nguồn, thêm AC trần | PD-666 | Celine (US-097-DUOC-SI v1.01, thẻ K-662) |
+| Trần lớp độc 6 | PD-667 | Celine |
+| Bình buff dạng a ném 1 bạn gần nhất (hết bạn thì lên mình), b vùng quanh mình, c chùm | PD-668 | Celine (G10, AC-3-1, 3-2, 7-4) |
+| Mưa Thuốc Thần +15 % mỗi loại; Phước Vô Tận +6 % mỗi bạn tối đa 5 | PD-669 | Celine (AC-7-9, 7-11) |
+| 5 câu Q-PO còn lại nhận mặc định; 60 hạt giữ; migrate 3, 2 và chữ lời nhắc sảnh bỏ | PD-670, 671 | Celine |
+| Buff Giáp, độc nhảy, nổ lớp, Q-Ben-5 | PD-672 chuyển Ben (K-656) | Ben; Kane ghi "chờ Ben" ở mục 7 (thẻ K-663) |
+| Nhãn (a)..(e) PD-659, hướng sửa chung | PD-673 | Celine, Kane, Dom |
+Chữ S97-20 đã sửa theo PD-663 (Sát Thủ và Dược Sĩ không có T4); nhãn PD-659 gán lại đúng ở mục 3 và cổng phát hành.
+
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2026-12-31 | +mục "Chốt K-661" (PD-666..673); sửa chữ S97-20 theo PD-663; gán đúng nhãn (a)..(e) của PD-659 ở mục 3 và cổng phát hành | Mia (PO-1) |
 | v1.00 | 2026-12-31 | Bản đầu: độ sẵn sàng Dược Sĩ, bài học 0.9.6 thành thẻ / cổng, 25 thẻ 3 pha (Pha A 11 thẻ), xử lý 4 thẻ backlog 0.9.7 + Giáp Cỗ Máy / T4 + M-A, 3 câu cho Harry kèm mặc định, cổng 0.9.7 (K-251231-647) | Mia (PO-1) |
