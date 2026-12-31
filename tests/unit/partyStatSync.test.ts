@@ -66,7 +66,7 @@ function crossbow(p: Player) {
   p.items.set(id, { ...p.items.get(id)!, templateId: tpl.id });
 }
 
-async function rig(rtt = 0) {
+async function rig(rtt = 0, creepLive = false) {
   const net = new FakeNetwork();
   const now = { t: 1000 };
   const clock = { now: () => now.t };
@@ -84,7 +84,7 @@ async function rig(rtt = 0) {
   expect(sessions[0]!.start(start)).toBe(true);
   await flush();
   const infos = sessions.map((s) => partyInfoFromSession(s)!);
-  const hostWorld = new World(level(), content, { seed: start.seed, party: sums.map(seatFromSummary), classKit: CLASS_KIT_LIVE });
+  const hostWorld = new World(level(), content, { seed: start.seed, party: sums.map(seatFromSummary), classKit: CLASS_KIT_LIVE, creepLive });
   const host = new HostLink(sessions[0]!, infos[0]!, [...sums], clock);
   host.attach(hostWorld);
   const mirror = new World(level(), content, { seed: start.seed, party: start.seats.map(seatFromBase), classKit: CLASS_KIT_LIVE });
@@ -448,5 +448,21 @@ describe('K-774: bé mới vào trùng số ghế của bé đã rời hẳn', (
     expect(s.room.me, 'bé mới nhận lại đúng số ghế').toBe(ls);
     expect(r.host.info.profiles[1]).toEqual(before.p);
     expect(stats(r.hostWorld, 1)).toEqual(before.s);
+  });
+});
+
+// ------------------------------------------------------------------ K-774 (F3): đổi tóm tắt giữa ván vẫn chịu trần khiên bộ đồ như lúc vào phòng
+describe('K-774: trần khiên bộ đồ khi áp tóm tắt giữa ván', () => {
+  beforeEach(() => void vi.useFakeTimers({ toFake: ['setInterval', 'setTimeout'] }));
+  afterEach(() => void vi.useRealTimers());
+
+  it('khiên 50% trong tóm tắt mới bị kẹp còn gearShieldMax', async () => {
+    const r = await rig(0, true); // cảnh thật bật creepLive: trần chỉ áp ở màn có quái theo cấp
+    expect(r.hostWorld.creep).not.toBeNull();
+    const me = r.sessions[1]!.room.members.find((m) => m.seat === r.sessions[1]!.room.me)!;
+    const sum = buildSummary(content, r.players[1]!.char, r.players[1]!.items);
+    r.sessions[1]!.setHero(me.hero!, { ...sum, gear: { ...sum.gear, specials: [{ id: 'periodic_shield', value: 0.5, cooldownMs: 8000 }] } });
+    await r.tick(0, 12);
+    expect(r.hostWorld.heroes[1]!.gearShieldPct).toBe(content.combat.liveRules.gearShieldMax);
   });
 });

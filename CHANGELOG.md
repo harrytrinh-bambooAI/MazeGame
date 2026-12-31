@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa (chơi chung qua mạng): đổi đồ giữa màn, khiên bộ đồ vẫn giữ mức trần như lúc vào phòng (K-251231-774).
 - Sửa (chơi chung qua mạng): bé mới vào phòng trùng số ghế của bé đã rời không còn làm Thẻ Đội hiện sai bé (K-251231-774).
 - Sửa (chơi chung qua mạng): bé không phải chủ phòng dùng Giày Gió / Khiên bong bóng thì món chỉ bị trừ khi chủ phòng đã cho tác dụng; phòng đổi sang chủ phòng bản cũ không còn mất món (K-251231-774).
 - Sửa lỗi nhẹ máy: vật bổ trợ đã nhặt không còn chuyển động ngầm sau khi biến mất, chơi lâu trong một màn không bị dồn (K-251231-766).

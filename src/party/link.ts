@@ -288,6 +288,7 @@ export class HostLink implements LinkCommon {
     h.skills = s.skills!;
     h.applyGear(s.gear);
     if (w.classKit && s.kit) h.applyKit(s.kit);
+    if (w.creep) h.gearShieldPct = Math.min(h.gearShieldPct, w.content.combat.liveRules.gearShieldMax); // như `World.addSeat`
   }
 
   /** Chỗ `seat` vừa uống bình của mình (máy đó đã trừ bình): hồi `potionPct` máu tối đa nếu còn đứng. Bình là đồ của người chơi, sim không có túi nên host áp thẳng. */
