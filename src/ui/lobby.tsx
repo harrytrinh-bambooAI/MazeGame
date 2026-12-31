@@ -289,7 +289,7 @@ function MemberRow({ m, s, started, app, onTrade, tradeWhy }: { m: Member | unde
     );
   const room = s.room;
   const isHost = m.seat === room.host;
-  const inGame = room.waiting && room.party.includes(m.seat);
+  const inGame = room.waiting && room.party.includes(m.seat) && !s.leftSeats.has(m.seat); // K-875: số ghế bé cũ cấp lại cho bé đang chờ
   const state = m.away ? 'away' : started || inGame ? 'play' : 'wait';
   // ✅ chỉ còn cho máy cũ còn gửi "sẵn sàng" (AC-25-2 bỏ nút; Will K-48 gỡ hẳn).
   const status = state === 'away' ? <Icon atlas="icons_ui" frame="net" size={20} /> : state === 'play' ? '🟢' : !isHost && m.ready ? <Icon atlas="icons_ui" frame="ok" size={20} /> : '⏳';
