@@ -1671,7 +1671,7 @@ export class MazeScene extends Phaser.Scene {
   }
 
   /** Món dùng trong mê cung có tác dụng không (hỏi TRƯỚC khi trừ món). */
-  private probeUse(type: 'speed' | 'shield'): boolean | Promise<boolean> {
+  private probeUse(type: 'speed' | 'shield'): boolean | Promise<boolean | null> {
     // K-746: khách chỉ dùng được khi chủ phòng đã gửi `wb` (hiểu Giày Gió).
     const client = this.clientLink;
     if (client && !this.world.hero.boots) return false;

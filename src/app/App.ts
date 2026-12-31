@@ -1045,9 +1045,13 @@ export class App {
   /** US-VIS-05: dùng vật phẩm có hiệu ứng mê cung từ balo — trừ 1 món rồi báo MazeScene áp hiệu ứng. */
   async useInMaze(consumableId: string): Promise<boolean> {
     const type = (this.content.consumables.get(consumableId)?.effect as { type?: string } | undefined)?.type;
-    if ((type === 'speed' || type === 'shield') && !(await this.useProbe?.(type))) {
-      this.toast(type === 'speed' ? '👟 Chưa nhanh thêm được, để dành nhé.' : '🛡️ Chưa cần thêm khiên, để dành nhé.', 'info');
-      return false;
+    if (type === 'speed' || type === 'shield') {
+      const ok = await this.useProbe?.(type);
+      if (!ok) {
+        // K-796: null = đang chờ chủ phòng (hoặc đã rời ván) → im lặng.
+        if (ok !== null) this.toast(type === 'speed' ? '👟 Chưa nhanh thêm được, để dành nhé.' : '🛡️ Chưa cần thêm khiên, để dành nhé.', 'info');
+        return false;
+      }
     }
     const r = await this.cmd<{ effect: AppEvents['consumableUsed']['effect']; left: number }>('inventory.useConsumable', { consumableId });
     if (!r) return false;
@@ -1078,7 +1082,7 @@ export class App {
   readonly nudge = new VoiceNudge(voiceNudgeData as NudgeData);
   nudgeProbe: (() => NudgeSnap | null) | null = null;
   /** K-746/753: màn chơi trả lời "món này (loại hiệu ứng) dùng lúc này có tác dụng không" (hỏi TRƯỚC khi trừ món). null = không màn nào áp được. */
-  useProbe: ((type: 'speed' | 'shield') => boolean | Promise<boolean>) | null = null;
+  useProbe: ((type: 'speed' | 'shield') => boolean | Promise<boolean | null>) | null = null;
   /** Một nhịp của bộ nhắc (tách ra để test giả lập thời gian). */
   nudgeTick(dt: number) {
     const st = this.store.get();

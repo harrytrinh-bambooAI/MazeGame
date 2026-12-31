@@ -810,7 +810,8 @@ export class ClientLink implements LinkCommon {
     this.session.sendApp(mana ? { k: 'potion', m: 1 } : { k: 'potion' }, this.info.party[this.hostSeatIndex()] ?? 0);
   }
 
-  /** K-746: xin host tăng tốc bằng Giày Gió. true = ảnh của host cho thấy đã áp (chỉ lúc đó mới trừ món). */
+  /** K-746: xin host tăng tốc bằng Giày Gió. true = ảnh của host cho thấy đã áp (chỉ lúc đó mới trừ món); false = host không áp;
+   *  null = không có câu trả lời (đang chờ món trước / rời ván, K-796) → không trừ, không báo. */
   useBoots() {
     return this.useItem(2);
   }
@@ -822,8 +823,8 @@ export class ClientLink implements LinkCommon {
 
   /** K-774: món đang chờ host xác nhận (mỗi lúc một món); gọi sau mỗi ảnh mới, `stop` = bỏ chờ. */
   private itemWait: ((stop?: boolean) => void) | null = null;
-  private useItem(m: 2 | 3): Promise<boolean> {
-    if (this.itemWait) return Promise.resolve(false);
+  private useItem(m: 2 | 3): Promise<boolean | null> {
+    if (this.itemWait) return Promise.resolve(null);
     const mine = () => this.newest?.h[this.info.mySeat];
     // Hạn hiệu ứng trong ảnh: Giày Gió = `wb[0]`, khiên = `gu`.
     const until = () => Number((m === 2 ? (mine()?.['wb'] as number[] | undefined)?.[0] : mine()?.['gu']) ?? 0);
@@ -833,14 +834,14 @@ export class ClientLink implements LinkCommon {
     // Khiên bộ đồ (ngắn hơn) và khiên nhặt trên map cũng đẩy `gu`: không tính.
     const fromItem = () => m === 2 || (mapShield() === mapBefore && until() - this.newest!.t > this.world!.content.combat.gear.shieldMs);
     return new Promise((done) => {
-      const end = (ok: boolean) => {
+      const end = (ok: boolean | null) => {
         clearTimeout(timer);
         this.itemWait = null;
         done(ok);
       };
       const timer = setTimeout(() => end(false), ITEM_ACK_MS);
       this.itemWait = (stop) => {
-        if (stop) end(false);
+        if (stop) end(null);
         else if (until() > before && fromItem()) end(true);
       };
       this.session.sendApp({ k: 'potion', m }, this.info.party[this.hostSeatIndex()] ?? 0);

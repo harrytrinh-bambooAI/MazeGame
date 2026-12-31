@@ -345,16 +345,17 @@ describe('K-756: đổi chủ phòng giữa ván giữ chỉ số mới nhất',
 type Item = 'wind_boots' | 'bubble_shield';
 const ITEMS: Item[] = ['wind_boots', 'bubble_shield'];
 /** Bé ở máy `i` bấm Dùng: đúng đường App.useInMaze + MazeScene.probeUse; trả số lần trừ món. */
-async function press(r: Awaited<ReturnType<typeof migRig>>, i: number, id: Item, times = 1) {
+async function press(r: Awaited<ReturnType<typeof migRig>>, i: number, id: Item | Item[], times = 1, toast: (m: string) => void = () => {}, during?: () => void) {
   const scene = r.scene(i) as unknown as { probeUse(t: 'speed' | 'shield'): boolean; applyConsumable(u: unknown): void };
   Object.assign(scene, { fx: { burst: () => {} } });
-  const effect = content.consumables.get(id)!.effect;
-  const cmd = vi.fn(async () => ({ effect, left: 0 }));
-  const app = { content, cmd, toast: () => {}, useProbe: (t: 'speed' | 'shield') => scene.probeUse(t), bus: { emit: (_: string, u: unknown) => scene.applyConsumable(u) } };
+  const ids = Array.isArray(id) ? id : Array.from({ length: times }, () => id);
+  const cmd = vi.fn(async (_: string, p: { consumableId: string }) => ({ effect: content.consumables.get(p.consumableId)!.effect, left: 0 }));
+  const app = { content, cmd, toast, useProbe: (t: 'speed' | 'shield') => scene.probeUse(t), bus: { emit: (_: string, u: unknown) => scene.applyConsumable(u) } };
   Object.assign((scene as unknown as { app: object }).app, { toast: () => {} });
   let done = 0;
-  const all = Array.from({ length: times }, () => App.prototype.useInMaze.call(app as unknown as App, id).then(() => void done++));
-  for (let k = 0; k < 40 && done < times; k++) {
+  const all = ids.map((x) => App.prototype.useInMaze.call(app as unknown as App, x).then(() => void done++));
+  during?.();
+  for (let k = 0; k < 40 && done < ids.length; k++) {
     await r.tick(3);
     await vi.advanceTimersByTimeAsync(100);
   }
@@ -409,6 +410,32 @@ describe('K-774: khách dùng món, chỉ trừ khi chủ phòng đã áp', () =
   it('bấm hai lần liền khi đang chờ → chỉ trừ 1', async () => {
     const r = await itemRig();
     expect(await press(r, 2, 'wind_boots', 2)).toBe(1);
+  });
+
+  // K-796 (M3): đang chờ thì không báo gì — lần đầu vẫn sắp thành công.
+  it.each([
+    ['bấm lại cùng món', ['wind_boots', 'wind_boots']],
+    ['bấm món kia', ['wind_boots', 'bubble_shield']],
+  ] as [string, Item[]][])('%s trong lúc chờ → không có câu báo "chưa cần"', async (_n, ids) => {
+    const r = await itemRig();
+    const toast = vi.fn();
+    expect(await press(r, 2, ids, 1, toast)).toBe(1);
+    expect(toast.mock.calls.flat().join(' ')).not.toMatch(/Chưa/);
+  });
+
+  it('rời ván lúc đang chờ → không trừ, không báo', async () => {
+    const r = await itemRig();
+    const toast = vi.fn();
+    expect(await press(r, 2, 'bubble_shield', 1, toast, () => r.ctx[2]!.client!.close())).toBe(0);
+    expect(toast).not.toHaveBeenCalled();
+  });
+
+  it('chủ phòng không trả lời (quá hạn) → vẫn báo để dành', async () => {
+    const r = await itemRig();
+    r.worlds[0]!.useBoots = () => false;
+    const toast = vi.fn();
+    expect(await press(r, 2, 'wind_boots', 1, toast)).toBe(0);
+    expect(toast).toHaveBeenCalledTimes(1);
   });
 
   it('khiên bộ đồ / khiên nhặt trên map bật lúc đang chờ không tính là chủ phòng đã áp món', async () => {
