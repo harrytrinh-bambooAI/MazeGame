@@ -431,6 +431,18 @@ describe('C4 · boss làm mục tiêu và nguồn kích', () => {
     expect(Math.abs(dealt[1]! - 2 * dealt[0]!)).toBeLessThanOrEqual(2);
   });
 
+  it.each(PATHS)('H4 · không Giáp · %s trúng boss: không gọi onHit (giống 0.9.6)', (_n, hit) => {
+    const { w, b } = mkBoss('forest', 10, 'medium', 1, [], false);
+    const h = w.hero;
+    h.pos = { x: b.pos.x - 60, y: b.pos.y };
+    h.facing = { x: 1, y: 0 };
+    const spy = vi.spyOn(w.engines!, 'onHit');
+    const hp = b.hp;
+    hit(w, b);
+    expect(b.hp).toBeLessThan(hp);
+    expect(spy.mock.calls.filter((c) => c[1] === b)).toHaveLength(0);
+  });
+
   it('3-3 · đòn cỗ máy KHÔNG nhân kitDmgMul', () => {
     const { w, b } = mkBoss('forest', 10);
     w.hero.kitDmgMul = 2;
