@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- K-251231-687: soát lại bộ ca kiểm Dược Sĩ 0.9.7 bản v1.03: 9/10 điểm cũ đã đóng, 1 điểm chờ Ben, nêu 2 chỗ cần sửa nhỏ (ca hồi máu Phước Hồng còn ngưỡng 5 HP cố định, ca 2 Dược Sĩ chưa ghi chạy sau C11); kết luận đạt có điều kiện
 - K-251231-683: sửa bộ ca kiểm nghề Dược Sĩ 0.9.7 lên v1.03 theo soát của Helen và bản mô tả v1.03: chiêu Vạc Độc không làm chậm quái, chiêu Phước Hồng hồi theo công thức làm tròn có ca bé ngã và đầy máu, 17 ca chơi chung ghi rõ chỉ chạy sau khi phòng chơi chung xong; vẫn đủ 163/163 yêu cầu, 212 ca.
 - K-251231-681: soát độc lập bộ ca kiểm Giáp Cỗ Máy + T4 (0.9.7) bản v1.02: đếm lại phủ đủ 89/89 yêu cầu, kết luận đạt có điều kiện, nêu 4 điểm cần sửa (khoá hồi vỡ giáp dạng lồng, so với 0.9.6 thật, biên chiêu T4 của Hộ vệ chưa có số, ca boss bất tử cần tách từng trạng thái).
 - K-251231-678: sửa bộ ca kiểm Giáp Cỗ Máy + T4 (0.9.7) lên v1.02 theo bản mô tả v1.02: boss bất tử hoặc có khiên thì không tích thanh dư và không vỡ giáp, tên khoá hồi vỡ giáp viết phẳng, thêm ca tinh anh tối đa 12 lần vỡ, biên chiêu T4 theo chiêu kho T3 cùng nghề, hai ca lệch bản chỉ ghi nhận; vẫn 100 ca, phủ 89/89, 34 ca còn [TẠM]; chưa chạy vì chưa có mã.

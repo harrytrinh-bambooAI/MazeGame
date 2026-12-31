@@ -1,5 +1,5 @@
 # Soát độc lập TC-097 Dược Sĩ v1.02
-Phiên bản: v1.00 · 2026-12-31 · (QC) Helen (QT-1) · thẻ K-251231-680 · soát `Docs/qa/TC-097-DUOC-SI.md` v1.02 (Tiara, `086c2530`). Chỉ báo lỗi: không sửa TC, US, TECH; không chạy TC; không đụng TC-097G.
+Phiên bản: v1.01 · 2026-12-31 · (QC) Helen (QT-1) · thẻ K-251231-680, K-251231-687 (v1.01: +mục Soát lại v1.03) · soát `Docs/qa/TC-097-DUOC-SI.md` v1.02 (Tiara, `086c2530`). Chỉ báo lỗi: không sửa TC, US, TECH; không chạy TC; không đụng TC-097G.
 
 Nguồn đối chiếu (đọc 31/12/2026, nhánh `origin/docs/us-093`): `US-097-DUOC-SI.md` v1.02 (`60949781`), `DUOC-SI-SKILL-NUMBERS.md` v1.02 (`1b99dceb`), `TECH-DUOC-SI-097.md` v1.03 mục 11.4 (Ben, `393bbf4f`), `REVIEW-C1C2-DUOC-SI.md` (R2).
 
@@ -51,7 +51,33 @@ Số đếm, 30 ô ma trận và 17 TC đổi đạt. Ba lỗi Cao (A1 điều k
 ## Tư duy phía sau
 Nguồn: 3 tệp trên `origin/docs/us-093` + TC trên `origin/docs/tc-093`, đọc bằng `git show`; số đếm và ma trận do script đọc trực tiếp, không tin bảng tóm tắt trong TC. Lựa chọn: xếp A1 là Cao vì đỏ giả hoặc khách 0.9.6 vào ván có Dược Sĩ là rủi ro an toàn; A3 Cao vì "sai số 0" mâu thuẫn rõ với công thức làm tròn của TECH. Giả định: B2 (pha nhịp) và con số ≈ 10,2 là suy ra của tôi, chưa có trong TECH; độ tin cậy 65 %. Phần chưa kiểm: không mở US từng AC ngoài 9-9, 9-22; 17 TC đổi chỉ soát độ đo được, không chạy.
 
+## Soát lại v1.03 (thẻ K-251231-687)
+Soát `git diff 086c2530 02d9641f` của `TC-097-DUOC-SI.md` (Tiara, v1.03) so với mục 2 ở trên, đối chiếu US v1.03 (`d06cae29`). Chỉ đọc, không sửa TC / US.
+
+| Mã | Kết quả | Lý do |
+|---|---|---|
+| A1 | Đóng | 10 TC (6-8, 10-1, 10-4..10-9, X-7, X-8) có "Chạy sau C11" ở Tiền điều kiện và cột Mở; 10-1, 10-8 ghi cần `pz` + `ab` |
+| A1b | Đóng | 3-9, 10-2, 10-3, 10-11, 10-12, X-11, X-15 đều có "chạy sau C11" kèm loại snapshot (`ab` / `pz`) |
+| A2 | Đóng | 9-22: `slowMul` = 1, `slowAt` = 1, chồng vùng 0,45 thì 0,45, `fx` ≠ `ice`; bản 0,5 và 0,6 đỏ; gỡ `[TẠM-B11]` |
+| A3 | Đóng, còn 1 chỗ theo N1 | 9-9: gỡ "sai số 0" và `[TẠM-B12]`; công thức `max(1, round(...))`, `maxHp` 100 / 200 / 150 / 40, ca bé ngã / đầy máu / thiếu 1 HP, chồng 2 vùng = 10 % không 20 %. Còn câu dung sai "≤ 5 HP" (xem N1) |
+| B1 | Đóng | B12c là bước đo trong 9-22 (2 lớp: `poisonUntil` không đổi; 6 lớp: làm mới) và 7-8 (6 / 5 / 5); giữ 163 / 163, không thêm TC |
+| B2 | Chưa đóng (phần Ben) | Phần TC xong (vùng đúng bội 500 ms, ca lệch pha ±1 nhịp, 9-9 lệch 250 ms); nhãn `[TẠM-B2]` ở 9-9, 9-22, 7-8 chờ Ben (Q-Ben-8), đúng và chấp nhận được |
+| B3 | Đóng | Nguồn đổi sang v1.03, B11 / B12 gạch bỏ ở mục 4.2, thêm B2; 212 TC, 71 TC `[TẠM]` giữ (đếm lại bằng script trùng). Còn chữ `[TẠM-B11]`, `[TẠM-B12]` trong mục 7 chỉ là bản ghi lịch sử v1.02, có chú dẫn v1.03: không vướng |
+| C1 | Đóng | 6-5 đọc bán kính va chạm quái, ≈ 13 px phải ≤ bán kính; 6-7 bỏ đo `spreadDeg`, trỏ 6-5 |
+| C2 | Đóng | 7-3 (và 7-5, 7-6, 7-10 theo bảng xử lý) có "bản sai: cả 5 bong bóng mang độc → đỏ"; đã thấy tận mắt ở 7-3 |
+| C3 | Đóng | Mục 7 có dòng 7-12, ghi v1.02 đổi 18 TC |
+
+### Hai quyết định Jarvis 31/12
+- **N1 (9-9): cần sửa nhỏ.** TC so khớp đúng công thức mỗi nhịp `min(maxHp − hp, max(1, round(maxHp × 0,01)))` với tổng đo cụ thể, nhưng vẫn giữ câu "dung sai làm tròn: tổng 10 nhịp lệch ≤ 5 HP so với 10 % `maxHp` ở `maxHp` ≥ 50". Đó là ngưỡng ≤ 5 HP cố định mà quyết định N1 bỏ. Sửa: xoá câu dung sai, đối chiếu từng nhịp và tổng bằng chính công thức ở mọi `maxHp` (kể cả ≥ 50); số "≈ 10 %" chỉ là ghi chú, không là tiêu chí Pass.
+- **N2 (10-10): cần sửa.** TC-097-10-10 còn 0 lần nhắc C11, cột Mở trống, dù phần e2e (icon buff trên đầu 2 Dược Sĩ) cần `ab`. Sửa: thêm "Chạy sau C11 (S97-18), cần `ab`" ở Tiền điều kiện và cột Mở; phần vitest (n = 2) có thể chạy trước. X-19 (vitest đường thật) không cần.
+
+### Kết luận v1.03: ĐẠT CÓ ĐIỀU KIỆN
+9 / 10 mục Đóng, B2 chờ Ben (không chặn). Điều kiện trước khi giao Tester: Tiara sửa 2 chỗ trên (N1 xoá dung sai 5 HP ở 9-9; N2 thêm C11 cho 10-10 e2e) rồi gửi lại, tôi chỉ soát 2 dòng này. Không còn mục Cao.
+
+Tư duy phía sau (v1.01): nguồn là diff git đúng 2 commit và grep từng TC trong tệp v1.03, không tin bảng xử lý mục 8 của TC. Chọn "cần sửa" cho N1 vì tệp vẫn còn ngưỡng 5 HP dù đã có công thức; giả định Jarvis muốn bỏ hẳn dung sai chứ không chỉ thêm công thức (tin cậy 75 %). Chưa mở lại US v1.03 từng AC ngoài 9-9, 9-22; C2 mới thấy tận mắt ở 7-3.
+
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2026-12-31 | +mục Soát lại v1.03: 9 / 10 mục Đóng, B2 chờ Ben; N1 và N2 cần sửa nhỏ; kết luận Đạt có điều kiện (K-251231-687) | (QC) Helen |
 | v1.00 | 2026-12-31 | Bản đầu: soát TC-097 v1.02 theo US v1.02, bảng số v1.02, TECH v1.03 mục 11.4; 3 Cao, 3 Trung (+1), 3 Thấp; kết luận Đạt có điều kiện (K-251231-680) | (QC) Helen |
