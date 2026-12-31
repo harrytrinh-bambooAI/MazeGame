@@ -78,14 +78,6 @@
     {
       "id": "bubble_shield",
       "weight": 4
-    },
-    {
-      "id": "firefly_compass",
-      "weight": 2
-    },
-    {
-      "id": "stabilizer_charm",
-      "weight": 1
     }
   ],
   "elite": {

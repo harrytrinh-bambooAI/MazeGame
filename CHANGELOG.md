@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa: quái và rương không còn rơi La bàn đom đóm, Bùa ổn định (hai món chưa dùng được; bé đang có vẫn còn trong Balo); bản thử 3D không còn trừ mất đèn lồng (K-251231-761).
 - Sửa (Sát Thủ): quầng sáng khi tung chiêu không còn đè trắng lên hình chiêu (rõ nhất ở Lướt Liên Hoàn) (K-251231-870).
 - Cân bằng (nghề mới): Vạc Thuốc đánh xa hơn (2,5 ô) và mạnh hơn một chút; Dao, Phi Tiêu, Móng Vuốt của Sát Thủ giảm sát thương đòn thường (K-251231-874).
 - Sửa (chơi chung): bé mới vào nhận lại đúng số chỗ của bạn đã rời thì chờ ván sau yên ổn: chớp mạng không bị kéo vào ván rồi đứng im, và đội trưởng không còn thấy nút ➕ mời mãi không được.

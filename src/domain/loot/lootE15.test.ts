@@ -2,10 +2,13 @@
 import { getContent, type Content, type LootSourceKind } from '@/content';
 import { LootSchema } from '@/content/schemas';
 import { hashSeed, Rng } from '@/core/rng';
+import { queryStacks } from '@/domain/inventory/query';
 import { rollLoot } from './loot';
 
 const base = getContent();
-const mk = (patch: Partial<Content['loot']>, livePatch?: object): Content => ({ ...base, loot: { ...base.loot, ...patch, ...(livePatch ? { live: { ...base.loot.live!, ...livePatch } } : {}) } });
+// Bản chụp 0.9.2 lấy với bảng món dùng cũ (còn La bàn, Bùa); PD-708 bỏ 2 dòng đó khỏi dữ liệu nên dấu vân tay ghim bảng cũ.
+const OLD_DROPS = [...base.loot.consumableDrops.filter((d) => d.id !== 'firefly_compass' && d.id !== 'stabilizer_charm'), { id: 'firefly_compass', weight: 2 }, { id: 'stabilizer_charm', weight: 1 }];
+const mk = (patch: Partial<Content['loot']>, livePatch?: object): Content => ({ ...base, loot: { ...base.loot, consumableDrops: OLD_DROPS, ...patch, ...(livePatch ? { live: { ...base.loot.live!, ...livePatch } } : {}) } });
 const off = mk({ lootLive: false });
 const on = mk({ lootLive: true });
 const DIFFS = ['medium', 'hard', 'very_hard'] as const;
@@ -129,9 +132,27 @@ describe('E1-5 · đo phân phối (rollLoot thật)', () => {
       const l = rollLoot(mk({ lootLive: true }, { page: { enemy: 0.5, elite: 0.5, bossFirst: 1, bossRepeat: 0.5, maxPerRun: 2 } }), new Rng(`k${i}`), { kind: i % 3 === 0 ? 'elite' : i % 3 === 1 ? 'boss' : 'enemy', level: 8, classId: 'mage', live: { first: true } });
       for (const k of Object.keys(l.stacks)) keys.add(k);
     }
-    const allowed = new Set([PAGE, ...base.loot.consumableDrops.map((d) => `use:${d.id}`)]);
+    const allowed = new Set([PAGE, ...OLD_DROPS.map((d) => `use:${d.id}`)]);
     expect([...keys].filter((k) => !allowed.has(k))).toEqual([]);
     expect(keys.has(PAGE)).toBe(true);
   });
 });
 
+
+describe('PD-708 · La bàn đom đóm, Bùa ổn định không còn rơi', () => {
+  const GONE = ['firefly_compass', 'stabilizer_charm'];
+  it('bảng rơi không còn 2 món; định nghĩa vẫn còn nên bé đang có không mất, mở Balo không lỗi', () => {
+    expect(base.loot.consumableDrops.map((d) => d.id).filter((id) => GONE.includes(id))).toEqual([]);
+    const stacks = new Map(GONE.map((id) => [`use:${id}`, { key: `use:${id}`, qty: 2 }]));
+    const list = queryStacks(base, { stacks } as never, 'consumable');
+    expect(list.map((s) => [s.key, s.qty, !!s.name]).sort()).toEqual(GONE.map((id) => [`use:${id}`, 2, true]));
+  });
+  it('5 000 lần × mỗi nguồn, cờ bật và tắt: không rơi 2 món', () => {
+    const keys = new Set<string>();
+    for (const c of [base, { ...base, loot: { ...base.loot, lootLive: false } }])
+      for (const kind of ['enemy', 'elite', 'boss', 'chest', 'treasure'] as LootSourceKind[])
+        for (let i = 0; i < 5000; i++) for (const k of Object.keys(rollLoot(c, new Rng(`pd708-${kind}-${i}`), { kind, level: 8, classId: 'mage', live: { first: true } }).stacks)) keys.add(k);
+    expect(keys.has('use:hp_potion')).toBe(true);
+    expect([...keys].filter((k) => GONE.some((id) => k === `use:${id}`))).toEqual([]);
+  });
+});
