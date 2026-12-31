@@ -337,6 +337,7 @@ export class HudScene extends Phaser.Scene {
     this.objW = this.compact ? 310 : 380;
     this.swapCue = null;
     this.slotIcons = new Map();
+    this.svgAsked.clear(); // loader của lần dựng trước đã huỷ: xin nạp lại icon .svg
     this.team = undefined;
     this.netText = undefined;
     this.partyDots = [];
