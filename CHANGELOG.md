@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: yêu cầu màn bản đồ to 0.9.8 cập nhật theo các chốt mới (tên bẫy từng vùng, tên nhóm thư, màn đua, số trang); 2 điểm vẫn chờ chọn; game chưa đổi (K-251231-786).
 - Tài liệu: xếp việc 0.9.8 (bản đồ phóng to, màn chào, bật T4) và tách Người Gọi Thú sang 0.9.9; ba nghề ẩn mở ở 1.0.0; thêm các bước kiểm trước lần đưa lên mạng sau 1.0.3; đặt lại tên bẫy từng vùng cho khớp hình; game chưa đổi (K-251231-785).
 - Tài liệu: ảnh mẫu màn chào mới cho 0.9.8, đủ 6 nhân vật bên trái và boss hiện trọn bên phải; chờ Harry chọn một rồng lớn hay cả 5 boss, game chưa đổi (Dom, K-251231-784).
 - Tài liệu: hình cho từng lời nhắc bẫy và cửa ở màn bản đồ to 0.9.8, chỗ đặt nút "Cài app", và tia sét tầng đầu của cỗ máy Sét vẽ lại cho dễ thấy; game chưa đổi (Heather, K-251231-783, K-251231-772).
