@@ -4,6 +4,11 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Dược Sĩ chưa mở: quái chậm vì đứng trong Bong Bóng Ngủ Gật (Vạc Thuốc) hay Vạc Bong Bóng Lớn nay cũng hiện 💤, ra khỏi vùng thì tắt (S97-16).
+- Dược Sĩ, Sát Thủ: tới mốc cốt truyện nay được tặng vũ khí Dẫn Lối như các nghề khác.
+- Dược Sĩ chưa mở: 4 món đổi tên cho khớp hình: «Mũ Bác Sĩ Robot», «Dây Chuyền Cánh Hồng», «Ống Phun Thuốc Hồng», «Áo Giáp Bác Sĩ Robot».
+- Dược Sĩ chưa mở: bộ Pháp Chế Bong Bóng có hình riêng cho cả 13 món (giáp than chì tròn, bình chứa và ống dẫn neon xanh chanh).
+- Dược Sĩ chưa mở: bộ Thầy Thuốc Đom Đóm có hình riêng cho cả 13 món (giáp trắng cánh nhọn, dấu cộng neon hồng).
+- Dược Sĩ, Sát Thủ: Bình Ném, Vạc Thuốc, Ống Phun và dao găm nhặt ở các vùng nay có hình riêng trong Balo, không còn ô trống.
 - Sửa: pop-up chiêu vùng độc / hồi máu không còn ghi "Làm chậm 0%".
 - Sửa: chiêu phụ của cây Trấn Phái không còn ô trống ở nút bấm, bảng chiêu và pop-up (Hộ Vệ, Pháp Sư, Cung Thủ dùng hình Lối đang chọn).
 - Dược Sĩ (thử nghiệm): chiêu Độc không còn thỉnh thoảng hụt nhịp trừ máu cuối cùng.
