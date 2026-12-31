@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- K-251231-710: sửa bộ ca kiểm nghề Dược Sĩ 0.9.7 lên v1.06 để bắt lỗi thật: chùm bong bóng Ống Phun đo đúng góc xoè 3°, thêm ca chơi chung với máy bản 0.9.6, chuyển chủ phòng khi quái đang độc, đòn nổ nhận thưởng hệ và siết ca máy khách bị giật khi được tăng tốc.
 - K-251231-709: soát lại hai bộ ca kiểm 0.9.7: Dược Sĩ v1.05 và Giáp + T4 v1.04 đạt có điều kiện; chùm bong bóng Ống Phun trong mã xoè rộng hơn bản mô tả (12° thay vì 3°), còn thiếu ca cho 5 lỗi kỹ thuật đã nêu.
 - K-251231-699: sửa bộ ca kiểm Giáp Cỗ Máy + T4 (0.9.7) lên v1.04 trước khi giao người chạy: tinh anh máu thấp vẫn mất ít nhất 1 máu mỗi giây, cách chia phần công khi có bé gây dưới 1 %, số ngưỡng vỡ giáp riêng cho tinh anh, thêm ca dọn trạng thái giáp khi quái biến mất.
 - K-251231-698: sửa bộ ca kiểm nghề Dược Sĩ 0.9.7 lên v1.05 theo bản mô tả v1.05: góc chùm buff ghi theo góc toàn phần (60), ca Vạc Độc đo đủ tới khi độc hết, 18 ca chơi chung đã có mã để chạy.
