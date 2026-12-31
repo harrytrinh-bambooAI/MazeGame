@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: chốt số mới cho Vạc Thuốc và 3 vũ khí Sát Thủ (nghề còn ẩn) để Pháp sư vẫn đánh mạnh nhất, giữ nguyên cách chấm điểm cũ; game chưa đổi (K-251231-873).
 - Tài liệu: đề xuất chỉnh số lần hai sau khi đo (Vạc Thuốc với xa hơn một chút, Sát Thủ đánh nhẹ hơn để Pháp sư vẫn mạnh nhất); chờ duyệt, game chưa đổi (K-251231-871).
 - Tài liệu: chốt cho chiêu Sát Thủ (nghề còn ẩn): bấm mà chưa có quái thì có báo, đánh sau lưng được cả trùm, Phân Thân Bóng phải thấy 2 bóng; game chưa đổi (K-251231-858).
 - Tài liệu: chốt thêm cách giữ tiến trình khi kho trên máy hỏng: không mất vàng / đồ vừa kiếm, nhập đúng ID là lấy lại được bé, bản hỏng không đè bản tốt trên máy chủ; game chưa đổi (K-251231-853).

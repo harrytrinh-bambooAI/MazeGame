@@ -1,5 +1,5 @@
 # SPRINT-098 · Phạm vi 0.9.8 (bản đồ phóng to, màn chào, bật T4 / Giáp, lỗi còn lại) và 0.9.9 (Người Gọi Thú)
-Phiên bản: v1.09 · 2027-01-01 · Mia (PO-1) · thẻ K-251231-853 (trước đó v1.08, K-251231-835; v1.07, K-251231-830; v1.06, K-251231-826; v1.05, K-251231-820; v1.04, K-251231-816; v1.03, K-251231-806; v1.02, K-251231-803; v1.01, K-251231-785 / 798)
+Phiên bản: v1.10 · 2027-01-01 · Mia (PO-1) · thẻ K-251231-873 (trước đó v1.09, K-251231-853; v1.08, K-251231-835; v1.07, K-251231-830; v1.06, K-251231-826; v1.05, K-251231-820; v1.04, K-251231-816; v1.03, K-251231-806; v1.02, K-251231-803; v1.01, K-251231-785 / 798)
 Nguồn (đọc 31/12, `origin/docs/us-093` @705ba0c8): `SPRINT-097.md` v1.05 (mẫu); `PO-DECISIONS.md` v1.88; `US-098-BAN-DO-LON.md` v1.00; `MAP-GUIDE-TEXT.md`; `Docs/design/MAP-FULL-098.md` v1.01, `SPLASH-098.md` v1.00, `T4-LAYOUT-098.md`; `GAMEPLAY-NEXT-PLAN.md` §3, §5, §7; `GAMEPLAY-NEXT-TECH.md`; `NGUONG-DO-NGHE-AN.md`; `.claude/queue.md` thẻ REL-0.9.8 và `.claude/DECISIONS.md` (tới 31/12 22:21).
 Tất cả là chốt TẠM. Không thêm tính năng: chỉ xếp việc Harry đã giao, việc trong PLAN và lỗi đã ghi thẻ. Cỡ và agent-ngày chỉ lấy từ Ben (`Docs/tech/EST-098-103.md` v1.00), chưa có thì ghi "chờ Ben". Lộ trình đủ sáu bản: mục 6.
 
@@ -60,6 +60,7 @@ PIC theo TEAM_ROSTER, Jarvis đổi người cùng vai được. Ước (S98-00 
 | S98-33 | Bố cục dòng biến thể, nút «Đổi 6 trang» (PD-793, BUG-K827-01). Dev 0,25 | Dev FE | S99-14 | không | AC-BC-1 |
 | S98-34 | Đỡ bạn dậy khi mạng khựng, giữ tối đa 3 s (PD-794; đã code `85dfe980`, gộp `rc/0.9.8`) | QC kiểm | — | không | AC-DD-1, 2; golden n = 1 không đổi |
 | S98-35 | Ba chỗ hở còn lại của bản lưu (PD-795..798; Ben M3, M4, M5, M7). Dev 0,85. Làm trên `feat/restore-guard-098`, trước deploy | Dev FE; soát Ben | S98-31 | không | AC-KP-6..12 xanh, test đỏ trước khi sửa; AC-KP-1..5 vẫn xanh |
+| S98-36 | Số cân bằng bước 2 Vạc và Sát Thủ (PD-802, 803), đo vòng 2 (PD-805). Dev 0,25 | Dev BE; Tester; BA · Kane | — | không | AC-CB-1..4 |
 | **E. Cổng 0.9.8** | | | | | |
 | S98-22 | Soát độc lập diff + demo PO rồi Harry | Ben, Mia | A..D, F | Harry xem khi tiện | 0 Cao chưa xử lý; golden n=1 xanh toàn bộ; `check-boundaries` sạch; `npm run build` sạch; test phần bị ảnh hưởng xanh; 0 hình tạm; tag + push, **không deploy** |
 
@@ -117,6 +118,14 @@ AC-SB-1, 2 (sửa chữ hướng dẫn, S98-29) bỏ theo PD-790.
 | AC-KP-11 | Kho và mọi bản sao đều không qua kiểm; máy chủ có bản (cấp thấp hơn hoặc cao hơn số đọc được ở bản hỏng) | Mở app, đồng bộ; mất mạng rồi tải lại rồi đồng bộ | Máy chủ không nhận gì từ bản hỏng; máy nhận bản máy chủ; máy chủ chưa có bản thì không gửi | vitest relay |
 | AC-KP-12 | Dấu được xóa bởi một lần đồng bộ khác đúng lúc đang đọc bản khôi phục | Đồng bộ | Không có ca nào gửi dữ liệu khôi phục mà thiếu dấu (đọc dấu trước dữ liệu) | vitest ép thứ tự |
 
+### AC của S98-36 (PD-802..805)
+| Mã | Cho | Khi | Thì | Kiểm bằng |
+|---|---|---|---|---|
+| AC-CB-1 | `src/content/data/combat.json` | Đọc | `cauldron.range` = 160, `cauldron.damageMul` = 1.70, `dagger.damageMul` = 0.60, `ranged.shuriken.damageMul` = 0.52, `claw.damageMul` = 1.20; không khóa nào khác đổi | test dữ liệu + diff |
+| AC-CB-2 | Sau đổi số | Chạy golden và test 3 nghề cũ | Không đổi bit; Bình Ném, Ống Phun không đổi số | golden |
+| AC-CB-3 | 73 lượt vòng 2 | Chấm theo `NGUONG-DO-NGHE-AN.md`, cách gộp cũ | Báo cáo ghi từng ngưỡng Đạt / Đạt* / Không đạt cho Vạc và 3 vũ khí Sát Thủ; cách theo vùng chỉ tham khảo | báo cáo đo |
+| AC-CB-4 | Như trên | So dps với Pháp sư | Trung vị cả nghề và từng vũ khí ≤ 100 %; vượt thì ghi Không đạt, xử theo PD-802 (Vạc) hoặc PD mới | báo cáo đo |
+
 ### AC của S98-32, 33, 34 (PD-792..794)
 | Mã | Cho | Khi | Thì | Kiểm bằng |
 |---|---|---|---|---|
@@ -143,6 +152,7 @@ Phạm vi theo PLAN §3, §7: nghề Gọi Thú pha 1 (thú chớp), hệ Sinh V
 | S99-11 | Lõi đổi nghề + Tủ đồ, khoá sau `HERO_PICK_LIVE` (tắt); nâng bản lưu 5 → 6 **một lần**, chung với `beastmaster` | Dev BE (thẻ DN-1..6 của TECH-100, Dev 6,5) | S99-10, nền Gọi Thú | không | cờ tắt giống 0.9.8; test bản lưu cũ; golden không đổi |
 | S99-12 | Bảng hệ cho 22 quái (PD-759), chỉ tài liệu | BA · Kane → Mia chốt, Ben soát | — | không | 22/22 quái có dòng hệ hoặc ghi "không hệ" kèm lý do; PD ghi bảng |
 | S99-13 | Sửa `US-099-GOI-THU.md`: thêm chiêu Gọi Sói · Nhập môn cấp 3 (PD-777, AC theo AC-NM-1..6); ghi 1 dòng trỏ PD-777 vào US-096, US-097 | BA · Celine | PD-777 | không | US lên phiên bản; AC-099-5-15 không còn chỉ tính mốc 10..50; thêm 4 AC theo PD-783 (K-822); Mia duyệt **trước khi** S99-08 code |
+| S99-15 | Khôi phục lúc mở app theo từng nhân vật, không thay cả kho (PD-806, K-251231-861). Dev 0,5 | Dev BE · Justin; soát Ben | — | không | test đỏ trước: Kem hỏng, Bơ lành → Bơ giữ đủ phần chơi ngoài mạng, Kem lấy bản sao; ca đóng app lúc đang khôi phục vẫn xanh |
 
 ## 4. Mốc deploy mới và cổng kiểm thêm (PD-732)
 Harry 31/12: **chỉ deploy sau khi xong 1.0.3.** Live đứng ở 0.9.6. Thứ tự: 0.9.7 → 0.9.8 → 0.9.9 → 1.0.0 → 1.0.1 → 1.0.2 → 1.0.3 → deploy. Mỗi bản vẫn có tag, push và cổng riêng. Vì bé sẽ nhảy thẳng 0.9.6 → 1.0.3, trước lần deploy phải qua thêm (thẻ G, làm trên bản ứng viên 1.0.3):
@@ -190,6 +200,7 @@ Harry 31/12: **chỉ deploy sau khi xong 1.0.3.** Live đứng ở 0.9.6. Thứ 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.10 | 2027-01-01 | +S98-36, S99-15, AC-CB-1..4 (PD-802..806) | Mia (PO-1), K-251231-873 |
 | v1.09 | 2027-01-01 | +S98-35, AC-KP-6..12 (PD-795..798); S98-23 sửa «đủ 6 nghề» → 5 nghề | Mia (PO-1), K-251231-853 |
 | v1.08 | 2027-01-01 | S98-29 bỏ; S99-14 nới cho mọi nghề + đổi sách đã có; +S98-31..34; AC-SB-3..7 (bỏ SB-1, 2), AC-KP-1..5, NU-1, BC-1, DD-1, 2 (PD-790..794) | Mia (PO-1), K-251231-835 |
 | v1.07 | 2026-12-31 | +S98-30 (DN-0); S99-14 sang 0.9.8; tổ 6 sang 1.0.1; 0.9.9 đầy (Dev 25), H-56 còn chặn thì kéo DN-7 (dây chuyền + 1 cặp) sang lúc rảnh (PD-784..789) | Mia (PO-1), K-251231-830 |
