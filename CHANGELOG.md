@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Sửa: Sát Thủ và Dược Sĩ có chiêu nhập môn ở phím K từ cấp 3 (nhân vật đã có nhận ngay), nên không còn kẹt nhiệm vụ "thử chiêu" (K-251231-821).
+- Cân bằng: đòn đánh thường của Dược Sĩ mạnh hơn (Bình Ném, Ống Phun, Vạc Thuốc); Vạc Thuốc đánh nhanh hơn và đỡ chậm chân (K-251231-821).
 - Sửa: bấm "Dùng" hai lần thật nhanh (đèn lồng, Giày Gió, Khiên bong bóng, bình máu ở bản 3D) chỉ mất 1 món (K-251231-796).
 - Sửa (chơi chung qua mạng): một bé rời hẳn, bé khác vào trùng chỗ rồi đổi chủ phòng thì Thẻ Đội vẫn hiện đúng bé đã chơi (K-251231-796).
 - Sửa (chơi chung qua mạng): đang chờ chủ phòng cho món (Giày Gió / Khiên bong bóng) mà bé bấm thêm hoặc rời màn thì không còn hiện câu "Chưa cần" sai (K-251231-796).

@@ -45,13 +45,13 @@ function run(weapon: 'flask' | 'cauldron' | 'bubbler', foes: { dx: number; dy?: 
 }
 
 describe('S97-15 đòn thường 3 vũ khí Dược Sĩ (bảng số mục 6)', () => {
-  it('dữ liệu combat.json khớp bảng: Bình Ném 0,95 · 200+200 · tầm 6 · nổ 64; Vạc 1,35 · 333+340 · vùng 128 · 360°; Ống Phun 0,14 × 5 · 100+200 · tầm 4 · spreadDeg ≤ 3', () => {
+  it('dữ liệu combat.json khớp bảng: Bình Ném 1,30 · 200+200 · tầm 6 · nổ 64; Vạc 1,55 · 250+270 · vùng 128 · 360°; Ống Phun 0,19 × 5 · 100+200 · tầm 4 · spreadDeg ≤ 3', () => {
     const f = cfg.ranged.flask!;
-    expect([f.damageMul, f.windupMs, f.recoverMs, f.rangeTiles, f.aoeRadius, f.aoeMul, f.count ?? 1]).toEqual([0.95, 200, 200, 6, 64, 1, 1]);
+    expect([f.damageMul, f.windupMs, f.recoverMs, f.rangeTiles, f.aoeRadius, f.aoeMul, f.count ?? 1]).toEqual([1.3, 200, 200, 6, 64, 1, 1]);
     const c = cfg.cauldron;
-    expect([c.damageMul, c.windupMs, c.recoverMs, c.range, c.arcDeg]).toEqual([1.35, 333, 340, 128, 360]);
+    expect([c.damageMul, c.windupMs, c.recoverMs, c.range, c.arcDeg]).toEqual([1.55, 250, 270, 128, 360]);
     const b = cfg.ranged.bubbler!;
-    expect([b.damageMul, b.windupMs, b.recoverMs, b.rangeTiles, b.count]).toEqual([0.14, 100, 200, 4, 5]);
+    expect([b.damageMul, b.windupMs, b.recoverMs, b.rangeTiles, b.count]).toEqual([0.19, 100, 200, 4, 5]);
     expect(b.spreadDeg!).toBeLessThanOrEqual(3);
   });
   it('dps hệ số/s trong biên mục 6 (xa 2,25–3,89; vùng 1,92–3,50)', () => {
@@ -74,7 +74,7 @@ describe('S97-15 đòn thường 3 vũ khí Dược Sĩ (bảng số mục 6)', 
     const near = run('bubbler', [{ dx: 3 * TILE }]);
     const far = run('bubbler', [{ dx: 7 * TILE }]);
     const atk = near.w.hero.atk;
-    expect(near.hits.get(near.es[0]!.uid)!).toBeGreaterThanOrEqual(Math.round(atk * 0.14 * 5 * 0.8));
+    expect(near.hits.get(near.es[0]!.uid)!).toBeGreaterThanOrEqual(Math.round(atk * 0.19 * 5 * 0.8));
     expect(far.hits.get(far.es[0]!.uid) ?? 0).toBe(0);
   });
   it('Vạc Thuốc: quét 360° quanh mình, trúng quái ở sau lưng trong 128, không trúng quái ngoài 128', () => {
