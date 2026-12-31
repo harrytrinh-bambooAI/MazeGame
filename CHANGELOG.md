@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa (Sát Thủ): "Chơi tiếp", "Về làng" và mời bạn giữa ván cũng chặn khi trong đội có máy bản cũ không hiểu nghề Sát Thủ.
 - Sửa (Dược Sĩ, thử nghiệm): "Chơi tiếp", "Về làng" và mời bạn giữa ván cũng chặn như ở sảnh khi trong đội có máy bản cũ (trước đây bạn máy cũ bị kẹt ngoài ván).
 - Sửa (Dược Sĩ, thử nghiệm): Dịch Bùng Phát dạng Vạc nổ tối đa 3 lần cho cả lần dùng chiêu (trước đây đám đông có thể nổ hàng chục lần).
 - Dược Sĩ (chưa mở): chùm bình buff dạng Ống Phun rộng góc toàn phần 60° (nửa góc 30°), số tạm (S97-15).

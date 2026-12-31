@@ -137,3 +137,18 @@ describe('K-707 P2 · cls3 ở lời mời giữa ván (inviteBlock)', () => {
     expect(r.added).toEqual([]);
   });
 });
+
+describe('K-707 P2 · cls2 (Sát Thủ) ở hai cửa đó (cùng lỗ từ 0.9.6)', () => {
+  const h: M = { seat: 0, cls: 'assassin' };
+  const C2 = [...OLD, CLS2_FLAG];
+  it('ván kế: khách thiếu cls2, hoặc host chưa bật → không dựng; đủ cờ thì dựng', () => {
+    expect(next([h, { seat: 1, cls: 'mage', f: OLD }], { cls2: true })).toBeNull();
+    expect(next([{ seat: 0, cls: 'mage' }, { seat: 1, cls: 'assassin', f: C2 }], {})).toBeNull();
+    expect(next([h, { seat: 1, cls: 'mage', f: C2 }], { cls2: true })?.seats).toHaveLength(2);
+  });
+  it('mời giữa ván: cả hai chiều → 🔄; đủ cờ thì mời được', () => {
+    expect(inviteBlock(partyApp([h], { seat: 1, cls: 'mage', f: OLD }, { cls2: true }).app, 1)).toBe('🔄');
+    expect(inviteBlock(partyApp([{ seat: 0, cls: 'mage' }, { seat: 1, cls: 'guardian', f: OLD }], { seat: 2, cls: 'assassin', f: C2 }, { cls2: true }).app, 2)).toBe('🔄');
+    expect(inviteBlock(partyApp([h], { seat: 1, cls: 'mage', f: C2 }, { cls2: true }).app, 1)).toBeNull();
+  });
+});
