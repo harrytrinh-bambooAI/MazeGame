@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa: mở game ở hai tab, tab cũ không còn ghi đè dữ liệu sau khi tab kia đã lên bản mới (K-251231-838).
 - Sửa: hai máy lưu lên máy chủ cùng lúc thì bản cũ không còn lọt vào đè bản mới (K-251231-838).
 - Sửa: máy còn bản cũ nhập lại ID không còn đẩy máy đang chơi ra, và sau khi cập nhật thì nhận bản lưu mới thay vì đè lên nó (K-251231-838).
 - Nội bộ: thêm kiểm tự động máy có dữ liệu bản mới hơn không gửi, không nhận bản lưu qua máy chủ (K-251231-825).

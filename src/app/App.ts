@@ -579,9 +579,9 @@ export class App {
 
   /** Xóa người chơi và toàn bộ tiến độ (sao lưu trước khi xóa để còn đường lui). */
   async deleteAccount(charId: string) {
+    await this.service.backupNow().catch(() => {}); // cũng là lần kiểm: tab khác vừa nâng dữ liệu thì kho đóng băng ở đây
     // Dữ liệu trên máy mới hơn app: xoá không lưu được, mà ID / PIN thì mất thật → không làm.
     if (this.service.newerData) return this.onNewer();
-    await this.service.backupNow().catch(() => {});
     await this.service.deleteCharacter(charId);
     await this.pins.clear(charId);
     await this.accounts.clear(charId);

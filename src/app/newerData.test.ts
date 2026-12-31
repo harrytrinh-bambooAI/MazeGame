@@ -11,6 +11,6 @@ it('App: xoá người chơi bị chặn (không mất ID, PIN, hướng dẫn �
     onNewer: () => calls.push('🔄'),
   };
   await App.prototype.deleteAccount.call(fake as unknown as App, 'c1');
-  expect(calls).toEqual(['🔄']);
+  expect(calls).toEqual(['backup', '🔄']);
 });
 
