@@ -575,9 +575,9 @@ function shurikenHit(f) {
 
 // ───────────────────────── DƯỢC SĨ (S97-06, K-251231-665) ─────────────────────────
 // Hướng Harry: siêu nhân / robot / giáp kim loại, KHÔNG dễ thương; không máu, không đầu lâu. Độc = lime năng lượng
-// (#C6F53A, cùng họ icon alchemist_icons_s97), Y dược = xanh bạc hà phát sáng #5CFFC8 + trắng (thay "hồng" trong SPRINT-097).
-const ALC = { l: '#F2FFC4', c: '#C6F53A', m: '#86C81E', d: '#3B4250' };
-const MED = { l: '#FFFFFF', c: '#5CFFC8', m: '#14D29A', d: '#0A6E5A' };
+// (#B6F03C, cùng họ icon alchemist_icons_s97), Y dược = hồng neon #FF4F9A + trắng (K-679 phần C, khớp Dom a7c4b702; neon nhấn, không tim).
+const ALC = { l: '#F2FFC4', c: '#B6F03C', m: '#86C81E', d: '#3B4250' };
+const MED = { l: '#FFFFFF', c: '#FF4F9A', m: '#D6337A', d: '#7A1F4A' };
 // alc_bubble_pop — 4 · 20 (200 ms): quả cầu khí độc năng lượng nổ "bụp": khung 00 = sao nổ 8 cánh sắc lõi trắng
 // (đọc được khi đứng yên), rồi vòng sóng + mảnh lục giác văng, mờ dần.
 function alcBubblePop(f) {
