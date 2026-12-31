@@ -75,9 +75,10 @@ function verifyAtlases(scene: Phaser.Scene) {
   })();
 }
 
-/** B-278: atlas anh hùng 3 nghề × 2 giới (+ hiệu ứng riêng Cung thủ) nặng ~160 MB @2x nên KHÔNG nạp cùng core; MazeScene nạp đúng nghề đang chơi.
+/** K-831: cả nghề ẩn (assassin, alchemist) — chỉ nạp khi trong màn có bé cần.
+ * B-278: atlas anh hùng 3 nghề × 2 giới (+ hiệu ứng riêng Cung thủ) nặng ~160 MB @2x nên KHÔNG nạp cùng core; MazeScene nạp đúng nghề đang chơi.
  * K-396: các trang `fx_skills` (~90 MB @2x) và 4 atlas pet (~7 MB mỗi con) cũng thế: chỉ nạp phần của nghề / pet đang dùng (xem queueHeroAtlases). */
-const isHeroGroup = (g: string) => /^(guardian|mage|ranger)_[mf]$/.test(g) || g === 'fx_skills_ranger' || g === 'fx_skills' || (g.startsWith('pet_') && g !== 'pet_skins');
+const isHeroGroup = (g: string) => /^(guardian|mage|ranger|assassin|alchemist)_[mf]$/.test(g) || g === 'fx_skills_ranger' || g === 'fx_skills' || (g.startsWith('pet_') && g !== 'pet_skins');
 
 /** Trả texture + xoá clip dùng nó (AnimationFrame giữ Frame cũ; nạp lại thì createAnimations dựng clip mới). */
 function dropTextures(scene: Phaser.Scene, m: AssetManifest, keys: readonly string[]) {
@@ -120,8 +121,8 @@ export function queueBundle(scene: Phaser.Scene, bundle: string, skinAtlas?: str
   return queued;
 }
 
-/** Nạp atlas anh hùng theo nghề_giới cần dùng (vd "ranger_f"); `all` (chơi chung: bạn vào giữa ván) = đủ 6 + mọi pet. Nghề / pet không cần mà đang nạp → trả lại. `petId` = pet đang theo (rỗng = không pet). */
-export function queueHeroAtlases(scene: Phaser.Scene, want: readonly string[] | 'all', petId?: string | null | readonly (string | null | undefined)[]) {
+/** Nạp atlas anh hùng theo nghề_giới cần dùng (vd "ranger_f"); `all` (chơi chung: bạn vào giữa ván) = đủ 6 + mọi pet. Nghề / pet không cần mà đang nạp → trả lại (`keep` = nạp bù giữa ván: không trả gì). `petId` = pet đang theo (rỗng = không pet). */
+export function queueHeroAtlases(scene: Phaser.Scene, want: readonly string[] | 'all', petId?: string | null | readonly (string | null | undefined)[], keep = false) {
   const m = getManifest(scene);
   if (!m) return;
   const scale = String(RES) as '1' | '2';
@@ -131,7 +132,7 @@ export function queueHeroAtlases(scene: Phaser.Scene, want: readonly string[] | 
     if (want === 'all') return true;
     for (const c of m.clips) {
       if (c.atlas !== key) continue;
-      const cls = /\.kit_(guardian|mage|ranger)_/.exec(c.key)?.[1];
+      const cls = /\.kit_(guardian|mage|ranger|assassin|alchemist)_/.exec(c.key)?.[1];
       if (!cls || want.some((w) => w.startsWith(`${cls}_`))) return true;
     }
     return false;
@@ -144,7 +145,7 @@ export function queueHeroAtlases(scene: Phaser.Scene, want: readonly string[] | 
     if (g === 'fx_skills' ? !pageNeeded(key) : !need(g)) drop.push(key);
     else if (!scene.textures.exists(key)) scene.load.atlas(key, assetUrl(scene, a.png[scale]), assetUrl(scene, a.json[scale]));
   }
-  dropTextures(scene, m, drop);
+  if (!keep) dropTextures(scene, m, drop);
 }
 
 /** Tạo animation cho mọi clip có atlas đã nạp. Gọi lại an toàn. */

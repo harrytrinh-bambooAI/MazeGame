@@ -70,7 +70,7 @@ import { shouldAutoRead, speech } from '@/app/speech';
 import { PartyMarks } from '../view/partyMarks';
 import { MAX_GHOSTS, RaceView } from '../view/RaceView';
 import { PILLAR_BELL, purifyBursts, purifyToast } from '../view/bossPurify';
-import { clearCartLane, raceRecords } from '@/app/raceStore';
+import { clearCartLane, ghostRivals, raceRecords } from '@/app/raceStore';
 import { friendPick, infoCard, type InfoCardTarget } from '@/app/infoCardApi';
 
 /** K-393 (PD-559): vật bổ trợ rơi khi hạ quái, thay Pin kỹ năng — chơi thật một mình + tổ đội (host quyết định, khách nhận qua ảnh). */
@@ -229,6 +229,7 @@ export class MazeScene extends Phaser.Scene {
     this.runId = this.party?.info.start.seed ?? data.resume?.runId ?? testSeed ?? uuidFrom(new Rng(`${data.charId}:${data.levelId}:${Date.now()}`));
     this.lastSaveAt = 0;
     this.wlog = null;
+    this.askedArt.clear();
     this.trace = null; // scene dùng lại giữa các màn (`__mca.load`): trace cũ không ghi sang World mới
     this.logSummed = false;
     this.lastPerfLogAt = 0;
@@ -241,10 +242,10 @@ export class MazeScene extends Phaser.Scene {
     // K-401: chơi chung chỉ nạp nghề / giới / pet của người thật trong tổ (người vào giữa ván: nạp thêm lúc họ vào, xem syncViews).
     if (this.party && want !== 'all') for (const p of this.party.info.profiles) if (p && !want.includes(`${p.cls}_${p.g}`)) want.push(`${p.cls}_${p.g}`);
     const pets = this.party ? [me?.petId, ...this.party.info.start.seats.map((b) => b.pet)] : me?.petId;
-    // B-289: đua 🏁 có bóng ma của nhân vật khác nghề/giới cùng máy → nạp thêm atlas của chúng (RaceView chọn tối đa MAX_GHOSTS - 1 người nhanh nhất).
+    // B-289: đua 🏁 có bóng ma của nhân vật khác nghề/giới cùng máy → nạp thêm atlas của chúng (cùng danh sách RaceView vẽ: ghostRivals).
     if (want !== 'all' && me)
-      for (const r of Object.entries(raceRecords(this.data_.levelId)).filter(([id, r]) => id !== me.id && r.ghost).sort((a, b) => a[1].ms - b[1].ms).slice(0, MAX_GHOSTS - 1))
-        want.push(`${r[1].cls ?? 'guardian'}_${r[1].g ?? 'm'}`);
+      for (const r of ghostRivals(raceRecords(this.data_.levelId), me.id, new Set(this.app.store.get().characters.map((c) => c.id)), MAX_GHOSTS))
+        want.push(`${r.cls ?? 'guardian'}_${r.g ?? 'm'}`);
     queueHeroAtlases(this, want, pets);
     const region = levelRegion(this.app.content, this.data_.levelId);
     const skin = tileGroupFor(this.app.content, region, me?.flags ?? {}); // US-090: chỉ nạp atlas bộ map đang dùng của vùng này
@@ -722,25 +723,38 @@ export class MazeScene extends Phaser.Scene {
     infoCard.open(target(best));
   }
 
+  /** K-401 / K-831: hình nghề của bạn chưa nạp (vào giữa ván, đang chờ chỗ) → nạp bù rồi dựng lại bạn đúng nghề. Mỗi hình hỏi một lần mỗi màn; không trả hình nào giữa ván. */
+  private loadMateArt() {
+    const { info, session } = this.party!;
+    const want: string[] = [];
+    for (const p of [...info.profiles, ...session.room.members.map((m) => m.hero)]) {
+      const k = p && `${p.cls}_${p.g}`;
+      if (!k || this.askedArt.has(k) || this.textures.exists(k) || this.textures.exists(`${k}-0`)) continue;
+      this.askedArt.add(k);
+      want.push(k);
+    }
+    if (!want.length) return;
+    queueHeroAtlases(this, want, info.start.seats.map((b) => b.pet), true);
+    this.load.once('complete', () => {
+      createAnimations(this);
+      this.world.heroes.forEach((h, i) => {
+        const p = info.profiles[i];
+        if (i === this.mySeat || !this.heroViews[i] || !p || !want.includes(`${p.cls}_${p.g}`)) return;
+        this.heroViews[i]!.destroy();
+        this.heroViews[i] = this.mkHeroView!(h);
+        this.camSeat = -1; // buộc camera bám lại hình mới
+      });
+    });
+    if (!this.load.isLoading()) this.load.start();
+  }
+
   /** Đồng bộ hình ảnh với World (chuẩn hoặc phản chiếu). `alpha` nội suy giữa hai bước sim (client: 1, vì vị trí đã nội suy sẵn). */
   private syncViews(alpha: number, t0: number) {
     const now = this.world.time;
     // Camera: bám mình; mình ngã trong đội thì bám một bạn còn đứng (để còn xem trận và biết chỗ cứu mình).
+    if (this.party) this.loadMateArt();
     this.world.heroes.forEach((h, i) => {
-      // Bạn vào giữa ván (World.addSeat): dựng hình khi chưa có (BUG-SOC8-02).
-      const prof = this.party?.info.profiles[i];
-      if (!this.heroViews[i] && prof && !this.textures.exists(`${prof.cls}_${prof.g}`) && !this.textures.exists(`${prof.cls}_${prof.g}-0`)) {
-        // K-401: bạn vào giữa ván mà atlas nghề của họ chưa nạp (chơi chung chỉ nạp nghề người đang trong tổ): hiện tạm hình lùi, nạp bổ sung rồi dựng lại đúng nghề.
-        const ch = this.app.character;
-        queueHeroAtlases(this, [...new Set([...(ch ? [`${ch.classId}_${ch.gender === 'male' ? 'm' : 'f'}`] : []), ...this.party!.info.profiles.flatMap((p) => (p ? [`${p.cls}_${p.g}`] : []))])], [ch?.petId, ...this.party!.info.start.seats.map((b) => b.pet)]);
-        this.load.once('complete', () => {
-          createAnimations(this);
-          this.heroViews[i]?.destroy();
-          this.heroViews[i] = this.mkHeroView!(h);
-          this.camSeat = -1; // buộc camera bám lại hình mới
-        });
-        if (!this.load.isLoading()) this.load.start();
-      }
+      // Bạn vào giữa ván (World.addSeat): dựng hình khi chưa có (BUG-SOC8-02); hình nghề chưa nạp thì tạm hình lùi (xem loadMateArt).
       const v = (this.heroViews[i] ??= this.mkHeroView!(h));
       v.update(h, alpha, now);
       // Đường nhiều lớp: anh hùng trên cầu/cầu thang vẽ trên mặt cầu (view/mech/layers.ts).
@@ -826,6 +840,7 @@ export class MazeScene extends Phaser.Scene {
   }
 
   private camSeat = -1;
+  private askedArt = new Set<string>();
   /** Chỗ mà camera đang bám (test/giao diện). */
   get cameraSeat() {
     return this.camSeat < 0 ? this.mySeat : this.camSeat;
