@@ -129,7 +129,7 @@ async function rig(rtt = 0) {
     return s as unknown as { onLevelUp(): void; refreshStats(): void };
   };
   await tick(0, 90);
-  return { players, host, hostWorld, mirror, client, tick, scene, sessions };
+  return { net, players, host, hostWorld, mirror, client, tick, scene, sessions };
 }
 
 const stats = (w: World, i: number) => {
@@ -423,5 +423,30 @@ describe('K-774: khách dùng món, chỉ trừ khi chủ phòng đã áp', () =
       };
       expect(await press(r, 2, 'bubble_shield'), source).toBe(0);
     }
+  });
+});
+
+// ------------------------------------------------------------------ K-774 (F4): bé mới nhận lại đúng số ghế
+describe('K-774: bé mới vào trùng số ghế của bé đã rời hẳn', () => {
+  beforeEach(() => void vi.useFakeTimers({ toFake: ['setInterval', 'setTimeout'] }));
+  afterEach(() => void vi.useRealTimers());
+
+  it('tóm tắt của bé mới không đè lên chỗ của bé đã rời', async () => {
+    const r = await rig();
+    const code = r.sessions[0]!.room.code!;
+    const ls = r.sessions[1]!.room.me;
+    r.sessions[1]!.leave();
+    await flush();
+    await r.tick(0, 6);
+    expect(r.hostWorld.heroes[1]!.removed).toBe(true);
+    const before = { p: { ...r.host.info.profiles[1]! }, s: stats(r.hostWorld, 1) };
+    const p = player('guardian');
+    const s = new LanSession({ url: 'ws://x/lan', WebSocketCtor: r.net.WebSocketCtor, hero: { cls: 'guardian', g: 'm', n: 'Moi', lv: 30 }, summary: buildSummary(content, p.char, p.items), pingMs: 1000, graceMs: 20_000 });
+    s.join(code);
+    await flush();
+    await r.tick(0, 6);
+    expect(s.room.me, 'bé mới nhận lại đúng số ghế').toBe(ls);
+    expect(r.host.info.profiles[1]).toEqual(before.p);
+    expect(stats(r.hostWorld, 1)).toEqual(before.s);
   });
 });

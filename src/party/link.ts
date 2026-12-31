@@ -270,6 +270,7 @@ export class HostLink implements LinkCommon {
     const r = this.remotes.get(m.seat);
     const old = r && this.sums[r.seat];
     if (!r || !old || !m.sum || m.sum === old) return;
+    if (w.heroes[r.seat]!.removed) return; // K-774: bé đã rời hẳn, bé mới trùng số ghế không được đè tóm tắt (Thẻ Đội)
     const level = m.hero?.lv ?? 0;
     const up = level > (this.info.profiles[r.seat]?.lv ?? Infinity);
     (this.sums as (SeatSummary | undefined)[])[r.seat] = m.sum;
