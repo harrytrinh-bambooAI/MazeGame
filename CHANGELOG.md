@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chơi chung: "Đi tiếp" / "Chơi lại" bị chặn vì có máy bản cũ thì hiện 🔒🔄 (nhắc cập nhật) thay vì báo lỗi chung.
 - Dược Sĩ (thử nghiệm): đổi tên 2 nút trong cây Trấn Phái, «Độc Xa» và «Vùng Hồi».
 - Nội bộ: chuyển kiểm tự động của lời mời / ván kế về đúng lớp mã.
 - Sửa (Dược Sĩ thử nghiệm): 5 bong bóng của Ống Phun bay chụm lại (rộng 3° thay vì 12°), đứng trước quái là trúng đủ 5.

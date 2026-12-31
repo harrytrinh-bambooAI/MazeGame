@@ -2,6 +2,8 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { App, RunSummary } from '@/app/App';
 import { titleOf } from '@/domain/character/collection';
+import { regionOf } from '@/net/room';
+import { cls2ForParty, cls3ForParty } from '@/party/summary';
 import { useKeyboardNav, useStore } from './hooks';
 import { Icon } from './icons';
 import { CloseX, DlgWait } from './closeX';
@@ -110,16 +112,23 @@ export function Victory({ app }: { app: App }) {
       return;
     }
     if (pk !== 'ready') return nextStory ? playNextStory(nextStory) : storyRun ? app.openJourneys(storyRun.region) : soloAgain();
-    go('again', async () => {
-      if (!party.next()) throw new Error('đội chưa sẵn sàng');
-    });
+    startTeam(party.next);
   };
+  // PD-688: ván kế bị chặn vì máy trong nhóm thiếu cờ nghề mới (cùng nhóm như `buildNextStart`) → 🔒🔄 như sảnh.
+  const startTeam = (start: () => boolean) =>
+    go('again', async () => {
+      if (start()) return;
+      const s = app.keptLobby;
+      const r = s?.room;
+      const group = r && { me: r.me, members: r.members.filter((m) => !m.away && m.hero && regionOf(r, m.seat) === regionOf(r, r.host)) };
+      if (!group || (cls3ForParty(group, s.cls3) && cls2ForParty(group, s.cls2))) throw new Error('đội chưa sẵn sàng');
+      setNav(null);
+      app.toast('🔒🔄', 'info');
+    });
   const replay = () => {
     if (pk === 'guest') return;
     if (pk === 'ready' || pk === 'blocked' || pk === 'wait') {
-      go('again', async () => {
-        if (!party.replay()) throw new Error('đội chưa sẵn sàng');
-      });
+      startTeam(party.replay);
     } else if (charId) void app.play(charId, levelId ?? undefined);
   };
   const ff = summary?.fireflies;
