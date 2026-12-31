@@ -70,5 +70,21 @@
       {"pieces": 4, "text": "Đòn đau hơn", "effects": [{"stat": "atk", "kind": "pct", "value": 0.06}]},
       {"pieces": 6, "text": "Giảm tiêu hao chiêu, chiêu Ám mạnh hơn", "effects": [{"stat": "skillCost", "kind": "pct", "value": -0.05}, {"stat": "elementDamage", "kind": "pct", "value": 0.08}]}
     ]
+  },
+  {
+    "id": "doctor_firefly", "name": "Thầy Thuốc Đom Đóm", "classAffinity": "alchemist", "element": "yduoc", "slots": ["helmet", "armor", "belt", "pants", "gloves", "boots", "necklace", "ring", "ring2", "cloak", "weapon"],
+    "bonuses": [
+      {"pieces": 2, "text": "Tay nhẹ như lông", "effects": [{"stat": "mana", "kind": "pct", "value": 0.1}]},
+      {"pieces": 4, "text": "Áo trắng chắc", "effects": [{"stat": "hp", "kind": "pct", "value": 0.08}]},
+      {"pieces": 6, "text": "Thuốc dịu, đỡ tốn", "effects": [{"stat": "skillCost", "kind": "pct", "value": -0.05}]}
+    ]
+  },
+  {
+    "id": "bubble_lab", "name": "Pháp Chế Bong Bóng", "classAffinity": "alchemist", "element": "doc", "slots": ["helmet", "armor", "belt", "pants", "gloves", "boots", "necklace", "ring", "ring2", "cloak", "weapon"],
+    "bonuses": [
+      {"pieces": 2, "text": "Chân nhẹ như bong bóng", "effects": [{"stat": "speed", "kind": "pct", "value": 0.04}]},
+      {"pieces": 4, "text": "Đòn đau hơn", "effects": [{"stat": "atk", "kind": "pct", "value": 0.06}]},
+      {"pieces": 6, "text": "Giảm tiêu hao chiêu, chiêu Độc dược mạnh hơn", "effects": [{"stat": "skillCost", "kind": "pct", "value": -0.05}, {"stat": "elementDamage", "kind": "pct", "value": 0.08}]}
+    ]
   }
 ]
