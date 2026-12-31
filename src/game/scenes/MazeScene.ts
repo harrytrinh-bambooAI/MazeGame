@@ -922,7 +922,7 @@ export class MazeScene extends Phaser.Scene {
         // IN-58/IN-60: vũ khí có clip trúng riêng, tra theo tên clip đang bay (không mặc định).
         const flying = fx.shots.get(ev.id)?.anims.currentAnim?.key;
         if (flying?.startsWith('fx_weapons.')) {
-          const wp = { wand_bolt: 'wand_hit', scepter_orb: 'scepter_blast', crossbow_bolt: 'crossbow_hit', cannon_shot: 'cannon_hit' }[flying.split('.')[1]!];
+          const wp = { wand_bolt: 'wand_hit', scepter_orb: 'scepter_blast', crossbow_bolt: 'crossbow_hit', cannon_shot: 'cannon_hit', shuriken_star: 'shuriken_hit' }[flying.split('.')[1]!];
           if (wp && fx.skillClip(wp, ev.x, ev.y - 20, { radius: wp === 'scepter_blast' ? 48 : wp === 'cannon_hit' ? 48 : undefined })) break;
         }
         fx.oneShot(ev.aoe > 0 ? 'fire_burst' : ev.fx.startsWith('light') || ev.fx.startsWith('fire') ? 'hit_magic' : 'hit_ranger', ev.x, ev.y, ev.aoe > 0 ? 1.2 : 0.8);
@@ -984,7 +984,7 @@ export class MazeScene extends Phaser.Scene {
         fx.bounceTrail(ev);
         break;
       case 'enemyStunned':
-        fx.number(ev.x, ev.y, '★', '#FFD23F');
+        fx.stunStar(ev.x, ev.y); // K-643: khung icons_skills.mark_stun thay glyph chữ
         break;
       case 'heroHeal':
         fx.number(ev.x, ev.y, `+${ev.amount}`, '#9BFF3C');

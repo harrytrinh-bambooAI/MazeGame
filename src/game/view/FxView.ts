@@ -6,6 +6,7 @@ import { shotPose } from './shotPose';
 import type { HeroShot, Projectile } from '@/sim/world';
 import { COLORS, DEPTH, FONT, RES } from '../config';
 import { ParticleBudget } from './juice';
+import { frameSource } from '../assets/AssetLoader';
 import { CASTLE_FX, isMoonOrb, moonOrbClip, moonOrbLook, moonTrail, mouthAt, mouthGlow, resetRing, slideMarks, turnRingAlpha } from './castleFx';
 import { SkillProgView } from './skillProgView';
 import type { SkillFxConfig } from '@/content/skillFxSchemas';
@@ -190,9 +191,19 @@ export class FxView {
   backstabStar(x: number, y: number) {
     const key = 'fx_weapons.backstab_star.side';
     if (!this.scene.anims.exists(key)) return;
+    this.popMark(x, y, this.clipTexture(key), this.scene.anims.get(key).frames[0]!.frame.name, 1 / RES);
+  }
+
+  /** Sao choáng quái (K-643, K-251231-665): khung icons_skills.mark_stun thay glyph chữ '★', nảy/mờ như sao đòn hiểm (cao ≈ 34 px). */
+  stunStar(x: number, y: number) {
+    const src = frameSource(this.scene, 'icons_skills', 'mark_stun');
+    if (!src) return;
+    this.popMark(x, y, src.key, src.frame, 34 / this.scene.textures.getFrame(src.key, src.frame).height);
+  }
+
+  private popMark(x: number, y: number, texture: string, frame: string, k: number) {
     const x0 = x, y0 = y - 40;
-    const s = this.scene.add.sprite(x0, y0, this.clipTexture(key), this.scene.anims.get(key).frames[0]!.frame.name).setOrigin(0.5).setDepth(DEPTH.fx + 1);
-    const k = 1 / RES;
+    const s = this.scene.add.sprite(x0, y0, texture, frame).setOrigin(0.5).setDepth(DEPTH.fx + 1);
     const done = { targets: s, alpha: 0, delay: 560, duration: 260, onComplete: () => s.destroy() };
     if (this.reduceMotion()) return void (s.setScale(k), this.scene.tweens.add(done));
     s.setScale(0.6 * k);

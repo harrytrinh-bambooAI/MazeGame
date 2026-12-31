@@ -26,7 +26,11 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Dược Sĩ chưa mở: thưởng bộ "sát thương hệ" nay tính cho chiêu hệ Độc dược (cùng đường với hệ Ám), có test lên quái và boss; Y dược không ăn thưởng (S97-14).
 - Dược Sĩ vẫn ẩn: thẻ chọn nghề chỉ hiện khi bật ?cls3; rà các chỗ ghi cứng nghề / vũ khí (biểu tượng 🧪, màu, đồ khởi đầu Bình Rêu, hình đầu tạm dùng hình Pháp sư) để chọn Dược Sĩ không lỗi (S97-12).
 - Nền nghề Dược Sĩ (chưa mở, chỉ chơi thử bằng ?cls3): thêm nghề, 3 vũ khí Bình Ném / Vạc Thuốc / Ống Phun, bản lưu lên bản 5; chỉ số và đồ là số tạm chờ cân bằng, bé chơi thường chưa thấy gì (S97-12).
+- Icon nghề Dược Sĩ (chưa mở): màu lime độc dược đổi sang đúng màu nghề đã chốt #B6F03C, xanh bạc hà Y dược giữ nguyên, hình không đổi (K-251231-679).
 - Bộ 28 icon cho nghề Dược Sĩ (chưa mở): 3 vũ khí, 10 chiêu Độc / Y dược, 13 nút cây Trấn Phái, dấu độc và dấu ngủ gật 💤 trên quái; bong bóng lime vui, bình thuốc hồng, không đáng sợ (Heather, K-251231-652).
+- Hình nghề Dược Sĩ (chưa bật trong game): anh hùng giáp trắng kiểu bác sĩ robot, kính hồng, ném bình thuốc lime, khuấy vạc, phun bong bóng, khiên hồng khi buff, ngã ra bong bóng không máu; kèm chân dung, đạn bình / bong bóng, ảnh mẫu 2 bộ đồ và bảng 10 chỗ gắn hình (Dom, K-251231-651).
+- Icon Dược Sĩ vẽ lại kiểu anh hùng ngầu (ống thuốc giáp thép, quả cầu năng lượng, chữ thập năng lượng xanh bạc hà thay tim hồng); thêm hình hiệu ứng Dược Sĩ (nổ "bụp", vòng buff, vệt chạy nhanh, khiên năng lượng); phi tiêu Sát Thủ có hiệu ứng trúng riêng; sao choáng trên quái là hình thật thay ký tự ★ ở cả bản 2D và 3D (Heather, K-251231-665).
+- Hình nghề Dược Sĩ vẽ lại kiểu anh hùng ngầu: giáp than chì, hồng chỉ còn đèn neon, tấm che mặt chữ V và mặt nạ thở, dấu cộng y tế thay tim; chân dung nền tối (Dom, K-251231-686).
 
 ## [0.9.6] · 2026-12-31
 - Sao vàng đòn hiểm của Sát Thủ giờ là hình vẽ riêng (sao vàng viền mực, vệt chém tím Ám) thay cho ký tự chữ, vẫn nảy lên rồi mờ; bật giảm chuyển động thì đứng yên rồi mờ (Heather, K-251231-640).

@@ -5,6 +5,7 @@
 // • Vùng chạm phủ lên HUD: bản đồ nhỏ (chạm = bản đồ lớn) và khung mục tiêu (chạm = mở/thu) — HUD báo vị trí.
 // Ghi vào InputMap — cùng đường với bàn phím.
 import { domIcon } from '@/assets/iconFrames';
+export { domIcon }; // render3d chỉ được dùng lớp DOM game/input (luật phân lớp): sao choáng K-643 lấy icon qua đây
 import { joystickVector } from './joystick';
 import { mapEnd, mapMove, newMapGesture } from './mapGesture';
 import { onSafeAreaChange, safeArea } from '@/app/safeArea';
