@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: sửa yêu cầu nghề Dược Sĩ (bản 1.04, K-251231-688): vạc độc đếm nhịp riêng từ lúc đặt, Vạc Độc ghi 2,2 ± 0,1, Vạc Bong Bóng Lớn thêm lớp mỗi 950 / 1150 ms (tổng 8,9 / 7,4 / 7,4), Phước Hồng so đúng công thức hồi mỗi nhịp (bỏ dung sai 5 máu), phòng 2 Dược Sĩ kiểm sau commit C11; ghi các test case của Tiara bị kéo theo.
 - Tài liệu: US Giáp + T4 lên v1.03 (K-251231-690): biên chiêu lớn T4 Hộ vệ theo thời gian khiên chia hồi chiêu (0,194), đường mã mở T4, tên trường công `dmgShare`; ghi PD-681..684.
 - Tài liệu: sửa bảng số chiêu Dược Sĩ (bản 1.03, K-251231-689): vạc độc đếm nhịp riêng từ lúc đặt, Vạc Bong Bóng Lớn thêm lớp mỗi 950 / 1150 ms (giữ 6 / 5 lớp, tổng 8,9 / 7,4), Vạc Độc ghi 2,2 ± 0,1; liệt kê các điều kiện chấp nhận và ca thử cần sửa theo
 - Tài liệu: trả lời kỹ thuật cho QC (K-251231-684): vùng độc Dược Sĩ đếm nhịp từ lúc đặt vạc (không theo nhịp chung), tổng Vạc Độc đo được 2,1–2,3 nên đề xuất dung sai ±0,1; Vạc Bong Bóng Lớn với mã hiện tại chỉ lên 5 / 4 / 4 lớp, đề xuất đổi nhịp 950 / 1150 ms; cách mở chiêu cuối T4, cách đo chiêu cuối của Hộ vệ theo khiên, tên trường công khi hạ boss; chưa đổi mã game.
