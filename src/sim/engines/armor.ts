@@ -102,6 +102,13 @@ export class Armor {
     this.brokeAt.delete(uid);
   }
 
+  /** Chuyển chủ phòng: thanh / trần / hồi là của World cũ → xoá, không vỡ dồn. */
+  reset() {
+    this.used.clear();
+    this.bar.clear();
+    this.brokeAt.clear();
+  }
+
   /** Thanh dư hiện tại (cho test). */
   barOf(uid: number): number {
     return this.bar.get(uid) ?? 0;

@@ -874,6 +874,7 @@ export function promoteMirror(mirror: NetMirror, frame: NetFrame, seats: readonl
   }
   w.projectiles.length = 0;
   w.heroShots.length = 0;
+  w.engines?.armor?.reset(); // máy từng làm chủ: Giáp còn giữ thanh cũ
   w.reseedRng(rngSeed);
   w.restoreSpawnerCounts();
   w.netRefresh();

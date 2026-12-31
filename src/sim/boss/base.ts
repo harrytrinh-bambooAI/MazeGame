@@ -58,6 +58,25 @@ export interface BossClip {
   restart?: boolean;
 }
 
+/**
+ * Phần trăm công theo ghế (PD-686), tổng đúng 100: ghế không đánh = 0; ghế dưới 1 % giữ 1; còn lại phần nguyên + phần dư lớn nhất (hoà: ghế nhỏ trước);
+ * vượt 100 (do các suất 1) thì trừ ghế lớn nhất (hoà: phần dư nhỏ hơn trước, rồi ghế số lớn hơn). `d` là số nguyên nên tính bằng số nguyên, không sai số.
+ */
+export function damageShare(d: readonly number[]): number[] {
+  const total = d.reduce((a, b) => a + b, 0);
+  const rem = d.map((n) => (n * 100) % total);
+  const out = d.map((n) => (n > 0 ? Math.max(1, Math.floor((n * 100) / total)) : 0));
+  let left = 100 - out.reduce((a, b) => a + b, 0);
+  const up = d.flatMap((n, i) => (n * 100 >= total ? [i] : [])).sort((a, b) => rem[b]! - rem[a]! || a - b);
+  for (let k = 0; left > 0 && k < up.length; k++, left--) out[up[k]!]!++;
+  for (; left < 0; left++) {
+    let pick = 0;
+    for (let i = 1; i < out.length; i++) if (out[i]! > out[pick]! || (out[i] === out[pick] && rem[i]! <= rem[pick]!)) pick = i;
+    out[pick]!--;
+  }
+  return out;
+}
+
 export abstract class BossBase {
   pos: Vec;
   prev: Vec;
@@ -412,6 +431,9 @@ export abstract class BossBase {
     return this.applyDamage(w, dmg, seat);
   }
 
+  /** Máu thực mỗi ghế đã trừ (chỉ đếm khi có Giáp), để chia `dmgShare` lúc hạ. */
+  private readonly dealt: number[] = [];
+
   /** Uid quy ước của boss làm mục tiêu cỗ máy (như `p.hit.has(-1)`, S97-19 C4 GA5). */
   readonly uid = -1;
 
@@ -424,6 +446,7 @@ export abstract class BossBase {
 
   /** Đuôi `takeHit` (S97-19 C3, tách nguyên thứ tự): trừ máu, hạ boss / đổi pha; dùng chung cho đòn thường và đòn cỗ máy. Trả `dmg`. */
   applyDamage(w: World, dmg: number, seat: number): number {
+    if (w.engines?.armor && seat >= 0) this.dealt[seat] = (this.dealt[seat] ?? 0) + Math.min(dmg, this.hp); // AC-097G-9-2: số trừ thực theo ghế
     this.hp = Math.max(0, this.hp - dmg);
     if (dmg > 0) this.lastDamagedAt = w.time;
     this.onHit(w);
@@ -432,7 +455,7 @@ export abstract class BossBase {
       if (w.engines?.armor) w.engines.onKill(w, this); // Giáp: xoá dấu TÍCH (uid −1) và trạng thái (AC-097G-2-8), mọi kiểu hạ
       w.clearDangers(this);
       this.onDefeated(w);
-      w.emit({ type: 'bossDefeated', bossId: this.spec.id, spawnId: this.spawnId, level: this.level, x: this.pos.x, y: this.pos.y, ...(this.difficulty !== 'medium' ? { difficulty: this.difficulty } : {}), seat, credit: w.creditSeats(this.pos, seat) });
+      w.emit({ type: 'bossDefeated', bossId: this.spec.id, spawnId: this.spawnId, level: this.level, x: this.pos.x, y: this.pos.y, ...(this.difficulty !== 'medium' ? { difficulty: this.difficulty } : {}), seat, credit: w.creditSeats(this.pos, seat), ...(this.dealt.some((n) => n > 0) ? { dmgShare: damageShare(w.heroes.map((_, i) => this.dealt[i] ?? 0)) } : {}) });
     } else {
       const next = this.spec.phases[this.phase - 1];
       if (next !== undefined && this.hp <= this.maxHp * next) {

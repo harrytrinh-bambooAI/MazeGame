@@ -123,7 +123,7 @@ export type SimEvent =
   | { type: 'bossSpore'; x: number; y: number }
   /** Hiệu ứng riêng của boss vùng mới (tên hiệu ứng do module boss đặt). */
   | { type: 'bossFx'; fx: string; x: number; y: number; dir?: Vec; radius?: number }
-  | { type: 'bossDefeated'; bossId: string; spawnId: string; level: number; x: number; y: number; /** Biến thể độ khó cao (`boss:<vùng>|d=…`). */ difficulty?: 'hard' | 'very_hard'; seat?: number; credit?: number[] }
+  | { type: 'bossDefeated'; bossId: string; spawnId: string; level: number; x: number; y: number; /** Biến thể độ khó cao (`boss:<vùng>|d=…`). */ difficulty?: 'hard' | 'very_hard'; seat?: number; credit?: number[]; /** Phần trăm công theo ghế (PD-683/686), chỉ khi có Giáp. */ dmgShare?: number[] }
   // ---- Đội nhiều anh hùng (Giai đoạn 1.1) ----
   /** Cả đội ngã (hết chỗ còn đứng) → sau `respawnMs` đặt lại màn như khi chơi một mình. */
   | { type: 'partyWipe' }

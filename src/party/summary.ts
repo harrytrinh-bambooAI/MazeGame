@@ -11,7 +11,7 @@ import type { PartySeat } from '@/sim/world';
 import { CLS2_FLAG, CLS3_FLAG, COOP_FLAG, ENG_FLAG, SeatBase, SeatSummary } from '@/net/protocol';
 import type { RoomView } from '@/net/room';
 import { talentEffectsOf, talentLive } from '@/domain/character/talents';
-import { engineLoadoutOf, laneOfLoadout } from '@/sim/engines/lanes';
+import { armorOption, engineLoadoutOf, laneOfLoadout } from '@/sim/engines/lanes';
 import type { EnginesOptions } from '@/sim/engines/types';
 import type { Stats } from '@/domain/character/stats';
 
@@ -91,7 +91,7 @@ export function enginesForParty(content: Content, sums: readonly (SeatSummary | 
   if (!talentLive(content)) return null;
   const has = party.map((ls, i) => (ls === room.me ? sums[i]?.eng !== undefined : !!room.members.find((m) => m.seat === ls)?.f?.includes(ENG_FLAG)));
   if (!has.length || !has.every(Boolean)) return null;
-  return { lanes: sums.map((s) => (s?.eng ? laneOfLoadout(content, s.eng) : null)) };
+  return { lanes: sums.map((s) => (s?.eng ? laneOfLoadout(content, s.eng) : null)), ...armorOption(content) }; // Giáp do host quyết (TC-097G-9-4); khách không dựng cỗ máy
 }
 
 /**
