@@ -1515,6 +1515,7 @@ export class World {
 
   /** 💤 (AC-097-2-3): mốc hết chậm THẬT của quái = chậm bám theo quái (đạn) hoặc vùng ngủ gật đang phủ (vùng làm chậm của Dược Sĩ). Chỉ để vẽ và gửi ảnh mạng, không đổi tốc độ. */
   drowsyUntil(e: Enemy): number {
+    if (!e.alive) return 0;
     let t = e.slowUntil;
     for (const z of this.slowZones) if (z.drowsy && z.until > this.time && Math.hypot(e.pos.x - z.x, e.pos.y - z.y) <= z.r) t = Math.max(t, z.until);
     return t;
