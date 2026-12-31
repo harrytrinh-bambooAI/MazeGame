@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Dược Sĩ chưa mở: vùng Vạc Độc (lime) và Phước Hồng (hồng) của cây Trấn Phái nay khác màu, bé phân biệt được (S97-16).
 - Dược Sĩ chưa mở: máy tự chơi (bot đo cân bằng) biết ném bình buff cho bạn gần nhất và dùng chiêu Độc; nghề cũ không đổi (S97-16).
 - Dược Sĩ chưa mở: bật ?cls3 thấy hình thật ở thẻ nghề, chân dung, nút đánh / chiêu, đạn bình và bong bóng, vùng Vạc đi theo bé, icon buff trên đầu bạn, dấu độc và 💤 trên quái; màu nghề hồng #FF4F9A (S97-16).
 - Nội bộ: thêm kiểm tự động để nút Ống Dài của Dược Sĩ luôn tới được máy chủ phòng khi chơi chung.

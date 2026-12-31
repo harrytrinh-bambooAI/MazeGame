@@ -409,7 +409,7 @@ export class FxView {
 
   /** Vùng kỹ năng (sự kiện zoneOn): clip theo fx (dash/vine/ice) + vòng màu mờ dần làm hình thay/viền vùng. */
   skillZone(ev: { x: number; y: number; radius: number; ms: number; fx: string }, follow?: () => { x: number; y: number }) {
-    if (ev.fx.startsWith('kit_alchemist_')) return this.alchZone(ev, follow);
+    if (ev.fx.startsWith('kit_alchemist_') || ev.fx.startsWith('tal_alchemist_')) return this.alchZone(ev, follow);
     const CLIP: Record<string, string> = { dash: 'thunder_step_2', vine: 'vine_trap_2', ice: 'ice_ring_2' };
     // Chiêu có clip riêng (IN-41a): fx = id clip. Vùng giữ (ms dài) giữ khung cuối; sóng nện (ms 400) phát một lần.
     if (!CLIP[ev.fx] && ev.fx.startsWith('kit_') && this.skillClip(ev.fx, ev.x, ev.y, { radius: ev.radius, holdMs: ev.ms > 1000 ? ev.ms : 0 })) {
@@ -440,7 +440,8 @@ export class FxView {
 
   /** Vùng chiêu Dược Sĩ: vòng màu hệ (Độc lime / Y dược hồng) + bong bóng nổ. `follow` = vùng đi theo bé (REVIEW P10): vị trí lấy từ lớp hình, không thêm trường mạng. */
   private alchZone(ev: { x: number; y: number; radius: number; ms: number; fx: string }, follow?: () => { x: number; y: number }) {
-    const col = ev.fx.includes('_doc_') ? 0xb6f03c : 0xff4f9a;
+    // Chiêu phụ Trấn Phái (AC-097-5-8): `tal_alchemist_loi1_f0` = Vạc Độc (hệ Độc), `_f1` = Phước Hồng (Y dược).
+    const col = ev.fx.includes('_doc_') || ev.fx === 'tal_alchemist_loi1_f0' ? 0xb6f03c : 0xff4f9a;
     const at = follow?.() ?? ev;
     const g = this.scene.add.graphics().setDepth(DEPTH.floorObjects + 1).setPosition(at.x, at.y);
     g.fillStyle(col, 0.22).fillCircle(0, 0, ev.radius);

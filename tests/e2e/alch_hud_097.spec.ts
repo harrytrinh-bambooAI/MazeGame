@@ -67,9 +67,11 @@ for (const vp of [{ name: '667x375', width: 667, height: 375 }, { name: '932x430
       // Vùng Vạc Bong Bóng Lớn bám theo bé (REVIEW P10).
       await run(page, `h.weapon = 'cauldron'; const s = window.__mca.app.content.classKit.weaponSkills.find((x) => x.id === 'kit_alchemist_doc_40_cauldron'); h.skills = { K: s }; h.mana = h.maxMana = 999; h.cooldownUntil = {};
         window.__g = []; const ag = m.add.graphics.bind(m.add); m.add.graphics = (...a) => { const g = ag(...a); window.__g.push(g); return g; };`);
-      await page.keyboard.press('k');
+      await page.waitForTimeout(1500);
+      await page.keyboard.down('k'); // giữ phím: máy tải cao thì bấm-nhả có thể lọt giữa hai khung
       // Máy tải cao: chụp ảnh lâu hơn thời gian vùng → dừng tween khi chụp.
       await page.waitForFunction('window.__g.some((g) => g.active && g.visible && window.__mca.maze().world.slowZones.some((z) => z.follow !== undefined))', null, { timeout: 60_000 });
+      await page.keyboard.up('k');
       await run(page, 'await wait(300); m.tweens.pauseAll();');
       await shot('6-vung-vac');
       // Dời bé 3 ô rồi xem vòng có nằm quanh bé không.
@@ -83,8 +85,9 @@ for (const vp of [{ name: '667x375', width: 667, height: 375 }, { name: '932x430
         await run(page, `window.__g = []; const find = (x) => x && typeof x === 'object' ? (x.id === '${id}' && x.behavior ? x : Object.values(x instanceof Map ? Object.fromEntries(x) : x).map(find).find(Boolean)) : null;
           h.skills = { L: find(window.__mca.app.content.talents) }; h.mana = 999; h.cooldownUntil = {};
           window.__col = []; const g0 = m.add.graphics.bind(m.add); window.__g0 ??= g0; m.add.graphics = (...a) => { const g = window.__g0(...a); const f = g.fillStyle.bind(g); g.fillStyle = (c, al) => { window.__col.push(c); return f(c, al); }; window.__g.push(g); return g; };`);
-        await page.keyboard.press('l');
+        await page.keyboard.down('l');
         await page.waitForFunction(`window.__col.includes(${col})`, null, { timeout: 60_000 });
+        await page.keyboard.up('l');
         await run(page, 'await wait(200); m.tweens.pauseAll();');
         await shot(name);
         await run(page, 'for (const g of window.__g) if (g.active) g.destroy(); m.tweens.resumeAll(); w.slowZones.length = 0; await wait(600);');

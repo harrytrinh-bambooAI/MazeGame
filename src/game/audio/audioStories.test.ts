@@ -201,8 +201,9 @@ describe('US-AUD-03 tiếng hiệu ứng kiểu năng lượng/kim loại', () =
     expect(eventSfx('exitReached', false)).toBeNull();
   });
 
-  it('cả 4 lớp nhân vật, mọi vũ khí: có tiếng đánh và tiếng trúng (bắn xa kêu khi bắn, không kêu "vút" hai lần)', () => {
-    expect(classes.map((c) => c.id).sort()).toEqual(['assassin', 'guardian', 'mage', 'ranger']);
+  it('cả 5 lớp nhân vật, mọi vũ khí: có tiếng đánh và tiếng trúng (bắn xa kêu khi bắn, không kêu "vút" hai lần)', () => {
+    expect(classes.map((c) => c.id).sort()).toEqual(['alchemist', 'assassin', 'guardian', 'mage', 'ranger']);
+    expect(classes.find((c) => c.id === 'alchemist')!.weapons).toEqual(['flask', 'cauldron', 'bubbler']);
     for (const c of classes) {
       for (const w of c.weapons as string[]) {
         const ranged = (RANGED_WEAPONS as readonly string[]).includes(w);
