@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: chốt 2 điểm Giáp Cỗ Máy (K-251231-723): chiêu do Lối Chuỗi tự bắn tính như chiêu bé bấm (tốn mana, chờ hồi), không bị giáp boss chặn trần, có ngưỡng đo để xét lại; lúc vỡ giáp chỉ có vòng nổ, không chớp thêm màu theo hệ.
 - Tài liệu: sửa yêu cầu nghề Dược Sĩ (bản 1.09, K-251231-721): nút Độc Chồng thêm 1 lớp độc và chiêu nổ cần thêm 1 lớp mới nổ; mô tả chiêu chỉ ghi "đủ lớp thì nổ"; Bình Nổ không tăng đòn thường.
 - Dược Sĩ: chốt số nút Độc Chồng (chiêu có nổ cần thêm 1 lớp mới nổ, vạc lớn giữ nguyên) để mua nút không làm chiêu nào yếu đi; chờ sửa trong game.
 - Tài liệu: soát độc lập lần cuối nghề Dược Sĩ trước khi gộp (K-251231-713): 8 lỗi lần trước đã sửa xong, các nghề cũ chơi y như 0.9.6, gộp được vào 0.9.7; trước khi mở nghề cho bé cần chỉnh nút «Độc Chồng» (đang làm yếu vài chiêu khi dùng lẻ) và đổi 2 tên nút; game chưa đổi.
