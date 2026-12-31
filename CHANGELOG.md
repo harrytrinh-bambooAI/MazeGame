@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa lại bộ ca kiểm tra nghề Sát Thủ (v1.07): Lướt Liên Hoàn dạng phi tiêu ném 3 phi tiêu thành một chùm (toả 12°) ở cuối chuỗi lướt, mỗi viên 1,2, tổng 3,6; không phải mỗi lần lướt một viên (June, K-251231-638).
 - Sửa bộ ca kiểm tra nghề Sát Thủ theo luật mới: chiêu Lướt Liên Hoàn dạng phi tiêu ném 3 lần (mỗi lần lướt một phi tiêu, tổng sát thương 3,6) thay vì 1 loạt 1,2; Lướt Chẻ Đôi vẫn 1 loạt (June, K-251231-636).
 - Chạy đợt 5 (cuối) bộ ca kiểm tra nghề Sát Thủ (18 ca còn lại, bản 6a69454c; cộng bốn đợt trước và lượt chạy lại là 183/183): 15 đạt (6 còn phần người chốt), 3 lỗi: hạ quái bằng Sát Thủ vẫn ra hạt xanh lá chung chứ chưa có đom đóm tím (BUG-K617-01), còn 3 chỗ hình tạm khi sắp phát hành (BUG-K617-02), và bài kiểm tra âm thanh cũ `audioStories` đỏ vì chưa tính nghề thứ 4 (BUG-K617-03); khoá Balo giữa ván nhóm, tàng hình thấy mờ 0,5 ở máy khách, 3 loại máy cũ và bản đo cân bằng 15 lượt đều đạt (Anna, K-251231-617)
 - Đo cân bằng nghề Sát Thủ bằng 45 lượt chơi thật (3 vũ khí × 5 vùng × 3 hạt giống, bản 50e5eb45) và đo lại Pháp sư, Xạ thủ để so: không lượt nào kẹt, bé ngã tối đa 5 lần, thời gian qua màn trung vị chỉ lệch +3 % so với hai nghề kia; nhưng dao và phi tiêu mạnh hơn Pháp sư (dps +14 %, đòn thường dao gấp 2,4 đến 2,8 lần) còn vuốt quá yếu (chậm hơn 42 %, ngã 15 lần), kèm đề xuất số mới cho các mục tạm (`Docs/qa/K610-SAT-THU-BALANCE.md`).
