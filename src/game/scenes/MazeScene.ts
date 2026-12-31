@@ -87,6 +87,9 @@ export interface MazeSceneData {
 }
 
 const AUTOSAVE_MS = 30_000;
+/** Hình của bạn tải hỏng (K-867 L1): hỏi lại tối đa 2 lần, cách nhau 3 s. */
+const ART_RETRIES = 2;
+const ART_RETRY_MS = 3000;
 
 /** Lý do nút Giúp không được (host trả `helpNo`) → biểu tượng ngắn. */
 const HELP_NO: Record<string, string> = { giver_down: '💤', cooldown: '⏳', no_target: '🔍', out_of_range: '🔍', full_hp: '❤️', bad_target: '🔍' };
@@ -232,6 +235,7 @@ export class MazeScene extends Phaser.Scene {
     this.lastSaveAt = 0;
     this.wlog = null;
     this.askedArt.clear();
+    this.artFails.clear();
     this.trace = null; // scene dùng lại giữa các màn (`__mca.load`): trace cũ không ghi sang World mới
     this.logSummed = false;
     this.lastPerfLogAt = 0;
@@ -725,29 +729,52 @@ export class MazeScene extends Phaser.Scene {
     infoCard.open(target(best));
   }
 
-  /** K-401 / K-831: hình nghề của bạn chưa nạp (vào giữa ván, đang chờ chỗ) → nạp bù rồi dựng lại bạn đúng nghề. Mỗi hình hỏi một lần mỗi màn; không trả hình nào giữa ván. */
+  /** K-401 / K-831: hình nghề của bạn chưa nạp (vào giữa ván, đang chờ chỗ) → nạp bù rồi dựng lại bạn đúng nghề. Tải hỏng thì hỏi lại tối đa 2 lần, cách nhau 3 s. Gồm hình pet của bạn; không trả hình nào giữa ván. */
   private loadMateArt() {
     const { info, session } = this.party!;
     const want: string[] = [];
-    for (const p of [...info.profiles, ...session.room.members.map((m) => m.hero)]) {
-      const k = p && `${p.cls}_${p.g}`;
-      if (!k || this.askedArt.has(k) || this.textures.exists(k) || this.textures.exists(`${k}-0`)) continue;
+    const pets = this.world.pets.map((p) => p.kind);
+    for (const k of [...[...info.profiles, ...session.room.members.map((m) => m.hero)].map((p) => p && `${p.cls}_${p.g}`), ...pets.map((p) => `pet_${p}`)]) {
+      if (!k || this.askedArt.has(k) || this.hasArt(k)) continue;
       this.askedArt.add(k);
       want.push(k);
     }
     if (!want.length) return;
-    queueHeroAtlases(this, want, info.start.seats.map((b) => b.pet), true);
+    queueHeroAtlases(this, want, pets, true);
     this.load.once('complete', () => {
+      for (const k of want) {
+        if (this.hasArt(k)) continue;
+        const n = (this.artFails.get(k) ?? 0) + 1;
+        this.artFails.set(k, n);
+        if (n <= ART_RETRIES) this.time.delayedCall(ART_RETRY_MS, () => this.askedArt.delete(k));
+      }
       createAnimations(this);
       this.world.heroes.forEach((h, i) => {
         const p = info.profiles[i];
-        if (i === this.mySeat || !this.heroViews[i] || !p || !want.includes(`${p.cls}_${p.g}`)) return;
+        if (i === this.mySeat || !this.heroViews[i] || !p || !want.includes(`${p.cls}_${p.g}`) || !this.hasArt(`${p.cls}_${p.g}`)) return;
         this.heroViews[i]!.destroy();
         this.heroViews[i] = this.mkHeroView!(h);
         this.camSeat = -1; // buộc camera bám lại hình mới
       });
     });
     if (!this.load.isLoading()) this.load.start();
+  }
+
+  private hasArt(k: string) {
+    return this.textures.exists(k) || this.textures.exists(`${k}-0`);
+  }
+
+  /** Pet của các bạn, cả bạn vào giữa ván (dựng khi hình đã nạp — xem loadMateArt). */
+  private syncOtherPets(alpha: number, now: number) {
+    for (const p of this.world.pets) {
+      if (p === this.localPet) continue;
+      let v = this.otherPetViews.get(p.ownerSeat);
+      if (!v) {
+        if (!this.hasArt(`pet_${p.kind}`)) continue;
+        this.otherPetViews.set(p.ownerSeat, (v = new PetView(this, p)));
+      }
+      v.update(p, alpha, now);
+    }
   }
 
   /** Đồng bộ hình ảnh với World (chuẩn hoặc phản chiếu). `alpha` nội suy giữa hai bước sim (client: 1, vì vị trí đã nội suy sẵn). */
@@ -787,10 +814,7 @@ export class MazeScene extends Phaser.Scene {
         far.lvText.setVisible(false);
       }
     if (this.localPet && this.petView) this.petView.update(this.localPet, alpha, now);
-    for (const [seat, v] of this.otherPetViews) {
-      const p = this.world.pets.find((x) => x.ownerSeat === seat);
-      if (p) v.update(p, alpha, now);
-    }
+    this.syncOtherPets(alpha, now);
     if (this.petView && t0 - this.petCheckAt >= 400) (this.petCheckAt = t0, this.syncPetStage());
     const boss = this.world.boss;
     if (boss && this.bossView) this.bossView.update(boss, alpha, now, this.world.vision.isVisible(boss.pos.x, boss.pos.y));
@@ -843,6 +867,8 @@ export class MazeScene extends Phaser.Scene {
 
   private camSeat = -1;
   private askedArt = new Set<string>();
+  /** Số lần tải hỏng từng hình (L1): hỏi lại tối đa ART_RETRIES lần. */
+  private artFails = new Map<string, number>();
   /** Chỗ mà camera đang bám (test/giao diện). */
   get cameraSeat() {
     return this.camSeat < 0 ? this.mySeat : this.camSeat;

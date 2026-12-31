@@ -222,7 +222,7 @@ export class HudScene extends Phaser.Scene {
   private gaugeBox: { x: number; y: number; w: number; h: number } | null = null;
   private gaugeLabel = '';
   private partyDots: Phaser.GameObjects.Arc[] = [];
-  private partyPics: Phaser.GameObjects.Image[] = [];
+  private partyPics: (Phaser.GameObjects.Image | null)[] = [];
   private teamPics: (Phaser.GameObjects.Image | null)[] = [];
   /** Chiều cao thanh bạn (đơn vị HUD); 0 khi chơi một mình → bố cục y hệt cũ. */
   private stripH = 0;
@@ -663,10 +663,8 @@ export class HudScene extends Phaser.Scene {
       g.lineStyle((down ? 3 : 2) * u, col, (wait || gone ? 0.35 : 0.9) * pulse).strokeRoundedRect(c.x, c.y, c.w, c.h, 8 * u);
       const src = prof ? this.portraitSrc(prof.cls, prof.g) : null;
       const dim = wait ? 0.35 : gone ? 0.4 : 1;
-      if (src) {
-        const pic = (t.pic[i] ??= this.add.image(0, 0, src.key, src.frame));
-        this.fitPortrait(pic.setVisible(true), src.head, c.w - 12 * u).setPosition(c.x + c.w / 2, c.y + c.w / 2 - 3 * u).setAlpha(dim);
-      }
+      const pic = (t.pic[i] = this.seatPortrait(t.pic[i], src, c.w - 12 * u));
+      pic?.setVisible(true).setPosition(c.x + c.w / 2, c.y + c.w / 2 - 3 * u).setAlpha(dim);
       t.glyph[i]!.setText(prof?.cls === 'alchemist' ? '' : (CLASS_GLYPH[prof?.cls ?? ''] ?? '')).setPosition(c.x + c.w - 8 * u, c.y + 8 * u).setFontSize(12 * u).setAlpha(dim);
       t.flag[i]!.setText(wait ? '⏳' : gone ? '📡' : down ? '💤' : '').setPosition(c.x + c.w / 2, c.y + c.h / 2 - 3 * u).setFontSize(22 * u);
       if (!o) continue;
@@ -726,8 +724,8 @@ export class HudScene extends Phaser.Scene {
         const prof = this.maze.party!.info.profiles[seat];
         // IN-05: chân dung nghề (không còn 🛡/🔮); chưa có atlas thì giữ glyph cũ.
         const src = prof ? this.portraitSrc(prof.cls, prof.g) : null;
-        if (src) {
-          const pic = (this.teamPics[i] ??= this.fitPortrait(this.add.image(0, 0, src.key, src.frame), src.head, 24));
+        const pic = (this.teamPics[i] = this.seatPortrait(this.teamPics[i], src, 24));
+        if (pic) {
           pic.setPosition(x + 17, y0 + 14).setAlpha(o.removed ? 0.4 : 1);
           t.glyph[i]!.setText('');
         } else t.glyph[i]!.setText(CLASS_GLYPH[prof?.cls ?? ''] ?? '🙂').setPosition(x + 17, y0 + 15).setAlpha(o.removed ? 0.4 : 1);
@@ -1082,6 +1080,13 @@ export class HudScene extends Phaser.Scene {
     this.touchUi.setOptions({ size: st.touchSize ?? 'M', opacity: st.touchOpacity ?? 0.85, lefty: !!st.touchLefty, haptics: st.haptics ?? true });
   }
 
+  /** Chân dung theo đúng bé đang ngồi ghế (K-867): đổi nghề / giới → bỏ ảnh cũ, tạo lại (khung cắt đầu Sát Thủ dính trên ảnh, setTexture không đủ). */
+  private seatPortrait(old: Phaser.GameObjects.Image | null | undefined, src: { key: string; frame: string; head: boolean } | null, size: number): Phaser.GameObjects.Image | null {
+    if (old && src && old.texture.key === src.key && old.frame.name === src.frame) return old;
+    old?.destroy();
+    return src ? this.fitPortrait(this.add.image(0, 0, src.key, src.frame), src.head, size) : null;
+  }
+
   /** Chân dung nghề: atlas icons_portraits; Sát Thủ chưa có khung ở đó → đầu lấy từ atlas Dom `assassin_<m|f>` (cùng cách Icon của UI, K-596). */
   private portraitSrc(cls: string, g: string): { key: string; frame: string; head: boolean } | null {
     const p = frameSource(this, 'icons_portraits', portraitFrame(cls, g));
@@ -1182,16 +1187,16 @@ export class HudScene extends Phaser.Scene {
       const others = w.heroes.filter((o) => o !== h);
       others.forEach((o, i) => {
         const prof = this.maze.party!.info.profiles[o.seat];
-        const d = (this.partyDots[i] ??= this.add.circle(0, 0, Math.max(5, m.scale * 1.5), CLASS_COLORS[prof?.cls ?? ''] ?? SEAT_COLORS[o.seat % 3]!).setStrokeStyle(2, 0xffffff));
+        const col = CLASS_COLORS[prof?.cls ?? ''] ?? SEAT_COLORS[o.seat % 3]!;
+        const d = (this.partyDots[i] ??= this.add.circle(0, 0, Math.max(5, m.scale * 1.5), col).setStrokeStyle(2, 0xffffff));
+        if (d.fillColor !== col) d.setFillStyle(col); // bé khác ngồi ghế này → đổi màu nghề
         const px = m.img.x + (o.pos.x / 64) * m.scale;
         const py = m.img.y + (o.pos.y / 64) * m.scale;
         d.setPosition(px, py).setVisible(!o.removed);
         // IN-05: chân dung nghề đè lên chấm màu nghề (IN-06).
         const src = prof ? frameSource(this, 'icons_portraits', portraitFrame(prof.cls, prof.g)) : null;
-        if (src) {
-          const pic = (this.partyPics[i] ??= this.add.image(0, 0, src.key, src.frame).setDisplaySize(d.radius * 1.8, d.radius * 1.8));
-          pic.setPosition(px, py).setVisible(!o.removed);
-        }
+        const pic = (this.partyPics[i] = this.seatPortrait(this.partyPics[i], src && { ...src, head: false }, d.radius * 1.8));
+        pic?.setPosition(px, py).setVisible(!o.removed);
       });
     }
     const v = w.vision;
