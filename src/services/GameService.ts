@@ -10,12 +10,15 @@ export type { CommandOutcome };
 export type ServiceEvent =
   | { type: 'domain'; charId: string; event: DomainEvent }
   | { type: 'save.restored'; reason: string }
-  | { type: 'save.error'; message: string };
+  | { type: 'save.error'; message: string }
+  | { type: 'save.newer' };
 
 /** Lệnh gửi từ giao diện: requestId do client sinh (newRequestId) để gửi lại an toàn. */
 export type CommandInput = BaseCommand & Record<string, unknown>;
 
 export interface GameService {
+  /** Dữ liệu trên máy mới hơn app: không lưu xuống máy, không đồng bộ (PD-761). */
+  readonly newerData?: boolean;
   /** Khởi tạo: mở DB, kiểm toàn vẹn, khôi phục backup nếu cần. */
   init(): Promise<void>;
   listCharacters(): Promise<CharacterRecord[]>;

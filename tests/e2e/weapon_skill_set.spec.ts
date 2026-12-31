@@ -13,9 +13,10 @@ test('đổi Kiếm ↔ Búa: bộ chiêu đổi, ô chọn giữ nguyên', asyn
   const errs: string[] = [];
   page.on('pageerror', (e) => errs.push(String(e)));
   await newGameByKeyboard(page, 'Bo');
+  // Ca này đo bộ chiêu theo vũ khí bé tự chọn nên tắt Tự mặc đồ: bật thì rời ván game thay món mạnh hơn (đúng yêu cầu EQ-AUTO-04, AUTOEQ-TOTAL), đè lên búa đang thử.
   const ids = await app<{ sword: string; hammer: string; id: string }>(
     page,
-    `app.updateSettings({ cheats: true }); await app.runCheat('level 50'); const id = app.store.get().charId;
+    `app.updateSettings({ cheats: true, autoEquip: false }); await app.runCheat('level 50'); const id = app.store.get().charId;
      const find = (t) => [...app.content.itemTemplates.values()].find((x) => x.weaponType === t && x.minLevel <= 1 && !x.craftOnly).id;
      const r = await app.service.dispatch({ type: 'dev.grant', charId: id, requestId: crypto.randomUUID(), items: [{ templateId: find('sword'), level: 1, rarity: 'rare' }, { templateId: find('hammer'), level: 1, rarity: 'rare' }] });
      return { id, sword: r.value.itemIds[0], hammer: r.value.itemIds[1] };`,

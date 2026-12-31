@@ -1013,7 +1013,7 @@ export class World {
     // Lệnh Giúp (cạnh lên) — chỉ có nghĩa trong đội.
     if (input.help && this.partyN > 1) this.applyHelp(h, input.help.target, input.help.healPct);
     // Đang giữ nút cứu cạnh một bạn ngã → không đánh/dùng kỹ năng trong lúc đó (vẫn đi được).
-    const reviving = input.revive && this.partyN > 1 ? this.channelRevive(h) : false;
+    const reviving = (input.revive || input.reviveWait) && this.partyN > 1 ? this.channelRevive(h, !input.revive) : false;
     if (input.attack && !reviving) h.attackBufferedAt = now;
     const sw = this.swing(h);
 
@@ -2421,9 +2421,16 @@ export class World {
   }
 
   /** `h` giữ nút cứu: ghi nhận cho bạn ngã gần nhất (tiến độ cộng ở `updateDowned`). Trả true nếu đang cứu ai đó. */
-  private channelRevive(h: Hero): boolean {
+  private channelRevive(h: Hero, wait: boolean): boolean {
     const t = this.reviveTargetFor(h);
     if (!t) return false;
+    // `wait`: chỉ giữ chỗ cho đúng người đang đỡ dở; có bạn khác đỡ thật ở bước này thì tiến độ của bạn đó vẫn chạy.
+    if (wait) {
+      if (t.reviveBy !== h.seat || t.reviveMs === 0) return false;
+      if (t.reviveSeenTick !== this.tick) t.reviveSeenTick = t.reviveWaitTick = this.tick;
+      return true;
+    }
+    t.reviveWaitTick = -1;
     t.reviveBy = h.seat;
     t.reviveSeenTick = this.tick;
     return true;
@@ -2479,7 +2486,9 @@ export class World {
     for (const h of this.heroes) {
       if (h.state !== 'down' || h.removed) continue;
       const rescuer = h.reviveSeenTick === this.tick && h.reviveBy >= 0 ? this.heroes[h.reviveBy] : undefined;
-      if (rescuer && this.isUp(rescuer)) {
+      if (rescuer && this.isUp(rescuer) && h.reviveWaitTick === this.tick) {
+        // gói phím của người đỡ đang trễ: đứng tiến độ
+      } else if (rescuer && this.isUp(rescuer)) {
         if (h.reviveMs === 0) this.emit({ type: 'reviveStart', seat: h.seat, by: rescuer.seat });
         h.reviveMs += dt;
         if (h.reviveMs >= this.scale.reviveChannelMs) {

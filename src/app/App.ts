@@ -9,6 +9,7 @@ import { nameProblem, type NewCharacterInput } from '@/domain/character/characte
 import { LocalPinVault, type PinVault } from './accountPin';
 import { LocalAccountStore, idFlowOn, type AccountStore } from './accountId';
 import { HttpAccountApi, SyncedAccountStore, resolveAccountBase } from './accountServer';
+import { updateActions } from './swUpdate';
 import { accountSummary, type AccountSummary } from '@/domain/character/account';
 import { CLASS_KIT_LIVE } from '@/domain/character/classKit';
 import type { RewardResult, RewardSource } from '@/domain/commands/rewardCommands';
@@ -100,6 +101,8 @@ export interface AppState {
   charId: string | null;
   levelId: string | null;
   toasts: Toast[];
+  /** Đang chơi mà không được lưu xuống máy (K-838): hiện nút 🔄 đứng suốt. */
+  unsaved: boolean;
   summary: RunSummary | null;
   error: string | null;
   /** Tăng sau mỗi lệnh thành công — UI đọc lại view của nhân vật. */
@@ -209,7 +212,16 @@ export class App {
         return (await this.service.importCharacter(JSON.stringify(save))).id;
       },
       refresh: () => this.refreshCharacters(),
-    }, { get: (k) => localStorage.getItem(k), set: (k, v) => localStorage.setItem(k, v) }, (charId) => this.onKicked(charId));
+      frozen: () => !!this.service.newerData,
+    }, { get: (k) => localStorage.getItem(k), set: (k, v) => localStorage.setItem(k, v) }, (charId) => this.onKicked(charId), () => this.onNewer());
+  }
+  private newerAt = 0;
+  /** Bản lưu (trên máy chủ hoặc trên máy) của bản game mới hơn (PD-761, 774, 775): icon 🔄 và hỏi bản mới bằng đường cập nhật sẵn có; gộp các lần gọi dồn. */
+  private onNewer() {
+    if (Date.now() - this.newerAt < 10_000) return;
+    this.newerAt = Date.now();
+    this.toast('🔄', 'warn');
+    void updateActions.check();
   }
   /** Máy khác vừa đăng nhập cùng ID (một phiên mỗi ID): báo bằng icon; đang ở menu làng của nhân vật đó thì về màn chọn người chơi, nhập lại ID mới vào được. */
   private onKicked(charId: string) {
@@ -274,6 +286,7 @@ export class App {
       charId: null,
       levelId: null,
       toasts: [],
+      unsaved: false,
       setWarn: null,
       packReveal: null,
       summary: null,
@@ -333,6 +346,7 @@ export class App {
       }
       if (e.type === 'save.restored') this.toast('Dữ liệu lỗi đã được khôi phục từ bản sao lưu.', 'warn');
       if (e.type === 'save.error') this.store.set({ error: e.message });
+      if (e.type === 'save.newer') (this.store.set({ unsaved: true }), this.onNewer());
       if (e.type === 'domain' && e.event.type === 'character.levelUp') {
         const to = Number(e.event['to']);
         this.toast(`Lên cấp ${to}!`, 'level');
@@ -531,6 +545,7 @@ export class App {
   }
   /** Chọn người chơi ở sảnh: kéo bản mới hơn của đúng ID đó về trước khi mở (tối đa 3 giây, offline bỏ qua). */
   private async pullFor(charId: string) {
+    if (this.service.newerData) return this.onNewer(); // chọn nhân vật: nhắc 🔄 lại
     if (this.store.get().screen !== 'title' || !(this.accounts instanceof SyncedAccountStore)) return;
     await Promise.race([this.accounts.sync(charId, this.canApplySync), new Promise((ok) => setTimeout(ok, 3000))]);
   }
@@ -567,7 +582,9 @@ export class App {
 
   /** Xóa người chơi và toàn bộ tiến độ (sao lưu trước khi xóa để còn đường lui). */
   async deleteAccount(charId: string) {
-    await this.service.backupNow().catch(() => {});
+    await this.service.backupNow().catch(() => {}); // cũng là lần kiểm: tab khác vừa nâng dữ liệu thì kho đóng băng ở đây
+    // Dữ liệu trên máy mới hơn app: xoá không lưu được, mà ID / PIN thì mất thật → không làm.
+    if (this.service.newerData) return this.onNewer();
     await this.service.deleteCharacter(charId);
     await this.pins.clear(charId);
     await this.accounts.clear(charId);
