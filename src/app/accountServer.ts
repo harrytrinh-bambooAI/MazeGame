@@ -247,6 +247,11 @@ export class SyncedAccountStore implements AccountStore {
       const wasKicked = !!this.readMap<boolean>(KICKED_KEY)[id];
       const had = this.token(id);
       const takeOver = login || !had; // chưa có token (đăng nhập lúc offline…) thì nhận phiên như một lần đăng nhập; đã bị đá thì đã dừng ở trên
+      // Đọc trước khi nhận phiên: app này không đọc được bản máy chủ thì không đá máy đang chơi, giữ cờ «bị đá» để cập nhật xong còn theo K-389.
+      if (takeOver && !had && isNewer((await this.api.get(id)).save)) {
+        this.onNewer();
+        return 'newer';
+      }
       const r = await this.api.get(id, { token: had || undefined, login: takeOver });
       if (takeOver) this.setKicked(id, false);
       this.saveToken(id, r.token);

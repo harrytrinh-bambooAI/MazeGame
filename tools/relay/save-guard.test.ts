@@ -2,7 +2,7 @@
 // Máy chủ thật (lõi accounts.mjs, kho bộ nhớ) chạy trong tiến trình; máy khách thật (SyncedAccountStore).
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LocalAccountStore } from '../../src/app/accountId';
 import { HttpAccountApi, SyncedAccountStore } from '../../src/app/accountServer';
 import { SAVE_VERSION } from '../../src/domain/records';
@@ -62,30 +62,32 @@ describe('máy chủ: phiên bản bản lưu', () => {
 const NEW = SAVE_VERSION + 1;
 
 /** Một máy: bản cục bộ + SyncedAccountStore thật. `writes` = định dạng máy này ghi; đọc bản cao hơn app thì ném như characterBundle. */
-function device(writes: number) {
+function device(writes: number, mod: { SyncedAccountStore: typeof SyncedAccountStore; HttpAccountApi: typeof HttpAccountApi } = { SyncedAccountStore, HttpAccountApi }, from?: { kv: { get(k: string): string | null; set(k: string, v: string): void }; data: Map<string, { save: object; updatedAt: number }> }) {
   const m = new Map<string, string>();
-  const kv = { get: (k: string) => m.get(k) ?? null, set: (k: string, v: string) => void m.set(k, v) };
+  const kv = from?.kv ?? { get: (k: string) => m.get(k) ?? null, set: (k: string, v: string) => void m.set(k, v) };
   const local = new LocalAccountStore(kv);
   const calls: string[] = [];
-  const api = new HttpAccountApi(base, (url, init) => {
+  const api = new mod.HttpAccountApi(base, (url, init) => {
     calls.push(`${init?.method ?? 'GET'}${String(url).includes('login=1') ? ' login' : ''}`);
     return fetch(url, init);
   });
   const d = {
     local,
     calls,
+    kv,
     newer: 0,
     frozen: false,
     exported: 0,
     imported: 0,
-    data: new Map<string, { save: object; updatedAt: number }>(),
+    // `from` = cùng máy sau khi cập nhật app: giữ kho, bản lưu (lên định dạng mới).
+    data: new Map<string, { save: object; updatedAt: number }>([...(from?.data ?? [])].map(([k, v]) => [k, { ...v, save: { ...v.save, saveVersion: writes } }])),
     play(mark: string, level: number, charId = 'c1') {
       d.data.set(charId, { save: save(writes, mark, level), updatedAt: (d.data.get(charId)?.updatedAt ?? 0) + Date.now() });
     },
     mark: (charId = 'c1') => (d.data.get(charId)!.save as { mark: string }).mark,
     store: null as unknown as SyncedAccountStore,
   };
-  d.store = new SyncedAccountStore(
+  d.store = new mod.SyncedAccountStore(
     local,
     api,
     {
@@ -124,9 +126,9 @@ describe('máy chủ giữ bản định dạng mới hơn app (S98-26)', () => 
     const b = device(SAVE_VERSION);
     b.play('cu', 3);
     const id = (await b.store.ensure('c1', 'Kem'))!;
-    const { a } = await newerAccount(id);
-    await b.store.login(id); // token cũ của B: lần đầu bị đá (409), như hiện nay
-    await b.store.login(id);
+    // Máy chủ giữ bản mới hơn mà phiên vẫn là của B (B bị đá thì đi đường nhập ID, ca AC-BL-2 / L1).
+    const token = (JSON.parse(b.kv.get('mca.acc.token')!) as Record<string, string>)[id]!;
+    expect((await new HttpAccountApi(base).put(id, save(NEW, 'nghe-moi', 10), Date.now() + 1000, token)).saved).toBe(true);
     b.calls.length = 0;
     b.newer = 0;
     expect(await b.store.sync('c1')).toBe('newer');
@@ -137,9 +139,7 @@ describe('máy chủ giữ bản định dạng mới hơn app (S98-26)', () => 
     expect(b.newer).toBe(3);
     expect(b.imported).toBe(0);
     expect(b.mark()).toBe('cu-vuot-cap');
-    await a.store.login(id);
-    await a.store.login(id);
-    expect(a.mark()).toBe('nghe-moi');
+    expect(((await new HttpAccountApi(base).get(id)).save as { mark: string }).mark).toBe('nghe-moi');
   });
 
   it('AC-BL-2 · nhập ID trên bàn phím: vào được bằng bản trên máy (kể cả máy từng bị đá)', async () => {
@@ -150,7 +150,7 @@ describe('máy chủ giữ bản định dạng mới hơn app (S98-26)', () => 
     await b.store.login(id);
     expect(await b.store.needsLogin('c1')).toBe(true);
     expect(await b.store.login(id)).toEqual({ ok: true, charId: 'c1' });
-    expect(await b.store.needsLogin('c1')).toBe(false);
+    expect(await b.store.needsLogin('c1')).toBe(true); // giữ cờ «bị đá»: cập nhật xong nhập ID thì NHẬN bản máy chủ (K-389)
     expect(b.mark()).toBe('cu');
   });
 
@@ -224,5 +224,30 @@ describe('dữ liệu trên máy mới hơn app (K-251231-825): không gửi, kh
     expect(await b.store.login(other)).toMatchObject({ ok: false, newer: true });
     expect(b.calls).toEqual([]);
     expect([b.exported, b.imported]).toEqual([0, 0]);
+  });
+});
+
+describe('K-834 L1 · máy bản cũ từng bị đá nhập lại ID', () => {
+  it('không đá máy đang chơi; cập nhật xong nhận bản máy chủ, không đẩy bản cũ đè', async () => {
+    vi.resetModules();
+    vi.doMock('@/domain/records', async (o) => ({ ...(await o<object>()), SAVE_VERSION: NEW }));
+    const next = await import('../../src/app/accountServer'); // cùng mã, app bản kế tiếp
+    vi.doUnmock('@/domain/records');
+    const old = device(SAVE_VERSION);
+    old.play('cu', 3);
+    const id = (await old.store.ensure('c1', 'Kem'))!;
+    const nw = device(NEW, next);
+    expect((await nw.store.login(id)).ok).toBe(true);
+    nw.play('nghe-moi', 10);
+    expect(await nw.store.sync('c1')).toBe('pushed');
+    old.play('cu-choi-ngoai-mang', 11);
+    expect(await old.store.sync('c1')).toBe('kicked');
+    expect(await old.store.login(id)).toEqual({ ok: true, charId: 'c1' });
+    expect(await nw.store.sync('c1')).toBe('same'); // máy đang chơi còn nguyên phiên
+    const up = device(NEW, next, old);
+    expect(await up.store.sync('c1')).toBe('kicked');
+    expect((await up.store.login(id)).ok).toBe(true);
+    expect(up.mark()).toBe('nghe-moi');
+    expect(((await new HttpAccountApi(base).get(id)).save as { mark: string }).mark).toBe('nghe-moi');
   });
 });
