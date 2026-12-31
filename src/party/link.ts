@@ -187,7 +187,8 @@ export class HostLink implements LinkCommon {
     } else if (d.k === 'helpUse') {
       r.help = d.t === undefined ? {} : { target: d.t };
     } else if (d.k === 'potion') {
-      this.drink(r.seat, d.m === 1);
+      if (d.m === 2) this.world?.heroes[r.seat] && this.world.useBoots(this.world.heroes[r.seat]!, this.info.profiles[r.seat]?.cls ?? '');
+      else this.drink(r.seat, d.m === 1);
     } else if (d.k === 'need') {
       this.sendFull(r.lobbySeat);
     }
@@ -792,6 +793,11 @@ export class ClientLink implements LinkCommon {
   /** Đã uống bình của mình: báo host hồi máu (client đã tự trừ bình). */
   potion(mana = false) {
     this.session.sendApp(mana ? { k: 'potion', m: 1 } : { k: 'potion' }, this.info.party[this.hostSeatIndex()] ?? 0);
+  }
+
+  /** K-746: đã trừ Giày Gió của mình → báo host tăng tốc (khách biết qua ảnh `wb`). */
+  useBoots() {
+    this.session.sendApp({ k: 'potion', m: 2 }, this.info.party[this.hostSeatIndex()] ?? 0);
   }
 
   /** Nút Giúp: host kiểm; kết quả tới bằng sự kiện helpOk/helpNo. */

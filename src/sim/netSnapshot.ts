@@ -218,6 +218,8 @@ function heroRec(h: Hero, time: number): Rec {
     cp: [qi(h.checkpoint.x), qi(h.checkpoint.y)],
     // K-393: hạn vật bổ trợ theo thứ tự BUFF_IDS — chỉ khi cờ `buffDrops` (cờ tắt: bản ghi y như cũ).
     ...(h.buffLive ? { bf: BUFF_IDS.map((id) => q2(h.buffUntil[id] ?? 0)) } : {}),
+    // K-746 Giày Gió = [hạn, %, trần tốc]. Gửi cả khi chưa dùng: máy khách biết chủ phòng hiểu món này rồi mới trừ. Máy cũ bỏ qua khoá lạ.
+    ...(h.buffLive ? { wb: h.boots ? [q2(h.boots.until), Math.round(h.boots.amt * 100), Math.round(h.boots.cap)] : [0, 0, 0] } : {}),
     // S96-13: Sát Thủ — hạn ẩn thân + hạn Màn Đêm; CHỈ khi còn hạn (> time; K-590 L3, nghề cũ: bản ghi y như 0.9.5). Hết hạn gửi [0,0] một lần (xem build).
     ...(h.stealthUntil > time || h.veilUntil > time ? { st: [q2(h.stealthUntil), q2(h.veilUntil)] } : {}),
     // K-602 (TECH §8.2): hạn bóng Bóng Đánh Theo, CHỈ khi còn hạn; hết hạn gửi 0 một lần (xem build). Máy cũ bỏ qua khoá lạ.
@@ -664,6 +666,10 @@ export class NetMirror {
       if (Array.isArray(ra['ab'])) {
         const ab = ra['ab'] as unknown[];
         hero.alchBuff = AB_KINDS.flatMap((kind, i) => (num(ab[i]) > 0 ? [{ src: `net:${kind}`, kind, amt: kind === 'speed' ? Math.max(0, Math.min(ALCH_BUFF_CAP, num(ab[3]) / 100)) : 0, until: num(ab[i]) }] : []));
+      }
+      if (Array.isArray(ra['wb'])) {
+        const wb = ra['wb'] as unknown[];
+        hero.boots = { until: num(wb[0]), amt: Math.max(0, Math.min(1, num(wb[1]) / 100)), cap: Math.max(0, num(wb[2])) };
       }
       if (Array.isArray(ra['bf'])) {
         const bf = ra['bf'] as unknown[];

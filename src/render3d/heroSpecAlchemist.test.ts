@@ -10,6 +10,12 @@ describe('render3d heroSpec Dược Sĩ', () => {
     expect(spec.parts['weapon']!.prims.length).toBeGreaterThan(0);
     for (const part of Object.values(spec.parts)) for (const p of part.prims) expect(Number.isFinite(p.color)).toBe(true);
   });
+  it('K-732: giáp than chì + neon hồng #FF4F9A như nhân vật 2D; không khối nào dùng vật liệu phát sáng chung (cháy thành trắng)', () => {
+    const prims = Object.values(heroSpec('alchemist', 'flask', false).parts).flatMap((p) => p.prims);
+    expect(prims.filter((p) => p.glow)).toEqual([]);
+    expect(prims.filter((p) => p.color === 0xff4f9a).length).toBeGreaterThanOrEqual(5);
+    expect(prims.filter((p) => Math.min(p.color >> 16, (p.color >> 8) & 255, p.color & 255) > 0xc0).map((p) => p.color.toString(16))).toEqual([]); // hết mảng trắng
+  });
   it('mọi nghề có trong dữ liệu đều dựng được mô hình 3D (không nghề nào undefined)', () => {
     for (const c of getContent().classes.values()) expect(() => heroSpec(c.id as never, c.starterWeapon, false)).not.toThrow();
   });
