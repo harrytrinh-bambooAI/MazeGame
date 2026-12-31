@@ -1,0 +1,377 @@
+{
+  "_note": "Câu chữ màn bản đồ to (Docs/product/MAP-GUIDE-TEXT.md v1.02, US-098). Câu ≤ 10 từ, tên mục Chú ý ≤ 3 từ. {key} = tên chìa của vùng, {region} = id vùng, {name}/{n} điền lúc dựng màn. Hình Chú ý: MAP-FULL-098 mục 11 (khung note_* chờ gộp art/098-map).",
+  "foes": {
+    "moss_wolf": "Nó khựng lại là sắp lao. Né sang bên!",
+    "leaf_beetle": "Đi chéo né đạn, rồi chạy lại đánh.",
+    "leaf_pangolin": "Vòng ra sau lưng nó rồi đánh.",
+    "golem_dam": "Thấy vòng cam thì chạy ra, rồi đánh.",
+    "tinh_the": "Nó bắn ba mảnh. Chạy hẳn sang bên!",
+    "golem_khien": "Khiên làm đạn lệch. Vòng ra sau lưng!",
+    "tru_cong_huong": "Đập trụ trước, quái khác hết khiên.",
+    "golem_thach_anh": "Nửa máu nó phóng gai. Tránh ô cam!",
+    "nam_dam": "Né cú húc, rồi đánh lúc nó nghỉ.",
+    "nam_den": "Đánh nó trước kẻo quái khác hồi máu.",
+    "nam_bao_tu": "Né quả bào tử, nó vỡ thành nhiều hạt.",
+    "nam_lao": "Chạy khỏi vòng cam trước khi nó trồi lên.",
+    "linh_cot": "Lùi khỏi lưỡi cưa, đánh lúc nó nghỉ.",
+    "phao_banh_rang": "Thấy tia ngắm thì bước sang bên.",
+    "linh_khien": "Nó quay chậm. Chạy vòng ra sau lưng!",
+    "tho_van_oc": "Đánh nó trước để quái khác hết được sửa.",
+    "linh_chot_bua": "Tránh ô cam, búa cắm đất thì đánh.",
+    "long_giap": "Chạy khỏi vòng cam chỗ nó sẽ đáp.",
+    "long_phun": "Né cầu sáng, rồi chạy lại đánh.",
+    "long_vuot": "Nó nhún là né, nó dừng thì đánh.",
+    "long_khien": "Mai nó dội đạn. Vòng ra sau lưng!",
+    "xa_long": "Đánh nó trước kẻo quái khác hồi máu."
+  },
+  "roles": {
+    "melee": "Thấy vùng cam thì né, rồi đánh.",
+    "ranged": "Né đạn, rồi chạy lại gần đánh.",
+    "shield": "Có khiên trước: vòng ra sau lưng đánh.",
+    "support": "Đánh nó trước để quái khác yếu đi.",
+    "elite": "Quái mạnh: coi chừng đòn đỏ, giữ bình máu."
+  },
+  "bosses": {
+    "moss_bear": "Né vùng cam. Nửa máu, có thể có quân phụ.",
+    "crystal_crab": "Giẫm công tắc cho xe mỏ húc cua.",
+    "giant_mushroom": "Sóng bùn tới: chạy vào khe trắng!",
+    "mech_knight": "Hiệp sĩ quỳ xuống là đánh ngay!",
+    "eclipse_dragon": "Đánh gương sáng, rồng rơi thì đánh lõi."
+  },
+  "bossName": "{name} · trùm",
+  "notes": [
+    {
+      "name": "Đòn đỏ",
+      "line": "Thấy vùng đỏ là chạy ra ngay!",
+      "on": "red",
+      "frame": "icons_ui/note_red_strike"
+    },
+    {
+      "name": "Quầng sáng",
+      "line": "Quái đang sáng thì đợi rồi đánh.",
+      "on": "shield",
+      "frame": "icons_ui/note_shield_glow"
+    },
+    {
+      "name": "Cửa khóa",
+      "line": "Mở bằng {key}.",
+      "on": "door",
+      "frame": "tiles_{region}/door_locked"
+    },
+    {
+      "name": "Bẫy gai",
+      "line": "Đợi gai thụt xuống rồi đi.",
+      "on": {
+        "kinds": [
+          "spike"
+        ]
+      },
+      "frame": "tiles_{region}/spike_2",
+      "region": "forest"
+    },
+    {
+      "name": "Bẫy đá",
+      "line": "Đợi đá biến mất rồi đi.",
+      "on": {
+        "kinds": [
+          "spike"
+        ]
+      },
+      "frame": "tiles_{region}/spike_2",
+      "region": "crystal_mine"
+    },
+    {
+      "name": "Cột bùn",
+      "line": "Đợi cột bùn xẹp rồi đi.",
+      "on": {
+        "kinds": [
+          "spike"
+        ]
+      },
+      "frame": "tiles_{region}/spike_2",
+      "region": "mist_swamp"
+    },
+    {
+      "name": "Máy dập",
+      "line": "Đợi đầu dập nhấc lên rồi đi.",
+      "on": {
+        "kinds": [
+          "spike"
+        ]
+      },
+      "frame": "tiles_{region}/spike_2",
+      "region": "gear_citadel"
+    },
+    {
+      "name": "Vạch sáng",
+      "line": "Đợi vạch sáng tắt rồi đi.",
+      "on": {
+        "kinds": [
+          "spike"
+        ]
+      },
+      "frame": "tiles_{region}/spike_2",
+      "region": "sun_moon_castle"
+    },
+    {
+      "name": "Rêu tối",
+      "line": "Đi trên rêu sẽ chậm hơn.",
+      "on": {
+        "kinds": [
+          "moss"
+        ]
+      },
+      "frame": "icons_ui/note_dark_moss"
+    },
+    {
+      "name": "Ban đêm",
+      "line": "Trời tối, chỉ nhìn được gần.",
+      "on": "night",
+      "frame": "icons_ui/note_night"
+    },
+    {
+      "name": "Cửa pha lê",
+      "line": "Giẫm hết công tắc thì cửa mở.",
+      "on": {
+        "kinds": [
+          "cdoor",
+          "cswitch"
+        ]
+      },
+      "frame": "tiles_crystal_mine/crystal_door_closed"
+    },
+    {
+      "name": "Xe mỏ",
+      "line": "Gạt ray, rồi cho xe phá đá.",
+      "on": {
+        "kinds": [
+          "mcart",
+          "mswitch",
+          "mrubble"
+        ]
+      },
+      "frame": "tiles_crystal_mine/cart_0"
+    },
+    {
+      "name": "Đá rơi",
+      "line": "Thấy vòng cam thì chạy ra.",
+      "on": {
+        "hazard": "rockfall"
+      },
+      "frame": "icons_ui/note_rockfall"
+    },
+    {
+      "name": "Xe lao",
+      "line": "Đèn ray sáng thì tránh ra.",
+      "on": {
+        "hazard": "minecart"
+      },
+      "frame": "icons_ui/note_cart_rush"
+    },
+    {
+      "name": "Bãi bùn",
+      "line": "Đi qua bùn sẽ chậm hơn.",
+      "on": {
+        "kinds": [
+          "mud"
+        ]
+      },
+      "frame": "icons_ui/note_mud"
+    },
+    {
+      "name": "Sương dày",
+      "line": "Sương che mắt, bật đèn để xua.",
+      "on": {
+        "kinds": [
+          "fog",
+          "mlamp"
+        ]
+      },
+      "frame": "icons_ui/note_fog"
+    },
+    {
+      "name": "Cầu gãy",
+      "line": "Nhặt bộ phận cầu rồi tới lắp.",
+      "on": "bridge_parts",
+      "frame": "icons_ui/note_bridge_broken"
+    },
+    {
+      "name": "Cầu ánh sáng",
+      "line": "Bật đủ đèn thì cầu hiện ra.",
+      "on": "bridge_light",
+      "frame": "icons_ui/note_bridge_light"
+    },
+    {
+      "name": "Cửa van",
+      "line": "Gạt cần van để mở cửa.",
+      "on": {
+        "kinds": [
+          "vgate",
+          "vlever"
+        ]
+      },
+      "frame": "icons_ui/note_valve_gate"
+    },
+    {
+      "name": "Bùn phun",
+      "line": "Thấy bong bóng thì bước ra.",
+      "on": {
+        "hazard": "geyser"
+      },
+      "frame": "icons_ui/note_geyser"
+    },
+    {
+      "name": "Tường đổi chỗ",
+      "line": "Tường nhấp nháy là sắp đóng lại.",
+      "on": {
+        "kinds": [
+          "gwall"
+        ]
+      },
+      "frame": "icons_ui/note_shift_wall"
+    },
+    {
+      "name": "Búa đập",
+      "line": "Đèn sáng thì tránh, hoặc gạt cần.",
+      "on": {
+        "hazard": "piston"
+      },
+      "frame": "icons_ui/note_piston"
+    },
+    {
+      "name": "Băng chuyền",
+      "line": "Đi ngược băng sẽ chậm hơn.",
+      "on": {
+        "kinds": [
+          "conveyor"
+        ]
+      },
+      "frame": "tiles_gear_citadel/conveyor_0"
+    },
+    {
+      "name": "Đẩy hộp",
+      "line": "Đẩy hộp lên băng để mở cửa.",
+      "on": {
+        "kinds": [
+          "crate",
+          "bplate",
+          "bdoor"
+        ]
+      },
+      "frame": "icons_ui/note_push_crate"
+    },
+    {
+      "name": "Phòng xoay",
+      "line": "Gạt cần cho sàn xoay mở lối.",
+      "on": {
+        "kinds": [
+          "rroom",
+          "rlever"
+        ]
+      },
+      "frame": "tiles_gear_citadel/turntable"
+    },
+    {
+      "name": "Cửa Nguyệt",
+      "line": "Bấm đĩa Nhật Nguyệt để mở cửa.",
+      "on": {
+        "kinds": [
+          "pdoor",
+          "pdisk"
+        ]
+      },
+      "frame": "icons_ui/note_sunmoon_gate"
+    },
+    {
+      "name": "Gương xoay",
+      "line": "Xoay gương cho tia trúng đích.",
+      "on": {
+        "kinds": [
+          "lmirror",
+          "lgate",
+          "receptor"
+        ]
+      },
+      "frame": "icons_ui/note_mirror"
+    },
+    {
+      "name": "Tia nắng",
+      "line": "Sàn sáng lên thì tránh sang bên.",
+      "on": {
+        "hazard": "sunbeam"
+      },
+      "frame": "icons_ui/note_sunbeam"
+    },
+    {
+      "name": "Cầu trên cao",
+      "line": "Lên thang để đi qua cầu.",
+      "on": {
+        "kinds": [
+          "lstair"
+        ]
+      },
+      "frame": "icons_ui/note_high_bridge"
+    },
+    {
+      "name": "Xe tốc hành",
+      "line": "Đổi làn để tránh đá.",
+      "on": {
+        "kinds": [
+          "cartrun",
+          "cartrock"
+        ]
+      },
+      "frame": "icons_ui/note_express_cart"
+    },
+    {
+      "name": "Căn cứ",
+      "line": "Ở gần Đèn Trụ là an toàn.",
+      "on": "village",
+      "frame": "icons_ui/note_base"
+    }
+  ],
+  "gate": {
+    "title": "Mở cổng ra khỏi map",
+    "key": "Tìm {key}",
+    "door": "Mở cửa khóa",
+    "exit": "Ra lối thoát",
+    "bossExit": "Ra cổng"
+  },
+  "village": {
+    "title": "Lên đường",
+    "step": "Đi tới cổng Rừng (phía trên)"
+  },
+  "chains": {
+    "L1": "Thư tới Rừng",
+    "L2": "Thư tới Mỏ",
+    "L3": "Thư tới Đầm Lầy",
+    "L4": "Thư tới Thành Cổ",
+    "L5": "Thư tới Lâu Đài"
+  },
+  "empty": {
+    "foes": "Không có quái.",
+    "sides": "Chưa có việc phụ.",
+    "locked": "Còn {n} việc mở sau."
+  },
+  "giver": "{name} giao",
+  "lockedSteps": {
+    "MQ01-01:2": "Tới trạm đèn",
+    "MQ02-01:3": "Dọn quái, cứu người",
+    "MQ03-03:2": "Tìm sơ đồ mạch",
+    "MQ03-04:2": "Đánh quái giữ phòng",
+    "MQ03-04:3": "Xem trong máy có gì",
+    "MQ04-01:3": "Xem kỹ một điều lạ",
+    "MQ05-02:4": "Nhận bản đồ nhà dân",
+    "MQ05-04:3": "Đánh quái đang nổi nóng",
+    "MQ06-01:3": "Xem kỹ chân nấm",
+    "MQ06-03:2": "So hai thứ tìm được",
+    "MQ07-04:2": "Đánh quái canh giữ",
+    "MQ07-04:3": "Lấy bản vẽ",
+    "MQ08-01:3": "Mở kho cũ",
+    "MQ09-03:2": "Tìm manh mối trong phòng",
+    "MQ09-03:3": "Dùng điểm neo và gương",
+    "MQ09-04:2": "Dùng la bàn nghe tín hiệu",
+    "MQ10-04:2": "Đi tới cổng cuối"
+  },
+  "trialLocked": "Hạ quái thử thách"
+}

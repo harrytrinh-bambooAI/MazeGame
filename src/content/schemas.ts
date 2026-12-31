@@ -1121,3 +1121,32 @@ export const JuiceSchema = z.object({
   victory: z.object({ slowMoMs: Ms, slowMoScale: z.number().min(0.1).max(1), poseMs: Ms }),
 });
 export type JuiceConfig = z.infer<typeof JuiceSchema>;
+
+/** S98-02: câu chữ màn bản đồ to (MAP-GUIDE-TEXT v1.02). Câu lên màn ≤ 10 từ, tên mục Chú ý ≤ 3 từ. */
+const wordsAtMost = (n: number) => z.string().min(1).refine((v) => v.split(/\s+/).filter((w) => /[\p{L}\p{N}{]/u.test(w)).length <= n, `tối đa ${n} từ`);
+const GuideLine = wordsAtMost(10);
+export const MapGuideSchema = z.object({
+  foes: z.record(z.string(), GuideLine),
+  roles: z.object({ melee: GuideLine, ranged: GuideLine, shield: GuideLine, support: GuideLine, elite: GuideLine }),
+  bosses: z.record(z.string(), GuideLine),
+  bossName: z.string().includes('{name}'),
+  /** Theo đúng thứ tự bảng mục 3; `on` = lúc nào map "có thật" thứ đó. */
+  notes: z.array(
+    z.object({
+      name: wordsAtMost(3),
+      line: GuideLine,
+      frame: z.string().min(1),
+      region: z.string().optional(),
+      on: z.union([z.enum(['red', 'shield', 'door', 'night', 'bridge_parts', 'bridge_light', 'village']), z.object({ kinds: z.array(z.string()).min(1) }), z.object({ hazard: z.string() })]),
+    }),
+  ),
+  gate: z.object({ title: GuideLine, key: GuideLine, door: GuideLine, exit: GuideLine, bossExit: GuideLine }),
+  village: z.object({ title: GuideLine, step: GuideLine }),
+  chains: z.record(z.string(), GuideLine),
+  empty: z.object({ foes: GuideLine, sides: GuideLine, locked: GuideLine }),
+  giver: z.string().includes('{name}'),
+  /** Khóa `<storyId>:<số bước>`: câu thay khi bước còn khóa (mục 7). */
+  lockedSteps: z.record(z.string(), GuideLine),
+  trialLocked: GuideLine,
+});
+export type MapGuideTexts = z.infer<typeof MapGuideSchema>;

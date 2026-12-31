@@ -1562,6 +1562,11 @@ export class App {
     return id;
   }
 
+  /** Bước chuỗi Lời Nhắn của ván `levelId` (chỉ đọc) — màn bản đồ to đặt tên nhóm "Thư tới <vùng>" (AC-098M-3-10). */
+  chainRun(levelId: string): ChainRef | undefined {
+    return this.chainRuns.get(levelId);
+  }
+
   /** Nhớ bước chuỗi của ván (id màn) nếu nhiệm vụ đầu đúng là bước đó (Trung bình). */
   private trackChain(levelId: string, chain: ChainRef | null) {
     const first = decodeQuests(/\|q=([^|]*)/.exec(levelId)?.[1])[0];

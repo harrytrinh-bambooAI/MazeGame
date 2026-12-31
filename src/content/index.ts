@@ -34,6 +34,7 @@ import talentsJson from './data/talents.json';
 import talentQuestsJson from './data/talentQuests.json';
 import coopQuestsJson from './data/coopQuests.json';
 import juiceJson from './data/juice.json';
+import mapGuideJson from './data/mapGuide.json';
 import { validateEconomy } from './validateEconomy';
 import { buildWithOverrides, fetchFileOverrides, NAMES_FILE_URL, OVERRIDES_FILE_URL, readLocalOverrides, type OverrideResult } from './overrides';
 import {
@@ -67,8 +68,9 @@ import {
   StorySchema,
   NpcSchema,
   PetsSchema,
+  MapGuideSchema,
   MapSkinSchema,
-  type MapSkinDef,
+  type MapGuideTexts, type MapSkinDef,
   AlbumSchema,
   JuiceSchema,
   type ClassKitDef,
@@ -140,6 +142,8 @@ export interface RawContent {
   mapSkins?: unknown;
   album?: unknown;
   juice?: unknown;
+  /** S98-02: câu chữ màn bản đồ to; vắng = dữ liệu gốc. */
+  mapGuide?: unknown;
   /** US-090-8: chuỗi Lời Nhắn (cờ `live`); vắng = dữ liệu gốc. */
   questChains?: unknown;
   /** US-091-6/7/10: Lối Chơi, cây Trấn Phái, nhiệm vụ Thử Luyện; vắng = dữ liệu gốc. */
@@ -160,6 +164,7 @@ export interface RegionMaterials {
 }
 
 export interface Content {
+  mapGuide: MapGuideTexts;
   contentVersion: number;
   /** Mã bật chế độ kiểm thử (meta.json). */
   cheatUnlockCode: string;
@@ -369,6 +374,7 @@ export function buildContent(raw: RawContent): Content {
       }
     }
   const juice = parse('juice', JuiceSchema, raw.juice ?? juiceJson);
+  const mapGuide = parse('mapGuide', MapGuideSchema, raw.mapGuide ?? mapGuideJson);
   for (const n of npcs.values()) {
     if (n.region && !regionById.has(n.region)) errors.push(`NPC ${n.id}: vùng ${n.region} không tồn tại`);
     if (n.service !== 'none' && !n.at) errors.push(`NPC ${n.id}: thiếu ô đứng trong làng (at)`);
@@ -446,6 +452,7 @@ export function buildContent(raw: RawContent): Content {
     talentQuests,
     coopQuests,
     juice,
+    mapGuide,
     speakerRename,
   };
 }
@@ -479,6 +486,7 @@ export const RAW_CONTENT: RawContent = {
   mapSkins: mapSkinsJson,
   album: albumJson,
   juice: juiceJson,
+  mapGuide: mapGuideJson,
   questChains: questChainsJson,
   engines: enginesJson,
   skillFx: skillFxJson,
