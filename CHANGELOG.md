@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa: không còn lỗi khi vẽ số sát thương / thưởng về muộn sau khi đã qua màn; cũng không hiện mũi tên cổng của màn cũ trên màn mới (K-251231-886).
 - Sửa (Sát Thủ): quầng sáng khi tung chiêu không còn đè trắng lên hình chiêu (rõ nhất ở Lướt Liên Hoàn) (K-251231-870).
 - Cân bằng (nghề mới): Vạc Thuốc đánh xa hơn (2,5 ô) và mạnh hơn một chút; Dao, Phi Tiêu, Móng Vuốt của Sát Thủ giảm sát thương đòn thường (K-251231-874).
 - Sửa (chơi chung): bé mới vào nhận lại đúng số chỗ của bạn đã rời thì chờ ván sau yên ổn: chớp mạng không bị kéo vào ván rồi đứng im, và đội trưởng không còn thấy nút ➕ mời mãi không được.

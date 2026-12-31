@@ -1486,7 +1486,7 @@ export class MazeScene extends Phaser.Scene {
         for (const b of purifyBursts(ev.bossId)) this.fx.burst(ev.x, ev.y, b.color, b.count); // S3-b SWAMP-18: sương tím → đốm sáng
         if (!this.credited(ev.credit)) break;
         void app.bossDefeated({ bossId: ev.bossId, key: this.key(ev.spawnId), regionId: this.world.level.regionId, level: ev.level, ...(ev.difficulty ? { difficulty: ev.difficulty } : {}) }).then((r) => {
-          if (!r) return;
+          if (!r || fx.dead) return; // đã qua màn: không chỉ cổng của màn cũ lên màn mới
           if (r.pendingRegion) this.showExitGuide(r.pendingRegion);
           fx.number(ev.x, ev.y - 60, `+${r.exp} EXP`, '#9BFF3C', true);
           this.time.delayedCall(250, () => fx.number(ev.x, ev.y - 30, `+${r.gold} vàng`, '#FFD23F', true));

@@ -45,12 +45,16 @@ export class FxView {
   /** Chiêu mạnh dần theo mốc (FX-PROGRESSION-094): vòng, lớp sáng, lõi, hạt, đuôi mờ. */
   readonly prog: SkillProgView;
 
+  /** Cảnh đã đóng: chữ trong pool đã bị huỷ. Callback về muộn (thưởng lưu xong sau khi qua màn) không được vẽ nữa. */
+  dead = false;
+
   constructor(
     private scene: Phaser.Scene,
     private projectileAtlas: string | null,
     /** Giảm chuyển động (cài đặt): fx Đầm giữ hình tĩnh, không nhấp nháy. */
     private reduceMotion: () => boolean = () => false,
   ) {
+    scene.events?.once('shutdown', () => (this.dead = true)); // cảnh giả trong test không có events
     this.prog = new SkillProgView(scene, (x, y, c, n) => this.burst(x, y, c, n), reduceMotion);
     this.sparks = scene.add
       .particles(0, 0, 'ph_spark', {
@@ -136,6 +140,7 @@ export class FxView {
   }
 
   number(x: number, y: number, text: string, color: string, big = false, scale = 1) {
+    if (this.dead) return;
     let t = this.numbers.find((n) => !n.active);
     if (!t && this.numbers.length >= this.maxNumbers) {
       // Đủ số đang bay: dùng lại số cũ nhất (không bao giờ quá maxNumbers cùng lúc).
