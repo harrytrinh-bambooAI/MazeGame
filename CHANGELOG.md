@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa: cây Trấn Phái Sát Thủ và Dược Sĩ đã hiện kim cương điểm và màu nghề (trước bị trong suốt).
 - Cây Trấn Phái Dược Sĩ (thử nghiệm): xếp lại 13 nút cho cân hai bên, không dính nhau.
 - Sửa chữ (Dược Sĩ thử nghiệm): mô tả Độc Tích Lớp và Dịch Bùng Phát không ghi số lớp nữa, vì có nút Độc Chồng thì số đổi.
 - Sửa (Dược Sĩ thử nghiệm): mua nút Độc Chồng không còn làm chiêu Độc nổ yếu đi hay Vạc Bong Bóng Lớn mạnh quá mức.
