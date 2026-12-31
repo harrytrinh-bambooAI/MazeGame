@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: ảnh mẫu màn chào mới cho 0.9.8, đủ 6 nhân vật bên trái và boss hiện trọn bên phải; chờ Harry chọn một rồng lớn hay cả 5 boss, game chưa đổi (Dom, K-251231-784).
 - Tài liệu: hình cho từng lời nhắc bẫy và cửa ở màn bản đồ to 0.9.8, chỗ đặt nút "Cài app", và tia sét tầng đầu của cỗ máy Sét vẽ lại cho dễ thấy; game chưa đổi (Heather, K-251231-783, K-251231-772).
 - Tài liệu: yêu cầu cho màn bản đồ to 0.9.8: nhiệm vụ đủ từng bước bên phải, quái, lời nhắc và việc phụ bên trái; còn 2 điểm chờ chọn (bước chưa tới lượt, nút Dừng); game chưa đổi (K-251231-782).
 - Tài liệu Dược Sĩ: nói rõ chỉ độc là không nhảy khi quái chết, bong bóng bên không mang độc vẫn nảy như trước; game không đổi (K-251231-768).
