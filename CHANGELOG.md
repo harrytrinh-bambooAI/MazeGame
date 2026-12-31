@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Đổi câu mô tả chiêu ném bình sức mạnh của Dược Sĩ: «một mình thì dùng cho mình» thay cho «tự uống» (PD-705, K-251231-753).
 - Sửa: Khiên bong bóng nay dùng được trong mê cung (Balo → Vật phẩm dùng → Dùng): đỡ đòn bằng 30 % máu tối đa trong 15 giây; đang có khiên lớn hơn thì không mất món. Số khiên hết hạn không còn đứng lại trên thanh máu (K-251231-753).
 - Sửa (chơi chung qua mạng): đổi chủ phòng giữa màn, các bạn giữ nguyên sức mạnh vừa lên cấp / vừa đổi đồ (sát thương, giáp, tốc chạy, máu tối đa), không bị hồi đầy máu nhầm (K-251231-756).
 - Nội bộ: kiểm tự động dấu 💤 trên quái bằng vùng ngủ gật thật của Vạc Thuốc (K-251231-744).
