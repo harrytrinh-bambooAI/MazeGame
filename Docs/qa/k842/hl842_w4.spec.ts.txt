@@ -1,0 +1,54 @@
+// K-251231-842 W-4: chơi chung, bạn (host) dùng cỗ máy; máy khách vẽ lại và hình phải tự biến mất (≤ 3 s), cả khi giảm chuyển động.
+import { test, type Browser, type Page } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
+import { ALL_TUTORIALS, waitForMaze } from './helpers';
+const SHOTS = '/Users/harry/.claude/jobs/51cfd598/tmp/hl842-tmp/shots';
+let relay: LanServer;
+test.beforeAll(async () => { relay = await startLanServer({ port: 0, host: '127.0.0.1' }); });
+test.afterAll(async () => { await relay.close(); });
+test.setTimeout(600_000);
+const run = <T = unknown>(p: Page, body: string) => p.evaluate(`(async () => { const app = window.__mca.app; const m = window.__mca.maze(); const w = m?.world; ${body} })()`) as Promise<T>;
+async function open(browser: Browser, name: string, cls: string, lane?: string) {
+  const ctx = await browser.newContext({ viewport: { width: 667, height: 375 }, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  await page.addInitScript((ids) => { localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids, coachDone: ['*'] })); localStorage.setItem('mca.partyGuide.seen', '1'); }, ALL_TUTORIALS);
+  await page.goto('/?res=1');
+  await expect(page.getByTestId('register-name')).toBeVisible({ timeout: 90_000 });
+  await page.getByTestId('register-name').fill(name);
+  await page.keyboard.press('Enter');
+  await waitForMaze(page);
+  if (lane) await run(page, `app.updateSettings({ cheats: true }); const c = await app.createCharacter({ name: 'May', classId: '${cls}', gender: 'male' }); await app.openBase(c.id, 'bag'); await app.runCheat('level 40');
+    for (const x of [10, 20, 30]) await app.runCheat('flag story:TL-${cls}-' + x);
+    for (const n of app.content.talents.trees.find((t) => t.classId === '${cls}').branches.find((b) => b.laneId === '${lane}').nodes) if (!n.auto && !n.id.endsWith('t4')) await app.runCheat('flag tal:${cls}:' + n.id);`);
+  await page.waitForTimeout(1500);
+  await page.goto(`/?res=1&lobby&lan=127.0.0.1:${relay.port}`);
+  await expect(page.getByTestId('lobby')).toBeVisible({ timeout: 90_000 });
+  await page.getByTestId('net-pick-lan').click();
+  return page;
+}
+for (const [cls, lane] of [['ranger', 'dau_chong'], ['mage', 'set_nhay'], ['mage', 'phep_kich_phep'], ['guardian', 'giao_xuyen_nay']] as const) {
+  test(`W-4 ${lane}`, async ({ browser }) => {
+    const h = await open(browser, 'May', cls, lane);
+    const g = await open(browser, 'Xem', 'guardian');
+    await h.getByTestId('lobby-create').click(); await h.getByTestId('create-ok').click();
+    await expect(h.getByTestId('lobby-code')).toBeVisible({ timeout: 30_000 });
+    const code = (await h.getByTestId('lobby-code').textContent())!.replace(/\D/g, '');
+    await g.getByTestId(`room-card-${code}`).click();
+    await h.waitForTimeout(3000);
+    await h.getByTestId('lobby-start').click();
+    for (const p of [h, g]) { await waitForMaze(p); await p.waitForFunction(() => window.__mca!.party()?.net === 'ok' && window.__mca!.party()!.time > 1500, null, { timeout: 90_000 }); }
+    for (const reduce of [false, true]) {
+      await run(g, `app.updateSettings({ reduceMotion: ${reduce} }); window.__clips = []; const add = m.sys.displayList.add.bind(m.sys.displayList); if (!window.__hooked) { window.__hooked = true; m.sys.displayList.events?.on?.('x', () => {}); } clearInterval(window.__iv); window.__seen = new Set(); window.__iv = setInterval(() => { for (const o of m.children.list) if (o.type === 'Sprite' && /\\.kit_/.test(o.anims?.currentAnim?.key ?? '')) window.__seen.add(o); }, 40);`);
+      await run(h, `window.__mca.partyCalm(); window.__mca.partyGather(); w.godMode = true; const hh = w.heroes[0]; const e = w.enemies.find((x) => x.alive && !x.elite && !x.boss) ?? w.enemies[0]; e.pos.x = e.prev.x = hh.pos.x + 90; e.pos.y = e.prev.y = hh.pos.y; e.hp = e.maxHp = 1e6; e.freezeUntil = e.cooldownUntil = w.time + 600000; hh.setFacing(1, 0);`);
+      await h.waitForTimeout(500);
+      await h.keyboard.down('j'); await h.waitForTimeout(6000);
+      await g.screenshot({ path: `${SHOTS}/W4-${lane}-${reduce ? 'giam' : 'thuong'}-dang-danh.png` });
+      await h.keyboard.up('j'); await h.waitForTimeout(8000);
+      await g.screenshot({ path: `${SHOTS}/W4-${lane}-${reduce ? 'giam' : 'thuong'}-sau.png` });
+      const r = await run(g, `clearInterval(window.__iv); const left = m.children.list.filter((o) => o.type === 'Sprite' && /\\.kit_/.test(o.anims?.currentAnim?.key ?? '')); return { daThay: window.__seen.size, conLai: left.length, keys: [...new Set([...window.__seen].map((o) => o.anims?.currentAnim?.key).filter(Boolean))].slice(0, 4), conLaiKeys: left.map((o) => o.anims.currentAnim.key).slice(0, 4), reduce: app.store.get().settings?.reduceMotion };`);
+      console.log('RES W-4', lane, reduce ? 'giam' : 'thuong', JSON.stringify(r));
+    }
+    await h.context().close(); await g.context().close();
+  });
+}

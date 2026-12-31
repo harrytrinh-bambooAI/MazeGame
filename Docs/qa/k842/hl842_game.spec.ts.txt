@@ -64,7 +64,7 @@ test('chơi chung Dược Sĩ + Hộ vệ', async ({ browser }) => {
   for (const [n, p] of [['host', h], ['guest', g]] as const) {
     const kit = () => ev<string>(p, 'const x = w.heroes[w.viewSeat]; return JSON.stringify([x.weapon, Object.values(x.skills).map((s) => s?.id), x.boots ?? null, app.character.equipped ?? app.character.equipment ?? null]);');
     const before = await kit();
-    await p.page.keyboard.press('Tab'); await p.page.waitForTimeout(700);
+    await p.page.keyboard.press('Tab'); await p.page.waitForTimeout(150); const toast = await p.page.locator('.toasts').innerText().catch(() => ''); await shot(p, `R3-toast-${n}`); log('R-3 toast', { n, toast, kho: await ev(p, 'return Object.fromEntries(Object.entries(app.character).filter(([k]) => /consum|potion|item|bag|invent/i.test(k)).map(([k, v]) => [k, JSON.stringify(v).slice(0, 200)]));') }); await p.page.waitForTimeout(500);
     const s1 = await ev<string>(p, 'return app.store.get().screen;');
     await shot(p, `10-12-R3-tab-${n}`);
     await p.page.keyboard.press('i'); await ev(p, 'app.openBag();'); await p.page.waitForTimeout(500);
@@ -88,7 +88,7 @@ test('chơi chung Dược Sĩ + Hộ vệ', async ({ browser }) => {
 
   // TC-097-10-2: ba bình.
   for (const [n, id] of [['damage', 'kit_alchemist_yduoc_10'], ['speed', 'kit_alchemist_yduoc_20'], ['def', 'kit_alchemist_yduoc_30']] as const) {
-    await ev(h, `window.__mca.partyGather(); const hh = w.heroes[0], o = w.heroes[1]; o.pos = { x: hh.pos.x + 40, y: hh.pos.y }; o.prev = { ...o.pos }; hh.skills = { ...hh.skills, K: app.content.classKit.skills.find((s) => s.id === '${id}') }; hh.mana = hh.maxMana = 999; hh.cooldowns && Object.keys(hh.cooldowns).forEach((k) => delete hh.cooldowns[k]);`);
+    await ev(h, `window.__mca.partyGather(); const hh = w.heroes[0], o = w.heroes[1]; o.pos = { x: hh.pos.x + 40, y: hh.pos.y }; o.prev = { ...o.pos }; hh.skills = { ...hh.skills, K: app.content.classKit.skills.find((s) => s.id === '${id}') }; hh.mana = hh.maxMana = 999; hh.cooldownUntil = {};`);
     await h.page.waitForTimeout(500);
     await h.page.keyboard.press('k');
     await g.page.waitForFunction((k) => window.__mca!.maze()!.world.heroes[1]!.alchBuff.some((b: any) => b.kind === k && b.until > window.__mca!.maze()!.world.time), n, { timeout: 20_000 }).catch(() => {});
@@ -102,7 +102,7 @@ test('chơi chung Dược Sĩ + Hộ vệ', async ({ browser }) => {
   const spawn = `const hh = w.heroes[0]; const e = w.enemies.find((x) => x.alive && !x.elite && !x.boss) ?? w.enemies[0]; e.pos.x = e.prev.x = hh.pos.x + 90; e.pos.y = e.prev.y = hh.pos.y; e.hp = e.maxHp = 1e5; e.freezeUntil = w.time + 120000; e.cooldownUntil = w.time + 120000; hh.setFacing(1, 0); window.__uid = e.uid;`;
   const mons = async (p: P, uid: number) => ev(p, `const e = w.enemies.find((x) => x.uid === ${uid}); return e ? { hp: Math.round(e.hp), alive: e.alive, poison: e.poisonUntil > w.time, drowsy: w.drowsyUntil(e) > w.time } : null;`);
   for (const [n, id] of [['ab', 'kit_alchemist_doc_10'], ['vung', 'kit_alchemist_doc_10_cauldron']] as const) {
-    await ev(h, `${spawn} hh.skills = { ...hh.skills, K: [...app.content.classKit.skills, ...app.content.classKit.weaponSkills].find((s) => s.id === '${id}') }; hh.mana = 999; hh.cooldowns && Object.keys(hh.cooldowns).forEach((k) => delete hh.cooldowns[k]);`);
+    await ev(h, `${spawn} hh.skills = { ...hh.skills, K: [...app.content.classKit.skills, ...app.content.classKit.weaponSkills].find((s) => s.id === '${id}') }; hh.mana = 999; hh.cooldownUntil = {};`);
     const uid = await h.page.evaluate(() => (window as any).__uid as number);
     await h.page.waitForTimeout(400);
     await h.page.keyboard.press('k');
@@ -116,7 +116,7 @@ test('chơi chung Dược Sĩ + Hộ vệ', async ({ browser }) => {
   }
 
   // TC-097-R-8: quái chết trong vùng ngủ gật.
-  await ev(h, `${spawn} hh.mana = 999; hh.cooldowns && Object.keys(hh.cooldowns).forEach((k) => delete hh.cooldowns[k]);`);
+  await ev(h, `${spawn} hh.mana = 999; hh.cooldownUntil = {};`);
   const uid = await h.page.evaluate(() => (window as any).__uid as number);
   await h.page.waitForTimeout(400);
   await h.page.keyboard.press('k');
