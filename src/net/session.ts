@@ -165,6 +165,8 @@ export class LanSession {
   room: RoomView = initialRoom();
   readonly conn: LanConnection;
   private listeners = new Set<() => void>();
+  /** K-879: ghế trong nhóm của ván mà bé đã rời hẳn. `room.party` còn giữ số đó, relay có thể cấp lại cho bé mới. Hết ván thì quên. */
+  private left = new Set<number>();
   private myReady = false;
   /** Máy này đang ẩn trang / bị đóng băng (gửi `pause` cho relay; nối lại thì gửi lại). */
   private myPaused = false;
@@ -258,7 +260,7 @@ export class LanSession {
         if (this.myStory !== null) this.sendApp({ k: 'sp', n: this.myStory }, to);
         // Phòng đang chơi: bạn mới vào chờ ván kế, báo bản đồ của đội (⏳).
         if (m.t === 'join' && r.me === r.host && r.phase === 'started' && r.playRegion) this.sendApp({ k: 'wait', r: r.playRegion }, to);
-        if (m.t === 'away' && r.phase === 'started' && r.me === r.host) this.sendApp({ k: 'start', party: r.party, ...(r.startInfo ? { g: r.startInfo } : {}) }, to);
+        if (m.t === 'away' && r.phase === 'started' && r.me === r.host && !this.left.has(to)) this.sendApp({ k: 'start', party: r.party, ...(r.startInfo ? { g: r.startInfo } : {}) }, to);
       } else if (m.t === 'host' && m.seat === r.me && r.waiting && r.phase === 'lobby') {
         // Chủ phòng và cả nhóm đang chơi đã rời, relay chọn bé đang chờ làm chủ phòng: không có ván để chạy → mở khoá, cả phòng về sảnh.
         this.conn.send({ t: 'lock', on: false });
@@ -297,6 +299,9 @@ export class LanSession {
   }
   private dispatch(ev: RoomEvent) {
     this.room = reduceRoom(this.room, ev);
+    const { phase, waiting, party, members } = this.room;
+    if (phase !== 'started' && !waiting) this.left.clear();
+    else for (const s of party) if (!members.some((m) => m.seat === s)) this.left.add(s);
     this.follow();
     this.hostTick();
     this.notify();
@@ -586,7 +591,8 @@ export class LanSession {
     if (r.me !== r.host || r.phase !== 'started' || !r.startInfo || r.party.includes(ls) || r.party.length >= partyCap(r.playRegion, r.max) || !r.members.some((m) => m.seat === ls)) return false;
     const party = [...r.party, ls];
     const seat: AppMsg = { k: 'seat', i: party.length - 1, ls, base };
-    this.conn.send({ t: 'lock', on: true, party, ...(r.playRegion ? { r: r.playRegion } : {}) });
+    // K-879: relay không gom bé mới trùng số ghế vào nhóm; `seat` / `start` giữ đủ độ dài (chỗ trong sim không xê dịch).
+    this.conn.send({ t: 'lock', on: true, party: party.filter((s) => !this.left.has(s)), ...(r.playRegion ? { r: r.playRegion } : {}) });
     this.sendApp(seat, '*');
     this.dispatch({ type: 'server', msg: { t: 'm', from: r.me, d: seat } });
     this.sendApp({ k: 'start', party, g: { ...r.startInfo, seats: [...r.startInfo.seats, base] }, ...(r.playRegion ? { r: r.playRegion } : {}) }, ls);
