@@ -19,7 +19,7 @@ export function PetDetail({ app, pet, c }: { app: App; pet: PetDef; c: Character
       <div class="pet-turn" data-testid="pet-turntable" data-spin={calm ? 'off' : 'on'}>
         <div class="pet-turn-in">
           {/* S98-23: hình pet cỡ lớn (px logic; màn lớn đã phóng bằng --ui-z). */}
-          <AtlasSprite group={`pet_${pet.id}`} names={['idle_down']} size={innerHeight < 400 ? 200 : 260} />
+          <AtlasSprite group={`pet_${pet.id}`} names={['idle_down']} size={innerHeight <= 400 ? 140 : 200} />
         </div>
       </div>
       <div class="pet-detail-info" data-testid="pet-stats" data-pet={pet.id}>

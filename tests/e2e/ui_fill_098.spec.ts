@@ -49,11 +49,21 @@ for (const [w, h] of [[667, 375], [932, 430]] as const) {
       await newGameByKeyboard(page, 'Bo');
       await run(page, `await app.cmd('cheat.apply', { ops: [{ op: 'level', value: 20 }] }); await app.openBase(id, 'pet');`);
       await expect(page.getByTestId('pet-detail')).toBeVisible();
-      for (const pet of ['titach', 'drone']) {
+      await page.addStyleTag({ content: '.pet-turn-in { animation: none !important }' }); // đo khi đứng yên, không đo lúc đang xoay
+      for (const pet of ['titach', 'drone', 'fox', 'turtle']) {
         await page.getByTestId(`pet-${pet}`).click();
         await expect(page.getByTestId('pet-detail')).toHaveAttribute('data-pet', pet);
         await page.waitForTimeout(800);
         await shot(page, `pet-${pet}`);
+        const box = (await page.getByTestId('pet-turntable').boundingBox())!;
+        for (let k = 0; k < 8; k++) { // qua hết các khung của clip đứng
+          const art = (await page.getByTestId('pet-turntable').locator('.asprite > span').boundingBox())!;
+          expect(art.x, `${pet} trái`).toBeGreaterThanOrEqual(box.x - 0.5);
+          expect(art.y, `${pet} trên`).toBeGreaterThanOrEqual(box.y - 0.5);
+          expect(art.x + art.width, `${pet} phải`).toBeLessThanOrEqual(box.x + box.width + 0.5);
+          expect(art.y + art.height, `${pet} dưới`).toBeLessThanOrEqual(box.y + box.height + 0.5);
+          await page.waitForTimeout(170);
+        }
       }
       const big = (await page.getByTestId('pet-turntable').boundingBox())!;
       expect(big.height).toBeGreaterThanOrEqual(h < 400 ? 96 : 120);
@@ -79,6 +89,51 @@ for (const [w, h] of [[667, 375], [932, 430]] as const) {
       await expect(pins).not.toContainText('📌');
       expect((await pins.locator('.icon').boundingBox())!.width).toBeGreaterThanOrEqual(56);
       await fits(page, '.overlay.base');
+    });
+
+    test('Balo: Vật phẩm, Nguyên liệu, Đã bán khi trống cùng khối hình; nút Ghim không tràn', async ({ page }) => {
+      await newGameByKeyboard(page, 'Bo');
+      await run(page, `const c = await app.service.createCharacter({ name: 'Trong', classId: 'guardian', gender: 'male' }); await app.openBase(c.id, 'bag');`);
+      const groups = page.getByTestId('bag-groups');
+      await groups.getByRole('button', { name: 'Đã khóa/Ưa thích' }).click();
+      const ref = (await page.getByTestId('bag-empty').boundingBox())!.height;
+      for (const [name, file, text] of [['Vật phẩm dùng', 'vat-pham', 'Trống'], ['Nguyên liệu', 'nguyen-lieu', 'Trống'], ['Lịch sử bán', 'da-ban', 'Chưa bán']] as const) {
+        await groups.getByRole('button', { name }).click();
+        const box = page.getByTestId('bag-empty');
+        await expect(box).toHaveText(text);
+        await page.waitForTimeout(500);
+        await shot(page, `balo-trong-${file}`);
+        expect((await box.locator('.icon').boundingBox())!.width).toBeGreaterThanOrEqual(64);
+        expect(Math.abs((await box.boundingBox())!.height - ref)).toBeLessThanOrEqual(2);
+        await fits(page, '.overlay.base .bag-right');
+      }
+      await run(page, `const cid = app.store.get().charId; const d = (t, x) => app.service.dispatch({ type: t, charId: cid, requestId: t + Math.random(), ...x });
+        await d('cheat.apply', { ops: [{ op: 'level', value: 20 }] });
+        await app.openBase(cid, 'bag'); await d('shop.open', {}); // ghim qua service rồi mới mở tab Cửa hàng để màn đọc kệ mới
+        for (let n = 0; n < 4 && app.service.view(cid).shop.pins.length < 10; n++) {
+          for (const o of app.service.view(cid).shop.offers) await d('shop.pin', { offerId: o.offerId });
+          await d('shop.open', {});
+        }
+        await app.openBase(cid, 'shop');`);
+      const tabs = page.getByTestId('shop-subtabs');
+      const pinTab = tabs.locator('button', { hasText: 'Ghim' });
+      await expect(pinTab).toContainText('10/10');
+      await pinTab.click();
+      await page.waitForTimeout(500);
+      await shot(page, 'ghim-10');
+      for (const chip of await tabs.locator('button').all()) {
+        const m = await chip.evaluate((el) => {
+          const b = el.getBoundingClientRect();
+          const r = document.createRange();
+          r.selectNodeContents(el);
+          const c = r.getBoundingClientRect();
+          return { w: b.width, l: c.left - b.left, r: b.right - c.right, t: el.textContent };
+        });
+        expect(m.w, m.t!).toBeGreaterThanOrEqual(44);
+        if (m.t!.includes('Ghim')) expect(Math.min(m.l, m.r), m.t!).toBeGreaterThanOrEqual(6);
+      }
+      await expect(pinTab.locator('.icon')).toBeVisible();
+      await expect(page.locator('.overlay.base')).not.toContainText('📌');
     });
 
     test('Màn thắng: anh hùng ăn mừng, đủ mọi nghề', async ({ page }) => {

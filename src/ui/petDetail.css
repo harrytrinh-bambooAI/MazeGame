@@ -19,6 +19,12 @@
   align-items: center;
   justify-content: center;
 }
+/* Đẩy hình lên cho trọn chân/cánh (khung gốc lệch xuống; Rùa sâu nhất 122/128, Tí Tách cao nhất 36/128); dùng top vì khối ngoài đang xoay bằng transform. */
+.pet-turn-in .asprite {
+  display: block; /* inline-block chừa thêm 4px chân chữ, làm lệch phép căn giữa */
+  position: relative;
+  top: -23px;
+}
 .pet-turn-in {
   flex: none;
   transform-style: preserve-3d;
@@ -72,6 +78,9 @@
   .pet-tab .pet-turn {
     width: 96px;
     height: 96px;
+  }
+  .pet-tab .pet-turn .asprite {
+    top: -16px;
   }
   .pet-tab .pet-detail-info > span {
     white-space: normal;

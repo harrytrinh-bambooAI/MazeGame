@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa: hình bạn pet lớn hiện trọn chân và cánh; nút Ghim không tràn chữ, dùng hình đinh ghim; trên điện thoại Balo nhóm Vật phẩm, Nguyên liệu, Đã bán khi trống cũng có hình (S98-23).
 - Hình mới: icon đinh ghim cho kệ ghim trong cửa hàng, sẵn trong bộ icon, chưa gắn vào nút (Dom, K-251231-849).
 - Nội bộ: sửa bài kiểm màn thắng chạy được khi màn có hình nhân vật (S98-23).
 - Đẹp hơn: màn thắng (chơi một mình) có nhân vật của bé và bạn pet đứng ăn mừng, đủ mọi nghề đang có (S98-23).

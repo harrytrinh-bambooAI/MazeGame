@@ -2449,7 +2449,7 @@ body.touch-on .toasts {
     gap: 6px;
   }
   .shop-subtabs .chip {
-    flex: 1 1 0;
+    flex: 1 1 auto;
     white-space: nowrap;
     padding: 6px 8px;
   }
