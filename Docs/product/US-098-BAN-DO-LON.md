@@ -1,16 +1,16 @@
-Phiên bản: v1.01 · 2026-12-31
+Phiên bản: v1.02 · 2026-12-31
 
 # 0.9.8 · Màn bản đồ to 3 cột · User Story + AC Dev-Ready
 
-Thẻ K-251231-782 · (BA) Celine (BA-1) · PD-718 (việc đầu tiên của 0.9.8), PD-719, PD-720, PD-722..728. Cập nhật v1.01: thẻ K-251231-786 (S98-01). Trạng thái: chờ Mia nghiệm thu; **2 điểm CHỜ H-55** (mục 8).
+Thẻ K-251231-782 · (BA) Celine (BA-1) · PD-718 (việc đầu tiên của 0.9.8), PD-719, PD-720, PD-722..728. Cập nhật v1.01: thẻ K-251231-786 (S98-01); v1.02: thẻ K-251231-799 (PD-734..738). Trạng thái: chờ Mia nghiệm thu; **2 điểm CHỜ H-55** (mục 8).
 
 **Story:** là bé đang đi trong map, con muốn mở một màn thật to để thấy bản đồ, mọi bước nhiệm vụ, quái, lời nhắc và việc phụ, để biết làm gì tiếp mà không phải đoán.
 
 Nguồn (đọc 31/12/2026):
 - Lời Harry 31/12 (bảng đối chiếu ở mục 1).
 - `Docs/design/MAP-FULL-098.md` v1.01 (Heather, `ddd435e2`) và ảnh `Docs/design/map-full-098/map_v1.png`. Ảnh dùng câu nháp; chữ lên màn lấy theo tệp dưới.
-- `Docs/product/MAP-GUIDE-TEXT.md` v1.02 (Mia, `0eef1a3f`): **chữ lên màn**.
-- `Docs/product/PO-DECISIONS.md` PD-722..728 và `Docs/product/SPRINT-098.md` v1.00 (Mia, `0eef1a3f`).
+- `Docs/product/MAP-GUIDE-TEXT.md` v1.03 (Mia, `27494674`): **chữ lên màn**.
+- `Docs/product/PO-DECISIONS.md` PD-722..728, PD-734..738 (đọc ở `d356e648`), mã `origin/feat/map-full-098` (`36834b29`) và `Docs/product/SPRINT-098.md` v1.00 (Mia, `0eef1a3f`).
 - Mã `origin/feat/duoc-si-097` (`HudScene.toggleMap`, `MazeScene.update`, `app/gamepad.ts`, `ui/hooks.ts`), phần dùng lại `origin/feat/map-guide` (`10257dc1`).
 - Mẫu format: `Docs/product/US-097-DUOC-SI.md`.
 
@@ -97,9 +97,9 @@ Mã AC dùng `AC-098M-…` (M = màn bản đồ) để không đụng mã của
 | Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
 |---|---|---|---|---|---|
 | AC-098M-4-1 | H4, H9 · thiết kế 4 | D1, D2 | Mở màn | Mục "Quái ở đây": mỗi loại **một** dòng (gom theo `def.id`, không tách con 👑): hình (atlas `idle_down/00`), tên, một câu. Loại có con tinh anh thì dòng đó có 👑. Gồm cả loại đã hạ mà `world.enemies` còn giữ **[TẠM]** | vitest |
-| AC-098M-4-2 | PD-719 · MAP-GUIDE-TEXT 1 | 22 quái | Lấy câu | Tra theo `id` trước, rồi `behavior` / `support.kind` (bảng câu), chưa có thì câu theo `role` của v1.01. Cả 22 `id` ra đúng câu bảng mục 1 | vitest 22 ca |
-| AC-098M-4-3 | MAP-GUIDE-TEXT 2 · thiết kế 4 | D4 | Mở màn | Trùm lấy từ `world.boss`: hình, tên kèm "trùm", câu theo `bossId` (mục 2, đủ 5 trùm). Quái con trùm gọi ra được thêm như loại thường | vitest 5 trùm |
-| AC-098M-4-4 | H5 · MAP-GUIDE-TEXT 3 | Từng vùng | Mở màn | Mục "Chú ý" chỉ gồm dòng của bảng mục 3 mà **map đang mở có thật** (theo cột "Trường dữ liệu"), đúng tên, đúng câu, theo thứ tự bảng; mỗi dòng hình + tên + câu (hình theo bảng khung của `MAP-FULL-098.md` mục 11). Cửa khóa ghi thêm "còn N" và ẩn khi mở hết; "Đòn đỏ", "Quầng sáng" chỉ khi còn tinh anh / trùm và `liveRules` bật. Không có dòng nào thì ẩn cả mục | vitest mỗi hàng bảng: có vật → hiện, không có → ẩn |
+| AC-098M-4-2 | PD-719, PD-738 · MAP-GUIDE-TEXT 1 | Mọi quái trong `enemies.json` của bản phát hành (hiện 22) | Lấy câu | Mỗi `id` có **câu riêng** trong bảng mục 1 và ra đúng câu đó; 0 quái phải mượn câu. Mượn câu cùng `behavior` + `support.kind`, rồi câu theo `role`, chỉ là lưới đỡ để màn không trống; thiếu câu riêng thì test đỏ, thẻ thêm quái xin câu từ PO | vitest quét mọi `id` + 1 ca quái thử không có câu |
+| AC-098M-4-3 | MAP-GUIDE-TEXT 2 · thiết kế 4 · PD-735 | D4 | Mở màn | Trùm lấy từ `world.boss`: hình, tên đúng mẫu **"<tên trùm> · trùm"** (ví dụ "Gấu Rêu · trùm"), câu theo `bossId` (mục 2, đủ 5 trùm). Quái con trùm gọi ra được thêm như loại thường | vitest 5 trùm |
+| AC-098M-4-4 | H5 · MAP-GUIDE-TEXT 3 · PD-737 | Từng vùng | Mở màn | Mục "Chú ý" chỉ gồm dòng của bảng mục 3 mà **map đang mở có thật** (theo cột "Trường dữ liệu"), đúng tên, đúng câu, theo thứ tự bảng; mỗi dòng hình + tên + câu (hình theo bảng khung của `MAP-FULL-098.md` mục 11). Cửa khóa ghi thêm "còn N" và ẩn khi mở hết; "Đòn đỏ" chỉ khi còn tinh anh hoặc trùm sống và `liveRules` bật; **"Quầng sáng" chỉ khi còn tinh anh sống** và `liveRules` bật, trùm không tính (phòng trùm không có tinh anh thì không có dòng này). Không có dòng nào thì ẩn cả mục | vitest mỗi hàng bảng: có vật → hiện, không có → ẩn; thêm ca trùm không tinh anh |
 | AC-098M-4-5 | H5 · brief | Vật nằm ở ô chưa khám phá | Mở màn | Vẫn được nhắc theo loại (chỉ tên và câu), không kèm vị trí, số lượng (trừ cửa khóa "còn N") | vitest |
 | AC-098M-4-6 | H6 · thiết kế 4 | D1 | Mở màn | Mục "Việc phụ từ map này": các dòng `sideRows(content, nhân vật, vùng)` có `status = available`, cộng Thử Luyện `talentQuestsFor` đúng vùng và đang nhận được; mỗi dòng: hình người giao, tên việc, "<tên người giao> giao". Chỉ xem, chạm không nhận việc | vitest |
 | AC-098M-4-7 | H6 · MAP-GUIDE-TEXT 6 · PD-724 | Có N việc `need_prereq` / `need_level`; có một chuỗi Lời Nhắn đang làm | Mở màn | N > 0: một dòng 🔒 "Còn N việc mở sau.", không nêu tên việc. N = 0: không có dòng này. Chuỗi Lời Nhắn **không** có dòng riêng ở "Việc phụ" và không cộng vào N (bước đang làm ở cột phải, AC-098M-3-10) | vitest |
@@ -111,7 +111,7 @@ Mã AC dùng `AC-098M-…` (M = màn bản đồ) để không đụng mã của
 |---|---|---|---|---|---|
 | AC-098M-5-1 | thiết kế 3 | D2 ở 667×375 | Nội dung cao hơn cột | Mỗi cột tự chia trang, cuối cột ◀ · "x/y" · ▶ (`map-info-prev/next`, `map-quests-prev/next`; tên đọc "Trang trước" / "Trang sau"; cỡ theo 2-3). Lật cột này không đổi cột kia. Một trang thì không có thanh. Trang đầu ◀ mờ, trang cuối ▶ mờ **[TẠM]** | e2e |
 | AC-098M-5-2 | H7 · thiết kế 3 | Cột phải nhiều trang, bước `next` ở trang 2 | Mở màn (cả lần mở lại) | Cột phải mở đúng trang có `next`; cột trái mở trang 1 | e2e |
-| AC-098M-5-3 | thiết kế 3 | D2 | Chia trang | Cột phải ngắt giữa các nhiệm vụ, không ngắt giữa các bước của một nhiệm vụ; riêng một nhiệm vụ cao hơn cả cột mới ngắt giữa hai bước **[TẠM]**. Cột trái ngắt giữa ba mục; chỉ khi riêng một mục quá cao mới ngắt giữa hai dòng của mục đó | vitest hàm chia trang |
+| AC-098M-5-3 | thiết kế 3 · PD-736 | D2, và 1 ca nhiệm vụ cao hơn cả cột | Chia trang | Cột phải ngắt giữa các nhiệm vụ, không ngắt giữa các bước của một nhiệm vụ; riêng một nhiệm vụ cao hơn cả cột mới ngắt giữa hai bước, và trang sau **lặp đầu nhóm** (tên nhóm + số bước xong / tổng), không thêm chữ "(tiếp)". Cột trái ngắt giữa ba mục; chỉ khi riêng một mục quá cao mới ngắt giữa hai dòng của mục đó | vitest hàm chia trang |
 | AC-098M-5-4 | thiết kế v1.01 mục 3 (bảng ca) | D1..D5 × 667 · 932 · iPad · PC | Đếm trang trái / phải | D1: 2/2 · 2/1 · 1/1 · 1/1. D2 (có tinh anh): **4/3 · 3/3 · 2/1 · 3/1** (cột trái 4 · 3 · 2 · 3). D3, D4, D5: 1/1 ở cả 4 cỡ. Lệch thì Dev báo Heather trước khi đổi số | e2e |
 | AC-098M-5-5 | MAP-GUIDE-TEXT 6 · thiết kế 5 | Không quái, không việc phụ | Mở màn | "Không có quái." · "Chưa có việc phụ." (vẫn hiện dòng "Còn N việc mở sau." nếu N > 0); "Chú ý" ẩn | vitest |
 | AC-098M-5-6 | thiết kế 5 | Vừa vào map | Mở màn | Bản đồ chỉ có vùng quanh bé; hai cột vẫn đủ | e2e |
@@ -131,8 +131,11 @@ Mã AC dùng `AC-098M-…` (M = màn bản đồ) để không đụng mã của
 | AC-098M-6-2 | thiết kế 5 | Như trên | Nhìn bản đồ | Có chấm đồng đội như bản đồ nhỏ (màu + chân dung nghề, bạn đã rời thì ẩn), chấm chạy theo | e2e |
 | AC-098M-6-3 | H8 · thiết kế 4 | Bạn làm xong một bước, nhặt chìa, mở cửa hoặc hạ trùm | Màn vẫn mở | Cột phải cập nhật theo 3-9 (số chìa là của đội); khớp khung mục tiêu HUD của cùng máy | e2e 2 máy |
 | AC-098M-6-4 | `HudScene` | Đội đổi map, hoặc bé rời phòng | Màn đang mở | Đóng theo 1-9 | e2e |
+| AC-098M-6-5 | H8 · 3-5 · mã `refreshFlow` (đích theo mọi bé còn đứng) **[TẠM]** | Đội 2 bé đứng xa nhau, hai máy đã nhận cùng trạng thái ván | Cả hai mở màn | Mỗi máy có đúng một dòng `next`, và **máy khách đánh dấu cùng dòng với chủ phòng** (đích gần nhất tính theo cả đội như ở chủ phòng); trạng thái done / lock và tiến độ cũng giống; dòng đó khớp khung mục tiêu HUD của cùng máy (6-3) | e2e 2 máy, so `data-state` |
 
 Không thêm cảnh báo "đang bị đánh" hay nút mới (PD-722).
+
+**AC 6-5 chưa đo:** Will nêu máy khách có thể đánh dấu bước "làm tiếp" khác chủ phòng. Dev FE đo trước; khác thì sửa để khớp chủ phòng. Nếu phải đổi giao thức mới khớp được thì dừng và hỏi Mia / Ben.
 
 ## 8. CHỜ H-55: hai điểm Harry chưa chọn
 
@@ -161,6 +164,7 @@ Mỗi điểm có hai khối độc lập. Harry chọn xong thì **xóa khối 
 | AC-098M-9A-3 | thiết kế 7 | Đủ 11 nút ở 667×375 | Mở | Nút phụ chỉ còn hình, mỗi nút ≥ 44 px, không xuống hàng, không cuộn | e2e + ảnh |
 | AC-098M-9A-4 | thiết kế 7 | 4 cỡ | Mở | Số phiên bản (`pause-version`) ở góc cột phải; không vẽ hàng nhắc phím | ảnh |
 | AC-098M-9A-5 | thiết kế 7 · PD-726 | 4 cỡ; mở bằng Dừng, trong map có dạng chiêu | Đọc màn | **Không** có dòng tiêu đề "Tạm dừng · tên · map" (`pause-map` bỏ, tên map đã ở cột phải; e2e đang dùng `pause-map` phải sửa). Ngoài Làng: nút Đổi chiêu mờ; nút có chữ thì dưới nút giữ chữ nhỏ "về làng để đổi" (`pause-swap-note`); nút chỉ còn hình thì chỉ mờ + tên đọc "Về làng để đổi dạng chiêu". Trong Làng: nút bật, không chữ nhỏ | e2e + ảnh |
+| AC-098M-9A-6 | PD-734 · MAP-GUIDE-TEXT 8 | Mở bằng Dừng (phương án 9A) | Đọc màn | **Không** có hai câu "Đồng hồ trong mê cung đã dừng." và "Vàng và đồ bạn nhận đều đã được lưu."; vàng và đồ vẫn lưu như cũ. (Chọn 9B thì bảng Dừng cũ giữ cả hai câu, theo 9B-1) | e2e |
 
 ### 8.4 Nút Dừng · phương án B "giữ bảng cũ, thêm nút Bản đồ" · CHỜ H-55
 
@@ -177,7 +181,7 @@ Mỗi điểm có hai khối độc lập. Harry chọn xong thì **xóa khối 
 | Chấm đồng đội trên màn to | `world.heroes`, `party.info.profiles` | có ở bản đồ nhỏ, màn to chưa vẽ | 6-2 | Dev FE |
 | Tên map, màn x/y | `regions.json` `name` / `lairName`, `playingStage()` | có | 3-2 | |
 | Nhiệm vụ, bước, tiến độ, khóa | `world.quests[]`, `questKeyText()`, `stageLocked()` | có | 3-1..3-4 | |
-| Bước làm tiếp theo | `nextGoal()` chỉ trả `x, y, label` | **thiếu mã bước** | 3-5 | Dev FE: trả thêm mã bước (hoặc loại: chìa / cửa / lối ra); chỉ thêm trường, golden và bitparity không đổi |
+| Bước làm tiếp theo | `nextGoal()` trả `x, y, label, step` | có ở `feat/map-full-098`, chưa phát hành | 3-5, 6-5 | Dev FE: đo máy khách (6-5) |
 | Nhóm mở cổng | `doors`, `grid`, `teamBag(w).keys`, `regionKeyName()`, `exits`, `boss.alive` | có; `T`, `O` đếm từ `doors` | 3-7, 5-8 | |
 | Quái, câu | `enemies[].def`, `elite`, `boss` | có; bảng câu ở `feat/map-guide` còn là v1.00 | 4-1..4-3 | Dev FE: cập nhật câu v1.01 |
 | Chú ý | `level.spawns`, `doors`, `hasDayNight`, `liveRules`, `regionId` | loại vật có; câu đã có (v1.01) | 4-4 | |
@@ -186,7 +190,7 @@ Mỗi điểm có hai khối độc lập. Harry chọn xong thì **xóa khối 
 | Hình Tí Tách | `icons_ui/npc_titach` | có ở nhánh `art/098-map`, chưa gộp | 4-6 | Dev FE gộp (S98-04) |
 | Nút Cài app trong hàng nút | `InstallButton`, `InstallIcon` | có; thiết kế v1.01: đứng ngay trước "Bố mẹ", chỉ khi `canInstall()` | 9A-2 | Dev FE (chỉ khi chọn 9A) |
 | Chữ bước khóa | MAP-GUIDE-TEXT 7 | có | 8A-2 | |
-| Tên nhóm chuỗi Lời Nhắn | `App.chainRuns` (id chuỗi, bước) theo map; `questChains.json` `steps[].variant` khớp mẫu hợp đồng | có ở app, **chưa đưa tới màn** | 3-10 | Dev FE: chỉ đọc; golden không đổi |
+| Tên nhóm chuỗi Lời Nhắn | `App.chainRun` (id chuỗi, bước) | có ở `feat/map-full-098` (`36834b29`), chưa phát hành | 3-10 | Dev FE; golden không đổi |
 
 ## 10. Câu hỏi
 
@@ -200,6 +204,7 @@ Mỗi điểm có hai khối độc lập. Harry chọn xong thì **xóa khối 
 | Q-4 | PD-725 | Tên nhóm ở Làng: "Lên đường" | 5-7 |
 | Q-5 | PD-726 | 9A: bỏ tiêu đề; giữ chữ "về làng để đổi" khi nút có chữ | 9A-5 |
 | Q-6 | PD-727 | Màn đua / chạy nhanh: cùng luật | 5-11 |
+| Q-7 | PD-734 | 9A bỏ hai câu "đồng hồ đã dừng" / "đã được lưu"; 9B giữ | 9A-6 |
 
 ### 10.2 Còn mở (không chặn dev; làm theo mặc định)
 
@@ -207,7 +212,6 @@ Mỗi điểm có hai khối độc lập. Harry chọn xong thì **xóa khối 
 |---|---|---|---|
 | H-55 (1) | Bước chưa tới lượt: chữ mờ hay "?" | Harry | chưa chọn: viết cả hai (8.1 / 8.2) |
 | H-55 (2) | Nút Dừng: mở thẳng màn này hay thêm nút "Bản đồ" | Harry | chưa chọn: viết cả hai (8.3 / 8.4) |
-| Q-7 | 9A: câu "Đồng hồ trong mê cung đã dừng. Vàng và đồ bạn nhận đều đã được lưu." của bảng Dừng cũ có giữ không? PD-726 không nói | Mia | bỏ như ảnh mẫu |
 
 ## 11. Chia thẻ dev (theo thứ tự làm được)
 
@@ -216,7 +220,7 @@ Mỗi điểm có hai khối độc lập. Harry chọn xong thì **xóa khối 
 | BD-1 (Dev FE) | Dựng dữ liệu màn (thuần, có test): nhóm bước, dòng `next` (thêm mã bước cho `nextGoal()`), nhóm mở cổng, quái, chú ý, việc phụ, chia trang | 3-1, 3-3..3-7, 3-10, 4-1..4-8, 5-3 | | `feat/map-guide`: `src/domain/mapGuide.ts` (`foeMoves`, `bossTip`; **cập nhật câu v1.01**, tra theo `id`), `src/game/mapGuide.ts` `buildMapGuide` (**đổi gom theo `def.id`**, bỏ số HP / công / chiến lực). Cách gom bước theo `openQuestBoard()`, thêm hợp đồng |
 | BD-2 (Dev FE) | Khung 3 cột, bản đồ, mở / đóng, 4 cỡ, tai thỏ, ẩn HUD; thay `toggleMap` | 1-1..1-9, 2-1..2-8 | | `MapPane` của `src/ui/questBoard.tsx`, `AtlasSprite` |
 | BD-3 (Dev FE) | Hai cột lên màn, chia trang, khi trống, Làng, phòng trùm, tay cầm, bàn phím | 3-2, 3-8, 3-9, 5-1..5-11 | BD-1, BD-2 | `useKeyboardNav` |
-| BD-4 (Dev FE) | Chơi chung | 6-1..6-4 | BD-3 | chấm đội của `updateMinimap` |
+| BD-4 (Dev FE) | Chơi chung | 6-1..6-5 | BD-3 | chấm đội của `updateMinimap` |
 | BD-5 (Dev FE) | Bước khóa | 8A hoặc 8B | BD-3, H-55 (1) | |
 | BD-6 (Dev FE) | Nút Dừng | 9A hoặc 9B | BD-2, H-55 (2) | |
 | Dev FE | Gộp hình `art/098-map` (mục Chú ý, Tí Tách) | mục 9 | cùng BD-3 (S98-04, sau gộp Giáp) | hình đã vẽ (thiết kế v1.01 mục 11) |
@@ -229,5 +233,6 @@ QC viết TC sau khi Mia nghiệm thu; TC của mục 8 chờ H-55.
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.02 | 2026-12-31 | K-251231-799: đóng Q-7 (PD-734); sửa AC 4-2, 4-3, 4-4, 5-3 (PD-735..738); thêm AC 6-5 (máy khách, chưa đo), 9A-6; mục 9 theo mã `36834b29`. TC kéo theo: ca của 4-2, 4-3, 4-4, 5-3 và ca mới 6-5, 9A-6. H-55 giữ hai phương án | (BA) Celine |
 | v1.01 | 2026-12-31 | K-251231-786 (S98-01): áp PD-722..727 (bỏ nhãn tạm theo Q-1..Q-6) và PD-728; thêm AC 3-10, 4-8, 5-11, 9A-5; sửa AC 2-6, 3-8, 4-4, 4-7, 5-4 (D2 cột trái 4/3/2/3, phải 3/3/1/1 theo thiết kế v1.01), 5-7, 6-1; mục 9, 10, 11 theo hình đã có. Hai khối H-55 giữ cả hai phương án | (BA) Celine |
 | v1.00 | 2026-12-31 | K-251231-782: tạo mới | (BA) Celine |
