@@ -1,4 +1,4 @@
-Phiên bản: v1.17 · 2026-12-31
+Phiên bản: v1.18 · 2027-01-01
 
 # 0.9.7 · Nghề Dược Sĩ (hệ Độc dược + Y dược) · User Story + AC Dev-Ready
 
@@ -377,7 +377,7 @@ Cờ `cls3` trong `hello.f`; snapshot thêm cờ độc `pz` (quái ánh lime `#
 | AC-097-10-10 | PD-666 · SPRINT S97-18 · Jarvis 31/12 (N2) | Phòng 2 Dược Sĩ | Cả hai ném bình buff lên cùng 1 bé | Cộng dồn kẹp **+30 %** theo AC-097-3-5 / 3-12 / 4-8 (+20 % + 20 % → +30 %); mỗi nguồn hạn riêng; icon buff ≤ 3 trên đầu mỗi bé. **Điều kiện chạy (N2): kiểm sau commit C11 (TECH mục 6, S97-18: `cls3ForParty` / `cls3HostLock`, sảnh 🔒, snapshot `ab` / `pz`);** trước C11 không bật `?cls3` trong phòng 2 Dược Sĩ có khách 0.9.6 hoặc bundle thật (R2). Không đổi hành vi. | vitest n = 2 + e2e |
 | AC-097-10-11 | SPRINT S97-18 · Helen A1b | Tổ **3** bé có 1 Dược Sĩ | Vào ván | Ván chạy trọn từ Rừng tới Nhật Nguyệt không lỗi; buff / độc hoạt động; 0 lỗi console **Điều kiện chạy (Helen A1b): kiểm sau commit C11** (cần snapshot `ab` / `pz`, TECH §11.4 bảng C11); không đổi hành vi. | e2e `coop` (3 bé) |
 | AC-097-10-12 | PD-638 · Helen A1b | Dược Sĩ ở ván nhóm | Mở Balo, đổi chiêu, đổi vũ khí, Trấn Phái giữa ván | Khoá 🔒 như 4 nghề cũ; đồ không tự mặc giữa ván **Điều kiện chạy (Helen A1b): kiểm sau commit C11** (cần snapshot `ab` / `pz`, TECH §11.4 bảng C11); không đổi hành vi. | e2e `coop` |
-| AC-097-10-13 | SPRINT S97-18 | Mọi chỗ hiện nghề trong sảnh / HUD đội / thẻ thông tin / màn kết quả | Quét với bé Dược Sĩ | Hiện icon nghề 🧪 + màu nghề + tên "Dược Sĩ"; 0 lỗi console; 0 chỗ rơi về nghề mặc định | e2e + quét console |
+| AC-097-10-13 | SPRINT S97-18 | Mọi chỗ hiện nghề trong sảnh / HUD đội / thẻ thông tin / màn kết quả | Quét với bé Dược Sĩ | Hiện chân dung Dược Sĩ + màu nghề (PD-810; không đòi icon 🧪 hay chữ tên); 0 lỗi console; 0 chỗ rơi về nghề mặc định | e2e + quét console |
 | AC-097-10-14 | bỏ (v1.01) | — | — | **Bỏ ở v1.01** (trùng AC-097-3-9: dự đoán bước đi đo ở 3-9, A11). Giữ số để TC của Tiara truy vết. | — |
 | AC-097-10-15 | PD-659 (c) · PD-661 · SPRINT S97-16 | Bot đo cân bằng Dược Sĩ | Chạy ván bot **một mình** | Bot ném bình buff **≥ 1 lần** mỗi ván (một mình: dạng a / b rơi lên mình) và dùng chiêu Độc **≥ 1 lần**; 0 ngoại lệ; bench `BENCH=1` chạy xong; số đo chốt bằng **Chromium**, không chỉ headless (K-609). Chơi một mình: **buff không có thước đo riêng** (PD-661 ý 5) | vitest bot (≥ 4 test) + bench |
 | AC-097-10-16 | PD-659 (c) | Bot ván 2–3 bé có bạn Dược Sĩ | Chạy | Bot **không** treo / ném lỗi khi trúng bình buff; 0 lượt kẹt do buff | vitest bot + bench |
@@ -674,6 +674,7 @@ Nguồn: SPRINT-097 (phạm vi S97-01, 3 bài học 0.9.6), PD-656..660 (cờ `c
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.18 | 2027-01-01 | AC-097-10-13 theo game: chân dung + màu (PD-810, K-251231-885) | Mia (PO-1) |
 | v1.17 | 2026-12-31 | +1 dòng trỏ PD-777 (chiêu nhập môn cấp 3, AC-NM-1..6); không đổi AC (K-251231-830) | Mia (PO-1) |
 | v1.16 | 2026-12-31 | K-251231-768 (CR-1, `K765-RUN-097-S1.md`; khớp mã `world.ts` nhánh `feat/duoc-si-097`). **AC đổi 1:** 7-5 (chỉ độc không nhảy khi quái chết; bong bóng không mang độc nảy như cũ); thêm 0, bỏ 0. AC-097-8-11 đã khớp PD-717 từ v1.15, không sửa. TC kéo theo: 7-5 | (BA) Celine |
 | v1.15 | 2026-12-31 | K-251231-771 (PD-713, 717). **AC đổi 2:** FC-10-17, 8-11; thêm 0, bỏ 0. TC kéo theo: 10-17, 8-11 | Mia (PO-1) |

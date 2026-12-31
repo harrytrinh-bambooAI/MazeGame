@@ -1,5 +1,5 @@
 # SPRINT-098 · Phạm vi 0.9.8 (bản đồ phóng to, màn chào, bật T4 / Giáp, lỗi còn lại) và 0.9.9 (Người Gọi Thú)
-Phiên bản: v1.10 · 2027-01-01 · Mia (PO-1) · thẻ K-251231-873 (trước đó v1.09, K-251231-853; v1.08, K-251231-835; v1.07, K-251231-830; v1.06, K-251231-826; v1.05, K-251231-820; v1.04, K-251231-816; v1.03, K-251231-806; v1.02, K-251231-803; v1.01, K-251231-785 / 798)
+Phiên bản: v1.11 · 2027-01-01 · Mia (PO-1) · thẻ K-251231-885 (trước đó v1.10, K-251231-873; v1.09, K-251231-853; v1.08, K-251231-835; v1.07, K-251231-830; v1.06, K-251231-826; v1.05, K-251231-820; v1.04, K-251231-816; v1.03, K-251231-806; v1.02, K-251231-803; v1.01, K-251231-785 / 798)
 Nguồn (đọc 31/12, `origin/docs/us-093` @705ba0c8): `SPRINT-097.md` v1.05 (mẫu); `PO-DECISIONS.md` v1.88; `US-098-BAN-DO-LON.md` v1.00; `MAP-GUIDE-TEXT.md`; `Docs/design/MAP-FULL-098.md` v1.01, `SPLASH-098.md` v1.00, `T4-LAYOUT-098.md`; `GAMEPLAY-NEXT-PLAN.md` §3, §5, §7; `GAMEPLAY-NEXT-TECH.md`; `NGUONG-DO-NGHE-AN.md`; `.claude/queue.md` thẻ REL-0.9.8 và `.claude/DECISIONS.md` (tới 31/12 22:21).
 Tất cả là chốt TẠM. Không thêm tính năng: chỉ xếp việc Harry đã giao, việc trong PLAN và lỗi đã ghi thẻ. Cỡ và agent-ngày chỉ lấy từ Ben (`Docs/tech/EST-098-103.md` v1.00), chưa có thì ghi "chờ Ben". Lộ trình đủ sáu bản: mục 6.
 
@@ -30,7 +30,7 @@ PIC theo TEAM_ROSTER, Jarvis đổi người cùng vai được. Ước (S98-00 
 | S98-07 | BD-6: nút Dừng (mở thẳng màn hoặc thêm nút Bản đồ) | Dev FE | S98-03 | **H-55 (2)** | e2e 9A hoặc 9B; đủ mọi nút của bảng Dừng cũ |
 | S98-08 | TC + chạy bản đồ to | QC · June → Tester | S98-01; TC mục 8 chờ H-55 | **H-55** (phần mục 8) | 100 % TC có Pass / Fail / Blocked; 0 Cao còn mở |
 | **B. Màn chào** | | | | | |
-| S98-09 | Màn chào đủ 6 nhân vật + boss, tờ ảnh riêng (`SPLASH-098.md`; Gọi Thú dùng khung hướng ngang của `art/098-splash`) | Designer · Dom → Dev FE | H-56 | **H-56** (chọn A / B, hình Gọi Thú) | Ảnh 4 cỡ khớp mẫu; tờ ảnh ≤ số ở SPLASH-098; đo thời gian vào làng trước / sau; thử đủ 3 nút |
+| S98-09 | Màn chào đủ 6 nhân vật + boss, tờ ảnh riêng (`SPLASH-098.md`; Gọi Thú dùng khung hướng ngang của `art/098-splash`) | Designer · Dom → Dev FE | H-56 | **H-56** (chọn A / B, hình Gọi Thú) | Ảnh 4 cỡ khớp mẫu; tờ ảnh ≤ số ở SPLASH-098; đo thời gian vào làng trước / sau (AC-VL-1); thử 1 và 2 nút, không quá 2 (PD-810) |
 | **C. Bật T4 và Giáp Cỗ Máy** (mã đã gộp ở 0.9.7, đang tắt) | | | | | |
 | S98-10 | Số Phép T4 và ca boss có quái phụ (K-749) | BA · Kane → Mia chốt | — | không | Không ô nào chậm hơn không Lối quá 16,7 %; Phép T4 ≥ T3; PD ghi số |
 | S98-11 | Nối `capPctBoss` 0,0015 (sàn 1) + `bossBurstMul` 1,4 (PD-699) | Dev BE · Hank / Justin | S98-10 | không | test xanh; `t4Live` tắt giống 0.9.6 từng bit |
@@ -121,10 +121,18 @@ AC-SB-1, 2 (sửa chữ hướng dẫn, S98-29) bỏ theo PD-790.
 ### AC của S98-36 (PD-802..805)
 | Mã | Cho | Khi | Thì | Kiểm bằng |
 |---|---|---|---|---|
-| AC-CB-1 | `src/content/data/combat.json` | Đọc | `cauldron.range` = 160, `cauldron.damageMul` = 1.70, `dagger.damageMul` = 0.60, `ranged.shuriken.damageMul` = 0.52, `claw.damageMul` = 1.20; không khóa nào khác đổi | test dữ liệu + diff |
+| AC-CB-1 | `src/content/data/combat.json` | Đọc | `cauldron.range` = 160, `cauldron.damageMul` = 1.70, `dagger.damageMul` = 0.60, `ranged.shuriken.damageMul` = 0.42 (PD-808), `claw.damageMul` = 1.20; không khóa nào khác đổi | test dữ liệu + diff |
 | AC-CB-2 | Sau đổi số | Chạy golden và test 3 nghề cũ | Không đổi bit; Bình Ném, Ống Phun không đổi số | golden |
 | AC-CB-3 | 73 lượt vòng 2 | Chấm theo `NGUONG-DO-NGHE-AN.md`, cách gộp cũ | Báo cáo ghi từng ngưỡng Đạt / Đạt* / Không đạt cho Vạc và 3 vũ khí Sát Thủ; cách theo vùng chỉ tham khảo | báo cáo đo |
 | AC-CB-4 | Như trên | So dps với Pháp sư | Trung vị cả nghề và từng vũ khí ≤ 100 %; vượt thì ghi Không đạt, xử theo PD-802 (Vạc) hoặc PD mới | báo cáo đo |
+
+### AC thêm (PD-809..811)
+| Mã | Cho | Khi | Thì | Kiểm bằng |
+|---|---|---|---|---|
+| AC-CB-5 | Số sau PD-808 | Đo vòng 3: 137 lượt theo PD-809 | Chấm theo `NGUONG-DO-NGHE-AN.md` mục 3b; có bảng theo vùng, cách cũ bên cạnh, ba nghề cũ; không kết luận từ seed s1–s6 | báo cáo đo |
+| AC-VL-1 | Màn chào mới, cache trống, cùng máy và mạng, tải < 40 | Đo 3 lần từ «Bắt đầu» tới vào làng, so 0.9.6 | Trung vị ≤ 0.9.6 + 10 %; vượt thì ghi Không đạt và báo | đo e2e |
+| AC-KM-1 | Khung món đồ, 667×375 và 932×430, gồm nhãn dài nhất («Bỏ ưa thích», «Bán · 123.456») | Mở món trong Balo | 4 nút một hàng, mỗi nút ≥ 44×44 px, chữ không cắt, không đè nhau; ◀ góc phải ≥ 44 px, không đè ✖; không cuộn dọc cả trang | e2e đo khung + ảnh |
+| AC-KM-2 | Như trên; Cửa hàng và Lò Rèn | Bấm Mặc / Khóa / Ưa thích / Bán, chọn chip | Hành vi và hỏi lại khi bán đồ hiếm không đổi; chip một hàng ≥ 44 px, chọn đúng loại | test hiện có + e2e |
 
 ### AC của S98-32, 33, 34 (PD-792..794)
 | Mã | Cho | Khi | Thì | Kiểm bằng |
@@ -200,6 +208,7 @@ Harry 31/12: **chỉ deploy sau khi xong 1.0.3.** Live đứng ở 0.9.6. Thứ 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.11 | 2027-01-01 | AC-CB-1 Phi Tiêu 0.42; +AC-CB-5, VL-1, KM-1, 2; S98-09 thử 1 và 2 nút (PD-807..811) | Mia (PO-1), K-251231-885 |
 | v1.10 | 2027-01-01 | +S98-36, S99-15, AC-CB-1..4 (PD-802..806) | Mia (PO-1), K-251231-873 |
 | v1.09 | 2027-01-01 | +S98-35, AC-KP-6..12 (PD-795..798); S98-23 sửa «đủ 6 nghề» → 5 nghề | Mia (PO-1), K-251231-853 |
 | v1.08 | 2027-01-01 | S98-29 bỏ; S99-14 nới cho mọi nghề + đổi sách đã có; +S98-31..34; AC-SB-3..7 (bỏ SB-1, 2), AC-KP-1..5, NU-1, BC-1, DD-1, 2 (PD-790..794) | Mia (PO-1), K-251231-835 |

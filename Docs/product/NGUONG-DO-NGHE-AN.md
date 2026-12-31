@@ -1,5 +1,5 @@
 # NGUONG-DO-NGHE-AN · Ngưỡng đo cân bằng nghề ẩn (Sát Thủ, Dược Sĩ)
-Phiên bản: v1.00 · 2026-12-31 · (PO) Mia (PO-1) · thẻ K-251231-653 (S97-09, gộp K-642) · PD-661
+Phiên bản: v1.01 · 2027-01-01 · (PO) Mia (PO-1) · thẻ K-251231-885 · PD-807, PD-809 (trước đó v1.00, K-251231-653, PD-661)
 
 Nguồn: `Docs/qa/K610-SAT-THU-BALANCE.md` v1.00 (ngưỡng gốc, `origin/docs/tc-093`); `Docs/qa/K634-SAT-THU-RERUN.md` v1.00 (Helen, `origin/docs/tc-093` @77432374: đạt 1/5); `SPRINT-094.md` §3 (cách đo K507, ngưỡng K-505); `SPRINT-097.md` v1.00 (S97-09, S97-23); PD-653, PD-659, PD-660.
 
@@ -29,6 +29,15 @@ Lý do đổi (PD-661):
 - **N5 theo hạ tối đa.** Tỉ lệ "hạ Sát Thủ / hạ Xạ thủ" có mẫu số 8 (Pháp sư 1), một ô đổi 3 hạ làm tỉ lệ lệch hẳn (K-634: 27 / 8 = 3,4×, 12 trong 27 nằm ở một ô Rừng s3). Thước mới dùng số hạ từng ô (cùng kiểu K-505 §3.1 của nghề cũ), không có mẫu số nhỏ. N2 giữ trần cứng từng lượt; N5 là trần trung vị theo ô.
 - Kiểm thử trên số K-634: N1 Không đạt (1/45), N2 Không đạt (8), N3 Đạt, N4 **Đạt**, N5 **Đạt** (trung vị ô cao nhất: vuốt Rừng 3, dao Rừng 2). Cho thấy chỉ còn lỗi thật (vuốt Rừng s3), không còn lỗi do thước.
 
+## 3b. Từ vòng 3: cách gộp «tổng 5 vùng» (S) và trần từng vùng (PD-807)
+Thay cách gộp của N3, N4, N4-D và lời Harry ≤ 100 %; N1, N2, N5 giữ nguyên.
+- **Giờ:** Σ (trung bình giờ 3 seed của vũ khí, từng vùng) ÷ Σ (cùng vậy của Pháp sư và Xạ thủ). Ngưỡng ±25 %.
+- **dps:** (Σ trung bình sát thương ÷ Σ trung bình giờ) của vũ khí ÷ cùng vậy của Pháp sư. Cả nghề gộp các vũ khí, trọng số bằng nhau.
+- **Trần từng vùng, mỗi vũ khí:** giờ ≤ +50 % đối chứng cùng vùng; dps ≤ 125 % Pháp sư cùng vùng. Vượt một ô là vũ khí Không đạt.
+- Ba nghề cũ (Hộ vệ, Pháp sư, Xạ thủ) đo và in cùng thước; vượt chỉ ghi nhận, không đổi số. Đối chứng vẫn là Pháp sư + Xạ thủ.
+- Báo cáo luôn in cách cũ (gộp mọi lượt) bên cạnh, kèm bảng theo vùng.
+- Kết luận chỉ tính trên seed mới s7–s9 (thêm s10–s12 theo luật nhiễu); không dùng số vòng 1–2.
+
 ## 4. Ngưỡng riêng cho nghề buff / độc (Dược Sĩ)
 N1, N2, N3, N5 áp nguyên (theo vũ khí: Bình Ném, Vạc Thuốc, Ống Phun Bong Bóng). Sửa hai chỗ vì dps đơn không đo hết nghề này:
 | # | Ngưỡng | Đạt khi |
@@ -49,4 +58,5 @@ Giáp Cỗ Máy + T4: **không thuộc tài liệu này**, theo PD-660 (đo tr�
 - Mọi chỗ ngưỡng này không bao phủ (chiêu Gió, buff, T4) ghi TBD + PIC + lý do, không đánh Đạt.
 
 ## Lịch sử
+- v1.01 · 2027-01-01 · +mục 3b: gộp «tổng 5 vùng», trần từng vùng, seed mới (PD-807, 809) · (PO) Mia
 - v1.00 · 2026-12-31 · tạo: N4 bằng bot, N5 theo hạ tối đa mỗi ô, 3 seed + luật nhiễu 3 seed thêm, ngưỡng riêng nghề buff / độc, cách đo chiêu bot không bấm; PD-661 · (PO) Mia
