@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: trả lời kỹ thuật cho QC (K-251231-684): vùng độc Dược Sĩ đếm nhịp từ lúc đặt vạc (không theo nhịp chung), tổng Vạc Độc đo được 2,1–2,3 nên đề xuất dung sai ±0,1; Vạc Bong Bóng Lớn với mã hiện tại chỉ lên 5 / 4 / 4 lớp, đề xuất đổi nhịp 950 / 1150 ms; cách mở chiêu cuối T4, cách đo chiêu cuối của Hộ vệ theo khiên, tên trường công khi hạ boss; chưa đổi mã game.
 - Tài liệu: sửa yêu cầu nghề Dược Sĩ (bản 1.03) theo kế hoạch kỹ thuật: Vạc Độc không làm chậm quái, Phước Hồng hồi 1 % máu mỗi nhịp có làm tròn (sai số tối đa 5 máu, bé ngã không được hồi, hai vùng chồng nhau lấy mức lớn nhất), thêm luật mốc độc khi ở trần, và ghi các ca chơi chung chỉ kiểm sau khi luật phòng (C11) xong; chưa đổi mã game.
 - Tài liệu: soát kỹ thuật phần nền nghề Dược Sĩ (2 commit đầu): đạt có điều kiện, còn chế độ 3D sập khi chọn Dược Sĩ và luật phòng chơi chung chưa làm; trả lời 2 câu số: Vạc Độc không làm chậm quái, vùng hồi Phước Hồng chồng nhau lấy mức lớn nhất (K-251231-673).
 - Tài liệu: sửa yêu cầu Giáp Cỗ Máy và chiêu cuối T4 của 0.9.7 (v1.02) theo kế hoạch kỹ thuật: boss bất tử hoặc có khiên thì không tích giáp và không vỡ giáp, thống nhất tên khoá hồi vỡ giáp, ghi lại 7 đề xuất của QC; chưa đổi mã game.

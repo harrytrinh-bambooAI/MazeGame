@@ -1,5 +1,5 @@
 # TECH-GIAP-T4-097 · Kế hoạch kỹ thuật Giáp Cỗ Máy + mở T4 (0.9.7)
-Phiên bản: v1.00 · 2026-12-31 · (Tech Lead) Ben, TL-1 · thẻ K-251231-660 (S97-08)
+Phiên bản: v1.01 · 2026-12-31 · (Tech Lead) Ben, TL-1 · thẻ K-251231-660 (S97-08), K-251231-684 (mục 10 Trả lời QC)
 
 Nguồn: mã `origin/release/0.9.7` @ 6d043e85 (đọc 31/12 14:00–14:40, mọi `tệp:dòng` dưới đây theo commit này); `Docs/product/US-097-GIAP-T4.md` v1.00 (Mia, 82 AC); `Docs/product/REVIEW-US-097-GIAP-T4.md` (Celine, @7004629e); `Docs/product/SPRINT-097.md` v1.00 §4 S97-08 / 19 / 20 / 23, §6; `PO-DECISIONS.md` v1.77 (PD-525, 591, 662..666) và PD-674..677 (Mia K-251231-669, tới lúc push, đã đối chiếu ở mục 9); `Docs/design/TECH-DUOC-SI-097.md` v1.02 (mẫu, bảng đường §2, ước §7, §8).
 Chỉ là kế hoạch, chưa sửa mã. Không thêm tính năng ngoài US-097G / SPRINT-097. Không đặt số cân bằng: mọi số Giáp là số [TẠM] của PD-664, nằm trong dữ liệu. Chỗ cần PO quyết ghi "chuyển Mia" (mục 9).
@@ -139,10 +139,39 @@ Còn chuyển Mia (không chặn code C0..C6):
 | P1b | T4 có còn bị "trần theo nút" không (PD-591: chưa mua nút = T0, nút nhỏ ≤ T2, nút lớn ≤ T3; T4 chưa có luật nút) | T4 = đã đạt T3 theo nút **và** xong `TL-<nghề>-40`; không đòi nút mới (không thêm nút) |
 | P6 (A5) | Biên phần chiêu kho của chiêu lớn T4 (AC-097G-6-4) | biên chiêu kho T3 cùng nghề, số lấy từ dữ liệu (Kane) |
 
+## 10. Trả lời QC (K-251231-684)
+Nguồn: `Docs/qa/REVIEW-TC-097G-V102.md` v1.00 (Anna, `origin/docs/tc-093` @7a9c05b5: M-3, T-4); `US-097-GIAP-T4.md` v1.02 (AC-097G-5-2, 6-4, 7-8, 9-2); `PO-DECISIONS.md` PD-674, PD-680; mã `origin/release/0.9.7` @f3573ce1 (các dòng `talents.ts` dưới đây trùng @6d043e85 của mục 3), đọc bằng `git show` / `git grep`, không sửa mã. Chỉ đề xuất; không thêm nút, khoá dữ liệu hay tính năng.
+
+### 10.1 Biên chiêu lớn T4 của Hộ vệ (M-3, PD-680 P6): đề xuất cho Mia ghi PD
+Dữ liệu (đọc 31/12): chiêu kho T3 (ô SPACE, `unlock: pack_3`, id `_3`) mỗi nghề đúng 1 chiêu: `star_rain_3` (Xạ thủ, `rain` 2,2 × 3 đợt, hồi 16 s), `light_storm_3` (Pháp sư, `rain` 2,4 × 3 đợt, hồi 16 s), `light_dome_3` (Hộ vệ, `shield` 3,5 s, 360°, hồi 18 s, **0 sát thương**). Chiêu lớn T4 Hộ vệ (`engines.json`): `tal_khien_day_len_t4` Khiên Bùng (`shield` 5 s, 360°, `healTeamPct` 0,1, hồi 30 s, 0 sát thương) và `tal_giao_xuyen_nay_t4` Giáo Rền (`slam` `damageMul` 4,8, hồi 30 s).
+| Phương án | Luật | Hộ vệ ra số | Chi phí / rủi ro |
+|---|---|---|---|
+| **G-a (Ben khuyên)** | Biên = **hiệu ứng chính** của chiêu kho T3 cùng nghề, **chia theo hồi chiêu** (cùng đơn vị "mỗi giây" như AC 6-4). Xạ thủ / Pháp sư: hiệu ứng chính là sát thương → hệ số/s = `damageMul` × `waves` ÷ hồi (s): 0,41 / 0,45. Hộ vệ: hiệu ứng chính là khiên → **tỉ lệ phủ khiên** = `durationMs` ÷ `cooldownMs` = 3 500 ÷ 18 000 = **0,194** | Khiên Bùng 5 000 ÷ 30 000 = 0,167 ≤ 0,194 → trong biên. Giáo Rền (Hộ vệ không có chiêu kho T3 sát thương): lấy biên sát thương thấp nhất của chiêu kho T3 hai nghề kia, 0,41/s; Giáo Rền 4,8 ÷ 30 = 0,16/s → trong biên. Phần hồi của Khiên Bùng (0,1) không có số T3 cùng nghề: so biên hồi một lần `healTeamPct` 0,04–0,15 (TECH-DUOC-SI §11.4 B12a) | Không thêm trường: mọi số đọc từ `skills.json` / `engines.json`, TC đo bằng script đọc dữ liệu. Vì sao chia theo hồi: T4 hồi 30 s, T3 hồi 16–18 s; so thẳng `durationMs` (5 s > 3,5 s) sẽ đỏ oan dù khiên phủ ít hơn |
+| G-b | Hộ vệ chỉ đo phần `engine` ≤ `cap`; phần chiêu kho ghi "không áp" kèm lý do (chiêu T3 cùng nghề không có sát thương) | Không có số | Rẻ nhất, nhưng phần kho của Hộ vệ không bao giờ đỏ (đúng lỗ hổng Anna nêu ở M-3 b) |
+Cách xác định "chiêu kho T3 cùng nghề" cho TC (M-3 c): chiêu trong `skills.json` có `classId` = nghề, `unlock` = `pack_3` (id hậu tố `_3`, phím SPACE); biến thể `_v` không tính. Hiện mỗi nghề đúng 1 chiêu.
+
+### 10.2 AC-097G-5-2: đường mã để T4 mở theo PD-680 (đạt T3 theo nút **và** xong `TL-<nghề>-40`)
+Sửa ở C7 (S97-20). Khi `t4Live = false`, `talentMaxTier` = 3 nên cả hai sửa đều là nhánh chết, giữ 0.9.6 từng bit.
+| # | Tệp:dòng | Hiện tại | Sửa |
+|---|---|---|---|
+| 1 | `src/domain/character/talents.ts:154` | vòng cổng chỉ duyệt `x.auto && x.tier <= 3` | `x.tier <= talentMaxTier(content)`: nút `<lối>.t4` (`gate.story` = `TL-<nghề>-40`, `talents.json:70-83` …) vào vòng; vòng dừng ở Thử Lòng đầu tiên chưa xong (`:156-157`) nên `gate` = 4 chỉ khi xong cả TL-10..40 |
+| 2 | `talents.ts:160` (trần theo nút ở `:152`, tối đa 3) | `Math.min(cap, gate, talentMaxTier(content))` | `Math.min(cap === 3 ? 4 : cap, gate, talentMaxTier(content))`: T4 không có luật nút riêng, chỉ cần đã **đạt T3 theo nút** (≥ 2 nút hoặc 1 nút giá ≥ 2, `:152`); không thêm nút (PD-680) |
+| 3 | `src/domain/character/classKit.ts:182-184` | chiêu lớn vào kho khi `owned.has(n.id)`; nút `.t4` là `auto`, không bao giờ có cờ (`nodeState` trả `prev` ở `talents.ts:45`) → T4 đạt rồi chiêu lớn vẫn **không** vào kho | Nút `auto` của nhánh Lối: điều kiện là `talentLaneTier(content, classId, b.laneId, flags) >= n.tier` thay cho `owned`; Lối nào vào kho theo AC-097G-6-1 / 7-8 |
+| 4 | Tự nhận tầng 4, không sửa | `lanes.ts:43` (cỗ máy, `lane.tiers[4]` có ở `engines.json:138` …), `engineFxView.ts:29`, `laneOfLoadout` (`lanes.ts:52-57`, đã nhận `t` 0..4, kẹp theo `talentMaxTier`) | Thêm vitest: đủ / thiếu từng điều kiện |
+| 5 | `src/ui/talentTab.tsx:59-61` | còn chữ "⭐4 → mở sớm ở cấp 35" | Bỏ theo PD-674 (C8, đã ghi mục 9); trạng thái T4 trên tab: chưa cấp 40 → 🔒, chưa xong `TL-<nghề>-40` → 📜 |
+Đề xuất chữ AC-097G-5-2 (Mia / BA sửa; T-4 của Anna): Tiền điều kiện "Lối **đạt T3 theo nút** (≥ 2 nút hoặc 1 nút giá ≥ 2) và đã xong `TL-<nghề>-40`"; ca âm: (a) chưa đạt T3 theo nút, đã xong TL-40 → `talentLaneTier` < 4; (b) đạt T3 theo nút, chưa xong TL-40 → 3; (c) cấp 39 xong TL-40 chỉ dựng được bằng **ép dữ liệu** (`minLevel: 40`, `talentQuests.json:120`); `talentLaneTier` không đọc cấp nên ca (c) ra 4, 🔒 là việc của tab. Gỡ `[TẠM Ben, Q-Ben-G6]`.
+
+### 10.3 AC-097G-9-2: tên trường công theo ghế
+`bossDefeated` hiện có `seat` (ghế đánh đòn cuối) và `credit` (các ghế có mặt, `world.ts:715` `creditSeats`) ở `boss/base.ts:413`, kiểu ở `sim/types.ts:124`; `credit` đã dùng nên **không** dùng lại tên này.
+- Tên đặt: **`dmgShare`** (`dmgShare?: number[]`). Chỉ số mảng = ghế (0..n − 1); giá trị = phần trăm **nguyên** máu boss bị trừ thực (sau Giáp / trần / `mitigate`, gồm đòn cỗ máy và độc) do ghế đó gây; tổng **đúng 100** (chia phần dư lớn nhất, hoà thì ghế nhỏ trước); ghế có số trừ thực > 0 thì ≥ 1. Đòn không có ghế (`seat` −1) không tính.
+- Chỉ phát khi `t4Live = true` (vắng khi tắt), để golden n = 1 và bản tắt giữ từng bit. Bộ đếm theo ghế đặt trong boss, cộng ở `takeHit` bằng số `got`; không thêm tin mạng mới (khách đọc từ sự kiện như `credit`).
+- AC đo: `sum(dmgShare)` = 100; mỗi ghế có ≥ 1 đòn trúng (`got` > 0) thì `dmgShare[ghế]` ≥ 1. June / Mia thay "TBD" bằng `dmgShare`.
+
 ## Tư duy phía sau
 Nguồn: mã `release/0.9.7` @ 6d043e85 đọc bằng `git show` / `git grep`, 1 probe vitest trên bản xuất; US v1.00, review Celine, PD-525 / 591 / 662..666. Lựa chọn: đặt Giáp ở **một cửa** `Engines.damage()` thay vì cờ `engine` trong `hitEnemy`, vì độc Dược Sĩ cũng dùng `engine: true`; đọc cờ ở **một chỗ** `engineOptionsFor` để "tắt = 0.9.6" là nhánh chết như cách cỗ máy 0.9.1 đã giữ golden. Ảnh băm tắt chụp trên `v0.9.6` trước khi viết mã (theo tiền lệ `lanesMinor`), vì so hai trạng thái cùng mã mới không chứng minh được "giống 0.9.6". Giả định: Hank làm S97-13 rồi S97-19 (theo SPRINT); ước dựa trên S96-07 / TECH-DUOC-SI §7. Độ tin cậy: cao cho K1..K4 (có tệp:dòng và probe); trung bình cho ước C4 (3 kiểu động cơ đổi kiểu mục tiêu). Mindset: DV3 (không tin nơi gọi), DV8 (lỗi để lộ: T4 không đạt được), DV7 (save không xoá cờ).
 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2026-12-31 | Thêm mục 10 "Trả lời QC": biên chiêu lớn T4 Hộ vệ (G-a: theo hiệu ứng chính chia hồi chiêu, khiên 0,194; G-b: không áp) chờ Mia ghi PD; đường mã T4 theo PD-680 (`talents.ts:154`, `:160`, `classKit.ts:182`, `talentTab.tsx:59-61`) và chữ đề xuất AC-097G-5-2; tên trường công `dmgShare` cho AC-097G-9-2 (K-251231-684) | (Tech Lead) Ben |
 | v1.00 | 2026-12-31 | Bản đầu: 15 đường Giáp đặt cạnh TECH-DUOC-SI §2, trả lời Q-Ben-G1..G5 và M1 / M3 / M4 / M5 / M6 / A1 / A2 / S1 của review Celine (probe A1, M1), cách giữ `t4Live=false` = 0.9.6 (B1..B7), 11 commit, ước S97-19 5 / S97-20 4, đường găng ≈ 11,75; đối chiếu PD-674..677, còn 2 câu chuyển Mia (P1b, P6); thẻ K-251231-660 (S97-08) | (Tech Lead) Ben |
