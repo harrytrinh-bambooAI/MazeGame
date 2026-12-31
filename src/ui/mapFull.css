@@ -1,0 +1,36 @@
+/* S98-03 · US-098: màn bản đồ to. Số đo là px màn hình thật (bỏ --ui-z của #ui). Màn đứng yên, không hiệu ứng (AC-098M-2-7). */
+.mf {
+  position: absolute; inset: 0; box-sizing: border-box; zoom: calc(1 / var(--ui-z, 1)); overflow: hidden;
+  padding: calc(var(--sa-t, 0px) + var(--g)) calc(var(--sa-r, 0px) + var(--g)) max(var(--g), var(--sa-b, 0px)) calc(var(--sa-l, 0px) + var(--g));
+  display: grid; gap: var(--g); grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+  background: #07060f; color: var(--text); font: 400 var(--f) / 1.22 var(--font);
+}
+.mf.has-bar { grid-template-rows: var(--bh) minmax(0, 1fr); }
+.mf * { box-sizing: border-box; }
+.mf-sm { --g: 6px; --p: 6px; --gg: 5px; --gr: 4px; --r: 8px; --f: 12px; --fs: 11px; --fh: 15px; --fq: 13.5px; --sy: 1.5px; --bh: 44px; --sp: 28px; --nt: 22px; --ph: 6px; }
+.mf-mid { --g: 8px; --p: 8px; --gg: 7px; --gr: 5px; --r: 10px; --f: 13px; --fs: 12px; --fh: 17px; --fq: 15px; --sy: 2px; --bh: 44px; --sp: 34px; --nt: 27px; --ph: 7px; }
+.mf-pad { --g: 12px; --p: 12px; --gg: 12px; --gr: 9px; --r: 12px; --f: 17px; --fs: 15px; --fh: 24px; --fq: 20px; --sy: 4px; --bh: 52px; --sp: 48px; --nt: 38px; --ph: 11px; }
+.mf-pc { --g: 16px; --p: 18px; --gg: 14px; --gr: 10px; --r: 14px; --f: 26px; --fs: 22px; --fh: 34px; --fq: 30px; --sy: 6px; --bh: 64px; --sp: 66px; --nt: 53px; --ph: 14px; }
+.mf-col {
+  display: flex; flex-direction: column; gap: var(--gg); min-height: 0; min-width: 0; overflow: hidden;
+  padding: var(--p); border: 2px solid var(--line); border-radius: var(--r); background: var(--bg);
+}
+.mf-info { border-color: var(--cyan); }
+.mf-quests { border-color: var(--eyebrow); }
+div.mf-center { display: flex; align-items: center; justify-content: center; min-height: 0; padding: 0; }
+.mf-map { position: relative; line-height: 0; border: 3px solid var(--cyan); border-radius: 4px; background: var(--bg); }
+.mf-map canvas { display: block; image-rendering: pixelated; }
+.mf-dot, .mf-npc, .mf-goal { position: absolute; pointer-events: none; }
+.mf-dot { border-radius: 50%; background: #fff; border: 2px solid var(--bg); box-shadow: 0 0 0 2px #fff8; }
+.mf-goal { border-radius: 50%; border: 3px solid var(--gold); }
+.mf h3 { margin: 0; font: 800 var(--fh) / 1.05 var(--font-title); }
+.mf-info h3 { color: var(--cyan); }
+.mf-quests h3 { color: var(--eyebrow); }
+.mf-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex: none; }
+.mf-x {
+  flex: none; width: var(--bh); height: var(--bh); padding: 0; cursor: pointer;
+  border: 2px solid var(--cyan); border-radius: var(--r); background: var(--card); color: #fff; font: 800 calc(var(--f) * 1.3) / 1 var(--font);
+}
+html[data-pad-nav] .mf [data-nav]:focus, .mf [data-nav]:focus-visible { outline: 3px solid var(--gold); outline-offset: -1px; }
+/* Lớp nút HUD trên body (z-index ≤ 8) không được nằm trên màn bản đồ (AC-098M-2-1). */
+#ui:has(.mf) { z-index: 9; }

@@ -57,7 +57,8 @@ function menuPress(b: PadBtn) {
   } else if (b === 'circle' || b === 'options') {
     const el = ensureFocus();
     if (el) key(el, 'Escape');
-  } else if (b === 'up' || b === 'down' || b === 'left' || b === 'right') menuMove(b);
+  } else if (b === 'r2') document.querySelector<HTMLElement>('[data-pad-map]')?.click(); // AC-098M-1-2: R2 lần nữa đóng bản đồ
+  else if (b === 'up' || b === 'down' || b === 'left' || b === 'right') menuMove(b);
 }
 
 function menuMove(d: 'up' | 'down' | 'left' | 'right') {

@@ -655,7 +655,7 @@ for (const d of DEVICES) {
     await page.getByTestId('touch-map').tap();
     expect(await page.evaluate(() => window.__mca!.hud()!.mapOpen)).toBe(true);
     await devShot(page, d, '4-map');
-    await page.getByTestId('touch-map-close').tap();
+    await page.getByTestId('map-close').tap();
 
     if (d.boss) {
       await page.evaluate(async () => {

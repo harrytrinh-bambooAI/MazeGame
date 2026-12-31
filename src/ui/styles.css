@@ -1569,17 +1569,6 @@ kbd {
 .th-hot.down {
   box-shadow: inset 0 0 0 2px #2de2ffcc, 0 0 14px #2de2ff66;
 }
-.th-map-close {
-  display: none;
-  position: absolute;
-  inset: 0;
-  background: transparent;
-  border: 0;
-  pointer-events: auto;
-}
-.touch-controls.map-open .th-map-close {
-  display: block;
-}
 .touch-controls.map-open .tb,
 .touch-controls.map-open .tj-zone,
 .touch-controls.map-open .tj-hint,
