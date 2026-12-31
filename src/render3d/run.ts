@@ -329,6 +329,7 @@ export class Render3dRun {
         break;
       case 'skillFail':
         if (ev.reason === 'mana') this.hud.toast('Chưa đủ mana');
+        else if (ev.reason === 'no_target') this.hud.toast('🎯 Lại gần quái hơn');
         else if (ev.reason === 'locked') this.hud.toast(`Kỹ năng ${ev.key} chưa mở`);
         break;
       case 'barrierBlock':

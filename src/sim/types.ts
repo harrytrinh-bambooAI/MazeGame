@@ -92,7 +92,9 @@ export type SimEvent =
   | { type: 'heroShot'; id: number; fx: string; seat?: number }
   | { type: 'heroShotGone'; id: number; x: number; y: number; fx: string; aoe: number }
   | { type: 'skillCast'; key: string; skillId: string; behavior: string; seat?: number }
-  | { type: 'skillFail'; key: string; reason: 'mana' | 'cooldown' | 'locked'; seat?: number }
+  | { type: 'skillFail'; key: string; reason: 'mana' | 'cooldown' | 'locked' | 'no_target'; seat?: number }
+  /** Phân Thân Bóng (PD-801): 2 chỗ bóng đứng = chỗ sẽ nổ sau `ms`; chỉ để vẽ. */
+  | { type: 'shadowOn'; pts: { x: number; y: number }[]; ms: number; seat: number }
   | { type: 'shieldOn'; untilMs: number; seat?: number }
   /** Biến thể kỹ năng (Docs/product/PROPOSAL-SACH.md): tường tạm Khiên Neo / Tường Băng (đoạn x1,y1 → x2,y2). */
   | { type: 'barrierOn'; id: number; x1: number; y1: number; x2: number; y2: number; ms: number; fx: 'anchor' | 'ice' | 'rock'; seat?: number }
