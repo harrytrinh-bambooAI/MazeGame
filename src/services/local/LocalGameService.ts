@@ -4,6 +4,8 @@ import { EventBus } from '@/core/eventBus';
 import { newRequestId, uuidFrom } from '@/core/ids';
 import { Rng } from '@/core/rng';
 import { nameProblem, newCharacter, type NewCharacterInput } from '@/domain/character/character';
+import { CLASS_KIT_LIVE } from '@/domain/character/classKit';
+import { VARIANT_BOOKS } from '@/domain/character/skillBooks';
 import { SAVE_VERSION } from '@/domain/records';
 import { FreezableStorage } from './freezableStorage';
 import { makeBundle, migrateData, readBundle, SaveFormatError, validateData } from '@/storage/saveBundle';
@@ -112,6 +114,9 @@ export class LocalGameService implements GameService {
   async openCharacter(charId: string) {
     const v = await this.processor.open(charId);
     if (!v) throw new Error('Không tìm thấy nhân vật.');
+    // PD-790: sách biến thể bé đã có đổi thành trang. Ghi hỏng thì sách còn nguyên, lần mở sau đổi tiếp.
+    if (CLASS_KIT_LIVE && VARIANT_BOOKS.some((k) => (v.stacks.get(k)?.qty ?? 0) > 0))
+      await this.dispatch({ type: 'skill.booksToPages', charId, requestId: newRequestId() });
     return v;
   }
 

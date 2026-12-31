@@ -1305,9 +1305,14 @@ export class App {
     this.openDialogue({ title: `${q.episode} · ${q.title}`, lines: [...d.intro, ...d.outro] });
   }
 
+  /** PD-790: cờ classKit bật → lựa chọn sách của rương hiện đúng thứ sẽ nhận (trang sách). Giá trị gửi đi vẫn là `book:…`. */
+  private shownChestOption(opt: string): string {
+    return CLASS_KIT_LIVE && opt.startsWith('book:') ? `pages:${this.content.progression.skillBooks.pagesPerBook}` : opt;
+  }
+
   /** Nhãn lựa chọn rương "chọn 1". */
   chestOptionLabel(opt: string): string {
-    const [kind, arg] = opt.split(':') as [string, string | undefined];
+    const [kind, arg] = this.shownChestOption(opt).split(':') as [string, string | undefined];
     const slot = (id: string) => this.content.slots.find((x) => x.id === id)?.name ?? id;
     if (kind === 'pages') return `${arg} trang sách kỹ năng`;
     if (kind === 'book') return ({ 'book:variant': 'Sách biến thể (gói đang dùng)', 'book:variant_1': 'Sách biến thể gói I', 'book:variant_2': 'Sách biến thể gói II' } as Record<string, string>)[opt] ?? opt;
@@ -1322,7 +1327,7 @@ export class App {
 
   /** Hình cho lựa chọn rương "chọn 1" (nút icon trước, như bảng chọn thưởng boss). */
   chestOptionArt(opt: string): Pick<DialogueChoice, 'icon' | 'glyph' | 'badge'> {
-    const [kind, arg] = opt.split(':') as [string, string | undefined];
+    const [kind, arg] = this.shownChestOption(opt).split(':') as [string, string | undefined];
     const slotIcon = (id: string) => (id === 'weapon' ? ((this.character && this.content.classes.get(this.character.classId)?.starterWeapon) ?? 'sword') : id);
     if (kind === 'pages') return { icon: 'book_page', badge: `×${arg}` };
     if (kind === 'book') return { icon: 'skill_book', ...(arg === 'variant_1' ? { badge: 'I' } : arg === 'variant_2' ? { badge: 'II' } : {}) };

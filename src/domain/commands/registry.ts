@@ -18,7 +18,7 @@ import { storyEnding, storyMark } from './storyCommands';
 import { cheatApply } from './cheatCommands';
 import { kitSetSlot } from './kitCommands';
 import { talentBuy, talentMastery, talentPick, talentRespec } from './talentCommands';
-import { runeCraft, runeEquip, skillLearnVariant, skillSetForm, skillUpgrade } from './skillBookCommands';
+import { runeCraft, runeEquip, skillBooksToPages, skillLearnVariant, skillSetForm, skillUpgrade } from './skillBookCommands';
 import { buyConsumable, buyOffer, openShop, pinOffer, unpinOffer } from './shopCommands';
 import { tradeAbort, tradeCommit, tradePrepare } from './tradeCommands';
 import type { BaseCommand, CommandHandler } from './types';
@@ -74,6 +74,7 @@ registerCommand('story.mark', storyMark);
 registerCommand('story.ending', storyEnding);
 // Sách kỹ năng: bậc / biến thể / Ấn (Docs/product/PROPOSAL-SACH.md)
 registerCommand('skill.upgrade', skillUpgrade);
+registerCommand('skill.booksToPages', skillBooksToPages);
 registerCommand('skill.learnVariant', skillLearnVariant);
 registerCommand('skill.setForm', skillSetForm);
 registerCommand('kit.setSlot', kitSetSlot); // chọn 3 chiêu tự do (cờ classKit)

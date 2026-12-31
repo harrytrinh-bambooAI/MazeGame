@@ -50,6 +50,19 @@ export function bookFits(book: string, unlock: string): boolean {
   return false;
 }
 
+export const VARIANT_BOOKS = ['book:variant_1', 'book:variant_2', 'book:variant'] as const;
+
+/** PD-790 (cờ classKit): vật phẩm đếm có sách biến thể → đổi thành trang (1 sách = `pagesPerBook` trang). */
+export function booksAsPages(stacks: Readonly<Record<string, number>>, perBook: number): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [k, n] of Object.entries(stacks)) {
+    const book = (VARIANT_BOOKS as readonly string[]).includes(k);
+    const key = book ? PAGE_KEY : k;
+    out[key] = (out[key] ?? 0) + (book ? n * perBook : n);
+  }
+  return out;
+}
+
 /** Thông số tăng theo bậc (hiệu lực). Hệ số làm chậm (slowMul) không đổi để tránh khó đọc. */
 const POWER_KEYS = ['durationMs', 'damageMul', 'radius', 'tiles', 'aoeRadius', 'aoeMul', 'counterMul', 'pushRadius', 'rootMs', 'stunMs', 'wallMs'];
 
