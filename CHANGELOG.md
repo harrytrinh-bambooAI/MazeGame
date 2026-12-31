@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Dược Sĩ, Sát Thủ: tới mốc cốt truyện nay được tặng vũ khí Dẫn Lối như các nghề khác.
 - Dược Sĩ chưa mở: 4 món đổi tên cho khớp hình: «Mũ Bác Sĩ Robot», «Dây Chuyền Cánh Hồng», «Ống Phun Thuốc Hồng», «Áo Giáp Bác Sĩ Robot».
 - Dược Sĩ chưa mở: bộ Pháp Chế Bong Bóng có hình riêng cho cả 13 món (giáp than chì tròn, bình chứa và ống dẫn neon xanh chanh).
 - Dược Sĩ chưa mở: bộ Thầy Thuốc Đom Đóm có hình riêng cho cả 13 món (giáp trắng cánh nhọn, dấu cộng neon hồng).

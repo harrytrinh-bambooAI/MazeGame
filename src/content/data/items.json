@@ -1733,6 +1733,72 @@
     "maxLevel": 50
   },
   {
+    "weaponType": "dagger",
+    "setId": null,
+    "craftOnly": false,
+    "questOnly": true,
+    "id": "guide_dagger",
+    "name": "Song Đoản Đao Dẫn Lối",
+    "slot": "weapon",
+    "minLevel": 1,
+    "maxLevel": 50
+  },
+  {
+    "weaponType": "shuriken",
+    "setId": null,
+    "craftOnly": false,
+    "questOnly": true,
+    "id": "guide_shuriken",
+    "name": "Phi Tiêu Dẫn Lối",
+    "slot": "weapon",
+    "minLevel": 1,
+    "maxLevel": 50
+  },
+  {
+    "weaponType": "claw",
+    "setId": null,
+    "craftOnly": false,
+    "questOnly": true,
+    "id": "guide_claw",
+    "name": "Móng Vuốt Dẫn Lối",
+    "slot": "weapon",
+    "minLevel": 1,
+    "maxLevel": 50
+  },
+  {
+    "weaponType": "flask",
+    "setId": null,
+    "craftOnly": false,
+    "questOnly": true,
+    "id": "guide_flask",
+    "name": "Bình Ném Dẫn Lối",
+    "slot": "weapon",
+    "minLevel": 1,
+    "maxLevel": 50
+  },
+  {
+    "weaponType": "cauldron",
+    "setId": null,
+    "craftOnly": false,
+    "questOnly": true,
+    "id": "guide_cauldron",
+    "name": "Vạc Thuốc Dẫn Lối",
+    "slot": "weapon",
+    "minLevel": 1,
+    "maxLevel": 50
+  },
+  {
+    "weaponType": "bubbler",
+    "setId": null,
+    "craftOnly": false,
+    "questOnly": true,
+    "id": "guide_bubbler",
+    "name": "Ống Phun Dẫn Lối",
+    "slot": "weapon",
+    "minLevel": 1,
+    "maxLevel": 50
+  },
+  {
     "weaponType": null,
     "setId": null,
     "craftOnly": false,
