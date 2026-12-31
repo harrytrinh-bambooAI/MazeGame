@@ -432,14 +432,30 @@ export class FxView {
       this.prog.layers(skillId, x, y - 28);
       return true;
     }
+    if (skillId === 'kit_assassin_gio_30_shuriken') return this.skillClip(skillId, x, y - 28, { radius: 32, noProg: true });
     const c = CAST[skillId];
     if (!c) return false;
     return this.skillClip(skillId, x, y + c.dy, { radius: c.radius, rot: c.aim ? Math.atan2(facing.y, facing.x) : undefined });
   }
 
-  /** Lướt có hình riêng thay vệt Sét mượn: Nhát Sau Lưng (chỗ tới, sau lưng quái). false = bên gọi vẽ vệt lướt chung. */
-  skillDash(id: string, x: number, y: number): boolean {
-    return (assassinBaseClip(id) ?? id) === 'kit_assassin_am_20' && this.skillClip(id, x, y - 16);
+  /**
+   * Lướt của Sát Thủ: hình riêng ở chỗ tới, không mượn vệt Sét. Gió (hình vẽ hướng phải) xoay theo hướng lướt `dir`, sang trái thì lật;
+   * Nhát Sau Lưng (hình vầng trăng) giữ thẳng. false = không phải chiêu Sát Thủ, bên gọi vẽ vệt lướt chung.
+   */
+  skillDash(id: string, x: number, y: number, dir: { x: number; y: number } = { x: 1, y: 0 }): boolean {
+    const own = assassinBaseClip(id) ?? id;
+    if (!own.startsWith('kit_assassin_')) return false;
+    const aim = own === 'kit_assassin_am_20' ? {} : { rot: Math.atan2(dir.y, dir.x), flipY: dir.x < 0 };
+    if (!this.skillClip(id, x, y - 16, aim)) this.burst(x, y - 16, 0xb9a7ff, 10); // hình chưa nạp: chỉ hạt
+    return true;
+  }
+
+  private windRing: Phaser.GameObjects.Sprite | null = null;
+
+  /** Lốc Dao / Bão Dao (Gió 30 / 50) có hình vòng riêng → bỏ vòng báo trước chung (tránh chồng hai vòng). */
+  hasWindRing(id: string): boolean {
+    const own = assassinBaseClip(id) ?? id;
+    return /^kit_assassin_gio_[35]0$/.test(own) && this.scene.anims.exists(`fx_skills.${own}.side`);
   }
 
   /** Vùng kỹ năng (sự kiện zoneOn): clip theo fx (dash/vine/ice) + vòng màu mờ dần làm hình thay/viền vùng. */
@@ -611,6 +627,12 @@ export class FxView {
     const col = ({ star: 0xffd23f, rockfall: 0x8c97ad, geyser: 0x8a6a40, piston: 0xff7a1a, sunbeam: 0xffb627 } as Record<string, number>)[ev.fx] ?? 0xfff2a8;
     const CLIP: Record<string, string> = { star: 'star_rain_3', light: 'light_storm_3' };
     const clip = CLIP[ev.fx] ?? (ev.fx.startsWith('kit_') ? ev.fx : undefined); // kit_*: clip riêng theo id chiêu (IN-41a)
+    if (clip && this.hasWindRing(clip)) {
+      // Các đợt cách nhau ngắn hơn clip: bỏ vòng cũ rồi mới vẽ (một vòng), không thêm vòng theo mốc (noProg).
+      this.windRing?.destroy();
+      this.windRing = this.skillSprite(clip, ev.x, ev.y, { radius: ev.radius, noProg: true });
+      return col;
+    }
     if (clip && this.skillClip(clip, ev.x, ev.y, { radius: ev.radius })) {
       if (!this.prog.has(clip)) this.burst(ev.x, ev.y, col, 10);
       return col;

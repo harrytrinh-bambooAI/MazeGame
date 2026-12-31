@@ -8,6 +8,14 @@ export const KIT_FX_RE = /^kit_(?:guardian|mage|ranger|assassin|alchemist)_(kim|
 /** Sát Thủ (K-251231-847): Phi Tiêu / Móng Vuốt chưa có hình riêng → dùng hình gốc cùng chiêu. null = không phải biến thể Sát Thủ. */
 export const assassinBaseClip = (id: string): string | null => /^(kit_assassin_(?:am|gio)_\d0)_(?:shuriken|claw)$/.exec(id)?.[1] ?? null;
 
+/** Hướng lướt = từ chỗ tung tới chỗ đến; gần như không nhích (kẹt tường) → hướng bé đang nhìn. */
+export function dashDir(from: { x: number; y: number }, to: { x: number; y: number }, facing: { x: number; y: number }): { x: number; y: number } {
+  const x = to.x - from.x;
+  const y = to.y - from.y;
+  const l = Math.hypot(x, y);
+  return l < 8 ? facing : { x: x / l, y: y / l };
+}
+
 export function kitFxOf(id: string): { element: string; level: number } | null {
   const m = KIT_FX_RE.exec(id);
   return m ? { element: m[1]!, level: Number(m[2]) } : null;

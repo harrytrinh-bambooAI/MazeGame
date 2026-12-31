@@ -18,7 +18,9 @@ import { CLASS_KIT_LIVE, kitCombat, kitSkillsFor, kitWeaponOf } from '@/domain/c
 import { questKeyText, regionKeyName } from '@/domain/regionKeys';
 import { characterGear, characterStats, equipmentBonuses, SET_TIER_LIVE } from '@/domain/items/equipment';
 import { setAura } from '../view/setAura';
+import type { Hero } from '@/sim/hero';
 import { spawnShadows } from '../view/shadowClones';
+import { assassinBaseClip, dashDir } from '../view/skillProg';
 import { towerSegments } from '@/domain/story/progress';
 import type { HeroWeapon } from '@/sim/hero';
 import type { Pet } from '@/sim/pet';
@@ -892,6 +894,8 @@ export class MazeScene extends Phaser.Scene {
   }
 
   private lastCastId = '';
+  /** Chỗ tung chiêu gần nhất: hướng hình lướt của Sát Thủ (zoneOn không mang chỗ ngồi). */
+  private castFrom: { hero: Hero; x: number; y: number } | null = null;
   /** Bóng Phân Thân đang đứng (PD-801): bỏ khi tới giờ nổ. */
   private shadows: { s: Phaser.GameObjects.Sprite; until: number }[] = [];
 
@@ -958,7 +962,8 @@ export class MazeScene extends Phaser.Scene {
         fx.skillCast(art, actor.pos.x, actor.pos.y, actor.facing);
         // Khiên quanh bé / chiêu bắn tại nòng: vòng + lớp sáng + lõi + hạt theo mốc (chiêu bắn có thể dùng đạn tên khác kit_*, nên vẽ lúc tung chứ không chờ đạn).
         if (ev.behavior === 'shield' || ev.behavior === 'shield_slam') fx.prog.layers(art, actor.pos.x, actor.pos.y - 28);
-        else if (ev.behavior === 'power_shot' || ev.behavior === 'bounce_shot') fx.prog.layers(art, actor.pos.x + actor.facing.x * 28, actor.pos.y - 28 + actor.facing.y * 18);
+        else if ((ev.behavior === 'power_shot' && !assassinBaseClip(art)) || ev.behavior === 'bounce_shot') fx.prog.layers(art, actor.pos.x + actor.facing.x * 28, actor.pos.y - 28 + actor.facing.y * 18);
+        this.castFrom = { hero: actor, x: actor.pos.x, y: actor.pos.y };
         this.lastCastId = art; // sự kiện dash / tường / bẫy trói không mang id chiêu (golden băm) → lớp hình nhớ chiêu vừa tung
         break;
       }
@@ -969,8 +974,9 @@ export class MazeScene extends Phaser.Scene {
           const len = 3.2 * TILE;
           if (fx.skillClip(this.lastCastId, ev.x - (f.x * len) / 2, ev.y - (f.y * len) / 2 - 16, { radius: (len / 128) * 54, rot: Math.atan2(f.y, f.x), flipY: f.x < 0 })) break;
         }
-        // Nhát Sau Lưng (K-251231-847): hình riêng ở chỗ tới thay vệt Sét mượn.
-        if (ev.fx === 'dash' && fx.skillDash(this.lastCastId, ev.x, ev.y)) break;
+        // Lướt của Sát Thủ (K-847 / K-862): hình riêng ở chỗ tới, xoay theo hướng lướt.
+        if (ev.fx === 'dash' && fx.skillDash(this.lastCastId, ev.x, ev.y, this.castFrom ? dashDir(this.castFrom, ev, this.castFrom.hero.facing) : actor.facing)) break;
+        if (ev.fx === 'telegraph' && fx.hasWindRing(this.lastCastId)) break;
         // Vùng kỹ năng: clip gói kỹ năng nếu có, không thì vòng màu mờ dần (dash/ice/vine/telegraph).
         fx.skillZone(ev, this.zoneFollow(ev));
         break;
