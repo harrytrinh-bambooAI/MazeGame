@@ -80,14 +80,14 @@ export function readCharacterBundle(raw: unknown): Omit<CharacterBundle, 'format
 }
 
 /** Ghép nhân vật nhập vào save hiện có: thay toàn bộ bản ghi phiên chơi của nhân vật đó (giữ sổ giao dịch). */
-export function mergeCharacterInto(data: SaveData, b: ReturnType<typeof readCharacterBundle>): SaveData {
+export function mergeCharacterInto(data: SaveData, b: ReturnType<typeof readCharacterBundle>, { trustRest = false } = {}): SaveData {
   const id = b.character.id;
   const others = <T extends { charId: string }>(list: T[]) => list.filter((x) => x.charId !== id);
   const clashItem = b.items.find((i) => data.items.some((x) => x.id === i.id && x.charId !== id));
   if (clashItem) throw new SaveFormatError(`Mã vật phẩm "${clashItem.id}" đang thuộc nhân vật khác.`);
   const clashSale = b.sales.find((s) => data.sales.some((x) => x.id === s.id && x.charId !== id));
   if (clashSale) throw new SaveFormatError(`Mã lịch sử bán "${clashSale.id}" đang thuộc nhân vật khác.`);
-  const nameClash = nameProblem(b.character.name, data.characters, id);
+  const nameClash = nameProblem(b.character.name, data.characters.filter((c) => typeof c.name === 'string'), id);
   if (nameClash) throw new SaveFormatError(nameClash);
   const next: SaveData = {
     characters: [...data.characters.filter((c) => c.id !== id), b.character],
@@ -99,7 +99,8 @@ export function mergeCharacterInto(data: SaveData, b: ReturnType<typeof readChar
     shops: [...others(data.shops), ...b.shops],
     mazes: [...others(data.mazes), ...b.mazes],
   };
-  const errors = validateData(next);
+  // `trustRest` (dữ liệu máy đang hỏng): chỉ kiểm riêng nhân vật nhập, phần còn lại giữ nguyên như đang có.
+  const errors = validateData(trustRest ? { ...b, characters: [b.character], ledger: [] } : next);
   if (errors.length) throw new SaveFormatError(errors.join('\n'));
   return next;
 }

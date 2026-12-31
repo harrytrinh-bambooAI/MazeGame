@@ -15,6 +15,10 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Đẹp hơn: trên điện thoại, Balo trống và kệ ghim trống có hình lớn kèm chữ ngắn (S98-23).
 - Đẹp hơn: ở tab Đồng hành, bạn pet đang chọn hiện to hơn hẳn, xoay vòng như trước (S98-23).
 - Đẹp hơn: Xưởng Rèn chưa mở giờ chỉ đường bằng hình (bản đồ → Gấu Rêu → xưởng khoá) kèm vài món sắp chế được, thay cho biểu tượng lửa trơ (S98-23).
+- Sửa: một nhân vật bị hỏng dữ liệu không còn làm nhân vật khác mất phần vừa chơi, và không còn đè mất bản sao lưu tốt (K-251231-857).
+- Sửa: khôi phục sau khi hỏng dữ liệu giữ được phần vừa chơi mới hơn máy chủ, nhập đúng ID lấy lại được nhân vật bị mất trên máy, bản hỏng không còn đè lên máy chủ (K-251231-854).
+- Sửa: sau khi máy tự lấy lại bản cũ, đồng bộ nhiều nhân vật hoặc rớt mạng giữa chừng không còn làm mất đồ vừa chơi; hai tab không gửi bản cũ lên máy chủ (K-251231-852).
+- Sửa: máy bị hỏng dữ liệu rồi tự lấy lại bản cũ không còn đè bản tốt hơn trên máy chủ; có mạng thì tiến độ tự về (K-251231-846).
 - Nội bộ (chơi chung): thêm danh sách cờ thứ hai để bản sau bật nghề mới mà máy 0.9.6 vẫn thấy bạn trong phòng; bé chơi y như cũ (K-251231-843).
 - Nội bộ: sửa cách dựng một ca kiểm tự động đổi Kiếm ↔ Búa (tắt Tự mặc đồ trong ca); game không đổi (K-251231-837).
 - Nội bộ: sửa 3 ca kiểm tự động về đổi vũ khí đổi bộ chiêu (dựng sai, game không lỗi: cả Búa, Gậy 2 tay, Súng, Nỏ, Pháo, Phi Tiêu, Móng Vuốt, Vạc Thuốc, Ống Phun đều đổi đúng bộ chiêu) (K-251231-810).

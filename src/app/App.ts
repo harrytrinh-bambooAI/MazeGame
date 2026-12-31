@@ -8,7 +8,7 @@ import { newRequestId } from '@/core/ids';
 import { nameProblem, type NewCharacterInput } from '@/domain/character/character';
 import { LocalPinVault, type PinVault } from './accountPin';
 import { LocalAccountStore, idFlowOn, type AccountStore } from './accountId';
-import { HttpAccountApi, SyncedAccountStore, resolveAccountBase } from './accountServer';
+import { HttpAccountApi, SyncedAccountStore, resolveAccountBase, serviceBridge } from './accountServer';
 import { updateActions } from './swUpdate';
 import { accountSummary, type AccountSummary } from '@/domain/character/account';
 import { CLASS_KIT_LIVE } from '@/domain/character/classKit';
@@ -203,16 +203,8 @@ export class App {
     const base = idFlowOn() ? resolveAccountBase({ account: import.meta.env.VITE_ACCOUNT_BASE, relay: import.meta.env.VITE_RELAY_URL }, location) : null; // không có relay (hoặc e2e cũ): chỉ bản cục bộ
     if (!base) return local;
     return new SyncedAccountStore(local, new HttpAccountApi(base), {
-      exportSave: async (charId) => {
-        const save = JSON.parse(await this.service.exportCharacter(charId)) as object;
-        const c = (await this.service.listCharacters()).find((x) => x.id === charId);
-        return { save, updatedAt: c?.updatedAt ?? Date.now() };
-      },
-      importSave: async (save) => {
-        return (await this.service.importCharacter(JSON.stringify(save))).id;
-      },
+      ...serviceBridge(() => this.service),
       refresh: () => this.refreshCharacters(),
-      frozen: () => !!this.service.newerData,
     }, { get: (k) => localStorage.getItem(k), set: (k, v) => localStorage.setItem(k, v) }, (charId) => this.onKicked(charId), () => this.onNewer());
   }
   private newerAt = 0;
