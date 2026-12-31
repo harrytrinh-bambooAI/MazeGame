@@ -14,6 +14,9 @@ export const DEFAULT_IP_SALT = 'mca-ip-v1';
 const sha = (t) => createHash('sha256').update(t).digest('hex');
 const sameHex = (a, b) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
+/** Số định dạng của bản lưu (`saveVersion` do máy gửi); vắng hoặc lạ → 0, coi như cũ nhất. */
+const saveVersionOf = (s) => (Number.isSafeInteger(s?.saveVersion) && s.saveVersion > 0 ? s.saveVersion : 0);
+
 /** Khoá theo IP: IPv4 giữ nguyên; IPv6 gộp /64 (4 nhóm đầu); ::ffff:a.b.c.d coi như IPv4. */
 export function ipKey(ip) {
   const s = String(ip).toLowerCase().split('%')[0];
@@ -225,7 +228,8 @@ export function createAccountApi(o) {
       if (!fresh) return err(req, res, 404, 'not_found'), true;
       const tNow = now();
       const ts = Math.min(body.updatedAt, tNow + futureSlack);
-      if (ts > fresh.updatedAt) {
+      // Máy còn bản cũ không được đè bản lưu định dạng mới hơn (mất đồ, điểm nghề mới): trả saved=false như khi giờ cũ hơn.
+      if (ts > fresh.updatedAt && saveVersionOf(body.save) >= saveVersionOf(fresh.save)) {
         const rec = { ...fresh, save: body.save, updatedAt: ts };
         const prev = bytesOf(fresh);
         const delta = bytesOf(rec) - prev;

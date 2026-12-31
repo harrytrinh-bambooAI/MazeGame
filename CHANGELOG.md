@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa: máy còn bản game cũ dùng chung ID không còn ghi đè bản lưu mới hơn trên máy chủ; máy gặp dữ liệu của bản mới hơn thì giữ nguyên, không quay về bản sao cũ (K-251231-805).
 - Sửa: bấm "Dùng" hai lần thật nhanh (đèn lồng, Giày Gió, Khiên bong bóng, bình máu ở bản 3D) chỉ mất 1 món (K-251231-796).
 - Sửa (chơi chung qua mạng): một bé rời hẳn, bé khác vào trùng chỗ rồi đổi chủ phòng thì Thẻ Đội vẫn hiện đúng bé đã chơi (K-251231-796).
 - Sửa (chơi chung qua mạng): đang chờ chủ phòng cho món (Giày Gió / Khiên bong bóng) mà bé bấm thêm hoặc rời màn thì không còn hiện câu "Chưa cần" sai (K-251231-796).

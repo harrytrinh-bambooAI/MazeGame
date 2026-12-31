@@ -39,6 +39,11 @@ export class LocalGameService implements GameService {
   async init() {
     const version = (await this.storage.getMeta<number>('saveVersion')) ?? SAVE_VERSION;
     let data = await this.storage.exportData();
+    // Dữ liệu do bản game mới hơn ghi (vd vừa quay lui bản): giữ nguyên, không khôi phục bản sao cũ, không hạ số phiên bản.
+    if (version > SAVE_VERSION && data.characters.length) {
+      this.emit({ type: 'save.error', message: 'Dữ liệu từ phiên bản game mới hơn' });
+      return;
+    }
     let migrateError: string | null = null;
     if (version < SAVE_VERSION && data.characters.length) {
       // Nâng dữ liệu đang có trong DB lên hình dạng mới (bản sao lưu cũ vẫn giữ nguyên, readBundle tự nâng).
@@ -49,8 +54,7 @@ export class LocalGameService implements GameService {
         migrateError = `Nâng cấp dữ liệu lỗi: ${e instanceof Error ? e.message : String(e)}`;
       }
     }
-    const errors =
-      version > SAVE_VERSION ? ['Dữ liệu từ phiên bản game mới hơn'] : migrateError ? [migrateError] : validateData(data);
+    const errors = migrateError ? [migrateError] : validateData(data);
     if (errors.length && data.characters.length) {
       const restored = await this.restoreFromBackup();
       this.emit({ type: 'save.restored', reason: restored ? errors.join('; ') : 'Không có bản sao lưu hợp lệ' });
