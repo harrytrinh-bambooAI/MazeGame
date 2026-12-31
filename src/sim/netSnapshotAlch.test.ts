@@ -20,7 +20,7 @@ describe('S97-18 ab / pz qua ảnh co-op', () => {
     for (const r of Object.values(enemyRecs(full))) expect('pz' in r).toBe(false);
   });
 
-  it('ab: [hạn sát thương, tốc độ, giáp, số nguồn]; mirror nhận hạn; hết hạn gửi 0 một lần', () => {
+  it('ab: [hạn sát thương, tốc độ, giáp, % tốc độ]; mirror nhận hạn; hết hạn gửi 0 một lần', () => {
     const host = buildWorld(SC, 3);
     const mirror = buildWorld(SC, 3);
     mirror.viewSeat = 1;
@@ -33,7 +33,7 @@ describe('S97-18 ab / pz qua ảnh co-op', () => {
     host.heroes[1]!.addAlchBuff('2:b', 'damage', 0.2, t + 5, t);
     host.heroes[1]!.addAlchBuff('0:a', 'def', 0.1, t + 4, t);
     const d = host.netSnapshot();
-    expect(heroRecs(d)[1]!['ab']).toEqual([q2(t + 5), 0, q2(t + 4), 3]);
+    expect(heroRecs(d)[1]!['ab']).toEqual([q2(t + 5), 0, q2(t + 4), 0]);
     expect('ab' in (heroRecs(d)[0] ?? {})).toBe(false);
     frame = mergeSnap(frame, wire(d) as never);
     nm.apply(frame, null, 0, frame.t);
@@ -50,6 +50,32 @@ describe('S97-18 ab / pz qua ảnh co-op', () => {
     nm.apply(frame, null, 0, frame.t);
     expect(mirror.heroes[1]!.alchBuff).toHaveLength(0);
     expect('ab' in (heroRecs(host.netSnapshot())[1] ?? {})).toBe(false); // không lặp lại
+  });
+
+  it('ô thứ tư = tổng % tốc độ còn hạn đã kẹp trần; mirror lấy đúng mức, rác / quá trần bị kẹp (TECH §11.6 A1)', () => {
+    const host = buildWorld(SC, 3);
+    const mirror = buildWorld(SC, 3);
+    mirror.viewSeat = 1;
+    const nm = new NetMirror(mirror);
+    let frame = mergeSnap(emptyFrame(), wire(host.netFull()) as never);
+    host.netSnapshot();
+    host.netTap = true;
+    const t = host.time;
+    const feed = (d: unknown) => {
+      frame = mergeSnap(frame, wire(d) as never);
+      nm.apply(frame, null, 0, frame.t);
+      return mirror.heroes[1]!.alchAmt('speed', t);
+    };
+    host.heroes[1]!.addAlchBuff('0:a', 'speed', 0.25, t + 9, t);
+    host.heroes[1]!.addAlchBuff('2:b', 'speed', 0.2, t + 9, t);
+    const d = host.netSnapshot();
+    expect((heroRecs(d)[1]!['ab'] as number[])[3]).toBe(30);
+    expect(feed(d)).toBeCloseTo(0.3, 6);
+    const forge = (v: unknown) => ({ ...(d as object), h: { 1: { ...heroRecs(d)[1], ab: [0, q2(t + 9), 0, v] } } });
+    expect(feed(forge(15))).toBeCloseTo(0.15, 6);
+    expect(feed(forge(999))).toBeCloseTo(0.3, 6);
+    expect(feed(forge(-5))).toBe(0);
+    expect(feed(forge('x'))).toBe(0);
   });
 
   it('pz: [lớp, hạn] chỉ khi poisonUntil > time; hết hạn gửi [0,0] một lần', () => {

@@ -7,7 +7,7 @@
 // • Dữ liệu riêng của boss và cơ chế vùng (mỗi module một kiểu) đi qua `reflect`/`assign`: duyệt các trường dữ liệu của chính đối tượng
 //   (số, chuỗi, mảng/đối tượng JSON, Set) — module mới không cần viết mã mạng.
 // Số liệu được lượng tử: vị trí px nguyên, hướng 1/100, thời gian ms 2 chữ số.
-import { BUFF_IDS } from './buffs';
+import { ALCH_BUFF_CAP, BUFF_IDS } from './buffs';
 import { Enemy, type EnemyState } from './enemy';
 import type { Vec } from './grid';
 import type { Hero, HeroState } from './hero';
@@ -222,7 +222,7 @@ function heroRec(h: Hero, time: number): Rec {
     ...(h.stealthUntil > time || h.veilUntil > time ? { st: [q2(h.stealthUntil), q2(h.veilUntil)] } : {}),
     // K-602 (TECH §8.2): hạn bóng Bóng Đánh Theo, CHỈ khi còn hạn; hết hạn gửi 0 một lần (xem build). Máy cũ bỏ qua khoá lạ.
     ...(h.shadowUntil > time ? { sdu: q2(h.shadowUntil) } : {}),
-    // S97-18 (TECH §5): buff Dược Sĩ = [hạn sát thương, hạn tốc độ, hạn giáp, số nguồn còn hạn]; CHỈ khi còn hạn, hết hạn gửi [0,0,0,0] một lần (xem build). Máy cũ bỏ qua khoá lạ.
+    // S97-18 (TECH §5): buff Dược Sĩ = [hạn sát thương, hạn tốc độ, hạn giáp, % tốc độ đã kẹp trần] (§11.6 A1); CHỈ khi còn hạn, hết hạn gửi [0,0,0,0] một lần (xem build). Máy cũ bỏ qua khoá lạ.
     ...(abOf(h, time) ? { ab: abOf(h, time) } : {}),
   };
 }
@@ -232,14 +232,12 @@ const AB_KINDS = ['damage', 'speed', 'def'] as const;
 function abOf(h: Hero, time: number): number[] | undefined {
   if (!h.alchBuff.length) return undefined;
   const until = [0, 0, 0];
-  let n = 0;
   for (const b of h.alchBuff) {
     if (b.until <= time) continue;
-    n++;
     const i = AB_KINDS.indexOf(b.kind);
     if (b.until > until[i]!) until[i] = b.until;
   }
-  return n ? [q2(until[0]!), q2(until[1]!), q2(until[2]!), n] : undefined;
+  return until.some((u) => u > 0) ? [q2(until[0]!), q2(until[1]!), q2(until[2]!), Math.round(h.alchAmt('speed', time) * 100)] : undefined;
 }
 
 function enemyRec(e: Enemy, time: number): Rec {
@@ -657,11 +655,11 @@ export class NetMirror {
       hero.stealthUntil = num(st[0]);
       hero.veilUntil = num(st[1]);
       hero.shadowUntil = num(ra['sdu']); // K-602: thiếu = không có bóng
-      // S97-18: `ab` → vòng / icon buff trên máy khách. Chỉ hạn (mức không gửi, mirror không tính sát thương): thiếu / rác = không buff.
+      // S97-18: `ab` → vòng / icon buff trên máy khách + % tốc độ cho bước đoán D10 (mức sát thương / giáp không gửi: chỉ host tính). Thiếu / rác = 0.
       // Chỉ ghi đè khi ảnh CÓ `ab` (host cũ / chưa từng buff: giữ nguyên, bước đoán D10 vẫn dùng nguồn cục bộ).
       if (Array.isArray(ra['ab'])) {
         const ab = ra['ab'] as unknown[];
-        hero.alchBuff = AB_KINDS.flatMap((kind, i) => (num(ab[i]) > 0 ? [{ src: `net:${kind}`, kind, amt: 0, until: num(ab[i]) }] : []));
+        hero.alchBuff = AB_KINDS.flatMap((kind, i) => (num(ab[i]) > 0 ? [{ src: `net:${kind}`, kind, amt: kind === 'speed' ? Math.max(0, Math.min(ALCH_BUFF_CAP, num(ab[3]) / 100)) : 0, until: num(ab[i]) }] : []));
       }
       if (Array.isArray(ra['bf'])) {
         const bf = ra['bf'] as unknown[];
