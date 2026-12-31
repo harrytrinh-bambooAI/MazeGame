@@ -1829,9 +1829,9 @@ export class World {
     return 1;
   }
 
-  /** PD-652: thưởng 6 món Bóng Đêm Sao = +% sát thương chiêu hệ Ám; chỉ khi `elements` bật, không theo bậc màu. */
+  /** PD-652: thưởng 6 món Bóng Đêm Sao = +% sát thương chiêu hệ Ám; S97-14 (AC-097-8-5): 6 món Pháp Chế Bong Bóng = +% sát thương chiêu hệ Độc dược (`doc`), Y dược không có; chỉ khi `elements` bật, không theo bậc màu. */
   elementGearMul(mods?: HitMods): number {
-    return this.elements && mods?.element === 'am' ? this.heroes[mods.seat ?? 0]?.elementMul ?? 1 : 1;
+    return this.elements && (mods?.element === 'am' || mods?.element === 'doc') ? this.heroes[mods.seat ?? 0]?.elementMul ?? 1 : 1;
   }
 
   hitEnemy(e: Enemy, atk: number, from: Vec, knockback: number, hitstopMs: number, mods?: HitMods) {
