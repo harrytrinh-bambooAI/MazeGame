@@ -1,0 +1,80 @@
+{
+ "c": {
+  "id": "crystal_mine-L11-s3-guardian",
+  "level": "gen:crystal_mine:s3",
+  "cls": "guardian",
+  "seed": "s3",
+  "mode": "kidlos",
+  "charLevel": 11,
+  "rarity": "rare",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10
+ },
+ "downs": [],
+ "potions": -3,
+ "kills": 21,
+ "done": true,
+ "why": "exit",
+ "t0": 2733.3333333333308,
+ "hp": 831,
+ "atk": 73,
+ "def": 101,
+ "enemyLv": 11,
+ "pot0": 3,
+ "dealt": 12394,
+ "taken": 584,
+ "casts": 16,
+ "attacks": 187,
+ "dealtBasic": 12289,
+ "dealtSkill": 105,
+ "hits": 130,
+ "crits": 7,
+ "backstabs": 0,
+ "bsDmg": 0,
+ "skillIds": {
+  "K": "kit_guardian_kim_10",
+  "L": "kit_guardian_tho_10"
+ },
+ "weapon": "sword",
+ "castBy": {
+  "kit_guardian_kim_10": 16
+ },
+ "heroSpeed": 199.404,
+ "alive0": 23,
+ "killT": [
+  1917,
+  6333,
+  9367,
+  23833,
+  29633,
+  39733,
+  40750,
+  42000,
+  56050,
+  58100,
+  74833,
+  78933
+ ],
+ "t": 181333,
+ "setup": {
+  "ref": {
+   "hp": 831,
+   "mana": 123,
+   "atk": 73,
+   "def": 101,
+   "speed": 200
+  },
+  "act": {
+   "hp": 695,
+   "mana": 154,
+   "atk": 83,
+   "def": 94,
+   "speed": 208.8
+  },
+  "equipped": 10,
+  "slots": 10,
+  "afterTopup": null
+ }
+}

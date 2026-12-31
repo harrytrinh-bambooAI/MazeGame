@@ -1,0 +1,81 @@
+{
+ "c": {
+  "id": "gear_citadel-L31-s1-guardian",
+  "level": "gen:gear_citadel:s1",
+  "cls": "guardian",
+  "seed": "s1",
+  "mode": "kidlos",
+  "charLevel": 31,
+  "rarity": "legendary",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10
+ },
+ "downs": [],
+ "potions": -3,
+ "kills": 34,
+ "done": true,
+ "why": "exit",
+ "t0": 3166.66666666666,
+ "hp": 2081,
+ "atk": 236,
+ "def": 266,
+ "enemyLv": 31,
+ "pot0": 3,
+ "dealt": 47884,
+ "taken": 4377,
+ "casts": 26,
+ "attacks": 331,
+ "dealtBasic": 47884,
+ "dealtSkill": 0,
+ "hits": 219,
+ "crits": 12,
+ "backstabs": 0,
+ "bsDmg": 0,
+ "skillIds": {
+  "K": "kit_guardian_kim_30",
+  "L": "kit_guardian_tho_30",
+  "SPACE": "kit_guardian_kim_20"
+ },
+ "weapon": "sword",
+ "castBy": {
+  "kit_guardian_kim_30": 26
+ },
+ "heroSpeed": 199.09199999999998,
+ "alive0": 39,
+ "killT": [
+  4100,
+  5933,
+  11733,
+  18283,
+  19383,
+  24583,
+  31933,
+  33767,
+  41867,
+  42967,
+  47000,
+  76533
+ ],
+ "t": 472667,
+ "setup": {
+  "ref": {
+   "hp": 2081,
+   "mana": 336,
+   "atk": 236,
+   "def": 266,
+   "speed": 200
+  },
+  "act": {
+   "hp": 2013,
+   "mana": 467,
+   "atk": 215,
+   "def": 272,
+   "speed": 211.79999999999998
+  },
+  "equipped": 10,
+  "slots": 10,
+  "afterTopup": null
+ }
+}

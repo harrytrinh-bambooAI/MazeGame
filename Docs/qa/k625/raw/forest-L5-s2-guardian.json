@@ -1,0 +1,79 @@
+{
+ "c": {
+  "id": "forest-L5-s2-guardian",
+  "level": "gen:forest:s2",
+  "cls": "guardian",
+  "seed": "s2",
+  "mode": "kidlos",
+  "charLevel": 5,
+  "rarity": "uncommon",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10
+ },
+ "downs": [],
+ "potions": 1,
+ "kills": 15,
+ "done": true,
+ "why": "cleared",
+ "t0": 2183.3333333333358,
+ "hp": 405,
+ "atk": 36,
+ "def": 56,
+ "enemyLv": 5,
+ "pot0": 3,
+ "dealt": 5055,
+ "taken": 360,
+ "casts": 13,
+ "attacks": 142,
+ "dealtBasic": 5055,
+ "dealtSkill": 0,
+ "hits": 100,
+ "crits": 6,
+ "backstabs": 0,
+ "bsDmg": 0,
+ "skillIds": {
+  "K": "star_shield_intro"
+ },
+ "weapon": "sword",
+ "castBy": {
+  "star_shield_intro": 13
+ },
+ "heroSpeed": 200,
+ "alive0": 15,
+ "killT": [
+  3533,
+  11683,
+  17833,
+  18933,
+  29683,
+  34133,
+  46367,
+  52000,
+  58767,
+  64267,
+  72983,
+  82267
+ ],
+ "t": 109483,
+ "setup": {
+  "ref": {
+   "hp": 405,
+   "mana": 72,
+   "atk": 36,
+   "def": 56,
+   "speed": 200
+  },
+  "act": {
+   "hp": 411,
+   "mana": 85,
+   "atk": 43,
+   "def": 44,
+   "speed": 200
+  },
+  "equipped": 10,
+  "slots": 10,
+  "afterTopup": null
+ }
+}

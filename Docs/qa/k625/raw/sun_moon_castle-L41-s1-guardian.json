@@ -1,0 +1,81 @@
+{
+ "c": {
+  "id": "sun_moon_castle-L41-s1-guardian",
+  "level": "gen:sun_moon_castle:s1",
+  "cls": "guardian",
+  "seed": "s1",
+  "mode": "kidlos",
+  "charLevel": 41,
+  "rarity": "legendary",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10
+ },
+ "downs": [],
+ "potions": -4,
+ "kills": 47,
+ "done": true,
+ "why": "exit",
+ "t0": 3166.66666666666,
+ "hp": 2677,
+ "atk": 303,
+ "def": 346,
+ "enemyLv": 41,
+ "pot0": 3,
+ "dealt": 59032,
+ "taken": 4881,
+ "casts": 23,
+ "attacks": 455,
+ "dealtBasic": 36325,
+ "dealtSkill": 22707,
+ "hits": 185,
+ "crits": 12,
+ "backstabs": 0,
+ "bsDmg": 0,
+ "skillIds": {
+  "K": "kit_guardian_kim_40",
+  "L": "kit_guardian_tho_40",
+  "SPACE": "kit_guardian_kim_30"
+ },
+ "weapon": "sword",
+ "castBy": {
+  "kit_guardian_kim_40": 23
+ },
+ "heroSpeed": 198.904,
+ "alive0": 61,
+ "killT": [
+  16233,
+  23467,
+  27150,
+  38783,
+  40250,
+  45117,
+  47767,
+  59850,
+  59850,
+  59850,
+  59850,
+  61483
+ ],
+ "t": 456000,
+ "setup": {
+  "ref": {
+   "hp": 2677,
+   "mana": 431,
+   "atk": 303,
+   "def": 346,
+   "speed": 200
+  },
+  "act": {
+   "hp": 2616,
+   "mana": 531,
+   "atk": 296,
+   "def": 322,
+   "speed": 216.2
+  },
+  "equipped": 10,
+  "slots": 10,
+  "afterTopup": null
+ }
+}

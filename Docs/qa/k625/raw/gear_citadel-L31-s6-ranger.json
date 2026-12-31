@@ -1,0 +1,88 @@
+{
+ "c": {
+  "id": "gear_citadel-L31-s6-ranger",
+  "level": "gen:gear_citadel:s6",
+  "cls": "ranger",
+  "seed": "s6",
+  "mode": "kidlos",
+  "charLevel": 31,
+  "rarity": "legendary",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10
+ },
+ "downs": [
+  {
+   "t": 54867,
+   "tx": 38,
+   "ty": 10,
+   "near": 0.3
+  }
+ ],
+ "potions": 0,
+ "kills": 51,
+ "done": true,
+ "why": "exit",
+ "t0": 3266.6666666666592,
+ "hp": 1597,
+ "atk": 246,
+ "def": 127,
+ "enemyLv": 31,
+ "pot0": 3,
+ "dealt": 68398,
+ "taken": 5734,
+ "casts": 34,
+ "attacks": 374,
+ "dealtBasic": 63846,
+ "dealtSkill": 4552,
+ "hits": 864,
+ "crits": 83,
+ "backstabs": 0,
+ "bsDmg": 0,
+ "skillIds": {
+  "K": "kit_ranger_thucvat_30",
+  "L": "kit_ranger_gio_30",
+  "SPACE": "kit_ranger_thucvat_20"
+ },
+ "weapon": "bow",
+ "castBy": {
+  "kit_ranger_thucvat_30": 34
+ },
+ "heroSpeed": 248.508,
+ "alive0": 55,
+ "killT": [
+  4067,
+  6517,
+  8383,
+  10517,
+  11867,
+  15617,
+  19567,
+  28033,
+  32567,
+  32767,
+  33433,
+  53883
+ ],
+ "t": 436000,
+ "setup": {
+  "ref": {
+   "hp": 1597,
+   "mana": 507,
+   "atk": 246,
+   "def": 127,
+   "speed": 248.06400000000002
+  },
+  "act": {
+   "hp": 1582,
+   "mana": 515,
+   "atk": 232,
+   "def": 145,
+   "speed": 242.13600000000002
+  },
+  "equipped": 9,
+  "slots": 9,
+  "afterTopup": null
+ }
+}

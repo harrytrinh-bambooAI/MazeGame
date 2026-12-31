@@ -1,0 +1,81 @@
+{
+ "c": {
+  "id": "mist_swamp-L21-s1-guardian",
+  "level": "gen:mist_swamp:s1",
+  "cls": "guardian",
+  "seed": "s1",
+  "mode": "kidlos",
+  "charLevel": 21,
+  "rarity": "legendary",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10
+ },
+ "downs": [],
+ "potions": -3,
+ "kills": 34,
+ "done": true,
+ "why": "cleared",
+ "t0": 2450,
+ "hp": 1487,
+ "atk": 165,
+ "def": 187,
+ "enemyLv": 21,
+ "pot0": 3,
+ "dealt": 36593,
+ "taken": 1596,
+ "casts": 32,
+ "attacks": 318,
+ "dealtBasic": 27900,
+ "dealtSkill": 8693,
+ "hits": 191,
+ "crits": 8,
+ "backstabs": 0,
+ "bsDmg": 0,
+ "skillIds": {
+  "K": "kit_guardian_kim_20",
+  "L": "kit_guardian_tho_20",
+  "SPACE": "kit_guardian_kim_10"
+ },
+ "weapon": "sword",
+ "castBy": {
+  "kit_guardian_kim_20": 32
+ },
+ "heroSpeed": 200.349,
+ "alive0": 34,
+ "killT": [
+  3050,
+  8200,
+  9667,
+  16933,
+  20617,
+  31767,
+  32133,
+  33583,
+  49417,
+  51867,
+  53300,
+  57433
+ ],
+ "t": 233067,
+ "setup": {
+  "ref": {
+   "hp": 1487,
+   "mana": 241,
+   "atk": 165,
+   "def": 187,
+   "speed": 200
+  },
+  "act": {
+   "hp": 1372,
+   "mana": 338,
+   "atk": 155,
+   "def": 179,
+   "speed": 203.39999999999998
+  },
+  "equipped": 10,
+  "slots": 10,
+  "afterTopup": null
+ }
+}
