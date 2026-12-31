@@ -121,6 +121,22 @@
         "side"
       ],
       "frames": 1
+    },
+    "flask_lob": {
+      "fps": 16,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "bubble_shot": {
+      "fps": 12,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
     }
   }
 }

@@ -46,6 +46,9 @@ export const WEAPON_CLIPS = {
   shuriken_star: { fps: 16, loop: true, facings: ['side'], frames: 4 },
   // K-251231-640 (Heather): dấu đòn hiểm Sát Thủ (thay glyph chữ '★'); 1 khung tĩnh, nảy/mờ do FxView.backstabStar.
   backstab_star: { fps: 1, loop: false, facings: ['side'], frames: 1 },
+  // K-251231-651 (Dom, S97-04): Dược Sĩ — đạn Bình Ném (bình thuốc lime xoay khi bay vòng cung) và Ống Phun (chùm bong bóng lime).
+  flask_lob: { fps: 16, loop: true, facings: ['side'], frames: 4 },
+  bubble_shot: { fps: 12, loop: true, facings: ['side'], frames: 4 },
 };
 
 const rad = (d) => (d * Math.PI) / 180;
@@ -505,6 +508,43 @@ function backstabStar() {
   return s;
 }
 
+// flask_lob — 4 · 16 lặp: bình thuốc bầu tròn (thuỷ tinh + thuốc lime + nút bần đào) xoay 90°/khung, quầng lime, vệt chấm lime
+// phía sau (vòng cung do code vẽ đường bay, khung chỉ là thân đạn). Cỡ ≈ 26 px như shuriken_star. Không máu, không đầu lâu.
+const DS = { lime: '#B6F03C', limeD: '#6FA61B', glass: '#DFF7FF', cork: '#E07A55', pink: '#FF4F9A', w: '#F2FFD6' };
+const bubble = (x, y, r, op = 1) => [circle(x, y, r, DS.lime, { sw: r > 4 ? 1.8 : 1.3, op: op * 0.75 }), circle(x - r * 0.35, y - r * 0.35, r * 0.28, '#FFFFFF', { op })];
+function flaskLob(f) {
+  const s = new Svg(S);
+  const X = 80;
+  shadow(s, 10, 0.22, X);
+  s.add(s.glow(X - 4, Y, 24, DS.lime, 0.3, 14));
+  for (const [x, r, op] of [[X - 34, 2.2, 0.6], [X - 26, 3, 0.75], [X - 18, 3.6, 0.9]]) s.add(circle(x, Y + (f % 2 ? 1.5 : -1.5), r, DS.lime, { sw: 1, op }));
+  const body = [
+    path('M-3 -13 L3 -13 L3 -9 L-3 -9 Z', DS.cork, { sw: 2 }),
+    path('M-3.5 -9 L3.5 -9 L3.5 -5 Q11 -1 11 6 Q11 14 0 14 Q-11 14 -11 6 Q-11 -1 -3.5 -5 Z', DS.glass, { sw: 2.4 }),
+    path('M-9.5 5 Q-9.5 12.5 0 12.5 Q9.5 12.5 9.5 5 Z', DS.lime, { sw: 1.6 }),
+    circle(-4, 1, 2, '#FFFFFF', { op: 0.9 }),
+    circle(3, 8, 1.6, DS.w),
+    circle(-2, 9.5, 1.1, DS.w),
+  ];
+  s.add(g(`translate(${X},${Y}) rotate(${f * 90})`, body));
+  return s;
+}
+
+// bubble_shot — 4 · 12 lặp: chùm 3 bong bóng lime (1 to + 2 nhỏ) lắc lư nhẹ theo khung, viền mực, chấm sáng; đuôi 2 bọt nhỏ.
+function bubbleShot(f) {
+  const s = new Svg(S);
+  const X = 80;
+  const w = [0, 1.5, 0, -1.5][f];
+  shadow(s, 9, 0.18, X);
+  s.add(s.glow(X - 4, Y, 20, DS.lime, 0.25, 12));
+  s.add(bubble(X - 30, Y + 2 - w, 2.2, 0.6));
+  s.add(bubble(X - 22, Y - 3 + w, 2.8, 0.75));
+  s.add(bubble(X - 10, Y + 5 + w, 5, 0.95));
+  s.add(bubble(X - 9, Y - 7 - w, 4, 0.95));
+  s.add(bubble(X + 2, Y - w * 0.6, 8 + (f % 2 ? 0.6 : 0), 1));
+  return s;
+}
+
 export const WEAPON_GEN = {
   sword_slash: swordSlash,
   sword_hit: swordHit,
@@ -521,6 +561,8 @@ export const WEAPON_GEN = {
   cannon_hit: cannonHit,
   shuriken_star: shurikenStar,
   backstab_star: backstabStar,
+  flask_lob: flaskLob,
+  bubble_shot: bubbleShot,
 };
 
 // Ghi file khi chạy trực tiếp (import để soát sheet thì không ghi).

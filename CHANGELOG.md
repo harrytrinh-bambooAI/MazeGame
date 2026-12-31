@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Bộ 28 icon cho nghề Dược Sĩ (chưa mở): 3 vũ khí, 10 chiêu Độc / Y dược, 13 nút cây Trấn Phái, dấu độc và dấu ngủ gật 💤 trên quái; bong bóng lime vui, bình thuốc hồng, không đáng sợ (Heather, K-251231-652).
+- Hình nghề Dược Sĩ (chưa bật trong game): anh hùng giáp trắng kiểu bác sĩ robot, kính hồng, ném bình thuốc lime, khuấy vạc, phun bong bóng, khiên hồng khi buff, ngã ra bong bóng không máu; kèm chân dung, đạn bình / bong bóng, ảnh mẫu 2 bộ đồ và bảng 10 chỗ gắn hình (Dom, K-251231-651).
 
 ## [0.9.6] · 2026-12-31
 - Sao vàng đòn hiểm của Sát Thủ giờ là hình vẽ riêng (sao vàng viền mực, vệt chém tím Ám) thay cho ký tự chữ, vẫn nảy lên rồi mờ; bật giảm chuyển động thì đứng yên rồi mờ (Heather, K-251231-640).

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Chân dung nhân vật cho thẻ tài khoản (CharacterPicker) → art/icons/icons_portraits/<classId>_<gender>.svg (64×64, bundle core).
 // Lấy thẳng khung idle_down/00 của sprite anh hùng (art/sprites/<nghề>_<m|f>) — cắt đầu + vai, phóng to — đặt trong
-// huy hiệu lục giác màu nghề (Hộ vệ lam, Xạ thủ lá, Pháp sư tím), viền mực đậm + vạch neon, nền tối có quầng sáng.
+// huy hiệu lục giác màu nghề (Hộ vệ lam, Xạ thủ lá, Pháp sư tím, Dược Sĩ hồng), viền mực đậm + vạch neon, nền tối có quầng sáng.
 // Chạy SAU khi sinh sprite anh hùng: node art/src/portraits.mjs && npm run assets
 import fs from 'node:fs';
 import nodePath from 'node:path';
@@ -12,10 +12,12 @@ const CLASSES = {
   guardian: { col: '#2F6BFF', dark: '#14214F', acc: C.cyan },
   ranger: { col: '#2E8B57', dark: '#0F2E1F', acc: C.orange },
   mage: { col: '#6A3DE8', dark: '#22134F', acc: C.gold },
+  // Dược Sĩ (S97-04, K-251231-651 Dom): hồng nhận diện #FF4F9A, điểm lime bong bóng.
+  alchemist: { col: '#FF4F9A', dark: '#3F1430', acc: '#B6F03C' },
 };
 const GENDERS = { male: 'm', female: 'f' };
 // Vùng cắt trong khung sprite 128 (đầu + vai), theo nghề (mũ trùm pháp sư cao hơn).
-const CROP = { guardian: { cx: 64, cy: 43, size: 60 }, ranger: { cx: 64, cy: 45, size: 60 }, mage: { cx: 64, cy: 46, size: 64 } };
+const CROP = { guardian: { cx: 64, cy: 43, size: 60 }, ranger: { cx: 64, cy: 45, size: 60 }, mage: { cx: 64, cy: 46, size: 64 }, alchemist: { cx: 64, cy: 44, size: 62 } };
 
 function inner(svgText, prefix) {
   const open = svgText.indexOf('>', svgText.indexOf('<svg'));
