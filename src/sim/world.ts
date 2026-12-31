@@ -1051,7 +1051,7 @@ export class World {
         const n = r.count ?? 1;
         for (let i = 0; i < n; i++) {
           const a = ((i - (n - 1) / 2) * (r.spreadDeg ?? 0) * Math.PI) / 180;
-          this.fireHeroShot({ x: dir.x * Math.cos(a) - dir.y * Math.sin(a), y: dir.x * Math.sin(a) + dir.y * Math.cos(a) }, { speed: h.projSpeed ? r.projectileSpeed * (1 + h.projSpeed) : r.projectileSpeed, rangeTiles: r.rangeTiles, radius: r.radius, damageMul: r.damageMul, fx: r.fx, pierce, pierceMul: pierce ? h.pierceMul : 1, aoeRadius: 0, aoeMul: 0, ...(r.bounces ? { bounces: r.bounces + h.bounceAdd } : {}) }, h);
+          this.fireHeroShot({ x: dir.x * Math.cos(a) - dir.y * Math.sin(a), y: dir.x * Math.sin(a) + dir.y * Math.cos(a) }, { speed: h.projSpeed ? r.projectileSpeed * (1 + h.projSpeed) : r.projectileSpeed, rangeTiles: r.rangeTiles, radius: r.radius, damageMul: r.damageMul, fx: r.fx, pierce, pierceMul: pierce ? h.pierceMul : 1, aoeRadius: r.aoeRadius ?? 0, aoeMul: r.aoeMul ?? 0, ...(r.bounces ? { bounces: r.bounces + h.bounceAdd } : {}) }, h);
         }
       } else {
         this.swordHit(h);
