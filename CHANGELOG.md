@@ -6,6 +6,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ: sửa cách dựng một ca kiểm tự động đổi Kiếm ↔ Búa (tắt Tự mặc đồ trong ca); game không đổi (K-251231-837).
 - Nội bộ: sửa 3 ca kiểm tự động về đổi vũ khí đổi bộ chiêu (dựng sai, game không lỗi: cả Búa, Gậy 2 tay, Súng, Nỏ, Pháo, Phi Tiêu, Móng Vuốt, Vạc Thuốc, Ống Phun đều đổi đúng bộ chiêu) (K-251231-810).
 - Sửa: trên điện thoại màn thấp, Kho chiêu của Pháp Sư khi có chiêu phụ Trấn Phái không còn bị cắt mất hàng cuối; bé thấy đủ 4 hàng chiêu mà không phải cuộn (K-251231-778).
+- Nội bộ: vũ khí Dẫn Lối (quà mốc) của Sát Thủ và Dược Sĩ được gắn khoá nghề như các món cùng nghề; bé chơi không thấy gì đổi (K-251231-828).
 - Nội bộ: sửa một bài kiểm tự động cũ theo luật mở tầng 4; tầng 4 vẫn khoá, bé chơi y như cũ (K-251231-818).
 - Sửa: bấm "Dùng" hai lần thật nhanh (đèn lồng, Giày Gió, Khiên bong bóng, bình máu ở bản 3D) chỉ mất 1 món (K-251231-796).
 - Sửa (chơi chung qua mạng): một bé rời hẳn, bé khác vào trùng chỗ rồi đổi chủ phòng thì Thẻ Đội vẫn hiện đúng bé đã chơi (K-251231-796).
