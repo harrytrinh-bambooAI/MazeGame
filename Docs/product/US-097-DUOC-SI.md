@@ -1,18 +1,19 @@
-Phiên bản: v1.00 · 2026-12-31
+Phiên bản: v1.01 · 2026-12-31
 
 # 0.9.7 · Nghề Dược Sĩ (hệ Độc dược + Y dược) · User Story + AC Dev-Ready
 
-Thẻ K-251231-648 (S97-01) · (BA) Celine (BA-1) · Sprint 0.9.7 (PD-636: 0.9.6 Sát Thủ → **0.9.7 Dược Sĩ** → 0.9.8 Gọi Thú → 1.0.0). Trạng thái: chờ Ben (Tech Lead) soát và Mia (PO) nghiệm thu; chưa có TC (S97-10, Tiara); chưa có số chiêu (S97-03, Kane); chưa có kế hoạch kỹ thuật (S97-02, Ben).
+Thẻ K-251231-648 (S97-01) · (BA) Celine (BA-1) · Sprint 0.9.7 (PD-636: 0.9.6 Sát Thủ → **0.9.7 Dược Sĩ** → 0.9.8 Gọi Thú → 1.0.0). Trạng thái: chờ Ben (Tech Lead) soát và Mia (PO) nghiệm thu; đã có TC (`Docs/qa/TC-097-DUOC-SI.md`, Tiara, nhánh `docs/tc-093`), số chiêu (`DUOC-SI-SKILL-NUMBERS.md` v1.01, Kane) và kế hoạch kỹ thuật (`TECH-DUOC-SI-097.md` v1.02, Ben). **v1.01 (K-251231-662) sửa theo review của Kane + PD-666..673 + TECH §11 + 6 điểm mơ hồ của Tiara + luật K-393 của Jarvis; bảng xử lý từng phát hiện ở mục 6.**
 Nguồn (đọc 31/12/2026, nhánh `origin/docs/us-093` @ 97f8bc9a):
 - `Docs/product/SPRINT-097.md` v1.00 (Mia, 31/12): mục 3 (bài học 0.9.6) và thẻ S97-01 ở mục 4.
-- `Docs/product/PO-DECISIONS.md` v1.74: PD-656 (phạm vi, cờ `cls3`), PD-657 (nội dung Dược Sĩ), PD-658 (không Lối riêng), PD-659 (bài học 0.9.6 thành cổng), PD-660; PD-640/641/643/647/649/652 (tiền lệ Sát Thủ).
+- `Docs/product/PO-DECISIONS.md` v1.77: PD-656 (phạm vi, cờ `cls3`), PD-657 (nội dung Dược Sĩ), PD-658 (không Lối riêng), PD-659 (bài học 0.9.6 thành cổng; nhãn (a) hình, (b) cân bằng, (c) bot, (d) đường thật, (e) đổi số), PD-660, **PD-661 (ngưỡng đo nghề ẩn)**, **PD-666..673 (cộng dồn buff, trần lớp 6, bình a ném 1 bạn, số Mưa / Phước, 5 câu Q-PO, O1..O3, câu chuyển Ben, nhãn PD-659)**; PD-640/641/643/647/649/652 (tiền lệ Sát Thủ).
 - `Docs/product/GAMEPLAY-NEXT-PLAN.md` v0.06 (tệp PLAN): Mục 0B.1 (3 vũ khí), 0B.2 (bảng 10 chiêu), 3.1 / 3.2 / 3.3 "Dược Sĩ chi tiết" (vai, vòng hệ, luật trẻ em), 3.4 (2 bộ đồ), cây NGHỀ "Thuốc Đội".
 - `Docs/product/TRAN-PHAI-ASCENDANCY.md` v1.07: cây Dược Sĩ 13 nút (mục 7), build mẫu (mục 8), AC-TP-2/12/17/18/19.
 - `Docs/tech/GAMEPLAY-NEXT-TECH.md` v1.04 (đoạn v1.03 · NEW-CLASS-02: độc bám quái, `Hero.buff`, dự đoán bước đi) và `Docs/tech/TECH-SAT-THU-096.md` (phần chung `cls2`, `SAVE_VERSION`, snapshot, vũ khí mới).
 - `Docs/tech/K623-REVIEW3-096.md` (R3-H1 đỡ đòn, R3-M1 buff không áp lên boss ở 3 đường kỹ năng, R3-M2 pet nhận `dmgMul` của chủ).
+- **Mới ở v1.01:** `Docs/product/REVIEW-US-097-DUOC-SI.md` v1.00 (Kane, 34 phát hiện); `Docs/product/DUOC-SI-SKILL-NUMBERS.md` v1.01 (Kane, 30 ô số, luật độc / buff / trần); `Docs/design/TECH-DUOC-SI-097.md` v1.02 mục 11 (Ben, trả lời 17 câu Q-Ben + B1..B10); `Docs/qa/TC-097-DUOC-SI.md` mục 4.3 (Tiara, nhánh `docs/tc-093`, 6 AC mơ hồ); quyết định của Jarvis 31/12 về buff Dược Sĩ và vật bổ trợ K-393.
 - Mẫu format: `Docs/product/US-096-SAT-THU.md` v1.12.
 
-**Chỉ tài liệu, chưa chạy test, chưa sửa mã.** Mọi số lấy từ nguồn trên; số nguồn gọi là [tạm] vẫn là [tạm] và nằm trong dữ liệu (AC so với dữ liệu hoặc công thức, không so cứng số, trừ số đã có trong PLAN / TP / TECH / PD). Chỗ nguồn không có số: ghi "dữ liệu", kèm câu mở (mục 5) có mặc định. Không có tính năng ngoài PLAN, TRAN-PHAI, TECH (mục 0 liệt kê phần cắt).
+**Chỉ tài liệu, chưa chạy test, chưa sửa mã.** Mọi số lấy từ nguồn trên; **số chiêu, độc, buff, trần lấy từ `DUOC-SI-SKILL-NUMBERS.md` v1.01 (mọi số [TẠM] đến khi Helen đo S97-23)**: AC ghi số thật và dạng a / b / c, hoặc trỏ đúng hàng của bảng số mục 3 / 7 (kiểm máy: so dữ liệu với bảng). Chỗ bảng số chưa có dòng (số của nút cây `loi1.f0` / `loi1.f1`): ghi rõ "Q-Kane-2" kèm câu mở (mục 5), không đoán số. Không có tính năng ngoài PLAN, TRAN-PHAI, TECH (mục 0 liệt kê phần cắt).
 
 ## 0. Phạm vi và luật cứng
 
@@ -36,14 +37,14 @@ Nguồn (đọc 31/12/2026, nhánh `origin/docs/us-093` @ 97f8bc9a):
 **Không làm (ngoài phạm vi, không đẻ thêm):** Giáp Cỗ Máy và mở T4 (`US-097-GIAP-T4.md`, S97-07); số chiêu (Kane, S97-03); kế hoạch kỹ thuật (Ben, S97-02); **động cơ Lối riêng của Dược Sĩ** (PD-658: nút DÒNG trong cây chỉ đổi tham số chiêu; động cơ Lối là thẻ sau, 0.10); Phản Ứng Hệ (PLAN ghi "nếu duyệt", chưa duyệt, Q-H2 của SPRINT-097); Người Gọi Thú (0.9.8); ván đội 4–6 (1.0.0); gán hệ cho từng loại quái (PD-641, xem G7); code; TC (Tiara); atlas, icon, hiệu ứng (Dom, Heather: S97-04, 05, 06); ngưỡng đo cân bằng (Mia, S97-09); lỗi nhỏ M-A.
 
 **Luật cứng áp cho mọi US (kiểm bằng máy, xem US-097-12):**
-1. Luật mới nằm sau cờ: `cls3` (nghề Dược Sĩ, 3 vũ khí, bộ đồ, cây, mạng; bật bằng `?cls3` trên đường dẫn, cùng kiểu `?cls2` / `?coop`; mặc định **tắt** ở `WorldOptions` và ở máy cũ) và `elements` (hệ số Độc dược / Y dược, mặc định **tắt**). Cờ tắt = 4 nghề cũ (Hộ vệ, Pháp sư, Xạ thủ, Sát Thủ) y như 0.9.6. Tên cờ `cls3` là TẠM (PD-656; Ben xác nhận ở S97-02).
+1. Luật mới nằm sau cờ: `cls3` (nghề Dược Sĩ, 3 vũ khí, bộ đồ, cây, mạng; bật bằng `?cls3` trên đường dẫn, cùng kiểu `?cls2` / `?coop`; mặc định **tắt** ở `WorldOptions` và ở máy cũ) và `elements` (hệ số Độc dược / Y dược, mặc định **tắt**). Cờ tắt = 4 nghề cũ (Hộ vệ, Pháp sư, Xạ thủ, Sát Thủ) y như 0.9.6. Tên cờ `cls3` do Ben chốt (PD-656, TECH §11 Q-Ben-1).
 2. **Golden 0 khác biệt:** `npx vitest run src/sim/golden` đạt 35/35, bitparity 3/3, `git diff --stat v0.9.6 -- src/sim/golden` = 0 dòng, ngoại lệ **tối đa 1 dòng** kiểu dữ liệu tương tự `scenarios.ts:15` (thêm loại vũ khí Dược Sĩ vào map `WEAPON`, ghi `tệp:dòng`, Jarvis duyệt); không tạo lại `src/sim/golden/*`. Nhánh độc / buff chỉ chạy khi `poisonUntil > time` / `buff.until > time` (golden luôn 0); không nhân thêm ×1 trên đường cũ (dùng `if`).
 3. `src/sim`: 0 lần `Math.random` / `Date.now`; độc và buff không rút `rng`.
 4. `node tools/check-boundaries.mjs` sạch; `npx tsc --noEmit` sạch.
 5. Giao diện mới: không cuộn dọc ở **667×375** và **932×430** (kể cả vùng an toàn dưới 21 px); nút ≥ **44 px**; icon trước chữ, chữ ngắn; `--sa-*`; giảm chuyển động.
 6. **Luật trẻ em:** không PvP (không chiêu nào gây sát thương hay buff xấu lên bé khác), không chat chữ, không dữ liệu cá nhân, không hộp quà may rủi, không ép nạp tiền, không streak; không chữ "giết" ở HUD / thẻ nghề / tên chiêu; hạ quái = quái "ngất" tan thành **đom đóm** (không máu, không đổi màu da, không mặt đau); độc dược **vui, không đáng sợ**; phong cách anh hùng ngầu / bong bóng vui, không máu me.
-7. Tên nhân vật Bơ / Sữa / Kem giữ nguyên; nghề mới `alchemist` (mã TẠM, Ben xác nhận), hiển thị "Dược Sĩ" (phụ đề "Thầy Thuốc Bong Bóng", icon 🧪).
-8. **3 cổng rút từ 0.9.6 (PD-659) áp cho mọi US:** (a) **0 hình tạm** lúc phát hành: US-097-11 AC-097-11-1..4; (b) buff / khoá mới **qua đường thật** `characterGear → applyGear → applyKit` + rà **mọi** `takeHit` / boss: US-097-4; (c) **cờ ẩn hoạt động cả khi chơi chung**: US-097-10; (d) đổi số thì liệt kê AC / TC bị kéo theo (mọi lần sửa file này ghi vào mục Lịch sử).
+7. Tên nhân vật Bơ / Sữa / Kem giữ nguyên; nghề mới `alchemist` (Ben chốt, Q-Ben-1), hiển thị "Dược Sĩ" (phụ đề "Thầy Thuốc Bong Bóng", icon 🧪).
+8. **Bài học 0.9.6 (PD-659, nhãn chuẩn theo PD-673) áp cho mọi US:** **(a) hình**: 0 hình tạm lúc phát hành (S97-25): AC-097-11-1..3; **(b) cân bằng**: ngưỡng định trước, đo 2 vòng, Chromium (S97-23, PD-661): AC-097-12-5; **(c) bot** biết ném bình / uống buff: AC-097-10-15, 10-16; **(d) buff / khoá qua đường thật** `characterGear → applyGear → applyKit` + rà **mọi** `takeHit` / boss (S97-13, S97-24): US-097-4; **(e) đổi số** thì liệt kê AC / TC bị kéo theo (mục Lịch sử, AC-097-12-10). "3 cổng" của SPRINT-097 §4 = (a) hình + (b) đo 2 vòng + (d) đường thật. **Cờ ẩn hoạt động cả khi chơi chung** là yêu cầu riêng (gốc PD-656 + PD-640), **không** thuộc (a)..(e): US-097-10.
 
 ## 1. Từ điển (dùng đúng chữ này trong code, AC, TC)
 
@@ -52,11 +53,11 @@ Nguồn (đọc 31/12/2026, nhánh `origin/docs/us-093` @ 97f8bc9a):
 | Dược Sĩ | nghề `alchemist`, hệ Độc dược + Y dược; vai: gây độc theo thời gian + buff cho đội (PLAN 3.1) |
 | `cls3` | cờ bật nghề Dược Sĩ, bật bằng `?cls3` trên đường dẫn giống `?cls2` / `?coop` (app + `hello.f` mạng); TẠM |
 | Độc | trạng thái bám **quái**: `Enemy.poisonUntil` / `poisonDmg` / `poisonNextAt`, trừ máu theo nhịp **500 ms** (TECH v1.03), chỉ chạy khi `poisonUntil > time` |
-| Lớp độc | số lần độc đang chồng trên một quái; có trần theo dữ liệu (Q-PO-3) |
-| Chậm + 💤 | quái đang trong bong bóng: tốc độ nhân hệ số chậm (dữ liệu) và hiện icon 💤; **không** choáng (đứng im là choáng, không phải 💤) |
-| Bình buff | bình ném ra vùng buff tại điểm rơi, bé còn sống trong vùng nhận buff |
-| Buff | `Hero.buff` có hạn: Sức Mạnh (+20 % sát thương gây ra), Chạy Nhanh (+25 % tốc độ), Giáp (+25 % phòng thủ) |
-| Một mình | `n = 1` bé trong ván; bình buff rơi dưới chân, áp lên chính Dược Sĩ (PLAN 3.1) |
+| Lớp độc | số lần độc đang chồng trên một quái; **trần 6** (PD-667) |
+| Chậm + 💤 | quái đang trong bong bóng: tốc độ nhân `slowMul` **0,45** và hiện icon 💤; **không** choáng (đứng im là choáng, không phải 💤) |
+| Bình buff | chiêu Y dược buff bạn (PD-668): dạng a ném tới **1 bạn gần nhất**; b vùng quanh mình; c chùm; bình bay chỉ là hình, người nhận chốt lúc thả chiêu |
+| Buff | trạng thái có hạn theo **nguồn** (ghế × chiêu): Sức Mạnh (+20 % sát thương gây ra), Chạy Nhanh (+25 % tốc độ di chuyển), Giáp (+25 % `def`); số trên là dạng a, dạng b / c theo AC-097-7-4, 7-7; mỗi loại cộng dồn mọi nguồn Dược Sĩ **kẹp +30 %**, gặp vật bổ trợ K-393 cùng loại thì lấy lớn nhất |
+| Một mình | `n = 1` bé trong ván; bình dạng a, b buff lên chính Dược Sĩ (PLAN 3.1, PD-668); dạng c không có tác dụng (AC-097-3-14) |
 | Đường thật | chuỗi dựng chỉ số bé trong game: `characterGear → applyGear → applyKit`; test không dựng Hero giả bằng tay |
 | Đỡ đòn | nhánh `heroBlock` khi cờ khiên / tư thế đỡ bật; **không** do hệ số sát thương nhận < 1 (bài R3-H1) |
 | Pet | thú / vật đi theo bé đã có (`src/sim/pet.ts`); không phải thực thể mới của Dược Sĩ |
@@ -71,21 +72,24 @@ Nguồn (đọc 31/12/2026, nhánh `origin/docs/us-093` @ 97f8bc9a):
 
 | # | Giả định | Vì sao | Tin cậy |
 |---|---|---|---|
-| G1 | Thẻ Dược Sĩ **ẩn** khi `?cls3` tắt (màn đăng ký như 0.9.6, không hiện "Sắp có"); `cls2` và `cls3` độc lập nhau (chỉ `cls3`: 3 thẻ cũ + Dược Sĩ, **không** có Sát Thủ; cả hai: 5 thẻ) | PD-656, PD-640 | 85 % |
+| G1 | Thẻ Dược Sĩ **ẩn** khi `?cls3` tắt (màn đăng ký như 0.9.6, không hiện "Sắp có"); `cls2` và `cls3` độc lập nhau (chỉ `cls3`: 3 thẻ cũ + Dược Sĩ, **không** có Sát Thủ; cả hai: 5 thẻ). **Đã nhận ở PD-670 (Q-PO-1)** | PD-656, PD-640, PD-670 | 90 % |
 | G2 | Dữ liệu `alchemist` (lớp, vũ khí, bộ đồ, cây) **luôn được nạp**; cờ `cls3` chỉ ẩn thẻ nghề, ghế, rơi đồ, hiển thị | tiền lệ K-251231-563 (US-096 FC-096-1-13); `Record<ClassId, …>` buộc có khoá | 80 % |
-| G3 | **3 vũ khí là 3 loại sim mới** (mã loại do Ben chọn ở S97-02; tiền lệ 0.9.6 `dagger` / `shuriken` / `claw`), không dùng lại `wand` (TECH v1.03 đã bị Q-Ben-3 đảo ở 0.9.6); bản 2 vũ khí ở PLAN 3.1 / 3.4 bỏ (PD-657) | PD-657, PD-647 | 75 % |
+| G3 | **3 vũ khí là 3 loại sim mới** `flask` / `cauldron` / `bubbler` (Ben chốt, TECH §11 Q-Ben-1; tiền lệ 0.9.6 `dagger` / `shuriken` / `claw`), không dùng lại `wand`; bản 2 vũ khí ở PLAN 3.1 / 3.4 bỏ (PD-657). **Đã chốt PD-657, PD-670** | PD-657, PD-647, PD-670 | 90 % |
 | G4 | **💤 = icon hiển thị khi quái đang chậm**, không phải choáng: quái vẫn đi, chỉ chậm; hết 2 s thì tắt | PLAN 0B.2 "chậm 2 s + 💤" | 65 % |
 | G5 | Độc lên **boss**: có sát thương độc theo trần, **không** chậm / 💤 (boss không bị khoá); tinh anh nhận đủ như quái thường | PLAN không ghi; tránh khoá boss; Q-PO-4 | 55 % |
-| G6 | 3 buff là 3 **loại độc lập**, mỗi loại hạn riêng; cùng loại gặp nhau thì lấy **mạnh nhất** và hạn lớn nhất, **không cộng dồn** (TECH v1.03); tối đa **3 icon buff** trên đầu (PLAN rủi ro cho bé) | TECH v1.03, PLAN 3.1, K-592 / K-594 | 75 % |
+| G6 | 3 buff là 3 **loại độc lập**; mỗi loại **cộng dồn từ mọi nguồn Dược Sĩ trong tổ, kẹp +30 %, không nhân**; cùng nguồn (ghế × chiêu) không chồng, chỉ làm mới hạn; **gặp vật bổ trợ K-393 cùng loại thì lấy lớn nhất, không nhân** (Jarvis 31/12, TECH §11 Mia-1); tối đa **3 icon buff** trên đầu (PLAN rủi ro cho bé). (v1.00 viết "mạnh nhất, không cộng dồn": **bỏ**, PD-666) | PD-666, TECH §11 Q-Ben-2, PLAN 3.1, K-592 / K-594 | 80 % |
 | G7 | 0.9.7 **không** gán hệ cho quái (như PD-641); vòng Độc dược kiểm bằng dữ liệu thử + test, chưa thấy trong ván | PD-641, PD-657 | 70 % |
 | G8 | Sát thương độc mỗi nhịp = `poisonDmg` **chốt lúc áp độc** (đã gồm buff Sức Mạnh nếu bé đang có); không tính lại mỗi nhịp theo buff về sau | giữ đơn giản, tránh đường tính thứ hai | 60 % |
-| G9 | Buff Giáp +25 % phòng thủ = chỉ số `def` hiệu lực ×1,25 đi qua công thức giảm sát thương **có sẵn**; **không** là hệ số nhân thẳng lên sát thương nhận (tránh lỗi R3-H1) | TECH v1.03 "dùng lại `teamShieldPct`"; K623 R3-H1 | 60 % |
-| G10 | Bình buff bay theo hướng bé đang nhắm tới điểm rơi (tầm theo dữ liệu), nổ vùng bán kính theo dữ liệu; mọi bé còn sống trong vùng nhận (kể cả Dược Sĩ nếu đứng trong vùng); **không** tự nhắm bạn | TECH v1.03 (bình buff = `team_buff` tâm tại điểm rơi, dùng `power_shot` + `aoeRadius`) | 65 % |
-| G11 | Đòn thường của Dược Sĩ **không** để lại độc (đó là bước T0 của Lối Độc Lan, đã loại ở PD-658); độc chỉ đến từ chiêu Độc | PLAN 0.3 vs PD-658 | 60 % |
-| G12 | 10 chiêu có số mana / hồi chiêu theo PLAN 0B.2; sát thương, chậm (%), tầm, trần lớp, bán kính vùng buff là số **dữ liệu** do Kane điền (S97-03), Ben soát; US không cứng số này | SPRINT-097 S97-03 | 90 % |
-| G13 | `SAVE_VERSION` tăng **4 → 5** (toàn cục, như 3 → 4 của 0.9.6), vì `ClassId` thêm `alchemist` | tiền lệ AC-096-1-7..9; Ben xác nhận ở S97-02 | 60 % |
+| G9 | Buff Giáp = `def` hiệu lực × (1 + g) đưa vào `mitigate(atk, def × (1 + g))`, **sau** cờ đỡ đòn, **trước** `mul` (khiên, Kit); **không** `teamShieldPct`, **không** hệ số < 1 lên sát thương nhận (tránh R3-H1). **Ben chốt (PD-672)** | TECH §11 Q-Ben-5; K623 R3-H1 | 85 % |
+| G10 | Bình buff (PD-668, theo PLAN 0B.2 "ném cho bạn"): dạng a ném tới **1 bạn gần nhất** trong tầm (không pet, không bạn ngã, thấy được), hết bạn thì rơi lên chính mình; dạng b vùng quanh mình; dạng c chùm, bạn trúng chùm nhận; người nhận chốt lúc thả chiêu, bình bay chỉ là hình. **Không** có "vùng nổ tại điểm rơi, mọi bé trong vùng nhận" (bỏ, ngoài nguồn) | PD-668, TECH §11 B5 | 75 % |
+| G11 | Đòn thường của Dược Sĩ **không** để lại độc (đó là bước T0 của Lối Độc Lan, đã loại ở PD-658); độc chỉ đến từ chiêu Độc. **Đã nhận ở PD-670** | PLAN 0.3 vs PD-658, PD-670 | 85 % |
+| G12 | 10 chiêu có mana, hồi chiêu, tầm, sát thương, số buff, độc theo **`DUOC-SI-SKILL-NUMBERS.md` v1.01 (Kane)**, mọi số [TẠM] đến khi Helen đo (S97-23); số nằm trong biên 4 nghề cũ | SPRINT-097 S97-03, PD-669, PD-673 | 90 % |
+| G13 | `SAVE_VERSION` tăng **4 → 5** (toàn cục, như 3 → 4 của 0.9.6), vì `ClassId` thêm `alchemist`. **Đã nhận ở PD-670; Ben xác nhận (Q-Ben-1)** | tiền lệ AC-096-1-7..9; PD-670 | 90 % |
 | G14 | Chỉ số gốc Dược Sĩ (hp, mana, atk, def, tăng trưởng) do Ben / Kane điền; AC chỉ kiểm đủ trường và bảng cân bằng S97-23 | nguồn không có số | 70 % |
 | G15 | Cổng "Thử Luyện" của cây (`TL-alchemist-10/20/30`) giữ như cơ chế 0.9.6 của Sát Thủ; US này không viết nhiệm vụ Thử Luyện mới | SPRINT-097 không có thẻ Thử Luyện | 55 % |
+| G16 | **Nhịp độc đầu tiên tại T0 + 500 ms** (T0 = tick áp độc; tại T0 không trừ máu); thêm lớp giữa hai nhịp không dời nhịp (BA làm rõ điểm mơ hồ Tiara 4.3 #1; Ben xác nhận ở S97-13) | TECH §3, TC 4.3 #1 | 70 % |
+| G17 | Khoảng cách trong vùng buff đo **tâm–tâm** (tâm bé tới tâm vùng hoặc tâm Dược Sĩ), bằng bán kính thì nhận (BA làm rõ điểm mơ hồ Tiara 4.3 #2; Ben xác nhận ở S97-13) | TECH §11 B5, TC 4.3 #2 | 70 % |
+| G18 | Độc Truyền Nhiễm **nảy ngay lúc đạn trúng** (đạn nảy `bounce_shot`), không theo nhịp độc, không khi quái chết (Ben B3; điểm mơ hồ Tiara 4.3 #4) | TECH §11 B3 | 80 % |
 
 ## 3. Thứ tự làm (gợi ý cho Jarvis; Ben chốt)
 
@@ -112,18 +116,18 @@ Bảng AC: **Mã · Gốc (nguồn) · Cho · Khi · Thì · Kiểm bằng.** "F
 
 | Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
 |---|---|---|---|---|---|
-| AC-097-1-1 | TECH §2.3 · SPRINT S97-12 | Mã nguồn | `ClassId` thêm giá trị `alchemist` | `npx tsc --noEmit` 0 lỗi (mọi `Record<ClassId, …>` có khoá `alchemist`: `itemization.json` `classStats` + `defaultVariant`, `recipes.json` mọi `byClass`, nếu thiếu thì nạp content lỗi); `classes.json` có `weapons` đúng 3 loại vũ khí Dược Sĩ (mã loại [TẠM], Ben chốt); `classKit.json` có lớp `alchemist` | tsc + vitest content |
+| AC-097-1-1 | TECH §2.3 · TECH-DUOC-SI-097 §11 Q-Ben-1 · SPRINT S97-12 | Mã nguồn | `ClassId` thêm giá trị `alchemist` | `npx tsc --noEmit` 0 lỗi (mọi `Record<ClassId, …>` có khoá `alchemist`: `itemization.json` `classStats` + `defaultVariant`, `recipes.json` mọi `byClass`, nếu thiếu thì nạp content lỗi); `classes.json` có `weapons` đúng 3 loại vũ khí Dược Sĩ **`flask`** (Bình Ném), **`cauldron`** (Vạc Thuốc), **`bubbler`** (Ống Phun Bong Bóng) (Ben chốt Q-Ben-1); `classKit.json` có lớp `alchemist` | tsc + vitest content |
 | AC-097-1-2 | PD-656 · G1 | **Không có** `?cls3` (mặc định) | Mở màn đăng ký | Số `.class-card` **bằng** số của 0.9.6 (3 nếu cũng không `?cls2`; 4 nếu có `?cls2`); **không** thẻ Dược Sĩ, không thẻ "Sắp có"; ảnh màn y như 0.9.6 | e2e `e1_1_vao_game` + ảnh chụp |
 | AC-097-1-3 | PLAN 3.1 · PD-656 | Có `?cls3` (không `?cls2`) | Mở màn đăng ký | Có **4** `.class-card`; thẻ Dược Sĩ: tên "Dược Sĩ", phụ đề "Thầy Thuốc Bong Bóng", icon 🧪 đứng **trước** chữ trong DOM, `--class-color` theo Dom (Q-Dom-1; tương phản chữ tên nghề ≥ **4,5 : 1**, PD-649), không `disabled`, không nhãn "Sắp có"; **không** có thẻ Sát Thủ | e2e |
 | AC-097-1-4 | G1 | Có cả `?cls2` và `?cls3` | Mở màn đăng ký | Có **5** `.class-card` (3 cũ + Sát Thủ + Dược Sĩ); 0 thẻ trùng | e2e |
 | AC-097-1-5 | mã `screens.tsx` | Bé bấm thẻ Dược Sĩ | Chọn | `classId = alchemist`; giới tính giữ giá trị đang chọn (nghề này không có preset tên / giới); nút Chơi bật theo luật tên có sẵn | e2e |
 | AC-097-1-6 | luật cứng 5 | `cls3` bật, thẻ nghề ở 667×375 (kể cả vùng an toàn dưới 21 px) và 932×430, với 4 thẻ **và** với 5 thẻ (cả hai cờ) | Mở màn đăng ký | Không cuộn dọc (`scrollHeight <= clientHeight`); mỗi thẻ ≥ 44 × 44 px | e2e |
-| AC-097-1-7 | luật cứng 6 | Chuỗi hiển thị của thẻ nghề (tên, phụ đề, `aria-label`, mô tả ngắn) | Quét | Mô tả ngắn ≤ 12 từ; **0** lần chữ "giết" (không phân biệt hoa thường) | vitest quét chuỗi |
-| AC-097-1-8 | G13 · TECH-SAT-THU-096 §0 | Khoá lưu toàn cục `SAVE_VERSION` (`src/domain/records.ts`) | Ghi bất kỳ bản lưu nào bằng 0.9.7 (có hoặc không có nhân vật Dược Sĩ) | `SAVE_VERSION = 5` (từ 4); mọi bundle ghi ra mang `saveVersion = 5`, **không** theo từng nghề | vitest storage |
-| AC-097-1-9 | G13 | Bản lưu `saveVersion 4` (0.9.6, có hoặc không có Sát Thủ) | Mở bằng 0.9.7 | Migrate 4→5 (rỗng) trong `src/storage/saveBundle.ts`; mọi nhân vật mở đúng; so JSON trước / sau: 0 khoá mất, 0 giá trị đổi; bản lưu cũ hơn (3, 2) đi qua chuỗi migrate tới 5 không mất dữ liệu | vitest migrate |
+| AC-097-1-7 | luật cứng 6 · A9 | Chuỗi hiển thị của thẻ nghề (tên, phụ đề, `aria-label`, mô tả ngắn) | Quét | Mô tả ngắn ≤ 12 từ. Quét chữ "giết": chỉ đo ở **AC-097-12-7** (một nơi quét toàn bộ chuỗi, không lặp ở đây) | vitest quét chuỗi |
+| AC-097-1-8 | G13 · PD-670 · TECH-SAT-THU-096 §0 | Khoá lưu toàn cục `SAVE_VERSION` (`src/domain/records.ts`) | Ghi bất kỳ bản lưu nào bằng 0.9.7 (có hoặc không có nhân vật Dược Sĩ) | `SAVE_VERSION = 5` (từ 4; G13 đã nhận ở PD-670); mọi bundle ghi ra mang `saveVersion = 5`, **không** theo từng nghề | vitest storage |
+| AC-097-1-9 | G13 · PD-670, PD-671 (O2) | Bản lưu `saveVersion 4` (0.9.6, có hoặc không có Sát Thủ) | Mở bằng 0.9.7 | Migrate 4→5 (rỗng) trong `src/storage/saveBundle.ts`; mọi nhân vật mở đúng; so JSON trước / sau: 0 khoá mất, 0 giá trị đổi. (Chuỗi migrate cũ hơn 3, 2 là hồi quy có sẵn, **không** viết AC riêng, PD-671) | vitest migrate |
 | AC-097-1-10 | G13 · fail-loud | Trình đọc 0.9.6 (tối đa `saveVersion 4`) gặp bản lưu `saveVersion 5` do 0.9.7 xuất | Đọc | Trả lỗi rõ ràng "hãy cập nhật game" cho cả bản lưu; không nhập nửa chừng; 0 dữ liệu bị ghi đè | vitest |
 | AC-097-1-11 | G14 · SPRINT S97-12 | `classKit.json` lớp `alchemist` | Parse bằng zod | Đủ trường như 4 nghề cũ (`baseStats` hp/mana/atk/def, `growth`, `baseSpeed`, `manaRegen`, `hpRegenPct`, `cdr`, `crit`, `basicMul`), 2 dòng `lines`: Độc dược và Y dược; 0 giá trị `NaN` / âm; `git diff v0.9.6 --` dữ liệu 4 nghề cũ = 0 dòng | vitest content + git diff |
-| AC-097-1-12 | SPRINT S97-04 | Atlas / hình Dược Sĩ cho **mỗi giới** | Quét bảng clip | Đủ trạng thái **đứng, chạy, đánh, ném bình, ngã, buff** (6) × 3 vũ khí = **18** hình mỗi giới (36 cho 2 giới); thiếu **0** | script quét |
+| AC-097-1-12 | SPRINT S97-04 · A5 | Atlas / hình Dược Sĩ cho **mỗi giới mà Dom chốt có** (Q-Dom-3) | Quét bảng clip | Mỗi giới có đủ trạng thái **đứng, chạy, đánh, ném bình, ngã, buff** (6) × 3 vũ khí = **18** hình; tổng = 18 × số giới Dom chốt ở S97-04 (36 nếu 2 giới, 18 nếu 1 giới; AC-097-1-5 nói nghề này không có preset tên / giới); thiếu **0** | script quét |
 | AC-097-1-13 | SPRINT S97-04 | Hình nghề ở 667×375 và 932×430 | Chụp | Nhìn rõ, không cắt viền; so mẫu Dom ≤ 3 % điểm ảnh lệch [tạm, QC chỉnh] | e2e ảnh chụp |
 | FC-097-1-14 | G2 · luật cứng 1 | `cls3` tắt hoặc máy cũ | Quét dữ liệu nạp | Dữ liệu `alchemist` (lớp, vũ khí, bộ đồ, cây) **luôn được nạp** vào `app.content`; cờ `cls3` chỉ ẩn thẻ nghề, ghế Dược Sĩ, rơi đồ và hiển thị | vitest |
 
@@ -131,42 +135,46 @@ Bảng AC: **Mã · Gốc (nguồn) · Cho · Khi · Thì · Kiểm bằng.** "F
 
 **Là** bé Dược Sĩ, **tôi muốn** quái dính bong bóng thì chậm và ngủ gật 💤, rồi bong bóng nổ "bụp" làm quái yếu dần, **để** đánh quái mà không đau, không máu.
 
-Độc là trạng thái **trên quái** (`Enemy.poisonUntil / poisonDmg / poisonNextAt`), đi theo quái khi nó chạy khỏi vùng. Trừ máu theo nhịp **500 ms** trong bước quái, chỉ chạy khi `poisonUntil > time` (TECH v1.03). Số sát thương, hệ số chậm, trần lớp, trần sát thương độc mỗi quái mỗi giây là **dữ liệu** (G12, Q-PO-3).
+Độc là trạng thái **trên quái** (`Enemy.poisonUntil / poisonDmg / poisonNextAt`), đi theo quái khi nó chạy khỏi vùng. Trừ máu theo nhịp **500 ms** trong bước quái, chỉ chạy khi `poisonUntil > time` (TECH v1.03). Số: nhịp 500 ms, 0,1 hệ số mỗi lớp mỗi nhịp, `slowMul` 0,45, trần 6 lớp, trần sát thương độc mỗi quái mỗi giây 1,2 × ATK (bảng số mục 7, PD-667; G12).
 
 | Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
 |---|---|---|---|---|---|
-| AC-097-2-1 | TECH v1.03 · SPRINT S97-13 | Quái dính độc (`poisonUntil > time`) | Mỗi **500 ms** (`poisonNextAt`) | Quái mất `poisonDmg × số lớp`; 2 nhịp liền cách đúng 500 ms mô phỏng; `poisonNextAt` tiến lên 500 ms | vitest sim |
+| AC-097-2-1 | TECH v1.03 · SPRINT S97-13 · G16 · Tiara 4.3 #1 | Quái dính độc (`poisonUntil > time`), độc áp ở tick **T0** | Mỗi **500 ms** (`poisonNextAt`) | **Nhịp đầu tại T0 + 500 ms** (tại T0 **không** trừ máu); nhịp thứ k tại T0 + 500 × k; mỗi nhịp quái mất `poisonDmg` = làm tròn(số lớp × **0,1** × ATK hiệu lực, chốt lúc bám, TECH §11 B9); `poisonNextAt` tiến đúng 500 ms. Ca đo: 1 lớp, độc 5 s → trừ máu ở T0+500 … T0+5000 (10 nhịp), 0 nhịp ở T0, 0 nhịp sau T0+5000 | vitest sim |
 | AC-097-2-2 | TECH v1.03 | Quái đang độc, **chạy ra khỏi** vùng bong bóng | Hết thời gian vùng nhưng `poisonUntil > time` | Vẫn mất máu theo nhịp tới `poisonUntil` (độc bám quái, không phải vùng); hết `poisonUntil` thì dừng đúng tick đó | vitest sim |
-| AC-097-2-3 | PLAN 0B.2 · G4 | Quái thường / tinh anh trong bong bóng Bong Bóng Ngủ Gật | Trong **2 s** (PLAN 0B.2) | Tốc độ nhân hệ số chậm (dữ liệu, lớn hơn 0 và nhỏ hơn 1); icon 💤 hiện; hết 2 s: tốc độ về bình thường, 💤 tắt cùng tick; quái **không** bị choáng (vẫn di chuyển) | vitest sim + e2e ảnh chụp |
+| AC-097-2-3 | PLAN 0B.2 · G4 · bảng số mục 3, 7 | Quái thường / tinh anh trong bong bóng Bong Bóng Ngủ Gật | Trong **2000 ms** | Tốc độ quái × **`slowMul` 0,45** (đúng 0,45, bảng số mục 7); icon 💤 hiện; hết 2000 ms: tốc độ về 1,0 và 💤 tắt cùng tick; quái **không** bị choáng (vẫn di chuyển; cần trường chậm trên quái `slowUntil` / `slowMul`, Ben B1). Vạc Bong Bóng Lớn (AC-097-7-8) cũng dùng `slowMul` 0,45 trong vùng 6000 ms | vitest sim + e2e ảnh chụp |
 | AC-097-2-4 | G5 | **Boss** (`kind: boss`) trúng độc | Quá trình độc | Boss nhận **sát thương độc** (có trần, AC-097-2-7); boss **không** bị chậm, **không** hiện 💤 | vitest sim |
-| AC-097-2-5 | PLAN 0B.2 · SPRINT S97-13 | Quái chịu độc từ **nhiều** chiêu / nhiều bé Dược Sĩ | Áp độc thêm | Chồng **lớp** (Độc Tích Lớp, AC-097-7-6); số lớp **không vượt trần lớp** (dữ liệu, mặc định 5, Q-PO-3); quá trần thì làm mới `poisonUntil`, không thêm lớp | vitest sim |
-| AC-097-2-6 | G8 | Áp độc lúc bé có buff Sức Mạnh | Nhịp độc sau đó | `poisonDmg` = giá trị chốt lúc áp (đã gồm +20 % nếu đang buff); buff hết sau đó **không** đổi `poisonDmg` đang chạy | vitest sim |
-| AC-097-2-7 | TECH v1.03 (rủi ro 6 bé) | `n = 1, 2, 3` bé Dược Sĩ cùng đánh độc 1 quái | Đo 1 s | Tổng sát thương độc lên 1 quái trong 1 s **≤ trần độc** (dữ liệu); n tăng không làm vượt trần | vitest bảng n = 1/2/3 |
-| AC-097-2-8 | PLAN 3.3 · luật cứng 6 | Quái chết vì độc | Hạ quái | Quái "ngất" rồi tan thành **đom đóm** như mọi quái; không máu, không đổi màu da, không mặt đau; bong bóng nổ "bụp" là hiệu ứng duy nhất của sát thương độc | e2e ảnh chụp + review Dom |
-| AC-097-2-9 | luật cứng 2 | Ván **không có** Dược Sĩ (golden) | Mỗi tick | Không vào nhánh độc (`poisonUntil` luôn 0 / không có); dòng RNG và vị trí quái giống từng bit 0.9.6 | `npx vitest run src/sim/golden` 35/35, bitparity 3/3 |
+| AC-097-2-5 | PLAN 0B.2 · SPRINT S97-13 · PD-667 | Quái chịu độc từ **nhiều** chiêu / nhiều bé Dược Sĩ | Áp độc thêm | Chồng **lớp** (Độc Tích Lớp, AC-097-7-6); số lớp **tối đa 6** (PD-667; Vạc Bong Bóng Lớn dạng a lên tới 6, dạng b, c tới 5; ngưỡng nổ Dịch Bùng Phát ≥ 5 chừa 1 lớp); quá trần thì làm mới `poisonUntil`, **không** thêm lớp. Ca đo: áp 7 lần liên tiếp → `poisonStacks` = 6 | vitest sim |
+| AC-097-2-6 | G8 · TECH §11 B9 | Áp độc lúc bé có buff Sức Mạnh | Nhịp độc sau đó | `poisonDmg` = giá trị chốt lúc áp (đã gồm buff Sức Mạnh +20 % nếu đang có, hệ số hệ Độc dược khi `elements` bật; **không** đòn hiểm, không rút `rng`); buff hết sau đó **không** đổi `poisonDmg` đang chạy | vitest sim |
+| AC-097-2-7 | TECH v1.03 (rủi ro 6 bé) · PD-667 · bảng số mục 7 | `n = 1, 2, 3` bé Dược Sĩ cùng đánh độc 1 quái | Đo 1 s | Tổng sát thương độc lên 1 quái trong 1 s **≤ 1,2 × ATK hiệu lực** (6 lớp × 0,1 ÷ 0,5 s = hệ số 1,2 / s, trước giảm `defense`); n tăng không làm vượt (một mốc `poisonUntil` + một `poisonStacks` chung, nhiều bé cùng quái giữ `poisonDmg` lớn nhất, B2 / B9) | vitest bảng n = 1/2/3 |
+| AC-097-2-8 | bỏ (v1.01) | — | — | **Bỏ ở v1.01** (trùng AC-097-11-9: đom đóm kiểm ở 11-9, A8). Giữ số để TC của Tiara truy vết. | — |
+| AC-097-2-9 | luật cứng 2 · A10 | Ván **không có** Dược Sĩ | Mỗi tick | Không vào nhánh độc (`poisonUntil` luôn 0); vòng nhịp độc không chạy (`anyPoison` sai) và không rút `rng`. Cổng golden 35/35 đo ở AC-097-12-1 | vitest sim (golden: AC-097-12-1) |
 | AC-097-2-10 | luật cứng 3 | `src/sim` phần độc | Quét mã | 0 lần `Math.random` / `Date.now`; không rút `rng` | vitest quét + check-boundaries |
 | AC-097-2-11 | save · vào ván mới | Quái đang độc, ván kết thúc / thoát | Vào ván mới | Không giữ độc qua ván, không lưu vào bản lưu | vitest |
 | FC-097-2-12 | luật cứng 6 | Độc | Quét mọi chiêu | Độc **không bao giờ** gây sát thương lên bé (không PvP); không áp lên pet của bé | vitest quét |
+| AC-097-2-13 | G16 · Tiara 4.3 #1 | Quái đang độc, đã có `poisonNextAt` | Bé thêm lớp (chiêu thứ hai) giữa hai nhịp | Thêm lớp **làm mới** `poisonUntil` nhưng **không** dời `poisonNextAt` (nhịp 500 ms vẫn rơi đúng mốc cũ); không có nhịp "thêm" ngay lúc thêm lớp | vitest sim |
 
 ### US-097-3 · Bình buff cho bạn (C)
 
 **Là** bé Dược Sĩ, **tôi muốn** ném bình thuốc cho bạn để bạn mạnh / nhanh / chắc hơn, **để** cả đội cùng thắng; **và là** bé chơi một mình, **tôi muốn** bình rơi dưới chân mình, **để** tự buff cho mình.
 
-3 buff: **Sức Mạnh** (🧪💪, +20 % sát thương gây ra, **6 s**), **Chạy Nhanh** (🧪👟, +25 % tốc độ, **5 s**), **Giáp** (🧪🛡, +25 % phòng thủ, **6 s**) (PLAN 0B.2). Vùng buff, tầm ném: dữ liệu (G10, G12).
+3 buff (số dạng a, PLAN 0B.2): **Sức Mạnh** (🧪💪, +20 % sát thương gây ra, **6 s**), **Chạy Nhanh** (🧪👟, +25 % tốc độ di chuyển, **5 s**), **Giáp** (🧪🛡, +25 % `def`, **6 s**). Dạng b: giá trị 80 %; dạng c: thời gian 70 % (bảng số mục 3). Người nhận theo PD-668 (G10). Mỗi loại cộng dồn mọi nguồn Dược Sĩ kẹp **+30 %**, gặp K-393 lấy lớn nhất (G6).
 
 | Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
 |---|---|---|---|---|---|
-| AC-097-3-1 | PLAN 0B.2 · TECH v1.03 | `n ≥ 2`, Dược Sĩ cast Bình Sức Mạnh | Bình rơi (điểm rơi theo hướng nhắm, G10) | Mọi bé còn sống trong bán kính vùng buff (dữ liệu) nhận buff Sức Mạnh **+20 %** trong **6000 ms**; bé ngoài vùng không nhận | vitest sim n = 2/3 |
-| AC-097-3-2 | PLAN 3.1 · SPRINT S97-01 | **Một mình** (`n = 1`), cast bất kỳ bình buff | Cast | Bình rơi **dưới chân** Dược Sĩ; buff áp lên **chính Dược Sĩ**; 0 lỗi "không có đích" | vitest sim n = 1 + e2e |
-| AC-097-3-3 | PLAN 0B.2 | Bình Chạy Nhanh | Trúng bé | `speedMul` = 1,25 trong **5000 ms**, hết thì về 1,0 đúng tick | vitest sim |
-| AC-097-3-4 | PLAN 0B.2 · G9 | Bình Giáp | Trúng bé | `def` hiệu lực ×1,25 trong **6000 ms**; sát thương nhận giảm theo công thức def có sẵn (không nhân thẳng lên sát thương nhận); hết thì về như cũ | vitest sim |
-| AC-097-3-5 | G6 | Bé đang có buff Sức Mạnh, trúng thêm bình Sức Mạnh | Trùng cùng loại | Chỉ **1** buff Sức Mạnh: giá trị = giá trị mạnh nhất (+20 %, **không** +40 %), hạn = hạn lớn nhất; không cộng hai lần | vitest sim |
+| AC-097-3-1 | PLAN 0B.2 · PD-668 · TECH §11 B5 · G17 · Tiara 4.3 #2 | `n ≥ 2`, Dược Sĩ cast Bình Sức Mạnh (mốc 10) | Cast (người nhận chốt **lúc thả chiêu**; bình bay chỉ là hình) | Dạng **a** (Bình Ném): nhận **1 bạn gần nhất** khác mình, còn sống, không `removed`, trong tầm 7 ô và thấy được (`lineOfSight`); hoà khoảng cách thì ghế nhỏ hơn; +**20 %** sát thương **6000 ms**; bé khác **không** nhận. Dạng **b** (Vạc): mọi bé trong bán kính **144** quanh mình (gồm mình), +**16 %** 6000 ms. Dạng **c** (Ống Phun): mọi bé (trừ mình) trong tầm 4 ô và trong nón chùm quanh hướng nhìn, +**20 %** **4200 ms**; không ai trúng thì không buff. Khoảng cách đo **tâm bé tới tâm vùng / tâm Dược Sĩ** (tâm–tâm): bằng đúng bán kính thì nhận, lệch +1 px thì không. Pet không bao giờ nhận | vitest sim n = 2/3, 3 dạng |
+| AC-097-3-2 | PLAN 3.1 · PD-668 · SPRINT S97-01 | **Một mình** (`n = 1`), cast bình buff dạng **a** hoặc **b** | Cast | Dạng a: không có bạn thì buff rơi lên **chính Dược Sĩ** (một mình luôn buff mình); dạng b: Dược Sĩ nằm trong vùng của chính mình nên nhận; 0 lỗi "không có đích". Dạng c: xem AC-097-3-14 | vitest sim n = 1 + e2e |
+| AC-097-3-3 | PLAN 0B.2 · TECH §11 B6 · bảng số mục 3 | Bình Chạy Nhanh (mốc 20) trúng bé | Nhận buff | Buff **tốc độ di chuyển** (`baseSpeed`, không phải tốc độ đánh): `speedMul` a **1,25** · 5000 ms; b **1,20** · 5000 ms; c **1,25** · **3500 ms**; hết thì về 1,0 đúng tick (nhân cạnh buff K-393, host `world.ts:1071` và máy khách đoán bước đi, AC-097-3-9) | vitest sim |
+| AC-097-3-4 | PLAN 0B.2 · G9 · TECH §11 Q-Ben-5 · PD-672 | Bình Giáp (mốc 30) trúng bé | Nhận 1 đòn có `atk` | `def` hiệu lực × (1 + g) đưa vào `mitigate(atk, def × (1 + g))`: g a **0,25** · 6000 ms; b **0,20** · 6000 ms; c **0,25** · **4200 ms**; thứ tự: cờ đỡ đòn → `def` × (1 + g) → `mul` (khiên, Kit); **không** dùng `teamShieldPct`, **không** hệ số < 1 lên sát thương nhận. Ca đo (`mitigate = d × 50 / (50 + def)`): `def` 10 → sát thương nhận giảm ≈ 4 %; `def` 60 → ≈ 12 %; sàn boss live (`floorDmg`) đứng ngoài `mitigate` nên **không** đổi | vitest sim |
+| AC-097-3-5 | G6 · PD-666 · TECH §11 Q-Ben-2 | Bé đã có buff Sức Mạnh từ **bình A**, trúng thêm bình Sức Mạnh từ **nguồn khác** (bé khác, hoặc chiêu khác) | Cùng loại, khác nguồn | **Cộng dồn** `amt` các nguồn còn hạn, kẹp **+30 %** (không nhân): +20 % + 20 % → **+30 %** (không +40 %); **cùng nguồn** (cùng ghế × cùng chiêu) thì không chồng, chỉ làm mới hạn. Mỗi nguồn giữ hạn riêng; hết nguồn nào thì trừ nguồn đó. Trần và bảng 1 / 2 / 3 nguồn: AC-097-3-12 | vitest sim |
 | AC-097-3-6 | G6 | Bé đang có buff Sức Mạnh, trúng Chạy Nhanh và Giáp | Khác loại | Cả **3** buff cùng chạy, mỗi loại hạn riêng, hết loại nào tắt loại đó; 3 icon trên đầu là **tối đa** (không có icon thứ 4) | vitest sim + e2e |
 | AC-097-3-7 | luật cứng 6 · PLAN 3.1 | Bình buff | Quét mọi chiêu Y dược | Chỉ tác dụng lên bé còn sống **cùng đội** (kể cả Dược Sĩ); 0 buff xấu lên bé khác; 0 sát thương lên bé | vitest quét |
 | AC-097-3-8 | PLAN 3.3 | Mọi chiêu Y dược (5 chiêu) | Quét dữ liệu | **0** chiêu hồi máu tức thì; "hồi nhẹ" của cây (AC-097-9-9) là hồi theo nhịp, không tức thì; Dược Sĩ không thành "y tá cố định": đánh một mình được nhờ chiêu Độc | vitest quét + review PO |
-| AC-097-3-9 | TECH v1.03 (bẫy NET-LAG-02) | Bé nhận buff Chạy Nhanh, chơi nhóm | Máy khách tự đoán bước đi | Công thức tốc độ của `party/predict.ts` **gồm** `speedMul` buff; sai lệch vị trí bé có buff giữa máy khách và host sau 5 s chạy **không lớn hơn** của bé không buff (không giật) | vitest `party/predict` + e2e `coop` |
-| AC-097-3-10 | luật cứng 2 | Ván không có Dược Sĩ | Mỗi tick | `Hero.buff` không bao giờ đặt; không có phép nhân ×1 thêm trên đường dmg / speed / def cũ (dùng `if`); golden 0 khác biệt | golden 35/35 + test so bit |
+| AC-097-3-9 | TECH v1.03 (bẫy NET-LAG-02) · TECH §11 D10 | Bé nhận buff Chạy Nhanh, chơi nhóm | Máy khách tự đoán bước đi | Công thức tốc độ của `party/predict.ts` (`link.ts:691`) **gồm** `speedMul` buff Dược Sĩ; sai lệch vị trí bé có buff giữa máy khách và host sau 5 s chạy **không lớn hơn** của bé không buff (không giật). AC này là nơi đo duy nhất (đã bỏ AC-097-10-14) | vitest `party/predict` + e2e `coop` |
+| AC-097-3-10 | luật cứng 2 · A10 | Ván không có Dược Sĩ | Mỗi tick | `alchBuff` không bao giờ đặt; không có phép nhân ×1 thêm trên đường dmg / speed / def cũ (dùng `if`). Cổng golden 35/35 đo ở AC-097-12-1 | vitest so bit (golden: AC-097-12-1) |
 | AC-097-3-11 | save · vào ván mới | Bé đang buff, ván kết thúc | Vào ván mới | `Hero.buff` về rỗng; không lưu vào bản lưu | vitest |
+| AC-097-3-12 | PD-666 · PD-659 (d) · bảng số mục 7 | 1, 2 hoặc 3 nguồn Dược Sĩ (bình đơn, Mưa Thuốc Thần, Phước Vô Tận) cùng buff **một loại** lên 1 bé | Đọc buff tại chỗ dùng | Tổng buff mỗi loại (sát thương, tốc độ, giáp) = **min(0,30, tổng `amt` còn hạn)**: 1 bình +20 % → +20 %; 2 bình +20 % + 20 % → **+30 %** (không +40 %); 3 nguồn (bình +20 %, Mưa +15 %, Phước +6 %) → **+30 %**; mỗi loại kẹp riêng; mọi nguồn trong tổ cộng chung một trần; không nhân. Bảng đo n = 1 / 2 / 3 Dược Sĩ | vitest bảng n = 1/2/3 |
+| AC-097-3-13 | Jarvis 31/12 · TECH §11 Mia-1 | Bé có buff Dược Sĩ **và** vật bổ trợ K-393 cùng loại (`buffDrops` bật: sát thương 0,30, tốc độ 0,25) | Đọc buff tại chỗ dùng | Mỗi loại lấy **lớn nhất** giữa giá trị K-393 và tổng Dược Sĩ đã kẹp 0,30; **không nhân, không cộng**. Ca đo: sát thương K-393 0,30 + Dược Sĩ 0,20 → **0,30** (không 0,50, không ×1,2 × 1,3); tốc độ K-393 0,25 + Dược Sĩ 0,30 → **0,30**; Dược Sĩ 0,20, K-393 tắt (`buffDrops` tắt) → 0,20. Loại không có trong K-393 (giáp) chỉ tính Dược Sĩ | vitest đường thật |
+| AC-097-3-14 | PD-668 · TECH §11 B5 | **Một mình** (`n = 1`), cast Bình Sức Mạnh / Chạy Nhanh / Giáp dạng **c** (Ống Phun) | Cast | Không có bạn trong chùm → **không buff, không lỗi**; dạng c một mình không có tác dụng (khác a, b). Ghi nhận ở Q-PO-9 (cần PO xác nhận) | vitest sim n = 1 |
 
 ### US-097-4 · Buff đi qua đường thật: đỡ đòn, boss, pet (D)
 
@@ -178,12 +186,12 @@ Bảng AC: **Mã · Gốc (nguồn) · Cho · Khi · Thì · Kiểm bằng.** "F
 |---|---|---|---|---|---|
 | AC-097-4-1 | PD-659 (d) · SPRINT S97-13 | Test buff | Dựng bé | Bé dựng bằng chuỗi thật `characterGear → applyGear → applyKit` (có đồ, có nghề, có Kit); **không** dựng `Hero` giả bằng tay; số cuối (dmg, tốc độ, def) so với công thức tính tay | vitest đường thật |
 | AC-097-4-2 | R3-H1 · PD-659 | Hộ vệ **không** cầm khiên (Kit `dmgTakenMul 0,5`) nhận buff Giáp, trúng 1 đòn | Nhận sát thương | Có `heroHurt`, `state === 'hurt'`, `knock.until > time`, **không** có `heroBlock`, Lối `khien_day_len` không tăng tầng; buff Giáp **không** biến đòn thành "đỡ đòn" (cờ đỡ đòn tính từ khiên / tư thế, không tính từ hệ số buff) | vitest sim |
-| AC-097-4-3 | R3-H1 | Hộ vệ **cầm khiên**, có buff Giáp | Nhận 1 đòn trực diện | Vẫn đỡ đòn như 0.9.6 (`heroBlock`); sát thương nhận = sát thương đỡ đòn × hiệu ứng Giáp **một lần** (thứ tự: cờ đỡ đòn tính trước, rồi `def` ×1,25, rồi Kit); không giảm hai lần | vitest sim |
+| AC-097-4-3 | R3-H1 · TECH §11 Q-Ben-5 | Hộ vệ **cầm khiên**, có buff Giáp | Nhận 1 đòn trực diện | Vẫn đỡ đòn như 0.9.6 (`heroBlock`); thứ tự: cờ đỡ đòn tính trước (từ khiên / tư thế, `world.ts:2123`), rồi `mitigate(atk, def × (1 + g))` (`:2132`), rồi `mul` Kit; ca đo công thức tay: `def` 10, g 0,25 → giảm thêm ≈ 4 %, **một lần**; không giảm hai lần | vitest sim |
 | AC-097-4-4 | R3-M1 · PD-659 | Bé có buff Sức Mạnh dùng chiêu `slam`, `dash`, `slow_zone` | Trúng **boss** | Sát thương chiêu ×1,2 **giống** khi trúng quái thường; mỗi 3 đường × (quái thường, tinh anh, boss) = **9** ca đều có buff | vitest bảng 9 ca |
-| AC-097-4-5 | PD-659 · SPRINT S97-13 | Rà **mọi** đường `takeHit` và đường sát thương lên bé / boss (slam, dash, slow_zone của boss, đạn, bẫy) | Có buff Giáp hoặc Sức Mạnh | Danh sách đường do Ben lập ở S97-02 ("bảng mọi đường takeHit / dmg buff phải đi qua"); **mỗi dòng** của bảng có ≥ 1 test; 0 đường bỏ sót | vitest + review Ben |
+| AC-097-4-5 | PD-659 · SPRINT S97-13 · TECH §2 D1..D15 + §11 Q-Ben-3 D16..D18 · A12 | Mọi đường sát thương / buff / hồi máu của bảng Ben **D1..D18** | Có buff Giáp hoặc Sức Mạnh | Bảng Ben đã có (`TECH-DUOC-SI-097.md` §2 và §11.1): **mỗi dòng D1..D18 có ≥ 1 test** (đếm máy: 18 dòng → ≥ 18 test; D4 phủ bởi 9 ca AC-097-4-4); riêng D2, D5, D7, D8, D10, D11, D12, D13, D16, D17, D18 mỗi dòng 1 test riêng; 0 đường bỏ sót | vitest + review Ben |
 | AC-097-4-6 | R3-M2 · PD-659 | Bé có buff Sức Mạnh và đang có pet | Pet đánh quái | Sát thương pet **không** nhân buff của chủ; pet cũng **không** nhận buff khi đứng trong vùng bình; hệ số nghề (`dmgMul` identity) của 0.9.6 giữ nguyên như hiện tại (không đổi hành vi pet 4 nghề cũ) | vitest sim |
 | AC-097-4-7 | K-592 / K-594 · PD-659 | Bé có buff Sức Mạnh **và** đồ / Kit / Trấn Phái cùng tăng sát thương | Đánh quái | Hệ số nhân **một lần** mỗi nguồn (đồ, Kit, Trấn Phái, buff); không nguồn nào bị cộng hai lần hay ghi đè nguồn khác; test dựng cả 4 nguồn cùng lúc, so công thức | vitest đường thật |
-| AC-097-4-8 | PD-659 | Bé nhận buff **từ Dược Sĩ khác** và từ **chính mình** (`n = 2`) | Hai nguồn cùng loại | Quy tắc "mạnh nhất, không cộng dồn" (AC-097-3-5) áp **bất kể nguồn**; hạn lớn nhất | vitest sim n = 2 |
+| AC-097-4-8 | PD-659 · PD-666 | Bé nhận buff **từ Dược Sĩ khác** và từ **chính mình** (`n = 2`) | Hai nguồn cùng loại | Luật cộng dồn kẹp +30 % (AC-097-3-5, 3-12) áp **bất kể nguồn**; mỗi nguồn hạn riêng; không nhân | vitest sim n = 2 |
 | AC-097-4-9 | PD-659 · luật cứng 2 | 4 nghề cũ, `cls3` tắt hoặc bật nhưng không có Dược Sĩ trong ván | Chạy đường thật | `characterGear → applyGear → applyKit` cho 4 nghề cũ cho **cùng số** như 0.9.6 (so bảng chỉ số trước / sau); golden 35/35 | vitest + golden |
 
 ### US-097-5 · Hệ Độc dược + Y dược (E)
@@ -199,10 +207,10 @@ Bảng AC: **Mã · Gốc (nguồn) · Cho · Khi · Thì · Kiểm bằng.** "F
 | AC-097-5-3 | PLAN 3.2 | `elements` bật; chiêu Độc dược đánh quái hệ **Gió** (hệ khắc Độc dược) | Tính sát thương | ×0,8 | vitest bảng |
 | AC-097-5-4 | PLAN 3.2 | `elements` bật; chiêu Độc dược đánh hệ không thuộc cặp hoặc không hệ; mọi chiêu Y dược đánh bất kỳ quái | Tính sát thương | ×1 | vitest bảng |
 | AC-097-5-5 | PLAN 3.2 | Mỗi chiêu Dược Sĩ | Quét dữ liệu | 5 chiêu dòng Độc có `element = Độc dược`; 5 chiêu dòng Y dược có `element = Y dược` (khớp nhãn 2 dòng `lines`); 10 / 10 chiêu có hệ | vitest content |
-| AC-097-5-6 | luật cứng 2 | `elements` **tắt** | Chạy sim 4 nghề cũ | Không đọc trường `element`, không gọi RNG thêm; sát thương giống từng bit | golden 35/35 + test so bit |
-| AC-097-5-7 | PLAN 3.2 (trẻ em) | `elements` bật, chiêu "mạnh với" hệ quái | Hiển thị | Chiêu **sáng viền + dấu ▲**; "yếu với": **mờ + dấu ▽**; 0 chữ, 0 số | e2e ảnh chụp |
+| AC-097-5-6 | luật cứng 2 · A10 | `elements` **tắt** | Chạy sim 4 nghề cũ | Không đọc trường `element`, không gọi RNG thêm. Cổng golden 35/35 đo ở AC-097-12-1 | test so bit (golden: AC-097-12-1) |
+| AC-097-5-7 | PLAN 3.2 (trẻ em) · Tiara 4.3 #6 | `elements` bật, chiêu "mạnh với" hệ quái | Hiển thị | Chiêu **sáng viền + dấu ▲**; "yếu với": **mờ + dấu ▽**. ▲ / ▽ là **hình** (icon), **không** tính là chữ; 0 chữ, 0 số | e2e ảnh chụp |
 | AC-097-5-8 | PLAN 3.2 | Hiệu ứng chiêu Độc dược | Hiển thị | Bong bóng **xanh lime**, nổ "bụp", 💤; chiêu Y dược: vòng / sương **hồng**; tắt nhấp nháy khi giảm chuyển động | review Dom + e2e |
-| AC-097-5-9 | G7 · PD-641 | 0.9.7 phát hành | Quét `enemies.json` | Nếu 0 quái có `element` thì báo cáo phát hành ghi rõ "vòng khắc chế chưa hiện trong ván"; test AC-097-5-2/3 dùng quái thử | vitest + review PO |
+| AC-097-5-9 | G7 · PD-641 · S3 | 0.9.7 phát hành | Quét `enemies.json` | `enemies.json` có **0** quái mang trường `element` (đếm máy = 0); AC-097-5-2/3 dùng quái thử; báo cáo phát hành ghi "vòng khắc chế chưa hiện trong ván" | vitest content (đếm `element` = 0) |
 | AC-097-5-10 | PLAN 3.2 | Độc (sát thương theo nhịp) và nổ | `elements` bật | Mỗi nhịp độc dùng hệ **Độc dược** của chiêu đã áp độc (chốt lúc áp); hệ số quái đổi giữa chừng không có (quái chưa gán hệ) | vitest sim |
 
 ### US-097-6 · Ba vũ khí Dược Sĩ (F)
@@ -219,26 +227,26 @@ Tên loại chính thức là bảng này; tên "Bình Hồi Sức, Hộp Thuố
 
 | Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
 |---|---|---|---|---|---|
-| AC-097-6-1 | PLAN 0B.1 · SPRINT S97-15 | Dữ liệu vũ khí | Quét | Có đúng 3 vũ khí Dược Sĩ, tay 1 / 2 / 1, mỗi vũ khí có tên, icon, hình, chỉ số đánh thường > 0; loại sim mới thêm vào `WeaponType`, `HeroWeapon`, `SeatBase.weapon` (mã loại [TẠM], G3) | vitest content |
-| AC-097-6-2 | PLAN 0B.1 | 4 nghề cũ | Thử mặc 3 vũ khí Dược Sĩ | Không mặc được (`WRONG_CLASS`): `weapons` của Dược Sĩ chỉ gồm 3 loại này, nghề cũ không có; vũ khí 4 nghề cũ không đổi (dữ liệu và golden) | vitest + golden |
-| AC-097-6-3 | PLAN 0B.1 | Dược Sĩ cầm **Bình Ném**, đánh thường 1 lần | Bấm đánh | Ném **1** bình theo vòng cung tới điểm rơi, nổ bong bóng nhỏ bán kính **1 ô**; tầm tối đa theo dữ liệu (> 0) | vitest sim |
-| AC-097-6-4 | PLAN 0B.1 | Dược Sĩ cầm **Vạc Thuốc**, đánh thường 1 lần | Bấm đánh | Bong bóng nở **quanh Dược Sĩ** bán kính **2 ô** (không bay đi); thời gian giữa hai đòn thường **lớn hơn** của Bình Ném và Ống Phun (so dữ liệu) | vitest sim + content |
-| AC-097-6-5 | PLAN 0B.1 | Dược Sĩ cầm **Ống Phun Bong Bóng**, đánh thường 1 lần | Bấm đánh | Phun đúng **5** bong bóng nhỏ thành chùm, tầm tối đa **4 ô**; bong bóng thứ 6 không có | vitest sim |
-| AC-097-6-6 | PLAN 0B.1 · G11 | Đòn thường của 3 vũ khí | Trúng quái | Gây sát thương theo `basicMul` dữ liệu (> 0); **không** để lại độc (độc chỉ từ chiêu Độc, G11) | vitest sim |
+| AC-097-6-1 | PLAN 0B.1 · TECH §11 Q-Ben-1 · SPRINT S97-15 | Dữ liệu vũ khí | Quét | Có đúng 3 vũ khí Dược Sĩ **`flask`** / **`cauldron`** / **`bubbler`**, tay 1 / 2 / 1, mỗi vũ khí có tên, icon, hình, chỉ số đánh thường > 0; thêm vào `WeaponType`, `HeroWeapon`, `SeatBase.weapon`; `combat.json`: `flask`, `bubbler` ở khoá `ranged` (thêm khoá tuỳ chọn `aoeRadius` / `aoeMul`, vắng = 0), `cauldron` cạnh `hammer` | vitest content |
+| AC-097-6-2 | PLAN 0B.1 · A10 | 4 nghề cũ | Thử mặc 3 vũ khí Dược Sĩ | Không mặc được (`WRONG_CLASS`): `weapons` của Dược Sĩ chỉ gồm 3 loại này, nghề cũ không có; dữ liệu vũ khí 4 nghề cũ không đổi (`git diff` = 0 dòng). Golden đo ở AC-097-12-1 | vitest + git diff |
+| AC-097-6-3 | PLAN 0B.1 · bảng số mục 6 · C14 | Dược Sĩ cầm **Bình Ném**, đánh thường 1 lần | Bấm đánh | Ném **1** bình theo vòng cung tới điểm rơi, nổ bong bóng nhỏ bán kính **64** (1 ô); tầm tối đa **6 ô**; `damageMul` 0,95 × 1 đòn; `windupMs` 200 + `recoverMs` 200 | vitest sim |
+| AC-097-6-4 | PLAN 0B.1 · bảng số mục 6 · C14 | Dược Sĩ cầm **Vạc Thuốc**, đánh thường 1 lần | Bấm đánh | Bong bóng nở **quanh Dược Sĩ** bán kính **128** (2 ô) (không bay đi); `damageMul` 1,35 × 1 đòn; `windupMs` 333 + `recoverMs` 340 (= 673 ms, **lớn hơn** Bình Ném 400 ms và Ống Phun 300 ms). Vạc ngoài biên bán kính đòn gần cũ theo PLAN, ghi để Helen thấy (bảng số mục 6) | vitest sim + content |
+| AC-097-6-5 | PLAN 0B.1 · bảng số mục 6 · A2 | Dược Sĩ cầm **Ống Phun Bong Bóng**, đánh thường 1 lần | Bấm đánh | Phun đúng **5** bong bóng thành chùm (chưa mở nút Ống Dài `vk3.1`); tầm tối đa **4 ô**; `damageMul` 0,14 × 5 = 0,7; `windupMs` 100 + `recoverMs` 200; bong bóng thứ 6 **không có** khi chưa mở Ống Dài; mở Ống Dài thì **6** (AC-097-9-21). Tầm 4 ô ngoài biên vũ khí xa cũ theo PLAN, ghi để Helen thấy | vitest sim |
+| AC-097-6-6 | PLAN 0B.1 · G11 · PD-670 · bảng số mục 6 | Đòn thường của 3 vũ khí | Trúng quái | Gây sát thương theo hàng bảng số mục 6 (Bình Ném 0,95 · Vạc 1,35 · Ống 0,7 hệ số / lần phun; mỗi con số > 0); **không** để lại độc (G11 đã nhận ở PD-670; độc chỉ từ chiêu Độc) | vitest sim |
 | AC-097-6-7 | PLAN 0B.1 | 3 vũ khí | Quét hiệu ứng | Bình Ném: bong bóng **lime** (kiểu Độc) hoặc vòng **hồng** (kiểu Y dược); Vạc: sương hồng / bong bóng lime; Ống: chùm bong bóng, nổ "bụp", 💤 | review Dom + e2e ảnh chụp |
 | AC-097-6-8 | PLAN 0B.1 · luật cứng 1 | `cls3` tắt | Đổi / rơi / nạp vũ khí | Dữ liệu 3 vũ khí vẫn nạp, nhưng không rơi, không hiện trong Balo; tin `start` tới máy cũ không chứa vũ khí lạ | vitest + `src/net` |
 | AC-097-6-9 | PLAN 0B.1 | Đổi vũ khí giữa màn (n = 1) | Cast chiêu kế | Dạng a / b / c của chiêu đổi theo vũ khí đang cầm (US-097-7) | vitest sim |
 | AC-097-6-10 | SPRINT S97-05 | Icon vũ khí | Quét ma trận | Đủ **3** icon (thay emoji [tạm]); thiếu **0** | script quét |
-| AC-097-6-11 | luật cứng 2 | Thêm loại vũ khí Dược Sĩ vào map `WEAPON` của golden | `git diff --stat v0.9.6 -- src/sim/golden` | Chỉ **đúng 1 dòng** kiểu dữ liệu `scenarios.ts:15` (ghi `tệp:dòng`, Jarvis duyệt); kịch bản golden: 0 đổi | lệnh máy |
+| AC-097-6-11 | bỏ (v1.01) | — | — | **Bỏ ở v1.01** (trùng AC-097-12-1: ngoại lệ 1 dòng `scenarios.ts:15` đo ở 12-1, A11). Giữ số để TC của Tiara truy vết. | — |
 | FC-097-6-12 | luật cứng 6 | Hình + hiệu ứng 3 vũ khí | Quét / xem | Không PvP; không máu; "ngầu, độc dược vui" (không dễ thương quá, không đáng sợ) | review PO + Dom |
 
 ### US-097-7 · Mười chiêu Dược Sĩ (G)
 
 **Là** bé Dược Sĩ, **tôi muốn** học thêm chiêu mỗi mốc cấp, **để** chọn 3 chiêu hợp mình.
 
-Khung classKit: 2 dòng (Độc dược, Y dược) × 5 mốc 10 / 20 / 30 / 40 / 50 = **10 chiêu kho**; bé chọn tự do vào **3 ô chiêu** theo luật có sẵn (không đổi luật). Mỗi chiêu có 3 dạng a / b / c theo vũ khí (`weaponSkills`) → **30 ô** dữ liệu (số do Kane, S97-03). Cột "Cỗ máy (Lối)" của PLAN **không dùng** (PD-658).
+Khung classKit: 2 dòng (Độc dược, Y dược) × 5 mốc 10 / 20 / 30 / 40 / 50 = **10 chiêu kho**; bé chọn tự do vào **3 ô chiêu** theo luật có sẵn (không đổi luật). Mỗi chiêu có 3 dạng a / b / c theo vũ khí (`weaponSkills`) → **30 ô** dữ liệu (số: `DUOC-SI-SKILL-NUMBERS.md` v1.01 mục 3). Bảng dưới là số của **dạng a**; dạng b, c ở các AC 7-3..7-11. Cột "Cỗ máy (Lối)" của PLAN **không dùng** (PD-658).
 
-| Mốc | Dòng | Chiêu | Hiệu ứng (PLAN 0B.2) | 💧 · ⏱ | Dạng a / b / c |
+| Mốc | Dòng | Chiêu | Hiệu ứng (PLAN 0B.2) | 💧 · ⏱ (dạng a) | Dạng a / b / c |
 |---|---|---|---|---|---|
 | 10 | Độc | **Bong Bóng Ngủ Gật** 🧪🫧 | bong bóng vùng **1 ô**: chậm **2 s** + 💤 + độc nhẹ | **14 · 4 s** | a: bình ném vòng cung · b: vạc vùng · c: chùm bong bóng |
 | 10 | Y dược | **Bình Sức Mạnh** 🧪💪 | ném cho bạn +20 % sát thương **6 s** (một mình: cho mình) | **14 · 6 s** | a / b / c |
@@ -254,21 +262,21 @@ Khung classKit: 2 dòng (Độc dược, Y dược) × 5 mốc 10 / 20 / 30 / 40
 | Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
 |---|---|---|---|---|---|
 | AC-097-7-1 | PLAN 0B.2 · SPRINT S97-15 | `classKit.json` lớp `alchemist` | Quét | Đúng **10** chiêu kho: 5 dòng Độc + 5 dòng Y dược, mốc 10 / 20 / 30 / 40 / 50, tên và icon đúng bảng trên; bé chọn tự do **3 ô** chiêu theo luật có sẵn | vitest content |
-| AC-097-7-2 | PLAN 0B.2 · G12 | `weaponSkills` của 10 chiêu | Quét | Đủ **30** ô (10 × 3 dạng); mỗi ô có mana > 0, hồi chiêu > 0, số theo S97-03 (mana · hồi chiêu mốc gốc đúng cột "💧 · ⏱" của bảng trên cho dạng a); 0 ô trống; 4 ô tầm "—" nếu có thì theo bảng số của Kane | vitest content |
-| AC-097-7-3 | PLAN 0B.2 · SPRINT S97-01 | Dược Sĩ cast **Bong Bóng Ngủ Gật** (mốc 10) ở **cả 3 vũ khí** | Cast | Mana trừ **14**; hồi chiêu **4000 ms**; vùng bong bóng bán kính **1 ô**; quái thường / tinh anh trong vùng chậm **2000 ms** + 💤 + độc nhẹ (US-097-2); dạng a ném vòng cung, b vạc vùng, c chùm (3 hình dạng khác nhau); boss chỉ nhận độc (G5) | vitest sim × 3 vũ khí |
-| AC-097-7-4 | PLAN 0B.2 · US-097-3 | Cast **Bình Sức Mạnh** (mốc 10) ở 3 vũ khí | Cast | Mana **14**; hồi chiêu **6000 ms**; buff +20 % **6000 ms** (AC-097-3-1); một mình áp lên mình (AC-097-3-2); 3 dạng chỉ khác nhau ở **vùng nhận** (dữ liệu), số buff và hạn **giống nhau** (G12) | vitest sim × 3 |
-| AC-097-7-5 | PLAN 0B.2 | Cast **Độc Truyền Nhiễm** (mốc 20) | Cast; quái dính độc chết hoặc theo nhịp nhảy | Độc nhảy sang quái kề, **tối đa 3** quái nhận thêm (không tính quái trúng đầu tiên; PLAN 0.3 "nhảy tối đa 3 quái"); không quá 3; không nhảy về quái đã dính; mana **20**, hồi chiêu **6000 ms**; mỗi nhảy chịu trần lớp (AC-097-2-5) | vitest sim × 3 vũ khí |
-| AC-097-7-6 | PLAN 0B.2 · PD-658 | Cast **Độc Tích Lớp** (mốc 30) | Cast | Mỗi lần trúng thêm **1 lớp** (có trần AC-097-2-5); khi quái đạt đúng **3** lớp thì **nổ nhỏ** một lần (bán kính, sát thương: dữ liệu) và không nổ lại ở lớp 4 trừ khi về dưới 3 rồi lên lại; mana **24**, hồi chiêu **8000 ms** | vitest sim × 3 |
-| AC-097-7-7 | PLAN 0B.2 · US-097-3 | Cast **Bình Chạy Nhanh** (mốc 20) và **Bình Giáp** (mốc 30) | Cast | Chạy Nhanh: mana **18**, hồi chiêu **6000 ms**, +25 % tốc độ **5000 ms**; Giáp: mana **24**, hồi chiêu **9000 ms**, +25 % phòng thủ **6000 ms**; một mình áp lên mình | vitest sim × 3 |
-| AC-097-7-8 | PLAN 0B.2 · TECH v1.03 | Cast **Vạc Bong Bóng Lớn** (mốc 40) | Cast | Vùng bán kính **4 ô**, kéo dài **6000 ms**; quái trong vùng chậm + độc nhẹ; mana **34**, hồi chiêu **14000 ms**; dạng a vạc đặt xuống điểm nhắm, b vạc quanh mình (đi theo Dược Sĩ), c phun vùng (3 hình dạng khác nhau); boss: chỉ độc | vitest sim × 3 |
-| AC-097-7-9 | PLAN 0B.2 · G12 | Cast **Phước Vô Tận** (mốc 40) với n = 1, 2, 3 bé trong vùng | Cast | Phước **chồng** lên cả đội; càng nhiều bé nhận phước, mỗi bé càng mạnh, nhưng tổng hệ số **không vượt trần** (dữ liệu, Q-PO-5); mana **36**, hồi chiêu **14000 ms**; n = 1 vẫn có tác dụng (một mình) | vitest sim n = 1/2/3 |
-| AC-097-7-10 | PLAN 0B.2 · PD-658 | Cast **Dịch Bùng Phát** (mốc 50) | Cast, quái đang ≥ **5** lớp | Quái ≥ 5 lớp **nổ**; nổ lan sang quái kề **dây chuyền** (vùng, sát thương: dữ liệu); mỗi quái nổ **tối đa 1 lần** mỗi cast (không vòng lặp vô hạn); quái dưới 5 lớp không nổ; mana **46**, hồi chiêu **20000 ms** | vitest sim × 3 + test không lặp vô hạn |
-| AC-097-7-11 | PLAN 0B.2 · US-097-3 | Cast **Mưa Thuốc Thần** (mốc 50) | Cast | Mưa bình thuốc buff đội trong **5000 ms**; loại buff theo Q-PO-6 (mặc định: áp cả 3 loại, mỗi loại theo số buff gốc, theo luật không cộng dồn G6); mana **46**, hồi chiêu **20000 ms**; một mình áp lên mình | vitest sim × 3 |
+| AC-097-7-2 | PLAN 0B.2 · bảng số mục 3 · C13 · A1 | `weaponSkills` của 10 chiêu | Quét | Đủ **30** ô (10 × 3 dạng); mỗi ô có mana, hồi chiêu, tầm, sát thương **bằng đúng hàng tương ứng** của `DUOC-SI-SKILL-NUMBERS.md` v1.01 mục 3 (test so dữ liệu với bảng, 0 lệch); 0 ô trống; **30 / 30 ô có tầm > 0**; **15 ô Y dược** có sát thương "—" (buff, không gây sát thương); mana · hồi chiêu dạng a khớp cột "💧 · ⏱" của bảng 10 chiêu ở trên | vitest content so bảng số |
+| AC-097-7-3 | PLAN 0B.2 · bảng số mục 3 (hàng mốc 10 · Độc) · C1 | Dược Sĩ cast **Bong Bóng Ngủ Gật** (mốc 10), từng dạng | Cast | Dạng **a** Bình Ném: mana **14**, hồi chiêu **4000 ms**, tầm 7 ô, bình nổ bán kính **64** (1 ô). Dạng **b** Vạc: mana **16**, **4400 ms**, bong bóng nở quanh mình bán kính **144** (2,25 ô), mọi quái trong vùng. Dạng **c** Ống Phun: mana **16**, **4500 ms**, chùm 5 bong bóng × 0,2 tầm 4 ô, tối đa 1 lớp độc mỗi lần phun. Cả 3 dạng: chậm **2000 ms** (`slowMul` 0,45) + 💤 + độc 1 lớp × 5 s (US-097-2); 3 hình dạng vùng khác nhau; boss chỉ nhận độc (G5) | vitest sim × 3 vũ khí |
+| AC-097-7-4 | PLAN 0B.2 · PD-668 · bảng số mục 3 (hàng mốc 10 · Y dược) · C2, C6 | Cast **Bình Sức Mạnh** (mốc 10), từng dạng | Cast | Dạng **a**: mana **14**, hồi chiêu **6000 ms**, +20 % sát thương 6000 ms cho **1 bạn gần nhất**. Dạng **b**: mana **16**, **6600 ms**, +**16 %** 6000 ms cho mọi bé trong bán kính 144 quanh mình. Dạng **c**: mana **16**, **6800 ms**, +20 % **4200 ms** cho bạn trúng chùm tầm 4 ô. Người nhận theo AC-097-3-1; một mình theo AC-097-3-2 / 3-14. Ba dạng **khác nhau** ở người nhận, số buff, hạn, mana, hồi chiêu | vitest sim × 3 |
+| AC-097-7-5 | PLAN 0B.2 · TECH §11 B3 · bảng số mục 3 (hàng mốc 20 · Độc) · C7 · Tiara 4.3 #4 | Cast **Độc Truyền Nhiễm** (mốc 20), từng dạng | Cast; đạn trúng quái | Nhảy xảy ra **ngay lúc đạn trúng** (đạn nảy `bounce_shot`), **không** theo nhịp độc, **không** khi quái chết. Dạng **a**: mana **20**, **6000 ms**, tầm 7, độc 1 lớp × 6 s; nảy sang quái gần nhất trong **192** (3 ô); tối đa **3** quái nhận độc **gồm** quái trúng đầu (`bounces` 2); bỏ qua quái viên này đã trúng. Dạng **b**: mana **22**, **6600 ms**, vùng 160 (2,5 ô), mọi quái trong vùng 1 lớp, **không nảy**. Dạng **c**: mana **22**, **6800 ms**, chùm 5 × 0,2 tầm 4, nảy **1 lần** (tối đa 2 quái). Mỗi quái nhận chịu trần lớp (AC-097-2-5) | vitest sim × 3 vũ khí |
+| AC-097-7-6 | PLAN 0B.2 · TECH §11 B4 · bảng số mục 3 (hàng mốc 30 · Độc) · C8 | Cast **Độc Tích Lớp** (mốc 30), từng dạng | Cast | Mỗi lần dùng cho **2 lớp** (dạng c: tối đa 2 lớp mỗi lần phun); khi quái đạt ≥ **3** lớp thì **nổ nhỏ** bán kính **96** × hệ số 1,0, **một lần mỗi lần đủ lớp**, rồi **lớp về 0**. Ca đo: lần dùng 1 → 2 lớp, không nổ; lần dùng 2 → đủ 3 → nổ, lớp = 0. Dạng **a**: mana **24**, **8000 ms**, tầm 6; **b**: mana **26**, **8800 ms**, vùng 160; **c**: mana **26**, **9000 ms**, tầm 4 | vitest sim × 3 |
+| AC-097-7-7 | PLAN 0B.2 · bảng số mục 3 (hàng mốc 20, 30 · Y dược) · C2 | Cast **Bình Chạy Nhanh** (mốc 20) và **Bình Giáp** (mốc 30), từng dạng | Cast | **Chạy Nhanh**: a mana **18**, **6000 ms**, +25 % tốc độ 5000 ms, 1 bạn; b mana **20**, **6600 ms**, +20 % 5000 ms, vùng 160; c mana **20**, **6800 ms**, +25 % **3500 ms**, chùm tầm 4. **Giáp** (`def` × 1,25 / 1,20 / 1,25, AC-097-3-4): a mana **24**, **9000 ms**, 6000 ms; b mana **26**, **9900 ms**, 6000 ms, vùng 160; c mana **26**, **10100 ms**, 4200 ms. Người nhận theo AC-097-3-1; một mình theo 3-2 / 3-14 | vitest sim × 3 |
+| AC-097-7-8 | PLAN 0B.2 · bảng số mục 3 (hàng mốc 40 · Độc) · C9 | Cast **Vạc Bong Bóng Lớn** (mốc 40), từng dạng | Cast | Vùng kéo dài **6000 ms**, quái trong vùng chậm (`slowMul` 0,45) + thêm 1 lớp độc theo chu kỳ. Dạng **a**: mana **34**, **14000 ms**, đặt cách người 2 ô, bán kính **256** (4 ô), +1 lớp mỗi **1000 ms**, tối đa **6** lớp. Dạng **b**: mana **36**, **15400 ms**, quanh người (đi theo Dược Sĩ) bán kính **224** (3,5 ô), mỗi **1200 ms**, tối đa 5. Dạng **c**: mana **36**, **15800 ms**, phun cách người 1 ô, bán kính **192** (3 ô), mỗi **1200 ms**, tối đa 5. 3 hình dạng khác nhau; boss: chỉ độc | vitest sim × 3 |
+| AC-097-7-9 | PLAN 0B.2 · PD-669 · TECH §11 B10 · bảng số mục 3, 7 · C12 | Cast **Phước Vô Tận** (mốc 40), n = 1, 2, 5, 6 bé trong vòng (gồm mình, không tính pet) | Cast; số bé chốt lúc ném | Mỗi bé trong vòng +**6 %** sát thương và +**6 %** giáp mỗi bạn (dạng b **5 %**), đếm tối đa **5** bạn: n = 1 → +6 %; n = 5 → **+30 %**; n = 6 vẫn **+30 %**; kẹp trần chung +30 % (AC-097-3-12). Dạng **a**: mana **36**, **14000 ms**, tầm 6, vòng **192** quanh bạn được chọn, 6000 ms; **b**: mana **38**, **15400 ms**, vòng **224** quanh mình; **c**: mana **38**, **15800 ms**, chùm tầm 4, vòng 192 quanh bạn trúng, **4200 ms**. n = 1 (một mình) vẫn có tác dụng (dạng a, b) | vitest sim n = 1/2/5/6 |
+| AC-097-7-10 | PLAN 0B.2 · PD-658 · TECH §11 B4 · bảng số mục 3 (hàng mốc 50 · Độc) · C11 | Cast **Dịch Bùng Phát** (mốc 50), từng dạng | Cast; quái đang ≥ **5** lớp | Cho 2 lớp độc × 5 s (dạng c: tối đa 2 lớp mỗi lần phun). Quái ≥ 5 lớp **nổ** bán kính **192** (3 ô) × hệ số **3,5**; quái kề nhận 2 lớp, đủ ≥ 5 thì nổ tiếp. Hai giới hạn **cùng áp**: mỗi quái nổ **tối đa 1 lần** mỗi cast **và** tổng **tối đa 3 lần nổ chuyền** mỗi cast (không vòng lặp vô hạn); quái dưới 5 lớp không nổ. Dạng **a**: mana **46**, **20000 ms**, tầm 6; **b**: mana **48**, **22000 ms**, vùng 256 (4 ô), 2 lớp mọi quái trong vùng; **c**: mana **48**, **22600 ms**, tầm 4 | vitest sim × 3 + test không lặp vô hạn |
+| AC-097-7-11 | PLAN 0B.2 · PD-666, PD-669 · bảng số mục 3, 7 · C10 | Cast **Mưa Thuốc Thần** (mốc 50), từng dạng | Cast | Áp **cả 3 loại** buff (sát thương, tốc độ, giáp), mỗi loại +**15 %** trong **5000 ms** (dạng b +**12 %**; dạng c 15 % trong **3500 ms**); cộng dồn với bình đơn **kẹp +30 %** mỗi loại (AC-097-3-12), không nhân. Dạng **a**: mana **46**, **20000 ms**, tầm 5, vùng **192** đặt trước người 2 ô; **b**: mana **48**, **22000 ms**, vùng **256** quanh mình; **c**: mana **48**, **22600 ms**, vùng 192 đặt trước người 1 ô. Bé trong vùng nhận; một mình: dạng a, b nhận, dạng c theo AC-097-3-14 | vitest sim × 3 |
 | AC-097-7-12 | SPRINT S97-15 | 10 chiêu × 3 vũ khí | Chạy test dữ liệu | **30 / 30** ca chạy được (không ném lỗi, có hiệu ứng, trừ đúng mana, hồi đúng chiêu) | vitest 30 ca |
 | AC-097-7-13 | PD-659 (d) · SPRINT S97-15 | Mỗi chiêu mốc **10** (Bong Bóng Ngủ Gật, Bình Sức Mạnh) | Cast ở mỗi vũ khí | Có test riêng cho từng **chiêu mốc 10 × từng vũ khí** (6 ca) và cho từng vũ khí đánh thường (3 ca AC-097-6-3..5); ma trận chiêu × vũ khí **không có ô thiếu test** | vitest + ma trận |
 | AC-097-7-14 | SPRINT S97-05 | Icon 10 chiêu | Quét ma trận | Đủ **10** icon (thay emoji [tạm]); nút chiêu ≥ 44 px; thiếu **0** | script quét + e2e |
 | AC-097-7-15 | PD-505 · luật cứng 1 | `cls3` tắt | Quét kho chiêu | Dữ liệu 10 chiêu vẫn nạp, nhưng 4 nghề cũ không thấy chiêu nào của Dược Sĩ; kho chiêu 4 nghề cũ y như 0.9.6 | vitest |
-| AC-097-7-16 | luật cứng 14 SPRINT §3 | Mọi chỗ giả định theo nghề cũ (nhãn dòng, nút vũ khí, bot, UI sảnh, cây) | Rà ngang | Danh sách "chỗ giả định theo nghề cũ" đã rà được ghi ở thẻ code (S97-12..19); nút vũ khí Dược Sĩ **không** hiện `sword` / `bow` / `hammer` / `wand` cũ (bài K-584) | vitest + review Ben |
+| AC-097-7-16 | bài K-584 · A4 | Mọi chỗ giả định theo nghề cũ (nhãn dòng, nút vũ khí, bot, UI sảnh, cây) | Quét mã dữ liệu Dược Sĩ | Nút vũ khí và nhãn của Dược Sĩ **không** chứa `sword` / `bow` / `hammer` / `wand` cũ (`grep` = 0 dòng, ngoại lệ ghi `tệp:dòng`); kiểm máy cùng AC-097-9-15 | vitest quét (grep) |
 | FC-097-7-17 | luật cứng 6 | Mọi chiêu | Quét | Không chiêu nào gây sát thương hoặc buff xấu lên bé khác (không PvP); tên / mô tả 0 chữ "giết"; 0 hồi máu tức thì (AC-097-3-8) | vitest quét |
 
 ### US-097-8 · Hai bộ đồ: Thầy Thuốc Đom Đóm, Pháp Chế Bong Bóng (H)
@@ -285,7 +293,7 @@ PLAN 3.4: **Thầy Thuốc Đom Đóm** (Y dược): mũ tròn có dấu trái t
 | AC-097-8-4 | luật cứng 2 | Mẫu đồ cũ, id `${prefix}_${slot}` của golden | Diff dữ liệu | 0 mẫu cũ bị đổi; không thêm thuộc tính phụ vào bảng dùng chung mà `craftItemSpec` đang rút | `git diff` + golden 35/35 |
 | AC-097-8-5 | PD-652 (tiền lệ) · Q-PO-7 | Dược Sĩ mặc đủ **6 món** bộ Pháp Chế Bong Bóng | Xem Chiến lực | Thưởng mốc 6 món có **+8 % sát thương hệ Độc dược** (`elementDamage` 0,08, [TẠM]) chỉ hiệu lực khi `elements` bật (tắt, hoặc dưới 6 món → 0, Chiến lực không đổi); bộ Thầy Thuốc Đom Đóm: chỉ chỉ số thường theo bảng tím (không `elementDamage`) | vitest |
 | AC-097-8-6 | TECH v1.03 | Dược Sĩ mặc bộ | Xem Chiến lực | `characterPower` đi qua `characterStats` + thưởng bộ; số hiển thị = số tính lại bằng hàm (sai số 0) | vitest |
-| AC-097-8-7 | R3-L1 | `elementDamage` của bộ Pháp Chế | Đánh boss | Hành vi theo quyết định PO ở Q-PO-7 (mặc định: áp cả boss, cùng đường sát thương với quái thường); ghi rõ 1 trong 2, không để mơ hồ | vitest + review PO |
+| AC-097-8-7 | R3-L1 · PD-670 (Q-PO-7) · A7 | `elementDamage` 0,08 của bộ Pháp Chế Bong Bóng (`elements` bật) | Đánh **boss** và đánh quái thường, cùng đòn Độc dược | **Áp cả boss**: `elementDamage` nhân lên boss **giống** quái thường (cùng đường sát thương); đo bằng vitest: sát thương lên boss có bộ / không bộ = ×1,08 (± làm tròn), bằng tỉ lệ ở quái thường; `elements` tắt → ×1 | vitest |
 | AC-097-8-8 | PLAN 3.4 | Dược Sĩ | Rơi / mặc đồ bộ | Mẫu 2 bộ nằm trong bảng rơi boss / vùng / Thử Luyện **có sẵn**, tỉ lệ như bộ nghề hiện có (Q-PO-5 của US-096 đã chốt cùng kiểu); rơi được ≥ 1 mẫu mỗi ô; mặc được; đồ hiện ở Balo / búp bê đúng ô; **không** nguồn rơi mới | vitest drop + e2e |
 | AC-097-8-9 | luật cứng 1 | `cls3` tắt | Quét bảng rơi và Balo | Dữ liệu 2 bộ vẫn nạp, nhưng mẫu không rơi, không hiện trong Balo | vitest |
 | AC-097-8-10 | SPRINT S97-04, S97-05 | Hình + icon đồ | Quét | Đủ icon **10 ô × 2 bộ + 6 vũ khí = 26**; hình đồ đúng ý PLAN 3.4; icon 44 px đọc được ở Balo ở 667×375 | script quét + e2e |
@@ -320,23 +328,26 @@ Build mẫu (8 điểm đủ tới cấp 30; thêm ở mốc 40 đủ 12; TRAN-P
 |---|---|---|---|---|---|
 | AC-097-9-1 | SPRINT S97-17 · AC-TP-2 | `talents.json` | Quét nút Dược Sĩ | Đúng **13** nút, id / giá / cổng cấp / Requires / Excludes **khớp từng dòng** bảng trên (0 lệch); tổng giá **25**; tổng mở hết **23** (rẽ tính 1 nút) | script so bảng + vitest |
 | AC-097-9-2 | SPRINT S97-17 | Màn Trấn Phái của Dược Sĩ | Mở (cờ `cls3` bật) | `[data-testid=talent-ring]` đúng **1**; số `[data-testid^=talent-node-]` = **13**; hình cây khác hình 5 cây nghề khác (AC-TP-2: 0 cặp cây cùng chuỗi cấu trúc) | e2e |
-| AC-097-9-3 | AC-TP-19 · SPRINT S97-17 | `cls3` **tắt** | Mở Trấn Phái / nạp `talents.json` | Dữ liệu cây Dược Sĩ vẫn nạp, nhưng cây không hiện; 5 cây cũ y như 0.9.6 | vitest + e2e |
-| AC-097-9-4 | PD-658 | Nút `loi1.*`, `loi2.1` (DÒNG) | Quét hiệu ứng | Mỗi nút chỉ đổi **tham số chiêu** (`range`, `jumps`, lớp độc, chiêu phụ) trong cột "Hiệu ứng"; **0** nút có `laneId` / động cơ Lối trong `engines.json`; Trấn Phái hiện được **không cần** Lối (Will sửa `talentModel` / `ringModel` nếu còn giả định, bài PD-648) | vitest + `git diff engines.json` = 0 |
+| AC-097-9-3 | AC-TP-19 · SPRINT S97-17 · PD-656 · S5 | `cls3` **tắt** | Mở Trấn Phái / nạp `talents.json` | Dữ liệu cây Dược Sĩ vẫn nạp, nhưng cây không hiện; 5 cây cũ y như 0.9.6. (AC-TP-19 của TRAN-PHAI v1.07 viết `cls2`; áp với **`cls3`** theo PD-656; đồng bộ ở TRAN-PHAI v1.08, Mia) | vitest + e2e |
+| AC-097-9-4 | PD-658 · TECH §11 Q-Ben-4 · A3 | Nút `loi1.*`, `loi2.1` (DÒNG) | Quét hiệu ứng | Mỗi nút chỉ đổi **tham số chiêu**; **0** nút có `laneId` / động cơ Lối trong `engines.json` (`git diff engines.json` = 0); có hiệu lực **không cần** động cơ Lối (`talentEffectsOf` tính nhánh `dir: 'L'` không `laneId`; thêm nhánh `alchemist` ở `lineFx`). `loi1.1` Độc Gần: `range` là **× (1 + 0,5)** của `rangeTiles` (= +50 % tầm, **không** +0,5 ô); `loi1.2` Độc Nảy: `jumps` +1 → `bounces` +1 của đạn nảy; `loi2.1` Độc Chồng: `stack` +1 → `poisonStacks` +1 trong trần 6. (δ = 0,5 = +50 % là lớn: Chuyển Kane / Helen chỉnh số ở S97-23, không đổi đường) | vitest + `git diff engines.json` = 0 |
 | AC-097-9-5 | SPRINT S97-17 · AC-TP-17 | Dược Sĩ ở cấp 10 / 20 / 30 / 40 | Đếm điểm | Điểm kiếm được theo lịch **2 / 3 / 3 / 4** (tổng 12); `earned ≤ 12`; 8 điểm đủ mở xong cấp 30; không kẹt điểm ở mốc 10 / 20 / 30 / 40 (còn ≥ 1 nút mở được cho mỗi mốc) | vitest |
 | AC-097-9-6 | SPRINT S97-17 | Build **Độc Lan** | Mở lần lượt 5 nút | 8 điểm mở **đúng** 5 nút (Độc Gần, Độc Nảy, Vạc Độc, Độc Chồng, Vạc Rộng), mỗi nút qua đủ cổng cấp và Requires; không nút nào bị Excludes chặn; điểm còn lại = 0 | vitest + e2e |
 | AC-097-9-7 | SPRINT S97-17 | Build **Thầy Thuốc** | Mở 5 nút | 8 điểm mở đúng 5 nút (Độc Gần, Độc Nảy, Phước Hồng, Áo Trắng, Bước Thuốc), như trên | vitest + e2e |
 | AC-097-9-8 | SPRINT S97-17 | Build **Ống Phun** | Mở 4 nút | 8 điểm mở đúng 4 nút (Ống Dài, Bình Nhanh, Bình Nổ, Độc Gần), như trên | vitest + e2e |
-| AC-097-9-9 | PLAN 3.3 · PD-659 | Nút `loi1.f1` Phước Hồng (chiêu phụ hồi nhẹ) | Dùng chiêu phụ | Hồi **theo nhịp** trong 5 s cho bạn trong vùng (không tức thì); tổng hồi mỗi nhịp theo dữ liệu, không hồi đầy máu một lần | vitest sim |
+| AC-097-9-9 | PLAN 3.3 · PD-659 · TECH §11 Q-Ben-6 | Nút `loi1.f1` Phước Hồng (chiêu phụ hồi nhẹ) | Mở nút rồi dùng chiêu phụ | Chiêu phụ vào **kho chiêu** (cơ chế nút mang `skill`, `talentSkillsOf`); bé **gắn vào ô K / L / Space** như chiêu mở thêm; **không tự kích**, chưa gắn ô thì không dùng được. Hồi **theo nhịp 500 ms** trong 5 s cho bạn trong vùng (không tức thì, `skillHeal` có `ignoreLock`); tổng hồi mỗi nhịp: Q-Kane-2 (bảng số chưa có dòng); không hồi đầy máu một lần | vitest sim |
 | AC-097-9-10 | AC-TP-2 · L6 | Rẽ `loi1.f0` / `loi1.f1` | Mở 1 nút trong cặp, thử mở nút kia | Bị chặn (Excludes); gỡ nút đã mở thì mở được nút kia; tẩy = gỡ khoá | vitest |
 | AC-097-9-11 | AC-TP-18 | Nút nhánh **VŨ KHÍ** `vk1.*` / `vk2.*` / `vk3.*` | Tính chỉ số | Chỉ có hiệu lực khi cầm **đúng** loại (Bình Ném / Vạc Thuốc / Ống Phun Bong Bóng); cầm loại khác thì chỉ số y như chưa mở nút | vitest `characterStats` |
 | AC-097-9-12 | AC-TP-18 | Mỗi loại trong 3 vũ khí | Quét cây | Mỗi loại có ≥ **1** nhánh vũ khí (`vk1`, `vk2`, `vk3`); cây có ≥ **1** nhánh HỖ TRỢ chung (`ht1`) có hiệu lực mọi vũ khí | vitest quét |
 | AC-097-9-13 | AC-TP-12 · PD-604..609 | 3 build 8 điểm **và** 3 build 12 điểm | Đo Chiến lực | Lệch lớn nhất giữa 3 build **≤ 12 %** ở 8 điểm và 12 điểm; ghi số đo (ngưỡng hiện đo 5,2 % / 5,0 %) | vitest / bench QC |
 | AC-097-9-14 | TP | Nút nhỏ có số [tạm] | Quét `characterStats` | Hiệu ứng mỗi nút = tham số đúng cột "Hiệu ứng"; mọi nút kẹp trần chỉ số cây (không đụng số 4 nghề cũ) | vitest |
-| AC-097-9-15 | SPRINT S97-17 · bài K-584 | `talents.json` Dược Sĩ | Rà ngang | 0 giả định vũ khí nghề cũ (`sword` / `bow` / `hammer` / `wand`) trong nhánh Dược Sĩ; ghi danh sách chỗ đã rà ở thẻ code | vitest quét + review Ben |
+| AC-097-9-15 | SPRINT S97-17 · bài K-584 · A4 | `talents.json` Dược Sĩ | Quét nút | 0 giả định vũ khí nghề cũ (`sword` / `bow` / `hammer` / `wand`) trong nhánh Dược Sĩ (`grep` = 0 dòng); kiểm máy cùng AC-097-7-16 | vitest quét (grep) |
 | AC-097-9-16 | SPRINT S97-17 | Bé đã chọn nút rồi đổi vũ khí / ô chiêu | Lưu và mở lại | Cây và ô chiêu giữ nguyên (save giữ); nghề cũ đọc cây của mình như 0.9.6 | vitest storage |
 | AC-097-9-17 | SPRINT S97-05 | Icon 13 nút | Quét ma trận | Đủ **13** icon (thay emoji [tạm]); nút ≥ 44 px; bảng đo ma trận icon báo thiếu **0** | script quét |
 | AC-097-9-18 | luật cứng 5 | Cây ở 667×375 và 932×430 | Mở | Không cuộn dọc; 13 nút ≥ 44 px; icon trước chữ | e2e |
-| AC-097-9-19 | PD-638 | Dược Sĩ trong ván chơi nhóm | Mở Trấn Phái giữa ván | Khoá 🔒 như 4 nghề cũ (hồi quy) | e2e `coop` |
+| AC-097-9-19 | bỏ (v1.01) | — | — | **Bỏ ở v1.01** (trùng AC-097-10-12: khoá 🔒 giữa ván đo ở 10-12, A11). Giữ số để TC của Tiara truy vết. | — |
+| AC-097-9-20 | TECH §11 Q-Ben-4 · bảng số mục 3 · A3 | Nút `loi1.2` Độc Nảy (`jumps` +1) | Cầm từng vũ khí, cast Độc Truyền Nhiễm | Dạng **a**: tối đa **4** quái nhận độc (3 + 1); dạng **c**: tối đa **3** (2 + 1); dạng **b** (Vạc, không nảy): nút **vô hiệu**, số quái như chưa mở nút | vitest sim × 3 |
+| AC-097-9-21 | PLAN 0B.1 · A2 | Nút `vk3.1` Ống Dài, cầm Ống Phun | Đánh thường | Chùm **6** bong bóng (5 + 1) và `rangeTiles` × (1 + 0,5) (= +50 % tầm); cầm vũ khí khác: nút không có tác dụng (AC-097-9-11) | vitest sim |
+| AC-097-9-22 | TECH §11 Q-Ben-6 · B7 | Nút `loi1.f0` Vạc Độc (chiêu phụ vùng độc nhẹ 5 s) | Mở nút rồi dùng chiêu phụ | Chiêu phụ vào kho rồi gắn ô K / L / Space, **không tự kích**; vùng độc chạy **5 s** theo nhịp 500 ms (`slow_zone` + tham số độc, `poisonEveryMs` / `poisonMax`); chịu trần lớp 6 (AC-097-2-5); số lớp / bán kính: Q-Kane-2 (bảng số chưa có dòng) | vitest sim |
 
 ### US-097-10 · Co-op và cờ ẩn khi chơi chung (J)
 
@@ -349,18 +360,18 @@ Cờ `cls3` trong `hello.f`; snapshot thêm cờ độc `pz` (quái ánh xanh l�
 | AC-097-10-1 | TECH v1.03 · SPRINT S97-18 | Snapshot | Quái đang độc hoặc bé đang buff | Có `pz` cho quái đang độc và hạn buff cho bé đang buff, mỗi phần tử chỉ gửi khi hạn > 0; chỉ gửi khi phòng có `cls3`; byte của `pz` ≤ **2 KB** ở n = 6 bé × quái tối đa trong ván | vitest `src/net` (đo byte) |
 | AC-097-10-2 | SPRINT S97-18 | Host Dược Sĩ + 1 khách (Hộ vệ) | Dược Sĩ ném bình buff vào khách | Máy khách thấy **vòng buff** (hồng) và icon buff trên đầu mình; hiệu ứng buff có thật trên host (sát thương / tốc độ / def của khách đổi) | e2e `coop` host + khách |
 | AC-097-10-3 | SPRINT S97-18 | Như AC-097-10-2 | Quái trúng độc | **Cả hai** máy thấy quái ánh xanh lục + 💤 (quái thường / tinh anh) và bong bóng nổ; trừ máu đồng bộ theo nhịp host | e2e `coop` |
-| AC-097-10-4 | SPRINT S97-18 | Máy **không có** `cls3` | Vào phòng đã có Dược Sĩ | Bị chặn rõ ràng: sảnh hiện 🔒 + lời nhắc cập nhật ≤ 12 từ (không im lặng, không treo) | e2e `lan_party` với 1 máy giả `cls3` tắt |
-| AC-097-10-5 | SPRINT S97-18 | Bé nghề Dược Sĩ | Vào phòng có máy **không** `cls3` | Sảnh khoá bé Dược Sĩ (🔒 + lời nhắc); các bé khác chơi bình thường | e2e `lan_party` |
-| AC-097-10-6 | PD-659 (c) · luật cứng 1 | Host **tắt** `?cls3`, khách bật `?cls3` | Khách mở màn chọn nghề trong sảnh phòng | Khách **không** thấy / không chọn được Dược Sĩ (tính năng theo **giao** của mọi máy, như `cls2`); không hiện "Sắp có"; 4 thẻ như 0.9.6 | e2e `lan_party` |
-| AC-097-10-7 | PD-659 (c) | Host **bật** `?cls3`, khách tắt | Khách vào phòng chưa có Dược Sĩ | Khách vào được; nhưng ghế Dược Sĩ **không** mở cho khách; nếu host chọn Dược Sĩ cho mình thì khách bị chặn theo AC-097-10-4 | e2e `lan_party` |
-| AC-097-10-8 | PD-659 (c) · TECH (6) | Host chọn tính năng theo giao của mọi bé | Gửi tin `start` | Máy không có `cls3` **không bao giờ** nhận nghề / vũ khí / `pz` / buff lạ (0 tin `start` chứa `alchemist`, vũ khí Dược Sĩ tới máy cũ) | vitest `src/net`, `src/party` |
-| AC-097-10-9 | PD-659 (c) | Hai cờ trộn: máy A `cls2` + `cls3`, máy B chỉ `cls2`, máy C chỉ `cls3` | Mở sảnh chung | Mỗi nghề mới chỉ hiện khi **mọi** máy trong phòng có cờ tương ứng; Sát Thủ cần `cls2` ở cả ba, Dược Sĩ cần `cls3` ở cả ba; không máy nào treo | vitest `src/party` + e2e |
-| AC-097-10-10 | G6 · SPRINT S97-18 | Phòng 2 Dược Sĩ | Cả hai ném bình buff | Mỗi bé có buff riêng; trùng loại lấy mạnh nhất không cộng dồn (AC-097-3-5, 4-8); icon buff ≤ 3 trên đầu mỗi bé | vitest n = 2 + e2e |
+| AC-097-10-4 | SPRINT S97-18 · PD-656 · PD-671 (O3) | Máy **không có** `cls3` | Vào phòng đã có Dược Sĩ | Bị chặn rõ ràng: sảnh hiện **icon 🔒** trên ghế Dược Sĩ (bé chưa biết đọc: **không** thêm câu chữ, PD-671); không im lặng, không treo | e2e `lan_party` với 1 máy giả `cls3` tắt |
+| AC-097-10-5 | SPRINT S97-18 · PD-671 | Bé nghề Dược Sĩ | Vào phòng có máy **không** `cls3` | Sảnh khoá bé Dược Sĩ bằng icon 🔒 (không thêm chữ); các bé khác chơi bình thường | e2e `lan_party` |
+| AC-097-10-6 | PD-656 · PD-640 · luật cứng 1 | Host **tắt** `?cls3`, khách bật `?cls3` | Khách mở màn chọn nghề trong sảnh phòng | Khách **không** thấy / không chọn được Dược Sĩ (tính năng theo **giao** của mọi máy, như `cls2`); không hiện "Sắp có"; 4 thẻ như 0.9.6 | e2e `lan_party` |
+| AC-097-10-7 | PD-656 · PD-640 | Host **bật** `?cls3`, khách tắt | Khách vào phòng chưa có Dược Sĩ | Khách vào được; nhưng ghế Dược Sĩ **không** mở cho khách; nếu host chọn Dược Sĩ cho mình thì khách bị chặn theo AC-097-10-4 | e2e `lan_party` |
+| AC-097-10-8 | PD-656 · TECH §5 | Host chọn tính năng theo giao của mọi bé | Gửi tin `start` | Máy không có `cls3` **không bao giờ** nhận nghề / vũ khí / `pz` / buff lạ (0 tin `start` chứa `alchemist`, vũ khí Dược Sĩ tới máy cũ) | vitest `src/net`, `src/party` |
+| AC-097-10-9 | PD-656 · PD-640 | Hai cờ trộn: máy A `cls2` + `cls3`, máy B chỉ `cls2`, máy C chỉ `cls3` | Mở sảnh chung | Mỗi nghề mới chỉ hiện khi **mọi** máy trong phòng có cờ tương ứng; Sát Thủ cần `cls2` ở cả ba, Dược Sĩ cần `cls3` ở cả ba; không máy nào treo | vitest `src/party` + e2e |
+| AC-097-10-10 | PD-666 · SPRINT S97-18 | Phòng 2 Dược Sĩ | Cả hai ném bình buff lên cùng 1 bé | Cộng dồn kẹp **+30 %** theo AC-097-3-5 / 3-12 / 4-8 (+20 % + 20 % → +30 %); mỗi nguồn hạn riêng; icon buff ≤ 3 trên đầu mỗi bé | vitest n = 2 + e2e |
 | AC-097-10-11 | SPRINT S97-18 | Tổ **3** bé có 1 Dược Sĩ | Vào ván | Ván chạy trọn từ Rừng tới Nhật Nguyệt không lỗi; buff / độc hoạt động; 0 lỗi console | e2e `coop` (3 bé) |
 | AC-097-10-12 | PD-638 | Dược Sĩ ở ván nhóm | Mở Balo, đổi chiêu, đổi vũ khí, Trấn Phái giữa ván | Khoá 🔒 như 4 nghề cũ; đồ không tự mặc giữa ván | e2e `coop` |
 | AC-097-10-13 | SPRINT S97-18 | Mọi chỗ hiện nghề trong sảnh / HUD đội / thẻ thông tin / màn kết quả | Quét với bé Dược Sĩ | Hiện icon nghề 🧪 + màu nghề + tên "Dược Sĩ"; 0 lỗi console; 0 chỗ rơi về nghề mặc định | e2e + quét console |
-| AC-097-10-14 | luật cứng 3 · TECH v1.03 | Buff tốc độ × dự đoán máy khách | Chạy nhóm | Xem AC-097-3-9 (không giật) | e2e `coop` |
-| AC-097-10-15 | PD-659 (c) · SPRINT S97-16 | Bot đo cân bằng Dược Sĩ | Chạy ván bot **một mình** | Bot ném bình buff **≥ 1 lần** mỗi ván (một mình: rơi dưới chân) và dùng chiêu Độc **≥ 1 lần**; 0 ngoại lệ; bench `BENCH=1` chạy xong; số đo chốt bằng **Chromium**, không chỉ headless (K-609) | vitest bot (≥ 4 test) + bench |
+| AC-097-10-14 | bỏ (v1.01) | — | — | **Bỏ ở v1.01** (trùng AC-097-3-9: dự đoán bước đi đo ở 3-9, A11). Giữ số để TC của Tiara truy vết. | — |
+| AC-097-10-15 | PD-659 (c) · PD-661 · SPRINT S97-16 | Bot đo cân bằng Dược Sĩ | Chạy ván bot **một mình** | Bot ném bình buff **≥ 1 lần** mỗi ván (một mình: dạng a / b rơi lên mình) và dùng chiêu Độc **≥ 1 lần**; 0 ngoại lệ; bench `BENCH=1` chạy xong; số đo chốt bằng **Chromium**, không chỉ headless (K-609). Chơi một mình: **buff không có thước đo riêng** (PD-661 ý 5) | vitest bot (≥ 4 test) + bench |
 | AC-097-10-16 | PD-659 (c) | Bot ván 2–3 bé có bạn Dược Sĩ | Chạy | Bot **không** treo / ném lỗi khi trúng bình buff; 0 lượt kẹt do buff | vitest bot + bench |
 | FC-097-10-17 | luật cứng 6 | Co-op Dược Sĩ | Quét | Không chiêu / hiệu ứng nào gây sát thương hoặc buff xấu lên bé khác; không chat chữ; emote là icon | vitest quét + review PO |
 
@@ -388,10 +399,10 @@ HUD là canvas Phaser (kiểm qua vùng / hotspot và ảnh chụp); hook kiểm
 | AC-097-11-1 | PD-659 (a) · SPRINT S97-04, S97-25 | Bảng 10 điểm gắn hình, bản phát hành | Quét từng điểm với bé Dược Sĩ ở 667×375 và 932×430 | **10 / 10** điểm hiện hình **thật** của Dược Sĩ (có trong atlas / `Docs/design/` kèm spec); **0** điểm còn emoji / hình [tạm]; ngoại lệ phải ghi `tệp:dòng` và Mia ký | e2e ảnh chụp + script quét + review PO |
 | AC-097-11-2 | PD-659 (a) · K-632 | Đạn 3 vũ khí | Bắn từng vũ khí | Mỗi vũ khí có hình đạn **riêng** (bình, bong bóng vạc, chùm bong bóng); không vẽ "arrow" chung, không dùng clip đạn của nghề khác (bài K-628, K-632) | e2e ảnh chụp |
 | AC-097-11-3 | K-640 · K-643 | Quái bị chậm / choáng, hạ quái | Xem | Dấu hiệu quái chậm là **💤** (icon thật, không chữ); **không** có glyph `'★'` còn lại ở sao choáng (K-643 đã gộp S97-06): `grep "'★'"` ở `MazeScene.ts` và `render3d/run.ts` = **0** (ngoại lệ ghi `tệp:dòng`) | grep + e2e ảnh chụp |
-| AC-097-11-4 | PD-659 (a) | `grep` emoji [tạm] trong sảnh / HUD / popup của Dược Sĩ | Trước phát hành | 0 dòng hình [tạm] còn ở 10 điểm (ngoại lệ ghi `tệp:dòng`) | grep + review PO |
-| AC-097-11-5 | PLAN 3.1 · G6 | Bé đang có buff (3 loại) | Xem màn mình và màn bạn | Icon buff trên đầu: 💪 Sức Mạnh, 👟 Chạy Nhanh, 🛡 Giáp + vòng sáng **hồng** / khiên hồng mờ / vệt hồng; **tối đa 3 icon**; 0 số / chữ đếm ngược | e2e ảnh chụp + vitest |
-| AC-097-11-6 | PLAN 3.1 · luật cứng 6 | Icon buff, 💤, dấu độc | Giảm chuyển động bật | Tắt nhấp nháy; vòng / hạt ≤ 60 cùng lúc; giữ khung đầu | e2e `prefers-reduced-motion` + vitest |
-| AC-097-11-7 | SPRINT S97-01 | Mọi chuỗi HUD, tên chiêu, thẻ nghề, mô tả Dược Sĩ | Quét | **0** lần chữ "giết" (không phân biệt hoa thường) | vitest quét chuỗi |
+| AC-097-11-4 | PD-659 (a) · A11 | Điểm gắn hình | Quét emoji [tạm] | **Bỏ ở v1.01** (trùng AC-097-11-1: cùng đo 0 hình tạm ở 10 điểm). Giữ số để TC truy vết. | — |
+| AC-097-11-5 | PLAN 3.1 · G6 · A6 | Bé đang có buff (3 loại) | Xem màn mình và màn bạn | 3 buff có **3 icon khác nhau** (💪 Sức Mạnh, 👟 Chạy Nhanh, 🛡 Giáp); **tối đa 3 icon**; 0 số / chữ đếm ngược. Màu và kiểu vòng sáng / khiên / vệt: **Dom chốt ở S97-04** (Q-Dom-1), AC không cứng màu hồng | e2e ảnh chụp + vitest |
+| AC-097-11-6 | PLAN 3.1 · luật cứng 6 · PD-671 (O1) · tiền lệ AC-096-12-6 | Icon buff, 💤, dấu độc | Giảm chuyển động bật | Tắt nhấp nháy; vòng / hạt ≤ **60** cùng lúc (ràng buộc hiệu năng điện thoại, nguồn: tiền lệ AC-096-12-6, **không** phải tính năng; Dom chỉnh số nếu đo khác); giữ khung đầu | e2e `prefers-reduced-motion` + vitest |
+| AC-097-11-7 | bỏ (v1.01) | — | — | **Bỏ ở v1.01** (quét chữ "giết" gộp vào AC-097-12-7, A9). Giữ số để TC của Tiara truy vết. | — |
 | AC-097-11-8 | SPRINT S97-16 | Ô chiêu Dược Sĩ (3 ô, K / L / Space cho phím; nút cảm ứng) | Xem ở 667×375 và 932×430 | Icon chiêu đúng; nút ≥ 44 px; không cuộn dọc; vùng an toàn `--sa-*` tôn trọng | e2e |
 | AC-097-11-9 | PLAN 3.3 | Hạ quái bằng độc | Xem | Quái "ngất" rồi tan thành **đom đóm**; không máu, không đổi màu da, không chữ | e2e ảnh chụp + review Dom |
 | AC-097-11-10 | SPRINT S97-05 | Dấu độc và 💤 trên quái; icon buff trên đầu bạn | Quét ma trận icon | Đủ **2** dấu (độc, 💤) + icon buff (3); thiếu **0**; bảng đo ma trận icon báo 0 thiếu | script quét |
@@ -403,62 +414,138 @@ HUD là canvas Phaser (kiểm qua vùng / hotspot và ảnh chụp); hook kiểm
 
 | Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
 |---|---|---|---|---|---|
-| AC-097-12-1 | luật cứng 2 · CLAUDE.md | Mọi thẻ code | Sau mỗi bước | `npx vitest run src/sim/golden` đạt **35/35**, bitparity **3/3**; `git diff --stat v0.9.6 -- src/sim/golden` chỉ cho phép **đúng 1 dòng** kiểu dữ liệu ở `scenarios.ts:15` (thêm loại vũ khí Dược Sĩ vào map `WEAPON`, Jarvis duyệt, không phải tạo lại golden), mọi thứ khác = **0**; không tạo lại `src/sim/golden/*` | lệnh máy |
+| AC-097-12-1 | luật cứng 2 · CLAUDE.md · A10, A11 | Mọi thẻ code | Sau mỗi bước | `npx vitest run src/sim/golden` đạt **35/35**, bitparity **3/3**; `git diff --stat v0.9.6 -- src/sim/golden` chỉ cho phép **đúng 1 dòng** kiểu dữ liệu ở `scenarios.ts:15` (thêm loại vũ khí Dược Sĩ vào map `WEAPON`, Jarvis duyệt, không phải tạo lại golden), mọi thứ khác = **0**; không tạo lại `src/sim/golden/*`. Đây là **cổng golden duy nhất**: các AC 2-9, 3-10, 5-6, 6-2 chỉ ghi phần riêng và dẫn về đây | lệnh máy |
 | AC-097-12-2 | luật cứng 4 | Mọi thẻ code | Trước handoff | `node tools/check-boundaries.mjs` sạch; `npx tsc --noEmit` sạch; `src/sim` 0 `Math.random` / `Date.now` | lệnh máy |
 | AC-097-12-3 | luật cứng 1 | Cờ `cls3` và `elements` | Phát hành 0.9.7 | Mặc định tắt trong `WorldOptions`; tắt cả hai = mọi hành vi 4 nghề cũ giống từng bit 0.9.6 (golden 3 ca n = 1) | golden + vitest |
 | AC-097-12-4 | SPRINT-097 cổng phát hành | Hồi quy | Trước phát hành | Chỉ chạy phần bị ảnh hưởng (`vitest related`, `mobile_shell`, core, `coop`, `lan_party`); `npm run build` sạch; story 26/26 + contracts 26/26 (S97-21) | lệnh máy |
-| AC-097-12-5 | PD-659 (b) · S97-23 | Bench cân bằng Dược Sĩ 5 vùng × 3 seed, **Chromium**, 2 vòng (giữa Pha B, cuối) | Đo | Từng ngưỡng của `NGUONG-DO-NGHE-AN.md` (S97-09) ghi **Đạt / Không đạt**; Dược Sĩ không phá vòng sát thương Pháp sư > Xạ thủ (CLASS-IDENTITY); 0 lượt kẹt; số [TẠM] sửa theo PD ghi lại; nghề ẩn dưới cờ không chặn phát hành (tiền lệ K-634) | bench Tester (Helen) |
+| AC-097-12-5 | PD-659 (b) · PD-661 · S97-23 | Bench cân bằng Dược Sĩ 5 vùng × **≥ 3 seed** mỗi ô, **Chromium**, 2 vòng (giữa Pha B, cuối) | Đo | Từng ngưỡng của `NGUONG-DO-NGHE-AN.md` (S97-09) ghi **Đạt / Không đạt**: **N4** bằng bot (cả nghề ≤ +20 %, mỗi vũ khí ≤ +30 % Pháp sư); **N5** (trung vị số hạ tối đa theo ô ≤ 3, Nhật Nguyệt ≤ 4); **N4-D** (gồm độc, sàn ≥ 60 % Pháp sư); **B-D** (chiêu + độc ≤ 70 % tổng). Luật nhiễu: một lượt vượt thì đo thêm 3 seed, vượt ≥ 2/6 = Không đạt, 1/6 = Đạt\*. Buff một mình không có thước riêng. Dược Sĩ không phá vòng sát thương Pháp sư > Xạ thủ (CLASS-IDENTITY); 0 lượt kẹt; số [TẠM] sửa theo PD ghi lại; nghề ẩn dưới cờ không chặn phát hành (tiền lệ K-634) | bench Tester (Helen) |
 | AC-097-12-6 | luật cứng 5 | Mọi màn mới (thẻ nghề, cây, HUD) | 667×375 và 932×430 | Không cuộn dọc, nút ≥ 44 px, icon trước chữ, `--sa-*`, giảm chuyển động | e2e `x1-matrix` mở rộng |
-| AC-097-12-7 | luật cứng 6 | Mọi chuỗi và hiệu ứng mới | Quét | 0 chữ "giết"; 0 chat chữ; 0 PvP; 0 hộp may rủi mới; 0 streak | vitest quét + review PO |
+| AC-097-12-7 | luật cứng 6 · A9 | Mọi chuỗi và hiệu ứng mới (thẻ nghề, HUD, tên chiêu, mô tả, tên tệp) | Quét | 0 chữ "giết" (không phân biệt hoa thường; **nơi quét duy nhất**, AC-097-1-7 và 11-7 dẫn về đây); 0 chat chữ; 0 PvP; 0 hộp may rủi mới; 0 streak | vitest quét + review PO |
 | AC-097-12-8 | PD-659 (a) · SPRINT S97-25 | Phát hành | Trước tag | **0 hình tạm** (AC-097-11-1); Mia không nhận hình tạm ở bản phát hành; Jarvis xem ảnh 10 điểm | review PO |
 | AC-097-12-9 | PD-659 (b) · S97-24 | Phát hành | Soát độc lập diff (lần 2) | Báo cáo của Ben ghi riêng **thứ tự buff / đỡ đòn** (AC-097-4-2, 4-3) và 3 đường boss (AC-097-4-4); 0 lỗi Cao chưa xử lý | báo cáo Ben |
 | AC-097-12-10 | PD-659 (d) | Mỗi lần đổi số hoặc đổi AC trong file này | Sửa | Mục Lịch sử liệt kê **AC / TC bị kéo theo**; cổng "= 0 dòng" ghi ngoại lệ `tệp:dòng` | review BA + QC |
 
 ---
 
-## 5. Câu hỏi mở (BA không tự đặt; mỗi câu có mặc định TẠM, không chặn)
+## 5. Câu hỏi: đã chốt, đã trả lời, còn mở
 
-Mặc định dưới đây đã được dùng để viết AC ở mục 4. PO (Mia) ký "Default-in-force" hoặc đổi; đổi thì BA sửa AC theo cột "AC bị kéo theo".
+v1.01: 8 câu Q-PO đã chốt ở PD-666..670; 7 câu Q-Ben đã trả lời ở `TECH-DUOC-SI-097.md` v1.02 mục 11.1; Q-Kane-1 đã trả lời bằng `DUOC-SI-SKILL-NUMBERS.md` v1.01. Còn mở: 1 câu cho Mia (Q-PO-9), 1 cho Kane (Q-Kane-2), 3 cho Dom (Q-Dom-1..3). Mặc định TẠM dưới đây đã được dùng để viết AC ở mục 4; đổi thì BA sửa AC theo cột "AC kéo theo".
 
 **Cho Mia (PO)**
 
-| # | Câu (nghĩa lời thường) | Mặc định TẠM (đã dùng ở AC) | AC bị kéo theo nếu đổi |
+| # | Câu (nghĩa lời thường) | Trạng thái v1.01 | AC kéo theo nếu đổi |
 |---|---|---|---|
-| Q-PO-1 | Chọn `?cls3` có kéo theo `?cls2` (Sát Thủ) không? | **Độc lập**: chỉ `cls3` thì thấy Dược Sĩ, không thấy Sát Thủ; cả hai thì thấy 5 thẻ (G1) | AC-097-1-2, 1-3, 1-4, 1-6, 10-9 |
-| Q-PO-2 | Bình buff có tự nhắm bạn gần nhất không? | **Không**: bình bay theo hướng bé nhắm tới điểm rơi, nổ vùng, ai trong vùng thì nhận (G10); một mình rơi dưới chân | AC-097-3-1, 3-2 |
-| Q-PO-3 | Trần lớp độc mỗi quái và trần sát thương độc mỗi quái mỗi giây bao nhiêu? | Trần lớp **5** [TẠM] (đủ cho Dịch Bùng Phát cần ≥ 5 lớp); trần độc mỗi giây: số **dữ liệu** do Kane điền, Ben soát | AC-097-2-5, 2-7, 7-6, 7-10 |
-| Q-PO-4 | Độc có làm **boss** chậm / ngủ gật 💤 không? | **Không**: boss chỉ nhận sát thương độc (có trần); tinh anh nhận đủ như quái thường (G5) | AC-097-2-4, 7-3, 7-8 |
-| Q-PO-5 | Phước Vô Tận: "bạn càng nhiều càng mạnh (có trần)": trần bao nhiêu, mạnh theo cách nào? | Số trần là **dữ liệu** (Kane, S97-03); n = 1 vẫn có tác dụng; AC chỉ kiểm tổng không vượt trần | AC-097-7-9 |
-| Q-PO-6 | Mưa Thuốc Thần buff đội 5 s: buff **loại nào**? | Áp **cả 3 loại** (Sức Mạnh, Chạy Nhanh, Giáp) theo số gốc, theo luật không cộng dồn (G6); Kane có thể đặt số riêng | AC-097-7-11 |
-| Q-PO-7 | Thưởng bộ đồ mốc 6 món: Pháp Chế Bong Bóng +8 % sát thương hệ Độc dược (như PD-652 của Bóng Đêm Sao)? Thầy Thuốc Đom Đóm có thưởng hệ không? Áp lên boss không? | Pháp Chế **có** +8 % (`elementDamage` 0,08, chỉ khi `elements` bật); Thầy Thuốc **không** có thưởng hệ (Y dược không gây sát thương), chỉ chỉ số thường; áp **cả boss** cùng đường sát thương | AC-097-8-5, 8-7 |
-| Q-PO-8 | Chốt G3 (3 loại vũ khí sim mới), G11 (đòn thường không để lại độc), G13 (`SAVE_VERSION` 5) | Nhận hết mặc định; Ben xác nhận G3, G13 ở S97-02 | AC-097-1-1, 1-8..1-10, 6-1, 6-6 |
+| Q-PO-1 | Chọn `?cls3` có kéo theo `?cls2` (Sát Thủ) không? | **Đã chốt (PD-670):** độc lập (G1) | AC-097-1-2, 1-3, 1-4, 1-6, 10-9 |
+| Q-PO-2 | Bình buff có tự nhắm bạn gần nhất không? | **Đã chốt (PD-668):** dạng a ném tới 1 bạn gần nhất, hết bạn thì lên mình; b vùng quanh mình; c chùm; bỏ "vùng nổ tại điểm rơi" (G10) | AC-097-3-1, 3-2, 3-14, 7-4 |
+| Q-PO-3 | Trần lớp độc mỗi quái và trần độc mỗi giây? | **Đã chốt (PD-667):** trần **6 lớp**; trần độc mỗi quái mỗi giây 1,2 × ATK (bảng số mục 7) | AC-097-2-5, 2-7, 7-6, 7-10 |
+| Q-PO-4 | Độc có làm **boss** chậm / 💤 không? | **Đã chốt (PD-670):** không; boss chỉ nhận độc có trần; tinh anh nhận đủ (G5) | AC-097-2-4, 7-3, 7-8 |
+| Q-PO-5 | Phước Vô Tận: trần bao nhiêu, mạnh theo cách nào? | **Đã chốt (PD-669):** +6 % sát thương và giáp mỗi bạn (dạng b 5 %), tối đa 5 bạn = +30 %; tính cả mình, không pet; n = 5 và n = 6 đều +30 % | AC-097-7-9 |
+| Q-PO-6 | Mưa Thuốc Thần buff loại nào? | **Đã chốt (PD-669):** cả 3 loại, mỗi loại +15 % 5 s (b 12 %, c 3,5 s), kẹp +30 % cùng bình đơn | AC-097-7-11 |
+| Q-PO-7 | Thưởng bộ 6 món: Pháp Chế +8 %? Thầy Thuốc có thưởng hệ không? Áp boss không? | **Đã chốt (PD-670):** Pháp Chế +8 % `elementDamage` (chỉ khi `elements` bật), Thầy Thuốc không có, **áp cả boss** | AC-097-8-5, 8-7 |
+| Q-PO-8 | Chốt G3, G11, G13 | **Đã chốt (PD-670):** G3 chốt từ PD-657; G11, G13 nhận; Ben xác nhận G13 (S97-02) | AC-097-1-1, 1-8, 1-9, 1-10, 6-1, 6-6 |
+| **Q-PO-9** (mới) | Ba chiêu Y dược dạng c (Ống Phun, chùm) khi **chơi một mình** không có bạn trong chùm: không có tác dụng. PD-668 chỉ nói dạng a rơi lên mình. Chấp nhận? | **Mở.** Mặc định TẠM: giữ (Ben B5: "dạng c một mình không có tác dụng"); AC-097-3-14. PO ký "Default-in-force" hoặc đổi (đổi thì sửa AC-097-3-2, 3-14, 7-4, 7-7, 7-11) | AC-097-3-2, 3-14, 7-4, 7-7, 7-11 |
 
-**Cho Ben (Tech Lead): kỹ thuật và công sức (S97-02)**
+**Cho Ben (Tech Lead)**: tất cả **đã trả lời** ở `TECH-DUOC-SI-097.md` v1.02 mục 11.1
 
-| # | Câu | Mặc định đề xuất |
+| # | Câu | Trả lời của Ben (tóm tắt) → AC |
 |---|---|---|
-| Q-Ben-1 | Mã `ClassId` (`alchemist`), mã 3 loại vũ khí sim mới, tên cờ `cls3`, `SAVE_VERSION` 4→5 (G13) | AC viết theo hành vi, không phụ thuộc tên; Ben điền, BA đổi tên ở AC khi chốt |
-| Q-Ben-2 | `Hero.buff` có **một** `until` chung (TECH v1.03) hay **mỗi loại buff một hạn** (G6, AC-097-3-6)? | AC theo hành vi quan sát được (mỗi loại hạn riêng); Ben chọn cách dựng và ước lại |
-| Q-Ben-3 | Bảng "mọi đường `takeHit` / dmg buff phải đi qua" (AC-097-4-5): danh sách đầy đủ | Ben lập ở S97-02; BA thêm AC theo từng dòng nếu có dòng ngoài 9 ca của AC-097-4-4 |
-| Q-Ben-4 | Nút DÒNG (`loi1.1`, `loi1.2`, `loi2.1`) có hiệu lực **không cần động cơ Lối** không (PD-658)? `jumps` +1 áp chiêu nào (mặc định: Độc Truyền Nhiễm) | Có hiệu lực qua tham số chiêu; nếu không được thì Ben báo PO, không tự thêm động cơ |
-| Q-Ben-5 | Buff Giáp +25 % phòng thủ: dựng bằng `def` ×1,25 hay `teamShieldPct` (G9)? | Kết quả quan sát phải khớp AC-097-3-4 và 4-2 (không biến đòn thành đỡ đòn); cách dựng do Ben |
-| Q-Ben-6 | Cơ chế "chiêu phụ" của nút rẽ `loi1.f0` / `loi1.f1` (vùng độc nhẹ / vùng hồi nhẹ 5 s): kích bằng gì | Theo cơ chế chiêu phụ nút rẽ 0.9.6 (Sát Thủ `he1.f0`); Ben xác nhận |
-| Q-Ben-7 | Phần nền `cls2` có dùng lại cho `cls3` được không (`classKit`, `elements`, snapshot, khoá Balo co-op) | Dùng lại tối đa (SPRINT S97-02); không đụng golden |
+| Q-Ben-1 | Mã `ClassId`, vũ khí, cờ, `SAVE_VERSION` | `alchemist`; `flask` / `cauldron` / `bubbler`; `cls3`; 4 → 5 → AC-097-1-1, 1-8..1-10, 6-1 |
+| Q-Ben-2 | Buff một hạn hay mỗi loại một hạn | Mỗi loại một danh sách nguồn (ghế × chiêu), đọc = min(0,30, tổng còn hạn) → AC-097-3-5, 3-6, 3-12 |
+| Q-Ben-3 | Bảng mọi đường `takeHit` | Bảng D1..D18 → AC-097-4-5 |
+| Q-Ben-4 | Nút DÒNG không cần động cơ Lối; `jumps` áp chiêu nào | Có hiệu lực; `jumps` → `bounces` (dạng a, c); `range` là × (1 + δ) → AC-097-9-4, 9-20 |
+| Q-Ben-5 | Giáp dựng thế nào | `def` × (1 + g) trong `mitigate`, sau cờ đỡ đòn, trước `mul` → AC-097-3-4, 4-3 |
+| Q-Ben-6 | Chiêu phụ nút rẽ kích bằng gì | Chiêu phụ vào kho, bé **gắn ô** K / L / Space, không tự kích → AC-097-9-9, 9-22 |
+| Q-Ben-7 | Dùng lại nền `cls2` cho `cls3` | Dùng lại được; golden không đụng trừ `scenarios.ts:15` → AC-097-12-1 |
+| B1..B10 (số Kane) | Hành vi 💤, độc, nảy, nổ, người nhận, tốc độ, vạc độc, đòn thường, hệ, đếm bạn | Đã vào AC-097-2-1, 2-3, 2-6, 3-1, 3-3, 7-5, 7-6, 7-9, 7-10, 6-1 |
 
-**Cho Kane (BA, S97-03) / Dom / Heather**
+**Cho Kane (BA) / Dom / Heather**
 
-| # | Câu | Mặc định đề xuất |
+| # | Câu | Trạng thái v1.01 |
 |---|---|---|
-| Q-Kane-1 | 30 ô `weaponSkills`: mana / hồi chiêu mốc gốc theo PLAN 0B.2; sát thương độc nhẹ, hệ số chậm, bán kính bình buff, tầm ném, trần lớp, trần độc, hình dạng vùng nhận của dạng b / c (chiêu Y dược) | Kane điền theo mẫu `SAT-THU-SKILL-NUMBERS.md`; số nằm trong biên 4 nghề cũ cùng cấp; số [TẠM] gắn nhãn; Ben soát |
-| Q-Dom-1 | Màu nghề `--class-color` của Dược Sĩ (hồng đào + lime, PLAN 3.4); kích thước icon buff trên đầu ở 667×375; viền vòng hồng | Dom chốt ở spec S97-04; chữ tên nghề tương phản ≥ 4,5 : 1 (PD-649) |
-| Q-Dom-2 | Bộ 26 mẫu (2 bộ × 13) có quá lớn không (PD-657 ghi rủi ro) | Dom báo cỡ ở S97-04; nếu quá lớn, PO đề xuất lại (không tự cắt) |
+| Q-Kane-1 | 30 ô `weaponSkills` | **Đã trả lời** bằng `DUOC-SI-SKILL-NUMBERS.md` v1.01 (số [TẠM], Helen đo S97-23) |
+| **Q-Kane-2** (mới) | Bảng số chưa có dòng cho nút cây: số lớp / bán kính của chiêu phụ Vạc Độc (`loi1.f0`), tổng hồi mỗi nhịp của Phước Hồng (`loi1.f1`); và δ của `loi1.1` Độc Gần (+0,5 = +50 % tầm là lớn, Ben Q-Ben-4) và `vk3.1` Ống Dài | **Mở.** Mặc định TẠM: AC 9-4, 9-9, 9-21, 9-22 kiểm hành vi, số theo TRAN-PHAI mục 7 [tạm]; Kane / Helen điền ở S97-23 |
+| Q-Dom-1 | Màu nghề `--class-color`; kích thước icon buff; kiểu vòng sáng 3 buff | **Mở** (Dom chốt ở S97-04); AC-097-11-5 chỉ kiểm 3 icon khác nhau |
+| Q-Dom-2 | Bộ 26 mẫu có quá lớn không | **Mở** (Dom báo cỡ ở S97-04) |
+| **Q-Dom-3** (mới) | Dược Sĩ có 2 giới không (review A5)? | **Mở.** AC-097-1-12: 18 hình mỗi giới × số giới Dom chốt |
+
+## 6. Bảng xử lý review v1.01 (K-251231-662)
+
+Quy ước: **Đã sửa** · **Không sửa** (kèm lý do) · **Chuyển** (sang ai). Số AC: đổi 59, thêm 7, bỏ 6; AC cũ giữ mã, AC bỏ ghi "bỏ" (không xoá số), AC mới đánh số tiếp.
+
+### 6.1 34 phát hiện của `REVIEW-US-097-DUOC-SI.md` (Kane)
+
+| # | Mức | Trạng thái | Chỗ sửa / lý do |
+|---|---|---|---|
+| C1 | Cao | Đã sửa | AC-097-7-3 tách a / b / c: mana 14 / 16 / 16, hồi chiêu 4000 / 4400 / 4500 ms, vùng 64 / 144 / chùm tầm 4 |
+| C2 | Cao | Đã sửa | AC-097-7-4, 7-7: bỏ "số buff giống nhau"; b +16 % 6 s, c +20 % 4,2 s; Chạy Nhanh, Giáp theo dạng |
+| C3 | Cao | Đã sửa | Trần lớp **6** (PD-667): AC-097-2-5, 2-7, 7-6, 7-10, Q-PO-3, G12 |
+| C4 | Cao | Đã sửa | Cộng dồn kẹp +30 % (PD-666): G6, AC-097-3-5, 4-8, 7-11, 10-10; **thêm** AC-097-3-12 (bảng n = 1 / 2 / 3), AC-097-3-13 (K-393 lấy lớn nhất) |
+| C5 | Cao | Chuyển (Kane, Ben) | Lỗi nằm ở bảng số: Kane đã sửa ở v1.01, Ben chốt `def` × (1 + g) (Q-Ben-5). US vốn đúng; chỉ ghi G9 chốt, AC-097-3-4, 4-3 thêm công thức và ca đo |
+| C6 | Cao | Đã sửa | Bình a ném 1 bạn gần nhất, b vùng quanh mình, c chùm (PD-668): G10, AC-097-3-1, 3-2, 7-4; thêm AC-097-3-14 (dạng c một mình) |
+| C7 | Trung | Đã sửa | AC-097-7-5: tối đa 3 quái **gồm** quái đầu (a 3 / b không nảy / c 2); nảy lúc đạn trúng (G18) |
+| C8 | Trung | Đã sửa | AC-097-7-6: 2 lớp mỗi lần, nổ ở ≥ 3 lớp, lớp về 0 |
+| C9 | Trung | Đã sửa | AC-097-7-8 tách a / b / c: vùng 256 / 224 / 192, 34 / 36 / 36 mana, chu kỳ lớp 1000 / 1200 / 1200 ms, tối đa 6 / 5 / 5 |
+| C10 | Trung | Đã sửa | AC-097-7-11: +15 % mỗi loại 5 s (b 12 %, c 3,5 s), Q-PO-6 chốt |
+| C11 | Trung | Đã sửa | AC-097-7-10: mỗi quái ≤ 1 lần **và** tổng ≤ 3 lần nổ chuyền; bán kính 192 × 3,5 |
+| C12 | Trung | Đã sửa | AC-097-7-9: +6 % mỗi bạn (b 5 %), tối đa 5 = +30 %; ca n = 1, 2, 5, 6; không tính pet |
+| C13 | Thấp | Đã sửa | AC-097-7-2: 15 ô Y dược sát thương "—", 30 / 30 ô có tầm > 0 |
+| C14 | Thấp | Đã sửa | AC-097-6-3..6-6: Bình Ném tầm 6 ô; số `damageMul`, `windupMs`, `recoverMs`; ghi chú ngoài biên cho Helen ở 6-4, 6-5 |
+| S1 | Trung | Đã sửa | Luật cứng 8 viết lại theo nhãn PD-659 (a)..(e); AC-097-10-6..10-9 đổi gốc thành PD-656 + PD-640; cờ ẩn co-op gỡ khỏi chữ "3 cổng" |
+| S2 | Trung | Đã sửa | Nguồn thêm PD-661, PD-666..673 (v1.77); AC-097-12-5 dẫn N4, N5, N4-D, B-D, 3 seed, luật nhiễu; AC-097-10-15 ghi buff một mình không thước riêng |
+| S3 | Trung | Đã sửa | AC-097-5-9: đo máy `enemies.json` 0 trường `element` |
+| S4 | Thấp | Đã sửa | Q-PO-8 ghi "G3 đã chốt PD-657" (mục 5) |
+| S5 | Thấp | Đã sửa | AC-097-9-3 ghi AC-TP-19 áp với `cls3` (PD-656); Mia đồng bộ TP v1.08 (Chuyển Mia, việc ngoài US) |
+| A1 | Trung | Đã sửa | Mọi "dữ liệu" thiếu số đã thay bằng số hoặc hàng bảng số (xem 6.4); còn 2 chỗ chưa có số trong bảng: Q-Kane-2 |
+| A2 | Trung | Đã sửa | AC-097-6-5 (5 bong bóng khi chưa mở Ống Dài, 6 khi mở) + **thêm** AC-097-9-21 |
+| A3 | Trung | Đã sửa | AC-097-9-4, **thêm** AC-097-9-20: Độc Nảy áp dạng a (+1 → 4 quái), c (3 quái); dạng b vô hiệu |
+| A4 | Trung | Đã sửa | AC-097-7-16, 9-15: gỡ "luật cứng 14", kiểm bằng `grep` = 0 |
+| A5 | Thấp | Chuyển (Dom) | AC-097-1-12 viết theo số giới Dom chốt; Q-Dom-3 |
+| A6 | Thấp | Chuyển (Dom) | AC-097-11-5 chỉ kiểm 3 icon khác nhau, ≤ 3; màu do Dom (Q-Dom-1) |
+| A7 | Thấp | Đã sửa | AC-097-8-7: áp cả boss, đo vitest (×1,08) |
+| A8 | Trung | Đã sửa | **Bỏ** AC-097-2-8 (giữ AC-097-11-9) |
+| A9 | Thấp | Đã sửa | AC-097-12-7 là nơi quét "giết" duy nhất; AC-097-1-7 chỉ còn ≤ 12 từ; **bỏ** AC-097-11-7 |
+| A10 | Thấp | Đã sửa | AC-097-12-1 là cổng golden duy nhất; AC-097-2-9, 3-10, 5-6, 6-2 chỉ ghi phần riêng và dẫn về 12-1. Không đổi AC-097-4-9, 7-15, 8-9, 9-3, 12-3 (mỗi cái kiểm phần riêng khác golden: bảng chỉ số 4 nghề cũ, kho chiêu, bảng rơi, cây, cờ mặc định) |
+| A11 | Thấp | Đã sửa | **Bỏ** AC-097-10-14 (giữ 3-9), AC-097-9-19 (giữ 10-12), AC-097-6-11 (giữ 12-1), AC-097-11-4 (giữ 11-1) |
+| A12 | Trung | Đã sửa | AC-097-4-5: bảng Ben D1..D18 đã có; mỗi dòng ≥ 1 test, đếm máy ≥ 18 |
+| O1 | Thấp | Đã sửa | AC-097-11-6: giữ 60 hạt, ghi nguồn "tiền lệ AC-096-12-6" (PD-671) |
+| O2 | Thấp | Đã sửa | AC-097-1-9: bỏ chuỗi migrate 3, 2 (PD-671); chỉ 4 → 5 |
+| O3 | Thấp | Đã sửa | AC-097-10-4, 10-5: chỉ icon 🔒, bỏ lời nhắc chữ (PD-671) |
+
+### 6.2 6 điểm mơ hồ của Tiara (`TC-097-DUOC-SI.md` mục 4.3)
+
+| # | AC | Trạng thái | Chốt thế nào |
+|---|---|---|---|
+| 1 | AC-097-2-1 | Đã sửa | Nhịp độc đầu **T0 + 500 ms**, tại T0 không trừ; nhịp k tại T0 + 500k; thêm lớp không dời nhịp (G16, AC-097-2-13). TC 2-1 đo 10 nhịp, 0 nhịp ở T0 |
+| 2 | AC-097-3-1 | Đã sửa | Đo **tâm–tâm**; bằng đúng bán kính thì nhận, +1 px thì không (G17) |
+| 3 | AC-097-4-3 | Đã sửa | Công thức tay: `mitigate(atk, def × (1 + g))` sau cờ đỡ đòn, trước `mul`; ca `def` 10 → giảm ≈ 4 %, `def` 60 → ≈ 12 % (Ben Q-Ben-5) |
+| 4 | AC-097-7-5 | Đã sửa | Nảy **lúc đạn trúng**, không theo nhịp, không khi chết (G18, Ben B3). TC 7-5 đo một nhánh |
+| 5 | AC-097-10-4 | Đã sửa | Chỉ icon 🔒, không có chữ để đếm (PD-671) |
+| 6 | AC-097-5-7 | Đã sửa | ▲ ▽ là **hình**, không tính là chữ; 0 chữ, 0 số |
+
+### 6.3 Quyết định khác đã vào US
+
+| Nguồn | Nội dung | Chỗ sửa |
+|---|---|---|
+| Jarvis 31/12 | Buff Dược Sĩ gặp vật bổ trợ K-393 cùng loại: **lấy lớn nhất**, không nhân (Ben đề xuất, TECH §11 Mia-1) | G6; **AC-097-3-13** (ca 0,30 vs 0,20 → 0,30; tốc độ 0,25 vs 0,30 → 0,30; K-393 tắt → 0,20) |
+| TECH §11 (Ben) | 17 câu: Q-Ben-1..7, B1..B10 | Mục 5, AC-097-1-1, 2-1, 2-3, 3-1, 3-3, 3-4, 4-3, 4-5, 6-1, 7-5, 7-6, 7-9, 9-4, 9-9 |
+| PD-670 | Nhận Q-PO-1, 4, 7, 8 | Mục 5, G1, G3, G11, G13 |
+| Giáp / T4 | `US-097-GIAP-T4.md` (K-669) | **Không sửa** (ngoài phạm vi thẻ này) |
+
+### 6.4 Rà "dữ liệu" (A1)
+
+Mỗi chỗ viết "dữ liệu" nay có số hoặc trỏ ô: lớp độc, nhịp, chậm, trần độc (AC-097-2-x); tầm, bán kính, thời gian từng dạng (AC-097-3-x, 7-x); đòn thường (AC-097-6-3..6-6). Chỗ còn lại dùng chữ "dữ liệu" theo nghĩa **tệp dữ liệu** (`talents.json`, `combat.json`), không phải số thiếu. Hai chỗ thiếu số vì bảng số chưa có dòng, đã ghi Q-Kane-2: AC-097-9-9 (tổng hồi mỗi nhịp Phước Hồng), AC-097-9-22 (số lớp / bán kính Vạc Độc).
+
+### 6.5 Tổng
+
+AC đổi **59**, thêm **7**, bỏ **6**. 34 phát hiện review: 31 Đã sửa, 3 Chuyển (C5: Kane / Ben; A5, A6: Dom), 0 Không sửa. 6 / 6 điểm Tiara đã chốt. 6 / 6 phát hiện Cao (C1..C6) đã xử lý (C5 là sửa ở bảng số + công thức Ben, US ghi chốt).
 
 ## Tư duy phía sau
 
-Nguồn: SPRINT-097 (phạm vi S97-01, 3 bài học 0.9.6), PD-656..660 (cờ `cls3`, 3 vũ khí, 13 mẫu / bộ, không Lối riêng, 3 cổng), PLAN 0B.1 / 0B.2 / 3.1 / 3.2 / 3.3 / 3.4 (số chiêu, vũ khí, hệ, bộ đồ, luật trẻ em), TRAN-PHAI v1.07 (cây 13 nút, build mẫu), TECH v1.03 (độc bám quái, `Hero.buff`, bẫy dự đoán bước đi), K623-REVIEW3 (R3-H1 / M1 / M2). Lựa chọn: giữ đúng khuôn US-096 (cụm A..L, bảng 6 cột, giả định G, câu mở); tách US-097-4 riêng cho buff đường thật để Dev và Ben soát có chỗ bám, và để QC (Tiara) có ma trận AC ↔ TC rõ cho 3 lỗi H1; mỗi chiêu có AC riêng với số mana / hồi chiêu / thời gian lấy nguyên từ PLAN 0B.2, số còn lại để ở "dữ liệu" (Kane). Vì sao: bài 0.9.6 cho thấy lỗi nằm ở hình tạm, đo muộn và buff đi sai đường, không nằm ở số. Giả định chính: G3 (loại vũ khí mới), G5 (độc không làm boss chậm), G9 (buff Giáp qua `def`), G13 (`SAVE_VERSION` 5); độ tin cậy 55 đến 85 % như ghi ở mục 2. Nguồn lệch đã chọn theo PD-657: 3 vũ khí ở 0B.1 (bản 2 vũ khí ở 3.1 / 3.4 bỏ), tên loại vũ khí theo 0B.1 (tên ở 3.4 chỉ là mẫu hình), cây 13 nút của TRAN-PHAI v1.07. Phần chưa làm: số cân bằng, atlas, TC, Giáp Cỗ Máy / T4. Độ tin cậy chung: cao về cấu trúc và cổng (bám sát mẫu đã được duyệt ở 0.9.6), trung bình về hành vi chưa có trong nguồn (G4, G5, G8, G10), vì vậy các chỗ đó có câu Q-PO / Q-Ben kèm mặc định.
+Nguồn: SPRINT-097 (phạm vi S97-01, 3 bài học 0.9.6), PD-656..660 (cờ `cls3`, 3 vũ khí, 13 mẫu / bộ, không Lối riêng, 3 cổng), PLAN 0B.1 / 0B.2 / 3.1 / 3.2 / 3.3 / 3.4 (số chiêu, vũ khí, hệ, bộ đồ, luật trẻ em), TRAN-PHAI v1.07 (cây 13 nút, build mẫu), TECH v1.03 (độc bám quái, `Hero.buff`, bẫy dự đoán bước đi), K623-REVIEW3 (R3-H1 / M1 / M2). Lựa chọn: giữ đúng khuôn US-096 (cụm A..L, bảng 6 cột, giả định G, câu mở); tách US-097-4 riêng cho buff đường thật để Dev và Ben soát có chỗ bám, và để QC (Tiara) có ma trận AC ↔ TC rõ cho 3 lỗi H1; mỗi chiêu có AC riêng với số mana / hồi chiêu / thời gian lấy nguyên từ PLAN 0B.2, số còn lại để ở "dữ liệu" (Kane). Vì sao: bài 0.9.6 cho thấy lỗi nằm ở hình tạm, đo muộn và buff đi sai đường, không nằm ở số. Giả định chính: G3 (loại vũ khí mới), G5 (độc không làm boss chậm), G9 (buff Giáp qua `def`), G13 (`SAVE_VERSION` 5); độ tin cậy 55 đến 85 % như ghi ở mục 2. Nguồn lệch đã chọn theo PD-657: 3 vũ khí ở 0B.1 (bản 2 vũ khí ở 3.1 / 3.4 bỏ), tên loại vũ khí theo 0B.1 (tên ở 3.4 chỉ là mẫu hình), cây 13 nút của TRAN-PHAI v1.07. Phần chưa làm: đo cân bằng (Helen S97-23), atlas, Giáp Cỗ Máy / T4. **v1.01:** thay mọi "dữ liệu" thiếu số bằng số của Kane hoặc trỏ hàng bảng; theo PD-666..673 đổi luật cộng dồn, trần 6 lớp, người nhận bình; theo Ben đổi tên mã, công thức Giáp, bảng D1..D18; làm rõ 3 điểm mơ hồ (nhịp đầu, tâm–tâm, nảy lúc trúng) bằng giả định G16..G18 [TẠM]. Độ tin cậy chung: cao về cấu trúc và cổng (bám sát mẫu đã được duyệt ở 0.9.6), trung bình về hành vi chưa có trong nguồn (G4, G5, G8, G10), vì vậy các chỗ đó có câu Q-PO / Q-Ben kèm mặc định.
 
 ## Lịch sử
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2026-12-31 | Sửa theo `REVIEW-US-097-DUOC-SI.md` v1.00 (34 phát hiện, 6 Cao), PD-666..673, `TECH-DUOC-SI-097.md` v1.02 mục 11, 6 điểm mơ hồ Tiara (TC 4.3), quyết định Jarvis 31/12 (buff Dược Sĩ gặp K-393 cùng loại: lấy lớn nhất), `DUOC-SI-SKILL-NUMBERS.md` v1.01. Số 3 dạng a / b / c thay "dữ liệu"; cộng dồn buff kẹp +30 %; trần lớp 6; bình a ném 1 bạn gần nhất; Giáp `def` × (1 + g); nhãn PD-659 (a)..(e); +PD-661 vào Nguồn và AC-097-12-5; mã `flask` / `cauldron` / `bubbler`; O2, O3 bỏ, O1 giữ. +G16..G18, +Q-PO-9, Q-Kane-2, Q-Dom-3; mục 6 bảng xử lý. **AC đổi 59:** 1-1, 1-7, 1-8, 1-9, 1-12, 2-1, 2-3, 2-5, 2-6, 2-7, 2-9, 3-1, 3-2, 3-3, 3-4, 3-5, 3-9, 3-10, 4-3, 4-5, 4-8, 5-6, 5-7, 5-9, 6-1, 6-2, 6-3, 6-4, 6-5, 6-6, 7-2, 7-3, 7-4, 7-5, 7-6, 7-7, 7-8, 7-9, 7-10, 7-11, 7-16, 8-7, 9-3, 9-4, 9-9, 9-15, 10-4, 10-5, 10-6, 10-7, 10-8, 10-9, 10-10, 10-15, 11-5, 11-6, 12-1, 12-5, 12-7. **AC thêm 7:** 2-13, 3-12, 3-13, 3-14, 9-20, 9-21, 9-22. **AC bỏ 6** (giữ số, ghi "bỏ"): 2-8, 6-11, 9-19, 10-14, 11-4, 11-7. **TC của Tiara bị kéo theo:** mọi TC mang mã AC trên (đổi → sửa kỳ vọng, bỏ → đánh "bỏ", thêm → viết TC mới); TC 7-12-01..30 theo số 3 dạng. Thẻ K-251231-662 | (BA) Celine |
 | v1.00 | 2026-12-31 | Bản đầu: 12 US (nghề + cờ `?cls3`, độc bám quái, bình buff, buff đường thật, hệ Độc dược / Y dược, 3 vũ khí, 10 chiêu, 2 bộ đồ, cây 13 nút, co-op + cờ ẩn, HUD + bảng 10 điểm gắn hình, điều kiện chung), AC Gherkin dạng bảng (Cho / Khi / Thì), 15 giả định G1–G15, câu mở Q-PO 8 / Q-Ben 7 / Q-Kane 1 / Q-Dom 2 kèm mặc định TẠM; thẻ K-251231-648 (S97-01) | (BA) Celine |
