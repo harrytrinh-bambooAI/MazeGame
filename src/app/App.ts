@@ -101,6 +101,8 @@ export interface AppState {
   charId: string | null;
   levelId: string | null;
   toasts: Toast[];
+  /** Đang chơi mà không được lưu xuống máy (K-838): hiện nút 🔄 đứng suốt. */
+  unsaved: boolean;
   summary: RunSummary | null;
   error: string | null;
   /** Tăng sau mỗi lệnh thành công — UI đọc lại view của nhân vật. */
@@ -284,6 +286,7 @@ export class App {
       charId: null,
       levelId: null,
       toasts: [],
+      unsaved: false,
       setWarn: null,
       packReveal: null,
       summary: null,
@@ -343,7 +346,7 @@ export class App {
       }
       if (e.type === 'save.restored') this.toast('Dữ liệu lỗi đã được khôi phục từ bản sao lưu.', 'warn');
       if (e.type === 'save.error') this.store.set({ error: e.message });
-      if (e.type === 'save.newer') this.onNewer();
+      if (e.type === 'save.newer') (this.store.set({ unsaved: true }), this.onNewer());
       if (e.type === 'domain' && e.event.type === 'character.levelUp') {
         const to = Number(e.event['to']);
         this.toast(`Lên cấp ${to}!`, 'level');
