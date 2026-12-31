@@ -6,6 +6,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Chiêu của nghề Dược Sĩ (chưa mở) đã có thể ném bình buff cho bạn gần nhất (một mình thì rơi lên mình) và gây độc: độc nhảy sang quái kề, chồng lớp rồi nổ, vùng độc thêm lớp theo chu kỳ; chiêu của 4 nghề cũ không đổi (S97-13, bước C5).
 - Buff cho bạn của nghề Dược Sĩ (chưa mở): tăng sát thương / chạy nhanh / giáp, cộng dồn nhiều nguồn tới tối đa +30 % mỗi loại, cùng nguồn không chồng; gặp vật bổ trợ cùng loại thì lấy cái lớn hơn; thú cưng không nhận; Hộ vệ cầm khiên vẫn đỡ đòn như cũ (S97-13, bước C4).
 - Độc bám quái cho nghề Dược Sĩ (chưa mở): quái dính độc mất máu mỗi nửa giây, tối đa 6 lớp, độc không làm boss chậm hay ngủ gật; nghề cũ không đổi (S97-13, bước C3).
+- Dược Sĩ chưa mở: đủ 10 chiêu Độc / Y dược × 3 vũ khí (30 ô) theo bảng số, mỗi chiêu có hệ Độc dược hoặc Y dược; số là số tạm, độc / buff chạy khi cơ chế mới nối xong (S97-14, S97-15).
 - Dược Sĩ chưa mở: chơi thử bằng ?cls3 ở chế độ 3D không còn sập, nhân vật có áo màu xanh bạc hà riêng (review Ben R1, K-251231-674).
 - Dược Sĩ chưa mở: đòn thường 3 vũ khí đúng bảng số (Bình Ném nổ 1 ô, Vạc Thuốc quét quanh mình 2 ô, Ống Phun 5 bong bóng tầm 4 ô); đạn tầm xa có thêm khoá nổ vùng tuỳ chọn, vũ khí cũ y nguyên (S97-15).
 - Dược Sĩ chưa mở: thưởng bộ "sát thương hệ" nay tính cho chiêu hệ Độc dược (cùng đường với hệ Ám), có test lên quái và boss; Y dược không ăn thưởng (S97-14).

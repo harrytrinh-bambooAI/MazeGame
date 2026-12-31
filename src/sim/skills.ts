@@ -106,7 +106,7 @@ registerSkill('power_shot', {
         aoeRadius: num(s, 'aoeRadius', 0),
         aoeMul: num(s, 'aoeMul', 0),
         ...(num(s, 'bounces') > 0 ? { bounces: num(s, 'bounces'), bounceMul: num(s, 'bounceMul', 0.7), bounceRangeTiles: num(s, 'bounceRangeTiles', 4) } : {}), // S97-13 (Độc Truyền Nhiễm): vắng = không nảy như cũ
-        ...mods(s),
+        ...(num(s, 'poisonMiddleOnly') > 0 && i !== Math.floor((n - 1) / 2) ? (({ poison: _p, ...r }) => r)(mods(s)) : mods(s)), // S97-15 (K1): chùm Ống Phun chỉ bong bóng giữa mang độc; vắng = mọi viên như cũ
       }, h);
     }
   },
@@ -412,6 +412,11 @@ registerSkill('potion', {
         const d = dist(o);
         return o !== h && live(o) && d <= range && (d === 0 || ((o.pos.x - h.pos.x) * h.facing.x + (o.pos.y - h.pos.y) * h.facing.y) / d >= cos);
       });
+    } else if (pick === 'zone') {
+      // S97-15 (Mưa Thuốc Thần a, c): vùng bán kính `radius` đặt trước mặt `aheadTiles`; mọi bé trong vùng (gồm mình) nhận. Vắng pick này = đường cũ.
+      const at = ahead(w, h, num(s, 'aheadTiles', 2) * TILE);
+      const r = num(s, 'radius', 192);
+      to = w.heroes.filter((o) => live(o) && Math.hypot(o.pos.x - at.x, o.pos.y - at.y) <= r);
     } else {
       const range = num(s, 'rangeTiles', 7) * TILE;
       let best: Hero | null = null;
@@ -427,9 +432,18 @@ registerSkill('potion', {
     }
     const until = w.time + num(s, 'buffMs', 6000);
     const src = `${h.seat}:${s.id}`;
+    // S97-15 Phước Vô Tận (PD-669, B10): `perAlly` có → mức = buff × số bé trong vòng (gồm mình, không pet, trần `maxAllies`) chốt lúc ném; vòng `blessRadius` quanh bé được chọn (self_zone: chính vùng). Vắng = như cũ.
+    let mul = 1;
+    if (num(s, 'perAlly') > 0) {
+      const ctr = pick === 'self_zone' ? h : to[0];
+      if (!ctr) return;
+      const ring = num(s, 'blessRadius') > 0 ? w.heroes.filter((o) => live(o) && Math.hypot(o.pos.x - ctr.pos.x, o.pos.y - ctr.pos.y) <= num(s, 'blessRadius')) : to;
+      mul = Math.min(ring.length, num(s, 'maxAllies', 5));
+      to = ring;
+    }
     for (const o of to) {
       for (const [kind, key] of [['damage', 'buffDamage'], ['speed', 'buffSpeed'], ['def', 'buffDef']] as const) {
-        const amt = num(s, key);
+        const amt = num(s, key) * mul;
         if (amt > 0) o.addAlchBuff(src, kind, amt, until, w.time);
       }
     }
