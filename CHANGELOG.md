@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa (Dược Sĩ, thử nghiệm): Dịch Bùng Phát dạng Vạc nổ tối đa 3 lần cho cả lần dùng chiêu (trước đây đám đông có thể nổ hàng chục lần).
 - Dược Sĩ (chưa mở): chùm bình buff dạng Ống Phun rộng góc toàn phần 60° (nửa góc 30°), số tạm (S97-15).
 - Vạc Bong Bóng Lớn dạng Vạc của Dược Sĩ (chưa mở) giờ đi theo bạn Dược Sĩ trong 6 giây thay vì đứng yên; các dạng khác và 4 nghề cũ không đổi (S97-15).
 - Chơi nhóm có Dược Sĩ (chưa mở): máy thấy vòng buff trên bạn và quái dính độc; phòng có Dược Sĩ mà có máy bản cũ thì không bắt đầu được, ghế hiện khoá 🔒 (S97-18, bước C11).

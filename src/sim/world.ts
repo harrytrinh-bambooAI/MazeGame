@@ -1941,7 +1941,7 @@ export class World {
     if (!atZoneCap) t.poisonUntil = Math.max(t.poisonUntil, now + p.ms);
     // Nổ khi đủ lớp (B4): 1 lần mỗi lần đủ lớp, lớp về 0; chuyền qua quái kề tối đa `chainMax` lần nổ mỗi lần cast, mỗi quái 1 lần. Boss không nổ.
     if (e && p.burstAt && p.burstRadius && t.poisonStacks >= p.burstAt) {
-      const ch = chain ?? { left: Math.max(1, p.chainMax ?? 1), done: new Set<number>(), spec: p };
+      const ch = chain ?? p.chain ?? { left: Math.max(1, p.chainMax ?? 1), done: new Set<number>(), spec: p };
       if (ch.left > 0 && !ch.done.has(e.uid)) {
         ch.left--;
         ch.done.add(e.uid);

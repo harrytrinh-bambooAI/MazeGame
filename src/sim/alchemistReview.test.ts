@@ -1,0 +1,90 @@
+// K-251231-707: sửa soát của Ben (REVIEW-DUOC-SI-C3C11 v1.00) — P1 trần nổ cả lần dùng, P5 thưởng hệ lên boss ở vùng, P6 đòn nổ / nổ lan giữ hệ.
+import { describe, expect, it } from 'vitest';
+import { getContent } from '@/content';
+import { kitCombat, kitSkillsFor, kitSlotFlag, type KitSkill } from '@/domain/character/classKit';
+import { characterStats } from '@/domain/items/equipment';
+import type { Enemy } from './enemy';
+import { parseAsciiLevel } from './level';
+import { NO_INPUT, type SimEvent } from './types';
+import { STEP_MS, World } from './world';
+
+const content = getContent();
+const NO = { ...NO_INPUT };
+const W = 25;
+const H = 13;
+const rows = (boss: boolean) => Array.from({ length: H }, (_, y) => (y === 0 || y === H - 1 ? '#'.repeat(W) : '#' + Array.from({ length: W - 2 }, (_, x) => (y === 6 && x === 2 ? 'P' : boss && y === 10 && x === 18 ? 'G' : y === 2 && x >= 14 && x < 22 ? 'W' : '.')).join('') + '#'));
+const ALL = () => [...content.classKit.skills, ...content.classKit.weaponSkills];
+
+function mk(level = 50, boss = false) {
+  const stats = characterStats(content, { classId: 'alchemist', level, equipment: {}, flags: {}, classKit: true }, new Map());
+  const w = new World(parseAsciiLevel('t', 'forest', 1, rows(boss)), content, { seed: 'rv', heroStats: { ...stats, mana: 9999, hp: 99999 }, classKit: true, elements: true, heroKit: kitCombat(content, 'alchemist', level) });
+  w.step(NO);
+  w.drainEvents();
+  w.hero.mana = 9999;
+  w.hero.hp = w.hero.maxHp;
+  w.hero.critRate = 0;
+  w.enemies.forEach((e, i) => park(w, e, 1100, (i - 4) * 36));
+  return w;
+}
+function park(w: World, e: Enemy, dx: number, dy: number) {
+  e.hp = e.maxHp = 1e9;
+  e.defense = 0;
+  e.cooldownUntil = 1e9;
+  e.freezeUntil = 1e9;
+  e.pos = { x: w.hero.pos.x + dx, y: w.hero.pos.y + dy };
+  e.prev = { ...e.pos };
+  e.home = { ...e.pos };
+}
+function cast(w: World, id: string) {
+  const sk = ALL().find((s) => s.id === id)! as KitSkill & { weapon?: string };
+  w.hero.weapon = (sk.weapon ?? 'flask') as typeof w.hero.weapon;
+  w.hero.skills = { K: kitSkillsFor(content, 'alchemist', sk.level, { [kitSlotFlag(1, sk.counterpart ?? sk.id)]: true }, sk.weapon).K! };
+  w.hero.setFacing(1, 0);
+}
+function run(w: World, ms: number): SimEvent[] {
+  const out: SimEvent[] = [];
+  for (let i = 0; i < Math.ceil(ms / STEP_MS); i++) {
+    w.step(i === 0 ? { ...NO, skill: 'K' } : NO);
+    out.push(...w.drainEvents());
+  }
+  return out;
+}
+
+describe('P1 · Dịch Bùng Phát: tối đa 3 lần nổ cho CẢ lần dùng (AC-097-7-10)', () => {
+  const primed = (id: string) => {
+    const w = mk();
+    cast(w, id);
+    const foes = Array.from({ length: 10 }, (_, i) => w.spawnEnemy('moss_wolf', 3 + i, 3));
+    foes.forEach((e, i) => {
+      park(w, e, 140 + (i % 5) * 22, (Math.floor(i / 5) - 0.5) * 30);
+      e.poisonStacks = 4;
+      e.poisonUntil = w.time + 60_000;
+      e.poisonNextAt = w.time + 60_000;
+    });
+    return w;
+  };
+  const bursts = (ev: SimEvent[]) => ev.filter((e) => e.type === 'strike' && e.radius === 192).length;
+
+  it('dạng b (Vạc), 10 quái sẵn 4 lớp → đúng 3 lần nổ', () => {
+    expect(bursts(run(primed('kit_alchemist_doc_50_cauldron'), 8000))).toBe(3);
+  });
+  it.each(['kit_alchemist_doc_50', 'kit_alchemist_doc_50_bubbler'])('%s: cũng không quá 3 lần nổ một lần dùng', (id) => {
+    const n = bursts(run(primed(id), 8000));
+    expect(n).toBeGreaterThan(0);
+    expect(n).toBeLessThanOrEqual(3);
+  });
+  it('lần dùng kế có chuỗi mới (không dùng chung giữa hai lần dùng)', () => {
+    const w = primed('kit_alchemist_doc_50_cauldron');
+    expect(bursts(run(w, 8000))).toBe(3);
+    w.hero.cooldownUntil = { K: 0, L: 0, SPACE: 0 };
+    w.hero.mana = 9999;
+    for (const e of w.enemies) if (e.pos.x < w.hero.pos.x + 600) Object.assign(e, { poisonStacks: 4, poisonUntil: w.time + 60_000, poisonNextAt: w.time + 60_000 });
+    expect(bursts(run(w, 8000))).toBe(3);
+  });
+  it('chainMax = 1 (Độc Tích Lớp): mỗi quái đủ 3 lớp đều nổ, không gộp (AC-097-7-6)', () => {
+    const w = primed('kit_alchemist_doc_30_cauldron');
+    for (const e of w.enemies) if (e.poisonStacks) e.poisonStacks = 1;
+    const n = run(w, 8000).filter((e) => e.type === 'strike' && e.radius === 96).length;
+    expect(n).toBeGreaterThan(3);
+  });
+});
