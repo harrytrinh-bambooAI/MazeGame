@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: chốt hai điểm của Giáp Cỗ Máy 0.9.7: quái tinh anh ít máu vẫn bị cỗ máy trừ ít nhất 1 mỗi giây (không còn miễn nhiễm và choáng liên tục); phần công hạ boss chia tổng đúng 100 %, bé nào có đánh trúng thì được ít nhất 1 % (K-251231-703).
 - Tài liệu: sửa yêu cầu (bản 1.05) và bảng số (bản 1.04) nghề Dược Sĩ (K-251231-700): góc chùm bong bóng ghi theo góc toàn phần (chùm buff 60, tức lệch mỗi bên 30 độ), nói rõ cách đo vạc đặt lệch nhịp và đo Vạc Độc đến khi độc hết.
 - Tài liệu: soát độc lập Giáp Cỗ Máy bước C0..C2 (K-251231-693): "dấu vân tay" bản 0.9.6 là thật (chụp lại khớp từng byte), khi chưa bật Giáp bé chơi y như cũ; còn 2 việc cần làm trước khi bật: tinh anh máu rất thấp có thể miễn cỗ máy (chờ PO), và gom một chỗ điều kiện "đòn bị chặn".
 - Tài liệu: sửa yêu cầu nghề Dược Sĩ (bản 1.04, K-251231-688): vạc độc đếm nhịp riêng từ lúc đặt, Vạc Độc ghi 2,2 ± 0,1, Vạc Bong Bóng Lớn thêm lớp mỗi 950 / 1150 ms (tổng 8,9 / 7,4 / 7,4), Phước Hồng so đúng công thức hồi mỗi nhịp (bỏ dung sai 5 máu), phòng 2 Dược Sĩ kiểm sau commit C11; ghi các test case của Tiara bị kéo theo.
