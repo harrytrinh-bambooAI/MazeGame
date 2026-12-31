@@ -486,7 +486,7 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
         {page && !showSheet && (
           <>
             <div class="bag-grid" data-testid="bag-list">
-              {page.items.length === 0 && <p><Icon atlas="icons_items" frame="armor" size={28} /> Trống</p>}
+              {page.items.length === 0 && <p class="bag-empty" data-testid="bag-empty"><Icon atlas="icons_ui" frame={GROUP_FRAME[group] ?? 'bag_gear'} size={64} /> Trống</p>}
               {page.items.map((it) => {
                 const r = app.content.rarityById.get(it.rarity)!;
                 const dim = !!filter.slot && it.slot !== filter.slot;
@@ -1084,7 +1084,9 @@ function ShopTab({ app }: { app: App }) {
         {(!land || sub === 'pins') && <>
         {!land && <h3>Kệ ghim ({shop.pins.length}/{app.content.shop.maxPins}) — giữ nguyên giá, không hết hạn</h3>}
         <div class="item-list shop-grid">
-          {shop.pins.length === 0 && <p class="muted small">{land ? '📌 Chưa ghim món nào' : 'Ghim món muốn tích góp để không mất khi quầy đổi hàng.'}</p>}
+          {shop.pins.length === 0 && (land
+            ? <p class="muted pin-empty" data-testid="pin-empty"><Icon atlas="icons_ui" frame="npc_shop" size={64} /> Chưa ghim</p>
+            : <p class="muted small">Ghim món muốn tích góp để không mất khi quầy đổi hàng.</p>)}
           {shop.pins.map((o) => {
             const sp = savingProgress(c.gold, o.price);
             return (

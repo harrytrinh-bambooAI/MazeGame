@@ -44,6 +44,9 @@
 .bag-item .lk { position: absolute; right: 2px; bottom: 2px; font-size: 11px }
 .bag-grid > p { grid-column: 1 / -1; margin: 0; color: var(--muted); display: flex; align-items: center; gap: 6px }
 .bag-grid > .btn { grid-column: 1 / -1 }
+/* S98-23: Balo / kệ ghim trống (điện thoại): hình lớn + chữ ngắn thay cho dòng chữ trơ. */
+.bag-grid > p.bag-empty { grid-row: span 3; flex-direction: column; justify-content: center; border: 2px dashed var(--line); border-radius: 16px }
+.item-list > p.pin-empty { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; margin: 0; padding: 16px; border: 2px dashed var(--line); border-radius: 16px }
 .bag-tools { display: flex; gap: 6px; flex: none; align-items: center }
 .bag-tools .chip { height: 44px; min-width: 44px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; border-radius: 22px }
 .bag-tools .chip .x { color: var(--muted); font-weight: 800 }
