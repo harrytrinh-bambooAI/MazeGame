@@ -1042,21 +1042,31 @@ export class App {
     return type === 'vision' || type === 'speed' || type === 'shield';
   }
 
+  /** K-796: món đang dùng dở (chờ chủ phòng / chờ lệnh trừ) — bấm lại cùng món thì bỏ qua, không mất 2 món. */
+  private busyItems?: Set<string>;
+
   /** US-VIS-05: dùng vật phẩm có hiệu ứng mê cung từ balo — trừ 1 món rồi báo MazeScene áp hiệu ứng. */
   async useInMaze(consumableId: string): Promise<boolean> {
-    const type = (this.content.consumables.get(consumableId)?.effect as { type?: string } | undefined)?.type;
-    if (type === 'speed' || type === 'shield') {
-      const ok = await this.useProbe?.(type);
-      if (!ok) {
-        // K-796: null = đang chờ chủ phòng (hoặc đã rời ván) → im lặng.
-        if (ok !== null) this.toast(type === 'speed' ? '👟 Chưa nhanh thêm được, để dành nhé.' : '🛡️ Chưa cần thêm khiên, để dành nhé.', 'info');
-        return false;
+    const busy = (this.busyItems ??= new Set());
+    if (busy.has(consumableId)) return false;
+    busy.add(consumableId);
+    try {
+      const type = (this.content.consumables.get(consumableId)?.effect as { type?: string } | undefined)?.type;
+      if (type === 'speed' || type === 'shield') {
+        const ok = await this.useProbe?.(type);
+        if (!ok) {
+          // K-796: null = đang chờ chủ phòng (hoặc đã rời ván) → im lặng.
+          if (ok !== null) this.toast(type === 'speed' ? '👟 Chưa nhanh thêm được, để dành nhé.' : '🛡️ Chưa cần thêm khiên, để dành nhé.', 'info');
+          return false;
+        }
       }
+      const r = await this.cmd<{ effect: AppEvents['consumableUsed']['effect']; left: number }>('inventory.useConsumable', { consumableId });
+      if (!r) return false;
+      this.bus.emit('consumableUsed', { consumableId, effect: r.effect });
+      return true;
+    } finally {
+      busy.delete(consumableId);
     }
-    const r = await this.cmd<{ effect: AppEvents['consumableUsed']['effect']; left: number }>('inventory.useConsumable', { consumableId });
-    if (!r) return false;
-    this.bus.emit('consumableUsed', { consumableId, effect: r.effect });
-    return true;
   }
 
   closeBag() {

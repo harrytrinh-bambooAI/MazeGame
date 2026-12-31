@@ -514,11 +514,16 @@ export class Render3dRun {
     }
   }
 
+  /** K-796: như MazeScene (HOTFIX-0421) — đang trừ bình thì không nhận lệnh uống thứ hai. */
+  private drinking = false;
   private async drinkPotion() {
     const h = this.world.hero;
-    if (this.paused || h.state === 'down') return;
+    if (this.paused || h.state === 'down' || this.drinking) return;
     if (h.hp >= h.maxHp) return this.hud.toast('Máu đang đầy.');
-    const r = await this.app.cmd<{ effect: { type: string; amount: number }; left: number }>('inventory.useConsumable', { consumableId: 'hp_potion' });
+    this.drinking = true;
+    const r = await this.app
+      .cmd<{ effect: { type: string; amount: number }; left: number }>('inventory.useConsumable', { consumableId: 'hp_potion' })
+      .finally(() => (this.drinking = false));
     if (!r) return;
     const heal = Math.round(h.maxHp * r.effect.amount);
     h.hp = Math.min(h.maxHp, h.hp + heal);
