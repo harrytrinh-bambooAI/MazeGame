@@ -1048,8 +1048,11 @@ export class App {
   /** Vật phẩm dùng được ngay trong balo khi đang ở mê cung (hiệu ứng mê cung: đèn lồng). Bình máu dùng nút 🧪 riêng. */
   canUseInMaze(consumableId: string): boolean {
     const type = (this.content.consumables.get(consumableId)?.effect as { type?: string } | undefined)?.type;
-    return type === 'vision' || type === 'speed' || type === 'shield';
+    return (type === 'vision' && !this.noVision) || type === 'speed' || type === 'shield';
   }
+
+  /** PD-711: bản 3D không vẽ tác dụng đèn lồng (installRender3d bật cờ) → không hiện «Dùng», không trừ món. */
+  noVision?: boolean;
 
   /** K-796: món đang dùng dở (chờ chủ phòng / chờ lệnh trừ) — bấm lại cùng món thì bỏ qua, không mất 2 món. */
   private busyItems?: Set<string>;
@@ -1061,6 +1064,7 @@ export class App {
     busy.add(consumableId);
     try {
       const type = (this.content.consumables.get(consumableId)?.effect as { type?: string } | undefined)?.type;
+      if (type === 'vision' && this.noVision) return false;
       if (type === 'speed' || type === 'shield') {
         const ok = await this.useProbe?.(type);
         if (!ok) {

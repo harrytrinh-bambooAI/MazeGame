@@ -570,6 +570,11 @@ export class World {
     return { ...cfg, speed: this.partyN > 1 ? 1 : cfg.speed, ...(this.partyN > 1 ? { hp: cfg.hp * (content.combat.liveRules.partyCreepMul[this.partyN - 2] ?? 1), minHits: cfg.minHits * (content.combat.liveRules.partyCreepMul[this.partyN - 2] ?? 1) } : {}), heroHit: Math.max(...this.heroes.map((h) => Math.round(h.atk * h.basicMul))), heroHp: this.heroes[0]!.maxHp, heroDef: this.heroes[0]!.def, heavyIds: content.combat.liveRules.heavyEnemies, heavyMul: content.combat.liveRules.heavyMul, eliteVsCreep: content.combat.liveRules.eliteVsCreep, teleMs: content.combat.liveRules.telegraphMs };
   }
 
+  /** K-739: chủ phòng mới (World dựng từ phản chiếu chỉ có phần cơ bản) tính lại sàn quái sau khi đã gán đủ kit + chỉ số cho anh hùng. */
+  rebuildCreep() {
+    if (this.creepBase) this.creep = this.buildCreep(this.creepBase);
+  }
+
   /**
    * Chỗ xuất phát của chỗ i ≥ 1: lệch nhẹ khỏi điểm sinh, ô trống đầu tiên (xác định); không có thì đứng chồng lên chỗ 0.
    * Làng chung cờ `party6` (K-367): chỗ 3..5 sang ô kề trống đầu tiên chưa có chỗ nào đứng; chỗ 0..2 giữ nguyên (giống từng bit).
