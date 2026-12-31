@@ -33,6 +33,8 @@ import { compactEvents, NetEncoder, type NetBase, type NetSnap } from './netSnap
 import { clockAt, DAY_NIGHT, FOG_MIN_SIGHT, NIGHT_LIGHT_BOOST, Vision, type ClockState, type DayNightConfig } from './vision';
 
 export const STEP_MS = 1000 / 60;
+/** Sai số cho phép khi so hai mốc thời gian cộng dồn bằng số thực (BUG-K720-04). */
+const TIME_EPS = 1e-6;
 
 /** Vật thể nhiệm vụ nhấn E tương tác được. */
 const INTERACTIVE_QUEST: ReadonlySet<string> = new Set(['light', 'cage', 'clue', 'beacon', 'rotor', 'node', 'spawner', 'anchor']);
@@ -1934,7 +1936,7 @@ export class World {
     if (!h) return;
     const now = this.time;
     const cap = Math.min(POISON_MAX_STACKS, p.max ?? POISON_MAX_STACKS);
-    if (t.poisonUntil <= now) {
+    if (t.poisonStacks <= 0 || t.poisonUntil < now - TIME_EPS) { // đúng khung hết hạn vẫn còn: nhịp cuối chưa chạy
       t.poisonStacks = 0;
       t.poisonDmg = 0;
       t.poisonNextAt = now + POISON_TICK_MS;
@@ -1972,7 +1974,7 @@ export class World {
     let any = false;
     const tick = (t: PoisonFields, e: Enemy | null): boolean => {
       if (t.poisonStacks <= 0) return false;
-      while (t.poisonNextAt <= now && t.poisonNextAt <= t.poisonUntil) {
+      while (t.poisonNextAt <= now + TIME_EPS && t.poisonNextAt <= t.poisonUntil + TIME_EPS) {
         t.poisonNextAt += POISON_TICK_MS;
         if (e) {
           if (!e.alive) break;
@@ -1986,7 +1988,7 @@ export class World {
         }
       }
       const dead = e ? !e.alive : !this.boss?.alive;
-      if (dead || (now >= t.poisonUntil && t.poisonNextAt > t.poisonUntil)) {
+      if (dead || (now >= t.poisonUntil - TIME_EPS && t.poisonNextAt > t.poisonUntil + TIME_EPS)) {
         t.poisonStacks = 0;
         t.poisonDmg = 0;
         t.poisonUntil = 0;
