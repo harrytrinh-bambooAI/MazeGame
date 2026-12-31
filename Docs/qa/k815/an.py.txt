@@ -1,0 +1,13 @@
+import json,glob,os,statistics as st
+T='/Users/harry/.claude/jobs/51cfd598/tmp/'
+med=st.median
+def load(path):
+    return [json.loads(l) for l in open(path) if l.strip()]
+old=[r for r in load(T+'ti815d/Docs/qa/k776/sim-runs.jsonl')]
+new=[json.load(open(f)) for f in sorted(glob.glob(T+'ti815-tmp/res/*.json'))]
+ALC=['flask','cauldron','bubbler']; REG=['forest','crystal_mine','mist_swamp','gear_citadel','sun_moon_castle']
+VN={'forest':'Rừng','crystal_mine':'Mỏ','mist_swamp':'Đầm','gear_citadel':'Thành','sun_moon_castle':'Nhật Nguyệt','flask':'Bình Ném','cauldron':'Vạc Thuốc','bubbler':'Ống Phun','dagger':'Song Đao','shuriken':'Phi Tiêu','claw':'Móng Vuốt','mage':'Pháp sư','ranger':'Xạ thủ'}
+S=lambda r:int(r['seed'][1:])
+def sel(rs,who=None,reg=None,seeds=(1,2,3)):
+    return [r for r in rs if (who is None or r['who'] in who) and (reg is None or r['region']==reg) and S(r) in seeds]
+sh=lambda r:100*(r['by']['skill']+r['by']['poison'])/r['dealt']

@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- K-251231-815: đo lại cân bằng hai nghề ẩn trên 0.9.8: Dược Sĩ đã đỡ yếu nhiều, chỉ còn Vạc Thuốc qua màn chậm; Sát Thủ ở Rừng không còn bị hạ nhưng Phi Tiêu đang mạnh hơn Pháp sư.
 
 - Đã kiểm lượt chơi chung cuối của 0.9.7 (24 ca + Dược Sĩ, Giáp Cỗ Máy): không thấy lỗi chặn phát hành.
 - Tài liệu kiểm thử 0.9.8: cập nhật ca kiểm màn bản đồ to theo yêu cầu mới, thêm ca kiểm đồng bộ bản lưu và chiêu nhập môn cấp 3 (chưa chạy) (K-251231-807).

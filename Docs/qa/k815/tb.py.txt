@@ -1,0 +1,38 @@
+exec(open('/Users/harry/.claude/jobs/51cfd598/tmp/ti815-tmp/an.py').read())
+W=ALC; ALL6=(1,2,3,4,5,6)
+T_=lambda rs:med([x['t'] for x in rs])/1000
+D=lambda rs:med([x['dps'] for x in rs])
+pc=lambda a,b:100*(a/b-1)
+dn=lambda rs:[len(x['downs']) for x in sorted(rs,key=S)]
+ctl=T_(sel(old,['mage','ranger'])); mg=D(sel(old,['mage']))
+alc=sel(new,W); assert len(alc)==45
+o=sel(old,W)
+print('GLOBAL ctl',ctl,'mage',mg)
+for w in [None]+W:
+    ww=[w] if w else W
+    for nm,rs in (('old',sel(old,ww)),('new',sel(new,ww))):
+        print('G',w or 'ALL',nm,len(rs),f"t={T_(rs):.1f} {pc(T_(rs),ctl):+.1f}% dps={D(rs):.1f} {100*D(rs)/mg:.1f}% downs={sum(dn(rs))} maxd={max(dn(rs))} skillmax={max(map(sh,rs)):.0f} skill={100*sum(x['by']['skill']+x['by']['poison'] for x in rs)/sum(x['dealt'] for x in rs):.0f}")
+print('CELLS')
+for g in REG:
+    c=T_(sel(old,['mage','ranger'],g)); m=D(sel(old,['mage'],g)); lim=4 if g=='sun_moon_castle' else 3
+    for w in W:
+        a=sel(new,[w],g,ALL6); b=sel(new,[w],g); ob=sel(old,[w],g); oa=sel(old,[w],g,ALL6)
+        n5=med(dn(b)); n5_6=med(dn(a)); ok=max(dn(a))<=6 and n5<=lim
+        print(f"| {VN[g]} | {VN[w]} | {T_(ob):.0f} → {T_(b):.0f} | {pc(T_(ob),c):+.0f} % → {pc(T_(b),c):+.0f} % | {' · '.join(map(str,dn(ob)))} → {' · '.join(map(str,dn(b)))}"+(f" ({' · '.join(map(str,dn(a)[3:]))})" if len(a)>3 else '')+f" | {n5:g} | {100*D(ob)/m:.0f} % → {100*D(b)/m:.0f} % | {max(map(sh,b)):.0f} % | {'Đạt' if ok else 'Không'} |")
+print('ASSASSIN')
+F='forest'
+c=T_(sel(old,['mage','ranger'],F,ALL6)); m=D(sel(old,['mage'],F,ALL6))
+k=[json.load(open(f)) for f in glob.glob(T+'ti815d/Docs/qa/k634/raw/forest*.json')]
+nz=[json.load(open(f)) for f in glob.glob(T+'ti815-tmp/res0/res/*.json')]
+print('ctl',c,'mage',m,len(sel(old,['mage','ranger'],F,ALL6)), 'ctl s1-3',T_(sel(old,['mage','ranger'],F)))
+asn=['dagger','shuriken','claw']
+for w in [None]+asn:
+    ww=[w] if w else asn
+    for nm,rs in (('nointro',[r for r in nz if r['who'] in ww]),('new',sel(new,ww,F,ALL6))):
+        print('A',w or 'ALL',nm,len(rs),f"t={T_(rs):.0f} {pc(T_(rs),c):+.0f}% dps={D(rs):.1f} {100*D(rs)/m:.0f}% downs={dn(rs) if w else sum(dn(rs))} total={sum(dn(rs))} max={max(dn(rs))} med={med(dn(rs))} skillmax={max(map(sh,rs)):.0f} casts={sum(r['casts'] for r in rs)} s13t={T_([r for r in rs if S(r)<4]):.0f} s13med={med(dn([r for r in rs if S(r)<4]))}")
+for f in glob.glob(T+'ti815d/Docs/qa/k634/raw/forest*.json'):
+    r=json.load(open(f)); print('K634',r['c']['id'],round(r['t']/1000),len(r['downs']), round(r['dealt']/r['t']*1000,1))
+print('DETAIL')
+for r in sorted(new,key=lambda r:(r['who'],REG.index(r['region']),S(r))):
+    if r['who'] in asn or r['who']=='cauldron' or r['region']=='forest':
+        print(r['region'],r['who'],r['seed'],round(r['t']/1000),len(r['downs']),round(r['dps']),r['why'],r['nearTiles'],r['around3'],[(d['in2'],d['in5'],d['mana']) for d in r['downs']], f"{r['kills']}/{r['alive0']}",r['potions'],r['lowManaPct'])
