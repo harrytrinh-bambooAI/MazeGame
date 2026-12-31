@@ -1,0 +1,84 @@
+{
+ "c": {
+  "id": "forest-L5-s3-assassin-shuriken",
+  "level": "gen:forest:s3",
+  "cls": "assassin",
+  "seed": "s3",
+  "mode": "kidlos",
+  "charLevel": 5,
+  "rarity": "uncommon",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10,
+  "weapon": "shuriken"
+ },
+ "downs": [
+  {
+   "t": 17933,
+   "tx": 2,
+   "ty": 8,
+   "near": 1.9
+  }
+ ],
+ "potions": -1,
+ "kills": 16,
+ "done": true,
+ "why": "cleared",
+ "t0": 2783.3333333333303,
+ "hp": 271,
+ "atk": 52,
+ "def": 23,
+ "enemyLv": 5,
+ "pot0": 3,
+ "dealt": 7047,
+ "taken": 540,
+ "casts": 0,
+ "attacks": 79,
+ "dealtBasic": 7047,
+ "dealtSkill": 0,
+ "hits": 180,
+ "crits": 31,
+ "backstabs": 10,
+ "bsDmg": 959,
+ "skillIds": {},
+ "weapon": "shuriken",
+ "castBy": {},
+ "heroSpeed": 224.88599999999997,
+ "alive0": 16,
+ "killT": [
+  2733,
+  3567,
+  8367,
+  10633,
+  11783,
+  16583,
+  28317,
+  29167,
+  39800,
+  41117,
+  48517,
+  49433
+ ],
+ "t": 76433,
+ "setup": {
+  "ref": {
+   "hp": 271,
+   "mana": 105,
+   "atk": 52,
+   "def": 23,
+   "speed": 225
+  },
+  "act": {
+   "hp": 331,
+   "mana": 105,
+   "atk": 43,
+   "def": 24,
+   "speed": 227.92499999999998
+  },
+  "wdelta": 3,
+  "equipped": 10,
+  "slots": 9,
+  "afterTopup": null
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "c": {
+  "id": "crystal_mine-L11-s2-assassin-shuriken",
+  "level": "gen:crystal_mine:s2",
+  "cls": "assassin",
+  "seed": "s2",
+  "mode": "kidlos",
+  "charLevel": 11,
+  "rarity": "rare",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10,
+  "weapon": "shuriken"
+ },
+ "downs": [],
+ "potions": -2,
+ "kills": 31,
+ "done": true,
+ "why": "exit",
+ "t0": 2499.9999999999995,
+ "hp": 558,
+ "atk": 100,
+ "def": 44,
+ "enemyLv": 11,
+ "pot0": 3,
+ "dealt": 21302,
+ "taken": 935,
+ "casts": 14,
+ "attacks": 140,
+ "dealtBasic": 20615,
+ "dealtSkill": 687,
+ "hits": 291,
+ "crits": 52,
+ "backstabs": 22,
+ "bsDmg": 3690,
+ "skillIds": {
+  "K": "kit_assassin_am_10_shuriken",
+  "L": "kit_assassin_gio_10_shuriken"
+ },
+ "weapon": "shuriken",
+ "castBy": {
+  "kit_assassin_am_10_shuriken": 14
+ },
+ "heroSpeed": 231.42,
+ "alive0": 35,
+ "killT": [
+  1667,
+  3833,
+  4633,
+  11383,
+  12117,
+  19283,
+  20800,
+  23500,
+  25967,
+  28767,
+  30467,
+  31633
+ ],
+ "t": 178000,
+ "setup": {
+  "ref": {
+   "hp": 558,
+   "mana": 168,
+   "atk": 100,
+   "def": 44,
+   "speed": 231.3
+  },
+  "act": {
+   "hp": 519,
+   "mana": 211,
+   "atk": 84,
+   "def": 59,
+   "speed": 228.37499999999997
+  },
+  "wdelta": 6,
+  "equipped": 10,
+  "slots": 9,
+  "afterTopup": null
+ }
+}

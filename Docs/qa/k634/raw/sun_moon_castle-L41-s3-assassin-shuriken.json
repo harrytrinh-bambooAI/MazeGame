@@ -1,0 +1,83 @@
+{
+ "c": {
+  "id": "sun_moon_castle-L41-s3-assassin-shuriken",
+  "level": "gen:sun_moon_castle:s3",
+  "cls": "assassin",
+  "seed": "s3",
+  "mode": "kidlos",
+  "charLevel": 41,
+  "rarity": "legendary",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10,
+  "weapon": "shuriken"
+ },
+ "downs": [],
+ "potions": -3,
+ "kills": 103,
+ "done": true,
+ "why": "exit",
+ "t0": 2433.3333333333335,
+ "hp": 2005,
+ "atk": 324,
+ "def": 161,
+ "enemyLv": 41,
+ "pot0": 3,
+ "dealt": 118868,
+ "taken": 3451,
+ "casts": 25,
+ "attacks": 356,
+ "dealtBasic": 118142,
+ "dealtSkill": 726,
+ "hits": 600,
+ "crits": 166,
+ "backstabs": 115,
+ "bsDmg": 44683,
+ "skillIds": {
+  "K": "kit_assassin_am_40_shuriken",
+  "L": "kit_assassin_gio_40_shuriken",
+  "SPACE": "kit_assassin_am_30_shuriken"
+ },
+ "weapon": "shuriken",
+ "castBy": {
+  "kit_assassin_am_40_shuriken": 25
+ },
+ "heroSpeed": 249.168,
+ "alive0": 114,
+ "killT": [
+  5883,
+  9517,
+  9917,
+  11917,
+  15450,
+  16300,
+  22067,
+  23250,
+  25300,
+  37267,
+  38000,
+  38617
+ ],
+ "t": 418667,
+ "setup": {
+  "ref": {
+   "hp": 2005,
+   "mana": 641,
+   "atk": 324,
+   "def": 161,
+   "speed": 248.40000000000003
+  },
+  "act": {
+   "hp": 1782,
+   "mana": 680,
+   "atk": 303,
+   "def": 206,
+   "speed": 241.65
+  },
+  "wdelta": 20,
+  "equipped": 10,
+  "slots": 9,
+  "afterTopup": null
+ }
+}

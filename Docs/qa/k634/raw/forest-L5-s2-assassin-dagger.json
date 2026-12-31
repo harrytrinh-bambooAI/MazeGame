@@ -1,0 +1,89 @@
+{
+ "c": {
+  "id": "forest-L5-s2-assassin-dagger",
+  "level": "gen:forest:s2",
+  "cls": "assassin",
+  "seed": "s2",
+  "mode": "kidlos",
+  "charLevel": 5,
+  "rarity": "uncommon",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10,
+  "weapon": "dagger"
+ },
+ "downs": [
+  {
+   "t": 28917,
+   "tx": 21,
+   "ty": 6,
+   "near": 2.3
+  },
+  {
+   "t": 69400,
+   "tx": 11,
+   "ty": 7,
+   "near": 1.7
+  }
+ ],
+ "potions": 0,
+ "kills": 14,
+ "done": true,
+ "why": "exit",
+ "t0": 2166.6666666666692,
+ "hp": 271,
+ "atk": 49,
+ "def": 23,
+ "enemyLv": 5,
+ "pot0": 3,
+ "dealt": 5621,
+ "taken": 835,
+ "casts": 0,
+ "attacks": 160,
+ "dealtBasic": 5621,
+ "dealtSkill": 0,
+ "hits": 140,
+ "crits": 24,
+ "backstabs": 5,
+ "bsDmg": 499,
+ "skillIds": {},
+ "weapon": "dagger",
+ "castBy": {},
+ "heroSpeed": 224.69400000000002,
+ "alive0": 15,
+ "killT": [
+  1633,
+  11400,
+  16150,
+  16517,
+  39183,
+  44583,
+  50783,
+  53233,
+  84800,
+  87450,
+  89650,
+  98300
+ ],
+ "t": 135333,
+ "setup": {
+  "ref": {
+   "hp": 271,
+   "mana": 105,
+   "atk": 49,
+   "def": 23,
+   "speed": 225
+  },
+  "act": {
+   "hp": 283,
+   "mana": 109,
+   "atk": 42,
+   "def": 27,
+   "speed": 230.85
+  },
+  "equipped": 9,
+  "slots": 9,
+  "afterTopup": null
+ }
+}

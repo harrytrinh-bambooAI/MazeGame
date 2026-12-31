@@ -1,0 +1,83 @@
+{
+ "c": {
+  "id": "mist_swamp-L21-s2-assassin-shuriken",
+  "level": "gen:mist_swamp:s2",
+  "cls": "assassin",
+  "seed": "s2",
+  "mode": "kidlos",
+  "charLevel": 21,
+  "rarity": "legendary",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10,
+  "weapon": "shuriken"
+ },
+ "downs": [],
+ "potions": 0,
+ "kills": 17,
+ "done": true,
+ "why": "cleared",
+ "t0": 2366.6666666666674,
+ "hp": 1111,
+ "atk": 173,
+ "def": 86,
+ "enemyLv": 21,
+ "pot0": 3,
+ "dealt": 17117,
+ "taken": 996,
+ "casts": 10,
+ "attacks": 72,
+ "dealtBasic": 14457,
+ "dealtSkill": 2660,
+ "hits": 123,
+ "crits": 29,
+ "backstabs": 34,
+ "bsDmg": 8017,
+ "skillIds": {
+  "K": "kit_assassin_am_20_shuriken",
+  "L": "kit_assassin_gio_20_shuriken",
+  "SPACE": "kit_assassin_am_10_shuriken"
+ },
+ "weapon": "shuriken",
+ "castBy": {
+  "kit_assassin_am_20_shuriken": 10
+ },
+ "heroSpeed": 241.13699999999997,
+ "alive0": 17,
+ "killT": [
+  48567,
+  51817,
+  52000,
+  55367,
+  58133,
+  59550,
+  63850,
+  66283,
+  66300,
+  88867,
+  90333,
+  91467
+ ],
+ "t": 139550,
+ "setup": {
+  "ref": {
+   "hp": 1111,
+   "mana": 363,
+   "atk": 173,
+   "def": 86,
+   "speed": 241.20000000000002
+  },
+  "act": {
+   "hp": 979,
+   "mana": 355,
+   "atk": 176,
+   "def": 109,
+   "speed": 236.92499999999998
+  },
+  "wdelta": 7,
+  "equipped": 10,
+  "slots": 9,
+  "afterTopup": null
+ }
+}

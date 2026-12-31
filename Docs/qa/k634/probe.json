@@ -1,0 +1,1247 @@
+[
+ {
+  "lv": 11,
+  "c": "guardian",
+  "weapon": "sword",
+  "cfg": "front",
+  "keys": "K=kit_guardian_kim_10 L=kit_guardian_tho_10",
+  "basic": 293.3,
+  "basicCasts": 0,
+  "rotReal": 272.5,
+  "rotRealCasts": 5,
+  "rot3Real": 254.7,
+  "rot3RealCasts": 9
+ },
+ {
+  "lv": 11,
+  "c": "ranger",
+  "weapon": "bow",
+  "cfg": "front",
+  "keys": "K=kit_ranger_thucvat_10 L=kit_ranger_gio_10",
+  "basic": 279.9,
+  "basicCasts": 0,
+  "rotReal": 303,
+  "rotRealCasts": 8,
+  "rot3Real": 313.4,
+  "rot3RealCasts": 14
+ },
+ {
+  "lv": 11,
+  "c": "mage",
+  "weapon": "wand",
+  "cfg": "front",
+  "keys": "K=kit_mage_lua_10 L=kit_mage_bang_10 SPACE=kit_mage_set_10",
+  "basic": 362.5,
+  "basicCasts": 0,
+  "rotReal": 419.7,
+  "rotRealCasts": 9,
+  "rot3Real": 504,
+  "rot3RealCasts": 27
+ },
+ {
+  "lv": 11,
+  "c": "assassin",
+  "weapon": "dagger",
+  "cfg": "front",
+  "keys": "K=kit_assassin_am_10 L=kit_assassin_gio_10",
+  "basic": 631.7,
+  "basicCasts": 0,
+  "basicBs": 0,
+  "basicHits": 245,
+  "rotReal": 607.2,
+  "rotRealCasts": 5,
+  "rotRealBs": 4,
+  "rotRealHits": 228,
+  "rot3Real": 153.3,
+  "rot3RealCasts": 13,
+  "rot3RealBs": 1,
+  "rot3RealHits": 54,
+  "sk": {
+   "kit_assassin_am_10": {
+    "perCast": 0,
+    "perCastFixed": 0,
+    "dpsLoop": 0,
+    "casts": 5,
+    "bs": 0
+   },
+   "kit_assassin_gio_10": {
+    "perCast": 187.7,
+    "perCastFixed": 187.7,
+    "dpsLoop": 20.2,
+    "casts": 9,
+    "bs": 0
+   }
+  }
+ },
+ {
+  "lv": 11,
+  "c": "assassin",
+  "weapon": "dagger",
+  "cfg": "back",
+  "keys": "K=kit_assassin_am_10 L=kit_assassin_gio_10",
+  "basic": 949.6,
+  "basicCasts": 0,
+  "basicBs": 82,
+  "basicHits": 245,
+  "rotReal": 885.3,
+  "rotRealCasts": 5,
+  "rotRealBs": 76,
+  "rotRealHits": 228,
+  "rot3Real": 242.2,
+  "rot3RealCasts": 13,
+  "rot3RealBs": 20,
+  "rot3RealHits": 54,
+  "sk": {
+   "kit_assassin_am_10": {
+    "perCast": 0,
+    "perCastFixed": 0,
+    "dpsLoop": 0,
+    "casts": 5,
+    "bs": 0
+   },
+   "kit_assassin_gio_10": {
+    "perCast": 468.7,
+    "perCastFixed": 468.7,
+    "dpsLoop": 50.6,
+    "casts": 9,
+    "bs": 3
+   }
+  }
+ },
+ {
+  "lv": 11,
+  "c": "assassin",
+  "weapon": "shuriken",
+  "cfg": "front",
+  "keys": "K=kit_assassin_am_10_shuriken L=kit_assassin_gio_10_shuriken",
+  "basic": 413.8,
+  "basicCasts": 0,
+  "basicBs": 0,
+  "basicHits": 162,
+  "rotReal": 427.9,
+  "rotRealCasts": 5,
+  "rotRealBs": 4,
+  "rotRealHits": 160,
+  "rot3Real": 67,
+  "rot3RealCasts": 12,
+  "rot3RealBs": 0,
+  "rot3RealHits": 24,
+  "sk": {
+   "kit_assassin_am_10_shuriken": {
+    "perCast": 167.7,
+    "perCastFixed": 0,
+    "dpsLoop": 30.6,
+    "casts": 5,
+    "bs": 0
+   },
+   "kit_assassin_gio_10_shuriken": {
+    "perCast": 175.3,
+    "perCastFixed": 0,
+    "dpsLoop": 5.8,
+    "casts": 8,
+    "bs": 0
+   }
+  }
+ },
+ {
+  "lv": 11,
+  "c": "assassin",
+  "weapon": "shuriken",
+  "cfg": "back",
+  "keys": "K=kit_assassin_am_10_shuriken L=kit_assassin_gio_10_shuriken",
+  "basic": 413.8,
+  "basicCasts": 0,
+  "basicBs": 0,
+  "basicHits": 162,
+  "rotReal": 441.5,
+  "rotRealCasts": 5,
+  "rotRealBs": 8,
+  "rotRealHits": 160,
+  "rot3Real": 79.6,
+  "rot3RealCasts": 12,
+  "rot3RealBs": 3,
+  "rot3RealHits": 24,
+  "sk": {
+   "kit_assassin_am_10_shuriken": {
+    "perCast": 167.7,
+    "perCastFixed": 0,
+    "dpsLoop": 30.6,
+    "casts": 5,
+    "bs": 0
+   },
+   "kit_assassin_gio_10_shuriken": {
+    "perCast": 305,
+    "perCastFixed": 0,
+    "dpsLoop": 10.2,
+    "casts": 8,
+    "bs": 1
+   }
+  }
+ },
+ {
+  "lv": 11,
+  "c": "assassin",
+  "weapon": "claw",
+  "cfg": "front",
+  "keys": "K=kit_assassin_am_10_claw L=kit_assassin_gio_10_claw",
+  "basic": 276.7,
+  "basicCasts": 0,
+  "basicBs": 0,
+  "basicHits": 50,
+  "rotReal": 330.2,
+  "rotRealCasts": 4,
+  "rotRealBs": 4,
+  "rotRealHits": 52,
+  "rot3Real": 172.6,
+  "rot3RealCasts": 11,
+  "rot3RealBs": 1,
+  "rot3RealHits": 27,
+  "sk": {
+   "kit_assassin_am_10_claw": {
+    "perCast": 168,
+    "perCastFixed": 168,
+    "dpsLoop": 26.2,
+    "casts": 4,
+    "bs": 0
+   },
+   "kit_assassin_gio_10_claw": {
+    "perCast": 168,
+    "perCastFixed": 168,
+    "dpsLoop": 18.2,
+    "casts": 8,
+    "bs": 0
+   }
+  }
+ },
+ {
+  "lv": 11,
+  "c": "assassin",
+  "weapon": "claw",
+  "cfg": "back",
+  "keys": "K=kit_assassin_am_10_claw L=kit_assassin_gio_10_claw",
+  "basic": 587.5,
+  "basicCasts": 0,
+  "basicBs": 38,
+  "basicHits": 50,
+  "rotReal": 593.7,
+  "rotRealCasts": 4,
+  "rotRealBs": 36,
+  "rotRealHits": 52,
+  "rot3Real": 273.6,
+  "rot3RealCasts": 11,
+  "rot3RealBs": 13,
+  "rot3RealHits": 27,
+  "sk": {
+   "kit_assassin_am_10_claw": {
+    "perCast": 168,
+    "perCastFixed": 168,
+    "dpsLoop": 26.2,
+    "casts": 4,
+    "bs": 0
+   },
+   "kit_assassin_gio_10_claw": {
+    "perCast": 421.7,
+    "perCastFixed": 421.7,
+    "dpsLoop": 45.5,
+    "casts": 8,
+    "bs": 3
+   }
+  }
+ },
+ {
+  "lv": 21,
+  "c": "guardian",
+  "weapon": "sword",
+  "cfg": "front",
+  "keys": "K=kit_guardian_kim_20 L=kit_guardian_tho_20 SPACE=kit_guardian_kim_10",
+  "basic": 663.1,
+  "basicCasts": 0,
+  "rotReal": 168.9,
+  "rotRealCasts": 5,
+  "rot3Real": 166.9,
+  "rot3RealCasts": 15
+ },
+ {
+  "lv": 21,
+  "c": "ranger",
+  "weapon": "bow",
+  "cfg": "front",
+  "keys": "K=kit_ranger_thucvat_20 L=kit_ranger_gio_20 SPACE=kit_ranger_thucvat_10",
+  "basic": 531.7,
+  "basicCasts": 0,
+  "rotReal": 533.2,
+  "rotRealCasts": 5,
+  "rot3Real": 704.1,
+  "rot3RealCasts": 19
+ },
+ {
+  "lv": 21,
+  "c": "mage",
+  "weapon": "wand",
+  "cfg": "front",
+  "keys": "K=kit_mage_lua_20 L=kit_mage_bang_20 SPACE=kit_mage_set_20",
+  "basic": 711.7,
+  "basicCasts": 0,
+  "rotReal": 795.6,
+  "rotRealCasts": 8,
+  "rot3Real": 800.5,
+  "rot3RealCasts": 19
+ },
+ {
+  "lv": 21,
+  "c": "assassin",
+  "weapon": "dagger",
+  "cfg": "front",
+  "keys": "K=kit_assassin_am_20 L=kit_assassin_gio_20 SPACE=kit_assassin_am_10",
+  "basic": 1184.1,
+  "basicCasts": 0,
+  "basicBs": 0,
+  "basicHits": 245,
+  "rotReal": 931.1,
+  "rotRealCasts": 5,
+  "rotRealBs": 5,
+  "rotRealHits": 173,
+  "rot3Real": 23.6,
+  "rot3RealCasts": 3,
+  "rot3RealBs": 1,
+  "rot3RealHits": 2,
+  "sk": {
+   "kit_assassin_am_20": {
+    "perCast": 546,
+    "perCastFixed": 546,
+    "dpsLoop": 104.3,
+    "casts": 5,
+    "bs": 5
+   },
+   "kit_assassin_gio_20": {
+    "perCast": 165.3,
+    "perCastFixed": 165.3,
+    "dpsLoop": 10.9,
+    "casts": 6,
+    "bs": 0
+   }
+  }
+ },
+ {
+  "lv": 21,
+  "c": "assassin",
+  "weapon": "dagger",
+  "cfg": "back",
+  "keys": "K=kit_assassin_am_20 L=kit_assassin_gio_20 SPACE=kit_assassin_am_10",
+  "basic": 1777.2,
+  "basicCasts": 0,
+  "basicBs": 82,
+  "basicHits": 245,
+  "rotReal": 1737.3,
+  "rotRealCasts": 6,
+  "rotRealBs": 80,
+  "rotRealHits": 227,
+  "rot3Real": 314.5,
+  "rot3RealCasts": 6,
+  "rot3RealBs": 15,
+  "rot3RealHits": 37,
+  "sk": {
+   "kit_assassin_am_20": {
+    "perCast": 546,
+    "perCastFixed": 546,
+    "dpsLoop": 130.1,
+    "casts": 6,
+    "bs": 6
+   },
+   "kit_assassin_gio_20": {
+    "perCast": 414.3,
+    "perCastFixed": 414.3,
+    "dpsLoop": 27.2,
+    "casts": 6,
+    "bs": 2
+   }
+  }
+ },
+ {
+  "lv": 21,
+  "c": "assassin",
+  "weapon": "shuriken",
+  "cfg": "front",
+  "keys": "K=kit_assassin_am_20_shuriken L=kit_assassin_gio_20_shuriken SPACE=kit_assassin_am_10_shuriken",
+  "basic": 785.1,
+  "basicCasts": 0,
+  "basicBs": 0,
+  "basicHits": 162,
+  "rotReal": 785.1,
+  "rotRealCasts": 0,
+  "rotRealBs": 0,
+  "rotRealHits": 162,
+  "rot3Real": 785.1,
+  "rot3RealCasts": 0,
+  "rot3RealBs": 0,
+  "rot3RealHits": 162,
+  "sk": {
+   "kit_assassin_am_20_shuriken": {
+    "perCast": 0,
+    "perCastFixed": 0,
+    "dpsLoop": 0,
+    "casts": 0,
+    "bs": 0
+   },
+   "kit_assassin_gio_20_shuriken": {
+    "perCast": 182.3,
+    "perCastFixed": 0,
+    "dpsLoop": 6.1,
+    "casts": 6,
+    "bs": 0
+   }
+  }
+ },
+ {
+  "lv": 21,
+  "c": "assassin",
+  "weapon": "shuriken",
+  "cfg": "back",
+  "keys": "K=kit_assassin_am_20_shuriken L=kit_assassin_gio_20_shuriken SPACE=kit_assassin_am_10_shuriken",
+  "basic": 785.1,
+  "basicCasts": 0,
+  "basicBs": 0,
+  "basicHits": 162,
+  "rotReal": 785.1,
+  "rotRealCasts": 0,
+  "rotRealBs": 0,
+  "rotRealHits": 162,
+  "rot3Real": 785.1,
+  "rot3RealCasts": 0,
+  "rot3RealBs": 0,
+  "rot3RealHits": 162,
+  "sk": {
+   "kit_assassin_am_20_shuriken": {
+    "perCast": 0,
+    "perCastFixed": 0,
+    "dpsLoop": 0,
+    "casts": 0,
+    "bs": 0
+   },
+   "kit_assassin_gio_20_shuriken": {
+    "perCast": 182.3,
+    "perCastFixed": 0,
+    "dpsLoop": 6.1,
+    "casts": 6,
+    "bs": 0
+   }
+  }
+ },
+ {
+  "lv": 21,
+  "c": "assassin",
+  "weapon": "claw",
+  "cfg": "front",
+  "keys": "K=kit_assassin_am_20_claw L=kit_assassin_gio_20_claw SPACE=kit_assassin_am_10_claw",
+  "basic": 518.2,
+  "basicCasts": 0,
+  "basicBs": 0,
+  "basicHits": 50,
+  "rotReal": 537.4,
+  "rotRealCasts": 5,
+  "rotRealBs": 5,
+  "rotRealHits": 48,
+  "rot3Real": 164.3,
+  "rot3RealCasts": 3,
+  "rot3RealBs": 1,
+  "rot3RealHits": 15,
+  "sk": {
+   "kit_assassin_am_20_claw": {
+    "perCast": 464,
+    "perCastFixed": 464,
+    "dpsLoop": 88.6,
+    "casts": 5,
+    "bs": 5
+   },
+   "kit_assassin_gio_20_claw": {
+    "perCast": 198.3,
+    "perCastFixed": 198.3,
+    "dpsLoop": 13,
+    "casts": 5,
+    "bs": 0
+   }
+  }
+ },
+ {
+  "lv": 21,
+  "c": "assassin",
+  "weapon": "claw",
+  "cfg": "back",
+  "keys": "K=kit_assassin_am_20_claw L=kit_assassin_gio_20_claw SPACE=kit_assassin_am_10_claw",
+  "basic": 1105,
+  "basicCasts": 0,
+  "basicBs": 38,
+  "basicHits": 50,
+  "rotReal": 1123,
+  "rotRealCasts": 5,
+  "rotRealBs": 40,
+  "rotRealHits": 51,
+  "rot3Real": 378.3,
+  "rot3RealCasts": 6,
+  "rot3RealBs": 10,
+  "rot3RealHits": 23,
+  "sk": {
+   "kit_assassin_am_20_claw": {
+    "perCast": 464,
+    "perCastFixed": 464,
+    "dpsLoop": 88.6,
+    "casts": 5,
+    "bs": 5
+   },
+   "kit_assassin_gio_20_claw": {
+    "perCast": 496.3,
+    "perCastFixed": 496.3,
+    "dpsLoop": 32.6,
+    "casts": 5,
+    "bs": 2
+   }
+  }
+ },
+ {
+  "lv": 31,
+  "c": "guardian",
+  "weapon": "sword",
+  "cfg": "front",
+  "keys": "K=kit_guardian_kim_30 L=kit_guardian_tho_30 SPACE=kit_guardian_kim_20",
+  "basic": 945.8,
+  "basicCasts": 0,
+  "rotReal": 889.8,
+  "rotRealCasts": 4,
+  "rot3Real": 241,
+  "rot3RealCasts": 13
+ },
+ {
+  "lv": 31,
+  "c": "ranger",
+  "weapon": "bow",
+  "cfg": "front",
+  "keys": "K=kit_ranger_thucvat_30 L=kit_ranger_gio_30 SPACE=kit_ranger_thucvat_20",
+  "basic": 823.4,
+  "basicCasts": 0,
+  "rotReal": 740.5,
+  "rotRealCasts": 5,
+  "rot3Real": 755.3,
+  "rot3RealCasts": 13
+ },
+ {
+  "lv": 31,
+  "c": "mage",
+  "weapon": "wand",
+  "cfg": "front",
+  "keys": "K=kit_mage_lua_30 L=kit_mage_bang_30 SPACE=kit_mage_set_30",
+  "basic": 1015.4,
+  "basicCasts": 0,
+  "rotReal": 927.9,
+  "rotRealCasts": 4,
+  "rot3Real": 855.8,
+  "rot3RealCasts": 14
+ },
+ {
+  "lv": 31,
+  "c": "assassin",
+  "weapon": "dagger",
+  "cfg": "front",
+  "keys": "K=kit_assassin_am_30 L=kit_assassin_gio_30 SPACE=kit_assassin_am_20",
+  "basic": 1813.6,
+  "basicCasts": 0,
+  "basicBs": 0,
+  "basicHits": 245,
+  "rotReal": 1774,
+  "rotRealCasts": 4,
+  "rotRealBs": 0,
+  "rotRealHits": 238,
+  "rot3Real": 1513.8,
+  "rot3RealCasts": 13,
+  "rot3RealBs": 5,
+  "rot3RealHits": 181,
+  "sk": {
+   "kit_assassin_am_30": {
+    "perCast": 373.7,
+    "perCastFixed": 373.7,
+    "dpsLoop": 73.8,
+    "casts": 4,
+    "bs": 0
+   },
+   "kit_assassin_gio_30": {
+    "perCast": 817,
+    "perCastFixed": 817,
+    "dpsLoop": 118.9,
+    "casts": 4,
+    "bs": 0
+   }
+  }
+ },
+ {
+  "lv": 31,
+  "c": "assassin",
+  "weapon": "dagger",
+  "cfg": "back",
+  "keys": "K=kit_assassin_am_30 L=kit_assassin_gio_30 SPACE=kit_assassin_am_20",
+  "basic": 2723.3,
+  "basicCasts": 0,
+  "basicBs": 82,
+  "basicHits": 245,
+  "rotReal": 2643.7,
+  "rotRealCasts": 4,
+  "rotRealBs": 77,
+  "rotRealHits": 238,
+  "rot3Real": 2491.6,
+  "rot3RealCasts": 14,
+  "rot3RealBs": 69,
+  "rot3RealHits": 220,
+  "sk": {
+   "kit_assassin_am_30": {
+    "perCast": 373.7,
+    "perCastFixed": 373.7,
+    "dpsLoop": 73.8,
+    "casts": 4,
+    "bs": 0
+   },
+   "kit_assassin_gio_30": {
+    "perCast": 817,
+    "perCastFixed": 817,
+    "dpsLoop": 118.9,
+    "casts": 4,
+    "bs": 0
+   }
+  }
+ },
+ {
+  "lv": 31,
+  "c": "assassin",
+  "weapon": "shuriken",
+  "cfg": "front",
+  "keys": "K=kit_assassin_am_30_shuriken L=kit_assassin_gio_30_shuriken SPACE=kit_assassin_am_20_shuriken",
+  "basic": 1210.4,
+  "basicCasts": 0,
+  "basicBs": 0,
+  "basicHits": 162,
+  "rotReal": 1221.5,
+  "rotRealCasts": 4,
+  "rotRealBs": 0,
+  "rotRealHits": 161,
+  "rot3Real": 1178.3,
+  "rot3RealCasts": 8,
+  "rot3RealBs": 0,
+  "rot3RealHits": 155,
+  "sk": {
+   "kit_assassin_am_30_shuriken": {
+    "perCast": 419.3,
+    "perCastFixed": 0,
+    "dpsLoop": 72.8,
+    "casts": 4,
+    "bs": 0
+   },
+   "kit_assassin_gio_30_shuriken": {
+    "perCast": 213,
+    "perCastFixed": 0,
+    "dpsLoop": 35,
+    "casts": 4,
+    "bs": 0
+   }
+  }
+ },
+ {
+  "lv": 31,
+  "c": "assassin",
+  "weapon": "shuriken",
+  "cfg": "back",
+  "keys": "K=kit_assassin_am_30_shuriken L=kit_assassin_gio_30_shuriken SPACE=kit_assassin_am_20_shuriken",
+  "basic": 1210.4,
+  "basicCasts": 0,
+  "basicBs": 0,
+  "basicHits": 162,
+  "rotReal": 1319.1,
+  "rotRealCasts": 4,
+  "rotRealBs": 10,
+  "rotRealHits": 161,
+  "rot3Real": 1294.9,
+  "rot3RealCasts": 8,
+  "rot3RealBs": 12,
+  "rot3RealHits": 155,
+  "sk": {
+   "kit_assassin_am_30_shuriken": {
+    "perCast": 419.3,
+    "perCastFixed": 0,
+    "dpsLoop": 72.8,
+    "casts": 4,
+    "bs": 0
+   },
+   "kit_assassin_gio_30_shuriken": {
+    "perCast": 213,
+    "perCastFixed": 0,
+    "dpsLoop": 35,
+    "casts": 4,
+    "bs": 0
+   }
+  }
+ },
+ {
+  "lv": 31,
+  "c": "assassin",
+  "weapon": "claw",
+  "cfg": "front",
+  "keys": "K=kit_assassin_am_30_claw L=kit_assassin_gio_30_claw SPACE=kit_assassin_am_20_claw",
+  "basic": 784.6,
+  "basicCasts": 0,
+  "basicBs": 0,
+  "basicHits": 50,
+  "rotReal": 821.6,
+  "rotRealCasts": 4,
+  "rotRealBs": 0,
+  "rotRealHits": 57,
+  "rot3Real": 909.8,
+  "rot3RealCasts": 12,
+  "rot3RealBs": 5,
+  "rot3RealHits": 59,
+  "sk": {
+   "kit_assassin_am_30_claw": {
+    "perCast": 419.3,
+    "perCastFixed": 419.3,
+    "dpsLoop": 72.8,
+    "casts": 4,
+    "bs": 0
+   },
+   "kit_assassin_gio_30_claw": {
+    "perCast": 652.3,
+    "perCastFixed": 652.3,
+    "dpsLoop": 102.7,
+    "casts": 4,
+    "bs": 0
+   }
+  }
+ },
+ {
+  "lv": 31,
+  "c": "assassin",
+  "weapon": "claw",
+  "cfg": "back",
+  "keys": "K=kit_assassin_am_30_claw L=kit_assassin_gio_30_claw SPACE=kit_assassin_am_20_claw",
+  "basic": 1660.7,
+  "basicCasts": 0,
+  "basicBs": 38,
+  "basicHits": 50,
+  "rotReal": 1656.1,
+  "rotRealCasts": 4,
+  "rotRealBs": 36,
+  "rotRealHits": 57,
+  "rot3Real": 1657.7,
+  "rot3RealCasts": 12,
+  "rot3RealBs": 36,
+  "rot3RealHits": 61,
+  "sk": {
+   "kit_assassin_am_30_claw": {
+    "perCast": 419.3,
+    "perCastFixed": 419.3,
+    "dpsLoop": 72.8,
+    "casts": 4,
+    "bs": 0
+   },
+   "kit_assassin_gio_30_claw": {
+    "perCast": 652.3,
+    "perCastFixed": 652.3,
+    "dpsLoop": 102.7,
+    "casts": 4,
+    "bs": 0
+   }
+  }
+ },
+ {
+  "lv": 41,
+  "c": "guardian",
+  "weapon": "sword",
+  "cfg": "front",
+  "keys": "K=kit_guardian_kim_40 L=kit_guardian_tho_40 SPACE=kit_guardian_kim_30",
+  "basic": 1214.6,
+  "basicCasts": 0,
+  "rotReal": 1351.5,
+  "rotRealCasts": 3,
+  "rot3Real": 1378.5,
+  "rot3RealCasts": 10
+ },
+ {
+  "lv": 41,
+  "c": "ranger",
+  "weapon": "bow",
+  "cfg": "front",
+  "keys": "K=kit_ranger_thucvat_40 L=kit_ranger_gio_40 SPACE=kit_ranger_thucvat_30",
+  "basic": 1130.3,
+  "basicCasts": 0,
+  "rotReal": 1206.2,
+  "rotRealCasts": 3,
+  "rot3Real": 1032.6,
+  "rot3RealCasts": 11
+ },
+ {
+  "lv": 41,
+  "c": "mage",
+  "weapon": "wand",
+  "cfg": "front",
+  "keys": "K=kit_mage_lua_40 L=kit_mage_bang_40 SPACE=kit_mage_set_40",
+  "basic": 1310.1,
+  "basicCasts": 0,
+  "rotReal": 1215.6,
+  "rotRealCasts": 3,
+  "rot3Real": 1266.5,
+  "rot3RealCasts": 9
+ },
+ {
+  "lv": 41,
+  "c": "assassin",
+  "weapon": "dagger",
+  "cfg": "front",
+  "keys": "K=kit_assassin_am_40 L=kit_assassin_gio_40 SPACE=kit_assassin_am_30",
+  "basic": 2468.4,
+  "basicCasts": 0,
+  "basicBs": 0,
+  "basicHits": 245,
+  "rotReal": 2356.5,
+  "rotRealCasts": 3,
+  "rotRealBs": 0,
+  "rotRealHits": 233,
+  "rot3Real": 977.1,
+  "rot3RealCasts": 10,
+  "rot3RealBs": 0,
+  "rot3RealHits": 96,
+  "sk": {
+   "kit_assassin_am_40": {
+    "perCast": 0,
+    "perCastFixed": 0,
+    "dpsLoop": 0,
+    "casts": 3,
+    "bs": 0
+   },
+   "kit_assassin_gio_40": {
+    "perCast": 394,
+    "perCastFixed": 394,
+    "dpsLoop": 25.9,
+    "casts": 3,
+    "bs": 0
+   }
+  }
+ },
+ {
+  "lv": 41,
+  "c": "assassin",
+  "weapon": "dagger",
+  "cfg": "back",
+  "keys": "K=kit_assassin_am_40 L=kit_assassin_gio_40 SPACE=kit_assassin_am_30",
+  "basic": 3715.6,
+  "basicCasts": 0,
+  "basicBs": 82,
+  "basicHits": 245,
+  "rotReal": 3554.8,
+  "rotRealCasts": 3,
+  "rotRealBs": 78,
+  "rotRealHits": 233,
+  "rot3Real": 1477.4,
+  "rot3RealCasts": 10,
+  "rot3RealBs": 32,
+  "rot3RealHits": 96,
+  "sk": {
+   "kit_assassin_am_40": {
+    "perCast": 0,
+    "perCastFixed": 0,
+    "dpsLoop": 0,
+    "casts": 3,
+    "bs": 0
+   },
+   "kit_assassin_gio_40": {
+    "perCast": 985.3,
+    "perCastFixed": 985.3,
+    "dpsLoop": 64.7,
+    "casts": 3,
+    "bs": 2
+   }
+  }
+ },
+ {
+  "lv": 41,
+  "c": "assassin",
+  "weapon": "shuriken",
+  "cfg": "front",
+  "keys": "K=kit_assassin_am_40_shuriken L=kit_assassin_gio_40_shuriken SPACE=kit_assassin_am_30_shuriken",
+  "basic": 1647.4,
+  "basicCasts": 0,
+  "basicBs": 0,
+  "basicHits": 162,
+  "rotReal": 1558.4,
+  "rotRealCasts": 3,
+  "rotRealBs": 0,
+  "rotRealHits": 154,
+  "rot3Real": 0,
+  "rot3RealCasts": 10,
+  "rot3RealBs": 0,
+  "rot3RealHits": 0,
+  "sk": {
+   "kit_assassin_am_40_shuriken": {
+    "perCast": 0,
+    "perCastFixed": 0,
+    "dpsLoop": 0,
+    "casts": 3,
+    "bs": 0
+   },
+   "kit_assassin_gio_40_shuriken": {
+    "perCast": 0,
+    "perCastFixed": 0,
+    "dpsLoop": 0,
+    "casts": 3,
+    "bs": 0
+   }
+  }
+ },
+ {
+  "lv": 41,
+  "c": "assassin",
+  "weapon": "shuriken",
+  "cfg": "back",
+  "keys": "K=kit_assassin_am_40_shuriken L=kit_assassin_gio_40_shuriken SPACE=kit_assassin_am_30_shuriken",
+  "basic": 1647.4,
+  "basicCasts": 0,
+  "basicBs": 0,
+  "basicHits": 162,
+  "rotReal": 1558.4,
+  "rotRealCasts": 3,
+  "rotRealBs": 0,
+  "rotRealHits": 154,
+  "rot3Real": 0,
+  "rot3RealCasts": 10,
+  "rot3RealBs": 0,
+  "rot3RealHits": 0,
+  "sk": {
+   "kit_assassin_am_40_shuriken": {
+    "perCast": 0,
+    "perCastFixed": 0,
+    "dpsLoop": 0,
+    "casts": 3,
+    "bs": 0
+   },
+   "kit_assassin_gio_40_shuriken": {
+    "perCast": 0,
+    "perCastFixed": 0,
+    "dpsLoop": 0,
+    "casts": 3,
+    "bs": 0
+   }
+  }
+ },
+ {
+  "lv": 41,
+  "c": "assassin",
+  "weapon": "claw",
+  "cfg": "front",
+  "keys": "K=kit_assassin_am_40_claw L=kit_assassin_gio_40_claw SPACE=kit_assassin_am_30_claw",
+  "basic": 1066.9,
+  "basicCasts": 0,
+  "basicBs": 0,
+  "basicHits": 50,
+  "rotReal": 1037.5,
+  "rotRealCasts": 3,
+  "rotRealBs": 0,
+  "rotRealHits": 48,
+  "rot3Real": 678.7,
+  "rot3RealCasts": 9,
+  "rot3RealBs": 0,
+  "rot3RealHits": 32,
+  "sk": {
+   "kit_assassin_am_40_claw": {
+    "perCast": 0,
+    "perCastFixed": 0,
+    "dpsLoop": 0,
+    "casts": 3,
+    "bs": 0
+   },
+   "kit_assassin_gio_40_claw": {
+    "perCast": 379,
+    "perCastFixed": 379,
+    "dpsLoop": 24.9,
+    "casts": 3,
+    "bs": 0
+   }
+  }
+ },
+ {
+  "lv": 41,
+  "c": "assassin",
+  "weapon": "claw",
+  "cfg": "back",
+  "keys": "K=kit_assassin_am_40_claw L=kit_assassin_gio_40_claw SPACE=kit_assassin_am_30_claw",
+  "basic": 2266.9,
+  "basicCasts": 0,
+  "basicBs": 38,
+  "basicHits": 50,
+  "rotReal": 2193.2,
+  "rotRealCasts": 3,
+  "rotRealBs": 36,
+  "rotRealHits": 48,
+  "rot3Real": 1163.4,
+  "rot3RealCasts": 9,
+  "rot3RealBs": 17,
+  "rot3RealHits": 32,
+  "sk": {
+   "kit_assassin_am_40_claw": {
+    "perCast": 0,
+    "perCastFixed": 0,
+    "dpsLoop": 0,
+    "casts": 3,
+    "bs": 0
+   },
+   "kit_assassin_gio_40_claw": {
+    "perCast": 948,
+    "perCastFixed": 948,
+    "dpsLoop": 62.3,
+    "casts": 3,
+    "bs": 2
+   }
+  }
+ },
+ {
+  "lv": 50,
+  "c": "guardian",
+  "weapon": "sword",
+  "cfg": "front",
+  "keys": "K=kit_guardian_kim_50 L=kit_guardian_tho_50 SPACE=kit_guardian_kim_40",
+  "basic": 1452.1,
+  "basicCasts": 0,
+  "rotReal": 1399.8,
+  "rotRealCasts": 2,
+  "rot3Real": 1627.1,
+  "rot3RealCasts": 7
+ },
+ {
+  "lv": 50,
+  "c": "ranger",
+  "weapon": "bow",
+  "cfg": "front",
+  "keys": "K=kit_ranger_thucvat_50 L=kit_ranger_gio_50 SPACE=kit_ranger_thucvat_40",
+  "basic": 1418.7,
+  "basicCasts": 0,
+  "rotReal": 1479.1,
+  "rotRealCasts": 2,
+  "rot3Real": 1829.7,
+  "rot3RealCasts": 7
+ },
+ {
+  "lv": 50,
+  "c": "mage",
+  "weapon": "wand",
+  "cfg": "front",
+  "keys": "K=kit_mage_lua_50 L=kit_mage_bang_50 SPACE=kit_mage_set_50",
+  "basic": 1568.3,
+  "basicCasts": 0,
+  "rotReal": 1947.7,
+  "rotRealCasts": 2,
+  "rot3Real": 2154.3,
+  "rot3RealCasts": 6
+ },
+ {
+  "lv": 50,
+  "c": "assassin",
+  "weapon": "dagger",
+  "cfg": "front",
+  "keys": "K=kit_assassin_am_50 L=kit_assassin_gio_50 SPACE=kit_assassin_am_40",
+  "basic": 3121.3,
+  "basicCasts": 0,
+  "basicBs": 0,
+  "basicHits": 245,
+  "rotReal": 3133.7,
+  "rotRealCasts": 2,
+  "rotRealBs": 0,
+  "rotRealHits": 241,
+  "rot3Real": 3128.9,
+  "rot3RealCasts": 7,
+  "rot3RealBs": 0,
+  "rot3RealHits": 229,
+  "sk": {
+   "kit_assassin_am_50": {
+    "perCast": 1284,
+    "perCastFixed": 1284,
+    "dpsLoop": 112.6,
+    "casts": 2,
+    "bs": 0
+   },
+   "kit_assassin_gio_50": {
+    "perCast": 2442.7,
+    "perCastFixed": 2442.7,
+    "dpsLoop": 151.9,
+    "casts": 2,
+    "bs": 0
+   }
+  }
+ },
+ {
+  "lv": 50,
+  "c": "assassin",
+  "weapon": "dagger",
+  "cfg": "back",
+  "keys": "K=kit_assassin_am_50 L=kit_assassin_gio_50 SPACE=kit_assassin_am_40",
+  "basic": 4690,
+  "basicCasts": 0,
+  "basicBs": 82,
+  "basicHits": 245,
+  "rotReal": 4611.1,
+  "rotRealCasts": 2,
+  "rotRealBs": 79,
+  "rotRealHits": 241,
+  "rot3Real": 4476,
+  "rot3RealCasts": 7,
+  "rot3RealBs": 73,
+  "rot3RealHits": 229,
+  "sk": {
+   "kit_assassin_am_50": {
+    "perCast": 1284,
+    "perCastFixed": 1284,
+    "dpsLoop": 112.6,
+    "casts": 2,
+    "bs": 0
+   },
+   "kit_assassin_gio_50": {
+    "perCast": 2442.7,
+    "perCastFixed": 2442.7,
+    "dpsLoop": 151.9,
+    "casts": 2,
+    "bs": 0
+   }
+  }
+ },
+ {
+  "lv": 50,
+  "c": "assassin",
+  "weapon": "shuriken",
+  "cfg": "front",
+  "keys": "K=kit_assassin_am_50_shuriken L=kit_assassin_gio_50_shuriken SPACE=kit_assassin_am_40_shuriken",
+  "basic": 2067.9,
+  "basicCasts": 0,
+  "basicBs": 0,
+  "basicHits": 162,
+  "rotReal": 2163,
+  "rotRealCasts": 2,
+  "rotRealBs": 0,
+  "rotRealHits": 166,
+  "rot3Real": 2144.7,
+  "rot3RealCasts": 7,
+  "rot3RealBs": 0,
+  "rot3RealHits": 160,
+  "sk": {
+   "kit_assassin_am_50_shuriken": {
+    "perCast": 1692.3,
+    "perCastFixed": 0,
+    "dpsLoop": 105.3,
+    "casts": 2,
+    "bs": 0
+   },
+   "kit_assassin_gio_50_shuriken": {
+    "perCast": 2065,
+    "perCastFixed": 0,
+    "dpsLoop": 128.4,
+    "casts": 2,
+    "bs": 0
+   }
+  }
+ },
+ {
+  "lv": 50,
+  "c": "assassin",
+  "weapon": "shuriken",
+  "cfg": "back",
+  "keys": "K=kit_assassin_am_50_shuriken L=kit_assassin_gio_50_shuriken SPACE=kit_assassin_am_40_shuriken",
+  "basic": 2067.9,
+  "basicCasts": 0,
+  "basicBs": 0,
+  "basicHits": 162,
+  "rotReal": 2338.8,
+  "rotRealCasts": 2,
+  "rotRealBs": 8,
+  "rotRealHits": 166,
+  "rot3Real": 2563.6,
+  "rot3RealCasts": 7,
+  "rot3RealBs": 24,
+  "rot3RealHits": 160,
+  "sk": {
+   "kit_assassin_am_50_shuriken": {
+    "perCast": 1692.3,
+    "perCastFixed": 0,
+    "dpsLoop": 105.3,
+    "casts": 2,
+    "bs": 0
+   },
+   "kit_assassin_gio_50_shuriken": {
+    "perCast": 2065,
+    "perCastFixed": 0,
+    "dpsLoop": 128.4,
+    "casts": 2,
+    "bs": 0
+   }
+  }
+ },
+ {
+  "lv": 50,
+  "c": "assassin",
+  "weapon": "claw",
+  "cfg": "front",
+  "keys": "K=kit_assassin_am_50_claw L=kit_assassin_gio_50_claw SPACE=kit_assassin_am_40_claw",
+  "basic": 1339,
+  "basicCasts": 0,
+  "basicBs": 0,
+  "basicHits": 50,
+  "rotReal": 1424.6,
+  "rotRealCasts": 2,
+  "rotRealBs": 0,
+  "rotRealHits": 57,
+  "rot3Real": 1471.4,
+  "rot3RealCasts": 7,
+  "rot3RealBs": 0,
+  "rot3RealHits": 61,
+  "sk": {
+   "kit_assassin_am_50_claw": {
+    "perCast": 1879,
+    "perCastFixed": 1879,
+    "dpsLoop": 116.8,
+    "casts": 2,
+    "bs": 0
+   },
+   "kit_assassin_gio_50_claw": {
+    "perCast": 2257.7,
+    "perCastFixed": 2257.7,
+    "dpsLoop": 140.4,
+    "casts": 2,
+    "bs": 0
+   }
+  }
+ },
+ {
+  "lv": 50,
+  "c": "assassin",
+  "weapon": "claw",
+  "cfg": "back",
+  "keys": "K=kit_assassin_am_50_claw L=kit_assassin_gio_50_claw SPACE=kit_assassin_am_40_claw",
+  "basic": 2852.4,
+  "basicCasts": 0,
+  "basicBs": 38,
+  "basicHits": 50,
+  "rotReal": 2860.5,
+  "rotRealCasts": 2,
+  "rotRealBs": 37,
+  "rotRealHits": 57,
+  "rot3Real": 2802.6,
+  "rot3RealCasts": 7,
+  "rot3RealBs": 34,
+  "rot3RealHits": 61,
+  "sk": {
+   "kit_assassin_am_50_claw": {
+    "perCast": 1879,
+    "perCastFixed": 1879,
+    "dpsLoop": 116.8,
+    "casts": 2,
+    "bs": 0
+   },
+   "kit_assassin_gio_50_claw": {
+    "perCast": 2257.7,
+    "perCastFixed": 2257.7,
+    "dpsLoop": 140.4,
+    "casts": 2,
+    "bs": 0
+   }
+  }
+ }
+]

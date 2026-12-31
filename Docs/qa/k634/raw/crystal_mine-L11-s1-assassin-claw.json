@@ -1,0 +1,82 @@
+{
+ "c": {
+  "id": "crystal_mine-L11-s1-assassin-claw",
+  "level": "gen:crystal_mine:s1",
+  "cls": "assassin",
+  "seed": "s1",
+  "mode": "kidlos",
+  "charLevel": 11,
+  "rarity": "rare",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10,
+  "weapon": "claw"
+ },
+ "downs": [],
+ "potions": 1,
+ "kills": 25,
+ "done": true,
+ "why": "exit",
+ "t0": 2200.0000000000023,
+ "hp": 558,
+ "atk": 97,
+ "def": 44,
+ "enemyLv": 11,
+ "pot0": 3,
+ "dealt": 18987,
+ "taken": 1083,
+ "casts": 16,
+ "attacks": 104,
+ "dealtBasic": 15834,
+ "dealtSkill": 3153,
+ "hits": 102,
+ "crits": 18,
+ "backstabs": 13,
+ "bsDmg": 4703,
+ "skillIds": {
+  "K": "kit_assassin_am_10_claw",
+  "L": "kit_assassin_gio_10_claw"
+ },
+ "weapon": "claw",
+ "castBy": {
+  "kit_assassin_am_10_claw": 16
+ },
+ "heroSpeed": 230.201,
+ "alive0": 26,
+ "killT": [
+  3667,
+  5233,
+  8617,
+  10967,
+  16917,
+  25767,
+  29683,
+  33917,
+  38333,
+  43517,
+  45367,
+  56583
+ ],
+ "t": 194667,
+ "setup": {
+  "ref": {
+   "hp": 558,
+   "mana": 168,
+   "atk": 97,
+   "def": 44,
+   "speed": 231.3
+  },
+  "act": {
+   "hp": 556,
+   "mana": 178,
+   "atk": 80,
+   "def": 57,
+   "speed": 245.475
+  },
+  "wdelta": 3,
+  "equipped": 10,
+  "slots": 9,
+  "afterTopup": null
+ }
+}

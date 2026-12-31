@@ -1,0 +1,88 @@
+{
+ "c": {
+  "id": "crystal_mine-L11-s1-assassin-dagger",
+  "level": "gen:crystal_mine:s1",
+  "cls": "assassin",
+  "seed": "s1",
+  "mode": "kidlos",
+  "charLevel": 11,
+  "rarity": "rare",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10,
+  "weapon": "dagger"
+ },
+ "downs": [
+  {
+   "t": 47700,
+   "tx": 20,
+   "ty": 31,
+   "near": 5.4
+  }
+ ],
+ "potions": 0,
+ "kills": 26,
+ "done": true,
+ "why": "cleared",
+ "t0": 2183.3333333333358,
+ "hp": 558,
+ "atk": 94,
+ "def": 44,
+ "enemyLv": 11,
+ "pot0": 3,
+ "dealt": 17123,
+ "taken": 1819,
+ "casts": 21,
+ "attacks": 234,
+ "dealtBasic": 16939,
+ "dealtSkill": 184,
+ "hits": 248,
+ "crits": 33,
+ "backstabs": 14,
+ "bsDmg": 2245,
+ "skillIds": {
+  "K": "kit_assassin_am_10",
+  "L": "kit_assassin_gio_10"
+ },
+ "weapon": "dagger",
+ "castBy": {
+  "kit_assassin_am_10": 21
+ },
+ "heroSpeed": 230.944,
+ "alive0": 26,
+ "killT": [
+  3883,
+  6317,
+  7800,
+  8533,
+  16333,
+  22833,
+  25967,
+  27300,
+  39733,
+  67300,
+  71067,
+  71917
+ ],
+ "t": 231450,
+ "setup": {
+  "ref": {
+   "hp": 558,
+   "mana": 168,
+   "atk": 94,
+   "def": 44,
+   "speed": 231.3
+  },
+  "act": {
+   "hp": 526,
+   "mana": 202,
+   "atk": 80,
+   "def": 58,
+   "speed": 231.975
+  },
+  "equipped": 9,
+  "slots": 9,
+  "afterTopup": null
+ }
+}
