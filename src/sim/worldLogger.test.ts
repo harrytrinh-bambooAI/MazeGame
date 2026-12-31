@@ -102,6 +102,23 @@ describe('WorldLogger: ánh xạ sự kiện', () => {
     expect(full).toBeGreaterThan(low);
   });
 
+  it('K-741: hit / bhit của cỗ máy ghi eng: 1; đòn thường không có trường eng', () => {
+    const w = forest('eng-log');
+    const log = rec();
+    const lg = new WorldLogger(w, log);
+    const at = { damage: 5, x: 0, y: 0, killed: false };
+    const evs: SimEvent[] = [
+      { type: 'enemyHit', uid: 1, ...at, eng: true },
+      { type: 'enemyHit', uid: 1, ...at },
+      { type: 'bossHit', exposed: false, ...at, eng: true },
+      { type: 'bossHit', exposed: false, ...at },
+    ];
+    w.step({ mx: 0, my: 0 } as HeroInput);
+    lg.afterStep(evs, { mx: 0, my: 0 } as HeroInput);
+    const hits = parsed(log).filter((l) => l.k === 'hit' || l.k === 'bhit');
+    expect(hits.map((l) => [l.k, 'eng' in l ? l['eng'] : 'vắng'])).toEqual([['hit', 1], ['hit', 'vắng'], ['bhit', 1], ['bhit', 'vắng']]);
+  });
+
   it('boss: awake / state / mẫu b / bhit / phase / dead, kèm skill và nguồn sát thương', () => {
     const lvl = content.regionById.get('crystal_mine')!.levelRange![1];
     const level = bossArena('crystal_mine', lvl)!.level;

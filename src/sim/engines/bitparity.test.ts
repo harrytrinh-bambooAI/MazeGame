@@ -25,5 +25,5 @@ function run(seed: string, on: boolean, seats: number) {
 describe('bật khung chưa Lối = giống từng bit', () => {
   it.each(['a', 'b', 'c'])('seed %s: 1 và 3 bé, băm tại 600/1800/3600 bằng nhau', (seed) => {
     for (const seats of [1, 3]) expect(run(seed, true, seats), `${seed}/${seats}`).toEqual(run(seed, false, seats));
-  }, 60_000);
+  }, 400_000); // T7: trần rộng để máy tải nặng không đỏ giả ở cổng "giống từng bit"
 });

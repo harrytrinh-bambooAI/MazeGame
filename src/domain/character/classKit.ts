@@ -5,7 +5,7 @@
 import type { ClassDef, ClassId, Content, KitClassDef, KitSkillDef, SkillDef } from '@/content';
 import { applySkillProgress, formFlag, ownsVariant, runeFlagPrefix, runeOf, tierFlag, variantFlag, variantOfSkill } from './skillBooks';
 import { unlockLevel, type SkillKey } from './skills';
-import { applyAuxMinor, AUX_TILE_PX, talentEffectsOf, talentOwned, talentLive, talentMaxTier, talentTreeOf } from './talents';
+import { applyAuxMinor, AUX_TILE_PX, talentEffectsOf, talentLaneTier, talentOwned, talentLive, talentMaxTier, talentTreeOf } from './talents';
 
 type Flags = Readonly<Record<string, true>>;
 
@@ -183,7 +183,9 @@ export function talentSkillsOf(content: Content, classId: ClassId, flags?: Flags
   for (const b of tree.branches) {
     const lane = content.engines.lanes.find((l) => l.id === b.laneId);
     for (const n of b.nodes) {
-      if (!owned.has(n.id) || n.tier > talentMaxTier(content)) continue;
+      // Nút T4 tự mở của Lối không bao giờ có cờ mua (PD-682): "đã có" = tầng Lối đạt tới. T1..T3 giữ luật cờ cũ.
+      const has = n.auto && n.tier === 4 && b.laneId ? (talentLaneTier(content, classId, b.laneId, flags) ?? 0) >= 4 : owned.has(n.id);
+      if (!has || n.tier > talentMaxTier(content)) continue;
       if (b.laneId) {
         const sk = lane?.tiers[n.tier]?.skill;
         if (sk) out.push(sk);

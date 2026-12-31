@@ -125,6 +125,8 @@ export class PartyContext {
       return;
     }
     if (r.phase !== 'started') return;
+    // Khách nhớ tóm tắt của bạn vào giữa ván khi bạn còn trong phòng (bạn rời rồi vẫn cần để xét máy cũ lúc đổi chủ).
+    if (this.link.role === 'client') this.sums = this.freshSums();
     const amHost = r.me === r.host;
     if (!amHost) this.declined = false;
     if (this.declined) return;
@@ -145,7 +147,7 @@ export class PartyContext {
   private promote() {
     const c = this.link as ClientLink;
     const sums = this.freshSums();
-    const t = c.takeOver(sums.map((s) => (s ? seatFromSummary(s) : undefined)));
+    const t = c.takeOver(sums.map((s) => (s ? seatFromSummary(s) : undefined)), sums);
     this.roleChanges++;
     if (!t) {
       this.declined = true;

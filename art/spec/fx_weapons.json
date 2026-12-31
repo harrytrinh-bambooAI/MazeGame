@@ -177,6 +177,14 @@
         "side"
       ],
       "frames": 4
+    },
+    "kit_guardian_kim_50_engine": {
+      "fps": 18,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
     }
   }
 }

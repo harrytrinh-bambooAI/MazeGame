@@ -4,7 +4,7 @@ import type { LanSession } from '@/net/session';
 import { hostPaused } from '@/net/room';
 import { ENG_FLAG, type AppMsg, type HeroProfile, type SeatBase, type SeatSummary, type StartInfo } from '@/net/protocol';
 import { foldEngEvents } from './eng';
-import { seatFromBase, seatFromSummary } from './summary';
+import { enginesForParty, seatFromBase, seatFromSummary } from './summary';
 import { EXTRAP_MAX_MS, extrapolate, INTERP_MIN_MS, JitterMeter } from './interp';
 import { SelfPredictor } from './predict';
 import { laneOfLoadout } from '@/sim/engines/lanes';
@@ -518,13 +518,17 @@ export class ClientLink implements LinkCommon {
 
   /**
    * Chuyển quyền chủ phòng về máy này: World phản chiếu thành World chuẩn từ ảnh gần nhất (xem `promoteMirror`).
-   * `seats` = chỗ đầy đủ theo thứ tự chỗ (từ tóm tắt mỗi bạn đã gửi kèm hello). Null = chưa có ảnh nào → không dựng lại được.
+   * `seats` = chỗ đầy đủ theo thứ tự chỗ (từ `sums`: tóm tắt mỗi bạn đã gửi kèm hello); `sums` còn để dựng lại cỗ máy. Null = chưa có ảnh nào → không dựng lại được.
    * Dòng ngẫu nhiên gieo lại từ hạt giống ván + tick của ảnh (xác định).
    */
-  takeOver(seats: readonly (PartySeat | undefined)[]): { world: World; base: NetBase } | null {
+  takeOver(seats: readonly (PartySeat | undefined)[], sums: readonly (SeatSummary | undefined)[] = []): { world: World; base: NetBase } | null {
     if (!this.canTakeOver) return null;
     const f = this.newest!;
-    const world = promoteMirror(this.mirror!, f, seats, `${this.info.start.seed}:host:${f.tick}`);
+    // Cỗ máy như chủ phòng đầu (`enginesForParty`). Bạn đã rời phòng không còn cờ ở relay → suy từ tóm tắt đã gửi (có `eng` ⇔ có cờ).
+    const { me, members } = this.session.room;
+    const all = this.info.party.map((ls, i) => members.find((m) => m.seat === ls) ?? ({ seat: ls, f: sums[i]?.eng !== undefined ? [ENG_FLAG] : [] } as unknown as (typeof members)[number]));
+    const engines = enginesForParty(this.mirror!.w.content, sums, this.info.party, { me, members: all });
+    const world = promoteMirror(this.mirror!, f, seats, `${this.info.start.seed}:host:${f.tick}`, engines);
     world.viewSeat = this.info.mySeat;
     return { world, base: this.mirror!.netBase() };
   }

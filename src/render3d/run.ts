@@ -18,6 +18,7 @@ import { STEP_MS, World, type WorldSnapshot } from '@/sim/world';
 import { BossView3, EnemyView3, HeroView3, PetView3 } from './actors';
 import { FollowCamera } from './camera';
 import { domIcon } from '@/game/input/TouchControls';
+import { engineClipRadius, EngineParticleBudget, engineStyleOf, tierFx } from '@/game/view/engineFx';
 import { FxView } from './fx';
 import { Hud3 } from './hud';
 import { KeyInput, makeTouch } from './input';
@@ -252,6 +253,7 @@ export class Render3dRun {
     if (w.boss && this.boss) this.boss.update(w.boss, alpha, now, dt, w.vision.isVisible(w.boss.pos.x, w.boss.pos.y));
     if (w.pet && this.pet) this.pet.update(w.pet, alpha, now, dt);
     this.props.update(now, dt);
+    this.engBudget.beginFrame();
     this.fx.update(now, dt, alpha, this.cam.camera, window.innerWidth, window.innerHeight);
     // Ngày/đêm: giảm sáng, trời tối hơn, đom đóm rõ hơn.
     const night = w.hasDayNight ? w.clock.nightness : 0;
@@ -293,6 +295,8 @@ export class Render3dRun {
   private shake(k: number) {
     this.fx.shake = Math.max(this.fx.shake, k);
   }
+
+  private readonly engBudget = new EngineParticleBudget();
 
   private onEvent(ev: SimEvent) {
     const { app, fx } = this;
@@ -346,12 +350,26 @@ export class Render3dRun {
       case 'gearShield':
         if (ev.absorbed === 0) fx.number(ev.x, ev.y, `Khiên +${ev.amount}`, '#2DE2FF');
         break;
-      case 'enemyHit':
+      case 'enemyHit': {
         fx.number(ev.x, ev.y, String(ev.damage), ev.killed ? '#FFD23F' : '#FFFFFF', ev.killed);
-        fx.burst(ev.x, ev.y, PAL.cyan, 8, 4);
+        const eng = ev.eng && app.character ? engineStyleOf(app.content, app.character.classId, app.character.flags) : null;
+        if (eng && eng.tier >= 4) {
+          // Cỗ máy T4 (AC-097G-6-5): 2 vòng màu hệ + màu phụ của Lối, mảnh màu hệ trong trần 60 / khung; giảm chuyển động = vòng đứng yên.
+          const r = engineClipRadius(eng.tier);
+          const second = eng.lane ? parseInt(eng.lane.color2.slice(1), 16) : eng.color;
+          const n = this.engBudget.take(tierFx(eng.tier).particles);
+          if (n > 0) {
+            if (fx.reduceMotion) fx.zone(ev.x, ev.y, r, 450, eng.color);
+            else fx.shockwave(ev.x, ev.y, r, eng.color);
+            fx.zone(ev.x, ev.y, r * 0.6, 300, second);
+            fx.burst(ev.x, ev.y, eng.color, Math.ceil(n / 2), 5);
+            fx.burst(ev.x, ev.y, second, Math.floor(n / 2), 5);
+          }
+        } else fx.burst(ev.x, ev.y, PAL.cyan, 8, 4);
         this.enemies.get(ev.uid)?.flash(now);
         this.shake(0.05);
         break;
+      }
       case 'blocked':
         fx.number(ev.x, ev.y, 'KENG!', '#FF7A1A');
         fx.burst(ev.x, ev.y, PAL.white, 6, 3);

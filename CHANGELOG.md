@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ: gộp bản Dược Sĩ 0.9.7 với nhánh Giáp Cỗ Máy trên nhánh tích hợp riêng, tầng 4 vẫn khoá nên bé chơi y như cũ (K-251231-775).
 - Nội bộ: thêm kiểm tự động cho chỉ số giữa ván chơi chung và món Giày Gió / Khiên bong bóng (K-251231-774).
 - Sửa (chơi chung qua mạng): đổi đồ giữa màn, khiên bộ đồ vẫn giữ mức trần như lúc vào phòng (K-251231-774).
 - Sửa (chơi chung qua mạng): bé mới vào phòng trùng số ghế của bé đã rời không còn làm Thẻ Đội hiện sai bé (K-251231-774).
@@ -46,6 +47,27 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Chơi chung: "Đi tiếp" / "Chơi lại" bị chặn vì có máy bản cũ thì hiện 🔒🔄 (nhắc cập nhật) thay vì báo lỗi chung.
 - Dược Sĩ (thử nghiệm): đổi tên 2 nút trong cây Trấn Phái, «Độc Xa» và «Vùng Hồi».
 - Dược Sĩ (chưa mở): icon và hiệu ứng Y dược đổi từ xanh bạc hà sang hồng neon #FF4F9A cho khớp hình nhân vật; hiệu ứng Độc dược dùng đúng lime #B6F03C; hình không đổi, không có tim (K-251231-679).
+- Trấn Phái (chuẩn bị, đang khoá): 6 chiêu lớn tầng 4 có hình riêng trong Kho chiêu và trên nút bấm (khiên ba cánh, sét xoè nanh, mũi tên phá giáp, giáo cắm đất, vòng cầu lửa, tên nối ba quái) thay cho hình tạm của Lối (K-251231-747).
+- Trấn Phái (chuẩn bị, đang khoá tới khi cân bằng xong): hiệu ứng cỗ máy tầng 4 của 6 Lối to hơn hẳn tầng 3 và nằm dưới chân quái nên không che quái hay vùng báo đòn; Lối của Hộ vệ có vòng giáp thép và mũi giáo màu xanh cyan mới thay khiên vàng; giảm chuyển động thì hình đứng yên rồi mờ; bản 3D cũng có vòng nổ tầng 4 (Heather, K-251231-725 C9).
+- Trấn Phái (chuẩn bị, đang khoá): cây có thêm ô tầng 4 cho bé thấy đã mở hay chưa (ổ khoá cấp 40, cuộn Thử Lòng, cần 2 nút Lối), chiêu lớn tầng 4 có hình riêng trong Kho chiêu; bỏ dòng chữ "mở sớm ở cấp 35" (K-251231-725 C8).
+- Nội bộ: nhật ký ván ghi riêng đòn của cỗ máy lên quái và boss để đo cân bằng; bé chơi y như cũ (K-251231-741).
+- Nội bộ: thêm bài kiểm Giáp Cỗ Máy lên boss (thử thách, boss bất tử, giữ thanh Giáp, sai cấu hình); bé chơi y như cũ (K-251231-741).
+- Nội bộ: thêm bài kiểm "giống 0.9.6" khi pháp sư, xạ thủ cầm đúng gậy và cung, và mọi đòn / chiêu đánh boss không kích cỗ máy khi Giáp chưa mở; bé chơi y như cũ (K-251231-741).
+- Nội bộ (Giáp Cỗ Máy, chưa mở): đòn cỗ máy đánh boss được đánh dấu riêng để đo cân bằng tách được khỏi đòn của bé; bé chơi y như cũ (K-251231-741).
+- Nội bộ: thêm bài kiểm chiêu do Lối CHUỖI tự thả lên boss (tính như chiêu bé bấm: đúng mana, hồi chiêu, không chịu trần cỗ máy), bé chơi y như cũ (K-251231-729).
+- Trấn Phái (chuẩn bị, đang khoá tới khi cân bằng xong): tầng 4 sẽ tự mở khi Lối đã lên tầng 3 và bé qua Thử Lòng cấp 40, không tốn điểm, kèm chiêu lớn trong Kho chiêu (K-251231-725 C7).
+- Sửa (chơi chung): khi đổi chủ phòng giữa ván, cỗ máy của các bé (và Giáp khi mở) vẫn chạy tiếp thay vì mất hẳn; thanh Giáp dồn lại từ đầu, công đánh boss của từng bé được giữ, khiên đồ không còn dày hơn mức cho phép (K-251231-733).
+- Giáp Cỗ Máy khi chơi chung (chưa mở): trước đây chơi chung không hề có Giáp, giờ máy chủ phòng gắn Giáp cho cả đội với một trần chung; đổi chủ phòng không làm boss vỡ giáp dồn; khi hạ boss có thêm số phần trăm công của từng bé (S97-19, bước C6).
+- Sửa (chơi chung): chiêu không còn bị mất hệ (Độc dược, Y dược, Ám, Gió) khi gửi cho máy chủ phòng; bản chơi hiện chưa bật khắc hệ nên bé chơi y như cũ (K-251231-719).
+- Nội bộ: bài kiểm "giống từng bit" của cỗ máy không còn báo đỏ giả khi máy đang tải nặng (K-251231-719).
+- Nội bộ: gộp bản 0.9.7 (đủ Dược Sĩ) vào nhánh Giáp Cỗ Máy (K-251231-719).
+- Giáp Cỗ Máy (chưa mở): phần sát thương vượt trần lên boss dồn thành thanh, thanh đầy thì boss vỡ giáp với vòng sóng nổ (chỉ là hình, boss không bị choáng); lúc boss bất tử hoặc giơ khiên thì không dồn (S97-19, bước C5).
+- Giáp Cỗ Máy (chưa mở), sửa theo soát lại: quái tinh anh máu rất ít vẫn bị trừ ít nhất 1 máu mỗi giây, khiên pha lê vẫn vỡ như cũ khi đã chạm trần, quái biến mất khỏi màn thì xoá thanh giáp, bảng số gõ sai khoá thì báo lỗi ngay; thêm bài kiểm để chắc khi chưa bật Giáp thì y như bản 0.9.6 (S97-19).
+- Giáp Cỗ Máy lên boss (chưa mở, chỉ khi bật T4): cỗ máy giờ đánh được boss và được đòn của bé lên boss kích hoạt, mỗi giây chỉ trừ tối đa 4 % máu boss (mức khó thì ít hơn), lúc boss bất tử hoặc giơ khiên thì không tính; khi chưa bật thì y như cũ (S97-19, bước C4).
+- Chuẩn bị Giáp Cỗ Máy lên boss (chưa mở): tách phần trừ máu của boss thành một hàm chung, không đổi cách boss nhận đòn nên bé chơi y như cũ (S97-19, bước C3).
+- Giáp Cỗ Máy lên quái tinh anh (chưa mở, chỉ khi bật T4): cỗ máy chỉ trừ tối đa 10 % máu tinh anh mỗi giây, phần thừa dồn thành thanh, thanh đầy thì tinh anh vỡ giáp và choáng 1 giây; quái thường và khi chưa bật thì y như cũ (S97-19, bước C2).
+- Giáp Cỗ Máy (chưa mở): thêm bảng số trần sát thương và vỡ giáp cho cỗ máy lên boss / quái tinh anh (số tạm), chưa bật nên bé chơi y như cũ (S97-19, bước C1).
+- Chuẩn bị Giáp Cỗ Máy (chưa mở): chụp sẵn "dấu vân tay" các trận có cỗ máy, boss và quái tinh anh của bản 0.9.6 để chắc chắn khi chưa bật Giáp thì bé chơi y như cũ (S97-19, bước C0).
 - Icon tab Trấn Phái riêng cho Dược Sĩ (chưa mở): bình thuốc độc lime ánh mắt dữ, huy hiệu dấu cộng hồng; kèm bản soát cây Trấn Phái Dược Sĩ và vị trí nút mới cân hai bên để Dev chép (Dom, K-251231-714).
 - Nội bộ: chuyển kiểm tự động của lời mời / ván kế về đúng lớp mã.
 - Sửa (Dược Sĩ thử nghiệm): 5 bong bóng của Ống Phun bay chụm lại (rộng 3° thay vì 12°), đứng trước quái là trúng đủ 5.

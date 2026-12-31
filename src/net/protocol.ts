@@ -80,6 +80,8 @@ const SkillWire = z.object({
   params: z.record(z.string().max(24), z.union([z.number().finite(), z.string().max(40)])).refine((r) => Object.keys(r).length <= 24),
   desc: z.string().max(240),
   variantOf: z.string().max(40).optional(),
+  /** 0.9.7 T2: hệ của chiêu (host dựng ghế từ tin này); máy 0.9.6 bỏ qua khoá lạ. */
+  element: z.string().max(24).optional(),
 });
 
 /** Phần chiến đấu nghề mới (KitCombat) trên dây; không có = bạn dùng bản cũ, host giữ đường cũ cho chỗ đó. */

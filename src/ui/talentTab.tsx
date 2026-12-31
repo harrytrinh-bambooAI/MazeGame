@@ -54,11 +54,11 @@ function Badge({ t, noLv }: { t: TierView; noLv: boolean }) {
 const nodeLabel = (t: TierView, noLv: boolean) =>
   t.idx === 0 && t.state !== 'owned' ? `${t.name} · tầng 0 · Đổi Lối để dùng` : `${t.name} · tầng ${t.idx} · ${t.state === 'owned' ? 'đã mở' : t.state === 'lock' ? (noLv ? 'chưa mở' : `cần cấp ${t.lockLevel}`) : t.state === 'quest' ? `cần ${t.trial}` : t.state === 'prev' ? 'cần tầng trước' : 'mở được'}`;
 
-function detailText(v: LoiView, t: TierView, t4Live: boolean): string {
+function detailText(t: TierView): string {
   if (t.idx === 0 && t.state !== 'owned') return '⇄ Đổi Lối để dùng';
   if (t.state === 'owned') return t.idx === 0 ? '🗡 Gắn vào đòn thường' : t.bigSkill ? '✨ Chiêu lớn · 📖 gắn ô K L ␣' : '⚙ Cỗ máy mạnh thêm';
-  if (t.state === 'can') return t.idx === 4 && t4Live && v.stars >= 4 ? '⭐4 → mở sớm ở cấp 35' : t.bigSkill ? '✨ Chiêu lớn' : '⚙ Cỗ máy mạnh thêm';
-  if (t.state === 'lock') return t.idx === 4 ? (t4Live ? '⭐4 → mở sớm ở cấp 35' : '') : `📜 Rồi làm ${t.trial}`;
+  if (t.state === 'can') return t.bigSkill ? '✨ Chiêu lớn' : '⚙ Cỗ máy mạnh thêm';
+  if (t.state === 'lock') return t.idx === 4 ? '' : `📜 Rồi làm ${t.trial}`;
   if (t.state === 'quest') return '📒 Xem ở Nhật ký nhiệm vụ';
   return '⬅ Mở tầng trước đã';
 }
@@ -128,7 +128,7 @@ function TalentBody({ app, c, v, inMaze, onSwapped }: { app: App; c: CharacterRe
         <img src={loiIcon(v.key, `t${sel}`)} alt="" />
         <div class="tx">
           <b>{t.name}</b>
-          <small>{detailText(v, t, t4Live)}</small>
+          <small>{detailText(t)}</small>
         </div>
         {t.state === 'owned' && <span class="tp-state ok">✔</span>}
         {t.state === 'lock' && <span class="tp-state">{t.idx === 4 && !t4Live ? '🔒' : `🔒 Cấp ${t.lockLevel}`}</span>}
