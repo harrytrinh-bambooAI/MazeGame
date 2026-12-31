@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chiêu của nghề Dược Sĩ (chưa mở) đã có thể ném bình buff cho bạn gần nhất (một mình thì rơi lên mình) và gây độc: độc nhảy sang quái kề, chồng lớp rồi nổ, vùng độc thêm lớp theo chu kỳ; chiêu của 4 nghề cũ không đổi (S97-13, bước C5).
 - Buff cho bạn của nghề Dược Sĩ (chưa mở): tăng sát thương / chạy nhanh / giáp, cộng dồn nhiều nguồn tới tối đa +30 % mỗi loại, cùng nguồn không chồng; gặp vật bổ trợ cùng loại thì lấy cái lớn hơn; thú cưng không nhận; Hộ vệ cầm khiên vẫn đỡ đòn như cũ (S97-13, bước C4).
 - Độc bám quái cho nghề Dược Sĩ (chưa mở): quái dính độc mất máu mỗi nửa giây, tối đa 6 lớp, độc không làm boss chậm hay ngủ gật; nghề cũ không đổi (S97-13, bước C3).
 - Dược Sĩ vẫn ẩn: thẻ chọn nghề chỉ hiện khi bật ?cls3; rà các chỗ ghi cứng nghề / vũ khí (biểu tượng 🧪, màu, đồ khởi đầu Bình Rêu, hình đầu tạm dùng hình Pháp sư) để chọn Dược Sĩ không lỗi (S97-12).

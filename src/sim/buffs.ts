@@ -78,6 +78,15 @@ export interface PoisonSpec {
   burstMul?: number;
   burstRadius?: number;
   chainMax?: number;
+  /** Hình của lần nổ (strike). */
+  fx?: string;
+}
+
+/** Chuỗi nổ chuyền của một lần cast: số lần nổ còn được phép, quái đã nổ (mỗi quái tối đa 1 lần), tham số độc áp lên quái kề. */
+export interface PoisonChain {
+  left: number;
+  done: Set<number>;
+  spec: PoisonSpec;
 }
 
 /** Trạng thái độc bám trên quái / boss (mặc định 0: nghề cũ luôn 0). `poisonDmg` = sát thương mỗi nhịp CHƯA trừ giáp, chốt lúc bám. */
