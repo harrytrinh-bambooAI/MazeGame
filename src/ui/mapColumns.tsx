@@ -192,7 +192,8 @@ const MARK: Record<MapStep['state'], [string, string]> = { done: ['✔', 'đã x
 
 function StepRow({ step }: { step: MapStep }) {
   const [mark, say] = MARK[step.state];
-  const text = step.text;
+  // AC-098M-8A-2/8A-3 (H-55): bước khoá hiện chữ mờ; bước dễ lộ truyện hiện câu thay.
+  const text = step.state === 'lock' ? (step.altText ?? step.text) : step.text;
   const count = step.target === undefined ? '' : `${step.progress}/${step.target}`;
   return (
     <div class="mf-row" role="listitem" data-testid="map-step" data-state={step.state} data-step={step.id} aria-label={[text, count, say].filter(Boolean).join(', ')}>

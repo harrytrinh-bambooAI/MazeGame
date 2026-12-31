@@ -30,6 +30,8 @@ div.mf-row[data-testid='map-foe'], div.mf-row[data-testid='map-note'], div.mf-ro
 .mf-st.done, .mf-st.done .k { color: #a9d9a0; }
 .mf-st.done .m { background: #2f7d32; color: #fff; }
 .mf-st.open .m { border: 2px solid #fff; }
+.mf-st.lock, .mf-st.lock .k { color: #9d9ac0; }
+.mf-st.lock .m { font-size: 0.8em; filter: grayscale(1); }
 .mf-st.next { background: #ffd23f22; border-color: var(--gold); font-weight: 800; color: #fff; }
 .mf-st.next .m { background: var(--gold); color: var(--bg); }
 .mf-pager { flex: none; display: flex; align-items: center; justify-content: space-between; margin-top: var(--gg); font-weight: 800; color: var(--muted); }
