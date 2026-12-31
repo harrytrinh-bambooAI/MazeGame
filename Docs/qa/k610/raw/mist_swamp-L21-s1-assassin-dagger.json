@@ -1,0 +1,82 @@
+{
+ "c": {
+  "id": "mist_swamp-L21-s1-assassin-dagger",
+  "level": "gen:mist_swamp:s1",
+  "cls": "assassin",
+  "seed": "s1",
+  "mode": "kidlos",
+  "charLevel": 21,
+  "rarity": "legendary",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10,
+  "weapon": "dagger"
+ },
+ "downs": [],
+ "potions": -2,
+ "kills": 34,
+ "done": true,
+ "why": "cleared",
+ "t0": 2166.6666666666692,
+ "hp": 1111,
+ "atk": 166,
+ "def": 86,
+ "enemyLv": 21,
+ "pot0": 3,
+ "dealt": 34466,
+ "taken": 1147,
+ "casts": 20,
+ "attacks": 130,
+ "dealtBasic": 25000,
+ "dealtSkill": 9466,
+ "hits": 160,
+ "crits": 40,
+ "backstabs": 27,
+ "bsDmg": 12815,
+ "skillIds": {
+  "K": "kit_assassin_am_20",
+  "L": "kit_assassin_gio_20",
+  "SPACE": "kit_assassin_am_10"
+ },
+ "weapon": "dagger",
+ "castBy": {
+  "kit_assassin_am_20": 20
+ },
+ "heroSpeed": 241.595,
+ "alive0": 34,
+ "killT": [
+  683,
+  1917,
+  6933,
+  11650,
+  12617,
+  14267,
+  17767,
+  18983,
+  20817,
+  21433,
+  23700,
+  29417
+ ],
+ "t": 152217,
+ "setup": {
+  "ref": {
+   "hp": 1111,
+   "mana": 363,
+   "atk": 166,
+   "def": 86,
+   "speed": 241.20000000000002
+  },
+  "act": {
+   "hp": 1098,
+   "mana": 370,
+   "atk": 140,
+   "def": 106,
+   "speed": 237.375
+  },
+  "equipped": 9,
+  "slots": 9,
+  "afterTopup": null
+ }
+}

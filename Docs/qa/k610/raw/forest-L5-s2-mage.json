@@ -1,0 +1,79 @@
+{
+ "c": {
+  "id": "forest-L5-s2-mage",
+  "level": "gen:forest:s2",
+  "cls": "mage",
+  "seed": "s2",
+  "mode": "kidlos",
+  "charLevel": 5,
+  "rarity": "uncommon",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10
+ },
+ "downs": [],
+ "potions": 0,
+ "kills": 15,
+ "done": true,
+ "why": "cleared",
+ "t0": 2066.66666666667,
+ "hp": 253,
+ "atk": 43,
+ "def": 19,
+ "enemyLv": 5,
+ "pot0": 3,
+ "dealt": 5499,
+ "taken": 391,
+ "casts": 18,
+ "attacks": 54,
+ "dealtBasic": 4016,
+ "dealtSkill": 1483,
+ "hits": 63,
+ "crits": 4,
+ "backstabs": 0,
+ "bsDmg": 0,
+ "skillIds": {
+  "K": "fire_spark"
+ },
+ "weapon": "wand",
+ "castBy": {
+  "fire_spark": 18
+ },
+ "heroSpeed": 200,
+ "alive0": 15,
+ "killT": [
+  2200,
+  8283,
+  11867,
+  14083,
+  20617,
+  22417,
+  34367,
+  38767,
+  40100,
+  44033,
+  46800,
+  55550
+ ],
+ "t": 87517,
+ "setup": {
+  "ref": {
+   "hp": 253,
+   "mana": 222,
+   "atk": 43,
+   "def": 19,
+   "speed": 200
+  },
+  "act": {
+   "hp": 269,
+   "mana": 191,
+   "atk": 45,
+   "def": 22,
+   "speed": 200
+  },
+  "equipped": 9,
+  "slots": 10,
+  "afterTopup": null
+ }
+}

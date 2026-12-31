@@ -1,0 +1,81 @@
+{
+ "c": {
+  "id": "sun_moon_castle-L41-s2-mage",
+  "level": "gen:sun_moon_castle:s2",
+  "cls": "mage",
+  "seed": "s2",
+  "mode": "kidlos",
+  "charLevel": 41,
+  "rarity": "legendary",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10
+ },
+ "downs": [],
+ "potions": -3,
+ "kills": 56,
+ "done": true,
+ "why": "exit",
+ "t0": 2350.000000000001,
+ "hp": 1650,
+ "atk": 289,
+ "def": 156,
+ "enemyLv": 41,
+ "pot0": 3,
+ "dealt": 65096,
+ "taken": 4423,
+ "casts": 22,
+ "attacks": 274,
+ "dealtBasic": 63278,
+ "dealtSkill": 1818,
+ "hits": 197,
+ "crits": 7,
+ "backstabs": 0,
+ "bsDmg": 0,
+ "skillIds": {
+  "K": "kit_mage_lua_40",
+  "L": "kit_mage_bang_40",
+  "SPACE": "kit_mage_set_40"
+ },
+ "weapon": "wand",
+ "castBy": {
+  "kit_mage_lua_40": 22
+ },
+ "heroSpeed": 204.82,
+ "alive0": 74,
+ "killT": [
+  1767,
+  7383,
+  15200,
+  22300,
+  24533,
+  25567,
+  26233,
+  36383,
+  36383,
+  40750,
+  41483,
+  42933
+ ],
+ "t": 453333,
+ "setup": {
+  "ref": {
+   "hp": 1650,
+   "mana": 1073,
+   "atk": 289,
+   "def": 156,
+   "speed": 205.20000000000002
+  },
+  "act": {
+   "hp": 1874,
+   "mana": 1000,
+   "atk": 290,
+   "def": 176,
+   "speed": 209
+  },
+  "equipped": 9,
+  "slots": 10,
+  "afterTopup": null
+ }
+}

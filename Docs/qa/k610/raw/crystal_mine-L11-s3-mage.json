@@ -1,0 +1,81 @@
+{
+ "c": {
+  "id": "crystal_mine-L11-s3-mage",
+  "level": "gen:crystal_mine:s3",
+  "cls": "mage",
+  "seed": "s3",
+  "mode": "kidlos",
+  "charLevel": 11,
+  "rarity": "rare",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10
+ },
+ "downs": [],
+ "potions": 0,
+ "kills": 21,
+ "done": true,
+ "why": "exit",
+ "t0": 1900.000000000003,
+ "hp": 494,
+ "atk": 80,
+ "def": 39,
+ "enemyLv": 11,
+ "pot0": 3,
+ "dealt": 12693,
+ "taken": 400,
+ "casts": 14,
+ "attacks": 60,
+ "dealtBasic": 8505,
+ "dealtSkill": 4188,
+ "hits": 88,
+ "crits": 1,
+ "backstabs": 0,
+ "bsDmg": 0,
+ "skillIds": {
+  "K": "kit_mage_lua_10",
+  "L": "kit_mage_bang_10",
+  "SPACE": "kit_mage_set_10"
+ },
+ "weapon": "wand",
+ "castBy": {
+  "kit_mage_lua_10": 14
+ },
+ "heroSpeed": 200.01399999999998,
+ "alive0": 23,
+ "killT": [
+  1450,
+  6700,
+  15900,
+  17233,
+  24050,
+  25900,
+  26483,
+  38233,
+  39933,
+  50383,
+  57017,
+  59633
+ ],
+ "t": 144000,
+ "setup": {
+  "ref": {
+   "hp": 494,
+   "mana": 361,
+   "atk": 80,
+   "def": 39,
+   "speed": 200
+  },
+  "act": {
+   "hp": 518,
+   "mana": 329,
+   "atk": 78,
+   "def": 51,
+   "speed": 206.2
+  },
+  "equipped": 9,
+  "slots": 10,
+  "afterTopup": null
+ }
+}

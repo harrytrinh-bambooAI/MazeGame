@@ -1,0 +1,83 @@
+{
+ "c": {
+  "id": "sun_moon_castle-L41-s1-assassin-claw",
+  "level": "gen:sun_moon_castle:s1",
+  "cls": "assassin",
+  "seed": "s1",
+  "mode": "kidlos",
+  "charLevel": 41,
+  "rarity": "legendary",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10,
+  "weapon": "claw"
+ },
+ "downs": [],
+ "potions": -9,
+ "kills": 46,
+ "done": true,
+ "why": "exit",
+ "t0": 1450.000000000001,
+ "hp": 2005,
+ "atk": 312,
+ "def": 161,
+ "enemyLv": 41,
+ "pot0": 3,
+ "dealt": 58388,
+ "taken": 3946,
+ "casts": 20,
+ "attacks": 179,
+ "dealtBasic": 58388,
+ "dealtSkill": 0,
+ "hits": 165,
+ "crits": 44,
+ "backstabs": 35,
+ "bsDmg": 22932,
+ "skillIds": {
+  "K": "kit_assassin_am_40_claw",
+  "L": "kit_assassin_gio_40_claw",
+  "SPACE": "kit_assassin_am_30_claw"
+ },
+ "weapon": "claw",
+ "castBy": {
+  "kit_assassin_am_40_claw": 20
+ },
+ "heroSpeed": 247.866,
+ "alive0": 61,
+ "killT": [
+  14917,
+  26650,
+  32150,
+  33717,
+  36550,
+  37333,
+  38900,
+  43183,
+  47983,
+  49733,
+  50967,
+  52883
+ ],
+ "t": 372000,
+ "setup": {
+  "ref": {
+   "hp": 2005,
+   "mana": 641,
+   "atk": 312,
+   "def": 161,
+   "speed": 248.40000000000003
+  },
+  "act": {
+   "hp": 1807,
+   "mana": 670,
+   "atk": 308,
+   "def": 198,
+   "speed": 255.825
+  },
+  "wdelta": 8,
+  "equipped": 10,
+  "slots": 9,
+  "afterTopup": null
+ }
+}

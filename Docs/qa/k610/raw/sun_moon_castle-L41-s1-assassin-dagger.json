@@ -1,0 +1,82 @@
+{
+ "c": {
+  "id": "sun_moon_castle-L41-s1-assassin-dagger",
+  "level": "gen:sun_moon_castle:s1",
+  "cls": "assassin",
+  "seed": "s1",
+  "mode": "kidlos",
+  "charLevel": 41,
+  "rarity": "legendary",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10,
+  "weapon": "dagger"
+ },
+ "downs": [],
+ "potions": -6,
+ "kills": 47,
+ "done": true,
+ "why": "exit",
+ "t0": 2166.6666666666692,
+ "hp": 2005,
+ "atk": 304,
+ "def": 161,
+ "enemyLv": 41,
+ "pot0": 3,
+ "dealt": 54569,
+ "taken": 2343,
+ "casts": 19,
+ "attacks": 259,
+ "dealtBasic": 54380,
+ "dealtSkill": 189,
+ "hits": 228,
+ "crits": 58,
+ "backstabs": 11,
+ "bsDmg": 7826,
+ "skillIds": {
+  "K": "kit_assassin_am_40",
+  "L": "kit_assassin_gio_40",
+  "SPACE": "kit_assassin_am_30"
+ },
+ "weapon": "dagger",
+ "castBy": {
+  "kit_assassin_am_40": 19
+ },
+ "heroSpeed": 248.58899999999997,
+ "alive0": 61,
+ "killT": [
+  14550,
+  15533,
+  24867,
+  25100,
+  28217,
+  29167,
+  33517,
+  35883,
+  38317,
+  46600,
+  50000,
+  51450
+ ],
+ "t": 358667,
+ "setup": {
+  "ref": {
+   "hp": 2005,
+   "mana": 641,
+   "atk": 304,
+   "def": 161,
+   "speed": 248.40000000000003
+  },
+  "act": {
+   "hp": 1936,
+   "mana": 706,
+   "atk": 299,
+   "def": 185,
+   "speed": 230.17499999999998
+  },
+  "equipped": 9,
+  "slots": 9,
+  "afterTopup": null
+ }
+}

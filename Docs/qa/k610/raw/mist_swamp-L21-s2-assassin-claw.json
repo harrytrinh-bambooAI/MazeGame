@@ -1,0 +1,83 @@
+{
+ "c": {
+  "id": "mist_swamp-L21-s2-assassin-claw",
+  "level": "gen:mist_swamp:s2",
+  "cls": "assassin",
+  "seed": "s2",
+  "mode": "kidlos",
+  "charLevel": 21,
+  "rarity": "legendary",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10,
+  "weapon": "claw"
+ },
+ "downs": [],
+ "potions": 0,
+ "kills": 17,
+ "done": true,
+ "why": "cleared",
+ "t0": 2766.666666666664,
+ "hp": 1111,
+ "atk": 181,
+ "def": 86,
+ "enemyLv": 21,
+ "pot0": 3,
+ "dealt": 18347,
+ "taken": 1791,
+ "casts": 12,
+ "attacks": 65,
+ "dealtBasic": 12325,
+ "dealtSkill": 6022,
+ "hits": 68,
+ "crits": 14,
+ "backstabs": 23,
+ "bsDmg": 9834,
+ "skillIds": {
+  "K": "kit_assassin_am_20_claw",
+  "L": "kit_assassin_gio_20_claw",
+  "SPACE": "kit_assassin_am_10_claw"
+ },
+ "weapon": "claw",
+ "castBy": {
+  "kit_assassin_am_20_claw": 12
+ },
+ "heroSpeed": 238.887,
+ "alive0": 17,
+ "killT": [
+  48767,
+  55383,
+  57433,
+  62300,
+  67400,
+  71433,
+  74883,
+  79100,
+  83450,
+  106833,
+  110050,
+  121033
+ ],
+ "t": 155300,
+ "setup": {
+  "ref": {
+   "hp": 1111,
+   "mana": 363,
+   "atk": 181,
+   "def": 86,
+   "speed": 241.20000000000002
+  },
+  "act": {
+   "hp": 1089,
+   "mana": 393,
+   "atk": 164,
+   "def": 112,
+   "speed": 257.175
+  },
+  "wdelta": 15,
+  "equipped": 10,
+  "slots": 9,
+  "afterTopup": null
+ }
+}

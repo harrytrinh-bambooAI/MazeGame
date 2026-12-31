@@ -1,0 +1,84 @@
+{
+ "c": {
+  "id": "forest-L5-s1-assassin-claw",
+  "level": "gen:forest:s1",
+  "cls": "assassin",
+  "seed": "s1",
+  "mode": "kidlos",
+  "charLevel": 5,
+  "rarity": "uncommon",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10,
+  "weapon": "claw"
+ },
+ "downs": [
+  {
+   "t": 18333,
+   "tx": 16,
+   "ty": 11,
+   "near": 0.1
+  }
+ ],
+ "potions": 0,
+ "kills": 12,
+ "done": true,
+ "why": "cleared",
+ "t0": 2666.6666666666647,
+ "hp": 271,
+ "atk": 52,
+ "def": 23,
+ "enemyLv": 5,
+ "pot0": 3,
+ "dealt": 5580,
+ "taken": 470,
+ "casts": 0,
+ "attacks": 73,
+ "dealtBasic": 5580,
+ "dealtSkill": 0,
+ "hits": 68,
+ "crits": 12,
+ "backstabs": 8,
+ "bsDmg": 1588,
+ "skillIds": {},
+ "weapon": "claw",
+ "castBy": {},
+ "heroSpeed": 223.6,
+ "alive0": 12,
+ "killT": [
+  4017,
+  9617,
+  29117,
+  35400,
+  41017,
+  43367,
+  52117,
+  55350,
+  56383,
+  66933,
+  75700,
+  77300
+ ],
+ "t": 77300,
+ "setup": {
+  "ref": {
+   "hp": 271,
+   "mana": 105,
+   "atk": 52,
+   "def": 23,
+   "speed": 225
+  },
+  "act": {
+   "hp": 283,
+   "mana": 111,
+   "atk": 43,
+   "def": 25,
+   "speed": 241.875
+  },
+  "wdelta": 3,
+  "equipped": 10,
+  "slots": 9,
+  "afterTopup": null
+ }
+}

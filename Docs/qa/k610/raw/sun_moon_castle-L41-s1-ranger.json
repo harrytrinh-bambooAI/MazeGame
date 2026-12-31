@@ -1,0 +1,81 @@
+{
+ "c": {
+  "id": "sun_moon_castle-L41-s1-ranger",
+  "level": "gen:sun_moon_castle:s1",
+  "cls": "ranger",
+  "seed": "s1",
+  "mode": "kidlos",
+  "charLevel": 41,
+  "rarity": "legendary",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10
+ },
+ "downs": [],
+ "potions": -2,
+ "kills": 47,
+ "done": true,
+ "why": "exit",
+ "t0": 1900.000000000003,
+ "hp": 2055,
+ "atk": 316,
+ "def": 166,
+ "enemyLv": 41,
+ "pot0": 3,
+ "dealt": 51147,
+ "taken": 5695,
+ "casts": 20,
+ "attacks": 370,
+ "dealtBasic": 40405,
+ "dealtSkill": 10742,
+ "hits": 439,
+ "crits": 48,
+ "backstabs": 0,
+ "bsDmg": 0,
+ "skillIds": {
+  "K": "kit_ranger_thucvat_40",
+  "L": "kit_ranger_gio_40",
+  "SPACE": "kit_ranger_thucvat_30"
+ },
+ "weapon": "bow",
+ "castBy": {
+  "kit_ranger_thucvat_40": 20
+ },
+ "heroSpeed": 251.78400000000002,
+ "alive0": 61,
+ "killT": [
+  13917,
+  16367,
+  18017,
+  29050,
+  32933,
+  35217,
+  35217,
+  42733,
+  47100,
+  49350,
+  50900,
+  51167
+ ],
+ "t": 360000,
+ "setup": {
+  "ref": {
+   "hp": 2055,
+   "mana": 646,
+   "atk": 316,
+   "def": 166,
+   "speed": 251.71200000000002
+  },
+  "act": {
+   "hp": 1902,
+   "mana": 693,
+   "atk": 298,
+   "def": 205,
+   "speed": 245.328
+  },
+  "equipped": 9,
+  "slots": 9,
+  "afterTopup": null
+ }
+}

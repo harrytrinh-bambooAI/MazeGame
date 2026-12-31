@@ -1,0 +1,86 @@
+{
+ "c": {
+  "id": "forest-L5-s3-ranger",
+  "level": "gen:forest:s3",
+  "cls": "ranger",
+  "seed": "s3",
+  "mode": "kidlos",
+  "charLevel": 5,
+  "rarity": "uncommon",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10
+ },
+ "downs": [
+  {
+   "t": 31683,
+   "tx": 2,
+   "ty": 10,
+   "near": 1.9
+  }
+ ],
+ "potions": -1,
+ "kills": 16,
+ "done": true,
+ "why": "cleared",
+ "t0": 2616.666666666665,
+ "hp": 285,
+ "atk": 51,
+ "def": 24,
+ "enemyLv": 5,
+ "pot0": 3,
+ "dealt": 6807,
+ "taken": 639,
+ "casts": 16,
+ "attacks": 101,
+ "dealtBasic": 4838,
+ "dealtSkill": 1969,
+ "hits": 249,
+ "crits": 15,
+ "backstabs": 0,
+ "bsDmg": 0,
+ "skillIds": {
+  "K": "leaf_arrow_intro"
+ },
+ "weapon": "bow",
+ "castBy": {
+  "leaf_arrow_intro": 16
+ },
+ "heroSpeed": 227.46,
+ "alive0": 16,
+ "killT": [
+  3517,
+  6400,
+  8767,
+  12267,
+  19700,
+  27033,
+  30533,
+  44517,
+  45283,
+  45900,
+  62050,
+  64617
+ ],
+ "t": 96567,
+ "setup": {
+  "ref": {
+   "hp": 285,
+   "mana": 110,
+   "atk": 51,
+   "def": 24,
+   "speed": 228
+  },
+  "act": {
+   "hp": 296,
+   "mana": 122,
+   "atk": 42,
+   "def": 24,
+   "speed": 232.56
+  },
+  "equipped": 9,
+  "slots": 9,
+  "afterTopup": null
+ }
+}

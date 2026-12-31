@@ -1,0 +1,91 @@
+{
+ "c": {
+  "id": "gear_citadel-L31-s3-assassin-claw",
+  "level": "gen:gear_citadel:s3",
+  "cls": "assassin",
+  "seed": "s3",
+  "mode": "kidlos",
+  "charLevel": 31,
+  "rarity": "legendary",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10,
+  "weapon": "claw"
+ },
+ "downs": [
+  {
+   "t": 83350,
+   "tx": 25,
+   "ty": 5,
+   "near": 17
+  }
+ ],
+ "potions": -1,
+ "kills": 40,
+ "done": true,
+ "why": "exit",
+ "t0": 2316.666666666668,
+ "hp": 1557,
+ "atk": 246,
+ "def": 123,
+ "enemyLv": 31,
+ "pot0": 3,
+ "dealt": 53947,
+ "taken": 6101,
+ "casts": 22,
+ "attacks": 189,
+ "dealtBasic": 53845,
+ "dealtSkill": 102,
+ "hits": 258,
+ "crits": 61,
+ "backstabs": 3,
+ "bsDmg": 1162,
+ "skillIds": {
+  "K": "kit_assassin_am_30_claw",
+  "L": "kit_assassin_gio_30_claw",
+  "SPACE": "kit_assassin_am_20_claw"
+ },
+ "weapon": "claw",
+ "castBy": {
+  "kit_assassin_am_30_claw": 17,
+  "kit_assassin_am_30": 5
+ },
+ "heroSpeed": 242.231,
+ "alive0": 45,
+ "killT": [
+  17300,
+  18083,
+  27717,
+  28133,
+  33133,
+  51600,
+  74517,
+  75300,
+  80683,
+  91033,
+  92500,
+  92600
+ ],
+ "t": 364000,
+ "setup": {
+  "ref": {
+   "hp": 1557,
+   "mana": 502,
+   "atk": 246,
+   "def": 123,
+   "speed": 244.8
+  },
+  "act": {
+   "hp": 1448,
+   "mana": 506,
+   "atk": 238,
+   "def": 148,
+   "speed": 260.77500000000003
+  },
+  "wdelta": 9,
+  "equipped": 10,
+  "slots": 9,
+  "afterTopup": null
+ }
+}

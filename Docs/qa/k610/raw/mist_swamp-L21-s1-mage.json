@@ -1,0 +1,81 @@
+{
+ "c": {
+  "id": "mist_swamp-L21-s1-mage",
+  "level": "gen:mist_swamp:s1",
+  "cls": "mage",
+  "seed": "s1",
+  "mode": "kidlos",
+  "charLevel": 21,
+  "rarity": "legendary",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10
+ },
+ "downs": [],
+ "potions": 0,
+ "kills": 34,
+ "done": true,
+ "why": "cleared",
+ "t0": 1750.0000000000023,
+ "hp": 916,
+ "atk": 157,
+ "def": 83,
+ "enemyLv": 21,
+ "pot0": 3,
+ "dealt": 33627,
+ "taken": 2100,
+ "casts": 29,
+ "attacks": 142,
+ "dealtBasic": 23953,
+ "dealtSkill": 9674,
+ "hits": 150,
+ "crits": 9,
+ "backstabs": 0,
+ "bsDmg": 0,
+ "skillIds": {
+  "K": "kit_mage_lua_20",
+  "L": "kit_mage_bang_20",
+  "SPACE": "kit_mage_set_20"
+ },
+ "weapon": "wand",
+ "castBy": {
+  "kit_mage_lua_20": 29
+ },
+ "heroSpeed": 203.17899999999997,
+ "alive0": 34,
+ "killT": [
+  3383,
+  7417,
+  7983,
+  9900,
+  12017,
+  16017,
+  18933,
+  21650,
+  21750,
+  23967,
+  36317,
+  39917
+ ],
+ "t": 196333,
+ "setup": {
+  "ref": {
+   "hp": 916,
+   "mana": 609,
+   "atk": 157,
+   "def": 83,
+   "speed": 203.6
+  },
+  "act": {
+   "hp": 1073,
+   "mana": 557,
+   "atk": 163,
+   "def": 99,
+   "speed": 204.2
+  },
+  "equipped": 9,
+  "slots": 10,
+  "afterTopup": null
+ }
+}

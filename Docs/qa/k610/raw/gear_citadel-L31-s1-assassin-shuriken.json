@@ -1,0 +1,83 @@
+{
+ "c": {
+  "id": "gear_citadel-L31-s1-assassin-shuriken",
+  "level": "gen:gear_citadel:s1",
+  "cls": "assassin",
+  "seed": "s1",
+  "mode": "kidlos",
+  "charLevel": 31,
+  "rarity": "legendary",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10,
+  "weapon": "shuriken"
+ },
+ "downs": [],
+ "potions": -8,
+ "kills": 33,
+ "done": true,
+ "why": "exit",
+ "t0": 2300.0000000000014,
+ "hp": 1557,
+ "atk": 259,
+ "def": 123,
+ "enemyLv": 31,
+ "pot0": 3,
+ "dealt": 46285,
+ "taken": 668,
+ "casts": 15,
+ "attacks": 92,
+ "dealtBasic": 46285,
+ "dealtSkill": 0,
+ "hits": 241,
+ "crits": 69,
+ "backstabs": 7,
+ "bsDmg": 2900,
+ "skillIds": {
+  "K": "kit_assassin_am_30_shuriken",
+  "L": "kit_assassin_gio_30_shuriken",
+  "SPACE": "kit_assassin_am_20_shuriken"
+ },
+ "weapon": "shuriken",
+ "castBy": {
+  "kit_assassin_am_30_shuriken": 15
+ },
+ "heroSpeed": 245.34,
+ "alive0": 39,
+ "killT": [
+  2283,
+  2500,
+  4883,
+  7200,
+  7700,
+  9100,
+  13583,
+  14483,
+  17667,
+  17917,
+  19700,
+  40167
+ ],
+ "t": 325333,
+ "setup": {
+  "ref": {
+   "hp": 1557,
+   "mana": 502,
+   "atk": 259,
+   "def": 123,
+   "speed": 244.8
+  },
+  "act": {
+   "hp": 1454,
+   "mana": 521,
+   "atk": 234,
+   "def": 147,
+   "speed": 234.9
+  },
+  "wdelta": 22,
+  "equipped": 10,
+  "slots": 9,
+  "afterTopup": null
+ }
+}

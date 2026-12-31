@@ -1,0 +1,80 @@
+{
+ "c": {
+  "id": "crystal_mine-L11-s1-ranger",
+  "level": "gen:crystal_mine:s1",
+  "cls": "ranger",
+  "seed": "s1",
+  "mode": "kidlos",
+  "charLevel": 11,
+  "rarity": "rare",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10
+ },
+ "downs": [],
+ "potions": 0,
+ "kills": 26,
+ "done": true,
+ "why": "cleared",
+ "t0": 3233.333333333326,
+ "hp": 578,
+ "atk": 96,
+ "def": 46,
+ "enemyLv": 11,
+ "pot0": 3,
+ "dealt": 18174,
+ "taken": 985,
+ "casts": 20,
+ "attacks": 161,
+ "dealtBasic": 13748,
+ "dealtSkill": 4426,
+ "hits": 368,
+ "crits": 35,
+ "backstabs": 0,
+ "bsDmg": 0,
+ "skillIds": {
+  "K": "kit_ranger_thucvat_10",
+  "L": "kit_ranger_gio_10"
+ },
+ "weapon": "bow",
+ "castBy": {
+  "kit_ranger_thucvat_10": 20
+ },
+ "heroSpeed": 234.496,
+ "alive0": 26,
+ "killT": [
+  2833,
+  3017,
+  6217,
+  8050,
+  10400,
+  18833,
+  20667,
+  24050,
+  26233,
+  29400,
+  30717,
+  36617
+ ],
+ "t": 172783,
+ "setup": {
+  "ref": {
+   "hp": 578,
+   "mana": 173,
+   "atk": 96,
+   "def": 46,
+   "speed": 234.38400000000001
+  },
+  "act": {
+   "hp": 586,
+   "mana": 191,
+   "atk": 79,
+   "def": 52,
+   "speed": 233.472
+  },
+  "equipped": 9,
+  "slots": 9,
+  "afterTopup": null
+ }
+}

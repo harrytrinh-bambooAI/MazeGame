@@ -1,0 +1,102 @@
+// Probe K-610 (Helen), tạm, không commit: dps đòn thường + từng chiêu + vòng chiêu lên quái bất động; Sát Thủ x 3 vũ khí x (trước mặt / sau lưng).
+import { getContent, type ClassId } from '@/content';
+import { kitCombat, kitPool, kitSkillsFor } from '@/domain/character/classKit';
+import { referenceHeroStats } from '@/domain/testing/heroes';
+import { parseAsciiLevel } from './level';
+import { NO_INPUT, type HeroInput } from './types';
+import { STEP_MS, World } from './world';
+import { writeFileSync } from 'node:fs';
+
+const content = getContent();
+const ROWS = ['#################', '#...............#', '#.P...W.........#', '#...............#', '#################'];
+type Cfg = 'front' | 'back';
+function mkw(cls: ClassId, L: number, weapon: string, seed: string, skills: Record<string, any>) {
+  const stats = referenceHeroStats(content, cls, L, undefined, undefined, true);
+  const w = new World(parseAsciiLevel('t', 'forest', 1, ROWS), content, { seed, heroStats: stats, heroKit: kitCombat(content, cls, L), classKit: true, elements: true } as never);
+  w.hero.weapon = weapon as never;
+  w.hero.skills = skills as never;
+  w.hero.pos = { x: w.hero.pos.x + 400, y: w.hero.pos.y };
+  return w;
+}
+function run(cls: ClassId, L: number, weapon: string, seed: string, mode: string, cfg: Cfg, skillId?: string) {
+  let skills: Record<string, any> = kitSkillsFor(content, cls, L, undefined, weapon) as any;
+  if (skillId) { const s = kitPool(content, cls, L, weapon).find((x) => x.id === skillId); if (!s) return null; skills = { K: { ...s, key: 'K' } }; }
+  const w = mkw(cls, L, weapon, seed, skills);
+  const e = w.enemies[0]!; const wpName = weapon;
+  const home = { x: 0, y: 0 };
+  let dmg = 0, casts = 0, hits = 0, bs = 0;
+  for (let t = 0; t < 30000; t += STEP_MS) {
+    e.hp = e.maxHp = 1e9; e.cooldownUntil = 1e9; { const hp = w.hero.pos; const d = home.x - 0; const off = (wpName === 'shuriken' ? 150 : 56); e.pos = { x: hp.x + off, y: hp.y }; e.prev = { ...e.pos }; }
+    if (cfg === 'back') { e.facing = { x: 1, y: 0 }; e.aggro = false; } else e.facing = { x: -1, y: 0 };
+    if (!['basic', 'rotReal', 'rot3Real'].includes(mode)) w.hero.mana = w.hero.maxMana;
+    w.hero.setFacing(1, 0);
+    let skill: any = null;
+    const attack = mode !== 'one';
+    if (mode === 'one') skill = 'K';
+    else if (mode === 'rotReal') skill = 'K';
+    else if (mode === 'rot3Real') for (const k of ['K', 'L', 'SPACE']) { const sk = (w.hero.skills as any)[k]; if (!sk) continue; if (w.time >= (w.hero.cooldownUntil[k] ?? 0) && w.hero.mana >= w.hero.skillCost(sk)) { skill = k; break; } }
+    const inp: HeroInput = { ...NO_INPUT, attack: mode === 'one' ? false : attack, skill };
+    w.step(inp);
+    for (const ev of w.drainEvents()) {
+      if (ev.type === 'enemyHit') { dmg += ev.damage; hits++; if ((ev as any).backstab) bs++; }
+      if (ev.type === 'skillCast') casts++;
+    }
+  }
+  return { dps: dmg / 30, casts, hits, bs };
+}
+function once(L: number, wp: string, seed: string, cfg: Cfg, id: string): number {
+  const s = kitPool(content, 'assassin', L, wp).find((x) => x.id === id)!;
+  const w = mkw('assassin', L, wp, seed, { K: { ...s, key: 'K' } });
+  const e = w.enemies[0]!; const wpName = wp;
+  const home = { x: 0, y: 0 };
+  let dmg = 0;
+  for (let t = 0; t < 6000; t += STEP_MS) {
+    e.hp = e.maxHp = 1e9; e.cooldownUntil = 1e9; { const hp = w.hero.pos; const d = home.x - 0; const off = (wpName === 'shuriken' ? 150 : 56); e.pos = { x: hp.x + off, y: hp.y }; e.prev = { ...e.pos }; }
+    if (cfg === 'back') { e.facing = { x: 1, y: 0 }; e.aggro = false; } else e.facing = { x: -1, y: 0 };
+    w.hero.mana = w.hero.maxMana; w.hero.setFacing(1, 0);
+    w.step({ ...NO_INPUT, skill: t === 0 ? 'K' : null });
+    for (const ev of w.drainEvents()) if (ev.type === 'enemyHit') dmg += ev.damage;
+  }
+  return dmg;
+}
+function onceFixed(L: number, wp: string, seed: string, cfg: Cfg, id: string): number {
+  const s = kitPool(content, 'assassin', L, wp).find((x) => x.id === id)!;
+  const w = mkw('assassin', L, wp, seed, { K: { ...s, key: 'K' } });
+  const e = w.enemies[0]!; const wpName = wp;
+  const home = { x: 0, y: 0 };
+  let dmg = 0; let start = { x: 0, y: 0 };
+  for (let t = 0; t < 6000; t += STEP_MS) {
+    e.hp = e.maxHp = 1e9; e.cooldownUntil = 1e9; { const hp = w.hero.pos; const d = home.x - 0; const off = (wpName === 'shuriken' ? 500 : 56); if (t === 0) { start = { x: hp.x + off, y: hp.y }; } e.pos = { ...start }; e.prev = { ...start }; }
+    if (cfg === 'back') { e.facing = { x: 1, y: 0 }; e.aggro = false; } else e.facing = { x: -1, y: 0 };
+    w.hero.mana = w.hero.maxMana; w.hero.setFacing(1, 0);
+    w.step({ ...NO_INPUT, skill: t === 0 ? 'K' : null });
+    for (const ev of w.drainEvents()) if (ev.type === 'enemyHit') dmg += ev.damage;
+  }
+  return dmg;
+}
+const avg = (xs: number[]) => +(xs.reduce((a, b) => a + b, 0) / xs.length).toFixed(1);
+it('probe', () => {
+  const out: any[] = [];
+  const SEEDS = ['a', 'b', 'c'];
+  for (const L of [11, 21, 31, 41, 50]) {
+    for (const c of ['guardian', 'ranger', 'mage'] as ClassId[]) {
+      const wp = content.classes.get(c)!.starterWeapon;
+      const row: any = { lv: L, c, weapon: wp, cfg: 'front', keys: Object.entries(kitSkillsFor(content, c, L, undefined, wp)).map(([k, v]: any) => k + '=' + v.id).join(' ') };
+      for (const m of ['basic', 'rotReal', 'rot3Real']) { const rs = SEEDS.map((s) => run(c, L, wp, s, m, 'front')!); row[m] = avg(rs.map((r) => r.dps)); row[m + 'Casts'] = rs[0]!.casts; }
+      out.push(row);
+    }
+    for (const wp of ['dagger', 'shuriken', 'claw']) for (const cfg of ['front', 'back'] as Cfg[]) {
+      const row: any = { lv: L, c: 'assassin', weapon: wp, cfg, keys: Object.entries(kitSkillsFor(content, 'assassin', L, undefined, wp)).map(([k, v]: any) => k + '=' + v.id).join(' ') };
+      for (const m of ['basic', 'rotReal', 'rot3Real']) { const rs = SEEDS.map((s) => run('assassin', L, wp, s, m, cfg)!); row[m] = avg(rs.map((r) => r.dps)); row[m + 'Casts'] = rs[0]!.casts; row[m + 'Bs'] = avg(rs.map((r) => r.bs)); row[m + 'Hits'] = avg(rs.map((r) => r.hits)); }
+      const sl = L >= 50 ? 50 : Math.floor(L / 10) * 10;
+      row.sk = {} as any;
+      for (const line of ['am', 'gio']) {
+        const id = `kit_assassin_${line}_${sl}` + (wp === 'dagger' ? '' : '_' + wp);
+        const rs = SEEDS.map((s) => run('assassin', L, wp, s, 'one', cfg, id));
+        if (rs[0]) row.sk[id] = { perCast: avg(SEEDS.map((s) => once(L, wp, s, cfg, id))), perCastFixed: avg(SEEDS.map((s) => onceFixed(L, wp, s, cfg, id))), dpsLoop: avg(rs.map((r) => r!.dps)), casts: rs[0].casts, bs: avg(rs.map((r) => r!.bs)) };
+      }
+      out.push(row);
+    }
+  }
+  writeFileSync(process.env.H610_PROBE_OUT!, JSON.stringify(out, null, 1));
+});

@@ -1,0 +1,81 @@
+{
+ "c": {
+  "id": "mist_swamp-L21-s2-ranger",
+  "level": "gen:mist_swamp:s2",
+  "cls": "ranger",
+  "seed": "s2",
+  "mode": "kidlos",
+  "charLevel": 21,
+  "rarity": "legendary",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10
+ },
+ "downs": [],
+ "potions": 0,
+ "kills": 17,
+ "done": true,
+ "why": "cleared",
+ "t0": 2166.6666666666692,
+ "hp": 1141,
+ "atk": 172,
+ "def": 89,
+ "enemyLv": 21,
+ "pot0": 3,
+ "dealt": 16626,
+ "taken": 2438,
+ "casts": 15,
+ "attacks": 163,
+ "dealtBasic": 13176,
+ "dealtSkill": 3450,
+ "hits": 249,
+ "crits": 25,
+ "backstabs": 0,
+ "bsDmg": 0,
+ "skillIds": {
+  "K": "kit_ranger_thucvat_20",
+  "L": "kit_ranger_gio_20",
+  "SPACE": "kit_ranger_thucvat_10"
+ },
+ "weapon": "bow",
+ "castBy": {
+  "kit_ranger_thucvat_20": 15
+ },
+ "heroSpeed": 244.86,
+ "alive0": 17,
+ "killT": [
+  47883,
+  50283,
+  51600,
+  57933,
+  61917,
+  65900,
+  109817,
+  113200,
+  115383,
+  116517,
+  118167,
+  121450
+ ],
+ "t": 197783,
+ "setup": {
+  "ref": {
+   "hp": 1141,
+   "mana": 368,
+   "atk": 172,
+   "def": 89,
+   "speed": 244.41600000000003
+  },
+  "act": {
+   "hp": 1096,
+   "mana": 348,
+   "atk": 159,
+   "def": 120,
+   "speed": 241.68
+  },
+  "equipped": 9,
+  "slots": 9,
+  "afterTopup": null
+ }
+}

@@ -1,0 +1,81 @@
+{
+ "c": {
+  "id": "gear_citadel-L31-s3-mage",
+  "level": "gen:gear_citadel:s3",
+  "cls": "mage",
+  "seed": "s3",
+  "mode": "kidlos",
+  "charLevel": 31,
+  "rarity": "legendary",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10
+ },
+ "downs": [],
+ "potions": -2,
+ "kills": 36,
+ "done": true,
+ "why": "exit",
+ "t0": 1683.3333333333353,
+ "hp": 1282,
+ "atk": 224,
+ "def": 119,
+ "enemyLv": 31,
+ "pot0": 3,
+ "dealt": 48957,
+ "taken": 2041,
+ "casts": 18,
+ "attacks": 128,
+ "dealtBasic": 48401,
+ "dealtSkill": 556,
+ "hits": 195,
+ "crits": 8,
+ "backstabs": 0,
+ "bsDmg": 0,
+ "skillIds": {
+  "K": "kit_mage_lua_30",
+  "L": "kit_mage_bang_30",
+  "SPACE": "kit_mage_set_30"
+ },
+ "weapon": "wand",
+ "castBy": {
+  "kit_mage_lua_30": 18
+ },
+ "heroSpeed": 204.387,
+ "alive0": 45,
+ "killT": [
+  14517,
+  17100,
+  22700,
+  22883,
+  23317,
+  42883,
+  50933,
+  51500,
+  53400,
+  86883,
+  86883,
+  90517
+ ],
+ "t": 320667,
+ "setup": {
+  "ref": {
+   "hp": 1282,
+   "mana": 841,
+   "atk": 224,
+   "def": 119,
+   "speed": 204.4
+  },
+  "act": {
+   "hp": 1320,
+   "mana": 738,
+   "atk": 224,
+   "def": 150,
+   "speed": 211.79999999999998
+  },
+  "equipped": 9,
+  "slots": 10,
+  "afterTopup": null
+ }
+}
