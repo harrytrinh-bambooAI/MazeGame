@@ -101,13 +101,14 @@ const cone = (x: number, y: number, z: number, d: number, h: number, c: number, 
 const SKIN = 0xf3d2b3;
 const INK = 0x1b2130;
 
-// ---------- Anh hùng: Sữa (hộ vệ) · Bơ (xạ thủ) · Kem (pháp sư) — tông "anh hùng ngầu" (giáp, tấm che mặt phát sáng) ----------
-export type HeroClass = 'guardian' | 'ranger' | 'mage' | 'assassin';
+// ---------- Anh hùng: Sữa (hộ vệ) · Bơ (xạ thủ) · Kem (pháp sư) · Dược Sĩ (S97, ?cls3) — tông "anh hùng ngầu" (giáp, tấm che mặt phát sáng) ----------
+export type HeroClass = 'guardian' | 'ranger' | 'mage' | 'assassin' | 'alchemist';
 
 const CLASS_COL: Record<HeroClass, { main: number; dark: number; light: number; visor: number; hair: number }> = {
   guardian: { main: 0x2f6bff, dark: 0x1b3f9e, light: 0x6fa0ff, visor: PAL.cyan, hair: 0x3a2a1a },
   ranger: { main: 0x2e8b57, dark: 0x1e5a3a, light: 0x7bd38f, visor: PAL.lime, hair: 0x6b4a2a },
   mage: { main: 0x6a3de8, dark: 0x3f2290, light: 0xa98bff, visor: 0xffd23f, hair: 0xf2f2ff },
+  alchemist: { main: 0x3dbb8a, dark: 0x23775a, light: 0x8ae6bf, visor: 0xc8ff3c, hair: 0x2a3a2a }, // K-674: màu nghề #3DBB8A, mô hình giữ khung chung (vũ khí Bình / Vạc / Ống rơi vào nhánh gậy mặc định)
   assassin: { main: 0x4b3b8f, dark: 0x2d2358, light: 0x8f7fd6, visor: 0xb9a7ff, hair: 0x1b1f3b }, // K-590: chỉ màu (#4B3B8F), mô hình giữ khung chung
 };
 
