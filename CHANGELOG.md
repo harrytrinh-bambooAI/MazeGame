@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Phòng làng đông bé: một bạn rời, các ô trên màn chơi dồn lại thì hình mặt, màu, nghề vẫn đúng bé; hình bạn tải hỏng thì game thử tải lại 2 lần; thú cưng của bạn vào giữa ván đã hiện ra (K-251231-867).
 - Sửa (Sát Thủ): 5 chiêu hệ Gió dùng hình riêng, không còn mượn hình Sét; hình lướt quay theo hướng bé lướt; vòng Lốc Dao và Bão Dao khớp đúng vùng đánh (K-251231-862).
 - Sửa (Sát Thủ): bấm Nhát Sau Lưng khi chưa có quái gần thì hiện «🎯 Lại gần quái hơn»; chiêu này đánh được cả boss; Phân Thân Bóng thấy bóng mờ của bé ở chỗ sắp nổ (K-251231-860).
 - Máy nhẹ hơn khi chơi: hình Sát Thủ và Dược Sĩ chỉ nạp khi trong màn có bé cần (bé nghề khác đỡ khoảng 98 MB bộ nhớ hình ở máy màn nét).
