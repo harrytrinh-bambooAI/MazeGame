@@ -1,5 +1,5 @@
 # SPRINT-097 · Phạm vi sprint 0.9.7 (Mê Cung Ánh Sáng): nghề Dược Sĩ + Giáp Cỗ Máy / mở T4
-Phiên bản: v1.02 · 2026-12-31 · Mia (PO-1) · thẻ K-251231-647, K-251231-661, K-251231-669
+Phiên bản: v1.03 · 2026-12-31 · Mia (PO-1) · thẻ K-251231-647, K-251231-661, K-251231-669, K-251231-742
 Nguồn: `Docs/product/PO-DECISIONS.md` v1.73 (PD-636, 640..642, 647, 656..660 mới); `GAMEPLAY-NEXT-PLAN.md` v0.06 (Mục 0.2, 0B.1, 0B.2 Dược Sĩ, 3.3, 3.4, Mục 4 hàng Dược Sĩ, cây NGHỀ Dược Sĩ ~dòng 515, Giáp Cỗ Máy dòng 142); `TRAN-PHAI-ASCENDANCY.md` v1.07 (cây Dược Sĩ 13 nút, PD-604..609); `GAMEPLAY-NEXT-TECH.md` v1.04 (hàng Dược Sĩ, số cũ); `SPRINT-096.md` v1.00 (mẫu); `.claude/DECISIONS.md` dòng K-548..K-646 và 29/12 12:43 "HARRY-GIU-TIEN-DO" (đọc 31/12); mã nguồn `v0.9.6` (tag 49a957c2). Bản đã phát hành: 0.9.6 (Sát Thủ, ẩn sau `?cls2`).
 Tất cả là chốt TẠM (Harry xem lại sau). Không thêm tính năng ngoài PLAN: chỉ xếp thẻ cho phạm vi Harry đã duyệt (PLAN-1.0-GO 29/12, dời số bản theo PD-636) và 4 thẻ backlog 0.9.7 đã có.
 
@@ -77,7 +77,7 @@ Cỡ S/M/L là TẠM; số agent-ngày chỉ ghi khi Ben đã có; còn lại "B
 | S97-24 | Soát độc lập diff: lần 1 giữa Pha B (sim buff / độc), lần 2 trước phát hành (cả diff) | Tech Lead · Ben | S | diff `release/0.9.7` | Báo cáo chỉ lỗi; 0 lỗi Cao chưa xử lý; kiểm riêng thứ tự buff / đỡ đòn (H1 0.9.6) |
 | S97-25 | Rà hình tạm trước phát hành: 10 điểm gắn hình + `'★'` + đạn từng vũ khí + `grep` emoji [tạm] trong sảnh / HUD / popup | PO · Mia (Jarvis xem ảnh) | S | bảng 10 điểm từ S97-04 | 10/10 điểm ảnh thật ở 667×375 và 932×430; 0 dòng hình [tạm] còn ở điểm gắn (ngoại lệ ghi `tệp:dòng`); Mia không nhận hình tạm ở bản phát hành |
 
-**Cổng phát hành 0.9.7:** (1) S97-01..25 xong; (2) golden 35/35 + bitparity 3/3 (ngoại lệ 1 dòng `scenarios.ts` đã ghi); `check-boundaries` sạch; hồi quy chỉ phần bị ảnh hưởng (vitest related, mobile_shell, core, coop, talent_t4) xanh; story 26/26 + contracts 26/26; `npm run build` sạch; (3) **ba cổng rút từ 0.9.6** (nhãn PD-659): (a) 0 hình tạm (S97-25); (b) ngưỡng cân bằng đã đo 2 vòng và ghi Đạt / lý do (S97-23); (d) test đường thật buff + rà mọi `takeHit` (S97-13, 24); (c) bot và (e) đổi số là luật thẻ, không phải cổng, không có cổng cờ ẩn co-op (cờ ẩn: PD-656 + PD-640); (4) demo PO rồi owner. Dược Sĩ ẩn sau `?cls3` nên số cân bằng [TẠM] không chặn phát hành (tiền lệ K-634); **T4** chỉ bật mặc định khi S97-23 đo trần boss Đạt, không thì `t4Live=false` và Dược Sĩ vẫn phát hành (PD-660).
+**Cổng phát hành 0.9.7:** (1) S97-01..25 xong; (2) golden 35/35 + bitparity 3/3 (ngoại lệ 1 dòng `scenarios.ts` đã ghi); `check-boundaries` sạch; hồi quy chỉ phần bị ảnh hưởng (vitest related, mobile_shell, core, coop, talent_t4) xanh; story 26/26 + contracts 26/26; `npm run build` sạch; (3) **ba cổng rút từ 0.9.6** (nhãn PD-659): (a) 0 hình tạm (S97-25); (b) ngưỡng cân bằng đã đo 2 vòng và ghi Đạt / lý do (S97-23); (d) test đường thật buff + rà mọi `takeHit` (S97-13, 24); (c) bot và (e) đổi số là luật thẻ, không phải cổng, không có cổng cờ ẩn co-op (cờ ẩn: PD-656 + PD-640); (4) demo PO rồi owner. Dược Sĩ ẩn sau `?cls3` nên số cân bằng [TẠM] không chặn phát hành (tiền lệ K-634); **0.9.7 phát hành với `t4Live=false`** (PD-698, mục "Chốt K-742"); S97-19 / 20 ở cổng này chỉ đòi "tắt = giống 0.9.6" và mã đã gộp; T4 bật khi đo Đạt ở 0.9.8 (PD-660).
 
 ## 5. Thẻ backlog 0.9.7 đang có và quyết định
 | Thẻ | Nội dung | Quyết định | Vào thẻ |
@@ -99,7 +99,7 @@ Cỡ S/M/L là TẠM; số agent-ngày chỉ ghi khi Ben đã có; còn lại "B
 
 | # | Câu (nghĩa lời thường) | Cần Harry xem | Cần anh trả lời | Mặc định nếu không trả |
 |---|---|---|---|---|
-| Q-H1 | **T4 (chiêu lớn cuối) bật cho mọi bé khi phát hành 0.9.7, khác với Dược Sĩ chỉ hiện khi gõ `?cls3`.** PLAN chỉ nói T4 mở khi có Giáp Cỗ Máy; chưa nói nếu đo Giáp chưa đạt thì làm sao | Nội dung: điều kiện bật T4 (PD-660) | "Bật T4 khi Helen đo đạt, không đạt thì để tắt, Dược Sĩ vẫn ra" hay "T4 bắt buộc có trong 0.9.7" | Bật khi đạt; không đạt giữ `t4Live=false` và vẫn phát hành (không đổi lộ trình, chỉ T4 chờ) |
+| Q-H1 | **T4 (chiêu lớn cuối) bật cho mọi bé khi phát hành 0.9.7, khác với Dược Sĩ chỉ hiện khi gõ `?cls3`.** PLAN chỉ nói T4 mở khi có Giáp Cỗ Máy; chưa nói nếu đo Giáp chưa đạt thì làm sao | Nội dung: điều kiện bật T4 (PD-660) | "Bật T4 khi Helen đo đạt, không đạt thì để tắt, Dược Sĩ vẫn ra" hay "T4 bắt buộc có trong 0.9.7" | **Cập nhật K-742 (PD-698):** đã chọn tắt ở 0.9.7, dời bật sang 0.9.8. Trước đó: bật khi đạt; không đạt giữ `t4Live=false` và vẫn phát hành (không đổi lộ trình, chỉ T4 chờ) |
 | Q-H2 | **Phản Ứng Hệ** (hai chiêu khác hệ chạm cùng quái thì bật hiệu ứng vui): PLAN ghi "nếu duyệt", chưa thấy duyệt; không có trong 0.9.7 | Nội dung: có đưa vào không | "Có / không / để sau 0.9.8" | **Không** đưa vào 0.9.7 (NO-EXTRA); nếu Harry duyệt thì thêm thẻ Pha A riêng |
 | Q-H3 | H-50 (hướng mũ trùm / tai nhọn của hình Sát Thủ) và H-51 (Harry chơi thử + cân bằng Sát Thủ) còn chờ: Dom làm hình Dược Sĩ và Mia làm ngưỡng đo cần biết hướng | Cả hai thẻ đang trên board Harry | Trả lời H-50 / H-51 khi tiện | Dom giữ phong cách hiện tại, không tai nhọn; ngưỡng đo viết trên dữ liệu K-634, chỉnh sau khi Harry trả lời H-51 |
 
@@ -116,9 +116,39 @@ Nguồn: `REVIEW-US-097-DUOC-SI.md` v1.00 (Kane, 456bc469); PD-666..673 trong `P
 | Nhãn (a)..(e) PD-659, hướng sửa chung | PD-673 | Celine, Kane, Dom |
 Chữ S97-20 đã sửa theo PD-663 (Sát Thủ và Dược Sĩ không có T4); nhãn PD-659 gán lại đúng ở mục 3 và cổng phát hành.
 
+## Chốt K-742 (31/12, Mia): 0.9.7 phát hành với T4 tắt, bật T4 dời sang 0.9.8
+PD-698..703. Harry **chưa trả lời H-53**. Chữ Harry 29/12 "Giáp + T4 giữ ở 0.9.7": mã vẫn vào 0.9.7 (tắt), phần **bật** dời; Jarvis báo Harry, Harry muốn khác thì đảo PD-698 và 0.9.7 lùi theo danh sách dời.
+Vì sao: số mới chưa nối, giao diện T4 còn 3 lỗi (K-747), chưa test trình duyệt, chưa đo cân bằng; Dược Sĩ và các bản sửa lỗi 0.9.6 không cần chờ cờ.
+
+### Còn lại để phát hành 0.9.7
+| # | Việc | Thẻ | Ai |
+|---|---|---|---|
+| 1 | Gộp Dược Sĩ vào `release/0.9.7` (Ben soát K-743 xong: gộp được, 0 Cao / Trung, 7 điểm Thấp; kèm sửa trượt khi nhặt 👟 và quà mốc thiếu vũ khí); sửa mẹo sai + điểm Thấp | K-744 | Hank, Jarvis |
+| 2 | Đo tốc gốc máy khách khi lên cấp giữa ván (sửa nếu lệch); Giày Gió dùng được | K-745, K-746 | Justin, Hank |
+| 3 | Huy hiệu Kho chiêu, icon chiêu phụ, màu mô hình 3D Dược Sĩ | K-732 | Dom |
+| 4 | **Chặn gộp Giáp:** e2e `lan_party` 3 bé, `lan_host_transfer`, `talent_ring` so với v0.9.6 khi tải < 25; rồi gộp Giáp **tắt** (mang theo sửa đổi chủ phòng mất cỗ máy) | K-734 | Tester, Jarvis |
+| 5 | Chạy nốt TC: Dược Sĩ (S1, L1b, L3a, L3b, L3, L4) và TC Giáp chạy được khi tắt (3-1, 7-x, 8-7, 8-8, 10-x, phần cỗ máy của 9-8) | K-720, S97-22 | Tester |
+| 6 | `npm run assets` đủ, so atlas; 19 ca `contracts` / `story` còn lại | K-736 | Dev |
+| 7 | Đo cân bằng Dược Sĩ 2 vòng; soát diff lần 2; rà 0 hình tạm (kèm chụp đồ trong Balo); demo PO rồi Harry | S97-23, 24, 25 | Helen, Ben, Mia |
+
+Các cổng còn lại ở mục 4 giữ nguyên.
+
+### Dời sang 0.9.8 (cùng Gọi Thú; thứ tự lộ trình không đổi, khối lượng 0.9.8 tăng, Ben ước lại)
+| Việc | Thẻ | Vì sao dời |
+|---|---|---|
+| Nối `capPctBoss` 0,0015 (sàn 1) + `bossBurstMul` 1,4, sửa 3 test đỏ; Kane đo bổ sung (PD-699 a-c) | S97-19, K-740 | chỉ có tác dụng khi cờ bật |
+| Bố cục ô T4 667×375, Kho chiêu Pháp sư bị cắt, nút chiêu T4 trống hình | K-747 | chỉ thấy khi cờ bật |
+| Hiệu ứng T4 (Heather đang làm: xong trước lúc gộp và không đổi gì khi cờ tắt thì gộp luôn, không chờ) | K-725 C9 | như trên |
+| Test T4 / Giáp trên trình duyệt (TC cần `t4Live=true`) | S97-22 phần Giáp | như trên |
+| Đo trần boss 12 ô × 3 seed (và đo Phép Kích Phép lên boss) | S97-23 phần Giáp | điều kiện bật, đo trên số đã nối |
+| Lật `t4Live=true` + PD ghi số đo | S97-20, AC-097G-8-6 | chỉ khi Đạt |
+
+Biết trước khi phát hành 0.9.7: Phép Kích Phép T3 hạ boss nhanh hơn không Lối 17,5 đến 38,5 % (có từ 0.9.6, không sửa ở bản này).
+
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.03 | 2026-12-31 | +mục "Chốt K-742" (PD-698..703): 0.9.7 phát hành T4 tắt, danh sách còn lại và danh sách dời 0.9.8; sửa câu cổng phát hành và Q-H1 (K-251231-742) | Mia (PO-1) |
 | v1.02 | 2026-12-31 | Sửa chữ "giá 3" và "mở cấp 35 + ⭐4" của S97-07 / S97-20 / mục 5 theo PD-591, PD-674 (review K-659) | Mia (PO-1) |
 | v1.01 | 2026-12-31 | +mục "Chốt K-661" (PD-666..673); sửa chữ S97-20 theo PD-663; gán đúng nhãn (a)..(e) của PD-659 ở mục 3 và cổng phát hành | Mia (PO-1) |
 | v1.00 | 2026-12-31 | Bản đầu: độ sẵn sàng Dược Sĩ, bài học 0.9.6 thành thẻ / cổng, 25 thẻ 3 pha (Pha A 11 thẻ), xử lý 4 thẻ backlog 0.9.7 + Giáp Cỗ Máy / T4 + M-A, 3 câu cho Harry kèm mặc định, cổng 0.9.7 (K-251231-647) | Mia (PO-1) |

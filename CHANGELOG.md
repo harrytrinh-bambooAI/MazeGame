@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Tài liệu: soát độc lập nghề Dược Sĩ lần cuối trước khi gộp (K-251231-743): các nghề cũ chơi y như 0.9.6, độc và 💤 chạy đúng cả khi chơi chung, tốc chạy trên máy khách khớp chủ phòng; gộp được vào 0.9.7, còn 7 điểm nhỏ.
+- Tài liệu: chốt bản 0.9.7 phát hành với tầng 4 còn khoá (dời sang 0.9.8 để làm xong giao diện và đo cân bằng boss); nghề Dược Sĩ và các bản sửa lỗi không phải chờ (K-251231-742).
 - Đề xuất số để 6 Lối Chơi không hạ boss quá nhanh khi mở tầng 4 (đã đo trước / sau, chờ chốt; game chưa đổi).
 - 📝 Tài liệu nghề Dược Sĩ (chưa mở): nói rõ tầm Ống Phun tính từ chỗ đạn bay ra, Bong Bóng Ngủ Gật cầm Vạc là vùng làm chậm, tắt nghề mới không lấy mất cây Trấn Phái của nhân vật đã tạo (Celine, K-251231-726).
 - 📝 Tài liệu nghề Dược Sĩ (chưa mở): viết lại cho rõ sau đợt chạy thử — Vạc Bong Bóng Lớn không kéo dài độc khi quái đã đủ lớp của vạc, Mưa Thuốc Thần vẫn buff mình khi chơi một mình, cách đo tầm đánh; kèm danh sách ca kiểm cần sửa (Celine, K-251231-726).
