@@ -51,6 +51,7 @@ import { DEPTH, RES, ZOOM, layout } from '../config';
 import { PerfMonitor } from '../dev/PerfMonitor';
 import { InputMap } from '../input/InputMap';
 import { BossView, EnemyView, HeroView, PetView } from '../view/ActorView';
+import { stackBuffRows } from '../view/alchView';
 import { drawBossProps, PropSprites } from '../view/BossProps';
 import { QuestPropsView } from '../view/QuestProps';
 import { GearView } from '../view/GearView';
@@ -790,6 +791,7 @@ export class MazeScene extends Phaser.Scene {
       if (this.world.heroLayer(h) > 0) v.sprite.setDepth(v.sprite.depth + UPPER_HERO);
       v.sprite.setVisible(!h.removed || h.seat === this.mySeat);
     });
+    stackBuffRows(this.heroViews.map((v) => v?.buffRow));
     if (this.party) this.pickCameraTarget(); // sau khi dựng hình: bạn mới vào giữa ván có thể là mục tiêu camera
     this.marks?.update(now);
     for (const e of this.world.enemies) {
@@ -1486,7 +1488,7 @@ export class MazeScene extends Phaser.Scene {
         for (const b of purifyBursts(ev.bossId)) this.fx.burst(ev.x, ev.y, b.color, b.count); // S3-b SWAMP-18: sương tím → đốm sáng
         if (!this.credited(ev.credit)) break;
         void app.bossDefeated({ bossId: ev.bossId, key: this.key(ev.spawnId), regionId: this.world.level.regionId, level: ev.level, ...(ev.difficulty ? { difficulty: ev.difficulty } : {}) }).then((r) => {
-          if (!r) return;
+          if (!r || fx.dead) return; // đã qua màn: không chỉ cổng của màn cũ lên màn mới
           if (r.pendingRegion) this.showExitGuide(r.pendingRegion);
           fx.number(ev.x, ev.y - 60, `+${r.exp} EXP`, '#9BFF3C', true);
           this.time.delayedCall(250, () => fx.number(ev.x, ev.y - 30, `+${r.gold} vàng`, '#FFD23F', true));
