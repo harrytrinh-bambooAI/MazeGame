@@ -105,6 +105,14 @@
         "side"
       ],
       "frames": 6
+    },
+    "shuriken_star": {
+      "fps": 16,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
     }
   }
 }

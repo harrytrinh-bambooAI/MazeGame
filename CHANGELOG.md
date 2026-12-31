@@ -7,6 +7,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Cân bằng Sát Thủ theo đo K-610 (K-633): đòn thường Song Đoản Đao 1,0 → 0,7 sát thương, Phi Tiêu 0,9 → 0,7, Móng Vuốt 1,2 → 1,5; chiêu Liên Hoàn dạng Gió ném 3 phi tiêu thay vì 1 (nghề cũ giữ nguyên).
 - Sửa bài kiểm sát thương tối thiểu của boss (K-631): Hộ vệ nhận một nửa nên số mong đợi cấp 10 từ 37/50/62 xuống 19/25/31 (Vừa/Khó/Rất khó, đòn nặng); chỉ đổi bài kiểm, game không đổi.
 - Thưởng +8 % sát thương hệ Ám của bộ Bóng Đêm Sao giờ cũng tính khi đánh boss (trước chỉ quái thường); sửa bài kiểm tiếng cho đủ 4 nghề (K-627).
+- Phi Tiêu của Sát Thủ giờ bay bằng hình sao 4 cánh thép viền tím, xoay khi bay (trước mượn mũi tên Xạ thủ); bật giảm chuyển động thì sao đứng yên (K-632).
 
 - Sát Thủ hạ quái tan thành đom đóm tím (hệ Ám) thay vì hạt xanh lá; chân dung Sát Thủ hiện trên khung nhân vật / đội, nút Đánh đúng icon vũ khí Sát Thủ, Phi Tiêu có hoạt ảnh ném (K-251231-628).
 - Sửa soát vòng 3 (K-624): Hộ vệ bị đánh không khiên lại bị đẩy lùi như thường (không còn tính là đỡ đòn), chiêu đập đất/lao/vùng chậm trúng boss nhận đủ sức mạnh nghề, thú cưng không nhân sức mạnh nghề của chủ.

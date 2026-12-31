@@ -277,15 +277,15 @@ export class FxView {
       let s = this.shots.get(p.id);
       if (!s) {
         // IN-58/IN-60: đổi hình theo vũ khí ở lớp hình (tên fx trong combat.json giữ nguyên vì golden băm tên). Gậy 1 tay = light_orb;
-        // light_orb_big bán kính 14: Pháo = cannon_shot, Quyền trượng = scepter_orb (chiêu dùng light_orb_big bán kính 11 giữ nguyên); Nỏ = arrow → crossbow_bolt (đóng DQ-WV-04).
+        // light_orb_big bán kính 14: Pháo = cannon_shot, Quyền trượng = scepter_orb (chiêu dùng light_orb_big bán kính 11 giữ nguyên); Nỏ = arrow → crossbow_bolt (đóng DQ-WV-04); Phi Tiêu = arrow → shuriken_star (K-251231-632).
         const wp = weaponOf(p.ownerSeat);
-        const fx = p.fx === 'light_orb' ? 'wand_bolt' : p.fx === 'light_orb_big' && p.radius === 14 ? (wp === 'beam_cannon' ? 'cannon_shot' : 'scepter_orb') : p.fx === 'light_orb_big' && p.radius === 11 ? 'kit_mage_set_10' : p.fx === 'arrow' && wp === 'crossbow' ? 'crossbow_bolt' : p.fx;
+        const fx = p.fx === 'light_orb' ? 'wand_bolt' : p.fx === 'light_orb_big' && p.radius === 14 ? (wp === 'beam_cannon' ? 'cannon_shot' : 'scepter_orb') : p.fx === 'light_orb_big' && p.radius === 11 ? 'kit_mage_set_10' : p.fx === 'arrow' && wp === 'crossbow' ? 'crossbow_bolt' : p.fx === 'arrow' && wp === 'shuriken' ? 'shuriken_star' : p.fx;
         const atlas = ['fx_ranged', 'fx_magic', 'fx_skills', 'fx_skills_ranger', 'fx_weapons'].find((a) => this.scene.anims.exists(`${a}.${fx}.side`));
         // B-293: thiếu atlas (chưa tải xong / đã nhả khi đổi vùng) thì KHÔNG vẽ hình thay, khung sau thử lại tới khi có clip đúng.
         if (!atlas) continue;
         s = this.scene.add.sprite(0, 0, this.clipTexture(`${atlas}.${fx}.side`)).play(`${atlas}.${fx}.side`).setScale(1 / RES);
-        // Giảm chuyển động: đạn Nỏ/Pháo đứng ở khung 00.
-        if (this.reduceMotion() && (fx === 'crossbow_bolt' || fx === 'cannon_shot')) (s.anims.stop(), s.setFrame(this.scene.anims.get(`${atlas}.${fx}.side`).frames[0]!.frame));
+        // Giảm chuyển động: đạn Nỏ/Pháo/Phi Tiêu (K-251231-632, không xoay) đứng ở khung 00.
+        if (this.reduceMotion() && (fx === 'crossbow_bolt' || fx === 'cannon_shot' || fx === 'shuriken_star')) (s.anims.stop(), s.setFrame(this.scene.anims.get(`${atlas}.${fx}.side`).frames[0]!.frame));
         this.shots.set(p.id, s);
       }
       // Khung đạn neo theo bóng dưới đất (y=112), viên đạn ở y≈64 → xoay theo hướng bay và bù neo để TÂM đạn trùng điểm va chạm.

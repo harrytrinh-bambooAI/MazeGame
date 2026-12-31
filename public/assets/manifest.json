@@ -12654,6 +12654,18 @@
       "loop": false
     },
     {
+      "key": "fx_weapons.shuriken_star.side",
+      "atlas": "fx_weapons",
+      "frames": [
+        "shuriken_star_side/00",
+        "shuriken_star_side/01",
+        "shuriken_star_side/02",
+        "shuriken_star_side/03"
+      ],
+      "fps": 16,
+      "loop": true
+    },
+    {
       "key": "fx_weapons.cannon_shot.side",
       "atlas": "fx_weapons",
       "frames": [
