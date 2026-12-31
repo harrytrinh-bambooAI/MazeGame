@@ -439,6 +439,17 @@ describe('C4 · boss làm mục tiêu và nguồn kích', () => {
     expect(hp - b.hp).toBe(100);
   });
 
+  it('H3 · bossHit của cỗ máy có eng: true, đòn của bé thì không', () => {
+    const { w, b } = mkBoss('forest', 10);
+    w.drainEvents();
+    w.engines!.damage(w, b, 100, 0, FROM);
+    w.hero.pos = { x: b.pos.x - 60, y: b.pos.y };
+    w.hero.facing = { x: 1, y: 0 };
+    w['swordHit'](w.hero);
+    const hits = w.drainEvents().flatMap((x) => (x.type === 'bossHit' ? [x.eng] : []));
+    expect(hits).toEqual([true, undefined]);
+  });
+
   it('3-2 / 3-7 · LAN: đòn lên quái nhảy sang boss, có sát thương engine > 0 và ≤ cap', () => {
     const { w, b } = mkBoss('forest', 10, 'medium', 1, [{ kind: 'spread', params: { jumps: 1, range: 3 } }]);
     const e = addEnemy(w, 800, b.pos.x + 60, b.pos.y);

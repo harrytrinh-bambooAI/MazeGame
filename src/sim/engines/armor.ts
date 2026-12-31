@@ -66,7 +66,7 @@ export class Armor {
       const exposed = b.exposed;
       b.applyDamage(w, allowed, seat);
       u.n += allowed;
-      w.emit({ type: 'bossHit', damage: allowed, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat });
+      w.emit({ type: 'bossHit', damage: allowed, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat, eng: true });
       if (!b.alive) return;
     }
     this.charge(w, b.uid, real - allowed, cap, this.cfg.breakCdMsBoss); // boss vỡ giáp chỉ có hình + thanh về 0, không choáng (PD-675)
