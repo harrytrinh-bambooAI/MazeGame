@@ -1079,7 +1079,7 @@ export class World {
     } else if (h.state !== 'hurt') {
       const slow = this.speedMulAt(Grid.tileOf(h.pos.x), Grid.tileOf(h.pos.y)) * (this.boss?.alive ? this.boss.heroSpeedMul(this, h.pos) : 1) * (this.heroSlowZones.length ? this.heroZoneMul(h.pos) : 1);
       const factor = (h.state === 'attack' ? sw.moveFactor : h.state === 'cast' ? 0.3 : h.state === 'block' ? 0.5 : 1) * slow;
-      const step = (h.speed * factor * (h.buffOn('speed', now) ? 1 + BUFFS.speed.amount : 1) * dt) / 1000;
+      const step = (h.speed * factor * (1 + h.buffAmt('speed', now)) * dt) / 1000; // K-393 + buff Dược Sĩ: lấy lớn nhất
       const locked = h.state === 'attack' || h.state === 'cast' || h.state === 'block';
       if (len > 0.1) {
         if (!locked) h.setFacing(mx, my);
@@ -1845,7 +1845,12 @@ export class World {
       this.emit({ type: 'enemyFx', uid: e.uid, fx: 'ward_break', x: e.pos.x, y: e.pos.y });
       return;
     }
-    if (!mods?.engine && this.heroes[mods?.seat ?? 0]?.buffOn('damage', now)) atk *= 1 + BUFFS.damage.amount; // K-393 Tăng sát thương
+    if (!mods?.engine) {
+      // K-393 Tăng sát thương; S97-13 buff Dược Sĩ: lấy lớn nhất, và KHÔNG áp lên đòn pet (`noKit`, L4) — K-393 vẫn áp cho pet như cũ.
+      const hb = this.heroes[mods?.seat ?? 0];
+      const bm = hb ? (mods?.noKit ? (hb.buffOn('damage', now) ? BUFFS.damage.amount : 0) : hb.buffAmt('damage', now)) : 0;
+      if (bm > 0) atk *= 1 + bm;
+    }
     if (!mods?.engine && !mods?.noKit) atk *= this.heroes[mods?.seat ?? 0]?.kitDmgMul ?? 1; // K-251231-587
     const variance = mods?.engine ? 1 : 0.9 + this.rng.next() * 0.2;
     const cm = mods?.noCrit || mods?.engine ? 1 : this.critMulFor(mods?.seat ?? 0);
@@ -2208,7 +2213,7 @@ export class World {
       const k = this.boss!.hitKind();
       floorDmg = Math.round(h.maxHp * (k === 'heavy' ? bl.d.hitHeavyPct : k === 'skill' ? bl.d.hitSkillPct : bl.d.hitBasicPct));
     }
-    let dmg = Math.max(1, Math.round(Math.max(mitigate(atk, h.def), floorDmg) * mul));
+    let dmg = Math.max(1, Math.round(Math.max(mitigate(atk, h.alchBuff.length ? h.def * (1 + h.alchAmt('def', now)) : h.def), floorDmg) * mul)); // S97-13 buff giáp: `def` × (1 + g) SAU cờ đỡ đòn (H1), sàn boss live đứng ngoài
     // Bộ Vệ Binh 6 món — khiên định kỳ: hút sát thương trước khi trừ máu.
     if (h.gearShield > 0) {
       if (now >= h.gearShieldUntil) h.gearShield = 0;

@@ -88,3 +88,12 @@ export interface PoisonFields {
   poisonStacks: number;
   poisonSeat: number;
 }
+
+/** Buff Dược Sĩ: một nguồn (ghế × chiêu) cho một loại. `def` = hệ số nhân vào `def` của `mitigate` (không phải giảm sát thương nhận). */
+export type AlchBuffKind = 'damage' | 'speed' | 'def';
+export interface AlchBuffSrc {
+  src: string;
+  kind: AlchBuffKind;
+  amt: number;
+  until: number;
+}

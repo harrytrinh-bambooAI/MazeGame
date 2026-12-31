@@ -2,7 +2,6 @@
 // Phần chung: ngủ → thức khi thấy người chơi, nhận đòn, chuyển pha theo ngưỡng HP (bất tử lúc biến hình),
 // người chơi bị hạ → boss về chỗ nhưng GIỮ mốc pha đã đạt (không bắt đánh lại từ đầu).
 import { mitigate } from '@/domain/character/stats';
-import { BUFFS } from '../buffs';
 import { Grid, TILE, type Vec } from '../grid';
 import type { Hero } from '../hero';
 import type { Facing4, TelegraphShape } from '../types';
@@ -404,7 +403,8 @@ export abstract class BossBase {
       w.emit({ type: 'bossFx', fx: 'shield_block', x: this.pos.x + this.facing.x * this.radius, y: this.pos.y + this.facing.y * this.radius });
       return 0; // nơi gọi phát 'blocked'
     }
-    if (!noBuff && w.heroes[seat]?.buffOn('damage', w.time)) atk *= 1 + BUFFS.damage.amount; // K-393 Tăng sát thương (`noBuff`: nhịp độc đã chốt buff lúc bám, S97-13 D8)
+    const bm = noBuff ? 0 : w.heroes[seat]?.buffAmt('damage', w.time) ?? 0; // K-393 + buff Dược Sĩ, lấy lớn nhất (`noBuff`: nhịp độc đã chốt buff lúc bám, S97-13 D8)
+    if (bm > 0) atk *= 1 + bm;
     const bs = shadow ? 1 : w.backstabFor(seat, this, stealthed);
     this.backstab = bs > 1;
     atk *= bs; // 0.9.6 đòn hiểm (backstabMul = 0 → ×1); phá ẩn chỉ ở đánh thường / bắn / cast / bị trúng (TECH §8.5)

@@ -5,7 +5,7 @@ import { NO_GEAR, type CombatGear } from '@/domain/items/equipment';
 import type { KitCombat } from '@/domain/character/classKit';
 import type { Vec } from './grid';
 import type { Facing4 } from './types';
-import { BUFFS, type BuffId } from './buffs';
+import { ALCH_BUFF_CAP, BUFFS, type AlchBuffKind, type AlchBuffSrc, type BuffId } from './buffs';
 
 export type HeroState = 'idle' | 'run' | 'attack' | 'cast' | 'hurt' | 'block' | 'down';
 export type HeroWeapon = 'sword' | 'hammer' | 'bow' | 'crossbow' | 'gun' | 'wand' | 'scepter' | 'beam_cannon' | 'dagger' | 'shuriken' | 'claw' | 'flask' | 'cauldron' | 'bubbler';
@@ -130,6 +130,8 @@ export class Hero {
   /** K-393 vật bổ trợ (cờ `buffDrops`): hạn (ms sim) từng loại đang chạy; `buffLive` = cờ bật (ảnh mạng gửi `bf`). Cờ tắt → rỗng, sim không đổi. */
   buffUntil: Partial<Record<BuffId, number>> = {};
   buffLive = false;
+  /** S97-13 buff Dược Sĩ (PD-666): danh sách nguồn {ghế × chiêu, loại, mức, hạn}; đọc tại chỗ dùng, KHÔNG sửa chỉ số gốc (applyGear / applyKit gọi lại không cộng đôi). Nghề cũ: rỗng. */
+  alchBuff: AlchBuffSrc[] = [];
   buffRegenAcc = 0;
   downAt = 0;
   /** Quãng đường chạy tích lũy — phát âm bước chân. */
@@ -267,9 +269,24 @@ export class Hero {
     return now < (this.buffUntil[id] ?? 0);
   }
 
-  /** Mức tăng (0 = không) của buff `damage` / `speed` lúc `now`: vật bổ trợ K-393. */
+  /** Ghi buff Dược Sĩ: cùng nguồn + cùng loại thì GHI ĐÈ (làm mới, không chồng); nguồn hết hạn được dọn. */
+  addAlchBuff(src: string, kind: AlchBuffKind, amt: number, until: number, now: number) {
+    this.alchBuff = this.alchBuff.filter((b) => b.until > now && !(b.src === src && b.kind === kind));
+    this.alchBuff.push({ src, kind, amt, until });
+  }
+
+  /** Tổng buff Dược Sĩ loại `kind` còn hạn lúc `now`, kẹp trần (PD-666: cộng dồn mọi nguồn, không nhân). */
+  alchAmt(kind: AlchBuffKind, now: number): number {
+    if (!this.alchBuff.length) return 0;
+    let sum = 0;
+    for (const b of this.alchBuff) if (b.kind === kind && b.until > now) sum += b.amt;
+    return Math.min(ALCH_BUFF_CAP, sum);
+  }
+
+  /** Mức tăng (0 = không) của buff `damage` / `speed` lúc `now`: LẤY LỚN NHẤT giữa vật bổ trợ K-393 và tổng Dược Sĩ (AC-097-3-13, không nhân, không cộng). */
   buffAmt(id: 'damage' | 'speed', now: number): number {
-    return this.buffOn(id, now) ? BUFFS[id].amount : 0;
+    const k = this.buffOn(id, now) ? BUFFS[id].amount : 0;
+    return this.alchBuff.length ? Math.max(k, this.alchAmt(id, now)) : k;
   }
 
   invulnerable(now: number) {

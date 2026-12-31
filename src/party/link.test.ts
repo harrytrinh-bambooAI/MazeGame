@@ -839,6 +839,24 @@ describe('US-PARTY-19 emote + Thẻ Đội qua PartyContext', () => {
     expect(on).toBeLessThanOrEqual(3);
   });
 
+  it('S97-13 D10: buff Chạy Nhanh của Dược Sĩ vào bước đoán của máy khách (cùng công thức host): có buff đi xa hơn rõ rệt, không buff y như cũ', async () => {
+    const dist = async (buff: boolean) => {
+      const r = await rig(true);
+      r.clients[0]!.predictSelf = true;
+      for (let i = 0; i < 90; i++) await r.tick();
+      const m = r.mirrors[0]!;
+      const me = m.heroes[1]!;
+      if (buff) me.addAlchBuff('0:t', 'speed', 0.3, m.time + 1e6, m.time);
+      const x0 = me.pos.x;
+      for (let f = 0; f < 6; f++) await r.tick({ clients: [{ ...idle, mx: -1 }, null] });
+      return x0 - me.pos.x;
+    };
+    const plain = await dist(false);
+    const fast = await dist(true);
+    expect(plain).toBeGreaterThan(0);
+    expect(fast).toBeGreaterThan(plain * 1.15);
+  });
+
   it('NET-LAG-02 P1-b: đi tới tường rồi dừng với RTT 220 ms: không xuyên tường, dẫn trước host khi đang đi, dừng thì khớp host (không trôi)', async () => {
     const r = await rig(true);
     r.clients[0]!.predictSelf = true;
