@@ -1086,7 +1086,7 @@ export class World {
     } else if (h.state !== 'hurt') {
       const slow = this.speedMulAt(Grid.tileOf(h.pos.x), Grid.tileOf(h.pos.y)) * (this.boss?.alive ? this.boss.heroSpeedMul(this, h.pos) : 1) * (this.heroSlowZones.length ? this.heroZoneMul(h.pos) : 1);
       const factor = (h.state === 'attack' ? sw.moveFactor : h.state === 'cast' ? 0.3 : h.state === 'block' ? 0.5 : 1) * slow;
-      const step = (h.speed * factor * (1 + h.buffAmt('speed', now)) * dt) / 1000; // K-393 + buff Dược Sĩ: lấy lớn nhất
+      const step = (h.runSpeed(factor, now) * dt) / 1000;
       const locked = h.state === 'attack' || h.state === 'cast' || h.state === 'block';
       if (len > 0.1) {
         if (!locked) h.setFacing(mx, my);

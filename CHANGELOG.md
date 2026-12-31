@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa (chơi chung qua mạng): máy khách nhặt 👟 tăng tốc không còn bị trượt người khi thả cần (K-251231-727).
 - Dược Sĩ chưa mở: quái chậm vì đứng trong Bong Bóng Ngủ Gật (Vạc Thuốc) hay Vạc Bong Bóng Lớn nay cũng hiện 💤, ra khỏi vùng thì tắt (S97-16).
 - Dược Sĩ, Sát Thủ: tới mốc cốt truyện nay được tặng vũ khí Dẫn Lối như các nghề khác.
 - Dược Sĩ chưa mở: 4 món đổi tên cho khớp hình: «Mũ Bác Sĩ Robot», «Dây Chuyền Cánh Hồng», «Ống Phun Thuốc Hồng», «Áo Giáp Bác Sĩ Robot».

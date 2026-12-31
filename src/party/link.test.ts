@@ -840,7 +840,7 @@ describe('US-PARTY-19 emote + Thẻ Đội qua PartyContext', () => {
   });
 
   /** S97-13 D10: chạy phải 100 khung rồi thả cần, buff gắn ở HOST, máy khách chỉ biết qua ảnh thật. Trả về quãng còn trượt sau khi thả. */
-  const slideAfterStop = async (oneWayMs: number, buff: boolean) => {
+  const slideAfterStop = async (oneWayMs: number, buff: 'alch' | 'item' | null) => {
     const r = await rig(true);
     r.clients[0]!.predictSelf = true;
     const pump = addLag(r, oneWayMs);
@@ -848,7 +848,12 @@ describe('US-PARTY-19 emote + Thẻ Đội qua PartyContext', () => {
       await pump();
       await r.tick({ clients: [{ ...idle, mx }, null] });
     };
-    if (buff) r.hostWorld.heroes[1]!.addAlchBuff('0:t', 'speed', 0.25, r.hostWorld.time + 1e6, r.hostWorld.time);
+    const hh = r.hostWorld.heroes[1]!;
+    if (buff === 'alch') hh.addAlchBuff('0:t', 'speed', 0.25, r.hostWorld.time + 1e6, r.hostWorld.time);
+    if (buff === 'item') {
+      hh.buffLive = true; // vật bổ trợ 👟 nhặt trên map (K-393)
+      hh.buffUntil['speed'] = r.hostWorld.time + 1e6;
+    }
     for (let i = 0; i < 90; i++) await step(0);
     const me = r.mirrors[0]!.heroes[1]!;
     const x0 = me.pos.x;
@@ -860,10 +865,15 @@ describe('US-PARTY-19 emote + Thẻ Đội qua PartyContext', () => {
     return { slide: Math.abs(me.pos.x - stopAt), ran: stopAt - x0, lead };
   };
 
-  it.each([80, 220])('S97-13 D10: buff Chạy Nhanh ở HOST qua ảnh thật, RTT %i ms: máy khách đoán đúng tốc độ, không giật khi thả cần', async (rtt) => {
-    const plain = await slideAfterStop(rtt / 2, false);
-    const fast = await slideAfterStop(rtt / 2, true);
-    process.stdout.write(`\n[D10 đo] RTT ${rtt}: không buff trượt ${plain.slide.toFixed(1)} px dẫn ${plain.lead.toFixed(1)} · có buff trượt ${fast.slide.toFixed(1)} px dẫn ${fast.lead.toFixed(1)}\n`);
+  it.each([
+    [80, 'alch'],
+    [220, 'alch'],
+    [80, 'item'],
+    [220, 'item'],
+  ] as const)('S97-13 D10 / K-727: buff Chạy Nhanh ở HOST qua ảnh thật, RTT %i ms, nguồn %s: máy khách đoán đúng tốc độ, không giật khi thả cần', async (rtt, src) => {
+    const plain = await slideAfterStop(rtt / 2, null);
+    const fast = await slideAfterStop(rtt / 2, src);
+    process.stdout.write(`\n[D10 đo] RTT ${rtt} ${src}: không buff trượt ${plain.slide.toFixed(1)} px dẫn ${plain.lead.toFixed(1)} · có buff trượt ${fast.slide.toFixed(1)} px dẫn ${fast.lead.toFixed(1)}\n`);
     expect(fast.ran).toBeGreaterThan(plain.ran * 1.15);
     expect(fast.slide).toBeLessThanOrEqual(plain.slide + 2);
     expect(fast.lead).toBeGreaterThan(0);

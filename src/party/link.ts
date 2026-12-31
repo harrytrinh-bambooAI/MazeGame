@@ -688,7 +688,7 @@ export class ClientLink implements LinkCommon {
         py += p.y;
       }
     }
-    const out = this.predictor.step(now, dtMs, mx, my, me.speed * factor * (1 + me.alchAmt('speed', w.time)), { x, y, free, fresh: now - this.lastSnapAt < 800 }, px || py ? { x: px, y: py } : null);
+    const out = this.predictor.step(now, dtMs, mx, my, me.runSpeed(factor, w.time), { x, y, free, fresh: now - this.lastSnapAt < 800 }, px || py ? { x: px, y: py } : null);
     if (!out) return false;
     me.pos.x = me.prev.x = out.x;
     me.pos.y = me.prev.y = out.y;

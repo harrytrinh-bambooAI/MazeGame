@@ -294,6 +294,11 @@ export class Hero {
     return this.alchBuff.length ? Math.max(k, this.alchAmt(id, now)) : k;
   }
 
+  /** Tốc độ chạy (px/s) lúc `now` với hệ số `factor` (ô, boss, vùng chậm, đánh/niệm/đỡ): host (`updateHero`) và máy khách tự đoán dùng chung. */
+  runSpeed(factor: number, now: number): number {
+    return this.speed * factor * (1 + this.buffAmt('speed', now)); // K-393 + buff Dược Sĩ: lấy lớn nhất
+  }
+
   invulnerable(now: number) {
     return now < this.iframesUntil || this.state === 'down';
   }
