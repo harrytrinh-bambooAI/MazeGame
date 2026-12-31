@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: định nghĩa lại ngưỡng đo cân bằng cho các nghề ẩn (sức đánh đo bằng bot, số lần bị hạ tính theo từng ô, tối thiểu 3 lần đo, ngưỡng riêng cho Dược Sĩ) để Sát Thủ và Dược Sĩ có thước rõ trước lần đo đầu 0.9.7 (PD-661, K-251231-653).
 - Tài liệu: lập kế hoạch sprint 0.9.7 nghề Dược Sĩ (ẩn sau cờ riêng, như Sát Thủ) kèm Giáp Cỗ Máy và mở chiêu cuối T4: 25 thẻ 3 pha, rút bài học 0.9.6 (hình tạm, đo cân bằng, đỡ đòn), 4 thẻ tồn đọng đã gộp (PD-656..660, K-251231-647).
 - Tài liệu: sửa tiêu chí Sát Thủ cho khớp mã: Lướt Liên Hoàn dạng phi tiêu ném 1 chùm 3 viên ở cuối chuỗi lướt (tổng vẫn 3,6), không phải mỗi lần lướt 1 viên (PD-655, K-251231-637).
 - Tài liệu: tiêu chí Sát Thủ sửa theo chỉnh cân bằng: Lướt Liên Hoàn dạng phi tiêu ném 3 lần (mỗi lần lướt 1, tổng 3,6); Chẻ Đôi giữ 1 lượt (PD-653, US-096 v1.11).
