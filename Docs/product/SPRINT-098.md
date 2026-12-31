@@ -1,5 +1,5 @@
 # SPRINT-098 · Phạm vi 0.9.8 (bản đồ phóng to, màn chào, bật T4 / Giáp, lỗi còn lại) và 0.9.9 (Người Gọi Thú)
-Phiên bản: v1.02 · 2026-12-31 · Mia (PO-1) · thẻ K-251231-803 (trước đó v1.01, K-251231-785 / 798)
+Phiên bản: v1.03 · 2026-12-31 · Mia (PO-1) · thẻ K-251231-806 (trước đó v1.02, K-251231-803; v1.01, K-251231-785 / 798)
 Nguồn (đọc 31/12, `origin/docs/us-093` @705ba0c8): `SPRINT-097.md` v1.05 (mẫu); `PO-DECISIONS.md` v1.88; `US-098-BAN-DO-LON.md` v1.00; `MAP-GUIDE-TEXT.md`; `Docs/design/MAP-FULL-098.md` v1.01, `SPLASH-098.md` v1.00, `T4-LAYOUT-098.md`; `GAMEPLAY-NEXT-PLAN.md` §3, §5, §7; `GAMEPLAY-NEXT-TECH.md`; `NGUONG-DO-NGHE-AN.md`; `.claude/queue.md` thẻ REL-0.9.8 và `.claude/DECISIONS.md` (tới 31/12 22:21).
 Tất cả là chốt TẠM. Không thêm tính năng: chỉ xếp việc Harry đã giao, việc trong PLAN và lỗi đã ghi thẻ. Cỡ và agent-ngày chỉ lấy từ Ben (`Docs/tech/EST-098-103.md` v1.00), chưa có thì ghi "chờ Ben". Lộ trình đủ sáu bản: mục 6.
 
@@ -68,7 +68,7 @@ Phạm vi theo PLAN §3, §7: nghề Gọi Thú pha 1 (thú chớp), hệ Sinh V
 | S99-07 | TC | QC · Tiara | S99-01, 03 | không | ma trận 10 chiêu × 3 vũ khí đủ |
 | S99-08 | Code: nghề + thú + chiêu + đồ; UI + cây; co-op | Dev BE · Justin; Dev FE · Charlie, Will | S99-02..05 | hình: **H-56** | `cls4` tắt giống 0.9.8; golden không đổi |
 | S99-09 | Chạy TC, đo 2 vòng, soát diff | Tester, Helen, Ben | S99-07, 08 | không | 0 Cao; báo cáo ngưỡng; 0 hình tạm; tag + push, không deploy |
-| S99-10 | US đổi nghề + Tủ đồ + Phòng Thử Chiêu (`US-100-DOI-NGHE.md`), có vũ khí khởi đầu PD-760 | BA · Celine | PD-756 | không | bản v1.00 đã viết (`15641437`); Mia trả lời Q-Mia còn lại, Mia + Ben duyệt **trước khi** S99-11 code |
+| S99-10 | US đổi nghề + Tủ đồ + Phòng Thử Chiêu (`US-100-DOI-NGHE.md`), có vũ khí khởi đầu PD-760 | BA · Celine | PD-756 | không | v1.01: Q-Mia đã đóng (PD-765..772); Mia + Ben duyệt **trước khi** S99-11 code |
 | S99-11 | Lõi đổi nghề + Tủ đồ, khoá sau `HERO_PICK_LIVE` (tắt); nâng bản lưu 5 → 6 **một lần**, chung với `beastmaster` | Dev BE | S99-10, nền Gọi Thú | không | cờ tắt giống 0.9.8; test bản lưu cũ; golden không đổi |
 | S99-12 | Bảng hệ cho 22 quái (PD-759), chỉ tài liệu | BA · Kane → Mia chốt, Ben soát | — | không | 22/22 quái có dòng hệ hoặc ghi "không hệ" kèm lý do; PD ghi bảng |
 
@@ -91,7 +91,7 @@ Harry 31/12: **chỉ deploy sau khi xong 1.0.3.** Live đứng ở 0.9.6. Thứ 
 | G12 | Bật mọi cờ cùng nhau | bot 6 nghề × 5 vùng × 1 / 3 / 6 bé với cờ mặc định: 0 ngoại lệ, ngưỡng PD-661 vẫn đạt | Helen |
 | G13 | Cỡ bản lưu (trần 512 KB) | bản lưu nặng nhất ≤ 70 % trần | Dev BE |
 | G14 | Tắt nhanh từng tính năng lớn | mỗi cái tắt được bằng một dòng và đã thử tắt; nhân vật nghề mới vẫn mở được | Dev FE |
-| G15 | Lỗi trôi giữa các bản | toàn bộ vitest + e2e xanh một lần tại tag 1.0.0 và một lần tại 1.0.3 (ngoại lệ so với lệ thường chỉ test phần bị ảnh hưởng; Harry không đồng ý thì bỏ ngoại lệ) | QC |
+| G15 (**chờ Harry H-58; mặc định KHÔNG chạy toàn bộ**, PD-773) | Lỗi trôi giữa các bản | Harry đồng ý ở H-58: toàn bộ vitest + e2e xanh một lần tại tag 1.0.0 và một lần tại 1.0.3. Chưa đồng ý: chỉ test phần bị ảnh hưởng như lệ thường | QC |
 
 ## 5. Còn chờ Harry (không chặn nhóm C, D)
 | Mã | Cần trả lời | Mặc định |
@@ -118,6 +118,7 @@ Harry 31/12: **chỉ deploy sau khi xong 1.0.3.** Live đứng ở 0.9.6. Thứ 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.03 | 2026-12-31 | G15 chờ H-58 (PD-773); S99-10 trỏ US-100 v1.01 | Mia (PO-1), K-251231-806 |
 | v1.02 | 2026-12-31 | +thẻ S98-23..25, S99-10..12; cổng G4, G8 sửa, +G10..G15; mục 6 lộ trình; thú pha 2 ghi 1.1 (PD-755..764) | Mia (PO-1), K-251231-803 |
 | v1.01 | 2026-12-31 | Dòng 1.0.0 thêm đổi nghề; trỏ lộ trình §7.1 (PD-747..754) | Mia (PO-1), K-251231-798 |
 | v1.00 | 2026-12-31 | Tạo: phạm vi 0.9.8 / 0.9.9, thứ tự thẻ, cổng deploy 1.0.3; PD-721..732 | Mia (PO-1), K-251231-785 |

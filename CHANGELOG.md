@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: chốt các câu còn mở của đổi nghề (US-100 v1.01): hình bé chỉ đổi khi bé tự bấm, quà đã nhận không mất, đang dở mê cung thì đi xong rồi mới đổi; game chưa đổi (K-251231-806).
 - Tài liệu: viết yêu cầu cho chọn bé (Bơ, Sữa, Kem) và đổi nghề tự do ở Làng, Tủ đồ nghề, Phòng Thử Chiêu (US-100, dự kiến bản 1.0.0); game chưa đổi.
 - Tài liệu: chốt lộ trình 0.9.8 tới 1.0.3: ván đông 4–6 bé làm sau 1.0.0, Phòng Đố Vui trở lại 1.0.1, máy chưa cập nhật không được đè tiến độ mới của bé; game chưa đổi (K-251231-803).
 - Tài liệu màn bản đồ to (US-098 v1.03): nói rõ cỡ bản đồ trên máy màn thường, nút được chọn sẵn khi bấm Dừng, việc phụ trong bài thử đông nhất và cách tô 8 vạch tiến độ.

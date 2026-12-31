@@ -1,4 +1,4 @@
-Phiên bản: v1.00 · 2026-12-31
+Phiên bản: v1.01 · 2026-12-31
 
 # 1.0.0 · Chọn bé + nghề tự do · User Story + AC Dev-Ready
 
@@ -52,8 +52,8 @@ Chỗ nguồn không nói ghi **[TẠM]** và có câu hỏi ở mục 14. Khôn
 |---|---|---|---|---|---|
 | AC-100-2-1 | PLAN 4.3 · EST 4.1 | D1 (bản lưu 5) | Mở ở bản mới | Giữ **100 %**, so từng trường trước / sau: tên, nghề, giới, cấp, EXP, vàng, mọi món đồ và ô đang mặc, kho, nhiệm vụ và tiến độ, 3 ô chiêu, bậc sách / Ấn, điểm và nút Trấn Phái, Lối, ⭐, pet, sưu tập, dịch chuyển, vùng đã mở. 0 trường mất, 0 hỏi lại bé, 0 bước tạo lại | vitest nâng cấp bản lưu + e2e |
 | AC-100-2-2 | PLAN 4.2, 4.3 | Nhân vật cũ Hộ vệ / Xạ thủ / Pháp sư | Mở ở bản mới, chưa đổi nghề | Bé tương ứng: Hộ vệ → Sữa, Xạ thủ → Bơ, Pháp sư → Kem, giữ giới. Hình **giống hệt** bản trước (0 điểm ảnh khác ở ảnh đứng yên) | ảnh so mẫu 3 nghề × 2 giới |
-| AC-100-2-3 | PLAN 4.2 (mất mặt khi đổi) | Nhân vật cũ chưa có cờ `look:` | Đổi nghề lần đầu | Ghi `look:<bé>` theo nghề **cũ** trước khi đổi; đầu và bảng màu sau khi đổi vẫn là bé đó. Đổi 5 lần liên tiếp, đóng mở game: bé không đổi | vitest + e2e |
-| AC-100-2-4 | **[TẠM]** Q-Mia-1 | Nhân vật cũ Sát Thủ / Dược Sĩ / Gọi Thú (chơi thử qua cờ) chưa đổi nghề | Mở ở bản mới | Hình như hiện nay; lần đổi nghề đầu gán bé Sữa, giữ giới | vitest |
+| AC-100-2-3 | PLAN 4.2 (mất mặt khi đổi) | Nhân vật cũ Hộ vệ / Xạ thủ / Pháp sư chưa có cờ `look:` | Đổi nghề lần đầu | Ghi `look:<bé>` theo nghề **cũ** trước khi đổi; đầu và bảng màu sau khi đổi vẫn là bé đó. Đổi 5 lần liên tiếp, đóng mở game: bé không đổi | vitest + e2e |
+| AC-100-2-4 | PD-765 | Nhân vật cũ Sát Thủ / Dược Sĩ / Gọi Thú (chơi thử qua cờ) chưa có cờ `look:` | Mở ở bản mới; rồi đổi nghề hoặc đổi bé lần đầu | Chưa bấm "Đổi" thì hình y nguyên bản trước (0 điểm ảnh khác ở ảnh đứng yên). Màn xem trước lần đầu hiện luôn 3 thẻ bé + nam / nữ, chọn sẵn bé trùng tên nhân vật (Bơ / Sữa / Kem), tên khác thì Sữa, giữ giới; hình xem trước là đúng hình sau khi đổi; ✖ thì không đổi gì, không ghi `look:`; "Đổi" thì ghi `look:` theo bé đang hiện | vitest + e2e + ảnh |
 
 ## 4. US-100-3 · Đổi nghề ở Làng
 
@@ -64,7 +64,7 @@ Chỗ nguồn không nói ghi **[TẠM]** và có câu hỏi ở mục 14. Khôn
 | AC-100-3-3 | brief "xác nhận" | Đang xem trước | Bấm "Đổi" một lần | Đổi ngay, không hộp hỏi thứ hai, ≤ 2 s; hình ở Làng và HUD đổi theo; bản lưu được ghi. Bấm liên tiếp 2 lần chỉ đổi 1 lần | e2e + vitest |
 | AC-100-3-4 | Q4 (i) · PD-747 | Cấp 1 bất kỳ, 0 vàng | Đổi 20 lần liên tiếp | 20 / 20 thành công; vàng, EXP, đồ không giảm; không đồng hồ chờ, không câu "còn N lần" | vitest + e2e |
 | AC-100-3-5 | EST D5 | Máu 500 / mana 300, nghề mới trần thấp hơn | Đổi | Máu, mana = min(đang có, trần mới); không bao giờ về 0 hay vượt trần | vitest |
-| AC-100-3-6 | PLAN 4.2 (bé đổi ở Làng) **[TẠM khối này]** Q-Mia-2 | Đang ở Bệ Đổi Nghề | Đổi bé hoặc giới | Xem trước rồi "Đổi" như nghề, miễn phí; chỉ đổi hình, không đổi tên, không đổi bất kỳ dữ liệu nào khác. Mia chốt không cho đổi bé thì xóa dòng này | e2e |
+| AC-100-3-6 | PLAN 4.2 (bé đổi ở Làng) · PD-766 | Đang ở Bệ Đổi Nghề | Đổi bé hoặc giới | Xem trước rồi "Đổi" như nghề, miễn phí; chỉ đổi hình, không đổi tên, không đổi bất kỳ dữ liệu nào khác | e2e |
 
 ## 5. US-100-4 · Đổi qua lại không mất gì
 
@@ -84,7 +84,8 @@ Chỗ nguồn không nói ghi **[TẠM]** và có câu hỏi ở mục 14. Khôn
 | AC-100-4-3 | PLAN 4.3 | Nghề chơi lần đầu | Mở bảng chiêu | Kho mở theo cấp hiện tại, sách bậc 1; 3 ô theo mặc định sẵn có của nghề ở cấp đó | vitest 6 nghề |
 | AC-100-4-4 | PLAN 4.4 · PD-560 · `talentEarned` | Bé cấp 40 đổi sang nghề chơi lần đầu | Mở cây Trấn Phái | 0 điểm, chỉ Lối T0 mặc định; nhận được cả 4 Thử Luyện của nghề đó (10/20/30/40), không đường tắt; điểm theo đúng luật hiện hành (+2/+3/+3/+4) | vitest |
 | AC-100-4-5 | PLAN 4.4 | Đã tiêu điểm ở nghề A | Tẩy điểm ở nghề B (ở Làng) | Điểm nghề A không đổi | vitest |
-| AC-100-4-6 | PLAN 4.2 | Nhiệm vụ đang làm 3/5 | Đổi nghề | Vẫn 3/5; làm tiếp và nhận thưởng bằng nghề mới được. Đồ thưởng theo nghề đang chơi **lúc nhận**; việc đã nhận thưởng không nhận lại **[TẠM]** Q-Mia-3 | vitest |
+| AC-100-4-6 | PLAN 4.2 | Nhiệm vụ đang làm 3/5 | Đổi nghề | Vẫn 3/5; làm tiếp và nhận thưởng bằng nghề mới được. Đồ thưởng theo nghề đang chơi **lúc nhận**; việc đã nhận thưởng không nhận lại (PD-767) | vitest |
+| AC-100-4-7 | PD-767 | D1 đã nhận đồ thưởng nhiệm vụ và quà mốc bộ nghề | Đổi qua 6 nghề rồi về nghề cũ | Mọi món đã nhận còn đủ (đang mặc, Tủ đồ hoặc balo), không bị thu hồi; dấu "đã nhận" không bị xóa, không phát lại; quà đã đạt mà chưa nhận vẫn nhận được, theo nghề lúc nhận | vitest: đếm món và dấu đã nhận |
 
 ## 6. US-100-5 · Tủ đồ nghề
 
@@ -93,7 +94,7 @@ Chỗ nguồn không nói ghi **[TẠM]** và có câu hỏi ở mục 14. Khôn
 | AC-100-5-1 | EST 4.1 (`outfits`) | D1 đổi Hộ vệ → Xạ thủ | Ngay lúc đổi | Bộ Hộ vệ được nhớ: từng ô → đúng id món | vitest |
 | AC-100-5-2 | PLAN 4.3 | Như trên | Sau khi đổi | Món Xạ thủ không dùng được (kiếm, khiên...) tự về balo, **không mất, không bán, không đổi chỉ số / cường hóa**; món dùng chung (ví dụ nhẫn) vẫn mặc | vitest: số món trước = sau |
 | AC-100-5-3 | PLAN 4.2 | Xạ thủ thay 1 nhẫn rồi đổi về Hộ vệ | Sau khi đổi | Mặc lại đúng bộ Hộ vệ đã nhớ, kể cả nhẫn cũ. Đổi về Xạ thủ: đúng bộ Xạ thủ | vitest + e2e |
-| AC-100-5-4 | EST D3 **[TẠM]** Q-Mia-4 | Nghề chưa từng chơi | Đổi sang lần đầu | Nhận vũ khí (và khiên nếu nghề có ở `STARTER_KIT`) khởi đầu, mặc sẵn; **một lần cho mỗi nghề**, không thêm bình. Đổi qua lại 10 lần: vẫn đúng 1 bộ khởi đầu mỗi nghề; không ô vũ khí trống | vitest 6 nghề |
+| AC-100-5-4 | EST D3 · PD-760 | Nghề chưa từng chơi | Đổi sang lần đầu | Nhận vũ khí (và khiên nếu nghề có ở `STARTER_KIT`) khởi đầu, mặc sẵn; **một lần cho mỗi nghề**, không thêm bình. Đổi qua lại 10 lần: vẫn đúng 1 bộ khởi đầu mỗi nghề; không ô vũ khí trống | vitest 6 nghề |
 | AC-100-5-5 | EST D2 | Món thuộc bộ đã nhớ của nghề khác | Bán, bán nhanh, tự bán, đổi đồ với bạn, chế / phân giải (nếu có tiêu món) | Đều bị chặn như món đang mặc; "bán nhanh tất cả" bỏ qua món đó | vitest mỗi đường một ca |
 | AC-100-5-6 | AC-100-5-5 **[TẠM dấu]** Q-Dom-2 | Mở balo | Nhìn món trong bộ nghề khác | Có dấu icon nghề; chạm thấy vì sao không bán được | e2e + ảnh |
 | AC-100-5-7 | `canEquip` | Món dùng chung đã rời ô hoặc món nhớ không còn | Đổi về nghề đó | Ô nào còn món và mặc được thì mặc, ô còn lại để trống; không lỗi, không chặn đổi | vitest |
@@ -110,17 +111,17 @@ Phạm vi theo PLAN: "thử mọi chiêu / nghề trên bù nhìn, không thua, 
 | AC-100-6-3 | PLAN mục 0 | Trong phòng | Chọn Lối | Thử được bất kỳ Lối nào của nghề, không cần điểm | vitest |
 | AC-100-6-4 | PLAN 1.1 · G13 US-091 | Đánh bù nhìn 3 phút, dùng bình nếu có nút | Ra khỏi phòng | Bản lưu y nguyên: EXP, vàng, đồ, bình, nhiệm vụ, điểm, ⭐, ô chiêu, nghề đang chơi đều không đổi; mana / hồi chiêu không để lại dư âm | vitest so bản lưu |
 | AC-100-6-5 | PLAN 1.1 "không thua" | Trong phòng | Đứng bất kỳ lâu | Máu không giảm, không có màn thua | e2e |
-| AC-100-6-6 | PLAN 0.7 · US-092 (hoãn nút) | Màn Gợi ý Lối đã ra 1 gợi ý | Bấm "Thử 3 phút" | Vào Phòng Thử với Lối đó; ra thì về màn Gợi ý. Không đẩy bé ra, không đếm ngược **[TẠM]** Q-Mia-5 | e2e |
-| AC-100-6-7 | **[TẠM]** Q-Mia-6 | Thử nghề khác nghề đang chơi | Vào phòng | Chỉ số theo cấp của bé; cầm vũ khí khởi đầu cho mượn của nghề đó, không vào balo | vitest |
+| AC-100-6-6 | PLAN 0.7 · US-092 (hoãn nút) | Màn Gợi ý Lối đã ra 1 gợi ý | Bấm "Thử 3 phút" | Vào Phòng Thử với Lối đó; ra thì về màn Gợi ý. Không đẩy bé ra, không đếm ngược, hết 3 phút vẫn ở trong phòng tới khi bé tự ra (PD-768) | e2e |
+| AC-100-6-7 | PD-769 | Thử nghề khác nghề đang chơi | Vào phòng | Chỉ số theo cấp của bé; cầm vũ khí khởi đầu cho mượn của nghề đó, không vào balo | vitest |
 
 ## 8. US-100-7 · Khi không được đổi
 
 | Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
 |---|---|---|---|---|---|
 | AC-100-7-1 | Q4 (i) | Đang trong mê cung, phòng trùm, màn đua | Mở mọi menu (Dừng, balo, bảng chiêu) | 0 nút đổi nghề / đổi bé; lệnh đổi nghề gọi thẳng bị từ chối, bản lưu y nguyên | e2e + vitest lệnh |
-| AC-100-7-2 | PLAN 4.4, 4.5 | Phòng chơi chung **đã bắt đầu** (kể cả bé chờ ⏳ ở làng) | Tới Bệ | Bệ hiện 🔒 kèm câu ngắn; nghề khóa tới khi ván của phòng kết thúc hoặc bé rời phòng **[TẠM vế bé chờ]** Q-Mia-7 | e2e 2 máy |
+| AC-100-7-2 | PLAN 4.4, 4.5 | Phòng chơi chung **đã bắt đầu** (kể cả bé chờ ⏳ ở làng) | Tới Bệ | Bệ hiện 🔒 kèm câu ngắn; nghề khóa tới khi ván của phòng kết thúc hoặc bé rời phòng (PD-770) | e2e 2 máy |
 | AC-100-7-3 | PLAN 4.5 | Ở sảnh phòng chưa bắt đầu | Đổi nghề ở Bệ | Được; icon nghề trong sảnh của mọi máy đổi trong ≤ 2 s; chủ phòng bấm bắt đầu đúng lúc đó thì ván dùng nghề đã lưu, không nửa cũ nửa mới | e2e 2 máy |
-| AC-100-7-4 | EST D4 **[TẠM]** Q-Mia-8 | Còn mê cung đang dở | Tới Bệ | 🔒 + icon "đi tiếp"; đi xong hoặc bỏ màn đó thì đổi được | e2e |
+| AC-100-7-4 | EST D4 · PD-771 | Còn mê cung một mình đang dở | Tới Bệ | Nút "Đổi" hiện 🔒 và nút ▶ "Đi tiếp" (vào lại đúng lượt dở); xem trước và "Thử" vẫn dùng được, vào Phòng Thử không làm mất lượt dở. Đi xong một lượt một mình (lượt dở, hoặc màn mới bé chọn thay như hiện nay) thì đổi được. Không thêm nút bỏ màn | e2e + vitest |
 | AC-100-7-5 | `heldItemIds` **[TẠM]** | Đang có giao dịch đổi đồ dở | Đổi nghề | Bị chặn tới khi giao dịch xong hoặc hủy; không món nào mất hay nhân đôi | vitest |
 
 ## 9. US-100-8 · Chơi chung, máy cũ, một máy, máy chủ
@@ -163,7 +164,7 @@ Phạm vi theo PLAN: "thử mọi chiêu / nghề trên bù nhìn, không thua, 
 | Bé | `name`, `gender`, `HERO_PRESET` theo nghề | cờ `look:<bé>` |
 | Đổi nghề | `classId` | lệnh đổi nghề (chỉ ở Làng); rà chỗ giả định "một bé một nghề" |
 | Tủ đồ | `equipment`, `equippedIds` | `outfits` (nghề → ô → id), `SAVE_VERSION` 6 |
-| Vũ khí khởi đầu | cờ `starter_kit` một lần | cờ theo nghề (Q-Mia-4) |
+| Vũ khí khởi đầu | cờ `starter_kit` một lần | cờ theo nghề (PD-760) |
 | Ô chiêu | `kitslot:` | chỉ xóa cờ của nghề đang chơi |
 | Hình qua mạng | `HeroProfile` | `lk` tùy chọn |
 
@@ -176,12 +177,12 @@ Phạm vi theo PLAN: "thử mọi chiêu / nghề trên bù nhìn, không thua, 
 | Q4 (ii) · 4.2 D1-a: thân theo nghề, đầu / bảng màu theo **bé** (thẻ ghi "theo nghề"; PLAN 4.2 và PD-747 ghi vậy, US theo PLAN) | 1-5, 9-3 |
 | Q4 (iii) không thêm nhân vật | 1-1, mục 0 |
 | 4.2 chọn khi tạo | 1-1..1-6 |
-| 4.2 "và đổi ở Làng" (cả bé) | 3-6 **[TẠM]** |
+| 4.2 "và đổi ở Làng" (cả bé) | 3-6 |
 | 4.2 `look:`, save cũ không cần migrate | 2-2, 2-3. EST đổi `SAVE_VERSION` 6 vì Tủ đồ: 8-6 |
 | 4.2 điểm / chiêu theo nghề; chung cấp, vàng, nhiệm vụ, kho, sưu tập | mục 5, 4-1..4-6 |
 | 4.2 Tủ đồ nghề | 5-1..5-8 |
-| 4.2 thoại giữ nguyên, người nói theo bé | không đổi lời thoại; Q-Mia-9 |
-| 4.2 cảnh báo `classId`: quà mốc bộ nghề, nhiệm vụ, thành tựu | 4-6; Q-Mia-3, Q-Ben-1 |
+| 4.2 thoại giữ nguyên, người nói theo bé | không đổi lời thoại; PD-772 |
+| 4.2 cảnh báo `classId`: quà mốc bộ nghề, nhiệm vụ, thành tựu | 4-6, 4-7; Q-Ben-1 |
 | 4.3 bảng chuyển save; app cũ báo cập nhật | 2-1, 4-3, 5-2, 8-6 |
 | 4.4 chỉ ở Làng / sảnh, Bệ Đổi Nghề, Phòng Thử, Thử Luyện lại, tẩy miễn phí | 3-1, 4-4, 4-5, 6-1, 7-3 |
 | 4.5 khóa trong ván, icon nghề, không ép đội hình, `partyScale`, `hello`, `lk`, `cls2` | 7-2, 7-3, 8-1..8-3 |
@@ -195,18 +196,19 @@ Phạm vi theo PLAN: "thử mọi chiêu / nghề trên bù nhìn, không thua, 
 | `GAMEPLAY-NEXT-PLAN` §7 0.9.3: nhiệm vụ đội, US-092-18 | ngoài phạm vi (PD-750, thẻ khác) |
 
 ## 14. Câu hỏi (không chặn viết TC; làm theo mặc định)
+Q-Mia đã đóng hết (PD-760, 765..772); Q-Ben, Q-Dom còn mở.
 
 | Mã | Hỏi | Ai | Mặc định |
 |---|---|---|---|
-| Q-Mia-1 | Nhân vật cũ là Sát Thủ / Dược Sĩ / Gọi Thú thì là bé nào? | Mia | Sữa, giữ giới |
-| Q-Mia-2 | Có cho đổi **bé** (mặt, giới) ở Làng như PLAN 4.2, hay chỉ đổi nghề? | Mia | cho đổi (3-6) |
-| Q-Mia-3 | Đồ thưởng nhiệm vụ, quà mốc bộ nghề đã nhận ở nghề cũ: nghề mới có nhận lại không? | Mia | không |
-| Q-Mia-4 | Đổi sang nghề lần đầu có cấp vũ khí khởi đầu không? | Mia | có, 1 lần mỗi nghề |
-| Q-Mia-5 | "Thử 3 phút": hết 3 phút thì sao? | Mia | không đếm, bé tự ra |
-| Q-Mia-6 | Phòng Thử dùng cấp nào, vũ khí nào (nghề có 2–4 loại)? | Mia | cấp của bé, vũ khí khởi đầu cho mượn |
-| Q-Mia-7 | Bé đang chờ ⏳ ở làng khi phòng đã vào ván có đổi được không? | Mia | không |
-| Q-Mia-8 | Đang dở mê cung thì khóa Bệ, trái "đổi không giới hạn"? | Mia, Ben | khóa tới khi xong / bỏ màn |
-| Q-Mia-9 | Câu thoại nào gọi theo nghề thì đổi ra sao? | Mia (người viết truyện) | giữ nguyên lời kịch bản |
+| Q-Mia-1 | Nhân vật cũ là Sát Thủ / Dược Sĩ / Gọi Thú thì là bé nào? | Mia | **Đóng (PD-765):** chưa đổi thì giữ hình; lần đổi đầu bé tự chọn bé, có xem trước (AC-100-2-4) |
+| Q-Mia-2 | Có cho đổi **bé** (mặt, giới) ở Làng như PLAN 4.2, hay chỉ đổi nghề? | Mia | **Đóng (PD-766):** cho đổi bé và giới như PLAN 4.2 (AC-100-3-6) |
+| Q-Mia-3 | Đồ thưởng nhiệm vụ, quà mốc bộ nghề đã nhận ở nghề cũ: nghề mới có nhận lại không? | Mia | **Đóng (PD-767):** không nhận lại; không mất quà đã nhận (AC-100-4-6, 4-7) |
+| Q-Mia-4 | Đổi sang nghề lần đầu có cấp vũ khí khởi đầu không? | Mia | **Đóng (PD-760):** có, 1 lần mỗi nghề (AC-100-5-4) |
+| Q-Mia-5 | "Thử 3 phút": hết 3 phút thì sao? | Mia | **Đóng (PD-768):** không đếm, bé tự ra (AC-100-6-6) |
+| Q-Mia-6 | Phòng Thử dùng cấp nào, vũ khí nào (nghề có 2–4 loại)? | Mia | **Đóng (PD-769):** cấp của bé, vũ khí khởi đầu cho mượn (AC-100-6-7) |
+| Q-Mia-7 | Bé đang chờ ⏳ ở làng khi phòng đã vào ván có đổi được không? | Mia | **Đóng (PD-770):** không đổi (AC-100-7-2) |
+| Q-Mia-8 | Đang dở mê cung thì khóa Bệ, trái "đổi không giới hạn"? | Mia, Ben | **Đóng (PD-771):** khóa nút Đổi tới khi đi xong một lượt một mình (AC-100-7-4) |
+| Q-Mia-9 | Câu thoại nào gọi theo nghề thì đổi ra sao? | Mia (người viết truyện) | **Đóng (PD-772):** giữ nguyên lời kịch bản |
 | Q-Ben-1 | Những chỗ nào trong 406 dòng `classId` phải theo "nghề lúc tạo" thay vì nghề đang chơi (thành tựu, quà mốc)? | Ben | đều theo nghề đang chơi |
 | Q-Ben-2 | Máy đăng nhập mới: thay đổi chưa đồng bộ của máy cũ (mất mạng) xử lý sao? | Ben | theo luật tài khoản hiện nay, không thêm |
 | Q-Ben-3 | Bệ Đổi Nghề đặt trong level làng có đụng golden làng không? | Ben | đặt ở lớp app, golden không đổi |
@@ -219,4 +221,5 @@ Phạm vi theo PLAN: "thử mọi chiêu / nghề trên bù nhìn, không thua, 
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2026-12-31 | K-251231-806: đóng Q-Mia-1..9 (PD-765..772); sửa AC-100-2-3, 2-4, 3-6, 4-6, 5-4, 6-6, 6-7, 7-2, 7-4; thêm AC-100-4-7 | (PO) Mia |
 | v1.00 | 2026-12-31 | K-251231-801: tạo mới | (BA) Celine |
