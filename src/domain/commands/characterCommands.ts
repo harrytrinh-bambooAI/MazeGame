@@ -99,6 +99,7 @@ export const STARTER_KIT: Record<string, string[]> = {
   ranger: ['forest_bow'],
   mage: ['forest_wand', 'forest_shield'],
   assassin: ['forest_dagger'],
+  alchemist: ['forest_flask'],
 };
 
 export const starterKit: CommandHandler<StarterKitCommand, { itemIds: string[] }> = (view, _cmd, ctx) => {

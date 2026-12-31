@@ -571,7 +571,7 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
           {classId === 'assassin' ? (
             <AtlasSprite group={`assassin_${sx}`} names={['idle_down']} size={Math.min(300, Math.round(window.innerHeight * 0.58))} testid="lobby-hero-assassin" />
           ) : (
-            <img class="lobby-hero-img" src={`/ui/lobby/${classId}_${sx}.svg`} alt={`Anh hùng ${cls?.name ?? ''}`} onError={(e) => ((e.currentTarget as HTMLImageElement).style.visibility = 'hidden')} />
+            <img class="lobby-hero-img" src={`/ui/lobby/${classId === 'alchemist' ? 'mage' : classId}_${sx}.svg`} alt={`Anh hùng ${cls?.name ?? ''}`} onError={(e) => ((e.currentTarget as HTMLImageElement).style.visibility = 'hidden')} />
           )}
           <div class="row lobby-gender">
             {(['male', 'female'] as const).map((g) => (
@@ -622,7 +622,7 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
             </small>
           </label>
           <div class="classes">
-            {[...app.content.classes.values()].filter((c) => c.id !== 'assassin' || app.cls2).map((c) => {
+            {[...app.content.classes.values()].filter((c) => (c.id !== 'assassin' || app.cls2) && (c.id !== 'alchemist' || app.cls3)).map((c) => {
               const info = CLASS_INFO[c.id];
               const hg = (HERO_PRESET[c.id]?.gender ?? gender) === 'female' ? 'f' : 'm';
               return (
@@ -647,7 +647,7 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
                       <AtlasSprite group={`assassin_${hg}`} names={['idle_down']} size={180} />
                     </span>
                   ) : (
-                    <span class="head-pic" style={{ backgroundImage: `url(/ui/lobby/${c.id}_${hg}_head.svg)` }} />
+                    <span class="head-pic" style={{ backgroundImage: `url(/ui/lobby/${c.id === 'alchemist' ? 'mage' : c.id}_${hg}_head.svg)` }} />
                   )}
                   {c.id === 'assassin' && <span class="class-ico" aria-hidden="true">🌙🗡</span>}
                   <span class="class-name">{c.name}</span>

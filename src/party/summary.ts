@@ -15,8 +15,8 @@ import { engineLoadoutOf, laneOfLoadout } from '@/sim/engines/lanes';
 import type { EnginesOptions } from '@/sim/engines/types';
 import type { Stats } from '@/domain/character/stats';
 
-const WEAPON_OF: Record<string, HeroWeapon> = { sword: 'sword', hammer: 'hammer', bow: 'bow', crossbow: 'crossbow', gun: 'gun', wand: 'wand', scepter: 'scepter', beam_cannon: 'beam_cannon', dagger: 'dagger', shuriken: 'shuriken', claw: 'claw' };
-const FALLBACK_WEAPON: Record<string, HeroWeapon> = { guardian: 'sword', ranger: 'bow', mage: 'wand', assassin: 'dagger' };
+const WEAPON_OF: Record<string, HeroWeapon> = { sword: 'sword', hammer: 'hammer', bow: 'bow', crossbow: 'crossbow', gun: 'gun', wand: 'wand', scepter: 'scepter', beam_cannon: 'beam_cannon', dagger: 'dagger', shuriken: 'shuriken', claw: 'claw', flask: 'flask', cauldron: 'cauldron', bubbler: 'bubbler' };
+const FALLBACK_WEAPON: Record<string, HeroWeapon> = { guardian: 'sword', ranger: 'bow', mage: 'wand', assassin: 'dagger', alchemist: 'flask' };
 
 /** Vũ khí/khiên của nhân vật (cùng luật với MazeScene.applyWeapon). */
 export function weaponOf(content: Content, char: Pick<CharacterRecord, 'classId' | 'equipment'>, items: ReadonlyMap<string, ItemRecord>): { weapon: HeroWeapon; shield: boolean } {

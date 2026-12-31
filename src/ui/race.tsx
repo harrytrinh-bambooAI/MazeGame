@@ -10,7 +10,7 @@ import './race.css';
 import { CloseX } from './closeX';
 import './uiShared.css';
 
-const GLYPH: Record<string, string> = { guardian: '🛡', ranger: '🏹', mage: '🔮', assassin: '🌙' };
+const GLYPH: Record<string, string> = { guardian: '🛡', ranger: '🏹', mage: '🔮', assassin: '🌙', alchemist: '🧪' };
 /** Icon + tên ngắn (aria) theo loại đường. */
 const KIND: Record<RaceKind, { icon: string; name: string }> = {
   race: { icon: '🏁', name: 'Đường đua' },

@@ -7,7 +7,7 @@ import { CoopIcon, Icon } from './icons';
 import './teamCard.css';
 
 const SEAT_CSS = ['#2DE2FF', '#FF7AB8', '#B8FF3C'] as const;
-const CLASS_GLYPH: Record<string, string> = { guardian: '🛡', ranger: '🏹', mage: '🔮', assassin: '🌙' };
+const CLASS_GLYPH: Record<string, string> = { guardian: '🛡', ranger: '🏹', mage: '🔮', assassin: '🌙', alchemist: '🧪' };
 const STAT_ROWS: { k: keyof TeamSeatStats; icon: string; label: string }[] = [
   { k: 'revives', icon: '🙌', label: 'đỡ bạn dậy' },
   { k: 'helps', icon: '🤝', label: 'giúp bạn' },
