@@ -9,7 +9,7 @@ import { getContent } from '../../src/content';
 import { SAVE_VERSION } from '../../src/domain/records';
 import { LocalGameService } from '../../src/services/local/LocalGameService';
 import { MemoryStorage } from '../../src/storage/memoryStorage';
-import { readBundle } from '../../src/storage/saveBundle';
+import { readBundle, validateData } from '../../src/storage/saveBundle';
 import { createAccountApi } from './accounts.mjs';
 
 let server: Server;
@@ -225,7 +225,8 @@ describe('K-852 · soát của Ben (M1, M2, M6)', () => {
     d.charId = ids[0]!;
     await a.svc.backupNow();
     for (const [i, id] of ids.entries()) await a.store.ensure(id, ['Kem', 'Bơ'][i]!);
-    d.corrupt();
+    // PD-806: chỉ nhân vật hỏng được khôi phục → hỏng cả hai để có hai dấu.
+    for (const id of ids) d.disk.corrupt('characters', id, { id, name: 123 });
     d.online = false;
     const b = await d.open();
     for (const id of ids) {
@@ -461,13 +462,13 @@ describe('S98-35 · PD-795: bản sao mới hơn mốc và máy chủ chưa đ�
 });
 
 describe('S98-35 · PD-796: nhập ID lấy lại nhân vật máy không còn', () => {
-  /** Bơ tạo sau lần sao lưu rồi kho hỏng: ID còn trên máy, nhân vật không còn. */
+  /** Bơ tạo sau lần sao lưu rồi mất khỏi kho: ID còn trên máy, nhân vật không còn (PD-806: khôi phục không còn tự xoá bé lành). */
   async function lost() {
     const d = await played();
     const a = await d.open();
     const x = (await a.svc.createCharacter({ name: 'Bơ', classId: 'guardian', gender: 'male' })).id;
     const uid = (await a.store.ensure(x, 'Bơ'))!;
-    d.corrupt();
+    await a.svc.deleteCharacter(x);
     const b = await d.open();
     expect((await b.svc.listCharacters()).map((c) => c.id)).not.toContain(x);
     d.calls.length = 0;
@@ -724,5 +725,69 @@ describe('K-857 · soát của Ben (G1, G2, G3, F1, F2)', () => {
     await d.grant(a.svc, { gold: 7 });
     await a.store.sync(d.charId);
     expect((await d.char(a.svc)).gold).toBe(708);
+  });
+});
+
+/** S99-15: Bơ và Kem cùng có trong bản sao; sau đó chơi ngoài mạng rồi Kem hỏng. */
+async function twoKids(starterKit = false) {
+  const d = machine();
+  d.online = false;
+  const a = await d.open();
+  const kem = (await a.svc.createCharacter({ name: 'Kem', classId: 'guardian', gender: 'male' }, { starterKit })).id;
+  d.charId = kem;
+  await d.grant(a.svc, { gold: 40 });
+  d.charId = (await a.svc.createCharacter({ name: 'Bơ', classId: 'guardian', gender: 'male' })).id;
+  await a.svc.backupNow();
+  await d.grant(a.svc, { gold: 300 }); // chưa có trong bản sao nào
+  const fine = (await d.disk.listCharacters()).find((c) => c.id === kem)!;
+  d.disk.corrupt('characters', kem, { ...fine, gold: 'hong' });
+  const gold = async (svc: LocalGameService, id: string) => (await svc.listCharacters()).find((c) => c.id === id)!.gold;
+  return { d, kem, bo: d.charId, gold };
+}
+
+describe('S99-15 · PD-806: khôi phục theo từng nhân vật', () => {
+  it('Kem hỏng, Bơ lành → Bơ giữ đủ phần chơi ngoài mạng, Kem lấy bản sao; chỉ Kem bị đánh dấu', async () => {
+    const { d, kem, bo, gold } = await twoKids();
+    const b = await d.open();
+    expect(b.events).toContain('save.restored');
+    expect(b.events).not.toContain('save.error');
+    expect([await gold(b.svc, bo), await gold(b.svc, kem)]).toEqual([300, 40]);
+    expect([await b.svc.isAutoRestored(bo), await b.svc.isAutoRestored(kem)]).toEqual([false, true]);
+  });
+
+  it('đóng app giữa lúc khôi phục → mở lại vẫn khôi phục đúng Kem, Bơ không mất gì', async () => {
+    const { d, kem, bo, gold } = await twoKids();
+    const real = d.disk.replaceAll.bind(d.disk);
+    d.disk.replaceAll = () => Promise.reject(new Error('đóng app'));
+    await d.open();
+    d.disk.replaceAll = real;
+    const b = await d.open();
+    expect([await gold(b.svc, bo), await gold(b.svc, kem)]).toEqual([300, 40]);
+    expect(await b.svc.isAutoRestored(kem)).toBe(true);
+    expect((await b.svc.autoRestored(kem))?.broken).toBeUndefined();
+    expect(await b.svc.isAutoRestored(bo)).toBe(false);
+  });
+
+  it('mất hẳn bản ghi Kem (đồ còn lại không chủ) → lấy lại Kem từ bản sao, Bơ giữ nguyên', async () => {
+    const { d, kem, bo, gold } = await twoKids(true); // đồ khởi đầu còn lại → kho báo «vật phẩm không có chủ»
+    const data = await d.disk.exportData();
+    expect(data.items.some((i) => i.charId === kem)).toBe(true);
+    await d.disk.replaceAll({ ...data, characters: data.characters.filter((c) => c.id !== kem) });
+    const b = await d.open();
+    expect([await gold(b.svc, bo), await gold(b.svc, kem)]).toEqual([300, 40]);
+  });
+
+  it('rác không thuộc ai (đồ mồ côi, dòng sổ hỏng) → bỏ rác, không kéo lùi ai', async () => {
+    const d = machine();
+    const a = await d.open();
+    d.charId = (await a.svc.createCharacter({ name: 'Bơ', classId: 'guardian', gender: 'male' })).id;
+    await a.svc.backupNow();
+    await d.grant(a.svc, { gold: 70 });
+    d.disk.corrupt('stacks', 'mo-coi', { charId: 'khong-ai', key: 'mat:moss_shard', qty: 1 });
+    d.disk.corrupt('ledger', 'hong', { id: 'hong', charId: d.charId });
+    const b = await d.open();
+    expect((await d.char(b.svc)).gold).toBe(70);
+    expect(validateData(await d.disk.exportData())).toEqual([]);
+    expect(await b.svc.isAutoRestored(d.charId)).toBe(false);
   });
 });
