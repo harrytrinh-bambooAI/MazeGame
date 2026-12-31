@@ -11,6 +11,16 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Cân bằng: đòn đánh thường của Dược Sĩ mạnh hơn (Bình Ném, Ống Phun, Vạc Thuốc); Vạc Thuốc đánh nhanh hơn và đỡ chậm chân (K-251231-821).
 - Nội bộ: vũ khí Dẫn Lối (quà mốc) của Sát Thủ và Dược Sĩ được gắn khoá nghề như các món cùng nghề; bé chơi không thấy gì đổi (K-251231-828).
 - Sửa (chơi chung qua mạng): mạng khựng một chút không còn làm vòng đỡ bạn dậy tính lại từ đầu (K-251231-839).
+- Sửa: máy chủ dữ liệu từ chối lệnh ghi an toàn thì bé vẫn lưu được và bản cũ vẫn không đè bản mới (K-251231-844).
+- Mới: khi đang chơi mà không lưu được (dữ liệu của bản game mới hơn) có nút 🔄 viền vàng đứng suốt để cập nhật (K-251231-838).
+- Sửa: máy đang không lưu được (dữ liệu của bản game mới hơn) thì không đổi đồ, tránh món bị nhân đôi hoặc mất (K-251231-838).
+- Sửa: mở game ở hai tab, tab cũ không còn ghi đè dữ liệu sau khi tab kia đã lên bản mới (K-251231-838).
+- Sửa: hai máy lưu lên máy chủ cùng lúc thì bản cũ không còn lọt vào đè bản mới (K-251231-838).
+- Sửa: máy còn bản cũ nhập lại ID không còn đẩy máy đang chơi ra, và sau khi cập nhật thì nhận bản lưu mới thay vì đè lên nó (K-251231-838).
+- Nội bộ: thêm kiểm tự động máy có dữ liệu bản mới hơn không gửi, không nhận bản lưu qua máy chủ (K-251231-825).
+- Sửa: máy gặp dữ liệu do bản game mới hơn ghi thì vẫn chơi được nhưng không lưu đè gì lên dữ liệu đó, hiện 🔄 và hỏi bản mới (K-251231-825).
+- Sửa: khi tài khoản đã có bản lưu của bản game mới hơn, máy vẫn mở được nhân vật, bàn phím ID không bị đơ, hiện 🔄 thay cho báo sai ID và không đẩy máy đang chơi ra (K-251231-817).
+- Sửa: máy còn bản game cũ dùng chung ID không còn ghi đè bản lưu mới hơn trên máy chủ; máy gặp dữ liệu của bản mới hơn thì giữ nguyên, không quay về bản sao cũ (K-251231-805).
 - Nội bộ: sửa một bài kiểm tự động cũ theo luật mở tầng 4; tầng 4 vẫn khoá, bé chơi y như cũ (K-251231-818).
 - Sửa: bấm "Dùng" hai lần thật nhanh (đèn lồng, Giày Gió, Khiên bong bóng, bình máu ở bản 3D) chỉ mất 1 món (K-251231-796).
 - Sửa (chơi chung qua mạng): một bé rời hẳn, bé khác vào trùng chỗ rồi đổi chủ phòng thì Thẻ Đội vẫn hiện đúng bé đã chơi (K-251231-796).

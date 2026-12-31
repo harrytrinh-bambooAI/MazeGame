@@ -1,10 +1,11 @@
 // Lưu trữ IndexedDB (bản local). Mỗi commit = 1 transaction trên mọi store liên quan → nguyên tử.
-import { recordKey, type Change, type StoreName } from '@/domain/records';
+import { SAVE_VERSION, recordKey, type Change, type StoreName } from '@/domain/records';
 import {
   CHAR_STORES,
   SESSION_STORES,
   STORE_NAMES,
   emptySaveData,
+  NewerDataError,
   type BackupRecord,
   type LoadedCharacterState,
   type SaveData,
@@ -81,35 +82,49 @@ export class IdbStorage implements StorageAdapter {
     return (await req(tx.objectStore('ledger').get(requestId))) ?? undefined;
   }
 
-  async commit(changes: readonly Change[]) {
-    if (changes.length === 0) return;
-    const stores = [...new Set(changes.map((c) => c.store))];
-    const tx = this.db.transaction(stores, 'readwrite', { durability: 'strict' });
+  /** Mọi lần ghi đi qua đây: đọc số bản lưu TRONG CÙNG giao dịch ghi, tab khác đã nâng dữ liệu thì huỷ, không ghi gì (K-838 L3). */
+  private async write(stores: (StoreName | 'backups')[], fill: (tx: IDBTransaction) => unknown, durability: IDBTransactionDurability = 'default') {
+    const tx = this.db.transaction([...new Set([...stores, 'meta'])], 'readwrite', { durability });
     const finished = done(tx);
     try {
-      for (const ch of changes) {
-        const os = tx.objectStore(ch.store);
-        if (ch.op === 'put') os.put(ch.value, recordKey(ch.store, ch.value as never));
-        else os.delete(ch.key);
-      }
+      const version = await req(tx.objectStore('meta').get('saveVersion'));
+      if (typeof version === 'number' && version > SAVE_VERSION) throw new NewerDataError();
+      await fill(tx);
     } catch (e) {
-      tx.abort();
+      try {
+        tx.abort();
+      } catch {
+        // giao dịch đã tự huỷ
+      }
       await finished.catch(() => {});
       throw e;
     }
     await finished;
   }
 
+  async commit(changes: readonly Change[]) {
+    if (changes.length === 0) return;
+    await this.write(
+      changes.map((c) => c.store),
+      (tx) => {
+        for (const ch of changes) {
+          const os = tx.objectStore(ch.store);
+          if (ch.op === 'put') os.put(ch.value, recordKey(ch.store, ch.value as never));
+          else os.delete(ch.key);
+        }
+      },
+      'strict',
+    );
+  }
+
   async deleteCharacter(charId: string) {
-    const stores: StoreName[] = ['characters', ...CHAR_STORES];
-    const tx = this.db.transaction(stores, 'readwrite');
-    const finished = done(tx);
-    tx.objectStore('characters').delete(charId);
-    for (const s of CHAR_STORES) {
-      const keys = await req(tx.objectStore(s).index('charId').getAllKeys(charId));
-      for (const k of keys) tx.objectStore(s).delete(k);
-    }
-    await finished;
+    await this.write(['characters', ...CHAR_STORES], async (tx) => {
+      tx.objectStore('characters').delete(charId);
+      for (const s of CHAR_STORES) {
+        const keys = await req(tx.objectStore(s).index('charId').getAllKeys(charId));
+        for (const k of keys) tx.objectStore(s).delete(k);
+      }
+    });
   }
 
   async exportData(): Promise<SaveData> {
@@ -124,14 +139,17 @@ export class IdbStorage implements StorageAdapter {
   }
 
   async replaceAll(data: SaveData) {
-    const tx = this.db.transaction([...STORE_NAMES], 'readwrite', { durability: 'strict' });
-    const finished = done(tx);
-    for (const s of STORE_NAMES) {
-      const os = tx.objectStore(s);
-      os.clear();
-      for (const v of data[s]) os.put(v, recordKey(s, v as never));
-    }
-    await finished;
+    await this.write(
+      [...STORE_NAMES],
+      (tx) => {
+        for (const n of STORE_NAMES) {
+          const os = tx.objectStore(n);
+          os.clear();
+          for (const v of data[n]) os.put(v, recordKey(n, v as never));
+        }
+      },
+      'strict',
+    );
   }
 
   async getMeta<T>(key: string) {
@@ -140,9 +158,7 @@ export class IdbStorage implements StorageAdapter {
   }
 
   async setMeta(key: string, value: unknown) {
-    const tx = this.db.transaction('meta', 'readwrite');
-    tx.objectStore('meta').put(value, key);
-    await done(tx);
+    await this.write([], (tx) => tx.objectStore('meta').put(value, key));
   }
 
   async readBackups() {
@@ -151,9 +167,7 @@ export class IdbStorage implements StorageAdapter {
   }
 
   async writeBackup(backup: BackupRecord) {
-    const tx = this.db.transaction('backups', 'readwrite');
-    tx.objectStore('backups').put(backup, backup.slot);
-    await done(tx);
+    await this.write(['backups'], (tx) => tx.objectStore('backups').put(backup, backup.slot));
   }
 
   close() {

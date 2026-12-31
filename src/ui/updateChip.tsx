@@ -13,6 +13,7 @@ export function UpdateChip({ app }: { app: App }) {
   const screen = useStore(app.store, (s) => s.screen);
   const splash = useStore(app.store, (s) => s.splash);
   const rm = useStore(app.store, (s) => s.settings.reduceMotion);
+  const unsaved = useStore(app.store, (s) => s.unsaved);
   const inParty = useStore(partyOpenStore, (s) => s.open) || !!app.party || !!app['lobbySess']; // cùng điều kiện với ReloadButton / UpdateRow
   // B-293: có bản chờ mà đang ở màn tiêu đề / căn cứ (không giữa ván, không chơi chung) → tự áp dụng sau khi lưu, khỏi bấm 🔄.
   useEffect(() => {
@@ -22,6 +23,8 @@ export function UpdateChip({ app }: { app: App }) {
       await app.flushPlaytime();
     }, 'available');
   }, [status, screen, splash, inParty]);
+  // K-838: chơi mà không được lưu → nút 🔄 vàng đứng suốt, cả trong ván và chơi chung (bấm thì hỏi trước); không khoá chơi.
+  if (unsaved && !splash) return <ReloadButton app={app} class={`upd-chip${rm ? ' rm' : ''}${screen === 'playing' ? ' in-run' : ''}`} testId="update-chip" />;
   // UPD-03: chưa có bản mới vẫn có nút 🔄 Tải lại (không đập) ở màn chính / Hành trình / căn cứ.
   if (status !== 'available' && !splash && !inParty && UPDATE_CHIP_SCREENS.includes(screen)) return <ReloadButton app={app} class="reload-chip" />;
   if (!canShowUpdateChip(status, screen, !!splash, inParty)) return null;

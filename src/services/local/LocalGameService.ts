@@ -5,6 +5,7 @@ import { newRequestId, uuidFrom } from '@/core/ids';
 import { Rng } from '@/core/rng';
 import { nameProblem, newCharacter, type NewCharacterInput } from '@/domain/character/character';
 import { SAVE_VERSION } from '@/domain/records';
+import { FreezableStorage } from './freezableStorage';
 import { makeBundle, migrateData, readBundle, SaveFormatError, validateData } from '@/storage/saveBundle';
 import type { SaveData, StorageAdapter } from '@/storage/types';
 import { makeCharacterBundle, mergeCharacterInto, readCharacterBundle } from '@/storage/characterBundle';
@@ -26,19 +27,29 @@ export class LocalGameService implements GameService {
   private processor: CommandProcessor;
   private bus = new EventBus<{ e: ServiceEvent }>();
   private now: () => number;
+  /** Dữ liệu trên máy do bản game mới hơn ghi: sau `init`, mọi thao tác ghi chỉ vào bộ nhớ (PD-761). */
+  newerData = false;
+  private storage: FreezableStorage;
 
   constructor(
-    private storage: StorageAdapter,
+    disk: StorageAdapter,
     private content: Content,
     opts: LocalServiceOptions,
   ) {
     this.now = opts.now ?? Date.now;
-    this.processor = new CommandProcessor(storage, content, { allowDev: opts.allowDev, now: this.now });
+    this.storage = new FreezableStorage(disk, () => {
+      this.newerData = true;
+      this.emit({ type: 'save.newer' });
+    });
+    this.processor = new CommandProcessor(this.storage, content, { allowDev: opts.allowDev, now: this.now });
   }
 
   async init() {
     const version = (await this.storage.getMeta<number>('saveVersion')) ?? SAVE_VERSION;
     let data = await this.storage.exportData();
+    // Dữ liệu do bản game mới hơn ghi (vd vừa quay lui bản): đổi sang bản chép trong bộ nhớ, từ đây không đụng ổ đĩa —
+    // chơi được nhưng không lưu (không khóa chơi, PD-775), dữ liệu còn nguyên cho tới khi app cập nhật.
+    if (version > SAVE_VERSION) return this.storage.freeze();
     let migrateError: string | null = null;
     if (version < SAVE_VERSION && data.characters.length) {
       // Nâng dữ liệu đang có trong DB lên hình dạng mới (bản sao lưu cũ vẫn giữ nguyên, readBundle tự nâng).
@@ -49,8 +60,7 @@ export class LocalGameService implements GameService {
         migrateError = `Nâng cấp dữ liệu lỗi: ${e instanceof Error ? e.message : String(e)}`;
       }
     }
-    const errors =
-      version > SAVE_VERSION ? ['Dữ liệu từ phiên bản game mới hơn'] : migrateError ? [migrateError] : validateData(data);
+    const errors = migrateError ? [migrateError] : validateData(data);
     if (errors.length && data.characters.length) {
       const restored = await this.restoreFromBackup();
       this.emit({ type: 'save.restored', reason: restored ? errors.join('; ') : 'Không có bản sao lưu hợp lệ' });
@@ -152,6 +162,8 @@ export class LocalGameService implements GameService {
 
   /** JSON (dễ đọc, sửa tay được) của một nhân vật: character + items, stacks, grants, sales, shops, mazes. */
   async exportCharacter(charId: string) {
+    // Đồng bộ đọc qua đây: tab khác đã nâng dữ liệu thì không gửi bản đọc bằng mã cũ lên máy chủ.
+    if (((await this.storage.getMeta<number>('saveVersion')) ?? 0) > SAVE_VERSION) await this.storage.freeze();
     return JSON.stringify(makeCharacterBundle(await this.storage.exportData(), charId, this.now()), null, 2);
   }
 

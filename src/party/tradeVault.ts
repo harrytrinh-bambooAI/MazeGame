@@ -8,6 +8,7 @@ import type { TradeVault } from './trade';
 
 /** Phần của GameService mà adapter cần. */
 export interface TradeService {
+  readonly newerData?: boolean;
   view(charId: string): CharacterView | undefined;
   dispatch<R = unknown>(cmd: { type: string; requestId: string; charId: string } & Record<string, unknown>): Promise<{ ok: boolean; value?: R; error?: { code: string } }>;
 }
@@ -29,7 +30,9 @@ export function createTradeVault(service: TradeService, content: Content, charId
       return null;
     },
     async prepare(a) {
+      if (service.newerData) return false; // máy đang không lưu: đổi đồ sẽ nhân đôi hoặc mất món
       const r = await cmd('trade.prepare', a.id, 'prep', { peer: a.peer, give: a.give, get: a.get, canExpire: a.canExpire === true });
+      if (service.newerData) return false; // kho vừa đóng băng ngay lúc ghi
       return r.ok ? true : r.error?.code === 'BAG_FULL' ? 'bagFull' : false;
     },
     async commit(id) {

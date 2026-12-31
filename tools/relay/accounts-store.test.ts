@@ -1,5 +1,6 @@
 // Test kho tài khoản (ACC-06/07): lõi chạy trên memoryStore và redisStore (fetch giả mô phỏng Upstash REST).
-import { describe, expect, it } from 'vitest';
+import { createHash } from 'node:crypto';
+import { describe, expect, it, vi } from 'vitest';
 import { createAccountApi } from './accounts.mjs';
 import { memoryStore, redisEnv, redisStore } from './accounts-store.mjs';
 
@@ -40,17 +41,35 @@ function fakeUpstash(now: () => number) {
       case 'RPUSH': { const l = lists.get(k) ?? []; l.push(...c.slice(2).map(String)); lists.set(k, l); return l.length; }
       case 'LTRIM': { const l = lists.get(k) ?? []; const a = Number(c[2]); lists.set(k, l.slice(a < 0 ? Math.max(0, l.length + a) : a)); return 'OK'; }
       case 'LRANGE': return [...(lists.get(k) ?? [])];
+      // Mô phỏng script "ghi nếu bản đang giữ chưa đổi": EVAL script 2 khoáBản khoáDungLượng sha1 bảnMới chênh
+      case 'EVAL': {
+        expect(k).toContain('redis.sha1hex');
+        const [key, bytes, sum, val, delta] = c.slice(3).map(String) as [string, string, string, string, string];
+        const cur = live(key)?.v;
+        if (cur === undefined || createHash('sha1').update(cur).digest('hex') !== sum) return 0;
+        kv.set(key, { v: val, exp: Infinity });
+        kv.set(bytes, { v: String(Number(live(bytes)?.v ?? 0) + Number(delta)), exp: Infinity });
+        return 1;
+      }
       default: throw new Error('lệnh lạ ' + op);
     }
   };
+  /** `gate.hold`: gói lệnh khớp thì đứng chờ ngoài cửa (máy khác ghi xen vào), một lần. */
+  const gate: { hold?: (cmds: string) => Promise<void> | undefined; denyEval?: 'error' | 'network' | 'http' } = {};
   const fetch = (async (url: string, init: any) => {
     auths.push(init.headers.Authorization);
     await Promise.resolve();
+    await gate.hold?.(String(init.body));
     expect(url.endsWith('/pipeline')).toBe(true);
-    const out = (JSON.parse(init.body) as any[]).map((c) => ({ result: run(c) }));
+    const cmds = JSON.parse(init.body) as any[];
+    const isEval = cmds.some((c) => c[0] === 'EVAL');
+    if (isEval && gate.denyEval === 'network') throw new Error('ECONNRESET');
+    if (isEval && gate.denyEval === 'http') return { ok: false, json: async () => ({}) };
+    // Nhà cung cấp từ chối lệnh: trả {error} cho riêng lệnh đó; câu lỗi thật có thể lặp lại tham số.
+    const out = cmds.map((c) => (c[0] === 'EVAL' && gate.denyEval ? { error: `NOPERM no permission to run 'eval' ${c.slice(2).join(' ')}` } : { result: run(c) }));
     return { ok: true, json: async () => out };
   }) as unknown as typeof globalThis.fetch;
-  return { fetch, kv, lists, log, auths };
+  return { fetch, kv, lists, log, auths, gate };
 }
 
 function fakeRes() {
@@ -285,5 +304,113 @@ describe('redisStore riêng', () => {
     await s.stats();
     expect(f.auths).toEqual(['Bearer SECRET-TOKEN']);
     expect(JSON.stringify(f.log)).not.toContain('SECRET-TOKEN');
+  });
+});
+
+describe('K-834 L2 · kiểm và ghi trên Redis là một lệnh: hai máy ghi xen nhau', () => {
+  const save = (saveVersion: number, mark: string) => ({ saveVersion, mark });
+  /** Máy chậm PUT `slow`: đã qua kiểm, lệnh ghi bị giữ; máy nhanh đăng nhập và PUT `fast`; rồi thả máy chậm. */
+  async function race(slow: { v: number; at: number }, fast: { v: number; at: number }) {
+    const f = fakeUpstash(() => 0);
+    const api = createAccountApi({ ...common, store: redisStore({ url: 'https://x', token: 'T', fetch: f.fetch }), now: () => 1e6 });
+    const c = (await call(api, 'POST', '/api/accounts', '1.1.1.1', { name: 'Kem', save: save(4, 'dau'), updatedAt: 1000 })).body;
+    const put = (token: string, v: number, mark: string, at: number) => call(api, 'PUT', `/api/accounts/${c.id}`, '1.1.1.1', { save: save(v, mark), updatedAt: at }, { authorization: `Bearer ${token}` });
+    let go = () => {}, reached = () => {};
+    const open = new Promise<void>((ok) => (go = ok));
+    const held = new Promise<void>((ok) => (reached = ok));
+    let once = true;
+    f.gate.hold = (body) => {
+      if (!once || !body.includes('cham') || body.startsWith('[["GET"')) return undefined;
+      once = false;
+      reached();
+      return open;
+    };
+    const pending = put(c.token, slow.v, 'cham', slow.at);
+    await held;
+    const login = (await call(api, 'GET', `/api/accounts/${c.id}?login=1`, '1.1.1.1')).body;
+    expect((await put(login.token, fast.v, 'nhanh', fast.at)).body.saved).toBe(true);
+    go();
+    const late = (await pending).body;
+    const kept = (await call(api, 'GET', `/api/accounts/${c.id}`, '1.1.1.1')).body.save;
+    return { late, kept: [kept.saveVersion, kept.mark] };
+  }
+
+  it('bản cũ tới sau không đè bản mới vừa ghi', async () => {
+    const { late, kept } = await race({ v: 4, at: 5000 }, { v: 5, at: 3000 });
+    expect(late).toMatchObject({ saved: false, save: { mark: 'nhanh' } });
+    expect(kept).toEqual([5, 'nhanh']);
+  });
+
+  it('cùng phiên bản, giờ mới hơn: vẫn ghi được (xét lại trên bản vừa đổi)', async () => {
+    const { late, kept } = await race({ v: 4, at: 5000 }, { v: 4, at: 3000 });
+    expect(late.saved).toBe(true);
+    expect(kept).toEqual([4, 'cham']);
+  });
+});
+
+describe('K-844 · nhà cung cấp từ chối lệnh ghi nguyên tử: lùi về kiểm-rồi-ghi', () => {
+  const save = (saveVersion: number, mark: string) => ({ saveVersion, mark });
+  async function setup() {
+    const f = fakeUpstash(() => 0);
+    const api = createAccountApi({ ...common, store: redisStore({ url: 'https://x', token: 'SECRET-TOKEN', fetch: f.fetch }), now: () => 1e6 });
+    const c = (await call(api, 'POST', '/api/accounts', '1.1.1.1', { name: 'Kem', save: save(4, 'dau'), updatedAt: 1000 })).body;
+    const put = (v: number, mark: string, at: number, token = c.token) => call(api, 'PUT', `/api/accounts/${c.id}`, '1.1.1.1', { save: save(v, mark), updatedAt: at }, { authorization: `Bearer ${token}` });
+    const kept = async () => (await call(api, 'GET', `/api/accounts/${c.id}`, '1.1.1.1')).body.save.mark;
+    return { f, api, c, put, kept };
+  }
+
+  it('EVAL bị từ chối: vẫn lưu được, đếm dung lượng đúng, bản cũ không đè bản mới, một dòng log không lộ gì', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const { f, c, put, kept } = await setup();
+      f.gate.denyEval = 'error';
+      expect((await put(5, 'BI-MAT-NOI-DUNG', 2000)).body.saved).toBe(true);
+      expect(await kept()).toBe('BI-MAT-NOI-DUNG');
+      expect(Number(f.kv.get('mcas_b')!.v)).toBe(Buffer.byteLength(f.kv.get(`mcas_acc:${c.id}`)!.v));
+      expect(warn).toHaveBeenCalledTimes(1);
+      const line = warn.mock.calls[0]!.join(' ');
+      expect(line).toContain('NOPERM');
+      for (const secret of [c.id, c.token, 'SECRET-TOKEN', 'BI-MAT', 'mcas_', createHash('sha256').update(c.token).digest('hex')]) expect(line).not.toContain(secret);
+
+      expect((await put(4, 'cu', 9000)).body).toMatchObject({ saved: false, save: { mark: 'BI-MAT-NOI-DUNG' } });
+      expect(await kept()).toBe('BI-MAT-NOI-DUNG');
+    } finally { warn.mockRestore(); }
+  });
+
+  it('EVAL bị từ chối và máy khác ghi bản mới xen giữa: bản cũ tới sau không đè', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const { f, api, c, put, kept } = await setup();
+      f.gate.denyEval = 'error';
+      let go = () => {}, reached = () => {};
+      const open = new Promise<void>((ok) => (go = ok));
+      const held = new Promise<void>((ok) => (reached = ok));
+      let once = true;
+      f.gate.hold = (body) => {
+        if (!once || !body.startsWith('[["EVAL"') || !body.includes('cham')) return undefined;
+        once = false;
+        reached();
+        return open;
+      };
+      const pending = put(4, 'cham', 5000);
+      await held;
+      const login = (await call(api, 'GET', `/api/accounts/${c.id}?login=1`, '1.1.1.1')).body;
+      expect((await put(5, 'nhanh', 3000, login.token)).body.saved).toBe(true);
+      go();
+      expect((await pending).body).toMatchObject({ saved: false, save: { mark: 'nhanh' } });
+      expect(await kept()).toBe('nhanh');
+    } finally { warn.mockRestore(); }
+  });
+
+  it.each(['network', 'http'] as const)('lỗi %s ở lệnh ghi: không lùi, 503 và giữ bản cũ', async (kind) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const { f, put, kept } = await setup();
+      f.gate.denyEval = kind;
+      const r = await put(5, 'moi', 2000);
+      expect([r.status, r.body.error]).toEqual([503, 'store']);
+      expect(await kept()).toBe('dau');
+      expect(warn).not.toHaveBeenCalled();
+    } finally { warn.mockRestore(); }
   });
 });
