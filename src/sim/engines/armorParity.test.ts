@@ -1,0 +1,68 @@
+// S97-19 C0 · B4 (TECH-GIAP-T4-097 §7): `t4Live = false` giống 0.9.6 từng bit ở trận có cỗ máy + boss / tinh anh.
+// Ảnh băm `armorParity.v096.json` chụp trên TAG `v0.9.6` trước khi có mã Giáp (như `lanesMinor.fa718cd2.json`), KHÔNG sinh lại trên mã mới.
+// Chụp lại (chỉ khi chủ dự án cho phép): chép tệp này vào bản checkout của tag, `ARMOR_PARITY_GEN=<đường dẫn json> npx vitest run src/sim/engines/armorParity.test.ts`.
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { buildContent, RAW_CONTENT, type ClassId } from '@/content';
+import { skillsFor } from '@/domain/character/skills';
+import { talentFlag, talentTreeOf } from '@/domain/character/talents';
+import { referenceHeroGear, referenceHeroStats } from '@/domain/testing/heroes';
+import { Bot } from '../bot';
+import { Enemy } from '../enemy';
+import { eventsKey, stateKey } from '../golden/scenarios';
+import { resolveLevel } from '../resolveLevel';
+import { World } from '../world';
+import { engineOptionsFor } from './lanes';
+
+const off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: false } });
+const GEN = process.env.ARMOR_PARITY_GEN;
+const LANES: [ClassId, string][] = [['guardian', 'khien_day_len'], ['mage', 'phep_kich_phep'], ['ranger', 'dau_chong']];
+const BOSS_LV: [string, number][] = [['forest', 10], ['crystal_mine', 20], ['mist_swamp', 30], ['gear_citadel', 40], ['sun_moon_castle', 50]];
+
+function flagsFor(cls: ClassId, laneId: string, t: number) {
+  const f: Record<string, true> = {};
+  for (const n of talentTreeOf(off, cls)!.branches.find((x) => x.laneId === laneId)!.nodes) if (n.tier <= t && n.kind === 'major') f[talentFlag(cls, n.id)] = true;
+  return f;
+}
+
+/** Một trận 3600 tick; băm trạng thái + sự kiện + máu boss + số đòn cỗ máy. `target`: vùng của boss, hoặc `elite` (1 tinh anh cạnh bé, màn rừng). */
+function run(cls: ClassId, laneId: string, t: number, target: string, lv: number) {
+  const engines = engineOptionsFor(off, [{ classId: cls, flags: flagsFor(cls, laneId, t) }])!;
+  const level = resolveLevel(off, target === 'elite' ? 'gen:forest:g1' : `boss:${target}`, lv, undefined, 1).level;
+  const w = new World(level, off, { seed: 'ap1', heroStats: referenceHeroStats(off, cls, lv), heroGear: referenceHeroGear(off, cls, lv), petId: null, engines });
+  w.heroes[0]!.skills = skillsFor(off, cls, lv);
+  if (target === 'elite') {
+    const h = w.heroes[0]!;
+    w.enemies.push(new Enemy(9001, 'elite9001', [...off.enemies.values()][0]!, lv, { x: h.pos.x + 90, y: h.pos.y }, true));
+  }
+  const bot = new Bot(w);
+  let ev = 2166136261;
+  let hits = 0;
+  for (let i = 0; i < 3600; i++) {
+    w.step(bot.input());
+    const e = w.drainEvents();
+    hits += e.filter((x) => x.type === 'enemyHit' && (x as { eng?: boolean }).eng).length;
+    ev = Math.imul(ev ^ eventsKey(e).length, 16777619) >>> 0;
+  }
+  const elite = w.enemies.find((e) => e.uid === 9001);
+  return createHash('sha256').update(`${stateKey(w)}|${ev}|${w.boss?.hp ?? '-'}|${elite?.hp ?? '-'}`).digest('hex').slice(0, 16) + ':' + hits;
+}
+
+const CASES = LANES.flatMap(([cls, lane]) => [0, 3].flatMap((t) => [...BOSS_LV.map(([r, lv]) => [cls, lane, t, r, lv] as const), [cls, lane, t, 'elite', 10] as const]));
+
+if (GEN) {
+  it('chụp ảnh băm (chỉ chạy trên tag v0.9.6)', () => {
+    const out: Record<string, string> = {};
+    for (const [cls, lane, t, target, lv] of CASES) out[`${cls}|${lane}|T${t}|${target}`] = run(cls, lane, t, target, lv);
+    writeFileSync(GEN, JSON.stringify(out, null, 1) + '\n');
+  }, 1_800_000);
+} else {
+  const snap = JSON.parse(readFileSync(fileURLToPath(new URL('./armorParity.v096.json', import.meta.url)), 'utf8')) as Record<string, string>;
+  describe('B4 · t4Live=false: 3 nghề x Lối T0/T3 x boss vùng 1..5 + 1 tinh anh, 3600 tick = ảnh băm v0.9.6', () => {
+    it('đủ 36 ca trong ảnh chụp', () => expect(Object.keys(snap).length).toBe(CASES.length));
+    it.each(CASES.map((c) => [`${c[0]}|${c[1]}|T${c[2]}|${c[3]}`, ...c] as const))('%s', (key, cls, lane, t, target, lv) => {
+      expect(run(cls, lane, t, target, lv)).toBe(snap[key]);
+    }, 400_000);
+  });
+}
