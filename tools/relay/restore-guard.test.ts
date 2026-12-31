@@ -9,6 +9,7 @@ import { getContent } from '../../src/content';
 import { SAVE_VERSION } from '../../src/domain/records';
 import { LocalGameService } from '../../src/services/local/LocalGameService';
 import { MemoryStorage } from '../../src/storage/memoryStorage';
+import { readBundle } from '../../src/storage/saveBundle';
 import { createAccountApi } from './accounts.mjs';
 
 let server: Server;
@@ -557,5 +558,171 @@ describe('S98-35 · PD-798', () => {
     await b.store.sync(d.charId);
     expect(d.calls).not.toContain('PUT');
     expect((await d.server()).character.gold).toBe(500);
+  });
+});
+
+/** Kem hỏng một trường và máy chủ không có (không kéo về được); Bơ lành, đã có ID; cả hai ô sao lưu đều hỏng. */
+async function oneBroken() {
+  const d = machine();
+  const a = await d.open();
+  d.online = false;
+  const bad = (await a.svc.createCharacter({ name: 'Kem', classId: 'guardian', gender: 'male' })).id;
+  d.online = true;
+  const good = (await a.svc.createCharacter({ name: 'Bơ', classId: 'guardian', gender: 'male' })).id;
+  await a.store.ensure(good, 'Bơ');
+  d.charId = good;
+  const c = (await d.disk.listCharacters()).find((x) => x.id === bad)!;
+  d.disk.corrupt('characters', bad, { ...c, gold: 'hong' });
+  for (const slot of [0, 1]) await d.disk.writeBackup({ slot, at: 1, bundle: {} as never });
+  return { d, bad, good };
+}
+/** Bản máy chủ của nhân vật đang chọn bị máy khác ghi `gold`. */
+async function serverWrites(d: ReturnType<typeof machine>, gold: number) {
+  const id = (await new LocalAccountStore(d.kv).idOf(d.charId))!;
+  const api = new HttpAccountApi(base);
+  const token = (JSON.parse(d.kv.get('mca.acc.token')!) as Record<string, string>)[id]!;
+  const save = (await api.get(id, { token })).save as { character: { gold: number } };
+  save.character.gold = gold;
+  await api.put(id, save, Date.now() + 1000, token);
+}
+
+describe('K-857 · soát của Ben (G1, G2, G3, F1, F2)', () => {
+  it('G1: nhân vật khác hỏng không kéo lùi nhân vật lành, mở lại nhiều lần vẫn vậy', async () => {
+    const { d, bad, good } = await oneBroken();
+    for (let i = 1; i <= 3; i++) {
+      const b = await d.open();
+      expect(await b.svc.isAutoRestored(good)).toBe(false);
+      expect(await b.svc.isAutoRestored(bad)).toBe(true);
+      d.online = false;
+      await d.grant(b.svc, { exp: 5000, gold: 100 });
+      d.online = true;
+      const c = await d.open();
+      expect(await c.store.sync(good)).toBe('pushed');
+      expect((await d.char(c.svc)).gold).toBe(100 * i);
+      expect((await d.server()).character.gold).toBe(100 * i);
+    }
+  });
+
+  it('G1: nhân vật lành vẫn kéo bản máy chủ về được khi bản ghi hỏng khác còn đó', async () => {
+    const { d, bad, good } = await oneBroken();
+    const b = await d.open();
+    await serverWrites(d, 900);
+    expect(await b.store.sync(good)).toBe('pulled');
+    expect((await d.char(b.svc)).gold).toBe(900);
+    expect((await d.disk.listCharacters()).map((c) => c.id)).toContain(bad); // dữ liệu hỏng vẫn giữ nguyên trên máy
+  });
+
+  it('G1: chỉ đồ của một nhân vật hỏng → chỉ nhân vật đó bị đánh dấu', async () => {
+    const d = machine();
+    const a = await d.open();
+    const bad = (await a.svc.createCharacter({ name: 'Kem', classId: 'guardian', gender: 'male' })).id;
+    const good = (await a.svc.createCharacter({ name: 'Bơ', classId: 'guardian', gender: 'male' })).id;
+    d.disk.corrupt('stacks', 'hong', { charId: bad, key: 'mat:moss_shard', qty: 'x' });
+    for (const slot of [0, 1]) await d.disk.writeBackup({ slot, at: 1, bundle: {} as never });
+    const b = await d.open();
+    expect(await b.svc.isAutoRestored(bad)).toBe(true);
+    expect(await b.svc.isAutoRestored(good)).toBe(false);
+  });
+
+  it('G2: dữ liệu đã lành → dấu hỏng hạ thành dấu thường, phần chơi thêm cao hơn được đẩy', async () => {
+    const d = await played();
+    const fine = (await d.disk.listCharacters())[0]!;
+    await breakAll(d);
+    await d.open();
+    d.disk.corrupt('characters', d.charId, fine);
+    const b = await d.open();
+    expect(b.events).toEqual([]);
+    expect((await b.svc.autoRestored(d.charId))?.broken).toBeUndefined();
+    await d.grant(b.svc, { exp: 9000 });
+    const level = (await d.char(b.svc)).level;
+    expect(await b.store.sync(d.charId)).toBe('pushed');
+    expect((await d.server()).character.level).toBe(level);
+  });
+
+  it('G3: dữ liệu hỏng giữa phiên → mọi bản sao vẫn qua kiểm; lành lại thì sao lưu như thường', async () => {
+    const d = await played();
+    const a = await d.open();
+    await a.svc.backupNow();
+    const fine = (await d.disk.listCharacters())[0]!;
+    d.disk.corrupt('characters', d.charId, { ...fine, gold: 'hong' });
+    await a.svc.backupNow();
+    await a.svc.backupNow();
+    for (const b of await d.disk.readBackups()) expect(readBundle(b.bundle).characters[0]!.gold).toBe(500);
+  });
+
+  it('G3: một nhân vật hỏng → nhân vật lành vẫn được sao lưu bản mới, khôi phục không kéo lùi', async () => {
+    const d = machine();
+    d.online = false;
+    const a = await d.open();
+    const bad = (await a.svc.createCharacter({ name: 'Kem', classId: 'guardian', gender: 'male' })).id;
+    d.charId = (await a.svc.createCharacter({ name: 'Bơ', classId: 'guardian', gender: 'male' })).id;
+    await a.svc.backupNow();
+    const fine = (await d.disk.listCharacters()).find((c) => c.id === bad)!;
+    d.disk.corrupt('characters', bad, { ...fine, gold: 'hong' });
+    await d.grant(a.svc, { gold: 300 });
+    await a.svc.backupNow();
+    await a.svc.backupNow();
+    const b = await d.open();
+    expect(b.events).toContain('save.restored');
+    expect((await d.char(b.svc)).gold).toBe(300);
+    expect((await b.svc.listCharacters()).find((c) => c.id === bad)!.gold).toBe(0);
+  });
+
+  it('G3: nhân vật hỏng không có bản tốt nào → không ghi đè bản sao nào', async () => {
+    const d = machine();
+    const a = await d.open();
+    d.charId = (await a.svc.createCharacter({ name: 'Bơ', classId: 'guardian', gender: 'male' })).id;
+    await a.svc.backupNow();
+    const bad = (await a.svc.createCharacter({ name: 'Kem', classId: 'guardian', gender: 'male' })).id; // tạo sau lần sao lưu
+    const fine = (await d.disk.listCharacters()).find((c) => c.id === bad)!;
+    d.disk.corrupt('characters', bad, { ...fine, gold: 'hong' });
+    const before = await d.disk.readBackups();
+    await a.svc.backupNow();
+    expect(await d.disk.readBackups()).toEqual(before);
+  });
+
+  it('F1: giờ máy ở tương lai rồi về đúng → vẫn đẩy đều, không kẹt', async () => {
+    const d = await played();
+    const a = await d.open();
+    const real = clock;
+    clock += 400 * DAY;
+    await d.grant(a.svc, { gold: 1 });
+    const results = [await a.store.sync(d.charId)];
+    clock = real + 1000;
+    for (let i = 0; i < 4; i++) {
+      await d.grant(a.svc, { gold: 1 });
+      results.push(await a.store.sync(d.charId));
+    }
+    expect(results).toEqual(Array(5).fill('pushed'));
+    expect((await d.server()).character.gold).toBe(505);
+  });
+
+  it('F2: máy từng ở tương lai bị đá, nhập lại ID kéo bản máy khác (push song song như App), chơi tiếp không mất', async () => {
+    const d = await played();
+    const a = await d.open();
+    const real = clock;
+    clock += 400 * DAY;
+    await d.grant(a.svc, { gold: 1 });
+    await a.store.sync(d.charId);
+    clock = real + 5000;
+    const id = (await new LocalAccountStore(d.kv).idOf(d.charId))!;
+    const other = machine();
+    const b = await other.open();
+    other.charId = d.charId;
+    expect((await b.store.login(id)).ok).toBe(true);
+    await other.grant(b.svc, { gold: 200 });
+    expect(await b.store.sync(d.charId)).toBe('pushed');
+    expect(await a.store.sync(d.charId)).toBe('kicked');
+    const jobs: Promise<unknown>[] = [];
+    (a.store as unknown as { bridge: { refresh(): Promise<void> } }).bridge.refresh = async () => {
+      jobs.push(a.store.push(d.charId));
+      await a.svc.openCharacter(d.charId);
+    };
+    expect((await a.store.login(id)).ok).toBe(true);
+    await Promise.all(jobs);
+    expect((await d.char(a.svc)).gold).toBe(701);
+    await d.grant(a.svc, { gold: 7 });
+    await a.store.sync(d.charId);
+    expect((await d.char(a.svc)).gold).toBe(708);
   });
 });

@@ -7,7 +7,8 @@ import { nameProblem, newCharacter, type NewCharacterInput } from '@/domain/char
 import { SAVE_VERSION } from '@/domain/records';
 import { FreezableStorage } from './freezableStorage';
 import { makeBundle, migrateData, readBundle, SaveFormatError, validateData } from '@/storage/saveBundle';
-import type { SaveData, StorageAdapter } from '@/storage/types';
+import { STORE_NAMES, type BackupRecord, type SaveData, type StorageAdapter } from '@/storage/types';
+import type { StoreName } from '@/domain/records';
 import { makeCharacterBundle, mergeCharacterInto, readCharacterBundle } from '@/storage/characterBundle';
 import type { CommandInput, GameService, RestoreMark, ServiceEvent } from '../GameService';
 import { CommandProcessor } from '../processor';
@@ -67,13 +68,23 @@ export class LocalGameService implements GameService {
       }
     }
     const errors = migrateError ? [migrateError] : validateData(data);
+    // Đánh dấu theo TỪNG nhân vật: một nhân vật hỏng không được kéo lùi nhân vật lành (lỗi nâng dữ liệu thì cả máy).
+    const bad = new Set(errors.length ? (migrateError ? data.characters.map((c) => c.id) : brokenIds(data)) : []);
+    let restored = false;
     if (errors.length && data.characters.length) {
-      const restored = await this.restoreFromBackup();
+      restored = await this.restoreFromBackup();
       this.emit({ type: 'save.restored', reason: restored ? errors.join('; ') : 'Không có bản sao lưu hợp lệ' });
       if (!restored) {
         // Dữ liệu giữ nguyên trên máy, chỉ đánh dấu: không được gửi, máy chủ có bản thì kéo về (PD-797).
-        for (const c of data.characters) await this.storage.setMeta(restoredKey(c.id), { at: this.now(), broken: true });
+        for (const id of bad) await this.storage.setMeta(restoredKey(id), { at: this.now(), broken: true });
         this.emit({ type: 'save.error', message: errors.join('\n') });
+      }
+    }
+    // Dữ liệu của nhân vật đã lành (bản app sau sửa bộ kiểm…): dấu hỏng hạ thành dấu thường (PD-791).
+    if (!restored) {
+      for (const c of data.characters) {
+        const mark = bad.has(c.id) ? undefined : await this.autoRestored(c.id);
+        if (mark?.broken) await this.storage.setMeta(restoredKey(c.id), { at: mark.at });
       }
     }
     await this.storage.setMeta('saveVersion', SAVE_VERSION);
@@ -171,7 +182,14 @@ export class LocalGameService implements GameService {
     const newest = backups.sort((a, b) => b.at - a.at)[0];
     const slot = newest ? (newest.slot + 1) % BACKUP_SLOTS : 0;
     const at = Math.max(this.now(), (newest?.at ?? 0) + 1);
-    await this.storage.writeBackup({ slot, at, bundle: makeBundle(await this.storage.exportData(), at) });
+    let data = await this.storage.exportData();
+    // Bản sao không qua kiểm thì `restoreFromBackup` bỏ qua: ghi nó chỉ đè mất bản tốt. Dữ liệu của bản mới hơn vẫn đi tiếp để kho tự đóng băng.
+    if (validateData(data).length && ((await this.storage.getMeta<number>('saveVersion')) ?? 0) <= SAVE_VERSION) {
+      const healed = withGoodCopies(data, backups);
+      if (!healed) return;
+      data = healed;
+    }
+    await this.storage.writeBackup({ slot, at, bundle: makeBundle(data, at) });
   }
 
   async exportSave() {
@@ -206,7 +224,7 @@ export class LocalGameService implements GameService {
   async checkCharacter(text: string) {
     const b = readCharacterBundle(parseJson(text));
     const current = await this.storage.exportData();
-    mergeCharacterInto(current, b);
+    mergeCharacterInto(current, b, { trustRest: validateData(current).length > 0 });
     return { id: b.character.id, name: b.character.name, replaces: current.characters.some((c) => c.id === b.character.id) };
   }
 
@@ -215,7 +233,7 @@ export class LocalGameService implements GameService {
     const b = readCharacterBundle(parseJson(text));
     const current = await this.storage.exportData();
     // Dữ liệu trên máy đang hỏng (PD-797): chỉ kiểm bản nhập, không để bản ghi hỏng khác chặn việc lấy lại.
-    const data = mergeCharacterInto(current, b, { trustRest: !!(await this.autoRestored(b.character.id))?.broken });
+    const data = mergeCharacterInto(current, b, { trustRest: validateData(current).length > 0 });
     keepForward(data, current.characters);
     await this.backupNow();
     this.processor.close(b.character.id);
@@ -224,6 +242,38 @@ export class LocalGameService implements GameService {
     await this.clearAutoRestored(b.character.id);
     return { id: b.character.id, name: b.character.name };
   }
+}
+
+/** Nhân vật có dữ liệu riêng (phần được gửi đi, không kể sổ giao dịch) không qua kiểm. Bản ghi mồ côi không thuộc ai. */
+function brokenIds(data: SaveData): string[] {
+  return data.characters
+    .filter((c) => {
+      const own = <T extends { charId: string }>(list: T[]) => list.filter((x) => x.charId === c.id);
+      const { items, stacks, grants, sales, shops, mazes } = data;
+      return validateData({ characters: [c], items: own(items), stacks: own(stacks), ledger: [], grants: own(grants), sales: own(sales), shops: own(shops), mazes: own(mazes) }).length > 0;
+    })
+    .map((c) => c.id);
+}
+
+/**
+ * Nhân vật hỏng giữ bản tốt gần nhất trong các bản sao, nhân vật lành vẫn được sao lưu bản mới.
+ * null: không dựng được bản qua kiểm (không có bản tốt của nhân vật hỏng, hoặc hỏng ở bản ghi mồ côi) → giữ nguyên các bản sao.
+ */
+function withGoodCopies(data: SaveData, newestFirst: BackupRecord[]): SaveData | null {
+  const bad = new Set(brokenIds(data));
+  for (const b of newestFirst) {
+    let good: SaveData;
+    try {
+      good = readBundle(b.bundle);
+    } catch {
+      continue;
+    }
+    if (validateData(good).length || [...bad].some((id) => !good.characters.some((c) => c.id === id))) continue;
+    const isBad = (s: StoreName, x: object) => bad.has((x as { id: string; charId: string })[s === 'characters' ? 'id' : 'charId']);
+    const next = Object.fromEntries(STORE_NAMES.map((s) => [s, [...data[s].filter((x) => !isBad(s, x)), ...good[s].filter((x) => isBad(s, x))]])) as unknown as SaveData;
+    return validateData(next).length ? null : next;
+  }
+  return null;
 }
 
 /** Nhập / kéo bản cũ hơn đè lên: updatedAt của nhân vật vẫn đi tới (PD-795), để bản sao chụp trước đó không trông như mới hơn. */
