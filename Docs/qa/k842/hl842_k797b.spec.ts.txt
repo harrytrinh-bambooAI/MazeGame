@@ -45,7 +45,7 @@ for (const [cls, lane] of [['ranger', 'dau_chong'], ['guardian', 'giao_xuyen_nay
         const seen: Record<string, number> = ((window as any).__seen = {});
         const o = m.onSimEvent.bind(m);
         m.onSimEvent = (e: any) => { const k = e.type === 'enemyHit' || e.type === 'bossHit' ? (e.eng ? 'eng' + e.type : e.type) : e.type; seen[k] = (seen[k] ?? 0) + 1; if (e.type === 'armorBreak') (window as any).__brk = true; return o(e); };
-        b.maxHp = b.hp = 12000;
+        b.maxHp = b.hp = 1500;
         (window as any).__iv = setInterval(() => { m.god = true; b.hp = b.maxHp; if (Math.hypot(h.pos.x - b.pos.x, h.pos.y - b.pos.y) > 120) { h.pos.x = h.prev.x = b.pos.x - 80; h.pos.y = h.prev.y = b.pos.y; } h.setFacing(b.pos.x >= h.pos.x ? 1 : -1, 0); h.mana = 999; }, 100);
       });
       await page.keyboard.down('j');
@@ -75,7 +75,7 @@ for (const t4 of [true, false]) {
     await page.getByTestId('journey-diff-normal').click();
     await page.waitForFunction(() => ((window as any).__mca3d.run()?.world?.level.id ?? '').startsWith('boss:'), null, { timeout: 120_000 });
     await page.waitForTimeout(2000);
-    await page.evaluate(() => { const r = (window as any).__mca3d.run(), w = r.world, h = w.hero, b = w.boss; w.godMode = true; b.maxHp = b.hp = 12000; (window as any).__iv = setInterval(() => { b.hp = b.maxHp; if (Math.hypot(h.pos.x - b.pos.x, h.pos.y - b.pos.y) > 120) { h.pos.x = h.prev.x = b.pos.x - 80; h.pos.y = h.prev.y = b.pos.y; } h.setFacing(1, 0); }, 100); });
+    await page.evaluate(() => { const r = (window as any).__mca3d.run(), w = r.world, h = w.hero, b = w.boss; w.godMode = true; b.maxHp = b.hp = 1500; (window as any).__iv = setInterval(() => { b.hp = b.maxHp; if (Math.hypot(h.pos.x - b.pos.x, h.pos.y - b.pos.y) > 120) { h.pos.x = h.prev.x = b.pos.x - 80; h.pos.y = h.prev.y = b.pos.y; } h.setFacing(1, 0); }, 100); });
     await page.keyboard.down('j');
     await page.waitForTimeout(12_000);
     await page.screenshot({ path: `${SHOTS}/797-3d-t4${t4}.png` });

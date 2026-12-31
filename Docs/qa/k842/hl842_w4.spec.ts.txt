@@ -18,7 +18,7 @@ async function open(browser: Browser, name: string, cls: string, lane?: string) 
   await page.getByTestId('register-name').fill(name);
   await page.keyboard.press('Enter');
   await waitForMaze(page);
-  if (lane) await run(page, `app.updateSettings({ cheats: true }); const c = await app.createCharacter({ name: 'May', classId: '${cls}', gender: 'male' }); await app.openBase(c.id, 'bag'); await app.runCheat('level 40');
+  if (lane) await run(page, `app.updateSettings({ cheats: true }); const c = await app.createCharacter({ name: 'Nghe', classId: '${cls}', gender: 'male' }); await app.openBase(c.id, 'bag'); await app.runCheat('level 40');
     for (const x of [10, 20, 30]) await app.runCheat('flag story:TL-${cls}-' + x);
     for (const n of app.content.talents.trees.find((t) => t.classId === '${cls}').branches.find((b) => b.laneId === '${lane}').nodes) if (!n.auto && !n.id.endsWith('t4')) await app.runCheat('flag tal:${cls}:' + n.id);`);
   await page.waitForTimeout(1500);
@@ -38,6 +38,11 @@ for (const [cls, lane] of [['ranger', 'dau_chong'], ['mage', 'set_nhay'], ['mage
     await h.waitForTimeout(3000);
     await h.getByTestId('lobby-start').click();
     for (const p of [h, g]) { await waitForMaze(p); await p.waitForFunction(() => window.__mca!.party()?.net === 'ok' && window.__mca!.party()!.time > 1500, null, { timeout: 90_000 }); }
+    if (lane === 'dau_chong') for (const [n, p] of [['host', h], ['guest', g]] as const) {
+      const t = await run(p, "app.openBag(); const a = app.store.get().toasts.map((x) => x.text); await new Promise((r) => setTimeout(r, 120)); return { toasts: a, dom: document.querySelector('.toasts')?.innerText ?? null, screen: app.store.get().screen };");
+      await p.screenshot({ path: `${SHOTS}/R3-balo-khoa-${n}.png` });
+      console.log('RES R-3', n, JSON.stringify(t));
+    }
     for (const reduce of [false, true]) {
       await run(g, `app.updateSettings({ reduceMotion: ${reduce} }); window.__clips = []; const add = m.sys.displayList.add.bind(m.sys.displayList); if (!window.__hooked) { window.__hooked = true; m.sys.displayList.events?.on?.('x', () => {}); } clearInterval(window.__iv); window.__seen = new Set(); window.__iv = setInterval(() => { for (const o of m.children.list) if (o.type === 'Sprite' && /\\.kit_/.test(o.anims?.currentAnim?.key ?? '')) window.__seen.add(o); }, 40);`);
       await run(h, `window.__mca.partyCalm(); window.__mca.partyGather(); w.godMode = true; const hh = w.heroes[0]; const e = w.enemies.find((x) => x.alive && !x.elite && !x.boss) ?? w.enemies[0]; e.pos.x = e.prev.x = hh.pos.x + 90; e.pos.y = e.prev.y = hh.pos.y; e.hp = e.maxHp = 1e6; e.freezeUntil = e.cooldownUntil = w.time + 600000; hh.setFacing(1, 0);`);

@@ -1,0 +1,67 @@
+// K-251231-842: chơi chung 2 trình duyệt (Dược Sĩ host + Hộ vệ khách): TC-097-10-2, 10-3, 10-12, 10-13, R-3, R-8, X-27. Relay cục bộ.
+import { expect, test, type Browser, type Page } from '@playwright/test';
+import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
+import { ALL_TUTORIALS, waitForMaze } from './helpers';
+
+const SHOTS = '/Users/harry/.claude/jobs/51cfd598/tmp/hl842-tmp/shots';
+let relay: LanServer;
+test.beforeAll(async () => { relay = await startLanServer({ port: 0, host: '127.0.0.1' }); });
+test.afterAll(async () => { await relay.close(); });
+test.setTimeout(900_000);
+
+type P = { page: Page; errs: string[] };
+async function open(browser: Browser, name: string, cls: 'alchemist' | 'guardian'): Promise<P> {
+  const ctx = await browser.newContext({ viewport: { width: 667, height: 375 }, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  const p = { page, errs: [] as string[] };
+  page.on('pageerror', (e) => p.errs.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') p.errs.push(m.text()); });
+  await page.addInitScript((ids) => { localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids, coachDone: ['*'] })); localStorage.setItem('mca.partyGuide.seen', '1'); }, ALL_TUTORIALS);
+  await page.goto('/?res=1&cls3');
+  await expect(page.getByTestId('register-name')).toBeVisible({ timeout: 90_000 });
+  if (cls === 'alchemist') await page.locator('.class-card', { has: page.getByTestId('head-alchemist') }).click();
+  await page.getByTestId('register-name').fill(name);
+  await page.keyboard.press('Enter');
+  await waitForMaze(page);
+  await page.goto(`/?res=1&cls3&lobby&lan=127.0.0.1:${relay.port}`);
+  await expect(page.getByTestId('lobby')).toBeVisible({ timeout: 90_000 });
+  await page.getByTestId('net-pick-lan').click();
+  return p;
+}
+const ev = <T = unknown>(p: P, body: string) => p.page.evaluate(`(() => { const app = window.__mca.app; const m = window.__mca.maze(); const w = m?.world; ${body} })()`) as Promise<T>;
+const shot = (p: P, n: string) => p.page.screenshot({ path: `${SHOTS}/${n}.png` });
+const both = async (h: P, g: P, n: string) => { await shot(h, `${n}-host`); await shot(g, `${n}-guest`); };
+const log = (k: string, v: unknown) => console.log('RES', k, JSON.stringify(v));
+
+test('R-8 và 💤 vùng trên 2 máy', async ({ browser }) => {
+  const h = await open(browser, 'Duoc', 'alchemist');
+  const g = await open(browser, 'Khien', 'guardian');
+  await h.page.getByTestId('lobby-create').click();
+  await h.page.getByTestId('create-ok').click();
+  await expect(h.page.getByTestId('lobby-code')).toBeVisible();
+  const code = (await h.page.getByTestId('lobby-code').textContent())!.replace(/\D/g, '');
+  await g.page.getByTestId(`room-card-${code}`).click();
+  await expect(g.page.getByTestId('lobby-code')).toBeVisible();
+  await h.page.waitForTimeout(3000);
+  await h.page.getByTestId('lobby-start').click();
+  for (const p of [h, g]) { await waitForMaze(p.page); await p.page.waitForFunction(() => window.__mca!.party()?.net === 'ok' && window.__mca!.party()!.time > 1500, null, { timeout: 90_000 }); }
+  await ev(h, 'window.__mca.partyCalm(); window.__mca.partyGather(); w.godMode = true;');
+  await h.page.waitForTimeout(1500);
+  await both(h, g, '10-13-hud');
+
+  const mons = async (p: P, uid: number) => ev(p, `const e = w.enemies.find((x) => x.uid === ${uid}); return e ? { hp: Math.round(e.hp), alive: e.alive, drowsy: w.drowsyUntil(e) > w.time } : { gone: true };`);
+  for (const lan of [1, 2, 3]) {
+    await ev(h, `window.__mca.partyCalm(); w.godMode = true; const hh = w.heroes[0]; hh.weapon = 'cauldron'; const e = w.enemies.filter((x) => x.alive && !x.elite && !x.boss)[0]; e.pos.x = e.prev.x = hh.pos.x + 70; e.pos.y = e.prev.y = hh.pos.y; e.hp = e.maxHp = 1e5; e.freezeUntil = e.cooldownUntil = w.time + 120000; hh.setFacing(1, 0); window.__uid = e.uid; hh.skills = { ...hh.skills, K: [...app.content.classKit.skills, ...app.content.classKit.weaponSkills].find((s) => s.id === 'kit_alchemist_doc_10_cauldron') }; hh.mana = hh.maxMana = 999; hh.cooldownUntil = {};`);
+    const uid = await h.page.evaluate(() => (window as any).__uid as number);
+    await h.page.waitForTimeout(500);
+    await h.page.keyboard.press('k');
+    await g.page.waitForFunction((u) => { const w = window.__mca!.maze()!.world; const e = w.enemies.find((x) => x.uid === u); return !!e && w.drowsyUntil(e) > w.time; }, uid, { timeout: 8000 }).catch(() => {});
+    const before = { host: await mons(h, uid), guest: await mons(g, uid) };
+    await both(h, g, `R8-${lan}-truoc`);
+    await ev(h, `const e = w.enemies.find((x) => x.uid === ${uid}); e.hp = 0; e.alive = false;`);
+    await h.page.waitForTimeout(700);
+    await both(h, g, `R8-${lan}-sau`);
+    log('R-8 b', { lan, before, after: { host: await mons(h, uid), guest: await mons(g, uid) } });
+    await h.page.waitForTimeout(6000);
+  }
+});

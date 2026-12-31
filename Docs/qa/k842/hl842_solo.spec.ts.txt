@@ -18,7 +18,7 @@ test('3-2 Dược Sĩ một mình: 6 ca buff a/b + vòng hồng', async ({ page 
   await page.evaluate("window.__mca.app.play(window.__mca.app.store.get().charId, 'gen:forest:hl842-32')");
   await page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'gen:forest:hl842-32' && !!window.__mca?.hud(), null, { timeout: 90_000 });
   await page.evaluate('window.__mca.maze().god = true');
-  for (const [id, weapon] of [['yduoc_10', 'flask'], ['yduoc_20', 'flask'], ['yduoc_30', 'flask'], ['yduoc_10_cauldron', 'cauldron'], ['yduoc_20_cauldron', 'cauldron'], ['yduoc_30_cauldron', 'cauldron']] as const) {
+  for (const [id, weapon] of [['yduoc_10', 'flask'], ['yduoc_20', 'flask'], ['yduoc_30', 'flask'], ['yduoc_10_cauldron', 'cauldron'], ['yduoc_20_cauldron', 'cauldron'], ['yduoc_30_cauldron', 'cauldron'], ['yduoc_10', 'flask'], ['yduoc_10', 'flask']] as const) {
     await page.evaluate(`(() => { const app = window.__mca.app, w = window.__mca.maze().world, h = w.hero; h.weapon = '${weapon}'; h.alchBuff = []; h.skills = { ...h.skills, K: [...app.content.classKit.skills, ...app.content.classKit.weaponSkills].find((s) => s.id === 'kit_alchemist_${id}') }; h.mana = h.maxMana = 999; if (h.cooldowns) for (const k of Object.keys(h.cooldowns)) delete h.cooldowns[k]; h.cooldownUntil && (h.cooldownUntil = {}); })()`);
     await page.waitForTimeout(1500);
     await page.keyboard.press('k');

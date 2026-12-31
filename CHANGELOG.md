@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+
+- Đã kiểm lượt chơi chung cuối của 0.9.7 (24 ca + Dược Sĩ, Giáp Cỗ Máy): không thấy lỗi chặn phát hành.
 - Tài liệu kiểm thử 0.9.8: cập nhật ca kiểm màn bản đồ to theo yêu cầu mới, thêm ca kiểm đồng bộ bản lưu và chiêu nhập môn cấp 3 (chưa chạy) (K-251231-807).
 - K-251231-734: chạy lại 3 bài kiểm tự động chơi chung và cây Trấn Phái đang đỏ trước khi gộp Giáp Cỗ Máy: cả ba đỏ do máy tải nặng, bản 0.9.6 cũng đỏ như vậy, không chặn gộp; ghi thêm nghi vấn vòng đỡ bạn dậy có thể không đầy khi mạng giật.
 - K-251231-827 / 824: kiểm trên màn: cầm kiếm, cung, gậy phép không có nút «Học bằng sách» (chủ ý), 5 vũ khí còn lại học được; bản sửa giữ bản lưu mới hơn vào được game và không ghi đè; còn 2 lỗi nhỏ về bố cục.
