@@ -21,9 +21,9 @@ test('CORE-01 · tạo nhân vật, di chuyển, đánh, tạm dừng — chỉ 
   await expect.poll(() => page.evaluate(() => (window as unknown as { __attacks: number }).__attacks), { timeout: 3000 }).toBeGreaterThan(0);
 
   await page.keyboard.press('Escape');
-  await expect(page.getByText('Nghỉ một chút nhé!')).toBeVisible();
+  await expect(page.getByTestId('pause-bar')).toBeVisible();
   await page.keyboard.press('Enter'); // nút Tiếp tục (mê cung tự do) đang focus
-  await expect(page.getByText('Nghỉ một chút nhé!')).toBeHidden();
+  await expect(page.getByTestId('pause-bar')).toBeHidden();
   await page.screenshot({ path: 'test-results/core-gameplay.png' });
   expect(errors).toEqual([]);
 });

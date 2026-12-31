@@ -34,3 +34,38 @@ div.mf-center { display: flex; align-items: center; justify-content: center; min
 html[data-pad-nav] .mf [data-nav]:focus, .mf [data-nav]:focus-visible { outline: 3px solid var(--gold); outline-offset: -1px; }
 /* Lớp nút HUD trên body (z-index ≤ 8) không được nằm trên màn bản đồ (AC-098M-2-1). */
 #ui:has(.mf) { z-index: 9; }
+/* S98-07 · 9A: một hàng nút Dừng trên cùng (nút phụ: cỡ nhỏ chỉ hình, vừa hình + chữ nhỏ, máy tính chữ cạnh hình). */
+.mf-bar { grid-column: 1 / -1; display: flex; align-items: stretch; gap: var(--g); min-width: 0; }
+.mf-bar .coach-tools-row { display: contents; }
+.mf-bar .mf-b, .mf-bar .coach-replay, .mf-bar .speak-toggle, .mf-bar .btn.reload-btn, .mf-bar .btn.install-app {
+  flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; margin: 0; padding: 0;
+  height: var(--bh); min-height: var(--bh); width: var(--bw); min-width: var(--bh); box-shadow: none; animation: none; cursor: pointer;
+  border: 2px solid var(--line); border-radius: var(--r); background: #1b1d3f; color: var(--text); font: 700 var(--bf) / 1.05 var(--font); letter-spacing: -0.2px; white-space: nowrap;
+}
+.mf-bar button:disabled, .mf-bar .speak-toggle.off { opacity: 0.45; cursor: default; }
+.mf-bar .mf-b.mf-resume { flex: 1 1 auto; flex-direction: row; gap: 0.35em; font-size: var(--f); white-space: normal; background: linear-gradient(#ff9a3d, #ff7a1a); border-color: #ffb46b; color: var(--bg); }
+.mf-bar .mf-b.mf-coop { border-color: var(--cyan); }
+.mf-bar .mf-b.mf-coop:disabled { border-color: var(--line); }
+.mf-bar .em, .mf-bar .coach-replay > span, .mf-bar .speak-toggle > span[aria-hidden] { font-size: calc(var(--ic) * 0.75); line-height: 1; }
+.mf-bar .coach-replay, .mf-bar .speak-toggle { font-size: var(--bf); }
+.mf-bar .reload-btn .icon { zoom: var(--icz); }
+.mf-bar .btn.reload-btn::after { content: 'Tải lại'; }
+.mf-bar .install-app .install-ico { width: var(--ic); height: var(--ic); }
+.mf-bar .speak-wrap { display: flex; position: relative; }
+.mf-bar .speech-note { display: none; position: absolute; top: 100%; left: 0; z-index: 2; width: 220px; white-space: normal; background: var(--card); border-radius: 8px; padding: 6px; }
+.mf-bar .speak-wrap:focus-within .speech-note { display: block; }
+.mf-bar .pause-swap small { font-size: max(10px, calc(var(--bf) - 2px)); }
+.mf-bar .pause-swap .lb:not(small) { line-height: 1; }
+.mf-bar .pause-swap:has(small) .em { display: none; }
+.mf-sm { --bw: 44px; --bf: 0px; }
+.mf-mid { --bw: 59px; --bf: 11px; }
+.mf-pad { --bw: 104px; --bf: 16px; }
+.mf-pc { --bw: auto; --bf: 21px; }
+.mf-sm .mf-bar .lb, .mf-sm .mf-bar .speak-label, .mf-sm .mf-bar .btn.reload-btn::after { display: none; }
+.mf-sm .mf-bar .coach-replay, .mf-sm .mf-bar .speak-toggle, .mf-sm .mf-bar .btn.install-app { font-size: 0; }
+.mf-sm .mf-bar .pause-swap:has(small) .em { display: inline; }
+.mf-pc .mf-bar .mf-b:not(.mf-resume), .mf-pc .mf-bar .coach-replay, .mf-pc .mf-bar .speak-toggle, .mf-pc .mf-bar .btn.reload-btn, .mf-pc .mf-bar .btn.install-app { flex-direction: row; gap: 6px; padding: 0 9px; }
+.mf-ver { font-size: var(--fs); color: var(--muted); }
+/* Nhắc nghỉ: giữ động tác ngáp như bảng Dừng cũ. */
+.mf-bar .btn.mf-b.pause-rest, .mf-bar .mf-b.pause-rest { border-color: var(--gold); animation: rn-yawn 2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .mf-bar .mf-b.pause-rest { animation: none !important; } }

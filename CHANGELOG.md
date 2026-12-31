@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bấm Dừng giờ mở thẳng màn bản đồ to: các nút cũ (Chơi tiếp, Chơi cùng, Cài đặt, Đổi người, Học chơi, Đọc to, Tải lại, Về làng, Đổi chiêu, Cài app, Bố mẹ) nằm một hàng trên cùng (S98-07).
 - Bản đồ to: bước chưa tới lượt hiện ổ khoá và chữ mờ; vài bước giấu bớt truyện bằng câu khác (S98-06).
 - Bản đồ to: bên trái có quái, lời chú ý và việc phụ, bên phải đủ mọi bước nhiệm vụ; nhiều quá thì bấm ◀ ▶ sang trang; tia sét tầng đầu của cỗ máy Sét dễ thấy hơn (S98-04).
 - Bản đồ to mới: bản đồ lớn nằm giữa hai cột, có nút ✖ để đóng, lúc mở thì mọi nút và ô trên màn chơi ẩn đi (S98-03).

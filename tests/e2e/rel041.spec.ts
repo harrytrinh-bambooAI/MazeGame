@@ -106,7 +106,7 @@ for (const { w, h } of SIZES) {
       await expect(page.getByTestId('pause-party')).toBeVisible();
       await expect(page.getByTestId('pause-party')).toBeEnabled();
       await expect(page.getByTestId('pause-party').locator('.icon')).toBeVisible();
-      await audit(page, '.pause-panel');
+      await audit(page, '[data-testid=pause-bar]');
       await page.screenshot({ path: `${OUT}/after-pause-${w}x${h}.png` });
       let dialog = false;
       page.on('dialog', (d) => { dialog = true; void d.dismiss(); });

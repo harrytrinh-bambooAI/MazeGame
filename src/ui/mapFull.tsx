@@ -4,8 +4,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { mapFull, type MapLive } from '@/app/mapFullApi';
 import { controlMode, padActive } from '@/app/touch';
 import type { App } from '@/app/App';
+import { APP_VERSION } from '@/app/version';
 import { mapCell, mapTier } from '@/domain/mapLayout';
-import { useKeyboardNav } from './hooks';
+import { useKeyboardNav, useStore } from './hooks';
 import { Icon } from './icons';
 import { InfoColumn, QuestColumn } from './mapColumns';
 import './mapFull.css';
@@ -61,7 +62,8 @@ function MapCanvas({ live, cell }: { live: MapLive; cell: number }) {
 
 export function MapScreen({ app, onClose, bar, autoClose }: { app: App; onClose: () => void; bar?: ComponentChildren; autoClose: boolean }) {
   const live = useMapLive();
-  const ref = useKeyboardNav(app.store.get().parentOpen ? undefined : onClose);
+  const parentOpen = useStore(app.store, (s) => s.parentOpen);
+  const ref = useKeyboardNav(parentOpen ? undefined : onClose);
   const [box, setBox] = useState({ w: 0, h: 0 });
   useLayoutEffect(() => {
     const el = ref.current;
@@ -87,7 +89,9 @@ export function MapScreen({ app, onClose, bar, autoClose }: { app: App; onClose:
       <section class="mf-col mf-quests" role="region" aria-label="Nhiệm vụ" data-testid="map-quests">
         <div class="mf-head">
           <h3>Nhiệm vụ</h3>
-          {!bar && (
+          {bar ? (
+            <small class="mf-ver" data-testid="pause-version">v{APP_VERSION}</small>
+          ) : (
             <button type="button" class="mf-x" data-nav data-autofocus data-pad-map data-testid="map-close" aria-label="Đóng bản đồ" onClick={onClose}>
               <span aria-hidden="true">✖</span>
             </button>

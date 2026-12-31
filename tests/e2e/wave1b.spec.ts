@@ -142,7 +142,7 @@ for (const { w, h } of SIZES) {
       await app(page, 'app.breakTick(5 * 60_000);');
       await app(page, 'app.pause();');
       await expect(page.getByTestId('resume')).toBeVisible();
-      await audit(page, '.pause-panel');
+      await audit(page, '[data-testid=pause-bar]');
       await page.getByTestId('parent-lock').click();
       await expect(page.getByTestId('parent-gate')).toBeVisible();
       await audit(page, '[data-testid=parent-corner]');
