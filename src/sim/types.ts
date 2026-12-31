@@ -116,7 +116,7 @@ export type SimEvent =
   /** Khiên định kỳ (bộ Vệ Binh 6 món): bật (absorbed 0) / hút đòn (`amount` còn lại, on=false khi vỡ). */
   | { type: 'gearShield'; on: boolean; amount: number; absorbed: number; x: number; y: number; seat?: number }
   | { type: 'bossAwake'; name: string }
-  | { type: 'bossHit'; damage: number; x: number; y: number; exposed: boolean; killed: boolean; seat?: number; crit?: boolean; backstab?: true }
+  | { type: 'bossHit'; damage: number; x: number; y: number; exposed: boolean; killed: boolean; seat?: number; crit?: boolean; backstab?: true; /** đòn của cỗ máy lên boss (Giáp, S97-19) */ eng?: true }
   | { type: 'bossPhase'; phase: number }
   | { type: 'bossStunned'; x: number; y: number }
   | { type: 'bossSlam'; x: number; y: number }

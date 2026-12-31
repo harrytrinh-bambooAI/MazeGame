@@ -431,12 +431,59 @@ describe('C4 · boss làm mục tiêu và nguồn kích', () => {
     expect(Math.abs(dealt[1]! - 2 * dealt[0]!)).toBeLessThanOrEqual(2);
   });
 
+  it.each(PATHS)('H4 · không Giáp · %s trúng boss: không gọi onHit (giống 0.9.6)', (_n, hit) => {
+    const { w, b } = mkBoss('forest', 10, 'medium', 1, [], false);
+    const h = w.hero;
+    h.pos = { x: b.pos.x - 60, y: b.pos.y };
+    h.facing = { x: 1, y: 0 };
+    const spy = vi.spyOn(w.engines!, 'onHit');
+    const hp = b.hp;
+    hit(w, b);
+    expect(b.hp).toBeLessThan(hp);
+    expect(spy.mock.calls.filter((c) => c[1] === b)).toHaveLength(0);
+  });
+
   it('3-3 · đòn cỗ máy KHÔNG nhân kitDmgMul', () => {
     const { w, b } = mkBoss('forest', 10);
     w.hero.kitDmgMul = 2;
     const hp = b.hp;
     w.engines!.damage(w, b, 100, 0, FROM);
     expect(hp - b.hp).toBe(100);
+  });
+
+  it('H3 · bossHit của cỗ máy có eng: true, đòn của bé thì không', () => {
+    const { w, b } = mkBoss('forest', 10);
+    w.drainEvents();
+    w.engines!.damage(w, b, 100, 0, FROM);
+    w.hero.pos = { x: b.pos.x - 60, y: b.pos.y };
+    w.hero.facing = { x: 1, y: 0 };
+    w['swordHit'](w.hero);
+    const hits = w.drainEvents().flatMap((x) => (x.type === 'bossHit' ? [x.eng] : []));
+    expect(hits).toEqual([true, undefined]);
+  });
+
+  it('H6 · đòn cỗ máy lên boss nhân hệ số thử thách (trial.damageMul)', () => {
+    const { w, b } = mkBoss('forest', 10);
+    b.trial = { damageMul: () => 0.5 } as unknown as BossBase['trial'];
+    const hp = b.hp;
+    w.engines!.damage(w, b, 100, 0, FROM);
+    expect(hp - b.hp).toBe(50);
+  });
+
+  it('H6 · boss bất tử không là mục tiêu của cỗ máy', () => {
+    const { w, b } = mkBoss('forest', 10);
+    expect(w.engines!.query(w, b.pos.x, b.pos.y, 10)).toEqual([b]);
+    b.armorOn = true;
+    w.tick += 1; // lưới dựng lại theo nhịp
+    expect(w.engines!.query(w, b.pos.x, b.pos.y, 10)).toEqual([]);
+  });
+
+  it('H6 · dọn trạng thái quái rời ván không xoá thanh dư của boss (uid −1)', () => {
+    const { w, b } = mkBoss('forest', 10);
+    const cap = capB(b.maxHp);
+    w.engines!.damage(w, b, cap + 50, 0, FROM);
+    w.engines!.tick(w);
+    expect(w.engines!.armor!.barOf(-1)).toBe(50);
   });
 
   it('3-2 / 3-7 · LAN: đòn lên quái nhảy sang boss, có sát thương engine > 0 và ≤ cap', () => {
