@@ -292,6 +292,9 @@ export class World {
   anyStealth = false;
   /** S97-13: có quái / boss đang dính độc hoặc vùng độc đang chạy. Chỉ khi true mới chạy vòng nhịp độc (không có Dược Sĩ: luôn false, không rút rng). */
   anyPoison = false;
+  /** S97-17 Phước Hồng: có vùng hồi theo nhịp; `healBeat` = mốc nhịp đã xử lý. */
+  anyHealZone = false;
+  private healBeat = 0;
   /** 0.9.6 S96-09: cờ `WorldOptions.elements`. */
   readonly elements: boolean;
   readonly enemies: Enemy[] = [];
@@ -335,7 +338,7 @@ export class World {
   private repairCartGo: { at: number; x: number; y: number } | null = null;
   private readonly stops: Spawn[] = [];
   /** Vùng làm chậm quái (kỹ năng gói II) và các đợt đòn đang chờ (gói III). */
-  readonly slowZones: { x: number; y: number; r: number; until: number; mul: number; veil?: boolean; follow?: number; poison?: { spec: PoisonSpec; seat: number; every: number; nextAt: number } }[] = [];
+  readonly slowZones: { x: number; y: number; r: number; until: number; mul: number; veil?: boolean; follow?: number; poison?: { spec: PoisonSpec; seat: number; every: number; nextAt: number }; heal?: { pct: number; every: number; from: number } }[] = [];
   readonly strikes: { at: number; x: number; y: number; r: number; dmg: number; fx: string; seat?: number; stunMs?: number; healPct?: number; element?: string; shadow?: boolean; behind?: boolean; pull?: number; poison?: PoisonSpec; slow?: { ms: number; mul: number }; chain?: PoisonChain }[] = [];
   /** Tường kỹ năng tạm (biến thể Khiên Neo / Tường Băng). */
   readonly barriers: Barrier[] = [];
@@ -906,6 +909,7 @@ export class World {
     this.refreshFlow();
     // Quái ở xa và chưa phát hiện người chơi thì "ngủ" — mê cung lớn trăm quái vẫn nhẹ.
     if (this.anyPoison) this.updatePoison(); // S97-13: trước vòng quái ngủ (quái chưa aggro vẫn bị trừ máu)
+    if (this.anyHealZone) this.updateHealZones();
     const wake = 16 * TILE * 1.4;
     const pool = this.targetPool;
     for (const e of this.enemies) {
@@ -1049,10 +1053,10 @@ export class World {
         // Bộ Lữ Khách Gió 6 món: đạn đánh thường xuyên thêm 1 quái (sát thương sau xuyên × pierceMul).
         const pierce = h.pierceMul > 0 ? 1 : 0;
         const dir = this.aimRanged(r.rangeTiles, h);
-        const n = r.count ?? 1;
+        const n = (r.count ?? 1) + (r.count ? h.shotAdd : 0);
         for (let i = 0; i < n; i++) {
           const a = ((i - (n - 1) / 2) * (r.spreadDeg ?? 0) * Math.PI) / 180;
-          this.fireHeroShot({ x: dir.x * Math.cos(a) - dir.y * Math.sin(a), y: dir.x * Math.sin(a) + dir.y * Math.cos(a) }, { speed: h.projSpeed ? r.projectileSpeed * (1 + h.projSpeed) : r.projectileSpeed, rangeTiles: r.rangeTiles, radius: r.radius, damageMul: r.damageMul, fx: r.fx, pierce, pierceMul: pierce ? h.pierceMul : 1, aoeRadius: r.aoeRadius ?? 0, aoeMul: r.aoeMul ?? 0, ...(r.bounces ? { bounces: r.bounces + h.bounceAdd } : {}) }, h);
+          this.fireHeroShot({ x: dir.x * Math.cos(a) - dir.y * Math.sin(a), y: dir.x * Math.sin(a) + dir.y * Math.cos(a) }, { speed: h.projSpeed ? r.projectileSpeed * (1 + h.projSpeed) : r.projectileSpeed, rangeTiles: h.shotRange ? r.rangeTiles * (1 + h.shotRange) : r.rangeTiles, radius: r.radius, damageMul: r.damageMul, fx: r.fx, pierce, pierceMul: pierce ? h.pierceMul : 1, aoeRadius: r.aoeRadius ?? 0, aoeMul: r.aoeMul ?? 0, ...(r.bounces ? { bounces: r.bounces + h.bounceAdd } : {}) }, h);
         }
       } else {
         this.swordHit(h);
@@ -2009,6 +2013,28 @@ export class World {
     const b = this.boss;
     if (b && b.poisonUntil > 0 && tick(b, null)) any = true;
     this.anyPoison = any;
+  }
+
+  /**
+   * S97-17 vùng hồi theo nhịp (TECH-DUOC-SI-097 §11.4 B12): nhịp theo mốc chung `floor(time / every)`; mỗi nhịp mỗi bé nhận MỘT lần hồi với `pct` lớn nhất
+   * trong các vùng đang phủ (không cộng), `ignoreLock`. Bé ngã / đầy máu hồi 0 (`skillHeal`).
+   */
+  private updateHealZones() {
+    const zones = this.slowZones.filter((z) => z.heal);
+    if (!zones.length) {
+      this.anyHealZone = false;
+      return;
+    }
+    const every = zones[0]!.heal!.every;
+    const beat = Math.floor(this.time / every);
+    if (beat <= this.healBeat) return;
+    this.healBeat = beat;
+    for (const h of this.heroes) {
+      if (h.removed) continue;
+      let pct = 0;
+      for (const z of zones) if (z.heal!.from < beat * every && beat * every <= z.until && Math.hypot(h.pos.x - z.x, h.pos.y - z.y) <= z.r) pct = Math.max(pct, z.heal!.pct);
+      this.skillHeal(pct, h, true);
+    }
   }
 
   /** Choáng/trói quái (đứng hình `ms`). Boss miễn nhiễm — bên gọi chỉ truyền quái thường. */

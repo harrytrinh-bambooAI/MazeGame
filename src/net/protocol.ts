@@ -95,6 +95,9 @@ const KitWire = z.object({
   /** K-590: nút vũ khí Sát Thủ (Tiêu Nhanh: tốc đạn phi tiêu; Tiêu Nảy: nảy thêm). */
   projSpeed: z.number().finite().min(0).max(1).optional(),
   bounceAdd: z.number().int().min(0).max(3).optional(),
+  /** Dược Sĩ · Ống Dài: đòn thường thêm bong bóng + tầm. */
+  shotAdd: z.number().int().min(0).max(3).optional(),
+  shotRange: z.number().finite().min(0).max(1).optional(),
   atkSpeed: z.number().finite().min(0.5).max(3).optional(),
   projSpeedMul: z.number().finite().min(0.5).max(3).optional(),
   dmgMul: z.number().finite().min(0.5).max(3).optional(),
