@@ -1,5 +1,5 @@
 # SPRINT-097 · Phạm vi sprint 0.9.7 (Mê Cung Ánh Sáng): nghề Dược Sĩ + Giáp Cỗ Máy / mở T4
-Phiên bản: v1.03 · 2026-12-31 · Mia (PO-1) · thẻ K-251231-647, K-251231-661, K-251231-669, K-251231-742
+Phiên bản: v1.04 · 2026-12-31 · Mia (PO-1) · thẻ K-251231-647, K-251231-661, K-251231-669, K-251231-742, K-251231-758
 Nguồn: `Docs/product/PO-DECISIONS.md` v1.73 (PD-636, 640..642, 647, 656..660 mới); `GAMEPLAY-NEXT-PLAN.md` v0.06 (Mục 0.2, 0B.1, 0B.2 Dược Sĩ, 3.3, 3.4, Mục 4 hàng Dược Sĩ, cây NGHỀ Dược Sĩ ~dòng 515, Giáp Cỗ Máy dòng 142); `TRAN-PHAI-ASCENDANCY.md` v1.07 (cây Dược Sĩ 13 nút, PD-604..609); `GAMEPLAY-NEXT-TECH.md` v1.04 (hàng Dược Sĩ, số cũ); `SPRINT-096.md` v1.00 (mẫu); `.claude/DECISIONS.md` dòng K-548..K-646 và 29/12 12:43 "HARRY-GIU-TIEN-DO" (đọc 31/12); mã nguồn `v0.9.6` (tag 49a957c2). Bản đã phát hành: 0.9.6 (Sát Thủ, ẩn sau `?cls2`).
 Tất cả là chốt TẠM (Harry xem lại sau). Không thêm tính năng ngoài PLAN: chỉ xếp thẻ cho phạm vi Harry đã duyệt (PLAN-1.0-GO 29/12, dời số bản theo PD-636) và 4 thẻ backlog 0.9.7 đã có.
 
@@ -145,9 +145,24 @@ Các cổng còn lại ở mục 4 giữ nguyên.
 
 Biết trước khi phát hành 0.9.7: Phép Kích Phép T3 hạ boss nhanh hơn không Lối 17,5 đến 38,5 % (có từ 0.9.6, không sửa ở bản này).
 
+## Chốt K-758 (31/12, Mia): việc còn chặn 0.9.7 và việc xếp 0.9.8
+
+Harry 31/12 giao Mia và Jarvis tự quyết việc nào vào bản nào.
+
+| Bản | Việc | PD | Người |
+|---|---|---|---|
+| 0.9.7 (chặn tag) | Chụp 4 ảnh chơi chung / HUD buff / thẻ nghề, rồi PO ký TC 10-17, 11-13 | PD-704 | Anna, Mia |
+| 0.9.7 (chặn tag) | Sửa chuỗi «tự uống» (AC-097-12-11), thêm TC 12-11 | PD-705 | Justin, June |
+| 0.9.7 | Chỉ sửa chữ AC-097-8-12, 10-9 và kỳ vọng TC 8-13, 10-9 (không sửa mã) | PD-706, 707 | June |
+| 0.9.8 | Bỏ La bàn, Bùa khỏi bảng rơi | PD-708 | Dev BE |
+| 0.9.8 | Khiên bong bóng dùng được trong Balo | PD-709 | Dev FE |
+| 0.9.8 | Bản 3D không trừ đèn lồng | PD-711 | Dev FE |
+| không làm | Lối dùng món khi chơi chung | PD-710 | |
+
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.04 | 2026-12-31 | +mục "Chốt K-758" (PD-704..711) | Mia (PO-1) |
 | v1.03 | 2026-12-31 | +mục "Chốt K-742" (PD-698..703): 0.9.7 phát hành T4 tắt, danh sách còn lại và danh sách dời 0.9.8; sửa câu cổng phát hành và Q-H1 (K-251231-742) | Mia (PO-1) |
 | v1.02 | 2026-12-31 | Sửa chữ "giá 3" và "mở cấp 35 + ⭐4" của S97-07 / S97-20 / mục 5 theo PD-591, PD-674 (review K-659) | Mia (PO-1) |
 | v1.01 | 2026-12-31 | +mục "Chốt K-661" (PD-666..673); sửa chữ S97-20 theo PD-663; gán đúng nhãn (a)..(e) của PD-659 ở mục 3 và cổng phát hành | Mia (PO-1) |

@@ -1,4 +1,4 @@
-Phiên bản: v1.13 · 2026-12-31
+Phiên bản: v1.14 · 2026-12-31
 
 # 0.9.7 · Nghề Dược Sĩ (hệ Độc dược + Y dược) · User Story + AC Dev-Ready
 
@@ -302,7 +302,7 @@ PLAN 3.4: **Thầy Thuốc Đom Đóm** (Y dược): mũ có dấu cộng nhỏ 
 | AC-097-8-9 | luật cứng 1 | `cls3` tắt | Quét bảng rơi và Balo | Dữ liệu 2 bộ vẫn nạp, nhưng mẫu không rơi, không hiện trong Balo | vitest |
 | AC-097-8-10 | SPRINT S97-04, S97-05 | Hình + icon đồ | Quét | Đủ icon **10 ô × 2 bộ + 6 vũ khí = 26**; hình đồ đúng ý PLAN 3.4; icon 44 px đọc được ở Balo ở 667×375 | script quét + e2e |
 | AC-097-8-11 | PLAN 3.4 (ART-SYNC) | Mỗi bộ | Đối chiếu | "icon = hình món = hiệu ứng đánh = hệ" khớp từng bộ (ca ART-SYNC); Mia duyệt "ngầu, không máu me, độc dược vui" | review PO + Dom |
-| AC-097-8-12 | PD-695 | Dược Sĩ nhận quà mốc có món bộ, hoặc mở rương «chọn 1» có `set:<ô>` | Nhận | Món là của bộ **Thầy Thuốc Đom Đóm**, nhãn rương ghi đúng tên bộ; món **Pháp Chế Bong Bóng** chỉ từ rơi đồ có sẵn (AC-097-8-8); không thêm lựa chọn | vitest `milestoneSpecs` / `chestPick` |
+| AC-097-8-12 | PD-695 | Dược Sĩ nhận quà mốc có món bộ, hoặc mở rương «chọn 1» có `set:<ô>` | Nhận | Món là của bộ **Thầy Thuốc Đom Đóm**, nhãn rương ghi đúng tên bộ; món **Pháp Chế Bong Bóng** chỉ ra từ bốc ngẫu nhiên: rơi đồ có sẵn (AC-097-8-8) và lựa chọn rương «Món ở ô đang trống» (PD-706), không bao giờ từ quà mốc hay `set:<ô>`; không thêm lựa chọn | vitest `milestoneSpecs` / `chestPick` |
 | AC-097-8-13 | PD-696 | `items.json`, 2 bộ Dược Sĩ | Quét `name` | 4 tên mới: «Mũ Bác Sĩ Robot», «Áo Giáp Bác Sĩ Robot», «Dây Chuyền Cánh Hồng», «Ống Phun Thuốc Hồng»; **0** tên món của 2 bộ có chữ «Tim»; id và số không đổi | vitest content |
 | FC-097-8-12 | luật cứng 6 | Rơi bộ | Quét | Không hộp may rủi mới; không ép nạp tiền | review PO |
 
@@ -371,7 +371,7 @@ Cờ `cls3` trong `hello.f`; snapshot thêm cờ độc `pz` (quái ánh lime `#
 | AC-097-10-6 | PD-656 · PD-640 · luật cứng 1 · Helen A1 | Host **tắt** `?cls3`, khách bật `?cls3` | Khách mở màn chọn nghề trong sảnh phòng | Khách **không** thấy / không chọn được Dược Sĩ (tính năng theo **giao** của mọi máy, như `cls2`); không hiện "Sắp có"; 4 thẻ như 0.9.6 **Điều kiện chạy (Helen A1): kiểm sau commit C11 (TECH mục 6, S97-18: `cls3ForParty` / `cls3HostLock`, sảnh 🔒, snapshot `ab` / `pz`);** trước C11 không bật `?cls3` trong phòng có khách 0.9.6 hoặc bundle thật (R2). Không đổi hành vi. | e2e `lan_party` |
 | AC-097-10-7 | PD-656 · PD-640 · Helen A1 | Host **bật** `?cls3`, khách tắt | Khách vào phòng chưa có Dược Sĩ | Khách vào được; nhưng ghế Dược Sĩ **không** mở cho khách; nếu host chọn Dược Sĩ cho mình thì khách bị chặn theo AC-097-10-4 **Điều kiện chạy (Helen A1): kiểm sau commit C11 (TECH mục 6, S97-18: `cls3ForParty` / `cls3HostLock`, sảnh 🔒, snapshot `ab` / `pz`);** trước C11 không bật `?cls3` trong phòng có khách 0.9.6 hoặc bundle thật (R2). Không đổi hành vi. | e2e `lan_party` |
 | AC-097-10-8 | PD-656 · TECH §5 · Helen A1 | Host chọn tính năng theo giao của mọi bé | Gửi tin `start` | Máy không có `cls3` **không bao giờ** nhận nghề / vũ khí / `pz` / buff lạ (0 tin `start` chứa `alchemist`, vũ khí Dược Sĩ tới máy cũ) **Điều kiện chạy (Helen A1): kiểm sau commit C11 (TECH mục 6, S97-18: `cls3ForParty` / `cls3HostLock`, sảnh 🔒, snapshot `ab` / `pz`);** trước C11 không bật `?cls3` trong phòng có khách 0.9.6 hoặc bundle thật (R2). Không đổi hành vi. | vitest `src/net`, `src/party` |
-| AC-097-10-9 | PD-656 · PD-640 · Helen A1 | Hai cờ trộn: máy A `cls2` + `cls3`, máy B chỉ `cls2`, máy C chỉ `cls3` | Mở sảnh chung | Mỗi nghề mới chỉ hiện khi **mọi** máy trong phòng có cờ tương ứng; Sát Thủ cần `cls2` ở cả ba, Dược Sĩ cần `cls3` ở cả ba; không máy nào treo **Điều kiện chạy (Helen A1): kiểm sau commit C11 (TECH mục 6, S97-18: `cls3ForParty` / `cls3HostLock`, sảnh 🔒, snapshot `ab` / `pz`);** trước C11 không bật `?cls3` trong phòng có khách 0.9.6 hoặc bundle thật (R2). Không đổi hành vi. | vitest `src/party` + e2e |
+| AC-097-10-9 | PD-656 · PD-640 · Helen A1 | Hai cờ trộn: máy A `cls2` + `cls3`, máy B chỉ `cls2`, máy C chỉ `cls3` | Mở sảnh chung | Thẻ nghề mới hiện theo cờ của chính máy đó; phòng chỉ bắt đầu ván có nghề mới khi **mọi** máy có cờ tương ứng, thiếu thì khoá 🔒 và 0 tin `start` (PD-707); Sát Thủ cần `cls2` ở cả ba, Dược Sĩ cần `cls3` ở cả ba; không máy nào treo **Điều kiện chạy (Helen A1): kiểm sau commit C11 (TECH mục 6, S97-18: `cls3ForParty` / `cls3HostLock`, sảnh 🔒, snapshot `ab` / `pz`);** trước C11 không bật `?cls3` trong phòng có khách 0.9.6 hoặc bundle thật (R2). Không đổi hành vi. | vitest `src/party` + e2e |
 | AC-097-10-10 | PD-666 · SPRINT S97-18 · Jarvis 31/12 (N2) | Phòng 2 Dược Sĩ | Cả hai ném bình buff lên cùng 1 bé | Cộng dồn kẹp **+30 %** theo AC-097-3-5 / 3-12 / 4-8 (+20 % + 20 % → +30 %); mỗi nguồn hạn riêng; icon buff ≤ 3 trên đầu mỗi bé. **Điều kiện chạy (N2): kiểm sau commit C11 (TECH mục 6, S97-18: `cls3ForParty` / `cls3HostLock`, sảnh 🔒, snapshot `ab` / `pz`);** trước C11 không bật `?cls3` trong phòng 2 Dược Sĩ có khách 0.9.6 hoặc bundle thật (R2). Không đổi hành vi. | vitest n = 2 + e2e |
 | AC-097-10-11 | SPRINT S97-18 · Helen A1b | Tổ **3** bé có 1 Dược Sĩ | Vào ván | Ván chạy trọn từ Rừng tới Nhật Nguyệt không lỗi; buff / độc hoạt động; 0 lỗi console **Điều kiện chạy (Helen A1b): kiểm sau commit C11** (cần snapshot `ab` / `pz`, TECH §11.4 bảng C11); không đổi hành vi. | e2e `coop` (3 bé) |
 | AC-097-10-12 | PD-638 · Helen A1b | Dược Sĩ ở ván nhóm | Mở Balo, đổi chiêu, đổi vũ khí, Trấn Phái giữa ván | Khoá 🔒 như 4 nghề cũ; đồ không tự mặc giữa ván **Điều kiện chạy (Helen A1b): kiểm sau commit C11** (cần snapshot `ab` / `pz`, TECH §11.4 bảng C11); không đổi hành vi. | e2e `coop` |
@@ -430,6 +430,7 @@ HUD là canvas Phaser (kiểm qua vùng / hotspot và ảnh chụp); hook kiểm
 | AC-097-12-8 | PD-659 (a) · SPRINT S97-25 | Phát hành | Trước tag | **0 hình tạm** (AC-097-11-1); Mia không nhận hình tạm ở bản phát hành; Jarvis xem ảnh 10 điểm | review PO |
 | AC-097-12-9 | PD-659 (b) · S97-24 | Phát hành | Soát độc lập diff (lần 2) | Báo cáo của Ben ghi riêng **thứ tự buff / đỡ đòn** (AC-097-4-2, 4-3) và 3 đường boss (AC-097-4-4); 0 lỗi Cao chưa xử lý | báo cáo Ben |
 | AC-097-12-10 | PD-659 (d) | Mỗi lần đổi số hoặc đổi AC trong file này | Sửa | Mục Lịch sử liệt kê **AC / TC bị kéo theo**; cổng "= 0 dòng" ghi ngoại lệ `tệp:dòng` | review BA + QC |
+| AC-097-12-11 | PD-705 · luật an toàn trẻ | Mô tả chiêu, đồ, thẻ nghề Dược Sĩ | Đọc | Không chuỗi nào bảo bé tự uống: `kit_alchemist_yduoc_10.desc` kết bằng «(một mình thì dùng cho mình).»; 0 chữ «tự uống» trong `src/content/data` | vitest quét chuỗi + review PO |
 
 ---
 
@@ -671,6 +672,7 @@ Nguồn: SPRINT-097 (phạm vi S97-01, 3 bài học 0.9.6), PD-656..660 (cờ `c
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.14 | 2026-12-31 | K-251231-758 (PD-705..707). **AC đổi 2:** 8-12, 10-9; **thêm 1:** 12-11; bỏ 0. TC kéo theo: 8-13, 10-9, 12-11 (mới) | Mia (PO-1) |
 | v1.13 | 2026-12-31 | K-251231-748, theo `569660a1` (nhịp thêm lớp của vùng độc dùng `TIME_EPS`): Vạc Độc **2,3 × ATK, 12 nhịp ở mọi pha** (thay 2,2 ± 0,1). **AC đổi 1:** 9-22; thêm 0, bỏ 0. TC kéo theo: TC-097-9-22 (mục 6.12) | (BA) Celine |
 | v1.12 | 2026-12-31 | Jarvis chốt 3 câu (không đổi mã): Ống Phun đạn bay 4 ô từ điểm bắn; Bong Bóng Ngủ Gật dạng b là vùng, 💤 theo chậm; `cls3` tắt nhân vật đã tạo giữ cả cây. **AC đổi 5:** 2-3, 6-5, 7-3, 9-3, 9-21; tổng 165. Bảng QC 6.11 cập nhật, mã TC mới 8-13, 8-14. Thẻ K-251231-726 | (BA) Celine |
 | v1.11 | 2026-12-31 | Theo chạy TC lô L2a / L2b (K-251231-720): viết lại cho khớp luật đã chốt. **AC đổi 10:** 2-5, 3-14, 6-4, 6-5, 7-8, 7-11, 9-9, 9-14, 9-21, 9-22; thêm 0, bỏ 0, tổng 165. TC bị kéo theo: mục 6.11. Thẻ K-251231-726 | (BA) Celine |

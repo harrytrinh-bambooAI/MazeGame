@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: xét an toàn cho trẻ của nghề Dược Sĩ: còn đổi 1 câu mô tả (bỏ chữ «tự uống») và chụp thêm màn chơi chung trước khi phát hành 0.9.7; xếp các món không dùng được (La bàn, Bùa, Khiên bong bóng, đèn lồng bản 3D) vào 0.9.8 (K-251231-758).
 - Tài liệu Dược Sĩ: Vạc Độc ghi đúng tổng 2,3 lần sức đánh, đủ 12 nhịp độc dù tung lúc nào (K-251231-748).
 - Tài liệu: soát độc lập nghề Dược Sĩ lần cuối trước khi gộp (K-251231-743): các nghề cũ chơi y như 0.9.6, độc và 💤 chạy đúng cả khi chơi chung, tốc chạy trên máy khách khớp chủ phòng; gộp được vào 0.9.7, còn 7 điểm nhỏ.
 - Tài liệu: chốt bản 0.9.7 phát hành với tầng 4 còn khoá (dời sang 0.9.8 để làm xong giao diện và đo cân bằng boss); nghề Dược Sĩ và các bản sửa lỗi không phải chờ (K-251231-742).
