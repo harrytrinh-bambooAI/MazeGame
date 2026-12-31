@@ -119,7 +119,7 @@ export class FxView {
     g.lineStyle(5, COLORS.white, 0.9).strokeCircle(0, 0, r);
     g.lineStyle(3, COLORS.cyan, 0.9).strokeCircle(0, 0, r * 0.82);
     if (!this.reduceMotion()) this.scene.tweens.add({ targets: g, alpha: 0.45, scale: 1.08, duration: 260, yoyo: true, repeat: -1 });
-    this.scene.tweens.add({ targets: g, alpha: 0, delay: Math.max(0, ms - 250), duration: 250, onComplete: () => g.destroy() });
+    this.scene.tweens.add({ targets: g, alpha: 0, delay: Math.max(0, ms - 250), duration: 250, onComplete: () => (this.scene.tweens.killTweensOf(g), g.destroy()) });
   }
 
   /** Trúng đòn chí tử (heroHurt.lethal): vòng đỏ nổ ra + ‼️ lớn tại chỗ. */
@@ -342,7 +342,7 @@ export class FxView {
     if (!atlas) return this.burst(x, y, 0xffd23f, 10);
     const s = this.scene.add.sprite(x, y + 24, atlas).setScale(scale / RES).setDepth(DEPTH.fx);
     s.play(`${atlas}.${fx}.side`);
-    s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => s.destroy());
+    this.afterClip(s, `${atlas}.${fx}.side`, () => s.destroy());
   }
 
   /**
@@ -378,14 +378,25 @@ export class FxView {
       this.scene.time.delayedCall(150, () => s.destroy());
       return s;
     }
-    s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
+    // K-251231-751: clip lặp của vùng sống đúng bằng vùng (holdMs); clip lặp của đòn một lần sống một vòng clip.
+    const loop = this.scene.anims.get(key).repeat === -1;
+    const end = () => {
       if (!o.holdMs) return s.destroy();
       if (o.holdMs < 0 || !s.active) return;
       this.scene.tweens.add({ targets: s, alpha: 0, delay: Math.max(0, o.holdMs - 300), duration: 300, onComplete: () => s.destroy() });
-    });
+    };
+    if (loop && o.holdMs) end();
+    else this.afterClip(s, key, end);
     // Chiêu kit_* theo mốc: thêm lớp mạnh dần chồng lên clip (không đổi clip / bán kính). Clip hình Lối (engineFxView) tắt bằng noProg.
-    if (!o.noProg) this.prog.layers(clip, x, y, { clone: s, key, hold: !!o.holdMs });
+    if (!o.noProg) this.prog.layers(clip, x, y, { clone: s, key, hold: loop || !!o.holdMs });
     return s;
+  }
+
+  /** Chạy `done` khi clip phát xong. Clip lặp không bao giờ báo xong → hẹn giờ đúng một vòng clip. */
+  private afterClip(s: Phaser.GameObjects.Sprite, key: string, done: () => void) {
+    const a = this.scene.anims.get(key);
+    if (a.repeat === -1) this.scene.time.delayedCall(a.duration, done);
+    else s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, done);
   }
 
   /** Trang atlas chứa khung đầu của clip (fx_skills có thể chia nhiều trang: fx_skills-0, fx_skills-1…). */
@@ -560,7 +571,7 @@ export class FxView {
         .setDepth(DEPTH.fx);
       // Cung luôn vồng lên trên màn hình dù bay sang trái.
       s.setScale(Math.max(24, len) / 128 / RES, (Math.cos(ang) < 0 ? -1 : 1) / RES);
-      s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => s.destroy());
+      this.afterClip(s, key, () => s.destroy());
       // Mỗi lần nảy: clip trúng riêng của chiêu (<fx>_hit, lô 2) nếu có; không thì chớp cũ.
       if (!(ev.fx && this.skillClip(`${ev.fx}_hit`, ev.fromX, ev.fromY - 20))) this.oneShot('hit_magic', ev.fromX, ev.fromY, 0.7);
       return;
@@ -797,7 +808,7 @@ export class FxView {
     const s = this.scene.add.sprite(x, y + 48 * k, 'fx_enemies').setScale(k / RES).setDepth(o.depth ?? DEPTH.fx);
     s.play(key);
     if (o.loopMs) this.scene.tweens.add({ targets: s, alpha: 0, delay: Math.max(0, o.loopMs - 300), duration: 300, onComplete: () => s.destroy() });
-    else s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => s.destroy());
+    else this.afterClip(s, key, () => s.destroy());
     return true;
   }
 

@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa lỗi: hiệu ứng của cỗ máy và của vài chiêu (quầng sáng, vòng phép) giờ tự tắt khi hết đòn hoặc hết vùng, không còn chồng đống trên màn suốt ván (nhẹ máy, đỡ che hình).
 - Sửa: ô chiêu phụ không còn trống hình sau khi xoay máy lúc đang nạp; bật giảm chuyển động thì bong bóng nổ đứng yên; quái đã hạ không còn gửi dấu 💤 qua mạng (K-251231-744).
 - Dược Sĩ (thử nghiệm): Vạc Độc luôn đủ 12 nhịp độc dù tung lúc nào, không còn lúc thiếu một nhịp (K-251231-744).
 - Sửa (chơi chung qua mạng): máy khách nhặt 👟 tăng tốc không còn bị trượt người khi thả cần (K-251231-727).
