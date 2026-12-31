@@ -48,7 +48,7 @@ export const HOVER_MS = 400;
 export const HOLD_MS = 500;
 export const GRACE_MS = 300;
 export const HIDE_AFTER_HOLD_MS = 1500;
-const CLASS_COLOR: Record<string, string> = { guardian: '#2de2ff', ranger: '#9bff3c', mage: '#ffd23f', assassin: '#b9a7ff', alchemist: '#7de0b4' };
+const CLASS_COLOR: Record<string, string> = { guardian: '#2de2ff', ranger: '#9bff3c', mage: '#ffd23f', assassin: '#b9a7ff', alchemist: '#FF4F9A' };
 export const LOCK_COLOR = '#8C97AD';
 
 /** Công của nhân vật theo đồ đang mặc (cho số sát thương trong pop-up ở màn kỹ năng / balo). */
@@ -62,7 +62,7 @@ const short = (s: { descShort?: string; desc?: string }) => s.descShort ?? s.des
 /** Khung icon của chiêu mốc nghề mới (CLASS-KIT-ICONS DQ-CK-01): chiêu MỚI (`kitOnly`) = khung cùng id; chiêu GIỮ dùng icon cũ theo trường `from`. */
 /** Có khung icon riêng `icons_skills/<id chiêu>` (hỏi qua `has`) thì dùng trước; chưa có thì giữ luật cũ: chiêu theo vũ khí (counterpart) dùng chung hình với chiêu gốc. */
 export const kitIconFrame = (sk: { id: string; kitOnly?: boolean; from?: string; counterpart?: string }, has?: (frame: string) => boolean): string =>
-  has?.(sk.id) ? sk.id : sk.kitOnly === false && sk.from ? sk.from : sk.counterpart ?? sk.id;
+  has?.(sk.id) ? sk.id : sk.kitOnly === false && sk.from ? sk.from : (sk.counterpart ?? sk.id).replace('kit_alchemist_yduoc_', 'kit_alchemist_y_');
 
 
 const LINE_COLOR: Record<string, string> = { kim: '#C9D3E6', tho: '#D9A45B', lua: '#FF7A3D', bang: '#5CC8FF', set: '#FFE04D', thucvat: '#7ED957', gio: '#B9F0E0' };
@@ -149,10 +149,13 @@ export function skillPopupInfo(sk: SkillDef, o: { frame?: string; manaLow?: bool
 
 /** Khung icon đòn thường của Sát Thủ trong atlas icons_skills (Heather): tên khung không theo `atk_<vũ khí>`. */
 export const ATK_FRAME: Record<string, string> = { dagger: 'atk_twin_dagger', shuriken: 'atk_shadow_star', claw: 'atk_shadow_claw' };
+const ALCH_ATK_FRAME: Record<string, string> = { flask: 'atk_potion_flask', bubbler: 'atk_bubble_blaster' };
+/** Khung icon đòn thường theo vũ khí (Vạc Thuốc trùng tên `atk_cauldron`). */
+export const atkFrame = (weapon: string) => ATK_FRAME[weapon] ?? ALCH_ATK_FRAME[weapon] ?? `atk_${weapon}`;
 
 export function attackPopupInfo(content: Content, weapon: string, classId?: string): PopupInfo {
   const w = [...content.weaponTypes.values()].find((x) => x.id === weapon);
-  return { id: `atk_${weapon}`, frame: ATK_FRAME[weapon] ?? `atk_${weapon}`, name: w?.name ?? 'Đánh', desc: w ? short(w) : '', color: CLASS_COLOR[classId ?? ''] ?? '#ff9a3d' };
+  return { id: `atk_${weapon}`, frame: atkFrame(weapon), name: w?.name ?? 'Đánh', desc: w ? short(w) : '', color: CLASS_COLOR[classId ?? ''] ?? '#ff9a3d' };
 }
 
 /** Chiêu còn khoá: cho bé thấy sẽ có gì (chiêu nhập môn / gói đầu của phím) + cấp mở. */

@@ -8,6 +8,7 @@ import type { Facing4 } from '@/sim/types';
 import { DEPTH, RES } from '../config';
 import { frameSource } from '../assets/AssetLoader';
 import { bossViewTint } from './bossPurify';
+import { EnemyMarks, HeroBuffView } from './alchView';
 import { CASTLE_FX, clawHooks, crouchFrame, crouchScale, enemyAtlas, enemyLook } from './castleFx';
 import { auraFrame, auraKey, type SetAura } from './setAura';
 import { enemyTargetAlpha, stepEnemyFade } from './enemyFade';
@@ -17,7 +18,7 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 abstract class BaseView {
   readonly sprite: Phaser.GameObjects.Sprite;
   private currentAnim = '';
-  private flashUntil = 0;
+  protected flashUntil = 0;
   /** Đợt 1A: lùi hình khi trúng (chỉ hình, sim không đổi) — lệch tối đa rồi bật về trong kickMs. */
   private kickX = 0;
   private kickY = 0;
@@ -109,10 +110,10 @@ const HERO_CLIPS: Record<HeroWeapon, [string, string, string, string]> = {
   dagger: ['idle', 'run', 'attack_sword', 'block'],
   shuriken: ['idle_gun', 'run_gun', 'attack_gun', 'skill_gun'],
   claw: ['idle_hammer', 'run_hammer', 'attack_hammer', 'skill_hammer'],
-  // Dược Sĩ (S97-12, [TẠM] chờ atlas Dom): flask / bubbler → bộ gậy (như Pháp sư), cauldron → bộ búa.
-  flask: ['idle', 'run', 'attack_wand', 'skill_cast'],
+  // Dược Sĩ (atlas Dom, DUOC-SI-ART-097 §1.1): Bình Ném ném bằng tay vung kiếm, Vạc → bộ búa, Ống Phun → bộ gun.
+  flask: ['idle', 'run', 'attack_sword', 'skill_hammer'],
   cauldron: ['idle_hammer', 'run_hammer', 'attack_hammer', 'skill_hammer'],
-  bubbler: ['idle', 'run', 'attack_wand', 'skill_cast'],
+  bubbler: ['idle_gun', 'run_gun', 'attack_gun', 'skill_gun'],
 };
 
 export class HeroView extends BaseView {
@@ -178,7 +179,10 @@ export class HeroView extends BaseView {
     g.lineStyle(4, 0xb9a7ff, 1).beginPath().arc(x, y, 44, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac, false).strokePath();
   }
 
+  private alch: HeroBuffView | null = null;
+
   override destroy() {
+    this.alch?.destroy();
     this.hpBar.destroy();
     this.stealthRing?.destroy();
     this.shieldFx?.destroy();
@@ -223,6 +227,7 @@ export class HeroView extends BaseView {
     const hidden = h.stealthUntil > now || h.veilUntil > now;
     this.sprite.setAlpha((hidden ? 0.5 : 1) * (blinking && Math.floor(now / 80) % 2 ? 0.45 : 1));
     this.updateStealthRing(h, now, hidden && h.state !== 'down');
+    if (h.alchBuff.length || this.alch) (this.alch ??= new HeroBuffView(this.scene)).update(h, now, this.sprite, this.reduceMotion());
     this.updateShield(h, now);
     this.updateAura(h, now);
     this.updateHpBar(h);
@@ -397,6 +402,7 @@ export class EnemyView extends BaseView {
     this.sprite.setAlpha(this.shown);
     this.updateLook(e, now);
     this.updateLost(e, visible);
+    this.updatePoison(e, now, visible && e.alive && !e.hidden);
     if (!e.alive) {
       this.dying = true;
       this.claws?.setVisible(false);
@@ -485,6 +491,18 @@ export class EnemyView extends BaseView {
     if (this.shellSwap?.visible) this.shellSwap.setPosition(this.sprite.x, this.sprite.y + 48 - 40).setDepth(this.sprite.depth + 1);
   }
 
+  private marks: EnemyMarks | null = null;
+  private limed = false;
+
+  /** S97-16: quái dính độc ánh lime + dấu độc; đang chậm vì chiêu Độc thêm dấu 💤 (khung Heather). Chớp trúng đòn thắng màu lime. */
+  private updatePoison(e: Enemy, now: number, visible: boolean) {
+    const poisoned = visible && e.poisonUntil > now;
+    const asleep = visible && e.slowUntil > now;
+    if (poisoned && !this.flashUntil) (this.sprite.setTint(0xb6f03c), (this.limed = true));
+    else if (this.limed && !poisoned) (this.sprite.clearTint(), (this.limed = false));
+    if (poisoned || asleep || this.marks) (this.marks ??= new EnemyMarks(this.scene)).update(poisoned, asleep, this.sprite.x, this.sprite.y - (this.atlas ? 132 : 102), this.sprite.depth + 2); // trên tên + cấp quái
+  }
+
   private lostMark: Phaser.GameObjects.Image | Phaser.GameObjects.Text | null = null;
 
   /** 0.9.6: quái mất dấu bé ẩn (`lostSight`) thì hiện đúng 1 dấu "?" trên đầu (khung `mark_lost` của Dom; thiếu atlas thì chữ "?"); không chữ khác. */
@@ -523,6 +541,7 @@ export class EnemyView extends BaseView {
     this.lvText.destroy();
     this.nameText.destroy();
     this.lostMark?.destroy();
+    this.marks?.destroy();
     this.claws?.destroy();
     this.wardFx?.destroy();
     this.shellBadge?.destroy();
@@ -565,7 +584,16 @@ export class BossView extends BaseView {
 
   private tint: number | null = null;
 
+  private marks: EnemyMarks | null = null;
+
+  override destroy() {
+    this.marks?.destroy();
+    super.destroy();
+  }
+
   update(b: BossBase, alpha: number, now: number, visible: boolean) {
+    const poisoned = visible && b.alive && b.poisonUntil > now;
+    if (poisoned || this.marks) (this.marks ??= new EnemyMarks(this.scene)).update(poisoned, false, this.sprite.x, this.sprite.y - 140, this.sprite.depth + 2);
     this.place(b.prev, b.pos, alpha, b.facing4 === 'side' && b.flipX, now);
     this.sprite.setScale(this.scale / RES);
     this.sprite.y += 8;

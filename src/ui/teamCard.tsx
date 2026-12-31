@@ -38,7 +38,7 @@ export function TeamCardView({ data, stats, onClose }: { data: TeamCardData; sta
               <Icon atlas="icons_portraits" frame={`${h.cls}_${h.g === 'f' ? 'female' : 'male'}`} size={56} />
               <b class="tc-name">{h.n ?? '🙈'}</b>
               <span class="tc-cls" aria-label={`Cấp ${h.lv}`}>
-                {CLASS_GLYPH[h.cls] ?? '⭐'} {h.lv}
+                {h.cls === 'alchemist' ? 'Lv' : (CLASS_GLYPH[h.cls] ?? '⭐')} {h.lv}
               </span>
               {stats && (
                 <span class="tc-stats">

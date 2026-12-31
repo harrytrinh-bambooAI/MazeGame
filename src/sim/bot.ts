@@ -189,7 +189,17 @@ export class Bot {
       const dx = target.pos.x - h.pos.x;
       const dy = target.pos.y - h.pos.y;
       const len = Math.hypot(dx, dy) || 1;
-      const skill = h.skills.K && h.mana >= h.skillCost(h.skills.K) && w.time >= (h.cooldownUntil.K ?? 0) ? ('K' as const) : null;
+      // Dược Sĩ (S97-16): bình buff sẵn sàng thì ném, quay mặt về bạn gần nhất (chiêu nón / vùng cần hướng; không có bạn thì tự uống); rồi mới tới chiêu Độc ở ô bất kỳ.
+      const potion = this.readySkill((s) => s.behavior === 'potion');
+      if (potion && h.state !== 'attack' && h.state !== 'cast') {
+        const mate = w.heroes
+          .filter((o) => o !== h && !o.removed && o.state !== 'down')
+          .sort((a, b) => Math.hypot(a.pos.x - h.pos.x, a.pos.y - h.pos.y) - Math.hypot(b.pos.x - h.pos.x, b.pos.y - h.pos.y))[0];
+        const to = mate?.pos ?? target.pos;
+        const l = Math.hypot(to.x - h.pos.x, to.y - h.pos.y) || 1;
+        return { mx: ((to.x - h.pos.x) / l) * 0.05, my: ((to.y - h.pos.y) / l) * 0.05, attack: false, interact: false, skill: potion };
+      }
+      const skill = this.readySkill((s) => s.element === 'doc') ?? (h.skills.K && h.mana >= h.skillCost(h.skills.K) && w.time >= (h.cooldownUntil.K ?? 0) ? ('K' as const) : null);
       if (h.ranged) {
         // Giữ khoảng 2–4 ô, bắn khi nhìn thấy. Quái giáp trước đang chặn: lại gần dụ nó húc, chờ giáp mở rồi bắn.
         const shielded = this.frontBlocked(target.enemy);
@@ -384,6 +394,16 @@ export class Bot {
     const kinds = w.shellKinds(e);
     if (kinds && h.ranged) return kinds.includes(h.weapon === 'wand' || h.weapon === 'scepter' || h.weapon === 'beam_cannon' ? 'magic' : 'physical');
     return true;
+  }
+
+  /** Ô chiêu đầu tiên khớp `ok` đã đủ mana và hết hồi. */
+  private readySkill(ok: (s: NonNullable<World['hero']['skills']['K']>) => boolean): 'K' | 'L' | 'SPACE' | null {
+    const h = this.h;
+    for (const k of ['K', 'L', 'SPACE'] as const) {
+      const sk = h.skills[k];
+      if (sk && ok(sk) && h.mana >= h.skillCost(sk) && this.w.time >= (h.cooldownUntil[k] ?? 0)) return k;
+    }
+    return null;
   }
 
   /** Kỹ năng L/␣ dạng vùng/choáng đã sẵn sàng (đủ mana, hết hồi chiêu) — không phụ thuộc đạn nên không bị mai gương dội. */

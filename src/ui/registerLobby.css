@@ -80,7 +80,7 @@
 .lobby-reg .head-atlas { overflow: hidden }
 .lobby-reg .head-atlas .asprite { position: absolute; left: -62px; top: -25px }
 .lobby-reg .class-ico { font-size: 12px; line-height: 1 }
-.lobby-reg .class-sub { font-size: 9px; line-height: 1.1; max-width: 100%; white-space: nowrap; color: var(--muted) }
+.lobby-reg .class-sub { font-size: 9px; line-height: 1.1; max-width: 100%; text-align: center; color: var(--muted) }
 .lobby-reg .soon { font-size: 10px }
 .lobby-reg .lobby-play { width: 100%; min-width: 0; min-height: 64px; height: 64px; padding: 0 12px; font-size: 26px; border-radius: 16px }
 .lobby-reg .lobby-play:disabled { opacity: 0.4; animation: none; cursor: not-allowed }

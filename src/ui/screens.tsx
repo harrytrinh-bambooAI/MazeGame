@@ -40,7 +40,7 @@ const CLASS_INFO: Record<ClassId, { blurb: string; ready: boolean; nameColor?: s
   ranger: { blurb: 'Bắn xa, cơ động, đặt bẫy.', ready: true, nameColor: '#349E63' },
   mage: { blurb: 'Phép diện rộng, nhiều mana.', ready: true, nameColor: '#9777EF' },
   assassin: { blurb: 'Lướt nhanh, ẩn trong bóng đêm.', ready: true },
-  alchemist: { blurb: 'Ném bình thuốc, độc quái, hỗ trợ bạn.', ready: true },
+  alchemist: { blurb: 'Ném bình thuốc, độc quái, hỗ trợ bạn.', nameColor: '#FF4F9A', ready: true },
 };
 
 import { Splash } from './splash';
@@ -568,10 +568,10 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
       <div class="panel wide lobby-panel" role="dialog" aria-label="Người chơi mới. Bạn là ai trong Đội Thám Hiểm?">
         <h2 class="sr-only">Bạn là ai trong Đội Thám Hiểm?</h2>
         <div class="lobby-hero">
-          {classId === 'assassin' ? (
-            <AtlasSprite group={`assassin_${sx}`} names={['idle_down']} size={Math.min(300, Math.round(window.innerHeight * 0.58))} testid="lobby-hero-assassin" />
+          {classId === 'assassin' || classId === 'alchemist' ? (
+            <AtlasSprite key={classId} group={`${classId}_${sx}`} names={['idle_down']} size={Math.min(300, Math.round(window.innerHeight * 0.58))} testid={`lobby-hero-${classId}`} />
           ) : (
-            <img class="lobby-hero-img" src={`/ui/lobby/${classId === 'alchemist' ? 'mage' : classId}_${sx}.svg`} alt={`Anh hùng ${cls?.name ?? ''}`} onError={(e) => ((e.currentTarget as HTMLImageElement).style.visibility = 'hidden')} />
+            <img class="lobby-hero-img" src={`/ui/lobby/${classId}_${sx}.svg`} alt={`Anh hùng ${cls?.name ?? ''}`} onError={(e) => ((e.currentTarget as HTMLImageElement).style.visibility = 'hidden')} />
           )}
           <div class="row lobby-gender">
             {(['male', 'female'] as const).map((g) => (
@@ -642,16 +642,18 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
                   }}
                 >
                   {/* K-596: hình đầu Sát Thủ lấy atlas Dom (assassin_m/f idle_down), không dùng hình Xạ thủ */}
-                  {c.id === 'assassin' ? (
-                    <span class="head-pic head-atlas" data-testid="head-assassin">
-                      <AtlasSprite group={`assassin_${hg}`} names={['idle_down']} size={180} />
+                  {c.id === 'assassin' || c.id === 'alchemist' ? (
+                    <span class="head-pic head-atlas" data-testid={`head-${c.id}`}>
+                      <AtlasSprite group={`${c.id}_${hg}`} names={['idle_down']} size={180} />
                     </span>
                   ) : (
-                    <span class="head-pic" style={{ backgroundImage: `url(/ui/lobby/${c.id === 'alchemist' ? 'mage' : c.id}_${hg}_head.svg)` }} />
+                    <span class="head-pic" style={{ backgroundImage: `url(/ui/lobby/${c.id}_${hg}_head.svg)` }} />
                   )}
                   {c.id === 'assassin' && <span class="class-ico" aria-hidden="true">🌙🗡</span>}
+                  {c.id === 'alchemist' && <span class="class-ico" aria-hidden="true"><Icon atlas="icons_portraits" frame={`alchemist_${hg === 'f' ? 'female' : 'male'}`} size={22} /></span>}
                   <span class="class-name">{c.name}</span>
                   {c.id === 'assassin' && <span class="class-sub">Ninja Bóng Đêm</span>}
+                  {c.id === 'alchemist' && <span class="class-sub">Thầy Thuốc Bong Bóng</span>}
                   {!info.ready && <span class="soon">Sắp có</span>}
                 </button>
               );

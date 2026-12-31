@@ -9,7 +9,7 @@ import { GEAR_LIGHTS } from '../view/gearLights';
 import Phaser from 'phaser';
 import { pendingRitual } from '@/domain/character/skills';
 import { talentLaneOf, talentPendingRitual, talentQuestsFor, talentTreeOf } from '@/domain/character/talents';
-import { ATK_FRAME, attackPopupInfo, kitIconFrame, HOVER_MS, hideSkillPopup, hideSkillPopupGrace, lockedPopupInfo, showSkillPopup, skillPopupInfo, type PopupInfo } from '@/app/skillPopupApi';
+import { atkFrame, attackPopupInfo, kitIconFrame, HOVER_MS, hideSkillPopup, hideSkillPopupGrace, lockedPopupInfo, showSkillPopup, skillPopupInfo, type PopupInfo } from '@/app/skillPopupApi';
 import type { App } from '@/app/App';
 import { expToNext } from '@/domain/character/progression';
 import { Tile } from '@/sim/grid';
@@ -666,7 +666,7 @@ export class HudScene extends Phaser.Scene {
         const pic = (t.pic[i] ??= this.add.image(0, 0, src.key, src.frame));
         this.fitPortrait(pic.setVisible(true), src.head, c.w - 12 * u).setPosition(c.x + c.w / 2, c.y + c.w / 2 - 3 * u).setAlpha(dim);
       }
-      t.glyph[i]!.setText(CLASS_GLYPH[prof?.cls ?? ''] ?? '').setPosition(c.x + c.w - 8 * u, c.y + 8 * u).setFontSize(12 * u).setAlpha(dim);
+      t.glyph[i]!.setText(prof?.cls === 'alchemist' ? '' : (CLASS_GLYPH[prof?.cls ?? ''] ?? '')).setPosition(c.x + c.w - 8 * u, c.y + 8 * u).setFontSize(12 * u).setAlpha(dim);
       t.flag[i]!.setText(wait ? '⏳' : gone ? '📡' : down ? '💤' : '').setPosition(c.x + c.w / 2, c.y + c.h / 2 - 3 * u).setFontSize(22 * u);
       if (!o) continue;
       const frac = Math.max(0, Math.min(1, o.hp / (o.maxHp || 1)));
@@ -685,7 +685,8 @@ export class HudScene extends Phaser.Scene {
     const { x, y } = this.keyAt;
     const col = SEAT_COLORS[chip.seat % 3]!;
     const bg = this.add.circle(0, 0, 20, 0x14122b, 0.9).setStrokeStyle(3, col);
-    const glyph = this.add.text(-9, 0, CLASS_GLYPH[chip.cls ?? ''] ?? '🙂', { fontSize: '18px' }).setOrigin(0.5).setResolution(RES * this.K);
+    const face = chip.cls === 'alchemist' ? this.portraitSrc(chip.cls, this.maze.party?.info.profiles[chip.seat]?.g ?? 'm') : null; // S97-16: Dược Sĩ dùng chân dung, không emoji tạm (DQ-651-4)
+    const glyph = face ? this.add.image(-9, 0, face.key, face.frame).setDisplaySize(24, 24) : this.add.text(-9, 0, CLASS_GLYPH[chip.cls ?? ''] ?? '🙂', { fontSize: '18px' }).setOrigin(0.5).setResolution(RES * this.K);
     const ico = chip.icon === KEY_ICON ? this.keyIcon(11, 0, 20) : this.icon(11, 0, chip.icon, 20);
     const c = this.add.container(x, y + 44, [bg, glyph, ico]).setDepth(60);
     c.setData('teamChip', true);
@@ -1468,8 +1469,8 @@ export class HudScene extends Phaser.Scene {
     const g = this.cdGfx.clear();
     const now = this.maze.world.time;
     const tv = this.touchUi;
-    if (tv) tv.setSlot('J', { label: jLabel[h.weapon] ?? 'Đánh', icon: tv ? this.iconFrame(ATK_FRAME[h.weapon] ?? `atk_${h.weapon}`) : null, cd: 0, dim: false, locked: false });
-    this.setSlotIcon(this.skillJ, ATK_FRAME[h.weapon] ?? `atk_${h.weapon}`);
+    if (tv) tv.setSlot('J', { label: jLabel[h.weapon] ?? 'Đánh', icon: tv ? this.iconFrame(atkFrame(h.weapon)) : null, cd: 0, dim: false, locked: false });
+    this.setSlotIcon(this.skillJ, atkFrame(h.weapon));
     const slots: [Phaser.GameObjects.Container, 'K' | 'L' | 'SPACE', string][] = [
       [this.skillK, 'K', 'Cấp 3'],
       [this.skillL, 'L', 'Cấp 40'],

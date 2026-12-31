@@ -307,6 +307,7 @@ export class MazeScene extends Phaser.Scene {
         const hex = !this.app.content.talents.live ? undefined : this.app.content.engines.elementStyles[/^kit_[a-z]+_([a-z]+)_\d+$/.exec(fx)?.[1] ?? '']?.colors[0];
         return hex ? parseInt(hex.slice(1), 16) : null;
       };
+      v.setAura(null, () => !!app.store.get().settings.reduceMotion); // S97-16: hiệu ứng buff của mọi bé tôn trọng giảm chuyển động
       return v;
     };
     this.heroViews = this.world.heroes.map(this.mkHeroView);
@@ -922,8 +923,8 @@ export class MazeScene extends Phaser.Scene {
         // IN-58/IN-60: vũ khí có clip trúng riêng, tra theo tên clip đang bay (không mặc định).
         const flying = fx.shots.get(ev.id)?.anims.currentAnim?.key;
         if (flying?.startsWith('fx_weapons.')) {
-          const wp = { wand_bolt: 'wand_hit', scepter_orb: 'scepter_blast', crossbow_bolt: 'crossbow_hit', cannon_shot: 'cannon_hit', shuriken_star: 'shuriken_hit' }[flying.split('.')[1]!];
-          if (wp && fx.skillClip(wp, ev.x, ev.y - 20, { radius: wp === 'scepter_blast' ? 48 : wp === 'cannon_hit' ? 48 : undefined })) break;
+          const wp = { wand_bolt: 'wand_hit', scepter_orb: 'scepter_blast', crossbow_bolt: 'crossbow_hit', cannon_shot: 'cannon_hit', shuriken_star: 'shuriken_hit', flask_lob: 'alc_bubble_pop', bubble_shot: 'alc_bubble_pop' }[flying.split('.')[1]!];
+          if (wp && fx.skillClip(wp, ev.x, ev.y - 20, { radius: wp === 'scepter_blast' ? 48 : wp === 'cannon_hit' ? 48 : wp === 'alc_bubble_pop' && ev.aoe > 0 ? ev.aoe : undefined })) break;
         }
         fx.oneShot(ev.aoe > 0 ? 'fire_burst' : ev.fx.startsWith('light') || ev.fx.startsWith('fire') ? 'hit_magic' : 'hit_ranger', ev.x, ev.y, ev.aoe > 0 ? 1.2 : 0.8);
         break;
@@ -945,10 +946,11 @@ export class MazeScene extends Phaser.Scene {
           if (fx.skillClip(this.lastCastId, ev.x - (f.x * len) / 2, ev.y - (f.y * len) / 2 - 16, { radius: (len / 128) * 54, rot: Math.atan2(f.y, f.x), flipY: f.x < 0 })) break;
         }
         // Vùng kỹ năng: clip gói kỹ năng nếu có, không thì vòng màu mờ dần (dash/ice/vine/telegraph).
-        fx.skillZone(ev);
+        fx.skillZone(ev, this.zoneFollow(ev));
         break;
       case 'strike': {
         fx.skillStrike(ev);
+        if (ev.fx.startsWith('kit_alchemist_')) fx.skillClip('alc_bubble_pop', ev.x, ev.y, { radius: ev.radius });
         this.shake(120, 0.003);
         sfx.clang();
         break;
@@ -1014,6 +1016,7 @@ export class MazeScene extends Phaser.Scene {
         // Số nảy, mảnh vỡ, lóe trắng, lùi hình, khựng, rung, chuỗi: CombatFeel (đợt 1A). Tiếng: eventSfx.
         // IN-58 (DQ-WV-02): sự kiện không phân biệt đánh thường / chiêu → hình trúng kiếm / búa hiện theo vũ khí đang cầm của bé trúng, cả khi trúng chiêu.
         if (actor.weapon === 'sword' || actor.weapon === 'hammer') fx.skillClip(`${actor.weapon}_hit`, ev.x, ev.y - 20);
+        else if (actor.weapon === 'cauldron') fx.skillClip('alc_bubble_pop', ev.x, ev.y - 20); // S97-16: Vạc Thuốc không có đạn, trúng thì bong bóng "bụp"
         break;
       case 'eng':
         // Máy khách nhận bản gộp (host bỏ enemyHit eng / engRun khỏi snap): đếm ⭐ của chính bé theo số kích hoạt `a`, không theo số đòn.
@@ -1772,6 +1775,15 @@ export class MazeScene extends Phaser.Scene {
         break;
       }
     }
+  }
+
+  /** REVIEW P10: Vạc Lớn dạng b đi theo bé trong sim nhưng `zoneOn` chỉ phát một lần → hình bám bé đứng gần điểm đặt nhất. */
+  private zoneFollow(ev: { x: number; y: number; fx: string }): (() => { x: number; y: number }) | undefined {
+    const kit = this.app.content.classKit;
+    if (!ev.fx.startsWith('kit_alchemist_') || ![...kit.skills, ...kit.weaponSkills].some((s) => s.params['fx'] === ev.fx && Number(s.params['follow'] ?? 0) > 0)) return undefined;
+    const d = (p: { x: number; y: number }) => Math.hypot(p.x - ev.x, p.y - ev.y);
+    const hero = [...this.world.heroes].sort((a, b) => d(a.pos) - d(b.pos))[0]!;
+    return () => hero.pos;
   }
 
   /** Cờ nghề mới đang bật trong World này (một mình và chơi chung đều bật theo CLASS_KIT_LIVE). */
