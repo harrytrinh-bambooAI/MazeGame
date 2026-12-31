@@ -11,6 +11,7 @@ import { World } from './world';
 const content = getContent();
 const stats = baseStats(content.classes.get('alchemist')!, content.progression, 20);
 const MAP = ['###################', '#.................#', '#........P........#', '#.................#', '###################'];
+const BOSS_MAP = ['#####################', '#...................#', '#........P.....G....#', '#...................#', '#####################'];
 function setup() {
   const w = new World(parseAsciiLevel('t', 'forest', 1, MAP), content, { seed: 'cap', heroStats: stats });
   const e = w.spawnEnemy('moss_wolf', Math.floor((w.hero.pos.x + 3 * TILE) / TILE), Math.floor(w.hero.pos.y / TILE));
@@ -45,6 +46,31 @@ describe('độc: làm mới hạn ở trần vùng và trần chung', () => {
     wait(w, 9000); // wait() đi 1 khung mỗi 50 → 180 khung = 3 s: đủ 2–3 nhịp vùng
     expect(e.poisonStacks).toBe(max);
     expect(e.poisonUntil).toBe(until);
+  });
+  // K-251231-744 U6a: nhánh BOSS của vòng thêm lớp cũng phải báo là lớp của vùng.
+  it.each([
+    ['a', 950, 6],
+    ['b', 1150, 5],
+    ['c', 1150, 5],
+  ])('boss, vạc dạng %s (mỗi %i ms, trần %i): đã ở trần của vùng thì nhịp vùng KHÔNG làm mới hạn', (_, every, max) => {
+    const w = new World(parseAsciiLevel('t', 'forest', 1, BOSS_MAP), content, { seed: 'cap', heroStats: stats });
+    w.hero.hp = w.hero.maxHp = 1e9;
+    wait(w, 50);
+    const b = w.boss!;
+    b.hp = b.maxHp = 1e9;
+    b.pos = { x: w.hero.pos.x + 3 * TILE, y: w.hero.pos.y }; // đưa boss tới gần để thức
+    b.prev = { ...b.pos };
+    for (let i = 0; i < 600 && b.invulnerable; i++) wait(w, 50);
+    expect(b.invulnerable).toBe(false);
+    w.applyPoison(b, { stacks: max, ms: 5000 }, 0);
+    const until = b.poisonUntil;
+    zoneAt(w, b.pos.x, b.pos.y, every, max);
+    w.slowZones.at(-1)!.r = 1000; // boss đi lại vẫn nằm trong vùng
+    const nextAt = w.slowZones.at(-1)!.poison!.nextAt;
+    wait(w, 9000);
+    expect(w.slowZones.at(-1)!.poison!.nextAt).toBeGreaterThan(nextAt + every); // vùng đã qua ≥ 2 nhịp
+    expect(b.poisonStacks).toBe(max);
+    expect(b.poisonUntil).toBe(until);
   });
   it('vùng: chưa chạm trần thì lớp mới vẫn làm mới hạn', () => {
     const { w, e } = setup();

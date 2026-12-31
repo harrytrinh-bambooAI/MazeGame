@@ -4,6 +4,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Sửa: Giày gió nay dùng được trong mê cung (Balo → Vật phẩm dùng → Dùng): chạy nhanh hơn 15 % trong 20 giây; đang không nhanh thêm được thì không mất giày (K-251231-746).
+- Sửa: ô chiêu phụ không còn trống hình sau khi xoay máy lúc đang nạp; bật giảm chuyển động thì bong bóng nổ đứng yên; quái đã hạ không còn gửi dấu 💤 qua mạng (K-251231-744).
+- Dược Sĩ (thử nghiệm): Vạc Độc luôn đủ 12 nhịp độc dù tung lúc nào, không còn lúc thiếu một nhịp (K-251231-744).
 - Sửa (chơi chung qua mạng): máy khách nhặt 👟 tăng tốc không còn bị trượt người khi thả cần (K-251231-727).
 - Dược Sĩ chưa mở: quái chậm vì đứng trong Bong Bóng Ngủ Gật (Vạc Thuốc) hay Vạc Bong Bóng Lớn nay cũng hiện 💤, ra khỏi vùng thì tắt (S97-16).
 - Dược Sĩ, Sát Thủ: tới mốc cốt truyện nay được tặng vũ khí Dẫn Lối như các nghề khác.
