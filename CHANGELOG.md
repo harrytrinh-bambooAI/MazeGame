@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa (chơi chung qua mạng): bạn (không phải chủ phòng) lên cấp hay đổi đồ, đổi vũ khí giữa màn nay có tác dụng ngay: đầy máu khi lên cấp, sát thương, giáp, chiêu mới, tốc chạy và hình vũ khí đúng, hết trượt người (K-251231-745).
 - Sửa (chơi chung qua mạng): máy khách nhặt 👟 tăng tốc không còn bị trượt người khi thả cần (K-251231-727).
 - Dược Sĩ chưa mở: quái chậm vì đứng trong Bong Bóng Ngủ Gật (Vạc Thuốc) hay Vạc Bong Bóng Lớn nay cũng hiện 💤, ra khỏi vùng thì tắt (S97-16).
 - Dược Sĩ, Sát Thủ: tới mốc cốt truyện nay được tặng vũ khí Dẫn Lối như các nghề khác.
