@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Điện thoại: xem món đồ trong Balo và Lò Rèn thấy đủ mọi dòng chỉ số, không còn bị nút «Mặc vào / Khóa» che; Lò Rèn hiện lại tên món; chữ «Thiếu … vàng» ở Cửa hàng không bị cắt (K-251231-878).
 - Phòng làng đông bé: một bạn rời, các ô trên màn chơi dồn lại thì hình mặt, màu, nghề vẫn đúng bé; hình bạn tải hỏng thì game thử tải lại 2 lần; thú cưng của bạn vào giữa ván đã hiện ra (K-251231-867).
 - Sửa (Sát Thủ): 5 chiêu hệ Gió dùng hình riêng, không còn mượn hình Sét; hình lướt quay theo hướng bé lướt; vòng Lốc Dao và Bão Dao khớp đúng vùng đánh (K-251231-862).
 - Sửa (Sát Thủ): bấm Nhát Sau Lưng khi chưa có quái gần thì hiện «🎯 Lại gần quái hơn»; chiêu này đánh được cả boss; Phân Thân Bóng thấy bóng mờ của bé ở chỗ sắp nổ (K-251231-860).
