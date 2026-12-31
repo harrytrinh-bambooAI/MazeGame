@@ -1,5 +1,5 @@
 # Kế hoạch gameplay kế tiếp: vui hơn cho bé, nhiệm vụ nối nhau + co-op (tổ đội 6 bé), 3 nghề mới, chọn nghề tự do, chiêu Trấn Phái
-Phiên bản: v0.08 · 2026-12-31
+Phiên bản: v0.09 · 2026-12-31
 Thẻ: K-251228-273 · (PO) Mia · Trạng thái: BẢN NHÁP, chờ Ben (Tech Lead) soát rồi ra v1.00; sau đó Harry review. Chưa sửa code, chưa đổi chỉ số game.
 Nguồn (nhánh origin/feat/0.4.3, commit 53a6c5a6, 28/12/2026): `Docs/product/{PLAN,STORY-QUESTS,COOP-PARTY-DIRECTION,PO-DECISIONS}.md`, `Docs/design/{CLASS-SKILL-PROPOSAL v1.02,WEAPON-SKILL-PROPOSAL v1.00,MAP-SELECT-REDESIGN v1.00}.md`, `Docs/platform/{MULTIPLAYER,PARTY-MAP-PLAN}.md`, `src/content/data/classKit.json`, `src/domain/character/character.ts`, `Design/03-ban-do/*`, `Design/_kit/DECISIONS.md`, `Docs/PROGRESS.md` (0.7.0), `.claude/DECISIONS.md`. Hai tài liệu cùng ngày, mới nhất, đã dùng: `Docs/design/MAP-SKIN-OPTIONS.md` v1.00 (Heather, nhánh `plan/gameplay-next-mapskin`, commit 962b81dd) và `Docs/tech/GAMEPLAY-NEXT-TECH.md` v1.00 (Ben, nhánh `plan/gameplay-next-tech`, commit 34187946). Chưa chạy test (chỉ tài liệu).
 Công sức: **agent-ngày của Ben** (46–60 tổng, 0 mục đụng golden); mốc S/M/L của PO chỉ để xếp hạng ý tưởng. Số **[tạm]** chờ playtest. Tên chiêu/nghề/hệ là tên tạm. Lời thoại truyện giữ nguyên lời kịch bản: nhiệm vụ mới chỉ ghi khung, thoại do người viết truyện cung cấp (T.B.D).
@@ -208,7 +208,7 @@ Cột "Dạng theo vũ khí" = chiêu chạy hơi khác theo vũ khí đang cầ
 | 50 | Y dược | Mưa Thuốc Thần · 🧪🌧 | mưa bình thuốc buff đội 5 s | 46 · 20 s | Thuốc Kích Thuốc | a/b/c |
 
 ### 0B.3 Chiêu hệ mới cho NGHỀ CŨ dùng (học chéo)
-Mỗi hệ mới có **2 chiêu học chéo** (mốc 30 và 50) để Hộ vệ / Pháp sư / Xạ thủ dùng, ví dụ Pháp sư học chiêu Độc. Mở bằng **nhiệm vụ Thử Luyện của hệ đó** hoặc sách hệ (không mua tiền, không may rủi). Người Gọi Thú 0.9.9 không kèm học chéo; cả 8 chiêu để backlog, chưa xếp bản (PD-739). Luật [tạm]: **tối đa 1 chiêu học chéo trong 3 ô** (giữ nét riêng của nghề); chiêu học chéo thuộc cỗ máy của Lối **cùng tên** nhưng bản nhẹ; Ben xác nhận schema kho chiêu cho "dòng ngoại".
+Mỗi hệ mới có **2 chiêu học chéo** (mốc 30 và 50) để Hộ vệ / Pháp sư / Xạ thủ dùng, ví dụ Pháp sư học chiêu Độc. Mở bằng **nhiệm vụ Thử Luyện của hệ đó** hoặc sách hệ (không mua tiền, không may rủi). Người Gọi Thú 0.9.9 không kèm học chéo; cả 8 chiêu làm ở 1.0.1 (PD-748). Luật [tạm]: **tối đa 1 chiêu học chéo trong 3 ô** (giữ nét riêng của nghề); chiêu học chéo thuộc cỗ máy của Lối **cùng tên** nhưng bản nhẹ; Ben xác nhận schema kho chiêu cho "dòng ngoại".
 | Hệ | Mốc | Chiêu · icon | Hiệu ứng (nghề cũ học được) | 💧 · ⏱ | Cỗ máy |
 |---|---|---|---|---|---|
 | Độc dược | 30 | Bong Bóng Độc · 🧪🫧 | vùng bong bóng chậm + 💤 (Pháp sư/Xạ thủ/Hộ vệ) | 22 · 8 s | Độc Lan |
@@ -561,6 +561,19 @@ Hiện tại **0.8.1** (28/12). **Theo thứ tự và agent-ngày của Ben** (4
 | Sau 1.0 | N3 Cơ Thủ + H2 Cơ Khí, Boss chia vai mọi vùng, Căn Nhà Đom Đóm, Chế độ Cùng Gia Đình, skin còn lại | — | — | — | — |
 Vì sao thứ tự này (PO đồng ý với Ben): 0.9.0 chỉ đụng lớp vẽ/domain, ra sản phẩm nhìn thấy ngay; Trấn Phái trước đổi nghề để điểm lưu theo nghề từ đầu; co-op đụng sim nhưng nhỏ và có cờ; 2 nghề + hệ nặng nhất, phụ thuộc vẽ nên để sau khi khung (cây, chọn nhân vật) ổn. Khác bản nháp trước của PO: "chọn tự do" lùi từ đầu xuống 0.9.3 vì cần cây lưu theo nghề trước.
 
+### 7.1 Lộ trình hiện hành từ 2026-12-31 (thay cột «Đợt» của bảng trên; PD-747..754, rà ở `PLAN-GAP-10.md`)
+| Bản | Gồm |
+|---|---|
+| 0.9.8 | bản đồ to + cẩm nang, màn chào, T4 / Giáp |
+| 0.9.9 | Người Gọi Thú |
+| 1.0.0 | đổi nghề, Tủ đồ nghề, Phòng Thử Chiêu; mở 3 nghề; bật `coop`, `party6`, hệ; ván đội 4–6; cân bằng |
+| 1.0.1 | Chọn chế độ; Xe Mỏ, Huy hiệu vai, Thử Đội co-op; học chéo; Phản Ứng Hệ |
+| 1.0.2 | Giữ Cổng, Giữ Đèn; nhiệm vụ đội Đầm / Thành Cổ / Lâu Đài; vai đội ở sảnh |
+| 1.0.3 | Pet đi nhặt, Truyện tranh; DR-06, 07, 09..13 · sau bản này mới deploy |
+| 1.1 (sau 1.03) | Lối 3 nghề mới, thú pha 2, Môn Phái, Thẻ Map, DR-14, 15; ý mới đợt 1 |
+| 1.2 – 1.3 | Đá Ghép; ý mới còn lại |
+| 1.4 | Cơ Thủ + Cơ Khí, Boss chia vai, Căn Nhà Đom Đóm, Cùng Gia Đình |
+
 ## 8. Kiểm tra luật an toàn trẻ em
 | Luật | Đạt? | Chỗ áp dụng |
 |---|---|---|
@@ -591,6 +604,7 @@ PD-504 Trấn Phái theo luật Harry: 8 điểm là tổng TIÊU, cây ≈ 16 n
 **0.9.2 áp EST-092 (B-K-251229-347, `Docs/product/PO-DECISIONS.md` PD-536..PD-540, TẠM):** PD-536 Hội Đom Đóm + Huy hiệu vai → 0.9.3 · PD-537 Lối 2 cùng tag 0.9.2, `TALENT_LIVE` không tắt · PD-538 tổ 6 vào map đường A `lock.party` (sửa PD-530) · PD-539 một Lối mỗi ghế · PD-540 0.9.2a không đổi `PROTOCOL_VERSION`.
 
 ## Lịch sử
+- v0.09 · 2026-12-31 · Mia (K-251231-798): thêm §7.1 lộ trình hiện hành; học chéo 1.0.1 (PD-747..754)
 - v0.08 · 2026-12-31 · Mia (K-251231-795): Người Gọi Thú theo PD-739..746 (3 vũ khí ở 3.4; cây 16 nút thay 5 hướng; thú của chiêu ở lại đủ giây; không học chéo, không nội tại ở 0.9.9). Số bản 0.9.6 của Gọi Thú trong tệp này nay là 0.9.9 (PD-721), cờ `?cls4` (PD-729)
 - v0.07 · 2026-12-29 · Mia (B-K-251229-347): §7 hàng 0.9.2a (Lối 2 cùng tag, không đổi PROTOCOL_VERSION, ước 9,25–13,5 theo Ben), 0.9.2b (còn tổ 6 + HUD + mời + đổi đồ, vào map đường A, 7–9,25), 0.9.3 (+ Hội Đom Đóm, Huy hiệu vai, Thử Đội co-op dời từ 0.9.2b); ghi chú PD-536..540; Sét Nhảy "mạnh thêm" → "yếu dần" (khớp game, B-340).
 - v0.06 · 2026-12-29 · Mia (B-K-251229-337): §7 tách 0.9.2 thành 0.9.2a (Lối + nợ 0.9.1) và 0.9.2b (Đội), ghi thứ tự ưu tiên; 0.9.1 ghi `TALENT_LIVE` bật, T4 khoá riêng (PD-516 sửa PD-500); +ghi chú PD-516..525.

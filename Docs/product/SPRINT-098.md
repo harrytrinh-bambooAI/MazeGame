@@ -1,5 +1,5 @@
 # SPRINT-098 · Phạm vi 0.9.8 (bản đồ phóng to, màn chào, bật T4 / Giáp, lỗi còn lại) và 0.9.9 (Người Gọi Thú)
-Phiên bản: v1.00 · 2026-12-31 · Mia (PO-1) · thẻ K-251231-785
+Phiên bản: v1.01 · 2026-12-31 · Mia (PO-1) · thẻ K-251231-785
 Nguồn (đọc 31/12, `origin/docs/us-093` @705ba0c8): `SPRINT-097.md` v1.05 (mẫu); `PO-DECISIONS.md` v1.88; `US-098-BAN-DO-LON.md` v1.00; `MAP-GUIDE-TEXT.md`; `Docs/design/MAP-FULL-098.md` v1.01, `SPLASH-098.md` v1.00, `T4-LAYOUT-098.md`; `GAMEPLAY-NEXT-PLAN.md` §3, §5, §7; `GAMEPLAY-NEXT-TECH.md`; `NGUONG-DO-NGHE-AN.md`; `.claude/queue.md` thẻ REL-0.9.8 và `.claude/DECISIONS.md` (tới 31/12 22:21).
 Tất cả là chốt TẠM. Không thêm tính năng: chỉ xếp việc Harry đã giao, việc trong PLAN và lỗi đã ghi thẻ. Cỡ và agent-ngày chỉ lấy từ Ben, chưa có thì ghi "chờ Ben".
 
@@ -8,7 +8,7 @@ Tất cả là chốt TẠM. Không thêm tính năng: chỉ xếp việc Harry 
 |---|---|---|
 | **0.9.8** | Bản đồ phóng to (làm đầu tiên) · màn chào · bật T4 và Giáp Cỗ Máy · lỗi còn lại | H-55 (bản đồ), H-56 (màn chào) |
 | **0.9.9** | Người Gọi Thú (nghề thứ sáu) | H-56 (hình Gọi Thú) |
-| 1.0.0 | Ván đội 4–6; mở ba nghề ẩn cho mọi bé (PD-730) | H-51 (Sát Thủ) |
+| 1.0.0 | **Đổi nghề, Tủ đồ nghề, Phòng Thử Chiêu (PD-747)**; mở ba nghề ẩn (PD-730); bật `coop`, `party6`, hệ; ván đội 4–6. Các bản 1.0.1–1.0.3: `GAMEPLAY-NEXT-PLAN.md` §7.1 | H-51 (Sát Thủ) |
 
 Vì sao tách: Gọi Thú là một nghề trọn (US, kỹ thuật, số, hình, icon, hiệu ứng, cây, co-op, TC, đo), cỡ ngang cả 0.9.7, và Ben coi thú triệu hồi là phần nặng nhất. Gộp chung thì bản đồ phóng to và T4 phải chờ, bản soát và bản quay lui quá lớn. Đã dừng deploy nên tách không làm bé thấy gì chậm hơn. Không cắt việc nào. Thẻ đặc tả và thiết kế Gọi Thú (mục 3, Pha A) chạy song song ngay trong lúc làm 0.9.8.
 
@@ -91,4 +91,5 @@ Harry 31/12: **chỉ deploy sau khi xong 1.0.3.** Live đứng ở 0.9.6. Thứ 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2026-12-31 | Dòng 1.0.0 thêm đổi nghề; trỏ lộ trình §7.1 (PD-747..754) | Mia (PO-1), K-251231-798 |
 | v1.00 | 2026-12-31 | Tạo: phạm vi 0.9.8 / 0.9.9, thứ tự thẻ, cổng deploy 1.0.3; PD-721..732 | Mia (PO-1), K-251231-785 |
