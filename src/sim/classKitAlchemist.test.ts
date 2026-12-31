@@ -107,13 +107,13 @@ describe('S97-15 · dữ liệu 10 chiêu + 30 ô (AC-097-7-1, 7-2, 5-5)', () =>
       expect(p['healPct'] ?? 0, id).toBe(0);
     }
   });
-  it('spreadDeg: chùm Độc và đòn thường Ống Phun ≤ 3°, chỉ bong bóng giữa mang độc; chùm buff nửa góc 30° [TẠM]', () => {
+  it('spreadDeg: chùm Độc và đòn thường Ống Phun ≤ 3°, chỉ bong bóng giữa mang độc; chùm buff `spreadDeg` 60 = góc TOÀN PHẦN (nửa góc 30°) [TẠM]', () => {
     for (const k of ['doc_10', 'doc_20', 'doc_30', 'doc_50']) {
       const p = get(idOf(k, 2)).params;
       expect([p['count'], p['spreadDeg'], p['poisonMiddleOnly']], k).toEqual([5, 3, 1]);
     }
     expect(content.combat.ranged.bubbler!.spreadDeg!).toBeLessThanOrEqual(3);
-    for (const k of ['yduoc_10', 'yduoc_20', 'yduoc_30', 'yduoc_40']) expect(get(idOf(k, 2)).params, k).toMatchObject({ pick: 'cone', spreadDeg: 30 });
+    for (const k of ['yduoc_10', 'yduoc_20', 'yduoc_30', 'yduoc_40']) expect(get(idOf(k, 2)).params, k).toMatchObject({ pick: 'cone', spreadDeg: 60 });
   });
   it('sát thương tổng một mục tiêu khớp bảng: trực tiếp + lớp × 0,1 × nhịp (+ nổ cho combo)', () => {
     const poison = (id: string) => n(id, 'poisonStacks') * 0.1 * (n(id, 'poisonMs') / 500);
