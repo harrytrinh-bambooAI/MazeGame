@@ -205,6 +205,25 @@ describe('S97-18 ab / pz qua ảnh co-op', () => {
     expect(promoteMirror(nm, frame, [], 'promote').enemies[0]!.slowUntil).toBe(0);
   });
 
+  // K-251231-744 U6b: 💤 phải đến từ ảnh thật của chủ phòng cũ rồi mới đổi chủ.
+  it('đổi chủ phòng: quái đang 💤 theo ảnh của chủ cũ thì hết 💤 ở chủ mới', () => {
+    const host = buildWorld(SC, 3);
+    const mirror = buildWorld(SC, 3);
+    mirror.viewSeat = 1;
+    const nm = new NetMirror(mirror);
+    let frame = mergeSnap(emptyFrame(), wire(host.netFull()) as never);
+    host.netSnapshot();
+    host.netTap = true;
+    const e = host.enemies[0]!;
+    e.slowUntil = host.time + 6000;
+    frame = mergeSnap(frame, wire(host.netSnapshot()) as never);
+    nm.apply(frame, null, 0, frame.t);
+    expect(mirror.enemies[0]!.slowUntil).toBeGreaterThan(frame.t);
+    const w = promoteMirror(nm, frame, [], 'promote');
+    expect(w.enemies[0]!.slowUntil).toBe(0);
+    expect(w.drowsyUntil(w.enemies[0]!)).toBe(0);
+  });
+
   it('ván không Dược Sĩ: ảnh đầy đủ + delta giống hệt từng byte bản trước khi thêm su', () => {
     const host = buildWorld(SC, 3);
     host.netTap = true;

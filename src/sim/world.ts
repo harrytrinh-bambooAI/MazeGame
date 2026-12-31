@@ -2008,7 +2008,7 @@ export class World {
     for (const z of this.slowZones) {
       if (!z.poison || z.until <= now) continue;
       any = true;
-      while (z.poison.nextAt <= now && z.poison.nextAt <= z.until) {
+      while (z.poison.nextAt <= now + TIME_EPS && z.poison.nextAt <= z.until + TIME_EPS) {
         z.poison.nextAt += z.poison.every;
         for (const e of this.enemies) {
           if (!e.alive || !e.targetable || Math.hypot(e.pos.x - z.x, e.pos.y - z.y) > z.r + e.radius || !this.grid.lineOfSight(z.x, z.y, e.pos.x, e.pos.y)) continue;
