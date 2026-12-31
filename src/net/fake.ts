@@ -156,7 +156,8 @@ export class FakeNetwork {
   }
 
   private pickHost(r: FRoom): boolean {
-    const next = [...r.members.values()].filter((x) => x.sock && !r.declined?.has(x.seat)).sort((a, b) => a.seat - b.seat)[0];
+    const waits = (x: { seat: number }) => (r.locked && r.party && !r.party.has(x.seat) ? 1 : 0); // K-876, như core.mjs
+    const next = [...r.members.values()].filter((x) => x.sock && !r.declined?.has(x.seat)).sort((a, b) => waits(a) - waits(b) || a.seat - b.seat)[0];
     if (!next) {
       this.bcast(r, { t: 'hostLeft' });
       this.bcast(r, { t: 'closed', why: 'host' });
