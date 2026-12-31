@@ -1,5 +1,5 @@
 # BALANCE-NEW-CLASSES · Cấp 1–9 của nghề mới, số Dược Sĩ, đồ «hợp nghề»
-Phiên bản: v1.01 · 2026-12-31 · (BA) Kane (BA-2) · thẻ K-251231-814, K-251231-823
+Phiên bản: v1.02 · 2027-01-01 · (BA) Kane (BA-2) · thẻ K-251231-814, K-251231-823, K-251231-871
 
 **Đây là đề xuất. Mia (PO) quyết.** Không sửa `src/`, US hay PD. Mọi số mới đều là **[TẠM]**, chưa chạy ván đo nào.
 
@@ -195,6 +195,101 @@ git grep -niE "gacha|capsule|máy quay|quay thưởng" $R -- src ':!*.test.ts'
 ```
 Thêm: đếm mẫu theo nghề / ô / cấp bằng script đọc `items.json`, `classes.json`, `recipes.json`, `story.json`, `classKit.json`.
 
+## 8. Số bước 2 sau lần đo K-815 (K-251231-871)
+Đề xuất để Mia chốt. Mọi số mới **[TẠM]**, ước bằng công thức, **chưa chạy ván nào ở thẻ này** (máy đang tải trên 90). Không đổi 3 nghề cũ, luật chơi hay chiêu.
+
+Nguồn: `origin/docs/tc-093` @37fa3c3c `Docs/qa/K815-BALANCE.md` + `k815/sim-runs.jsonl`, `k815/harness.ts.txt`, `k776/sim-runs.jsonl`, `K634-SAT-THU-RERUN.md`; `combat.json` và `world.ts` trên `origin/rc/0.9.8`.
+
+### 8.1 Bảng số cũ → mới
+| Khoá `combat.json` | Cũ → mới | Ghi chú |
+|---|---|---|
+| `cauldron.range` | 128 → **160** (2 ô → 2,5 ô) | sửa gốc: phải áp sát lại |
+| `cauldron.damageMul` | 1,55 → **1,70** | bước 2 đã nhận ở PD-778 |
+| `dagger.damageMul` | 0,70 → **0,60** | giữ 3 nhát |
+| `ranged.shuriken.damageMul` | 0,70 → **0,52** | giữ 2 phi tiêu, nảy 1 |
+| `claw.damageMul` | 1,50 → **1,20** | giữ cào vùng |
+
+Giữ nguyên nét Sát Thủ: chạy 225, chí mạng, `backstabMul` 2,5, nhịp đánh, chiêu. Giữ Bình Ném, Ống Phun.
+
+### 8.2 Vạc: nguyên nhân (từ số K-815, trung vị s1–s3)
+| Vùng | Thời gian đang vung đòn: Vạc / Bình (s) | Thời gian không vung: Vạc / Bình (s) |
+|---|---|---|
+| Mỏ | 59 / 50 | **186 / 153** (+33) |
+| Đầm | 85 / 86 | **248 / 181** (+67) |
+| Rừng · Thành · Nhật Nguyệt | 42 / 39 · 70 / 88 · 140 / 126 | 80 / 75 · 361 / 358 · 375 / 352 |
+
+(Đang vung = số đòn × nhịp; hai cột lấy trung vị riêng.)
+- Phần chậm ở Mỏ, Đầm nằm ở **lúc không đánh**, không ở lúc đánh. Không thiếu mana.
+- Cơ chế khớp với số (đọc mã): mỗi cú Vạc đẩy mọi quái quanh mình 420 × 0,14 s ≈ 59 px (gần 1 ô), trong khi tầm chỉ 128 px; quái ra khỏi tầm, bé phải đi theo với tốc độ 45 % nếu đang vung.
+- Một phần có thể do công cụ đo: bot bấm đánh khi quái cách ≤ 3 ô, xa hơn tầm Vạc (khoảng 2,2 ô), nên vung hụt và đi chậm.
+- Đánh dư máu có thật nhưng nhỏ hơn: tổng sát thương cùng bản đồ cao hơn Bình 6–22 %. Vì vậy chỉ tăng sát thương thì lợi ít.
+- Chưa kiểm bằng chạy thử: tỉ lệ vung hụt.
+
+**Vì sao chọn tầm, không chọn giảm đẩy lùi:** giảm `knockback` cho quái đứng sát bé hơn, dễ bị hạ hơn (N2). Tầm 160 vẫn là đánh gần (Bình 6 ô, Ống 4 ô) và giữ cảm giác «húc văng» của Vạc. 160 thay vì 150 vì 100 px + 59 px đẩy ≈ 160.
+
+### 8.3 Cách gộp N3: chọn «trung vị tỉ lệ theo vùng» (cách C)
+- **Cách tính:** mỗi vùng lấy trung vị thời gian của vũ khí ÷ trung vị đối chứng **cùng vùng**; vũ khí = trung vị 5 tỉ lệ; cả nghề = trung vị 15 tỉ lệ.
+- **Lý do:** PD-661 định «ô đo = vùng × vũ khí», 5 vùng, và đã chuyển N5 sang theo ô. Gộp mọi lượt (cách K776) thì trung vị là đúng một ván ở Đầm hoặc Mỏ, đổi chỗ một ván là đổi kết luận. Bỏ Rừng thì trái PD-661.
+- **Không phải chọn để Vạc đạt:** số hiện tại Vạc vẫn không đạt theo cả A (+44 %) lẫn C (+41 %). Chỉ cách bỏ Rừng cho đạt (+11 %).
+- **Nhưng cách C có lợi cho Sát Thủ:** xem 8.5. Đổi thước là quyền PO (PD-661 §6), câu Q-BA-5.
+
+| Số hiện tại (K-815, K634) | A: gộp mọi lượt | B: bỏ Rừng | C: theo vùng |
+|---|---|---|---|
+| Vạc | +44 | +11 | +41 |
+| Bình · Ống · cả Dược Sĩ | +15 · +24 · +24 | +21 · +23 · +20 | +11 · +19 · +20 |
+| Dao · Phi Tiêu · Vuốt · cả Sát Thủ | +14 · −20 · +18 · +14 | — | −9 · −19 · 0 · −9 |
+
+### 8.4 Công thức ước
+- Chung: `x` = `damageMul` mới ÷ cũ; `b` = phần đòn thường của lượt; `m = b·x + (1 − b)`; dps mới = dps × `m`; thời gian mới = thời gian ÷ `m^k`, `k` = 0,4..0,8 [TẠM].
+- Vạc thêm tầm: với từng cặp ván cùng vùng, cùng seed, `dư = max(0, không-vung Vạc − không-vung Bình)`; thời gian mới = (thời gian − `f`·dư) ÷ `m^k`. `f` = phần khoảng cách được bù, 0,3..0,7, giữa 0,5 **[TẠM, đoán theo hình học, độ tin thấp]**.
+- Sát Thủ: 36 lượt K634 (Mỏ, Đầm, Thành, Nhật Nguyệt, bản 0.9.6) + 9 lượt Rừng s1–s3 của K-815. Đối chứng: 222 s, dps Pháp sư 114. Giả định đòn thường Sát Thủ từ 0.9.6 tới nay không đổi (số trong `combat.json` đúng bộ K634 đo).
+
+### 8.5 Ước sau đổi
+| Nhóm | Thời gian so đối chứng, C (khoảng) | Theo A | dps % Pháp sư |
+|---|---|---|---|
+| Vạc | **+18** (+13..+24) | +23 (+18..+29) | 90 (ô cao nhất 99) |
+| Cả Dược Sĩ (Bình, Ống không đổi) | +18 (+13..+19) | +23 (+18..+24) | 84 |
+| Dao | −3..+3 | +21..+28 | 98 |
+| Phi Tiêu | −10..+1 | −10..+1 | 93 |
+| Vuốt | +8..+19 | **+29..+39** | 99 |
+| Cả Sát Thủ | −3..+6 | +21..+28 | 98 |
+
+Rừng cấp 5 (Sát Thủ, so 72 s): Dao 75 s, Phi Tiêu 71 s, Vuốt 77 s; dps 87 · 97 · 87 % Pháp sư (hiện 98 · 116 · 98).
+
+| Ngưỡng | Dược Sĩ | Sát Thủ |
+|---|---|---|
+| N1 không kẹt | Đạt (tầm xa hơn, không kém đi) | Đạt (ước) |
+| N2 hạ ≤ 6 | Đạt (đang cao nhất 5, ở Vạc) | Đạt ở Rừng; 4 vùng kia TBD |
+| N3 ±25 % | Đạt theo C; theo A đạt sát, xấu nhất +29 | Đạt theo C; **theo A Dao sát biên, Vuốt không đạt** |
+| N4 và lời Harry ≤ 100 % Pháp sư, sàn 60 % | Đạt (ô Vạc Thành 99, sát) | Đạt ở trung vị (Vuốt 99, sát) |
+| Chiêu + độc ≤ 70 % | Đạt | Đạt (Rừng Vuốt khoảng 50 %) |
+| N5 trung vị hạ theo ô | Đạt | Đạt (ước); 0 lần hạ chỉ giữ được lời ở Rừng, nơi đã đo |
+
+**Theo A thì Vuốt không thể vừa ≤ 100 % vừa trong ±25 % chỉ bằng sát thương:** `damageMul` 1,35 cho +28 % mà dps vẫn 111 %.
+
+### 8.6 Đo lại vòng 2 (sau khi dev áp số)
+| Nhóm | Ô | Seed | Lượt |
+|---|---|---|---|
+| Vạc | 5 vùng | s1–s3 | 15 |
+| Sát Thủ | 5 vùng × 3 vũ khí | s1–s3 | 45 |
+| Sát Thủ Rừng thêm (giữ cỡ mẫu PD-780) | 3 vũ khí | s4–s6 | 9 |
+| Kiểm trôi mã | Bình, Ống: Mỏ s1; Pháp sư Rừng s1; Xạ thủ Đầm s1 | | 4 |
+| **Tổng** | | | **73** |
+
+- Bình, Ống và đối chứng dùng lại số K-815 / K776 nếu 4 lượt kiểm trôi trùng khít.
+- Thêm s4–s6 cho ô nào vượt ngưỡng «mỗi lượt» đúng 1 lần (PD-661).
+- Harness `k815` (chọn ô bằng `TI_CELLS`): **đổi `OUT`**, nếu không nó đọc lại kết quả cũ. Một luồng, chạy khi máy tải < 40.
+- Báo cáo ghi cả cách A và C; mỗi vũ khí đã đổi thêm 1 ô Chromium, chưa chạy được thì ghi TBD.
+- Vạc còn vượt: ghi tỉ lệ đòn vung hụt trước khi đề xuất tiếp. Ô Vạc nào dps > 100 % Pháp sư cả ở trung vị vũ khí thì trả `damageMul` về 1,55, giữ tầm 160.
+
+### 8.7 Câu cho Mia
+| # | Câu | Mặc định đề xuất | Nếu không |
+|---|---|---|---|
+| Q-BA-3 | Vạc: `range` 160 **cùng lúc** `damageMul` 1,70 (thay thứ tự của PD-778: sát thương trước, tầm 150 sau)? | **Có** | Chỉ 1,70: ước C +33 %, vẫn không đạt |
+| Q-BA-4 | Sát Thủ: Dao 0,60, Phi Tiêu 0,52, Vuốt 1,20? Harry chơi thử rồi chỉnh thì số Harry thắng (PD-731) | **Có** | Phi Tiêu vẫn khoảng 116 % Pháp sư ở Rừng |
+| Q-BA-5 | N3 gộp theo vùng (cách C) thay cách gộp mọi lượt? | **Có**, áp cho mọi lần đo từ vòng 2 | Giữ A: Vuốt không đạt ±25 %; đề xuất ưu tiên lời Harry (≤ 100 %) và ghi lý do Vuốt chậm |
+
 ## Lịch sử
+- v1.02 · 2027-01-01 · thêm mục 8: số bước 2 cho Vạc và Sát Thủ sau K-815, chọn cách gộp N3, kế hoạch đo vòng 2 (K-251231-871) · (BA) Kane
 - v1.01 · 2026-12-31 · thêm mục 7: rà chỗ trao món «hợp nghề» cho nghề mới (K-251231-823) · (BA) Kane
 - v1.00 · 2026-12-31 · tạo: khoảng trống cấp 3–9, chiêu nhập môn cho 3 nghề mới, số Dược Sĩ, kiểm Sát Thủ, cách đo lại · (BA) Kane
