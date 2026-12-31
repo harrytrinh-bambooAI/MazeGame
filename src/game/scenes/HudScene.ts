@@ -1830,7 +1830,7 @@ export class HudScene extends Phaser.Scene {
         });
       }
     }
-    this.hpText.setText(h.gearShield > 0 ? `${Math.ceil(h.hp)} / ${h.maxHp} (+${Math.ceil(h.gearShield)})` : `${Math.ceil(h.hp)} / ${h.maxHp}`);
+    this.hpText.setText(h.gearShield > 0 && h.gearShieldUntil > w.time ? `${Math.ceil(h.hp)} / ${h.maxHp} (+${Math.ceil(h.gearShield)})` : `${Math.ceil(h.hp)} / ${h.maxHp}`);
     this.goldText.setText((c?.gold ?? 0).toLocaleString('vi-VN'));
     this.keyText.setText(`× ${teamBag(w).keys}`); // kho đội: chìa của cả đội (n=1 = chìa của bé)
     this.updateSkillSlots();

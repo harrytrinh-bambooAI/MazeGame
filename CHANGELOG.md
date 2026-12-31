@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa: Khiên bong bóng nay dùng được trong mê cung (Balo → Vật phẩm dùng → Dùng): đỡ đòn bằng 30 % máu tối đa trong 15 giây; đang có khiên lớn hơn thì không mất món. Số khiên hết hạn không còn đứng lại trên thanh máu (K-251231-753).
 - Sửa: bảng giải thích chiêu phụ Vạc Độc, Vùng Hồi, Màn Đêm không còn khuyên "đặt vùng chậm" (K-251231-744).
 - Sửa: Giày gió nay dùng được trong mê cung (Balo → Vật phẩm dùng → Dùng): chạy nhanh hơn 15 % trong 20 giây; đang không nhanh thêm được thì không mất giày (K-251231-746).
 - Bản 3D thử nghiệm: Dược Sĩ mặc giáp than chì viền hồng neon như bản 2D, không còn trắng xám (K-251231-732).

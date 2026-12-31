@@ -187,7 +187,9 @@ export class HostLink implements LinkCommon {
     } else if (d.k === 'helpUse') {
       r.help = d.t === undefined ? {} : { target: d.t };
     } else if (d.k === 'potion') {
-      if (d.m === 2) this.world?.heroes[r.seat] && this.world.useBoots(this.world.heroes[r.seat]!, this.info.profiles[r.seat]?.cls ?? '');
+      const h = this.world?.heroes[r.seat];
+      if (d.m === 2) h && this.world!.useBoots(h, this.info.profiles[r.seat]?.cls ?? '');
+      else if (d.m === 3) h && this.world!.useShield(h);
       else this.drink(r.seat, d.m === 1);
     } else if (d.k === 'need') {
       this.sendFull(r.lobbySeat);
@@ -770,6 +772,11 @@ export class ClientLink implements LinkCommon {
   /** K-746: đã trừ Giày Gió của mình → báo host tăng tốc (khách biết qua ảnh `wb`). */
   useBoots() {
     this.session.sendApp({ k: 'potion', m: 2 }, this.info.party[this.hostSeatIndex()] ?? 0);
+  }
+
+  /** K-753: đã trừ Khiên bong bóng của mình → báo host đặt khiên (khách biết qua ảnh `gs`/`gu`). */
+  useShield() {
+    this.session.sendApp({ k: 'potion', m: 3 }, this.info.party[this.hostSeatIndex()] ?? 0);
   }
 
   /** Nút Giúp: host kiểm; kết quả tới bằng sự kiện helpOk/helpNo. */

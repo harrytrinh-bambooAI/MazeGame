@@ -2318,7 +2318,7 @@ export class World {
     }
     h.castUndo = null;
     // Chịu đòn thật → bật khiên định kỳ (nếu đã hồi), giữ combat.gear.shieldMs.
-    if (h.hp > 0 && h.gearShieldPct > 0 && now >= h.gearShieldReadyAt) {
+    if (h.hp > 0 && h.gearShieldPct > 0 && now >= h.gearShieldReadyAt && !(h.gearShield > 0 && now < h.itemShieldUntil)) {
       h.gearShield = Math.max(1, Math.round(h.maxHp * h.gearShieldPct));
       h.gearShieldUntil = now + this.content.combat.gear.shieldMs;
       h.gearShieldReadyAt = now + h.gearShieldCdMs;
@@ -2647,6 +2647,22 @@ export class World {
     const cap = base * this.content.progression.speedMaxMultiplier;
     if (h.bootsSpeed(e.amount, cap) <= h.speed * (1 + h.buffAmt('speed', this.time))) return false;
     if (!check) h.boots = { amt: e.amount, until: this.time + e.durationMs, cap };
+    return true;
+  }
+
+  /**
+   * K-753 Khiên bong bóng (`bubble_shield` ở consumables.json): khiên `amount` × máu tối đa trong `durationMs`, thay khiên đang có.
+   * `check` = chỉ hỏi. false = ngã / đang có khiên lớn hơn → đừng trừ món.
+   */
+  useShield(h: Hero, check = false): boolean {
+    const e = this.content.consumables.get('bubble_shield')?.effect as { amount: number; durationMs: number } | undefined;
+    if (!e || h.state === 'down' || h.removed) return false;
+    const amt = Math.max(1, Math.round(h.maxHp * e.amount));
+    if (h.gearShield > amt && this.time < h.gearShieldUntil) return false;
+    if (!check) {
+      h.gearShield = amt;
+      h.gearShieldUntil = h.itemShieldUntil = this.time + e.durationMs;
+    }
     return true;
   }
 

@@ -1039,14 +1039,14 @@ export class App {
   /** Vật phẩm dùng được ngay trong balo khi đang ở mê cung (hiệu ứng mê cung: đèn lồng). Bình máu dùng nút 🧪 riêng. */
   canUseInMaze(consumableId: string): boolean {
     const type = (this.content.consumables.get(consumableId)?.effect as { type?: string } | undefined)?.type;
-    return type === 'vision' || type === 'speed';
+    return type === 'vision' || type === 'speed' || type === 'shield';
   }
 
   /** US-VIS-05: dùng vật phẩm có hiệu ứng mê cung từ balo — trừ 1 món rồi báo MazeScene áp hiệu ứng. */
   async useInMaze(consumableId: string): Promise<boolean> {
     const type = (this.content.consumables.get(consumableId)?.effect as { type?: string } | undefined)?.type;
-    if (type === 'speed' && !this.speedProbe?.()) {
-      this.toast('👟 Chưa nhanh thêm được, để dành nhé.', 'info');
+    if ((type === 'speed' || type === 'shield') && !this.useProbe?.(type)) {
+      this.toast(type === 'speed' ? '👟 Chưa nhanh thêm được, để dành nhé.' : '🛡️ Chưa cần thêm khiên, để dành nhé.', 'info');
       return false;
     }
     const r = await this.cmd<{ effect: AppEvents['consumableUsed']['effect']; left: number }>('inventory.useConsumable', { consumableId });
@@ -1077,8 +1077,8 @@ export class App {
   /** Nhắc nhiệm vụ bằng giọng (VOICE-NUDGE-01, chỉ máy mình): bộ đếm thuần ở voiceNudge.ts; màn chơi gắn `nudgeProbe` cho mục tiêu hiện tại. */
   readonly nudge = new VoiceNudge(voiceNudgeData as NudgeData);
   nudgeProbe: (() => NudgeSnap | null) | null = null;
-  /** K-746: màn chơi trả lời "Giày Gió dùng lúc này có nhanh thêm không" (hỏi TRƯỚC khi trừ món). null = không màn nào áp được. */
-  speedProbe: (() => boolean) | null = null;
+  /** K-746/753: màn chơi trả lời "món này (loại hiệu ứng) dùng lúc này có tác dụng không" (hỏi TRƯỚC khi trừ món). null = không màn nào áp được. */
+  useProbe: ((type: 'speed' | 'shield') => boolean) | null = null;
   /** Một nhịp của bộ nhắc (tách ra để test giả lập thời gian). */
   nudgeTick(dt: number) {
     const st = this.store.get();

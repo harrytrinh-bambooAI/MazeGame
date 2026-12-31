@@ -916,6 +916,17 @@ describe('US-PARTY-19 emote + Thẻ Đội qua PartyContext', () => {
     expect(fast.slide).toBeLessThanOrEqual(6);
   });
 
+  it('K-753: khách dùng Khiên bong bóng → chủ phòng áp, khách thấy qua ảnh', async () => {
+    const r = await rig(true);
+    for (let i = 0; i < 10; i++) await r.tick();
+    r.clients[0]!.useShield();
+    for (let i = 0; i < 30; i++) await r.tick();
+    const host = r.hostWorld.heroes[1]!;
+    expect(host.gearShield).toBe(Math.round(host.maxHp * 0.3));
+    expect(r.mirrors[0]!.heroes[1]!.gearShield).toBe(host.gearShield);
+    expect(r.hostWorld.heroes[0]!.gearShield).toBe(0);
+  });
+
   it('NET-LAG-02 P1-b: đi tới tường rồi dừng với RTT 220 ms: không xuyên tường, dẫn trước host khi đang đi, dừng thì khớp host (không trôi)', async () => {
     const r = await rig(true);
     r.clients[0]!.predictSelf = true;

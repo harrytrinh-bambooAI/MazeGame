@@ -81,6 +81,8 @@ export class Hero {
   gearShield = 0;
   gearShieldUntil = 0;
   gearShieldReadyAt = 0;
+  /** K-753 Khiên bong bóng dùng chung `gearShield`; tới hạn này (còn khiên) thì khiên bộ đồ chưa bật đè lên. 0 = chưa dùng. */
+  itemShieldUntil = 0;
   /** Xuyên (bộ Lữ Khách Gió): đạn đánh thường xuyên thêm 1 quái, sát thương sau xuyên × hệ số này; 0 = không. */
   pierceMul = 0;
   /** Phép hỗ trợ (bộ Tinh Tú): dùng kỹ năng → sao rơi xuống quái gần nhất; hệ số value, hồi chiêu. */
