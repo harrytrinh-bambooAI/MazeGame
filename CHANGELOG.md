@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa (Dược Sĩ thử nghiệm): 5 bong bóng của Ống Phun bay chụm lại (rộng 3° thay vì 12°), đứng trước quái là trúng đủ 5.
 - Nội bộ: thêm kiểm tự động để sảnh luôn chặn bắt đầu khi đội có máy bản cũ không hiểu nghề mới.
 - Sửa (Dược Sĩ thử nghiệm): sát thương nổ và nổ lan của độc nay cũng được tính là hệ Độc dược (nhận thưởng bộ).
 - Sửa (Dược Sĩ thử nghiệm): 4 chiêu Độc dạng Vạc nay nhận thưởng +% của bộ Pháp Chế Bong Bóng khi đánh boss.

@@ -161,7 +161,7 @@
       "damageMul": 0.14,
       "fx": "light_orb",
       "count": 5,
-      "spreadDeg": 3
+      "spreadDeg": 0.75
     },
     "scepter": {
       "windupMs": 333,

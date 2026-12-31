@@ -145,3 +145,37 @@ describe('P6 · đòn nổ và nổ lan của độc giữ hệ Độc dược (
     expect(splash(1.5, false)).toBe(splash(1, false));
   });
 });
+
+describe('D-5 (Helen) · chùm Ống Phun toàn phần ≤ 3° (AC-097-6-5): `spreadDeg` của đạn là góc giữa HAI viên', () => {
+  const SOURCES = ['basic', 'kit_alchemist_doc_10_bubbler', 'kit_alchemist_doc_20_bubbler', 'kit_alchemist_doc_30_bubbler', 'kit_alchemist_doc_50_bubbler'];
+  const volley = (src: string, tiles: number) => {
+    const w = mk();
+    const foe = w.spawnEnemy('moss_wolf', 3, 3);
+    park(w, foe, tiles * 64, 0);
+    Object.defineProperty(foe, 'radius', { value: 15 });
+    w.hero.setFacing(1, 0);
+    if (src === 'basic') w.hero.weapon = 'bubbler';
+    else cast(w, src);
+    let direct = 0;
+    const hit = w.hitEnemy.bind(w);
+    w.hitEnemy = (...a) => {
+      if (a[0] === foe && !a[5]?.dot && !a[5]?.shadow) direct++;
+      return hit(...a);
+    };
+    let angles: number[] = [];
+    for (let i = 0; i < 90; i++) {
+      w.step(i === 0 ? { ...NO, ...(src === 'basic' ? { attack: true } : { skill: 'K' as const }) } : NO);
+      if (!angles.length && w.heroShots.length) angles = w.heroShots.map((s) => (Math.atan2(s.vel.y, s.vel.x) * 180) / Math.PI);
+      w.drainEvents();
+    }
+    return { angles, direct };
+  };
+  it.each(SOURCES)('%s: 5 viên, max − min ≤ 3°, quái bán kính 15 trúng 5 / 5 ở 2 ô và 3,9 ô', (src) => {
+    for (const tiles of [2, 3.9]) {
+      const { angles, direct } = volley(src, tiles);
+      expect(angles).toHaveLength(5);
+      expect(Math.max(...angles) - Math.min(...angles)).toBeLessThanOrEqual(3 + 1e-9);
+      expect(direct, `${tiles} ô`).toBe(5);
+    }
+  });
+});
