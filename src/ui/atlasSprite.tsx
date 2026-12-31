@@ -93,7 +93,7 @@ export function useGroup(group: string): boolean {
  * Một clip lặp. `names` = tên clip theo thứ tự ưu tiên; `silhouette` = bóng đen (tem chưa mở).
  * Hộp vuông `size` px theo khung gốc (128) — chân sprite luôn ở cùng chỗ giữa các clip.
  */
-export function AtlasSprite({ group, names, size = 96, fps = 6, silhouette = false, loop = true, testid }: { group: string; names: string[]; size?: number; fps?: number; silhouette?: boolean; loop?: boolean; testid?: string }) {
+export function AtlasSprite({ group, names, size = 96, fps = 6, silhouette = false, loop = true, still = false, testid }: { group: string; names: string[]; size?: number; fps?: number; silhouette?: boolean; loop?: boolean; still?: boolean; testid?: string }) {
   const ready = useGroup(group);
   const [i, setI] = useState(0);
   const clip = ready ? pickClip(group, names) : null;
@@ -101,10 +101,10 @@ export function AtlasSprite({ group, names, size = 96, fps = 6, silhouette = fal
   const n = frames.length;
   useEffect(() => {
     setI(0);
-    if (n < 2 || reducedMotion()) return;
+    if (n < 2 || still || reducedMotion()) return;
     const t = setInterval(() => setI((k) => (loop ? (k + 1) % n : Math.min(k + 1, n - 1))), 1000 / fps);
     return () => clearInterval(t);
-  }, [group, clip, n, fps, loop]);
+  }, [group, clip, n, fps, loop, still]);
   const f = frames[Math.min(i, n - 1)];
   const style = { width: `${size}px`, height: `${size}px` };
   if (!f) return <span class="asprite ph" style={style} data-testid={testid} />;
