@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chuẩn bị màn bản đồ to (chưa hiện trên màn): đọc được thư đang chuyển để sau này đặt tên nhiệm vụ "Thư tới <vùng>" (K-251231-790).
 - Chuẩn bị màn bản đồ to (chưa hiện trên màn): gom đủ bước nhiệm vụ kèm bước nên làm tiếp, nhóm mở cổng, quái, lời chú ý và việc phụ của map đang chơi (K-251231-790).
 - Chuẩn bị màn bản đồ to (chưa hiện trên màn): câu cách đánh 22 quái, 5 trùm và các lời Chú ý đã thành dữ liệu; có cách chia trang cho hai cột bên (K-251231-790).
 - Nội bộ: thêm kiểm tự động cho chỉ số giữa ván chơi chung và món Giày Gió / Khiên bong bóng (K-251231-774).
