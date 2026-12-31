@@ -244,6 +244,26 @@ describe('K-251231-585 · Lướt Liên Hoàn a trúng tối đa 3 quái (AC-096
   });
 });
 
+describe('K-251231-633 · Lướt Liên Hoàn b ném 3 phi tiêu, tổng 3 × 1,2 (AC-096-8-11 v1.11, PD-653)', () => {
+  it('đường thật (applyKit → cast): sinh đúng 3 phi tiêu, mỗi viên hệ số 1,2, tổng 3,6 × công', () => {
+    const { w } = setup('kit_assassin_gio_40_shuriken');
+    const seen = new Set<object>();
+    for (let i = 0; i < Math.ceil(1200 / STEP_MS); i++) {
+      w.step(i === 0 ? { ...NO, skill: 'K' } : NO);
+      w.drainEvents();
+      w.heroShots.forEach((p) => seen.add(p));
+    }
+    const ps = [...seen] as { damage: number }[];
+    expect(ps).toHaveLength(3);
+    const atk = w.hero.atk;
+    expect(ps.reduce((a, p) => a + p.damage, 0)).toBeCloseTo(3 * 1.2 * atk, -1);
+  });
+  it('Chẻ Đôi b vẫn 1 lượt (AC-8-7): throwCount 1', () => {
+    const all = [...content.classKit.skills, ...content.classKit.weaponSkills] as { id: string; params: Record<string, number> }[];
+    expect(all.find((x) => x.id === 'kit_assassin_gio_20_shuriken')!.params['throwCount']).toBe(1);
+  });
+});
+
 describe('K-251231-585 · luật ẩn theo Ben (H1, H2, M1-M3)', () => {
   it('H1: chiêu gây sát thương phá Hóa Bóng NGAY LÚC CAST, kể cả khi trượt; Bóng Đánh Theo cũng phá; Hóa Bóng / Màn Đêm không phá', () => {
     for (const id of ['kit_assassin_gio_20', 'kit_assassin_am_30', 'kit_assassin_gio_30']) {
