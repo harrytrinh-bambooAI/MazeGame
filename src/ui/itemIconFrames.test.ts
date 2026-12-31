@@ -27,7 +27,7 @@ describe('mọi mẫu trang bị có hình thật', () => {
     expect(missing).toEqual([]);
   });
 
-  it.each(['doctor_firefly'])('bộ %s: 13 món, mỗi món một khung riêng trùng id', (setId) => {
+  it.each(['doctor_firefly', 'bubble_lab'])('bộ %s: 13 món, mỗi món một khung riêng trùng id', (setId) => {
     const set = items.filter((t) => t.setId === setId);
     expect(set).toHaveLength(13);
     expect(set.filter((t) => t.icon !== t.id).map((t) => t.id)).toEqual([]);

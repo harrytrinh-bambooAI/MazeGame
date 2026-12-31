@@ -304,6 +304,6 @@ const GENERIC = {
 export function addCls23WeaponIcons(put, icon, h) {
   for (const [w, fn] of Object.entries(GENERIC)) put(w, icon((s) => fn(s, h)));
 }
-export function addAlchemistSetIcons(put, icon, h, sets = { doctor_firefly: DOCTOR }) {
+export function addAlchemistSetIcons(put, icon, h, sets = { doctor_firefly: DOCTOR, bubble_lab: LAB }) {
   for (const [id, slots] of Object.entries(sets)) for (const [slot, fn] of Object.entries(slots)) put(`set_${id}_${slot}`, icon((s) => fn(s, h)));
 }
