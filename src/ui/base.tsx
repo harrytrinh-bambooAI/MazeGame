@@ -219,6 +219,10 @@ type PowerDelta = 'up' | 'same' | 'down';
 const POWER_MARK: Record<PowerDelta, string> = { up: 'cmp_up', same: 'cmp_same', down: 'cmp_down' };
 /** K-245 (IN-38): khung icons_ui thay emoji nhóm Balo. */
 const GROUP_FRAME: Record<string, string> = { equipment: 'bag_gear', consumable: 'bag_potion', book: 'bag_book', material: 'bag_material', favorite: 'bag_favorite', sold: 'bag_history' };
+/** S98-23: nhóm Balo trống trên điện thoại = icon nhóm + chữ ngắn. */
+function BagEmpty({ group, text = 'Trống' }: { group: string; text?: string }) {
+  return <p class="bag-empty" data-testid="bag-empty"><Icon atlas="icons_ui" frame={GROUP_FRAME[group] ?? 'bag_gear'} size={64} /> {text}</p>;
+}
 function powerDelta(app: App, view: NonNullable<ReturnType<typeof useChar>>, it: Readonly<ItemRecord>): PowerDelta | undefined {
   return equipPowerDelta(app.content, view.character, view.items, it, CLASS_KIT_LIVE, SET_TIER_LIVE) ?? undefined;
 }
@@ -486,7 +490,7 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
         {page && !showSheet && (
           <>
             <div class="bag-grid" data-testid="bag-list">
-              {page.items.length === 0 && <p><Icon atlas="icons_items" frame="armor" size={28} /> Trống</p>}
+              {page.items.length === 0 && <BagEmpty group={group} />}
               {page.items.map((it) => {
                 const r = app.content.rarityById.get(it.rarity)!;
                 const dim = !!filter.slot && it.slot !== filter.slot;
@@ -931,7 +935,8 @@ function SkillBooksPanel({ app, inMaze }: { app: App; inMaze: boolean }) {
 function StackList({ app, group, inMaze = false }: { app: App; group: 'consumable' | 'material' | 'book'; inMaze?: boolean }) {
   const view = useChar(app)!;
   const list = queryStacks(app.content, view, group);
-  if (!list.length) return <p class="muted">Chưa có món nào ở đây.</p>;
+  const land = usePhoneLand();
+  if (!list.length) return land ? <BagEmpty group={group} /> : <p class="muted">Chưa có món nào ở đây.</p>;
   // US-VIS-05: trong mê cung, món có hiệu ứng mê cung (đèn lồng) có nút Dùng; dùng xong đóng balo để bé thấy ngay.
   const usable = (key: string) => {
     if (!inMaze || group !== 'consumable' || !key.startsWith('use:')) return null;
@@ -964,7 +969,8 @@ function StackList({ app, group, inMaze = false }: { app: App; group: 'consumabl
 function SalesList({ app }: { app: App }) {
   const view = useChar(app)!;
   const { items } = querySales(view, { offset: 0, limit: 100 });
-  if (!items.length) return <p class="muted">Chưa bán món nào. Đồ đã bán luôn mua lại được với đúng số vàng đã nhận.</p>;
+  const land = usePhoneLand();
+  if (!items.length) return land ? <BagEmpty group="sold" text="Chưa bán" /> : <p class="muted">Chưa bán món nào. Đồ đã bán luôn mua lại được với đúng số vàng đã nhận.</p>;
   return (
     <div class="item-list">
       {items.map(({ sale, item, canBuyBack }) => (
@@ -1047,7 +1053,7 @@ function ShopTab({ app }: { app: App }) {
               ⚔️ Trang bị
             </button>
             <button class={`chip ${sub === 'pins' ? 'selected' : ''}`} data-nav onClick={() => setSub('pins')}>
-              📌 Ghim {shop.pins.length}/{app.content.shop.maxPins}
+              <Icon atlas="icons_ui" frame="pin" size={22} /> Ghim {shop.pins.length}/{app.content.shop.maxPins}
             </button>
             <button class={`chip ${sub === 'counter' ? 'selected' : ''}`} data-nav onClick={() => setSub('counter')}>
               🧪 Bình
@@ -1074,7 +1080,7 @@ function ShopTab({ app }: { app: App }) {
                 <span class="tags">
                   {o.purchased ? <em class="tag">Đã bán</em> : <b class="price">{fmt(o.price)}</b>}
                   {!offerUsableNow(app.content, c, o) && <em class="tag">{land ? '🔒' : 'Chưa dùng được'}</em>}
-                  {pinned(o) && <em class="tag up">{land ? '📌' : 'Đã ghim'}</em>}
+                  {pinned(o) && <em class="tag up">{land ? <Icon atlas="icons_ui" frame="pin" size={16} /> : 'Đã ghim'}</em>}
                 </span>
               }
             />
@@ -1084,7 +1090,9 @@ function ShopTab({ app }: { app: App }) {
         {(!land || sub === 'pins') && <>
         {!land && <h3>Kệ ghim ({shop.pins.length}/{app.content.shop.maxPins}) — giữ nguyên giá, không hết hạn</h3>}
         <div class="item-list shop-grid">
-          {shop.pins.length === 0 && <p class="muted small">{land ? '📌 Chưa ghim món nào' : 'Ghim món muốn tích góp để không mất khi quầy đổi hàng.'}</p>}
+          {shop.pins.length === 0 && (land
+            ? <p class="muted pin-empty" data-testid="pin-empty"><Icon atlas="icons_ui" frame="pin" size={64} /> Chưa ghim</p>
+            : <p class="muted small">Ghim món muốn tích góp để không mất khi quầy đổi hàng.</p>)}
           {shop.pins.map((o) => {
             const sp = savingProgress(c.gold, o.price);
             return (
@@ -1218,9 +1226,21 @@ function CraftTab({ app }: { app: App }) {
     return (
       <div class="base-body single lock-pane" data-testid="craft-locked">
         <div class="lock-art" aria-hidden="true">
-          <span class="lock-furnace">🔥</span>
-          <span class="lock-pad"><Icon atlas="icons_ui" frame="lock" size={20} /></span>
+          <Icon atlas="icons_ui" frame="map" size={40} />
+          <span class="lock-arrow">➜</span>
           <AtlasSprite group="npc_bear" names={['idle_down']} size={72} />
+          <span class="lock-arrow">➜</span>
+          <span class="lock-furnace">
+            <Icon atlas="icons_ui" frame="forge" size={48} />
+            <span class="lock-pad"><Icon atlas="icons_ui" frame="lock" size={20} /></span>
+          </span>
+        </div>
+        <div class="lock-recipes" aria-hidden="true" data-testid="craft-locked-recipes">
+          {recipesFor(app.content, c).slice(0, 6).map((r) => (
+            <span class="lock-recipe" key={r.id}>
+              <Icon atlas="icons_items" frame={itemIconFrame(app.content, recipeStatus(app.content, c, () => 0, r).output)} size={32} />
+            </span>
+          ))}
         </div>
         <p class="lock-line">
           Cần thanh tẩy <b>Gấu Rêu</b> ở cuối Rừng Đom Đóm.

@@ -6,6 +6,7 @@ import { regionOf } from '@/net/room';
 import { cls2ForParty, cls3ForParty } from '@/party/summary';
 import { useKeyboardNav, useStore } from './hooks';
 import { Icon } from './icons';
+import { AtlasSprite } from './atlasSprite';
 import { CloseX, DlgWait } from './closeX';
 import './uiShared.css';
 import { FireflyCard } from './fireflyCard';
@@ -30,6 +31,7 @@ export function Victory({ app }: { app: App }) {
   const charId = useStore(app.store, (s) => s.charId);
   const levelId = useStore(app.store, (s) => s.levelId);
   const rest = useStore(app.store, (s) => s.restNudge);
+  const calm = useStore(app.store, (s) => s.settings?.reduceMotion);
   const [cardUrl, setCardUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [blob, setBlob] = useState<Blob | null>(null);
@@ -181,6 +183,13 @@ export function Victory({ app }: { app: App }) {
           {ff && <FireflyCard app={app} result={ff} />}
         </div>
         <div class="vic-right">
+          {/* S98-23: anh hùng (và pet) ăn mừng ở khoảng trống trên nút; chơi chung đã có MateStrip. */}
+          {!inParty && c && (
+            <div class="vic-cheer" aria-hidden="true" data-testid="vic-cheer" data-cls={c.classId}>
+              <AtlasSprite group={`${c.classId}_${c.gender === 'female' ? 'f' : 'm'}`} names={['levelup_down']} size={112} still={calm} />
+              {c.petId && <AtlasSprite group={`pet_${c.petId}`} names={['idle_down']} size={80} still={calm} />}
+            </div>
+          )}
           {(pk === 'wait' || pk === 'ready' || pk === 'blocked') && party.regions.length > 1 && (
             <div class="vic-maps" role="tablist" data-testid="vic-maps">
               {party.regions.map((r) => (

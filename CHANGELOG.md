@@ -8,6 +8,13 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nút 🔄 trong ván không còn đè lên ô nhiệm vụ ở màn hình 932×430.
 - Sách biến thể thành 6 trang sách kỹ năng cho mọi nghề: nhiệm vụ và rương trao trang, sách bé đã có tự đổi một lần khi mở nhân vật.
 - Sửa (Sát Thủ): bé tung chiêu đã thấy hiệu ứng: Hóa Bóng, Nhát Sau Lưng, Bóng Đánh Theo hiện đúng hình; Phi Tiêu và Móng Vuốt dùng chung hình của chiêu; phi tiêu ném từ chiêu không còn vô hình (K-251231-847).
+- Sửa: hình bạn pet lớn hiện trọn chân và cánh; nút Ghim không tràn chữ, dùng hình đinh ghim; trên điện thoại Balo nhóm Vật phẩm, Nguyên liệu, Đã bán khi trống cũng có hình (S98-23).
+- Hình mới: icon đinh ghim cho kệ ghim trong cửa hàng, sẵn trong bộ icon, chưa gắn vào nút (Dom, K-251231-849).
+- Nội bộ: sửa bài kiểm màn thắng chạy được khi màn có hình nhân vật (S98-23).
+- Đẹp hơn: màn thắng (chơi một mình) có nhân vật của bé và bạn pet đứng ăn mừng, đủ mọi nghề đang có (S98-23).
+- Đẹp hơn: trên điện thoại, Balo trống và kệ ghim trống có hình lớn kèm chữ ngắn (S98-23).
+- Đẹp hơn: ở tab Đồng hành, bạn pet đang chọn hiện to hơn hẳn, xoay vòng như trước (S98-23).
+- Đẹp hơn: Xưởng Rèn chưa mở giờ chỉ đường bằng hình (bản đồ → Gấu Rêu → xưởng khoá) kèm vài món sắp chế được, thay cho biểu tượng lửa trơ (S98-23).
 - Nội bộ (chơi chung): thêm danh sách cờ thứ hai để bản sau bật nghề mới mà máy 0.9.6 vẫn thấy bạn trong phòng; bé chơi y như cũ (K-251231-843).
 - Nội bộ: sửa cách dựng một ca kiểm tự động đổi Kiếm ↔ Búa (tắt Tự mặc đồ trong ca); game không đổi (K-251231-837).
 - Nội bộ: sửa 3 ca kiểm tự động về đổi vũ khí đổi bộ chiêu (dựng sai, game không lỗi: cả Búa, Gậy 2 tay, Súng, Nỏ, Pháo, Phi Tiêu, Móng Vuốt, Vạc Thuốc, Ống Phun đều đổi đúng bộ chiêu) (K-251231-810).

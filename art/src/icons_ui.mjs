@@ -299,6 +299,21 @@ addUiLot1(icon);
 // Full HD lô 1 (Heather K-154): vẽ lại 6 nút HUD cùng tên khung (viền sáng, hình to, ít chi tiết nhỏ).
 addUiFullHd(icon);
 
+// Ghim (K-251231-849, thay emoji 📌 ở kệ ghim): đinh ghim thép chéo, mũ cam vát góc, kim cyan.
+icon('pin', (s) => {
+  s.add(s.glow(32, 30, 30, C.orange, 0.35));
+  const cap = [[18, 6], [46, 6], [50, 11], [46, 18], [18, 18], [14, 11]];
+  const neck = [[23, 18], [41, 18], [43, 32], [21, 32]];
+  const base = [[16, 32], [48, 32], [53, 38], [48, 44], [16, 44], [11, 38]];
+  s.add(g('translate(1 -1) rotate(38 32 32) translate(3.2 3.2) scale(0.9)', [
+    poly([[28.5, 44], [35.5, 44], [32, 64]], C.cyan, { sw: 3 }),
+    poly(neck, C.steel, { sw: 3.5 }), poly([[32, 18], [41, 18], [43, 32], [32, 32]], C.armor, { sw: 0 }), poly(neck, 'none', { sw: 3.5 }),
+    poly(base, C.orange, { sw: 4 }), poly([[32, 32], [48, 32], [53, 38], [48, 44], [32, 44]], ORANGE_D, { sw: 0 }), poly(base, 'none', { sw: 4 }),
+    poly(cap, C.orange, { sw: 4 }), poly([[32, 6], [46, 6], [50, 11], [46, 18], [32, 18]], ORANGE_D, { sw: 0 }), poly(cap, 'none', { sw: 4 }),
+    line(20, 10, 28, 10, C.white, 2.2, { op: 0.85 }), line(18, 36.5, 27, 36.5, C.white, 2, { op: 0.7 }),
+  ]));
+});
+
 cleanDir(`icons/${ATLAS}`);
 for (const [n, svg] of Object.entries(files)) writeArt(`icons/${ATLAS}/${n}.svg`, svg);
 writeArt(`spec/${ATLAS}.json`, JSON.stringify({ atlas: ATLAS, bundle: 'core' }, null, 2) + '\n');
