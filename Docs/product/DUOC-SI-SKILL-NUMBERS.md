@@ -1,5 +1,5 @@
 # Số liệu 10 chiêu × 3 vũ khí nghề Dược Sĩ (S97-03)
-Phiên bản: v1.06 · 2026-12-31
+Phiên bản: v1.07 · 2026-12-31
 Tác giả: (BA) Kane (BA-2) · thẻ K-251231-650 (v1.00), K-251231-663 (v1.01), K-251231-668 (v1.02: theo `REVIEW-DUOC-SI-NUMBERS.md` v1.00 của Ben K1–K4 + Q-Kane-2 của `US-097-DUOC-SI.md` v1.01), K-251231-689 (v1.03: theo `TECH-DUOC-SI-097.md` v1.04 mục 11.5 B2 của Ben @44d7bfed + quyết định Jarvis 31/12 D1: nhịp Vạc 950 / 1150 ms) · Nguồn: `GAMEPLAY-NEXT-PLAN.md` Mục 0B.1 (3 vũ khí: Bình Ném, Vạc Thuốc, Ống Phun Bong Bóng) và 0B.2 (bảng 10 chiêu, 💧 · ⏱ gốc [tạm]); `SPRINT-097.md` v1.00 mục S97-03; PD-657, PD-658, PD-659, PD-666..673 (Mia, K-251231-661, `PO-DECISIONS.md` v1.77 @8ceba1be); mẫu số, biên và format: `SAT-THU-SKILL-NUMBERS.md` v1.05; mã: `src/content/data/classKit.json` + `combat.json` trên `origin/release/0.9.7` @49a957c2 (45 chiêu gốc + 97 chiêu theo vũ khí của Hộ vệ, Pháp sư, Xạ thủ, Sát Thủ), bản sắc `combat.json` `classIdentity`
 Trạng thái: đề xuất BA, chờ Ben soát (S97-03). **Mọi số là [TẠM]**: chưa có chiêu Dược Sĩ nào trong code để đo; trong code chưa có hành vi độc bám quái, buff cho bạn (`classKit.json` còn ghi "sim chưa có buff Phòng thủ"), nên số độc và buff đặt theo luật mục 7. Helen đo ở S97-23.
 
@@ -68,6 +68,52 @@ Nguồn: `TRAN-PHAI-ASCENDANCY.md` mục 7 (`loi1.f0` Vạc Độc "vùng độc
 |---|---|---|---|---|---|---|---|---|---|
 | 30 | Nút `loi1.f0` (rẽ · Lối Độc Lan) | Vạc Độc 🧪🫧 | mọi vũ khí (chiêu phụ, không chia dạng a / b / c) | 20 | 8 s (8000) | 3 | 2,2 | độc tối đa 2 lớp (tăng dần) × 5 s | chiêu phụ vào kho, gắn ô K / L / Space (AC-097-9-22); vạc đặt cách người 1 ô, bán kính 128 (2 ô) trong 5 s (`slow_zone` + tham số độc); thêm 1 lớp mỗi 1000 ms (đếm riêng từ lúc đặt, không có lớp lúc đặt: lớp 1 ở +1000 ms, lớp 2 ở +2000 ms), tối đa 2 lớp (dưới ngưỡng nổ 3 của Độc Tích Lớp); không chậm (B11). Số 2,2 ± 0,1 (khoảng 2,1–2,3), quái đứng yên trong vùng hết 5 s, `defense` 0. Cách tính: độc chạy hết +7000 ms, nhịp 500 ms từ +1500 ms, 12 nhịp: 1 nhịp 1 lớp + 11 nhịp 2 lớp = 0,1 + 2,2 = 2,3; khi sai số cộng dồn số thực làm rơi 1 nhịp ở mép hạn thì 2,1 (mô hình 600 pha đặt: 2,3 ở 320 pha, 2,1 ở 280 pha, không pha nào đúng 2,2; 2,2 là số thiết kế, giữa hai đầu) [TẠM] |
 | 30 | Nút `loi1.f1` (rẽ · Lối Độc Lan) | Vùng Hồi 🧪❤ | mọi vũ khí (chiêu phụ, không chia dạng a / b / c) | 22 | 9 s (9000) | 2,5 | — | hồi 1 % `maxHp` mỗi nhịp 500 ms × 10 nhịp = 10 % | chiêu phụ vào kho, gắn ô K / L / Space (AC-097-9-9); vùng quanh mình bán kính 160 (2,5 ô) trong 5 s: mọi bạn trong vùng (gồm mình, không tính pet) hồi 1 % `maxHp` mỗi nhịp 500 ms, 10 nhịp = 10 %; không tức thì, không hồi đầy máu một lần; nhiều vùng cùng lúc: B12 [TẠM] |
+
+### 3.2 Nút Độc Chồng (`loi2.1`) và Vạc Lâu (`vk2.2`): quyết định theo `REVIEW-DUOC-SI-C10.md` T1, T5 (K-251231-718)
+**T1, CHỐT [TẠM]:** Độc Chồng cộng 1 lớp cho chiêu Độc đặt lớp **mỗi lần dùng**; chiêu có nổ thì **ngưỡng nổ cũng +1** (Độc Tích Lớp 3 → 4, Dịch Bùng Phát 5 → 6 = trần chung); vùng **tăng lớp dần** (Vạc Bong Bóng Lớn, có `poisonEveryMs`) **không đổi**. Không có nút: giống hệt hôm nay.
+
+**Dev sửa (Will), 1 chỗ:** `src/domain/character/classKit.ts:317` (`poisonLineFx`, mã `c151fde3`), 1 dòng thành 4 dòng; sửa theo chú thích dòng 307 và 1 ca `src/domain/character/talentsAlchemist.test.ts:115`. Không sửa `talents.json`, `classKit.json`, `sim/`; chữ nút "➕ chồng thêm 1 lớp độc" giữ nguyên.
+```ts
+if (tal.stack && typeof p.poisonStacks === 'number' && !p.poisonEveryMs) {
+  p.poisonStacks += tal.stack;
+  if (typeof p.burstAt === 'number') p.burstAt += tal.stack;
+}
+```
+Vì sao không yếu đi: trạng thái nào không có nút mà nổ thì có nút cũng nổ (Tích Lớp: quái sẵn L lớp, L + 2 ≥ 3 ⇔ min(6, L + 3) ≥ 4; Dịch: L + 2 ≥ 5 ⇔ min(6, L + 3) ≥ 6).
+
+Bảng 15 ô: hệ số ATK lên 1 quái đứng yên, **1 lần dùng**, độc chạy hết, `defense` 0, không đòn hiểm, đòn trực tiếp lấy giữa dải ±10 %. Đo bằng sim của `c151fde3`. "Trước" = nút đang chạy trong mã.
+| Ô | Chiêu | Không nút | Trước (có nút) | **Sau (có nút)** | Biên cấp |
+|---|---|---|---|---|---|
+| 10a | Bong Bóng Ngủ Gật | 2,0 | 3,0 | **3,0** | 1,8–4,4 |
+| 10b | Bong Bóng Ngủ Gật (Vạc) | 1,9 | 2,9 | **2,9** | 1,8–4,4 |
+| 10c | Bong Bóng Ngủ Gật (Ống Phun) | 2,0 | 3,0 | **3,0** | 1,8–4,4 |
+| 20a | Độc Truyền Nhiễm | 2,2 | 3,4 | **3,4** | 0,8–5,7 |
+| 20b | Độc Truyền Nhiễm (Vạc) | 2,1 | 3,3 | **3,3** | 0,8–5,7 |
+| 20c | Độc Truyền Nhiễm (Ống Phun) | 2,2 | 3,4 | **3,4** | 0,8–5,7 |
+| 30a | Độc Tích Lớp | 2,6 | **1,6 (yếu)** | **3,6** | 0,9–5,0 |
+| 30b | Độc Tích Lớp (Vạc) | 2,5 | **1,5 (yếu)** | **3,5** | 0,9–5,0 |
+| 30c | Độc Tích Lớp (Ống Phun) | 2,6 | **1,6 (yếu)** | **3,6** | 0,9–5,0 |
+| 40a | Vạc Bong Bóng Lớn | 8,9 | **10,6 (vượt biên)** | **8,9** | 3,6–10,5 |
+| 40b | Vạc Bong Bóng Lớn (Vạc) | 7,4 | **6,2 (yếu)** | **7,4** | 3,6–10,5 |
+| 40c | Vạc Bong Bóng Lớn (Ống Phun) | 7,4 | **6,2 (yếu)** | **7,4** | 3,6–10,5 |
+| 50a | Dịch Bùng Phát | 3,0 | 4,0 | **4,0** | 3,0–14,0 |
+| 50b | Dịch Bùng Phát (Vạc) | 2,8 | 3,8 | **3,8** | 3,0–14,0 |
+| 50c | Dịch Bùng Phát (Ống Phun) | 2,8 | 3,8 | **3,8** | 3,0–14,0 |
+
+Kết quả: ô yếu đi **5 → 0**, ô vượt biên **1 → 0**, 12 ô mạnh hơn (+0,9..+1,2), 3 ô mốc 40 bằng không nút. Xoay 3 chiêu Độc 60 s (10 bộ × 3 vũ khí, không tính mana): **+1 %..+28 %**, không bộ nào ≤ 0 (trước: +1 %..+34 %). Vạc + Vạc Lâu + Độc Chồng: 7,4. Độc Tích Lớp Vạc trúng 6 quái, số trên 1 quái: trước 6,5, sau 3,5 (không nút 2,5).
+Đối chiếu Ben: mốc 40 khớp đúng (8,9 → 10,6; 7,4 → 6,2). Mốc 30 cùng chiều, lệch ≤ 0,11 (Ben 2,56 → 1,65; 2,46 → 1,56; 2,59 → 1,61) vì đòn trực tiếp dao động ±10 % (`world.ts`, `variance`). Xoay bộ 10+20+30 ra +25 / +28 / +27 %, Ben ghi +29 / +35 / +30 % (không rõ bộ chiêu và nhịp bấm).
+
+| Phương án loại | Lý do (đã đo đủ 15 ô) |
+|---|---|
+| A: nút bỏ qua cả chiêu có nổ lẫn vùng tăng dần (1 điều kiện) | Không ô nào yếu nhưng chỉ còn 6 / 15 ô được lợi; mua 2 điểm không thấy gì ở mốc 30, 50 |
+| B: nút +1 `burstAt` và +1 `poisonMax` (gợi ý Ben) | 40a vẫn 10,6 > 10,5; thêm Vạc Lâu thì 40b = 11,4 |
+| C: chỉ đổi dữ liệu (`burstAt` 3 → 4, `poisonMax` 5 → 6 cho 40b, c) | 40a vẫn 10,6 (thử nhịp 960 / 970 ms, `poisonMs` 4900 / 4800: vẫn 10,6; nhịp 1000 ms kéo số không nút xuống 6,9); 40b có Vạc Lâu 9,4 không nút và 11,4 có nút; đổi cả số của bé không mua nút và câu "đủ 3 lớp" của PLAN 0B.2 |
+Không có phương án chỉ đổi dữ liệu nào đạt cả 3 yêu cầu vì ngưỡng nổ phải đổi **theo việc mua nút**.
+
+**T5, CHỐT [TẠM]: giữ Vạc Lâu như mã.** +1 s có tác dụng thật ở mốc 10 và 40 (chậm lâu thêm 1 s); ở mốc 20, 30, 50 chỉ hình ở lại lâu hơn, không làm ô nào yếu đi. Giới hạn theo mốc phải thêm mã mà không đổi gì trong trận.
+
+**AC bị kéo theo (Celine, `US-097-DUOC-SI.md`):** AC-097-9-4 (Độc Chồng theo luật T1 trên), 7-6 (thêm ca có nút: 3 lớp mỗi lần, nổ ở ≥ 4), 7-10 (ca có nút: 3 lớp, nổ ở ≥ 6), 7-8 (Độc Chồng không đổi vùng), dòng `loi2.1` của bảng nút. Cần soát thêm: câu mô tả dài của chiêu ghi "đủ 3 lớp" / "đủ 5 lớp" lệch 1 khi có nút.
+**TC bị kéo theo (Tiara, `TC-097-DUOC-SI.md`):** TC-097-9-4 (thay câu `stack` +1 → `poisonStacks` +1 cho mọi chiêu), thêm ca có nút cho TC của AC-097-7-6, 7-8, 7-10 (số ở bảng trên). Helen đo S97-23 theo cột "Sau".
 
 ## 4. Đối chiếu biên theo mốc
 Script kiểm 32 / 32 dòng (30 ô + 2 chiêu phụ mục 3.1): mana, hồi chiêu, sát thương (khi có), tầm nằm trong biên mục 2 (cả 3 nghề cũ lẫn 4 nghề; ô có nổ kiểm trên **combo**); khuôn a / b / c; trần lớp độc và trần buff; tổng hồi của Vùng Hồi so biên `healTeamPct` 0,04–0,15; δ tầm của Độc Xa / Ống Dài (mục 7); 3 luật bản sắc; bảng đòn thường (mục 6). Vi phạm: **0**; kiểm thử ngược (mana 99, δ tầm 0,5) script báo vi phạm đúng (δ 0,5 vượt biên cấp 10: 7 × 1,5 = 10,5 > 10). Script ghi chú (không phải vi phạm): Dịch Bùng Phát b / c một lần dùng 2,8, dưới sàn biên cấp 50 là 3,0; combo 6,3 trong biên.
@@ -138,6 +184,7 @@ Số trong bảng dựa trên giả định ghi ở cột "Giả định"; Ben x
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.07 | 2026-12-31 | `REVIEW-DUOC-SI-C10.md` T1, T5 (K-251231-718): +mục 3.2. T1: Độc Chồng +1 lớp và +1 ngưỡng nổ, không áp vùng tăng lớp dần (ô yếu 5 → 0, vượt biên 1 → 0; 1 chỗ mã `classKit.ts:317`). T5: giữ Vạc Lâu. Bảng mục 3, 3.1 không đổi số. Kéo theo AC-097-9-4, 7-6, 7-8, 7-10 (Celine) và TC cùng mã (Tiara) | (BA) Kane |
 | v1.06 | 2026-12-31 | PD-687 (K-251231-715): đổi tên nút `loi1.1` «Độc Gần» → «Độc Xa», `loi1.f1` «Phước Hồng» → «Vùng Hồi»; id, số, tác dụng không đổi | Mia (PO-1) |
 | v1.05 | 2026-12-31 | Đính chính `spreadDeg` (quyết định Jarvis 31/12, D-5 của Helen 391d50f9): đạn (đòn thường và chiêu Độc Ống Phun) là góc giữa hai viên **0,75** (chùm 5 viên tỏa 3°), không phải 3 toàn phần; chùm buff 60 toàn phần không đổi. Ghi rõ trần 3 lần nổ Dịch Bùng Phát tính cho cả lần dùng, gồm lần đầu (P1 của Ben). Không đổi số cân bằng khác. TC bị kéo theo: xem `US-097-DUOC-SI.md` mục 6.10 (K-251231-708) | (BA) Celine |
 | v1.04 | 2026-12-31 | Chỉ đổi cách ghi `spreadDeg` thành **góc toàn phần** (quyết định Jarvis 31/12, `REVIEW-TC-097-V102.md` của Helen; dữ liệu 106e7bcb): chùm buff `spreadDeg` 60 (nửa góc 30°), chùm độc / đòn thường ≤ 3. Không đổi số nào khác. **TC của Tiara bị kéo theo:** TC 3-1, 3-14, 6-5, 6-7, 7-4, 7-7, 7-9, 7-12-06 / 12 / 18 / 24, mục "Mỗi dòng" của 7-12 và nhãn [TẠM-K1] ở đầu TC (đọc `spreadDeg` 60, nửa góc 30°); TC 7-3, 7-5, 7-6, 7-10, 7-12-03 / 09 / 15 / 27 (≤ 3 là toàn phần, bỏ chữ "nửa góc") (K-251231-700) | (BA) Celine |
