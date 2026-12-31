@@ -949,6 +949,8 @@ export class MazeScene extends Phaser.Scene {
           const len = 3.2 * TILE;
           if (fx.skillClip(this.lastCastId, ev.x - (f.x * len) / 2, ev.y - (f.y * len) / 2 - 16, { radius: (len / 128) * 54, rot: Math.atan2(f.y, f.x), flipY: f.x < 0 })) break;
         }
+        // Nhát Sau Lưng (K-251231-847): hình riêng ở chỗ tới thay vệt Sét mượn.
+        if (ev.fx === 'dash' && fx.skillDash(this.lastCastId, ev.x, ev.y)) break;
         // Vùng kỹ năng: clip gói kỹ năng nếu có, không thì vòng màu mờ dần (dash/ice/vine/telegraph).
         fx.skillZone(ev, this.zoneFollow(ev));
         break;
