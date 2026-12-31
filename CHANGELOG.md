@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 📝 Tài liệu nghề Dược Sĩ (chưa mở): nói rõ tầm Ống Phun tính từ chỗ đạn bay ra, Bong Bóng Ngủ Gật cầm Vạc là vùng làm chậm, tắt nghề mới không lấy mất cây Trấn Phái của nhân vật đã tạo (Celine, K-251231-726).
 - 📝 Tài liệu nghề Dược Sĩ (chưa mở): viết lại cho rõ sau đợt chạy thử — Vạc Bong Bóng Lớn không kéo dài độc khi quái đã đủ lớp của vạc, Mưa Thuốc Thần vẫn buff mình khi chơi một mình, cách đo tầm đánh; kèm danh sách ca kiểm cần sửa (Celine, K-251231-726).
 - Tài liệu: chốt 6 điểm 0.9.7 (K-251231-735): 4 món của Dược Sĩ sẽ đổi tên (bỏ chữ «Tim», hình là dấu cộng), quà mốc tặng bộ Thầy Thuốc Đom Đóm còn bộ Pháp Chế Bong Bóng phải đi tìm, không thêm chấm hệ trên thẻ món, trận boss chơi chung đo với 2 và 3 bé; game chưa đổi.
 - Tài liệu: chốt 2 điểm Giáp Cỗ Máy (K-251231-723): chiêu do Lối Chuỗi tự bắn tính như chiêu bé bấm (tốn mana, chờ hồi), không bị giáp boss chặn trần, có ngưỡng đo để xét lại; lúc vỡ giáp chỉ có vòng nổ, không chớp thêm màu theo hệ.
