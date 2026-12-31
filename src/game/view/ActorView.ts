@@ -180,6 +180,10 @@ export class HeroView extends BaseView {
   }
 
   private alch: HeroBuffView | null = null;
+  /** Hàng icon buff trên đầu (MazeScene xếp chồng khi các bé đứng sát). */
+  get buffRow() {
+    return this.alch;
+  }
 
   override destroy() {
     this.alch?.destroy();

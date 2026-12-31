@@ -51,6 +51,7 @@ import { DEPTH, RES, ZOOM, layout } from '../config';
 import { PerfMonitor } from '../dev/PerfMonitor';
 import { InputMap } from '../input/InputMap';
 import { BossView, EnemyView, HeroView, PetView } from '../view/ActorView';
+import { stackBuffRows } from '../view/alchView';
 import { drawBossProps, PropSprites } from '../view/BossProps';
 import { QuestPropsView } from '../view/QuestProps';
 import { GearView } from '../view/GearView';
@@ -790,6 +791,7 @@ export class MazeScene extends Phaser.Scene {
       if (this.world.heroLayer(h) > 0) v.sprite.setDepth(v.sprite.depth + UPPER_HERO);
       v.sprite.setVisible(!h.removed || h.seat === this.mySeat);
     });
+    stackBuffRows(this.heroViews.map((v) => v?.buffRow));
     if (this.party) this.pickCameraTarget(); // sau khi dựng hình: bạn mới vào giữa ván có thể là mục tiêu camera
     this.marks?.update(now);
     for (const e of this.world.enemies) {
