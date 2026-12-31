@@ -109,10 +109,14 @@ describe('Dược Sĩ · nút Dòng chỉ đổi tham số chiêu Độc (AC-097
     expect(sk('kit_alchemist_doc_20_cauldron', 'cauldron', 'loi1.2').bounces).toBeUndefined();
     expect(sk('kit_alchemist_doc_10', 'flask', 'loi1.2').bounces).toBeUndefined();
   });
-  it('Độc Chồng: poisonStacks +1 cho chiêu Độc; Y dược không đổi', () => {
+  it('Độc Chồng: +1 lớp, chiêu có nổ +1 ngưỡng; vùng tăng lớp dần và Y dược không đổi', () => {
     expect(sk('kit_alchemist_doc_10', 'flask', 'loi2.1').poisonStacks).toBe(2);
-    expect(sk('kit_alchemist_doc_30', 'flask', 'loi2.1').poisonStacks).toBe(3);
-    expect(sk('kit_alchemist_doc_40_cauldron', 'cauldron', 'loi2.1').poisonStacks).toBe(2);
+    expect(sk('kit_alchemist_doc_30', 'flask', 'loi2.1')).toMatchObject({ poisonStacks: 3, burstAt: 4 });
+    expect(sk('kit_alchemist_doc_50', 'flask', 'loi2.1')).toMatchObject({ poisonStacks: 3, burstAt: 6 });
+    for (const w of ['flask', 'cauldron', 'bubbler'] as const) {
+      const id = `kit_alchemist_doc_40${w === 'flask' ? '' : `_${w}`}`;
+      expect(sk(id, w, 'loi2.1'), id).toEqual(sk(id, w));
+    }
     expect(sk('kit_alchemist_yduoc_10', 'flask', 'loi2.1').poisonStacks).toBeUndefined();
   });
 });

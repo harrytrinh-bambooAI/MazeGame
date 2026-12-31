@@ -6,9 +6,15 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Dược Sĩ chưa mở: vùng Vạc Độc (lime) và Phước Hồng (hồng) của cây Trấn Phái nay khác màu, bé phân biệt được (S97-16).
 - Dược Sĩ chưa mở: máy tự chơi (bot đo cân bằng) biết ném bình buff cho bạn gần nhất và dùng chiêu Độc; nghề cũ không đổi (S97-16).
 - Dược Sĩ chưa mở: bật ?cls3 thấy hình thật ở thẻ nghề, chân dung, nút đánh / chiêu, đạn bình và bong bóng, vùng Vạc đi theo bé, icon buff trên đầu bạn, dấu độc và 💤 trên quái; màu nghề hồng #FF4F9A (S97-16).
+- Dược Sĩ (thử nghiệm): tab Trấn Phái dùng icon bình thuốc riêng.
+- Sửa: cây Trấn Phái Sát Thủ và Dược Sĩ đã hiện kim cương điểm và màu nghề (trước bị trong suốt).
+- Cây Trấn Phái Dược Sĩ (thử nghiệm): xếp lại 13 nút cho cân hai bên, không dính nhau.
+- Sửa chữ (Dược Sĩ thử nghiệm): mô tả Độc Tích Lớp và Dịch Bùng Phát không ghi số lớp nữa, vì có nút Độc Chồng thì số đổi.
+- Sửa (Dược Sĩ thử nghiệm): mua nút Độc Chồng không còn làm chiêu Độc nổ yếu đi hay Vạc Bong Bóng Lớn mạnh quá mức.
 - Nội bộ: thêm kiểm tự động để nút Ống Dài của Dược Sĩ luôn tới được máy chủ phòng khi chơi chung.
 - Chơi chung: "Đi tiếp" / "Chơi lại" bị chặn vì có máy bản cũ thì hiện 🔒🔄 (nhắc cập nhật) thay vì báo lỗi chung.
 - Dược Sĩ (thử nghiệm): đổi tên 2 nút trong cây Trấn Phái, «Độc Xa» và «Vùng Hồi».
+- Icon tab Trấn Phái riêng cho Dược Sĩ (chưa mở): bình thuốc độc lime ánh mắt dữ, huy hiệu dấu cộng hồng; kèm bản soát cây Trấn Phái Dược Sĩ và vị trí nút mới cân hai bên để Dev chép (Dom, K-251231-714).
 - Nội bộ: chuyển kiểm tự động của lời mời / ván kế về đúng lớp mã.
 - Sửa (Dược Sĩ thử nghiệm): 5 bong bóng của Ống Phun bay chụm lại (rộng 3° thay vì 12°), đứng trước quái là trúng đủ 5.
 - Nội bộ: thêm kiểm tự động để sảnh luôn chặn bắt đầu khi đội có máy bản cũ không hiểu nghề mới.

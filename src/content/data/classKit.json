@@ -1400,7 +1400,7 @@
     "chainMax": 1,
     "fx": "kit_alchemist_doc_30"
    },
-   "desc": "Bong bóng cho 2 lớp độc; đủ 3 lớp thì nổ nhỏ.",
+   "desc": "Bong bóng chồng độc; đủ lớp thì nổ nhỏ.",
    "descShort": "Chồng độc, đủ lớp nổ."
   },
   {
@@ -1458,7 +1458,7 @@
     "chainMax": 3,
     "fx": "kit_alchemist_doc_50"
    },
-   "desc": "Quái đủ 5 lớp độc nổ dây chuyền, tối đa 3 lần nổ.",
+   "desc": "Quái đủ lớp độc nổ dây chuyền, tối đa 3 lần nổ.",
    "descShort": "Độc nổ dây chuyền."
   },
   {
@@ -4400,7 +4400,7 @@
     "chainMax": 1,
     "fx": "kit_alchemist_doc_30_cauldron"
    },
-   "desc": "Vạc cho 2 lớp độc mọi quái trong vùng; đủ 3 lớp thì nổ nhỏ.",
+   "desc": "Vạc chồng độc mọi quái trong vùng; đủ lớp thì nổ nhỏ.",
    "descShort": "Vạc chồng độc.",
    "weapon": "cauldron",
    "counterpart": "kit_alchemist_doc_30"
@@ -4435,7 +4435,7 @@
     "chainMax": 1,
     "fx": "kit_alchemist_doc_30_bubbler"
    },
-   "desc": "Chùm bong bóng, bong bóng giữa cho 2 lớp; đủ 3 lớp thì nổ nhỏ.",
+   "desc": "Chùm bong bóng, bong bóng giữa chồng độc; đủ lớp thì nổ nhỏ.",
    "descShort": "Chùm chồng độc.",
    "weapon": "bubbler",
    "counterpart": "kit_alchemist_doc_30"
@@ -4529,7 +4529,7 @@
     "chainMax": 3,
     "fx": "kit_alchemist_doc_50_cauldron"
    },
-   "desc": "Vạc nở độc vùng lớn; quái đủ 5 lớp nổ dây chuyền.",
+   "desc": "Vạc nở độc vùng lớn; quái đủ lớp nổ dây chuyền.",
    "descShort": "Vạc độc nổ chuyền.",
    "weapon": "cauldron",
    "counterpart": "kit_alchemist_doc_50"
@@ -4564,7 +4564,7 @@
     "chainMax": 3,
     "fx": "kit_alchemist_doc_50_bubbler"
    },
-   "desc": "Chùm bong bóng; quái đủ 5 lớp nổ dây chuyền.",
+   "desc": "Chùm bong bóng; quái đủ lớp nổ dây chuyền.",
    "descShort": "Chùm độc nổ chuyền.",
    "weapon": "bubbler",
    "counterpart": "kit_alchemist_doc_50"

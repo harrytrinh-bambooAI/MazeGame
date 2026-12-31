@@ -4,6 +4,8 @@
 .c-guardian { --cls: #2F6BFF; --cls-hi: #7fa6ff }
 .c-mage { --cls: #6A3DE8; --cls-hi: #a98bff }
 .c-ranger { --cls: #2E8B57; --cls-hi: #5fd892 }
+.c-assassin { --cls: #4B3B8F; --cls-hi: #9c8cff }
+.c-alchemist { --cls: #8F1F58; --cls-hi: #FF4F9A }
 .tr-book .el-kim { --el: #2de2ff; --el-main: #dde6f5 }
 .tr-book .el-set { --el: #b266ff; --el-main: #d9b8ff }
 .tr-book .el-tv { --el: #9bff3c; --el-main: #e6ffb0 }
