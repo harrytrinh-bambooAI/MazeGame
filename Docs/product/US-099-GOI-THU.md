@@ -1,8 +1,8 @@
-Phiên bản: v1.01 · 2026-12-31
+Phiên bản: v1.02 · 2026-12-31
 
 # 0.9.9 · Người Gọi Thú (hệ Sinh Vật + Thực vật) · User Story + AC Dev-Ready
 
-Thẻ K-251231-789 (S99-01) · (BA) Celine (BA-1) · nghề thứ sáu, sau cờ `?cls4`. Trạng thái: chờ Mia (PO) và Ben (Tech Lead) duyệt.
+Thẻ K-251231-789 (S99-01), K-251231-822 (S99-13: PD-777, 782, 783) · (BA) Celine (BA-1) · nghề thứ sáu, sau cờ `?cls4`. Trạng thái: chờ Mia (PO) và Ben (Tech Lead) duyệt.
 
 Nguồn (đọc 31/12/2026, `origin/docs/us-093` từ `0eef1a3f`):
 - `Docs/product/SPRINT-098.md` v1.00 mục 1, 3 · `PO-DECISIONS.md` PD-721, 729, 730, 732, 739..748, 752, 754 (PD-747, 748 thay PD-742, 739), 560, 649, 652, 658, 659, 661, 662, 694, 695, 697, 703, 705.
@@ -11,12 +11,13 @@ Nguồn (đọc 31/12/2026, `origin/docs/us-093` từ `0eef1a3f`):
 - `Docs/tech/GAMEPLAY-NEXT-TECH.md` v1.04 (gọi tắt TECH): mục 2.3, 2.6, 8.
 - Mã `origin/release/0.9.7` (`e42c0bab`): `ClassId` 5 nghề, `SAVE_VERSION = 5`, `PROTOCOL_VERSION = 6`, `MAX_PARTY = 3`.
 - Mẫu format: `US-097-DUOC-SI.md` v1.16; bài học `REVIEW-US-097-DUOC-SI.md` (34 phát hiện).
+- Cập nhật v1.02: `PO-DECISIONS.md` PD-777..783; `SPRINT-098.md` v1.06 (S99-13, S99-14, AC-NM-1..6, AC-SB-1..6); `BALANCE-NEW-CLASSES.md` v1.01 mục 2, 7; mã chiêu nhập môn của Sát Thủ / Dược Sĩ `origin/feat/nhap-mon-098` (`21547447`), khoá món theo nghề `cls2Only` / `cls3Only` (`items.ts`, `items.json` ở `102287ac`).
 
 Chỉ tài liệu; chưa chạy test, chưa sửa mã. **[TẠM]** = số hoặc cách làm chưa có nguồn chốt, ghi kèm người chốt (Kane: số chiêu; Ben: kỹ thuật; Mia: luật; Dom: hình). Hình nhân vật, thú và màu chờ Harry (**H-56**).
 
 ## 0. Phạm vi và luật cứng
 
-**Làm (SPRINT-098 mục 3):** nghề Người Gọi Thú pha 1 (**thú chớp**), hệ Sinh Vật, 3 vũ khí, 10 chiêu, bộ đồ Bạn Thú Giáp, cây Trấn Phái 16 nút.
+**Làm (SPRINT-098 mục 3):** nghề Người Gọi Thú pha 1 (**thú chớp**), hệ Sinh Vật, 3 vũ khí, chiêu nhập môn cấp 3 (PD-777) và 10 chiêu mốc, bộ đồ Bạn Thú Giáp, cây Trấn Phái 16 nút.
 
 **Không làm:** thú đi theo / có máu / bị quái đánh (pha 2, 1.1 theo PD-754); động cơ Lối và T4 (PD-729; Lối ở 1.1, PD-752); 8 chiêu học chéo (1.0.1, PD-748); nội tại riêng (PD-740); Phản Ứng Hệ (1.0.1, PD-749); đổi nghề (1.0.0, PD-747); ván đội 4–6 bé; gán hệ cho quái (PD-641); số chiêu (S99-03); kế hoạch kỹ thuật (S99-02); TC (S99-07); vẽ (S99-04, 05); ngưỡng đo (S99-06).
 
@@ -37,6 +38,8 @@ Chỉ tài liệu; chưa chạy test, chưa sửa mã. **[TẠM]** = số hoặc
 | Trói | quái đứng yên tại chỗ trong thời hạn (hành vi `root_zone`), khác với chậm |
 | Đánh dấu | dấu trên quái do chim; một quái tối đa 1 dấu |
 | Pet | thú đồng hành có sẵn, không đánh, không phải thú của nghề này |
+| Chiêu nhập môn | «Gọi Sói · Nhập môn»: bản nhẹ của Gọi Sói mốc 10, ô K, mở cấp 3, mốc 10 thay chỗ (PD-777). Không tính trong 10 chiêu mốc |
+| `cls4Only` | cờ ẩn trên mẫu đồ: món chỉ được chọn khi người nhận là Người Gọi Thú (như `cls2Only`, `cls3Only`); khác cờ bật nghề `cls4`. Tên [TẠM] (Ben) |
 | 1 ô | 64 đơn vị sim |
 
 ## 2. Giả định TẠM của BA
@@ -96,7 +99,7 @@ Bảng AC: **Mã · Gốc · Cho · Khi · Thì · Kiểm bằng.**
 
 | Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
 |---|---|---|---|---|---|
-| AC-099-3-1 | PLAN 3.2 | Dữ liệu chiêu | Quét | Đủ 5 chiêu hệ Sinh Vật và 5 chiêu hệ Thực vật đúng bảng US-099-5 | vitest content |
+| AC-099-3-1 | PLAN 3.2 | Dữ liệu chiêu | Quét | Đủ 5 chiêu mốc hệ Sinh Vật và 5 chiêu mốc hệ Thực vật đúng bảng US-099-5; ngoài ra đúng 1 chiêu nhập môn hệ Sinh Vật (AC-099-5-17) | vitest content |
 | AC-099-3-2 | PLAN 3.2 vòng phụ | `elements` bật, quái thử hệ Ám | Đòn Sinh Vật trúng | Sát thương × 1,25 [TẠM] (Kane), viền sáng kèm ▲, không chữ, không số | vitest dữ liệu thử + ảnh |
 | AC-099-3-3 | PLAN 3.2 | `elements` bật, quái thử hệ Độc dược | Đòn Sinh Vật trúng | Sát thương × 0,8 [TẠM] (Kane), viền mờ kèm ▽ | vitest + ảnh |
 | AC-099-3-4 | PD-641 | `enemies.json` bản phát hành | Quét, rồi đánh với `elements` bật | 0 quái có hệ; mọi đòn × 1 | vitest |
@@ -119,7 +122,7 @@ Bảng AC: **Mã · Gốc · Cho · Khi · Thì · Kiểm bằng.**
 
 ### US-099-5 · Mười chiêu
 
-**Là** bé, **con muốn** 10 chiêu gọi thú và cây, chọn 3 chiêu mang theo, **để** đổi bạn thú tuỳ thích.
+**Là** bé, **con muốn** có chiêu gọi sói từ cấp 3, rồi 10 chiêu gọi thú và cây để chọn 3 chiêu mang theo, **để** đổi bạn thú tuỳ thích.
 
 Mana, hồi chiêu dưới đây là của **dạng a** theo PLAN 0B.2 [TẠM] (Kane). Dạng b, c, sát thương, tầm, bán kính, hồi máu: theo **hàng tương ứng** của `GOI-THU-SKILL-NUMBERS.md` (S99-03, Kane, chưa có); kiểm máy bằng so dữ liệu với bảng đó.
 
@@ -139,8 +142,15 @@ Mana, hồi chiêu dưới đây là của **dạng a** theo PLAN 0B.2 [TẠM] (
 | AC-099-5-12 | 40 Thực vật | 🌿🐾 Rừng Thú · 34 · 14 s | Tung | Vùng rừng tồn tại 5 s, thú cây nhỏ (hình) nở trong vùng và trói quái trúng; số thú nở [TẠM] (Kane) | vitest sim + ảnh |
 | AC-099-5-13 | 50 Sinh Vật | 🐯 Gọi Thú Lớn · 44 · 20 s | Tung | Hổ đứng tại chỗ 8 s, đánh quái trong tầm theo nhịp. a: hổ nhanh · b: hổ to · c: hổ đánh kèm trói; nhịp, tầm [TẠM] (Kane) | vitest sim |
 | AC-099-5-14 | 50 Thực vật | 🌳 Cây Sinh Mệnh · 44 · 20 s | Tung | Cây lớn đứng 6 s, hồi nhẹ bé trong vùng và trói quái trong vùng | vitest sim |
-| AC-099-5-15 | PLAN 0B.2 | Bé đủ cấp 10 / 20 / 30 / 40 / 50 | Mở kho chiêu | Mỗi mốc mở đúng 2 chiêu (1 Sinh Vật, 1 Thực vật); gắn tối đa 3 chiêu vào K, L, SPACE | vitest |
+| AC-099-5-15 | PLAN 0B.2 · PD-777 | Bé cấp 3, rồi 10 / 20 / 30 / 40 / 50 | Mở kho chiêu | Cấp 3–9: đúng 1 chiêu (nhập môn). Cấp 10 trở lên: mỗi mốc mở đúng 2 chiêu (1 Sinh Vật, 1 Thực vật), kho không còn bản nhập môn; gắn tối đa 3 chiêu vào K, L, SPACE | vitest |
 | AC-099-5-16 | TECH 2.3 | 5 chiêu trói / gấu / cây | Đánh boss | Boss nhận sát thương (nếu chiêu có), không bị trói (G4) | vitest sim |
+| AC-099-5-17 | PD-777 · AC-NM-1 | `skills.json`, bé Gọi Thú cấp 1 và 2 | Quét dữ liệu; vào màn | Có đúng 1 dòng «Gọi Sói · Nhập môn»: `classId` beastmaster, `key` K, `unlock` `skill_k_intro`, hệ Sinh Vật, 12 mana, hồi 4,5 s, mượn icon và hiệu ứng của Gọi Sói mốc 10 (trường `art`, như Sát Thủ / Dược Sĩ). Cấp 1–2: ô K, L, SPACE trống | vitest content + sim |
+| AC-099-5-18 | PD-777 · AC-NM-2 | Cấp 3, rồi cấp 9; lần lượt Còi, Trượng, Roi | Vào màn, bấm K khi có 1 quái trong tầm | Ô K có chiêu nhập môn, L và SPACE trống; trừ 12 mana; đúng 1 sói chớp cắn quái gần nhất đúng 1 lần rồi tan, không trói, không sói con; bấm lại sau 4,4 s chưa tung được, sau 4,5 s tung được. Đạt 3 vũ khí | vitest sim 2 cấp × 3 vũ khí + e2e |
+| AC-099-5-19 | PD-777 · BALANCE mục 2 **[TẠM]** (Kane) | Cùng bé, cùng quái thử không hệ, không chí mạng | So sát thương chiêu nhập môn với Gọi Sói dạng a mốc 10 | Bằng 0,85 × sát thương Gọi Sói mốc 10 (sai số ≤ 1 HP do làm tròn). Số gốc theo S99-03 | vitest |
+| AC-099-5-20 | PD-777 · AC-NM-3 | Nhân vật Gọi Thú tạo ở cấp 1 đang ở `MQ01-03`; một bản lưu cấp 6 chưa từng có chiêu | Lên cấp 3 ngay trong lúc chơi; mở bản lưu cấp 6. Bấm K lên bia tập | Có chiêu ngay, không tạo lại nhân vật; bước `skill` của `MQ01-03` đạt 1/1, nhiệm vụ đi tiếp; đi hết `MQ01-01`..`MQ01-04` không bước nào đứng (AC-NM-6) | vitest cấp 3, 6, 9 + e2e |
+| AC-099-5-21 | PD-777 · AC-NM-4 | Bé cấp 9 có chiêu nhập môn ở ô K | Lên cấp 10 | Ô K là 🐺 Gọi Sói **[TẠM chiêu nào vào K]** (Ben); kho không còn bản nhập môn; đóng mở game vẫn vậy | vitest |
+| AC-099-5-22 | PD-777 · TECH 2.3 | Chủ phòng và 2 khách đều có `cls4`, bé Gọi Thú cấp 3 ở máy khách | Bấm K | Cả 3 máy thấy sói đúng chỗ rồi tan; sát thương do chủ phòng tính, trúng đúng 1 lần; mana và hồi chiêu của bé đúng như khi chơi một mình | e2e 3 máy |
+| AC-099-5-23 | PD-777 · AC-NM-5 | 5 nghề cũ, `cls4` tắt | So với bản trước khi thêm chiêu | Không đổi số, kho chiêu không đổi; golden n = 1 giữ từng bit | golden + vitest |
 
 ### US-099-6 · Thú với boss và tinh anh
 
@@ -166,6 +176,16 @@ Mana, hồi chiêu dưới đây là của **dạng a** theo PLAN 0B.2 [TẠM] (
 | AC-099-7-5 | PD-695 | Bé Gọi Thú nhận quà mốc hoặc rương "chọn 1" có món bộ | Nhận | Món thuộc Bạn Thú Giáp, nhãn ghi đúng tên bộ | vitest |
 | AC-099-7-6 | PD-729 | `cls4` tắt, chưa có nhân vật Gọi Thú | Rơi đồ, mở Balo | 0 mẫu của bộ này rơi hoặc hiện | vitest |
 | AC-099-7-7 | PLAN 3.4 (ART-SYNC) | 13 mẫu | Đối chiếu ở Balo 667×375 | Đủ 13 icon đọc được ở 44 px; icon, hình món, hệ cùng ý (mũ tai thú, áo choàng có đuôi, bao tay vuốt, giày dấu chân); hình chờ H-56 | script + Dom |
+| AC-099-7-8 | PD-783 (1) · BALANCE 7.3 | `items.json` | Quét | Có đủ 3 vũ khí quà mốc `guide_whistle`, `guide_beaststaff`, `guide_vinewhip`, đúng loại, đủ tên, icon, chỉ số > 0 | vitest content |
+| AC-099-7-9 | PD-783 (1) | Bé Gọi Thú lần lượt cầm Còi, Trượng, Roi, rồi không cầm vũ khí | Nhận quà mốc tuyến chính (`MQxx-04`, `MQ10-03`) | Vũ khí quà đúng loại đang cầm; không cầm gì thì `guide_whistle`; nhận đúng 1 lần, mặc được ngay theo cấp. 0 lần ra quà thiếu vũ khí | vitest 4 ca × mọi mốc |
+| AC-099-7-10 | PD-783 (2) **[TẠM]** (Kane) | Cùng mẫu, cấp, độ hiếm | Sinh vũ khí và món quà mốc cho Gọi Thú và Dược Sĩ | Biến thể chỉ số của Gọi Thú là `energy` (không rơi về `attack`), như Pháp sư, Dược Sĩ | vitest |
+| AC-099-7-11 | PD-783 (3) · `recipes.json` | 14 công thức có `byClass` (đếm ở `102287ac`: 6 vũ khí, 8 mảnh bộ) | Quét; bé Gọi Thú rèn từng công thức khi đủ nguyên liệu | 14 / 14 có khoá `beastmaster`, nạp dữ liệu 0 lỗi. 6 công thức vũ khí ra Còi Thú của vùng đó; 8 công thức đồ ra đúng ô tương ứng của Bạn Thú Giáp; nguyên liệu, giá, tỉ lệ không đổi | vitest content + rèn 14 ca |
+| AC-099-7-12 | PD-783 (3) **[TẠM mã]** (Ben) | `items.json` | Quét mẫu Còi Thú thường | Có đủ mẫu để AC-099-7-11 và đồ khởi đầu trỏ tới, theo mẫu `*_flask`: `forest_`, `craft_moss_`, `mine_`, `swamp_`, `citadel_`, `castle_whistle` (6 mẫu), ngoài 13 mẫu của bộ và 3 mẫu `guide_` | vitest content |
+| AC-099-7-13 | yêu cầu K-251231-822 · mã `cls2Only` / `cls3Only` | Toàn bộ `items.json` | Lọc mẫu có `classAffinity = beastmaster` hoặc loại vũ khí `whistle`, `beaststaff`, `vinewhip` (gồm bộ, `guide_`, khởi đầu, theo vùng) | 100 % có `cls4Only`; 0 mẫu sót. Món dùng chung của mọi nghề không gắn cờ này | vitest quét |
+| AC-099-7-14 | AC-099-7-13 | 5 nghề cũ, `cls4` bật, mỗi nghề mỗi nguồn 10 000 lần với seed cố định | Quái, tinh anh, boss rơi, rương, hợp đồng, quà mốc, rương chọn, xưởng rèn, cửa hàng | 0 lần ra mẫu có `cls4Only`. Bé Gọi Thú cũng không nhận mẫu `cls2Only` / `cls3Only` từ các nguồn đó | vitest drop |
+| AC-099-7-15 | PD-782 · AC-SB-3 | Bé Gọi Thú (dữ liệu 0 chiêu có biến thể) | Nhận `SQ-THU-03`, `SQ-THU-05`, `SQ-BANDO-05` | Mỗi 1 sách đổi thành 6 trang (`pagesPerBook`), cộng trang sẵn có của thưởng; 0 sách biến thể vào Balo; nhận đúng 1 lần | vitest 3 nhiệm vụ |
+| AC-099-7-16 | PD-782 · AC-SB-4 | Như trên | Mở rương chọn `SQ-BANDO-03`, `-04` | Lựa chọn sách hiện icon trang + số 6; chọn thì được 6 trang; lựa chọn khác không đổi | vitest + e2e |
+| AC-099-7-17 | PD-782 · AC-SB-6 | Nhân vật Gọi Thú đã có sách biến thể trong Balo (dựng bằng dữ liệu thử) | Mở bản mới | Sách còn nguyên số lượng, không tự đổi thành trang | vitest |
 
 ### US-099-8 · Cây Trấn Phái "Bầy Bạn Thú"
 
@@ -195,7 +215,7 @@ Nguồn: TP mục 7, bảng "Người Gọi Thú" (16 nút; bảng 5 hướng �
 
 | Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
 |---|---|---|---|---|---|
-| AC-099-9-1 | PLAN 3.1 | Một mình, không bạn | Tung đủ 10 chiêu | Chiêu nào cũng có tác dụng; hồi của cây / thú cây áp lên chính bé | vitest sim |
+| AC-099-9-1 | PLAN 3.1 | Một mình, không bạn | Tung đủ 10 chiêu mốc và chiêu nhập môn | Chiêu nào cũng có tác dụng; hồi của cây / thú cây áp lên chính bé | vitest sim |
 | AC-099-9-2 | TECH 2.3 | Chủ phòng và 2 khách đều có `cls4` | Một bé gọi thú | Cả 3 máy thấy hình thú đúng chỗ, đúng thời hạn; sát thương, trói, kéo, dấu do chủ phòng tính | e2e 3 máy |
 | AC-099-9-3 | TECH 2.3 | Khách là Gọi Thú | Tung chiêu | Công hạ tính cho khách; lệch vị trí hình giữa hai máy ≤ 1 ô [TẠM] (Ben) ở RTT 220 ms | e2e có trễ |
 | AC-099-9-4 | PD-729 | Một máy không có `cls4` | Phòng có bé Gọi Thú | Ghế đó khoá bằng icon 🔒, ván không bắt đầu; máy thiếu cờ không nhận tin `start` chứa `beastmaster` hay vũ khí mới; không treo | e2e `lan_party` |
@@ -268,6 +288,10 @@ Nguồn: TP mục 7, bảng "Người Gọi Thú" (16 nút; bảng 5 hướng �
 | Thử Luyện theo mốc | 5.2 | 8-2; dùng cơ chế có sẵn, không viết nhiệm vụ mới |
 | Cân bằng, ngưỡng đo | 0.9, 7 | 11-4 |
 | Luật an toàn trẻ em | 8 | 10-9, 10-10 |
+| Chiêu nhập môn cấp 3 (PD-777) | 7 (PD) | 5-15, 5-17..5-23 |
+| Quà mốc, chỉ số, rèn (PD-783 1–3) | BALANCE 7.3 | 7-8..7-12 |
+| Sách biến thể thành trang (PD-782, 783 4) | BALANCE 7.2 dòng 1 | 7-15..7-17 |
+| Món Gọi Thú không lọt sang nghề khác | K-251231-822 | 7-13, 7-14 |
 
 ## 6. Câu hỏi còn mở (làm theo mặc định, không chặn)
 
@@ -280,6 +304,9 @@ Nguồn: TP mục 7, bảng "Người Gọi Thú" (16 nút; bảng 5 hướng �
 | Q-Ben-4 | Kéo quái (`pull`), soi bẫy ẩn (G6), đổi chủ phòng (9-8), trần vật thú (2-6: TECH ghi ≤ 4 mỗi ván ở 2.3, ≤ 6 khi ≥ 4 bé ở 2.6) | Ben | như đã ghi |
 | Q-Kane-1 | Bảng số 10 chiêu × 3 vũ khí, gồm dạng b / c của 4 chiêu cây chưa mô tả | Kane | S99-03 |
 | Q-Kane-2 | Số của Còi (đếm đòn, sát thương thú nhỏ), Trượng (vùng, nhịp), Roi (góc), Bầy Sói (số sói), chiêu chủ của `he1` | Kane | như đã ghi |
+| Q-Kane-3 | Số chiêu nhập môn (12 mana, 4,5 s, × 0,85 so dạng a) và `energy` của quà mốc | Kane | như đã ghi, PD-777, PD-783 [TẠM] |
+| Q-Ben-5 | Cấp 10 ô K nhận Gọi Sói (không phải Roi Dây)? Tên cờ `cls4Only`, mã 6 mẫu Còi theo vùng | Ben | như AC 5-21, 7-12, 7-13 |
+| Q-Mia-6 | Dược Sĩ có vũ khí rơi theo vùng đủ 3 loại × 5 vùng; PD-783 chỉ nêu Còi cho công thức rèn. Trượng Bạn Thú và Roi có mẫu theo vùng không? | Mia | không thêm: 2 loại này rơi qua mẫu của bộ |
 
 **Câu đã đóng (PO Mia):** Q-Mia-1 học chéo: 1.0.1 (PD-748). Q-Mia-2 nội tại: không (PD-740). Q-Mia-3 âm thanh: âm có sẵn (PD-741). Q-Mia-4 đổi nghề: 1.0.0, không thuộc 0.9.9 (PD-747). Q-Mia-5: nhận G3, G4, bộ 13 mẫu, +8 %, dấu chim không tăng sát thương (PD-743).
 
@@ -287,5 +314,6 @@ Nguồn: TP mục 7, bảng "Người Gọi Thú" (16 nút; bảng 5 hướng �
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.02 | 2026-12-31 | K-251231-822 (S99-13): thêm chiêu «Gọi Sói · Nhập môn» (PD-777: 5-17..5-23), quà mốc / `energy` / rèn (PD-783: 7-8..7-12), khoá món `cls4Only` (7-13, 7-14), sách thành trang (PD-782: 7-15..7-17); sửa AC 3-1, 5-15, 9-1, mục 0, từ điển, bảng nguồn. TC kéo theo (S99-07, chưa viết): 17 AC mới và 3-1, 5-15, 9-1 | (BA) Celine |
 | v1.01 | 2026-12-31 | K-251231-799: đóng Q-Mia-1..5 (PD-740, 741, 743, 747, 748); áp PD-744..746, 752, 754; thêm AC 2-10; sửa AC 2-6, 5-6, 7-1, 7-3, G3, G4, mục 0, bảng nguồn. TC kéo theo: chưa có TC (S99-07) | (BA) Celine |
 | v1.00 | 2026-12-31 | K-251231-789 (S99-01): tạo mới | (BA) Celine |
