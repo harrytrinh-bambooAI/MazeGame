@@ -38,6 +38,7 @@ export interface FeelHost {
   bossView: () => BossView | null;
   heroView: () => HeroView;
   mySeat: () => number;
+  clsOf: (seat: number) => string | undefined;
   toast: (text: string) => void;
 }
 
@@ -114,7 +115,7 @@ export class CombatFeel {
         fx.debris(ev.x, ev.y - 20, this.debrisColor(), j.particles.hit);
         return false;
       case 'enemyDefeated':
-        fx.killBurst(ev.x, ev.y, 0x9bff3c, j.particles.kill);
+        fx.killBurst(ev.x, ev.y, 0x9bff3c, j.particles.kill, this.h.clsOf(ev.seat ?? this.h.mySeat()) === 'assassin' ? 'am' : undefined);
         this.dodge.cancelNear(ev.x, ev.y);
         return false;
       case 'telegraph':

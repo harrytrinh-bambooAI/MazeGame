@@ -213,11 +213,13 @@ export class FxView {
   }
 
   /** Đợt 1A: hạ quái — nổ mảnh lớn + vòng sáng lan. */
-  killBurst(x: number, y: number, color: number, count: number) {
-    this.burst(x, y, color, count);
-    this.debris(x, y, 0xffffff, Math.round(count / 2));
+  killBurst(x: number, y: number, color: number, count: number, element?: string) {
+    const pal = element ? this.prog.cfg?.elements[element]?.palette : undefined; // US-096 AC-096-12-7: Sát Thủ hạ quái = đom đóm tím (palette hệ Ám)
+    const main = pal ? parseInt(pal[1]!.slice(1), 16) : color;
+    this.burst(x, y, main, count);
+    this.debris(x, y, pal ? parseInt(pal[2]!.slice(1), 16) : 0xffffff, Math.round(count / 2));
     const g = this.scene.add.graphics().setDepth(DEPTH.fx).setPosition(x, y - 24);
-    g.lineStyle(5, color, 0.9).strokeCircle(0, 0, 18);
+    g.lineStyle(5, main, 0.9).strokeCircle(0, 0, 18);
     this.scene.tweens.add({ targets: g, scale: 3, alpha: 0, duration: 320, ease: 'Quad.out', onComplete: () => g.destroy() });
   }
 

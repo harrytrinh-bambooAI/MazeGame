@@ -371,6 +371,7 @@ export class MazeScene extends Phaser.Scene {
         bossView: () => this.bossView,
         heroView: () => this.heroView,
         mySeat: () => this.mySeat,
+        clsOf: (seat) => (seat === this.mySeat ? app.character?.classId : this.party?.info.profiles[seat]?.cls),
         toast: (t) => app.toast(t, 'reward'),
       },
       content.juice,

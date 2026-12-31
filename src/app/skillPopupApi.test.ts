@@ -66,3 +66,12 @@ describe('skillPopupLines', () => {
     }
   });
 });
+
+describe('ATK_FRAME (Sát Thủ)', () => {
+  it('3 vũ khí Sát Thủ có khung icon đòn thường riêng; popup đòn dùng khung đó', async () => {
+    const { ATK_FRAME, attackPopupInfo } = await import('./skillPopupApi');
+    expect(Object.keys(ATK_FRAME).sort()).toEqual(['claw', 'dagger', 'shuriken']);
+    for (const w of Object.keys(ATK_FRAME)) expect(attackPopupInfo(c, w, 'assassin').frame).toBe(ATK_FRAME[w]);
+    expect(attackPopupInfo(c, 'sword', 'guardian').frame).toBe('atk_sword');
+  });
+});

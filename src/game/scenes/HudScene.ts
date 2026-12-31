@@ -9,7 +9,7 @@ import { GEAR_LIGHTS } from '../view/gearLights';
 import Phaser from 'phaser';
 import { pendingRitual } from '@/domain/character/skills';
 import { talentLaneOf, talentPendingRitual, talentQuestsFor, talentTreeOf } from '@/domain/character/talents';
-import { attackPopupInfo, kitIconFrame, HOVER_MS, hideSkillPopup, hideSkillPopupGrace, lockedPopupInfo, showSkillPopup, skillPopupInfo, type PopupInfo } from '@/app/skillPopupApi';
+import { ATK_FRAME, attackPopupInfo, kitIconFrame, HOVER_MS, hideSkillPopup, hideSkillPopupGrace, lockedPopupInfo, showSkillPopup, skillPopupInfo, type PopupInfo } from '@/app/skillPopupApi';
 import type { App } from '@/app/App';
 import { expToNext } from '@/domain/character/progression';
 import { Tile } from '@/sim/grid';
@@ -482,8 +482,8 @@ export class HudScene extends Phaser.Scene {
     // 0.7.7: cột trái căn giữa x=66 (chân dung → nhãn Lv gối mép vòng → chip ⚡ riêng); cột phải căn lề x=118, hàng cuối (vàng · lá · chip ⚡) cùng trục y=122.
     st(this.add.circle(66, 60, 32, 0x1c2045).setStrokeStyle(4, 0x2f6bff));
     const me = this.app.character;
-    const psrc = me ? frameSource(this, 'icons_portraits', portraitFrame(me.classId, me.gender)) : null;
-    if (psrc) st(this.add.image(66, 58, psrc.key, psrc.frame).setDisplaySize(54, 54));
+    const psrc = me ? this.portraitSrc(me.classId, me.gender) : null;
+    if (psrc) st(this.fitPortrait(this.add.image(66, 58, psrc.key, psrc.frame), psrc.head, 54));
     this.lvChip = st(this.add.rectangle(66, 92, 54, 18, 0x14122b, 0.95).setStrokeStyle(2, 0x2f6bff)).setInteractive({ useHandCursor: true }).on('pointerdown', () => !this.touchOn && this.app.openBag());
     this.levelText = st(this.text(66, 92, 13, '#FFFFFF', true).setOrigin(0.5));
     this.powerChip = st(this.add.rectangle(66, 122, 76, 20, 0x14122b, 0.95).setStrokeStyle(2, 0xffd23f, 0.8)).setInteractive({ useHandCursor: true }).on('pointerdown', () => !this.touchOn && this.app.openBag());
@@ -660,11 +660,11 @@ export class HudScene extends Phaser.Scene {
       const pulse = down && !calm ? 0.55 + 0.45 * Math.abs(Math.sin(this.time.now / 250)) : 1;
       g.fillStyle(0x14122b, 0.72).fillRoundedRect(c.x, c.y, c.w, c.h, 8 * u);
       g.lineStyle((down ? 3 : 2) * u, col, (wait || gone ? 0.35 : 0.9) * pulse).strokeRoundedRect(c.x, c.y, c.w, c.h, 8 * u);
-      const src = prof ? frameSource(this, 'icons_portraits', portraitFrame(prof.cls, prof.g)) : null;
+      const src = prof ? this.portraitSrc(prof.cls, prof.g) : null;
       const dim = wait ? 0.35 : gone ? 0.4 : 1;
       if (src) {
         const pic = (t.pic[i] ??= this.add.image(0, 0, src.key, src.frame));
-        pic.setVisible(true).setDisplaySize(c.w - 12 * u, c.w - 12 * u).setPosition(c.x + c.w / 2, c.y + c.w / 2 - 3 * u).setAlpha(dim);
+        this.fitPortrait(pic.setVisible(true), src.head, c.w - 12 * u).setPosition(c.x + c.w / 2, c.y + c.w / 2 - 3 * u).setAlpha(dim);
       }
       t.glyph[i]!.setText(CLASS_GLYPH[prof?.cls ?? ''] ?? '').setPosition(c.x + c.w - 8 * u, c.y + 8 * u).setFontSize(12 * u).setAlpha(dim);
       t.flag[i]!.setText(wait ? '⏳' : gone ? '📡' : down ? '💤' : '').setPosition(c.x + c.w / 2, c.y + c.h / 2 - 3 * u).setFontSize(22 * u);
@@ -723,9 +723,9 @@ export class HudScene extends Phaser.Scene {
         if (o.state !== 'down') g.fillStyle(frac > 0.5 ? 0x3fe07f : frac > 0.25 ? COLORS.gold : COLORS.danger).fillRoundedRect(bx, y0 + 10, Math.max(2, bw * frac), 9, 3);
         const prof = this.maze.party!.info.profiles[seat];
         // IN-05: chân dung nghề (không còn 🛡/🔮); chưa có atlas thì giữ glyph cũ.
-        const src = prof ? frameSource(this, 'icons_portraits', portraitFrame(prof.cls, prof.g)) : null;
+        const src = prof ? this.portraitSrc(prof.cls, prof.g) : null;
         if (src) {
-          const pic = (this.teamPics[i] ??= this.add.image(0, 0, src.key, src.frame).setDisplaySize(24, 24));
+          const pic = (this.teamPics[i] ??= this.fitPortrait(this.add.image(0, 0, src.key, src.frame), src.head, 24));
           pic.setPosition(x + 17, y0 + 14).setAlpha(o.removed ? 0.4 : 1);
           t.glyph[i]!.setText('');
         } else t.glyph[i]!.setText(CLASS_GLYPH[prof?.cls ?? ''] ?? '🙂').setPosition(x + 17, y0 + 15).setAlpha(o.removed ? 0.4 : 1);
@@ -1078,6 +1078,21 @@ export class HudScene extends Phaser.Scene {
       host,
     );
     this.touchUi.setOptions({ size: st.touchSize ?? 'M', opacity: st.touchOpacity ?? 0.85, lefty: !!st.touchLefty, haptics: st.haptics ?? true });
+  }
+
+  /** Chân dung nghề: atlas icons_portraits; Sát Thủ chưa có khung ở đó → đầu lấy từ atlas Dom `assassin_<m|f>` (cùng cách Icon của UI, K-596). */
+  private portraitSrc(cls: string, g: string): { key: string; frame: string; head: boolean } | null {
+    const p = frameSource(this, 'icons_portraits', portraitFrame(cls, g));
+    if (p) return { ...p, head: false };
+    const a = cls === 'assassin' ? frameSource(this, `assassin_${g === 'f' || g === 'female' ? 'f' : 'm'}`, 'idle_down/00') : null;
+    return a ? { ...a, head: true } : null;
+  }
+
+  /** Vừa chân dung vào ô vuông `size`; khung thân đầy đủ (Sát Thủ) thì cắt vuông phần đầu + vai. */
+  private fitPortrait(pic: Phaser.GameObjects.Image, head: boolean, size: number) {
+    if (!head) return pic.setDisplaySize(size, size);
+    const f = pic.frame; // khung đã cắt viền trống: toạ độ cắt tính trong khung gốc (realWidth × realHeight), nội dung bắt đầu ở (f.x, f.y)
+    return pic.setCrop(f.x, f.y, f.cutWidth, f.cutWidth).setOrigin((f.x + f.cutWidth / 2) / f.realWidth, (f.y + f.cutWidth / 2) / f.realHeight).setScale(size / f.cutWidth);
   }
 
   private iconFrame(id: string): SlotView['icon'] {
@@ -1453,8 +1468,8 @@ export class HudScene extends Phaser.Scene {
     const g = this.cdGfx.clear();
     const now = this.maze.world.time;
     const tv = this.touchUi;
-    if (tv) tv.setSlot('J', { label: jLabel[h.weapon] ?? 'Đánh', icon: tv ? this.iconFrame(`atk_${h.weapon}`) : null, cd: 0, dim: false, locked: false });
-    this.setSlotIcon(this.skillJ, `atk_${h.weapon}`);
+    if (tv) tv.setSlot('J', { label: jLabel[h.weapon] ?? 'Đánh', icon: tv ? this.iconFrame(ATK_FRAME[h.weapon] ?? `atk_${h.weapon}`) : null, cd: 0, dim: false, locked: false });
+    this.setSlotIcon(this.skillJ, ATK_FRAME[h.weapon] ?? `atk_${h.weapon}`);
     const slots: [Phaser.GameObjects.Container, 'K' | 'L' | 'SPACE', string][] = [
       [this.skillK, 'K', 'Cấp 3'],
       [this.skillL, 'L', 'Cấp 40'],

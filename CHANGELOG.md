@@ -6,6 +6,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Sửa bài kiểm sát thương tối thiểu của boss (K-631): Hộ vệ nhận một nửa nên số mong đợi cấp 10 từ 37/50/62 xuống 19/25/31 (Vừa/Khó/Rất khó, đòn nặng); chỉ đổi bài kiểm, game không đổi.
 - Thưởng +8 % sát thương hệ Ám của bộ Bóng Đêm Sao giờ cũng tính khi đánh boss (trước chỉ quái thường); sửa bài kiểm tiếng cho đủ 4 nghề (K-627).
 
+- Sát Thủ hạ quái tan thành đom đóm tím (hệ Ám) thay vì hạt xanh lá; chân dung Sát Thủ hiện trên khung nhân vật / đội, nút Đánh đúng icon vũ khí Sát Thủ, Phi Tiêu có hoạt ảnh ném (K-251231-628).
 - Sửa soát vòng 3 (K-624): Hộ vệ bị đánh không khiên lại bị đẩy lùi như thường (không còn tính là đỡ đòn), chiêu đập đất/lao/vùng chậm trúng boss nhận đủ sức mạnh nghề, thú cưng không nhân sức mạnh nghề của chủ.
 - Gộp Sát Thủ và bản sắc 3 nghề vào bản 0.9.6: khoá tốc đạn nhân của bản sắc đổi tên `projSpeedMul` để không trùng tốc đạn cộng của Sát Thủ; Sát Thủ không chịu bản sắc nghề (có test) (Justin, K-251231-622).
 - Bộ Bóng Đêm Sao đủ 6 món: chiêu hệ Ám mạnh thêm 8 % khi bật hệ (không đổi theo màu đồ; chiến lực và 3 nghề cũ giữ nguyên) (Justin, K-251231-619, AC-096-9-6).

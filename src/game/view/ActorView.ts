@@ -105,9 +105,9 @@ const HERO_CLIPS: Record<HeroWeapon, [string, string, string, string]> = {
   scepter: ['idle_scepter', 'run_scepter', 'attack_scepter', 'skill_scepter'],
   crossbow: ['idle_crossbow', 'run_crossbow', 'attack_crossbow', 'skill_crossbow'],
   beam_cannon: ['idle_cannon', 'run_cannon', 'attack_cannon', 'skill_cannon'],
-  // Sát Thủ: tạm dùng bộ clip kiếm / cung / búa tới khi có hình riêng (S96-04)
+  // Sát Thủ (atlas Dom S96-04: chỉ có bộ kiếm / búa / gun, không có bộ cung): dagger → kiếm, claw → búa theo TECH; shuriken ném → bộ gun (attack_bow không có trong atlas nên trước đây rơi về idle)
   dagger: ['idle', 'run', 'attack_sword', 'block'],
-  shuriken: ['idle', 'run', 'attack_bow', 'skill_bow'],
+  shuriken: ['idle_gun', 'run_gun', 'attack_gun', 'skill_gun'],
   claw: ['idle_hammer', 'run_hammer', 'attack_hammer', 'skill_hammer'],
 };
 

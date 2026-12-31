@@ -38,6 +38,24 @@ for (const vp of VPS) {
       await run(page, 'm.god = true;');
     });
 
+    // AC-096-12-7 (K-251231-628): Sát Thủ hạ quái → hạt đom đóm tím (palette Ám #8e8bff), không còn xanh lá chung #9bff3c; ≤ 60 hạt Ám (AC-096-12-6).
+    test('hạ quái: hạt Ám tím, không xanh lá', async ({ page }) => {
+      const r = await run<{ colors: number[]; counts: number[]; killed: boolean }>(page, `
+        const w = m.world; const h = w.hero; const fx = m.fx;
+        window.__bursts = []; const ob = fx.burst.bind(fx); fx.burst = (x, y, c, n, t) => { window.__bursts.push([c, n]); return ob(x, y, c, n, t); };
+        const e = w.enemies.find((x) => x.alive); h.pos = { x: e.pos.x - 40, y: e.pos.y }; h.prev = { ...h.pos };
+        await new Promise((r) => setTimeout(r, 900));
+        w.hitEnemy(e, 99999, h.pos, 0, 0, { seat: 0, noCrit: true });
+        await new Promise((r) => setTimeout(r, 60));
+        fx.sparks.pause(); fx.debrisFx.pause(); m.tweens.pauseAll(); // đóng băng để chụp hạt còn đủ
+        return { colors: window.__bursts.map((b) => b[0]), counts: window.__bursts.map((b) => b[1]), killed: !e.alive };`);
+      await page.screenshot({ path: `${process.env['SHOTS628'] ?? '/Users/harry/.claude/jobs/51cfd598/tmp/c628shots'}/kill-${vp.name}.png` });
+      expect(r.killed).toBe(true);
+      expect(r.colors).toContain(0x8e8bff);
+      expect(r.colors).not.toContain(0x9bff3c);
+      expect(r.counts.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(60);
+    });
+
     test('ẩn: mờ 50 %, vòng, 🌙, quái "?" ; hết ẩn tắt hết; không cuộn dọc', async ({ page }) => {
       expect(await run(page, 'return m.world.hero.cls ?? m.app?.character?.classId ?? "?";')).toBeTruthy();
       // Ngoài ẩn: không dấu.

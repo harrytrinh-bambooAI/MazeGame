@@ -147,9 +147,12 @@ export function skillPopupInfo(sk: SkillDef, o: { frame?: string; manaLow?: bool
   };
 }
 
+/** Khung icon đòn thường của Sát Thủ trong atlas icons_skills (Heather): tên khung không theo `atk_<vũ khí>`. */
+export const ATK_FRAME: Record<string, string> = { dagger: 'atk_twin_dagger', shuriken: 'atk_shadow_star', claw: 'atk_shadow_claw' };
+
 export function attackPopupInfo(content: Content, weapon: string, classId?: string): PopupInfo {
   const w = [...content.weaponTypes.values()].find((x) => x.id === weapon);
-  return { id: `atk_${weapon}`, frame: `atk_${weapon}`, name: w?.name ?? 'Đánh', desc: w ? short(w) : '', color: CLASS_COLOR[classId ?? ''] ?? '#ff9a3d' };
+  return { id: `atk_${weapon}`, frame: ATK_FRAME[weapon] ?? `atk_${weapon}`, name: w?.name ?? 'Đánh', desc: w ? short(w) : '', color: CLASS_COLOR[classId ?? ''] ?? '#ff9a3d' };
 }
 
 /** Chiêu còn khoá: cho bé thấy sẽ có gì (chiêu nhập môn / gói đầu của phím) + cấp mở. */
