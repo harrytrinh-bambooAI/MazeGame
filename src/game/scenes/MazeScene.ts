@@ -751,7 +751,7 @@ export class MazeScene extends Phaser.Scene {
         if (!e.alive) continue; // xác đã dọn view: không dựng lại mỗi khung (rò sprite + tween)
         this.enemyViews.set(e.uid, (v = new EnemyView(this, e)));
       }
-      if (v.update(e, alpha, now, this.world.vision.isVisible(e.pos.x, e.pos.y), this.world.shellKinds(e)) && !e.alive) this.enemyViews.delete(e.uid);
+      if (v.update(e, alpha, now, this.world.vision.isVisible(e.pos.x, e.pos.y), this.world.shellKinds(e), this.world.drowsyUntil(e)) && !e.alive) this.enemyViews.delete(e.uid);
     }
     // B-K-251229-350: 2 quái đứng sát → nhãn tên/Lv chồng thành chữ dính; chỉ giữ nhãn của quái gần anh hùng hơn.
     const hp = this.world.hero.pos;

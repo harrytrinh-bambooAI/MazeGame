@@ -340,7 +340,7 @@ export class World {
   private repairCartGo: { at: number; x: number; y: number } | null = null;
   private readonly stops: Spawn[] = [];
   /** Vùng làm chậm quái (kỹ năng gói II) và các đợt đòn đang chờ (gói III). */
-  readonly slowZones: { x: number; y: number; r: number; until: number; mul: number; veil?: boolean; follow?: number; poison?: { spec: PoisonSpec; seat: number; every: number; nextAt: number }; heal?: { pct: number; every: number; from: number } }[] = [];
+  readonly slowZones: { x: number; y: number; r: number; until: number; mul: number; veil?: boolean; drowsy?: boolean; follow?: number; poison?: { spec: PoisonSpec; seat: number; every: number; nextAt: number }; heal?: { pct: number; every: number; from: number } }[] = [];
   readonly strikes: { at: number; x: number; y: number; r: number; dmg: number; fx: string; seat?: number; stunMs?: number; healPct?: number; element?: string; shadow?: boolean; behind?: boolean; pull?: number; poison?: PoisonSpec; slow?: { ms: number; mul: number }; chain?: PoisonChain }[] = [];
   /** Tường kỹ năng tạm (biến thể Khiên Neo / Tường Băng). */
   readonly barriers: Barrier[] = [];
@@ -1511,6 +1511,13 @@ export class World {
   /** Việc cơ chế vùng đang chờ người chơi làm (gợi ý / bot). */
   mechGoals(): MechGoal[] {
     return this.mechs.flatMap((m) => m.inst.goals?.(this) ?? []);
+  }
+
+  /** 💤 (AC-097-2-3): mốc hết chậm THẬT của quái = chậm bám theo quái (đạn) hoặc vùng ngủ gật đang phủ (vùng làm chậm của Dược Sĩ). Chỉ để vẽ và gửi ảnh mạng, không đổi tốc độ. */
+  drowsyUntil(e: Enemy): number {
+    let t = e.slowUntil;
+    for (const z of this.slowZones) if (z.drowsy && z.until > this.time && Math.hypot(e.pos.x - z.x, e.pos.y - z.y) <= z.r) t = Math.max(t, z.until);
+    return t;
   }
 
   /** Hệ số tốc độ của quái tại điểm (vùng làm chậm). */

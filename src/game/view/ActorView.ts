@@ -392,7 +392,7 @@ export class EnemyView extends BaseView {
   /** null = chưa vẽ khung nào (khung đầu nhảy thẳng tới đích, BUG-H-11). */
   private shown: number | null = null;
 
-  update(e: Enemy, alpha: number, now: number, visible = true, shell: readonly ('physical' | 'magic')[] | null = null): boolean {
+  update(e: Enemy, alpha: number, now: number, visible = true, shell: readonly ('physical' | 'magic')[] | null = null, drowsyUntil = e.slowUntil): boolean {
     if (this.dying) return true;
     this.place(e.prev, e.pos, alpha, e.facing4 === 'side' && e.flipX, now);
     if (e.elite) this.sprite.setScale(1.3 / RES);
@@ -402,7 +402,7 @@ export class EnemyView extends BaseView {
     this.sprite.setAlpha(this.shown);
     this.updateLook(e, now);
     this.updateLost(e, visible);
-    this.updatePoison(e, now, visible && e.alive && !e.hidden);
+    this.updatePoison(e, now, visible && e.alive && !e.hidden, drowsyUntil);
     if (!e.alive) {
       this.dying = true;
       this.claws?.setVisible(false);
@@ -495,9 +495,9 @@ export class EnemyView extends BaseView {
   private limed = false;
 
   /** S97-16: quái dính độc ánh lime + dấu độc; đang chậm vì chiêu Độc thêm dấu 💤 (khung Heather). Chớp trúng đòn thắng màu lime. */
-  private updatePoison(e: Enemy, now: number, visible: boolean) {
+  private updatePoison(e: Enemy, now: number, visible: boolean, drowsyUntil: number) {
     const poisoned = visible && e.poisonUntil > now;
-    const asleep = visible && e.slowUntil > now;
+    const asleep = visible && drowsyUntil > now; // `World.drowsyUntil`: chậm theo quái hoặc đang đứng trong vùng ngủ gật
     if (poisoned && !this.flashUntil) (this.sprite.setTint(0xb6f03c), (this.limed = true));
     else if (this.limed && !poisoned) (this.sprite.clearTint(), (this.limed = false));
     if (poisoned || asleep || this.marks) (this.marks ??= new EnemyMarks(this.scene)).update(poisoned, asleep, this.sprite.x, this.sprite.y - (this.atlas ? 132 : 102), this.sprite.depth + 2); // trên tên + cấp quái

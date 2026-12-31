@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Dược Sĩ chưa mở: quái chậm vì đứng trong Bong Bóng Ngủ Gật (Vạc Thuốc) hay Vạc Bong Bóng Lớn nay cũng hiện 💤, ra khỏi vùng thì tắt (S97-16).
 - Sửa: pop-up chiêu vùng độc / hồi máu không còn ghi "Làm chậm 0%".
 - Sửa: chiêu phụ của cây Trấn Phái không còn ô trống ở nút bấm, bảng chiêu và pop-up (Hộ Vệ, Pháp Sư, Cung Thủ dùng hình Lối đang chọn).
 - Dược Sĩ (thử nghiệm): chiêu Độc không còn thỉnh thoảng hụt nhịp trừ máu cuối cùng.

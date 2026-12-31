@@ -240,7 +240,8 @@ function abOf(h: Hero, time: number): number[] | undefined {
   return until.some((u) => u > 0) ? [q2(until[0]!), q2(until[1]!), q2(until[2]!), Math.round(h.alchAmt('speed', time) * 100)] : undefined;
 }
 
-function enemyRec(e: Enemy, time: number): Rec {
+/** `su` = mốc hết chậm thật (chủ phòng truyền `World.drowsyUntil`: gồm cả vùng ngủ gật). */
+function enemyRec(e: Enemy, time: number, su = e.slowUntil): Rec {
   return {
     x: qi(e.pos.x),
     y: qi(e.pos.y),
@@ -257,7 +258,7 @@ function enemyRec(e: Enemy, time: number): Rec {
     // S97-18 (TECH §5): độc bám quái = [lớp, hạn]; CHỈ khi poisonUntil > time, hết hạn gửi [0,0] một lần (xem build).
     ...(e.poisonUntil > time ? { pz: [e.poisonStacks, q2(e.poisonUntil)] } : {}),
     // AC-097-2-3: hạn chậm của chiêu Độc, khách chỉ dùng để vẽ 💤 (không gửi mức); CHỈ khi slowUntil > time, hết hạn gửi 0 một lần (xem build).
-    ...(e.slowUntil > time ? { su: q2(e.slowUntil) } : {}),
+    ...(su > time ? { su: q2(su) } : {}),
   };
 }
 
@@ -301,7 +302,7 @@ export class NetEncoder {
       this.build(false, true);
     } else if (w.tick === 0) {
       this.base = { n: w.enemies.length, e: new Map(), m: new Map(), b: new Map() };
-      for (const e of w.enemies) this.base.e.set(e.uid, JSON.stringify(enemyRec(e, w.time)));
+      for (const e of w.enemies) this.base.e.set(e.uid, JSON.stringify(enemyRec(e, w.time, w.drowsyUntil(e))));
       for (const mech of w.mechs) {
         const mm = new Map<string, string>();
         for (const [k, v] of Object.entries(reflect(mech.inst, MECH_SKIP))) mm.set(k, JSON.stringify(v));
@@ -345,7 +346,7 @@ export class NetEncoder {
     const e: Record<string, Rec> = {};
     for (let i = 0; i < w.enemies.length; i++) {
       const en = w.enemies[i]!;
-      const cur = enemyRec(en, w.time);
+      const cur = enemyRec(en, w.time, w.drowsyUntil(en));
       if (!cur['ls'] && L.e.get(en.uid)?.['ls']) cur['ls'] = false;
       if (!cur['pz'] && L.e.get(en.uid)?.['pz']) cur['pz'] = [0, 0];
       if (!cur['su'] && L.e.get(en.uid)?.['su']) cur['su'] = 0;
