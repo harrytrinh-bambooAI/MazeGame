@@ -248,6 +248,8 @@
   "_note_soloEnemyCap": "PD-634 (K-531): trần tổng quái thường khi chơi MỘT MÌNH theo vùng, dùng đúng đường trần của chơi nhóm (rng.fork cap). Vùng không có khoá = không trần (Rừng, Mỏ, Nhật Nguyệt).",
   "soloEnemyCap": { "mist_swamp": 45, "gear_citadel": 55 },
   "stealth": { "bossPriorityMul": 0.5, "backstabArcDeg": 120 },
+  "_note_engineArmor": "S97-19 (US-097G-1, PD-664 số TẠM, PD-678 khoá phẳng): Giáp Cỗ Máy. Chỉ đọc khi talents.t4Live bật. cap mỗi giây = floor(maxHp x capPct x diff[mức boss]); vỡ giáp khi thanh dư >= breakMul x cap.",
+  "engineArmor": { "capPctBoss": 0.04, "capPctElite": 0.1, "diff": { "medium": 1, "hard": 0.75, "very_hard": 0.5 }, "breakMul": 3, "stunMs": 1000, "breakCdMsBoss": 8000, "breakCdMsElite": 5000 },
   "partyScale": {
     "1": {
       "enemyCountMul": 1,

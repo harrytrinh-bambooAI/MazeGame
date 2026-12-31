@@ -499,6 +499,16 @@ export const CombatSchema = z.object({
   soloEnemyCap: z.record(z.string(), z.number().int().positive()).default({}),
   /** 0.9.6 (S96-08): tàng hình — boss chỉ giảm ưu tiên bé đang ẩn (hệ số nhân lên đe dọa); đòn hiểm tính khi góc quái nhìn ↔ quái → bé lớn hơn `backstabArcDeg`. */
   stealth: z.object({ bossPriorityMul: z.number().gt(0).max(1), backstabArcDeg: z.number().min(90).max(180) }).default({ bossPriorityMul: 0.5, backstabArcDeg: 120 }),
+  /** 0.9.7 (S97-19, US-097G-1, PD-678): Giáp Cỗ Máy [TẠM, PD-664]. Trần sát thương cỗ máy mỗi giây = floor(maxHp × capPct × diff[mức boss]); phần dư lên thanh, thanh ≥ breakMul × cap thì vỡ giáp (choáng `stunMs`, hồi `breakCdMs*` từ lúc vỡ). Khoá phẳng; vắng khoá = lỗi nạp, không rơi về mặc định. */
+  engineArmor: z.object({
+    capPctBoss: z.number().gt(0).max(1),
+    capPctElite: z.number().gt(0).max(1),
+    diff: z.object({ medium: z.number().gt(0).max(1), hard: z.number().gt(0).max(1), very_hard: z.number().gt(0).max(1) }),
+    breakMul: z.number().positive(),
+    stunMs: z.number().int().min(0),
+    breakCdMsBoss: z.number().int().min(0),
+    breakCdMsElite: z.number().int().min(0),
+  }),
   partyScale: z.object({ '1': PartyScaleRow, '2': PartyScaleRow, '3': PartyScaleRow }),
 });
 export type CombatDef = z.infer<typeof CombatSchema>;
