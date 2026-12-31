@@ -536,6 +536,8 @@ export const SkillSchema = z.object({
   descShort: z.string().optional(),
   /** Dạng biến thể (Sách biến thể, Docs/product/PROPOSAL-SACH.md): id kỹ năng gốc cùng phím/gói. Chỉ dùng khi người chơi chọn dạng này. */
   variantOf: z.string().optional(),
+  /** S98-27: chiêu mượn hình (icon, clip hiệu ứng) của chiêu này (chiêu nhập môn lấy chiêu mốc 10). */
+  art: z.string().optional(),
   /** 0.9.6 S96-09: hệ của chiêu (id trong `combat.elements`); chỉ đọc khi `WorldOptions.elements` bật. */
   element: z.string().optional(),
 });
