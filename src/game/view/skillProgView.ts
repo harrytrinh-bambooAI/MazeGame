@@ -6,6 +6,8 @@ import { DEPTH } from '../config';
 import { planProg, type ProgPlan } from './skillProg';
 
 const SEGMENTS = 12;
+/** K-251231-870: chiêu Sát Thủ có hình riêng (hình trắng, dễ bị lớp ADD đè mất) → lớp theo mốc nằm dưới hình, mờ còn nửa, bớt nửa hạt. */
+const under = (id: string) => id.startsWith('kit_assassin_');
 
 export class SkillProgView {
   cfg: SkillFxConfig | null = null;
@@ -36,17 +38,21 @@ export class SkillProgView {
     const reduce = this.reduceMotion();
     const plan = planProg(this.cfg, id, reduce);
     if (!plan) return false;
+    const low = under(id);
+    // Hình vùng giữ nằm sát sàn (floorObjects + 2) → lớp dưới phải theo độ sâu của chính hình đó.
+    const base = low ? (o.clone?.depth ?? DEPTH.fx) - 0.5 : DEPTH.fx;
+    const dim = low ? 0.4 : 1;
     const now = this.scene.time.now;
     const full = now - (this.at.get(id) ?? -1e9) > Math.max(250, plan.lifeMs);
-    if (o.clone && o.key) this.glowClone(o.clone, o.key, plan, !!o.hold);
-    else if (full) this.glowDisc(x, y, plan);
+    if (o.clone && o.key) this.glowClone(o.clone, o.key, plan, !!o.hold, low ? base : o.clone.depth + 0.5, dim);
+    else if (full) this.glowDisc(x, y, plan, base, dim);
     if (!full) return true;
     this.at.set(id, now);
     this.drawn++;
     this.last = id;
-    if (plan.ringD > 0) this.ring(x, y, plan);
-    if (plan.coreR >= 2) this.core(x, y, plan);
-    for (const b of plan.burst) this.burst(x, y + 24, b.color, b.n); // burst phát ở y − 24: bù để tâm hạt trùng tâm vòng
+    if (plan.ringD > 0) this.ring(x, y, plan, base, dim);
+    if (plan.coreR >= 2) this.core(x, y, plan, low ? base : DEPTH.fx + 1, dim);
+    for (const b of plan.burst) this.burst(x, y + 24, b.color, low ? Math.ceil(b.n / 2) : b.n); // burst phát ở y − 24: bù để tâm hạt trùng tâm vòng
     return true;
   }
 
@@ -58,12 +64,12 @@ export class SkillProgView {
     this.scene.tweens.add({ targets: t, alpha: 0, delay: Math.max(0, plan.lifeMs - 260), duration: 260, onComplete: () => t.destroy() });
   }
 
-  private ring(x: number, y: number, plan: ProgPlan) {
-    const g = this.scene.add.graphics().setDepth(DEPTH.fx).setPosition(x, y);
+  private ring(x: number, y: number, plan: ProgPlan, depth: number, dim: number) {
+    const g = this.scene.add.graphics().setDepth(depth).setPosition(x, y);
     const R = plan.ringD / 2;
     const gap = Math.PI / 24;
     const step = (Math.PI * 2) / SEGMENTS;
-    g.lineStyle(4, plan.ringColor, 0.95);
+    g.lineStyle(4, plan.ringColor, 0.95 * dim);
     for (let i = 0; i < SEGMENTS; i++) g.beginPath().arc(0, 0, R, i * step + gap, (i + 1) * step - gap).strokePath();
     if (plan.ringInner !== null) {
       g.lineStyle(2, plan.ringInner, 0.8);
@@ -76,29 +82,29 @@ export class SkillProgView {
     this.fade(g, plan);
   }
 
-  private core(x: number, y: number, plan: ProgPlan) {
-    const g = this.scene.add.graphics().setDepth(DEPTH.fx + 1).setPosition(x, y).setBlendMode(Phaser.BlendModes.ADD);
-    g.fillStyle(plan.coreColor, 0.55).fillCircle(0, 0, plan.coreR);
+  private core(x: number, y: number, plan: ProgPlan, depth: number, dim: number) {
+    const g = this.scene.add.graphics().setDepth(depth).setPosition(x, y).setBlendMode(Phaser.BlendModes.ADD);
+    g.fillStyle(plan.coreColor, 0.55 * dim).fillCircle(0, 0, plan.coreR);
     // Lõi là tia lóe nóng: tắt nhanh hơn vòng (giảm chuyển động: đứng yên cùng vòng).
     if (this.reduceMotion()) this.fade(g, plan);
     else this.scene.tweens.add({ targets: g, alpha: 0, duration: Math.max(160, plan.lifeMs * 0.6), ease: 'Quad.out', onComplete: () => g.destroy() });
   }
 
-  private glowDisc(x: number, y: number, plan: ProgPlan) {
-    const g = this.scene.add.graphics().setDepth(DEPTH.fx).setPosition(x, y).setBlendMode(Phaser.BlendModes.ADD);
-    g.fillStyle(plan.ringColor, plan.glow * 0.6).fillCircle(0, 0, Math.max(20, (plan.ringD || 96) * 0.3));
+  private glowDisc(x: number, y: number, plan: ProgPlan, depth: number, dim: number) {
+    const g = this.scene.add.graphics().setDepth(depth).setPosition(x, y).setBlendMode(Phaser.BlendModes.ADD);
+    g.fillStyle(plan.ringColor, plan.glow * 0.6 * dim).fillCircle(0, 0, Math.max(20, (plan.ringD || 96) * 0.3));
     this.fade(g, plan);
   }
 
-  private glowClone(s: Phaser.GameObjects.Sprite, key: string, plan: ProgPlan, hold: boolean) {
+  private glowClone(s: Phaser.GameObjects.Sprite, key: string, plan: ProgPlan, hold: boolean, depth: number, dim: number) {
     const g = this.scene.add
       .sprite(s.x, s.y, s.texture.key)
       .setScale(s.scaleX, s.scaleY)
       .setRotation(s.rotation)
       .setFlipY(s.flipY)
       .setBlendMode(Phaser.BlendModes.ADD)
-      .setAlpha(plan.glow)
-      .setDepth(s.depth + 0.5);
+      .setAlpha(plan.glow * dim)
+      .setDepth(depth);
     g.play(key);
     if (hold) {
       s.once(Phaser.GameObjects.Events.DESTROY, () => g.destroy());
@@ -113,15 +119,16 @@ export class SkillProgView {
 
   /** Đạn chiêu đang bay: lớp sáng ADD chồng đúng clip đạn, theo đạn (vòng / lõi / hạt vẽ lúc trúng). */
   followShot(id: number, shot: Phaser.GameObjects.Sprite, key: string, fxId: string) {
+    const low = under(fxId);
     const plan = this.cfg && planProg(this.cfg, fxId, this.reduceMotion());
     if (!plan) return;
     let h = this.halos.get(id);
     if (!h) {
-      h = this.scene.add.sprite(shot.x, shot.y, shot.texture.key).setScale(shot.scaleX, shot.scaleY).setBlendMode(Phaser.BlendModes.ADD).setAlpha(plan.glow);
+      h = this.scene.add.sprite(shot.x, shot.y, shot.texture.key).setScale(shot.scaleX, shot.scaleY).setBlendMode(Phaser.BlendModes.ADD).setAlpha(plan.glow * (low ? 0.4 : 1));
       h.play(key);
       this.halos.set(id, h);
     }
-    h.setPosition(shot.x, shot.y).setRotation(shot.rotation).setFlipY(shot.flipY).setDepth(shot.depth + 0.5);
+    h.setPosition(shot.x, shot.y).setRotation(shot.rotation).setFlipY(shot.flipY).setDepth(shot.depth + (low ? -0.5 : 0.5));
   }
 
   dropShots(alive: ReadonlySet<number>) {

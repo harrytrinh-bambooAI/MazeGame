@@ -58,7 +58,7 @@
     "moveFactor": 0.35,
     "knockback": 200,
     "hitstopMs": 50,
-    "damageMul": 0.7,
+    "damageMul": 0.60,
     "hits": 3,
     "hitGapMs": 120
   },
@@ -70,19 +70,19 @@
     "moveFactor": 0.3,
     "knockback": 300,
     "hitstopMs": 70,
-    "damageMul": 1.5,
+    "damageMul": 1.20,
     "rendEvery": 3,
     "rendRadius": 96
   },
   "cauldron": {
-    "range": 128,
+    "range": 160,
     "arcDeg": 360,
     "windupMs": 250,
     "recoverMs": 270,
     "moveFactor": 0.45,
     "knockback": 420,
     "hitstopMs": 90,
-    "damageMul": 1.55
+    "damageMul": 1.70
   },
   "_note_ranged": "Đánh thường tầm xa theo vũ khí (bảng Hoạt ảnh: cung 6·14 nhả k3, súng 4·18 nhả k1, gậy 6·14 nhả k3, quyền trượng 8·12 nhả k4). Tốc độ đạn, tầm, hệ số sát thương [cân bằng]. Nỏ dùng thông số cung, pháo tia sáng dùng quyền trượng cho tới khi có art riêng.",
   "ranged": {
@@ -103,7 +103,7 @@
       "projectileSpeed": 600,
       "rangeTiles": 5,
       "radius": 7,
-      "damageMul": 0.7,
+      "damageMul": 0.52,
       "fx": "arrow",
       "count": 2,
       "spreadDeg": 8,
