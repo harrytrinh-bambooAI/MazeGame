@@ -4,6 +4,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Nội bộ: kiểm tự động dấu 💤 trên quái bằng vùng ngủ gật thật của Vạc Thuốc (K-251231-744).
+- Bản 3D thử nghiệm: Dược Sĩ mặc giáp than chì viền hồng neon như bản 2D, không còn trắng xám (K-251231-732).
+- Kho chiêu: hàng Độc, Y dược và Trấn Phái có huy hiệu riêng; 11 chiêu phụ Trấn Phái của Hộ Vệ, Pháp Sư, Xạ Thủ mỗi chiêu một hình riêng, bé nhìn là phân biệt được (K-251231-732).
 - Sửa: ô chiêu phụ không còn trống hình sau khi xoay máy lúc đang nạp; bật giảm chuyển động thì bong bóng nổ đứng yên; quái đã hạ không còn gửi dấu 💤 qua mạng (K-251231-744).
 - Dược Sĩ (thử nghiệm): Vạc Độc luôn đủ 12 nhịp độc dù tung lúc nào, không còn lúc thiếu một nhịp (K-251231-744).
 - Sửa (chơi chung qua mạng): máy khách nhặt 👟 tăng tốc không còn bị trượt người khi thả cần (K-251231-727).
