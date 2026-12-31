@@ -4,6 +4,11 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Trấn Phái (chuẩn bị, đang khoá tới khi cân bằng xong): hiệu ứng cỗ máy tầng 4 của 6 Lối to hơn hẳn tầng 3 và nằm dưới chân quái nên không che quái hay vùng báo đòn; Lối của Hộ vệ có vòng giáp thép và mũi giáo màu xanh cyan mới thay khiên vàng; giảm chuyển động thì hình đứng yên rồi mờ; bản 3D cũng có vòng nổ tầng 4 (Heather, K-251231-725 C9).
+- Trấn Phái (chuẩn bị, đang khoá): cây có thêm ô tầng 4 cho bé thấy đã mở hay chưa (ổ khoá cấp 40, cuộn Thử Lòng, cần 2 nút Lối), chiêu lớn tầng 4 có hình riêng trong Kho chiêu; bỏ dòng chữ "mở sớm ở cấp 35" (K-251231-725 C8).
+- Nội bộ: nhật ký ván ghi riêng đòn của cỗ máy lên quái và boss để đo cân bằng; bé chơi y như cũ (K-251231-741).
+- Nội bộ: thêm bài kiểm Giáp Cỗ Máy lên boss (thử thách, boss bất tử, giữ thanh Giáp, sai cấu hình); bé chơi y như cũ (K-251231-741).
+- Nội bộ: thêm bài kiểm "giống 0.9.6" khi pháp sư, xạ thủ cầm đúng gậy và cung, và mọi đòn / chiêu đánh boss không kích cỗ máy khi Giáp chưa mở; bé chơi y như cũ (K-251231-741).
+- Nội bộ (Giáp Cỗ Máy, chưa mở): đòn cỗ máy đánh boss được đánh dấu riêng để đo cân bằng tách được khỏi đòn của bé; bé chơi y như cũ (K-251231-741).
 - Nội bộ: thêm bài kiểm chiêu do Lối CHUỖI tự thả lên boss (tính như chiêu bé bấm: đúng mana, hồi chiêu, không chịu trần cỗ máy), bé chơi y như cũ (K-251231-729).
 - Trấn Phái (chuẩn bị, đang khoá tới khi cân bằng xong): tầng 4 sẽ tự mở khi Lối đã lên tầng 3 và bé qua Thử Lòng cấp 40, không tốn điểm, kèm chiêu lớn trong Kho chiêu (K-251231-725 C7).
 - Sửa (chơi chung): khi đổi chủ phòng giữa ván, cỗ máy của các bé (và Giáp khi mở) vẫn chạy tiếp thay vì mất hẳn; thanh Giáp dồn lại từ đầu, công đánh boss của từng bé được giữ, khiên đồ không còn dày hơn mức cho phép (K-251231-733).

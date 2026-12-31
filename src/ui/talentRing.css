@@ -67,6 +67,9 @@
 .tr-ring .bd.ok { background: var(--lime); color: #14122b; border-color: #14122b }
 .tr-ring .bd.no { font-size: 12px; background: #3a1420; border-color: #ff6b6b }
 .tr-ring .bd.lv { border-color: var(--gold); color: var(--gold) }
+/* ô T4 (góc dưới phải khung, ngoài cây): dấu trạng thái đặt dưới trái để không đè nút phía trên */
+.tr-ring .nd.t4.sel::after { inset: -2px }
+.tr-ring .nd.t4 .bd { top: auto; bottom: -1px; right: auto; left: -12px }
 .tr-ring .ht { position: absolute; left: -6px; top: -6px; width: 18px; height: 18px; border-radius: 50%; background: #2a2410; border: 2px solid var(--gold); color: var(--gold); font: 800 11px/14px var(--font); text-align: center }
 .tr-ring .cost { position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); display: flex; gap: 3px; padding: 2px 4px; border-radius: 6px; background: #0b0d22; border: 1px solid #2f3566 }
 .tr-ring .cost i { width: 7px; height: 7px; transform: rotate(45deg); background: var(--el-main); border-radius: 1px }

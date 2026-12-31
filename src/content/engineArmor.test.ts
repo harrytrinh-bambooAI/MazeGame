@@ -27,6 +27,10 @@ describe('combat.engineArmor (AC-097G-1-1)', () => {
     expect(() => build({ ...base.engineArmor, diff: { medium: 1, very_hard: 0.5 } })).toThrow(ContentError);
   });
 
+  it('H6 · khoá lạ trong diff (vd easy) thì nạp lỗi', () => {
+    expect(() => build({ ...base.engineArmor, diff: { ...(base.engineArmor.diff as Armor), easy: 1 } })).toThrow(ContentError);
+  });
+
   it.each([
     ['capPctBoss', 0], ['capPctBoss', 1.01], ['capPctBoss', NaN], ['capPctElite', 0], ['capPctElite', -0.1], ['capPctElite', 2],
     ['stunMs', -1], ['stunMs', 1.5], ['stunMs', NaN], ['breakCdMsBoss', -1], ['breakCdMsBoss', 0.5], ['breakCdMsElite', -5], ['breakCdMsElite', NaN],
