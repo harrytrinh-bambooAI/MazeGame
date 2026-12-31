@@ -1,0 +1,67 @@
+// K-251231-888 (Helen) · TC-098-SB-6: bản lưu do bản 0.9.6 tạo, mở bằng 0.9.8 trên cùng origin. Chạy từ gốc repo mới.
+import { spawn } from 'node:child_process';
+import { createRequire } from 'node:module';
+const require = createRequire(process.cwd() + '/package.json');
+const { chromium } = require('@playwright/test');
+const PORT = 5388, URL = `http://localhost:${PORT}/?res=1&nosw&dev`;
+const serve = async (cwd) => {
+  const p = spawn('node', ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort'], { cwd, stdio: 'ignore' });
+  for (let i = 0; i < 600; i++) { if (p.exitCode !== null) throw new Error('vite chết'); if (await fetch(`http://localhost:${PORT}/`).then((r) => r.ok, () => false)) return p; await new Promise((r) => setTimeout(r, 500)); }
+  throw new Error('vite không lên');
+};
+const stop = (p) => new Promise((r) => { p.on('exit', r); p.kill(); });
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 667, height: 375 } });
+await ctx.addInitScript(() => { if (!localStorage.getItem('mca.settings.v1')) localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ['move','telegraph','loot','skillK','night','shop','autosell','workshop','pet','hazard','bridge','lightchain','conveyor','skillPages','variantBook','runeSlot','station','collection'], coachDone: ['*'] })); });
+const errors = [];
+const openPage = async () => {
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(URL);
+  await page.waitForFunction(() => window.__mca?.app.store.get().screen === 'title' || document.querySelector('[data-testid="register-name"]'), null, { timeout: 240_000 });
+  return page;
+};
+const read = (page) => page.evaluate(async () => {
+  const app = window.__mca.app; const out = [];
+  for (const c of app.store.get().characters) {
+    await app.service.openCharacter(c.id);
+    const v = app.service.view(c.id);
+    out.push({ name: v.character.name, pages: v.stacks.get('page:skill')?.qty ?? 0, books: ['book:variant_1','book:variant_2','book:variant'].reduce((a, k) => a + (v.stacks.get(k)?.qty ?? 0), 0), learned: Object.keys(v.character.flags).filter((f) => /variant/i.test(f)) });
+  }
+  return out.sort((a, b) => a.name.localeCompare(b.name));
+});
+const step = (x) => console.log('STEP', x);
+const guard = setTimeout(() => { console.log('RES qua gio', JSON.stringify(errors)); process.exit(2); }, 600_000);
+let server = await serve(process.env.OLD_DIR);
+step('serve 096');
+try {
+  let page = await openPage();
+  step('mo 096');
+  await page.evaluate(async () => {
+    const app = window.__mca.app;
+    for (const [name, classId] of [['Mot', 'guardian'], ['Haibe', 'mage']]) {
+      const ch = await app.createCharacter({ name, classId, gender: 'male' });
+      await app.service.openCharacter(ch.id);
+      const out = await app.service.dispatch({ type: 'dev.grant', charId: ch.id, requestId: crypto.randomUUID(), stacks: { 'book:variant_1': 1, 'book:variant_2': 1, 'page:skill': 3 }, flags: ['variant:x'] });
+      if (!out.ok) throw new Error(JSON.stringify(out));
+    }
+  });
+  step('tao xong');
+  await page.reload(); await page.waitForFunction(() => window.__mca?.app.store.get().screen === 'title', null, { timeout: 240_000 });
+  console.log('RES 096', JSON.stringify(await read(page)));
+  await page.close();
+  await stop(server);
+  server = await serve(process.cwd());
+  step('serve 098');
+  page = await openPage();
+  // "tắt app ngay khi vừa vào": chọn bé thứ nhất rồi đóng tab ngay.
+  await page.getByTestId('continue').first().click();
+  await page.close();
+  for (const n of [1, 2]) {
+    page = await openPage();
+    await page.waitForTimeout(3000);
+    console.log(`RES 098 lan ${n}`, JSON.stringify(await read(page)));
+    await page.close();
+  }
+  console.log('RES errors', JSON.stringify(errors));
+} finally { clearTimeout(guard); await browser.close(); server.kill(); }

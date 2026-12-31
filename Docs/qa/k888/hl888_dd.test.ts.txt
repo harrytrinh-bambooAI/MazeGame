@@ -1,0 +1,165 @@
+// K-251231-868: bé rời HẲN, bé mới nhận lại đúng số ghế phòng → anh hùng cũ phải nằm yên, không nhận gì của bé mới. Mất mạng trong hạn thì về đúng nhân vật.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { getContent } from '@/content';
+import { skillsFor } from '@/domain/character/skills';
+import { referenceHeroGear, referenceHeroStats } from '@/domain/testing/heroes';
+import { FakeNetwork } from '@/net/fake';
+import { LanSession } from '@/net/session';
+import { SeatSummary } from '@/net/protocol';
+import { parseAsciiLevel } from '@/sim/level';
+import type { HeroInput } from '@/sim/types';
+import { World } from '@/sim/world';
+import { PartyContext } from '@/party/context';
+import { partyInfoFromSession } from '@/party/link';
+import { baseOf, seatFromBase, seatFromSummary } from '@/party/summary';
+
+const content = getContent();
+const flush = async () => {
+  for (let i = 0; i < 25; i++) await Promise.resolve();
+};
+const CLASSES = ['guardian', 'ranger', 'mage'] as const;
+const WEAPON = { guardian: 'sword', ranger: 'bow', mage: 'wand' } as const;
+const LV = 10;
+const ARENA = ['#'.repeat(40), ...Array.from({ length: 14 }, (_, i) => (i === 6 ? '#.....P' + '.'.repeat(26) + '#' : '#' + '.'.repeat(38) + '#')), '#'.repeat(40)];
+const idle: HeroInput = { mx: 0, my: 0, attack: false, interact: false };
+const level = () => parseAsciiLevel('t', 'forest', LV, ARENA);
+
+function summaryOf(cls: (typeof CLASSES)[number]): SeatSummary {
+  const sk = skillsFor(content, cls, LV);
+  const gear = referenceHeroGear(content, cls, LV);
+  return SeatSummary.parse({
+    stats: referenceHeroStats(content, cls, LV),
+    weapon: WEAPON[cls],
+    shield: cls === 'guardian',
+    pet: null,
+    skills: Object.fromEntries(Object.entries(sk).map(([k, s]) => [k, { id: s.id, classId: s.classId, name: s.name, key: s.key, unlock: s.unlock, manaCost: s.manaCost, cooldownMs: s.cooldownMs, castMs: s.castMs, behavior: s.behavior, params: s.params, desc: s.desc }])),
+    gear: { rangedDamage: gear.rangedDamage, skillCost: gear.skillCost, cdr: gear.cdr, manaRegen: gear.manaRegen, specials: gear.specials },
+    potionPct: 0.35,
+  });
+}
+
+/** 3 máy; `n` bé đầu vào ván (mỗi máy một PartyContext: bé 0 chủ phòng), máy còn lại để vào sau. */
+const hold = { v: false };
+const EV: string[] = [];
+async function setup(n: 2 | 3 = 2) {
+  const net = new FakeNetwork();
+  const now = { t: 1000 };
+  const clock = { now: () => now.t };
+  const sums = CLASSES.map(summaryOf);
+  const sessions = CLASSES.map((_, i) => new LanSession({ url: 'ws://x/lan', WebSocketCtor: net.WebSocketCtor, hero: { cls: CLASSES[i]!, g: 'm', n: ['Bơ', 'Sữa', 'Kem'][i]!, lv: LV }, summary: sums[i], pingMs: 1000, graceMs: 20_000 }));
+  sessions[0]!.create();
+  await flush();
+  for (let i = 1; i < n; i++) {
+    sessions[i]!.join(sessions[0]!.room.code!);
+    await flush();
+    sessions[i]!.setReady(true);
+    await flush();
+  }
+  const start = { level: 'gen:forest:mid1', lv: LV, seed: 'mid-seed', seats: sums.slice(0, n).map(baseOf) };
+  expect(sessions[0]!.start(start)).toBe(true);
+  await flush();
+  const worlds: World[] = [];
+  const ctxs: PartyContext[] = [];
+  for (let i = 0; i < n; i++) {
+    const info = partyInfoFromSession(sessions[i]!)!;
+    const ctx = new PartyContext(sessions[i]!, info, sums.slice(0, n), clock);
+    const w = new World(level(), content, { seed: start.seed, party: i === 0 ? sums.slice(0, n).map(seatFromSummary) : start.seats.map(seatFromBase) });
+    if (ctx.host) ctx.host.attach(w);
+    else ctx.client!.attach(w);
+    worlds.push(w);
+    ctxs.push(ctx);
+    await flush();
+  }
+  const host = ctxs[0]!.host!;
+  const world = worlds[0]!;
+  const tick = async (k = 20) => {
+    for (let j = 0; j < k; j++) {
+      now.t += 1000 / 60;
+      world.step(host.inputs(idle));
+      for (const e of world.drainEvents()) if (e.type !== "heroAttack") EV.push(`${Math.round(world.time)}:${e.type}:${(e as any).seat ?? ""}:${(e as any).by ?? ""}`);
+      host.afterStep();
+      if (world.tick % 3 === 0) await flush();
+      if (hold.v) ctxs[1]?.client?.push(idle, true);
+      else ctxs[1]?.client?.push(idle, false);
+      for (const c of ctxs.slice(1)) c.client?.frame(1000 / 60);
+    }
+  };
+  await tick();
+  /** Máy `i` rớt mạng quá hạn relay giữ chỗ (không tự nối lại). */
+  const lose = async (i: number) => {
+    sessions[i]!.conn.setGraceMs(0);
+    const sock = net.all[i]!;
+    net.down = true;
+    sock.drop();
+    await vi.advanceTimersByTimeAsync(200_000);
+    net.down = false;
+    await flush();
+    await tick();
+  };
+  /** Máy `i` (chưa trong phòng) vào phòng đang chơi. */
+  const join = async (i: number) => {
+    sessions[i]!.join(sessions[0]!.room.code!);
+    await flush();
+    await tick();
+  };
+  return { net, sessions, sums, ctxs, worlds, host, world, tick, lose, join };
+}
+
+
+
+describe('TC-098-DD-2/3 (Helen): rớt HẲN đường nối máy khách đang đỡ rồi nối lại', () => {
+  beforeEach(() => vi.useFakeTimers()); afterEach(() => vi.useRealTimers());
+  async function run(cutMs: number, release: boolean, n: 2 | 3 = 2) {
+    hold.v = false;
+    const r = await setup(n);
+    EV.length = 0;
+    const w = r.world;
+    const kid = w.heroes[0]!;
+    w.heroes[1]!.pos = { x: kid.pos.x + 40, y: kid.pos.y }; w.heroes[1]!.prev = { ...w.heroes[1]!.pos };
+    kid.hp = 1; w.damageHero(1e9, { x: 0, y: 0 }, 0, kid);
+    await r.tick(30);
+    hold.v = true;
+    for (let i = 0; i < 200 && kid.reviveMs < w.scale.reviveChannelMs / 2; i++) await r.tick(1);
+    const before = Math.round(kid.reviveMs);
+    const sock = r.net.all[1]!;
+    r.net.down = true; sock.drop(); await flush();
+    const s: [number, string, number, string][] = [];
+    let ms = 0;
+    const step = async (k: number) => { for (let i = 0; i < k; i++) { await vi.advanceTimersByTimeAsync(1000 / 60); await r.tick(1); ms += 1000 / 60; if (Math.round(ms) % 500 < 16) s.push([Math.round(ms), kid.state, Math.round(kid.reviveMs), `t=${Math.round(w.time)} du=${Math.round(kid.downedUntil)} hp=${Math.round(kid.hp)}/${kid.maxHp} by=${kid.reviveBy}`]); } };
+    if (release) hold.v = false;
+    await step(Math.round(cutMs / (1000 / 60)));
+    const atEnd = { st: kid.state, r: Math.round(kid.reviveMs) };
+    r.net.down = false;
+    await step(600);
+    (await import('node:fs')).appendFileSync('/Users/harry/.claude/jobs/51cfd598/tmp/hl888-tmp/dd.out', n + ' be, cat ' + cutMs + ' tha=' + release + ' ' + JSON.stringify({ before, ch: w.scale.reviveChannelMs, atEnd, ev: EV.slice(-8), removed: w.heroes.map((h) => h.removed), st: w.heroes.map((h) => h.state), respawnMs: content.combat.hero.respawnMs }) + '\n');
+    return { before, atEnd, kid };
+  }
+  async function silent(cutMs: number, release: boolean) {
+    hold.v = false;
+    const r = await setup(2); EV.length = 0;
+    const w = r.world; const kid = w.heroes[0]!;
+    w.heroes[1]!.pos = { x: kid.pos.x + 40, y: kid.pos.y }; w.heroes[1]!.prev = { ...w.heroes[1]!.pos };
+    kid.hp = 1; w.damageHero(1e9, { x: 0, y: 0 }, 0, kid);
+    await r.tick(30); hold.v = true;
+    for (let i = 0; i < 200 && kid.reviveMs < w.scale.reviveChannelMs / 2; i++) await r.tick(1);
+    const before = Math.round(kid.reviveMs);
+    const session = r.sessions[1]!; const send = session.sendApp.bind(session); let down = true; const q: Parameters<typeof send>[] = [];
+    session.sendApp = (...a: Parameters<typeof send>) => (down ? q.push(a) > 0 : send(...a));
+    if (release) hold.v = false;
+    const s: unknown[] = [];
+    for (let i = 1; i <= cutMs / (1000 / 60); i++) { await r.tick(1); if (i % 60 === 0) s.push([i / 60, kid.state, Math.round(kid.reviveMs)]); }
+    const atEnd = [kid.state, Math.round(kid.reviveMs)];
+    down = false; for (const a of q.splice(0)) send(...a);
+    let upAfter = -1;
+    for (let i = 1; i <= 300; i++) { await r.tick(1); if (upAfter < 0 && kid.state !== 'down') upAfter = Math.round((i * 1000) / 60); }
+    (await import('node:fs')).appendFileSync('/Users/harry/.claude/jobs/51cfd598/tmp/hl888-tmp/dd.out', 'IM LANG cat ' + cutMs + ' tha=' + release + ' ' + JSON.stringify({ before, s, atEnd, upAfterMs: upAfter, end: [kid.state, Math.round(kid.reviveMs)] }) + '\n');
+  }
+  it('im lang DD-2', async () => { await silent(2000, false); });
+  it('im lang DD-3a', async () => { await silent(5000, false); });
+  it('im lang DD-3b', async () => { await silent(2000, true); });
+  it('3be DD-2', async () => { await run(2000, false, 3); });
+  it('3be DD-3a', async () => { await run(5000, false, 3); });
+  it('DD-2 ngắt 2 s, giữ nút', async () => { await run(2000, false); });
+  it('DD-3a ngắt 5 s, giữ nút', async () => { await run(5000, false); });
+  it('DD-3b thả nút trong lúc ngắt 2 s', async () => { await run(2000, true); });
+});

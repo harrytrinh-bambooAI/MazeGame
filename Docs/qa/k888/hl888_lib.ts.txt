@@ -1,0 +1,82 @@
+// K-251231-888 (Helen): dùng chung cho các spec hai máy. Relay cục bộ + mỗi máy một proxy TCP để cắt mạng riêng.
+import { expect, type Browser, type Page } from '@playwright/test';
+import { createServer, connect, type Socket } from 'node:net';
+import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
+import { ALL_TUTORIALS, waitForMaze } from './helpers';
+
+export const NEW = process.env['NEW_URL'] ?? 'http://localhost:5387';
+export const OLD = process.env['OLD_URL'] ?? 'http://localhost:5385';
+export const SHOTS = '/Users/harry/.claude/jobs/51cfd598/tmp/hl888-tmp/shots';
+export let relay: LanServer;
+export const startRelay = async () => { relay = await startLanServer({ port: 0, host: '127.0.0.1' }); };
+
+export async function proxy(to: number) {
+  const socks = new Set<Socket>();
+  let downUntil = 0;
+  const srv = createServer((a) => {
+    if (Date.now() < downUntil) return void a.destroy();
+    const b = connect(to, '127.0.0.1');
+    socks.add(a); socks.add(b);
+    a.on('error', () => b.destroy()); b.on('error', () => a.destroy());
+    a.on('close', () => (b.destroy(), socks.delete(a))); b.on('close', () => (a.destroy(), socks.delete(b)));
+    a.pipe(b); b.pipe(a);
+  });
+  await new Promise<void>((r) => srv.listen(0, '127.0.0.1', r));
+  return { port: (srv.address() as { port: number }).port, cut: (ms: number) => { downUntil = Date.now() + ms; for (const s of socks) s.destroy(); }, close: () => { for (const s of socks) s.destroy(); srv.close(); } };
+}
+export type P = { page: Page; errs: string[]; base: string; flags: string; name: string; px: Awaited<ReturnType<typeof proxy>> };
+export async function open(browser: Browser, name: string, o: { base?: string; flags?: string; cls?: 'alchemist' | 'assassin' | 'guardian'; reduced?: boolean; vp?: { width: number; height: number } } = {}): Promise<P> {
+  const ctx = await browser.newContext({ viewport: o.vp ?? { width: 667, height: 375 }, isMobile: true, hasTouch: true, reducedMotion: o.reduced ? 'reduce' : 'no-preference' });
+  const page = await ctx.newPage();
+  const p: P = { page, errs: [], base: o.base ?? NEW, flags: o.flags ?? '', name, px: await proxy(relay.port) };
+  page.on('pageerror', (e) => p.errs.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') p.errs.push(m.text()); });
+  await page.addInitScript((ids) => { localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids, coachDone: ['*'] })); localStorage.setItem('mca.partyGuide.seen', '1'); }, ALL_TUTORIALS);
+  await page.goto(`${p.base}/?res=1&nosw${p.flags}`);
+  await expect(page.getByTestId('register-name')).toBeVisible({ timeout: 240_000 });
+  if (o.cls === 'alchemist') await page.locator('.class-card', { has: page.getByTestId('head-alchemist') }).click();
+  if (o.cls === 'assassin') await page.locator('.class-card', { has: page.getByTestId('head-assassin') }).click();
+  await page.getByTestId('register-name').fill(name);
+  await page.keyboard.press('Enter');
+  await waitForMaze(page);
+  await lobby(p);
+  return p;
+}
+export async function lobby(p: P) {
+  await p.page.goto(`${p.base}/?res=1&nosw&lobby&lan=127.0.0.1:${p.px.port}${p.flags}`);
+  await expect(p.page.getByTestId('lobby')).toBeVisible({ timeout: 180_000 });
+  await p.page.getByTestId('net-pick-lan').click();
+}
+export async function create(h: P) {
+  await h.page.getByTestId('lobby-create').click();
+  await h.page.getByTestId('create-ok').click();
+  await expect(h.page.getByTestId('lobby-code')).toBeVisible({ timeout: 60_000 });
+  return (await h.page.getByTestId('lobby-code').textContent())!.replace(/\D/g, '');
+}
+export async function join(g: P, code: string) {
+  await g.page.getByTestId(`room-card-${code}`).click({ timeout: 60_000 });
+  await expect(g.page.getByTestId('lobby-code')).toBeVisible({ timeout: 60_000 });
+}
+export const ev = <T = any>(p: P, body: string) => p.page.evaluate(`(() => { const app = window.__mca.app; const m = window.__mca.maze(); const w = m?.world; ${body} })()`) as Promise<T>;
+export const inGame = async (p: P) => { await p.page.waitForFunction(() => window.__mca?.party()?.net === 'ok' && window.__mca.party()!.time > 1500, null, { timeout: 180_000 }); };
+export const shot = (p: P, n: string) => p.page.screenshot({ path: `${SHOTS}/${n}.png` });
+export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+export const log = (k: string, v: unknown) => console.log('RES', k, JSON.stringify(v));
+/** Trạng thái nhìn thấy ở một máy. */
+export const view = (p: P) => ev(p, `const r = app.party?.session.room; const pv = window.__mca.party?.(); return { screen: app.store.get().screen, level: app.store.get().levelId, inParty: !!app.party, role: pv?.role ?? null, seat: pv?.seat ?? null, party: app.party?.info?.party ?? null, names: app.party?.info?.profiles?.map((x) => x?.n) ?? null, removed: pv?.heroes.map((h) => +h.removed).join('') ?? null, pos: pv?.heroes.map((h) => [Math.round(h.x), Math.round(h.y)]) ?? null, room: r ? { me: r.me, phase: r.phase, waiting: r.waiting, party: r.party, members: r.members.map((x) => x.seat + ':' + x.hero?.n + (x.away ? '(away)' : '')) } : null, waitingUi: !!document.querySelector('[data-testid="lobby-waiting"]'), invite: [...document.querySelectorAll('[data-testid^="party-invite-"]')].map((e) => e.getAttribute('data-testid') + ' ' + e.textContent), toasts: app.store.get().toasts.map((t) => t.text) };`);
+/** Giữ phím mũi tên; trả số px anh hùng của máy `p` (ghế `seat`) đi được, đo ở máy chủ phòng `h`. */
+export async function drive(h: P, p: P, seat: number) {
+  const at = () => ev<{ x: number; y: number }>(h, `return { ...w.heroes[${seat}].pos };`);
+  let best = 0;
+  for (const key of ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp']) {
+    const a = await at();
+    await p.page.keyboard.down(key); await sleep(1800); await p.page.keyboard.up(key); await sleep(700);
+    const b = await at();
+    best = Math.max(best, Math.hypot(b.x - a.x, b.y - a.y));
+    if (best > 40) break;
+  }
+  return Math.round(best);
+}
+/** Chủ phòng kết thúc ván (giả lập qua cổng) và đưa cả phòng về sảnh. */
+export const endMatch = (h: P) => ev(h, `m.finished = true; m.partyEnded = true; m.hostLink.end('win'); void app.completeLevel(m.runFacts());`);
+export const closeAll = async (...ps: P[]) => { for (const p of ps) { p.px.close(); await p.page.context().close(); } };

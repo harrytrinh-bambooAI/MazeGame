@@ -1,0 +1,90 @@
+// K-251231-888 (Helen): TC-098-GH-2..9, 11. Ghế dùng lại, trình duyệt + relay cục bộ + proxy cắt mạng.
+import { expect, test } from '@playwright/test';
+import * as L from './_hl888_lib';
+
+test.beforeAll(L.startRelay);
+test.setTimeout(900_000);
+
+const start = async (h: L.P, gs: L.P[]) => {
+  const code = await L.create(h);
+  for (const g of gs) await L.join(g, code);
+  await L.sleep(3000);
+  await h.page.getByTestId('lobby-start').click();
+  for (const p of [h, ...gs]) await L.inGame(p);
+  await L.ev(h, 'window.__mca.partyCalm(); window.__mca.partyGather(); w.godMode = true;');
+  return code;
+};
+const T0 = Date.now();
+const step = (s: string) => console.log('STEP', Math.round((Date.now() - T0) / 1000), s);
+
+// GH-2/3/4/11 (+GH-6 khách cũ, GH-7 chủ cũ): 2 bé, bé cũ rời, bé mới nhận ghế 1.
+for (const [tag, hb, gb, leave] of [['moi', L.NEW, L.NEW, 'bam'], ['mang', L.NEW, L.NEW, 'mang'], ['gh6', L.NEW, L.OLD, 'bam'], ['gh7', L.OLD, L.NEW, 'bam']] as const) {
+  test(`ghe-${tag}`, async ({ browser }) => {
+    const h = await L.open(browser, 'Chu', { base: hb });
+    const a = await L.open(browser, 'Cu', { base: gb });
+    const b = await L.open(browser, 'Moi', { base: gb });
+    step('open');
+    const code = await start(h, [a]);
+    L.log(`${tag} truoc`, { a: await L.view(a), h: await L.view(h) });
+    if (leave === 'bam') await L.ev(a, 'void app.quitToTitle();');
+    else { a.px.cut(10 * 60_000); await L.sleep(175_000); }
+    await h.page.waitForTimeout(5000);
+    L.log(`${tag} sau-roi host`, await L.view(h));
+    step('join moi');
+    await L.join(b, code);
+    await L.sleep(5000);
+    L.log(`${tag} GH-2 host`, await L.view(h)); L.log(`${tag} GH-2 moi`, await L.view(b));
+    await L.shot(h, `${tag}-gh2-host`); await L.shot(b, `${tag}-gh2-moi`);
+    // GH-3: bé mới ngắt mạng 5 s rồi nối.
+    b.px.cut(5000); await L.sleep(15_000);
+    L.log(`${tag} GH-3 moi`, await L.view(b)); L.log(`${tag} GH-3 host`, await L.view(h));
+    await L.shot(b, `${tag}-gh3-moi`);
+    if (tag === 'mang') {
+      // GH-3 phần sau: ván kết thúc → đội trưởng bấm "Đi tiếp" → bé mới vào ván sau, lái được.
+      await L.endMatch(h); await L.sleep(8000);
+      L.log(`${tag} het van moi`, await L.view(b));
+      await h.page.getByText('Đi tiếp').click({ timeout: 30_000 }).catch((e) => L.log(`${tag} khong co Di tiep`, String(e).slice(0, 80)));
+      for (let i = 0; i < 90; i++) { if ((await L.view(b)).inParty) break; await L.sleep(2000); }
+      await L.inGame(b).catch(() => L.log(`${tag} moi khong vao van sau`, 1));
+      await L.ev(h, 'window.__mca.partyCalm(); window.__mca.partyGather();'); await L.sleep(3000);
+      const v = await L.view(b); L.log(`${tag} van sau moi`, v); L.log(`${tag} van sau host`, await L.view(h));
+      if (v.seat != null && v.seat >= 0) L.log(`${tag} van sau lai duoc px`, await L.drive(h, b, v.seat));
+      await L.shot(b, `${tag}-van-sau-moi`);
+    } else {
+      // GH-4 + GH-11: bé thứ tư được mời vào tổ.
+      const c = await L.open(browser, 'Tu', { base: gb });
+      await L.join(c, code);
+      await L.sleep(4000);
+      L.log(`${tag} GH-4 host truoc moi`, await L.view(h));
+      const btn = h.page.locator('[data-testid^="party-invite-"]').filter({ hasNot: h.page.locator('x') });
+      const n = await h.page.locator('button[data-testid^="party-invite-"]').count();
+      L.log(`${tag} GH-4 nut`, { n, ids: await h.page.locator('button[data-testid^="party-invite-"]').evaluateAll((es) => es.map((e) => e.getAttribute('data-testid'))) });
+      if (n) {
+        await h.page.locator('button[data-testid^="party-invite-"]').first().click({ force: true });
+        await c.page.getByTestId('req-accept').click({ timeout: 40_000 }).catch((e) => L.log(`${tag} GH-4 khong thay loi moi`, String(e).slice(0, 80)));
+        await L.inGame(c).catch(() => L.log(`${tag} GH-4 tu khong vao`, 1));
+        await L.sleep(4000);
+      }
+      L.log(`${tag} GH-4 tu`, await L.view(c)); L.log(`${tag} GH-4 host`, await L.view(h));
+      await L.shot(c, `${tag}-gh4-tu`); await L.shot(h, `${tag}-gh4-host`);
+      b.px.cut(5000); await L.sleep(15_000);
+      L.log(`${tag} GH-4 moi chop mang`, await L.view(b)); L.log(`${tag} GH-4 host sau`, await L.view(h));
+      L.log(`${tag} GH-11 the doi may tu`, await L.ev(c, 'return app.party?.teamCard?.().heroes.map((x) => x.n);'));
+      if (tag === 'gh6' || tag === 'gh7') {
+        // Chủ rời, máy khách lên làm chủ.
+        await L.ev(h, 'void app.quitToTitle();'); await L.sleep(20_000);
+        L.log(`${tag} chu roi: tu`, await L.view(c)); L.log(`${tag} chu roi: moi`, await L.view(b)); await L.shot(c, `${tag}-chu-roi-tu`);
+        L.log(`${tag} errs`, [h.errs, a.errs, b.errs, c.errs]);
+        return L.closeAll(h, a, b, c);
+      }
+      // GH-3: ván kết thúc thì bé mới vào ván sau, lái được.
+      await L.endMatch(h); await L.sleep(8000);
+      L.log(`${tag} het van host`, await L.view(h)); L.log(`${tag} het van moi`, await L.view(b));
+      await L.shot(h, `${tag}-het-van-host`); await L.shot(b, `${tag}-het-van-moi`);
+      L.log(`${tag} errs`, [h.errs, a.errs, b.errs, c.errs]);
+      await L.closeAll(c);
+    }
+    L.log(`${tag} errs`, [h.errs, a.errs, b.errs]);
+    await L.closeAll(h, a, b);
+  });
+}

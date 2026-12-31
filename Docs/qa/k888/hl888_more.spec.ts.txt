@@ -1,0 +1,150 @@
+// K-251231-888 (Helen): TC-098-GH-5/8/9, DD-2/3, ST-5/7, NU-2.
+import { test } from '@playwright/test';
+import * as L from './_hl888_lib';
+
+test.beforeAll(L.startRelay);
+test.setTimeout(1_700_000);
+const T0 = Date.now();
+const step = (s: string) => console.log('STEP', Math.round((Date.now() - T0) / 1000), s);
+const calm = (h: L.P) => L.ev(h, 'window.__mca.partyCalm(); window.__mca.partyGather(); w.godMode = true;');
+const start = async (h: L.P, gs: L.P[]) => {
+  const code = await L.create(h);
+  for (const g of gs) await L.join(g, code);
+  await L.sleep(3000);
+  await h.page.getByTestId('lobby-start').click();
+  for (const p of [h, ...gs]) await L.inGame(p);
+  await calm(h);
+  return code;
+};
+const save = (p: L.P) => L.ev(p, "const id = app.store.get().charId ?? app.store.get().characters[0].id; return app.service.exportCharacter(id).then((t) => { const s = JSON.parse(t); return { gold: s.character.gold, level: s.character.level, items: s.items.map((i) => i.id).sort().join(), equipment: JSON.stringify(s.character.equipment) }; });");
+const hero = (h: L.P, seat: number) => L.ev(h, `const x = w.heroes[${seat}]; return { weapon: x.weapon, atk: Math.round(x.atk), maxHp: x.maxHp, removed: x.removed, pos: [Math.round(x.pos.x), Math.round(x.pos.y)] };`);
+
+test('gh5', async ({ browser }) => {
+  const h = await L.open(browser, 'Chu');
+  const a = await L.open(browser, 'Cu');
+  const code = await start(h, [a]);
+  step('vao van');
+  const s0 = await save(a), h0 = await hero(h, 1);
+  a.px.cut(5000); await L.sleep(20_000);
+  L.log('GH-5a truoc/sau', { s0, h0, h1: await hero(h, 1), s1: await save(a) });
+  L.log('GH-5a a', await L.view(a));
+  await calm(h);
+  L.log('GH-5a lai duoc px', await L.drive(h, a, 1));
+  await L.shot(a, 'gh5a-cu');
+  a.px.cut(600_000); await L.sleep(175_000);
+  L.log('GH-5b mat han: a', await L.view(a)); L.log('GH-5b host', await L.view(h)); await L.shot(a, 'gh5b-mat');
+  a.px.cut(0);
+  await L.lobby(a); await L.join(a, code).catch((e) => L.log('GH-5b join loi', String(e).slice(0, 200))); await L.sleep(8000);
+  L.log('GH-5b vao lai: a', await L.view(a)); L.log('GH-5b vao lai: host', await L.view(h)); await L.shot(a, 'gh5b-cho');
+  await L.endMatch(h); await L.sleep(8000);
+  await h.page.getByText('Đi tiếp').click({ timeout: 30_000 }).catch((e) => L.log('GH-5b khong co Di tiep', String(e).slice(0, 80)));
+  for (let i = 0; i < 90; i++) { if ((await L.view(a)).inParty) break; await L.sleep(2000); }
+  await L.inGame(a).catch(() => L.log('GH-5b cu khong vao van sau', 1));
+  await calm(h); await L.sleep(3000);
+  const v = await L.view(a); L.log('GH-5b van sau a', v);
+  if (v.seat != null) L.log('GH-5b lai duoc px', await L.drive(h, a, v.seat));
+  L.log('GH-5b save', await save(a)); await L.shot(a, 'gh5b-van-sau');
+  L.log('GH-5 errs', [h.errs, a.errs]);
+  await L.closeAll(h, a);
+});
+
+test('gh8', async ({ browser }) => {
+  const h = await L.open(browser, 'Chu');
+  const a = await L.open(browser, 'Cu');
+  const c = await L.open(browser, 'ChoCu');
+  const code = await start(h, [a]);
+  await L.join(c, code); await L.sleep(5000); step('cho cu');
+  await L.ev(a, 'void app.quitToTitle();'); await L.sleep(8000);
+  const b = await L.open(browser, 'Moi');
+  await L.join(b, code); await L.sleep(8000);
+  L.log('GH-8 host', await L.view(h)); L.log('GH-8 cho cu', await L.view(c)); L.log('GH-8 moi', await L.view(b));
+  L.log('GH-8 nhan tren may cho cu', await c.page.locator('[data-testid^="member-"]').evaluateAll((es) => es.map((e) => `${e.getAttribute('data-testid')}: ${(e as HTMLElement).innerText.replace(/\s+/g, ' ')} | ${e.getAttribute('aria-label') ?? ''} ${e.getAttribute('title') ?? ''}`)));
+  await L.shot(c, 'gh8-cho-cu'); await L.shot(h, 'gh8-host');
+  L.log('GH-8 errs', [h.errs, c.errs, b.errs]);
+  await L.closeAll(h, a, b, c);
+});
+
+test('gh9', async ({ browser }) => {
+  const h = await L.open(browser, 'Chu');
+  const a = await L.open(browser, 'Cu');
+  const c = await L.open(browser, 'Hai');
+  const code = await start(h, [a, c]);
+  await L.ev(a, 'void app.quitToTitle();'); await L.sleep(8000);
+  const b = await L.open(browser, 'Moi');
+  await L.join(b, code); await L.sleep(6000); step('moi cho');
+  const s0 = await save(c), sb = await save(b);
+  L.log('GH-9 truoc', { h: await L.view(h), c: await L.view(c), b: await L.view(b) });
+  await L.ev(h, 'void app.quitToTitle();'); await L.sleep(25_000);
+  L.log('GH-9 sau c', await L.view(c)); L.log('GH-9 sau b', await L.view(b));
+  L.log('GH-9 save', { c0: s0, c1: await save(c), b0: sb, b1: await save(b) });
+  await L.shot(c, 'gh9-hai'); await L.shot(b, 'gh9-moi');
+  L.log('GH-9 errs', [c.errs, b.errs]);
+  await L.closeAll(h, a, b, c);
+});
+
+test('dd', async ({ browser }) => {
+  const h = await L.open(browser, 'Chu');
+  const g = await L.open(browser, 'Khach');
+  await start(h, [g]);
+  const kid = () => L.ev(h, 'const x = w.heroes[0]; return { st: x.state, r: Math.round(x.reviveMs), t: Math.round(w.time) };');
+  const hold = (v: boolean) => L.ev(g, `m.input2.touch.interactHeld = ${v};`);
+  for (const [tc, cut, release] of [['DD-2', 2000, false], ['DD-3a', 5000, false], ['DD-3b', 2000, true]] as const) {
+    await hold(false);
+    await L.ev(h, 'w.godMode = false; window.__mca.partyCalm(); window.__mca.partyGather(); w.godMode = false;'); await L.sleep(3500);
+    await L.ev(h, 'window.__mca.partyDown(0);'); await L.sleep(1500);
+    step(tc);
+    L.log(`${tc} nga`, await kid());
+    await hold(true);
+    let k = await kid();
+    for (let i = 0; i < 100 && k.r < 500 && k.st === 'down'; i++) { await L.sleep(60); k = await kid(); }
+    const samples: unknown[] = [['truoc cat', k]];
+    const t0 = Date.now();
+    g.px.cut(cut);
+    if (release) { await L.sleep(500); await hold(false); }
+    for (let i = 0; i < 24; i++) { await L.sleep(500); samples.push([Date.now() - t0, await kid()]); if (i === 3) await L.shot(h, `${tc}-ngat-host`); }
+    L.log(tc, samples);
+    await L.shot(h, `${tc}-sau-host`);
+    await hold(false);
+    if ((await kid()).st === 'down') { await L.ev(h, 'const x = w.heroes[0]; x.state = "idle"; x.hp = x.maxHp; x.reviveMs = 0;'); }
+  }
+  L.log('DD errs', [h.errs, g.errs]);
+  await L.closeAll(h, g);
+});
+
+for (const reduced of [false, true]) test(`st-${reduced ? 'giam' : 'thuong'}`, async ({ browser }) => {
+  const h = await L.open(browser, 'Chu', { flags: '&cls2' });
+  const g = await L.open(browser, 'Bong', { flags: '&cls2', cls: 'assassin', reduced });
+  await start(h, [g]);
+  const list = await L.ev<any[]>(h, "return app.content.classKit.skills.filter((s) => s.id.startsWith('kit_assassin_')).map((s) => [s.id, s.name]);");
+  L.log('ST chieu', list);
+  const give = async (re: RegExp) => {
+    const id = list.find((x) => re.test(x[1]))![0];
+    for (const p of [h, g]) await L.ev(p, `const x = w.heroes[1]; const s = app.content.classKit.skills.find((s) => s.id === '${id}'); x.skills = { K: s }; x.mana = x.maxMana; x.cooldownUntil = {};`);
+    return id;
+  };
+  const toasts = (p: L.P) => L.ev<string[]>(p, 'return app.store.get().toasts.map((t) => t.text);');
+  const press = async () => { await g.page.keyboard.down('k'); await L.sleep(600); await g.page.keyboard.up('k'); };
+  if (!reduced) {
+    await L.ev(h, 'w.enemies.length = 0;'); await L.sleep(2000);
+    const id = await give(/Sau Lưng/);
+    const m0 = await L.ev(h, 'const x = w.heroes[1]; return { mana: x.mana, cd: x.cooldownUntil.K ?? 0, t: w.time };');
+    const seen: unknown[] = [];
+    for (let i = 0; i < 3; i++) { await press(); await L.sleep(500); seen.push({ g: await toasts(g), h: await toasts(h) }); if (i === 0) { await L.shot(g, 'st5-khach'); await L.shot(h, 'st5-host'); } }
+    L.log('ST-5', { id, m0, m1: await L.ev(h, 'const x = w.heroes[1]; return { mana: x.mana, cd: x.cooldownUntil.K ?? 0, t: w.time };'), seen });
+  }
+  // ST-7: Phân Thân Bóng, bé khách.
+  await L.ev(h, "const x = w.heroes[1]; const tx = Math.floor(x.pos.x / 64), ty = Math.floor(x.pos.y / 64); w.enemies.length = 0; for (const dx of [1, 2]) { const e = w.spawnEnemy('moss_wolf', tx + dx, ty); e.hp = 1e9; e.maxHp = 1e9; e.attackReadyAt = 1e12; e.speed = 0; }");
+  await L.sleep(2000);
+  const id = await give(/Phân Thân/);
+  await g.page.keyboard.down('k'); await L.sleep(300); await g.page.keyboard.up('k');
+  const samples: unknown[] = [];
+  for (let i = 0; i < 14; i++) {
+    const s = await L.ev(g, 'return { n: m.shadows.length, a: m.shadows.map((x) => +(x.s.alpha ?? x.s.list?.[0]?.alpha ?? -1).toFixed(2)), vis: m.shadows.map((x) => x.s.visible), t: Math.round(w.time) };');
+    samples.push(s);
+    if (s.n && i < 8) await L.shot(g, `st7-${reduced ? 'giam' : 'thuong'}-khach-${i}`);
+    await L.sleep(300);
+  }
+  L.log(`ST-7 ${reduced ? 'giam' : 'thuong'}`, { id, reducedMQ: await g.page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches), samples });
+  L.log('ST errs', [h.errs, g.errs]);
+  await L.closeAll(h, g);
+});

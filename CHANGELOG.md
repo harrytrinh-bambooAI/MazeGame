@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- K-251231-888: chạy 21 ca chơi hai máy và nâng cấp từ 0.9.6: không thấy mất dữ liệu; 1 lỗi: nút tải lại màu vàng đè lên ô nhiệm vụ khi chơi chung ở điện thoại ngang.
 - K-251231-841: chạy 18 ca giữ bản lưu và chiêu cấp 3 trên bản gộp 0.9.8: 16 đạt, 2 đạt kèm ghi chú, 0 lỗi mất dữ liệu; thấy 1 lỗi vẽ số sát thương lúc có lúc không.
 - K-251231-872: viết thêm 49 ca kiểm cho các phần còn lại của 0.9.8 (sách thành trang, chống mất bản lưu, Sát Thủ, màn chào, chơi chung khi ghế dùng lại); chưa chạy.
 - K-251231-881: đo lại lần hai sau khi chỉnh số: Vạc Thuốc nhanh hơn ở đa số vùng nhưng vẫn chưa đạt mức giờ; Sát Thủ không bị hạ quá mức nhưng sát thương vẫn cao hơn Pháp sư, rõ nhất là Phi Tiêu.

@@ -1,0 +1,32 @@
+// K-251231-888 (Helen): TC-098-GH-6/7 phần "chủ rời, khách lên làm chủ" khi KHÔNG còn bé chờ (bé chờ rời trước, tránh S5).
+import { test } from '@playwright/test';
+import * as L from './_hl888_lib';
+
+test.beforeAll(L.startRelay);
+test.setTimeout(1_700_000);
+for (const [tag, hb, gb] of [['gh6', L.NEW, L.OLD], ['gh7', L.OLD, L.NEW]] as const) {
+  test(`chu-${tag}`, async ({ browser }) => {
+    const h = await L.open(browser, 'Chu', { base: hb });
+    const a = await L.open(browser, 'Cu', { base: gb });
+    const c = await L.open(browser, 'Hai', { base: gb });
+    const code = await L.create(h);
+    await L.join(a, code); await L.join(c, code); await L.sleep(3000);
+    await h.page.getByTestId('lobby-start').click();
+    for (const p of [h, a, c]) await L.inGame(p);
+    await L.ev(h, 'window.__mca.partyCalm(); window.__mca.partyGather(); w.godMode = true;');
+    await L.ev(a, 'void app.quitToTitle();'); await L.sleep(8000);
+    const b = await L.open(browser, 'Moi', { base: gb });
+    await L.join(b, code); await L.sleep(5000);
+    L.log(`chu-${tag} co be cho`, await L.view(h));
+    await b.page.getByTestId('lobby-leave').click();
+    await b.page.getByTestId('lobby-leave-yes').click({ timeout: 90_000 });
+    for (let i = 0; i < 40; i++) { if (!(await L.view(h)).room.members.some((x: string) => x.startsWith('1:'))) break; await L.sleep(2000); }
+    L.log(`chu-${tag} be cho da roi`, await L.view(h));
+    await L.ev(h, 'void app.quitToTitle();'); await L.sleep(25_000);
+    L.log(`chu-${tag} sau chu roi: hai`, await L.view(c));
+    await L.shot(c, `chu-${tag}-hai`);
+    L.log(`chu-${tag} hai lai duoc`, await L.ev(c, "const x = w?.heroes; return x ? { removed: x.map((h) => +h.removed).join(''), role: window.__mca.party()?.role, time: Math.round(w.time) } : null;"));
+    L.log(`chu-${tag} errs`, c.errs);
+    await L.closeAll(h, a, b, c);
+  });
+}

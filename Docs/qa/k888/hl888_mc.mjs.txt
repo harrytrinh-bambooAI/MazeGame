@@ -1,0 +1,91 @@
+// K-251231-888 (Helen) · TC-098-MC-8, MC-9 trên bản BUILD (vite preview). OLD_DIR = mã v0.9.6 đã build. Chạy từ gốc repo mới.
+import { spawn } from 'node:child_process';
+import { createRequire } from 'node:module';
+import os from 'node:os';
+const require = createRequire(process.cwd() + '/package.json');
+const { chromium } = require('@playwright/test');
+const SHOTS = process.env.SHOTS;
+const OLD = process.env.OLD_DIR, NEW = process.cwd();
+const serve = async (cwd, port) => {
+  const p = spawn('node', ['node_modules/vite/bin/vite.js', 'preview', '--port', String(port), '--strictPort'], { cwd, stdio: 'ignore' });
+  for (let i = 0; i < 400; i++) { if (p.exitCode !== null) throw new Error('preview chết ' + port); if (await fetch(`http://localhost:${port}/`).then((r) => r.ok, () => false)) return p; await new Promise((r) => setTimeout(r, 500)); }
+  throw new Error('preview không lên');
+};
+const stop = (p) => new Promise((r) => { p.on('exit', r); p.kill(); });
+const INIT = () => { if (!localStorage.getItem('mca.settings.v1')) localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ['move','telegraph','loot','skillK','night','shop','autosell','workshop','pet','hazard','bridge','lightchain','conveyor','skillPages','variantBook','runeSlot','station','collection'], coachDone: ['*'] })); };
+const inWorld = () => !!window.__mca?.maze()?.world;
+const browser = await chromium.launch();
+const T = { timeout: 240_000 };
+try {
+  if (process.env.ONLY !== 'mc9') {
+    // MC-8: hai lượt — (a) ngắt mạng NGAY sau lần mở đầu của bản mới, (b) để 45 s cho bản mới lưu xong rồi mới ngắt.
+    for (const wait of [0, 45_000]) {
+      let server = await serve(OLD, 5393);
+      const ctx = await browser.newContext({ viewport: { width: 667, height: 375 }, deviceScaleFactor: 2 });
+      await ctx.addInitScript(INIT);
+      const errors = [];
+      const watch = (pg) => { pg.on('pageerror', (e) => errors.push('pageerror ' + e.message)); pg.on('console', (m) => { if (m.type() === 'error' || m.text().includes('Splash')) errors.push(m.text().slice(0, 200)); }); };
+      const js = (pg) => pg.evaluate(() => [...document.scripts].map((s) => s.src.split('/').pop()).filter(Boolean));
+      let page = await ctx.newPage(); watch(page);
+      await page.goto('http://localhost:5393/');
+      await page.getByTestId('register-name').waitFor(T);
+      await page.getByText('chơi được cả khi không có mạng').waitFor(T);
+      await page.getByTestId('register-name').fill('Cu'); await page.keyboard.press('Enter');
+      await page.locator('[data-testid="register-name"]').waitFor({ state: 'hidden', ...T });
+      await page.locator('canvas').first().waitFor(T); await page.waitForTimeout(8000);
+      const v0 = await js(page);
+      await page.close(); await stop(server);
+      server = await serve(NEW, 5393);
+      page = await ctx.newPage(); watch(page);
+      await page.goto('http://localhost:5393/'); await page.waitForLoadState('load');
+      if (wait) await page.waitForTimeout(wait);
+      await ctx.setOffline(true); await stop(server);
+      await page.close();
+      page = await ctx.newPage(); watch(page);
+      await page.goto('http://localhost:5393/?splash');
+      await page.getByTestId('splash-start').waitFor(T);
+      await page.waitForTimeout(6000);
+      const tag = wait ? 'b' : 'a';
+      await page.screenshot({ path: `${SHOTS}/mc8${tag}-offline-splash.png` });
+      const info = await page.evaluate(async () => ({ text: document.body.innerText.replace(/\s+/g, ' ').slice(0, 200), notice: !!document.querySelector('[data-testid="notice-error"]'), caches: await caches.keys(), cached: (await Promise.all((await caches.keys()).map(async (k) => (await (await caches.open(k)).keys()).map((r) => new URL(r.url).pathname)))).flat().filter((p) => p.includes('splash')) }));
+      const v1 = await js(page);
+      await page.getByTestId('splash-start').click();
+      const cont = page.getByTestId('continue');
+      await cont.first().click({ timeout: 90_000 }).catch((e) => errors.push('continue ' + e.message.slice(0, 100)));
+      await page.waitForTimeout(15_000);
+      await page.screenshot({ path: `${SHOTS}/mc8${tag}-offline-vao-choi.png` });
+      const canvas = await page.locator('canvas').count();
+      console.log('RES MC-8' + tag, JSON.stringify({ wait, v0, v1, info, canvas, notice2: await page.getByTestId('notice-error').count(), errors: errors.slice(0, 12) }));
+      await ctx.close();
+    }
+  }
+  // MC-9
+  const s0 = await serve(OLD, 5391), s1 = await serve(NEW, 5392);
+  const times = { '096': [], '098': [] };
+  for (let i = 0; i < 3; i++) for (const [tag, port] of i % 2 ? [['098', 5392], ['096', 5391]] : [['096', 5391], ['098', 5392]]) {
+    const ctx = await browser.newContext({ viewport: { width: 667, height: 375 }, serviceWorkers: 'block' });
+    await ctx.addInitScript(INIT);
+    const page = await ctx.newPage();
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send('Network.enable');
+    await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 100, downloadThroughput: 1.5 * 1024 * 1024, uploadThroughput: 750 * 1024 });
+    await page.goto(`http://localhost:${port}/?dev&splash`);
+    await page.getByTestId('splash-start').waitFor(T);
+    await page.waitForTimeout(3000);
+    let t = Date.now();
+    await page.getByTestId('splash-start').click({ force: true });
+    await page.getByTestId('register-name').waitFor(T);
+    const a = Date.now() - t;
+    await page.getByTestId('register-name').fill('Do');
+    t = Date.now();
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(inWorld, null, T);
+    const b = Date.now() - t;
+    times[tag].push({ start_to_dk: a, dk_to_lang: b, tong: a + b, level: await page.evaluate(() => window.__mca.maze().world.level.id), load: +os.loadavg()[0].toFixed(0) });
+    console.log('RES MC-9', tag, JSON.stringify(times[tag].at(-1)));
+    await ctx.close();
+  }
+  const med = (a) => a.map((x) => x.tong).sort((x, y) => x - y)[1];
+  console.log('RES MC-9 trung vi', JSON.stringify({ '096': med(times['096']), '098': med(times['098']) }));
+  await stop(s0); await stop(s1);
+} finally { await browser.close(); }

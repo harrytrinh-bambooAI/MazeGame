@@ -1,0 +1,4 @@
+  ✓  1 [chromium] › tests/e2e/_hl888_acc.spec.ts:120:1 › ACC-ID · máy chủ: đăng ký ở máy A, nhập ID ở máy B (trình duyệt mới) ra đúng nhân vật + save (1.3m)
+  ✓  2 [chromium] › tests/e2e/_hl888_acc.spec.ts:169:1 › ACC-ID · một phiên mỗi ID: B đăng nhập cùng ID → A bị đá về màn nhập ID, không ghi đè được (2.8m)
+  ✓  3 [chromium] › tests/e2e/_hl888_acc.spec.ts:229:1 › ACC-ID · ✖ gỡ khỏi máy này (máy chủ còn) + máy bị đá nhập lại ID nhận bản máy chủ (1.6m)
+  3 passed (5.9m)

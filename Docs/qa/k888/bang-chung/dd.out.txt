@@ -1,0 +1,3 @@
+IM LANG cat 2000 tha=false {"before":767,"s":[[1,"down",1167]],"atEnd":["down",1167],"upAfterMs":367,"end":["idle",0]}
+IM LANG cat 5000 tha=false {"before":767,"s":[[1,"down",1167],[2,"down",1167],[3,"down",0],[4,"down",0],[5,"down",0]],"atEnd":["down",0],"upAfterMs":1517,"end":["idle",0]}
+IM LANG cat 2000 tha=true {"before":767,"s":[[1,"down",1167]],"atEnd":["down",1167],"upAfterMs":-1,"end":["down",0]}

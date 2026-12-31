@@ -1,0 +1,55 @@
+// K-251231-888 (Helen): TC-098-NU-2 — ván 3 bé, máy đang KHÔNG được lưu, 932×430 có --sa-*.
+import { expect, test } from '@playwright/test';
+import * as L from './_hl888_lib';
+
+test.beforeAll(L.startRelay);
+test.setTimeout(1_700_000);
+const markNewer = (p: L.P) => p.page.evaluate(() => new Promise<void>((ok, fail) => { const o = indexedDB.open('me-cung-anh-sang'); o.onsuccess = () => { const tx = o.result.transaction('meta', 'readwrite'); tx.objectStore('meta').put(999, 'saveVersion'); tx.oncomplete = () => (o.result.close(), ok()); tx.onerror = () => fail(tx.error); }; }));
+
+test('nu2', async ({ browser }) => {
+  const vp = { width: 932, height: 430 };
+  const h = await L.open(browser, 'Chu', { vp });
+  const a = await L.open(browser, 'Hai', { vp });
+  const u = await L.open(browser, 'Khong', { vp });
+  await markNewer(u);
+  await L.lobby(u);
+  const code = await L.create(h);
+  await L.join(a, code); await L.join(u, code);
+  await L.sleep(3000);
+  await h.page.getByTestId('lobby-start').click();
+  for (const p of [h, a, u]) await L.inGame(p);
+  await L.ev(h, 'window.__mca.partyCalm(); window.__mca.partyGather(); w.godMode = true;');
+  await L.sleep(4000);
+  const box = () => u.page.evaluate(() => { const c = document.querySelector('[data-testid="update-chip"]')!.getBoundingClientRect(); const o = ((window as any).__mca.hud().panelRects() as { id: string; r: any }[]).find((x) => x.id === 'objective')!.r; return { chipY: [Math.round(c.top), Math.round(c.bottom)], obj: [Math.round(o.y), Math.round(o.y + o.h)], oy: Math.round(Math.min(c.bottom, o.y + o.h) - Math.max(c.top, o.y)) }; });
+  L.log('NU-2 chua co sa', await box());
+  await L.shot(u, 'nu2-khong-sa');
+  await u.page.evaluate(() => (window as any).__mcaSafeArea(0, 47, 21, 47));
+  await L.sleep(4000);
+  await expect(u.page.getByTestId('update-chip')).toBeVisible({ timeout: 40_000 });
+  await L.shot(u, 'nu2-truoc');
+  const res = await u.page.evaluate(() => {
+    const el = document.querySelector('[data-testid="update-chip"]') as HTMLElement;
+    const moving = el.getAnimations();
+    for (const m of moving) (m.pause(), (m.currentTime = 800));
+    const c = el.getBoundingClientRect();
+    const hud = (window as any).__mca.hud().panelRects() as { id: string; r: { x: number; y: number; w: number; h: number } }[];
+    const dom = [...document.querySelectorAll('button')].filter((b) => b !== el && (b as HTMLElement).checkVisibility()).map((b) => { const r = b.getBoundingClientRect(); return { id: b.getAttribute('data-testid') ?? b.getAttribute('aria-label') ?? b.className, r: { x: r.x, y: r.y, w: r.width, h: r.height } }; });
+    for (const m of moving) m.play();
+    const all = [...hud, ...dom];
+    const hits = all.map(({ id, r }) => ({ id, w: Math.round(Math.min(c.right, r.x + r.w) - Math.max(c.left, r.x)), h: Math.round(Math.min(c.bottom, r.y + r.h) - Math.max(c.top, r.y)) })).filter((o) => o.w > 0 && o.h > 0);
+    const cs = getComputedStyle(el);
+    return { chip: { x: Math.round(c.x), y: Math.round(c.y), w: Math.round(c.width), h: Math.round(c.height) }, border: cs.borderColor + ' ' + cs.borderWidth, hits, ids: all.map((x) => x.id), scroll: document.documentElement.scrollHeight - innerHeight };
+  });
+  L.log('NU-2', res);
+  await u.page.getByTestId('update-chip').click({ force: true });
+  await expect(u.page.getByTestId('reload-ask')).toBeVisible();
+  await L.shot(u, 'nu2-hoi');
+  const btns = await u.page.locator('[data-testid="reload-ask"] button').evaluateAll((es) => es.map((e) => e.getAttribute('data-testid')));
+  await u.page.locator('[data-testid="reload-ask"] button:not([data-testid="reload-yes"])').click();
+  await expect(u.page.getByTestId('reload-ask')).toHaveCount(0);
+  await L.sleep(3000);
+  const v = await L.view(u);
+  L.log('NU-2 sau khi chon khong', { btns, v, px: await L.drive(h, u, v.seat) });
+  L.log('NU-2 errs', [h.errs, a.errs, u.errs]);
+  await L.closeAll(h, a, u);
+});

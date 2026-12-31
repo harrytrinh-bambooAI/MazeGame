@@ -1,0 +1,12 @@
+A {"relayPartyOfNew":[0],"waiting":true,"infoParty":[0,-1],"roomParty":[0,1],"nutMoiHien":true,"addMember":false}
+B {"phase":"lobby","waiting":true} → {"phase":"lobby","waiting":true,"me":1,"relayParty":[0],"heroRemovedOnHost":true}
+C {"moi":1,"waiting":true}
+C sau khi chủ rời {"hostMoi":1,"beDangChoi":"lobby","end":"quit"}
+D {"ok":true,"relayParty":[0,2],"beTrung":{"phase":"lobby","waiting":true},"beDuocMoi":{"phase":"started","info":[0,1,2],"my":2}}
+D bé trùng chớp mạng {"phase":"lobby","waiting":true,"removed":[false,true,false]}
+E {"removed":false,"di":212,"party":[[0,1,2],[0,1,2],[0,1,2]],"keys":0,"h0":true}
+F0 [0,1,-1]
+F {"moi":2,"khach1":[0,1,2],"chu":[0,1,-1],"conn":"open"}
+F chủ mới {"isHost":true,"removed":[true,false,true],"weapon":["sword","bow","wand"]}
+F bé mới chớp mạng {"removed":[true,false,false]}
+G {"b1Host":true,"removed":[false,false,true],"a":[0,1,-1],"b":[0,1,-1],"conn0":"open","role0":"client","the":["guardian","ranger","mage"]}
