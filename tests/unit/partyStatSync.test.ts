@@ -466,3 +466,64 @@ describe('K-774: trần khiên bộ đồ khi áp tóm tắt giữa ván', () =>
     expect(r.hostWorld.heroes[1]!.gearShieldPct).toBe(content.combat.liveRules.gearShieldMax);
   });
 });
+
+// ------------------------------------------------------------------ K-774 (F6): luật đúng trong mã nhưng trước đây chưa có test giữ
+describe('K-774: chỉ số giữa ván (các đột biến từng lọt)', () => {
+  beforeEach(() => void vi.useFakeTimers({ toFake: ['setInterval', 'setTimeout'] }));
+  afterEach(() => void vi.useRealTimers());
+
+  it('đang ngã rồi lên cấp: chỉ số đổi nhưng vẫn ngã, không được hồi máu', async () => {
+    const r = await rig();
+    const h = r.hostWorld.heroes[1]!;
+    Object.assign(h, { state: 'down', hp: 0, downedUntil: 1e12 });
+    const maxHp = h.maxHp;
+    r.players[1]!.char.level = 20;
+    r.scene(1).onLevelUp();
+    await r.tick(0, 30);
+    expect(h.maxHp).toBeGreaterThan(maxHp);
+    expect([h.state, h.hp]).toEqual(['down', 0]);
+  });
+
+  it('lên cấp rồi đổi đồ: lần đổi đồ không hồi đầy máu lần nữa', async () => {
+    const r = await rig();
+    r.players[1]!.char.level = 20;
+    r.scene(1).onLevelUp();
+    await r.tick(0, 30);
+    const h = r.hostWorld.heroes[1]!;
+    h.hp = Math.round(h.maxHp * 0.5);
+    speedBoots(r.players[1]!);
+    r.scene(1).refreshStats();
+    await r.tick(0, 30);
+    expect(h.hp).toBeLessThan(h.maxHp * 0.6);
+  });
+
+  it('đổi đồ: chỉ số phụ và chí mạng / hồi máu của nghề tới được chủ phòng', async () => {
+    const r = await rig();
+    const me = r.sessions[1]!.room.members.find((m) => m.seat === r.sessions[1]!.room.me)!;
+    const sum = buildSummary(content, r.players[1]!.char, r.players[1]!.items);
+    r.sessions[1]!.setHero(me.hero!, { ...sum, gear: { ...sum.gear, manaRegen: sum.gear.manaRegen + 1 }, kit: { ...sum.kit!, critRate: 0.17, hpRegenPct: 0.01 } });
+    const h = r.hostWorld.heroes[1]!;
+    const regen = h.manaRegen;
+    await r.tick(0, 12);
+    expect(h.manaRegen).toBeCloseTo(regen + 1, 6);
+    expect([h.critRate, h.hpRegenPct]).toEqual([0.17, 0.01]);
+  });
+
+  it('đổi chủ phòng: máu / mana đang cao hơn trần mới thì kẹp xuống', async () => {
+    const r = await migRig();
+    Object.assign(r.worlds[0]!.heroes[2]!, { maxHp: 99999, hp: 99999, maxMana: 9999, mana: 9999 });
+    await r.tick(12);
+    expect(r.worlds[2]!.heroes[2]!.hp, 'khách đã thấy số cao').toBe(99999);
+    const h = (await r.migrate()).heroes[2]!;
+    expect(h.maxHp).toBeLessThan(99999);
+    expect([h.hp <= h.maxHp, h.mana <= h.maxMana]).toEqual([true, true]);
+  });
+
+  it('khách chưa thấy `wb` của chủ phòng: từ chối ngay, không gửi tin, không trừ món', async () => {
+    const r = await migRig(); // chưa bật buffDrops → ảnh không có `wb`
+    const send = vi.spyOn(r.sessions[2]!, 'sendApp');
+    const scene = r.scene(2) as unknown as { probeUse(t: 'speed' | 'shield'): unknown };
+    expect([scene.probeUse('speed'), scene.probeUse('shield')]).toEqual([false, false]);
+    expect(send).not.toHaveBeenCalled();
+  });
+});
