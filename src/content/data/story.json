@@ -4442,7 +4442,7 @@
    "steps": [
     "Đối chiếu biển nhà với bản đồ, tìm người nhận khi các hành lang đổi chỗ và trao thư tại Bến Sậy."
    ],
-   "rewardText": "1.760 vàng + 1.180 EXP. Sách biến thể hợp nghề đã mở gói I, cộng 2 trang sách; không thêm slot kỹ năng.",
+   "rewardText": "1.760 vàng + 1.180 EXP. 8 trang sách kỹ năng; không thêm slot kỹ năng.",
    "stages": [
     {
      "type": "visit",
@@ -4569,7 +4569,7 @@
    "steps": [
     "Dùng phản chiếu nhận ra lối đi phụ, tắt bẫy theo nhịp và giải câu đố mở rương; có công tắc ánh sáng cục bộ."
    ],
-   "rewardText": "3.260 vàng + 2.030 EXP. Rương chọn 1 món vàng cấp 28 ở slot thiếu hoặc 1 sách biến thể gói I.",
+   "rewardText": "3.260 vàng + 2.030 EXP. Rương chọn 1 món vàng cấp 28 ở slot thiếu hoặc 6 trang sách kỹ năng.",
    "stages": [
     {
      "type": "rotate",
@@ -4844,7 +4844,7 @@
    "steps": [
     "Xoay một mặt số có ô số 13 là ký hiệu phòng bí mật; giải chuỗi điểm neo, không chờ 13 phút hay thời gian thật."
    ],
-   "rewardText": "5.780 vàng + 3.610 EXP. Rương chọn 1 món vàng cấp 38 thuộc bộ hoặc 1 sách biến thể hiện dùng.",
+   "rewardText": "5.780 vàng + 3.610 EXP. Rương chọn 1 món vàng cấp 38 thuộc bộ hoặc 6 trang sách kỹ năng.",
    "stages": [
     {
      "type": "rotate",
@@ -4978,7 +4978,7 @@
    "steps": [
     "Đưa bản sao thiệp đến đài phát thư của lâu đài, mở đường cho một bó thư đang mắc ở cổng rồi lưu bản gốc tại trạm."
    ],
-   "rewardText": "4.060 vàng + 3.040 EXP. Sách biến thể gói II phù hợp nghề, 4 trang sách và ngoại hình hòm thư làng.",
+   "rewardText": "4.060 vàng + 3.040 EXP. 10 trang sách kỹ năng và ngoại hình hòm thư làng.",
    "stages": [
     {
      "type": "visit",
@@ -5124,7 +5124,7 @@
    "steps": [
     "Kết hợp bốn kiểu ký hiệu đã tìm qua các vùng, mở mê cung phụ trong lâu đài và vượt một thủ lĩnh bảo vệ kho."
    ],
-   "rewardText": "9.020 vàng + 5.630 EXP. Rương chọn 1 phụ kiện vàng cấp 48, sách biến thể gói II và ngoại hình La Bàn Năm Nhịp.",
+   "rewardText": "9.020 vàng + 5.630 EXP. Rương chọn 1 phụ kiện vàng cấp 48, 6 trang sách kỹ năng và ngoại hình La Bàn Năm Nhịp.",
    "stages": [
     {
      "type": "clue",

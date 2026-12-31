@@ -42,6 +42,26 @@ for (const vp of [{ width: 667, height: 375 }, { width: 932, height: 430 }]) tes
   await expect(page.getByTestId('update-chip')).toBeVisible();
   await box44(page);
   await page.screenshot({ path: `test-results-unsaved/playing-${vp.width}.png` });
+  // AC-NU-1 (S98-32): giao 0 px với mọi mảng HUD và nút cảm ứng, kể cả lúc nút phóng to nhất (nhịp đập).
+  const hits = await page.evaluate(() => {
+    const el = document.querySelector('[data-testid="update-chip"]') as HTMLElement;
+    const moving = el.getAnimations();
+    for (const m of moving) (m.pause(), (m.currentTime = 800));
+    const c = el.getBoundingClientRect();
+    const hud = (window.__mca as unknown as { hud(): { panelRects(): { id: string; r: { x: number; y: number; w: number; h: number } }[] } }).hud().panelRects();
+    const dom = [...document.querySelectorAll('button')]
+      .filter((b) => b !== el && (b as HTMLElement).checkVisibility())
+      .map((b) => {
+        const r = b.getBoundingClientRect();
+        return { id: b.getAttribute('data-testid') ?? b.getAttribute('aria-label') ?? b.className, r: { x: r.x, y: r.y, w: r.width, h: r.height } };
+      });
+    for (const m of moving) m.play();
+    return [...hud, ...dom]
+      .map(({ id, r }) => ({ id, w: Math.min(c.right, r.x + r.w) - Math.max(c.left, r.x), h: Math.min(c.bottom, r.y + r.h) - Math.max(c.top, r.y) }))
+      .filter((o) => o.w > 0 && o.h > 0);
+  });
+  expect(hits).toEqual([]);
+  await page.screenshot({ path: `test-results-unsaved/playing-${vp.width}.png` });
   await page.getByTestId('update-chip').click({ force: true });
   await expect(page.getByTestId('reload-ask')).toBeVisible();
 });

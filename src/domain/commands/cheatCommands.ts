@@ -2,7 +2,9 @@
 // Chỉ gọi từ bảng cheat khi người dùng đã bật "Chế độ kiểm thử" trong Cài đặt (nhập mã). Mọi lượt ghi vào sổ với loại "CHEAT"
 // và đặt cờ `cheated` cho nhân vật (minh bạch khi xem dữ liệu chơi thử).
 import type { RarityId, StatId } from '@/content';
+import { CLASS_KIT_LIVE } from '../character/classKit';
 import { expToNext } from '../character/progression';
+import { booksAsPages } from '../character/skillBooks';
 import { getTemplate, makeItemRecord, rollItemSpec } from '../items/items';
 import { storyFlag } from '../story/story';
 import { characterStats } from '../items/equipment';
@@ -86,9 +88,11 @@ export const cheatApply: CommandHandler<CheatApplyCommand, { done: string[]; ite
       case 'stack': {
         const v = num(o.value);
         if (v === null || !/^[a-z_]+:[A-Za-z0-9_:-]+$/.test(o.key)) return fail('BAD_REQUEST', 'Vật phẩm không hợp lệ.');
-        if (v >= 0) cs.addStack(o.key, v);
-        else cs.takeStack(o.key, Math.min(-v, cs.stackQty(o.key)));
-        done.push(`${o.key} = ${cs.stackQty(o.key)}`);
+        // PD-790: cờ classKit → cheat sách cũng cho trang như mọi chỗ trao.
+        const [key, qty] = CLASS_KIT_LIVE && v > 0 ? Object.entries(booksAsPages({ [o.key]: v }, content.progression.skillBooks.pagesPerBook))[0]! : [o.key, v];
+        if (qty >= 0) cs.addStack(key, qty);
+        else cs.takeStack(key, Math.min(-qty, cs.stackQty(key)));
+        done.push(`${key} = ${cs.stackQty(key)}`);
         break;
       }
       case 'item': {

@@ -178,7 +178,7 @@ export function KitVault({ app, c, inMaze, qty, initialPick }: { app: App; c: Ch
               const use = usesVariant(c.flags, key);
               const baseName = app.content.classKit.weaponSkills.find((x) => x.id === picked.skill.id)?.name ?? picked.skill.name;
               return (
-                <div class="kit-row" data-testid="kit-form">
+                <div class="kit-row kit-form" data-testid="kit-form">
                   {own ? (
                     <>
                       <button class={`chip ${!use ? 'selected' : ''}`} data-nav data-testid="kit-form-base" disabled={inMaze} onClick={() => void app.cmd('skill.setForm', { skillId: picked.skill.id, variant: false })}>
@@ -191,7 +191,7 @@ export function KitVault({ app, c, inMaze, qty, initialPick }: { app: App; c: Ch
                     </>
                   ) : (
                     <>
-                      <small class="muted grow">
+                      <small class="muted kit-desc">
                         Biến thể <b>{v.name}</b>: {v.descShort ?? v.desc}
                       </small>
                       {['book:variant_1', 'book:variant_2', 'book:variant']
