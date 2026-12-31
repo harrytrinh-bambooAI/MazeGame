@@ -119,7 +119,7 @@ describe('S97-18 ab / pz qua ảnh co-op', () => {
     e.poisonUntil = host.time + 4000;
     e.poisonStacks = 3;
     const frame = mergeSnap(emptyFrame(), wire(host.netFull()) as never);
-    const w = promoteMirror(nm, frame, [], 'promote');
+    const w = promoteMirror(nm, frame, [], 'promote', null);
     const me = w.enemies[0]!;
     expect([me.poisonStacks, me.poisonUntil]).toEqual([0, 0]);
     me.hp = me.maxHp = 1e9;

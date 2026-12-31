@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa (chơi chung): khi đổi chủ phòng giữa ván, cỗ máy của các bé (và Giáp khi mở) vẫn chạy tiếp thay vì mất hẳn; thanh Giáp dồn lại từ đầu, công đánh boss của từng bé được giữ, khiên đồ không còn dày hơn mức cho phép (K-251231-733).
 - Giáp Cỗ Máy khi chơi chung (chưa mở): trước đây chơi chung không hề có Giáp, giờ máy chủ phòng gắn Giáp cho cả đội với một trần chung; đổi chủ phòng không làm boss vỡ giáp dồn; khi hạ boss có thêm số phần trăm công của từng bé (S97-19, bước C6).
 - Sửa (chơi chung): chiêu không còn bị mất hệ (Độc dược, Y dược, Ám, Gió) khi gửi cho máy chủ phòng; bản chơi hiện chưa bật khắc hệ nên bé chơi y như cũ (K-251231-719).
 - Nội bộ: bài kiểm "giống từng bit" của cỗ máy không còn báo đỏ giả khi máy đang tải nặng (K-251231-719).

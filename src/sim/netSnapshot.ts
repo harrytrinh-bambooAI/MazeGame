@@ -14,6 +14,8 @@ import type { Hero, HeroState } from './hero';
 import type { Pet } from './pet';
 import type { Projectile, HeroShot, PartySeat, World } from './world';
 import type { SimEvent } from './types';
+import { Engines } from './engines';
+import type { EnginesOptions } from './engines/types';
 
 export type Rec = Record<string, number | string | boolean | null | number[] | Record<string, unknown>>;
 
@@ -845,8 +847,9 @@ export function mergeExplored(w: World, b64: string) {
  * từ `rngSeed`, bộ đếm cổng sinh quái dựng lại từ quái đang có. Trạng thái nhìn thấy (vị trí, máu, ngã, rương, chìa, cửa, nhiệm vụ, boss, cơ chế,
  * vùng đã khám phá) giữ nguyên.
  * `seats` = chỗ đầy đủ (kỹ năng + chỉ số phụ) theo thứ tự chỗ; chỗ vắng giữ phần cơ bản đã có.
+ * `engines` = cỗ máy của ván theo `enginesForParty` (null = tắt), như chủ phòng đầu tiên lúc dựng World.
  */
-export function promoteMirror(mirror: NetMirror, frame: NetFrame, seats: readonly (PartySeat | undefined)[], rngSeed: string): World {
+export function promoteMirror(mirror: NetMirror, frame: NetFrame, seats: readonly (PartySeat | undefined)[], rngSeed: string, engines: EnginesOptions | null): World {
   const w = mirror.w;
   w.heroes.forEach((h, i) => {
     const s = seats[i];
@@ -856,6 +859,7 @@ export function promoteMirror(mirror: NetMirror, frame: NetFrame, seats: readonl
     if (s.hasShield !== undefined) h.hasShield = s.hasShield;
     if (s.skills) h.skills = s.skills;
     if (w.classKit && s.kit) h.applyKit(s.kit);
+    if (w.creep) h.gearShieldPct = Math.min(h.gearShieldPct, w.content.combat.liveRules.gearShieldMax); // trần khiên đồ như lúc World dựng (`creepLive`)
   });
   mirror.apply(frame, null, 0, frame.t);
   w.time = frame.t;
@@ -874,7 +878,8 @@ export function promoteMirror(mirror: NetMirror, frame: NetFrame, seats: readonl
   }
   w.projectiles.length = 0;
   w.heroShots.length = 0;
-  w.engines?.armor?.reset(); // máy từng làm chủ: Giáp còn giữ thanh cũ
+  // Dựng mới theo nhóm hiện tại (khách không có cỗ máy; máy từng làm chủ còn lane / thanh Giáp cũ) → Giáp, lớp TÍCH bắt đầu từ 0.
+  (w as { engines: Engines | null }).engines = engines ? new Engines(engines) : null;
   w.reseedRng(rngSeed);
   w.restoreSpawnerCounts();
   w.netRefresh();

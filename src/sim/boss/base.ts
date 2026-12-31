@@ -446,6 +446,8 @@ export abstract class BossBase {
 
   /** Đuôi `takeHit` (S97-19 C3, tách nguyên thứ tự): trừ máu, hạ boss / đổi pha; dùng chung cho đòn thường và đòn cỗ máy. Trả `dmg`. */
   applyDamage(w: World, dmg: number, seat: number): number {
+    // Lấp 0 cho ghế chưa đánh: mảng thủng không qua được ảnh mạng → chủ phòng mới mất công đã đánh (`dmgShare`).
+    while (w.engines?.armor && this.dealt.length < seat) this.dealt.push(0);
     if (w.engines?.armor && seat >= 0) this.dealt[seat] = (this.dealt[seat] ?? 0) + Math.min(dmg, this.hp); // AC-097G-9-2: số trừ thực theo ghế
     this.hp = Math.max(0, this.hp - dmg);
     if (dmg > 0) this.lastDamagedAt = w.time;
