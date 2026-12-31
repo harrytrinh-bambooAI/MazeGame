@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Icon nghề Dược Sĩ (chưa mở): màu lime độc dược đổi sang đúng màu nghề đã chốt #B6F03C, xanh bạc hà Y dược giữ nguyên, hình không đổi (K-251231-679).
 - Bộ 28 icon cho nghề Dược Sĩ (chưa mở): 3 vũ khí, 10 chiêu Độc / Y dược, 13 nút cây Trấn Phái, dấu độc và dấu ngủ gật 💤 trên quái; bong bóng lime vui, bình thuốc hồng, không đáng sợ (Heather, K-251231-652).
 - Hình nghề Dược Sĩ (chưa bật trong game): anh hùng giáp trắng kiểu bác sĩ robot, kính hồng, ném bình thuốc lime, khuấy vạc, phun bong bóng, khiên hồng khi buff, ngã ra bong bóng không máu; kèm chân dung, đạn bình / bong bóng, ảnh mẫu 2 bộ đồ và bảng 10 chỗ gắn hình (Dom, K-251231-651).
 - Icon Dược Sĩ vẽ lại kiểu anh hùng ngầu (ống thuốc giáp thép, quả cầu năng lượng, chữ thập năng lượng xanh bạc hà thay tim hồng); thêm hình hiệu ứng Dược Sĩ (nổ "bụp", vòng buff, vệt chạy nhanh, khiên năng lượng); phi tiêu Sát Thủ có hiệu ứng trúng riêng; sao choáng trên quái là hình thật thay ký tự ★ ở cả bản 2D và 3D (Heather, K-251231-665).

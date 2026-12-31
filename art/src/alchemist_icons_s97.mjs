@@ -6,7 +6,7 @@
 //   K-665 (Harry: phong cách "anh hùng ngầu" — siêu nhân / robot / giáp kim loại, KHÔNG dễ thương; thắng chữ "vui" PLAN 3.3):
 //   H-Độc dược = ống thuốc giáp thép vát cạnh + quả cầu khí độc năng lượng + lò phản ứng; lime axit + xám than.
 //   H-Y dược   = ống thuốc giáp + chữ thập năng lượng / khiên vát / giày phản lực; xanh bạc hà + trắng phát sáng (thay hồng pastel).
-//   Không đầu lâu, không máu, không mặt đau (PLAN 3.3). Màu nghề: Dom S97-04 chưa chốt → TẠM.
+//   Không đầu lâu, không máu, không mặt đau (PLAN 3.3). Màu nghề: lime #B6F03C theo Dom S97-04 (f3573ce1), K-251231-679; Y dược giữ #5CFFC8.
 // Tên khung (64×64, atlas icons_skills) đặt TẠM theo mẫu Sát Thủ, Dev đổi tên khung dễ nếu id thật khác:
 //   atk_<vũ khí> · kit_alchemist_<doc|y>_<mốc> · tp_alchemist_<id nút, '.' → '_'> · mark_poison (độc) · mark_sleep (💤).
 // Icon buff trên đầu bạn: dùng lại kit_alchemist_y_10 / y_20 / y_30 (3 bình buff), không thêm khung.
@@ -14,7 +14,7 @@
 import { C, circle, ellipse, g, line, path, poly, star } from './lib.mjs';
 import { rad, inkLine, inkPath } from './weapon_skill_icons_k395.mjs';
 
-const DOC = { l: '#F2FFC4', c: '#C6F53A', m: '#86C81E', d: '#3B4250', k: '#262B36' };
+const DOC = { l: '#F2FFC4', c: '#B6F03C', m: '#86C81E', d: '#3B4250', k: '#262B36' };
 // Y dược (K-665, Harry "anh hùng ngầu"): năng lượng y tế xanh bạc hà + trắng phát sáng, thay hồng pastel.
 const YD = { l: '#FFFFFF', c: '#5CFFC8', m: '#14D29A', d: '#0A6E5A', p: '#C8FFF0' };
 const STEEL = '#6E7891', STEEL_L = '#A9B4CA', STEEL_HI = '#E4ECF8';
