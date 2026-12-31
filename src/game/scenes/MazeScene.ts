@@ -23,7 +23,7 @@ import type { HeroWeapon } from '@/sim/hero';
 import type { Pet } from '@/sim/pet';
 import type { PartyContext } from '@/party/context';
 import type { ClientLink, HostLink } from '@/party/link';
-import { coopForParty, enginesForParty, seatFromBase, seatFromSummary } from '@/party/summary';
+import { buildSummary, coopForParty, enginesForParty, seatFromBase, seatFromSummary } from '@/party/summary';
 import { REVIVE_RANGE } from '@/sim/party';
 import type { WorldTrace } from '@/sim/trace';
 import { NO_INPUT, type HeroInput } from '@/sim/types';
@@ -427,8 +427,11 @@ export class MazeScene extends Phaser.Scene {
     });
 
     app.nudgeProbe = () => this.nudgeSnap();
+    // K-746: khách chỉ dùng được khi chủ phòng đã gửi `wb` (hiểu Giày Gió).
+    app.useProbe = (type) => !(this.clientLink && !this.world.hero.boots) && (type === 'shield' ? this.world.useShield(this.world.hero, true) : this.world.useBoots(this.world.hero, app.character?.classId ?? '', true));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       if (app.nudgeProbe) app.nudgeProbe = null;
+      app.useProbe = null;
     });
     this.scene.launch('Hud', { app, maze: this });
     if (!this.isVillage) this.time.delayedCall(600, () => app.tutorial('move'));
@@ -1666,7 +1669,19 @@ export class MazeScene extends Phaser.Scene {
   private applyConsumable(u: AppEvents['consumableUsed']) {
     const w = this.world;
     if (!w) return;
-    if (u.effect.type === 'vision') {
+    if (u.effect.type === 'speed') {
+      // K-746: chơi chung bé khách chỉ báo host (host quyết định vị trí); một mình / chủ phòng áp thẳng.
+      if (this.clientLink) this.clientLink.useBoots();
+      else if (!w.useBoots(w.hero, this.app.character?.classId ?? '')) return;
+      this.fx.burst(w.hero.pos.x, w.hero.pos.y, 0x8fe3ff, 14);
+      this.app.toast(`👟 Giày gió: chạy nhanh hơn ${Math.round((u.effect.durationMs ?? 0) / 1000)} giây.`, 'info');
+    } else if (u.effect.type === 'shield') {
+      // K-753: như Giày Gió, khách báo host; một mình / chủ phòng áp thẳng.
+      if (this.clientLink) this.clientLink.useShield();
+      else if (!w.useShield(w.hero)) return;
+      this.fx.burst(w.hero.pos.x, w.hero.pos.y - 20, 0x2de2ff, 14);
+      this.app.toast(`🛡️ Khiên bong bóng: đỡ đòn ${Math.round((u.effect.durationMs ?? 0) / 1000)} giây.`, 'info');
+    } else if (u.effect.type === 'vision') {
       // Dữ liệu có durationMs (60 s); thiếu thì mặc định 60 s thời gian chơi (dừng khi mở balo/tạm dừng).
       w.useLantern(w.hero, u.effect.amount, u.effect.durationMs ?? 60_000);
       this.fx.burst(w.hero.pos.x, w.hero.pos.y, 0xffb347, 14);
@@ -1807,6 +1822,18 @@ export class MazeScene extends Phaser.Scene {
     Object.assign(h, { maxHp: s.hp, maxMana: s.mana, atk: s.atk, def: s.def, speed: s.speed });
     h.hp = Math.max(1, Math.round(s.hp * hpRatio));
     h.mana = Math.min(h.mana, s.mana);
+    this.shareSeat();
+  }
+
+  /** K-745: chơi chung, đổi chỉ số / vũ khí giữa ván → gửi lại tóm tắt ghế (tin `hello` sẵn có). K-756: cả chủ phòng gửi, để chủ mới dựng đúng ghế đó. */
+  private shareSeat() {
+    const s = this.party?.session;
+    const char = this.app.character;
+    const hero = s?.room.members.find((m) => m.seat === s.room.me)?.hero;
+    if (!s || !char || !hero) return;
+    const sum = buildSummary(this.app.content, char, this.app.service.view(char.id)!.items);
+    if (this.party?.client) this.world.hero.speed = sum.stats['speed']!; // bước đoán đi đúng bằng tốc host sẽ dùng
+    s.setHero({ ...hero, lv: char.level }, sum);
   }
 
   private onLevelUp() {
@@ -1822,5 +1849,6 @@ export class MazeScene extends Phaser.Scene {
     }
     this.fx.burst(h.pos.x, h.pos.y, 0xffd23f, 24);
     this.sfx.levelUp();
+    this.shareSeat();
   }
 }

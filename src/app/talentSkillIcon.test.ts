@@ -22,6 +22,22 @@ describe('icon chiêu phụ Trấn Phái', () => {
     }
   });
 
+  it('K-732: mỗi chiêu phụ một hình riêng trong atlas, không trùng nhau trong cùng một nghề, dù đang chọn Lối nào', () => {
+    for (const t of content.talents.trees) {
+      const mine = skills.filter((s) => s.classId === t.classId).map((s) => s.sk);
+      for (const lane of [undefined, ...t.branches.flatMap((b) => (b.laneId ? [b.laneId] : []))]) {
+        const used = mine.map((sk) => kitIconFrame(sk, (x) => frames.has(x), lane));
+        for (const f of used) expect(frames.has(f), `${t.classId} → ${f}`).toBe(true);
+        expect(new Set(used).size, `${t.classId}: ${used.join(', ')}`).toBe(mine.length);
+      }
+    }
+  });
+
+  it('K-732: mọi hàng của Kho chiêu (hệ của 5 nghề + hàng Trấn Phái) có huy hiệu `kit_line_<id>` trong atlas', () => {
+    const lines = [...content.classKit.classes.flatMap((c) => c.lines.map((l) => l.id)), 'talent'];
+    expect(lines.filter((id) => !frames.has(`kit_line_${id}`))).toEqual([]);
+  });
+
   it('Dược Sĩ: đúng hình của nút trong cây; 3 nghề chỉ có emoji: icon tab Lối đang chọn', () => {
     expect(kitIconFrame({ id: 'tal_alchemist_loi1_f1' }, undefined, talentLaneOf(content, 'alchemist', {}))).toBe('tp_alchemist_loi1_f1');
     expect(kitIconFrame({ id: 'tal_guardian_he1_f0' }, undefined, 'giao_xuyen_nay')).toBe('icons/talent/giao_xuyen_nay_loi.svg');

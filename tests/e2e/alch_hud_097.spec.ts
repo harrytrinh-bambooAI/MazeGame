@@ -58,11 +58,18 @@ for (const vp of [{ name: '667x375', width: 667, height: 375 }, { name: '932x430
       expect(await run<number>(page, 'const a = m.heroViews[w.mySeat ?? 0]?.alch ?? m.heroViews[0].alch; return a.icons.filter((i) => i?.visible).length * 10 + a.fx.filter((f) => f?.visible).length;')).toBe(33);
       await run(page, 'h.alchBuff = [];');
 
-      // Dấu độc + 💤 trên quái.
-      const marks = await run<number>(page, `${foe} put(110); e.poisonStacks = 2; e.poisonUntil = w.time + 60000; e.poisonNextAt = w.time + 60000; e.slowUntil = w.time + 60000; e.slowMul = 0.45; window.__uid = e.uid;
-        await wait(500); return m.enemyViews.get(e.uid).marks.marks.filter((x) => x?.visible).length;`);
-      expect(marks).toBe(2);
+      // Dấu độc + 💤 trên quái. 💤 đến từ vùng THẬT của Bong Bóng Ngủ Gật dạng Vạc (U7), không gắn thẳng `slowUntil`.
+      await run(page, `${foe} put(400); h.weapon = 'cauldron'; h.setFacing(1, 0); h.skills = { K: window.__mca.app.content.classKit.weaponSkills.find((x) => x.id === 'kit_alchemist_doc_10_cauldron') }; h.mana = h.maxMana = 999; h.cooldownUntil = {}; w.slowZones.length = 0;`);
+      await page.keyboard.down('k'); // giữ phím: máy tải cao thì bấm-nhả có thể lọt giữa hai khung
+      await page.waitForFunction('window.__mca.maze().world.slowZones.some((z) => z.drowsy)', null, { timeout: 60_000 });
+      await page.keyboard.up('k');
+      const mark = await run<{ marks: number; slow: boolean }>(page, `const z = w.slowZones.find((x) => x.drowsy); z.until = w.time + 60000;
+        const e = w.enemies.find((x) => x.alive); e.pos.x = e.prev.x = z.x; e.pos.y = e.prev.y = z.y; e.stunUntil = w.time + 600000; e.slowUntil = 0;
+        e.poisonStacks = 2; e.poisonUntil = w.time + 60000; e.poisonNextAt = w.time + 60000;
+        await wait(500); return { marks: m.enemyViews.get(e.uid).marks.marks.filter((x) => x?.visible).length, slow: e.slowUntil > w.time };`);
+      expect(mark).toEqual({ marks: 2, slow: false });
       await shot('5-doc-va-ngu');
+      await run(page, 'w.slowZones.length = 0;');
 
       // Vùng Vạc Bong Bóng Lớn bám theo bé (REVIEW P10).
       await run(page, `h.weapon = 'cauldron'; const s = window.__mca.app.content.classKit.weaponSkills.find((x) => x.id === 'kit_alchemist_doc_40_cauldron'); h.skills = { K: s }; h.mana = h.maxMana = 999; h.cooldownUntil = {};

@@ -879,6 +879,54 @@ describe('US-PARTY-19 emote + Thẻ Đội qua PartyContext', () => {
     expect(fast.lead).toBeGreaterThan(0);
   });
 
+  /** K-746: máy KHÁCH dùng Giày Gió (đúng đường `useBoots` của link), chủ phòng áp, khách biết qua ảnh thật. */
+  const slideAfterBoots = async (oneWayMs: number, boots: boolean) => {
+    const r = await rig(true);
+    r.clients[0]!.predictSelf = true;
+    r.hostWorld.heroes.forEach((h) => (h.buffLive = true)); // MazeScene bật buffDrops ở mọi màn chơi
+    const pump = addLag(r, oneWayMs);
+    const step = async (mx: number) => {
+      await pump();
+      await r.tick({ clients: [{ ...idle, mx }, null] });
+    };
+    for (let i = 0; i < 90; i++) await step(0);
+    const me = r.mirrors[0]!.heroes[1]!;
+    const host = r.hostWorld.heroes[1]!;
+    expect(me.boots, 'ảnh của chủ phòng cho khách biết nó hiểu Giày Gió').not.toBeNull();
+    if (boots) {
+      r.clients[0]!.useBoots();
+      for (let i = 0; i < 30; i++) await step(0);
+      expect(host.runSpeed(1, r.hostWorld.time)).toBeCloseTo(host.speed * 1.15, 6);
+      expect(me.runSpeed(1, r.mirrors[0]!.time)).toBeCloseTo(me.speed * 1.15, 6);
+    }
+    const x0 = me.pos.x;
+    for (let i = 0; i < 40; i++) await step(1);
+    const lead = me.pos.x - host.pos.x;
+    for (let i = 0; i < 30; i++) await step(1);
+    const stopAt = me.pos.x;
+    for (let i = 0; i < 40; i++) await step(0);
+    return { slide: Math.abs(me.pos.x - stopAt), ran: stopAt - x0, lead };
+  };
+
+  it.each([80, 220])('K-746: khách dùng Giày Gió, RTT %i ms: chủ phòng áp, khách đoán đúng tốc, trượt ≤ 6 px', async (rtt) => {
+    const plain = await slideAfterBoots(rtt / 2, false);
+    const fast = await slideAfterBoots(rtt / 2, true);
+    process.stdout.write(`\n[K-746 đo] RTT ${rtt}: không giày trượt ${plain.slide.toFixed(1)} px · có giày trượt ${fast.slide.toFixed(1)} px\n`);
+    expect(fast.ran).toBeGreaterThan(plain.ran * 1.1);
+    expect(fast.slide).toBeLessThanOrEqual(6);
+  });
+
+  it('K-753: khách dùng Khiên bong bóng → chủ phòng áp, khách thấy qua ảnh', async () => {
+    const r = await rig(true);
+    for (let i = 0; i < 10; i++) await r.tick();
+    r.clients[0]!.useShield();
+    for (let i = 0; i < 30; i++) await r.tick();
+    const host = r.hostWorld.heroes[1]!;
+    expect(host.gearShield).toBe(Math.round(host.maxHp * 0.3));
+    expect(r.mirrors[0]!.heroes[1]!.gearShield).toBe(host.gearShield);
+    expect(r.hostWorld.heroes[0]!.gearShield).toBe(0);
+  });
+
   it('NET-LAG-02 P1-b: đi tới tường rồi dừng với RTT 220 ms: không xuyên tường, dẫn trước host khi đang đi, dừng thì khớp host (không trôi)', async () => {
     const r = await rig(true);
     r.clients[0]!.predictSelf = true;
