@@ -1,0 +1,57 @@
+# Soát độc lập TC-097 Dược Sĩ v1.02
+Phiên bản: v1.00 · 2026-12-31 · (QC) Helen (QT-1) · thẻ K-251231-680 · soát `Docs/qa/TC-097-DUOC-SI.md` v1.02 (Tiara, `086c2530`). Chỉ báo lỗi: không sửa TC, US, TECH; không chạy TC; không đụng TC-097G.
+
+Nguồn đối chiếu (đọc 31/12/2026, nhánh `origin/docs/us-093`): `US-097-DUOC-SI.md` v1.02 (`60949781`), `DUOC-SI-SKILL-NUMBERS.md` v1.02 (`1b99dceb`), `TECH-DUOC-SI-097.md` v1.03 mục 11.4 (Ben, `393bbf4f`), `REVIEW-C1C2-DUOC-SI.md` (R2).
+
+## 1. Kết luận: ĐẠT CÓ ĐIỀU KIỆN
+Số đếm, 30 ô ma trận và 17 TC đổi đạt. Ba lỗi Cao (A1 điều kiện C11, A2 TC 9-22 theo B11, A3 TC 9-9 theo B12) phải sửa trước khi giao Tester; phần còn lại không chặn.
+
+| Kiểm | Kết quả |
+|---|---|
+| 1. B11 / B12 theo TECH v1.03 | ❌ chưa áp: 2 TC còn `[TẠM]`, nội dung 2 TC lệch TECH (A2, A3, B1, B2) |
+| 2. 17 TC đổi đo được bằng máy, có ca bản sai đỏ | ✅ (3-1, 3-14, 6-5, 6-7, 7-2…7-10, 9-4, 9-21 đo được; vài điểm Thấp C1, C2) |
+| 3. Ma trận 7-12: 30 ô khớp bảng số v1.02 | ✅ 30/30 (script, mục 3) |
+| 4. Đếm truy vết 163/163, 71 [TẠM] | ✅ đếm lại bằng script trùng số trong tệp (mục 3) |
+| 5. TC chơi chung `?cls3` ghi "sau C11" | ❌ 0 TC ghi C11 (A1) |
+
+## 2. Phát hiện
+| # | Mức | TC | Phát hiện | Đề xuất |
+|---|---|---|---|---|
+| A1 | **Cao** | 10-1, 10-4, 10-5, 10-6, 10-7, 10-8, 10-9, X-7, X-8, 6-8 (khoá 🔒, `cls3ForParty`, tin `start`, snapshot `pz`) | Tệp có **0** lần nhắc C11 (S97-18, `cls3ForParty`, sảnh 🔒, snapshot `ab` / `pz`). Theo Ben R2 (`REVIEW-C1C2` dòng R2, dòng 36): tới khi C11 xong, host 0.9.7 bật `?cls3` mà khách 0.9.6 (cả bundle thật) VẪN vào được phòng, không có 🔒. Các TC này đòi 🔒 / 0 tin lạ nên sẽ đỏ giả trước C11, hoặc tệ hơn Tester chạy khách 0.9.6 vào ván có Dược Sĩ. Mục 1.2 chỉ ghi "S97-18" ở lô L3, không ghi ở từng TC | Mỗi TC trên: thêm vào Tiền điều kiện "**chạy sau C11 (S97-18) đã merge**; trước C11 không bật `?cls3` trong phòng có khách 0.9.6 / bundle thật (R2)", ghi C11 trong cột Mở; sửa mục 1.2: L3 ghi "sau C11" bằng chữ |
+| A1b | Trung | 3-9, 10-2, 10-3, 10-11, 10-12, X-11, X-15 (e2e `coop` có buff / độc tới khách) | Buff, độc, hạn tới khách đi qua snapshot `ab` / `pz` (C11, TECH mục 11.4 bảng C11). Chưa ghi điều kiện | Tiara xác định TC nào cần `pz`; TC đó ghi "sau C11". Khách cả hai là 0.9.7 thì không cần 🔒 nhưng vẫn cần `pz` |
+| A2 | **Cao** | 9-22 (AC-097-9-22) | Còn `[TẠM-B11]` và câu "nếu `slow_zone` bắt buộc có `slowMul` thì 0,6". TECH B11: dữ liệu chiêu ghi **`slowMul: 1`** (vắng thì mặc định **0,5**, `skills.ts:318`); **bỏ phương án 0,6**. Câu còn lại cho lọt bản sai chậm 0,6. "Tốc độ quái không đổi" chưa nêu cách đo | Đổi Kết quả: dữ liệu `loi1.f0` có `slowMul` = 1 (đếm = 1); `slowAt` tại điểm trong vùng = 1 (tốc độ quái = gốc); chồng với vùng chậm Vạc Bong Bóng Lớn (0,45) thì `slowAt` = 0,45, tức vùng Vạc Độc không làm chậm thêm hay bớt; `fx` của vùng ≠ `ice` (mặc định là băng: đo bằng đọc dữ liệu). Bản sai 0,5 (mặc định), 0,6 đều đỏ. Gỡ `[TẠM-B11]`. Celine cần cập nhật AC-097-9-22 (US còn `[TẠM-B11]`, "0,6") |
+| A3 | **Cao** | 9-9 (AC-097-9-9) | Còn `[TẠM-B12]`. TC viết "hồi 1 % `maxHp` mỗi nhịp … **sai số 0**". TECH B12a: mỗi nhịp `skillHeal` = `min(maxHp − hp, max(1, round(maxHp × 0,01)))`; sai số làm tròn **≤ 5 HP** cho 10 nhịp. Ví dụ `maxHp` 150: round(1,5) = 2 → 20 HP = 13 %; `maxHp` 40: max(1, 0) = 1 → 10 HP = 25 %. "Sai số 0" sẽ đỏ oan, và bản đúng không còn đo được 10 % ở `maxHp` nhỏ. Bé đang ngã (`down`) không được hồi: chưa có ca | Ghi `maxHp` dùng đo (vd 100 và 200, nơi 1 % là số nguyên) và dung sai ≤ 5 HP cho `maxHp` lẻ; ca `maxHp` nhỏ kiểm đúng công thức `max(1, round(...))`; dữ liệu `healTeamPct` = **0,01** mỗi nhịp, `ignoreLock` = true; ca bé ngã: hồi = 0; bé đầy máu 0 hồi. Ca chồng: 2 Dược Sĩ, mỗi nhịp bé ở giữa nhận **một** lần hồi (10 % sau 5 s, không 20 %), nhịp theo mốc chung `floor(time / 500)` nên 2 vùng lệch pha vẫn chỉ một lần mỗi mốc. Gỡ `[TẠM-B12]` |
+| B1 | Trung | 9-22, 7-8, 2-5 | B12c chưa có ca: (1) quái 6 lớp bị trúng bình → còn 6 lớp, `poisonUntil` được làm mới (2-5 đã phủ ca này); (2) trần riêng `poisonMax` (Vạc Độc 2, Vạc Bong Bóng Lớn): quái đã ≥ `poisonMax` thì nhịp vùng **không** làm mới mốc: chưa có ca trực tiếp. Có gián tiếp: tổng 2,2 (9-22) và 9,0 / 7,4 (7-8) chỉ đúng khi không làm mới (làm mới ở trần: Vạc Độc ~3,8 theo TECH; Vạc Bong Bóng Lớn a ≈ 10,2 theo tính nhanh của tôi) nhưng khi đỏ không chỉ ra nguyên nhân | Thêm vào cột Bước / Kết quả 9-22: "quái 2 lớp đứng trong vùng: `poisonStacks` = 2 và `poisonUntil` không đổi qua các nhịp vùng tới khi hết"; tương tự 7-8 với 6 / 5 / 5. Nếu cần AC riêng thì đề xuất Celine (TECH 11.4 B12c "Celine thêm AC") kèm mã; chưa có AC thì không thêm TC (giữ 163/163) |
+| B2 | Trung | 9-22, 9-9 | Pha nhịp. TECH B12b: nhịp vùng chạy theo mốc chung `floor(time / 500)`, không theo pha riêng từng vùng. 9-22 đòi "thêm 1 lớp mỗi 1000 ms", tổng "2,2 … sai số 0" (0,2 + 2,0), tính từ lúc đặt vùng; nếu mốc 1000 ms của vùng bám mốc chung thì lớp đầu có thể trễ tới 500 ms và tổng lệch | Ghi cách đặt: đặt vùng đúng bội 500 ms (hoặc đọc mốc thật) cho ca 2,2 sai số 0; ca đặt lệch pha cho dung sai ±1 nhịp. Hỏi Ben mốc 1000 ms bám mốc chung hay từ lúc đặt (giả định của tôi: bám mốc chung vì cùng vòng nhịp độc B7; độ tin cậy 65 %) |
+| B3 | Trung | Đầu tệp (dòng 4, 12), mục 4.2 bảng (dòng B11, B12 và câu "chỉ B11, B12 chờ TECH v1.03"), mục 7 (9-9, 9-22), "Số sau v1.02", Lịch sử | Dọn nhãn khi áp TECH v1.03: danh sách các chỗ còn `B11` / `B12` (dòng 4, 12, 260, 273, 422, 423, 442, 495, 497, 501, 507 của v1.02). Dòng 4 còn ghi "TECH v1.02, v1.03 chưa có" | Đổi nguồn sang TECH v1.03 (`393bbf4f`); gỡ 2 nhãn; cập nhật nhánh Q: 17 → **15** (B11 và B12 từng đếm vào Q); tổng nhãn **71 giữ nguyên** vì hai TC vẫn còn `[TẠM-số-Kane]`; sửa master (hàng US-097-9: Q 2 → 0 nếu không còn Q khác) và câu đếm |
+| C1 | Thấp | 6-5, 6-7 | 6-5: "5 / 5 bong bóng cùng trúng quái ở 3,9 ô" phụ thuộc bán kính va chạm quái, chưa ghi (lệch ngang ở 3,9 ô với 3° ≈ 13 px). 6-7 lặp phép đo `spreadDeg` đã ở 6-5 (luật "nơi đo duy nhất") | 6-5: ghi bán kính quái dùng đo; 6-7: bỏ "đọc `spreadDeg`", chỉ trỏ 6-5 và giữ phần Dom ký hình |
+| C2 | Thấp | 7-3, 7-5, 7-6, 7-10 | Dạng c "chỉ bong bóng giữa mang độc (4 bong bóng còn lại 0 độc)" đo được nhưng không ghi bản sai (cả 5 bong bóng mang độc) đỏ | Thêm câu "bản sai: 5 bong bóng đều mang độc → đỏ" |
+| C3 | Thấp | Mục 7, 7-12 | Diff v1.01 → v1.02 đổi **18** TC 1-1 (gồm 7-12, trỏ mục 2.1) nhưng mục 7 liệt kê 17 và không có dòng 7-12 | Thêm dòng 7-12 hoặc ghi "7-12 đổi lời trỏ, không đổi tiêu chí" |
+
+## 3. Số đo bằng script (chạy 31/12/2026 14:40, `python3 -I`, đọc tệp, không sửa)
+| Mục | Kết quả | Khớp tệp |
+|---|---|---|
+| Hàng `TC-097-…` | 212, 0 trùng | ✅ 212 |
+| Dòng AC / FC của US v1.02 | 163, 0 trùng | ✅ 163 |
+| AC không có TC / AC có hơn 1 TC / TC trỏ AC lạ | 0 / 0 / 0 (30 ô ma trận và 19 TC chéo nằm ngoài tính 1-1) | ✅ |
+| TC "bỏ" | 6 (2-8, 6-11, 9-19, 10-14, 11-4, 11-7) | ✅ |
+| Ưu tiên | High 151, Medium 55, bỏ 6 | ✅ |
+| TC có `[TẠM` (không tính bỏ) | **71** | ✅ 71 |
+| Nhánh Q / G / PD / số | 15 (+2 B11, B12 = 17) / 7 / 15 / 45 (+2 chỉ K1 = 47) | ✅ 17 / 7 / 15 / 47 |
+| Từng US (TC / có nhãn) | 1: 14/7 · 2: 13/4 · 3: 14/4 · 4: 9/0 · 5: 10/1 · 6: 12/1 · 7: 47/41 · 8: 12/3 · 9: 22/4 · 10: 17/1 · 11: 13/1 · 12: 10/1 · X: 19/3 | ✅ |
+| Ma trận 7-12-01…30 so bảng số v1.02 mục 3 | mana, hồi chiêu, tầm, sát thương = đúng 30/30; mọi số của cột hiệu ứng (bán kính, lớp, thời gian, hệ số) có trong TC; 1 chênh định dạng "9" so "9,0" ở 7-12-19 (cùng giá trị) | ✅ 30/30 |
+| Ô đổi so v1.01 | 16 ô (03, 06, 07, 09, 12–15, 18–21, 24–27) | ✅ 16 |
+
+## 4. Hành động
+- Tiara (QT-3): sửa A1, A2, A3, B1…B3, C1…C3 → TC v1.03, gửi lại Helen soát nhanh các dòng đổi.
+- Celine (BA): cập nhật AC-097-9-9, 9-22 theo TECH 11.4 (`slowMul` 1, tổng hồi theo `maxHp` có làm tròn, trần riêng của vùng); quyết AC riêng cho B12c hay gộp.
+- Ben: trả B2 (mốc 1000 ms của vùng độc bám mốc chung hay từ lúc đặt).
+- Không chạy TC mang `?cls3` trong phòng chơi chung trước C11.
+
+## Tư duy phía sau
+Nguồn: 3 tệp trên `origin/docs/us-093` + TC trên `origin/docs/tc-093`, đọc bằng `git show`; số đếm và ma trận do script đọc trực tiếp, không tin bảng tóm tắt trong TC. Lựa chọn: xếp A1 là Cao vì đỏ giả hoặc khách 0.9.6 vào ván có Dược Sĩ là rủi ro an toàn; A3 Cao vì "sai số 0" mâu thuẫn rõ với công thức làm tròn của TECH. Giả định: B2 (pha nhịp) và con số ≈ 10,2 là suy ra của tôi, chưa có trong TECH; độ tin cậy 65 %. Phần chưa kiểm: không mở US từng AC ngoài 9-9, 9-22; 17 TC đổi chỉ soát độ đo được, không chạy.
+
+## Lịch sử
+| Phiên bản | Ngày | Thay đổi | Ai |
+|---|---|---|---|
+| v1.00 | 2026-12-31 | Bản đầu: soát TC-097 v1.02 theo US v1.02, bảng số v1.02, TECH v1.03 mục 11.4; 3 Cao, 3 Trung (+1), 3 Thấp; kết luận Đạt có điều kiện (K-251231-680) | (QC) Helen |
