@@ -61,8 +61,9 @@ const short = (s: { descShort?: string; desc?: string }) => s.descShort ?? s.des
 
 /** Khung icon của chiêu mốc nghề mới (CLASS-KIT-ICONS DQ-CK-01): chiêu MỚI (`kitOnly`) = khung cùng id; chiêu GIỮ dùng icon cũ theo trường `from`. */
 /** Có khung icon riêng `icons_skills/<id chiêu>` (hỏi qua `has`) thì dùng trước; chưa có thì giữ luật cũ: chiêu theo vũ khí (counterpart) dùng chung hình với chiêu gốc. */
-export const kitIconFrame = (sk: { id: string; kitOnly?: boolean; from?: string; counterpart?: string }, has?: (frame: string) => boolean, lane?: string): string => {
+export const kitIconFrame = (sk: { id: string; kitOnly?: boolean; from?: string; counterpart?: string; art?: string }, has?: (frame: string) => boolean, lane?: string): string => {
   if (has?.(sk.id)) return sk.id;
+  if (sk.art) return sk.art;
   // Chiêu phụ Trấn Phái (`tal_…`): nút có hình riêng `tp_…` (cây không có Lối); nút chỉ có emoji → icon tab Lối đang chọn (đường dẫn `.svg` dưới BASE_URL).
   if (sk.id.startsWith('tal_')) return lane ? `icons/talent/${lane}_loi.svg` : sk.id.replace('tal_', 'tp_');
   return sk.kitOnly === false && sk.from ? sk.from : (sk.counterpart ?? sk.id).replace('kit_alchemist_yduoc_', 'kit_alchemist_y_');

@@ -147,7 +147,7 @@ export class ChangeSet {
 
   toChanges(): Change[] {
     const out: Change[] = [];
-    if (this.charDirty) out.push({ store: 'characters', op: 'put', value: { ...this.char, updatedAt: this.ctx.now } });
+    if (this.charDirty) out.push({ store: 'characters', op: 'put', value: { ...this.char, updatedAt: Math.max(this.ctx.now, this.char.updatedAt + 1) } }); // không bao giờ lùi, kể cả khi giờ máy bị chỉnh (PD-795)
     for (const item of this.items.values()) out.push({ store: 'items', op: 'put', value: item });
     for (const [key, delta] of this.stacks) {
       if (delta === 0) continue;

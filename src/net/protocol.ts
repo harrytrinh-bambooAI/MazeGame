@@ -29,6 +29,8 @@ export const COOP_FLAG = 'coop';
 export const CLS2_FLAG = 'cls2';
 /** Cờ `hello.f` (0.9.7, S97-12): máy này hiểu nghề Dược Sĩ (`alchemist`, 3 vũ khí `flask`/`cauldron`/`bubbler`). CHỈ THÊM cờ, không đổi `PROTOCOL_VERSION`; luật phòng (`cls3ForParty`) làm ở S97-18. */
 export const CLS3_FLAG = 'cls3';
+/** Cờ `hello.x` (0.9.8, KT-1 / PD-784): máy này hiểu nghề Gọi Thú. Đi ở danh sách thứ hai vì `hello.f` đã đủ 8 chỗ; cờ mới từ 0.9.8 đều vào `x`. */
+export const CLS4_FLAG = 'cls4';
 /** Cờ tính năng trong `hello.f`: máy này hiểu thẻ thông tin, lời mời và cửa sổ đổi đồ (v6). Máy không có cờ → các nút xã hội xám, không gửi tin mới. */
 export const SOC_FLAG = 'soc';
 /** Thẻ thông tin: tối đa 10 ô đồ (10 loại ô, Dom chốt nới 9 → 10). */
@@ -80,6 +82,8 @@ const SkillWire = z.object({
   params: z.record(z.string().max(24), z.union([z.number().finite(), z.string().max(40)])).refine((r) => Object.keys(r).length <= 24),
   desc: z.string().max(240),
   variantOf: z.string().max(40).optional(),
+  /** 0.9.7 T2: hệ của chiêu (host dựng ghế từ tin này); máy 0.9.6 bỏ qua khoá lạ. */
+  element: z.string().max(24).optional(),
 });
 
 /** Phần chiến đấu nghề mới (KitCombat) trên dây; không có = bạn dùng bản cũ, host giữ đường cũ cho chỗ đó. */
@@ -177,7 +181,7 @@ export type InfoCard = z.infer<typeof InfoCard>;
 // ----- Nội dung ván / phòng chờ (trường "d"), gửi giữa các thành viên qua relay.
 export const AppMsg = z.discriminatedUnion('k', [
   /** `f` (v5): cờ tính năng của máy này (vd 'mid' = nhận chỗ giữa ván). Vắng = máy cũ (v4). */
-  z.object({ k: z.literal('hello'), hero: HeroProfile, sum: SeatSummary.optional(), f: z.array(z.string().min(1).max(8)).max(8).optional() }),
+  z.object({ k: z.literal('hello'), hero: HeroProfile, sum: SeatSummary.optional(), f: z.array(z.string().min(1).max(8)).max(8).optional(), /** Cờ thứ hai (0.9.8): máy cũ bỏ khoá lạ này; máy mới gộp vào cờ của thành viên. KHÔNG nới `f`: máy cũ sẽ bỏ cả tin. */ x: z.array(z.string().min(1).max(8)).max(16).optional() }),
   z.object({ k: z.literal('ready'), on: z.boolean() }),
   z.object({ k: z.literal('start'), party: z.array(Seat).min(2).max(ROOM_MAX_P6), g: StartInfo.optional(), /** v4: id vùng của ván (bé ngoài nhóm vẽ ⏳ + bản đồ của đội). */ r: z.string().min(1).max(24).optional() }),
   /** Bạn vừa nối lại giữa ván: xin host gửi lại toàn bộ trạng thái (Phase 1). */

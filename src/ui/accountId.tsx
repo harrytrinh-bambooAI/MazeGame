@@ -81,6 +81,7 @@ export function IdLogin({ app, onBack, onOk }: { app: App; onBack: () => void; o
       sending.current = false;
       setVal('');
       if (r.ok) return onOk(r.charId);
+      if (r.newer) return setMsg('🔄'); // ID đúng, bản lưu của bản game mới hơn (PD-774): không báo sai ID
       if (r.lockLeftMs > 0) {
         setLockEnd(Date.now() + r.lockLeftMs);
         setMsg('⏳ Chờ một chút');

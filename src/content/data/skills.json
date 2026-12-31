@@ -365,5 +365,37 @@
     "desc": "Dựng tường băng 3 ô trước mặt 4 giây: quái và đạn không qua được, riêng mình vẫn đi qua.",
     "descShort": "Dựng tường băng, quái và đạn không qua.",
     "variantOf": "ice_ring_2"
+  },
+  {
+    "id": "wind_dash_intro",
+    "classId": "assassin",
+    "name": "Lướt Gió · Nhập môn",
+    "key": "K",
+    "unlock": "skill_k_intro",
+    "manaCost": 12,
+    "cooldownMs": 3500,
+    "castMs": 300,
+    "behavior": "dash",
+    "element": "gio",
+    "art": "kit_assassin_gio_10",
+    "params": { "tiles": 2.4, "damageMul": 1.6, "fx": "kit_assassin_gio_10" },
+    "desc": "Lướt tới, chém quái trên đường đi.",
+    "descShort": "Lướt chém."
+  },
+  {
+    "id": "sleep_bubble_intro",
+    "classId": "alchemist",
+    "name": "Bong Bóng Ngủ Gật · Nhập môn",
+    "key": "K",
+    "unlock": "skill_k_intro",
+    "manaCost": 12,
+    "cooldownMs": 3500,
+    "castMs": 300,
+    "behavior": "power_shot",
+    "element": "doc",
+    "art": "kit_alchemist_doc_10",
+    "params": { "damageMul": 0.9, "rangeTiles": 6, "radius": 9, "projectileSpeed": 400, "aoeRadius": 64, "aoeMul": 1.0, "poisonStacks": 1, "poisonMs": 4000, "slowMs": 1500, "slowMul": 0.45, "fx": "kit_alchemist_doc_10" },
+    "desc": "Ném bong bóng nổ nhỏ: quái chậm, ngủ gật 💤, dính độc nhẹ.",
+    "descShort": "Bong bóng chậm, độc nhẹ."
   }
 ]

@@ -11642,8 +11642,82 @@
       "loop": false
     },
     {
-      "key": "fx_skills.kit_guardian_kim_10.side",
+      "key": "fx_skills.kit_assassin_gio_10.side",
       "atlas": "fx_skills-0",
+      "frames": [
+        "kit_assassin_gio_10_side/00",
+        "kit_assassin_gio_10_side/01",
+        "kit_assassin_gio_10_side/02",
+        "kit_assassin_gio_10_side/03",
+        "kit_assassin_gio_10_side/04",
+        "kit_assassin_gio_10_side/05"
+      ],
+      "fps": 16,
+      "loop": false
+    },
+    {
+      "key": "fx_skills.kit_assassin_gio_20.side",
+      "atlas": "fx_skills-0",
+      "frames": [
+        "kit_assassin_gio_20_side/00",
+        "kit_assassin_gio_20_side/01",
+        "kit_assassin_gio_20_side/02",
+        "kit_assassin_gio_20_side/03",
+        "kit_assassin_gio_20_side/04",
+        "kit_assassin_gio_20_side/05"
+      ],
+      "fps": 16,
+      "loop": false
+    },
+    {
+      "key": "fx_skills.kit_assassin_gio_30.side",
+      "atlas": "fx_skills-0",
+      "frames": [
+        "kit_assassin_gio_30_side/00",
+        "kit_assassin_gio_30_side/01",
+        "kit_assassin_gio_30_side/02",
+        "kit_assassin_gio_30_side/03",
+        "kit_assassin_gio_30_side/04",
+        "kit_assassin_gio_30_side/05",
+        "kit_assassin_gio_30_side/06",
+        "kit_assassin_gio_30_side/07"
+      ],
+      "fps": 14,
+      "loop": false
+    },
+    {
+      "key": "fx_skills.kit_assassin_gio_40.side",
+      "atlas": "fx_skills-0",
+      "frames": [
+        "kit_assassin_gio_40_side/00",
+        "kit_assassin_gio_40_side/01",
+        "kit_assassin_gio_40_side/02",
+        "kit_assassin_gio_40_side/03",
+        "kit_assassin_gio_40_side/04",
+        "kit_assassin_gio_40_side/05"
+      ],
+      "fps": 14,
+      "loop": false
+    },
+    {
+      "key": "fx_skills.kit_assassin_gio_50.side",
+      "atlas": "fx_skills-0",
+      "frames": [
+        "kit_assassin_gio_50_side/00",
+        "kit_assassin_gio_50_side/01",
+        "kit_assassin_gio_50_side/02",
+        "kit_assassin_gio_50_side/03",
+        "kit_assassin_gio_50_side/04",
+        "kit_assassin_gio_50_side/05",
+        "kit_assassin_gio_50_side/06",
+        "kit_assassin_gio_50_side/07"
+      ],
+      "fps": 14,
+      "loop": false
+    },
+    {
+      "key": "fx_skills.kit_guardian_kim_10.side",
+      "atlas": "fx_skills-1",
       "frames": [
         "kit_guardian_kim_10_side/00",
         "kit_guardian_kim_10_side/01",
@@ -11657,7 +11731,7 @@
     },
     {
       "key": "fx_skills.kit_guardian_kim_10_counter.side",
-      "atlas": "fx_skills-0",
+      "atlas": "fx_skills-1",
       "frames": [
         "kit_guardian_kim_10_counter_side/00",
         "kit_guardian_kim_10_counter_side/01",
@@ -11669,7 +11743,7 @@
     },
     {
       "key": "fx_skills.kit_guardian_kim_10_hammer.side",
-      "atlas": "fx_skills-0",
+      "atlas": "fx_skills-1",
       "frames": [
         "kit_guardian_kim_10_hammer_side/00",
         "kit_guardian_kim_10_hammer_side/01",
@@ -11683,7 +11757,7 @@
     },
     {
       "key": "fx_skills.kit_guardian_kim_10_hammer_v1.side",
-      "atlas": "fx_skills-0",
+      "atlas": "fx_skills-1",
       "frames": [
         "kit_guardian_kim_10_hammer_v1_side/00",
         "kit_guardian_kim_10_hammer_v1_side/01",
@@ -11697,7 +11771,7 @@
     },
     {
       "key": "fx_skills.kit_guardian_kim_20.side",
-      "atlas": "fx_skills-0",
+      "atlas": "fx_skills-1",
       "frames": [
         "kit_guardian_kim_20_side/00",
         "kit_guardian_kim_20_side/01",
@@ -11711,7 +11785,7 @@
     },
     {
       "key": "fx_skills.kit_guardian_kim_20_hammer.side",
-      "atlas": "fx_skills-0",
+      "atlas": "fx_skills-1",
       "frames": [
         "kit_guardian_kim_20_hammer_side/00",
         "kit_guardian_kim_20_hammer_side/01",
@@ -11725,7 +11799,7 @@
     },
     {
       "key": "fx_skills.kit_guardian_kim_20_hammer_v1.side",
-      "atlas": "fx_skills-0",
+      "atlas": "fx_skills-1",
       "frames": [
         "kit_guardian_kim_20_hammer_v1_side/00",
         "kit_guardian_kim_20_hammer_v1_side/01",
@@ -11739,7 +11813,7 @@
     },
     {
       "key": "fx_skills.kit_guardian_kim_30.side",
-      "atlas": "fx_skills-0",
+      "atlas": "fx_skills-1",
       "frames": [
         "kit_guardian_kim_30_side/00",
         "kit_guardian_kim_30_side/01",
@@ -11753,7 +11827,7 @@
     },
     {
       "key": "fx_skills.kit_guardian_kim_30_hammer.side",
-      "atlas": "fx_skills-0",
+      "atlas": "fx_skills-1",
       "frames": [
         "kit_guardian_kim_30_hammer_side/00",
         "kit_guardian_kim_30_hammer_side/01",
@@ -11898,7 +11972,7 @@
     },
     {
       "key": "fx_skills.kit_guardian_tho_20_hammer_v1.side",
-      "atlas": "fx_skills-1",
+      "atlas": "fx_skills-2",
       "frames": [
         "kit_guardian_tho_20_hammer_v1_side/00",
         "kit_guardian_tho_20_hammer_v1_side/01",
@@ -11914,7 +11988,7 @@
     },
     {
       "key": "fx_skills.kit_guardian_tho_30.side",
-      "atlas": "fx_skills-1",
+      "atlas": "fx_skills-2",
       "frames": [
         "kit_guardian_tho_30_side/00",
         "kit_guardian_tho_30_side/01",
@@ -11928,7 +12002,7 @@
     },
     {
       "key": "fx_skills.kit_guardian_tho_30_hammer.side",
-      "atlas": "fx_skills-1",
+      "atlas": "fx_skills-2",
       "frames": [
         "kit_guardian_tho_30_hammer_side/00",
         "kit_guardian_tho_30_hammer_side/01",
@@ -11942,7 +12016,7 @@
     },
     {
       "key": "fx_skills.kit_guardian_tho_40.side",
-      "atlas": "fx_skills-1",
+      "atlas": "fx_skills-2",
       "frames": [
         "kit_guardian_tho_40_side/00",
         "kit_guardian_tho_40_side/01",
@@ -11958,7 +12032,7 @@
     },
     {
       "key": "fx_skills.kit_guardian_tho_40_hammer.side",
-      "atlas": "fx_skills-1",
+      "atlas": "fx_skills-2",
       "frames": [
         "kit_guardian_tho_40_hammer_side/00",
         "kit_guardian_tho_40_hammer_side/01",
@@ -11974,7 +12048,7 @@
     },
     {
       "key": "fx_skills.kit_guardian_tho_50.side",
-      "atlas": "fx_skills-1",
+      "atlas": "fx_skills-2",
       "frames": [
         "kit_guardian_tho_50_side/00",
         "kit_guardian_tho_50_side/01",
@@ -12142,7 +12216,7 @@
     },
     {
       "key": "fx_skills.kit_mage_bang_20_scepter_v1.side",
-      "atlas": "fx_skills-2",
+      "atlas": "fx_skills-3",
       "frames": [
         "kit_mage_bang_20_scepter_v1_side/00",
         "kit_mage_bang_20_scepter_v1_side/01",
@@ -12158,7 +12232,7 @@
     },
     {
       "key": "fx_skills.kit_mage_bang_30.side",
-      "atlas": "fx_skills-2",
+      "atlas": "fx_skills-3",
       "frames": [
         "kit_mage_bang_30_side/00",
         "kit_mage_bang_30_side/01",
@@ -12172,7 +12246,7 @@
     },
     {
       "key": "fx_skills.kit_mage_bang_30_scepter.side",
-      "atlas": "fx_skills-2",
+      "atlas": "fx_skills-3",
       "frames": [
         "kit_mage_bang_30_scepter_side/00",
         "kit_mage_bang_30_scepter_side/01",
@@ -12186,7 +12260,7 @@
     },
     {
       "key": "fx_skills.kit_mage_bang_40.side",
-      "atlas": "fx_skills-2",
+      "atlas": "fx_skills-3",
       "frames": [
         "kit_mage_bang_40_side/00",
         "kit_mage_bang_40_side/01",
@@ -12201,7 +12275,7 @@
     },
     {
       "key": "fx_skills.kit_mage_bang_40_scepter.side",
-      "atlas": "fx_skills-2",
+      "atlas": "fx_skills-3",
       "frames": [
         "kit_mage_bang_40_scepter_side/00",
         "kit_mage_bang_40_scepter_side/01",
@@ -12216,7 +12290,7 @@
     },
     {
       "key": "fx_skills.kit_mage_bang_50.side",
-      "atlas": "fx_skills-2",
+      "atlas": "fx_skills-3",
       "frames": [
         "kit_mage_bang_50_side/00",
         "kit_mage_bang_50_side/01",
@@ -12402,7 +12476,7 @@
     },
     {
       "key": "fx_skills.kit_mage_lua_30.side",
-      "atlas": "fx_skills-3",
+      "atlas": "fx_skills-4",
       "frames": [
         "kit_mage_lua_30_side/00",
         "kit_mage_lua_30_side/01",
@@ -12417,7 +12491,7 @@
     },
     {
       "key": "fx_skills.kit_mage_lua_30_scepter.side",
-      "atlas": "fx_skills-3",
+      "atlas": "fx_skills-4",
       "frames": [
         "kit_mage_lua_30_scepter_side/00",
         "kit_mage_lua_30_scepter_side/01",
@@ -12433,7 +12507,7 @@
     },
     {
       "key": "fx_skills.kit_mage_lua_40.side",
-      "atlas": "fx_skills-3",
+      "atlas": "fx_skills-4",
       "frames": [
         "kit_mage_lua_40_side/00",
         "kit_mage_lua_40_side/01",
@@ -12623,7 +12697,7 @@
     },
     {
       "key": "fx_skills.kit_mage_set_20_scepter_v1_hit.side",
-      "atlas": "fx_skills-4",
+      "atlas": "fx_skills-5",
       "frames": [
         "kit_mage_set_20_scepter_v1_hit_side/00",
         "kit_mage_set_20_scepter_v1_hit_side/01",
@@ -12636,7 +12710,7 @@
     },
     {
       "key": "fx_skills.kit_mage_set_30.side",
-      "atlas": "fx_skills-4",
+      "atlas": "fx_skills-5",
       "frames": [
         "kit_mage_set_30_side/00",
         "kit_mage_set_30_side/01",
@@ -12652,7 +12726,7 @@
     },
     {
       "key": "fx_skills.kit_mage_set_30_scepter.side",
-      "atlas": "fx_skills-4",
+      "atlas": "fx_skills-5",
       "frames": [
         "kit_mage_set_30_scepter_side/00",
         "kit_mage_set_30_scepter_side/01",
@@ -12826,7 +12900,7 @@
     },
     {
       "key": "fx_skills.kit_ranger_thucvat_10_hit.side",
-      "atlas": "fx_skills-5",
+      "atlas": "fx_skills-6",
       "frames": [
         "kit_ranger_thucvat_10_hit_side/00",
         "kit_ranger_thucvat_10_hit_side/01",
@@ -12839,7 +12913,7 @@
     },
     {
       "key": "fx_skills.kit_ranger_thucvat_20.side",
-      "atlas": "fx_skills-5",
+      "atlas": "fx_skills-6",
       "frames": [
         "kit_ranger_thucvat_20_side/00",
         "kit_ranger_thucvat_20_side/01",
@@ -13015,7 +13089,7 @@
     },
     {
       "key": "fx_skills.star_shield_1_v.side",
-      "atlas": "fx_skills-6",
+      "atlas": "fx_skills-7",
       "frames": [
         "star_shield_1_v_side/00",
         "star_shield_1_v_side/01",
@@ -13029,7 +13103,7 @@
     },
     {
       "key": "fx_skills.thunder_step_2.side",
-      "atlas": "fx_skills-6",
+      "atlas": "fx_skills-7",
       "frames": [
         "thunder_step_2_side/00",
         "thunder_step_2_side/01",
@@ -14173,6 +14247,22 @@
         "hammer_swing_side/04"
       ],
       "fps": 16,
+      "loop": false
+    },
+    {
+      "key": "fx_weapons.kit_guardian_kim_50_engine.side",
+      "atlas": "fx_weapons",
+      "frames": [
+        "kit_guardian_kim_50_engine_side/00",
+        "kit_guardian_kim_50_engine_side/01",
+        "kit_guardian_kim_50_engine_side/02",
+        "kit_guardian_kim_50_engine_side/03",
+        "kit_guardian_kim_50_engine_side/04",
+        "kit_guardian_kim_50_engine_side/05",
+        "kit_guardian_kim_50_engine_side/06",
+        "kit_guardian_kim_50_engine_side/07"
+      ],
+      "fps": 18,
       "loop": false
     },
     {

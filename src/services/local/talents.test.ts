@@ -74,7 +74,11 @@ describe('lệnh talent.*', () => {
       const id = talentLaneOf(live, 'guardian', t.char().flags)!;
       return { id, t: talentLaneTier(live, 'guardian', id, t.char().flags) };
     };
-    expect([ld().id, ld().t]).toEqual([L, 3]);
+    // `live` ở tệp này bật t4Live: đạt T3 theo nút + xong TL-guardian-40 → T4 tự mở (PD-680 / 682, AC-097G-5-2).
+    expect([ld().id, ld().t]).toEqual([L, 4]);
+    // Khoá T4 (PD-516, dữ liệu phát hành 0.9.7): cùng cờ đó chỉ tới T3.
+    const locked = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: false } });
+    expect(talentLaneTier(locked, 'guardian', L, t.char().flags)).toBe(3);
     await t.run({ type: 'talent.pick', laneId: B, levelId: 'village' });
     expect([ld().id, ld().t]).toEqual([B, 2]);
     // tẩy điểm hoàn điểm cả hai Lối, T0 Lối đang chọn giữ

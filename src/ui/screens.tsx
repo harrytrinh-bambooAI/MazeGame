@@ -9,7 +9,7 @@ import { CoopIcon, Icon, itemIconFrame } from './icons';
 import type { ItemRecord } from '@/domain/records';
 import { isShortRun } from '@/domain/race';
 import { charPanel } from '@/app/charPanelApi';
-import { kitFormIds, kitWeaponOf } from '@/domain/character/classKit';
+import { CLASS_KIT_LIVE, kitFormIds, kitWeaponOf } from '@/domain/character/classKit';
 import { SettingsScreen } from './settings';
 import './uiShared.css';
 import './registerLobby.css';
@@ -180,7 +180,8 @@ function JourneysOverlay({ app }: { app: App }) {
 }
 
 /** US-UI-07: thẻ luật có tranh (cùng tranh với thẻ hướng dẫn) — mở lại thẻ lớn để xem/nghe. */
-const HELP_PICS = ART_IDS.filter((id) => !!TUTORIALS[id]);
+// PD-790: cờ classKit không còn sách biến thể nên thư viện thẻ luật không giới thiệu nó.
+const HELP_PICS = ART_IDS.filter((id) => !!TUTORIALS[id] && !(CLASS_KIT_LIVE && id === 'variantBook'));
 
 function HelpGallery({ app }: { app: App }) {
   const open = useStore(app.store, (s) => s.tutorial);

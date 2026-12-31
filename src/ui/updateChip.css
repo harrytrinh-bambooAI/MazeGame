@@ -23,5 +23,9 @@
   .upd-chip:not(.rm) { animation: upd-pulse 1.6s ease-in-out infinite; }
 }
 @keyframes upd-pulse { 50% { transform: scale(1.1); } }
+.btn.upd-chip { border: 2px solid #ffd84a; background: #10243a; padding: 0; }
+/* K-838 trong ván: góc trên-trái là thẻ máu → đứng mép phải, giữa ô nhiệm vụ và nút bình máu.
+   PD-792: khung HUD co theo chiều cao (đáy ô nhiệm vụ ≈ 23,7% cao) nên mốc trên cũng theo vh, chừa cả lúc nút phóng to. */
+.btn.upd-chip.in-run { left: auto; right: max(8px, var(--sa-r, 0px)); top: calc(max(8px, var(--sa-t, 0px)) + max(88px, 23.5vh)); }
 .upd-row .btn { min-height: 44px; }
 .upd-status { min-width: 1.5em; text-align: center; }

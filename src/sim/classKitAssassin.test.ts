@@ -216,7 +216,8 @@ describe('S96-10 · bộ Bóng Đêm Sao (AC-096-9-1..3)', () => {
   });
   it('mọi mẫu Sát Thủ gắn cls2Only: không lọt vào bảng rơi / cửa hàng của 3 nghề cũ (AC-096-9-7), Sát Thủ chọn được', () => {
     const mine = content.itemTemplateList.filter((x) => x.setId === 'shadow_star' || x.id.endsWith('_dagger'));
-    expect(mine.length).toBe(19);
+    expect(mine.filter((x) => !x.questOnly).length).toBe(19);
+    expect(mine.filter((x) => x.questOnly).map((x) => x.id)).toEqual(['guide_dagger']); // K-738: vũ khí quà mốc, chỉ nhận qua mốc truyện
     for (const t of mine) expect(t.cls2Only, t.id).toBe(true);
     for (const c of ['guardian', 'ranger', 'mage'] as ClassId[])
       for (let lv = 5; lv <= 50; lv += 5) for (let i = 0; i < 200; i++) expect(pickTemplate(content, new Rng(`s${c}${lv}${i}`), { level: lv, classId: i % 2 ? c : null })?.cls2Only, `${c}${lv}`).toBeFalsy();

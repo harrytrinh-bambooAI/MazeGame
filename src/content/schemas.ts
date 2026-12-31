@@ -502,6 +502,16 @@ export const CombatSchema = z.object({
   soloEnemyCap: z.record(z.string(), z.number().int().positive()).default({}),
   /** 0.9.6 (S96-08): tàng hình — boss chỉ giảm ưu tiên bé đang ẩn (hệ số nhân lên đe dọa); đòn hiểm tính khi góc quái nhìn ↔ quái → bé lớn hơn `backstabArcDeg`. */
   stealth: z.object({ bossPriorityMul: z.number().gt(0).max(1), backstabArcDeg: z.number().min(90).max(180) }).default({ bossPriorityMul: 0.5, backstabArcDeg: 120 }),
+  /** 0.9.7 (S97-19, US-097G-1, PD-678): Giáp Cỗ Máy [TẠM, PD-664]. Trần sát thương cỗ máy mỗi giây = floor(maxHp × capPct × diff[mức boss]); phần dư lên thanh, thanh ≥ breakMul × cap thì vỡ giáp (choáng `stunMs`, hồi `breakCdMs*` từ lúc vỡ). Khoá phẳng; vắng khoá = lỗi nạp, không rơi về mặc định. */
+  engineArmor: z.object({
+    capPctBoss: z.number().gt(0).max(1),
+    capPctElite: z.number().gt(0).max(1),
+    diff: z.object({ medium: z.number().gt(0).max(1), hard: z.number().gt(0).max(1), very_hard: z.number().gt(0).max(1) }).strict(),
+    breakMul: z.number().positive(),
+    stunMs: z.number().int().min(0),
+    breakCdMsBoss: z.number().int().min(0),
+    breakCdMsElite: z.number().int().min(0),
+  }).strict(),
   partyScale: z.object({ '1': PartyScaleRow, '2': PartyScaleRow, '3': PartyScaleRow }),
 });
 export type CombatDef = z.infer<typeof CombatSchema>;
@@ -526,6 +536,8 @@ export const SkillSchema = z.object({
   descShort: z.string().optional(),
   /** Dạng biến thể (Sách biến thể, Docs/product/PROPOSAL-SACH.md): id kỹ năng gốc cùng phím/gói. Chỉ dùng khi người chơi chọn dạng này. */
   variantOf: z.string().optional(),
+  /** S98-27: chiêu mượn hình (icon, clip hiệu ứng) của chiêu này (chiêu nhập môn lấy chiêu mốc 10). */
+  art: z.string().optional(),
   /** 0.9.6 S96-09: hệ của chiêu (id trong `combat.elements`); chỉ đọc khi `WorldOptions.elements` bật. */
   element: z.string().optional(),
 });
@@ -1109,3 +1121,32 @@ export const JuiceSchema = z.object({
   victory: z.object({ slowMoMs: Ms, slowMoScale: z.number().min(0.1).max(1), poseMs: Ms }),
 });
 export type JuiceConfig = z.infer<typeof JuiceSchema>;
+
+/** S98-02: câu chữ màn bản đồ to (MAP-GUIDE-TEXT v1.02). Câu lên màn ≤ 10 từ, tên mục Chú ý ≤ 3 từ. */
+const wordsAtMost = (n: number) => z.string().min(1).refine((v) => v.split(/\s+/).filter((w) => /[\p{L}\p{N}{]/u.test(w)).length <= n, `tối đa ${n} từ`);
+const GuideLine = wordsAtMost(10);
+export const MapGuideSchema = z.object({
+  foes: z.record(z.string(), GuideLine),
+  roles: z.object({ melee: GuideLine, ranged: GuideLine, shield: GuideLine, support: GuideLine, elite: GuideLine }),
+  bosses: z.record(z.string(), GuideLine),
+  bossName: z.string().includes('{name}'),
+  /** Theo đúng thứ tự bảng mục 3; `on` = lúc nào map "có thật" thứ đó. */
+  notes: z.array(
+    z.object({
+      name: wordsAtMost(3),
+      line: GuideLine,
+      frame: z.string().min(1),
+      region: z.string().optional(),
+      on: z.union([z.enum(['red', 'shield', 'door', 'night', 'bridge_parts', 'bridge_light', 'village']), z.object({ kinds: z.array(z.string()).min(1) }), z.object({ hazard: z.string() })]),
+    }),
+  ),
+  gate: z.object({ title: GuideLine, key: GuideLine, door: GuideLine, exit: GuideLine, bossExit: GuideLine }),
+  village: z.object({ title: GuideLine, step: GuideLine }),
+  chains: z.record(z.string(), GuideLine),
+  empty: z.object({ foes: GuideLine, sides: GuideLine, locked: GuideLine }),
+  giver: z.string().includes('{name}'),
+  /** Khóa `<storyId>:<số bước>`: câu thay khi bước còn khóa (mục 7). */
+  lockedSteps: z.record(z.string(), GuideLine),
+  trialLocked: GuideLine,
+});
+export type MapGuideTexts = z.infer<typeof MapGuideSchema>;

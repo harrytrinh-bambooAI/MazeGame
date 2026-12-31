@@ -14,6 +14,7 @@ vi.mock('preact/hooks', () => ({
   useLayoutEffect: () => {},
 }));
 vi.mock('@/ui/icons', () => ({ Icon: () => null })); // atlas cần window
+vi.mock('./atlasSprite', () => ({ AtlasSprite: () => null })); // atlas cần window
 vi.mock('./readAloud', () => ({ useAutoRead: () => {} }));
 
 const flush = async () => {

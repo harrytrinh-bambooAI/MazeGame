@@ -14,6 +14,8 @@ export interface HeroInput {
   skill?: 'K' | 'L' | 'SPACE' | null;
   /** Đang GIỮ nút cứu (đội ≥ 2): đứng sát một bạn đã ngã đủ `REVIVE_CHANNEL_MS` thì bạn dậy. Giữ thì không đánh/dùng kỹ năng. */
   revive?: boolean;
+  /** Đang đỡ mà gói phím tới trễ (chơi qua mạng, K-839): giữ tiến độ đỡ, không cộng thêm. */
+  reviveWait?: boolean;
   /**
    * Lệnh "Giúp" (Docs/platform/MULTIPLAYER.md §B), kích hoạt theo cạnh: dùng bình của MÌNH cho bạn. `target` vắng = bạn gần nhất trong tầm có tỉ lệ máu thấp nhất.
    * `healPct` = phần trăm máu tối đa của NGƯỜI NHẬN mà bình hồi (host đọc từ bình trong túi người cho; kẹp 0..1). Sim chỉ kiểm điều kiện và áp hồi;
@@ -90,7 +92,9 @@ export type SimEvent =
   | { type: 'heroShot'; id: number; fx: string; seat?: number }
   | { type: 'heroShotGone'; id: number; x: number; y: number; fx: string; aoe: number }
   | { type: 'skillCast'; key: string; skillId: string; behavior: string; seat?: number }
-  | { type: 'skillFail'; key: string; reason: 'mana' | 'cooldown' | 'locked'; seat?: number }
+  | { type: 'skillFail'; key: string; reason: 'mana' | 'cooldown' | 'locked' | 'no_target'; seat?: number }
+  /** Phân Thân Bóng (PD-801): 2 chỗ bóng đứng = chỗ sẽ nổ sau `ms`; chỉ để vẽ. */
+  | { type: 'shadowOn'; pts: { x: number; y: number }[]; ms: number; seat: number }
   | { type: 'shieldOn'; untilMs: number; seat?: number }
   /** Biến thể kỹ năng (Docs/product/PROPOSAL-SACH.md): tường tạm Khiên Neo / Tường Băng (đoạn x1,y1 → x2,y2). */
   | { type: 'barrierOn'; id: number; x1: number; y1: number; x2: number; y2: number; ms: number; fx: 'anchor' | 'ice' | 'rock'; seat?: number }
@@ -108,20 +112,22 @@ export type SimEvent =
   | { type: 'bossHeal'; amount: number; x: number; y: number }
   /** 0.7.12 (live): 🛡 Gọi giáp của boss: 'warn' báo trước, 'on' bất tử `ms`, 'off' hết giáp. Đòn trúng khi giáp bật = 0 sát thương (`blocked`). */
   | { type: 'bossArmor'; state: 'warn' | 'on' | 'off'; ms: number; x: number; y: number }
+  /** 0.9.7 Giáp Cỗ Máy: thanh dư của mục tiêu đầy, vỡ giáp (choáng); không sát thương. */
+  | { type: 'armorBreak'; uid: number; tick: number }
   /** 0.7.12 (live): boss hồi máu khi yên ≥ 3 s (gộp mỗi giây); `amount` máu vừa hồi. */
   | { type: 'bossRegen'; amount: number; x: number; y: number }
   | { type: 'heroBlock'; x: number; y: number; full: boolean; seat?: number }
   /** Khiên định kỳ (bộ Vệ Binh 6 món): bật (absorbed 0) / hút đòn (`amount` còn lại, on=false khi vỡ). */
   | { type: 'gearShield'; on: boolean; amount: number; absorbed: number; x: number; y: number; seat?: number }
   | { type: 'bossAwake'; name: string }
-  | { type: 'bossHit'; damage: number; x: number; y: number; exposed: boolean; killed: boolean; seat?: number; crit?: boolean; backstab?: true }
+  | { type: 'bossHit'; damage: number; x: number; y: number; exposed: boolean; killed: boolean; seat?: number; crit?: boolean; backstab?: true; /** đòn của cỗ máy lên boss (Giáp, S97-19) */ eng?: true }
   | { type: 'bossPhase'; phase: number }
   | { type: 'bossStunned'; x: number; y: number }
   | { type: 'bossSlam'; x: number; y: number }
   | { type: 'bossSpore'; x: number; y: number }
   /** Hiệu ứng riêng của boss vùng mới (tên hiệu ứng do module boss đặt). */
   | { type: 'bossFx'; fx: string; x: number; y: number; dir?: Vec; radius?: number }
-  | { type: 'bossDefeated'; bossId: string; spawnId: string; level: number; x: number; y: number; /** Biến thể độ khó cao (`boss:<vùng>|d=…`). */ difficulty?: 'hard' | 'very_hard'; seat?: number; credit?: number[] }
+  | { type: 'bossDefeated'; bossId: string; spawnId: string; level: number; x: number; y: number; /** Biến thể độ khó cao (`boss:<vùng>|d=…`). */ difficulty?: 'hard' | 'very_hard'; seat?: number; credit?: number[]; /** Phần trăm công theo ghế (PD-683/686), chỉ khi có Giáp. */ dmgShare?: number[] }
   // ---- Đội nhiều anh hùng (Giai đoạn 1.1) ----
   /** Cả đội ngã (hết chỗ còn đứng) → sau `respawnMs` đặt lại màn như khi chơi một mình. */
   | { type: 'partyWipe' }

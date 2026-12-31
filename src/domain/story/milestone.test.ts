@@ -24,6 +24,12 @@ describe('quà mốc: vũ khí Dẫn Lối', () => {
     }
   });
 
+  it('mẫu guide_* của Sát Thủ / Dược Sĩ mang cờ nghề như mọi món cùng nghề; 3 nghề cũ không mang cờ', () => {
+    const of = (id: 'assassin' | 'alchemist') => content.classes.get(id)!.weapons.map((w) => `guide_${w}`);
+    for (const t of content.itemTemplateList.filter((x) => x.id.startsWith('guide_')))
+      expect([t.id, !!t.cls2Only, !!t.cls3Only]).toEqual([t.id, of('assassin').includes(t.id), of('alchemist').includes(t.id)]);
+  });
+
   it('mẫu guide_* chỉ đến từ quà mốc: không rơi / bán ngẫu nhiên, không có công thức rèn', () => {
     const guides = content.itemTemplateList.filter((t) => t.id.startsWith('guide_'));
     expect(guides.filter((t) => !t.questOnly || t.craftOnly || t.setId)).toEqual([]);

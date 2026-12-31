@@ -152,6 +152,8 @@ export class Hero {
   reviveMs = 0;
   reviveBy = -1;
   reviveSeenTick = -1;
+  /** Bước mà người đỡ chỉ đang giữ chỗ (gói phím trễ): tiến độ đứng yên. */
+  reviveWaitTick = -1;
   /** Chỗ bị gỡ (rớt mạng): đứng yên như bóng, quái bỏ qua. */
   removed = false;
   /** Hồi chiêu nút Giúp; lần Ấn Hồi / phản công Khiên Sao gần nhất (mỗi anh hùng một đồng hồ riêng). */

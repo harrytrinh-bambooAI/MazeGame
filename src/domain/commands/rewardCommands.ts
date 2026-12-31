@@ -20,7 +20,8 @@ import { rollEquipment, rollLoot, rollRegionSetPiece } from '../loot/loot';
 import { ChangeSet } from './changeset';
 import { applyExp } from './characterCommands';
 import { expToNext } from '../character/progression';
-import { PAGE_KEY } from '../character/skillBooks';
+import { CLASS_KIT_LIVE } from '../character/classKit';
+import { PAGE_KEY, booksAsPages } from '../character/skillBooks';
 import { fail, type BaseCommand, type CommandHandler } from './types';
 
 export type RewardSource =
@@ -348,7 +349,9 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
   }
   if (runPg && loot.stacks[PAGE_KEY]) cs.markGranted(`${runPg}${(liveCtx?.pagesThisRun ?? 0) + 1}`);
   for (const [k, q] of Object.entries(loot.stacks)) stacks[k] = (stacks[k] ?? 0) + q;
-  for (const [k, q] of Object.entries(stacks)) cs.addStack(k, q);
+  // PD-790: cờ classKit bật → không trao sách biến thể, trao trang (nhiệm vụ trao thẳng và rương chọn).
+  const given = CLASS_KIT_LIVE ? booksAsPages(stacks, content.progression.skillBooks.pagesPerBook) : stacks;
+  for (const [k, q] of Object.entries(given)) cs.addStack(k, q);
 
   const policy = cs.character.autosell;
   const items: RewardItem[] = [];
@@ -376,7 +379,7 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
     });
   }
 
-  const stackList = Object.entries(stacks).map(([key, qty]) => ({ key, name: stackName(content, key), qty }));
+  const stackList = Object.entries(given).map(([key, qty]) => ({ key, name: stackName(content, key), qty }));
   const picked = items.length + stackList.reduce((a, s) => a + s.qty, 0);
   const autoSold = items.filter((i) => i.autoSold).length;
   const total = gold + autoSellGold;

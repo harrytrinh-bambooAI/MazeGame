@@ -184,6 +184,7 @@ registerSkill('slam', {
       const got = b.takeHit(w, Math.round(dmg * cm * h.kitDmgMul), h.seat);
       if (got > 0) w.skillHeal(healPct, h);
       w.emit(got > 0 || !b.alive ? { type: 'bossHit', damage: got, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: h.seat, ...(cm > 1 ? { crit: true } : {}), ...(b.backstab ? { backstab: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
+      if (got > 0 && w.engines?.armor) w.engines.onHit(w, b, h.seat, got, !b.alive);
     }
     w.emit({ type: 'zoneOn', x: h.pos.x, y: h.pos.y, radius: r, ms: 400, fx: String(s.params['fx'] ?? 'slam') });
   },
@@ -215,10 +216,11 @@ registerSkill('stealth', {
 
 /**
  * Lướt sau lưng (`behind: 1`): chọn quái sống gần nhất trong tầm lướt (có đường nhìn; hòa theo thứ tự mảng), lướt tới điểm CÁCH quái 1 ô ngược hướng quái nhìn.
- * Điểm đó đặc / bị tường chắn → lướt thường tới quái. Không có quái trong tầm → null (lướt theo hướng nhìn như cũ).
+ * Điểm đó đặc / bị tường chắn → lướt thường tới quái. Boss còn sống, đã thức cũng là mục tiêu (PD-800; bằng khoảng cách thì ưu tiên boss, uid −1), đích nằm ngoài thân boss.
+ * Không có mục tiêu trong tầm → null.
  */
-export function behindPlan(w: World, h: Hero, reach: number): { dir: { x: number; y: number }; len: number; face: { x: number; y: number }; q: (typeof w.enemies)[number] } | null {
-  let q: (typeof w.enemies)[number] | null = null;
+export function behindPlan(w: World, h: Hero, reach: number): { dir: { x: number; y: number }; len: number; face: { x: number; y: number }; q: (typeof w.enemies)[number] | NonNullable<World['boss']> } | null {
+  let q: (typeof w.enemies)[number] | NonNullable<World['boss']> | null = null;
   let qd = Infinity;
   for (const e of w.enemies) {
     if (!e.alive || !e.targetable) continue;
@@ -227,9 +229,18 @@ export function behindPlan(w: World, h: Hero, reach: number): { dir: { x: number
     q = e;
     qd = d;
   }
+  const b = w.boss;
+  if (b?.alive && b.state !== 'dormant') {
+    const d = Math.hypot(b.pos.x - h.pos.x, b.pos.y - h.pos.y);
+    if (d <= reach + b.radius && d <= qd && w.grid.lineOfSight(h.pos.x, h.pos.y, b.pos.x, b.pos.y)) {
+      q = b;
+      qd = d;
+    }
+  }
   if (!q) return null;
   const look = w.lookDirOf(q); // K-590 M4: quái có mục tiêu nhìn về mục tiêu, không thì hướng đi cuối
-  const dest = { x: q.pos.x - look.x * TILE, y: q.pos.y - look.y * TILE };
+  const gap = q === w.boss ? Math.max(TILE, q.radius + h.radius) : TILE;
+  const dest = { x: q.pos.x - look.x * gap, y: q.pos.y - look.y * gap };
   const norm = (dx: number, dy: number) => {
     const l = Math.hypot(dx, dy) || 1;
     return { x: dx / l, y: dy / l };
@@ -247,7 +258,7 @@ registerSkill('dash', {
     let total = num(s, 'tiles', 3) * TILE;
     let f = { ...h.facing };
     let faceAfter: { x: number; y: number } | null = null;
-    let behindQ: (typeof w.enemies)[number] | null = null; // lướt sau lưng: đòn tính khi tới nơi (đứng sau lưng), không tính giữa đường
+    let behindQ: NonNullable<ReturnType<typeof behindPlan>>['q'] | null = null; // lướt sau lưng: đòn tính khi tới nơi (đứng sau lưng), không tính giữa đường
     if (num(s, 'behind') > 0) {
       const plan = behindPlan(w, h, total);
       if (plan) {
@@ -266,6 +277,14 @@ registerSkill('dash', {
     const dashDmg = ranged ? 0 : Math.round(h.atk * num(s, 'damageMul', 0)); // Lao Kim (chiêu mốc): sát thương mỗi quái trên đường, 1 lần; vắng = không (Bước Chân Sấm cũ)
     const maxT = num(s, 'maxTargets', 0); // Lướt Liên Hoàn a: trúng tối đa `maxTargets` quái (0 = không giới hạn)
     const struck = new Set<number>();
+    const hitBoss = (stealthed: boolean) => {
+      const b = w.boss!;
+      const exposed = b.exposed;
+      const cm = w.critMulFor(h.seat);
+      const got = b.takeHit(w, Math.round(dashDmg * cm * h.kitDmgMul), h.seat, false, stealthed);
+      w.emit(got > 0 || !b.alive ? { type: 'bossHit', damage: got, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: h.seat, ...(cm > 1 ? { crit: true } : {}), ...(b.backstab ? { backstab: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
+      if (got > 0 && w.engines?.armor) w.engines.onHit(w, b, h.seat, got, !b.alive);
+    };
     let moved = 0;
     while (moved < total) {
       const step = Math.min(16, total - moved);
@@ -292,15 +311,15 @@ registerSkill('dash', {
       const b = w.boss;
       if (dashDmg > 0 && !behindQ && b?.alive && !b.invulnerable && !struck.has(-1) && (maxT <= 0 || struck.size < maxT) && Math.hypot(b.pos.x - h.pos.x, b.pos.y - h.pos.y) <= push + b.radius) {
         struck.add(-1);
-        const exposed = b.exposed;
-        const cm = w.critMulFor(h.seat);
-        const got = b.takeHit(w, Math.round(dashDmg * cm * h.kitDmgMul), h.seat);
-        w.emit(got > 0 || !b.alive ? { type: 'bossHit', damage: got, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: h.seat, ...(cm > 1 ? { crit: true } : {}), ...(b.backstab ? { backstab: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
+        hitBoss(false);
       }
     }
     if (faceAfter) h.setFacing(faceAfter.x, faceAfter.y); // lướt sau lưng: quay mặt về quái để đánh ngay
     // K-602 BUG-05: hướng quái đã chốt lúc bắt đầu lướt (behindPlan) → mọi đòn của lần lướt này tính là đánh sau lưng, không đọc lại hướng nhìn sau khi đã đứng sau lưng
-    if (behindQ?.alive && dashDmg > 0) w.hitEnemy(behindQ, dashDmg, h.pos, 0, 60, { seat: h.seat, stealthed: true, ...elOf(s) });
+    if (behindQ?.alive && dashDmg > 0) {
+      if (behindQ === w.boss) hitBoss(true);
+      else w.hitEnemy(behindQ as (typeof w.enemies)[number], dashDmg, h.pos, 0, 60, { seat: h.seat, stealthed: true, ...elOf(s) });
+    }
     const n = num(s, 'throwCount');
     if (n > 0) getSkill('power_shot').release(w, { ...s, params: { rangeTiles: num(s, 'rangeTiles', 7), count: n, spreadDeg: num(s, 'spreadDeg', 12), damageMul: num(s, 'damageMul', 1), fx: s.params['fx'] ?? 'arrow', ...(behindQ ? { backstab: 1 } : {}) } }, h);
     const br = num(s, 'burstRadius');
@@ -339,6 +358,7 @@ registerSkill('slow_zone', {
         if (pz.poison && b.alive) w.applyPoison(b, pz.poison, h.seat); // boss: độc có sát thương, không chậm
         if (got > 0) w.skillHeal(healPct, h);
         w.emit(got > 0 || !b.alive ? { type: 'bossHit', damage: got, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: h.seat, ...(cm > 1 ? { crit: true } : {}), ...(b.backstab ? { backstab: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
+        if (got > 0 && w.engines?.armor) w.engines.onHit(w, b, h.seat, got, !b.alive);
       }
     }
     const every = num(s, 'poisonEveryMs');
@@ -388,12 +408,15 @@ registerSkill('shadow', {
     }
     const half = (num(s, 'spacingTiles', 3) * TILE) / 2;
     const p = { x: -h.facing.y, y: h.facing.x };
+    const pts: { x: number; y: number }[] = [];
     for (const sign of [1, -1]) {
       const cand = { x: h.pos.x + p.x * half * sign, y: h.pos.y + p.y * half * sign };
       const at = w.grid.lineOfSight(h.pos.x, h.pos.y, cand.x, cand.y, true) ? cand : { ...h.pos };
+      pts.push({ x: at.x, y: at.y });
       for (let k = 1; k <= hits; k++) job(k, at.x, at.y, false, 0);
       w.strikes.push({ at: t0 + dur, x: at.x, y: at.y, r: num(s, 'burstRadius', 160), dmg: Math.round(h.atk * num(s, 'burstMul', 0)), fx: String(s.params['fx'] ?? 'kit_assassin_am_50'), seat: h.seat, stunMs: num(s, 'stunMs'), shadow: true });
     }
+    w.emit({ type: 'shadowOn', pts, ms: dur, seat: h.seat });
   },
 });
 

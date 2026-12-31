@@ -277,7 +277,7 @@ async function migRig() {
     expect(ctx[0]!.isHost).toBe(false);
   };
   await tick(60);
-  return { players, sessions, ctx, worlds, tick, scene, migrate, oldHostBack };
+  return { net, players, sessions, ctx, worlds, tick, scene, migrate, oldHostBack };
 }
 
 const full = (w: World, i: number) => {
@@ -345,16 +345,17 @@ describe('K-756: đổi chủ phòng giữa ván giữ chỉ số mới nhất',
 type Item = 'wind_boots' | 'bubble_shield';
 const ITEMS: Item[] = ['wind_boots', 'bubble_shield'];
 /** Bé ở máy `i` bấm Dùng: đúng đường App.useInMaze + MazeScene.probeUse; trả số lần trừ món. */
-async function press(r: Awaited<ReturnType<typeof migRig>>, i: number, id: Item, times = 1) {
+async function press(r: Awaited<ReturnType<typeof migRig>>, i: number, id: Item | Item[], times = 1, toast: (m: string) => void = () => {}, during?: () => void) {
   const scene = r.scene(i) as unknown as { probeUse(t: 'speed' | 'shield'): boolean; applyConsumable(u: unknown): void };
   Object.assign(scene, { fx: { burst: () => {} } });
-  const effect = content.consumables.get(id)!.effect;
-  const cmd = vi.fn(async () => ({ effect, left: 0 }));
-  const app = { content, cmd, toast: () => {}, useProbe: (t: 'speed' | 'shield') => scene.probeUse(t), bus: { emit: (_: string, u: unknown) => scene.applyConsumable(u) } };
+  const ids = Array.isArray(id) ? id : Array.from({ length: times }, () => id);
+  const cmd = vi.fn(async (_: string, p: { consumableId: string }) => ({ effect: content.consumables.get(p.consumableId)!.effect, left: 0 }));
+  const app = { content, cmd, toast, useProbe: (t: 'speed' | 'shield') => scene.probeUse(t), bus: { emit: (_: string, u: unknown) => scene.applyConsumable(u) } };
   Object.assign((scene as unknown as { app: object }).app, { toast: () => {} });
   let done = 0;
-  const all = Array.from({ length: times }, () => App.prototype.useInMaze.call(app as unknown as App, id).then(() => void done++));
-  for (let k = 0; k < 40 && done < times; k++) {
+  const all = ids.map((x) => App.prototype.useInMaze.call(app as unknown as App, x).then(() => void done++));
+  during?.();
+  for (let k = 0; k < 40 && done < ids.length; k++) {
     await r.tick(3);
     await vi.advanceTimersByTimeAsync(100);
   }
@@ -411,6 +412,32 @@ describe('K-774: khách dùng món, chỉ trừ khi chủ phòng đã áp', () =
     expect(await press(r, 2, 'wind_boots', 2)).toBe(1);
   });
 
+  // K-796 (M3): đang chờ thì không báo gì — lần đầu vẫn sắp thành công.
+  it.each([
+    ['bấm lại cùng món', ['wind_boots', 'wind_boots']],
+    ['bấm món kia', ['wind_boots', 'bubble_shield']],
+  ] as [string, Item[]][])('%s trong lúc chờ → không có câu báo "chưa cần"', async (_n, ids) => {
+    const r = await itemRig();
+    const toast = vi.fn();
+    expect(await press(r, 2, ids, 1, toast)).toBe(1);
+    expect(toast.mock.calls.flat().join(' ')).not.toMatch(/Chưa/);
+  });
+
+  it('rời ván lúc đang chờ → không trừ, không báo', async () => {
+    const r = await itemRig();
+    const toast = vi.fn();
+    expect(await press(r, 2, 'bubble_shield', 1, toast, () => r.ctx[2]!.client!.close())).toBe(0);
+    expect(toast).not.toHaveBeenCalled();
+  });
+
+  it('chủ phòng không trả lời (quá hạn) → vẫn báo để dành', async () => {
+    const r = await itemRig();
+    r.worlds[0]!.useBoots = () => false;
+    const toast = vi.fn();
+    expect(await press(r, 2, 'wind_boots', 1, toast)).toBe(0);
+    expect(toast).toHaveBeenCalledTimes(1);
+  });
+
   it('khiên bộ đồ / khiên nhặt trên map bật lúc đang chờ không tính là chủ phòng đã áp món', async () => {
     for (const source of ['gear', 'map'] as const) {
       const r = await itemRig();
@@ -448,6 +475,45 @@ describe('K-774: bé mới vào trùng số ghế của bé đã rời hẳn', (
     expect(s.room.me, 'bé mới nhận lại đúng số ghế').toBe(ls);
     expect(r.host.info.profiles[1]).toEqual(before.p);
     expect(stats(r.hostWorld, 1)).toEqual(before.s);
+  });
+});
+
+// ------------------------------------------------------------------ K-796 (M1): Thẻ Đội sau khi đổi chủ phòng
+describe('K-796: Thẻ Đội sau khi đổi chủ phòng', () => {
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+
+  it('bé Kem rời hẳn, bé mới trùng số ghế, chủ phòng rời → chủ mới vẫn hiện Kem', async () => {
+    const r = await migRig();
+    const code = r.sessions[0]!.room.code!;
+    const ls = r.sessions[2]!.room.me;
+    const kem = { ...r.ctx[1]!.info.profiles[2]! };
+    r.sessions[2]!.leave();
+    await flush();
+    await r.tick(12);
+    const p = player('guardian');
+    const s = new LanSession({ url: 'ws://x/lan', WebSocketCtor: r.net.WebSocketCtor, hero: { cls: 'guardian', g: 'm', n: 'Moi', lv: 30 }, summary: buildSummary(content, p.char, p.items), pingMs: 1000, graceMs: 20_000 });
+    s.join(code);
+    await flush();
+    await r.tick(12);
+    expect(s.room.me, 'bé mới nhận lại đúng số ghế').toBe(ls);
+    await r.migrate();
+    expect(r.ctx[1]!.info.profiles[2]).toEqual(kem);
+  });
+
+  it('bé đang mất sóng (chưa rời hẳn) lúc đổi chủ → vẫn lấy cấp mới nhất của bé', async () => {
+    const r = await migRig();
+    r.players[2]!.char.level = 20;
+    const me = r.sessions[2]!.room.members.find((m) => m.seat === r.sessions[2]!.room.me)!;
+    r.sessions[2]!.setHero({ ...me.hero!, lv: 20 });
+    await r.tick(12);
+    r.net.all[2]!.drop();
+    r.net.down = true;
+    await flush();
+    await r.tick(12);
+    expect(r.worlds[0]!.heroes[2]!.removed).toBe(true);
+    await r.migrate();
+    expect(r.ctx[1]!.info.profiles[2]).toMatchObject({ n: 'Kem', lv: 20 });
   });
 });
 

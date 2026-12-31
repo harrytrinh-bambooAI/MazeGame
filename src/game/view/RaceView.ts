@@ -2,7 +2,7 @@
 // Chỉ đọc World — không đổi sim. Chơi chung không bật (màn ngắn là chơi một mình).
 import Phaser from 'phaser';
 import type { App } from '@/app/App';
-import { clearCartLane, raceLive, raceRecords, recordRaceFinish, takeCartLane } from '@/app/raceStore';
+import { clearCartLane, ghostRivals, raceLive, raceRecords, recordRaceFinish, takeCartLane } from '@/app/raceStore';
 import type { CharacterRecord } from '@/domain/records';
 import { raceKindOf, type RaceKind } from '@/domain/race';
 import { decodeGhost, ghostAt, GhostRecorder, type GhostTrack } from '@/sim/ghost';
@@ -67,12 +67,9 @@ export class RaceView {
     const mine = records[char.id];
     if (kind !== 'quick') {
       const alive = new Set(app.store.get().characters.map((c) => c.id));
-      const rivals = Object.entries(records)
-        .filter(([id, r]) => id !== char.id && alive.has(id) && r.ghost)
-        .sort((a, b) => a[1].ms - b[1].ms)
-        .slice(0, MAX_GHOSTS - (mine?.ghost ? 1 : 0));
+      const rivals = ghostRivals(records, char.id, alive, MAX_GHOSTS);
       if (mine?.ghost) this.addGhost(mine.ghost, char.classId, char.gender === 'male' ? 'm' : 'f', true);
-      for (const [, r] of rivals) this.addGhost(r.ghost!, r.cls ?? 'guardian', r.g ?? 'm', false);
+      for (const r of rivals) this.addGhost(r.ghost!, r.cls ?? 'guardian', r.g ?? 'm', false);
     }
     raceLive.set({ levelId, kind, ms: 0, goalMs: kind === 'quick' ? 180_000 : (mine?.ms ?? 0), ghosts: this.ghosts.length, result: null, gems: 0 });
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.destroy());

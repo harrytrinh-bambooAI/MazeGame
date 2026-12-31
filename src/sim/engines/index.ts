@@ -2,16 +2,18 @@
 // Cờ tắt: `World.engines === null`, mọi móc ở world.ts là `if (this.engines)` → không vào nhánh, không cấp bộ nhớ.
 import type { SkillDef } from '@/content';
 import { TILE } from '../grid';
+import type { BossBase } from '../boss/base';
 import type { Enemy } from '../enemy';
 import type { Hero } from '../hero';
 import type { World } from '../world';
-import type { Activation, EngineCtx, EngineHooks, EngineLane, EnginesOptions, LaneParams, PerStar } from './types';
+import { Armor } from './armor';
+import { TICKS_PER_SECOND } from './types';
+import type { Activation, EngineCtx, EngineHooks, EngineLane, EnginesOptions, LaneParams, PerStar, Target } from './types';
 
-export type { Activation, EngineHooks, EngineLane, EnginesOptions, LaneParams, PerStar } from './types';
+export type { Activation, EngineHooks, EngineLane, EnginesOptions, LaneParams, PerStar, Target } from './types';
 
 /** Trần (PD-497 / Ben §8.1): ≤ 8 kích hoạt / tick / bé, ≤ 64 / giây / bé, chéo tối đa 4 tầng. */
 export const ENGINE_CAP = { perTick: 8, perSecond: 64, maxDepth: 4, cell: 4 * TILE } as const;
-const TICKS_PER_SECOND = 60;
 
 const registry = new Map<string, EngineHooks>();
 export function registerEngine(kind: string, hooks: EngineHooks) {
@@ -41,9 +43,12 @@ export class Engines implements EngineCtx {
   private secId = -1;
   private bucket = new Map<number, Enemy[]>();
   private bucketTick = -1;
+  /** Giáp Cỗ Máy (S97-19): chỉ có khi `opts.armor` (cờ `t4Live`, đọc ở `engineOptionsFor`); null = đường 0.9.6 y nguyên. */
+  readonly armor: Armor | null;
 
   constructor(opts: EnginesOptions) {
     this.lanes = opts.lanes ? [...opts.lanes] : [];
+    this.armor = opts.armor ? new Armor(opts.armor) : null;
   }
 
   private laneOf(seat: number): EngineLane | null {
@@ -63,7 +68,7 @@ export class Engines implements EngineCtx {
   }
 
   /** Quái còn sống, bắt được (lọc lúc quét), trong `rangePx` quanh (x,y); thứ tự (khoảng cách, uid) tăng dần. Tìm bằng lưới ô, không quét mọi quái. */
-  query(w: World, x: number, y: number, rangePx: number): Enemy[] {
+  query(w: World, x: number, y: number, rangePx: number): Target[] {
     if (this.bucketTick !== w.tick) {
       this.bucket.clear();
       for (const e of w.enemies) {
@@ -75,7 +80,7 @@ export class Engines implements EngineCtx {
       this.bucketTick = w.tick;
     }
     const c = ENGINE_CAP.cell;
-    const out: { e: Enemy; d: number }[] = [];
+    const out: { e: Target; d: number }[] = [];
     for (let cx = Math.floor((x - rangePx) / c); cx <= Math.floor((x + rangePx) / c); cx++) {
       for (let cy = Math.floor((y - rangePx) / c); cy <= Math.floor((y + rangePx) / c); cy++) {
         this.stats.cells++;
@@ -88,6 +93,11 @@ export class Engines implements EngineCtx {
         }
       }
     }
+    const b = this.armor && w.boss; // boss là mục tiêu (uid −1) chỉ khi có Giáp; bất tử thì bỏ như quái không bắt được (GA5)
+    if (b && b.alive && !b.invulnerable) {
+      const d = Math.hypot(b.pos.x - x, b.pos.y - y);
+      if (d <= rangePx) out.push({ e: b, d });
+    }
     out.sort((a, b) => a.d - b.d || a.e.uid - b.e.uid);
     return out.map((o) => o.e);
   }
@@ -97,11 +107,17 @@ export class Engines implements EngineCtx {
   }
 
   /** Sát thương cỗ máy: số đã trừ giáp một lần ở đòn gốc, không trừ giáp lần nữa; không rút `rng`, không chí mạng, không kích móc `onHit` (tránh đệ quy). */
-  damage(w: World, e: Enemy, dmg: number, seat: number, from: { x: number; y: number }) {
-    w.hitEnemy(e, Math.max(1, Math.round(dmg)), from, 0, 0, { seat, engine: true });
+  damage(w: World, e: Target, dmg: number, seat: number, from: { x: number; y: number }) {
+    const d = Math.max(1, Math.round(dmg));
+    if (e === w.boss) {
+      return this.armor?.hitBoss(w, e as BossBase, d, seat); // cửa duy nhất của Giáp (J1); không Giáp thì boss không vào `query` (PD-525)
+    }
+    const en = e as Enemy;
+    if (this.armor?.isElite(en)) return this.armor.hitElite(w, en, d, seat, from);
+    w.hitEnemy(en, d, from, 0, 0, { seat, engine: true });
   }
 
-  onHit(w: World, e: Enemy, seat: number, dmg: number, killed: boolean) {
+  onHit(w: World, e: Target, seat: number, dmg: number, killed: boolean) {
     const lane = this.laneOf(seat);
     if (lane) registry.get(lane.kind)?.onHit?.(this, w, e, seat, dmg, killed, lane);
   }
@@ -116,12 +132,14 @@ export class Engines implements EngineCtx {
     if (lane) registry.get(lane.kind)?.onBlock?.(this, w, h, lane);
   }
 
-  onKill(w: World, e: Enemy) {
+  onKill(w: World, e: Target) {
+    this.armor?.forget(e.uid);
     for (const h of registry.values()) h.onKill?.(this, w, e);
   }
 
   /** Cuối bước tick: xử hàng đợi (≤ 8 / tick / bé, ≤ 64 / giây / bé; dư dời sang tick sau). */
   tick(w: World) {
+    this.armor?.prune(w.enemies);
     const sec = Math.floor(w.tick / TICKS_PER_SECOND);
     if (sec !== this.secId) {
       this.secId = sec;

@@ -1013,7 +1013,7 @@ export class World {
     // Lệnh Giúp (cạnh lên) — chỉ có nghĩa trong đội.
     if (input.help && this.partyN > 1) this.applyHelp(h, input.help.target, input.help.healPct);
     // Đang giữ nút cứu cạnh một bạn ngã → không đánh/dùng kỹ năng trong lúc đó (vẫn đi được).
-    const reviving = input.revive && this.partyN > 1 ? this.channelRevive(h) : false;
+    const reviving = (input.revive || input.reviveWait) && this.partyN > 1 ? this.channelRevive(h, !input.revive) : false;
     if (input.attack && !reviving) h.attackBufferedAt = now;
     const sw = this.swing(h);
 
@@ -1126,8 +1126,8 @@ export class World {
     if (now < (h.cooldownUntil[key] ?? 0)) return this.emit({ type: 'skillFail', key, reason: 'cooldown', seat: h.seat });
     const cost = h.skillCost(skill);
     if (h.mana < cost) return this.emit({ type: 'skillFail', key, reason: 'mana', seat: h.seat });
-    // AC-096-4-3 (K-585, H2): Nhát Sau Lưng không có quái trong tầm thì bỏ lần bấm: không lướt, không trừ mana, không hồi chiêu.
-    if (Number(skill.params['behind'] ?? 0) > 0 && !behindPlan(this, h, Number(skill.params['tiles'] ?? 3) * TILE)) return;
+    // AC-096-4-3 (K-585, H2): Nhát Sau Lưng không có quái / boss trong tầm thì bỏ lần bấm: không lướt, không trừ mana, không hồi chiêu; báo cho bé (AC-096-4-9, PD-799).
+    if (Number(skill.params['behind'] ?? 0) > 0 && !behindPlan(this, h, Number(skill.params['tiles'] ?? 3) * TILE)) return this.emit({ type: 'skillFail', key, reason: 'no_target', seat: h.seat });
     if (this.castRefund) h.castUndo = { key, mana: cost, cd: h.cooldownUntil[key] ?? 0 };
     h.mana -= cost;
     h.cooldownUntil[key] = now + h.skillCooldown(skill);
@@ -1287,6 +1287,7 @@ export class World {
             if (p.poison && b.alive) this.applyPoison(b, p.poison, p.ownerSeat); // boss: độc có sát thương, không chậm
             if (dmg > 0) this.skillHeal(p.healPct, this.heroes[p.ownerSeat]);
             this.emit(dmg > 0 || !b.alive ? { type: 'bossHit', damage: dmg, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: p.ownerSeat, ...(cm > 1 ? { crit: true } : {}), ...(b.backstab ? { backstab: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
+            if (dmg > 0 && this.engines?.armor) this.engines.onHit(this, b, p.ownerSeat, dmg, !b.alive); // Giáp: boss là nguồn kích cỗ máy (GA4)
           }
           hitAt = { ...b.pos };
           gone = true;
@@ -1488,6 +1489,7 @@ export class World {
           const cm = this.critMulFor(h.seat);
           const dmg = b.takeHit(this, Math.round(atk * vr * cm * h.kitDmgMul), h.seat, !first);
           this.emit(dmg > 0 || !b.alive ? { type: 'bossHit', damage: dmg, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: h.seat, ...(cm > 1 ? { crit: true } : {}), ...(b.backstab ? { backstab: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
+          if (dmg > 0 && this.engines?.armor) this.engines.onHit(this, b, h.seat, dmg, !b.alive);
         }
       }
     }
@@ -1758,6 +1760,7 @@ export class World {
         if (st.poison && b.alive) this.applyPoison(b, st.poison, st.seat ?? 0);
         if (dmg > 0) this.skillHeal(st.healPct, this.heroes[st.seat ?? 0]);
         this.emit(dmg > 0 || !b.alive ? { type: 'bossHit', damage: dmg, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: st.seat ?? 0, ...(cm > 1 ? { crit: true } : {}), ...(b.backstab ? { backstab: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
+        if (dmg > 0 && this.engines?.armor) this.engines.onHit(this, b, st.seat ?? 0, dmg, !b.alive);
       }
       this.emit({ type: 'strike', x: st.x, y: st.y, radius: st.r, fx: st.fx });
     }
@@ -1849,13 +1852,14 @@ export class World {
     return this.elements && (mods?.element === 'am' || mods?.element === 'doc') ? this.heroes[mods.seat ?? 0]?.elementMul ?? 1 : 1;
   }
 
-  hitEnemy(e: Enemy, atk: number, from: Vec, knockback: number, hitstopMs: number, mods?: HitMods) {
+  /** Đòn từ `from` lên quái `e` có bị chặn không (dùng chung `hitEnemy` và Giáp, review G1): phát 'blocked', khiên pha lê đỡ thì vỡ 1 lớp. */
+  blockHit(e: Enemy, from: Vec, ignoreShield?: boolean): boolean {
     const now = this.time;
-    if (!e.targetable) return; // đang chui đất / bay: đòn trượt
+    if (!e.targetable) return true; // đang chui đất / bay: đòn trượt
     // Đang biến hình (tinh anh) = bất tử; giáp trước chặn đòn.
-    if (e.state === 'transform' || now < e.invulUntil || (!mods?.ignoreShield && e.shieldBlocks(from, now))) {
+    if (e.state === 'transform' || now < e.invulUntil || (!ignoreShield && e.shieldBlocks(from, now))) {
       this.emit({ type: 'blocked', uid: e.uid, x: e.pos.x, y: e.pos.y });
-      return;
+      return true;
     }
     // Khiên pha lê (Trụ Cộng Hưởng) đỡ trọn 1 đòn rồi vỡ.
     if (e.ward > 0) {
@@ -1863,8 +1867,14 @@ export class World {
       if (e.ward === 0) e.wardBy = -1;
       this.emit({ type: 'blocked', uid: e.uid, x: e.pos.x, y: e.pos.y });
       this.emit({ type: 'enemyFx', uid: e.uid, fx: 'ward_break', x: e.pos.x, y: e.pos.y });
-      return;
+      return true;
     }
+    return false;
+  }
+
+  hitEnemy(e: Enemy, atk: number, from: Vec, knockback: number, hitstopMs: number, mods?: HitMods) {
+    const now = this.time;
+    if (this.blockHit(e, from, mods?.ignoreShield)) return;
     if (!mods?.engine) {
       // K-393 Tăng sát thương; S97-13 buff Dược Sĩ: lấy lớn nhất, và KHÔNG áp lên đòn pet (`noKit`, L4) — K-393 vẫn áp cho pet như cũ.
       const hb = this.heroes[mods?.seat ?? 0];
@@ -2411,9 +2421,16 @@ export class World {
   }
 
   /** `h` giữ nút cứu: ghi nhận cho bạn ngã gần nhất (tiến độ cộng ở `updateDowned`). Trả true nếu đang cứu ai đó. */
-  private channelRevive(h: Hero): boolean {
+  private channelRevive(h: Hero, wait: boolean): boolean {
     const t = this.reviveTargetFor(h);
     if (!t) return false;
+    // `wait`: chỉ giữ chỗ cho đúng người đang đỡ dở; có bạn khác đỡ thật ở bước này thì tiến độ của bạn đó vẫn chạy.
+    if (wait) {
+      if (t.reviveBy !== h.seat || t.reviveMs === 0) return false;
+      if (t.reviveSeenTick !== this.tick) t.reviveSeenTick = t.reviveWaitTick = this.tick;
+      return true;
+    }
+    t.reviveWaitTick = -1;
     t.reviveBy = h.seat;
     t.reviveSeenTick = this.tick;
     return true;
@@ -2469,7 +2486,9 @@ export class World {
     for (const h of this.heroes) {
       if (h.state !== 'down' || h.removed) continue;
       const rescuer = h.reviveSeenTick === this.tick && h.reviveBy >= 0 ? this.heroes[h.reviveBy] : undefined;
-      if (rescuer && this.isUp(rescuer)) {
+      if (rescuer && this.isUp(rescuer) && h.reviveWaitTick === this.tick) {
+        // gói phím của người đỡ đang trễ: đứng tiến độ
+      } else if (rescuer && this.isUp(rescuer)) {
         if (h.reviveMs === 0) this.emit({ type: 'reviveStart', seat: h.seat, by: rescuer.seat });
         h.reviveMs += dt;
         if (h.reviveMs >= this.scale.reviveChannelMs) {
@@ -3247,28 +3266,29 @@ export class World {
     return 'Tìm lối thoát (cổng xanh lá)';
   }
 
-  /** Mục tiêu kế tiếp gần nhất theo đường đi (cho gợi ý mức 2–3): vật nhiệm vụ → chìa → cửa → lối thoát. */
-  nextGoal(): { x: number; y: number; label: string } | null {
-    const cands: { tx: number; ty: number; label: string }[] = [];
+  /** Mục tiêu kế tiếp gần nhất theo đường đi (cho gợi ý mức 2–3): vật nhiệm vụ → chìa → cửa → lối thoát.
+   *  `step` = mã bước của đích (id bước nhiệm vụ, hoặc `key` · `door` · `exit` · `mech`), cho màn bản đồ to (S98-02). */
+  nextGoal(): { x: number; y: number; label: string; step: string } | null {
+    const cands: { tx: number; ty: number; label: string; step: string }[] = [];
     for (const q of this.quests) {
       if (isComplete(q) || this.stageLocked(q)) continue;
       for (const sp of questLogic(q.templateId).pending(q, this.level.spawns, this.questDone)) {
         const e = this.enemies.find((x) => x.spawnId === sp.id);
         if (e && !e.alive) continue;
-        cands.push(e ? { tx: Grid.tileOf(e.pos.x), ty: Grid.tileOf(e.pos.y), label: q.name } : { tx: sp.tx, ty: sp.ty, label: q.name });
+        cands.push(e ? { tx: Grid.tileOf(e.pos.x), ty: Grid.tileOf(e.pos.y), label: q.name, step: q.id } : { tx: sp.tx, ty: sp.ty, label: q.name, step: q.id });
       }
     }
-    for (const k of this.keysOnGround) cands.push({ tx: k.tx, ty: k.ty, label: 'Chìa khóa' });
-    for (const g of this.mechGoals()) cands.push(g);
-    if (this.partyKeys > 0) for (const d of this.doors) if (this.grid.get(d.tx, d.ty) === Tile.Door) cands.push({ tx: d.tx, ty: d.ty, label: 'Cửa khóa' });
+    for (const k of this.keysOnGround) cands.push({ tx: k.tx, ty: k.ty, label: 'Chìa khóa', step: 'key' });
+    for (const g of this.mechGoals()) cands.push({ ...g, step: 'mech' });
+    if (this.partyKeys > 0) for (const d of this.doors) if (this.grid.get(d.tx, d.ty) === Tile.Door) cands.push({ tx: d.tx, ty: d.ty, label: 'Cửa khóa', step: 'door' });
     const reach = (c: { tx: number; ty: number }) =>
       Math.min(...[[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => this.flow.distanceAt(c.tx + dx!, c.ty + dy!)));
-    let best: { tx: number; ty: number; label: string } | undefined = cands
+    let best: (typeof cands)[number] | undefined = cands
       .map((c) => ({ c, d: reach(c) }))
       .filter((x) => Number.isFinite(x.d))
       .sort((a, b) => a.d - b.d)[0]?.c;
-    if (!best && !this.boss?.alive) best = this.exits[0] ? { tx: this.exits[0].tx, ty: this.exits[0].ty, label: 'Lối thoát' } : undefined;
-    return best ? { x: best.tx * TILE + TILE / 2, y: best.ty * TILE + TILE / 2, label: best.label } : null;
+    if (!best && !this.boss?.alive) best = this.exits[0] ? { tx: this.exits[0].tx, ty: this.exits[0].ty, label: 'Lối thoát', step: 'exit' } : undefined;
+    return best ? { x: best.tx * TILE + TILE / 2, y: best.ty * TILE + TILE / 2, label: best.label, step: best.step } : null;
   }
 
   get aliveEnemies() {

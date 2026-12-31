@@ -9,6 +9,7 @@ import { ParticleBudget } from './juice';
 import { frameSource } from '../assets/AssetLoader';
 import { CASTLE_FX, isMoonOrb, moonOrbClip, moonOrbLook, moonTrail, mouthAt, mouthGlow, resetRing, slideMarks, turnRingAlpha } from './castleFx';
 import { SkillProgView } from './skillProgView';
+import { assassinBaseClip } from './skillProg';
 import type { SkillFxConfig } from '@/content/skillFxSchemas';
 import { SWAMP_FX, burstParticle, chargeFill, chargeRadius, shieldArc, shieldFlashAlpha, sporeTrail } from './swampFx';
 
@@ -307,7 +308,7 @@ export class FxView {
         const wp = weaponOf(p.ownerSeat);
         // S97-16: đạn Dược Sĩ theo vũ khí (cả chiêu `kit_alchemist_*` không có clip bay riêng): Bình Ném → bình, Vạc / Ống Phun → bong bóng.
         const alch = (wp === 'flask' || wp === 'bubbler' || wp === 'cauldron') && (p.fx === 'light_orb' || p.fx.startsWith('kit_alchemist_'));
-        const fx = alch ? (wp === 'flask' ? 'flask_lob' : 'bubble_shot') : p.fx === 'light_orb' ? 'wand_bolt' : p.fx === 'light_orb_big' && p.radius === 14 ? (wp === 'beam_cannon' ? 'cannon_shot' : 'scepter_orb') : p.fx === 'light_orb_big' && p.radius === 11 ? 'kit_mage_set_10' : p.fx === 'arrow' && wp === 'crossbow' ? 'crossbow_bolt' : p.fx === 'arrow' && wp === 'shuriken' ? 'shuriken_star' : p.fx;
+        const fx = alch ? (wp === 'flask' ? 'flask_lob' : 'bubble_shot') : p.fx === 'light_orb' ? 'wand_bolt' : p.fx === 'light_orb_big' && p.radius === 14 ? (wp === 'beam_cannon' ? 'cannon_shot' : 'scepter_orb') : p.fx === 'light_orb_big' && p.radius === 11 ? 'kit_mage_set_10' : p.fx === 'arrow' && wp === 'crossbow' ? 'crossbow_bolt' : (p.fx === 'arrow' && wp === 'shuriken') || assassinBaseClip(p.fx) ? 'shuriken_star' : p.fx;
         const atlas = ['fx_ranged', 'fx_magic', 'fx_skills', 'fx_skills_ranger', 'fx_weapons'].find((a) => this.scene.anims.exists(`${a}.${fx}.side`));
         // B-293: thiếu atlas (chưa tải xong / đã nhả khi đổi vùng) thì KHÔNG vẽ hình thay, khung sau thử lại tới khi có clip đúng.
         if (!atlas) continue;
@@ -350,13 +351,15 @@ export class FxView {
    * nên dời xuống 48 px × tỉ lệ. `radius` (px thế giới) → phóng sao cho vòng vùng trong khung (54 px) khớp bán kính thật.
    * `holdMs` > 0: giữ khung cuối rồi mờ dần ở cuối (vùng làm chậm). Trả false nếu chưa có clip → bên gọi vẽ hình thay.
    */
-  skillClip(clip: string, x: number, y: number, o: { radius?: number; rot?: number; holdMs?: number; pivot?: [number, number]; flipY?: boolean; noProg?: boolean } = {}): boolean {
+  skillClip(clip: string, x: number, y: number, o: { radius?: number; rot?: number; holdMs?: number; pivot?: [number, number]; flipY?: boolean; noProg?: boolean; depth?: number; still?: boolean } = {}): boolean {
     return !!this.skillSprite(clip, x, y, o);
   }
 
   /** Như skillClip nhưng trả sprite (null nếu chưa có clip). `holdMs` < 0: giữ khung cuối tới khi bên gọi tự xóa. */
-  private skillSprite(clip: string, x: number, y: number, o: { radius?: number; rot?: number; holdMs?: number; depth?: number; pivot?: [number, number]; flipY?: boolean; noProg?: boolean } = {}): Phaser.GameObjects.Sprite | null {
-    const key = ['fx_skills', 'fx_skills_ranger', 'fx_weapons'].map((a) => `${a}.${clip}.side`).find((k) => this.scene.anims.exists(k));
+  private skillSprite(clip: string, x: number, y: number, o: { radius?: number; rot?: number; holdMs?: number; depth?: number; pivot?: [number, number]; flipY?: boolean; noProg?: boolean; still?: boolean } = {}): Phaser.GameObjects.Sprite | null {
+    const find = (c: string) => ['fx_skills', 'fx_skills_ranger', 'fx_weapons'].map((a) => `${a}.${c}.side`).find((k) => this.scene.anims.exists(k));
+    const base = assassinBaseClip(clip);
+    const key = find(clip) ?? (base ? find(base) : undefined);
     if (!key) return null;
     const k = o.radius ? o.radius / 54 : 1;
     // Xoay quanh điểm neo atlas (64,112); `pivot` = điểm của khung sẽ đặt tại (x,y) (mặc định tâm 64,64); flipY lật khi nhìn sang trái (như shotPose).
@@ -376,6 +379,14 @@ export class FxView {
       s.anims.stop();
       s.setFrame(this.scene.anims.get(key).frames[1]!.frame);
       this.scene.time.delayedCall(150, () => s.destroy());
+      return s;
+    }
+    // Giảm chuyển động cho cỗ máy T4: khung 05 / 8 (vòng đã bung đủ cỡ) đứng yên rồi mờ.
+    if (o.still) {
+      s.anims.stop();
+      const frames = this.scene.anims.get(key).frames;
+      s.setFrame(frames[Math.floor(frames.length * 0.65)]!.frame);
+      this.scene.tweens.add({ targets: s, alpha: 0, delay: 200, duration: 250, onComplete: () => s.destroy() });
       return s;
     }
     // K-251231-751: clip lặp của vùng sống đúng bằng vùng (holdMs); clip lặp của đòn một lần sống một vòng clip.
@@ -413,9 +424,38 @@ export class FxView {
       fireball_1: { dy: -28, aim: true, radius: 40 },
       light_dome_3: { dy: -12, aim: false, radius: 60 },
     };
+    // Sát Thủ: Hóa Bóng / Bóng Đánh Theo không phát vùng hay đạn lúc tung → phát hình riêng quanh bé.
+    const own = assassinBaseClip(skillId) ?? skillId;
+    if (own === 'kit_assassin_am_10' || own === 'kit_assassin_am_30') return this.skillClip(skillId, x, y - 28);
+    // Phân Thân Bóng: hình riêng là vụ nổ sau 4 s → lúc tung chỉ thêm vòng + hạt theo mốc.
+    if (own === 'kit_assassin_am_50') {
+      this.prog.layers(skillId, x, y - 28);
+      return true;
+    }
+    if (skillId === 'kit_assassin_gio_30_shuriken') return this.skillClip(skillId, x, y - 28, { radius: 32, noProg: true });
     const c = CAST[skillId];
     if (!c) return false;
     return this.skillClip(skillId, x, y + c.dy, { radius: c.radius, rot: c.aim ? Math.atan2(facing.y, facing.x) : undefined });
+  }
+
+  /**
+   * Lướt của Sát Thủ: hình riêng ở chỗ tới, không mượn vệt Sét. Gió (hình vẽ hướng phải) xoay theo hướng lướt `dir`, sang trái thì lật;
+   * Nhát Sau Lưng (hình vầng trăng) giữ thẳng. false = không phải chiêu Sát Thủ, bên gọi vẽ vệt lướt chung.
+   */
+  skillDash(id: string, x: number, y: number, dir: { x: number; y: number } = { x: 1, y: 0 }): boolean {
+    const own = assassinBaseClip(id) ?? id;
+    if (!own.startsWith('kit_assassin_')) return false;
+    const aim = own === 'kit_assassin_am_20' ? {} : { rot: Math.atan2(dir.y, dir.x), flipY: dir.x < 0 };
+    if (!this.skillClip(id, x, y - 16, aim)) this.burst(x, y - 16, 0xb9a7ff, 10); // hình chưa nạp: chỉ hạt
+    return true;
+  }
+
+  private windRing: Phaser.GameObjects.Sprite | null = null;
+
+  /** Lốc Dao / Bão Dao (Gió 30 / 50) có hình vòng riêng → bỏ vòng báo trước chung (tránh chồng hai vòng). */
+  hasWindRing(id: string): boolean {
+    const own = assassinBaseClip(id) ?? id;
+    return /^kit_assassin_gio_[35]0$/.test(own) && this.scene.anims.exists(`fx_skills.${own}.side`);
   }
 
   /** Vùng kỹ năng (sự kiện zoneOn): clip theo fx (dash/vine/ice) + vòng màu mờ dần làm hình thay/viền vùng. */
@@ -587,6 +627,12 @@ export class FxView {
     const col = ({ star: 0xffd23f, rockfall: 0x8c97ad, geyser: 0x8a6a40, piston: 0xff7a1a, sunbeam: 0xffb627 } as Record<string, number>)[ev.fx] ?? 0xfff2a8;
     const CLIP: Record<string, string> = { star: 'star_rain_3', light: 'light_storm_3' };
     const clip = CLIP[ev.fx] ?? (ev.fx.startsWith('kit_') ? ev.fx : undefined); // kit_*: clip riêng theo id chiêu (IN-41a)
+    if (clip && this.hasWindRing(clip)) {
+      // Các đợt cách nhau ngắn hơn clip: bỏ vòng cũ rồi mới vẽ (một vòng), không thêm vòng theo mốc (noProg).
+      this.windRing?.destroy();
+      this.windRing = this.skillSprite(clip, ev.x, ev.y, { radius: ev.radius, noProg: true });
+      return col;
+    }
     if (clip && this.skillClip(clip, ev.x, ev.y, { radius: ev.radius })) {
       if (!this.prog.has(clip)) this.burst(ev.x, ev.y, col, 10);
       return col;

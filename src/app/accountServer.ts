@@ -1,5 +1,8 @@
 // Nối máy chủ tài khoản (relay Fly, Docs/platform/ACCOUNT-API.md v1.00, K-60 của Justin) vào `AccountStore`.
 // Máy chủ: đăng ký tên → ID, tải/lưu save theo ID. Không có relay hoặc mất mạng → bản cục bộ vẫn chạy (offline).
+import { SAVE_VERSION } from '@/domain/records';
+import type { GameService, RestoreMark } from '@/services/GameService';
+import { MAX_FAILS } from './accountPin';
 import { LocalAccountStore, normalizeId, type AccountStore, type LoginResult } from './accountId';
 
 /** URL gốc của API từ VITE_RELAY_URL (wss → https, bỏ đuôi /lan); null nếu vắng/sai. */
@@ -81,15 +84,42 @@ export class HttpAccountApi implements AccountApi {
 
 /** Cầu nối save nhân vật ↔ máy chủ (App cấp, dùng exportCharacter / importCharacter của service). */
 export interface SaveBridge {
-  exportSave(charId: string): Promise<{ save: object; updatedAt: number } | null>;
+  /** `restored`: bản này do app tự khôi phục từ sao lưu (hoặc đang hỏng), chưa đối chiếu với máy chủ. */
+  exportSave(charId: string): Promise<{ save: object; updatedAt: number; restored?: RestoreMark } | null>;
+  /** Nhân vật còn dữ liệu trên máy (vắng hàm = luôn còn). */
+  exists?(charId: string): Promise<boolean>;
+  /** Đã đối chiếu xong với máy chủ: xoá dấu tự khôi phục. */
+  restoreDone?(charId: string): Promise<void>;
   /** Nhập save tải về thành nhân vật mới trên máy này; trả id nhân vật. */
   importSave(save: object): Promise<string | null>;
   /** Gọi sau khi đã gắn ID cho nhân vật vừa nhập (làm mới danh sách; không cấp ID thừa). */
   refresh?(): Promise<void>;
+  /** Dữ liệu trên máy do bản mới hơn ghi: không gửi, không nhận bản lưu, không cấp ID. */
+  frozen?(): boolean;
 }
 
-/** Kết quả một lần đồng bộ: kéo về / đẩy lên / bằng nhau / bỏ qua (đang trong ván) / offline. */
-export type SyncResult = 'pulled' | 'pushed' | 'same' | 'skipped' | 'offline' | 'kicked';
+/** Cầu nối thật của App (và của test): đọc / ghi nhân vật qua service. */
+export function serviceBridge(service: () => GameService): SaveBridge {
+  return {
+    exportSave: async (charId) => {
+      // Đọc dấu TRƯỚC dữ liệu (PD-798): đồng bộ khác xoá dấu xen giữa thì thà thừa dấu còn hơn gửi bản cũ không dấu.
+      const restored = await service().autoRestored(charId);
+      const save = JSON.parse(await service().exportCharacter(charId)) as object;
+      const c = (await service().listCharacters()).find((x) => x.id === charId);
+      return { save, updatedAt: c?.updatedAt ?? Date.now(), restored };
+    },
+    exists: async (charId) => (await service().listCharacters()).some((c) => c.id === charId),
+    restoreDone: (charId) => service().clearAutoRestored(charId),
+    importSave: async (save) => (await service().importCharacter(JSON.stringify(save))).id,
+    frozen: () => !!service().newerData,
+  };
+}
+
+/** Kết quả một lần đồng bộ: kéo về / đẩy lên / bằng nhau / bỏ qua (đang trong ván) / offline / máy chủ giữ bản app này chưa đọc được. */
+export type SyncResult = 'pulled' | 'pushed' | 'same' | 'skipped' | 'offline' | 'kicked' | 'newer';
+
+/** Bản lưu do app mới hơn ghi (PD-774): không kéo về, không đẩy đè. */
+const isNewer = (save: unknown) => Number((save as { saveVersion?: unknown } | null)?.saveVersion) > SAVE_VERSION;
 
 export const LOCK_REMOTE_MS = 5 * 60_000;
 
@@ -100,11 +130,16 @@ export interface Kv {
 }
 const TOKEN_KEY = 'mca.acc.token';
 const BASE_KEY = 'mca.acc.base';
+/** Lần gửi gần nhất của một bản tự khôi phục: m = lần khôi phục, l = updatedAt của máy, e = `exportedAt` của đúng bản đã gửi (máy chủ kẹp updatedAt nên không so giờ máy chủ). Mất trả lời thì nhờ nó nhận ra bản máy chủ là của chính mình. */
+const SENT_KEY = 'mca.acc.sent';
+type Sent = { m: number; l: number; e: unknown };
+const exportedAt = (save: unknown) => (save as { exportedAt?: unknown } | null)?.exportedAt;
 /** ID đã bị đăng nhập nơi khác thay phiên (còn lưu qua lần mở app sau): phải nhập lại ID mới đồng bộ được. */
 const KICKED_KEY = 'mca.acc.kicked';
 /** Mốc lần đồng bộ trước: l = updatedAt máy này, s = updatedAt máy chủ, cùng một thời điểm (dùng bù lệch giờ, ACC-04 C-2). */
 type Base = { l: number; s: number };
 
+const characterUpdatedAt = (save: unknown) => (save as { character?: { updatedAt?: unknown } } | null)?.character?.updatedAt;
 /** Độ mạnh của một bản save: [cấp, EXP]; save không có `character` → 0 (rơi về so updatedAt). */
 function progressOf(save: unknown): number[] {
   const c = (save as { character?: { level?: unknown; exp?: unknown } } | null)?.character;
@@ -119,8 +154,8 @@ function cmpProgress(a: number[], b: number[]): number {
 
 export class SyncedAccountStore implements AccountStore {
   private dead = new Set<string>(); // ID máy chủ báo 404/401 trong phiên này: không thử lặp (tránh khoá IP cả nhà)
-  /** `onKicked`: gọi khi máy chủ báo phiên của nhân vật này đã bị đăng nhập nơi khác thay (App đưa về màn đăng nhập). */
-  constructor(private local: LocalAccountStore, private api: AccountApi, private bridge: SaveBridge, private kv: Kv = { get: () => null, set: () => {} }, private onKicked: (charId: string) => void = () => {}) {}
+  /** `onKicked`: gọi khi máy chủ báo phiên của nhân vật này đã bị đăng nhập nơi khác thay (App đưa về màn đăng nhập). `onNewer`: máy chủ giữ bản mới hơn app (App báo 🔄 và hỏi bản mới). */
+  constructor(private local: LocalAccountStore, private api: AccountApi, private bridge: SaveBridge, private kv: Kv = { get: () => null, set: () => {} }, private onKicked: (charId: string) => void = () => {}, private onNewer: () => void = () => {}) {}
 
   /** Nhân vật này đã bị đá và chưa nhập lại ID: App bắt nhập ID thay vì vào thẳng. */
   async needsLogin(charId: string): Promise<boolean> {
@@ -184,6 +219,7 @@ export class SyncedAccountStore implements AccountStore {
     const id = await this.local.idOf(charId);
     if (id) for (const k of [TOKEN_KEY, KICKED_KEY]) this.dropKey(k, id);
     this.dropKey(BASE_KEY, charId);
+    this.dropKey(SENT_KEY, charId);
     return this.local.clear(charId);
   }
   private dropKey(key: string, k: string) {
@@ -197,13 +233,16 @@ export class SyncedAccountStore implements AccountStore {
   async ensure(charId: string, name: string) {
     const have = await this.local.idOf(charId);
     if (have) return have;
-    if (this.hot()) return null;
+    if (this.bridge.frozen?.() || this.hot()) return null;
     try {
       const snap = await this.bridge.exportSave(charId).catch(() => null);
+      if (this.bridge.frozen?.()) return null; // tab khác vừa nâng dữ liệu: bản vừa đọc không được gửi
+      if (snap?.restored?.broken) return null; // dữ liệu hỏng: không gửi gì (PD-797)
       const r = await this.api.create(name, snap?.save, snap?.updatedAt);
       await this.local.adopt(charId, r.id);
       this.saveToken(r.id, r.token);
       if (snap) this.setBase(charId, snap.updatedAt, r.updatedAt ?? snap.updatedAt);
+      if (snap?.restored) await this.bridge.restoreDone?.(charId); // máy chủ vừa nhận chính bản này
       return r.id;
     } catch (e) {
       this.fail(null, e); // 503 full / mất mạng / 429: không có ID giả, thử lại sau
@@ -226,20 +265,47 @@ export class SyncedAccountStore implements AccountStore {
    */
   async sync(charId: string, canApply: () => boolean = () => true, pull = true, login = false): Promise<SyncResult> {
     if (!canApply()) return 'skipped';
+    if (this.bridge.frozen?.()) {
+      this.onNewer();
+      return 'newer';
+    }
     if (this.hot()) return 'offline';
     let id: string | null = null;
     try {
       id = await this.local.idOf(charId);
       const snap = id ? await this.bridge.exportSave(charId) : null;
       if (!id || !snap || this.dead.has(id)) return 'offline';
+      if (this.bridge.frozen?.()) {
+        // Tab khác nâng dữ liệu đúng lúc đang đọc (exportSave vừa đóng băng kho).
+        this.onNewer();
+        return 'newer';
+      }
       if (!login && this.readMap<boolean>(KICKED_KEY)[id]) return 'kicked'; // đã bị đá: không đụng máy chủ cho tới khi nhập lại ID
       const wasKicked = !!this.readMap<boolean>(KICKED_KEY)[id];
       const had = this.token(id);
       const takeOver = login || !had; // chưa có token (đăng nhập lúc offline…) thì nhận phiên như một lần đăng nhập; đã bị đá thì đã dừng ở trên
+      // Đọc trước khi nhận phiên: app này không đọc được bản máy chủ thì không đá máy đang chơi, giữ cờ «bị đá» để cập nhật xong còn theo K-389.
+      if (takeOver && !had && isNewer((await this.api.get(id)).save)) {
+        this.onNewer();
+        return 'newer';
+      }
       const r = await this.api.get(id, { token: had || undefined, login: takeOver });
       if (takeOver) this.setKicked(id, false);
       this.saveToken(id, r.token);
-      const b = this.base(charId);
+      if (isNewer(r.save)) {
+        this.onNewer();
+        return 'newer';
+      }
+      let b = this.base(charId);
+      let mark = snap.restored;
+      const sent = this.readMap<Sent>(SENT_KEY)[charId];
+      if (mark && sent?.m === mark.at && sent.e === exportedAt(r.save) && characterUpdatedAt(r.save) === sent.l) {
+        // Máy chủ đã nhận chính bản của lần khôi phục này mà trả lời bị mất: đối chiếu xong rồi, theo luật thường.
+        b = { l: sent.l, s: r.updatedAt };
+        this.setBase(charId, b.l, b.s);
+        await this.bridge.restoreDone?.(charId);
+        mark = undefined;
+      }
       const localChanged = !b || snap.updatedAt !== b.l;
       const serverChanged = !b || r.updatedAt !== b.s;
       const skew = r.serverNow ? r.serverNow - Date.now() : 0; // lệch đồng hồ máy này so với máy chủ
@@ -257,13 +323,21 @@ export class SyncedAccountStore implements AccountStore {
         this.setBase(charId, after?.updatedAt ?? snap.updatedAt, x.updatedAt);
         return 'pulled';
       };
-      if (login && wasKicked && r.save) return pullFrom(r); // máy từng bị đá nhập lại ID: NHẬN bản máy chủ, bản cục bộ cũ không được đè lên (K-389)
-      if (wins(r)) return pullFrom(r);
-      if (localChanged || !r.save) {
+      if (login && wasKicked && r.save) return await pullFrom(r); // máy từng bị đá nhập lại ID: NHẬN bản máy chủ, bản cục bộ cũ không được đè lên (K-389)
+      // PD-791: bản tự khôi phục cũ hơn hay không, không xét giờ: máy chủ tiến độ ≥ máy này thì máy chủ thắng, cao hơn thì đẩy.
+      // PD-797: bản hỏng không bao giờ đẩy; máy chủ có bản thì kéo về bất kể cấp / EXP.
+      if (mark?.broken) return r.save ? await pullFrom(r) : 'same';
+      // PD-795: bản sao đã gồm mọi thứ máy chủ có (mới hơn hẳn mốc, máy chủ chưa đổi từ mốc) → theo luật thường.
+      const ahead = mark?.from !== undefined && !!b && mark.from > b.l && r.updatedAt === b.s;
+      const restored = !!mark && !!r.save && !ahead;
+      if (restored ? cmpProgress(progressOf(r.save), progressOf(snap.save)) >= 0 : wins(r)) return await pullFrom(r);
+      if (restored || localChanged || !r.save) {
         const sendAt = Math.max(localAt, r.updatedAt + 1);
+        if (mark) this.writeMap<Sent>(SENT_KEY, charId, { m: mark.at, l: snap.updatedAt, e: exportedAt(snap.save) });
         const w = await this.api.put(id, snap.save, sendAt, this.token(id));
         if (w.saved) {
           this.setBase(charId, snap.updatedAt, w.updatedAt ?? sendAt);
+          if (mark) await this.bridge.restoreDone?.(charId);
           return 'pushed';
         }
         return 'same';
@@ -286,18 +360,32 @@ export class SyncedAccountStore implements AccountStore {
     const id = normalizeId(raw);
     if ((await this.local.lockLeftMs()) > 0) return this.local.login(id);
     const here = await this.local.charOf(id);
-    if (here) {
+    // PD-796: ID còn trên máy mà dữ liệu nhân vật không còn (bị khôi phục về trước khi tạo) → đi đường tải về.
+    const missing = !!here && this.bridge.exists !== undefined && !(await this.bridge.exists(here));
+    const notYet: LoginResult = { ok: false, lockLeftMs: 0, triesLeft: MAX_FAILS }; // chưa lấy được: báo trung tính, không tính là nhập sai
+    if (here && !missing) {
       let late = false; // hết 3 giây thì sync chạy nền không được nhập đè nhân vật bé đã mở (C-3); lần syncAccounts sau xử lý
       await Promise.race([this.sync(here, () => !late, true, true), new Promise((ok) => setTimeout(ok, 3000))]);
       late = true;
       return this.local.login(id);
     }
+    if (this.bridge.frozen?.()) {
+      this.onNewer(); // không tải được nhân vật về máy này: không hỏi máy chủ, không báo sai ID
+      return { ok: false, newer: true, lockLeftMs: 0, triesLeft: MAX_FAILS };
+    }
     try {
+      // Đọc trước, chưa nhận phiên: bản app này không đọc được thì không đá máy đang chơi và không tính là nhập sai.
+      if (isNewer((await this.api.get(id)).save)) {
+        this.onNewer();
+        return { ok: false, newer: true, lockLeftMs: 0, triesLeft: MAX_FAILS };
+      }
       const r = await this.api.get(id, { login: true });
       const charId = r.save ? await this.bridge.importSave(r.save) : null;
       if (charId) {
+        if (here && here !== charId) await this.local.clear(here);
         await this.local.adopt(charId, id, true);
         this.saveToken(id, r.token);
+        this.setKicked(id, false);
         const after = await this.bridge.exportSave(charId).catch(() => null);
         if (after) this.setBase(charId, after.updatedAt, r.updatedAt);
         await this.bridge.refresh?.();
@@ -307,6 +395,6 @@ export class SyncedAccountStore implements AccountStore {
       if (e instanceof ApiError && e.status === 429) return { ok: false, lockLeftMs: LOCK_REMOTE_MS, triesLeft: 0 };
       // 404 hoặc mất mạng: tính một lần sai ở máy (báo trung tính, sai nhiều bị chặn tạm)
     }
-    return this.local.login(id);
+    return missing ? notYet : this.local.login(id);
   }
 }
