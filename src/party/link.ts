@@ -112,8 +112,6 @@ export class HostLink implements LinkCommon {
     private clock: LinkClock = { now: () => performance.now() },
   ) {
     info.party.forEach((ls, seat) => {
-      // K-756: chủ mới (đổi chủ giữa ván) còn giữ cấp lúc vào ván → lấy cấp mới nhất, kẻo lần đổi đồ sau bị tính là lên cấp (hồi đầy máu).
-      info.profiles[seat] = session.room.members.find((m) => m.seat === ls)?.hero ?? info.profiles[seat] ?? null;
       if (ls !== session.room.me) this.remotes.set(ls, { lobbySeat: ls, seat, mx: 0, my: 0, revive: false, at: 0, lastTick: -1, attack: false, interact: false, skill: null, help: null, away: false });
     });
     this.offs.push(session.onApp((from, d) => this.onMsg(from, d)));
@@ -127,6 +125,14 @@ export class HostLink implements LinkCommon {
     if (base) world.netResetEncoder(base);
     world.netSnapshot(); // tạo bộ mã hóa ở tick 0: delta đầu tiên tính từ lúc dựng màn
     this.lastFullAt = this.clock.now();
+    this.info.party.forEach((ls, seat) => {
+      // K-756: chủ mới (đổi chủ giữa ván) còn giữ cấp lúc vào ván → lấy cấp mới nhất, kẻo lần đổi đồ sau bị tính là lên cấp (hồi đầy máu).
+      const hero = this.session.room.members.find((m) => m.seat === ls)?.hero;
+      const old = this.info.profiles[seat];
+      // K-796: anh hùng đã gỡ khỏi sim mà số ghế nay mang tên / nghề khác = bé mới trùng số ghế → Thẻ Đội giữ bé cũ.
+      const other = world.heroes[seat]?.removed && old && hero && (hero.n !== old.n || hero.cls !== old.cls);
+      this.info.profiles[seat] = (other ? old : (hero ?? old)) ?? null;
+    });
     this.onRoom();
     // Máy nào đã dựng xong màn thì nhận ảnh đầu ngay; máy dựng sau sẽ tự xin (`need`).
     this.sendFull('*');

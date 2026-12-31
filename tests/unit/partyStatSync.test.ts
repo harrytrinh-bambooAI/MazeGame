@@ -277,7 +277,7 @@ async function migRig() {
     expect(ctx[0]!.isHost).toBe(false);
   };
   await tick(60);
-  return { players, sessions, ctx, worlds, tick, scene, migrate, oldHostBack };
+  return { net, players, sessions, ctx, worlds, tick, scene, migrate, oldHostBack };
 }
 
 const full = (w: World, i: number) => {
@@ -475,6 +475,45 @@ describe('K-774: bé mới vào trùng số ghế của bé đã rời hẳn', (
     expect(s.room.me, 'bé mới nhận lại đúng số ghế').toBe(ls);
     expect(r.host.info.profiles[1]).toEqual(before.p);
     expect(stats(r.hostWorld, 1)).toEqual(before.s);
+  });
+});
+
+// ------------------------------------------------------------------ K-796 (M1): Thẻ Đội sau khi đổi chủ phòng
+describe('K-796: Thẻ Đội sau khi đổi chủ phòng', () => {
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+
+  it('bé Kem rời hẳn, bé mới trùng số ghế, chủ phòng rời → chủ mới vẫn hiện Kem', async () => {
+    const r = await migRig();
+    const code = r.sessions[0]!.room.code!;
+    const ls = r.sessions[2]!.room.me;
+    const kem = { ...r.ctx[1]!.info.profiles[2]! };
+    r.sessions[2]!.leave();
+    await flush();
+    await r.tick(12);
+    const p = player('guardian');
+    const s = new LanSession({ url: 'ws://x/lan', WebSocketCtor: r.net.WebSocketCtor, hero: { cls: 'guardian', g: 'm', n: 'Moi', lv: 30 }, summary: buildSummary(content, p.char, p.items), pingMs: 1000, graceMs: 20_000 });
+    s.join(code);
+    await flush();
+    await r.tick(12);
+    expect(s.room.me, 'bé mới nhận lại đúng số ghế').toBe(ls);
+    await r.migrate();
+    expect(r.ctx[1]!.info.profiles[2]).toEqual(kem);
+  });
+
+  it('bé đang mất sóng (chưa rời hẳn) lúc đổi chủ → vẫn lấy cấp mới nhất của bé', async () => {
+    const r = await migRig();
+    r.players[2]!.char.level = 20;
+    const me = r.sessions[2]!.room.members.find((m) => m.seat === r.sessions[2]!.room.me)!;
+    r.sessions[2]!.setHero({ ...me.hero!, lv: 20 });
+    await r.tick(12);
+    r.net.all[2]!.drop();
+    r.net.down = true;
+    await flush();
+    await r.tick(12);
+    expect(r.worlds[0]!.heroes[2]!.removed).toBe(true);
+    await r.migrate();
+    expect(r.ctx[1]!.info.profiles[2]).toMatchObject({ n: 'Kem', lv: 20 });
   });
 });
 
