@@ -2,7 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { newGameByKeyboard } from './helpers';
 
-test.setTimeout(400_000);
+test.setTimeout(1_200_000); // hai ca chia trang trên điện thoại > 400 s khi máy tải ~110
 const SHOTS = process.env['MAP_SHOTS'];
 const shot = async (page: Page, name: string) => {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png` });

@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ: bài kiểm màn bản đồ to được chờ lâu hơn khi máy bận.
 - Nội bộ: bài kiểm số phiên bản đọc đúng chữ «v…» ở màn Dừng mới.
 - Bấm Dừng giờ mở thẳng màn bản đồ to: các nút cũ (Chơi tiếp, Chơi cùng, Cài đặt, Đổi người, Học chơi, Đọc to, Tải lại, Về làng, Đổi chiêu, Cài app, Bố mẹ) nằm một hàng trên cùng (S98-07).
 - Bản đồ to: bước chưa tới lượt hiện ổ khoá và chữ mờ; vài bước giấu bớt truyện bằng câu khác (S98-06).
