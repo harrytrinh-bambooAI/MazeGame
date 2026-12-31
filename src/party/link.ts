@@ -108,6 +108,8 @@ export class HostLink implements LinkCommon {
     private clock: LinkClock = { now: () => performance.now() },
   ) {
     info.party.forEach((ls, seat) => {
+      // K-756: chủ mới (đổi chủ giữa ván) còn giữ cấp lúc vào ván → lấy cấp mới nhất, kẻo lần đổi đồ sau bị tính là lên cấp (hồi đầy máu).
+      info.profiles[seat] = session.room.members.find((m) => m.seat === ls)?.hero ?? info.profiles[seat] ?? null;
       if (ls !== session.room.me) this.remotes.set(ls, { lobbySeat: ls, seat, mx: 0, my: 0, revive: false, at: 0, lastTick: -1, attack: false, interact: false, skill: null, help: null, away: false });
     });
     this.offs.push(session.onApp((from, d) => this.onMsg(from, d)));

@@ -155,6 +155,14 @@ export class PartyContext {
     }
     c.close();
     this.sums = sums;
+    // K-756: atk / def / tốc không đi theo ảnh mạng (phản chiếu còn giữ số lúc vào ván) → lấy từ tóm tắt ghế mới nhất; máu / mana giữ theo ảnh, chỉ kẹp trần.
+    for (const h of t.world.heroes) {
+      const st = sums[h.seat]?.stats;
+      if (!st) continue;
+      Object.assign(h, { atk: st['atk'], def: st['def'], speed: st['speed'], maxHp: st['hp'], maxMana: st['mana'] });
+      h.hp = Math.min(h.hp, h.maxHp);
+      h.mana = Math.min(h.mana, h.maxMana);
+    }
     this.info = { ...this.info, isHost: true };
     const h = new HostLink(this.session, this.info, sums, this.clock);
     this.link = this.wire(h);
