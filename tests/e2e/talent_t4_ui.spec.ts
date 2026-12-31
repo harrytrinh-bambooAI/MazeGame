@@ -72,7 +72,7 @@ for (const sz of SIZES) {
         await expect(page.getByTestId('kit-slot-2')).toHaveAttribute('data-skill', `tal_${LANE[cls]}_t4`);
         await expect(page.getByTestId('kit-slot-4')).toHaveCount(0);
         // bé chưa biết đọc: ô và thẻ chiêu phải có hình, không để trống
-        for (const id of ['kit-slot-2', `kit-skill-tal_${LANE[cls]}_t4`]) await expect(page.getByTestId(id).locator(`img[src$="${LANE[cls]}_t4.svg"]`)).toBeVisible();
+        for (const id of ['kit-slot-2', `kit-skill-tal_${LANE[cls]}_t4`]) await expect(page.getByTestId(id).locator('.icon:not(.ph)')).toBeVisible();
         await shot(page, `kho-chieu-${cls}`);
       });
     }
