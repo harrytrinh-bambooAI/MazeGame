@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: soát chéo yêu cầu Giáp Cỗ Máy và mở chiêu cuối T4 của 0.9.7 với kế hoạch sprint, các quyết định và mã hiện tại: 26 chỗ cần sửa (7 nặng: T4 đã tự mở theo Thử Luyện chứ không mua bằng điểm, định nghĩa tinh anh sai với mã, boss chưa có đường choáng, boss bất tử vẫn nạp thanh vỡ giáp, tiêu chí bé nghề cũ tự mâu thuẫn, cách đếm giây của trần), chờ người viết sửa (K-251231-659).
 - Tài liệu: sửa bảng số nghề Dược Sĩ 0.9.7 (v1.01): buff Giáp bỏ hệ số giảm sát thương nhận, ghi theo hướng phòng thủ ×1,25 chờ kỹ thuật chốt; ghi rõ buff cộng dồn tới trần +30 %, độc tối đa 6 lớp, bình ném cho 1 bạn gần nhất, số Mưa Thuốc Thần và Phước Vô Tận (K-251231-663).
 - Tài liệu: chốt các điểm mở của nghề Dược Sĩ 0.9.7 (buff cộng dồn tới trần +30 %, độc tối đa 6 lớp, bình buff ném cho bạn gần nhất, bỏ hai chi tiết thêm ngoài nguồn) để sửa yêu cầu và bảng số, sửa chữ thẻ mở chiêu cuối T4 trong kế hoạch sprint.
 - Tài liệu: Tech Lead trả lời 17 câu kỹ thuật của nghề Dược Sĩ (độc, bình buff, giáp, cây nghề), chốt giáp tính vào phòng thủ và cách bình buff chọn bạn, soát 30 ô số chiêu (không ô nào làm lệch bản chơi một mình), và đề xuất cách thêm cờ mạng cho 0.9.8 Gọi Thú khi danh sách cờ đã đầy (K-251231-656).
