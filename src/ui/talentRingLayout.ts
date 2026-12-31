@@ -115,3 +115,13 @@ export const RING_LAYOUT: Readonly<Partial<Record<ClassId, RingLayout>>> = {
     joints: {},
   },
 };
+
+/** Ô T4 theo Lối (T4-LAYOUT-098 §1.2): vị trí ô + nút cùng Lối phải nhích. Chỉ dùng khi cây có ô T4 (`t4Live`). Không làm tròn: có Lối chỉ hở 0,1 px. */
+export const RING_T4: Readonly<Record<string, { at: readonly [number, number]; nodes?: RingLayout['nodes'] }>> = {
+  khien_day_len: { at: [-1.059, -1.104], nodes: { 'loi1.2': [-0.94, -0.388] } },
+  giao_xuyen_nay: { at: [-0.845, 1.08], nodes: { 'loi2.2': [-1, 0.4] } },
+  set_nhay: { at: [-1.02, 1] },
+  phep_kich_phep: { at: [-1.02, 1] },
+  dau_chong: { at: [-1.051, -1.083] },
+  ha_mot_no_nhieu: { at: [-1.058, 1.109], nodes: { 'loi2.2': [-0.905, 0.442] } },
+};
