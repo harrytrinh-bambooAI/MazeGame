@@ -1,6 +1,5 @@
 // Cảnh mở đầu (splash): vẽ canvas 2D bằng chính atlas của game (anh hùng, quái, boss, hiệu ứng, ô nền).
 // Không có lời thoại/cốt truyện — chỉ hình ảnh + chuyển động. Tách khỏi Phaser để hiện ngay khi vừa mở trang.
-import type { AssetManifest } from '@/assets/types';
 import { ATLAS_RES } from '@/assets/atlasRes';
 
 interface FrameData {
@@ -27,30 +26,7 @@ const GOLD = '255,210,63';
 export const VW = 1280;
 export const VH = 720;
 const GROUND = 575;
-const V784 = (new URLSearchParams(location.search).get('v784') ?? 'A') as 'A' | 'B';
-type Slot = { p: string; x: number; y: number; k: number; pose: [string, number] };
-const HEROES: Slot[] = [
-  { p: 'guardian_m', x: 380, y: 634, k: 2.55, pose: ['block', 1] },
-  { p: 'ranger_f', x: 234, y: 650, k: 2.55, pose: ['attack', 2] },
-  { p: 'mage_m', x: 500, y: 563, k: 2.3, pose: ['attack', 2] },
-  { p: 'assassin_m', x: 86, y: 642, k: 2.55, pose: ['idle', 0] },
-  { p: 'alchemist_f', x: 162, y: 562, k: 2.3, pose: ['idle', 0] },
-  { p: 'summoner_f', x: 312, y: 564, k: 2.3, pose: ['attack', 2] },
-];
-const FOES: Record<'A' | 'B', Slot[]> = {
-  A: [
-    { p: 'boss_eclipse_dragon', x: 1008, y: 566, k: 3.7, pose: ['attack', 1] },
-    { p: 'creep_nam_dam', x: 896, y: 644, k: 2.4, pose: ['idle', 0] },
-    { p: 'creep_soi_thep', x: 1136, y: 650, k: 2.4, pose: ['idle', 0] },
-  ],
-  B: [
-    { p: 'boss_eclipse_dragon', x: 1004, y: 562, k: 2.9, pose: ['attack', 1] },
-    { p: 'boss_mech_knight', x: 828, y: 563, k: 2.2, pose: ['idle', 0] },
-    { p: 'boss_giant_mushroom', x: 1162, y: 564, k: 2.2, pose: ['idle', 0] },
-    { p: 'boss_moss_bear', x: 940, y: 646, k: 2.05, pose: ['idle', 0] },
-    { p: 'boss_crystal_crab', x: 1148, y: 652, k: 1.95, pose: ['idle', 0] },
-  ],
-};
+type Slot = { id: string; x: number; y: number; k: number; flip?: boolean; still: [string, number] };
 
 const pickRes = (): '1' | '2' => {
   const q = new URLSearchParams(location.search).get('res');
@@ -255,64 +231,32 @@ export class SplashArt {
 
   /** Tải atlas + chuẩn bị cảnh. Lỗi từng atlas không chặn cảnh (diễn viên đó bị bỏ qua). */
   async load(): Promise<void> {
-    try {
-      const m = (await (await fetch('assets/manifest.json')).json()) as AssetManifest & { clips: Clip[] };
-      for (const c of m.clips) this.clips.set(c.key, c);
-      const need = new Set([
-        
-        'fx_magic', 'fx_ranged', 'tiles_gear_citadel',
-      ]);
-      await Promise.all(
-        m.atlases
-          .filter((a) => need.has(a.group ?? a.key))
-          .map(async (a) => {
-            try {
-              const json = (await (await fetch(`assets/${a.json[this.res]}`)).json()) as { frames: Record<string, FrameData> };
-              const img = new Image();
-              img.src = `assets/${a.png[this.res]}`;
-              await img.decode();
-              this.atlases.set(a.key, { img, frames: json.frames });
-            } catch (e) {
-              console.warn('Splash: thiếu atlas', a.key, e);
-            }
-          }),
-      );
-    } catch (e) {
-      console.warn('Splash: không tải được ảnh, chỉ vẽ nền', e);
-    }
-    this.floorTiles = ['floor_0', 'floor_1', 'floor_2', 'floor_3'].filter((f) => this.atlases.get('tiles_gear_citadel')?.frames[f]);
-    const R = this.res === '2' ? 'r2' : 'r1';
-    const fr = (await (await fetch(`/__cast/${R}/frames.json`)).json()) as Record<string, { sheet: string; x: number; y: number; w: number; h: number; ox: number; oy: number; res: number }>;
-    const use = [...HEROES, ...FOES[V784]];
-    const sheets = new Set<string>();
-    const RAW: Record<string, string> = { idle_hammer: 'idle', run_hammer: 'run', attack_hammer: 'attack', attack_sword: 'attack', attack_bow: 'attack', attack_wand: 'attack', attack_horn: 'attack', attack_slam: 'attack' };
-    for (const [k, f] of Object.entries(fr)) {
-      const [p, c, i] = k.split('.');
-      if (!use.some((u) => u.p === p)) continue;
-      sheets.add(f.sheet);
-      const name = RAW[c] ?? c;
-      const key = `${p}.${name}.side`;
-      const boss = p.startsWith('boss_');
-      let cl = this.clips.get(key);
-      if (!cl || cl.atlas !== f.sheet) this.clips.set(key, (cl = { key, atlas: f.sheet, frames: [], fps: name === 'idle' ? (boss ? 8 : 8) : name === 'attack' ? (boss ? 8 : 10) : 12, loop: name === 'idle' || name === 'run' || name === 'move' }));
-      cl.frames[+i] = k;
-      const at = this.atlases.get(f.sheet) ?? { img: new Image(), frames: {} };
-      at.frames[k] = { frame: { x: f.x, y: f.y, w: f.w, h: f.h }, spriteSourceSize: { x: f.ox, y: f.oy }, res: f.res };
-      this.atlases.set(f.sheet, at);
-    }
-    await Promise.all([...sheets].map(async (n) => {
-      const im = this.atlases.get(n)!.img;
-      im.src = `/__cast/${R}/${n}.png`;
-      await im.decode();
+    // Một JSON + vài trang WebP; không đọc manifest.json hay atlas của game.
+    const file = `assets/splash/splash_cast${this.res === '2' ? '@2x' : ''}.json`;
+    const cast = (await (await fetch(file)).json()) as { images: string[]; slots: Slot[]; clips: Omit<Clip, 'atlas'>[]; frames: Record<string, FrameData & { page: number }> };
+    await Promise.all(cast.images.map(async (n, page) => {
+      try {
+        const img = new Image();
+        img.src = `assets/splash/${n}`;
+        await img.decode();
+        this.atlases.set(String(page), { img, frames: cast.frames });
+      } catch (e) {
+        console.warn('Splash: thiếu trang', n, e);
+      }
     }));
-    const mk = (o: Slot, flip: boolean) => {
-      const a = new Actor(o.p, o.k, this.clips, o.p);
-      a.flip = flip;
+    for (const c of cast.clips) this.clips.set(c.key, { ...c, atlas: String(cast.frames[c.frames[0]].page) });
+    const tiles = this.atlases.get(String(cast.frames.floor_0.page));
+    if (tiles) this.atlases.set('tiles_gear_citadel', tiles);
+    this.floorTiles = tiles ? ['floor_0', 'floor_1', 'floor_2', 'floor_3'] : [];
+    const mk = (id: string) => {
+      const o = cast.slots.find((x) => x.id === id)!;
+      const a = new Actor(id, o.k, this.clips, id);
+      a.flip = !!o.flip;
       a.slot = o;
       return a;
     };
-    this.heroes = HEROES.map((o) => mk(o, false));
-    this.foes = FOES[V784].map((o) => mk(o, true));
+    this.heroes = ['guardian_m', 'ranger_f', 'mage_m', 'assassin_m', 'alchemist_f', 'summoner_f'].map(mk);
+    this.foes = ['boss_eclipse_dragon', 'boss_mech_knight', 'boss_giant_mushroom', 'boss_moss_bear', 'boss_crystal_crab'].map(mk);
     this.boss = this.foes[0];
     this.resize();
     this.ro = new ResizeObserver(this.onResize);
@@ -333,7 +277,7 @@ export class SplashArt {
     this.mask.height = Math.ceil(this.H / 2);
     this.s = Math.min(this.W / VW, this.H / VH);
     this.ox = (this.W - VW * this.s) / 2;
-    this.oy = (this.H - VH * this.s) / 2 - (document.querySelectorAll('.splash-actions button').length > 1 ? 40 * this.s : 0);
+    this.oy = (this.H - VH * this.s) / 2 - (document.querySelectorAll('.splash-actions button').length > 1 ? 56 * this.s : 0);
     this.mazes = [
       { cv: buildMaze(70 * this.s, this.H, 11, `rgba(${CYAN},0.55)`, Math.max(1.5, 2 * this.s)), speed: 0.35, alpha: 0.5, bright: false },
       { cv: buildMaze(120 * this.s, this.H, 5, `rgba(${CYAN},0.9)`, Math.max(2, 3.5 * this.s)), speed: 1, alpha: 1, bright: true },
@@ -424,7 +368,7 @@ export class SplashArt {
     for (const a of [...this.heroes, ...this.foes]) {
       a.x = a.slot.x;
       a.y = a.slot.y;
-      const [n, i] = a.slot.pose;
+      const [n, i] = a.slot.still;
       const c = this.clips.get(`${a.prefix}.${n}.side`) ?? a.idle!;
       a.clip = { ...c, frames: [c.frames[Math.min(i, c.frames.length - 1)]], loop: true };
     }
