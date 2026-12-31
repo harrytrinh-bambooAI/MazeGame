@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa: Giày gió nay dùng được trong mê cung (Balo → Vật phẩm dùng → Dùng): chạy nhanh hơn 15 % trong 20 giây; đang không nhanh thêm được thì không mất giày (K-251231-746).
 - Sửa (chơi chung qua mạng): máy khách nhặt 👟 tăng tốc không còn bị trượt người khi thả cần (K-251231-727).
 - Dược Sĩ chưa mở: quái chậm vì đứng trong Bong Bóng Ngủ Gật (Vạc Thuốc) hay Vạc Bong Bóng Lớn nay cũng hiện 💤, ra khỏi vùng thì tắt (S97-16).
 - Dược Sĩ, Sát Thủ: tới mốc cốt truyện nay được tặng vũ khí Dẫn Lối như các nghề khác.
