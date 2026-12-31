@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa (chơi chung): chiêu không còn bị mất hệ (Độc dược, Y dược, Ám, Gió) khi gửi cho máy chủ phòng; bản chơi hiện chưa bật khắc hệ nên bé chơi y như cũ (K-251231-719).
 - Nội bộ: bài kiểm "giống từng bit" của cỗ máy không còn báo đỏ giả khi máy đang tải nặng (K-251231-719).
 - Nội bộ: gộp bản 0.9.7 (đủ Dược Sĩ) vào nhánh Giáp Cỗ Máy (K-251231-719).
 - Giáp Cỗ Máy (chưa mở): phần sát thương vượt trần lên boss dồn thành thanh, thanh đầy thì boss vỡ giáp với vòng sóng nổ (chỉ là hình, boss không bị choáng); lúc boss bất tử hoặc giơ khiên thì không dồn (S97-19, bước C5).

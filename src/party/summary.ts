@@ -54,7 +54,7 @@ export function buildSummary(content: Content, char: CharacterRecord, items: Rea
   }
   for (const k of ['K', 'L', 'SPACE'] as const) {
     const s = skills[k];
-    if (s) sum.skills[k] = { id: s.id, classId: s.classId, name: s.name.slice(0, 60), key: s.key, unlock: s.unlock, manaCost: s.manaCost, cooldownMs: s.cooldownMs, castMs: s.castMs, behavior: s.behavior, params: s.params, desc: s.desc.slice(0, 240), ...(s.variantOf ? { variantOf: s.variantOf } : {}) };
+    if (s) sum.skills[k] = { id: s.id, classId: s.classId, name: s.name.slice(0, 60), key: s.key, unlock: s.unlock, manaCost: s.manaCost, cooldownMs: s.cooldownMs, castMs: s.castMs, behavior: s.behavior, params: s.params, desc: s.desc.slice(0, 240), ...(s.variantOf ? { variantOf: s.variantOf } : {}), ...(s.element ? { element: s.element } : {}) };
   }
   // Bảo đảm hợp lệ trước khi gửi (kích thước/kiểu); lỗi lập trình thì ném sớm ở máy gửi, không phải ở host.
   return SeatSummary.parse(sum);
