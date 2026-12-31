@@ -335,7 +335,7 @@ registerSkill('slow_zone', {
       if (b?.alive && !b.invulnerable && Math.hypot(b.pos.x - here.x, b.pos.y - here.y) <= r + b.radius) {
         const exposed = b.exposed;
         const cm = w.critMulFor(h.seat);
-        const got = b.takeHit(w, Math.round(dmg * cm * h.kitDmgMul), h.seat);
+        const got = b.takeHit(w, Math.round(dmg * cm * h.kitDmgMul * w.elementGearMul({ element: s.element, seat: h.seat })), h.seat);
         if (pz.poison && b.alive) w.applyPoison(b, pz.poison, h.seat); // boss: độc có sát thương, không chậm
         if (got > 0) w.skillHeal(healPct, h);
         w.emit(got > 0 || !b.alive ? { type: 'bossHit', damage: got, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: h.seat, ...(cm > 1 ? { crit: true } : {}), ...(b.backstab ? { backstab: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });

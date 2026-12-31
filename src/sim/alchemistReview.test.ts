@@ -88,3 +88,25 @@ describe('P1 · Dịch Bùng Phát: tối đa 3 lần nổ cho CẢ lần dùng 
     expect(n).toBeGreaterThan(3);
   });
 });
+
+describe('P5 · 4 chiêu Độc dạng Vạc: đòn lúc đặt vùng lên boss nhận thưởng hệ (PD-670)', () => {
+  const bossHit = (id: string, elementMul: number) => {
+    const w = mk(50, true);
+    const b = w.boss!;
+    b.pos = { x: w.hero.pos.x + 160, y: w.hero.pos.y };
+    for (let i = 0; i < 5; i++) w.step(NO);
+    w.drainEvents();
+    w.hero.elementMul = elementMul;
+    w.hero.mana = 9999;
+    cast(w, id);
+    b.pos = { x: w.hero.pos.x + 160, y: w.hero.pos.y };
+    const hit = run(w, 1500).find((e) => e.type === 'bossHit');
+    return hit && hit.type === 'bossHit' ? hit.damage : 0;
+  };
+  it.each(['10', '20', '30', '50'])('chiêu %s: hệ số 1,5 → đòn lên boss ×1,5', (lv) => {
+    const id = `kit_alchemist_doc_${lv}_cauldron`;
+    const base = bossHit(id, 1);
+    expect(base).toBeGreaterThan(0);
+    expect(bossHit(id, 1.5) / base).toBeCloseTo(1.5, 1);
+  });
+});
