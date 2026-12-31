@@ -137,6 +137,46 @@
         "side"
       ],
       "frames": 4
+    },
+    "shuriken_hit": {
+      "fps": 24,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "alc_bubble_pop": {
+      "fps": 20,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "alc_buff_ring": {
+      "fps": 12,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "alc_haste_trail": {
+      "fps": 18,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 3
+    },
+    "alc_shield": {
+      "fps": 10,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
     }
   }
 }

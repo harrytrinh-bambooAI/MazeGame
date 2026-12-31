@@ -14216,6 +14216,65 @@
       "loop": false
     },
     {
+      "key": "fx_weapons.alc_bubble_pop.side",
+      "atlas": "fx_weapons",
+      "frames": [
+        "alc_bubble_pop_side/00",
+        "alc_bubble_pop_side/01",
+        "alc_bubble_pop_side/02",
+        "alc_bubble_pop_side/03"
+      ],
+      "fps": 20,
+      "loop": false
+    },
+    {
+      "key": "fx_weapons.alc_buff_ring.side",
+      "atlas": "fx_weapons",
+      "frames": [
+        "alc_buff_ring_side/00",
+        "alc_buff_ring_side/01",
+        "alc_buff_ring_side/02",
+        "alc_buff_ring_side/03"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "fx_weapons.alc_haste_trail.side",
+      "atlas": "fx_weapons",
+      "frames": [
+        "alc_haste_trail_side/00",
+        "alc_haste_trail_side/01",
+        "alc_haste_trail_side/02"
+      ],
+      "fps": 18,
+      "loop": true
+    },
+    {
+      "key": "fx_weapons.alc_shield.side",
+      "atlas": "fx_weapons",
+      "frames": [
+        "alc_shield_side/00",
+        "alc_shield_side/01",
+        "alc_shield_side/02",
+        "alc_shield_side/03"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "key": "fx_weapons.shuriken_hit.side",
+      "atlas": "fx_weapons",
+      "frames": [
+        "shuriken_hit_side/00",
+        "shuriken_hit_side/01",
+        "shuriken_hit_side/02",
+        "shuriken_hit_side/03"
+      ],
+      "fps": 24,
+      "loop": false
+    },
+    {
       "key": "guardian_f.attack_hammer.down",
       "atlas": "guardian_f-0",
       "frames": [

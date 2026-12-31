@@ -277,11 +277,12 @@ export class FxView {
   }
 
   // ---------- số sát thương ----------
-  number(px: number, py: number, text: string, color: string, big = false) {
+  number(px: number, py: number, text: string | HTMLElement, color: string, big = false) {
     if (this.nums.length > 28) this.nums.shift()!.el.remove();
     const el = document.createElement('div');
     el.className = `r3d-num${big ? ' big' : ''}`;
-    el.textContent = text;
+    if (typeof text === 'string') el.textContent = text;
+    else el.append(text); // icon khung atlas (sao choáng K-643)
     el.style.color = color;
     this.numLayer.appendChild(el);
     this.nums.push({ el, x: toX(px), y: 1.4, z: toZ(py), t: 0, max: big ? 1.1 : 0.85, sx: 0, sy: 0, w: 0, h: 0 });

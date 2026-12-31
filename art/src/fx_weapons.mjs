@@ -12,7 +12,7 @@
 //      Phù thuỷ = ánh sáng vàng (như Cầu Sáng cũ) + tím nghề #6A3DE8 làm mảnh hình thoi (DECISIONS: mảnh Pháp sư = hình thoi).
 // Không dùng <filter>; không máu, không khói đen, không hình tròn mềm kiểu em bé (SKILL-VFX §1).
 import { pathToFileURL } from 'node:url';
-import { C, Svg, circle, cleanDir, ellipse, g, gOp, line, nn, path, poly, polyline, star, writeArt } from './lib.mjs';
+import { C, Svg, circle, cleanDir, ellipse, g, gOp, line, ngon, nn, path, poly, polyline, star, writeArt } from './lib.mjs';
 
 const ATLAS = 'fx_weapons';
 const S = 128;
@@ -49,6 +49,14 @@ export const WEAPON_CLIPS = {
   // K-251231-651 (Dom, S97-04): Dược Sĩ — đạn Bình Ném (bình thuốc lime xoay khi bay vòng cung) và Ống Phun (chùm bong bóng lime).
   flask_lob: { fps: 16, loop: true, facings: ['side'], frames: 4 },
   bubble_shot: { fps: 12, loop: true, facings: ['side'], frames: 4 },
+  // K-251231-665 (Heather, gộp K-639): trúng riêng của Phi Tiêu (thay hit_ranger chung) — chớp thép + chữ X tím Ám.
+  shuriken_hit: { fps: 24, loop: false, facings: ['side'], frames: 4 },
+  // K-251231-665 / S97-06 (Heather): hiệu ứng Dược Sĩ theo hướng "anh hùng ngầu" (năng lượng, giáp; không hồng pastel).
+  // Khung 00 của mỗi clip đứng một mình được (giảm chuyển động giữ khung đầu).
+  alc_bubble_pop: { fps: 20, loop: false, facings: ['side'], frames: 4 },
+  alc_buff_ring: { fps: 12, loop: false, facings: ['side'], frames: 4 },
+  alc_haste_trail: { fps: 18, loop: true, facings: ['side'], frames: 3 },
+  alc_shield: { fps: 10, loop: true, facings: ['side'], frames: 4 },
 };
 
 const rad = (d) => (d * Math.PI) / 180;
@@ -545,6 +553,98 @@ function bubbleShot(f) {
   return s;
 }
 
+// shuriken_hit — 4 · 24 (~167 ms, K-639): Phi Tiêu cắm vào — chớp sao 4 cánh trắng/thép, chữ X chém tím Ám, mảnh thép
+// hình thoi văng chéo. Khác hit_ranger (vàng tròn) và crossbow_hit (vệt xuyên cam). Khung 00 đứng một mình được.
+function shurikenHit(f) {
+  const s = new Svg(S);
+  const op = [1, 1, 0.6, 0.28][f];
+  s.add(s.glow(64, Y, [24, 32, 30, 22][f], AM.c, [0.6, 0.5, 0.28, 0.12][f]));
+  const L = [16, 24, 28, 30][f];
+  for (const a of [45, -45]) {
+    const c = Math.cos(rad(a)), n = Math.sin(rad(a));
+    s.add(poly([[64 - c * L, Y - n * L], [64 + n * 3, Y - c * 3], [64 + c * L, Y + n * L], [64 - n * 3, Y + c * 3]], AM.m, { sw: 2, op }));
+    s.add(line(64 - c * (L - 4), Y - n * (L - 4), 64 + c * (L - 4), Y + n * (L - 4), AM.l, 1.4, { op }));
+  }
+  if (f <= 1) s.add(poly(star(64, Y, f ? 15 : 11, (f ? 15 : 11) * 0.26, 4, 0), STEEL_H, { sw: 2.2 }), circle(64, Y, 3, C.white, { sw: 0 }));
+  if (f >= 1) {
+    const d = [0, 16, 26, 34][f];
+    for (const a of [-20, 70, 160, 250]) s.add(rhombAt(64 + d * Math.cos(rad(a)), Y + d * Math.sin(rad(a)), 2, 4.4, a + 90, STEEL, { sw: 1.2, op: f === 3 ? 0.4 : 0.95 }));
+  }
+  return s;
+}
+
+// ───────────────────────── DƯỢC SĨ (S97-06, K-251231-665) ─────────────────────────
+// Hướng Harry: siêu nhân / robot / giáp kim loại, KHÔNG dễ thương; không máu, không đầu lâu. Độc = lime năng lượng
+// (#C6F53A, cùng họ icon alchemist_icons_s97), Y dược = xanh bạc hà phát sáng #5CFFC8 + trắng (thay "hồng" trong SPRINT-097).
+const ALC = { l: '#F2FFC4', c: '#C6F53A', m: '#86C81E', d: '#3B4250' };
+const MED = { l: '#FFFFFF', c: '#5CFFC8', m: '#14D29A', d: '#0A6E5A' };
+// alc_bubble_pop — 4 · 20 (200 ms): quả cầu khí độc năng lượng nổ "bụp": khung 00 = sao nổ 8 cánh sắc lõi trắng
+// (đọc được khi đứng yên), rồi vòng sóng + mảnh lục giác văng, mờ dần.
+function alcBubblePop(f) {
+  const s = new Svg(S);
+  s.add(s.glow(64, Y, [34, 40, 38, 30][f], ALC.c, [0.6, 0.45, 0.25, 0.1][f]));
+  if (f <= 1) {
+    const r = f ? 26 : 20;
+    s.add(poly(star(64, Y, r, r * 0.44, 8, -90 + f * 22.5), ALC.c, { sw: 2.6 }));
+    s.add(poly(star(64, Y, r * 0.55, r * 0.26, 8, -90 + f * 22.5), ALC.l, { sw: 0 }));
+    s.add(circle(64, Y, r * 0.22, C.white, { sw: 0 }));
+  }
+  if (f >= 1) {
+    const r = [0, 30, 38, 44][f];
+    s.add(circle(64, Y, r, 'none', { sw: [0, 4, 3, 2][f], stroke: ALC.c, op: [0, 0.9, 0.6, 0.3][f] }));
+    const d = [0, 24, 34, 42][f];
+    for (let k = 0; k < 6; k++) {
+      const a = rad(-60 + 60 * k + f * 8);
+      s.add(poly(ngon(64 + d * Math.cos(a), Y + d * Math.sin(a), [0, 5, 4, 3][f], 6, 0), k % 2 ? ALC.m : ALC.c, { sw: 1.4, op: f === 3 ? 0.45 : 0.95 }));
+    }
+  }
+  return s;
+}
+// alc_buff_ring — 4 · 12 (~330 ms): vòng năng lượng bạc hà dưới chân (elip, neo đất y=100), 3 chữ thập năng lượng
+// bay lên + 2 cột sáng mảnh. Khung 00 = vòng đầy + 3 chữ thập (đứng một mình được).
+const medCross = (x, y, r, op = 1) => g(null,
+  poly([[x - r * 0.35, y - r], [x + r * 0.35, y - r], [x + r * 0.35, y - r * 0.35], [x + r, y - r * 0.35], [x + r, y + r * 0.35], [x + r * 0.35, y + r * 0.35],
+    [x + r * 0.35, y + r], [x - r * 0.35, y + r], [x - r * 0.35, y + r * 0.35], [x - r, y + r * 0.35], [x - r, y - r * 0.35], [x - r * 0.35, y - r * 0.35]], MED.c, { sw: 1.8, op }),
+  poly([[x - r * 0.15, y - r * 0.6], [x + r * 0.15, y - r * 0.6], [x + r * 0.15, y - r * 0.15], [x + r * 0.6, y - r * 0.15], [x + r * 0.6, y + r * 0.15], [x + r * 0.15, y + r * 0.15],
+    [x + r * 0.15, y + r * 0.6], [x - r * 0.15, y + r * 0.6], [x - r * 0.15, y + r * 0.15], [x - r * 0.6, y + r * 0.15], [x - r * 0.6, y - r * 0.15], [x - r * 0.15, y - r * 0.15]], C.white, { sw: 0, op }));
+function alcBuffRing(f) {
+  const s = new Svg(S);
+  const GY0 = 100, rx = [40, 44, 46, 48][f], ry = rx * 0.3, op = [1, 0.9, 0.6, 0.3][f];
+  s.add(s.glow(64, GY0, rx + 6, MED.c, 0.45 * op, ry + 4));
+  s.add(ellipse(64, GY0, rx, ry, 'none', { sw: 5, stroke: C.ink, op }), ellipse(64, GY0, rx, ry, 'none', { sw: 2.6, stroke: MED.c, op }));
+  s.add(ellipse(64, GY0, rx * 0.7, ry * 0.7, 'none', { sw: 1.6, stroke: MED.l, op: 0.7 * op, dash: '6 4' }));
+  for (const [x, h] of [[30, 40], [98, 34]]) s.add(line(x, GY0 - 2, x, GY0 - h - f * 6, MED.c, 2.2, { op: 0.75 * op }));
+  for (const [x, y0, r] of [[46, 74, 7], [64, 58, 9], [84, 70, 6]]) s.add(medCross(x, y0 - f * 8, r, op));
+  return s;
+}
+// alc_haste_trail — 3 · 18 lặp: vệt tốc độ sau lưng (bé nhìn sang PHẢI → vệt ở bên trái, x 8..56), 3 tia năng lượng
+// bạc hà lõi trắng + 2 chữ V ">>" thép. Lật gương khi bé quay trái (do FxView).
+function alcHasteTrail(f) {
+  const s = new Svg(S);
+  const rows = [[72, 44, 3.6], [86, 52, 4.4], [100, 40, 3.2]];
+  rows.forEach(([y, len, w], i) => {
+    const x1 = 56 - ((f + i) % 3) * 3, x0 = x1 - len + ((f + i) % 3) * 4;
+    s.add(line(x0, y, x1, y, C.ink, w + 2.6), line(x0, y, x1, y, MED.c, w), line(x0 + len * 0.35, y, x1 - 2, y, C.white, w * 0.4, { op: 0.9 }));
+  });
+  for (const [x, op] of [[22 + f * 3, 0.5], [36 + f * 3, 0.85]]) s.add(polyline([[x - 5, 78], [x + 2, 86], [x - 5, 94]], STEEL_H, 2.6, { op }));
+  return s;
+}
+// alc_shield — 4 · 10 lặp: khiên năng lượng lục giác mờ bao quanh bé (tâm 64,70, r 46): nền bạc hà rất mờ, viền sáng,
+// lưới lục giác trong, vệt bóng sáng chạy quanh viền (45°/khung). Không hồng, không tròn mềm.
+function alcShield(f) {
+  const s = new Svg(S);
+  const X = 64, YC = 70, R = 46;
+  const H = ngon(X, YC, R, 6, -90);
+  s.add(poly(H, MED.c, { sw: 0, op: 0.16 }));
+  s.add(poly(ngon(X, YC, R * 0.55, 6, -90), 'none', { sw: 1.4, stroke: MED.l, op: 0.35 }));
+  for (let k = 0; k < 6; k++) s.add(line(X + R * 0.55 * Math.cos(rad(-90 + 60 * k)), YC + R * 0.55 * Math.sin(rad(-90 + 60 * k)), H[k][0], H[k][1], MED.l, 1.2, { op: 0.3 }));
+  s.add(poly(H, 'none', { sw: 4.4, stroke: C.ink, op: 0.55 }), poly(H, 'none', { sw: 2.4, stroke: MED.c, op: 0.95 }));
+  const a = k => [X + R * Math.cos(rad(k)), YC + R * Math.sin(rad(k))];
+  const a0 = -150 + f * 60;
+  s.add(polyline([a(a0), a(a0 + 30), a(a0 + 60)].map(([x, y]) => [x, y]), C.white, 3, { op: 0.85 }));
+  return s;
+}
+
 export const WEAPON_GEN = {
   sword_slash: swordSlash,
   sword_hit: swordHit,
@@ -563,6 +663,11 @@ export const WEAPON_GEN = {
   backstab_star: backstabStar,
   flask_lob: flaskLob,
   bubble_shot: bubbleShot,
+  shuriken_hit: shurikenHit,
+  alc_bubble_pop: alcBubblePop,
+  alc_buff_ring: alcBuffRing,
+  alc_haste_trail: alcHasteTrail,
+  alc_shield: alcShield,
 };
 
 // Ghi file khi chạy trực tiếp (import để soát sheet thì không ghi).
