@@ -31,7 +31,7 @@ export function Victory({ app }: { app: App }) {
   const charId = useStore(app.store, (s) => s.charId);
   const levelId = useStore(app.store, (s) => s.levelId);
   const rest = useStore(app.store, (s) => s.restNudge);
-  const calm = useStore(app.store, (s) => s.settings.reduceMotion);
+  const calm = useStore(app.store, (s) => s.settings?.reduceMotion);
   const [cardUrl, setCardUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [blob, setBlob] = useState<Blob | null>(null);
