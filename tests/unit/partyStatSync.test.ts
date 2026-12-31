@@ -12,6 +12,7 @@ import { parseAsciiLevel } from '@/sim/level';
 import type { HeroInput } from '@/sim/types';
 import { World } from '@/sim/world';
 import { MazeScene } from '@/game/scenes/MazeScene';
+import { PartyContext } from '@/party/context';
 import { ClientLink, HostLink, partyInfoFromSession } from '@/party/link';
 import { baseOf, buildSummary, seatFromBase, seatFromSummary } from '@/party/summary';
 
@@ -189,5 +190,152 @@ describe('K-745: chỉ số đổi giữa ván chơi chung', () => {
     const boots = await slide(rtt, speedBoots);
     process.stdout.write(`\n[K-745 đo] RTT ${rtt}: không đổi trượt ${plain.toFixed(1)} px · đổi giày +4% trượt ${boots.toFixed(1)} px\n`);
     expect(boots).toBeLessThanOrEqual(6);
+  });
+});
+
+// ------------------------------------------------------------------ K-756: đổi chủ phòng giữa ván
+async function migRig() {
+  const net = new FakeNetwork();
+  net.hostGraceMs = 2000;
+  const now = { t: 1000 };
+  const clock = { now: () => now.t };
+  const players = [player('guardian'), player('ranger'), player('ranger')];
+  const sums = players.map((p) => buildSummary(content, p.char, p.items));
+  const sessions = players.map((p, i) => new LanSession({ url: 'ws://x/lan', WebSocketCtor: net.WebSocketCtor, hero: { cls: p.char.classId, g: 'm', n: ['Bơ', 'Sữa', 'Kem'][i]!, lv: LV }, summary: sums[i], pingMs: 1000, graceMs: 20_000 }));
+  sessions[0]!.create();
+  await flush();
+  for (const s of sessions.slice(1)) {
+    s.join(sessions[0]!.room.code!);
+    await flush();
+    s.setReady(true);
+    await flush();
+  }
+  const start = { level: 'gen:forest:s756', lv: LV, seed: 's756', seats: sums.map(baseOf) };
+  expect(sessions[0]!.start(start)).toBe(true);
+  await flush();
+  const ctx = sessions.map((s) => {
+    const info = partyInfoFromSession(s)!;
+    return new PartyContext(s, info, info.party.map((ls) => s.room.members.find((m) => m.seat === ls)?.sum), clock);
+  });
+  const worlds = ctx.map((c) => {
+    const w = new World(level(), content, { seed: start.seed, classKit: CLASS_KIT_LIVE, party: start.seats.map((b, k) => (c.isHost && c.sums[k] ? seatFromSummary(c.sums[k]!) : seatFromBase(b))) });
+    if (c.host) c.host.attach(w);
+    else c.client!.attach(w);
+    return w;
+  });
+  await flush();
+  const tick = async (n = 1) => {
+    for (let k = 0; k < n; k++) {
+      now.t += 1000 / 60;
+      ctx.forEach((c, i) => {
+        const h = c.host;
+        if (h) {
+          if (h.paused) return;
+          worlds[i]!.step(h.inputs(idle));
+          worlds[i]!.drainEvents();
+          h.afterStep();
+        } else {
+          c.client!.frame(1000 / 60);
+          c.client!.push(idle, false);
+        }
+      });
+      await flush();
+    }
+  };
+  const scene = (i: number) => {
+    const p = players[i]!;
+    const s = Object.create(MazeScene.prototype) as Record<string, unknown>;
+    Object.assign(s, {
+      world: worlds[i],
+      app: { content, get character() { return p.char; }, service: { view: () => ({ items: p.items }) } },
+      party: ctx[i],
+      fx: { burst: () => {} },
+      sfx: { levelUp: () => {} },
+      syncAura: () => {},
+    });
+    return s as unknown as { onLevelUp(): void; refreshStats(): void };
+  };
+  /** Chủ phòng rớt quá ân hạn → chỗ 1 lên làm chủ. */
+  const migrate = async () => {
+    net.down = true;
+    net.all[0]!.drop();
+    await flush();
+    await tick(10);
+    await vi.advanceTimersByTimeAsync(2100);
+    await flush();
+    expect(ctx[1]!.isHost).toBe(true);
+    return worlds[1]!;
+  };
+  const oldHostBack = async () => {
+    net.down = false;
+    for (let i = 0; i < 12; i++) {
+      await vi.advanceTimersByTimeAsync(300);
+      await tick();
+    }
+    await tick(40);
+    expect(ctx[0]!.isHost).toBe(false);
+  };
+  await tick(60);
+  return { players, sessions, ctx, worlds, tick, scene, migrate, oldHostBack };
+}
+
+const full = (w: World, i: number) => {
+  const h = w.heroes[i]!;
+  return { ...stats(w, i), mana: Math.round(h.mana), cd: Object.values(h.skills).map((k) => k!.cooldownMs).join('/') };
+};
+const KEYS = ['speed', 'atk', 'def', 'maxHp', 'hp', 'maxMana', 'weapon', 'cd'] as const;
+
+describe('K-756: đổi chủ phòng giữa ván giữ chỉ số mới nhất', () => {
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+
+  it.each([false, true])('lên cấp / đổi đồ trước khi chuyển = %s: chủ mới + khách còn lại + chủ cũ quay lại', async (changed) => {
+    const r = await migRig();
+    if (changed) {
+      for (const i of [0, 1, 2]) {
+        r.players[i]!.char.level = 20;
+        r.scene(i).onLevelUp();
+      }
+      speedBoots(r.players[1]!);
+      r.scene(1).refreshStats();
+      crossbow(r.players[2]!);
+      r.scene(2).refreshStats();
+      await r.tick(30);
+    }
+    const old = r.worlds[0]!;
+    for (const h of old.heroes) h.hp = Math.round(h.maxHp * 0.5);
+    await r.tick(12);
+    const before = [0, 1, 2].map((i) => full(old, i));
+    const nw = await r.migrate();
+    const after = [1, 2].map((i) => full(nw, i));
+    await r.oldHostBack();
+    const back = full(nw, 0);
+    process.stdout.write(`\n[K-756 đo] đổi trước khi chuyển=${changed}\n  chỗ1(chủ mới) trước ${JSON.stringify(before[1])}\n               sau   ${JSON.stringify(after[0])}\n  chỗ2(khách)   trước ${JSON.stringify(before[2])}\n               sau   ${JSON.stringify(after[1])}\n  chỗ0(chủ cũ)  trước ${JSON.stringify(before[0])}\n               về    ${JSON.stringify(back)}\n`);
+    for (const k of KEYS) {
+      expect.soft(after[0]![k], `chủ mới ${k}`).toBe(before[1]![k]);
+      expect.soft(after[1]![k], `khách ${k}`).toBe(before[2]![k]);
+    }
+    const own = buildSummary(content, r.players[0]!.char, r.players[0]!.items).stats;
+    for (const k of ['speed', 'atk', 'def'] as const) expect.soft(Math.round(back[k]), `chủ cũ ${k}`).toBe(Math.round(own[k]!));
+    expect.soft(back.maxHp, 'chủ cũ maxHp').toBe(own['hp']);
+  });
+
+  it('sau khi chuyển: chào lại không hồi máu; đổi đồ giữ tỉ lệ máu (không hồi đầy)', async () => {
+    const r = await migRig();
+    r.players[2]!.char.level = 20;
+    r.scene(2).onLevelUp();
+    await r.tick(30);
+    const nw = await r.migrate();
+    await r.tick(30);
+    nw.heroes[2]!.hp = Math.round(nw.heroes[2]!.maxHp * 0.5); // đặt sau khi sim đã chạy qua dấu an toàn đầu màn
+    await r.tick(6);
+    const half = nw.heroes[2]!.hp;
+    r.sessions[2]!.setHero(r.sessions[2]!.room.members.find((m) => m.seat === r.sessions[2]!.room.me)!.hero!);
+    await r.tick(12);
+    expect.soft(Math.abs(nw.heroes[2]!.hp - half), 'chào lại').toBeLessThan(10);
+    speedBoots(r.players[2]!);
+    r.scene(2).refreshStats();
+    await r.tick(12);
+    expect.soft(nw.heroes[2]!.hp, 'đổi đồ').toBeLessThan(nw.heroes[2]!.maxHp * 0.6);
   });
 });

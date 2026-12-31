@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa (chơi chung qua mạng): đổi chủ phòng giữa màn, các bạn giữ nguyên sức mạnh vừa lên cấp / vừa đổi đồ (sát thương, giáp, tốc chạy, máu tối đa), không bị hồi đầy máu nhầm (K-251231-756).
 - Nội bộ: kiểm tự động dấu 💤 trên quái bằng vùng ngủ gật thật của Vạc Thuốc (K-251231-744).
 - Sửa (chơi chung qua mạng): bạn (không phải chủ phòng) lên cấp hay đổi đồ, đổi vũ khí giữa màn nay có tác dụng ngay: đầy máu khi lên cấp, sát thương, giáp, chiêu mới, tốc chạy và hình vũ khí đúng, hết trượt người (K-251231-745).
 - Sửa: bảng giải thích chiêu phụ Vạc Độc, Vùng Hồi, Màn Đêm không còn khuyên "đặt vùng chậm" (K-251231-744).

@@ -1819,14 +1819,14 @@ export class MazeScene extends Phaser.Scene {
     this.shareSeat();
   }
 
-  /** K-745: máy khách đổi chỉ số / vũ khí giữa ván → gửi lại tóm tắt ghế (tin `hello` sẵn có) để chủ phòng tính đúng. */
+  /** K-745: chơi chung, đổi chỉ số / vũ khí giữa ván → gửi lại tóm tắt ghế (tin `hello` sẵn có). K-756: cả chủ phòng gửi, để chủ mới dựng đúng ghế đó. */
   private shareSeat() {
-    const s = this.party?.client ? this.party.session : null;
+    const s = this.party?.session;
     const char = this.app.character;
     const hero = s?.room.members.find((m) => m.seat === s.room.me)?.hero;
     if (!s || !char || !hero) return;
     const sum = buildSummary(this.app.content, char, this.app.service.view(char.id)!.items);
-    this.world.hero.speed = sum.stats['speed']!; // bước đoán đi đúng bằng tốc host sẽ dùng
+    if (this.party?.client) this.world.hero.speed = sum.stats['speed']!; // bước đoán đi đúng bằng tốc host sẽ dùng
     s.setHero({ ...hero, lv: char.level }, sum);
   }
 
