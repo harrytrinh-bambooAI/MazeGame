@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { LocalAccountStore } from '../../src/app/accountId';
 import { HttpAccountApi, serviceBridge, SyncedAccountStore } from '../../src/app/accountServer';
 import { getContent } from '../../src/content';
+import { SAVE_VERSION } from '../../src/domain/records';
 import { LocalGameService } from '../../src/services/local/LocalGameService';
 import { MemoryStorage } from '../../src/storage/memoryStorage';
 import { createAccountApi } from './accounts.mjs';
@@ -31,6 +32,8 @@ function machine() {
   const kv = { get: (k: string) => m.get(k) ?? null, set: (k: string, v: string) => void m.set(k, v) };
   const d = {
     disk,
+    /** Máy chủ nhận PUT nhưng trả lời không về tới máy. */
+    dropPut: false,
     online: true,
     calls: [] as string[],
     charId: '',
@@ -42,7 +45,9 @@ function machine() {
       const api = new HttpAccountApi(base, (url, init) => {
         if (!d.online) return Promise.reject(new TypeError('offline'));
         d.calls.push(init?.method ?? 'GET');
-        return fetch(url, init);
+        const sent = fetch(url, init);
+        if (d.dropPut && init?.method === 'PUT') return sent.then(() => Promise.reject(new TypeError('mất trả lời')));
+        return sent;
       });
       const store = new SyncedAccountStore(new LocalAccountStore(kv), api, serviceBridge(() => svc), kv);
       return { svc, store, events };
@@ -205,5 +210,100 @@ describe('S98-31 · bản app tự khôi phục', () => {
     expect(await b.svc.isAutoRestored(d.charId)).toBe(false);
     expect(await b.store.sync(d.charId)).toBe('pushed');
     expect((await d.server()).character.gold).toBe(520);
+  });
+});
+
+describe('K-852 · soát của Ben (M1, M2, M6)', () => {
+  it('M1: hai nhân vật xong đồng bộ cùng lúc → không sót dấu nào', async () => {
+    const d = machine();
+    const a = await d.open();
+    const ids: string[] = [];
+    for (const name of ['Kem', 'Bơ']) ids.push((await a.svc.createCharacter({ name, classId: 'guardian', gender: 'male' })).id);
+    d.charId = ids[0]!;
+    await a.svc.backupNow();
+    for (const [i, id] of ids.entries()) await a.store.ensure(id, ['Kem', 'Bơ'][i]!);
+    d.corrupt();
+    d.online = false;
+    const b = await d.open();
+    for (const id of ids) {
+      d.charId = id;
+      await d.grant(b.svc, { exp: 5000 });
+    }
+    d.online = true;
+    // ép hai lời xoá dấu trùng nhịp
+    const real = b.svc.clearAutoRestored.bind(b.svc);
+    let waiting = 0;
+    let go = () => {};
+    const gate = new Promise<void>((ok) => (go = ok));
+    b.svc.clearAutoRestored = async (id) => {
+      if (++waiting === 2) go();
+      await gate;
+      return real(id);
+    };
+    expect(await Promise.all(ids.map((id) => b.store.push(id)))).toEqual([true, true]);
+    for (const id of ids) expect(await b.svc.isAutoRestored(id)).toBe(false);
+  });
+
+  it('M1: dấu ghi kiểu cũ (một mảng) vẫn đọc và xoá được', async () => {
+    const d = await played();
+    await d.disk.setMeta('autoRestored', [d.charId]);
+    const a = await d.open();
+    expect(await a.svc.isAutoRestored(d.charId)).toBe(true);
+    await a.svc.clearAutoRestored(d.charId);
+    expect(await (await d.open()).svc.isAutoRestored(d.charId)).toBe(false);
+  });
+
+  it('M2: máy chủ nhận PUT mà mất trả lời → chơi tiếp cùng cấp không bị bản máy chủ thay', async () => {
+    const d = await played();
+    d.corrupt();
+    d.online = false;
+    const b = await d.open();
+    await d.grant(b.svc, { exp: 5000 });
+    d.online = true;
+    d.dropPut = true;
+    expect(await b.store.sync(d.charId)).toBe('offline');
+    d.dropPut = false;
+    await d.grant(b.svc, { gold: 60 });
+    const c = await d.open();
+    expect(await c.store.sync(d.charId)).toBe('pushed');
+    expect((await d.char(c.svc)).gold).toBe(60);
+    expect((await d.server()).character.gold).toBe(60);
+    expect(await c.svc.isAutoRestored(d.charId)).toBe(false);
+  });
+
+  it('M2: lần gửi cũ không mở cửa cho một lần khôi phục MỚI đè máy chủ', async () => {
+    const d = await played();
+    d.corrupt();
+    d.online = false;
+    const b = await d.open();
+    await d.grant(b.svc, { exp: 5000, gold: 800 });
+    d.online = true;
+    d.dropPut = true;
+    expect(await b.store.sync(d.charId)).toBe('offline');
+    d.dropPut = false;
+    d.corrupt(); // hỏng lần nữa: lại lấy bản sao 0 vàng cấp 1
+    const c = await d.open();
+    expect(c.events).toContain('save.restored');
+    expect(await c.store.sync(d.charId)).toBe('pulled');
+    expect((await d.server()).character.gold).toBe(800);
+  });
+
+  it('M6: tab khác nâng dữ liệu đúng lúc đồng bộ → không PUT bản đọc bằng mã cũ', async () => {
+    const d = await played();
+    const a = await d.open();
+    await d.grant(a.svc, { gold: 11 });
+    await d.disk.setMeta('saveVersion', SAVE_VERSION + 1);
+    expect(await a.store.sync(d.charId)).toBe('newer');
+    expect(d.calls).not.toContain('PUT');
+    expect((await d.server()).character.gold).toBe(500);
+  });
+
+  it('M6: cấp ID đúng lúc tab khác nâng dữ liệu → không gửi bản đọc bằng mã cũ', async () => {
+    const d = machine();
+    const a = await d.open();
+    d.charId = (await a.svc.createCharacter({ name: 'Bơ', classId: 'guardian', gender: 'male' })).id;
+    await d.disk.setMeta('saveVersion', SAVE_VERSION + 1);
+    expect(await a.store.ensure(d.charId, 'Bơ')).toBeNull();
+    expect(d.calls).not.toContain('POST');
   });
 });

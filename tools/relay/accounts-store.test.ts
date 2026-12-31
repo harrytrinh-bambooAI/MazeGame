@@ -402,6 +402,23 @@ describe('K-844 · nhà cung cấp từ chối lệnh ghi nguyên tử: lùi v�
     } finally { warn.mockRestore(); }
   });
 
+  it('đường lùi không dựng lại tài khoản vừa bị xoá / đổi mã giữa lúc kiểm và ghi (M8)', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const { f, c, put } = await setup();
+      f.gate.denyEval = 'error';
+      const key = `mcas_acc:${c.id}`;
+      const bytes = f.kv.get('mcas_b')!.v;
+      f.gate.hold = (body) => {
+        if (body.startsWith('[["SET"') && body.includes('cham')) f.kv.delete(key);
+        return undefined;
+      };
+      expect((await put(5, 'cham', 2000)).status).toBe(404);
+      expect(f.kv.has(key)).toBe(false);
+      expect(f.kv.get('mcas_b')!.v).toBe(bytes);
+    } finally { warn.mockRestore(); }
+  });
+
   it.each(['network', 'http'] as const)('lỗi %s ở lệnh ghi: không lùi, 503 và giữ bản cũ', async (kind) => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     try {

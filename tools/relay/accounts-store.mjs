@@ -197,7 +197,10 @@ export function redisStore({ url, token, fetch, prefix = 'mcas_' }) {
         console.warn(`[accounts] kho từ chối ghi nguyên tử (${e.rejected}), lùi về kiểm-rồi-ghi`);
         const [now] = await pipeline([['GET', A(id)]]);
         if (now !== was) return false; // có máy ghi xen: lõi đọc lại và xét lại saveVersion
-        await pipeline([['SET', A(id), s], ['INCRBY', BYTES, delta]]);
+        // XX: chỉ ghi lên bản ghi còn đó (rename-id / xoá xen giữa thì không dựng lại; tạo mới đi createAccount, không qua đây).
+        const [ok] = await pipeline([['SET', A(id), s, 'XX']]);
+        if (ok !== 'OK') return false;
+        await pipeline([['INCRBY', BYTES, delta]]);
         return true;
       }
     },

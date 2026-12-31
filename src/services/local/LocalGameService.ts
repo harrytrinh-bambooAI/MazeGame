@@ -13,8 +13,12 @@ import type { CommandInput, GameService, ServiceEvent } from '../GameService';
 import { CommandProcessor } from '../processor';
 
 const BACKUP_SLOTS = 2;
-/** meta: id nhân vật đang là bản app TỰ khôi phục, chưa đối chiếu với máy chủ (PD-791). */
+/**
+ * meta `autoRestored:<id>` = lúc app TỰ khôi phục nhân vật đó (0 = đã đối chiếu xong với máy chủ, PD-791). Mỗi nhân vật một khoá
+ * nên hai lần đồng bộ song song không ghi đè dấu của nhau. Kiểu cũ (một mảng ở `autoRestored`) vẫn đọc được, coi như lúc 1.
+ */
 const AUTO_RESTORED = 'autoRestored';
+const restoredKey = (charId: string) => `${AUTO_RESTORED}:${charId}`;
 
 export class NameTakenError extends Error {
   override name = 'NameTakenError';
@@ -79,7 +83,8 @@ export class LocalGameService implements GameService {
         const data = readBundle(b.bundle);
         if (validateData(data).length) continue;
         // Ghi dấu TRƯỚC khi thay: đóng app giữa chừng thì không có bản khôi phục nào thiếu dấu.
-        await this.storage.setMeta(AUTO_RESTORED, [...new Set([...(await this.restoredIds()), ...data.characters.map((c) => c.id)])]);
+        const at = this.now();
+        for (const c of data.characters) await this.storage.setMeta(restoredKey(c.id), at);
         await this.storage.replaceAll(data);
         return true;
       } catch {
@@ -137,17 +142,18 @@ export class LocalGameService implements GameService {
     this.bus.emit('e', e);
   }
 
-  private async restoredIds() {
-    return (await this.storage.getMeta<string[]>(AUTO_RESTORED)) ?? [];
+  async autoRestoredMark(charId: string) {
+    const at = await this.storage.getMeta<number>(restoredKey(charId));
+    if (at !== undefined) return at;
+    return (await this.storage.getMeta<string[]>(AUTO_RESTORED))?.includes(charId) ? 1 : 0;
   }
 
   async isAutoRestored(charId: string) {
-    return (await this.restoredIds()).includes(charId);
+    return (await this.autoRestoredMark(charId)) > 0;
   }
 
   async clearAutoRestored(charId: string) {
-    const ids = await this.restoredIds();
-    if (ids.includes(charId)) await this.storage.setMeta(AUTO_RESTORED, ids.filter((x) => x !== charId));
+    if (await this.isAutoRestored(charId)) await this.storage.setMeta(restoredKey(charId), 0);
   }
 
   async backupNow() {
@@ -175,7 +181,7 @@ export class LocalGameService implements GameService {
     await this.backupNow(); // giữ đường lui trước khi ghi đè
     for (const c of await this.storage.listCharacters()) this.processor.close(c.id);
     await this.storage.replaceAll(data);
-    await this.storage.setMeta(AUTO_RESTORED, []); // phụ huynh cố ý nhập tệp: tệp là bản đúng (PD-791)
+    for (const c of data.characters) await this.clearAutoRestored(c.id); // phụ huynh cố ý nhập tệp: tệp là bản đúng (PD-791)
   }
 
   /** JSON (dễ đọc, sửa tay được) của một nhân vật: character + items, stacks, grants, sales, shops, mazes. */
