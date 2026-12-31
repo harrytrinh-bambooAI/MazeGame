@@ -3774,7 +3774,7 @@
    "params": {
     "tiles": 2,
     "repeat": 3,
-    "throwCount": 1,
+    "throwCount": 3,
     "damageMul": 1.2,
     "rangeTiles": 8,
     "fx": "kit_assassin_gio_40_shuriken"

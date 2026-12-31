@@ -58,7 +58,7 @@
     "moveFactor": 0.35,
     "knockback": 200,
     "hitstopMs": 50,
-    "damageMul": 1.0,
+    "damageMul": 0.7,
     "hits": 3,
     "hitGapMs": 120
   },
@@ -70,7 +70,7 @@
     "moveFactor": 0.3,
     "knockback": 300,
     "hitstopMs": 70,
-    "damageMul": 1.2,
+    "damageMul": 1.5,
     "rendEvery": 3,
     "rendRadius": 96
   },
@@ -93,7 +93,7 @@
       "projectileSpeed": 600,
       "rangeTiles": 5,
       "radius": 7,
-      "damageMul": 0.9,
+      "damageMul": 0.7,
       "fx": "arrow",
       "count": 2,
       "spreadDeg": 8,
