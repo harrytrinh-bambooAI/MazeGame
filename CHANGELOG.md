@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: sửa tiêu chí Sát Thủ cho khớp mã: Lướt Liên Hoàn dạng phi tiêu ném 1 chùm 3 viên ở cuối chuỗi lướt (tổng vẫn 3,6), không phải mỗi lần lướt 1 viên (PD-655, K-251231-637).
 - Tài liệu: tiêu chí Sát Thủ sửa theo chỉnh cân bằng: Lướt Liên Hoàn dạng phi tiêu ném 3 lần (mỗi lần lướt 1, tổng 3,6); Chẻ Đôi giữ 1 lượt (PD-653, US-096 v1.11).
 - Tài liệu: chốt chỉnh cân bằng Sát Thủ theo bản đo: dao và phi tiêu đánh nhẹ hơn (0,7), vuốt mạnh hơn (1,5), Lướt Liên Hoàn dạng phi tiêu ném 3 lần; soát TC-096-12-10 đạt (PD-653, PD-654, K-251231-630).
 - Tài liệu: Ben soát lần 3 trước phát hành 0.9.6: đạt có điều kiện, còn 1 lỗi phải sửa (Hộ vệ bị đánh trúng lần nào cũng tính là đỡ đòn nên không bị đẩy lùi và Lối khiên lên tầng liên tục); chơi một mình và chơi chung với máy 0.9.5 vẫn an toàn (K-251231-623).
