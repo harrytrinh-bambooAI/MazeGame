@@ -1,5 +1,5 @@
 # Câu chữ màn bản đồ to và Cẩm nang đi map (MAP-GUIDE-TEXT)
-Phiên bản: v1.02 · 2026-12-31 · (PO) Mia · thẻ K-251231-785 (K-251231-770, 0.9.8) · trạng thái: câu chữ đã chốt của PO (PD-719, PD-728), chưa áp vào src
+Phiên bản: v1.03 · 2026-12-31 · (PO) Mia · thẻ K-251231-795 (K-251231-770, 0.9.8) · trạng thái: câu chữ đã chốt của PO (PD-719, PD-728, PD-734..738); đang áp vào src ở `feat/map-full-098`
 
 Nguồn: `Docs/design/MAP-FULL-098.md` v1.00; dữ liệu và mã `origin/feat/duoc-si-097` b026a23b; bảng câu đang có ở `origin/feat/map-guide` (`src/domain/mapGuide.ts`).
 
@@ -33,7 +33,7 @@ Câu tra theo `enemies.json` `id` trước, rồi mới tới `behavior` / `supp
 | long_khien | Rùa Long | Mai nó dội đạn. Vòng ra sau lưng! | thêm: `shield.deflect` = mirror |
 | xa_long | Xà Long Nhật Quang | Đánh nó trước kẻo quái khác hồi máu. | giữ |
 
-Quái mới chưa có câu: dùng câu theo vai (`enemies.json` `role`).
+Quái phát hành phải có câu riêng trong bảng trên (PD-738). Chỉ để màn không trống khi thiếu câu: mượn câu của quái cùng `behavior` và `support.kind`, không có nữa thì dùng câu theo vai (`enemies.json` `role`) dưới đây.
 
 | role | Câu hiện ra |
 |---|---|
@@ -54,13 +54,15 @@ Quái mới chưa có câu: dùng câu theo vai (`enemies.json` `role`).
 
 Đòn chí tử của cả 5 boss dùng chung mục "Đòn đỏ" ở mục 3.
 
+Tên trùm trong cột quái hiện "<tên trùm> · trùm", ví dụ "Gấu Rêu · trùm" (PD-735).
+
 ## 3. Mục "Chú ý"
 Chỉ hiện mục nào map đang mở có thật. "Vật" = `kind` trong `world.level.spawns`.
 
 | Tên mục | Câu hiện ra | Trường dữ liệu | Vùng |
 |---|---|---|---|
 | Đòn đỏ | Thấy vùng đỏ là chạy ra ngay! | còn `enemies[].elite` hoặc boss, và luật `liveRules` đang bật | 1–5 |
-| Quầng sáng | Quái đang sáng thì đợi rồi đánh. | còn `enemies[].elite`, `liveRules.eliteShieldAt` | 1–5 |
+| Quầng sáng | Quái đang sáng thì đợi rồi đánh. | còn `enemies[].elite`, `liveRules.eliteShieldAt`; trùm không tính (PD-737) | 1–5 |
 | Cửa khóa | Mở bằng chìa khóa hình lá. | `world.doors` còn `Tile.Door`; vùng `forest` | 1 |
 | Cửa khóa | Mở bằng chìa khóa pha lê. | như trên; `crystal_mine` | 2 |
 | Cửa khóa | Mở bằng chìa khóa van. | như trên; `mist_swamp` | 3 |
@@ -160,7 +162,12 @@ Thử Luyện (`talentQuests.json`): bước khóa có `bossName` (Bọ Cạp Ph
 
 Hợp đồng (`quests.json`) không có truyện: giữ chữ gốc.
 
+## 8. Chia trang và nút Dừng
+- Nhiệm vụ dài hơn cả cột: trang sau lặp tên nhóm và số bước, không thêm chữ "(tiếp)" (PD-736).
+- Nếu H-55 chọn mở thẳng màn này (9A): không có câu "Đồng hồ trong mê cung đã dừng…" và "Vàng và đồ bạn nhận đều đã được lưu." (PD-734).
+
 ## Lịch sử
+- v1.03 · 2026-12-31 · quái phát hành phải có câu riêng; tên trùm; «Quầng sáng» chỉ tinh anh; lặp tên nhóm khi sang trang; 9A bỏ câu đã lưu; PD-734..738 · (PO) Mia · K-251231-795
 - v1.02 · 2026-12-31 · dòng «Bẫy gai» tách theo vùng cho khớp hình (Bẫy đá, Cột bùn, Máy dập, Vạch sáng); rà các dòng Chú ý khác không thấy lệch; PD-728 · (PO) Mia · K-251231-785
 - v1.01 · 2026-12-31 · đưa lên repo; soát 22 quái và 5 boss theo dữ liệu b026a23b (9 câu sửa hoặc thêm, câu Gấu Rêu và Rồng chỉnh chữ); thêm Đòn đỏ, mục Chú ý 5 vùng, nhóm mở cổng, tên Lời Nhắn, câu khi trống, bước dễ lộ truyện · (PO) Mia · K-251231-781
 - v1.00 · 2026-12-27 · tạo mới: 22 quái + 5 boss, bảng id · câu cũ · câu mới · (PO) Mia · K-251227-191
