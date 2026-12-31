@@ -27,6 +27,8 @@ function offlinePlugin(): Plugin {
         // Worker sinh mê cung (US-MAZE-07) chứa lại cả nội dung game (~120 kB gzip): không lưu sẵn lúc cài, tải khi vào mê cung
         // lần đầu rồi service worker tự lưu (cacheFirst). Offline chưa có worker → asyncLevel dựng đồng bộ (cùng kết quả).
         .filter((f) => !/(^|\/)mazeGen\.worker-[^/]*\.js$/.test(f))
+        // Tờ ảnh màn chào: hai cỡ, máy chỉ dùng một → không lưu sẵn lúc cài; offline.ts nhờ SW tải đúng cỡ (SPLASH-098 §7).
+        .filter((f) => !f.startsWith('assets/splash/'))
         // Giọng đọc tạo sẵn (~7 MB mp3, tools/tts-gen.mjs): không lưu sẵn lúc cài; phát lần nào thì service worker lưu lần đó (cacheFirst).
         .filter((f) => !f.startsWith('audio/voice/'))
         // Font: chỉ woff2 bộ latin + tiếng Việt (bộ chữ khác không cần cho game).

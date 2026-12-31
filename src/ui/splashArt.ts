@@ -1,15 +1,13 @@
-// Cảnh mở đầu (splash): vẽ canvas 2D bằng chính atlas của game (anh hùng, quái, boss, hiệu ứng, ô nền).
+// Cảnh mở đầu (splash): vẽ canvas 2D bằng tờ ảnh riêng `assets/splash/splash_cast` (6 nhân vật, 5 boss, hiệu ứng, ô nền;
+// tools/splash-cast.mjs). Đặc tả: Docs/design/SPLASH-098.md.
 // Không có lời thoại/cốt truyện — chỉ hình ảnh + chuyển động. Tách khỏi Phaser để hiện ngay khi vừa mở trang.
-import type { AssetManifest } from '@/assets/types';
 import { ATLAS_RES } from '@/assets/atlasRes';
 
 interface FrameData {
   frame: { x: number; y: number; w: number; h: number };
+  page: number;
+  res: number; // độ phân giải riêng của khung (rồng 2/4, nhân vật 1,5/3, hiệu ứng 1/2)
   spriteSourceSize: { x: number; y: number };
-}
-interface Atlas {
-  img: HTMLImageElement;
-  frames: Record<string, FrameData>;
 }
 interface Clip {
   key: string;
@@ -17,15 +15,36 @@ interface Clip {
   frames: string[];
   fps: number;
   loop: boolean;
-  events?: Record<string, string>;
+}
+interface Slot {
+  id: string;
+  x: number;
+  y: number;
+  k: number;
+  flip?: boolean;
+  still: [string, number];
+}
+interface Cast {
+  images: string[];
+  slots: Slot[];
+  clips: Omit<Clip, 'atlas'>[];
+  frames: Record<string, FrameData>;
 }
 
 const CYAN = '45,226,255';
 const ORANGE = '255,122,26';
 const GOLD = '255,210,63';
+const AMBER = '255,200,87';
+const VIOLET = '226,120,255';
+const LIME = '182,240,60';
+const HEROES = ['guardian_m', 'ranger_f', 'mage_m', 'assassin_m', 'alchemist_f', 'summoner_f'];
+const BOSSES = ['boss_eclipse_dragon', 'boss_mech_knight', 'boss_giant_mushroom', 'boss_moss_bear', 'boss_crystal_crab'];
 export const VW = 1280;
 export const VH = 720;
 const GROUND = 575;
+
+/** Tệp mô tả tờ ảnh đúng cỡ máy dùng (offline.ts cũng gọi để lưu sẵn đúng một cỡ). */
+export const splashCastJson = (res: '1' | '2') => `assets/splash/splash_cast${res === '2' ? '@2x' : ''}.json`;
 
 const pickRes = (): '1' | '2' => {
   const q = new URLSearchParams(location.search).get('res');
@@ -115,18 +134,21 @@ class Actor {
   t0 = 0;
   idle: Clip | null = null;
   x = 0;
-  y = GROUND;
-  flip = false;
+  y: number;
+  flip: boolean;
   alpha = 1;
   shake = 0;
-  firedEvent = -1;
+  readonly prefix: string;
+  readonly scale: number;
   constructor(
-    readonly name: string,
-    public scale: number,
+    readonly slot: Slot,
     readonly clips: Map<string, Clip>,
-    readonly prefix: string,
   ) {
-    this.idle = clips.get(`${prefix}.idle.side`) ?? null;
+    this.prefix = slot.id;
+    this.scale = slot.k;
+    this.y = slot.y;
+    this.flip = !!slot.flip;
+    this.idle = clips.get(`${slot.id}.idle.side`) ?? null;
     this.clip = this.idle;
   }
   has(n: string) {
@@ -137,7 +159,6 @@ class Actor {
     if (!c) return false;
     this.clip = c;
     this.t0 = now;
-    this.firedEvent = -1;
     return true;
   }
   frameIndex(now: number): number {
@@ -198,11 +219,11 @@ export class SplashArt {
   private ox = 0;
   private oy = 0;
   private res = pickRes();
-  private atlases = new Map<string, Atlas>();
+  private pages = new Map<string, HTMLImageElement>(); // khoá = số trang (Clip.atlas)
+  private frames: Record<string, FrameData> = {};
   private clips = new Map<string, Clip>();
   private heroes: Actor[] = [];
   private foes: Actor[] = [];
-  private boss: Actor | null = null;
   private particles: Particle[] = [];
   private shots: Shot[] = [];
   private fx: OneShot[] = [];
@@ -218,6 +239,7 @@ export class SplashArt {
   private orbBlast = -1;
   private onResize = () => this.resize();
   private ro: ResizeObserver | null = null;
+  private mo: MutationObserver | null = null;
   private rnd = mulberry32(7);
 
   constructor(
@@ -227,46 +249,47 @@ export class SplashArt {
     this.ctx = canvas.getContext('2d', { alpha: false })!;
   }
 
-  /** Tải atlas + chuẩn bị cảnh. Lỗi từng atlas không chặn cảnh (diễn viên đó bị bỏ qua). */
+  /** Tải tờ ảnh + chuẩn bị cảnh. Thiếu tệp nào (mất mạng) thì bỏ qua hình đó; tên game và nút vẫn dùng được. */
   async load(): Promise<void> {
+    let slots: Slot[] = [];
     try {
-      const m = (await (await fetch('assets/manifest.json')).json()) as AssetManifest & { clips: Clip[] };
-      for (const c of m.clips) this.clips.set(c.key, c);
-      const need = new Set([
-        'guardian_m', 'ranger_f', 'mage_m', 'creep_nam_dam', 'creep_soi_thep', 'boss_mech_knight',
-        'fx_magic', 'fx_ranged', 'tiles_gear_citadel',
-      ]);
+      const cast = (await (await fetch(splashCastJson(this.res))).json()) as Cast;
+      this.frames = cast.frames;
+      slots = cast.slots;
       await Promise.all(
-        m.atlases
-          .filter((a) => need.has(a.group ?? a.key))
-          .map(async (a) => {
-            try {
-              const json = (await (await fetch(`assets/${a.json[this.res]}`)).json()) as { frames: Record<string, FrameData> };
-              const img = new Image();
-              img.src = `assets/${a.png[this.res]}`;
-              await img.decode();
-              this.atlases.set(a.key, { img, frames: json.frames });
-            } catch (e) {
-              console.warn('Splash: thiếu atlas', a.key, e);
-            }
-          }),
+        cast.images.map(async (name, page) => {
+          try {
+            const img = new Image();
+            img.src = `assets/splash/${name}`;
+            await img.decode();
+            this.pages.set(String(page), img);
+          } catch (e) {
+            console.warn('Splash: thiếu trang ảnh', name, e);
+          }
+        }),
       );
+      for (const c of cast.clips) this.clips.set(c.key, { ...c, atlas: String(cast.frames[c.frames[0]].page) });
     } catch (e) {
       console.warn('Splash: không tải được ảnh, chỉ vẽ nền', e);
     }
-    this.floorTiles = ['floor_0', 'floor_1', 'floor_2', 'floor_3'].filter((f) => this.atlases.get('tiles_gear_citadel')?.frames[f]);
-    const mk = (prefix: string, scale: number, flip: boolean) => {
-      const a = new Actor(prefix, scale, this.clips, prefix);
-      a.flip = flip;
-      return a.idle && this.atlases.has(a.idle.atlas) ? a : null;
+    const tile = this.frames.floor_0;
+    this.floorTiles = tile && this.pages.has(String(tile.page)) ? ['floor_0', 'floor_1', 'floor_2', 'floor_3'] : [];
+    const mk = (id: string): Actor[] => {
+      const slot = slots.find((s) => s.id === id);
+      const a = slot && new Actor(slot, this.clips);
+      return a?.idle && this.pages.has(a.idle.atlas) ? [a] : [];
     };
-    const heroes = [mk('guardian_m', 2.4, false), mk('ranger_f', 2.4, false), mk('mage_m', 2.4, false)];
-    this.heroes = heroes.filter((a): a is Actor => !!a);
-    this.foes = [mk('creep_nam_dam', 2.3, true), mk('creep_soi_thep', 2.3, true)].filter((a): a is Actor => !!a);
-    this.boss = mk('boss_mech_knight', 3.0, true);
+    this.heroes = HEROES.flatMap(mk);
+    this.foes = BOSSES.flatMap(mk);
     this.resize();
     this.ro = new ResizeObserver(this.onResize);
     this.ro.observe(this.canvas);
+    // Nút "Cài app" có thể hiện muộn → tính lại việc dời khung.
+    const actions = this.canvas.parentElement?.querySelector('.splash-actions');
+    if (actions) {
+      this.mo = new MutationObserver(this.onResize);
+      this.mo.observe(actions, { childList: true });
+    }
   }
 
   private resize() {
@@ -283,7 +306,9 @@ export class SplashArt {
     this.mask.height = Math.ceil(this.H / 2);
     this.s = Math.min(this.W / VW, this.H / VH);
     this.ox = (this.W - VW * this.s) / 2;
-    this.oy = (this.H - VH * this.s) / 2;
+    // Hàng nút có từ 2 nút (Thoát / Cài app): dời cả khung lên 56 đơn vị để nút không che chân.
+    const buttons = this.canvas.parentElement?.querySelectorAll('.splash-actions button').length ?? 0;
+    this.oy = (this.H - VH * this.s) / 2 - (buttons > 1 ? 56 * this.s : 0);
     this.mazes = [
       { cv: buildMaze(70 * this.s, this.H, 11, `rgba(${CYAN},0.55)`, Math.max(1.5, 2 * this.s)), speed: 0.35, alpha: 0.5, bright: false },
       { cv: buildMaze(120 * this.s, this.H, 5, `rgba(${CYAN},0.9)`, Math.max(2, 3.5 * this.s)), speed: 1, alpha: 1, bright: true },
@@ -333,6 +358,7 @@ export class SplashArt {
   destroy() {
     this.pause();
     this.ro?.disconnect();
+    this.mo?.disconnect();
   }
 
   // ---------- kịch bản ----------
@@ -354,14 +380,14 @@ export class SplashArt {
 
   private fire(c: string, from: Actor, to: Actor, hitFx: string, rgb: string, hurt: boolean, speed = 1500) {
     const clip = this.clips.get(c);
-    if (!clip || !this.atlases.has(clip.atlas)) return;
+    if (!clip || !this.pages.has(clip.atlas)) return;
     const x = from.x + 70;
     const toX = to.x - 60 * (to.scale / 2);
     this.shots.push({
       x, y: from.y, vx: speed, clip, t0: this.elapsed, toX,
       onHit: () => {
         const hc = this.clips.get(hitFx);
-        if (hc && this.atlases.has(hc.atlas)) this.fx.push({ x: toX, y: to.y - 100 * (to.scale / 2.4), clip: hc, t0: this.elapsed, scale: 2.2, flip: false });
+        if (hc && this.pages.has(hc.atlas)) this.fx.push({ x: toX, y: to.y - 100 * (to.scale / 2.4), clip: hc, t0: this.elapsed, scale: 2.2, flip: false });
         this.spark(toX, to.y - 100 * (to.scale / 2.4), 14, rgb);
         if (hurt) to.play('hurt', this.elapsed);
         to.shake = 0.25;
@@ -369,50 +395,37 @@ export class SplashArt {
     });
   }
 
-  /** Dựng cảnh ở trạng thái cuối (cho chế độ giảm chuyển động). */
+  /** Dựng cảnh tĩnh cho chế độ giảm chuyển động: mỗi nhân vật một khung theo slot.still. */
   private settle() {
-    const hx = [220, 385, 550];
-    this.heroes.forEach((h, i) => (h.x = hx[i]));
-    const fx = [800, 925];
-    this.foes.forEach((f, i) => (f.x = fx[i]));
-    if (this.boss) this.boss.x = 1105;
-    this.foes.forEach((a) => (a.y = GROUND + 12));
-    this.heroes.forEach((a, i) => (a.y = GROUND + [4, 22, 10][i]));
+    for (const a of [...this.heroes, ...this.foes]) {
+      a.x = a.slot.x;
+      const [name, i] = a.slot.still;
+      const c = this.clips.get(`${a.prefix}.${name}.side`);
+      if (c) a.clip = { ...c, frames: [c.frames[Math.min(i, c.frames.length - 1)]], loop: true };
+    }
   }
 
   private schedule() {
     this.events = [];
-    const [guard, rang, mage] = this.heroes;
-    const hx = [220, 385, 550];
-    const runIn = (a: Actor, i: number, from: number, to: number, start: number, dur: number, run: string) => {
+    this.moves = [];
+    const by = new Map([...this.heroes, ...this.foes].map((a) => [a.prefix, a]));
+    const [guard, rang, mage, assa, alch, summ] = HEROES.map((id) => by.get(id));
+    const [dragon, mech] = BOSSES.map((id) => by.get(id));
+    const come = (a: Actor, from: number, start: number, dur: number, run: string) => {
       a.x = from;
+      this.moves.push({ a, from, to: a.slot.x, start, dur });
       this.at(start, () => a.play(run, this.elapsed));
       this.at(start + dur, () => {
-        a.x = to;
+        a.x = a.slot.x;
+        a.play('idle', this.elapsed);
       });
-      return { a, from, to, start, dur, i };
     };
-    this.moves = [];
-    this.heroes.forEach((h, i) => {
-      h.y = GROUND + [4, 22, 10][i];
-      const mv = runIn(h, i, -160 - i * 120, hx[i], 900 + i * 260, 1700, 'run');
-      this.moves.push(mv);
-      this.at(mv.start + mv.dur, () => h.play('idle', this.elapsed));
+    // Phe trái: bạn đứng gần quả cầu chạy trước. Phe phải: Rồng trước, rồi bốn boss còn lại.
+    [...this.heroes].sort((a, b) => b.slot.x - a.slot.x).forEach((h, i) => come(h, h.slot.x - 760, 900 + i * 150, 1600, 'run'));
+    this.foes.forEach((f) => {
+      const i = BOSSES.indexOf(f.prefix);
+      come(f, f.slot.x + 700, i ? 1300 + i * 150 : 1200, i ? 1700 : 2100, 'move');
     });
-    const fxs = [800, 925];
-    this.foes.forEach((f, i) => {
-      f.y = GROUND + 12;
-      const mv = runIn(f, i, 1500 + i * 120, fxs[i], 1500 + i * 220, 1900, 'move');
-      this.moves.push(mv);
-      this.at(mv.start + mv.dur, () => f.play('idle', this.elapsed));
-    });
-    if (this.boss) {
-      const b = this.boss;
-      b.y = GROUND + 8;
-      const mv = runIn(b, 9, 1650, 1105, 1300, 2300, 'move');
-      this.moves.push(mv);
-      this.at(mv.start + mv.dur, () => b.play('idle', this.elapsed));
-    }
     // Quầng sáng bùng lên lúc tên game hiện.
     this.at(700, () => {
       this.orbBlast = this.elapsed;
@@ -420,30 +433,39 @@ export class SplashArt {
       this.ring(VW / 2, 400, CYAN, 520);
       this.spark(VW / 2, 400, 46, CYAN, 520, 120);
     });
+    // Vòng 6,6 s, mỗi lúc chỉ một bạn ra đòn; Rồng đáp một lần cuối vòng, Hộ vệ giơ khiên.
+    const act = (t: number, a: Actor | undefined, clip: string) => a && this.at(t, () => a.play(clip, this.elapsed));
     const cycle = (t: number) => {
-      const L = 4800;
-      if (rang) this.at(t, () => rang.play('attack_bow', this.elapsed));
-      if (rang && this.foes[0]) this.at(t + 300, () => this.fire('fx_ranged.arrow_pierce.side', rang, this.foes[0], 'fx_ranged.hit_ranger.side', GOLD, true, 1900));
-      if (mage) this.at(t + 1200, () => mage.play('attack_scepter', this.elapsed));
-      if (mage && this.boss) this.at(t + 1650, () => this.fire('fx_magic.fire_bolt.side', mage, this.boss!, 'fx_magic.fire_burst.side', ORANGE, false, 1300));
-      if (guard) this.at(t + 2300, () => guard.play('attack_sword', this.elapsed));
-      if (guard) this.at(t + 2550, () => {
-        this.ring(guard.x + 90, guard.y, CYAN, 150);
-        this.spark(guard.x + 100, guard.y - 90, 18, CYAN, 320);
-      });
-      if (this.boss) this.at(t + 3200, () => this.boss!.play('attack', this.elapsed));
-      if (this.boss) this.at(t + 3500, () => {
-        const b = this.boss!;
-        this.ring(b.x - 150, b.y, ORANGE, 260);
-        this.spark(b.x - 150, b.y - 10, 24, ORANGE, 380);
-        this.shakeT = this.elapsed;
-        if (guard) guard.play('block', this.elapsed);
-      });
-      this.at(t + L, () => cycle(t + L));
+      act(t, rang, 'attack');
+      if (rang && mech) this.at(t + 250, () => this.fire('fx_ranged.arrow_pierce.side', rang, mech, 'fx_ranged.hit_ranger.side', GOLD, true, 1900));
+      act(t + 850, summ, 'attack');
+      if (summ) this.at(t + 1050, () => this.ring(summ.x + 95, summ.y - 190, AMBER, 190));
+      act(t + 1700, mage, 'attack');
+      if (mage && dragon) this.at(t + 1950, () => this.fire('fx_magic.fire_bolt.side', mage, dragon, 'fx_magic.fire_burst.side', ORANGE, false, 1300));
+      act(t + 2550, assa, 'attack');
+      if (assa) this.at(t + 2950, () => this.hit(assa, VIOLET));
+      act(t + 3400, alch, 'attack');
+      if (alch) this.at(t + 3650, () => this.spark(alch.x + 110, alch.y - 170, 12, LIME, 260));
+      act(t + 4250, guard, 'attack');
+      if (guard) this.at(t + 4400, () => this.hit(guard, CYAN));
+      act(t + 5300, dragon, 'attack');
+      if (dragon)
+        this.at(t + 5550, () => {
+          this.ring(dragon.x - 190, dragon.y, ORANGE, 260);
+          this.spark(dragon.x - 190, dragon.y - 10, 22, ORANGE, 380);
+          this.shakeT = this.elapsed;
+          guard?.play('block', this.elapsed);
+        });
+      this.at(t + 6600, () => cycle(t + 6600));
     };
     cycle(3700);
   }
-  private moves: { a: Actor; from: number; to: number; start: number; dur: number; i: number }[] = [];
+
+  private hit(a: Actor, rgb: string) {
+    this.ring(a.x + 80, a.y, rgb, 130);
+    this.spark(a.x + 90, a.y - 90, 12, rgb, 300);
+  }
+  private moves: { a: Actor; from: number; to: number; start: number; dur: number }[] = [];
 
   // ---------- vòng lặp ----------
   private tick = (now: number) => {
@@ -471,7 +493,7 @@ export class SplashArt {
     this.flash = Math.max(0, this.flash - dt * 3.4);
     // Tốc độ cuộn nền: nhanh lúc anh hùng chạy vào, rồi chậm dần.
     this.scroll += (14 + 520 * (1 - smooth((t - 900) / 2400)) * smooth((t - 300) / 600)) * dt;
-    for (const a of [...this.heroes, ...this.foes, this.boss]) if (a) a.shake = Math.max(0, a.shake - dt);
+    for (const a of [...this.heroes, ...this.foes]) if (a) a.shake = Math.max(0, a.shake - dt);
     for (let i = this.shots.length - 1; i >= 0; i--) {
       const s = this.shots[i];
       s.x += s.vx * dt;
@@ -500,11 +522,11 @@ export class SplashArt {
 
   // ---------- vẽ ----------
   private sprite(clip: Clip, idx: number, x: number, y: number, k: number, flip: boolean, alpha = 1) {
-    const at = this.atlases.get(clip.atlas);
-    const fd = at?.frames[clip.frames[Math.min(idx, clip.frames.length - 1)]];
-    if (!at || !fd) return;
-    const r = Number(this.res);
-    const kk = (k * this.s) / r; // atlas px → màn hình
+    const img = this.pages.get(clip.atlas);
+    const fd = this.frames[clip.frames[Math.min(idx, clip.frames.length - 1)]];
+    if (!img || !fd) return;
+    const r = fd.res;
+    const kk = (k * this.s) / r; // px tờ ảnh → màn hình
     const g = this.ctx;
     const f = fd.frame;
     const dx = (fd.spriteSourceSize.x - 64 * r) * kk;
@@ -518,9 +540,9 @@ export class SplashArt {
       g.save();
       g.translate(sx, sy);
       g.scale(-1, 1);
-      g.drawImage(at.img, f.x, f.y, f.w, f.h, dx, dy, w, h);
+      g.drawImage(img, f.x, f.y, f.w, f.h, dx, dy, w, h);
       g.restore();
-    } else g.drawImage(at.img, f.x, f.y, f.w, f.h, sx + dx, sy + dy, w, h);
+    } else g.drawImage(img, f.x, f.y, f.w, f.h, sx + dx, sy + dy, w, h);
     g.globalAlpha = 1;
   }
 
@@ -553,7 +575,9 @@ export class SplashArt {
     const intro = smooth(t / 700);
     const shk = Math.max(0, 1 - (t - this.shakeT) / 350) * 7 * s;
     g.save();
-    if (shk > 0) g.translate(Math.sin(t / 22) * shk, Math.cos(t / 17) * shk * 0.6);
+    const shx = shk > 0 ? Math.sin(t / 22) * shk : 0;
+    const shy = shk > 0 ? Math.cos(t / 17) * shk * 0.6 : 0;
+    g.translate(shx, shy);
     // nền
     const bg = g.createLinearGradient(0, 0, 0, H);
     bg.addColorStop(0, '#0b0a19');
@@ -651,12 +675,28 @@ export class SplashArt {
       g.globalCompositeOperation = 'source-over';
     }
 
+    // viền tối nằm SAU nhân vật (hai bạn ngoài rìa không bị chìm); vẽ bù độ rung để không hở mép
+    if (this.vignette) g.drawImage(this.vignette, -shx, -shy);
+    // vầng sáng sau lưng hai phe (tách bóng dáng khỏi nền tối)
+    g.globalCompositeOperation = 'lighter';
+    for (const [cx, rgb, alpha] of [[305, '70,130,255', 0.42], [1005, '255,96,40', 0.36]] as const) {
+      const px = this.ox + cx * s;
+      const py = this.oy + 470 * s;
+      const rad = 330 * s;
+      const gl = g.createRadialGradient(px, py, 0, px, py, rad);
+      gl.addColorStop(0, `rgba(${rgb},${alpha * intro})`);
+      gl.addColorStop(1, `rgba(${rgb},0)`);
+      g.fillStyle = gl;
+      g.fillRect(px - rad, py - rad, rad * 2, rad * 2);
+    }
+    g.globalCompositeOperation = 'source-over';
+
     // nhân vật theo chiều sâu (y)
-    const actors = [...this.heroes, ...this.foes, this.boss].filter((a): a is Actor => !!a && !!a.clip).sort((a, b) => a.y - b.y);
+    const actors = [...this.heroes, ...this.foes].filter((a): a is Actor => !!a && !!a.clip).sort((a, b) => a.y - b.y);
     for (const a of actors) this.drawActor(a, t);
     // quả cầu ánh sáng (sprite hiệu ứng của game) ở giữa
     const orbClip = this.clips.get('fx_magic.light_orb_big.side');
-    if (orbClip && this.atlases.has(orbClip.atlas) && orbGrow > 0) {
+    if (orbClip && this.pages.has(orbClip.atlas) && orbGrow > 0) {
       const idx = Math.floor((t / 1000) * orbClip.fps) % orbClip.frames.length;
       g.globalCompositeOperation = 'lighter';
       this.sprite(orbClip, idx, VW / 2, 395 + orbBob + 52 * 2.6, 2.6 * pulse * orbGrow, false, 0.95);
@@ -700,7 +740,6 @@ export class SplashArt {
     g.globalCompositeOperation = 'source-over';
 
     g.restore();
-    if (this.vignette) g.drawImage(this.vignette, 0, 0);
     // chớp sáng + rung nhẹ lúc boss đập
     if (this.flash > 0) {
       g.fillStyle = `rgba(255,255,255,${this.flash * 0.5})`;
@@ -716,15 +755,14 @@ export class SplashArt {
   private drawFloor(t: number) {
     const g = this.ctx;
     const s = this.s;
-    const at = this.atlases.get('tiles_gear_citadel');
+    const img = this.pages.get(String(this.frames.floor_0?.page));
     const top = this.oy + (GROUND - 18) * s;
     const grad = g.createLinearGradient(0, top, 0, this.H);
     grad.addColorStop(0, 'rgba(23,22,64,0)');
     grad.addColorStop(0.2, 'rgba(15,14,40,0.45)');
     grad.addColorStop(0.6, 'rgba(10,9,28,0.8)');
     grad.addColorStop(1, 'rgba(8,7,20,1)');
-    if (at && this.floorTiles.length) {
-      const r = Number(this.res);
+    if (img && this.floorTiles.length) {
       const tile = 64 * s * 1.25;
       const rows = Math.ceil((this.H - top) / tile) + 1;
       const off = ((this.scroll * s * 1.4) % (tile * 4) + tile * 4) % (tile * 4);
@@ -732,11 +770,10 @@ export class SplashArt {
       for (let rI = 0; rI < rows; rI++)
         for (let c = -1; c * tile - off < this.W + tile * 4; c++) {
           const idx = (((c + Math.floor(off / tile)) % 4) + 4 + rI * 3) % this.floorTiles.length;
-          const f = at.frames[this.floorTiles[idx]].frame;
+          const f = this.frames[this.floorTiles[idx]].frame;
           const x = c * tile - (off % tile) + (rI % 2 ? 0 : 0) - 0;
-          g.drawImage(at.img, f.x, f.y, f.w, f.h, x - 0, top + rI * tile, tile + 1, tile + 1);
+          g.drawImage(img, f.x, f.y, f.w, f.h, x - 0, top + rI * tile, tile + 1, tile + 1);
         }
-      void r;
       g.globalAlpha = 1;
     }
     g.fillStyle = grad;
