@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Đẹp hơn: ở tab Đồng hành, bạn pet đang chọn hiện to hơn hẳn, xoay vòng như trước (S98-23).
 - Đẹp hơn: Xưởng Rèn chưa mở giờ chỉ đường bằng hình (bản đồ → Gấu Rêu → xưởng khoá) kèm vài món sắp chế được, thay cho biểu tượng lửa trơ (S98-23).
 - Nội bộ: sửa 3 ca kiểm tự động về đổi vũ khí đổi bộ chiêu (dựng sai, game không lỗi: cả Búa, Gậy 2 tay, Súng, Nỏ, Pháo, Phi Tiêu, Móng Vuốt, Vạc Thuốc, Ống Phun đều đổi đúng bộ chiêu) (K-251231-810).
 - Sửa: trên điện thoại màn thấp, Kho chiêu của Pháp Sư khi có chiêu phụ Trấn Phái không còn bị cắt mất hàng cuối; bé thấy đủ 4 hàng chiêu mà không phải cuộn (K-251231-778).
