@@ -75,7 +75,7 @@
     "rendRadius": 96
   },
   "cauldron": {
-    "range": 86,
+    "range": 128,
     "arcDeg": 360,
     "windupMs": 333,
     "recoverMs": 340,
@@ -140,24 +140,28 @@
       "fx": "light_orb"
     },
     "flask": {
-      "windupMs": 214,
-      "recoverMs": 214,
+      "windupMs": 200,
+      "recoverMs": 200,
       "moveFactor": 0.45,
       "projectileSpeed": 400,
       "rangeTiles": 6,
       "radius": 9,
-      "damageMul": 1.0,
-      "fx": "light_orb"
+      "damageMul": 0.95,
+      "fx": "light_orb",
+      "aoeRadius": 64,
+      "aoeMul": 1
     },
     "bubbler": {
-      "windupMs": 214,
-      "recoverMs": 214,
+      "windupMs": 100,
+      "recoverMs": 200,
       "moveFactor": 0.45,
       "projectileSpeed": 400,
       "rangeTiles": 4,
       "radius": 9,
-      "damageMul": 1.0,
-      "fx": "light_orb"
+      "damageMul": 0.14,
+      "fx": "light_orb",
+      "count": 5,
+      "spreadDeg": 0.75
     },
     "scepter": {
       "windupMs": 333,

@@ -326,7 +326,7 @@ export const CombatSchema = z.object({
   /** Sát Thủ (S96-10, số tạm sao chép kiếm / búa; cơ chế 3 nhát, quét 120° do thẻ vũ khí). */
   dagger: meleeSwing,
   claw: meleeSwing,
-  /** Dược Sĩ (S97-12, số [TẠM] sao chép búa; vạc quét 360° chờ C7). */
+  /** Dược Sĩ (S97-15, bảng số mục 6): vạc nở 360° bán kính 128, 1,35 × 1 đòn, 333 + 340 ms. */
   cauldron: meleeSwing,
   enemyHurtStunMs: z.number().int(),
   enemyKnockbackMs: z.number().int(),
@@ -355,6 +355,9 @@ export const CombatSchema = z.object({
       count: z.number().int().min(1).optional(),
       spreadDeg: z.number().min(0).optional(),
       bounces: z.number().int().min(0).optional(),
+      /** 0.9.7 Bình Ném (S97-15, B8): nổ vùng khi đạn trúng / hết tầm (bán kính px, hệ số × damageMul); vắng = 0 như vũ khí cũ. */
+      aoeRadius: z.number().int().min(0).optional(),
+      aoeMul: z.number().min(0).optional(),
     }),
   ),
   shieldBlock: z.object({ frontArcDeg: z.number(), damageTaken: z.number().min(0).max(1) }),

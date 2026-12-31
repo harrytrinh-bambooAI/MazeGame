@@ -839,22 +839,34 @@ describe('US-PARTY-19 emote + Thẻ Đội qua PartyContext', () => {
     expect(on).toBeLessThanOrEqual(3);
   });
 
-  it('S97-13 D10: buff Chạy Nhanh của Dược Sĩ vào bước đoán của máy khách (cùng công thức host): có buff đi xa hơn rõ rệt, không buff y như cũ', async () => {
-    const dist = async (buff: boolean) => {
-      const r = await rig(true);
-      r.clients[0]!.predictSelf = true;
-      for (let i = 0; i < 90; i++) await r.tick();
-      const m = r.mirrors[0]!;
-      const me = m.heroes[1]!;
-      if (buff) me.addAlchBuff('0:t', 'speed', 0.3, m.time + 1e6, m.time);
-      const x0 = me.pos.x;
-      for (let f = 0; f < 6; f++) await r.tick({ clients: [{ ...idle, mx: -1 }, null] });
-      return x0 - me.pos.x;
+  /** S97-13 D10: chạy phải 100 khung rồi thả cần, buff gắn ở HOST, máy khách chỉ biết qua ảnh thật. Trả về quãng còn trượt sau khi thả. */
+  const slideAfterStop = async (oneWayMs: number, buff: boolean) => {
+    const r = await rig(true);
+    r.clients[0]!.predictSelf = true;
+    const pump = addLag(r, oneWayMs);
+    const step = async (mx: number) => {
+      await pump();
+      await r.tick({ clients: [{ ...idle, mx }, null] });
     };
-    const plain = await dist(false);
-    const fast = await dist(true);
-    expect(plain).toBeGreaterThan(0);
-    expect(fast).toBeGreaterThan(plain * 1.15);
+    if (buff) r.hostWorld.heroes[1]!.addAlchBuff('0:t', 'speed', 0.25, r.hostWorld.time + 1e6, r.hostWorld.time);
+    for (let i = 0; i < 90; i++) await step(0);
+    const me = r.mirrors[0]!.heroes[1]!;
+    const x0 = me.pos.x;
+    for (let f = 0; f < 100; f++) await step(1);
+    const stopAt = me.pos.x;
+    const lead = stopAt - r.hostWorld.heroes[1]!.pos.x;
+    for (let f = 0; f < 150; f++) await step(0);
+    expect(Math.abs(me.pos.x - r.hostWorld.heroes[1]!.pos.x)).toBeLessThan(2);
+    return { slide: Math.abs(me.pos.x - stopAt), ran: stopAt - x0, lead };
+  };
+
+  it.each([80, 220])('S97-13 D10: buff Chạy Nhanh ở HOST qua ảnh thật, RTT %i ms: máy khách đoán đúng tốc độ, không giật khi thả cần', async (rtt) => {
+    const plain = await slideAfterStop(rtt / 2, false);
+    const fast = await slideAfterStop(rtt / 2, true);
+    process.stdout.write(`\n[D10 đo] RTT ${rtt}: không buff trượt ${plain.slide.toFixed(1)} px dẫn ${plain.lead.toFixed(1)} · có buff trượt ${fast.slide.toFixed(1)} px dẫn ${fast.lead.toFixed(1)}\n`);
+    expect(fast.ran).toBeGreaterThan(plain.ran * 1.15);
+    expect(fast.slide).toBeLessThanOrEqual(plain.slide + 2);
+    expect(fast.lead).toBeGreaterThan(0);
   });
 
   it('NET-LAG-02 P1-b: đi tới tường rồi dừng với RTT 220 ms: không xuyên tường, dẫn trước host khi đang đi, dừng thì khớp host (không trôi)', async () => {

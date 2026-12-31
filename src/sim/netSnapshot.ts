@@ -7,7 +7,7 @@
 // • Dữ liệu riêng của boss và cơ chế vùng (mỗi module một kiểu) đi qua `reflect`/`assign`: duyệt các trường dữ liệu của chính đối tượng
 //   (số, chuỗi, mảng/đối tượng JSON, Set) — module mới không cần viết mã mạng.
 // Số liệu được lượng tử: vị trí px nguyên, hướng 1/100, thời gian ms 2 chữ số.
-import { BUFF_IDS } from './buffs';
+import { ALCH_BUFF_CAP, BUFF_IDS } from './buffs';
 import { Enemy, type EnemyState } from './enemy';
 import type { Vec } from './grid';
 import type { Hero, HeroState } from './hero';
@@ -222,10 +222,25 @@ function heroRec(h: Hero, time: number): Rec {
     ...(h.stealthUntil > time || h.veilUntil > time ? { st: [q2(h.stealthUntil), q2(h.veilUntil)] } : {}),
     // K-602 (TECH §8.2): hạn bóng Bóng Đánh Theo, CHỈ khi còn hạn; hết hạn gửi 0 một lần (xem build). Máy cũ bỏ qua khoá lạ.
     ...(h.shadowUntil > time ? { sdu: q2(h.shadowUntil) } : {}),
+    // S97-18 (TECH §5): buff Dược Sĩ = [hạn sát thương, hạn tốc độ, hạn giáp, % tốc độ đã kẹp trần] (§11.6 A1); CHỈ khi còn hạn, hết hạn gửi [0,0,0,0] một lần (xem build). Máy cũ bỏ qua khoá lạ.
+    ...(abOf(h, time) ? { ab: abOf(h, time) } : {}),
   };
 }
 
-function enemyRec(e: Enemy): Rec {
+const AB_KINDS = ['damage', 'speed', 'def'] as const;
+/** `ab` của bé `h` lúc `time`; undefined khi không có nguồn buff Dược Sĩ nào còn hạn (nghề cũ: luôn undefined). */
+function abOf(h: Hero, time: number): number[] | undefined {
+  if (!h.alchBuff.length) return undefined;
+  const until = [0, 0, 0];
+  for (const b of h.alchBuff) {
+    if (b.until <= time) continue;
+    const i = AB_KINDS.indexOf(b.kind);
+    if (b.until > until[i]!) until[i] = b.until;
+  }
+  return until.some((u) => u > 0) ? [q2(until[0]!), q2(until[1]!), q2(until[2]!), Math.round(h.alchAmt('speed', time) * 100)] : undefined;
+}
+
+function enemyRec(e: Enemy, time: number): Rec {
   return {
     x: qi(e.pos.x),
     y: qi(e.pos.y),
@@ -239,6 +254,8 @@ function enemyRec(e: Enemy): Rec {
     a: e.aggro,
     // S96-13: mất dấu mục tiêu (dấu "?"); CHỈ khi bật. Tắt gửi ls:false một lần (xem build).
     ...(e.lostSight ? { ls: true } : {}),
+    // S97-18 (TECH §5): độc bám quái = [lớp, hạn]; CHỈ khi poisonUntil > time, hết hạn gửi [0,0] một lần (xem build).
+    ...(e.poisonUntil > time ? { pz: [e.poisonStacks, q2(e.poisonUntil)] } : {}),
   };
 }
 
@@ -282,7 +299,7 @@ export class NetEncoder {
       this.build(false, true);
     } else if (w.tick === 0) {
       this.base = { n: w.enemies.length, e: new Map(), m: new Map(), b: new Map() };
-      for (const e of w.enemies) this.base.e.set(e.uid, JSON.stringify(enemyRec(e)));
+      for (const e of w.enemies) this.base.e.set(e.uid, JSON.stringify(enemyRec(e, w.time)));
       for (const mech of w.mechs) {
         const mm = new Map<string, string>();
         for (const [k, v] of Object.entries(reflect(mech.inst, MECH_SKIP))) mm.set(k, JSON.stringify(v));
@@ -316,6 +333,7 @@ export class NetEncoder {
       const cur = heroRec(x, w.time);
       if (!cur['st'] && L.h.get(x.seat)?.['st']) cur['st'] = [0, 0];
       if (!cur['sdu'] && L.h.get(x.seat)?.['sdu']) cur['sdu'] = 0;
+      if (!cur['ab'] && L.h.get(x.seat)?.['ab']) cur['ab'] = [0, 0, 0, 0];
       const d = full ? cur : diffRec(L.h.get(x.seat), cur);
       if (d) h[x.seat] = d;
       if (commit) L.h.set(x.seat, cur);
@@ -325,8 +343,9 @@ export class NetEncoder {
     const e: Record<string, Rec> = {};
     for (let i = 0; i < w.enemies.length; i++) {
       const en = w.enemies[i]!;
-      const cur = enemyRec(en);
+      const cur = enemyRec(en, w.time);
       if (!cur['ls'] && L.e.get(en.uid)?.['ls']) cur['ls'] = false;
+      if (!cur['pz'] && L.e.get(en.uid)?.['pz']) cur['pz'] = [0, 0];
       const prev = full ? undefined : L.e.get(en.uid);
       if (full && this.base?.e.get(en.uid) === JSON.stringify(cur)) continue; // còn nguyên như lúc dựng màn
       const d = diffRec(prev, cur);
@@ -559,7 +578,7 @@ export class NetMirror {
     readonly w: World,
     base: World = w,
   ) {
-    for (const e of base.enemies) this.baseE.set(e.uid, enemyRec(e));
+    for (const e of base.enemies) this.baseE.set(e.uid, enemyRec(e, base.time));
     for (const m of base.mechs) this.baseM.set(m.id, reflect(m.inst, MECH_SKIP));
     if (base.boss) this.baseB = reflect(base.boss, BOSS_SKIP);
   }
@@ -636,6 +655,12 @@ export class NetMirror {
       hero.stealthUntil = num(st[0]);
       hero.veilUntil = num(st[1]);
       hero.shadowUntil = num(ra['sdu']); // K-602: thiếu = không có bóng
+      // S97-18: `ab` → vòng / icon buff trên máy khách + % tốc độ cho bước đoán D10 (mức sát thương / giáp không gửi: chỉ host tính). Thiếu / rác = 0.
+      // Chỉ ghi đè khi ảnh CÓ `ab` (host cũ / chưa từng buff: giữ nguyên, bước đoán D10 vẫn dùng nguồn cục bộ).
+      if (Array.isArray(ra['ab'])) {
+        const ab = ra['ab'] as unknown[];
+        hero.alchBuff = AB_KINDS.flatMap((kind, i) => (num(ab[i]) > 0 ? [{ src: `net:${kind}`, kind, amt: kind === 'speed' ? Math.max(0, Math.min(ALCH_BUFF_CAP, num(ab[3]) / 100)) : 0, until: num(ab[i]) }] : []));
+      }
       if (Array.isArray(ra['bf'])) {
         const bf = ra['bf'] as unknown[];
         hero.buffLive = true;
@@ -682,6 +707,9 @@ export class NetMirror {
       e.transformed = ra['t'] === true;
       e.aggro = ra['a'] === true;
       e.lostSight = ra['ls'] === true;
+      const pz = arr<number>(ra['pz'], [0, 0]); // S97-18: thiếu / rác = không độc
+      e.poisonStacks = num(pz[0]);
+      e.poisonUntil = num(pz[1]);
     }
     // Pet
     for (const p of w.pets) {
@@ -838,7 +866,12 @@ export function promoteMirror(mirror: NetMirror, frame: NetFrame, seats: readonl
     if (h.state === 'cast' || h.state === 'attack' || h.state === 'hurt' || h.state === 'block') h.setState('idle', w.time);
     h.prev = { ...h.pos };
   }
-  for (const e of w.enemies) e.prev = { ...e.pos };
+  // Ảnh quái chỉ có lớp + hạn độc (không có mốc nhịp) → giữ lại thì nhịp chạy bù từ đầu ván: xoá, mất tối đa vài giây độc.
+  for (const e of w.enemies) {
+    e.prev = { ...e.pos };
+    e.poisonStacks = 0;
+    e.poisonUntil = 0;
+  }
   w.projectiles.length = 0;
   w.heroShots.length = 0;
   w.reseedRng(rngSeed);

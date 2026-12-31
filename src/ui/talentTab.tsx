@@ -6,6 +6,7 @@ import type { App } from '@/app/App';
 import { talentBuyCheck, talentT4Live } from '@/domain/character/talents';
 import type { CharacterRecord } from '@/domain/records';
 import { hintSetOf } from './laneHintModel';
+import { Icon } from './icons';
 import { LaneHint } from './laneHint';
 import { RingBook } from './talentRing';
 import { RING_LAYOUT } from './talentRingLayout';
@@ -188,7 +189,7 @@ export function BookWithTalent({ app, c, inMaze, children }: { app: App; c: Char
     <div class="tp-sub" role="tablist" aria-label="Sách">
       <button type="button" role="tab" aria-selected={!on} aria-label="Kho chiêu" data-nav data-testid="book-sub-kit" onClick={() => setSub('kit')}>📖</button>
       <button type="button" role="tab" aria-selected={on} aria-label="Trấn Phái ⭐" data-nav data-testid="book-sub-talent" onClick={() => setSub('talent')}>
-        <img src={loiIcon(v.key, 'loi')} alt="" />⭐
+        {v.key === 'alchemist' ? <Icon atlas="icons_skills" frame="tp_alchemist_loi1_1" size={28} /> : <img src={loiIcon(v.key, 'loi')} alt="" />}⭐
       </button>
     </div>
   );

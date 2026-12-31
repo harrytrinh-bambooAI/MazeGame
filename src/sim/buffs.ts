@@ -78,6 +78,8 @@ export interface PoisonSpec {
   burstMul?: number;
   burstRadius?: number;
   chainMax?: number;
+  /** Chuỗi dùng chung cho cả lần dùng chiêu (chỉ khi `chainMax` > 1); vắng = mỗi quái đủ lớp mở chuỗi riêng. */
+  chain?: PoisonChain;
   /** Hình của lần nổ (strike). */
   fx?: string;
 }

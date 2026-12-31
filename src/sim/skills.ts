@@ -29,6 +29,8 @@ const num = (s: SkillDef, k: string, d = 0) => (typeof s.params[k] === 'number' 
  * - `healPct`: đòn gây sát thương hồi % máu tối đa cho anh hùng, tối đa 1 lần/giây.
  */
 const elOf = (s: SkillDef) => (s.element ? { element: s.element } : {});
+/** `chainMax` > 1 (Dịch Bùng Phát): một chuỗi cho CẢ lần dùng (AC-097-7-10), nên `poisonMods` chỉ gọi một lần mỗi `release`. `chainMax` = 1 giữ chuỗi theo từng quái (AC-097-7-6). */
+const oneChain = (p: PoisonSpec): PoisonSpec => ((p.chainMax ?? 1) > 1 ? { ...p, chain: { left: p.chainMax!, done: new Set<number>(), spec: p } } : p);
 /**
  * S97-13 chiêu Độc của Dược Sĩ (TECH-DUOC-SI-097 §3): tham số tuỳ chọn, vắng = đường cũ y nguyên.
  * `poisonStacks` (lớp mỗi lần trúng) + `poisonMs` (mặc định 5000) + `poisonMax` (trần lớp riêng của chiêu); nổ khi đủ lớp: `burstAt` / `burstMul` / `burstRadius` / `chainMax`;
@@ -37,13 +39,13 @@ const elOf = (s: SkillDef) => (s.element ? { element: s.element } : {});
 const poisonMods = (s: SkillDef): { poison?: PoisonSpec; slow?: { ms: number; mul: number } } => ({
   ...(num(s, 'poisonStacks') > 0
     ? {
-        poison: {
+        poison: oneChain({
           stacks: num(s, 'poisonStacks'),
           ms: num(s, 'poisonMs', 5000),
           ...(num(s, 'poisonMax') > 0 ? { max: num(s, 'poisonMax') } : {}),
           ...(s.element ? { element: s.element } : {}),
           ...(num(s, 'burstAt') > 0 && num(s, 'burstRadius') > 0 ? { burstAt: num(s, 'burstAt'), burstMul: num(s, 'burstMul', 1), burstRadius: num(s, 'burstRadius'), chainMax: num(s, 'chainMax', 1), fx: String(s.params['fx'] ?? 'light') } : {}),
-        },
+        }),
       }
     : {}),
   ...(num(s, 'slowMs') > 0 ? { slow: { ms: num(s, 'slowMs'), mul: num(s, 'slowMul', 0.5) } } : {}),
@@ -91,6 +93,7 @@ registerSkill('power_shot', {
     const dir = w.aimRanged(num(s, 'rangeTiles', 7), h);
     const n = Math.max(1, Math.round(num(s, 'count', 1)));
     const spread = (num(s, 'spreadDeg', 15) * Math.PI) / 180;
+    const m = mods(s); // một lần mỗi lần dùng: các viên chung chuỗi nổ
     for (let i = 0; i < n; i++) {
       const a = (i - (n - 1) / 2) * spread;
       const c = Math.cos(a);
@@ -106,7 +109,7 @@ registerSkill('power_shot', {
         aoeRadius: num(s, 'aoeRadius', 0),
         aoeMul: num(s, 'aoeMul', 0),
         ...(num(s, 'bounces') > 0 ? { bounces: num(s, 'bounces'), bounceMul: num(s, 'bounceMul', 0.7), bounceRangeTiles: num(s, 'bounceRangeTiles', 4) } : {}), // S97-13 (Độc Truyền Nhiễm): vắng = không nảy như cũ
-        ...mods(s),
+        ...(num(s, 'poisonMiddleOnly') > 0 && i !== Math.floor((n - 1) / 2) ? (({ poison: _p, ...r }) => r)(m) : m), // S97-15 (K1): chùm Ống Phun chỉ bong bóng giữa mang độc; vắng = mọi viên như cũ
       }, h);
     }
   },
@@ -334,7 +337,7 @@ registerSkill('slow_zone', {
       if (b?.alive && !b.invulnerable && Math.hypot(b.pos.x - here.x, b.pos.y - here.y) <= r + b.radius) {
         const exposed = b.exposed;
         const cm = w.critMulFor(h.seat);
-        const got = b.takeHit(w, Math.round(dmg * cm * h.kitDmgMul), h.seat);
+        const got = b.takeHit(w, Math.round(dmg * cm * h.kitDmgMul * w.elementGearMul({ element: s.element, seat: h.seat })), h.seat);
         if (pz.poison && b.alive) w.applyPoison(b, pz.poison, h.seat); // boss: độc có sát thương, không chậm
         if (got > 0) w.skillHeal(healPct, h);
         w.emit(got > 0 || !b.alive ? { type: 'bossHit', damage: got, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: h.seat, ...(cm > 1 ? { crit: true } : {}), ...(b.backstab ? { backstab: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
@@ -342,7 +345,10 @@ registerSkill('slow_zone', {
       }
     }
     const every = num(s, 'poisonEveryMs');
-    w.slowZones.push({ x: here.x, y: here.y, r: num(s, 'radius', 96), until: w.time + ms, mul: num(s, 'slowMul', 0.5), ...(num(s, 'veil') > 0 ? { veil: true } : {}), ...(every > 0 && pz.poison ? { poison: { spec: pz.poison, seat: h.seat, every, nextAt: w.time + every } } : {}) });
+    const healEvery = num(s, 'healEveryMs'); // S97-17 Phước Hồng: vùng hồi theo nhịp; vắng = đường cũ
+    const heal = healEvery > 0 && num(s, 'healTeamPct') > 0 ? { heal: { pct: num(s, 'healTeamPct'), every: healEvery, from: w.time } } : {};
+    if (healEvery > 0 && num(s, 'healTeamPct') > 0) w.anyHealZone = true;
+    w.slowZones.push({ ...heal, x: here.x, y: here.y, r: num(s, 'radius', 96), until: w.time + ms, mul: num(s, 'slowMul', 0.5), ...(num(s, 'veil') > 0 ? { veil: true } : {}), ...(num(s, 'follow') > 0 ? { follow: h.seat } : {}), ...(every > 0 && pz.poison ? { poison: { spec: pz.poison, seat: h.seat, every, nextAt: w.time + every } } : {}) });
     if (every > 0 && pz.poison) w.anyPoison = true; // vòng nhịp độc chạy để thêm lớp theo chu kỳ
     w.emit({ type: 'zoneOn', x: here.x, y: here.y, radius: num(s, 'radius', 96), ms, fx: String(s.params['fx'] ?? 'ice') });
   },
@@ -356,8 +362,9 @@ registerSkill('rain', {
     const c = { x: h.pos.x + dir.x * d, y: h.pos.y + dir.y * d };
     const center = w.grid.isSolid(Grid.tileOf(c.x), Grid.tileOf(c.y)) ? { ...h.pos } : c;
     const waves = num(s, 'waves', 3);
+    const m = mods(s);
     for (let i = 0; i < waves; i++) {
-      w.strikes.push({ at: w.time + 200 + i * num(s, 'intervalMs', 400), x: center.x, y: center.y, r: num(s, 'radius', 100), dmg: Math.round(h.atk * num(s, 'damageMul', 2)), fx: String(s.params['fx'] ?? 'light'), seat: h.seat, ...(num(s, 'pull') > 0 ? { pull: num(s, 'pull') } : {}), ...mods(s) });
+      w.strikes.push({ at: w.time + 200 + i * num(s, 'intervalMs', 400), x: center.x, y: center.y, r: num(s, 'radius', 100), dmg: Math.round(h.atk * num(s, 'damageMul', 2)), fx: String(s.params['fx'] ?? 'light'), seat: h.seat, ...(num(s, 'pull') > 0 ? { pull: num(s, 'pull') } : {}), ...m });
     }
     w.emit({ type: 'zoneOn', x: center.x, y: center.y, radius: num(s, 'radius', 100), ms: 200 + waves * num(s, 'intervalMs', 400), fx: 'telegraph' });
   },
@@ -415,6 +422,11 @@ registerSkill('potion', {
         const d = dist(o);
         return o !== h && live(o) && d <= range && (d === 0 || ((o.pos.x - h.pos.x) * h.facing.x + (o.pos.y - h.pos.y) * h.facing.y) / d >= cos);
       });
+    } else if (pick === 'zone') {
+      // S97-15 (Mưa Thuốc Thần a, c): vùng bán kính `radius` đặt trước mặt `aheadTiles`; mọi bé trong vùng (gồm mình) nhận. Vắng pick này = đường cũ.
+      const at = ahead(w, h, num(s, 'aheadTiles', 2) * TILE);
+      const r = num(s, 'radius', 192);
+      to = w.heroes.filter((o) => live(o) && Math.hypot(o.pos.x - at.x, o.pos.y - at.y) <= r);
     } else {
       const range = num(s, 'rangeTiles', 7) * TILE;
       let best: Hero | null = null;
@@ -430,9 +442,18 @@ registerSkill('potion', {
     }
     const until = w.time + num(s, 'buffMs', 6000);
     const src = `${h.seat}:${s.id}`;
+    // S97-15 Phước Vô Tận (PD-669, B10): `perAlly` có → mức = buff × số bé trong vòng (gồm mình, không pet, trần `maxAllies`) chốt lúc ném; vòng `blessRadius` quanh bé được chọn (self_zone: chính vùng). Vắng = như cũ.
+    let mul = 1;
+    if (num(s, 'perAlly') > 0) {
+      const ctr = pick === 'self_zone' ? h : to[0];
+      if (!ctr) return;
+      const ring = num(s, 'blessRadius') > 0 ? w.heroes.filter((o) => live(o) && Math.hypot(o.pos.x - ctr.pos.x, o.pos.y - ctr.pos.y) <= num(s, 'blessRadius')) : to;
+      mul = Math.min(ring.length, num(s, 'maxAllies', 5));
+      to = ring;
+    }
     for (const o of to) {
       for (const [kind, key] of [['damage', 'buffDamage'], ['speed', 'buffSpeed'], ['def', 'buffDef']] as const) {
-        const amt = num(s, key);
+        const amt = num(s, key) * mul;
         if (amt > 0) o.addAlchBuff(src, kind, amt, until, w.time);
       }
     }

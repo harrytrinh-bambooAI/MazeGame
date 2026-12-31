@@ -112,4 +112,20 @@ describe('K-619 elementDamage (PD-652)', () => {
     expect(bossDmg(via, true, 0.08, 'set')).toBe(bossDmg(via, true, 0, 'set'));
     expect(bossDmg(via, true, 0.08, undefined)).toBe(bossDmg(via, true, 0, undefined));
   });
+
+  // S97-14 (AC-097-8-5 / 8-7, PD-670): thưởng 6 món Pháp Chế Bong Bóng = +8 % chiêu Độc dược (`doc`), áp cả boss; Y dược không có hệ nhận thưởng.
+  it('S97-14 Độc dược: elementDamage +8 % lên quái, elements tắt / Y dược / không hệ → 0', () => {
+    const base = dmg(true, 0, 'doc');
+    expect(dmg(true, 0.08, 'doc')).toBe(Math.round(base * 1.08));
+    expect(dmg(false, 0.08, 'doc')).toBe(dmg(false, 0, 'doc'));
+    expect(dmg(true, 0.08, 'yduoc')).toBe(dmg(true, 0, 'yduoc'));
+    expect(dmg(true, 0.08, undefined)).toBe(dmg(true, 0, undefined));
+  });
+  it.each(['strike', 'shot'] as const)('S97-14 Độc dược lên boss qua %s: ×1,08 như quái thường; tắt elements / Y dược → ×1', (via) => {
+    const base = bossDmg(via, true, 0, 'doc');
+    expect(base).toBeGreaterThan(0);
+    expect(bossDmg(via, true, 0.08, 'doc') / base).toBeCloseTo(1.08, 2);
+    expect(bossDmg(via, false, 0.08, 'doc')).toBe(bossDmg(via, false, 0, 'doc'));
+    expect(bossDmg(via, true, 0.08, 'yduoc')).toBe(bossDmg(via, true, 0, 'yduoc'));
+  });
 });

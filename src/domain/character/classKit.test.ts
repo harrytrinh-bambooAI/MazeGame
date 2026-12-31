@@ -11,7 +11,7 @@ const none = new Map();
 
 describe('classKit: bảng nghề + 35 chiêu mốc', () => {
   it('35 chiêu (Kem 15 / Bơ 10 / Sữa 10), 20 chiêu mới kitOnly, 15 giữ có `from` trỏ chiêu có thật; id không trùng skills.json', () => {
-    const all = content.classKit.skills.filter((s) => s.classId !== 'assassin'); // AC-096-8-16: 35 chiêu 3 nghề cũ y như 0.9.5
+    const all = content.classKit.skills.filter((s) => s.classId !== 'assassin' && s.classId !== 'alchemist'); // AC-096-8-16 (+ Dược Sĩ S97-15: 10 chiêu riêng): 35 chiêu 3 nghề cũ y như 0.9.5
     expect(all).toHaveLength(35);
     expect(kitSkillsOf(content, 'mage')).toHaveLength(15);
     expect(kitSkillsOf(content, 'ranger')).toHaveLength(10);

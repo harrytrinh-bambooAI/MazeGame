@@ -99,6 +99,9 @@ export class Hero {
   /** K-590 nút vũ khí Sát Thủ: tốc đạn đánh thường +`projSpeed`, nảy thêm `bounceAdd` (chỉ phi tiêu có nảy). Nghề cũ: 0. */
   projSpeed = 0;
   bounceAdd = 0;
+  /** Dược Sĩ · Ống Dài: đòn thường thêm bong bóng / tầm × (1 + `shotRange`). Nghề khác: 0. */
+  shotAdd = 0;
+  shotRange = 0;
   /** Hồi máu: tỉ lệ HP tối đa mỗi giây; phần lẻ cộng dồn tới khi đủ 1 máu. */
   hpRegenPct = 0;
   hpRegenAcc = 0;
@@ -206,6 +209,8 @@ export class Hero {
     this.backstabMul = k.backstabMul ?? 0;
     this.projSpeed = k.projSpeed ?? 0;
     this.bounceAdd = k.bounceAdd ?? 0;
+    this.shotAdd = k.shotAdd ?? 0;
+    this.shotRange = k.shotRange ?? 0;
     this.kitAtkSpeed = k.atkSpeed ?? 1;
     this.kitProjSpeed = k.projSpeedMul ?? 1;
     this.kitDmgMul = k.dmgMul ?? 1;

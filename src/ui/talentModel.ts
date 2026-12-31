@@ -160,6 +160,15 @@ const ASSASSIN_WEAPON: Record<string, { frame: string; name: string }> = {
   claw: { frame: 'atk_shadow_claw', name: 'Móng Vuốt Bóng' },
 };
 
+/** Dược Sĩ: 3 loại vũ khí riêng (flask / cauldron / bubbler), khung hình và tên gọi trên cây. */
+const ALCHEMIST_WEAPON: Record<string, { frame: string; name: string }> = {
+  flask: { frame: 'atk_potion_flask', name: 'Bình Ném' },
+  cauldron: { frame: 'atk_cauldron', name: 'Vạc Thuốc' },
+  bubbler: { frame: 'atk_bubble_blaster', name: 'Ống Phun' },
+};
+/** Nghề có khung icon riêng cho từng nút (`tp_<nghề>_<nút>`) và bảng vũ khí trên cây. */
+const RING_ART: Partial<Record<ClassId, typeof ASSASSIN_WEAPON>> = { assassin: ASSASSIN_WEAPON, alchemist: ALCHEMIST_WEAPON };
+
 const GAIN = [{ level: 10, n: 2 }, { level: 20, n: 3 }, { level: 30, n: 3 }, { level: 40, n: 4 }];
 
 /** Cờ TALENT_LIVE tắt / nghề không có cây vòng tròn (`dir`) → null (dùng giao diện cũ hoặc ẩn tab). */
@@ -197,9 +206,10 @@ export function ringModel(content: Content, c: { classId: ClassId; level: number
       };
       if (b.weapon) node.weapon = b.weapon;
       if (b.laneId) node.laneId = b.laneId;
-      if (c.classId === 'assassin') {
-        const w = b.dir === 'V' && b.weapon ? ASSASSIN_WEAPON[b.weapon] : undefined;
-        node.frame = w ? w.frame : `tp_assassin_${n.id.replace('.', '_')}`;
+      const art = RING_ART[c.classId];
+      if (art) {
+        const w = b.dir === 'V' && b.weapon ? art[b.weapon] : undefined;
+        node.frame = w ? w.frame : `tp_${c.classId}_${n.id.replace('.', '_')}`;
         if (w) node.weaponName = w.name;
       }
       const req = n.requires.find((r) => !r.endsWith('.t0'));

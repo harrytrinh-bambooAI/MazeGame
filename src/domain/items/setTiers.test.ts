@@ -130,7 +130,7 @@ describe('SET-TIER-COLOR v1.02 · không chỉ số nào lùi so với luật c�
     for (const [k, v] of Object.entries(b.extras)) m[`extra:${k}`] = v;
     return m;
   };
-  it('9 bộ × 4 nấc × mọi số món 2..12: mọi chỉ số bật cờ ≥ tắt cờ (hơn cũ đúng phần mốc mới + thưởng nấc)', () => {
+  it('11 bộ × 4 nấc × mọi số món 2..12: mọi chỉ số bật cờ ≥ tắt cờ (hơn cũ đúng phần mốc mới + thưởng nấc)', () => {
     let cells = 0;
     for (const set of content.sets.values()) {
       for (const tier of TIERS) {
@@ -148,6 +148,6 @@ describe('SET-TIER-COLOR v1.02 · không chỉ số nào lùi so với luật c�
         }
       }
     }
-    expect(cells).toBe(8 * 4 * 11 + 4 * 10); // 8 bộ 12 ô + Bóng Đêm Sao 11 ô (n = 2..11)
+    expect(cells).toBe(8 * 4 * 11 + 3 * 4 * 10); // 8 bộ 12 ô + Bóng Đêm Sao và 2 bộ Dược Sĩ 11 ô (n = 2..11)
   });
 });

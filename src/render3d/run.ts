@@ -17,6 +17,7 @@ import type { SimEvent } from '@/sim/types';
 import { STEP_MS, World, type WorldSnapshot } from '@/sim/world';
 import { BossView3, EnemyView3, HeroView3, PetView3 } from './actors';
 import { FollowCamera } from './camera';
+import { domIcon } from '@/game/input/TouchControls';
 import { FxView } from './fx';
 import { Hud3 } from './hud';
 import { KeyInput, makeTouch } from './input';
@@ -333,7 +334,7 @@ export class Render3dRun {
         fx.line(ev.fromX, ev.fromY, ev.toX, ev.toY, PAL.orangeHot, 0.18, 220);
         break;
       case 'enemyStunned':
-        fx.number(ev.x, ev.y, '★', '#FFD23F');
+        fx.number(ev.x, ev.y, domIcon('icons_skills', 'mark_stun', 30), '#FFD23F'); // K-643: khung atlas thay glyph chữ
         break;
       case 'heroHeal':
         fx.number(ev.x, ev.y, `+${ev.amount}`, '#9BFF3C');
