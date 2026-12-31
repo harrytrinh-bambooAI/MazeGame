@@ -96,4 +96,10 @@ describe('K-753 Khiên bong bóng trong sim', () => {
     w.hero.state = 'down';
     expect(w.useShield(w.hero)).toBe(false);
   });
+
+  it('chỉ hỏi (`check`) → true nhưng không đặt khiên', () => {
+    const w = mk();
+    expect(w.useShield(w.hero, true)).toBe(true);
+    expect(w.hero.gearShield).toBe(0);
+  });
 });

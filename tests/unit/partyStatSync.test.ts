@@ -8,6 +8,7 @@ import { craftItemSpec, makeItemRecord } from '@/domain/items/items';
 import type { CharacterRecord, ItemRecord } from '@/domain/records';
 import { FakeNetwork } from '@/net/fake';
 import { LanSession } from '@/net/session';
+import { App } from '@/app/App';
 import { parseAsciiLevel } from '@/sim/level';
 import type { HeroInput } from '@/sim/types';
 import { World } from '@/sim/world';
@@ -65,7 +66,7 @@ function crossbow(p: Player) {
   p.items.set(id, { ...p.items.get(id)!, templateId: tpl.id });
 }
 
-async function rig(rtt = 0) {
+async function rig(rtt = 0, creepLive = false) {
   const net = new FakeNetwork();
   const now = { t: 1000 };
   const clock = { now: () => now.t };
@@ -83,7 +84,7 @@ async function rig(rtt = 0) {
   expect(sessions[0]!.start(start)).toBe(true);
   await flush();
   const infos = sessions.map((s) => partyInfoFromSession(s)!);
-  const hostWorld = new World(level(), content, { seed: start.seed, party: sums.map(seatFromSummary), classKit: CLASS_KIT_LIVE });
+  const hostWorld = new World(level(), content, { seed: start.seed, party: sums.map(seatFromSummary), classKit: CLASS_KIT_LIVE, creepLive });
   const host = new HostLink(sessions[0]!, infos[0]!, [...sums], clock);
   host.attach(hostWorld);
   const mirror = new World(level(), content, { seed: start.seed, party: start.seats.map(seatFromBase), classKit: CLASS_KIT_LIVE });
@@ -128,7 +129,7 @@ async function rig(rtt = 0) {
     return s as unknown as { onLevelUp(): void; refreshStats(): void };
   };
   await tick(0, 90);
-  return { players, host, hostWorld, mirror, client, tick, scene, sessions };
+  return { net, players, host, hostWorld, mirror, client, tick, scene, sessions };
 }
 
 const stats = (w: World, i: number) => {
@@ -337,5 +338,192 @@ describe('K-756: đổi chủ phòng giữa ván giữ chỉ số mới nhất',
     r.scene(2).refreshStats();
     await r.tick(12);
     expect.soft(nw.heroes[2]!.hp, 'đổi đồ').toBeLessThan(nw.heroes[2]!.maxHp * 0.6);
+  });
+});
+
+// ------------------------------------------------------------------ K-774 (F2): món chỉ trừ khi chủ phòng xác nhận đã áp
+type Item = 'wind_boots' | 'bubble_shield';
+const ITEMS: Item[] = ['wind_boots', 'bubble_shield'];
+/** Bé ở máy `i` bấm Dùng: đúng đường App.useInMaze + MazeScene.probeUse; trả số lần trừ món. */
+async function press(r: Awaited<ReturnType<typeof migRig>>, i: number, id: Item, times = 1) {
+  const scene = r.scene(i) as unknown as { probeUse(t: 'speed' | 'shield'): boolean; applyConsumable(u: unknown): void };
+  Object.assign(scene, { fx: { burst: () => {} } });
+  const effect = content.consumables.get(id)!.effect;
+  const cmd = vi.fn(async () => ({ effect, left: 0 }));
+  const app = { content, cmd, toast: () => {}, useProbe: (t: 'speed' | 'shield') => scene.probeUse(t), bus: { emit: (_: string, u: unknown) => scene.applyConsumable(u) } };
+  Object.assign((scene as unknown as { app: object }).app, { toast: () => {} });
+  let done = 0;
+  const all = Array.from({ length: times }, () => App.prototype.useInMaze.call(app as unknown as App, id).then(() => void done++));
+  for (let k = 0; k < 40 && done < times; k++) {
+    await r.tick(3);
+    await vi.advanceTimersByTimeAsync(100);
+  }
+  await Promise.all(all);
+  await r.tick(12);
+  return cmd.mock.calls.length;
+}
+
+/** Phòng đã bật vật phẩm (cảnh thật bật buffDrops ở mọi màn) → khách thấy `wb`. */
+async function itemRig() {
+  const r = await migRig();
+  r.worlds[0]!.heroes.forEach((h) => (h.buffLive = true));
+  await r.tick(12);
+  return r;
+}
+/** Máy chủ 0.9.6: bỏ tin `m: 2`, `m: 3`, ảnh không có `wb`. */
+function asOld(w: World) {
+  w.useBoots = () => false;
+  w.useShield = () => false;
+  w.heroes.forEach((h) => (h.buffLive = false));
+}
+const has = (w: World, id: Item) => (id === 'wind_boots' ? (w.heroes[2]!.boots?.until ?? 0) > w.time : w.heroes[2]!.gearShieldUntil - w.time > 10_000);
+
+describe('K-774: khách dùng món, chỉ trừ khi chủ phòng đã áp', () => {
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+
+  it.each(ITEMS)('%s: chủ phòng cùng bản áp → trừ đúng 1', async (id) => {
+    const r = await itemRig();
+    expect(await press(r, 2, id)).toBe(1);
+    expect(has(r.worlds[0]!, id)).toBe(true);
+  });
+
+  it.each(ITEMS)('%s: chủ 0.9.7 rời, máy 0.9.6 lên thay → không mất món', async (id) => {
+    const r = await itemRig();
+    const nw = await r.migrate();
+    asOld(nw);
+    await r.tick(30);
+    expect(r.worlds[2]!.heroes[2]!.boots, 'khách còn giữ `wb` của chủ cũ').not.toBeNull();
+    expect(await press(r, 2, id)).toBe(0);
+  });
+
+  it.each(ITEMS)('%s: ngã ở máy chủ trước khi tin tới → không mất món', async (id) => {
+    const r = await itemRig();
+    r.worlds[0]!.heroes[2]!.state = 'down';
+    r.worlds[0]!.heroes[2]!.downedUntil = 1e12;
+    r.worlds[2]!.useBoots = () => true; // khách chưa thấy mình ngã
+    r.worlds[2]!.useShield = () => true;
+    expect(await press(r, 2, id)).toBe(0);
+  });
+
+  it('bấm hai lần liền khi đang chờ → chỉ trừ 1', async () => {
+    const r = await itemRig();
+    expect(await press(r, 2, 'wind_boots', 2)).toBe(1);
+  });
+
+  it('khiên bộ đồ / khiên nhặt trên map bật lúc đang chờ không tính là chủ phòng đã áp món', async () => {
+    for (const source of ['gear', 'map'] as const) {
+      const r = await itemRig();
+      const w = r.worlds[0]!;
+      w.useShield = () => {
+        const h = w.heroes[2]!;
+        if (source === 'map') w.applyBuff(h, 'shield');
+        else Object.assign(h, { gearShield: 10, gearShieldUntil: w.time + content.combat.gear.shieldMs });
+        return false;
+      };
+      expect(await press(r, 2, 'bubble_shield'), source).toBe(0);
+    }
+  });
+});
+
+// ------------------------------------------------------------------ K-774 (F4): bé mới nhận lại đúng số ghế
+describe('K-774: bé mới vào trùng số ghế của bé đã rời hẳn', () => {
+  beforeEach(() => void vi.useFakeTimers({ toFake: ['setInterval', 'setTimeout'] }));
+  afterEach(() => void vi.useRealTimers());
+
+  it('tóm tắt của bé mới không đè lên chỗ của bé đã rời', async () => {
+    const r = await rig();
+    const code = r.sessions[0]!.room.code!;
+    const ls = r.sessions[1]!.room.me;
+    r.sessions[1]!.leave();
+    await flush();
+    await r.tick(0, 6);
+    expect(r.hostWorld.heroes[1]!.removed).toBe(true);
+    const before = { p: { ...r.host.info.profiles[1]! }, s: stats(r.hostWorld, 1) };
+    const p = player('guardian');
+    const s = new LanSession({ url: 'ws://x/lan', WebSocketCtor: r.net.WebSocketCtor, hero: { cls: 'guardian', g: 'm', n: 'Moi', lv: 30 }, summary: buildSummary(content, p.char, p.items), pingMs: 1000, graceMs: 20_000 });
+    s.join(code);
+    await flush();
+    await r.tick(0, 6);
+    expect(s.room.me, 'bé mới nhận lại đúng số ghế').toBe(ls);
+    expect(r.host.info.profiles[1]).toEqual(before.p);
+    expect(stats(r.hostWorld, 1)).toEqual(before.s);
+  });
+});
+
+// ------------------------------------------------------------------ K-774 (F3): đổi tóm tắt giữa ván vẫn chịu trần khiên bộ đồ như lúc vào phòng
+describe('K-774: trần khiên bộ đồ khi áp tóm tắt giữa ván', () => {
+  beforeEach(() => void vi.useFakeTimers({ toFake: ['setInterval', 'setTimeout'] }));
+  afterEach(() => void vi.useRealTimers());
+
+  it('khiên 50% trong tóm tắt mới bị kẹp còn gearShieldMax', async () => {
+    const r = await rig(0, true); // cảnh thật bật creepLive: trần chỉ áp ở màn có quái theo cấp
+    expect(r.hostWorld.creep).not.toBeNull();
+    const me = r.sessions[1]!.room.members.find((m) => m.seat === r.sessions[1]!.room.me)!;
+    const sum = buildSummary(content, r.players[1]!.char, r.players[1]!.items);
+    r.sessions[1]!.setHero(me.hero!, { ...sum, gear: { ...sum.gear, specials: [{ id: 'periodic_shield', value: 0.5, cooldownMs: 8000 }] } });
+    await r.tick(0, 12);
+    expect(r.hostWorld.heroes[1]!.gearShieldPct).toBe(content.combat.liveRules.gearShieldMax);
+  });
+});
+
+// ------------------------------------------------------------------ K-774 (F6): luật đúng trong mã nhưng trước đây chưa có test giữ
+describe('K-774: chỉ số giữa ván (các đột biến từng lọt)', () => {
+  beforeEach(() => void vi.useFakeTimers({ toFake: ['setInterval', 'setTimeout'] }));
+  afterEach(() => void vi.useRealTimers());
+
+  it('đang ngã rồi lên cấp: chỉ số đổi nhưng vẫn ngã, không được hồi máu', async () => {
+    const r = await rig();
+    const h = r.hostWorld.heroes[1]!;
+    Object.assign(h, { state: 'down', hp: 0, downedUntil: 1e12 });
+    const maxHp = h.maxHp;
+    r.players[1]!.char.level = 20;
+    r.scene(1).onLevelUp();
+    await r.tick(0, 30);
+    expect(h.maxHp).toBeGreaterThan(maxHp);
+    expect([h.state, h.hp]).toEqual(['down', 0]);
+  });
+
+  it('lên cấp rồi đổi đồ: lần đổi đồ không hồi đầy máu lần nữa', async () => {
+    const r = await rig();
+    r.players[1]!.char.level = 20;
+    r.scene(1).onLevelUp();
+    await r.tick(0, 30);
+    const h = r.hostWorld.heroes[1]!;
+    h.hp = Math.round(h.maxHp * 0.5);
+    speedBoots(r.players[1]!);
+    r.scene(1).refreshStats();
+    await r.tick(0, 30);
+    expect(h.hp).toBeLessThan(h.maxHp * 0.6);
+  });
+
+  it('đổi đồ: chỉ số phụ và chí mạng / hồi máu của nghề tới được chủ phòng', async () => {
+    const r = await rig();
+    const me = r.sessions[1]!.room.members.find((m) => m.seat === r.sessions[1]!.room.me)!;
+    const sum = buildSummary(content, r.players[1]!.char, r.players[1]!.items);
+    r.sessions[1]!.setHero(me.hero!, { ...sum, gear: { ...sum.gear, manaRegen: sum.gear.manaRegen + 1 }, kit: { ...sum.kit!, critRate: 0.17, hpRegenPct: 0.01 } });
+    const h = r.hostWorld.heroes[1]!;
+    const regen = h.manaRegen;
+    await r.tick(0, 12);
+    expect(h.manaRegen).toBeCloseTo(regen + 1, 6);
+    expect([h.critRate, h.hpRegenPct]).toEqual([0.17, 0.01]);
+  });
+
+  it('đổi chủ phòng: máu / mana đang cao hơn trần mới thì kẹp xuống', async () => {
+    const r = await migRig();
+    Object.assign(r.worlds[0]!.heroes[2]!, { maxHp: 99999, hp: 99999, maxMana: 9999, mana: 9999 });
+    await r.tick(12);
+    expect(r.worlds[2]!.heroes[2]!.hp, 'khách đã thấy số cao').toBe(99999);
+    const h = (await r.migrate()).heroes[2]!;
+    expect(h.maxHp).toBeLessThan(99999);
+    expect([h.hp <= h.maxHp, h.mana <= h.maxMana]).toEqual([true, true]);
+  });
+
+  it('khách chưa thấy `wb` của chủ phòng: từ chối ngay, không gửi tin, không trừ món', async () => {
+    const r = await migRig(); // chưa bật buffDrops → ảnh không có `wb`
+    const send = vi.spyOn(r.sessions[2]!, 'sendApp');
+    const scene = r.scene(2) as unknown as { probeUse(t: 'speed' | 'shield'): unknown };
+    expect([scene.probeUse('speed'), scene.probeUse('shield')]).toEqual([false, false]);
+    expect(send).not.toHaveBeenCalled();
   });
 });

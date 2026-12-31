@@ -74,4 +74,10 @@ describe('K-746 Giày Gió trong sim', () => {
     w.hero.state = 'down';
     expect(w.useBoots(w.hero, 'guardian')).toBe(false);
   });
+
+  it('chỉ hỏi (`check`) → true nhưng không áp giày', () => {
+    const w = mk();
+    expect(w.useBoots(w.hero, 'guardian', true)).toBe(true);
+    expect(w.hero.boots).toBeNull();
+  });
 });

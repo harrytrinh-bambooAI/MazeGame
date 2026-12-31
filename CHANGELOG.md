@@ -3,6 +3,12 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ: sửa 3 ca kiểm tự động về đổi vũ khí đổi bộ chiêu (dựng sai, game không lỗi: cả Búa, Gậy 2 tay, Súng, Nỏ, Pháo, Phi Tiêu, Móng Vuốt, Vạc Thuốc, Ống Phun đều đổi đúng bộ chiêu) (K-251231-810).
+- Sửa: trên điện thoại màn thấp, Kho chiêu của Pháp Sư khi có chiêu phụ Trấn Phái không còn bị cắt mất hàng cuối; bé thấy đủ 4 hàng chiêu mà không phải cuộn (K-251231-778).
+- Nội bộ: thêm kiểm tự động cho chỉ số giữa ván chơi chung và món Giày Gió / Khiên bong bóng (K-251231-774).
+- Sửa (chơi chung qua mạng): đổi đồ giữa màn, khiên bộ đồ vẫn giữ mức trần như lúc vào phòng (K-251231-774).
+- Sửa (chơi chung qua mạng): bé mới vào phòng trùng số ghế của bé đã rời không còn làm Thẻ Đội hiện sai bé (K-251231-774).
+- Sửa (chơi chung qua mạng): bé không phải chủ phòng dùng Giày Gió / Khiên bong bóng thì món chỉ bị trừ khi chủ phòng đã cho tác dụng; phòng đổi sang chủ phòng bản cũ không còn mất món (K-251231-774).
 - Sửa lỗi nhẹ máy: vật bổ trợ đã nhặt không còn chuyển động ngầm sau khi biến mất, chơi lâu trong một màn không bị dồn (K-251231-766).
 - Sửa lỗi: hiệu ứng của cỗ máy và của vài chiêu (quầng sáng, vòng phép) giờ tự tắt khi hết đòn hoặc hết vùng, không còn chồng đống trên màn suốt ván (nhẹ máy, đỡ che hình) (K-251231-751).
 - Đổi câu mô tả chiêu ném bình sức mạnh của Dược Sĩ: «một mình thì dùng cho mình» thay cho «tự uống» (PD-705, K-251231-753).
