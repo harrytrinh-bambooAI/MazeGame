@@ -16,6 +16,16 @@ export type ServiceEvent =
 /** Lệnh gửi từ giao diện: requestId do client sinh (newRequestId) để gửi lại an toàn. */
 export type CommandInput = BaseCommand & Record<string, unknown>;
 
+/**
+ * `at`: lúc khôi phục (phân biệt từng lần). `from`: updatedAt của nhân vật trong bản sao lúc khôi phục (PD-795).
+ * `broken`: không bản sao nào dùng được, dữ liệu trên máy không qua kiểm nên không bao giờ được gửi đi (PD-797).
+ */
+export interface RestoreMark {
+  at: number;
+  from?: number;
+  broken?: boolean;
+}
+
 export interface GameService {
   /** Dữ liệu trên máy mới hơn app: không lưu xuống máy, không đồng bộ (PD-761). */
   readonly newerData?: boolean;
@@ -44,7 +54,7 @@ export interface GameService {
   checkCharacter(text: string): Promise<{ id: string; name: string; replaces: boolean }>;
   /** Nhập JSON nhân vật: cùng id → thay, id mới → thêm. */
   importCharacter(text: string): Promise<{ id: string; name: string }>;
-  /** >0: lúc app tự khôi phục nhân vật này từ sao lưu (PD-791), còn tới khi đồng bộ xong hoặc nhập tệp; 0: không. */
-  autoRestoredMark(charId: string): Promise<number>;
+  /** Dấu «app tự khôi phục» (PD-791), còn tới khi đồng bộ xong hoặc nhập tệp; undefined: không. */
+  autoRestored(charId: string): Promise<RestoreMark | undefined>;
   clearAutoRestored(charId: string): Promise<void>;
 }

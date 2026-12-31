@@ -9,13 +9,13 @@ import { FreezableStorage } from './freezableStorage';
 import { makeBundle, migrateData, readBundle, SaveFormatError, validateData } from '@/storage/saveBundle';
 import type { SaveData, StorageAdapter } from '@/storage/types';
 import { makeCharacterBundle, mergeCharacterInto, readCharacterBundle } from '@/storage/characterBundle';
-import type { CommandInput, GameService, ServiceEvent } from '../GameService';
+import type { CommandInput, GameService, RestoreMark, ServiceEvent } from '../GameService';
 import { CommandProcessor } from '../processor';
 
 const BACKUP_SLOTS = 2;
 /**
- * meta `autoRestored:<id>` = lúc app TỰ khôi phục nhân vật đó (0 = đã đối chiếu xong với máy chủ, PD-791). Mỗi nhân vật một khoá
- * nên hai lần đồng bộ song song không ghi đè dấu của nhau. Kiểu cũ (một mảng ở `autoRestored`) vẫn đọc được, coi như lúc 1.
+ * meta `autoRestored:<id>` = `RestoreMark` của nhân vật app TỰ khôi phục (0 = đã đối chiếu xong với máy chủ, PD-791). Mỗi nhân vật
+ * một khoá nên hai lần đồng bộ song song không ghi đè dấu của nhau. Kiểu cũ (một số, hoặc một mảng ở `autoRestored`) vẫn đọc được.
  */
 const AUTO_RESTORED = 'autoRestored';
 const restoredKey = (charId: string) => `${AUTO_RESTORED}:${charId}`;
@@ -70,7 +70,11 @@ export class LocalGameService implements GameService {
     if (errors.length && data.characters.length) {
       const restored = await this.restoreFromBackup();
       this.emit({ type: 'save.restored', reason: restored ? errors.join('; ') : 'Không có bản sao lưu hợp lệ' });
-      if (!restored) this.emit({ type: 'save.error', message: errors.join('\n') });
+      if (!restored) {
+        // Dữ liệu giữ nguyên trên máy, chỉ đánh dấu: không được gửi, máy chủ có bản thì kéo về (PD-797).
+        for (const c of data.characters) await this.storage.setMeta(restoredKey(c.id), { at: this.now(), broken: true });
+        this.emit({ type: 'save.error', message: errors.join('\n') });
+      }
     }
     await this.storage.setMeta('saveVersion', SAVE_VERSION);
     if ((await this.storage.readBackups()).length === 0 && data.characters.length) await this.backupNow();
@@ -84,7 +88,12 @@ export class LocalGameService implements GameService {
         if (validateData(data).length) continue;
         // Ghi dấu TRƯỚC khi thay: đóng app giữa chừng thì không có bản khôi phục nào thiếu dấu.
         const at = this.now();
-        for (const c of data.characters) await this.storage.setMeta(restoredKey(c.id), at);
+        for (const c of data.characters) {
+          const prev = await this.autoRestored(c.id);
+          // Dấu trước chưa đối chiếu: bản mới này có thể sinh ra từ bản khôi phục cũ, lấy số thấp hơn (thiếu số thì giữ thiếu).
+          const from = !prev ? c.updatedAt : prev.from === undefined ? undefined : Math.min(prev.from, c.updatedAt);
+          await this.storage.setMeta(restoredKey(c.id), { at, ...(from === undefined ? {} : { from }) });
+        }
         await this.storage.replaceAll(data);
         return true;
       } catch {
@@ -142,14 +151,15 @@ export class LocalGameService implements GameService {
     this.bus.emit('e', e);
   }
 
-  async autoRestoredMark(charId: string) {
-    const at = await this.storage.getMeta<number>(restoredKey(charId));
-    if (at !== undefined) return at;
-    return (await this.storage.getMeta<string[]>(AUTO_RESTORED))?.includes(charId) ? 1 : 0;
+  async autoRestored(charId: string): Promise<RestoreMark | undefined> {
+    const v = await this.storage.getMeta<RestoreMark | number>(restoredKey(charId));
+    if (typeof v === 'object') return v;
+    if (v !== undefined) return v ? { at: v } : undefined;
+    return (await this.storage.getMeta<string[]>(AUTO_RESTORED))?.includes(charId) ? { at: 1 } : undefined;
   }
 
   async isAutoRestored(charId: string) {
-    return (await this.autoRestoredMark(charId)) > 0;
+    return !!(await this.autoRestored(charId));
   }
 
   async clearAutoRestored(charId: string) {
@@ -179,6 +189,7 @@ export class LocalGameService implements GameService {
     const errors = validateData(data);
     if (errors.length) throw new SaveFormatError(errors.join('\n'));
     await this.backupNow(); // giữ đường lui trước khi ghi đè
+    keepForward(data, await this.storage.listCharacters());
     for (const c of await this.storage.listCharacters()) this.processor.close(c.id);
     await this.storage.replaceAll(data);
     for (const c of data.characters) await this.clearAutoRestored(c.id); // phụ huynh cố ý nhập tệp: tệp là bản đúng (PD-791)
@@ -202,7 +213,10 @@ export class LocalGameService implements GameService {
   /** Nhập JSON nhân vật: cùng id → thay dữ liệu nhân vật đó, id mới → thêm nhân vật. Sao lưu trước khi ghi, ghi nguyên tử. */
   async importCharacter(text: string) {
     const b = readCharacterBundle(parseJson(text));
-    const data = mergeCharacterInto(await this.storage.exportData(), b);
+    const current = await this.storage.exportData();
+    // Dữ liệu trên máy đang hỏng (PD-797): chỉ kiểm bản nhập, không để bản ghi hỏng khác chặn việc lấy lại.
+    const data = mergeCharacterInto(current, b, { trustRest: !!(await this.autoRestored(b.character.id))?.broken });
+    keepForward(data, current.characters);
     await this.backupNow();
     this.processor.close(b.character.id);
     await this.storage.replaceAll(data);
@@ -210,6 +224,14 @@ export class LocalGameService implements GameService {
     await this.clearAutoRestored(b.character.id);
     return { id: b.character.id, name: b.character.name };
   }
+}
+
+/** Nhập / kéo bản cũ hơn đè lên: updatedAt của nhân vật vẫn đi tới (PD-795), để bản sao chụp trước đó không trông như mới hơn. */
+function keepForward(next: SaveData, current: SaveData['characters']) {
+  next.characters = next.characters.map((c) => {
+    const old = current.find((x) => x.id === c.id)?.updatedAt;
+    return typeof old === 'number' && old > c.updatedAt ? { ...c, updatedAt: old + 1 } : c;
+  });
 }
 
 function parseJson(text: string): unknown {

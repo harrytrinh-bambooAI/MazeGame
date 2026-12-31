@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa: khôi phục sau khi hỏng dữ liệu giữ được phần vừa chơi mới hơn máy chủ, nhập đúng ID lấy lại được nhân vật bị mất trên máy, bản hỏng không còn đè lên máy chủ (K-251231-854).
 - Sửa: sau khi máy tự lấy lại bản cũ, đồng bộ nhiều nhân vật hoặc rớt mạng giữa chừng không còn làm mất đồ vừa chơi; hai tab không gửi bản cũ lên máy chủ (K-251231-852).
 - Sửa: máy bị hỏng dữ liệu rồi tự lấy lại bản cũ không còn đè bản tốt hơn trên máy chủ; có mạng thì tiến độ tự về (K-251231-846).
 - Nội bộ (chơi chung): thêm danh sách cờ thứ hai để bản sau bật nghề mới mà máy 0.9.6 vẫn thấy bạn trong phòng; bé chơi y như cũ (K-251231-843).

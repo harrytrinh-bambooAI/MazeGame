@@ -20,6 +20,7 @@ beforeEach(async () => {
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
 afterEach(() => new Promise((ok) => server.close(ok)));
+beforeEach(() => void (clock = 1_000));
 
 const content = getContent();
 let clock = 1_000;
@@ -32,6 +33,7 @@ function machine() {
   const kv = { get: (k: string) => m.get(k) ?? null, set: (k: string, v: string) => void m.set(k, v) };
   const d = {
     disk,
+    kv,
     /** Máy chủ nhận PUT nhưng trả lời không về tới máy. */
     dropPut: false,
     online: true,
@@ -305,5 +307,255 @@ describe('K-852 · soát của Ben (M1, M2, M6)', () => {
     await d.disk.setMeta('saveVersion', SAVE_VERSION + 1);
     expect(await a.store.ensure(d.charId, 'Bơ')).toBeNull();
     expect(d.calls).not.toContain('POST');
+  });
+});
+
+const DAY = 86_400_000;
+const updatedAt = async (d: ReturnType<typeof machine>, svc: LocalGameService) => (await d.char(svc)).updatedAt;
+/** Kho và mọi bản sao đều không qua kiểm (bản đọc được ghi cấp `level`). */
+async function breakAll(d: ReturnType<typeof machine>, level = 1) {
+  for (const slot of [0, 1]) await d.disk.writeBackup({ slot, at: 1, bundle: {} as never });
+  for (const c of await d.disk.listCharacters()) d.disk.corrupt('characters', c.id, { ...c, level, gold: 'hong', updatedAt: c.updatedAt + 1 });
+}
+
+/** AC-KP-6: chơi ngoài mạng sau mốc (cùng cấp + EXP), app đã sao lưu, kho hỏng. */
+async function aheadBackup(maxLevel: boolean) {
+  const d = await played();
+  const a = await d.open();
+  if (maxLevel) {
+    await d.grant(a.svc, { exp: 1_000_000_000 });
+    expect(await a.store.sync(d.charId)).toBe('pushed');
+    expect((await d.char(a.svc)).exp).toBe(0);
+  }
+  d.online = false;
+  await d.grant(a.svc, { gold: 250 });
+  await a.svc.backupNow();
+  d.corrupt();
+  d.online = true;
+  return d;
+}
+
+describe('S98-35 · PD-795: bản sao mới hơn mốc và máy chủ chưa đổi thì đẩy', () => {
+  it.each([false, true])('AC-KP-6 (cấp tối đa: %s): đẩy lên, xoá dấu', async (max) => {
+    const d = await aheadBackup(max);
+    const b = await d.open();
+    expect(await b.store.sync(d.charId)).toBe('pushed');
+    expect((await d.char(b.svc)).gold).toBe(750);
+    expect((await d.server()).character.gold).toBe(750);
+    expect(await b.svc.isAutoRestored(d.charId)).toBe(false);
+  });
+
+  it('AC-KP-7: bản sao đúng bằng mốc, khôi phục rồi chơi tiếp → máy chủ thắng (xét lúc khôi phục)', async () => {
+    const d = await played();
+    const a = await d.open();
+    await a.svc.backupNow(); // đúng bản 500 đã đồng bộ
+    d.corrupt();
+    d.online = false;
+    const b = await d.open();
+    await d.grant(b.svc, { gold: 40 });
+    d.online = true;
+    expect(await b.store.sync(d.charId)).toBe('pulled');
+    expect((await d.char(b.svc)).gold).toBe(500);
+    expect((await d.server()).character.gold).toBe(500);
+  });
+
+  it('máy chủ đã đổi từ mốc (máy khác ghi) → PD-791, không đẩy', async () => {
+    const d = await aheadBackup(false);
+    const id = (await new LocalAccountStore(d.kv).idOf(d.charId))!;
+    const api = new HttpAccountApi(base);
+    const token = (JSON.parse(d.kv.get('mca.acc.token')!) as Record<string, string>)[id]!;
+    const save = (await api.get(id, { token })).save as { character: { gold: number } };
+    save.character.gold = 900;
+    await api.put(id, save, Date.now(), token);
+    const b = await d.open();
+    expect(await b.store.sync(d.charId)).toBe('pulled');
+    expect((await d.server()).character.gold).toBe(900);
+  });
+
+  it('khôi phục lần hai từ bản sao chụp SAU lần khôi phục đầu (chưa đối chiếu) → vẫn không đè máy chủ', async () => {
+    const d = await played();
+    d.corrupt();
+    d.online = false;
+    const b = await d.open(); // lần 1: bản 0 vàng
+    await d.grant(b.svc, { gold: 8 });
+    await b.svc.backupNow();
+    d.corrupt();
+    const c = await d.open(); // lần 2: bản 8 vàng, không chứa 500 của máy chủ
+    d.online = true;
+    expect(await c.store.sync(d.charId)).toBe('pulled');
+    expect((await d.server()).character.gold).toBe(500);
+  });
+
+  it('AC-KP-8: giờ máy chỉnh lùi 1 ngày → updatedAt vẫn tăng; KP-6 như cũ', async () => {
+    clock = Date.now();
+    const d = await played();
+    const a = await d.open();
+    d.online = false;
+    clock -= DAY;
+    let last = await updatedAt(d, a.svc);
+    for (const gold of [100, 150]) {
+      await d.grant(a.svc, { gold });
+      const now = await updatedAt(d, a.svc);
+      expect(now).toBeGreaterThan(last);
+      last = now;
+    }
+    await a.svc.backupNow();
+    d.corrupt();
+    d.online = true;
+    const b = await d.open();
+    expect(await b.store.sync(d.charId)).toBe('pushed');
+    expect((await d.server()).character.gold).toBe(750);
+  });
+
+  it('AC-KP-8: giờ máy chỉnh lùi 1 ngày → KP-7 như cũ (bản sao cũ không trông như mới)', async () => {
+    clock = Date.now();
+    const d = await played();
+    d.corrupt();
+    d.online = false;
+    clock += DAY; // bản sao cũ, giờ máy nhảy tới rồi lùi
+    const b = await d.open();
+    clock -= 2 * DAY;
+    await d.grant(b.svc, { gold: 3 });
+    d.online = true;
+    expect(await b.store.sync(d.charId)).toBe('pulled');
+    expect((await d.server()).character.gold).toBe(500);
+  });
+
+  it('kéo bản có updatedAt thấp hơn (máy khác giờ chậm) không làm số của máy lùi → bản sao trước đó không đè được', async () => {
+    clock = Date.now();
+    const d = await played();
+    const a = await d.open();
+    const id = (await new LocalAccountStore(d.kv).idOf(d.charId))!;
+    const api = new HttpAccountApi(base);
+    const token = (JSON.parse(d.kv.get('mca.acc.token')!) as Record<string, string>)[id]!;
+    const save = (await api.get(id, { token })).save as { character: { gold: number; updatedAt: number } };
+    const before = await updatedAt(d, a.svc);
+    save.character.gold = 900;
+    save.character.updatedAt = 10;
+    await api.put(id, save, Date.now() + 1000, token);
+    expect(await a.store.sync(d.charId)).toBe('pulled');
+    expect(await updatedAt(d, a.svc)).toBeGreaterThanOrEqual(before);
+    d.corrupt(); // bản sao mới nhất = bản chụp ngay trước khi kéo về (500 vàng)
+    const b = await d.open();
+    expect(await b.store.sync(d.charId)).toBe('pulled');
+    expect((await d.server()).character.gold).toBe(900);
+  });
+
+  it('giờ máy nhanh 1 giờ (máy chủ kẹp updatedAt) và mất trả lời PUT → vẫn nhận ra bản mình đã gửi', async () => {
+    clock = Date.now() + 3_600_000;
+    const d = await played();
+    d.corrupt();
+    d.online = false;
+    const b = await d.open();
+    await d.grant(b.svc, { exp: 5000 });
+    d.online = true;
+    d.dropPut = true;
+    expect(await b.store.sync(d.charId)).toBe('offline');
+    d.dropPut = false;
+    await d.grant(b.svc, { gold: 60 });
+    expect(await b.store.sync(d.charId)).toBe('pushed');
+    expect((await d.server()).character.gold).toBe(60);
+    expect(await b.svc.isAutoRestored(d.charId)).toBe(false);
+  });
+});
+
+describe('S98-35 · PD-796: nhập ID lấy lại nhân vật máy không còn', () => {
+  /** Bơ tạo sau lần sao lưu rồi kho hỏng: ID còn trên máy, nhân vật không còn. */
+  async function lost() {
+    const d = await played();
+    const a = await d.open();
+    const x = (await a.svc.createCharacter({ name: 'Bơ', classId: 'guardian', gender: 'male' })).id;
+    const uid = (await a.store.ensure(x, 'Bơ'))!;
+    d.corrupt();
+    const b = await d.open();
+    expect((await b.svc.listCharacters()).map((c) => c.id)).not.toContain(x);
+    d.calls.length = 0;
+    return { d, b, x, uid };
+  }
+
+  it('AC-KP-9: có mạng → tải về, vào được', async () => {
+    const { b, x, uid } = await lost();
+    expect(await b.store.login(uid)).toEqual({ ok: true, charId: x });
+    expect((await b.svc.openCharacter(x)).character.name).toBe('Bơ');
+    expect(await b.store.needsLogin(x)).toBe(false);
+  });
+
+  it('AC-KP-10: mất mạng → báo chưa được, không ghi gì, không tính là sai; có mạng nhập lại thì về', async () => {
+    const { d, b, x, uid } = await lost();
+    d.online = false;
+    for (let i = 0; i < 8; i++) expect(await b.store.login(uid)).toMatchObject({ ok: false, lockLeftMs: 0 });
+    expect(d.calls).toEqual([]);
+    d.online = true;
+    expect(await b.store.login(uid)).toEqual({ ok: true, charId: x });
+    expect(d.calls).not.toContain('PUT');
+    expect(d.calls).not.toContain('POST');
+  });
+});
+
+describe('S98-35 · PD-797: kho và mọi bản sao đều hỏng', () => {
+  it.each([1, 99])('AC-KP-11 (bản hỏng ghi cấp %i): không gửi gì từ bản hỏng, tải lại vẫn vậy, có mạng thì nhận bản máy chủ', async (level) => {
+    const d = await played();
+    await breakAll(d, level);
+    d.online = false;
+    const b = await d.open();
+    expect(b.events).toContain('save.error');
+    expect(await b.store.sync(d.charId)).toBe('offline');
+    const c = await d.open();
+    d.online = true;
+    expect(await c.store.push(d.charId)).toBe(false);
+    expect(await c.store.sync(d.charId)).toBe('pulled');
+    expect(d.calls).not.toContain('PUT');
+    expect((await d.char(c.svc)).gold).toBe(500);
+    expect((await d.server()).character.gold).toBe(500);
+    expect(await c.svc.isAutoRestored(d.charId)).toBe(false);
+    const again = await d.open();
+    expect(again.events).not.toContain('save.error');
+  });
+
+  it('AC-KP-11: hai nhân vật cùng hỏng → cả hai kéo về được', async () => {
+    const d = await played();
+    const a = await d.open();
+    const x = (await a.svc.createCharacter({ name: 'Bơ', classId: 'guardian', gender: 'male' })).id;
+    await a.store.ensure(x, 'Bơ');
+    await breakAll(d);
+    const b = await d.open();
+    expect(await b.store.sync(d.charId)).toBe('pulled');
+    expect(await b.store.sync(x)).toBe('pulled');
+    expect((await d.open()).events).not.toContain('save.error');
+  });
+
+  it('AC-KP-11: máy chủ chưa có bản → không cấp ID, không gửi, dữ liệu máy còn nguyên', async () => {
+    const d = machine();
+    const a = await d.open();
+    d.charId = (await a.svc.createCharacter({ name: 'Bơ', classId: 'guardian', gender: 'male' })).id;
+    await breakAll(d);
+    const b = await d.open();
+    const before = await d.disk.exportData();
+    expect(await b.store.ensure(d.charId, 'Bơ')).toBeNull();
+    expect(d.calls).toEqual([]);
+    expect(await d.disk.exportData()).toEqual(before);
+    expect(await b.svc.isAutoRestored(d.charId)).toBe(true);
+  });
+});
+
+describe('S98-35 · PD-798', () => {
+  it('AC-KP-12: dấu bị một lần đồng bộ khác xoá đúng lúc đang đọc → bản cũ không đi lên', async () => {
+    const d = await played();
+    d.corrupt();
+    const b = await d.open();
+    // chen đúng sau khi dữ liệu đã đọc xong (bản ghi + updatedAt), trước khi cầu nối trả về
+    const real = b.svc.listCharacters.bind(b.svc);
+    let once = true;
+    b.svc.listCharacters = async () => {
+      const old = await real();
+      if (once) {
+        once = false;
+        expect(await b.store.sync(d.charId)).toBe('pulled'); // lần đồng bộ khác xong xen giữa
+      }
+      return old;
+    };
+    await b.store.sync(d.charId);
+    expect(d.calls).not.toContain('PUT');
+    expect((await d.server()).character.gold).toBe(500);
   });
 });
