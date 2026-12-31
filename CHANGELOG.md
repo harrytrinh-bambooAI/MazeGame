@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu Dược Sĩ: nói rõ chỉ độc là không nhảy khi quái chết, bong bóng bên không mang độc vẫn nảy như trước; game không đổi (K-251231-768).
 - Tài liệu: câu chữ cho màn bản đồ to 0.9.8: cách đánh 22 quái và 5 boss soát lại theo game hôm nay, lời nhắc bẫy và cửa ở 5 vùng, chữ thay cho bước dễ lộ truyện; game chưa đổi (K-251231-781).
 - Tài liệu: ảnh mẫu màn bản đồ to cho 0.9.8, quái và chú ý bên trái, bản đồ ở giữa, nhiệm vụ đủ từng bước bên phải; chờ Harry duyệt, game chưa đổi (Heather, K-251231-770).
 - Tài liệu: soát loạt sửa cuối của 0.9.7 (chơi chung, Giày Gió, Khiên bong bóng, hiệu ứng) và gộp thử với nhánh Giáp: gộp được, các nghề cũ chơi y như 0.9.6, còn 1 điểm nên lấy thêm là thưởng bộ đồ khi chơi chung (K-251231-764).
