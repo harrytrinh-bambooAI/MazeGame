@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Icon tab Trấn Phái riêng cho Dược Sĩ (chưa mở): bình thuốc độc lime ánh mắt dữ, huy hiệu dấu cộng hồng; kèm bản soát cây Trấn Phái Dược Sĩ và vị trí nút mới cân hai bên để Dev chép (Dom, K-251231-714).
 - Nội bộ: chuyển kiểm tự động của lời mời / ván kế về đúng lớp mã.
 - Sửa (Dược Sĩ thử nghiệm): 5 bong bóng của Ống Phun bay chụm lại (rộng 3° thay vì 12°), đứng trước quái là trúng đủ 5.
 - Nội bộ: thêm kiểm tự động để sảnh luôn chặn bắt đầu khi đội có máy bản cũ không hiểu nghề mới.
