@@ -307,14 +307,17 @@ function lineFx(skill: SkillDef, tal: Readonly<Record<string, number>>): SkillDe
 
 /**
  * Nút Dòng của Dược Sĩ (PD-658: chỉ đổi tham số, không có động cơ Lối), chỉ áp chiêu dòng Độc (`line: 'doc'`; chiêu phụ của cây không có `line` nên giữ số bảng 3.1):
- * Độc Xa `rangeTiles` × (1 + δ); Độc Nảy `bounces` + δ (chiêu vốn nảy); Độc Chồng `poisonStacks` + δ (trần 6 lớp do sim kẹp). Khoá vắng → nguyên chiêu.
+ * Độc Xa `rangeTiles` × (1 + δ); Độc Nảy `bounces` + δ (chiêu vốn nảy); Độc Chồng `poisonStacks` + δ và `burstAt` + δ (trần 6 lớp do sim kẹp; vùng tăng lớp dần `poisonEveryMs` không đổi). Khoá vắng → nguyên chiêu.
  */
 function poisonLineFx(skill: SkillDef, tal: Readonly<Record<string, number>>): SkillDef {
   if ((skill as Partial<KitSkill>).line !== 'doc' || (!tal.lineRange && !tal.jumps && !tal.stack)) return skill;
   const p = { ...skill.params };
   if (tal.lineRange && typeof p.rangeTiles === 'number') p.rangeTiles *= 1 + tal.lineRange;
   if (tal.jumps && typeof p.bounces === 'number') p.bounces += tal.jumps;
-  if (tal.stack && typeof p.poisonStacks === 'number') p.poisonStacks += tal.stack;
+  if (tal.stack && typeof p.poisonStacks === 'number' && !p.poisonEveryMs) {
+    p.poisonStacks += tal.stack;
+    if (typeof p.burstAt === 'number') p.burstAt += tal.stack;
+  }
   return { ...skill, params: p };
 }
 

@@ -1,8 +1,9 @@
 // S97-17 C10 · đường sim của cây Dược Sĩ: Vạc Độc (tổng 2,2 ± 0,1), Vùng Hồi (vùng hồi theo nhịp mốc chung), Ống Dài (đòn thường 6 bong bóng).
 import { describe, expect, it } from 'vitest';
 import { getContent, type SkillDef } from '@/content';
-import { kitCombat, talentSkillsOf } from '@/domain/character/classKit';
+import { kitCombat, kitLoadout, kitSlotFlag, talentSkillsOf } from '@/domain/character/classKit';
 import { talentFlag } from '@/domain/character/talents';
+import { storyFlag } from '@/domain/story/story';
 import { referenceHeroGear, referenceHeroStats } from '@/domain/testing/heroes';
 import type { Enemy } from './enemy';
 import { TILE } from './grid';
@@ -131,4 +132,33 @@ describe('Ống Dài: đòn thường Ống Phun', () => {
     expect([a.length, b.length]).toEqual([5, 6]);
     expect(b[0]!.rangeLeft / a[0]!.rangeLeft).toBeCloseTo(1.05, 1);
   });
+});
+
+// K-251231-722 (REVIEW-DUOC-SI-C10 T1, bảng số v1.07 mục 3.2): Độc Chồng không được làm ô nào yếu đi hay vượt biên khi dùng lẻ.
+describe('Độc Chồng (loi2.1) · 15 ô chiêu Độc, 1 lần dùng lên 1 quái', () => {
+  const BAND: Record<number, [number, number]> = { 10: [1.8, 4.4], 20: [0.8, 5.7], 30: [0.9, 5.0], 40: [3.6, 10.5], 50: [3.0, 14.0] };
+  const damage = (mark: number, weapon: 'flask' | 'cauldron' | 'bubbler', node: boolean) => {
+    const base = `kit_alchemist_doc_${mark}`;
+    const flags = { ...Object.fromEntries([10, 20, 30, 40].map((m) => [storyFlag(`TL-alchemist-${m}`), true as const])), ...(node ? { [talentFlag('alchemist', 'loi2.1')]: true as const } : {}), [kitSlotFlag(1, base)]: true as const };
+    const s = kitLoadout(content, 'alchemist', 50, flags, weapon)[0]!;
+    expect(s.id).toBe(weapon === 'flask' ? base : `${base}_${weapon}`);
+    const w = mk();
+    w.step(NO_INPUT);
+    const h = w.hero;
+    h.atk = 1000;
+    h.setFacing(1, 0);
+    const e = foe(w, weapon === 'cauldron' ? 56 : 128);
+    cast(w, s);
+    run(w, 14000);
+    return (1e9 - e.hp) / (h.atk * h.kitDmgMul);
+  };
+  for (const mark of [10, 20, 30, 40, 50])
+    for (const weapon of ['flask', 'cauldron', 'bubbler'] as const)
+      it(`mốc ${mark} · ${weapon}`, () => {
+        const off = damage(mark, weapon, false);
+        const on = damage(mark, weapon, true);
+        expect(on).toBeGreaterThanOrEqual(off - 1e-6);
+        expect(on).toBeGreaterThanOrEqual(BAND[mark]![0]);
+        expect(on).toBeLessThanOrEqual(BAND[mark]![1]);
+      });
 });
