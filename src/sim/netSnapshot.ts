@@ -256,6 +256,8 @@ function enemyRec(e: Enemy, time: number): Rec {
     ...(e.lostSight ? { ls: true } : {}),
     // S97-18 (TECH §5): độc bám quái = [lớp, hạn]; CHỈ khi poisonUntil > time, hết hạn gửi [0,0] một lần (xem build).
     ...(e.poisonUntil > time ? { pz: [e.poisonStacks, q2(e.poisonUntil)] } : {}),
+    // AC-097-2-3: hạn chậm của chiêu Độc, khách chỉ dùng để vẽ 💤 (không gửi mức); CHỈ khi slowUntil > time, hết hạn gửi 0 một lần (xem build).
+    ...(e.slowUntil > time ? { su: q2(e.slowUntil) } : {}),
   };
 }
 
@@ -346,6 +348,7 @@ export class NetEncoder {
       const cur = enemyRec(en, w.time);
       if (!cur['ls'] && L.e.get(en.uid)?.['ls']) cur['ls'] = false;
       if (!cur['pz'] && L.e.get(en.uid)?.['pz']) cur['pz'] = [0, 0];
+      if (!cur['su'] && L.e.get(en.uid)?.['su']) cur['su'] = 0;
       const prev = full ? undefined : L.e.get(en.uid);
       if (full && this.base?.e.get(en.uid) === JSON.stringify(cur)) continue; // còn nguyên như lúc dựng màn
       const d = diffRec(prev, cur);
@@ -710,6 +713,7 @@ export class NetMirror {
       const pz = arr<number>(ra['pz'], [0, 0]); // S97-18: thiếu / rác = không độc
       e.poisonStacks = num(pz[0]);
       e.poisonUntil = num(pz[1]);
+      e.slowUntil = num(ra['su']);
     }
     // Pet
     for (const p of w.pets) {
@@ -871,6 +875,7 @@ export function promoteMirror(mirror: NetMirror, frame: NetFrame, seats: readonl
     e.prev = { ...e.pos };
     e.poisonStacks = 0;
     e.poisonUntil = 0;
+    e.slowUntil = 0; // chỉ có hạn, không có mức: không giữ 💤 cho quái không còn chậm
   }
   w.projectiles.length = 0;
   w.heroShots.length = 0;
