@@ -1,6 +1,7 @@
 // Nối máy chủ tài khoản (relay Fly, Docs/platform/ACCOUNT-API.md v1.00, K-60 của Justin) vào `AccountStore`.
 // Máy chủ: đăng ký tên → ID, tải/lưu save theo ID. Không có relay hoặc mất mạng → bản cục bộ vẫn chạy (offline).
 import { SAVE_VERSION } from '@/domain/records';
+import type { GameService } from '@/services/GameService';
 import { MAX_FAILS } from './accountPin';
 import { LocalAccountStore, normalizeId, type AccountStore, type LoginResult } from './accountId';
 
@@ -83,13 +84,30 @@ export class HttpAccountApi implements AccountApi {
 
 /** Cầu nối save nhân vật ↔ máy chủ (App cấp, dùng exportCharacter / importCharacter của service). */
 export interface SaveBridge {
-  exportSave(charId: string): Promise<{ save: object; updatedAt: number } | null>;
+  /** `restored`: bản này do app tự khôi phục từ sao lưu, chưa đối chiếu với máy chủ. */
+  exportSave(charId: string): Promise<{ save: object; updatedAt: number; restored?: boolean } | null>;
+  /** Đã đối chiếu xong với máy chủ: xoá dấu tự khôi phục. */
+  restoreDone?(charId: string): Promise<void>;
   /** Nhập save tải về thành nhân vật mới trên máy này; trả id nhân vật. */
   importSave(save: object): Promise<string | null>;
   /** Gọi sau khi đã gắn ID cho nhân vật vừa nhập (làm mới danh sách; không cấp ID thừa). */
   refresh?(): Promise<void>;
   /** Dữ liệu trên máy do bản mới hơn ghi: không gửi, không nhận bản lưu, không cấp ID. */
   frozen?(): boolean;
+}
+
+/** Cầu nối thật của App (và của test): đọc / ghi nhân vật qua service. */
+export function serviceBridge(service: () => GameService): SaveBridge {
+  return {
+    exportSave: async (charId) => {
+      const save = JSON.parse(await service().exportCharacter(charId)) as object;
+      const c = (await service().listCharacters()).find((x) => x.id === charId);
+      return { save, updatedAt: c?.updatedAt ?? Date.now(), restored: await service().isAutoRestored(charId) };
+    },
+    restoreDone: (charId) => service().clearAutoRestored(charId),
+    importSave: async (save) => (await service().importCharacter(JSON.stringify(save))).id,
+    frozen: () => !!service().newerData,
+  };
 }
 
 /** Kết quả một lần đồng bộ: kéo về / đẩy lên / bằng nhau / bỏ qua (đang trong ván) / offline / máy chủ giữ bản app này chưa đọc được. */
@@ -211,6 +229,7 @@ export class SyncedAccountStore implements AccountStore {
       await this.local.adopt(charId, r.id);
       this.saveToken(r.id, r.token);
       if (snap) this.setBase(charId, snap.updatedAt, r.updatedAt ?? snap.updatedAt);
+      if (snap?.restored) await this.bridge.restoreDone?.(charId); // máy chủ vừa nhận chính bản này
       return r.id;
     } catch (e) {
       this.fail(null, e); // 503 full / mất mạng / 429: không có ID giả, thử lại sau
@@ -278,12 +297,15 @@ export class SyncedAccountStore implements AccountStore {
         return 'pulled';
       };
       if (login && wasKicked && r.save) return await pullFrom(r); // máy từng bị đá nhập lại ID: NHẬN bản máy chủ, bản cục bộ cũ không được đè lên (K-389)
-      if (wins(r)) return await pullFrom(r);
-      if (localChanged || !r.save) {
+      // PD-791: bản tự khôi phục cũ hơn hay không, không xét giờ: máy chủ tiến độ ≥ máy này thì máy chủ thắng, cao hơn thì đẩy.
+      const restored = !!snap.restored && !!r.save;
+      if (restored ? cmpProgress(progressOf(r.save), progressOf(snap.save)) >= 0 : wins(r)) return await pullFrom(r);
+      if (restored || localChanged || !r.save) {
         const sendAt = Math.max(localAt, r.updatedAt + 1);
         const w = await this.api.put(id, snap.save, sendAt, this.token(id));
         if (w.saved) {
           this.setBase(charId, snap.updatedAt, w.updatedAt ?? sendAt);
+          if (snap.restored) await this.bridge.restoreDone?.(charId);
           return 'pushed';
         }
         return 'same';

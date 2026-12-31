@@ -44,4 +44,7 @@ export interface GameService {
   checkCharacter(text: string): Promise<{ id: string; name: string; replaces: boolean }>;
   /** Nhập JSON nhân vật: cùng id → thay, id mới → thêm. */
   importCharacter(text: string): Promise<{ id: string; name: string }>;
+  /** Nhân vật đang là bản app tự khôi phục từ sao lưu (PD-791); còn tới khi đồng bộ xong hoặc nhập tệp. */
+  isAutoRestored(charId: string): Promise<boolean>;
+  clearAutoRestored(charId: string): Promise<void>;
 }

@@ -13,6 +13,8 @@ import type { CommandInput, GameService, ServiceEvent } from '../GameService';
 import { CommandProcessor } from '../processor';
 
 const BACKUP_SLOTS = 2;
+/** meta: id nhân vật đang là bản app TỰ khôi phục, chưa đối chiếu với máy chủ (PD-791). */
+const AUTO_RESTORED = 'autoRestored';
 
 export class NameTakenError extends Error {
   override name = 'NameTakenError';
@@ -76,6 +78,8 @@ export class LocalGameService implements GameService {
       try {
         const data = readBundle(b.bundle);
         if (validateData(data).length) continue;
+        // Ghi dấu TRƯỚC khi thay: đóng app giữa chừng thì không có bản khôi phục nào thiếu dấu.
+        await this.storage.setMeta(AUTO_RESTORED, [...new Set([...(await this.restoredIds()), ...data.characters.map((c) => c.id)])]);
         await this.storage.replaceAll(data);
         return true;
       } catch {
@@ -133,6 +137,19 @@ export class LocalGameService implements GameService {
     this.bus.emit('e', e);
   }
 
+  private async restoredIds() {
+    return (await this.storage.getMeta<string[]>(AUTO_RESTORED)) ?? [];
+  }
+
+  async isAutoRestored(charId: string) {
+    return (await this.restoredIds()).includes(charId);
+  }
+
+  async clearAutoRestored(charId: string) {
+    const ids = await this.restoredIds();
+    if (ids.includes(charId)) await this.storage.setMeta(AUTO_RESTORED, ids.filter((x) => x !== charId));
+  }
+
   async backupNow() {
     const backups = await this.storage.readBackups();
     const newest = backups.sort((a, b) => b.at - a.at)[0];
@@ -158,6 +175,7 @@ export class LocalGameService implements GameService {
     await this.backupNow(); // giữ đường lui trước khi ghi đè
     for (const c of await this.storage.listCharacters()) this.processor.close(c.id);
     await this.storage.replaceAll(data);
+    await this.storage.setMeta(AUTO_RESTORED, []); // phụ huynh cố ý nhập tệp: tệp là bản đúng (PD-791)
   }
 
   /** JSON (dễ đọc, sửa tay được) của một nhân vật: character + items, stacks, grants, sales, shops, mazes. */
@@ -182,6 +200,8 @@ export class LocalGameService implements GameService {
     await this.backupNow();
     this.processor.close(b.character.id);
     await this.storage.replaceAll(data);
+    // Xoá dấu SAU khi thay (phụ huynh nhập tệp, hoặc vừa kéo bản máy chủ về): đóng app giữa chừng thì dấu còn.
+    await this.clearAutoRestored(b.character.id);
     return { id: b.character.id, name: b.character.name };
   }
 }
