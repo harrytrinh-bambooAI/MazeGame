@@ -8,7 +8,7 @@ import { characterGear, characterStats } from '@/domain/items/equipment';
 import type { ItemRecord } from '@/domain/records';
 import type { HeroWeapon } from '@/sim/hero';
 import type { PartySeat } from '@/sim/world';
-import { CLS2_FLAG, COOP_FLAG, ENG_FLAG, SeatBase, SeatSummary } from '@/net/protocol';
+import { CLS2_FLAG, CLS3_FLAG, COOP_FLAG, ENG_FLAG, SeatBase, SeatSummary } from '@/net/protocol';
 import type { RoomView } from '@/net/room';
 import { talentEffectsOf, talentLive } from '@/domain/character/talents';
 import { engineLoadoutOf, laneOfLoadout } from '@/sim/engines/lanes';
@@ -119,4 +119,20 @@ export function cls2HostLock(room: Pick<RoomView, 'me' | 'host' | 'members'>): b
   if (room.me < 0 || room.me === room.host) return false;
   const h = room.members.find((m) => m.seat === room.host);
   return !!h?.hero && !h.f?.includes(CLS2_FLAG);
+}
+
+/**
+ * Ghế Dược Sĩ (0.9.7, S97-18, R2 của Ben): phòng có bé chọn nghề `alchemist` chỉ bắt đầu được khi MỌI máy (kể cả host) có cờ `cls3` ở `hello.f`.
+ * Máy 0.9.6 (không cờ) từ chối vũ khí `flask` / gặp `potion` ném lỗi → chặn từ sảnh. Không gộp với `cls2`. Không có Dược Sĩ → luôn true.
+ */
+export function cls3ForParty(room: Pick<RoomView, 'me' | 'members'>, meCls3: boolean): boolean {
+  if (!room.members.some((m) => m.hero?.cls === 'alchemist')) return true;
+  return room.members.every((m) => (m.seat === room.me ? meCls3 : !!m.f?.includes(CLS3_FLAG)));
+}
+
+/** Máy KHÁCH vào phòng mà host đã hello nhưng thiếu cờ `cls3` → không chọn được Dược Sĩ trong phòng đó (chép `cls2HostLock`). */
+export function cls3HostLock(room: Pick<RoomView, 'me' | 'host' | 'members'>): boolean {
+  if (room.me < 0 || room.me === room.host) return false;
+  const h = room.members.find((m) => m.seat === room.host);
+  return !!h?.hero && !h.f?.includes(CLS3_FLAG);
 }

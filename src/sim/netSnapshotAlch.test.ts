@@ -1,0 +1,120 @@
+// S97-18 (C11): `ab` (buff Dược Sĩ trên bé) + `pz` (độc bám quái) qua ảnh co-op. Chỉ gửi khi còn hạn; hết hạn gửi 0 một lần; máy cũ bỏ qua khoá lạ; ≤ 2 KB.
+import { describe, expect, it } from 'vitest';
+import { getContent } from '@/content';
+import { buildWorld, type Scenario } from '@/sim/golden/scenarios';
+import { emptyFrame, mergeSnap, NetMirror } from '@/sim/netSnapshot';
+
+void getContent();
+const SC: Scenario = { id: 'c11', level: 'gen:forest:net1', cls: 'guardian', seed: 'n1', mode: 'bot', ticks: 10, heroLevel: 10, mazeLevel: 10 };
+const wire = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
+const q2 = (v: number) => Math.round(v * 100) / 100;
+type Recs = Record<string, Record<string, unknown>>;
+const heroRecs = (d: unknown) => (d as { h?: Recs }).h ?? {};
+const enemyRecs = (d: unknown) => (d as { e?: Recs }).e ?? {};
+
+describe('S97-18 ab / pz qua ảnh co-op', () => {
+  it('nghề cũ: không có khoá ab / pz', () => {
+    const host = buildWorld(SC, 3);
+    const full = wire(host.netFull());
+    for (const r of Object.values(heroRecs(full))) expect('ab' in r).toBe(false);
+    for (const r of Object.values(enemyRecs(full))) expect('pz' in r).toBe(false);
+  });
+
+  it('ab: [hạn sát thương, tốc độ, giáp, số nguồn]; mirror nhận hạn; hết hạn gửi 0 một lần', () => {
+    const host = buildWorld(SC, 3);
+    const mirror = buildWorld(SC, 3);
+    mirror.viewSeat = 1;
+    const nm = new NetMirror(mirror);
+    let frame = mergeSnap(emptyFrame(), wire(host.netFull()) as never);
+    host.netSnapshot();
+    host.netTap = true;
+    const t = host.time;
+    host.heroes[1]!.addAlchBuff('0:a', 'damage', 0.2, t + 3, t);
+    host.heroes[1]!.addAlchBuff('2:b', 'damage', 0.2, t + 5, t);
+    host.heroes[1]!.addAlchBuff('0:a', 'def', 0.1, t + 4, t);
+    const d = host.netSnapshot();
+    expect(heroRecs(d)[1]!['ab']).toEqual([q2(t + 5), 0, q2(t + 4), 3]);
+    expect('ab' in (heroRecs(d)[0] ?? {})).toBe(false);
+    frame = mergeSnap(frame, wire(d) as never);
+    nm.apply(frame, null, 0, frame.t);
+    const m1 = mirror.heroes[1]!;
+    expect(Math.max(...m1.alchBuff.filter((b) => b.kind === 'damage').map((b) => b.until))).toBeCloseTo(t + 5, 1);
+    expect(m1.alchBuff.some((b) => b.kind === 'def' && b.until > t)).toBe(true);
+    expect(m1.alchBuff.some((b) => b.kind === 'speed')).toBe(false);
+    expect(mirror.heroes[0]!.alchBuff).toHaveLength(0);
+    // hết hạn
+    host.heroes[1]!.alchBuff = [];
+    const d2 = host.netSnapshot();
+    expect(heroRecs(d2)[1]!['ab']).toEqual([0, 0, 0, 0]);
+    frame = mergeSnap(frame, wire(d2) as never);
+    nm.apply(frame, null, 0, frame.t);
+    expect(mirror.heroes[1]!.alchBuff).toHaveLength(0);
+    expect('ab' in (heroRecs(host.netSnapshot())[1] ?? {})).toBe(false); // không lặp lại
+  });
+
+  it('pz: [lớp, hạn] chỉ khi poisonUntil > time; hết hạn gửi [0,0] một lần', () => {
+    const host = buildWorld(SC, 3);
+    const mirror = buildWorld(SC, 3);
+    mirror.viewSeat = 1;
+    const nm = new NetMirror(mirror);
+    let frame = mergeSnap(emptyFrame(), wire(host.netFull()) as never);
+    host.netSnapshot();
+    host.netTap = true;
+    const e = host.enemies[0]!;
+    e.poisonUntil = host.time + 4;
+    e.poisonStacks = 3;
+    const d = host.netSnapshot();
+    expect(enemyRecs(d)[e.uid]!['pz']).toEqual([3, q2(host.time + 4)]);
+    frame = mergeSnap(frame, wire(d) as never);
+    nm.apply(frame, null, 0, frame.t);
+    const me = mirror.enemies[0]!;
+    expect(me.poisonStacks).toBe(3);
+    expect(me.poisonUntil).toBeCloseTo(e.poisonUntil, 1);
+    e.poisonUntil = 0;
+    e.poisonStacks = 0;
+    const d2 = host.netSnapshot();
+    expect(enemyRecs(d2)[e.uid]!['pz']).toEqual([0, 0]);
+    frame = mergeSnap(frame, wire(d2) as never);
+    nm.apply(frame, null, 0, frame.t);
+    expect(me.poisonStacks).toBe(0);
+    expect(me.poisonUntil).toBe(0);
+    expect('pz' in (enemyRecs(host.netSnapshot())[e.uid] ?? {})).toBe(false);
+  });
+
+  it('máy cũ / ảnh rác: ab, pz sai kiểu không ném lỗi, không buff, không độc', () => {
+    const host = buildWorld(SC, 3);
+    const mirror = buildWorld(SC, 3);
+    mirror.viewSeat = 1;
+    host.netFull(); // chốt nền tick 0 trước khi đổi quái
+    host.enemies[0]!.poisonUntil = host.time + 4; // để quái này có mặt trong ảnh đầy đủ (quái nguyên như lúc dựng màn bị bỏ)
+    const frame = mergeSnap(emptyFrame(), wire(host.netFull()) as never);
+    const uid = String(host.enemies[0]!.uid);
+    delete (frame.e[uid] as Record<string, unknown>)['pz']; // máy cũ: ảnh không có pz / ab
+    delete (frame.h[1] as Record<string, unknown>)['ab'];
+    const nm = new NetMirror(mirror);
+    expect(() => nm.apply(frame, null, 0, frame.t)).not.toThrow();
+    for (const bad of ['x', null, [1], { a: 1 }, ['a', 'b', 'c', 'd']]) {
+      (frame.h[1] as Record<string, unknown>)['ab'] = bad;
+      (frame.e[uid] as Record<string, unknown>)['pz'] = bad;
+      expect(() => nm.apply(frame, null, 0, frame.t)).not.toThrow();
+    }
+    expect(mirror.heroes[1]!.alchBuff).toHaveLength(0);
+    expect(mirror.enemies[0]!.poisonUntil).toBe(0);
+  });
+
+  it('ngân sách: 6 bé đủ 3 buff + mọi quái (≤ 60) dính độc → phần ab + pz của ảnh đầy đủ ≤ 2 KB', () => {
+    const host = buildWorld(SC, 6);
+    const t = host.time;
+    for (const h of host.heroes) for (const k of ['damage', 'speed', 'def'] as const) h.addAlchBuff(`${h.seat}:${k}`, k, 0.1, t + 6, t);
+    const es = host.enemies.slice(0, 60);
+    for (const e of es) {
+      e.poisonUntil = t + 5;
+      e.poisonStacks = 6;
+    }
+    const full = wire(host.netFull());
+    const ab = JSON.stringify(Object.fromEntries(Object.entries(heroRecs(full)).map(([k, r]) => [k, r['ab']])));
+    const pz = JSON.stringify(Object.fromEntries(Object.entries(enemyRecs(full)).filter(([, r]) => 'pz' in r).map(([k, r]) => [k, r['pz']])));
+    expect(ab.length + pz.length).toBeLessThanOrEqual(2048);
+    expect(pz.length).toBeGreaterThan(0);
+  });
+});
