@@ -134,7 +134,7 @@ const PUT_IF_UNCHANGED = "local v = redis.call('GET', KEYS[1]) if not v or redis
 const storeError = () => Object.assign(new Error('store'), { code: 'store' });
 /** Mọi khoá có tiền tố `mcas_` (DB-01: dùng chung Redis sos-gm2-kv): mcas_acc:<id> · mcas_tok:<id> · mcas_n · mcas_b · mcas_gg · mcas_gf:<ip> · mcas_gl:<ip> · mcas_rm:<ipHash> · mcas_rh */
 
-/** Gói lệnh Upstash REST (/pipeline). Lỗi mạng/HTTP/lệnh → ném {code:'store'} (không kèm URL/token). Dùng chung cho redisStore và tools/relay/rename-id.mjs. */
+/** Gói lệnh Upstash REST (/pipeline). Lỗi mạng/HTTP/lệnh → ném {code:'store'} (không kèm URL/token); lỗi lệnh có thêm `rejected` = mã lỗi viết hoa. Dùng chung cho redisStore và tools/relay/rename-id.mjs. */
 export function redisPipeline({ url, token, fetch: f = globalThis.fetch }) {
   const base = String(url).replace(/\/+$/, '');
   return async (cmds) => {
@@ -149,7 +149,10 @@ export function redisPipeline({ url, token, fetch: f = globalThis.fetch }) {
     if (!r.ok) throw storeError();
     let out;
     try { out = await r.json(); } catch { throw storeError(); }
-    if (!Array.isArray(out) || out.some((x) => x?.error !== undefined)) throw storeError();
+    if (!Array.isArray(out)) throw storeError();
+    const bad = out.find((x) => x?.error !== undefined);
+    // Chỉ giữ mã lỗi (ERR, NOPERM…): câu lỗi của nhà cung cấp có thể lặp lại khoá / nội dung.
+    if (bad) throw Object.assign(storeError(), { rejected: /^[A-Z]+\b/.exec(String(bad.error))?.[0] ?? '' });
     return out.map((x) => x.result);
   };
 }
@@ -184,8 +187,19 @@ export function redisStore({ url, token, fetch, prefix = 'mcas_' }) {
       const was = raw.get(prev);
       const s = JSON.stringify(strip(rec));
       const sum = createHash('sha1').update(was).digest('hex');
-      const [ok] = await pipeline([['EVAL', PUT_IF_UNCHANGED, 2, A(id), BYTES, sum, s, Buffer.byteLength(s) - Buffer.byteLength(was)]]);
-      return Number(ok) === 1;
+      const delta = Buffer.byteLength(s) - Buffer.byteLength(was);
+      try {
+        const [ok] = await pipeline([['EVAL', PUT_IF_UNCHANGED, 2, A(id), BYTES, sum, s, delta]]);
+        return Number(ok) === 1;
+      } catch (e) {
+        if (e.rejected === undefined) throw e;
+        // Nhà cung cấp không cho EVAL: kiểm rồi ghi bằng lệnh thường (không còn nguyên tử giữa các instance).
+        console.warn(`[accounts] kho từ chối ghi nguyên tử (${e.rejected}), lùi về kiểm-rồi-ghi`);
+        const [now] = await pipeline([['GET', A(id)]]);
+        if (now !== was) return false; // có máy ghi xen: lõi đọc lại và xét lại saveVersion
+        await pipeline([['SET', A(id), s], ['INCRBY', BYTES, delta]]);
+        return true;
+      }
     },
     async getTokens(id) { const [l] = await pipeline([['LRANGE', T(id), 0, -1]]); return Array.isArray(l) ? l : []; },
     // RPUSH + LTRIM: mỗi lệnh nguyên tử trên khoá token riêng, không đụng khoá save.

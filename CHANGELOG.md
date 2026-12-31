@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa: máy chủ dữ liệu từ chối lệnh ghi an toàn thì bé vẫn lưu được và bản cũ vẫn không đè bản mới (K-251231-844).
 - Mới: khi đang chơi mà không lưu được (dữ liệu của bản game mới hơn) có nút 🔄 viền vàng đứng suốt để cập nhật (K-251231-838).
 - Sửa: máy đang không lưu được (dữ liệu của bản game mới hơn) thì không đổi đồ, tránh món bị nhân đôi hoặc mất (K-251231-838).
 - Sửa: mở game ở hai tab, tab cũ không còn ghi đè dữ liệu sau khi tab kia đã lên bản mới (K-251231-838).
