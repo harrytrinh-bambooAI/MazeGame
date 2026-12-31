@@ -1,0 +1,70 @@
+// K-251231-797: HUD + hiệu ứng cỗ máy khi đánh boss (cờ t4Live bật trong trang test) và khi TẮT cờ (bé thường).
+import { expect, test, type Page } from '@playwright/test';
+import { skipTutorials, waitForMaze } from './helpers';
+
+const SHOTS = '/Users/harry/.claude/jobs/51cfd598/tmp/hl842-tmp/shots';
+test.setTimeout(600_000);
+const app = <T = unknown>(page: Page, code: string) => page.evaluate(`(async () => { const app = window.__mca.app; ${code} })()`) as Promise<T>;
+
+async function boss(page: Page, cls: string, lane: string, t4: boolean) {
+  await skipTutorials(page);
+  await page.goto('/?res=1');
+  await page.getByTestId('register-name').fill('Bo');
+  await page.keyboard.press('Enter');
+  await waitForMaze(page);
+  await expect(async () => {
+    await waitForMaze(page);
+    await app(page, `app.updateSettings({ cheats: true }); ${t4 ? 'app.content.talents.live = true; app.content.talents.t4Live = true;' : ''}`);
+  }).toPass({ timeout: 30_000 });
+  const id = await app<string>(page, `const c = await app.createCharacter({ name: 'Kem', classId: '${cls}', gender: 'male' }); return c.id;`);
+  await app(page, `await app.openBase('${id}', 'bag'); await app.runCheat('level 40'); await app.runCheat('movung');
+    for (const q of app.content.story.quests.filter((q) => q.region === 'forest' && q.kind === 'main').slice(0, 7)) await app.runCheat('xong ' + q.id);
+    for (const m of [10, 20, 30, 40]) await app.runCheat('flag story:TL-${cls}-' + m);
+    const nodes = app.content.talents.trees.find((t) => t.classId === '${cls}').branches.find((b) => b.laneId === '${lane}').nodes;
+    for (const n of nodes) if (!n.auto) await app.runCheat('flag tal:${cls}:' + n.id);`);
+  await app(page, `await app.play('${id}', 'gen:forest:k797-pre');`);
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => window.__mca!.app.openJourneys('forest'));
+  await page.getByTestId('journey-boss').click();
+  await page.getByTestId('journey-diff-normal').click();
+  await page.waitForFunction(() => (window.__mca?.maze()?.world.level.id ?? '').startsWith('boss:'), null, { timeout: 90_000 });
+  await page.waitForTimeout(1500);
+}
+
+for (const vp of [{ width: 667, height: 375 }, { width: 932, height: 430 }]) {
+  for (const [cls, lane] of [['mage', 'set_nhay'], ['ranger', 'ha_mot_no_nhieu']] as const) {
+    for (const t4 of [true, false]) {
+      test.describe(`${vp.width} ${cls} t4=${t4}`, () => {
+        test.use({ viewport: vp, hasTouch: true, isMobile: true });
+        test('boss', async ({ page }) => {
+          const errs: string[] = [];
+          page.on('pageerror', (e) => errs.push(e.message));
+          page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+          await boss(page, cls, lane, t4);
+          await page.evaluate(() => {
+            const m = window.__mca!.maze() as any, w = m.world, h = w.hero, b = w.boss;
+            w.godMode = true;
+            const seen: Record<string, number> = ((window as any).__seen = {});
+            const o = m.onSimEvent.bind(m);
+            m.onSimEvent = (e: any) => { const k = e.type === 'enemyHit' ? (e.eng ? 'engHit' : 'hit') : e.type; seen[k] = (seen[k] ?? 0) + 1; return o(e); };
+            b.maxHp = b.hp = 1e6;
+            h.pos.x = h.prev.x = b.pos.x - 90; h.pos.y = h.prev.y = b.pos.y; h.setFacing(1, 0);
+            (window as any).__iv = setInterval(() => { if (Math.hypot(h.pos.x - b.pos.x, h.pos.y - b.pos.y) > 140) { h.pos.x = h.prev.x = b.pos.x - 90; h.pos.y = h.prev.y = b.pos.y; } h.setFacing(b.pos.x >= h.pos.x ? 1 : -1, 0); h.mana = 999; }, 100);
+          });
+          await page.keyboard.down('j');
+          await page.waitForTimeout(6000);
+          await page.screenshot({ path: `${SHOTS}/797-${cls}-t4${t4}-${vp.width}-a.png` });
+          if (t4) await page.waitForFunction(() => ((window as any).__seen.armorBreak ?? 0) > 0, null, { timeout: 90_000 }).catch(() => {});
+          else await page.waitForTimeout(20_000);
+          await page.screenshot({ path: `${SHOTS}/797-${cls}-t4${t4}-${vp.width}-b.png` });
+          const r = await page.evaluate(() => {
+            const m = window.__mca!.maze() as any;
+            return { seen: (window as any).__seen, armor: !!m.world.engines?.armor, engines: !!m.world.engines, bossHp: Math.round(m.world.boss.hp), gauge: m.gauge()?.label ?? null, scrollY: document.documentElement.scrollHeight - innerHeight, cls3: window.__mca!.app.cls3, duocSi: /Dược Sĩ|Đom Đóm Thầy|Bong Bóng/.test(document.body.innerText) };
+          });
+          await page.keyboard.up('j');
+          console.log('RES 797', vp.width, cls, t4, JSON.stringify({ ...r, errs: errs.slice(0, 3) }));
+        });
+      });
+    }
+  }
+}

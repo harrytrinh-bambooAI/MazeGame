@@ -417,7 +417,7 @@ describe('HL842 đổi chủ phòng khi quái đã hết chậm (95f9a341)', () 
   });
 });
 describe('HL842 TC-10-11 / X-15: trọn 5 vùng, 3 bé (Dược Sĩ + Hộ vệ + Pháp sư) host + 2 khách', () => {
-  beforeEach(() => { vi.useFakeTimers(); CLASSES = ['alchemist', 'guardian', 'mage']; });
+  beforeEach(() => { vi.useFakeTimers(); CLASSES = (process.env['CL'] ?? 'alchemist,guardian,mage').split(',') as never; });
   afterEach(() => vi.useRealTimers());
   it.each((process.env['REG'] ?? 'forest,crystal_mine,mist_swamp,gear_citadel,sun_moon_castle').split(','))('%s', async (rs) => { const [region, sd = 'hl842'] = rs.split(':') as [string, string?];
     LEVEL_ID = `gen:${region}:${sd}`;

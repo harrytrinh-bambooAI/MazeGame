@@ -96,7 +96,8 @@ test('10-5 Dược Sĩ vào phòng host không cls3', async ({ browser }) => {
   // Bé Dược Sĩ bấm Rời (⬅): các bé còn lại phải chơi được.
   console.log('RES 10-5a', JSON.stringify({ ...r, startWithAlch: got }));
   step('truoc Roi: ' + (await g.page.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 160)); await shot(g, '10-5-duocsi-truoc-roi');
-  await g.page.getByRole('button', { name: 'Rời', exact: true }).click({ timeout: 30_000 }).then(() => step('duoc si bam Roi'), (e) => step('Roi loi: ' + String(e).slice(0, 300)));
+  await g.page.getByTestId('lobby-leave').click({ timeout: 30_000 }).then(() => step('duoc si bam Roi'), (e) => step('Roi loi: ' + String(e).slice(0, 300)));
+  await g.page.getByTestId('lobby-leave-yes').click({ timeout: 30_000 }); step('xac nhan Roi');
   await g.page.waitForTimeout(1500);
   await shot(h, '10-5-host-sau-roi'); step('host sau Roi: ' + (await h.page.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 160) + ' | members=' + (await members(h).count()));
   await expect(members(h)).toHaveCount(2, { timeout: 60_000 });
@@ -144,15 +145,15 @@ test('10-7 host bật, khách tắt', async ({ browser }) => {
   await lobby(h);
   const g = await open(browser, 'Ban', '', 'guardian');
   // Host chọn Hộ vệ trước: khách vào được, chưa có khoá, không thẻ Dược Sĩ.
-  const pick = async (cls: 'guardian' | 'alchemist') => h.page.locator('.lb-chars button', { has: h.page.getByTestId(`head-${cls}`) }).first().click();
-  const chars = await h.page.locator('.lb-chars button').count();
+  const pick = async (cls: 'guardian' | 'alchemist') => { await h.page.locator(`.lb-chars button[aria-label="${cls === 'guardian' ? 'Chu' : 'Phu'}"]`).click({ timeout: 30_000 }); step('chon ' + cls); };
+  await h.page.waitForTimeout(4000); const chars = await h.page.locator('.lb-chars button').count(); step('the nhan vat ' + chars + ' ' + JSON.stringify(await h.page.locator('.lb-chars button').evaluateAll((b) => b.map((x) => x.getAttribute('aria-label')))));
   if (chars) await pick('guardian');
   await join(g, await create(h));
   await sync([h, g], 2);
   const first = { chars, lockHost: (await locks3(h).count()), lockGuest: await locks3(g).count(), guestCharCards3: await g.page.locator('[data-testid^="char-cls3-lock-"]').count() };
   // Host đổi sang Dược Sĩ: rời phòng, chọn thẻ Dược Sĩ, mở phòng lại, khách vào lại.
   step('10-7 pha 1 ' + JSON.stringify(first));
-  await h.page.getByRole('button', { name: 'Rời', exact: true }).click(); await g.page.waitForTimeout(3000);
+  await h.page.getByTestId('lobby-leave').click(); await g.page.waitForTimeout(3000);
   await h.page.goto('about:blank'); await g.page.goto('about:blank');
   step('about:blank'); await lobby(h); step('host vao sanh'); await pick('alchemist');
   await lobby(g); step('khach vao sanh');

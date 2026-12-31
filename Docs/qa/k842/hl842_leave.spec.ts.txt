@@ -1,0 +1,88 @@
+// K-251231-702/842: sảnh ?cls3 (TC-097-10-4..10-9, X-7). Relay cục bộ; bundle v0.9.6 THẬT = `vite preview` của tag v0.9.6 ở OLD_URL.
+import { expect, test, type Browser, type Page } from '@playwright/test';
+import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
+import { ALL_TUTORIALS } from './helpers';
+
+const SHOTS = process.env['SHOTS'] ?? '/Users/harry/.claude/jobs/51cfd598/tmp/hl842-tmp/shots';
+const OLD = process.env['OLD_URL'] ?? 'http://localhost:5384';
+let relay: LanServer;
+test.beforeAll(async () => { relay = await startLanServer({ port: 0, host: '127.0.0.1' }); });
+test.afterAll(async () => { await relay.close(); });
+test.setTimeout(900_000);
+const T0 = Date.now(); const step = (s: string) => console.log('STEP', Math.round((Date.now() - T0) / 1000), s);
+
+type P = { page: Page; errs: string[]; frames: string[]; base: string; flags: string; name: string };
+async function open(browser: Browser, name: string, flags: string, cls: 'alchemist' | 'assassin' | 'guardian', o: { old?: boolean; noF?: boolean } = {}): Promise<P> {
+  const ctx = await browser.newContext({ viewport: { width: 667, height: 375 }, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  const p: P = { page, errs: [], frames: [], base: o.old ? OLD : '', flags, name };
+  page.on('pageerror', (e) => p.errs.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') p.errs.push(m.text()); });
+  page.on('websocket', (ws) => { ws.on('framereceived', (f) => p.frames.push(String(f.payload))); ws.on('framesent', (f) => p.frames.push('>' + String(f.payload))); ws.on('close', () => p.frames.push('CLOSE')); });
+  await page.addInitScript(({ ids, noF }) => {
+    localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids, coachDone: ['*'] }));
+    localStorage.setItem('mca.partyGuide.seen', '1');
+    if (noF) { const send = WebSocket.prototype.send; WebSocket.prototype.send = function (d) { if (typeof d === 'string' && d.includes('"hello"')) { const j = JSON.parse(d); const strip = (o: any) => { if (o && typeof o === 'object') { if (o.k === 'hello') delete o.f; Object.values(o).forEach(strip); } }; strip(j); d = JSON.stringify(j); } return send.call(this, d); }; }
+  }, { ids: ALL_TUTORIALS, noF: !!o.noF });
+  await page.goto(`${p.base}/?res=1&nosw${flags}`);
+  await expect(page.getByTestId('register-name')).toBeVisible({ timeout: 90_000 });
+  if (cls === 'alchemist') await page.locator('.class-card', { has: page.getByTestId('head-alchemist') }).click();
+  if (cls === 'assassin') await page.locator('.class-card').nth(3).click();
+  await page.getByTestId('register-name').fill(name);
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('register-name')).toBeHidden({ timeout: 60_000 });
+  await page.waitForTimeout(2500);
+  await lobby(p);
+  return p;
+}
+async function lobby(p: P, flags = p.flags) {
+  await p.page.goto(`${p.base}/?res=1&nosw&lobby&lan=127.0.0.1:${relay.port}${flags}`);
+  await expect(p.page.getByTestId('lobby')).toBeVisible({ timeout: 90_000 });
+  await p.page.getByTestId('net-pick-lan').click();
+}
+async function create(h: P) {
+  await h.page.getByTestId('lobby-create').click();
+  await h.page.getByTestId('create-ok').click();
+  await expect(h.page.getByTestId('lobby-code')).toBeVisible({ timeout: 30_000 });
+  return (await h.page.getByTestId('lobby-code').textContent())!.replace(/\D/g, '');
+}
+async function join(g: P, code: string) {
+  await g.page.getByTestId(`room-card-${code}`).click();
+  await expect(g.page.getByTestId('lobby-code')).toBeVisible({ timeout: 30_000 });
+}
+const members = (p: P) => p.page.locator('[data-testid^="member-status-"]');
+const locks3 = (p: P) => p.page.locator('[data-testid^="member-cls3-lock-"]');
+const locks2 = (p: P) => p.page.locator('[data-testid^="member-cls2-lock-"]');
+const starts = (p: P) => p.frames.filter((f) => /"k":"start"/.test(f)).length;
+const shot = (p: P, n: string) => p.page.screenshot({ path: `${SHOTS}/${n}.png` });
+const sync = async (ps: P[], n: number) => { for (const p of ps) await expect(members(p)).toHaveCount(n, { timeout: 30_000 }); await ps[0]!.page.waitForTimeout(3000); };
+/** Đội trưởng bấm 🚀 rồi chờ 8 s; trả số tin start mỗi máy khách nhận. */
+async function tryStart(h: P, guests: P[]) {
+  const before = guests.map(starts);
+  await h.page.getByTestId('lobby-start').click();
+  await h.page.waitForTimeout(9000);
+  return guests.map((g, i) => starts(g) - before[i]!);
+}
+const lockInfo = async (p: P, sel: ReturnType<typeof locks3>) => ({ n: await sel.count(), text: (await sel.allTextContents()).join('|') });
+const close = async (...ps: P[]) => { for (const p of ps) await p.page.context().close(); };
+const addChar = (p: P, classId: string) => p.page.evaluate(async (c) => { await (window as any).__mca.app.createCharacter({ name: 'Phu', classId: c, gender: 'female' }); }, classId);
+
+
+const ctl = (p: P, n: number) => p.frames.slice(n).filter((f) => f === 'CLOSE' || /"t":"(leave|away|bye|closed|host|joined|join)"/.test(f)).map((f) => f.slice(0, 90));
+for (const v of ['alch-khong-start', 'alch-sau-start', 'guardian-doi-chung'] as const) {
+  test(`dbg leave ${v}`, async ({ browser }) => {
+    const h = await open(browser, 'Chu', '', 'guardian');
+    const b = await open(browser, 'Kem', '', 'guardian');
+    const g = await open(browser, 'Duoc', '&cls3', v === 'guardian-doi-chung' ? 'guardian' : 'alchemist');
+    const code = await create(h);
+    await join(b, code); await join(g, code);
+    await sync([h, b, g], 3);
+    if (v === 'alch-sau-start') await tryStart(h, [b, g]);
+    const nh = h.frames.length, ng = g.frames.length;
+    await g.page.getByTestId('lobby-leave').click({ timeout: 30_000 });
+    await h.page.waitForTimeout(15_000);
+    console.log('RES dbg', v, JSON.stringify({ hostMembers: await members(h).count(), guestInRoom: await g.page.getByTestId('lobby-code').count(), guestFrames: ctl(g, ng), hostFrames: ctl(h, nh) }));
+    await shot(g, `dbg-${v}-guest`); await shot(h, `dbg-${v}-host`);
+    await close(h, b, g);
+  });
+}

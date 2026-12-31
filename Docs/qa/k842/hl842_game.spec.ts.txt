@@ -1,0 +1,148 @@
+// K-251231-842: chơi chung 2 trình duyệt (Dược Sĩ host + Hộ vệ khách): TC-097-10-2, 10-3, 10-12, 10-13, R-3, R-8, X-27. Relay cục bộ.
+import { expect, test, type Browser, type Page } from '@playwright/test';
+import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
+import { ALL_TUTORIALS, waitForMaze } from './helpers';
+
+const SHOTS = '/Users/harry/.claude/jobs/51cfd598/tmp/hl842-tmp/shots';
+let relay: LanServer;
+test.beforeAll(async () => { relay = await startLanServer({ port: 0, host: '127.0.0.1' }); });
+test.afterAll(async () => { await relay.close(); });
+test.setTimeout(900_000);
+
+type P = { page: Page; errs: string[] };
+async function open(browser: Browser, name: string, cls: 'alchemist' | 'guardian'): Promise<P> {
+  const ctx = await browser.newContext({ viewport: { width: 667, height: 375 }, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  const p = { page, errs: [] as string[] };
+  page.on('pageerror', (e) => p.errs.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') p.errs.push(m.text()); });
+  await page.addInitScript((ids) => { localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids, coachDone: ['*'] })); localStorage.setItem('mca.partyGuide.seen', '1'); }, ALL_TUTORIALS);
+  await page.goto('/?res=1&cls3');
+  await expect(page.getByTestId('register-name')).toBeVisible({ timeout: 90_000 });
+  if (cls === 'alchemist') await page.locator('.class-card', { has: page.getByTestId('head-alchemist') }).click();
+  await page.getByTestId('register-name').fill(name);
+  await page.keyboard.press('Enter');
+  await waitForMaze(page);
+  await page.goto(`/?res=1&cls3&lobby&lan=127.0.0.1:${relay.port}`);
+  await expect(page.getByTestId('lobby')).toBeVisible({ timeout: 90_000 });
+  await page.getByTestId('net-pick-lan').click();
+  return p;
+}
+const ev = <T = unknown>(p: P, body: string) => p.page.evaluate(`(() => { const app = window.__mca.app; const m = window.__mca.maze(); const w = m?.world; ${body} })()`) as Promise<T>;
+const shot = (p: P, n: string) => p.page.screenshot({ path: `${SHOTS}/${n}.png` });
+const both = async (h: P, g: P, n: string) => { await shot(h, `${n}-host`); await shot(g, `${n}-guest`); };
+const log = (k: string, v: unknown) => console.log('RES', k, JSON.stringify(v));
+
+test('chơi chung Dược Sĩ + Hộ vệ', async ({ browser }) => {
+  const h = await open(browser, 'Duoc', 'alchemist');
+  const g = await open(browser, 'Khien', 'guardian');
+  await h.page.getByTestId('lobby-create').click();
+  await h.page.getByTestId('create-ok').click();
+  await expect(h.page.getByTestId('lobby-code')).toBeVisible();
+  const code = (await h.page.getByTestId('lobby-code').textContent())!.replace(/\D/g, '');
+  await g.page.getByTestId(`room-card-${code}`).click();
+  await expect(g.page.getByTestId('lobby-code')).toBeVisible();
+  await h.page.waitForTimeout(3000);
+  await both(h, g, '10-13-sanh');
+  log('10-13 sanh', { hostHeadAlch: await h.page.getByTestId('head-alchemist').count(), guestHeadAlch: await g.page.getByTestId('head-alchemist').count(), aria: await g.page.locator('[data-testid="member-0"]').getAttribute('aria-label') });
+  await g.page.getByTestId('lobby-team').click();
+  await g.page.waitForTimeout(800);
+  await shot(g, '10-13-the-doi-guest');
+  log('10-13 the doi', { text: (await g.page.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 400), headAlch: await g.page.getByTestId('head-alchemist').count() });
+  await g.page.goto(g.page.url()).catch(() => {});
+  await g.page.getByTestId('net-pick-lan').click({ timeout: 60_000 }).catch(() => {});
+  if (!(await g.page.getByTestId('lobby-code').isVisible().catch(() => false))) await g.page.getByTestId(`room-card-${code}`).click({ timeout: 30_000 });
+  await expect(g.page.getByTestId('lobby-code')).toBeVisible();
+  await h.page.waitForTimeout(2000);
+  await h.page.getByTestId('lobby-start').click();
+  for (const p of [h, g]) { await waitForMaze(p.page); await p.page.waitForFunction(() => window.__mca!.party()?.net === 'ok' && window.__mca!.party()!.time > 1500, null, { timeout: 90_000 }); }
+  await ev(h, 'window.__mca.partyCalm(); window.__mca.partyGather(); w.godMode = true;');
+  await h.page.waitForTimeout(1500);
+  await both(h, g, '10-13-hud');
+
+  // TC-097-10-12 / R-3: Balo + vũ khí + Trấn Phái khoá giữa ván trên CẢ hai máy.
+  for (const [n, p] of [['host', h], ['guest', g]] as const) {
+    const kit = () => ev<string>(p, 'const x = w.heroes[w.viewSeat]; return JSON.stringify([x.weapon, Object.values(x.skills).map((s) => s?.id), x.boots ?? null, app.character.equipped ?? app.character.equipment ?? null]);');
+    const before = await kit();
+    await p.page.keyboard.press('Tab'); await p.page.waitForTimeout(700);
+    const s1 = await ev<string>(p, 'return app.store.get().screen;');
+    await shot(p, `10-12-R3-tab-${n}`);
+    await p.page.keyboard.press('i'); await ev(p, 'app.openBag();'); await p.page.waitForTimeout(500);
+    const s2 = await ev<string>(p, 'return app.store.get().screen;');
+    // Trấn Phái / đổi chiêu / đổi vũ khí đều đi qua balo hoặc nút trên HUD:
+    const hudBtns = await ev<string[]>(p, 'const hud = window.__mca.hud(); return hud?.touchUi?.buttonRects?.().map((b) => b.id) ?? [];');
+    await ev(p, "const hud = window.__mca.hud(); hud.onSwapWeapon?.(); hud.openKit?.(); hud.cycleWeapon?.(); hud.openTalent?.();").catch((e) => log('10-12 hook', String(e).slice(0, 100)));
+    await p.page.waitForTimeout(500);
+    const after = await kit();
+    log('10-12', { n, tab: s1, openBag: s2, hudBtns, same: before === after, before, screenAfter: await ev(p, 'return app.store.get().screen;') });
+  }
+
+  // TC-097-W-1: khách lên cấp giữa màn (19 -> 20).
+  await ev(g, `app.character.level = 19; m.refreshStats();`); await h.page.waitForTimeout(1500);
+  await ev(h, 'const x = w.heroes[1]; x.hp = Math.round(x.maxHp * 0.4); x.mana = 0;'); await h.page.waitForTimeout(800);
+  const st = (p: P) => ev(p, 'const x = w.heroes[1]; return { hp: Math.round(x.hp), maxHp: Math.round(x.maxHp), mana: Math.round(x.mana), maxMana: Math.round(x.maxMana), def: +x.def.toFixed?.(1), speed: Math.round(x.speed) };');
+  const w0 = { host: await st(h), guest: await st(g) };
+  await ev(g, `app.character.level = 20; m.onLevelUp();`); await h.page.waitForTimeout(1500);
+  await both(h, g, 'W1-len-cap');
+  log('W-1', { truoc: w0, sau: { host: await st(h), guest: await st(g) } });
+
+  // TC-097-10-2: ba bình.
+  for (const [n, id] of [['damage', 'kit_alchemist_yduoc_10'], ['speed', 'kit_alchemist_yduoc_20'], ['def', 'kit_alchemist_yduoc_30']] as const) {
+    await ev(h, `window.__mca.partyGather(); const hh = w.heroes[0], o = w.heroes[1]; o.pos = { x: hh.pos.x + 40, y: hh.pos.y }; o.prev = { ...o.pos }; hh.skills = { ...hh.skills, K: app.content.classKit.skills.find((s) => s.id === '${id}') }; hh.mana = hh.maxMana = 999; hh.cooldowns && Object.keys(hh.cooldowns).forEach((k) => delete hh.cooldowns[k]);`);
+    await h.page.waitForTimeout(500);
+    await h.page.keyboard.press('k');
+    await g.page.waitForFunction((k) => window.__mca!.maze()!.world.heroes[1]!.alchBuff.some((b: any) => b.kind === k && b.until > window.__mca!.maze()!.world.time), n, { timeout: 20_000 }).catch(() => {});
+    await g.page.waitForTimeout(250);
+    await both(h, g, `10-2-${n}`);
+    const info = async (p: P) => ev(p, `const x = w.heroes[1]; const v = m.heroViews[1]; return { amt: +x.alchAmt('${n}', w.time).toFixed(2), has: x.alchBuff.some((b) => b.kind === '${n}' && b.until > w.time), iconsVisible: v.alch?.icons.filter((i) => i?.visible).length ?? 0, ringsVisible: v.alch?.fx.filter((f) => f?.visible).length ?? 0, speed: +x.runSpeed(1, w.time).toFixed(2) };`);
+    log(`10-2 ${n}`, { host: await info(h), guest: await info(g) });
+  }
+
+  // TC-097-10-3 + X-27: độc + 💤 trên quái thường, cả hai máy.
+  const spawn = `const hh = w.heroes[0]; const e = w.enemies.find((x) => x.alive && !x.elite && !x.boss) ?? w.enemies[0]; e.pos.x = e.prev.x = hh.pos.x + 90; e.pos.y = e.prev.y = hh.pos.y; e.hp = e.maxHp = 1e5; e.freezeUntil = w.time + 120000; e.cooldownUntil = w.time + 120000; hh.setFacing(1, 0); window.__uid = e.uid;`;
+  const mons = async (p: P, uid: number) => ev(p, `const e = w.enemies.find((x) => x.uid === ${uid}); return e ? { hp: Math.round(e.hp), alive: e.alive, poison: e.poisonUntil > w.time, drowsy: w.drowsyUntil(e) > w.time } : null;`);
+  for (const [n, id] of [['ab', 'kit_alchemist_doc_10'], ['vung', 'kit_alchemist_doc_10_cauldron']] as const) {
+    await ev(h, `${spawn} hh.skills = { ...hh.skills, K: [...app.content.classKit.skills, ...app.content.classKit.weaponSkills].find((s) => s.id === '${id}') }; hh.mana = 999; hh.cooldowns && Object.keys(hh.cooldowns).forEach((k) => delete hh.cooldowns[k]);`);
+    const uid = await h.page.evaluate(() => (window as any).__uid as number);
+    await h.page.waitForTimeout(400);
+    await h.page.keyboard.press('k');
+    await g.page.waitForFunction((u) => { const w = window.__mca!.maze()!.world; const e = w.enemies.find((x) => x.uid === u); return !!e && w.drowsyUntil(e) > w.time; }, uid, { timeout: 20_000 }).catch(() => {});
+    await g.page.waitForTimeout(150);
+    await both(h, g, `10-3-X27-${n}`);
+    log(`10-3 ${n}`, { host: await mons(h, uid), guest: await mons(g, uid) });
+    await h.page.waitForTimeout(6000);
+    log(`10-3 ${n} sau 6s`, { host: await mons(h, uid), guest: await mons(g, uid) });
+    await both(h, g, `X27-${n}-het`);
+  }
+
+  // TC-097-R-8: quái chết trong vùng ngủ gật.
+  await ev(h, `${spawn} hh.mana = 999; hh.cooldowns && Object.keys(hh.cooldowns).forEach((k) => delete hh.cooldowns[k]);`);
+  const uid = await h.page.evaluate(() => (window as any).__uid as number);
+  await h.page.waitForTimeout(400);
+  await h.page.keyboard.press('k');
+  await g.page.waitForTimeout(700);
+  await both(h, g, 'R8-truoc');
+  const before = { host: await mons(h, uid), guest: await mons(g, uid) };
+  await ev(h, `const e = w.enemies.find((x) => x.uid === ${uid}); e.hp = 1;`);
+  await h.page.waitForTimeout(2500);
+  await both(h, g, 'R8-sau');
+  log('R-8', { before, after: { host: await mons(h, uid), guest: await mons(g, uid) } });
+
+  // TC-097-10-13: màn kết quả.
+  await ev(h, 'window.__mca.partyCalm();');
+  const exit = await ev<{ tx: number; ty: number }>(h, 'const e = w.exits[0]; return { tx: e.tx, ty: e.ty };');
+  for (let k = 0; k < 20; k++) {
+    await ev(h, `[0, 1].forEach((i) => window.__mca.partyMove(i, ${exit.tx}, ${exit.ty + 1})); window.__mca.partyCalm();`);
+    await h.page.waitForTimeout(200);
+    await h.page.evaluate(() => window.__mca!.setInput({ mx: 0, my: 0, attack: false, interact: true }));
+    await h.page.waitForTimeout(350);
+    await h.page.evaluate(() => window.__mca!.setInput(null));
+    if ((await ev<string>(h, 'return app.store.get().screen;')) === 'victory') break;
+    await h.page.waitForTimeout(300);
+  }
+  await g.page.waitForFunction(() => window.__mca!.app.store.get().screen === 'victory', null, { timeout: 30_000 }).catch(() => {});
+  await h.page.waitForTimeout(2500);
+  await both(h, g, '10-13-ket-qua');
+  for (const [n, p] of [['host', h], ['guest', g]] as const) log('10-13 ket qua', { n, screen: await p.page.evaluate(() => window.__mca!.app.store.get().screen), headAlch: await p.page.getByTestId('head-alchemist').count(), text: (await p.page.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 250) });
+  log('console', { host: h.errs, guest: g.errs });
+});
