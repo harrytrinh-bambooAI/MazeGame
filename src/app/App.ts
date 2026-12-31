@@ -9,6 +9,7 @@ import { nameProblem, type NewCharacterInput } from '@/domain/character/characte
 import { LocalPinVault, type PinVault } from './accountPin';
 import { LocalAccountStore, idFlowOn, type AccountStore } from './accountId';
 import { HttpAccountApi, SyncedAccountStore, resolveAccountBase } from './accountServer';
+import { updateActions } from './swUpdate';
 import { accountSummary, type AccountSummary } from '@/domain/character/account';
 import { CLASS_KIT_LIVE } from '@/domain/character/classKit';
 import type { RewardResult, RewardSource } from '@/domain/commands/rewardCommands';
@@ -209,7 +210,15 @@ export class App {
         return (await this.service.importCharacter(JSON.stringify(save))).id;
       },
       refresh: () => this.refreshCharacters(),
-    }, { get: (k) => localStorage.getItem(k), set: (k, v) => localStorage.setItem(k, v) }, (charId) => this.onKicked(charId));
+    }, { get: (k) => localStorage.getItem(k), set: (k, v) => localStorage.setItem(k, v) }, (charId) => this.onKicked(charId), () => this.onNewer());
+  }
+  private newerAt = 0;
+  /** Máy chủ giữ bản lưu của bản game mới hơn (PD-774, 775): icon 🔄 và hỏi bản mới bằng đường cập nhật sẵn có; gộp các lần gọi dồn. */
+  private onNewer() {
+    if (Date.now() - this.newerAt < 10_000) return;
+    this.newerAt = Date.now();
+    this.toast('🔄', 'warn');
+    void updateActions.check();
   }
   /** Máy khác vừa đăng nhập cùng ID (một phiên mỗi ID): báo bằng icon; đang ở menu làng của nhân vật đó thì về màn chọn người chơi, nhập lại ID mới vào được. */
   private onKicked(charId: string) {

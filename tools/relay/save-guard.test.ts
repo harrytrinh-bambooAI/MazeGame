@@ -5,6 +5,7 @@ import type { AddressInfo } from 'node:net';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { LocalAccountStore } from '../../src/app/accountId';
 import { HttpAccountApi, SyncedAccountStore } from '../../src/app/accountServer';
+import { SAVE_VERSION } from '../../src/domain/records';
 import { createAccountApi } from './accounts.mjs';
 
 let server: Server;
@@ -58,84 +59,144 @@ describe('máy chủ: phiên bản bản lưu', () => {
   });
 });
 
-/** Một máy: bản cục bộ + SyncedAccountStore thật. `reads` = phiên bản cao nhất máy này đọc được (như characterBundle). */
-function device(reads: number) {
+const NEW = SAVE_VERSION + 1;
+
+/** Một máy: bản cục bộ + SyncedAccountStore thật. `writes` = định dạng máy này ghi; đọc bản cao hơn app thì ném như characterBundle. */
+function device(writes: number) {
   const m = new Map<string, string>();
   const kv = { get: (k: string) => m.get(k) ?? null, set: (k: string, v: string) => void m.set(k, v) };
   const local = new LocalAccountStore(kv);
   const calls: string[] = [];
-  const api = new HttpAccountApi(base, (url, init) => (calls.push(init?.method ?? 'GET'), fetch(url, init)));
+  const api = new HttpAccountApi(base, (url, init) => {
+    calls.push(`${init?.method ?? 'GET'}${String(url).includes('login=1') ? ' login' : ''}`);
+    return fetch(url, init);
+  });
   const d = {
     local,
     calls,
-    data: { save: save(reads, 'trong'), updatedAt: 0 },
-    play(mark: string, level: number) {
-      d.data = { save: save(reads, mark, level), updatedAt: d.data.updatedAt + Date.now() };
+    newer: 0,
+    imported: 0,
+    data: new Map<string, { save: object; updatedAt: number }>(),
+    play(mark: string, level: number, charId = 'c1') {
+      d.data.set(charId, { save: save(writes, mark, level), updatedAt: (d.data.get(charId)?.updatedAt ?? 0) + Date.now() });
     },
+    mark: (charId = 'c1') => (d.data.get(charId)!.save as { mark: string }).mark,
     store: null as unknown as SyncedAccountStore,
   };
   d.store = new SyncedAccountStore(
     local,
     api,
     {
-      exportSave: async () => structuredClone(d.data),
+      exportSave: async (charId) => structuredClone(d.data.get(charId) ?? null),
       importSave: async (s) => {
         const x = s as ReturnType<typeof save>;
-        if ((x.saveVersion as number) > reads) throw new Error('File từ phiên bản game mới hơn');
-        d.data = { save: structuredClone(x), updatedAt: d.data.updatedAt + 1 };
+        if ((x.saveVersion as number) > writes) throw new Error('File từ phiên bản game mới hơn');
+        d.imported += 1;
+        d.data.set('c1', { save: structuredClone(x), updatedAt: 1 });
         return 'c1';
       },
     },
     kv,
+    () => {},
+    () => void (d.newer += 1),
   );
   return d;
 }
 
-describe('hai máy cùng ID (kịch bản K-805)', () => {
-  it('máy B còn 0.9.6 đăng nhập rồi chơi vượt cấp: máy chủ vẫn giữ bản của máy A', async () => {
-    // B từng dùng ID này từ trước (có bản lưu 0.9.6 cũ); A đã lên bản mới.
-    const b = device(4);
+/** Máy A (bản mới hơn) đẩy bản lưu lên cho đúng ID này và đang giữ phiên. */
+async function newerAccount(id?: string) {
+  const a = device(NEW);
+  a.play('nghe-moi', 10);
+  if (id) {
+    await a.local.adopt('c1', id, true);
+    await a.store.login(id);
+    await a.store.push('c1');
+    return { a, id };
+  }
+  return { a, id: (await a.store.ensure('c1', 'Kem'))! };
+}
+
+describe('máy chủ giữ bản định dạng mới hơn app (S98-26)', () => {
+  it('AC-BL-1 · chọn nhân vật: không lỗi, không đè hai phía, báo cần bản mới', async () => {
+    const b = device(SAVE_VERSION);
     b.play('cu', 3);
     const id = (await b.store.ensure('c1', 'Kem'))!;
-    const a = device(5);
-    a.play('nghe-moi', 10);
-    await a.local.adopt('c1', id, true);
-    expect((await a.store.login(id)).ok).toBe(true);
-    await a.store.push('c1');
-
-    // B còn token cũ: lần nhập ID đầu bị máy chủ đá (409), bé nhập lại thì B nhận phiên dù không đọc được bản mới.
+    const { a } = await newerAccount(id);
+    await b.store.login(id); // token cũ của B: lần đầu bị đá (409), như hiện nay
     await b.store.login(id);
-    expect(await b.store.needsLogin('c1')).toBe(true);
-    // Hành vi mã 0.9.6 (y hệt hiện tại): máy chủ đang hơn → sync NÉM lỗi đọc bản mới (`return pullFrom` không await),
-    // nhưng phiên đã về B. Không PUT, không đè.
     b.calls.length = 0;
-    await expect(b.store.login(id)).rejects.toThrow('mới hơn');
-    expect(await b.store.needsLogin('c1')).toBe(false);
-    await expect(b.store.sync('c1')).rejects.toThrow('mới hơn');
-    expect(b.calls).toEqual(['GET', 'GET']);
-    expect((b.data.save as { mark: string }).mark).toBe('cu');
+    b.newer = 0;
+    expect(await b.store.sync('c1')).toBe('newer');
     b.play('cu-vuot-cap', 20);
-    b.calls.length = 0;
+    expect(await b.store.sync('c1')).toBe('newer');
     expect(await b.store.push('c1')).toBe(false);
-    expect(await b.store.sync('c1')).toBe('same'); // saved=false: không lỗi, không treo
-    expect(b.calls).toEqual(['GET', 'PUT', 'GET', 'PUT']); // mỗi lần đồng bộ một GET + một PUT, không gọi lại dồn dập
-    expect((b.data.save as { mark: string }).mark).toBe('cu-vuot-cap'); // bản trên máy B không bị đụng
-
-    // A nhập lại ID: nhận đúng bản của mình.
-    expect((await a.store.login(id)).ok).toBe(true);
-    expect(a.data.save).toMatchObject({ mark: 'nghe-moi', saveVersion: 5 });
+    expect(b.calls).toEqual(['GET', 'GET', 'GET']); // không PUT
+    expect(b.newer).toBe(3);
+    expect(b.imported).toBe(0);
+    expect(b.mark()).toBe('cu-vuot-cap');
+    await a.store.login(id);
+    await a.store.login(id);
+    expect(a.mark()).toBe('nghe-moi');
   });
 
-  it('máy 0.9.6 chưa từng có nhân vật: báo sai ID, không tạo gì, không đụng bản trên máy chủ', async () => {
-    const a = device(5);
-    a.play('nghe-moi', 10);
+  it('AC-BL-2 · nhập ID trên bàn phím: vào được bằng bản trên máy (kể cả máy từng bị đá)', async () => {
+    const b = device(SAVE_VERSION);
+    b.play('cu', 3);
+    const id = (await b.store.ensure('c1', 'Kem'))!;
+    await newerAccount(id);
+    await b.store.login(id);
+    expect(await b.store.needsLogin('c1')).toBe(true);
+    expect(await b.store.login(id)).toEqual({ ok: true, charId: 'c1' });
+    expect(await b.store.needsLogin('c1')).toBe(false);
+    expect(b.mark()).toBe('cu');
+  });
+
+  it('AC-BL-2 · đọc bản tải về lỗi bất kỳ: sync không ném', async () => {
+    const a = device(SAVE_VERSION);
+    a.play('may-a', 10);
     const id = (await a.store.ensure('c1', 'Kem'))!;
-    const b = device(4);
-    expect((await b.store.login(id)).ok).toBe(false);
-    expect(b.calls).toEqual(['GET']);
-    // A đã bị đá phiên (GET ?login=1 của B): nhập lại ID là vào được, đúng bản của mình.
-    await a.store.login(id);
-    expect((await a.store.login(id)).ok).toBe(true);
-    expect((a.data.save as { mark: string }).mark).toBe('nghe-moi');
+    const b = device(0); // importSave luôn ném, bản máy chủ không mới hơn app
+    b.play('may-b', 1);
+    await b.local.adopt('c1', id, true);
+    expect(await b.store.sync('c1')).toBe('offline');
+    expect((await b.store.login(id)).ok).toBe(true);
+  });
+
+  it('AC-BL-3 · nhân vật đầu gặp bản mới hơn, nhân vật sau vẫn đồng bộ', async () => {
+    const { id } = await newerAccount();
+    const b = device(SAVE_VERSION);
+    b.play('mot', 1);
+    b.play('hai', 2, 'c2');
+    await b.local.adopt('c1', id, true);
+    await b.store.ensure('c2', 'Bo');
+    b.play('hai-moi', 4, 'c2');
+    const results = [];
+    for (const c of ['c1', 'c2']) results.push(await b.store.sync(c));
+    expect(results).toEqual(['newer', 'pushed']);
+  });
+
+  it('AC-BL-4 · máy chưa có nhân vật: báo cần bản mới, không tính lần sai, không tạo nhân vật, máy kia không bị đá', async () => {
+    const { a, id } = await newerAccount();
+    const b = device(SAVE_VERSION);
+    for (let i = 0; i < 6; i++) expect(await b.store.login(id)).toEqual({ ok: false, newer: true, lockLeftMs: 0, triesLeft: expect.any(Number) });
+    expect(b.calls).toEqual(Array(6).fill('GET')); // chỉ đọc, không nhận phiên
+    expect(await b.local.lockLeftMs()).toBe(0);
+    expect(await b.local.charOf(id)).toBeNull();
+    expect(b.newer).toBe(6);
+    expect(b.imported).toBe(0);
+    // A vẫn giữ phiên: bị đá thì sync trả 'kicked' ('newer' chỉ vì lớp máy khách trong test so với SAVE_VERSION hiện tại).
+    expect(await a.store.sync('c1')).toBe('newer');
+    expect(await a.store.needsLogin('c1')).toBe(false);
+  });
+
+  it('bản máy chủ đọc được: máy mới vẫn đăng nhập và nhận phiên như trước', async () => {
+    const a = device(SAVE_VERSION);
+    a.play('may-a', 10);
+    const id = (await a.store.ensure('c1', 'Kem'))!;
+    const b = device(SAVE_VERSION);
+    expect(await b.store.login(id)).toEqual({ ok: true, charId: 'c1' });
+    expect(b.calls).toEqual(['GET', 'GET login']);
+    expect(b.mark()).toBe('may-a');
+    expect(await a.store.sync('c1')).toBe('kicked');
   });
 });

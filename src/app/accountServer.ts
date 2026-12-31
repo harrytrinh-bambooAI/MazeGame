@@ -1,5 +1,7 @@
 // Nối máy chủ tài khoản (relay Fly, Docs/platform/ACCOUNT-API.md v1.00, K-60 của Justin) vào `AccountStore`.
 // Máy chủ: đăng ký tên → ID, tải/lưu save theo ID. Không có relay hoặc mất mạng → bản cục bộ vẫn chạy (offline).
+import { SAVE_VERSION } from '@/domain/records';
+import { MAX_FAILS } from './accountPin';
 import { LocalAccountStore, normalizeId, type AccountStore, type LoginResult } from './accountId';
 
 /** URL gốc của API từ VITE_RELAY_URL (wss → https, bỏ đuôi /lan); null nếu vắng/sai. */
@@ -88,8 +90,11 @@ export interface SaveBridge {
   refresh?(): Promise<void>;
 }
 
-/** Kết quả một lần đồng bộ: kéo về / đẩy lên / bằng nhau / bỏ qua (đang trong ván) / offline. */
-export type SyncResult = 'pulled' | 'pushed' | 'same' | 'skipped' | 'offline' | 'kicked';
+/** Kết quả một lần đồng bộ: kéo về / đẩy lên / bằng nhau / bỏ qua (đang trong ván) / offline / máy chủ giữ bản app này chưa đọc được. */
+export type SyncResult = 'pulled' | 'pushed' | 'same' | 'skipped' | 'offline' | 'kicked' | 'newer';
+
+/** Bản lưu do app mới hơn ghi (PD-774): không kéo về, không đẩy đè. */
+const isNewer = (save: unknown) => Number((save as { saveVersion?: unknown } | null)?.saveVersion) > SAVE_VERSION;
 
 export const LOCK_REMOTE_MS = 5 * 60_000;
 
@@ -119,8 +124,8 @@ function cmpProgress(a: number[], b: number[]): number {
 
 export class SyncedAccountStore implements AccountStore {
   private dead = new Set<string>(); // ID máy chủ báo 404/401 trong phiên này: không thử lặp (tránh khoá IP cả nhà)
-  /** `onKicked`: gọi khi máy chủ báo phiên của nhân vật này đã bị đăng nhập nơi khác thay (App đưa về màn đăng nhập). */
-  constructor(private local: LocalAccountStore, private api: AccountApi, private bridge: SaveBridge, private kv: Kv = { get: () => null, set: () => {} }, private onKicked: (charId: string) => void = () => {}) {}
+  /** `onKicked`: gọi khi máy chủ báo phiên của nhân vật này đã bị đăng nhập nơi khác thay (App đưa về màn đăng nhập). `onNewer`: máy chủ giữ bản mới hơn app (App báo 🔄 và hỏi bản mới). */
+  constructor(private local: LocalAccountStore, private api: AccountApi, private bridge: SaveBridge, private kv: Kv = { get: () => null, set: () => {} }, private onKicked: (charId: string) => void = () => {}, private onNewer: () => void = () => {}) {}
 
   /** Nhân vật này đã bị đá và chưa nhập lại ID: App bắt nhập ID thay vì vào thẳng. */
   async needsLogin(charId: string): Promise<boolean> {
@@ -239,6 +244,10 @@ export class SyncedAccountStore implements AccountStore {
       const r = await this.api.get(id, { token: had || undefined, login: takeOver });
       if (takeOver) this.setKicked(id, false);
       this.saveToken(id, r.token);
+      if (isNewer(r.save)) {
+        this.onNewer();
+        return 'newer';
+      }
       const b = this.base(charId);
       const localChanged = !b || snap.updatedAt !== b.l;
       const serverChanged = !b || r.updatedAt !== b.s;
@@ -257,8 +266,8 @@ export class SyncedAccountStore implements AccountStore {
         this.setBase(charId, after?.updatedAt ?? snap.updatedAt, x.updatedAt);
         return 'pulled';
       };
-      if (login && wasKicked && r.save) return pullFrom(r); // máy từng bị đá nhập lại ID: NHẬN bản máy chủ, bản cục bộ cũ không được đè lên (K-389)
-      if (wins(r)) return pullFrom(r);
+      if (login && wasKicked && r.save) return await pullFrom(r); // máy từng bị đá nhập lại ID: NHẬN bản máy chủ, bản cục bộ cũ không được đè lên (K-389)
+      if (wins(r)) return await pullFrom(r);
       if (localChanged || !r.save) {
         const sendAt = Math.max(localAt, r.updatedAt + 1);
         const w = await this.api.put(id, snap.save, sendAt, this.token(id));
@@ -293,6 +302,11 @@ export class SyncedAccountStore implements AccountStore {
       return this.local.login(id);
     }
     try {
+      // Đọc trước, chưa nhận phiên: bản app này không đọc được thì không đá máy đang chơi và không tính là nhập sai.
+      if (isNewer((await this.api.get(id)).save)) {
+        this.onNewer();
+        return { ok: false, newer: true, lockLeftMs: 0, triesLeft: MAX_FAILS };
+      }
       const r = await this.api.get(id, { login: true });
       const charId = r.save ? await this.bridge.importSave(r.save) : null;
       if (charId) {
