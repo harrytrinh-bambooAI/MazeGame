@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: sửa bảng số nghề Dược Sĩ 0.9.7 (v1.01): buff Giáp bỏ hệ số giảm sát thương nhận, ghi theo hướng phòng thủ ×1,25 chờ kỹ thuật chốt; ghi rõ buff cộng dồn tới trần +30 %, độc tối đa 6 lớp, bình ném cho 1 bạn gần nhất, số Mưa Thuốc Thần và Phước Vô Tận (K-251231-663).
 - Tài liệu: chốt các điểm mở của nghề Dược Sĩ 0.9.7 (buff cộng dồn tới trần +30 %, độc tối đa 6 lớp, bình buff ném cho bạn gần nhất, bỏ hai chi tiết thêm ngoài nguồn) để sửa yêu cầu và bảng số, sửa chữ thẻ mở chiêu cuối T4 trong kế hoạch sprint.
 - Tài liệu: viết yêu cầu Giáp Cỗ Máy và mở chiêu cuối T4 cho 0.9.7: cỗ máy rất mạnh với quái thường nhưng bị trần mỗi giây lên boss và tinh anh, phần dư thành vỡ giáp (boss choáng ngắn và nổ lớn), T4 chỉ bật khi đo trần boss đạt, nghề cũ chơi một mình giữ y như trước (PD-662..665, K-251231-654).
 - Tài liệu: soát chéo yêu cầu nghề Dược Sĩ 0.9.7 với số chiêu, kế hoạch sprint và các quyết định: 34 chỗ cần sửa (6 nặng: số chiêu theo từng vũ khí, trần lớp độc, cách cộng buff, buff Giáp, cách chọn bạn nhận bình), chờ người viết sửa (K-251231-657).

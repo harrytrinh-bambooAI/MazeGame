@@ -1,6 +1,6 @@
 # Số liệu 10 chiêu × 3 vũ khí nghề Dược Sĩ (S97-03)
-Phiên bản: v1.00 · 2026-12-31
-Tác giả: (BA) Kane (BA-2) · thẻ K-251231-650 · Nguồn: `GAMEPLAY-NEXT-PLAN.md` Mục 0B.1 (3 vũ khí: Bình Ném, Vạc Thuốc, Ống Phun Bong Bóng) và 0B.2 (bảng 10 chiêu, 💧 · ⏱ gốc [tạm]); `SPRINT-097.md` v1.00 mục S97-03; PD-657, PD-658, PD-659; mẫu số, biên và format: `SAT-THU-SKILL-NUMBERS.md` v1.05; mã: `src/content/data/classKit.json` + `combat.json` trên `origin/release/0.9.7` @49a957c2 (45 chiêu gốc + 97 chiêu theo vũ khí của Hộ vệ, Pháp sư, Xạ thủ, Sát Thủ), bản sắc `combat.json` `classIdentity`
+Phiên bản: v1.01 · 2026-12-31
+Tác giả: (BA) Kane (BA-2) · thẻ K-251231-650 · Nguồn: `GAMEPLAY-NEXT-PLAN.md` Mục 0B.1 (3 vũ khí: Bình Ném, Vạc Thuốc, Ống Phun Bong Bóng) và 0B.2 (bảng 10 chiêu, 💧 · ⏱ gốc [tạm]); `SPRINT-097.md` v1.00 mục S97-03; PD-657, PD-658, PD-659, PD-666..673 (Mia, K-251231-661, `PO-DECISIONS.md` v1.77 @8ceba1be); mẫu số, biên và format: `SAT-THU-SKILL-NUMBERS.md` v1.05; mã: `src/content/data/classKit.json` + `combat.json` trên `origin/release/0.9.7` @49a957c2 (45 chiêu gốc + 97 chiêu theo vũ khí của Hộ vệ, Pháp sư, Xạ thủ, Sát Thủ), bản sắc `combat.json` `classIdentity`
 Trạng thái: đề xuất BA, chờ Ben soát (S97-03). **Mọi số là [TẠM]**: chưa có chiêu Dược Sĩ nào trong code để đo; trong code chưa có hành vi độc bám quái, buff cho bạn (`classKit.json` còn ghi "sim chưa có buff Phòng thủ"), nên số độc và buff đặt theo luật mục 7. Helen đo ở S97-23.
 
 ## 1. Phạm vi và cách đọc
@@ -24,7 +24,7 @@ Ghi chú: (1) cấp 10 không có mẫu "gần/vùng" có tầm; dùng biên g�
 
 **Bản sắc (`classIdentity`):** Hộ vệ `dmgMul` 1,3 · `dmgTakenMul` 0,5; Xạ thủ `atkSpeed` 1,3 · `dmgMul` 0,85; Pháp sư `dmgMul` 2,0; Sát Thủ chưa có dòng (mặc định 1) ở 0.9.7. Dược Sĩ **không thêm dòng** `classIdentity` (mặc định 1, giống Sát Thủ). Ba luật để buff Dược Sĩ không đảo bản sắc (script kiểm, mục 4):
 - Sát thương: mọi nghề khác Pháp sư × (1 + trần buff 0,30) vẫn ≤ 2,0 (Hộ vệ 1,3 × 1,3 = 1,69): Pháp sư vẫn mạnh nhất sát thương phép (Harry 31/12).
-- Giáp: người thường + giáp tối đa còn nhận 1 ÷ 1,3 = 0,77 ≥ 0,5: Hộ vệ vẫn là nghề đỡ đòn nhất.
+- Giáp: buff phòng thủ tối đa +30 % (hướng `def`, mục 7) cho người thường chỉ tương đương nhận 1 ÷ 1,3 = 0,77 ≥ 0,5 (số quy đổi này **chỉ để so bản sắc**, không phải cơ chế): Hộ vệ vẫn là nghề đỡ đòn nhất.
 - Tốc độ: trần +30 % không vượt mức tăng tốc cao nhất của bản sắc (Xạ thủ `atkSpeed` 1,3).
 
 ## 3. Bảng 30 ô (10 chiêu × 3 vũ khí)
@@ -91,13 +91,14 @@ Hai chỗ **theo PLAN 0B.1, ngoài biên đòn thường cũ** (không phải l�
 |---|---|---|
 | Nhịp độc | **500 ms** | SPRINT-097 S97-13 |
 | Sát thương mỗi lớp mỗi nhịp | **0,1** hệ số (1 lớp, độc 5 s = 1,0; 6 s = 1,2) | đặt để 1 chiêu Độc cấp 10 chạm sàn biên (1,8–2,0) |
-| **Trần lớp độc** trên một quái | **6** | PLAN cần ≥ 5 lớp để Dịch Bùng Phát nổ; trần 6 chừa 1 lớp dư. 6 lớp × 0,1 ÷ 0,5 s = 1,2 hệ số/s lên 1 quái |
+| **Trần lớp độc** trên một quái | **6** (PD-667); quá trần: làm mới `poisonUntil`, không thêm lớp | PLAN cần ≥ 5 lớp để Dịch Bùng Phát nổ; trần 6 chừa 1 lớp dư. 6 lớp × 0,1 ÷ 0,5 s = 1,2 hệ số/s lên 1 quái (trần sát thương độc mỗi quái mỗi giây) |
 | Lớp mỗi lần dùng | dạng a, b: theo bảng; dạng c (chùm 5 bong bóng): tối đa số lớp của dạng a | tránh 5 bong bóng = 5 lớp |
 | Chậm của chiêu Độc | `slowMul` 0,45 (nhẹ nhất trong biên 0,25–0,6) | chậm "nhẹ", 💤 chỉ là hình |
-| Phòng thủ +25 % | quy đổi **`dmgTakenMul` × 0,8** (= 1 ÷ 1,25) | giả định, mục 8 câu B6 |
-| **Trần buff** | mỗi loại (sát thương / tốc độ / giáp) tối đa **+30 %**, cộng dồn từ mọi nguồn Dược Sĩ trong tổ, **không nhân**; cùng loại cùng nguồn không chồng (làm mới thời gian) | SPRINT-097 H1; 3 luật bản sắc mục 2 |
-| Phước Vô Tận | +6 % sát thương và +6 % giáp **mỗi bạn** trong vòng (gồm mình), tối đa 5 bạn = +30 % = trần; dạng b 5 % (25 %) | PLAN 0B.2 "bạn càng nhiều càng mạnh (có trần)"; tổ tối đa 6 bé |
-| Mưa Thuốc Thần | +15 % sát thương, +15 % tốc độ, +15 % giáp (mỗi loại) 5 s | PLAN 0B.3 Thuốc Cả Đội (buff đội 5 s); mỗi loại dưới trần |
+| Phòng thủ +25 % | hướng **`def` × 1,25** [TẠM] (dạng b 20 %, dạng c 25 % thời gian 70 %). **Không dùng `dmgTakenMul` hay hệ số < 1 lên sát thương nhận** trước kiểm đỡ đòn (PD-672, PD-659 d). **Chờ Ben (K-656, câu B6)** chốt `def` tính vào đâu | PD-672; mục 8 câu B6 |
+| **Trần buff** (PD-666) | mỗi loại (sát thương / tốc độ / giáp) tối đa **+30 %**, cộng dồn từ mọi nguồn Dược Sĩ trong tổ (bình đơn + Mưa Thuốc Thần + Phước Vô Tận), **không nhân**; cùng nguồn cùng loại không chồng (làm mới thời gian). Ca đo: 1 bình +20 % = +20 %; 2 bình +20 % + 20 % = +30 % (không phải +40 %); 3 nguồn trở lên vẫn +30 % | SPRINT-097 H1; 3 luật bản sắc mục 2 |
+| Ai nhận buff (PD-668) | dạng a: ném tới **1 bạn gần nhất** trong tầm (không tính pet, không tính bạn đã ngã), hết bạn thì rơi lên chính mình (một mình luôn buff mình); dạng b: vùng quanh mình, ai trong vùng nhận; dạng c: bạn nào bị chùm trúng thì nhận. Không có "vùng nổ tại điểm rơi" | PLAN 0B.2 "ném cho bạn"; cách chọn bạn kỹ thuật: Ben (B5) |
+| Phước Vô Tận (PD-669) | +6 % sát thương và +6 % giáp **mỗi bạn** trong vòng (gồm mình, không tính pet), tối đa 5 bạn = +30 % = trần; dạng b 5 % (25 %). Ca đo: n = 5 → +30 %; n = 6 vẫn +30 % | PLAN 0B.2 "bạn càng nhiều càng mạnh (có trần)"; tổ tối đa 6 bé |
+| Mưa Thuốc Thần (PD-669) | +15 % sát thương, +15 % tốc độ, +15 % giáp (mỗi loại) 5 s (dạng b 12 %, dạng c 3,5 s); cộng bình đơn kẹp trần +30 % | PLAN 0B.3 Thuốc Cả Đội (buff đội 5 s); mỗi loại dưới trần |
 | Pet, boss | pet không thừa hưởng buff (SPRINT H1); boss: số độc giữ nguyên, chậm boss do Ben | S97-01, S97-02 |
 
 ## 8. Chuyển Ben (S97-02): câu hỏi về hành vi, không phải số
@@ -108,8 +109,8 @@ Số trong bảng dựa trên giả định ghi ở cột "Giả định"; Ben x
 | B2 | `poisonUntil` là một mốc cho mọi lớp hay mỗi lớp một mốc? | Mọi lớp chạy hết thời gian (công thức tổng ở mục 1); thêm lớp làm mới mốc chung |
 | B3 | Độc Truyền Nhiễm: "3 quái" gồm quái trúng đầu không? Khoảng nhảy, quái đã dính độc có bị nhảy lại? | Gồm quái đầu; nhảy trong 192 (3 ô); bỏ qua quái đã dính độc |
 | B4 | Nổ: đủ 3 lớp (Độc Tích Lớp) thì lớp về 0 hay giữ? Dịch Bùng Phát: quái kề nhận 2 lớp rồi nổ tiếp, trần nổ chuyền? | Nổ 1 lần mỗi lần đủ lớp, lớp về 0; Dịch Bùng Phát chuyền tối đa 3 lần nổ (chống vòng lặp) |
-| B5 | Buff dạng a ném cho "1 bạn": chọn bạn nào (gần nhất, đang nhắm)? Không có bạn trong tầm thì áp lên mình? Dạng b (vùng quanh mình) và c (chùm) tìm bạn bằng hành vi nào đã có (`slow_zone`, `rain`), hay hành vi mới? | Chọn bạn gần nhất trong tầm; hết bạn thì áp lên mình; b, c dùng vùng bán kính như ở cột Tầm |
-| B6 | "+25 % tốc độ" là tốc độ di chuyển hay tốc độ đánh? "+25 % phòng thủ" tính thế nào? | Tốc độ di chuyển (`baseSpeed` × 1,25); phòng thủ = `dmgTakenMul` × 0,8 |
+| B5 | Buff dạng a ném cho "1 bạn": chọn bạn nào (gần nhất, đang nhắm)? Không có bạn trong tầm thì áp lên mình? Dạng b (vùng quanh mình) và c (chùm) tìm bạn bằng hành vi nào đã có (`slow_zone`, `rain`), hay hành vi mới? | Chọn bạn gần nhất trong tầm (không pet, không bạn ngã, PD-668); hết bạn thì áp lên mình; b, c dùng vùng bán kính như ở cột Tầm |
+| B6 | "+25 % tốc độ" là tốc độ di chuyển hay tốc độ đánh? "+25 % phòng thủ" tính thế nào? | Tốc độ di chuyển (`baseSpeed` × 1,25); phòng thủ = `def` × 1,25 [TẠM], không `dmgTakenMul` (PD-672), chờ Ben K-656 |
 | B7 | Vạc Bong Bóng Lớn thêm 1 lớp mỗi 1000 / 1200 ms cho quái trong vùng: dùng `slow_zone` + trạng thái độc, hay cần tham số mới? | Một tham số "thêm lớp mỗi N ms" trên vùng; nếu không có, nói Kane để đổi thành "1 lớp ngay khi vào vùng" và tính lại |
 | B8 | Đòn thường: khoá `ranged` có `aoeRadius` (Bình Ném nổ 1 ô)? Có `count` 5 cho Ống Phun, `rangeTiles` 4? Chùm 5 bong bóng có xuyên không? | Chỉ dùng khoá `ranged` sẵn có (`count`, `spreadDeg`, `rangeTiles`); nổ 1 ô là tham số mới nếu cần |
 | B9 | Sát thương độc có nhân `classIdentity.dmgMul` và cộng crit không? Có thuộc hệ Độc dược để ăn khắc `strongMul` 1,25 khi cờ `elements` bật? | Nhân ATK như chiêu thường, không crit; ăn khắc hệ như chiêu hệ khác |
@@ -123,4 +124,5 @@ Số trong bảng dựa trên giả định ghi ở cột "Giả định"; Ben x
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2026-12-31 | Theo PD-666..673 (K-251231-663): Giáp bỏ `dmgTakenMul` × 0,8, ghi hướng `def` × 1,25 [TẠM] chờ Ben K-656 (mục 2, 7, 8 B6); +ghi cộng dồn tới trần +30 % và ca 1 / 2 / 3 nguồn (PD-666), trần lớp độc 6 và quá trần (PD-667), cách nhận bình a / b / c (PD-668, B5), Mưa Thuốc Thần và Phước Vô Tận ca n = 5 / 6 (PD-669); 30 ô bảng mục 3 không đổi số | (BA) Kane |
 | v1.00 | 2026-12-31 | Bản đầu: biên 4 nghề (3 cũ + Sát Thủ) theo cấp 10–50 trên `release/0.9.7`, 30 ô (mana, hồi chiêu, tầm, sát thương, độc / buff), đòn thường 3 vũ khí, luật độc + buff + trần, 10 câu chuyển Ben, script kiểm 30 / 30, nhãn [TẠM] (K-251231-650, S97-03) | (BA) Kane |
