@@ -7,6 +7,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Balo → Sách: mô tả chiêu biến thể không còn vỡ mỗi dòng một chữ, nút «Đổi 6 trang» nằm trọn trong khung.
 - Nút 🔄 trong ván không còn đè lên ô nhiệm vụ ở màn hình 932×430.
 - Sách biến thể thành 6 trang sách kỹ năng cho mọi nghề: nhiệm vụ và rương trao trang, sách bé đã có tự đổi một lần khi mở nhân vật.
+- Sửa (Sát Thủ): bé tung chiêu đã thấy hiệu ứng: Hóa Bóng, Nhát Sau Lưng, Bóng Đánh Theo hiện đúng hình; Phi Tiêu và Móng Vuốt dùng chung hình của chiêu; phi tiêu ném từ chiêu không còn vô hình (K-251231-847).
 - Nội bộ (chơi chung): thêm danh sách cờ thứ hai để bản sau bật nghề mới mà máy 0.9.6 vẫn thấy bạn trong phòng; bé chơi y như cũ (K-251231-843).
 - Nội bộ: sửa cách dựng một ca kiểm tự động đổi Kiếm ↔ Búa (tắt Tự mặc đồ trong ca); game không đổi (K-251231-837).
 - Nội bộ: sửa 3 ca kiểm tự động về đổi vũ khí đổi bộ chiêu (dựng sai, game không lỗi: cả Búa, Gậy 2 tay, Súng, Nỏ, Pháo, Phi Tiêu, Móng Vuốt, Vạc Thuốc, Ống Phun đều đổi đúng bộ chiêu) (K-251231-810).
