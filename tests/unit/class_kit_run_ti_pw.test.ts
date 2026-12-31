@@ -46,8 +46,8 @@ describe('KIT-ST chạy lại (tốc chạy)', () => {
   it('KIT-ST-06 Kem cấp 1 và 50', () => {
     const a = st('mage', 1), b = st('mage', 50);
     log('KIT-ST-06', `L1 ${JSON.stringify(a)} | L50 ${JSON.stringify(b)}`);
-    expect([a.hp, a.mana, a.atk, a.def]).toEqual([95, 100, 13, 3]);
-    expect([b.hp, b.mana, Math.round(b.atk), Math.round(b.def)]).toEqual([536, 492, 150, 37]);
+    expect([a.hp, a.mana, a.atk, a.def]).toEqual([80, 100, 14, 2]) // K-587 (bản sắc Pháp sư, duyệt 31/12): hp 95→80, atk 13→14, def 3→2;
+    expect([b.hp, b.mana, Math.round(b.atk), Math.round(b.def)]).toEqual([472, 492, 161, 31]);
     expect(Math.abs(b.speed - 200)).toBeLessThanOrEqual(1);
     expect(Math.abs(a.speed - 200)).toBeLessThanOrEqual(1);
   });
@@ -55,9 +55,9 @@ describe('KIT-ST chạy lại (tốc chạy)', () => {
     const a = st('ranger', 1), b = st('ranger', 50);
     log('KIT-ST-10', `L1 ${JSON.stringify(a)} | L50 ${JSON.stringify(b)}`);
     expect([a.hp, a.mana, a.atk, a.def]).toEqual([100, 60, 12, 5]);
-    expect(a.speed).toBe(220);
+    expect(a.speed).toBe(228) // K-587 (bản sắc Xạ thủ nhanh): 220→228;
     expect([b.hp, Math.round(b.mana), Math.round(b.atk), b.def]).toEqual([639, 232, 130, 54]);
-    expect(b.speed).toBe(220);
+    expect(b.speed).toBe(228);
   });
 });
 
@@ -226,10 +226,10 @@ describe('KIT-PW', () => {
     expect(pc).toBe(p);
     expect(p).not.toBe(677);
   });
-  it('KIT-PW-02 Kem ~460, Bơ ~423, Sữa > Kem > Bơ', () => {
+  it('KIT-PW-02 Kem ~469 (K-587), Bơ ~423, Sữa > Kem > Bơ', () => {
     const g = powerOfStats(mk('guardian', true), true), m = powerOfStats(mk('mage', true), true), r = powerOfStats(mk('ranger', true), true);
     log('KIT-PW-02', `Sữa=${g} Kem=${m} Bơ=${r}`);
-    expect(Math.abs(m - 460)).toBeLessThanOrEqual(2);
+    expect(Math.abs(m - 469)).toBeLessThanOrEqual(2);
     expect(Math.abs(r - 423)).toBeLessThanOrEqual(2);
     expect(g).toBeGreaterThan(m);
     expect(m).toBeGreaterThan(r);
