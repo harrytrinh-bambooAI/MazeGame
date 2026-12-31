@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: soát bản gộp Dược Sĩ và Giáp Cỗ Máy cho 0.9.7: gộp được, tầng 4 vẫn khoá, các nghề cũ chơi như 0.9.6; còn 5 điểm nhỏ không chặn (K-251231-788).
 - Tài liệu: yêu cầu cho nghề Người Gọi Thú (0.9.9, chưa mở): 3 vũ khí, 10 chiêu gọi thú và cây, bộ Bạn Thú Giáp, cây riêng, chơi chung và an toàn cho trẻ; hình thú chờ chọn; game chưa đổi (K-251231-789).
 - Tài liệu: yêu cầu màn bản đồ to 0.9.8 cập nhật theo các chốt mới (tên bẫy từng vùng, tên nhóm thư, màn đua, số trang); 2 điểm vẫn chờ chọn; game chưa đổi (K-251231-786).
 - Tài liệu: xếp việc 0.9.8 (bản đồ phóng to, màn chào, bật T4) và tách Người Gọi Thú sang 0.9.9; ba nghề ẩn mở ở 1.0.0; thêm các bước kiểm trước lần đưa lên mạng sau 1.0.3; đặt lại tên bẫy từng vùng cho khớp hình; game chưa đổi (K-251231-785).
