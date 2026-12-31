@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ: nút cây Trấn Phái Dược Sĩ cũng được kiểm tự động qua đúng đường vào trận như 4 nghề kia.
 - Sửa: dấu ✔ trên cây Trấn Phái gọn lại đúng cỡ, không còn đè sang nút bên cạnh.
 - Dược Sĩ (thử nghiệm): tab Trấn Phái dùng icon bình thuốc riêng.
 - Sửa: cây Trấn Phái Sát Thủ và Dược Sĩ đã hiện kim cương điểm và màu nghề (trước bị trong suốt).
