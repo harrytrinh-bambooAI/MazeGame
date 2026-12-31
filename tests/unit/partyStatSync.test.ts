@@ -8,6 +8,7 @@ import { craftItemSpec, makeItemRecord } from '@/domain/items/items';
 import type { CharacterRecord, ItemRecord } from '@/domain/records';
 import { FakeNetwork } from '@/net/fake';
 import { LanSession } from '@/net/session';
+import { App } from '@/app/App';
 import { parseAsciiLevel } from '@/sim/level';
 import type { HeroInput } from '@/sim/types';
 import { World } from '@/sim/world';
@@ -337,5 +338,90 @@ describe('K-756: đổi chủ phòng giữa ván giữ chỉ số mới nhất',
     r.scene(2).refreshStats();
     await r.tick(12);
     expect.soft(nw.heroes[2]!.hp, 'đổi đồ').toBeLessThan(nw.heroes[2]!.maxHp * 0.6);
+  });
+});
+
+// ------------------------------------------------------------------ K-774 (F2): món chỉ trừ khi chủ phòng xác nhận đã áp
+type Item = 'wind_boots' | 'bubble_shield';
+const ITEMS: Item[] = ['wind_boots', 'bubble_shield'];
+/** Bé ở máy `i` bấm Dùng: đúng đường App.useInMaze + MazeScene.probeUse; trả số lần trừ món. */
+async function press(r: Awaited<ReturnType<typeof migRig>>, i: number, id: Item, times = 1) {
+  const scene = r.scene(i) as unknown as { probeUse(t: 'speed' | 'shield'): boolean; applyConsumable(u: unknown): void };
+  Object.assign(scene, { fx: { burst: () => {} } });
+  const effect = content.consumables.get(id)!.effect;
+  const cmd = vi.fn(async () => ({ effect, left: 0 }));
+  const app = { content, cmd, toast: () => {}, useProbe: (t: 'speed' | 'shield') => scene.probeUse(t), bus: { emit: (_: string, u: unknown) => scene.applyConsumable(u) } };
+  Object.assign((scene as unknown as { app: object }).app, { toast: () => {} });
+  let done = 0;
+  const all = Array.from({ length: times }, () => App.prototype.useInMaze.call(app as unknown as App, id).then(() => void done++));
+  for (let k = 0; k < 40 && done < times; k++) {
+    await r.tick(3);
+    await vi.advanceTimersByTimeAsync(100);
+  }
+  await Promise.all(all);
+  await r.tick(12);
+  return cmd.mock.calls.length;
+}
+
+/** Phòng đã bật vật phẩm (cảnh thật bật buffDrops ở mọi màn) → khách thấy `wb`. */
+async function itemRig() {
+  const r = await migRig();
+  r.worlds[0]!.heroes.forEach((h) => (h.buffLive = true));
+  await r.tick(12);
+  return r;
+}
+/** Máy chủ 0.9.6: bỏ tin `m: 2`, `m: 3`, ảnh không có `wb`. */
+function asOld(w: World) {
+  w.useBoots = () => false;
+  w.useShield = () => false;
+  w.heroes.forEach((h) => (h.buffLive = false));
+}
+const has = (w: World, id: Item) => (id === 'wind_boots' ? (w.heroes[2]!.boots?.until ?? 0) > w.time : w.heroes[2]!.gearShieldUntil - w.time > 10_000);
+
+describe('K-774: khách dùng món, chỉ trừ khi chủ phòng đã áp', () => {
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+
+  it.each(ITEMS)('%s: chủ phòng cùng bản áp → trừ đúng 1', async (id) => {
+    const r = await itemRig();
+    expect(await press(r, 2, id)).toBe(1);
+    expect(has(r.worlds[0]!, id)).toBe(true);
+  });
+
+  it.each(ITEMS)('%s: chủ 0.9.7 rời, máy 0.9.6 lên thay → không mất món', async (id) => {
+    const r = await itemRig();
+    const nw = await r.migrate();
+    asOld(nw);
+    await r.tick(30);
+    expect(r.worlds[2]!.heroes[2]!.boots, 'khách còn giữ `wb` của chủ cũ').not.toBeNull();
+    expect(await press(r, 2, id)).toBe(0);
+  });
+
+  it.each(ITEMS)('%s: ngã ở máy chủ trước khi tin tới → không mất món', async (id) => {
+    const r = await itemRig();
+    r.worlds[0]!.heroes[2]!.state = 'down';
+    r.worlds[0]!.heroes[2]!.downedUntil = 1e12;
+    r.worlds[2]!.useBoots = () => true; // khách chưa thấy mình ngã
+    r.worlds[2]!.useShield = () => true;
+    expect(await press(r, 2, id)).toBe(0);
+  });
+
+  it('bấm hai lần liền khi đang chờ → chỉ trừ 1', async () => {
+    const r = await itemRig();
+    expect(await press(r, 2, 'wind_boots', 2)).toBe(1);
+  });
+
+  it('khiên bộ đồ / khiên nhặt trên map bật lúc đang chờ không tính là chủ phòng đã áp món', async () => {
+    for (const source of ['gear', 'map'] as const) {
+      const r = await itemRig();
+      const w = r.worlds[0]!;
+      w.useShield = () => {
+        const h = w.heroes[2]!;
+        if (source === 'map') w.applyBuff(h, 'shield');
+        else Object.assign(h, { gearShield: 10, gearShieldUntil: w.time + content.combat.gear.shieldMs });
+        return false;
+      };
+      expect(await press(r, 2, 'bubble_shield'), source).toBe(0);
+    }
   });
 });

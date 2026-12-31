@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa (chơi chung qua mạng): bé không phải chủ phòng dùng Giày Gió / Khiên bong bóng thì món chỉ bị trừ khi chủ phòng đã cho tác dụng; phòng đổi sang chủ phòng bản cũ không còn mất món (K-251231-774).
 - Sửa lỗi nhẹ máy: vật bổ trợ đã nhặt không còn chuyển động ngầm sau khi biến mất, chơi lâu trong một màn không bị dồn (K-251231-766).
 - Sửa lỗi: hiệu ứng của cỗ máy và của vài chiêu (quầng sáng, vòng phép) giờ tự tắt khi hết đòn hoặc hết vùng, không còn chồng đống trên màn suốt ván (nhẹ máy, đỡ che hình) (K-251231-751).
 - Đổi câu mô tả chiêu ném bình sức mạnh của Dược Sĩ: «một mình thì dùng cho mình» thay cho «tự uống» (PD-705, K-251231-753).

@@ -427,8 +427,7 @@ export class MazeScene extends Phaser.Scene {
     });
 
     app.nudgeProbe = () => this.nudgeSnap();
-    // K-746: khách chỉ dùng được khi chủ phòng đã gửi `wb` (hiểu Giày Gió).
-    app.useProbe = (type) => !(this.clientLink && !this.world.hero.boots) && (type === 'shield' ? this.world.useShield(this.world.hero, true) : this.world.useBoots(this.world.hero, app.character?.classId ?? '', true));
+    app.useProbe = (type) => this.probeUse(type);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       if (app.nudgeProbe) app.nudgeProbe = null;
       app.useProbe = null;
@@ -1665,20 +1664,29 @@ export class MazeScene extends Phaser.Scene {
     this.app.toast(`Bình hồi phục: còn ${r.left}.`, 'info');
   }
 
+  /** Món dùng trong mê cung có tác dụng không (hỏi TRƯỚC khi trừ món). */
+  private probeUse(type: 'speed' | 'shield'): boolean | Promise<boolean> {
+    // K-746: khách chỉ dùng được khi chủ phòng đã gửi `wb` (hiểu Giày Gió).
+    const client = this.clientLink;
+    if (client && !this.world.hero.boots) return false;
+    const ok = type === 'shield' ? this.world.useShield(this.world.hero, true) : this.world.useBoots(this.world.hero, this.app.character?.classId ?? '', true);
+    // K-774: khách xin host áp trước, ảnh của host xác nhận rồi mới trừ món.
+    if (ok && client) return type === 'shield' ? client.useShield() : client.useBoots();
+    return ok;
+  }
+
   /** US-VIS-05: áp hiệu ứng vật phẩm dùng trong mê cung (balo đã trừ món). Đèn lồng: +ô tầm nhìn theo consumables.json. */
   private applyConsumable(u: AppEvents['consumableUsed']) {
     const w = this.world;
     if (!w) return;
     if (u.effect.type === 'speed') {
-      // K-746: chơi chung bé khách chỉ báo host (host quyết định vị trí); một mình / chủ phòng áp thẳng.
-      if (this.clientLink) this.clientLink.useBoots();
-      else if (!w.useBoots(w.hero, this.app.character?.classId ?? '')) return;
+      // K-746: chơi chung host đã áp cho bé khách lúc hỏi (`probeUse`); một mình / chủ phòng áp thẳng.
+      if (!this.clientLink && !w.useBoots(w.hero, this.app.character?.classId ?? '')) return;
       this.fx.burst(w.hero.pos.x, w.hero.pos.y, 0x8fe3ff, 14);
       this.app.toast(`👟 Giày gió: chạy nhanh hơn ${Math.round((u.effect.durationMs ?? 0) / 1000)} giây.`, 'info');
     } else if (u.effect.type === 'shield') {
-      // K-753: như Giày Gió, khách báo host; một mình / chủ phòng áp thẳng.
-      if (this.clientLink) this.clientLink.useShield();
-      else if (!w.useShield(w.hero)) return;
+      // K-753: như Giày Gió.
+      if (!this.clientLink && !w.useShield(w.hero)) return;
       this.fx.burst(w.hero.pos.x, w.hero.pos.y - 20, 0x2de2ff, 14);
       this.app.toast(`🛡️ Khiên bong bóng: đỡ đòn ${Math.round((u.effect.durationMs ?? 0) / 1000)} giây.`, 'info');
     } else if (u.effect.type === 'vision') {
