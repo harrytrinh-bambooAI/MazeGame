@@ -7,13 +7,13 @@ import type { Enemy } from '../enemy';
 import type { Hero } from '../hero';
 import type { World } from '../world';
 import { Armor } from './armor';
+import { TICKS_PER_SECOND } from './types';
 import type { Activation, EngineCtx, EngineHooks, EngineLane, EnginesOptions, LaneParams, PerStar, Target } from './types';
 
 export type { Activation, EngineHooks, EngineLane, EnginesOptions, LaneParams, PerStar, Target } from './types';
 
 /** Trần (PD-497 / Ben §8.1): ≤ 8 kích hoạt / tick / bé, ≤ 64 / giây / bé, chéo tối đa 4 tầng. */
 export const ENGINE_CAP = { perTick: 8, perSecond: 64, maxDepth: 4, cell: 4 * TILE } as const;
-const TICKS_PER_SECOND = 60;
 
 const registry = new Map<string, EngineHooks>();
 export function registerEngine(kind: string, hooks: EngineHooks) {
@@ -139,6 +139,7 @@ export class Engines implements EngineCtx {
 
   /** Cuối bước tick: xử hàng đợi (≤ 8 / tick / bé, ≤ 64 / giây / bé; dư dời sang tick sau). */
   tick(w: World) {
+    this.armor?.prune(w.enemies);
     const sec = Math.floor(w.tick / TICKS_PER_SECOND);
     if (sec !== this.secId) {
       this.secId = sec;

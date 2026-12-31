@@ -17,6 +17,12 @@ describe('combat.engineArmor (AC-097G-1-1)', () => {
     expect(() => build(without(k))).toThrow(ContentError);
   });
 
+  it('khoá lồng breakCdMs bị từ chối, kể cả khi đủ khoá phẳng (TC 1-1 c1, c2)', () => {
+    const nested = { boss: 8000, elite: 5000 };
+    expect(() => build({ ...without('breakCdMsBoss'), breakCdMs: nested })).toThrow(/breakCdMs/);
+    expect(() => build({ ...base.engineArmor, breakCdMs: nested })).toThrow(/breakCdMs/);
+  });
+
   it('thiếu diff.hard thì nạp lỗi', () => {
     expect(() => build({ ...base.engineArmor, diff: { medium: 1, very_hard: 0.5 } })).toThrow(ContentError);
   });

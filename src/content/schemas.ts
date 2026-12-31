@@ -503,12 +503,12 @@ export const CombatSchema = z.object({
   engineArmor: z.object({
     capPctBoss: z.number().gt(0).max(1),
     capPctElite: z.number().gt(0).max(1),
-    diff: z.object({ medium: z.number().gt(0).max(1), hard: z.number().gt(0).max(1), very_hard: z.number().gt(0).max(1) }),
+    diff: z.object({ medium: z.number().gt(0).max(1), hard: z.number().gt(0).max(1), very_hard: z.number().gt(0).max(1) }).strict(),
     breakMul: z.number().positive(),
     stunMs: z.number().int().min(0),
     breakCdMsBoss: z.number().int().min(0),
     breakCdMsElite: z.number().int().min(0),
-  }),
+  }).strict(),
   partyScale: z.object({ '1': PartyScaleRow, '2': PartyScaleRow, '3': PartyScaleRow }),
 });
 export type CombatDef = z.infer<typeof CombatSchema>;

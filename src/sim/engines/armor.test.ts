@@ -485,3 +485,51 @@ describe('C4 · boss làm mục tiêu và nguồn kích', () => {
     expect(b.hp).toBeLessThan(hp);
   });
 });
+
+// ---- Review Ben (REVIEW-GIAP-C0C2: G1, G2, G6) ----
+describe('review · trần đầy, sàn trần, dọn trạng thái', () => {
+  it.each([
+    ['biến hình', (e: Enemy) => void (e.state = 'transform')],
+    ['bất tử', (e: Enemy) => void (e.invulUntil = 1e12)],
+    ['khiên pha lê', (e: Enemy) => void (e.ward = 2)],
+  ])('G1 · trần đầy + %s: phát blocked, không trừ máu, không tích', (_n, setup) => {
+    const w = withArmor();
+    const e = elite(w, 10_000);
+    w.tick = 60;
+    w.engines!.damage(w, e, capOf(10_000), 0, FROM);
+    setup(e);
+    w.drainEvents();
+    w.engines!.damage(w, e, 500, 0, FROM);
+    expect(w.drainEvents().filter((x) => x.type === 'blocked')).toHaveLength(1);
+    expect(e.hp).toBe(10_000 - capOf(10_000));
+    expect(w.engines!.armor!.barOf(e.uid)).toBe(0);
+    if (e.ward) expect(e.ward).toBe(1); // khiên pha lê vỡ 1 lớp như 0.9.6
+  });
+
+  it.each([9, 19])('G2 · maxHp = %i, very_hard: trần = 1 (PD-685), không vỡ giáp mỗi đòn', (M) => {
+    const w = mkWorld({ lanes: [], armor: CFG });
+    w.boss = { difficulty: 'very_hard', uid: -1, alive: false } as unknown as BossBase;
+    const e = elite(w, M);
+    w.tick = 60;
+    w.engines!.damage(w, e, 1, 0, FROM);
+    expect(M - e.hp).toBe(1);
+    expect(breaks(w)).toBe(0);
+    w.engines!.damage(w, e, 1, 0, FROM);
+    expect(M - e.hp).toBe(1);
+    expect(w.engines!.armor!.barOf(e.uid)).toBe(1);
+  });
+
+  it('G6 · tinh anh bị xoá khỏi World mà không chết: 1 tick sau hết trạng thái, con còn lại giữ nguyên', () => {
+    const w = withArmor();
+    const a = elite(w, 10_000, 900);
+    const b = elite(w, 10_000, 902);
+    w.tick = 60;
+    for (const e of [a, b]) w.engines!.damage(w, e, capOf(10_000) + 50, 0, FROM);
+    expect(w.engines!.armor!.size()).toBe(2);
+    w.enemies.splice(w.enemies.indexOf(a), 1);
+    w.engines!.tick(w);
+    expect(w.engines!.armor!.barOf(a.uid)).toBe(0);
+    expect(w.engines!.armor!.barOf(b.uid)).toBe(50);
+    expect(w.engines!.armor!.size()).toBe(1);
+  });
+});

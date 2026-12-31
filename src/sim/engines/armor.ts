@@ -5,6 +5,7 @@ import type { CombatDef } from '@/content';
 import type { BossBase } from '../boss/base';
 import type { Enemy } from '../enemy';
 import type { World } from '../world';
+import { TICKS_PER_SECOND } from './types';
 
 export type ArmorCfg = CombatDef['engineArmor'];
 
@@ -23,15 +24,15 @@ export class Armor {
     return e.elite || e.def.role === 'elite';
   }
 
-  /** `cap = floor(maxHp × pct × diff[mức])`; mức = mức boss đang chạy, không có boss thì `medium` (GA15). */
+  /** `cap = max(1, floor(maxHp × pct × diff[mức]))` (PD-685); mức = mức boss đang chạy, không có boss thì `medium` (GA15). */
   private cap(w: World, e: Enemy): number {
     const d = w.boss?.difficulty ?? 'medium';
-    return Math.floor(e.maxHp * this.cfg.capPctElite * (this.cfg.diff[d] ?? this.cfg.diff.medium));
+    return Math.max(1, Math.floor(e.maxHp * this.cfg.capPctElite * (this.cfg.diff[d] ?? this.cfg.diff.medium)));
   }
 
   /** Cửa sổ giây hiện tại của mục tiêu `uid` (đổi giây thì làm mới, không mang dư). */
   private window(w: World, uid: number) {
-    const sec = Math.floor(w.tick / 60);
+    const sec = Math.floor(w.tick / TICKS_PER_SECOND);
     let u = this.used.get(uid);
     if (!u || u.sec !== sec) this.used.set(uid, (u = { sec, n: 0 }));
     return u;
@@ -50,7 +51,7 @@ export class Armor {
       if (dealt <= 0) return; // bất tử / khiên chặn / chui đất: trả 0, không trần, không tích (AC 1-11, 2-11)
       u.n += dealt;
       if (!e.alive) return;
-    } else if (!e.targetable || e.state === 'transform' || w.time < e.invulUntil || e.shieldBlocks(from, w.time) || e.ward > 0) return; // như `hitEnemy` chặn đòn
+    } else if (w.blockHit(e, from)) return; // trần đầy: chặn như `hitEnemy` (khiên pha lê vẫn vỡ 1 lớp), không tích
     this.charge(w, e, dmg - allowed, cap);
   }
 
@@ -85,6 +86,13 @@ export class Armor {
     this.brokeAt.set(e.uid, w.time);
     w.stunEnemy(e, this.cfg.stunMs);
     w.emit({ type: 'armorBreak', uid: e.uid, tick: w.tick });
+  }
+
+  /** Quái rời `World.enemies` mà không chết (G6, AC 2-8 "rời ván: xoá"): bỏ trạng thái. Boss (uid −1) giữ tới khi bị hạ. */
+  prune(enemies: readonly Enemy[]) {
+    if (!this.size()) return;
+    const live = new Set(enemies.map((e) => e.uid)).add(-1);
+    for (const m of [this.used, this.bar, this.brokeAt]) for (const uid of m.keys()) if (!live.has(uid)) m.delete(uid);
   }
 
   /** Mục tiêu chết: xoá mọi trạng thái (AC 2-8). */

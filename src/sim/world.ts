@@ -1837,13 +1837,14 @@ export class World {
     return this.elements && mods?.element === 'am' ? this.heroes[mods.seat ?? 0]?.elementMul ?? 1 : 1;
   }
 
-  hitEnemy(e: Enemy, atk: number, from: Vec, knockback: number, hitstopMs: number, mods?: HitMods) {
+  /** Đòn từ `from` lên quái `e` có bị chặn không (dùng chung `hitEnemy` và Giáp, review G1): phát 'blocked', khiên pha lê đỡ thì vỡ 1 lớp. */
+  blockHit(e: Enemy, from: Vec, ignoreShield?: boolean): boolean {
     const now = this.time;
-    if (!e.targetable) return; // đang chui đất / bay: đòn trượt
+    if (!e.targetable) return true; // đang chui đất / bay: đòn trượt
     // Đang biến hình (tinh anh) = bất tử; giáp trước chặn đòn.
-    if (e.state === 'transform' || now < e.invulUntil || (!mods?.ignoreShield && e.shieldBlocks(from, now))) {
+    if (e.state === 'transform' || now < e.invulUntil || (!ignoreShield && e.shieldBlocks(from, now))) {
       this.emit({ type: 'blocked', uid: e.uid, x: e.pos.x, y: e.pos.y });
-      return;
+      return true;
     }
     // Khiên pha lê (Trụ Cộng Hưởng) đỡ trọn 1 đòn rồi vỡ.
     if (e.ward > 0) {
@@ -1851,8 +1852,14 @@ export class World {
       if (e.ward === 0) e.wardBy = -1;
       this.emit({ type: 'blocked', uid: e.uid, x: e.pos.x, y: e.pos.y });
       this.emit({ type: 'enemyFx', uid: e.uid, fx: 'ward_break', x: e.pos.x, y: e.pos.y });
-      return;
+      return true;
     }
+    return false;
+  }
+
+  hitEnemy(e: Enemy, atk: number, from: Vec, knockback: number, hitstopMs: number, mods?: HitMods) {
+    const now = this.time;
+    if (this.blockHit(e, from, mods?.ignoreShield)) return;
     if (!mods?.engine) {
       // K-393 Tăng sát thương; S97-13 buff Dược Sĩ: lấy lớn nhất, và KHÔNG áp lên đòn pet (`noKit`, L4) — K-393 vẫn áp cho pet như cũ.
       const hb = this.heroes[mods?.seat ?? 0];

@@ -17,7 +17,9 @@ import { engineOptionsFor } from './lanes';
 
 const off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: false } });
 const GEN = process.env.ARMOR_PARITY_GEN;
+const GEN_SWARM = process.env.ARMOR_PARITY_GEN_SWARM;
 const LANES: [ClassId, string][] = [['guardian', 'khien_day_len'], ['mage', 'phep_kich_phep'], ['ranger', 'dau_chong']];
+const ALL_LANES: [ClassId, string][] = [...LANES, ['guardian', 'giao_xuyen_nay'], ['mage', 'set_nhay'], ['ranger', 'ha_mot_no_nhieu']];
 const BOSS_LV: [string, number][] = [['forest', 10], ['crystal_mine', 20], ['mist_swamp', 30], ['gear_citadel', 40], ['sun_moon_castle', 50]];
 
 function flagsFor(cls: ClassId, laneId: string, t: number) {
@@ -29,12 +31,21 @@ function flagsFor(cls: ClassId, laneId: string, t: number) {
 /** Một trận 3600 tick; băm trạng thái + sự kiện + máu boss + số đòn cỗ máy. `target`: vùng của boss, hoặc `elite` (1 tinh anh cạnh bé, màn rừng). */
 function run(cls: ClassId, laneId: string, t: number, target: string, lv: number, c = off) {
   const engines = engineOptionsFor(c, [{ classId: cls, flags: flagsFor(cls, laneId, t) }])!;
-  const level = resolveLevel(c, target === 'elite' ? 'gen:forest:g1' : `boss:${target}`, lv, undefined, 1).level;
+  const level = resolveLevel(c, target === 'elite' || target === 'swarm' ? 'gen:forest:g1' : `boss:${target}`, lv, undefined, 1).level;
   const w = new World(level, c, { seed: 'ap1', heroStats: referenceHeroStats(c, cls, lv), heroGear: referenceHeroGear(c, cls, lv), petId: null, engines });
   w.heroes[0]!.skills = skillsFor(c, cls, lv);
   if (target === 'elite') {
     const h = w.heroes[0]!;
     w.enemies.push(new Enemy(9001, 'elite9001', [...c.enemies.values()][0]!, lv, { x: h.pos.x + 90, y: h.pos.y }, true));
+  }
+  if (target === 'swarm') {
+    // G4: 5 tinh anh sát bé, máu = 4 × công → trần 10 % nhỏ hơn một đòn cỗ máy, nên "Giáp luôn bật" lệch ngay.
+    const h = w.heroes[0]!;
+    for (let k = 0; k < 5; k++) {
+      const e = new Enemy(9100 + k, `swarm${k}`, [...c.enemies.values()][0]!, lv, { x: h.pos.x + 60 + 12 * k, y: h.pos.y }, true);
+      e.hp = e.maxHp = h.atk * 4;
+      w.enemies.push(e);
+    }
   }
   const bot = new Bot(w);
   let ev = 2166136261;
@@ -51,7 +62,15 @@ function run(cls: ClassId, laneId: string, t: number, target: string, lv: number
 
 const CASES = LANES.flatMap(([cls, lane]) => [0, 3].flatMap((t) => [...BOSS_LV.map(([r, lv]) => [cls, lane, t, r, lv] as const), [cls, lane, t, 'elite', 10] as const]));
 
-if (GEN) {
+const SWARM = ALL_LANES.flatMap(([cls, lane]) => [0, 3].map((t) => [cls, lane, t, 'swarm', 10] as const));
+const keyOf = (c: readonly [ClassId, string, number, string, number]) => `${c[0]}|${c[1]}|T${c[2]}|${c[3]}`;
+const load = (f: string) => JSON.parse(readFileSync(fileURLToPath(new URL(f, import.meta.url)), 'utf8')) as Record<string, string>;
+
+if (GEN_SWARM) {
+  it('chụp ảnh băm bầy tinh anh (chỉ chạy trên tag v0.9.6)', () => {
+    writeFileSync(GEN_SWARM, JSON.stringify(Object.fromEntries(SWARM.map((c) => [keyOf(c), run(...c)])), null, 1) + '\n');
+  }, 1_800_000);
+} else if (GEN) {
   it('chụp ảnh băm (chỉ chạy trên tag v0.9.6)', () => {
     const out: Record<string, string> = {};
     for (const [cls, lane, t, target, lv] of CASES) out[`${cls}|${lane}|T${t}|${target}`] = run(cls, lane, t, target, lv);
@@ -60,6 +79,8 @@ if (GEN) {
 } else {
   const snap = JSON.parse(readFileSync(fileURLToPath(new URL('./armorParity.v096.json', import.meta.url)), 'utf8')) as Record<string, string>;
   describe('B4 · t4Live=false: 3 nghề x Lối T0/T3 x boss vùng 1..5 + 1 tinh anh, 3600 tick = ảnh băm v0.9.6', () => {
+    const swarm = load('./armorParity.swarm.v096.json');
+    it.each(SWARM.map((c) => [keyOf(c), c] as const))('G4 · %s', (key, c) => expect(run(...c)).toBe(swarm[key]), 400_000);
     it('đủ 36 ca trong ảnh chụp', () => expect(Object.keys(snap).length).toBe(CASES.length));
     it.each(CASES.map((c) => [`${c[0]}|${c[1]}|T${c[2]}|${c[3]}`, ...c] as const))('%s', (key, cls, lane, t, target, lv) => {
       expect(run(cls, lane, t, target, lv)).toBe(snap[key]);

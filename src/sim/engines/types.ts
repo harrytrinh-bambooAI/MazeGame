@@ -30,6 +30,9 @@ export interface LaneParams {
   onKill?: number;
 }
 
+/** Gốc cửa sổ giây của cỗ máy: trần kích hoạt (`ENGINE_CAP.perSecond`) và trần Giáp dùng cùng thước (PD-676). */
+export const TICKS_PER_SECOND = 60;
+
 /** Cộng thêm theo ⭐ (`mastery.perStar`): chỉ cộng vào khoá ĐÃ có trong tham số; không đổi sát thương đòn đơn. */
 export type PerStar = Partial<Record<keyof LaneParams, number>>;
 
