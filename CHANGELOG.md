@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: cách dùng hình Bệ Đổi Nghề và bù nhìn tập, trả lời 3 câu thiết kế của màn bản đồ to (nút sáng sẵn khi Dừng, cách tô vạch màn, bài thử ít chữ); game chưa đổi (K-251231-813).
 - Tài liệu: duyệt yêu cầu Người Gọi Thú, làm rõ 3 điểm của đổi nghề, dời tổ 6 bé ở làng sang 1.0.1 để đổi nghề kịp 1.0.0; game chưa đổi (K-251231-830).
 - Tài liệu: thiết kế kỹ thuật cho đổi nghề, Tủ đồ nghề và Phòng Thử Chiêu (cách giữ đồ và tiến độ khi đổi, cách dựng hình bé mặc đồ nghề khác, chia 14 việc cho hai bản 0.9.9 và 1.0.0); game chưa đổi (K-251231-812).
 - Tài liệu: yêu cầu Người Gọi Thú thêm chiêu «Gọi Sói» từ cấp 3, quà mốc và xưởng rèn có đồ đúng nghề, đồ Gọi Thú không lọt sang nghề khác, sách biến thể đổi thành trang sách; game chưa đổi (K-251231-822).

@@ -1,4 +1,4 @@
-Phiên bản: v1.00 · 2026-12-31
+Phiên bản: v1.01 · 2027-01-01
 
 # Chọn bé, chọn nghề, Bệ Đổi Nghề, dấu Tủ đồ, Phòng Thử Chiêu (1.0.0)
 Thẻ K-251231-808 · (Designer) Dom (DES-1) · trạng thái: chờ Harry duyệt ảnh mẫu, dev chưa làm.
@@ -144,6 +144,25 @@ Một màn duy nhất: bên trái là bé, giữa là 6 nghề, bên phải là 
 ### L1 · Icon nghề ở sảnh
 Chỉ thêm hình bé theo nghề và icon nghề (30 px) kèm tên nghề dưới tên bé. Hai bé cùng bé, cùng nghề vẫn vào được. Khung sảnh giữ như bản đang chạy; ảnh L1 không phải bố cục sảnh mới.
 
+### Hình Bệ và bù nhìn (Heather, K-251231-813)
+Nhánh `art/100-class-change`, chưa nối mã. Ảnh: `class-change-100/be_bu_nhin.webp` (đặt thử trong Làng 667×375, cạnh Hộ vệ và vật cũ), `props_class_3x.webp` (đủ 13 khung ở @3x).
+
+| Clip | Khung | Dùng khi | Cỡ hình (px trong game) |
+|---|---|---|---|
+| `props_class.class_pad.side` | `class_pad_side/00..05` · 8 khung/giây · lặp | Bệ mở: cột sáng, bóng người mặc giáp, vòng quét đi lên | 122×101, thêm phần mờ của cột sáng tới 112 |
+| `props_class.class_pad_locked.side` | `class_pad_locked_side/00` | Bệ khoá: tắt cột sáng, có ổ khoá (không vẽ thêm 🔒) | 122×88 |
+| `props_class.train_dummy.side` | `train_dummy_side/00` | Bù nhìn đứng yên | 60×63 |
+| `props_class.train_dummy_hit.side` | `train_dummy_hit_side/00..03` · 16 khung/giây · một lần (0,25 s) | Trúng đòn: thân rung, đế đứng yên. Xong thì về `train_dummy` | 60×67 |
+| `props_class.train_dummy_flash.side` | `train_dummy_flash_side/00` | Trúng đòn khi giảm chuyển động: giữ 120 ms rồi về `train_dummy` | 60×63 |
+
+- **Nguồn:** `art/src/props_class.mjs` → `art/sprites/props_class/<clip>_side/NN.svg`, `art/spec/props_class.json`. Dựng lại: `node art/src/props_class.mjs && npm run assets`.
+- **Bản dựng:** `public/assets/atlases/props_class.png` và `props_class@2x.png` (kèm `.json`), gói `core`, đã ghi vào `manifest.json`. Bộ dựng của game chỉ có @1x và @2x, game không nạp @3x; tệp gốc là SVG nên phóng @3x vẫn nét.
+- **Đặt hình:** sprite 128×128, neo chân (64, 112) như nhân vật. Vẽ ở `(p.x, p.y + 16)`, tỉ lệ `1 / RES`, độ sâu `DEPTH.actors + p.y`, giống NPC ở Làng. Nhãn "Đổi nghề" đặt ở `p.y - 90` để không đè cột sáng.
+- **Giảm chuyển động:** Bệ đứng ở khung `class_pad_side/00`.
+- **Trúng đòn liên tiếp:** phát lại từ khung 00 nhiều nhất 3 lần mỗi giây, để chiêu đánh nhanh không thành nhấp nháy. Số sát thương vẫn hiện đủ.
+- **Tên:** không dùng tên `dummy`, vì `props_echo.dummy` đã là hình nhân của phòng trùm.
+- **Lối vào Phòng Thử:** không có hình riêng ở Làng. AC-100-3-1 và 6-1 cho vào từ nút "Thử" ở Bệ.
+
 ## 4. Luật chung cho bé chưa biết đọc
 - Mỗi câu tối đa 8 từ; câu dài nhất là đúng 8 từ.
 - Vùng dẫn bằng bàn phím và tay cầm: trái sang phải, trên xuống dưới; viền chọn dùng khung sáng sẵn có của `useKeyboardNav`. Esc / ○ là đóng hoặc quay lại một bước.
@@ -198,11 +217,12 @@ Chỉ thêm hình bé theo nghề và icon nghề (30 px) kèm tên nghề dư�
 |---|---|---|---|
 | DQ-808-1, 2 | Hai câu ở mục 1 | A, A | Harry |
 | DQ-808-3 | Dựng sẵn hay tách lớp (mục 2) | dựng sẵn | Ben |
-| DQ-808-4 | Bệ và bù nhìn (Q-Dom-3) | khung chỗ ở V và D1 | Heather |
+| DQ-808-4 | Bệ và bù nhìn (Q-Dom-3) | **xong**: mục 3, "Hình Bệ và bù nhìn" | Heather |
 
 **Đề xuất, chưa làm:** không có.
 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2027-01-01 | K-251231-813: thêm hình Bệ, bù nhìn, tên tệp và cách đặt (mục 3); đóng DQ-808-4 | (Designer) Heather |
 | v1.00 | 2026-12-31 | K-251231-808: bản đầu, 13 khung, thử ghép đầu 36 cặp | (Designer) Dom |
