@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Dược Sĩ chưa mở: vùng Vạc Bong Bóng Lớn không còn kéo dài độc khi quái đã đủ lớp của vùng (nhịp thêm lớp 950 / 1150 ms để vẫn đủ 6 / 5 lớp); đủ 6 lớp chung thì vẫn làm mới độc (K-251231-674).
 - Dược Sĩ chưa mở: 2 bộ đồ Thầy Thuốc Đom Đóm (hồng đào) và Pháp Chế Bong Bóng (xanh lime), mỗi bộ 10 đồ + 3 vũ khí; chỉ rơi cho Dược Sĩ, bộ lime +8% sát thương hệ Độc dược khi mặc đủ 6 món; hình và số là tạm (S97-15).
 - Chiêu của nghề Dược Sĩ (chưa mở) đã có thể ném bình buff cho bạn gần nhất (một mình thì rơi lên mình) và gây độc: độc nhảy sang quái kề, chồng lớp rồi nổ, vùng độc thêm lớp theo chu kỳ; chiêu của 4 nghề cũ không đổi (S97-13, bước C5).
 - Buff cho bạn của nghề Dược Sĩ (chưa mở): tăng sát thương / chạy nhanh / giáp, cộng dồn nhiều nguồn tới tối đa +30 % mỗi loại, cùng nguồn không chồng; gặp vật bổ trợ cùng loại thì lấy cái lớn hơn; thú cưng không nhận; Hộ vệ cầm khiên vẫn đỡ đòn như cũ (S97-13, bước C4).

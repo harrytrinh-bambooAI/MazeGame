@@ -1934,8 +1934,10 @@ export class World {
       t.poisonDmg = 0;
       t.poisonNextAt = now + POISON_TICK_MS;
     }
+    // TECH v1.04 §11.5: đã ở trần RIÊNG của vùng (`max` nhỏ hơn trần chung) thì không làm mới hạn; ở trần chung 6 lớp vẫn làm mới (B12c).
+    const atZoneCap = p.max !== undefined && p.max < POISON_MAX_STACKS && t.poisonStacks >= cap;
     t.poisonStacks = Math.max(t.poisonStacks, Math.min(cap, t.poisonStacks + p.stacks));
-    t.poisonUntil = Math.max(t.poisonUntil, now + p.ms);
+    if (!atZoneCap) t.poisonUntil = Math.max(t.poisonUntil, now + p.ms);
     // Nổ khi đủ lớp (B4): 1 lần mỗi lần đủ lớp, lớp về 0; chuyền qua quái kề tối đa `chainMax` lần nổ mỗi lần cast, mỗi quái 1 lần. Boss không nổ.
     if (e && p.burstAt && p.burstRadius && t.poisonStacks >= p.burstAt) {
       const ch = chain ?? { left: Math.max(1, p.chainMax ?? 1), done: new Set<number>(), spec: p };

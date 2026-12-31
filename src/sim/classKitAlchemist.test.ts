@@ -123,10 +123,10 @@ describe('S97-15 · dữ liệu 10 chiêu + 30 ô (AC-097-7-1, 7-2, 5-5)', () =>
     const combo: Record<string, [number, number, number]> = { doc_30: [3.6, 3.5, 3.6], doc_50: [6.5, 6.3, 6.3] };
     for (const [k, v] of Object.entries(combo)) for (let i = 0; i < 3; i++) expect(direct(idOf(k, i)) + poison(idOf(k, i)) + n(idOf(k, i), 'burstMul'), `${k}/${i}`).toBeCloseTo(v[i]!, 6);
   });
-  it('chiêu chốt: Truyền Nhiễm a nảy 2 trong 192 (bán kính 3 ô); Vạc Lớn a 6 lớp / 1000 ms / 6000 ms, b c 5 lớp / 1200 ms; Dịch Bùng Phát nổ 3,5 chuyền ≤ 3; Phước trần 5', () => {
+  it('chiêu chốt: Truyền Nhiễm a nảy 2 trong 192 (bán kính 3 ô); Vạc Lớn a 6 lớp / 950 ms / 6000 ms, b c 5 lớp / 1150 ms (TECH v1.04 D1); Dịch Bùng Phát nổ 3,5 chuyền ≤ 3; Phước trần 5', () => {
     expect(get(idOf('doc_20', 0)).params).toMatchObject({ bounces: 2, bounceRangeTiles: 3, poisonMs: 6000 });
-    expect(get(idOf('doc_40', 0)).params).toMatchObject({ radius: 256, durationMs: 6000, poisonEveryMs: 1000, poisonMax: 6, slowMul: 0.45 });
-    for (const i of [1, 2]) expect(get(idOf('doc_40', i)).params).toMatchObject({ durationMs: 6000, poisonEveryMs: 1200, poisonMax: 5 });
+    expect(get(idOf('doc_40', 0)).params).toMatchObject({ radius: 256, durationMs: 6000, poisonEveryMs: 950, poisonMax: 6, slowMul: 0.45 });
+    for (const i of [1, 2]) expect(get(idOf('doc_40', i)).params).toMatchObject({ durationMs: 6000, poisonEveryMs: 1150, poisonMax: 5 });
     for (let i = 0; i < 3; i++) expect(get(idOf('doc_50', i)).params).toMatchObject({ burstAt: 5, burstRadius: 192, burstMul: 3.5, chainMax: 3 });
     for (let i = 0; i < 3; i++) expect(get(idOf('yduoc_40', i)).params).toMatchObject({ perAlly: 1, maxAllies: 5 });
     for (const i of [0, 1, 2]) expect(get(idOf('doc_30', i)).params).toMatchObject({ burstAt: 3, burstRadius: 96, burstMul: 1, chainMax: 1 });

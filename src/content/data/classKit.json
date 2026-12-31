@@ -1423,7 +1423,7 @@
     "durationMs": 6000,
     "slowMul": 0.45,
     "poisonStacks": 1,
-    "poisonEveryMs": 1000,
+    "poisonEveryMs": 950,
     "poisonMax": 6,
     "poisonMs": 5000,
     "fx": "kit_alchemist_doc_40"
@@ -4460,7 +4460,7 @@
     "durationMs": 6000,
     "slowMul": 0.45,
     "poisonStacks": 1,
-    "poisonEveryMs": 1200,
+    "poisonEveryMs": 1150,
     "poisonMax": 5,
     "poisonMs": 5000,
     "fx": "kit_alchemist_doc_40_cauldron"
@@ -4490,7 +4490,7 @@
     "durationMs": 6000,
     "slowMul": 0.45,
     "poisonStacks": 1,
-    "poisonEveryMs": 1200,
+    "poisonEveryMs": 1150,
     "poisonMax": 5,
     "poisonMs": 5000,
     "fx": "kit_alchemist_doc_40_bubbler"
