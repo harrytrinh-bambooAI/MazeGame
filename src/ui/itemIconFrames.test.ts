@@ -26,4 +26,10 @@ describe('mọi mẫu trang bị có hình thật', () => {
       .map((m) => `${m.id} → ${m.frame}`);
     expect(missing).toEqual([]);
   });
+
+  it.each(['doctor_firefly'])('bộ %s: 13 món, mỗi món một khung riêng trùng id', (setId) => {
+    const set = items.filter((t) => t.setId === setId);
+    expect(set).toHaveLength(13);
+    expect(set.filter((t) => t.icon !== t.id).map((t) => t.id)).toEqual([]);
+  });
 });
