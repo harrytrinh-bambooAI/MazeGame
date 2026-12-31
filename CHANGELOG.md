@@ -6,6 +6,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - K-251231-815: đo lại cân bằng hai nghề ẩn trên 0.9.8: Dược Sĩ đã đỡ yếu nhiều, chỉ còn Vạc Thuốc qua màn chậm; Sát Thủ ở Rừng không còn bị hạ nhưng Phi Tiêu đang mạnh hơn Pháp sư.
 
 - Đã kiểm lượt chơi chung cuối của 0.9.7 (24 ca + Dược Sĩ, Giáp Cỗ Máy): không thấy lỗi chặn phát hành.
+- Kiểm thử (K-251231-811): chạy 4 bộ còn nợ trên bản 0.9.7: 81/83 đạt; thấy 1 lỗi có sẵn từ 0.9.6, chỉ số món đồ bị nút che trên màn hình nhỏ.
 - Tài liệu kiểm thử 0.9.8: cập nhật ca kiểm màn bản đồ to theo yêu cầu mới, thêm ca kiểm đồng bộ bản lưu và chiêu nhập môn cấp 3 (chưa chạy) (K-251231-807).
 - K-251231-734: chạy lại 3 bài kiểm tự động chơi chung và cây Trấn Phái đang đỏ trước khi gộp Giáp Cỗ Máy: cả ba đỏ do máy tải nặng, bản 0.9.6 cũng đỏ như vậy, không chặn gộp; ghi thêm nghi vấn vòng đỡ bạn dậy có thể không đầy khi mạng giật.
 - K-251231-827 / 824: kiểm trên màn: cầm kiếm, cung, gậy phép không có nút «Học bằng sách» (chủ ý), 5 vũ khí còn lại học được; bản sửa giữ bản lưu mới hơn vào được game và không ghi đè; còn 2 lỗi nhỏ về bố cục.
