@@ -1,0 +1,218 @@
+Phiên bản: v1.00 · 2026-12-31
+
+# 0.9.8 · Màn bản đồ to 3 cột · User Story + AC Dev-Ready
+
+Thẻ K-251231-782 · (BA) Celine (BA-1) · PD-718 (việc đầu tiên của 0.9.8), PD-719, PD-720. Trạng thái: chờ Mia nghiệm thu; **2 điểm CHỜ H-55** (mục 8).
+
+**Story:** là bé đang đi trong map, con muốn mở một màn thật to để thấy bản đồ, mọi bước nhiệm vụ, quái, lời nhắc và việc phụ, để biết làm gì tiếp mà không phải đoán.
+
+Nguồn (đọc 31/12/2026):
+- Lời Harry 31/12 (bảng đối chiếu ở mục 1).
+- `Docs/design/MAP-FULL-098.md` v1.00 (Heather, `0f0fefa3`) và ảnh `Docs/design/map-full-098/map_v1.png`. Ảnh dùng câu nháp; chữ lên màn lấy theo tệp dưới.
+- `Docs/product/MAP-GUIDE-TEXT.md` v1.01 (Mia, `c7211b9c`): **chữ lên màn**.
+- Mã `origin/feat/duoc-si-097` (`HudScene.toggleMap`, `MazeScene.update`, `app/gamepad.ts`, `ui/hooks.ts`), phần dùng lại `origin/feat/map-guide` (`10257dc1`).
+- Mẫu format: `Docs/product/US-097-DUOC-SI.md`.
+
+Chỉ tài liệu, chưa sửa mã, chưa chạy test. Chỗ nguồn không nói ghi **[TẠM]** kèm mục 10.
+
+## 0. Phạm vi
+
+**Làm:** thay lớp phủ bản đồ lớn hiện nay bằng màn 3 cột: trái (quái, chú ý, việc phụ), giữa (bản đồ), phải (nhiệm vụ).
+
+**Không làm:** đổi luật chơi, cách vẽ ô bản đồ, nhận nhiệm vụ hoặc đổi map từ màn này, đếm quái, chỉ vị trí quái, đọc to khi chạm dòng, gộp bảng nhiệm vụ (mục 10 của thiết kế: gợi ý, chưa được yêu cầu).
+
+**Luật trẻ em:** không cuộn, nút ≥ 44 px, tôn trọng `--sa-*` và giảm chuyển động, không chat chữ.
+
+Mã AC dùng `AC-098M-…` (M = màn bản đồ) để không đụng mã của story khác ở 0.9.8.
+
+## 1. Đối chiếu từng ý trong lời Harry
+
+| # | Lời Harry | AC |
+|---|---|---|
+| H1 | "nó sẽ mở màn hình to đùng" | 1-1, 2-1 |
+| H2 | "màn hình bên bình thường quá nhỏ" | 2-2, 2-3, 2-4 |
+| H3 | "hiển thị quest ở bên phải cái map" | 2-1, 3-1 |
+| H4 | "bên trái sẽ hiển thị là thông tin về quái" | 2-1, 4-1..4-3 |
+| H5 | "các chú ý ở trong cái map này" | 4-4, 4-5 |
+| H6 | "một số cái nhiệm vụ phụ đi từ map này đi ra" | 4-6, 4-7 |
+| H7 | "rất nhiều nhiệm vụ ghi là chữ từng bước một, tôi chỉ nhìn thấy một cái thôi" | 3-1, 3-3, 3-4, 5-2 |
+| H8 | "Tôi cần biết list thông tin nhiệm vụ, các quest ở bên phải" | 3-1..3-8 |
+| H9 | "thông tin về quái ở bên trái" | 4-1..4-3 |
+
+## 2. Dữ liệu thử
+
+| Ca | Nội dung |
+|---|---|
+| D1 (ca Harry) | Rừng, MQ02-01 "Tiếng búa dưới lòng cây" (màn 5/8), 3 bước, còn 1 cửa khóa, 3 loại quái, 2 việc phụ nhận được, 4 việc còn khóa |
+| D2 (nhiều nhất) | Mỏ Pha Lê, 2 hợp đồng Rất khó (4 + 4 bước), 5 loại quái, 5 việc phụ |
+| D3 (ít nhất) | 1 nhiệm vụ 1 bước, 1 loại quái, không việc phụ |
+| D4 | Phòng trùm Gấu Rêu |
+| D5 | Làng |
+
+## 3. US-098M-1 Mở và đóng
+
+| Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
+|---|---|---|---|---|---|
+| AC-098M-1-1 | H1 · `toggleMap` | Đang chơi trong map (`screen = playing`) | Nhấn **M** | Màn bản đồ mở phủ cả màn hình; nhấn M lần nữa thì đóng | e2e |
+| AC-098M-1-2 | mã IN-48 | Như trên, có tay cầm | Nhấn **R2** | Mở; nhấn R2 lần nữa thì **đóng** (dù màn đang có nút `data-nav`, lúc đó `gamepad.ts` chuyển nút sang menu) | vitest + e2e giả tay cầm |
+| AC-098M-1-3 | BUG-J-01 · `mapGesture.ts` | Cảm ứng | Chạm bản đồ nhỏ | Mở. Đặt ngón lên bản đồ nhỏ rồi kéo ≥ 12 px thì như cũ (cần ảo, không mở) | e2e cảm ứng |
+| AC-098M-1-4 | `toggleMap` | Chuột, không bật nút cảm ứng | Bấm bản đồ nhỏ | Mở | e2e |
+| AC-098M-1-5 | US-MAZE-05 · thiết kế 3 | Màn đang mở | Nhấn **Esc**, hoặc ○ / Options trên tay cầm | Màn đóng; **không** mở bảng Dừng | e2e |
+| AC-098M-1-6 | thiết kế 3, 8 | Màn đang mở | Bấm ✕ (`map-close`, tên đọc "Đóng bản đồ", ≥ 44 px, góc trên phải) | Đóng. Không còn chữ "BẢN ĐỒ" và dòng "M / Esc / chạm để đóng"; cảm ứng chỉ có **một** nút đóng (thay `touch-map-close`) | e2e |
+| AC-098M-1-7 | `toggleMap` (giữ hành vi cũ) **[TẠM]** | Chuột, không cảm ứng | Bấm nền tối ngoài ba cột | Đóng như hiện nay. Bấm trong cột, bản đồ, ◀ ▶ thì không đóng. Cảm ứng: chạm nền không đóng | e2e |
+| AC-098M-1-8 | `setMapPause` | Chơi một mình | Màn mở 10 s rồi đóng | Lúc mở: quái, đạn, đồng hồ đứng yên, bé không đi. Đóng: chạy tiếp, không nhảy bước | e2e đo `world.time` |
+| AC-098M-1-9 | `HudScene` (`refresh`) | Màn đang mở | Rời `playing`, có hộp thoại hoặc thẻ hướng dẫn, hoặc đổi màn | Màn tự đóng, game không kẹt ở trạng thái dừng | e2e |
+
+## 4. US-098M-2 Bố cục, cỡ màn, bản đồ
+
+| Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
+|---|---|---|---|---|---|
+| AC-098M-2-1 | H1, H3, H4 · thiết kế 3, 8 | D1 | Mở màn | Ba cột: trái `map-info` ("Thông tin map": Quái → Chú ý → Việc phụ), giữa bản đồ, phải `map-quests` ("Nhiệm vụ"). Cả màn `role=dialog`, tên "Bản đồ", `map-full`. HUD phía sau và cụm nút cảm ứng ẩn hẳn | e2e + ảnh |
+| AC-098M-2-2 | H2 · thiết kế 3 | Rừng 26 ô ở 667×375 · 932×430 (chừa 59 trái, 59 phải, 21 dưới) · 1366×1024 · 1920×1080 | Mở màn | Cạnh bản đồ **312 · 390 · 780 · 1040** px; cột bên **163 · 193 · 266 · 405** px, hai cột bằng nhau (sai số ± 2 px). Cỡ ô = `floor(min(cao còn lại / số hàng, rộng còn lại / số cột))`; máy mật độ điểm ảnh ≥ 2 được dùng nửa px | e2e đo khung |
+| AC-098M-2-3 | H2 · thiết kế 3 | 4 cỡ trên | Đo chữ và nút | Chữ chính / phụ: 12/11 · 13/12 · 17/15 · 26/22 px; tiêu đề cột / tên nhiệm vụ: 15/13,5 · 17/15 · 24/20 · 34/30; nút 44 · 44 · 52 · 64; lề và khe 6 · 8 · 12 · 16 | e2e computed style |
+| AC-098M-2-4 | H2 · CLAUDE.md | D1..D5 × 4 cỡ, mọi trang | Mở, lật hết trang | Không cuộn dọc hoặc ngang; không chữ bị cắt hay "…"; không khối nào đè nhau; không có gì nằm trong vùng `--sa-*` (tai thỏ) | e2e `scrollHeight`, hộp chữ + ảnh |
+| AC-098M-2-5 | thiết kế 4 · brief "không lộ vị trí" | Map mới khám phá một phần | Mở màn | Bản đồ chỉ vẽ ô đã khám phá, giống bản đồ nhỏ; chấm bé và dấu người bán như hiện nay. Cột trái không ghi số con, không ghi vị trí; không thêm dấu quái hoặc dấu bước lên bản đồ | vitest so `vision.explored` + ảnh |
+| AC-098M-2-6 | `updateBigMap` **[TẠM]** | Mức gợi ý ≥ 2 | Mở màn | Vòng vàng ở đích `nextGoal()` như hiện nay (kể cả đích ở ô chưa khám phá, Q-2); mức gợi ý < 2 thì không có | e2e |
+| AC-098M-2-7 | thiết kế 5 · CLAUDE.md | Bật và tắt giảm chuyển động | Mở, đóng, lật trang | Màn đứng yên: không hiệu ứng mở, đóng, lật trang; vòng gợi ý vẽ liền, không nhấp nháy **[TẠM]** (hiện nay nháy 350 ms) | e2e 2 ảnh cách 400 ms giống nhau |
+| AC-098M-2-8 | thiết kế 3 | Đủ 4 cỡ | Mở màn | Màu: nền cột `--bg`; viền trái `--cyan`, phải `--eyebrow`; số tiến độ `--gold`; tiêu đề `--font-title`, chữ `--font` | ảnh so mẫu |
+
+## 5. US-098M-3 Cột phải: nhiệm vụ
+
+| Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
+|---|---|---|---|---|---|
+| AC-098M-3-1 | H3, H7, H8 | D1, D2 | Mở màn, lật hết trang phải | Thấy **mọi phần tử** của `world.quests` (cốt truyện **và** hợp đồng), mỗi bước một dòng `map-step`, gom theo `storyId`, hợp đồng theo `group.id` (hợp đồng một bước là một nhóm), giữ thứ tự trong dữ liệu. D2 = 8 dòng nhiệm vụ, không thiếu không trùng | vitest view model + e2e đếm |
+| AC-098M-3-2 | thiết kế 4 | D1 | Đọc đầu cột | Tên map (`regions.json` `name`; phòng trùm dùng `lairName`); "Màn 5/8" và 8 vạch theo `playingStage().no/total`. Màn phụ, mê cung tự do (không có `no`): không hiện "Màn x/y" và vạch | e2e |
+| AC-098M-3-3 | H7 | Mọi nhóm | Đọc một nhóm | Tên nhóm (`name`) kèm số bước xong / tổng; mỗi dòng: chữ `goal` qua `questKeyText()` (đúng tên chìa của vùng) và `min(progress, target)/target` | vitest |
+| AC-098M-3-4 | H7 · thiết kế 5 | Có bước đủ loại | Đọc dòng | Đúng 4 trạng thái, `data-state`: **done** (✔ nền xanh; `step = 'Hoàn thành!'`) · **next** (khung vàng, ▶, chữ đậm) · **open** (vòng trắng; làm được ngay) · **lock** (`world.stageLocked(q)`; hiện thế nào xem mục 8). Mỗi loại có dấu riêng, không chỉ khác màu | vitest + ảnh |
+| AC-098M-3-5 | thiết kế 4, 6 | Còn bước chưa xong | Mở màn | **Đúng một** dòng `next`: dòng chứa đích của `nextGoal()` (cần trường mã bước, mục 9; đích là chìa / cửa / lối ra thì dòng tương ứng ở nhóm mở cổng). `nextGoal()` rỗng hoặc đích không thuộc dòng nào: dòng chưa xong, không khóa đầu tiên theo thứ tự hiện **[TẠM]**. Không phụ thuộc mức gợi ý | vitest |
+| AC-098M-3-6 | thiết kế 5 | Một hợp đồng đã xong, một đang làm | Mở màn | Nhiệm vụ xong toàn ✔, xếp sau nhiệm vụ đang làm; nhóm mở cổng luôn cuối | vitest |
+| AC-098M-3-7 | thiết kế 4 · MAP-GUIDE-TEXT 4 · ảnh mẫu **[TẠM số đếm]** | Map thường, `T` cửa khóa lúc đầu, `O` đã mở, `K` chìa đang có (`teamBag(w).keys`) | Mở màn | Nhóm "Mở cổng ra khỏi map" kèm x/3, ba dòng: "Tìm chìa khóa hình lá" (tên chìa theo vùng), `min(O+K, T)/T`, xong khi O+K ≥ T · "Mở cửa khóa", `O/T`, khóa khi K = 0 và còn cửa, xong khi O = T · "Ra lối thoát", không số, khóa khi còn cửa khóa. Map không có cửa: chỉ còn dòng cuối (x/1) | vitest 0 / 1 / 2 cửa |
+| AC-098M-3-8 | MAP-GUIDE-TEXT 1..7 · PD-719 | Mọi ca | Đọc chữ | Chữ lên màn đúng nguyên văn bảng của Mia; không hiện `id`, mã `L1..L5` hay tên trường | vitest so bảng chuỗi |
+| AC-098M-3-9 | thiết kế 4 | Màn đang mở (chơi chung) hoặc mở lại sau khi làm xong một bước | Tiến độ đổi | Số, ✔, dòng `next`, khóa / mở khớp dữ liệu mới trong ≤ 1 s; trang đang xem không tự nhảy **[TẠM]**, số trang giảm thì về trang cuối còn lại | e2e |
+
+## 6. US-098M-4 Cột trái: quái, chú ý, việc phụ
+
+| Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
+|---|---|---|---|---|---|
+| AC-098M-4-1 | H4, H9 · thiết kế 4 | D1, D2 | Mở màn | Mục "Quái ở đây": mỗi loại **một** dòng (gom theo `def.id`, không tách con 👑): hình (atlas `idle_down/00`), tên, một câu. Loại có con tinh anh thì dòng đó có 👑. Gồm cả loại đã hạ mà `world.enemies` còn giữ **[TẠM]** | vitest |
+| AC-098M-4-2 | PD-719 · MAP-GUIDE-TEXT 1 | 22 quái | Lấy câu | Tra theo `id` trước, rồi `behavior` / `support.kind` (bảng câu), chưa có thì câu theo `role` của v1.01. Cả 22 `id` ra đúng câu bảng mục 1 | vitest 22 ca |
+| AC-098M-4-3 | MAP-GUIDE-TEXT 2 · thiết kế 4 | D4 | Mở màn | Trùm lấy từ `world.boss`: hình, tên kèm "trùm", câu theo `bossId` (mục 2, đủ 5 trùm). Quái con trùm gọi ra được thêm như loại thường | vitest 5 trùm |
+| AC-098M-4-4 | H5 · MAP-GUIDE-TEXT 3 | Từng vùng | Mở màn | Mục "Chú ý" chỉ gồm dòng của bảng mục 3 mà **map đang mở có thật** (theo cột "Trường dữ liệu"), đúng tên, đúng câu, theo thứ tự bảng; mỗi dòng hình + tên + câu. Cửa khóa ghi thêm "còn N" và ẩn khi mở hết; "Đòn đỏ", "Quầng sáng" chỉ khi còn tinh anh / trùm và `liveRules` bật. Không có dòng nào thì ẩn cả mục | vitest mỗi hàng bảng: có vật → hiện, không có → ẩn |
+| AC-098M-4-5 | H5 · brief | Vật nằm ở ô chưa khám phá | Mở màn | Vẫn được nhắc theo loại (chỉ tên và câu), không kèm vị trí, số lượng (trừ cửa khóa "còn N") | vitest |
+| AC-098M-4-6 | H6 · thiết kế 4 | D1 | Mở màn | Mục "Việc phụ từ map này": các dòng `sideRows(content, nhân vật, vùng)` có `status = available`, cộng Thử Luyện `talentQuestsFor` đúng vùng và đang nhận được; mỗi dòng: hình người giao, tên việc, "<tên người giao> giao". Chỉ xem, chạm không nhận việc | vitest |
+| AC-098M-4-7 | H6 · MAP-GUIDE-TEXT 6 | Có N việc `need_prereq` / `need_level` | Mở màn | N > 0: một dòng 🔒 "Còn N việc mở sau.", không nêu tên việc. N = 0: không có dòng này. Chuỗi Lời Nhắn không liệt kê **[TẠM]** (Q-3) | vitest |
+
+## 7. US-098M-5 Chia trang, khi trống, map đặc biệt, tay cầm
+
+| Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
+|---|---|---|---|---|---|
+| AC-098M-5-1 | thiết kế 3 | D2 ở 667×375 | Nội dung cao hơn cột | Mỗi cột tự chia trang, cuối cột ◀ · "x/y" · ▶ (`map-info-prev/next`, `map-quests-prev/next`; tên đọc "Trang trước" / "Trang sau"; cỡ theo 2-3). Lật cột này không đổi cột kia. Một trang thì không có thanh. Trang đầu ◀ mờ, trang cuối ▶ mờ **[TẠM]** | e2e |
+| AC-098M-5-2 | H7 · thiết kế 3 | Cột phải nhiều trang, bước `next` ở trang 2 | Mở màn (cả lần mở lại) | Cột phải mở đúng trang có `next`; cột trái mở trang 1 | e2e |
+| AC-098M-5-3 | thiết kế 3 | D2 | Chia trang | Cột phải ngắt giữa các nhiệm vụ, không ngắt giữa các bước của một nhiệm vụ; riêng một nhiệm vụ cao hơn cả cột mới ngắt giữa hai bước **[TẠM]**. Cột trái ngắt giữa ba mục; chỉ khi riêng một mục quá cao mới ngắt giữa hai dòng của mục đó | vitest hàm chia trang |
+| AC-098M-5-4 | thiết kế 3 (bảng ca) | D1..D5 × 667 · 932 · iPad · PC | Đếm trang trái / phải | Theo bảng thiết kế: D1 2/2 · 2/1 · 1/1 · 1/1; D2 3/3 · 3/3 · 2/1 · 2/1; D3, D4, D5 1/1 ở cả 4 cỡ. Lệch thì Dev báo Heather trước khi đổi số | e2e |
+| AC-098M-5-5 | MAP-GUIDE-TEXT 6 · thiết kế 5 | Không quái, không việc phụ | Mở màn | "Không có quái." · "Chưa có việc phụ." (vẫn hiện dòng "Còn N việc mở sau." nếu N > 0); "Chú ý" ẩn | vitest |
+| AC-098M-5-6 | thiết kế 5 | Vừa vào map | Mở màn | Bản đồ chỉ có vùng quanh bé; hai cột vẫn đủ | e2e |
+| AC-098M-5-7 | thiết kế 4, 5 · MAP-GUIDE-TEXT 3 | D5 Làng | Mở màn | Phải: tên Làng, một dòng `next` "Đi tới cổng Rừng (phía trên)", nhóm "Lên đường" **[TẠM]** (Q-4); không nhóm mở cổng. Trái: "Không có quái.", Chú ý "Căn cứ" (câu của Mia), việc phụ theo 4-6 | e2e + ảnh |
+| AC-098M-5-8 | MAP-GUIDE-TEXT 4 · thiết kế 4 | D4 phòng trùm, trùm sống rồi hạ | Mở màn | Đầu cột dùng `lairName`; các bước theo 3-1; dòng cuối "Ra cổng", khóa khi `boss.alive`, mở khi trùm hạ. Trùm hạ rồi vẫn còn trong danh sách quái **[TẠM]** | e2e |
+| AC-098M-5-9 | `gamepad.ts` · `useKeyboardNav` | Chỉ có tay cầm, màn đang mở | D-pad / cần trái; ✕; ○ | D-pad chuyển viền sáng giữa ✕ và các nút trang đang bật (`data-nav`), ✕ bấm nút đang sáng, ○ đóng màn. Lúc mở, viền sáng ở ✕ **[TẠM]**. Không thêm nút tay cầm mới; bé không đi trong lúc đó | e2e giả tay cầm |
+| AC-098M-5-10 | `useKeyboardNav` | Bàn phím | Mũi tên / Tab, rồi Enter | Chuyển giữa các nút và bấm được | e2e |
+
+## 7b. US-098M-6 Chơi chung (game không dừng)
+
+`MazeScene.update`: chỉ chơi một mình mới dừng mô phỏng; chơi chung thì bé mở bản đồ chỉ bị khóa điều khiển (`NO_INPUT`).
+
+| Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
+|---|---|---|---|---|---|
+| AC-098M-6-1 | `MazeScene` | Đội 2 bé (chủ phòng và máy khách, mỗi vai một lượt) | Một bé mở màn | Bé đó đứng yên, không đánh; bạn và quái chạy tiếp, **bé vẫn có thể bị đánh và ngã**; máy bạn không mở gì. Đóng màn thì điều khiển lại ngay | e2e 2 máy |
+| AC-098M-6-2 | thiết kế 5 | Như trên | Nhìn bản đồ | Có chấm đồng đội như bản đồ nhỏ (màu + chân dung nghề, bạn đã rời thì ẩn), chấm chạy theo | e2e |
+| AC-098M-6-3 | H8 · thiết kế 4 | Bạn làm xong một bước, nhặt chìa, mở cửa hoặc hạ trùm | Màn vẫn mở | Cột phải cập nhật theo 3-9 (số chìa là của đội); khớp khung mục tiêu HUD của cùng máy | e2e 2 máy |
+| AC-098M-6-4 | `HudScene` | Đội đổi map, hoặc bé rời phòng | Màn đang mở | Đóng theo 1-9 | e2e |
+
+Không thêm cảnh báo "đang bị đánh" hay nút mới (Q-1).
+
+## 8. CHỜ H-55: hai điểm Harry chưa chọn
+
+Mỗi điểm có hai khối độc lập. Harry chọn xong thì **xóa khối không chọn**; các AC ở mục 3..7 không đổi.
+
+### 8.1 Bước chưa tới lượt · phương án A "chữ mờ" (thiết kế đề xuất) · CHỜ H-55
+
+| Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
+|---|---|---|---|---|---|
+| AC-098M-8A-1 | thiết kế 1, 5 | Bước `lock` | Đọc dòng | 🔒 + chữ mờ `#9d9ac0` + số tiến độ | ảnh |
+| AC-098M-8A-2 | PD-720 · MAP-GUIDE-TEXT 7 | Bước `lock` có trong bảng mục 7 (khóa `storyId` + số bước; id bước `sN`) | Đọc dòng | Hiện **câu thay**; hết khóa thì hiện chữ gốc ngay. Không sửa `story.json`. Bước khóa không có trong bảng và hợp đồng: chữ gốc | vitest đủ 17 hàng |
+| AC-098M-8A-3 | MAP-GUIDE-TEXT 7 | Bước Thử Luyện `lock` có `bossName` | Đọc dòng | "Hạ quái thử thách" | vitest |
+
+### 8.2 Bước chưa tới lượt · phương án B "?" · CHỜ H-55
+
+| Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
+|---|---|---|---|---|---|
+| AC-098M-8B-1 | thiết kế 1 · PD-720 | Bước `lock` | Đọc dòng, cả tên đọc (`aria-label`) | Chỉ 🔒 và "?", không chữ gốc, không số tiến độ **[TẠM]**; hết khóa thì hiện chữ gốc. Không dùng bảng mục 7 | vitest + e2e |
+
+### 8.3 Nút Dừng · phương án A "mở thẳng màn này" (thiết kế đề xuất) · CHỜ H-55
+
+| Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
+|---|---|---|---|---|---|
+| AC-098M-9A-1 | thiết kế 7 | Đang chơi | Bấm Dừng / Esc / Options | Mở màn này kèm **một hàng nút trên cùng**, hai cột và bản đồ thấp xuống (bản đồ Rừng 299 · 338 · 780 · 962 px, ± 2). Không có ✕; "Tiếp tục" / "Chơi tiếp", Esc, ○ thì chơi tiếp. Mở bằng M / R2 / bản đồ nhỏ thì không có hàng nút | e2e |
+| AC-098M-9A-2 | thiết kế 7 (bảng nút) · `Pause` | Mọi điều kiện của bảng Dừng cũ | Xem hàng nút | Đủ: Tiếp tục, Chơi cùng, Cài đặt, Đổi người, Học chơi, Đọc to, Tải lại, Về làng, Đổi chiêu, Bố mẹ (và Cài app khi máy chưa cài). `data-testid`, tên đọc, điều kiện ẩn / mờ, việc làm khi bấm **như hiện nay**; nút ẩn thì "Tiếp tục" rộng ra | e2e đối chiếu từng nút |
+| AC-098M-9A-3 | thiết kế 7 | Đủ 11 nút ở 667×375 | Mở | Nút phụ chỉ còn hình, mỗi nút ≥ 44 px, không xuống hàng, không cuộn | e2e + ảnh |
+| AC-098M-9A-4 | thiết kế 7 | 4 cỡ | Mở | Số phiên bản (`pause-version`) ở góc cột phải; không vẽ hàng nhắc phím | ảnh |
+
+### 8.4 Nút Dừng · phương án B "giữ bảng cũ, thêm nút Bản đồ" · CHỜ H-55
+
+| Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
+|---|---|---|---|---|---|
+| AC-098M-9B-1 | thiết kế 1 | Đang chơi | Bấm Dừng | Bảng Dừng như hiện nay, thêm đúng một nút "Bản đồ" (hình + chữ, ≥ 44 px, `data-nav`); không cuộn ở 667×375 | e2e + ảnh |
+| AC-098M-9B-2 | thiết kế 1 **[TẠM]** | Bảng Dừng | Bấm "Bản đồ" rồi ✕ / Esc / ○ | Mở màn bản đồ (không hàng nút); đóng thì **về bảng Dừng**, game vẫn dừng (chơi một mình) | e2e |
+
+## 9. AC ↔ trường dữ liệu
+
+| Ô trên màn | Trường | Có sẵn? | AC | Ai làm phần thiếu |
+|---|---|---|---|---|
+| Bản đồ, chấm bé, người bán, vòng gợi ý | dữ liệu bản đồ nhỏ, `hero.pos`, `npcMapIcons`, `nextGoal()` | có | 2-5, 2-6 | |
+| Chấm đồng đội trên màn to | `world.heroes`, `party.info.profiles` | có ở bản đồ nhỏ, màn to chưa vẽ | 6-2 | Dev FE |
+| Tên map, màn x/y | `regions.json` `name` / `lairName`, `playingStage()` | có | 3-2 | |
+| Nhiệm vụ, bước, tiến độ, khóa | `world.quests[]`, `questKeyText()`, `stageLocked()` | có | 3-1..3-4 | |
+| Bước làm tiếp theo | `nextGoal()` chỉ trả `x, y, label` | **thiếu mã bước** | 3-5 | Dev FE: trả thêm mã bước (hoặc loại: chìa / cửa / lối ra); chỉ thêm trường, golden và bitparity không đổi |
+| Nhóm mở cổng | `doors`, `grid`, `teamBag(w).keys`, `regionKeyName()`, `exits`, `boss.alive` | có; `T`, `O` đếm từ `doors` | 3-7, 5-8 | |
+| Quái, câu | `enemies[].def`, `elite`, `boss` | có; bảng câu ở `feat/map-guide` còn là v1.00 | 4-1..4-3 | Dev FE: cập nhật câu v1.01 |
+| Chú ý | `level.spawns`, `doors`, `hasDayNight`, `liveRules`, `regionId` | loại vật có; câu đã có (v1.01) | 4-4 | |
+| Hình cho dòng Chú ý | chỉ cửa, gai, cửa pha lê, đêm, căn cứ được vẽ trong ảnh | **thiếu hình** các loại còn lại | 4-4 | Designer |
+| Việc phụ, người giao | `sideRows()`, `talentQuestsFor()`, `story.json` `npcs`, atlas `npc_*` | có | 4-6, 4-7 | |
+| Hình Tí Tách | không có trong atlas người giao | **thiếu** (tạm `icons_core/quest_marker`) | 4-6 | Designer |
+| Nút Cài app trong hàng nút | `InstallButton` | có nút, **chưa vẽ** dạng nút nhỏ | 9A-2 | Designer (chỉ khi chọn 9A) |
+| Chữ bước khóa | MAP-GUIDE-TEXT 7 | có | 8A-2 | |
+
+## 10. Câu hỏi còn mở (không chặn dev; [TẠM] theo mặc định)
+
+| Mã | Hỏi | Ai | Mặc định |
+|---|---|---|---|
+| H-55 (1) | Bước chưa tới lượt: chữ mờ hay "?" | Harry | chưa chọn: viết cả hai (8.1 / 8.2) |
+| H-55 (2) | Nút Dừng: mở thẳng màn này hay thêm nút "Bản đồ" | Harry | chưa chọn: viết cả hai (8.3 / 8.4) |
+| Q-1 | Chơi chung, màn che HUD nên bé không thấy máu khi bị đánh. Giữ vậy? | Mia, Heather | giữ theo thiết kế, không thêm gì |
+| Q-2 | Vòng gợi ý mức ≥ 2 có thể nằm ở ô chưa khám phá (đang có trong game). Giữ? | Mia | giữ như hiện nay |
+| Q-3 | Chuỗi Lời Nhắn có vào "Việc phụ" không (Mia đã đặt tên, thiết kế không vẽ)? | Mia | không |
+| Q-4 | Tên nhóm "Lên đường" ở Làng chỉ có trong ảnh mẫu | Mia | dùng "Lên đường" |
+| Q-5 | Phương án 9A: tiêu đề "Tạm dừng · tên · map" (`pause-map`), câu "đã lưu", "về làng để đổi" đặt đâu? | Heather | bỏ như ảnh mẫu; test đang dùng `pause-map` phải sửa |
+| Q-6 | Đường đua / chạy nhanh: cột phải hiện gì? | Mia | cùng luật: `world.quests` + nhóm mở cổng |
+
+## 11. Chia thẻ dev (theo thứ tự làm được)
+
+| Thẻ | Việc | AC | Cần trước | Dùng lại |
+|---|---|---|---|---|
+| BD-1 (Dev FE) | Dựng dữ liệu màn (thuần, có test): nhóm bước, dòng `next` (thêm mã bước cho `nextGoal()`), nhóm mở cổng, quái, chú ý, việc phụ, chia trang | 3-1, 3-3..3-7, 4-1..4-7, 5-3 | | `feat/map-guide`: `src/domain/mapGuide.ts` (`foeMoves`, `bossTip`; **cập nhật câu v1.01**, tra theo `id`), `src/game/mapGuide.ts` `buildMapGuide` (**đổi gom theo `def.id`**, bỏ số HP / công / chiến lực). Cách gom bước theo `openQuestBoard()`, thêm hợp đồng |
+| BD-2 (Dev FE) | Khung 3 cột, bản đồ, mở / đóng, 4 cỡ, tai thỏ, ẩn HUD; thay `toggleMap` | 1-1..1-9, 2-1..2-8 | | `MapPane` của `src/ui/questBoard.tsx`, `AtlasSprite` |
+| BD-3 (Dev FE) | Hai cột lên màn, chia trang, khi trống, Làng, phòng trùm, tay cầm, bàn phím | 3-2, 3-8, 3-9, 5-1..5-10 | BD-1, BD-2 | `useKeyboardNav` |
+| BD-4 (Dev FE) | Chơi chung | 6-1..6-4 | BD-3 | chấm đội của `updateMinimap` |
+| BD-5 (Dev FE) | Bước khóa | 8A hoặc 8B | BD-3, H-55 (1) | |
+| BD-6 (Dev FE) | Nút Dừng | 9A hoặc 9B | BD-2, H-55 (2) | |
+| Designer | Hình Chú ý còn thiếu, Tí Tách, nút Cài app | mục 9 | song song BD-3 | |
+
+**Không lấy** từ `feat/map-guide`: lớp phủ hai tab `src/ui/mapGuide.tsx` + css, nút ❓📖 ở bảng Dừng, e2e `map_guide.spec.ts`. Nhánh lệch xa bản chính: lấy từng tệp, **không gộp nhánh**.
+
+QC viết TC sau khi Mia nghiệm thu; TC của mục 8 chờ H-55.
+
+## Lịch sử
+
+| Phiên bản | Ngày | Thay đổi | Ai |
+|---|---|---|---|
+| v1.00 | 2026-12-31 | K-251231-782: tạo mới | (BA) Celine |
