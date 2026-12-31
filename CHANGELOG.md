@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Trấn Phái (chuẩn bị, đang khoá tới khi cân bằng xong): hiệu ứng cỗ máy tầng 4 của 6 Lối to hơn hẳn tầng 3 và nằm dưới chân quái nên không che quái hay vùng báo đòn; Lối của Hộ vệ có vòng giáp thép và mũi giáo màu xanh cyan mới thay khiên vàng; giảm chuyển động thì hình đứng yên rồi mờ; bản 3D cũng có vòng nổ tầng 4 (Heather, K-251231-725 C9).
 - Nội bộ: thêm bài kiểm chiêu do Lối CHUỖI tự thả lên boss (tính như chiêu bé bấm: đúng mana, hồi chiêu, không chịu trần cỗ máy), bé chơi y như cũ (K-251231-729).
 - Trấn Phái (chuẩn bị, đang khoá tới khi cân bằng xong): tầng 4 sẽ tự mở khi Lối đã lên tầng 3 và bé qua Thử Lòng cấp 40, không tốn điểm, kèm chiêu lớn trong Kho chiêu (K-251231-725 C7).
 - Sửa (chơi chung): khi đổi chủ phòng giữa ván, cỗ máy của các bé (và Giáp khi mở) vẫn chạy tiếp thay vì mất hẳn; thanh Giáp dồn lại từ đầu, công đánh boss của từng bé được giữ, khiên đồ không còn dày hơn mức cho phép (K-251231-733).
