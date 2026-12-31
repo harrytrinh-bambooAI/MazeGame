@@ -25,6 +25,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Sửa (Sát Thủ): "Chơi tiếp", "Về làng" và mời bạn giữa ván cũng chặn khi trong đội có máy bản cũ không hiểu nghề Sát Thủ.
 - Sửa (Dược Sĩ, thử nghiệm): "Chơi tiếp", "Về làng" và mời bạn giữa ván cũng chặn như ở sảnh khi trong đội có máy bản cũ (trước đây bạn máy cũ bị kẹt ngoài ván).
 - Sửa (Dược Sĩ, thử nghiệm): Dịch Bùng Phát dạng Vạc nổ tối đa 3 lần cho cả lần dùng chiêu (trước đây đám đông có thể nổ hàng chục lần).
+- Dược Sĩ (chưa mở): chiêu Độc dược / Y dược có vòng sáng mạnh dần theo mốc như các nghề khác (lime và hồng neon), quái bị Dược Sĩ hạ tan thành đom đóm lime; trước đây thiếu bảng nên có thể lỗi (K-251231-679).
 - Dược Sĩ (chưa mở): chùm bình buff dạng Ống Phun rộng góc toàn phần 60° (nửa góc 30°), số tạm (S97-15).
 - Vạc Bong Bóng Lớn dạng Vạc của Dược Sĩ (chưa mở) giờ đi theo bạn Dược Sĩ trong 6 giây thay vì đứng yên; các dạng khác và 4 nghề cũ không đổi (S97-15).
 - Chơi nhóm có Dược Sĩ (chưa mở): máy thấy vòng buff trên bạn và quái dính độc; phòng có Dược Sĩ mà có máy bản cũ thì không bắt đầu được, ghế hiện khoá 🔒 (S97-18, bước C11).
