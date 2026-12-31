@@ -2,8 +2,8 @@
  "frames": {
   "back": {
    "frame": {
-    "x": 389,
-    "y": 70,
+    "x": 333,
+    "y": 203,
     "w": 60,
     "h": 60
    },
@@ -22,8 +22,8 @@
   },
   "bag": {
    "frame": {
-    "x": 130,
-    "y": 70,
+    "x": 514,
+    "y": 137,
     "w": 58,
     "h": 62
    },
@@ -42,8 +42,8 @@
   },
   "bag_book": {
    "frame": {
-    "x": 453,
-    "y": 70,
+    "x": 397,
+    "y": 203,
     "w": 60,
     "h": 60
    },
@@ -62,8 +62,8 @@
   },
   "bag_favorite": {
    "frame": {
-    "x": 517,
-    "y": 70,
+    "x": 461,
+    "y": 203,
     "w": 60,
     "h": 60
    },
@@ -82,8 +82,8 @@
   },
   "bag_gear": {
    "frame": {
-    "x": 2,
-    "y": 136,
+    "x": 525,
+    "y": 203,
     "w": 60,
     "h": 60
    },
@@ -102,8 +102,8 @@
   },
   "bag_history": {
    "frame": {
-    "x": 192,
-    "y": 70,
+    "x": 70,
+    "y": 203,
     "w": 62,
     "h": 60
    },
@@ -122,8 +122,8 @@
   },
   "bag_material": {
    "frame": {
-    "x": 244,
-    "y": 264,
+    "x": 135,
+    "y": 395,
     "w": 60,
     "h": 58
    },
@@ -142,8 +142,8 @@
   },
   "bag_potion": {
    "frame": {
-    "x": 199,
-    "y": 2,
+    "x": 2,
+    "y": 137,
     "w": 60,
     "h": 62
    },
@@ -162,8 +162,8 @@
   },
   "base": {
    "frame": {
-    "x": 263,
-    "y": 2,
+    "x": 66,
+    "y": 137,
     "w": 60,
     "h": 62
    },
@@ -182,8 +182,8 @@
   },
   "close": {
    "frame": {
-    "x": 66,
-    "y": 136,
+    "x": 589,
+    "y": 203,
     "w": 60,
     "h": 60
    },
@@ -202,8 +202,8 @@
   },
   "cmp_down": {
    "frame": {
-    "x": 130,
-    "y": 136,
+    "x": 2,
+    "y": 267,
     "w": 60,
     "h": 60
    },
@@ -222,8 +222,8 @@
   },
   "cmp_same": {
    "frame": {
-    "x": 194,
-    "y": 136,
+    "x": 66,
+    "y": 267,
     "w": 60,
     "h": 60
    },
@@ -242,8 +242,8 @@
   },
   "cmp_up": {
    "frame": {
-    "x": 258,
-    "y": 136,
+    "x": 130,
+    "y": 267,
     "w": 60,
     "h": 60
    },
@@ -262,8 +262,8 @@
   },
   "collection": {
    "frame": {
-    "x": 327,
-    "y": 2,
+    "x": 130,
+    "y": 137,
     "w": 60,
     "h": 62
    },
@@ -282,8 +282,8 @@
   },
   "coop": {
    "frame": {
-    "x": 514,
-    "y": 200,
+    "x": 386,
+    "y": 331,
     "w": 62,
     "h": 59
    },
@@ -302,8 +302,8 @@
   },
   "crown": {
    "frame": {
-    "x": 308,
-    "y": 264,
+    "x": 199,
+    "y": 395,
     "w": 60,
     "h": 58
    },
@@ -322,8 +322,8 @@
   },
   "cur_goldbag": {
    "frame": {
-    "x": 322,
-    "y": 136,
+    "x": 194,
+    "y": 267,
     "w": 60,
     "h": 60
    },
@@ -342,7 +342,7 @@
   },
   "forge": {
    "frame": {
-    "x": 2,
+    "x": 272,
     "y": 2,
     "w": 61,
     "h": 64
@@ -362,8 +362,8 @@
   },
   "gem": {
    "frame": {
-    "x": 386,
-    "y": 136,
+    "x": 258,
+    "y": 267,
     "w": 60,
     "h": 60
    },
@@ -382,8 +382,8 @@
   },
   "help": {
    "frame": {
-    "x": 62,
-    "y": 264,
+    "x": 512,
+    "y": 331,
     "w": 54,
     "h": 59
    },
@@ -402,8 +402,8 @@
   },
   "hint": {
    "frame": {
-    "x": 424,
-    "y": 264,
+    "x": 375,
+    "y": 395,
     "w": 56,
     "h": 56
    },
@@ -422,8 +422,8 @@
   },
   "hud_pause": {
    "frame": {
-    "x": 484,
-    "y": 264,
+    "x": 435,
+    "y": 395,
     "w": 54,
     "h": 54
    },
@@ -442,8 +442,8 @@
   },
   "interact": {
    "frame": {
-    "x": 2,
-    "y": 264,
+    "x": 452,
+    "y": 331,
     "w": 56,
     "h": 59
    },
@@ -462,8 +462,8 @@
   },
   "lantern": {
    "frame": {
-    "x": 120,
-    "y": 264,
+    "x": 570,
+    "y": 331,
     "w": 54,
     "h": 59
    },
@@ -482,8 +482,8 @@
   },
   "lock": {
    "frame": {
-    "x": 372,
-    "y": 264,
+    "x": 323,
+    "y": 395,
     "w": 48,
     "h": 57
    },
@@ -502,8 +502,8 @@
   },
   "map": {
    "frame": {
-    "x": 450,
-    "y": 136,
+    "x": 322,
+    "y": 267,
     "w": 60,
     "h": 60
    },
@@ -522,8 +522,8 @@
   },
   "net": {
    "frame": {
-    "x": 514,
-    "y": 136,
+    "x": 386,
+    "y": 267,
     "w": 60,
     "h": 60
    },
@@ -540,10 +540,430 @@
     "h": 64
    }
   },
+  "note_base": {
+   "frame": {
+    "x": 401,
+    "y": 2,
+    "w": 56,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 4,
+    "y": 0,
+    "w": 56,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "note_bridge_broken": {
+   "frame": {
+    "x": 461,
+    "y": 2,
+    "w": 64,
+    "h": 63
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 63
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "note_bridge_light": {
+   "frame": {
+    "x": 340,
+    "y": 70,
+    "w": 64,
+    "h": 62
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 1,
+    "w": 64,
+    "h": 62
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "note_cart_rush": {
+   "frame": {
+    "x": 476,
+    "y": 70,
+    "w": 62,
+    "h": 62
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 1,
+    "y": 2,
+    "w": 62,
+    "h": 62
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "note_dark_moss": {
+   "frame": {
+    "x": 136,
+    "y": 203,
+    "w": 62,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 1,
+    "y": 3,
+    "w": 62,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "note_express_cart": {
+   "frame": {
+    "x": 576,
+    "y": 137,
+    "w": 62,
+    "h": 61
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 1,
+    "w": 62,
+    "h": 61
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "note_fog": {
+   "frame": {
+    "x": 2,
+    "y": 395,
+    "w": 63,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 1,
+    "y": 6,
+    "w": 63,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "note_geyser": {
+   "frame": {
+    "x": 529,
+    "y": 2,
+    "w": 64,
+    "h": 63
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 1,
+    "w": 64,
+    "h": 63
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "note_high_bridge": {
+   "frame": {
+    "x": 2,
+    "y": 70,
+    "w": 64,
+    "h": 63
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 63
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "note_mirror": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "note_mud": {
+   "frame": {
+    "x": 70,
+    "y": 70,
+    "w": 64,
+    "h": 63
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 1,
+    "w": 64,
+    "h": 63
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "note_night": {
+   "frame": {
+    "x": 408,
+    "y": 70,
+    "w": 64,
+    "h": 62
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 2,
+    "w": 64,
+    "h": 62
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "note_piston": {
+   "frame": {
+    "x": 138,
+    "y": 70,
+    "w": 64,
+    "h": 63
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 63
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "note_push_crate": {
+   "frame": {
+    "x": 493,
+    "y": 395,
+    "w": 64,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 11,
+    "w": 64,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "note_red_strike": {
+   "frame": {
+    "x": 274,
+    "y": 70,
+    "w": 62,
+    "h": 63
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 1,
+    "y": 0,
+    "w": 62,
+    "h": 63
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "note_rockfall": {
+   "frame": {
+    "x": 70,
+    "y": 2,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "note_shield_glow": {
+   "frame": {
+    "x": 138,
+    "y": 2,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "note_shift_wall": {
+   "frame": {
+    "x": 2,
+    "y": 203,
+    "w": 64,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 2,
+    "w": 64,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "note_sunbeam": {
+   "frame": {
+    "x": 206,
+    "y": 2,
+    "w": 62,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 1,
+    "y": 0,
+    "w": 62,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "note_sunmoon_gate": {
+   "frame": {
+    "x": 263,
+    "y": 395,
+    "w": 56,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 4,
+    "y": 5,
+    "w": 56,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "note_valve_gate": {
+   "frame": {
+    "x": 542,
+    "y": 70,
+    "w": 62,
+    "h": 62
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 1,
+    "y": 0,
+    "w": 62,
+    "h": 62
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
   "npc_quest": {
    "frame": {
-    "x": 391,
-    "y": 2,
+    "x": 194,
+    "y": 137,
     "w": 60,
     "h": 62
    },
@@ -562,8 +982,8 @@
   },
   "npc_shop": {
    "frame": {
-    "x": 455,
-    "y": 2,
+    "x": 258,
+    "y": 137,
     "w": 60,
     "h": 62
    },
@@ -582,8 +1002,8 @@
   },
   "npc_smith": {
    "frame": {
-    "x": 519,
-    "y": 2,
+    "x": 322,
+    "y": 137,
     "w": 60,
     "h": 62
    },
@@ -602,8 +1022,8 @@
   },
   "npc_talk": {
    "frame": {
-    "x": 2,
-    "y": 70,
+    "x": 386,
+    "y": 137,
     "w": 60,
     "h": 62
    },
@@ -620,10 +1040,30 @@
     "h": 64
    }
   },
+  "npc_titach": {
+   "frame": {
+    "x": 450,
+    "y": 267,
+    "w": 60,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 2,
+    "y": 4,
+    "w": 60,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
   "ok": {
    "frame": {
-    "x": 2,
-    "y": 200,
+    "x": 514,
+    "y": 267,
     "w": 60,
     "h": 60
    },
@@ -642,8 +1082,8 @@
   },
   "pet": {
    "frame": {
-    "x": 66,
-    "y": 70,
+    "x": 450,
+    "y": 137,
     "w": 60,
     "h": 62
    },
@@ -662,8 +1102,8 @@
   },
   "player": {
    "frame": {
-    "x": 66,
-    "y": 200,
+    "x": 578,
+    "y": 267,
     "w": 60,
     "h": 60
    },
@@ -682,8 +1122,8 @@
   },
   "save": {
    "frame": {
-    "x": 130,
-    "y": 200,
+    "x": 2,
+    "y": 331,
     "w": 60,
     "h": 60
    },
@@ -702,8 +1142,8 @@
   },
   "settings": {
    "frame": {
-    "x": 194,
-    "y": 200,
+    "x": 66,
+    "y": 331,
     "w": 60,
     "h": 60
    },
@@ -722,8 +1162,8 @@
   },
   "shop": {
    "frame": {
-    "x": 258,
-    "y": 200,
+    "x": 130,
+    "y": 331,
     "w": 60,
     "h": 60
    },
@@ -742,8 +1182,8 @@
   },
   "sound_off": {
    "frame": {
-    "x": 542,
-    "y": 264,
+    "x": 561,
+    "y": 395,
     "w": 59,
     "h": 48
    },
@@ -762,8 +1202,8 @@
   },
   "sound_on": {
    "frame": {
-    "x": 258,
-    "y": 70,
+    "x": 202,
+    "y": 203,
     "w": 62,
     "h": 60
    },
@@ -782,8 +1222,8 @@
   },
   "stat_power": {
    "frame": {
-    "x": 322,
-    "y": 200,
+    "x": 194,
+    "y": 331,
     "w": 60,
     "h": 60
    },
@@ -802,8 +1242,8 @@
   },
   "story": {
    "frame": {
-    "x": 386,
-    "y": 200,
+    "x": 258,
+    "y": 331,
     "w": 60,
     "h": 60
    },
@@ -822,7 +1262,7 @@
   },
   "switch_player": {
    "frame": {
-    "x": 67,
+    "x": 337,
     "y": 2,
     "w": 60,
     "h": 64
@@ -842,8 +1282,8 @@
   },
   "tb_autoequip": {
    "frame": {
-    "x": 131,
-    "y": 2,
+    "x": 206,
+    "y": 70,
     "w": 64,
     "h": 63
    },
@@ -862,8 +1302,8 @@
   },
   "tb_quicksell": {
    "frame": {
-    "x": 178,
-    "y": 264,
+    "x": 69,
+    "y": 395,
     "w": 62,
     "h": 58
    },
@@ -882,8 +1322,8 @@
   },
   "tb_sort": {
    "frame": {
-    "x": 324,
-    "y": 70,
+    "x": 268,
+    "y": 203,
     "w": 61,
     "h": 60
    },
@@ -902,8 +1342,8 @@
   },
   "update": {
    "frame": {
-    "x": 450,
-    "y": 200,
+    "x": 322,
+    "y": 331,
     "w": 60,
     "h": 60
    },
@@ -927,8 +1367,8 @@
   "image": "icons_ui.png",
   "format": "RGBA8888",
   "size": {
-   "w": 608,
-   "h": 325
+   "w": 656,
+   "h": 455
   },
   "scale": "1"
  }

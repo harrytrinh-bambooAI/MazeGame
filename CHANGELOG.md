@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chuẩn bị màn bản đồ to: 21 hình mới cho mục "Chú ý", hình Tí Tách, và tia sét tầng đầu của cỗ máy Sét vẽ lại cho dễ thấy (hình đã có trong bộ ảnh, chưa gắn vào màn chơi) (K-251231-783, K-251231-772).
 - Nội bộ: thêm kiểm tự động cho chỉ số giữa ván chơi chung và món Giày Gió / Khiên bong bóng (K-251231-774).
 - Sửa (chơi chung qua mạng): đổi đồ giữa màn, khiên bộ đồ vẫn giữ mức trần như lúc vào phòng (K-251231-774).
 - Sửa (chơi chung qua mạng): bé mới vào phòng trùng số ghế của bé đã rời không còn làm Thẻ Đội hiện sai bé (K-251231-774).

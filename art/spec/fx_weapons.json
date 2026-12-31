@@ -177,6 +177,14 @@
         "side"
       ],
       "frames": 4
+    },
+    "kit_mage_set_10_engine": {
+      "fps": 16,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 5
     }
   }
 }

@@ -7,6 +7,7 @@
 import { C, Svg, circle, cleanDir, ellipse, g, line, ngon, path, poly, polyline, rect, star, writeArt } from './lib.mjs';
 import { addUiLot1 } from './icons_ui_lot1.mjs';
 import { addUiFullHd } from './icons_ui_fullhd.mjs';
+import { addUiNotes } from './icons_ui_notes.mjs';
 
 const ATLAS = 'icons_ui';
 const files = {};
@@ -298,6 +299,8 @@ icon('help', (s) => {
 addUiLot1(icon);
 // Full HD lô 1 (Heather K-154): vẽ lại 6 nút HUD cùng tên khung (viền sáng, hình to, ít chi tiết nhỏ).
 addUiFullHd(icon);
+// 0.9.8 màn bản đồ to: hình mục "Chú ý" + Tí Tách (Heather K-251231-783).
+addUiNotes(icon);
 
 cleanDir(`icons/${ATLAS}`);
 for (const [n, svg] of Object.entries(files)) writeArt(`icons/${ATLAS}/${n}.svg`, svg);
