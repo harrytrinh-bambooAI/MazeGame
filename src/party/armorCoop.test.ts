@@ -125,7 +125,7 @@ describe('đổi chủ phòng giữa lúc thanh đang tích', () => {
     const host = make(); // chủ phòng mới ở giữa: ảnh của họ
     const mirror = new NetMirror(w);
     const frame = mergeSnap(emptyFrame(), JSON.parse(JSON.stringify(host.netFull())) as never);
-    const promoted = promoteMirror(mirror, frame, [], 'c6:host:2');
+    const promoted = promoteMirror(mirror, frame, [], 'c6:host:2', hostOptions(on, 2));
     expect(promoted.engines!.armor!.size()).toBe(0);
     promoted.boss!.set('idle', promoted.time, 1e9);
     promoted.drainEvents();
@@ -133,9 +133,24 @@ describe('đổi chủ phòng giữa lúc thanh đang tích', () => {
     expect(promoted.drainEvents().some((e) => e.type === 'armorBreak')).toBe(false);
   });
 
-  it('khách (World phản chiếu không có cỗ máy) lên làm chủ: không tự bật Giáp', () => {
+  it('chủ mới không đủ điều kiện cỗ máy (máy cũ / cờ tắt): không tự bật Giáp', () => {
     const { w } = bossWorld(2);
-    const promoted = promoteMirror(new NetMirror(w), mergeSnap(emptyFrame(), JSON.parse(JSON.stringify(bossWorld(2).w.netFull())) as never), [], 'c6:host:1');
+    const promoted = promoteMirror(new NetMirror(w), mergeSnap(emptyFrame(), JSON.parse(JSON.stringify(bossWorld(2).w.netFull())) as never), [], 'c6:host:1', null);
     expect(promoted.engines).toBeNull();
+  });
+
+  it('công đã đánh đi theo ảnh mạng (kể cả khi ghế 0 chưa đánh): dmgShare giữ qua đổi chủ', () => {
+    const { w, b, make } = bossWorld(2, hostOptions(on, 2));
+    const mirror = new NetMirror(make());
+    w.engines!.damage(w, b, 30, 1, b.pos); // chỉ ghế 1 đánh trước khi đổi chủ
+    const frame = mergeSnap(emptyFrame(), JSON.parse(JSON.stringify(w.netFull())) as never);
+    const promoted = promoteMirror(mirror, frame, [], 'c6:host:3', hostOptions(on, 2));
+    const boss = promoted.boss!;
+    boss.set('idle', promoted.time, 1e9);
+    boss.hp = 10;
+    promoted.drainEvents();
+    promoted.engines!.damage(promoted, boss, 50, 0, boss.pos);
+    const dead = promoted.drainEvents().find((e) => e.type === 'bossDefeated') as { dmgShare?: number[] } | undefined;
+    expect(dead?.dmgShare).toEqual([25, 75]);
   });
 });
