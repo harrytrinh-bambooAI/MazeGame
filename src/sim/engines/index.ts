@@ -5,6 +5,7 @@ import { TILE } from '../grid';
 import type { Enemy } from '../enemy';
 import type { Hero } from '../hero';
 import type { World } from '../world';
+import { Armor } from './armor';
 import type { Activation, EngineCtx, EngineHooks, EngineLane, EnginesOptions, LaneParams, PerStar } from './types';
 
 export type { Activation, EngineHooks, EngineLane, EnginesOptions, LaneParams, PerStar } from './types';
@@ -41,9 +42,12 @@ export class Engines implements EngineCtx {
   private secId = -1;
   private bucket = new Map<number, Enemy[]>();
   private bucketTick = -1;
+  /** Giáp Cỗ Máy (S97-19): chỉ có khi `opts.armor` (cờ `t4Live`, đọc ở `engineOptionsFor`); null = đường 0.9.6 y nguyên. */
+  readonly armor: Armor | null;
 
   constructor(opts: EnginesOptions) {
     this.lanes = opts.lanes ? [...opts.lanes] : [];
+    this.armor = opts.armor ? new Armor(opts.armor) : null;
   }
 
   private laneOf(seat: number): EngineLane | null {
@@ -98,7 +102,9 @@ export class Engines implements EngineCtx {
 
   /** Sát thương cỗ máy: số đã trừ giáp một lần ở đòn gốc, không trừ giáp lần nữa; không rút `rng`, không chí mạng, không kích móc `onHit` (tránh đệ quy). */
   damage(w: World, e: Enemy, dmg: number, seat: number, from: { x: number; y: number }) {
-    w.hitEnemy(e, Math.max(1, Math.round(dmg)), from, 0, 0, { seat, engine: true });
+    const d = Math.max(1, Math.round(dmg));
+    if (this.armor?.isElite(e)) return this.armor.hitElite(w, e, d, seat, from); // cửa duy nhất của Giáp (J1)
+    w.hitEnemy(e, d, from, 0, 0, { seat, engine: true });
   }
 
   onHit(w: World, e: Enemy, seat: number, dmg: number, killed: boolean) {
@@ -117,6 +123,7 @@ export class Engines implements EngineCtx {
   }
 
   onKill(w: World, e: Enemy) {
+    this.armor?.forget(e.uid);
     for (const h of registry.values()) h.onKill?.(this, w, e);
   }
 

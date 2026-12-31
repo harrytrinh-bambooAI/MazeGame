@@ -1,6 +1,6 @@
 // Khung cỗ máy 0.9.1 (US-091-1..4): kiểu dùng chung. Sim chỉ nhận SỐ ĐÃ TÍNH (luật cây / ⭐ nằm ở domain, US-091-7/9).
 // Kiểu tạm theo thẻ B-314 (Charlie, dữ liệu Lối): `EngineLane` = { kind, params } cho từng chỗ; khi có engines.json chỉ cần đổ số vào đây.
-import type { SkillDef } from '@/content';
+import type { CombatDef, SkillDef } from '@/content';
 import type { Enemy } from '../enemy';
 import type { Hero } from '../hero';
 import type { World } from '../world';
@@ -40,6 +40,8 @@ export interface EngineLane {
 export interface EnginesOptions {
   /** Lối theo chỗ (chỉ số = chỗ); `null`/vắng = bé không có Lối. Khung bật mà mảng rỗng = không đổi một bit. */
   lanes?: (EngineLane | null)[];
+  /** Giáp Cỗ Máy (S97-19): `combat.engineArmor`, chỉ gắn khi `talents.t4Live`; vắng = không Giáp. */
+  armor?: CombatDef['engineArmor'];
 }
 
 /** Một kích hoạt xếp hàng. `depth` tăng mỗi lần chéo sang động cơ khác; > ENGINE_CAP.maxDepth thì bỏ. */

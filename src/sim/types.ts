@@ -108,6 +108,8 @@ export type SimEvent =
   | { type: 'bossHeal'; amount: number; x: number; y: number }
   /** 0.7.12 (live): 🛡 Gọi giáp của boss: 'warn' báo trước, 'on' bất tử `ms`, 'off' hết giáp. Đòn trúng khi giáp bật = 0 sát thương (`blocked`). */
   | { type: 'bossArmor'; state: 'warn' | 'on' | 'off'; ms: number; x: number; y: number }
+  /** 0.9.7 Giáp Cỗ Máy: thanh dư của mục tiêu đầy, vỡ giáp (choáng); không sát thương. */
+  | { type: 'armorBreak'; uid: number; tick: number }
   /** 0.7.12 (live): boss hồi máu khi yên ≥ 3 s (gộp mỗi giây); `amount` máu vừa hồi. */
   | { type: 'bossRegen'; amount: number; x: number; y: number }
   | { type: 'heroBlock'; x: number; y: number; full: boolean; seat?: number }
