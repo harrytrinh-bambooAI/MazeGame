@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- K-251231-769: chạy lô trên trình duyệt cuối của Dược Sĩ 0.9.7 (45 ca): 34 đạt, 3 không đạt (thẻ nghề bị đè khi bật cả hai cờ ẩn, hàng thẻ lệch 4 px so bản cũ khi bật cờ Sát Thủ, một bài kiểm Sát Thủ đỏ), 8 ca chờ người ký hoặc chờ máy rảnh.
 - K-251231-815: đo lại cân bằng hai nghề ẩn trên 0.9.8: Dược Sĩ đã đỡ yếu nhiều, chỉ còn Vạc Thuốc qua màn chậm; Sát Thủ ở Rừng không còn bị hạ nhưng Phi Tiêu đang mạnh hơn Pháp sư.
 
 - Đã kiểm lượt chơi chung cuối của 0.9.7 (24 ca + Dược Sĩ, Giáp Cỗ Máy): không thấy lỗi chặn phát hành.
