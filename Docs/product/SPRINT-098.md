@@ -1,21 +1,21 @@
 # SPRINT-098 · Phạm vi 0.9.8 (bản đồ phóng to, màn chào, bật T4 / Giáp, lỗi còn lại) và 0.9.9 (Người Gọi Thú)
-Phiên bản: v1.01 · 2026-12-31 · Mia (PO-1) · thẻ K-251231-785
+Phiên bản: v1.02 · 2026-12-31 · Mia (PO-1) · thẻ K-251231-803 (trước đó v1.01, K-251231-785 / 798)
 Nguồn (đọc 31/12, `origin/docs/us-093` @705ba0c8): `SPRINT-097.md` v1.05 (mẫu); `PO-DECISIONS.md` v1.88; `US-098-BAN-DO-LON.md` v1.00; `MAP-GUIDE-TEXT.md`; `Docs/design/MAP-FULL-098.md` v1.01, `SPLASH-098.md` v1.00, `T4-LAYOUT-098.md`; `GAMEPLAY-NEXT-PLAN.md` §3, §5, §7; `GAMEPLAY-NEXT-TECH.md`; `NGUONG-DO-NGHE-AN.md`; `.claude/queue.md` thẻ REL-0.9.8 và `.claude/DECISIONS.md` (tới 31/12 22:21).
-Tất cả là chốt TẠM. Không thêm tính năng: chỉ xếp việc Harry đã giao, việc trong PLAN và lỗi đã ghi thẻ. Cỡ và agent-ngày chỉ lấy từ Ben, chưa có thì ghi "chờ Ben".
+Tất cả là chốt TẠM. Không thêm tính năng: chỉ xếp việc Harry đã giao, việc trong PLAN và lỗi đã ghi thẻ. Cỡ và agent-ngày chỉ lấy từ Ben (`Docs/tech/EST-098-103.md` v1.00), chưa có thì ghi "chờ Ben". Lộ trình đủ sáu bản: mục 6.
 
 ## 1. Tách làm hai bản (PD-721)
 | Bản | Gồm | Đánh dấu chờ Harry |
 |---|---|---|
-| **0.9.8** | Bản đồ phóng to (làm đầu tiên) · màn chào · bật T4 và Giáp Cỗ Máy · lỗi còn lại | H-55 (bản đồ), H-56 (màn chào) |
-| **0.9.9** | Người Gọi Thú (nghề thứ sáu) | H-56 (hình Gọi Thú) |
-| 1.0.0 | **Đổi nghề, Tủ đồ nghề, Phòng Thử Chiêu (PD-747)**; mở ba nghề ẩn (PD-730); bật `coop`, `party6`, hệ; ván đội 4–6. Các bản 1.0.1–1.0.3: `GAMEPLAY-NEXT-PLAN.md` §7.1 | H-51 (Sát Thủ) |
+| **0.9.8** | Bản đồ phóng to (làm đầu tiên) · màn chào · bật T4 và Giáp Cỗ Máy · lỗi còn lại · bảo vệ bản lưu, `hello.x`, bốn phần giao diện từ nhánh cũ (PD-761, 764) | H-55 (bản đồ), H-56 (màn chào) |
+| **0.9.9** | Người Gọi Thú (nghề thứ sáu) · lõi đổi nghề + Tủ đồ sau cờ (PD-756) | H-56 (hình Gọi Thú) |
+| 1.0.0 | **Đổi nghề, Tủ đồ nghề, Phòng Thử Chiêu (PD-747; lõi code làm sớm ở 0.9.9, PD-756)**; mở ba nghề ẩn (PD-730); bật `coop`, `party6`, hệ; ván đội vẫn tối đa 3 (PD-755). Các bản 1.0.1–1.0.3: mục 6 | H-51 (Sát Thủ) |
 
 Vì sao tách: Gọi Thú là một nghề trọn (US, kỹ thuật, số, hình, icon, hiệu ứng, cây, co-op, TC, đo), cỡ ngang cả 0.9.7, và Ben coi thú triệu hồi là phần nặng nhất. Gộp chung thì bản đồ phóng to và T4 phải chờ, bản soát và bản quay lui quá lớn. Đã dừng deploy nên tách không làm bé thấy gì chậm hơn. Không cắt việc nào. Thẻ đặc tả và thiết kế Gọi Thú (mục 3, Pha A) chạy song song ngay trong lúc làm 0.9.8.
 
 Chưa tính vào 0.9.8: thẻ còn mở của 0.9.7 (K-769, 776, 778, 788) làm xong ở 0.9.7.
 
 ## 2. Thẻ 0.9.8 theo thứ tự
-PIC theo TEAM_ROSTER, Jarvis đổi người cùng vai được. Ước: **chờ Ben** cho mọi thẻ code (S98-00).
+PIC theo TEAM_ROSTER, Jarvis đổi người cùng vai được. Ước (S98-00 đã xong): 0.9.8 = Dev 21,25 (20,75 của Ben + 0,5 chặn ghi đè chuyển từ 1.0.3, PD-761) · Designer 3,5 · QC 11,75; phần app của S98-25 chờ Ben ước.
 
 | # | Việc | Vai · PIC | Cần trước | Chờ Harry | Xong khi (kiểm được) |
 |---|---|---|---|---|---|
@@ -45,13 +45,17 @@ PIC theo TEAM_ROSTER, Jarvis đổi người cùng vai được. Ước: **chờ
 | S98-19 | Icon buff đè nhau khi 2 bé đứng sát (K-777, PD-714) | Dev FE | — | không | ảnh 667×375: 3 buff × 2 bé không đè |
 | S98-20 | Rùa Long ở góc tường không mở khiên (K-767) | PO · Mia chốt → Dev | — | không | PD ghi đổi hay giữ; đổi thì có test tái hiện |
 | S98-21 | Nợ backlog nếu 0.9.7 chưa xong: K-639, K-643, K-645 | Designer · Heather; Dev BE · Justin | — | không | thẻ done kèm commit |
+| **F. Thêm theo EST-098-103 (làm trước nhóm E)** | | | | | |
+| S98-23 | Bốn phần giao diện làm lại từ `pet-preview` / `k207` (KT-2, PD-764): Xưởng chưa mở, hình pet lớn, Balo / kệ ghim trống, Màn thắng. Làm lại bằng tay, không gộp nhánh | Dev FE; Designer · Dom xem ảnh | — | không | ảnh 667×375 và 932×430 từng phần, Dom ghi đạt; không cuộn dọc; Màn thắng đủ 6 nghề |
+| S98-24 | Danh sách cờ mạng thứ hai `hello.x` (KT-1) | Dev BE | — | không | test: máy 0.9.6 nhận được `hello` khi có cờ `cls4`; `hello.f` ≤ 8 |
+| S98-25 | **Bảo vệ bản lưu (BL, PD-761, 762)**: máy chủ không nhận bản lưu số thấp hơn bản đang giữ; app gặp dữ liệu mới hơn thì không khôi phục bản sao cũ, không ghi, hiện 🔄. Làm đầu tiên trong nhóm code không chờ Harry | Dev BE · Justin; Dev FE; soát Ben | — | không | test đỏ rồi xanh: PUT bản lưu 4 lên bản 5 → `saved:false`, dữ liệu máy chủ không đổi; mở app với số bản lưu máy lớn hơn app và có bản sao cũ → dữ liệu không đổi, số không hạ; e2e nút 🔄 ≥ 44 px ở 667×375 |
 | **E. Cổng 0.9.8** | | | | | |
-| S98-22 | Soát độc lập diff + demo PO rồi Harry | Ben, Mia | A..D | Harry xem khi tiện | 0 Cao chưa xử lý; golden n=1 xanh toàn bộ; `check-boundaries` sạch; `npm run build` sạch; test phần bị ảnh hưởng xanh; 0 hình tạm; tag + push, **không deploy** |
+| S98-22 | Soát độc lập diff + demo PO rồi Harry | Ben, Mia | A..D, F | Harry xem khi tiện | 0 Cao chưa xử lý; golden n=1 xanh toàn bộ; `check-boundaries` sạch; `npm run build` sạch; test phần bị ảnh hưởng xanh; 0 hình tạm; tag + push, **không deploy** |
 
-Việc A, B, D không chờ nhau. Khi H-55 chưa trả lời: chỉ S98-01, 02 và nhóm C, D chạy.
+Việc A, B, D, F không chờ nhau. Khi H-55 chưa trả lời: chỉ S98-01, 02 và nhóm C, D, F chạy.
 
 ## 3. Thẻ 0.9.9: Người Gọi Thú
-Phạm vi theo PLAN §3, §7: nghề Gọi Thú pha 1 (thú chớp), hệ Sinh Vật, 3 vũ khí, 10 chiêu, bộ đồ Bạn Thú Giáp, cây Trấn Phái; ẩn sau cờ riêng **`?cls4`** (PD-729); không có T4, Lối là thẻ sau (như PD-658). Pha 2 (thú ở lại) theo PLAN ở 1.0.0 nếu Ben duyệt. Ước cũ của Ben (10–13 agent-ngày không Lối; 22–28 cho bản có Lối) đã cũ, **chờ Ben ước lại** (S98-00).
+Phạm vi theo PLAN §3, §7: nghề Gọi Thú pha 1 (thú chớp), hệ Sinh Vật, 3 vũ khí, 10 chiêu, bộ đồ Bạn Thú Giáp, cây Trấn Phái; ẩn sau cờ riêng **`?cls4`** (PD-729); không có T4, Lối là thẻ sau (như PD-658). Pha 2 (thú đi theo, có máu) ở 1.1, sau 1.03 (PD-754). Ước của Ben (`EST-098-103.md`): 0.9.9 cả bản = Dev 25 (Gọi Thú 16,5 + vũ khí 2 + lõi đổi nghề và Tủ đồ 6,5) · Designer 9 · QC 11,5.
 
 | # | Việc | Vai · PIC | Cần trước | Chờ Harry | Xong khi |
 |---|---|---|---|---|---|
@@ -64,6 +68,9 @@ Phạm vi theo PLAN §3, §7: nghề Gọi Thú pha 1 (thú chớp), hệ Sinh V
 | S99-07 | TC | QC · Tiara | S99-01, 03 | không | ma trận 10 chiêu × 3 vũ khí đủ |
 | S99-08 | Code: nghề + thú + chiêu + đồ; UI + cây; co-op | Dev BE · Justin; Dev FE · Charlie, Will | S99-02..05 | hình: **H-56** | `cls4` tắt giống 0.9.8; golden không đổi |
 | S99-09 | Chạy TC, đo 2 vòng, soát diff | Tester, Helen, Ben | S99-07, 08 | không | 0 Cao; báo cáo ngưỡng; 0 hình tạm; tag + push, không deploy |
+| S99-10 | US đổi nghề + Tủ đồ + Phòng Thử Chiêu (`US-100-DOI-NGHE.md`), có vũ khí khởi đầu PD-760 | BA · Celine | PD-756 | không | bản v1.00 đã viết (`15641437`); Mia trả lời Q-Mia còn lại, Mia + Ben duyệt **trước khi** S99-11 code |
+| S99-11 | Lõi đổi nghề + Tủ đồ, khoá sau `HERO_PICK_LIVE` (tắt); nâng bản lưu 5 → 6 **một lần**, chung với `beastmaster` | Dev BE | S99-10, nền Gọi Thú | không | cờ tắt giống 0.9.8; test bản lưu cũ; golden không đổi |
+| S99-12 | Bảng hệ cho 22 quái (PD-759), chỉ tài liệu | BA · Kane → Mia chốt, Ben soát | — | không | 22/22 quái có dòng hệ hoặc ghi "không hệ" kèm lý do; PD ghi bảng |
 
 ## 4. Mốc deploy mới và cổng kiểm thêm (PD-732)
 Harry 31/12: **chỉ deploy sau khi xong 1.0.3.** Live đứng ở 0.9.6. Thứ tự: 0.9.7 → 0.9.8 → 0.9.9 → 1.0.0 → 1.0.1 → 1.0.2 → 1.0.3 → deploy. Mỗi bản vẫn có tag, push và cổng riêng. Vì bé sẽ nhảy thẳng 0.9.6 → 1.0.3, trước lần deploy phải qua thêm (thẻ G, làm trên bản ứng viên 1.0.3):
@@ -73,12 +80,18 @@ Harry 31/12: **chỉ deploy sau khi xong 1.0.3.** Live đứng ở 0.9.6. Thứ 
 | G1 | Bản lưu 0.9.6 mở thẳng bằng 1.0.3 (saveVersion 4 → mới nhất, không qua bản giữa): đủ nghề kể cả Sát Thủ, mê cung đang dở, Balo có La bàn / Bùa, có Lối và T3 | 0 lỗi; cấp, vàng, đồ, nhiệm vụ, chiêu không mất; dữ liệu mẫu lưu thành test | QC + Dev BE |
 | G2 | PWA đã cài 0.9.6 tự cập nhật lên 1.0.3 | có bản mới, tải lại xong vào được, chơi được khi mất mạng; 0 màn trắng | Tester |
 | G3 | Máy cũ (0.9.6) và máy mới chơi chung, cả hai chiều chủ phòng và đổi chủ | chơi được hoặc bị chặn kèm lời nhắc bằng icon; 0 treo, 0 sập. Kiểm cả số `PROTOCOL_VERSION` còn đúng khi dữ liệu đã đổi qua nhiều bản | Tester + Ben |
-| G4 | Máy chủ chuyển tiếp deploy cùng lượt, máy 0.9.6 chưa cập nhật vẫn vào được hoặc bị báo rõ | như G3 | Dev BE |
+| G4 (sửa) | Máy chủ chuyển tiếp lên **trước**, kiểm xong mới lên app (bật `party6` thì máy gửi giao thức 7) | máy chủ mới chạy và thử được với máy 0.9.6 rồi mới deploy app; máy 0.9.6 vẫn vào được hoặc bị báo rõ | Dev BE + Ben |
 | G5 | Chạy với cờ mặc định (không gõ `?cls…`): 6 thẻ nghề, T4, cờ khác bật đúng như sẽ phát hành | e2e core xanh; đăng ký không cuộn dọc 667×375 / 932×430 | Tester |
 | G6 | n=1 so với v0.9.6 | golden + bitparity xanh, ngoại lệ liệt kê đủ PD | Ben |
 | G7 | Máy cũ, yếu: dung lượng tải, thời gian vào làng, 30 fps khi 6 bé có T4 | số đo ghi cạnh số 0.9.6 | Helen |
-| G8 | Quay lui: deploy 0.9.6 còn giữ; bản lưu đã nâng mở bằng 0.9.6 không bị xoá | thử thật; không được thì ghi rõ "không quay lui" trước khi deploy | Jarvis + QC |
+| G8 (sửa) | **Không quay lui về 0.9.6 nguyên bản** (nó khôi phục bản sao cũ đè tiến độ mới) | có sẵn **bản lùi**: 1.0.3 với cờ mới tắt, đọc được bản lưu mới; thử thật trên bản sao dữ liệu | Jarvis + QC |
 | G9 | Soát an toàn trẻ em và hồi quy mọi phần đã đổi tính từ v0.9.6 (một lần, trên tag 1.0.3) | 0 Cao; CHANGELOG đủ từng bản | Mia, Tester |
+| G10 | Máy cũ không đè bản lưu mới trên máy chủ (làm ở S98-25, kiểm lại ở đây) | máy 0.9.6 chơi cấp cao hơn vẫn không ghi được lên bản mới | Tester + Ben |
+| G11 | Không quá 8 cờ mạng (cờ thứ 9 làm máy 0.9.6 bỏ cả tin `hello`) | máy 1.0.3 bật mọi cờ vào phòng máy 0.9.6 hai chiều; test đếm `hello.f` ≤ 8 | Dev BE + Tester |
+| G12 | Bật mọi cờ cùng nhau | bot 6 nghề × 5 vùng × 1 / 3 / 6 bé với cờ mặc định: 0 ngoại lệ, ngưỡng PD-661 vẫn đạt | Helen |
+| G13 | Cỡ bản lưu (trần 512 KB) | bản lưu nặng nhất ≤ 70 % trần | Dev BE |
+| G14 | Tắt nhanh từng tính năng lớn | mỗi cái tắt được bằng một dòng và đã thử tắt; nhân vật nghề mới vẫn mở được | Dev FE |
+| G15 | Lỗi trôi giữa các bản | toàn bộ vitest + e2e xanh một lần tại tag 1.0.0 và một lần tại 1.0.3 (ngoại lệ so với lệ thường chỉ test phần bị ảnh hưởng; Harry không đồng ý thì bỏ ngoại lệ) | QC |
 
 ## 5. Còn chờ Harry (không chặn nhóm C, D)
 | Mã | Cần trả lời | Mặc định |
@@ -88,8 +101,23 @@ Harry 31/12: **chỉ deploy sau khi xong 1.0.3.** Live đứng ở 0.9.6. Thứ 
 | H-51 | chơi thử Sát Thủ rồi cân bằng | PD-731 |
 | (mới) | Đã dừng deploy thì Harry chơi thử bằng gì | Jarvis đưa bản chạy tại chỗ (mạng nhà); không deploy |
 
+## 6. Lộ trình (cùng bảng với `GAMEPLAY-NEXT-PLAN.md` §7.1; PD-747..764)
+| Bản | Gồm (số `[#n]` = mục của `PLAN-GAP-10.md`) |
+|---|---|
+| 0.9.8 | bản đồ to [#33] + cẩm nang [#32], màn chào [#34], T4 / Giáp [#35], bốn phần giao diện từ hai nhánh cũ [KT-2], danh sách cờ mạng thứ hai [KT-1], bảo vệ bản lưu [BL] |
+| 0.9.9 | Người Gọi Thú [#18] + 3 vũ khí [#38]; làm sớm phần lõi đổi nghề và Tủ đồ, khoá sau cờ (bé chưa thấy) |
+| 1.0.0 | đổi nghề [#11], Tủ đồ nghề [#12], Phòng Thử Chiêu [#13]; mở Sát Thủ [#14], Dược Sĩ [#16] (Gọi Thú mở cùng); bật hệ [#15]; tổ 6 ở làng [#6], «Hai Đèn» [#7]; bật cờ [#24]; cân bằng 6 nghề, đội 1–3 [#22] |
+| 1.0.1 | Chọn chế độ [#55a], Phòng Đố Vui [#66]; Xe Mỏ [#8], Huy hiệu vai [#9], Thử Đội co-op + DR-17 [#10]; Phản Ứng Hệ [#17]; học chéo [#37]; nền ván đội 4–6 [#20] |
+| 1.0.2 | Giữ Cổng [#55b], Giữ Đèn [#21]; nhiệm vụ đội Đầm / Thành Cổ / Lâu Đài [#23]; vai đội ở sảnh [#30]; nhiệm vụ 4–6 vai + cân bằng 4–6 [#67] |
+| 1.0.3 | Pet đi nhặt [#55c], Truyện tranh [#55d]; DR-06 [#57], 07 [#58], 09 [#59], 10 [#60], 11 [#61], 12 [#62], 13 [#63] · sau bản này mới deploy |
+| 1.1 (sau 1.03) | thú pha 2 [#19], Môn Phái [#26], Thẻ Map [#29], Lối 3 nghề mới [#36], DR-14 [#64], 15 [#65], Bản Đồ Kho Báu, Đom Đóm Vàng |
+| 1.2 (sau 1.03) | Đá Ghép [#28], Cưỡi Thú, Lễ Hội đèn lồng, Chụp Ảnh Tổ |
+| 1.3 (sau 1.03) | Bé Hoá Boss, Thời Tiết Đổi Trận, Mê Cung Tự Xây |
+| 1.4 (sau 1.03) | hàng «Sau 1.0» [#31]: Cơ Thủ + Cơ Khí, Boss chia vai, Căn Nhà Đom Đóm, Cùng Gia Đình |
+
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.02 | 2026-12-31 | +thẻ S98-23..25, S99-10..12; cổng G4, G8 sửa, +G10..G15; mục 6 lộ trình; thú pha 2 ghi 1.1 (PD-755..764) | Mia (PO-1), K-251231-803 |
 | v1.01 | 2026-12-31 | Dòng 1.0.0 thêm đổi nghề; trỏ lộ trình §7.1 (PD-747..754) | Mia (PO-1), K-251231-798 |
 | v1.00 | 2026-12-31 | Tạo: phạm vi 0.9.8 / 0.9.9, thứ tự thẻ, cổng deploy 1.0.3; PD-721..732 | Mia (PO-1), K-251231-785 |

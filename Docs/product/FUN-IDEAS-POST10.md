@@ -1,5 +1,5 @@
 # Ý tưởng vui sau 1.0 · xếp bản · Mê Cung Ánh Sáng
-Phiên bản: v1.02 · 2026-12-31 · Mia (PO-1) · thẻ K-251230-523 (Harry giao 30/12: xếp từng ý vào bản; thêm «Giữ Cổng»; thêm «Chọn chế độ khi tạo phòng»)
+Phiên bản: v1.03 · 2026-12-31 · Mia (PO-1) · thẻ K-251231-803 · gốc K-251230-523 (Harry giao 30/12: xếp từng ý vào bản; thêm «Giữ Cổng»; thêm «Chọn chế độ khi tạo phòng»)
 
 Nguồn: 8 ý mới = dòng `[Ý TƯỞNG · 29/12]` trong `.claude/inbox.md` (chỉ có tên một dòng); 3 ý cũ = `GAMEPLAY-NEXT-PLAN.md` §1.1 (#7, #10, #11), lộ trình §7 (0.9.4 → 1.0.0), chế độ Giữ Đèn = G8 (§6) + PD-618b; ước công sức = `GAMEPLAY-NEXT-TECH.md` (Ben). Ngoài phạm vi: không viết story / AC, không sửa code, không vẽ ảnh (Designer làm sau), không thêm tính năng ngoài 11 ý cũ + 2 mục Harry nêu (Giữ Cổng, Chọn chế độ khi tạo phòng).
 
@@ -7,6 +7,7 @@ Nguồn: 8 ý mới = dòng `[Ý TƯỞNG · 29/12]` trong `.claude/inbox.md` (c
 Không deploy bản lẻ. **Deploy một lần sau khi xong 1.0.3**; 1.1 trở đi làm sau lần đó. Thứ tự: 0.9.7 → 0.9.8 → 0.9.9 → 1.0.0 → 1.0.1 → 1.0.2 → 1.0.3 → deploy. Cổng kiểm thêm: `SPRINT-098.md` §4.
 
 ## 1. Bảng bản → ý (không còn «để sau»)
+Lộ trình đủ mọi việc: `GAMEPLAY-NEXT-PLAN.md` §7.1. Bảng dưới chỉ gồm các ý của tệp này; rà 31/12 (PD-758): đủ mặt ở lộ trình.
 
 | Bản | Ý | Cỡ TẠM | Ben ước? | Vui cho bé chưa biết đọc | An toàn trẻ em (PD-629 giữ nguyên) |
 |---|---|---|---|---|---|
@@ -60,6 +61,7 @@ Thứ tự lập: lối vào (1.0.1) → chế độ mới đắt nhất nhưng 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.03 | 2026-12-31 | Đối chiếu lộ trình §7.1; Phòng Đố Vui giữ 1.0.1 (PD-758); bản của các ý không đổi | Mia (PO-1), K-251231-803 |
 | v1.02 | 2026-12-31 | +mục 0 mốc deploy 1.0.3; Giữ Đèn chưa có mã, dời 1.0.0 → 1.0.2 sau Giữ Cổng; PD-732, 733 | Mia (PO-1), K-251231-785 |
 | v1.01 | 2026-12-30 | Xếp từng ý vào bản 1.0.1 → 1.3 (bỏ «để sau»); +ý «Giữ Cổng» (1.0.2, tách khỏi Giữ Đèn); +yêu cầu «Chọn chế độ khi tạo phòng» (1.0.1); cỡ TẠM S/M/L; PD-630..633 | Mia (PO-1), K-251230-523 |
 | v1.00 | 2026-12-30 | Tạo: xếp 11 ý (1.0.1 / 1.1 / để sau), điều kiện an toàn; PD-626..629 | Mia (PO-1), K-251230-517 |

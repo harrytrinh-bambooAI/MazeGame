@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Tài liệu: viết yêu cầu cho chọn bé (Bơ, Sữa, Kem) và đổi nghề tự do ở Làng, Tủ đồ nghề, Phòng Thử Chiêu (US-100, dự kiến bản 1.0.0); game chưa đổi.
+- Tài liệu: chốt lộ trình 0.9.8 tới 1.0.3: ván đông 4–6 bé làm sau 1.0.0, Phòng Đố Vui trở lại 1.0.1, máy chưa cập nhật không được đè tiến độ mới của bé; game chưa đổi (K-251231-803).
 - Tài liệu màn bản đồ to (US-098 v1.03): nói rõ cỡ bản đồ trên máy màn thường, nút được chọn sẵn khi bấm Dừng, việc phụ trong bài thử đông nhất và cách tô 8 vạch tiến độ.
 - Tài liệu: cập nhật yêu cầu màn bản đồ to (tên trùm, quầng sáng, chia trang, máy khách khi chơi chung) và Người Gọi Thú (thú ở lại đủ giây, đóng các câu đã chốt); game chưa đổi (K-251231-799).
 - Tài liệu: ước công các bản 0.9.8 tới 1.0.3, đề xuất làm sớm phần lõi đổi nghề và lùi ván đội 4–6 bé khỏi 1.0.0, thêm các bước kiểm để bé không mất tiến độ khi lên bản mới; game chưa đổi (K-251231-791).

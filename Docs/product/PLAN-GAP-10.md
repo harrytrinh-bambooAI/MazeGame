@@ -1,4 +1,4 @@
-Phiên bản: v1.00 · 2026-12-31
+Phiên bản: v1.01 · 2026-12-31
 
 # Rà kế hoạch Harry đã duyệt so với mã (PLAN-GAP-10)
 
@@ -6,7 +6,7 @@ Thẻ K-251231-798 · (PO) Mia. Đọc `GAMEPLAY-NEXT-PLAN.md` §7 và lời Har
 
 **Cách đọc:** «Đã phát hành» = có trong tag đã ra (live đứng ở 0.9.6); với yêu cầu cũ, bằng chứng là tag / CHANGELOG / nhật ký, chưa chơi lại. «Có mã, tắt» = bé chơi thường chưa thấy. «Báo Harry: không thấy» = không tìm được dòng nhật ký hay thẻ nào ghi đã báo.
 
-**Tổng 65 mục:** 22 đã phát hành · 7 có mã nhưng tắt / chưa mở · 35 chưa có mã · 1 đã bỏ theo lời Harry.
+**Tổng 67 mục:** 22 đã phát hành · 7 có mã nhưng tắt / chưa mở · 37 chưa có mã · 1 đã bỏ theo lời Harry. (v1.01 thêm #66 Phòng Đố Vui bị rớt và #67 tách từ #20.)
 
 ## 1. Lộ trình §7 (0.9.0 tới 1.0.0 và hàng phụ)
 | # | Mục | Nguồn | Trạng thái | Bằng chứng | PD đã dời | Báo Harry | Bản |
@@ -21,8 +21,8 @@ Thẻ K-251231-798 · (PO) Mia. Đọc `GAMEPLAY-NEXT-PLAN.md` §7 và lời Har
 | 8 | Nhiệm vụ đội Mỏ «Xe Mỏ Hộ Tống» | §7 0.9.3 · US-092-9 | Chưa có mã | 0 tệp trong `src` khớp tên; `coopQuests.json` chỉ có «Hai Đèn» | PD-536, 568 (sang 0.9.4, không làm) | không thấy | 1.0.1 |
 | 9 | Huy hiệu vai kết trận | §7 0.9.3 · US-092-10 | Chưa có mã | chỉ có danh hiệu `title:giu_den` và dấu vai trong ván; 0 mã huy hiệu | PD-536 | không thấy | 1.0.1 |
 | 10 | Thử Đội co-op (US-092-18) + sảnh mất mạng (DR-17) | §7 0.9.3 | Chưa có mã | «Thử Đội» trong `talentQuests.json` là thử một bé | PD-568, 579 | không thấy | 1.0.1 |
-| 11 | Bé tách khỏi nghề + đổi nghề tự do ở Làng (`HERO_PICK_LIVE`, Bệ Đổi Nghề) | §7 0.9.3 · Q4 · H-39 | Chưa có mã | 0 tệp `HERO_PICK_LIVE`, Bệ Đổi Nghề ở v0.9.6, `duoc-si-097`, `release/0.9.7` | không PD dời trước PD-742 | chưa (Jarvis ghi 31/12 22:52) | 1.0.0 |
-| 12 | Tủ đồ nghề | §7 0.9.3 | Chưa có mã | 0 tệp khớp | như trên | chưa | 1.0.0 |
+| 11 | Bé tách khỏi nghề + đổi nghề tự do ở Làng (`HERO_PICK_LIVE`, Bệ Đổi Nghề) | §7 0.9.3 · Q4 · H-39 | Chưa có mã | 0 tệp `HERO_PICK_LIVE`, Bệ Đổi Nghề ở v0.9.6, `duoc-si-097`, `release/0.9.7` | không PD dời trước PD-742 | chưa (Jarvis ghi 31/12 22:52) | 1.0.0 (lõi code 0.9.9, sau cờ) |
+| 12 | Tủ đồ nghề | §7 0.9.3 | Chưa có mã | 0 tệp khớp | như trên | chưa | 1.0.0 (lõi code 0.9.9, sau cờ) |
 | 13 | Phòng Thử Chiêu | §7 0.9.3 · §1.1 #4 | Chưa có mã | 0 màn; chữ «phòng thử» chỉ là lời truyện | PD-502 (ghi vẫn ở 0.9.3) | chưa | 1.0.0 |
 | 14 | Sát Thủ + bộ Bóng Đêm Sao + cây | §7 0.9.4 | Có mã, tắt / chưa mở | v0.9.6, ẩn sau `?cls2` | PD-636 | có (ROADMAP-SLIP) | 1.0.0 mở (PD-730) |
 | 15 | Hệ mới + 2 vòng khắc chế (`elements`) | §7 0.9.4 · Q3 · G2 | Có mã, tắt / chưa mở | `WorldOptions.elements` chỉ test bật; 0 chỗ trong `src/app`, `src/game` | — | không thấy | 1.0.0 |
@@ -30,9 +30,9 @@ Thẻ K-251231-798 · (PO) Mia. Đọc `GAMEPLAY-NEXT-PLAN.md` §7 và lời Har
 | 17 | Phản Ứng Hệ | §7 0.9.5 · Q3 (H-39 duyệt mặc định) · §1.1 #3 | Chưa có mã | 0 tệp `reaction` / «Phản Ứng Hệ» | PD-656 (ghi nhầm «chưa duyệt») | không thấy | 1.0.1 |
 | 18 | Người Gọi Thú pha 1 + bộ Bạn Thú Giáp + cây | §7 0.9.6 | Chưa có mã | `ClassId` 5 nghề ở `release/0.9.7` | PD-636, 721 | có (K785-DONE ghi «báo Harry») | 0.9.9, mở 1.0.0 |
 | 19 | Gọi Thú pha 2 (thú đi theo, có máu) | §7 1.0.0 (nếu Ben duyệt) | Chưa có mã | chưa có nghề | PD-746 | không thấy | 1.1 (sau 1.03) |
-| 20 | Ván đội 4–6 bé + nhiệm vụ đội 4–6 vai | §7 1.0.0 · PARTY-6-01 | Chưa có mã | `MAX_PARTY = 3` | PD-521 | — | 1.0.0 |
+| 20 | Ván đội 4–6 bé: phần nền (nới trần, chỗ đứng, hiệu năng, đo lượt đầu) | §7 1.0.0 · PARTY-6-01 | Chưa có mã | `MAX_PARTY = 3` | PD-521 | — | 1.0.1 |
 | 21 | Giữ Đèn (và 6 bé) | §7 1.0.0 · G8 | Chưa có mã | chỉ có danh hiệu `giu_den` | PD-631, 733 | có (K785-DONE) | 1.0.2 |
-| 22 | Cân bằng 6 nghề × 11 hệ × đội | §7 1.0.0 | Chưa có mã | mới đo từng nghề (PD-661) | — | — | 1.0.0 |
+| 22 | Cân bằng 6 nghề × 11 hệ × đội 1–3 | §7 1.0.0 | Chưa có mã | mới đo từng nghề (PD-661) | — | — | 1.0.0 |
 | 23 | Nhiệm vụ đội Đầm, Thành Cổ, Lâu Đài | §7 1.0.0 | Chưa có mã | `coopQuests.json` chỉ có Rừng | — | — | 1.0.2 |
 | 24 | Bật mặc định cờ app | §7 1.0.0 | Chưa có mã | `coop`, `party6`, `cls2`, `cls3` đều đọc từ địa chỉ web | PD-730 | — | 1.0.0 |
 | 25 | Cây hệ riêng | §7 1.0.0 nếu Q1 (b) · Q1 (a) «làm cuối» | Đã bỏ | Harry 30/12 «mỗi nhân vật một cây» (H49-FEEDBACK-3): bỏ, không phải việc rớt | TP v1.07 | — | bỏ theo Harry |
@@ -68,9 +68,11 @@ Thẻ K-251231-798 · (PO) Mia. Đọc `GAMEPLAY-NEXT-PLAN.md` §7 và lời Har
 | 51 | Chiêu, động tác riêng theo vũ khí; Pháo, Nỏ; Full HD | IN-53, 58–62 (27/12) | Đã phát hành | v0.8.0 (CHANGELOG «5 vũ khí», «Pháo và Nỏ», «Full HD») | — | — | — |
 | 52 | Tay cầm PS đủ nút | IN-47..49 | Đã phát hành | v0.4.2 và hotfix 0.7.x | — | — | — |
 | 53 | Mở màn mượt, tương thích (DR-04, DR-05 đã duyệt H-47) | HARRY-DOM-REVIEW 30/12 | Đã phát hành | v0.9.3; commit 9675df31 | — | — | — |
-| 54 | 8 ý mới (Tự Xây, Thời Tiết, Kho Báu, Hoá Boss, Cưỡi Thú, Chụp Ảnh, Lễ Hội, Đom Đóm Vàng) | Harry chọn sau 29/12 · HARRY-DEPLOY-103 | Chưa có mã | 0 mã; đã xếp ở `FUN-IDEAS-POST10.md` | PD-631, 732 | có (mốc deploy do Harry đặt) | 1.1–1.3 (sau 1.03) |
-| 55 | Chọn chế độ khi tạo phòng, Giữ Cổng, Pet đi nhặt, Truyện tranh | kế hoạch 1.0.1–1.0.3 (mốc deploy Harry) | Chưa có mã | 0 mã (`EST-POST10.md`) | PD-733 | — | 1.0.1 / 1.0.2 / 1.0.3 |
+| 54 | 8 ý mới (Tự Xây, Thời Tiết, Kho Báu, Hoá Boss, Cưỡi Thú, Chụp Ảnh, Lễ Hội, Đom Đóm Vàng) | Harry chọn sau 29/12 · HARRY-DEPLOY-103 | Chưa có mã | 0 mã; đã xếp ở `FUN-IDEAS-POST10.md` | PD-631, 732 | có (mốc deploy do Harry đặt) | 1.1: Kho Báu, Đom Đóm Vàng · 1.2: Cưỡi Thú, Lễ Hội, Chụp Ảnh Tổ · 1.3: Bé Hoá Boss, Thời Tiết, Tự Xây |
+| 55 | Chọn chế độ khi tạo phòng, Giữ Cổng, Pet đi nhặt, Truyện tranh | kế hoạch 1.0.1–1.0.3 (mốc deploy Harry) | Chưa có mã | 0 mã (`EST-POST10.md`) | PD-733 | — | #55a 1.0.1 · #55b 1.0.2 · #55c, #55d 1.0.3 |
 | 56 | Góp ý giao diện 27/12: chi tiết pet, thông tin bộ, so món ở cửa hàng, bậc bộ theo màu | IN-36, 43, 44, 45 | Đã phát hành | v0.8.x; CHANGELOG 0.8.0 «Màn thú cưng»; `src/ui/equipCompare.tsx`, `setTiers.json` trong v0.9.6 | — | — | — |
+| 66 | Phòng Đố Vui | PD-626, 630 · PLAN §1.1 #7 | Chưa có mã | Ben (`EST-098-103.md` SÓT-1): rớt khỏi bản v1.00 của tệp này và §7.1 | PD-758 | — | 1.0.1 |
+| 67 | Nhiệm vụ đội 4–6 vai + cân bằng 4–6 (tách từ #20) | §7 1.0.0 · PARTY-6-01 | Chưa có mã | như #20 | PD-755 | chưa | 1.0.2 |
 
 ## 3. Việc PO hoãn ở PD-563 (đề xuất của Dom, không phải lời Harry)
 DR-19 đã từ chối có lý do nên không tính. DR-17 ở mục 1 (đi cùng Thử Đội).
@@ -86,15 +88,17 @@ DR-19 đã từ chối có lý do nên không tính. DR-17 ở mục 1 (đi cùn
 | 64 | DR-14 Mở dần có ăn mừng (cần Harry duyệt bảng ngân sách) | PD-563 | Chưa có mã | không thấy commit mang mã DR này | PD-563 (hẹn 0.9.4 / 0.9.5, đã qua) | không thấy | 1.1 (sau 1.03) |
 | 65 | DR-15 Đồng bộ phong cách (cần Harry duyệt mẫu) | PD-563 | Chưa có mã | không thấy commit mang mã DR này | PD-563 (hẹn 0.9.4 / 0.9.5, đã qua) | không thấy | 1.1 (sau 1.03) |
 
-## 4. Xếp bản cho việc chưa mở (PD-747..754)
-| Bản | Thêm vào | Ước |
-|---|---|---|
-| 0.9.8 | đã có: bản đồ to (gồm cẩm nang), màn chào, T4 / Giáp | chờ Ben (S98-00) |
-| 0.9.9 | đã có: Người Gọi Thú | chờ Ben |
-| 1.0.0 | **đổi nghề + Tủ đồ nghề + Phòng Thử Chiêu**; mở 3 nghề; bật `coop`, `party6`, hệ; ván đội 4–6; cân bằng | đổi nghề 7–9 và Phòng Thử khoảng 2 agent-ngày (ước cũ của Ben ở §7), chờ Ben ước lại; phần còn lại chờ Ben |
-| 1.0.1 | Xe Mỏ, Huy hiệu vai, Thử Đội co-op + DR-17, 8 chiêu học chéo, Phản Ứng Hệ (cùng Chọn chế độ đã có) | chờ Ben |
-| 1.0.2 | nhiệm vụ đội Đầm / Thành Cổ / Lâu Đài, vai đội ở sảnh (cùng Giữ Cổng, Giữ Đèn đã có) | chờ Ben |
-| 1.0.3 | DR-06, 07, 09..13 (cùng Pet đi nhặt, Truyện tranh đã có) | chờ Ben |
+## 4. Xếp bản cho việc chưa mở (PD-747..764)
+Ước của Ben (`EST-098-103.md` v1.00) đã tính chuyển việc và PD-761; đơn vị agent-ngày.
+
+| Bản | Mục | Dev | Des | QC |
+|---|---|---|---|---|
+| 0.9.8 | [#32] [#33] [#34] [#35] [KT-1] [KT-2] [BL] | 21,25 + phần app của BL | 3,5 | 11,75 |
+| 0.9.9 | [#18] [#38], lõi đổi nghề làm sớm | 25 | 9 | 11,5 |
+| 1.0.0 | [#6] [#7] [#11] [#12] [#13] [#14] [#15] [#16] [#22] [#24] | 19 | 7,5 | 19,5 |
+| 1.0.1 | [#8] [#9] [#10] [#17] [#20] [#37] [#55a] [#66] | 30,5 | 8 | 15,5 |
+| 1.0.2 | [#21] [#23] [#30] [#55b] [#67] | 27 | 7 | 14 |
+| 1.0.3 | [#55c] [#55d] [#57] [#58] [#59] [#60] [#61] [#62] [#63] | 20,5 | 9,5 | 20 |
 
 **Để sau 1.03, có lý do:**
 | Việc | Bản | Lý do |
@@ -108,7 +112,7 @@ DR-19 đã từ chối có lý do nên không tính. DR-17 ở mục 1 (đi cùn
 | 8 ý mới | 1.1–1.3 | đã chốt theo mốc deploy 1.03 của Harry |
 
 ## 5. Rủi ro và điều cần Harry quyết
-- 1.0.0 đến 1.0.3 nặng hơn hẳn nên lần deploy sau 1.03 sẽ muộn hơn. Mặc định: giữ đủ như trên; 1.0.0 quá tải thì ván đội 4–6 trượt sang 1.0.1 trước, **đổi nghề không trượt**.
+- 1.0.0 đến 1.0.3 nặng hơn hẳn nên lần deploy sau 1.03 sẽ muộn hơn. Đã chuyển ván đội 4–6 khỏi 1.0.0 (PD-755), **đổi nghề không trượt**; giữ đủ mọi mục. 1.0.1 nay nặng nhất (Dev 30,5): xem PD-757.
 - Lối riêng cho 3 nghề mới: mặc định để 1.1 (sau 1.03). Harry muốn có trước khi deploy thì đảo.
 
 **Chưa xác minh (giao Jarvis):** nhánh `feat/pet-preview`, `feat/k207-empty-space` (lấp màn trống) và `feat/video-regions` còn commit chưa thấy trong v0.9.6, cùng kiểu với cẩm nang map; chưa soát nội dung đã vào bản bằng đường khác hay chưa.
@@ -116,4 +120,5 @@ DR-19 đã từ chối có lý do nên không tính. DR-17 ở mục 1 (đi cùn
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2026-12-31 | +#66, #67; bản theo ước công của Ben; §4 thêm cỡ (PD-755..764) | (PO) Mia, K-251231-803 |
 | v1.00 | 2026-12-31 | Bản đầu: 65 mục, xếp bản, PD-747..754 | (PO) Mia, K-251231-798 |
