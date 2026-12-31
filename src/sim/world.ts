@@ -2636,6 +2636,20 @@ export class World {
     }
   }
 
+  /**
+   * K-746 Giày Gió (`wind_boots` ở consumables.json): tăng tốc trong `durationMs`, dùng lại làm mới hạn, chịu trần tốc của nghề `classId`.
+   * `check` = chỉ hỏi. false = không nhanh thêm được (ngã, kịch trần, đang có buff nhanh hơn) → đừng trừ món.
+   */
+  useBoots(h: Hero, classId: string, check = false): boolean {
+    const e = this.content.consumables.get('wind_boots')?.effect as { amount: number; durationMs: number } | undefined;
+    const base = [...this.content.classes.values()].find((c) => c.id === classId)?.baseSpeed;
+    if (!e || !base || h.state === 'down' || h.removed) return false;
+    const cap = base * this.content.progression.speedMaxMultiplier;
+    if (h.bootsSpeed(e.amount, cap) <= h.speed * (1 + h.buffAmt('speed', this.time))) return false;
+    if (!check) h.boots = { amt: e.amount, until: this.time + e.durationMs, cap };
+    return true;
+  }
+
   /** K-393: nhặt vật bổ trợ trong tầm — vật biến mất cho cả đội, hiệu ứng chỉ cho bé nhặt. */
   private pickUpBuffs(h: Hero) {
     for (let i = this.buffDrops.length - 1; i >= 0; i--) {

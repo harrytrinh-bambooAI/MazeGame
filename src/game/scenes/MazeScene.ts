@@ -427,8 +427,11 @@ export class MazeScene extends Phaser.Scene {
     });
 
     app.nudgeProbe = () => this.nudgeSnap();
+    // K-746: khách chỉ dùng được khi chủ phòng đã gửi `wb` (hiểu Giày Gió).
+    app.speedProbe = () => !(this.clientLink && !this.world.hero.boots) && this.world.useBoots(this.world.hero, app.character?.classId ?? '', true);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       if (app.nudgeProbe) app.nudgeProbe = null;
+      app.speedProbe = null;
     });
     this.scene.launch('Hud', { app, maze: this });
     if (!this.isVillage) this.time.delayedCall(600, () => app.tutorial('move'));
@@ -1666,7 +1669,13 @@ export class MazeScene extends Phaser.Scene {
   private applyConsumable(u: AppEvents['consumableUsed']) {
     const w = this.world;
     if (!w) return;
-    if (u.effect.type === 'vision') {
+    if (u.effect.type === 'speed') {
+      // K-746: chơi chung bé khách chỉ báo host (host quyết định vị trí); một mình / chủ phòng áp thẳng.
+      if (this.clientLink) this.clientLink.useBoots();
+      else if (!w.useBoots(w.hero, this.app.character?.classId ?? '')) return;
+      this.fx.burst(w.hero.pos.x, w.hero.pos.y, 0x8fe3ff, 14);
+      this.app.toast(`👟 Giày gió: chạy nhanh hơn ${Math.round((u.effect.durationMs ?? 0) / 1000)} giây.`, 'info');
+    } else if (u.effect.type === 'vision') {
       // Dữ liệu có durationMs (60 s); thiếu thì mặc định 60 s thời gian chơi (dừng khi mở balo/tạm dừng).
       w.useLantern(w.hero, u.effect.amount, u.effect.durationMs ?? 60_000);
       this.fx.burst(w.hero.pos.x, w.hero.pos.y, 0xffb347, 14);

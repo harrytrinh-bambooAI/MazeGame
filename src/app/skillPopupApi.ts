@@ -124,7 +124,9 @@ export function skillPopupLines(sk: Pick<SkillDef, 'behavior' | 'params'>, atk?:
   }
   if (n('stunMs') > 0) out.push(`😵 Choáng ${sec(n('stunMs'))} giây`);
   if (n('healPct') > 0) out.push(`💚 Hồi ${pct(n('healPct'))}% máu khi trúng`);
-  return { kind: KIND[b], lines: out, tip: TIP[b] };
+  // K-744: `slow_zone` không chậm (Vạc Độc, Vùng Hồi, Màn Đêm) thì không khuyên "đặt vùng chậm": độc dùng mẹo vùng quái tụ, còn lại ẩn.
+  const tip = b === 'slow_zone' && n('slowMul') >= 1 ? (n('poisonStacks') > 0 ? TIP['rain'] : undefined) : TIP[b];
+  return { kind: KIND[b], lines: out, tip };
 }
 
 export function skillPopupInfo(sk: SkillDef, o: { frame?: string; manaLow?: boolean; cdLeftMs?: number; atk?: number; tier?: number; content?: Content } = {}): PopupInfo {

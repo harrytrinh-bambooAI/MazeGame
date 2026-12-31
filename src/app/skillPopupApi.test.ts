@@ -33,6 +33,14 @@ describe('skillPopupLines', () => {
     expect(line).toContain(`${100 - Math.round(num(s.params['slowMul']) * 100)}%`);
     expect(line).toContain(`${(Math.round(num(s.params['durationMs']) / 100) / 10).toString().replace('.', ',')} giây`);
   });
+  it('mẹo vùng theo tác dụng thật (K-744): chậm → mẹo vùng chậm; độc → mẹo đặt vào chỗ quái tụ; hồi / màn đêm → không mẹo', () => {
+    const SLOW = 'Đặt vùng chậm trên đường quái đi tới.';
+    const tipOf = (params: Record<string, number>) => skillPopupLines({ behavior: 'slow_zone', params }).tip;
+    expect(tipOf({ slowMul: 0.6, radius: 128, durationMs: 3000 })).toBe(SLOW);
+    expect(tipOf({ slowMul: 1, radius: 128, durationMs: 5000, poisonStacks: 1 })).toBe('Đặt vào chỗ quái tụ lại.');
+    expect(tipOf({ slowMul: 1, radius: 160, durationMs: 5000, healTeamPct: 0.01 })).toBeUndefined();
+    expect(tipOf({ slowMul: 1, radius: 128, durationMs: 5000, veil: 1 })).toBeUndefined();
+  });
   it('khiên (shield): thời gian chặn, không có dòng sát thương nếu thiếu phản đòn', () => {
     const s = pick('shield', (p) => !p['counterMul']);
     const d = skillPopupLines(s, ATK);

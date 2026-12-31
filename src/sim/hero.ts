@@ -133,6 +133,8 @@ export class Hero {
   /** K-393 vật bổ trợ (cờ `buffDrops`): hạn (ms sim) từng loại đang chạy; `buffLive` = cờ bật (ảnh mạng gửi `bf`). Cờ tắt → rỗng, sim không đổi. */
   buffUntil: Partial<Record<BuffId, number>> = {};
   buffLive = false;
+  /** K-746 Giày Gió: mức tăng, hạn (ms sim), trần tốc của nghề. null = chưa dùng (máy khách: chủ phòng chưa gửi `wb` → không hiểu món này). */
+  boots: { amt: number; until: number; cap: number } | null = null;
   /** S97-13 buff Dược Sĩ (PD-666): danh sách nguồn {ghế × chiêu, loại, mức, hạn}; đọc tại chỗ dùng, KHÔNG sửa chỉ số gốc (applyGear / applyKit gọi lại không cộng đôi). Nghề cũ: rỗng. */
   alchBuff: AlchBuffSrc[] = [];
   buffRegenAcc = 0;
@@ -296,7 +298,14 @@ export class Hero {
 
   /** Tốc độ chạy (px/s) lúc `now` với hệ số `factor` (ô, boss, vùng chậm, đánh/niệm/đỡ): host (`updateHero`) và máy khách tự đoán dùng chung. */
   runSpeed(factor: number, now: number): number {
-    return this.speed * factor * (1 + this.buffAmt('speed', now)); // K-393 + buff Dược Sĩ: lấy lớn nhất
+    const v = this.speed * factor * (1 + this.buffAmt('speed', now)); // K-393 + buff Dược Sĩ: lấy lớn nhất
+    const b = this.boots;
+    return b && now < b.until ? Math.max(v, this.bootsSpeed(b.amt, b.cap) * factor) : v;
+  }
+
+  /** K-746: tốc (chưa nhân hệ số ô) khi đi Giày Gió; chịu trần tốc nhưng không bao giờ làm chậm đi. */
+  bootsSpeed(amt: number, cap: number): number {
+    return Math.min(this.speed * (1 + amt), Math.max(this.speed, cap));
   }
 
   invulnerable(now: number) {
