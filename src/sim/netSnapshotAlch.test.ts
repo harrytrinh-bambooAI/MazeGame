@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { getContent } from '@/content';
 import { buildWorld, type Scenario } from '@/sim/golden/scenarios';
-import { emptyFrame, mergeSnap, NetMirror } from '@/sim/netSnapshot';
+import { NO_INPUT } from '@/sim/types';
+import { emptyFrame, mergeSnap, NetMirror, promoteMirror } from '@/sim/netSnapshot';
 
 void getContent();
 const SC: Scenario = { id: 'c11', level: 'gen:forest:net1', cls: 'guardian', seed: 'n1', mode: 'bot', ticks: 10, heroLevel: 10, mazeLevel: 10 };
@@ -105,6 +106,32 @@ describe('S97-18 ab / pz qua ảnh co-op', () => {
     expect(me.poisonStacks).toBe(0);
     expect(me.poisonUntil).toBe(0);
     expect('pz' in (enemyRecs(host.netSnapshot())[e.uid] ?? {})).toBe(false);
+  });
+
+  it('P4: chuyển quyền chủ phòng khi quái đang độc → xoá độc, 1 bước sim không quá 1 nhịp (không chạy bù từ đầu ván)', () => {
+    const host = buildWorld(SC, 3);
+    const mirror = buildWorld(SC, 3);
+    mirror.viewSeat = 1;
+    const nm = new NetMirror(mirror);
+    host.netFull();
+    host.time = 300_000; // phút thứ 5
+    const e = host.enemies[0]!;
+    e.poisonUntil = host.time + 4000;
+    e.poisonStacks = 3;
+    const frame = mergeSnap(emptyFrame(), wire(host.netFull()) as never);
+    const w = promoteMirror(nm, frame, [], 'promote');
+    const me = w.enemies[0]!;
+    expect([me.poisonStacks, me.poisonUntil]).toEqual([0, 0]);
+    me.hp = me.maxHp = 1e9;
+    let ticks = 0;
+    const hit = w.hitEnemy.bind(w);
+    w.hitEnemy = (...a) => {
+      if (a[5]?.dot) ticks++;
+      return hit(...a);
+    };
+    w.applyPoison(me, { stacks: 1, ms: 5000 }, 0, me);
+    w.step({ ...NO_INPUT });
+    expect(ticks).toBeLessThanOrEqual(1);
   });
 
   it('máy cũ / ảnh rác: ab, pz sai kiểu không ném lỗi, không buff, không độc', () => {

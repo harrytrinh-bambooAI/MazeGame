@@ -866,7 +866,12 @@ export function promoteMirror(mirror: NetMirror, frame: NetFrame, seats: readonl
     if (h.state === 'cast' || h.state === 'attack' || h.state === 'hurt' || h.state === 'block') h.setState('idle', w.time);
     h.prev = { ...h.pos };
   }
-  for (const e of w.enemies) e.prev = { ...e.pos };
+  // Ảnh quái chỉ có lớp + hạn độc (không có mốc nhịp) → giữ lại thì nhịp chạy bù từ đầu ván: xoá, mất tối đa vài giây độc.
+  for (const e of w.enemies) {
+    e.prev = { ...e.pos };
+    e.poisonStacks = 0;
+    e.poisonUntil = 0;
+  }
   w.projectiles.length = 0;
   w.heroShots.length = 0;
   w.reseedRng(rngSeed);
