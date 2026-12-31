@@ -6,6 +6,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Tài liệu: soát loạt sửa cuối của 0.9.7 (chơi chung, Giày Gió, Khiên bong bóng, hiệu ứng) và gộp thử với nhánh Giáp: gộp được, các nghề cũ chơi y như 0.9.6, còn 1 điểm nên lấy thêm là thưởng bộ đồ khi chơi chung (K-251231-764).
 - Tài liệu: đã ký phần an toàn cho trẻ của chơi chung Dược Sĩ (xem ảnh thật); thưởng bộ đồ khi chơi chung dời 0.9.8, và việc đầu tiên của 0.9.8 là bản đồ phóng to có bảng nhiệm vụ, thông tin quái (K-251231-771).
 - Tài liệu: xét an toàn cho trẻ của nghề Dược Sĩ: còn đổi 1 câu mô tả (bỏ chữ «tự uống») và chụp thêm màn chơi chung trước khi phát hành 0.9.7; xếp các món không dùng được (La bàn, Bùa, Khiên bong bóng, đèn lồng bản 3D) vào 0.9.8 (K-251231-758).
+- Tài liệu: bố cục ô tầng 4 trên cây Trấn Phái (không còn đè nút và nhãn), Kho chiêu Pháp sư đủ 4 hàng trên điện thoại nhỏ, cách gộp 6 hình chiêu lớn; chờ nối vào game (K-251231-747).
 - Tài liệu Dược Sĩ: Vạc Độc ghi đúng tổng 2,3 lần sức đánh, đủ 12 nhịp độc dù tung lúc nào (K-251231-748).
 - Tài liệu: soát độc lập nghề Dược Sĩ lần cuối trước khi gộp (K-251231-743): các nghề cũ chơi y như 0.9.6, độc và 💤 chạy đúng cả khi chơi chung, tốc chạy trên máy khách khớp chủ phòng; gộp được vào 0.9.7, còn 7 điểm nhỏ.
 - Tài liệu: chốt bản 0.9.7 phát hành với tầng 4 còn khoá (dời sang 0.9.8 để làm xong giao diện và đo cân bằng boss); nghề Dược Sĩ và các bản sửa lỗi không phải chờ (K-251231-742).
