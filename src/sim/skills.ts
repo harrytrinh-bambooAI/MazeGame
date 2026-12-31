@@ -184,6 +184,7 @@ registerSkill('slam', {
       const got = b.takeHit(w, Math.round(dmg * cm * h.kitDmgMul), h.seat);
       if (got > 0) w.skillHeal(healPct, h);
       w.emit(got > 0 || !b.alive ? { type: 'bossHit', damage: got, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: h.seat, ...(cm > 1 ? { crit: true } : {}), ...(b.backstab ? { backstab: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
+      if (got > 0 && w.engines?.armor) w.engines.onHit(w, b, h.seat, got, !b.alive);
     }
     w.emit({ type: 'zoneOn', x: h.pos.x, y: h.pos.y, radius: r, ms: 400, fx: String(s.params['fx'] ?? 'slam') });
   },
@@ -296,6 +297,7 @@ registerSkill('dash', {
         const cm = w.critMulFor(h.seat);
         const got = b.takeHit(w, Math.round(dashDmg * cm * h.kitDmgMul), h.seat);
         w.emit(got > 0 || !b.alive ? { type: 'bossHit', damage: got, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: h.seat, ...(cm > 1 ? { crit: true } : {}), ...(b.backstab ? { backstab: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
+        if (got > 0 && w.engines?.armor) w.engines.onHit(w, b, h.seat, got, !b.alive);
       }
     }
     if (faceAfter) h.setFacing(faceAfter.x, faceAfter.y); // lướt sau lưng: quay mặt về quái để đánh ngay
@@ -339,6 +341,7 @@ registerSkill('slow_zone', {
         if (pz.poison && b.alive) w.applyPoison(b, pz.poison, h.seat); // boss: độc có sát thương, không chậm
         if (got > 0) w.skillHeal(healPct, h);
         w.emit(got > 0 || !b.alive ? { type: 'bossHit', damage: got, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: h.seat, ...(cm > 1 ? { crit: true } : {}), ...(b.backstab ? { backstab: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
+        if (got > 0 && w.engines?.armor) w.engines.onHit(w, b, h.seat, got, !b.alive);
       }
     }
     const every = num(s, 'poisonEveryMs');

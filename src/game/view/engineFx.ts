@@ -1,6 +1,8 @@
 // Lớp vẽ cỗ máy 0.9.1 (US-091-13): trần 60 hạt mỗi khung (phần vượt gộp thành vòng to), gộp số sát thương "×N" mỗi 250 ms theo quái,
 // kích cỡ / độ sáng / số hạt không giảm khi lên tầng. TOÀN BỘ ở lớp vẽ: sim không biết trần hạt, kết quả sim không đổi (AC-091-13-3).
+import type { ClassId, Content } from '@/content';
 import skillFxJson from '@/content/data/skillFx.json';
+import { talentLaneOf, talentLaneTier, talentLive, talentOwned, talentTreeOf } from '@/domain/character/talents';
 
 export const ENGINE_PARTICLE_CAP = 60;
 export const MERGE_MS = 250;
@@ -82,4 +84,32 @@ export function remoteFx(n: number, coords: number, tier = 0): { wants: number[]
   const cells = Math.max(1, coords);
   const per = Math.max(1, Math.round((tierFx(tier).particles * Math.min(n, 8)) / 8 / cells) || 1);
   return { wants: Array.from({ length: coords }, () => per), label: `×${n}` };
+}
+
+/** Kiểu vẽ cỗ máy: màu + tầng; `icon` / `fxPrefix` = của hệ (AC-092-17-3), vắng thì chỉ có hạt màu. */
+export type EngineStyle = { color: number; tier: number; icon?: string; fxPrefix?: string; element?: string; lane?: { color2: string; shape: 'in' | 'out' } };
+
+/** Mã clip họ hình của hệ theo tầng: T0..T4 → `<fxPrefix>10..50`. T4 hệ Kim có clip nổ riêng: `kit_guardian_kim_50` là khiên vàng lặp mãi, chỉ hợp ôm quanh bé (AC-092-17-8). */
+export const engineClipOf = (st: Pick<EngineStyle, 'fxPrefix' | 'tier'>) => {
+  const clip = st.fxPrefix ? `${st.fxPrefix}${(st.tier + 1) * 10}` : '';
+  return clip === 'kit_guardian_kim_50' ? 'kit_guardian_kim_50_engine' : clip;
+};
+
+/** Bán kính clip (px thế giới): T0..T3 = 20..44, T4 nhảy hẳn lên 72 để nhìn ra bằng cỡ. */
+export const engineClipRadius = (tier: number) => (tier >= 4 ? 72 : 20 + 8 * tier);
+
+/** Màu hệ + tầng cao nhất đã có của Lối (cờ tắt / không có Lối → null). `flags` vắng (bạn khác) → tầng 0. */
+export function engineStyleOf(content: Content, classId: ClassId, flags?: Readonly<Record<string, true>>): EngineStyle | null {
+  if (!talentLive(content)) return null;
+  const tree = talentTreeOf(content, classId);
+  const laneId = flags ? talentLaneOf(content, classId, flags) : tree?.branches[0]?.laneId;
+  const lane = content.engines.lanes.find((l) => l.id === laneId);
+  const branch = tree?.branches.find((b) => b.laneId === laneId);
+  if (!lane || !branch) return null;
+  const el = content.engines.elementStyles[lane.element];
+  const hex = el?.colors[0] ?? '#ffffff';
+  const owned = flags ? talentOwned(content, classId, flags) : new Set<string>();
+  const tier = (flags && lane && talentLaneTier(content, classId, lane.id, flags)) ?? Math.max(0, ...branch.nodes.filter((n) => owned.has(n.id)).map((n) => n.tier));
+  // Màu phụ + icon + hình dạng theo Lối (FX-PROGRESSION-094 §4.2): 2 Lối cùng hệ không còn giống nhau; vắng thì như hệ.
+  return { color: parseInt(hex.slice(1), 16), tier, icon: lane.fx?.icon ?? el?.icons[0], fxPrefix: el?.fxPrefix, element: lane.element, lane: lane.fx && { color2: lane.fx.color2, shape: lane.fx.shape } };
 }

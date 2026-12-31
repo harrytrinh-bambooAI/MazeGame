@@ -120,7 +120,7 @@ describe('S97-18 ab / pz qua ảnh co-op', () => {
     e.poisonUntil = host.time + 4000;
     e.poisonStacks = 3;
     const frame = mergeSnap(emptyFrame(), wire(host.netFull()) as never);
-    const w = promoteMirror(nm, frame, [], 'promote');
+    const w = promoteMirror(nm, frame, [], 'promote', null);
     const me = w.enemies[0]!;
     expect([me.poisonStacks, me.poisonUntil]).toEqual([0, 0]);
     me.hp = me.maxHp = 1e9;
@@ -202,7 +202,7 @@ describe('S97-18 ab / pz qua ảnh co-op', () => {
     nm.apply(frame, null, 0, frame.t);
     expect(me.slowUntil).toBe(0);
     (frame.e[String(e.uid)] as Record<string, unknown>)['su'] = frame.t + 2000;
-    expect(promoteMirror(nm, frame, [], 'promote').enemies[0]!.slowUntil).toBe(0);
+    expect(promoteMirror(nm, frame, [], 'promote', null).enemies[0]!.slowUntil).toBe(0);
   });
 
   // K-251231-744 U6b: 💤 phải đến từ ảnh thật của chủ phòng cũ rồi mới đổi chủ.
@@ -219,7 +219,7 @@ describe('S97-18 ab / pz qua ảnh co-op', () => {
     frame = mergeSnap(frame, wire(host.netSnapshot()) as never);
     nm.apply(frame, null, 0, frame.t);
     expect(mirror.enemies[0]!.slowUntil).toBeGreaterThan(frame.t);
-    const w = promoteMirror(nm, frame, [], 'promote');
+    const w = promoteMirror(nm, frame, [], 'promote', null);
     expect(w.enemies[0]!.slowUntil).toBe(0);
     expect(w.drowsyUntil(w.enemies[0]!)).toBe(0);
   });

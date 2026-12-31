@@ -4,7 +4,7 @@ import type { LanSession } from '@/net/session';
 import { hostPaused } from '@/net/room';
 import { ENG_FLAG, type AppMsg, type HeroProfile, type SeatBase, type SeatSummary, type StartInfo } from '@/net/protocol';
 import { foldEngEvents } from './eng';
-import { seatFromBase, seatFromSummary } from './summary';
+import { enginesForParty, seatFromBase, seatFromSummary } from './summary';
 import { EXTRAP_MAX_MS, extrapolate, INTERP_MIN_MS, JitterMeter } from './interp';
 import { SelfPredictor } from './predict';
 import { laneOfLoadout } from '@/sim/engines/lanes';
@@ -112,8 +112,6 @@ export class HostLink implements LinkCommon {
     private clock: LinkClock = { now: () => performance.now() },
   ) {
     info.party.forEach((ls, seat) => {
-      // K-756: chủ mới (đổi chủ giữa ván) còn giữ cấp lúc vào ván → lấy cấp mới nhất, kẻo lần đổi đồ sau bị tính là lên cấp (hồi đầy máu).
-      info.profiles[seat] = session.room.members.find((m) => m.seat === ls)?.hero ?? info.profiles[seat] ?? null;
       if (ls !== session.room.me) this.remotes.set(ls, { lobbySeat: ls, seat, mx: 0, my: 0, revive: false, at: 0, lastTick: -1, attack: false, interact: false, skill: null, help: null, away: false });
     });
     this.offs.push(session.onApp((from, d) => this.onMsg(from, d)));
@@ -127,6 +125,14 @@ export class HostLink implements LinkCommon {
     if (base) world.netResetEncoder(base);
     world.netSnapshot(); // tạo bộ mã hóa ở tick 0: delta đầu tiên tính từ lúc dựng màn
     this.lastFullAt = this.clock.now();
+    this.info.party.forEach((ls, seat) => {
+      // K-756: chủ mới (đổi chủ giữa ván) còn giữ cấp lúc vào ván → lấy cấp mới nhất, kẻo lần đổi đồ sau bị tính là lên cấp (hồi đầy máu).
+      const hero = this.session.room.members.find((m) => m.seat === ls)?.hero;
+      const old = this.info.profiles[seat];
+      // K-796: anh hùng đã gỡ khỏi sim mà số ghế nay mang tên / nghề khác = bé mới trùng số ghế → Thẻ Đội giữ bé cũ.
+      const other = world.heroes[seat]?.removed && old && hero && (hero.n !== old.n || hero.cls !== old.cls);
+      this.info.profiles[seat] = (other ? old : (hero ?? old)) ?? null;
+    });
     this.onRoom();
     // Máy nào đã dựng xong màn thì nhận ảnh đầu ngay; máy dựng sau sẽ tự xin (`need`).
     this.sendFull('*');
@@ -518,13 +524,17 @@ export class ClientLink implements LinkCommon {
 
   /**
    * Chuyển quyền chủ phòng về máy này: World phản chiếu thành World chuẩn từ ảnh gần nhất (xem `promoteMirror`).
-   * `seats` = chỗ đầy đủ theo thứ tự chỗ (từ tóm tắt mỗi bạn đã gửi kèm hello). Null = chưa có ảnh nào → không dựng lại được.
+   * `seats` = chỗ đầy đủ theo thứ tự chỗ (từ `sums`: tóm tắt mỗi bạn đã gửi kèm hello); `sums` còn để dựng lại cỗ máy. Null = chưa có ảnh nào → không dựng lại được.
    * Dòng ngẫu nhiên gieo lại từ hạt giống ván + tick của ảnh (xác định).
    */
-  takeOver(seats: readonly (PartySeat | undefined)[]): { world: World; base: NetBase } | null {
+  takeOver(seats: readonly (PartySeat | undefined)[], sums: readonly (SeatSummary | undefined)[] = []): { world: World; base: NetBase } | null {
     if (!this.canTakeOver) return null;
     const f = this.newest!;
-    const world = promoteMirror(this.mirror!, f, seats, `${this.info.start.seed}:host:${f.tick}`);
+    // Cỗ máy như chủ phòng đầu (`enginesForParty`). Bạn đã rời phòng không còn cờ ở relay → suy từ tóm tắt đã gửi (có `eng` ⇔ có cờ).
+    const { me, members } = this.session.room;
+    const all = this.info.party.map((ls, i) => members.find((m) => m.seat === ls) ?? ({ seat: ls, f: sums[i]?.eng !== undefined ? [ENG_FLAG] : [] } as unknown as (typeof members)[number]));
+    const engines = enginesForParty(this.mirror!.w.content, sums, this.info.party, { me, members: all });
+    const world = promoteMirror(this.mirror!, f, seats, `${this.info.start.seed}:host:${f.tick}`, engines);
     world.viewSeat = this.info.mySeat;
     return { world, base: this.mirror!.netBase() };
   }
@@ -806,7 +816,8 @@ export class ClientLink implements LinkCommon {
     this.session.sendApp(mana ? { k: 'potion', m: 1 } : { k: 'potion' }, this.info.party[this.hostSeatIndex()] ?? 0);
   }
 
-  /** K-746: xin host tăng tốc bằng Giày Gió. true = ảnh của host cho thấy đã áp (chỉ lúc đó mới trừ món). */
+  /** K-746: xin host tăng tốc bằng Giày Gió. true = ảnh của host cho thấy đã áp (chỉ lúc đó mới trừ món); false = host không áp;
+   *  null = không có câu trả lời (đang chờ món trước / rời ván, K-796) → không trừ, không báo. */
   useBoots() {
     return this.useItem(2);
   }
@@ -818,8 +829,8 @@ export class ClientLink implements LinkCommon {
 
   /** K-774: món đang chờ host xác nhận (mỗi lúc một món); gọi sau mỗi ảnh mới, `stop` = bỏ chờ. */
   private itemWait: ((stop?: boolean) => void) | null = null;
-  private useItem(m: 2 | 3): Promise<boolean> {
-    if (this.itemWait) return Promise.resolve(false);
+  private useItem(m: 2 | 3): Promise<boolean | null> {
+    if (this.itemWait) return Promise.resolve(null);
     const mine = () => this.newest?.h[this.info.mySeat];
     // Hạn hiệu ứng trong ảnh: Giày Gió = `wb[0]`, khiên = `gu`.
     const until = () => Number((m === 2 ? (mine()?.['wb'] as number[] | undefined)?.[0] : mine()?.['gu']) ?? 0);
@@ -829,14 +840,14 @@ export class ClientLink implements LinkCommon {
     // Khiên bộ đồ (ngắn hơn) và khiên nhặt trên map cũng đẩy `gu`: không tính.
     const fromItem = () => m === 2 || (mapShield() === mapBefore && until() - this.newest!.t > this.world!.content.combat.gear.shieldMs);
     return new Promise((done) => {
-      const end = (ok: boolean) => {
+      const end = (ok: boolean | null) => {
         clearTimeout(timer);
         this.itemWait = null;
         done(ok);
       };
       const timer = setTimeout(() => end(false), ITEM_ACK_MS);
       this.itemWait = (stop) => {
-        if (stop) end(false);
+        if (stop) end(null);
         else if (until() > before && fromItem()) end(true);
       };
       this.session.sendApp({ k: 'potion', m }, this.info.party[this.hostSeatIndex()] ?? 0);

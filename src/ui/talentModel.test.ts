@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildContent, RAW_CONTENT } from '@/content';
-import { talentModel } from './talentModel';
+import { ringModel, talentModel } from './talentModel';
 
 const content = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: true } });
 const off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: false } });
@@ -41,5 +41,27 @@ describe('talentModel (US-091-12)', () => {
   it('FC-091-12-10: mã tab / Thử Luyện không có giá tiền, may rủi, streak, xếp hạng, ô nhập chữ', () => {
     const src = ['talentTab.tsx', 'talentModel.ts', 'tierUnlocked.tsx'].map((f) => readFileSync(new URL(`./${f}`, import.meta.url), 'utf8')).join('\n').toLowerCase();
     for (const bad of ['<input', '<textarea', 'streak', 'điểm danh', 'xếp hạng', 'hộp quà', 'nạp tiền', 'mua điểm', 'gacha']) expect(src, bad).not.toContain(bad);
+  });
+});
+
+// S97-20 C8 · AC-097G-5-9: nút T4 của Lối đang chạy trên cây vòng; t4Live tắt thì không có.
+describe('ringModel · nút T4 (AC-097G-5-9)', () => {
+  const t4off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: false } });
+  const lanes = { guardian: 'khien_day_len', mage: 'set_nhay', ranger: 'dau_chong' } as const;
+  const flags = (c: string, marks: number[], nodes: string[] = []): Record<string, true> =>
+    Object.fromEntries([...marks.map((m) => `story:TL-${c}-${m}`), ...nodes.map((n) => `tal:${c}:${n}`)].map((k) => [k, true as const]));
+  it.each(['guardian', 'mage', 'ranger'] as const)('%s: đủ cấp + Thử Lòng + T3 theo nút → đã mở; thiếu từng điều kiện → đúng lý do', (c) => {
+    const all = [10, 20, 30, 40];
+    const nodes = ['loi1.1', 'loi1.2'];
+    const t4 = (level: number, f: Record<string, true>) => ringModel(content, { classId: c, level, flags: f })!.t4!;
+    expect(t4(40, flags(c, all, nodes))).toMatchObject({ laneId: lanes[c], state: 'owned', lvl: 40, trialDone: true, nodesOk: true });
+    expect(t4(39, flags(c, all, nodes))).toMatchObject({ state: 'level' });
+    expect(t4(40, flags(c, [10, 20, 30], nodes))).toMatchObject({ state: 'quest', trialDone: false, nodesOk: true });
+    expect(t4(40, flags(c, all))).toMatchObject({ state: 'prev', trialDone: true, nodesOk: false });
+    expect(t4(40, flags(c, all, nodes)).trial).toMatch(/^Thử /);
+  });
+  it('t4Live tắt → không có t4; nghề không có Lối T4 (Sát Thủ, Dược Sĩ) → không có t4', () => {
+    expect(ringModel(t4off, { classId: 'mage', level: 40, flags: flags('mage', [10, 20, 30, 40], ['loi1.1', 'loi1.2']) })!.t4).toBeUndefined();
+    for (const classId of ['assassin', 'alchemist'] as const) expect(ringModel(content, { classId, level: 40, flags: {} })?.t4).toBeUndefined();
   });
 });

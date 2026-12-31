@@ -57,6 +57,9 @@ export const WEAPON_CLIPS = {
   alc_buff_ring: { fps: 12, loop: false, facings: ['side'], frames: 4 },
   alc_haste_trail: { fps: 18, loop: true, facings: ['side'], frames: 3 },
   alc_shield: { fps: 10, loop: true, facings: ['side'], frames: 4 },
+  // K-251231-725 C9 (Heather): cỗ máy tầng 4 của 2 Lối hệ Kim (Khiên Dày Lên, Giáo Xuyên Nảy). Clip khiên cũ kit_guardian_kim_50 vàng và lặp mãi, chỉ hợp ôm quanh bé.
+  // Khung 05 đứng một mình được (giảm chuyển động giữ khung này).
+  kit_guardian_kim_50_engine: { fps: 18, loop: false, facings: ['side'], frames: 8 },
 };
 
 const rad = (d) => (d * Math.PI) / 180;
@@ -645,6 +648,38 @@ function alcShield(f) {
   return s;
 }
 
+// kit_guardian_kim_50_engine — 8 · 18: lõi thép lục giác bật mở thành 6 tấm giáp, 6 mũi giáo năng lượng cyan phóng ra 6 hướng rồi tách, mờ.
+// Vòng ngoài r 54 = mép vùng (game phóng theo 54). Giữa để rỗng cho thấy quái. Kim = cyan #2DE2FF, 0 vàng (AC-092-17-8).
+function kimEngine(f) {
+  const s = new Svg(S);
+  const X = 64;
+  const p = (r, a) => [X + r * Math.cos(rad(a)), Y + r * Math.sin(rad(a))];
+  const plateR = [12, 22, 31, 36, 38, 40, 42, 44][f];
+  const tip = [0, 34, 50, 58, 60, 61, 62, 63][f];
+  const tail = [0, 14, 22, 28, 30, 33, 44, 52][f];
+  const op = [1, 1, 1, 1, 1, 1, 0.6, 0.25][f];
+  const out = [];
+  if (f >= 2) out.push(circle(X, Y, 54, 'none', { sw: 5, stroke: C.ink, op: 0.45 }), circle(X, Y, 54, 'none', { sw: 2.4, stroke: CYAN, op: 0.9 }));
+  // 6 tấm giáp: mảnh vòng lục giác, vát hai mặt (thép sáng / cyan)
+  for (let k = 0; k < 6; k++) {
+    const a = -60 + 60 * k;
+    const w = 24;
+    const q = [p(plateR, a - w), p(plateR + 8, a - w + 4), p(plateR + 8, a), p(plateR + 8, a + w - 4), p(plateR, a + w), p(plateR - 4, a)];
+    out.push(poly(q, '#B9D3E6', { sw: 2.6 }), poly([p(plateR + 8, a), p(plateR + 8, a + w - 4), p(plateR, a + w), p(plateR - 4, a)], '#6E93B4', { sw: 0 }));
+    out.push(line(...p(plateR + 3, a - w + 7), ...p(plateR + 3, a + w - 7), CYAN, 2.2));
+  }
+  // 6 mũi giáo giữa các tấm: hai mặt cắt cyan / băng, viền mực
+  if (tip) for (let k = 0; k < 6; k++) {
+    const a = -90 + 60 * k;
+    const mid = tip - (tip - tail) * 0.35;
+    const L = p(mid, a - 9), R = p(mid, a + 9);
+    out.push(poly([p(tip, a), R, p(tail, a), L], CYAN, { sw: 3 }), poly([p(tip, a), L, p(tail, a)], ICE, { sw: 0 }));
+  }
+  if (f <= 3) out.push(poly(star(X, Y, [20, 26, 18, 10][f], [6, 7, 5, 3][f], 4), C.white, { sw: 2.4, stroke: CYAN }));
+  s.add(gOp(op, out));
+  return s;
+}
+
 export const WEAPON_GEN = {
   sword_slash: swordSlash,
   sword_hit: swordHit,
@@ -668,6 +703,7 @@ export const WEAPON_GEN = {
   alc_buff_ring: alcBuffRing,
   alc_haste_trail: alcHasteTrail,
   alc_shield: alcShield,
+  kit_guardian_kim_50_engine: kimEngine,
 };
 
 // Ghi file khi chạy trực tiếp (import để soát sheet thì không ghi).

@@ -14176,6 +14176,22 @@
       "loop": false
     },
     {
+      "key": "fx_weapons.kit_guardian_kim_50_engine.side",
+      "atlas": "fx_weapons",
+      "frames": [
+        "kit_guardian_kim_50_engine_side/00",
+        "kit_guardian_kim_50_engine_side/01",
+        "kit_guardian_kim_50_engine_side/02",
+        "kit_guardian_kim_50_engine_side/03",
+        "kit_guardian_kim_50_engine_side/04",
+        "kit_guardian_kim_50_engine_side/05",
+        "kit_guardian_kim_50_engine_side/06",
+        "kit_guardian_kim_50_engine_side/07"
+      ],
+      "fps": 18,
+      "loop": false
+    },
+    {
       "key": "fx_weapons.scepter_blast.side",
       "atlas": "fx_weapons",
       "frames": [

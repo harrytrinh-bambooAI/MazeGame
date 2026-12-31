@@ -1451,6 +1451,12 @@ export class MazeScene extends Phaser.Scene {
         break;
       case 'enemyAttack':
         break;
+      case 'armorBreak': {
+        // Giáp Cỗ Máy vỡ (S97-19): clip `shockwave` sẵn có tại mục tiêu (uid −1 = boss).
+        const t = ev.uid === -1 ? this.world.boss : this.world.enemies.find((e) => e.uid === ev.uid);
+        if (t) fx.enemyFx({ fx: 'shockwave', x: t.pos.x, y: t.pos.y, radius: t.radius * 2 });
+        break;
+      }
       case 'enemyFx':
         // Khiên lăng kính (Golem Khiên): tia tím nhỏ nơi đạn bật lệch. Mai gương (Rùa Long): mai lóe vàng + chữ "DỘI!".
         if (ev.fx === 'glance') fx.enemyFx({ ...ev, fx: 'ward_on' });
@@ -1665,7 +1671,7 @@ export class MazeScene extends Phaser.Scene {
   }
 
   /** Món dùng trong mê cung có tác dụng không (hỏi TRƯỚC khi trừ món). */
-  private probeUse(type: 'speed' | 'shield'): boolean | Promise<boolean> {
+  private probeUse(type: 'speed' | 'shield'): boolean | Promise<boolean | null> {
     // K-746: khách chỉ dùng được khi chủ phòng đã gửi `wb` (hiểu Giày Gió).
     const client = this.clientLink;
     if (client && !this.world.hero.boots) return false;

@@ -350,12 +350,12 @@ export class FxView {
    * nên dời xuống 48 px × tỉ lệ. `radius` (px thế giới) → phóng sao cho vòng vùng trong khung (54 px) khớp bán kính thật.
    * `holdMs` > 0: giữ khung cuối rồi mờ dần ở cuối (vùng làm chậm). Trả false nếu chưa có clip → bên gọi vẽ hình thay.
    */
-  skillClip(clip: string, x: number, y: number, o: { radius?: number; rot?: number; holdMs?: number; pivot?: [number, number]; flipY?: boolean; noProg?: boolean } = {}): boolean {
+  skillClip(clip: string, x: number, y: number, o: { radius?: number; rot?: number; holdMs?: number; pivot?: [number, number]; flipY?: boolean; noProg?: boolean; depth?: number; still?: boolean } = {}): boolean {
     return !!this.skillSprite(clip, x, y, o);
   }
 
   /** Như skillClip nhưng trả sprite (null nếu chưa có clip). `holdMs` < 0: giữ khung cuối tới khi bên gọi tự xóa. */
-  private skillSprite(clip: string, x: number, y: number, o: { radius?: number; rot?: number; holdMs?: number; depth?: number; pivot?: [number, number]; flipY?: boolean; noProg?: boolean } = {}): Phaser.GameObjects.Sprite | null {
+  private skillSprite(clip: string, x: number, y: number, o: { radius?: number; rot?: number; holdMs?: number; depth?: number; pivot?: [number, number]; flipY?: boolean; noProg?: boolean; still?: boolean } = {}): Phaser.GameObjects.Sprite | null {
     const key = ['fx_skills', 'fx_skills_ranger', 'fx_weapons'].map((a) => `${a}.${clip}.side`).find((k) => this.scene.anims.exists(k));
     if (!key) return null;
     const k = o.radius ? o.radius / 54 : 1;
@@ -376,6 +376,14 @@ export class FxView {
       s.anims.stop();
       s.setFrame(this.scene.anims.get(key).frames[1]!.frame);
       this.scene.time.delayedCall(150, () => s.destroy());
+      return s;
+    }
+    // Giảm chuyển động cho cỗ máy T4: khung 05 / 8 (vòng đã bung đủ cỡ) đứng yên rồi mờ.
+    if (o.still) {
+      s.anims.stop();
+      const frames = this.scene.anims.get(key).frames;
+      s.setFrame(frames[Math.floor(frames.length * 0.65)]!.frame);
+      this.scene.tweens.add({ targets: s, alpha: 0, delay: 200, duration: 250, onComplete: () => s.destroy() });
       return s;
     }
     // K-251231-751: clip lặp của vùng sống đúng bằng vùng (holdMs); clip lặp của đòn một lần sống một vòng clip.

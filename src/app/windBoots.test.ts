@@ -52,3 +52,40 @@ describe('K-753 Khiên bong bóng từ balo (App)', () => {
     expect(self.toast).toHaveBeenCalled();
   });
 });
+
+describe('K-796 bấm hai lần khi lệnh trừ món đang chạy', () => {
+  const rig = (probe: () => boolean | Promise<boolean>) => {
+    const cmd = vi.fn(async (_: string, p: { consumableId: string }) => {
+      await new Promise((ok) => setTimeout(ok, 20));
+      return { effect: content.consumables.get(p.consumableId)!.effect, left: 0 };
+    });
+    const self = { content, useProbe: probe, toast: vi.fn(), bus: { emit: vi.fn() }, cmd };
+    return { self, use: (id: string) => App.prototype.useInMaze.call(self as unknown as App, id) };
+  };
+
+  it.each(['wind_boots', 'bubble_shield', 'lantern'])('%s → trừ đúng 1, không báo gì; xong rồi bấm lại vẫn dùng được', async (id) => {
+    const { self, use } = rig(() => true);
+    expect(await Promise.all([use(id), use(id)])).toEqual([true, false]);
+    expect(self.cmd).toHaveBeenCalledTimes(1);
+    expect(self.bus.emit).toHaveBeenCalledTimes(1);
+    expect(self.toast).not.toHaveBeenCalled();
+    expect(await use(id)).toBe(true);
+    expect(self.cmd).toHaveBeenCalledTimes(2);
+  });
+
+  it('món khác đang chạy không chặn nhau (đèn lồng khi đang chờ khiên)', async () => {
+    const { self, use } = rig(() => true);
+    expect(await Promise.all([use('bubble_shield'), use('lantern')])).toEqual([true, true]);
+    expect(self.cmd).toHaveBeenCalledTimes(2);
+  });
+
+  it('lệnh lỗi hoặc không áp được → lần sau vẫn bấm được', async () => {
+    let ok = false;
+    const { self, use } = rig(() => ok);
+    expect(await use('wind_boots')).toBe(false);
+    ok = true;
+    self.cmd.mockRejectedValueOnce(new Error('lỗi lưu'));
+    await expect(use('wind_boots')).rejects.toThrow('lỗi lưu');
+    expect(await use('wind_boots')).toBe(true);
+  });
+});

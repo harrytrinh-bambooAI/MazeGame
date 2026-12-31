@@ -26,6 +26,9 @@ export function Icon({ atlas, frame, size = 40, title }: { atlas: string; frame:
       </span>
     );
   }
+  // Chiêu lớn T4 của Lối (`tal_<lối>_t4`) chưa có khung trong atlas → dùng hình tầng 4 của Lối, không để ô trống.
+  const lane = !f && atlas === 'icons_skills' ? /^tal_(.+)_t4$/.exec(frame)?.[1] : undefined;
+  if (lane) return <img class="icon" title={title} src={`icons/talent/${lane}_t4.svg`} alt="" style={{ width: px, height: px }} />;
   if (!f) return <span class="icon ph" style={{ width: px, height: px }} title={title} />;
   return <span class="icon" title={title} style={{ width: px, height: px, ...iconStyle(f, size) }} />;
 }
