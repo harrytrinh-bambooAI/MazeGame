@@ -13,6 +13,8 @@ export interface MapLive {
   /** Toạ độ ô (số thực). */
   hero: { x: number; y: number };
   npcs: { x: number; y: number; frame: string }[];
+  /** Chơi chung: bạn còn trong phòng (màu nghề + khung `icons_portraits`), như chấm trên bản đồ nhỏ. */
+  mates: { x: number; y: number; color: string; frame: string }[];
   /** Đích gợi ý (mức gợi ý ≥ 2); không có thì null. */
   goal: { x: number; y: number } | null;
 }

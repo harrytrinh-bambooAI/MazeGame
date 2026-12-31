@@ -46,12 +46,18 @@ function MapCanvas({ live, cell }: { live: MapLive; cell: number }) {
   }, [live.version, live.gw, live.gh]);
   const at = (p: { x: number; y: number }, size: number) => ({ left: `${p.x * cell - size / 2}px`, top: `${p.y * cell - size / 2}px`, width: `${size}px`, height: `${size}px` });
   const npc = Math.max(18, cell * 2.2);
+  const mate = Math.max(18, cell * 2);
   return (
     <div class="mf-map" data-testid="map-canvas" data-cell={cell} data-drawn={live.version}>
       <canvas ref={cv} width={live.gw} height={live.gh} aria-label="Bản đồ màn này" role="img" style={{ width: `${live.gw * cell}px`, height: `${live.gh * cell}px` }} />
       {live.npcs.map((n, i) => (
         <span class="mf-npc" key={i} style={at(n, npc)}>
           <Icon atlas="icons_ui" frame={n.frame} size={npc} />
+        </span>
+      ))}
+      {live.mates.map((m, i) => (
+        <span class="mf-mate" key={i} data-testid="map-mate" style={{ ...at(m, mate), background: m.color }}>
+          {m.frame && <Icon atlas="icons_portraits" frame={m.frame} size={mate - 4} />}
         </span>
       ))}
       {live.goal && <span class="mf-goal" data-testid="map-goal" style={at(live.goal, cell * 2.8)} />}

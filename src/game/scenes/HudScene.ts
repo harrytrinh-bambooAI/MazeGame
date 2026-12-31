@@ -935,6 +935,14 @@ export class HudScene extends Phaser.Scene {
       version: m.version,
       hero: tile(w.hero.pos),
       npcs: npcMapIcons(w.npcs, w.content.npcs).map((n) => ({ x: n.tx + 0.5, y: n.ty + 0.5, frame: n.frame })),
+      mates: this.maze.party
+        ? w.heroes
+            .filter((o) => o !== w.hero && !o.removed)
+            .map((o) => {
+              const prof = this.maze.party!.info.profiles[o.seat];
+              return { ...tile(o.pos), color: `#${this.mateColor(o.seat).toString(16).padStart(6, '0')}`, frame: prof ? portraitFrame(prof.cls, prof.g) : '' };
+            })
+        : [],
       goal: goal ? tile(goal) : null,
     };
   }
@@ -1154,6 +1162,11 @@ export class HudScene extends Phaser.Scene {
     }
   }
 
+  /** Màu chấm đồng đội (bản đồ nhỏ + màn bản đồ to): màu nghề, thiếu thì màu chỗ. */
+  private mateColor(seat: number) {
+    return CLASS_COLORS[this.maze.party?.info.profiles[seat]?.cls ?? ''] ?? SEAT_COLORS[seat % 3]!;
+  }
+
   private updateMinimap() {
     const m = this.mini;
     const w = this.maze.world;
@@ -1167,7 +1180,7 @@ export class HudScene extends Phaser.Scene {
       const others = w.heroes.filter((o) => o !== h);
       others.forEach((o, i) => {
         const prof = this.maze.party!.info.profiles[o.seat];
-        const col = CLASS_COLORS[prof?.cls ?? ''] ?? SEAT_COLORS[o.seat % 3]!;
+        const col = this.mateColor(o.seat);
         const d = (this.partyDots[i] ??= this.add.circle(0, 0, Math.max(5, m.scale * 1.5), col).setStrokeStyle(2, 0xffffff));
         if (d.fillColor !== col) d.setFillStyle(col); // bé khác ngồi ghế này → đổi màu nghề
         const px = m.img.x + (o.pos.x / 64) * m.scale;
