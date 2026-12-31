@@ -1263,7 +1263,7 @@ export class World {
           else {
             const exposed = b.exposed;
             const cm = this.critMulFor(p.ownerSeat);
-            const dmg = b.takeHit(this, Math.round(p.damage * cm * (this.heroes[p.ownerSeat]?.kitDmgMul ?? 1)), p.ownerSeat, p.shadow, p.stealthed);
+            const dmg = b.takeHit(this, Math.round(p.damage * cm * (this.heroes[p.ownerSeat]?.kitDmgMul ?? 1) * this.elementGearMul(mods)), p.ownerSeat, p.shadow, p.stealthed);
             if (dmg > 0) this.skillHeal(p.healPct, this.heroes[p.ownerSeat]);
             this.emit(dmg > 0 || !b.alive ? { type: 'bossHit', damage: dmg, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: p.ownerSeat, ...(cm > 1 ? { crit: true } : {}), ...(b.backstab ? { backstab: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
           }
@@ -1724,7 +1724,7 @@ export class World {
       if (st.dmg > 0 && b?.alive && !b.invulnerable && Math.hypot(b.pos.x - st.x, b.pos.y - st.y) <= st.r + b.radius) {
         const exposed = b.exposed;
         const cm = this.critMulFor(st.seat ?? 0);
-        const dmg = b.takeHit(this, Math.round(st.dmg * cm * (this.heroes[st.seat ?? 0]?.kitDmgMul ?? 1)), st.seat ?? 0, !st.behind, !!st.behind);
+        const dmg = b.takeHit(this, Math.round(st.dmg * cm * (this.heroes[st.seat ?? 0]?.kitDmgMul ?? 1) * this.elementGearMul({ element: st.element, seat: st.seat ?? 0 })), st.seat ?? 0, !st.behind, !!st.behind);
         if (dmg > 0) this.skillHeal(st.healPct, this.heroes[st.seat ?? 0]);
         this.emit(dmg > 0 || !b.alive ? { type: 'bossHit', damage: dmg, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: st.seat ?? 0, ...(cm > 1 ? { crit: true } : {}), ...(b.backstab ? { backstab: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
       }

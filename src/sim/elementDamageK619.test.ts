@@ -6,6 +6,7 @@ import { characterPower, powerOfStats } from '@/domain/character/power';
 import { characterGear, characterStats, equipmentBonuses, NO_GEAR } from '@/domain/items/equipment';
 import { craftItemSpec, getTemplate, makeItemRecord } from '@/domain/items/items';
 import type { CharacterRecord, ItemRecord } from '@/domain/records';
+import { bossArena } from './bossArenas';
 import { Enemy } from './enemy';
 import { TILE } from './grid';
 import { parseAsciiLevel } from './level';
@@ -80,5 +81,35 @@ describe('K-619 elementDamage (PD-652)', () => {
       expect(characterPower(content, ch, g6.items)).toBe(powerOfStats(characterStats(content, ch, g6.items)));
       expect(characterPower(content, { ...ch, setTier: true }, g6.items)).toBe(powerOfStats(characterStats(content, { ...ch, setTier: true }, g6.items)));
     }
+  });
+
+  // K-626 (Ben K-623 L1): thưởng hệ Ám phải áp cả lên BOSS, qua cả đạn lẫn chiêu strike.
+  const bossDmg = (via: 'strike' | 'shot', elements: boolean, elementDamage: number, element?: string) => {
+    const w = new World(bossArena('forest', 10)!.level, content, { seed: 'k626', heroStats: stats, ...(elements ? { elements: true } : {}) });
+    w.hero.applyGear({ ...NO_GEAR, elementDamage });
+    const b = w.boss!;
+    b.hp = b.maxHp = 1e9;
+    w.hero.pos.x = b.pos.x - 150;
+    w.hero.pos.y = b.pos.y;
+    for (let i = 0; i < 1800 && b.invulnerable; i++) {
+      w.hero.hp = w.hero.maxHp;
+      w.step(NO_INPUT);
+    }
+    expect(b.invulnerable).toBe(false);
+    w.drainEvents();
+    const before = b.hp;
+    if (via === 'strike') w.strikes.push({ at: w.time, x: b.pos.x, y: b.pos.y, r: 40, dmg: 100000, fx: 'slash', seat: 0, ...(element ? { element } : {}) } as never);
+    else w.heroShots.push({ id: 99, ownerSeat: 0, pos: { ...b.pos }, prev: { ...b.pos }, vel: { x: 0, y: 0 }, radius: 6, damage: 100000, rangeLeft: 600, pierceLeft: 0, hit: new Set<number>(), fx: 'x', aoeRadius: 0, aoeDamage: 0, stunMs: 0, healPct: 0, bounceLeft: 0, bounceDamage: 0, bounceRange: 0, pierceMul: 1, ...(element ? { element } : {}) } as never);
+    w.step(NO_INPUT);
+    return before - b.hp;
+  };
+  it.each(['strike', 'shot'] as const)('K-626 boss qua %s: Ám +8 %, elements tắt / không phải Ám → 0', (via) => {
+    const base = bossDmg(via, true, 0, 'am');
+    expect(base).toBeGreaterThan(0);
+    expect(bossDmg(via, true, 0.08, 'am')).toBeGreaterThan(base);
+    expect(bossDmg(via, true, 0.08, 'am') / base).toBeCloseTo(1.08, 2);
+    expect(bossDmg(via, false, 0.08, 'am')).toBe(bossDmg(via, false, 0, 'am'));
+    expect(bossDmg(via, true, 0.08, 'set')).toBe(bossDmg(via, true, 0, 'set'));
+    expect(bossDmg(via, true, 0.08, undefined)).toBe(bossDmg(via, true, 0, undefined));
   });
 });
