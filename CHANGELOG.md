@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ: thêm bài kiểm chiêu do Lối CHUỖI tự thả lên boss (tính như chiêu bé bấm: đúng mana, hồi chiêu, không chịu trần cỗ máy), bé chơi y như cũ (K-251231-729).
 - Trấn Phái (chuẩn bị, đang khoá tới khi cân bằng xong): tầng 4 sẽ tự mở khi Lối đã lên tầng 3 và bé qua Thử Lòng cấp 40, không tốn điểm, kèm chiêu lớn trong Kho chiêu (K-251231-725 C7).
 - Sửa (chơi chung): khi đổi chủ phòng giữa ván, cỗ máy của các bé (và Giáp khi mở) vẫn chạy tiếp thay vì mất hẳn; thanh Giáp dồn lại từ đầu, công đánh boss của từng bé được giữ, khiên đồ không còn dày hơn mức cho phép (K-251231-733).
 - Giáp Cỗ Máy khi chơi chung (chưa mở): trước đây chơi chung không hề có Giáp, giờ máy chủ phòng gắn Giáp cho cả đội với một trần chung; đổi chủ phòng không làm boss vỡ giáp dồn; khi hạ boss có thêm số phần trăm công của từng bé (S97-19, bước C6).
