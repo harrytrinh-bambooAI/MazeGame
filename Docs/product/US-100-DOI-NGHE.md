@@ -1,4 +1,4 @@
-Phiên bản: v1.01 · 2026-12-31
+Phiên bản: v1.02 · 2026-12-31
 
 # 1.0.0 · Chọn bé + nghề tự do · User Story + AC Dev-Ready
 
@@ -79,7 +79,7 @@ Chỗ nguồn không nói ghi **[TẠM]** và có câu hỏi ở mục 14. Khôn
 
 | Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
 |---|---|---|---|---|---|
-| AC-100-4-1 | PLAN 4.2 · EST 4.1 | D1 → Xạ thủ → Hộ vệ (không làm gì ở giữa) | So bản lưu với D1 | Cột trái và cột phải giống 100 % (chỉ khác `updatedAt`, `look:`, bản ghi Tủ đồ, và đồ khởi đầu của AC-100-5-4) | vitest |
+| AC-100-4-1 | PLAN 4.2 · EST 4.1 · PD-785 | D1 → Xạ thủ → Hộ vệ (không làm gì ở giữa) | So bản lưu với D1 | Cột trái và cột phải giống 100 %; chỉ được khác: `updatedAt`, `look:`, bản ghi Tủ đồ, cờ `starter_kit:<nghề>`, đồ khởi đầu của AC-100-5-4, và `hp` / `mana` (bằng giá trị sau hai lần kẹp theo AC-100-3-5, không tự hồi lại) | vitest |
 | AC-100-4-2 | EST D1 (`kitSlotFlagDiff` xóa mọi `kitslot:`) | D1 đổi Xạ thủ, chọn 3 chiêu khác | Đổi về Hộ vệ, rồi lại Xạ thủ | 3 ô Hộ vệ và 3 ô Xạ thủ đều còn đúng | vitest |
 | AC-100-4-3 | PLAN 4.3 | Nghề chơi lần đầu | Mở bảng chiêu | Kho mở theo cấp hiện tại, sách bậc 1; 3 ô theo mặc định sẵn có của nghề ở cấp đó | vitest 6 nghề |
 | AC-100-4-4 | PLAN 4.4 · PD-560 · `talentEarned` | Bé cấp 40 đổi sang nghề chơi lần đầu | Mở cây Trấn Phái | 0 điểm, chỉ Lối T0 mặc định; nhận được cả 4 Thử Luyện của nghề đó (10/20/30/40), không đường tắt; điểm theo đúng luật hiện hành (+2/+3/+3/+4) | vitest |
@@ -119,7 +119,7 @@ Phạm vi theo PLAN: "thử mọi chiêu / nghề trên bù nhìn, không thua, 
 | Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
 |---|---|---|---|---|---|
 | AC-100-7-1 | Q4 (i) | Đang trong mê cung, phòng trùm, màn đua | Mở mọi menu (Dừng, balo, bảng chiêu) | 0 nút đổi nghề / đổi bé; lệnh đổi nghề gọi thẳng bị từ chối, bản lưu y nguyên | e2e + vitest lệnh |
-| AC-100-7-2 | PLAN 4.4, 4.5 | Phòng chơi chung **đã bắt đầu** (kể cả bé chờ ⏳ ở làng) | Tới Bệ | Bệ hiện 🔒 kèm câu ngắn; nghề khóa tới khi ván của phòng kết thúc hoặc bé rời phòng (PD-770) | e2e 2 máy |
+| AC-100-7-2 | PLAN 4.4, 4.5 · PD-770, 787 | Một trong: đang ở ván chung (kể cả **làng chung**); đang chờ ⏳ ở làng khi phòng đã vào ván; phòng đang đếm 3-2-1 | Tới Bệ | Nút "Đổi" hiện 🔒 kèm icon bạn và câu ngắn; xem trước và "Thử" vẫn dùng được. Mở lại khi bé rời tổ / phòng, hoặc ván xong và phòng về sảnh chưa bắt đầu (AC-100-7-3) | e2e 2 máy |
 | AC-100-7-3 | PLAN 4.5 | Ở sảnh phòng chưa bắt đầu | Đổi nghề ở Bệ | Được; icon nghề trong sảnh của mọi máy đổi trong ≤ 2 s; chủ phòng bấm bắt đầu đúng lúc đó thì ván dùng nghề đã lưu, không nửa cũ nửa mới | e2e 2 máy |
 | AC-100-7-4 | EST D4 · PD-771 | Còn mê cung một mình đang dở | Tới Bệ | Nút "Đổi" hiện 🔒 và nút ▶ "Đi tiếp" (vào lại đúng lượt dở); xem trước và "Thử" vẫn dùng được, vào Phòng Thử không làm mất lượt dở. Đi xong một lượt một mình (lượt dở, hoặc màn mới bé chọn thay như hiện nay) thì đổi được. Không thêm nút bỏ màn | e2e + vitest |
 | AC-100-7-5 | `heldItemIds` **[TẠM]** | Đang có giao dịch đổi đồ dở | Đổi nghề | Bị chặn tới khi giao dịch xong hoặc hủy; không món nào mất hay nhân đôi | vitest |
@@ -133,7 +133,7 @@ Phạm vi theo PLAN: "thử mọi chiêu / nghề trên bù nhìn, không thua, 
 | AC-100-8-3 | TECH 2.4 | Máy bạn là bản cũ | Chơi chung | Vào phòng được như trước, thấy hình theo nghề; không bị từ chối vì `lk`. Nghề mới vẫn theo luật cờ `cls2` / `cls3` / `cls4` hiện hành | e2e bản cũ + bản mới |
 | AC-100-8-4 | `accounts.mjs` (một phiên mỗi ID) | Máy A và B cùng ID; B đăng nhập sau | A bấm "Đổi" rồi đồng bộ | Máy chủ trả 409 `session_replaced`, **không ghi**; A báo như hiện nay; B giữ nghề và đồ của máy chủ | e2e với relay |
 | AC-100-8-5 | EST 4.1 | Đổi nghề, đóng game, mở ở máy khác bằng ID | Tải bản lưu | Đúng bé, nghề, Tủ đồ, điểm từng nghề như máy đầu | e2e |
-| AC-100-8-6 | EST 4.1 (`SAVE_VERSION` 6) | Game bản cũ gặp bản lưu có Tủ đồ | Đọc bản lưu / tệp sao lưu | Từ chối đọc và báo cập nhật game; không lặng lẽ bỏ Tủ đồ. Bé khác trên máy đó không bị ảnh hưởng | vitest |
+| AC-100-8-6 | EST 4.1 (`SAVE_VERSION` 6) · PD-774, 786 | Bản game cũ hơn gặp bản lưu 6: (a) máy vừa lùi bản, dữ liệu trên máy là bản 6; (b) bản lưu 6 tải từ máy chủ hoặc nhập từ tệp sao lưu | Mở app / đọc bản lưu | Không nhập, không ghi đè, không bỏ Tủ đồ, hiện 🔄. (a) số bản lưu là của cả máy nên mọi bé trên máy đó đều bị giữ lại, dữ liệu nguyên; (b) chỉ bản đó bị từ chối, bé khác trên máy chơi bình thường. Áp cho bản có S98-25, 26; máy 0.9.6 theo PD-775 | vitest |
 | AC-100-8-7 | EST G10 (chờ Mia duyệt) | Bản lưu trên máy chủ mới hơn về `saveVersion` | Máy bản cũ gửi lên | Máy chủ từ chối ghi (`saved: false`); bản mới còn nguyên | vitest relay |
 | AC-100-8-8 | PLAN 4.3 · mã sao lưu | Xuất rồi nhập tệp sao lưu sau khi đổi 2 nghề | So | Tủ đồ, `look:`, điểm từng nghề còn đủ | vitest |
 | AC-100-8-9 | EST G13 · `accounts.mjs` 512 KB | Nhân vật nặng nhất: 200 món, 6 bộ Tủ đồ, 6 nghề có điểm | Đo cỡ bản lưu | ≤ 358 KB (70 % trần) | vitest |
@@ -221,5 +221,6 @@ Q-Mia đã đóng hết (PD-760, 765..772); Q-Ben, Q-Dom còn mở.
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.02 | 2026-12-31 | K-251231-830: sửa AC-100-4-1, 7-2, 8-6 theo TECH-100 mục 9 (PD-785..787). TC kéo theo: 4-1, 7-2, 8-6 | (PO) Mia |
 | v1.01 | 2026-12-31 | K-251231-806: đóng Q-Mia-1..9 (PD-765..772); sửa AC-100-2-3, 2-4, 3-6, 4-6, 5-4, 6-6, 6-7, 7-2, 7-4; thêm AC-100-4-7 | (PO) Mia |
 | v1.00 | 2026-12-31 | K-251231-801: tạo mới | (BA) Celine |

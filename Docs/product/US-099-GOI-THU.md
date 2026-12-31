@@ -1,8 +1,8 @@
-Phiên bản: v1.02 · 2026-12-31
+Phiên bản: v1.03 · 2026-12-31
 
 # 0.9.9 · Người Gọi Thú (hệ Sinh Vật + Thực vật) · User Story + AC Dev-Ready
 
-Thẻ K-251231-789 (S99-01), K-251231-822 (S99-13: PD-777, 782, 783) · (BA) Celine (BA-1) · nghề thứ sáu, sau cờ `?cls4`. Trạng thái: chờ Mia (PO) và Ben (Tech Lead) duyệt.
+Thẻ K-251231-789 (S99-01), K-251231-822 (S99-13: PD-777, 782, 783) · (BA) Celine (BA-1) · nghề thứ sáu, sau cờ `?cls4`. Trạng thái: **Mia (PO) duyệt v1.03 ngày 31/12 (PD-784)**; chờ Ben (Tech Lead) duyệt.
 
 Nguồn (đọc 31/12/2026, `origin/docs/us-093` từ `0eef1a3f`):
 - `Docs/product/SPRINT-098.md` v1.00 mục 1, 3 · `PO-DECISIONS.md` PD-721, 729, 730, 732, 739..748, 752, 754 (PD-747, 748 thay PD-742, 739), 560, 649, 652, 658, 659, 661, 662, 694, 695, 697, 703, 705.
@@ -220,7 +220,7 @@ Nguồn: TP mục 7, bảng "Người Gọi Thú" (16 nút; bảng 5 hướng �
 | AC-099-9-3 | TECH 2.3 | Khách là Gọi Thú | Tung chiêu | Công hạ tính cho khách; lệch vị trí hình giữa hai máy ≤ 1 ô [TẠM] (Ben) ở RTT 220 ms | e2e có trễ |
 | AC-099-9-4 | PD-729 | Một máy không có `cls4` | Phòng có bé Gọi Thú | Ghế đó khoá bằng icon 🔒, ván không bắt đầu; máy thiếu cờ không nhận tin `start` chứa `beastmaster` hay vũ khí mới; không treo | e2e `lan_party` |
 | AC-099-9-5 | PD-729 | Chủ phòng tắt `cls4`, khách bật | Khách vào phòng | Khách không chọn được Gọi Thú trong phòng đó | e2e |
-| AC-099-9-6 | tiền lệ `cls3` | Mã giao thức | Thêm cờ `cls4` ở `hello.f` | `PROTOCOL_VERSION` không đổi; phòng không có Gọi Thú chơi như 0.9.8, snapshot không thêm trường [TẠM] (Ben) | vitest net |
+| AC-099-9-6 | tiền lệ `cls3` | Mã giao thức | Thêm cờ `cls4` ở danh sách cờ thứ hai `hello.x` (KT-1), không thêm vào `hello.f` (PD-784) | `PROTOCOL_VERSION` không đổi; phòng không có Gọi Thú chơi như 0.9.8, snapshot không thêm trường [TẠM] (Ben) | vitest net |
 | AC-099-9-7 | PD-521 · TECH 2.6 | Đội 3 Gọi Thú | Cả 3 gọi vật thú liên tục 60 s | Không quá 4 vật thú trong ván (AC-099-2-6); snapshot thêm ≤ 2 KB [TẠM] (Ben) | bench |
 | AC-099-9-8 | PD-703 · S98-18 [TẠM] (Ben) | Vật thú đang đứng, chủ phòng rời | Khách lên làm chủ | Vật thú đang chạy tắt; không nhân đôi; hồi chiêu đã tính giữ nguyên; chiêu mới dùng được; 0 lỗi console | e2e đổi chủ |
 | AC-099-9-9 | PD-638 | Ván nhóm | Mở Balo, đổi chiêu, vũ khí, cây giữa ván | Khoá 🔒 như nghề cũ | e2e |
@@ -306,7 +306,7 @@ Nguồn: TP mục 7, bảng "Người Gọi Thú" (16 nút; bảng 5 hướng �
 | Q-Kane-2 | Số của Còi (đếm đòn, sát thương thú nhỏ), Trượng (vùng, nhịp), Roi (góc), Bầy Sói (số sói), chiêu chủ của `he1` | Kane | như đã ghi |
 | Q-Kane-3 | Số chiêu nhập môn (12 mana, 4,5 s, × 0,85 so dạng a) và `energy` của quà mốc | Kane | như đã ghi, PD-777, PD-783 [TẠM] |
 | Q-Ben-5 | Cấp 10 ô K nhận Gọi Sói (không phải Roi Dây)? Tên cờ `cls4Only`, mã 6 mẫu Còi theo vùng | Ben | như AC 5-21, 7-12, 7-13 |
-| Q-Mia-6 | Dược Sĩ có vũ khí rơi theo vùng đủ 3 loại × 5 vùng; PD-783 chỉ nêu Còi cho công thức rèn. Trượng Bạn Thú và Roi có mẫu theo vùng không? | Mia | không thêm: 2 loại này rơi qua mẫu của bộ |
+| Q-Mia-6 | Dược Sĩ có vũ khí rơi theo vùng đủ 3 loại × 5 vùng; PD-783 chỉ nêu Còi cho công thức rèn. Trượng Bạn Thú và Roi có mẫu theo vùng không? | Mia | **Đóng (PD-784):** không thêm; 2 loại này rơi qua mẫu của bộ và quà mốc |
 
 **Câu đã đóng (PO Mia):** Q-Mia-1 học chéo: 1.0.1 (PD-748). Q-Mia-2 nội tại: không (PD-740). Q-Mia-3 âm thanh: âm có sẵn (PD-741). Q-Mia-4 đổi nghề: 1.0.0, không thuộc 0.9.9 (PD-747). Q-Mia-5: nhận G3, G4, bộ 13 mẫu, +8 %, dấu chim không tăng sát thương (PD-743).
 
@@ -314,6 +314,7 @@ Nguồn: TP mục 7, bảng "Người Gọi Thú" (16 nút; bảng 5 hướng �
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.03 | 2026-12-31 | K-251231-830: PO duyệt; AC-099-9-6 đổi `hello.f` → `hello.x`; đóng Q-Mia-6 (PD-784). TC kéo theo: 9-6 | (PO) Mia |
 | v1.02 | 2026-12-31 | K-251231-822 (S99-13): thêm chiêu «Gọi Sói · Nhập môn» (PD-777: 5-17..5-23), quà mốc / `energy` / rèn (PD-783: 7-8..7-12), khoá món `cls4Only` (7-13, 7-14), sách thành trang (PD-782: 7-15..7-17); sửa AC 3-1, 5-15, 9-1, mục 0, từ điển, bảng nguồn. TC kéo theo (S99-07, chưa viết): 17 AC mới và 3-1, 5-15, 9-1 | (BA) Celine |
 | v1.01 | 2026-12-31 | K-251231-799: đóng Q-Mia-1..5 (PD-740, 741, 743, 747, 748); áp PD-744..746, 752, 754; thêm AC 2-10; sửa AC 2-6, 5-6, 7-1, 7-3, G3, G4, mục 0, bảng nguồn. TC kéo theo: chưa có TC (S99-07) | (BA) Celine |
 | v1.00 | 2026-12-31 | K-251231-789 (S99-01): tạo mới | (BA) Celine |

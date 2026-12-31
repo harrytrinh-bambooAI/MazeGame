@@ -1,8 +1,10 @@
-Phiên bản: v1.12 · 2026-12-31
+Phiên bản: v1.13 · 2026-12-31
 
 # 0.9.6 · Nghề Sát Thủ (hệ Ám) · User Story + AC Dev-Ready
 
 Thẻ K-251231-548 (S96-01) · (BA) Celine (BA-1) · Sprint 0.9.6 (PD-636: 0.9.6 Sát Thủ → 0.9.7 Dược Sĩ → 0.9.8 Gọi Thú → 1.0.0). Trạng thái: chờ Ben (Tech Lead) soát và Mia (PO) nghiệm thu; chưa có TC (S96-06, Helen).
+
+**Chiêu nhập môn cấp 3 (PD-777, bổ sung sau tệp này):** nghề này có thêm 1 chiêu nhập môn ô K ở cấp 3–9, ngoài 10 chiêu mốc; AC ở `SPRINT-098.md` AC-NM-1..6.
 Nguồn (đọc 31/12/2026, nhánh `origin/docs/us-093` @ d140496f):
 - `Docs/product/SPRINT-096.md` v1.00 (Mia, 31/12): mục S96-01 và bảng "độ sẵn sàng" (mục 2).
 - `Docs/product/GAMEPLAY-NEXT-PLAN.md` v0.05: Mục 0B.1 (3 vũ khí Sát Thủ), 0B.2 (bảng 10 chiêu), 3.1 (vai, cảm giác), 3.2 (hệ Ám, vòng khắc chế), 3.4 (bộ Bóng Đêm Sao).
@@ -428,6 +430,7 @@ Nguồn: SPRINT-096 (phạm vi và độ sẵn sàng), PLAN 0B.1 / 0B.2 / 3.1 / 
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.13 | 2026-12-31 | +1 dòng trỏ PD-777 (chiêu nhập môn cấp 3, AC-NM-1..6); không đổi AC (K-251231-830) | Mia (PO-1) |
 | v1.12 | 2026-12-31 | AC-096-8-11 và dòng bảng chiêu mốc 40: Liên Hoàn dạng b ném 1 chùm 3 phi tiêu (tỏa 12°) ở cuối chuỗi lướt, mỗi viên 1,2, tổng 3,6; bỏ ý "mỗi lần lướt 1 viên" của v1.11 (PD-655 theo code Justin 1862352a; tổng sát thương không đổi); thẻ K-251231-637 | (BA) Celine |
 | v1.11 | 2026-12-31 | AC-096-8-11 (và dòng bảng chiêu mốc 40): Liên Hoàn dạng b ném 3 phi tiêu, mỗi lần lướt 1, tổng 3,6 (PD-653, thay ý 1 lượt của PD-650 riêng cho Liên Hoàn b; AC-096-8-7 Chẻ Đôi b giữ nguyên); US không ghi số đòn thường nên không đổi (dao 0,7, phi tiêu 0,7, vuốt 1,5 nằm ở bảng số); thẻ K-251231-635 | (BA) Celine |
 | v1.10 | 2026-12-31 | AC-096-9-6 có số: Bóng Đêm Sao mốc 6 món +8% sát thương hệ Ám (`elementDamage` 0,08), chỉ hiệu lực khi `elements` bật; thang theo bộ cũ (PD-652, K-251231-618) | Mia (PO-1) |

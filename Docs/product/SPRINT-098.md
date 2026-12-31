@@ -1,5 +1,5 @@
 # SPRINT-098 · Phạm vi 0.9.8 (bản đồ phóng to, màn chào, bật T4 / Giáp, lỗi còn lại) và 0.9.9 (Người Gọi Thú)
-Phiên bản: v1.06 · 2026-12-31 · Mia (PO-1) · thẻ K-251231-826 (trước đó v1.05, K-251231-820; v1.04, K-251231-816; v1.03, K-251231-806; v1.02, K-251231-803; v1.01, K-251231-785 / 798)
+Phiên bản: v1.07 · 2026-12-31 · Mia (PO-1) · thẻ K-251231-830 (trước đó v1.06, K-251231-826; v1.05, K-251231-820; v1.04, K-251231-816; v1.03, K-251231-806; v1.02, K-251231-803; v1.01, K-251231-785 / 798)
 Nguồn (đọc 31/12, `origin/docs/us-093` @705ba0c8): `SPRINT-097.md` v1.05 (mẫu); `PO-DECISIONS.md` v1.88; `US-098-BAN-DO-LON.md` v1.00; `MAP-GUIDE-TEXT.md`; `Docs/design/MAP-FULL-098.md` v1.01, `SPLASH-098.md` v1.00, `T4-LAYOUT-098.md`; `GAMEPLAY-NEXT-PLAN.md` §3, §5, §7; `GAMEPLAY-NEXT-TECH.md`; `NGUONG-DO-NGHE-AN.md`; `.claude/queue.md` thẻ REL-0.9.8 và `.claude/DECISIONS.md` (tới 31/12 22:21).
 Tất cả là chốt TẠM. Không thêm tính năng: chỉ xếp việc Harry đã giao, việc trong PLAN và lỗi đã ghi thẻ. Cỡ và agent-ngày chỉ lấy từ Ben (`Docs/tech/EST-098-103.md` v1.00), chưa có thì ghi "chờ Ben". Lộ trình đủ sáu bản: mục 6.
 
@@ -8,7 +8,7 @@ Tất cả là chốt TẠM. Không thêm tính năng: chỉ xếp việc Harry 
 |---|---|---|
 | **0.9.8** | Bản đồ phóng to (làm đầu tiên) · màn chào · bật T4 và Giáp Cỗ Máy · lỗi còn lại · bảo vệ bản lưu, `hello.x`, bốn phần giao diện từ nhánh cũ (PD-761, 764) | H-55 (bản đồ), H-56 (màn chào) |
 | **0.9.9** | Người Gọi Thú (nghề thứ sáu) · lõi đổi nghề + Tủ đồ sau cờ (PD-756) | H-56 (hình Gọi Thú) |
-| 1.0.0 | **Đổi nghề, Tủ đồ nghề, Phòng Thử Chiêu (PD-747; lõi code làm sớm ở 0.9.9, PD-756)**; mở ba nghề ẩn (PD-730); bật `coop`, `party6`, hệ; ván đội vẫn tối đa 3 (PD-755). Các bản 1.0.1–1.0.3: mục 6 | H-51 (Sát Thủ) |
+| 1.0.0 | **Đổi nghề, Tủ đồ nghề, Phòng Thử Chiêu (PD-747; lõi code làm sớm ở 0.9.9, PD-756)**; mở ba nghề ẩn (PD-730); bật `coop`, hệ; ván đội vẫn tối đa 3 (PD-755); tổ 6 ở làng sang 1.0.1 (PD-788). **Đổi nghề 1.0.0 = Dev 13,5, cả bản Dev 23 · QC 17,5 (rủi ro trễ);** Phòng Thử (DN-11, 12) làm sau cùng. Các bản 1.0.1–1.0.3: mục 6 | H-51 (Sát Thủ) |
 
 Vì sao tách: Gọi Thú là một nghề trọn (US, kỹ thuật, số, hình, icon, hiệu ứng, cây, co-op, TC, đo), cỡ ngang cả 0.9.7, và Ben coi thú triệu hồi là phần nặng nhất. Gộp chung thì bản đồ phóng to và T4 phải chờ, bản soát và bản quay lui quá lớn. Đã dừng deploy nên tách không làm bé thấy gì chậm hơn. Không cắt việc nào. Thẻ đặc tả và thiết kế Gọi Thú (mục 3, Pha A) chạy song song ngay trong lúc làm 0.9.8.
 
@@ -53,6 +53,8 @@ PIC theo TEAM_ROSTER, Jarvis đổi người cùng vai được. Ước (S98-00 
 | S98-27 | Chiêu nhập môn cấp 3 cho Sát Thủ, Dược Sĩ (PD-777) | Dev BE; soát Ben | — | không | AC-NM-1..6 xanh |
 | S98-28 | Áp số Dược Sĩ (PD-778), đo lại (K-815), đo và nếu cần chỉnh Móng Vuốt (PD-780) | Dev BE; Tester · Helen; BA · Kane | S98-27 | không | báo cáo đo ghi Đạt / Không đạt theo PD-661 cho từng vũ khí Dược Sĩ và Sát Thủ Rừng |
 | S98-29 | Sửa chữ hộp hướng dẫn «Sách biến thể» (PD-781) | Dev FE | K-827 | không | AC-SB-1, 2 |
+| S98-30 | DN-0: hình nghề ẩn chỉ nạp khi cần (`isHeroGroup`, lọc trang hiệu ứng theo danh sách nghề; TECH-100 mục 5.1). Dev 0,25 | Dev FE; soát Ben | — | không | test đỏ trước: bé Hộ vệ không nạp `assassin_*`, `alchemist_*` lúc mở; bé Sát Thủ / Dược Sĩ vẫn đủ hình và chiêu; golden không đổi |
+| S99-14 | Đổi sách biến thể thành trang cho nghề không có chiêu biến thể (PD-782; từ 0.9.9 sang đây, PD-789). Dev: Ben chưa ước, PO giả định tạm ≤ 0,5 | Dev BE | — | không | AC-SB-3..6 xanh |
 | **E. Cổng 0.9.8** | | | | | |
 | S98-22 | Soát độc lập diff + demo PO rồi Harry | Ben, Mia | A..D, F | Harry xem khi tiện | 0 Cao chưa xử lý; golden n=1 xanh toàn bộ; `check-boundaries` sạch; `npm run build` sạch; test phần bị ảnh hưởng xanh; 0 hình tạm; tag + push, **không deploy** |
 
@@ -83,6 +85,14 @@ Việc A, B, D, F không chờ nhau. Khi H-55 chưa trả lời: chỉ S98-01, 0
 | AC-SB-1 | Bé nhận sách biến thể lần đầu (mọi nghề cũ, mọi vũ khí) | Hộp hướng dẫn hiện | Chữ nêu đủ 5 loại dùng được: Búa, Quyền trượng, Súng, Nỏ, Pháo, và đường Balo → Sách; không cuộn dọc ở 667×375 | vitest so chữ + ảnh |
 | AC-SB-2 | Cầm một trong 5 loại đó, đủ cấp, có sách hợp | Mở Sách, chọn chiêu cấp 10 / 20 | Có «Học bằng sách», học được (như hiện nay); cầm Kiếm / Cung / Gậy phép thì sách vẫn còn nguyên trong Balo | e2e / test hiện có |
 
+### AC của S99-14 (PD-782; làm ở 0.9.8 theo PD-789, Gọi Thú kiểm lại bằng AC-099-7-15 ở 0.9.9)
+| Mã | Cho | Khi | Thì | Kiểm bằng |
+|---|---|---|---|---|
+| AC-SB-3 | Sát Thủ / Dược Sĩ | Nhận `SQ-THU-03`, `-05`, `SQ-BANDO-05` | Được 6 trang (`pagesPerBook`) thay mỗi 1 sách, cộng trang sẵn có của thưởng; 0 sách biến thể vào Balo; nhận đúng 1 lần | vitest 3 nhiệm vụ |
+| AC-SB-4 | Như trên | Mở rương chọn `SQ-BANDO-03`, `-04` | Lựa chọn sách hiện là 6 trang (icon trang + số); chọn thì được 6 trang; lựa chọn khác không đổi | vitest + e2e |
+| AC-SB-5 | Hộ vệ / Xạ thủ / Pháp sư, mọi vũ khí | Nhận cùng thưởng | Như hiện nay (nhận sách) | test hiện có xanh |
+| AC-SB-6 | Nhân vật nghề mới đã có sách từ trước | Mở bản mới | Sách còn nguyên, không tự đổi | vitest |
+
 ## 3. Thẻ 0.9.9: Người Gọi Thú
 Phạm vi theo PLAN §3, §7: nghề Gọi Thú pha 1 (thú chớp), hệ Sinh Vật, 3 vũ khí, 10 chiêu, bộ đồ Bạn Thú Giáp, cây Trấn Phái; ẩn sau cờ riêng **`?cls4`** (PD-729); không có T4, Lối là thẻ sau (như PD-658). Pha 2 (thú đi theo, có máu) ở 1.1, sau 1.03 (PD-754). Ước của Ben (`EST-098-103.md`): 0.9.9 cả bản = Dev 25 (Gọi Thú 16,5 + vũ khí 2 + lõi đổi nghề và Tủ đồ 6,5) · Designer 9 · QC 11,5.
 
@@ -97,19 +107,10 @@ Phạm vi theo PLAN §3, §7: nghề Gọi Thú pha 1 (thú chớp), hệ Sinh V
 | S99-07 | TC | QC · Tiara | S99-01, 03 | không | ma trận 10 chiêu × 3 vũ khí đủ |
 | S99-08 | Code: nghề + thú + chiêu + đồ; UI + cây; co-op | Dev BE · Justin; Dev FE · Charlie, Will | S99-02..05 | hình: **H-56** | `cls4` tắt giống 0.9.8; golden không đổi |
 | S99-09 | Chạy TC, đo 2 vòng, soát diff | Tester, Helen, Ben | S99-07, 08 | không | 0 Cao; báo cáo ngưỡng; 0 hình tạm; tag + push, không deploy |
-| S99-10 | US đổi nghề + Tủ đồ + Phòng Thử Chiêu (`US-100-DOI-NGHE.md`), có vũ khí khởi đầu PD-760 | BA · Celine | PD-756 | không | v1.01: Q-Mia đã đóng (PD-765..772); Mia + Ben duyệt **trước khi** S99-11 code |
-| S99-11 | Lõi đổi nghề + Tủ đồ, khoá sau `HERO_PICK_LIVE` (tắt); nâng bản lưu 5 → 6 **một lần**, chung với `beastmaster` | Dev BE | S99-10, nền Gọi Thú | không | cờ tắt giống 0.9.8; test bản lưu cũ; golden không đổi |
+| S99-10 | US đổi nghề + Tủ đồ + Phòng Thử Chiêu (`US-100-DOI-NGHE.md`), có vũ khí khởi đầu PD-760 | BA · Celine | PD-756 | không | v1.02 (PD-785..787); Mia + Ben duyệt **trước khi** S99-11 code |
+| S99-11 | Lõi đổi nghề + Tủ đồ, khoá sau `HERO_PICK_LIVE` (tắt); nâng bản lưu 5 → 6 **một lần**, chung với `beastmaster` | Dev BE (thẻ DN-1..6 của TECH-100, Dev 6,5) | S99-10, nền Gọi Thú | không | cờ tắt giống 0.9.8; test bản lưu cũ; golden không đổi |
 | S99-12 | Bảng hệ cho 22 quái (PD-759), chỉ tài liệu | BA · Kane → Mia chốt, Ben soát | — | không | 22/22 quái có dòng hệ hoặc ghi "không hệ" kèm lý do; PD ghi bảng |
 | S99-13 | Sửa `US-099-GOI-THU.md`: thêm chiêu Gọi Sói · Nhập môn cấp 3 (PD-777, AC theo AC-NM-1..6); ghi 1 dòng trỏ PD-777 vào US-096, US-097 | BA · Celine | PD-777 | không | US lên phiên bản; AC-099-5-15 không còn chỉ tính mốc 10..50; thêm 4 AC theo PD-783 (K-822); Mia duyệt **trước khi** S99-08 code |
-| S99-14 | Đổi sách biến thể thành trang cho nghề không có chiêu biến thể (PD-782) | Dev BE | — | không | AC-SB-3..6 xanh |
-
-### AC của S99-14 (PD-782)
-| Mã | Cho | Khi | Thì | Kiểm bằng |
-|---|---|---|---|---|
-| AC-SB-3 | Sát Thủ / Dược Sĩ / Gọi Thú | Nhận `SQ-THU-03`, `-05`, `SQ-BANDO-05` | Được 6 trang (`pagesPerBook`) thay mỗi 1 sách, cộng trang sẵn có của thưởng; 0 sách biến thể vào Balo; nhận đúng 1 lần | vitest 3 nhiệm vụ |
-| AC-SB-4 | Như trên | Mở rương chọn `SQ-BANDO-03`, `-04` | Lựa chọn sách hiện là 6 trang (icon trang + số); chọn thì được 6 trang; lựa chọn khác không đổi | vitest + e2e |
-| AC-SB-5 | Hộ vệ / Xạ thủ / Pháp sư, mọi vũ khí | Nhận cùng thưởng | Như hiện nay (nhận sách) | test hiện có xanh |
-| AC-SB-6 | Nhân vật nghề mới đã có sách từ trước | Mở bản mới | Sách còn nguyên, không tự đổi | vitest |
 
 ## 4. Mốc deploy mới và cổng kiểm thêm (PD-732)
 Harry 31/12: **chỉ deploy sau khi xong 1.0.3.** Live đứng ở 0.9.6. Thứ tự: 0.9.7 → 0.9.8 → 0.9.9 → 1.0.0 → 1.0.1 → 1.0.2 → 1.0.3 → deploy. Mỗi bản vẫn có tag, push và cổng riêng. Vì bé sẽ nhảy thẳng 0.9.6 → 1.0.3, trước lần deploy phải qua thêm (thẻ G, làm trên bản ứng viên 1.0.3):
@@ -145,8 +146,8 @@ Harry 31/12: **chỉ deploy sau khi xong 1.0.3.** Live đứng ở 0.9.6. Thứ 
 |---|---|
 | 0.9.8 | bản đồ to [#33] + cẩm nang [#32], màn chào [#34], T4 / Giáp [#35], bốn phần giao diện từ hai nhánh cũ [KT-2], danh sách cờ mạng thứ hai [KT-1], bảo vệ bản lưu [BL] |
 | 0.9.9 | Người Gọi Thú [#18] + 3 vũ khí [#38]; làm sớm phần lõi đổi nghề và Tủ đồ, khoá sau cờ (bé chưa thấy) |
-| 1.0.0 | đổi nghề [#11], Tủ đồ nghề [#12], Phòng Thử Chiêu [#13]; mở Sát Thủ [#14], Dược Sĩ [#16] (Gọi Thú mở cùng); bật hệ [#15]; tổ 6 ở làng [#6], «Hai Đèn» [#7]; bật cờ [#24]; cân bằng 6 nghề, đội 1–3 [#22] |
-| 1.0.1 | Chọn chế độ [#55a], Phòng Đố Vui [#66]; Xe Mỏ [#8], Huy hiệu vai [#9], Thử Đội co-op + DR-17 [#10]; Phản Ứng Hệ [#17]; học chéo [#37]; nền ván đội 4–6 [#20] |
+| 1.0.0 | đổi nghề [#11], Tủ đồ nghề [#12], Phòng Thử Chiêu [#13]; mở Sát Thủ [#14], Dược Sĩ [#16] (Gọi Thú mở cùng); bật hệ [#15]; «Hai Đèn» [#7]; bật cờ [#24]; cân bằng 6 nghề, đội 1–3 [#22] |
+| 1.0.1 | Chọn chế độ [#55a], Phòng Đố Vui [#66]; Xe Mỏ [#8], Huy hiệu vai [#9], Thử Đội co-op + DR-17 [#10]; Phản Ứng Hệ [#17]; học chéo [#37]; nền ván đội 4–6 [#20], tổ 6 ở làng [#6] |
 | 1.0.2 | Giữ Cổng [#55b], Giữ Đèn [#21]; nhiệm vụ đội Đầm / Thành Cổ / Lâu Đài [#23]; vai đội ở sảnh [#30]; nhiệm vụ 4–6 vai + cân bằng 4–6 [#67] |
 | 1.0.3 | Pet đi nhặt [#55c], Truyện tranh [#55d]; DR-06 [#57], 07 [#58], 09 [#59], 10 [#60], 11 [#61], 12 [#62], 13 [#63] · sau bản này mới deploy |
 | 1.1 (sau 1.03) | thú pha 2 [#19], Môn Phái [#26], Thẻ Map [#29], Lối 3 nghề mới [#36], DR-14 [#64], 15 [#65], Bản Đồ Kho Báu, Đom Đóm Vàng |
@@ -157,6 +158,7 @@ Harry 31/12: **chỉ deploy sau khi xong 1.0.3.** Live đứng ở 0.9.6. Thứ 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.07 | 2026-12-31 | +S98-30 (DN-0); S99-14 sang 0.9.8; tổ 6 sang 1.0.1; 0.9.9 đầy (Dev 25), H-56 còn chặn thì kéo DN-7 (dây chuyền + 1 cặp) sang lúc rảnh (PD-784..789) | Mia (PO-1), K-251231-830 |
 | v1.06 | 2026-12-31 | +S98-29, S99-14, AC-SB-1..6; S99-13 thêm 4 AC Gọi Thú (PD-781..783) | Mia (PO-1), K-251231-826 |
 | v1.05 | 2026-12-31 | +S98-27, S98-28, S99-13, AC-NM-1..6 (PD-777..780) | Mia (PO-1), K-251231-820 |
 | v1.04 | 2026-12-31 | +S98-26 và AC-BL-1..5; cổng G8 theo PD-776 (PD-774..776) | Mia (PO-1), K-251231-816 |

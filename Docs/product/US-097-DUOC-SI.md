@@ -1,8 +1,10 @@
-Phiên bản: v1.16 · 2026-12-31
+Phiên bản: v1.17 · 2026-12-31
 
 # 0.9.7 · Nghề Dược Sĩ (hệ Độc dược + Y dược) · User Story + AC Dev-Ready
 
 Thẻ K-251231-648 (S97-01) · (BA) Celine (BA-1) · Sprint 0.9.7 (PD-636: 0.9.6 Sát Thủ → **0.9.7 Dược Sĩ** → 0.9.8 Gọi Thú → 1.0.0). Trạng thái: chờ Ben (Tech Lead) soát và Mia (PO) nghiệm thu; đã có TC (`Docs/qa/TC-097-DUOC-SI.md`, Tiara, nhánh `docs/tc-093`), số chiêu (`DUOC-SI-SKILL-NUMBERS.md` v1.02, Kane) và kế hoạch kỹ thuật (`TECH-DUOC-SI-097.md` v1.03, Ben). **v1.01 (K-251231-662) sửa theo review của Kane + PD-666..673 + TECH §11 + 6 điểm mơ hồ của Tiara + luật K-393 của Jarvis; bảng xử lý từng phát hiện ở mục 6.**
+
+**Chiêu nhập môn cấp 3 (PD-777, bổ sung sau tệp này):** nghề này có thêm 1 chiêu nhập môn ô K ở cấp 3–9, ngoài 10 chiêu mốc; AC ở `SPRINT-098.md` AC-NM-1..6.
 Nguồn (đọc 31/12/2026, nhánh `origin/docs/us-093` @ 97f8bc9a):
 - `Docs/product/SPRINT-097.md` v1.00 (Mia, 31/12): mục 3 (bài học 0.9.6) và thẻ S97-01 ở mục 4.
 - `Docs/product/PO-DECISIONS.md` v1.77: PD-656 (phạm vi, cờ `cls3`), PD-657 (nội dung Dược Sĩ), PD-658 (không Lối riêng), PD-659 (bài học 0.9.6 thành cổng; nhãn (a) hình, (b) cân bằng, (c) bot, (d) đường thật, (e) đổi số), PD-660, **PD-661 (ngưỡng đo nghề ẩn)**, **PD-666..673 (cộng dồn buff, trần lớp 6, bình a ném 1 bạn, số Mưa / Phước, 5 câu Q-PO, O1..O3, câu chuyển Ben, nhãn PD-659)**; PD-640/641/643/647/649/652 (tiền lệ Sát Thủ).
@@ -672,6 +674,7 @@ Nguồn: SPRINT-097 (phạm vi S97-01, 3 bài học 0.9.6), PD-656..660 (cờ `c
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.17 | 2026-12-31 | +1 dòng trỏ PD-777 (chiêu nhập môn cấp 3, AC-NM-1..6); không đổi AC (K-251231-830) | Mia (PO-1) |
 | v1.16 | 2026-12-31 | K-251231-768 (CR-1, `K765-RUN-097-S1.md`; khớp mã `world.ts` nhánh `feat/duoc-si-097`). **AC đổi 1:** 7-5 (chỉ độc không nhảy khi quái chết; bong bóng không mang độc nảy như cũ); thêm 0, bỏ 0. AC-097-8-11 đã khớp PD-717 từ v1.15, không sửa. TC kéo theo: 7-5 | (BA) Celine |
 | v1.15 | 2026-12-31 | K-251231-771 (PD-713, 717). **AC đổi 2:** FC-10-17, 8-11; thêm 0, bỏ 0. TC kéo theo: 10-17, 8-11 | Mia (PO-1) |
 | v1.14 | 2026-12-31 | K-251231-758 (PD-705..707). **AC đổi 2:** 8-12, 10-9; **thêm 1:** 12-11; bỏ 0. TC kéo theo: 8-13, 10-9, 12-11 (mới) | Mia (PO-1) |

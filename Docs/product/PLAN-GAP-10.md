@@ -1,4 +1,4 @@
-Phiên bản: v1.01 · 2026-12-31
+Phiên bản: v1.02 · 2026-12-31
 
 # Rà kế hoạch Harry đã duyệt so với mã (PLAN-GAP-10)
 
@@ -16,7 +16,7 @@ Thẻ K-251231-798 · (PO) Mia. Đọc `GAMEPLAY-NEXT-PLAN.md` §7 và lời Har
 | 3 | Lối Chơi: LAN, TÍCH, 1 Lối mỗi nghề cũ, Thử Luyện, Độ Thuần Thục | §7 0.9.1 | Đã phát hành | v0.9.1; `TALENT_LIVE`; `engines.json` | — | — | — |
 | 4 | CHUỖI, Lối thứ 2 mỗi nghề cũ, đổi Lối | §7 0.9.2a | Đã phát hành | v0.9.2; CHANGELOG 0.9.2 «2 Lối mỗi nghề» | PD-497 | — | — |
 | 5 | Màn Gợi Ý Lối | §7 0.9.2a | Đã phát hành | v0.9.2; `src/ui/laneHint.tsx` | PD-502 | — | — |
-| 6 | Tổ 6 bé ở làng / sảnh, HUD 6, mời, đổi đồ (`party6`) | §7 0.9.2b · PARTY-6-01 | Có mã, tắt / chưa mở | `App.party6` chỉ bật bằng `?party6`; CHANGELOG 0.9.2 «mặc định TẮT» | PD-517, 521 | không thấy | 1.0.0 |
+| 6 | Tổ 6 bé ở làng / sảnh, HUD 6, mời, đổi đồ (`party6`) | §7 0.9.2b · PARTY-6-01 | Có mã, tắt / chưa mở | `App.party6` chỉ bật bằng `?party6`; CHANGELOG 0.9.2 «mặc định TẮT» | PD-517, 521, 788 | không thấy | 1.0.1 |
 | 7 | Nhiệm vụ đội Rừng «Hai Đèn» (khung `together` / `role`) | §7 0.9.3 | Có mã, tắt / chưa mở | `coopQuests.json` 1 nhiệm vụ; chỉ bật bằng `?coop` | PD-536 | không thấy | 1.0.0 |
 | 8 | Nhiệm vụ đội Mỏ «Xe Mỏ Hộ Tống» | §7 0.9.3 · US-092-9 | Chưa có mã | 0 tệp trong `src` khớp tên; `coopQuests.json` chỉ có «Hai Đèn» | PD-536, 568 (sang 0.9.4, không làm) | không thấy | 1.0.1 |
 | 9 | Huy hiệu vai kết trận | §7 0.9.3 · US-092-10 | Chưa có mã | chỉ có danh hiệu `title:giu_den` và dấu vai trong ván; 0 mã huy hiệu | PD-536 | không thấy | 1.0.1 |
@@ -89,14 +89,14 @@ DR-19 đã từ chối có lý do nên không tính. DR-17 ở mục 1 (đi cùn
 | 65 | DR-15 Đồng bộ phong cách (cần Harry duyệt mẫu) | PD-563 | Chưa có mã | không thấy commit mang mã DR này | PD-563 (hẹn 0.9.4 / 0.9.5, đã qua) | không thấy | 1.1 (sau 1.03) |
 
 ## 4. Xếp bản cho việc chưa mở (PD-747..764)
-Ước của Ben (`EST-098-103.md` v1.00) đã tính chuyển việc và PD-761; đơn vị agent-ngày.
+Ước của Ben (`EST-098-103.md` v1.00; 1.0.0 theo `TECH-100-DOI-NGHE.md` mục 8) đã tính chuyển việc, PD-761, 788, 789; đơn vị agent-ngày.
 
 | Bản | Mục | Dev | Des | QC |
 |---|---|---|---|---|
-| 0.9.8 | [#32] [#33] [#34] [#35] [KT-1] [KT-2] [BL] | 21,25 + phần app của BL | 3,5 | 11,75 |
+| 0.9.8 | [#32] [#33] [#34] [#35] [KT-1] [KT-2] [BL] | 21,5 + phần app của BL + S99-14 | 3,5 | 11,75 |
 | 0.9.9 | [#18] [#38], lõi đổi nghề làm sớm | 25 | 9 | 11,5 |
-| 1.0.0 | [#6] [#7] [#11] [#12] [#13] [#14] [#15] [#16] [#22] [#24] | 19 | 7,5 | 19,5 |
-| 1.0.1 | [#8] [#9] [#10] [#17] [#20] [#37] [#55a] [#66] | 30,5 | 8 | 15,5 |
+| 1.0.0 | [#7] [#11] [#12] [#13] [#14] [#15] [#16] [#22] [#24] | 23 | 7,5 | 17,5 |
+| 1.0.1 | [#6] [#8] [#9] [#10] [#17] [#20] [#37] [#55a] [#66] | 31,5 | 8 | 17,5 |
 | 1.0.2 | [#21] [#23] [#30] [#55b] [#67] | 27 | 7 | 14 |
 | 1.0.3 | [#55c] [#55d] [#57] [#58] [#59] [#60] [#61] [#62] [#63] | 20,5 | 9,5 | 20 |
 
@@ -120,5 +120,6 @@ DR-19 đã từ chối có lý do nên không tính. DR-17 ở mục 1 (đi cùn
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.02 | 2026-12-31 | #6 sang 1.0.1; cỡ 0.9.8, 1.0.0, 1.0.1 theo PD-788, 789 | (PO) Mia, K-251231-830 |
 | v1.01 | 2026-12-31 | +#66, #67; bản theo ước công của Ben; §4 thêm cỡ (PD-755..764) | (PO) Mia, K-251231-803 |
 | v1.00 | 2026-12-31 | Bản đầu: 65 mục, xếp bản, PD-747..754 | (PO) Mia, K-251231-798 |
