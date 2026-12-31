@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: sửa yêu cầu nghề Dược Sĩ (bản 1.02) theo bảng số mới: tầm của nút Độc Gần / Ống Dài chỉ tăng 5 %, điền số 2 chiêu phụ của cây, chùm bong bóng độc xòe hẹp (chỉ bong bóng giữa mang độc), Vạc Bong Bóng Lớn tính tổng 9,0 / 7,4; chưa đổi mã game.
 - Tài liệu: sửa bảng số chiêu Dược Sĩ (bản 1.02) theo soát kỹ thuật: ghi rõ số combo và số một lần dùng, tính lại Vạc Bong Bóng Lớn (9,0 / 7,4), thêm số 2 chiêu phụ của cây (Vạc Độc, Phước Hồng), giảm tầm thưởng nút Độc Gần / Ống Dài từ +50 % xuống +5 % cho khỏi vượt biên; chưa đổi mã game.
 - Tài liệu: sửa yêu cầu Giáp Cỗ Máy và chiêu cuối T4 của 0.9.7 theo soát chéo (v1.01): chiêu cuối tự mở theo cấp 40 không tốn điểm, bỏ đường mở sớm không còn tác dụng, chốt cách tính quái tinh anh, boss bất tử không nạp thanh, trần tính theo từng giây cố định; xử lý đủ 26 chỗ, 7 chỗ nặng đều đã sửa.
 - Sửa tài liệu yêu cầu nghề Dược Sĩ (bản 1.01): số cho từng dạng vũ khí, buff cộng dồn tới +30 %, trần độc 6 lớp, bình ném cho 1 bạn gần nhất; chưa đổi mã game.
