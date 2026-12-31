@@ -52,7 +52,7 @@ export class Armor {
       u.n += dealt;
       if (!e.alive) return;
     } else if (w.blockHit(e, from)) return; // trần đầy: chặn như `hitEnemy` (khiên pha lê vẫn vỡ 1 lớp), không tích
-    this.charge(w, e, dmg - allowed, cap);
+    if (this.charge(w, e.uid, dmg - allowed, cap, this.cfg.breakCdMsElite)) w.stunEnemy(e, this.cfg.stunMs);
   }
 
   /** Một đòn cỗ máy `dmg` lên boss (GA3): số thật sau lộ lõi / thử thách (`engineDamage`, 0 nếu bất tử / khiên chặn), kẹp phần còn lại của trần `floor(maxHp × capPctBoss × diff[mức])`, dư vào thanh. */
@@ -69,23 +69,23 @@ export class Armor {
       w.emit({ type: 'bossHit', damage: allowed, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat });
       if (!b.alive) return;
     }
-    if (real > allowed) this.bar.set(b.uid, (this.bar.get(b.uid) ?? 0) + real - allowed); // thanh dư của boss (vỡ giáp boss: bước C5)
+    this.charge(w, b.uid, real - allowed, cap, this.cfg.breakCdMsBoss); // boss vỡ giáp chỉ có hình + thanh về 0, không choáng (PD-675)
   }
 
-  /** Cộng phần dư vào thanh (trừ lúc đang hồi vỡ giáp); chạm `breakMul × cap` thì vỡ: thanh về 0, choáng `stunMs`, sự kiện `armorBreak`. */
-  private charge(w: World, e: Enemy, excess: number, cap: number) {
-    if (excess <= 0) return;
-    const last = this.brokeAt.get(e.uid);
-    if (last !== undefined && w.time < last + this.cfg.breakCdMsElite) return;
-    const bar = (this.bar.get(e.uid) ?? 0) + excess;
+  /** Cộng phần dư vào thanh (trừ lúc đang hồi vỡ giáp `cdMs`); chạm `breakMul × cap` thì vỡ: thanh về 0, sự kiện `armorBreak`, trả true. */
+  private charge(w: World, uid: number, excess: number, cap: number, cdMs: number): boolean {
+    if (excess <= 0) return false;
+    const last = this.brokeAt.get(uid);
+    if (last !== undefined && w.time < last + cdMs) return false;
+    const bar = (this.bar.get(uid) ?? 0) + excess;
     if (bar < this.cfg.breakMul * cap) {
-      this.bar.set(e.uid, bar);
-      return;
+      this.bar.set(uid, bar);
+      return false;
     }
-    this.bar.set(e.uid, 0);
-    this.brokeAt.set(e.uid, w.time);
-    w.stunEnemy(e, this.cfg.stunMs);
-    w.emit({ type: 'armorBreak', uid: e.uid, tick: w.tick });
+    this.bar.set(uid, 0);
+    this.brokeAt.set(uid, w.time);
+    w.emit({ type: 'armorBreak', uid, tick: w.tick });
+    return true;
   }
 
   /** Quái rời `World.enemies` mà không chết (G6, AC 2-8 "rời ván: xoá"): bỏ trạng thái. Boss (uid −1) giữ tới khi bị hạ. */

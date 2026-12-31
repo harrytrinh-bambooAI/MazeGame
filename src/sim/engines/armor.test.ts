@@ -319,7 +319,8 @@ describe('C4 · boss làm mục tiêu và nguồn kích', () => {
     const M = b.maxHp;
     w.engines!.damage(w, b, 10 * capB(M), 0, FROM);
     expect(M - b.hp).toBe(capB(M));
-    expect(w.engines!.armor!.barOf(-1)).toBe(9 * capB(M));
+    expect(w.engines!.armor!.barOf(-1)).toBe(0); // dư 9 × cap ≥ ngưỡng: vỡ giáp (C5)
+    expect(breaks(w)).toBe(1);
   });
 
   it('1-7 · trần đầy: 0 sự kiện bossHit mới, hp không đổi, phần chặn vào thanh', () => {
@@ -328,10 +329,10 @@ describe('C4 · boss làm mục tiêu và nguồn kích', () => {
     w.engines!.damage(w, b, cap, 0, FROM);
     w.drainEvents();
     const hp = b.hp;
-    w.engines!.damage(w, b, 777, 0, FROM);
+    w.engines!.damage(w, b, 2 * cap, 0, FROM); // dưới ngưỡng vỡ 3 × cap
     expect(bossHits(w)).toBe(0);
     expect(b.hp).toBe(hp);
-    expect(w.engines!.armor!.barOf(-1)).toBe(777);
+    expect(w.engines!.armor!.barOf(-1)).toBe(2 * cap);
   });
 
   it('1-8 · n = 1 và n = 2: cùng công thức trần (không miễn trần khi chơi một mình)', () => {
@@ -531,5 +532,76 @@ describe('review · trần đầy, sàn trần, dọn trạng thái', () => {
     expect(w.engines!.armor!.barOf(a.uid)).toBe(0);
     expect(w.engines!.armor!.barOf(b.uid)).toBe(50);
     expect(w.engines!.armor!.size()).toBe(1);
+  });
+});
+
+// ---- S97-19 C5 · vỡ giáp BOSS (US-097G-2-2, 2-4, 2-6): chỉ hình + thanh về 0, không choáng (PD-675) ----
+describe('C5 · vỡ giáp boss', () => {
+  function boss(seats = 1) {
+    const level = resolveLevel(content, 'boss:forest', 10, undefined, seats).level;
+    const stats = referenceHeroStats(content, 'guardian', 10, undefined, undefined, true);
+    const w = new World(level, content, { seed: 'c5', engines: { lanes: [], armor: CFG }, ...(seats === 1 ? { heroStats: stats } : { party: Array.from({ length: seats }, () => ({ stats, petId: null })) }) });
+    const b = w.boss!;
+    b.set('idle', 0, 1e9);
+    b.hp = b.maxHp = 10_000;
+    w.enemies.length = 0;
+    w.tick = 600;
+    return { w, b, a: w.engines!.armor! };
+  }
+  const CAP = Math.floor(10_000 * CFG.capPctBoss);
+  const NEED = CFG.breakMul * CAP;
+
+  it('2-2 · thiếu 1 đơn vị không vỡ; đủ ngưỡng vỡ đúng 1 lần, thanh về 0', () => {
+    const { w, b, a } = boss();
+    w.engines!.damage(w, b, CAP + NEED - 1, 0, FROM);
+    expect(breaks(w)).toBe(0);
+    expect(a.barOf(-1)).toBe(NEED - 1);
+    w.engines!.damage(w, b, 1, 0, FROM);
+    expect(w.drainEvents().filter((x) => x.type === 'armorBreak')).toEqual([{ type: 'armorBreak', uid: -1, tick: 600 }]);
+    expect(a.barOf(-1)).toBe(0);
+  });
+
+  it('2-4 · boss vỡ giáp không bị choáng: trạng thái và hẹn giờ giữ nguyên', () => {
+    const { w, b } = boss();
+    const before = [b.state, b.stateUntil];
+    w.engines!.damage(w, b, CAP + NEED, 0, FROM);
+    expect(breaks(w)).toBe(1);
+    expect([b.state, b.stateUntil]).toEqual(before);
+  });
+
+  it.each([1, 3])('2-6 · n = %i: vỡ giáp không thêm sát thương lên boss hay bé, không kích onHit', (n) => {
+    const { w, b } = boss(n);
+    const spy = vi.spyOn(w.engines!, 'onHit');
+    const heroHp = w.heroes.map((h) => h.hp);
+    w.engines!.damage(w, b, CAP + NEED, 0, FROM);
+    expect(breaks(w)).toBe(1);
+    expect(10_000 - b.hp).toBe(CAP);
+    expect(w.heroes.map((h) => h.hp)).toEqual(heroHp);
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('2-5 · hồi breakCdMsBoss: trong hồi phần dư không tích, hết hồi thì tích lại', () => {
+    const { w, b, a } = boss();
+    w.engines!.damage(w, b, CAP + NEED, 0, FROM);
+    w.time += CFG.breakCdMsBoss - 1;
+    w.tick += 60;
+    w.engines!.damage(w, b, CAP + NEED, 0, FROM);
+    expect(a.barOf(-1)).toBe(0);
+    w.time += 1;
+    w.tick += 60;
+    w.engines!.damage(w, b, CAP + 5, 0, FROM);
+    expect(a.barOf(-1)).toBe(5);
+  });
+
+  it.each([
+    ['giáp tự bọc', (b: BossBase) => void (b.armorOn = true)],
+    ['đổi pha', (b: BossBase) => b.set('phase_change', 0, 1e9)],
+  ])('2-11 · %s khi thanh gần đầy: không tích, không vỡ, thanh giữ nguyên', (_n, setup) => {
+    const { w, b, a } = boss();
+    w.engines!.damage(w, b, CAP + NEED - 1, 0, FROM);
+    setup(b);
+    w.engines!.damage(w, b, 5000, 0, FROM);
+    expect(breaks(w)).toBe(0);
+    expect(a.barOf(-1)).toBe(NEED - 1);
   });
 });
