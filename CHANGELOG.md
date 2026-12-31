@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- K-251231-667: soát lại hai bộ ca kiểm 0.9.7 (Dược Sĩ 204 ca, Giáp + T4 90 ca): phủ đủ 156/156 và 82/82 yêu cầu nhưng cần sửa trước khi chạy (Dược Sĩ 17 điểm, Giáp 9 điểm), gồm số liệu bảng chiêu và các quyết định mới của chủ sản phẩm.
 - K-655: viết bộ test case cho nghề Dược Sĩ 0.9.7 (204 ca, phủ đủ 149 tiêu chí và 7 luật cấm của bản mô tả, gồm ca riêng cho 4 bài học 0.9.6: hình tạm, buff đi đường thật, cờ lệch giữa máy chủ và máy khách, golden một người); chưa chạy vì chưa có mã.
 - K-251231-658: viết 90 ca kiểm Giáp Cỗ Máy và mở T4 (0.9.7): phủ đủ 82/82 yêu cầu, có cặp bật/tắt `t4Live` (tắt phải giống 0.9.6 từng bit), co-op, save cũ, cổng đo bật T4; chưa chạy vì chưa có mã.
 - K-644: chạy nốt 52 ca còn lại của story và contracts trên release 0.9.6: đạt 52/52, không lỗi; 4 ca Lâu Đài/Cầu chạy trên 300 giây khi máy tải cao nên cần trần thời gian lớn hơn khi kiểm.
