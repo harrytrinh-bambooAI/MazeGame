@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: chốt cách xử sách biến thể (nghề mới sẽ nhận trang sách thay sách không học được; hộp hướng dẫn sẽ nói rõ vũ khí nào dùng được) và đồ riêng của Người Gọi Thú; game chưa đổi (K-251231-826).
 - Tài liệu: ảnh mẫu chọn bé, chọn nghề, Bệ Đổi Nghề ở Làng, dấu bộ đồ nghề khác trong balo và Phòng Thử Chiêu cho 1.0.0; đã thử ghép đầu Sữa, Bơ, Kem lên thân các nghề, không phải vẽ thêm đầu; chờ Harry chọn 2 câu, game chưa đổi (Dom, K-251231-808).
 - Tài liệu: rà mọi chỗ tặng đồ cho 3 nghề mới, không chỗ nào làm bé kẹt; sách biến thể thì Sát Thủ, Dược Sĩ nhận mà chưa dùng được, đề xuất đổi thành trang sách; game chưa đổi (K-251231-823).
 - Tài liệu: hợp đồng máy chủ tài khoản ghi thêm luật không cho bản cũ ghi đè bản lưu mới (K-251231-817).
