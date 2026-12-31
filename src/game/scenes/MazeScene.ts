@@ -930,16 +930,18 @@ export class MazeScene extends Phaser.Scene {
         }
         fx.oneShot(ev.aoe > 0 ? 'fire_burst' : ev.fx.startsWith('light') || ev.fx.startsWith('fire') ? 'hit_magic' : 'hit_ranger', ev.x, ev.y, ev.aoe > 0 ? 1.2 : 0.8);
         break;
-      case 'skillCast':
+      case 'skillCast': {
+        const art = app.content.skills.get(ev.skillId)?.art ?? ev.skillId; // chiêu nhập môn mượn hình chiêu mốc (S98-27)
         if (mine) app.coach.signal('skill');
         sfx.levelUp();
         if (mine) haptic(app.store.get().settings, 18);
-        fx.skillCast(ev.skillId, actor.pos.x, actor.pos.y, actor.facing);
+        fx.skillCast(art, actor.pos.x, actor.pos.y, actor.facing);
         // Khiên quanh bé / chiêu bắn tại nòng: vòng + lớp sáng + lõi + hạt theo mốc (chiêu bắn có thể dùng đạn tên khác kit_*, nên vẽ lúc tung chứ không chờ đạn).
-        if (ev.behavior === 'shield' || ev.behavior === 'shield_slam') fx.prog.layers(ev.skillId, actor.pos.x, actor.pos.y - 28);
-        else if (ev.behavior === 'power_shot' || ev.behavior === 'bounce_shot') fx.prog.layers(ev.skillId, actor.pos.x + actor.facing.x * 28, actor.pos.y - 28 + actor.facing.y * 18);
-        this.lastCastId = ev.skillId; // sự kiện dash / tường / bẫy trói không mang id chiêu (golden băm) → lớp hình nhớ chiêu vừa tung
+        if (ev.behavior === 'shield' || ev.behavior === 'shield_slam') fx.prog.layers(art, actor.pos.x, actor.pos.y - 28);
+        else if (ev.behavior === 'power_shot' || ev.behavior === 'bounce_shot') fx.prog.layers(art, actor.pos.x + actor.facing.x * 28, actor.pos.y - 28 + actor.facing.y * 18);
+        this.lastCastId = art; // sự kiện dash / tường / bẫy trói không mang id chiêu (golden băm) → lớp hình nhớ chiêu vừa tung
         break;
+      }
       case 'zoneOn':
         // Lao Kim (lô 2): vệt lao dài đúng quãng lao, mũi theo hướng nhìn (clip nhìn sang phải, trái = lật như vệt kiếm).
         if (ev.fx === 'dash' && this.lastCastId.startsWith('kit_guardian_kim_20')) {
