@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa (chơi chung qua mạng): mạng khựng một chút không còn làm vòng đỡ bạn dậy tính lại từ đầu (K-251231-839).
 - Nội bộ: sửa một bài kiểm tự động cũ theo luật mở tầng 4; tầng 4 vẫn khoá, bé chơi y như cũ (K-251231-818).
 - Sửa: bấm "Dùng" hai lần thật nhanh (đèn lồng, Giày Gió, Khiên bong bóng, bình máu ở bản 3D) chỉ mất 1 món (K-251231-796).
 - Sửa (chơi chung qua mạng): một bé rời hẳn, bé khác vào trùng chỗ rồi đổi chủ phòng thì Thẻ Đội vẫn hiện đúng bé đã chơi (K-251231-796).
