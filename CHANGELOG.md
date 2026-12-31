@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+
+## [0.9.6] · 2026-12-31
 - Sao vàng đòn hiểm của Sát Thủ giờ là hình vẽ riêng (sao vàng viền mực, vệt chém tím Ám) thay cho ký tự chữ, vẫn nảy lên rồi mờ; bật giảm chuyển động thì đứng yên rồi mờ (Heather, K-251231-640).
 - Sửa 3 ca kiểm chỉ số nghề cũ kỹ (Pháp sư máu 95→80, công 13→14; Xạ thủ tốc 220→228; sức mạnh Pháp sư 469) theo bản sắc 3 nghề đã duyệt K-587; chỉ đổi bài kiểm, game và golden không đổi (Justin, K-251231-641).
 - Thêm bài kiểm đường chạy thật cho Lướt Liên Hoàn dạng Gió b: ném đúng 3 phi tiêu, tổng 3 × 1,2 (K-633, không đổi luật chơi).
