@@ -1,0 +1,17 @@
+ ↓ src/sim/balanceMonsters.test.ts > đo quái 0.8 > bảng solo + đội (+ boss)
+ ↓ src/sim/partyBalance.test.ts > cân bằng theo số người (bot) > forest
+ ↓ src/sim/partyBalance.test.ts > cân bằng theo số người (bot) > mine
+ ↓ src/sim/partyBalance.test.ts > cân bằng theo số người (bot) > swamp
+ ↓ src/sim/partyBalance.test.ts > cân bằng theo số người (bot) > citadel
+ ↓ src/sim/partyBalance.test.ts > cân bằng theo số người (bot) > castle
+ ↓ src/sim/partyBalance.test.ts > cân bằng theo số người (bot) > boss:forest
+ ↓ src/sim/partyBalance.test.ts > cân bằng theo số người (bot) > boss:mine
+ ↓ src/sim/partyBalance.test.ts > cân bằng theo số người (bot) > boss:swamp
+ ↓ src/sim/partyBalance.test.ts > cân bằng theo số người (bot) > boss:citadel
+ ↓ src/sim/partyBalance.test.ts > cân bằng theo số người (bot) > boss:castle
+ ↓ src/sim/golden/bench.test.ts > bench > citadel
+ ↓ src/sim/golden/bench.test.ts > bench > castle
+ ↓ src/sim/golden/bench.test.ts > bench > mine
+ Test Files  11 passed | 3 skipped (14)
+      Tests  169 passed | 14 skipped (183)
+EXIT=0

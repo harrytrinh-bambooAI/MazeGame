@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest';
+import { getContent } from '@/content';
+import { baseStats } from '@/domain/character/stats';
+import { characterPower, powerOfStats } from '@/domain/character/power';
+import { characterGear, characterStats, equipmentBonuses, NO_GEAR } from '@/domain/items/equipment';
+import { craftItemSpec, getTemplate, makeItemRecord } from '@/domain/items/items';
+import type { CharacterRecord, ItemRecord } from '@/domain/records';
+import { bossArena } from './bossArenas';
+import { Enemy } from './enemy';
+import { TILE } from './grid';
+import { parseAsciiLevel } from './level';
+import { NO_INPUT } from './types';
+import { World } from './world';
+
+const content = getContent();
+const stats = baseStats(content.classes.get('assassin')!, content.progression, 5);
+import { appendFileSync } from 'node:fs';
+const LOGF = '/Users/harry/.claude/jobs/51cfd598/tmp/t629.log';
+const MAP = ['###################', '#.................#', '#.................#', '#.................#', '#........P........#', '#.................#', '#.................#', '#.................#', '###################'];
+const mk = (elements: boolean, elementDamage: number) => {
+  const w = new World(parseAsciiLevel('t', 'forest', 1, MAP), content, { seed: 's', heroStats: stats, ...(elements ? { elements: true } : {}) });
+  w.hero.applyGear({ ...NO_GEAR, elementDamage });
+  return w;
+};
+function foe(w: World): Enemy {
+  const h = w.hero;
+  const e = w.spawnEnemy('moss_wolf', Math.floor((h.pos.x + 3 * TILE) / TILE), Math.floor(h.pos.y / TILE));
+  e.hp = e.maxHp = 1e9;
+  e.defense = 0;
+  w.step(NO_INPUT);
+  w.drainEvents();
+  return e;
+}
+const dmg = (elements: boolean, elementDamage: number, element?: string) => {
+  const w = mk(elements, elementDamage);
+  const e = foe(w);
+  w.hitEnemy(e, 100000, w.hero.pos, 0, 0, element ? { element } : undefined);
+  return e.maxHp - e.hp;
+};
+
+let seq = 0;
+const make = (templateId: string, rarity: string): ItemRecord =>
+  makeItemRecord(craftItemSpec(content, { template: getTemplate(content, templateId), level: 10, rarity: rarity as never, forClass: 'assassin', variant: 'defense' }), { id: `k${++seq}`, charId: 'c1', source: 'DROP', now: seq });
+const SLOTS = ['helmet', 'armor', 'belt', 'pants', 'gloves', 'boots'] as const;
+const wear = (n: number, rarity: string) => {
+  const list = SLOTS.slice(0, n).map((s) => make(`set_shadow_star_${s}`, rarity));
+  return { items: new Map(list.map((i) => [i.id, i])), equipment: Object.fromEntries(list.map((it, i) => [SLOTS[i], it.id])) as CharacterRecord['equipment'] };
+};
+
+describe('9-6 Chiến lực và thưởng hệ Ám (probe Tiara K-629)', () => {
+  it('đủ bộ: Chiến lực = hàm; thưởng hệ bật/tắt elements', () => {
+    const out: Record<string, unknown> = {};
+    for (const r of ['uncommon', 'legendary']) {
+      const g = wear(6, r);
+      const ch = { classId: 'assassin' as const, level: 10, equipment: g.equipment };
+      const st = characterStats(content, ch, g.items);
+      const rawIndep = st.hp / 10 + st.mana / 10 + 2 * st.atk + 2 * st.def + st.speed / 10; // công thức độc lập (classKit tắt)
+      const shown = characterPower(content, ch, g.items);
+      const gear = characterGear(content, { equipment: g.equipment }, g.items, false);
+      const base = { classId: 'assassin' as const, level: 10, equipment: {} };
+      const pBare = characterPower(content, base, new Map());
+      const dmgOn = (() => { const w = mk(true, gear.elementDamage); const e = foe(w); w.hitEnemy(e, 100000, w.hero.pos, 0, 0, { element: 'am' }); return e.maxHp - e.hp; })();
+      const dmgOff = (() => { const w = mk(false, gear.elementDamage); const e = foe(w); w.hitEnemy(e, 100000, w.hero.pos, 0, 0, { element: 'am' }); return e.maxHp - e.hp; })();
+      const dmg0 = (() => { const w = mk(true, 0); const e = foe(w); w.hitEnemy(e, 100000, w.hero.pos, 0, 0, { element: 'am' }); return e.maxHp - e.hp; })();
+      out[r] = { power: shown, rawIndep, diff: Math.abs(shown - Math.round(rawIndep)), powerBare: pBare, elementDamageGear: gear.elementDamage, dmgOn, dmgOff, dmgBaseline: dmg0, ratioOn: dmgOn / dmg0 };
+      expect(shown).toBe(Math.round(rawIndep));
+      expect(gear.elementDamage).toBeCloseTo(0.08, 9);
+      expect(dmgOn / dmg0).toBeCloseTo(1.08, 2);
+      expect(dmgOff).toBe(dmg0);
+    }
+    appendFileSync(LOGF, `9-6 ${JSON.stringify(out)}\n`);
+  });
+});

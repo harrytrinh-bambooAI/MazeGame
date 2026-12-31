@@ -1,0 +1,4 @@
+ ↓ src/sim/engines/bench.test.ts > bench cỗ máy > 3 bé × LAN/TÍCH × 200 quái × 3600 tick: trung bình ≤ 2 ms / tick
+ Test Files  84 passed | 1 skipped (85)
+      Tests  958 passed | 3 expected fail | 1 skipped (962)
+EXIT=0

@@ -1,0 +1,48 @@
+// PROBE TẠM của Anna (K-617 đợt 5): 12-7 quái bị Sát Thủ hạ: chuỗi ảnh + màu hạt. Không commit.
+import { appendFileSync } from 'node:fs';
+import { expect, test } from '@playwright/test';
+import { skipTutorials, waitForMaze } from './helpers';
+
+const OUT = '/Users/harry/.claude/jobs/51cfd598/tmp/t629';
+const log = (tc: string, o: unknown) => appendFileSync(`${OUT}/e2e.out`, `${tc} ${typeof o === 'string' ? o : JSON.stringify(o)}\n`);
+const run = (page: import('@playwright/test').Page, body: string) => page.evaluate(`(async () => { const m = window.__mca.maze(); ${body} })()`) as Promise<any>;
+
+for (const vp of [{ name: '667x375', width: 667, height: 375 }, { name: '932x430', width: 932, height: 430 }]) {
+  test(`12-7 quái bị Sát Thủ hạ · ${vp.name}`, async ({ browser }) => {
+    test.setTimeout(300_000);
+    const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    const page = await ctx.newPage();
+    const errs: string[] = [];
+    page.on('pageerror', (e) => errs.push(e.message));
+    try {
+      await skipTutorials(page);
+      await page.goto('/?res=1&cls2');
+      await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible({ timeout: 30_000 });
+      await page.locator('.class-card').nth(3).click();
+      await page.getByTestId('register-name').fill('Bo');
+      await page.keyboard.press('Enter');
+      await waitForMaze(page);
+      await page.evaluate("window.__mca.app.play(window.__mca.app.store.get().charId, 'gen:forest:c576-1')");
+      await page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'gen:forest:c576-1' && !!window.__mca?.hud());
+      await page.waitForTimeout(800);
+      await run(page, `
+        m.god = true; window.__fxlog = [];
+        const fx = m.feel.h.fx();
+        for (const fn of ['killBurst', 'burst', 'debris', 'number']) { const o = fx[fn].bind(fx); fx[fn] = (...a) => { window.__fxlog.push({ fn, t: Math.round(m.world.time), color: typeof a[2] === 'number' ? '#' + a[2].toString(16).padStart(6, '0') : (fn === 'number' ? String(a[2]) : null), count: typeof a[3] === 'number' ? a[3] : null, txt: fn === 'number' ? String(a[2]) : null }); const r = o(...a); if (fn === 'killBurst') setTimeout(() => { try { m.scene.pause(); window.__paused = true; } catch (e) {} }, 150); return r; }; }
+        const w = m.world, h = w.hero; h.setFacing(1, 0);
+        const near = w.enemies.filter((x) => x.alive).sort((a, b) => Math.hypot(a.pos.x - h.pos.x, a.pos.y - h.pos.y) - Math.hypot(b.pos.x - h.pos.x, b.pos.y - h.pos.y));
+        for (const o of near.slice(1)) o.pos.x = o.pos.y = -9999;
+        const e = near[0]; window.__e = e.uid; e.hp = e.maxHp = 1; e.stunUntil = w.time + 60000; e.pos.x = h.pos.x + 40; e.pos.y = h.pos.y; e.prev.x = e.pos.x; e.prev.y = e.pos.y;`);
+      const shots: { f: string; t: number }[] = [];
+      const snap = async (n: string) => { await page.screenshot({ path: `${OUT}/img/12-7-${vp.name}-${n}.png` }); shots.push({ f: n, t: await page.evaluate('window.__mca.maze()?.world.time ?? -1') as number }); };
+      await snap('0-truoc');
+      await page.keyboard.down('j');
+      await page.waitForFunction(() => (window as any).__fxlog?.some((x: any) => x.fn === 'killBurst'), null, { timeout: 30_000 });
+      await page.waitForFunction(() => (window as any).__paused === true, null, { timeout: 30_000 });
+      await snap('1-dung-hinh-sau-ha');
+      await page.keyboard.up('j');
+      const r = (await page.evaluate(`({ fx: window.__fxlog, dead: (() => { const m = window.__mca.maze(); return m ? !m.world.enemies.find((x) => x.uid === window.__e)?.alive : 'n/a'; })(), domText: document.body.innerText.slice(0, 120) })`)) as any;
+      log(`12-7 ${vp.name}`, { shots, killBurst: r.fx.filter((x: any) => x.fn === 'killBurst'), burstColors: [...new Set(r.fx.filter((x: any) => x.fn === 'burst').map((x: any) => x.color))], numbers: r.fx.filter((x: any) => x.fn === 'number').map((x: any) => x.txt), dead: r.dead, errs });
+    } finally { await Promise.race([ctx.close().catch(() => undefined), new Promise((r) => setTimeout(r, 15_000))]); }
+  });
+}

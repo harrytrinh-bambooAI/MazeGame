@@ -1,0 +1,4 @@
+ ↓ tools/bench-engine.test.ts > bench-engine > đo mọi Lối × cấp, và đơn mục tiêu theo ⭐
+ × src/sim/sunmoon.test.ts > Lâu Đài · đĩa Nhật/Nguyệt > bot hết được mê cung Lâu Đài (biết đổi pha khi bị chắn) 335170ms
+ ↓ src/sim/worldLogger.test.ts > fixture > ghi mẫu nhật ký (bot chơi rừng + WARN tiêm)
+ ↓ src/sim/trace.test.ts > trace > RUNNER: ghi trace-out/<màn>-<nghề>-<seed>.jsonl (mặc định Rừng × Xạ thủ)

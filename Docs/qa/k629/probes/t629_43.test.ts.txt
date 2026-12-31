@@ -1,0 +1,121 @@
+// PROBE TẠM của Anna (K-605 đợt 3): 8-12, 8-13, 8-14 (27 ô, 3 ô Nhát Sau Lưng để đợt sau). Không commit.
+import { appendFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { getContent } from '@/content';
+import { characterStats } from '@/domain/items/equipment';
+import { kitCombat, kitSkillsFor, kitSlotFlag, type KitSkill } from '@/domain/character/classKit';
+import { TILE } from './grid';
+import { parseAsciiLevel } from './level';
+import { NO_INPUT } from './types';
+import { STEP_MS, World } from './world';
+import type { Enemy } from './enemy';
+import { behindPlan } from './skills';
+
+const LOG = '/Users/harry/.claude/jobs/51cfd598/tmp/t629.log';
+const log = (tc: string, o: unknown) => appendFileSync(LOG, `${tc} ${typeof o === 'string' ? o : JSON.stringify(o)}\n`);
+const content = getContent();
+const NO = { ...NO_INPUT };
+const MAP = ['###########################', ...Array.from({ length: 11 }, (_, y) => '#' + Array.from({ length: 25 }, (_, x) => (y === 5 && x === 2 ? 'P' : '.')).join('') + '#'), '###########################'];
+const ALL = () => [...content.classKit.skills, ...content.classKit.weaponSkills] as (KitSkill & { weapon?: string; params: Record<string, number> })[];
+function mk(level = 50) {
+  const stats = characterStats(content, { classId: 'assassin', level, equipment: {}, flags: {}, classKit: true }, new Map());
+  const w = new World(parseAsciiLevel('t', 'forest', 1, MAP), content, { seed: 'run', heroStats: { ...stats, mana: 9999, hp: 99999 }, classKit: true, heroKit: kitCombat(content, 'assassin', level) });
+  w.hero.mana = 9999;
+  w.hero.critRate = 0;
+  w.step(NO);
+  w.drainEvents();
+  w.hero.mana = 9999;
+  w.enemies.forEach((e) => { e.pos = { x: -9999, y: -9999 }; e.freezeUntil = 1e9; e.cooldownUntil = 1e9; });
+  return w;
+}
+function setup(id: string) {
+  const sk = ALL().find((s) => s.id === id)!;
+  const w = mk(sk.level);
+  w.hero.weapon = (sk.weapon ?? 'dagger') as typeof w.hero.weapon;
+  const flags = { [kitSlotFlag(1, (sk as { counterpart?: string }).counterpart ?? sk.id)]: true as const } as Record<string, true>;
+  w.hero.skills = { K: kitSkillsFor(content, 'assassin', sk.level, flags, sk.weapon).K! };
+  w.hero.setFacing(1, 0);
+  return { w, sk };
+}
+function foe(w: World, dx: number, dy: number, id = 'moss_wolf'): Enemy {
+  const h = w.hero;
+  const e = w.spawnEnemy(id, Math.floor((h.pos.x + dx) / TILE), Math.floor((h.pos.y + dy) / TILE));
+  e.pos = { x: h.pos.x + dx, y: h.pos.y + dy };
+  e.prev = { ...e.pos };
+  e.home = { ...e.pos };
+  e.hp = e.maxHp = 1e9;
+  e.defense = 0;
+  e.cooldownUntil = 1e9;
+  e.freezeUntil = 1e9;
+  return e;
+}
+type Ev = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+const behindPlan2 = (w: World) => { const q = ((w as unknown as Ev).enemies as Enemy[]); return q; };
+void behindPlan2;
+const VAR = [
+  { k: 'a', id: 'kit_assassin_am_20', reachT: 3 },
+  { k: 'b', id: 'kit_assassin_am_20_shuriken', reachT: 2 },
+  { k: 'c', id: 'kit_assassin_am_20_claw', reachT: 2.5 },
+];
+const KIDS = ['leaf_beetle', 'leaf_pangolin'];
+function trial(id: string, edgePx: number, mob: string) {
+  const { w } = setup(id);
+  (w.hero as unknown as Ev).manaRegen = 0;
+  w.hero.mana = 100;
+  const probeFoe = foe(w, 10 * TILE, 0, mob); // chỉ để biết bán kính
+  const r = probeFoe.radius;
+  probeFoe.pos = { x: w.hero.pos.x + edgePx + r, y: w.hero.pos.y };
+  probeFoe.prev = { ...probeFoe.pos };
+  probeFoe.home = { ...probeFoe.pos };
+  const t0 = w.time;
+  w.step({ ...NO, skill: 'K' });
+  const cast = w.hero.mana < 100;
+  const cdOn = (w.hero.cooldownUntil.K ?? 0) > t0 + STEP_MS;
+  const cdv = (w.hero.cooldownUntil.K ?? 0) - w.time;
+  return { r, cast, mana: 100 - w.hero.mana, cdOn, cdv, centerD: edgePx + r };
+}
+describe('4-3 tầm chọn đo tới mép', () => {
+  it('3 dạng × 2 phía × 2 bán kính', () => {
+    const rows: Record<string, unknown>[] = [];
+    let ok = 0;
+    for (const v of VAR) for (const mob of KIDS) {
+      const inEdge = v.reachT * TILE;
+      for (const [side, edge] of [['trong', inEdge], ['ngoài', inEdge + 0.1 * TILE]] as const) {
+        const t = trial(v.id, edge, mob);
+        const want = side === 'trong';
+        const pass = t.cast === want && (want ? t.mana > 0 && t.cdOn : t.mana === 0 && !t.cdOn);
+        if (pass) ok++;
+        rows.push({ v: v.k, mob, r: t.r, side, edgeT: edge / TILE, centerD: t.centerD, cast: t.cast, mana: t.mana, cdv: t.cdv, pass });
+      }
+    }
+    log('4-3 lưới', { ok, total: rows.length, rows });
+    expect(ok).toBe(12);
+  });
+  it('hai quái mép 2 ô và 3 ô: chọn quái 2 ô; hòa: uid nhỏ; một quái ngoài tầm', () => {
+    const out: Record<string, unknown> = {};
+    for (const mob of KIDS) {
+      const { w } = setup('kit_assassin_am_20');
+      const A = foe(w, 10 * TILE, 0, mob), B = foe(w, 10 * TILE, 0, mob);
+      const r = A.radius;
+      // B (uid sau) ở mép 2 ô, A (uid trước) ở mép 3 ô => phải chọn B
+      A.pos = { x: w.hero.pos.x + 3 * TILE + r, y: w.hero.pos.y }; B.pos = { x: w.hero.pos.x + 2 * TILE + r, y: w.hero.pos.y };
+      const pl = behindPlan(w, w.hero, 3 * TILE);
+      out[`${mob}-2o-vs-3o`] = { r, chosenUid: pl?.q.uid, uidA: A.uid, uidB: B.uid, want: B.uid };
+      // hòa khoảng cách: A (uid nhỏ) và B (uid lớn) cùng mép 2 ô, hai phía đối nhau
+      B.pos = { x: w.hero.pos.x, y: w.hero.pos.y + 2 * TILE + r }; A.pos = { x: w.hero.pos.x + 2 * TILE + r, y: w.hero.pos.y };
+      const pl2 = behindPlan(w, w.hero, 3 * TILE);
+      out[`${mob}-hoa`] = { chosenUid: pl2?.q.uid, uidA: A.uid, uidB: B.uid, want: Math.min(A.uid, B.uid), arrOrder: (w as unknown as Ev).enemies.map((e: Enemy) => e.uid) };
+      // một quái mép 4 ô
+      A.pos = { x: w.hero.pos.x + 4 * TILE + r, y: w.hero.pos.y }; B.pos = { x: -9999, y: -9999 };
+      const pl3 = behindPlan(w, w.hero, 3 * TILE);
+      out[`${mob}-ngoai`] = { chosen: pl3 ? pl3.q.uid : null };
+    }
+    log('4-3 chọn', out);
+    for (const mob of KIDS) {
+      const o = out as Record<string, { chosenUid?: number; want?: number; chosen?: number | null }>;
+      expect(o[`${mob}-2o-vs-3o`]!.chosenUid).toBe(o[`${mob}-2o-vs-3o`]!.want);
+      expect(o[`${mob}-hoa`]!.chosenUid).toBe(o[`${mob}-hoa`]!.want);
+      expect(o[`${mob}-ngoai`]!.chosen).toBeNull();
+    }
+  });
+});

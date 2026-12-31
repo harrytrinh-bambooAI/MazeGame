@@ -1,0 +1,7 @@
+ × tests/unit/class_kit_run_ti_pw.test.ts > KIT-ST chạy lại (tốc chạy) > KIT-ST-06 Kem cấp 1 và 50 8ms
+ × tests/unit/class_kit_run_ti_pw.test.ts > KIT-ST chạy lại (tốc chạy) > KIT-ST-10 Bơ cấp 1 và 50 1ms
+ × tests/unit/class_kit_run_ti_pw.test.ts > KIT-PW > KIT-PW-02 Kem ~460, Bơ ~423, Sữa > Kem > Bơ 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 193 passed (194)
+      Tests  3 failed | 1557 passed (1560)
+EXIT=1
