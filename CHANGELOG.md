@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa (Sát Thủ): 5 chiêu hệ Gió dùng hình riêng, không còn mượn hình Sét; hình lướt quay theo hướng bé lướt; vòng Lốc Dao và Bão Dao khớp đúng vùng đánh (K-251231-862).
 - Sửa (Sát Thủ): bấm Nhát Sau Lưng khi chưa có quái gần thì hiện «🎯 Lại gần quái hơn»; chiêu này đánh được cả boss; Phân Thân Bóng thấy bóng mờ của bé ở chỗ sắp nổ (K-251231-860).
 - Nội bộ (Sát Thủ, chưa mở cho bé): vẽ 5 hình hiệu ứng riêng cho chiêu hệ Gió: Lướt Gió, Lướt Chẻ Đôi, Lốc Dao, Lướt Liên Hoàn, Bão Dao, thay hình tia sét đang mượn; chưa nối vào chiêu lướt (K-251231-848).
 - Giọng đọc cho ba rương chọn thưởng đọc đúng chữ mới «6 trang sách kỹ năng».

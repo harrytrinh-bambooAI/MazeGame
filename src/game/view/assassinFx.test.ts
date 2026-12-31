@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import skillFx from '@/content/data/skillFx.json';
 import { getContent } from '@/content';
+import { RES } from '../config';
 import { kitCombat, kitSkillsFor, kitSlotFlag, type KitSkill } from '@/domain/character/classKit';
 import { characterStats } from '@/domain/items/equipment';
 import { parseAsciiLevel } from '@/sim/level';
@@ -13,6 +14,7 @@ vi.hoisted(() => Object.assign(globalThis, { location: { search: '', hostname: '
 vi.mock('phaser', () => ({ default: { Animations: { Events: { ANIMATION_COMPLETE: 'done' } }, GameObjects: { Events: { DESTROY: 'destroy' } }, BlendModes: { ADD: 1 } } }));
 const { FxView } = await import('./FxView');
 const { SkillProgView } = await import('./skillProgView');
+const { dashDir } = await import('./skillProg');
 
 const content = getContent();
 const manifest = JSON.parse(readFileSync('public/assets/manifest.json', 'utf8')) as { clips: { key: string; atlas: string }[] };
@@ -21,9 +23,17 @@ const anims = new Map(manifest.clips.map((c) => [c.key, { repeat: 0, duration: 4
 /** Cảnh giả chỉ ghi lại hình đã vẽ: clip nào được phát, có vẽ vòng / hạt không. */
 function harness() {
   const seen = new Set<string>();
+  const made: { key: string; rot: number; flipY: boolean; scale: number; alive: boolean }[] = [];
   const obj = () => {
+    const s = { key: '', rot: 0, flipY: false, scale: 1, alive: true };
+    const set: Record<string, (v: any) => void> = { setRotation: (v) => (s.rot = v), setFlipY: (v) => (s.flipY = v), setScale: (v) => (s.scale = v) };
     const o: any = new Proxy({ active: true, anims: { stop() {} }, texture: { key: 't' } } as any, {
-      get: (t, p) => (p in t ? t[p] : p === 'play' ? (key: string) => (seen.add(key), o) : typeof p === 'string' && /^(set|fill|line|stroke|begin|arc|once|destroy|on$)/.test(p) ? () => o : t[p]),
+      get: (t, p) => {
+        if (p in t) return t[p];
+        if (p === 'play') return (key: string) => (seen.add(key), (s.key = key), made.push(s), o);
+        if (p === 'destroy') return () => ((s.alive = false), o);
+        return typeof p === 'string' && /^(set|fill|line|stroke|begin|arc|once|on$)/.test(p) ? (v: unknown) => (set[p]?.(v), o) : t[p];
+      },
     });
     return o;
   };
@@ -36,7 +46,7 @@ function harness() {
   const prog = new SkillProgView(scene as any, () => seen.add('burst'), () => false);
   prog.cfg = skillFx as any;
   const fx: any = Object.assign(Object.create(FxView.prototype), { scene, prog, shots: new Map(), reduceMotion: () => false, burst: () => seen.add('burst') });
-  return { fx, seen };
+  return { fx, seen, made };
 }
 
 const W = 25;
@@ -58,24 +68,27 @@ function play(sk: Sk, intro = false) {
   else w.hero.skills = { K: kitSkillsFor(content, 'assassin', sk.level, { [kitSlotFlag(1, sk.counterpart ?? sk.id)]: true } as Record<string, true>, sk.weapon).K! };
   w.hero.setFacing(1, 0);
   w.hero.mana = 9999;
-  const { fx, seen } = harness();
+  const { fx, seen, made } = harness();
   const atCast = new Set<string>();
   let last = '';
+  let from = { ...w.hero.pos };
   for (let i = 0; i < Math.ceil(7000 / STEP_MS); i++) {
     w.step(i === 0 ? { ...NO_INPUT, skill: 'K' } : { ...NO_INPUT });
     for (const ev of w.drainEvents() as any[]) {
       if (ev.type === 'skillCast') {
         last = content.skills.get(ev.skillId)?.art ?? ev.skillId;
+        from = { ...w.hero.pos };
         fx.skillCast(last, w.hero.pos.x, w.hero.pos.y, w.hero.facing);
-        if (ev.behavior === 'power_shot') fx.prog.layers(last, 0, 0);
+        if (ev.behavior === 'power_shot' && !last.startsWith('kit_assassin_')) fx.prog.layers(last, 0, 0);
       } else if (ev.type === 'zoneOn') {
-        if (!(ev.fx === 'dash' && fx.skillDash(last, ev.x, ev.y))) fx.skillZone(ev);
+        if (ev.fx === 'dash' && fx.skillDash(last, ev.x, ev.y, dashDir(from, ev, w.hero.facing))) continue;
+        if (!(ev.fx === 'telegraph' && fx.hasWindRing(last))) fx.skillZone(ev);
       } else if (ev.type === 'strike') fx.skillStrike(ev);
     }
     fx.syncHeroShots(w.heroShots, 1, () => w.hero.weapon);
     if (i * STEP_MS <= 800) seen.forEach((s) => atCast.add(s)); // "khi tung": castMs + một nhịp
   }
-  return { atCast, seen };
+  return { atCast, seen, made };
 }
 
 const all = [...content.classKit.skills, ...content.classKit.weaponSkills].filter((s) => s.classId === 'assassin') as Sk[];
@@ -86,25 +99,52 @@ describe('K-847 · máy quét hiệu ứng Sát Thủ', () => {
   it('đủ 30 ô', () => expect(all).toHaveLength(30));
 
   it.each(all.map((s) => [s.id, s] as const))('%s: có hiệu ứng khi tung', (id, sk) => {
-    const { atCast, seen } = play(sk);
+    const { atCast, seen, made } = play(sk);
     table.push(`${id}: ${[...seen].join(' ')}`);
     expect([...atCast], id).not.toHaveLength(0);
     // Ám: hình riêng của chiêu (biến thể vũ khí dùng lại hình gốc).
     if (id.includes('_am_')) expect([...seen], id).toContain(`fx_skills.${base(id)}.side`);
     // Ám 10 / 20 / 30: hình phải hiện ngay lúc tung.
     if (/_am_[123]0/.test(id)) expect([...atCast], id).toContain(`fx_skills.${base(id)}.side`);
-    // Nhát Sau Lưng không mượn clip Sét.
-    if (id.includes('_am_20')) expect([...seen], id).not.toContain('fx_skills.thunder_step_2.side');
+    // Sát Thủ không mượn hình Sét ở đâu nữa.
+    expect([...seen].filter((k) => k.includes('thunder')), id).toEqual([]);
+    // Gió: hình riêng của chiêu (Phi Tiêu / Móng Vuốt dùng hình gốc).
+    if (id.includes('_gio_')) expect([...seen], id).toContain(`fx_skills.${base(id)}.side`);
+    // Lốc Dao / Bão Dao: không chồng vòng — chỉ còn một hình vòng sống, không vòng vẽ tay.
+    if (/_gio_[35]0(_claw)?$/.test(id) || id === 'kit_assassin_gio_50_shuriken') {
+      expect([...seen], id).not.toContain('graphics');
+      expect(made.filter((s) => s.alive && s.key === `fx_skills.${base(id)}.side`), id).toHaveLength(1);
+      // vòng trong khung bán kính 54 px = bán kính đánh thật
+      expect(made.at(-1)!.scale * 54 * RES, id).toBeCloseTo(Number(sk.params['radius']), 5);
+    }
     // Chiêu Phi Tiêu có ném: phi tiêu bay phải nhìn thấy.
     if (id.endsWith('_shuriken') && Number(sk.params['throwCount'] ?? sk.params['count'] ?? 0) > 0 && sk.behavior !== 'shadow') expect([...seen], id).toContain('fx_weapons.shuriken_star.side');
   });
 
   it('chiêu nhập môn Lướt Gió có hiệu ứng', () => {
     const sk = content.skills.get('wind_dash_intro')! as unknown as Sk;
-    expect([...play({ ...sk, level: 1 }, true).atCast]).not.toHaveLength(0);
+    expect([...play({ ...sk, level: 1 }, true).seen].filter((k) => k.startsWith('fx_skills.'))).toEqual(['fx_skills.kit_assassin_gio_10.side']);
   });
 
   it('bảng', () => console.log(table.join('\n')));
+
+  it.each([['phải', 1, 0, 0, false], ['trái', -1, 0, Math.PI, true], ['lên', 0, -1, -Math.PI / 2, false], ['xuống', 0, 1, Math.PI / 2, false]] as const)('lướt %s: hình Gió quay đúng hướng, Nhát Sau Lưng giữ thẳng', (_n, x, y, rot, flip) => {
+    for (const lv of [10, 20, 40]) {
+      const { fx, made } = harness();
+      expect(fx.skillDash(`kit_assassin_gio_${lv}_claw`, 100, 100, { x, y })).toBe(true);
+      expect(made[0]).toMatchObject({ key: `fx_skills.kit_assassin_gio_${lv}.side`, flipY: flip });
+      expect(made[0]!.rot).toBeCloseTo(rot, 5);
+    }
+    const { fx, made } = harness();
+    fx.skillDash('kit_assassin_am_20', 100, 100, { x, y });
+    expect(made[0]).toMatchObject({ rot: 0, flipY: false });
+    expect(fx.skillDash('kit_guardian_kim_20', 0, 0, { x, y })).toBe(false);
+  });
+
+  it('dashDir: theo chỗ tung → chỗ đến; kẹt tường thì theo hướng nhìn', () => {
+    expect(dashDir({ x: 0, y: 0 }, { x: -192, y: 0 }, { x: 1, y: 0 })).toEqual({ x: -1, y: 0 });
+    expect(dashDir({ x: 5, y: 5 }, { x: 6, y: 5 }, { x: 0, y: -1 })).toEqual({ x: 0, y: -1 });
+  });
 
   it('3 nghề cũ: không mượn hình gốc khi biến thể thiếu clip', () => {
     const { fx } = harness();
