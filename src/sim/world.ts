@@ -21,7 +21,7 @@ import { COOP_AWAY_MS, COOP_TEMPLATES, isComplete, newQuestState, questLogic, se
 import { Hero } from './hero';
 import type { LevelDef, Spawn } from './level';
 import { VILLAGE_ID } from './village';
-import { BUFF_DROP_CHANCE, BUFF_IDS, BUFF_PICKUP_PAD, BUFFS, buffPool, type BuffDrop, type BuffId } from './buffs';
+import { BUFF_DROP_CHANCE, BUFF_IDS, BUFF_PICKUP_PAD, BUFFS, buffPool, POISON_LAYER_MUL, POISON_MAX_STACKS, POISON_TICK_MS, type BuffDrop, type BuffId, type PoisonFields, type PoisonSpec } from './buffs';
 import { CREDIT_RADIUS, MAX_PARTY, MAX_VILLAGE_PARTY, NO_LOS_PENALTY, REVIVE_RANGE, partyScaleRow, type PartyScaleRow } from './party';
 import { Engines } from './engines';
 import './engines/spread';
@@ -110,6 +110,9 @@ export interface HeroShot {
   harmless?: boolean;
   /** Đạn phép (gậy/trượng) — mai gương Rùa Long Khó chỉ dội đạn phép lúc đêm. */
   magic?: boolean;
+  /** S97-13 Dược Sĩ: độc / chậm theo quái gắn vào mỗi quái trúng đạn (vắng = đường cũ). */
+  poison?: PoisonSpec;
+  slow?: { ms: number; mul: number };
 }
 
 /** Hiệu ứng thêm khi đòn kỹ năng trúng (Ấn Choáng / Ấn Hồi). */
@@ -132,6 +135,11 @@ export interface HitMods {
   stealthed?: boolean;
   /** K-624 R3-M2: không nhân `kitDmgMul` bản sắc (đòn pet: bản sắc là của nhân vật, không của pet). */
   noKit?: boolean;
+  /** S97-13: đòn trúng thì bám độc / chậm theo quái (chiêu Độc của Dược Sĩ); vắng = đường cũ. */
+  poison?: PoisonSpec;
+  slow?: { ms: number; mul: number };
+  /** S97-13: nhịp độc (cùng `engine`): trừ máu thôi, không đẩy lùi, không hurt, không hit-stop (độc không được làm quái choáng). */
+  dot?: boolean;
 }
 
 /** Tường kỹ năng tạm (Khiên Neo, Tường Băng): đoạn thẳng a→b. Không đổi ô lưới → không bao giờ nhốt người chơi. */
@@ -282,6 +290,8 @@ export class World {
   readonly targetPool: Hero[] = [];
   /** 0.9.6: có bé đang tàng hình (tính lại cùng `targetPool` mỗi tick). Nghề cũ: luôn false → đường chọn mục tiêu / quái cũ y nguyên. */
   anyStealth = false;
+  /** S97-13: có quái / boss đang dính độc hoặc vùng độc đang chạy. Chỉ khi true mới chạy vòng nhịp độc (không có Dược Sĩ: luôn false, không rút rng). */
+  anyPoison = false;
   /** 0.9.6 S96-09: cờ `WorldOptions.elements`. */
   readonly elements: boolean;
   readonly enemies: Enemy[] = [];
@@ -894,6 +904,7 @@ export class World {
     for (const m of this.mechs) m.inst.update?.(this, dt);
     this.refreshFlow();
     // Quái ở xa và chưa phát hiện người chơi thì "ngủ" — mê cung lớn trăm quái vẫn nhẹ.
+    if (this.anyPoison) this.updatePoison(); // S97-13: trước vòng quái ngủ (quái chưa aggro vẫn bị trừ máu)
     const wake = 16 * TILE * 1.4;
     const pool = this.targetPool;
     for (const e of this.enemies) {
@@ -1879,6 +1890,13 @@ export class World {
       if (this.buffRng) this.maybeDropBuff(e);
       return;
     }
+    if (mods?.dot) return; // S97-13: nhịp độc chỉ trừ máu (không hit-stop, không đẩy, không hurt, không choáng)
+    // S97-13 chiêu Độc: bám độc + chậm theo quái (vắng mods → không vào nhánh, đường cũ y nguyên).
+    if (mods?.poison) this.applyPoison(e, mods.poison, seat, e);
+    if (mods?.slow) {
+      e.slowUntil = Math.max(e.slowUntil, now + mods.slow.ms);
+      e.slowMul = mods.slow.mul;
+    }
     // max: đòn sau không cắt ngắn choáng/trói đang có.
     e.freezeUntil = Math.max(e.freezeUntil, now + hitstopMs);
     const dx = e.pos.x - from.x;
@@ -1889,6 +1907,67 @@ export class World {
     // Đang báo trước/ra đòn thì không bị ngắt (đòn đã báo phải giữ lời) — chỉ bị đẩy.
     if (e.state !== 'telegraph' && e.state !== 'attack') e.setState('hurt', now, hitstopMs + k.enemyHurtStunMs);
     if (mods?.stunMs) this.stunEnemy(e, mods.stunMs);
+  }
+
+  /**
+   * S97-13 độc bám quái / boss (TECH-DUOC-SI-097 §3, §11 B2, B9). Một mốc `poisonUntil` + một `poisonStacks` chung (nhiều bé cùng quái giữ `poisonDmg` lớn nhất).
+   * Nhịp đầu tại T0 + POISON_TICK_MS (chỉ khi mới dính); thêm lớp giữa hai nhịp không dời `poisonNextAt`. `poisonDmg` chốt lúc bám (buff Sức Mạnh, hệ, bản sắc),
+   * không đòn hiểm, không rút `rng`. Quá trần lớp: chỉ làm mới `poisonUntil`. `e` = quái (để tính khắc hệ); boss: không truyền `e`.
+   */
+  applyPoison(t: PoisonFields, p: PoisonSpec, seat: number, e?: Enemy) {
+    const h = this.heroes[seat];
+    if (!h) return;
+    const now = this.time;
+    const cap = Math.min(POISON_MAX_STACKS, p.max ?? POISON_MAX_STACKS);
+    if (t.poisonUntil <= now) {
+      t.poisonStacks = 0;
+      t.poisonDmg = 0;
+      t.poisonNextAt = now + POISON_TICK_MS;
+    }
+    t.poisonStacks = Math.max(t.poisonStacks, Math.min(cap, t.poisonStacks + p.stacks));
+    t.poisonUntil = Math.max(t.poisonUntil, now + p.ms);
+    const em = (e ? this.elementMul(p.element, e) : 1) * this.elementGearMul({ element: p.element, seat });
+    const dmg = t.poisonStacks * POISON_LAYER_MUL * h.atk * h.kitDmgMul * (1 + h.buffAmt('damage', now)) * em;
+    if (dmg >= t.poisonDmg) {
+      t.poisonDmg = dmg;
+      t.poisonSeat = seat;
+    }
+    this.anyPoison = true;
+  }
+
+  /** S97-13 vòng nhịp độc: chỉ chạy khi `anyPoison`. Mỗi nhịp một đòn `engine` + `dot` (không rút `rng`); hết hạn thì xoá trạng thái. */
+  private updatePoison() {
+    const now = this.time;
+    let any = false;
+    const tick = (t: PoisonFields, e: Enemy | null): boolean => {
+      if (t.poisonStacks <= 0) return false;
+      while (t.poisonNextAt <= now && t.poisonNextAt <= t.poisonUntil) {
+        t.poisonNextAt += POISON_TICK_MS;
+        if (e) {
+          if (!e.alive) break;
+          this.hitEnemy(e, mitigate(Math.round(t.poisonDmg), e.defense), e.pos, 0, 0, { seat: t.poisonSeat, engine: true, ignoreShield: true, dot: true });
+        } else {
+          const b = this.boss;
+          if (!b?.alive) break;
+          const exposed = b.exposed;
+          const got = b.takeHit(this, Math.round(t.poisonDmg), t.poisonSeat, true, false, true);
+          if (got > 0 || !b.alive) this.emit({ type: 'bossHit', damage: got, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: t.poisonSeat });
+        }
+      }
+      const dead = e ? !e.alive : !this.boss?.alive;
+      if (dead || (now >= t.poisonUntil && t.poisonNextAt > t.poisonUntil)) {
+        t.poisonStacks = 0;
+        t.poisonDmg = 0;
+        t.poisonUntil = 0;
+        t.poisonNextAt = 0;
+        return false;
+      }
+      return true;
+    };
+    for (const e of this.enemies) if (e.poisonUntil > 0 && tick(e, e)) any = true;
+    const b = this.boss;
+    if (b && b.poisonUntil > 0 && tick(b, null)) any = true;
+    this.anyPoison = any;
   }
 
   /** Choáng/trói quái (đứng hình `ms`). Boss miễn nhiễm — bên gọi chỉ truyền quái thường. */

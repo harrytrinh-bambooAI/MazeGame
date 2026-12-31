@@ -53,6 +53,14 @@ export class Enemy {
   attackHit = false;
   cooldownUntil = 0;
   freezeUntil = 0;
+  /** S97-13 độc bám quái (Dược Sĩ) + chậm theo quái; nghề cũ luôn 0. */
+  poisonUntil = 0;
+  poisonNextAt = 0;
+  poisonDmg = 0;
+  poisonStacks = 0;
+  poisonSeat = 0;
+  slowUntil = 0;
+  slowMul = 1;
   knock = { vx: 0, vy: 0, until: 0 };
   shieldOpenUntil = 0;
   wanderTarget: Vec | null = null;
@@ -269,7 +277,8 @@ export function moveToward(e: Enemy, w: World, target: Vec, speed: number, dt: n
   const dy = goal.y - e.pos.y;
   const len = Math.hypot(dx, dy);
   if (len < 1) return;
-  const s = Math.min(len, (speed * e.speedMul * w.slowAt(e.pos) * dt) / 1000);
+  const poisonSlow = e.slowUntil > w.time ? e.slowMul : 1; // S97-13: chậm theo quái (chiêu Độc); nghề cũ luôn ×1
+  const s = Math.min(len, (speed * e.speedMul * w.slowAt(e.pos) * poisonSlow * dt) / 1000);
   e.face(dx, dy);
   w.grid.moveCircle(e.pos, e.radius, (dx / len) * s, (dy / len) * s);
 }

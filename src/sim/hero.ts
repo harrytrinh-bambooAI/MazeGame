@@ -5,7 +5,7 @@ import { NO_GEAR, type CombatGear } from '@/domain/items/equipment';
 import type { KitCombat } from '@/domain/character/classKit';
 import type { Vec } from './grid';
 import type { Facing4 } from './types';
-import type { BuffId } from './buffs';
+import { BUFFS, type BuffId } from './buffs';
 
 export type HeroState = 'idle' | 'run' | 'attack' | 'cast' | 'hurt' | 'block' | 'down';
 export type HeroWeapon = 'sword' | 'hammer' | 'bow' | 'crossbow' | 'gun' | 'wand' | 'scepter' | 'beam_cannon' | 'dagger' | 'shuriken' | 'claw' | 'flask' | 'cauldron' | 'bubbler';
@@ -265,6 +265,11 @@ export class Hero {
   /** Vật bổ trợ `id` còn hiệu lực lúc `now`. */
   buffOn(id: BuffId, now: number): boolean {
     return now < (this.buffUntil[id] ?? 0);
+  }
+
+  /** Mức tăng (0 = không) của buff `damage` / `speed` lúc `now`: vật bổ trợ K-393. */
+  buffAmt(id: 'damage' | 'speed', now: number): number {
+    return this.buffOn(id, now) ? BUFFS[id].amount : 0;
   }
 
   invulnerable(now: number) {

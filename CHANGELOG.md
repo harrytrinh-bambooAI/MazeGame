@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Độc bám quái cho nghề Dược Sĩ (chưa mở): quái dính độc mất máu mỗi nửa giây, tối đa 6 lớp, độc không làm boss chậm hay ngủ gật; nghề cũ không đổi (S97-13, bước C3).
 - Dược Sĩ vẫn ẩn: thẻ chọn nghề chỉ hiện khi bật ?cls3; rà các chỗ ghi cứng nghề / vũ khí (biểu tượng 🧪, màu, đồ khởi đầu Bình Rêu, hình đầu tạm dùng hình Pháp sư) để chọn Dược Sĩ không lỗi (S97-12).
 - Nền nghề Dược Sĩ (chưa mở, chỉ chơi thử bằng ?cls3): thêm nghề, 3 vũ khí Bình Ném / Vạc Thuốc / Ống Phun, bản lưu lên bản 5; chỉ số và đồ là số tạm chờ cân bằng, bé chơi thường chưa thấy gì (S97-12).
 - Bộ 28 icon cho nghề Dược Sĩ (chưa mở): 3 vũ khí, 10 chiêu Độc / Y dược, 13 nút cây Trấn Phái, dấu độc và dấu ngủ gật 💤 trên quái; bong bóng lime vui, bình thuốc hồng, không đáng sợ (Heather, K-251231-652).

@@ -55,3 +55,36 @@ export interface BuffDrop {
 export function buffPool(bossLevel: boolean): BuffId[] {
   return BUFF_IDS.filter((id) => !(bossLevel && BUFFS[id].noBoss));
 }
+
+// --- S97-13 Dược Sĩ (TECH-DUOC-SI-097 §2, §3; PD-666, PD-667). Số [TẠM] theo DUOC-SI-SKILL-NUMBERS v1.01 mục 7. ---
+/** Nhịp độc (ms): nhịp đầu tại T0 + nhịp. */
+export const POISON_TICK_MS = 500;
+/** Hệ số sát thương mỗi lớp mỗi nhịp (× ATK). */
+export const POISON_LAYER_MUL = 0.1;
+/** Trần lớp độc trên một mục tiêu (PD-667). */
+export const POISON_MAX_STACKS = 6;
+/** Trần cộng dồn buff Dược Sĩ mỗi loại (PD-666). */
+export const ALCH_BUFF_CAP = 0.3;
+
+/** Tham số độc trên chiêu (đạn / vùng / strike); vắng = đường cũ. `max` = trần lớp riêng của chiêu (≤ POISON_MAX_STACKS). */
+export interface PoisonSpec {
+  stacks: number;
+  ms: number;
+  max?: number;
+  /** Hệ của chiêu (nhân khắc hệ khi cờ `elements` bật). */
+  element?: string;
+  /** Nổ khi đủ lớp: ngưỡng, hệ số × ATK, bán kính (px), số lần nổ chuyền tối đa mỗi lần cast (gồm lần đầu). */
+  burstAt?: number;
+  burstMul?: number;
+  burstRadius?: number;
+  chainMax?: number;
+}
+
+/** Trạng thái độc bám trên quái / boss (mặc định 0: nghề cũ luôn 0). `poisonDmg` = sát thương mỗi nhịp CHƯA trừ giáp, chốt lúc bám. */
+export interface PoisonFields {
+  poisonUntil: number;
+  poisonNextAt: number;
+  poisonDmg: number;
+  poisonStacks: number;
+  poisonSeat: number;
+}

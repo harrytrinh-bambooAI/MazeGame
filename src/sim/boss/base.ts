@@ -391,14 +391,20 @@ export abstract class BossBase {
   /** Nhận đòn; trả về sát thương thực (0 nếu bất tử). */
   /** 0.9.6: đòn vừa rồi là đòn hiểm (chỉ đọc cho cờ `backstab` của sự kiện bossHit; không vào snapshot, không ảnh hưởng số). */
   backstab = false;
-  takeHit(w: World, atk: number, seat = 0, shadow = false, stealthed = false): number {
+  /** S97-13 độc bám boss (có sát thương, không chậm, không 💤); nghề cũ luôn 0. */
+  poisonUntil = 0;
+  poisonNextAt = 0;
+  poisonDmg = 0;
+  poisonStacks = 0;
+  poisonSeat = 0;
+  takeHit(w: World, atk: number, seat = 0, shadow = false, stealthed = false, noBuff = false): number {
     this.backstab = false;
     if (this.invulnerable) return 0;
     if (this.shieldBlocks(w, w.heroes[seat] ?? w.hero)) {
       w.emit({ type: 'bossFx', fx: 'shield_block', x: this.pos.x + this.facing.x * this.radius, y: this.pos.y + this.facing.y * this.radius });
       return 0; // nơi gọi phát 'blocked'
     }
-    if (w.heroes[seat]?.buffOn('damage', w.time)) atk *= 1 + BUFFS.damage.amount; // K-393 Tăng sát thương
+    if (!noBuff && w.heroes[seat]?.buffOn('damage', w.time)) atk *= 1 + BUFFS.damage.amount; // K-393 Tăng sát thương (`noBuff`: nhịp độc đã chốt buff lúc bám, S97-13 D8)
     const bs = shadow ? 1 : w.backstabFor(seat, this, stealthed);
     this.backstab = bs > 1;
     atk *= bs; // 0.9.6 đòn hiểm (backstabMul = 0 → ×1); phá ẩn chỉ ở đánh thường / bắn / cast / bị trúng (TECH §8.5)
