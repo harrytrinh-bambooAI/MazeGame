@@ -2343,7 +2343,7 @@
           "nodes": [
             {
               "id": "loi1.1",
-              "name": "Độc Gần",
+              "name": "Độc Xa",
               "tier": 1,
               "kind": "minor",
               "cost": 1,
@@ -2434,7 +2434,7 @@
             },
             {
               "id": "loi1.f1",
-              "name": "Phước Hồng",
+              "name": "Vùng Hồi",
               "tier": 3,
               "kind": "major",
               "cost": 2,
@@ -2452,7 +2452,7 @@
               "skill": {
                 "id": "tal_alchemist_loi1_f1",
                 "classId": "alchemist",
-                "name": "Phước Hồng",
+                "name": "Vùng Hồi",
                 "key": "L",
                 "unlock": "talent_aux",
                 "manaCost": 22,

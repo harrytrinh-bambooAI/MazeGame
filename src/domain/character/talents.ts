@@ -175,7 +175,7 @@ export function talentEffectsOf(content: Content, classId: ClassId, flags: Flags
       if (!owned.has(n.id) || n.tier > talentMaxTier(content)) continue;
       for (const e of [n.effect, n.effect2]) {
         if (!e) continue;
-        // `range` của nút Dòng (Dược Sĩ · Độc Gần) chỉ dành cho chiêu Độc: khoá riêng, không cộng vào `range` của nút VŨ KHÍ (áp mọi chiêu theo vũ khí).
+        // `range` của nút Dòng (Dược Sĩ · Độc Xa) chỉ dành cho chiêu Độc: khoá riêng, không cộng vào `range` của nút VŨ KHÍ (áp mọi chiêu theo vũ khí).
         const k = b.dir === 'L' && e.param === 'range' ? 'lineRange' : e.param;
         out[k] = (out[k] ?? 0) + Math.sign(e.delta) * Math.min(Math.abs(e.delta), e.cap);
       }

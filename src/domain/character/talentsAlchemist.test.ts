@@ -86,7 +86,7 @@ describe('Dược Sĩ · điểm, build, rẽ (AC-097-9-5..8, 9-10)', () => {
       expect(talentSpend(content, tree(), talentOwned(content, 'alchemist', f12), 40, f12)).toMatchObject({ spent: 12, left: 0 });
     });
   }
-  it('Vạc Độc khoá Phước Hồng; tẩy gỡ khoá', () => {
+  it('Vạc Độc khoá Vùng Hồi; tẩy gỡ khoá', () => {
     const base = { ...tl(10, 20, 30), ...own('loi1.1', 'loi1.2', 'loi1.f0') };
     expect(state('loi1.f1', 30, base)).toBe('lock');
     expect(talentRespecFlags(content, 'alchemist', base).sort()).toEqual(['loi1.1', 'loi1.2', 'loi1.f0'].map((i) => talentFlag('alchemist', i)).sort());
@@ -95,7 +95,7 @@ describe('Dược Sĩ · điểm, build, rẽ (AC-097-9-5..8, 9-10)', () => {
 });
 
 describe('Dược Sĩ · nút Dòng chỉ đổi tham số chiêu Độc (AC-097-9-4, 9-20)', () => {
-  it('Độc Gần: rangeTiles × 1,05 cho chiêu Độc; chiêu Y dược và chiêu vùng không đổi', () => {
+  it('Độc Xa: rangeTiles × 1,05 cho chiêu Độc; chiêu Y dược và chiêu vùng không đổi', () => {
     expect(sk('kit_alchemist_doc_10', 'flask').rangeTiles).toBe(7);
     expect(sk('kit_alchemist_doc_10', 'flask', 'loi1.1').rangeTiles).toBeCloseTo(7.35, 6);
     expect(sk('kit_alchemist_doc_10_bubbler', 'bubbler', 'loi1.1').rangeTiles).toBeCloseTo(4.2, 6);
@@ -154,7 +154,7 @@ describe('Dược Sĩ · 2 chiêu phụ của cây (AC-097-9-9, 9-22)', () => {
     expect(s).toMatchObject({ id: 'tal_alchemist_loi1_f0', behavior: 'slow_zone', element: 'doc', manaCost: 20, cooldownMs: 8000 });
     expect(s!.params).toMatchObject({ aheadTiles: 1, radius: 128, durationMs: 5000, slowMul: 1, poisonStacks: 1, poisonMax: 2, poisonEveryMs: 1000, poisonMs: 5000 });
   });
-  it('Phước Hồng: vùng quanh mình 160, 5 s, 1 % mỗi 500 ms, không làm chậm', () => {
+  it('Vùng Hồi: vùng quanh mình 160, 5 s, 1 % mỗi 500 ms, không làm chậm', () => {
     const [s] = aux('loi1.f1');
     expect(s).toMatchObject({ id: 'tal_alchemist_loi1_f1', behavior: 'slow_zone', element: 'yduoc', manaCost: 22, cooldownMs: 9000 });
     expect(s!.params).toMatchObject({ aheadTiles: 0, radius: 160, durationMs: 5000, slowMul: 1, healTeamPct: 0.01, healEveryMs: 500 });

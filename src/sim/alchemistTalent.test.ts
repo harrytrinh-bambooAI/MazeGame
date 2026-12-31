@@ -1,4 +1,4 @@
-// S97-17 C10 · đường sim của cây Dược Sĩ: Vạc Độc (tổng 2,2 ± 0,1), Phước Hồng (vùng hồi theo nhịp mốc chung), Ống Dài (đòn thường 6 bong bóng).
+// S97-17 C10 · đường sim của cây Dược Sĩ: Vạc Độc (tổng 2,2 ± 0,1), Vùng Hồi (vùng hồi theo nhịp mốc chung), Ống Dài (đòn thường 6 bong bóng).
 import { describe, expect, it } from 'vitest';
 import { getContent, type SkillDef } from '@/content';
 import { kitCombat, talentSkillsOf } from '@/domain/character/classKit';
@@ -64,7 +64,7 @@ describe('Vạc Độc (loi1.f0)', () => {
   });
 });
 
-describe('Phước Hồng (loi1.f1)', () => {
+describe('Vùng Hồi (loi1.f1)', () => {
   const setup = (n = 1, maxHp = 200) => {
     const w = mk(n);
     w.step(NO_INPUT);

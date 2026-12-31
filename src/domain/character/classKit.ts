@@ -307,7 +307,7 @@ function lineFx(skill: SkillDef, tal: Readonly<Record<string, number>>): SkillDe
 
 /**
  * Nút Dòng của Dược Sĩ (PD-658: chỉ đổi tham số, không có động cơ Lối), chỉ áp chiêu dòng Độc (`line: 'doc'`; chiêu phụ của cây không có `line` nên giữ số bảng 3.1):
- * Độc Gần `rangeTiles` × (1 + δ); Độc Nảy `bounces` + δ (chiêu vốn nảy); Độc Chồng `poisonStacks` + δ (trần 6 lớp do sim kẹp). Khoá vắng → nguyên chiêu.
+ * Độc Xa `rangeTiles` × (1 + δ); Độc Nảy `bounces` + δ (chiêu vốn nảy); Độc Chồng `poisonStacks` + δ (trần 6 lớp do sim kẹp). Khoá vắng → nguyên chiêu.
  */
 function poisonLineFx(skill: SkillDef, tal: Readonly<Record<string, number>>): SkillDef {
   if ((skill as Partial<KitSkill>).line !== 'doc' || (!tal.lineRange && !tal.jumps && !tal.stack)) return skill;

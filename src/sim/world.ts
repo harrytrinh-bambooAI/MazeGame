@@ -292,7 +292,7 @@ export class World {
   anyStealth = false;
   /** S97-13: có quái / boss đang dính độc hoặc vùng độc đang chạy. Chỉ khi true mới chạy vòng nhịp độc (không có Dược Sĩ: luôn false, không rút rng). */
   anyPoison = false;
-  /** S97-17 Phước Hồng: có vùng hồi theo nhịp; `healBeat` = mốc nhịp đã xử lý. */
+  /** S97-17 Vùng Hồi: có vùng hồi theo nhịp; `healBeat` = mốc nhịp đã xử lý. */
   anyHealZone = false;
   private healBeat = 0;
   /** 0.9.6 S96-09: cờ `WorldOptions.elements`. */

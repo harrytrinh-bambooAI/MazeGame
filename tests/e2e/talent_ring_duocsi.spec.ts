@@ -73,7 +73,7 @@ for (const size of SIZES)
       expect((r as { bad: string[] }).bad).toEqual([]);
     });
 
-    test('chạm lần 1 chọn, lần 2 mua đúng một lần; rẽ Vạc Độc khoá Phước Hồng', async ({ page }) => {
+    test('chạm lần 1 chọn, lần 2 mua đúng một lần; rẽ Vạc Độc khoá Vùng Hồi', async ({ page }) => {
       await open(page, size, 30, [10, 20, 30], ['loi1.1', 'loi1.2']);
       await node(page, 'loi1.f0').click();
       await expect(node(page, 'loi1.f0')).toHaveAttribute('aria-pressed', 'true');
