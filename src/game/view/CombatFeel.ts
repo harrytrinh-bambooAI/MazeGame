@@ -224,6 +224,7 @@ export class CombatFeel {
     }
     for (const [id, t] of this.buffViews) {
       if (live.has(id)) continue;
+      sc.tweens.killTweensOf(t);
       t.destroy();
       this.buffViews.delete(id);
     }
@@ -317,6 +318,7 @@ export class CombatFeel {
   private takeTrial(me: Hero, p: { x: number; y: number }) {
     const pk = this.trialPick!;
     this.trialPos = null;
+    if (this.trialGfx) this.h.scene.tweens.killTweensOf([this.trialGfx, this.trialIcon!]);
     this.trialGfx?.destroy();
     this.trialIcon?.destroy();
     this.trial.start(this.h.world().time, this.j.skillTrial.durationMs, pk);
