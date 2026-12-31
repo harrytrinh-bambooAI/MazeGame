@@ -63,10 +63,12 @@ describe('K-233 (2) sát thương tối thiểu theo % máu tối đa của bé'
     it(`${d}: đòn thường ${basic * 100}%, chiêu ${skill * 100}%, đòn nặng ${heavy * 100}%`, () => {
       const w = mk('forest', 10, d, 1);
       const mx = w.hero.maxHp;
-      expect(hit(w, 'telegraph_slam')).toBe(Math.round(mx * basic));
-      expect(hit(w, 'telegraph_rain')).toBe(Math.round(mx * skill));
+      // K-251231-608 (bản sắc nghề): Hộ vệ nhận ×dmgTakenMul (0,5) sau sàn %, nên số mong đợi = round(sàn % × hệ số). Cũ: 37/50/62 ở cấp 10 → mới 19/25/31.
+      const tk = content.combat.classIdentity?.guardian?.dmgTakenMul ?? 1;
+      expect(hit(w, 'telegraph_slam')).toBe(Math.round(Math.round(mx * basic) * tk));
+      expect(hit(w, 'telegraph_rain')).toBe(Math.round(Math.round(mx * skill) * tk));
       w.boss!.lethalReadyAt = 1e9; // chí tử còn hồi → đòn nặng 💨
-      expect(hit(w, 'telegraph_cannon')).toBe(Math.round(mx * heavy));
+      expect(hit(w, 'telegraph_cannon')).toBe(Math.round(Math.round(mx * heavy) * tk));
     });
   it('khiên cầm tay vẫn giảm; đòn chí tử vẫn hạ gục', () => {
     const w = mk('forest', 10, 'medium', 1);

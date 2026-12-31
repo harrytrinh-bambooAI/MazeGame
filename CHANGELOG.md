@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa bài kiểm sát thương tối thiểu của boss (K-631): Hộ vệ nhận một nửa nên số mong đợi cấp 10 từ 37/50/62 xuống 19/25/31 (Vừa/Khó/Rất khó, đòn nặng); chỉ đổi bài kiểm, game không đổi.
 - Thưởng +8 % sát thương hệ Ám của bộ Bóng Đêm Sao giờ cũng tính khi đánh boss (trước chỉ quái thường); sửa bài kiểm tiếng cho đủ 4 nghề (K-627).
 
 - Sửa soát vòng 3 (K-624): Hộ vệ bị đánh không khiên lại bị đẩy lùi như thường (không còn tính là đỡ đòn), chiêu đập đất/lao/vùng chậm trúng boss nhận đủ sức mạnh nghề, thú cưng không nhân sức mạnh nghề của chủ.
