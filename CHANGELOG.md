@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu kiểm thử 0.9.8: cập nhật ca kiểm màn bản đồ to theo yêu cầu mới, thêm ca kiểm đồng bộ bản lưu và chiêu nhập môn cấp 3 (chưa chạy) (K-251231-807).
 - K-251231-734: chạy lại 3 bài kiểm tự động chơi chung và cây Trấn Phái đang đỏ trước khi gộp Giáp Cỗ Máy: cả ba đỏ do máy tải nặng, bản 0.9.6 cũng đỏ như vậy, không chặn gộp; ghi thêm nghi vấn vòng đỡ bạn dậy có thể không đầy khi mạng giật.
 - Tài liệu kiểm thử: thêm bộ ca kiểm cho màn bản đồ to của 0.9.8 (chưa chạy), và sửa ca Độc Truyền Nhiễm của Dược Sĩ: chỉ độc không lan khi quái chết (K-251231-800).
 - K-251231-776: đo cân bằng nghề Dược Sĩ lần cuối trước 0.9.7: không quá mạnh, phát hành ẩn được và giữ nhãn tạm; còn yếu và chậm hơn Pháp sư / Xạ thủ (nhất là Vạc Thuốc và vùng Rừng).
