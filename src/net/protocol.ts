@@ -27,6 +27,8 @@ export const ENG_FLAG = 'eng';
 export const COOP_FLAG = 'coop';
 /** Cờ `hello.f` (0.9.6, S96-07): máy này hiểu nghề Sát Thủ (`assassin`: hành vi `stealth`/`shadow`, hình). CHỈ THÊM cờ, không đổi `PROTOCOL_VERSION`; phòng có ghế Sát Thủ chỉ nhận máy có cờ này. */
 export const CLS2_FLAG = 'cls2';
+/** Cờ `hello.f` (0.9.7, S97-12): máy này hiểu nghề Dược Sĩ (`alchemist`, 3 vũ khí `flask`/`cauldron`/`bubbler`). CHỈ THÊM cờ, không đổi `PROTOCOL_VERSION`; luật phòng (`cls3ForParty`) làm ở S97-18. */
+export const CLS3_FLAG = 'cls3';
 /** Cờ tính năng trong `hello.f`: máy này hiểu thẻ thông tin, lời mời và cửa sổ đổi đồ (v6). Máy không có cờ → các nút xã hội xám, không gửi tin mới. */
 export const SOC_FLAG = 'soc';
 /** Thẻ thông tin: tối đa 10 ô đồ (10 loại ô, Dom chốt nới 9 → 10). */
@@ -59,7 +61,7 @@ export type HeroProfile = z.infer<typeof HeroProfile>;
 /** Phần của một chỗ mà MỌI máy cần để dựng cùng một ván (World phản chiếu): chỉ số + kiểu đánh + pet. Không có tên, không có đồ. */
 export const SeatBase = z.object({
   stats: z.record(z.string().max(16), z.number().finite()).refine((r) => Object.keys(r).length <= 24),
-  weapon: z.enum(['sword', 'hammer', 'bow', 'gun', 'wand', 'scepter', 'crossbow', 'beam_cannon', 'dagger', 'shuriken', 'claw']),
+  weapon: z.enum(['sword', 'hammer', 'bow', 'gun', 'wand', 'scepter', 'crossbow', 'beam_cannon', 'dagger', 'shuriken', 'claw', 'flask', 'cauldron', 'bubbler']),
   shield: z.boolean(),
   pet: z.string().max(24).nullable(),
 });

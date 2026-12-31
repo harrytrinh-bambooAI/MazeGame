@@ -5,7 +5,7 @@ import { characterStats, combatGear, equipmentBonuses, type CombatGear } from '.
 import { craftItemSpec, makeItemRecord } from '../items/items';
 import type { ItemRecord } from '../records';
 
-const WEAPON: Record<ClassId, string> = { guardian: 'sword', ranger: 'bow', mage: 'wand', assassin: 'dagger' };
+const WEAPON: Record<ClassId, string> = { guardian: 'sword', ranger: 'bow', mage: 'wand', assassin: 'dagger', alchemist: 'flask' };
 const PREFIX = ['forest', 'mine', 'swamp', 'citadel', 'castle'] as const;
 
 /** Độ hiếm tham chiếu theo cấp: ≤10 Tốt, ≤20 Hiếm, sau đó Huyền thoại (quà mốc MQ06/08/10 là Huyền thoại). */

@@ -254,6 +254,8 @@ export class App {
   /** Cờ `coop` (0.9.3, E2-9/E2-10): nhiệm vụ đội — máy báo cờ `coop` cho phòng + chủ phòng thấy thẻ «Hai Đèn». Mặc định TẮT; bật thử bằng `?coop`. */
   /** Cờ `cls2` (0.9.6, S96-07): nghề Sát Thủ (thẻ chọn nghề + cờ `hello.f`). Mặc định TẮT = y như 0.9.5; bật thử bằng `?cls2`. */
   readonly cls2 = typeof location !== 'undefined' && new URLSearchParams(location.search).has('cls2');
+  /** Cờ `cls3` (0.9.7, S97-12): nghề Dược Sĩ (thẻ chọn nghề + cờ `hello.f`). Mặc định TẮT = y như 0.9.6; bật thử bằng `?cls3`. */
+  readonly cls3 = typeof location !== 'undefined' && new URLSearchParams(location.search).has('cls3');
   readonly coop = typeof location !== 'undefined' && new URLSearchParams(location.search).has('coop');
   private lobbyKeepTimer: ReturnType<typeof setTimeout> | null = null;
   /** Chỉ hook test (`__mca.load`): hạt giống cho màn kế tiếp (dùng một lần) — cùng hạt giống + cùng input → cùng ván. */

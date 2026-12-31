@@ -12,7 +12,7 @@ import { resolveLevel } from '../resolveLevel';
 import { World } from '../world';
 
 const content = getContent();
-const WEAPON = { guardian: 'sword', ranger: 'bow', mage: 'wand', assassin: 'sword' } as const;
+const WEAPON = { guardian: 'sword', ranger: 'bow', mage: 'wand', assassin: 'sword', alchemist: 'wand' } as const;
 
 export interface Scenario {
   id: string;

@@ -9,5 +9,8 @@
   { "id": "scepter", "name": "Quyền trượng", "hands": 2, "ranged": true, "descShort": "Phóng phép mạnh từ xa." },
   { "id": "dagger", "name": "Song Đoản Đao", "hands": 1, "ranged": false, "descShort": "Chém gần, nhanh." },
   { "id": "shuriken", "name": "Phi Tiêu Bóng", "hands": 1, "ranged": true, "descShort": "Ném phi tiêu xa." },
-  { "id": "claw", "name": "Móng Vuốt Bóng", "hands": 2, "ranged": false, "descShort": "Cào vùng, nặng." }
+  { "id": "claw", "name": "Móng Vuốt Bóng", "hands": 2, "ranged": false, "descShort": "Cào vùng, nặng." },
+  { "id": "flask", "name": "Bình Ném", "hands": 1, "ranged": true, "descShort": "Ném bình thuốc nổ vùng." },
+  { "id": "cauldron", "name": "Vạc Thuốc", "hands": 2, "ranged": false, "descShort": "Vạc nở thuốc quanh mình." },
+  { "id": "bubbler", "name": "Ống Phun Bong Bóng", "hands": 1, "ranged": true, "descShort": "Phun chùm bong bóng ngắn." }
 ]

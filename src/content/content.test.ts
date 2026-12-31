@@ -3,7 +3,7 @@ import { buildContent, ContentError, getContent, RAW_CONTENT } from './index';
 describe('content', () => {
   it('dữ liệu mặc định hợp lệ', () => {
     const c = getContent();
-    expect(c.classes.size).toBe(4); // + Sát Thủ (S96-07, thẻ chọn nghề gate bằng ?cls2)
+    expect(c.classes.size).toBe(5); // + Sát Thủ (S96-07, gate ?cls2) + Dược Sĩ (S97-12, gate ?cls3)
     expect(c.slots).toHaveLength(13); // + Nhẫn 2, Áo choàng (SET-TIER-COLOR §1.4)
     expect(c.rarities.map((r) => r.id)).toEqual(['common', 'uncommon', 'rare', 'legendary', 'mythic']);
     expect(c.regions.filter((r) => r.levelRange)).toHaveLength(5);
@@ -25,7 +25,7 @@ describe('content', () => {
   it('quy tắc tay vũ khí theo DECISIONS', () => {
     const w = getContent().weaponTypes;
     const oneHand = [...w.values()].filter((x) => x.hands === 1).map((x) => x.id);
-    expect(oneHand.sort()).toEqual(['dagger', 'gun', 'shuriken', 'sword', 'wand']); // + Song Đoản Đao 1 tay × 2 lưỡi và Phi Tiêu Bóng (Sát Thủ, S96-10; K-602 BUG-01)
+    expect(oneHand.sort()).toEqual(['bubbler', 'dagger', 'flask', 'gun', 'shuriken', 'sword', 'wand']); // + Song Đoản Đao 1 tay × 2 lưỡi và Phi Tiêu Bóng (Sát Thủ, S96-10; K-602 BUG-01; Bình Ném + Ống Phun 1 tay, Dược Sĩ S97-12)
   });
 
   it('báo lỗi tiếng Việt khi dữ liệu sai', () => {

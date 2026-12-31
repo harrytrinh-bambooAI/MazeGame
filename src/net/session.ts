@@ -1,7 +1,7 @@
 // Phiên LAN: ghép LanConnection + máy trạng thái phòng + phát hello/ready tự động. UI chỉ gọi hàm ở đây.
 import { LanConnection, type ConnState, type WebSocketCtor } from './connection';
 import { z } from 'zod';
-import { Code, CLS2_FLAG, COOP_FLAG, ENG_FLAG, LAN_PATH, P6_FLAG, PROTOCOL_VERSION_P6, ROOM_MAX_P6, SOC_FLAG, parseAppMsg, Seat, type AppMsg, type ClientMsg, type SeatBase, type SeatSummary, type StartInfo } from './protocol';
+import { Code, CLS2_FLAG, CLS3_FLAG, COOP_FLAG, ENG_FLAG, LAN_PATH, P6_FLAG, PROTOCOL_VERSION_P6, ROOM_MAX_P6, SOC_FLAG, parseAppMsg, Seat, type AppMsg, type ClientMsg, type SeatBase, type SeatSummary, type StartInfo } from './protocol';
 import { canStart, hostGroup, initialRoom, partyCap, planCount, reduceRoom, regionOf, type RoomEvent, type RoomView } from './room';
 import type { HeroProfile } from './protocol';
 
@@ -59,6 +59,8 @@ export interface SessionOptions {
   coop?: boolean;
   /** Cờ `cls2` (0.9.6, S96-07, mặc định TẮT): bật thì báo cờ `cls2` trong `hello.f`. Tắt = y như 0.9.5. */
   cls2?: boolean;
+  /** Cờ `cls3` (0.9.7, S97-12, mặc định TẮT): bật thì báo cờ `cls3` trong `hello.f`. Tắt = y như 0.9.6. */
+  cls3?: boolean;
 }
 
 /** URL relay cùng nguồn với trang (hoặc ?lan=host:port để thử). */
@@ -156,6 +158,7 @@ export class LanSession {
   /** Cờ `coop` của phiên này (cố định lúc tạo). */
   readonly coop: boolean;
   readonly cls2: boolean;
+  readonly cls3: boolean;
   room: RoomView = initialRoom();
   readonly conn: LanConnection;
   private listeners = new Set<() => void>();
@@ -196,6 +199,7 @@ export class LanSession {
     this.party6 = opts.party6 === true;
     this.coop = opts.coop === true;
     this.cls2 = opts.cls2 === true;
+    this.cls3 = opts.cls3 === true;
     this.nowFn = opts.now ?? (() => Date.now());
     this.hero = opts.hero;
     this.summary = opts.summary;
@@ -472,7 +476,7 @@ export class LanSession {
   }
 
   private helloMsg(): AppMsg {
-    return { k: 'hello', hero: this.hero, ...(this.summary ? { sum: this.summary } : {}), f: ['mid', 'vlg', SOC_FLAG, ...(this.coop ? [COOP_FLAG] : []), ...(this.cls2 ? [CLS2_FLAG] : []), ...(this.summary?.eng !== undefined ? [ENG_FLAG] : []), ...(this.party6 ? [P6_FLAG] : [])] };
+    return { k: 'hello', hero: this.hero, ...(this.summary ? { sum: this.summary } : {}), f: ['mid', 'vlg', SOC_FLAG, ...(this.coop ? [COOP_FLAG] : []), ...(this.cls2 ? [CLS2_FLAG] : []), ...(this.cls3 ? [CLS3_FLAG] : []), ...(this.summary?.eng !== undefined ? [ENG_FLAG] : []), ...(this.party6 ? [P6_FLAG] : [])] };
   }
 
   /** Gửi một tin ván (`to` vắng = mọi bạn). Trả false nếu đang không nối được. */

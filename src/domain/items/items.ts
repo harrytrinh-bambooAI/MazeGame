@@ -183,6 +183,7 @@ export function pickTemplate(content: Content, rng: Rng, q: PickInput): ItemTemp
   const ok = (t: ItemTemplate) =>
     !t.craftOnly &&
     (!t.cls2Only || q.classId === 'assassin') &&
+    (!t.cls3Only || q.classId === 'alchemist') &&
     !t.questOnly &&
     !t.quest &&
     t.minLevel <= q.level &&

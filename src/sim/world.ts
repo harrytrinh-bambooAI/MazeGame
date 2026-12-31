@@ -950,7 +950,7 @@ export class World {
   /** Thông số đòn đánh thường theo vũ khí (cận chiến hoặc tầm xa). */
   private swing(h: Hero) {
     const c = this.content.combat;
-    const sw = h.weapon === 'sword' || h.weapon === 'hammer' || h.weapon === 'dagger' || h.weapon === 'claw' ? c[h.weapon] : c.ranged[h.weapon];
+    const sw = h.weapon === 'sword' || h.weapon === 'hammer' || h.weapon === 'dagger' || h.weapon === 'claw' || h.weapon === 'cauldron' ? c[h.weapon] : c.ranged[h.weapon];
     // K-251231-587: tốc đánh theo nghề (kitAtkSpeed = 1 khi cờ classKit tắt).
     const k = (h.buffOn('atkSpeed', this.time) ? 1 + BUFFS.atkSpeed.amount : 1) * h.kitAtkSpeed;
     if (k === 1) return sw;
@@ -1441,7 +1441,7 @@ export class World {
   }
 
   private swordHit(h: Hero, first = true) {
-    const sw = this.content.combat[h.weapon === 'hammer' || h.weapon === 'dagger' || h.weapon === 'claw' ? h.weapon : 'sword'];
+    const sw = this.content.combat[h.weapon === 'hammer' || h.weapon === 'dagger' || h.weapon === 'claw' || h.weapon === 'cauldron' ? h.weapon : 'sword'];
     const atk = Math.round(h.atk * sw.damageMul * (h.basicMul === 1 ? 1 : h.basicMul)); // basicMul chỉ ≠ 1 khi cờ classKit (nội tại Hộ vệ +15%)
     const halfArc = Math.cos(((sw.arcDeg / 2) * Math.PI) / 180);
     for (const e of this.enemies) {

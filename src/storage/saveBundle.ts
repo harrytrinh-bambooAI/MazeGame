@@ -74,6 +74,11 @@ export const MIGRATIONS: Migration[] = [
     from: 3,
     migrate: (d) => d,
   },
+  {
+    // v4 → v5 (S97-12): thêm nghề Dược Sĩ `alchemist`; dữ liệu cũ không có nghề này nên bước rỗng (không đổi khoá nào).
+    from: 4,
+    migrate: (d) => d,
+  },
 ];
 
 export function migrateData(data: Record<string, unknown[]>, fromVersion: number, migrations = MIGRATIONS) {

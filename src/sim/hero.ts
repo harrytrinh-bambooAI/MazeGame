@@ -8,8 +8,8 @@ import type { Facing4 } from './types';
 import type { BuffId } from './buffs';
 
 export type HeroState = 'idle' | 'run' | 'attack' | 'cast' | 'hurt' | 'block' | 'down';
-export type HeroWeapon = 'sword' | 'hammer' | 'bow' | 'crossbow' | 'gun' | 'wand' | 'scepter' | 'beam_cannon' | 'dagger' | 'shuriken' | 'claw';
-export const RANGED_WEAPONS: readonly HeroWeapon[] = ['bow', 'crossbow', 'gun', 'wand', 'scepter', 'beam_cannon', 'shuriken'];
+export type HeroWeapon = 'sword' | 'hammer' | 'bow' | 'crossbow' | 'gun' | 'wand' | 'scepter' | 'beam_cannon' | 'dagger' | 'shuriken' | 'claw' | 'flask' | 'cauldron' | 'bubbler';
+export const RANGED_WEAPONS: readonly HeroWeapon[] = ['bow', 'crossbow', 'gun', 'wand', 'scepter', 'beam_cannon', 'shuriken', 'flask', 'bubbler'];
 
 export class Hero {
   pos: Vec;

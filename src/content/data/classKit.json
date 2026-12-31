@@ -169,6 +169,47 @@
      "name": "Gió"
     }
    ]
+  },
+  {
+   "id": "alchemist",
+   "baseStats": {
+    "hp": 80,
+    "mana": 100,
+    "atk": 14,
+    "def": 2
+   },
+   "growth": {
+    "hp": 8,
+    "mana": 8,
+    "atk": 3,
+    "def": 0.6
+   },
+   "baseSpeed": 200,
+   "manaRegen": 3,
+   "hpRegenPct": 0,
+   "cdr": 0.15,
+   "crit": {
+    "rate": [
+     0.05,
+     0.05
+    ],
+    "mul": [
+     1.5,
+     1.5
+    ]
+   },
+   "pierce": false,
+   "basicMul": 1,
+   "lines": [
+    {
+     "id": "doc",
+     "name": "Độc"
+    },
+    {
+     "id": "yduoc",
+     "name": "Y dược"
+    }
+   ]
   }
  ],
  "skills": [

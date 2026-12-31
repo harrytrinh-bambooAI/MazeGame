@@ -40,6 +40,7 @@ const CLASS_INFO: Record<ClassId, { blurb: string; ready: boolean; nameColor?: s
   ranger: { blurb: 'Bắn xa, cơ động, đặt bẫy.', ready: true, nameColor: '#349E63' },
   mage: { blurb: 'Phép diện rộng, nhiều mana.', ready: true, nameColor: '#9777EF' },
   assassin: { blurb: 'Lướt nhanh, ẩn trong bóng đêm.', ready: true },
+  alchemist: { blurb: 'Ném bình thuốc, độc quái, hỗ trợ bạn.', ready: true },
 };
 
 import { Splash } from './splash';

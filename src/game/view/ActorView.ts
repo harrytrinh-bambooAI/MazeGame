@@ -109,6 +109,10 @@ const HERO_CLIPS: Record<HeroWeapon, [string, string, string, string]> = {
   dagger: ['idle', 'run', 'attack_sword', 'block'],
   shuriken: ['idle_gun', 'run_gun', 'attack_gun', 'skill_gun'],
   claw: ['idle_hammer', 'run_hammer', 'attack_hammer', 'skill_hammer'],
+  // Dược Sĩ (S97-12, [TẠM] chờ atlas Dom): flask / bubbler → bộ gậy (như Pháp sư), cauldron → bộ búa.
+  flask: ['idle', 'run', 'attack_wand', 'skill_cast'],
+  cauldron: ['idle_hammer', 'run_hammer', 'attack_hammer', 'skill_hammer'],
+  bubbler: ['idle', 'run', 'attack_wand', 'skill_cast'],
 };
 
 export class HeroView extends BaseView {

@@ -9,7 +9,7 @@ const on = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as 
 const t4off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: false } });
 const off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: false } });
 type F = Record<string, true>;
-const LANE: Record<ClassId, string> = { guardian: 'khien_day_len', mage: 'set_nhay', ranger: 'dau_chong', assassin: 'khien_day_len' };
+const LANE: Record<ClassId, string> = { guardian: 'khien_day_len', mage: 'set_nhay', ranger: 'dau_chong', assassin: 'khien_day_len', alchemist: 'khien_day_len' };
 const flagsOf = (c: ClassId, tiers: number[]): F => ({
   ...Object.fromEntries(tiers.map((t) => [talentFlag(c, `${LANE[c]}.t${t}`), true as const])),
   ...Object.fromEntries([10, 20, 30, 40].map((l) => [storyFlag(`TL-${c}-${l}`), true as const])),
