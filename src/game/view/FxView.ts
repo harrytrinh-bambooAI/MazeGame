@@ -375,7 +375,7 @@ export class FxView {
       .setDepth(o.depth ?? (o.holdMs ? DEPTH.floorObjects + 2 : DEPTH.fx));
     s.play(key);
     // Giảm chuyển động: hình trúng Nỏ/Pháo và bong bóng nổ chỉ hiện khung 01 đứng yên ~150 ms.
-    if (this.reduceMotion() && (clip === 'crossbow_hit' || clip === 'cannon_hit' || clip === 'alc_bubble_pop')) {
+    if (this.reduceMotion() && (clip === 'crossbow_hit' || clip === 'cannon_hit' || clip === 'alc_bubble_pop' || clip === 'kit_mage_set_10_engine')) {
       s.anims.stop();
       s.setFrame(this.scene.anims.get(key).frames[1]!.frame);
       this.scene.time.delayedCall(150, () => s.destroy());

@@ -7,6 +7,7 @@ import type { App } from '@/app/App';
 import { mapCell, mapTier } from '@/domain/mapLayout';
 import { useKeyboardNav } from './hooks';
 import { Icon } from './icons';
+import { InfoColumn, QuestColumn } from './mapColumns';
 import './mapFull.css';
 
 /** Đọc ván mỗi 400 ms (AC-098M-3-9: khớp dữ liệu mới trong ≤ 1 s); chỉ vẽ lại khi có gì đổi. */
@@ -79,7 +80,9 @@ export function MapScreen({ app, onClose, bar, autoClose }: { app: App; onClose:
   return (
     <div class={`mf mf-${tier.id}${bar ? ' has-bar' : ''}`} ref={ref} role="dialog" aria-label="Bản đồ" data-testid="map-full" onClick={backdrop}>
       {bar}
-      <section class="mf-col mf-info" role="region" aria-label="Thông tin map" data-testid="map-info" />
+      <section class="mf-col mf-info" role="region" aria-label="Thông tin map" data-testid="map-info">
+        {live && <InfoColumn app={app} data={live.data} tier={tier.id} />}
+      </section>
       <div class="mf-center" onClick={backdrop}>{live && cell > 0 && <MapCanvas live={live} cell={cell} />}</div>
       <section class="mf-col mf-quests" role="region" aria-label="Nhiệm vụ" data-testid="map-quests">
         <div class="mf-head">
@@ -90,6 +93,7 @@ export function MapScreen({ app, onClose, bar, autoClose }: { app: App; onClose:
             </button>
           )}
         </div>
+        {live && <QuestColumn data={live.data} tier={tier.id} />}
       </section>
     </div>
   );
