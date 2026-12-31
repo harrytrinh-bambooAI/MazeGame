@@ -462,6 +462,30 @@ describe('C4 · boss làm mục tiêu và nguồn kích', () => {
     expect(hits).toEqual([true, undefined]);
   });
 
+  it('H6 · đòn cỗ máy lên boss nhân hệ số thử thách (trial.damageMul)', () => {
+    const { w, b } = mkBoss('forest', 10);
+    b.trial = { damageMul: () => 0.5 } as unknown as BossBase['trial'];
+    const hp = b.hp;
+    w.engines!.damage(w, b, 100, 0, FROM);
+    expect(hp - b.hp).toBe(50);
+  });
+
+  it('H6 · boss bất tử không là mục tiêu của cỗ máy', () => {
+    const { w, b } = mkBoss('forest', 10);
+    expect(w.engines!.query(w, b.pos.x, b.pos.y, 10)).toEqual([b]);
+    b.armorOn = true;
+    w.tick += 1; // lưới dựng lại theo nhịp
+    expect(w.engines!.query(w, b.pos.x, b.pos.y, 10)).toEqual([]);
+  });
+
+  it('H6 · dọn trạng thái quái rời ván không xoá thanh dư của boss (uid −1)', () => {
+    const { w, b } = mkBoss('forest', 10);
+    const cap = capB(b.maxHp);
+    w.engines!.damage(w, b, cap + 50, 0, FROM);
+    w.engines!.tick(w);
+    expect(w.engines!.armor!.barOf(-1)).toBe(50);
+  });
+
   it('3-2 / 3-7 · LAN: đòn lên quái nhảy sang boss, có sát thương engine > 0 và ≤ cap', () => {
     const { w, b } = mkBoss('forest', 10, 'medium', 1, [{ kind: 'spread', params: { jumps: 1, range: 3 } }]);
     const e = addEnemy(w, 800, b.pos.x + 60, b.pos.y);
