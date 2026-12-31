@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- K-251231-681: soát độc lập bộ ca kiểm Giáp Cỗ Máy + T4 (0.9.7) bản v1.02: đếm lại phủ đủ 89/89 yêu cầu, kết luận đạt có điều kiện, nêu 4 điểm cần sửa (khoá hồi vỡ giáp dạng lồng, so với 0.9.6 thật, biên chiêu T4 của Hộ vệ chưa có số, ca boss bất tử cần tách từng trạng thái).
 - K-251231-678: sửa bộ ca kiểm Giáp Cỗ Máy + T4 (0.9.7) lên v1.02 theo bản mô tả v1.02: boss bất tử hoặc có khiên thì không tích thanh dư và không vỡ giáp, tên khoá hồi vỡ giáp viết phẳng, thêm ca tinh anh tối đa 12 lần vỡ, biên chiêu T4 theo chiêu kho T3 cùng nghề, hai ca lệch bản chỉ ghi nhận; vẫn 100 ca, phủ 89/89, 34 ca còn [TẠM]; chưa chạy vì chưa có mã.
 - K-251231-680: soát độc lập bộ ca kiểm nghề Dược Sĩ 0.9.7 v1.02: số đếm 163/163 yêu cầu, 212 ca, 71 ca tạm và 30 ô chiêu đều khớp; kết luận đạt có điều kiện, cần sửa 3 điểm (ghi rõ ca chơi chung chỉ chạy sau khi phòng chơi chặn được máy bản cũ, và số liệu 2 chiêu phụ của cây theo kế hoạch kỹ thuật mới).
 - K-251231-677: sửa bộ ca kiểm nghề Dược Sĩ 0.9.7 lên v1.02 theo bản mô tả v1.02 và bảng số v1.02: 17 yêu cầu đổi (tầm nút tăng 5 % thay 50 %, số hai chiêu phụ của cây, độ xòe chùm bong bóng độc ≤ 3° và chùm buff 30°, sát thương tổng chiêu Vạc 9,0 / 7,4), 212 ca, phủ đủ 163/163 yêu cầu; chưa chạy vì chưa có mã.
