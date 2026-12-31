@@ -66,6 +66,21 @@ describe('💤 theo vùng ngủ gật', () => {
     }
   });
 
+  // K-251231-744 U3
+  it('quái đã chết trong vùng ngủ gật: không còn 💤, ảnh mạng không gửi hạn', () => {
+    const t = setup('kit_alchemist_doc_10_cauldron');
+    t.put(0);
+    t.sync();
+    t.e.hp = 0;
+    t.e.state = 'dead';
+    expect(t.e.alive).toBe(false);
+    expect(t.host.drowsyUntil(t.e)).toBe(0);
+    expect(t.sync()?.['su']).toBe(0); // gỡ một lần cho máy khách
+    expect(t.sync()?.['su']).toBeUndefined();
+    const full = wire(t.host.netFull());
+    expect('su' in (enemyRecs(full)[t.e.uid] ?? {})).toBe(false);
+  });
+
   it('boss trong vùng: ảnh boss không mang 💤', () => {
     const host = buildWorld({ ...SC, level: 'boss:forest' }, 3);
     const sk = skill('kit_alchemist_doc_10_cauldron');
