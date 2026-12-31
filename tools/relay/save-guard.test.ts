@@ -75,6 +75,8 @@ function device(writes: number) {
     local,
     calls,
     newer: 0,
+    frozen: false,
+    exported: 0,
     imported: 0,
     data: new Map<string, { save: object; updatedAt: number }>(),
     play(mark: string, level: number, charId = 'c1') {
@@ -87,7 +89,8 @@ function device(writes: number) {
     local,
     api,
     {
-      exportSave: async (charId) => structuredClone(d.data.get(charId) ?? null),
+      exportSave: async (charId) => ((d.exported += 1), structuredClone(d.data.get(charId) ?? null)),
+      frozen: () => d.frozen,
       importSave: async (s) => {
         const x = s as ReturnType<typeof save>;
         if ((x.saveVersion as number) > writes) throw new Error('File từ phiên bản game mới hơn');
@@ -198,5 +201,28 @@ describe('máy chủ giữ bản định dạng mới hơn app (S98-26)', () => 
     expect(b.calls).toEqual(['GET', 'GET login']);
     expect(b.mark()).toBe('may-a');
     expect(await a.store.sync('c1')).toBe('kicked');
+  });
+});
+
+describe('dữ liệu trên máy mới hơn app (K-251231-825): không gửi, không nhận', () => {
+  it('sync, push, cấp ID, nhập ID: không gọi máy chủ, không đọc / ghi bản lưu', async () => {
+    const a = device(SAVE_VERSION);
+    a.play('may-a', 10);
+    const other = (await a.store.ensure('c1', 'Kem'))!;
+    const b = device(SAVE_VERSION);
+    b.play('cu', 3);
+    b.play('chua-co-id', 1, 'c2');
+    const id = (await b.store.ensure('c1', 'Kem'))!;
+    b.frozen = true;
+    b.calls.length = 0;
+    b.exported = 0;
+    expect(await b.store.sync('c1')).toBe('newer');
+    expect(await b.store.push('c1')).toBe(false);
+    expect(await b.store.ensure('c2', 'Bo')).toBeNull();
+    expect(await b.store.ensure('c1', 'Kem')).toBe(id);
+    expect(await b.store.login(id)).toEqual({ ok: true, charId: 'c1' });
+    expect(await b.store.login(other)).toMatchObject({ ok: false, newer: true });
+    expect(b.calls).toEqual([]);
+    expect([b.exported, b.imported]).toEqual([0, 0]);
   });
 });
