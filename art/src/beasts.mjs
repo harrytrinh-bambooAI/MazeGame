@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Thú của Người Gọi Thú → atlas `beasts` (S99-04, K-251231-927, Dom). Chạy: node art/src/beasts.mjs && npm run assets
 // Cỡ: vẽ ĐÚNG cỡ thật (1 đơn vị = 1 px thế giới, 1 ô = 64) → mã chỉ cần setScale(1 / RES) như mọi nhân vật; neo chân (64,112).
-//   sói, chim ≤ 1 ô · sói con, sóc nhỏ hơn · gấu, hổ, cây lớn, thú cây ≤ 2 × 2 ô (AC-099-10-4). Hướng side nhìn PHẢI, trái = lật.
+//   sói, chim: khung cắt sát, kể cả bóng, ≤ 64 × 64 (K-260101-165) · sói con, sóc nhỏ hơn · gấu, hổ, cây lớn, thú cây ≤ 2 × 2 ô (AC-099-10-4). Hướng side nhìn PHẢI, trái = lật.
 // Clip (khoá `beasts.<clip>.<hướng>`):
 //   Thú chớp  wolf | cub | squirrel (thú nhỏ của Còi):  <thú>_run (lặp, 3 hướng) · <thú>_bite (3 hướng, `hit` ở khung 1)
 //   Vật thú   bird (side) | bear (down) | treant (down) | tiger (side) | lifetree (down):
@@ -350,9 +350,9 @@ const still = (draw, k, rx, top) => (clip, i) =>
     return back + g(`translate(${64 - 64 * K} ${GROUND - GROUND * K}) scale(${K})`, draw(s, clip, i)) + front;
   });
 
-const wolf = canine(WOLF, 0.52, 25), cub = canine(CUB, 0.36, 16);
+const wolf = canine(WOLF, 0.455, 22), cub = canine(CUB, 0.36, 16);
 const sq = (f, run, i) => wrap(0.4, 15, (s) => squirrel(s, f, run, i) + (run ? '' : snap(f, i, 0.9)), { sh: run ? [0.3, 0.24, 0.18, 0.18, 0.24, 0.3][i] : 0.28 });
-const birdF = (clip, i) => wrap(0.54, 13, (s) => bird(s, clip, i) + (clip === 'spawn' && i < 3 ? s.glow(66, 50, 60, A.ne, [0.9, 0.6, 0.3][i]) : ''), { sh: 0.22 });
+const birdF = (clip, i) => wrap(0.47, 12, (s) => g(`translate(0 12)`, bird(s, clip, i)) + (clip === 'spawn' && i < 3 ? s.glow(66, 60, 58, A.ne, [0.9, 0.6, 0.3][i]) : ''), { sh: 0.22 });
 const bearF = still(bear, 0.9, 38, 98), treantF = still(treant, 0.84, 36, 92), tigerF = still(tiger, 0.86, 42, 86), treeF = still(lifetree, 0.95, 44, 108);
 
 const ALL3 = ['down', 'side', 'up'];
