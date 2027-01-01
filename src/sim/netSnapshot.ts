@@ -637,6 +637,8 @@ function setPos(o: { pos: Vec; prev: Vec }, x: number, y: number) {
  */
 export class NetMirror {
   private baseE = new Map<number, Rec>();
+  /** Máu tối đa tự dựng của quái sinh giữa màn (không có trong nền). */
+  private spawnedMax = new Map<number, number>();
   private baseM = new Map<string, Record<string, unknown>>();
   private baseB: Record<string, unknown> = {};
   private cache = new WeakMap<NetFrame, { e: Record<string, Rec>; m: Record<string, Record<string, unknown>>; br: Record<string, unknown> }>();
@@ -760,6 +762,7 @@ export class NetMirror {
         if (!def || typeof c[0] !== 'string') continue;
         e = new Enemy(uid, c[0], def, num(c[2], w.level.level), { x: num(ra['x']), y: num(ra['y']) }, num(c[3]) === 1);
         e.applyParty(w.scale, w.creep); // như host: máu tối đa (thanh máu) và hồi chiêu theo số người
+        this.spawnedMax.set(uid, e.maxHp);
         w.enemies.push(e);
         have.set(uid, e);
       }
@@ -774,7 +777,9 @@ export class NetMirror {
       // K-251231-976: máu tối đa theo chủ phòng (`eh`, K-909) — số máy này tự dựng thiếu kit nên thanh máu lệch. Chủ phòng cũ không gửi: giữ số tự dựng.
       // Chủ phòng chưa gửi `hp` = quái còn nguyên từ lúc dựng màn → đầy máu theo số của chủ phòng, không phải số tự dựng.
       const mh = a.eh[uid];
-      if (mh !== undefined) e.maxHp = mh;
+      // K-260101-01 (B4): khung không có (chủ phòng mới là máy 0.9.6) → về số lúc dựng màn, đừng giữ số của chủ cũ.
+      const built = this.baseE.get(uid)?.['hp'] ?? this.spawnedMax.get(uid);
+      e.maxHp = mh ?? num(built, e.maxHp);
       e.hp = mh !== undefined && a.e[uidS]?.['hp'] === undefined ? mh : num(ra['hp'], e.hp);
       e.state = ENEMY_STATES[num(ra['s'])] ?? e.state;
       const f = num(ra['f']);

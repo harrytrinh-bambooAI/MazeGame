@@ -432,10 +432,12 @@ export class MazeScene extends Phaser.Scene {
       app.bus.on('quitToTitle', () => this.endLog('quit')),
       app.bus.on('levelLeave', () => this.endLog('leave')),
     );
+    const builtCls = char.classId;
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.endLog('leave');
       const ch = app.character;
-      const laneId = this.engHits > 0 && ch ? talentLaneOf(app.content, ch.classId, ch.flags) : undefined;
+      // K-260101-01 (A1): đổi nghề thì cảnh cũ đóng SAU khi nghề đã đổi → số đếm của nghề cũ, bỏ.
+      const laneId = this.engHits > 0 && ch?.classId === builtCls ? talentLaneOf(app.content, ch.classId, ch.flags) : undefined;
       if (laneId) void app.cmd('talent.mastery', { counts: { [laneId]: this.engHits } });
       for (const u of this.unsubs) u();
       this.unsubs = [];

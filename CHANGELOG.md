@@ -7,6 +7,9 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ (chuẩn bị bản 1.0.0): dây chuyền hình xuất được cặp "bé + nghề khác" ra ảnh WebP không mất nét và ghi sổ riêng, nên bé đang chơi không phải tải thêm tờ hình nào; chưa kèm tờ hình cặp (K-260101-79, HP-1).
 - Thêm bài kiểm giữ lỗi cũ không quay lại: ở mê cung lớn nhất (Lâu Đài, 2 và 3 bé), bạn chơi cùng không còn bị đứng hình vì ảnh màn chơi quá lớn.
 - Khung giới thiệu chiêu: tên hệ Ám, Độc, Y dược, Sinh Vật có màu riêng (hết chữ trắng), nhánh hệ Ám trong vòng Trấn Phái hiện đường nối tím; Dây Siết vẫn quấn dây khi bé khác tung chiêu chen ngang (K-260101-27).
+- Chơi chung: bỏ phần dữ liệu thừa chủ phòng gửi cho quái đã hạ (người chơi không thấy khác, bạn cùng phòng nhận ít dữ liệu hơn).
+- Chơi chung: chủ phòng mới là máy bản cũ thì thanh máu quái không còn hiện như đã mất máu (K-260101-01).
+- Đổi nghề (chưa mở cho bé): đòn tung bằng nghề cũ không thành ⭐ của nghề mới; khoá cả khi sảnh đang đếm hoặc đang đổi đồ; vào ván chung lúc đang đổi thì không bị đá về Làng; phòng hiện đúng tên bé đang chơi (K-260101-01).
 - Nội bộ: thêm bài kiểm «đăng nhập ID mà máy chủ giữ bản mới hơn game» không ghi gì, bé đang có vẫn chơi (K-260101-22).
 - Nội bộ: thêm bài kiểm tự động cho Đổi nghề (bản lưu thật của bản cũ nâng lên không mất gì) và phần còn thiếu của Người Gọi Thú (K-260101-22).
 - Người Gọi Thú dùng hình của riêng mình: quái bị Dây Siết trói thì có dây quấn, Roi Dây Leo đánh trúng có tia lá, Đường đua hiện dấu nghề riêng, giảm chuyển động vẫn thấy rõ Hoa hồi máu (kèm bài chụp kiểm hai khổ).
