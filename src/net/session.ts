@@ -281,6 +281,13 @@ export class LanSession {
           this.conn.send({ t: 'pause', on: this.myPaused });
           this.dispatch({ type: 'server', msg: { t: 'pause', seat: m.seat, on: this.myPaused } });
         }
+        // K-101 N-4: phòng khoá chỉ chuyển tin phát chung tới nhóm đang chơi → nối lại giữa ván phải chào riêng bé đang chờ ⏳ (vào lúc mình mất sóng).
+        if (m.t === 'joined' && m.locked && m.party)
+          for (const x of m.members)
+            if (x.seat !== m.seat && !x.away && !m.party.includes(x.seat)) {
+              this.sendApp(this.helloMsg(), x.seat);
+              if (this.myStory !== null) this.sendApp({ k: 'sp', n: this.myStory }, x.seat);
+            }
         // Nối lại giữa ván: xin host gửi lại trạng thái đầy đủ.
         if (m.t === 'joined' && m.locked && m.host !== m.seat) this.sendApp({ k: 'need' }, m.host);
       } else if (m.t === 'join' || (m.t === 'away' && !m.on && m.seat !== r.me)) {

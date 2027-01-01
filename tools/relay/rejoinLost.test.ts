@@ -99,3 +99,17 @@ describe('N-3: số lần thay sau khi đổi chủ (phòng từ 4 bé)', () => 
     expect(r.check()).toEqual([]);
   }, T);
 });
+
+describe('N-4: vào phòng lúc một bạn đang mất sóng', () => {
+  it('bạn nối lại thì bé đang chờ biết tên, tóm tắt và cốt truyện của bạn', async () => {
+    const r = await rig(3, 3); const [A, B, C] = r.all as [M, M, M];
+    C.s.announceStory(2); await r.flush();
+    await r.leave(A); await r.tick(30);
+    await down(r, C); await r.ms(2000); const D = await r.join(4, r.code); up(C); await r.ms(8000); await r.tick(20);
+    const of = D.s.room.members.find((m: any) => m.seat === C.s.room.me);
+    expect([of?.hero?.n, !!of?.sum, D.s.room.story[C.s.room.me]]).toEqual(['B2', true, 2]);
+    expect(await r.invite(D)).toBe(true); await settle(r);
+    await r.leave(B); await settle(r);
+    expect(r.check()).toEqual([]);
+  }, T);
+});
