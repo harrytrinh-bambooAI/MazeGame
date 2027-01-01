@@ -155,7 +155,8 @@ export const StartInfo = z.object({
   level: z.string().min(1).max(240),
   lv: z.number().int().min(1).max(999),
   seed: z.string().min(1).max(64),
-  seats: z.array(SeatBase).min(2).max(ROOM_MAX_P6),
+  /** 1 chỗ: chủ phòng chơi ván một mình trong lúc giữ chỗ cho bạn đang vắng (K-260101-147). */
+  seats: z.array(SeatBase).min(1).max(ROOM_MAX_P6),
 });
 export type StartInfo = z.infer<typeof StartInfo>;
 
@@ -191,7 +192,7 @@ export const AppMsg = z.discriminatedUnion('k', [
   /** `f` (v5): cờ tính năng của máy này (vd 'mid' = nhận chỗ giữa ván). Vắng = máy cũ (v4). */
   z.object({ k: z.literal('hello'), hero: HeroProfile, sum: SeatSummary.optional(), f: z.array(z.string().min(1).max(8)).max(8).optional(), /** Cờ thứ hai (0.9.8): máy cũ bỏ khoá lạ này; máy mới gộp vào cờ của thành viên. KHÔNG nới `f`: máy cũ sẽ bỏ cả tin. */ x: z.array(z.string().min(1).max(8)).max(16).optional() }),
   z.object({ k: z.literal('ready'), on: z.boolean() }),
-  z.object({ k: z.literal('start'), party: z.array(Seat).min(2).max(ROOM_MAX_P6), g: StartInfo.optional(), /** v4: id vùng của ván (bé ngoài nhóm vẽ ⏳ + bản đồ của đội). */ r: z.string().min(1).max(24).optional(), /** TECH-101 S1: số ghế lúc chủ phòng dựng màn, gửi riêng cho bé vào sau / nối lại, CHỈ ở phòng trần > 3. Máy cũ bỏ qua. */ bn: z.number().int().min(1).max(ROOM_MAX_P6).optional(), /** G2: chỗ (trong `party`) của bé đã rời hẳn, chỉ khi ván đã thay chỗ. */ gone: z.array(z.number().int().min(0).max(ROOM_MAX_P6 - 1)).max(ROOM_MAX_P6).optional() }),
+  z.object({ k: z.literal('start'), party: z.array(Seat).min(1).max(ROOM_MAX_P6), g: StartInfo.optional(), /** v4: id vùng của ván (bé ngoài nhóm vẽ ⏳ + bản đồ của đội). */ r: z.string().min(1).max(24).optional(), /** TECH-101 S1: số ghế lúc chủ phòng dựng màn, gửi riêng cho bé vào sau / nối lại, CHỈ ở phòng trần > 3. Máy cũ bỏ qua. */ bn: z.number().int().min(1).max(ROOM_MAX_P6).optional(), /** G2: chỗ (trong `party`) của bé đã rời hẳn, chỉ khi ván đã thay chỗ. */ gone: z.array(z.number().int().min(0).max(ROOM_MAX_P6 - 1)).max(ROOM_MAX_P6).optional() }).refine((d) => d.party.length >= 2 || d.g?.seats.length === 1), // 1 chỗ: chỉ ván giữ chỗ cho bạn vắng (K-147)
   /** Bạn vừa nối lại giữa ván: xin host gửi lại toàn bộ trạng thái (Phase 1). */
   z.object({ k: z.literal('need') }),
   /** Mọi máy → tất cả: ping (RTT tới relay, ms) của máy gửi, ~3 s/lần. Máy cũ bỏ qua; máy không gửi → hiện "?" (NET-PING-01). */

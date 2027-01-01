@@ -365,7 +365,8 @@ export class LanSession {
     const before = this.room.party;
     this.room = reduceRoom(this.room, ev);
     const { phase, waiting, party, members, code, startInfo: g, lateAt } = this.room;
-    if (before.length && !party.length) this.lastGroup = new Set(before);
+    // K-147: ván một ghế (giữ chỗ cho bạn vắng) không làm bạn đó thôi là bé của đội.
+    if (before.length && !party.length) this.lastGroup = new Set(before.length > 1 ? before : [...before, ...this.lastGroup]);
     // Số ghế đổi người thì không còn là bé của ván trước.
     if (ev.type === 'server' && (ev.msg.t === 'join' || ev.msg.t === 'leave')) this.lastGroup.delete(ev.msg.seat);
     if (ev.type === 'leave' || ev.type === 'connecting') {
@@ -689,7 +690,7 @@ export class LanSession {
   }
   /** Host: khóa phòng + báo cả phòng bắt đầu (kèm thông tin ván nếu có). */
   start(info?: StartInfo): boolean {
-    const party = hostGroup(this.room, !!this.starter);
+    const party = hostGroup(this.room, !!this.starter, info?.seats.length === 1); // 1 chỗ: giữ phòng cho bạn vắng (K-147)
     if (!party) return false;
     const r = regionOf(this.room, this.room.me) ?? undefined;
     const made = info ?? (r && this.starter ? this.starter(party, r) : undefined);
