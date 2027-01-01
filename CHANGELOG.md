@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Nội bộ (bản 1.0.1, đội 4–6): «Đi tiếp» ở phòng đông hơn số bé được vào ván thì mỗi bé vẫn đúng nhân vật của mình; một chỗ định màu, số ghế cho cả ván (K-260101-157).
 - Sát Thủ (còn khoá): Phi Tiêu đánh nhẹ hơn một chút để Pháp Sư vẫn là nghề có đòn mạnh nhất.
 - Chơi chung: chủ phòng đang mất sóng hay đang đổi chủ mà bạn bấm uống bình thì bình còn nguyên (trước đây mất bình mà không được hồi).
 - Đổi đồ: tắt game hay mất mạng đúng lúc đang đổi thì đồ và vàng không còn bị giữ mãi (áp dụng khi chủ phòng dùng bản mới).
