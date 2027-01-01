@@ -111,6 +111,12 @@ export async function collectTexts() {
     ['Mất mạng, đã huỷ.', 'trade'],
   ]) add(t, src);
   for (const r of json('src/content/data/regions.json')) add(`Ra lối thoát để mở cổng ${r.name}!`, `exitGuide:${r.id}`);
+  // 6. Màn chọn trò, chọn vùng (US-102): câu của trò; tên vùng rồi câu của vùng (đọc thành hai câu, = regionLines trong src/ui/modeHow.tsx)
+  for (const m of json('src/content/data/modes.json')) add(m.line, `mode:${m.id}`);
+  for (const r of json('src/content/data/regions.json')) {
+    add(r.name, `modeRegion:${r.id}`);
+    add(r.modeLine ?? r.blurb, `modeRegion:${r.id}`);
+  }
   return out;
 }
 
