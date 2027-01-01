@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Sửa (chơi chung): đội trưởng thấy lại nút ➕ để mời bé mới (hoặc bé quay lại) nhận số chỗ của bạn đã rời, khi đội còn chỗ (K-251231-909).
+- Nội bộ: bài kiểm nút mời đi đúng lớp mã (không đổi gì trong game) (K-251231-909).
 - Sửa (chơi chung): máy vừa mất sóng rồi nối lại vẫn nhớ đúng bạn nào đã rời, kể cả khi đã sang ván mới (K-251231-875).
 - Sửa (chơi chung): ở phòng chờ, bé mới vào không còn bị ghi nhầm «Đang trong ván» (K-251231-875).
 - Sửa (chơi chung): bé được mời sau không thấy nhân vật đứng yên mang tên bé đang chờ (K-251231-875).
