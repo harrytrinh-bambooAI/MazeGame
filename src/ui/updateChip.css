@@ -32,3 +32,5 @@
 .upd-status { min-width: 1.5em; text-align: center; }
 /* K-952: Balo trong ván chỉ có nút ở góc trái trên khi «không được lưu» → hàng đầu chừa chỗ như Căn cứ (K-105), không đè tên. */
 body:has(.upd-chip) .overlay.base.in-maze .base-head { padding-left: calc(max(8px, var(--sa-l, 0px)) + 58px); }
+/* K-952: sảnh chơi chung có nút ⬅ Rời ở đúng góc đó → chừa chỗ, chạm Rời không bao giờ bị hỏi tải lại. */
+body:has(.upd-chip) .lobby .lb-top { padding-left: 56px; }
