@@ -12,6 +12,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Chơi chung: chủ phòng lỡ tải lại trang hay đóng tab giữa ván thì sau chừng 15 giây bạn trong đội làm chủ và chơi tiếp; chủ cũ bấm «Về đội» vào lại đúng ván, không còn kẹt ở sảnh trống (K-260101-14).
 - Chơi chung: hai bé cùng tải lại trang giữa ván không còn làm quyền chủ phòng nhảy qua lại và bạn thứ ba đứng hình: chủ dừng ở bé còn đang chơi; cả đội cùng tải lại thì đội nghỉ, không treo. Bé tải lại còn dùng app cũ thì cần cập nhật (K-260101-39).
 - Chơi chung: đúng lúc một máy xin lại hình, các máy trong đội không còn lỡ tin «hết ẩn thân, hết bóng, hết buff», quái cũng không còn giữ hiệu ứng độc hay chậm đã hết trên máy đó (K-260101-39).
+- Nội bộ: thêm bài thử ba máy trên trình duyệt cho việc cùng tải lại trang (K-260101-39).
 - Tài khoản: nhiều máy gửi cùng một lúc cũng không làm kho lưu của máy chủ vượt giới hạn hay cấp quá số mã mỗi giờ; đăng ký không thành thì không mất suất (K-260101-03).
 - Bổ sung bài kiểm tự động cho Người Gọi Thú (chiêu, thú, vũ khí, bộ đồ, cây kỹ năng) và chặn máy bản cũ ghi đè bản lưu mới trên máy chủ tài khoản.
 - Chơi cùng: tải lại trang rồi về đội vẫn đúng mê cung khi có bé vào giữa ván, và khi đó Thẻ Đội cuối ván lấy số của chủ phòng nên các máy giống nhau. Ván không có bé vào giữa thì máy vừa tải lại vẫn đếm thiếu số trên Thẻ Đội (chỉ tính từ lúc vào lại).
