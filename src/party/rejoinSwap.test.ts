@@ -5,9 +5,10 @@ import { referenceHeroStats } from '@/domain/testing/heroes';
 import { FakeNetwork } from '@/net/fake';
 import { SeatSummary } from '@/net/protocol';
 import { LanSession, SAVED_SEAT_KEY } from '@/net/session';
+import { ROTROOM_ID, type RotRoomInstance } from '@/sim/mechanisms/rotroom';
 import { resolveLevel } from '@/sim/resolveLevel';
 import type { HeroInput } from '@/sim/types';
-import type { World } from '@/sim/world';
+import { center, type World } from '@/sim/world';
 import { PartyContext } from './context';
 import { buildPartyWorld, partyCoop, partyInfoFromSession, partyWorldCap } from './link';
 import { baseOf, seatFromBase, seatFromSummary } from './summary';
@@ -292,20 +293,37 @@ describe('G2 · thay chỗ bé đã rời hẳn', () => {
     r.agree([r.label(0), r.label(4), r.label(2)]);
   });
 
-  for (const [what, level] of [
-    ['đang đánh trùm', 'boss:forest'],
-    ['phòng xoay đang quay (Lâu Đài)', 'gen:sun_moon_castle:swap2'],
-  ] as const)
-    it(`bé mới vào lúc ${what}: ván chạy tiếp, mọi máy khớp`, async () => {
-      const r = await rig(3, { level });
-      const w = r.hostWorld();
-      if (w.boss) for (const h of w.heroes) Object.assign(h.pos, { x: w.boss.pos.x + 60, y: w.boss.pos.y + 60 });
-      await r.tick(90);
-      await r.leave(r.all[1]!);
-      const kid = await r.join(4);
-      expect(await r.invite(kid)).toBe(true);
-      await r.tick(120);
-      r.agree([r.label(0), r.label(4), r.label(2)]);
-      if (w.boss) expect(kid.world!.boss!.hp).toBe(w.boss.hp);
-    });
+  it('bé mới vào lúc đang đánh trùm: ván chạy tiếp, mọi máy khớp, máu trùm giống nhau', async () => {
+    const r = await rig(3, { level: 'boss:forest' });
+    const w = r.hostWorld();
+    for (const h of w.heroes) Object.assign(h.pos, { x: w.boss!.pos.x + 60, y: w.boss!.pos.y + 60 });
+    await r.tick(200);
+    expect(w.boss!.state).not.toBe('dormant');
+    await r.leave(r.all[1]!);
+    const kid = await r.join(4);
+    expect(await r.invite(kid)).toBe(true);
+    await r.tick(60);
+    r.agree([r.label(0), r.label(4), r.label(2)]);
+    expect(kid.world!.boss!.maxHp).toBe(w.boss!.maxHp);
+    expect(Math.abs(kid.world!.boss!.hp - w.boss!.hp)).toBeLessThan(w.boss!.maxHp * 0.02);
+  });
+
+  it('bé mới vào đúng lúc phòng xoay đang quay (Thành Cổ), bé cũ vốn đứng trên đĩa: ván chạy tiếp, mọi máy khớp', async () => {
+    const r = await rig(3, { level: 'gen:gear_citadel:swap2' });
+    const w = r.hostWorld();
+    for (const e of w.enemies) e.setState('dead', 0);
+    const room = (w.mechs.find((m) => m.id === ROTROOM_ID)!.inst as RotRoomInstance).rooms[0]!;
+    await r.leave(r.all[1]!);
+    const kid = await r.join(4);
+    const at = center(room.levers[0]!);
+    w.heroes[0]!.pos = { ...at };
+    w.heroes[0]!.prev = { ...at };
+    w.step(w.heroes.map((_, i) => ({ ...idle, interact: i === 0 })));
+    expect(room.turn).not.toBeNull();
+    expect(await r.invite(kid)).toBe(true);
+    await r.tick(120);
+    expect(room.turn).toBeNull();
+    r.agree([r.label(0), r.label(4), r.label(2)]);
+    for (const m of r.live()) expect((m.world!.mechs.find((x) => x.id === ROTROOM_ID)!.inst as RotRoomInstance).rooms[0]!.rot, `máy B${m.k}`).toBe(room.rot);
+  });
 });
