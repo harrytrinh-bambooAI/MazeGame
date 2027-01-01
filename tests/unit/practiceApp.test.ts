@@ -95,6 +95,7 @@ describe('App · Phòng Thử', () => {
 
   it('nghề chưa mở không thử được; nghề của chính bé thì được dù cờ nghề tắt', async () => {
     const t = await setup('live');
+    HERO_GATE.locked.add('assassin'); // cờ một nghề tắt
     expect(await t.app.enterPractice({ classId: 'assassin' })).toBe(false);
     expect(t.service.inTrial).toBe(false);
     expect(await t.app.enterPractice()).toBe(true);
