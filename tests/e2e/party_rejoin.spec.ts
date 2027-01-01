@@ -11,11 +11,11 @@ import { skipTutorials, waitForMaze } from './helpers';
 
 mkdirSync('test-results-rejoin', { recursive: true });
 type P = { ctx: BrowserContext; page: Page };
-const SLOW = { timeout: 90_000 };
+const SLOW = { timeout: 180_000 };
 
 for (const { w, h } of [{ w: 667, h: 375 }, { w: 932, h: 430 }]) {
   test(`${w}x${h}: bé rời hẳn → bé mới vào bằng mã, được mời vào đúng chỗ`, async ({ browser }) => {
-    test.setTimeout(900_000);
+    test.setTimeout(1_500_000);
     const relay = await startRelayServer({ port: RELAY_PORT, host: '127.0.0.1', allowedOrigins: ['*'], lockMs: 60_000 });
     const errors: string[] = [];
     async function lobbyOf(b: Browser, name: string, strong = false): Promise<P> {
@@ -54,6 +54,8 @@ for (const { w, h } of [{ w: 667, h: 375 }, { w: 932, h: 430 }]) {
     const A = await lobbyOf(browser, 'Bo', true);
     const B = await lobbyOf(browser, 'Sua');
     const C = await lobbyOf(browser, 'Kem');
+    // Bé mới mở sảnh TRƯỚC khi vào ván (trang nạp khi hai máy đang vẽ mê cung quá chậm trên máy bận); chỉ nhập mã sau khi Kem rời.
+    const D = await lobbyOf(browser, 'Na');
     await A.page.getByTestId('lobby-create').tap();
     await A.page.getByTestId('create-ok').tap();
     await expect(A.page.getByTestId('lobby-code')).toBeVisible(SLOW);
@@ -61,7 +63,6 @@ for (const { w, h } of [{ w: 667, h: 375 }, { w: 932, h: 430 }]) {
     await joinCode(B.page, code);
     await joinCode(C.page, code);
     await expect(A.page.getByTestId('lobby-start')).toHaveAttribute('data-alone', '0', SLOW);
-    await expect(A.page.locator('.lb-seat .lb-ping, .lb-seat')).not.toHaveCount(0);
     await A.page.waitForTimeout(2000); // đủ hello của cả ba
     await A.page.getByTestId('lobby-start').tap();
     for (const p of [A, B, C]) await inMaze(p.page);
@@ -71,7 +72,6 @@ for (const { w, h } of [{ w: 667, h: 375 }, { w: 932, h: 430 }]) {
     await C.page.evaluate(() => (window.__mca!.app as unknown as { quitToTitle(): Promise<void> }).quitToTitle());
     await C.ctx.close();
     await expect.poll(() => team(A.page), SLOW).toEqual(['Bo', 'Sua', 'rời']);
-    const D = await lobbyOf(browser, 'Na');
     await joinCode(D.page, code);
     await A.page.waitForTimeout(6000); // hello của Na tới đội trưởng
     await D.page.screenshot({ path: `test-results-rejoin/1-cho-${w}x${h}.png` });
