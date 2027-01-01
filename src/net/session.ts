@@ -2,7 +2,7 @@
 import { LanConnection, type ConnState, type WebSocketCtor } from './connection';
 import { z } from 'zod';
 import { Code, CLS2_FLAG, CLS3_FLAG, CLS4_FLAG, COOP_FLAG, ENG_FLAG, G6_FLAG, LAN_PATH, MAX_MEMBERS, P6_FLAG, PROTOCOL_VERSION_P6, RSEAT_FLAG, ROOM_MAX_P6, SOC_FLAG, parseAppMsg, Seat, type AppMsg, type ClientMsg, type RoomPick, type SeatBase, type SeatSummary, type StartInfo } from './protocol';
-import { canStart, hostGroup, initialRoom, joinCount, planCount, reduceRoom, regionOf, seatSlot, type RoomEvent, type RoomView, soloMatch, vacate } from './room';
+import { canStart, hostGroup, initialRoom, joinCount, planCount, reduceRoom, regionOf, seatSlot, type ModeRules, type RoomEvent, type RoomView, soloMatch, vacate } from './room';
 import type { HeroProfile } from './protocol';
 
 /** Nơi nhớ chỗ ngồi để "↩ Về đội" (localStorage; rỗng/lỗi thì bỏ qua). */
@@ -67,6 +67,8 @@ export interface SessionOptions {
   coop?: boolean;
   /** US-102: mã khả năng của chế độ mới đang mở (`peerCodes`), gửi trong `hello.x`. Rỗng / vắng = tin không đổi. */
   modes?: readonly string[];
+  /** US-102: số bé tối thiểu / tối đa theo trò. */
+  rules?: ModeRules;
   /** Cờ `cls2` (0.9.6, S96-07, mặc định TẮT): bật thì báo cờ `cls2` trong `hello.f`. Tắt = y như 0.9.5. */
   cls2?: boolean;
   /** Cờ `cls4` (0.9.8, KT-1, mặc định TẮT): bật thì báo cờ `cls4` trong `hello.x`. Tắt = tin `hello` không có khoá `x`. */
@@ -183,7 +185,15 @@ export class LanSession {
   readonly cls2: boolean;
   readonly cls4: boolean;
   readonly cls3: boolean;
-  room: RoomView = initialRoom();
+  private view: RoomView = initialRoom();
+  /** Phòng máy này đang thấy; luôn kèm luật số bé theo trò (`opts.rules`). */
+  get room(): RoomView {
+    return this.view;
+  }
+  set room(v: RoomView) {
+    this.view = this.rules && !v.rules ? { ...v, rules: this.rules } : v;
+  }
+  private rules: ModeRules | undefined;
   readonly conn: LanConnection;
   private listeners = new Set<() => void>();
   /** K-879: ghế trong nhóm của ván mà bé đã rời hẳn. `room.party` còn giữ số đó, relay có thể cấp lại cho bé mới. Hết ván thì quên. */
@@ -284,6 +294,7 @@ export class LanSession {
     this.party6 = opts.party6 === true || this.cap > MAX_MEMBERS;
     this.coop = opts.coop === true;
     this.modes = opts.modes ?? [];
+    this.rules = opts.rules;
     this.cls2 = opts.cls2 === true;
     this.cls4 = opts.cls4 === true;
     this.cls3 = opts.cls3 === true;

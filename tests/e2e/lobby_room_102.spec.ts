@@ -1,7 +1,7 @@
 // US-102 / K-260101-84 M4..M8: sảnh chọn trò trong phòng, nhiều máy qua relay LAN cục bộ.
 // Chạy: PW_PORT=5376 npx playwright test --project=chromium --workers=1 --trace=off tests/e2e/lobby_room_102.spec.ts  (ảnh: SHOTS=<thư mục>)
 import { expect, test, type Page } from '@playwright/test';
-import { BIG, closeAll, backToRoom, create, fakeMode, fits, heard, join, pick, player, relay, shot, spy, startRelay, stopRelay, win } from './lobby102';
+import { BIG, closeAll, create, fits, heard, join, pick, player, relay, shot, spy, startRelay, stopRelay } from './lobby102';
 
 test.beforeAll(startRelay);
 test.afterEach(closeAll);
@@ -161,6 +161,7 @@ test('M5 · 2-6 · 2-7 · 2-8: chọn vùng không xê dịch, màn phòng khôn
   expect([...A.errors, ...B.errors]).toEqual([]);
 });
 
+const TURN = 'Trò này mỗi lượt 3 bạn. Con chờ tới lượt nhé.';
 
 test('M6 · 4-3 · 5-3: khách vào lúc đang có ván thấy ⏳ + thẻ trò; khách tải lại rồi về đội vẫn thấy thẻ', async ({ browser }) => {
   test.setTimeout(600_000);
@@ -189,4 +190,57 @@ test('M6 · 4-3 · 5-3: khách vào lúc đang có ván thấy ⏳ + thẻ trò;
   await expect(C.page.getByTestId('mode-zoom')).toBeVisible();
   await C.page.getByTestId('mode-zoom-ok').tap();
   expect([...A.errors, ...C.errors]).toEqual([]);
+});
+
+test('M7 · 4-5: 4 bé chọn 🔦 (tối đa 3): thẻ vẫn chọn được, ván 3 bé, bé ở lại thấy ⏳ và nghe M10', async ({ browser }) => {
+  test.setTimeout(600_000);
+  const q = '&coop&party=6';
+  const A = await player(browser, 'Bơ', { query: q });
+  const code = await create(A.page);
+  // Hai bé giả (LanSession thật, không vẽ) trong trang đội trưởng, rồi một máy thật vào sau cùng.
+  await A.page.evaluate(
+    async ({ port, code }) => {
+      const path = '/src/net/session.ts';
+      const { LanSession } = (await import(/* @vite-ignore */ path)) as typeof import('../../src/net/session');
+      const w = window as unknown as { __bots: unknown[] };
+      const sum = window.__mca!.app.openLobby!.summary!;
+      w.__bots = [];
+      for (const n of ['Mít', 'Dâu']) {
+        const mem = new Map<string, string>();
+        const bot = new LanSession({ url: `ws://127.0.0.1:${port}/lan`, kind: 'lan', WebSocketCtor: WebSocket as never, hero: { cls: 'ranger', g: 'f', lv: 1, n }, storage: { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), removeItem: (k: string) => void mem.delete(k) } as never, coop: true, party6: true, cap: 6 });
+        bot.join(code);
+        for (let i = 0; i < 300 && bot.room.me < 0; i++) await new Promise((r) => setTimeout(r, 100));
+        bot.setHero(bot.hero, sum);
+        w.__bots.push(bot);
+      }
+    },
+    { port: relay.port, code },
+  );
+  const B = await player(browser, 'Sữa', { query: q });
+  await spy(B.page);
+  await join(B.page, code);
+  await expect(A.page.locator('[data-testid^="member-status-"]')).toHaveCount(4, { timeout: 30_000 });
+  await A.page.getByTestId('lobby-pick').tap();
+  const coop = A.page.getByTestId('mode-card-coop');
+  await expect(coop.locator('.mp-n')).toHaveClass(/over/);
+  await expect(coop.locator('.mp-n')).toContainText('⏳');
+  await expect(A.page.getByTestId('mode-card-free').locator('.mp-n')).not.toHaveClass(/over/);
+  await coop.tap();
+  await shot(A.page, 'm7_qua-so-be');
+  await fits(A.page, 'quá số bé');
+  await A.page.getByTestId('mode-ok').tap();
+  await expect(A.page.getByTestId('lobby-pick')).toHaveAttribute('data-mode', 'coop');
+  await expect(B.page.getByTestId('lobby-follow')).toHaveAttribute('data-pick', 'coop', { timeout: 10_000 });
+  await A.page.getByTestId('lobby-start').tap();
+  await A.page.waitForFunction(() => window.__mca?.party()?.heroes.length === 3, undefined, { timeout: 120_000 });
+  const chip = B.page.getByTestId('wait-village');
+  await expect(chip).toBeVisible({ timeout: 90_000 });
+  await expect.poll(async () => (await heard(B.page)).filter((t) => t === TURN).length, { timeout: 30_000 }).toBe(1);
+  await shot(B.page, 'm7_be-cho');
+  await B.page.addStyleTag({ content: '[data-testid=debug-chip] { display: none }' }); // thanh DEBUG chỉ có ở bản thử, đè đúng chỗ chip
+  const box = (await chip.boundingBox())!;
+  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+  await chip.click(); // bấm thật: chip phải nhận được chạm
+  expect((await heard(B.page)).filter((t) => t === TURN).length).toBe(2);
+  expect([...A.errors, ...B.errors]).toEqual([]);
 });

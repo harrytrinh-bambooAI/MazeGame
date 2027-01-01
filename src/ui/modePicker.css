@@ -72,3 +72,5 @@
   .mp-zoom .mp-step { width: min(300px, 27vw, 55vh); }
   .mp-big .mp-step { width: min(100%, 58vh); }
 }
+/* Phòng đông hơn số bé tối đa của trò. */
+.mp-n.over { background: var(--orange); color: #1d1030; }

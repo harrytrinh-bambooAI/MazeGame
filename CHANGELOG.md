@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chọn trò theo số bé: trò đông nhất 3 bé thì ván không quá 3, bé ở lại chờ thấy ⏳ và được nhắc; trò cho một bé thì 🚀 bấm được một mình (trò này còn khoá).
 - Vào phòng lúc cả đội đang chơi: bé chờ thấy thẻ trò của ván đó cạnh ⏳, chạm để xem cách chơi.
 - Chọn nơi chơi trong phòng: đã kiểm đủ năm vùng, chạm vùng nào màn cũng đứng yên, câu dài chỉ nghe qua loa hoặc xem ở màn phóng to.
 - Sảnh chơi cùng: đổi trò thì hàng nút dưới đứng yên, nút 🚀 và nút trò không còn xê dịch (ẩn sau cờ chọn trò, trò mới vẫn khoá).

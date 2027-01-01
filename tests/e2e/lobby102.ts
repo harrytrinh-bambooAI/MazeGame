@@ -123,10 +123,13 @@ export const fakeMode = (extra: Record<string, unknown> = {}) => async (page: Pa
 
 /** Thắng ván đang chơi (chạm cửa ra). */
 export async function win(page: Page) {
-  await page.waitForFunction(() => !!window.__mca?.maze() && !!window.__mca?.hud(), undefined, { timeout: 120_000 });
+  // Phải là ván chung vừa dựng, không phải cảnh Làng còn nằm sau sảnh.
+  await page.waitForFunction(() => !!window.__mca?.party() && !!window.__mca?.hud() && window.__mca.maze()?.world.level.id !== 'village', undefined, { timeout: 120_000 });
+  await page.waitForTimeout(1500);
   await page.evaluate(() => {
     const m = window.__mca!.maze()!;
     (m as unknown as { paused: boolean }).paused = false;
+    (m as unknown as { hostLink?: { exitOk(): boolean } }).hostLink!.exitOk = () => true; // chơi chung đòi cả đội đứng ở cổng
     m.world.emit({ type: 'exitReached' } as never);
   });
   await expect(page.getByTestId('victory')).toBeVisible({ timeout: 90_000 });

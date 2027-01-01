@@ -96,6 +96,7 @@ export async function collectTexts() {
     ['Có bạn chưa vào được. Đổi nhân vật nhé', 'lobby:nudge'],
     ['Có bạn chưa vào được. Chọn cách chơi khác nhé.', 'lobby:nudge'],
     ['Chờ đội trưởng chọn nhé.', 'lobby:nudge'],
+    ['Trò này mỗi lượt 3 bạn. Con chờ tới lượt nhé.', 'lobby:turn'],
     ['Cách chơi mới, con cần cập nhật game.', 'lobby:nudge'],
     ['Cần có mạng để nhận ID nhé', 'account'],
     ['Chờ một chút nhé', 'account'],

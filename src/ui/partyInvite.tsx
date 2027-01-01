@@ -1,5 +1,7 @@
 // Mời vào tổ (US-SOC-3). Đội trưởng: nút ➕ mỗi bạn ⏳ đang chờ ở phòng đang chơi → `inviteToParty` gửi `inv`; bạn thấy khung ✔/✖ (`InviteCard`, ở sảnh) → ✔ thì host `addMember`.
 // Chỉ icon + tên nhân vật, không chat chữ. Nút ≥ 44 px. `inviteToParty` / `inviteBlock` là CỔNG DUY NHẤT để mời (thẻ thông tin SOC-5 gọi lại đúng hai hàm này).
+import { TURN_LINE, waitsTurn } from '@/party/modes';
+import { speech } from '@/app/speech';
 import { portraitFrame } from '@/domain/character/look';
 import { useEffect, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
@@ -154,6 +156,8 @@ export function ReturnButton({ s, cls }: { s: LanSession; cls: string }) {
   );
 }
 
+const toldTurn = new WeakSet<LanSession>();
+
 /**
  * Bé chờ ⏳ đang ở làng riêng trên máy mình (tổ 6 AC-092-11-6; hoặc còn giữ phòng sau ván mà lỡ ván kế, AC-101-6-10):
  * icon ⏳ (không số, không chữ) hoặc ↩, kèm nhận lời mời ✔ / ✖ như ở sảnh.
@@ -166,13 +170,26 @@ export function WaitVillage({ app }: { app: App }) {
   const s = wait ? app.waitSession : levelId === 'village' ? app.keptLobby : null;
   const [, force] = useState(0);
   useEffect(() => s?.subscribe(() => force((n) => n + 1)), [s]);
+  const full = !!s && waitsTurn(app.content.modes, s.room);
+  // Đọc một lần mỗi phiên lúc bé ở lại (màn có thể dựng lại khi tạm dừng / mở Balo); chạm ⏳ thì nghe lại.
+  useEffect(() => {
+    if (!s) return;
+    if (!full) return void (s.room.waiting || toldTurn.delete(s));
+    if (toldTurn.has(s)) return;
+    toldTurn.add(s);
+    if (app.store.get().settings.readAloud) speech.speak(TURN_LINE);
+  }, [s, full]);
   if (!s || screen !== 'playing' || (!wait && !s.room.waiting)) return null;
   return (
     <>
       {s.canReturn && !s.room.members.find((m) => m.seat === s.room.me)?.ready ? (
         <ReturnButton s={s} cls="wait-chip back" />
       ) : (
-        <span class="wait-chip" data-testid="wait-village" role="img" aria-label="Chờ tới lượt">⏳</span>
+        full ? (
+          <button type="button" class="wait-chip turn" data-nav data-testid="wait-village" aria-label={`Chờ tới lượt. ${TURN_LINE}`} onClick={() => speech.speak(TURN_LINE)}>⏳</button>
+        ) : (
+          <span class="wait-chip" data-testid="wait-village" role="img" aria-label="Chờ tới lượt">⏳</span>
+        )
       )}
       <InviteCard s={s} />
     </>
