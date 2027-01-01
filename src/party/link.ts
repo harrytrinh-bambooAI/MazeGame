@@ -10,6 +10,7 @@ import { SelfPredictor } from './predict';
 import { laneOfLoadout } from '@/sim/engines/lanes';
 import { assembleInputs } from '@/sim/party';
 import { BUFF_IDS } from '@/sim/buffs';
+import { MAX_SNAP_BYTES, snapBytes, splitSnap } from './snapSplit';
 import { emptyFrame, mergeExplored, mergeSnap, NetMirror, promoteMirror, type NetBase, type NetFrame } from '@/sim/netSnapshot';
 import { NO_INPUT, type HeroInput, type SimEvent } from '@/sim/types';
 import { TILE } from '@/sim/grid';
@@ -61,7 +62,6 @@ export const FULL_EVERY_MS = 8000;
 /** Độ trễ nội suy tối thiểu phía client (ms); tự co giãn 100–200 theo jitter đo được (xem interp.ts). */
 export const INTERP_MS = INTERP_MIN_MS;
 export const STALL_MS = 700;
-const MAX_SNAP_CHARS = 15_000; // relay giới hạn 16 KB/tin
 
 export const F_ATTACK = 1;
 export const F_INTERACT = 2;
@@ -386,13 +386,19 @@ export class HostLink implements LinkCommon {
     const now = this.clock.now();
     const full = now - this.lastFullAt >= FULL_EVERY_MS;
     let d = w.netSnapshot();
-    if (full) {
-      d = w.netFull();
-      this.lastFullAt = now;
-      this.stats.fulls++;
-    }
     const ev = foldEngEvents(w.takeNetEvents(), (s) => w.engines?.lanes[s]?.kind ?? '').map((e) => (e['type'] === 'exitReached' && !this.exitOk() ? { type: 'hint', text: 'waitExit' } : e));
-    this.send({ k: 'snap', n: this.seq++, ...(full ? { full: true } : {}), d: d as unknown as Record<string, unknown>, ...(ev.length ? { ev } : {}) }, '*');
+    let whole = false;
+    if (full) {
+      // K-915: ảnh đầy đủ định kỳ chỉ để vá; quá trần cả sau khi nén thì thôi, gửi delta như thường (không chia: máy nhận sẽ giật mỗi 8 giây).
+      const all = this.fittingFull(w, ev);
+      if (snapBytes({ d: all, ev }) <= MAX_SNAP_BYTES) {
+        d = all;
+        whole = true;
+        this.stats.fulls++;
+      } else console.warn('[lan] ảnh đầy đủ định kỳ quá trần: lần này chỉ gửi phần thay đổi');
+      this.lastFullAt = now;
+    }
+    this.send({ k: 'snap', n: this.seq++, ...(whole ? { full: true } : {}), d: d as unknown as Record<string, unknown>, ...(ev.length ? { ev } : {}) }, '*');
   }
 
   private sendFull(lobbySeat: number | '*') {
@@ -401,17 +407,25 @@ export class HostLink implements LinkCommon {
     this.stats.fulls++;
     // Ảnh đầy đủ gửi riêng một máy KHÔNG tiêu số thứ tự phát sóng (máy khác sẽ thấy lỗ hổng → xin ảnh đầy đủ lại → bão `need`): mang số của tin phát sóng gần nhất.
     const n = lobbySeat === '*' ? this.seq++ : Math.max(0, this.seq - 1);
-    this.send({ k: 'snap', n, full: true, d: w.netFull() as unknown as Record<string, unknown> }, lobbySeat);
+    this.send({ k: 'snap', n, full: true, d: this.fittingFull(w) as unknown as Record<string, unknown> }, lobbySeat);
   }
 
-  private send(d: AppMsg, to: number | '*') {
-    const text = JSON.stringify(d);
-    const len = text.length;
-    this.stats.snaps++;
-    this.stats.bytes += len;
-    this.stats.maxBytes = Math.max(this.stats.maxBytes, len);
-    if (len > MAX_SNAP_CHARS) this.stats.oversize++; // relay/cliente sẽ bỏ: ghi để biết (ảnh đầy đủ lần sau có thể nhỏ hơn)
-    this.session.sendApp(d, to);
+  /** Ảnh đầy đủ; sắp quá trần thì dùng bản nén (bỏ trường còn như lúc dựng màn). Dưới trần thì giữ nguyên như cũ. */
+  private fittingFull(w: World, ev: unknown[] = []) {
+    const all = w.netFull();
+    return snapBytes({ d: all, ev }) <= MAX_SNAP_BYTES ? all : w.netFull(true);
+  }
+
+  private send(d: Extract<AppMsg, { k: 'snap' }>, to: number | '*') {
+    const parts = splitSnap(d, this.world?.heroes.map((h) => h.pos) ?? [], () => this.seq++);
+    if (parts.length > 1) this.stats.oversize++; // đã phải chia
+    for (const part of parts) {
+      const len = snapBytes(part);
+      this.stats.snaps++;
+      this.stats.bytes += len;
+      this.stats.maxBytes = Math.max(this.stats.maxBytes, len);
+      this.session.sendApp(part, to);
+    }
   }
 
   /** Báo cả đội ván kết thúc. */

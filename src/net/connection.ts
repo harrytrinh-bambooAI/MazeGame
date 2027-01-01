@@ -3,6 +3,10 @@
 import { ClockSync } from './clock';
 import { PROTOCOL_VERSION, parseServerMsg, type ClientMsg, type ServerMsg } from './protocol';
 
+/** Trần một tin của relay (`maxPayload` ở `tools/lan-server.mjs`, `tools/relay/relay-server.mjs`): tính byte UTF-8. */
+export const MAX_WIRE_BYTES = 16 * 1024;
+export const wireBytes = (text: string) => new TextEncoder().encode(text).length;
+
 export interface WebSocketLike {
   readyState: number;
   onopen: ((ev: unknown) => void) | null;
@@ -136,7 +140,14 @@ export class LanConnection {
 
   send(msg: ClientMsg): boolean {
     if (this.ws?.readyState !== OPEN) return false;
-    this.ws.send(JSON.stringify(withVersion(msg, this.ver)));
+    const text = JSON.stringify(withVersion(msg, this.ver));
+    // K-915 chốt chặn cuối: relay cắt kết nối khi gặp tin quá trần, nên thà bỏ tin đó.
+    const size = wireBytes(text);
+    if (size > MAX_WIRE_BYTES) {
+      console.warn(`[lan] bỏ tin ${msg.t} quá trần relay: ${size} > ${MAX_WIRE_BYTES} byte`);
+      return false;
+    }
+    this.ws.send(text);
     return true;
   }
 

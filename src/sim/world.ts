@@ -845,8 +845,8 @@ export class World {
     return (this.netEnc ??= new NetEncoder(this)).snapshot();
   }
   /** Ảnh đầy đủ cho một máy nối lại/xin lại (không ảnh hưởng chuỗi delta đang phát). */
-  netFull(): NetSnap {
-    return (this.netEnc ??= new NetEncoder(this)).full();
+  netFull(compact = false): NetSnap {
+    return (this.netEnc ??= new NetEncoder(this)).full(compact);
   }
   /** Host mới sau chuyển quyền: bộ mã hóa mới tính delta từ trạng thái hiện tại; `base` = nền lúc dựng màn (giữ ảnh đầy đủ gọn). */
   netResetEncoder(base?: NetBase) {

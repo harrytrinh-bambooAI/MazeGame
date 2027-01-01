@@ -65,7 +65,7 @@ export interface NetSnap {
 }
 
 const HERO_STATES: HeroState[] = ['idle', 'run', 'attack', 'cast', 'hurt', 'block', 'down'];
-const ENEMY_STATES: EnemyState[] = ['idle', 'chase', 'telegraph', 'attack', 'recover', 'hurt', 'dead', 'return', 'transform'];
+export const ENEMY_STATES: EnemyState[] = ['idle', 'chase', 'telegraph', 'attack', 'recover', 'hurt', 'dead', 'return', 'transform'];
 const WEAPONS = ['sword', 'hammer', 'bow', 'gun', 'wand', 'scepter', 'crossbow', 'beam_cannon', 'dagger', 'shuriken', 'claw', 'flask', 'cauldron', 'bubbler'] as const; // chỉ thêm cuối: chỉ số cũ giữ nguyên
 const F4 = ['down', 'side', 'up'] as const;
 const TRAP_PHASE = ['hidden', 'warn', 'active', 'retract'] as const;
@@ -349,11 +349,11 @@ export class NetEncoder {
   }
 
   /** Ảnh đầy đủ cho một máy (nối lại): KHÔNG đụng phần "đã gửi" của phát sóng. */
-  full(): NetSnap {
-    return this.build(true, false);
+  full(compact = false): NetSnap {
+    return this.build(true, false, compact);
   }
 
-  private build(full: boolean, commit: boolean): NetSnap {
+  private build(full: boolean, commit: boolean, compact = false): NetSnap {
     const w = this.w;
     const L = this.last;
     const out: NetSnap = { tick: w.tick, t: q2(w.time) };
@@ -380,8 +380,11 @@ export class NetEncoder {
       if (!cur['pz'] && L.e.get(en.uid)?.['pz']) cur['pz'] = [0, 0];
       if (!cur['su'] && L.e.get(en.uid)?.['su']) cur['su'] = 0;
       const prev = full ? undefined : L.e.get(en.uid);
-      if (full && this.base?.e.get(en.uid) === JSON.stringify(cur)) continue; // còn nguyên như lúc dựng màn
-      const d = diffRec(prev, cur);
+      const atBuild = full ? this.base?.e.get(en.uid) : undefined;
+      if (atBuild === JSON.stringify(cur)) continue; // còn nguyên như lúc dựng màn
+      // K-915 `compact` (ảnh đầy đủ sắp vượt trần relay): chỉ trường KHÁC lúc dựng màn — máy nhận đã trộn nền của mình dưới bản ghi (`NetMirror.merged`),
+      // máy cũ cũng vậy. x, y, hp luôn gửi: dự đoán đọc thẳng x/y, còn máu nền của máy phản chiếu thấp hơn chủ phòng.
+      const d = compact && atBuild ? { ...diffRec(JSON.parse(atBuild) as Rec, cur), x: cur['x']!, y: cur['y']!, hp: cur['hp']! } : diffRec(prev, cur);
       if (d) {
         const rec = d === cur && i >= this.baseEnemies ? { ...d, c: [en.spawnId, en.def.id, en.level, en.elite ? 1 : 0] as unknown as Rec[string] } : d;
         e[en.uid] = rec;
