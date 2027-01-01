@@ -36,7 +36,7 @@ import { HERO_GATE, type ChangeHeroResult } from '@/domain/commands/heroCommands
 import { heldItemIds } from '@/domain/trade/trade';
 import { buildSummary } from '@/party/summary';
 import { changeLock, type ChangeLock } from './changeLock';
-import { loadSettings, saveSettings, type Settings } from './settings';
+import { loadSettings, REDUCE_MOTION_QUERY, saveSettings, systemReducedMotion, type Settings } from './settings';
 import { createStore, type Store } from './store';
 import { deviceInfo, createLogRuntime, LOG_APP_ID, type LogRuntime } from './sessionLogger';
 import { errorLog } from './errors';
@@ -525,6 +525,11 @@ export class App {
 
   async boot() {
     this.startBreakTimer();
+    // K-260101-111: đổi «giảm chuyển động» trong cài đặt máy lúc đang mở app → theo ngay, nếu công tắc trong game chưa ai chọn.
+    globalThis.matchMedia?.(REDUCE_MOTION_QUERY).addEventListener?.('change', () => {
+      const settings = this.store.get().settings;
+      if (!settings.reduceMotionChosen) this.store.set({ settings: { ...settings, reduceMotion: systemReducedMotion() } });
+    });
     globalThis.document?.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') void this.flushPlaytime();
       else void this.syncAccounts(); // quay lại tab: lấy bản mới hơn từ máy chủ (không đụng khi đang trong ván)
@@ -1485,7 +1490,7 @@ export class App {
   }
 
   updateSettings(patch: Partial<Settings>) {
-    const settings = { ...this.store.get().settings, ...patch };
+    const settings = { ...this.store.get().settings, ...patch, ...('reduceMotion' in patch ? { reduceMotionChosen: true } : {}) };
     saveSettings(settings);
     const changed = Object.keys(patch).filter((k) => !k.startsWith('tutorialSeen') && JSON.stringify((this.store.get().settings as unknown as Record<string, unknown>)[k]) !== JSON.stringify((patch as Record<string, unknown>)[k]));
     if (changed.length) this.logs.log.event('settings', { changed: trimData(Object.fromEntries(changed.map((k) => [k, (patch as Record<string, unknown>)[k]]))) });

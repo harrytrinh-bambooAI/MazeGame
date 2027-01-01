@@ -284,7 +284,7 @@ export class LevelView {
     for (const k of w.keysOnGround) {
       const p = c(k);
       const img = this.img(p.x, p.y, KEY_SPRITE.frame, KEY_SPRITE.tint).setDepth(DEPTH.actors + p.y);
-      this.scene.tweens.add({ targets: img, y: p.y - 6, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+      this.bob(img, p.y, this.reduceMotion() ? 0 : 6, 700);
       this.keys.set(k.id, img);
     }
     // Trang trí thưa, không đặt lên ô có vật thể.

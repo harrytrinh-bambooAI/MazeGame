@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { AssetManifest } from '@/assets/types';
 import { ATLAS_RES } from '@/assets/atlasRes';
+import { loadSettings } from '@/app/settings';
 
 export interface SFrame {
   url: string;
@@ -76,7 +77,8 @@ export function pickClip(group: string, names: string[]): string | null {
   return g ? (names.find((n) => g.has(n)) ?? null) : null;
 }
 
-export const reducedMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+/** Giá trị đang áp dụng: công tắc đã tự chọn, chưa chọn thì theo máy. */
+export const reducedMotion = () => loadSettings().reduceMotion;
 
 export function useGroup(group: string): boolean {
   const [ready, setReady] = useState(groups.has(group));

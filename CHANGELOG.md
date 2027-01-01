@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Máy đã bật «giảm chuyển động» thì game theo ngay: màn không rung, không chớp, thú không bay, không cần bật thêm công tắc. Bé hay bố mẹ đã tự bấm công tắc thì game giữ đúng lựa chọn đó.
 - Nội bộ: bài máy tự đi hết Lâu Đài được chờ tới 20 phút khi máy bận.
 - Thêm bài kiểm giữ lỗi cũ không quay lại: ở mê cung lớn nhất (Lâu Đài, 2 và 3 bé), bạn chơi cùng không còn bị đứng hình vì ảnh màn chơi quá lớn.
 - Khung giới thiệu chiêu: tên hệ Ám, Độc, Y dược, Sinh Vật có màu riêng (hết chữ trắng), nhánh hệ Ám trong vòng Trấn Phái hiện đường nối tím; Dây Siết vẫn quấn dây khi bé khác tung chiêu chen ngang (K-260101-27).

@@ -751,7 +751,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
   const regions = char ? app.content.regions.filter((r) => r.levelRange && (r.id === 'forest' || char.unlockedRegions.includes(r.id))) : [];
   /** Chạm nút khoá / 🚀 mờ: rung nhẹ (tắt khi giảm chuyển động) + đọc nhắc, không đổi gì (AC-25-1/25-3). */
   const nudge = (say: string) => {
-    if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) navigator.vibrate?.(30);
+    if (!app.store.get().settings.reduceMotion) navigator.vibrate?.(30);
     speech.speak(say);
   };
   /** Đội trưởng bấm 🚀: đếm 3-2-1 rồi cả đội đang nối cùng vào (không cần ✅). Một mình: 🚀 mờ, chỉ nhắc. */
