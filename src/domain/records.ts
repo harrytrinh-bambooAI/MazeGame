@@ -48,6 +48,30 @@ export const TradeRecord = z.object({
 });
 export type TradeRecord = z.infer<typeof TradeRecord>;
 
+/** Tủ đồ nghề (TECH-100 3.1): bộ đồ của nghề KHÁC nghề đang chơi (ô → id món). Mục hỏng thì bỏ riêng mục đó,
+ * không làm cả bản lưu bị coi là hỏng. Id trỏ món không còn do `pruneOutfits` lọc khi nhập. */
+const Outfits = z
+  .record(z.string(), z.unknown())
+  .transform((raw) => {
+    const out: Partial<Record<ClassId, Partial<Record<SlotId, string>>>> = {};
+    for (const [cls, set] of Object.entries(raw)) {
+      if (!ClassId.safeParse(cls).success || typeof set !== 'object' || set === null || Array.isArray(set)) {
+        console.warn(`Tủ đồ: bỏ bộ hỏng "${cls}"`);
+        continue;
+      }
+      out[cls as ClassId] = Object.fromEntries(
+        Object.entries(set).filter(([slot, id]) => {
+          const ok = SlotId.safeParse(slot).success && typeof id === 'string';
+          if (!ok) console.warn(`Tủ đồ: bỏ ô hỏng ${cls}.${slot}`);
+          return ok;
+        }),
+      );
+    }
+    return out;
+  })
+  .optional()
+  .catch(undefined);
+
 export const CharacterRecord = z.object({
   id: z.string(),
   name: z.string().min(1).max(24),
@@ -61,6 +85,8 @@ export const CharacterRecord = z.object({
   unlockedRegions: z.array(z.string()),
   flags: z.record(z.string(), z.literal(true)),
   equipment: z.partialRecord(SlotId, z.string()),
+  /** Vắng = chưa đổi nghề lần nào (save cũ). Không kiểm trong `validateData`. */
+  outfits: Outfits,
   petId: PetId.nullable(),
   teleports: z.array(z.string()),
   createdAt: z.number(),
