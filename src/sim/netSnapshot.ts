@@ -203,7 +203,7 @@ function heroRec(h: Hero, time: number): Rec {
     mn: qi(h.mana),
     mm: qi(h.maxMana),
     k: h.keys,
-    wp: WEAPONS.indexOf(h.weapon),
+    wp: (WEAPONS as readonly string[]).indexOf(h.weapon),
     sh: h.hasShield,
     aa: q2(h.attackAt),
     ca: q2(h.castAt),

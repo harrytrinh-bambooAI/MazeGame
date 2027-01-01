@@ -19,7 +19,7 @@ import { beastLive, beastMarkAt, spawnCub, steerHome, updateBeasts, type Beast }
 import { Grid, Tile, TILE, type Vec } from './grid';
 import { behindPlan, getSkill } from './skills';
 import { COOP_AWAY_MS, COOP_TEMPLATES, isComplete, newQuestState, questLogic, seatHasRole, type CoopCtx, type QuestEventHook, type QuestState } from './quests';
-import { Hero } from './hero';
+import { Hero, isMelee } from './hero';
 import type { LevelDef, Spawn } from './level';
 import { VILLAGE_ID } from './village';
 import { BUFF_DROP_CHANCE, BUFF_IDS, BUFF_PICKUP_PAD, BUFFS, buffPool, POISON_LAYER_MUL, POISON_MAX_STACKS, POISON_TICK_MS, type BuffDrop, type BuffId, type PoisonChain, type PoisonFields, type PoisonSpec } from './buffs';
@@ -1000,7 +1000,7 @@ export class World {
   /** Thông số đòn đánh thường theo vũ khí (cận chiến hoặc tầm xa). */
   private swing(h: Hero) {
     const c = this.content.combat;
-    const sw = h.weapon === 'sword' || h.weapon === 'hammer' || h.weapon === 'dagger' || h.weapon === 'claw' || h.weapon === 'cauldron' ? c[h.weapon] : c.ranged[h.weapon];
+    const sw = isMelee(h.weapon) ? c[h.weapon] : c.ranged[h.weapon];
     // K-251231-587: tốc đánh theo nghề (kitAtkSpeed = 1 khi cờ classKit tắt).
     const k = (h.buffOn('atkSpeed', this.time) ? 1 + BUFFS.atkSpeed.amount : 1) * h.kitAtkSpeed;
     if (k === 1) return sw;
@@ -1090,7 +1090,7 @@ export class World {
         const n = (r.count ?? 1) + (r.count ? h.shotAdd : 0);
         for (let i = 0; i < n; i++) {
           const a = ((i - (n - 1) / 2) * (r.spreadDeg ?? 0) * Math.PI) / 180;
-          this.fireHeroShot({ x: dir.x * Math.cos(a) - dir.y * Math.sin(a), y: dir.x * Math.sin(a) + dir.y * Math.cos(a) }, { speed: h.projSpeed ? r.projectileSpeed * (1 + h.projSpeed) : r.projectileSpeed, rangeTiles: h.shotRange ? r.rangeTiles * (1 + h.shotRange) : r.rangeTiles, radius: r.radius, damageMul: r.damageMul, fx: r.fx, pierce, pierceMul: pierce ? h.pierceMul : 1, aoeRadius: r.aoeRadius ?? 0, aoeMul: r.aoeMul ?? 0, ...(r.bounces ? { bounces: r.bounces + h.bounceAdd } : {}) }, h);
+          this.fireHeroShot({ x: dir.x * Math.cos(a) - dir.y * Math.sin(a), y: dir.x * Math.sin(a) + dir.y * Math.cos(a) }, { speed: h.projSpeed ? r.projectileSpeed * (1 + h.projSpeed) : r.projectileSpeed, rangeTiles: h.shotRange ? r.rangeTiles * (1 + h.shotRange) : r.rangeTiles, radius: r.radius, damageMul: r.damageMul, fx: r.fx, pierce, pierceMul: pierce ? h.pierceMul : 1, aoeRadius: r.aoeRadius ? r.aoeRadius + h.shotRadius : 0, aoeMul: r.aoeMul ?? 0, ...(r.bounces ? { bounces: r.bounces + h.bounceAdd } : {}) }, h);
         }
       } else {
         this.swordHit(h);
@@ -1518,7 +1518,7 @@ export class World {
   }
 
   private swordHit(h: Hero, first = true) {
-    const sw = this.content.combat[h.weapon === 'hammer' || h.weapon === 'dagger' || h.weapon === 'claw' || h.weapon === 'cauldron' ? h.weapon : 'sword'];
+    const sw = this.content.combat[isMelee(h.weapon) ? h.weapon : 'sword'];
     const atk = Math.round(h.atk * sw.damageMul * (h.basicMul === 1 ? 1 : h.basicMul)); // basicMul chỉ ≠ 1 khi cờ classKit (nội tại Hộ vệ +15%)
     const halfArc = Math.cos(((sw.arcDeg / 2) * Math.PI) / 180);
     for (const e of this.enemies) {

@@ -114,6 +114,10 @@ const HERO_CLIPS: Record<HeroWeapon, [string, string, string, string]> = {
   flask: ['idle', 'run', 'attack_sword', 'skill_hammer'],
   cauldron: ['idle_hammer', 'run_hammer', 'attack_hammer', 'skill_hammer'],
   bubbler: ['idle_gun', 'run_gun', 'attack_gun', 'skill_gun'],
+  // Còi / Trượng Bạn Thú / Roi Dây Leo: tạm mượn bộ có sẵn, GT-9 thay.
+  whistle: ['idle', 'run', 'attack_wand', 'skill_cast'],
+  beaststaff: ['idle_scepter', 'run_scepter', 'attack_scepter', 'skill_scepter'],
+  vinewhip: ['idle', 'run', 'attack_sword', 'block'],
 };
 
 export class HeroView extends BaseView {
