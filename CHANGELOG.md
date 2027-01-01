@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Nội bộ: thêm bài kiểm tự động cho việc tải hình ba nghề mới khi cần (mất mạng, chơi chung, Làng) (K-260101-168).
 - Bé không chơi Sát Thủ / Dược Sĩ / Gọi Thú phải tải ít hơn khoảng 32 MB: hình ba nghề này chỉ tải khi có bé nghề đó (đang chơi, trong phòng hay đang xem ở màn tạo bé); bé nghề đó vẫn chơi đủ hình khi mất mạng (K-260101-168).
 - Dược Sĩ (còn khoá): chơi một mình, bốn chùm thuốc của Ống Phun giờ phun ra sương hồng trước mặt, không còn cảm giác nút bị hỏng; cách hồi và buff giữ nguyên (K-260101-150).
 - Dược Sĩ (còn khoá): chiêu Độc chỉ còn màu xanh lá mạ, không lẫn màu hồng của Y dược; chiêu Độc mốc 50 sáng dịu hơn nên vẫn thấy bé và đòn báo trước của quái (K-260101-150).

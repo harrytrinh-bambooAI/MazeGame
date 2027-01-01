@@ -179,7 +179,8 @@ for (const [classId, want] of [
   test(`${classId}: bé nghề cũ không tải; đổi nghề thì tải đúng phần của mình; mất mạng chơi được ván`, async ({ page, context }) => {
     test.setTimeout(600_000);
     const errs = errors(page);
-    await newGameByKeyboard(page, 'Bao', { query: '&dev&res=2&cls3&cls4' });
+    // Không bật cờ nghề: màn tạo bé chỉ bày ba nghề cũ (như người chơi thật), không kéo hình xem trước.
+    await newGameByKeyboard(page, 'Bao', { query: '&dev&res=2' });
     await page.evaluate(() => navigator.serviceWorker.ready.then(() => {}));
     await page.reload();
     await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 60_000 });
