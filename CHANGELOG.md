@@ -5,6 +5,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 ## [Chưa phát hành]
 - Nội bộ (bản 1.0.2, Giữ Cổng): icon cổng nứt đổi sang vàng sậm để không lẫn với màu cam báo nguy của quái; chế độ vẫn khoá (K-260101-216).
 - Nội bộ (bản 1.0.2, Giữ Cổng): vẽ ba icon cổng nhỏ cho khung trên màn (lành, nứt, sắp vỡ), dấu trúng cổng và huy hiệu «Người Giữ Cổng»; chế độ vẫn khoá (K-260101-216).
+- Nội bộ (bản 1.0.2, Giữ Cổng): chỉnh độ khó theo số đo bot: ván dài khoảng 3–4 phút (trước khoảng 2), đòn quái nhẹ hơn, boss của một bé ít máu hơn; chế độ vẫn khoá (K-260101-215).
 - Nội bộ (bản 1.0.2, Giữ Cổng): bot biết giữ cổng và bài đo độ khó 81 ván; chưa chỉnh số, chế độ vẫn khoá (K-260101-208, thẻ C14).
 - Nội bộ (bản 1.0.2, Giữ Cổng): đổi chủ phòng giữa ván giữ nguyên máu cổng, đợt và quái; máy vào lại không còn thấy quái đã hạ đứng đó; chế độ vẫn khoá (K-260101-208, thẻ C7).
 - Nội bộ (bản 1.0.2, Giữ Cổng): bé ngã đứng dậy cạnh cổng đúng nửa máu; bạn vào giữa hay rời hẳn thì đợt sau mới đổi theo số bé; chế độ vẫn khoá (K-260101-208, thẻ C6).

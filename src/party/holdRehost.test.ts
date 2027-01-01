@@ -151,7 +151,7 @@ async function clearWave(r: Rig) {
     killAll(r.host());
     holdOf(r.host()).hp = 100;
     await r.tick(10);
-    expect(i).toBeLessThan(200);
+    expect(i).toBeLessThan(600);
   }
 }
 
@@ -233,7 +233,7 @@ describe('AC-102-7-4, 7-5 đổi chủ phòng', () => {
           await r.tick(16);
           if (h.ph === 'won' && ph !== 'won') wins++;
           ph = h.ph;
-          expect(i).toBeLessThan(200);
+          expect(i).toBeLessThan(600);
         }
         await r.tick(100);
         await r.settle();
@@ -298,8 +298,9 @@ describe('cỡ tin', () => {
       for (let wave = 0; wave < 3; wave++) {
         const h = holdOf(r.host());
         h.go(r.host());
-        await r.tick(wave === 2 ? 1600 : 1100);
-        h.hp = 100;
+        // Một tick = một bước sim: chờ đủ tới nhóm cuối của đợt, giữ cổng còn máu trong lúc chờ.
+        const last = content.hold.groupIntervalMs * (content.hold.groupsPerWave[wave]! - 1);
+        for (let t = 0; t < last + 2000; t += 10000) (await r.tick(600), (h.hp = 100));
         if (wave < 2) (killAll(r.host()), await r.tick(4));
       }
       expect(alive(r.host()).length).toBe(16);

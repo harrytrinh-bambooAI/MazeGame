@@ -35,7 +35,8 @@ function nextWave(w: World) {
   const before = new Set(w.enemies.map((e) => e.uid));
   holdOf(w).go(w);
   tough(w);
-  run(w, 25000);
+  // Đủ tới nhóm cuối của đợt; cổng giữ đầy để ván không thua trong lúc chờ.
+  for (let t = 0; t < 62; t++) (run(w, 1000), (holdOf(w).hp = 100));
   return w.enemies.filter((e) => !before.has(e.uid)).length;
 }
 
@@ -161,7 +162,7 @@ describe('AC-102-7-7 vào giữa ván', () => {
     expect(kid.iframesUntil).toBeGreaterThan(w.time);
     expect([h.hp, h.wave, h.ph, h.size, w.enemies.map((e) => e.maxHp)]).toEqual([64, 0, 'wave', 1, maxHp]);
     tough(w);
-    run(w, 20000);
+    run(w, 35000);
     expect(w.enemies.length).toBe(waveSize(w, 1, 0));
     expect(nextWave(w)).toBe(waveSize(w, 2, 1));
     w.addSeat({ stats: stats() });
@@ -177,7 +178,7 @@ describe('AC-102-7-7 vào giữa ván', () => {
     const first = w.enemies[0]!.maxHp;
     w.addSeat({ stats: stats('guardian', 50) });
     tough(w);
-    run(w, 10000);
+    run(w, 20000);
     expect(w.enemies.length).toBeGreaterThan(2);
     expect(w.enemies.map((e) => e.maxHp)).toEqual(w.enemies.map(() => first));
     const n = w.enemies.length;
@@ -196,7 +197,7 @@ describe('AC-102-7-10 rời hẳn', () => {
     step(w);
     const maxHp = w.enemies[0]!.maxHp;
     w.retireSeat(2);
-    run(w, 20000);
+    run(w, 35000);
     expect([w.enemies.length, w.enemies[0]!.maxHp, h.size]).toEqual([waveSize(w, 3, 0), maxHp, 3]);
     expect(nextWave(w)).toBe(waveSize(w, 2, 1));
     w.retireSeat(1);
