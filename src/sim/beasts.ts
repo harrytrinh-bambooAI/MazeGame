@@ -77,7 +77,11 @@ export function updateBeasts(w: World) {
         for (const e of w.enemies) {
           if (!e.targetable || !inside(e.pos, e.radius)) continue;
           if (b.rootMs > 0) w.stunEnemy(e, b.rootMs);
-          if (b.pull > 0 && !e.def.shield) w.pullTo(e, b.x, b.y, b.pull, b.rootMs);
+          if (b.pull > 0 && !e.def.shield) {
+            w.pullTo(e, b.x, b.y, b.pull, b.rootMs);
+            // K928 P1: khựng như khi trúng đòn (không trừ máu), nếu không quái đi lại ngay và thoát vùng. Không cắt đòn đã báo, không phá biến hình.
+            if (e.state !== 'telegraph' && e.state !== 'attack' && e.state !== 'transform') e.setState('hurt', w.time, b.rootMs + w.content.combat.enemyHurtStunMs);
+          }
         }
       }
     } else if (b.dmg > 0 || b.rootMs > 0) {
