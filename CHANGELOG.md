@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Tài liệu kiểm thử (K-260101-192): sửa ca theo luật mới về đổi đồ mọi nghề, hình lùi Hộ Vệ, tự mặc đồ giữ loại vũ khí và loa ở màn chọn chế độ; danh sách kiểm cuối 1.0.0 chia lại hai lô.
 - Kiểm thử (K-260101-166): hình Dược Sĩ ở 10 chỗ trên hai cỡ màn đều là hình thật (còn hạt khi hạ quái cần chốt); 4 ca đổi nghề khi chơi hai máy đạt, một phần phải kiểm bằng lệnh.
 - Tài liệu kiểm thử 1.0.0: rà danh sách kiểm cuối, còn 17 ca và 2 phép đo chia hai lô (thêm ca nạp hình ba nghề mới, cập nhật từ bản đang chơi); sửa ca đổi nghề ở sảnh và ca một bé rời ván.
 - Đo cuối 1.0.0 (K-260101-169): Người Gọi Thú đứng yên không hạ được trùm (0/9); 4 ô đo trong trình duyệt đạt 3, ô Còi lệch giờ quá 10 % so máy tự chơi.
