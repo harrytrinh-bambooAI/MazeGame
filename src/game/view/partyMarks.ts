@@ -13,6 +13,7 @@ import { spreadTags } from './tagSpread';
 
 /** Màu theo chỗ (khác nhau rõ, không chỉ dựa vào màu: còn chấm số 1–3 và tên). */
 export const SEAT_COLORS = [0x2de2ff, 0xff7ab8, 0xb8ff3c] as const;
+
 export const SEAT_CSS = ['#2DE2FF', '#FF7AB8', '#B8FF3C'] as const;
 /** Màu theo nghề (IN-06, màu bản đồ nhỏ): Hộ vệ xanh dương, Xạ thủ (Bơ) xanh lá, Pháp sư (Kem) tím — khớp classes.json. */
 export const CLASS_COLORS: Record<string, number> = { guardian: 0x2f6bff, ranger: 0x2e8b57, mage: 0x6a3de8, assassin: 0x8676ea, alchemist: 0xff4f9a, beastmaster: 0xe8a43a };
@@ -53,6 +54,8 @@ export class PartyMarks {
     private emoteAt: (seat: number) => (ShownEmote & { now: number }) | null = () => null,
     /** Ping (ms) của từng bé theo chỗ sim; undefined = chưa biết (NET-PING-01). */
     private pingAt: (seat: number) => number | undefined = () => undefined,
+    /** Chỗ dùng để chọn màu, số (`lookSeat`). */
+    private look: (seat: number) => number = (seat) => seat,
   ) {
     this.g = scene.add.graphics().setDepth(DEPTH.fx - 2);
     this.growTo();
@@ -65,7 +68,7 @@ export class PartyMarks {
     for (let i = this.tags.length; i < this.world.heroes.length; i++) {
       this.tags.push(
         scene.add
-          .text(0, 0, this.label(i), { fontFamily: 'Baloo 2, sans-serif', fontSize: '15px', fontStyle: '800', color: SEAT_CSS[i % 3], stroke: '#14122B', strokeThickness: 4 })
+          .text(0, 0, this.label(i), { fontFamily: 'Baloo 2, sans-serif', fontSize: '15px', fontStyle: '800', color: SEAT_CSS[this.look(i) % 3], stroke: '#14122B', strokeThickness: 4 })
           .setOrigin(0.5, 1)
           .setResolution(RES)
           .setDepth(DEPTH.fx - 1),
@@ -110,7 +113,10 @@ export class PartyMarks {
 
   private one(g: Phaser.GameObjects.Graphics, h: Hero, now: number, calm: boolean, lift: number) {
     const i = h.seat;
-    const col = SEAT_COLORS[i % 3]!;
+    const no = this.look(i);
+    const col = SEAT_COLORS[no % 3]!;
+    // Cờ của bạn có thể tới sau khi dựng thẻ, hoặc đội đổi người giữa ván.
+    if (this.tags[i]!.style.color !== SEAT_CSS[no % 3]) this.tags[i]!.setColor(SEAT_CSS[no % 3]!);
     const x = h.pos.x;
     const y = h.pos.y;
     const me = i === this.mySeat;
@@ -122,7 +128,7 @@ export class PartyMarks {
     // Thẻ tên + chấm số chỗ (1–3 chấm) trên thanh máu; mình có thêm ▼.
     const ty = y - (h.state === 'down' ? 56 : 100) - lift;
     tag.setPosition(x, ty).setAlpha(ghost ? 0.4 : 1);
-    for (let k = 0; k <= i; k++) g.fillStyle(col, ghost ? 0.4 : 1).fillCircle(x - i * 5 + k * 10, ty + 8, 3);
+    for (let k = 0; k <= no; k++) g.fillStyle(col, ghost ? 0.4 : 1).fillCircle(x - no * 5 + k * 10, ty + 8, 3);
     // Cột sóng ping bên phải thẻ tên (xanh/vàng/đỏ, không số; chưa biết = 3 cột xám mờ).
     const lv = pingLevel(this.pingAt(i));
     const bx = x + tag.width / 2 + 6;

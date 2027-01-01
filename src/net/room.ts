@@ -276,6 +276,11 @@ export function soloMatch(v: RoomView): boolean {
   return v.party.length === 1;
 }
 
+/** K-260101-147: còn bạn chỉ đang vắng (giữ chỗ, chưa rời) → chủ phòng chơi tiếp một mình vẫn giữ phòng. */
+export function holdsAway(v: RoomView): boolean {
+  return v.members.some((m) => m.seat !== v.me && m.away);
+}
+
 /** Chủ phòng đang ẩn trang / bị đóng băng (cả đội chờ). */
 export function hostPaused(v: RoomView): boolean {
   return v.members.some((m) => m.seat === v.host && m.paused === true);
@@ -292,7 +297,7 @@ export function regionOf(v: RoomView, seat: number): string | null {
  * Khi ĐANG đếm: bản đồ + nhóm chốt lúc bắt đầu đếm (AC-25-6); bạn rớt thì bị bỏ khỏi nhóm, đội vẫn vào nếu còn ≥ 2 gồm đội trưởng.
  * `needSum` = host cần tóm tắt nhân vật của từng bạn trong nhóm để dựng ván. Trả danh sách chỗ (tăng dần) hoặc null.
  */
-export function hostGroup(v: RoomView, needSum = false): number[] | null {
+export function hostGroup(v: RoomView, needSum = false, alone = false): number[] | null {
   if (v.phase !== 'lobby' || v.me !== v.host || v.waiting || v.locked) return null;
   const c = v.count;
   const r = c ? c.r : regionOf(v, v.host);
@@ -300,13 +305,25 @@ export function hostGroup(v: RoomView, needSum = false): number[] | null {
   const g = c
     ? v.members.filter((m) => c.party.includes(m.seat) && ok(m))
     : v.members.filter((m) => regionOf(v, m.seat) === r && ok(m));
-  if (g.length < 2 || !g.some((m) => m.seat === v.host)) return null;
+  if (g.length < (alone && holdsAway(v) ? 1 : 2) || !g.some((m) => m.seat === v.host)) return null;
   // Đường A (PD-538) + xoay vòng (PD-541): ván tối đa 3 bé. Đội trưởng luôn vào, rồi bé đầu hàng chờ (hàng khởi đầu = chỗ nhỏ trước); bé thừa ở ⏳ (`begin` báo `wait`).
   const seats = g.map((m) => m.seat).sort((a, b) => a - b);
   const cap = partyCap(r, v.max, wideRoom(v));
   if (seats.length <= cap) return seats;
   const rest = seats.filter((s) => s !== v.host);
   return [v.host, ...v.queue.filter((s) => rest.includes(s)), ...rest.filter((s) => !v.queue.includes(s))].slice(0, cap).sort((a, b) => a - b);
+}
+
+/**
+ * V1b (AC-101-6-10): đang đếm mà bé đang giữ ghế nối lại (`back`), cùng bản đồ, còn chỗ → nhóm thêm bé đó (chủ giữ nguyên giờ `at`).
+ * Bé mới vào phòng giữa lúc đếm không nằm trong `back`. null = nhóm không đổi.
+ */
+export function joinCount(v: RoomView, back: ReadonlySet<number>, needSum = false): number[] | null {
+  const c = v.count;
+  if (!c || v.phase !== 'lobby' || v.me !== v.host) return null;
+  const more = v.members.filter((m) => back.has(m.seat) && !c.party.includes(m.seat) && !m.away && m.hero !== null && (!needSum || !!m.sum) && regionOf(v, m.seat) === c.r).map((m) => m.seat);
+  const add = more.slice(0, Math.max(0, partyCap(c.r, v.max, wideRoom(v)) - c.party.length));
+  return add.length ? [...c.party, ...add].sort((a, b) => a - b) : null;
 }
 
 export type CountPlan = { act: 'none' } | { act: 'cancel' } | { act: 'count'; r: string; party: number[]; at: number };

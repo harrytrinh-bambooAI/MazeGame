@@ -2,6 +2,9 @@
 // Game (Phaser) và UI (Preact) không gọi nhau trực tiếp — chỉ qua App (store + bus).
 import { lookOf } from '@/domain/character/look';
 import { charPanel } from './charPanelApi';
+import { questBoard } from './questBoardApi';
+import { mapFull } from './mapFullApi';
+import { infoCard, friendPick } from './infoCardApi';
 import { CHEAT_HELP, parseCheat } from './cheats';
 import type { Content, QuestDifficulty, StoryLine, StoryQuest } from '@/content';
 import { Rng } from '@/core/rng';
@@ -291,6 +294,8 @@ export class App {
   private sweepTimers = new Set<ReturnType<typeof setTimeout>>();
   private sweepRun: Promise<unknown> | null = null;
   private changing = false;
+  /** Xong khi lượt đổi nghề đang chạy đã dựng lại Làng (`joinKept` chờ). */
+  private changingDone: Promise<void> = Promise.resolve();
   /** Cờ `party6` (0.9.2b, PD-538/540): tổ 6 bé ở làng / sảnh (ván vẫn ≤ 3). Mặc định TẮT = y như 0.9.1; bật thử bằng `?party6`. */
   /** TECH-101: trần phòng (`PARTY_CAP`, thử bằng `?party=5`). `?party6` giữ luật cũ (chỉ làng tới 6) tới khi sim nhận ghế 4–6 trong mê cung (T4). */
   readonly partyCap = typeof location !== 'undefined' ? partyCapFromQuery(location.search) : PARTY_CAP;
@@ -685,6 +690,9 @@ export class App {
     return this.play(charId, m.levelId, { runId: m.runId, state: m.state });
   }
 
+  /** Số lần đã vào ván chung: lượt `play` đang chờ mà bé đã được đưa vào ván thì thôi (AC-101-6-10). */
+  private partySeq = 0;
+
   /** Đang mở một ván thật (còn chờ đọc / ghi): không cho chen vào Phòng Thử. */
   private starting = 0;
   private async whileStarting(open: () => Promise<void>) {
@@ -701,10 +709,12 @@ export class App {
   }
 
   private async openLevel(charId: string, levelId: string, resume?: { runId: string; state: unknown }, at?: Spot) {
+    const seq = this.partySeq;
     this.leavePractice();
     this.endParty(levelId === 'village'); // ván chung thoát về làng: giữ phòng cho sảnh
     await this.pullFor(charId);
     await this.service.openCharacter(charId);
+    if (seq !== this.partySeq) return;
     this.store.set({ inVillage: false });
     if (resume) {
       const sc = (resume.state as { chain?: { id?: unknown; step?: unknown; done?: unknown } } | null)?.chain;
@@ -741,6 +751,7 @@ export class App {
   private async openParty(ctx: PartyContext, charId: string) {
     this.leavePractice();
     this.endParty();
+    this.partySeq++;
     this.party = ctx;
     const d = globalThis.document;
     if (d && typeof window !== 'undefined') this.partyLife = watchPageLifecycle(ctx.session, d, window, () => d.hidden);
@@ -784,7 +795,76 @@ export class App {
       this.lobbySess = p.session;
       this.store.set({ partyAutoOpen: true }); // mở Hành trình → sảnh tự mở lại
       this.lobbyKeepTimer = setTimeout(() => this.dropLobbySession(), LOBBY_KEEP_MS);
+      this.followKept(p.session);
     }
+  }
+
+  private keptOff: (() => void) | null = null;
+  private joining = false;
+
+  /**
+   * AC-101-6-10 (PD-954): khách về Làng riêng mà còn giữ phòng vẫn nghe phiên; ván kế có bé trong nhóm thì đưa vào luôn.
+   * Màn thắng và sảnh tự lo việc của chúng; bé đã rời phòng / vào màn một mình thì phiên đã bỏ.
+   */
+  private followKept(s: LanSession) {
+    this.keptOff?.();
+    const check = () => {
+      if (this.lobbySess !== s) return off();
+      if (this.canJoinKept(s)) void this.joinKept(s);
+    };
+    const offRoom = s.subscribe(check);
+    const offStore = this.store.subscribe(check);
+    const off = () => (offRoom(), offStore());
+    this.keptOff = off;
+  }
+
+  private canJoinKept(s: LanSession): boolean {
+    const { levelId, screen } = this.store.get();
+    const r = s.room;
+    return levelId === 'village' && screen !== 'title' && screen !== 'loading' && screen !== 'victory' && r.phase === 'started' && !!r.startInfo && r.party.includes(r.me);
+  }
+
+  private async joinKept(s: LanSession) {
+    if (this.joining) return;
+    this.joining = true;
+    try {
+      const { createPartyContext } = await import('@/party/context');
+      await this.changingDone; // đang đổi nghề: xong (cả Làng dựng lại) rồi mới vào
+      const charId = this.store.get().charId;
+      if (!charId || this.lobbySess !== s || !this.canJoinKept(s)) return;
+      this.sendHero(s); // đồ có thể vừa đổi ở Làng
+      const ctx = createPartyContext(s);
+      if (!ctx) return;
+      this.releaseKeptLobby();
+      this.closeVillageOverlays();
+      await this.playParty(ctx, charId);
+    } finally {
+      this.joining = false;
+    }
+  }
+
+  /** Khung không theo `screen`: đóng mà không chạy việc "sau khi đóng" (không nhận thưởng / vào màn thay bé). */
+  private closeVillageOverlays() {
+    this.dialogueDone = null;
+    this.dialogueChoose = null;
+    this.store.set({ dialogue: null, parentOpen: false, bossPick: null, tutorial: null, packReveal: null, ending: null });
+    questBoard.close();
+    charPanel.close();
+    mapFull.close();
+    infoCard.close();
+    friendPick.close();
+  }
+
+  /** Hồ sơ + tóm tắt nhân vật đang chọn cho phòng giữ lại (đi trong một tin `hello`). */
+  private sendHero(s: LanSession) {
+    const charId = this.store.get().charId;
+    const view = charId ? this.service.view(charId) : undefined;
+    if (!view) return;
+    const c = view.character;
+    const old = s.room.members.find((m) => m.seat === s.room.me)?.hero ?? s.hero;
+    const { n, lk: _lk, ...keep } = old ?? {}; // HP-4: `lk` theo bé sau khi đổi, không giữ của lần trước
+    // A4: tên theo bé đang chơi (phòng có thể giữ từ bé trước); đang ẩn tên thì vẫn không gửi.
+    s.setHero({ ...keep, ...(n === undefined ? {} : { n: c.name.slice(0, 12) }), cls: c.classId, g: c.gender === 'female' ? 'f' : 'm', lv: Math.max(1, Math.min(999, c.level)), ...lookOf(c) }, buildSummary(this.content, c, view.items));
   }
 
   /** Phiên phòng của bé đang chờ ⏳ ở làng riêng (cờ `party6`, AC-092-11-6); `partyWait` = true khi có. */
@@ -986,6 +1066,8 @@ export class App {
     const { charId } = this.store.get();
     if (!HERO_GATE.live || !charId || this.changing) return false;
     this.changing = true;
+    let done!: () => void;
+    this.changingDone = new Promise((r) => (done = r));
     try {
       for (const t of this.sweepTimers) clearTimeout(t);
       this.sweepTimers.clear();
@@ -996,6 +1078,7 @@ export class App {
       return await this.applyHero(charId, now.levelId ?? '', choice);
     } finally {
       this.changing = false;
+      done();
     }
   }
 
@@ -1012,13 +1095,7 @@ export class App {
     this.store.set((s) => ({ characters: s.characters.map((x) => (x.id === charId ? c : x)), accounts: { ...s.accounts, [charId]: accountSummary(this.content, view) } }));
     // Phòng giữ lại: hồ sơ và tóm tắt của cùng nghề đi trong một tin `hello`.
     const held = this.lobbySess ?? this.openLobby; // sảnh đang mở thì phiên nằm ở `openLobby`
-    const room = held?.room;
-    if (room) {
-      const old = room.members.find((m) => m.seat === room.me)?.hero;
-      const { n, lk: _lk, ...keep } = old ?? {}; // HP-4: `lk` theo bé sau khi đổi, không giữ của lần trước
-      // A4: tên theo bé đang chơi (phòng có thể giữ từ bé trước); đang ẩn tên thì vẫn không gửi.
-      held!.setHero({ ...keep, ...(n === undefined ? {} : { n: c.name.slice(0, 12) }), cls: c.classId, g: c.gender === 'female' ? 'f' : 'm', lv: Math.max(1, Math.min(999, c.level)), ...lookOf(c) }, buildSummary(this.content, c, view.items));
-    }
+    if (held?.room) this.sendHero(held);
     if (this.accounts instanceof SyncedAccountStore) void this.accounts.push(charId);
     // Dựng lại cảnh thay vì vá hình tại chỗ (TECH-100 4).
     // Hình đang nạp dở thì chờ nốt (dựng lại giữa chừng là tải lại từ đầu); trần 5 s để lỗi mạng không treo màn.
@@ -1130,6 +1207,7 @@ export class App {
   async enterVillage(charId: string) {
     this.restDismiss();
     await this.play(charId, 'village');
+    if (this.party) return; // đã được đưa vào ván chung trong lúc Làng đang dựng
     this.store.set({ inVillage: true });
     this.offerPendingBossPick(1500);
   }

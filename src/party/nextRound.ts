@@ -2,7 +2,7 @@
 // Thuần dữ liệu: quyết định nút theo `elig` (mỗi máy tự báo đủ điều kiện vào bản đồ kế) + dựng thông tin ván cho lệnh Bắt đầu.
 import type { Content } from '@/content';
 import type { StartInfo } from '@/net/protocol';
-import { regionOf, type RoomView } from '@/net/room';
+import { holdsAway, regionOf, type RoomView } from '@/net/room';
 import { baseOf, classesForParty, type ClassFlags } from './summary';
 
 /** Chờ tin `elig` của bạn này tối đa bao lâu (ms) trước khi coi là máy cũ (không gửi) → giữ hành vi cũ. */
@@ -30,7 +30,8 @@ export type NextState =
 
 /**
  * Trạng thái nút Chơi tiếp của đội. `due` = đã quá `ELIG_WAIT_MS` kể từ lúc hiện màn thắng.
- * Chỉ tính bạn đang nối có hồ sơ (bạn 📡 mất sóng không chặn, như hostGroup). Một mình trong phòng = chơi như cũ.
+ * Chỉ tính bạn đang nối có hồ sơ (bạn 📡 mất sóng không chặn, như hostGroup). Một mình trong phòng = chơi như cũ;
+ * còn bạn chỉ đang vắng (K-147) thì vẫn là nút của đội: chơi ngay, giữ phòng.
  */
 export function nextState(room: RoomView, regionId: string, due: boolean): NextState {
   if (room.phase !== 'lobby' || room.me < 0) return { kind: 'solo' };
@@ -38,7 +39,7 @@ export function nextState(room: RoomView, regionId: string, due: boolean): NextS
   const isHost = room.me === room.host;
   // IN-54: khách còn trong phòng ≥ 2 người luôn là khách (chờ đội trưởng), không tự rẽ chơi lẻ dù bạn khác đang 📡 mất sóng.
   if (!isHost && room.members.length >= 2) return { kind: 'guest', blocked: mates.filter((m) => room.elig[m.seat]?.r === regionId && room.elig[m.seat]!.ok === false).map((m) => m.seat) };
-  if (mates.length < 2) return { kind: 'solo' };
+  if (mates.length < 2 && !(isHost && holdsAway(room))) return { kind: 'solo' };
   const rep = (seat: number) => room.elig[seat]?.r === regionId ? room.elig[seat]! : null;
   const blocked = mates.filter((m) => rep(m.seat)?.ok === false).map((m) => m.seat);
   const missing = mates.some((m) => !rep(m.seat));
@@ -61,7 +62,7 @@ export function canShareVillage(room: RoomView): boolean {
  */
 export function buildNextStart(room: RoomView, level: string, lv: number, seed: string, me: ClassFlags = {}): StartInfo | null {
   const party = room.members.filter((m) => !m.away && m.hero && regionOf(room, m.seat) === regionOf(room, room.host)).sort((a, b) => a.seat - b.seat);
-  if (party.length < 2 || party.some((m) => !m.sum)) return null;
+  if (party.length < (holdsAway(room) ? 1 : 2) || party.some((m) => !m.sum)) return null;
   if (!classesForParty({ me: room.me, members: party }, me)) return null;
   return { level, lv: Math.max(1, Math.min(999, lv)), seed, seats: party.map((m) => baseOf(m.sum!)) };
 }

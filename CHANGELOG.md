@@ -80,6 +80,14 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Màn tạo nhân vật: khi có đủ 5 nghề thử (Sát Thủ + Dược Sĩ, chưa bật Gọi Thú), thẻ nghề không còn bị bẹp và đè nhau trên điện thoại nhỏ.
 - Chơi chung: bạn rớt mạng rồi vào lại ngay trước khi đổi chủ phòng không còn bị đứng hình tới hết ván (K-260101-143).
 - Nút «Hồi Bóng» của Sát Thủ có hình mới: lục giác chàm, trăng bạc, chiếc lá và dấu cộng, không còn hình trái tim (K-260101-145, PD-975).
+- Đội có máy đang dùng bản cũ thì màu các bé vẫn giống nhau trên mọi máy; thêm bài kiểm nhiều máy cho việc bạn vắng, bạn về.
+- Đi tiếp cùng đội mà có bạn vắng thì mỗi bé vẫn giữ đúng màu và số của mình (trước đây bé đứng sau bạn vắng bị đổi màu, đổi số).
+- Phòng hai bé: bạn lỡ mất mạng mà đội trưởng bấm đi tiếp thì đội trưởng chơi ngay, phòng vẫn giữ; bạn nối lại thấy nút ↩ để về đội (trước đây phòng bị bỏ, bạn không còn đường về).
+- Nội bộ (bản 1.0.1): thêm bài kiểm nút ↩ về đội ở sảnh.
+- Nội bộ (bản 1.0.1): thêm bài kiểm 2 và 3 máy cho việc bé nối lại đi cùng ván kế; nút ↩ nằm trên nhãn gỡ lỗi của bản thử.
+- Bé lỡ ván kế vì mất mạng thì ở Làng và sảnh có nút ↩ để về lại đội ngay giữa ván.
+- Bé nối mạng lại đúng lúc cả đội đang đếm 3-2-1 thì được vào luôn cùng đội.
+- Bé mất mạng đúng lúc thắng ván, nối lại về Làng rồi vẫn được tự đưa vào ván kế cùng bạn, kể cả khi đang mở Balo, Cửa hàng hay đang nói chuyện.
 
 ## [0.9.9] · 2027-01-01
 

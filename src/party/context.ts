@@ -1,6 +1,7 @@
 // Ván chơi chung đang diễn ra, giữ ở App (`app.party`): phiên LAN + dây nối host/client. MazeScene đọc để biết đang chơi một mình hay cùng bạn.
 // Chuyển quyền chủ phòng (relay gửi `host`): client được chọn dựng World chuẩn từ ảnh gần nhất và thành host; host cũ nối lại thì thành client.
 import { soloMatch } from '@/net/room';
+import { RSEAT_FLAG } from '@/net/protocol';
 import type { LanSession } from '@/net/session';
 import type { SeatSummary } from '@/net/protocol';
 import { World } from '@/sim/world';
@@ -51,6 +52,12 @@ export class PartyContext {
     this.lastEmoteId = session.room.emote?.id ?? 0;
     this.offRoom = session.subscribe(() => this.onRoom());
     session.conn.setGraceMs(IN_GAME_RECONNECT_MS);
+  }
+
+  /** `party` để tra màu, số theo ghế phòng: có máy bản cũ (thiếu cờ `rseat`, tô theo chỗ sim) thì rỗng để mọi máy tô giống nhau. */
+  get lookParty(): readonly number[] {
+    const { me, members } = this.session.room;
+    return this.info.party.every((s) => s < 0 || s === me || !!members.find((m) => m.seat === s)?.f?.includes(RSEAT_FLAG)) ? this.info.party : [];
   }
 
   /** C9: ván một ghế (bé chơi một mình). */
