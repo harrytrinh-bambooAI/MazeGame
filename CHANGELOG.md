@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- (Tài liệu, tạo phòng và chơi chung 4–6 bé) Chốt 12 điểm còn chờ: mỗi vùng có một hình cách chơi riêng, bé chờ lượt được nghe lời giải thích, danh hiệu của Hai Đèn đổi thành «Người Thắp Đèn», trùm không hồi máu nhiều hơn khi đội đông; game chưa đổi (K-260101-48).
 - (Tài liệu, tạo phòng) Viết yêu cầu cho màn chọn cách chơi khi tạo phòng: mỗi chế độ có hình và lời đọc, bạn vào phòng thấy đúng trò đội trưởng chọn; game chưa đổi (K-260101-55).
 - (Tài liệu, chơi chung 4–6 bé) Kế hoạch kỹ thuật cho bản 1.0.1: đã đo gói mạng đủ cho 6 bé, chia việc thành từng thẻ nhỏ, có cách tắt nhanh; còn phải đo trên điện thoại thật; game chưa đổi (K-260101-40).
 - (Tài liệu, chơi chung 4–6 bé và Giữ Cổng) Sửa yêu cầu theo điều đã chốt: phòng nhận tới cỡ đã đo đạt (3 đến 6), bạn về sớm thì quái và trùm nhẹ đi ở lượt sau, ô chỗ đứng chỉ sáng khi bé vừa bước vào và dừng lại; game chưa đổi (K-260101-47).
