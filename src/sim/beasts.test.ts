@@ -140,7 +140,10 @@ describe('kéo, trói (AC-099-5-9, 5-10, 5-11)', () => {
     const s = foe(w, 2 * TILE, 100);
     setDef(s, { shield: {} as never });
     const [x0, sx0] = [e.pos.x, s.pos.x];
+    const at = [w.beasts[0]!.x, w.beasts[0]!.y];
+    w.hero.pos.x -= 40; // gấu đứng yên dù bé đi chỗ khác
     step(w, ms(2000));
+    expect([w.beasts[0]!.x, w.beasts[0]!.y]).toEqual(at);
     expect(e.pos.x).toBeLessThan(x0 - 20);
     expect(s.pos.x).toBe(sx0);
     expect(lost(e)).toBe(0);
@@ -165,6 +168,66 @@ describe('kéo, trói (AC-099-5-9, 5-10, 5-11)', () => {
     expect(hits(ev).filter((h) => h.uid === b.uid)).toHaveLength(1);
     expect(ev.filter((x) => x.type === 'enemyStunned')).toHaveLength(2);
     expect(ev.filter((x) => x.type === 'strike').length).toBeLessThanOrEqual(2);
+  });
+});
+
+// K-251231-937 P1: quái BIẾT CHẠY đuổi theo bé đứng bên kia gấu. Bài tốc độ 0 ở trên không thấy được lỗi này.
+describe('gấu giữ quái biết chạy (AC-099-5-9, K928 P1)', () => {
+  const WIDE = Array.from({ length: 21 }, (_, y) => (y === 0 || y === 20 ? '#'.repeat(30) : '#' + Array.from({ length: 28 }, (_, x) => (y === 10 && x === 14 ? 'P' : '.')).join('') + '#'));
+  const BEAR = { durationMs: 5000, intervalMs: 500, aheadTiles: 2.5, radius: 160, pull: 200 };
+  const FORMS = { a: BEAR, b: { ...BEAR, radius: 208, pull: 240 }, c: { ...BEAR, radius: 144, aheadTiles: 2, stunMs: 200 } };
+  /** Giờ (ms) quái ra khỏi vòng 160 px quanh chỗ gấu; -1 = còn trong vòng sau 5 s. */
+  function leftAt(id: string, form?: keyof typeof FORMS, elite = false) {
+    const w = new World(parseAsciiLevel('t', 'forest', 1, WIDE), content, { seed: 's', heroStats: stats });
+    w.enemies.length = 0;
+    step(w);
+    w.godMode = true;
+    const h = w.hero;
+    h.setFacing(1, 0);
+    const bx = h.pos.x + 2.5 * TILE;
+    if (form) call(w, FORMS[form]);
+    h.pos.x -= 4 * TILE;
+    const e = w.spawnEnemy(id, Math.floor((bx + 90) / TILE), Math.floor(h.pos.y / TILE));
+    Object.assign(e.pos, { x: bx + 90, y: h.pos.y });
+    Object.assign(e, { elite, hp: 1e7, maxHp: 1e7, aggro: true });
+    let out = -1;
+    for (let i = 0; i < 300 && out < 0; i++) {
+      step(w);
+      if (Math.abs(e.pos.x - bx) > 160 + e.radius) out = Math.round(i * STEP_MS);
+    }
+    expect(lost(e)).toBe(0);
+    return out;
+  }
+  const FOES = ['moss_wolf', 'golem_dam', 'linh_cot', 'nam_bao_tu'];
+  it.each(FOES)('%s: dạng a, b, c giữ đủ 5 s', (id) => {
+    const t = { none: leftAt(id), a: leftAt(id, 'a'), b: leftAt(id, 'b'), c: leftAt(id, 'c') };
+    console.log('GAU', id, JSON.stringify(t));
+    expect([t.a, t.b, t.c]).toEqual([-1, -1, -1]);
+  });
+  it('tinh anh cũng bị giữ', () => {
+    expect(leftAt('golem_dam', 'a', true)).toBe(-1);
+  });
+  it('quái đang ra đòn hoặc đang biến hình không bị khựng cắt ngang; quái cầm khiên không khựng', () => {
+    const w = mk();
+    call(w, { aheadTiles: 2, intervalMs: 500, pull: 200 });
+    const es = [0, 1, 2].map((i) => foe(w, 2 * TILE + 60, i * 30 - 30));
+    const s = foe(w, 2 * TILE, 100);
+    setDef(s, { shield: {} as never });
+    step(w, ms(200) - 1); // ngay trước nhịp kéo đầu (200 ms)
+    Object.assign(es[1]!, { attackOrigin: { ...es[1]!.pos }, attackDir: { x: 0, y: 0 } }); // cú lao đứng tại chỗ, không tự hết vì đã đi đủ quãng
+    (['telegraph', 'attack', 'transform'] as const).forEach((st, i) => es[i]!.setState(st, w.time, 60_000));
+    const ev = step(w, 2);
+    expect(ev.filter((x) => x.type === 'beastAct')).toHaveLength(1);
+    expect(es.map((e) => e.state)).toEqual(['telegraph', 'attack', 'transform']);
+    expect(s.state).not.toBe('hurt');
+  });
+  it('dạng c: khựng kéo dài qua hết trói để đà kéo chậm còn tác dụng', () => {
+    const w = mk();
+    call(w, { aheadTiles: 2, intervalMs: 500, pull: 200, stunMs: 200 });
+    const e = foe(w, 2 * TILE + 100, 0);
+    step(w, ms(200) + 1);
+    expect(e.state).toBe('hurt');
+    expect(e.stateUntil - e.stateSince).toBe(200 + content.combat.enemyHurtStunMs);
   });
 });
 
@@ -404,5 +467,100 @@ describe('tất định, không đụng bé khác, không rút rng (G4, G6, AC-0
     rush(w);
     step(w, ms(1500));
     expect([o.pos.x, o.pos.y, o.hp]).toEqual(before);
+  });
+});
+
+// K-251231-937 (K928 mục 5): AC mà GT-2 mới chỉ kiểm mã, nay kiểm theo hành vi. 2-8 (tạm dừng) ở src/game/scenes/beastPause937.test.ts.
+describe('vật thú không chặn bé, quái, đạn (AC-099-2-7)', () => {
+  it('cùng ván có và không có đủ 6 loại thú không tác dụng: đường đi của bé, quái và đạn trùng từng nhịp', () => {
+    const run = (on: boolean) => {
+      const w = mk(2);
+      step(w);
+      for (const h of w.heroes) h.pos.x += 3 * TILE;
+      w.hero.setFacing(1, 0);
+      if (on) for (const summon of ['bird', 'bear', 'treant', 'tiger', 'lifetree', 'grove']) call(w, { summon, durationMs: 9000, radius: 60, aheadTiles: 1 });
+      const e = w.spawnEnemy('leaf_beetle', 1, 1);
+      Object.assign(e.pos, { x: w.hero.pos.x + 200, y: w.hero.pos.y });
+      e.aggro = true;
+      w.fireHeroShot({ x: 1, y: 0 }, { speed: 200, rangeTiles: 7, radius: 10, damageMul: 1, fx: 'a', pierce: 0, aoeRadius: 0, aoeMul: 1 });
+      const trace: unknown[] = [];
+      for (let i = 0; i < 180; i++) {
+        w.step([{ ...NO_INPUT, mx: i < 60 ? 1 : 0 }, NO_INPUT]);
+        w.drainEvents();
+        trace.push([w.heroes.map((h) => [h.pos.x, h.pos.y, h.hp]), e.pos.x, e.pos.y, e.hp, w.heroShots.map((p) => [p.pos.x, p.pos.y])]);
+      }
+      return { trace, beasts: w.beasts.length };
+    };
+    const a = run(false);
+    const b = run(true);
+    expect(b.beasts).toBeGreaterThan(0);
+    expect(b.trace).toEqual(a.trace);
+  });
+});
+
+describe('thú và trùm, công hạ (AC-099-5-6, 6-1, 6-3)', () => {
+  const regions = Object.keys(BOSS_ARENAS);
+  /** Trùm đứng yên cách bé 0 100 px; `front` = khiên trước của trùm đang đỡ. */
+  const arena = (region: string, n = 1, front = false) => {
+    const w = new World(bossArena(region, 10)!.level, content, { seed: 's', ...(n > 1 ? { party: Array.from({ length: n }, () => seatOf) } : { heroStats: stats }) });
+    w.enemies.length = 0;
+    const b = w.boss!;
+    (b as unknown as { shieldBlocks: () => boolean }).shieldBlocks = () => front;
+    (b as unknown as { update: () => void }).update = () => {};
+    b.state = 'idle' as never;
+    for (const h of w.heroes) h.pos = { x: b.pos.x - 100, y: b.pos.y };
+    for (const h of w.heroes) h.setFacing(1, 0);
+    w.rng.next = () => 0.5;
+    return { w, b };
+  };
+  const paths: [string, Record<string, number | string> | null][] = [
+    ['thú chớp', null],
+    ['vật thú theo nhịp', { summon: 'tiger', damageMul: 1, intervalMs: 5000, radius: 200 }],
+    ['vật thú không nhịp', { summon: 'treant', damageMul: 1, stunMs: 500, radius: 200 }],
+  ];
+  const release = (w: World, p: (typeof paths)[number][1], seat: number) => (p ? call(w, p, seat) : rush(w, {}, seat));
+
+  it.each(paths)('%s: ăn hệ số của đúng bé gọi; khiên trước của trùm chặn', (_n, p) => {
+    const dmg = (mulSeat: number | null, front = false) => {
+      const { w, b } = arena('forest', 2, front);
+      if (mulSeat !== null) w.heroes[mulSeat]!.kitDmgMul = 1.5;
+      const hp = b.hp;
+      release(w, p, 1);
+      step(w, ms(1000));
+      return hp - b.hp;
+    };
+    const plain = dmg(null);
+    expect(plain).toBeGreaterThan(0);
+    expect(Math.abs(dmg(1) - plain * 1.5)).toBeLessThanOrEqual(2);
+    expect(dmg(0)).toBe(plain);
+    expect(dmg(null, true)).toBe(0);
+  });
+  it.each(regions)('%s: dấu chim tăng sát thương lên trùm đúng 6 %, 2 chim không cộng', (region) => {
+    const dmg = (birds: number) => {
+      const { w, b } = arena(region, 2);
+      for (let s = 0; s < birds; s++) call(w, { summon: 'bird', radius: 192, markMul: 0.06 }, s);
+      const hp = b.hp;
+      rush(w);
+      step(w, ms(1000));
+      return hp - b.hp;
+    };
+    const plain = dmg(0);
+    expect(dmg(1)).toBeGreaterThan(plain);
+    expect(Math.abs(dmg(1) - plain * 1.06)).toBeLessThanOrEqual(2);
+    expect(dmg(2)).toBe(dmg(1));
+  });
+  it.each(paths.slice(1))('%s: đòn cuối lên quái và trùm tính cho bé gọi (ghế 1)', (_n, p) => {
+    const w = mk(2);
+    const e = foe(w, 100, 0);
+    e.hp = 1;
+    w.heroes[1]!.pos = { ...w.hero.pos };
+    call(w, p!, 1);
+    expect(step(w, ms(1000)).find((x) => x.type === 'enemyDefeated')).toMatchObject({ uid: e.uid, seat: 1 });
+    const boss = arena('forest', 2);
+    boss.b.hp = 1;
+    call(boss.w, p!, 1);
+    const ev = step(boss.w, ms(1000));
+    expect(ev.some((x) => x.type === 'bossDefeated')).toBe(true);
+    expect(ev.filter((x) => x.type === 'bossHit').at(-1)).toMatchObject({ seat: 1 });
   });
 });
