@@ -119,3 +119,35 @@ describe('chỗ đã lưu (nút «↩ Về đội»)', () => {
     expect(store.getItem(SAVED_SEAT_KEY)).not.toBeNull();
   });
 });
+
+
+describe('bạn ghé phòng đúng lúc bé một mình mất mạng (R-3)', () => {
+  const visit = async () => {
+    const m = await match(1, [0]);
+    const friend = m.net.make(1);
+    friend.join(m.code);
+    await tick();
+    return { ...m, friend };
+  };
+  it('bạn rời sau khi bé rớt → phòng còn đủ 150 giây, bé vào lại', async () => {
+    const { friend, h, rooms, code, lose } = await visit();
+    const back = lose();
+    await pass(5);
+    friend.leave();
+    await pass(15);
+    expect(rooms.has(code)).toBe(true);
+    await back();
+    expect(h.room).toMatchObject({ phase: 'started', me: 0, code });
+  });
+  it('bạn rớt trước, bé rớt sau → phòng còn đủ 150 giây, quá thì đóng', async () => {
+    const { net, friend, rooms, code, lose } = await visit();
+    friend.line.down = true;
+    net.drop(friend);
+    await pass(2);
+    lose();
+    await pass(20);
+    expect(rooms.has(code)).toBe(true);
+    await pass(135);
+    expect(rooms.has(code)).toBe(false);
+  });
+});

@@ -187,6 +187,11 @@ export class FakeNetwork {
   private migrate(r: FRoom, old: number) {
     const m = r.members.get(old);
     if (!m || m.sock || r.host !== old || !this.rooms.has(r.code)) return;
+    // R-3, như relay thật: ván một ghế không còn ai đang nối thì giữ đủ `graceMs`.
+    if (r.solo && ![...r.members.values()].some((x) => x.sock)) {
+      m.timer = setTimeout(() => this.drop(r, old), Math.max(0, this.graceMs - this.hostGraceMs));
+      return;
+    }
     r.declined = new Set([old]);
     if (!this.pickHost(r)) return;
     m.timer = setTimeout(() => this.drop(r, old), Math.max(0, this.graceMs - this.hostGraceMs));
