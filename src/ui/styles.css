@@ -3489,3 +3489,6 @@ body:has(.jn-sub) .reload-chip { display: none; }
 @media (min-width: 860px) {
   .bag-doll-body .detail-col.pane .detail .actions .btn[data-testid='sell'] { white-space: normal; }
 }
+
+/* Phòng Thử (US-100-6): nút ra ở góc phải trên, trong vùng an toàn. */
+.practice-exit { position: fixed; top: calc(8px + var(--sa-t, 0px)); right: calc(8px + var(--sa-r, 0px)); min-width: 110px; height: 52px; z-index: 40; white-space: nowrap; }

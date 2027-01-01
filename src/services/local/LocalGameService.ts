@@ -14,10 +14,12 @@ import { makeBundle, migrateData, readBundle, SaveFormatError, validateData } fr
 import { STORE_NAMES, type BackupRecord, type SaveData, type StorageAdapter } from '@/storage/types';
 import type { StoreName } from '@/domain/records';
 import { makeCharacterBundle, mergeCharacterInto, readCharacterBundle } from '@/storage/characterBundle';
-import type { CommandInput, GameService, RestoreMark, ServiceEvent } from '../GameService';
+import type { CharacterView } from '@/domain/commands/types';
+import type { CommandInput, CommandOutcome, GameService, RestoreMark, ServiceEvent } from '../GameService';
 import { CommandProcessor } from '../processor';
 
 const BACKUP_SLOTS = 2;
+const TRIAL = 'Đang thử nghề: không lưu gì.';
 /**
  * meta `autoRestored:<id>` = `RestoreMark` của nhân vật app TỰ khôi phục (0 = đã đối chiếu xong với máy chủ, PD-791). Mỗi nhân vật
  * một khoá nên hai lần đồng bộ song song không ghi đè dấu của nhau. Kiểu cũ (một số, hoặc một mảng ở `autoRestored`) vẫn đọc được.
@@ -41,6 +43,8 @@ export class LocalGameService implements GameService {
   /** Dữ liệu trên máy do bản game mới hơn ghi: sau `init`, mọi thao tác ghi chỉ vào bộ nhớ (PD-761). */
   newerData = false;
   private storage: FreezableStorage;
+  /** Phòng Thử (TECH-100 7): nhân vật tạm, chỉ ở bộ nhớ. Khác null = mọi đường ghi của dịch vụ bị chặn. */
+  private trial: CharacterView | null = null;
 
   constructor(
     disk: StorageAdapter,
@@ -53,6 +57,26 @@ export class LocalGameService implements GameService {
       this.emit({ type: 'save.newer' });
     });
     this.processor = new CommandProcessor(this.storage, content, { allowDev: opts.allowDev, now: this.now });
+  }
+
+  get inTrial() {
+    return !!this.trial;
+  }
+
+  /** Vào chế độ thử: từ đây `view()` trả nhân vật do `build` dựng từ bản THẬT (gọi lại = đổi nghề thử), không ghi gì xuống kho. */
+  startTrial(charId: string, build: (real: CharacterView) => CharacterView) {
+    const real = this.processor.view(charId);
+    if (!real) throw new Error('Không tìm thấy nhân vật.');
+    this.trial = build(real);
+    return this.trial;
+  }
+
+  endTrial() {
+    this.trial = null;
+  }
+
+  private refuseTrial() {
+    if (this.trial) throw new Error(TRIAL);
   }
 
   async init() {
@@ -152,6 +176,7 @@ export class LocalGameService implements GameService {
   }
 
   async createCharacter(input: NewCharacterInput, opts: { starterKit?: boolean } = {}) {
+    this.refuseTrial();
     const requestId = newRequestId();
     const id = uuidFrom(new Rng(requestId));
     const rec = newCharacter(this.content, input, id, this.now());
@@ -167,11 +192,13 @@ export class LocalGameService implements GameService {
   }
 
   async deleteCharacter(charId: string) {
+    this.refuseTrial();
     this.processor.close(charId);
     await this.storage.deleteCharacter(charId);
   }
 
   async openCharacter(charId: string) {
+    if (this.trial?.character.id === charId) return this.trial;
     const v = await this.processor.open(charId);
     if (!v) throw new Error('Không tìm thấy nhân vật.');
     // PD-790: sách biến thể bé đã có đổi thành trang. Ghi hỏng thì sách còn nguyên, lần mở sau đổi tiếp.
@@ -186,10 +213,13 @@ export class LocalGameService implements GameService {
   }
 
   view(charId: string) {
+    if (this.trial?.character.id === charId) return this.trial;
     return this.processor.view(charId);
   }
 
-  async dispatch<R = unknown>(cmd: CommandInput) {
+  async dispatch<R = unknown>(cmd: CommandInput): Promise<CommandOutcome<R>> {
+    // Một cửa: thưởng, lưu lượt dở, dùng đồ, nhiệm vụ, thành tích, giờ chơi đều đi qua đây.
+    if (this.trial) return { ok: false, error: { code: 'TRIAL', message: TRIAL } };
     const out = await this.processor.dispatch<R>(cmd);
     if (out.ok) for (const event of out.events) this.emit({ type: 'domain', charId: cmd.charId, event });
     return out;
@@ -215,10 +245,12 @@ export class LocalGameService implements GameService {
   }
 
   async clearAutoRestored(charId: string) {
+    if (this.trial) return;
     if (await this.isAutoRestored(charId)) await this.storage.setMeta(restoredKey(charId), 0);
   }
 
   async backupNow() {
+    if (this.trial) return;
     const backups = await this.storage.readBackups();
     const newest = backups.sort((a, b) => b.at - a.at)[0];
     const slot = newest ? (newest.slot + 1) % BACKUP_SLOTS : 0;
@@ -238,6 +270,7 @@ export class LocalGameService implements GameService {
   }
 
   async importSave(text: string) {
+    this.refuseTrial();
     let raw: unknown;
     try {
       raw = JSON.parse(text);
@@ -271,6 +304,7 @@ export class LocalGameService implements GameService {
 
   /** Nhập JSON nhân vật: cùng id → thay dữ liệu nhân vật đó, id mới → thêm nhân vật. Sao lưu trước khi ghi, ghi nguyên tử. */
   async importCharacter(text: string) {
+    this.refuseTrial();
     const b = readCharacterBundle(parseJson(text));
     const current = await this.storage.exportData();
     // Dữ liệu trên máy đang hỏng (PD-797): chỉ kiểm bản nhập, không để bản ghi hỏng khác chặn việc lấy lại.
