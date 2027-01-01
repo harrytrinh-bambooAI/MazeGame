@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Thêm giọng đọc cho câu báo mất mạng khi nhập ID (K-251231-902).
 - Cây kỹ năng không còn hình trái tim: hồi máu dùng lá 🌿, nút Da Dày dùng 🧥 (S98-40).
 - Bản lưu bị lỗi thì game hiện câu tiếng Việt «Nhờ bố mẹ bật mạng rồi mở lại game»; các lỗi kỹ thuật tiếng Anh khác cũng không còn hiện ra cho bé (S98-39).
 - Nhập ID lúc mất mạng (hoặc máy chủ lỗi) thì game nói «Chưa có mạng», không còn báo ID sai; sai nhiều vẫn bị chờ như trước (S98-38).
