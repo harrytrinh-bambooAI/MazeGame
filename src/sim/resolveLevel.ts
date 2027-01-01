@@ -3,6 +3,7 @@ import type { Content } from '@/content';
 import { clampEnemyLevel } from '@/domain/combat/enemyStats';
 import { parseAsciiLevel, type LevelDef } from './level';
 import { bossArena } from './bossArenas';
+import { HOLD_PREFIX, holdLevel } from './holdMap';
 import { villageLevel, VILLAGE_ID, type VillageVisitor } from './village';
 import { generateMaze } from './maze/generate';
 import { buildQuestPlans, buildStoryPlans, decodeQuests, type QuestPlan } from './quests';
@@ -54,6 +55,12 @@ export function resolveLevel(content: Content, levelId: string, playerLevel: num
       arena.name = `${arena.name} · ${boss[3] === 'hard' ? 'Khó' : 'Rất khó'}`;
     }
     return { level: arena.level, name: arena.name, generated: false };
+  }
+  if (levelId.startsWith(HOLD_PREFIX)) {
+    const h = /^hold:gate:([a-z_]+):[A-Za-z0-9-]+$/.exec(levelId);
+    const region = h ? content.regionById.get(h[1]!) : undefined;
+    if (!region?.levelRange) throw new Error(`Màn không tồn tại: ${levelId}`);
+    return { level: holdLevel(levelId, region.id, clampEnemyLevel(region, playerLevel)), name: `🏰 ${region.name} · Giữ Cổng`, generated: false };
   }
   const short = resolveShortRun(content, levelId, playerLevel);
   if (short) return short;
@@ -116,5 +123,5 @@ function placeInArena(level: LevelDef, plans: QuestPlan[]) {
 /** Vùng của màn (để tải đúng bundle ảnh trước khi sinh). */
 export function levelRegion(content: Content, levelId: string): string {
   if (levelId === VILLAGE_ID) return 'village';
-  return content.levels.get(levelId)?.regionId ?? /^(?:gen|boss|quick|race):([a-z_]+)/.exec(levelId)?.[1] ?? 'forest';
+  return content.levels.get(levelId)?.regionId ?? /^(?:gen|boss|quick|race|hold:gate):([a-z_]+)/.exec(levelId)?.[1] ?? 'forest';
 }

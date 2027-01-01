@@ -9,6 +9,10 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Chơi chung: rời phòng rồi tạo phòng mới thì phòng mới mở ở 🌀 Mê cung tự do; bé vừa theo 📜 hay 🔦 của đội trưởng không mang theo sang phòng mình (K-260101-90).
 - Chơi chung: bấm «↩ Về đội» không được rồi tạo phòng mới thì phòng mới mở ở 🌀 Mê cung tự do, không còn dính 📜 và mức Khó của lần trước (K-260101-90).
 - Chơi chung: game vừa cập nhật mà đội trưởng bấm «↩ Về đội» thì nút 🚀 sáng lại khi bạn đang trong phòng (K-260101-90).
+- Nội bộ (bản 1.0.2): «Giữ Cổng» có hình riêng trong ván: cổng ba mức, cửa quái, ô đứng đánh / đỡ / hồi máu, mũi chỉ đường, cùng kiểu với tranh chọn trò; chưa mở, bé chưa thấy gì mới (K-260101-184).
+- Nội bộ (bản 1.0.2): vẽ sẵn hình trong ván của «Giữ Cổng» (cổng lành, nứt, sắp vỡ; đường quái đi; ô đứng theo vai; quái chờ ra; tiếng); chưa mở, bé chưa thấy gì mới (K-260101-91).
+- Nội bộ (bản 1.0.2): phần thưởng «Giữ Cổng» (thắng lần đầu nhiều vàng và danh hiệu «Người Giữ Cổng», thắng lại ít vàng; một ván chỉ nhận một lần; số chưa đo); chưa mở, bé chưa thấy gì mới (K-260101-82).
+- Nội bộ (bản 1.0.2): «Giữ Cổng» có map riêng và bảng đợt quái cho 1–6 bé (số chưa đo); chưa mở, bé chưa thấy gì mới (K-260101-82).
 - Chơi chung: ở sảnh, đội trưởng rời đội hoặc tải lại trang thì 📜 Cốt truyện, 🔦 Hai Đèn và mức trùm đã chọn còn nguyên, không còn tự về 🌀 Tự do (K-260101-60).
 - Nội bộ (bản 1.0.2): danh sách chế độ chơi chung thành một bảng dữ liệu, máy trong phòng nhận được chế độ chủ chọn và nhớ khi tải lại; chưa đổi gì bé thấy (K-260101-60).
 - Nội bộ (bản 1.0.1): game đã hiểu phòng 4–6 bé nhưng vẫn đặt trần 3; phòng có bạn dùng bản cũ thì sảnh hiện đúng 3 ô cho mọi máy (K-260101-53).
