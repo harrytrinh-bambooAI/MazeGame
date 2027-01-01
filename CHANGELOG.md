@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Nội bộ (bản 1.0.2, Giữ Cổng): có quãng chuẩn bị chọn chỗ đứng, ba đợt rồi boss nhỏ, thắng, thua và thử lại; chế độ vẫn khoá (K-260101-203, thẻ C4).
+- Ba câu nhắc mới ở sảnh chọn trò có giọng đọc.
 - Nội bộ (bản 1.0.2, Giữ Cổng): quái khoẻ theo sức đánh của đội, đòn quái trừ theo phần máu của từng bé, có boss nhỏ cuối; chế độ vẫn khoá (K-260101-203, thẻ C5).
 - Nội bộ (bản 1.0.2, Giữ Cổng): quái đi theo đường tới cổng, bé lại gần hoặc đánh thì quay sang bé rồi về đường, tối đa 6 con đánh cổng cùng lúc; chế độ vẫn khoá, bé chưa thấy gì (K-260101-203, thẻ C3).
 - Chơi chung (bản 1.0.2): tạo phòng là chọn trò bằng hình ngay; trong phòng đội trưởng đổi trò và vùng bằng hai nút có ảnh, khách thấy trò có 👑; bạn dùng máy cũ thì nút 🚀 khoá 🔒 tới khi đổi trò khác (K-260101-84 M3).
