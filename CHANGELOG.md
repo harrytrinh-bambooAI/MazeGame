@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Đổi nghề (chưa mở): quà trùm không hiện trong Phòng Thử, về Làng mời lại.
 - Đổi nghề (chưa mở): ra Phòng Thử về bảng ở Làng thì Làng đứng yên dưới bảng.
 - Đổi nghề (chưa mở): đang ghi lệnh đổi thì chưa vào Phòng Thử, danh sách nhân vật không mang nhầm nghề đang thử.
 - Đổi nghề (chưa mở): bản vẽ 3D không còn ghi đè lượt mê cung dở khi thoát từ Phòng Thử.

@@ -1381,6 +1381,7 @@ export class App {
   private openBossPickWhenFree(src: { key: string; regionId: string; bossId: string; pity?: { count: number; need: number; guaranteed: boolean } }, delay: number, tries = 0) {
     setTimeout(() => {
       if ((this.store.get().dialogue || this.store.get().ending) && tries < 60) return this.openBossPickWhenFree(src, 700, tries + 1);
+      if (this.practiceBack) return; // đang thử nghề: để lần về Làng mời lại
       this.openBossPick(src);
     }, delay);
   }
