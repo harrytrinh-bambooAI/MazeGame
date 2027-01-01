@@ -1,0 +1,40 @@
+
+Running 3 tests using 1 worker
+
+  ✘  1 [chromium] › tests/e2e/talent_fx_element.spec.ts:34:7 › US-092-17 hệ 667x375 › AC-092-17-3 · mage: họ hình theo fxPrefix + icon của hệ set, cỡ theo tầng (8.0s)
+  ✓  2 [chromium] › tests/e2e/talent_fx.spec.ts:47:5 › US-091 lấp AC 667x375 › AC-091-13-1 · 40 đòn tầng 4 một khung: hạt mới còn sống ≤ 60, phần vượt gộp thành vòng (9.1s)
+  ✓  3 [chromium] › tests/e2e/talent_fx.spec.ts:58:5 › US-091 lấp AC 932x430 › AC-091-13-6 · giảm chuyển động: vòng gộp giữ kích cỡ (không nở), số hạt vẫn ≤ 60; bình thường thì nở (10.5s)
+
+
+  1) [chromium] › tests/e2e/talent_fx_element.spec.ts:34:7 › US-092-17 hệ 667x375 › AC-092-17-3 · mage: họ hình theo fxPrefix + icon của hệ set, cỡ theo tầng 
+
+    Error: T4 clip creep_bo_phao.projectile.side
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      41 |         expect(t0.texts.some((t) => t.startsWith(es.icons[0]!)), `số gộp ${t0.texts}`).toBe(true);
+      42 |         expect(t0.anims.some((a) => a.includes(`${es.fxPrefix}10`)), `T0 clip ${t0.anims}`).toBe(true);
+    > 43 |         expect(t4.anims.some((a) => a.includes(`${es.fxPrefix}50`)), `T4 clip ${t4.anims}`).toBe(true);
+         |                                                                                             ^
+      44 |       });
+      45 |     }
+      46 |
+        at /Users/harry/.claude/jobs/51cfd598/tmp/j371/tests/e2e/talent_fx_element.spec.ts:43:93
+
+    Error Context: ../j371out/fxmini/e2e-talent_fx_element-US-0-1119a-con-của-hệ-set-cỡ-theo-tầng-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../j371out/fxmini/e2e-talent_fx_element-US-0-1119a-con-của-hệ-set-cỡ-theo-tầng-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace ../j371out/fxmini/e2e-talent_fx_element-US-0-1119a-con-của-hệ-set-cỡ-theo-tầng-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests/e2e/talent_fx_element.spec.ts:34:7 › US-092-17 hệ 667x375 › AC-092-17-3 · mage: họ hình theo fxPrefix + icon của hệ set, cỡ theo tầng 
+  2 passed (31.0s)
+rc=1

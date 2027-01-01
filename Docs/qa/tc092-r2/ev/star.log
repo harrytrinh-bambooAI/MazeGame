@@ -1,0 +1,38 @@
+START 19:59:35 load averages: 20.33 18.71 13.83
+
+ RUN  v5.0.4 /Users/harry/.claude/jobs/51cfd598/tmp/h380
+
+stdout | Docs/qa/tc092-r2/r2_092_helen_star.probe.test.ts > TC-092-16-2 · phút tới ⭐1 / ⭐4 mọi Lối > đo
+STAR {"lane":"khien_day_len","level":1,"tier":0,"starAt0":12,"runsPerMin":2,"min1":6,"min4":24,"ok1":false,"ok4":false,"active":true}
+STAR {"lane":"khien_day_len","level":10,"tier":1,"starAt0":12,"runsPerMin":1,"min1":12,"min4":48,"ok1":true,"ok4":true,"active":true}
+STAR {"lane":"khien_day_len","level":20,"tier":2,"starAt0":12,"runsPerMin":1.6666666666666667,"min1":7.199999999999999,"min4":28.799999999999997,"ok1":false,"ok4":false,"active":true}
+STAR {"lane":"khien_day_len","level":30,"tier":3,"starAt0":12,"runsPerMin":2.3333333333333335,"min1":5.142857142857142,"min4":20.57142857142857,"ok1":false,"ok4":false,"active":true}
+STAR {"lane":"set_nhay","level":1,"tier":0,"starAt0":1050,"runsPerMin":88.33333333333333,"min1":11.88679245283019,"min4":47.54716981132076,"ok1":true,"ok4":true,"active":true}
+STAR {"lane":"set_nhay","level":10,"tier":1,"starAt0":1050,"runsPerMin":89.33333333333333,"min1":11.753731343283583,"min4":47.01492537313433,"ok1":true,"ok4":true,"active":true}
+STAR {"lane":"set_nhay","level":20,"tier":2,"starAt0":1050,"runsPerMin":140.66666666666666,"min1":7.464454976303318,"min4":29.857819905213272,"ok1":false,"ok4":false,"active":true}
+STAR {"lane":"set_nhay","level":30,"tier":3,"starAt0":1050,"runsPerMin":390.6666666666667,"min1":2.6877133105802047,"min4":10.750853242320819,"ok1":false,"ok4":false,"active":true}
+STAR {"lane":"dau_chong","level":1,"tier":0,"starAt0":460,"runsPerMin":47,"min1":9.787234042553191,"min4":39.148936170212764,"ok1":true,"ok4":true,"active":true}
+STAR {"lane":"dau_chong","level":10,"tier":1,"starAt0":460,"runsPerMin":44.666666666666664,"min1":10.298507462686567,"min4":41.19402985074627,"ok1":true,"ok4":true,"active":true}
+STAR {"lane":"dau_chong","level":20,"tier":2,"starAt0":460,"runsPerMin":46,"min1":10,"min4":40,"ok1":true,"ok4":true,"active":true}
+STAR {"lane":"dau_chong","level":30,"tier":3,"starAt0":460,"runsPerMin":48.333333333333336,"min1":9.517241379310345,"min4":38.06896551724138,"ok1":true,"ok4":true,"active":true}
+STAR {"lane":"giao_xuyen_nay","level":1,"tier":0,"starAt0":1450,"runsPerMin":125,"min1":11.6,"min4":46.4,"ok1":true,"ok4":true,"active":true}
+STAR {"lane":"giao_xuyen_nay","level":10,"tier":1,"starAt0":1450,"runsPerMin":125.33333333333333,"min1":11.569148936170214,"min4":46.276595744680854,"ok1":true,"ok4":true,"active":true}
+STAR {"lane":"giao_xuyen_nay","level":20,"tier":2,"starAt0":1450,"runsPerMin":195.66666666666666,"min1":7.410562180579217,"min4":29.642248722316868,"ok1":false,"ok4":false,"active":true}
+STAR {"lane":"giao_xuyen_nay","level":30,"tier":3,"starAt0":1450,"runsPerMin":375,"min1":3.8666666666666667,"min4":15.466666666666667,"ok1":false,"ok4":false,"active":true}
+STAR {"lane":"phep_kich_phep","level":1,"tier":0,"starAt0":102,"runsPerMin":0,"min1":null,"min4":null,"ok1":false,"ok4":false,"active":false}
+STAR {"lane":"phep_kich_phep","level":10,"tier":1,"starAt0":102,"runsPerMin":12,"min1":8.5,"min4":34,"ok1":true,"ok4":true,"active":true}
+STAR {"lane":"phep_kich_phep","level":20,"tier":2,"starAt0":102,"runsPerMin":11,"min1":9.272727272727273,"min4":37.09090909090909,"ok1":true,"ok4":true,"active":true}
+STAR {"lane":"phep_kich_phep","level":30,"tier":3,"starAt0":102,"runsPerMin":12,"min1":8.5,"min4":34,"ok1":true,"ok4":true,"active":true}
+STAR {"lane":"ha_mot_no_nhieu","level":1,"tier":0,"starAt0":410,"runsPerMin":35,"min1":11.714285714285714,"min4":46.857142857142854,"ok1":true,"ok4":true,"active":true}
+STAR {"lane":"ha_mot_no_nhieu","level":10,"tier":1,"starAt0":410,"runsPerMin":45.333333333333336,"min1":9.044117647058822,"min4":36.17647058823529,"ok1":true,"ok4":true,"active":true}
+STAR {"lane":"ha_mot_no_nhieu","level":20,"tier":2,"starAt0":410,"runsPerMin":50.333333333333336,"min1":8.14569536423841,"min4":32.58278145695364,"ok1":true,"ok4":true,"active":true}
+STAR {"lane":"ha_mot_no_nhieu","level":30,"tier":3,"starAt0":410,"runsPerMin":37.666666666666664,"min1":10.88495575221239,"min4":43.53982300884956,"ok1":true,"ok4":true,"active":true}
+
+ ✓ Docs/qa/tc092-r2/r2_092_helen_star.probe.test.ts > TC-092-16-2 · phút tới ⭐1 / ⭐4 mọi Lối > đo 6317ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  19:59:35
+   Duration  8.81s (tests 74%, transform 21%, import 5%)
+
+EXIT 0 END 19:59:44 load averages: 19.85 18.66 13.86

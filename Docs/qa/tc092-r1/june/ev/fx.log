@@ -1,0 +1,25 @@
+X17 Lối phep_kich_phep: hệ=lua engine=chain màu=#ff7a1a fxPrefix=kit_mage_lua_
+16-6 quitToTitle: engHits=0
+16-6 openBase: engHits=0
+X14 Sét Nhảy 667x375 | #1 clip=fx_skills-3,fx_skills-3,fx_skills-3 đổi=1173px sáng-nhất=#872be0 hue-chủ-đạo=265° (lệch 4.803921568627402° so #b266ff=270°, 76% pixel màu) | #2 clip=fx_skills-3,fx_skills-3,fx_skills-3 đổi=1224px sáng-nhất=#872be0 hue-chủ-đạo=265° (lệch 4.803921568627402° so #b266ff=270°, 78% pixel màu) | #3 clip=fx_skills-3,fx_skills-3,fx_skills-3 đổi=1051px sáng-nhất=#8a2be1 hue-chủ-đạo=265° (lệch 4.803921568627402° so #b266ff=270°, 80% pixel màu) | đạt 3/3
+X14 Sét Nhảy 667x375 clip đã gọi vẽ: kit_mage_set_20
+X14 Dấu Chồng 667x375 | #1 clip=fx_skills-4,fx_skills-4,fx_skills-4 đổi=1072px sáng-nhất=#96f73c hue-chủ-đạo=95° (lệch 4.230769230769226° so #9bff3c=91°, 67% pixel màu) | #2 clip=fx_skills-4,fx_skills-4,fx_skills-4 đổi=1125px sáng-nhất=#97f73c hue-chủ-đạo=95° (lệch 4.230769230769226° so #9bff3c=91°, 70% pixel màu) | #3 clip=fx_skills-4,fx_skills-4,fx_skills-4 đổi=1054px sáng-nhất=#98f83d hue-chủ-đạo=95° (lệch 4.230769230769226° so #9bff3c=91°, 76% pixel màu) | đạt 3/3
+X14 Dấu Chồng 667x375 clip đã gọi vẽ: kit_ranger_thucvat_20
+X14 Sét Nhảy 932x430 | #1 clip=fx_skills-3,fx_skills-3,fx_skills-3 đổi=1540px sáng-nhất=#842fd9 hue-chủ-đạo=265° (lệch 4.803921568627402° so #b266ff=270°, 76% pixel màu) | #2 clip=fx_skills-3,fx_skills-3,fx_skills-3 đổi=1120px sáng-nhất=#f25338 hue-chủ-đạo=265° (lệch 4.803921568627402° so #b266ff=270°, 67% pixel màu) | #3 clip=- đổi=198px sáng-nhất=#a462eb hue-chủ-đạo=265° (lệch 4.803921568627402° so #b266ff=270°, 76% pixel màu) | đạt 3/3
+X14 Sét Nhảy 932x430 clip đã gọi vẽ: kit_mage_set_20
+X14 Dấu Chồng 932x430 | #1 clip=fx_skills-4,fx_skills-4,fx_skills-4 đổi=1811px sáng-nhất=#9bff3c hue-chủ-đạo=95° (lệch 4.230769230769226° so #9bff3c=91°, 82% pixel màu) | #2 clip=fx_skills-4,fx_skills-4,fx_skills-4 đổi=2287px sáng-nhất=#9bff3c hue-chủ-đạo=95° (lệch 4.230769230769226° so #9bff3c=91°, 77% pixel màu) | #3 clip=fx_skills-4,fx_skills-4,fx_skills-4 đổi=1488px sáng-nhất=#9bff3c hue-chủ-đạo=95° (lệch 4.230769230769226° so #9bff3c=91°, 86% pixel màu) | đạt 3/3
+X14 Dấu Chồng 932x430 clip đã gọi vẽ: kit_ranger_thucvat_20
+X17 Lối phep_kich_phep: hệ=lua engine=chain màu=#ff7a1a fxPrefix=kit_mage_lua_
+X17 engineFx.hit(Lửa T1): #1 clip=fx_skills-2,fx_skills-2,fx_skills-2 đổi=413px sáng-nhất=#ff7a1a hue=25° (lệch 0.15283842794758584° so #ff7a1a) | #2 clip=fx_skills-2,fx_skills-2,fx_skills-2 đổi=645px sáng-nhất=#fd9b28 hue=25° (lệch 0.15283842794758584° so #ff7a1a) | #3 clip=fx_skills-2,fx_skills-2,fx_skills-2 đổi=554px sáng-nhất=#d3671e hue=25° (lệch 0.15283842794758584° so #ff7a1a) | đạt 3/3
+X17 chơi thật 9 s (đánh + bấm K): engHits=21, clip đã gọi vẽ: kit_mage_set_10
+X17 kết luận: clip Lửa (kit_mage_lua_*) KHÔNG được vẽ; clip hệ khác xuất hiện: kit_mage_set_10
+17-7 khien_day_len (kim #2de2ff): T0 đổi=819px sáng=0.364 clip=fx_skills-0,fx_skills-0,fx_skills-0,fx_skills-0 | T4 đổi=7657px sáng=0.587 clip=fx_skills-0,fx_skills-0,fx_skills-0,fx_skills-0 sáng-nhất=#2de2ff | T4>T0: diện tích true sáng true
+17-7 set_nhay (set #b266ff): T0 đổi=580px sáng=0.493 clip=fx_skills-3,fx_skills-3,fx_skills-3,fx_skills-3 | T4 đổi=6519px sáng=0.509 clip=fx_skills-4,fx_skills-4,fx_skills-4,fx_skills-4 sáng-nhất=#2ddbf6 | T4>T0: diện tích true sáng true
+17-7 dau_chong (thucvat #9bff3c): T0 đổi=599px sáng=0.523 clip=fx_skills-4,fx_skills-4,fx_skills-4,fx_skills-4 | T4 đổi=6740px sáng=0.399 clip=fx_skills-5,fx_skills-5,fx_skills-5,fx_skills-5 sáng-nhất=#2ddaf6 | T4>T0: diện tích true sáng false
+17-7 giao_xuyen_nay (kim #2de2ff): T0 đổi=586px sáng=0.515 clip=fx_skills-0,fx_skills-0,fx_skills-0,fx_skills-0 | T4 đổi=4620px sáng=0.666 clip=fx_skills-0,fx_skills-0,fx_skills-0,fx_skills-0 sáng-nhất=#2de2ff | T4>T0: diện tích true sáng true
+17-7 phep_kich_phep (lua #ff7a1a): T0 đổi=1180px sáng=0.554 clip=fx_skills-2,fx_skills-2,fx_skills-2,fx_skills-2 | T4 đổi=9707px sáng=0.422 clip=fx_skills-3,fx_skills-3,fx_skills-3,fx_skills-3 sáng-nhất=#ff7a1a | T4>T0: diện tích true sáng false
+17-7 ha_mot_no_nhieu (thucvat #9bff3c): T0 đổi=407px sáng=0.5 clip=fx_skills-4,fx_skills-4,fx_skills-4,fx_skills-4 | T4 đổi=7335px sáng=0.392 clip=fx_skills-5,fx_skills-5,fx_skills-5,fx_skills-5 sáng-nhất=#9bff3c | T4>T0: diện tích true sáng false
+16-6 quitToTitle: engHits=25
+16-6 quitToTitle: cờ mastery trước [] → sau ["mastery:guardian:khien_day_len:1"]
+16-6 openBase: engHits=25
+16-6 openBase: cờ mastery trước [] → sau []

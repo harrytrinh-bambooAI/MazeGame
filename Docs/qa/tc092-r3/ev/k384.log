@@ -1,0 +1,26 @@
+start 23:34:47 load=20.20 22.72 23.14
+
+Running 13 tests using 1 worker
+
+  ✓   1 [chromium] › tests/e2e/ipad_white_k384.spec.ts:22:5 › webkit ipad-land · guardian: vào làng + map, 0 pageerror (6.9s)
+  ✓   2 [chromium] › tests/e2e/ipad_white_k384.spec.ts:22:5 › webkit ipad-land · ranger: vào làng + map, 0 pageerror (5.4s)
+  ✓   3 [chromium] › tests/e2e/ipad_white_k384.spec.ts:22:5 › webkit ipad-land · mage: vào làng + map, 0 pageerror (5.4s)
+  ✓   4 [chromium] › tests/e2e/ipad_white_k384.spec.ts:22:5 › webkit ipad-port · guardian: vào làng + map, 0 pageerror (8.1s)
+  ✓   5 [chromium] › tests/e2e/ipad_white_k384.spec.ts:22:5 › webkit ipad-port · ranger: vào làng + map, 0 pageerror (7.8s)
+  ✓   6 [chromium] › tests/e2e/ipad_white_k384.spec.ts:22:5 › webkit ipad-port · mage: vào làng + map, 0 pageerror (8.0s)
+ipad-land guardian level=village
+  ✓   7 [chromium] › tests/e2e/ipad_white_k384.spec.ts:63:5 › webkit ipad-land · guardian: save cấp cao + đồ, tải lại, đăng nhập → làng → map (7.8s)
+ipad-land ranger level=village
+  ✓   8 [chromium] › tests/e2e/ipad_white_k384.spec.ts:63:5 › webkit ipad-land · ranger: save cấp cao + đồ, tải lại, đăng nhập → làng → map (8.0s)
+ipad-land mage level=village
+  ✓   9 [chromium] › tests/e2e/ipad_white_k384.spec.ts:63:5 › webkit ipad-land · mage: save cấp cao + đồ, tải lại, đăng nhập → làng → map (8.0s)
+ipad-port guardian level=village
+  ✓  10 [chromium] › tests/e2e/ipad_white_k384.spec.ts:63:5 › webkit ipad-port · guardian: save cấp cao + đồ, tải lại, đăng nhập → làng → map (10.6s)
+ipad-port ranger level=village
+  ✓  11 [chromium] › tests/e2e/ipad_white_k384.spec.ts:63:5 › webkit ipad-port · ranger: save cấp cao + đồ, tải lại, đăng nhập → làng → map (11.0s)
+ipad-port mage level=village
+  ✓  12 [chromium] › tests/e2e/ipad_white_k384.spec.ts:63:5 › webkit ipad-port · mage: save cấp cao + đồ, tải lại, đăng nhập → làng → map (11.1s)
+  ✓  13 [chromium] › tests/e2e/ipad_white_k384.spec.ts:106:1 › webkit iPad: lỗi dựng giao diện hiện màn báo lỗi, bấm thử lại về lại bình thường (5.3s)
+
+  13 passed (1.8m)
+end 23:36:38 load=25.28 23.88 23.55

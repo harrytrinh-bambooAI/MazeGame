@@ -1,0 +1,36 @@
+start 23:46:49
+
+Running 2 tests using 1 worker
+
+R3PET Bo {"petId":"titach","first":true} lv=30 pet=titach
+R3SOLO Rừng: 102 tex 227 MB pet=null | Mỏ: 130 tex 238 MB pet=null | Làng: 85 tex 207 MB pet=null | Lâu Đài: 266 tex 251 MB pet=null | Rừng lại: 107 tex 231 MB pet=null
+  ✓  1 [webkit] › probe399/ipad_party.spec.ts:31:1 › solo: Bơ Xạ thủ có pet, đổi vùng, texture < 270 MB (23.6s)
+R3PET Bo {"petId":"titach","first":true} lv=30 pet=titach
+R3PET Kem {"petId":"titach","first":true} lv=30 pet=titach
+R3PARTY host 134 tex 401 MB big=fx_enemies:8,fx_weapons:7,icons_items:11,icons_skills:9,fx_skills-0:15,fx_skills-1:15,fx_skills-5:16,fx_skills-6:11,guardian_m-0:14,creep_bo_phao:7,creep_soi_thep:7,creep_te_te:6,fx_skills_ranger-1:15,fx_skills_ranger-0:16,fx_skills-2:16,fx_skills-4:14,fx_skills-3:16,fx_skills_ranger-2:15,fx_skills_ranger-3:8,guardian_f-0:16,mage_f-0:16,mage_m-0:15,pet_drone:7,pet_turtle:7,pet_fox:6,pet_titach:7,ranger_f-0:15,ranger_f-1:13,ranger_m-0:15,ranger_m-1:13 | guest 134 tex 401 MB big=fx_enemies:8,fx_weapons:7,icons_items:11,icons_skills:9,fx_skills-0:15,fx_skills-5:16,fx_skills-1:15,fx_skills-6:11,guardian_m-0:14,creep_bo_phao:7,creep_soi_thep:7,creep_te_te:6,fx_skills_ranger-0:16,fx_skills-2:16,fx_skills_ranger-1:15,fx_skills-3:16,fx_skills-4:14,fx_skills_ranger-2:15,fx_skills_ranger-3:8,guardian_f-0:16,mage_f-0:16,mage_m-0:15,pet_drone:7,pet_fox:6,pet_titach:7,pet_turtle:7,ranger_f-0:15,ranger_f-1:13,ranger_m-1:13,ranger_m-0:15
+  ✘  2 [webkit] › probe399/ipad_party.spec.ts:47:1 › tổ đội 2 máy WebKit: vào ván, texture < 270 MB (18.6s)
+
+
+  1) [webkit] › probe399/ipad_party.spec.ts:47:1 › tổ đội 2 máy WebKit: vào ván, texture < 270 MB ──
+
+    Error: host
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 270
+    Received:   401
+
+      68 |     console.log(`R3PARTY host ${ma.n} tex ${ma.mb} MB big=${ma.big.join(',')} | guest ${mb.n} tex ${mb.mb} MB big=${mb.big.join(',')}`);
+      69 |     await A.page.screenshot({ path: `${OUT}/party-host.png` }); await B.page.screenshot({ path: `${OUT}/party-guest.png` });
+    > 70 |     expect(ma.mb, 'host').toBeLessThan(270); expect(mb.mb, 'guest').toBeLessThan(270);
+         |                           ^
+      71 |     expect([...A.errs, ...B.errs], [...A.errs, ...B.errs].join('\n')).toEqual([]);
+      72 |   } finally { await relay.close(); }
+      73 | });
+        at /Users/harry/.claude/jobs/51cfd598/tmp/h399/probe399/ipad_party.spec.ts:70:27
+
+    Error Context: ../h399pw-ipadparty2/ipad_party-tổ-đội-2-máy-WebKit-vào-ván-texture-270-MB-webkit/error-context.md
+
+  1 failed
+    [webkit] › probe399/ipad_party.spec.ts:47:1 › tổ đội 2 máy WebKit: vào ván, texture < 270 MB ───
+  1 passed (46.9s)

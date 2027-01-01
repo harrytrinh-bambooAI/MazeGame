@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- Logo huy hiệu "Mê Cung Ánh Sáng" v1.00 (Heather K-251230-520): khiên lục giác máy, mê cung neon cyan, lõi sáng vàng. Nét viền dày #14122B theo Design/_kit/STYLE.md (hướng A, anh hùng ngầu). -->
+  <defs>
+    <linearGradient id="lg-plate" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#2F3A7A"/><stop offset="0.55" stop-color="#222750"/><stop offset="1" stop-color="#14122B"/>
+    </linearGradient>
+    <linearGradient id="lg-rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8FF3FF"/><stop offset="1" stop-color="#2DE2FF"/>
+    </linearGradient>
+    <radialGradient id="lg-core" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset="0.45" stop-color="#FFF4B8"/><stop offset="1" stop-color="#FFD23F" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- khiên lục giác -->
+  <path d="M64 6 L114 34 L114 92 L64 122 L14 92 L14 34 Z" fill="url(#lg-plate)" stroke="#14122B" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M64 15 L106 39 L106 88 L64 113 L22 88 L22 39 Z" fill="none" stroke="url(#lg-rim)" stroke-width="3" stroke-linejoin="round"/>
+  <!-- giáp vai cam (góc nhọn kiểu máy) -->
+  <path d="M14 34 L30 26 L30 44 L14 52 Z" fill="#FF7A1A" stroke="#14122B" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M114 34 L98 26 L98 44 L114 52 Z" fill="#FF7A1A" stroke="#14122B" stroke-width="4" stroke-linejoin="round"/>
+  <!-- mê cung neon -->
+  <g fill="none" stroke="#2DE2FF" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M40 46 L40 84 L58 84"/>
+    <path d="M50 40 L78 40 L78 52"/>
+    <path d="M88 50 L88 84 L70 84 L70 74"/>
+    <path d="M50 56 L50 72"/>
+  </g>
+  <!-- lõi ánh sáng -->
+  <circle cx="64" cy="64" r="22" fill="url(#lg-core)"/>
+  <path d="M64 46 L68 60 L82 64 L68 68 L64 82 L60 68 L46 64 L60 60 Z" fill="#FFFFFF" stroke="#FFD23F" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- chữ V cam dưới đáy -->
+  <path d="M48 98 L64 106 L80 98" fill="none" stroke="#FF7A1A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

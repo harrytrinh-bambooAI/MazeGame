@@ -1,0 +1,44 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › tests/e2e/lan_host_transfer.spec.ts:58:1 › LAN: host rớt quá ân hạn → client thành host, đội chơi tiếp; host cũ vào lại làm client (32.6s)
+
+
+  1) [chromium] › tests/e2e/lan_host_transfer.spec.ts:58:1 › LAN: host rớt quá ân hạn → client thành host, đội chơi tiếp; host cũ vào lại làm client 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByTestId('lobby')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByTestId('lobby') with timeout 5000ms
+      - waiting for getByTestId('lobby')
+
+
+      45 |   await waitForMaze(page);
+      46 |   await page.goto(lobbyUrl());
+    > 47 |   await expect(page.getByTestId('lobby')).toBeVisible();
+         |                                           ^
+      48 |   await page.getByTestId('net-pick-lan').click(); // DES-NET-01: màn chọn cách chơi (A) luôn hiện trước sảnh
+      49 |   return { ctx, page, name, size, touch };
+      50 | }
+        at newPlayer (/Users/harry/.claude/jobs/51cfd598/tmp/j371b/tests/e2e/lan_host_transfer.spec.ts:47:43)
+        at /Users/harry/.claude/jobs/51cfd598/tmp/j371b/tests/e2e/lan_host_transfer.spec.ts:61:13
+
+    Error Context: ../j371out/hostbase/e2e-lan_host_transfer-LAN--2ddb7--host-cũ-vào-lại-làm-client-chromium/error-context.md
+
+    Error Context: ../j371out/hostbase/e2e-lan_host_transfer-LAN--2ddb7--host-cũ-vào-lại-làm-client-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../j371out/hostbase/e2e-lan_host_transfer-LAN--2ddb7--host-cũ-vào-lại-làm-client-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace ../j371out/hostbase/e2e-lan_host_transfer-LAN--2ddb7--host-cũ-vào-lại-làm-client-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests/e2e/lan_host_transfer.spec.ts:58:1 › LAN: host rớt quá ân hạn → client thành host, đội chơi tiếp; host cũ vào lại làm client 

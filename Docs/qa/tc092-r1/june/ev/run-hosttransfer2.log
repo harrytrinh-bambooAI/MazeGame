@@ -1,0 +1,44 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › tests/e2e/lan_host_transfer.spec.ts:58:1 › LAN: host rớt quá ân hạn → client thành host, đội chơi tiếp; host cũ vào lại làm client (2.8m)
+
+
+  1) [chromium] › tests/e2e/lan_host_transfer.spec.ts:58:1 › LAN: host rớt quá ân hạn → client thành host, đội chơi tiếp; host cũ vào lại làm client › host mất mạng hẳn → các bạn chờ (📡) → quá ân hạn: Sữa (chỗ nhỏ nhất còn nối) thành host, World tiếp tục từ chỗ đang chơi 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.toasts .toast').filter({ hasText: '👑' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('.toasts .toast').filter({ hasText: '👑' }) with timeout 5000ms
+      - waiting for locator('.toasts .toast').filter({ hasText: '👑' })
+
+
+       97 |     expect(v.time).toBeGreaterThan(before.time - 300); // không về đầu màn
+       98 |     for (const s of [1, 2]) expect(Math.hypot(v.heroes[s]!.x - before.heroes[s]!.x, v.heroes[s]!.y - before.heroes[s]!.y)).toBeLessThan(48);
+    >  99 |     await expect(B.page.locator('.toasts .toast', { hasText: '👑' })).toBeVisible({ timeout: 5000 });
+          |                                                                       ^
+      100 |     await B.page.waitForFunction(() => window.__mca!.party()!.heroes[0]!.removed, null, { timeout: 5000 }); // Bơ thành bóng 📡
+      101 |     await shot(B, '1-new-host');
+      102 |   });
+        at /Users/harry/.claude/jobs/51cfd598/tmp/j371/tests/e2e/lan_host_transfer.spec.ts:99:71
+        at /Users/harry/.claude/jobs/51cfd598/tmp/j371/tests/e2e/lan_host_transfer.spec.ts:91:3
+
+    Error Context: ../j371out/hosttransfer2/e2e-lan_host_transfer-LAN--2ddb7--host-cũ-vào-lại-làm-client-chromium/error-context.md
+
+    Error Context: ../j371out/hosttransfer2/e2e-lan_host_transfer-LAN--2ddb7--host-cũ-vào-lại-làm-client-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../j371out/hosttransfer2/e2e-lan_host_transfer-LAN--2ddb7--host-cũ-vào-lại-làm-client-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace ../j371out/hosttransfer2/e2e-lan_host_transfer-LAN--2ddb7--host-cũ-vào-lại-làm-client-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests/e2e/lan_host_transfer.spec.ts:58:1 › LAN: host rớt quá ân hạn → client thành host, đội chơi tiếp; host cũ vào lại làm client 

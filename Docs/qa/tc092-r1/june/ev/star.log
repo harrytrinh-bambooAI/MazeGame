@@ -1,0 +1,19 @@
+STAR {"lane":"khien_day_len","level":10,"tier":1,"starAt0":17,"runsPerMin":1,"min1":17,"min4":68,"ok1":false,"ok4":false}
+STAR {"lane":"khien_day_len","level":20,"tier":2,"starAt0":17,"runsPerMin":1.6666666666666667,"min1":10.2,"min4":40.8,"ok1":true,"ok4":true}
+STAR {"lane":"khien_day_len","level":30,"tier":3,"starAt0":17,"runsPerMin":2.3333333333333335,"min1":7.285714285714286,"min4":29.142857142857142,"ok1":false,"ok4":false}
+STAR {"lane":"set_nhay","level":10,"tier":1,"starAt0":1400,"runsPerMin":89.33333333333333,"min1":15.671641791044777,"min4":62.68656716417911,"ok1":false,"ok4":false}
+STAR {"lane":"set_nhay","level":20,"tier":2,"starAt0":1400,"runsPerMin":140.66666666666666,"min1":9.95260663507109,"min4":39.81042654028436,"ok1":true,"ok4":true}
+STAR {"lane":"set_nhay","level":30,"tier":3,"starAt0":1400,"runsPerMin":390.6666666666667,"min1":3.583617747440273,"min4":14.334470989761092,"ok1":false,"ok4":false}
+STAR {"lane":"dau_chong","level":10,"tier":1,"starAt0":460,"runsPerMin":44.666666666666664,"min1":10.298507462686567,"min4":41.19402985074627,"ok1":true,"ok4":true}
+STAR {"lane":"dau_chong","level":20,"tier":2,"starAt0":460,"runsPerMin":46,"min1":10,"min4":40,"ok1":true,"ok4":true}
+STAR {"lane":"dau_chong","level":30,"tier":3,"starAt0":460,"runsPerMin":48.333333333333336,"min1":9.517241379310345,"min4":38.06896551724138,"ok1":true,"ok4":true}
+STAR {"lane":"giao_xuyen_nay","level":10,"tier":1,"starAt0":1960,"runsPerMin":125.33333333333333,"min1":15.638297872340425,"min4":62.5531914893617,"ok1":false,"ok4":false}
+STAR {"lane":"giao_xuyen_nay","level":20,"tier":2,"starAt0":1960,"runsPerMin":195.66666666666666,"min1":10.017035775127768,"min4":40.06814310051107,"ok1":true,"ok4":true}
+STAR {"lane":"giao_xuyen_nay","level":30,"tier":3,"starAt0":1960,"runsPerMin":375,"min1":5.226666666666667,"min4":20.906666666666666,"ok1":false,"ok4":false}
+STAR {"lane":"phep_kich_phep","level":10,"tier":1,"starAt0":1200,"runsPerMin":12,"min1":100,"min4":400,"ok1":false,"ok4":false}
+STAR {"lane":"phep_kich_phep","level":20,"tier":2,"starAt0":1200,"runsPerMin":11,"min1":109.0909090909091,"min4":436.3636363636364,"ok1":false,"ok4":false}
+STAR {"lane":"phep_kich_phep","level":30,"tier":3,"starAt0":1200,"runsPerMin":12,"min1":100,"min4":400,"ok1":false,"ok4":false}
+STAR {"lane":"ha_mot_no_nhieu","level":10,"tier":1,"starAt0":400,"runsPerMin":45.333333333333336,"min1":8.823529411764705,"min4":35.29411764705882,"ok1":true,"ok4":true}
+STAR {"lane":"ha_mot_no_nhieu","level":20,"tier":2,"starAt0":400,"runsPerMin":50.333333333333336,"min1":7.947019867549669,"min4":31.788079470198674,"ok1":false,"ok4":false}
+STAR {"lane":"ha_mot_no_nhieu","level":30,"tier":3,"starAt0":400,"runsPerMin":37.666666666666664,"min1":10.619469026548673,"min4":42.47787610619469,"ok1":true,"ok4":true}
+      Tests  1 passed (1)
