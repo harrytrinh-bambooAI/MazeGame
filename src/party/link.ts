@@ -17,7 +17,25 @@ import { NO_INPUT, type HeroInput, type SimEvent } from '@/sim/types';
 import { TILE } from '@/sim/grid';
 /** Thứ tự trạng thái anh hùng trong ảnh mạng (khớp HERO_STATES của sim/netSnapshot.ts, chỉ đọc). */
 const HERO_STATE_NAMES = ['idle', 'run', 'attack', 'cast', 'hurt', 'block', 'down'] as const;
-import type { PartySeat, World } from '@/sim/world';
+import { World, type PartySeat, type WorldOptions } from '@/sim/world';
+import type { LevelDef } from '@/sim/level';
+import type { Content } from '@/content';
+
+/**
+ * K-251231-990: World ván chung đúng như chủ phòng đã dựng — trùm / quái tính theo số ghế LÚC BẮT ĐẦU (`baseN`); ghế vào sau thêm bằng `addSeat`
+ * sau `attach` (nền ảnh mạng = lúc dựng màn, như các máy có mặt từ đầu). Không có ai vào sau: y như `new World` rồi `attach`.
+ */
+export function buildPartyWorld(level: LevelDef, content: Content, opts: WorldOptions, baseN: number | undefined, attach: (w: World) => void): World {
+  const seats = opts.party ?? [];
+  const n = baseN ?? seats.length;
+  const w = new World(level, content, { ...opts, party: seats.slice(0, n) });
+  attach(w);
+  if (n < seats.length) {
+    for (const s of seats.slice(n)) w.addSeat(s);
+    w.drainEvents(); // máy vừa vào không cần hiệu ứng "bạn mới tới" của chính mình
+  }
+  return w;
+}
 
 /** K-774: chờ host xác nhận món tối đa từng này; quá hạn thì không trừ. */
 const ITEM_ACK_MS = 3000;
@@ -29,6 +47,8 @@ export interface PartyInfo {
   /** Chỗ trong sim của máy này. */
   mySeat: number;
   start: StartInfo;
+  /** K-251231-990: số ghế lúc chủ phòng dựng màn (máy vào giữa ván: ít hơn `start.seats`). Vắng = `start.seats.length`. */
+  baseN?: number;
   profiles: (HeroProfile | null)[];
 }
 
@@ -38,7 +58,7 @@ export function partyInfoFromSession(s: LanSession): PartyInfo | null {
   if (r.phase !== 'started' || !r.startInfo) return null;
   const mySeat = r.party.indexOf(r.me);
   if (mySeat < 0) return null;
-  return { isHost: r.me === r.host, party: [...r.party], mySeat, start: r.startInfo, profiles: r.party.map((ls) => r.members.find((m) => m.seat === ls)?.hero ?? null) };
+  return { isHost: r.me === r.host, party: [...r.party], mySeat, start: r.startInfo, baseN: r.lateAt ?? r.startInfo.seats.length, profiles: r.party.map((ls) => r.members.find((m) => m.seat === ls)?.hero ?? null) };
 }
 
 /**

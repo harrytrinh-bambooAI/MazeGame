@@ -183,7 +183,8 @@ export class PartyContext {
     const c = new ClientLink(this.session, this.info, this.clock);
     this.link = this.wire(c);
     // Nền phải dựng như World của khách (cùng cờ: `creepLive`, `buffDrops`…, ghế cơ bản, không cỗ máy): ảnh bỏ phần còn nguyên như nền, thiếu một cờ là máu quái / boss sai (K-251231-969).
-    if (w) c.attach(w, new World(w.level, w.content, { ...w.opts, party: this.info.start.seats.map(seatFromBase), engines: undefined }));
+    w?.clearPending(); // K-251231-990: vạch báo, tường, vùng chậm của lúc làm chủ — ảnh mạng không mang, giữ là đứng mãi
+    if (w) c.attach(w, new World(w.level, w.content, { ...w.opts, party: this.info.start.seats.slice(0, w.opts.party!.length).map(seatFromBase), engines: undefined }));
     for (const f of [...this.roleFns]) f('client', true);
   }
 

@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chơi chung: bé vào giữa trận trùm giờ thấy đúng máu trùm, và chủ phòng rớt mạng thì máu trùm không còn nhảy lên 150 %; chủ cũ nối lại không còn thấy vạch báo đứng mãi; bé nối lại không còn thấy mình nửa máu khi đã được hồi đầy (K-251231-990).
 - Kiểm thử: nâng trần giờ của các ván máy tự chơi dài (Lâu Đài, nhiệm vụ cuối, hợp đồng) từ 5 lên 20 phút, hết đỏ oan khi máy tải nặng (K-251231-645).
 - Nội bộ: vẽ thêm 4 hiệu ứng cho Người Gọi Thú (đang ẩn): đạn vuốt của Trượng, vành giáp Gấu Chắn, thòng lọng Dây Siết, hoa gai nở khi Roi Hoa hồi máu; chưa nối vào trận (K-251231-986).
 - Chuẩn bị đổi nghề (đang tắt, chưa có nút): khi đang trong tổ, chờ vào ván, đang đếm 3-2-1, còn mê cung dở hoặc đang đổi đồ thì không đổi được; đổi xong bạn cùng phòng thấy đúng nghề và chỉ số mới, bản lưu được gửi lên máy chủ và Làng dựng lại.
