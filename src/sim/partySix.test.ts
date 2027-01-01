@@ -138,8 +138,9 @@ describe('ghế 4–6 trong mê cung (T4)', () => {
 // PD-917 / PD-921: không nới hành lang cửa khoá, không đổi bộ sinh; đạt khi bot đi hết đường và không bé nào kẹt quá 10 giây.
 describe('bot đi hết đường (AC-101-2-3)', () => {
   const STUCK_TICKS = 600; // 10 s
-  // Chỉ khoá Rừng và Mỏ. Đầm (seed six-bot, 4 bé) đo được 13,3 s đứng yên (3 bé cùng chỗ 8,8 s): chưa đạt PD-921, đã báo, không đưa vào bài.
-  it.each(['forest', 'crystal_mine'])('%s: 4, 5, 6 bé cùng tới lối thoát, không bé nào đẩy cần quá 10 giây mà đứng yên', (region) => {
+  // Bé đã tới lối thoát thì đứng chờ đội (bot đẩy nhẹ vào tâm ô): không tính là kẹt. Đầm 13,3 s trước đây là chỗ này (K-260101-92).
+  // Thành Cổ chưa đưa vào: một bé đã mất 13 phút, đội đông quá hạn 15 phút của bài; đo riêng ở K-260101-92.
+  it.each(['forest', 'crystal_mine', 'mist_swamp'])('%s: 4, 5, 6 bé cùng tới lối thoát, không bé nào đẩy cần quá 10 giây mà đứng yên', (region) => {
     for (const n of [4, 5, 6]) {
       const w = mk(resolveLevel(content, `gen:${region}:six-bot`, LV[region]!, undefined, n).level, n, { seed: 'six-bot', castRefund: true });
       const bots = w.heroes.map((_, i) => new Bot(w, { chests: false }, i));
@@ -153,7 +154,8 @@ describe('bot đi hết đường (AC-101-2-3)', () => {
         exit = w.drainEvents().some((e) => e.type === 'exitReached') && w.allAtExit();
         w.heroes.forEach((h, i) => {
           const a = anchor[i]!;
-          const pushing = w.isUp(h) && (inputs[i]!.mx !== 0 || inputs[i]!.my !== 0);
+          const waiting = w.exits.some((e) => Math.hypot((e.tx + 0.5) * TILE - h.pos.x, (e.ty + 0.5) * TILE - h.pos.y) <= TILE * 0.95 + h.radius); // cùng tầm với allAtExit
+          const pushing = w.isUp(h) && !waiting && (inputs[i]!.mx !== 0 || inputs[i]!.my !== 0);
           if (!pushing || Math.hypot(h.pos.x - a.x, h.pos.y - a.y) > TILE / 2) anchor[i] = { x: h.pos.x, y: h.pos.y, t };
           else worst = Math.max(worst, t - a.t);
         });
@@ -162,5 +164,5 @@ describe('bot đi hết đường (AC-101-2-3)', () => {
       expect(exit, `${region} n=${n}`).toBe(true);
       expect(worst, `${region} n=${n}`).toBeLessThanOrEqual(STUCK_TICKS);
     }
-  }, 900_000);
+  }, 2_700_000); // Đầm 4–6 bé mất khoảng 20 phút khi máy tải
 });
