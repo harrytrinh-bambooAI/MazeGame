@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (chuẩn bị bản 1.0.0): có sân Phòng Thử với ba bù nhìn để thử 6 nghề (mọi chiêu mở, không mất máu, không thưởng); ra phòng thì về đúng chỗ ở Làng, nhân vật thật y nguyên. Chưa có nút nào dẫn vào, bé chơi như cũ (K-260101-102).
 - Nội bộ (chuẩn bị bản 1.0.0, Phòng Thử): đang thử nghề thì game không lưu gì (thưởng, đồ, bình, nhiệm vụ, sao, giờ chơi, đồng bộ máy chủ); tắt app giữa chừng mở lại vẫn nguyên nhân vật (K-260101-102).
 - Nội bộ: thêm hình Bệ Đổi Nghề (đang mở, khoá) và bù nhìn tập (đứng yên, trúng đòn) cho bản đổi nghề; chưa nối vào game, bé chơi y như cũ (K-251231-813).
 - Nội bộ (chuẩn bị bản 1.0.0): balo, màn thắng, chân dung và bóng ma đua vẽ đúng bé đã đổi nghề; chân dung riêng chưa xuất thì hiện chân dung nghề (K-260101-89, HP-5).

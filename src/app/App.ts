@@ -34,6 +34,7 @@ import type { ClassId } from '@/content';
 import type { Kid } from '@/domain/character/look';
 import type { Gender } from '@/domain/records';
 import { HERO_GATE, type ChangeHeroResult } from '@/domain/commands/heroCommands';
+import { PRACTICE_ID, practiceView } from '@/domain/character/practice';
 import { heldItemIds } from '@/domain/trade/trade';
 import { buildSummary } from '@/party/summary';
 import { changeLock, type ChangeLock } from './changeLock';
@@ -181,7 +182,7 @@ export interface DialogueChoice {
 
 export interface AppEvents extends Record<string, unknown> {
   /** Game bắt đầu chạy màn. */
-  startLevel: { charId: string; levelId: string; resume?: { runId: string; state: unknown } };
+  startLevel: { charId: string; /** Chỗ đứng khi dựng lại Làng (ra khỏi Phòng Thử). */ at?: { x: number; y: number }; levelId: string; resume?: { runId: string; state: unknown } };
   pause: undefined;
   /** Sắp mở phiên nhật ký mới: màn đang chạy tổng kết vào phiên cũ trước. */
   levelLeave: undefined;
@@ -201,6 +202,7 @@ export interface AppEvents extends Record<string, unknown> {
 }
 
 let toastSeq = 1;
+type Spot = { x: number; y: number };
 const ACTIVE_MAZE = 'active';
 
 /** Đổi nghề / bé (EPIC 100): TẮT tới 1.0.0 (PD-756). Tắt = không có đường nào đổi được, tin phòng y như trước. */
@@ -547,7 +549,7 @@ export class App {
   private syncing = false;
   /** Đồng bộ mọi nhân vật theo ID (mới hơn thắng hai chiều); offline thì bỏ qua. */
   async syncAccounts() {
-    if (this.syncing || !(this.accounts instanceof SyncedAccountStore)) return;
+    if (this.practiceBack || this.syncing || !(this.accounts instanceof SyncedAccountStore)) return;
     this.syncing = true;
     try {
       let pulled = false;
@@ -615,6 +617,7 @@ export class App {
   /** Cộng thời gian chơi chưa ghi vào nhân vật đang chơi. */
   private pendingPlayMs = 0;
   async flushPlaytime() {
+    if (this.practiceBack) return; // đang thử: giữ trong bộ nhớ, ghi sau khi ra
     const charId = this.store.get().charId;
     const ms = Math.min(3_600_000, Math.round(this.pendingPlayMs));
     this.pendingPlayMs = 0;
@@ -649,7 +652,8 @@ export class App {
     return this.play(charId, m.levelId, { runId: m.runId, state: m.state });
   }
 
-  async play(charId: string, levelId = 'forest_01', resume?: { runId: string; state: unknown }) {
+  async play(charId: string, levelId = 'forest_01', resume?: { runId: string; state: unknown }, at?: Spot) {
+    this.leavePractice();
     this.endParty(levelId === 'village'); // ván chung thoát về làng: giữ phòng cho sảnh
     await this.pullFor(charId);
     await this.service.openCharacter(charId);
@@ -677,11 +681,12 @@ export class App {
     this.beginLog(charId, levelId);
     this.store.set({ screen: 'playing', charId, levelId, summary: null });
     this.telemetry.startRun(levelId);
-    this.bus.emit('startLevel', { charId, levelId, resume });
+    this.bus.emit('startLevel', { charId, levelId, resume, ...(at ? { at } : {}) });
   }
 
   /** Vào ván chơi chung (từ sảnh LAN): cùng màn + hạt giống do host chọn; không đụng lượt chơi dở một mình của bé. */
   async playParty(ctx: PartyContext, charId: string) {
+    this.leavePractice();
     this.endParty();
     this.party = ctx;
     const d = globalThis.document;
@@ -813,6 +818,71 @@ export class App {
     this.store.set({ partyAutoOpen: false });
   }
 
+  /** Phòng Thử (US-100-6): chỗ quay về. Khác null = đang thử; chế độ thử của dịch vụ chặn mọi đường ghi. */
+  private practiceBack: { screen: Screen; levelId: string | null; inVillage: boolean; at?: Spot } | null = null;
+  private enteringPractice = false;
+  /** Cảnh đang chơi trả lời chỗ bé đứng, để ra khỏi phòng thử thì về đúng chỗ. */
+  heroSpot: (() => Spot | null) | null = null;
+  get inPractice() {
+    return !!this.practiceBack;
+  }
+  get practiceFromVillage() {
+    return this.practiceBack?.levelId === 'village';
+  }
+
+  /**
+   * Vào Phòng Thử (hoặc đổi nghề đang thử khi đã ở trong). Không có nút nào gọi cho tới DN-10 / DN-12; cờ `HERO_GATE.live` tắt = không vào.
+   * Không đi đường `play()`: đường đó bỏ lượt mê cung dở. Trả false = không đổi gì.
+   */
+  async enterPractice(choice: { classId?: ClassId; lane?: string } = {}): Promise<boolean> {
+    const { charId, screen, levelId, inVillage } = this.store.get();
+    if (!HERO_GATE.live || !charId || this.enteringPractice) return false;
+    // Giữa một ván (kể cả đang tạm dừng) thì không.
+    const inRun = (screen === 'playing' || screen === 'paused') && !inVillage && !this.practiceBack;
+    if (inRun) return false;
+    // Trong tổ / làng chung / chờ ⏳: vào phòng thử sẽ rời ván chung, nên khoá.
+    if (this.party || this.waitSess) {
+      this.toast('🔒', 'warn');
+      return false;
+    }
+    const real = this.practiceBack ? undefined : this.character;
+    this.enteringPractice = true;
+    try {
+      const own = real?.classId ?? this.service.view(charId)?.character.classId;
+      const classId = choice.classId ?? own;
+      if (!classId || this.party || this.waitSess || this.store.get().charId !== charId) return false;
+      // Nghề chưa mở không thử được (AC-100-9-2). `own` khi đang thử là nghề thử trước đó, đã qua cửa này.
+      if (classId !== own && HERO_GATE.locked.has(classId)) return false;
+      const back = this.practiceBack ?? { screen, levelId, inVillage, ...(inVillage ? { at: this.heroSpot?.() ?? undefined } : {}) };
+      this.service.startTrial(charId, (view) => practiceView(this.content, view, classId, choice.lane));
+      this.practiceBack = back;
+    } finally {
+      this.enteringPractice = false;
+    }
+    this.store.set({ screen: 'playing', levelId: PRACTICE_ID, inVillage: false, summary: null });
+    this.bus.emit('startLevel', { charId, levelId: PRACTICE_ID });
+    return true;
+  }
+
+  /** Ra khỏi Phòng Thử: nhân vật thật y nguyên, về đúng chỗ cũ. */
+  async exitPractice() {
+    const back = this.practiceBack;
+    const { charId } = this.store.get();
+    if (!back || !charId) return;
+    this.leavePractice();
+    if (back.levelId === 'village') await this.play(charId, 'village', undefined, back.at);
+    else this.bus.emit('quitToTitle', undefined); // không có cảnh nào phía sau màn cũ: chỉ dọn cảnh phòng thử
+    this.store.set({ screen: back.screen, levelId: back.levelId, inVillage: back.inVillage });
+    if (back.levelId === 'village' && back.screen !== 'playing') this.bus.emit('pause', undefined);
+  }
+
+  /** Mọi đường rời màn đều qua đây: tắt chế độ thử trước khi đọc / ghi gì của nhân vật thật. */
+  private leavePractice() {
+    if (!this.practiceBack) return;
+    this.practiceBack = null;
+    this.service.endTrial();
+  }
+
   /** Vì sao nút Đổi nghề đang khoá (null = đổi được). Giao diện (DN-10) và `changeHero` dùng chung. */
   changeLock(): ChangeLock | null {
     const charId = this.store.get().charId;
@@ -873,7 +943,7 @@ export class App {
     const before = gear ? setsNow() : [];
     const out = await this.service.dispatch<R>({ type, charId, requestId: newRequestId(), ...params });
     if (!out.ok) {
-      this.toast(out.error.message, 'warn');
+      if (out.error.code !== 'TRIAL') this.toast(out.error.message, 'warn');
       return null;
     }
     if (type === 'item.equip') this.coach.signal('equip');
@@ -1101,6 +1171,7 @@ export class App {
 
   /** Mở balo khi đang chơi (Tab) — tạm dừng mô phỏng, đồng hồ ngày đêm dừng. */
   openBag() {
+    if (this.practiceBack) return;
     if (this.store.get().screen !== 'playing') return;
     if (this.inGroup) return this.toast('🔒', 'warn'); // chơi nhóm: đồ/kit/vũ khí/Trấn Phái khoá tới hết ván (K-545)
     this.bus.emit('saveNow', undefined);
@@ -1221,6 +1292,7 @@ export class App {
     const charId = this.store.get().charId;
     this.restDismiss();
     if (!charId) return;
+    if (this.practiceBack) return this.exitPractice();
     this.bus.emit('saveNow', undefined);
     await this.enterVillage(charId);
   }
@@ -1299,6 +1371,7 @@ export class App {
   /** Hiện thẻ hướng dẫn lần đầu gặp tình huống. Đang chơi thì tạm dừng tới khi bấm "Đã hiểu". */
   private tutorialQueue: string[] = [];
   tutorial(id: string) {
+    if (this.practiceBack) return;
     const st = this.store.get();
     const mine = st.charId ? st.settings.tutorialSeenBy[st.charId] ?? [] : [];
     if (st.settings.tutorialSeen.includes(id) || mine.includes(id) || !TUTORIALS[id]) return;
@@ -1533,6 +1606,7 @@ export class App {
   }
 
   async quitToTitle() {
+    this.leavePractice();
     this.bus.emit('saveNow', undefined);
     await this.flushPlaytime();
     this.bus.emit('quitToTitle', undefined);
@@ -1551,6 +1625,7 @@ export class App {
     if (!charId) return null;
     const out = await this.service.dispatch<RewardResult>({ type: 'reward.claim', charId, requestId: newRequestId(), source });
     if (!out.ok) {
+      if (out.error.code === 'TRIAL') return null;
       this.toast('Không nhận được thưởng: ' + out.error.message, 'warn');
       return null;
     }

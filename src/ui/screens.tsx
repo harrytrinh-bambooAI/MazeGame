@@ -1,4 +1,5 @@
 import { portraitOf, heroAtlas, portraitFrame } from '@/domain/character/look';
+import { PRACTICE_ID } from '@/domain/character/practice';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import type { ClassId } from '@/content';
@@ -93,6 +94,7 @@ export function Root({ app }: { app: App }) {
       <RestNudge app={app} />
       <QuestBoard />
       {screen === 'playing' && <MapFullHost app={app} />}
+      <PracticeBar app={app} />
       <TierUnlocked app={app} />
       <CharPanel app={app} />
       <PartyPing app={app} />
@@ -713,7 +715,7 @@ function Pause({ app }: { app: App }) {
   const rest = useStore(app.store, (s) => s.restNudge);
   const levelId = useStore(app.store, (s) => s.levelId) ?? '';
   // Chơi cùng mọi lúc (DES-BAG-01 §3.2): ẩn khi đã ở ván chơi chung / đua / chạy nhanh; mờ khi đánh boss (boss không lưu giữa trận).
-  const canParty = !app.party && !isShortRun(levelId);
+  const canParty = !app.party && !isShortRun(levelId) && levelId !== PRACTICE_ID;
   const inBoss = levelId.startsWith('boss:');
   const storyRun = /\|s=/.test(levelId); // HOTFIX 0.7.7: "Chơi tiếp" chỉ cho màn cốt truyện; mê cung tự do ghi "Tiếp tục"
   const ch = app.character ? app.service.view(app.character.id) : undefined;
@@ -773,6 +775,21 @@ function Pause({ app }: { app: App }) {
     </div>
   );
   return <MapScreen app={app} onClose={resume} autoClose={false} bar={bar} />;
+}
+
+/** Phòng Thử: nút ra luôn thấy ở góc phải trên; ẩn nút balo / bình / gợi ý / đèn / Dùng (không dùng ở đây). */
+function PracticeBar({ app }: { app: App }) {
+  const on = useStore(app.store, (s) => s.screen === 'playing' && s.levelId === PRACTICE_ID);
+  if (!on) return null;
+  const label = app.practiceFromVillage ? 'Về Làng' : 'Quay lại';
+  return (
+    <>
+      <style>{'.tb-bag,.tb-potion,.tb-hint,.tb-lantern,.tb-e{display:none!important}'}</style>
+      <button class="btn practice-exit" data-nav data-testid="practice-exit" onClick={() => void app.exitPractice()}>
+        <span aria-hidden="true">{app.practiceFromVillage ? '🏡' : '↩'}</span> {label}
+      </button>
+    </>
+  );
 }
 
 function TutorialCard({ app }: { app: App }) {
