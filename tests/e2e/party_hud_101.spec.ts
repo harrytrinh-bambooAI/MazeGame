@@ -201,6 +201,13 @@ test.describe('đội 4–6', () => {
           await layout(page, v, lefty);
           await stand(page, CLUMP);
           await shot(page, `trum-${n}-${v.w}${lefty ? '-trai' : ''}`, n);
+          // Thẻ của mình không chui dưới thanh trùm / tên trùm.
+          expect.soft(await page.evaluate(() => {
+            const m = (window as any).__mca.maze();
+            const c = m.cameras.main.width / m.scale.displaySize.width / m.cameras.main.zoom;
+            const me = m.marks.big.boxes.find((b: any) => b.seat === m.mySeat);
+            return (me.y - 17 * c - m.cameras.main.worldView.y) / c >= (window as any).__mca.hud().bossCover().top - 0.5;
+          }), `trum-${n}-${v.w}: thẻ mình dưới thanh trùm`).toBe(true);
         }
     }
   });
@@ -223,13 +230,14 @@ test.describe('so điểm ảnh đội 2–3', () => {
     test(`đội ${n}`, async ({ page }) => {
       test.setTimeout(900_000);
       await match(page, n, 'gen:forest:hud101');
+      // Không quái: máu, vị trí giống hệt nhau giữa hai lần chạy.
+      await page.evaluate(() => { (window as any).__mca.maze().world.enemies.length = 0; });
+      await page.waitForTimeout(2000);
       for (const v of VIEWS)
         for (const lefty of [false, true]) {
           await layout(page, v, lefty);
           for (const [pose, offs] of [['roi', SPREAD], ['sat', CLUMP]] as const) {
-            await stand(page, offs);
-            await page.waitForTimeout(600);
-            await freeze(page);
+            await freeze(page, offs);
             await page.screenshot({ path: `${SHOTS}/px-${n}-${v.w}${lefty ? '-trai' : ''}-${pose}.png` });
             await thaw(page);
           }
@@ -238,16 +246,14 @@ test.describe('so điểm ảnh đội 2–3', () => {
         await layout(page, VIEWS[0]!, false);
         await page.evaluate(() => (window as any).__bots[2].leave());
         await page.waitForTimeout(3000);
-        await stand(page, SPREAD);
-        await page.waitForTimeout(600);
-        await freeze(page);
+        await freeze(page, SPREAD);
         await page.screenshot({ path: `${SHOTS}/px-3-667-da-roi.png` });
       }
     });
 });
 
-const freeze = (page: Page) =>
-  page.evaluate(() => {
+const freeze = (page: Page, offs: [number, number][]) =>
+  page.evaluate((offs) => {
     const w = window as any;
     const m = w.__mca.maze();
     const h = w.__mca.hud();
@@ -262,6 +268,13 @@ const freeze = (page: Page) =>
     w.__hidden = m.children.list.filter((o: any) => o.visible && !keep.has(o));
     for (const o of w.__hidden) o.setVisible(false);
     const me = m.world.hero.pos;
+    const c = m.cameras.main.width / m.scale.displaySize.width / m.cameras.main.zoom;
+    m.world.heroes.forEach((k: any, i: number) => {
+      k.hp = k.maxHp;
+      if (!i) return;
+      k.pos = { x: me.x + offs[i - 1]![0] * c, y: me.y + offs[i - 1]![1] * c };
+      k.prev = { ...k.pos };
+    });
     m.cameras.main.stopFollow();
     m.cameras.main.centerOn(Math.round(me.x), Math.round(me.y));
     m.cameras.main.preRender();
@@ -272,7 +285,7 @@ const freeze = (page: Page) =>
     r.preRender();
     m.game.scene.render(r);
     r.postRender();
-  });
+  }, offs);
 const thaw = (page: Page) =>
   page.evaluate(() => {
     const w = window as any;

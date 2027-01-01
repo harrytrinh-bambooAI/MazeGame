@@ -733,9 +733,10 @@ export class HudScene extends Phaser.Scene {
   bossCover(): { tip: boolean; top: number } {
     const bar = this.bossBar;
     if (!bar?.g.visible) return { tip: false, top: 0 };
+    // Đáy = thanh máu hoặc dòng tên trùm nằm dưới nó (màn hẹp), lấy cái thấp hơn.
     const b = this.bossBarBox;
-    const q = this.toCss(b.x - 6, b.y - 6, b.w + 12, 26);
-    return { tip: bar.tip.visible, top: q.y + q.h - this.canvasRect.top };
+    const q = this.toCss(0, Math.max(b.y + 20, bar.name.y + bar.name.height / 2));
+    return { tip: bar.tip.visible, top: q.y - this.canvasRect.top };
   }
 
   /** Hiệu ứng nhặt cả đội (AC-PARTY-21-3): chip "icon nghề của bé nhặt + icon vật" bay về ô HUD; giảm chuyển động thì đứng yên. Không chữ. */
