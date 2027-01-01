@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Pipeline ảnh: art/ (SVG) → atlas PNG 1×/2× + JSON Hash (Phaser) + public/assets/manifest.json
 // + contact sheet art/_preview/<atlas>.png để duyệt bằng mắt.
-// Chạy: npm run assets   (tùy chọn: --no-preview bỏ contact sheet)
+// Chạy: npm run assets   (tùy chọn: --no-preview bỏ contact sheet;
+//   --only a,b chỉ dựng lại các atlas này, giữ nguyên tệp và dòng manifest của atlas khác: npm run assets -- --only mage_f_sua)
 // Kiểu manifest: src/assets/types.ts. Quy ước nguồn: xem lib/spec.mjs.
-import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Resvg } from '@resvg/resvg-js';
@@ -44,12 +45,12 @@ export function extrude(img, x, y, w, h, pad) {
   }
 }
 
-export function build({ root = ROOT, preview = true, log = console.log } = {}) {
+export function build({ root = ROOT, preview = true, only, log = console.log } = {}) {
   const t0 = Date.now();
   const artDir = join(root, 'art');
   const outDir = join(root, 'public/assets');
   const atlasDir = join(outDir, 'atlases');
-  const { atlases, errors, warnings } = loadArt(artDir);
+  const { atlases, errors, warnings } = loadArt(artDir, only);
   for (const w of warnings) log(`⚠ ${w}`);
   if (errors.length) return { ok: false, errors };
 
@@ -106,7 +107,11 @@ export function build({ root = ROOT, preview = true, log = console.log } = {}) {
   if (errors.length) return { ok: false, errors };
 
   // 3) Ghi atlas.
-  rmSync(atlasDir, { recursive: true, force: true });
+  const pageOf = (key) => key.replace(/-\d+$/, '');
+  const old = only && JSON.parse(readFileSync(join(outDir, 'manifest.json'), 'utf8'));
+  if (only) {
+    for (const f of readdirSync(atlasDir)) if (only.includes(pageOf(f.replace(/(@2x)?\.(png|json)$/, '')))) rmSync(join(atlasDir, f));
+  } else rmSync(atlasDir, { recursive: true, force: true });
   mkdirSync(atlasDir, { recursive: true });
   const manifest = {
     version: 1,
@@ -175,6 +180,18 @@ export function build({ root = ROOT, preview = true, log = console.log } = {}) {
       manifest.clips.push(clip);
     }
   }
+  if (old) {
+    // Ghép với phần cũ, xếp lại đúng thứ tự của lần dựng đủ bộ (theo tên atlas, rồi số trang).
+    const keep = (key) => !only.includes(pageOf(key));
+    const num = (key) => Number(/-(\d+)$/.exec(key)?.[1] ?? 0);
+    const cmp = (a, b) => (pageOf(a) < pageOf(b) ? -1 : pageOf(a) > pageOf(b) ? 1 : num(a) - num(b));
+    manifest.atlases = [...old.atlases.filter((a) => keep(a.key)), ...manifest.atlases].sort((a, b) => cmp(a.key, b.key));
+    manifest.clips.push(...old.clips.filter((c) => keep(c.atlas)));
+    for (const [b, keys] of Object.entries(old.bundles)) {
+      const all = [...keys.filter(keep), ...(manifest.bundles[b] ?? [])].sort(cmp);
+      if (all.length) manifest.bundles[b] = all;
+    }
+  }
   manifest.clips.sort((x, y) => (x.key < y.key ? -1 : 1));
   const sortedBundles = {};
   for (const k of Object.keys(manifest.bundles).sort()) sortedBundles[k] = manifest.bundles[k];
@@ -186,7 +203,7 @@ export function build({ root = ROOT, preview = true, log = console.log } = {}) {
     const prevDir = join(artDir, '_preview');
     mkdirSync(prevDir, { recursive: true });
     const keep = new Set(atlases.map((a) => `${a.atlas}.png`));
-    for (const f of readdirSync(prevDir)) if (f.endsWith('.png') && !keep.has(f)) rmSync(join(prevDir, f));
+    for (const f of readdirSync(prevDir)) if (!only && f.endsWith('.png') && !keep.has(f)) rmSync(join(prevDir, f));
     for (const a of atlases) writeContactSheet(a, join(prevDir, `${a.atlas}.png`));
   }
 
@@ -196,7 +213,9 @@ export function build({ root = ROOT, preview = true, log = console.log } = {}) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const res = build({ preview: !process.argv.includes('--no-preview') });
+  const at = process.argv.indexOf('--only');
+  const only = at < 0 ? undefined : (process.argv[at + 1] ?? '').split(',').filter(Boolean);
+  const res = build({ preview: !process.argv.includes('--no-preview'), only });
   if (!res.ok) {
     console.error(`✗ Pipeline ảnh dừng — ${res.errors.length} lỗi:`);
     for (const e of res.errors) console.error(`  • ${e}`);

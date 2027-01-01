@@ -887,6 +887,18 @@
       }
     },
     {
+      "key": "hero_stills",
+      "group": "hero_stills",
+      "png": {
+        "1": "atlases/hero_stills.png",
+        "2": "atlases/hero_stills@2x.png"
+      },
+      "json": {
+        "1": "atlases/hero_stills.json",
+        "2": "atlases/hero_stills@2x.json"
+      }
+    },
+    {
       "key": "icons_core",
       "group": "icons_core",
       "png": {
@@ -992,6 +1004,30 @@
       "json": {
         "1": "atlases/mage_f-1.json",
         "2": "atlases/mage_f-1@2x.json"
+      }
+    },
+    {
+      "key": "mage_f_sua-0",
+      "group": "mage_f_sua",
+      "png": {
+        "1": "atlases/mage_f_sua-0.png",
+        "2": "atlases/mage_f_sua-0@2x.png"
+      },
+      "json": {
+        "1": "atlases/mage_f_sua-0.json",
+        "2": "atlases/mage_f_sua-0@2x.json"
+      }
+    },
+    {
+      "key": "mage_f_sua-1",
+      "group": "mage_f_sua",
+      "png": {
+        "1": "atlases/mage_f_sua-1.png",
+        "2": "atlases/mage_f_sua-1@2x.png"
+      },
+      "json": {
+        "1": "atlases/mage_f_sua-1.json",
+        "2": "atlases/mage_f_sua-1@2x.json"
       }
     },
     {
@@ -18400,6 +18436,525 @@
       }
     },
     {
+      "key": "mage_f_sua.attack_scepter.down",
+      "atlas": "mage_f_sua-0",
+      "frames": [
+        "attack_scepter_down/00",
+        "attack_scepter_down/01",
+        "attack_scepter_down/02",
+        "attack_scepter_down/03",
+        "attack_scepter_down/04",
+        "attack_scepter_down/05",
+        "attack_scepter_down/06",
+        "attack_scepter_down/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "mage_f_sua.attack_scepter.side",
+      "atlas": "mage_f_sua-0",
+      "frames": [
+        "attack_scepter_side/00",
+        "attack_scepter_side/01",
+        "attack_scepter_side/02",
+        "attack_scepter_side/03",
+        "attack_scepter_side/04",
+        "attack_scepter_side/05",
+        "attack_scepter_side/06",
+        "attack_scepter_side/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "mage_f_sua.attack_scepter.up",
+      "atlas": "mage_f_sua-0",
+      "frames": [
+        "attack_scepter_up/00",
+        "attack_scepter_up/01",
+        "attack_scepter_up/02",
+        "attack_scepter_up/03",
+        "attack_scepter_up/04",
+        "attack_scepter_up/05",
+        "attack_scepter_up/06",
+        "attack_scepter_up/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "mage_f_sua.attack_wand.down",
+      "atlas": "mage_f_sua-0",
+      "frames": [
+        "attack_wand_down/00",
+        "attack_wand_down/01",
+        "attack_wand_down/02",
+        "attack_wand_down/03",
+        "attack_wand_down/04",
+        "attack_wand_down/05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "3": "release"
+      }
+    },
+    {
+      "key": "mage_f_sua.attack_wand.side",
+      "atlas": "mage_f_sua-0",
+      "frames": [
+        "attack_wand_side/00",
+        "attack_wand_side/01",
+        "attack_wand_side/02",
+        "attack_wand_side/03",
+        "attack_wand_side/04",
+        "attack_wand_side/05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "3": "release"
+      }
+    },
+    {
+      "key": "mage_f_sua.attack_wand.up",
+      "atlas": "mage_f_sua-0",
+      "frames": [
+        "attack_wand_up/00",
+        "attack_wand_up/01",
+        "attack_wand_up/02",
+        "attack_wand_up/03",
+        "attack_wand_up/04",
+        "attack_wand_up/05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "3": "release"
+      }
+    },
+    {
+      "key": "mage_f_sua.block.down",
+      "atlas": "mage_f_sua-0",
+      "frames": [
+        "block_down/00",
+        "block_down/01",
+        "block_down/02",
+        "block_down/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "2": "block"
+      }
+    },
+    {
+      "key": "mage_f_sua.block.side",
+      "atlas": "mage_f_sua-0",
+      "frames": [
+        "block_side/00",
+        "block_side/01",
+        "block_side/02",
+        "block_side/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "2": "block"
+      }
+    },
+    {
+      "key": "mage_f_sua.block.up",
+      "atlas": "mage_f_sua-0",
+      "frames": [
+        "block_up/00",
+        "block_up/01",
+        "block_up/02",
+        "block_up/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "2": "block"
+      }
+    },
+    {
+      "key": "mage_f_sua.hurt.down",
+      "atlas": "mage_f_sua-0",
+      "frames": [
+        "hurt_down/00",
+        "hurt_down/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "mage_f_sua.hurt.side",
+      "atlas": "mage_f_sua-0",
+      "frames": [
+        "hurt_side/00",
+        "hurt_side/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "mage_f_sua.hurt.up",
+      "atlas": "mage_f_sua-0",
+      "frames": [
+        "hurt_up/00",
+        "hurt_up/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "mage_f_sua.idle.down",
+      "atlas": "mage_f_sua-0",
+      "frames": [
+        "idle_down/00",
+        "idle_down/01",
+        "idle_down/02",
+        "idle_down/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "mage_f_sua.idle.side",
+      "atlas": "mage_f_sua-0",
+      "frames": [
+        "idle_side/00",
+        "idle_side/01",
+        "idle_side/02",
+        "idle_side/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "mage_f_sua.idle.up",
+      "atlas": "mage_f_sua-0",
+      "frames": [
+        "idle_up/00",
+        "idle_up/01",
+        "idle_up/02",
+        "idle_up/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "mage_f_sua.idle_scepter.down",
+      "atlas": "mage_f_sua-0",
+      "frames": [
+        "idle_scepter_down/00",
+        "idle_scepter_down/01",
+        "idle_scepter_down/02",
+        "idle_scepter_down/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "mage_f_sua.idle_scepter.side",
+      "atlas": "mage_f_sua-0",
+      "frames": [
+        "idle_scepter_side/00",
+        "idle_scepter_side/01",
+        "idle_scepter_side/02",
+        "idle_scepter_side/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "mage_f_sua.idle_scepter.up",
+      "atlas": "mage_f_sua-0",
+      "frames": [
+        "idle_scepter_up/00",
+        "idle_scepter_up/01",
+        "idle_scepter_up/02",
+        "idle_scepter_up/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "mage_f_sua.levelup.down",
+      "atlas": "mage_f_sua-0",
+      "frames": [
+        "levelup_down/00",
+        "levelup_down/01",
+        "levelup_down/02",
+        "levelup_down/03",
+        "levelup_down/04",
+        "levelup_down/05",
+        "levelup_down/06",
+        "levelup_down/07"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "mage_f_sua.rescued.down",
+      "atlas": "mage_f_sua-0",
+      "frames": [
+        "rescued_down/00",
+        "rescued_down/01",
+        "rescued_down/02",
+        "rescued_down/03",
+        "rescued_down/04",
+        "rescued_down/05"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "mage_f_sua.run.down",
+      "atlas": "mage_f_sua-0",
+      "frames": [
+        "run_down/00",
+        "run_down/01",
+        "run_down/02",
+        "run_down/03",
+        "run_down/04",
+        "run_down/05",
+        "run_down/06",
+        "run_down/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "mage_f_sua.run.side",
+      "atlas": "mage_f_sua-0",
+      "frames": [
+        "run_side/00",
+        "run_side/01",
+        "run_side/02",
+        "run_side/03",
+        "run_side/04",
+        "run_side/05",
+        "run_side/06",
+        "run_side/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "mage_f_sua.run.up",
+      "atlas": "mage_f_sua-0",
+      "frames": [
+        "run_up/00",
+        "run_up/01",
+        "run_up/02",
+        "run_up/03",
+        "run_up/04",
+        "run_up/05",
+        "run_up/06",
+        "run_up/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "mage_f_sua.run_scepter.down",
+      "atlas": "mage_f_sua-0",
+      "frames": [
+        "run_scepter_down/00",
+        "run_scepter_down/01",
+        "run_scepter_down/02",
+        "run_scepter_down/03",
+        "run_scepter_down/04",
+        "run_scepter_down/05",
+        "run_scepter_down/06",
+        "run_scepter_down/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "mage_f_sua.run_scepter.side",
+      "atlas": "mage_f_sua-0",
+      "frames": [
+        "run_scepter_side/00",
+        "run_scepter_side/01",
+        "run_scepter_side/02",
+        "run_scepter_side/03",
+        "run_scepter_side/04",
+        "run_scepter_side/05",
+        "run_scepter_side/06",
+        "run_scepter_side/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "mage_f_sua.run_scepter.up",
+      "atlas": "mage_f_sua-0",
+      "frames": [
+        "run_scepter_up/00",
+        "run_scepter_up/01",
+        "run_scepter_up/02",
+        "run_scepter_up/03",
+        "run_scepter_up/04",
+        "run_scepter_up/05",
+        "run_scepter_up/06",
+        "run_scepter_up/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "mage_f_sua.skill_cast.down",
+      "atlas": "mage_f_sua-0",
+      "frames": [
+        "skill_cast_down/00",
+        "skill_cast_down/01",
+        "skill_cast_down/02",
+        "skill_cast_down/03",
+        "skill_cast_down/04",
+        "skill_cast_down/05",
+        "skill_cast_down/06",
+        "skill_cast_down/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "mage_f_sua.skill_cast.side",
+      "atlas": "mage_f_sua-1",
+      "frames": [
+        "skill_cast_side/00",
+        "skill_cast_side/01",
+        "skill_cast_side/02",
+        "skill_cast_side/03",
+        "skill_cast_side/04",
+        "skill_cast_side/05",
+        "skill_cast_side/06",
+        "skill_cast_side/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "mage_f_sua.skill_cast.up",
+      "atlas": "mage_f_sua-1",
+      "frames": [
+        "skill_cast_up/00",
+        "skill_cast_up/01",
+        "skill_cast_up/02",
+        "skill_cast_up/03",
+        "skill_cast_up/04",
+        "skill_cast_up/05",
+        "skill_cast_up/06",
+        "skill_cast_up/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "mage_f_sua.skill_scepter.down",
+      "atlas": "mage_f_sua-1",
+      "frames": [
+        "skill_scepter_down/00",
+        "skill_scepter_down/01",
+        "skill_scepter_down/02",
+        "skill_scepter_down/03",
+        "skill_scepter_down/04",
+        "skill_scepter_down/05",
+        "skill_scepter_down/06",
+        "skill_scepter_down/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "mage_f_sua.skill_scepter.side",
+      "atlas": "mage_f_sua-1",
+      "frames": [
+        "skill_scepter_side/00",
+        "skill_scepter_side/01",
+        "skill_scepter_side/02",
+        "skill_scepter_side/03",
+        "skill_scepter_side/04",
+        "skill_scepter_side/05",
+        "skill_scepter_side/06",
+        "skill_scepter_side/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "mage_f_sua.skill_scepter.up",
+      "atlas": "mage_f_sua-1",
+      "frames": [
+        "skill_scepter_up/00",
+        "skill_scepter_up/01",
+        "skill_scepter_up/02",
+        "skill_scepter_up/03",
+        "skill_scepter_up/04",
+        "skill_scepter_up/05",
+        "skill_scepter_up/06",
+        "skill_scepter_up/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
       "key": "mage_m.attack_scepter.down",
       "atlas": "mage_m-0",
       "frames": [
@@ -21901,6 +22456,13 @@
       "creep_phao_banh_rang",
       "creep_tho_van_oc",
       "tiles_gear_citadel"
+    ],
+    "hero_pairs": [
+      "mage_f_sua-0",
+      "mage_f_sua-1"
+    ],
+    "hero_stills": [
+      "hero_stills"
     ],
     "mist_swamp": [
       "boss_giant_mushroom-0",

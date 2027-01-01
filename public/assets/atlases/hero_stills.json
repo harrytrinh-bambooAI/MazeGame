@@ -1,0 +1,35 @@
+{
+ "frames": {
+  "mage_f_sua": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 63,
+    "h": 98
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 36,
+    "y": 19,
+    "w": 63,
+    "h": 98
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  }
+ },
+ "meta": {
+  "app": "tools/asset-pipeline",
+  "version": "1",
+  "image": "hero_stills.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 80,
+   "h": 102
+  },
+  "scale": "1"
+ }
+}
