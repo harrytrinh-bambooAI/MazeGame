@@ -134,7 +134,11 @@ export class PartyContext {
     // Khách nhớ tóm tắt của bạn vào giữa ván khi bạn còn trong phòng (bạn rời rồi vẫn cần để xét máy cũ lúc đổi chủ).
     if (this.link.role === 'client') this.sums = this.freshSums();
     // Máy tải lại có thể nhận lời chào của bạn sau lệnh Bắt đầu: bù hồ sơ còn trống cho Thẻ Đội (K-260101-16).
-    this.info.party.forEach((ls, i) => (this.info.profiles[i] ??= r.members.find((m) => m.seat === ls)?.hero ?? null));
+    // G2: chỗ đã thay: máy lỡ tin còn giữ hồ sơ bé cũ dưới cùng số ghế → lấy theo lời chào mới nhất.
+    this.info.party.forEach((ls, i) => {
+      const hero = r.members.find((m) => m.seat === ls)?.hero ?? null;
+      if (hero && (r.swaps?.[i] || !this.info.profiles[i])) this.info.profiles[i] = hero;
+    });
     const amHost = r.me === r.host;
     if (!amHost) this.declined = false;
     if (this.declined) return;

@@ -63,11 +63,9 @@ export class PartyMarks {
   private growTo() {
     const scene = this.scene;
     for (let i = this.tags.length; i < this.world.heroes.length; i++) {
-      const p = this.profiles[i];
-      const label = `${p?.n ?? (CLASS_ICON[p?.cls ?? ''] ? '' : (CLASS_GLYPH[p?.cls ?? ''] ?? ''))}`.slice(0, 12);
       this.tags.push(
         scene.add
-          .text(0, 0, label, { fontFamily: 'Baloo 2, sans-serif', fontSize: '15px', fontStyle: '800', color: SEAT_CSS[i % 3], stroke: '#14122B', strokeThickness: 4 })
+          .text(0, 0, this.label(i), { fontFamily: 'Baloo 2, sans-serif', fontSize: '15px', fontStyle: '800', color: SEAT_CSS[i % 3], stroke: '#14122B', strokeThickness: 4 })
           .setOrigin(0.5, 1)
           .setResolution(RES)
           .setDepth(DEPTH.fx - 1),
@@ -84,6 +82,16 @@ export class PartyMarks {
       this.shown.push(null);
       this.seen.push([]);
     }
+  }
+
+  private label(i: number) {
+    const p = this.profiles[i];
+    return `${p?.n ?? (CLASS_ICON[p?.cls ?? ''] ? '' : (CLASS_GLYPH[p?.cls ?? ''] ?? ''))}`.slice(0, 12);
+  }
+
+  /** G2: chỗ `i` sang bé mới → đổi tên trên đầu (màu, số theo chỗ nên giữ nguyên). */
+  relabel(i: number) {
+    this.tags[i]?.setText(this.label(i));
   }
 
   private destroy() {

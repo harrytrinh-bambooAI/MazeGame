@@ -123,6 +123,8 @@ export class MazeScene extends Phaser.Scene {
   private exitArrow: Phaser.GameObjects.Image | Phaser.GameObjects.Triangle | null = null;
   /** Chơi chung (LAN): mọi anh hùng theo chỗ; chơi một mình = [heroView]. */
   private heroViews: HeroView[] = [];
+  /** Bé mà mỗi hình được dựng cho (anh hùng + tên, nghề, giới): chỗ đổi sang bé mới (G2) thì dựng lại hình. */
+  private viewOf = new WeakMap<HeroView, { h: World['heroes'][number]; who: string }>();
   private mkHeroView: ((h: World['heroes'][number]) => HeroView) | null = null;
   /** Ván chơi chung đang chạy (null = một mình). */
   party: PartyContext | null = null;
@@ -320,6 +322,7 @@ export class MazeScene extends Phaser.Scene {
         return hex ? parseInt(hex.slice(1), 16) : null;
       };
       v.setAura(null, () => !!app.store.get().settings.reduceMotion); // S97-16: hiệu ứng buff của mọi bé tôn trọng giảm chuyển động
+      this.viewOf.set(v, { h, who: this.whoAt(h.seat) });
       return v;
     };
     this.shadows = []; // cảnh dựng lại: sprite cũ đã bị huỷ cùng cảnh
@@ -782,6 +785,21 @@ export class MazeScene extends Phaser.Scene {
     }
   }
 
+  private whoAt(i: number) {
+    const p = this.party?.info.profiles[i];
+    return p ? `${p.cls}_${p.g}_${p.n ?? ''}` : '';
+  }
+
+  /** G2: bỏ hình của bé cũ ở chỗ `i` (anh hùng, pet, tên); khung hình này dựng lại cho bé mới. */
+  private dropSeatViews(i: number) {
+    this.heroViews[i]!.destroy();
+    delete this.heroViews[i];
+    this.otherPetViews.get(i)?.destroy();
+    this.otherPetViews.delete(i);
+    this.marks?.relabel(i);
+    this.camSeat = -1; // buộc camera bám lại hình mới
+  }
+
   /** Đồng bộ hình ảnh với World (chuẩn hoặc phản chiếu). `alpha` nội suy giữa hai bước sim (client: 1, vì vị trí đã nội suy sẵn). */
   private syncViews(alpha: number, t0: number) {
     const now = this.world.time;
@@ -789,6 +807,9 @@ export class MazeScene extends Phaser.Scene {
     if (this.party) this.loadMateArt();
     this.world.heroes.forEach((h, i) => {
       // Bạn vào giữa ván (World.addSeat): dựng hình khi chưa có (BUG-SOC8-02); hình nghề chưa nạp thì tạm hình lùi (xem loadMateArt).
+      const old = this.heroViews[i];
+      const was = old && this.viewOf.get(old);
+      if (was && (was.h !== h || was.who !== this.whoAt(i))) this.dropSeatViews(i);
       const v = (this.heroViews[i] ??= this.mkHeroView!(h));
       v.update(h, alpha, now);
       // Đường nhiều lớp: anh hùng trên cầu/cầu thang vẽ trên mặt cầu (view/mech/layers.ts).

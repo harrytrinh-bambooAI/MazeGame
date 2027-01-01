@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (bản 1.0.1): tổ đủ chỗ mà có bạn rời hẳn thì đội trưởng mời bạn mới vào đúng chỗ đó, mọi máy thấy đúng bạn, đúng màu, đúng số (trước đây bạn mới chờ ⏳ tới hết ván); phòng có một máy bản cũ thì giữ như trước (Tommy, K-260101-119).
 - Nội bộ (bản 1.0.1, chưa bật trong ván): bạn mới vào thay đúng chỗ bạn đã rời hẳn thì không nhận gì của bạn cũ (pet, thú, chiêu, hồi chiêu, số liệu Thẻ Đội, công đánh trùm); phần mời bạn vào làm ở thẻ sau (Justin, K-260101-105).
 - Nội bộ (bản 1.0.1, đang tắt): phòng báo cho ván khi bạn rời hẳn hoặc vắng quá 150 giây, kể cả sau khi đổi chủ phòng (Hank, K-260101-98).
 - Nội bộ (bản 1.0.1, đang tắt): ván đội đã biết nhẹ đi khi có bạn rời hẳn: quái ra sau và quái đặt lại khi cả đội ngã theo số bé còn lại; quái đang đánh giữ nguyên, trùm làm ở thẻ sau (Hank, K-260101-98).

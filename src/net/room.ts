@@ -1,7 +1,7 @@
 // Máy trạng thái phòng chờ phía client: thuần dữ liệu, không I/O. Mỗi bạn tự phát hello/ready/pick cho cả phòng;
 // mọi máy dựng cùng danh sách từ cùng chuỗi tin. Chế độ đội trưởng (PARTY-MAP-01): khách tự theo `pick` của chủ phòng, không cần ✅;
 // đội trưởng bấm 🚀 → host phát `count` 3-2-1 cho các bạn đang nối cùng bản đồ rồi `start`; bạn ngoài nhóm (hoặc vào muộn) ở dạng chờ ⏳.
-import { G6_FLAG, MAX_MEMBERS, VILLAGE_REGION, parseAppMsg, type HeroProfile, type RoomCard, type SeatSummary, type ServerMsg, type StartInfo, ROOM_MAX_P6 } from './protocol';
+import { G6_FLAG, RSEAT_FLAG, MAX_MEMBERS, VILLAGE_REGION, parseAppMsg, type HeroProfile, type RoomCard, type SeatSummary, type ServerMsg, type StartInfo, ROOM_MAX_P6 } from './protocol';
 
 export type RoomPhase = 'idle' | 'connecting' | 'browsing' | 'lobby' | 'started' | 'closed';
 export type CloseReason = 'host' | 'other' | 'error' | 'left' | 'server' | 'kicked';
@@ -23,6 +23,22 @@ export function vacate(party: readonly number[], gone: (seat: number) => boolean
 export const partyCap = (r: string | null | undefined, max: number, wide = false): number => ((wide || r === VILLAGE_REGION) && max > MAX_MEMBERS ? max : MAX_MEMBERS);
 /** TECH-101: phòng `cap` mà mọi bạn có cờ `g6` → ván MỌI vùng tới trần phòng. Máy mình chạy mã này nên không cần cờ của chính nó. */
 export const wideRoom = (v: RoomView): boolean => v.cap !== undefined && v.members.every((m) => m.seat === v.me || !!m.f?.includes(G6_FLAG));
+
+/**
+ * TECH-101 G2 (PD-821): bạn sắp vào giữa ván ngồi chỗ nào trong nhóm. Còn trống thì thêm cuối (`party.length`, như trước);
+ * đủ trần thì thay chỗ đầu tiên của bé đã rời hẳn, CHỈ khi mọi máy trong phòng có `rseat`. null = không còn chỗ.
+ * `left` = ghế phòng đã rời (`LanSession.leftSeats`); bé đang vắng trong hạn vẫn là thành viên nên không bị lấy.
+ */
+export function seatSlot(v: RoomView, left: ReadonlySet<number>, ls?: number): number | null {
+  const cap = partyCap(v.playRegion, v.max, wideRoom(v));
+  if (v.party.length < cap) return v.party.length;
+  if (v.party.length > cap || !v.members.every((m) => m.seat === v.me || !!m.f?.includes(RSEAT_FLAG))) return null;
+  const gone = (s: number) => left.has(s) || !v.members.some((m) => m.seat === s);
+  // Relay cấp lại số ghế: ưu tiên chỗ còn mang đúng số `ls`, để một số không đứng ở hai chỗ (hết số trống thì `vacate` giữ số cũ).
+  const own = v.party.findIndex((s) => s === ls && left.has(s));
+  const at = own >= 0 ? own : v.party.findIndex(gone);
+  return at < 0 ? null : at;
+}
 
 export interface Member {
   seat: number;
@@ -56,6 +72,8 @@ export interface RoomView {
   startInfo: StartInfo | null;
   /** K-251231-990: máy này được thêm GIỮA ván (tin `seat` mang đúng ghế mình, hoặc `start.bn` của chủ phòng) → số ghế lúc dựng màn; vắng = vào từ đầu. */
   lateAt?: number;
+  /** G2: chỗ trong nhóm đã thay bé (chỗ → số lần), để gửi lại cho máy lỡ tin và để máy vào sau biết ván đã thay chỗ. Hết ván thì bỏ. */
+  swaps?: Record<number, number>;
   locked: boolean;
   closeReason: CloseReason | null;
   error: RoomError | null;
@@ -108,7 +126,7 @@ export function reduceRoom(v: RoomView, ev: RoomEvent): RoomView {
       return { ...initialRoom(), phase: 'browsing', rooms: v.rooms };
     case 'lobbyAgain':
       // Ván xong: cả phòng về sảnh, giữ chỗ + bản đồ đã chọn (vào ván kế); sẵn sàng đặt lại.
-      return v.phase === 'started' || v.phase === 'lobby' ? { ...v, phase: 'lobby', locked: false, waiting: false, lateAt: undefined, party: [], startInfo: null, count: null, playRegion: null, members: v.members.map((m) => ({ ...m, ready: false })) } : v;
+      return v.phase === 'started' || v.phase === 'lobby' ? { ...v, phase: 'lobby', locked: false, waiting: false, lateAt: undefined, swaps: undefined, party: [], startInfo: null, count: null, playRegion: null, members: v.members.map((m) => ({ ...m, ready: false })) } : v;
     case 'leave':
       return { ...initialRoom(), phase: 'idle', closeReason: v.phase === 'idle' ? null : 'left' };
     case 'fail':
@@ -218,13 +236,21 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
           return v.phase === 'lobby' ? { ...v, waiting: true, locked: true, party: d.party, count: null, playRegion: d.r ?? v.playRegion } : v;
         case 'seat':
           // v5: host thêm chỗ giữa ván — nhóm và danh sách chỗ dài thêm (idempotent: đã có thì bỏ qua).
+          if (msg.from === v.host && d.n) {
+            // G2: thay chỗ bé đã rời hẳn — nhóm giữ nguyên độ dài, chỗ `i` đổi sang số ghế và tóm tắt của bé mới.
+            v = { ...v, swaps: { ...v.swaps, [d.i]: d.n }, ...(d.ls === v.me && v.phase !== 'started' ? { lateAt: d.i } : {}) };
+            if (v.phase !== 'started' || d.i >= v.party.length) return v;
+            const party = vacate(v.party, (s) => s === d.ls, v.members, v.max);
+            party[d.i] = d.ls;
+            return { ...v, party, startInfo: v.startInfo ? { ...v.startInfo, seats: v.startInfo.seats.map((s, i) => (i === d.i ? d.base : s)) } : v.startInfo };
+          }
           if (msg.from === v.host && d.ls === v.me && v.phase !== 'started') return { ...v, lateAt: d.i };
           if (msg.from !== v.host || v.phase !== 'started' || v.party.length !== d.i) return v;
           // Số `d.ls` còn trong nhóm = bé cũ đã rời, bé mới được cấp lại số đó.
           return { ...v, party: [...vacate(v.party, (s) => s === d.ls, v.members, v.max), d.ls], startInfo: v.startInfo ? { ...v.startInfo, seats: [...v.startInfo.seats, d.base] } : v.startInfo };
         case 'end':
           // Ván kết thúc: bạn đang chờ về sảnh (sẵn sàng đặt lại).
-          return v.waiting ? { ...v, lateAt: undefined, waiting: false, locked: false, party: [], count: null, playRegion: null, members: v.members.map((m) => ({ ...m, ready: false })) } : v;
+          return v.waiting ? { ...v, lateAt: undefined, swaps: undefined, waiting: false, locked: false, party: [], count: null, playRegion: null, members: v.members.map((m) => ({ ...m, ready: false })) } : v;
         case 'need':
           return v;
         case 'ping':

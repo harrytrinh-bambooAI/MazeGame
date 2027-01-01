@@ -4,9 +4,9 @@ import { useEffect, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import type { LanSession } from '@/net/session';
 import { CLS2_FLAG, CLS3_FLAG, CLS4_FLAG, SOC_FLAG } from '@/net/protocol';
-import type { Member } from '@/net/room';
+import { seatSlot, type Member } from '@/net/room';
 import { classesForParty } from '@/party/summary';
-import { INVITE_MS, Inviter, InviteInbox, MAX_TEAM, type InviteEnd } from '@/party/invite';
+import { INVITE_MS, Inviter, InviteInbox, type InviteEnd } from '@/party/invite';
 import type { PartyContext } from '@/party/context';
 import { infoCard, infoCardActions } from '@/app/infoCardApi';
 import { useStore } from './hooks';
@@ -54,7 +54,7 @@ export function inviteBlock(app: App, seat: number): '👑' | '🚫' | '🔄' | 
   if (!party?.host) return '👑';
   // K-909: số ghế còn trong `room.party` nhưng bé đó đã rời (`leftSeats`) → ghế đã cấp lại cho bé mới, vẫn mời được (`addToParty` đổi số cũ thành số trống).
   const { room, leftSeats } = party.session;
-  if (party.info.party.length >= MAX_TEAM || (room.party.includes(seat) && !leftSeats.has(seat))) return '🚫';
+  if (seatSlot(room, leftSeats) === null || (room.party.includes(seat) && !leftSeats.has(seat))) return '🚫';
   const m = party.session.room.members.find((x) => x.seat === seat);
   if (!m?.f?.includes('mid') || !m.f.includes(SOC_FLAG) || classBlocked(party, m)) return '🔄';
   return inviterOf(app, party).waiting(seat) ? '⏳' : null;
@@ -97,7 +97,7 @@ export function PartyInvite({ app }: { app: App }) {
   if (r.phase !== 'started') return null;
   const inv = inviterOf(app, party);
   const waiting = r.members.filter((m) => !m.away && m.hero && m.sum && !party.info.party.includes(m.seat) && ['⏳', '🔄', null].includes(inviteBlock(app, m.seat)));
-  if (!waiting.length || party.info.party.length >= MAX_TEAM) return null;
+  if (!waiting.length) return null; // tổ đủ thì `inviteBlock` trả 🚫 nên danh sách rỗng
   return (
     <div class={`party-invite${waiting.length > 3 ? ' many' : ''}`} data-testid="party-invite" role="group" aria-label="Bạn đang chờ vào đội">
       {waiting.map((m) => {

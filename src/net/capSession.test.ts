@@ -46,12 +46,12 @@ describe('hợp đồng trần phòng', () => {
     for (const t of [3, 4, 5]) expect(AppMsg.safeParse({ k: 'helpUse', t }).success).toBe(true);
     expect(AppMsg.safeParse({ k: 'helpUse', t: 6 }).success).toBe(false);
   });
-  it('cờ `g6` đi ở `x` (danh sách `f` đã đủ 8 chỗ: máy cũ sẽ bỏ cả tin), chỉ khi trần trên 3', () => {
+  it('cờ `g6` đi ở `x` (danh sách `f` đã đủ 8 chỗ: máy cũ sẽ bỏ cả tin), chỉ khi trần trên 3 (`rseat` của G2 thì mọi trần)', () => {
     const { mk } = world();
     const big = helloOf(mk({ cap: 5, cls4: true }));
     expect(big.x).toContain(G6_FLAG);
     expect(big.f.length).toBeLessThanOrEqual(8);
-    expect(helloOf(mk()).x).toBeUndefined();
+    expect(helloOf(mk()).x).toEqual(['rseat']);
   });
 });
 
