@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import type { ComponentChildren } from 'preact';
 import type { App } from '@/app/App';
 import type { CharacterRecord } from '@/domain/records';
+import { HERO_GATE } from '@/domain/commands/heroCommands';
 import { defaultLanUrl, LAN_ENABLED, LanSession, LAST_KIND_KEY, netChoices, probeLanPing, type Endpoint, type RelayKind, type SavedSeat } from '@/net/session';
 import { CODE_LEN, CODE_LEN_INTERNET, VILLAGE_REGION, type HeroProfile, type RoomCard, type SeatSummary, type StartInfo } from '@/net/protocol';
 import { createPartyContext } from '@/party/context';
@@ -519,7 +520,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
     toastTimer.current = setTimeout(() => setToast(null), 2500);
   };
   const [toast, setToast] = useState<RoomError | null>(null);
-  const [sum, setSum] = useState<SeatSummary | undefined>();
+  const [built, setBuilt] = useState<{ key: string; sum: SeatSummary } | undefined>();
   const [region, setRegion] = useState(initialRegion ?? 'forest');
   const [guide, setGuide] = useState(() => !partyGuideSeen());
   const [team, setTeam] = useState(false);
@@ -535,6 +536,9 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
   const sref = useRef<LanSession | null>(null);
   const char = mine.find((c) => c.id === charId) ?? mine[0];
   const hero = char ? profileOf(char, hide) : { cls: 'guardian', g: 'm' as const, lv: 1 };
+  // DN-6: đổi nghề được thì tóm tắt phải đúng bản nhân vật đang chọn (khoá theo nghề + updatedAt); cờ tắt → khoá rỗng, y như trước.
+  const sumKey = HERO_GATE.live ? `${char?.id}:${char?.classId}:${char?.updatedAt}` : '';
+  const sum = built?.key === sumKey ? built.sum : undefined;
 
   if (!sref.current) {
     let storage: Storage | undefined;
@@ -594,13 +598,14 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
     let live = true;
     void app.service.openCharacter(char.id).then(() => {
       const v = app.service.view(char.id);
-      if (live && v) setSum(buildSummary(app.content, v.character, v.items));
+      if (live && v) setBuilt({ key: sumKey, sum: buildSummary(app.content, v.character, v.items) });
     });
     return () => {
       live = false;
     };
-  }, [char?.id, char?.level]);
+  }, [char?.id, char?.level, sumKey]);
   useEffect(() => {
+    if (built && !sum) return; // tóm tắt còn của bản cũ: chờ bản mới rồi gửi hồ sơ + tóm tắt cùng lúc
     s.setHero(hero, sum);
   }, [hero.cls, hero.g, hero.n, hero.lv, sum]);
   // Thử nghiệm: `?nocount` tắt đếm tự động (test cũ bấm 🚀 thủ công).
