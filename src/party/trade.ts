@@ -125,8 +125,6 @@ interface Local {
   role: 'offerer' | 'target';
   stage: 'asked' | 'accepted' | 'count' | 'window' | 'prep' | 'closed';
   stopped: boolean;
-  /** Đóng mà chắc chắn CHƯA giữ gì (K-260101-156): được phép bảo bạn hoàn trả khi chủ phòng đã quên quyết định. */
-  unheld?: boolean;
   /** Chế độ cửa sổ: bản sao theo tin host phát; `meIdx` = bên của mình (0 = bên mời, 1 = bên được mời); `wires` = khóa → ItemWire hai bên đã đặt. */
   win?: TradeWindow;
   meIdx?: 0 | 1;
@@ -433,7 +431,9 @@ export class TradeEngine {
     if (!this.port.enabled() || !this.port.canTrade() || !this.port.present(deal.a) || !this.port.present(deal.b)) return this.stop(deal, 'no');
     deal.stage = 'prep';
     this.arm(deal, TRADE_READY_MS, () => this.stop(deal, 'fail'));
-    this.both(deal, { k: 'tPrep', id: deal.id });
+    // K-260101-156: bên được mời (commit trước) giữ chỗ TRƯỚC, xong mới tới bên mời → bé mời không bao giờ bị giữ đồ khi bạn chưa có sổ
+    // (bạn không có sổ thì không ai biết đường trả: đồ kẹt mãi). Bé được mời giữ một mình thì tự hoàn sau 24 giờ.
+    this.sendTo(deal.b, { k: 'tPrep', id: deal.id });
   }
 
   private hostReady(from: number, id: string, ok: boolean, why?: 'bagFull') {
@@ -441,6 +441,7 @@ export class TradeEngine {
     if (!deal || deal.stage !== 'prep' || (from !== deal.a && from !== deal.b)) return;
     if (!ok) return this.stop(deal, why === 'bagFull' ? 'bagFull' : 'fail');
     deal.ready.set(from, true);
+    if (from === deal.b && !deal.ready.has(deal.a)) return this.sendTo(deal.a, { k: 'tPrep', id: deal.id });
     if (deal.ready.size < 2) return;
     deal.stage = 'do';
     // BUG-041-08: hai pha thật. tDo tới bên được mời (commit TRƯỚC); bên kia chỉ nhận tDo khi bên đó đã commit xong (tDone). Nhờ vậy không bao giờ có
@@ -619,7 +620,7 @@ export class TradeEngine {
       const v = this.view(l);
       const full = (i: 0 | 1) => l.win!.sides[i].items.length;
       const me = l.meIdx!;
-      if (v.mine.items.length !== full(me) || v.theirs.items.length !== full(me === 0 ? 1 : 0)) return (l.unheld = true), this.toHost({ k: 'tReady', id, ok: false }), this.close1(l, 'fail');
+      if (v.mine.items.length !== full(me) || v.theirs.items.length !== full(me === 0 ? 1 : 0)) return this.toHost({ k: 'tReady', id, ok: false }), this.close1(l, 'fail');
       l.mine = v.mine;
       l.theirs = v.theirs;
     }
@@ -633,7 +634,6 @@ export class TradeEngine {
       }
     }
     const ok = res === true;
-    if (!ok) l.unheld = true;
     if (l.stopped) {
       if (ok) await this.vault.abort(id);
       return;
@@ -680,7 +680,6 @@ export class TradeEngine {
   }
 
   private close1(l: Local, why: TradeStopWhy) {
-    if (l.stage !== 'prep' && l.stage !== 'closed') l.unheld = true;
     l.stage = 'closed';
     l.stopped = true;
     this.emit({ type: 'stopped', id: l.id, why });
@@ -699,9 +698,6 @@ export class TradeEngine {
     const s = this.vault.state(id);
     if (s === 'done') this.sendTo(from, { k: 'tDo', id });
     else if (s === 'void') this.sendTo(from, { k: 'tStop', id, why: 'fail' });
-    // K-260101-156: mình đóng lời đổi mà chưa giữ gì → chưa ai commit được (bên sau chỉ commit khi bên đầu đã xong) → bạn hoàn an toàn.
-    // Không suy từ `none` trơn: đổi nhân vật / sổ đã dọn cũng ra `none` dù đã commit.
-    else if (s === 'none' && this.locals.get(id)?.unheld && this.locals.get(id)!.peer === from) this.sendTo(from, { k: 'tStop', id, why: 'fail' });
     else if (s === 'prep' && this.foreign(id) && this.vault.pending().some((x) => x.id === id && x.peer === String(from))) {
       // BUG-041-08: gặp lại bạn ở PHÒNG MỚI, cả hai cùng còn `prep` → chưa ai commit (bên sau chỉ commit khi bên đầu báo tDone; bên đầu chỉ
       // commit khi có tDo của chủ phòng cũ hoặc của bạn — cả hai đều không còn) → hoàn trả cả hai, an toàn, không nhân đôi/mất.

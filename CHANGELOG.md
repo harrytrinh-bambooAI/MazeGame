@@ -4,7 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
-- Đổi đồ: bạn chơi chung mất mạng đúng lúc đổi thì đồ và vàng đã đặt được trả lại, không còn bị giữ mãi.
+- Đổi đồ: tắt game hay mất mạng đúng lúc đang đổi thì đồ và vàng không còn bị giữ mãi (áp dụng khi chủ phòng dùng bản mới).
 - Nội bộ (bản 1.0.1): thêm bài tự động kiểm bé nối lại không mất balo, ⭐, tiền ở 5 tình huống (K-260101-143, AC-101-6-11).
 - Nội bộ (bản 1.0.1): bạn vào phòng đúng lúc một bạn đang mất sóng thì khi bạn đó vào lại vẫn thấy đủ tên (K-260101-143, N-4).
 - Nội bộ (bản 1.0.1, tổ từ 4 bé): đổi chủ phòng rồi mời bạn mới vào chỗ đã từng thay, mọi máy vẫn thấy đúng bạn (K-260101-143, N-3).
