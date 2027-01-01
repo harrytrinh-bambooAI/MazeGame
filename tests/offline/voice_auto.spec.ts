@@ -31,17 +31,31 @@ async function enter(page: Page, optout: boolean) {
 async function clickThrough(page: Page) {
   await page.evaluate((l) => window.__mca!.app.openDialogue({ title: 'MQ01-01', lines: l }), LINES);
   await expect(page.getByTestId('story-dialog')).toBeVisible();
-  for (let i = 0; i < LINES.length; i++) await page.getByTestId('story-next').click({ timeout: 3000 });
+  // Đo trong trang: máy không GPU vẽ ~4 khung/giây nên chờ của Playwright (ô đứng yên 2 khung) tự nó đã > 2 s mỗi lần bấm.
+  // Ý định: không câu nào phải đợi watchdog giọng (1,5 s) mới sang câu kế.
+  const waits = await page.evaluate(async (n) => {
+    const box = () => document.querySelector('[data-testid=story-dialog]')?.textContent;
+    const out: number[] = [];
+    for (let i = 0; i < n; i++) {
+      const before = box();
+      const t = performance.now();
+      document.querySelector<HTMLElement>('[data-testid=story-next]')!.click();
+      while (box() === before && performance.now() - t < 5000) await new Promise((r) => setTimeout(r, 10));
+      out.push(Math.round(performance.now() - t));
+    }
+    return out;
+  }, LINES.length);
+  expect(Math.max(...waits), `mỗi câu: ${waits.join(', ')} ms`).toBeLessThan(1500);
   await expect(page.getByTestId('story-dialog')).toBeHidden({ timeout: 3000 });
 }
 
 test('có mạng: tự tải đủ bộ giọng; mất mạng sau đó: bấm qua hộp thoại không treo', async ({ page, context }) => {
-  test.setTimeout(170_000);
+  test.setTimeout(480_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await enter(page, false);
   const total = await page.evaluate(async () => new Set(Object.values(((await (await fetch('audio/voice/manifest.json')).json()) as { files: Record<string, string> }).files)).size);
-  await expect.poll(() => voiceCount(page), { timeout: 140_000, intervals: [1000] }).toBe(total); // không ai bấm ⬇
+  await expect.poll(() => voiceCount(page), { timeout: 420_000, intervals: [1000] }).toBe(total); // không ai bấm ⬇
   await context.setOffline(true);
   await expect(page.getByTestId('voice-off-chip')).toHaveCount(0); // đủ bộ → giọng vẫn bật
   await clickThrough(page);
@@ -55,9 +69,7 @@ test('mất mạng khi bộ giọng chưa đủ: 🔇 hiện, bấm qua hộp th
   await enter(page, true); // không tự tải: bộ giọng rỗng
   await context.setOffline(true);
   await expect(page.getByTestId('voice-off-chip')).toBeVisible({ timeout: 3000 });
-  const t0 = Date.now();
   await clickThrough(page);
-  expect(Date.now() - t0).toBeLessThan(6000);
   await context.setOffline(false);
   await expect(page.getByTestId('voice-off-chip')).toHaveCount(0, { timeout: 3000 });
 });
