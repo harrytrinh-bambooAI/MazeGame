@@ -46,7 +46,13 @@ function foe(w: World, dx: number, dy: number, still = true): Enemy {
   e.defense = 0;
   return e;
 }
+/** Đặt lại chỗ đứng (đòn đẩy lùi làm quái xa dần qua nhiều đòn). */
+const put = (w: World, e: Enemy, dx: number, dy = 0) => {
+  e.pos.x = e.prev.x = w.hero.pos.x + dx;
+  e.pos.y = e.prev.y = w.hero.pos.y + dy;
+};
 const lost = (e: Enemy) => e.maxHp - e.hp;
+const pups = (ev: SimEvent[]) => ev.filter((e) => e.type === 'heroShot' && e.fx === 'beast_pup').length;
 const enemyHits = (ev: SimEvent[]) => ev.filter((e) => e.type === 'enemyHit') as Extract<SimEvent, { type: 'enemyHit' }>[];
 
 describe('kiểu vũ khí', () => {
@@ -59,6 +65,65 @@ describe('kiểu vũ khí', () => {
     expect(cfg.ranged.whistle).toMatchObject({ rangeTiles: 5, damageMul: 1.2, beastEvery: 3, beastMul: 0.9 });
     expect(cfg.ranged.beaststaff).toMatchObject({ rangeTiles: 5, aoeRadius: 64, aoeMul: 1, damageMul: 2.9 });
     expect(cfg.vinewhip).toMatchObject({ range: 192, arcDeg: 100, windupMs: 400, recoverMs: 450, damageMul: 3.1, rootMs: 500 });
+  });
+});
+
+describe('Còi Thú (AC-099-4-3, 4-4)', () => {
+  it('sóng còi tầm 5 ô; nút Còi Vang +10 % tầm', () => {
+    const far = (range: number) => {
+      const w = mk('whistle');
+      w.hero.shotRange = range;
+      const e = foe(w, 385, 0);
+      attackOnce(w);
+      return lost(e);
+    };
+    expect(far(0)).toBe(0);
+    expect(far(0.1)).toBeGreaterThan(0);
+  });
+
+  it('2 đòn trúng và 1 đòn trượt chưa gọi thú; đòn trúng thứ ba gọi đúng 1 con cắn đúng mục tiêu, đếm về 0', () => {
+    const w = mk('whistle');
+    const e = foe(w, 3 * TILE, 0);
+    const first = [...attackOnce(w), ...(put(w, e, 3 * TILE), attackOnce(w))];
+    w.hero.setFacing(-1, 0);
+    const miss = attackOnce(w);
+    w.hero.setFacing(1, 0);
+    expect(pups([...first, ...miss])).toBe(0);
+    expect(w.hero.whistleHits).toBe(2);
+    put(w, e, 3 * TILE);
+    const third = attackOnce(w);
+    expect(pups(third)).toBe(1);
+    const dmg = enemyHits(third).map((h) => h.damage);
+    expect(dmg).toHaveLength(2); // sóng còi + thú nhỏ
+    expect(dmg[1]! / dmg[0]!).toBeLessThan(0.95); // 0,9 so với 1,2 (dao động sát thương ±10 %)
+    expect(w.hero.whistleHits).toBe(0); // đòn của thú không được đếm
+    expect(w.heroShots).toHaveLength(0);
+  });
+
+  it('thú nhỏ sát thương atk × 0,9, nhanh theo nút Còi Gấp', () => {
+    const w = mk('whistle');
+    w.hero.projSpeed = 0.06;
+    foe(w, 3 * TILE, 0);
+    w.hero.whistleHits = 2;
+    step(w, 1, true);
+    for (let i = 0; i < 60 && !w.heroShots.some((s) => s.fx === 'beast_pup'); i++) step(w);
+    const pup = w.heroShots.find((s) => s.fx === 'beast_pup')!;
+    expect(pup.damage).toBe(Math.round(w.hero.atk * 0.9));
+    expect(Math.hypot(pup.vel.x, pup.vel.y)).toBeCloseTo(480 * 1.06);
+  });
+
+  it('đổi vũ khí hoặc ngã: bộ đếm về 0', () => {
+    const w = mk('whistle');
+    w.hero.whistleHits = 2;
+    w.hero.weapon = 'vinewhip';
+    step(w);
+    expect(w.hero.whistleHits).toBe(0);
+    w.hero.weapon = 'whistle';
+    w.hero.whistleHits = 2;
+    w.hero.hp = 1;
+    w.damageHero(1e6, { x: w.hero.pos.x + 10, y: w.hero.pos.y }, 0, w.hero);
+    expect(w.hero.state).toBe('down');
+    expect(w.hero.whistleHits).toBe(0);
   });
 });
 

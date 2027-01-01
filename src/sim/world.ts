@@ -15,7 +15,7 @@ import { enemyStats } from '@/domain/combat/enemyStats';
 import { Enemy, getBehavior, type CreepScale } from './enemy';
 import './enemyAttacks'; // đăng ký đòn riêng quái vùng 2–5
 import { FlowField } from './flowField';
-import { beastLive, beastMarkAt, spawnCub, steerHome, updateBeasts, type Beast } from './beasts';
+import { beastLive, beastMarkAt, spawnCub, steerHome, whistleHit, updateBeasts, type Beast } from './beasts';
 import { Grid, Tile, TILE, type Vec } from './grid';
 import { behindPlan, getSkill } from './skills';
 import { COOP_AWAY_MS, COOP_TEMPLATES, isComplete, newQuestState, questLogic, seatHasRole, type CoopCtx, type QuestEventHook, type QuestState } from './quests';
@@ -119,6 +119,8 @@ export interface HeroShot {
   /** GT-2 thú chớp: uid đích để bẻ lái (-1 = boss); `cubMul` = sát thương sói con / sói mẹ. */
   home?: number;
   cubMul?: number;
+  /** Sóng còi đòn thường: trúng thì đếm cho thú nhỏ (một lần mỗi viên). */
+  whistle?: boolean;
 }
 
 /** Hiệu ứng thêm khi đòn kỹ năng trúng (Ấn Choáng / Ấn Hồi). */
@@ -1065,6 +1067,7 @@ export class World {
       }
     }
     if (h.weapon !== 'claw' || h.hp <= 0) h.clawStreak = 0; // đổi vũ khí hoặc ngã: bộ đếm xé về 0
+    if (h.weapon !== 'whistle') h.whistleHits = 0;
     const busy = h.state === 'attack' || h.state === 'cast' || h.state === 'hurt';
 
     // Kỹ năng (K / L / Space).
@@ -1090,7 +1093,7 @@ export class World {
         const n = (r.count ?? 1) + (r.count ? h.shotAdd : 0);
         for (let i = 0; i < n; i++) {
           const a = ((i - (n - 1) / 2) * (r.spreadDeg ?? 0) * Math.PI) / 180;
-          this.fireHeroShot({ x: dir.x * Math.cos(a) - dir.y * Math.sin(a), y: dir.x * Math.sin(a) + dir.y * Math.cos(a) }, { speed: h.projSpeed ? r.projectileSpeed * (1 + h.projSpeed) : r.projectileSpeed, rangeTiles: h.shotRange ? r.rangeTiles * (1 + h.shotRange) : r.rangeTiles, radius: r.radius, damageMul: r.damageMul, fx: r.fx, pierce, pierceMul: pierce ? h.pierceMul : 1, aoeRadius: r.aoeRadius ? r.aoeRadius + h.shotRadius : 0, aoeMul: r.aoeMul ?? 0, ...(r.bounces ? { bounces: r.bounces + h.bounceAdd } : {}) }, h);
+          this.fireHeroShot({ x: dir.x * Math.cos(a) - dir.y * Math.sin(a), y: dir.x * Math.sin(a) + dir.y * Math.cos(a) }, { speed: h.projSpeed ? r.projectileSpeed * (1 + h.projSpeed) : r.projectileSpeed, rangeTiles: h.shotRange ? r.rangeTiles * (1 + h.shotRange) : r.rangeTiles, radius: r.radius, damageMul: r.damageMul, fx: r.fx, ...(r.beastEvery ? { whistle: true } : {}), pierce, pierceMul: pierce ? h.pierceMul : 1, aoeRadius: r.aoeRadius ? r.aoeRadius + h.shotRadius : 0, aoeMul: r.aoeMul ?? 0, ...(r.bounces ? { bounces: r.bounces + h.bounceAdd } : {}) }, h);
         }
       } else {
         this.swordHit(h);
@@ -1217,7 +1220,7 @@ export class World {
 
   fireHeroShot(
     dir: Vec,
-    o: { speed: number; rangeTiles: number; radius: number; damageMul: number; fx: string; pierce: number; pierceMul?: number; aoeRadius: number; aoeMul: number; stunMs?: number; healPct?: number; element?: string; shadow?: boolean; stealthed?: boolean; bounces?: number; bounceMul?: number; bounceRangeTiles?: number; poison?: PoisonSpec; slow?: { ms: number; mul: number } },
+    o: { speed: number; rangeTiles: number; radius: number; damageMul: number; fx: string; pierce: number; pierceMul?: number; aoeRadius: number; aoeMul: number; stunMs?: number; healPct?: number; element?: string; shadow?: boolean; stealthed?: boolean; bounces?: number; bounceMul?: number; bounceRangeTiles?: number; poison?: PoisonSpec; slow?: { ms: number; mul: number }; whistle?: boolean },
     h: Hero = this.hero,
   ): HeroShot {
     // Chỉ số phụ rangedDamage: mọi đạn của anh hùng (đánh thường + kỹ năng bắn).
@@ -1249,6 +1252,7 @@ export class World {
       magic: h.weapon === 'wand' || h.weapon === 'scepter' || h.weapon === 'beam_cannon',
       ...(o.poison ? { poison: o.poison } : {}),
       ...(o.slow ? { slow: o.slow } : {}),
+      ...(o.whistle ? { whistle: true as const } : {}),
     };
     this.breakStealth(h, o.shadow); // bắn (kể cả trượt) = hết Hóa Bóng ngay lúc bắn, đồng nhất với cận chiến; cast Hóa Bóng / Màn Đêm không đi qua đây
     this.heroShots.push(shot);
@@ -1320,8 +1324,10 @@ export class World {
             break;
           }
           // Đánh xa: hit-stop chỉ dừng quái (DECISIONS), đẩy nhẹ.
+          const hpBefore = e.hp;
           this.hitEnemy(e, p.damage, p.prev, 120, 60, passes ? { ...mods, ignoreShield: true } : mods);
           bitAt = { ...e.pos };
+          if (p.whistle && e.hp < hpBefore) whistleHit(this, p, e.uid, bitAt);
           if (p.pierceLeft-- <= 0) {
             gone = true;
             if (p.bounceLeft > 0 && !(p.poison && !e.alive)) bounceAt = { ...e.pos }; // độc nhảy không nảy khi quái vừa chết (AC-097-7-5); đạn không độc: như cũ
@@ -1339,6 +1345,7 @@ export class World {
             const dmg = b.takeHit(this, Math.round(p.damage * cm * (this.heroes[p.ownerSeat]?.kitDmgMul ?? 1) * this.elementGearMul(mods)), p.ownerSeat, p.shadow, p.stealthed);
             if (p.poison && b.alive) this.applyPoison(b, p.poison, p.ownerSeat); // boss: độc có sát thương, không chậm
             if (dmg > 0) this.skillHeal(p.healPct, this.heroes[p.ownerSeat]);
+            if (p.whistle && dmg > 0) whistleHit(this, p, -1, b.pos);
             this.emit(dmg > 0 || !b.alive ? { type: 'bossHit', damage: dmg, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: p.ownerSeat, ...(cm > 1 ? { crit: true } : {}), ...(b.backstab ? { backstab: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
             if (dmg > 0 && this.engines?.armor) this.engines.onHit(this, b, p.ownerSeat, dmg, !b.alive); // Giáp: boss là nguồn kích cỗ máy (GA4)
           }
@@ -2287,6 +2294,7 @@ export class World {
     h.setState('down', now);
     h.downAt = now;
     h.knock.until = 0;
+    h.whistleHits = 0;
     // Đội: hạn tự dậy; nối với `updateDowned` (cứu / hết giờ / cả đội ngã). Một mình: `updateHero` đặt lại màn sau respawnMs.
     h.downedUntil = now + this.scale.downedMs;
     h.reviveMs = 0;
