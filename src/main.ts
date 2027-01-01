@@ -32,14 +32,19 @@ const showTrouble = () =>
 async function openStorage(): Promise<{ storage: StorageAdapter; mode: 'idb' | 'memory' }> {
   // K-251231-936: thẻ cũ chưa nhả kho (vd iOS đang cho ngủ, có thể không báo `blocked`) → hiện màn "Đang tải…" + thông báo
   // thay vì màn trắng, rồi chờ; không sang chế độ không lưu vì bé sẽ mất phần chơi.
+  // PD-838: kho báo bị chặn thì bảo đóng cửa sổ kia (tải lại không gỡ được, nên không có nút), đóng xong tự vào.
   const ui = document.getElementById('ui')!;
-  const waiting = () => {
+  const waiting = (notice: () => void) => {
     ui.innerHTML = '<div class="overlay center"><div class="loading">Đang tải…</div></div>';
-    showTrouble();
+    notice();
   };
-  const slow = setTimeout(waiting, 5000);
+  const slow = setTimeout(() => waiting(showTrouble), 5000);
+  const blocked = () => {
+    clearTimeout(slow); // không để mốc "tải chậm" đè lại câu cũ
+    waiting(() => showNotice('error', '🪟 Bố mẹ ơi, đóng cửa sổ game kia giúp con nhé!'));
+  };
   try {
-    return { storage: await IdbStorage.open(undefined, undefined, waiting), mode: 'idb' };
+    return { storage: await IdbStorage.open(undefined, undefined, blocked), mode: 'idb' };
   } catch (e) {
     console.warn('IndexedDB không dùng được, chuyển sang chế độ không lưu', e);
     return { storage: new MemoryStorage(), mode: 'memory' };
