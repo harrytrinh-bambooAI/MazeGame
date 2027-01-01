@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ: chơi chung thấy thú của Người Gọi Thú trên mọi máy; đổi chủ phòng thì thú đang đứng tan (nghề đang ẩn) (K-251231-938).
 - Nội bộ: chơi chung thấy đúng ba vũ khí của Người Gọi Thú trên mọi máy (nghề đang ẩn) (K-251231-938).
 - Sửa: máy chưa có giọng Tiếng Việt thì ở màn Dừng chạm nút loa là hiện cách cài (cả iPhone), chạm lần nữa thì ẩn (K-251231-945).
 - Sửa: nếu cửa sổ game cũ còn giữ dữ liệu, game nhắc bố mẹ đóng cửa sổ đó (không còn nút «Tải lại» vô ích); đóng xong game tự vào (K-251231-949).

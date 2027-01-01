@@ -7,6 +7,7 @@
 // • Dữ liệu riêng của boss và cơ chế vùng (mỗi module một kiểu) đi qua `reflect`/`assign`: duyệt các trường dữ liệu của chính đối tượng
 //   (số, chuỗi, mảng/đối tượng JSON, Set) — module mới không cần viết mã mạng.
 // Số liệu được lượng tử: vị trí px nguyên, hướng 1/100, thời gian ms 2 chữ số.
+import { BEAST_KINDS, type Beast } from './beasts';
 import { ALCH_BUFF_CAP, BUFF_IDS, type AlchBuffSrc } from './buffs';
 import { Enemy, type EnemyState } from './enemy';
 import type { Vec } from './grid';
@@ -62,6 +63,8 @@ export interface NetSnap {
   ex?: string;
   /** K-393 vật bổ trợ trên map [id, x, y, chỉ số BUFF_IDS] (chỉ khi cờ `buffDrops`). */
   bd?: number[][];
+  /** GT-4 vật thú [id, loại (chỉ số BEAST_KINDS), dạng, ghế, x, y, hạn, bán kính]; chim gửi x = y = 0. Chỉ ghi khi ván đã từng có thú. */
+  bt?: number[][];
 }
 
 const HERO_STATES: HeroState[] = ['idle', 'run', 'attack', 'cast', 'hurt', 'block', 'down'];
@@ -476,6 +479,9 @@ export class NetEncoder {
     list('qd', [...w.questDone]);
     list('sl', [...w.slowTiles]);
     if (w.heroes[0]?.buffLive) list('bd', w.buffDrops.map((d) => [d.id, d.x, d.y, BUFF_IDS.indexOf(d.kind)]));
+    // Chim đi theo bé: gửi 0,0 để danh sách không đổi mỗi ảnh. Thú cuối tan thì `[]` đi đúng một lần; phòng chưa gọi thú không có khoá `bt`.
+    if (w.beasts.length || L.lists.has('bt'))
+      list('bt', w.beasts.map((b) => [b.id, BEAST_KINDS.indexOf(b.kind), b.form, b.seat, b.kind === 'bird' ? 0 : qi(b.x), b.kind === 'bird' ? 0 : qi(b.y), q2(b.until), qi(b.r)]));
     if (w.traps.length) {
       const tr = w.traps.map((t) => TRAP_PHASE.indexOf(t.phase));
       const s = tr.join();
@@ -545,12 +551,14 @@ export interface NetFrame {
   ct: number[] | null;
   /** K-393 vật bổ trợ [id, x, y, chỉ số BUFF_IDS]. */
   bd: number[][];
+  /** GT-4 vật thú (xem `NetSnap.bt`). */
+  bt: number[][];
   ex?: string;
   /** Ảnh này là ảnh đầy đủ. */
   full: boolean;
 }
 
-export const emptyFrame = (): NetFrame => ({ tick: 0, t: 0, h: {}, e: {}, eh: {}, pt: {}, b: null, br: {}, m: {}, pr: [], hs: [], g: new Map(), ch: [], hd: [], kg: [], us: [], qd: [], sl: [], q: {}, tr: [], ct: null, bd: [], full: false });
+export const emptyFrame = (): NetFrame => ({ tick: 0, t: 0, h: {}, e: {}, eh: {}, pt: {}, b: null, br: {}, m: {}, pr: [], hs: [], g: new Map(), ch: [], hd: [], kg: [], us: [], qd: [], sl: [], q: {}, tr: [], ct: null, bd: [], bt: [], full: false });
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const num = (v: unknown, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
@@ -600,6 +608,7 @@ export function mergeSnap(prev: NetFrame, snap: Record<string, unknown>): NetFra
   for (const k of ['kg', 'us', 'qd'] as const) if (k in snap) f[k] = arr<string>(snap[k], []);
   if (Array.isArray(snap['ct'])) f.ct = (snap['ct'] as unknown[]).map((x) => num(x));
   if ('bd' in snap) f.bd = arr<unknown>(snap['bd'], []).filter((d): d is number[] => Array.isArray(d) && d.length === 4).map((d) => d.map((x) => num(x)));
+  if ('bt' in snap) f.bt = arr<unknown>(snap['bt'], []).filter((b): b is number[] => Array.isArray(b) && b.length === 8).map((b) => b.map((x) => num(x)));
   return f;
 }
 
@@ -814,6 +823,17 @@ export class NetMirror {
         if (kind) w.buffDrops.push({ id: d[0]!, kind, x: d[1]!, y: d[2]! });
       }
     }
+    // Vật thú: thay nguyên danh sách theo host; chỉ vẽ khi còn trong `bt` VÀ chưa quá hạn (AC-099-2-10). Máy phản chiếu không chạy luật nên phần đòn để trống.
+    if (a.bt.length || w.beasts.length) {
+      w.beasts.length = 0;
+      for (const [id, k2, form, seat, x, y, until, r] of a.bt as [number, number, number, number, number, number, number, number][]) {
+        const kind = BEAST_KINDS[k2];
+        const owner = w.heroes[seat];
+        if (!kind || !owner || until <= time) continue;
+        const at = kind === 'bird' ? owner.pos : { x, y };
+        w.beasts.push({ id, kind, form: form as Beast['form'], seat, x: at.x, y: at.y, r, from: 0, until, every: 0, nextAt: 0, dmg: 0, pull: 0, rootMs: 0, markMul: 0, rooted: new Set(), fx: '' });
+      }
+    }
     for (const id of a.us) w.usedSafes.add(id);
     for (const id of a.qd) w.questDone.add(id);
     for (const qs of w.quests) {
@@ -940,6 +960,7 @@ export function promoteMirror(mirror: NetMirror, frame: NetFrame, seats: readonl
   }
   w.projectiles.length = 0;
   w.heroShots.length = 0;
+  w.beasts.length = 0; // TECH-099 §3.2: ảnh thiếu sát thương, nhịp, sức kéo nên không dựng lại được; giữ là còn hình mà hết tác dụng (PD-746)
   // Dựng mới theo nhóm hiện tại (khách không có cỗ máy; máy từng làm chủ còn lane / thanh Giáp cũ) → Giáp, lớp TÍCH bắt đầu từ 0.
   (w as { engines: Engines | null }).engines = engines ? new Engines(engines) : null;
   w.reseedRng(rngSeed);
