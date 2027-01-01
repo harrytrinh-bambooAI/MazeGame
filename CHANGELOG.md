@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Chơi chung: chủ phòng đang mất sóng hay đang đổi chủ mà bạn bấm uống bình thì bình còn nguyên (trước đây mất bình mà không được hồi).
 - Đổi đồ: tắt game hay mất mạng đúng lúc đang đổi thì đồ và vàng không còn bị giữ mãi (áp dụng khi chủ phòng dùng bản mới).
 - Nội bộ (bản 1.0.1): thêm bài tự động kiểm bé nối lại không mất balo, ⭐, tiền ở 5 tình huống (K-260101-143, AC-101-6-11).
 - Nội bộ (bản 1.0.1): bạn vào phòng đúng lúc một bạn đang mất sóng thì khi bạn đó vào lại vẫn thấy đủ tên (K-260101-143, N-4).

@@ -1905,6 +1905,11 @@ export class MazeScene extends Phaser.Scene {
       this.app.toast(`Bình máu hồi chiêu ${Math.ceil((this.potionCdFrac() * this.app.content.combat.liveRules.potionCdMs) / 1000)} giây.`, 'info');
       return;
     }
+    // K-260101-156: khách không trừ bình khi chủ phòng đang mất sóng / đang đổi chủ.
+    if (this.clientLink && !this.clientLink.hostReachable()) {
+      this.app.toast('📡 Chờ chủ phòng. Bình còn nguyên.', 'info');
+      return;
+    }
     const r = await this.app.cmd<{ effect: { type: string; amount: number }; left: number }>('inventory.useConsumable', { consumableId: kind });
     if (!r) return;
     if (this.clientLink) {

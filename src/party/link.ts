@@ -935,6 +935,11 @@ export class ClientLink implements LinkCommon {
     a.skill = null;
   }
 
+  /** K-260101-156: chủ phòng đang nghe được không. `potion` chỉ gửi một lần, không ai gửi bù → chỉ trừ bình khi chắc. */
+  hostReachable(): boolean {
+    return this.state() === 'ok' && !this.session.room.members.some((m) => m.seat === this.session.room.host && m.away);
+  }
+
   /** Đã uống bình của mình: báo host hồi máu (client đã tự trừ bình). */
   potion(mana = false) {
     this.session.sendApp(mana ? { k: 'potion', m: 1 } : { k: 'potion' }, this.info.party[this.hostSeatIndex()] ?? 0);
