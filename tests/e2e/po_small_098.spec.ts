@@ -94,6 +94,7 @@ for (const vp of SIZES) {
     await expect(banner).toBeVisible({ timeout: 60_000 });
     await shot(page, 's39-banner');
     await expect(banner).toHaveText('🛠️ Bản lưu bị lỗi. Nhờ bố mẹ bật mạng rồi mở lại game.');
+    await expect(page.getByText('đã được khôi phục từ bản sao lưu')).toHaveCount(0); // khôi phục không được thì không báo đã khôi phục
     expect(logs.join('\n')).toMatch(/khong-co|qty|✖/);
     expect(await noScroll(page)).toBe(true);
   });
