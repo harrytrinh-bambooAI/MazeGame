@@ -169,7 +169,7 @@ async function kbAudit(page: Page, name: string, rootSel: string, key: 'Tab' | '
   return r.nav;
 }
 
-const OVERLAY = '.overlay, .forge-overlay, [data-testid=ending], .ending';
+const OVERLAY = '.overlay, .mf, .forge-overlay, [data-testid=ending], .ending';
 
 test('UI-08 · mọi màn chính đi được chỉ bằng bàn phím (Tab, Enter, Esc)', async ({ page }) => {
   const errors: string[] = [];
