@@ -281,12 +281,14 @@ export function addAssassinIcons(icon0) {
     s.add(line(20, 16, 36, 16, AM.c, 2.4), line(19, 24, 36, 24, AM.c, 2.4), line(40, 40, 40, 47, C.ink, 2.4));
     s.add(...wind('M8 56 L40 56', 2.6), ...wind('M44 56 L56 56', 2.2));
   });
-  // ht2.2 Hồi Bóng: trái tim tím chứa trăng liềm, dấu cộng hồi máu.
+  // ht2.2 Hồi Bóng: lục giác chàm, trăng liềm bạc ôm một chiếc lá lục, dấu cộng lục (PD-975: không dùng hình trái tim).
   icon('tp_assassin_ht2_2', (s) => {
-    s.add(s.glow(30, 34, 28, '#FF6FB5', 0.25));
-    s.add(path('M30 56 C10 42 4 30 10 20 C16 10 28 12 30 22 C32 12 44 10 50 20 C56 30 50 42 30 56Z', '#B04FCF', { sw: 3 }));
-    s.add(moon(30, 32, 10, 0, 0.6));
-    s.add(plus(52, 14, 7, '#7CFF8A'));
+    s.add(s.glow(32, 32, 30, AM.c, 0.3));
+    s.add(poly([0, 1, 2, 3, 4, 5].map((k) => [30 + Math.cos(rad(60 * k - 90)) * 27, 34 + Math.sin(rad(60 * k - 90)) * 27]), AM.m, { sw: 3 }));
+    s.add(poly([0, 1, 2, 3, 4, 5].map((k) => [30 + Math.cos(rad(60 * k - 90)) * 21.5, 34 + Math.sin(rad(60 * k - 90)) * 21.5]), AM.d, { sw: 1.6, stroke: AM.c }));
+    s.add(moon(25, 35, 17, 0, 0.52));
+    s.add(path('M28 49 Q21 29 46 21 Q52 45 28 49Z', '#5BE377', { sw: 2.6 }), path('M25 53 Q33 43 41 29', 'none', { sw: 2.2, stroke: '#14632B' }));
+    s.add(plus(52, 13, 8, '#7CFF8A'));
   });
 
   // ============================================================ ICON DÒNG Ám (huy hiệu kit_line_am, cùng khung 7 dòng cũ ở class_kit_icons.mjs)
