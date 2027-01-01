@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (bản 1.0.2): phần thưởng «Giữ Cổng» (thắng lần đầu nhiều vàng và danh hiệu «Người Giữ Cổng», thắng lại ít vàng; một ván chỉ nhận một lần; số chưa đo); chưa mở, bé chưa thấy gì mới (K-260101-82).
 - Nội bộ (bản 1.0.2): «Giữ Cổng» có map riêng và bảng đợt quái cho 1–6 bé (số chưa đo); chưa mở, bé chưa thấy gì mới (K-260101-82).
 - Chơi chung: ở sảnh, đội trưởng rời đội hoặc tải lại trang thì 📜 Cốt truyện, 🔦 Hai Đèn và mức trùm đã chọn còn nguyên, không còn tự về 🌀 Tự do (K-260101-60).
 - Nội bộ (bản 1.0.2): danh sách chế độ chơi chung thành một bảng dữ liệu, máy trong phòng nhận được chế độ chủ chọn và nhớ khi tải lại; chưa đổi gì bé thấy (K-260101-60).

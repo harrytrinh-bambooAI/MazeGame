@@ -74,7 +74,8 @@ export function petSkins(content: Content, c: Pick<CharacterRecord, 'flags'>): C
 /** Danh hiệu đang có (hiện dưới tên ở màn chọn người chơi). */
 export function titleOf(c: Pick<CharacterRecord, 'flags'>): string | null {
   if (c.flags['title:nguoi_mo_loi']) return 'Người Mở Lối';
-  return c.flags['title:nguoi_chuyen_thu'] ? 'Người Đưa Thư' : null; // US-090-10 (PD-486): quà L5, không phải kỷ vật nên không cộng chỉ số
+  if (c.flags['title:nguoi_chuyen_thu']) return 'Người Đưa Thư'; // US-090-10 (PD-486): quà L5, không phải kỷ vật nên không cộng chỉ số
+  return c.flags['title:nguoi_giu_cong'] ? 'Người Giữ Cổng' : null; // US-102 (PD-934): xếp cuối, cũng không cộng chỉ số
 }
 
 /** Thuộc tính cộng từ thành tựu đã mở (IN-17) — đưa vào `characterStats` (⚡ Chiến lực). Chưa có cờ nào → rỗng, nên n=1 golden không đổi. */

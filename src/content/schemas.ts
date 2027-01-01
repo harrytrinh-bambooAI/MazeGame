@@ -181,10 +181,13 @@ export type ModeDef = z.infer<typeof ModeSchema>;
 
 /** US-102 «Giữ Cổng»: bảng đợt quái (`hold.json`). Bộ ba luôn theo thứ tự cận chiến / bắn xa / giáp. */
 const holdTriple = z.tuple([z.number().int().nonnegative(), z.number().int().nonnegative(), z.number().int().nonnegative()]);
+const scaledGold = z.object({ base: z.number().int().nonnegative(), perLevel: z.number().int().nonnegative() });
 export const HoldSchema = z.object({
   note: z.string(),
   /** Khoá = số bé "1".."6"; mỗi mục là các đợt theo thứ tự. */
   waves: z.record(z.string(), z.array(holdTriple).min(1)),
+  /** Vàng thắng ván: lần đầu (kèm danh hiệu) và thắng lại. */
+  reward: z.object({ first: scaledGold, again: scaledGold }),
   groupsPerWave: z.array(z.number().int().positive()).min(1),
   groupIntervalMs: z.number().int().positive(),
   enemyByRegion: z.record(z.string(), z.tuple([z.string(), z.string(), z.string()])),
