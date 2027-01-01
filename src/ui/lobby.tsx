@@ -15,7 +15,7 @@ import { CODE_LEN, CODE_LEN_INTERNET, VILLAGE_REGION, type HeroProfile, type Roo
 import { createPartyContext } from '@/party/context';
 import { pingLevel, PING_BARS } from '@/party/pingLevel';
 import { baseOf, buildSummary, classesForParty, classHostLock, classRoomLock, cls2ForParty, cls3ForParty, cls4ForParty, coopForParty } from '@/party/summary';
-import { hostGroup, regionOf, type Member, type RoomError } from '@/net/room';
+import { hostGroup, regionOf, type Member, type RoomError, lobbyNo, roomSeatLook } from '@/net/room';
 import { partyStoryQuest, stageOf, storyIndex } from '@/domain/story/partyStory';
 import { useKeyboardNav, useStore } from './hooks';
 import { speech } from '@/app/speech';
@@ -286,7 +286,14 @@ function RegionThumb({ app, r, seat, small, cls = 'lb-map' }: { app: App; r: str
   );
 }
 
-function MemberRow({ m, no, s, started, app, onTrade, tradeWhy, nope }: { nope?: boolean; /** Ghế 0–5 khi vẽ kiểu 4–6; null = kiểu 3. */ no: number | null; m: Member | undefined; s: LanSession; started: boolean; app: App; onTrade?: (seat: number) => void; tradeWhy?: (seat: number) => '🔒' | '⏳' | null }) {
+/** Thẻ Đội ở sảnh: màu, số cùng nguồn với trong ván. */
+function lobbyCard(room: LanSession['room'], members: readonly Member[]) {
+  const list = members.slice().sort((a, b) => a.seat - b.seat);
+  const card = teamCard(list.map((m) => m.hero));
+  return roomSeatLook(room) ? { ...card, heroes: card.heroes.map((h) => ({ ...h, no: list[h.seat]!.seat })) } : card;
+}
+
+function MemberRow({ m, row, s, started, app, onTrade, tradeWhy, nope }: { nope?: boolean; /** Thứ tự hàng khi vẽ kiểu 4–6; null = kiểu 3. */ row: number | null; m: Member | undefined; s: LanSession; started: boolean; app: App; onTrade?: (seat: number) => void; tradeWhy?: (seat: number) => '🔒' | '⏳' | null }) {
   if (!m)
     return (
       <div class="lb-member empty" data-testid="member-empty">
@@ -294,6 +301,7 @@ function MemberRow({ m, no, s, started, app, onTrade, tradeWhy, nope }: { nope?:
       </div>
     );
   const room = s.room;
+  const no = row === null ? null : lobbyNo(room, s.leftSeats, m.seat, row);
   const isHost = m.seat === room.host;
   const inGame = room.waiting && room.party.includes(m.seat) && !s.leftSeats.has(m.seat); // K-875: số ghế bé cũ cấp lại cho bé đang chờ
   const state = m.away ? 'away' : started || inGame ? 'play' : 'wait';
@@ -308,7 +316,7 @@ function MemberRow({ m, no, s, started, app, onTrade, tradeWhy, nope }: { nope?:
   const cls3Lock = m.hero?.cls === 'alchemist' && !started && !cls3ForParty(room, s.cls3);
   const cls4Lock = m.hero?.cls === 'beastmaster' && !started && !cls4ForParty(room, s.cls4);
   return (
-    <div class={`lb-member${m.away ? ' away' : ''}${m.seat === room.me ? ' me' : ''}${nope && (cls2Lock || cls3Lock || cls4Lock) ? ' nope' : ''}`} style={no === null ? undefined : seatStyle(no)} data-testid={`member-${m.seat}`} data-away={m.away ? '1' : '0'} data-ready={m.ready || isHost ? '1' : '0'} data-state={state} data-host={isHost ? '1' : '0'} role="group" aria-label={`${no === null ? '' : `Bạn số ${no + 1}, `}${m.hero?.n ?? `Bạn ${m.seat + 1}`}, ${mine ? (app.content.regions.find((x) => x.id === mine)?.name ?? mine) : 'chưa chọn bản đồ'}, ${stateName}`}>
+    <div class={`lb-member${m.away ? ' away' : ''}${m.seat === room.me ? ' me' : ''}${nope && (cls2Lock || cls3Lock || cls4Lock) ? ' nope' : ''}`} style={row === null ? undefined : seatStyle(no)} data-testid={`member-${m.seat}`} data-away={m.away ? '1' : '0'} data-ready={m.ready || isHost ? '1' : '0'} data-state={state} data-host={isHost ? '1' : '0'} role="group" aria-label={`${no === null ? '' : `Bạn số ${no + 1}, `}${m.hero?.n ?? `Bạn ${m.seat + 1}`}, ${mine ? (app.content.regions.find((x) => x.id === mine)?.name ?? mine) : 'chưa chọn bản đồ'}, ${stateName}`}>
       <span class="lb-pwrap">
         {m.hero ? <Portrait cls={m.hero.cls} g={m.hero.g} lk={m.hero.lk} size={40} /> : <span class="lb-unknown">👤</span>}
         <SeatNo seat={no} />
@@ -886,7 +894,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
       {trade.node}
       {guide && <PartyGuide onClose={() => setGuide(false)} />}
       {team && inRoom && (
-        <TeamCardView data={teamCard(partyMembers.slice().sort((a, b) => a.seat - b.seat).map((m) => m.hero))} stats={false} onClose={() => setTeam(false)} />
+        <TeamCardView data={lobbyCard(room, partyMembers)} stats={false} onClose={() => setTeam(false)} />
       )}
 
       {waitSecs > 0 && room.phase === 'browsing' && !keypad && !pinFor && (
@@ -1057,7 +1065,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
           </div>
           <div class={`lb-members${slots > 3 ? ' p6' : ''}`} data-n={slots > 3 ? slots : undefined} data-testid="members">
             {Array.from({ length: slots }, (_, i) => i).map((i) => (
-              <MemberRow app={app} nope={nope} key={i} no={slots > 3 ? i : null} m={partyMembers.find((m) => m.seat === (started ? (room.party[i] ?? -1) : [...room.members].sort((a, b) => a.seat - b.seat)[i]?.seat))} s={s} started={started} onTrade={!started && room.members.length > 1 ? trade.open : undefined} tradeWhy={trade.block} />
+              <MemberRow app={app} nope={nope} key={i} row={slots > 3 ? i : null} m={partyMembers.find((m) => m.seat === (started ? (room.party[i] ?? -1) : [...room.members].sort((a, b) => a.seat - b.seat)[i]?.seat))} s={s} started={started} onTrade={!started && room.members.length > 1 ? trade.open : undefined} tradeWhy={trade.block} />
             ))}
           </div>
         </div>

@@ -4,6 +4,7 @@ import { soloMatch } from '@/net/room';
 import { RSEAT_FLAG } from '@/net/protocol';
 import type { LanSession } from '@/net/session';
 import type { SeatSummary } from '@/net/protocol';
+import { lookSeat } from '@/domain/seatColors';
 import { World } from '@/sim/world';
 import { ClientLink, HostLink, partyInfoFromSession, type LinkClock, type PartyInfo, type PartyLink } from './link';
 import { seatFromBase, seatFromSummary } from './summary';
@@ -54,16 +55,35 @@ export class PartyContext {
     this.info = info;
     this.sums = sums;
     this.link = this.wire(info.isHost ? new HostLink(session, info, sums, clock) : new ClientLink(session, info, clock));
+    void this.lookParty; // nhớ ghế từ đầu ván
     this.emotes = new EmoteBoard(info.party, info.mySeat);
     this.lastEmoteId = session.room.emote?.id ?? 0;
     this.offRoom = session.subscribe(() => this.onRoom());
     session.conn.setGraceMs(IN_GAME_RECONNECT_MS);
   }
 
-  /** `party` để tra màu, số theo ghế phòng: có máy bản cũ (thiếu cờ `rseat`, tô theo chỗ sim) thì rỗng để mọi máy tô giống nhau. */
+  /** Ghế phòng đã thấy ở từng chỗ sim: bé đã rời hẳn (`party[i]` = -1) vẫn giữ màu, số. */
+  private looks: number[] = [];
+
+  /**
+   * Ghế phòng của từng chỗ sim, để tra màu, số (`lookSeat`). Có máy bản cũ (thiếu cờ `rseat`) thì rỗng = theo chỗ sim, để mọi máy tô giống nhau.
+   * Chỗ bé đã rời mà số đó đã cấp cho bé khác (hoặc máy này chưa từng thấy bé đó) → số trống nhỏ nhất.
+   */
   get lookParty(): readonly number[] {
     const { me, members } = this.session.room;
-    return this.info.party.every((s) => s < 0 || s === me || !!members.find((m) => m.seat === s)?.f?.includes(RSEAT_FLAG)) ? this.info.party : [];
+    const party = this.info.party;
+    if (!party.every((s) => s < 0 || s === me || !!members.find((m) => m.seat === s)?.f?.includes(RSEAT_FLAG))) return [];
+    party.forEach((ls, i) => {
+      if (ls >= 0) this.looks[i] = ls;
+    });
+    const used = new Set(party.filter((s) => s >= 0));
+    return party.map((ls, i) => {
+      if (ls >= 0) return ls;
+      let s = this.looks[i];
+      if (s === undefined || used.has(s)) for (s = 0; used.has(s); s++);
+      used.add(s);
+      return s;
+    });
   }
 
   /** C9: ván một ghế (bé chơi một mình). */
@@ -92,7 +112,12 @@ export class PartyContext {
 
   /** Thẻ Đội của ván (hồ sơ lúc bắt đầu + số liệu đã đếm). */
   teamCard(): TeamCardData {
-    return { ...this.tally.card(this.info.profiles), party: [...this.info.party] };
+    const look = this.lookParty;
+    const card = this.tally.card(this.info.profiles);
+    const party = [...this.info.party];
+    // PD-966/967: số của bé đã rời được cấp cho bé mới thì thẻ hiện bé mới.
+    const reused = (i: number) => (party[i] ?? 0) < 0 && this.looks[i] !== undefined && party.includes(this.looks[i]!);
+    return { ...card, party, heroes: card.heroes.filter((h) => !reused(h.seat)).map((h) => ({ ...h, no: lookSeat(look, h.seat) })) };
   }
 
   get isHost() {

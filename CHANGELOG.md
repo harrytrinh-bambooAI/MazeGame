@@ -4,6 +4,9 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Chơi chung: màu và số của mỗi bé theo chỗ ngồi trong phòng suốt ván, trên đầu bé, bản đồ nhỏ, màn thắng và Thẻ Đội giống nhau; bạn vào hay rời không làm ai đổi màu (Justin, K-260101-199, L-5, L-7).
+- Nội bộ (bản 1.0.1, tổ từ 4 bé): sảnh không ghi số cho bé đang chờ ⏳ (K-260101-199, L-8).
+- Nội bộ (bản 1.0.1, tổ từ 4 bé): hai bé cùng bấm ↩ khi còn một chỗ thì bé chưa vào được sẽ vào khi có chỗ trống lại (K-260101-199, L-9).
 - Chơi chung: bạn mới vào giữa ván đúng lúc mình đứt mạng thì nối lại vẫn thấy bạn đó (K-260101-199).
 - Chơi chung: chủ phòng thắng đúng lúc đứt mạng thì cả đội vẫn nhận kết quả khi mạng có lại, không ai đứng hình (Justin, K-260101-199, L-3).
 - Chơi chung: ván đã thắng lúc đứt mạng thì không bị đưa vào chơi lại để nhận thưởng lần hai; bạn đứt mạng đúng lúc thắng vẫn được thưởng (K-260101-199, L-4).

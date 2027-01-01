@@ -141,7 +141,7 @@ export class PartyMarks {
       here.map((h) => {
         const lv = (this.pingLevels[h.seat] = pingLevel(this.pingAt(h.seat)));
         const p = this.profiles[h.seat];
-        return { h, me: h.seat === this.mySeat, name: p?.n?.slice(0, 12) ?? '', away: h.removed, bars: PING_BARS[lv], barColor: parseInt(PING_COLORS[lv].slice(1), 16) };
+        return { h, no: this.look(h.seat), me: h.seat === this.mySeat, name: p?.n?.slice(0, 12) ?? '', away: h.removed, bars: PING_BARS[lv], barColor: parseInt(PING_COLORS[lv].slice(1), 16) };
       }),
       now,
       view,
@@ -207,12 +207,14 @@ export class PartyMarks {
     // Thẻ tên + chấm số chỗ (1–3 chấm) trên thanh máu; mình có thêm ▼.
     const ty = y - (h.state === 'down' ? 56 : 100) - lift;
     tag.setPosition(x, ty).setAlpha(ghost ? 0.4 : 1);
-    if (no < 3) for (let k = 0; k <= no; k++) g.fillStyle(col, ghost ? 0.4 : 1).fillCircle(x - no * 5 + k * 10, ty + 8, 3);
-    else {
+    if (no < 3) {
+      this.digits[i]?.setVisible(false);
+      for (let k = 0; k <= no; k++) g.fillStyle(col, ghost ? 0.4 : 1).fillCircle(x - no * 5 + k * 10, ty + 8, 3);
+    } else {
       // Ghế 4–6 (đội đã về ≤ 3): chữ số thay hàng chấm.
       g.fillStyle(col, ghost ? 0.4 : 1).fillCircle(x, ty + 9, 9);
       const digit = (this.digits[i] ??= this.scene.add.text(0, 0, String(no + 1), { fontFamily: FONT_TITLE, fontSize: '15px', fontStyle: '800', color: '#14122B' }).setOrigin(0.5, 0.53).setResolution(RES).setDepth(DEPTH.fx - 1));
-      digit.setPosition(x, ty + 9).setAlpha(ghost ? 0.4 : 1).setVisible(true);
+      digit.setText(String(no + 1)).setPosition(x, ty + 9).setAlpha(ghost ? 0.4 : 1).setVisible(true);
     }
     // Cột sóng ping bên phải thẻ tên (xanh/vàng/đỏ, không số; chưa biết = 3 cột xám mờ).
     const lv = pingLevel(this.pingAt(i));

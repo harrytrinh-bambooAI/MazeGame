@@ -37,7 +37,8 @@ export function TeamCardView({ data, stats, onClose }: { data: TeamCardData; sta
           <CoopIcon size={28} /> <span class="tc-title">Đội</span>
         </div>
         <div class="tc-heroes">
-          {data.heroes.map((h) => {
+          {[...data.heroes].sort((a, b) => (a.no ?? a.seat) - (b.no ?? b.seat)).map((h) => {
+            const no = h.no ?? h.seat;
             const face = <Icon atlas="icons_portraits" frame={portraitFrame(h.cls, h.g, h.lk)} size={big ? 48 : 56} />;
             const cls = (
               <span class="tc-cls" aria-label={`Cấp ${h.lv}`}>
@@ -45,20 +46,20 @@ export function TeamCardView({ data, stats, onClose }: { data: TeamCardData; sta
               </span>
             );
             // Đội về 3 mà còn bé ghế 4–6 (PD-968): giữ màu và số của ghế.
-            const numbered = !big && h.seat > 2;
+            const numbered = !big && no > 2;
             return (
-              <div class={`tc-hero${numbered ? ' numbered' : ''}`} key={h.seat} data-testid={`team-hero-${h.seat}`} style={big || numbered ? { ...seatStyle(h.seat), borderColor: SEAT_CSS[h.seat] } : { borderColor: SEAT_CSS[h.seat] }} aria-label={big ? `Bạn số ${h.seat + 1}, ${h.n ?? 'ẩn tên'}` : undefined} role={big ? 'group' : undefined}>
+              <div class={`tc-hero${numbered ? ' numbered' : ''}`} key={h.seat} data-testid={`team-hero-${h.seat}`} style={big || numbered ? { ...seatStyle(no), borderColor: SEAT_CSS[no] } : { borderColor: SEAT_CSS[no] }} aria-label={big ? `Bạn số ${no + 1}, ${h.n ?? 'ẩn tên'}` : undefined} role={big ? 'group' : undefined}>
                 {big ? (
                   <span class="tc-face">
                     <span class="vic-face">
                       {face}
-                      <SeatNo seat={h.seat} />
+                      <SeatNo seat={no} />
                     </span>
                     {cls}
                   </span>
                 ) : (
                   <>
-                    {numbered && <SeatNo seat={h.seat} />}
+                    {numbered && <SeatNo seat={no} />}
                     {face}
                   </>
                 )}

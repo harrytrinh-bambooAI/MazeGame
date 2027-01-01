@@ -21,6 +21,16 @@ export function vacate(party: readonly number[], gone: (seat: number) => boolean
   return party.map((s) => (gone(s) ? (free.shift() ?? s) : s));
 }
 export const partyCap = (r: string | null | undefined, max: number, wide = false): number => ((wide || r === VILLAGE_REGION) && max > MAX_MEMBERS ? max : MAX_MEMBERS);
+/** K-199: mọi máy trong phòng tô màu, đánh số theo ghế phòng (cờ `rseat`). Có máy bản cũ thì giữ cách cũ (theo thứ tự) để hai máy giống nhau. */
+export const roomSeatLook = (v: RoomView): boolean => v.members.every((m) => m.seat === v.me || !!m.f?.includes(RSEAT_FLAG));
+/**
+ * Số (0–5) ở hàng `row` của sảnh đội đông: null = bé đang chờ ⏳ chưa có ghế trong ván (không số, viền xám, PD-969).
+ * `left` = `LanSession.leftSeats` (K-875: số ghế bé cũ cấp lại cho bé đang chờ).
+ */
+export function lobbyNo(v: RoomView, left: ReadonlySet<number>, seat: number, row: number): number | null {
+  if (v.waiting && !(v.party.includes(seat) && !left.has(seat))) return null;
+  return roomSeatLook(v) ? seat : row;
+}
 /** TECH-101: phòng `cap` mà mọi bạn có cờ `g6` → ván MỌI vùng tới trần phòng. Máy mình chạy mã này nên không cần cờ của chính nó. */
 export const wideRoom = (v: RoomView): boolean => v.cap !== undefined && v.members.every((m) => m.seat === v.me || !!m.f?.includes(G6_FLAG));
 

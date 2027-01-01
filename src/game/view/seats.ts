@@ -12,10 +12,10 @@ export const bigParty = (party: readonly number[]) => heldCount(party) > 3;
 export const leftSeat = (party: readonly number[], seat: number) => (party[seat] ?? 0) < 0;
 
 /** Ô HUD 6 theo thứ tự vẽ: mình, các bạn còn giữ ghế theo số ghế, rồi bé đang chờ (`seat` null = chưa có số). */
-export function hud6Tiles(party: readonly number[], myLan: number, members: readonly { seat: number }[]): { lan: number; seat: number | null }[] {
+export function hud6Tiles(party: readonly number[], myLan: number, members: readonly { seat: number }[], no: (seat: number) => number = (seat) => seat): { lan: number; seat: number | null }[] {
   const mySeat = party.indexOf(myLan);
   // Bạn không còn trong phòng (tin rời đến trước khi `forgetLeft` ghi −1) cũng không có ô.
-  const mates = party.map((lan, seat) => ({ lan, seat })).filter((t) => t.lan !== myLan && members.some((m) => m.seat === t.lan));
+  const mates = party.map((lan, seat) => ({ lan, seat })).filter((t) => t.lan !== myLan && members.some((m) => m.seat === t.lan)).sort((a, b) => no(a.seat) - no(b.seat));
   const waiting = members.filter((m) => m.seat !== myLan && !party.includes(m.seat)).map((m) => m.seat).sort((a, b) => a - b);
   return [{ lan: myLan, seat: mySeat < 0 ? null : mySeat }, ...mates, ...waiting.map((lan) => ({ lan, seat: null }))].slice(0, 6);
 }

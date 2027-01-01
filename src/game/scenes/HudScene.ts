@@ -660,7 +660,7 @@ export class HudScene extends Phaser.Scene {
       t.at = { x, y: this.T + 128 + 18 + this.stripH }; // cùng hàng với bản đồ nhỏ (bản đồ nhỏ dời xuống theo stripH khi vẽ)
     }
     const cells = hud6Grid(u, t.at.x, t.at.y);
-    const list = hud6Tiles(party.info.party, room.me, room.members);
+    const list = hud6Tiles(party.info.party, room.me, room.members, (s) => this.seatLookOf(s));
     const calm = !!this.app.store.get().settings.reduceMotion;
     const g = t.g.clear();
     t.tiles = [];
@@ -680,7 +680,7 @@ export class HudScene extends Phaser.Scene {
       const me = i === 0;
       const dim = wait || away;
       t.tiles.push({ id: me ? 'team6-me' : wait ? `team6-wait-${lan}` : `team6-${lan}`, lan, cls: prof?.cls ?? 'guardian', sex: prof?.g === 'f' ? 'f' : 'm', r: c });
-      const col = wait ? 0x9aa0c4 : SEAT_COLORS[seat!]!;
+      const col = wait ? 0x9aa0c4 : SEAT_COLORS[this.seatLookOf(seat!)]!;
       g.fillStyle(0x14122b, 0.8).fillRoundedRect(c.x, c.y, c.w, c.h, 8 * u);
       g.lineStyle((me ? 3 : 2.5) * u, col, dim ? 0.45 : 1);
       if (dim) {
@@ -702,7 +702,7 @@ export class HudScene extends Phaser.Scene {
         const by = c.y + (r + 1) * u;
         g.fillStyle(0x14122b, 1).fillCircle(bx, by, (r + 1.5) * u);
         g.fillStyle(col, 1).fillCircle(bx, by, r * u);
-        t.digit[i]!.setText(String(seat + 1)).setFontSize((me ? 16 : 15) * u).setPosition(bx, by).setVisible(true);
+        t.digit[i]!.setText(String(this.seatLookOf(seat) + 1)).setFontSize((me ? 16 : 15) * u).setPosition(bx, by).setVisible(true);
       }
       if (!o) continue;
       const frac = Math.max(0, Math.min(1, o.hp / (o.maxHp || 1)));
@@ -1004,7 +1004,7 @@ export class HudScene extends Phaser.Scene {
             .filter((o) => o !== w.hero && !o.removed)
             .map((o) => {
               const prof = this.maze.party!.info.profiles[o.seat];
-              return { ...tile(o.pos), color: `#${this.mateColor(o.seat).toString(16).padStart(6, '0')}`, frame: prof && !this.hud6 ? portraitFrame(prof.cls, prof.g, prof.lk) : '', ...(this.hud6 ? { n: o.seat + 1 } : {}) };
+              return { ...tile(o.pos), color: `#${this.mateColor(o.seat).toString(16).padStart(6, '0')}`, frame: prof && !this.hud6 ? portraitFrame(prof.cls, prof.g, prof.lk) : '', ...(this.hud6 ? { n: this.seatLookOf(o.seat) + 1 } : {}) };
             })
         : [],
       goal: goal ? tile(goal) : null,
@@ -1255,7 +1255,7 @@ export class HudScene extends Phaser.Scene {
 
   /** Màu chấm đồng đội (bản đồ nhỏ + màn bản đồ to): màu nghề, thiếu thì màu chỗ. */
   private mateColor(seat: number) {
-    if (this.hud6) return SEAT_COLORS[seat]!;
+    if (this.hud6) return SEAT_COLORS[this.seatLookOf(seat)]!;
     return CLASS_COLORS[this.maze.party?.info.profiles[seat]?.cls ?? ''] ?? SEAT_COLORS[this.seatLookOf(seat)]!;
   }
 
@@ -1758,9 +1758,9 @@ export class HudScene extends Phaser.Scene {
       const { x, y } = at[i]!;
       if (h === w.hero) g.fillStyle(0xff2d2d, 1).fillCircle(x, y, (r + 2) * u);
       else g.fillStyle(0xffffff, 1).fillCircle(x, y, (r + 1) * u);
-      g.fillStyle(SEAT_COLORS[h.seat]!, 1).fillCircle(x, y, r * u);
+      g.fillStyle(SEAT_COLORS[this.seatLookOf(h.seat)]!, 1).fillCircle(x, y, r * u);
       const digit = (six.digit[i] ??= this.add.text(0, 0, '', { fontFamily: FONT_TITLE, fontStyle: '800', color: '#14122B' }).setOrigin(0.5, 0.53).setResolution(RES * this.K).setDepth(7));
-      digit.setFontSize(15 * u).setText(String(h.seat + 1)).setPosition(x, y).setVisible(true);
+      digit.setFontSize(15 * u).setText(String(this.seatLookOf(h.seat) + 1)).setPosition(x, y).setVisible(true);
       // 💤 nhấp 1 lần mỗi giây; giảm chuyển động: đứng yên.
       if (h.state !== 'down' || (!calm && this.time.now % 1000 > 700)) return;
       g.fillStyle(0xf4f1e8, 1).fillCircle(x + 7 * u, y - 7 * u, 5 * u);
