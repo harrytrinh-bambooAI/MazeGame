@@ -18,6 +18,8 @@ const SavedSeat = z.object({
   token: z.string().min(1).max(64),
   at: z.number(),
   roster: z.array(z.object({ seat: Seat, cls: z.string().max(24), g: z.enum(['m', 'f']) })).max(ROOM_MAX_P6),
+  /** K-260101-16: số ghế lúc bắt đầu của ván `game` (mã phòng + mê cung + hạt giống). Bản cũ / số hỏng: bỏ qua, vẫn về đội. */
+  base: z.object({ game: z.string().max(200), n: z.number().int().min(1).max(ROOM_MAX_P6) }).optional().catch(undefined),
 });
 export type SavedSeat = z.infer<typeof SavedSeat>;
 
@@ -182,6 +184,11 @@ export class LanSession {
   private browsing = false;
   hero: HeroProfile;
   summary?: SeatSummary;
+  private base: SavedSeat['base'];
+  /** Số ghế lúc chủ phòng dựng màn của ván đang chơi: chốt lần đầu thấy ván, giữ qua nối lại / tải lại trang. */
+  get baseN(): number | undefined {
+    return this.base?.n;
+  }
   /** Bản đồ mình đang chọn (gửi `pick` khi vào phòng / có người vào / đổi). */
   private myPick: { r: string; lv?: number; m?: 's' | 'f'; d?: 'hard' | 'very_hard' } | null = null;
   /** HOTFIX 0.7.8: tiến độ cốt truyện chính của mình (gửi lại khi có người vào / nối lại). */
@@ -324,7 +331,11 @@ export class LanSession {
   private dispatch(ev: RoomEvent) {
     const before = this.room.party;
     this.room = reduceRoom(this.room, ev);
-    const { phase, waiting, party, members } = this.room;
+    const { phase, waiting, party, members, code, startInfo: g, lateAt } = this.room;
+    if (phase === 'started' && g) {
+      const game = `${code}|${g.level}|${g.seed}`;
+      if (this.base?.game !== game) this.base = { game, n: lateAt ?? g.seats.length };
+    }
     if (phase !== 'started' && !waiting) this.left.clear();
     else {
       // Nối lại: nhóm relay gửi (`joined.party`) là nhóm đang chơi. Ghế cũ vắng trong đó = đã rời lúc mình mất sóng (S6); ghế có trong đó = ván mới (S8).
@@ -474,6 +485,7 @@ export class LanSession {
     this.myReady = false;
     this.browsing = false;
     this.resumed = true;
+    this.base = sv.base;
     this.dispatch({ type: 'connecting' });
     this.conn.start({ t: 'rejoin', code: sv.code, seat: sv.seat, token: sv.token });
     return true;
@@ -491,7 +503,7 @@ export class LanSession {
     if (!this.storage || !c) return;
     const roster = this.room.members.flatMap((m) => (m.hero ? [{ seat: m.seat, cls: m.hero.cls, g: m.hero.g }] : []));
     try {
-      this.storage.setItem(SAVED_SEAT_KEY, JSON.stringify({ ...c, at: this.wallNow(), roster }));
+      this.storage.setItem(SAVED_SEAT_KEY, JSON.stringify({ ...c, at: this.wallNow(), roster, base: this.base }));
     } catch {
       /* bỏ qua */
     }

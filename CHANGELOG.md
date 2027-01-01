@@ -12,6 +12,10 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Chơi chung: chủ phòng lỡ tải lại trang hay đóng tab giữa ván thì sau chừng 15 giây bạn trong đội làm chủ và chơi tiếp; chủ cũ bấm «Về đội» vào lại đúng ván, không còn kẹt ở sảnh trống (K-260101-14).
 - Tài khoản: nhiều máy gửi cùng một lúc cũng không làm kho lưu của máy chủ vượt giới hạn hay cấp quá số mã mỗi giờ; đăng ký không thành thì không mất suất (K-260101-03).
 - Bổ sung bài kiểm tự động cho Người Gọi Thú (chiêu, thú, vũ khí, bộ đồ, cây kỹ năng) và chặn máy bản cũ ghi đè bản lưu mới trên máy chủ tài khoản.
+- Chơi cùng: tải lại trang rồi về đội vẫn đúng mê cung khi có bé vào giữa ván; Thẻ Đội cuối ván giống nhau trên mọi máy.
+- Chơi cùng: máy vừa tải lại không còn hiện 🙈 thay tên bạn trên Thẻ Đội.
+- Chơi chung: bé được mời vào giữa ván ở mê cung giờ thấy đúng mê cung của đội (trước đây thấy một mê cung khác, to hơn: đi xuyên tường, rương và chìa nằm sai chỗ); đội có bạn rời rồi vào lại vẫn giữ hợp đồng đội (K-260101-10).
+- Chơi chung: bé vào giữa trận trùm giờ thấy đúng máu trùm, và chủ phòng rớt mạng thì máu trùm không còn nhảy lên 150 %; chủ cũ nối lại không còn thấy vạch báo đứng mãi; bé nối lại không còn thấy mình nửa máu khi đã được hồi đầy (K-251231-990).
 - Kiểm thử: nâng trần giờ của các ván máy tự chơi dài (Lâu Đài, nhiệm vụ cuối, hợp đồng) từ 5 lên 20 phút, hết đỏ oan khi máy tải nặng (K-251231-645).
 - Nội bộ: bot chơi thử nay biết cho Người Gọi Thú gọi thú (cả khi đánh trùm); thêm bài đo cỡ tin và thời gian mỗi bước của tổ 3 bé (K-251231-994).
 - Người Gọi Thú (còn ẩn): hoa Roi Hoa nở dưới chân bé cho dễ thấy; thêm bài chụp đúng khung các hiệu ứng và bài chơi chung qua relay cục bộ (K-251231-987).

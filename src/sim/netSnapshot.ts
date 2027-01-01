@@ -369,8 +369,12 @@ export class NetEncoder {
       if (!cur['st'] && L.h.get(x.seat)?.['st']) cur['st'] = [0, 0];
       if (!cur['sdu'] && L.h.get(x.seat)?.['sdu']) cur['sdu'] = 0;
       if (!cur['ab'] && L.h.get(x.seat)?.['ab']) cur['ab'] = [0, 0, 0, 0];
-      const d = full ? cur : diffRec(L.h.get(x.seat), cur);
+      const prev = L.h.get(x.seat);
+      const d = full ? cur : diffRec(prev, cur);
       if (d) h[x.seat] = d;
+      // K-251231-990: ảnh đầy đủ riêng cho một máy cho thấy số khác số đã phát → gỡ khỏi nền delta, để số đó đổi ngược lại thì ảnh kế vẫn gửi.
+      const ahead = full && !commit && prev ? diffRec(prev, cur) : null;
+      if (ahead) L.h.set(x.seat, { ...prev, ...Object.fromEntries(Object.keys(ahead).map((k) => [k, undefined])) } as Rec);
       if (commit) L.h.set(x.seat, cur);
     }
     if (Object.keys(h).length) out.h = h;

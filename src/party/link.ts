@@ -4,8 +4,9 @@ import type { LanSession } from '@/net/session';
 import { hostPaused } from '@/net/room';
 import { ENG_FLAG, type AppMsg, type HeroProfile, type SeatBase, type SeatSummary, type StartInfo } from '@/net/protocol';
 import { foldEngEvents } from './eng';
+import { TeamTally } from './teamCard';
 import { isMelee } from '@/sim/hero';
-import { enginesForParty, seatFromBase, seatFromSummary } from './summary';
+import { coopForParty, enginesForParty, seatFromBase, seatFromSummary } from './summary';
 import { EXTRAP_MAX_MS, extrapolate, INTERP_MIN_MS, JitterMeter } from './interp';
 import { SelfPredictor } from './predict';
 import { laneOfLoadout } from '@/sim/engines/lanes';
@@ -17,7 +18,34 @@ import { NO_INPUT, type HeroInput, type SimEvent } from '@/sim/types';
 import { TILE } from '@/sim/grid';
 /** Thứ tự trạng thái anh hùng trong ảnh mạng (khớp HERO_STATES của sim/netSnapshot.ts, chỉ đọc). */
 const HERO_STATE_NAMES = ['idle', 'run', 'attack', 'cast', 'hurt', 'block', 'down'] as const;
-import type { PartySeat, World } from '@/sim/world';
+import { World, type PartySeat, type WorldOptions } from '@/sim/world';
+import type { LevelDef } from '@/sim/level';
+import type { Content } from '@/content';
+
+/**
+ * K-251231-990: World ván chung đúng như chủ phòng đã dựng — trùm / quái tính theo số ghế LÚC BẮT ĐẦU (`baseN`); ghế vào sau thêm bằng `addSeat`
+ * sau `attach` (nền ảnh mạng = lúc dựng màn, như các máy có mặt từ đầu). Không có ai vào sau: y như `new World` rồi `attach`.
+ */
+export function buildPartyWorld(level: LevelDef, content: Content, opts: WorldOptions, baseN: number | undefined, attach: (w: World) => void): World {
+  const seats = opts.party ?? [];
+  const n = baseN ?? seats.length;
+  const w = new World(level, content, { ...opts, party: seats.slice(0, n) });
+  attach(w);
+  if (n < seats.length) {
+    for (const s of seats.slice(n)) w.addSeat(s);
+    w.drainEvents(); // máy vừa vào không cần hiệu ứng "bạn mới tới" của chính mình
+  }
+  return w;
+}
+
+/**
+ * Cờ hợp đồng đội của ván. Bé vào giữa ván: ghế của bé đã rời hẳn mang số trống (`vacate`), chủ phòng không tính ghế đó lúc bắt đầu
+ * nên máy vào sau cũng bỏ qua (K-260101-10).
+ */
+export function partyCoop(info: PartyInfo, room: LanSession['room'], meCoop: boolean): boolean {
+  const late = (info.baseN ?? info.start.seats.length) < info.start.seats.length;
+  return coopForParty(late ? info.party.filter((ls) => room.members.some((m) => m.seat === ls)) : info.party, room, meCoop);
+}
 
 /** K-774: chờ host xác nhận món tối đa từng này; quá hạn thì không trừ. */
 const ITEM_ACK_MS = 3000;
@@ -29,6 +57,8 @@ export interface PartyInfo {
   /** Chỗ trong sim của máy này. */
   mySeat: number;
   start: StartInfo;
+  /** K-251231-990: số ghế lúc chủ phòng dựng màn (máy vào giữa ván: ít hơn `start.seats`). Vắng = `start.seats.length`. */
+  baseN?: number;
   profiles: (HeroProfile | null)[];
 }
 
@@ -38,7 +68,7 @@ export function partyInfoFromSession(s: LanSession): PartyInfo | null {
   if (r.phase !== 'started' || !r.startInfo) return null;
   const mySeat = r.party.indexOf(r.me);
   if (mySeat < 0) return null;
-  return { isHost: r.me === r.host, party: [...r.party], mySeat, start: r.startInfo, profiles: r.party.map((ls) => r.members.find((m) => m.seat === ls)?.hero ?? null) };
+  return { isHost: r.me === r.host, party: [...r.party], mySeat, start: r.startInfo, baseN: s.baseN ?? r.startInfo.seats.length, profiles: r.party.map((ls) => r.members.find((m) => m.seat === ls)?.hero ?? null) };
 }
 
 /**
@@ -114,6 +144,8 @@ export class HostLink implements LinkCommon {
   private remotes = new Map<number, Remote>();
   private world: World | null = null;
   private seq = 0;
+  /** Thẻ Đội của ván (PartyContext gán bản dùng chung qua các lần đổi vai). */
+  tally = new TeamTally();
   private offs: (() => void)[] = [];
   private endFns = new Set<(why: 'win' | 'quit' | 'closed') => void>();
   private ticks = 0;
@@ -388,6 +420,7 @@ export class HostLink implements LinkCommon {
     const full = now - this.lastFullAt >= FULL_EVERY_MS;
     let d = w.netSnapshot();
     const ev = foldEngEvents(w.takeNetEvents(), (s) => w.engines?.lanes[s]?.kind ?? '').map((e) => (e['type'] === 'exitReached' && !this.exitOk() ? { type: 'hint', text: 'waitExit' } : e));
+    for (const e of ev) this.tally.note(e as unknown as SimEvent);
     let whole = false;
     let rest: Record<string, unknown> | null = null;
     if (full) {
@@ -405,7 +438,7 @@ export class HostLink implements LinkCommon {
       this.stats.fulls++;
     }
     const n = this.seq++;
-    this.send({ k: 'snap', n, ...(whole ? { full: true } : {}), d: d as unknown as Record<string, unknown>, ...(ev.length ? { ev } : {}) }, '*');
+    this.send({ k: 'snap', n, ...(whole ? { full: true } : {}), d: d as unknown as Record<string, unknown>, ...(ev.length ? { ev } : {}), ...(full ? this.tallyField() : {}) }, '*');
     if (rest) this.send({ k: 'snap', n, full: true, d: rest }, '*');
   }
 
@@ -415,7 +448,13 @@ export class HostLink implements LinkCommon {
     this.stats.fulls++;
     // Ảnh đầy đủ gửi riêng một máy KHÔNG tiêu số thứ tự phát sóng (máy khác sẽ thấy lỗ hổng → xin ảnh đầy đủ lại → bão `need`): mang số của tin phát sóng gần nhất.
     const n = lobbySeat === '*' ? this.seq++ : Math.max(0, this.seq - 1);
-    this.send({ k: 'snap', n, full: true, d: this.fittingFull(w) as unknown as Record<string, unknown> }, lobbySeat);
+    this.send({ k: 'snap', n, full: true, d: this.fittingFull(w) as unknown as Record<string, unknown>, ...this.tallyField() }, lobbySeat);
+  }
+
+  /** K-260101-16: bé vào giữa / tải lại không tự đếm được phần đã qua. Phòng không ai vào giữa: không gửi gì thêm. */
+  private tallyField(): { tl?: number[][] } {
+    const { start, baseN } = this.info;
+    return start.seats.length > (baseN ?? start.seats.length) ? { tl: this.tally.dump() } : {};
   }
 
   /** Ảnh đầy đủ; sắp quá trần thì dùng bản nén (bỏ trường còn như lúc dựng màn). Dưới trần thì giữ nguyên như cũ. */
@@ -463,6 +502,7 @@ export class HostLink implements LinkCommon {
 
 export class ClientLink implements LinkCommon {
   readonly role = 'client' as const;
+  tally = new TeamTally();
   private frames: NetFrame[] = [];
   private newest: NetFrame | null = null;
   /** Ảnh liền trước `newest` (để tính vận tốc đoán trước). */
@@ -667,6 +707,8 @@ export class ClientLink implements LinkCommon {
       this.frames.push(frame);
       if (this.frames.length > 16) this.frames.shift();
       if (d.ev?.length) this.pendingEv.push({ t: frame.t, ev: d.ev as unknown as SimEvent[] });
+      for (const e of d.ev ?? []) this.tally.note(e as unknown as SimEvent);
+      if (d.tl) this.tally.load(d.tl); // sau `ev`: bảng của chủ phòng đã gồm sự kiện trong chính tin này
       this.itemWait?.();
     } catch {
       this.stats.applyErrors++;

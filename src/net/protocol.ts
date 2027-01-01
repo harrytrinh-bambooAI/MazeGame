@@ -217,6 +217,8 @@ export const AppMsg = z.discriminatedUnion('k', [
     full: z.boolean().optional(),
     d: z.record(z.string(), z.unknown()),
     ev: z.array(z.record(z.string(), z.unknown())).max(200).optional(),
+    /** K-260101-16: Thẻ Đội của chủ phòng (mỗi ghế 5 số), chỉ gửi khi ván đã có bé vào giữa. Máy cũ bỏ qua. */
+    tl: z.array(z.array(z.number().int().min(0)).max(5)).max(ROOM_MAX_P6).optional(),
   }),
   /** v5: host → nhóm đang chơi: có chỗ mới giữa ván. `i` = chỗ trong ván (≥ 1), `ls` = chỗ trong phòng, `base` = chỉ số của bạn mới. Máy v4 bỏ qua. */
   z.object({ k: z.literal('seat'), i: z.number().int().min(1).max(ROOM_MAX_P6 - 1), ls: Seat, base: SeatBase }),
