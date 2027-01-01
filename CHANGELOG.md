@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (bản 1.0.2, Giữ Cổng): một phần quái lao thẳng vào cổng không quay sang bé, và sân sạch thì nhóm quái kế ra sau 3 giây; chế độ vẫn khoá (K-260101-220).
 - Nội bộ (bản 1.0.2, Giữ Cổng): icon cổng nứt đổi sang vàng sậm để không lẫn với màu cam báo nguy của quái; chế độ vẫn khoá (K-260101-216).
 - Nội bộ (bản 1.0.2, Giữ Cổng): vẽ ba icon cổng nhỏ cho khung trên màn (lành, nứt, sắp vỡ), dấu trúng cổng và huy hiệu «Người Giữ Cổng»; chế độ vẫn khoá (K-260101-216).
 - Nội bộ (bản 1.0.2, Giữ Cổng): chỉnh độ khó theo số đo bot: ván dài khoảng 3–4 phút (trước khoảng 2), đòn quái nhẹ hơn, boss của một bé ít máu hơn; chế độ vẫn khoá (K-260101-215).

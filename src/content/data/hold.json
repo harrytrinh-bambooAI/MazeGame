@@ -11,6 +11,8 @@
   "reward": { "first": { "base": 150, "perLevel": 45 }, "again": { "base": 50, "perLevel": 15 } },
   "groupsPerWave": [3, 4, 5],
   "groupIntervalMs": 15000,
+  "groupClearDelayMs": 3000,
+  "rushers": { "1": [1, 2, 2], "2": [2, 3, 4], "3": [3, 4, 5] },
   "gate": { "hp": 100, "damage": { "normal": [1, 2000], "shield": [2, 2000], "boss": [6, 3000] } },
   "hitPermille": { "normal": 35, "shield": 50, "boss": 60 },
   "hpSeconds": { "normal": 2.5, "shield": 4, "boss": [20, 50, 70] },

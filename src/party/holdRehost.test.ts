@@ -139,8 +139,8 @@ const alive = (w: World) => w.enemies.filter((e) => e.alive).sort((a, b) => a.ui
 const state = (w: World) => {
   const h = holdOf(w);
   return {
-    ph: h.ph, wave: h.wave, hp: h.hp, sent: h.sent, t0: Math.round(h.t0), size: h.size, round: h.round, uid: h.uid, slots: [...h.slots], crew: [...h.crew],
-    foes: alive(w).map((e) => [e.uid, e.def.id, e.elite, Math.round(e.hp), e.maxHp]),
+    ph: h.ph, wave: h.wave, hp: h.hp, sent: h.sent, t0: Math.round(h.t0), sentAt: Math.round(h.sentAt), clearAt: Math.round(h.clearAt), size: h.size, round: h.round, uid: h.uid, slots: [...h.slots], crew: [...h.crew],
+    foes: alive(w).map((e) => [e.uid, e.def.id, e.elite, Math.round(e.hp), e.maxHp, e.rusher]),
   };
 };
 const killAll = (w: World) => {

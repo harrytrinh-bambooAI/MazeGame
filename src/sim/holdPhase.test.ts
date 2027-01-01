@@ -179,7 +179,7 @@ describe('AC-102-4-3 ô vai chỉ là chỗ đứng', () => {
 });
 
 describe('AC-102-4-6, 4-8, 4-16 nhịp đợt', () => {
-  it('nhóm k ra ở t0 + nhịp·k dù sân đã sạch; đợt chỉ xong khi ra đủ và không còn con sống', () => {
+  it('nhóm k ra ở t0 + nhịp·k khi sân còn quái; đợt chỉ xong khi ra đủ và không còn con sống', () => {
     for (const n of [1, 3]) {
       const w = mk(n);
       const h = holdOf(w);
@@ -195,10 +195,10 @@ describe('AC-102-4-6, 4-8, 4-16 nhịp đợt', () => {
           run(w, 4 * STEP_MS);
         }
         expect(h.sent).toBe(k + 1);
-        expect(alive(w).map((e) => e.def.id)).toEqual(groups[k]);
+        expect(alive(w).map((e) => e.def.id)).toEqual(groups.slice(0, k + 1).flat());
         expect(h.ph).toBe('wave');
-        killAll(w);
       }
+      killAll(w);
       step(w);
       expect([h.ph, h.wave]).toEqual(['prep', 1]);
     }
