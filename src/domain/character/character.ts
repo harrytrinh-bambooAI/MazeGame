@@ -1,11 +1,14 @@
 import type { ClassId, Content } from '@/content';
 import { DEFAULT_AUTOSELL, type CharacterRecord, type Gender } from '../records';
+import { lookFlag, type Kid } from './look';
 import { baseStats } from './stats';
 
 export interface NewCharacterInput {
   name: string;
   classId: ClassId;
   gender: Gender;
+  /** Bé đã chọn lúc tạo; bỏ trống thì suy theo nghề (như bản cũ). */
+  kid?: Kid;
 }
 
 export function sanitizeName(name: string): string {
@@ -43,7 +46,7 @@ export function newCharacter(content: Content, input: NewCharacterInput, id: str
     hp: s.hp,
     mana: s.mana,
     unlockedRegions: ['village', ...(firstRegion ? [firstRegion] : [])],
-    flags: {},
+    flags: input.kid ? { [lookFlag(input.kid)]: true } : {},
     equipment: {},
     petId: null,
     teleports: ['village'],
