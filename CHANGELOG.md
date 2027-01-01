@@ -5,6 +5,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 ## [Chưa phát hành]
 
 - Chốt luật (chưa sửa game): Tự mặc đồ sẽ không tự đổi loại vũ khí bé đang cầm; đổi đồ với bạn được mọi món của mọi nghề; màn chọn chế độ đọc lưu ý qua loa, không in câu dài, không xê dịch (PD-1006..1010, K-260101-186).
+- Tài liệu: cách làm chế độ «Đua Kỷ Lục» đã đo thử: máy chủ tự chạy lại lượt chơi để tính giờ nên không nhận giờ giả, ước khoảng 22 ngày công; chưa có trong game (K-260101-188).
 - Tài liệu: viết luật chơi và yêu cầu cho chế độ mới «Đua Kỷ Lục» (thi thời gian vượt mê cung, từng phòng, cả màn trùm, hạ trùm; bảng chung không ghi tên); chưa có trong game, dự kiến sau khi deploy 1.0.3 (K-260101-182).
 - Soạn bản nháp lời dặn bố mẹ và trang «Có gì mới» cho bé khi lên bản 1.0.3, kèm danh sách câu còn phải thử (chưa gửi cho ai).
 - Chốt điều kiện mở ba nghề mới ở 1.0.0: giữ trùm báo trước lâu hơn ở mức Dễ, mở Sát Thủ, nhận việc máy bản cũ chưa chơi chung được với nghề mới, và danh sách ca phải thử trên bản cuối.
