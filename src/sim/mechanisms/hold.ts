@@ -58,6 +58,8 @@ export class HoldInstance implements MechanismInstance {
   slots: number[] = L.stands.map(() => 0);
   /** uid lớn nhất đã dùng (không dùng lại: máy khách còn giữ con đã dọn). */
   uid = 0;
+  /** Mọi con có uid tới đây đã hạ trước đợt này (đi trong ảnh, cho máy lỡ tin). */
+  floor = 0;
   /** Mốc bắt đầu đợt. */
   t0 = 0;
   /** Từng chỗ: đã ở ngoài mọi ô vai trong quãng chuẩn bị này. */
@@ -193,6 +195,14 @@ export class HoldInstance implements MechanismInstance {
     return true;
   }
 
+  /**
+   * Máy khách: chủ phòng dọn quái đã hạ khỏi ảnh, mà máy này có thể lỡ tin hạ (rớt mạng giữa hai đợt) → con đó đứng mãi, và sống lại
+   * nếu máy này lên làm chủ.
+   */
+  netRefresh(w: World) {
+    for (const e of w.enemies) if (e.alive && e.uid <= this.floor) (e.hp = 0), e.setState('dead', w.time);
+  }
+
   onRespawn(_w: World, h?: Hero) {
     if (h) this.forgetSeat(h.seat);
   }
@@ -244,6 +254,7 @@ export class HoldInstance implements MechanismInstance {
       if (!e.alive && w.time - e.stateSince > PURGE_MS) this.#foes.delete(e.uid), w.enemies.splice(i, 1);
     }
     this.size = this.#kids(w);
+    this.floor = this.uid;
     this.t0 = w.time;
     this.crew = this.crew.map((_, i) => !!w.heroes[i] && !w.heroes[i]!.removed);
     this.sent = 0;

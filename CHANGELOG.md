@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (bản 1.0.2, Giữ Cổng): đổi chủ phòng giữa ván giữ nguyên máu cổng, đợt và quái; máy vào lại không còn thấy quái đã hạ đứng đó; chế độ vẫn khoá (K-260101-208, thẻ C7).
 - Nội bộ (bản 1.0.2, Giữ Cổng): bé ngã đứng dậy cạnh cổng đúng nửa máu; bạn vào giữa hay rời hẳn thì đợt sau mới đổi theo số bé; chế độ vẫn khoá (K-260101-208, thẻ C6).
 - Nội bộ (bản 1.0.2, Giữ Cổng): có quãng chuẩn bị chọn chỗ đứng, ba đợt rồi boss nhỏ, thắng, thua và thử lại; chế độ vẫn khoá (K-260101-203, thẻ C4).
 - Nội bộ (bản 1.0.2, Giữ Cổng): quái khoẻ theo sức đánh của đội, đòn quái trừ theo phần máu của từng bé, có boss nhỏ cuối; chế độ vẫn khoá (K-260101-203, thẻ C5).
