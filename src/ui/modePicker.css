@@ -15,10 +15,37 @@
 .mp-lb i { font-style: normal; font-size: 17px; }
 .mp-badge { position: absolute; right: -8px; top: -9px; width: 26px; height: 26px; border-radius: 50%; background: var(--lime); color: #04210f; font: 900 17px/26px var(--font); text-align: center; font-style: normal; }
 .mp-badge.lock { background: #000c; border: 2px solid var(--gold); box-sizing: border-box; font-size: 13px; line-height: 22px; }
-.mp-mid { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.mp-mid { flex: 1; min-height: 0; container-type: size; display: flex; align-items: center; justify-content: center; gap: 10px; }
 .mp-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; }
 .mp-side { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .mp-side.end { margin-left: auto; }
 .mp-pager { display: flex; align-items: center; gap: 8px; }
 .mp-dots { font-size: 14px; letter-spacing: 3px; }
 .mp .lb-btn[aria-disabled='true'] { opacity: 0.45; cursor: default; }
+
+/* M2 · ba hình cách chơi */
+.mp-board { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.mp-board.zoomed > .mp { display: none; }
+.mp-say { flex: none; width: 52px; height: 64px; border: 2px solid var(--gold); border-radius: 14px; background: linear-gradient(#ffe27a, #e0a51c); color: #14122b; font-size: 28px; cursor: pointer; }
+.mp-steps { display: flex; align-items: center; gap: 4px; min-width: 0; min-height: 44px; flex: 0 1 auto; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--text); cursor: pointer; }
+.mp-step { position: relative; display: block; flex: 0 1 224px; width: 224px; min-width: 0; border: 3px solid var(--line); border-radius: 12px; background: #0a0c20; }
+.mp-step b { position: absolute; left: 4px; top: 4px; width: 22px; height: 22px; border-radius: 50%; background: var(--gold); color: #14122b; font: 900 15px/22px var(--font); text-align: center; }
+/* Màn thấp: hình co theo chiều cao còn lại (viền 3 + 3, tỉ lệ 16:9), không đè hàng nút dưới. */
+.mp-mid .mp-step { width: min(224px, calc((100cqh - 6px) * 16 / 9 + 6px)); }
+.mp-ar { flex: none; color: var(--gold); font: 900 16px/1 var(--font); }
+
+/* Màn C · phóng to */
+.mp-zoom { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; gap: 6px; color: var(--text); font-family: var(--font); }
+.mp-zoom h3 { margin: 0; display: flex; align-items: center; justify-content: center; gap: 10px; font: 800 22px/1.1 var(--font-title); }
+.mp-zoom h3 em { padding: 6px 8px; border-radius: 10px; background: #000a; font: 800 15px/1 var(--font); font-style: normal; }
+.mp-zoom-row { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 6px; }
+.mp-zoom .mp-step { flex: 1 1 0; width: auto; max-width: 320px; }
+.mp-zoom .mp-step b { left: -6px; top: -10px; width: 30px; height: 30px; border: 2px solid #14122b; font-size: 20px; line-height: 30px; }
+.mp-zoom .mp-ar { font-size: 20px; }
+.mp-region { flex: 1 1 0; min-width: 0; max-width: 320px; margin: 0 0 0 8px; display: flex; flex-direction: column; gap: 4px; }
+.mp-region .mp-step { flex: none; width: 100%; box-sizing: border-box; border-color: var(--lime); }
+.mp-region figcaption { font: 700 13px/1.25 var(--font); text-align: center; }
+.mp-zoom-foot { display: flex; align-items: center; gap: 10px; }
+.mp-zoom-foot .mp-say { width: 72px; height: 56px; }
+.mp-zoom-foot p { flex: 1; margin: 0; font: 700 15px/1.25 var(--font); }
+.mp-zoom-foot .lb-btn { min-width: 100px; }

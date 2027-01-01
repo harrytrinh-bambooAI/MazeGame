@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (bản 1.0.2): dựng phần «chơi thế nào» cho từng trò: ba hình theo thứ tự, nút 🔊 đọc một câu, chạm hình để xem to (trò Tự do thêm hình riêng của vùng); chưa nối vào sảnh (K-260101-84 M2).
 - Nội bộ (bản 1.0.2): dựng bảng chọn trò bằng thẻ hình (dấu ✓, icon to khi thiếu ảnh, lật trang từ trò thứ sáu, chạm / phím / tay cầm); chưa nối vào sảnh, bé chưa thấy gì khác (K-260101-84 M1).
 - Chơi chung: rời phòng rồi tạo phòng mới thì phòng mới mở ở 🌀 Mê cung tự do; bé vừa theo 📜 hay 🔦 của đội trưởng không mang theo sang phòng mình (K-260101-90).
 - Chơi chung: bấm «↩ Về đội» không được rồi tạo phòng mới thì phòng mới mở ở 🌀 Mê cung tự do, không còn dính 📜 và mức Khó của lần trước (K-260101-90).

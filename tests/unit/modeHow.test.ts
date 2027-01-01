@@ -1,0 +1,138 @@
+// K-260101-84 M2: ba hình cách chơi, đọc câu, phóng to (US-102 AC-102A-2-2, 2-3, 2-4, 3-3). Bộ đọc thật với synth giả.
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { Speech, type UtteranceLike } from '@/app/speech';
+import { getContent } from '@/content';
+import { ModeBoard, ModeHow, ModeZoom, sayLines } from '@/ui/modeHow';
+import { ModePic, ModePicker } from '@/ui/modePicker';
+
+const app = vi.hoisted(() => ({ said: [] as string[], status: 'ready', sets: [] as unknown[], effects: [] as Array<() => unknown> }));
+vi.mock('@/app/speech', async (orig) => {
+  const real = await orig<typeof import('@/app/speech')>();
+  return { ...real, speech: { get status() { return app.status; }, speaking: false, text: '', speak: (t: string) => (app.said.push(t), true), stop: () => {}, onChange: () => () => {} } };
+});
+vi.mock('preact/hooks', () => ({
+  useState: (v: unknown) => [typeof v === 'function' ? (v as () => unknown)() : v, (x: unknown) => app.sets.push(x)],
+  useRef: (v: unknown) => ({ current: v }),
+  useEffect: (f: () => unknown) => void app.effects.push(f),
+}));
+vi.mock('@/ui/hooks', () => ({ useKeyboardNav: () => ({ current: null }) }));
+
+type Node = { type?: unknown; props: Record<string, unknown> & { children?: unknown } };
+const all = (n: unknown, out: Node[] = []): Node[] => {
+  if (Array.isArray(n)) n.forEach((x) => all(x, out));
+  else if (n && typeof n === 'object' && 'props' in n) {
+    out.push(n as Node);
+    all((n as Node).props.children, out);
+  }
+  return out;
+};
+const text = (n: unknown): string => (Array.isArray(n) ? n.map(text).join('') : typeof n === 'string' || typeof n === 'number' ? String(n) : text((n as Node | null)?.props?.children ?? []));
+const byId = (v: unknown, id: string) => all(v).find((n) => n.props['data-testid'] === id);
+const arts = (v: unknown) => all(v).filter((n) => n.type === ModePic).map((n) => n.props['art']);
+
+const { modes, regions } = getContent();
+const mode = (id: string) => modes.find((m) => m.id === id)!;
+const region = (id: string) => regions.find((r) => r.id === id)!;
+
+beforeEach(() => {
+  app.said = [];
+  app.status = 'ready';
+  app.sets = [];
+  app.effects = [];
+});
+
+describe('AC-102A-2-2 · ba hình theo thứ tự 1 → 3', () => {
+  it('đúng tên hình trong dữ liệu, có số, icon làm đồ thay khi thiếu hình', () => {
+    const v = ModeHow({ mode: mode('coop'), onZoom: () => {} });
+    expect(arts(v)).toEqual(['coop_step_1', 'coop_step_2', 'coop_step_3']);
+    expect(all(v).filter((n) => n.type === 'b').map(text)).toEqual(['1', '2', '3']);
+    expect(all(v).filter((n) => n.type === ModePic).every((n) => n.props['icon'] === '🔦')).toBe(true);
+  });
+});
+
+describe('AC-102A-2-2 / 2-3 · chạm thẻ hoặc 🔊 thì đọc câu của trò', () => {
+  const board = (readAloud: boolean, onPick = vi.fn()) => ModeBoard({ modes, on: {}, value: 'free', onPick, readAloud });
+  const picker = (v: unknown) => all(v).find((n) => n.type === ModePicker)!;
+  const how = (v: unknown) => all(picker(v).props.children).find((n) => n.type === ModeHow)!;
+  it('chạm thẻ: báo lựa chọn rồi đọc đúng câu; 🔊 đọc lại', () => {
+    const onPick = vi.fn();
+    const v = board(true, onPick);
+    (picker(v).props['onPick'] as (m: unknown) => void)(mode('story'));
+    expect(onPick).toHaveBeenCalledWith(mode('story'));
+    (how(v).props['onSay'] as () => void)();
+    expect(app.said).toEqual([mode('story').line, mode('free').line]);
+  });
+  it('AC-102A-2-4 · bố mẹ tắt đọc hoặc máy không có giọng: không đọc, không có nút 🔊, hình còn nguyên', () => {
+    const off = board(false);
+    (picker(off).props['onPick'] as (m: unknown) => void)(mode('story'));
+    expect(app.said).toEqual([]);
+    expect(how(off).props['onSay']).toBeUndefined();
+    app.status = 'no-voice';
+    expect(how(board(true)).props['onSay']).toBeUndefined();
+    const v = ModeHow({ mode: mode('free'), onZoom: () => {} });
+    expect(byId(v, 'mode-say')).toBeUndefined();
+    expect(arts(v)).toHaveLength(3);
+    expect(byId(ModeHow({ mode: mode('free'), onSay: () => {}, onZoom: () => {} }), 'mode-say')!.props['aria-label']).toBe('Nghe');
+  });
+});
+
+describe('giọng nạp xong giữa lúc vẽ và lúc bắt đầu nghe', () => {
+  it('đọc lại trạng thái khi bắt đầu nghe, 🔊 không mất luôn', () => {
+    app.status = 'no-voice';
+    ModeBoard({ modes, on: {}, value: 'free', onPick: () => {}, readAloud: true });
+    app.status = 'ready';
+    app.effects.forEach((f) => f());
+    expect(app.sets).toContain('ready');
+  });
+});
+
+describe('AC-102A-3-3 · phóng to: ba hình + câu; 🌀 thêm hình riêng và câu của vùng', () => {
+  const zoom = (id: string, r?: string) => ModeZoom({ mode: mode(id), region: r ? region(r) : null, readAloud: true, onClose: () => {} });
+  it('Tự do + Đầm Lầy: bốn hình, câu vùng hiện dưới hình', () => {
+    const v = zoom('free', 'mist_swamp');
+    expect(arts(v)).toEqual(['free_step_1', 'free_step_2', 'free_step_3', 'region_mist_swamp']);
+    expect(text(byId(v, 'mode-zoom-region'))).toContain(region('mist_swamp').modeLine);
+    expect(text(v)).toContain(mode('free').line);
+    expect(text(v)).toContain('👤 2–6');
+  });
+  it('Làng, hoặc trò không chọn vùng: không thêm hình', () => {
+    expect(arts(zoom('free', 'village'))).toHaveLength(3);
+    expect(arts(zoom('story', 'mist_swamp'))).toHaveLength(3);
+    expect(byId(zoom('free', 'village'), 'mode-zoom-region')).toBeUndefined();
+  });
+});
+
+describe('đọc lần lượt, không chồng tiếng (AC-102A-2-3, 2-4, 3-3)', () => {
+  const rig = () => {
+    const spoken: UtteranceLike[] = [];
+    const sp = new Speech({ speak: (u) => void spoken.push(u), cancel: () => {}, getVoices: () => [{ lang: 'vi-VN' }] }, (t) => ({ text: t, lang: '', rate: 1, voice: null, onend: null, onerror: null }));
+    return { sp, spoken, texts: () => spoken.map((u) => u.text) };
+  };
+  const tick = () => new Promise((r) => setTimeout(r, 100)); // synth vừa bị cancel thì Speech đợi 80 ms
+  it('câu thứ hai chỉ bắt đầu khi câu đầu đọc xong', async () => {
+    const { sp, spoken, texts } = rig();
+    sayLines(['Một.', 'Hai.'], sp);
+    await tick();
+    expect(texts()).toEqual(['Một.']);
+    spoken[0]!.onend!();
+    await tick();
+    expect(texts()).toEqual(['Một.', 'Hai.']);
+  });
+  it('huỷ, hoặc chỗ khác đọc câu mới: câu thứ hai không chen vào', async () => {
+    const a = rig();
+    const cancel = sayLines(['Một.', 'Hai.'], a.sp);
+    cancel();
+    await tick();
+    expect(a.texts().includes('Hai.')).toBe(false);
+    const b = rig();
+    sayLines(['Một.', 'Hai.'], b.sp);
+    b.sp.speak('Khác.');
+    await tick();
+    expect(b.sp.text).toBe('Khác.');
+    expect(b.texts().includes('Hai.')).toBe(false);
+  });
+  it('máy không đọc được: không ném lỗi', () => {
+    const sp = new Speech(null, () => null);
+    expect(() => sayLines(['Một.', 'Hai.'], sp)()).not.toThrow();
+  });
+});
