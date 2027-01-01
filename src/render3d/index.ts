@@ -28,6 +28,7 @@ declare global {
 }
 
 export function installRender3d(app: App, styleId: string): StyleModule {
+  app.noVision = true;
   const style = styleFor(styleId);
   const params = new URLSearchParams(location.search);
   const forcedLevel = params.get('r3dLevel');

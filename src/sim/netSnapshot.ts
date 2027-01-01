@@ -7,7 +7,7 @@
 // • Dữ liệu riêng của boss và cơ chế vùng (mỗi module một kiểu) đi qua `reflect`/`assign`: duyệt các trường dữ liệu của chính đối tượng
 //   (số, chuỗi, mảng/đối tượng JSON, Set) — module mới không cần viết mã mạng.
 // Số liệu được lượng tử: vị trí px nguyên, hướng 1/100, thời gian ms 2 chữ số.
-import { ALCH_BUFF_CAP, BUFF_IDS } from './buffs';
+import { ALCH_BUFF_CAP, BUFF_IDS, type AlchBuffSrc } from './buffs';
 import { Enemy, type EnemyState } from './enemy';
 import type { Vec } from './grid';
 import type { Hero, HeroState } from './hero';
@@ -227,7 +227,8 @@ function heroRec(h: Hero, time: number): Rec {
     // K-602 (TECH §8.2): hạn bóng Bóng Đánh Theo, CHỈ khi còn hạn; hết hạn gửi 0 một lần (xem build). Máy cũ bỏ qua khoá lạ.
     ...(h.shadowUntil > time ? { sdu: q2(h.shadowUntil) } : {}),
     // S97-18 (TECH §5): buff Dược Sĩ = [hạn sát thương, hạn tốc độ, hạn giáp, % tốc độ đã kẹp trần] (§11.6 A1); CHỈ khi còn hạn, hết hạn gửi [0,0,0,0] một lần (xem build). Máy cũ bỏ qua khoá lạ.
-    ...(abOf(h, time) ? { ab: abOf(h, time) } : {}),
+    // K-739: `abs` = từng nguồn [nguồn, loại, mức, hạn] để máy lên làm chủ phòng giữ đúng mức và ném lại không cộng đôi. Máy cũ bỏ qua.
+    ...(abOf(h, time) ? { ab: abOf(h, time), abs: absOf(h, time) } : {}),
   };
 }
 
@@ -242,6 +243,25 @@ function abOf(h: Hero, time: number): number[] | undefined {
     if (b.until > until[i]!) until[i] = b.until;
   }
   return until.some((u) => u > 0) ? [q2(until[0]!), q2(until[1]!), q2(until[2]!), Math.round(h.alchAmt('speed', time) * 100)] : undefined;
+}
+
+function absOf(h: Hero, time: number): string {
+  return JSON.stringify(h.alchBuff.filter((b) => b.until > time).map((b) => [b.src, AB_KINDS.indexOf(b.kind), b.amt, q2(b.until)]));
+}
+
+/** Đọc `abs` từ mạng; null = vắng / rác (chủ phòng cũ) → dùng `ab`. */
+function readAbs(v: unknown): AlchBuffSrc[] | null {
+  if (typeof v !== 'string') return null;
+  try {
+    const rows: unknown = JSON.parse(v);
+    if (!Array.isArray(rows)) return null;
+    return rows.slice(0, 24).flatMap((r) => {
+      const kind = Array.isArray(r) ? AB_KINDS[num(r[1], -1)] : undefined;
+      return kind ? [{ src: String((r as unknown[])[0]).slice(0, 60), kind, amt: Math.max(0, Math.min(ALCH_BUFF_CAP, num((r as unknown[])[2]))), until: num((r as unknown[])[3]) }] : [];
+    });
+  } catch {
+    return null;
+  }
 }
 
 /** `su` = mốc hết chậm thật (chủ phòng truyền `World.drowsyUntil`: gồm cả vùng ngủ gật). */
@@ -746,7 +766,17 @@ export class NetMirror {
     // Cơ chế
     for (const mech of w.mechs) {
       const r = ca.m[mech.id];
-      if (r) assign(mech.inst, r, MECH_SKIP);
+      if (!r) continue;
+      // K-260101-25: hàm của cơ chế (`goals`…) cầm đúng mảng lúc dựng màn → đổ nội dung vào mảng cũ, không thay mảng.
+      const inst = mech.inst as unknown as Record<string, unknown>;
+      const arrays = Object.entries(inst).filter((x): x is [string, unknown[]] => Array.isArray(x[1]));
+      assign(inst, r, MECH_SKIP);
+      for (const [key, held] of arrays) {
+        const now = inst[key];
+        if (now === held || !Array.isArray(now)) continue;
+        held.splice(0, held.length, ...now);
+        inst[key] = held;
+      }
     }
     // Đạn
     syncShots(w.projectiles, a.pr, bb.pr, k, (id, x, y, vx, vy, r, fx) => ({ id, ownerUid: -1, pos: { x, y }, prev: { x, y }, vel: { x: vx, y: vy }, radius: r, damage: 0, knockback: 0, rangeLeft: 0, ...(fx ? { fx: String(fx) } : {}) }) as Projectile);
@@ -833,6 +863,7 @@ function applyGrid(w: World, g: Map<number, number>) {
     const p = (w as unknown as { pillars: Set<number> }).pillars;
     for (const s of w.level.spawns) if (s.kind === 'pillar') (tiles[s.ty * w.grid.w + s.tx] === 1 ? p.add(s.ty * w.grid.w + s.tx) : p.delete(s.ty * w.grid.w + s.tx));
     w.vision.bakeStatic();
+    w.refreshFlow(true); // K-260101-25: cửa / cổng đổi mà bé đứng yên thì `netRefresh` không tự tính lại
   }
 }
 
@@ -876,6 +907,9 @@ export function promoteMirror(mirror: NetMirror, frame: NetFrame, seats: readonl
   w.time = frame.t;
   w.tick = frame.tick;
   for (const h of w.heroes) {
+    // K-739: phản chiếu chỉ giữ % tốc độ → lấy lại đủ nguồn + mức từ `abs` (chủ phòng cũ không gửi: giữ như cũ). Rỗng = đã hết hạn (`abs` cũ còn trong bản ghi).
+    const abs = h.alchBuff.length ? readAbs(frame.h[h.seat]?.['abs']) : null;
+    if (abs) h.alchBuff = abs;
     // Phản chiếu chỉ có "hình" của chiêu đang niệm → bỏ chiêu, đứng yên (ngã giữ nguyên để còn cứu).
     h.castSkill = null;
     if (h.state === 'cast' || h.state === 'attack' || h.state === 'hurt' || h.state === 'block') h.setState('idle', w.time);

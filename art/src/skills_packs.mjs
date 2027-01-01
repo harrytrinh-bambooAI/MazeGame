@@ -22,6 +22,7 @@ import { addTalentT4Icons } from './talent_t4_icons_k747.mjs';
 import { addSkillVfxLot2 } from './skill_vfx_lot2.mjs';
 import { addSkillVfxHammerScepter } from './skill_vfx_hammer_scepter.mjs';
 import { addSkillVfxAssassinAm } from './skill_vfx_assassin_am.mjs';
+import { addSkillVfxAssassinGio } from './skill_vfx_assassin_gio.mjs';
 
 const ICONS = 'icons_skills';
 const FX = 'fx_skills';
@@ -532,10 +533,11 @@ function iceRing2(i) {
   }
   // Tinh thể trồi lên mép (cao dần).
   if (i >= 3) {
-    const h = [0, 0, 0, 6, 12, 15, 14, 14][i];
+    const hi = [0, 0, 0, 6, 12, 15, 14, 14][i];
     for (let k = 0; k < 8; k++) {
       const a = rad(k * 45);
       const x = CX + Math.cos(a) * R, y = CY + Math.sin(a) * R;
+      const h = Math.min(hi, y - 2.5); // gai trên cùng thấp hơn để không bị khung cắt đỉnh (K-901)
       const p = [[x - 5, y + 3], [x - 1, y - h], [x + 2, y - h * 0.7], [x + 5, y + 3]];
       s.add(poly(p, ICE_L, { sw: 2 }), poly([p[1], p[2], p[3], [x, y + 3]], ICE, { sw: 0 }));
     }
@@ -890,6 +892,9 @@ addSkillVfxHammerScepter(CLIPS, GEN);
 
 // Hiệu ứng chiêu hệ Ám của Sát Thủ (K-251231-558, Heather): 5 clip kit_assassin_am_<mốc> (vệt trăng, khói chàm, bóng mũ trùm không tai), vẽ ở skill_vfx_assassin_am.mjs.
 addSkillVfxAssassinAm(CLIPS, GEN);
+
+// Hiệu ứng chiêu hệ Gió của Sát Thủ (K-251231-848, Heather): 5 clip kit_assassin_gio_<mốc> (vệt gió bạc hà + đoản đao), vẽ ở skill_vfx_assassin_gio.mjs.
+addSkillVfxAssassinGio(CLIPS, GEN);
 
 // ----------------------------------------------------------------------- ghi file
 cleanDir(`icons/${ICONS}`);

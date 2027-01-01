@@ -46,6 +46,11 @@ export class HeroBuffView {
     });
   }
 
+  /** Icon đang hiện trên đầu (cùng một hàng). */
+  shown() {
+    return this.icons.filter((i): i is Phaser.GameObjects.Image => !!i?.visible);
+  }
+
   destroy() {
     for (const o of [...this.icons, ...this.fx]) o?.destroy();
   }
@@ -73,5 +78,21 @@ export class EnemyMarks {
 
   destroy() {
     for (const m of this.marks) m?.destroy();
+  }
+}
+
+/** K-777 (PD-714): các bé đứng sát thì hàng của bé sau (theo ghế) dời lên trên hàng đã đặt, để không che nhau. Gọi sau update() của mọi bé. */
+export function stackBuffRows(views: readonly (HeroBuffView | null | undefined)[]) {
+  const placed: { left: number; right: number; y: number }[] = [];
+  for (const v of views) {
+    const icons = v?.shown();
+    if (!icons?.length) continue;
+    const left = Math.min(...icons.map((i) => i.x)) - ICON / 2;
+    const right = Math.max(...icons.map((i) => i.x)) + ICON / 2;
+    let y = icons[0]!.y;
+    let hit;
+    while ((hit = placed.find((p) => left < p.right && right > p.left && Math.abs(y - p.y) < ICON + 2))) y = hit.y - (ICON + 2);
+    for (const i of icons) i.setY(y);
+    placed.push({ left, right, y });
   }
 }

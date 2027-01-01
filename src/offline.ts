@@ -2,6 +2,7 @@
 // Bản dev không đăng ký (tránh cache đè HMR/e2e). Tắt bằng ?nosw.
 import type { AssetManifest } from '@/assets/types';
 import { RES } from '@/game/config';
+import { splashCastJson } from '@/ui/splashArt';
 import { setUpdate, shouldCheckOnVisible, updateActions } from '@/app/swUpdate';
 
 const READY_KEY = 'mca.offline.ready';
@@ -59,7 +60,12 @@ async function start(onReady?: () => void) {
     if (!sw) return;
     const m = (await (await fetch('assets/manifest.json')).json()) as AssetManifest;
     const r = String(RES) as '1' | '2';
-    const urls = ['assets/manifest.json', ...m.atlases.flatMap((a) => [`assets/${a.png[r]}`, `assets/${a.json[r]}`])];
+    // Màn chào: đúng cỡ máy này, đứng đầu danh sách để có sớm.
+    const splash = splashCastJson(r);
+    const cast = await fetch(splash)
+      .then((x) => x.json() as Promise<{ images: string[] }>)
+      .catch(() => null); // không đọc được thì vẫn lưu atlas
+    const urls = [...(cast ? [splash, ...cast.images.map((n) => `assets/splash/${n}`)] : []), 'assets/manifest.json', ...m.atlases.flatMap((a) => [`assets/${a.png[r]}`, `assets/${a.json[r]}`])];
     navigator.serviceWorker.addEventListener('message', (e: MessageEvent<{ type: string; failed: number }>) => {
       if (e.data?.type !== 'warmed' || e.data.failed > 0) return;
       const ver = `${RES}:${urls.length}:${document.querySelector('script[type=module]')?.getAttribute('src') ?? ''}`;

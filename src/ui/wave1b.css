@@ -60,10 +60,6 @@
 .bp-tick { position: absolute; right: 6px; top: 4px; font-size: 26px }
 .btn.bp-ok { min-width: 120px; min-height: 52px; font-size: 28px }
 
-.pause-extra { display: flex; gap: 10px; justify-content: center; align-items: center }
-.btn.pause-swap { min-width: 48px; min-height: 48px; padding: 0 10px; font-size: 22px }
-.btn.pause-lock { min-width: 48px; min-height: 48px; padding: 0 10px; font-size: 20px; opacity: .8 }
-.btn.pause-rest { min-height: 48px; font-size: 22px; animation: rn-yawn 2s ease-in-out infinite }
 
 .pc-panel { min-width: 0; width: min(640px, 100%); max-width: 640px; padding: 12px 16px; position: relative; box-sizing: border-box }
 .pc-gate { display: flex; align-items: center; gap: 18px; justify-content: space-around }
@@ -107,7 +103,7 @@
   .pc-chart { height: 150px }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ff.lit, .ff-slot.lit, .ff-slot.fly .ff, .ff-total.pulse, .bp-card.chosen, .vic-ask.tired, .btn.pause-rest, .rn-pet, .rn-mouth, .rn-z, .pc-ans.shake { animation: none !important }
+  .ff.lit, .ff-slot.lit, .ff-slot.fly .ff, .ff-total.pulse, .bp-card.chosen, .vic-ask.tired, .rn-pet, .rn-mouth, .rn-z, .pc-ans.shake { animation: none !important }
   .ff-slot.fly .ff { opacity: 0 }
   .rn-z { opacity: 1 }
 }
@@ -137,3 +133,6 @@
 .vic-stage .vic-prog { white-space: nowrap }
 /* K-245 UR-20: bỏ cụm "🏡 ?" nên cột phải chừa chỗ cho nút ✖ (không chồng lên "Về làng"). */
 .victory .vic-right { padding-top: 52px }
+/* S98-23: cao 72px, kéo lên vùng đệm phía trên (chừa chỗ nút ✕ bên phải); khung sprite có viền trong suốt nên cắt bớt. */
+.vic-cheer { display: flex; justify-content: center; align-items: flex-end; height: 72px; margin: -48px 44px 0 0; pointer-events: none }
+.vic-cheer > .asprite { flex: none; margin: 0 -12px -16px }

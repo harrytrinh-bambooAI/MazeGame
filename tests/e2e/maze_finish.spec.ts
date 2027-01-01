@@ -32,7 +32,7 @@ for (const vp of [{ width: 667, height: 375 }, { width: 932, height: 430 }]) {
     // Mở bằng M, chạm bất kỳ đóng.
     await page.keyboard.press('m');
     expect(await page.evaluate(() => window.__mca!.hud()!.mapOpen)).toBe(true);
-    await page.mouse.click(vp.width / 2, 12);
+    await page.mouse.click(2, 2); // US-098 AC 1-7: nền tối ngoài ba cột
     expect(await page.evaluate(() => window.__mca!.hud()!.mapOpen)).toBe(false);
     // Esc khi bản đồ đóng vẫn là Dừng.
     await page.keyboard.press('Escape');

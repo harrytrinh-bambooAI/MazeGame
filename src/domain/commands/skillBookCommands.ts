@@ -5,6 +5,7 @@ import { unlockedSet } from '../character/skills';
 import { kitProgressFlags, kitSkillsOf, kitUnlocked } from '../character/classKit';
 import {
   PAGE_KEY,
+  VARIANT_BOOKS,
   bookFits,
   formFlag,
   ownsVariant,
@@ -36,6 +37,19 @@ function ownedKitSkill(view: CharacterView, ctx: CommandContext, skillId: string
   const s = [...kitSkillsOf(ctx.content, c.classId), ...ctx.content.classKit.weaponSkills.filter((x) => x.classId === c.classId && !x.variantOf)].find((x) => x.id === skillId);
   return s && kitUnlocked(s, c.level) ? s : null;
 }
+
+/** PD-790: sách biến thể đang có → trang, ghi một giao dịch (chạy lại không còn sách nên không cộng thêm). */
+export const skillBooksToPages: CommandHandler<BaseCommand & { type: 'skill.booksToPages' }, { pages: number }> = (view, _cmd, ctx) => {
+  const cs = new ChangeSet(view, ctx);
+  let books = 0;
+  for (const k of VARIANT_BOOKS) {
+    const n = cs.stackQty(k);
+    if (n > 0 && cs.takeStack(k, n)) books += n;
+  }
+  const pages = books * ctx.content.progression.skillBooks.pagesPerBook;
+  cs.addStack(PAGE_KEY, pages);
+  return cs.ok('SKILL_BOOKS_TO_PAGES', { pages });
+};
 
 export interface SkillUpgradeCommand extends BaseCommand {
   type: 'skill.upgrade';

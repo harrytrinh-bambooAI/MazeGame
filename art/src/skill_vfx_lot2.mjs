@@ -238,7 +238,7 @@ function thunderRain(i) {
     if (i <= 2) {
       const u = Math.min(1, (i + 1 - k * 0.25) / 2.6);
       if (u <= 0) return;
-      const b = bolt(tx + 6, ty - 70 * u + 6, tx, ty, 5, 5, k + i);
+      const b = bolt(tx + 6, Math.max(5, ty - 70 * u + 6), tx, ty, 5, 5, k + i); // gốc tia không vượt mép trên (K-901)
       s.add(s.glow(tx, ty, 14, S2, 0.6), polyline(b, C.ink, 6), polyline(b, S1, 3), polyline(b, C.white, 1.2));
     } else {
       const m = i - 3, op = [1, 0.85, 0.55, 0.3][m], r = [10, 16, 22, 24][m] + k;
@@ -257,7 +257,7 @@ function heavenBolt(i) {
     const u = [0.45, 0.8, 1][i];
     s.add(circle(CX, CY, ZR, S3, { op: 0.16 }), circle(CX, CY, ZR, 'none', { sw: 3, stroke: S2, op: 0.8, dash: '6 5' }));
     s.add(s.glow(CX, CY, 22 * u, S1, 0.7));
-    const b = bolt(CX + 10, CY - 64 * u - 8, CX, CY, 7, 8, 5 + i);
+    const b = bolt(CX + 10, [27.2, 17, 13][i], CX, CY, 7, 8, 5 + i); // ngọn cột sét nằm trọn trong khung (K-901)
     s.add(polyline(b, C.ink, 14 * u + 4), polyline(b, S2, 9 * u), polyline(b, S0, 4 * u));
     const b2 = bolt(CX - 8, CY - 40 * u, CX - 26, CY - 6, 4, 4, 9);
     s.add(polyline(b2, C.ink, 5), polyline(b2, S1, 2.2));

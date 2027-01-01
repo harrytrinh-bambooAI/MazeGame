@@ -570,6 +570,11 @@ export class World {
     return { ...cfg, speed: this.partyN > 1 ? 1 : cfg.speed, ...(this.partyN > 1 ? { hp: cfg.hp * (content.combat.liveRules.partyCreepMul[this.partyN - 2] ?? 1), minHits: cfg.minHits * (content.combat.liveRules.partyCreepMul[this.partyN - 2] ?? 1) } : {}), heroHit: Math.max(...this.heroes.map((h) => Math.round(h.atk * h.basicMul))), heroHp: this.heroes[0]!.maxHp, heroDef: this.heroes[0]!.def, heavyIds: content.combat.liveRules.heavyEnemies, heavyMul: content.combat.liveRules.heavyMul, eliteVsCreep: content.combat.liveRules.eliteVsCreep, teleMs: content.combat.liveRules.telegraphMs };
   }
 
+  /** K-739: chủ phòng mới (World dựng từ phản chiếu chỉ có phần cơ bản) tính lại sàn quái sau khi đã gán đủ kit + chỉ số cho anh hùng. */
+  rebuildCreep() {
+    if (this.creepBase) this.creep = this.buildCreep(this.creepBase);
+  }
+
   /**
    * Chỗ xuất phát của chỗ i ≥ 1: lệch nhẹ khỏi điểm sinh, ô trống đầu tiên (xác định); không có thì đứng chồng lên chỗ 0.
    * Làng chung cờ `party6` (K-367): chỗ 3..5 sang ô kề trống đầu tiên chưa có chỗ nào đứng; chỗ 0..2 giữ nguyên (giống từng bit).
@@ -835,6 +840,8 @@ export class World {
   /** World phản chiếu (client): sau khi ghi trạng thái từ ảnh, dựng lại tập mục tiêu + tầm nhìn (hợp các bé) rồi bỏ sự kiện nội bộ. */
   netRefresh() {
     this.computePool();
+    this.refreshFlow(); // K-260101-25: khách không chạy `step` → đường đi (`nextGoal`: bản đồ to, gợi ý) phải tính lại ở đây; không bé nào sang ô khác thì bỏ qua
+    for (const m of this.mechs) m.inst.netRefresh?.(this);
     this.updateVision();
     this.events.length = 0;
   }
@@ -1013,7 +1020,7 @@ export class World {
     // Lệnh Giúp (cạnh lên) — chỉ có nghĩa trong đội.
     if (input.help && this.partyN > 1) this.applyHelp(h, input.help.target, input.help.healPct);
     // Đang giữ nút cứu cạnh một bạn ngã → không đánh/dùng kỹ năng trong lúc đó (vẫn đi được).
-    const reviving = input.revive && this.partyN > 1 ? this.channelRevive(h) : false;
+    const reviving = (input.revive || input.reviveWait) && this.partyN > 1 ? this.channelRevive(h, !input.revive) : false;
     if (input.attack && !reviving) h.attackBufferedAt = now;
     const sw = this.swing(h);
 
@@ -1126,8 +1133,8 @@ export class World {
     if (now < (h.cooldownUntil[key] ?? 0)) return this.emit({ type: 'skillFail', key, reason: 'cooldown', seat: h.seat });
     const cost = h.skillCost(skill);
     if (h.mana < cost) return this.emit({ type: 'skillFail', key, reason: 'mana', seat: h.seat });
-    // AC-096-4-3 (K-585, H2): Nhát Sau Lưng không có quái trong tầm thì bỏ lần bấm: không lướt, không trừ mana, không hồi chiêu.
-    if (Number(skill.params['behind'] ?? 0) > 0 && !behindPlan(this, h, Number(skill.params['tiles'] ?? 3) * TILE)) return;
+    // AC-096-4-3 (K-585, H2): Nhát Sau Lưng không có quái / boss trong tầm thì bỏ lần bấm: không lướt, không trừ mana, không hồi chiêu; báo cho bé (AC-096-4-9, PD-799).
+    if (Number(skill.params['behind'] ?? 0) > 0 && !behindPlan(this, h, Number(skill.params['tiles'] ?? 3) * TILE)) return this.emit({ type: 'skillFail', key, reason: 'no_target', seat: h.seat });
     if (this.castRefund) h.castUndo = { key, mana: cost, cd: h.cooldownUntil[key] ?? 0 };
     h.mana -= cost;
     h.cooldownUntil[key] = now + h.skillCooldown(skill);
@@ -2421,9 +2428,16 @@ export class World {
   }
 
   /** `h` giữ nút cứu: ghi nhận cho bạn ngã gần nhất (tiến độ cộng ở `updateDowned`). Trả true nếu đang cứu ai đó. */
-  private channelRevive(h: Hero): boolean {
+  private channelRevive(h: Hero, wait: boolean): boolean {
     const t = this.reviveTargetFor(h);
     if (!t) return false;
+    // `wait`: chỉ giữ chỗ cho đúng người đang đỡ dở; có bạn khác đỡ thật ở bước này thì tiến độ của bạn đó vẫn chạy.
+    if (wait) {
+      if (t.reviveBy !== h.seat || t.reviveMs === 0) return false;
+      if (t.reviveSeenTick !== this.tick) t.reviveSeenTick = t.reviveWaitTick = this.tick;
+      return true;
+    }
+    t.reviveWaitTick = -1;
     t.reviveBy = h.seat;
     t.reviveSeenTick = this.tick;
     return true;
@@ -2479,7 +2493,9 @@ export class World {
     for (const h of this.heroes) {
       if (h.state !== 'down' || h.removed) continue;
       const rescuer = h.reviveSeenTick === this.tick && h.reviveBy >= 0 ? this.heroes[h.reviveBy] : undefined;
-      if (rescuer && this.isUp(rescuer)) {
+      if (rescuer && this.isUp(rescuer) && h.reviveWaitTick === this.tick) {
+        // gói phím của người đỡ đang trễ: đứng tiến độ
+      } else if (rescuer && this.isUp(rescuer)) {
         if (h.reviveMs === 0) this.emit({ type: 'reviveStart', seat: h.seat, by: rescuer.seat });
         h.reviveMs += dt;
         if (h.reviveMs >= this.scale.reviveChannelMs) {
@@ -3257,28 +3273,29 @@ export class World {
     return 'Tìm lối thoát (cổng xanh lá)';
   }
 
-  /** Mục tiêu kế tiếp gần nhất theo đường đi (cho gợi ý mức 2–3): vật nhiệm vụ → chìa → cửa → lối thoát. */
-  nextGoal(): { x: number; y: number; label: string } | null {
-    const cands: { tx: number; ty: number; label: string }[] = [];
+  /** Mục tiêu kế tiếp gần nhất theo đường đi (cho gợi ý mức 2–3): vật nhiệm vụ → chìa → cửa → lối thoát.
+   *  `step` = mã bước của đích (id bước nhiệm vụ, hoặc `key` · `door` · `exit` · `mech`), cho màn bản đồ to (S98-02). */
+  nextGoal(): { x: number; y: number; label: string; step: string } | null {
+    const cands: { tx: number; ty: number; label: string; step: string }[] = [];
     for (const q of this.quests) {
       if (isComplete(q) || this.stageLocked(q)) continue;
       for (const sp of questLogic(q.templateId).pending(q, this.level.spawns, this.questDone)) {
         const e = this.enemies.find((x) => x.spawnId === sp.id);
         if (e && !e.alive) continue;
-        cands.push(e ? { tx: Grid.tileOf(e.pos.x), ty: Grid.tileOf(e.pos.y), label: q.name } : { tx: sp.tx, ty: sp.ty, label: q.name });
+        cands.push(e ? { tx: Grid.tileOf(e.pos.x), ty: Grid.tileOf(e.pos.y), label: q.name, step: q.id } : { tx: sp.tx, ty: sp.ty, label: q.name, step: q.id });
       }
     }
-    for (const k of this.keysOnGround) cands.push({ tx: k.tx, ty: k.ty, label: 'Chìa khóa' });
-    for (const g of this.mechGoals()) cands.push(g);
-    if (this.partyKeys > 0) for (const d of this.doors) if (this.grid.get(d.tx, d.ty) === Tile.Door) cands.push({ tx: d.tx, ty: d.ty, label: 'Cửa khóa' });
+    for (const k of this.keysOnGround) cands.push({ tx: k.tx, ty: k.ty, label: 'Chìa khóa', step: 'key' });
+    for (const g of this.mechGoals()) cands.push({ ...g, step: 'mech' });
+    if (this.partyKeys > 0) for (const d of this.doors) if (this.grid.get(d.tx, d.ty) === Tile.Door) cands.push({ tx: d.tx, ty: d.ty, label: 'Cửa khóa', step: 'door' });
     const reach = (c: { tx: number; ty: number }) =>
       Math.min(...[[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => this.flow.distanceAt(c.tx + dx!, c.ty + dy!)));
-    let best: { tx: number; ty: number; label: string } | undefined = cands
+    let best: (typeof cands)[number] | undefined = cands
       .map((c) => ({ c, d: reach(c) }))
       .filter((x) => Number.isFinite(x.d))
       .sort((a, b) => a.d - b.d)[0]?.c;
-    if (!best && !this.boss?.alive) best = this.exits[0] ? { tx: this.exits[0].tx, ty: this.exits[0].ty, label: 'Lối thoát' } : undefined;
-    return best ? { x: best.tx * TILE + TILE / 2, y: best.ty * TILE + TILE / 2, label: best.label } : null;
+    if (!best && !this.boss?.alive) best = this.exits[0] ? { tx: this.exits[0].tx, ty: this.exits[0].ty, label: 'Lối thoát', step: 'exit' } : undefined;
+    return best ? { x: best.tx * TILE + TILE / 2, y: best.ty * TILE + TILE / 2, label: best.label, step: best.step } : null;
   }
 
   get aliveEnemies() {

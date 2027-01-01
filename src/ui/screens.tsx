@@ -9,7 +9,7 @@ import { CoopIcon, Icon, itemIconFrame } from './icons';
 import type { ItemRecord } from '@/domain/records';
 import { isShortRun } from '@/domain/race';
 import { charPanel } from '@/app/charPanelApi';
-import { kitFormIds, kitWeaponOf } from '@/domain/character/classKit';
+import { CLASS_KIT_LIVE, kitFormIds, kitWeaponOf } from '@/domain/character/classKit';
 import { SettingsScreen } from './settings';
 import './uiShared.css';
 import './registerLobby.css';
@@ -23,6 +23,7 @@ import { StationScreen } from './station';
 import { IdLogin, IdReveal } from './accountId';
 import { idFlowOn } from '@/app/accountId';
 import { TUTORIALS } from '@/app/tutorials';
+import { TRY_AGAIN_TEXT } from '@/core/kidText';
 import { CoachOverlay, CoachTools } from './coach';
 import { SpeakButton, useAutoRead } from './readAloud';
 import { ART_IDS, TutorialArt } from './tutorialArt';
@@ -31,7 +32,6 @@ import { hintText } from '@/domain/input/controlHint';
 import { useControlMode, useKeyboardNav, usePhoneLand, useStore } from './hooks';
 import { Journeys } from './journeys';
 import { AtlasSprite } from './atlasSprite';
-import { mapBadge, playingRegion } from './mapBadge';
 import { PACK_REVEAL_VARIANT, revealSteps } from '@/domain/character/packReveal';
 
 // K-600: nameColor = màu CHỮ tên nghề (cùng tông, sáng hơn) để đạt tương phản ≥ 4,5 trên nền thẻ/sảnh; màu nhận diện (classes.json color) giữ nguyên.
@@ -51,6 +51,8 @@ import { EndingOverlay } from './ending';
 import { ParentCorner } from './parentCorner';
 import { RestNudge } from './restNudge';
 import { QuestBoard } from './questBoard';
+import { MapFullHost, MapScreen } from './mapFull';
+import { mapTier } from '@/domain/mapLayout';
 import { TierUnlocked } from './tierUnlocked';
 import './talentTab.css';
 import { CharPanel } from './charPanel';
@@ -86,6 +88,7 @@ export function Root({ app }: { app: App }) {
       <RaceLayer app={app} />
       <RestNudge app={app} />
       <QuestBoard />
+      {screen === 'playing' && <MapFullHost app={app} />}
       <TierUnlocked app={app} />
       <CharPanel app={app} />
       <PartyPing app={app} />
@@ -180,7 +183,8 @@ function JourneysOverlay({ app }: { app: App }) {
 }
 
 /** US-UI-07: thẻ luật có tranh (cùng tranh với thẻ hướng dẫn) — mở lại thẻ lớn để xem/nghe. */
-const HELP_PICS = ART_IDS.filter((id) => !!TUTORIALS[id]);
+// PD-790: cờ classKit không còn sách biến thể nên thư viện thẻ luật không giới thiệu nó.
+const HELP_PICS = ART_IDS.filter((id) => !!TUTORIALS[id] && !(CLASS_KIT_LIVE && id === 'variantBook'));
 
 function HelpGallery({ app }: { app: App }) {
   const open = useStore(app.store, (s) => s.tutorial);
@@ -541,7 +545,8 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
       if (idFlowOn()) return onCreated?.(c); // Title hiện ID (CreateCharacter bị gỡ khi danh sách có người đầu tiên)
       await app.play(c.id);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      console.error(e);
+      setError(app.nameProblem(name) ?? TRY_AGAIN_TEXT);
       setBusy(false);
     }
   };
@@ -699,15 +704,12 @@ function Help() {
 
 function Pause({ app }: { app: App }) {
   const resume = useCallback(() => app.resume(), [app]);
-  const parentOpen = useStore(app.store, (s) => s.parentOpen);
   const rest = useStore(app.store, (s) => s.restNudge);
   const levelId = useStore(app.store, (s) => s.levelId) ?? '';
-  const ref = useKeyboardNav(parentOpen ? undefined : resume);
   // Chơi cùng mọi lúc (DES-BAG-01 §3.2): ẩn khi đã ở ván chơi chung / đua / chạy nhanh; mờ khi đánh boss (boss không lưu giữa trận).
   const canParty = !app.party && !isShortRun(levelId);
   const inBoss = levelId.startsWith('boss:');
   const storyRun = /\|s=/.test(levelId); // HOTFIX 0.7.7: "Chơi tiếp" chỉ cho màn cốt truyện; mê cung tự do ghi "Tiếp tục"
-  const curRegion = playingRegion(app.content, levelId);
   const ch = app.character ? app.service.view(app.character.id) : undefined;
   const hasForm = !!ch && kitFormIds(app.content, ch.character.classId, ch.character.level, ch.character.flags, kitWeaponOf(app.content, ch.character, ch.items)).length > 0;
   const inVillage = levelId === 'village';
@@ -719,57 +721,52 @@ function Pause({ app }: { app: App }) {
       app.emitCharacter();
     }, true);
   };
-  return (
-    <div class="overlay center dim" ref={ref}>
-      <div class="panel pause-panel">
-        <CloseX onClose={resume} label={storyRun ? 'Chơi tiếp' : 'Tiếp tục'} />
-        <div class="eyebrow">Tạm dừng · {app.character?.name}{curRegion ? <span data-testid="pause-map"> · {mapBadge(curRegion)}</span> : null}</div>
-        <h2>Nghỉ một chút nhé!</h2>
-        <p class="muted">Đồng hồ trong mê cung đã dừng. Vàng và đồ bạn nhận đều đã được lưu.</p>
-        <div class={`pause-main${canParty ? ' two' : ''}`}>
-        <button class="btn primary" data-nav data-testid="resume" onClick={resume}>
-          {storyRun ? 'Chơi tiếp' : 'Tiếp tục'}
+  const tier = mapTier(window.innerWidth, window.innerHeight).id;
+  const ic = { sm: 32, mid: 24, pad: 30, pc: 38 }[tier];
+  const resumeText = storyRun ? 'Chơi tiếp' : 'Tiếp tục';
+  // US-098 AC-098M-9A (H-55): Dừng mở thẳng màn bản đồ, mọi nút của bảng cũ nằm một hàng trên cùng.
+  const bar = (
+    <div class="mf-bar" role="group" aria-label="Tạm dừng" data-testid="pause-bar" style={{ '--ic': `${ic}px`, '--icz': ic / 24 }}>
+      <button class="mf-b mf-resume" data-nav data-autofocus data-testid="resume" onClick={resume}>
+        <span aria-hidden="true">▶</span> {resumeText}
+      </button>
+      {canParty && (
+        <button class="mf-b mf-coop" data-nav data-testid="pause-party" aria-label="Chơi cùng bạn" disabled={inBoss} onClick={() => void app.openPartyFromMaze()}>
+          <CoopIcon size={ic} />
+          <span class="lb">Chơi cùng</span>
         </button>
-        {canParty && (
-          <button class="btn coop-btn" data-nav data-testid="pause-party" aria-label="Chơi cùng bạn" disabled={inBoss} onClick={() => void app.openPartyFromMaze()}>
-            <CoopIcon size={40} /> <span>Chơi cùng</span>
-          </button>
-        )}
-        </div>
-        <div class="btn-grid">
-        <button class="btn ghost" data-nav onClick={() => app.openSettings()}>
-          <Icon atlas="icons_ui" frame="settings" size={24} /> Cài đặt
+      )}
+      <button class="mf-b" data-nav aria-label="Cài đặt" onClick={() => app.openSettings()}>
+        <Icon atlas="icons_ui" frame="settings" size={ic} />
+        <span class="lb">Cài đặt</span>
+      </button>
+      <button class="mf-b" data-nav data-testid="switch-player" aria-label="Đổi người chơi" onClick={() => void app.switchPlayer()}>
+        <Icon atlas="icons_ui" frame="switch_player" size={ic} />
+        <span class="lb">Đổi người</span>
+      </button>
+      <CoachTools app={app} ic={ic} />
+      <ReloadButton app={app} testId="reload-pause" class="mf-b" />
+      {levelId !== 'village' && (
+        <button class={`mf-b${rest ? ' pause-rest' : ''}`} data-nav data-testid={rest ? 'pause-rest-village' : 'pause-home'} aria-label="Về căn cứ" onClick={() => void app.restGoVillage()}>
+          {rest ? <span class="em" aria-hidden="true">😴 🏡</span> : <Icon atlas="icons_ui" frame="base" size={ic} />}
+          <span class="lb">Về làng</span>
         </button>
-        <button class="btn ghost" data-nav data-testid="switch-player" onClick={() => void app.switchPlayer()}>
-          Đổi người chơi
+      )}
+      {hasForm && (
+        <button class="mf-b pause-swap" data-nav data-testid="pause-swap" aria-label={inVillage ? 'Đổi dạng chiêu' : 'Về làng để đổi dạng chiêu'} disabled={!inVillage} onClick={swapForm}>
+          <span class="em" aria-hidden="true">📖</span>
+          <span class="lb">Đổi chiêu</span>
+          {!inVillage && <small class="lb" data-testid="pause-swap-note">về làng để đổi</small>}
         </button>
-        <InstallButton />
-        </div>
-        <div class="pause-extra">
-          <ReloadButton app={app} testId="reload-pause" />
-          {hasForm && (
-            <>
-              <button class="btn ghost pause-swap" data-nav data-testid="pause-swap" aria-label={inVillage ? 'Đổi dạng chiêu' : 'Về làng để đổi dạng chiêu'} disabled={!inVillage} onClick={swapForm}>
-                📖
-              </button>
-              {!inVillage && <small class="muted" data-testid="pause-swap-note">về làng để đổi</small>}
-            </>
-          )}
-          {levelId !== 'village' && (
-            <button class={`btn ${rest ? 'primary pause-rest' : 'ghost'}`} data-nav data-testid={rest ? 'pause-rest-village' : 'pause-home'} aria-label="Về căn cứ" onClick={() => void app.restGoVillage()}>
-              {rest ? '😴 🏡' : '🏠'}
-            </button>
-          )}
-          <button class="btn ghost pause-lock" data-nav data-testid="parent-lock" aria-label="Góc phụ huynh" onClick={() => app.openParent()}>
-            <Icon atlas="icons_ui" frame="lock" size={24} />
-          </button>
-        </div>
-        <CoachTools app={app} />
-        <Help />
-        <small class="muted app-version" data-testid="pause-version">Phiên bản {APP_VERSION}</small>
-      </div>
+      )}
+      <InstallButton />
+      <button class="mf-b pause-lock" data-nav data-testid="parent-lock" aria-label="Góc phụ huynh" onClick={() => app.openParent()}>
+        <Icon atlas="icons_ui" frame="lock" size={ic} />
+        <span class="lb">Bố mẹ</span>
+      </button>
     </div>
   );
+  return <MapScreen app={app} onClose={resume} autoClose={false} bar={bar} />;
 }
 
 function TutorialCard({ app }: { app: App }) {

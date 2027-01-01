@@ -8,7 +8,8 @@ import { newRequestId } from '@/core/ids';
 import { nameProblem, type NewCharacterInput } from '@/domain/character/character';
 import { LocalPinVault, type PinVault } from './accountPin';
 import { LocalAccountStore, idFlowOn, type AccountStore } from './accountId';
-import { HttpAccountApi, SyncedAccountStore, resolveAccountBase } from './accountServer';
+import { HttpAccountApi, SyncedAccountStore, resolveAccountBase, serviceBridge } from './accountServer';
+import { updateActions } from './swUpdate';
 import { accountSummary, type AccountSummary } from '@/domain/character/account';
 import { CLASS_KIT_LIVE } from '@/domain/character/classKit';
 import type { RewardResult, RewardSource } from '@/domain/commands/rewardCommands';
@@ -31,6 +32,7 @@ import { loadSettings, saveSettings, type Settings } from './settings';
 import { createStore, type Store } from './store';
 import { deviceInfo, createLogRuntime, LOG_APP_ID, type LogRuntime } from './sessionLogger';
 import { errorLog } from './errors';
+import { SAVE_ERROR_TEXT } from '@/core/kidText';
 import { APP_VERSION } from './version';
 import { Telemetry } from './telemetry';
 import { TUTORIALS } from './tutorials';
@@ -100,6 +102,8 @@ export interface AppState {
   charId: string | null;
   levelId: string | null;
   toasts: Toast[];
+  /** Đang chơi mà không được lưu xuống máy (K-838): hiện nút 🔄 đứng suốt. */
+  unsaved: boolean;
   summary: RunSummary | null;
   error: string | null;
   /** Tăng sau mỗi lệnh thành công — UI đọc lại view của nhân vật. */
@@ -200,16 +204,17 @@ export class App {
     const base = idFlowOn() ? resolveAccountBase({ account: import.meta.env.VITE_ACCOUNT_BASE, relay: import.meta.env.VITE_RELAY_URL }, location) : null; // không có relay (hoặc e2e cũ): chỉ bản cục bộ
     if (!base) return local;
     return new SyncedAccountStore(local, new HttpAccountApi(base), {
-      exportSave: async (charId) => {
-        const save = JSON.parse(await this.service.exportCharacter(charId)) as object;
-        const c = (await this.service.listCharacters()).find((x) => x.id === charId);
-        return { save, updatedAt: c?.updatedAt ?? Date.now() };
-      },
-      importSave: async (save) => {
-        return (await this.service.importCharacter(JSON.stringify(save))).id;
-      },
+      ...serviceBridge(() => this.service),
       refresh: () => this.refreshCharacters(),
-    }, { get: (k) => localStorage.getItem(k), set: (k, v) => localStorage.setItem(k, v) }, (charId) => this.onKicked(charId));
+    }, { get: (k) => localStorage.getItem(k), set: (k, v) => localStorage.setItem(k, v) }, (charId) => this.onKicked(charId), () => this.onNewer());
+  }
+  private newerAt = 0;
+  /** Bản lưu (trên máy chủ hoặc trên máy) của bản game mới hơn (PD-761, 774, 775): icon 🔄 và hỏi bản mới bằng đường cập nhật sẵn có; gộp các lần gọi dồn. */
+  private onNewer() {
+    if (Date.now() - this.newerAt < 10_000) return;
+    this.newerAt = Date.now();
+    this.toast('🔄', 'warn');
+    void updateActions.check();
   }
   /** Máy khác vừa đăng nhập cùng ID (một phiên mỗi ID): báo bằng icon; đang ở menu làng của nhân vật đó thì về màn chọn người chơi, nhập lại ID mới vào được. */
   private onKicked(charId: string) {
@@ -274,6 +279,7 @@ export class App {
       charId: null,
       levelId: null,
       toasts: [],
+      unsaved: false,
       setWarn: null,
       packReveal: null,
       summary: null,
@@ -332,7 +338,12 @@ export class App {
         this.logs.log.event('dom', { ev: type, ...trimData(rest) });
       }
       if (e.type === 'save.restored') this.toast('Dữ liệu lỗi đã được khôi phục từ bản sao lưu.', 'warn');
-      if (e.type === 'save.error') this.store.set({ error: e.message });
+      if (e.type === 'save.error') {
+        console.error('Lỗi bản lưu', e.message);
+        errorLog.add(e.message);
+        this.store.set({ error: SAVE_ERROR_TEXT });
+      }
+      if (e.type === 'save.newer') (this.store.set({ unsaved: true }), this.onNewer());
       if (e.type === 'domain' && e.event.type === 'character.levelUp') {
         const to = Number(e.event['to']);
         this.toast(`Lên cấp ${to}!`, 'level');
@@ -531,6 +542,7 @@ export class App {
   }
   /** Chọn người chơi ở sảnh: kéo bản mới hơn của đúng ID đó về trước khi mở (tối đa 3 giây, offline bỏ qua). */
   private async pullFor(charId: string) {
+    if (this.service.newerData) return this.onNewer(); // chọn nhân vật: nhắc 🔄 lại
     if (this.store.get().screen !== 'title' || !(this.accounts instanceof SyncedAccountStore)) return;
     await Promise.race([this.accounts.sync(charId, this.canApplySync), new Promise((ok) => setTimeout(ok, 3000))]);
   }
@@ -567,7 +579,9 @@ export class App {
 
   /** Xóa người chơi và toàn bộ tiến độ (sao lưu trước khi xóa để còn đường lui). */
   async deleteAccount(charId: string) {
-    await this.service.backupNow().catch(() => {});
+    await this.service.backupNow().catch(() => {}); // cũng là lần kiểm: tab khác vừa nâng dữ liệu thì kho đóng băng ở đây
+    // Dữ liệu trên máy mới hơn app: xoá không lưu được, mà ID / PIN thì mất thật → không làm.
+    if (this.service.newerData) return this.onNewer();
     await this.service.deleteCharacter(charId);
     await this.pins.clear(charId);
     await this.accounts.clear(charId);
@@ -1039,8 +1053,11 @@ export class App {
   /** Vật phẩm dùng được ngay trong balo khi đang ở mê cung (hiệu ứng mê cung: đèn lồng). Bình máu dùng nút 🧪 riêng. */
   canUseInMaze(consumableId: string): boolean {
     const type = (this.content.consumables.get(consumableId)?.effect as { type?: string } | undefined)?.type;
-    return type === 'vision' || type === 'speed' || type === 'shield';
+    return (type === 'vision' && !this.noVision) || type === 'speed' || type === 'shield';
   }
+
+  /** PD-711: bản 3D không vẽ tác dụng đèn lồng (installRender3d bật cờ) → không hiện «Dùng», không trừ món. */
+  noVision?: boolean;
 
   /** K-796: món đang dùng dở (chờ chủ phòng / chờ lệnh trừ) — bấm lại cùng món thì bỏ qua, không mất 2 món. */
   private busyItems?: Set<string>;
@@ -1052,6 +1069,7 @@ export class App {
     busy.add(consumableId);
     try {
       const type = (this.content.consumables.get(consumableId)?.effect as { type?: string } | undefined)?.type;
+      if (type === 'vision' && this.noVision) return false;
       if (type === 'speed' || type === 'shield') {
         const ok = await this.useProbe?.(type);
         if (!ok) {
@@ -1288,9 +1306,14 @@ export class App {
     this.openDialogue({ title: `${q.episode} · ${q.title}`, lines: [...d.intro, ...d.outro] });
   }
 
+  /** PD-790: cờ classKit bật → lựa chọn sách của rương hiện đúng thứ sẽ nhận (trang sách). Giá trị gửi đi vẫn là `book:…`. */
+  private shownChestOption(opt: string): string {
+    return CLASS_KIT_LIVE && opt.startsWith('book:') ? `pages:${this.content.progression.skillBooks.pagesPerBook}` : opt;
+  }
+
   /** Nhãn lựa chọn rương "chọn 1". */
   chestOptionLabel(opt: string): string {
-    const [kind, arg] = opt.split(':') as [string, string | undefined];
+    const [kind, arg] = this.shownChestOption(opt).split(':') as [string, string | undefined];
     const slot = (id: string) => this.content.slots.find((x) => x.id === id)?.name ?? id;
     if (kind === 'pages') return `${arg} trang sách kỹ năng`;
     if (kind === 'book') return ({ 'book:variant': 'Sách biến thể (gói đang dùng)', 'book:variant_1': 'Sách biến thể gói I', 'book:variant_2': 'Sách biến thể gói II' } as Record<string, string>)[opt] ?? opt;
@@ -1305,7 +1328,7 @@ export class App {
 
   /** Hình cho lựa chọn rương "chọn 1" (nút icon trước, như bảng chọn thưởng boss). */
   chestOptionArt(opt: string): Pick<DialogueChoice, 'icon' | 'glyph' | 'badge'> {
-    const [kind, arg] = opt.split(':') as [string, string | undefined];
+    const [kind, arg] = this.shownChestOption(opt).split(':') as [string, string | undefined];
     const slotIcon = (id: string) => (id === 'weapon' ? ((this.character && this.content.classes.get(this.character.classId)?.starterWeapon) ?? 'sword') : id);
     if (kind === 'pages') return { icon: 'book_page', badge: `×${arg}` };
     if (kind === 'book') return { icon: 'skill_book', ...(arg === 'variant_1' ? { badge: 'I' } : arg === 'variant_2' ? { badge: 'II' } : {}) };
@@ -1546,6 +1569,11 @@ export class App {
     // Ván chung (sảnh LAN đang dựng id): bước chuỗi vào ván nhưng thưởng do từng máy tự suy ở playParty, không ghi theo máy host.
     if (partyChar === undefined && !this.party) this.trackChain(id, chain);
     return id;
+  }
+
+  /** Bước chuỗi Lời Nhắn của ván `levelId` (chỉ đọc) — màn bản đồ to đặt tên nhóm "Thư tới <vùng>" (AC-098M-3-10). */
+  chainRun(levelId: string): ChainRef | undefined {
+    return this.chainRuns.get(levelId);
   }
 
   /** Nhớ bước chuỗi của ván (id màn) nếu nhiệm vụ đầu đúng là bước đó (Trung bình). */

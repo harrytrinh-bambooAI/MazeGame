@@ -27,6 +27,65 @@ registerMechanism({
     let cacheToggle = -2;
     let everSeen: Uint8Array | null = null;
     let bestDisk: (typeof disks)[number] | null = null;
+    /** Đổi pha có giúp đi tiếp không (cho `goals`). Không đổi màn. */
+    const analyse = (w: World) => {
+      // Có lối tới đích (lối thoát) không? Chỉ để bot/gợi ý biết lúc nào cần đổi pha.
+      // Phân tích lối đi (gợi ý/bot) tính từ bé dẫn đầu = bé đầu tiên trong `targetPool` (một mình: anh hùng duy nhất).
+      const lead = w.targetPool[0]!;
+      const seen = reach(w, { tx: Grid.tileOf(lead.pos.x), ty: Grid.tileOf(lead.pos.y) }, null, doors);
+      everSeen ??= new Uint8Array(seen.length);
+      for (let i = 0; i < seen.length; i++) if (seen[i]) everSeen[i] = 1;
+      const at = (t: { tx: number; ty: number }) => seen[t.ty * w.grid.w + t.tx] === 1;
+      // Việc cần làm trong màn (chìa, cửa khóa khi có chìa, rương, vật nhiệm vụ, quái canh nhiệm vụ) + lối thoát.
+      const todo: { tx: number; ty: number }[] = [
+        ...w.keysOnGround,
+        ...(w.partyKeys > 0 ? w.doors.filter((d) => w.grid.get(d.tx, d.ty) === Tile.Door) : []),
+        ...w.chests.filter((c) => !c.opened && !c.hidden).map((c) => c.spawn),
+        ...w.level.spawns.filter(
+          (s) =>
+            s.questId &&
+            s.kind !== 'enemy' &&
+            s.kind !== 'cart' && // chỗ xe xuất phát không phải việc cần làm
+            s.kind !== 'stop' && // điểm dừng là việc của xe (xe phải tới được — xem `cart` bên dưới)
+            !w.questDone.has(s.id) &&
+            !w.stageLockedFor(s) &&
+            !w.chests.some((c) => c.spawn === s && (c.hidden || c.opened)), // rương kho báu còn ẩn chưa làm được
+        ),
+        ...w.enemies
+          .filter((e) => e.alive && e.questId && !w.stageLockedFor({ questId: e.questId } as Spawn))
+          .map((e) => ({ tx: Grid.tileOf(e.pos.x), ty: Grid.tileOf(e.pos.y) })),
+      ];
+      // Xe hộ tống đang chờ: chỉ là đích cần có đường tới (không phải "việc làm ngay").
+      const cart =
+        w.cart && w.quests.some((q) => q.templateId === 'st_escort' && q.progress < q.target && !w.stageLocked(q))
+          ? [{ tx: Grid.tileOf(w.cart.pos.x), ty: Grid.tileOf(w.cart.pos.y) }]
+          : [];
+      const targets = [...todo, ...cart, ...w.exits];
+      // Còn việc làm được ngay → chưa cần đổi pha (đi làm trước, rồi mới tính chuyện đổi pha).
+      const workNow = todo.some(at);
+      blocked = !workNow && targets.some((t) => !at(t));
+      // Chưa có đĩa nào giúp được (vd. lúc tính bé còn ở góc kín sau cửa ánh sáng) → tính lại mỗi lần kiểm, không giữ kết quả rỗng.
+      if (blocked && (cacheToggle !== lastToggle || !bestDisk || !at(bestDisk))) {
+        cacheToggle = lastToggle;
+        const next: SunMoon = inst.phase === 'sun' ? 'moon' : 'sun';
+        bestDisk = null;
+        let best = 0;
+        for (const d of disks) {
+          if (!at(d)) continue;
+          const r = reach(w, d, next, doors);
+          // Điểm: đích mới tới được (nặng) + số ô CHƯA TỪNG tới (để đi tiếp qua chuỗi cửa nhiều bước, không quay đi quay lại).
+          let score = targets.filter((t) => !at(t) && r[t.ty * w.grid.w + t.tx] === 1).length * 1e6;
+          for (let i = 0; i < r.length; i++) if (r[i] && !everSeen[i]) score++;
+          if (score > best) {
+            best = score;
+            bestDisk = d;
+          }
+        }
+      } else if (!blocked) bestDisk = null;
+    };
+    // Chỉ máy khách dùng (xem `netRefresh`).
+    let seenPhase: SunMoon = 'sun';
+    let seenSlot = -1;
     const inst: SunMoonInstance = {
       phase: 'sun',
       doors,
@@ -51,60 +110,17 @@ registerMechanism({
           w.refreshFlow(true);
           w.vision.bakeStatic();
         }
-        if (w.tick % 20 === 0) {
-          // Có lối tới đích (lối thoát) không? Chỉ để bot/gợi ý biết lúc nào cần đổi pha.
-          // Phân tích lối đi (gợi ý/bot) tính từ bé dẫn đầu = bé đầu tiên trong `targetPool` (một mình: anh hùng duy nhất).
-          const lead = w.targetPool[0]!;
-          const seen = reach(w, { tx: Grid.tileOf(lead.pos.x), ty: Grid.tileOf(lead.pos.y) }, null, doors);
-          everSeen ??= new Uint8Array(seen.length);
-          for (let i = 0; i < seen.length; i++) if (seen[i]) everSeen[i] = 1;
-          const at = (t: { tx: number; ty: number }) => seen[t.ty * w.grid.w + t.tx] === 1;
-          // Việc cần làm trong màn (chìa, cửa khóa khi có chìa, rương, vật nhiệm vụ, quái canh nhiệm vụ) + lối thoát.
-          const todo: { tx: number; ty: number }[] = [
-            ...w.keysOnGround,
-            ...(w.partyKeys > 0 ? w.doors.filter((d) => w.grid.get(d.tx, d.ty) === Tile.Door) : []),
-            ...w.chests.filter((c) => !c.opened && !c.hidden).map((c) => c.spawn),
-            ...w.level.spawns.filter(
-              (s) =>
-                s.questId &&
-                s.kind !== 'enemy' &&
-                s.kind !== 'cart' && // chỗ xe xuất phát không phải việc cần làm
-                s.kind !== 'stop' && // điểm dừng là việc của xe (xe phải tới được — xem `cart` bên dưới)
-                !w.questDone.has(s.id) &&
-                !w.stageLockedFor(s) &&
-                !w.chests.some((c) => c.spawn === s && (c.hidden || c.opened)), // rương kho báu còn ẩn chưa làm được
-            ),
-            ...w.enemies
-              .filter((e) => e.alive && e.questId && !w.stageLockedFor({ questId: e.questId } as Spawn))
-              .map((e) => ({ tx: Grid.tileOf(e.pos.x), ty: Grid.tileOf(e.pos.y) })),
-          ];
-          // Xe hộ tống đang chờ: chỉ là đích cần có đường tới (không phải "việc làm ngay").
-          const cart =
-            w.cart && w.quests.some((q) => q.templateId === 'st_escort' && q.progress < q.target && !w.stageLocked(q))
-              ? [{ tx: Grid.tileOf(w.cart.pos.x), ty: Grid.tileOf(w.cart.pos.y) }]
-              : [];
-          const targets = [...todo, ...cart, ...w.exits];
-          // Còn việc làm được ngay → chưa cần đổi pha (đi làm trước, rồi mới tính chuyện đổi pha).
-          const workNow = todo.some(at);
-          blocked = !workNow && targets.some((t) => !at(t));
-          // Chưa có đĩa nào giúp được (vd. lúc tính bé còn ở góc kín sau cửa ánh sáng) → tính lại mỗi lần kiểm, không giữ kết quả rỗng.
-          if (blocked && (cacheToggle !== lastToggle || !bestDisk || !at(bestDisk))) {
-            cacheToggle = lastToggle;
-            const next: SunMoon = inst.phase === 'sun' ? 'moon' : 'sun';
-            bestDisk = null;
-            let best = 0;
-            for (const d of disks) {
-              if (!at(d)) continue;
-              const r = reach(w, d, next, doors);
-              // Điểm: đích mới tới được (nặng) + số ô CHƯA TỪNG tới (để đi tiếp qua chuỗi cửa nhiều bước, không quay đi quay lại).
-              let score = targets.filter((t) => !at(t) && r[t.ty * w.grid.w + t.tx] === 1).length * 1e6;
-              for (let i = 0; i < r.length; i++) if (r[i] && !everSeen[i]) score++;
-              if (score > best) {
-                best = score;
-                bestDisk = d;
-              }
-            }
-          } else if (!blocked) bestDisk = null;
+        if (w.tick % 20 === 0) analyse(w);
+      },
+      netRefresh(w: World) {
+        if (inst.phase !== seenPhase) {
+          seenPhase = inst.phase;
+          lastToggle = w.time;
+        }
+        const slot = Math.floor(w.tick / 20);
+        if (slot !== seenSlot) {
+          seenSlot = slot;
+          analyse(w);
         }
       },
       interact(w: World, near) {

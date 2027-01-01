@@ -19,7 +19,7 @@ export const SCALES = [1, 2];
 export const SPRITE_ANCHOR = { x: 64, y: 112 };
 
 /** Rasterize một SVG ở tỉ lệ cho trước → ảnh RGBA thẳng, đúng size*scale (tranh cảnh: rộng size, cao h). */
-function rasterize(frame, size, scale, h = size) {
+export function rasterize(frame, size, scale, h = size) {
   const r = new Resvg(frame.svg, {
     fitTo: { mode: 'width', value: size * scale },
     font: { loadSystemFonts: false },
@@ -31,7 +31,7 @@ function rasterize(frame, size, scale, h = size) {
 }
 
 /** Tô phần đệm bằng điểm ảnh mép (extrude) — chống đường nối giữa các ô nền khi lọc tuyến tính. */
-function extrude(img, x, y, w, h, pad) {
+export function extrude(img, x, y, w, h, pad) {
   const px = (xx, yy) => (yy * img.width + xx) * 4;
   for (let yy = y - pad; yy < y + h + pad; yy++) {
     for (let xx = x - pad; xx < x + w + pad; xx++) {

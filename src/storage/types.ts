@@ -40,6 +40,11 @@ export interface BackupRecord {
   bundle: SaveBundle;
 }
 
+/** Kho từ chối ghi: dữ liệu trên ổ đã do bản game mới hơn ghi (kiểm ngay trong giao dịch ghi). */
+export class NewerDataError extends Error {
+  override name = 'NewerDataError';
+}
+
 /**
  * Cổng lưu trữ. Bản local: IndexedDB; bản test: bộ nhớ; bản server: PostgreSQL.
  * `commit` PHẢI nguyên tử: áp hết hoặc không áp gì.

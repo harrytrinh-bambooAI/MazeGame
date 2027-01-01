@@ -61,3 +61,36 @@ test('SPLASH · ?nosplash và trình duyệt tự động hóa mặc định b�
   await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible();
   await expect(page.getByTestId('splash')).toHaveCount(0);
 });
+
+// S98-09: màn chào chỉ dùng tờ ảnh riêng; thiếu ảnh (mất mạng chưa kịp lưu) thì tên game và nút vẫn dùng được.
+for (const res of ['1', '2']) {
+  test(`SPLASH 098 · chỉ cần tờ ảnh splash_cast (res=${res}), không cần atlas của game, đủ nhẹ`, async ({ page }) => {
+    const warns: string[] = [];
+    const got = new Map<string, number>();
+    page.on('console', (m) => { if (m.text().includes('Splash:')) warns.push(m.text()); });
+    page.on('response', async (r) => {
+      if (r.url().includes('/assets/splash/')) got.set(r.url().split('?')[0]!, (await r.body()).length);
+    });
+    await page.route(/\/assets\/(atlases\/|manifest\.json)/, (r) => r.abort());
+    await page.goto(`/?res=${res}&splash`);
+    const pages = res === '1' ? 1 : 4;
+    await expect.poll(() => got.size, { timeout: 30_000 }).toBe(pages + 1);
+    expect([...got.keys()].every((k) => k.includes('@2x') === (res === '2'))).toBe(true);
+    expect([...got.values()].reduce((a, b) => a + b, 0)).toBeLessThanOrEqual((res === '1' ? 0.85 : 2.1) * 1048576);
+    expect(warns).toEqual([]);
+  });
+}
+
+for (const [ten, chan] of [['mất cả tờ ảnh', /\/assets\/splash\//], ['mất một trang ảnh', /splash_cast-1@2x\.webp/]] as const) {
+  test(`SPLASH 098 · ${ten}: không lỗi, nút vẫn bấm được`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.route(chan, (r) => r.abort('internetdisconnected'));
+    await page.goto('/?res=2&splash');
+    await expect(page.getByRole('heading', { name: 'Mê Cung Ánh Sáng' })).toBeVisible();
+    await page.waitForTimeout(6000); // qua nhịp ra đòn đầu tiên
+    await page.getByTestId('splash-start').click();
+    await expect(page.getByTestId('splash')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+}

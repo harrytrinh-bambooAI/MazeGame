@@ -37,9 +37,7 @@
     { "id": "mana_potion", "weight": 30 },
     { "id": "lantern", "weight": 8 },
     { "id": "wind_boots", "weight": 5 },
-    { "id": "bubble_shield", "weight": 4 },
-    { "id": "firefly_compass", "weight": 2 },
-    { "id": "stabilizer_charm", "weight": 1 }
+    { "id": "bubble_shield", "weight": 4 }
   ],
   "elite": { "expMultiplier": 2.5, "goldMultiplier": 2.5 },
   "boss": {

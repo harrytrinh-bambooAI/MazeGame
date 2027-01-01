@@ -129,13 +129,14 @@ for (const size of SIZES) {
     await boot(page, size);
     await page.evaluate(() => window.__mca!.app.pause());
     await shot(page, size, 'ur17-pause');
-    await expect(page.getByTestId('switch-player')).toHaveText('Đổi người chơi');
-    const ex = await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>('.pause-extra > .btn, .pause-extra > .reload-btn')).map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
+    await expect(page.getByTestId('switch-player')).toHaveText('Đổi người');
+    await expect(page.getByTestId('switch-player')).toHaveAccessibleName('Đổi người chơi');
+    const ex = await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>('[data-testid=pause-bar] button:not([data-testid=resume])')).map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
     expect(ex.length).toBeGreaterThanOrEqual(2);
     expect(new Set(ex.map((x) => x.join('x'))).size, 'hàng icon cùng cỡ ' + JSON.stringify(ex)).toBe(1);
     const hs = await page.evaluate(() => ['replay-coach', 'read-aloud-toggle'].map((id) => Math.round(document.querySelector(`[data-testid=${id}]`)!.getBoundingClientRect().height)));
     expect(new Set(hs).size, 'Học chơi và Đọc to cùng cao ' + hs).toBe(1);
-    await btn44(page, '.pause-panel');
+    await btn44(page, '[data-testid=pause-bar]');
     await noVScroll(page, size);
   });
   test(`UR-18 cài đặt · ${size.id}`, async ({ page }) => {

@@ -41,6 +41,12 @@ describe('clip cỗ máy T4 (C9)', () => {
     expect([0, 1, 2, 3].map(engineClipRadius)).toEqual([20, 28, 36, 44]);
   });
 
+  it('K-251231-787: Sét T0 dùng tia sét riêng (một lần), chiêu Sét của bé không đổi', () => {
+    expect(engineClipOf({ fxPrefix: 'kit_mage_set_', tier: 0 })).toBe('kit_mage_set_10_engine');
+    expect(clipOf('kit_mage_set_10_engine')).toMatchObject({ loop: false });
+    expect(engineClipOf({ fxPrefix: 'kit_mage_set_', tier: 1 })).toBe('kit_mage_set_20');
+  });
+
   it('clip T4 hệ Kim màu cyan = elementStyles.kim, không vàng', () => {
     const dir = 'art/sprites/fx_weapons/kit_guardian_kim_50_engine_side';
     const svg = readdirSync(dir).map((f) => readFileSync(`${dir}/${f}`, 'utf8').toUpperCase()).join('');

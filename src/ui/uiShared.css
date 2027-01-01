@@ -57,7 +57,13 @@ button.btn.primary:disabled { background: #2a2d55; border-color: var(--line); co
 .base-tab .bt-lock { font-size: .7em; position: absolute; right: 2px; top: 1px; line-height: 1 }
 .base-body.single.lock-pane { height: 100%; min-height: 0; display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center }
 .lock-art { display: flex; align-items: center; gap: 10px; font-size: 40px; line-height: 1 }
-.lock-art .lock-furnace { filter: grayscale(1) brightness(.5) }
+/* S98-23: đường đi bằng hình (bản đồ ➜ Gấu Rêu ➜ xưởng khoá) + công thức sắp mở (mờ). */
+.lock-art .lock-arrow { font-size: .6em; opacity: .7 }
+.lock-art .lock-furnace { display: inline-flex; position: relative }
+.lock-art .lock-furnace > .icon:first-child { filter: grayscale(.8) brightness(.7) }
+.lock-art .lock-pad { position: absolute; right: -6px; bottom: -4px }
+.lock-recipes { display: flex; gap: 10px; justify-content: center; opacity: .5; filter: grayscale(.7) }
+.lock-recipe { display: inline-flex }
 .lock-line { margin: 0; font-size: 1.05em }
 .pet-row { display: flex; gap: 10px; justify-content: center }
 .pet-lock { opacity: .55 }

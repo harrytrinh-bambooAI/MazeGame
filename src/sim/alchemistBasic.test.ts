@@ -11,7 +11,7 @@ const content = getContent();
 const ROWS = ['#####################', '#...................#', '#.P.................#', '#...................#', '#####################'];
 const cfg = content.combat;
 
-function run(weapon: 'flask' | 'cauldron' | 'bubbler', foes: { dx: number; dy?: number }[]) {
+function run(weapon: 'flask' | 'cauldron' | 'bubbler', foes: { dx: number; dy?: number }[], hold = false) {
   const stats = referenceHeroStats(content, 'alchemist', 20);
   const w = new World(parseAsciiLevel('t', 'forest', 1, ROWS), content, { seed: 'ab', heroStats: stats });
   w.hero.weapon = weapon;
@@ -33,6 +33,7 @@ function run(weapon: 'flask' | 'cauldron' | 'bubbler', foes: { dx: number; dy?: 
     for (const e of es) {
       e.cooldownUntil = 1e9;
       e.hp = e.maxHp;
+      if (hold) e.pos = { ...e.home }; // đo đúng tầm: quái không tiến vào trong lúc bé vung
     }
     w.hero.setFacing(1, 0);
     w.step({ ...NO_INPUT, attack: t === 0 });
@@ -45,13 +46,13 @@ function run(weapon: 'flask' | 'cauldron' | 'bubbler', foes: { dx: number; dy?: 
 }
 
 describe('S97-15 đòn thường 3 vũ khí Dược Sĩ (bảng số mục 6)', () => {
-  it('dữ liệu combat.json khớp bảng: Bình Ném 0,95 · 200+200 · tầm 6 · nổ 64; Vạc 1,35 · 333+340 · vùng 128 · 360°; Ống Phun 0,14 × 5 · 100+200 · tầm 4 · spreadDeg ≤ 3', () => {
+  it('dữ liệu combat.json khớp bảng: Bình Ném 1,30 · 200+200 · tầm 6 · nổ 64; Vạc 1,70 · 250+270 · vùng 160 · 360°; Ống Phun 0,19 × 5 · 100+200 · tầm 4 · spreadDeg ≤ 3', () => {
     const f = cfg.ranged.flask!;
-    expect([f.damageMul, f.windupMs, f.recoverMs, f.rangeTiles, f.aoeRadius, f.aoeMul, f.count ?? 1]).toEqual([0.95, 200, 200, 6, 64, 1, 1]);
+    expect([f.damageMul, f.windupMs, f.recoverMs, f.rangeTiles, f.aoeRadius, f.aoeMul, f.count ?? 1]).toEqual([1.3, 200, 200, 6, 64, 1, 1]);
     const c = cfg.cauldron;
-    expect([c.damageMul, c.windupMs, c.recoverMs, c.range, c.arcDeg]).toEqual([1.35, 333, 340, 128, 360]);
+    expect([c.damageMul, c.windupMs, c.recoverMs, c.range, c.arcDeg]).toEqual([1.7, 250, 270, 160, 360]);
     const b = cfg.ranged.bubbler!;
-    expect([b.damageMul, b.windupMs, b.recoverMs, b.rangeTiles, b.count]).toEqual([0.14, 100, 200, 4, 5]);
+    expect([b.damageMul, b.windupMs, b.recoverMs, b.rangeTiles, b.count]).toEqual([0.19, 100, 200, 4, 5]);
     expect(b.spreadDeg!).toBeLessThanOrEqual(3);
   });
   it('dps hệ số/s trong biên mục 6 (xa 2,25–3,89; vùng 1,92–3,50)', () => {
@@ -74,14 +75,17 @@ describe('S97-15 đòn thường 3 vũ khí Dược Sĩ (bảng số mục 6)', 
     const near = run('bubbler', [{ dx: 3 * TILE }]);
     const far = run('bubbler', [{ dx: 7 * TILE }]);
     const atk = near.w.hero.atk;
-    expect(near.hits.get(near.es[0]!.uid)!).toBeGreaterThanOrEqual(Math.round(atk * 0.14 * 5 * 0.8));
+    expect(near.hits.get(near.es[0]!.uid)!).toBeGreaterThanOrEqual(Math.round(atk * 0.19 * 5 * 0.8));
     expect(far.hits.get(far.es[0]!.uid) ?? 0).toBe(0);
   });
-  it('Vạc Thuốc: quét 360° quanh mình, trúng quái ở sau lưng trong 128, không trúng quái ngoài 128', () => {
-    const { hits, es } = run('cauldron', [{ dx: -100 }, { dx: 60, dy: 60 }, { dx: 250 }]);
+  it('Vạc Thuốc: quét 360° quanh mình, trúng quái ở sau lưng trong 160, không trúng quái ngoài 160', () => {
+    const { hits, es } = run('cauldron', [{ dx: -140, dy: -90 }, { dx: 60, dy: 60 }, { dx: 250 }], true);
     expect(hits.get(es[0]!.uid) ?? 0).toBeGreaterThan(0);
     expect(hits.get(es[1]!.uid) ?? 0).toBeGreaterThan(0);
     expect(hits.get(es[2]!.uid) ?? 0).toBe(0);
+  });
+  it('AC-CB-1 (PD-803, PD-808): Sát Thủ Dao 0,60 · Phi Tiêu 0,42 · Vuốt 1,20', () => {
+    expect([cfg.dagger.damageMul, cfg.ranged.shuriken!.damageMul, cfg.claw.damageMul]).toEqual([0.6, 0.42, 1.2]);
   });
   it('đòn thường không để lại độc (AC-097-6-6): không trường độc trên quái', () => {
     const { es } = run('bubbler', [{ dx: 3 * TILE }]);

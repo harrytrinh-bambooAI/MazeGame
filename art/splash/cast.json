@@ -1,0 +1,34 @@
+{
+  "version": "v1.00 · 2027-01-01 · Màn chào mẫu B (K-251231-865, Dom). Đặc tả: Docs/design/SPLASH-098.md",
+  "scales": { "hero": [1.5, 3], "boss": [1.5, 3], "dragon": [2, 4], "fx": [1, 2] },
+  "actors": [
+    { "id": "guardian_m", "scale": "hero", "clips": { "idle": "idle", "run": "run", "attack": "attack_sword", "block": "block" } },
+    { "id": "ranger_f", "scale": "hero", "clips": { "idle": "idle", "run": "run", "attack": "attack_bow" } },
+    { "id": "mage_m", "scale": "hero", "clips": { "idle": "idle", "run": "run", "attack": "attack_wand" } },
+    { "id": "assassin_m", "scale": "hero", "clips": { "idle": "idle_hammer", "run": "run_hammer", "attack": "attack_hammer" } },
+    { "id": "alchemist_f", "scale": "hero", "clips": { "idle": "idle", "run": "run", "attack": "attack_sword" } },
+    { "id": "summoner_f", "scale": "hero", "dir": "art/src/summoner", "clips": { "idle": "idle", "run": "run", "attack": "attack_horn" } },
+    { "id": "boss_eclipse_dragon", "scale": "dragon", "viewBox": [0, -24, 128, 152], "clips": { "idle": "idle", "move": "move", "attack": "attack" } },
+    { "id": "boss_mech_knight", "scale": "boss", "clips": { "idle": "idle", "move": "move" } },
+    { "id": "boss_giant_mushroom", "scale": "boss", "clips": { "idle": "idle", "move": "move" } },
+    { "id": "boss_moss_bear", "scale": "boss", "clips": { "idle": "idle", "move": "move" } },
+    { "id": "boss_crystal_crab", "scale": "boss", "clips": { "idle": "idle", "move": "move" } },
+    { "id": "fx_magic", "scale": "fx", "clips": { "light_orb_big": "light_orb_big", "fire_bolt": "fire_bolt", "fire_burst": "fire_burst" } },
+    { "id": "fx_ranged", "scale": "fx", "clips": { "arrow_pierce": "arrow_pierce", "hit_ranger": "hit_ranger" } }
+  ],
+  "tiles": { "dir": "art/tiles/tiles_gear_citadel", "names": ["floor_0", "floor_1", "floor_2", "floor_3"] },
+  "fps": { "summoner_f.idle": 12, "summoner_f.run": 12, "summoner_f.attack": 10 },
+  "slots": [
+    { "id": "alchemist_f", "x": 162, "y": 562, "k": 2.3, "still": ["idle", 0] },
+    { "id": "summoner_f", "x": 312, "y": 564, "k": 2.3, "still": ["attack", 2] },
+    { "id": "mage_m", "x": 500, "y": 563, "k": 2.3, "still": ["attack", 2] },
+    { "id": "assassin_m", "x": 86, "y": 642, "k": 2.55, "still": ["idle", 0] },
+    { "id": "ranger_f", "x": 234, "y": 650, "k": 2.55, "still": ["attack", 2] },
+    { "id": "guardian_m", "x": 380, "y": 634, "k": 2.55, "still": ["block", 1] },
+    { "id": "boss_eclipse_dragon", "x": 1012, "y": 560, "k": 3.5, "flip": true, "still": ["attack", 1] },
+    { "id": "boss_mech_knight", "x": 838, "y": 566, "k": 2.0, "flip": true, "still": ["idle", 0] },
+    { "id": "boss_giant_mushroom", "x": 1184, "y": 564, "k": 1.95, "flip": true, "still": ["idle", 0] },
+    { "id": "boss_moss_bear", "x": 968, "y": 648, "k": 1.85, "flip": true, "still": ["idle", 0] },
+    { "id": "boss_crystal_crab", "x": 1156, "y": 655, "k": 1.85, "flip": true, "still": ["idle", 0] }
+  ]
+}

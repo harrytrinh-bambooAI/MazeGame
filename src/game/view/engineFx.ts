@@ -92,7 +92,8 @@ export type EngineStyle = { color: number; tier: number; icon?: string; fxPrefix
 /** Mã clip họ hình của hệ theo tầng: T0..T4 → `<fxPrefix>10..50`. T4 hệ Kim có clip nổ riêng: `kit_guardian_kim_50` là khiên vàng lặp mãi, chỉ hợp ôm quanh bé (AC-092-17-8). */
 export const engineClipOf = (st: Pick<EngineStyle, 'fxPrefix' | 'tier'>) => {
   const clip = st.fxPrefix ? `${st.fxPrefix}${(st.tier + 1) * 10}` : '';
-  return clip === 'kit_guardian_kim_50' ? 'kit_guardian_kim_50_engine' : clip;
+  // K-251231-787: Sét T0 thu nhỏ từ viên đạn gần như không thấy → tia sét đứng riêng.
+  return clip === 'kit_guardian_kim_50' || clip === 'kit_mage_set_10' ? `${clip}_engine` : clip;
 };
 
 /** Bán kính clip (px thế giới): T0..T3 = 20..44, T4 nhảy hẳn lên 72 để nhìn ra bằng cỡ. */

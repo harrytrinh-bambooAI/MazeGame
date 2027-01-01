@@ -81,10 +81,14 @@ export function IdLogin({ app, onBack, onOk }: { app: App; onBack: () => void; o
       sending.current = false;
       setVal('');
       if (r.ok) return onOk(r.charId);
+      if (r.newer) return setMsg('🔄'); // ID đúng, bản lưu của bản game mới hơn (PD-774): không báo sai ID
       if (r.lockLeftMs > 0) {
         setLockEnd(Date.now() + r.lockLeftMs);
         setMsg('⏳ Chờ một chút');
         speech.speak('Chờ một chút nhé');
+      } else if (r.offline) {
+        setMsg('📶 Chưa có mạng');
+        speech.speak('Chưa có mạng. Nhờ bố mẹ bật mạng rồi thử lại nhé');
       } else {
         setMsg('❓ ID chưa đúng');
         speech.speak('ID chưa đúng, thử lại nhé');

@@ -205,6 +205,7 @@ export class FakeNetwork {
       this.pushList();
       return;
     }
+    r.party?.delete(seat); // như relay thật (core.mjs `dropMember`): bé rời hẳn ra khỏi nhóm → bé mới trùng số ghế vào ở dạng chờ
     this.bcast(r, { t: 'leave', seat });
     if (r.members.size === 0) this.rooms.delete(r.code);
     this.pushList();

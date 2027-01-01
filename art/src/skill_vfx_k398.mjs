@@ -378,7 +378,7 @@ function htSlamSquare(i) {
 // Búa Neo (kim_30_hammer, trụ tường 6, giữ cuối): TRỤ LỤC GIÁC thép nện thẳng xuống, sóng tròn lan ở chân (khiên neo của Kiếm → khác hình).
 function hkAnchorHex(i) {
   const s = new Svg(128);
-  const drop = [-60, -24, 0, 0, 0, 0][i], top = GY - 62 + drop;
+  const drop = [-34, -24, 0, 0, 0, 0][i], top = GY - 62 + drop; // -34: đầu búa vừa chạm mép trên, không bị cắt (K-901)
   if (i >= 2) { const t = Math.min(1, (i - 1) / 4); slamWave(s, 64, GY, 16 + t * 30, CYAN, 1 - t * 0.5); }
   s.add(ellipse(64, GY, 18, 5, K3, { op: 0.4 }));
   s.add(poly([[50, GY + drop], [50, top + 6], [57, top], [71, top], [78, top + 6], [78, GY + drop]], K2, { sw: 3 }));

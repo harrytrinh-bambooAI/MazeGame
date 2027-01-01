@@ -14,6 +14,8 @@ export interface HeroInput {
   skill?: 'K' | 'L' | 'SPACE' | null;
   /** Đang GIỮ nút cứu (đội ≥ 2): đứng sát một bạn đã ngã đủ `REVIVE_CHANNEL_MS` thì bạn dậy. Giữ thì không đánh/dùng kỹ năng. */
   revive?: boolean;
+  /** Đang đỡ mà gói phím tới trễ (chơi qua mạng, K-839): giữ tiến độ đỡ, không cộng thêm. */
+  reviveWait?: boolean;
   /**
    * Lệnh "Giúp" (Docs/platform/MULTIPLAYER.md §B), kích hoạt theo cạnh: dùng bình của MÌNH cho bạn. `target` vắng = bạn gần nhất trong tầm có tỉ lệ máu thấp nhất.
    * `healPct` = phần trăm máu tối đa của NGƯỜI NHẬN mà bình hồi (host đọc từ bình trong túi người cho; kẹp 0..1). Sim chỉ kiểm điều kiện và áp hồi;
@@ -90,7 +92,9 @@ export type SimEvent =
   | { type: 'heroShot'; id: number; fx: string; seat?: number }
   | { type: 'heroShotGone'; id: number; x: number; y: number; fx: string; aoe: number }
   | { type: 'skillCast'; key: string; skillId: string; behavior: string; seat?: number }
-  | { type: 'skillFail'; key: string; reason: 'mana' | 'cooldown' | 'locked'; seat?: number }
+  | { type: 'skillFail'; key: string; reason: 'mana' | 'cooldown' | 'locked' | 'no_target'; seat?: number }
+  /** Phân Thân Bóng (PD-801): 2 chỗ bóng đứng = chỗ sẽ nổ sau `ms`; chỉ để vẽ. */
+  | { type: 'shadowOn'; pts: { x: number; y: number }[]; ms: number; seat: number }
   | { type: 'shieldOn'; untilMs: number; seat?: number }
   /** Biến thể kỹ năng (Docs/product/PROPOSAL-SACH.md): tường tạm Khiên Neo / Tường Băng (đoạn x1,y1 → x2,y2). */
   | { type: 'barrierOn'; id: number; x1: number; y1: number; x2: number; y2: number; ms: number; fx: 'anchor' | 'ice' | 'rock'; seat?: number }

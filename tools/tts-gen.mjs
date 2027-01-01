@@ -96,6 +96,7 @@ export async function collectTexts() {
     ['Cần có mạng để nhận ID nhé', 'account'],
     ['Chờ một chút nhé', 'account'],
     ['ID chưa đúng, thử lại nhé', 'account'],
+    ['Chưa có mạng. Nhờ bố mẹ bật mạng rồi thử lại nhé', 'account'],
     ['Chưa giống nhau, thử lại nhé', 'account'],
     ['Sai nhiều lần, chờ một chút nhé', 'account'],
     ['Sai rồi, thử lại nhé', 'account'],

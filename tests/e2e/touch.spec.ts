@@ -375,7 +375,7 @@ for (const ph of PHONES) {
     expect(await page.evaluate(() => window.__mca!.maze()!.world.time)).toBe(t0);
     await expect(page.getByTestId('touch-j')).toBeHidden();
     await shot('3-map');
-    await page.getByTestId('touch-map-close').tap();
+    await page.getByTestId('map-close').tap();
     expect(await page.evaluate(() => window.__mca!.hud()!.mapOpen)).toBe(false);
     await page.waitForTimeout(300);
     expect(await page.evaluate(() => window.__mca!.maze()!.world.time)).toBeGreaterThan(t0);

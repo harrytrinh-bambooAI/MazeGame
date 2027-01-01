@@ -20,7 +20,7 @@ import type { PartySeat, World } from '@/sim/world';
 /** K-774: chờ host xác nhận món tối đa từng này; quá hạn thì không trừ. */
 const ITEM_ACK_MS = 3000;
 
-/** Thông tin ván đã chốt (từ lệnh Bắt đầu). `party[i]` = chỗ trong phòng của anh hùng thứ i trong sim. */
+/** Thông tin ván đã chốt (từ lệnh Bắt đầu). `party[i]` = chỗ trong phòng của anh hùng thứ i trong sim; -1 = bé đó đã rời hẳn (`forgetLeft`). */
 export interface PartyInfo {
   isHost: boolean;
   party: number[];
@@ -37,6 +37,17 @@ export function partyInfoFromSession(s: LanSession): PartyInfo | null {
   const mySeat = r.party.indexOf(r.me);
   if (mySeat < 0) return null;
   return { isHost: r.me === r.host, party: [...r.party], mySeat, start: r.startInfo, profiles: r.party.map((ls) => r.members.find((m) => m.seat === ls)?.hero ?? null) };
+}
+
+/**
+ * K-868: bé rời HẲN (không còn trong phòng; mất mạng trong hạn thì vẫn còn, cờ `away`) → ghế sim đó thành -1.
+ * Relay cấp lại số ghế phòng cho bé mới vào: mọi chỗ tra theo số ghế không được dính gì vào anh hùng cũ.
+ */
+function forgetLeft(info: PartyInfo, room: LanSession['room']) {
+  if (room.phase !== 'started') return;
+  info.party.forEach((ls, seat) => {
+    if (ls >= 0 && !room.members.some((m) => m.seat === ls)) info.party[seat] = -1;
+  });
 }
 
 export const SNAP_EVERY_TICKS = 3; // 20 Hz
@@ -88,6 +99,8 @@ interface Remote {
 }
 
 const HELD_STALE_MS = 400;
+/** K-839: gói trễ quá `HELD_STALE_MS` khi đang đỡ bạn → giữ nguyên tiến độ (không cộng) tối đa chừng này, rồi mới coi là đã nhả. */
+const REVIVE_WAIT_MS = 3000;
 
 export class HostLink implements LinkCommon {
   readonly role = 'host' as const;
@@ -112,7 +125,7 @@ export class HostLink implements LinkCommon {
     private clock: LinkClock = { now: () => performance.now() },
   ) {
     info.party.forEach((ls, seat) => {
-      if (ls !== session.room.me) this.remotes.set(ls, { lobbySeat: ls, seat, mx: 0, my: 0, revive: false, at: 0, lastTick: -1, attack: false, interact: false, skill: null, help: null, away: false });
+      if (ls >= 0 && ls !== session.room.me) this.remotes.set(ls, { lobbySeat: ls, seat, mx: 0, my: 0, revive: false, at: 0, lastTick: -1, attack: false, interact: false, skill: null, help: null, away: false });
     });
     this.offs.push(session.onApp((from, d) => this.onMsg(from, d)));
     this.offs.push(session.subscribe(() => this.onRoom()));
@@ -240,10 +253,17 @@ export class HostLink implements LinkCommon {
 
   /** Rớt/nối lại: gỡ chỗ (bóng đứng yên) / trả chỗ + gửi ảnh đầy đủ. */
   private onRoom() {
+    if (this.closed) return;
+    forgetLeft(this.info, this.session.room); // trước cả khi dựng xong màn: bé mới có thể vào ngay sau khi bé cũ rời
     const w = this.world;
-    if (!w || this.closed) return;
+    if (!w) return;
     if (this.session.room.phase === 'closed') return this.finish('closed');
     if (this.session.room.host !== this.session.room.me) return; // đã chuyển quyền cho máy khác: PartyContext sẽ đổi sang client
+    // Ghế của bé đã rời hẳn: gỡ anh hùng và điều khiển từ xa, kẻo bé mới trùng số ghế "nối lại" thành anh hùng cũ.
+    this.info.party.forEach((ls, seat) => {
+      if (ls < 0) w.removeSeat(seat);
+    });
+    for (const [ls, r] of this.remotes) if (this.info.party[r.seat] !== ls) this.remotes.delete(ls);
     for (const m of this.session.room.members) {
       const r = this.remotes.get(m.seat);
       if (!r || r.away === m.away) continue;
@@ -262,10 +282,6 @@ export class HostLink implements LinkCommon {
       }
     }
     for (const m of this.session.room.members) this.applySum(w, m);
-    const left = this.info.party.filter((ls) => ls !== this.session.room.me).some((ls) => !this.session.room.members.some((m) => m.seat === ls));
-    if (left) {
-      for (const m of this.remotes.values()) if (!this.session.room.members.some((x) => x.seat === m.lobbySeat) && !w.heroes[m.seat]!.removed) w.removeSeat(m.seat);
-    }
   }
 
   /**
@@ -344,6 +360,7 @@ export class HostLink implements LinkCommon {
         interact: r.interact,
         skill: r.skill,
         revive: fresh && r.revive,
+        ...(!fresh && r.revive && now - r.at <= REVIVE_WAIT_MS ? { reviveWait: true } : {}),
         help: r.help ? { ...r.help, healPct: this.sums[r.seat]?.potionPct ?? 0 } : null,
       };
       r.attack = r.interact = false;
@@ -545,6 +562,7 @@ export class ClientLink implements LinkCommon {
     const r = this.session.room;
     if (this.closed) return;
     if (r.phase === 'closed') return this.finish('closed');
+    forgetLeft(this.info, r); // khách cũng nhớ: lỡ được làm chủ phòng thì không lấy tóm tắt của bé mới cho anh hùng cũ
     // Chủ phòng đổi (chuyển quyền giữa ván): số thứ tự ảnh của host mới bắt đầu lại → bỏ nền cũ, xin ảnh đầy đủ từ host mới.
     if (this.hostSeen === -2) this.hostSeen = r.host;
     else if (r.host !== this.hostSeen) {

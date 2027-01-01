@@ -118,6 +118,7 @@ export function installErrorCapture(log: ErrorLog, onFatal: () => void, target: 
   target.addEventListener('error', (ev) => {
     const e = ev as ErrorEvent;
     if (!e.error && !e.message) return; // lỗi tải tài nguyên (img/script) không có nội dung
+    if (!e.error && /ResizeObserver loop/.test(e.message)) return; // trình duyệt báo đo lại ở khung sau (xoay máy), không hỏng gì
     handle(e.error ?? e.message, 'error');
   });
   target.addEventListener('unhandledrejection', (ev) => handle((ev as PromiseRejectionEvent).reason, 'promise'));

@@ -41,6 +41,8 @@ interface Scn {
   big?: boolean;
   /** ✕ nằm trong một hàng nút (không phải góc hộp): bỏ kiểm khoảng cách mép. */
   row?: boolean;
+  /** Màn không có ✕ (US-098 AC-098M-9A-1): `x` là nút đóng có chữ → đo cả nút, bỏ kiểm viền/nền của ✕, khẳng định không có ✕. */
+  noX?: boolean;
   /** Cỡ rộng mà hộp dùng bố cục máy tính KHÔNG có ✕ (nút Xong ở đáy): chỉ ghi nhận. */
   skipW?: number[];
 }
@@ -52,7 +54,7 @@ const SCN: Scn[] = [
   { id: 'huong-dan', skipW: [1920], x: '[data-testid=help-done].close-x', open: (p) => app(p, `app.openHelp();`) },
   { id: 'hanh-trinh', box: '[data-testid=journeys]', x: '[data-testid=journeys-close]', open: (p) => app(p, `app.openJourneys();`) },
   { id: 'tram-nhiem-vu', skipW: [1920], x: '.close-x.inbar', open: (p) => app(p, `app.openStation('bao');`) },
-  { id: 'tam-dung', x: '.close-x.dlg', open: (p) => app(p, `app.pause();`) },
+  { id: 'tam-dung', noX: true, row: true, x: '[data-testid=resume]', box: '[data-testid=map-full]', open: (p) => app(p, `app.pause();`) },
   { id: 'the-huong-dan', x: '[data-testid=tutorial-close]', open: (p) => app(p, `app.store.set({ tutorial: 'shop' });`) },
   { id: 'buoc-hoc-choi', skip: { modes: ['tay cầm ○'], why: 'thẻ học chơi không modal: ○ là chiêu K' }, x: '[data-testid=coach-skip]', box: '[data-testid=coach]', row: true, open: async (p) => { await app(p, `app.replayCoach();`); await expect(p.getByTestId('coach')).toBeVisible({ timeout: 10_000 }); } },
   { id: 'nhac-nghi', skip: { modes: ['Esc', 'tay cầm ○'], why: 'thẻ nhắc nghỉ nổi không modal, không nghe phím' }, x: '[data-testid=rest-close]', box: '[data-testid=rest-nudge]', row: true, open: (p) => app(p, `const st = app.store.get(); app.store.set({ settings: { ...st.settings, breakReminderMin: 30 }, restNudge: true, restSafe: false });`) },
@@ -64,9 +66,9 @@ const SCN: Scn[] = [
   { id: 'thong-bao-loi', skip: { modes: ['Esc', 'tay cầm ○'], why: 'thông báo DOM nổi, không nghe phím' }, x: '[data-testid=notice-x] button:last-child', box: '[data-testid=notice-x]', open: (p) => p.evaluate(`import('/src/ui/notice.ts').then((m) => m.showNotice('x', 'Có bản mới, tải lại nhé?', 'Tải lại', () => {}))`) as Promise<void>, big: true, row: true },
 ];
 
-function measure(page: Page, sel: string, boxSel?: string) {
+function measure(page: Page, sel: string, boxSel?: string, whole = false) {
   return page.evaluate(
-    ([s, b]) => {
+    ([s, b, whole]) => {
       const x = document.querySelector(s as string) as HTMLElement | null;
       if (!x) return { found: false } as const;
       let box: Element | null = b ? document.querySelector(b as string) : null;
@@ -83,7 +85,7 @@ function measure(page: Page, sel: string, boxSel?: string) {
       const xr = x.getBoundingClientRect();
       const cs = getComputedStyle(x);
       const k = xr.width / (parseFloat(cs.width) || xr.width || 1); // hệ số phóng UI (1 ở điện thoại)
-      const glyph = x.querySelector('span') ?? x;
+      const glyph = whole ? x : (x.querySelector('span') ?? x);
       const gr = document.createRange();
       gr.selectNodeContents(glyph);
       const g = gr.getBoundingClientRect(); // chữ ✕ thật (vùng chạm trong suốt rộng hơn)
@@ -136,7 +138,7 @@ function measure(page: Page, sel: string, boxSel?: string) {
         hits: Array.from(new Set(hits)), hitsBox,
       } as const;
     },
-    [sel, boxSel] as const,
+    [sel, boxSel, whole] as const,
   );
 }
 
@@ -171,18 +173,21 @@ for (const { w, h } of SIZES) {
         await page.waitForTimeout(900);
         const x = page.locator(s.x).first();
         await expect(x, `${s.id}: ✕ hiện`).toBeVisible({ timeout: 8_000 });
-        const m = await measure(page, s.x, s.box);
+        if (s.noX) await expect(page.locator(`${s.box} .close-x, ${s.box} [data-testid$="-close"]`), `${s.id}: không có ✕`).toHaveCount(0);
+        const m = await measure(page, s.x, s.box, s.noX);
         if (!m.found) throw new Error(`${s.id}: không thấy ✕`);
         await page.screenshot({ path: `${OUT}/${s.id}-${w}x${h}-${PHASE}.png` });
-        const ok = m.found && m.hasBox && m.inside && m.hitArea && (s.row || (m.gapR <= 12 && m.gapT <= 12)) && m.border === 0 && m.bgAlpha === 0 && m.xw >= (s.big ? 40 : 44) && m.xh >= 44 && (m.hits.length === 0 || (m.opacity < 1 && m.bgAlpha === 0));
+        const ok = m.found && m.hasBox && m.inside && m.hitArea && (s.row || (m.gapR <= 12 && m.gapT <= 12)) && (s.noX || (m.border === 0 && m.bgAlpha === 0)) && m.xw >= (s.big ? 40 : 44) && m.xh >= 44 && (m.hits.length === 0 || (m.opacity < 1 && m.bgAlpha === 0));
         appendFileSync(`${OUT}/results-${PHASE}.ndjson`, JSON.stringify({ id: s.id, w, h, ok, ...m }) + '\n');
         if (PHASE !== 'after') return;
         expect.soft(m.hasBox, `${s.id}: tìm thấy khung hộp`).toBe(true);
         expect.soft(m.inside && m.hitArea, `${s.id}: ✕ nằm trong hộp`).toBe(true);
         if (!s.row) expect.soft(m.gapR, `${s.id}: cách mép phải`).toBeLessThanOrEqual(12);
         if (!s.row) expect.soft(m.gapT, `${s.id}: cách mép trên`).toBeLessThanOrEqual(12);
-        expect.soft(m.border, `${s.id}: không viền`).toBe(0);
-        expect.soft(m.bgAlpha, `${s.id}: không nền`).toBe(0);
+        if (!s.noX) {
+          expect.soft(m.border, `${s.id}: không viền`).toBe(0);
+          expect.soft(m.bgAlpha, `${s.id}: không nền`).toBe(0);
+        }
         expect.soft(m.xw >= (s.big ? 40 : 44) && m.xh >= 44, `${s.id}: vùng chạm ≥ 44 (${m.xw}x${m.xh})`).toBe(true);
         expect.soft(m.hits.length === 0 || m.opacity < 1, `${s.id}: không che chữ (${m.hits.join('|')})`).toBe(true);
       });
