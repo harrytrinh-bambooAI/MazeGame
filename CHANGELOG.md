@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chọn nơi chơi trong phòng: đã kiểm đủ năm vùng, chạm vùng nào màn cũng đứng yên, câu dài chỉ nghe qua loa hoặc xem ở màn phóng to.
 - Sảnh chơi cùng: đổi trò thì hàng nút dưới đứng yên, nút 🚀 và nút trò không còn xê dịch (ẩn sau cờ chọn trò, trò mới vẫn khoá).
 - Nội bộ (bản 1.0.2, Giữ Cổng): icon cổng nứt đổi sang vàng sậm để không lẫn với màu cam báo nguy của quái; chế độ vẫn khoá (K-260101-216).
 - Nội bộ (bản 1.0.2, Giữ Cổng): vẽ ba icon cổng nhỏ cho khung trên màn (lành, nứt, sắp vỡ), dấu trúng cổng và huy hiệu «Người Giữ Cổng»; chế độ vẫn khoá (K-260101-216).

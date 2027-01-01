@@ -1,7 +1,7 @@
 // US-102 / K-260101-84 M4..M8: sảnh chọn trò trong phòng, nhiều máy qua relay LAN cục bộ.
 // Chạy: PW_PORT=5376 npx playwright test --project=chromium --workers=1 --trace=off tests/e2e/lobby_room_102.spec.ts  (ảnh: SHOTS=<thư mục>)
 import { expect, test, type Page } from '@playwright/test';
-import { BIG, closeAll, create, fits, join, pick, player, shot, startRelay, stopRelay } from './lobby102';
+import { BIG, closeAll, backToRoom, create, fakeMode, fits, heard, join, pick, player, relay, shot, spy, startRelay, stopRelay, win } from './lobby102';
 
 test.beforeAll(startRelay);
 test.afterEach(closeAll);
@@ -128,4 +128,35 @@ test('M4 · 5-4: đội trưởng tải lại rồi «↩ Về đội» vẫn l�
   await expect(A.page.getByTestId('lobby-diffs')).toHaveAttribute('data-value', 'very_hard');
   await expect(B.page.getByTestId('lobby-follow')).toHaveAttribute('data-pick', 'story');
   expect(B.errors).toEqual([]);
+});
+
+test('M5 · 2-6 · 2-7 · 2-8: chọn vùng không xê dịch, màn phòng không in câu dài; câu và hình «điểm riêng» ở màn phóng to; khách thấy vùng mới', async ({ browser }) => {
+  test.setTimeout(600_000);
+  const A = await player(browser, 'Bơ', { setup: allOpen });
+  const B = await player(browser, 'Sữa', { size: BIG });
+  await join(B.page, await create(A.page));
+  await A.page.getByTestId('lobby-place').tap();
+  const ids = ['forest', 'crystal_mine', 'mist_swamp', 'gear_citadel', 'sun_moon_castle'];
+  await expect(A.page.locator('[data-testid^="lobby-region-"]')).toHaveCount(ids.length);
+  const still = ['lobby-region-forest', 'lobby-region-sun_moon_castle', 'mode-say', 'region-zoom', 'region-ok', 'region-back'];
+  const before = await boxes(A.page, still);
+  for (const id of ids) {
+    await A.page.getByTestId(`lobby-region-${id}`).tap();
+    await expect(A.page.getByTestId(`lobby-region-${id}`)).toHaveAttribute('aria-checked', 'true');
+    expect(await boxes(A.page, still), id).toEqual(before);
+    // Không câu nào dài quá 3 từ được in (nút ✔ «Chơi ở đây» là chữ nút có sẵn của mẫu).
+    const long = await A.page.getByTestId('lobby-panel').evaluate((el) => (el as HTMLElement).innerText.split('\n').filter((l) => l.trim().split(/\s+/).length > 3 && !l.includes('Chơi ở đây')));
+    expect(long, id).toEqual([]);
+  }
+  await fits(A.page, 'chọn vùng, đủ năm');
+  await shot(A.page, 'm5_chon-vung');
+  await A.page.getByTestId('region-zoom').tap();
+  await expect(A.page.getByTestId('mode-zoom-text')).toContainText('Lâu Đài Nhật Nguyệt');
+  await expect(A.page.getByTestId('mode-zoom-region').locator('img')).toBeVisible();
+  await shot(A.page, 'm5_phong-to-vung');
+  await A.page.getByTestId('mode-zoom-ok').tap();
+  await A.page.getByTestId('region-ok').tap();
+  await expect(B.page.getByTestId('lobby-follow')).toHaveAttribute('data-region', 'sun_moon_castle', { timeout: 10_000 });
+  await expect(B.page.getByTestId('follow-region').locator('img')).toHaveAttribute('src', 'ui/regions/sun_moon_castle.webp');
+  expect([...A.errors, ...B.errors]).toEqual([]);
 });
