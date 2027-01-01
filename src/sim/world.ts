@@ -2745,6 +2745,11 @@ export class World {
     this.refitBoss();
   }
 
+  /** Ván đã có bé rời hẳn mà máy này không tự thấy (chủ mới sau khi đã thay chỗ): trùm, quái tính lại như chủ cũ. Cờ `partyEase` tắt: không làm gì. */
+  markWeakened() {
+    if (this.partyEase) this.weakened = true;
+  }
+
   /**
    * Bạn vào giữa ván (PARTY-VILLAGE-MIDJOIN §3 2A): thêm một anh hùng ở dấu an toàn hiện tại của chỗ 0, bất tử ngắn như `rejoinSeat`.
    * `partyN`, `scale`, `creep` tính lại cho phần VỀ SAU (quái sinh sau, nhịp hồi quái); quái đang sống giữ hệ số cũ (Q2). Trả chỗ mới.
@@ -2800,6 +2805,7 @@ export class World {
     const old = this.heroes[i];
     if (!old) throw new Error(`World.replaceSeat: không có chỗ ${i}`);
     if (!seat.stats) throw new Error('World.replaceSeat: thiếu stats');
+    this.markWeakened(); // thay chỗ nghĩa là đã có bé rời, kể cả trên máy khách (lỡ được làm chủ phòng)
     this.removeSeat(i); // máy lỡ bước rời: gỡ trước (chìa, mục tiêu) rồi mới thay
     this.forgetSeat(i);
     const hh = this.joinHero(seat, i, (this.heroes.find((o) => o !== old && !o.removed) ?? old).checkpoint);

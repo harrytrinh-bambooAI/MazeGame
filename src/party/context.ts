@@ -180,6 +180,8 @@ export class PartyContext {
     this.info.party.forEach((ls, seat) => {
       if (ls < 0) t.world.retireSeat(seat); // TECH-101 T5: chủ mới đếm số bé còn lại từ các ghế −1, trước khi tính lại quái
     });
+    // K-101 B-2: ván đã thay chỗ = đã có bé rời; bé vào sau chỗ đó không tự thấy, không còn quái sống thì `ea` cũng không báo.
+    if (this.session.room.swaps) t.world.markWeakened();
     t.world.rebuildCreep(t.enemyMaxHp); // K-739: sau khi có đủ kit (basicMul) + chỉ số; K-909: quái có sẵn giữ máu tối đa của chủ cũ
     this.info = { ...this.info, isHost: true };
     const h = new HostLink(this.session, this.info, sums, this.clock);

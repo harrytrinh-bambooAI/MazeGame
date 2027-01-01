@@ -282,6 +282,31 @@ describe('đổi chủ và khách (AC-101-6-5)', () => {
   });
 });
 
+describe('B-2: đổi chủ sau khi đã thay chỗ mà không còn quái sống', () => {
+  it('bé rời lúc trùm ngủ, bé mới thay lúc đang đánh, đổi chủ, cả đội ngã → trùm y như chủ cũ', () => {
+    const host = mk(4);
+    const guest = mk(4);
+    const mirror = new NetMirror(guest);
+    host.netSnapshot();
+    host.retireSeat(3);
+    wake(host.boss!, host);
+    host.replaceSeat(3, SEAT);
+    guest.replaceSeat(3, SEAT); // khách nhận tin thay chỗ
+    for (const e of host.enemies) {
+      e.hp = 0;
+      e.setState('dead', host.time);
+    }
+    const frame = mergeSnap(emptyFrame(), JSON.parse(JSON.stringify(host.netFull(true))) as Record<string, unknown>);
+    mirror.apply(frame, null, 0, frame.t);
+    const next = promoteMirror(mirror, frame, host.heroes.map(() => SEAT), 'x', null);
+    next.rebuildCreep(frame.eh);
+    wipe(host);
+    wipe(next);
+    expect([next.boss!.maxHp, next.boss!.atk]).toEqual([host.boss!.maxHp, host.boss!.atk]);
+    expect(host.boss!.maxHp).toBe(mk(4).boss!.maxHp);
+  });
+});
+
 describe('X-1: đòn phối hợp luôn còn chỗ né', () => {
   const shapesFor = (region: string, n: number) => {
     const w = mk(n, region);
