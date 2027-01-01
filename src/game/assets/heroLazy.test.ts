@@ -43,7 +43,7 @@ describe('K-831 · hình nghề ẩn chỉ nạp khi cần', () => {
   });
 
   it('bé Sát Thủ / Dược Sĩ: đủ trang hình của mình (không kèm nghề ẩn kia) và đủ trang chiêu có clip nghề mình', () => {
-    for (const me of ['assassin_m', 'assassin_f', 'alchemist_m', 'alchemist_f']) {
+    for (const me of ['assassin_m', 'assassin_f', 'alchemist_m', 'alchemist_f', 'beastmaster_m', 'beastmaster_f']) {
       const { scene, tex } = fakeScene();
       queueHeroAtlases(scene, [me]);
       expect(hidden(tex), me).toEqual(pages(me));
