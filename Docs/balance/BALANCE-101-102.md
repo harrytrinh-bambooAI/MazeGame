@@ -1,4 +1,4 @@
-Phiên bản: v1.00 · 2027-01-01
+Phiên bản: v1.01 · 2027-01-01
 
 # Số cân bằng · 1.0.1 (đội 4–6 bé) và 1.0.2 (Giữ Cổng)
 
@@ -79,7 +79,7 @@ Gọi n là số bé lúc trước, m là số ghế còn giữ (rời hẳn ho�
 |---|---|---|
 | Quái đang sống | giữ nguyên máu, công | quái sinh sau, hoặc đặt lại khi cả đội ngã: hàng m (gồm `partyCreepMul(m)`) |
 | Trùm chưa bắt đầu | — | dựng theo hàng m |
-| **Trùm đang đánh, còn nửa máu** | giữ nguyên, không đổi giữa trận | nếu cả đội ngã: máu tối đa mới = máu tối đa cũ × `bossHpMul(m)` ÷ `bossHpMul(n)`, máu còn = cùng tỉ lệ. Ví dụ 6 → 4: còn 50 % vẫn 50 %, tổng 7,8 → 5,7 (ít hơn 27 %) |
+| **Trùm đang đánh, còn nửa máu** | giữ nguyên, không đổi giữa trận | nếu cả đội ngã: máu tối đa mới = máu tối đa cũ × `bossHpMul(m)` ÷ `bossHpMul(n)`, máu còn = cùng tỉ lệ. Ví dụ 6 → 4: còn 50 % vẫn 50 %, tổng 7,8 → 5,7 (ít hơn 27 %). «Tỉ lệ» hiểu theo `TECH-101` mục 3.3: tỉ lệ ở đầu pha đang đánh, vì `boss.reset` đặt máu về đầu pha |
 | Bản đồ, số quái đã sinh, vị trí bé | giữ nguyên | không sinh lại |
 | Luật đội (tự dậy, đỡ) | giữ | còn 1 bé vẫn là luật đội; tốc quái giữ ×1 của đội (không bật ×1,4 của chơi một mình) |
 
@@ -97,14 +97,124 @@ Gọi n là số bé lúc trước, m là số ghế còn giữ (rời hẳn ho�
 | 101-5-3 | `maxHitPct` 0,4, `bossHitPctParty` 0,45, không mẫu đòn mới (1.1) |
 | 101-6-1 | bé vào giữa: 1.1, chỉ quái sinh sau |
 | 101-6-3 | 1.5 |
-| 101-7-1, 7-2 | trần 180 (1.1); nếu gói vượt 16 KB hoặc khung hình dưới 30 thì hạ `enemyCapLevel` trước khi đổi số khác |
+| 101-7-1, 7-2 | trần 180 (1.1); Ben đo 180 quái, 6 bé, hàng 3: tin lớn nhất 15.023 byte, app tự chia (`TECH-101` mục 4.1); nếu gói vượt 16 KB hoặc khung hình dưới 30 thì hạ `enemyCapLevel` trước khi đổi số khác |
 | Mục 3 «Hàng cỡ đội», «Ngã» | 1.1, 1.2 |
 
-## Phần 2 · «Giữ Cổng»
+## Phần 2 · «Giữ Cổng» (1.0.2, 1–3 bé)
 
-Đang viết (K-260101-38, phần 2).
+Mọi số đều ĐỀ XUẤT CHƯA ĐO. Ý chính: **cổng tính bằng điểm, quái tính bằng «giây đánh», công lên bé tính bằng % máu**, nên bé cấp 1 và cấp 50 gặp cùng độ khó mà không cần bảng theo cấp.
+
+### 2.1 Cổng
+
+| Số | Giá trị | Lý do |
+|---|---|---|
+| Máu cổng | 100 điểm, như nhau mọi cấp, mọi số bé | bé thấy thanh, không thấy số |
+| Quái thường hoặc quái bắn xa đánh cổng | 1 điểm mỗi 2 s | |
+| Quái giáp (to) | 2 điểm mỗi 2 s | |
+| Boss nhỏ | 6 điểm mỗi 3 s | |
+| Chỗ đứng đánh cổng | tối đa **6 quái** cùng lúc, con sau chờ phía ngoài | chặn trường hợp cả bầy làm cổng tối trong vài giây (hỏi Ben cách làm) |
+| Ngưỡng hình | sáng > 60 · mờ 31–60 · tối 1–30 | V5 đọc một lần khi vào mờ, một lần khi vào tối |
+| Giờ nằm của chế độ | **8 s** (`downedMs` riêng); đỡ 1,5 s, dậy 50 % máu, bất tử 2 s | ngắn hơn 12 s của mê cung để bé không ngồi nhìn (PD-875) |
+
+**Kiểm ràng buộc PD-875 (tính tay):** tệ nhất là đợt 3 của ba bé, 6 chỗ gồm 4 quái giáp + 2 quái thường = 10 điểm mỗi 2 s = 5 điểm / s, cổng đầy chịu được 20 s không ai giữ. Bé nằm 8 s + đi lại 4 s mất tối đa 60 điểm, cổng còn 40 (một bé: 4 điểm / s, còn 52). Cả đội ngã một lần cũng vậy. Boss nhỏ một mình: 2 điểm / s, mất 24.
+
+### 2.2 Đợt quái
+
+3 đợt rồi boss nhỏ (chọn 3, không 4, để một ván ngắn). Thứ tự cố định, không bốc ngẫu nhiên.
+
+| | 1 bé | 2 bé | 3 bé | Thành phần |
+|---|---:|---:|---:|---|
+| Đợt 1 | 4 | 6 | 8 | toàn quái thường cận chiến |
+| Đợt 2 | 6 | 9 | 12 | thêm bắn xa, khoảng ¼ số quái (1 / 2 / 3 con) |
+| Đợt 3 | 8 | 12 | 16 | thêm quái giáp, ¼ số quái (2 / 3 / 4 con) |
+| Nhịp ra quái | nhóm 2 mỗi 8 s | nhóm 3 mỗi 8 s | nhóm 4 mỗi 8 s | đợt 1 / 2 / 3 ra xong sau 8 / 16 / 24 s |
+
+Quái đi hết đường từ cửa tới cổng trong **20 s**. Bé ở trong **2 ô** hoặc đánh thì quái quay sang bé; bé cách quá **3 ô** hoặc ngã thì quái về đường (AC-102-4-5).
+Đứng trong ô vai **1000 ms** không đi thì được tính (AC-102-4-2; ngắn hơn giữ nút đỡ 1,5 s, dài hơn đi ngang qua một ô).
+
+### 2.3 Sức quái theo cấp bé (AC-102-2-9, PD-882)
+
+| Thứ | Công thức | Quái thường / bắn xa | Quái giáp | Boss nhỏ 1 / 2 / 3 bé |
+|---|---|---:|---:|---:|
+| Máu | S giây × trung bình «sát thương đánh thường mỗi giây» (sau giáp quái) của các bé có mặt lúc quái ra | S = 2,5 | S = 4 | S = 30 / 50 / 70 |
+| Sát thương lên bé | % máu tối đa của **chính bé bị đánh** | 6 % | 8 % | 12 %, báo trước ≥ 1 s, không đòn chí tử |
+
+- Không dùng cấp trong máu và công, nên đội lệch cấp không cần luật riêng: bé cấp cao hạ nhanh hơn và đỡ cho bạn; bé cấp thấp không bị một đòn quá 12 %.
+- Cấp chỉ chọn **hình và kiểu đánh** của quái, lấy theo bé cấp **thấp nhất** trong đội: 1–10 Rừng, 11–20 Mỏ, 21–30 Đầm, 31–40 Thành Cổ, 41–50 Lâu Đài.
+- Chiêu, pet, cây, đồ tốt là phần làm ván dễ hơn cho bé đã chơi lâu. Có quá dễ hay không phải đo (2.6).
+- Bé vào giữa chừng hoặc rời: số quái, boss và trung bình sát thương tính lại **từ đợt sau**; quái đang sống giữ nguyên (AC-102-7-7, PD-888).
+
+### 2.4 Một ván dài bao lâu
+
+Đích **3–5 phút**, hợp bé 5–10 tuổi. Ước tính một bé: theo bảng 2.2 là 16 con thường và bắn xa × 2,5 s + 2 con giáp × 4 s = 48 s, boss 30 s, cộng lại 78 s đánh liên tục; nhân 2 cho di chuyển, thêm quái đi đường và 4 lần chuẩn bị, khoảng 4 phút. Ba bé: mỗi bé khoảng 32 s quái + 23 s boss, ván cũng khoảng đó.
+
+### 2.5 Thưởng
+
+| Lần thắng | Mỗi bé có mặt nhận (L = cấp của bé đó) | Cấp 1 / 10 / 20 / 30 / 40 / 50 |
+|---|---|---|
+| Đầu tiên | **150 + 45 × L** vàng, danh hiệu «Người Giữ Cổng» | 195 / 600 / 1050 / 1500 / 1950 / 2400 |
+| Thắng lại | **50 + 15 × L** vàng | 65 / 200 / 350 / 500 / 650 / 800 |
+
+Không EXP, không đồ, không trang sách, không rương ở cả hai lần.
+
+**Vì sao thắng lại thấp hơn mê cung thường:** thu một lượt mê cung lấy từ `BALANCE.md` mục 5 (≈ 30 quái + 4 rương + 1 hợp đồng: 670 / 1300 / 2100 / 3000 / 4100 vàng ở cấp 10 / 20 / 30 / 40 / 50). Đó là **ước tính cũ, không phải số đo trên 0.9.9**. Giả sử lượt thường chậm tới 8 phút:
+
+| Cấp | 10 | 20 | 30 | 40 | 50 |
+|---|---:|---:|---:|---:|---:|
+| Mê cung thường, vàng / phút | 84 | 163 | 263 | 375 | 513 |
+| Giữ Cổng thắng lại, ván 5 phút | 40 | 70 | 100 | 130 | 160 |
+| Giữ Cổng thắng lại, ván 3 phút | 67 | 117 | 167 | 217 | 267 |
+
+Thấp hơn ở mọi ô trong bảng. Đo lại: vàng / phút Giữ Cổng ≤ 0,8 × mê cung thường cùng cấp, dùng thời gian ván Giữ Cổng **ngắn nhất** đo được.
+
+### 2.6 Cách đo (AC-102-2-5)
+
+Bot 1, 2, 3 bé × cấp 5, 20, 40 × 9 seed; thêm một ca đội lệch cấp (5 + 40) và ca một mình mỗi nghề ở cấp 5.
+
+| Bot | Đạt khi |
+|---|---|
+| Bot thường (đánh, đỡ, dùng chiêu) | thắng ≥ 7/9; giữa 9 ván dài 3–5 phút; cổng còn 30–80 điểm; ≤ 3 lần ngã mỗi bé |
+| Bot «bé nhỏ» (chỉ đánh thường, chậm 1 s, cấp 5, một mình) | thắng ≥ 5/9 |
+| Bot đứng yên | thua 9/9 (cổng phải có ý nghĩa) |
+
+Nếu bot thường giữ cổng trên 80 điểm ở cấp cao thì tăng S, không đổi máu cổng. Nếu bot «bé nhỏ» trượt thì giảm số quái đợt 3 trước.
+
+### 2.7 AC ↔ số (US-102)
+
+| AC | Số / mục |
+|---|---|
+| 102-2-4 | 2.2 (số quái), 2.3 (máu, công) |
+| 102-2-5 | 2.4, 2.6 |
+| 102-2-9 | 2.3 |
+| 102-3-2, 3-4 | 2.1 (cổng không tự đầy) |
+| 102-3-3 | 2.1 ngưỡng hình |
+| 102-4-2 | 2.2 (1000 ms) |
+| 102-4-5 | 2.2 (2 ô / 3 ô) |
+| 102-4-7 | 2.1, 2.3 (boss nhỏ) |
+| 102-4-8 | 2.2 (3 đợt) |
+| 102-5-7, 5-9 | 2.1 (8 s, 6 chỗ, phép kiểm) |
+| 102-6-1 | 2.5 lần đầu |
+| 102-6-4 | 2.5 thắng lại |
+| 102-7-7 | 2.3 (từ đợt sau) |
+| Mục 2.3 «số quái và máu boss theo cỡ đội» | 2.2, 2.3 |
+
+## Phần 3 · Việc phải đo, câu còn mở
+
+**Kém chắc nhất:** (1) hệ số chen chúc của máu trùm 4–6 bé; (2) ca 6 → 1 trong bản đồ cỡ 6; (3) số S và thời gian ván Giữ Cổng; (4) vàng mê cung thường (ước tính cũ).
+
+**Đo trước khi chốt:** mục 1.4, 1.5, 2.6 và vàng / phút ở 2.5. Chưa đo thì ca tương ứng ghi TBD, không ghi Đạt.
+
+**Hỏi Ben:** trần hồi máu trùm cho đội trên 3 (1.1); 6 chỗ đứng quanh cổng; quái lấy máu theo sát thương mỗi giây của đội (`TECH-101` mục 9 đã ước 0,5 Dev cho sức mạnh theo cấp).
+
+**Cho Mia (không trả lời thì làm theo mặc định):**
+
+| Mã | Câu hỏi bằng lời thường | Mặc định |
+|---|---|---|
+| Q-K1 | Trùm được hồi máu mỗi khi một bé ngã lần đầu. Đội 4–6 bé có hạ mỗi lần hồi để tổng không hơn đội 3 bé không? | Hạ: mỗi lần `healPct × 3 ÷ n` |
+| Q-K2 | Giữ Cổng thắng lần đầu cho bao nhiêu? | 150 + 45 × cấp vàng và danh hiệu, không EXP |
 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2027-01-01 | K-260101-38: phần 2 Giữ Cổng, phần 3 việc phải đo và câu cho Mia; mục 1.5, 1.6 khớp TECH-101 | (BA) Kane |
 | v1.00 | 2027-01-01 | K-260101-38: phần 1 đội 4–6 bé (đề xuất chưa đo) | (BA) Kane |
