@@ -1,4 +1,4 @@
-Phiên bản: v1.07 · 2027-01-02
+Phiên bản: v1.08 · 2027-01-02
 
 # 1.0.0 · Chọn bé + nghề tự do · User Story + AC Dev-Ready
 
@@ -94,14 +94,14 @@ Chỗ nguồn không nói ghi **[TẠM]** và có câu hỏi ở mục 14. Khôn
 | AC-100-5-1 | EST 4.1 (`outfits`) | D1 đổi Hộ vệ → Xạ thủ | Ngay lúc đổi | Bộ Hộ vệ được nhớ: từng ô → đúng id món | vitest |
 | AC-100-5-2 | PLAN 4.3 | Như trên | Sau khi đổi | Món Xạ thủ không dùng được (kiếm, khiên...) tự về balo, **không mất, không bán, không đổi chỉ số / cường hóa**; món dùng chung (ví dụ nhẫn) vẫn mặc | vitest: số món trước = sau |
 | AC-100-5-3 | PLAN 4.2 | Xạ thủ thay 1 nhẫn rồi đổi về Hộ vệ | Sau khi đổi | Mặc lại đúng bộ Hộ vệ đã nhớ, kể cả nhẫn cũ. Đổi về Xạ thủ: đúng bộ Xạ thủ | vitest + e2e |
-| AC-100-5-4 | EST D3 · PD-760 | Nghề chưa từng chơi | Đổi sang lần đầu | Nhận vũ khí (và khiên nếu nghề có ở `STARTER_KIT`) khởi đầu, mặc sẵn; **một lần cho mỗi nghề**, không thêm bình. Đổi qua lại 10 lần: vẫn đúng 1 bộ khởi đầu mỗi nghề; không ô vũ khí trống | vitest 6 nghề |
+| AC-100-5-4 | EST D3 · PD-760 | Nghề chưa từng chơi | Đổi sang lần đầu | Nhận vũ khí (và khiên nếu nghề có ở `STARTER_KIT`) khởi đầu, mặc sẵn; **một lần cho mỗi nghề**, không thêm bình. Đổi qua lại 10 lần: vẫn đúng 1 bộ khởi đầu mỗi nghề; đổi nghề không tự làm trống ô vũ khí (ngoại lệ duy nhất: vũ khí bé đã đổi cho bạn, AC-100-5-11, PD-1019) | vitest 6 nghề |
 | AC-100-5-5 | EST D2 · Harry 02/01 · PD-1008 | Món thuộc bộ đã nhớ của nghề khác | Bán, bán nhanh, tự bán, chế / phân giải (nếu có tiêu món) | Đều bị chặn như món đang mặc; "bán nhanh tất cả" bỏ qua món đó. (Đổi đồ với bạn **không** bị chặn: AC-100-5-11) | vitest mỗi đường một ca |
 | AC-100-5-6 | AC-100-5-5 **[TẠM dấu]** Q-Dom-2 | Mở balo | Nhìn món trong bộ nghề khác | Có dấu icon nghề; chạm thấy vì sao không bán được | e2e + ảnh |
 | AC-100-5-7 | `canEquip` | Món dùng chung đã rời ô hoặc món nhớ không còn | Đổi về nghề đó | Ô nào còn món và mặc được thì mặc, ô còn lại để trống; không lỗi, không chặn đổi | vitest |
 | AC-100-5-8 | PD-747 | Đổi nghề | Xem "Mặc đồ tốt nhất" và tự mặc | Không tự chạy lúc đổi; bé bấm thì theo nghề đang chơi như hiện nay, và không làm mất bộ nhớ của nghề khác | vitest |
 | AC-100-5-9 | PD-1006 | Đang cầm một vũ khí (ví dụ Còi), Tự mặc đồ bật; nhận hoặc đang có trong balo một vũ khí **loại khác** cùng nghề (Trượng) có Chiến lực cao hơn | Nhặt giữa ván, ra khỏi ván, lên cấp, mở game, bật công tắc, bấm "Mặc đồ tốt nhất" | Loại vũ khí không đổi, khiên đang cầm không bị tháo; món vào balo (vẫn có dấu ↑ như nay). Vũ khí **cùng loại** tốt hơn vẫn tự mặc; ô vũ khí trống thì mặc loại nào của nghề cũng được; vũ khí của nghề khác không bao giờ tự mặc; ô khác (giáp, nhẫn...) như cũ | vitest: 6 nghề, cả đường giữa ván và quét |
 | AC-100-5-10 | PD-1006 | Bé tự chạm một vũ khí loại khác trong balo và bấm Mặc | Sau đó chơi, nhặt đồ, lên cấp | Loại bé vừa chọn được giữ; Tự mặc đồ chỉ nâng trong loại đó, tới khi bé tự đổi | vitest + e2e |
-| AC-100-5-11 | Harry 02/01 · PD-1008 | Món (vũ khí, khiên, giáp...) nằm trong bộ đã nhớ của nghề khác, không đang mặc, không khoá ⭐, không phải vật nhiệm vụ / pet; bạn có thể khác nghề, chưa dùng được món đó | Đổi đồ với bạn: đặt món, hai bên đồng ý; hoặc huỷ | Đổi được (mọi món của mọi nghề). Đổi xong: món rời khỏi bộ đã nhớ của nghề kia; đổi sang nghề đó thấy ô trống, không lỗi. Huỷ hoặc thất bại: bộ còn nguyên. Bạn nhận món dù chưa dùng được. Đang đổi dở thì chưa đổi nghề được (AC-100-7-5) | vitest + e2e 2 máy |
+| AC-100-5-11 | Harry 02/01 · PD-1008 | Món (vũ khí, khiên, giáp...) nằm trong bộ đã nhớ của nghề khác, không đang mặc, không khoá ⭐, không phải vật nhiệm vụ / pet; bạn có thể khác nghề, chưa dùng được món đó | Đổi đồ với bạn: đặt món, hai bên đồng ý; hoặc huỷ | Đổi được (mọi món của mọi nghề). Đổi xong: món rời khỏi bộ đã nhớ của nghề kia; đổi sang nghề đó thấy ô trống, không lỗi, **vẫn đánh được** bằng đòn thường của nghề (đánh quái thì quái mất máu; tay cầm hình vũ khí mặc định của nghề), không phát lại đồ khởi đầu; vũ khí dùng được nhận sau đó tự mặc vào ô trống (PD-1006, PD-1019). Huỷ hoặc thất bại: bộ còn nguyên. Bạn nhận món dù chưa dùng được. Đang đổi dở thì chưa đổi nghề được (AC-100-7-5) | vitest + e2e 2 máy |
 
 ## 7. US-100-6 · Phòng Thử Chiêu
 
@@ -114,7 +114,7 @@ Phạm vi theo PLAN: "thử mọi chiêu / nghề trên bù nhìn, không thua, 
 | AC-100-6-3 | PLAN mục 0 | Trong phòng | Chọn Lối | Thử được bất kỳ Lối nào của nghề, không cần điểm | vitest |
 | AC-100-6-4 | PLAN 1.1 · G13 US-091 | Đánh bù nhìn 3 phút, dùng bình nếu có nút | Ra khỏi phòng | Bản lưu y nguyên: EXP, vàng, đồ, bình, nhiệm vụ, điểm, ⭐, ô chiêu, nghề đang chơi đều không đổi; mana / hồi chiêu không để lại dư âm | vitest so bản lưu |
 | AC-100-6-5 | PLAN 1.1 "không thua" | Trong phòng | Đứng bất kỳ lâu | Máu không giảm, không có màn thua | e2e |
-| AC-100-6-6 | PLAN 0.7 · US-092 (hoãn nút) · PD-950 | Màn Gợi ý Lối đã ra 1 gợi ý | Bấm "Thử 3 phút" | Vào Phòng Thử với Lối đó; ra thì về màn Gợi ý. Không đẩy bé ra, không đếm ngược, hết 3 phút vẫn ở trong phòng tới khi bé tự ra (PD-768). Bé đang trong tổ / làng chung / chờ bạn: nút "Thử" hiện 🔒 (AC-100-7-2), không vào phòng | e2e |
+| AC-100-6-6 | PLAN 0.7 · US-092 (hoãn nút) · PD-950 | Màn Gợi ý Lối đã ra 1 gợi ý | Bấm "Thử 3 phút" | Vào Phòng Thử với Lối đó; ra thì về màn Gợi ý. Không đẩy bé ra, không đếm ngược, hết 3 phút vẫn ở trong phòng tới khi bé tự ra (PD-768). Bé đang trong tổ / làng chung / chờ bạn: nút "Thử" hiện 🔒 (AC-100-7-2), không vào phòng. Giao diện hiện không mở được màn Gợi ý khi có bạn nên vế 🔒 kiểm bằng lệnh như TC-100-8-3, không thêm đường mở màn (PD-1021) | e2e |
 | AC-100-6-7 | PD-769 | Thử nghề khác nghề đang chơi | Vào phòng | Chỉ số theo cấp của bé; cầm vũ khí khởi đầu cho mượn của nghề đó, không vào balo | vitest |
 
 ## 8. US-100-7 · Khi không được đổi
@@ -148,7 +148,7 @@ Phạm vi theo PLAN: "thử mọi chiêu / nghề trên bù nhìn, không thua, 
 | AC-100-9-1 | PD-730 | 1.0.0, ba cờ bật mặc định | Mở màn đăng ký, Bệ, Phòng Thử | 6 nghề; không đòi cấp, không trả tiền | e2e |
 | AC-100-9-2 | PD-730 | Một nghề mới chưa đạt điều kiện mở (cờ tắt) | Như trên | Nghề đó không xuất hiện ở cả 3 chỗ (không thẻ "Sắp có"). Nhân vật đã là nghề đó vẫn mở và chơi được | e2e 3 cờ |
 | AC-100-9-3 | PD-508 · D1-a · PD-947 | Mỗi nghề đang mở × 6 ngoại hình | Đứng, đi, đánh, dùng chiêu, ngã | Đầu / bảng màu đúng bé, thân đúng nghề ở mọi clip; 0 hình tạm, 0 ô trống (khi cặp đã tải; lúc đang tải theo AC-100-9-4) | ảnh quét 36 cặp |
-| AC-100-9-4 | PD-560 · PD-947 · PD-1009 | Bé đổi nghề | Xem thẻ người chơi, sảnh, chân dung; vào Làng / mê cung khi hình chưa tải | Chân dung, tên và icon nghề đúng bé + nghề mới ngay. Không màn chờ. Lúc đang tải, danh sách bạn đã lưu hiện chân dung nghề. Không bao giờ hiện mặt hay nghề của bé khác, **trừ đúng một ngoại lệ "hình lùi Hộ Vệ"**: chỉ **thân nhân vật trong Làng / mê cung / Phòng Thử** (của mình và của bạn chơi chung) ở **ba nghề mới**, khi hình nghề đó đang tải hoặc tải lỗi và chưa có hình gốc của đúng nghề: vẽ thân Hộ Vệ cùng giới. Kéo dài tới khi hình về thì thay ngay (không phải vào lại màn); tải lỗi thì giữ tới khi tải được; đã tải xong thì không còn hình lùi. Không được dùng ở chân dung, thẻ người chơi, sảnh, danh sách bạn đã lưu, màn tạo bé, Bệ đổi nghề (xem trước). Ba nghề cũ chỉ lùi về hình của đúng nghề mình, không lùi về Hộ Vệ | e2e |
+| AC-100-9-4 | PD-560 · PD-947 · PD-1009 | Bé đổi nghề | Xem thẻ người chơi, sảnh, chân dung; vào Làng / mê cung khi hình chưa tải | Chân dung, tên và icon nghề đúng bé + nghề mới ngay. Không màn chờ. Lúc đang tải, danh sách bạn đã lưu hiện chân dung nghề. Không bao giờ hiện mặt hay nghề của bé khác, **trừ đúng một ngoại lệ "hình lùi Hộ Vệ"** (PD-1009, PD-1020; đầu có thể là đầu mặc định của Hộ Vệ, tên và icon nghề vẫn đúng): chỉ **thân nhân vật trong Làng / mê cung / Phòng Thử** (của mình và của bạn chơi chung) ở **ba nghề mới**, khi hình nghề đó đang tải hoặc tải lỗi và chưa có hình gốc của đúng nghề: vẽ thân Hộ Vệ cùng giới. Kéo dài tới khi hình về thì thay ngay (không phải vào lại màn); tải lỗi thì giữ tới khi tải được; đã tải xong thì không còn hình lùi. Ngoài thân trong ván, hình lùi chỉ thêm ở ô xem trước của màn tạo bé, Bệ, Balo (PD-1020); không được dùng ở chân dung, thẻ người chơi, sảnh, danh sách bạn đã lưu. Ba nghề cũ chỉ lùi về hình của đúng nghề mình, không lùi về Hộ Vệ | e2e |
 
 ## 11. US-100-10 · Màn hình cho bé chưa biết đọc
 
@@ -224,6 +224,7 @@ Q-Mia đã đóng hết (PD-760, 765..772); Q-Ben, Q-Dom còn mở.
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.08 | 2027-01-02 | K-260101-194: ba câu của June (Q-QC-100-7..9): PD-1019 (AC-100-5-4, 5-11: ô vũ khí trống sau khi đổi đi), PD-1020 (AC-100-9-4: hình lùi thêm ở ba ô xem trước), PD-1021 (AC-100-6-6 kiểm bằng lệnh). Số AC không đổi (65) | (PO) Mia |
 | v1.07 | 2027-01-02 | K-260101-186: PD-1006 (thêm AC-100-5-9, 5-10), PD-1008 theo Harry (AC-100-5-5 bỏ đổi đồ, thêm 5-11), PD-1009 (AC-100-9-4 ngoại lệ hình lùi Hộ Vệ). 65 AC | (PO) Mia |
 | v1.06 | 2027-01-01 | K-260101-163: PD-989: AC-100-7-3 kiểm bằng lệnh. Số AC không đổi | (PO) Mia |
 | v1.05 | 2027-01-01 | K-260101-138: PD-972: AC-100-7-2 làng chung có chủ bản cũ cũng khoá. Số AC không đổi | (PO) Mia |
