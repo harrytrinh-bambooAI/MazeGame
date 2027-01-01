@@ -596,8 +596,10 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
       force((n) => n + 1);
     });
     if (s.room.phase !== 'lobby') s.browse(); // phiên giữ lại sau ván chung đã ở trong phòng
+    app.openLobby = s; // K-260101-01: khoá đổi nghề thấy phòng của sảnh đang mở
     return () => {
       off();
+      if (app.openLobby === s) app.openLobby = null;
       if (!handedOff.current) s.conn.stop();
     };
   }, []);
@@ -767,6 +769,10 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
   const started = room.phase === 'started';
   // Đổi đồ (PD-477): engine chỉ sống ở pha sảnh; nút Đổi ẩn khi chơi một mình hoặc công tắc phụ huynh tắt.
   const trade = useTrade({ app, s, charId: char?.id, active: room.phase === 'lobby' && !room.waiting });
+  useEffect(() => {
+    app.tradeOpen = trade.active;
+    return () => void (app.tradeOpen = false);
+  }, [trade.active]);
   const inRoom = room.phase === 'lobby' || started;
   const partyMembers = started ? room.members.filter((m) => room.party.includes(m.seat)) : room.members;
 
