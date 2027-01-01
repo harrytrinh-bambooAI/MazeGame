@@ -200,3 +200,16 @@ describe('đọc lần lượt, không chồng tiếng (AC-102A-2-3, 2-4, 3-3)',
     expect(() => sayLines(['Một.', 'Hai.'], sp)()).not.toThrow();
   });
 });
+
+describe('tắt tiếng khi màn đang mở (K-260101-84 M3)', () => {
+  it('đổi âm lượng giọng qua 0 thì báo để 🔊 / 🔇 vẽ lại; đổi to nhỏ thì không báo', () => {
+    const sp = new Speech(null, () => null);
+    const fn = vi.fn();
+    sp.onChange(fn);
+    sp.volume = 0.5;
+    expect(fn).not.toHaveBeenCalled();
+    sp.volume = 0;
+    sp.volume = 0.8;
+    expect(fn).toHaveBeenCalledTimes(2);
+  });
+});

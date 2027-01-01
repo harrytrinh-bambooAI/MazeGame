@@ -7,7 +7,7 @@ test.skip(!RELAY_URL, 'đặt VITE_RELAY_URL=ws://127.0.0.1:5346/lan');
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { startRelayServer } from '../../tools/relay/relay-server.mjs';
-import { skipTutorials, waitForMaze, submitCreate, CLASS_BY_NAME } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate, CLASS_BY_NAME, pickMode } from './helpers';
 
 const EV = 'Docs/qa/soc8/ev';
 mkdirSync(EV, { recursive: true });
@@ -78,7 +78,7 @@ async function startTeam(A: P, rest: P[], mode?: 'story' | 'free', pre?: () => P
   for (const p of rest) await joinCode(p.page, code);
   await expect(A.page.getByTestId('lobby-start')).toHaveAttribute('data-alone', '0', { timeout: 10_000 });
   if (mode === 'story') {
-    await tapAny(A.page, 'lobby-mode-story');
+    await pickMode(A.page, 'story');
     await expect(A.page.getByTestId('lobby-story-target')).toBeVisible({ timeout: 15_000 });
   }
   if (pre) await pre();

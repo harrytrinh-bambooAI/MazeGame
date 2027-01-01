@@ -185,13 +185,15 @@ for (const { w, h, sa } of SIZES) {
       const code = await createRoom(A);
       for (const p of rest) await joinCode(p.page, code);
       for (const p of ps) await expect(p.page.locator('[data-testid^="member-"][data-away]')).toHaveCount(6, { timeout: 20_000 });
+      await A.page.getByTestId('lobby-place').tap();
       const v = A.page.getByTestId('lobby-region-village');
       await expect(v).toBeVisible();
-      expect((await v.textContent())!.replace(/[\s✓🔒]/g, '')).toBe('🏡'); // chỉ icon
+      expect((await v.textContent())!.replace(/[\s✓🔒]/g, '')).toBe('🏡Làng'); // icon + chữ ngắn (US-102 màn B)
       const vb = (await v.boundingBox())!;
       expect(Math.min(vb.width, vb.height)).toBeGreaterThanOrEqual(43.5);
       await v.tap();
       await expect(v).toHaveAttribute('aria-checked', 'true');
+      await A.page.getByTestId('region-ok').tap();
       for (const p of rest) await expect(p.page.getByTestId('lobby-follow')).toHaveAttribute('data-region', 'village', { timeout: 15_000 });
       await audit(A.page, 'host đã chọn 🏡');
       await A.page.screenshot({ path: `${SHOTS}/village-pick-${w}x${h}${sa ? '-sa21' : ''}.png` });

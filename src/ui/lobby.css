@@ -105,8 +105,6 @@
 .lb-bottom { flex: none; display: flex; justify-content: center; min-height: 56px; }
 .lb-bottom .lb-btn.big { flex: 1 1 0; min-width: 112px; max-width: 260px; }
 /* B-372: hàng nút dưới không tràn ngang khi nhiều vùng / có mức boss — vùng co tới 44 px, 🚀 co tới 112 px (trước đó cố định 260). */
-.lb-regions { flex: 0 1 auto; min-width: 0; }
-.lb-regions .lb-rthumb { flex: 0 1 56px; min-width: 44px; }
 .lb-story { white-space: nowrap; flex: none; }
 
 /* Mã Internet 6 số: mỗi ô ≥ 44 px (DES-BAG-01 §3.3), cả hàng vừa 667 px. */
@@ -166,9 +164,6 @@
 .lb-card .lb-digits i { font-size: 16px; min-width: 16px; }
 
 /* K-48 đội trưởng: ô bản đồ dạng ảnh, 🚀 mờ khi một mình, chip khoá "theo 👑" của khách (DES-PARTY-MAP-01 §2.2–2.3). */
-.lb-regions { display: flex; gap: 6px; align-items: center; margin-right: 8px; }
-.lb-rthumb { position: relative; width: 56px; height: 48px; background-size: cover; background-position: center; border-width: 3px; }
-.lb-rthumb.on { outline: 3px solid #fff; outline-offset: -1px; }
 .lb-tick { position: absolute; right: -6px; top: -8px; font: 900 13px/18px var(--font); width: 20px; height: 20px; border-radius: 50%; background: var(--lime); color: #04210f; text-align: center; font-style: normal; }
 .lb-go { position: relative; }
 .lb-go[aria-disabled='true'] { opacity: 0.45; filter: grayscale(0.6); }
@@ -181,9 +176,6 @@
 .lb-member.nope .lb-split { outline: 2px solid #ffd23f; outline-offset: 2px; border-radius: 8px; }
 .lb-need { position: absolute; right: -4px; top: -10px; font: 800 14px/1 var(--font); background: #000a; border-radius: 10px; padding: 3px 5px; font-style: normal; }
 .lb-follow { min-width: 150px; min-height: 56px; border: 3px solid var(--gold); background: color-mix(in srgb, var(--gold) 12%, var(--card)); font-family: var(--font-title); font-weight: 800; }
-.lb-fthumb { display: inline-block; width: 62px; height: 42px; border: 3px solid var(--line); border-radius: 8px; background-size: cover; background-position: center; background-color: #1a1d3d; text-align: center; line-height: 36px; }
-.lb-fthumb.empty { border-style: dashed; opacity: 0.6; }
-@media (prefers-reduced-motion: no-preference) { .lb-fthumb { transition: opacity 0.15s; } }
 
 /* NET-PING-01: cột sóng + ms trên thẻ thành viên */
 .lb-ping { display: inline-flex; align-items: center; gap: 3px; flex: none; font: 800 12px var(--font); color: #46d36a; }
@@ -199,7 +191,8 @@
 .lb-lockswitch { display: flex; gap: 8px; }
 .lb-lockswitch .lb-btn { min-width: 100px; min-height: 56px; font-size: 22px; }
 .lb-create { gap: 20px; }
-.lb-create-go { width: 120px; min-height: 96px; justify-content: center; }
+.mp-foot .lb-lockswitch { display: flex; gap: 6px; }
+.mp-foot .lb-lockswitch .lb-btn { min-height: 48px; font-size: 18px; }
 .lb-pinhead { display: inline-flex; align-items: center; gap: 6px; font-size: 22px; }
 /* ROOM-LOCK-01: thẻ phòng Internet có mã 6 số → ô số nhỏ hơn để 3 thẻ vừa 667 px */
 .lb-card .lb-digits.six { gap: 2px; }
@@ -215,9 +208,7 @@
 .vic-wait-txt { font-size: 15px }
 
 /* HOTFIX 0.7.8: chế độ đội 📜 Cốt truyện / 🌀 Tự do (nút ≥ 44 px, icon trước) + chip màn cốt truyện của đội. */
-.lb-modes { display: flex; gap: 6px; align-items: center; margin-right: 8px; }
-.lb-mode { min-width: 48px; min-height: 48px; font-size: 24px; padding: 0 8px; }
-.lb-mode.on { outline: 3px solid #fff; outline-offset: -1px; }
+.lb-fthumb { display: inline-block; width: 62px; height: 42px; border: 3px solid var(--line); border-radius: 8px; background-size: cover; background-position: center; background-color: #1a1d3d; text-align: center; line-height: 36px; }
 .lb-story { display: inline-flex; align-items: center; gap: 6px; margin-right: 8px; font-family: var(--font-title); font-weight: 800; font-size: 20px; }
 /* 0.7.10: mức boss của đội (⭐ Dễ / ⭐⭐ Vừa / ⭐⭐⭐ Khó); khách chỉ xem */
 .lb-diffs { display: inline-flex; gap: 6px }

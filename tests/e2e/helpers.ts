@@ -81,3 +81,25 @@ export async function submitCreate(page: Page, how: 'enter' | 'click' | 'tap' = 
 }
 /** Bài cũ chọn thẻ nghề theo tên hiện. */
 export const CLASS_BY_NAME: Record<string, ClassName> = { 'Hộ vệ': 'guardian', 'Xạ thủ': 'ranger', 'Pháp sư': 'mage', 'Sát Thủ': 'assassin', 'Dược Sĩ': 'alchemist', 'Gọi Thú': 'beastmaster' };
+
+/** US-102: đội trưởng đổi trò trong phòng (nút ảnh trò → thẻ → ✔). */
+export async function pickMode(page: Page, id: string) {
+  await page.getByTestId('lobby-pick').click();
+  await page.getByTestId(`mode-card-${id}`).click();
+  await page.getByTestId('mode-ok').click();
+}
+
+/** US-102: đội trưởng đổi vùng 🌀 (nút ảnh vùng → ô vùng → ✔). */
+export async function pickRegion(page: Page, id: string) {
+  await page.getByTestId('lobby-place').click();
+  await page.getByTestId(`lobby-region-${id}`).click();
+  await page.getByTestId('region-ok').click();
+}
+
+/** US-102: các vùng đội trưởng chọn được (mở màn chọn vùng, đọc, ✔ giữ nguyên vùng đang chọn). */
+export async function regionIds(page: Page) {
+  await page.getByTestId('lobby-place').click();
+  const ids = await page.locator('[data-testid^="lobby-region-"]').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset['testid']!.replace('lobby-region-', '')));
+  await page.getByTestId('region-ok').click();
+  return ids;
+}

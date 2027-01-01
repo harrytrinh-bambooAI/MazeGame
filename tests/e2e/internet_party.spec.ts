@@ -4,7 +4,7 @@
 // (relay chạy trong tiến trình test bằng startRelayServer, cổng RELAY_PORT mặc định 5253; không đặt biến thì bỏ qua.)
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { startRelayServer } from '../../tools/relay/relay-server.mjs';
-import { skipTutorials, waitForMaze, submitCreate } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate, pickRegion, regionIds } from './helpers';
 
 const RELAY_URL = process.env['VITE_RELAY_URL'] ?? '';
 const RELAY_PORT = Number(process.env['RELAY_PORT'] ?? 5253);
@@ -121,18 +121,18 @@ test('Internet: khách tự theo bản đồ đội trưởng, 🚀 → vào; v�
   await typeCode(B, code);
   await expect(B.page.getByTestId('lobby-code')).toBeVisible();
   await expect(A.page.locator('[data-testid^="member-"][data-away]')).toHaveCount(2);
-  const ids = (await A.page.locator('[data-testid^="lobby-region-"]').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.testid!.replace('lobby-region-', ''))));
+  const ids = await regionIds(A.page);
   expect(ids.length).toBeGreaterThan(1);
   const [mapA, mapB] = [ids[0]!, ids[1]!];
-  await tap(A, `lobby-region-${mapA}`);
+  await pickRegion(A.page, mapA);
 
   await test.step('B tự theo bản đồ của đội trưởng A (chip 🔒, chạm không đổi); A đổi bản đồ → B đổi theo, không còn 🔀', async () => {
     await expect(B.page.getByTestId('lobby-follow')).toHaveAttribute('data-region', mapA, { timeout: 5_000 });
     await expect(B.page.getByTestId('lobby-ready')).toHaveCount(0);
     await expect(B.page.locator('[data-testid^="lobby-region-"]')).toHaveCount(0); // khách không có dãy chọn
-    await B.page.getByTestId('lobby-follow').tap();
+    await B.page.getByTestId('follow-lock').tap();
     await expect(B.page.getByTestId('lobby-follow')).toHaveAttribute('data-region', mapA);
-    await tap(A, `lobby-region-${mapB}`);
+    await pickRegion(A.page, mapB);
     for (const p of [A, B]) await expect(p.page.getByTestId('member-map-1')).toHaveAttribute('data-region', mapB, { timeout: 5_000 });
     await expect(B.page.getByTestId('lobby-follow')).toHaveAttribute('data-region', mapB, { timeout: 5_000 });
     await expect(A.page.locator('[data-testid^="member-split-"]')).toHaveCount(0);

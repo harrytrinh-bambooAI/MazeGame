@@ -1,4 +1,4 @@
-// US-102 AC-102A-2-6 / K-260101-181: màn B chọn vùng theo mẫu CHON-CHE-DO-102 (lưới trái, hình to phải). Chưa nối vào sảnh (M3).
+// US-102 AC-102A-2-6 / K-260101-181: màn B chọn vùng theo mẫu CHON-CHE-DO-102 (lưới trái, hình to phải). Sảnh mở ở `lobbyModes.tsx`.
 // Câu của vùng không in trên màn: nằm sau 🔊; chạm hình to (hoặc 🔇) thì mở màn phóng to có chữ. Người gọi giữ `value`, đưa danh sách vùng bé đã mở và hai nút dưới.
 import { useEffect, useRef } from 'preact/hooks';
 import { getContent, type RegionDef } from '@/content';
@@ -17,7 +17,8 @@ export function ModeRegions({
   onPick,
   footStart,
   footEnd,
-}: Pick<ModePickerProps, 'footStart' | 'footEnd'> & { regions: readonly RegionDef[]; value: string; readAloud: boolean; onPick: (r: RegionDef) => void }) {
+  testid = 'region-',
+}: Pick<ModePickerProps, 'footStart' | 'footEnd'> & { regions: readonly RegionDef[]; value: string; readAloud: boolean; onPick: (r: RegionDef) => void; /** Đầu testid của ô vùng (sảnh giữ `lobby-region-`). */ testid?: string }) {
   const { zoom, root, open, close } = useZoom<RegionDef>('[data-testid=region-zoom]');
   const stop = useRef(() => {});
   const say = (r: RegionDef) => {
@@ -45,7 +46,7 @@ export function ModeRegions({
                 data-nav
                 role="radio"
                 class={`mp-card${r === picked ? ' on' : ''}`}
-                data-testid={`region-${r.id}`}
+                data-testid={`${testid}${r.id}`}
                 aria-label={r.name}
                 aria-checked={r === picked}
                 onClick={() => {
@@ -54,7 +55,7 @@ export function ModeRegions({
                   else stop.current();
                 }}
               >
-                <ModePic art={r.id} dir="regions" icon="🗺" />
+                <ModePic art={r.id} dir="regions" icon={r.id === 'village' ? '🏡' : '🗺'} />
                 <span class="mp-lb">{SHORT[r.id] ?? r.name}</span>
                 {r === picked && <i class="mp-badge">✓</i>}
               </button>
