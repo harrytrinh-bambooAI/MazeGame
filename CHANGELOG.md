@@ -13,6 +13,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ (bản 1.0.1): game đã hiểu phòng 4–6 bé nhưng vẫn đặt trần 3; phòng có bạn dùng bản cũ thì sảnh hiện đúng 3 ô cho mọi máy (K-260101-53).
 - Nội bộ (bản 1.0.1): ở phòng đông, bạn vào sau thứ hai trở đi dựng đúng mê cung của chủ phòng (K-260101-53).
 - Nội bộ (bản 1.0.1): máy chủ phòng nhận được trần 3–6 bé và có công tắc hạ trần; phòng 3 bé như cũ, chưa mở đội đông trong game (K-260101-53).
+- Thêm 20 tranh cho màn tạo phòng (chưa gắn vào game): ảnh trò và ba hình chỉ cách chơi của Cốt truyện, Tự do, Hai Đèn, Giữ Đèn; hình điểm riêng của Mỏ Pha Lê, Đầm Lầy Sương, Thành Cổ Bánh Răng, Lâu Đài Nhật Nguyệt (K-260101-68).
+- Tranh mới cho màn tạo phòng (chưa gắn vào game): ảnh trò «Giữ Cổng», ba hình chỉ cách chơi và hình điểm riêng của Rừng Đom Đóm (K-260101-59).
 - Khung giới thiệu chiêu: tên hệ Ám, Độc, Y dược, Sinh Vật có màu riêng (hết chữ trắng), nhánh hệ Ám trong vòng Trấn Phái hiện đường nối tím; Dây Siết vẫn quấn dây khi bé khác tung chiêu chen ngang (K-260101-27).
 - Nội bộ: thêm bài kiểm «đăng nhập ID mà máy chủ giữ bản mới hơn game» không ghi gì, bé đang có vẫn chơi (K-260101-22).
 - Nội bộ: thêm bài kiểm tự động cho Đổi nghề (bản lưu thật của bản cũ nâng lên không mất gì) và phần còn thiếu của Người Gọi Thú (K-260101-22).
