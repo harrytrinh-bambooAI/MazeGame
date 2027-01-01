@@ -2,7 +2,7 @@
 import { LanConnection, type ConnState, type WebSocketCtor } from './connection';
 import { z } from 'zod';
 import { Code, CLS2_FLAG, CLS3_FLAG, CLS4_FLAG, COOP_FLAG, ENG_FLAG, G6_FLAG, LAN_PATH, MAX_MEMBERS, P6_FLAG, PROTOCOL_VERSION_P6, ROOM_MAX_P6, SOC_FLAG, parseAppMsg, Seat, type AppMsg, type ClientMsg, type SeatBase, type SeatSummary, type StartInfo } from './protocol';
-import { canStart, hostGroup, initialRoom, partyCap, planCount, reduceRoom, regionOf, type RoomEvent, type RoomView, vacate, wideRoom } from './room';
+import { canStart, hostGroup, initialRoom, partyCap, planCount, reduceRoom, regionOf, type RoomEvent, type RoomView, soloMatch, vacate, wideRoom } from './room';
 import type { HeroProfile } from './protocol';
 
 /** Nơi nhớ chỗ ngồi để "↩ Về đội" (localStorage; rỗng/lỗi thì bỏ qua). */
@@ -195,7 +195,8 @@ export class LanSession {
   }
   /** TECH-101 S1: đúng `baseN` cho bé vào sau thứ hai trở đi. Phòng 3 không gửi (dây giữ nguyên). */
   private bn(): { bn?: number } {
-    return this.room.max > MAX_MEMBERS && this.baseN ? { bn: this.baseN } : {};
+    // T1b: xét trần LÚC TẠO (`cap`): máy cũ vào làm `max` về 3 mà bé tải lại vẫn cần `bn`. Phòng `?party6` cũ không có `cap`.
+    return (this.room.cap ?? this.room.max) > MAX_MEMBERS && this.baseN ? { bn: this.baseN } : {};
   }
   /** Bản đồ mình đang chọn (gửi `pick` khi vào phòng / có người vào / đổi). */
   private myPick: { r: string; lv?: number; m?: 's' | 'f'; d?: 'hard' | 'very_hard' } | null = null;
@@ -515,6 +516,8 @@ export class LanSession {
   private persist() {
     const c = this.conn.credentials;
     if (!this.storage || !c) return;
+    // C9 (AC-102-8-4): ván một mình thì tải lại là về Làng, không giữ chỗ trên máy; có bạn vào phòng thì lưu lại.
+    if (this.room.phase === 'started' && soloMatch(this.room) && this.room.members.length === 1) return this.forget();
     const roster = this.room.members.flatMap((m) => (m.hero ? [{ seat: m.seat, cls: m.hero.cls, g: m.hero.g }] : []));
     try {
       this.storage.setItem(SAVED_SEAT_KEY, JSON.stringify({ ...c, at: this.wallNow(), roster, base: this.base }));
@@ -616,6 +619,10 @@ export class LanSession {
   get paused(): boolean {
     return this.myPaused;
   }
+  /** Trang đóng hẳn khi chơi một mình trong phòng chỉ có mình: chỗ không lưu (AC-102-8-4) nên trả phòng ngay, đừng để phòng ma 150 s (R-2). */
+  closing() {
+    if (this.room.phase === 'started' && soloMatch(this.room) && this.room.members.length === 1) this.conn.stop();
+  }
   /** Có mạng lại (sự kiện `online`): thử nối lại ngay. */
   kick() {
     this.conn.kick();
@@ -646,6 +653,7 @@ export class LanSession {
     this.sendApp(d, '*');
     if (r) for (const seat of outside) this.sendApp({ k: 'wait', r }, seat);
     this.dispatch({ type: 'server', msg: { t: 'm', from: this.room.me, d } });
+    if (soloMatch(this.room)) this.persist(); // một mình: không có tin nào tới nữa để bỏ chỗ đã lưu
   }
   /**
    * Host, giữa ván (v5): đưa bạn `ls` (đang ⏳ ở phòng khoá) vào nhóm: khoá lại với nhóm dài thêm (relay tính lại người nhận `snap`), báo `seat` cho cả nhóm, gửi riêng `start` đủ chỗ cho bạn mới.

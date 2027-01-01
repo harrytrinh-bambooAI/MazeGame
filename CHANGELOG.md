@@ -10,6 +10,11 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Thêm bài tự chơi cho đội 4–6 bé (đi hết đường ở Rừng, Mỏ; chủ và khách khớp nhau) (Justin, K-260101-64).
 - Phòng mở trên 3 bé thì vào mê cung đủ cả đội 4–6, mỗi bé một chỗ đứng riêng, không ai bị bỏ lại (mặc định vẫn 3) (Justin, K-260101-64 T4).
 - Đội 4, 5, 6 bé có bảng sức mạnh quái và trùm riêng (số đề xuất, chưa đo); đội 1–3 bé giữ nguyên (Justin, K-260101-64 T3).
+- Nội bộ (bản 1.0.2): bé chơi một mình tải lại trang hoặc đóng game thì phòng được trả ngay, bạn không còn vào nhầm phòng trống phải chờ (K-260101-90).
+- Nội bộ (bản 1.0.2): bạn ghé phòng rồi rời hoặc rớt đúng lúc bé chơi một mình mất mạng thì ván của bé vẫn được giữ đủ 150 giây (K-260101-90).
+- Nội bộ (bản 1.0.2): bé chơi một mình qua phòng, mất mạng quá 150 giây thì câu báo là «😴 Ván nghỉ rồi» (K-260101-90).
+- Nội bộ (bản 1.0.2): bé chơi một mình qua phòng mà mất mạng được giữ chỗ đủ 150 giây (trước chỉ 15 giây); phòng đông bạn như cũ (K-260101-81).
+- Nội bộ (bản 1.0.1): bé tải lại bằng bản cũ không còn làm các bạn ghế 4–6 đứng hình, và phòng đông báo đúng số chỗ khi bạn đổi bản (K-260101-75).
 - Nội bộ (bản 1.0.1): game đã hiểu phòng 4–6 bé nhưng vẫn đặt trần 3; phòng có bạn dùng bản cũ thì sảnh hiện đúng 3 ô cho mọi máy (K-260101-53).
 - Nội bộ (bản 1.0.1): ở phòng đông, bạn vào sau thứ hai trở đi dựng đúng mê cung của chủ phòng (K-260101-53).
 - Nội bộ (bản 1.0.1): máy chủ phòng nhận được trần 3–6 bé và có công tắc hạ trần; phòng 3 bé như cũ, chưa mở đội đông trong game (K-260101-53).

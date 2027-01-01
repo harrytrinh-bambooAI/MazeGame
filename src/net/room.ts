@@ -170,7 +170,7 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
     }
     case 'away':
       // Mất sóng ở sảnh: không chặn 🚀; đội trưởng mất sóng giữa lúc đếm → đếm huỷ (AC-25-5).
-      return { ...upd(v, msg.seat, (m) => ({ ...m, away: msg.on })), count: msg.on && msg.seat === v.host ? null : v.count };
+      return { ...upd(v, msg.seat, (m) => ({ ...m, away: msg.on })), count: msg.on && msg.seat === v.host ? null : v.count, ...(msg.max === undefined ? {} : { max: msg.max }) };
     case 'pause':
       return upd(v, msg.seat, (m) => ({ ...m, paused: msg.on }));
     case 'hostLeft':
@@ -236,6 +236,11 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
       }
     }
   }
+}
+
+/** C9: ván qua phòng chỉ có một ghế (một bé chơi một mình). Ván thường bắt đầu từ ≥ 2 ghế và `party` không ngắn lại. */
+export function soloMatch(v: RoomView): boolean {
+  return v.party.length === 1;
 }
 
 /** Chủ phòng đang ẩn trang / bị đóng băng (cả đội chờ). */
