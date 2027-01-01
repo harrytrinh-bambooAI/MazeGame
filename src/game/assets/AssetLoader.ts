@@ -182,6 +182,15 @@ export function dropHeroGroups(scene: Phaser.Scene, groups: readonly string[]) {
   if (m) dropTextures(scene, m, m.atlases.filter((a) => groups.includes(a.group ?? a.key)).map((a) => a.key));
 }
 
+/** K-260101-189: preload của cảnh. Tờ của nghề thêm sau chưa tải xong thì KHÔNG xếp vào hàng đợi (cảnh khỏi đứng chờ mạng); `queueHeroAtlases` đã kèm Hộ Vệ làm hình lùi và vẫn xét trang chiêu theo nghề thật. */
+export function queueSceneHeroes(scene: Phaser.Scene, want: readonly string[] | 'all', petId: Parameters<typeof queueHeroAtlases>[2]) {
+  queueHeroAtlases(scene, want, petId, false, (p) => {
+    const g = p.key.replace(/-\d+$/, '');
+    const waiting = g === 'beasts' || g === 'fx_beastmaster' ? !pairReady('beastmaster_m') && !pairReady('beastmaster_f') : isLateHero(g) && !pairReady(g);
+    if (!waiting) scene.load.atlas(p.key, p.png, p.json);
+  });
+}
+
 export interface AtlasFile {
   key: string;
   png: string;
@@ -210,6 +219,16 @@ export async function attachPair(scene: Phaser.Scene, name: string, wanted: () =
   const scale = String(RES) as '1' | '2';
   const files = (getManifest(scene)?.atlases ?? [])
     .filter((a) => (a.group ?? a.key) === name)
+    .map((a) => ({ key: a.key, png: assetUrl(scene, a.png[scale]), json: assetUrl(scene, a.json[scale]) }));
+  return files.length > 0 && attachAtlases(scene, files, wanted);
+}
+
+/** K-260101-189: gắn hình một nghề thêm sau (kèm hình thú) GIỮA ván, sau khi `ensurePair` xong. */
+export async function attachLateHero(scene: Phaser.Scene, name: string, wanted: () => boolean): Promise<boolean> {
+  const scale = String(RES) as '1' | '2';
+  const groups = name.startsWith('beastmaster_') ? [name, 'beasts', 'fx_beastmaster'] : [name];
+  const files = (getManifest(scene)?.atlases ?? [])
+    .filter((a) => groups.includes(a.group ?? a.key) && !scene.textures.exists(a.key))
     .map((a) => ({ key: a.key, png: assetUrl(scene, a.png[scale]), json: assetUrl(scene, a.json[scale]) }));
   return files.length > 0 && attachAtlases(scene, files, wanted);
 }
