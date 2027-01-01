@@ -1,5 +1,5 @@
 # TC · 0.9.9 Chọn bé, đổi nghề, Tủ đồ (US-100, chỉ DN-1..DN-6, khoá bằng cờ)
-Phiên bản: v1.01 · 2027-01-01 · (QC) June (QT-4) · thẻ K-251231-983 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
+Phiên bản: v1.02 · 2027-01-01 · (QC) June (QT-4) · thẻ K-251231-983 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
 
 Nguồn (đọc 01/01/2027, `origin/docs/us-093` @ `eb7b7e88`): `US-100-DOI-NGHE.md` v1.02, `TECH-100-DOI-NGHE.md` v1.01 (bảng thẻ mục 8, AC ↔ thẻ mục 9), PD-760, 765..772, 785..787. Mã: `wk/jv099b` @ `9c28a914` (có DN-1..DN-5) và `origin/feat/change-hero-099` @ `e0005930` (DN-6, **chưa gộp vào `wk/jv099b`** lúc viết). **v1.01:** áp PD-860..863 (`0174cf96`) và lỗi A1..A4 của Ben (`K984-DN6-HPBAR.md` v1.00, soát `e0005930`).
 
@@ -12,7 +12,7 @@ Nguồn (đọc 01/01/2027, `origin/docs/us-093` @ `eb7b7e88`): `US-100-DOI-NGHE
 - **Cờ:** `HERO_PICK_LIVE = false` là hằng trong `App.ts`, chưa có nút nào gọi đổi nghề (nút ở DN-10). Ca `TB` cần cờ bật thì dựng bản thử tạm (đổi hằng, **không commit**) và gọi `window.__mca.app.changeHero(...)`.
 - **Phạm vi:** chỉ phần DN-1..DN-6. AC chia với DN-7..13 thì TC chỉ kiểm phần lõi / app, phần giao diện ghi «chờ DN-x» và không tính là đã kiểm.
 - **Dữ liệu D1:** Hộ vệ nam cấp 40, 12 345 vàng, đủ ô, 2 nhiệm vụ dở, 3 ô chiêu, TL 10/20/30 (8 điểm đã tiêu), 1 Lối khác mặc định, ⭐.
-- **Mốc `v0.9.8`:** lúc viết (01/01/2027) chưa có thẻ `v0.9.8`; chừng nào chưa gắn thẻ thì mọi chỗ ghi `v0.9.8` trong tệp này (app cũ, so golden, so ảnh) dùng `origin/rc/0.9.8` @ `6b46091e`.
+- **Mốc `v0.9.8`:** lúc viết (01/01/2027) chưa có thẻ `v0.9.8`; chừng nào chưa gắn thẻ thì mọi chỗ ghi `v0.9.8` trong tệp này (app cũ, so ảnh, so dữ liệu) dùng `origin/rc/0.9.8` @ `6b46091e`. Golden **luôn** so `v0.9.6` (C8), không theo mốc này.
 - **Trạng thái chạy:** Pass / Fail / Blocked / UT / TBD.
 
 ## 1. DN-1 · bản lưu 6, Tủ đồ (`outfits`)
@@ -107,7 +107,7 @@ Nguồn (đọc 01/01/2027, `origin/docs/us-093` @ `eb7b7e88`): `US-100-DOI-NGHE
 | TC | AC | Dữ liệu | Bước | Kết quả mong đợi | Cách | Ưu |
 |---|---|---|---|---|---|---|
 | TC-100-X-1 | AC-100-2-1, AC-100-8-6 | chuỗi bản lưu 4 → 5 → 6: dữ liệu tạo ở app cũ, mở lần lượt | VM: nâng 4→5 (`v0.9.8`) rồi mở bản đang thử; so trường với bản gốc | Không bước nào mất trường; mở lại 2 lần ổn định; 0 lỗi | VM | Medium |
-| TC-100-X-2 | AC-100-4-1, AC-100-2-1 | n=1: một mình, không đổi nghề (cờ tắt) | `npx vitest run src/sim/golden src/sim/engines/bitparity.test.ts`; `git diff --stat v0.9.8 -- src/sim/golden` | Golden 100 %; diff ≤ 1 dòng `scenarios.ts`; hành vi n=1 không đổi | VS | High |
+| TC-100-X-2 | AC-100-4-1, AC-100-2-1 | n=1: một mình, không đổi nghề (cờ tắt) | `npx vitest run src/sim/golden src/sim/engines/bitparity.test.ts`; `git diff --stat v0.9.6 -- src/sim/golden` | Golden 100 %; diff ≤ 1 dòng `scenarios.ts`; hành vi n=1 không đổi | VS | High |
 | TC-100-X-3 | AC-100-3-6, AC-100-8-5 | đổi bé + giới + nghề trong 1 lệnh, rồi tải lại trang | VM + TB: 1 lần `changeHero` cả 3 trường, tải lại | 3 thay đổi cùng lưu hoặc cùng không; 1 ChangeSet | VM | Medium |
 
 ## 8. Chia lô chạy
@@ -216,5 +216,6 @@ Kết quả (01/01/2027): `AC 62 · trong phạm vi 37 · có TC 37 · thiếu [
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.02 | 2027-01-01 | K-260101-06: TC-100-X-2 và quy ước mốc: golden so `v0.9.6` (C8) | (QC) June (QT-4) |
 | v1.01 | 2027-01-01 | K-251231-999: TC-100-6-10 theo PD-862; +TC-100-6-15..18 (lỗi A1..A4 của Ben, chờ 1.0.0 trước khi bật cờ, K-260101-01); đóng Q-QC-100-1..4 | (QC) June (QT-4) |
 | v1.00 | 2027-01-01 | Tạo mới: US-100 v1.02 phần DN-1..DN-6, bảng chờ 1.0.0. Thẻ K-251231-983 | (QC) June (QT-4) |

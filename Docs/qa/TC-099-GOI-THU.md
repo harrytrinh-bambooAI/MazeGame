@@ -1,7 +1,7 @@
 # TC · 0.9.9 Người Gọi Thú (US-099) · AC-099-1..11
-Phiên bản: v1.01 · 2027-01-01 · (QC) June (QT-4) · thẻ K-251231-983 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
+Phiên bản: v1.02 · 2027-01-01 · (QC) June (QT-4) · thẻ K-251231-983 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
 
-Nguồn (đọc 01/01/2027, `origin/docs/us-093` @ `eb7b7e88`): `US-099-GOI-THU.md` v1.09 (114 AC), `TECH-099-GOI-THU.md`, `GOI-THU-SKILL-NUMBERS.md` v1.04, `PO-DECISIONS.md` tới PD-855. Mã và test của Dev: nhánh cục bộ `wk/jv099b` @ `9c28a914`. **v1.01:** áp PD-856..867 và US-099 v1.10 (`origin/docs/us-093` @ `0174cf96`) cho TC-099-1-3, 5-5, 9-12, 10-7, 11-1, 11-4.
+Nguồn (đọc 01/01/2027, `origin/docs/us-093` @ `eb7b7e88`): `US-099-GOI-THU.md` v1.10 (114 AC; TC viết từ v1.09, xem cuối dòng), `TECH-099-GOI-THU.md`, `GOI-THU-SKILL-NUMBERS.md` v1.04, `PO-DECISIONS.md` tới PD-855. Mã và test của Dev: nhánh cục bộ `wk/jv099b` @ `9c28a914`. **v1.01:** áp PD-856..867 và US-099 v1.10 (`origin/docs/us-093` @ `0174cf96`) cho TC-099-1-3, 5-5, 9-12, 10-7, 11-1, 11-4.
 
 133 TC · ưu tiên High 111 / Medium 20 / Low 2 · cách: VS 81, VM 14, ES 6, TB 29, MT 3 · có trỏ bài tự động: 86/133
 
@@ -11,7 +11,7 @@ Nguồn (đọc 01/01/2027, `origin/docs/us-093` @ `eb7b7e88`): `US-099-GOI-THU.
 - **Bài tự động** ghi trong cột Bước: `tệp` «tên bài». Bài có sẵn không đủ số của cột Kết quả thì người chạy bổ sung phần còn thiếu, không ghi Pass theo tên bài.
 - **Cờ:** `?cls4` (nghề), `elements` (hệ số hệ), mặc định tắt. Tệp test nằm ở `src/{sim,party,ui,services/local,domain/character,net,game}` và `tests/e2e`.
 - **Số [TẠM]** theo US / bảng số; PO / BA đổi thì sửa TC (AC-099-11-6). Hình chờ H-56: ca hình chạy trên hình đang có và ghi «chờ H-56», không ghi Pass cho phần hình chưa chốt.
-- **Mốc `v0.9.8`:** lúc viết (01/01/2027) chưa có thẻ `v0.9.8`; chừng nào chưa gắn thẻ thì mọi chỗ ghi `v0.9.8` trong tệp này (app cũ, so golden, so ảnh) dùng `origin/rc/0.9.8` @ `6b46091e`. Riêng golden của TC-099-11-1 so `v0.9.6` (PD-856).
+- **Mốc `v0.9.8`:** lúc viết (01/01/2027) chưa có thẻ `v0.9.8`; chừng nào chưa gắn thẻ thì mọi chỗ ghi `v0.9.8` trong tệp này (app cũ, so ảnh, so dữ liệu) dùng `origin/rc/0.9.8` @ `6b46091e`. Golden **luôn** so `v0.9.6` (C8, PD-856), không theo mốc này.
 - **Trạng thái chạy:** Pass / Fail / Blocked / UT / TBD (TBD kèm người và lý do).
 
 ## 1. US-099-1 · nghề và chọn nghề
@@ -100,7 +100,7 @@ Nguồn (đọc 01/01/2027, `origin/docs/us-093` @ `eb7b7e88`): `US-099-GOI-THU.
 | TC-099-5-21 | AC-099-5-20 | bé Gọi Thú mới, chơi liền `MQ01-01` → `MQ01-04` trên trình duyệt | TB: chơi bằng chỉ số thật, không buff thử | 4 / 4 nhiệm vụ hoàn thành, 0 bước đứng, chiêu K xuất hiện ngay khi lên cấp 3 | TB | High |
 | TC-099-5-22 | AC-099-5-21 | cấp 9 → 10, có chiêu nhập môn ở K | VS: `introNewClass.test.ts` «AC-NM-1/2/4 · %s: cấp 1–2 trống; 3–9 chỉ ô K; cấp 10 chiêu mốc thay chỗ»; VM đóng mở lại game | Ô K = Gọi Sói `kit_beastmaster_sinhvat_10` [TẠM Ben]; 0 bản nhập môn trong kho; sau mở lại vẫn vậy | VS | High |
 | TC-099-5-23 | AC-099-5-22 | chủ + 2 khách `?cls4`, bé Gọi Thú cấp 3 ở khách; relay `ws://localhost` | TB (3 trang): khách bấm K vào 1 quái; đọc máu quái, mana, hồi chiêu ở 3 máy | 3 / 3 máy thấy sói đúng chỗ rồi tan; quái mất máu đúng 1 lần (chủ tính); mana −12, hồi 4,05 s như chơi một mình | TB | High |
-| TC-099-5-24 | AC-099-5-23, AC-099-11-2 | `cls4` tắt; 5 nghề cũ | `npx vitest run src/sim/golden src/sim/engines/bitparity.test.ts`; `git diff --stat v0.9.8 -- src/sim/golden src/content/data/skills.json` | Golden và bitparity 100 %; diff golden ≤ 1 dòng `scenarios.ts`; 0 số chiêu 5 nghề cũ đổi | VS | High |
+| TC-099-5-24 | AC-099-5-23, AC-099-11-2 | `cls4` tắt; 5 nghề cũ | `npx vitest run src/sim/golden src/sim/engines/bitparity.test.ts`; `git diff --stat v0.9.6 -- src/sim/golden` (mốc C8); `git diff v0.9.8 -- src/content/data/skills.json` | Golden và bitparity 100 %; diff golden so `v0.9.6` ≤ 1 dòng `scenarios.ts`; 0 số chiêu 5 nghề cũ đổi | VS | High |
 
 ## 6. US-099-6 · thú với boss và tinh anh
 
@@ -377,5 +377,6 @@ Kết quả (01/01/2027): `AC 114 · có TC 114 · thiếu [] · TC 133 · mồ 
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.02 | 2027-01-01 | K-260101-06: TC-099-5-24 và quy ước mốc: golden so `v0.9.6` (C8); nguồn US-099 hiện hành là v1.10 | (QC) June (QT-4) |
 | v1.01 | 2027-01-01 | K-251231-999: áp PD-856..867, US-099 v1.10. Sửa TC-099-1-3, 5-5, 9-12, 10-7, 11-1; TC-099-11-4 và phần máy thật của 10-7 ghi TBD (PD-867), không xoá ca; đóng Q-QC-099-1..4 | (QC) June (QT-4) |
 | v1.00 | 2027-01-01 | Tạo mới: 114 AC của US-099 v1.09, 133 TC, 5 lô chạy. Thẻ K-251231-983 | (QC) June (QT-4) |

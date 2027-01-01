@@ -1,5 +1,5 @@
 # TC · 0.9.8 đồng bộ bản lưu (S98-26) và chiêu nhập môn (S98-27) · AC-BL-1..5, AC-NM-1..6
-Phiên bản: v1.00 · 2027-01-01 · (QC) Tiara (QT-3) · thẻ K-251231-807 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
+Phiên bản: v1.01 · 2027-01-01 · (QC) Tiara (QT-3) · thẻ K-251231-807 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
 
 Nguồn (đọc 01/01/2027): `SPRINT-098.md` v1.07 mục 2 (AC), `PO-DECISIONS.md` PD-774, 775, 777; `BALANCE-NEW-CLASSES.md` mục 2 (số chiêu), trên `origin/docs/us-093` @ `6884de89`. Mã và test của Dev: `origin/fix/save-guard` @ `aa60a2c8` (S98-26), `origin/feat/nhap-mon-098` @ `102287ac` (S98-27).
 
@@ -46,7 +46,7 @@ Số chiêu (mục 2 `BALANCE-NEW-CLASSES`, do VS kiểm): `wind_dash_intro` 12 
 | TC-098-NM-3 | AC-NM-3 | 2 nghề × 3 vũ khí × cấp 3, 6, 9 | VS: "AC-NM-3 · %s cấp %i: nhân vật cũ tung K ngay, MQ01-03 bước 1 đạt 1/1" | Xanh 18 / 18 | VS | High |
 | TC-098-NM-9 | AC-NM-3 | **bản lưu thật** do 0.9.7 tạo: Sát Thủ và Dược Sĩ cấp 3, 6, 9 đang đứng ở `MQ01-03` (test có sẵn dựng nhân vật mới, không đọc bản lưu cũ) | Nhập 6 bản lưu vào bản mới, vào màn, bấm K lên bia tập | 6 / 6: có chiêu ngay, bước 1 = 1/1, nhiệm vụ sang bước kế; tên, cấp, đồ, vàng không đổi | VM | High |
 | TC-098-NM-4 | AC-NM-4 | 2 nghề × 3 vũ khí, cấp 10 | VS: test "AC-NM-1/2/4 …" | Xanh: ô K là chiêu mốc 10; kho và bể chiêu 0 bản nhập môn | VS | Medium |
-| TC-098-NM-5 | AC-NM-5 | 3 nghề cũ | `npx vitest run src/sim/golden`; `git diff 102287ac~2 102287ac -- src/sim/golden`; diff số chiêu 3 nghề cũ trong `skills.json`, `classKit.json` | Golden xanh; diff golden rỗng; 0 số của 3 nghề cũ đổi (diff `classKit.json` của commit S98-28 chỉ thuộc Dược Sĩ) | VS | High |
+| TC-098-NM-5 | AC-NM-5 | 3 nghề cũ | `npx vitest run src/sim/golden`; `git diff --stat v0.9.6 -- src/sim/golden` (mốc C8); diff số chiêu 3 nghề cũ trong `skills.json`, `classKit.json` | Golden xanh; diff golden tối đa 1 dòng `scenarios.ts`; 0 số của 3 nghề cũ đổi (diff `classKit.json` của commit S98-28 chỉ thuộc Dược Sĩ) | VS | High |
 | TC-098-NM-6 | AC-NM-6 | 2 nghề, `MQ01-01` → `MQ01-04` | VS: "AC-NM-6 · %s: bot chơi xong, không bước nào đứng" (trần 900 s) | Xanh 8 / 8 | VS | High |
 | TC-098-NM-10 | AC-NM-6 | 2 nghề, nhân vật mới từ cấp 3, chơi liền `MQ01-01` → `MQ01-04` trên trình duyệt (AC đòi e2e; VS chỉ chạy bot từng nhiệm vụ, máu / công cấp ≥ 5) | Chơi liền 4 nhiệm vụ, giữ nguyên chỉ số thật của nhân vật | Cả 4 hoàn thành, 0 bước đứng, mở được nhiệm vụ kế sau mỗi cái | TB | High |
 
@@ -89,4 +89,5 @@ Kết quả (01/01/2027): `AC 11 · có TC 11 · thiếu [] · TC 18 · mồ cô
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2027-01-01 | K-260101-06: TC-098-NM-5 so golden với `v0.9.6` (C8) thay cho diff 2 commit | (QC) June (QT-4) |
 | v1.00 | 2027-01-01 | Tạo mới: 11 AC của S98-26, S98-27; trỏ test Dev đã viết, thêm ca trình duyệt và ca bản lưu cũ. Thẻ K-251231-807 | (QC) Tiara (QT-3) |
