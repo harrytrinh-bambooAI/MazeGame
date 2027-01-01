@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- (Tài liệu, Người Gọi Thú) Ghi rõ đòn thú cưng lên quái mang dấu chim cũng cộng thêm, và phòng có nghề còn khoá thì nút «Bắt đầu» mờ kèm ổ khoá, chạm vào đọc lời nhắc đổi nhân vật; game chưa đổi (K-260101-29).
 - Tài liệu: xếp lại các bản 1.0.0 đến 1.0.3 (không bỏ mục nào), chốt dấu chim cộng cả đòn thú cưng, phòng có nghề còn khoá phải hiện nút mờ kèm ổ khoá, và đo lại Gấu Rêu trước khi chỉnh số
 - Tài liệu: ghi rõ khi nào đóng bản 0.9.9 (Người Gọi Thú và đổi nghề vẫn khoá), màu bộ Bạn Thú Giáp theo nấc như mọi bộ, Rừng Thú dùng thú cây thu nhỏ; game chưa đổi (K-251231-992).
 - (Tài liệu, Người Gọi Thú và đổi nghề) Sửa 5 chỗ mô tả cho khớp game (sách cũ đổi thành trang, màu bộ đồ, trần thú, máy bản cũ) và ghi lại cách nâng bản lưu của bé; game không đổi.

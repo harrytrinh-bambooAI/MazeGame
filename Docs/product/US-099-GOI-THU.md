@@ -1,4 +1,4 @@
-Phiên bản: v1.10 · 2027-01-01
+Phiên bản: v1.11 · 2027-01-01
 
 # 0.9.9 · Người Gọi Thú (hệ Sinh Vật + Thực vật) · User Story + AC Dev-Ready
 
@@ -176,7 +176,7 @@ Hồi chiêu ghi trong bảng là **số gốc** (`cooldownMs`). Hồi thực = 
 | AC-099-6-1 | G2 · PD-659 (d) | 5 boss, mỗi đường sát thương của thú (chớp, vùng, nhịp, thú nhỏ của Còi) | Thú đánh boss | Máu boss giảm đúng theo chỉ số và buff của bé gọi, qua cùng đường sát thương như đòn của bé; khiên / giai đoạn của boss chặn thì đòn thú cũng bị chặn | vitest 5 boss |
 | AC-099-6-2 | G3 · PD-662 | `t4Live` bật | Thú đánh boss | Không bị trần Giáp, không cộng vào thanh Giáp | vitest |
 | AC-099-6-3 | G2 | Đòn cuối do thú | Quái hoặc boss ngất | Công hạ, EXP, đồ, tiến độ nhiệm vụ tính cho bé gọi như đòn thường; quái tan thành đom đóm | vitest + e2e |
-| AC-099-6-4 | đường thật · PD-659 (d) | Bé mặc đồ, có cây, có buff | Dựng qua `characterGear → applyGear → applyKit` | Đòn thú dùng đúng chỉ số đó, không cộng hai lần, pet không hưởng | vitest |
+| AC-099-6-4 | đường thật · PD-659 (d) | Bé mặc đồ, có cây, có buff | Dựng qua `characterGear → applyGear → applyKit` | Đòn thú dùng đúng chỉ số đó, không cộng hai lần. Pet không hưởng chỉ số, đồ, cây, buff nghề của bé; +6 % của dấu chim không thuộc nhóm này vì dấu nằm trên quái (AC-099-8-6, PD-868) | vitest |
 
 ### US-099-7 · Bộ đồ Bạn Thú Giáp
 
@@ -231,7 +231,7 @@ Nguồn: TP mục 7, bảng "Người Gọi Thú" (16 nút; bảng 5 hướng �
 | AC-099-8-3 | TP mục 8 | Ba build Đàn Sói, Bạn Cây, Gấu Giữ | Mua 8 rồi 12 điểm | Mua được đúng danh sách nút; Chiến lực lệch nhau ≤ 12 % | vitest |
 | AC-099-8-4 | `loi1.2` | Có nút Sói Nhanh | Đo hồi Gọi Sói, Bầy Sói | Giảm 3 % [TẠM]; chiêu khác không đổi | vitest |
 | AC-099-8-5 | `loi1.3` | Có nút Sói Đàn | Tung Gọi Sói, Bầy Sói | Số sói tối đa +1 so với khi chưa mua | vitest |
-| AC-099-8-6 | `loi2.1` | Có nút Chim Sáng, quái mang dấu | Bất kỳ bé nào trong đội đánh | Sát thương +6 % [TẠM]; 2 nguồn dấu vẫn +6 % | vitest |
+| AC-099-8-6 | `loi2.1` | Có nút Chim Sáng, quái mang dấu | Đòn của bất kỳ bé nào trong đội, đòn thú hoặc đòn pet trúng quái đó (PD-868) | Sát thương của đòn đó +6 % [TẠM] (ví dụ đòn pet 100 thành 106); 2 nguồn dấu vẫn +6 %; quái không mang dấu thì không cộng | vitest |
 | AC-099-8-7 | `he1.f0` / `he1.f1` | Mua một trong hai | Tung chiêu chủ [TẠM] (Kane) | Gấu Chắn: gấu phụ đứng 4 s; hoặc Dây Siết: trói 3 s; mua cái này thì cái kia khoá | vitest |
 | AC-099-8-8 | `vk1.*` | Cầm Còi Thú | Tính chỉ số | Còi Vang: tầm sóng 5,5 ô; Còi Gấp: thú nhỏ lao nhanh hơn 6 % [TẠM] | vitest |
 | AC-099-8-9 | `vk2.*` · PD-596 | Cầm Trượng | Đo đòn thường | Chỉ Thú: sát thương đòn thường +8 %; Chỉ Rộng: bán kính +0,5 ô. Ben xác nhận tham số có tác dụng với vũ khí này (Q-Ben-3) | vitest sim |
@@ -255,6 +255,12 @@ Nguồn: TP mục 7, bảng "Người Gọi Thú" (16 nút; bảng 5 hướng �
 | AC-099-9-7 | PD-521 · TECH 2.6 | Đội 3 Gọi Thú | Cả 3 gọi vật thú liên tục 60 s | Không quá 4 vật thú trong ván (AC-099-2-6); snapshot thêm ≤ 2 KB [TẠM] (Ben) | bench |
 | AC-099-9-8 | PD-703 · S98-18 [TẠM] (Ben) | Vật thú đang đứng, chủ phòng rời | Khách lên làm chủ | Vật thú đang chạy tắt; không nhân đôi; hồi chiêu đã tính giữ nguyên; chiêu mới dùng được; 0 lỗi console | e2e đổi chủ |
 | AC-099-9-9 | PD-638 | Ván nhóm | Mở Balo, đổi chiêu, vũ khí, cây giữa ván | Khoá 🔒 như nghề cũ | e2e |
+| AC-099-9-10 | PD-869 · SPRINT-098 mục 7 | Phòng đủ bạn, có ít nhất một bé mang nghề mà không phải máy nào trong phòng cũng chơi được | Nhìn màn phòng ở 667×375 và 932×430 | Nút «Bắt đầu» của chủ phòng mờ (`aria-disabled`), góc nút hiện 🔒 thay vì 👤+; không đếm 3-2-1 | vitest + e2e |
+| AC-099-9-11 | PD-869 · SPRINT-098 mục 7 | Như AC-099-9-10 | Chạm nút mờ | Nút rung nhẹ (bật giảm chuyển động: không rung); đọc «Có bạn chưa vào được. Đổi nhân vật nhé»; dòng của bé mang nghề bị khoá nháy 🔒🔄 (bật giảm chuyển động: viền đứng yên) | e2e |
+| AC-099-9-12 | PD-869 · SPRINT-098 mục 7 | Bé mang nghề bị khoá (chủ phòng hoặc khách) có ≥ 2 nhân vật | Chạm chân dung khác trong hàng đổi nhân vật sẵn có | Nghề bị khoá vẫn 🔒; chọn nhân vật có nghề khác thì nút của chủ phòng sáng lại và bắt đầu được | e2e hai máy |
+| AC-099-9-13 | PD-869 · SPRINT-098 mục 7 | Mọi máy trong phòng đều chơi được mọi nghề đang có trong phòng | Vào phòng | Màn phòng như hiện nay, không có 🔒 nào | e2e |
+
+AC-099-9-10..13 làm ở 1.0.0, trước khi bật cờ (K-260101-13); thay phần «chỉ 🔒» của PD-671, không thêm chữ trên màn. Bé chỉ có một nhân vật: giữ nút mờ và câu đọc; cách gỡ còn lại là máy kia cập nhật (🔄).
 
 ### US-099-10 · HUD, hình thật, giảm chuyển động, máy yếu, an toàn trẻ
 
@@ -346,6 +352,7 @@ Nguồn: TP mục 7, bảng "Người Gọi Thú" (16 nút; bảng 5 hướng �
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.11 | 2027-01-01 | K-260101-29: AC-099-6-4, 8-6 theo PD-868 (dấu chim +6 % cả đòn pet); +AC-099-9-10..13 theo PD-869 (nút «Bắt đầu» khi phòng có nghề còn khoá). Dòng AC: 114 → 118. TC kéo theo (June): sửa TC-099-6-5 (AC 6-4), TC-099-8-6; thêm ca mới cho AC 9-10..13 (số TC 9-10..12 đã dùng cho ý khác) | (BA) Celine |
 | v1.10 | 2027-01-01 | K-251231-992: AC-099-11-1 mốc golden `v0.9.6` (PD-856); đóng Q-Mia-7 (PD-864). TC kéo theo: 11-1 | (PO) Mia |
 | v1.09 | 2027-01-01 | K-251231-926: sửa chữ 5 AC cho khớp PD và mã `3f806966`: 1-7 (PD-775, 786), 2-1 (đo từ lúc nhả chiêu, TECH-099), 2-6 (Rừng Thú ngoài trần), 7-2 (nấc màu chung, thêm Q-Mia-7), 7-17 (PD-790: sách cũ đổi thành trang). Không thêm AC, không sửa mã. TC kéo theo (chưa có TC US-099): 1-7, 2-1, 2-6 (và 9-7), 7-2, 7-17 | (BA) Celine |
 | v1.08 | 2027-01-01 | K-251231-971: AC-099-2-3 `power_shot` → `beast_rush`; AC-099-5-18 hồi thực 4,05 s (thay 4,4 / 4,5); 5-17 ghi rõ hồi gốc; thêm bảng dẫn chứng mã và bảng số GT-6 mượn (TẠM, chờ Mia). TC kéo theo (S99-07): 2-3, 5-18 | (BA) Kane |
