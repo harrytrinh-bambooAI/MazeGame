@@ -14,6 +14,12 @@ import {
 import { soldOverflow } from '../inventory/soldHistory';
 import type { CharacterView, CommandContext, DomainEvent, HandlerOutput } from './types';
 
+/** Món sau lệnh (bản sửa đè bản gốc), không chép cả balo. */
+function* overlay(base: ReadonlyMap<string, Readonly<ItemRecord>>, over: ReadonlyMap<string, ItemRecord>) {
+  for (const [id, item] of base) if (!over.has(id)) yield item;
+  yield* over.values();
+}
+
 export class ChangeSet {
   private char: CharacterRecord;
   private charDirty = false;
@@ -151,7 +157,7 @@ export class ChangeSet {
     if (this.charDirty) out.push({ store: 'characters', op: 'put', value: { ...this.char, updatedAt: Math.max(this.ctx.now, this.char.updatedAt + 1) } }); // không bao giờ lùi, kể cả khi giờ máy bị chỉnh (PD-795)
     // Mọi lệnh đều dọn phần lịch sử bán quá hạn (bán, đổi xong, hoặc bản lưu cũ đã phình).
     const fresh = new Set([...this.sales.keys()].filter((id) => !this.view.sales.has(id)));
-    const old = soldOverflow(new Map([...this.view.sales, ...this.sales]), new Map([...this.view.items, ...this.items]), fresh);
+    const old = soldOverflow(new Map([...this.view.sales, ...this.sales]), overlay(this.view.items, this.items), fresh);
     for (const item of this.items.values()) if (!old.items.has(item.id)) out.push({ store: 'items', op: 'put', value: item });
     for (const id of old.items) out.push({ store: 'items', op: 'delete', key: id });
     for (const [key, delta] of this.stacks) {

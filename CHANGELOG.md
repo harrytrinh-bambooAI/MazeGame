@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa: balo rất nhiều đồ không bị chậm thêm khi game dọn lịch sử bán (K-251231-956).
 - Sửa: bé bán nhiều đồ không còn làm bản lưu quá to khiến máy ngừng đồng bộ lên tài khoản; mua lại được 100 lần bán gần nhất, bản lưu cũ tự gọn khi mở (K-251231-956).
 - Nền đổi nghề: đồ thuộc bộ của nghề khác không bán, không tự bán và không đổi mất được (chưa có bé nào có bộ thứ hai) (K-251231-954).
 - Nền đổi nghề: bản lưu giữ được bộ đồ riêng của từng nghề; mục hỏng chỉ bỏ mục đó, không mất tiến độ (chưa hiện trong game) (K-251231-954).

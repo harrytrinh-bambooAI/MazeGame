@@ -177,7 +177,7 @@ export class LocalGameService implements GameService {
     if (CLASS_KIT_LIVE && VARIANT_BOOKS.some((k) => (v.stacks.get(k)?.qty ?? 0) > 0))
       await this.dispatch({ type: 'skill.booksToPages', charId, requestId: newRequestId() });
     // Bản lưu cũ đã phình lịch sử bán thì gọn ngay khi mở. Ghi hỏng thì còn nguyên, lần mở sau dọn tiếp.
-    const old = soldOverflow(v.sales, v.items);
+    const old = soldOverflow(v.sales, v.items.values());
     if (old.sales.size || old.items.size) await this.dispatch({ type: 'sales.trim', charId, requestId: newRequestId() });
     return v;
   }
