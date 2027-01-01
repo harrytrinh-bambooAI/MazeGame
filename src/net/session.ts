@@ -173,6 +173,7 @@ export class LanSession {
   private readonly modes: readonly string[];
   /** Lựa chọn đã lưu vừa được lấy lại khi nối lại; sảnh đọc một lần. */
   private restored: RoomPick | null = null;
+  private rejoinPick: RoomPick | null = null;
   /** Cờ `coop` của phiên này (cố định lúc tạo). */
   readonly coop: boolean;
   readonly cls2: boolean;
@@ -264,6 +265,10 @@ export class LanSession {
           if (d.k !== 'need' && d.k !== 'end' && d.k !== 'seat') return;
         }
       }
+      if (m.t === 'joined' && this.rejoinPick) {
+        this.myPick = this.restored = this.rejoinPick;
+        this.rejoinPick = null;
+      }
       this.dispatch({ type: 'server', msg: e.msg });
       const r = this.room;
       if (m.t === 'created' || m.t === 'joined') {
@@ -311,6 +316,7 @@ export class LanSession {
           return; // lỗi tốc độ/tin xấu trong phòng: bỏ qua
         }
         if (m.c === 'nocode' || m.c === 'started' || m.c === 'ver') this.forget();
+        this.rejoinPick = null;
         // Vào/nối lại không được: quay lại xem sảnh trên cùng kết nối (ROOM-LOCK-01: Internet cũng có danh sách).
         if (m.c === 'wait') this.waitUntilMs = this.wallNow() + (m.s ?? 60) * 1000;
         this.browsing = true;
@@ -510,9 +516,9 @@ export class LanSession {
     this.resumed = true;
     this.base = sv.base;
     // Đội trưởng tải lại: relay không nhớ tin của phòng, nên lấy lại lựa chọn từ chỗ đã lưu (0 byte dây mới).
-    this.restored = sv.pick ?? null;
-    // Chỗ lưu của bản trước không có `pick`: giữ lựa chọn sảnh vừa đặt, đừng xoá (M-1, 🚀 mờ).
-    if (sv.pick) this.myPick = sv.pick;
+    // Chỉ áp lựa chọn đã lưu khi vào lại ĐƯỢC (M-2): hỏng thì sảnh giữ lựa chọn của nó. Chỗ lưu của bản trước không có `pick` → không áp (M-1).
+    this.restored = null;
+    this.rejoinPick = sv.pick ?? null;
     this.dispatch({ type: 'connecting' });
     this.conn.start({ t: 'rejoin', code: sv.code, seat: sv.seat, token: sv.token });
     return true;
@@ -584,6 +590,7 @@ export class LanSession {
   /** Nối relay và xem danh sách phòng mở. */
   browse() {
     this.resumed = false;
+    this.rejoinPick = this.restored = null;
     this.myReady = false;
     this.browsing = true;
     this.dispatch({ type: 'connecting' });
@@ -591,6 +598,7 @@ export class LanSession {
   }
   private enter(msg: ClientMsg) {
     this.resumed = false;
+    this.rejoinPick = this.restored = null;
     this.myReady = false;
     this.browsing = false;
     // Đang xem sảnh → dùng luôn kết nối; chưa nối được thì mở mới.

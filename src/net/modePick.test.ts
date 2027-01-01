@@ -94,4 +94,28 @@ describe('chế độ qua mạng', () => {
     expect(h2.room.picks[h2.room.me]).toEqual({ r: 'forest', m: 'f' });
     expect(h2.canStart).toBe(true);
   });
+  it.each(['create', 'browse'] as const)('Về đội hỏng rồi tạo phòng mới (%s): phòng mới 🌀, không sót lựa chọn cũ (M-2)', async (how) => {
+    const { mk } = setup();
+    const storage = mem();
+    const h = mk({ storage });
+    h.create();
+    await tick();
+    h.setPick('forest', undefined, 's', 'very_hard');
+    await tick();
+    const raw = storage.getItem(SAVED_SEAT_KEY)!;
+    h.leave();
+    await tick();
+    storage.setItem(SAVED_SEAT_KEY, raw);
+    const h2 = mk({ storage });
+    h2.setPick('forest', undefined, 'f');
+    h2.rejoinSaved();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(h2.room.error).toBe('nocode');
+    if (how === 'browse') h2.browse();
+    await tick();
+    h2.create();
+    await tick();
+    expect(h2.room.picks[h2.room.me]).toEqual({ r: 'forest', m: 'f' });
+    expect(h2.takeRestoredPick()).toBeNull();
+  });
 });

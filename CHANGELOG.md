@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chơi chung: bấm «↩ Về đội» không được rồi tạo phòng mới thì phòng mới mở ở 🌀 Mê cung tự do, không còn dính 📜 và mức Khó của lần trước (K-260101-90).
 - Chơi chung: game vừa cập nhật mà đội trưởng bấm «↩ Về đội» thì nút 🚀 sáng lại khi bạn đang trong phòng (K-260101-90).
 - Chơi chung: ở sảnh, đội trưởng rời đội hoặc tải lại trang thì 📜 Cốt truyện, 🔦 Hai Đèn và mức trùm đã chọn còn nguyên, không còn tự về 🌀 Tự do (K-260101-60).
 - Nội bộ (bản 1.0.2): danh sách chế độ chơi chung thành một bảng dữ liệu, máy trong phòng nhận được chế độ chủ chọn và nhớ khi tải lại; chưa đổi gì bé thấy (K-260101-60).
