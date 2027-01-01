@@ -104,7 +104,7 @@
       "projectileSpeed": 600,
       "rangeTiles": 5,
       "radius": 7,
-      "damageMul": 0.42,
+      "damageMul": 0.35,
       "fx": "arrow",
       "count": 2,
       "spreadDeg": 8,
