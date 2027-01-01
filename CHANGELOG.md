@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ: chuẩn bị thú gọi ra (sói lao cắn, gấu, chim, hổ, thú cây) cho nghề Người Gọi Thú sắp có; người chơi chưa thấy gì khác (K-251231-923).
 - Sửa (chơi chung): ở màn đông quái nhất, các bạn vẫn được cập nhật đầy đủ định kỳ mà không bị giật hình (K-251231-915).
 - Sửa (chơi chung): ở màn rất nhiều quái, máy chủ phòng không còn bị ngắt mạng rồi nối lại do tin gửi quá lớn (K-251231-915).
 - Sửa (chơi chung): đổi chủ phòng giữa ván không còn làm quái đang có bị trâu thêm khi đội đã mạnh lên hoặc có bé mới vào (có tác dụng khi máy chủ phòng cũ cũng đã cập nhật) (K-251231-909).
