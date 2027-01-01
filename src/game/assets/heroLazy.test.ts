@@ -23,6 +23,8 @@ function fakeScene(manifest: AssetManifest = real) {
 const hidden = (tex: Set<string>) => [...tex].filter((k) => /^((assassin|alchemist|beastmaster)_|beasts)/.test(k)).sort();
 const pages = (group: string) => real.atlases.filter((a) => (a.group ?? a.key) === group).map((a) => a.key).sort();
 
+const cls4 = (me: string) => me.startsWith('beastmaster_');
+
 describe('K-831 · hình nghề ẩn chỉ nạp khi cần', () => {
   it('mở game (bundle core) không nạp hình Sát Thủ, Dược Sĩ', () => {
     const { scene, tex } = fakeScene();
@@ -46,7 +48,8 @@ describe('K-831 · hình nghề ẩn chỉ nạp khi cần', () => {
     for (const me of ['assassin_m', 'assassin_f', 'alchemist_m', 'alchemist_f', 'beastmaster_m', 'beastmaster_f']) {
       const { scene, tex } = fakeScene();
       queueHeroAtlases(scene, [me]);
-      expect(hidden(tex), me).toEqual(pages(me));
+      // GT-8: bé Gọi Thú kèm atlas hình thú `beasts`.
+      expect(hidden(tex), me).toEqual([...pages(me), ...(cls4(me) ? pages('beasts') : [])].sort());
       const cls = me.slice(0, -2);
       for (const c of real.clips) if (c.atlas.startsWith('fx_skills') && c.key.includes(`.kit_${cls}_`)) expect(tex.has(c.atlas), c.key).toBe(true);
     }

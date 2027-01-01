@@ -2,6 +2,7 @@
 // (game vẫn chạy được trước khi art xong).
 import Phaser from 'phaser';
 import type { AnimClip, AssetManifest } from '@/assets/types';
+import { ClassId } from '@/content/schemas';
 import { RES } from '../config';
 
 const MANIFEST_KEY = 'asset-manifest';
@@ -83,7 +84,11 @@ const lazyGroup = (a: { key: string; group?: string }) => (isBeastOnly(a.key) ? 
 /** K-831: cả nghề ẩn (assassin, alchemist, beastmaster + hình thú `beasts`) — chỉ nạp khi trong màn có bé cần.
  * B-278: atlas anh hùng 3 nghề × 2 giới (+ hiệu ứng riêng Cung thủ) nặng ~160 MB @2x nên KHÔNG nạp cùng core; MazeScene nạp đúng nghề đang chơi.
  * K-396: các trang `fx_skills` (~90 MB @2x) và 4 atlas pet (~7 MB mỗi con) cũng thế: chỉ nạp phần của nghề / pet đang dùng (xem queueHeroAtlases). */
-const isHeroGroup = (g: string) => /^(guardian|mage|ranger|assassin|alchemist|beastmaster)_[mf]$/.test(g) || g === 'beasts' || isBeastOnly(g) || g === 'fx_skills_ranger' || g === 'fx_skills' || (g.startsWith('pet_') && g !== 'pet_skins');
+// K-869: tên nghề sinh từ ClassId, thêm nghề mới không phải sửa ở đây.
+const CLASSES = ClassId.options.join('|');
+const HERO_ATLAS = new RegExp(`^(${CLASSES})_[mf]$`);
+const KIT_CLIP = new RegExp(`\\.kit_(${CLASSES})_`);
+const isHeroGroup = (g: string) => HERO_ATLAS.test(g) || g === 'beasts' || isBeastOnly(g) || g === 'fx_skills_ranger' || g === 'fx_skills' || (g.startsWith('pet_') && g !== 'pet_skins');
 
 /** Trả texture + xoá clip dùng nó (AnimationFrame giữ Frame cũ; nạp lại thì createAnimations dựng clip mới). */
 function dropTextures(scene: Phaser.Scene, m: AssetManifest, keys: readonly string[]) {
@@ -131,13 +136,13 @@ export function queueHeroAtlases(scene: Phaser.Scene, want: readonly string[] | 
   const m = getManifest(scene);
   if (!m) return;
   const scale = String(RES) as '1' | '2';
-  const need = (g: string) => want === 'all' || want.includes(g) || (g === 'fx_skills_ranger' && want.some((w) => w.startsWith('ranger_'))) || (isBeastOnly(g) && want.some((w) => w.startsWith('beastmaster_'))) || (typeof petId === 'object' && petId ? petId.some((p) => g === `pet_${p}`) : g === `pet_${petId}`);
+  const need = (g: string) => want === 'all' || want.includes(g) || (g === 'fx_skills_ranger' && want.some((w) => w.startsWith('ranger_'))) || ((isBeastOnly(g) || g === 'beasts') && want.some((w) => w.startsWith('beastmaster_'))) || (typeof petId === 'object' && petId ? petId.some((p) => g === `pet_${p}`) : g === `pet_${petId}`);
   // Trang fx_skills: có chiêu chung (không `kit_<nghề>_`) → luôn nạp; chỉ có chiêu riêng → nạp khi một nghề trong đó đang chơi.
   const pageNeeded = (key: string) => {
     if (want === 'all') return true;
     for (const c of m.clips) {
       if (c.atlas !== key) continue;
-      const cls = /\.kit_(guardian|mage|ranger|assassin|alchemist)_/.exec(c.key)?.[1];
+      const cls = KIT_CLIP.exec(c.key)?.[1];
       if (!cls || want.some((w) => w.startsWith(`${cls}_`))) return true;
     }
     return false;
