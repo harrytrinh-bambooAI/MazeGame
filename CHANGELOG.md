@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (chuẩn bị bản 1.0.0): balo, màn thắng, chân dung và bóng ma đua vẽ đúng bé đã đổi nghề; chân dung riêng chưa xuất thì hiện chân dung nghề (K-260101-89, HP-5).
 - Nội bộ (chuẩn bị bản 1.0.0): chơi chung thấy đúng bé của nhau; hình của bạn được tải sẵn ở sảnh, chưa tới thì hiện hình nghề của bạn (không còn lấy hình của mình), bé đã rời được trả bộ nhớ khi có bé mới. Máy bản cũ vẫn vào phòng được (K-260101-89, HP-4).
 - Nội bộ (chuẩn bị bản 1.0.0): trong màn, bé đã đổi nghề được vẽ đúng bé; hình chưa tải xong, lỗi hay mất mạng thì hiện hình gốc của đúng nghề rồi thay tại chỗ khi tải được. Bé giữ nghề gốc thấy y như cũ; đổi nghề vẫn đang khoá (K-260101-89, HP-3).
 - Nội bộ (chuẩn bị bản 1.0.0): mở app là tải ở nền hình cặp "bé + nghề khác" của bé đang dùng, chỉ một độ nét; bé giữ nghề gốc không tải thêm tờ hình nào. Game chưa vẽ bằng hình này (K-260101-79, HP-2).

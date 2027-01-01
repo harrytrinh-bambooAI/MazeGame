@@ -10,7 +10,7 @@ import type { CharacterRecord } from '@/domain/records';
 import { HERO_GATE } from '@/domain/commands/heroCommands';
 import { defaultLanUrl, LAN_ENABLED, LanSession, LAST_KIND_KEY, netChoices, probeLanPing, type Endpoint, type RelayKind, type SavedSeat } from '@/net/session';
 import { ensurePair } from '@/assets/pairs';
-import { lookOf, profileAtlas } from '@/domain/character/look';
+import { lookOf, profileAtlas, kidOf, portraitFrame, type Kid } from '@/domain/character/look';
 import { CODE_LEN, CODE_LEN_INTERNET, VILLAGE_REGION, type HeroProfile, type RoomCard, type SeatSummary, type StartInfo } from '@/net/protocol';
 import { createPartyContext } from '@/party/context';
 import { pingLevel, PING_BARS } from '@/party/pingLevel';
@@ -62,8 +62,8 @@ function profileOf(c: CharacterRecord, hide: boolean): HeroProfile {
   return { cls: c.classId, g: c.gender === 'female' ? 'f' : 'm', ...(hide ? {} : { n: c.name.slice(0, 12) }), lv: Math.max(1, Math.min(999, c.level)), ...lookOf(c) };
 }
 
-function Portrait({ cls, g, size = 40 }: { cls: string; g: 'm' | 'f'; size?: number }) {
-  return <Icon atlas="icons_portraits" frame={`${cls}_${g === 'f' ? 'female' : 'male'}`} size={size} />;
+function Portrait({ cls, g, lk, size = 40 }: { cls: string; g: 'm' | 'f'; lk?: Kid | undefined; size?: number }) {
+  return <Icon atlas="icons_portraits" frame={portraitFrame(cls, g, lk)} size={size} />;
 }
 
 function Digits({ code, big, len = CODE_LEN }: { code: string; big?: boolean; len?: number }) {
@@ -133,7 +133,7 @@ function RoomCardBtn({ r, app, onJoin }: { r: RoomCard; app: App; onJoin: (r: Ro
         </span>
       )}
       <span class="lb-card-host">
-        {r.host ? <Portrait cls={r.host.cls} g={r.host.g} size={28} /> : <span>👤</span>}
+        {r.host ? <Portrait cls={r.host.cls} g={r.host.g} lk={r.host.lk} size={28} /> : <span>👤</span>}
         <b>{r.host?.n ?? '🙈'}</b>
       </span>
       <Slots n={r.n} max={r.max} />
@@ -309,7 +309,7 @@ function MemberRow({ m, s, started, app, onTrade, tradeWhy }: { m: Member | unde
   return (
     <div class={`lb-member${m.away ? ' away' : ''}${m.seat === room.me ? ' me' : ''}`} data-testid={`member-${m.seat}`} data-away={m.away ? '1' : '0'} data-ready={m.ready || isHost ? '1' : '0'} data-state={state} data-host={isHost ? '1' : '0'} role="group" aria-label={`${m.hero?.n ?? `Bạn ${m.seat + 1}`}, ${mine ? (app.content.regions.find((x) => x.id === mine)?.name ?? mine) : 'chưa chọn bản đồ'}, ${stateName}`}>
       <span class="lb-pwrap">
-        {m.hero ? <Portrait cls={m.hero.cls} g={m.hero.g} size={40} /> : <span class="lb-unknown">👤</span>}
+        {m.hero ? <Portrait cls={m.hero.cls} g={m.hero.g} lk={m.hero.lk} size={40} /> : <span class="lb-unknown">👤</span>}
         {isHost && (
           <span class="lb-crown" data-testid={`member-crown-${m.seat}`} role="img" aria-label="Đội trưởng">
             <Icon atlas="icons_ui" frame="crown" size={20} />
@@ -841,7 +841,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
               const lock = lockedCls(c.classId);
               return (
                 <button data-nav key={c.id} class={`lb-btn icon${c.id === char?.id ? ' on' : ''}`} data-testid={lock ? lockedCard(app.content, c).testid : undefined} disabled={lock} onClick={() => !lock && setCharId(c.id)} aria-label={lock ? lockedCard(app.content, c).label : c.name}>
-                  <Portrait cls={c.classId} g={c.gender === 'female' ? 'f' : 'm'} size={30} />
+                  <Portrait cls={c.classId} g={c.gender === 'female' ? 'f' : 'm'} lk={kidOf(c)} size={30} />
                   {lock && <i aria-hidden="true">🔒</i>}
                 </button>
               );

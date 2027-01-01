@@ -30,3 +30,7 @@ export function lookOf(c: { classId: ClassId; flags: Record<string, true> }): { 
   const lk = kidOf(c);
   return lk && NATIVE[c.classId] !== lk ? { lk } : {};
 }
+
+/** Khung chân dung trong `icons_portraits`: `<nghề>_<male|female>`, khác bé gốc thì thêm `_<bé>` (khung chưa xuất → người vẽ lùi về khung nghề). */
+export const portraitFrame = (cls: string, g: string, kid?: Kid): string => `${cls}_${g === 'f' || g === 'female' ? 'female' : 'male'}${kid && NATIVE[cls as ClassId] !== kid ? `_${kid}` : ''}`;
+export const portraitOf = (c: { classId: ClassId; gender: 'male' | 'female'; flags: Record<string, true> }): string => portraitFrame(c.classId, c.gender, kidOf(c));

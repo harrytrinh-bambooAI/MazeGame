@@ -1,3 +1,4 @@
+import { portraitOf, heroAtlas, portraitFrame } from '@/domain/character/look';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import type { ClassId } from '@/content';
@@ -391,7 +392,7 @@ function CharacterPicker({
               <div key={c.id} class={`account${c.id === heroId ? ' hero' : ''}`} style={{ '--class-color': cls?.color ?? '#2de2ff' }}>
                 <button class="card-btn account-main" data-nav data-testid="continue" aria-label={`Chơi tiếp: ${c.name}`} onClick={() => onPick(c)}>
                   <span class={`portrait ${c.classId}`} data-testid="account-portrait">
-                    <Icon atlas="icons_portraits" frame={`${c.classId}_${c.gender}`} size={60} title={`${cls?.name ?? ''} ${c.gender === 'female' ? 'nữ' : 'nam'}`} />
+                    <Icon atlas="icons_portraits" frame={portraitOf(c)} size={60} title={`${cls?.name ?? ''} ${c.gender === 'female' ? 'nữ' : 'nam'}`} />
                     <span class="portrait-level">{c.level}</span>
                   </span>
                   <span class="grow">
@@ -577,9 +578,9 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
         <h2 class="sr-only">Bạn là ai trong Đội Thám Hiểm?</h2>
         <div class="lobby-hero">
           {ATLAS_HERO.has(classId) ? (
-            <AtlasSprite key={classId} group={`${classId}_${sx}`} names={['idle_down']} size={Math.min(300, Math.round(window.innerHeight * 0.58))} testid={`lobby-hero-${classId}`} />
+            <AtlasSprite key={classId} group={heroAtlas(classId, sx)} names={['idle_down']} size={Math.min(300, Math.round(window.innerHeight * 0.58))} testid={`lobby-hero-${classId}`} />
           ) : (
-            <img class="lobby-hero-img" src={`/ui/lobby/${classId}_${sx}.svg`} alt={`Anh hùng ${cls?.name ?? ''}`} onError={(e) => ((e.currentTarget as HTMLImageElement).style.visibility = 'hidden')} />
+            <img class="lobby-hero-img" src={`/ui/lobby/${heroAtlas(classId, sx)}.svg`} alt={`Anh hùng ${cls?.name ?? ''}`} onError={(e) => ((e.currentTarget as HTMLImageElement).style.visibility = 'hidden')} />
           )}
           <div class="row lobby-gender">
             {(['male', 'female'] as const).map((g) => (
@@ -652,13 +653,13 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
                   {/* K-596 / GT-8: nghề không có svg sảnh lấy đầu từ atlas Dom (<nghề>_m/f idle_down), không dùng hình nghề khác */}
                   {ATLAS_HERO.has(c.id) ? (
                     <span class="head-pic head-atlas" data-testid={`head-${c.id}`}>
-                      <AtlasSprite group={`${c.id}_${hg}`} names={['idle_down']} size={180} />
+                      <AtlasSprite group={heroAtlas(c.id, hg)} names={['idle_down']} size={180} />
                     </span>
                   ) : (
-                    <span class="head-pic" style={{ backgroundImage: `url(/ui/lobby/${c.id}_${hg}_head.svg)` }} />
+                    <span class="head-pic" style={{ backgroundImage: `url(/ui/lobby/${heroAtlas(c.id, hg)}_head.svg)` }} />
                   )}
                   {c.id === 'assassin' && <span class="class-ico" aria-hidden="true">🌙🗡</span>}
-                  {c.id === 'alchemist' && <span class="class-ico" aria-hidden="true"><Icon atlas="icons_portraits" frame={`alchemist_${hg === 'f' ? 'female' : 'male'}`} size={22} /></span>}
+                  {c.id === 'alchemist' && <span class="class-ico" aria-hidden="true"><Icon atlas="icons_portraits" frame={portraitFrame('alchemist', hg)} size={22} /></span>}
                   {c.id === 'beastmaster' && <span class="class-ico" aria-hidden="true"><Icon atlas="icons_skills" frame="class_beastmaster" size={22} /></span>}
                   <span class="class-name">{c.name}</span>
                   {c.id === 'assassin' && <span class="class-sub">Ninja Bóng Đêm</span>}

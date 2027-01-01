@@ -4,6 +4,7 @@ export interface InfoCardTarget {
   lan: number;
   cls: string;
   g: 'm' | 'f';
+  lk?: 'bo' | 'sua' | 'kem' | undefined;
 }
 let cur: InfoCardTarget | null = null;
 const subs = new Set<() => void>();

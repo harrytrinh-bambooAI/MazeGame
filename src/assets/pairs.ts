@@ -81,6 +81,9 @@ export const isPair = (name: string): boolean => PAIR_NAME.test(name);
 /** Hình gốc đúng nghề + giới của một cặp (tên thường giữ nguyên): hình lùi khi cặp chưa có. */
 export const baseAtlas = (name: string): string => name.replace(/_(bo|sua|kem)$/, '');
 
+/** Đường dẫn của một tệp cặp, đúng như lúc tải (sau khi cặp sẵn sàng). */
+export const pairUrl = (rel: string): string => hashedUrl(loaded?.files, rel);
+
 /** Chờ cặp tải xong, tối đa `ms` (mục 3.3: cảnh không bao giờ chờ mạng lâu hơn thế). */
 export const waitPair = (name: string, ms: number): Promise<void> =>
   new Promise((ok) => {

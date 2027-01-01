@@ -75,7 +75,7 @@ import { frameSource } from '../assets/AssetLoader';
 import { shouldAutoRead, speech } from '@/app/speech';
 import { PartyMarks } from '../view/partyMarks';
 import { BeastView } from '../view/beastView';
-import { MAX_GHOSTS, RaceView } from '../view/RaceView';
+import { ghostAtlas, MAX_GHOSTS, RaceView } from '../view/RaceView';
 import { PILLAR_BELL, purifyBursts, purifyToast } from '../view/bossPurify';
 import { clearCartLane, ghostRivals, raceRecords } from '@/app/raceStore';
 import { friendPick, infoCard, type InfoCardTarget } from '@/app/infoCardApi';
@@ -262,7 +262,7 @@ export class MazeScene extends Phaser.Scene {
     // B-289: đua 🏁 có bóng ma của nhân vật khác nghề/giới cùng máy → nạp thêm atlas của chúng (cùng danh sách RaceView vẽ: ghostRivals).
     if (want !== 'all' && me)
       for (const r of ghostRivals(raceRecords(this.data_.levelId), me.id, new Set(this.app.store.get().characters.map((c) => c.id)), MAX_GHOSTS))
-        want.push(`${r.cls ?? 'guardian'}_${r.g ?? 'm'}`);
+        want.push(ghostAtlas(r, this.app.store.get().characters));
     queueHeroAtlases(this, want, pets);
     const region = levelRegion(this.app.content, this.data_.levelId);
     const skin = tileGroupFor(this.app.content, region, me?.flags ?? {}); // US-090: chỉ nạp atlas bộ map đang dùng của vùng này
@@ -737,7 +737,7 @@ export class MazeScene extends Phaser.Scene {
     if (!best) return;
     const target = (x: { h: World['heroes'][number]; lan: number }): InfoCardTarget => {
       const prof = party.info.profiles[x.h.seat];
-      return { lan: x.lan, cls: prof?.cls ?? 'guardian', g: prof?.g === 'f' ? 'f' : 'm' };
+      return { lan: x.lan, cls: prof?.cls ?? 'guardian', g: prof?.g === 'f' ? 'f' : 'm', lk: prof?.lk };
     };
     // Tổ 6 (cờ party6): ≥ 2 bạn chồng nhau → danh sách bạn (AC-092-14-3). Cờ tắt: như 0.9.1 (bạn gần nhất).
     if (party.session.party6 && hits.length >= 2) return friendPick.open(hits.sort((a, b) => a.d - b.d).map(target));
@@ -750,7 +750,7 @@ export class MazeScene extends Phaser.Scene {
     const want: string[] = [];
     const pets = this.world.pets.map((p) => p.kind);
     // HP-4: bạn đã có hình cặp trong bộ nhớ thì khỏi nạp hình gốc.
-    const hero = (p: (typeof info.profiles)[number] | undefined) => p && (p.lk && this.hasArt(profileAtlas(p)) ? profileAtlas(p) : `${p.cls}_${p.g}`);
+    const hero = (p: (typeof info.profiles)[number] | undefined) => p && (p.lk && this.hasArt(profileAtlas(p)) ? profileAtlas(p) : baseAtlas(profileAtlas(p)));
     for (const k of [...[...info.profiles, ...session.room.members.map((m) => m.hero)].map(hero), ...pets.map((p) => `pet_${p}`)]) {
       if (!k || this.askedArt.has(k) || this.hasArt(k)) continue;
       this.askedArt.add(k);
@@ -768,7 +768,9 @@ export class MazeScene extends Phaser.Scene {
       createAnimations(this);
       this.world.heroes.forEach((h, i) => {
         const p = info.profiles[i];
-        if (i === this.mySeat || !this.heroViews[i] || !p || !want.includes(`${p.cls}_${p.g}`) || !this.hasArt(`${p.cls}_${p.g}`)) return;
+        if (i === this.mySeat || !this.heroViews[i] || !p) return;
+        const base = baseAtlas(profileAtlas(p));
+        if (!want.includes(base) || !this.hasArt(base)) return;
         const drawn = this.heroViews[i]!.art;
         if (drawn && drawn === this.wantArt?.(i)) return; // đang là hình cặp của bạn: giữ nguyên
         this.heroViews[i]!.destroy();
