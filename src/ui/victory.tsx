@@ -3,7 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { App, RunSummary } from '@/app/App';
 import { titleOf } from '@/domain/character/collection';
 import { regionOf } from '@/net/room';
-import { cls2ForParty, cls3ForParty } from '@/party/summary';
+import { classesForParty } from '@/party/summary';
 import { useKeyboardNav, useStore } from './hooks';
 import { Icon } from './icons';
 import { AtlasSprite } from './atlasSprite';
@@ -123,7 +123,7 @@ export function Victory({ app }: { app: App }) {
       const s = app.keptLobby;
       const r = s?.room;
       const group = r && { me: r.me, members: r.members.filter((m) => !m.away && m.hero && regionOf(r, m.seat) === regionOf(r, r.host)) };
-      if (!group || (cls3ForParty(group, s.cls3) && cls2ForParty(group, s.cls2))) throw new Error('đội chưa sẵn sàng');
+      if (!group || classesForParty(group, s)) throw new Error('đội chưa sẵn sàng');
       setNav(null);
       app.toast('🔒🔄', 'info');
     });

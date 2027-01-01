@@ -7,6 +7,10 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - (Người Gọi Thú, đang ẩn) Có trong màn chọn nghề, khung chơi, thẻ đội, màn đua và bản 3D: đúng màu, dấu nghề, chân dung, tên.
 - (Người Gọi Thú, đang ẩn) Đồ nghề Gọi Thú có hình riêng: còi, trượng, roi và bộ Bạn Thú Giáp không còn mượn hình nghề khác.
 - (Người Gọi Thú, đang ẩn) Vào màn có bé Gọi Thú thì tải cả hình thú; bé nghề khác không phải tải thêm.
+- Nội bộ: đã đo tin chơi chung khi 3 bé cùng gọi thú ở màn đông quái, không vượt trần mạng (nghề đang ẩn) (K-251231-938).
+- Nội bộ: phòng có bé Người Gọi Thú chỉ bắt đầu được khi mọi máy đã bật nghề này; máy bản cũ thấy ổ khoá (nghề đang ẩn) (K-251231-938).
+- Nội bộ: chơi chung thấy thú của Người Gọi Thú trên mọi máy; đổi chủ phòng thì thú đang đứng tan (nghề đang ẩn) (K-251231-938).
+- Nội bộ: chơi chung thấy đúng ba vũ khí của Người Gọi Thú trên mọi máy (nghề đang ẩn) (K-251231-938).
 - Sửa: máy chưa có giọng Tiếng Việt thì ở màn Dừng chạm nút loa là hiện cách cài (cả iPhone), chạm lần nữa thì ẩn (K-251231-945).
 - Sửa: nếu cửa sổ game cũ còn giữ dữ liệu, game nhắc bố mẹ đóng cửa sổ đó (không còn nút «Tải lại» vô ích); đóng xong game tự vào (K-251231-949).
 - Sửa: thẻ trò chơi bản cũ còn mở trên cùng máy không còn ghi đè làm mất cấp và vàng mới chơi (tải lại thẻ đó là vào bản mới); máy đầy bộ nhớ lúc nâng bản lưu không còn làm các bé bị lùi về bản sao (K-251231-936).
