@@ -31,6 +31,9 @@ const SCHEMA_STEPS: ((db: IDBDatabase) => void)[] = [
     db.createObjectStore('shops').createIndex('charId', 'charId');
     db.createObjectStore('mazes').createIndex('charId', 'charId');
   },
+  // v3 (K-251231-936): bước rỗng, dữ liệu không đổi. Thẻ mã 0.9.x còn mở tự đóng kho (`onversionchange`), mở lại thì bị
+  // trình duyệt từ chối (VersionError) nên không ghi đè được. Bản quay lui phải giữ bước này (PD-776).
+  () => {},
 ];
 
 const req = <T>(r: IDBRequest<T>) =>
@@ -49,8 +52,10 @@ const done = (tx: IDBTransaction) =>
 export class IdbStorage implements StorageAdapter {
   private constructor(private db: IDBDatabase) {}
 
-  static async open(name = DB_NAME, factory: IDBFactory = indexedDB): Promise<IdbStorage> {
+  /** `onBlocked`: thẻ khác chưa chịu đóng kho, lời hứa chờ tới khi nó đóng. */
+  static async open(name = DB_NAME, factory: IDBFactory = indexedDB, onBlocked?: () => void): Promise<IdbStorage> {
     const open = factory.open(name, SCHEMA_STEPS.length);
+    open.onblocked = () => onBlocked?.();
     open.onupgradeneeded = (e) => {
       for (let v = e.oldVersion; v < SCHEMA_STEPS.length; v++) SCHEMA_STEPS[v]!(open.result);
     };
