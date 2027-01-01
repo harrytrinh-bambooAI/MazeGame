@@ -97,7 +97,7 @@ async function rig(content: Content, n: number, old: number[] = []) {
     await flush();
     expect(ctx[1]!.isHost).toBe(true);
   };
-  return { sessions, ctx, worlds, sums, tick, dropHost };
+  return { sessions, ctx, worlds, sums, tick, dropHost, net };
 }
 
 /** Máu / đòn của một quái MỚI sinh trong World `w` (mọi loại quái, thường + tinh anh). */
@@ -169,6 +169,49 @@ describe('S98-18 đổi chủ phòng', () => {
     const before = dump(r.worlds[0]!);
     await r.dropHost();
     expect(dump(r.worlds[1]!)).toEqual(before);
+  });
+
+  const maxes = (w: World) => w.enemies.map((e) => [e.uid, e.hp, e.maxHp]);
+  /** Đánh một con, cho chủ phòng chạy thêm, đổi chủ: máu / máu tối đa của mọi quái phải y nguyên. */
+  const keepsAcrossPromote = async (r: Awaited<ReturnType<typeof rig>>) => {
+    r.worlds[0]!.enemies[1]!.hp -= 50;
+    for (let i = 0; i < 20; i++) await r.tick();
+    const before = maxes(r.worlds[0]!);
+    await r.dropHost();
+    expect(maxes(r.worlds[1]!)).toEqual(before);
+  };
+
+  it('K-909: chủ cũ là máy chưa gửi máu tối đa → vẫn tính theo sàn như K-892', async () => {
+    const orig = World.prototype.rebuildCreep;
+    const spy = vi.spyOn(World.prototype, 'rebuildCreep').mockImplementation(function (this: World) {
+      orig.call(this);
+    });
+    await keepsAcrossPromote(await rig(mk(false), 2));
+    expect(spy).toHaveBeenCalled();
+    spy.mockRestore();
+  });
+
+  it('P2: đòn mạnh nhất tăng giữa ván (200 → 260) rồi đổi chủ → quái có sẵn giữ máu tối đa', async () => {
+    const r = await rig(mk(false), 2);
+    const s = r.sums[0]!;
+    r.sessions[0]!.setHero({ cls: 'guardian', g: 'm', n: 'Bơ', lv: LV }, { ...s, stats: { ...s.stats, atk: 260 } });
+    r.worlds[0]!.heroes[0]!.atk = 260;
+    await flush();
+    await keepsAcrossPromote(r);
+  });
+
+  it('P2: bé thứ ba mạnh hơn (đòn 260) vào giữa ván rồi đổi chủ → quái có sẵn giữ máu tối đa', async () => {
+    const content = mk(false);
+    const r = await rig(content, 2);
+    const b = summaryOf(content, 0, true);
+    const sum = { ...b, stats: { ...b.stats, atk: 260 } };
+    const s = new LanSession({ url: 'ws://x/lan', WebSocketCtor: r.net.WebSocketCtor, hero: { cls: 'guardian', g: 'm', n: 'Kem', lv: LV }, summary: sum, pingMs: 1000, graceMs: 20_000 });
+    s.join(r.sessions[0]!.room.code!);
+    await flush();
+    await r.tick();
+    expect(r.ctx[0]!.host!.addMember(s.room.me, seatFromSummary(sum), baseOf(sum), sum)).toBe(true);
+    await flush();
+    await keepsAcrossPromote(r);
   });
 
   it('H7: mốc khiên bong bóng còn sau đổi chủ nên khiên đồ không đè (K-892)', async () => {

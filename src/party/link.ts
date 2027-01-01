@@ -551,7 +551,7 @@ export class ClientLink implements LinkCommon {
    * `seats` = chỗ đầy đủ theo thứ tự chỗ (từ `sums`: tóm tắt mỗi bạn đã gửi kèm hello); `sums` còn để dựng lại cỗ máy. Null = chưa có ảnh nào → không dựng lại được.
    * Dòng ngẫu nhiên gieo lại từ hạt giống ván + tick của ảnh (xác định).
    */
-  takeOver(seats: readonly (PartySeat | undefined)[], sums: readonly (SeatSummary | undefined)[] = []): { world: World; base: NetBase } | null {
+  takeOver(seats: readonly (PartySeat | undefined)[], sums: readonly (SeatSummary | undefined)[] = []): { world: World; base: NetBase; enemyMaxHp: Record<string, number> } | null {
     if (!this.canTakeOver) return null;
     const f = this.newest!;
     // Cỗ máy như chủ phòng đầu (`enginesForParty`). Bạn đã rời phòng không còn cờ ở relay → suy từ tóm tắt đã gửi (có `eng` ⇔ có cờ).
@@ -560,7 +560,7 @@ export class ClientLink implements LinkCommon {
     const engines = enginesForParty(this.mirror!.w.content, sums, this.info.party, { me, members: all });
     const world = promoteMirror(this.mirror!, f, seats, `${this.info.start.seed}:host:${f.tick}`, engines);
     world.viewSeat = this.info.mySeat;
-    return { world, base: this.mirror!.netBase() };
+    return { world, base: this.mirror!.netBase(), enemyMaxHp: f.eh };
   }
 
   private wasOpen = true;

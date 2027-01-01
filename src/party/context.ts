@@ -165,7 +165,7 @@ export class PartyContext {
       h.hp = Math.min(h.hp, h.maxHp);
       h.mana = Math.min(h.mana, h.maxMana);
     }
-    t.world.rebuildCreep(); // K-739: sau khi có đủ kit (basicMul) + chỉ số
+    t.world.rebuildCreep(t.enemyMaxHp); // K-739: sau khi có đủ kit (basicMul) + chỉ số; K-909: quái có sẵn giữ máu tối đa của chủ cũ
     this.info = { ...this.info, isHost: true };
     const h = new HostLink(this.session, this.info, sums, this.clock);
     this.link = this.wire(h);

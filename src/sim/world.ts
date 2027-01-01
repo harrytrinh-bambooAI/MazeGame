@@ -571,17 +571,21 @@ export class World {
   }
 
   /** K-739: chủ phòng mới (World dựng từ phản chiếu chỉ có phần cơ bản) tính lại sàn quái sau khi đã gán đủ kit + chỉ số cho anh hùng. */
-  rebuildCreep() {
+  rebuildCreep(hostMaxHp: Record<string, number> = {}) {
     if (!this.creepBase) return;
     this.creep = this.buildCreep(this.creepBase);
-    // K-892 H2: quái có sẵn trên bản phản chiếu dựng theo sàn thiếu kit → nâng máu tối đa; chưa bị đánh thì đầy máu, đã bị đánh giữ máu từ chủ cũ.
+    // K-892 H2: quái có sẵn trên bản phản chiếu dựng theo sàn thiếu kit → đặt lại máu tối đa; chưa bị đánh thì đầy máu, đã bị đánh giữ máu từ chủ cũ.
+    // K-909: lấy đúng số chủ cũ gửi (quái sinh trước khi đòn mạnh nhất đổi không bị nâng); chủ cũ máy chưa gửi → tính theo sàn hiện tại, chỉ nâng.
     for (const e of this.enemies) {
       if (!e.alive) continue;
-      const fresh = new Enemy(e.uid, e.spawnId, e.def, e.level, e.pos, e.elite);
-      fresh.applyParty(this.scale, this.creep);
-      if (fresh.maxHp <= e.maxHp) continue;
-      if (e.hp === e.maxHp) e.hp = fresh.maxHp;
-      e.maxHp = fresh.maxHp;
+      let max = hostMaxHp[e.uid];
+      if (max === undefined) {
+        const fresh = new Enemy(e.uid, e.spawnId, e.def, e.level, e.pos, e.elite);
+        fresh.applyParty(this.scale, this.creep);
+        max = Math.max(e.maxHp, fresh.maxHp);
+      }
+      if (e.hp === e.maxHp) e.hp = max;
+      e.maxHp = max;
     }
   }
 

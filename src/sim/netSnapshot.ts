@@ -29,6 +29,8 @@ export interface NetSnap {
   h?: Record<string, Rec>;
   /** Quái theo uid. `c` = [spawnId, enemyId, level, elite] cho quái sinh thêm giữa màn (không có trong màn dựng sẵn). */
   e?: Record<string, Rec>;
+  /** K-909: máu tối đa quái, `{mh: [uid]}`. */
+  eh?: Record<string, number[]>;
   /** Pet theo chỗ chủ. */
   pt?: Record<string, Rec>;
   /** Boss: số liệu cơ bản `{x,y}` + `r` = trường dữ liệu riêng của module. */
@@ -297,6 +299,7 @@ export class NetEncoder {
   private last = {
     h: new Map<number, Rec>(),
     e: new Map<number, Rec>(),
+    eh: new Map<number, number>(),
     pt: new Map<number, Rec>(),
     b: '',
     m: new Map<string, Map<string, string>>(),
@@ -386,6 +389,18 @@ export class NetEncoder {
       if (commit) L.e.set(en.uid, cur);
     }
     if (Object.keys(e).length) out.e = e;
+
+    // K-909: máu tối đa của quái đang sống, gom theo giá trị {mh: [uid]}. Nằm NGOÀI bản ghi quái vì nền lúc dựng màn của máy phản chiếu
+    // thiếu kit nên số của nó thấp hơn chủ phòng; chủ mới cần đúng số này. Đầy đủ: mọi con; delta: chỉ con mới / đổi. Máy cũ bỏ qua khóa lạ.
+    // Không có sàn theo nhân vật (`creep` null) thì máu không phụ thuộc sức đánh → không gửi, ảnh giữ từng byte.
+    const eh: Record<string, number[]> = {};
+    for (const en of w.creep ? w.enemies : []) {
+      if (!en.alive) continue;
+      const mh = qi(en.maxHp);
+      if (full || L.eh.get(en.uid) !== mh) (eh[mh] ??= []).push(en.uid);
+      if (commit) L.eh.set(en.uid, mh);
+    }
+    if (Object.keys(eh).length) out.eh = eh;
 
     const pt: Record<string, Rec> = {};
     for (const p of w.pets) {
@@ -506,6 +521,8 @@ export interface NetFrame {
   t: number;
   h: Record<string, Rec>;
   e: Record<string, Rec>;
+  /** K-909: uid → máu tối đa ở chủ phòng (rỗng = chủ phòng máy cũ). */
+  eh: Record<string, number>;
   pt: Record<string, Rec>;
   b: { x: number; y: number } | null;
   /** Trường riêng boss/cơ chế (tích lũy). */
@@ -530,7 +547,7 @@ export interface NetFrame {
   full: boolean;
 }
 
-export const emptyFrame = (): NetFrame => ({ tick: 0, t: 0, h: {}, e: {}, pt: {}, b: null, br: {}, m: {}, pr: [], hs: [], g: new Map(), ch: [], hd: [], kg: [], us: [], qd: [], sl: [], q: {}, tr: [], ct: null, bd: [], full: false });
+export const emptyFrame = (): NetFrame => ({ tick: 0, t: 0, h: {}, e: {}, eh: {}, pt: {}, b: null, br: {}, m: {}, pr: [], hs: [], g: new Map(), ch: [], hd: [], kg: [], us: [], qd: [], sl: [], q: {}, tr: [], ct: null, bd: [], full: false });
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const num = (v: unknown, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
@@ -561,6 +578,10 @@ export function mergeSnap(prev: NetFrame, snap: Record<string, unknown>): NetFra
     g: new Map(base.g),
     ex: full && typeof snap['ex'] === 'string' ? (snap['ex'] as string) : undefined,
   };
+  if (isObj(snap['eh'])) {
+    f.eh = { ...base.eh };
+    for (const [mh, uids] of Object.entries(snap['eh'])) if (Number(mh) > 0) for (const uid of arr<number>(uids, [])) f.eh[uid] = Number(mh);
+  }
   const b = snap['b'];
   if (isObj(b)) {
     f.b = { x: num(b['x']), y: num(b['y']) };
