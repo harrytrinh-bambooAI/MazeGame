@@ -43,7 +43,8 @@ export async function player(browser: Browser, name: string, o: Opts = {}) {
   const base = o.base ?? '';
   await page.goto(`${base}/?res=1`);
   await page.getByTestId('register-name').fill(name);
-  await submitCreate(page);
+  if (base) await page.getByTestId('register-name').press('Enter'); // bản 0.9.6 tạo bé một bước
+  else await submitCreate(page);
   await waitForMaze(page);
   await o.setup?.(page);
   await page.goto(`${base}/?res=1&lobby${o.count ? '' : '&nocount'}&lan=127.0.0.1:${relay.port}${o.query ?? ''}`);

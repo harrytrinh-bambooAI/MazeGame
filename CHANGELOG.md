@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ: bài thử sảnh tạo được bé trên bản cũ để thử hai bản cùng phòng.
 - Nội bộ: đã thử thật một máy bản 0.9.6 chơi cùng máy mới (cả hai chiều), máy cũ vẫn theo đúng lựa chọn và vào ván được.
 - Sảnh trên máy có tai thỏ hai bên: nút trò, ba mức ⭐ và nút 🚀 không còn đè nhau.
 - Xong ván của trò Giữ Cổng / Giữ Đèn thì phòng vẫn chọn đúng trò đó (hai trò này còn khoá).
