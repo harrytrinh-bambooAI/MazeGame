@@ -1,5 +1,6 @@
 // Tầng ứng dụng: giữ GameService, nhân vật đang chơi, màn hình hiện tại, và điều phối giữa game ↔ UI.
 // Game (Phaser) và UI (Preact) không gọi nhau trực tiếp — chỉ qua App (store + bus).
+import { lookOf } from '@/domain/character/look';
 import { charPanel } from './charPanelApi';
 import { CHEAT_HELP, parseCheat } from './cheats';
 import type { Content, QuestDifficulty, StoryLine, StoryQuest } from '@/content';
@@ -846,9 +847,9 @@ export class App {
     const room = this.lobbySess?.room;
     if (room) {
       const old = room.members.find((m) => m.seat === room.me)?.hero;
-      const { n, ...keep } = old ?? {};
+      const { n, lk: _lk, ...keep } = old ?? {}; // HP-4: `lk` theo bé sau khi đổi, không giữ của lần trước
       // A4: tên theo bé đang chơi (phòng có thể giữ từ bé trước); đang ẩn tên thì vẫn không gửi.
-      this.lobbySess!.setHero({ ...keep, ...(n === undefined ? {} : { n: c.name.slice(0, 12) }), cls: c.classId, g: c.gender === 'female' ? 'f' : 'm', lv: Math.max(1, Math.min(999, c.level)) }, buildSummary(this.content, c, view.items));
+      this.lobbySess!.setHero({ ...keep, ...(n === undefined ? {} : { n: c.name.slice(0, 12) }), cls: c.classId, g: c.gender === 'female' ? 'f' : 'm', lv: Math.max(1, Math.min(999, c.level)), ...lookOf(c) }, buildSummary(this.content, c, view.items));
     }
     if (this.accounts instanceof SyncedAccountStore) void this.accounts.push(charId);
     // Dựng lại cảnh thay vì vá hình tại chỗ (TECH-100 4).

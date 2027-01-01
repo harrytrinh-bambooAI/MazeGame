@@ -50,7 +50,8 @@ export class HeroArt {
       if ((!ready || this.failed.has(n)) && !this.has(base) && !this.askedBase.has(base)) this.loadBase(base);
     }
     for (const b of this.spare) {
-      if (names.some((n) => n === b || (baseAtlas(n) === b && !this.has(n))) || this.drawn(b)) continue;
+      // Chưa nạp xong (đang trong hàng đợi của cảnh) thì chờ, để tới nơi còn trả được.
+      if (!this.has(b) || names.some((n) => n === b || (baseAtlas(n) === b && !this.has(n))) || this.drawn(b)) continue;
       dropHeroGroups(this.scene, [b]);
       this.spare.delete(b);
       this.askedBase.delete(b);

@@ -9,6 +9,8 @@ import type { ClassId } from '@/content/schemas';
 import type { CharacterRecord } from '@/domain/records';
 import { HERO_GATE } from '@/domain/commands/heroCommands';
 import { defaultLanUrl, LAN_ENABLED, LanSession, LAST_KIND_KEY, netChoices, probeLanPing, type Endpoint, type RelayKind, type SavedSeat } from '@/net/session';
+import { ensurePair } from '@/assets/pairs';
+import { lookOf, profileAtlas } from '@/domain/character/look';
 import { CODE_LEN, CODE_LEN_INTERNET, VILLAGE_REGION, type HeroProfile, type RoomCard, type SeatSummary, type StartInfo } from '@/net/protocol';
 import { createPartyContext } from '@/party/context';
 import { pingLevel, PING_BARS } from '@/party/pingLevel';
@@ -57,7 +59,7 @@ const ERR_TEXT: Record<RoomError, ComponentChildren> = {
 const codeLen = (kind: RelayKind) => (kind === 'internet' ? CODE_LEN_INTERNET : CODE_LEN);
 
 function profileOf(c: CharacterRecord, hide: boolean): HeroProfile {
-  return { cls: c.classId, g: c.gender === 'female' ? 'f' : 'm', ...(hide ? {} : { n: c.name.slice(0, 12) }), lv: Math.max(1, Math.min(999, c.level)) };
+  return { cls: c.classId, g: c.gender === 'female' ? 'f' : 'm', ...(hide ? {} : { n: c.name.slice(0, 12) }), lv: Math.max(1, Math.min(999, c.level)), ...lookOf(c) };
 }
 
 function Portrait({ cls, g, size = 40 }: { cls: string; g: 'm' | 'f'; size?: number }) {
@@ -769,6 +771,11 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
   const started = room.phase === 'started';
   // Đổi đồ (PD-477): engine chỉ sống ở pha sảnh; nút Đổi ẩn khi chơi một mình hoặc công tắc phụ huynh tắt.
   const trade = useTrade({ app, s, charId: char?.id, active: room.phase === 'lobby' && !room.waiting });
+  // HP-4: hồ sơ bạn tới là tải sẵn hình cặp của bạn, trước khi vào ván (bạn giữ bé gốc thì không tải gì).
+  const mates = room.members.flatMap((m) => (m.hero && m.seat !== room.me ? [profileAtlas(m.hero)] : [])).join();
+  useEffect(() => {
+    for (const name of mates ? mates.split(',') : []) void ensurePair(name);
+  }, [mates]);
   useEffect(() => {
     app.tradeOpen = trade.active;
     return () => void (app.tradeOpen = false);

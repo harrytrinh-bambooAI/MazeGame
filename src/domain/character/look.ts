@@ -21,3 +21,12 @@ export function heroAtlas(cls: ClassId, g: 'm' | 'f', look?: Kid): string {
 
 /** Tên atlas của một nhân vật đã lưu (nghề + giới + bé đang dùng). */
 export const charAtlas = (c: { classId: ClassId; gender: 'male' | 'female'; flags: Record<string, true> }): string => heroAtlas(c.classId, c.gender === 'female' ? 'f' : 'm', kidOf(c));
+
+/** Tên atlas theo hồ sơ phòng của bạn (`lk` vắng = bé gốc). */
+export const profileAtlas = (p: { cls: string; g: 'm' | 'f'; lk?: Kid | undefined }): string => heroAtlas(p.cls as ClassId, p.g, p.lk);
+
+/** Phần `lk` của hồ sơ gửi phòng: chỉ có khi khác bé gốc, nên bé chưa đổi nghề gửi tin y như cũ. */
+export function lookOf(c: { classId: ClassId; flags: Record<string, true> }): { lk?: Kid } {
+  const lk = kidOf(c);
+  return lk && NATIVE[c.classId] !== lk ? { lk } : {};
+}

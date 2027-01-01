@@ -3,6 +3,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AssetManifest } from '@/assets/types';
+import { z } from 'zod';
+import { lookOf, profileAtlas } from '@/domain/character/look';
+import { HeroProfile } from '@/net/protocol';
 
 const net = vi.hoisted(() => ({ ready: new Set<string>(), asked: [] as string[], broken: new Set<string>() }));
 vi.mock('@/game/config', () => ({ RES: 2 }));
@@ -191,5 +194,72 @@ describe('HP-3 · thay tại chỗ trên cùng sprite', () => {
     expect(none.v.reskin('ranger_m_kem')).toBe(true);
     expect(none.v.art).toBe('mage_f');
     expect(none.log).toEqual([]);
+  });
+});
+
+describe('HP-4 · hình của bạn trong phòng', () => {
+  const profile = { cls: 'mage', g: 'f' as const, lv: 3 };
+
+  it('`lk` lạ coi như vắng; máy cũ đọc được hồ sơ mới', () => {
+    expect(HeroProfile.parse({ ...profile, lk: 'sua' }).lk).toBe('sua');
+    const odd = HeroProfile.parse({ ...profile, lk: 'na' });
+    expect(odd.lk).toBeUndefined();
+    expect(profileAtlas(odd)).toBe('mage_f');
+    const Old = z.object({ cls: z.string(), g: z.enum(['m', 'f']), n: z.string().optional(), lv: z.number() });
+    expect(Old.parse({ ...profile, lk: 'sua' })).toEqual(profile);
+  });
+
+  it('bé chưa đổi nghề gửi hồ sơ y như cũ (không có `lk`)', () => {
+    expect(lookOf({ classId: 'guardian', flags: {} })).toEqual({});
+    expect(lookOf({ classId: 'guardian', flags: { 'look:sua': true } })).toEqual({});
+    expect(lookOf({ classId: 'mage', flags: { 'look:sua': true } })).toEqual({ lk: 'sua' });
+  });
+
+  it('8 bé khác cặp lần lượt vào ra phòng 3: không quá 3 cặp trong bộ nhớ; rời rồi vào lại vẫn đúng', async () => {
+    const mates = PAIRS.filter((p) => p !== 'mage_f_sua').slice(0, 8);
+    for (const n of [...mates, 'mage_f_sua']) net.ready.add(n);
+    const s = fakeScene();
+    const me = 'mage_f_sua';
+    // Sprite theo chỗ: bé rời vẫn còn sprite (ẩn) cho tới khi cảnh đổi hình nó.
+    const views: { texture: { key: string } }[] = [];
+    const art: HeroArt = new HeroArt(s.scene, (gone) => {
+      for (const v of views) if (gone.some((g) => v.texture.key === `${g}-0`)) v.texture.key = `${art.pick(me, me)}-0`;
+    });
+    const seats: string[] = [me];
+    const frame = async () => {
+      for (let i = 0; i < 3; i++) {
+        art.sync(seats);
+        await flush();
+        s.finish();
+        seats.forEach((n, j) => {
+          views[j] ??= s.sprites[s.sprites.push({ texture: { key: '' } }) - 1]!;
+          views[j]!.texture.key = `${art.pick(n, me)}-0`;
+        });
+      }
+    };
+    const pairsLoaded = () => heroGroups(s.groups()).filter((g) => g.split('_').length > 2);
+    await frame();
+    let most = 0;
+    for (const [i, mate] of [...mates, mates[0]!].entries()) {
+      seats[1 + (i % 2)] = mate;
+      await frame();
+      expect(views[1 + (i % 2)]!.texture.key, mate).toBe(`${mate}-0`);
+      most = Math.max(most, pairsLoaded().length);
+    }
+    expect(most).toBe(3);
+  });
+
+  it('đổi chủ phòng (ghế đổi thứ tự): không tải lại, không trả gì', async () => {
+    for (const n of ['mage_f_sua', 'guardian_m_kem']) net.ready.add(n);
+    const s = fakeScene();
+    const gone: string[] = [];
+    const art = new HeroArt(s.scene, (g) => gone.push(...g));
+    art.sync(['mage_f_sua', 'guardian_m_kem']);
+    await flush();
+    const before = s.groups().sort();
+    art.sync(['guardian_m_kem', 'mage_f_sua']);
+    await flush();
+    expect(s.groups().sort()).toEqual(before);
+    expect(gone).toEqual([]);
   });
 });
