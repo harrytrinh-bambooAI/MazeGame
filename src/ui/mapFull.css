@@ -47,7 +47,8 @@ html[data-pad-nav] .mf [data-nav]:focus, .mf [data-nav]:focus-visible { outline:
 .mf-bar .mf-b.mf-resume { flex: 1 1 auto; flex-direction: row; gap: 0.35em; font-size: var(--f); white-space: normal; background: linear-gradient(#ff9a3d, #ff7a1a); border-color: #ffb46b; color: var(--bg); }
 .mf-bar .mf-b.mf-coop { border-color: var(--cyan); }
 .mf-bar .mf-b.mf-coop:disabled { border-color: var(--line); }
-.mf-bar .em, .mf-bar .coach-replay > span, .mf-bar .speak-toggle > span[aria-hidden] { font-size: calc(var(--ic) * 0.75); line-height: 1; }
+.mf-bar .em { font-size: calc(var(--ic) * 0.75); line-height: 1; }
+.mf-bar .coach-replay > span, .mf-bar .speak-toggle > span[aria-hidden] { display: flex; }
 .mf-bar .coach-replay, .mf-bar .speak-toggle { font-size: var(--bf); }
 .mf-bar .reload-btn .icon { zoom: var(--icz); }
 .mf-bar .btn.reload-btn::after { content: 'Tải lại'; }

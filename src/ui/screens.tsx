@@ -742,7 +742,7 @@ function Pause({ app }: { app: App }) {
         <Icon atlas="icons_ui" frame="switch_player" size={ic} />
         <span class="lb">Đổi người</span>
       </button>
-      <CoachTools app={app} />
+      <CoachTools app={app} ic={ic} />
       <ReloadButton app={app} testId="reload-pause" class="mf-b" />
       {levelId !== 'village' && (
         <button class={`mf-b${rest ? ' pause-rest' : ''}`} data-nav data-testid={rest ? 'pause-rest-village' : 'pause-home'} aria-label="Về căn cứ" onClick={() => void app.restGoVillage()}>
