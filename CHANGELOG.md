@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Kiểm thử (K-260101-164): đo đối chứng hai mức báo trước của trùm: mức mới nhìn chung giúp các đội trộn đỡ ngã và đánh xong nhanh hơn; riêng đội ba Hộ Vệ đánh Gấu Rêu lâu hơn.
 - Thử chơi chung bản 1.0.0 với máy còn bản 0.9.6 / 0.9.9: nghề cũ chơi trọn ván được; nghề mới bị chặn nhưng máy bản cũ chưa nói rõ vì sao (báo cáo K115).
 - Kiểm thử (K-260101-161): đo trận trùm sau khi trùm mức Dễ báo trước lâu hơn: đội ba bé có nghề mới đánh Gấu Rêu đã thắng tốt, trừ một lượt của Móng Vuốt; đội ba Hộ Vệ và trùm Nấm lại đánh lâu hơn mức cho phép.
 - Kiểm thử (K-260101-146): thêm ca cho bản 1.0.1: bé mất mạng rồi vào lại không mất đồ, ⭐, tiền; trùm không mạnh lên khi bạn rời; các lúc rớt mạng chồng nhau; bé ở Làng được đưa vào ván kế, kể cả phòng chỉ có hai bé.
