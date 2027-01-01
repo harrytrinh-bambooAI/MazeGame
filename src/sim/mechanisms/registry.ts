@@ -1,10 +1,12 @@
 // Cơ chế riêng của vùng (xe mỏ, cửa pha lê, cầu, sương, tường đổi chỗ, gương…) — mỗi cơ chế là 1 module
 // tự đăng ký theo loại điểm sinh (spawn kind). World chỉ gọi qua giao diện này → thêm vùng không sửa lõi.
+import type { Enemy } from '../enemy';
 import type { Hero } from '../hero';
 import type { Spawn } from '../level';
 import type { Vec } from '../grid';
 import type { HeroInput } from '../types';
 import type { World } from '../world';
+import type { PartyScaleRow } from '../party';
 
 export interface MechGoal {
   tx: number;
@@ -14,7 +16,34 @@ export interface MechGoal {
   interact: boolean;
 }
 
+/**
+ * US-102: luật lõi mà một màn đặc biệt đổi (Giữ Cổng). World chỉ đọc; màn không có module khai luật → `NO_MECH_RULES`,
+ * mọi nhánh đều tắt.
+ */
+export interface MechRules {
+  /** Trần số chỗ của màn; thắng `partyCap` của phòng. */
+  maxSeats?: number;
+  /**
+   * Luật ngã riêng. Có trường này thì một bé cũng tự dậy ở điểm an toàn, cả đội ngã không đặt lại màn.
+   */
+  down?: Partial<Pick<PartyScaleRow, 'downedMs' | 'reviveChannelMs' | 'reviveHpPct' | 'riseHpPct'>>;
+  /** `atk` của quái là phần nghìn máu tối đa của bé bị đánh; giáp không giảm, khiên và nghề vẫn giảm. */
+  atkPermille?: boolean;
+  /** Tinh anh không có khiên bất tử và đòn chí tử. */
+  noEliteLive?: boolean;
+  /** Hạ quái không cho EXP / vàng / đồ, không rơi vật bổ trợ. */
+  noKillReward?: boolean;
+  /** Gửi máu tối đa của quái trong ảnh mạng cả khi không có bảng sức quái. */
+  sendMaxHp?: boolean;
+}
+
+export const NO_MECH_RULES: Readonly<MechRules> = Object.freeze({});
+
 export interface MechanismInstance {
+  /**
+   * Gọi cho từng quái còn sống, TRƯỚC phép cho ngủ; true = module đã lái con này trong bước. Chỉ màn có module này mới gọi.
+   */
+  enemyDrive?(w: World, e: Enemy, dt: number): boolean;
   /**
    * Mỗi bước mô phỏng (sau khi MỌI anh hùng đã hành động). Đội nhiều anh hùng: module tự duyệt `w.heroes` theo thứ tự chỗ.
    */
@@ -62,6 +91,8 @@ export interface MechanismModule {
   id: string;
   /** Loại điểm sinh mà module quản lý. */
   kinds: readonly string[];
+  /** Luật lõi của màn có điểm sinh thuộc module này. */
+  rules?: Readonly<MechRules>;
   create(w: World, spawns: Spawn[]): MechanismInstance;
 }
 
@@ -75,6 +106,16 @@ export function registerMechanism(m: MechanismModule) {
 
 export function mechanismForKind(kind: string): MechanismModule | undefined {
   return BY_KIND.get(kind);
+}
+
+/** Gộp luật lõi của mọi module có mặt trong màn. */
+export function mechanismRules(spawns: readonly Spawn[]): Readonly<MechRules> {
+  let out: MechRules | null = null;
+  for (const s of spawns) {
+    const r = BY_KIND.get(s.kind)?.rules;
+    if (r) out = Object.assign(out ?? {}, r);
+  }
+  return out ?? NO_MECH_RULES;
 }
 
 export function mechanismModules(): MechanismModule[] {
