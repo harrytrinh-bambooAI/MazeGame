@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- K-260101-86: sửa bộ ca «Giữ Cổng» theo luật mới (119 ca, 68/68 tiêu chí); chưa chạy.
 - K-260101-77: cập nhật ca kiểm chơi chung 4–6 bé (110 ca) và «Giữ Cổng» (113 ca) theo các quyết định mới; chưa chạy.
 - K-260101-20: đang chạy các ca trình duyệt còn lại của bản 0.9.9 (Người Gọi Thú, đổi nghề còn khoá).
 - K-260101-71: viết 109 ca kiểm cho chế độ «Giữ Cổng» (bản 1.0.2), chia 5 lô, kèm 9 câu hỏi có cách làm mặc định; chưa chạy.
