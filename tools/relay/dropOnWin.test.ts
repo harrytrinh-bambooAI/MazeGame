@@ -195,3 +195,25 @@ describe('L-2: khách nối lại khi cả đội đã sang ván mới', () => {
   });
 });
 
+describe('L-6 (cùng gốc): khách lỡ tin thêm chỗ đúng lúc nối lại', () => {
+  it('bé vào giữa ván lúc khách đang đứt: khách nối lại vẫn có đủ chỗ', async () => {
+    const { net, ss } = await room(3);
+    const [A, B] = ss as [S, S, S];
+    ss[2]!.leave();
+    await adv(200);
+    expect(A.start(info(2, MOT))).toBe(true);
+    await adv(300);
+    const d = net.make(2, { cap: 3, storage: memory() });
+    d.summary = sum();
+    mute(B);
+    d.join(A.room.code!);
+    await adv(300);
+    expect(A.addToParty(d.room.me, baseOf(sum()))).toBe(true);
+    await adv(300);
+    const seats: number[] = [];
+    B.onApp((_from, m) => m.k === 'seat' && seats.push(m.i));
+    await outage(net, B, 500);
+    expect(seats).toContain(2); // chỗ bé mới: cảnh chơi của khách dựng thêm anh hùng từ tin này
+    expect(B.room.party).toEqual(A.room.party);
+  });
+});

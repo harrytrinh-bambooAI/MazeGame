@@ -854,6 +854,13 @@ export class LanSession {
       const base = r.startInfo?.seats[i];
       if (base && ls !== undefined && !this.left.has(ls) && r.members.some((m) => m.seat === ls)) this.sendApp({ k: 'seat', i, ls, base, n }, to);
     }
+    // K-199: tin THÊM chỗ cũng chỉ gửi một lần → gửi lại theo thứ tự; máy đã có chỗ đó tự bỏ qua (`i` phải là chỗ kế tiếp).
+    if (!r.startInfo || !r.members.find((m) => m.seat === to)?.f?.includes(RSEAT_FLAG)) return;
+    const party = vacate(r.party, (s) => this.left.has(s), r.members, r.max);
+    for (let i = this.baseN ?? party.length; i < r.startInfo.seats.length; i++) {
+      const ls = party[i];
+      if (!r.swaps?.[i] && ls !== undefined) this.sendApp({ k: 'seat', i, ls, base: r.startInfo.seats[i]! }, to);
+    }
   }
   /** Host: ván xong → mở khoá phòng ở relay (bé chờ và nhóm cũ cùng về sảnh). */
   unlock() {

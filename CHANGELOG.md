@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Chơi chung: bạn mới vào giữa ván đúng lúc mình đứt mạng thì nối lại vẫn thấy bạn đó (K-260101-199).
 - Chơi chung: chủ phòng thắng đúng lúc đứt mạng thì cả đội vẫn nhận kết quả khi mạng có lại, không ai đứng hình (Justin, K-260101-199, L-3).
 - Chơi chung: ván đã thắng lúc đứt mạng thì không bị đưa vào chơi lại để nhận thưởng lần hai; bạn đứt mạng đúng lúc thắng vẫn được thưởng (K-260101-199, L-4).
 - Chơi chung: bạn nối lại khi cả đội đã sang mê cung mới thì vào mê cung mới, không còn kẹt ở ván cũ (K-260101-199, L-2).
