@@ -1,5 +1,6 @@
 // Dấu hiệu nhận ra từng bạn trong đội (chỉ khi chơi cùng): vòng màu dưới chân, thẻ tên nhỏ + chấm số chỗ, mũi tên ▼ trên đầu mình,
 // tư thế ngã: 💤 + vòng tiến độ cứu (đầy = dậy) và vòng đếm lùi tự dậy. Chỉ vẽ — đọc trạng thái từ World (host: chuẩn, client: phản chiếu).
+import { CLASS_ICON } from '@/domain/character/packReveal';
 import Phaser from 'phaser';
 import { REVIVE_CHANNEL_MS } from '@/sim/party';
 import type { Hero } from '@/sim/hero';
@@ -63,7 +64,7 @@ export class PartyMarks {
     const scene = this.scene;
     for (let i = this.tags.length; i < this.world.heroes.length; i++) {
       const p = this.profiles[i];
-      const label = `${p?.n ?? CLASS_GLYPH[p?.cls ?? ''] ?? ''}`.slice(0, 12);
+      const label = `${p?.n ?? (CLASS_ICON[p?.cls ?? ''] ? '' : (CLASS_GLYPH[p?.cls ?? ''] ?? ''))}`.slice(0, 12);
       this.tags.push(
         scene.add
           .text(0, 0, label, { fontFamily: 'Baloo 2, sans-serif', fontSize: '15px', fontStyle: '800', color: SEAT_CSS[i % 3], stroke: '#14122B', strokeThickness: 4 })

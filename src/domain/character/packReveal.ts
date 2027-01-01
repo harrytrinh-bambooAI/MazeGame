@@ -67,3 +67,6 @@ export function revealSteps(variant: RevealVariant = PACK_REVEAL_VARIANT, reduce
 
 /** Clip kéo dài bao lâu (bước cuối kết thúc). */
 export const revealLength = (steps: readonly RevealStep[]) => Math.max(0, ...steps.map((s) => s.at + s.ms));
+
+/** Dấu nghề là khung `icons_skills` thay emoji (ART-099-FX §2); nghề vắng ở đây giữ emoji. */
+export const CLASS_ICON: Partial<Record<string, string>> = { beastmaster: 'class_beastmaster' };

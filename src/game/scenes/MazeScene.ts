@@ -20,7 +20,7 @@ import { characterGear, characterStats, equipmentBonuses, SET_TIER_LIVE } from '
 import { setAura } from '../view/setAura';
 import type { Hero } from '@/sim/hero';
 import { spawnShadows } from '../view/shadowClones';
-import { assassinBaseClip, dashDir } from '../view/skillProg';
+import { assassinBaseClip, dashDir, isBeastCast, weaponHitClip } from '../view/skillProg';
 import { towerSegments } from '@/domain/story/progress';
 import type { HeroWeapon } from '@/sim/hero';
 import type { Pet } from '@/sim/pet';
@@ -1081,7 +1081,7 @@ export class MazeScene extends Phaser.Scene {
         // Trói của Gọi Thú (chiêu, vật thú, Roi Dây) = dây quấn quái; sự kiện không mang ghế nên xét chiêu vừa tung / chỗ đứng / bé cầm roi.
         const e = this.world.enemies.find((x) => x.uid === ev.uid);
         const vine =
-          this.lastCastId.startsWith('kit_beastmaster_') ||
+          isBeastCast(this.lastCastId) ||
           this.world.beasts.some((b) => Math.hypot(b.x - ev.x, b.y - ev.y) <= b.r + (e?.radius ?? 0)) ||
           this.world.heroes.some((h) => h.weapon === 'vinewhip' && h.state === 'attack');
         if (!(vine && e && this.beasts.root(e, this.world.time + ev.ms))) fx.stunStar(ev.x, ev.y); // K-643: khung icons_skills.mark_stun thay glyph chữ
@@ -1115,9 +1115,11 @@ export class MazeScene extends Phaser.Scene {
           }
         }
         // Số nảy, mảnh vỡ, lóe trắng, lùi hình, khựng, rung, chuỗi: CombatFeel (đợt 1A). Tiếng: eventSfx.
-        // IN-58 (DQ-WV-02): sự kiện không phân biệt đánh thường / chiêu → hình trúng kiếm / búa hiện theo vũ khí đang cầm của bé trúng, cả khi trúng chiêu.
-        if (actor.weapon === 'sword' || actor.weapon === 'hammer') fx.skillClip(`${actor.weapon}_hit`, ev.x, ev.y - 20);
-        else if (actor.weapon === 'cauldron') fx.skillClip('alc_bubble_pop', ev.x, ev.y - 20); // S97-16: Vạc Thuốc không có đạn, trúng thì bong bóng "bụp"
+        // IN-58 (DQ-WV-02): sự kiện không phân biệt đánh thường / chiêu → hình trúng hiện theo vũ khí đang cầm của bé trúng, cả khi trúng chiêu (Vạc Thuốc: bong bóng "bụp", S97-16).
+        {
+          const hit = weaponHitClip(actor.weapon);
+          if (hit) fx.skillClip(hit, ev.x, ev.y - 20);
+        }
         break;
       case 'eng':
         // Máy khách nhận bản gộp (host bỏ enemyHit eng / engRun khỏi snap): đếm ⭐ của chính bé theo số kích hoạt `a`, không theo số đòn.
