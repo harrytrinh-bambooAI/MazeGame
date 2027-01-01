@@ -10,6 +10,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ: thêm hình Bệ Đổi Nghề (đang mở, khoá) và bù nhìn tập (đứng yên, trúng đòn) cho bản đổi nghề (K-251231-813).
 - Nội bộ (chuẩn bị bản 1.0.0): ở màn tạo hai bước, mũi tên quay lại nằm đúng giữa nút và viền ô nhập tên không còn đè lên nút «Nữ».
 - Nội bộ (chuẩn bị bản 1.0.0): màn tạo người chơi mới hai bước (chọn Bơ / Sữa / Kem và nam / nữ, rồi chọn nghề), còn khoá nên bé vẫn thấy màn cũ; sửa hai thẻ nghề cuối bị bẹp khi mở 5 nghề, và bàn phím ảo trên iPad che nút «Chơi» lúc nhập tên (K-260101-100, DN-9).
+- Nội bộ: sửa để bài kiểm chơi chung (lên cấp, đổi đồ giữa ván) chạy đúng lại sau khi thêm sân Phòng Thử (K-260101-102).
 - Nội bộ (chuẩn bị bản 1.0.0): có sân Phòng Thử với ba bù nhìn để thử 6 nghề (mọi chiêu mở, không mất máu, không thưởng); ra phòng thì về đúng chỗ ở Làng, nhân vật thật y nguyên. Chưa có nút nào dẫn vào, bé chơi như cũ (K-260101-102).
 - Nội bộ (chuẩn bị bản 1.0.0, Phòng Thử): đang thử nghề thì game không lưu gì (thưởng, đồ, bình, nhiệm vụ, sao, giờ chơi, đồng bộ máy chủ); tắt app giữa chừng mở lại vẫn nguyên nhân vật (K-260101-102).
 - Nội bộ: thêm hình Bệ Đổi Nghề (đang mở, khoá) và bù nhìn tập (đứng yên, trúng đòn) cho bản đổi nghề; chưa nối vào game, bé chơi y như cũ (K-251231-813).

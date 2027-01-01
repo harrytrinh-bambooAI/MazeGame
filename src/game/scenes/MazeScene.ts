@@ -212,7 +212,7 @@ export class MazeScene extends Phaser.Scene {
   }
   /** Phòng Thử: không lưu lượt dở, không bình, không mất máu, bù nhìn đứng yên. */
   get isPractice() {
-    return this.data_.levelId === PRACTICE_ID;
+    return this.data_?.levelId === PRACTICE_ID;
   }
   private get hostLink(): HostLink | null {
     return this.party?.host ?? null;
@@ -888,7 +888,7 @@ export class MazeScene extends Phaser.Scene {
     if (this.party) this.pickCameraTarget(); // sau khi dựng hình: bạn mới vào giữa ván có thể là mục tiêu camera
     this.marks?.update(now);
     for (const e of this.world.enemies) {
-      if (this.dummyViews.has(e.uid)) continue;
+      if (this.dummyViews?.has(e.uid)) continue;
       let v = this.enemyViews.get(e.uid);
       if (!v) {
         if (!e.alive) continue; // xác đã dọn view: không dựng lại mỗi khung (rò sprite + tween)
@@ -1204,7 +1204,7 @@ export class MazeScene extends Phaser.Scene {
         sfx.step();
         break;
       case 'enemyHit':
-        this.dummyViews.get(ev.uid)?.hit(now, !!app.store.get().settings.reduceMotion);
+        this.dummyViews?.get(ev.uid)?.hit(now, !!app.store.get().settings.reduceMotion);
         if (ev.seat === undefined || ev.seat === this.mySeat) {
           if (ev.eng) this.gaugeHit.shown = ++this.gaugeHit.pending;
           else {
