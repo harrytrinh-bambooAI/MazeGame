@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chơi chung: ở sảnh, đội trưởng rời đội hoặc tải lại trang thì 📜 Cốt truyện, 🔦 Hai Đèn và mức trùm đã chọn còn nguyên, không còn tự về 🌀 Tự do (K-260101-60).
 - Nội bộ (bản 1.0.2): danh sách chế độ chơi chung thành một bảng dữ liệu, máy trong phòng nhận được chế độ chủ chọn và nhớ khi tải lại; chưa đổi gì bé thấy (K-260101-60).
 - Nội bộ (bản 1.0.1): game đã hiểu phòng 4–6 bé nhưng vẫn đặt trần 3; phòng có bạn dùng bản cũ thì sảnh hiện đúng 3 ô cho mọi máy (K-260101-53).
 - Nội bộ (bản 1.0.1): ở phòng đông, bạn vào sau thứ hai trở đi dựng đúng mê cung của chủ phòng (K-260101-53).
