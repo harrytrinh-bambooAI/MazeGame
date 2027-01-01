@@ -1,4 +1,4 @@
-Phiên bản: v1.00 · 2026-12-31
+Phiên bản: v1.01 · 2027-01-01
 
 # TECH-100-DOI-NGHE · Thiết kế kỹ thuật chọn bé, đổi nghề, Tủ đồ nghề, Phòng Thử Chiêu
 Thẻ K-251231-812 · (Tech Lead) Ben (TL-1). Chỉ tài liệu, chưa sửa mã game. Code lõi ở 0.9.9 sau cờ `HERO_PICK_LIVE` (tắt), mở cho bé ở 1.0.0 (PD-756).
@@ -55,17 +55,31 @@ outfits: z.partialRecord(ClassId, Outfit).optional().catch(undefined), // trong 
 - **Không** thêm kiểm `outfits` vào `validateData` (`saveBundle.ts:129`). Hàm đó báo lỗi thì `init` khôi phục bản sao cũ (`LocalGameService.ts:57-61`), tức một id thiếu trong Tủ đồ làm bé mất tiến độ. `.catch(undefined)` cũng vì lý do này. Mỗi lần bỏ một id hỏng thì ghi một dòng nhật ký.
 - Đây là số bản lưu cuối trước lần deploy 1.0.3 nếu các bản sau chỉ thêm trường tuỳ chọn, vì chưa bé nào có bản 6. Sau deploy, mỗi trường mới phải nâng số.
 
-### 3.2 Nâng 5 → 6
-- Thêm đúng một bước `{ from: 5, migrate: (d) => d }` vào `MIGRATIONS` (`saveBundle.ts:36-82`), dùng chung cho Gọi Thú và Tủ đồ. **Không** ghi sẵn `look:` hay `starter_kit:<nghề>` lúc nâng: ghi sẵn là gán bé ngầm, trái PD-765.
-- Thứ tự gộp: người làm Gọi Thú thêm `beastmaster` vào `ClassId`, người làm DN-1 đổi số và thêm `outfits`. **Chỉ DN-1 được sửa `SAVE_VERSION`.**
-- 0.9.6 (bản lưu 4) nhảy thẳng lên 6 qua hai bước rỗng có sẵn và bước mới.
+### 3.2 Nâng lên bản lưu 6 và kho IndexedDB 3
+Có hai số khác nhau: **số bản lưu** (`SAVE_VERSION`, hình dạng dữ liệu) và **số cấu trúc kho** (độ dài `SCHEMA_STEPS`). Đối chiếu ở `v0.9.6`, `v0.9.7`, `rc/0.9.8` @ `6b46091e`, `rc/0.9.9` @ `7998cf0b` và `3f806966`; số dòng theo `3f806966`, thư mục `src/`.
+
+| Bản game | Bản lưu | Kho IndexedDB |
+|---|---|---|
+| v0.9.6 | 4 | 2 |
+| v0.9.7, rc/0.9.8 | 5 | 2 |
+| rc/0.9.9 | **6** (`domain/records.ts:7`) | **3** (`storage/idbStorage.ts:18-37`, `:57`) |
+
+Thứ tự khi mở game:
+1. **Nâng kho 2 → 3** (`idbStorage.ts:55-66`): bước 3 rỗng, dữ liệu không đổi. Thẻ mã cũ đang mở tự đóng kho (`onversionchange`), mở lại bị `VersionError` nên không ghi đè được. Thẻ cũ chưa chịu đóng thì bản mới chờ (`onblocked`). Bản quay lui phải giữ đủ 3 bước (PD-776, PD-855 (f)).
+2. **Đọc số bản lưu** (`services/local/LocalGameService.ts:58-62`). Lớn hơn số của app thì chơi trên bản chép trong bộ nhớ, không ghi (PD-761, PD-775).
+3. **Nâng dữ liệu** (`LocalGameService.ts:66-78`; `storage/saveBundle.ts:36-87`, `:89-99`): `MIGRATIONS` có 5 bước 1→6. Bước 5 → 6 là `{ from: 5, migrate: (d) => d }` (`saveBundle.ts:82-86`), dùng chung cho Gọi Thú và Tủ đồ. Ba bước 3→4→5→6 đều rỗng nên máy 0.9.6, 0.9.7, 0.9.8 **không ghi lại dữ liệu**, chỉ ghi số mới. **Không** ghi sẵn `look:` hay `starter_kit:<nghề>` lúc nâng: ghi sẵn là gán bé ngầm, trái PD-765.
+4. **Ghi `saveVersion` = 6** (`LocalGameService.ts:95`). Từ đó mỗi lần ghi đọc lại số này trong cùng giao dịch; thẻ có số thấp hơn thì huỷ, không ghi gì (`idbStorage.ts:90-108`).
+
+- `outfits` là trường tuỳ chọn của bản lưu 6 (`records.ts:89`), không nâng số nữa.
+- Tệp sao lưu số thấp được nâng khi nhập; số cao hơn bị từ chối (`saveBundle.ts:139-140`).
 
 | Hỏng ở đâu | Kết quả | Vì sao |
 |---|---|---|
-| Tắt máy trước hoặc trong `replaceAll` | Còn bản 5 nguyên, mở lại nâng lại | Một giao dịch trên mọi kho (`idbStorage.ts:126`) |
-| Tắt máy sau `replaceAll`, trước `setMeta` | Mở lại chạy bước rỗng lần nữa, không đổi gì | Bước nâng chạy lại được |
-| Tắt máy khi đang ghi lệnh đổi nghề | Còn nghề cũ, đồ cũ, chưa nhận đồ khởi đầu | Lệnh ghi một giao dịch `strict` (`idbStorage.ts:84-87`) |
-| Hết chỗ, ghi lỗi | `SAVE_FAILED`, bộ nhớ không đổi, Bệ hiện câu lỗi | `processor.ts:156-162` |
+| Tắt máy trong lúc nâng kho | Còn kho 2 nguyên, mở lại nâng lại | Nâng cấu trúc là một giao dịch của IndexedDB |
+| Tắt máy trước khi ghi `saveVersion` (từ bản lưu 3, 4, 5) | Mở lại chạy bước rỗng lần nữa, không đổi gì | Bước rỗng không ghi dữ liệu (`LocalGameService.ts:72-73`) |
+| Từ bản lưu 1, 2: tắt máy trong `replaceAll`, hoặc ghi lỗi | Dữ liệu cũ còn nguyên, số cũ giữ nguyên, lần mở sau nâng lại | Một giao dịch trên mọi kho; `upgradeUnsaved` (`LocalGameService.ts:64-65`, `:95`) |
+| Tắt máy khi đang ghi lệnh đổi nghề | Còn nghề cũ, đồ cũ, chưa nhận đồ khởi đầu | Lệnh ghi một giao dịch `strict` (`idbStorage.ts` `commit`) |
+| Hết chỗ, ghi lỗi khi đổi nghề | `SAVE_FAILED`, bộ nhớ không đổi, Bệ hiện câu lỗi | `processor.ts:156-162` |
 | Tắt máy sau khi ghi, trước khi đổi hình | Mở lại đúng nghề mới | Hình luôn dựng từ bản lưu |
 
 ### 3.3 Lệnh đổi nghề
@@ -282,4 +296,5 @@ Nguồn: tài liệu và mã ở đầu tệp, 152 khung dựng thử. Lựa ch�
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2027-01-01 | K-251231-926: viết lại mục 3.2 theo mã đang dùng (bản lưu 4 → 5 → 6, kho IndexedDB 3 với `SCHEMA_STEPS`, bước rỗng không ghi lại dữ liệu), dẫn tệp:dòng ở `3f806966`. Chỉ tài liệu | (BA) Celine |
 | v1.00 | 2026-12-31 | K-251231-812: bản đầu; trả lời Q-Ben-1..4, bản lưu 6, chốt cách ghép đầu, 14 thẻ, 62 AC | (Tech Lead) Ben |

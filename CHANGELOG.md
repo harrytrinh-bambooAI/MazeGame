@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- (Tài liệu, Người Gọi Thú và đổi nghề) Sửa 5 chỗ mô tả cho khớp game (sách cũ đổi thành trang, màu bộ đồ, trần thú, máy bản cũ) và ghi lại cách nâng bản lưu của bé; game không đổi.
 - (Tài liệu, Người Gọi Thú) Sửa tài liệu cho khớp game: chiêu nhập môn là sói lao riêng, hồi thật khoảng 4 giây; liệt kê số đồ đang mượn để PO chốt.
 - Tài liệu: chốt cách để bé nhiều đồ vẫn lưu được lên tài khoản (nén khi gửi, không bỏ món nào, làm trước khi phát hành 1.0.3), hai tên chỉ số mới, số lẻ viết bằng dấu phẩy; game chưa đổi (K-251231-962).
 - Tài liệu: ghi rõ việc chưa xong của 0.9.8 làm ở bản nào (chiêu tầng 4 sang 1.0.1, thưởng bộ đồ khi chơi chung sang 1.0.0, vài lỗi nhỏ sang 0.9.9) và chốt cách Trượng Bạn Thú ngắm quái (K-251231-951).
