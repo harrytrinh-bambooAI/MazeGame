@@ -1,0 +1,20 @@
+{
+  "note": "«Giữ Cổng»: số của Docs/balance/BALANCE-101-102.md v1.02 (mục 3.3, 3.4), ĐỀ XUẤT CHƯA ĐO. waves[số bé][đợt] = [cận chiến, bắn xa, giáp].",
+  "waves": {
+    "1": [[4, 0, 0], [5, 1, 0], [4, 2, 2]],
+    "2": [[6, 0, 0], [7, 2, 0], [6, 3, 3]],
+    "3": [[8, 0, 0], [9, 3, 0], [8, 4, 4]],
+    "4": [[9, 0, 0], [11, 3, 0], [10, 4, 4]],
+    "5": [[10, 0, 0], [12, 3, 0], [10, 5, 5]],
+    "6": [[11, 0, 0], [13, 4, 0], [12, 5, 5]]
+  },
+  "groupsPerWave": [2, 3, 4],
+  "groupIntervalMs": 8000,
+  "enemyByRegion": {
+    "forest": ["moss_wolf", "leaf_beetle", "leaf_pangolin"],
+    "crystal_mine": ["golem_dam", "tinh_the", "golem_khien"],
+    "mist_swamp": ["nam_lao", "nam_bao_tu", "nam_dam"],
+    "gear_citadel": ["linh_cot", "phao_banh_rang", "linh_khien"],
+    "sun_moon_castle": ["long_vuot", "long_phun", "long_khien"]
+  }
+}
