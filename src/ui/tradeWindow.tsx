@@ -1,5 +1,6 @@
 // Cửa sổ giao dịch (SOC-6, LAN-SOCIAL-UI Màn 3): 3 cột mình · giữa · bạn, 20 ô mỗi bên + ô vàng. Không có chữ nhập, không chat.
 // Dữ liệu cửa sổ do TradeEngine phát (sự kiện `window`); ở đây chỉ vẽ và gửi yêu cầu (put/take/gold/lock).
+import { portraitFrame, type Kid } from '@/domain/character/look';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import type { SlotId } from '@/content';
@@ -8,9 +9,9 @@ import { itemToWire, TRADE_MAX_GOLD, TRADE_MAX_ITEMS, whyNotTradable } from '@/d
 import type { ItemWire } from '@/net/protocol';
 import { itemKey, TRADE_COUNT_MS, type TradeEngine, type WindowView } from '@/party/trade';
 import { useKeyboardNav } from './hooks';
-import { Icon, itemIconFrame } from './icons';
+import { Icon, itemIconFrame, slotIconFrame } from './icons';
 
-export type Hero = { cls: string; g: 'm' | 'f'; n?: string } | null;
+export type Hero = { cls: string; g: 'm' | 'f'; lk?: Kid | undefined; n?: string | undefined } | null;
 export interface WinUi {
   id: string;
   v: WindowView;
@@ -24,11 +25,11 @@ export interface WinUi {
 }
 
 const fmt = (n: number) => n.toLocaleString('vi-VN');
-const WHY: Record<string, string> = { EQUIPPED: '👕', OUTFIT: '🧰', LOCKED: '⭐', QUEST_ITEM: '📜', FORBIDDEN: '🐾', HELD: '🔁' };
-const WHY_TEXT: Record<string, string> = { EQUIPPED: 'đang mặc', OUTFIT: 'bộ nghề khác', LOCKED: 'đã khóa', QUEST_ITEM: 'nhiệm vụ', FORBIDDEN: 'không đổi được', HELD: 'đang giữ chỗ' };
+const WHY: Record<string, string> = { EQUIPPED: '👕', LOCKED: '⭐', QUEST_ITEM: '📜', FORBIDDEN: '🐾', HELD: '🔁' };
+const WHY_TEXT: Record<string, string> = { EQUIPPED: 'đang mặc', LOCKED: 'đã khóa', QUEST_ITEM: 'nhiệm vụ', FORBIDDEN: 'không đổi được', HELD: 'đang giữ chỗ' };
 
 export function Portrait({ h, size }: { h: Hero; size: number }) {
-  return h ? <Icon atlas="icons_portraits" frame={`${h.cls}_${h.g === 'f' ? 'female' : 'male'}`} size={size} /> : <span class="tw-noface">🙈</span>;
+  return h ? <Icon atlas="icons_portraits" frame={portraitFrame(h.cls, h.g, h.lk)} size={size} /> : <span class="tw-noface">🙈</span>;
 }
 
 function Cell({ app, w, size, fresh }: { app: App; w: ItemWire; size: number; fresh: boolean }) {
@@ -186,7 +187,7 @@ function Picker({ app, charId, ui, engine, onClose }: { app: App; charId: string
   const [slot, setSlot] = useState<SlotId | undefined>(undefined);
   const view = app.service.view(charId);
   const placed = new Set(ui.v.mine.items.map(itemKey));
-  const slots = app.content.slots.filter((s) => s.id !== 'pet');
+  const slots = app.content.slots.filter((s) => s.id !== 'pet' && s.id !== 'ring2');
   const list = useMemo(() => {
     if (!view) return [];
     return queryEquipment(app.content, view, { slot, sort: 'slot' }, { offset: 0, limit: 400 }).items.filter((it) => !placed.has(itemKey(itemToWire(it))));
@@ -199,7 +200,7 @@ function Picker({ app, charId, ui, engine, onClose }: { app: App; charId: string
         </button>
         {slots.map((s, i) => (
           <button key={s.id} class={`tw-chip${slot === s.id ? ' sel' : ''}`} data-nav data-testid={`pick-filter-${i + 1}`} aria-label={s.name} aria-pressed={slot === s.id} onClick={() => setSlot(slot === s.id ? undefined : s.id)}>
-            <Icon atlas="icons_items" frame={s.id} size={26} />
+            <Icon atlas="icons_items" frame={slotIconFrame(app.content, s.id, view?.character.classId)} size={26} />
           </button>
         ))}
         <span class="grow" />

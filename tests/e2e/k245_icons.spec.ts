@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 // K-251228-245 (IN-38): 18 icon lô 1 thay emoji ở Balo, dấu so ⚡ Chiến lực, icon NPC trên minimap. Ảnh: Docs/qa/k245-icons (K245_TAG=before|after).
 // Chạy: PW_PORT=5339 npx playwright test tests/e2e/k245_icons.spec.ts --project=chromium --workers=1
@@ -22,7 +22,7 @@ async function boot(page: Page, size: (typeof SIZES)[number]) {
   await page.goto(`/?res=1&sa=${size.sa}`);
   await page.getByTestId('register-name').click();
   await page.keyboard.type('Kem');
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   await page.evaluate(async () => {
     const a = window.__mca!.app;

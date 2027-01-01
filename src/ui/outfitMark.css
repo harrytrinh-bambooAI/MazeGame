@@ -1,0 +1,7 @@
+/* Góc dưới phải của món (góc của 🔒 "chưa đủ cấp"; món trong bộ thì bé đã mặc được nên không trùng). */
+.outfit-mark { position: absolute; right: 1px; bottom: 1px; display: grid; place-items: center; width: 22px; height: 22px; background: #0c0f24e6; border: 2px solid var(--class-color); border-radius: 6px; pointer-events: none }
+.outfit-mark b { position: absolute; top: -6px; right: -2px; font-size: 12px; font-style: normal; color: #fff }
+.outfit-note { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border: 2px solid var(--class-color); border-radius: 12px }
+.outfit-note p { margin: 0; font-size: 13px; line-height: 1.3 }
+.outfit-who { flex: none; display: flex; width: 56px; height: 64px; align-items: center; justify-content: center }
+.outfit-who .asprite { position: relative; flex: none }

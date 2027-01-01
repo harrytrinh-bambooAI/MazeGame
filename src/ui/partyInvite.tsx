@@ -1,5 +1,6 @@
 // Mời vào tổ (US-SOC-3). Đội trưởng: nút ➕ mỗi bạn ⏳ đang chờ ở phòng đang chơi → `inviteToParty` gửi `inv`; bạn thấy khung ✔/✖ (`InviteCard`, ở sảnh) → ✔ thì host `addMember`.
 // Chỉ icon + tên nhân vật, không chat chữ. Nút ≥ 44 px. `inviteToParty` / `inviteBlock` là CỔNG DUY NHẤT để mời (thẻ thông tin SOC-5 gọi lại đúng hai hàm này).
+import { portraitFrame } from '@/domain/character/look';
 import { useEffect, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import type { LanSession } from '@/net/session';
@@ -106,7 +107,7 @@ export function PartyInvite({ app }: { app: App }) {
         const name = m.hero!.n ?? 'bạn';
         return (
           <button key={m.seat} class={`pinv-btn${wait ? ' wait' : ''}${old ? ' old' : ''}`} data-nav data-testid={`party-invite-${m.seat}`} data-inv={wait ? 'wait' : (inv.lastEnd(m.seat) ?? 'idle')} aria-disabled={wait || old ? 'true' : undefined} aria-label={wait ? `Đang chờ ${name} trả lời` : old ? `${name} chưa hỗ trợ mời` : `Mời ${name} vào ván`} title="Mời vào ván" onClick={() => void inviteToParty(app, m.seat)}>
-            <Icon atlas="icons_portraits" frame={`${m.hero!.cls}_${m.hero!.g === 'f' ? 'female' : 'male'}`} size={32} />
+            <Icon atlas="icons_portraits" frame={portraitFrame(m.hero!.cls, m.hero!.g, m.hero!.lk)} size={32} />
             <i aria-hidden="true">{wait ? '⏳' : old ? '🔄' : '➕'}</i>
             {wait && <b class="pinv-bar" style={{ animationDuration: `${INVITE_MS}ms` }} />}
           </button>
@@ -143,7 +144,7 @@ export function InviteCard({ s }: { s: LanSession }) {
   const room = s.room;
   const hostM = room.members.find((m) => m.seat === inbox.from);
   const meM = room.members.find((m) => m.seat === room.me);
-  const face = (h: typeof hostM) => (h?.hero ? <Icon atlas="icons_portraits" frame={`${h.hero.cls}_${h.hero.g === 'f' ? 'female' : 'male'}`} size={48} /> : <span aria-hidden="true">🙂</span>);
+  const face = (h: typeof hostM) => (h?.hero ? <Icon atlas="icons_portraits" frame={portraitFrame(h.hero.cls, h.hero.g, h.hero.lk)} size={48} /> : <span aria-hidden="true">🙂</span>);
   return (
     <div class="req-wrap">
       <div class="req" data-testid="req-invite" role="alertdialog" aria-label="Đội trưởng mời vào tổ">

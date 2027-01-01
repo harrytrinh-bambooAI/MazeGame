@@ -29,7 +29,7 @@ export function FireflyTotal({ n, testid, pulse }: { n: number; testid?: string;
 
 /** Phát lần lượt: 0 = chưa, 1..3 = đã sáng tới ô i, 4 = đang bay lên bộ đếm, 5 = xong. */
 export function FireflyCard({ app, result, onDone }: { app: App; result: FireflyResult; onDone?: () => void }) {
-  const rm = typeof window !== 'undefined' && (app.store.get().settings.reduceMotion || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  const rm = app.store.get().settings.reduceMotion;
   const [step, setStep] = useState(rm ? 5 : 0);
   const counter = useRef<HTMLSpanElement>(null);
   const slots = useRef<(HTMLDivElement | null)[]>([]);

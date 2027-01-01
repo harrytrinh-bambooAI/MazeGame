@@ -1,5 +1,5 @@
 import { expect, devices, test, type Browser } from '@playwright/test';
-import { ALL_TUTORIALS, newGameByKeyboard, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, newGameByKeyboard, waitForMaze, submitCreate } from './helpers';
 
 // K-251230-418 · 0.9.3 đợt 1 DR-08 (AC-E1-2-1…8: nút cảm ứng không chữ phím, nút khoá 🔒 + cấp).
 // Ảnh: /Users/harry/.claude/jobs/51cfd598/tmp/h418shots/
@@ -21,7 +21,7 @@ async function startTouch(browser: Browser, w: number, h: number, sa: readonly n
   await page.getByTestId('register-name').tap();
   await page.keyboard.type('Kem');
   await expect(page.getByTestId('register-msg')).toContainText('Tên dùng được');
-  await page.getByTestId('start').tap();
+  await submitCreate(page, 'tap');
   await waitForMaze(page);
   await page.evaluate((s) => {
     const st = document.documentElement.style;

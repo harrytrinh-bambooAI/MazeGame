@@ -4,7 +4,7 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { startRelayServer } from '../../tools/relay/relay-server.mjs';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 const RELAY_URL = process.env['VITE_RELAY_URL'] ?? '';
 const RELAY_PORT = Number(process.env['RELAY_PORT'] ?? 5507);
@@ -40,7 +40,7 @@ async function player(browser: Browser, name: string, size: Size, p6: boolean, t
   await skipTutorials(page);
   await page.goto('/?res=1');
   await page.getByTestId('register-name').fill(name);
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   await ev(page, `await app.cmd('dev.grant', { gold: ${gold}, items: [{ templateId: '${tpl}', level: 1, rarity: 'rare' }, { templateId: '${tpl}', level: 1, rarity: 'common' }] });`);
   await page.goto('/?res=1&lobby');

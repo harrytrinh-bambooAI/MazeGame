@@ -1,7 +1,7 @@
 // K-251231-978 DN-6: `App.changeHero` + `changeLock` (TECH-100 4, PD-787) + hồ sơ phòng + đẩy lên máy chủ.
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ClassId } from '@/content';
-import { HERO_GATE } from '@/domain/commands/heroCommands';
+import { CLASS_OPEN, HERO_GATE } from '@/domain/commands/heroCommands';
 import { kidOf } from '@/domain/character/look';
 import { FakeNetwork } from '@/net/fake';
 import type { AppMsg } from '@/net/protocol';
@@ -112,9 +112,10 @@ describe('changeLock (PD-787)', () => {
 });
 
 describe('App.changeHero', () => {
-  it('cờ tắt (mặc định): không gửi lệnh, không đụng phòng, bản lưu y nguyên, không dựng lại cảnh', async () => {
+  it('cờ tắt: không gửi lệnh, không đụng phòng, bản lưu y nguyên, không dựng lại cảnh', async () => {
     const t = await setup();
-    expect(HERO_GATE.live).toBe(false);
+    expect(HERO_GATE.live).toBe(true); // 1.0.0 bật mặc định (HERO_PICK_LIVE)
+    HERO_GATE.live = false;
     const r = await keptRoom(t.app, 'guardian', buildSummary(content, t.me(), t.service.view(t.charId)!.items));
     const dispatch = vi.spyOn(t.service, 'dispatch');
     const before = structuredClone(t.me());
@@ -129,8 +130,10 @@ describe('App.changeHero', () => {
   });
 
   it('App đặt cờ nghề của lệnh theo cls2/3/4 (tắt hết → 3 nghề mới bị khoá)', async () => {
+    Object.assign(CLASS_OPEN, { cls2: false, cls3: false, cls4: false });
     const t = await setup();
-    HERO_GATE.live = true;
+    Object.assign(CLASS_OPEN, { cls2: true, cls3: true, cls4: true });
+    expect([...HERO_GATE.locked]).toEqual(['assassin', 'alchemist', 'beastmaster']);
     expect(await t.app.changeHero({ classId: 'assassin' })).toBe(false);
     expect(t.me().classId).toBe('guardian');
   });

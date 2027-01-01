@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { ALL_TUTORIALS } from './helpers';
+import { ALL_TUTORIALS, submitCreate } from './helpers';
 
 // K-251226-25 · Giọng đọc offline: góc phụ huynh tải trọn bộ giọng vào cache SW → mất mạng vẫn phát câu CHƯA TỪNG NGHE bằng tệp mp3
 // (không rơi về giọng máy). Cần BẢN BUILD (service worker chỉ bật ở build): vite build + vite preview, mở /?dev để có __mca.
@@ -43,7 +43,7 @@ test('tải trọn bộ giọng → mất mạng → phát câu chưa từng ngh
   await page.waitForFunction(() => !!navigator.serviceWorker.controller && !!window.__mca, null, { timeout: 30_000 });
   await expect(page.getByTestId('register-name')).toBeFocused({ timeout: 30_000 });
   await page.keyboard.type('Giong');
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await page.waitForFunction(() => !!window.__mca?.maze()?.world, null, { timeout: 30_000 });
 
   // Chưa tải: câu thử CHƯA có trong cache.
@@ -100,7 +100,7 @@ test('xoá giọng đã tải: về lại trạng thái chưa tải, tệp giọ
   await page.waitForFunction(() => !!navigator.serviceWorker.controller && !!window.__mca, null, { timeout: 30_000 });
   await expect(page.getByTestId('register-name')).toBeFocused({ timeout: 30_000 });
   await page.keyboard.type('Xoa');
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await page.waitForFunction(() => !!window.__mca?.maze()?.world, null, { timeout: 30_000 });
   await openParentCorner(page);
   await page.getByTestId('voice-download').click();

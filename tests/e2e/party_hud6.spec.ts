@@ -8,7 +8,7 @@ test.skip(!RELAY_URL, 'đặt VITE_RELAY_URL=ws://127.0.0.1:5533/lan');
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { startRelayServer } from '../../tools/relay/relay-server.mjs';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 const SHOTS = process.env['SHOTS'] ?? '/Users/harry/.claude/jobs/51cfd598/tmp/s361shots';
 mkdirSync(SHOTS, { recursive: true });
@@ -30,7 +30,7 @@ async function player(browser: Browser, v: (typeof SIZES)[number], name: string)
   await skipTutorials(page);
   await page.goto(`/?res=1${v.sa}`);
   await page.getByTestId('register-name').fill(name);
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   return { ctx, page, name };
 }

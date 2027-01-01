@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { devices, expect, test, type Browser, type Page } from '@playwright/test';
-import { ALL_TUTORIALS } from './helpers';
+import { ALL_TUTORIALS, submitCreate } from './helpers';
 
 // Bản thử renderer 3D (three.js) — Docs/design-art/RENDER3D.md. Mỗi phong cách: mở màn rừng thật, đi bằng phím thật, đánh quái,
 // chụp ảnh vào test-results-render3d/. Ca PERF đo fps/draw call ở cỡ điện thoại dpr 3 (project `perf`, GPU thật).
@@ -26,9 +26,9 @@ interface S3 {
 async function newGame(page: Page, style: Style, extra = '') {
   await page.addInitScript((ids) => localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids, coachDone: ['*'] })), ALL_TUTORIALS);
   await page.goto(`/?r3d=${style}${extra}`);
-  await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible();
+  await expect(page.getByTestId('register-name')).toBeVisible();
   await page.getByTestId('register-name').fill('Sữa');
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await page.waitForFunction(() => !!window.__mca3d?.run(), null, { timeout: 30_000 });
   await page.waitForTimeout(600);
 }
@@ -158,7 +158,7 @@ test('R3D · voxel · boss + cảm ứng (iPad)', async ({ browser }) => {
   await page.goto('/?r3d=voxel&r3dLevel=boss:forest');
   await page.getByTestId('register-name').tap();
   await page.keyboard.type('Bơ');
-  await page.getByTestId('start').tap();
+  await submitCreate(page, 'tap');
   await page.waitForFunction(() => !!window.__mca3d?.run(), null, { timeout: 30_000 });
   await page.waitForTimeout(500);
   await expect(page.getByTestId('touch-joystick')).toBeVisible();
@@ -187,7 +187,7 @@ async function measure(browser: Browser, style: Style) {
   await page.addInitScript((ids) => localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids, coachDone: ['*'] })), ALL_TUTORIALS);
   await page.goto(`/?r3d=${style}`);
   await page.getByTestId('register-name').fill('Kem');
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await page.waitForFunction(() => !!window.__mca3d?.run(), null, { timeout: 30_000 });
   await page.waitForTimeout(800);
   // Vào giữa trận: tới cạnh quái để có đánh/đạn/vùng cam trong khung đo.

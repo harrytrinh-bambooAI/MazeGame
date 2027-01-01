@@ -59,6 +59,8 @@ export const HeroProfile = z.object({
   g: z.enum(['m', 'f']),
   n: z.string().max(12).optional(),
   lv: z.number().int().min(1).max(999),
+  /** Bé đang mang nghề (HP-4, TECH-100 5.3): vắng = bé gốc của nghề. Giá trị lạ (bản mới hơn) coi như vắng; máy cũ bỏ khoá này. */
+  lk: z.enum(['bo', 'sua', 'kem']).optional().catch(undefined),
 });
 export type HeroProfile = z.infer<typeof HeroProfile>;
 

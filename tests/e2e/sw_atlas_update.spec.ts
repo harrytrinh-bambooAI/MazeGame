@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { ALL_TUTORIALS } from './helpers';
+import { ALL_TUTORIALS, submitCreate } from './helpers';
 
 // B-K-251228-281: atlas không mã băm trong tên từng bị service worker giữ mãi bản cũ (Balo mất icon, chiêu sai hiệu ứng).
 // Bản A (hoặc SW cũ 0.8.1) lưu atlas X → bản B đổi nội dung X → bấm 🔄: trang phải dùng atlas mới (có hình), save còn nguyên.
@@ -135,7 +135,7 @@ for (const from of ['a', 'legacy'] as const) {
 
     await page.goto('/?res=1');
     await page.getByTestId('register-name').fill('Bao');
-    await page.getByTestId('start').tap();
+    await submitCreate(page, 'tap');
     await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 30_000 }).toBe(true);
     // đợi SW lưu atlas X (tải dần lúc "warm")
     await expect.poll(() => page.evaluate((u) => caches.match(u, { ignoreSearch: true }).then((r) => !!r), ATLAS), { timeout: 60_000 }).toBe(true);

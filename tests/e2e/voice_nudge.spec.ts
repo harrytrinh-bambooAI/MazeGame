@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 // K-251226-44 · VOICE-NUDGE-01: đứng yên 60 s không tiến triển mục tiêu → đọc "mục tiêu. hướng dẫn" (mp3 có sẵn trong manifest);
 // tiến triển → đếm lại; tắt công tắc "🔔 Nhắc nhiệm vụ" → không đọc. Đồng hồ giả (page.clock), 667×375 và 932×430.
@@ -37,7 +37,7 @@ async function start(page: Page, w: number, h: number, extra: Record<string, unk
   }
   await expect(page.getByTestId('register-name')).toBeFocused();
   await page.keyboard.type('Bo');
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   for (let i = 0; fake && i < 240 && !(await page.evaluate(() => !!window.__mca?.maze()?.world)); i++) {
     await page.clock.runFor(250);
     await page.waitForTimeout(50);

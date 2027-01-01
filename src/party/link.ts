@@ -185,6 +185,8 @@ export class HostLink implements LinkCommon {
       const other = world.heroes[seat]?.removed && old && hero && (hero.n !== old.n || hero.cls !== old.cls);
       this.info.profiles[seat] = (other ? old : (hero ?? old)) ?? null;
     });
+    // K-260101-143: chủ mới giữa ván — anh hùng đang bị gỡ thì coi như bạn đó «đang vắng», để `onRoom` trả lại cho bạn đã nối lại trước lúc đổi chủ.
+    for (const r of this.remotes.values()) r.away = !!world.heroes[r.seat]?.removed;
     this.onRoom();
     // Máy nào đã dựng xong màn thì nhận ảnh đầu ngay; máy dựng sau sẽ tự xin (`need`).
     this.sendFull('*');

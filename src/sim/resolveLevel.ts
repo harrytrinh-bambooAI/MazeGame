@@ -1,4 +1,5 @@
 // Tra màn theo id: màn làm tay trong content ("forest_01") hoặc mê cung sinh ngẫu nhiên ("gen:<vùng>:<seed>").
+import { PRACTICE_ID, practiceLevel } from './practice';
 import type { Content } from '@/content';
 import { clampEnemyLevel } from '@/domain/combat/enemyStats';
 import { parseAsciiLevel, type LevelDef } from './level';
@@ -29,6 +30,7 @@ export const bossLevelId = (regionId: string, difficulty: string) => (difficulty
  * Cùng id + cùng seed + n = 1 cho đúng màn cũ; màn làm tay, làng và phòng boss không đổi bố cục (boss/quái tự nhân chỉ số ở `World`).
  */
 export function resolveLevel(content: Content, levelId: string, playerLevel: number, who?: VillageVisitor, partyN = 1): ResolvedLevel {
+  if (levelId === PRACTICE_ID) return { level: practiceLevel(), name: 'Phòng Thử', generated: false };
   if (levelId === VILLAGE_ID) return { level: villageLevel(content, who), name: content.regionById.get(VILLAGE_ID)?.name ?? 'Làng Đom Đóm', generated: false };
   const hand = content.levels.get(levelId);
   if (hand) return { level: parseAsciiLevel(hand.id, hand.regionId, hand.level, hand.rows), name: hand.name, generated: false };

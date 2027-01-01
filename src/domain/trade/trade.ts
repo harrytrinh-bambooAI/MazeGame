@@ -2,7 +2,6 @@
 //   Luật (PD-480, Harry 28/12): mỗi bên đặt tối đa 20 món + vàng tự do (0..999 999); hai bên cùng xác nhận. Không còn bậc giá (UI cũ đã gỡ ở SOC-6).
 //   Dạng dây (ItemWire) không tin: bên nhận kiểm lại với content (mẫu, độ hiếm, cấp, khoảng chỉ số quay).
 import type { Content, ItemTemplate } from '@/content';
-import { boundIds } from '../items/equipment';
 import { baseStatDefs, isQuestItem, roundTo, statAt } from '../items/items';
 import type { CharacterRecord, ItemRecord, StatLine, TradeItemWire } from '../records';
 
@@ -97,11 +96,10 @@ export function checkItemWire(content: Content, w: TradeItemWire): { ok: true; s
   return { ok: true, spec: { template: t, slot: t.slot, level: w.lv, rarity: rar.id, setId: t.setId, stats, affixes, sparkle: (w.star ?? 0) > 0 } };
 }
 
-/** Món của mình có đổi được không (không mặc, không thuộc bộ nghề khác, không khoá ⭐, không đang giữ, không nhiệm vụ, không pet). Trả mã lỗi hoặc null. */
-export function whyNotTradable(content: Content, character: Pick<CharacterRecord, 'id' | 'equipment' | 'outfits' | 'trades'>, item: Readonly<ItemRecord> | undefined): string | null {
+/** Món của mình có đổi được không (không mặc, không khoá ⭐, không đang giữ, không nhiệm vụ, không pet; món của bộ nghề khác vẫn đổi được, K-260101-177). Trả mã lỗi hoặc null. */
+export function whyNotTradable(content: Content, character: Pick<CharacterRecord, 'id' | 'equipment' | 'trades'>, item: Readonly<ItemRecord> | undefined): string | null {
   if (!item || item.state !== 'OWNED' || item.charId !== character.id) return 'NOT_OWNED';
   if (Object.values(character.equipment).includes(item.id)) return 'EQUIPPED';
-  if (boundIds(character).has(item.id)) return 'OUTFIT';
   if (item.locked) return 'LOCKED';
   if (item.slot === 'pet') return 'FORBIDDEN';
   if (isQuestItem(content, item)) return 'QUEST_ITEM';

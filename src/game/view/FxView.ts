@@ -225,7 +225,7 @@ export class FxView {
   }
 
   burst(x: number, y: number, color: number, count = 10, tier?: { size: number; glow: number }) {
-    const n = this.allow(count);
+    const n = this.reduceMotion() ? 0 : this.allow(count);
     if (!n) return;
     const em = tier ? this.engineSparks : this.sparks;
     if (tier) {
@@ -239,7 +239,7 @@ export class FxView {
 
   /** Đợt 1A: 4–8 mảnh rơi có trọng lực (màu theo vùng: lá/ốc vít/pha lê). */
   debris(x: number, y: number, color: number, count: number) {
-    const n = this.allow(count);
+    const n = this.reduceMotion() ? 0 : this.allow(count);
     if (!n) return;
     this.debrisFx.setParticleTint(color);
     this.debrisFx.explode(n, x, y - 30);
@@ -294,6 +294,7 @@ export class FxView {
 
   /** Đợt 1A: lóe màn hình nhẹ (né hoàn hảo) — lớp phủ mờ thay cho camera.flash (đỡ chói cho bé). */
   screenFlash(color: number, alpha: number, ms = 220) {
+    if (this.reduceMotion()) return;
     const cam = this.scene.cameras.main;
     const r = this.scene.add.rectangle(-cam.width, -cam.height, cam.width * 3, cam.height * 3, color, alpha).setOrigin(0).setScrollFactor(0).setDepth(DEPTH.overlay - 1);
     this.scene.tweens.add({ targets: r, alpha: 0, duration: ms, onComplete: () => r.destroy() });
@@ -384,7 +385,7 @@ export class FxView {
       .setDepth(o.depth ?? (o.holdMs ? DEPTH.floorObjects + 2 : DEPTH.fx));
     s.play(key);
     // Giảm chuyển động: hình trúng Nỏ/Pháo và bong bóng nổ chỉ hiện khung 01 đứng yên ~150 ms.
-    if (this.reduceMotion() && (clip === 'crossbow_hit' || clip === 'cannon_hit' || clip === 'alc_bubble_pop' || clip === 'kit_mage_set_10_engine')) {
+    if (this.reduceMotion() && (clip === 'crossbow_hit' || clip === 'cannon_hit' || clip === 'alc_bubble_pop' || (clip === 'alc_buff_ring' && !o.still) || clip === 'kit_mage_set_10_engine')) {
       s.anims.stop();
       s.setFrame(this.scene.anims.get(key).frames[1]!.frame);
       this.scene.time.delayedCall(150, () => s.destroy());
@@ -505,7 +506,7 @@ export class FxView {
     if (ev.fx === 'dash') this.burst(ev.x, ev.y, 0xffd23f, 12);
   }
 
-  /** Vùng chiêu Dược Sĩ: vòng màu hệ (Độc lime / Y dược hồng) + bong bóng nổ. `follow` = vùng đi theo bé (REVIEW P10): vị trí lấy từ lớp hình, không thêm trường mạng. */
+  /** Vùng chiêu Dược Sĩ: vòng màu hệ (Độc lime / Y dược hồng) + bong bóng nổ hoặc vòng sương. `follow` = vùng đi theo bé (REVIEW P10): vị trí lấy từ lớp hình, không thêm trường mạng. */
   private alchZone(ev: { x: number; y: number; radius: number; ms: number; fx: string }, follow?: () => { x: number; y: number }) {
     // Chiêu phụ Trấn Phái (AC-097-5-8): `tal_alchemist_loi1_f0` = Vạc Độc (hệ Độc), `_f1` = Phước Hồng (Y dược).
     const col = ev.fx.includes('_doc_') || ev.fx === 'tal_alchemist_loi1_f0' ? 0xb6f03c : 0xff4f9a;
@@ -513,9 +514,20 @@ export class FxView {
     const g = this.scene.add.graphics().setDepth(DEPTH.floorObjects + 1).setPosition(at.x, at.y);
     g.fillStyle(col, 0.22).fillCircle(0, 0, ev.radius);
     g.lineStyle(3, col, 0.85).strokeCircle(0, 0, ev.radius);
-    this.skillClip('alc_bubble_pop', at.x, at.y, { radius: ev.radius });
+    // Art đã vẽ sẵn màu: bong bóng nổ là lime (Độc), Y dược mượn vòng sương hồng `alc_buff_ring` (K-260101-150).
+    this.skillClip(col === 0xb6f03c ? 'alc_bubble_pop' : 'alc_buff_ring', at.x, at.y, { radius: ev.radius });
     if (follow) this.scene.tweens.addCounter({ from: 0, to: 1, duration: ev.ms, onUpdate: () => { const p = follow(); g.setPosition(p.x, p.y); } });
     this.scene.tweens.add({ targets: g, alpha: 0, delay: Math.max(0, ev.ms - 300), duration: 300, onComplete: () => g.destroy() });
+  }
+
+  /**
+   * Chùm Y dược của Ống Phun chỉ dành cho bạn trong nón (Q-PO-9): chơi một mình không ai nhận nên bé chỉ thấy giơ tay (K-260101-150 D-2).
+   * Phun hai vòng sương hồng có sẵn, loe dần trước mặt; dưới chân bé và quái, không phải dấu nhận buff.
+   */
+  potionSpray(params: Record<string, unknown> | undefined, x: number, y: number, facing: { x: number; y: number }) {
+    if (params?.['pick'] !== 'cone') return;
+    for (const [dist, radius] of [[56, 32], [128, 56]] as const)
+      this.skillClip('alc_buff_ring', x + facing.x * dist, y + facing.y * dist, { radius, holdMs: 500, depth: DEPTH.floorObjects + 2, still: this.reduceMotion() });
   }
 
   /** Sấm Rền: vòng sóng sấm lan từ tâm tới bán kính choáng. */

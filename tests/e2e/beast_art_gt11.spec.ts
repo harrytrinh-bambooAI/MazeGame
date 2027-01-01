@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 // K-251231-995 (GT-11): chụp những chỗ đổi từ hình mượn sang hình của Người Gọi Thú (dàn cảnh như beast_fx_099).
 // Chạy: PW_PORT=5376 SHOTS=<thư mục> npx playwright test --project=chromium --workers=1 tests/e2e/beast_art_gt11.spec.ts
@@ -50,10 +50,9 @@ const SETUP = `m.god = true; h.setFacing(1, 0);
 
 async function register(page: Page) {
   await page.goto('/?res=1&cls4');
-  await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible({ timeout: 90_000 });
-  await page.locator('.class-card', { has: page.getByTestId('head-beastmaster') }).click();
+  await expect(page.getByTestId('register-name')).toBeVisible({ timeout: 90_000 });
   await page.getByTestId('register-name').fill('Bo');
-  await page.keyboard.press('Enter');
+  await submitCreate(page, 'enter', 'beastmaster');
   await waitForMaze(page);
 }
 

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 // K-251229-396: bộ nhớ texture khi vào map / đổi vùng (dpr 2 → atlas @2x). Giải mã ≈ rộng × cao × 4 byte mỗi texture đang sống.
 if (process.env['K396_BROWSER'] === 'webkit') test.use({ browserName: 'webkit' });
@@ -34,7 +34,7 @@ test('đổi vùng Rừng → Mỏ → Làng → Lâu Đài → Rừng: đo text
   await page.goto('/?res=2');
   await expect(page.getByTestId('register-name')).toBeFocused();
   await page.keyboard.type('Bo');
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   const out: string[] = [];
   for (const [label, id] of [['Rừng', 'gen:forest:k396a'], ['Mỏ', 'gen:crystal_mine:k396b'], ['Làng', 'village'], ['Lâu Đài', 'gen:sun_moon_castle:k396c'], ['Rừng lại', 'gen:forest:k396d']] as const) {

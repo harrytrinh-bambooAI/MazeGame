@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Nội bộ (bản 1.0.2): ở màn chọn trò / vùng, máy không đọc được (thiếu giọng, mất mạng, tắt tiếng) thì 🔊 thành 🔇, bấm vào mở màn phóng to có chữ để người lớn đọc giúp; màn phóng to xếp lại cho cân; nút không còn nhúc nhích lúc phông chữ đang tải (K-260101-190).
+- Màn chọn trò, chọn vùng có giọng đọc cho mọi trò và mọi vùng.
 - Nội bộ (bản 1.0.2): màn chọn trò và chọn vùng đứng yên khi đổi mục; câu ghi chú không in trên màn nữa mà bấm 🔊 để nghe; thêm bảng chọn vùng (hình to + 🔊). Chưa nối vào sảnh, bé chưa thấy gì khác (K-260101-181).
 - Nội bộ (bản 1.0.2): dựng phần «chơi thế nào» cho từng trò: ba hình theo thứ tự, nút 🔊 đọc một câu, chạm hình để xem to (trò Tự do thêm hình riêng của vùng); chưa nối vào sảnh (K-260101-84 M2).
 - Nội bộ (bản 1.0.2): dựng bảng chọn trò bằng thẻ hình (dấu ✓, icon to khi thiếu ảnh, lật trang từ trò thứ sáu, chạm / phím / tay cầm); chưa nối vào sảnh, bé chưa thấy gì khác (K-260101-84 M1).
@@ -21,6 +22,80 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ (bản 1.0.1): máy chủ phòng nhận được trần 3–6 bé và có công tắc hạ trần; phòng 3 bé như cũ, chưa mở đội đông trong game (K-260101-53).
 - Thêm 20 tranh cho màn tạo phòng (chưa gắn vào game): ảnh trò và ba hình chỉ cách chơi của Cốt truyện, Tự do, Hai Đèn, Giữ Đèn; hình điểm riêng của Mỏ Pha Lê, Đầm Lầy Sương, Thành Cổ Bánh Răng, Lâu Đài Nhật Nguyệt (K-260101-68).
 - Tranh mới cho màn tạo phòng (chưa gắn vào game): ảnh trò «Giữ Cổng», ba hình chỉ cách chơi và hình điểm riêng của Rừng Đom Đóm (K-260101-59).
+- Sảnh chờ có giọng đọc cho câu «Có bạn chưa vào được. Đổi nhân vật nhé».
+- Tự mặc đồ và nút «Mặc đồ tốt nhất» không còn đổi loại vũ khí bé đang cầm (ví dụ Còi thành Trượng): chỉ nâng cùng loại; muốn đổi loại thì bé tự bấm Mặc (K-260101-191).
+- Ô Nhẫn 2 trên hình nhân vật và nút lọc Vũ khí khi đổi đồ hiện đúng hình, không còn ô trống.
+- Bài kiểm tra tự động (115 tệp) chuyển sang màn tạo bé hai bước của 1.0.0: chọn bé, rồi chọn nghề (K-260101-178). Game không đổi.
+- Bài kiểm giọng đọc và tầm nhìn ban đêm đo theo khung hình, máy chậm vẫn đo đúng.
+- Đổi đồ với bạn: món đang nằm trong bộ đồ của nghề khác giờ cũng đưa cho bạn được; đổi xong thì bộ đó để trống ô ấy. Đồ đang mặc, khoá ⭐, nhiệm vụ, pet vẫn không đổi; bán vẫn giữ lại đồ của bộ (K-260101-177).
+- Màn tạo bé, Bệ Đổi Nghề và Balo không còn ô trống khi hình nghề mới đang tải hoặc tải lỗi: tạm hiện hình Hộ Vệ, tải xong thì đổi sang hình thật. Câu «Đã tải xong» chỉ hiện khi vừa tải xong bản mới (K-260101-172).
+- Sảnh đăng ký: đổi Nam/Nữ hay đổi pet khi hình chưa tải xong thì hình vẫn hiện ra sau đó, không còn ô trống mãi (K-260101-167).
+- Nội bộ: thêm bài kiểm tự động cho việc tải hình ba nghề mới khi cần (mất mạng, chơi chung, Làng) (K-260101-168).
+- Bé không chơi Sát Thủ / Dược Sĩ / Gọi Thú phải tải ít hơn khoảng 32 MB: hình ba nghề này chỉ tải khi có bé nghề đó (đang chơi, trong phòng hay đang xem ở màn tạo bé); bé nghề đó vẫn chơi đủ hình khi mất mạng (K-260101-168).
+- Người Gọi Thú (còn khoá): sói và Chim Sáng vẽ gọn trong đúng một ô đường, vẫn dáng giáp sắc nét; cách đánh và tầm cắn không đổi (K-260101-165).
+- Đổi nghề đã mở: Làng có Bệ Đổi Nghề (xem trước, thử chiêu, đổi miễn phí), tạo bé mới thì chọn bé rồi chọn nghề; Sát Thủ, Dược Sĩ, Người Gọi Thú mở cho mọi bé. Bé cũ giữ nguyên nghề, đồ, vàng (K-260101-104).
+- Nội bộ: thêm bài tắt riêng từng nghề, bài quét 36 cặp bé × nghề, và chỉnh bài thử trên trình duyệt theo màn tạo bé hai bước (K-260101-104).
+- Nội bộ: thêm bài giữ bản lưu từ v0.9.6, v0.9.8, v0.9.9: đổi sang nghề mới rồi đổi về không mất nghề, đồ, vàng (K-260101-104).
+- Dược Sĩ (còn khoá): chơi một mình, bốn chùm thuốc của Ống Phun giờ phun ra sương hồng trước mặt, không còn cảm giác nút bị hỏng; cách hồi và buff giữ nguyên (K-260101-150).
+- Dược Sĩ (còn khoá): chiêu Độc chỉ còn màu xanh lá mạ, không lẫn màu hồng của Y dược; chiêu Độc mốc 50 sáng dịu hơn nên vẫn thấy bé và đòn báo trước của quái (K-260101-150).
+- Nội bộ (chuẩn bị bản 1.0.0): sửa bài kiểm mũi tên so đồ trong Balo trên iPhone lớn (bài đo lúc khung chi tiết đang che lưới; game không lỗi) (K-260101-154).
+- Game nhẹ hơn cho bé không đổi nghề (bớt khoảng 0,4 MB phải tải): hình Bệ Đổi Nghề, bù nhìn Phòng Thử và chân dung bé đã đổi nghề chỉ tải khi cần; bé đã đổi nghề vẫn đủ hình khi mất mạng (K-260101-117).
+- Mức Dễ: khi trùm ra liền ba đòn, hai đòn đầu báo trước lâu hơn (0,6 giây thay vì 0,4) để bé kịp né. Mức Vừa và Khó giữ nguyên.
+- Sát Thủ (còn khoá): Phi Tiêu đánh nhẹ hơn một chút để Pháp Sư vẫn là nghề có đòn mạnh nhất.
+- Nội bộ: Designer ký hình Dược Sĩ (4 ca đạt, 1 ca chưa đạt vì chiêu Độc còn tô màu hồng) và rà hết hình trong game, không còn trái tim nào bé nhìn thấy (K-260101-145).
+- Nút «Hồi Bóng» của Sát Thủ có hình mới: lục giác chàm, trăng bạc, chiếc lá và dấu cộng, không còn hình trái tim (K-260101-145, PD-975).
+- Nội bộ (chuẩn bị bản 1.0.0): balo, màn thắng, chân dung và bóng ma đua vẽ đúng bé đã đổi nghề; chân dung riêng chưa xuất thì hiện chân dung nghề (K-260101-89, HP-5).
+- Nội bộ (chuẩn bị bản 1.0.0): chơi chung thấy đúng bé của nhau; hình của bạn được tải sẵn ở sảnh, chưa tới thì hiện hình nghề của bạn (không còn lấy hình của mình), bé đã rời được trả bộ nhớ khi có bé mới. Máy bản cũ vẫn vào phòng được (K-260101-89, HP-4).
+- Nội bộ (chuẩn bị bản 1.0.0): trong màn, bé đã đổi nghề được vẽ đúng bé; hình chưa tải xong, lỗi hay mất mạng thì hiện hình gốc của đúng nghề rồi thay tại chỗ khi tải được. Bé giữ nghề gốc thấy y như cũ; đổi nghề vẫn đang khoá (K-260101-89, HP-3).
+- Nội bộ (chuẩn bị bản 1.0.0): mở app là tải ở nền hình cặp "bé + nghề khác" của bé đang dùng, chỉ một độ nét; bé giữ nghề gốc không tải thêm tờ hình nào. Game chưa vẽ bằng hình này (K-260101-79, HP-2).
+- Nội bộ (chuẩn bị bản 1.0.0): dây chuyền hình xuất được cặp "bé + nghề khác" ra ảnh WebP không mất nét và ghi sổ riêng, nên bé đang chơi không phải tải thêm tờ hình nào; chưa kèm tờ hình cặp (K-260101-79, HP-1).
+- Chơi chung: bỏ phần dữ liệu thừa chủ phòng gửi cho quái đã hạ (người chơi không thấy khác, bạn cùng phòng nhận ít dữ liệu hơn).
+- Chơi chung: chủ phòng mới là máy bản cũ thì thanh máu quái không còn hiện như đã mất máu (K-260101-01).
+- Đổi nghề (chưa mở cho bé): đòn tung bằng nghề cũ không thành ⭐ của nghề mới; khoá cả khi sảnh đang đếm hoặc đang đổi đồ; vào ván chung lúc đang đổi thì không bị đá về Làng; phòng hiện đúng tên bé đang chơi (K-260101-01).
+- Nội bộ (chuẩn bị bản 1.0.0): chân dung của 30 cặp và 36 ảnh đứng yên đã có; chân dung cũ không đổi điểm ảnh nào, tờ chân dung bé nào cũng tải nặng thêm khoảng 0,26 MB ở bản nét (K-260101-69).
+- Nội bộ (chuẩn bị bản 1.0.0): tờ hình cặp "bé + nghề khác" đã lưu cho nghề Hộ vệ, Xạ thủ, Pháp sư, Sát Thủ, Dược Sĩ, Người Gọi Thú; chỉ tải khi bé đổi nghề (K-260101-69).
+- Nội bộ (chuẩn bị bản 1.0.0): khai đủ 30 cặp "bé + nghề khác" và 36 ảnh đứng yên cho dây chuyền hình, Sữa nữ nhìn từ lưng có đuôi tóc; thêm Sát Thủ vào bảng chân dung bạn. Chưa kèm tờ hình, bé đang chơi chưa thấy gì khác (K-260101-69).
+- Nội bộ: sửa 22 bài máy tự chơi đã cũ hoặc viết sai để chúng kiểm đúng game hiện tại.
+- Nút ✕ của thẻ kỷ niệm và cảnh kết không còn chui vào chỗ tai thỏ ở mép màn hình.
+- Máy đã bật «giảm chuyển động» thì game theo ngay: màn không rung, không chớp, thú không bay, không cần bật thêm công tắc. Bé hay bố mẹ đã tự bấm công tắc thì game giữ đúng lựa chọn đó.
+- Nội bộ (chuẩn bị bản 1.0.0): đang ở cùng bạn (kể cả trong sảnh chưa bắt đầu) thì nút «Thử» hiện 🔒 và không đưa bé rời phòng (K-260101-103, PD-950).
+- Nội bộ (chuẩn bị bản 1.0.0): đổi nghề không còn đứng chờ 3 giây khi bản chưa có hình riêng của bé + nghề (K-260101-114).
+- Nội bộ (chuẩn bị bản 1.0.0): ra khỏi Phòng Thử không còn lúc bé hiện thành khối xanh (hình nghề thật được giữ lại, hình mới nạp xong mới trả hình cũ) (K-260101-114).
+- Nội bộ (chuẩn bị bản 1.0.0): chạm thẻ nghề ở Bệ là game nạp sẵn hình ngay để bấm «Đổi» chờ ít hơn; chiêu chưa mở ở Bệ nhìn rõ hình, có dấu 🔒; món bộ nghề khác có nút «Mặc vào» mờ (K-260101-114).
+- Nội bộ (chuẩn bị bản 1.0.0): nút «Thử» ở Bệ và ở Gợi ý Lối đưa bé vào Phòng Thử, ra thì về đúng màn cũ; trong phòng có màn «Chọn chiêu» để chọn nghề, Lối, 3 chiêu (K-260101-103).
+- Bài kiểm khoá nút «Thử» không phụ thuộc cách nhánh sau nối nút.
+- Đổi nghề (chưa mở): rời Làng ngay lúc bấm đổi thì không còn đổi nhầm khi đã ở ngoài Làng.
+- Đổi nghề (chưa mở): đang đổi thì nút «Thử» ở Bệ khoá lại.
+- Bài kiểm đổi nghề (A3) chỉ cho bé vào ván chung sau khi lệnh đổi đã gửi, đúng tình huống cần giữ.
+- Nội bộ (chuẩn bị bản 1.0.0): Bệ Đổi Nghề ở Làng (xem trước bé và nghề, đổi một chạm, khoá khi đang dở mê cung / chơi với bạn / đổi đồ) và dấu «đồ của bộ nghề khác» trong balo; còn khoá nên bé chưa thấy. Đổi nghề không còn bị lượt tự mặc đồ đang hẹn mặc nhầm (K-260101-101).
+- Nội bộ (chuẩn bị bản 1.0.0): tính sẵn được bộ đồ sẽ mặc khi đổi nghề, để Bệ cho xem trước đúng như sau khi đổi (K-260101-101).
+- Nội bộ: thêm hình Bệ Đổi Nghề (đang mở, khoá) và bù nhìn tập (đứng yên, trúng đòn) cho bản đổi nghề (K-251231-813).
+- Nội bộ (chuẩn bị bản 1.0.0): ở màn tạo hai bước, mũi tên quay lại nằm đúng giữa nút và viền ô nhập tên không còn đè lên nút «Nữ».
+- Nội bộ (chuẩn bị bản 1.0.0): màn tạo người chơi mới hai bước (chọn Bơ / Sữa / Kem và nam / nữ, rồi chọn nghề), còn khoá nên bé vẫn thấy màn cũ; sửa hai thẻ nghề cuối bị bẹp khi mở 5 nghề, và bàn phím ảo trên iPad che nút «Chơi» lúc nhập tên (K-260101-100, DN-9).
+- Bài kiểm trình duyệt cho lỗi Phòng Thử: ⭐ được ghi, dữ liệu y nguyên, ván kế được lưu.
+- Đổi nghề (chưa mở): quà trùm không hiện trong Phòng Thử, về Làng mời lại.
+- Đổi nghề (chưa mở): ra Phòng Thử về bảng ở Làng thì Làng đứng yên dưới bảng.
+- Đổi nghề (chưa mở): đang ghi lệnh đổi thì chưa vào Phòng Thử, danh sách nhân vật không mang nhầm nghề đang thử.
+- Đổi nghề (chưa mở): bản vẽ 3D không còn ghi đè lượt mê cung dở khi thoát từ Phòng Thử.
+- Đổi nghề (chưa mở): thêm lưới chống kẹt, bắt đầu ván thật thì chế độ thử luôn tắt (ván luôn được lưu).
+- Đổi nghề (chưa mở): đang giữa ván (kể cả mở balo, Căn cứ) thì không vào Phòng Thử được, hiện 🔒.
+- Đổi nghề (chưa mở): vào Phòng Thử từ Căn cứ không còn làm mất ⭐ Thuần Thục của ván vừa chơi.
+- Đổi nghề (chưa mở): vào Phòng Thử từ Căn cứ không còn làm mất ⭐ Thuần Thục của ván vừa chơi.
+- Nội bộ: sửa để bài kiểm chơi chung (lên cấp, đổi đồ giữa ván) chạy đúng lại sau khi thêm sân Phòng Thử (K-260101-102).
+- Nội bộ (chuẩn bị bản 1.0.0): có sân Phòng Thử với ba bù nhìn để thử 6 nghề (mọi chiêu mở, không mất máu, không thưởng); ra phòng thì về đúng chỗ ở Làng, nhân vật thật y nguyên. Chưa có nút nào dẫn vào, bé chơi như cũ (K-260101-102).
+- Nội bộ (chuẩn bị bản 1.0.0, Phòng Thử): đang thử nghề thì game không lưu gì (thưởng, đồ, bình, nhiệm vụ, sao, giờ chơi, đồng bộ máy chủ); tắt app giữa chừng mở lại vẫn nguyên nhân vật (K-260101-102).
+- Nội bộ: thêm hình Bệ Đổi Nghề (đang mở, khoá) và bù nhìn tập (đứng yên, trúng đòn) cho bản đổi nghề; chưa nối vào game, bé chơi y như cũ (K-251231-813).
+- Sảnh chơi chung: dòng bạn đủ biểu tượng không còn lòi nút ra ngoài khung; 🔒🔄 nằm trên chân dung; thanh trên không bị đè chữ trên điện thoại nhỏ.
+- Sảnh chơi chung: đổi nhân vật trước khi tạo / vào phòng không còn hiện «⚠️ Lỗi».
+- Cây Trấn Phái Pháp Sư, ô «Kích Hạ»: bỏ mã nội bộ lọt ra màn hình, câu luật gọn thành «Hạ quái cũng kích».
+- Phòng chơi chung còn bạn mang nghề mà máy khác chưa chơi được: nút «Bắt đầu» mờ có ổ khoá (không còn đếm 3-2-1 rồi đứng yên), chạm vào thì được nhắc, và đổi nhân vật được ngay trong phòng.
+- Cây Trấn Phái: Lối hệ Lửa của Pháp Sư hiện màu cam Lửa (trước đó hiện nhầm màu hệ Kim).
+- Màn tạo nhân vật: khi có đủ 5 nghề thử (Sát Thủ + Dược Sĩ, chưa bật Gọi Thú), thẻ nghề không còn bị bẹp và đè nhau trên điện thoại nhỏ.
+- Chơi chung: bạn rớt mạng rồi vào lại ngay trước khi đổi chủ phòng không còn bị đứng hình tới hết ván (K-260101-143).
+- Nút «Hồi Bóng» của Sát Thủ có hình mới: lục giác chàm, trăng bạc, chiếc lá và dấu cộng, không còn hình trái tim (K-260101-145, PD-975).
+## [0.9.9] · 2027-01-01
+- Nội bộ: bài máy tự đi hết Lâu Đài được chờ tới 20 phút khi máy bận.
+- Thêm bài kiểm giữ lỗi cũ không quay lại: ở mê cung lớn nhất (Lâu Đài, 2 và 3 bé), bạn chơi cùng không còn bị đứng hình vì ảnh màn chơi quá lớn.
 - Khung giới thiệu chiêu: tên hệ Ám, Độc, Y dược, Sinh Vật có màu riêng (hết chữ trắng), nhánh hệ Ám trong vòng Trấn Phái hiện đường nối tím; Dây Siết vẫn quấn dây khi bé khác tung chiêu chen ngang (K-260101-27).
 - Nội bộ: thêm bài kiểm «đăng nhập ID mà máy chủ giữ bản mới hơn game» không ghi gì, bé đang có vẫn chơi (K-260101-22).
 - Nội bộ: thêm bài kiểm tự động cho Đổi nghề (bản lưu thật của bản cũ nâng lên không mất gì) và phần còn thiếu của Người Gọi Thú (K-260101-22).
@@ -60,7 +135,6 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ: Người Gọi Thú (đang ẩn) có chiêu Gọi Sói nhập môn từ cấp 3 và 10 chiêu gọi thú, dây leo, cây cho cả ba vũ khí (K-251231-947).
 - (Người Gọi Thú, đang ẩn) Chim bay bên vai bé nên nhìn rõ hơn (K-251231-970).
 - (Người Gọi Thú, đang ẩn) Trên bản đồ đã thấy sói, chim, gấu, thú cây, hổ, cây lớn, sóc của Còi; đòn Còi, Trượng, Roi và 10 chiêu có hiệu ứng riêng; chim soi được bẫy ẩn (K-251231-970).
-- Số lẻ trên màn hình dùng dấu phẩy (4,2%, 1,5s); chỉ số bộ đổi chữ «Tốn mana», «Chiêu Thú» cho dễ hiểu.
 - Chơi chung: chủ phòng rớt mạng rồi vào lại không còn thấy sai máu quái và trùm; bạn ấy lên dẫn đội lần nữa thì máu cả đội vẫn đúng.
 - Chơi chung: lên dẫn đội lần nữa thì chiêu còn dang dở của lần trước không tự nổ lại.
 - (Người Gọi Thú, đang ẩn) Thẻ bé Gọi Thú bị khoá trong phòng đọc đúng tên nghề, không còn đọc thành «Sát Thủ».
@@ -75,11 +149,6 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Sửa: máy chưa có giọng Tiếng Việt thì ở màn Dừng chạm nút loa là hiện cách cài (cả iPhone), chạm lần nữa thì ẩn (K-251231-945).
 - Sửa: nếu cửa sổ game cũ còn giữ dữ liệu, game nhắc bố mẹ đóng cửa sổ đó (không còn nút «Tải lại» vô ích); đóng xong game tự vào (K-251231-949).
 - Sửa: thẻ trò chơi bản cũ còn mở trên cùng máy không còn ghi đè làm mất cấp và vàng mới chơi (tải lại thẻ đó là vào bản mới); máy đầy bộ nhớ lúc nâng bản lưu không còn làm các bé bị lùi về bản sao (K-251231-936).
-- Nội bộ: hình hiệu ứng chiêu Gọi Thú để làm ở bước sau, bài kiểm tạm bỏ qua nghề này (K-251231-947).
-- Nội bộ: bài đếm 35 chiêu của ba nghề đầu bỏ qua chiêu Gọi Thú mới (K-251231-947).
-- Nội bộ: thêm bài kiểm cho đòn Còi Thú và Roi Dây Leo (trùm, đòn bị chắn, tính công đúng bé) và siết bài giữ chiêu cũ không đổi (K-251231-947).
-- Nội bộ: sửa bài kiểm "quái cầm khiên không bị gấu kéo" để đo đúng hướng (K-251231-947).
-- Nội bộ: Người Gọi Thú (đang ẩn) có chiêu Gọi Sói nhập môn từ cấp 3 và 10 chiêu gọi thú, dây leo, cây cho cả ba vũ khí (K-251231-947).
 - Nội bộ: Roi Dây Leo quất trói quái thường nửa giây, trùm không bị trói (nghề đang ẩn) (K-251231-935).
 - Nội bộ: Còi Thú đánh trúng ba lần thì gọi một thú nhỏ lao vào quái (nghề đang ẩn) (K-251231-935).
 - Nội bộ: chuẩn bị ba vũ khí Còi Thú, Trượng Bạn Thú, Roi Dây Leo cho nghề Người Gọi Thú (đang ẩn, người chơi chưa thấy gì khác) (K-251231-935).
@@ -95,9 +164,6 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Sửa: bé bán nhiều đồ không còn làm bản lưu quá to khiến máy ngừng đồng bộ lên tài khoản; mua lại được 100 lần bán gần nhất, bản lưu cũ tự gọn khi mở (K-251231-956).
 - Nền đổi nghề: đồ thuộc bộ của nghề khác không bán, không tự bán và không đổi mất được (chưa có bé nào có bộ thứ hai) (K-251231-954).
 - Nền đổi nghề: bản lưu giữ được bộ đồ riêng của từng nghề; mục hỏng chỉ bỏ mục đó, không mất tiến độ (chưa hiện trong game) (K-251231-954).
-- Sửa: máy chưa có giọng Tiếng Việt thì ở màn Dừng chạm nút loa là hiện cách cài (cả iPhone), chạm lần nữa thì ẩn (K-251231-945).
-- Sửa: nếu cửa sổ game cũ còn giữ dữ liệu, game nhắc bố mẹ đóng cửa sổ đó (không còn nút «Tải lại» vô ích); đóng xong game tự vào (K-251231-949).
-- Sửa: thẻ trò chơi bản cũ còn mở trên cùng máy không còn ghi đè làm mất cấp và vàng mới chơi (tải lại thẻ đó là vào bản mới); máy đầy bộ nhớ lúc nâng bản lưu không còn làm các bé bị lùi về bản sao (K-251231-936).
 - Sửa: chọn chiêu hay tẩy điểm của một nghề không còn làm mất ô chiêu đã chọn của nghề khác, chuẩn bị cho đổi nghề (K-251231-921).
 - Nội bộ: thêm bài kiểm cho thú gọi ra: không cản đường, dừng khi tạm dừng, đánh trùm và tính công cho đúng bé (K-251231-937).
 - Nội bộ: thêm bài kiểm giữ cho chiêu của năm nghề cũ (cả Lốc Dao) không đổi khi thêm thú gọi ra (K-251231-937).
@@ -111,21 +177,10 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Sửa: bảng Đổi chiêu (bảng nhân vật) đóng được bằng Esc / ○ trên tay cầm; bảng, thẻ hướng dẫn hay hội thoại còn mở thì ván không còn chạy ngầm phía sau (K-251231-939).
 - Sửa: màn Chiến thắng và các bảng khác không còn tự kéo ô đang chọn về nút đầu khi màn vẽ lại, nên bàn phím (Tab) và tay cầm đi tới đủ mọi nút (K-251231-939).
 - Sửa: màn Chiến thắng và sảnh, thẻ chỉ để xem (ví dụ «Màn 1 · Cấp 1–10») không còn hiện con trỏ tay như nút bấm (K-251231-939).
-- Sửa: máy chưa có giọng Tiếng Việt thì ở màn Dừng chạm nút loa là hiện cách cài (cả iPhone), chạm lần nữa thì ẩn (K-251231-945).
-- Sửa: nếu cửa sổ game cũ còn giữ dữ liệu, game nhắc bố mẹ đóng cửa sổ đó (không còn nút «Tải lại» vô ích); đóng xong game tự vào (K-251231-949).
-- Sửa: thẻ trò chơi bản cũ còn mở trên cùng máy không còn ghi đè làm mất cấp và vàng mới chơi (tải lại thẻ đó là vào bản mới); máy đầy bộ nhớ lúc nâng bản lưu không còn làm các bé bị lùi về bản sao (K-251231-936).
-- Nội bộ: Roi Dây Leo quất trói quái thường nửa giây, trùm không bị trói (nghề đang ẩn) (K-251231-935).
-- Nội bộ: Còi Thú đánh trúng ba lần thì gọi một thú nhỏ lao vào quái (nghề đang ẩn) (K-251231-935).
-- Nội bộ: chuẩn bị ba vũ khí Còi Thú, Trượng Bạn Thú, Roi Dây Leo cho nghề Người Gọi Thú (đang ẩn, người chơi chưa thấy gì khác) (K-251231-935).
-- Nội bộ: thêm bài kiểm cho thú gọi ra: không cản đường, dừng khi tạm dừng, đánh trùm và tính công cho đúng bé (K-251231-937).
-- Nội bộ: thêm bài kiểm giữ cho chiêu của năm nghề cũ (cả Lốc Dao) không đổi khi thêm thú gọi ra (K-251231-937).
-- Nội bộ: gấu gọi ra (chưa mở cho người chơi) nay giữ được quái biết chạy: quái bị kéo thì khựng lại một chút (K-251231-937).
 - Nội bộ: chuẩn bị thú gọi ra (sói lao cắn, gấu, chim, hổ, thú cây) cho nghề Người Gọi Thú sắp có; người chơi chưa thấy gì khác (K-251231-923).
 - Sửa (chơi chung): ở màn đông quái nhất, các bạn vẫn được cập nhật đầy đủ định kỳ mà không bị giật hình (K-251231-915).
 - Nội bộ: chuẩn bị tách «bé» (Bơ, Sữa, Kem) khỏi nghề cho phần đổi nghề sau này; người chơi chưa thấy gì khác (K-251231-919).
 - Nội bộ: đặt nền cho nghề Người Gọi Thú (đang ẩn, người chơi chưa thấy gì khác); bản lưu lên định dạng mới, nhân vật cũ giữ nguyên mọi thứ (K-251231-924).
-- Nội bộ: chuẩn bị tách «bé» (Bơ, Sữa, Kem) khỏi nghề cho phần đổi nghề sau này; người chơi chưa thấy gì khác (K-251231-919).
-- Sửa (chơi chung): ở màn đông quái nhất, các bạn vẫn được cập nhật đầy đủ định kỳ mà không bị giật hình (K-251231-915).
 - Sửa (chơi chung): ở màn rất nhiều quái, máy chủ phòng không còn bị ngắt mạng rồi nối lại do tin gửi quá lớn (K-251231-915).
 - Sửa (chơi chung): đổi chủ phòng giữa ván không còn làm quái đang có bị trâu thêm khi đội đã mạnh lên hoặc có bé mới vào (có tác dụng khi máy chủ phòng cũ cũng đã cập nhật) (K-251231-909).
 - Sửa (chơi chung): đội trưởng thấy lại nút ➕ để mời bé mới (hoặc bé quay lại) nhận số chỗ của bạn đã rời, khi đội còn chỗ (K-251231-909).
@@ -139,11 +194,28 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Chuẩn bị nghề Người Gọi Thú (đang khoá): hiệu ứng 10 chiêu, đòn thường của 3 vũ khí và dây trói quấn quái, vòng vùng khớp đúng tầm chiêu (K-251231-933, Heather).
 - Chuẩn bị nghề Người Gọi Thú (đang khoá): icon nghề, 10 chiêu, 3 vũ khí, 16 nút cây, dấu trói, dấu con mồi và 16 icon món đồ gồm bộ Bạn Thú Giáp; bé chơi nghề khác không phải tải (K-251231-933, Heather).
 - Nội bộ: kiểm kê icon và hiệu ứng chiêu của nghề Người Gọi Thú, thêm script đếm khung (K-251231-933, Heather).
-
 - Balo: xem món thuộc bộ 12 món thấy đủ các mốc thưởng mà không phải cuộn (máy màn nhỏ hiện mốc đang bật và mốc kế kèm 6 chấm); số so sánh và mũi tên không rớt dòng.
 - Không còn hình trái tim ngoài cây kỹ năng: máu hiện bằng bình đỏ, hồi máu là chiếc lá 🌿, biểu cảm số 2 thành 💪 «Cố lên», bạn đầy máu là ✅ (máy bản cũ vẫn chơi chung được).
 - Chuẩn bị nghề Người Gọi Thú (đang khoá): hình nhân vật nam, nữ mặc bộ Bạn Thú Giáp với Còi Thú, Trượng Bạn Thú, Roi Dây Leo, kèm chân dung (K-251231-927, Dom).
 - Chuẩn bị nghề Người Gọi Thú (đang khoá): hình sói, sói con, sóc giáp, chim sáng, gấu, thú cây, hổ và cây lớn; bé chơi nghề khác không phải tải thêm (K-251231-927, Dom).
+- Cân bằng (Sát Thủ): Phi Tiêu giảm sát thương đòn thường thêm (0,52 → 0,42) (PD-808).
+- Cân bằng (nghề mới): Vạc Thuốc đánh xa hơn (2,5 ô) và mạnh hơn một chút; Dao, Phi Tiêu, Móng Vuốt của Sát Thủ giảm sát thương đòn thường (K-251231-874).
+- Nội bộ (chưa gắn vào game): tờ ảnh riêng cho màn chào mới, đủ 6 nhân vật và 5 boss, nhẹ hơn màn chào hiện nay (K-251231-865, Dom).
+- Nội bộ (Sát Thủ, chưa mở cho bé): vẽ 5 hình hiệu ứng riêng cho chiêu hệ Gió: Lướt Gió, Lướt Chẻ Đôi, Lốc Dao, Lướt Liên Hoàn, Bão Dao, thay hình tia sét đang mượn; chưa nối vào chiêu lướt (K-251231-848).
+- Nút 🔄 trong ván không còn đè lên ô nhiệm vụ ở màn hình 932×430.
+- Hình mới: icon đinh ghim cho kệ ghim trong cửa hàng, sẵn trong bộ icon, chưa gắn vào nút (Dom, K-251231-849).
+- Chuẩn bị màn bản đồ to (chưa hiện trên màn): đọc được thư đang chuyển để sau này đặt tên nhiệm vụ "Thư tới <vùng>" (K-251231-790).
+- Chuẩn bị màn bản đồ to (chưa hiện trên màn): gom đủ bước nhiệm vụ kèm bước nên làm tiếp, nhóm mở cổng, quái, lời chú ý và việc phụ của map đang chơi (K-251231-790).
+- Chuẩn bị màn bản đồ to (chưa hiện trên màn): câu cách đánh 22 quái, 5 trùm và các lời Chú ý đã thành dữ liệu; có cách chia trang cho hai cột bên (K-251231-790).
+- Chuẩn bị màn bản đồ to: 21 hình mới cho mục "Chú ý", hình Tí Tách, và tia sét tầng đầu của cỗ máy Sét vẽ lại cho dễ thấy (hình đã có trong bộ ảnh, chưa gắn vào màn chơi) (K-251231-783, K-251231-772).
+
+## [0.9.8] · 2027-01-01
+
+- Chơi chung: máy khách chỉ đúng việc "làm tiếp" như chủ phòng (bản đồ to, gợi ý, mũi tên), kể cả ở mê cung có công tắc, van, xe mỏ, đĩa Nhật/Nguyệt.
+- Bài kiểm chơi chung đo thời gian tính đường bằng giờ thật.
+
+- Sửa: xoay điện thoại khi đang ở màn Dừng không còn hiện khung «game gặp trục trặc» (K-251231-955).
+- Bài kiểm tự động của màn Dừng đã theo màn bản đồ mới (không đổi gì trong game) (K-251231-929).
 - Sửa hình chiêu bị cắt mép: cột lửa Núi Lửa, Bão Lửa, Thiên Lôi, Mưa Sét của Pháp Sư và 7 chiêu khác giờ hiện trọn hình; tầm đánh và sức mạnh giữ nguyên (K-251231-901, Dom).
 - Sửa (điện thoại, iPad): chạm nút Dừng, Balo, Dùng… thì cú chạm đó không còn bấm luôn vào nút vừa hiện dưới ngón tay (trước đây bé bị đưa sang «Chơi cùng») (K-251231-905).
 - Sửa: bản lưu hỏng mà không khôi phục được thì không còn báo «đã được khôi phục từ bản sao lưu» (K-251231-902).
@@ -159,20 +231,19 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Khung chi tiết món đồ: điện thoại lớn (932×430) mở cùng kiểu tấm như máy nhỏ, 4 nút một hàng; chữ «Bán · …» không còn bị cắt ở điện thoại, iPad, máy tính; Cửa hàng ở 844×390 thấy đủ chỉ số.
 - Sửa: nút 🔄 (máy đang không lưu được) không còn đè ô nhiệm vụ khi gợi ý dài hoặc chơi chung; trong ván nút đứng ở cột trái, cạnh bản đồ nhỏ hoặc dưới khung máu (K-251231-899).
 - Sửa (chơi chung): các bé đứng sát nhau thì hàng icon buff trên đầu xếp chồng lên, không còn che nhau (K-251231-777, PD-714).
-- Cân bằng (Sát Thủ): Phi Tiêu giảm sát thương đòn thường thêm (0,52 → 0,42) (PD-808).
+- Cân bằng (Sát Thủ): Phi Tiêu giảm sát thương đòn thường còn 0,42 (PD-808).
 - Sửa: không còn lỗi khi vẽ số sát thương / thưởng về muộn sau khi đã qua màn; cũng không hiện mũi tên cổng của màn cũ trên màn mới (K-251231-886).
 - Sửa (chơi chung): khi đổi chủ phòng giữa ván, quái ra sau vẫn đủ trâu như trước và sức mạnh Dược Sĩ đang ban không bị mất (K-251231-739).
 - Sửa: quái và rương không còn rơi La bàn đom đóm, Bùa ổn định (hai món chưa dùng được; bé đang có vẫn còn trong Balo); bản thử 3D không còn trừ mất đèn lồng (K-251231-761).
 - Chuẩn bị chiêu lớn tầng 4 (đang khoá): đòn cỗ máy lên boss có hình như đòn lên quái; bản chơi 3D cũng có cỗ máy khi tầng 4 mở (K-251231-752).
 - Chuẩn bị chiêu lớn tầng 4 (đang khoá): trên cây Trấn Phái ô tầng 4 nằm cạnh đúng Lối, không còn đè nút và nhãn bên cạnh; cây và bảng chi tiết dùng đúng hình chiêu lớn (K-251231-779).
 - Sửa (Sát Thủ): quầng sáng khi tung chiêu không còn đè trắng lên hình chiêu (rõ nhất ở Lướt Liên Hoàn) (K-251231-870).
-- Cân bằng (nghề mới): Vạc Thuốc đánh xa hơn (2,5 ô) và mạnh hơn một chút; Dao, Phi Tiêu, Móng Vuốt của Sát Thủ giảm sát thương đòn thường (K-251231-874).
+- Cân bằng (nghề mới): Vạc Thuốc đánh xa hơn (2,5 ô) và mạnh hơn một chút; Dao, Móng Vuốt của Sát Thủ giảm sát thương đòn thường (K-251231-874).
 - Sửa (chơi chung): bé mới vào nhận lại đúng số chỗ của bạn đã rời thì chờ ván sau yên ổn: chớp mạng không bị kéo vào ván rồi đứng im, và đội trưởng không còn thấy nút ➕ mời mãi không được.
 - Sửa (chơi chung): một bạn mất mạng quá lâu rồi bé mới vào phòng thì nhân vật cũ không còn tự đứng dậy hay đổi vũ khí theo bé mới; mất mạng ngắn rồi quay lại vẫn đúng nhân vật của mình.
 - Điện thoại: xem món đồ trong Balo và Lò Rèn thấy đủ mọi dòng chỉ số, không còn bị nút «Mặc vào / Khóa» che; Lò Rèn hiện lại tên món; chữ «Thiếu … vàng» ở Cửa hàng không bị cắt (K-251231-878).
 - Phòng làng đông bé: một bạn rời, các ô trên màn chơi dồn lại thì hình mặt, màu, nghề vẫn đúng bé; hình bạn tải hỏng thì game thử tải lại 2 lần; thú cưng của bạn vào giữa ván đã hiện ra (K-251231-867).
 - Màn chào mới: đủ 6 nhân vật bên trái và 5 boss bên phải, nhẹ hơn nhiều; mất mạng vẫn mở được màn chào và bấm Bắt đầu (K-251231-877).
-- Nội bộ (chưa gắn vào game): tờ ảnh riêng cho màn chào mới, đủ 6 nhân vật và 5 boss, nhẹ hơn màn chào hiện nay (K-251231-865, Dom).
 - Nội bộ (chưa vào game): vẽ hình gốc Người Gọi Thú, mũ giáp đầu sói và Còi Thú hổ phách, để làm màn chào mới và nhân vật ở bản sau (K-251231-784).
 - Sửa (Sát Thủ): 5 chiêu hệ Gió dùng hình riêng, không còn mượn hình Sét; hình lướt quay theo hướng bé lướt; vòng Lốc Dao và Bão Dao khớp đúng vùng đánh (K-251231-862).
 - Nội bộ: bài kiểm số phiên bản đọc đúng chữ «v…» ở màn Dừng mới.
@@ -182,14 +253,13 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Bản đồ to mới: bản đồ lớn nằm giữa hai cột, có nút ✖ để đóng, lúc mở thì mọi nút và ô trên màn chơi ẩn đi (S98-03).
 - Sửa (Sát Thủ): bấm Nhát Sau Lưng khi chưa có quái gần thì hiện «🎯 Lại gần quái hơn»; chiêu này đánh được cả boss; Phân Thân Bóng thấy bóng mờ của bé ở chỗ sắp nổ (K-251231-860).
 - Máy nhẹ hơn khi chơi: hình Sát Thủ và Dược Sĩ chỉ nạp khi trong màn có bé cần (bé nghề khác đỡ khoảng 98 MB bộ nhớ hình ở máy màn nét).
-- Nội bộ (Sát Thủ, chưa mở cho bé): vẽ 5 hình hiệu ứng riêng cho chiêu hệ Gió: Lướt Gió, Lướt Chẻ Đôi, Lốc Dao, Lướt Liên Hoàn, Bão Dao, thay hình tia sét đang mượn; chưa nối vào chiêu lướt (K-251231-848).
+- Nội bộ (Sát Thủ, chưa mở cho bé): vẽ 5 hình hiệu ứng riêng cho chiêu hệ Gió: Lướt Gió, Lướt Chẻ Đôi, Lốc Dao, Lướt Liên Hoàn, Bão Dao, thay hình tia sét đang mượn (K-251231-848).
 - Giọng đọc cho ba rương chọn thưởng đọc đúng chữ mới «6 trang sách kỹ năng».
 - Balo → Sách: mô tả chiêu biến thể không còn vỡ mỗi dòng một chữ, nút «Đổi 6 trang» nằm trọn trong khung.
-- Nút 🔄 trong ván không còn đè lên ô nhiệm vụ ở màn hình 932×430.
 - Sách biến thể thành 6 trang sách kỹ năng cho mọi nghề: nhiệm vụ và rương trao trang, sách bé đã có tự đổi một lần khi mở nhân vật.
 - Sửa (Sát Thủ): bé tung chiêu đã thấy hiệu ứng: Hóa Bóng, Nhát Sau Lưng, Bóng Đánh Theo hiện đúng hình; Phi Tiêu và Móng Vuốt dùng chung hình của chiêu; phi tiêu ném từ chiêu không còn vô hình (K-251231-847).
 - Sửa: hình bạn pet lớn hiện trọn chân và cánh; nút Ghim không tràn chữ, dùng hình đinh ghim; trên điện thoại Balo nhóm Vật phẩm, Nguyên liệu, Đã bán khi trống cũng có hình (S98-23).
-- Hình mới: icon đinh ghim cho kệ ghim trong cửa hàng, sẵn trong bộ icon, chưa gắn vào nút (Dom, K-251231-849).
+- Hình mới: icon đinh ghim cho kệ ghim trong cửa hàng (Dom, K-251231-849).
 - Nội bộ: sửa bài kiểm màn thắng chạy được khi màn có hình nhân vật (S98-23).
 - Đẹp hơn: màn thắng (chơi một mình) có nhân vật của bé và bạn pet đứng ăn mừng, đủ mọi nghề đang có (S98-23).
 - Đẹp hơn: trên điện thoại, Balo trống và kệ ghim trống có hình lớn kèm chữ ngắn (S98-23).
@@ -213,10 +283,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Sửa: máy gặp dữ liệu do bản game mới hơn ghi thì vẫn chơi được nhưng không lưu đè gì lên dữ liệu đó, hiện 🔄 và hỏi bản mới (K-251231-825).
 - Sửa: khi tài khoản đã có bản lưu của bản game mới hơn, máy vẫn mở được nhân vật, bàn phím ID không bị đơ, hiện 🔄 thay cho báo sai ID và không đẩy máy đang chơi ra (K-251231-817).
 - Sửa: máy còn bản game cũ dùng chung ID không còn ghi đè bản lưu mới hơn trên máy chủ; máy gặp dữ liệu của bản mới hơn thì giữ nguyên, không quay về bản sao cũ (K-251231-805).
-- Chuẩn bị màn bản đồ to (chưa hiện trên màn): đọc được thư đang chuyển để sau này đặt tên nhiệm vụ "Thư tới <vùng>" (K-251231-790).
-- Chuẩn bị màn bản đồ to (chưa hiện trên màn): gom đủ bước nhiệm vụ kèm bước nên làm tiếp, nhóm mở cổng, quái, lời chú ý và việc phụ của map đang chơi (K-251231-790).
-- Chuẩn bị màn bản đồ to (chưa hiện trên màn): câu cách đánh 22 quái, 5 trùm và các lời Chú ý đã thành dữ liệu; có cách chia trang cho hai cột bên (K-251231-790).
-- Chuẩn bị màn bản đồ to: 21 hình mới cho mục "Chú ý", hình Tí Tách, và tia sét tầng đầu của cỗ máy Sét vẽ lại cho dễ thấy (hình đã có trong bộ ảnh, chưa gắn vào màn chơi) (K-251231-783, K-251231-772).
+- Màn bản đồ to: 21 hình mới cho mục "Chú ý", hình Tí Tách, và tia sét tầng đầu của cỗ máy Sét vẽ lại cho dễ thấy (K-251231-783, K-251231-772).
 
 ## [0.9.7] · 2027-01-01
 - Nội bộ: sửa cách dựng một ca kiểm tự động đổi Kiếm ↔ Búa (tắt Tự mặc đồ trong ca); game không đổi (K-251231-837).

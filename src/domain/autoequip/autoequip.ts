@@ -2,7 +2,6 @@
 import type { Content, StatId } from '@/content';
 import type { CharacterRecord, ItemRecord } from '../records';
 import { canEquip, characterStats, equipmentBonuses, equipResult, wornSlotOf, type EquipError, type SetStatus } from '../items/equipment';
-import { isTwoHanded } from '../items/items';
 import { powerOfStats, rawPowerOfStats } from '../character/power';
 
 type ItemLookup = { get(id: string): Readonly<ItemRecord> | undefined };
@@ -11,21 +10,24 @@ type Char = Pick<CharacterRecord, 'id' | 'level' | 'classId' | 'equipment'> & Pa
 
 /**
  * Trong các món `newIds` (đúng thứ tự nhận), chọn các món nên tự mặc: mỗi vòng mặc món làm Chiến lực tăng NHIỀU NHẤT (IN-12);
- * ô trống thì mặc món có Chiến lực không giảm. `classKit` (cờ nghề mới) tính Chiến lực theo bảng mới. Mô phỏng trang bị sau từng món nên hai món cùng ô vẫn đúng. Công tắc tắt → rỗng.
+ * ô trống thì mặc món có Chiến lực không giảm. PD-1006: đang cầm vũ khí thì chỉ nâng cùng loại (đổi loại là việc bé tự bấm Mặc). `classKit` (cờ nghề mới) tính Chiến lực theo bảng mới. Mô phỏng trang bị sau từng món nên hai món cùng ô vẫn đúng. Công tắc tắt → rỗng.
  */
 export function pickAutoEquips(content: Content, character: Char, items: ItemLookup, newIds: readonly string[], enabled: boolean, classKit = false, setTier = false): string[] {
   if (!enabled) return [];
   let cur: Char = character;
   const rawPower = (c: Char) => rawPowerOfStats(characterStats(content, { ...c, classKit, setTier }, items), classKit); // classKit: chỉ số nghề mới + Phòng thủ ×1 (Q3)
+  const typeOf = (id: string | null | undefined) => content.itemTemplates.get((id ? items.get(id)?.templateId : undefined) ?? '')?.weaponType;
   const out: string[] = [];
   const left = [...newIds];
   for (;;) {
     const base = rawPower(cur);
+    const held = typeOf(cur.equipment.weapon); // ô trống: loại nào của nghề cũng được
     let best: { id: string; gain: number; equipment: Char['equipment'] } | null = null;
     for (const id of left) {
       const item = items.get(id);
       if (!item || canEquip(content, cur, items, item)) continue; // sai nghề / cấp / khiên bị khoá / không mặc được
       if (wornSlotOf(cur, item)) continue; // đã mặc rồi
+      if (item.slot === 'weapon' && held && typeOf(id) !== held) continue; // PD-1006
       // IN-35 (AUTOEQ-TOTAL): không xét màu / bộ / món bị đẩy ra; chỉ so TỔNG Chiến lực sau khi mặc (mất bộ, mất khiên đã nằm trong tổng).
       // SET-TIER-COLOR §1.4: Nhẫn thử cả 2 ô đích → luôn giữ 2 nhẫn tốt nhất.
       for (const target of item.slot === 'ring' ? (['ring', 'ring2'] as const) : [undefined]) {
@@ -35,44 +37,11 @@ export function pickAutoEquips(content: Content, character: Char, items: ItemLoo
         if (!best || gain > best.gain) best = { id, gain, equipment };
       }
     }
-    if (!best) {
-      // SET-TIER-COLOR §1.4: đang cầm vũ khí 2 tay mà có 1 tay + khiên trong món mới: so cả cặp (từng món riêng không tăng vì khiên bị khoá).
-      const pair = pickOneHandAndShield(content, cur, items, left, rawPower);
-      if (!pair) return out;
-      cur = { ...cur, equipment: pair.equipment };
-      for (const id of pair.ids) {
-        out.push(id);
-        left.splice(left.indexOf(id), 1);
-      }
-      continue;
-    }
+    if (!best) return out;
     cur = { ...cur, equipment: best.equipment };
     out.push(best.id);
     left.splice(left.indexOf(best.id), 1);
   }
-}
-
-function pickOneHandAndShield(content: Content, cur: Char, items: ItemLookup, left: readonly string[], rawPower: (c: Char) => number): { ids: string[]; equipment: Char['equipment'] } | null {
-  const w = cur.equipment.weapon ? items.get(cur.equipment.weapon) : undefined;
-  if (!w || !isTwoHanded(content, w.templateId)) return null;
-  const base = rawPower(cur);
-  let best: { ids: string[]; equipment: Char['equipment']; gain: number } | null = null;
-  for (const wid of left) {
-    const one = items.get(wid);
-    if (!one || one.slot !== 'weapon' || isTwoHanded(content, one.templateId)) continue;
-    const e1 = canEquip(content, cur, items, one) ? null : equipResult(content, cur, one);
-    if (!e1) continue;
-    for (const sid of left) {
-      const sh = items.get(sid);
-      if (!sh || sh.slot !== 'shield') continue;
-      const mid = { ...cur, equipment: e1.equipment };
-      if (canEquip(content, mid, items, sh)) continue;
-      const equipment = equipResult(content, mid, sh).equipment;
-      const gain = rawPower({ ...cur, equipment }) - base;
-      if (gain > EPS && (!best || gain > best.gain)) best = { ids: [wid, sid], equipment, gain };
-    }
-  }
-  return best;
 }
 
 export interface CompareStat { key: StatId; before: number; after: number; delta: number }

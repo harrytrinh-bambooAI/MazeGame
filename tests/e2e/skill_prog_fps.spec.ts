@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 // K-251230-513 · Jarvis chốt 3: lớp sáng thêm không làm tụt quá 5 fps so với trước ở chế độ máy yếu sẵn có (điện thoại 667×375, trần hạt 120).
 // So A/B trong CÙNG một trang (xen kẽ tắt / bật bảng mạnh dần, mỗi đoạn FPS_SECS giây) để tải máy ảnh hưởng đều hai bên. Bắn liên tục chiêu mốc 40–50 (nhiều hạt nhất).
@@ -13,9 +13,8 @@ test('lớp mạnh dần không làm tụt quá 5 fps (667×375, bắn liên t�
   await page.setViewportSize({ width: 667, height: 375 });
   await skipTutorials(page);
   await page.goto('/?res=1');
-  await page.locator('.class-card', { hasText: 'Pháp sư' }).click();
   await page.getByTestId('register-name').fill('Bo');
-  await page.keyboard.press('Enter');
+  await submitCreate(page, 'enter', 'mage');
   await waitForMaze(page);
   await page.waitForFunction('window.__mca.maze().world.time >= 1500', null, { timeout: 30_000 });
   await page.evaluate(() => {

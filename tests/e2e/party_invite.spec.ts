@@ -7,7 +7,7 @@ test.skip(!RELAY_URL, 'đặt VITE_RELAY_URL=ws://127.0.0.1:5338/lan');
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { startRelayServer } from '../../tools/relay/relay-server.mjs';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 mkdirSync('test-results-partyinvite', { recursive: true });
 const SIZES = [
@@ -44,7 +44,7 @@ for (const { w, h } of SIZES) {
       await skipTutorials(page);
       await page.goto('/?res=1');
       await page.getByTestId('register-name').fill(name);
-      await page.keyboard.press('Enter');
+      await submitCreate(page);
       await waitForMaze(page);
       if (strong) await page.evaluate(`(async () => { const app = window.__mca.app; app.updateSettings({ cheats: true }); await app.runCheat('movung'); await app.runCheat('level 12'); })()`);
       await page.goto('/?res=1&lobby');

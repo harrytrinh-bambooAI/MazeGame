@@ -2,7 +2,7 @@
 // Ảnh ở test-results-p19/shots/. Chạy: npx playwright test -c <config> --workers=1 tests/e2e/party19.spec.ts
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 
 let relay: LanServer;
@@ -32,7 +32,7 @@ async function newPlayer(browser: Browser, name: string, size: { width: number; 
   }, ALL_TUTORIALS);
   await page.goto('/?res=1');
   await page.getByTestId('register-name').fill(name);
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   await page.goto(`/?res=1&lobby&nocount&lan=127.0.0.1:${relay.port}`); // `nocount`: tắt đếm 3-2-1 tự động (v4)
   await expect(page.getByTestId('lobby')).toBeVisible({ timeout: 30_000 });
@@ -40,14 +40,17 @@ async function newPlayer(browser: Browser, name: string, size: { width: number; 
   return { ctx, page, name, size, touch };
 }
 
+// Testid `team-card` trùng với hai nút đồng đội trên HUD → tìm hộp thoại theo vai.
+const teamCard = (p: Player) => p.page.getByRole('dialog', { name: 'Thẻ Đội' });
+
 /** Thẻ Đội: hiện, không cuộn dọc, thẻ nằm trọn trong màn, nút đóng ≥ 44 px. */
 async function auditCard(p: Player, label: string) {
-  await expect(p.page.getByTestId('team-card')).toBeVisible();
+  await expect(teamCard(p)).toBeVisible();
   const r = await p.page.evaluate(() => {
     const se = document.scrollingElement!;
-    const card = document.querySelector('[data-testid=team-card] .tc-card')!.getBoundingClientRect();
+    const card = document.querySelector('.tc-back .tc-card')!.getBoundingClientRect();
     const ok = document.querySelector('[data-testid=team-card-close]')!.getBoundingClientRect();
-    const inner = [...document.querySelectorAll('[data-testid=team-card] .tc-card *')].some((el) => el.scrollHeight > el.clientHeight + 1 && getComputedStyle(el).overflowY !== 'visible');
+    const inner = [...document.querySelectorAll('.tc-back .tc-card *')].some((el) => el.scrollHeight > el.clientHeight + 1 && getComputedStyle(el).overflowY !== 'visible');
     return { scroll: se.scrollHeight - innerHeight, card: { top: card.top, bottom: card.bottom }, h: innerHeight, ok: { w: ok.width, h: ok.height }, inner };
   });
   expect(r.scroll, `${label}: không cuộn trang`).toBeLessThanOrEqual(0);
@@ -82,7 +85,7 @@ test('US-PARTY-19: Thẻ Đội ở sảnh + màn thắng, không còn nút emot
       await expect(p.page.getByTestId('team-revives-0')).toHaveCount(0); // sảnh: chưa có số liệu
       await shot(p, '1-team-lobby');
       await tap(p, 'team-card-close');
-      await expect(p.page.getByTestId('team-card')).toHaveCount(0);
+      await expect(teamCard(p)).toHaveCount(0);
     }
     await tap(A, 'lobby-start');
     for (const p of all) await waitForMaze(p.page);
@@ -119,7 +122,7 @@ test('US-PARTY-19: Thẻ Đội ở sảnh + màn thắng, không còn nút emot
       await expect(p.page.getByTestId('team-hero-2')).toContainText('Kem');
       await shot(p, '5-team-victory');
       await p.page.keyboard.press('Escape');
-      await expect(p.page.getByTestId('team-card')).toHaveCount(0);
+      await expect(teamCard(p)).toHaveCount(0);
       await expect(p.page.getByTestId('victory')).toBeVisible();
     }
   });

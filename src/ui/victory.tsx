@@ -1,4 +1,5 @@
 // Màn thắng: thẻ Ba Đom Đóm, câu hỏi lớn "🏡 Về làng?" / "▶ Chơi tiếp", nút 📸 thẻ kỷ niệm sau boss.
+import { charAtlas, portraitOf } from '@/domain/character/look';
 import { useEffect, useState } from 'preact/hooks';
 import type { App, RunSummary } from '@/app/App';
 import { titleOf } from '@/domain/character/collection';
@@ -144,6 +145,7 @@ export function Victory({ app }: { app: App }) {
         name: c.name,
         classId: c.classId,
         gender: c.gender,
+        portrait: portraitOf(c),
         bossName: region.bossName ?? '',
         bossEmoji: BOSS_EMOJI[summary.bossId ?? ''] ?? '⭐',
         fireflies: ff ? ff.goals.map((g) => g.ok) : [true, true, true],
@@ -186,7 +188,7 @@ export function Victory({ app }: { app: App }) {
           {/* S98-23: anh hùng (và pet) ăn mừng ở khoảng trống trên nút; chơi chung đã có MateStrip. */}
           {!inParty && c && (
             <div class="vic-cheer" aria-hidden="true" data-testid="vic-cheer" data-cls={c.classId}>
-              <AtlasSprite group={`${c.classId}_${c.gender === 'female' ? 'f' : 'm'}`} names={['levelup_down']} size={112} still={calm} />
+              <AtlasSprite group={charAtlas(c)} names={['levelup_down']} size={112} still={calm} />
               {c.petId && <AtlasSprite group={`pet_${c.petId}`} names={['idle_down']} size={80} still={calm} />}
             </div>
           )}

@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 // K-251228-245 đợt 2: chụp từng màn UR-04..07, 16..21, 23..29 (UI-REVIEW-IP14PM) ở 932×430 và 667×375.
 // UR_OUT=Docs/qa/k245-ur/before|after
@@ -23,7 +23,7 @@ async function boot(page: Page, size: Size, opts: { register?: boolean } = {}) {
   if (opts.register) return;
   await page.getByTestId('register-name').click();
   await page.keyboard.type('Bao');
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   await page.evaluate(async () => {
     const a = window.__mca!.app;
@@ -79,6 +79,13 @@ for (const size of SIZES) {
     await boot(page, size);
     await page.evaluate(() => window.__mca!.app.openBag());
     await expect(page.getByTestId('base-close')).toBeVisible();
+    // UR-06: mũi tên thấy được và nằm trong ô đồ. Đo TRƯỚC khi bấm: ở màn cao ≤ 500 px tấm chi tiết thay chỗ lưới (K-251231-900).
+    await expect(page.locator('.bag-item .pw').first()).toBeVisible();
+    const pw = await page.evaluate(() =>
+      Array.from(document.querySelectorAll<HTMLElement>('.bag-item .pw')).map((e) => { const a = e.getBoundingClientRect(); const b = e.parentElement!.getBoundingClientRect(); return a.width > 0 && a.height > 0 && a.left >= b.left && a.right <= b.right && a.top >= b.top && a.bottom <= b.bottom; }),
+    );
+    expect(pw.length).toBeGreaterThan(0);
+    expect(pw.every(Boolean), 'mũi tên trong ô').toBe(true);
     await page.locator('.bag-item').first().click();
     await shot(page, size, 'ur04-07-detail');
     await noOverflow(page, '[data-testid=base-close]', size);
@@ -105,12 +112,6 @@ for (const size of SIZES) {
     });
     expect(ds.over, 'chỉ số tổng không tràn').toBe(false);
     expect(ds.sw).toBe(true);
-    // UR-06: mũi tên nằm trong ô đồ.
-    const pw = await page.evaluate(() =>
-      Array.from(document.querySelectorAll<HTMLElement>('.bag-item .pw')).map((e) => { const a = e.getBoundingClientRect(); const b = e.parentElement!.getBoundingClientRect(); return a.left >= b.left && a.right <= b.right && a.top >= b.top && a.bottom <= b.bottom; }),
-    );
-    if (size.id === '932') expect(pw.length).toBeGreaterThan(0);
-    expect(pw.every(Boolean), 'mũi tên trong ô').toBe(true);
     await noVScroll(page, size);
   });
   test(`UR-16 cửa hàng · ${size.id}`, async ({ page }) => {
@@ -129,8 +130,9 @@ for (const size of SIZES) {
     await boot(page, size);
     await page.evaluate(() => window.__mca!.app.pause());
     await shot(page, size, 'ur17-pause');
-    await expect(page.getByTestId('switch-player')).toHaveText('Đổi người chơi');
-    const ex = await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>('.pause-extra > .btn, .pause-extra > .reload-btn')).map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
+    await expect(page.getByTestId('switch-player')).toHaveText('Đổi người');
+    await expect(page.getByTestId('switch-player')).toHaveAccessibleName('Đổi người chơi');
+    const ex = await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>('[data-testid=pause-bar] button:not([data-testid=resume])')).map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
     expect(ex.length).toBeGreaterThanOrEqual(2);
     expect(new Set(ex.map((x) => x.join('x'))).size, 'hàng icon cùng cỡ ' + JSON.stringify(ex)).toBe(1);
     const hs = await page.evaluate(() => ['replay-coach', 'read-aloud-toggle'].map((id) => Math.round(document.querySelector(`[data-testid=${id}]`)!.getBoundingClientRect().height)));
@@ -171,7 +173,7 @@ for (const size of SIZES) {
     await page.waitForTimeout(800);
     await shot(page, size, 'ur20-victory');
     await expect(page.locator('.vic-ask')).toHaveCount(0);
-    await expect(page.getByTestId('victory-map')).toContainText('Màn 1');
+    await expect(page.getByTestId('victory-map')).toContainText('Màn 1', { timeout: 60_000 }); // thắng xong ghi lưu 4 lượt nối tiếp: máy vẽ bằng phần mềm mất ~12 giây
     const ey = await page.evaluate(() => { const e = document.querySelector('.vic-eyebrow')!; return { small: e.querySelector('small')!.textContent, where: (e.querySelector('.vic-where') as HTMLElement).getBoundingClientRect().height, chipTop: (e.querySelector('.vic-badge') as HTMLElement).getBoundingClientRect().top }; });
     expect(ey.small).toBe('Hoàn thành');
     const pg = await page.evaluate(() => { const p = document.querySelector('.vic-prog'); const st = document.querySelector('.vic-stage'); return p && st ? p.getBoundingClientRect().height < 24 : true; });
@@ -224,8 +226,7 @@ for (const size of SIZES) {
   test(`UR-27 đăng ký · ${size.id}`, async ({ page }) => {
     await boot(page, size, { register: true });
     await shot(page, size, 'ur27-register');
-    const gap = await page.evaluate(() => { const l = document.querySelector('.register > span')!.getBoundingClientRect(); const i = document.querySelector('.register input.name')!.getBoundingClientRect(); return i.top - l.bottom; });
-    expect(gap, 'nhãn cách ô nhập ≥ 5 px').toBeGreaterThanOrEqual(5);
+    await expect(page.getByTestId('register-name')).toBeInViewport(); // nhãn trên ô tên đã bỏ: không còn khoảng cách nhãn để đo
     await noVScroll(page, size);
   });
   test(`UR-28 góc phụ huynh · ${size.id}`, async ({ page }) => {

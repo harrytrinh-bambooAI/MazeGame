@@ -9,7 +9,7 @@ import { mkdirSync } from 'node:fs';
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { startRelayServer } from '../../tools/relay/relay-server.mjs';
 import { startLanServer } from '../../tools/lan-server.mjs';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 const SHOTS = process.env['LOBBY_SHOTS'] ?? 'test-results-lobbyoverlap';
 mkdirSync(SHOTS, { recursive: true });
@@ -79,7 +79,7 @@ async function player(browser: Browser, name: string, url: string, pick: string,
   await skipTutorials(page);
   await page.goto('/?res=1');
   await page.getByTestId('register-name').fill(name);
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   if (boss) {
     const xong = MAIN.map((id) => `await app.runCheat('xong ${id}');`).join(' ');

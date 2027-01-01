@@ -4,7 +4,7 @@
 // Chạy: npx playwright test -c playwright.stage2.config.ts --workers=1 tests/e2e/lan_host_transfer.spec.ts
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 
 const HOST_GRACE_MS = 3000;
@@ -41,7 +41,7 @@ async function newPlayer(browser: Browser, name: string, size: { width: number; 
   }, [...ALL_TUTORIALS, 'partyHelp', 'partyRevive']);
   await page.goto('/?res=1');
   await page.getByTestId('register-name').fill(name);
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   await page.goto(lobbyUrl());
   await expect(page.getByTestId('lobby')).toBeVisible({ timeout: 30_000 });
@@ -89,6 +89,12 @@ test('LAN: host rớt quá ân hạn → client thành host, đội chơi tiếp
   });
 
   await test.step('host mất mạng hẳn → các bạn chờ (📡) → quá ân hạn: Sữa (chỗ nhỏ nhất còn nối) thành host, World tiếp tục từ chỗ đang chơi', async () => {
+    await A.page.evaluate(() => {
+      const seen = ((window as unknown as { __toasts: string[] }).__toasts = [] as string[]);
+      new MutationObserver(() => {
+        for (const t of document.querySelectorAll('.toasts .toast')) if (t.getClientRects().length) seen.push(t.textContent ?? '');
+      }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    });
     await A.page.evaluate((ms) => window.__mca!.partyDrop(ms), OFFLINE_MS);
     await C.page.waitForFunction(() => window.__mca!.party()!.net !== 'ok', null, { timeout: 5000 });
     await B.page.waitForFunction(() => window.__mca!.party()!.role === 'host', null, { timeout: HOST_GRACE_MS + 10_000 });
@@ -126,7 +132,7 @@ test('LAN: host rớt quá ân hạn → client thành host, đội chơi tiếp
     await setInput(A, { mx: 1 });
     await B.page.waitForFunction((x) => Math.abs(window.__mca!.party()!.heroes[0]!.x - x) > 24, x0, { timeout: 10_000 });
     await setInput(A, null);
-    await expect(A.page.locator('.toasts .toast', { hasText: '🤝' })).toBeVisible({ timeout: 5000 });
+    await expect.poll(() => A.page.evaluate(() => (window as unknown as { __toasts: string[] }).__toasts.some((t) => t.includes('🤝'))), { timeout: 5000 }).toBe(true);
     expect(await noVScroll(A)).toBe(true);
     await shot(A, '3-old-host-back');
     expect((await Promise.all(all.map(view))).map((v) => v!.role)).toEqual(['client', 'host', 'client']);

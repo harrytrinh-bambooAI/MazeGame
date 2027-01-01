@@ -1,5 +1,5 @@
 import { expect, devices, test, type Browser, type Page } from '@playwright/test';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 // K-251227-198 · Pop-up chiêu đầy đủ: cấp, kiểu, sát thương (số thật theo Công), hiệu ứng + thời gian, mana, hồi chiêu, mẹo.
 // Giữ nút K (cảm ứng 667×375, 932×430) và rê ô K (1920×1080). Ảnh: Docs/qa/skill-popup-rich/
@@ -25,10 +25,10 @@ async function open(browser: Browser, v: { w: number; h: number }, touch: boolea
   }, [ALL_TUTORIALS, touch] as const);
   const page = await ctx.newPage();
   await page.goto('/?res=1');
-  await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible();
+  await expect(page.getByTestId('register-name')).toBeVisible();
   if (touch) await page.getByTestId('register-name').tap();
   await page.keyboard.type('Kem');
-  if (touch) await page.getByTestId('start').tap();
+  if (touch) await submitCreate(page, 'tap');
   else await page.keyboard.press('Enter');
   await waitForMaze(page);
   await page.waitForTimeout(600);

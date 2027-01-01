@@ -535,6 +535,8 @@ export const CombatSchema = z.object({
         hitHeavyPct: z.number().min(0).max(1).default(0),
         healPct: z.number().min(0).max(1).default(0),
         comboEveryMs: z.number().int().min(0).default(0),
+        /** PD-982: báo trước đòn 1–2 của combo (ms); đòn 3 luôn 800. */
+        comboTeleMs: z.number().int().positive().default(400),
         atkSpeed: z.number().positive().default(1),
         moveSpeed: z.number().positive().default(1),
         /** K-251227-234 (0.7.12, creepLive): chiêu 🛡 Gọi giáp (báo trước `armorWarnMs`, bất tử `armorMs`, hồi `armorCdMs`; 0 = tắt) và hồi máu khi yên (`idleHealPct` máu tối đa mỗi giây sau `idleHealAfterMs` không nhận sát thương). */

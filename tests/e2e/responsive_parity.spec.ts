@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { expect, devices, test, type Browser, type Page } from '@playwright/test';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 // K-251228-244 · Responsive: iPad + web dùng CHUNG bố cục mobile ngang, phóng theo cạnh ngắn màn (Docs/platform/MOBILE.md D11).
 // 6 khổ × màn chính: không cuộn dọc, nút ≥ 44px, iPad có nút cảm ứng + nhận là máy cảm ứng, vị trí tương đối nút/HUD khớp mobile ±5%.
@@ -125,7 +125,7 @@ for (const s of SIZES) {
     await expect(page.getByTestId('register-name')).toBeVisible();
     await check(page, s, '01-register', bad);
     await page.getByTestId('register-name').fill('Bao');
-    await page.getByTestId('start').click();
+    await submitCreate(page, 'click');
     await waitForMaze(page);
     await page.waitForTimeout(800);
     await shot(page, s, '02-maze');

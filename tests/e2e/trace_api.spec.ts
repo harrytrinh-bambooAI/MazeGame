@@ -2,13 +2,13 @@
 // đặt máu boss bằng `bossHp`, `god` không để bé ngã — rồi kiểm trace bằng tools/trace-check.mjs. Không cần nhìn màn hình.
 import { expect, test } from '@playwright/test';
 import { checkTrace } from '../../tools/trace-check.mjs';
-import { ALL_TUTORIALS } from './helpers';
+import { ALL_TUTORIALS, submitCreate } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript((ids) => localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids, coachDone: ['*'] })), ALL_TUTORIALS);
   await page.goto('/?res=1');
   await page.getByTestId('register-name').fill('Bơ');
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await page.waitForFunction(() => !!window.__mca?.maze(), null, { timeout: 30_000 });
 });
 

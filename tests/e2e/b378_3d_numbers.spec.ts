@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ALL_TUTORIALS } from './helpers';
+import { ALL_TUTORIALS, submitCreate } from './helpers';
 
 // K-251229-378 (luật 14, mẫu b373_number_sources): số nổi của renderer 3D (`?r3d=cel`, FxView 3D `number`) bắn cùng một điểm,
 // đo cặp hộp chữ `.r3d-num` che nhau ≥ 50% theo thời gian.
@@ -12,7 +12,7 @@ for (const v of SIZES) {
     await page.addInitScript((ids) => localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids, coachDone: ['*'] })), ALL_TUTORIALS);
     await page.goto('/?r3d=cel');
     await page.getByTestId('register-name').fill('Kem');
-    await page.keyboard.press('Enter');
+    await submitCreate(page);
     await page.waitForFunction(() => !!window.__mca3d?.run(), null, { timeout: 30_000 });
     await page.waitForTimeout(600);
     const r = await page.evaluate(async () => {

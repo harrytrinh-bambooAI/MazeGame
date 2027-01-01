@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { ALL_TUTORIALS } from './helpers';
+import { ALL_TUTORIALS, submitCreate } from './helpers';
 
 // B-K-251228-293: bản build sinh assets/asset-manifest.json (bộ atlas + số frame + mã băm). App tải theo sổ, đếm frame; cache cũ/lệch số → xoá và tải lại đúng bộ.
 // Cổng preview: PW_AM_PORT (mặc định PW_PORT + 3).
@@ -45,7 +45,7 @@ test.afterAll(() => {
 async function enter(page: Page) {
   await page.goto('/?res=1&dev');
   await page.getByTestId('register-name').fill('Bao');
-  await page.getByTestId('start').tap();
+  await submitCreate(page, 'tap');
   await page.waitForFunction(() => !!(window as unknown as { __mca?: { maze(): unknown } }).__mca?.maze(), null, { timeout: 40_000 });
 }
 const framesOf = (page: Page, key: string) => page.evaluate((k) => (window as unknown as { __mca: { maze(): { textures: { exists(k: string): boolean; get(k: string): { getFrameNames(): string[] } } } } }).__mca.maze().textures.get(k).getFrameNames().length, key);

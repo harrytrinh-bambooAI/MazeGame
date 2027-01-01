@@ -14,7 +14,7 @@ test('SPLASH · hiện, Bắt đầu đi tiếp (chuột), không còn splash', 
   await page.screenshot({ path: 'test-results/splash-a.png' });
   await page.getByTestId('splash-start').click();
   await expect(page.getByTestId('splash')).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible();
+  await expect(page.getByTestId('register-name')).toBeVisible();
   await expect(page.getByTestId('register-name')).toBeFocused();
   expect(errors).toEqual([]);
 });
@@ -37,7 +37,7 @@ test('SPLASH · Enter bắt đầu; Thoát hiện lời tạm biệt, Quay lại
   await expect(page.getByTestId('splash-start')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('splash')).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible();
+  await expect(page.getByTestId('register-name')).toBeVisible();
 });
 
 test('SPLASH · Space (không focus nút) bắt đầu; giảm chuyển động: khung tĩnh vẫn dùng được', async ({ page }) => {
@@ -55,10 +55,10 @@ test('SPLASH · Space (không focus nút) bắt đầu; giảm chuyển động:
 
 test('SPLASH · ?nosplash và trình duyệt tự động hóa mặc định bỏ qua', async ({ page }) => {
   await page.goto('/?res=1&nosplash');
-  await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible();
+  await expect(page.getByTestId('register-name')).toBeVisible();
   await expect(page.getByTestId('splash')).toHaveCount(0);
   await page.goto('/?res=1');
-  await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible();
+  await expect(page.getByTestId('register-name')).toBeVisible();
   await expect(page.getByTestId('splash')).toHaveCount(0);
 });
 

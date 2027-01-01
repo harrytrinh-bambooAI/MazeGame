@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate, CLASS_BY_NAME } from './helpers';
 
 // K-251230-513 · FX-PROGRESSION-094: chiêu mạnh dần theo mốc 10–50 (vòng hào quang, lớp sáng, lõi, hạt, đuôi mờ) ở 667×375 và 932×430.
 // Mỗi chiêu kit phải vẽ lớp mạnh dần (đếm fx.prog.drawn hoặc lớp sáng đạn đang bay), không lỗi trang. 3 hệ Thực vật / Thổ / Băng chụp trước (cờ tắt bảng) / sau.
@@ -15,9 +15,8 @@ type Prog = { drawn: number; last: string; cfg: unknown; halos: Map<number, unkn
 async function newGameAs(page: Page, label: string) {
   await skipTutorials(page);
   await page.goto('/?res=1');
-  if (label !== 'Hộ vệ') await page.locator('.class-card', { hasText: label }).click();
   await page.getByTestId('register-name').fill('Bo');
-  await page.keyboard.press('Enter');
+  await submitCreate(page, 'enter', CLASS_BY_NAME[label]);
   await waitForMaze(page);
   await page.waitForFunction('window.__mca.maze().world.time >= 1500', null, { timeout: 30_000 });
   await page.evaluate(() => {

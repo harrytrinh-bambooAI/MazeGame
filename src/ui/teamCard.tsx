@@ -1,5 +1,6 @@
 // Thẻ Đội (US-PARTY-19, FEATURES-VIRAL §3k): 3 bé chơi chung (chân dung theo nghề/giới, tên tự chọn hoặc 🙈) + số liệu ván bằng biểu tượng.
 // Mở từ sảnh (chưa có số liệu) và màn thắng ván chung. Không dữ liệu cá nhân, không nhập liệu. Vừa 667×375 không cuộn.
+import { portraitFrame } from '@/domain/character/look';
 import type { TeamCardData, TeamSeatStats } from '@/party/teamCard';
 import { useEffect, useState } from 'preact/hooks';
 import { useKeyboardNav } from './hooks';
@@ -35,7 +36,7 @@ export function TeamCardView({ data, stats, onClose }: { data: TeamCardData; sta
         <div class="tc-heroes">
           {data.heroes.map((h) => (
             <div class="tc-hero" key={h.seat} data-testid={`team-hero-${h.seat}`} style={{ borderColor: SEAT_CSS[h.seat % 3] }}>
-              <Icon atlas="icons_portraits" frame={`${h.cls}_${h.g === 'f' ? 'female' : 'male'}`} size={56} />
+              <Icon atlas="icons_portraits" frame={portraitFrame(h.cls, h.g, h.lk)} size={56} />
               <b class="tc-name">{h.n ?? '🙈'}</b>
               <span class="tc-cls" aria-label={`Cấp ${h.lv}`}>
                 {h.cls === 'alchemist' || h.cls === 'beastmaster' ? 'Lv' : (CLASS_GLYPH[h.cls] ?? '⭐')} {h.lv}

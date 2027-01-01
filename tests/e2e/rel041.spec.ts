@@ -52,14 +52,14 @@ for (const { w, h } of SIZES) {
     test.use({ viewport: { width: w, height: h } });
 
     for (const [cls, gender, tag] of [['guardian', 'male', 'guardian'], ['ranger', 'female', 'ranger'], ['mage', 'male', 'mage']] as const) {
-      test(`P2 balo búp bê giấy · ${tag}: 10 ô theo slot, không cuộn, ô ≥ 44, lọc ô trống, mặc/tháo`, async ({ page }) => {
+      test(`P2 balo búp bê giấy · ${tag}: 12 ô theo slot, không cuộn, ô ≥ 44, lọc ô trống, mặc/tháo`, async ({ page }) => {
         await newGameByKeyboard(page, 'Bo');
         await page.evaluate(() => (window as unknown as { __mcaSafeArea: (...n: number[]) => void }).__mcaSafeArea(0, 47, 21, 47));
         const id = await app<string>(page, `const c = await app.createCharacter({ name: 'Kem', classId: '${cls}', gender: '${gender}' }); return c.id;`);
         await app(page, `await app.openBase('${id}', 'bag');`);
         await app(page, "await app.cmd('dev.grant', { items: [{ templateId: 'forest_helmet', level: 1, rarity: 'rare' }, { templateId: 'forest_helmet', level: 1, rarity: 'common' }] });");
         await expect(page.getByTestId('bag-doll')).toBeVisible();
-        for (const s of ['helmet', 'armor', 'shield', 'pants', 'boots', 'necklace', 'gloves', 'weapon', 'ring', 'belt']) await expect(page.getByTestId(`doll-slot-${s}`)).toBeVisible();
+        for (const s of ['helmet', 'armor', 'cloak', 'shield', 'pants', 'boots', 'necklace', 'gloves', 'weapon', 'ring', 'ring2', 'belt']) await expect(page.getByTestId(`doll-slot-${s}`)).toBeVisible();
         await audit(page, '[data-testid=bag-body]');
         // Ô không chồng nhau, nằm trong khung búp bê.
         const boxes = await page.evaluate(() => {
@@ -69,7 +69,7 @@ for (const { w, h } of SIZES) {
             return { l: q.left - f.left, t: q.top - f.top, r: q.right - f.left, b: q.bottom - f.top, w: q.width, fw: f.width, fh: f.height };
           });
         });
-        expect(boxes).toHaveLength(10);
+        expect(boxes).toHaveLength(12);
         for (const b of boxes) {
           expect(b.w).toBeGreaterThanOrEqual(44);
           expect(b.l).toBeGreaterThanOrEqual(0);
@@ -88,10 +88,14 @@ for (const { w, h } of SIZES) {
         await page.getByTestId('bag-item').first().tap();
         await expect(page.getByTestId('detail-pane')).toBeVisible();
         await audit(page, '[data-testid=bag-body]');
+        // Tự mặc đã lấp sẵn vài ô nên «ô .has đầu tiên» hiện trước khi lệnh mặc kịp chạy: chờ bản lưu đổi rồi mới đếm.
+        const worn = () => app<string>(page, `return JSON.stringify(app.service.view('${id}').character.equipment);`);
+        const before = await worn();
         await page.getByTestId('equip').tap();
-        await expect(page.locator('.doll-slot.has').first()).toBeVisible();
-        const slotWorn = await page.locator('.doll-slot.has').count();
+        await expect.poll(worn).not.toBe(before);
+        const slotWorn = Object.values(JSON.parse(await worn()) as Record<string, unknown>).filter(Boolean).length;
         expect(slotWorn).toBeGreaterThanOrEqual(1);
+        await expect(page.locator('.doll-slot.has')).toHaveCount(slotWorn);
         await page.locator('.doll-slot.has').first().tap();
         await expect(page.getByRole('button', { name: 'Tháo ra' })).toBeVisible();
         await page.screenshot({ path: `${OUT}/after-balo-${tag}-${w}x${h}.png` });

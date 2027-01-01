@@ -3,7 +3,7 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { startRelayServer } from '../../tools/relay/relay-server.mjs';
-import { skipTutorials } from './helpers';
+import { skipTutorials, submitCreate } from './helpers';
 
 const RELAY_URL = process.env['VITE_RELAY_URL'] ?? '';
 const RELAY_PORT = Number(process.env['RELAY_PORT'] ?? 5577);
@@ -28,8 +28,7 @@ async function player(browser: Browser, name: string, cls?: 'assassin', cls2 = !
   await page.goto(cls2 ? '/?res=2&cls2' : '/?res=2');
   await expect(page.getByTestId('register-name')).toBeFocused({ timeout: 60_000 });
   await page.keyboard.type(name);
-  if (cls) await page.locator('.class-card', { hasText: 'Sát Thủ' }).click();
-  await page.getByTestId('start').click();
+  await submitCreate(page, 'click', cls ? 'assassin' : undefined);
   await page.waitForFunction(() => !!window.__mca?.maze(), null, { timeout: 180_000 });
   await page.waitForTimeout(2500);
   return { ctx, page, errs, files, name };

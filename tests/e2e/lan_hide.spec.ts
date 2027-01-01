@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 // LAN-HIDE-01 (K-104): màn Chơi cùng chỉ còn thẻ Internet; không còn thẻ LAN, ghi chú máy chủ, bước hướng dẫn Wi-Fi. Không cuộn dọc ở 667×375 / 932×430.
 const OUT = '/Users/harry/.claude/jobs/51cfd598/tmp/pw-will';
@@ -10,7 +10,7 @@ for (const v of [{ width: 667, height: 375 }, { width: 932, height: 430 }]) {
     await skipTutorials(page);
     await page.goto('/?res=1');
     await page.getByTestId('register-name').fill('Kem');
-    await page.keyboard.press('Enter');
+    await submitCreate(page);
     await waitForMaze(page);
     await page.goto('/?res=1&lobby&nolan');
     await expect(page.getByTestId('net-choose')).toBeVisible({ timeout: 30_000 });

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate, CLASS_BY_NAME } from './helpers';
 
 // K-251230-518 · H-40 L01/L02/L03/L05: chiêu phát đúng clip theo hệ + loại (không mượn tia sét vàng, đạn vàng, dây leo của Cung).
 // Ảnh: Docs/qa/t518/fx-<tag>-<ca>-<w>x<h>.png (T518_TAG=before|after). Đợi theo giờ mô phỏng.
@@ -11,9 +11,8 @@ const CLS = { guardian: 'Hộ vệ', mage: 'Pháp sư', ranger: 'Xxạ thủ'.re
 async function newGameAs(page: Page, cls: string) {
   await skipTutorials(page);
   await page.goto('/?res=1');
-  if (cls !== 'Hộ vệ') await page.locator('.class-card', { hasText: cls }).click();
   await page.getByTestId('register-name').fill('Bo');
-  await page.keyboard.press('Enter');
+  await submitCreate(page, 'enter', CLASS_BY_NAME[cls]);
   await waitForMaze(page);
   await page.waitForFunction('window.__mca.maze().world.time >= 1500', null, { timeout: 40_000 });
   await page.evaluate(`window.__mca.app.updateSettings({ cheats: true })`);

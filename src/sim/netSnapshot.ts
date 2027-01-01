@@ -637,6 +637,8 @@ function setPos(o: { pos: Vec; prev: Vec }, x: number, y: number) {
  */
 export class NetMirror {
   private baseE = new Map<number, Rec>();
+  /** Máu tối đa tự dựng của quái sinh giữa màn (không có trong nền). */
+  private spawnedMax = new Map<number, number>();
   private baseM = new Map<string, Record<string, unknown>>();
   private baseB: Record<string, unknown> = {};
   private cache = new WeakMap<NetFrame, { e: Record<string, Rec>; m: Record<string, Record<string, unknown>>; br: Record<string, unknown> }>();
@@ -760,6 +762,7 @@ export class NetMirror {
         if (!def || typeof c[0] !== 'string') continue;
         e = new Enemy(uid, c[0], def, num(c[2], w.level.level), { x: num(ra['x']), y: num(ra['y']) }, num(c[3]) === 1);
         e.applyParty(w.scale, w.creep); // như host: máu tối đa (thanh máu) và hồi chiêu theo số người
+        this.spawnedMax.set(uid, e.maxHp);
         w.enemies.push(e);
         have.set(uid, e);
       }
@@ -774,7 +777,9 @@ export class NetMirror {
       // K-251231-976: máu tối đa theo chủ phòng (`eh`, K-909) — số máy này tự dựng thiếu kit nên thanh máu lệch. Chủ phòng cũ không gửi: giữ số tự dựng.
       // Chủ phòng chưa gửi `hp` = quái còn nguyên từ lúc dựng màn → đầy máu theo số của chủ phòng, không phải số tự dựng.
       const mh = a.eh[uid];
-      if (mh !== undefined) e.maxHp = mh;
+      // K-260101-01 (B4): khung không có (chủ phòng mới là máy 0.9.6) → về số lúc dựng màn, đừng giữ số của chủ cũ.
+      const built = this.baseE.get(uid)?.['hp'] ?? this.spawnedMax.get(uid);
+      e.maxHp = mh ?? num(built, e.maxHp);
       e.hp = mh !== undefined && a.e[uidS]?.['hp'] === undefined ? mh : num(ra['hp'], e.hp);
       e.state = ENEMY_STATES[num(ra['s'])] ?? e.state;
       const f = num(ra['f']);
@@ -813,7 +818,17 @@ export class NetMirror {
     // Cơ chế
     for (const mech of w.mechs) {
       const r = ca.m[mech.id];
-      if (r) assign(mech.inst, r, MECH_SKIP);
+      if (!r) continue;
+      // K-260101-25: hàm của cơ chế (`goals`…) cầm đúng mảng lúc dựng màn → đổ nội dung vào mảng cũ, không thay mảng.
+      const inst = mech.inst as unknown as Record<string, unknown>;
+      const arrays = Object.entries(inst).filter((x): x is [string, unknown[]] => Array.isArray(x[1]));
+      assign(inst, r, MECH_SKIP);
+      for (const [key, held] of arrays) {
+        const now = inst[key];
+        if (now === held || !Array.isArray(now)) continue;
+        held.splice(0, held.length, ...now);
+        inst[key] = held;
+      }
     }
     // Đạn
     syncShots(w.projectiles, a.pr, bb.pr, k, (id, x, y, vx, vy, r, fx) => ({ id, ownerUid: -1, pos: { x, y }, prev: { x, y }, vel: { x: vx, y: vy }, radius: r, damage: 0, knockback: 0, rangeLeft: 0, ...(fx ? { fx: String(fx) } : {}) }) as Projectile);
@@ -911,6 +926,7 @@ function applyGrid(w: World, g: Map<number, number>) {
     const p = (w as unknown as { pillars: Set<number> }).pillars;
     for (const s of w.level.spawns) if (s.kind === 'pillar') (tiles[s.ty * w.grid.w + s.tx] === 1 ? p.add(s.ty * w.grid.w + s.tx) : p.delete(s.ty * w.grid.w + s.tx));
     w.vision.bakeStatic();
+    w.refreshFlow(true); // K-260101-25: cửa / cổng đổi mà bé đứng yên thì `netRefresh` không tự tính lại
   }
 }
 

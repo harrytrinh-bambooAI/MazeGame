@@ -1,6 +1,6 @@
 // K-251231-902 · S98-37..40 (PD-813, 815, 816, 818). 667×375 và 932×430. Ảnh: đặt PO_SHOTS=<thư mục>.
 import { expect, test, type Page } from '@playwright/test';
-import { newGameByKeyboard, skipTutorials, waitForMaze } from './helpers';
+import { newGameByKeyboard, skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 test.setTimeout(400_000);
 const SHOTS = process.env['PO_SHOTS'];
@@ -43,7 +43,7 @@ for (const vp of SIZES) {
     await page.goto('/?res=1&id');
     await expect(page.getByTestId('register-name')).toBeVisible({ timeout: 60_000 });
     await page.keyboard.type('Kem');
-    await page.keyboard.press('Enter');
+    await submitCreate(page);
     await page.getByTestId('id-continue').click();
     await waitForMaze(page);
     await page.reload();

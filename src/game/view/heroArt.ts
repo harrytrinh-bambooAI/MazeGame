@@ -1,0 +1,100 @@
+// HP-3: hình cặp "bé + nghề" trong một cảnh (TECH-100-PAIR-LOAD 3.3, 3.4). Chưa có cặp thì vẽ hình gốc đúng nghề,
+// tải ở nền, giải nén xong mới gắn; hình không bé nào dùng nữa thì trả. Chỉ hình, không đụng World.
+import type Phaser from 'phaser';
+import { baseAtlas, ensurePair, isPair, PAIR_PORTRAITS, pairReady } from '@/assets/pairs';
+import { guardianLike } from '@/domain/character/look';
+import { attachPair, createAnimations, dropHeroGroups, loadedPairs, queueHeroAtlases } from '../assets/AssetLoader';
+
+export class HeroArt {
+  /** Mỗi cảnh xin mỗi cặp một lần (`ensurePair` tự thử lại 2 lần, cách 3 s; hỏng thì để cảnh sau). */
+  private asked = new Set<string>();
+  private busy = new Set<string>();
+  private failed = new Set<string>();
+  private askedBase = new Set<string>();
+  /** Hình gốc đã được cặp thay, chờ trả. */
+  private spare = new Set<string>();
+  private names: readonly string[] = [];
+  private dead = false;
+
+  /** `undress`: đổi mọi hình đang vẽ các nhóm sắp trả sang hình khác. */
+  constructor(
+    private scene: Phaser.Scene,
+    private undress: (groups: readonly string[]) => void,
+  ) {}
+
+  private has(k: string) {
+    return this.scene.textures.exists(k) || this.scene.textures.exists(`${k}-0`);
+  }
+
+  /** Còn sprite nào (anh hùng, bóng ma, bóng phân thân…) đang vẽ nhóm này. */
+  private drawn(group: string) {
+    return this.scene.children.list.some((o) => (o as Phaser.GameObjects.Sprite).texture?.key.replace(/-\d+$/, '') === group);
+  }
+
+  /** Tên hình để vẽ ngay bây giờ cho bé muốn `want`; `mine` = hình của mình, lùi cuối. */
+  pick(want: string, mine: string): string {
+    // K-260101-168: hình mình cũng chưa tải được (nghề thêm sau, mất mạng) → Hộ Vệ cùng giới.
+    return [want, baseAtlas(want), mine, baseAtlas(mine), guardianLike(baseAtlas(mine))].find((k) => this.has(k)) ?? baseAtlas(mine);
+  }
+
+  /** Gọi mỗi khung. `names` = hình mong muốn của các bé đang có mặt. */
+  sync(names: readonly string[]) {
+    this.names = names;
+    // Bạn đã đổi nghề vào giữa ván: gắn thêm tờ chân dung cặp cho HUD.
+    if (pairReady(PAIR_PORTRAITS) && !this.asked.has(PAIR_PORTRAITS) && names.some(isPair)) {
+      this.asked.add(PAIR_PORTRAITS);
+      if (!this.has(PAIR_PORTRAITS)) void attachPair(this.scene, PAIR_PORTRAITS, () => !this.dead).catch((e) => console.warn('[hình cặp] không gắn được chân dung', e));
+    }
+    for (const n of names) {
+      if (!isPair(n) || this.has(n)) continue;
+      const ready = pairReady(n);
+      if (!ready && !this.asked.has(n)) {
+        this.asked.add(n);
+        void ensurePair(n);
+      }
+      if (ready && !this.busy.has(n) && !this.failed.has(n)) this.attach(n);
+      const base = baseAtlas(n);
+      if ((!ready || this.failed.has(n)) && !this.has(base) && !this.askedBase.has(base)) this.loadBase(base);
+    }
+    for (const b of this.spare) {
+      // Chưa nạp xong (đang trong hàng đợi của cảnh) thì chờ, để tới nơi còn trả được.
+      if (!this.has(b) || names.some((n) => n === b || (baseAtlas(n) === b && !this.has(n))) || this.drawn(b)) continue;
+      dropHeroGroups(this.scene, [b]);
+      this.spare.delete(b);
+      this.askedBase.delete(b);
+    }
+  }
+
+  private loadBase(base: string) {
+    this.askedBase.add(base);
+    queueHeroAtlases(this.scene, [base], null, true);
+    this.scene.load.once('complete', () => createAnimations(this.scene));
+    if (!this.scene.load.isLoading()) this.scene.load.start();
+  }
+
+  private attach(name: string) {
+    this.busy.add(name);
+    // Trước khi nạp thêm: trả cặp của bé đã rời, để số cặp trong bộ nhớ không vượt số chỗ trong phòng.
+    const gone = loadedPairs(this.scene).filter((g) => !this.names.includes(g));
+    if (gone.length) {
+      this.undress(gone);
+      dropHeroGroups(this.scene, gone.filter((g) => !this.drawn(g)));
+    }
+    attachPair(this.scene, name, () => !this.dead && this.names.includes(name)).then(
+      (ok) => {
+        this.busy.delete(name);
+        if (ok) this.spare.add(baseAtlas(name));
+      },
+      (e) => {
+        this.busy.delete(name);
+        this.failed.add(name);
+        console.warn(`[hình cặp] không gắn được ${name}, dùng hình nghề`, e);
+      },
+    );
+  }
+
+  /** Đổi cảnh: việc tải đang dở không được gắn vào cảnh đã đóng. */
+  dispose() {
+    this.dead = true;
+  }
+}
