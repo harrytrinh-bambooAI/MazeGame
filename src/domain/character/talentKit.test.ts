@@ -1,6 +1,6 @@
 // US-091-11 · AC-091-11-1, 11-3, 11-6, 11-7, FC-091-11-8 (TC-091-11-1, 3, 6, 7, 8). AC-11-2 (HUD 3 nút) và AC-11-4 (tung chiêu trong ván) kiểm ở e2e / sim, không ở domain.
 import { buildContent, RAW_CONTENT, type ClassId } from '@/content';
-import { kitLoadoutIds, kitPool, kitSkillsOf, kitSlotFlagDiff, kitSlotsAfter, kitVault, talentSkillsOf } from './classKit';
+import { kitOtherClassSkillIds, kitLoadoutIds, kitPool, kitSkillsOf, kitSlotFlagDiff, kitSlotsAfter, kitVault, talentSkillsOf } from './classKit';
 import { variantOfSkill } from './skillBooks';
 import { storyFlag } from '../story/story';
 import { talentFlag, talentRespecFlags } from './talents';
@@ -28,7 +28,7 @@ describe('chiêu lớn Trấn Phái vào 3 ô', () => {
       const slots = kitSlotsAfter(on, c, 40, f, 2, id)!;
       expect(slots[1]).toBe(id);
       expect(new Set(slots).size).toBe(3);
-      const { add, remove } = kitSlotFlagDiff(f, slots);
+      const { add, remove } = kitSlotFlagDiff(f, slots, kitOtherClassSkillIds(on, c));
       const f2: F = { ...f };
       for (const x of remove) delete f2[x];
       for (const x of add) f2[x] = true;
