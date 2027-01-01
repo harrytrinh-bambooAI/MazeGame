@@ -106,3 +106,10 @@
 @@ 5-22 {"w":"vinewhip","before":{"lv":9,"K":"wolf_call_intro","keys":["K"]},"after":{"lv":10,"K":"kit_beastmaster_sinhvat_10_vinewhip","keys":["K","L"]},"reopen":{"lv":10,"K":"kit_beastmaster_sinhvat_10_vinewhip","keys":["K","L"]}}
 @@ 2-12 {"bad":0,"log":[["bird",1,1,1],["bear",2,2,2],["tiger",3,3,3],["treant",4,4,4],["lifetree",4,4,4],["grove",5,5,5]],"forms":[["bear",1,1],["tiger",2,2],["treant",1,0],["lifetree",2,1],["grove",0,2]]}
 @@ 1-10 {"appSaveVersion":5,"chars":1,"msg":"File save từ phiên bản game mới hơn — hãy cập nhật game.","unchanged":true}
+@@ 9-6 {"label":"Bong, cập nhật game để chơi Người Gọi Thú","guest":{"locks":["char-cls4-lock-bfe305f7-5d10-4f72-a665-493bd4c57f7a Bong, cập nhật game để chơi Người Gọi Thú","member-cls4-lock-1 Khoá"],"buttons":["lobby-leave","lobby-kind","lobby-switch","lobby-team","lobby-guide","lobby-hidename","lobby-stripe","lobby-code","lobby-follow"]},"host":{"locks":["member-cls4-lock-1 Khoá"],"buttons":["lobby-leave","lobby-kind","lobby-switch","lobby-team","lobby-guide","lobby-hidename","lobby-stripe","lobby-code","lobby-modes","lobby-mode-story","lobby-mode-free","lobby-start"]}}
+@@ 9-6-start {"host":{"screen":"title","lobby":true,"text":"⬅ 📶 34 ms ✓ 🏠 Ở nhà ⇄ 🪪 ❓ 🙈 Mã phòng 🔑 9 2 0 9 🔑 ➜ 📱📱 Chu ⭐ ⏳ Bong 🔒 ⏳ 👢 ⬜ 📜 🌀 🚀 Bắt đầu"},"guest":{"screen":"title","lobby":true,"text":"🚪 📶 27 ms ✓ 🏠 Ở nhà ⇄ 🔒 🪪 ❓ 🙈 Mã phòng 🔑 9 2 0 9 🔑 ➜ 📱📱 Chu ⏳ Bong ⭐ 🔒 ⏳ ⬜ 🌀 ➜"}}
+@@ 7-6 {"cls":"guardian","items":2,"beast":0,"text":false}
+@@ 7-6 {"cls":"ranger","items":1,"beast":0,"text":false}
+@@ 7-6 {"cls":"mage","items":2,"beast":0,"text":false}
+@@ 7-6 {"cls":"assassin","items":1,"beast":0,"text":false}
+@@ 7-6 {"cls":"alchemist","items":1,"beast":0,"text":false}
