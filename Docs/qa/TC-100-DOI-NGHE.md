@@ -1,0 +1,214 @@
+# TC · 0.9.9 Chọn bé, đổi nghề, Tủ đồ (US-100, chỉ DN-1..DN-6, khoá bằng cờ)
+Phiên bản: v1.00 · 2027-01-01 · (QC) June (QT-4) · thẻ K-251231-983 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
+
+Nguồn (đọc 01/01/2027, `origin/docs/us-093` @ `eb7b7e88`): `US-100-DOI-NGHE.md` v1.02, `TECH-100-DOI-NGHE.md` v1.01 (bảng thẻ mục 8, AC ↔ thẻ mục 9), PD-760, 765..772, 785..787. Mã: `wk/jv099b` @ `9c28a914` (có DN-1..DN-5) và `origin/feat/change-hero-099` @ `e0005930` (DN-6, **chưa gộp vào `wk/jv099b`** lúc viết).
+
+56 TC · ưu tiên High 48 / Medium 8 / Low 0 · cách: VS 34, VM 13, ES 0, TB 9, MT 0 · có trỏ bài tự động: 41/56
+
+## 0. Quy ước
+
+- **Cách:** `VS` = vitest (hoặc lệnh) có sẵn · `VM` = vitest cần viết · `TB` = trình duyệt / e2e cần viết (chưa có e2e nào cho đổi nghề) · `MT` = máy thật. Cỡ: 667×375 và 932×430.
+- **Chạy trên** `origin/feat/change-hero-099` tới khi DN-6 gộp vào nhánh bản; gộp xong thì chạy trên nhánh bản.
+- **Cờ:** `HERO_PICK_LIVE = false` là hằng trong `App.ts`, chưa có nút nào gọi đổi nghề (nút ở DN-10). Ca `TB` cần cờ bật thì dựng bản thử tạm (đổi hằng, **không commit**) và gọi `window.__mca.app.changeHero(...)`.
+- **Phạm vi:** chỉ phần DN-1..DN-6. AC chia với DN-7..13 thì TC chỉ kiểm phần lõi / app, phần giao diện ghi «chờ DN-x» và không tính là đã kiểm.
+- **Dữ liệu D1:** Hộ vệ nam cấp 40, 12 345 vàng, đủ ô, 2 nhiệm vụ dở, 3 ô chiêu, TL 10/20/30 (8 điểm đã tiêu), 1 Lối khác mặc định, ⭐.
+- **Mốc `v0.9.8`:** lúc viết (01/01/2027) chưa có thẻ `v0.9.8`; chừng nào chưa gắn thẻ thì mọi chỗ ghi `v0.9.8` trong tệp này (app cũ, so golden, so ảnh) dùng `origin/rc/0.9.8` @ `6b46091e`.
+- **Trạng thái chạy:** Pass / Fail / Blocked / UT / TBD.
+
+## 1. DN-1 · bản lưu 6, Tủ đồ (`outfits`)
+
+| TC | AC | Dữ liệu | Bước | Kết quả mong đợi | Cách | Ưu |
+|---|---|---|---|---|---|---|
+| TC-100-1-1 | AC-100-2-1 | bản lưu 4 và 5 mẫu, chưa có `outfits` | VS: `outfits.test.ts` «bản %i mở ra mọi trường giống hệt (mở máy và nhập tệp)» | Bản 4→6, 5→6: 100 % trường giống hệt ở 2 đường (mở máy, nhập tệp); 0 trường mất; không hỏi bé, không tạo lại | VS | High |
+| TC-100-1-2 | AC-100-2-1 | **D1 thật** dựng bằng app `v0.9.8`: Hộ vệ nam cấp 40, 12 345 vàng, đủ ô, 2 nhiệm vụ dở, 3 ô chiêu, TL 10/20/30 (8 điểm đã tiêu), Lối khác mặc định, ⭐ | Xuất ở `v0.9.8`, nhập vào bản đang thử, so JSON trừ `updatedAt`, `saveVersion` | 0 khác biệt: tên, nghề, giới, cấp, EXP, vàng 12 345, món, ô, kho, nhiệm vụ, ô chiêu, điểm 8, Lối, ⭐, pet, sưu tập, vùng | VM | High |
+| TC-100-1-3 | AC-100-8-6 | (a) dữ liệu bản 6 trên máy chạy `v0.9.8`, 2 bé trên máy | TB: worktree `v0.9.8`, đặt dữ liệu bản 6, mở app, chơi, đọc lại lưu trữ | Không nhập, không ghi đè, không bỏ `outfits`; hiện 🔄; cả 2 bé bị giữ; byte dữ liệu không đổi | TB | High |
+| TC-100-1-4 | AC-100-8-6 | (b) tệp sao lưu / bản máy chủ là bản 6, máy `v0.9.8` đang có bé bản 5 | VS: `beastmaster.test.ts` «bản mới hơn app: báo cập nhật, không nhập nửa chừng»; VM: ca tải từ máy chủ cục bộ | Chỉ bản đó bị từ chối; bé khác chơi bình thường; dữ liệu đang có không đổi | VM | High |
+| TC-100-1-5 | AC-100-8-7 | máy chủ tài khoản cục bộ giữ bản `saveVersion 6`; máy bản cũ gửi bản 5 giờ mới hơn | VS: `tools/relay/accounts.test.ts` «PUT bản mới hơn thắng; bản cũ hơn không ghi đè và trả bản hiện có»; VM thêm ca **bản 5 đè bản 6** (TECH-100 mục 9) | Trả `saved: false`; bản 6 trên máy chủ còn nguyên, đủ `outfits` | VM | High |
+| TC-100-1-6 | AC-100-8-8 | nhân vật đã đổi 2 nghề (có `outfits`, `look:`, điểm 2 nghề) | VS: `outfits.test.ts` «giữ nguyên qua tệp sao lưu và tệp nhân vật (AC-100-8-8)» | Sau xuất + nhập: `outfits`, `look:`, điểm từng nghề trùng 100 % | VS | High |
+| TC-100-1-7 | AC-100-8-9 | 200 món, 6 bộ Tủ đồ, 6 nghề có điểm, mọi cờ Trấn Phái | VS: `outfits.test.ts` «nhân vật nặng nhất (200 món, 6 bộ Tủ đồ, mọi cờ Trấn Phái) ≤ 358 KB, 70 % trần máy chủ 512 KB (AC-100-8-9)» | Cỡ bản lưu ≤ 358 KB | VS | High |
+| TC-100-1-8 | AC-100-2-1 | `outfits` có mã món hỏng; `outfits` không phải đối tượng | VS: `outfits.test.ts` «mã món hỏng chỉ bỏ món đó; không báo hỏng, không khôi phục bản sao», «outfits không phải đối tượng thì bỏ cả trường, bản lưu vẫn đọc được» | Bản lưu vẫn đọc; chỉ bỏ phần hỏng; không khôi phục bản sao cũ | VS | Medium |
+
+## 2. DN-2 · bé (`look:`) và tạo mới kèm bé
+
+| TC | AC | Dữ liệu | Bước | Kết quả mong đợi | Cách | Ưu |
+|---|---|---|---|---|---|---|
+| TC-100-2-1 | AC-100-1-2 | 3 bé × 2 giới × nghề đang mở (tới 6) | VS: `look.test.ts` «tạo mới kèm bé: mọi bé × nghề tạo được, ghi đúng một cờ look: (AC 1-2)» | 36 / 36 cặp tạo được (6 ngoại hình × 6 nghề); đúng 1 cờ `look:`; không đòi cấp, không trừ tiền (UI chọn bé: chờ DN-9) | VS | High |
+| TC-100-2-2 | AC-100-1-6 | nhân vật mới cấp 1, mỗi nghề | VS: `heroLook.test.ts` «tạo kèm bé: đồ khởi đầu theo nghề, 3 bình máu một lần, cờ look: còn sau khi mở (AC 1-6)» | Đồ khởi đầu đúng nghề; 3 bình máu đúng 1 lần (mở lại vẫn 3); `look:` còn | VS | High |
+| TC-100-2-3 | AC-100-2-2 | nhân vật cũ Hộ vệ / Xạ thủ / Pháp sư × nam / nữ, không `look:` | VS: `look.test.ts` «nhân vật thiếu look: trả đúng tên hình cũ; bé suy theo nghề (AC 2-2)», «quét nghề × giới × bé: 6 cặp gốc giữ tên cũ, cặp khác thêm đuôi bé» | Hộ vệ→Sữa, Xạ thủ→Bơ, Pháp sư→Kem, giữ giới; tên hình trả về đúng như bản trước (6 / 6) | VS | High |
+| TC-100-2-4 | AC-100-2-2 | như trên, cờ tắt, mở ở bản đang thử và `v0.9.8` | TB: ảnh đứng yên 3 nghề × 2 giới ở hai bản, đóng băng khung | 0 điểm ảnh khác ở vùng hình bé (6 / 6). Phần hình bé mang nghề mới chờ DN-7, DN-8 | TB | Medium |
+| TC-100-2-5 | AC-100-2-1 | nhân vật cũ chỉ mở xem | VS: `heroLook.test.ts` «nhân vật cũ: chỉ mở xem thì không ghi lại bản lưu» | `updatedAt` và dữ liệu không đổi | VS | Medium |
+
+## 3. DN-3 · lệnh `character.change`: đổi nghề, bé, Tủ đồ, đồ khởi đầu
+
+| TC | AC | Dữ liệu | Bước | Kết quả mong đợi | Cách | Ưu |
+|---|---|---|---|---|---|---|
+| TC-100-3-1 | AC-100-4-1, AC-100-5-1, AC-100-5-3 | D1 (như TC-100-1-2) → Xạ thủ → Hộ vệ, không làm gì ở giữa | VS: `heroChange.test.ts` «Hộ vệ → Xạ thủ → Hộ vệ: bộ cũ đủ từng ô, số món chỉ thêm đồ khởi đầu, chỗ khác y nguyên» | Bộ Hộ vệ đủ từng ô đúng id; khác D1 chỉ ở `updatedAt`, `look:`, `outfits`, `starter_kit:<nghề>`, đồ khởi đầu, `hp`/`mana`; số món chỉ tăng đúng số đồ khởi đầu | VS | High |
+| TC-100-3-2 | AC-100-5-2 | D1, kiếm + khiên + nhẫn; đổi Xạ thủ | VM: đếm món trước / sau, so chỉ số và cường hoá từng món | Kiếm, khiên về balo; nhẫn vẫn mặc; số món trước = sau (chưa tính đồ khởi đầu); 0 chỉ số / cường hoá đổi; 0 món bán | VM | High |
+| TC-100-3-3 | AC-100-5-3 | Xạ thủ thay 1 nhẫn, đổi về Hộ vệ, rồi lại Xạ thủ | VS: `heroChange.test.ts` «Hộ vệ → Xạ thủ → Hộ vệ: bộ cũ đủ từng ô, số món chỉ thêm đồ khởi đầu, chỗ khác y nguyên»; VM thêm ca thay nhẫn | Về Hộ vệ: nhẫn cũ của Hộ vệ; về Xạ thủ: đúng nhẫn mới của Xạ thủ | VM | High |
+| TC-100-3-4 | AC-100-5-4 | nghề chơi lần đầu; đổi qua lại 10 lần quanh 6 nghề | VS: `heroChange.test.ts` «đổi qua lại 10 lần quanh 6 nghề: mỗi nghề đúng một bộ khởi đầu, không ô vũ khí trống, nhớ đúng bộ» | Mỗi nghề đúng 1 bộ khởi đầu (vũ khí, khiên nếu `STARTER_KIT` có), mặc sẵn, 0 thêm bình; 0 ô vũ khí trống | VS | High |
+| TC-100-3-5 | AC-100-5-7 | Tủ đồ trỏ món đã bán / không mặc được / nhẫn đã rời | VS: `heroChange.test.ts` «Tủ đồ trỏ món không còn / không mặc được: bỏ qua ô đó, vẫn đổi được» | Ô còn món mặc được thì mặc, ô kia trống; không lỗi, không chặn | VS | High |
+| TC-100-3-6 | AC-100-3-4 | cấp 1 và 40, 0 vàng, đổi 20 lần liên tiếp | VM: gọi `character.change` 20 lần quay vòng 6 nghề | 20 / 20 thành công; vàng, EXP 0 giảm; số món không giảm; không trường đồng hồ chờ / số lần còn lại (câu «còn N lần»: UI chờ DN-10) | VM | High |
+| TC-100-3-7 | AC-100-3-5 | máu 500, mana 300; nghề mới trần thấp hơn / cao hơn; máu 0 | VS: `heroChange.test.ts` «máu, mana bị kẹp theo trần mới, không về 0» | `hp = max(1, min(đang có, trần mới))`, `mana = min(đang có, trần mới)`; không vượt trần, không về 0 máu; không tự hồi thêm | VS | High |
+| TC-100-3-8 | AC-100-3-6 | đổi bé Bơ → Kem, đổi giới | VS: `heroChange.test.ts` «chỉ đổi bé / giới: không đổi dữ liệu nào khác» | Chỉ `look:` và `gender` đổi; tên, nghề, đồ, vàng y nguyên; miễn phí. Xem trước / nút «Đổi» chờ DN-10 | VS | High |
+| TC-100-3-9 | AC-100-2-3 | Hộ vệ / Xạ thủ / Pháp sư cũ không `look:`, đổi 5 lần, đóng mở | VM: đổi 5 lần, xuất, nhập, đọc `look:` | Ghi `look:` theo nghề **cũ** trước khi đổi (Sữa / Bơ / Kem); sau 5 lần + mở lại bé không đổi; đúng 1 cờ `look:` | VM | High |
+| TC-100-3-10 | AC-100-2-4 | Sát Thủ / Dược Sĩ / Gọi Thú (qua cờ) chưa `look:`; tên «Bơ», «Sữa», «Na» | VS: `heroChange.test.ts` «nghề mới chưa có bé: LOOK_REQUIRED, chọn bé thì đổi được»; VM: chỉ mở xem thì không ghi `look:` | Không chọn bé → `LOOK_REQUIRED`, 0 thay đổi; chọn bé → đổi được, ghi `look:` đúng bé; chỉ mở không ghi. Màn xem trước, chọn sẵn theo tên: chờ DN-10 | VS | High |
+| TC-100-3-11 | AC-100-4-7 | D1 đã nhận đồ thưởng nhiệm vụ và quà mốc bộ nghề; đổi qua 6 nghề rồi về | VS: `perClassRules.test.ts` «AC-100-4-6 / 4-7 · đồ thưởng theo nghề đang chơi lúc nhận; đã nhận thì đổi nghề không phát lại»; VM đếm món qua đủ 6 nghề | Mọi món đã nhận còn (mặc / Tủ đồ / balo); dấu đã nhận còn; 0 phát lại; quà đạt chưa nhận vẫn nhận được, theo nghề lúc nhận | VM | High |
+| TC-100-3-12 | AC-100-7-1 | mê cung, phòng trùm, màn đua; cờ tắt; nghề khoá; dữ liệu lạ | VS: `heroChange.test.ts` «từ chối, không ghi gì: %s» | 9 / 9 ca: `LOCKED` / `RUN_ACTIVE` / `CLASS_LOCKED` / `BAD_REQUEST`; bản lưu byte-giống trước | VS | High |
+| TC-100-3-13 | AC-100-7-5 | đang có đổi đồ dở (món bị giữ) | VS: `heroChange.test.ts` «đang giữ món cho giao dịch: chặn; xong giao dịch thì đổi được, không món nào nhân đôi» | Trả `HELD`, 0 ghi; xong / huỷ giao dịch thì đổi được; số món không đổi, 0 nhân đôi | VS | High |
+| TC-100-3-14 | AC-100-3-3 | gửi lại đúng lựa chọn hiện tại (bấm 2 lần) | VS: `heroChange.test.ts` «không khác gì hiện tại: ok, không ghi (bấm hai lần không đổi hai lần)» | `changed: false`, 0 ghi, 0 đồ khởi đầu thêm | VS | High |
+
+## 4. DN-4 · món thuộc bộ nghề khác (`boundIds`)
+
+| TC | AC | Dữ liệu | Bước | Kết quả mong đợi | Cách | Ưu |
+|---|---|---|---|---|---|---|
+| TC-100-4-1 | AC-100-5-5 | nhẫn thuộc bộ Hộ vệ, đang là Xạ thủ | VS: `outfitBound.test.ts` «bán lẻ, bán nhiều món: từ chối OUTFIT, không đổi gì» | Bán lẻ và bán nhiều: `OUTFIT`, vàng và số món không đổi | VS | High |
+| TC-100-4-2 | AC-100-5-5 | như trên, tự bán bật | VS: `outfitBound.test.ts` «tự bán và áp dụng tự bán: giữ lại, lý do outfit» | Giữ lại, lý do `outfit`; «bán nhanh tất cả» bỏ qua món đó | VS | High |
+| TC-100-4-3 | AC-100-5-5 | như trên, đổi đồ với bạn | VS: `outfitBound.test.ts` «đổi đồ: trade.prepare từ chối OUTFIT», «mượn mặc rồi tháo ra vẫn không bán được (bộ kia còn nhớ)» | `trade.prepare` từ chối `OUTFIT`; mặc rồi tháo vẫn không bán được | VS | High |
+| TC-100-4-4 | AC-100-5-5 | mọi đường làm mất món (bán, đổi, chế / phân giải) | VS: `outfitBound.test.ts` «chỉ có bán (selling.ts) và đổi (tradeCommands.ts) đưa món ra khỏi balo», «không nơi nào ngoài equipment.ts tự dựng danh sách "đang mặc" để chọn món bán» | Chỉ 2 đường và cả 2 đều chặn; 0 đường chế / phân giải tiêu món | VS | High |
+| TC-100-4-5 | AC-100-5-6 | balo có 1 món bộ Hộ vệ khi đang Xạ thủ | VS: `outfitBound.test.ts` (mã lý do `OUTFIT` / `outfit`); TB: chạm bán trong balo, đọc thông báo | Lệnh trả lý do `outfit`; màn không bán được, không lỗi. Dấu icon nghề góc món: chờ DN-10 | TB | Medium |
+| TC-100-4-6 | AC-100-5-5, AC-100-5-2 | nhân vật chưa có `outfits` (mọi bé hiện nay) | VS: `outfitBound.test.ts` «chưa có outfits: bán, đổi, tự bán y như cũ» | Bán, đổi, tự bán y như `v0.9.8` | VS | High |
+| TC-100-4-7 | AC-100-5-8 | D1 → Xạ thủ, balo có đồ tốt hơn đồ đang mặc; bấm «Mặc đồ tốt nhất» rồi đổi về | VM: sau đổi đọc ô; chạy auto-equip; đổi về Hộ vệ | Lúc đổi 0 món tự mặc; bấm thì theo Xạ thủ; bộ Hộ vệ đã nhớ còn đủ từng ô | VM | High |
+
+## 5. DN-5 · ô chiêu và luật theo nghề
+
+| TC | AC | Dữ liệu | Bước | Kết quả mong đợi | Cách | Ưu |
+|---|---|---|---|---|---|---|
+| TC-100-5-1 | AC-100-4-2 | Hộ vệ chọn 3 ô, sang Xạ thủ chọn 1 rồi đủ 3 | VS: `perClassRules.test.ts` «Hộ vệ chọn 3 ô, sang Xạ thủ chọn 1 ô rồi đủ 3: đổi qua lại cả hai bộ còn đúng», «mã chiêu của các nghề không trùng nhau (cờ ô phân biệt nghề bằng mã chiêu)» | 3 ô Hộ vệ + 3 ô Xạ thủ còn đúng sau khi đổi qua lại; 0 mã chiêu trùng giữa nghề | VS | High |
+| TC-100-5-2 | AC-100-4-3 | cấp 40, 6 nghề lần đầu | VS: `perClassRules.test.ts` «AC-100-4-3 · %s chơi lần đầu: 3 ô theo mặc định của nghề dù đã có ô của nghề khác» | Kho mở theo cấp hiện tại, sách bậc 1, 3 ô mặc định (6 / 6 nghề) | VS | High |
+| TC-100-5-3 | AC-100-4-4 | cấp 40 đổi sang nghề mới | VS: `perClassRules.test.ts` «AC-100-4-4 · cấp cao sang nghề mới: 0 điểm, Thử Luyện và nút của nghề cũ không tính»; VM: nhận đủ 4 Thử Luyện của nghề mới | 0 điểm, chỉ Lối T0; nhận được 4 TL (10/20/30/40), không đường tắt; điểm +2/+3/+3/+4 | VM | High |
+| TC-100-5-4 | AC-100-4-5 | điểm đã tiêu ở A, tẩy ở B (Làng) | VS: `perClassRules.test.ts` «AC-100-4-5 · tẩy điểm ở nghề B: điểm và ô chiêu Trấn Phái của nghề A không đổi» | Điểm và ô Trấn Phái của A không đổi | VS | High |
+| TC-100-5-5 | AC-100-4-6 | nhiệm vụ đang 3/5, đổi nghề, làm nốt | VS: `perClassRules.test.ts` «AC-100-4-6 / 4-7 · đồ thưởng theo nghề đang chơi lúc nhận; đã nhận thì đổi nghề không phát lại»; VM: 3/5 → đổi → 5/5 | Vẫn 3/5 sau đổi; nghề mới làm tiếp, nhận thưởng 1 lần; đồ theo nghề lúc nhận | VM | High |
+
+## 6. DN-6 · `App.changeHero`, `changeLock`, cờ `HERO_PICK_LIVE`, hồ sơ phòng, máy chủ
+
+| TC | AC | Dữ liệu | Bước | Kết quả mong đợi | Cách | Ưu |
+|---|---|---|---|---|---|---|
+| TC-100-6-1 | AC-100-1-7 | cờ `HERO_PICK_LIVE = false` (mặc định) | VS: `tests/unit/changeHero.test.ts` «cờ tắt (mặc định): không gửi lệnh, không đụng phòng, bản lưu y nguyên, không dựng lại cảnh» | `changeHero` trả `false`; 0 lệnh, 0 tin phòng, bản lưu y nguyên | VS | High |
+| TC-100-6-2 | AC-100-1-7 | bản đang thử, cờ tắt, 667×375 và 932×430 | TB: màn đăng ký và Làng, so ảnh với `v0.9.8`; tìm testid / chữ «Đổi», «Phòng Thử», «Bơ Sữa Kem» chọn bé | Không bước chọn bé, không Bệ Đổi Nghề, không Phòng Thử; lệch ảnh ≤ 1 % | TB | High |
+| TC-100-6-3 | AC-100-7-1 | cờ bật, gọi `window.__mca.app.changeHero` trong mê cung / trùm / đua (bản dựng thử) | TB: mở Dừng, balo, bảng chiêu; gọi lệnh thẳng | 0 nút đổi nghề / đổi bé; lệnh trả `false` hoặc từ chối; bản lưu y nguyên | TB | High |
+| TC-100-6-4 | AC-100-7-2 | trong tổ / làng chung; chờ ⏳; phòng đã vào ván; đếm 3-2-1 | VS: `tests/unit/changeHero.test.ts` «%s → %s», «đang trong tổ / làng chung: gọi thẳng đường app vẫn bị chặn, không gửi lệnh», «đang chờ ⏳ và phòng đang đếm 3-2-1: bị chặn» | `changeLock = friends` ở mọi ca; 0 lệnh gửi; toast 🔒. Nút 🔒 kèm icon bạn: chờ DN-10 | VS | High |
+| TC-100-6-5 | AC-100-7-2 | 2 máy, relay `ws://localhost`, bản dựng thử cờ bật | TB: B đứng trong làng chung; đếm 3-2-1; ván xong về sảnh chưa bắt đầu | Trong làng chung / đếm: bị chặn; về sảnh chưa bắt đầu hoặc rời tổ: đổi được | TB | High |
+| TC-100-6-6 | AC-100-7-3 | sảnh chưa bắt đầu, 2 máy | VS: `tests/unit/changeHero.test.ts` «giữ phòng: tin hello ĐẦU TIÊN có nghề mới kèm tóm tắt của cùng nghề mới, giữ tên; dựng lại Làng; store cập nhật»; `lobbyHero.test.ts` «cờ bật: tin đầu tiên có nghề mới đã kèm tóm tắt của nghề mới» | Tin `hello` đầu tiên: `cls` mới + tóm tắt **cùng** nghề; giữ tên; 0 tin nửa cũ nửa mới | VS | High |
+| TC-100-6-7 | AC-100-7-3 | 2 máy, chủ bấm bắt đầu trong ≤ 200 ms sau khi khách đổi | TB 2 trang; đổi rồi bấm Bắt đầu ngay, lặp 10 lần | Icon nghề máy kia đổi ≤ 2 s; 10 / 10 ván dùng nghề đã lưu và chỉ số cùng nghề. Icon sảnh theo bé chờ DN-8 | TB | High |
+| TC-100-6-8 | AC-100-7-4 | còn mê cung một mình dở; còn đổi đồ dở | VS: `tests/unit/changeHero.test.ts` «còn mê cung dở và đổi đồ dở: bị chặn», «%s → %s» | `changeLock = maze` / `trade`; 0 lệnh; lượt dở còn. Đi xong lượt thì `null`. Nút ▶ «Đi tiếp» và 🔒: chờ DN-10 | VS | High |
+| TC-100-6-9 | AC-100-3-3 | cờ bật, một mình ở Làng, bấm 2 lần liền | VS: `tests/unit/changeHero.test.ts` «đổi xong đẩy đúng một lần (bấm hai lần liền cũng một); máy khác đăng nhập ID thấy đúng nghề, bé, bộ đồ cũ (AC 8-5)», «lỗi của lệnh (không ở Làng, nghề mới chưa chọn bé, ghi hỏng): nghề cũ còn nguyên, không đẩy, không dựng lại» | Đổi 1 lần, đẩy máy chủ 1 lần, ghi xong, Làng dựng lại; ghi hỏng thì nghề cũ còn nguyên | VS | High |
+| TC-100-6-10 | AC-100-3-3 | bản dựng thử cờ bật, 667×375 | TB: đo từ lúc gọi `changeHero` tới khi Làng dựng lại và HUD đổi | ≤ 2 s (máy rảnh); 0 hộp hỏi thứ hai; hình Làng, HUD theo nghề mới (bé theo nghề mới chờ DN-8) | TB | Medium |
+| TC-100-6-11 | AC-100-8-4 | máy A, B cùng ID; B đăng nhập sau; A đổi nghề | VS: `tests/unit/changeHero.test.ts` «máy khác đã đăng nhập cùng ID (AC 8-4): đổi rồi đẩy nhận 409, máy chủ không bị ghi» | 409 `session_replaced`, máy chủ 0 ghi; A báo như hiện nay; B giữ nghề và đồ | VS | High |
+| TC-100-6-12 | AC-100-8-4, AC-100-8-5 | rớt mạng: A đổi khi mất mạng, nối lại; và đổi rồi tắt trang ngay | TB: relay / máy chủ tài khoản cục bộ; cắt mạng, đổi, nối lại; mở máy B bằng ID | Đổi vẫn lưu trên máy; nối lại đẩy 1 lần; B thấy đúng bé, nghề, Tủ đồ, điểm từng nghề; không mất món | TB | High |
+| TC-100-6-13 | AC-100-8-5 | đổi nghề, đóng game, máy khác tải bằng ID | VS: `tests/unit/changeHero.test.ts` «đổi xong đẩy đúng một lần (bấm hai lần liền cũng một); máy khác đăng nhập ID thấy đúng nghề, bé, bộ đồ cũ (AC 8-5)» | Bé, nghề, Tủ đồ, điểm từng nghề như máy đầu | VS | High |
+| TC-100-6-14 | AC-100-7-1 | App đặt cờ nghề của lệnh | VS: `tests/unit/changeHero.test.ts` «App đặt cờ nghề của lệnh theo cls2/3/4 (tắt hết → 3 nghề mới bị khoá)» | Tắt cả 3 cờ: 3 nghề mới `CLASS_LOCKED`; bật cờ nào mở nghề đó (danh sách ở UI: chờ DN-13) | VS | Medium |
+
+## 7. Ca biên chéo
+
+| TC | AC | Dữ liệu | Bước | Kết quả mong đợi | Cách | Ưu |
+|---|---|---|---|---|---|---|
+| TC-100-X-1 | AC-100-2-1, AC-100-8-6 | chuỗi bản lưu 4 → 5 → 6: dữ liệu tạo ở app cũ, mở lần lượt | VM: nâng 4→5 (`v0.9.8`) rồi mở bản đang thử; so trường với bản gốc | Không bước nào mất trường; mở lại 2 lần ổn định; 0 lỗi | VM | Medium |
+| TC-100-X-2 | AC-100-4-1, AC-100-2-1 | n=1: một mình, không đổi nghề (cờ tắt) | `npx vitest run src/sim/golden src/sim/engines/bitparity.test.ts`; `git diff --stat v0.9.8 -- src/sim/golden` | Golden 100 %; diff ≤ 1 dòng `scenarios.ts`; hành vi n=1 không đổi | VS | High |
+| TC-100-X-3 | AC-100-3-6, AC-100-8-5 | đổi bé + giới + nghề trong 1 lệnh, rồi tải lại trang | VM + TB: 1 lần `changeHero` cả 3 trường, tải lại | 3 thay đổi cùng lưu hoặc cùng không; 1 ChangeSet | VM | Medium |
+
+## 8. Chia lô chạy
+
+| Lô | Số TC | Cần | TC |
+|---|---|---|---|
+| L1 · vitest có sẵn | 34 | worktree mã; từng tệp, `--maxWorkers=2` | TC-100-1-1, TC-100-1-6, TC-100-1-7, TC-100-1-8, TC-100-2-1, TC-100-2-2, TC-100-2-3, TC-100-2-5, TC-100-3-1, TC-100-3-4, TC-100-3-5, TC-100-3-7, TC-100-3-8, TC-100-3-10, TC-100-3-12, TC-100-3-13, TC-100-3-14, TC-100-4-1, TC-100-4-2, TC-100-4-3, TC-100-4-4, TC-100-4-6, TC-100-5-1, TC-100-5-2, TC-100-5-4, TC-100-6-1, TC-100-6-4, TC-100-6-6, TC-100-6-8, TC-100-6-9, TC-100-6-11, TC-100-6-13, TC-100-6-14, TC-100-X-2 |
+| L2 · vitest cần viết | 13 | như L1 | TC-100-1-2, TC-100-1-4, TC-100-1-5, TC-100-3-2, TC-100-3-3, TC-100-3-6, TC-100-3-9, TC-100-3-11, TC-100-4-7, TC-100-5-3, TC-100-5-5, TC-100-X-1, TC-100-X-3 |
+| L3 · trình duyệt | 9 | **máy rảnh** cho 2 máy / đo 2 s; bản dựng thử bật `HERO_PICK_LIVE` (không commit); cần `v0.9.8`; relay chỉ `ws://localhost` | TC-100-1-3, TC-100-2-4, TC-100-4-5, TC-100-6-2, TC-100-6-3, TC-100-6-5, TC-100-6-7, TC-100-6-10, TC-100-6-12 |
+
+Lệnh gốc L1:
+
+```sh
+npx vitest run src/services/local/heroChange.test.ts src/services/local/heroLook.test.ts src/services/local/outfits.test.ts src/services/local/outfitBound.test.ts src/services/local/perClassRules.test.ts src/domain/character/look.test.ts tests/unit/changeHero.test.ts src/ui/lobbyHero.test.ts tools/relay/accounts.test.ts --pool=forks --maxWorkers=2 --testTimeout=400000
+```
+
+## 9. Đối chiếu AC trong phạm vi ↔ TC (AC chưa phủ: 0)
+
+| AC | TC |
+|---|---|
+| AC-100-1-2 | TC-100-2-1 |
+| AC-100-1-6 | TC-100-2-2 |
+| AC-100-1-7 | TC-100-6-1, TC-100-6-2 |
+| AC-100-2-1 | TC-100-1-1, TC-100-1-2, TC-100-1-8, TC-100-2-5, TC-100-X-1, TC-100-X-2 |
+| AC-100-2-2 | TC-100-2-3, TC-100-2-4 |
+| AC-100-2-3 | TC-100-3-9 |
+| AC-100-2-4 | TC-100-3-10 |
+| AC-100-3-3 | TC-100-3-14, TC-100-6-9, TC-100-6-10 |
+| AC-100-3-4 | TC-100-3-6 |
+| AC-100-3-5 | TC-100-3-7 |
+| AC-100-3-6 | TC-100-3-8, TC-100-X-3 |
+| AC-100-4-1 | TC-100-3-1, TC-100-X-2 |
+| AC-100-4-2 | TC-100-5-1 |
+| AC-100-4-3 | TC-100-5-2 |
+| AC-100-4-4 | TC-100-5-3 |
+| AC-100-4-5 | TC-100-5-4 |
+| AC-100-4-6 | TC-100-5-5 |
+| AC-100-4-7 | TC-100-3-11 |
+| AC-100-5-1 | TC-100-3-1 |
+| AC-100-5-2 | TC-100-3-2, TC-100-4-6 |
+| AC-100-5-3 | TC-100-3-1, TC-100-3-3 |
+| AC-100-5-4 | TC-100-3-4 |
+| AC-100-5-5 | TC-100-4-1, TC-100-4-2, TC-100-4-3, TC-100-4-4, TC-100-4-6 |
+| AC-100-5-6 | TC-100-4-5 |
+| AC-100-5-7 | TC-100-3-5 |
+| AC-100-5-8 | TC-100-4-7 |
+| AC-100-7-1 | TC-100-3-12, TC-100-6-3, TC-100-6-14 |
+| AC-100-7-2 | TC-100-6-4, TC-100-6-5 |
+| AC-100-7-3 | TC-100-6-6, TC-100-6-7 |
+| AC-100-7-4 | TC-100-6-8 |
+| AC-100-7-5 | TC-100-3-13 |
+| AC-100-8-4 | TC-100-6-11, TC-100-6-12 |
+| AC-100-8-5 | TC-100-6-12, TC-100-6-13, TC-100-X-3 |
+| AC-100-8-6 | TC-100-1-3, TC-100-1-4, TC-100-X-1 |
+| AC-100-8-7 | TC-100-1-5 |
+| AC-100-8-8 | TC-100-1-6 |
+| AC-100-8-9 | TC-100-1-7 |
+
+## 10. Chờ 1.0.0 (DN-7..DN-13), không viết TC ở bản này
+
+| AC | Thẻ | Nội dung chờ |
+|---|---|---|
+| AC-100-1-1, 1-3, 1-4 | DN-9 | màn tạo 2 bước, chọn sẵn, tên điền sẵn theo bé |
+| AC-100-1-5 | DN-9, DN-7, DN-8 | hình thân theo nghề, đầu theo bé ở mọi màn |
+| AC-100-3-1, 3-2 | DN-10 | Bệ Đổi Nghề, xem trước |
+| AC-100-6-1..6-7 | DN-11, DN-12 | Phòng Thử Chiêu |
+| AC-100-8-1, 8-2, 8-3 | DN-8 | sảnh, `lk`, bản cũ thấy hình |
+| AC-100-9-1, 9-2 | DN-13 | 6 nghề theo ba cờ |
+| AC-100-9-3, 9-4 | DN-7, DN-8, DN-13 | 36 cặp hình, chân dung |
+| AC-100-10-1..10-5 | DN-9, DN-10, DN-12 | bố cục, nút 44 px, bàn phím / tay cầm, giảm chuyển động |
+
+Phần giao diện còn chờ của AC đã có TC: 1-2 (DN-9), 2-2 (DN-7, 8), 2-4, 3-3, 3-6, 5-6, 7-2, 7-4 (DN-10), 7-3 (DN-8).
+
+## 11. Câu hỏi cho BA / PO / Ben (TC làm theo mặc định, không chặn)
+
+| Mã | Hỏi | Ai | Mặc định trong TC |
+|---|---|---|---|
+| Q-QC-100-1 | AC-100-8-7: đã có test «bản cũ hơn không đè» theo giờ, chưa thấy ca bản 5 giờ mới hơn đè bản 6. Dev có thêm không? | Ben | người chạy viết (TC-100-1-5) |
+| Q-QC-100-2 | DN-6 chưa gộp vào nhánh bản; 0.9.9 có gồm DN-6 không? | Ben, Jarvis | có; chưa gộp thì các ca DN-6 ghi TBD trên nhánh bản |
+| Q-QC-100-3 | AC-100-3-3 «≤ 2 s»: đo trên máy nào? | Celine | máy rảnh, Chromium, 667×375 (TC-100-6-10) |
+| Q-QC-100-4 | `HERO_PICK_LIVE` là hằng, không có cờ URL: Tester bật bằng bản dựng tạm có được không? | Ben | được, không commit |
+
+## 12. Lệnh đếm (chạy ở gốc repo)
+
+```sh
+python3 - <<'PY'
+import re,subprocess
+us=subprocess.check_output(['git','show','origin/docs/us-093:Docs/product/US-100-DOI-NGHE.md'],text=True)
+tc=open('Docs/qa/TC-100-DOI-NGHE.md',encoding='utf-8').read()
+ac=set(re.findall(r'^\| (AC-100-\d+-\d+) \|',us,re.M))
+wait={f'AC-100-{g}-{i}' for g,n in [(6,7),(9,4),(10,5)] for i in range(1,n+1)}
+wait|={'AC-100-1-1','AC-100-1-3','AC-100-1-4','AC-100-1-5','AC-100-3-1','AC-100-3-2','AC-100-8-1','AC-100-8-2','AC-100-8-3'}
+rows=re.findall(r'^\| (TC-100-[0-9X]+-\d+) \| ([^|]+) \|',tc,re.M)
+got=set(); orphan=[]
+for t,c in rows:
+    a=re.findall(r'AC-100-\d+-\d+',c); got.update(a)
+    if not a or set(a)-(ac-wait): orphan.append(t)
+print(f'AC {len(ac)} · trong phạm vi {len(ac-wait)} · có TC {len(got&ac)} · thiếu {sorted(ac-wait-got)} · chờ 1.0.0 {len(wait&ac)} · TC {len(rows)} · ngoài phạm vi {len(orphan)}')
+PY
+```
+
+Kết quả (01/01/2027): `AC 62 · trong phạm vi 37 · có TC 37 · thiếu [] · chờ 1.0.0 25 · TC 56 · ngoài phạm vi 0`
+
+## Lịch sử
+
+| Phiên bản | Ngày | Thay đổi | Ai |
+|---|---|---|---|
+| v1.00 | 2027-01-01 | Tạo mới: US-100 v1.02 phần DN-1..DN-6, bảng chờ 1.0.0. Thẻ K-251231-983 | (QC) June (QT-4) |

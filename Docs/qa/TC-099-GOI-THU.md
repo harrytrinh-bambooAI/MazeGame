@@ -11,6 +11,7 @@ Nguồn (đọc 01/01/2027, `origin/docs/us-093` @ `eb7b7e88`): `US-099-GOI-THU.
 - **Bài tự động** ghi trong cột Bước: `tệp` «tên bài». Bài có sẵn không đủ số của cột Kết quả thì người chạy bổ sung phần còn thiếu, không ghi Pass theo tên bài.
 - **Cờ:** `?cls4` (nghề), `elements` (hệ số hệ), mặc định tắt. Tệp test nằm ở `src/{sim,party,ui,services/local,domain/character,net,game}` và `tests/e2e`.
 - **Số [TẠM]** theo US / bảng số; PO / BA đổi thì sửa TC (AC-099-11-6). Hình chờ H-56: ca hình chạy trên hình đang có và ghi «chờ H-56», không ghi Pass cho phần hình chưa chốt.
+- **Mốc `v0.9.8`:** lúc viết (01/01/2027) chưa có thẻ `v0.9.8`; chừng nào chưa gắn thẻ thì mọi chỗ ghi `v0.9.8` trong tệp này (app cũ, so golden, so ảnh) dùng `origin/rc/0.9.8` @ `6b46091e`.
 - **Trạng thái chạy:** Pass / Fail / Blocked / UT / TBD (TBD kèm người và lý do).
 
 ## 1. US-099-1 · nghề và chọn nghề
