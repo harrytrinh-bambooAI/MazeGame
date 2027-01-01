@@ -4,6 +4,9 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Chơi chung: chủ phòng thắng đúng lúc đứt mạng thì cả đội vẫn nhận kết quả khi mạng có lại, không ai đứng hình (Justin, K-260101-199, L-3).
+- Chơi chung: ván đã thắng lúc đứt mạng thì không bị đưa vào chơi lại để nhận thưởng lần hai; bạn đứt mạng đúng lúc thắng vẫn được thưởng (K-260101-199, L-4).
+- Chơi chung: bạn nối lại khi cả đội đã sang mê cung mới thì vào mê cung mới, không còn kẹt ở ván cũ (K-260101-199, L-2).
 - Nội bộ (bản 1.0.1, tổ từ 4 bé): chủ phòng chớp mạng lúc có bạn đang mất sóng thì đội vẫn vào đủ 4–6 bé, còn chỗ vẫn mời được, hai máy vẫn thấy cùng màu (Justin, K-260101-199, L-1, L-6).
 - Nội bộ (bản 1.0.1, tổ từ 4 bé): chủ phòng chớp mạng lúc có bạn đang mất sóng thì đội vẫn vào đủ 4–6 bé, còn chỗ vẫn mời được, hai máy vẫn thấy cùng màu (Justin, K-260101-199, L-1, L-6).
 - Nội bộ (bản 1.0.1): nhận bản 1.0.0 mới nhất (mở ba nghề mới, tạo bé hai bước, đổi đồ mọi nghề, hình lùi khi đang tải, máy không tự đổi loại vũ khí, trùm mức Dễ báo trước 0,6 giây); phòng vẫn tối đa 3 bé (Justin, K-260101-195).

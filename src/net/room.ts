@@ -70,6 +70,8 @@ export interface RoomView {
   party: number[];
   /** Thông tin ván do host gửi kèm lệnh Bắt đầu (màn, hạt giống, các chỗ) — null cho tới khi bắt đầu. */
   startInfo: StartInfo | null;
+  /** K-199 L-2: `startInfo` của ván đã biết trước khi nối lại, chưa dùng được (chờ lệnh Bắt đầu mới); chỉ dùng lại nếu mình lên chủ phòng. */
+  oldStart?: StartInfo | null;
   /** K-251231-990: máy này được thêm GIỮA ván (tin `seat` mang đúng ghế mình, hoặc `start.bn` của chủ phòng) → số ghế lúc dựng màn; vắng = vào từ đầu. */
   lateAt?: number;
   /** G2: chỗ trong nhóm đã thay bé (chỗ → số lần), để gửi lại cho máy lỡ tin và để máy vào sau biết ván đã thay chỗ. Hết ván thì bỏ. */
@@ -179,7 +181,9 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
       const waiting = msg.locked && !!msg.party && !msg.party.includes(msg.seat);
       const picks = Object.fromEntries(Object.entries(v.picks).filter(([k]) => members.some((m) => m.seat === Number(k))));
       const queue = [...v.queue.filter((s) => s !== msg.host && members.some((m) => m.seat === s)), ...members.map((m) => m.seat).filter((s) => s !== msg.host && !v.queue.includes(s))];
-      return { ...v, queue, phase: msg.locked && !waiting ? 'started' : 'lobby', code: msg.code, me: msg.seat, host: msg.host, members, max: msg.max, cap: msg.cap, locked: msg.locked, waiting, lateAt: undefined, party: waiting && msg.party ? msg.party : v.party, picks, count: null, error: null, errorSecs: null, closeReason: null };
+      // K-199 L-2: nối lại vào phòng đang chơi, ván có thể đã khác → chưa tin `startInfo` cũ, chờ chủ phòng gửi `start` (chủ bản này luôn gửi).
+      const stale = msg.locked && !waiting && msg.host !== msg.seat && !!known.get(msg.host)?.f?.includes(RSEAT_FLAG);
+      return { ...v, ...(stale ? { startInfo: null, oldStart: v.startInfo ?? v.oldStart } : {}), queue, phase: msg.locked && !waiting ? 'started' : 'lobby', code: msg.code, me: msg.seat, host: msg.host, members, max: msg.max, cap: msg.cap, locked: msg.locked, waiting, lateAt: undefined, party: waiting && msg.party ? msg.party : v.party, picks, count: null, error: null, errorSecs: null, closeReason: null };
     }
     case 'join':
       if (msg.max !== undefined) v = { ...v, max: msg.max };
@@ -204,7 +208,7 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
     case 'host':
       // Chuyển quyền chủ phòng giữa ván (relay chọn bạn còn nối có chỗ nhỏ nhất).
       // Chủ cũ (nếu còn trong phòng) thành bé thường xếp cuối hàng; chủ mới ra khỏi hàng (PD-541).
-      return v.phase === 'closed' ? v : { ...v, host: msg.seat, count: null, queue: [...v.queue.filter((s) => s !== msg.seat && s !== v.host), ...(v.members.some((m) => m.seat === v.host) && v.host !== msg.seat ? [v.host] : [])] };
+      return v.phase === 'closed' ? v : { ...v, ...(msg.seat === v.me && v.phase === 'started' && !v.startInfo && v.oldStart ? { startInfo: v.oldStart } : {}), host: msg.seat, count: null, queue: [...v.queue.filter((s) => s !== msg.seat && s !== v.host), ...(v.members.some((m) => m.seat === v.host) && v.host !== msg.seat ? [v.host] : [])] };
     case 'closed':
       return v.phase === 'closed' ? v : { ...v, phase: 'closed', closeReason: msg.why === 'host' ? 'host' : msg.why === 'other' ? 'other' : msg.why === 'kick' ? 'kicked' : 'server' };
     case 'err': {
@@ -257,8 +261,8 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
           // Số `d.ls` còn trong nhóm = bé cũ đã rời, bé mới được cấp lại số đó.
           return { ...v, party: [...vacate(v.party, (s) => s === d.ls, v.members, v.max), d.ls], startInfo: v.startInfo ? { ...v.startInfo, seats: [...v.startInfo.seats, d.base] } : v.startInfo };
         case 'end':
-          // Ván kết thúc: bạn đang chờ về sảnh (sẵn sàng đặt lại).
-          return v.waiting ? { ...v, lateAt: undefined, swaps: undefined, waiting: false, locked: false, party: [], count: null, playRegion: null, members: v.members.map((m) => ({ ...m, ready: false })) } : v;
+          // Ván kết thúc: bạn đang chờ về sảnh (sẵn sàng đặt lại). Tin gửi bù (`g`) là của ván đã qua, không đụng ván phòng đang chạy.
+          return v.waiting && !d.g ? { ...v, lateAt: undefined, swaps: undefined, waiting: false, locked: false, party: [], count: null, playRegion: null, members: v.members.map((m) => ({ ...m, ready: false })) } : v;
         case 'need':
           return v;
         case 'ping':

@@ -607,9 +607,14 @@ export class MazeScene extends Phaser.Scene {
   }
 
   /** Ván chơi chung kết thúc từ bên ngoài (host bấm xong/thoát, phòng đóng): về làng. */
-  private onPartyEnd(why: 'win' | 'quit' | 'closed') {
+  private onPartyEnd(why: 'win' | 'quit' | 'closed' | 'next') {
     if (this.partyEnded || this.finished) return;
     this.partyEnded = true;
+    if (why === 'next') {
+      this.finished = true;
+      void this.app.nextParty(this.data_.charId);
+      return;
+    }
     if (why === 'win') {
       this.finished = true;
       this.sfx.win();

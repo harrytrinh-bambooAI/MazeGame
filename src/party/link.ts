@@ -243,6 +243,11 @@ export class HostLink implements LinkCommon {
   }
 
   private onMsg(from: number, d: AppMsg) {
+    // K-199 L-4: chủ phòng cũ báo ván này đã thắng / nghỉ trước khi mình lên chủ → kết thúc cho cả đội.
+    if (d.k === 'end') {
+      if (d.g && this.session.wasHost(from) && d.g === this.session.gameId(this.info.start)) this.end(d.why);
+      return;
+    }
     const r = this.remotes.get(from);
     if (!r) return;
     if (d.k === 'in') {
@@ -498,6 +503,7 @@ export class HostLink implements LinkCommon {
   end(why: 'win' | 'quit') {
     if (this.closed) return;
     // 'all': bé đang chờ ⏳ cũng nghe; mở khoá phòng ở relay để cả phòng về sảnh (không rời phòng).
+    this.session.ended(why, this.info.start); // K-199: hai tin dưới gửi một lần — đứt mạng thì phiên gửi bù
     this.session.sendApp({ k: 'end', why }, 'all');
     this.session.unlock();
     this.finish(why);
@@ -676,7 +682,10 @@ export class ClientLink implements LinkCommon {
 
   private onMsg(from: number, d: AppMsg) {
     if (from !== this.session.room.host) return; // chỉ nghe host
-    if (d.k === 'end') return this.finish(d.why);
+    if (d.k === 'end') {
+      if (!d.g || d.g === this.session.gameId(this.info.start)) this.finish(d.why);
+      return;
+    }
     if (d.k === 'seat' && d.n) return this.swapSeat(d.i, d.ls, d.base, d.n);
     if (d.k === 'seat') {
       // v5: bạn vào giữa ván. Idempotent: chỉ nhận đúng chỗ kế tiếp (bạn mới tự dựng đủ chỗ từ `start`, nên `seat` tới trễ bị bỏ qua).

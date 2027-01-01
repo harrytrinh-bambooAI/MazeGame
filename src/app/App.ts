@@ -779,6 +779,23 @@ export class App {
     this.bus.emit('startLevel', { charId, levelId });
   }
 
+  /** K-199 L-2: phòng đã sang ván mới mà máy này còn ở ván cũ → giữ phiên, vào ván mới. */
+  async nextParty(charId: string) {
+    const s = this.party?.session;
+    if (!s) return;
+    const { createPartyContext } = await import('@/party/context');
+    if (this.party?.session !== s) return;
+    this.endParty(true); // ván cũ đã đóng, phiên ở lại phòng
+    this.releaseKeptLobby();
+    const ctx = createPartyContext(s);
+    if (ctx) await this.playParty(ctx, charId);
+    else {
+      this.lobbySess = s;
+      this.followKept(s);
+      await this.enterVillage(charId);
+    }
+  }
+
   /** Rời ván chơi chung (hết màn, về làng, thoát): ngắt kết nối LAN. */
   endParty(keepRoom = false) {
     const p = this.party;
