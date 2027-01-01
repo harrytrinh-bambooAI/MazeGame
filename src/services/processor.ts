@@ -180,8 +180,10 @@ export class CommandProcessor {
     for (const ch of changes) {
       if (ch.store === 'characters' && ch.op === 'put') goldAfter = ch.value.gold;
       if (ch.store === 'items') {
-        if (ch.op === 'delete') itemsOut.push(ch.key);
-        else {
+        // Dọn món đã rời balo (SOLD) không ghi lại lần nữa; món đổi đi bị xoá ngay thì ghi «ra» ở đây.
+        if (ch.op === 'delete') {
+          if (s.items.get(ch.key)?.state === 'OWNED') itemsOut.push(ch.key);
+        } else {
           // Món mới vào balo → itemsIn; đổi trạng thái OWNED↔SOLD → in/out. Món nhặt rồi tự bán ngay: cả in lẫn out.
           const before = s.items.get(ch.value.id);
           if (!before) {

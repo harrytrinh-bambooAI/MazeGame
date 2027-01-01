@@ -86,7 +86,8 @@ describe('quét mọi đường làm mất món', () => {
   it('chỉ có bán (selling.ts) và đổi (tradeCommands.ts) đưa món ra khỏi balo', () => {
     expect(having(/state: 'SOLD'/)).toEqual(['domain/commands/tradeCommands.ts', 'domain/inventory/selling.ts']);
     expect(having(/\bsellInto\(/)).toEqual(['domain/commands/itemCommands.ts', 'domain/commands/rewardCommands.ts', 'domain/inventory/selling.ts']);
-    expect(having(/store: 'items', op: 'delete'/)).toEqual([]);
+    // changeset.ts chỉ xoá món đã SOLD (dọn lịch sử, K-956), tức đã đi qua một trong hai đường trên.
+    expect(having(/store: 'items', op: 'delete'/)).toEqual(['domain/commands/changeset.ts']);
   });
 
   it('không nơi nào ngoài equipment.ts tự dựng danh sách "đang mặc" để chọn món bán', () => {
