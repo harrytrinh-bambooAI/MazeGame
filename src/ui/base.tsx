@@ -18,7 +18,7 @@ import { compareEquip, equipPowerDelta } from '@/domain/autoequip/autoequip';
 import { EquipCompareBox } from './equipCompare';
 import { statValue } from './statText';
 import { SetBenefits, SetChip, SetTierMark } from './setBenefits';
-import { characterStats, equipmentBonuses, equippedItems, SET_TIER_LIVE, setTierOfRarity, shieldLocked, wornSlotOf, type SetStatus } from '@/domain/items/equipment';
+import { boundIds, characterStats, equipmentBonuses, equippedItems, SET_TIER_LIVE, setTierOfRarity, shieldLocked, wornSlotOf, type SetStatus } from '@/domain/items/equipment';
 import { unlockedSet, unlockLevel, unlockReady } from '@/domain/character/skills';
 import { bookFits, ownsVariant, packSkills, PAGE_KEY, runeKey, runeOf, tierOf, usesVariant, variantOfSkill } from '@/domain/character/skillBooks';
 import { EQUIP_SLOTS, isQuestItem, itemName, QUEST_ITEM_REASON, sellPrice, totalStats } from '@/domain/items/items';
@@ -305,7 +305,7 @@ function SortMenu({ filter, setFilter, withName }: { filter: EquipmentFilter; se
   );
 }
 
-/** 💰 Bán nhanh (K-251228-247): chọn theo loại (Thường/Tốt/Tím/Huyền thoại), bỏ chọn từng món, bán đúng danh sách chọn bằng lệnh item.sell. Không bao giờ có đồ mặc/khoá/ưa thích. */
+/** 💰 Bán nhanh (K-251228-247): chọn theo loại (Thường/Tốt/Tím/Huyền thoại), bỏ chọn từng món, bán đúng danh sách chọn bằng lệnh item.sell. Không bao giờ có đồ mặc/bộ nghề khác/khoá/ưa thích. */
 function QuickSell({ app }: { app: App }) {
   const [open, setOpen] = useState(false);
   return (
@@ -333,10 +333,10 @@ function QuickSellConfirm({ app, onClose }: { app: App; onClose: () => void }) {
   const [off, setOff] = useState<string[]>([]); // món đã bỏ chọn
   // Chỉ món bán được: không đang mặc, không khoá, không ★ ưa thích, không giữ cho đổi đồ, không bạn đồng hành, không vật nhiệm vụ.
   const eligible = useMemo(() => {
-    const worn = new Set<string>(Object.values(view.character.equipment).filter(Boolean) as string[]);
+    const bound = boundIds(view.character); // đang mặc + bộ của nghề khác
     const held = heldItemIds(view.character);
     return [...view.items.values()].filter(
-      (it) => it.state === 'OWNED' && !worn.has(it.id) && !held.has(it.id) && !it.locked && !it.favorite && it.slot !== 'pet' && !isQuestItem(app.content, it),
+      (it) => it.state === 'OWNED' && !bound.has(it.id) && !held.has(it.id) && !it.locked && !it.favorite && it.slot !== 'pet' && !isQuestItem(app.content, it),
     );
   }, [view]);
   const catOf = (it: Readonly<ItemRecord>) => QS_CATS.find((c) => c.rarities.includes(it.rarity))?.id;

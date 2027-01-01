@@ -18,6 +18,14 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ: Còi Thú đánh trúng ba lần thì gọi một thú nhỏ lao vào quái (nghề đang ẩn) (K-251231-935).
 - Nội bộ: chuẩn bị ba vũ khí Còi Thú, Trượng Bạn Thú, Roi Dây Leo cho nghề Người Gọi Thú (đang ẩn, người chơi chưa thấy gì khác) (K-251231-935).
 - Sửa: thưởng bộ đồ và chỉ số món không còn hiện chữ máy (nay là «Mana chiêu», «Sát thương bắn»…), tốc độ và giảm hồi chiêu hiện theo phần trăm, thưởng hồi mana hiện đúng «+1», chữ «mốc kế 12» không còn rớt dòng (K-251231-931).
+- Sửa: balo rất nhiều đồ không bị chậm thêm khi game dọn lịch sử bán (K-251231-956).
+- Sửa: bé bán nhiều đồ không còn làm bản lưu quá to khiến máy ngừng đồng bộ lên tài khoản; mua lại được 100 lần bán gần nhất, bản lưu cũ tự gọn khi mở (K-251231-956).
+- Nền đổi nghề: đồ thuộc bộ của nghề khác không bán, không tự bán và không đổi mất được (chưa có bé nào có bộ thứ hai) (K-251231-954).
+- Nền đổi nghề: bản lưu giữ được bộ đồ riêng của từng nghề; mục hỏng chỉ bỏ mục đó, không mất tiến độ (chưa hiện trong game) (K-251231-954).
+- Sửa: máy chưa có giọng Tiếng Việt thì ở màn Dừng chạm nút loa là hiện cách cài (cả iPhone), chạm lần nữa thì ẩn (K-251231-945).
+- Sửa: nếu cửa sổ game cũ còn giữ dữ liệu, game nhắc bố mẹ đóng cửa sổ đó (không còn nút «Tải lại» vô ích); đóng xong game tự vào (K-251231-949).
+- Sửa: thẻ trò chơi bản cũ còn mở trên cùng máy không còn ghi đè làm mất cấp và vàng mới chơi (tải lại thẻ đó là vào bản mới); máy đầy bộ nhớ lúc nâng bản lưu không còn làm các bé bị lùi về bản sao (K-251231-936).
+- Sửa: chọn chiêu hay tẩy điểm của một nghề không còn làm mất ô chiêu đã chọn của nghề khác, chuẩn bị cho đổi nghề (K-251231-921).
 - Nội bộ: thêm bài kiểm cho thú gọi ra: không cản đường, dừng khi tạm dừng, đánh trùm và tính công cho đúng bé (K-251231-937).
 - Nội bộ: thêm bài kiểm giữ cho chiêu của năm nghề cũ (cả Lốc Dao) không đổi khi thêm thú gọi ra (K-251231-937).
 - Nội bộ: gấu gọi ra (chưa mở cho người chơi) nay giữ được quái biết chạy: quái bị kéo thì khựng lại một chút (K-251231-937).

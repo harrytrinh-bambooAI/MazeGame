@@ -6,6 +6,7 @@ import { Rng } from '@/core/rng';
 import { nameProblem, newCharacter, type NewCharacterInput } from '@/domain/character/character';
 import { CLASS_KIT_LIVE } from '@/domain/character/classKit';
 import { VARIANT_BOOKS } from '@/domain/character/skillBooks';
+import { soldOverflow } from '@/domain/inventory/soldHistory';
 import { SAVE_VERSION } from '@/domain/records';
 import { FreezableStorage } from './freezableStorage';
 import { makeBundle, migrateData, readBundle, SaveFormatError, validateData } from '@/storage/saveBundle';
@@ -175,6 +176,9 @@ export class LocalGameService implements GameService {
     // PD-790: sách biến thể bé đã có đổi thành trang. Ghi hỏng thì sách còn nguyên, lần mở sau đổi tiếp.
     if (CLASS_KIT_LIVE && VARIANT_BOOKS.some((k) => (v.stacks.get(k)?.qty ?? 0) > 0))
       await this.dispatch({ type: 'skill.booksToPages', charId, requestId: newRequestId() });
+    // Bản lưu cũ đã phình lịch sử bán thì gọn ngay khi mở. Ghi hỏng thì còn nguyên, lần mở sau dọn tiếp.
+    const old = soldOverflow(v.sales, v.items.values());
+    if (old.sales.size || old.items.size) await this.dispatch({ type: 'sales.trim', charId, requestId: newRequestId() });
     return v;
   }
 

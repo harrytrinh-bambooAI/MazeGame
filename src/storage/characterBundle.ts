@@ -4,7 +4,7 @@
 import { z } from 'zod';
 import { CharacterRecord, GrantRecord, recordKey, ItemRecord, MazeRecord, SAVE_VERSION, SaleRecord, ShopRecord, StackRecord } from '@/domain/records';
 import { nameProblem } from '@/domain/character/character';
-import { migrateData, SaveFormatError, validateData } from './saveBundle';
+import { migrateData, pruneOutfits, SaveFormatError, validateData } from './saveBundle';
 import { SESSION_STORES, type SaveData } from './types';
 
 export const CHARACTER_FORMAT = 'mca-character';
@@ -76,6 +76,7 @@ export function readCharacterBundle(raw: unknown): Omit<CharacterBundle, 'format
       seen.add(k);
     }
   }
+  pruneOutfits([b.character], b.items);
   return b;
 }
 
