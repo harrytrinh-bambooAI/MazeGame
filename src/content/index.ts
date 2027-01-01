@@ -33,6 +33,7 @@ import skillFxJson from './data/skillFx.json';
 import talentsJson from './data/talents.json';
 import talentQuestsJson from './data/talentQuests.json';
 import coopQuestsJson from './data/coopQuests.json';
+import modesJson from './data/modes.json';
 import juiceJson from './data/juice.json';
 import mapGuideJson from './data/mapGuide.json';
 import { validateEconomy } from './validateEconomy';
@@ -97,6 +98,8 @@ import {
   type LevelData,
   type SkillDef,
   type Progression,
+  ModeSchema,
+  type ModeDef,
   type RarityDef,
   type RarityId,
   type RegionDef,
@@ -154,6 +157,8 @@ export interface RawContent {
   talentQuests?: unknown;
   /** E2-10: nhiệm vụ đội (cờ `coopQuests`); vắng = dữ liệu gốc. */
   coopQuests?: unknown;
+  /** US-102: danh sách chế độ phòng; vắng = dữ liệu gốc. */
+  modes?: unknown;
 }
 
 /** Bộ nguyên liệu của một vùng (Input 16.4). */
@@ -206,6 +211,7 @@ export interface Content {
   talentQuests: readonly StoryQuest[];
   /** Nhiệm vụ đội (E2-10, PD-610); có trong `storyById` nhưng KHÔNG trong `story.quests`. */
   coopQuests: readonly CoopQuest[];
+  modes: readonly ModeDef[];
   story: StoryConfig;
   storyById: ReadonlyMap<string, StoryQuest>;
   /** NPC theo mã làng/sprite (tên đổi được trong npcs.json hoặc file tên gọi). */
@@ -358,6 +364,8 @@ export function buildContent(raw: RawContent): Content {
     storyById.set(q.id, q);
     if (!regionById.has(q.region)) errors.push(`talentQuests ${q.id}: vùng ${q.region} không tồn tại`);
   }
+  const modes = parse('modes', z.array(ModeSchema), raw.modes ?? modesJson);
+  byId(modes, 'modes');
   const coopQuests = parse('coopQuests', z.object({ quests: z.array(CoopQuestSchema) }), raw.coopQuests ?? coopQuestsJson).quests;
   for (const q of coopQuests) {
     if (storyById.has(q.id)) errors.push(`coopQuests ${q.id}: trùng id nhiệm vụ cốt truyện`);
@@ -453,6 +461,7 @@ export function buildContent(raw: RawContent): Content {
     talents,
     talentQuests,
     coopQuests,
+    modes,
     juice,
     mapGuide,
     speakerRename,
@@ -495,6 +504,7 @@ export const RAW_CONTENT: RawContent = {
   talents: talentsJson,
   talentQuests: talentQuestsJson,
   coopQuests: coopQuestsJson,
+  modes: modesJson,
 };
 
 let cached: Content | undefined;

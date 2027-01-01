@@ -228,7 +228,7 @@ export const AppMsg = z.discriminatedUnion('k', [
   z.object({ k: z.literal('end'), why: z.enum(['win', 'quit']) }),
   // ----- v4: sảnh theo bản đồ
   /** Mọi máy → tất cả (`to:'all'`): bản đồ bé đang chọn; gửi lại khi đổi / có người vào / nối lại. */
-  z.object({ k: z.literal('pick'), r: z.string().min(1).max(24), lv: z.number().int().min(1).max(999).optional(), /** HOTFIX 0.7.8: chế độ của đội trưởng, 's' = 📜 Cốt truyện, 'f' (hoặc vắng) = 🌀 Tự do. Máy cũ bỏ qua. */ m: z.enum(['s', 'f']).optional(), /** 0.7.10: mức boss do đội trưởng chọn ('hard' = Vừa, 'very_hard' = Khó; vắng = Dễ). Máy cũ bỏ qua. */ d: z.enum(['hard', 'very_hard']).optional() }),
+  z.object({ k: z.literal('pick'), /** 1.0.2 (US-102): mã chế độ KHÔNG nói được bằng `m` (vd 'coop'). Vắng = theo `m`. Mã lạ vẫn nhận; máy cũ bỏ khoá này. */ md: z.string().min(1).max(24).optional(), r: z.string().min(1).max(24), lv: z.number().int().min(1).max(999).optional(), /** HOTFIX 0.7.8: chế độ của đội trưởng, 's' = 📜 Cốt truyện, 'f' (hoặc vắng) = 🌀 Tự do. Máy cũ bỏ qua. */ m: z.enum(['s', 'f']).optional(), /** 0.7.10: mức boss do đội trưởng chọn ('hard' = Vừa, 'very_hard' = Khó; vắng = Dễ). Máy cũ bỏ qua. */ d: z.enum(['hard', 'very_hard']).optional() }),
   /** HOTFIX 0.7.8: mỗi máy → tất cả: tiến độ cốt truyện chính của bé (số thứ tự nhiệm vụ chính đầu tiên chưa xong). Đội tính màn Cốt truyện từ số nhỏ nhất. */
   z.object({ k: z.literal('sp'), n: z.number().int().min(0).max(99) }),
   /** Host → tất cả: đếm 3-2-1 theo `at` (giờ relay, ms) cho nhóm `party`; hoặc `cancel` huỷ đếm. */
@@ -279,6 +279,8 @@ export const AppMsg = z.discriminatedUnion('k', [
   z.object({ k: z.literal('invAns'), ok: z.boolean() }),
 ]);
 export type AppMsg = z.infer<typeof AppMsg>;
+/** Lựa chọn của một bạn (tin `pick` bỏ `k`). */
+export type RoomPick = Omit<Extract<AppMsg, { k: 'pick' }>, 'k'>;
 
 // ----- Client → relay
 export const ClientMsg = z.discriminatedUnion('t', [
