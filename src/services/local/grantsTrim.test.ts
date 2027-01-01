@@ -113,6 +113,22 @@ describe.each(factories)('dọn sổ phần thưởng trên $name', ({ make }) =
   });
 });
 
+describe('giờ máy sai (K-251231-982)', () => {
+  it('từng có lượt ghi giờ tương lai: ván đang chơi vẫn được tính là mới nhất, mở lại không nhận hai lần', async () => {
+    let h = await harness(new MemoryStorage());
+    // 5 lượt và 5 chuyến đom đóm ghi lúc máy bị vặn tới một năm; máy đã vặn về.
+    const future = now() + 365 * 86_400_000;
+    await seed(h, Array.from({ length: RUN_GRANTS_KEPT }, (_, i) => [grantRec(h, `run:mai${i}:s0`, future + i), grantRec(h, `ff:forest_01:mai${i}`, future + i)]).flat());
+    h = await h.reopen();
+    const ff = () => h.ok<{ added: number }>('character.fireflies', { amount: 1, runKey: 'forest_01:nay' });
+    await claim(h, 'run:nay:s0');
+    await ff();
+    h = await h.reopen();
+    expect((await claim(h, 'run:nay:s0')).duplicate).toBe(true);
+    expect((await ff()).added).toBe(0);
+  });
+});
+
 /** Một lượt nặng nhất đo được (Lâu Đài: 106 nguồn thưởng) + khoá đom đóm. */
 const heavyRun = (h: Harness, i: number): GrantRecord[] => {
   const runId = `${String(i).padStart(8, '0')}-1111-4222-8333-444455556666`;

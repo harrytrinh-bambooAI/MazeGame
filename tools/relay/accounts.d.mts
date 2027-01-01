@@ -21,5 +21,6 @@ export function createAccountApi(o: {
   maxTotalBytes?: number;
   registerPerHour?: number;
   futureSlackMs?: number;
+  drainMs?: number;
   ipSalt?: string;
 }): { handle(req: any, res: any, path: string): Promise<boolean> };

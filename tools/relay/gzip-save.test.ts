@@ -19,7 +19,7 @@ beforeAll(async () => {
   close = () => void server.close();
 });
 afterAll(() => close());
-const big = { pad: 'x'.repeat(80_000) }; // trên ngưỡng nén 64 KB, dưới trần đăng ký 96 KB (K-251231-972)
+const big = { pad: 'x'.repeat(80_000) }; // trên ngưỡng nén 64 KB, dưới trần đăng ký 512 KB (K-251231-989)
 
 describe('phía máy chủ', () => {
   const account = async () => {

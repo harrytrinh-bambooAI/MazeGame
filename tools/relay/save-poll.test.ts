@@ -141,14 +141,14 @@ describe('trần đăng ký (chưa đăng nhập)', () => {
   });
 
   it('quá trần: 413 too_large, cả thường lẫn nén nhỏ bung to', async () => {
-    for (const b of [body(MAX_REGISTER_BYTES), gzipSync(body(3_900_000)), gzipSync(JSON.stringify({ name: 'Na', save: { p: randomBytes(90 * 1024).toString('base64') } }))]) {
+    for (const b of [body(MAX_REGISTER_BYTES), gzipSync(body(3_900_000)), gzipSync(JSON.stringify({ name: 'Na', save: { p: randomBytes(400 * 1024).toString('base64') } }))]) {
       const r = await post(b);
       expect([r.status, await r.json()]).toEqual([413, { error: 'too_large' }]);
     }
   });
 
   it('máy có bản lưu to hơn trần vẫn được cấp ID rồi gửi bản lưu bằng phiên của mình', async () => {
-    const pad = 'y'.repeat(300_000);
+    const pad = 'y'.repeat(600_000); // trên trần đăng ký 512 KB (K-251231-989)
     const d = await device(base, 7, pad);
     expect(d.id).toBeTruthy();
     expect((await d.server()).pad).toBe(pad);
