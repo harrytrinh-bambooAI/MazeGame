@@ -182,7 +182,8 @@ export class PartyContext {
     this.info = { ...this.info, isHost: false };
     const c = new ClientLink(this.session, this.info, this.clock);
     this.link = this.wire(c);
-    if (w) c.attach(w, new World(w.level, w.content, { seed: this.info.start.seed, party: this.info.start.seats.map(seatFromBase), classKit: w.classKit, ...(this.session.party6 ? { party6: true } : {}) }));
+    // Nền phải dựng như World của khách (cùng cờ: `creepLive`, `buffDrops`…, ghế cơ bản, không cỗ máy): ảnh bỏ phần còn nguyên như nền, thiếu một cờ là máu quái / boss sai (K-251231-969).
+    if (w) c.attach(w, new World(w.level, w.content, { ...w.opts, party: this.info.start.seats.map(seatFromBase), engines: undefined }));
     for (const f of [...this.roleFns]) f('client', true);
   }
 

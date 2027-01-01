@@ -385,7 +385,8 @@ export class World {
   constructor(
     readonly level: LevelDef,
     readonly content: Content,
-    opts: WorldOptions,
+    /** Giữ lại để dựng đúng World nền khi chủ phòng cũ xuống làm khách (`party/context.ts`, K-251231-969). */
+    readonly opts: WorldOptions,
   ) {
     this.grid = new Grid(level.grid.w, level.grid.h, level.grid.tiles);
     this.flow = new FlowField(this.grid);
