@@ -388,17 +388,24 @@ export class HostLink implements LinkCommon {
     let d = w.netSnapshot();
     const ev = foldEngEvents(w.takeNetEvents(), (s) => w.engines?.lanes[s]?.kind ?? '').map((e) => (e['type'] === 'exitReached' && !this.exitOk() ? { type: 'hint', text: 'waitExit' } : e));
     let whole = false;
+    let rest: Record<string, unknown> | null = null;
     if (full) {
-      // K-915: ảnh đầy đủ định kỳ chỉ để vá; quá trần cả sau khi nén thì thôi, gửi delta như thường (không chia: máy nhận sẽ giật mỗi 8 giây).
       const all = this.fittingFull(w, ev);
       if (snapBytes({ d: all, ev }) <= MAX_SNAP_BYTES) {
         d = all;
         whole = true;
-        this.stats.fulls++;
-      } else console.warn('[lan] ảnh đầy đủ định kỳ quá trần: lần này chỉ gửi phần thay đổi');
+      } else {
+        // K-915: quá trần cả sau khi nén → delta đi như thường, rồi ảnh đầy đủ đi thành các phần CHỈ TRỘN THÊM (bỏ `d.full`): máy nhận không
+        // dựng lại khung, nên không giật và quái không chớp về chỗ cũ mỗi 8 giây. `ex` chỉ đọc ở ảnh dựng lại → bỏ.
+        const { full: _full, ex: _ex, ...state } = w.netFull() as unknown as Record<string, unknown>;
+        rest = state;
+      }
       this.lastFullAt = now;
+      this.stats.fulls++;
     }
-    this.send({ k: 'snap', n: this.seq++, ...(whole ? { full: true } : {}), d: d as unknown as Record<string, unknown>, ...(ev.length ? { ev } : {}) }, '*');
+    const n = this.seq++;
+    this.send({ k: 'snap', n, ...(whole ? { full: true } : {}), d: d as unknown as Record<string, unknown>, ...(ev.length ? { ev } : {}) }, '*');
+    if (rest) this.send({ k: 'snap', n, full: true, d: rest }, '*');
   }
 
   private sendFull(lobbySeat: number | '*') {

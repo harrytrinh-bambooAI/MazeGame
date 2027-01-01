@@ -110,6 +110,20 @@ describe('K-915 — ảnh chụp luôn dưới trần relay', () => {
     check(r);
   });
 
+  it('màn nén vẫn quá trần: ảnh định kỳ đi thành các phần chỉ trộn thêm, khách vá lại được phần bị lệch', async () => {
+    const r = await rig();
+    const id = r.host.enemies[0]!.def.id;
+    for (let i = 0; i < 300; i++) r.host.spawnEnemy(id, 2, 2);
+    await r.run(500);
+    stir(r.host);
+    await r.run(500);
+    r.guest.enemies[1]!.hp = 1; // như mất một phần trước đó
+    r.ctx[1]!.client!.stats.resyncs = 0;
+    await r.run(8500);
+    expect(r.ctx[1]!.client!.stats.resyncs).toBe(0); // không cần xin lại
+    check(r);
+  });
+
   it('chia rồi trộn lại ra đúng khung của ảnh nguyên; phần đầu mang quái đã chết', async () => {
     const r = await rig();
     const id = r.host.enemies[0]!.def.id;
