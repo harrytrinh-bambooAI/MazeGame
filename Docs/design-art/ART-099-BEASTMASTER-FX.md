@@ -1,5 +1,5 @@
 # ART-099-FX · Icon và hiệu ứng chiêu Người Gọi Thú (S99-05)
-Phiên bản: v1.02 · 2027-01-01 · (Designer) Heather · thẻ K-251231-933
+Phiên bản: v1.03 · 2027-01-01 · (Designer) Heather · thẻ K-251231-933, K-251231-986
 
 Nguồn: `US-099-GOI-THU.md` v1.04, `TECH-099-GOI-THU.md` v1.00 (GT-8, GT-9), `GOI-THU-SKILL-NUMBERS.md` v1.01, `TRAN-PHAI-ASCENDANCY.md` mục 7, PD-659, 746, 819, 822..827 · nền `rc/0.9.8` `edf5eeac`. Hình thú, nhân vật, chân dung: `ART-099-BEASTMASTER.md` (Dom).
 Đếm khung: `node tools/check-beast-fx.mjs [icon|do|fx]` · đo cắt mép: `node tools/check-vfx-clip.mjs`.
@@ -45,8 +45,25 @@ Khoá `fx_beastmaster.<clip>.side`. Thân thú do `beasts` vẽ, clip ở đây 
 
 - **Hình đi cùng tác dụng (PD-746):** nền vùng là clip lặp, khung 0 đã đủ cỡ. Bật khi thú vào danh sách `beasts`, xoá ngay khi thú rời danh sách; không chờ clip chạy hết.
 - **Giảm chuyển động:** nền vùng đứng khung 0; clip một lần đứng khung 1 khoảng 150 ms.
-- **Chiêu chính và chiêu phụ của cây:** Gấu Chắn dùng `…sinhvat_30`, Dây Siết dùng `…thucvat_10`.
+- **Chiêu phụ của cây:** từ v1.03 có clip riêng, xem mục 3b (trước đó mượn `…sinhvat_30` và `…thucvat_10`).
 - **Hạt hạ quái, lớp mạnh dần:** bảng `skillFx.json` có hệ mới `sinhvat` (hổ phách, cỡ và nhịp bằng hệ Ám).
+
+## 3b. Bốn clip bổ sung (K-251231-986), chưa nối mã
+| Clip | Khung · fps | Dùng khi | Cách gọi |
+|---|---|---|---|
+| `beaststaff_bolt` | 4 · 14 lặp | đạn Trượng bay, thay `wand_bolt` | như đạn, xoay theo hướng bay; chạm thì `beaststaff_slam` như cũ |
+| `tal_beastmaster_he1_f0` | 8 · 8 lặp | nền của gấu do Gấu Chắn gọi (4 giây) | như `…sinhvat_30`: bán kính của thú (104), dưới chân quái |
+| `tal_beastmaster_he1_f1` | 8 · 8 lặp | vùng Dây Siết (3 giây), siết một nhịp mỗi giây | `skillClip`, bán kính vùng (80), `holdMs` = thời gian vùng |
+| `vinewhip_bloom` | 7 · 12 | Roi Hoa hồi máu, một bông dưới chân mỗi bé **được hồi** | `skillClip(x, y)` cỡ gốc, `depth: DEPTH.floorObjects + 2` (mặc định sẽ nằm đè lên bé) |
+
+Chỗ gọi cho Dev:
+1. `FxView.syncHeroShots`: `p.fx === 'light_orb'` mà vũ khí là `beaststaff` thì chọn `beaststaff_bolt` trước nhánh `wand_bolt`.
+2. `beastView.ground`: bảng `BEAST_GROUND` chọn theo loài nên Gấu Chắn đang ra nền Gọi Gấu. Máy chủ ván và chơi một mình: đọc `Beast.fx` (= `tal_beastmaster_he1_f0`). Máy khách chơi chung nhận `fx` rỗng: hiện phân biệt được bằng bán kính 104 (Gọi Gấu là 160 / 208 / 144), hoặc Dev chọn cách khác. Chưa có clip thì rơi về nền cũ.
+3. `FxView.skillZone`: chỉ nhận clip riêng khi `fx` bắt đầu bằng `kit_`; cần nhận thêm `tal_beastmaster_`.
+4. Roi Hoa: sim chỉ phát `heroHeal` chung, không nói nguồn. Dev cần cách nhận ra lần hồi của `bloom`. Bé đầy máu thì không có `heroHeal`, khi đó không vẽ hoa.
+5. Giảm chuyển động: theo luật có sẵn (`skillClip` đứng khung 0 với vùng, khung 1 với hoa); đạn đứng khung 0.
+
+**Chim Sáng, chỗ đứng cạnh vai:** đề xuất `BIRD_SIDE` 40 → 52, giữ `BIRD_UP` 48. Với 40 px, khung chim chạm khung bé (ngưỡng (52 + 36) / 2 = 44) nên chim luôn bị mờ 50 % và cánh nằm sau thanh máu. Với 52 px chim hiện đủ nét, vẫn sát vai.
 
 ## 4. Việc nối mã (GT-8, GT-9, GT-11), chưa làm ở thẻ này
 1. `FxView.ts`: thêm `fx_beastmaster` vào ba danh sách atlas (đạn, `oneShot`, `skillSprite`).
@@ -61,6 +78,7 @@ Khoá `fx_beastmaster.<clip>.side`. Thân thú do `beasts` vẽ, clip ở đây 
 | DQ-933-2 | Roi Hoa: hoa hồng có hợp tông ngầu không | giữ hoa sáu cánh nhọn, lõi giáp, để khác các nút xanh lá | Harry (H-56) |
 
 ## 6. Lịch sử
+- v1.03 · 2027-01-01 · thêm 4 clip: đạn Trượng, Gấu Chắn, Dây Siết, Roi Hoa; chỗ gọi cho Dev; đề xuất chỗ đứng của chim · Heather (K-251231-986)
 - v1.02 · 2027-01-01 · 21 clip hiệu ứng, cách gọi, việc nối mã, DQ · Heather (K-251231-933)
 - v1.01 · 2027-01-01 · 49 icon, icon tab cây, atlas riêng · Heather (K-251231-933)
 - v1.00 · 2027-01-01 · kiểm kê, tên khung, script đếm · Heather (K-251231-933)

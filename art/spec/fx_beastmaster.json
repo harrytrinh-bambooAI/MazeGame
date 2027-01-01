@@ -169,6 +169,38 @@
         "side"
       ],
       "frames": 8
+    },
+    "beaststaff_bolt": {
+      "fps": 14,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "tal_beastmaster_he1_f0": {
+      "fps": 8,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "tal_beastmaster_he1_f1": {
+      "fps": 8,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "vinewhip_bloom": {
+      "fps": 12,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 7
     }
   }
 }
