@@ -385,7 +385,7 @@ export class FxView {
       .setDepth(o.depth ?? (o.holdMs ? DEPTH.floorObjects + 2 : DEPTH.fx));
     s.play(key);
     // Giảm chuyển động: hình trúng Nỏ/Pháo và bong bóng nổ chỉ hiện khung 01 đứng yên ~150 ms.
-    if (this.reduceMotion() && (clip === 'crossbow_hit' || clip === 'cannon_hit' || clip === 'alc_bubble_pop' || clip === 'alc_buff_ring' || clip === 'kit_mage_set_10_engine')) {
+    if (this.reduceMotion() && (clip === 'crossbow_hit' || clip === 'cannon_hit' || clip === 'alc_bubble_pop' || (clip === 'alc_buff_ring' && !o.still) || clip === 'kit_mage_set_10_engine')) {
       s.anims.stop();
       s.setFrame(this.scene.anims.get(key).frames[1]!.frame);
       this.scene.time.delayedCall(150, () => s.destroy());
@@ -518,6 +518,16 @@ export class FxView {
     this.skillClip(col === 0xb6f03c ? 'alc_bubble_pop' : 'alc_buff_ring', at.x, at.y, { radius: ev.radius });
     if (follow) this.scene.tweens.addCounter({ from: 0, to: 1, duration: ev.ms, onUpdate: () => { const p = follow(); g.setPosition(p.x, p.y); } });
     this.scene.tweens.add({ targets: g, alpha: 0, delay: Math.max(0, ev.ms - 300), duration: 300, onComplete: () => g.destroy() });
+  }
+
+  /**
+   * Chùm Y dược của Ống Phun chỉ dành cho bạn trong nón (Q-PO-9): chơi một mình không ai nhận nên bé chỉ thấy giơ tay (K-260101-150 D-2).
+   * Phun hai vòng sương hồng có sẵn, loe dần trước mặt; dưới chân bé và quái, không phải dấu nhận buff.
+   */
+  potionSpray(params: Record<string, unknown> | undefined, x: number, y: number, facing: { x: number; y: number }) {
+    if (params?.['pick'] !== 'cone') return;
+    for (const [dist, radius] of [[56, 32], [128, 56]] as const)
+      this.skillClip('alc_buff_ring', x + facing.x * dist, y + facing.y * dist, { radius, holdMs: 500, depth: DEPTH.floorObjects + 2, still: this.reduceMotion() });
   }
 
   /** Sấm Rền: vòng sóng sấm lan từ tâm tới bán kính choáng. */

@@ -1139,6 +1139,7 @@ export class MazeScene extends Phaser.Scene {
         sfx.levelUp();
         if (mine) haptic(app.store.get().settings, 18);
         fx.skillCast(art, actor.pos.x, actor.pos.y, actor.facing);
+        if (ev.behavior === 'potion') fx.potionSpray(actor.skills[ev.key as 'K' | 'L' | 'SPACE']?.params, actor.pos.x, actor.pos.y, actor.facing);
         // Khiên quanh bé / chiêu bắn tại nòng: vòng + lớp sáng + lõi + hạt theo mốc (chiêu bắn có thể dùng đạn tên khác kit_*, nên vẽ lúc tung chứ không chờ đạn).
         if (ev.behavior === 'shield' || ev.behavior === 'shield_slam' || ev.behavior === 'beast_call' || ev.behavior === 'beast_rush') fx.prog.layers(art, actor.pos.x, actor.pos.y - 28);
         else if ((ev.behavior === 'power_shot' && !assassinBaseClip(art)) || ev.behavior === 'bounce_shot') fx.prog.layers(art, actor.pos.x + actor.facing.x * 28, actor.pos.y - 28 + actor.facing.y * 18);
