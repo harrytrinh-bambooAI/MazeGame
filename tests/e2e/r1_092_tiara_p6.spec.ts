@@ -6,7 +6,7 @@ const RELAY_PORT = Number(process.env['RELAY_PORT'] ?? 5573);
 import { mkdirSync, appendFileSync } from 'node:fs';
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { startRelayServer } from '../../tools/relay/relay-server.mjs';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, pickRegion } from './helpers';
 
 test.skip(!RELAY_URL, 'đặt VITE_RELAY_URL=ws://127.0.0.1:5573/lan');
 const OUT = '/Users/harry/.claude/jobs/51cfd598/tmp/t370shots/p6';
@@ -152,7 +152,7 @@ for (const { w, h, b } of SIZES) {
       await frame(A.page, `lobby6-host-${tag}`, null);
       step(tag, 'đổi đồ xong');
       // vào làng chung 🏡: cả 6 bé vào, HUD 6 đủ 6 ô
-      await A.page.getByTestId('lobby-region-village').tap();
+      await pickRegion(A.page, 'village');
       for (const p of rest) await expect(p.page.getByTestId('lobby-follow')).toHaveAttribute('data-region', 'village', { timeout: 30_000 });
       await A.page.getByTestId('lobby-start').tap();
       for (const p of ps) await p.page.waitForFunction(() => !!window.__mca?.maze(), null, { timeout: 120_000 });
@@ -293,7 +293,7 @@ test.describe('P6 13-6 đội trưởng rớt', () => {
     const code = await createRoom(A);
     for (const p of rest) await joinCode(p.page, code);
     for (const p of ps) await expect(p.page.locator('[data-testid^="member-"][data-away]')).toHaveCount(4, { timeout: 120_000 });
-    await A.page.getByTestId('lobby-region-village').tap();
+    await pickRegion(A.page, 'village');
     for (const p of rest) await expect(p.page.getByTestId('lobby-follow')).toHaveAttribute('data-region', 'village', { timeout: 60_000 });
     await A.page.getByTestId('lobby-start').tap();
     for (const p of ps) await p.page.waitForFunction(() => !!window.__mca?.maze() && !!window.__mca.party(), null, { timeout: 180_000 });
@@ -327,7 +327,7 @@ test.describe('P6 12x HUD 6 ngã / thẻ bạn / giảm chuyển động', () =>
       const code = await createRoom(A);
       for (const p of rest) await joinCode(p.page, code);
       for (const p of ps) await expect(p.page.locator('[data-testid^="member-"][data-away]')).toHaveCount(4, { timeout: 120_000 });
-      await A.page.getByTestId('lobby-region-village').tap();
+      await pickRegion(A.page, 'village');
       for (const p of rest) await expect(p.page.getByTestId('lobby-follow')).toHaveAttribute('data-region', 'village', { timeout: 60_000 });
       await A.page.getByTestId('lobby-start').tap();
       for (const p of ps) await p.page.waitForFunction(() => !!window.__mca?.maze() && !!window.__mca.party(), null, { timeout: 180_000 });

@@ -2,7 +2,7 @@
 // Chạy: PW_PORT=5486 npx playwright test --project=chromium --workers=1 tests/e2e/modes_102.spec.ts
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, submitCreate, waitForMaze, pickMode } from './helpers';
 
 let relay: LanServer;
 test.beforeAll(async () => {
@@ -21,7 +21,7 @@ async function player(browser: Browser, name: string, size: { width: number; hei
   }, [...ALL_TUTORIALS, 'partyHelp', 'partyRevive']);
   await page.goto('/?res=1');
   await page.getByTestId('register-name').fill(name);
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   await openLobby(page, extra);
   return page;
@@ -43,17 +43,17 @@ async function room(browser: Browser, extra = '') {
   await expect(B.getByTestId('lobby-follow')).toHaveAttribute('data-region', 'forest');
   return { A, B };
 }
-const checked = (p: Page, id: string) => expect(p.getByTestId(id)).toHaveAttribute('aria-checked', 'true');
+const checked = (p: Page, id: string) => expect(p.getByTestId('lobby-pick')).toHaveAttribute('data-mode', id);
 test('đổi chủ: chủ chọn 📜 rồi rời → chủ mới vẫn 📜; 🔦 cũng giữ', async ({ browser }) => {
   test.setTimeout(400_000);
   const { A, B } = await room(browser);
-  await A.getByTestId('lobby-mode-story').tap();
+  await pickMode(A, 'story');
   await expect(B.getByTestId('lobby-follow')).toHaveAttribute('data-mode', 's');
   await A.getByTestId('lobby-leave').tap();
-  await expect(B.getByTestId('lobby-modes')).toBeVisible({ timeout: 30_000 });
-  await checked(B, 'lobby-mode-story');
+  await expect(B.getByTestId('lobby-pick')).toBeVisible({ timeout: 30_000 });
+  await checked(B, 'story');
   await B.waitForTimeout(1500);
-  await checked(B, 'lobby-mode-story');
+  await checked(B, 'story');
 });
 
 test('đổi chủ khi đang 🔦 Hai Đèn: chủ mới vẫn 🔦', async ({ browser }) => {
@@ -63,25 +63,25 @@ test('đổi chủ khi đang 🔦 Hai Đèn: chủ mới vẫn 🔦', async ({ b
   const code = (await A.getByTestId('lobby-code').textContent())!.replace(/\D/g, '');
   await C.getByTestId(`room-card-${code}`).click();
   await expect(C.getByTestId('lobby-code')).toBeVisible();
-  await A.getByTestId('lobby-coop-quest').tap();
-  await checked(A, 'lobby-coop-quest');
+  await pickMode(A, 'coop');
+  await checked(A, 'coop');
   await B.waitForTimeout(1000);
   await A.getByTestId('lobby-leave').tap();
-  await expect(B.getByTestId('lobby-modes')).toBeVisible({ timeout: 30_000 });
-  await checked(B, 'lobby-coop-quest');
+  await expect(B.getByTestId('lobby-pick')).toBeVisible({ timeout: 30_000 });
+  await checked(B, 'coop');
 });
 
 test('đội trưởng tải lại ở sảnh rồi Về đội: vẫn 📜', async ({ browser }) => {
   test.setTimeout(400_000);
   const { A, B } = await room(browser);
-  await A.getByTestId('lobby-mode-story').tap();
+  await pickMode(A, 'story');
   await expect(B.getByTestId('lobby-follow')).toHaveAttribute('data-mode', 's');
   await openLobby(A, '');
   await A.getByTestId('lobby-rejoin').tap();
   await expect(A.getByTestId('lobby-code')).toBeVisible();
-  await checked(A, 'lobby-mode-story');
+  await checked(A, 'story');
   await A.waitForTimeout(1500);
-  await checked(A, 'lobby-mode-story');
+  await checked(A, 'story');
   await expect(B.getByTestId('lobby-follow')).toHaveAttribute('data-mode', 's');
 });
 
@@ -89,7 +89,7 @@ test('đội trưởng tải lại ở sảnh rồi Về đội: vẫn 📜', as
 test('khách theo 📜 rồi rời, tự tạo phòng: 🌀; đội trưởng rời rồi tạo lại cũng 🌀', async ({ browser }) => {
   test.setTimeout(900_000);
   const { A, B } = await room(browser);
-  await A.getByTestId('lobby-mode-story').tap();
+  await pickMode(A, 'story');
   await expect(B.getByTestId('lobby-follow')).toHaveAttribute('data-mode', 's');
   for (const p of [B, A]) {
     // Khách phải xác nhận; nút ✔ tự tắt sau 4 s nên bấm cả hai ngay trong trang (máy tải cao).
@@ -103,8 +103,8 @@ test('khách theo 📜 rồi rời, tự tạo phòng: 🌀; đội trưởng r�
     await p.getByTestId('lobby-create').tap();
     await p.getByTestId('create-ok').tap();
     await expect(p.getByTestId('lobby-code')).toBeVisible();
-    await checked(p, 'lobby-mode-free');
+    await checked(p, 'free');
     await p.waitForTimeout(1000);
-    await checked(p, 'lobby-mode-free');
+    await checked(p, 'free');
   }
 });

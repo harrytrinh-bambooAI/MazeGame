@@ -4,7 +4,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { startRelayServer } from '../../tools/relay/relay-server.mjs';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, pickRegion } from './helpers';
 
 const RELAY_URL = process.env['VITE_RELAY_URL'] ?? '';
 const RELAY_PORT = Number(process.env['RELAY_PORT'] ?? 5272);
@@ -175,8 +175,8 @@ test('11-5 + 11-8: 6 bé ở làng chung thấy nhau, chạm chân dung ra thẻ
   for (let i = 0; i < 6; i++) ps.push(await player(browser, `V${i}`, 'forest_helmet'));
   const [A, ...rest] = ps as [P, P, P, P, P, P];
   await joinAll(ps);
-  await A.page.getByTestId('lobby-region-village').tap();
-  await expect(A.page.getByTestId('lobby-region-village')).toHaveAttribute('aria-checked', 'true');
+  await pickRegion(A.page, 'village');
+  await expect(A.page.getByTestId('lobby-place')).toHaveAttribute('data-region', 'village');
   for (const p of rest) await expect(p.page.getByTestId('lobby-follow')).toHaveAttribute('data-region', 'village', { timeout: 20_000 });
   await A.page.getByTestId('lobby-start').tap();
   for (const p of ps) await p.page.waitForFunction(() => !!window.__mca?.maze(), null, { timeout: 90_000 });

@@ -134,8 +134,16 @@ export class Speech {
   /** Mốc (ms) trước đó synth vừa bị cancel() lúc đang bận: chưa nên speak() mới. */
   private coolUntil = 0;
   unlocked = false;
-  /** Âm lượng giọng 0..1 (bus giọng, US-AUD-04; AudioDirector đặt theo Cài đặt). */
-  volume = 1;
+  private _volume = 1;
+  /** Âm lượng giọng 0..1 (bus giọng, US-AUD-04; AudioDirector đặt theo Cài đặt). Tắt / bật tiếng thì báo để 🔊 / 🔇 đang mở vẽ lại. */
+  get volume() {
+    return this._volume;
+  }
+  set volume(v: number) {
+    const was = this._volume > 0;
+    this._volume = v;
+    if (was !== v > 0) this.emit();
+  }
 
   constructor(
     private synth: SynthLike | null,

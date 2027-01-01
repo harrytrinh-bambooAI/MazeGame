@@ -6,7 +6,7 @@ const RELAY_PORT = Number(process.env['RELAY_PORT'] ?? 5315);
 test.skip(!RELAY_URL, 'đặt VITE_RELAY_URL=ws://127.0.0.1:5315/lan');
 import { expect, test, type Page } from '@playwright/test';
 import { startRelayServer } from '../../tools/relay/relay-server.mjs';
-import { skipTutorials, waitForMaze, submitCreate } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate, pickMode } from './helpers';
 
 test.use({ viewport: { width: 667, height: 375 }, hasTouch: true, isMobile: true });
 
@@ -63,9 +63,11 @@ test('Hai Đèn: 2 ghế, mỗi bé một việc, hoàn thành', async ({ browse
     await expect(B.getByTestId('lobby-code')).toBeVisible();
     await expect(A.getByTestId('lobby-start')).toHaveAttribute('data-alone', '0', { timeout: 10_000 });
     // PD-614: chỉ chủ phòng thấy thẻ; khách không thấy; bấm chọn rồi mới vào.
-    await expect(A.getByTestId('lobby-coop-quest')).toBeVisible({ timeout: 10_000 });
-    await expect(B.getByTestId('lobby-coop-quest')).toHaveCount(0);
-    await A.getByTestId('lobby-coop-quest').tap();
+    await A.getByTestId('lobby-pick').tap();
+      await expect(A.getByTestId('mode-card-coop')).toBeVisible({ timeout: 10_000 });
+      await A.getByTestId('mode-cancel').tap();
+    await expect(B.getByTestId('lobby-pick')).toHaveCount(0);
+    await pickMode(A, 'coop');
     await A.getByTestId('lobby-start').tap();
     for (const p of pages) await p.waitForFunction(() => !!window.__mca?.maze(), null, { timeout: 60_000 });
     for (const p of pages) await p.waitForFunction(() => window.__mca!.party()?.net === 'ok', null, { timeout: 30_000 });

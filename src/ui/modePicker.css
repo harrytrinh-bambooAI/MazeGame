@@ -65,3 +65,10 @@
 /* 54 = 🔊 48 + khe 6; viền 3 + 3. */
 .mp-big .mp-step { flex: none; padding: 0; cursor: pointer; width: min(100%, calc((100cqh - 60px) * 16 / 9 + 6px)); border-color: var(--lime); border-radius: 14px; }
 .mp-big .mp-say { height: 48px; }
+
+/* Máy không có đơn vị cqh (iOS < 16): dòng `width: …cqh` ở trên bị bỏ, nên tính cỡ hình theo màn. */
+@supports not (height: 1cqh) {
+  .mp-mid .mp-step { width: min(224px, 21vw, 36vh); }
+  .mp-zoom .mp-step { width: min(300px, 27vw, 55vh); }
+  .mp-big .mp-step { width: min(100%, 58vh); }
+}
