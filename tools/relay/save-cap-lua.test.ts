@@ -58,7 +58,7 @@ describe.skipIf(!has)('redisStore · mã Lua chạy trên Redis thật', () => {
     });
   /** Giả REST của Upstash: /pipeline → từng lệnh vào Redis thật. */
   const fetch = (async (_url: string, init: { body: string }) => {
-    const out = [];
+    const out: { result?: unknown; error?: string }[] = [];
     for (const c of JSON.parse(init.body) as unknown[][]) {
       const r = await cmd(c);
       out.push(r instanceof Error ? { error: r.message } : { result: r });
@@ -82,7 +82,7 @@ describe.skipIf(!has)('redisStore · mã Lua chạy trên Redis thật', () => {
       }
       await new Promise((r) => setTimeout(r, 50));
     }
-    sock.on('data', (d) => {
+    sock.on('data', (d: Buffer) => {
       buf = Buffer.concat([buf, d]);
       for (let r = parse(buf); r; r = parse(buf)) {
         buf = buf.subarray(r[1]);
@@ -100,8 +100,10 @@ describe.skipIf(!has)('redisStore · mã Lua chạy trên Redis thật', () => {
     await cmd(['FLUSHALL']);
   });
 
-  const rec = (p: string, updatedAt = 1) => ({ save: { p }, updatedAt });
-  const size = (r: object) => Buffer.byteLength(JSON.stringify(r));
+  const rec = (p: string, updatedAt = 1) => ({ id: 'A0001', name: 'Bo', tokens: [] as string[], save: { p }, updatedAt });
+  /** Kho không ghi `tokens` vào bản (khoá riêng). */
+  const kept = ({ tokens: _t, ...r }: ReturnType<typeof rec>) => r;
+  const size = (r: ReturnType<typeof rec>) => Buffer.byteLength(JSON.stringify(kept(r)));
 
   it('tạo: đủ chỗ thì ghi + đếm + token; ID đã có → false; quá trần → full và không để lại gì', async () => {
     const s = store();
@@ -123,7 +125,7 @@ describe.skipIf(!has)('redisStore · mã Lua chạy trên Redis thật', () => {
     expect(await s.putAccount('A0001', rec('c'), 0, first, 10_000)).toBe(false);
     const now = (await s.getAccount('A0001'))!;
     expect(await s.putAccount('A0001', rec('d'.repeat(5000), 3), 0, now, 1000)).toBe('full');
-    expect(await s.getAccount('A0001')).toEqual(second);
+    expect(await s.getAccount('A0001')).toEqual(kept(second));
     expect((await s.stats()).bytes).toBe(size(second));
     const small = rec('e', 4);
     expect(await s.putAccount('A0001', small, 0, now, 10)).toBe(true);
