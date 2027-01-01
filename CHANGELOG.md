@@ -51,6 +51,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Phòng chơi chung còn bạn mang nghề mà máy khác chưa chơi được: nút «Bắt đầu» mờ có ổ khoá (không còn đếm 3-2-1 rồi đứng yên), chạm vào thì được nhắc, và đổi nhân vật được ngay trong phòng.
 - Cây Trấn Phái: Lối hệ Lửa của Pháp Sư hiện màu cam Lửa (trước đó hiện nhầm màu hệ Kim).
 - Màn tạo nhân vật: khi có đủ 5 nghề thử (Sát Thủ + Dược Sĩ, chưa bật Gọi Thú), thẻ nghề không còn bị bẹp và đè nhau trên điện thoại nhỏ.
+- Chơi chung: bạn rớt mạng rồi vào lại ngay trước khi đổi chủ phòng không còn bị đứng hình tới hết ván (K-260101-143).
 
 ## [0.9.9] · 2027-01-01
 
