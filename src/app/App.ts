@@ -652,7 +652,22 @@ export class App {
     return this.play(charId, m.levelId, { runId: m.runId, state: m.state });
   }
 
-  async play(charId: string, levelId = 'forest_01', resume?: { runId: string; state: unknown }, at?: Spot) {
+  /** Đang mở một ván thật (còn chờ đọc / ghi): không cho chen vào Phòng Thử. */
+  private starting = 0;
+  private async whileStarting(open: () => Promise<void>) {
+    this.starting++;
+    try {
+      await open();
+    } finally {
+      this.starting--;
+    }
+  }
+
+  play(charId: string, levelId = 'forest_01', resume?: { runId: string; state: unknown }, at?: Spot) {
+    return this.whileStarting(() => this.openLevel(charId, levelId, resume, at));
+  }
+
+  private async openLevel(charId: string, levelId: string, resume?: { runId: string; state: unknown }, at?: Spot) {
     this.leavePractice();
     this.endParty(levelId === 'village'); // ván chung thoát về làng: giữ phòng cho sảnh
     await this.pullFor(charId);
@@ -681,11 +696,16 @@ export class App {
     this.beginLog(charId, levelId);
     this.store.set({ screen: 'playing', charId, levelId, summary: null });
     this.telemetry.startRun(levelId);
+    this.leavePractice(); // lưới chống kẹt: ván thật bắt đầu thì chế độ thử chắc chắn đã tắt
     this.bus.emit('startLevel', { charId, levelId, resume, ...(at ? { at } : {}) });
   }
 
   /** Vào ván chơi chung (từ sảnh LAN): cùng màn + hạt giống do host chọn; không đụng lượt chơi dở một mình của bé. */
-  async playParty(ctx: PartyContext, charId: string) {
+  playParty(ctx: PartyContext, charId: string) {
+    return this.whileStarting(() => this.openParty(ctx, charId));
+  }
+
+  private async openParty(ctx: PartyContext, charId: string) {
     this.leavePractice();
     this.endParty();
     this.party = ctx;
@@ -711,6 +731,7 @@ export class App {
     this.beginLog(charId, levelId);
     this.store.set({ screen: 'playing', charId, levelId, summary: null });
     this.telemetry.startRun(levelId);
+    this.leavePractice();
     this.bus.emit('startLevel', { charId, levelId });
   }
 
@@ -838,7 +859,7 @@ export class App {
    */
   async enterPractice(choice: { classId?: ClassId; lane?: string } = {}): Promise<boolean> {
     const { charId, screen, inVillage } = this.store.get();
-    if (!HERO_GATE.live || !charId || this.enteringPractice) return false;
+    if (!HERO_GATE.live || !charId || this.enteringPractice || this.starting) return false;
     // Giữa một ván thì không, kể cả đang mở balo / cài đặt / Căn cứ phía trên ván: xét ván còn dở, không chỉ tên màn.
     const inRun = !this.practiceBack && (((screen === 'playing' || screen === 'paused') && !inVillage) || !!this.sceneRun?.open());
     if (inRun) {
@@ -860,7 +881,7 @@ export class App {
       if (classId !== own && HERO_GATE.locked.has(classId)) return false;
       // Cảnh cũ đóng sau khi chế độ thử đã bật (cửa chặn nuốt mọi lệnh) → ghi xong phần nó nợ trước.
       if (!this.practiceBack) await this.sceneRun?.settle();
-      if (this.party || this.waitSess || this.store.get().charId !== charId) return false;
+      if (this.starting || this.party || this.waitSess || this.store.get().charId !== charId) return false;
       const back = this.practiceBack ?? this.whereNow();
       this.service.startTrial(charId, (view) => practiceView(this.content, view, classId, choice.lane));
       this.practiceBack = back;
