@@ -763,7 +763,11 @@ export class NetMirror {
       // Vừa dịch chuyển xa (chui đất, đáp): không trượt từ chỗ cũ.
       const jump = Math.hypot(bx - ax, by - ay) > 400;
       setPos(e, jump ? bx : lerp(ax, bx, k), jump ? by : lerp(ay, by, k));
-      e.hp = num(ra['hp'], e.hp);
+      // K-251231-976: máu tối đa theo chủ phòng (`eh`, K-909) — số máy này tự dựng thiếu kit nên thanh máu lệch. Chủ phòng cũ không gửi: giữ số tự dựng.
+      // Chủ phòng chưa gửi `hp` = quái còn nguyên từ lúc dựng màn → đầy máu theo số của chủ phòng, không phải số tự dựng.
+      const mh = a.eh[uid];
+      if (mh !== undefined) e.maxHp = mh;
+      e.hp = mh !== undefined && a.e[uidS]?.['hp'] === undefined ? mh : num(ra['hp'], e.hp);
       e.state = ENEMY_STATES[num(ra['s'])] ?? e.state;
       const f = num(ra['f']);
       e.facing4 = F4[Math.floor(f / 2)] ?? 'down';
