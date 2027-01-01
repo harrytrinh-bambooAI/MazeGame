@@ -46,6 +46,11 @@ export class Enemy {
   atk: number;
   defense: number;
   aggro = false;
+  /** Lần gần nhất trúng đòn trực tiếp (không tính nhịp độc) và chỗ của bé gây ra; chỉ «Giữ Cổng» đọc. Không vào golden. */
+  struckAt = -Infinity;
+  struckBy = 0;
+  /** «Giữ Cổng»: đang đi đường, không đẩy và không bị quái khác đẩy. */
+  passing = false;
   /** 0.9.6: vừa mất mục tiêu vì bé ẩn (đứng yên, giữ hướng): UI hiện dấu "?". Tắt khi thấy lại bé / hết ẩn. Không RNG, không vào golden. */
   lostSight = false;
   attackDir: Vec = { x: 0, y: 1 };

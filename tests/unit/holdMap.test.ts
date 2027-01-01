@@ -25,7 +25,7 @@ describe('map «Giữ Cổng»', () => {
       const r = resolveLevel(content, id, 50);
       expect(r.level.regionId).toBe(region);
       expect(r.level.level).toBeLessThanOrEqual(content.regionById.get(region)!.levelRange![1]);
-      expect(r.level.spawns.map((s) => s.kind).sort()).toEqual(['hero', 'safe']);
+      expect(r.level.spawns.map((s) => s.kind).sort()).toEqual(['hero', 'hold', 'safe']);
       expect(levelRegion(content, id)).toBe(region);
       expect(isShortRun(id)).toBe(true);
     }

@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (bản 1.0.2, Giữ Cổng): quái đi theo đường tới cổng, bé lại gần hoặc đánh thì quay sang bé rồi về đường, tối đa 6 con đánh cổng cùng lúc; chế độ vẫn khoá, bé chưa thấy gì (K-260101-203, thẻ C3).
 - Nội bộ (bản 1.0.2): ở màn chọn trò / vùng, máy không đọc được (thiếu giọng, mất mạng, tắt tiếng) thì 🔊 thành 🔇, bấm vào mở màn phóng to có chữ để người lớn đọc giúp; màn phóng to xếp lại cho cân; nút không còn nhúc nhích lúc phông chữ đang tải (K-260101-190).
 - Màn chọn trò, chọn vùng có giọng đọc cho mọi trò và mọi vùng.
 - Nội bộ (bản 1.0.2): màn chọn trò và chọn vùng đứng yên khi đổi mục; câu ghi chú không in trên màn nữa mà bấm 🔊 để nghe; thêm bảng chọn vùng (hình to + 🔊). Chưa nối vào sảnh, bé chưa thấy gì khác (K-260101-181).

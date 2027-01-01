@@ -2080,6 +2080,7 @@ export class World {
     e.aggro = true;
     const killed = e.hp <= 0;
     const seat = mods?.seat ?? 0;
+    if (!mods?.dot) (e.struckAt = now), (e.struckBy = seat);
     this.heroes[seat]!.lastCombatAt = now;
     this.emit({ type: 'enemyHit', uid: e.uid, damage: dmg, x: e.pos.x, y: e.pos.y, killed, seat, ...(cm > 1 ? { crit: true } : {}), ...(bs > 1 ? { backstab: true } : {}), ...(mods?.engine ? { eng: true } : {}) });
     if (this.engines && !mods?.engine) this.engines.onHit(this, e, seat, dmg, killed);
@@ -3451,7 +3452,7 @@ export class World {
       if (!a.targetable) continue;
       for (let j = i + 1; j < list.length; j++) {
         const b = list[j]!;
-        if (!b.targetable) continue;
+        if (!b.targetable || a.passing || b.passing) continue;
         const dx = b.pos.x - a.pos.x;
         const dy = b.pos.y - a.pos.y;
         const min = a.radius + b.radius;

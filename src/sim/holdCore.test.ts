@@ -80,7 +80,7 @@ const stats = () => baseStats(content.classes.get('guardian')!, content.progress
 const seats = (n: number): PartySeat[] => Array.from({ length: n }, () => ({ stats: stats() }));
 function probeLevel(region: string, level: number): LevelDef {
   const base = holdLevel(holdLevelId(region, 'thu'), region, level);
-  return { ...base, spawns: [...base.spawns, { id: 'probe', kind: KIND, tx: L.safe.tx, ty: L.safe.ty }] };
+  return { ...base, spawns: [...base.spawns.filter((s) => s.kind !== 'hold'), { id: 'probe', kind: KIND, tx: L.safe.tx, ty: L.safe.ty }] };
 }
 const mk = (n: number, opts: Partial<WorldOptions> = {}, region = 'forest', level = 1) => new World(probeLevel(region, level), content, { seed: 's', party: seats(n), ...opts });
 const foe = (w: World, id: string, tx: number, ty: number, elite = false) => {
@@ -101,13 +101,13 @@ function run(w: World, ms: number): SimEvent[] {
 
 describe('màn cũ không gọi móc nào', () => {
   it('không module nào của game khai luật lõi hay tự lái quái', () => {
-    const live = mechanismModules().filter((m) => m.id !== 'hold-probe');
+    const live = mechanismModules().filter((m) => m.id !== 'hold-probe' && m.id !== 'hold');
     expect(live.length).toBeGreaterThan(5);
     for (const m of live) expect(m.rules, m.id).toBeUndefined();
   });
 
   it('World các vùng và làng: luật rỗng, không lái quái, bảng ngã đúng bảng gốc', () => {
-    const ids = [...REGIONS.map((r) => `gen:${r}:moc`), ...REGIONS.map((r) => `boss:${r}`), 'village', holdLevelId('forest', 'abc')];
+    const ids = [...REGIONS.map((r) => `gen:${r}:moc`), ...REGIONS.map((r) => `boss:${r}`), 'village'];
     let built = 0;
     for (const id of ids) {
       if (id.startsWith('boss:') && !content.regionById.get(id.slice(5))?.bossId) continue;

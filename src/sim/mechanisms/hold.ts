@@ -1,0 +1,314 @@
+// US-102 «Giữ Cổng» (thẻ C3): quái đi đường tới cổng, rẽ sang bé rồi quay về, 6 chỗ đứng đánh cổng, trừ máu cổng, chống kẹt.
+// Cách B (TECH-102 3.2): module tự lái quái lúc đi đường (`enemyDrive`), lúc giao chiến gọi hành vi sẵn có của loại đó.
+// Trường thường của lớp đi vào ảnh mạng và theo chủ phòng mới; trường `#` chỉ chủ phòng giữ (đồng hồ, trạng thái từng con).
+import { Enemy, getBehavior, hitReaction, moveToward } from '../enemy';
+import { FlowField } from '../flowField';
+import { Grid, TILE, type Vec } from '../grid';
+import type { Hero } from '../hero';
+import { HOLD_LAYOUT as L, type Cell } from '../holdMap';
+import type { World } from '../world';
+import { registerMechanism, type MechanismInstance, type MechRules } from './registry';
+
+export const HOLD_ID = 'hold';
+
+/** Quái bắn xa giữ chỗ nhưng đứng lùi 2 ô (AC-102-3-7), cùng số thứ tự với `HOLD_LAYOUT.stands`. */
+export const RANGED_STANDS: readonly Cell[] = L.stands.map((c) =>
+  c.tx === L.gate[0]!.tx ? { tx: c.tx, ty: c.ty < L.gate[0]!.ty ? c.ty - 2 : c.ty + 2 } : { tx: c.tx - 2, ty: c.ty },
+);
+
+export type HoldPhase = 'prep' | 'wave' | 'boss' | 'won' | 'lost';
+export type FoeKind = 'normal' | 'shield' | 'boss';
+export type FoeMode = 'road' | 'fight' | 'slot' | 'wait';
+
+interface Foe {
+  fight: boolean;
+  waiting: boolean;
+  /** Đã đứng đánh bao lâu kể từ lần trừ trước; -1 = chưa tới chỗ. */
+  stand: number;
+  arrivedAt?: number;
+  /** Lần trúng đòn đã xử lý. */
+  seen: number;
+  /** Số bước còn lại ít nhất từng đạt tới đích, và thời gian chưa gần thêm được. */
+  best: number;
+  stuck: number;
+}
+
+const center = (c: Cell): Vec => ({ x: c.tx * TILE + TILE / 2, y: c.ty * TILE + TILE / 2 });
+const dist = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.y - b.y);
+
+const kindOf = (e: Enemy): FoeKind => (e.elite ? 'boss' : e.def.role === 'shield' ? 'shield' : 'normal');
+
+export class HoldInstance implements MechanismInstance {
+  ph: HoldPhase = 'prep';
+  wave = 0;
+  round = 1;
+  hp: number;
+  size = 1;
+  sent = 0;
+  counted: boolean[] = [false, false, false];
+  /** uid giữ từng chỗ đánh cổng; 0 = trống. */
+  slots: number[] = L.stands.map(() => 0);
+  /** uid lớn nhất đã dùng. */
+  uid = 0;
+  lightAll = true;
+
+  readonly #w: World;
+  readonly #foes = new Map<number, Foe>();
+  /** Bản đồ bước tới 6 chỗ đánh; `#aim` là bản đồ riêng của từng chỗ đứng (gần rồi xa). */
+  readonly #road: FlowField;
+  readonly #aim = new Map<string, FlowField>();
+  readonly #speed: number;
+  #rescued = 0;
+
+  constructor(w: World) {
+    this.#w = w;
+    this.hp = w.content.hold.gate.hp;
+    this.#road = this.#field(L.stands);
+    this.#speed = this.#pathLength(center(L.doors[0]![1]!)) / w.content.hold.pathSeconds;
+  }
+
+  /** Số lần phải đưa một con kẹt về đường (mục tiêu trên map chuẩn: 0). */
+  get rescued() {
+    return this.#rescued;
+  }
+
+  arrivedAt(uid: number) {
+    return this.#foes.get(uid)?.arrivedAt;
+  }
+
+  modeOf(uid: number): FoeMode {
+    const f = this.#foes.get(uid);
+    if (f?.fight) return 'fight';
+    if (this.slots.includes(uid)) return 'slot';
+    return f?.waiting ? 'wait' : 'road';
+  }
+
+  #field(cells: readonly Cell[]) {
+    const f = new FlowField(this.#w.grid, 200);
+    f.setTargets(cells.map((c) => c.tx), cells.map((c) => c.ty), cells.length);
+    return f;
+  }
+
+  #aimField(c: Cell) {
+    const key = `${c.tx},${c.ty}`;
+    let f = this.#aim.get(key);
+    if (!f) this.#aim.set(key, (f = this.#field([c])));
+    return f;
+  }
+
+  #pathLength(from: Vec) {
+    let len = 0;
+    for (let at = from, i = 0; i < 200; i++) {
+      const next = this.#road.nextStep(at.x, at.y);
+      if (!next) break;
+      len += dist(at, next);
+      at = next;
+    }
+    return len;
+  }
+
+  /** Một con quái của ván: công theo phần nghìn máu bé, không nhân hệ số nào của mê cung. */
+  spawnFoe(w: World, id: string, tx: number, ty: number, boss = false): Enemy {
+    const def = w.content.enemies.get(id);
+    if (!def) throw new Error(`Giữ Cổng: quái lạ ${id}`);
+    this.uid = w.enemies.reduce((m, e) => Math.max(m, e.uid), this.uid) + 1;
+    const e = new Enemy(this.uid, `hold:${this.uid}`, def, w.level.level, center({ tx, ty }), boss);
+    w.enemies.push(e);
+    this.#foe(w, e);
+    return e;
+  }
+
+  /** Trạng thái riêng của một con; lần đầu gặp (kể cả sau đổi chủ, ảnh mạng không mang các số này) thì đặt công và nhịp. */
+  #foe(w: World, e: Enemy): Foe {
+    let f = this.#foes.get(e.uid);
+    if (f) return f;
+    const cfg = w.content.hold;
+    e.atk = cfg.hitPermille[kindOf(e)];
+    e.cdScale = e.speedMul = e.sightMul = 1;
+    e.teleMs = e.elite ? Math.max(cfg.bossTelegraphMs, e.def.attack.telegraphMs) : e.def.attack.telegraphMs;
+    f = { fight: false, waiting: false, stand: -1, seen: -Infinity, best: Infinity, stuck: 0 };
+    this.#foes.set(e.uid, f);
+    return f;
+  }
+
+  #roadDist(e: Enemy) {
+    return this.#road.distanceAt(Grid.tileOf(e.pos.x), Grid.tileOf(e.pos.y));
+  }
+
+  /** Ô đứng của con giữ chỗ `i`. */
+  #spot(e: Enemy, i: number): Cell {
+    return (e.def.role === 'ranged' ? RANGED_STANDS : L.stands)[i]!;
+  }
+
+  /** Trước vòng quái: nhả chỗ của con đã hạ, rồi phát chỗ trống cho con gần cổng nhất (bằng nhau: con ra trước). */
+  update(w: World) {
+    if (this.ph === 'won' || this.ph === 'lost') return;
+    const byUid = new Map(w.enemies.map((e) => [e.uid, e]));
+    this.slots.forEach((uid, i) => {
+      if (uid && (!byUid.get(uid)?.alive || this.#foes.get(uid)?.fight)) this.slots[i] = 0;
+    });
+    if (!this.slots.includes(0)) return;
+    const { slotAtTiles } = w.content.hold;
+    const near = w.enemies
+      .map((e) => ({ e, d: e.alive ? this.#roadDist(e) : Infinity, f: this.#foes.get(e.uid) }))
+      .filter((x) => x.e.alive && !x.f?.fight && !this.slots.includes(x.e.uid) && (x.d <= slotAtTiles || x.f?.waiting))
+      .sort((a, b) => a.d - b.d);
+    for (const { e } of near) {
+      let best = -1;
+      let bd = Infinity;
+      this.slots.forEach((uid, i) => {
+        const d = dist(e.pos, center(L.stands[i]!));
+        if (!uid && d < bd) (best = i), (bd = d);
+      });
+      if (best < 0) return;
+      this.slots[best] = e.uid;
+      const f = this.#foe(w, e);
+      f.waiting = false;
+      f.stand = -1;
+      f.best = Infinity;
+      f.stuck = 0;
+    }
+  }
+
+  /** Bé đứng và không tàng hình: mục tiêu được. */
+  #seenKids(w: World): Hero[] {
+    return w.heroes.filter((h) => w.isUp(h) && !w.isHidden(h));
+  }
+
+  enemyDrive(w: World, e: Enemy, dt: number): boolean {
+    if (this.ph === 'won' || this.ph === 'lost') return true;
+    const f = this.#foe(w, e);
+    const cfg = w.content.hold.aggro;
+    const ranged = e.def.role === 'ranged';
+    const hit = e.struckAt > f.seen;
+    f.seen = e.struckAt;
+
+    if (f.fight && !(e.state === 'telegraph' || e.state === 'attack' || e.hidden || e.burstLeft > 0)) {
+      const kids = this.#seenKids(w);
+      const leave = (ranged ? cfg.rangedLeaveTiles : cfg.meleeLeaveTiles) * TILE;
+      if (!kids.length || (w.time - e.struckAt >= cfg.minChaseMs && kids.every((h) => dist(e.pos, h.pos) > leave))) {
+        f.fight = false;
+        f.best = Infinity;
+        f.stuck = 0;
+        f.stand = -1;
+        e.aggro = false;
+        e.targetSeat = -1;
+        if (e.state !== 'hurt' && e.state !== 'transform') e.setState('chase', w.time);
+      }
+    } else if (!f.fight) {
+      const kids = this.#seenKids(w);
+      const near = kids
+        .filter((h) => dist(e.pos, h.pos) <= cfg.enterTiles * TILE && w.grid.lineOfSight(e.pos.x, e.pos.y, h.pos.x, h.pos.y))
+        .sort((a, b) => dist(e.pos, a.pos) - dist(e.pos, b.pos))[0];
+      const target = near ?? (hit ? kids.find((h) => h.seat === e.struckBy) ?? kids[0] : undefined);
+      if (target) {
+        f.fight = true;
+        f.waiting = false;
+        f.stand = -1;
+        const slot = this.slots.indexOf(e.uid);
+        if (slot >= 0) this.slots[slot] = 0;
+        e.targetSeat = target.seat;
+        e.targetUntil = w.time + w.scale.stickyMs;
+      }
+    }
+
+    if (f.fight) {
+      e.passing = false;
+      // `home` đi theo quái: không bao giờ "về nhà" (hồi đầy máu) như quái mê cung.
+      e.home = { ...e.pos };
+      e.aggro = true;
+      getBehavior(e.def.behavior)(e, w, dt);
+      return true;
+    }
+    e.aggro = false;
+    if (!hitReaction(e, w, dt)) this.#walk(w, e, f, dt);
+    return true;
+  }
+
+  #walk(w: World, e: Enemy, f: Foe, dt: number) {
+    const gate = center(L.gate[Math.floor(L.gate.length / 2)]!);
+    const slot = this.slots.indexOf(e.uid);
+    // Đang đi thì lách qua nhau (TECH-102 rủi ro 1: lực đẩy làm kẹt ở lối hẹp); đứng đánh, đứng chờ thì vẫn đẩy nhau.
+    const face = () => {
+      e.passing = false;
+      e.state = 'idle';
+      e.face(gate.x - e.pos.x, gate.y - e.pos.y);
+    };
+    let field = this.#road;
+    if (slot >= 0) {
+      const spot = this.#spot(e, slot);
+      const goal = center(spot);
+      const d = dist(e.pos, goal);
+      if (f.stand >= 0 ? d <= TILE : d <= 8) {
+        if (f.stand < 0) {
+          f.stand = 0;
+          f.arrivedAt = w.time;
+        } else f.stand += dt;
+        f.stuck = 0;
+        if (d > 8) moveToward(e, w, goal, this.#speed, dt, false);
+        face();
+        this.#strikeGate(w, e, f);
+        return;
+      }
+      f.stand = -1;
+      field = this.#aimField(spot);
+    } else if (!this.slots.includes(0)) {
+      const d = this.#roadDist(e);
+      // Chờ: đủ gần cổng, hoặc đã chạm đuôi hàng đang chờ phía trước.
+      f.waiting =
+        d <= w.content.hold.waitAtTiles ||
+        w.enemies.some((o) => o !== e && o.alive && this.#foes.get(o.uid)?.waiting && this.#roadDist(o) <= d && dist(e.pos, o.pos) <= e.radius + o.radius + 8);
+      if (f.waiting) {
+        f.stuck = 0;
+        face();
+        return;
+      }
+    } else f.waiting = false;
+
+    e.passing = true;
+    const tx = Grid.tileOf(e.pos.x);
+    const ty = Grid.tileOf(e.pos.y);
+    const left = field.distanceAt(tx, ty);
+    if (left < f.best) {
+      f.best = left;
+      f.stuck = 0;
+    } else if ((f.stuck += dt) >= w.content.hold.stuckMs) {
+      f.stuck = 0;
+      f.best = Infinity;
+      e.pos = center({ tx, ty });
+      w.grid.resolve(e.pos, e.radius);
+      this.#rescued++;
+      return;
+    }
+    const goal = left === 0 ? (slot >= 0 ? center(this.#spot(e, slot)) : center({ tx, ty })) : field.nextStep(e.pos.x, e.pos.y);
+    if (!goal) return;
+    e.state = 'chase';
+    moveToward(e, w, goal, this.#speed, dt, false);
+  }
+
+  #strikeGate(w: World, e: Enemy, f: Foe) {
+    const [points, every] = w.content.hold.gate.damage[kindOf(e)];
+    if (f.stand < every - 0.01) return;
+    f.stand = Math.max(0, f.stand - every);
+    this.hp = Math.max(0, this.hp - points);
+    w.emit({ type: 'enemyAttack', uid: e.uid });
+  }
+}
+
+/** Module Giữ Cổng của màn; ném lỗi nếu màn không có. */
+export function holdOf(w: World): HoldInstance {
+  const m = w.mechs.find((x) => x.id === HOLD_ID);
+  if (!m) throw new Error('Màn không phải Giữ Cổng');
+  return m.inst as HoldInstance;
+}
+
+const RULES: MechRules = {
+  maxSeats: 3,
+  down: { downedMs: 8000, reviveChannelMs: 1500, reviveHpPct: 0.5, riseHpPct: 0.5 },
+  atkPermille: true,
+  noEliteLive: true,
+  noKillReward: true,
+  sendMaxHp: true,
+};
+
+registerMechanism({ id: HOLD_ID, kinds: ['hold'], rules: RULES, create: (w) => new HoldInstance(w) });

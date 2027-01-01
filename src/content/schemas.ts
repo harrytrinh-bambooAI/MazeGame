@@ -181,6 +181,7 @@ export type ModeDef = z.infer<typeof ModeSchema>;
 
 /** US-102 «Giữ Cổng»: bảng đợt quái (`hold.json`). Bộ ba luôn theo thứ tự cận chiến / bắn xa / giáp. */
 const holdTriple = z.tuple([z.number().int().nonnegative(), z.number().int().nonnegative(), z.number().int().nonnegative()]);
+const gateHit = z.tuple([z.number().int().positive(), z.number().int().positive()]);
 const scaledGold = z.object({ base: z.number().int().nonnegative(), perLevel: z.number().int().nonnegative() });
 export const HoldSchema = z.object({
   note: z.string(),
@@ -191,6 +192,17 @@ export const HoldSchema = z.object({
   groupsPerWave: z.array(z.number().int().positive()).min(1),
   groupIntervalMs: z.number().int().positive(),
   enemyByRegion: z.record(z.string(), z.tuple([z.string(), z.string(), z.string()])),
+  /** Cổng: máu, và [điểm, mỗi bao nhiêu ms] theo loại quái đứng đánh. */
+  gate: z.object({ hp: z.number().int().positive(), damage: z.object({ normal: gateHit, shield: gateHit, boss: gateHit }) }),
+  /** Đòn lên bé: phần nghìn máu tối đa của bé bị đánh. */
+  hitPermille: z.object({ normal: z.number().int().positive(), shield: z.number().int().positive(), boss: z.number().int().positive() }),
+  aggro: z.object({ enterTiles: z.number(), meleeLeaveTiles: z.number(), rangedLeaveTiles: z.number(), minChaseMs: z.number().int() }),
+  /** Đi hết đường từ cửa tới cổng. */
+  pathSeconds: z.number().positive(),
+  slotAtTiles: z.number().int(),
+  waitAtTiles: z.number().int(),
+  stuckMs: z.number().int().positive(),
+  bossTelegraphMs: z.number().int().positive(),
 });
 export type HoldDef = z.infer<typeof HoldSchema>;
 

@@ -50,7 +50,7 @@ export function holdLevel(id: string, regionId: string, level: number): LevelDef
   for (const r of [...ROAD, YARD]) for (const c of cells(r)) grid.set(c.tx, c.ty, Tile.Floor);
   for (const c of HOLD_LAYOUT.gate) grid.set(c.tx, c.ty, Tile.Gate);
   const { tx, ty } = HOLD_LAYOUT.safe;
-  return { id, regionId, level, grid, spawns: [{ id: 'hero1', kind: 'hero', tx, ty }, { id: 'safe1', kind: 'safe', tx, ty }] };
+  return { id, regionId, level, grid, spawns: [{ id: 'hero1', kind: 'hero', tx, ty }, { id: 'safe1', kind: 'safe', tx, ty }, { id: 'hold1', kind: 'hold', tx: HOLD_LAYOUT.gate[0]!.tx, ty: HOLD_LAYOUT.gate[0]!.ty }] };
 }
 
 /**
