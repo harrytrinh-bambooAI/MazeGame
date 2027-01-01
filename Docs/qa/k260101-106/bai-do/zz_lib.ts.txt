@@ -1,0 +1,96 @@
+import { appendFileSync } from 'node:fs';
+import { expect, type Browser, type Page } from '@playwright/test';
+import { ALL_TUTORIALS, waitForMaze } from './helpers';
+export const OUT = '/Users/harry/.claude/jobs/51cfd598/tmp/an106-tmp/out';
+export const TAG = process.env['AN_TAG'] ?? 'rc';
+export const log = (id: string, v: unknown) => { const s = `${new Date().toTimeString().slice(0, 8)} [${TAG}] ${id} ${JSON.stringify(v)}`; console.log('@@ ' + s); appendFileSync(`${OUT}/nhatky-${TAG}.log`, s + '\n'); };
+export interface P { page: Page; name: string }
+export async function member(browser: Browser, port: number, name: string, i: number, q = ''): Promise<P> {
+  const ctx = await browser.newContext({ viewport: i % 2 ? { width: 932, height: 430 } : { width: 667, height: 375 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => log(name + ' pageerror', e.message));
+  page.on('console', (m) => m.type() === 'error' && log(name + ' console', m.text().slice(0, 200)));
+  await page.addInitScript((ids) => { localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids, coachDone: ['*'] })); localStorage.setItem('mca.partyGuide.seen', '1'); }, ALL_TUTORIALS);
+  await page.goto('/?res=1' + q);
+  await expect(page.getByTestId('register-name')).toBeVisible({ timeout: 180_000 });
+  await page.getByTestId('register-name').fill(name);
+  await page.keyboard.press('Enter');
+  await waitForMaze(page);
+  await page.goto(`/?res=1&lobby&lan=127.0.0.1:${port}${q}`);
+  await expect(page.getByTestId('lobby')).toBeVisible({ timeout: 120_000 });
+  await page.getByTestId('net-pick-lan').click();
+  return { page, name };
+}
+export async function room(players: P[]): Promise<string> {
+  const [h, ...g] = players as [P, ...P[]];
+  await h.page.getByTestId('lobby-create').tap();
+  await h.page.getByTestId('create-ok').tap();
+  await expect(h.page.getByTestId('lobby-code')).toBeVisible();
+  const code = (await h.page.getByTestId('lobby-code').textContent())!.replace(/\D/g, '');
+  for (const p of g) { await p.page.getByTestId(`room-card-${code}`).tap(); await expect(p.page.getByTestId('lobby-code')).toBeVisible(); }
+  await expect(h.page.getByTestId('lobby-start')).toBeEnabled({ timeout: 30_000 });
+  return code;
+}
+export const ev = <T = any,>(p: P, body: string) => p.page.evaluate(`(() => { const app = window.__mca.app; ${body} })()`) as Promise<T>;
+export async function state(p: P) {
+  return p.page.evaluate(() => {
+    const a = window.__mca!.app as any; const s = a.store.get(); const l = a.lobbySess; const v: any = window.__mca!.party();
+    const vis = [...document.querySelectorAll('[data-testid]')].filter((e) => { const r = (e as HTMLElement).getBoundingClientRect(); return r.width > 0 && r.height > 0; }).map((e) => e.getAttribute('data-testid'));
+    const c = a.character;
+    return { screen: s.screen, level: String(s.levelId).slice(0, 30), inVillage: s.inVillage, party: a.party ? { phase: a.party.session.room.phase, members: a.party.session.room.members.map((m: any) => m.seat + (m.away ? 'away' : '')), seat: v?.seat, role: v?.role, heroes: v?.heroes?.length } : null,
+      kept: l ? { phase: l.room.phase, members: l.room.members.map((m: any) => m.seat + (m.away ? 'away' : '')), me: l.room.me } : null, wait: !!a.waitSess, autoOpen: s.partyAutoOpen,
+      char: c ? { lv: c.level, exp: c.exp, gold: c.gold, ff: c.fireflies } : null, testids: [...new Set(vis)].slice(0, 60) };
+  });
+}
+export const snap = async (players: P[], name: string) => { for (const p of players) { await p.page.screenshot({ path: `${OUT}/${TAG}-${name}-${p.name}.png` }); log(`${name} ${p.name}`, await state(p)); } };
+export async function toMaze(players: P[]) {
+  for (const p of players) await p.page.waitForFunction(() => !!window.__mca?.maze() && (window.__mca as any).party()?.net === 'ok', null, { timeout: 240_000 });
+}
+export async function win(players: P[]) {
+  await players[0]!.page.evaluate(`(() => { const m = window.__mca.maze(); m.finished = true; m.partyEnded = true; m.hostLink?.end('win'); return window.__mca.app.completeLevel(); })()`);
+  for (const p of players) await expect(p.page.getByTestId('victory')).toBeVisible({ timeout: 90_000 });
+}
+export async function toVillage(players: P[]) {
+  await players[0]!.page.getByTestId('victory-village').tap();
+  for (const p of players) await p.page.waitForFunction(() => (window.__mca as any).maze()?.world.level.id === 'village' && (window.__mca as any).party()?.net === 'ok', null, { timeout: 240_000 });
+}
+/** Chủ đặt bé `seat` đứng cạnh vật trong làng (world của chủ quyết), rồi máy `p` bấm E. */
+export async function goTo(host: P, seat: number, pick: string) {
+  await host.page.evaluate(`(() => { const w = window.__mca.maze().world; const n = w.npcs.find((n) => ${pick}); const h = w.heroes[${seat}]; h.pos.x = h.prev.x = n.tx * 64 + 32; h.pos.y = h.prev.y = (n.ty + 1) * 64 + 20; })()`);
+  await host.page.waitForTimeout(2500);
+}
+export async function hostToLobby(h: P, port: number) {
+  await goTo(h, 0, `n.kind === 'gate' && n.regionId === 'forest'`);
+  await h.page.screenshot({ path: `${OUT}/${TAG}-cong-${h.name}.png` });
+  await expect(async () => { if (!(await h.page.getByTestId('journey-party').isVisible())) { await h.page.keyboard.down('e'); await h.page.waitForTimeout(700); await h.page.keyboard.up('e'); } await expect(h.page.getByTestId('journey-party')).toBeVisible({ timeout: 5000 }); }).toPass({ timeout: 60_000 });
+}
+import { connect, createServer, type Server, type Socket } from 'node:net';
+/** Dây mạng của một máy: `cut()` rút, `plug()` cắm lại. */
+export async function proxy(port: number) {
+  const live = new Set<Socket>(); let down = false;
+  const srv: Server = createServer((a) => { if (down) return a.destroy(); const b = connect(port, '127.0.0.1'); for (const [x, y] of [[a, b], [b, a]] as const) { live.add(x); x.on('data', (d) => y.write(d)); x.on('error', () => y.destroy()); x.on('close', () => { live.delete(x); y.destroy(); }); } });
+  await new Promise<void>((r) => srv.listen(0, '127.0.0.1', r));
+  return { port: (srv.address() as { port: number }).port, cut: () => { down = true; for (const s of live) s.destroy(); }, plug: () => { down = false; }, close: () => { for (const s of live) s.destroy(); srv.close(); } };
+}
+/** Bé mở sảnh từ Làng riêng: cổng Rừng → Hành trình → 👥 Cùng bạn. */
+export async function villageToLobby(p: P) {
+  const lob = p.page.getByTestId('lobby'), jp = p.page.getByTestId('journey-party');
+  await goTo(p, 0, `n.kind === 'gate' && n.regionId === 'forest'`);
+  await expect(async () => { if (!(await lob.isVisible()) && !(await jp.isVisible())) { await p.page.keyboard.down('e'); await p.page.waitForTimeout(700); await p.page.keyboard.up('e'); } await expect(lob.or(jp).first()).toBeVisible({ timeout: 5000 }); }).toPass({ timeout: 60_000 });
+  if (await jp.isVisible()) await jp.tap();
+  await expect(lob).toBeVisible({ timeout: 30_000 });
+  if (await p.page.getByTestId('net-pick-lan').isVisible()) await p.page.getByTestId('net-pick-lan').tap();
+  await p.page.waitForTimeout(3000);
+}
+/** Ván 1 xong đúng lúc máy `lost` mất mạng; trả về khi các máy còn nối đã ở màn thắng và thấy bạn vắng. */
+export async function winWhileLost(host: P, lost: P, px: { cut(): void }, others: P[] = []) {
+  px.cut();
+  await host.page.waitForFunction(() => (window.__mca as any).party()?.net !== undefined && (window.__mca!.app as any).party.session.room.members.some((m: any) => m.away), null, { timeout: 60_000 });
+  await win([host, ...others]);
+}
+export async function lostBackInVillage(lost: P, px: { plug(): void }) {
+  px.plug();
+  await lost.page.waitForFunction(() => (window.__mca as any).maze()?.world.level.id === 'village' && !!(window.__mca!.app as any).lobbySess, null, { timeout: 90_000 });
+  await lost.page.waitForTimeout(3000);
+}
+export const secs = (t0: number) => Math.round((Date.now() - t0) / 100) / 10;

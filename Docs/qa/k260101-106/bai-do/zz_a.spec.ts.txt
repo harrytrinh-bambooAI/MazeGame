@@ -1,0 +1,58 @@
+import { expect, test } from '@playwright/test';
+import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
+import * as L from './zz_lib';
+let relay: LanServer;
+test.beforeAll(async () => { relay = await startLanServer({ port: 0, host: '127.0.0.1' }); });
+test.afterAll(async () => { await relay.close(); });
+for (const way of ['sanh', 'ditiep'] as const) {
+  test(`a-${way}`, async ({ browser }) => {
+    test.setTimeout(900_000);
+    const px = await L.proxy(relay.port);
+    const A = await L.member(browser, relay.port, 'Bo', 0), B = await L.member(browser, px.port, 'Sua', 1);
+    await L.room([A, B]); await A.page.getByTestId('lobby-start').tap(); await L.toMaze([A, B]);
+    await L.winWhileLost(A, B, px);
+    await L.snap([A], `a-${way}-1-thang`);
+    if (way === 'sanh') {
+      await A.page.getByTestId('victory-village').tap(); // bạn đang vắng → chủ về Làng riêng, giữ phòng
+      await A.page.waitForFunction(() => (window.__mca as any).maze()?.world.level.id === 'village', null, { timeout: 120_000 });
+      await L.lostBackInVillage(B, px);
+      await L.snap([A, B], `a-${way}-2-khachVeLang`);
+      await L.villageToLobby(A);
+      await L.snap([A], `a-${way}-3-chuSanh`);
+      await expect(A.page.getByTestId('lobby-start')).toHaveAttribute('aria-disabled', 'false', { timeout: 60_000 });
+    } else {
+      await L.lostBackInVillage(B, px);
+      await L.snap([A, B], `a-${way}-2-khachVeLang`);
+      await expect(A.page.getByTestId('new-maze')).toHaveAttribute('data-next', 'ready', { timeout: 60_000 });
+    }
+    await A.page.getByTestId(way === 'sanh' ? 'lobby-start' : 'new-maze').tap();
+    const t0 = Date.now();
+    await A.page.waitForFunction(() => { const id = (window.__mca as any).maze()?.world.level.id; return !!id && id !== 'village'; }, null, { timeout: 180_000 });
+    await A.page.waitForTimeout(12_000);
+    L.log('a: giay tu luc chu bam', L.secs(t0));
+    await L.snap([A, B], `a-${way}-4-chuBatDau`);
+    // Khách mở lại sảnh
+    await L.villageToLobby(B);
+    L.log('a: khach mo sanh sau (s)', L.secs(t0));
+    await L.snap([A, B], `a-${way}-5-khachMoSanh`);
+    const re = B.page.getByTestId('lobby-rejoin');
+    const card = B.page.locator('[data-testid^="room-card-"]').first();
+    L.log('a: co nut Ve doi / the phong', { veDoi: await re.isVisible(), thePhong: await card.isVisible() });
+    if (await re.isVisible()) await re.tap(); else if (await card.isVisible()) await card.tap();
+    await B.page.waitForTimeout(8000);
+    await L.snap([A, B], `a-${way}-6-khachVaoLai`);
+    // Chủ thắng ván 2 rồi bấm Đi tiếp: khách có vào được ván 3 không
+    await L.win([A]).catch((e) => L.log('a: thang van 2 loi', String(e).slice(0, 200)));
+    await A.page.waitForTimeout(6000);
+    await L.snap([A, B], `a-${way}-7-sauVan2`);
+    const nx = A.page.getByTestId('new-maze');
+    if (await nx.isVisible()) {
+      await nx.tap();
+      const ok = await B.page.waitForFunction(() => { const id = (window.__mca as any).maze()?.world.level.id; return !!id && id !== 'village' && (window.__mca as any).party()?.net === 'ok'; }, null, { timeout: 120_000 }).then(() => true, () => false);
+      L.log('a: khach vao van 3', { ok, giayTuLucChuBatDauVan2: L.secs(t0) });
+      await A.page.waitForTimeout(3000);
+      await L.snap([A, B], `a-${way}-8-van3`);
+    }
+    px.close();
+  });
+}

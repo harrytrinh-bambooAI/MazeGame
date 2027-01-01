@@ -1,0 +1,74 @@
+import { expect, test } from '@playwright/test';
+import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import * as L from './zz_lib';
+test('TC-099-5-21', async ({ browser }) => {
+  test.setTimeout(2_400_000);
+  const ctx = await browser.newContext({ viewport: { width: 667, height: 375 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  const errs: string[] = [];
+  page.on('pageerror', (e) => errs.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && errs.push(m.text().slice(0, 200)));
+  await page.addInitScript((ids) => { localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids, coachDone: ['*'] })); }, ALL_TUTORIALS);
+  await page.goto('/?res=1&cls4');
+  await expect(page.getByTestId('register-name')).toBeVisible({ timeout: 180_000 });
+  await page.locator('.class-card', { has: page.getByTestId('head-beastmaster') }).click();
+  await page.getByTestId('register-name').fill('Thu');
+  await page.keyboard.press('Enter');
+  await waitForMaze(page);
+  const info = () => page.evaluate(() => {
+    const a = window.__mca!.app as any, m: any = window.__mca!.maze(), w = m?.world, h = w?.heroes[0], c = a.character;
+    return { screen: a.store.get().screen, level: String(a.store.get().levelId), lv: c?.level, cls: c?.classId, K: h?.skills?.K?.id ?? null, hp: h ? `${Math.round(h.hp)}/${h.maxHp}` : null, st: h?.state, t: w ? Math.round(w.time / 1000) : 0, pos: h ? [Math.round(h.pos.x), Math.round(h.pos.y)] : null,
+      q: w?.quests?.map((x: any) => `${x.templateId}:${x.progress}/${x.target}`), done: c?.storyDone ?? c?.story, cheats: a.store.get().settings.cheats,
+      ids: [...document.querySelectorAll('[data-testid]')].filter((e) => { const r = (e as HTMLElement).getBoundingClientRect(); return r.width > 0 && r.height > 0; }).map((e) => e.getAttribute('data-testid')).filter((x) => !/^(touch|hud|debug)/.test(x!)).slice(0, 25) };
+  });
+  const drive = () => page.evaluate(async () => {
+    const { Bot } = await import('/src/sim/bot.ts' as string);
+    const m: any = window.__mca!.maze(); if (!m?.world || (m as any).__bot) return;
+    const bot = new Bot(m.world); (m as any).__bot = bot;
+    const k = { n: 0 };
+    m.events.on('prestep', () => { window.__mca!.setInput(bot.input()); k.n++; });
+    m.events.on('shutdown', () => window.__mca!.setInput(null));
+  });
+  L.log('q start', await info());
+  await page.evaluate(() => (window.__mca!.app as any).openJourneys('forest'));
+  for (let n = 1; n <= 4; n++) {
+    const id = `MQ01-0${n}`;
+    if (n === 1) { await page.getByTestId('journey-region-forest').waitFor({ timeout: 60_000 }); await page.screenshot({ path: `${L.OUT}/q-${n}-0-hanhtrinh.png` }); await page.getByTestId('journey-region-forest').tap(); }
+    await expect(async () => {
+      const d = page.getByRole('dialog').getByRole('button', { name: /Tiếp ▶|Lên đường|Xong|Đã hiểu/ }).first();
+      if (await d.isVisible()) await d.tap({ timeout: 5000 });
+      expect(await page.evaluate((i) => String((window.__mca!.app as any).store.get().levelId).includes(i), id)).toBe(true);
+    }).toPass({ timeout: 120_000, intervals: [1000] });
+    await page.waitForFunction((i) => String((window.__mca!.app as any).store.get().levelId).includes(i) && !!window.__mca!.maze(), id, { timeout: 120_000 });
+    await page.waitForTimeout(1500);
+    const t0 = Date.now();
+    let last = 0, won = false, sawK: any = null, shots = 0;
+    await page.screenshot({ path: `${L.OUT}/q-${n}-1-vao.png` });
+    L.log(id + ' vao', await info());
+    while (Date.now() - t0 < 900_000) {
+      const i = await info();
+      if (i.K && !sawK) { sawK = { K: i.K, lv: i.lv }; L.log(id + ' chieu K', sawK); await page.screenshot({ path: `${L.OUT}/q-${n}-2-chieuK.png` }); }
+      if (i.screen === 'victory') { won = true; break; }
+      if (i.screen === 'playing') await drive();
+      let acted = false;
+      const dl = page.getByRole('dialog').getByRole('button', { name: /Tiếp ▶|Lên đường|Xong|Đã hiểu|Nhận/ }).first();
+      if (await dl.isVisible()) { await dl.tap({ timeout: 5000 }).catch(() => {}); acted = true; }
+      else for (const b of ['story-next', 'tutorial-ok', 'skill-popup-ok', 'boss-pick-ok', 'trial-done', 'lane-hint-close', 'pick-close']) {
+        const loc = page.getByTestId(b).first();
+        if (await loc.isVisible()) { await loc.tap({ timeout: 5000 }).catch(() => {}); acted = true; break; }
+      }
+      if (!acted && i.screen !== 'playing' && Date.now() - last > 20_000) { L.log(id + ' man hinh la', i); await page.screenshot({ path: `${L.OUT}/q-${n}-la-${shots++}.png` }); await page.keyboard.press('Enter'); }
+      if (Date.now() - last > 45_000) { L.log(id + ' dang chay', { ...i, ids: undefined, giay: L.secs(t0) }); last = Date.now(); }
+      await page.waitForTimeout(700);
+    }
+    await page.evaluate(() => window.__mca!.setInput(null));
+    await page.waitForTimeout(2500);
+    await page.screenshot({ path: `${L.OUT}/q-${n}-3-ket.png` });
+    L.log(id + ' ket', { won, giay: L.secs(t0), ...(await info()), err: errs.slice(0, 3) });
+    expect(won, id).toBe(true);
+    if (n < 4) {
+      await page.getByTestId('new-maze').tap();
+      await page.waitForTimeout(4000);
+    }
+  }
+});

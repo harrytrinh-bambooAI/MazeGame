@@ -5,6 +5,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 ## [Chưa phát hành]
 
 - K-251231-930: phân loại 31 bài kiểm trình duyệt đang đỏ trước khi đóng 0.9.9: không có lỗi game mới; phần lớn là bài kiểm cũ hoặc do máy tải, có một lỗi nhỏ sẵn có (nút ✕ của thẻ kỷ niệm sát mép màn hình).
+- Kiểm thử (K-260101-106): dựng lại được lỗi bé khách bị bỏ lại ở Làng khi chủ phòng bấm ván kế sau lúc bé mất mạng (có từ 0.9.6); bài chơi liền 4 nhiệm vụ của Gọi Thú mới xong nhiệm vụ đầu.
 - K-260101-20: xong các ca trình duyệt của bản 0.9.9 (trừ một ca nhiệm vụ mở đầu Gọi Thú); còn hình sói, chim hơi to và cài đặt "giảm chuyển động" của máy chưa được màn chơi nghe theo.
 - K-260101-96: sửa và thêm ca kiểm theo 8 điểm mới chốt (chỗ xuất phát tổ 4–6, về Làng sau khi thua, bạn đang chờ, thứ tự danh hiệu, hình đổi nghề, phòng trùm) và các lỗi phòng chơi chung vừa sửa; chưa chạy.
 - K-260101-86: hai bộ ca «Giữ Cổng», «Giữ Đèn» khớp bản mới quái bắn xa bỏ đuổi khi quá 7 ô.

@@ -1,0 +1,44 @@
+import { expect, test } from '@playwright/test';
+import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
+import * as L from './zz_lib';
+let relay: LanServer;
+test.beforeAll(async () => { relay = await startLanServer({ port: 0, host: '127.0.0.1' }); });
+test.afterAll(async () => { await relay.close(); });
+const inMaze = (p: L.P) => p.page.waitForFunction(() => { const id = (window.__mca as any).maze()?.world.level.id; return !!id && id !== 'village'; }, null, { timeout: 180_000 });
+for (const way of ['ditiep', 'sanh'] as const) {
+  test(`c-${way}`, async ({ browser }) => {
+    test.setTimeout(900_000);
+    const pb = await L.proxy(relay.port), pc = await L.proxy(relay.port);
+    const A = await L.member(browser, relay.port, 'Bo', 0), B = await L.member(browser, pb.port, 'Sua', 1), C = await L.member(browser, pc.port, 'Kem', 2);
+    await L.room([A, B, C]); await expect(A.page.getByTestId('member-2')).toBeVisible(); await A.page.getByTestId('lobby-start').tap(); await L.toMaze([A, B, C]);
+    if (way === 'ditiep') {
+      await L.winWhileLost(A, C, pc, [B]);
+      await L.lostBackInVillage(C, pc);
+      await expect(A.page.getByTestId('new-maze')).toHaveAttribute('data-next', 'ready', { timeout: 60_000 });
+    } else {
+      pb.cut(); pc.cut();
+      await A.page.waitForFunction(() => (window.__mca!.app as any).party.session.room.members.filter((m: any) => m.away).length === 2, null, { timeout: 60_000 });
+      await L.win([A]);
+      await A.page.getByTestId('victory-village').tap();
+      await A.page.waitForFunction(() => (window.__mca as any).maze()?.world.level.id === 'village', null, { timeout: 120_000 });
+      await L.lostBackInVillage(B, pb); await L.lostBackInVillage(C, pc);
+      await L.villageToLobby(A);
+      await L.villageToLobby(B); // bé này đã mở sảnh, chờ đội trưởng
+      await expect(A.page.getByTestId('lobby-start')).toHaveAttribute('aria-disabled', 'false', { timeout: 60_000 });
+    }
+    await L.snap([A, B, C], `c-${way}-1-truoc`);
+    await A.page.getByTestId(way === 'sanh' ? 'lobby-start' : 'new-maze').tap();
+    await inMaze(A); await inMaze(B);
+    await A.page.waitForTimeout(12_000);
+    await L.snap([A, B, C], `c-${way}-2-chuBatDau`);
+    L.log(`c-${way} anh hung`, await L.ev(A, 'const w = window.__mca.maze().world; return { n: w.heroes.length, removed: w.heroes.map((h) => !!h.removed), members: app.party.session.room.members.map((m) => m.seat), party: app.party.session.room.party }'));
+    await L.villageToLobby(C);
+    await C.page.waitForTimeout(3000);
+    await L.snap([C], `c-${way}-3-khachMoSanh`);
+    const card = C.page.locator('[data-testid^="room-card-"]').first();
+    if (await card.isVisible()) await card.tap();
+    await C.page.waitForTimeout(8000);
+    await L.snap([A, C], `c-${way}-4-vaoLai`);
+    pb.close(); pc.close();
+  });
+}

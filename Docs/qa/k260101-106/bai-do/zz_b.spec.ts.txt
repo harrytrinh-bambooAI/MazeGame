@@ -1,0 +1,32 @@
+import { expect, test } from '@playwright/test';
+import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
+import * as L from './zz_lib';
+let relay: LanServer;
+test.beforeAll(async () => { relay = await startLanServer({ port: 0, host: '127.0.0.1' }); });
+test.afterAll(async () => { await relay.close(); });
+for (const what of ['balo', 'noichuyen', 'cuahang'] as const) {
+  test(`b-${what}`, async ({ browser }) => {
+    test.setTimeout(600_000);
+    const px = await L.proxy(relay.port);
+    const A = await L.member(browser, relay.port, 'Bo', 0), B = await L.member(browser, px.port, 'Sua', 1);
+    await L.room([A, B]); await A.page.getByTestId('lobby-start').tap(); await L.toMaze([A, B]);
+    await L.winWhileLost(A, B, px);
+    await L.lostBackInVillage(B, px);
+    if (what === 'balo') await B.page.getByTestId('touch-bag').tap();
+    else {
+      await L.goTo(B, 0, `n.npcId === '${what === 'cuahang' ? 'bao' : 'hai'}'`);
+      await expect(async () => { await B.page.keyboard.down('e'); await B.page.waitForTimeout(700); await B.page.keyboard.up('e'); expect((await L.ev(B, 'return app.store.get().screen')) !== 'playing' || (await B.page.getByRole('dialog').first().isVisible())).toBe(true); }).toPass({ timeout: 45_000 });
+    }
+    await B.page.waitForTimeout(3000);
+    await L.snap([B], `b-${what}-1-truoc`);
+    const dlg = () => B.page.getByRole('dialog').first().isVisible();
+    const before = [await L.ev(B, 'return app.store.get().screen'), await dlg()];
+    await expect(A.page.getByTestId('new-maze')).toHaveAttribute('data-next', 'ready', { timeout: 60_000 });
+    await A.page.getByTestId('new-maze').tap();
+    await A.page.waitForFunction(() => { const id = (window.__mca as any).maze()?.world.level.id; return !!id && id !== 'village'; }, null, { timeout: 180_000 });
+    await A.page.waitForTimeout(12_000);
+    await L.snap([A, B], `b-${what}-2-chuBatDau`);
+    L.log(`b-${what}`, { manHinhTruoc: before, manHinhSau: [await L.ev(B, 'return app.store.get().screen'), await dlg()] });
+    px.close();
+  });
+}
