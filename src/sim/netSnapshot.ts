@@ -960,6 +960,8 @@ export function promoteMirror(mirror: NetMirror, frame: NetFrame, seats: readonl
   }
   w.projectiles.length = 0;
   w.heroShots.length = 0;
+  // Máy từng làm chủ rồi xuống khách còn giữ đòn hẹn giờ / vùng của lần trước (ảnh không mang theo) → lên chủ lại thì nổ bù: xoá (K-251231-969).
+  w.clearPending();
   w.beasts.length = 0; // TECH-099 §3.2: ảnh thiếu sát thương, nhịp, sức kéo nên không dựng lại được; giữ là còn hình mà hết tác dụng (PD-746)
   // Dựng mới theo nhóm hiện tại (khách không có cỗ máy; máy từng làm chủ còn lane / thanh Giáp cũ) → Giáp, lớp TÍCH bắt đầu từ 0.
   (w as { engines: Engines | null }).engines = engines ? new Engines(engines) : null;
