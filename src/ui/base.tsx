@@ -412,7 +412,7 @@ function QuickSellConfirm({ app, onClose }: { app: App; onClose: () => void }) {
   );
 }
 
-/** Điện thoại ngang: búp bê giấy + lưới đồ icon (DES-BAG-01). Chạm ô trống = lọc lưới theo ô; chi tiết thay lưới (667) hoặc cột riêng (≥ 860). */
+/** Điện thoại ngang: búp bê giấy + lưới đồ icon (DES-BAG-01). Chạm ô trống = lọc lưới theo ô; chi tiết thay lưới (điện thoại) hoặc cột riêng (iPad / PC). */
 function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
   const view = useChar(app)!;
   const c = view.character;
