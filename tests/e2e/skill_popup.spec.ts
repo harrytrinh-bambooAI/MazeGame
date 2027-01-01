@@ -1,5 +1,5 @@
 import { expect, devices, test, type Browser, type CDPSession, type Page } from '@playwright/test';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 // K-251226-42 · Pop-up mô tả chiêu (DES-SKILL-01 mục 3, SKL-UI-01/02): hover ô chiêu HUD (máy tính), giữ ~0,5 s nút cảm ứng
 // (thả ra KHÔNG ra chiêu, game không dừng), 🔊 đọc tên + mô tả, chiêu khoá hiện 🔒 + cấp; icon đòn J `atk_<vũ khí>` ở nút cảm ứng.
@@ -53,10 +53,10 @@ async function open(browser: Browser, v: { w: number; h: number }, touch: boolea
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/?res=1');
-  await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible();
+  await expect(page.getByTestId('register-name')).toBeVisible();
   if (touch) await page.getByTestId('register-name').tap();
   await page.keyboard.type('Kem');
-  if (touch) await page.getByTestId('start').tap();
+  if (touch) await submitCreate(page, 'tap');
   else await page.keyboard.press('Enter');
   await waitForMaze(page);
   await page.waitForTimeout(600);

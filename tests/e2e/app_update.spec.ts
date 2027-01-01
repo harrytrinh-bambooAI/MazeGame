@@ -3,7 +3,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { ALL_TUTORIALS } from './helpers';
+import { ALL_TUTORIALS, submitCreate } from './helpers';
 
 // UPD-01: PWA đã cài cập nhật lên bản mới không cần gỡ/cài lại, giữ nguyên save.
 // Dựng 2 bản build khác nội dung (B = A + dấu bản + sw.js khác), chạy `vite preview` CÙNG một cổng: A → tắt → B.
@@ -111,7 +111,7 @@ for (const vp of [{ w: 667, h: 375 }, { w: 932, h: 430 }]) {
     // Bản A: tạo nhân vật (save), đợi service worker nắm quyền điều khiển.
     await page.goto('/?res=1');
     await page.getByTestId('register-name').fill('Bao');
-    await page.getByTestId('start').tap();
+    await submitCreate(page, 'tap');
     await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 30_000 }).toBe(true);
     await page.waitForTimeout(1500); // đợi lưu
     await page.goto('/?res=1');
@@ -163,7 +163,7 @@ test('UPD-01 · đang trong ván không tải lại; về màn tiêu đề mới
   const page = await ctx.newPage();
   await page.goto('/?res=1');
   await page.getByTestId('register-name').fill('Bao');
-  await page.getByTestId('start').tap();
+  await submitCreate(page, 'tap');
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 30_000 }).toBe(true);
   await serve('b');
   await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r?.update()));
@@ -193,7 +193,7 @@ test('UPD-02 · bản chờ: sảnh chơi cùng không có 🔄; Cài đặt t�
   const page = await ctx.newPage();
   await page.goto('/?res=1');
   await page.getByTestId('register-name').fill('Bao');
-  await page.getByTestId('start').tap();
+  await submitCreate(page, 'tap');
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 30_000 }).toBe(true);
   await expect(page.locator('canvas').first()).toBeVisible({ timeout: 30_000 }); // đã vào mê cung
   await page.waitForTimeout(3000);
@@ -229,7 +229,7 @@ async function titleWithSw(browser: import('@playwright/test').Browser, extra: {
   const page = await ctx.newPage();
   await page.goto('/?res=1&dev');
   await page.getByTestId('register-name').fill('Bao');
-  await page.getByTestId('start').tap();
+  await submitCreate(page, 'tap');
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 30_000 }).toBe(true);
   await expect(page.locator('canvas').first()).toBeVisible({ timeout: 30_000 });
   await page.waitForTimeout(2000);

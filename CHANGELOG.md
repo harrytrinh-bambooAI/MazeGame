@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Nội bộ (bản 1.0.1): nhận bản 1.0.0 mới nhất (mở ba nghề mới, tạo bé hai bước, đổi đồ mọi nghề, hình lùi khi đang tải, máy không tự đổi loại vũ khí, trùm mức Dễ báo trước 0,6 giây); phòng vẫn tối đa 3 bé (Justin, K-260101-195).
 - Nội bộ (bản 1.0.1): sửa một chỗ trong mã làm bài kiểm tên hình nhân vật báo đỏ nhầm; game không đổi (K-260101-157).
 - Nội bộ (bản 1.0.1, đội 4–6): «Đi tiếp» ở phòng đông hơn số bé được vào ván thì mỗi bé vẫn đúng nhân vật của mình; một chỗ định màu, số ghế cho cả ván (K-260101-157).
 - Sát Thủ (còn khoá): Phi Tiêu đánh nhẹ hơn một chút để Pháp Sư vẫn là nghề có đòn mạnh nhất.
@@ -33,6 +34,26 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ (bản 1.0.1): game đã hiểu phòng 4–6 bé nhưng vẫn đặt trần 3; phòng có bạn dùng bản cũ thì sảnh hiện đúng 3 ô cho mọi máy (K-260101-53).
 - Nội bộ (bản 1.0.1): ở phòng đông, bạn vào sau thứ hai trở đi dựng đúng mê cung của chủ phòng (K-260101-53).
 - Nội bộ (bản 1.0.1): máy chủ phòng nhận được trần 3–6 bé và có công tắc hạ trần; phòng 3 bé như cũ, chưa mở đội đông trong game (K-260101-53).
+- Tự mặc đồ và nút «Mặc đồ tốt nhất» không còn đổi loại vũ khí bé đang cầm (ví dụ Còi thành Trượng): chỉ nâng cùng loại; muốn đổi loại thì bé tự bấm Mặc (K-260101-191).
+- Ô Nhẫn 2 trên hình nhân vật và nút lọc Vũ khí khi đổi đồ hiện đúng hình, không còn ô trống.
+- Bài kiểm tra tự động (115 tệp) chuyển sang màn tạo bé hai bước của 1.0.0: chọn bé, rồi chọn nghề (K-260101-178). Game không đổi.
+- Bài kiểm giọng đọc và tầm nhìn ban đêm đo theo khung hình, máy chậm vẫn đo đúng.
+- Đổi đồ với bạn: món đang nằm trong bộ đồ của nghề khác giờ cũng đưa cho bạn được; đổi xong thì bộ đó để trống ô ấy. Đồ đang mặc, khoá ⭐, nhiệm vụ, pet vẫn không đổi; bán vẫn giữ lại đồ của bộ (K-260101-177).
+- Màn tạo bé, Bệ Đổi Nghề và Balo không còn ô trống khi hình nghề mới đang tải hoặc tải lỗi: tạm hiện hình Hộ Vệ, tải xong thì đổi sang hình thật. Câu «Đã tải xong» chỉ hiện khi vừa tải xong bản mới (K-260101-172).
+- Sảnh đăng ký: đổi Nam/Nữ hay đổi pet khi hình chưa tải xong thì hình vẫn hiện ra sau đó, không còn ô trống mãi (K-260101-167).
+- Nội bộ: thêm bài kiểm tự động cho việc tải hình ba nghề mới khi cần (mất mạng, chơi chung, Làng) (K-260101-168).
+- Bé không chơi Sát Thủ / Dược Sĩ / Gọi Thú phải tải ít hơn khoảng 32 MB: hình ba nghề này chỉ tải khi có bé nghề đó (đang chơi, trong phòng hay đang xem ở màn tạo bé); bé nghề đó vẫn chơi đủ hình khi mất mạng (K-260101-168).
+- Người Gọi Thú (còn khoá): sói và Chim Sáng vẽ gọn trong đúng một ô đường, vẫn dáng giáp sắc nét; cách đánh và tầm cắn không đổi (K-260101-165).
+- Đổi nghề đã mở: Làng có Bệ Đổi Nghề (xem trước, thử chiêu, đổi miễn phí), tạo bé mới thì chọn bé rồi chọn nghề; Sát Thủ, Dược Sĩ, Người Gọi Thú mở cho mọi bé. Bé cũ giữ nguyên nghề, đồ, vàng (K-260101-104).
+- Nội bộ: thêm bài tắt riêng từng nghề, bài quét 36 cặp bé × nghề, và chỉnh bài thử trên trình duyệt theo màn tạo bé hai bước (K-260101-104).
+- Nội bộ: thêm bài giữ bản lưu từ v0.9.6, v0.9.8, v0.9.9: đổi sang nghề mới rồi đổi về không mất nghề, đồ, vàng (K-260101-104).
+- Dược Sĩ (còn khoá): chơi một mình, bốn chùm thuốc của Ống Phun giờ phun ra sương hồng trước mặt, không còn cảm giác nút bị hỏng; cách hồi và buff giữ nguyên (K-260101-150).
+- Dược Sĩ (còn khoá): chiêu Độc chỉ còn màu xanh lá mạ, không lẫn màu hồng của Y dược; chiêu Độc mốc 50 sáng dịu hơn nên vẫn thấy bé và đòn báo trước của quái (K-260101-150).
+- Nội bộ (chuẩn bị bản 1.0.0): sửa bài kiểm mũi tên so đồ trong Balo trên iPhone lớn (bài đo lúc khung chi tiết đang che lưới; game không lỗi) (K-260101-154).
+- Game nhẹ hơn cho bé không đổi nghề (bớt khoảng 0,4 MB phải tải): hình Bệ Đổi Nghề, bù nhìn Phòng Thử và chân dung bé đã đổi nghề chỉ tải khi cần; bé đã đổi nghề vẫn đủ hình khi mất mạng (K-260101-117).
+- Mức Dễ: khi trùm ra liền ba đòn, hai đòn đầu báo trước lâu hơn (0,6 giây thay vì 0,4) để bé kịp né. Mức Vừa và Khó giữ nguyên.
+- Nội bộ: Designer ký hình Dược Sĩ (4 ca đạt, 1 ca chưa đạt vì chiêu Độc còn tô màu hồng) và rà hết hình trong game, không còn trái tim nào bé nhìn thấy (K-260101-145).
+- Nút «Hồi Bóng» của Sát Thủ có hình mới: lục giác chàm, trăng bạc, chiếc lá và dấu cộng, không còn hình trái tim (K-260101-145, PD-975).
 - Nội bộ (chuẩn bị bản 1.0.0): balo, màn thắng, chân dung và bóng ma đua vẽ đúng bé đã đổi nghề; chân dung riêng chưa xuất thì hiện chân dung nghề (K-260101-89, HP-5).
 - Nội bộ (chuẩn bị bản 1.0.0): chơi chung thấy đúng bé của nhau; hình của bạn được tải sẵn ở sảnh, chưa tới thì hiện hình nghề của bạn (không còn lấy hình của mình), bé đã rời được trả bộ nhớ khi có bé mới. Máy bản cũ vẫn vào phòng được (K-260101-89, HP-4).
 - Nội bộ (chuẩn bị bản 1.0.0): trong màn, bé đã đổi nghề được vẽ đúng bé; hình chưa tải xong, lỗi hay mất mạng thì hiện hình gốc của đúng nghề rồi thay tại chỗ khi tải được. Bé giữ nghề gốc thấy y như cũ; đổi nghề vẫn đang khoá (K-260101-89, HP-3).

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { AssetManifest } from '../../src/assets/types';
 // @ts-expect-error — module JS thuần của pipeline
-import { PAIR_BUNDLES } from './build.mjs';
+import { LAZY_BUNDLE, PAIR_BUNDLES, PAIR_REGISTRY } from './build.mjs';
 // @ts-expect-error — module JS thuần của pipeline
 import { checkViewBox, KIND_SIZE, kindH, loadArt } from './lib/spec.mjs';
 // @ts-expect-error — module JS thuần của pipeline
@@ -31,6 +31,12 @@ interface HashJson {
 
 if (!existsSync(MANIFEST)) throw new Error('Chưa có public/assets/manifest.json — chạy `npm run assets` trước khi test.');
 const manifest: AssetManifest = JSON.parse(readFileSync(MANIFEST, 'utf8'));
+// Atlas tải khi cần (bundle `lazy`) nằm ở sổ riêng, không ở manifest.json: gộp vào để kiểm chung như mọi atlas.
+const side: AssetManifest = JSON.parse(readFileSync(join(ASSETS, 'atlases', PAIR_REGISTRY), 'utf8'));
+const lazy: string[] = side.bundles[LAZY_BUNDLE] ?? [];
+manifest.atlases.push(...side.atlases.filter((a) => lazy.includes(a.key)));
+manifest.clips.push(...side.clips.filter((c) => lazy.includes(c.atlas)));
+manifest.bundles[LAZY_BUNDLE] = lazy;
 const art = loadArt(join(ROOT, 'art'));
 /** Atlas phải có trong manifest.json: hình cặp nằm ở sổ riêng (pairExport.test.ts). */
 const inManifest = art.atlases.filter((a: { bundle: string }) => !PAIR_BUNDLES.includes(a.bundle));

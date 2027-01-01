@@ -7,7 +7,7 @@ test.skip(!RELAY_URL, 'đặt VITE_RELAY_URL=ws://127.0.0.1:5346/lan');
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { startRelayServer } from '../../tools/relay/relay-server.mjs';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate, CLASS_BY_NAME } from './helpers';
 
 const EV = 'Docs/qa/soc8/ev';
 mkdirSync(EV, { recursive: true });
@@ -47,9 +47,8 @@ async function lobbyOf(browser: Browser, name: string, o: { strong?: boolean; do
   await page.addInitScript(WS_HOOK(!!o.old));
   await skipTutorials(page);
   await page.goto('/?res=1');
-  if (o.cls) await page.locator('.class-card', { hasText: o.cls }).click();
   await page.getByTestId('register-name').fill(name);
-  await page.keyboard.press('Enter');
+  await submitCreate(page, 'enter', o.cls ? CLASS_BY_NAME[o.cls] : undefined);
   await waitForMaze(page);
   const xong = MAIN7.slice(0, o.done ?? 0).map((id) => `await app.runCheat('xong ${id}');`).join(' ');
   if (o.strong || o.done || o.equip) await page.evaluate(`(async () => { const app = window.__mca.app; app.updateSettings({ cheats: true }); await app.runCheat('movung'); ${o.strong || o.done ? "await app.runCheat('level 12');" : ''} ${o.equip ? "await app.runCheat('doxin'); await app.equipBest();" : ''} ${xong} })()`);

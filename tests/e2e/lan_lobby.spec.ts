@@ -2,7 +2,7 @@
 // Trang tải từ vite :5199, nối WebSocket sang relay qua ?lan=host:port. Ảnh ở test-results-touch/.
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 
 let relay: LanServer;
@@ -31,7 +31,7 @@ async function newPlayer(browser: Browser, name: string, size: { width: number; 
   await skipTutorials(page);
   await page.goto('/?res=1');
   await page.getByTestId('register-name').fill(name);
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   await page.goto(lobbyUrl());
   await expect(page.getByTestId('lobby')).toBeVisible({ timeout: 30_000 });

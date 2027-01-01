@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { expect, devices, test, type Browser, type Page } from '@playwright/test';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 // K-276: nút bình có bảng chọn loại (hp_potion / mana_potion): rê chuột (máy tính) hoặc giữ nút (cảm ứng).
 mkdirSync('test-results-touch', { recursive: true });
@@ -20,7 +20,7 @@ async function start(browser: Browser, vp: { width: number; height: number }, to
   await page.getByTestId('register-name').click();
   await page.keyboard.type('Kem');
   await expect(page.getByTestId('register-msg')).toContainText('Tên dùng được');
-  await page.getByTestId('start').click();
+  await submitCreate(page, 'click');
   await waitForMaze(page);
   await page.waitForTimeout(600);
   // Cấp 2 bình năng lượng, làm bé thiếu máu + thiếu mana, ghi mọi lệnh dùng vật phẩm.

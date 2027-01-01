@@ -3,7 +3,7 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
-import { newGameByKeyboard, skipTutorials, waitForMaze } from './helpers';
+import { newGameByKeyboard, skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 mkdirSync('test-results-dlg', { recursive: true });
 const SIZES = [
@@ -75,7 +75,7 @@ for (const { w, h } of SIZES) {
         await skipTutorials(page);
         await page.goto('/?res=1');
         await page.getByTestId('register-name').fill(name);
-        await page.keyboard.press('Enter');
+        await submitCreate(page);
         await waitForMaze(page);
         if (unlockAll) await page.evaluate(`(async () => { const app = window.__mca.app; app.updateSettings({ cheats: true }); await app.runCheat('movung'); })()`);
         await page.goto(`/?res=1&lobby&lan=127.0.0.1:${relay.port}`);

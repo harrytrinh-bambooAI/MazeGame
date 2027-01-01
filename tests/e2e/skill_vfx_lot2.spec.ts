@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { newGameByKeyboard, skipTutorials, waitForMaze } from './helpers';
+import { newGameByKeyboard, skipTutorials, waitForMaze, submitCreate, CLASS_BY_NAME } from './helpers';
 
 // Hank K-251227-158 · lô 2 hiệu ứng chiêu (SKILL-VFX §5b) + icon riêng trong Balo → Sách. Chạy bằng config tạm cổng 5213.
 test.use({ viewport: { width: 667, height: 375 } });
@@ -10,9 +10,8 @@ const app = <T = unknown>(page: Page, code: string) => page.evaluate(`(async () 
 async function newGameAs(page: Page, cls: string, name = 'Bo') {
   await skipTutorials(page);
   await page.goto('/?res=1');
-  if (cls !== 'Hộ vệ') await page.locator('.class-card', { hasText: cls }).click();
   await page.getByTestId('register-name').fill(name);
-  await page.keyboard.press('Enter');
+  await submitCreate(page, 'enter', CLASS_BY_NAME[cls]);
   await waitForMaze(page);
   // Ngay sau khi vào ván, nhân vật còn được dựng lại kỹ năng / chỉ số một lần (xoá K gán tay): đợi giờ mô phỏng qua mốc đó rồi mới gán chiêu.
   await page.waitForFunction('window.__mca.maze().world.time >= 1500', null, { timeout: 30_000 });

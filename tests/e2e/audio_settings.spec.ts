@@ -2,7 +2,7 @@
 // icon đứng trước, hàng + thanh ≥ 44 px, không cuộn dọc; kéo thanh → bus tương ứng đổi, bus khác giữ nguyên.
 // Ảnh: test-results-aud/settings-<w>x<h>.png
 import { expect, test } from '@playwright/test';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 for (const vp of [
   { width: 667, height: 375 },
@@ -15,7 +15,7 @@ for (const vp of [
     const page = await ctx.newPage();
     await page.goto('/?res=1');
     await page.getByTestId('register-name').fill('Bơ');
-    await page.keyboard.press('Enter'); // thao tác đầu → mở khoá WebAudio
+    await submitCreate(page); // thao tác đầu → mở khoá WebAudio
     await waitForMaze(page);
     await page.evaluate(() => window.__mca!.app.pause());
     await page.getByRole('button', { name: 'Cài đặt' }).tap();

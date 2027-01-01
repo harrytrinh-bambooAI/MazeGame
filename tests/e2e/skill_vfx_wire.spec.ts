@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate, CLASS_BY_NAME } from './helpers';
 
 // Charlie K-251227-145 · IN-41a: chiêu dùng clip riêng fx_skills (không còn mượn). Chạy bằng config riêng cổng riêng; mana tối đa phải nâng vì chiêu cấp 50 tốn nhiều.
 test.use({ viewport: { width: 667, height: 375 } });
@@ -8,9 +8,8 @@ test.use({ viewport: { width: 667, height: 375 } });
 async function newGameAs(page: Page, cls: string, name = 'Bo') {
   await skipTutorials(page);
   await page.goto('/?res=1');
-  if (cls !== 'Hộ vệ') await page.locator('.class-card', { hasText: cls }).click();
   await page.getByTestId('register-name').fill(name);
-  await page.keyboard.press('Enter');
+  await submitCreate(page, 'enter', CLASS_BY_NAME[cls]);
   await waitForMaze(page);
   // Ngay sau khi vào ván, nhân vật còn được dựng lại kỹ năng / chỉ số một lần (xoá K gán tay): đợi giờ mô phỏng qua mốc đó rồi mới gán chiêu.
   await page.waitForFunction('window.__mca.maze().world.time >= 1500', null, { timeout: 30_000 });

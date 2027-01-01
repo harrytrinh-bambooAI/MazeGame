@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ALL_TUTORIALS } from './helpers';
+import { ALL_TUTORIALS, submitCreate } from './helpers';
 
 // B-K-251229-373 (luật 14): MỌI nguồn số nổi của ván 2D đều đi qua FxView.number → bắn cùng một điểm đủ loại chữ
 // (đòn thường, chí mạng, hạ gục, lộ yếu, hồi máu, KENG!, EXP, vàng, khiên, nhãn cỗ máy có icon, DỘI!, ‼️, ✨, 🏆),
@@ -20,7 +20,7 @@ for (const v of SIZES) {
     await page.goto('/?res=1');
     await page.getByTestId('register-name').click();
     await page.keyboard.type('Kem');
-    await page.getByTestId('start').click();
+    await submitCreate(page, 'click');
     await page.waitForFunction(() => !!window.__mca);
     expect(await page.evaluate(() => window.__mca!.load('gen:forest:lvl56', 'guardian', 'lvl56'))).toBe(true);
     await page.evaluate(() => window.__mca!.god(true));

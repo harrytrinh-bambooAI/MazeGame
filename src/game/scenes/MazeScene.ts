@@ -43,7 +43,7 @@ import { STEP_MS, World, center, type WorldSnapshot } from '@/sim/world';
 import { WorldLogger } from '@/sim/worldLogger';
 import { attachAtlases, createAnimations, queueBundle, queueHeroAtlases, type AtlasFile } from '../assets/AssetLoader';
 import { HeroArt } from '../view/heroArt';
-import { baseAtlas, pairReady, waitPair } from '@/assets/pairs';
+import { baseAtlas, isLateHero, pairReady, waitPair } from '@/assets/pairs';
 import { charAtlas, profileAtlas } from '@/domain/character/look';
 import { activeSkin, markSkinFailed } from '@/domain/mapSkin';
 import { tileGroupFor } from '../view/tileGroupFor';
@@ -313,7 +313,15 @@ export class MazeScene extends Phaser.Scene {
     const me = this.app.service.view(this.data_.charId)?.character;
     const want = !me ? 'all' : [charAtlas(me)];
     // K-401: chơi chung chỉ nạp nghề / giới / pet của người thật trong tổ (người vào giữa ván: nạp thêm lúc họ vào, xem syncViews).
-    if (this.party && want !== 'all') for (const p of this.party.info.profiles) if (p && !want.includes(profileAtlas(p))) want.push(profileAtlas(p));
+    if (this.party && want !== 'all')
+      for (const p of this.party.info.profiles) {
+        if (!p) continue;
+        const art = profileAtlas(p);
+        const base = baseAtlas(art);
+        // K-260101-168: hình nghề thêm sau của BẠN chưa tải thì không chờ ở màn nạp; loadMateArt nạp bù giữa ván.
+        const later = isLateHero(base) && !pairReady(art) && !pairReady(base) && !this.hasArt(base);
+        if (!later && !want.includes(art)) want.push(art);
+      }
     const pets = this.party ? [me?.petId, ...this.party.info.start.seats.map((b) => b.pet)] : me?.petId;
     // B-289: đua 🏁 có bóng ma của nhân vật khác nghề/giới cùng máy → nạp thêm atlas của chúng (cùng danh sách RaceView vẽ: ghostRivals).
     if (want !== 'all' && me)
@@ -1170,6 +1178,7 @@ export class MazeScene extends Phaser.Scene {
         sfx.levelUp();
         if (mine) haptic(app.store.get().settings, 18);
         fx.skillCast(art, actor.pos.x, actor.pos.y, actor.facing);
+        if (ev.behavior === 'potion') fx.potionSpray(actor.skills[ev.key as 'K' | 'L' | 'SPACE']?.params, actor.pos.x, actor.pos.y, actor.facing);
         // Khiên quanh bé / chiêu bắn tại nòng: vòng + lớp sáng + lõi + hạt theo mốc (chiêu bắn có thể dùng đạn tên khác kit_*, nên vẽ lúc tung chứ không chờ đạn).
         if (ev.behavior === 'shield' || ev.behavior === 'shield_slam' || ev.behavior === 'beast_call' || ev.behavior === 'beast_rush') fx.prog.layers(art, actor.pos.x, actor.pos.y - 28);
         else if ((ev.behavior === 'power_shot' && !assassinBaseClip(art)) || ev.behavior === 'bounce_shot') fx.prog.layers(art, actor.pos.x + actor.facing.x * 28, actor.pos.y - 28 + actor.facing.y * 18);

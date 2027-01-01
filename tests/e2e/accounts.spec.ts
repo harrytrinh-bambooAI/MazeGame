@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { newGameByKeyboard, waitForMaze } from './helpers';
+import { newGameByKeyboard, waitForMaze, submitCreate } from './helpers';
 
 // Nhiều người chơi lần lượt trên một máy: đăng ký chỉ cần tên (kiểm trùng), màn chọn người chơi hiện tiến độ từng người,
 // đổi người chơi giữ tiến độ riêng, xóa người chơi phải gõ lại tên.
@@ -20,10 +20,10 @@ test('ACC · đăng ký bằng tên, chặn trùng, đổi người chơi giữ 
   await expect(page.getByTestId('register-name')).toBeFocused();
   await page.keyboard.type('sữa');
   await expect(page.getByTestId('register-msg')).toContainText('Đã có người chơi');
-  await expect(page.getByTestId('start')).toBeDisabled();
+  await expect(page.getByTestId('next-step')).toBeDisabled(); // US-100-1: trùng tên chặn ngay ở bước chọn bé
   await page.getByTestId('register-name').fill('Kem');
   await expect(page.getByTestId('register-msg')).toContainText('Tên dùng được');
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   expect(await page.evaluate(() => window.__mca!.app.character!.gold)).toBe(0); // tiến độ riêng
   await page.evaluate(() => window.__mca!.app.switchPlayer());

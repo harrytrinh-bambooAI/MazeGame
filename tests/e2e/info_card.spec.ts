@@ -3,7 +3,7 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 const OUT = 'Docs/qa/info-card';
 mkdirSync(OUT, { recursive: true });
@@ -56,7 +56,7 @@ for (const { w, h } of SIZES) {
         await skipTutorials(page);
         await page.goto('/?res=1');
         await page.getByTestId('register-name').fill(name);
-        await page.keyboard.press('Enter');
+        await submitCreate(page);
         await waitForMaze(page);
         if (name === 'Sua') {
           // Bạn có đồ mặc: cấp đủ đồ rồi mặc (cheat), chờ lưu trước khi tải lại.

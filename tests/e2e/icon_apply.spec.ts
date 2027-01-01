@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { expect, devices, test, type Page } from '@playwright/test';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 // ICON-01 (K-251226-57): ảnh sau + đo nút ≥ 44 px, không cuộn dọc. Ảnh: Docs/design-art/des-icon-01/apply/
 const OUT = 'Docs/design-art/des-icon-01/apply';
@@ -23,7 +23,7 @@ for (const v of SIZES) {
     await page.keyboard.type('Kem');
     await page.waitForTimeout(500);
     await page.screenshot({ path: `${OUT}/after-chon-${v.w}x${v.h}.png` });
-    await page.getByTestId('start').tap();
+    await submitCreate(page, 'tap');
     await waitForMaze(page);
     await page.waitForTimeout(1200);
     await page.screenshot({ path: `${OUT}/after-hud-${v.w}x${v.h}.png` });

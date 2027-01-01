@@ -3,7 +3,7 @@
 import { existsSync, mkdirSync } from 'node:fs';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { startLanServer } from '../../tools/lan-server.mjs';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 const SHOTS = process.env['SHOTS'] ?? 'test-results/pairs';
 mkdirSync(SHOTS, { recursive: true });
@@ -42,7 +42,7 @@ async function player(browser: Browser, port: number, name: string, opts: { pair
   await skipTutorials(page);
   await page.goto('/?res=2');
   await page.getByTestId('register-name').fill(name);
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   if (opts.pair) await becomePair(page);
   await opts.before?.(page);

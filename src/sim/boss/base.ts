@@ -366,7 +366,7 @@ export abstract class BossBase {
       this.lethalArmed = now >= this.lethalReadyAt;
       if (this.lethalArmed) this.lethalReadyAt = now + Math.max(ms, this.live.lethalMs) + this.live.lethalCdMs;
     }
-    // Combo 3 đòn (0.7.11, live): mỗi comboEveryMs; đòn 1–2 báo 400 ms, đòn 3 (💨) báo 800 ms; đòn chí tử không vào combo.
+    // Combo 3 đòn (0.7.11, live): mỗi comboEveryMs; đòn 1–2 báo `comboTeleMs` (Dễ 600, Vừa / Khó 400), đòn 3 (💨) báo 800 ms; đòn chí tử không vào combo.
     const d = this.live?.d;
     let combo = false;
     if (d && d.comboEveryMs > 0 && ms > 0 && state.startsWith('telegraph_')) {
@@ -378,7 +378,7 @@ export abstract class BossBase {
         else if (now >= this.nextComboAt) this.comboStep = 1;
         if (this.comboStep > 0) {
           this.comboAt = now;
-          ms = this.comboStep >= 3 ? 800 : 400;
+          ms = this.comboStep >= 3 ? 800 : d.comboTeleMs;
           combo = true;
         }
       }
@@ -672,6 +672,7 @@ export interface LiveD {
   hitHeavyPct: number;
   healPct: number;
   comboEveryMs: number;
+  comboTeleMs: number;
   atkSpeed: number;
   moveSpeed: number;
   armorMs: number;

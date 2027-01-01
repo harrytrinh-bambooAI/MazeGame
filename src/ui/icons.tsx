@@ -1,11 +1,11 @@
 // Icon trong giao diện DOM lấy thẳng từ atlas của game (manifest) — không nhân đôi ảnh.
 import { useEffect, useState } from 'preact/hooks';
-import { iconFrames as frames, iconStyle, loadIconFrames, onIconsLoaded } from '@/assets/iconFrames';
+import { iconFrames as frames, iconStyle, loadIconFrames, loadPairPortraits, onIconsLoaded } from '@/assets/iconFrames';
 import type { Content, RarityId } from '@/content';
 import type { ItemRecord } from '@/domain/records';
 import { AtlasSprite } from './atlasSprite';
 import { baseAtlas } from '@/assets/pairs';
-import { heroAtlas, type Kid } from '@/domain/character/look';
+import { heroAtlas } from '@/domain/character/look';
 
 export function Icon({ atlas, frame, size = 40, title }: { atlas: string; frame: string; size?: number; title?: string }) {
   const [, force] = useState(0);
@@ -14,8 +14,11 @@ export function Icon({ atlas, frame, size = 40, title }: { atlas: string; frame:
     void loadIconFrames();
     return off;
   }, []);
-  // HP-5: khung chân dung của bé đổi nghề chưa xuất → chân dung nghề.
-  const kid = atlas === 'icons_portraits' ? (/_(bo|sua|kem)$/.exec(frame)?.[1] as Kid | undefined) : undefined;
+  // HP-5: khung chân dung của bé đổi nghề chưa tải / chưa xuất → chân dung nghề.
+  const kid = atlas === 'icons_portraits' && /_(bo|sua|kem)$/.test(frame);
+  useEffect(() => {
+    if (kid) void loadPairPortraits();
+  }, [kid]);
   const f = frames.get(`${atlas}/${frame}`) ?? (kid ? frames.get(`${atlas}/${baseAtlas(frame)}`) : undefined);
   const px = `${size}px`;
   if (frame.endsWith('.svg')) return <img class="icon" src={`${import.meta.env.BASE_URL}${frame}`} alt="" title={title} style={{ width: px, height: px }} />; // icon tab Trấn Phái (chiêu phụ)
@@ -25,7 +28,7 @@ export function Icon({ atlas, frame, size = 40, title }: { atlas: string; frame:
     return (
       <span class="icon" title={title} style={{ width: px, height: px, position: 'relative', overflow: 'hidden', display: 'inline-block', borderRadius: '50%' }}>
         <span style={{ position: 'absolute', left: `${-1.033 * size}px`, top: `${-0.417 * size}px` }}>
-          <AtlasSprite group={heroAtlas('assassin', g, kid)} names={['idle_down']} size={Math.round(size * 3)} />
+          <AtlasSprite group={heroAtlas('assassin', g)} names={['idle_down']} size={Math.round(size * 3)} />
         </span>
       </span>
     );
@@ -43,6 +46,12 @@ export const hasSkillIcon = (frame: string): boolean => frames.has(`icons_skills
 export function itemIconFrame(content: Content, item: Pick<ItemRecord, 'templateId' | 'slot'>): string {
   const t = content.itemTemplates.get(item.templateId);
   return t?.icon ?? t?.weaponType ?? item.slot;
+}
+
+/** Hình của một Ô trống / nút lọc: atlas không có khung `weapon` và `ring2`, nên dùng vũ khí đầu của nghề và hình nhẫn. */
+export function slotIconFrame(content: Content, slot: string, classId?: string): string {
+  if (slot === 'weapon') return content.classes.get(classId as never)?.starterWeapon ?? 'sword';
+  return slot === 'ring2' ? 'ring' : slot;
 }
 
 const CONSUMABLE_ICON: Record<string, string> = { hp_potion: 'potion_hp', mana_potion: 'potion_mana' };

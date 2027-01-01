@@ -3,7 +3,8 @@ import Phaser from 'phaser';
 import { Tile, TILE } from '@/sim/grid';
 import type { Spawn } from '@/sim/level';
 import type { World } from '@/sim/world';
-import { frameSource } from '../assets/AssetLoader';
+import { CLASS_PROPS } from '@/assets/pairs';
+import { frameSource, whenLazy } from '../assets/AssetLoader';
 import { pickupFrame } from './pickupLook';
 import { floorFrame } from './floorPattern';
 import { CART_BAR, cartBar } from './swampMechs';
@@ -162,11 +163,12 @@ export class LevelView {
       }
       // DN-10: Bệ Đổi Nghề (hình props_class, neo chân như nhân vật). Khoá thì tắt cột sáng.
       if (n.npcId === CLASS_PAD) {
-        if (this.scene.textures.exists('props_class')) {
+        // Hình tải khi cần (K-260101-117): chưa tới thì chỉ có nhãn, tới nơi thì Bệ hiện ra.
+        whenLazy(this.scene, CLASS_PROPS, () => {
           const locked = !!n.data?.['locked'];
           const pad = this.scene.add.sprite(p.x, p.y + 16, 'props_class', locked ? 'class_pad_locked_side/00' : 'class_pad_side/00').setScale(1 / RES).setDepth(DEPTH.actors + p.y);
           if (!locked && !this.reduceMotion() && this.scene.anims.exists('props_class.class_pad.side')) pad.play('props_class.class_pad.side');
-        }
+        });
         this.label(p.x, p.y - 90, 'Đổi nghề', '#2DE2FF');
         continue;
       }

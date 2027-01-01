@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
-import { newGameByKeyboard, skipTutorials, waitForMaze } from './helpers';
+import { newGameByKeyboard, skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 // US-090-9/10 · chuỗi Lời Nhắn L1–L5 (TC-090-10-6, 10-7, 10-12, X-16). Cờ `questChains.live` bật trong trang (mặc định tắt).
 test.setTimeout(240_000);
@@ -237,7 +237,7 @@ test.describe('LAN', () => {
     await skipTutorials(page);
     await page.goto('/?res=1');
     await page.getByTestId('register-name').fill(name);
-    await page.keyboard.press('Enter');
+    await submitCreate(page);
     await waitForMaze(page);
     if (hasChain) {
       await cheat(page, [{ op: 'flag', flag: 'story:MQ01-01' }]);

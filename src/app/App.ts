@@ -36,7 +36,7 @@ import type { GameService } from '@/services/GameService';
 import type { ClassId } from '@/content';
 import type { Kid } from '@/domain/character/look';
 import type { Gender } from '@/domain/records';
-import { HERO_GATE, type ChangeHeroResult } from '@/domain/commands/heroCommands';
+import { classFlag, HERO_GATE, type ChangeHeroResult } from '@/domain/commands/heroCommands';
 import { PRACTICE_ID, practiceView } from '@/domain/character/practice';
 import { heldItemIds } from '@/domain/trade/trade';
 import { buildSummary } from '@/party/summary';
@@ -210,8 +210,8 @@ let toastSeq = 1;
 type Spot = { x: number; y: number };
 const ACTIVE_MAZE = 'active';
 
-/** Đổi nghề / bé (EPIC 100): TẮT tới 1.0.0 (PD-756). Tắt = không có đường nào đổi được, tin phòng y như trước. */
-export const HERO_PICK_LIVE: boolean = false;
+/** Đổi nghề / bé (EPIC 100): BẬT từ 1.0.0 (PD-756). Tắt = không có đường nào đổi được, tin phòng y như trước. */
+export const HERO_PICK_LIVE: boolean = true;
 
 export class App {
   readonly store: Store<AppState>;
@@ -301,12 +301,12 @@ export class App {
   readonly partyCap = typeof location !== 'undefined' ? partyCapFromQuery(location.search) : PARTY_CAP;
   readonly party6 = this.partyCap > 3 || (typeof location !== 'undefined' && new URLSearchParams(location.search).has('party6'));
   /** Cờ `coop` (0.9.3, E2-9/E2-10): nhiệm vụ đội — máy báo cờ `coop` cho phòng + chủ phòng thấy thẻ «Hai Đèn». Mặc định TẮT; bật thử bằng `?coop`. */
-  /** Cờ `cls2` (0.9.6, S96-07): nghề Sát Thủ (thẻ chọn nghề + cờ `hello.f`). Mặc định TẮT = y như 0.9.5; bật thử bằng `?cls2`. */
-  readonly cls2 = typeof location !== 'undefined' && new URLSearchParams(location.search).has('cls2');
-  /** Cờ `cls3` (0.9.7, S97-12): nghề Dược Sĩ (thẻ chọn nghề + cờ `hello.f`). Mặc định TẮT = y như 0.9.6; bật thử bằng `?cls3`. */
-  readonly cls3 = typeof location !== 'undefined' && new URLSearchParams(location.search).has('cls3');
-  /** Cờ `cls4` (0.9.9, GT-1): nghề Người Gọi Thú. Mặc định TẮT = người chơi chưa thấy gì; bật thử bằng `?cls4`. */
-  readonly cls4 = typeof location !== 'undefined' && new URLSearchParams(location.search).has('cls4');
+  /** Cờ `cls2` (0.9.6, S96-07): nghề Sát Thủ (thẻ chọn nghề + cờ `hello.f`). Mở mặc định (`CLASS_OPEN`); `?cls2=0` ép tắt. */
+  readonly cls2 = classFlag('cls2', typeof location !== 'undefined' ? location.search : '');
+  /** Cờ `cls3` (0.9.7, S97-12): nghề Dược Sĩ (thẻ chọn nghề + cờ `hello.f`). Mở mặc định (`CLASS_OPEN`); `?cls3=0` ép tắt. */
+  readonly cls3 = classFlag('cls3', typeof location !== 'undefined' ? location.search : '');
+  /** Cờ `cls4` (0.9.9, GT-1): nghề Người Gọi Thú. Mở mặc định (`CLASS_OPEN`); `?cls4=0` ép tắt. */
+  readonly cls4 = classFlag('cls4', typeof location !== 'undefined' ? location.search : '');
   readonly coop = typeof location !== 'undefined' && new URLSearchParams(location.search).has('coop');
   private lobbyKeepTimer: ReturnType<typeof setTimeout> | null = null;
   /** Chỉ hook test (`__mca.load`): hạt giống cho màn kế tiếp (dùng một lần) — cùng hạt giống + cùng input → cùng ván. */

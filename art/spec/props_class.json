@@ -1,6 +1,6 @@
 {
   "atlas": "props_class",
-  "bundle": "core",
+  "bundle": "lazy",
   "clips": {
     "class_pad": {
       "fps": 8,

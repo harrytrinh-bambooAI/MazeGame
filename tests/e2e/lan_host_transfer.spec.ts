@@ -4,7 +4,7 @@
 // Chạy: npx playwright test -c playwright.stage2.config.ts --workers=1 tests/e2e/lan_host_transfer.spec.ts
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 
 const HOST_GRACE_MS = 3000;
@@ -41,7 +41,7 @@ async function newPlayer(browser: Browser, name: string, size: { width: number; 
   }, [...ALL_TUTORIALS, 'partyHelp', 'partyRevive']);
   await page.goto('/?res=1');
   await page.getByTestId('register-name').fill(name);
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   await page.goto(lobbyUrl());
   await expect(page.getByTestId('lobby')).toBeVisible({ timeout: 30_000 });

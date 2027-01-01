@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 // ACC-02/03 (bản chạy trên máy): đăng ký → nhận User ID (chữ đầu + 4 số) → thoát → nhập ID vào đúng nhân vật;
 // save cũ tự được cấp ID mà không mất dữ liệu; ID sai báo trung tính, sai nhiều bị chặn tạm. `?id` bật luồng ID trong trình duyệt tự động hóa.
@@ -25,7 +25,7 @@ for (const vp of [{ width: 667, height: 375 }, { width: 932, height: 430 }]) {
     await page.goto(URL);
     await expect(page.getByTestId('register-name')).toBeFocused();
     await page.keyboard.type('Kem');
-    await page.keyboard.press('Enter');
+    await submitCreate(page);
 
     // Màn "nhớ ID này": ID to, có 🔊, nút ≥ 44 px, không cuộn.
     const idEl = page.getByTestId('user-id');
@@ -138,7 +138,7 @@ test('ACC-ID · máy chủ: đăng ký ở máy A, nhập ID ở máy B (trình 
     const A = await mk();
     await A.page.goto(URL);
     await A.page.getByTestId('register-name').fill('Kem');
-    await A.page.keyboard.press('Enter');
+    await submitCreate(A.page);
     await expect(A.page.getByTestId('user-id')).toHaveText(/^K\d{4}$/);
     const id = (await A.page.getByTestId('user-id').innerText()).trim();
     expect((await fetch(`http://localhost:5432/api/accounts/${id}`)).status).toBe(200); // máy chủ đã có tài khoản
@@ -188,7 +188,7 @@ test('ACC-ID · một phiên mỗi ID: B đăng nhập cùng ID → A bị đá 
     const A = await mk();
     await A.page.goto(URL);
     await A.page.getByTestId('register-name').fill('Kem');
-    await A.page.keyboard.press('Enter');
+    await submitCreate(A.page);
     await expect(A.page.getByTestId('user-id')).toHaveText(/^K\d{4}$/);
     const id = (await A.page.getByTestId('user-id').innerText()).trim();
     await A.page.getByTestId('id-continue').click();
@@ -248,7 +248,7 @@ test('ACC-ID · ✖ gỡ khỏi máy này (máy chủ còn) + máy bị đá nh�
     const A = await mk();
     await A.page.goto(URL);
     await A.page.getByTestId('register-name').fill('Kem');
-    await A.page.keyboard.press('Enter');
+    await submitCreate(A.page);
     await expect(A.page.getByTestId('user-id')).toHaveText(/^K\d{4}$/);
     const id = (await A.page.getByTestId('user-id').innerText()).trim();
     await A.page.getByTestId('id-continue').click();
@@ -308,7 +308,7 @@ test('ACC-ID · host công khai: đăng ký gọi /api cùng domain, hiện ID m
   await page.goto(`${ORIGIN}/?res=1&id`);
   await expect(page.getByTestId('register-name')).toBeFocused();
   await page.keyboard.type('Kem');
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await expect(page.getByTestId('user-id')).toHaveText('K4821');
   expect(apiCalls).toContain('POST /api/accounts');
 });

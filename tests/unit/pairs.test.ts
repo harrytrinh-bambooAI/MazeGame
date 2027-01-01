@@ -20,6 +20,13 @@ const SHEET = {
 };
 const FILES = { 'assets/atlases/hero_pairs.json': 'aaaa1111', 'assets/atlases/mage_f_sua-0.webp': 'bbbb2222' };
 
+/** Một phần manifest.json: hình nghề thêm sau (K-260101-168) nằm ở sổ chính. */
+const MAIN = {
+  atlases: [...['alchemist_f', 'beastmaster_m', 'beasts', 'fx_beastmaster', 'mage_f', 'assassin_m'].map((g) => entry(`${g}-0`, g))],
+  clips: [],
+  bundles: {},
+};
+
 let asked: string[] = [];
 let fail: (url: string) => boolean = () => false;
 const fetchMock = vi.fn(async (url: string) => {
@@ -27,6 +34,7 @@ const fetchMock = vi.fn(async (url: string) => {
   if (fail(url)) return new Response('', { status: 404 });
   if (url.startsWith('assets/asset-manifest.json')) return Response.json({ files: FILES });
   if (url.startsWith('assets/atlases/hero_pairs.json')) return Response.json(SHEET);
+  if (url === 'assets/manifest.json') return Response.json(MAIN);
   return new Response('x');
 });
 const load = () => import('@/assets/pairs');
@@ -48,10 +56,43 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe('ensurePair', () => {
-  it('cặp gốc và nghề mới chưa chọn bé: không một yêu cầu mạng', async () => {
+describe('K-260101-168 · nghề thêm sau tải khi có bé cần', () => {
+  const pages = () => asked.filter((u) => u.includes('/atlases/')).map((u) => u.replace(/\?.*/, '')).sort();
+  const of = (...keys: string[]) => keys.flatMap((k) => [`assets/atlases/${k}@2x.json`, `assets/atlases/${k}@2x.webp`]).sort();
+
+  it('Dược Sĩ: đúng hình của mình; Gọi Thú: thêm hình thú và hiệu ứng', async () => {
     const p = await load();
-    const names = [inUse('guardian', 'f', {}), inUse('mage', 'm', { 'look:kem': true }), inUse('ranger', 'm', {}), inUse('alchemist', 'f', {})];
+    p.setPairScale(2);
+    expect(p.pairReady('alchemist_f')).toBe(false);
+    expect(await p.ensurePair('alchemist_f')).toBe(true);
+    expect(pages()).toEqual(of('alchemist_f-0'));
+    expect(p.pairReady('alchemist_f')).toBe(true);
+    asked = [];
+    expect(await p.ensurePair('beastmaster_m')).toBe(true);
+    expect(pages()).toEqual(of('beastmaster_m-0', 'beasts-0', 'fx_beastmaster-0'));
+  });
+
+  it('cặp của nghề thêm sau kéo theo hình nghề làm đường lùi', async () => {
+    const p = await load();
+    p.setPairScale(2);
+    await p.ensurePair('beastmaster_m_bo');
+    await vi.waitFor(() => expect(p.pairReady('beastmaster_m')).toBe(true));
+    expect(pages()).toEqual(expect.arrayContaining(of('beastmaster_m-0', 'beasts-0', 'fx_beastmaster-0')));
+  });
+
+  it('phần tải trước: không có bé nghề thêm sau thì bỏ hết; có thì chỉ thêm đúng nghề đó', async () => {
+    const p = await load();
+    const names = (kids: string[]) => p.preloadAtlases(MAIN.atlases, kids).map((a) => a.group);
+    expect(names(['mage_f', 'guardian_m_kem'])).toEqual(['mage_f']);
+    expect(names(['assassin_m', 'mage_f'])).toEqual(['mage_f', 'assassin_m']);
+    expect(names(['beastmaster_m_bo'])).toEqual(['beastmaster_m', 'beasts', 'fx_beastmaster', 'mage_f']);
+  });
+});
+
+describe('ensurePair', () => {
+  it('cặp gốc của ba nghề cũ: không một yêu cầu mạng', async () => {
+    const p = await load();
+    const names = [inUse('guardian', 'f', {}), inUse('mage', 'm', { 'look:kem': true }), inUse('ranger', 'm', {})];
     for (const name of names) expect(await p.ensurePair(name)).toBe(true);
     expect(asked).toEqual([]);
     expect(p.pairReady('mage_f')).toBe(true);
@@ -152,5 +193,30 @@ describe('phần tải trước cho chơi mất mạng (offline.ts)', () => {
     await vi.waitFor(() => expect(posted).toHaveLength(2));
     expect(posted[1]).toEqual(posted[0]);
     expect(posted[0]!.join()).not.toContain('mage_f_sua');
+  });
+});
+
+describe('K-260101-117 · tờ tải khi cần', () => {
+  const lazy = (key: string) => ({ key, png: { '1': `atlases/${key}.png`, '2': `atlases/${key}@2x.png` }, json: { '1': `atlases/${key}.json`, '2': `atlases/${key}@2x.json` } });
+  const withLazy = { ...SHEET, atlases: [...SHEET.atlases, lazy('icons_portraits_pairs'), lazy('props_class')], bundles: { ...SHEET.bundles, lazy: ['icons_portraits_pairs', 'props_class'] } };
+  beforeEach(() => void fetchMock.mockImplementation(async (url: string) => (asked.push(url), url.startsWith('assets/atlases/hero_pairs.json') ? Response.json(withLazy) : url.startsWith('assets/asset-manifest.json') ? Response.json({ files: FILES }) : new Response('x'))));
+
+  it('cặp đầu tiên kéo theo tờ chân dung cặp, không kéo hình Bệ; tờ nằm đúng bundle `lazy`', async () => {
+    const p = await load();
+    await p.ensurePair('mage_f_sua');
+    await p.ensurePair(p.PAIR_PORTRAITS);
+    expect(asked.filter((u) => u.includes('icons_portraits_pairs'))).toHaveLength(2);
+    expect(asked.some((u) => u.includes('props_class'))).toBe(false);
+    const m = p.withPairs({ atlases: [], clips: [], bundles: {} } as unknown as AssetManifest);
+    expect(m.bundles['lazy']).toEqual(['icons_portraits_pairs']);
+    expect(m.bundles['hero_pairs']).toEqual(['mage_f_sua-0', 'mage_f_sua-1']);
+  });
+
+  it('hình Bệ chỉ tải khi được hỏi', async () => {
+    const p = await load();
+    expect(p.pairReady(p.CLASS_PROPS)).toBe(false);
+    expect(await p.ensurePair(p.CLASS_PROPS)).toBe(true);
+    expect(asked.filter((u) => u.includes('props_class'))).toHaveLength(2);
+    expect(asked.some((u) => u.includes('portraits'))).toBe(false);
   });
 });

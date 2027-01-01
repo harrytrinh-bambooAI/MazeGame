@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 // UR-09 / UR-10 (UI-REVIEW-IP14PM, K-251227-163): bảng Sắp xếp và Bán nhanh của Balo vừa khung, nút Xong / Xác nhận bán bấm được. Ảnh: Docs/qa/ur09-10
 const OUT = process.env.UR_OUT ?? 'Docs/qa/ur09-10';
@@ -20,7 +20,7 @@ async function boot(page: Page, size: (typeof SIZES)[number]) {
   await expect(page.getByTestId('register-name')).toBeVisible();
   await page.getByTestId('register-name').click();
   await page.keyboard.type('Bao');
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   await page.evaluate(() => window.__mca!.app.openBag());
   await expect(page.getByTestId('base-close')).toBeVisible();

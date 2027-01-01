@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { ALL_TUTORIALS } from './helpers';
+import { ALL_TUTORIALS, submitCreate } from './helpers';
 
 // IN-56 (K-251227-144): HUD hiện "Lv N" của màn; mỗi quái có nhãn "Lv N" trên thanh máu. Ảnh: Docs/qa/level-labels/
 const SIZES = [
@@ -39,10 +39,10 @@ for (const v of SIZES) {
       localStorage.setItem('mca.partyGuide.seen', '1');
     }, { tutorialSeen: ALL_TUTORIALS, coachDone: ['*'] });
     await page.goto('/?res=1');
-    await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible();
+    await expect(page.getByTestId('register-name')).toBeVisible();
     await page.getByTestId('register-name').click();
     await page.keyboard.type('Kem');
-    await page.getByTestId('start').click();
+    await submitCreate(page, 'click');
     await page.waitForFunction(() => !!window.__mca);
     expect(await page.evaluate(() => window.__mca!.load('gen:forest:lvl56', 'guardian', 'lvl56'))).toBe(true);
     // Đưa anh hùng sát một con quái (bất tử, quái đứng yên) để nó nằm trong tầm nhìn.

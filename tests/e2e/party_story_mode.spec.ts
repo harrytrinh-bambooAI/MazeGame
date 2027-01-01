@@ -6,7 +6,7 @@ test.skip(!RELAY_URL, 'đặt VITE_RELAY_URL=ws://127.0.0.1:5268/lan');
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
 import { startRelayServer } from '../../tools/relay/relay-server.mjs';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 mkdirSync('test-results-partystory', { recursive: true });
 const SIZES = [
@@ -32,7 +32,7 @@ for (const { w, h, touch } of SIZES) {
         await skipTutorials(page);
         await page.goto('/?res=1');
         await page.getByTestId('register-name').fill(name);
-        await page.keyboard.press('Enter');
+        await submitCreate(page);
         await waitForMaze(page);
         // `low`: bé này dưới cấp tối thiểu của màn đội (cấp 1, chỉ có cờ MQ01-01, không cộng EXP) — đội vẫn phải ghi được nhiệm vụ cho bé.
         const xong = i === low ? `await app.cmd('cheat.apply', { ops: [{ op: 'flag', flag: 'story:MQ01-01' }] });` : MAIN.slice(0, done[i]!).map((id) => `await app.runCheat('xong ${id}');`).join(' ');

@@ -1223,18 +1223,6 @@
       }
     },
     {
-      "key": "props_class",
-      "group": "props_class",
-      "png": {
-        "1": "atlases/props_class.png",
-        "2": "atlases/props_class@2x.png"
-      },
-      "json": {
-        "1": "atlases/props_class.json",
-        "2": "atlases/props_class@2x.json"
-      }
-    },
-    {
       "key": "props_echo",
       "group": "props_echo",
       "png": {
@@ -19863,59 +19851,6 @@
       "loop": true
     },
     {
-      "key": "props_class.class_pad.side",
-      "atlas": "props_class",
-      "frames": [
-        "class_pad_side/00",
-        "class_pad_side/01",
-        "class_pad_side/02",
-        "class_pad_side/03",
-        "class_pad_side/04",
-        "class_pad_side/05"
-      ],
-      "fps": 8,
-      "loop": true
-    },
-    {
-      "key": "props_class.class_pad_locked.side",
-      "atlas": "props_class",
-      "frames": [
-        "class_pad_locked_side/00"
-      ],
-      "fps": 1,
-      "loop": false
-    },
-    {
-      "key": "props_class.train_dummy.side",
-      "atlas": "props_class",
-      "frames": [
-        "train_dummy_side/00"
-      ],
-      "fps": 1,
-      "loop": false
-    },
-    {
-      "key": "props_class.train_dummy_flash.side",
-      "atlas": "props_class",
-      "frames": [
-        "train_dummy_flash_side/00"
-      ],
-      "fps": 1,
-      "loop": false
-    },
-    {
-      "key": "props_class.train_dummy_hit.side",
-      "atlas": "props_class",
-      "frames": [
-        "train_dummy_hit_side/00",
-        "train_dummy_hit_side/01",
-        "train_dummy_hit_side/02",
-        "train_dummy_hit_side/03"
-      ],
-      "fps": 16,
-      "loop": false
-    },
-    {
       "key": "props_echo.dummy.side",
       "atlas": "props_echo",
       "frames": [
@@ -21925,7 +21860,6 @@
       "pet_skins",
       "pet_titach",
       "pet_turtle",
-      "props_class",
       "props_echo",
       "props_quest",
       "ranger_f-0",

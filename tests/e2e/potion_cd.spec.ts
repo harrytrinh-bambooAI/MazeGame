@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { expect, devices, test, type Browser, type Page } from '@playwright/test';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 // K-251227-236 (REL-0.7.11): bình máu hồi chiêu cố định 25 s, giờ thật (đồng hồ tường) không quá 30 s kể cả khi máy giật.
 const OUT = 'Docs/qa/potion-cd';
@@ -17,7 +17,7 @@ async function start(browser: Browser, viewport: { width: number; height: number
   await page.getByTestId('register-name').tap();
   await page.keyboard.type('Kem');
   await expect(page.getByTestId('register-msg')).toContainText('Tên dùng được');
-  await page.getByTestId('start').tap();
+  await submitCreate(page, 'tap');
   await waitForMaze(page);
   await page.waitForTimeout(600);
   return { ctx, page };

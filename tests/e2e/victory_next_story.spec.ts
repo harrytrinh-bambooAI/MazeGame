@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { newGameByKeyboard, skipTutorials, waitForMaze } from './helpers';
+import { newGameByKeyboard, skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 // K-251229-386: "Chơi tiếp" sau màn cốt truyện vào màn chính kế của chiến dịch (không rơi sang Mê cung tự do).
 const upTo = (page: Page, last: string | null, extra: string[] = [], opts: { boss?: string[]; unlock?: string[] } = {}) =>
@@ -107,7 +107,7 @@ test('K-386 · máy bị đá (máy B nhập cùng ID) → Chơi tiếp về mà
     const A = await mk();
     await A.page.goto('/?res=1&id');
     await A.page.getByTestId('register-name').fill('Kem');
-    await A.page.keyboard.press('Enter');
+    await submitCreate(A.page);
     await expect(A.page.getByTestId('user-id')).toHaveText(/^K\d{4}$/);
     const id = (await A.page.getByTestId('user-id').innerText()).trim();
     await A.page.getByTestId('id-continue').click();

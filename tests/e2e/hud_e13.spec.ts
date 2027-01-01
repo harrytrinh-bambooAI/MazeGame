@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { ALL_TUTORIALS, newGameByKeyboard } from './helpers';
+import { ALL_TUTORIALS, newGameByKeyboard, submitCreate } from './helpers';
 
 // K-251230-417 · 0.9.3 đợt 1 · E1-3 (US-093-6 + DR-03): HUD gọn, mục tiêu bằng icon. AC-E1-3-1…13 (DR-20 = AC-14/15 làm ở thẻ khác).
 // Nguồn: Docs/product/DEVREADY-093-D1.md v1.00 §3.2, Docs/design/SPEC-093-D1.md v1.00 §5/5a. Ảnh: SHOTS (mặc định tmp/s417shots).
@@ -258,7 +258,7 @@ test.describe('E1-3 tổ 2 bé', () => {
       }, ALL_TUTORIALS);
       await page.goto('/?res=1');
       await page.getByTestId('register-name').fill(name);
-      await page.keyboard.press('Enter');
+      await submitCreate(page);
       await page.waitForFunction(() => !!window.__mca?.maze(), null, { timeout: 30_000 });
       return { ctx, page, name };
     };

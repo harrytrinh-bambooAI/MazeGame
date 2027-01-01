@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 // K-251228-246 (IN-44): bảng so đồ ở khung chi tiết Cửa hàng + Balo = kết quả compareEquip. Ảnh: Docs/qa/equip-compare
 const OUT = process.env.EC_OUT ?? 'Docs/qa/equip-compare';
@@ -20,7 +20,7 @@ async function boot(page: Page, size: (typeof SIZES)[number]) {
   await page.goto(`/?res=1&sa=${size.sa}`);
   await page.getByTestId('register-name').click();
   await page.keyboard.type('Kem');
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   await page.evaluate(async () => {
     const a = window.__mca!.app;

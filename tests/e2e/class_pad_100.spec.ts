@@ -1,7 +1,7 @@
 // K-260101-101 DN-10: Bệ Đổi Nghề ở Làng. AC-100-3-1..3-4, 3-6, 5-1, 5-3, 5-6, 5-8, 7-4, 10-1..10-4.
 // Cờ HERO_PICK_LIVE vẫn tắt trong mã; bài chỉ mở cổng lệnh ngay trong trang.
 import { expect, test, type Page } from '@playwright/test';
-import { newGameByKeyboard, waitForMaze } from './helpers';
+import { flagsBefore100, newGameByKeyboard, waitForMaze } from './helpers';
 
 test.setTimeout(600_000);
 const SIZES = [[667, 375], [812, 375], [932, 430], [1180, 820]] as const;
@@ -18,6 +18,7 @@ async function start(page: Page, size: readonly [number, number], opts: { flag?:
     (window as unknown as { __pad: typeof p }).__pad = p;
     navigator.getGamepads = () => [p.connected ? (p as unknown as Gamepad) : null, null, null, null];
   });
+  if (opts.flag === false) await flagsBefore100(page);
   await newGameByKeyboard(page, 'Bao', { query: opts.query ?? '&cls2&cls3&cls4' });
   await waitForMaze(page);
   if (opts.flag !== false) await app(page, `(await import('/src/domain/commands/heroCommands.ts')).HERO_GATE.live = true;`);

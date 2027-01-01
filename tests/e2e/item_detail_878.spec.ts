@@ -3,7 +3,7 @@
 // Chạy: PW_PORT=5386 npx playwright test --project=chromium --workers=1 tests/e2e/item_detail_878   (SHOTS=<thư mục> để chụp)
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 const SHOTS = process.env['SHOTS'] ?? 'test-results/k878';
 mkdirSync(SHOTS, { recursive: true });
@@ -108,7 +108,7 @@ for (const size of SIZES) {
     await skipTutorials(page);
     await page.goto(`/?res=1${size.sa}`);
     await page.getByTestId('register-name').fill('Kem', { timeout: 120_000 });
-    await page.keyboard.press('Enter');
+    await submitCreate(page);
     await waitForMaze(page);
     await install(page);
     const only = process.env['ONLY'];

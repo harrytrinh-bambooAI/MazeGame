@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { startLanServer } from '../../tools/lan-server.mjs';
-import { ALL_TUTORIALS, newGameByKeyboard, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, newGameByKeyboard, waitForMaze, submitCreate } from './helpers';
 
 // Tiara K-251227-118 · KIT-UI-01..18 (CLASS-KIT-TC v1.00): đo từng nút trong khung cắt của cha overflow + elementFromPoint ở tâm. KHÔNG scrollIntoView.
 // Ảnh: Docs/qa/class-kit-run/img-tiara. Mỗi TC in dòng `TCRES <mã> <size> <JSON>`.
@@ -372,7 +372,7 @@ test('KIT-REG-08 chơi chung LAN: Sữa cấp 30 trong phòng dùng bộ chiêu 
       await page.goto('/?res=1');
       await expect(page.getByTestId('register-name')).toBeVisible({ timeout: 30_000 }); // máy tải cao: chờ đúng trạng thái
       await page.getByTestId('register-name').fill(name);
-      await page.keyboard.press('Enter');
+      await submitCreate(page);
       await waitForMaze(page);
       const id = await app<string>(page, `app.updateSettings({ cheats: true }); await app.runCheat('level 30'); return app.store.get().charId;`);
       // Một người: chỉ số/chiêu theo kit (đối chứng)

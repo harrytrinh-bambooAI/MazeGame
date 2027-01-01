@@ -2,7 +2,8 @@
 // (game vẫn chạy được trước khi art xong).
 import Phaser from 'phaser';
 import { hashedUrl } from '@/assets/assetUrl';
-import { baseAtlas, ensurePair, pairReady, withPairs } from '@/assets/pairs';
+import { baseAtlas, ensurePair, isLateHero, isPair, PAIR_PORTRAITS, pairReady, withPairs } from '@/assets/pairs';
+import { guardianLike } from '@/domain/character/look';
 import type { AnimClip, AssetManifest } from '@/assets/types';
 import { ClassId } from '@/content/schemas';
 import { RES } from '../config';
@@ -136,8 +137,12 @@ export function queueHeroAtlases(scene: Phaser.Scene, want: readonly string[] | 
   const m = getManifest(scene);
   if (!m) return;
   const scale = String(RES) as '1' | '2';
+  // Có bé đã đổi nghề trong màn → kèm tờ chân dung cặp (HUD); chưa tải xong thì HeroArt gắn sau.
+  const pairFaces = want !== 'all' && want.some(isPair) && pairReady(PAIR_PORTRAITS);
   // HP-3: cặp chưa tải xong → cảnh nạp hình gốc đúng nghề, cặp tải ở nền (HeroArt thay sau). Cảnh không chờ mạng.
-  if (want !== 'all') want = [...new Set(want.map((w) => (pairReady(w) ? w : (void ensurePair(w), baseAtlas(w)))))];
+  if (want !== 'all') want = [...new Set(want.map((w) => (!isPair(w) || pairReady(w) ? w : (void ensurePair(w), baseAtlas(w)))))];
+  // K-260101-168: hình nghề thêm sau có thể chưa tải được (tạo bé lúc mất mạng) → kèm Hộ Vệ (luôn có sẵn) làm hình lùi, không vẽ khối màu.
+  if (want !== 'all') want = [...new Set(want.flatMap((w) => (isLateHero(baseAtlas(w)) && !pairReady(w) && !pairReady(baseAtlas(w)) ? [w, guardianLike(baseAtlas(w))] : [w])))];
   const need = (g: string) => want === 'all' || want.includes(g) || (g === 'fx_skills_ranger' && want.some((w) => w.startsWith('ranger_'))) || ((isBeastOnly(g) || g === 'beasts') && want.some((w) => w.startsWith('beastmaster_'))) || (typeof petId === 'object' && petId ? petId.some((p) => g === `pet_${p}`) : g === `pet_${petId}`);
   // Trang fx_skills: có chiêu chung (không `kit_<nghề>_`) → luôn nạp; chỉ có chiêu riêng → nạp khi một nghề trong đó đang chơi.
   const pageNeeded = (key: string) => {
@@ -159,6 +164,8 @@ export function queueHeroAtlases(scene: Phaser.Scene, want: readonly string[] | 
     if (g === 'fx_skills' ? !pageNeeded(key) : !need(g) || (want === 'all' && pairs.includes(key))) drop.push(key);
     else if (!scene.textures.exists(key)) queue({ key, png: assetUrl(scene, a.png[scale]), json: assetUrl(scene, a.json[scale]) });
   }
+  if (pairFaces)
+    for (const a of m.atlases) if ((a.group ?? a.key) === PAIR_PORTRAITS && !scene.textures.exists(a.key)) queue({ key: a.key, png: assetUrl(scene, a.png[scale]), json: assetUrl(scene, a.json[scale]) });
   if (!keep) dropTextures(scene, m, drop);
 }
 
@@ -205,6 +212,19 @@ export async function attachPair(scene: Phaser.Scene, name: string, wanted: () =
     .filter((a) => (a.group ?? a.key) === name)
     .map((a) => ({ key: a.key, png: assetUrl(scene, a.png[scale]), json: assetUrl(scene, a.json[scale]) }));
   return files.length > 0 && attachAtlases(scene, files, wanted);
+}
+
+/** Tờ tải khi cần (Bệ, bù nhìn): tải ở nền rồi gắn vào cảnh đang mở, xong thì gọi `done`. Không chặn, mất mạng thì thôi. */
+export function whenLazy(scene: Phaser.Scene, name: string, done: () => void) {
+  if (scene.textures.exists(name)) return done();
+  let gone = false;
+  const leave = () => void (gone = true);
+  scene.events.once('shutdown', leave);
+  ensurePair(name)
+    .then((ok) => ok && !gone && attachPair(scene, name, () => !gone))
+    .then((ok) => ok && !gone && done())
+    .catch((e) => console.warn(`[hình] không gắn được ${name}`, e))
+    .finally(() => scene.events.off('shutdown', leave));
 }
 
 /** Tạo animation cho mọi clip có atlas đã nạp. Gọi lại an toàn. */
