@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Nội bộ (chuẩn bị bản 1.0.0): sửa bài kiểm mũi tên so đồ trong Balo trên iPhone lớn (bài đo lúc khung chi tiết đang che lưới; game không lỗi) (K-260101-154).
 - Sát Thủ (còn khoá): Phi Tiêu đánh nhẹ hơn một chút để Pháp Sư vẫn là nghề có đòn mạnh nhất.
 - Nội bộ (chuẩn bị bản 1.0.0): balo, màn thắng, chân dung và bóng ma đua vẽ đúng bé đã đổi nghề; chân dung riêng chưa xuất thì hiện chân dung nghề (K-260101-89, HP-5).
 - Nội bộ (chuẩn bị bản 1.0.0): chơi chung thấy đúng bé của nhau; hình của bạn được tải sẵn ở sảnh, chưa tới thì hiện hình nghề của bạn (không còn lấy hình của mình), bé đã rời được trả bộ nhớ khi có bé mới. Máy bản cũ vẫn vào phòng được (K-260101-89, HP-4).

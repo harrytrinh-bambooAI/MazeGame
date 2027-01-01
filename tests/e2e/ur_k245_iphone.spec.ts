@@ -79,6 +79,13 @@ for (const size of SIZES) {
     await boot(page, size);
     await page.evaluate(() => window.__mca!.app.openBag());
     await expect(page.getByTestId('base-close')).toBeVisible();
+    // UR-06: mũi tên thấy được và nằm trong ô đồ. Đo TRƯỚC khi bấm: ở màn cao ≤ 500 px tấm chi tiết thay chỗ lưới (K-251231-900).
+    await expect(page.locator('.bag-item .pw').first()).toBeVisible();
+    const pw = await page.evaluate(() =>
+      Array.from(document.querySelectorAll<HTMLElement>('.bag-item .pw')).map((e) => { const a = e.getBoundingClientRect(); const b = e.parentElement!.getBoundingClientRect(); return a.width > 0 && a.height > 0 && a.left >= b.left && a.right <= b.right && a.top >= b.top && a.bottom <= b.bottom; }),
+    );
+    expect(pw.length).toBeGreaterThan(0);
+    expect(pw.every(Boolean), 'mũi tên trong ô').toBe(true);
     await page.locator('.bag-item').first().click();
     await shot(page, size, 'ur04-07-detail');
     await noOverflow(page, '[data-testid=base-close]', size);
@@ -105,12 +112,6 @@ for (const size of SIZES) {
     });
     expect(ds.over, 'chỉ số tổng không tràn').toBe(false);
     expect(ds.sw).toBe(true);
-    // UR-06: mũi tên nằm trong ô đồ.
-    const pw = await page.evaluate(() =>
-      Array.from(document.querySelectorAll<HTMLElement>('.bag-item .pw')).map((e) => { const a = e.getBoundingClientRect(); const b = e.parentElement!.getBoundingClientRect(); return a.left >= b.left && a.right <= b.right && a.top >= b.top && a.bottom <= b.bottom; }),
-    );
-    if (size.id === '932') expect(pw.length).toBeGreaterThan(0);
-    expect(pw.every(Boolean), 'mũi tên trong ô').toBe(true);
     await noVScroll(page, size);
   });
   test(`UR-16 cửa hàng · ${size.id}`, async ({ page }) => {
