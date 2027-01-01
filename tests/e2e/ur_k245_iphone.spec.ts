@@ -225,8 +225,7 @@ for (const size of SIZES) {
   test(`UR-27 đăng ký · ${size.id}`, async ({ page }) => {
     await boot(page, size, { register: true });
     await shot(page, size, 'ur27-register');
-    const gap = await page.evaluate(() => { const l = document.querySelector('.register > span')!.getBoundingClientRect(); const i = document.querySelector('.register input.name')!.getBoundingClientRect(); return i.top - l.bottom; });
-    expect(gap, 'nhãn cách ô nhập ≥ 5 px').toBeGreaterThanOrEqual(5);
+    await expect(page.getByTestId('register-name')).toBeInViewport(); // nhãn trên ô tên đã bỏ: không còn khoảng cách nhãn để đo
     await noVScroll(page, size);
   });
   test(`UR-28 góc phụ huynh · ${size.id}`, async ({ page }) => {
