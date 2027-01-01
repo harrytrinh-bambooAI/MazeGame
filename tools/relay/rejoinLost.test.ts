@@ -1,10 +1,13 @@
 // K-260101-143 (Ben N-1, N-3, N-4): tin gửi một lần mà máy nối lại lỡ — chạy trên lõi relay thật (coreBridge).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getContent } from '@/content';
+import { newRequestId } from '@/core/ids';
 import { referenceHeroStats } from '@/domain/testing/heroes';
 import { SeatSummary } from '@/net/protocol';
 import { resolveLevel } from '@/sim/resolveLevel';
 import type { World } from '@/sim/world';
+import { LocalGameService } from '@/services/local/LocalGameService';
+import { MemoryStorage } from '@/storage/memoryStorage';
 import { coreNet, memory } from './coreBridge';
 import { PartyContext } from '@/party/context';
 import { buildPartyWorld, partyInfoFromSession, partyWorldCap } from '@/party/link';
@@ -111,5 +114,55 @@ describe('N-4: vào phòng lúc một bạn đang mất sóng', () => {
     expect(await r.invite(D)).toBe(true); await settle(r);
     await r.leave(B); await settle(r);
     expect(r.check()).toEqual([]);
+  }, T);
+});
+
+/**
+ * Bản lưu thật của một bé (balo, đồ chồng, vàng, EXP, dấu ⭐) như App giữ: phần chơi chung không được đụng vào.
+ * Mỗi lần `open` là một lần mở lại game trên cùng kho lưu. Không chạy App / Phaser (e2e chưa có).
+ */
+async function wallet(name: string) {
+  const storage = new MemoryStorage();
+  let svc = new LocalGameService(storage, content, { allowDev: true });
+  await svc.init();
+  const c = await svc.createCharacter({ name, classId: 'mage', gender: 'female' });
+  await svc.openCharacter(c.id);
+  const claim = (key: string) => svc.dispatch<{ duplicate: boolean }>({ type: 'reward.claim', charId: c.id, requestId: newRequestId(), source: { kind: 'chest', key, regionId: 'forest', level: 10 } });
+  const grant = () => svc.dispatch({ type: 'dev.grant', charId: c.id, requestId: newRequestId(), stacks: { 'page:skill': 3 } });
+  const save = async () => { const { ledger: _l, ...rest } = await storage.exportData(); return JSON.stringify(rest); };
+  const reopen = async () => { svc = new LocalGameService(storage, content, { allowDev: true }); await svc.init(); await svc.openCharacter(c.id); };
+  await grant();
+  for (const k of ['a', 'b', 'c']) await claim(`run:1:${k}`);
+  return { claim, save, reopen };
+}
+
+describe('AC-101-6-11: nối lại không mất balo, ⭐, tiền (mức phiên chơi)', () => {
+  type Rig = Awaited<ReturnType<typeof rig>>;
+  /** Mỗi ca trả máy của bé B sau khi đã vào lại phòng (null = không còn ghế). */
+  const cases: [string, (r: Rig, B: M) => Promise<M | null>][] = [
+    ['(a) rớt mạng rồi nối lại trong 150 giây', async (r, B) => { await down(r, B); await r.ms(5000); up(B); await r.ms(8000); await r.tick(20); return B; }],
+    ['(b) tải lại trang rồi «↩ Về đội»', async (r, B) => { const again = await r.reload(B); expect(again).not.toBeNull(); await r.ms(5000); await r.tick(20); return again!; }],
+    ['(c) vắng quá 150 giây rồi vào lại', async (r, B) => { await down(r, B); await r.ms(160_000); await r.tick(5); B.dead = true; const again = await r.join(B.k, r.code); await r.tick(5); return again; }],
+    ['(d) đổi chủ phòng trong lúc B vắng', async (r, B) => { const A = r.all[0]!; await down(r, B); await r.leave(A); await r.ms(5000); up(B); await r.ms(8000); await r.tick(20); expect(r.host()?.k).not.toBe(A.k); return B; }],
+    ['(e) ghế của B đã có bé khác ngồi', async (r, B) => { await r.leave(B); const D = await r.join(4, r.code); await r.tick(4); expect(await r.invite(D)).toBe(true); B.dead = true; const again = await r.join(B.k, r.code); await r.tick(5); expect(again.s.room.code).not.toBe(r.code); return null; }], // phòng đầy: không còn ghế để về
+  ];
+
+  it.each(cases)('%s', async (_name, run) => {
+    const r = await rig(3, 3); const B = r.all[1]!;
+    const mine = await wallet('Bo');
+    const other = await wallet('Sua');
+    const before = await mine.save();
+    const otherBefore = await other.save();
+    const back = await run(r, B);
+    if (back) expect([back.s.room.code, back.s.connState]).toEqual([r.code, 'open']);
+    await mine.reopen();
+    expect(await mine.save()).toBe(before);
+    expect(await other.save()).toBe(otherBefore); // bé khác không nhận đồ của B
+    const old = await mine.claim('run:1:a');
+    expect(old.ok && old.value.duplicate).toBe(true); // không nhân đôi
+    expect(await mine.save()).toBe(before);
+    const fresh = await mine.claim('run:1:d');
+    expect(fresh.ok && !fresh.value.duplicate).toBe(true); // vẫn nhận tiếp được
+    expect(await mine.save()).not.toBe(before);
   }, T);
 });
