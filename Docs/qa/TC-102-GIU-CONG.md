@@ -1,9 +1,11 @@
 # TC · 1.0.2 «Giữ Cổng» (US-102) · AC-102-1..9
-Phiên bản: v1.02 · 2027-01-01 · (QC) June (QT-4) · thẻ K-260101-86 (tạo ở K-260101-71) · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
+Phiên bản: v1.03 · 2027-01-01 · (QC) June (QT-4) · thẻ K-260101-96 · trước đó K-260101-86 (tạo ở K-260101-71) · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
 
 Nguồn (đọc 01/01/2027): `origin/docs/us-093` @ `8c338b69`: `US-102-GIU-CONG.md` v1.07 (68 AC), `PO-DECISIONS.md` v1.117 (gồm PD-931..940, TẠM của Mia), `Docs/tech/TECH-102-GIU-CONG.md` v1.01 (thẻ C1..C16, ma trận mục 8.1); @ `8c338b69`: `BALANCE-101-102.md` v1.02 (**CHƯA ĐO**; AC ↔ số ở mục 2.7, ca trỏ mục, không chép số, trừ luật quái bắn xa 7 ô + 3 s). Ca màn chọn chế độ: `TC-102-CHON-CHE-DO.md`. «Giữ Đèn»: `TC-102-GIU-DEN.md`.
 
-119 TC · ưu tiên High 103 / Medium 15 / Low 1 · cách: VS 1, VM 61, ES 1, TB 51, MT 5 · AC 68 / 68
+**v1.03:** theo `origin/docs/us-093` @ `875e5b95`, `US-102-GIU-CONG.md` v1.08 (PD-944); lỗi phòng ma khi một mình tải lại đã sửa ở `origin/fix/101-room-small` @ `eb0c5f88`.
+
+123 TC · ưu tiên High 107 / Medium 15 / Low 1 · cách: VS 1, VM 61, ES 1, TB 55, MT 5 · AC 68 / 68
 
 ## 0. Quy ước
 
@@ -136,6 +138,8 @@ Nguồn (đọc 01/01/2027): `origin/docs/us-093` @ `8c338b69`: `US-102-GIU-CONG
 | TC-102-7-5-2 | AC-102-7-5 | đổi chủ đúng bước quái đánh cổng còn 1; và đúng bước boss ngất | VM: máy giả, cắt chủ ở bước −1, 0, +1 | Mỗi ca thắng hoặc thua đúng 1 lần, mọi máy cùng kết quả; thưởng không trả 2 lần | VM | High | L3 | C7 |
 | TC-102-7-6-1 | AC-102-7-6 | 1 bé (phòng 1 ghế), đợt 2, cổng 55; cắt mạng 14 s, 16 s, 149 s (16 s vượt mốc đóng phòng 15 s cũ) | TB: 3 lượt cắt mạng rồi nối lại; đọc máu cổng, đợt, vị trí quái trước cắt và sau nối | Cả 3 mốc: nối lại được; cổng 55, đợt 2, quái đứng đúng chỗ lúc cắt; chạy tiếp; không hiện «thua», không về Làng (PD-931) | TB | High | L4 | C9 |
 | TC-102-7-6-2 | AC-102-7-6 | 1 bé, đợt 2; cắt mạng 151 s và 200 s; ghi vàng, EXP, đồ trước khi cắt | TB: nối lại | Ván kết thúc, bé ở Làng; hiện đúng «😴 Ván nghỉ rồi», không có chữ «Đội», không hiện «thua»; vàng, EXP, đồ = trước; 0 thưởng; không có «↩ Về đội»; 0 lỗi console, không màn trắng | TB | High | L4 | C9 |
+| TC-102-7-6-3 | AC-102-7-6 | 1 bé đang chơi (ván một ghế), bạn đang chờ trong cùng phòng và còn nối; đợt 2; ghi vàng, EXP, đồ | TB: cắt mạng bé đang chơi 14 s rồi nối lại; lượt khác 16 s | 14 s: bé nối lại, vẫn làm chủ, ván chạy tiếp đúng chỗ (máu cổng, đợt). 16 s: bạn lên chủ, ván của bé kết thúc: 0 thưởng, không «thua», vàng / EXP / đồ = trước; không thêm màn, không thêm chữ (PD-944 TẠM) | TB | High | L4 | C9 |
+| TC-102-7-6-4 | AC-102-7-6 | như 7-6-3; bạn đang chờ (a) bấm rời phòng, (b) rớt mạng, ở giây thứ 5 kể từ lúc bé mất mạng | TB: bé nối lại ở giây 149; lượt khác giây 151; mỗi lượt làm cả (a), (b) | (a)(b) giây 149: phòng còn, bé nối lại, chơi tiếp đúng chỗ (không bị đóng ở giây 15). Giây 151: ván kết thúc, bé về Làng, «😴 Ván nghỉ rồi», không mất gì, 0 thưởng | TB | High | L4 | C9 |
 | TC-102-7-7-1 | AC-102-7-7 | ván 1 bé cấp 30 ở đợt 1; bé mới cấp 3 vào giữa đợt, bé thứ 3 vào lúc chuẩn bị | VM: máy giả; đọc loại quái, máu từng quái, số quái đợt kế; rồi thua và 🔁 | Vào cạnh cổng, bất tử theo luật vào giữa hiện nay; cổng giữ máu; quái đang sống giữ hệ số; đợt kế số quái theo cỡ mới (BALANCE mục 2.2) nhưng loại quái không đổi; sau 🔁 loại quái chọn lại theo bé cấp thấp nhất đang có mặt (PD-937) | VM | High | L3 | C6, C8 |
 | TC-102-7-7-2 | AC-102-7-7 | 2 máy đang ván, máy thứ 3 (cấp thấp hơn) vào bằng mã, cả lúc đợt boss | TB: vào | Thấy đúng map, đợt, máu cổng, quái; loại quái giữ như lúc bấm 🚀; boss đang sống giữ máu | TB | High | L4 | C6, C8 |
 | TC-102-7-7-3 | AC-102-7-7 | phòng trần 6, ván đã đủ 3 bé | TB: bé thứ 4 vào bằng mã | Không vào ván, thấy ⏳, đọc V10 đúng 1 lần; ván không đổi (số ghế = 3) | TB | High | L4 | C6, C8 |
@@ -147,13 +151,15 @@ Nguồn (đọc 01/01/2027): `origin/docs/us-093` @ `8c338b69`: `US-102-GIU-CONG
 | TC | AC | Dữ liệu | Bước | Kết quả mong đợi | Cách | Ưu | Tầng | Thẻ chờ |
 |---|---|---|---|---|---|---|---|---|
 | TC-102-8-1-1 | AC-102-8-1 | 1 ghế: (a) phòng một mình, (b) phòng 2 ghế mà bạn đã rời hẳn; đợt 2 có đạn đang bay, đang nằm 💤 | TB: ⏸ rồi Esc, đợi 60 s, chơi tiếp; lặp ở quãng chuẩn bị | (a)(b): quái, đạn, máu cổng, giờ nằm, giờ dừng trong ô đứng yên suốt 60 s; chơi tiếp đúng chỗ, không chạy bù | TB | High | L4 | C12 |
-| TC-102-8-1-2 | AC-102-8-1 | 1 ghế đang ⏸ giữa đợt: (a) ẩn trang 149 s, (b) ẩn trang 151 s, (c) cắt mạng 151 s; ghi vàng, EXP, đồ trước | TB: giả ẩn trang và cắt relay (đồng hồ giả của relay cục bộ), rồi hiện lại | (a) vẫn ở ván đang ⏸, chơi tiếp đúng chỗ. (b)(c) phòng đóng, bé ở Làng, hiện «😴 Ván nghỉ rồi», không «thua», không chữ «Đội», vàng / EXP / đồ = trước (PD-939) | TB | High | L4 | C12 |
+| TC-102-8-1-2 | AC-102-8-1 | 1 ghế đang ⏸ giữa đợt, không có bạn chờ trong phòng: (a) ẩn trang 149 s, (b) ẩn trang 151 s, (c) cắt mạng 151 s; ghi vàng, EXP, đồ trước | TB: giả ẩn trang và cắt relay (đồng hồ giả của relay cục bộ), rồi hiện lại | (a) vẫn ở ván đang ⏸, chơi tiếp đúng chỗ. (b)(c) phòng đóng, bé ở Làng, hiện «😴 Ván nghỉ rồi», không «thua», không chữ «Đội», vàng / EXP / đồ = trước (PD-939) | TB | High | L4 | C12 |
 | TC-102-8-1-3 | AC-102-8-1 | điện thoại thật, 1 bé đang ⏸ giữa đợt; (a) khoá máy 60 s, (b) khoá máy quá 150 s, (c) chuyển app quá 150 s | MT (CHỈ máy thật): khoá bằng nút nguồn / chuyển app, rồi mở lại | (a) còn ván đang ⏸, chơi tiếp đúng chỗ; (b)(c) ở Làng, «😴 Ván nghỉ rồi», không mất gì, không màn trắng (TBD: máy của Harry) | MT | High | L5 | C12 |
+| TC-102-8-1-4 | AC-102-8-1 | 1 bé đang ⏸ giữa đợt, bạn đang chờ trong phòng; (a) ẩn trang / khoá máy 14 s, (b) 16 s; ghi vàng, EXP, đồ | TB: ⏸ rồi giả ẩn trang và cắt relay, rồi hiện lại | (a) vẫn ở ván đang ⏸, chơi tiếp đúng chỗ. (b) bạn lên chủ, ván của bé kết thúc: 0 thưởng, không «thua», không mất đồ, vàng, EXP; không thêm màn, không thêm chữ (PD-944 TẠM) | TB | High | L4 | C12 |
 | TC-102-8-2-1 | AC-102-8-2 | 2 bé; khách ⏸ 20 s | TB: 2 trang | Ván chạy ở cả 2 máy (cổng, quái đổi); chỉ điều khiển của khách khoá | TB | High | L4 | C12 |
 | TC-102-8-2-2 | AC-102-8-2 | 1 bé đang ⏸ giữa đợt (và lặp ở quãng chuẩn bị); bạn vào bằng mã | TB: 2 trang | Bạn vào thì ván chạy lại ở cả 2 máy (quái, cổng, giờ nằm chạy tiếp từ chỗ dừng, không chạy bù); bảng của bé đầu chỉ còn khoá điều khiển bé đó (PD-929) | TB | High | L4 | C12 |
 | TC-102-8-3-1 | AC-102-8-3 | 2 bé, đội trưởng ẩn trang 60 s | TB: ẩn rồi hiện | Trong lúc ẩn cổng không mất máu, quái không tiến; hiện lại chạy tiếp, không chạy bù | TB | High | L4 | C16 |
 | TC-102-8-4-1 | AC-102-8-4 | 1 bé (ván 1 ghế, kể cả bạn đã rời hẳn), có lượt mê cung dở; đang ở đợt 2 Giữ Cổng | TB: tải lại; và đóng tab mở lại | Về Làng; không «Chơi tiếp» cho Giữ Cổng; không «↩ Về đội» (PD-938); đồ, EXP, vàng như trước ván; lượt mê cung dở còn và chơi tiếp được | TB | High | L4 | C9, C10 |
 | TC-102-8-4-2 | AC-102-8-4 | như trên | VM: xếp loại lượt, bản lưu ghế và bản lưu bé | Giữ Cổng thuộc loại không lưu dở; ván 1 ghế bỏ ghế đã lưu (0 vé về đội); khoá lượt dở chế độ khác không bị ghi | VM | High | L1 | C9, C10 |
+| TC-102-8-4-3 | AC-102-8-4 | phòng chỉ có mình, đang trong ván; đối chứng: (b) có bạn đang chờ, (c) ván đội còn một bé vì bạn đã rời | VS: `tools/relay/soloHold.test.ts` «trang đóng hẳn khi chơi một mình (R-2)»; TB: tải lại, và đóng tab; máy thứ hai xem danh sách phòng | (a) phòng biến mất ngay (không chờ 150 s), 0 phòng ma trong danh sách, bé ở Làng. (b)(c) phòng và chỗ vẫn giữ như cũ | TB | High | L4 | C9 |
 | TC-102-8-5-1 | AC-102-8-5 | 3 bé; khách tải lại; rồi đội trưởng tải lại | TB: mở lại trong 150 s, «↩ Về đội» | Vào đúng ghế, đúng đợt và máu cổng; đội trưởng tải lại thì chủ mới giữ ván (như AC-102-7-4); 1 nhân vật mỗi bé | TB | High | L4 | C7, C16 |
 | TC-102-8-6-1 | AC-102-8-6 | 2 bé giữa ván; rồi 1 bé | TB: mở Balo, thử đổi chiêu, vũ khí, cây ở cả chuẩn bị và giữa đợt | Đội: 🔒 chỉ xem, trạng thái không đổi; một mình: đổi được như ván thường | TB | Medium | L4 | C16 |
 
@@ -217,9 +223,9 @@ Nguồn (đọc 01/01/2027): `origin/docs/us-093` @ `8c338b69`: `US-102-GIU-CONG
 | L1 · đơn vị (sim, dữ liệu, soát) | 52 | 48 | 4 | 0 | worktree mã; từng tệp, `--maxWorkers=2`; golden `--maxWorkers=1` | TC-102-2-4-1, TC-102-2-4-2, TC-102-2-5-1, TC-102-2-6-1, TC-102-2-6-2, TC-102-2-7-1, TC-102-2-8-3, TC-102-2-9-1, TC-102-2-9-2, TC-102-3-2-1, TC-102-3-2-2, TC-102-3-4-1, TC-102-3-5-1, TC-102-4-2-1, TC-102-4-2-2, TC-102-4-2-4, TC-102-4-2-5, TC-102-4-3-2, TC-102-4-4-1, TC-102-4-5-1, TC-102-4-5-2, TC-102-4-5-3, TC-102-4-6-1, TC-102-4-7-1, TC-102-4-8-1, TC-102-4-9-1, TC-102-5-1-1, TC-102-5-2-1, TC-102-5-3-1, TC-102-5-5-1, TC-102-5-6-1, TC-102-5-7-1, TC-102-5-7-2, TC-102-5-8-1, TC-102-5-9-1, TC-102-5-9-2, TC-102-6-1-1, TC-102-6-2-1, TC-102-6-3-1, TC-102-6-4-1, TC-102-6-4-2, TC-102-6-5-1, TC-102-6-6-1, TC-102-7-9-1, TC-102-8-4-2, TC-102-9-2-1, TC-102-K-1, TC-102-K-2, TC-102-K-3, TC-102-K-4, TC-102-K-5, TC-102-K-6 |
 | L2 · relay + sim | 2 | 2 | 0 | 0 | như L1; relay trong tiến trình, đồng hồ giả | TC-102-2-8-2, TC-102-K-8 |
 | L3 · nhiều máy giả | 8 | 8 | 0 | 0 | như L1; `src/party/testkit.ts`, `src/net/fake.ts` | TC-102-6-1-3, TC-102-7-1-2, TC-102-7-1-3, TC-102-7-4-1, TC-102-7-5-1, TC-102-7-5-2, TC-102-7-7-1, TC-102-K-7 |
-| L4 · trình duyệt | 54 | 44 | 9 | 1 | tới 6 trang; PW_PORT riêng, `--workers=1`, relay `ws://localhost`; bản `v0.9.6` cho ca hai bản | TC-102-1-1-1, TC-102-1-2-1, TC-102-1-3-1, TC-102-1-4-1, TC-102-1-5-1, TC-102-1-6-1, TC-102-1-7-1, TC-102-2-1-1, TC-102-2-1-2, TC-102-2-2-1, TC-102-2-3-1, TC-102-2-8-1, TC-102-3-1-1, TC-102-3-3-1, TC-102-3-6-1, TC-102-3-6-2, TC-102-3-6-3, TC-102-4-1-1, TC-102-4-2-3, TC-102-4-2-6, TC-102-4-3-1, TC-102-4-4-2, TC-102-4-9-2, TC-102-5-1-2, TC-102-5-2-2, TC-102-5-4-1, TC-102-5-4-2, TC-102-6-1-2, TC-102-6-6-2, TC-102-7-1-1, TC-102-7-1-4, TC-102-7-2-1, TC-102-7-3-1, TC-102-7-3-2, TC-102-7-4-2, TC-102-7-6-1, TC-102-7-6-2, TC-102-7-7-2, TC-102-7-7-3, TC-102-7-8-1, TC-102-8-1-1, TC-102-8-1-2, TC-102-8-2-1, TC-102-8-2-2, TC-102-8-3-1, TC-102-8-4-1, TC-102-8-5-1, TC-102-8-6-1, TC-102-9-2-2, TC-102-9-3-1, TC-102-9-4-1, TC-102-9-5-1, TC-102-K-9, TC-102-K-10 |
+| L4 · trình duyệt | 58 | 48 | 9 | 1 | tới 6 trang; PW_PORT riêng, `--workers=1`, relay `ws://localhost`; bản `v0.9.6` cho ca hai bản | TC-102-1-1-1, TC-102-1-2-1, TC-102-1-3-1, TC-102-1-4-1, TC-102-1-5-1, TC-102-1-6-1, TC-102-1-7-1, TC-102-2-1-1, TC-102-2-1-2, TC-102-2-2-1, TC-102-2-3-1, TC-102-2-8-1, TC-102-3-1-1, TC-102-3-3-1, TC-102-3-6-1, TC-102-3-6-2, TC-102-3-6-3, TC-102-4-1-1, TC-102-4-2-3, TC-102-4-2-6, TC-102-4-3-1, TC-102-4-4-2, TC-102-4-9-2, TC-102-5-1-2, TC-102-5-2-2, TC-102-5-4-1, TC-102-5-4-2, TC-102-6-1-2, TC-102-6-6-2, TC-102-7-1-1, TC-102-7-1-4, TC-102-7-2-1, TC-102-7-3-1, TC-102-7-3-2, TC-102-7-4-2, TC-102-7-6-1, TC-102-7-6-2, TC-102-7-7-2, TC-102-7-7-3, TC-102-7-8-1, TC-102-8-1-1, TC-102-8-1-2, TC-102-8-2-1, TC-102-8-2-2, TC-102-8-3-1, TC-102-8-4-1, TC-102-8-5-1, TC-102-8-6-1, TC-102-9-2-2, TC-102-9-3-1, TC-102-9-4-1, TC-102-9-5-1, TC-102-K-9, TC-102-K-10, TC-102-7-6-3, TC-102-7-6-4, TC-102-8-1-4, TC-102-8-4-3 |
 | L5 · máy thật (CHỈ kiểm được trên máy thật) | 3 | 1 | 2 | 0 | điện thoại thật; Tester + người cầm máy | TC-102-8-1-3, TC-102-9-1-1, TC-102-9-4-2 |
-| **Tổng** | **119** | **103** | **15** | **1** | - | - |
+| **Tổng** | **123** | **107** | **15** | **1** | - | - |
 
 Thứ tự: L1 → L2 → L3 → L4 → L5. Lô quá 40 ca thì tách theo US khi giao. Ca TC-102-K-* chạy lại sau **mỗi** thẻ đụng `world.ts`, `session.ts`, `core.mjs`.
 
@@ -279,15 +285,15 @@ Thứ tự: L1 → L2 → L3 → L4 → L5. Lô quá 40 ca thì tách theo US kh
 | AC-102-7-3 | 2 | L4 | TC-102-7-3-1, TC-102-7-3-2 |
 | AC-102-7-4 | 2 | L3, L4 | TC-102-7-4-1, TC-102-7-4-2 |
 | AC-102-7-5 | 2 | L3 | TC-102-7-5-1, TC-102-7-5-2 |
-| AC-102-7-6 | 2 | L4 | TC-102-7-6-1, TC-102-7-6-2 |
+| AC-102-7-6 | 4 | L4 | TC-102-7-6-1, TC-102-7-6-2, TC-102-7-6-3, TC-102-7-6-4 |
 | AC-102-7-7 | 3 | L3, L4 | TC-102-7-7-1, TC-102-7-7-2, TC-102-7-7-3 |
 | AC-102-7-8 | 1 | L4 | TC-102-7-8-1 |
 | AC-102-7-9 | 1 | L1 | TC-102-7-9-1 |
 | AC-102-7-10 | 2 | L3, L4 | TC-102-7-1-3, TC-102-7-1-4 |
-| AC-102-8-1 | 3 | L4, L5 | TC-102-8-1-1, TC-102-8-1-2, TC-102-8-1-3 |
+| AC-102-8-1 | 4 | L4, L5 | TC-102-8-1-1, TC-102-8-1-2, TC-102-8-1-3, TC-102-8-1-4 |
 | AC-102-8-2 | 2 | L4 | TC-102-8-2-1, TC-102-8-2-2 |
 | AC-102-8-3 | 1 | L4 | TC-102-8-3-1 |
-| AC-102-8-4 | 2 | L1, L4 | TC-102-8-4-1, TC-102-8-4-2 |
+| AC-102-8-4 | 3 | L1, L4 | TC-102-8-4-1, TC-102-8-4-2, TC-102-8-4-3 |
 | AC-102-8-5 | 1 | L4 | TC-102-8-5-1 |
 | AC-102-8-6 | 1 | L4 | TC-102-8-6-1 |
 | AC-102-9-1 | 1 | L5 | TC-102-9-1-1 |
@@ -301,7 +307,7 @@ Thứ tự: L1 → L2 → L3 → L4 → L5. Lô quá 40 ca thì tách theo US kh
 ```sh
 python3 - <<'PY'
 import re,subprocess,collections
-us=subprocess.check_output(['git','show','8c338b69:Docs/product/US-102-GIU-CONG.md'],text=True)
+us=subprocess.check_output(['git','show','875e5b95:Docs/product/US-102-GIU-CONG.md'],text=True)
 tc=open('Docs/qa/TC-102-GIU-CONG.md',encoding='utf-8').read()
 ac=set(re.findall(r'^\| (AC-102-\d+-\d+) \|',us,re.M))
 rows=[l.strip('| ').split(' | ') for l in tc.splitlines() if re.match(r'^\| TC-102-\S+ \| AC-102-',l) and l.count(' | ')==8]
@@ -317,3 +323,4 @@ PY
 | v1.00 | 2027-01-01 | Tạo mới: 66 AC của US-102 v1.03, 109 TC, 5 lô theo tầng. Thẻ K-260101-71 | (QC) June (QT-4) |
 | v1.01 | 2027-01-01 | K-260101-77: theo US-102 v1.05, PD-915, PD-924..930. Sửa ca nhóm 3-2, 4-3, 4-5 (4-5-2 sang AC-102-4-10), 5-7, 5-8, 6-1, 6-3, 6-4, 7-1 (7-1-3 sang AC-102-7-10), 7-6, 7-9; +TC-102-4-2-5, 6-1-3, 7-1-4, 8-2-2; đóng Q-1..Q-9. 113 TC | (QC) June (QT-4) |
 | v1.02 | 2027-01-01 | K-260101-86: theo US-102 v1.07, PD-931..940, TECH-102 v1.01, BALANCE v1.02. Sửa ca 2-1, 2-6, 4-2, 4-5, 5-1, 6-2, 6-5, 7-6, 7-7, 8-1, 8-4; thêm 2-6-2, 4-2-6, 4-5-3, 7-3-2, 8-1-2, 8-1-3; số BALANCE chép trong ca đổi thành trỏ mục; cột Thẻ chờ theo TECH-102. 119 TC | (QC) June (QT-4) |
+| v1.03 | 2027-01-01 | K-260101-96: PD-944; sửa 8-1-2; +7-6-3, 7-6-4, 8-1-4, 8-4-3 (một ghế tải lại, eb0c5f88). 123 TC | (QC) June (QT-4) |

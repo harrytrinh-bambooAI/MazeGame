@@ -1,9 +1,11 @@
 # TC · 0.9.9 Chọn bé, đổi nghề, Tủ đồ (US-100, chỉ DN-1..DN-6, khoá bằng cờ)
-Phiên bản: v1.02 · 2027-01-01 · (QC) June (QT-4) · thẻ K-251231-983 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
+Phiên bản: v1.03 · 2027-01-01 · (QC) June (QT-4) · thẻ K-260101-96 · trước đó K-251231-983 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
 
 Nguồn (đọc 01/01/2027, `origin/docs/us-093` @ `eb7b7e88`): `US-100-DOI-NGHE.md` v1.02, `TECH-100-DOI-NGHE.md` v1.01 (bảng thẻ mục 8, AC ↔ thẻ mục 9), PD-760, 765..772, 785..787. Mã: `wk/jv099b` @ `9c28a914` (có DN-1..DN-5) và `origin/feat/change-hero-099` @ `e0005930` (DN-6, **chưa gộp vào `wk/jv099b`** lúc viết). **v1.01:** áp PD-860..863 (`0174cf96`) và lỗi A1..A4 của Ben (`K984-DN6-HPBAR.md` v1.00, soát `e0005930`).
 
-60 TC · ưu tiên High 50 / Medium 10 / Low 0 · cách: VS 34, VM 16, ES 0, TB 10, MT 0 · có trỏ bài tự động: 41/56
+**v1.03:** theo `origin/docs/us-093` @ `875e5b95`, `US-100-DOI-NGHE.md` v1.03 (PD-947: AC-100-9-4, 9-3, 1-5); bốn ca mục 7b viết trước, chờ DN-7, DN-8, DN-13.
+
+64 TC · ưu tiên High 53 / Medium 11 / Low 0 · cách: VS 34, VM 16, ES 0, TB 14, MT 0 · có trỏ bài tự động: 41/56
 
 ## 0. Quy ước
 
@@ -110,6 +112,15 @@ Nguồn (đọc 01/01/2027, `origin/docs/us-093` @ `eb7b7e88`): `US-100-DOI-NGHE
 | TC-100-X-2 | AC-100-4-1, AC-100-2-1 | n=1: một mình, không đổi nghề (cờ tắt) | `npx vitest run src/sim/golden src/sim/engines/bitparity.test.ts`; `git diff --stat v0.9.6 -- src/sim/golden` | Golden 100 %; diff ≤ 1 dòng `scenarios.ts`; hành vi n=1 không đổi | VS | High |
 | TC-100-X-3 | AC-100-3-6, AC-100-8-5 | đổi bé + giới + nghề trong 1 lệnh, rồi tải lại trang | VM + TB: 1 lần `changeHero` cả 3 trường, tải lại | 3 thay đổi cùng lưu hoặc cùng không; 1 ChangeSet | VM | Medium |
 
+## 7b. Hình khi đổi nghề (PD-947) · viết trước, chờ DN-7, DN-8, DN-13 (1.0.0)
+
+| TC | AC | Dữ liệu | Bước | Kết quả mong đợi | Cách | Ưu |
+|---|---|---|---|---|---|---|
+| TC-100-7-1 | AC-100-9-4 | bé nữ đổi sang Pháp sư, ảnh cặp (bé × nghề) chưa tải; 1 bé khác khác mặt, khác nghề trên cùng máy | TB: giữ lại yêu cầu tải ảnh cặp (route), xem thẻ người chơi, sảnh, chân dung HUD; rồi thả cho tải xong | Khi đang tải: hình gốc đúng nghề và đúng giới của bé đó; 0 màn chờ, 0 hình tạm / ô trống, không lúc nào hiện mặt hay nghề của bé khác. Tải xong: thay bằng cặp đúng bé + nghề, không cần tải lại trang (TẠM) | TB | High |
+| TC-100-7-2 | AC-100-9-4 | 2 bé đã lưu, khác nghề, một bé vừa đổi nghề | TB: mở màn chọn người chơi (danh sách bạn đã lưu) | Mỗi dòng hiện chân dung nghề hiện tại của đúng bé đó; bé vừa đổi hiện nghề mới ngay | TB | Medium |
+| TC-100-7-3 | AC-100-1-5, AC-100-9-4 | tạo Bơ nữ + Pháp sư | TB + ảnh: vào Làng, xem HUD, vào mê cung, chờ cặp tải xong | Thân và vũ khí theo Pháp sư, đầu và bảng màu theo Bơ nữ, cùng hình ở chân dung HUD và trong mê cung khi cặp đã tải; lúc đang tải theo TC-100-7-1, danh sách bạn đã lưu theo TC-100-7-2 | TB | High |
+| TC-100-7-4 | AC-100-9-3 | mỗi nghề đang mở × 6 ngoại hình, cặp đã tải | TB + ảnh quét: đứng, đi, đánh, dùng chiêu, ngã | Đầu / bảng màu đúng bé, thân đúng nghề ở mọi clip; 0 hình tạm, 0 ô trống | TB | High |
+
 ## 8. Chia lô chạy
 
 | Lô | Số TC | Cần | TC |
@@ -118,6 +129,7 @@ Nguồn (đọc 01/01/2027, `origin/docs/us-093` @ `eb7b7e88`): `US-100-DOI-NGHE
 | L2 · vitest cần viết | 13 | như L1 | TC-100-1-2, TC-100-1-4, TC-100-1-5, TC-100-3-2, TC-100-3-3, TC-100-3-6, TC-100-3-9, TC-100-3-11, TC-100-4-7, TC-100-5-3, TC-100-5-5, TC-100-X-1, TC-100-X-3 |
 | L3 · trình duyệt | 9 | **máy rảnh** cho 2 máy / đo 2 s; bản dựng thử bật `HERO_PICK_LIVE` (không commit); cần `v0.9.8`; relay chỉ `ws://localhost` | TC-100-1-3, TC-100-2-4, TC-100-4-5, TC-100-6-2, TC-100-6-3, TC-100-6-5, TC-100-6-7, TC-100-6-10, TC-100-6-12 |
 | L4 · chờ 1.0.0, trước khi bật cờ (K-260101-01), không thuộc điều kiện đóng 0.9.9 | 4 | TBD · PIC Tester, chờ Dev sửa A1..A4 | TC-100-6-15, TC-100-6-16, TC-100-6-17, TC-100-6-18 |
+| L5 · chờ DN-7, DN-8, DN-13 (hình cặp), không thuộc điều kiện đóng 0.9.9 | 4 | TBD · PIC Tester; bản có ảnh cặp và tải trễ | TC-100-7-1, TC-100-7-2, TC-100-7-3, TC-100-7-4 |
 
 Lệnh gốc L1:
 
@@ -132,6 +144,7 @@ npx vitest run src/services/local/heroChange.test.ts src/services/local/heroLook
 | AC-100-1-2 | TC-100-2-1 |
 | AC-100-1-6 | TC-100-2-2 |
 | AC-100-1-7 | TC-100-6-1, TC-100-6-2 |
+| AC-100-1-5 | TC-100-7-3 |
 | AC-100-2-1 | TC-100-1-1, TC-100-1-2, TC-100-1-8, TC-100-2-5, TC-100-X-1, TC-100-X-2 |
 | AC-100-2-2 | TC-100-2-3, TC-100-2-4 |
 | AC-100-2-3 | TC-100-3-9 |
@@ -166,18 +179,18 @@ npx vitest run src/services/local/heroChange.test.ts src/services/local/heroLook
 | AC-100-8-7 | TC-100-1-5 |
 | AC-100-8-8 | TC-100-1-6 |
 | AC-100-8-9 | TC-100-1-7 |
+| AC-100-9-3 | TC-100-7-4 |
+| AC-100-9-4 | TC-100-7-1, TC-100-7-2, TC-100-7-3 |
 
 ## 10. Chờ 1.0.0 (DN-7..DN-13), không viết TC ở bản này
 
 | AC | Thẻ | Nội dung chờ |
 |---|---|---|
 | AC-100-1-1, 1-3, 1-4 | DN-9 | màn tạo 2 bước, chọn sẵn, tên điền sẵn theo bé |
-| AC-100-1-5 | DN-9, DN-7, DN-8 | hình thân theo nghề, đầu theo bé ở mọi màn |
 | AC-100-3-1, 3-2 | DN-10 | Bệ Đổi Nghề, xem trước |
 | AC-100-6-1..6-7 | DN-11, DN-12 | Phòng Thử Chiêu |
 | AC-100-8-1, 8-2, 8-3 | DN-8 | sảnh, `lk`, bản cũ thấy hình |
 | AC-100-9-1, 9-2 | DN-13 | 6 nghề theo ba cờ |
-| AC-100-9-3, 9-4 | DN-7, DN-8, DN-13 | 36 cặp hình, chân dung |
 | AC-100-10-1..10-5 | DN-9, DN-10, DN-12 | bố cục, nút 44 px, bàn phím / tay cầm, giảm chuyển động |
 
 Phần giao diện còn chờ của AC đã có TC: 1-2 (DN-9), 2-2 (DN-7, 8), 2-4, 3-3, 3-6, 5-6, 7-2, 7-4 (DN-10), 7-3 (DN-8).
@@ -199,8 +212,8 @@ import re,subprocess
 us=subprocess.check_output(['git','show','origin/docs/us-093:Docs/product/US-100-DOI-NGHE.md'],text=True)
 tc=open('Docs/qa/TC-100-DOI-NGHE.md',encoding='utf-8').read()
 ac=set(re.findall(r'^\| (AC-100-\d+-\d+) \|',us,re.M))
-wait={f'AC-100-{g}-{i}' for g,n in [(6,7),(9,4),(10,5)] for i in range(1,n+1)}
-wait|={'AC-100-1-1','AC-100-1-3','AC-100-1-4','AC-100-1-5','AC-100-3-1','AC-100-3-2','AC-100-8-1','AC-100-8-2','AC-100-8-3'}
+wait={f'AC-100-{g}-{i}' for g,n in [(6,7),(9,2),(10,5)] for i in range(1,n+1)}
+wait|={'AC-100-1-1','AC-100-1-3','AC-100-1-4','AC-100-3-1','AC-100-3-2','AC-100-8-1','AC-100-8-2','AC-100-8-3'}
 rows=re.findall(r'^\| (TC-100-[0-9X]+-\d+) \| ([^|]+) \|',tc,re.M)
 got=set(); orphan=[]
 for t,c in rows:
@@ -210,12 +223,13 @@ print(f'AC {len(ac)} · trong phạm vi {len(ac-wait)} · có TC {len(got&ac)} �
 PY
 ```
 
-Kết quả (01/01/2027): `AC 62 · trong phạm vi 37 · có TC 37 · thiếu [] · chờ 1.0.0 25 · TC 60 · ngoài phạm vi 0`
+Kết quả (01/01/2027): `AC 62 · trong phạm vi 40 · có TC 40 · thiếu [] · chờ 1.0.0 22 · TC 64 · ngoài phạm vi 0`
 
 ## Lịch sử
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.03 | 2027-01-01 | K-260101-96: PD-947, +TC-100-7-1..7-4 cho AC-100-9-4, 9-3, 1-5 (viết trước, chờ DN-7, 8, 13); 3 AC chuyển từ bảng chờ sang đã có TC. 64 TC | (QC) June (QT-4) |
 | v1.02 | 2027-01-01 | K-260101-06: TC-100-X-2 và quy ước mốc: golden so `v0.9.6` (C8) | (QC) June (QT-4) |
 | v1.01 | 2027-01-01 | K-251231-999: TC-100-6-10 theo PD-862; +TC-100-6-15..18 (lỗi A1..A4 của Ben, chờ 1.0.0 trước khi bật cờ, K-260101-01); đóng Q-QC-100-1..4 | (QC) June (QT-4) |
 | v1.00 | 2027-01-01 | Tạo mới: US-100 v1.02 phần DN-1..DN-6, bảng chờ 1.0.0. Thẻ K-251231-983 | (QC) June (QT-4) |
