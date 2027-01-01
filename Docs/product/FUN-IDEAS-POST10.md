@@ -1,5 +1,5 @@
 # Ý tưởng vui sau 1.0 · xếp bản · Mê Cung Ánh Sáng
-Phiên bản: v1.04 · 2027-01-01 · Mia (PO-1) · thẻ K-251231-803 · gốc K-251230-523 (Harry giao 30/12: xếp từng ý vào bản; thêm «Giữ Cổng»; thêm «Chọn chế độ khi tạo phòng»)
+Phiên bản: v1.05 · 2027-01-01 · (BA) Celine · K-260101-37 (PD-874) · trước đó v1.04 · Mia (PO-1) · thẻ K-251231-803 · gốc K-251230-523 (Harry giao 30/12: xếp từng ý vào bản; thêm «Giữ Cổng»; thêm «Chọn chế độ khi tạo phòng»)
 
 Nguồn: 8 ý mới = dòng `[Ý TƯỞNG · 29/12]` trong `.claude/inbox.md` (chỉ có tên một dòng); 3 ý cũ = `GAMEPLAY-NEXT-PLAN.md` §1.1 (#7, #10, #11), lộ trình §7 (0.9.4 → 1.0.0), chế độ Giữ Đèn = G8 (§6) + PD-618b; ước công sức = `GAMEPLAY-NEXT-TECH.md` (Ben). Ngoài phạm vi: không viết story / AC, không sửa code, không vẽ ảnh (Designer làm sau), không thêm tính năng ngoài 11 ý cũ + 2 mục Harry nêu (Giữ Cổng, Chọn chế độ khi tạo phòng).
 
@@ -35,7 +35,7 @@ Thứ tự lập: lối vào (1.0.1) → chế độ mới đắt nhất nhưng 
 - 👆 Bé chọn chỗ đứng quanh cổng (icon vai: 🛡 chặn, ⚔️ bắn, 💚 giúp); đợt tới thì đánh.
 - 🌊 3–4 đợt, mỗi đợt một icon quái; cuối có boss nhỏ.
 - 🚪 Cổng có thanh sáng; quái tới cổng thì thanh tụt; còn sáng hết đợt cuối = thắng.
-- 🙋 Chơi một mình được (cổng phụ tự giữ, số quái vừa sức); chơi tổ 2–3 bé được (6 bé khi có ván đội 1.0.0).
+- 🙋 Chơi một mình được (chỉ ít quái hơn cho vừa sức, không có cổng phụ tự giữ, PD-874); chơi tổ 2–3 bé được (4–6 bé chờ nền ván đội ở 1.0.1, `US-101-DOI-4-6.md`).
 - 🔁 Thua = «cổng tối, thử lại» ngay, không mất đồ; thưởng cố định + hình trang trí.
 - Chỉ mượn thể loại thủ thành; không chép luật, tên hay hình của game nào.
 - **Quan hệ với Giữ Đèn (PD-618b / G8): hai map, dùng chung động cơ đợt quái.** Giữ Đèn = giữ một Đèn Trụ giữa map; Giữ Cổng = giữ lối vào, có chỗ đứng chọn trước. **Giữ Đèn chưa có dòng mã nào** (Ben, `EST-POST10.md` §3; câu «đã có cờ» trước đây sai). Theo PD-733: Giữ Cổng làm động cơ ở 1.0.2 (Dev 10), Giữ Đèn là map thứ hai cùng bản (Dev 3).
@@ -61,6 +61,7 @@ Thứ tự lập: lối vào (1.0.1) → chế độ mới đắt nhất nhưng 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.05 | 2027-01-01 | Mục 2: bỏ «cổng phụ tự giữ» (PD-874), 4–6 bé theo nền 1.0.1 | (BA) Celine, K-260101-37 |
 | v1.04 | 2027-01-01 | Chọn chế độ → 1.0.2, Phòng Đố Vui → 1.0.3 (PD-871) | Mia (PO-1), K-260101-23 |
 | v1.03 | 2026-12-31 | Đối chiếu lộ trình §7.1; Phòng Đố Vui giữ 1.0.1 (PD-758); bản của các ý không đổi | Mia (PO-1), K-251231-803 |
 | v1.02 | 2026-12-31 | +mục 0 mốc deploy 1.0.3; Giữ Đèn chưa có mã, dời 1.0.0 → 1.0.2 sau Giữ Cổng; PD-732, 733 | Mia (PO-1), K-251231-785 |

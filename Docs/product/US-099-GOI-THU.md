@@ -1,4 +1,4 @@
-Phiên bản: v1.11 · 2027-01-01
+Phiên bản: v1.12 · 2027-01-01
 
 # 0.9.9 · Người Gọi Thú (hệ Sinh Vật + Thực vật) · User Story + AC Dev-Ready
 
@@ -176,7 +176,7 @@ Hồi chiêu ghi trong bảng là **số gốc** (`cooldownMs`). Hồi thực = 
 | AC-099-6-1 | G2 · PD-659 (d) | 5 boss, mỗi đường sát thương của thú (chớp, vùng, nhịp, thú nhỏ của Còi) | Thú đánh boss | Máu boss giảm đúng theo chỉ số và buff của bé gọi, qua cùng đường sát thương như đòn của bé; khiên / giai đoạn của boss chặn thì đòn thú cũng bị chặn | vitest 5 boss |
 | AC-099-6-2 | G3 · PD-662 | `t4Live` bật | Thú đánh boss | Không bị trần Giáp, không cộng vào thanh Giáp | vitest |
 | AC-099-6-3 | G2 | Đòn cuối do thú | Quái hoặc boss ngất | Công hạ, EXP, đồ, tiến độ nhiệm vụ tính cho bé gọi như đòn thường; quái tan thành đom đóm | vitest + e2e |
-| AC-099-6-4 | đường thật · PD-659 (d) | Bé mặc đồ, có cây, có buff | Dựng qua `characterGear → applyGear → applyKit` | Đòn thú dùng đúng chỉ số đó, không cộng hai lần. Pet không hưởng chỉ số, đồ, cây, buff nghề của bé; +6 % của dấu chim không thuộc nhóm này vì dấu nằm trên quái (AC-099-8-6, PD-868) | vitest |
+| AC-099-6-4 | đường thật · PD-659 (d), PD-868, PD-883 | Bé mặc đồ, có cây, có vật bổ trợ, có buff thú | Dựng qua `characterGear → applyGear → applyKit` | Đòn thú dùng đúng chỉ số đó, không cộng hai lần. Pet đánh 25 % **công hiện tại của bé** (công này đã gồm đồ, cây, vật bổ trợ): không chí mạng, không hệ số nghề, không nhận buff riêng của thú, không cộng lần hai. +6 % của dấu chim không thuộc nhóm này vì dấu nằm trên quái (AC-099-8-6, PD-868). Không đổi mã | vitest |
 
 ### US-099-7 · Bộ đồ Bạn Thú Giáp
 
@@ -352,6 +352,7 @@ AC-099-9-10..13 làm ở 1.0.0, trước khi bật cờ (K-260101-13); thay ph�
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.12 | 2027-01-01 | K-260101-37: AC-099-6-4 sửa chữ theo PD-883 (pet 25 % công hiện tại, đã gồm đồ và cây); mã không đổi. TC: TC-099-6-5 giữ cách chấm, đóng Q-QC-099-5 (June) | (BA) Celine |
 | v1.11 | 2027-01-01 | K-260101-29: AC-099-6-4, 8-6 theo PD-868 (dấu chim +6 % cả đòn pet); +AC-099-9-10..13 theo PD-869 (nút «Bắt đầu» khi phòng có nghề còn khoá). Dòng AC: 114 → 118. TC kéo theo (June): sửa TC-099-6-5 (AC 6-4), TC-099-8-6; thêm ca mới cho AC 9-10..13 (số TC 9-10..12 đã dùng cho ý khác) | (BA) Celine |
 | v1.10 | 2027-01-01 | K-251231-992: AC-099-11-1 mốc golden `v0.9.6` (PD-856); đóng Q-Mia-7 (PD-864). TC kéo theo: 11-1 | (PO) Mia |
 | v1.09 | 2027-01-01 | K-251231-926: sửa chữ 5 AC cho khớp PD và mã `3f806966`: 1-7 (PD-775, 786), 2-1 (đo từ lúc nhả chiêu, TECH-099), 2-6 (Rừng Thú ngoài trần), 7-2 (nấc màu chung, thêm Q-Mia-7), 7-17 (PD-790: sách cũ đổi thành trang). Không thêm AC, không sửa mã. TC kéo theo (chưa có TC US-099): 1-7, 2-1, 2-6 (và 9-7), 7-2, 7-17 | (BA) Celine |
