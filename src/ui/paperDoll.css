@@ -79,7 +79,7 @@ p.bag-empty { flex: none; box-sizing: border-box; height: 144px; margin: 0; disp
 .doll-lv { position: absolute; left: 2px; bottom: 0; font: 800 11px/1 var(--font); font-style: normal; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000 }
 .bag-item .lv { position: absolute; left: 2px; bottom: 0; font: 800 11px/1 var(--font); font-style: normal; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000 }
 /* Cờ classKit: chí mạng / giảm hồi chiêu — màn hẹp (điện thoại ngang) đã có dòng riêng ở tab Sách, hàng chỉ số này không đủ chỗ. */
-/* K-245 UR-05: điện thoại ngang (thấp ≤ 500 px) cũng ẩn chí mạng / giảm hồi chiêu ở dòng tổng để ⚡ ❤ 💎 ATK DEF SPD không bị cắt mép */
+/* K-245 UR-05: điện thoại ngang (thấp ≤ 500 px) cũng ẩn chí mạng / giảm hồi chiêu ở dòng tổng để ⚡ HP 💎 ATK DEF SPD không bị cắt mép */
 @media (max-width: 760px), (max-height: 500px) { .doll-stats li.kit-x { display: none } }
 /* IN-30 / IN-33: bảng chọn sắp xếp + Bán nhanh (hộp nhỏ, không cuộn trang). */
 .sort-panel, .quicksell { display: flex; flex-direction: column; gap: 10px; max-width: min(560px, calc(94vw / var(--ui-z, 1))); max-height: calc(92vh / var(--ui-z, 1)); padding: 12px 14px }

@@ -1,5 +1,6 @@
 // Căn cứ: Balo (nhân vật + trang bị + tự bán + lịch sử bán), Cửa hàng (8 ô + ghim + quầy), Xưởng (công thức + đổi huy hiệu).
 // Toàn bộ thao tác bằng bàn phím: ↑↓←→ chọn, Enter bấm, Esc quay lại. Logic nằm ở domain; UI chỉ gọi lệnh.
+import { SALE_HISTORY_MAX } from '@/domain/inventory/soldHistory';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { createPortal } from 'preact/compat';
 import { VARIANT_ICON } from './craftVariantIcon';
@@ -16,8 +17,9 @@ import { recipesFor, recipeStatus, WORKSHOP_FLAG, type RecipeStatus } from '@/do
 import { BAG_GROUPS, bagCounts, isRecommended, querySales, queryEquipment, queryStacks, type EquipmentFilter } from '@/domain/inventory/query';
 import { compareEquip, equipPowerDelta } from '@/domain/autoequip/autoequip';
 import { EquipCompareBox } from './equipCompare';
+import { statValue } from './statText';
 import { SetBenefits, SetChip, SetTierMark } from './setBenefits';
-import { characterStats, equipmentBonuses, equippedItems, SET_TIER_LIVE, setTierOfRarity, shieldLocked, wornSlotOf, type SetStatus } from '@/domain/items/equipment';
+import { boundIds, characterStats, equipmentBonuses, equippedItems, SET_TIER_LIVE, setTierOfRarity, shieldLocked, wornSlotOf, type SetStatus } from '@/domain/items/equipment';
 import { unlockedSet, unlockLevel, unlockReady } from '@/domain/character/skills';
 import { bookFits, ownsVariant, packSkills, PAGE_KEY, runeKey, runeOf, tierOf, usesVariant, variantOfSkill } from '@/domain/character/skillBooks';
 import { EQUIP_SLOTS, isQuestItem, itemName, QUEST_ITEM_REASON, sellPrice, totalStats } from '@/domain/items/items';
@@ -205,8 +207,8 @@ function StatsBlock({ app, item, compareTo }: { app: App; item: { stats: readonl
         return (
           <li key={k}>
             <span>{statName(app, k)}</span>
-            <b>+{fmt(Math.round(v * 100) / 100)}</b>
-            {other && d !== 0 ? <em class={d > 0 ? 'up' : 'down'}><Icon atlas="icons_ui" frame={d > 0 ? 'cmp_up' : 'cmp_down'} size={12} />{fmt(Math.round(Math.abs(d) * 100) / 100)}</em> : <em />}
+            <b>+{statValue(k, v)}</b>
+            {other && d !== 0 ? <em class={d > 0 ? 'up' : 'down'}><Icon atlas="icons_ui" frame={d > 0 ? 'cmp_up' : 'cmp_down'} size={12} />{statValue(k, Math.abs(d)).replace('%', '')}</em> : <em />}
           </li>
         );
       })}
@@ -304,7 +306,7 @@ function SortMenu({ filter, setFilter, withName }: { filter: EquipmentFilter; se
   );
 }
 
-/** 💰 Bán nhanh (K-251228-247): chọn theo loại (Thường/Tốt/Tím/Huyền thoại), bỏ chọn từng món, bán đúng danh sách chọn bằng lệnh item.sell. Không bao giờ có đồ mặc/khoá/ưa thích. */
+/** 💰 Bán nhanh (K-251228-247): chọn theo loại (Thường/Tốt/Tím/Huyền thoại), bỏ chọn từng món, bán đúng danh sách chọn bằng lệnh item.sell. Không bao giờ có đồ mặc/bộ nghề khác/khoá/ưa thích. */
 function QuickSell({ app }: { app: App }) {
   const [open, setOpen] = useState(false);
   return (
@@ -332,10 +334,10 @@ function QuickSellConfirm({ app, onClose }: { app: App; onClose: () => void }) {
   const [off, setOff] = useState<string[]>([]); // món đã bỏ chọn
   // Chỉ món bán được: không đang mặc, không khoá, không ★ ưa thích, không giữ cho đổi đồ, không bạn đồng hành, không vật nhiệm vụ.
   const eligible = useMemo(() => {
-    const worn = new Set<string>(Object.values(view.character.equipment).filter(Boolean) as string[]);
+    const bound = boundIds(view.character); // đang mặc + bộ của nghề khác
     const held = heldItemIds(view.character);
     return [...view.items.values()].filter(
-      (it) => it.state === 'OWNED' && !worn.has(it.id) && !held.has(it.id) && !it.locked && !it.favorite && it.slot !== 'pet' && !isQuestItem(app.content, it),
+      (it) => it.state === 'OWNED' && !bound.has(it.id) && !held.has(it.id) && !it.locked && !it.favorite && it.slot !== 'pet' && !isQuestItem(app.content, it),
     );
   }, [view]);
   const catOf = (it: Readonly<ItemRecord>) => QS_CATS.find((c) => c.rarities.includes(it.rarity))?.id;
@@ -764,7 +766,7 @@ function ItemDetail({ app, item }: { app: App; item: Readonly<ItemRecord> }) {
       </div>
       {SET_TIER_LIVE && item.setId && (
         <div class="set-tip" data-testid="set-tip">
-          <SetBenefits app={app} sets={[tipSet(app, view, item)]} />
+          <SetBenefits app={app} sets={[tipSet(app, view, item)]} fit />
         </div>
       )}
       {item.level > c.level && (
@@ -970,7 +972,7 @@ function SalesList({ app }: { app: App }) {
   const view = useChar(app)!;
   const { items } = querySales(view, { offset: 0, limit: 100 });
   const land = usePhoneLand();
-  if (!items.length) return land ? <BagEmpty group="sold" text="Chưa bán" /> : <p class="muted">Chưa bán món nào. Đồ đã bán luôn mua lại được với đúng số vàng đã nhận.</p>;
+  if (!items.length) return land ? <BagEmpty group="sold" text="Chưa bán" /> : <p class="muted">Chưa bán món nào. Mua lại được {SALE_HISTORY_MAX} món bán gần nhất, đúng giá.</p>;
   return (
     <div class="item-list">
       {items.map(({ sale, item, canBuyBack }) => (

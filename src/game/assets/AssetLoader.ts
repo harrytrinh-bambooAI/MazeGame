@@ -2,6 +2,7 @@
 // (game vẫn chạy được trước khi art xong).
 import Phaser from 'phaser';
 import type { AnimClip, AssetManifest } from '@/assets/types';
+import { ClassId } from '@/content/schemas';
 import { RES } from '../config';
 
 const MANIFEST_KEY = 'asset-manifest';
@@ -75,10 +76,19 @@ function verifyAtlases(scene: Phaser.Scene) {
   })();
 }
 
-/** K-831: cả nghề ẩn (assassin, alchemist) — chỉ nạp khi trong màn có bé cần.
+/** S99-05: hình chỉ bé Người Gọi Thú dùng (fx_beastmaster, icons_skills_beastmaster, icons_items_beastmaster) — bé nghề khác không tải. */
+const isBeastOnly = (g: string) => /^(fx|icons_skills|icons_items)_beastmaster$/.test(g);
+/** Nhóm để quyết định nạp: atlas riêng của nghề nằm chung nhóm tên khung (icons_skills…) thì xét theo khoá của nó. */
+const lazyGroup = (a: { key: string; group?: string }) => (isBeastOnly(a.key) ? a.key : (a.group ?? a.key));
+
+/** K-831: cả nghề ẩn (assassin, alchemist, beastmaster + hình thú `beasts`) — chỉ nạp khi trong màn có bé cần.
  * B-278: atlas anh hùng 3 nghề × 2 giới (+ hiệu ứng riêng Cung thủ) nặng ~160 MB @2x nên KHÔNG nạp cùng core; MazeScene nạp đúng nghề đang chơi.
  * K-396: các trang `fx_skills` (~90 MB @2x) và 4 atlas pet (~7 MB mỗi con) cũng thế: chỉ nạp phần của nghề / pet đang dùng (xem queueHeroAtlases). */
-const isHeroGroup = (g: string) => /^(guardian|mage|ranger|assassin|alchemist)_[mf]$/.test(g) || g === 'fx_skills_ranger' || g === 'fx_skills' || (g.startsWith('pet_') && g !== 'pet_skins');
+// K-869: tên nghề sinh từ ClassId, thêm nghề mới không phải sửa ở đây.
+const CLASSES = ClassId.options.join('|');
+const HERO_ATLAS = new RegExp(`^(${CLASSES})_[mf]$`);
+const KIT_CLIP = new RegExp(`\\.kit_(${CLASSES})_`);
+const isHeroGroup = (g: string) => HERO_ATLAS.test(g) || g === 'beasts' || isBeastOnly(g) || g === 'fx_skills_ranger' || g === 'fx_skills' || (g.startsWith('pet_') && g !== 'pet_skins');
 
 /** Trả texture + xoá clip dùng nó (AnimationFrame giữ Frame cũ; nạp lại thì createAnimations dựng clip mới). */
 function dropTextures(scene: Phaser.Scene, m: AssetManifest, keys: readonly string[]) {
@@ -107,7 +117,7 @@ export function queueBundle(scene: Phaser.Scene, bundle: string, skinAtlas?: str
     for (const key of m.bundles[b] ?? []) {
       const a = m.atlases.find((x) => x.key === key);
       if (!a) continue;
-      if (b === 'core' && isHeroGroup(a.group ?? a.key)) continue;
+      if (b === 'core' && isHeroGroup(lazyGroup(a))) continue;
       if (!withBoss && (a.group ?? a.key).startsWith('boss_')) {
         dropTextures(scene, m, [key]);
         continue;
@@ -126,13 +136,13 @@ export function queueHeroAtlases(scene: Phaser.Scene, want: readonly string[] | 
   const m = getManifest(scene);
   if (!m) return;
   const scale = String(RES) as '1' | '2';
-  const need = (g: string) => want === 'all' || want.includes(g) || (g === 'fx_skills_ranger' && want.some((w) => w.startsWith('ranger_'))) || (typeof petId === 'object' && petId ? petId.some((p) => g === `pet_${p}`) : g === `pet_${petId}`);
+  const need = (g: string) => want === 'all' || want.includes(g) || (g === 'fx_skills_ranger' && want.some((w) => w.startsWith('ranger_'))) || ((isBeastOnly(g) || g === 'beasts') && want.some((w) => w.startsWith('beastmaster_'))) || (typeof petId === 'object' && petId ? petId.some((p) => g === `pet_${p}`) : g === `pet_${petId}`);
   // Trang fx_skills: có chiêu chung (không `kit_<nghề>_`) → luôn nạp; chỉ có chiêu riêng → nạp khi một nghề trong đó đang chơi.
   const pageNeeded = (key: string) => {
     if (want === 'all') return true;
     for (const c of m.clips) {
       if (c.atlas !== key) continue;
-      const cls = /\.kit_(guardian|mage|ranger|assassin|alchemist)_/.exec(c.key)?.[1];
+      const cls = KIT_CLIP.exec(c.key)?.[1];
       if (!cls || want.some((w) => w.startsWith(`${cls}_`))) return true;
     }
     return false;
@@ -140,7 +150,7 @@ export function queueHeroAtlases(scene: Phaser.Scene, want: readonly string[] | 
   const drop: string[] = [];
   for (const key of m.bundles['core'] ?? []) {
     const a = m.atlases.find((x) => x.key === key);
-    const g = a?.group ?? a?.key ?? '';
+    const g = a ? lazyGroup(a) : '';
     if (!a || !isHeroGroup(g)) continue;
     if (g === 'fx_skills' ? !pageNeeded(key) : !need(g)) drop.push(key);
     else if (!scene.textures.exists(key)) scene.load.atlas(key, assetUrl(scene, a.png[scale]), assetUrl(scene, a.json[scale]));

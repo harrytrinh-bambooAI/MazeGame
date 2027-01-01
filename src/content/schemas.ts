@@ -9,10 +9,10 @@ export type StatId = z.infer<typeof StatId>;
 
 const statBlock = z.object({ hp: z.number(), mana: z.number(), atk: z.number(), def: z.number() });
 
-export const ClassId = z.enum(['guardian', 'ranger', 'mage', 'assassin', 'alchemist']);
+export const ClassId = z.enum(['guardian', 'ranger', 'mage', 'assassin', 'alchemist', 'beastmaster']);
 export type ClassId = z.infer<typeof ClassId>;
 
-export const WeaponType = z.enum(['sword', 'hammer', 'bow', 'crossbow', 'beam_cannon', 'gun', 'wand', 'scepter', 'dagger', 'shuriken', 'claw', 'flask', 'cauldron', 'bubbler']);
+export const WeaponType = z.enum(['sword', 'hammer', 'bow', 'crossbow', 'beam_cannon', 'gun', 'wand', 'scepter', 'dagger', 'shuriken', 'claw', 'flask', 'cauldron', 'bubbler', 'whistle', 'beaststaff', 'vinewhip']);
 export type WeaponType = z.infer<typeof WeaponType>;
 
 export const SlotId = z.enum([
@@ -247,6 +247,8 @@ const meleeSwing = z.object({
   /** 0.9.6 Móng Vuốt Bóng: cứ `rendEvery` đòn thì đòn đó xé vùng bán kính `rendRadius` (px) quanh người. */
   rendEvery: z.number().int().min(2).optional(),
   rendRadius: z.number().positive().optional(),
+  /** Roi Dây Leo: đòn thường trói quái thường `rootMs` (trùm không bị). */
+  rootMs: z.number().int().positive().optional(),
 });
 
 /**
@@ -328,6 +330,7 @@ export const CombatSchema = z.object({
   claw: meleeSwing,
   /** Dược Sĩ (S97-15, bảng số mục 6): vạc nở 360° bán kính 128, 1,35 × 1 đòn, 333 + 340 ms. */
   cauldron: meleeSwing,
+  vinewhip: meleeSwing,
   enemyHurtStunMs: z.number().int(),
   enemyKnockbackMs: z.number().int(),
   trap: z.object({
@@ -341,7 +344,7 @@ export const CombatSchema = z.object({
   chestExp: scaled,
   /** Đánh thường tầm xa theo vũ khí. */
   ranged: z.record(
-    z.enum(['bow', 'crossbow', 'gun', 'wand', 'scepter', 'beam_cannon', 'shuriken', 'flask', 'bubbler']),
+    z.enum(['bow', 'crossbow', 'gun', 'wand', 'scepter', 'beam_cannon', 'shuriken', 'flask', 'bubbler', 'whistle', 'beaststaff']),
     z.object({
       windupMs: z.number().int(),
       recoverMs: z.number().int(),
@@ -358,6 +361,9 @@ export const CombatSchema = z.object({
       /** 0.9.7 Bình Ném (S97-15, B8): nổ vùng khi đạn trúng / hết tầm (bán kính px, hệ số × damageMul); vắng = 0 như vũ khí cũ. */
       aoeRadius: z.number().int().min(0).optional(),
       aoeMul: z.number().min(0).optional(),
+      /** Còi Thú: cứ `beastEvery` đòn thường trúng thì gọi một thú nhỏ, sát thương atk × `beastMul`. */
+      beastEvery: z.number().int().min(2).optional(),
+      beastMul: z.number().positive().optional(),
     }),
   ),
   shieldBlock: z.object({ frontArcDeg: z.number(), damageTaken: z.number().min(0).max(1) }),
@@ -622,6 +628,8 @@ export const ItemTemplateSchema = z.object({
   cls2Only: z.boolean().optional(),
   /** Mẫu của nghề cờ `cls3` (Dược Sĩ, S97-12): như `cls2Only`, chỉ được chọn khi người nhận là Dược Sĩ. */
   cls3Only: z.boolean().optional(),
+  /** Mẫu của nghề cờ `cls4` (Người Gọi Thú, GT-1): chỉ được chọn khi người nhận là Người Gọi Thú. */
+  cls4Only: z.boolean().optional(),
   /** Chỉ nhận qua quà mốc nhiệm vụ (Vũ Khí Dẫn Lối) — không rơi, không bán, không craft. */
   questOnly: z.boolean().default(false),
   /** Vật phẩm nhiệm vụ (US-M4X-15, PD-426): không bán / vứt / tự bán / rơi ngẫu nhiên — chặn ở tầng nghiệp vụ. */

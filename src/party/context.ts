@@ -32,8 +32,8 @@ export class PartyContext {
   roleChanges = 0;
   /** Emote của đội (US-PARTY-19): ngoài sim. */
   readonly emotes: EmoteBoard;
-  /** Số liệu ván theo chỗ cho Thẻ Đội (MazeScene đưa sự kiện sim vào). */
-  readonly tally: TeamTally;
+  /** Số liệu ván theo chỗ cho Thẻ Đội (dây nối đếm từ sự kiện mạng, K-260101-16). */
+  readonly tally = new TeamTally();
   private lastEmoteId: number;
 
   constructor(
@@ -47,7 +47,6 @@ export class PartyContext {
     this.sums = sums;
     this.link = this.wire(info.isHost ? new HostLink(session, info, sums, clock) : new ClientLink(session, info, clock));
     this.emotes = new EmoteBoard(info.party, info.mySeat);
-    this.tally = new TeamTally(info.party.length);
     this.lastEmoteId = session.room.emote?.id ?? 0;
     this.offRoom = session.subscribe(() => this.onRoom());
     session.conn.setGraceMs(IN_GAME_RECONNECT_MS);
@@ -102,6 +101,7 @@ export class PartyContext {
   }
 
   private wire<L extends PartyLink>(link: L): L {
+    (link as unknown as HostLink | ClientLink).tally = this.tally;
     link.onEnd((why) => {
       if (link !== this.link) return;
       this.ending = true;
@@ -127,6 +127,8 @@ export class PartyContext {
     if (r.phase !== 'started') return;
     // Khách nhớ tóm tắt của bạn vào giữa ván khi bạn còn trong phòng (bạn rời rồi vẫn cần để xét máy cũ lúc đổi chủ).
     if (this.link.role === 'client') this.sums = this.freshSums();
+    // Máy tải lại có thể nhận lời chào của bạn sau lệnh Bắt đầu: bù hồ sơ còn trống cho Thẻ Đội (K-260101-16).
+    this.info.party.forEach((ls, i) => (this.info.profiles[i] ??= r.members.find((m) => m.seat === ls)?.hero ?? null));
     const amHost = r.me === r.host;
     if (!amHost) this.declined = false;
     if (this.declined) return;
@@ -165,7 +167,7 @@ export class PartyContext {
       h.hp = Math.min(h.hp, h.maxHp);
       h.mana = Math.min(h.mana, h.maxMana);
     }
-    t.world.rebuildCreep(); // K-739: sau khi có đủ kit (basicMul) + chỉ số
+    t.world.rebuildCreep(t.enemyMaxHp); // K-739: sau khi có đủ kit (basicMul) + chỉ số; K-909: quái có sẵn giữ máu tối đa của chủ cũ
     this.info = { ...this.info, isHost: true };
     const h = new HostLink(this.session, this.info, sums, this.clock);
     this.link = this.wire(h);
@@ -182,7 +184,9 @@ export class PartyContext {
     this.info = { ...this.info, isHost: false };
     const c = new ClientLink(this.session, this.info, this.clock);
     this.link = this.wire(c);
-    if (w) c.attach(w, new World(w.level, w.content, { seed: this.info.start.seed, party: this.info.start.seats.map(seatFromBase), classKit: w.classKit, ...(this.session.party6 ? { party6: true } : {}) }));
+    // Nền phải dựng như World của khách (cùng cờ: `creepLive`, `buffDrops`…, ghế cơ bản, không cỗ máy): ảnh bỏ phần còn nguyên như nền, thiếu một cờ là máu quái / boss sai (K-251231-969).
+    w?.clearPending(); // K-251231-990: vạch báo, tường, vùng chậm của lúc làm chủ — ảnh mạng không mang, giữ là đứng mãi
+    if (w) c.attach(w, new World(w.level, w.content, { ...w.opts, party: this.info.start.seats.slice(0, w.opts.party!.length).map(seatFromBase), engines: undefined }));
     for (const f of [...this.roleFns]) f('client', true);
   }
 

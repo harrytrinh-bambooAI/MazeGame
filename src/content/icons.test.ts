@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { getContent } from '@/content';
 
-const atlas = JSON.parse(readFileSync(new URL('../../public/assets/atlases/icons_items.json', import.meta.url), 'utf8')) as {
-  frames: Record<string, unknown>;
-};
+const read = (f: string) => (JSON.parse(readFileSync(new URL(`../../public/assets/atlases/${f}.json`, import.meta.url), 'utf8')) as { frames: Record<string, unknown> }).frames;
+/** Nhóm icons_items = atlas chung + atlas riêng của Người Gọi Thú (S99-05). */
+const atlas = { frames: { ...read('icons_items'), ...read('icons_items_beastmaster') } };
 
 describe('icon mẫu trang bị', () => {
   const content = getContent();

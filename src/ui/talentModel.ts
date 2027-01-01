@@ -181,8 +181,13 @@ const ALCHEMIST_WEAPON: Record<string, { frame: string; name: string }> = {
   cauldron: { frame: 'atk_cauldron', name: 'Vạc Thuốc' },
   bubbler: { frame: 'atk_bubble_blaster', name: 'Ống Phun' },
 };
+const BEAST_WEAPON = {
+  whistle: { frame: 'atk_whistle', name: 'Còi Thú' },
+  beaststaff: { frame: 'atk_beaststaff', name: 'Trượng Bạn Thú' },
+  vinewhip: { frame: 'atk_vinewhip', name: 'Roi Dây Leo' },
+};
 /** Nghề có khung icon riêng cho từng nút (`tp_<nghề>_<nút>`) và bảng vũ khí trên cây. */
-const RING_ART: Partial<Record<ClassId, typeof ASSASSIN_WEAPON>> = { assassin: ASSASSIN_WEAPON, alchemist: ALCHEMIST_WEAPON };
+const RING_ART: Partial<Record<ClassId, typeof ASSASSIN_WEAPON>> = { assassin: ASSASSIN_WEAPON, alchemist: ALCHEMIST_WEAPON, beastmaster: BEAST_WEAPON };
 
 const GAIN = [{ level: 10, n: 2 }, { level: 20, n: 3 }, { level: 30, n: 3 }, { level: 40, n: 4 }];
 

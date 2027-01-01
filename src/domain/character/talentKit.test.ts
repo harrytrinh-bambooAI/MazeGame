@@ -1,6 +1,6 @@
 // US-091-11 · AC-091-11-1, 11-3, 11-6, 11-7, FC-091-11-8 (TC-091-11-1, 3, 6, 7, 8). AC-11-2 (HUD 3 nút) và AC-11-4 (tung chiêu trong ván) kiểm ở e2e / sim, không ở domain.
 import { buildContent, RAW_CONTENT, type ClassId } from '@/content';
-import { kitLoadoutIds, kitPool, kitSkillsOf, kitSlotFlagDiff, kitSlotsAfter, kitVault, talentSkillsOf } from './classKit';
+import { kitOtherClassSkillIds, kitLoadoutIds, kitPool, kitSkillsOf, kitSlotFlagDiff, kitSlotsAfter, kitVault, talentSkillsOf } from './classKit';
 import { variantOfSkill } from './skillBooks';
 import { storyFlag } from '../story/story';
 import { talentFlag, talentRespecFlags } from './talents';
@@ -9,7 +9,7 @@ const on = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as 
 const t4off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: false } });
 const off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: false } });
 type F = Record<string, true>;
-const LANE: Record<ClassId, string> = { guardian: 'khien_day_len', mage: 'set_nhay', ranger: 'dau_chong', assassin: 'khien_day_len', alchemist: 'khien_day_len' };
+const LANE: Record<ClassId, string> = { guardian: 'khien_day_len', mage: 'set_nhay', ranger: 'dau_chong', assassin: 'khien_day_len', alchemist: 'khien_day_len', beastmaster: 'khien_day_len' };
 const flagsOf = (c: ClassId, tiers: number[]): F => ({
   ...Object.fromEntries(tiers.map((t) => [talentFlag(c, `${LANE[c]}.t${t}`), true as const])),
   ...Object.fromEntries([10, 20, 30, 40].map((l) => [storyFlag(`TL-${c}-${l}`), true as const])),
@@ -28,7 +28,7 @@ describe('chiêu lớn Trấn Phái vào 3 ô', () => {
       const slots = kitSlotsAfter(on, c, 40, f, 2, id)!;
       expect(slots[1]).toBe(id);
       expect(new Set(slots).size).toBe(3);
-      const { add, remove } = kitSlotFlagDiff(f, slots);
+      const { add, remove } = kitSlotFlagDiff(f, slots, kitOtherClassSkillIds(on, c));
       const f2: F = { ...f };
       for (const x of remove) delete f2[x];
       for (const x of add) f2[x] = true;
@@ -70,7 +70,7 @@ describe('chiêu lớn Trấn Phái vào 3 ô', () => {
   });
 
   it('AC-091-11-6 · không nằm trong 35 chiêu kho, không biến thể / bậc; mua rồi tẩy thì kho y như cũ', () => {
-    expect(on.classKit.skills.filter((s) => s.classId !== 'assassin' && s.classId !== 'alchemist')).toHaveLength(35); // 35 chiêu 3 nghề cũ; Sát Thủ thêm 10 ở S96-10, Dược Sĩ 10 ở S97-15
+    expect(on.classKit.skills.filter((s) => !['assassin', 'alchemist', 'beastmaster'].includes(s.classId))).toHaveLength(35); // 35 chiêu 3 nghề cũ; Sát Thủ thêm 10 ở S96-10, Dược Sĩ 10 ở S97-15, Gọi Thú 10 ở GT-5
     for (const c of classes) {
       const base = kitPool(on, c, 40).map((s) => s.id);
       const id = `tal_${LANE[c]}_t4`;

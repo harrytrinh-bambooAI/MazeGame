@@ -8,7 +8,7 @@
 .sb-eff { margin-right: 6px }
 button.doll-set { background: #0b0a19cc; border: 2px solid var(--gold); border-radius: 12px; padding: 2px 4px; min-height: 44px; display: flex; gap: 4px; align-items: center; cursor: pointer }
 .sb-chip { font-style: normal; margin-left: 6px; padding: 0 6px; border: 1.5px solid var(--sb-color); border-radius: 8px; color: var(--sb-color); font-size: 12px }
-.sb-next { font-style: normal; margin-left: 6px; font-size: 12px; color: var(--text); opacity: .8 }
+.sb-next { white-space: nowrap; font-style: normal; margin-left: 6px; font-size: 12px; color: var(--text); opacity: .8 }
 .stm { font-style: normal; display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 3px; box-sizing: border-box; border: 2px solid var(--tc, #fff); border-radius: 7px; background: #0b0a19cc; color: var(--tc, #fff); font-size: 12px; line-height: 1 }
 .stm.none { opacity: .5 }
 .stc { display: inline-flex; align-items: center; gap: 3px; vertical-align: middle }
@@ -28,3 +28,14 @@ button.doll-set { flex-direction: column; justify-content: center; gap: 2px; pad
 @media (max-width: 700px) { button.doll-set .stm { height: 16px; min-width: 16px; font-size: 10px } button.doll-set .stc { gap: 2px } button.doll-set .stc > b { font-size: 11px } } /* B-283: 2 bộ vẫn nằm lọt khoảng trống giữa hàng ô đầu */
 /* B-286 D01: bảng Sắp xếp / Bán nhanh nằm trên thanh bộ đồ (z-index 2) và bảng bộ (3) của Balo */
 .overlay:has(> .sort-panel, > .quicksell) { z-index: 10 }
+/* S99-17 (PD-820): khung chi tiết món — không cắt chữ ở khung hẹp; màn thấp xếp 6 mốc 2 cột, dòng ✨ dài chiếm cả hàng. */
+.set-tip .sb-row > span { min-width: 0; overflow-wrap: anywhere }
+.set-tip .sb-eff { display: inline-block; margin-right: 4px }
+.set-tip .sb-need { white-space: normal }
+.set-tip .sb-chip { white-space: nowrap }
+.set-tip .sb-row { line-height: 1.15 }
+@media (max-height: 500px) {
+  .set-tip .sb-set { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px 8px; align-items: start }
+  .set-tip .sb-set h4, .set-tip .sb-row.wide { grid-column: 1 / -1 }
+  .set-tip .sb-row { gap: 3px }
+}

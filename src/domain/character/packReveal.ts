@@ -17,7 +17,7 @@ export const PACK_REVEAL_FRAMES = 12;
 export const PACK_REVEAL_HOLD_MS = 1200;
 
 /** Màu nghề (art/src/skills_packs.mjs): Hộ vệ lam, Xạ thủ lime, Pháp sư vàng/cam. */
-export const CLASS_COLOR: Record<ClassId, string> = { guardian: '#2F6BFF', ranger: '#9BFF3C', mage: '#FFB020', assassin: '#8676EA', alchemist: '#FF4F9A' };
+export const CLASS_COLOR: Record<ClassId, string> = { guardian: '#2F6BFF', ranger: '#9BFF3C', mage: '#FFB020', assassin: '#8676EA', alchemist: '#FF4F9A', beastmaster: '#E8A43A' };
 
 export interface PackReveal {
   skillId: string;
@@ -67,3 +67,6 @@ export function revealSteps(variant: RevealVariant = PACK_REVEAL_VARIANT, reduce
 
 /** Clip kéo dài bao lâu (bước cuối kết thúc). */
 export const revealLength = (steps: readonly RevealStep[]) => Math.max(0, ...steps.map((s) => s.at + s.ms));
+
+/** Dấu nghề là khung `icons_skills` thay emoji (ART-099-FX §2); nghề vắng ở đây giữ emoji. */
+export const CLASS_ICON: Partial<Record<string, string>> = { beastmaster: 'class_beastmaster' };

@@ -1,12 +1,14 @@
 export interface AccountRecord { id: string; name: string; save: unknown; updatedAt: number; tokens: string[] }
 export interface AccountStore {
   getAccount(id: string): Promise<AccountRecord | null>;
-  createAccount(id: string, rec: AccountRecord): Promise<boolean>;
-  putAccount(id: string, rec: AccountRecord, prevBytes?: number, prev?: AccountRecord): Promise<boolean | void>;
+  getRev?(id: string): Promise<number | null>;
+  createAccount(id: string, rec: AccountRecord, room?: number): Promise<boolean | 'full'>;
+  putAccount(id: string, rec: AccountRecord, prevBytes?: number, prev?: AccountRecord, room?: number): Promise<boolean | void | 'full'>;
   getTokens(id: string): Promise<string[]>;
   addToken(id: string, hash: string, max: number): Promise<void>;
   stats(): Promise<{ count: number; bytes: number }>;
   incr(key: string, ttlMs: number): Promise<number>;
+  decr(key: string, ttlMs: number): Promise<void>;
   peek(keys: string[]): Promise<number[]>;
   flag(key: string, ttlMs: number): Promise<void>;
 }

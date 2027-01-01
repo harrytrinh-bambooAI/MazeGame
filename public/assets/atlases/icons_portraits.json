@@ -40,9 +40,49 @@
     "h": 64
    }
   },
-  "guardian_female": {
+  "beastmaster_female": {
    "frame": {
     "x": 126,
+    "y": 2,
+    "w": 58,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 3,
+    "y": 0,
+    "w": 58,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "beastmaster_male": {
+   "frame": {
+    "x": 188,
+    "y": 2,
+    "w": 58,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 3,
+    "y": 0,
+    "w": 58,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "guardian_female": {
+   "frame": {
+    "x": 250,
     "y": 2,
     "w": 58,
     "h": 64
@@ -62,26 +102,6 @@
   },
   "guardian_male": {
    "frame": {
-    "x": 188,
-    "y": 2,
-    "w": 58,
-    "h": 64
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 3,
-    "y": 0,
-    "w": 58,
-    "h": 64
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "mage_female": {
-   "frame": {
     "x": 2,
     "y": 70,
     "w": 58,
@@ -100,7 +120,7 @@
     "h": 64
    }
   },
-  "mage_male": {
+  "mage_female": {
    "frame": {
     "x": 64,
     "y": 70,
@@ -120,7 +140,7 @@
     "h": 64
    }
   },
-  "ranger_female": {
+  "mage_male": {
    "frame": {
     "x": 126,
     "y": 70,
@@ -140,9 +160,29 @@
     "h": 64
    }
   },
-  "ranger_male": {
+  "ranger_female": {
    "frame": {
     "x": 188,
+    "y": 70,
+    "w": 58,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 3,
+    "y": 0,
+    "w": 58,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "ranger_male": {
+   "frame": {
+    "x": 250,
     "y": 70,
     "w": 58,
     "h": 64
@@ -167,7 +207,7 @@
   "image": "icons_portraits.png",
   "format": "RGBA8888",
   "size": {
-   "w": 256,
+   "w": 320,
    "h": 136
   },
   "scale": "1"

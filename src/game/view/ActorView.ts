@@ -114,7 +114,13 @@ const HERO_CLIPS: Record<HeroWeapon, [string, string, string, string]> = {
   flask: ['idle', 'run', 'attack_sword', 'skill_hammer'],
   cauldron: ['idle_hammer', 'run_hammer', 'attack_hammer', 'skill_hammer'],
   bubbler: ['idle_gun', 'run_gun', 'attack_gun', 'skill_gun'],
+  // Người Gọi Thú (atlas Dom beastmaster_*, ART-099 §3): Còi → bộ kiếm, Trượng Bạn Thú → bộ búa, Roi Dây Leo → bộ gun.
+  whistle: ['idle', 'run', 'attack_sword', 'skill_cast'],
+  beaststaff: ['idle_hammer', 'run_hammer', 'attack_hammer', 'skill_hammer'],
+  vinewhip: ['idle_gun', 'run_gun', 'attack_gun', 'skill_gun'],
 };
+/** Clip ngã khi trúng đòn riêng theo vũ khí; nghề cũ chỉ có `hurt` (gọi tên khác sẽ rơi về đứng yên). */
+const HERO_HURT: Partial<Record<HeroWeapon, string>> = { beaststaff: 'hurt_hammer', vinewhip: 'hurt_gun' };
 
 export class HeroView extends BaseView {
   private lastAttackAt = -1;
@@ -214,7 +220,7 @@ export class HeroView extends BaseView {
         this.play(run, h.facing4);
         break;
       case 'hurt':
-        this.play('hurt', h.facing4);
+        this.play(HERO_HURT[h.weapon] ?? 'hurt', h.facing4);
         break;
       case 'block':
         this.play('block', h.facing4);

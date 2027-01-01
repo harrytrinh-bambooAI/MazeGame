@@ -1,10 +1,14 @@
 // Test kho tài khoản (ACC-06/07): lõi chạy trên memoryStore và redisStore (fetch giả mô phỏng Upstash REST).
 import { createHash } from 'node:crypto';
-import { describe, expect, it, vi } from 'vitest';
-import { createAccountApi } from './accounts.mjs';
-import { memoryStore, redisEnv, redisStore } from './accounts-store.mjs';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
+import { afterAll, describe, expect, it, vi } from 'vitest';
+import { createAccountApi, MAX_SAVE_BYTES } from './accounts.mjs';
+import { bytesOf, fileStore, memoryStore, redisEnv, redisStore, type AccountStore } from './accounts-store.mjs';
 
-/** Upstash giả: /pipeline nhận mảng lệnh. Hỗ trợ GET SET(NX,XX,PX) INCR INCRBY PEXPIRE(NX) RPUSH LTRIM LRANGE. Mỗi gói lệnh chờ một nhịp bất đồng bộ (mô phỏng mạng) để lộ lỗi đua. Ghi lại lệnh và Authorization. */
+/** Upstash giả: /pipeline nhận mảng lệnh. Hỗ trợ GET SET(NX,XX,PX) INCR INCRBY PEXPIRE(NX) RPUSH LTRIM LRANGE DECR DEL và hai script EVAL. Mỗi gói lệnh chờ một nhịp bất đồng bộ (mô phỏng mạng) để lộ lỗi đua. Ghi lại lệnh và Authorization. */
 function fakeUpstash(now: () => number) {
   const kv = new Map<string, { v: string; exp: number }>();
   const lists = new Map<string, string[]>();
@@ -17,6 +21,7 @@ function fakeUpstash(now: () => number) {
     log.push(c.map(String));
     switch (op) {
       case 'GET': return live(k)?.v ?? null;
+      case 'GETRANGE': { const b = Buffer.from(live(k)?.v ?? ''); return b.subarray(Math.max(0, b.length + Number(c[2]))).toString(); }
       case 'SET': {
         const up = c.map((x) => String(x).toUpperCase());
         if (up.includes('NX') && live(k)) return null;
@@ -25,9 +30,10 @@ function fakeUpstash(now: () => number) {
         kv.set(k, { v: String(c[2]), exp: pxi > 0 ? now() + Number(c[pxi + 1]) : Infinity });
         return 'OK';
       }
-      case 'INCR': case 'INCRBY': {
+      case 'DEL': return kv.delete(k) ? 1 : 0;
+      case 'INCR': case 'INCRBY': case 'DECR': {
         const e = live(k);
-        const n = Number(e?.v ?? 0) + (op === 'INCR' ? 1 : Number(c[2]));
+        const n = Number(e?.v ?? 0) + (op === 'INCR' ? 1 : op === 'DECR' ? -1 : Number(c[2]));
         kv.set(k, { v: String(n), exp: e?.exp ?? Infinity });
         return n;
       }
@@ -41,12 +47,24 @@ function fakeUpstash(now: () => number) {
       case 'RPUSH': { const l = lists.get(k) ?? []; l.push(...c.slice(2).map(String)); lists.set(k, l); return l.length; }
       case 'LTRIM': { const l = lists.get(k) ?? []; const a = Number(c[2]); lists.set(k, l.slice(a < 0 ? Math.max(0, l.length + a) : a)); return 'OK'; }
       case 'LRANGE': return [...(lists.get(k) ?? [])];
-      // Mô phỏng script "ghi nếu bản đang giữ chưa đổi": EVAL script 2 khoáBản khoáDungLượng sha1 bảnMới chênh
+      // Mô phỏng hai script (chạy liền một mạch như Redis): 0 = không ghi được (ID đã có / bản đã đổi), 2 = quá trần, 1 = đã ghi.
       case 'EVAL': {
-        expect(k).toContain('redis.sha1hex');
-        const [key, bytes, sum, val, delta] = c.slice(3).map(String) as [string, string, string, string, string];
+        if (!k.includes('redis.sha1hex')) {
+          // tạo tài khoản: EVAL script 4 khoáBản khoáDungLượng khoáĐếm khoáToken bảnMới cỡ trần token…
+          const [key, bytes, cnt, tok, val, size, room, ...toks] = c.slice(3).map(String) as [string, string, string, string, string, string, string, ...string[]];
+          if (live(key)) return 0;
+          if (Number(live(bytes)?.v ?? 0) + Number(size) > Number(room)) return 2;
+          kv.set(key, { v: val, exp: Infinity });
+          kv.set(bytes, { v: String(Number(live(bytes)?.v ?? 0) + Number(size)), exp: Infinity });
+          kv.set(cnt, { v: String(Number(live(cnt)?.v ?? 0) + 1), exp: Infinity });
+          if (toks.length) lists.set(tok, [...(lists.get(tok) ?? []), ...toks]);
+          return 1;
+        }
+        // ghi nếu bản đang giữ chưa đổi: EVAL script 2 khoáBản khoáDungLượng sha1 bảnMới chênh trần
+        const [key, bytes, sum, val, delta, room] = c.slice(3).map(String) as [string, string, string, string, string, string];
         const cur = live(key)?.v;
         if (cur === undefined || createHash('sha1').update(cur).digest('hex') !== sum) return 0;
+        if (Number(delta) > 0 && Number(live(bytes)?.v ?? 0) + Number(delta) > Number(room)) return 2;
         kv.set(key, { v: val, exp: Infinity });
         kv.set(bytes, { v: String(Number(live(bytes)?.v ?? 0) + Number(delta)), exp: Infinity });
         return 1;
@@ -55,7 +73,9 @@ function fakeUpstash(now: () => number) {
     }
   };
   /** `gate.hold`: gói lệnh khớp thì đứng chờ ngoài cửa (máy khác ghi xen vào), một lần. */
-  const gate: { hold?: (cmds: string) => Promise<void> | undefined; denyEval?: 'error' | 'network' | 'http' } = {};
+  const gate: { hold?: (cmds: string) => Promise<void> | undefined; denyEval?: 'error' | 'network' | 'http';
+    /** Lệnh ghi đè bản (`SET … XX`): bị từ chối / đứt trước khi tới kho / kho ghi xong rồi mới đứt. */
+    failSet?: 'reject' | 'lostBefore' | 'lostAfter' } = {};
   const fetch = (async (url: string, init: any) => {
     auths.push(init.headers.Authorization);
     await Promise.resolve();
@@ -65,6 +85,10 @@ function fakeUpstash(now: () => number) {
     const isEval = cmds.some((c) => c[0] === 'EVAL');
     if (isEval && gate.denyEval === 'network') throw new Error('ECONNRESET');
     if (isEval && gate.denyEval === 'http') return { ok: false, json: async () => ({}) };
+    const isPut = cmds.some((c) => c[0] === 'SET' && c.includes('XX'));
+    if (isPut && gate.failSet === 'reject') return { ok: true, json: async () => [{ error: 'OOM command not allowed' }] };
+    if (isPut && gate.failSet === 'lostBefore') throw new Error('ECONNRESET');
+    if (isPut && gate.failSet === 'lostAfter') { cmds.forEach(run); throw new Error('ECONNRESET'); }
     // Nhà cung cấp từ chối lệnh: trả {error} cho riêng lệnh đó; câu lỗi thật có thể lặp lại tham số.
     const out = cmds.map((c) => (c[0] === 'EVAL' && gate.denyEval ? { error: `NOPERM no permission to run 'eval' ${c.slice(2).join(' ')}` } : { result: run(c) }));
     return { ok: true, json: async () => out };
@@ -256,13 +280,13 @@ describe('muối băm IP', () => {
 });
 
 describe('redisStore riêng', () => {
-  it('tạo ID bằng SET NX; trùng thì false và không tăng đếm', async () => {
+  it('chỉ tạo ID mới; trùng thì false và không tăng đếm', async () => {
     const f = fakeUpstash(() => 0);
     const s = redisStore({ url: 'https://x.upstash.io/', token: 'T', fetch: f.fetch });
     const rec = { id: 'K0001', name: 'a', save: null, updatedAt: 0, tokens: [] as string[] };
     expect(await s.createAccount('K0001', rec)).toBe(true);
     expect(await s.createAccount('K0001', rec)).toBe(false);
-    expect(f.log.some((c) => c[0] === 'SET' && c.includes('NX'))).toBe(true);
+    expect(f.log.filter((c) => c[0] === 'EVAL' && c[1]!.includes("'EXISTS'"))).toHaveLength(2); // kiểm ID mới nằm trong script tạo
     expect((await s.stats()).count).toBe(1);
   });
   it('incr đặt TTL khi tạo khoá (SET NX PX rồi INCR, không dùng PEXPIRE) và đếm hết hạn', async () => {
@@ -377,6 +401,20 @@ describe('K-844 · nhà cung cấp từ chối lệnh ghi nguyên tử: lùi v�
     } finally { warn.mockRestore(); }
   });
 
+  it.each(['reject', 'lostBefore', 'lostAfter'] as const)('K-260101-15 · EVAL bị từ chối, lệnh ghi hỏng (%s): số đếm vẫn khớp kho, kho không đầy giả', async (how) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const { f, c, put } = await setup();
+      f.gate.denyEval = 'error';
+      f.gate.failSet = how;
+      for (let i = 0; i < 5; i++) expect((await put(5, 'x'.repeat(5000), 2000 + i)).status).toBe(503);
+      expect(Number(f.kv.get('mcas_b')!.v)).toBe(Buffer.byteLength(f.kv.get(`mcas_acc:${c.id}`)!.v));
+      f.gate.failSet = undefined;
+      expect((await put(6, 'sau', 9000)).body.saved).toBe(true);
+      expect(Number(f.kv.get('mcas_b')!.v)).toBe(Buffer.byteLength(f.kv.get(`mcas_acc:${c.id}`)!.v));
+    } finally { warn.mockRestore(); }
+  });
+
   it('EVAL bị từ chối và máy khác ghi bản mới xen giữa: bản cũ tới sau không đè', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     try {
@@ -429,5 +467,190 @@ describe('K-844 · nhà cung cấp từ chối lệnh ghi nguyên tử: lùi v�
       expect(await kept()).toBe('dau');
       expect(warn).not.toHaveBeenCalled();
     } finally { warn.mockRestore(); }
+  });
+});
+
+describe('hỏi số phiên bản (K-251231-972)', () => {
+  it('?rev=1 trên Redis: trả đúng updatedAt mà không đọc cả bản lưu', async () => {
+    const up = fakeUpstash(Date.now);
+    const store = redisStore({ url: 'https://u', token: 't', fetch: up.fetch });
+    await store.createAccount('K0001', { id: 'K0001', name: 'Kem', save: { p: 'đ'.repeat(5000), updatedAt: 1 }, updatedAt: 1798700000123, tokens: ['h'] });
+    up.log.length = 0;
+    expect(await store.getRev!('K0001')).toBe(1798700000123);
+    expect(up.log.map((c) => c[0])).toEqual(['GETRANGE']);
+    expect(await store.getRev!('K0002')).toBeNull();
+  });
+});
+
+describe.each(['bộ nhớ', 'tệp', 'Redis', 'Redis từ chối EVAL'] as const)('K-260101-03 · trần kiểm cùng lúc với ghi, kho %s có độ trễ', (kind) => {
+  const dirs: string[] = [];
+  afterAll(() => dirs.forEach((d) => rmSync(d, { recursive: true, force: true })));
+  const KB = 1024;
+
+  /** Kho thật của từng loại, mỗi lượt gọi trễ vài ms; `ids` = mọi ID đã tạo được, để cộng cỡ thật. */
+  function boot(o: Record<string, unknown> = {}) {
+    let raw: AccountStore;
+    let up: ReturnType<typeof fakeUpstash> | null = null;
+    if (kind === 'bộ nhớ') raw = memoryStore();
+    else if (kind === 'tệp') { const d = mkdtempSync(join(tmpdir(), 'acc-cap-')); dirs.push(d); raw = fileStore(d); }
+    else {
+      up = fakeUpstash(Date.now);
+      if (kind === 'Redis từ chối EVAL') up.gate.denyEval = 'error';
+      raw = redisStore({ url: 'https://x', token: 'T', fetch: up.fetch });
+    }
+    const ids = new Set<string>();
+    const hooks: { failCreate?: 'throw' | 'taken' } = {};
+    const slow = Object.fromEntries(Object.entries(raw).map(([name, fn]) => [name, async (...a: any[]) => {
+      if (name === 'createAccount' && hooks.failCreate === 'taken') return false; // quét cả 10 000 số: không trễ
+      await new Promise((ok) => setTimeout(ok, Math.random() * 4));
+      if (name === 'createAccount' && hooks.failCreate === 'throw') throw Object.assign(new Error('store'), { code: 'store' });
+      const out = await (fn as any).apply(raw, a);
+      if (name === 'createAccount' && out === true) ids.add(a[0]);
+      return out;
+    }])) as unknown as AccountStore;
+    const api = createAccountApi({ ...common, store: slow, registerPerMin: 1e9, registerPerHour: 1e9, ...o });
+    const register = (save?: unknown) => {
+      const body = { name: 'Kem', ...(save ? { save, updatedAt: 1 } : {}) };
+      return call(api, 'POST', '/api/accounts', '1.1.1.1', gzipSync(JSON.stringify(body)));
+    };
+    const put = (a: { id: string; token: string }, save: unknown, updatedAt = 5) =>
+      call(api, 'PUT', `/api/accounts/${a.id}`, '1.1.1.1', gzipSync(JSON.stringify({ save, updatedAt })), { authorization: `Bearer ${a.token}` });
+    const real = async () => {
+      let n = 0;
+      for (const id of ids) n += bytesOf(await raw.getAccount(id));
+      return n;
+    };
+    const counted = async () => (await raw.stats()).bytes;
+    return { api, raw, up, ids, hooks, register, put, real, counted };
+  }
+  const accounts = async (b: ReturnType<typeof boot>, n: number) => {
+    const out: { id: string; token: string }[] = [];
+    for (let i = 0; i < n; i++) out.push((await b.register()).body);
+    return out;
+  };
+  const tally = (rs: { status: number }[]) => rs.reduce<Record<number, number>>((m, r) => ({ ...m, [r.status]: (m[r.status] ?? 0) + 1 }), {});
+
+  it('gửi song song không vượt trần cả kho', async () => {
+    const max = 100 * KB;
+    const b = boot({ maxTotalBytes: max });
+    const as = await accounts(b, 12);
+    const rs = await Promise.all(as.map((a) => b.put(a, { p: 'x'.repeat(20 * KB) })));
+    expect(tally(rs)).toEqual({ 200: 4, 503: 8 });
+    expect(rs.find((r) => r.status === 503)!.body).toEqual({ error: 'full' });
+    expect(await b.real()).toBeLessThanOrEqual(max);
+    expect(await b.counted()).toBe(await b.real());
+  });
+
+  it('gửi song song bản trên 512 KB không vượt nửa kho', async () => {
+    const max = 4 * KB * KB;
+    const b = boot({ maxTotalBytes: max });
+    const as = await accounts(b, 8);
+    const rs = await Promise.all(as.map((a) => b.put(a, { p: 'x'.repeat(MAX_SAVE_BYTES + 88 * KB) })));
+    expect(tally(rs)).toEqual({ 200: 3, 503: 5 });
+    expect(await b.real()).toBeLessThanOrEqual(max / 2);
+    expect(await b.counted()).toBe(await b.real());
+  });
+
+  it('đăng ký song song không vượt trần cả kho', async () => {
+    const max = 100 * KB;
+    const b = boot({ maxTotalBytes: max });
+    const rs = await Promise.all(Array.from({ length: 12 }, () => b.register({ p: 'x'.repeat(20 * KB) })));
+    expect(await b.real()).toBeLessThanOrEqual(max);
+    expect(await b.counted()).toBe(await b.real());
+    expect((await b.raw.stats()).count).toBe(b.ids.size);
+    expect(tally(rs)[201]).toBe(b.ids.size);
+    // đường lùi giữ chỗ rồi mới trả, nên song song có thể từ chối dư; có EVAL thì phải vừa khít
+    if (kind !== 'Redis từ chối EVAL') expect(tally(rs)).toEqual({ 201: 4, 503: 8 });
+  });
+
+  it('đăng ký trên 512 KB (phần dư của bản ghi) cũng chỉ được nửa kho', async () => {
+    const b = boot({ maxTotalBytes: 900 * KB });
+    const r = await b.register({ p: 'x'.repeat(MAX_SAVE_BYTES - 100) });
+    expect([r.status, r.body.error]).toEqual([503, 'full']);
+    expect(await b.counted()).toBe(0);
+  });
+
+  it('50 đăng ký song song với trần 20 mỗi giờ: đúng 20', async () => {
+    const b = boot({ registerPerHour: 20 });
+    const rs = await Promise.all(Array.from({ length: 50 }, () => b.register()));
+    expect(tally(rs)).toEqual({ 201: 20, 503: 30 });
+    expect(await b.raw.peek(['rh'])).toEqual([20]);
+  });
+
+  it('đăng ký hỏng thì trả lại suất: kho lỗi, hết số của chữ, kho đầy', async () => {
+    const b = boot({ registerPerHour: 1, maxTotalBytes: 100 * KB });
+    b.hooks.failCreate = 'throw';
+    expect((await b.register()).body).toEqual({ error: 'store' });
+    expect(await b.raw.peek(['rh'])).toEqual([0]);
+    b.hooks.failCreate = 'taken';
+    expect((await b.register()).body).toEqual({ error: 'letter_full' });
+    expect(await b.raw.peek(['rh'])).toEqual([0]);
+    b.hooks.failCreate = undefined;
+    expect((await b.register({ p: 'x'.repeat(200 * KB) })).body).toEqual({ error: 'full' });
+    expect(await b.raw.peek(['rh'])).toEqual([0]);
+    expect((await b.register()).status).toBe(201);
+    expect((await b.register()).status).toBe(503);
+    expect(await b.raw.peek(['rh'])).toEqual([1]);
+  }, 60_000);
+
+  it('chuỗi ngẫu nhiên song song: không vượt trần, bộ đếm kho lệch 0', async () => {
+    // đường lùi không có EVAL vẫn có thể đếm lệch khi hai máy cùng ghi MỘT ID, nên ở đó mỗi ID một lệnh mỗi lượt
+    const max = 60 * KB;
+    const b = boot({ maxTotalBytes: max });
+    const as = await accounts(b, 6);
+    let at = 10;
+    for (let round = 0; round < 25; round++) {
+      await Promise.all(Array.from({ length: 6 }, (_, i) => {
+        const a = as[kind === 'Redis từ chối EVAL' ? i : Math.floor(Math.random() * 6)]!;
+        return b.put(a, { p: 'ậ'.repeat(Math.floor(Math.random() * 8 * KB)) }, ++at);
+      }));
+      expect(await b.counted()).toBe(await b.real());
+      expect(await b.real()).toBeLessThanOrEqual(max);
+    }
+  }, 60_000);
+});
+
+describe('K-260101-03 · số lượt gọi kho', () => {
+  it('đăng ký và mỗi lần lưu trên Redis', async () => {
+    const f = fakeUpstash(() => 0);
+    const api = createAccountApi({ ...common, store: redisStore({ url: 'https://x', token: 'T', fetch: f.fetch }), now: () => 1e6 });
+    const trips = async <T,>(run: () => Promise<T>) => { const n = f.auths.length; const out = await run(); return [out, f.auths.length - n] as const; };
+    const [r, reg] = await trips(() => call(api, 'POST', '/api/accounts', '1.1.1.1', { name: 'Kem' }));
+    const auth = { authorization: `Bearer ${r.body.token}` };
+    const put = (p: string, updatedAt: number) => trips(() => call(api, 'PUT', `/api/accounts/${r.body.id}`, '1.1.1.1', { save: { p }, updatedAt }, auth));
+    const [, grow] = await put('x'.repeat(100), 10);
+    const [, shrink] = await put('x', 20);
+    const [, stale] = await put('x'.repeat(100), 5);
+    console.log(`lượt gọi kho: đăng ký ${reg}, lưu to ra ${grow}, lưu nhỏ đi ${shrink}, bản cũ ${stale}`);
+    expect(reg).toBe(5);
+    expect(grow).toBe(5);
+    expect(shrink).toBe(5);
+    expect(stale).toBe(4);
+  });
+});
+
+// K-260101-11 · PD-860: app 0.9.7 / 0.9.8 (bản lưu 5) không được đè bản 6 trên máy chủ tài khoản, ở MỌI kho đang có.
+describe.each([
+  ['memoryStore', () => memoryStore()],
+  ['fileStore', () => fileStore(mkdtempSync(join(tmpdir(), 'mca-v6-')))],
+  ['redisStore', () => redisStore({ url: 'https://x.upstash.io', token: 'T', fetch: fakeUpstash(() => 1e6).fetch })],
+] as const)('PD-860 · bản lưu 5 đè bản 6 trên %s', (_name, store) => {
+  it('PUT bị từ chối (saved=false, trả bản 6), bản 6 còn nguyên dù gửi lại nhiều lần; bản 6 mới hơn vẫn ghi được', async () => {
+    let clock = 1_000_000;
+    const api = createAccountApi({ ...common, store: store(), now: () => clock });
+    const v6 = { saveVersion: 6, character: { level: 3 }, mark: 'v6' };
+    const v5 = { saveVersion: 5, character: { level: 50 }, mark: 'v5' };
+    const r = await call(api, 'POST', '/api/accounts', '1.1.1.1', { name: 'Kem', save: v6, updatedAt: 10 });
+    const path = `/api/accounts/${r.body.id}`;
+    const auth = { authorization: `Bearer ${r.body.token}` };
+    for (let i = 1; i <= 3; i++) {
+      clock += 60_000; // app cũ đồng bộ lại mỗi phút, giờ mới hơn bản máy chủ
+      const w = await call(api, 'PUT', path, '1.1.1.1', { save: v5, updatedAt: clock }, auth);
+      expect([w.status, w.body.saved, w.body.updatedAt]).toEqual([200, false, 10]);
+      expect(w.body.save).toEqual(v6);
+    }
+    expect((await call(api, 'GET', path, '1.1.1.1', undefined, auth)).body).toMatchObject({ save: v6, updatedAt: 10 });
+    const ok = await call(api, 'PUT', path, '1.1.1.1', { save: { ...v6, mark: 'v6b' }, updatedAt: clock }, auth);
+    expect(ok.body.saved).toBe(true);
   });
 });

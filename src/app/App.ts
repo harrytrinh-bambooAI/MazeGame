@@ -1,5 +1,6 @@
 // Tầng ứng dụng: giữ GameService, nhân vật đang chơi, màn hình hiện tại, và điều phối giữa game ↔ UI.
 // Game (Phaser) và UI (Preact) không gọi nhau trực tiếp — chỉ qua App (store + bus).
+import { charPanel } from './charPanelApi';
 import { CHEAT_HELP, parseCheat } from './cheats';
 import type { Content, QuestDifficulty, StoryLine, StoryQuest } from '@/content';
 import { Rng } from '@/core/rng';
@@ -28,6 +29,13 @@ import { bossQuestFor, isBossOnly, missingPrereqs, nextMain, storyFlag, storySta
 import { bossDiffFor } from '@/domain/story/bossDifficulty';
 import { canReplayEnding, endingWritesFlag, shouldPlayEnding, type EndingMode } from '@/domain/story/ending';
 import type { GameService } from '@/services/GameService';
+import type { ClassId } from '@/content';
+import type { Kid } from '@/domain/character/look';
+import type { Gender } from '@/domain/records';
+import { HERO_GATE, type ChangeHeroResult } from '@/domain/commands/heroCommands';
+import { heldItemIds } from '@/domain/trade/trade';
+import { buildSummary } from '@/party/summary';
+import { changeLock, type ChangeLock } from './changeLock';
 import { loadSettings, saveSettings, type Settings } from './settings';
 import { createStore, type Store } from './store';
 import { deviceInfo, createLogRuntime, LOG_APP_ID, type LogRuntime } from './sessionLogger';
@@ -194,6 +202,9 @@ export interface AppEvents extends Record<string, unknown> {
 let toastSeq = 1;
 const ACTIVE_MAZE = 'active';
 
+/** Đổi nghề / bé (EPIC 100): TẮT tới 1.0.0 (PD-756). Tắt = không có đường nào đổi được, tin phòng y như trước. */
+export const HERO_PICK_LIVE: boolean = false;
+
 export class App {
   readonly store: Store<AppState>;
   /** Hồ sơ bé: PIN 4 số (băm có muối) theo id người chơi, lưu trên máy (ACC-01 bước 1; bước 2 máy chủ cắm lớp khác cùng giao diện). */
@@ -261,6 +272,8 @@ export class App {
   readonly cls2 = typeof location !== 'undefined' && new URLSearchParams(location.search).has('cls2');
   /** Cờ `cls3` (0.9.7, S97-12): nghề Dược Sĩ (thẻ chọn nghề + cờ `hello.f`). Mặc định TẮT = y như 0.9.6; bật thử bằng `?cls3`. */
   readonly cls3 = typeof location !== 'undefined' && new URLSearchParams(location.search).has('cls3');
+  /** Cờ `cls4` (0.9.9, GT-1): nghề Người Gọi Thú. Mặc định TẮT = người chơi chưa thấy gì; bật thử bằng `?cls4`. */
+  readonly cls4 = typeof location !== 'undefined' && new URLSearchParams(location.search).has('cls4');
   readonly coop = typeof location !== 'undefined' && new URLSearchParams(location.search).has('coop');
   private lobbyKeepTimer: ReturnType<typeof setTimeout> | null = null;
   /** Chỉ hook test (`__mca.load`): hạt giống cho màn kế tiếp (dùng một lần) — cùng hạt giống + cùng input → cùng ván. */
@@ -272,6 +285,9 @@ export class App {
     saveMode: AppState['saveMode'],
     readonly devMode: boolean,
   ) {
+    // Cổng của lệnh `character.change` theo cờ của app: công tắc chung + nghề chưa mở (cls2/3/4).
+    HERO_GATE.live = HERO_PICK_LIVE;
+    for (const [id, on] of [['assassin', this.cls2], ['alchemist', this.cls3], ['beastmaster', this.cls4]] as const) HERO_GATE.locked[on ? 'delete' : 'add'](id);
     this.store = createStore<AppState>({
       screen: 'loading',
       saveMode,
@@ -789,6 +805,51 @@ export class App {
     this.lobbySess.leave();
     this.lobbySess = null;
     this.store.set({ partyAutoOpen: false });
+  }
+
+  /** Vì sao nút Đổi nghề đang khoá (null = đổi được). Giao diện (DN-10) và `changeHero` dùng chung. */
+  changeLock(): ChangeLock | null {
+    const charId = this.store.get().charId;
+    const c = this.character;
+    return changeLock({
+      inParty: !!this.party,
+      waiting: !!this.waitSess,
+      room: this.lobbySess?.room,
+      activeRun: !!charId && !!this.activeMaze(charId),
+      holding: !!c && heldItemIds(c).size > 0,
+    });
+  }
+
+  /**
+   * DN-6 (TECH-100 4): đổi nghề / bé / giới. Thứ tự: lệnh → hồ sơ phòng → đẩy lên máy chủ → dựng lại Làng.
+   * Lệnh không biết bé đang ở trong phòng, nên phải chặn ở đây (PD-787). Trả false = không đổi gì.
+   */
+  async changeHero(choice: { classId?: ClassId; kid?: Kid; gender?: Gender }): Promise<boolean> {
+    const { charId, levelId } = this.store.get();
+    if (!HERO_GATE.live || !charId) return false;
+    if (this.changeLock()) {
+      this.toast('🔒', 'warn');
+      return false;
+    }
+    const r = await this.cmd<ChangeHeroResult>('character.change', { classId: choice.classId, kid: choice.kid, gender: choice.gender, levelId: levelId ?? '' });
+    if (!r) return false;
+    if (!r.changed) return true;
+    const view = this.service.view(charId)!;
+    const c = view.character;
+    this.store.set((s) => ({ characters: s.characters.map((x) => (x.id === charId ? c : x)), accounts: { ...s.accounts, [charId]: accountSummary(this.content, view) } }));
+    // Phòng giữ lại: hồ sơ và tóm tắt của cùng nghề đi trong một tin `hello`.
+    const room = this.lobbySess?.room;
+    if (room) {
+      const old = room.members.find((m) => m.seat === room.me)?.hero; // giữ tên (hoặc việc ẩn tên) đang gửi
+      this.lobbySess!.setHero({ ...old, cls: c.classId, g: c.gender === 'female' ? 'f' : 'm', lv: Math.max(1, Math.min(999, c.level)) }, buildSummary(this.content, c, view.items));
+    }
+    if (this.accounts instanceof SyncedAccountStore) void this.accounts.push(charId);
+    // Dựng lại cảnh thay vì vá hình tại chỗ (TECH-100 4).
+    if (this.store.get().inVillage && this.store.get().charId === charId) {
+      await this.play(charId, 'village');
+      this.store.set({ inVillage: true });
+    }
+    return true;
   }
 
   /** Gửi lệnh của nhân vật đang chọn; lỗi → thông báo tiếng Việt. Trả kết quả hoặc null. */
@@ -1452,7 +1513,9 @@ export class App {
   resume() {
     if (this.store.get().screen !== 'paused') return;
     this.store.set({ screen: 'playing' });
-    this.bus.emit('resume', undefined);
+    // Còn bảng nằm trên ván (thẻ hướng dẫn, hội thoại, chọn trùm, bảng nhân vật) thì ván vẫn dừng; bảng đóng mới chạy.
+    const st = this.store.get();
+    if (!(st.tutorial || st.dialogue || st.bossPick || charPanel.isOpen())) this.bus.emit('resume', undefined);
   }
 
   /** Đổi người chơi: lưu tiến độ người đang chơi rồi về màn chọn người chơi. */

@@ -3,9 +3,9 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import type { LanSession } from '@/net/session';
-import { CLS2_FLAG, CLS3_FLAG, SOC_FLAG } from '@/net/protocol';
+import { CLS2_FLAG, CLS3_FLAG, CLS4_FLAG, SOC_FLAG } from '@/net/protocol';
 import type { Member } from '@/net/room';
-import { cls2ForParty, cls3ForParty } from '@/party/summary';
+import { classesForParty } from '@/party/summary';
 import { INVITE_MS, Inviter, InviteInbox, MAX_TEAM, type InviteEnd } from '@/party/invite';
 import type { PartyContext } from '@/party/context';
 import { infoCard, infoCardActions } from '@/app/infoCardApi';
@@ -42,18 +42,19 @@ function inviterOf(app: App, party: PartyContext): Inviter {
  * bạn đã rời phòng không còn máy để thiếu cờ, nhưng bé của bạn vẫn nằm trong ván.
  */
 function classBlocked(party: PartyContext, invitee: Member): boolean {
-  const { room, cls2, cls3 } = party.session;
-  const team = party.info.party.map((ls, i) => ({ seat: ls, hero: party.info.profiles[i], f: room.members.find((x) => x.seat === ls)?.f ?? (room.members.some((x) => x.seat === ls) ? [] : [CLS2_FLAG, CLS3_FLAG]) }));
+  const { room } = party.session;
+  const team = party.info.party.map((ls, i) => ({ seat: ls, hero: party.info.profiles[i], f: room.members.find((x) => x.seat === ls)?.f ?? (room.members.some((x) => x.seat === ls) ? [] : [CLS2_FLAG, CLS3_FLAG, CLS4_FLAG]) }));
   const all = { me: room.me, members: [...team, invitee] as Member[] };
-  return !cls3ForParty(all, cls3) || !cls2ForParty(all, cls2);
+  return !classesForParty(all, party.session);
 }
 
 /** Vì sao KHÔNG mời được bạn `seat` (icon huy hiệu xám) hoặc null = mời được: 👑 không phải đội trưởng, 🚫 tổ đủ, 🔄 máy cũ (thiếu cờ `mid`/`soc`, hoặc thiếu cờ nghề mới cho tổ này), ⏳ đang chờ trả lời. */
 export function inviteBlock(app: App, seat: number): '👑' | '🚫' | '🔄' | '⏳' | null {
   const party = app.party;
   if (!party?.host) return '👑';
-  // K-879: bé mới trùng số ghế của bé đã rời → `addToParty` từ chối, đừng hiện ➕ (mời được từ ván sau).
-  if (party.info.party.length >= MAX_TEAM || party.session.room.party.includes(seat)) return '🚫';
+  // K-909: số ghế còn trong `room.party` nhưng bé đó đã rời (`leftSeats`) → ghế đã cấp lại cho bé mới, vẫn mời được (`addToParty` đổi số cũ thành số trống).
+  const { room, leftSeats } = party.session;
+  if (party.info.party.length >= MAX_TEAM || (room.party.includes(seat) && !leftSeats.has(seat))) return '🚫';
   const m = party.session.room.members.find((x) => x.seat === seat);
   if (!m?.f?.includes('mid') || !m.f.includes(SOC_FLAG) || classBlocked(party, m)) return '🔄';
   return inviterOf(app, party).waiting(seat) ? '⏳' : null;

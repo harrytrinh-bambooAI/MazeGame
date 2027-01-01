@@ -33,5 +33,12 @@
     "growth": { "hp": 8, "mana": 8, "atk": 3, "def": 0.6 },
     "baseSpeed": 200,
     "weapons": ["flask", "cauldron", "bubbler"], "starterWeapon": "flask", "basicAttack": "light_orb"
+  },
+  {
+    "id": "beastmaster", "name": "Người Gọi Thú", "color": "#E8A43A",
+    "baseStats": { "hp": 90, "mana": 100, "atk": 14, "def": 4 },
+    "growth": { "hp": 10, "mana": 8, "atk": 3, "def": 0.9 },
+    "baseSpeed": 205,
+    "weapons": ["whistle", "beaststaff", "vinewhip"], "starterWeapon": "whistle", "basicAttack": "light_orb"
   }
 ]

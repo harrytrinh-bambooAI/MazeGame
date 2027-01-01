@@ -5,7 +5,7 @@ import { getContent } from '@/content';
 import { FakeNetwork } from '@/net/fake';
 import { SeatSummary, type StartInfo } from '@/net/protocol';
 import { LanSession } from '@/net/session';
-import { Lobby } from './lobby';
+import { Lobby, lockedCard } from './lobby';
 
 const hooks = vi.hoisted(() => ({ slots: [] as unknown[], i: 0, effects: [] as (() => unknown)[] }));
 vi.mock('preact/hooks', () => {
@@ -38,10 +38,10 @@ beforeAll(() => {
 afterAll(() => vi.unstubAllGlobals());
 
 /** Host (bé `cls`, máy đủ cờ) + một khách pháp sư; trả về hàm dựng ván mà sảnh đã đăng ký. */
-async function starterOf(cls: 'alchemist' | 'assassin', guestFlags: { cls2?: boolean; cls3?: boolean }) {
+async function starterOf(cls: 'alchemist' | 'assassin' | 'beastmaster', guestFlags: { cls2?: boolean; cls3?: boolean; cls4?: boolean }) {
   const net = new FakeNetwork();
-  const mk = (hero: string, flags: { cls2?: boolean; cls3?: boolean }) => new LanSession({ url: 'ws://x/lan', WebSocketCtor: net.WebSocketCtor, hero: { cls: hero, g: 'm', n: hero, lv: 10 }, summary: SUM, pingMs: 1000, graceMs: 20_000, ...flags });
-  const host = mk(cls, { cls2: true, cls3: true });
+  const mk = (hero: string, flags: { cls2?: boolean; cls3?: boolean; cls4?: boolean }) => new LanSession({ url: 'ws://x/lan', WebSocketCtor: net.WebSocketCtor, hero: { cls: hero, g: 'm', n: hero, lv: 10 }, summary: SUM, pingMs: 1000, graceMs: 20_000, ...flags });
+  const host = mk(cls, { cls2: true, cls3: true, cls4: true });
   host.create();
   await flush();
   const guest = mk('mage', guestFlags);
@@ -62,6 +62,7 @@ async function starterOf(cls: 'alchemist' | 'assassin', guestFlags: { cls2?: boo
     party6: false,
     cls2: true,
     cls3: true,
+    cls4: true,
     toast: () => {},
   };
   hooks.slots = [];
@@ -94,5 +95,18 @@ describe('K-707 P7 · sảnh không ra start khi khách thiếu cờ nghề mớ
   it('Sát Thủ: khách đủ cờ → có start; khách thiếu `cls2` → không', async () => {
     expect((await starterOf('assassin', { cls2: true }))()?.seats).toHaveLength(2);
     expect((await starterOf('assassin', {}))()).toBeNull();
+  });
+  it('Gọi Thú: khách đủ cờ → có start; khách thiếu `cls4` (0.9.8) → không', async () => {
+    expect((await starterOf('beastmaster', { cls4: true }))()?.seats).toHaveLength(2);
+    expect((await starterOf('beastmaster', { cls2: true, cls3: true }))()).toBeNull();
+  });
+});
+
+describe('K-251231-969 (S4) · thẻ bé bị khoá trong phòng đọc đúng tên nghề', () => {
+  it('Gọi Thú và Sát Thủ đọc đúng nghề của mình; Dược Sĩ giữ chỉ «khoá» (PD-671)', () => {
+    const of = (classId: string) => lockedCard(getContent(), { id: 'c1', name: 'Bong', classId });
+    expect(of('beastmaster')).toEqual({ testid: 'char-cls4-lock-c1', label: 'Bong, cập nhật game để chơi Người Gọi Thú' });
+    expect(of('assassin')).toEqual({ testid: 'char-cls2-lock-c1', label: 'Bong, cập nhật game để chơi Sát Thủ' });
+    expect(of('alchemist')).toEqual({ testid: 'char-cls3-lock-c1', label: 'Bong, khoá' });
   });
 });

@@ -8,6 +8,8 @@ import {
   sellItems,
   setAutosellPolicy,
   setItemFlags,
+  trimGrants,
+  trimSales,
   unequipItem,
   useConsumable,
 } from './itemCommands';
@@ -16,6 +18,7 @@ import { claimReward } from './rewardCommands';
 import { addFireflies, claimBossPick } from './wave1bCommands';
 import { storyEnding, storyMark } from './storyCommands';
 import { cheatApply } from './cheatCommands';
+import { changeHero } from './heroCommands';
 import { kitSetSlot } from './kitCommands';
 import { talentBuy, talentMastery, talentPick, talentRespec } from './talentCommands';
 import { runeCraft, runeEquip, skillBooksToPages, skillLearnVariant, skillSetForm, skillUpgrade } from './skillBookCommands';
@@ -35,6 +38,7 @@ export function getHandler(type: string): CommandHandler<BaseCommand, unknown> |
 }
 
 registerCommand('character.rest', rest);
+registerCommand('character.change', changeHero);
 registerCommand('character.starterKit', starterKit);
 registerCommand('character.playtime', playtime);
 registerCommand('character.fireflies', addFireflies);
@@ -52,6 +56,8 @@ registerCommand('item.unequip', unequipItem);
 registerCommand('item.setFlags', setItemFlags);
 registerCommand('item.sell', sellItems);
 registerCommand('sales.buyback', buyback);
+registerCommand('sales.trim', trimSales);
+registerCommand('grants.trim', trimGrants);
 registerCommand('autosell.setPolicy', setAutosellPolicy);
 registerCommand('autosell.apply', applyAutosell);
 registerCommand('inventory.useConsumable', useConsumable);

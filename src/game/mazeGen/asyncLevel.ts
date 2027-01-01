@@ -23,12 +23,12 @@ const waiting = new Map<number, (r: GenReply) => void>();
 const ready = new Map<string, ResolvedLevel>();
 let last: GenTiming | null = null;
 
-/** Tham số dựng màn của người chơi hiện tại (chơi chung: cấp + số người của host) — MazeScene và BootScene dùng chung. */
+/** Tham số dựng màn của người chơi hiện tại (chơi chung: cấp của host + số người LÚC BẮT ĐẦU — bé vào giữa ván dựng cùng mê cung, K-260101-10) — MazeScene và BootScene dùng chung. */
 export function genArgsFor(app: App, charId: string, levelId: string): GenArgs | null {
   const party = app.party;
   const char = app.service.view(charId)?.character;
   if (!char) return null;
-  return party ? { levelId, playerLevel: party.info.start.lv, partyN: party.info.start.seats.length } : { levelId, playerLevel: char.level, partyN: 1 };
+  return party ? { levelId, playerLevel: party.info.start.lv, partyN: party.info.baseN ?? party.info.start.seats.length } : { levelId, playerLevel: char.level, partyN: 1 };
 }
 
 const keyOf = (a: GenArgs) => `${a.levelId}|${a.playerLevel}|${a.partyN}`;

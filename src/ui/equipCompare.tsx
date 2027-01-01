@@ -38,7 +38,7 @@ export function EquipCompareBox({ c, itemId, statName }: { c: EquipCompare; item
         </div>
       )}
       {c.setsBroken.map((x) => (
-        <div key={x.setId} class="eq-cmp-row down" data-testid="ec-set-broken">💔 {x.name} {x.piecesBefore}→{x.piecesAfter}</div>
+        <div key={x.setId} class="eq-cmp-row down" data-testid="ec-set-broken">⚠️ {x.name} {x.piecesBefore}→{x.piecesAfter}</div>
       ))}
       {c.setsGained.map((x) => (
         <div key={x.setId} class="eq-cmp-row up" data-testid="ec-set-gained">✨ {x.name} {x.piecesBefore}→{x.piecesAfter}</div>

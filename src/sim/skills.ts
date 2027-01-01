@@ -1,5 +1,6 @@
 // Kỹ năng chủ động của anh hùng (SkillRegistry). Kỹ năng mới = dữ liệu skills.json + (nếu cơ chế mới) 1 hành vi ở đây.
 import type { SkillDef } from '@/content';
+import { addBeast, BEAST_FIRST_BEAT_MS, BEAST_KINDS, rushTargets, type BeastKind } from './beasts';
 import { Grid, TILE } from './grid';
 import type { PoisonSpec } from './buffs';
 import type { Hero } from './hero';
@@ -477,5 +478,77 @@ registerSkill('potion', {
         if (amt > 0) o.addAlchBuff(src, kind, amt, until, w.time);
       }
     }
+  },
+});
+
+/**
+ * TECH-099 §2 thú chớp: `count` con, con thứ k lao vào mục tiêu gần thứ k (thiếu thì quay vòng), không mục tiêu thì theo hướng nhìn.
+ * `cubMul` (hệ số × atk như `damageMul`): cắn trúng thì đẻ 1 con nhỏ. Chạm quái / boss đầu tiên là cắn rồi tan.
+ */
+registerSkill('beast_rush', {
+  release(w, s, h) {
+    const range = num(s, 'rangeTiles', 7);
+    const targets = rushTargets(w, h.pos, range * TILE);
+    const damageMul = num(s, 'damageMul', 2);
+    const m = mods(s);
+    const n = Math.max(1, Math.round(num(s, 'count', 1)));
+    for (let i = 0; i < n; i++) {
+      const t = targets.length ? targets[i % targets.length]! : null;
+      const dir = t && t.d > 0 ? { x: (t.pos.x - h.pos.x) / t.d, y: (t.pos.y - h.pos.y) / t.d } : { ...h.facing };
+      if (i === 0 && t) h.setFacing(dir.x, dir.y);
+      const shot = w.fireHeroShot(dir, {
+        speed: num(s, 'projectileSpeed', 640),
+        rangeTiles: range,
+        radius: num(s, 'radius', 10),
+        damageMul,
+        fx: String(s.params['fx'] ?? 'arrow'),
+        pierce: 0,
+        aoeRadius: 0,
+        aoeMul: 0,
+        ...m,
+      }, h);
+      shot.pierceLeft = 0; // nghề có đạn xuyên cũng không làm thú xuyên
+      if (t) shot.home = t.uid;
+      if (num(s, 'cubMul') > 0 && damageMul > 0) shot.cubMul = num(s, 'cubMul') / damageMul;
+    }
+  },
+});
+
+/**
+ * TECH-099 §2.3 vật thú: đứng ở `aheadTiles` trước mặt (trúng tường thì tại chỗ bé; chim đi theo bé) trong `durationMs`.
+ * `intervalMs` > 0 = đánh / kéo theo nhịp; không có = mỗi quái một lần khi vào vùng. Trói: `stunMs` (hoặc `rootMs`).
+ */
+registerSkill('beast_call', {
+  release(w, s, h) {
+    const kind = String(s.params['summon']) as BeastKind;
+    if (!BEAST_KINDS.includes(kind)) throw new Error(`Chiêu ${s.id}: loại thú không có: ${kind}`);
+    const d = kind === 'bird' ? 0 : num(s, 'aheadTiles', 2.5) * TILE;
+    const pos = { x: h.pos.x + h.facing.x * d, y: h.pos.y + h.facing.y * d };
+    const here = w.grid.isSolid(Grid.tileOf(pos.x), Grid.tileOf(pos.y)) ? { ...h.pos } : pos;
+    const healEvery = num(s, 'healEveryMs');
+    const healPct = num(s, 'healTeamPct');
+    const heals = healEvery > 0 && healPct > 0;
+    if (heals) w.anyHealZone = true;
+    addBeast(w, {
+      id: w.nextBeastId(),
+      kind,
+      form: num(s, 'form') as 0 | 1 | 2,
+      seat: h.seat,
+      x: here.x,
+      y: here.y,
+      r: num(s, 'radius', 96),
+      from: w.time,
+      until: w.time + num(s, 'durationMs', 5000),
+      every: num(s, 'intervalMs'),
+      nextAt: w.time + BEAST_FIRST_BEAT_MS,
+      dmg: Math.round(h.atk * num(s, 'damageMul', 0)),
+      pull: num(s, 'pull'),
+      rootMs: num(s, 'stunMs') || num(s, 'rootMs'),
+      markMul: num(s, 'markMul'),
+      ...(heals ? { heal: { pct: healPct, every: healEvery, from: w.time } } : {}),
+      rooted: new Set(),
+      ...elOf(s),
+      fx: String(s.params['fx'] ?? 'light'),
+    });
   },
 });

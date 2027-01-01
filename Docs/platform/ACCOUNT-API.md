@@ -1,5 +1,5 @@
 # API tài khoản User ID (Vercel Functions + Upstash Redis)
-Phiên bản: v1.04 · 2026-12-26 · (Dev BE) Justin · thẻ K-251226-72 (sửa theo REVIEW-ACC-VERCEL-01) · quyết định ACC-02 / ACC-03 / ACC-04 / ACC-06 / ACC-07
+Phiên bản: v1.08 · 2027-01-01 · (Dev FE) Hank · thẻ K-260101-03 (trần kiểm cùng lúc với ghi) · trước đó v1.07 (K-251231-989), v1.06 (K-251231-972), v1.05 (K-251231-967), v1.04 · 2026-12-26 · (Dev BE) Justin · thẻ K-251226-72 · quyết định ACC-02 / ACC-03 / ACC-04 / ACC-06 / ACC-07
 
 Máy chủ (ACC-06): Vercel Functions cùng địa chỉ với game, `api/accounts/index.mjs` (POST, OPTIONS) và `api/accounts/[id].mjs` (GET, PUT, OPTIONS), Node. Kho: Upstash Redis (Vercel Marketplace) qua REST. Cầu nối Vercel: `tools/relay/vercel-accounts.mjs` (`api/_lib/accounts-handler.mjs` chỉ re-export; trong `api/` chỉ còn tệp route + `_lib`, không test/`.d.mts`). Lõi dùng chung: `tools/relay/accounts.mjs` (không biết kho) + `tools/relay/accounts-store.mjs` (kho tệp / bộ nhớ / Upstash). Relay Fly vẫn phục vụ cùng đường dẫn cho LAN/e2e: kho tệp khi có `ACCOUNTS_DIR`; KHÔNG có `ACCOUNTS_DIR` (relay Fly internet) thì `/api/accounts` trả 404, không lưu RAM; Fly KHÔNG còn volume. Test: `tools/relay/accounts.test.ts`, `tools/relay/accounts-store.test.ts`, `tools/relay/vercel-accounts.test.ts`.
 Mỗi tài khoản chỉ giữ `{id, name, save, updatedAt, tokens}` (`tokens` = tối đa 5 bản băm sha256 của token thiết bị, không giữ token gốc); khoá đếm chống đoán dùng BĂM của IP (sha256 có muối `ACCOUNTS_IP_SALT`, không đặt thì muối cố định trong mã; cắt 24 hex) có TTL, không lưu IP thô. Trên Redis token nằm khoá riêng `tok:<id>` (danh sách băm), tách khỏi khoá save: GET cấp token và PUT ghi save không đè nhau (R2).
@@ -19,6 +19,12 @@ Mỗi tài khoản chỉ giữ `{id, name, save, updatedAt, tokens}` (`tokens` =
 - Token thiết bị (ACC-04): `POST` và `GET` đúng ID đều trả `token` (32 ký tự hex, 128 bit). `PUT` bắt buộc header `Authorization: Bearer <token>` của đúng ID đó; thiếu/sai → `404 not_found` (trung tính) và tính một lần sai cho IP. Mỗi ID giữ tối đa 5 token gần nhất (cấp token thứ 6 thì thu hồi token cũ nhất). Nhập ID ở máy mới: `GET` cấp token mới (vẫn "chỉ cần ID là vào"). App lưu token cạnh ID; mất token thì `GET` lại.
 - Mọi phản hồi thành công kèm `serverNow` (giờ máy chủ, ms) để app hiệu chỉnh độ lệch đồng hồ.
 - Cỡ thân yêu cầu tối đa 512 KB → `413 {"error":"too_large"}`. `save` phải là object JSON.
+- **Thân nén (PD-849):** POST / PUT nhận thêm thân gzip của đúng JSON đó, nhận ra bằng 2 byte đầu `1f 8b`; app gửi `Content-Type: application/octet-stream` (Vercel đưa nguyên Buffer), không dùng `Content-Encoding` nên CORS không đổi. Trần trên đường truyền vẫn 512 KB; **sau giải nén tối đa 4 MB** → `413` (dừng giải nén ngay khi vượt); gzip hỏng → `400`. Thân JSON thường và mọi phản hồi giữ nguyên. App chỉ nén thân từ 64 KB; máy chủ cũ trả 400 / 413 thì app gửi lại dạng thường một lần.
+- **Hỏi số phiên bản (K-251231-972):** `GET /api/accounts/<ID>?rev=1` kèm Bearer đúng → `200 {"id","updatedAt","serverNow"}`, không có `save` (kho Redis chỉ đọc đuôi bản ghi bằng `GETRANGE`). App đã có mốc thì hỏi trước, `updatedAt` khác mốc mới `GET` đầy đủ. Không đúng phiên → như `GET` thường (`409`, `404`…). Máy chủ cũ bỏ qua `rev` và trả đủ `save`; app dùng luôn, không hỏi lần hai.
+- **Trần đăng ký (K-251231-989):** thân `POST` tối đa 512 KB, tính cả sau giải nén, và bản ghi sau khi ghi lại cũng không quá 512 KB → `413`. App gặp `413` thì đăng ký chỉ bằng tên rồi `PUT` bản lưu bằng token vừa cấp.
+- **Trần theo cỡ bản ghi sau khi ghi (K-251231-989):** `PUT` cho bản ghi trên 4 MB → `413`. Bản ghi trên 512 KB chỉ được làm kho lớn thêm tới nửa trần dung lượng (100 MB), quá thì `503 full`; bản nhỏ vẫn dùng cả 200 MB.
+- **Lồng quá 64 tầng ngoặc** → `400`.
+- **413 khi thân quá trần:** máy chủ đọc bỏ phần còn lại rồi mới trả lời, để máy gửi không thấy đứt kết nối; đọc bỏ tối đa 4 MB hoặc 10 giây, quá thì trả `413` rồi ngắt.
 - Mọi lỗi dạng `{"error":"<mã>"}`; trả `Cache-Control: no-store`.
 
 ## Đường dẫn
@@ -35,6 +41,7 @@ Mỗi tài khoản chỉ giữ `{id, name, save, updatedAt, tokens}` (`tokens` =
 - Toàn cục: từ 100 lượt đoán sai ID/phút (mọi IP cộng lại) trở lên thì yêu cầu CHƯA XÁC THỰC (GET chỉ có ID, đoán ID) trả `429 try_later` cho đến khi tụt dưới 100 trong 60 giây. PUT/GET có token đúng KHÔNG bị chặn. Chỉ ID không tồn tại mới tính là "sai"; PUT token cũ/sai trên ID có thật trả 404 nhưng không tính.
 - GET kèm `Authorization: Bearer` còn hợp lệ: không cấp token mới, trả lại chính token đó (không đẩy token cũ ra khỏi tối đa 5). GET không/sai token vẫn cấp token mới như cũ.
 - Trần toàn cục, vượt thì `POST` trả `503 {"error":"full"}` (PUT làm phình dung lượng quá trần cũng 503): 2 000 tài khoản · 200 MB tổng (tổng byte JSON đã lưu, ACC-07) · 200 đăng ký/giờ. App coi `full` như mất mạng (chơi tiếp bằng hồ sơ cục bộ, thử đăng ký lại sau).
+- **Trần giữ đúng cả khi gửi song song (K-260101-03):** kho kiểm trần dung lượng và ghi trong cùng một bước (Redis: một lệnh `EVAL`; kho bộ nhớ / tệp: không chen giữa). Đăng ký làm tổng vượt trần (bản ghi trên 512 KB: vượt nửa trần) → `503 full`, không còn cho lố một bản. Suất đăng ký/giờ được giữ trước khi tạo, tạo không thành thì trả lại. Nếu nhà cung cấp từ chối `EVAL` thì giữ chỗ bằng `INCRBY` rồi trả lại: vẫn không vượt trần, gửi dồn dập lúc gần đầy có thể bị từ chối dư.
 - Mọi bộ đếm (sai theo IP, khoá, toàn cục, đăng ký/phút/giờ) đi qua kho nên đúng giữa nhiều instance serverless; đếm theo cửa sổ cố định có TTL (`SET NX PX` đặt TTL khi tạo khoá, rồi `INCR`; chạy chắc trên Upstash). Tạo ID mới bằng `SET NX` nguyên tử nên không cấp trùng. Số tài khoản và tổng byte là bộ đếm Redis (`INCR`/`INCRBY`), xấp xỉ khi lỗi giữa chừng.
 - Giới hạn đã biết: `PUT` và `GET` (cấp token) cùng ghi cả bản ghi, hai yêu cầu đồng thời trên một ID có thể làm mất một bản ghi cuối cùng (rất hiếm; app thử lại). Kho tệp (relay) ghi tệp tạm + `fsync` + `rename`.
 - Chưa làm (cần PD của PO): bỏ `name` khỏi GET/lưu (A-6); PIN (ACC-03).
@@ -52,6 +59,11 @@ curl -s -X POST https://me-cung-anh-sang.vercel.app/api/accounts -H 'Content-Typ
 Volume `mca_data` cũ (nếu đã tạo) không còn dùng: tài khoản trên đó không tự chuyển sang Redis; xoá bằng `fly volumes delete` khi Harry chắc chắn. Chạy relay cục bộ có tài khoản trên đĩa: `ACCOUNTS_DIR=/tmp/acc ALLOWED_ORIGINS=http://localhost:4173 npm run relay`.
 
 ## Lịch sử
+
+- v1.08 · 2027-01-01 · trần dung lượng và trần đăng ký/giờ giữ đúng khi gửi song song · Hank (K-260101-03)
+- v1.07 · 2027-01-01 · trần theo cỡ sau khi ghi, bản lớn chỉ nửa kho, đăng ký 512 KB, chặn lồng sâu, 413 tới được máy gửi · Hank (K-251231-989)
+- v1.06 · 2027-01-01 · `GET ?rev=1` hỏi số phiên bản; trần đăng ký 96 KB · Hank (K-251231-972)
+- v1.05 · 2027-01-01 · nhận thân gzip, trần sau giải nén 4 MB (PD-849) · Hank (K-251231-967)
 - v1.04 · 2026-12-26 · DB-01: dùng chung Redis sos-gm2-kv, tiền tố khoá `mcas_` + danh sách khoá · Jarvis
 - v1.03 · 2026-12-26 · sửa theo REVIEW-ACC-VERCEL-01: R2 token khoá riêng (không đè save), R3 relay không ACCOUNTS_DIR → 404, R4 toàn cục chỉ chặn yêu cầu chưa xác thực + GET Bearer không xoay token + PUT token cũ không tính sai, R5 dời test và `.d.mts` ra khỏi `api/` (vào `tools/relay/`), `SET NX PX`+`INCR` thay PEXPIRE NX, băm IP có muối ACCOUNTS_IP_SALT · Justin (K-251226-72)
 - v1.02 · 2026-12-26 · ACC-06/07: chuyển sang Vercel Functions + Upstash Redis (lõi tách kho, 3 kho), env, bỏ volume/`[mounts]`/entrypoint root, trần dung lượng 200 MB, khoá IP băm có TTL, trần chỉnh bằng env, bỏ `functions.runtime` khỏi vercel.json · Justin (K-251226-68)

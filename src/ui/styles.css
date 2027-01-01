@@ -299,6 +299,11 @@ input:focus-visible {
   font-weight: 700;
   cursor: pointer;
 }
+/* Thẻ chỉ để xem (span / div) không mang con trỏ tay (PD-834). */
+span.chip,
+div.chip {
+  cursor: default;
+}
 .chip.selected {
   border-color: var(--cyan);
   color: var(--cyan);
@@ -3411,9 +3416,9 @@ html[data-pad-nav] [data-nav]:focus {
   .detail-col.pane .detail .actions { grid-auto-rows: 44px; gap: 6px; }
   /* BUG-R3-02: thẻ bộ (set-tip) + khung so sánh thêm từ 0.8.0 đứng SAU chỉ số → chỉ số luôn thấy đủ, phần phụ cuộn trong khung */
   .detail-col.pane .detail .set-tip, .detail-col.pane .detail .eq-cmp { order: 1; }
-  /* nhãn dài (Giảm hồi chiêu) không vỡ 3 dòng: số so sánh xuống dòng dưới thay vì ép nhãn */
-  .detail-col.pane .detail .stats-list li { flex-wrap: wrap; }
-  .detail-col.pane .detail .stats-list li span { flex: 1 1 72px; }
+  /* S99-17 (PD-820): số + mũi tên so sánh luôn cùng dòng; nhãn dài tự xuống dòng trong ô của nó. */
+  .detail-col.pane .detail .stats-list li { flex-wrap: nowrap; column-gap: 4px; align-items: center; }
+  .detail-col.pane .detail .stats-list li span { flex: 1 1 0; min-width: 0; }
   .detail-col.pane .detail .stats-list li em { margin-left: auto; }
   .detail-col.pane .detail .actions { order: 2; }
   .detail-col.pane .detail .actions .btn { min-height: 44px; padding: 0 2px; font-size: 12px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: clip; }

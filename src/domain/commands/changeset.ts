@@ -1,6 +1,7 @@
 // Trình dựng thay đổi cho handler: đọc qua lớp phủ (view + thay đổi đang dựng), cuối cùng
 // xuất danh sách Change nguyên tử. Không bao giờ sửa view gốc.
 import {
+  grantId,
   mazeId,
   type Change,
   type CharacterRecord,
@@ -11,7 +12,15 @@ import {
   type ShopRecord,
   type StackRecord,
 } from '../records';
+import { closedRunGrants } from '../loot/runGrants';
+import { soldOverflow } from '../inventory/soldHistory';
 import type { CharacterView, CommandContext, DomainEvent, HandlerOutput } from './types';
+
+/** Món sau lệnh (bản sửa đè bản gốc), không chép cả balo. */
+function* overlay(base: ReadonlyMap<string, Readonly<ItemRecord>>, over: ReadonlyMap<string, ItemRecord>) {
+  for (const [id, item] of base) if (!over.has(id)) yield item;
+  yield* over.values();
+}
 
 export class ChangeSet {
   private char: CharacterRecord;
@@ -19,6 +28,8 @@ export class ChangeSet {
   private items = new Map<string, ItemRecord>();
   private stacks = new Map<string, number>();
   private grants: GrantRecord[] = [];
+  private grantAt = 0;
+  private closedGrants: string[] = [];
   private sales = new Map<string, SaleRecord>();
   private shopRec: ShopRecord | undefined;
   private shopDirty = false;
@@ -138,7 +149,18 @@ export class ChangeSet {
   }
 
   markGranted(key: string): void {
-    this.grants.push({ charId: this.char.id, key, requestId: this.ctx.requestId, at: this.ctx.now });
+    // Giờ máy có thể sai: khoá mới luôn đứng sau mọi khoá trong sổ, không thì ván đang chơi bị dọn như ván cũ (K-251231-982).
+    if (!this.grantAt) {
+      let last = 0;
+      for (const g of this.view.grants.values()) if (g.at > last) last = g.at;
+      this.grantAt = Math.max(this.ctx.now, last + 1);
+    }
+    this.grants.push({ charId: this.char.id, key, requestId: this.ctx.requestId, at: this.grantAt });
+  }
+
+  /** Bỏ khoá phần thưởng của lượt đã đóng. Chỉ gọi lúc mở nhân vật, không gọi giữa ván. */
+  dropClosedRunGrants(): void {
+    this.closedGrants = closedRunGrants(this.view.grants.values(), this.view.mazes.values());
   }
 
   emit(event: DomainEvent): void {
@@ -148,14 +170,20 @@ export class ChangeSet {
   toChanges(): Change[] {
     const out: Change[] = [];
     if (this.charDirty) out.push({ store: 'characters', op: 'put', value: { ...this.char, updatedAt: Math.max(this.ctx.now, this.char.updatedAt + 1) } }); // không bao giờ lùi, kể cả khi giờ máy bị chỉnh (PD-795)
-    for (const item of this.items.values()) out.push({ store: 'items', op: 'put', value: item });
+    // Mọi lệnh đều dọn phần lịch sử bán quá hạn (bán, đổi xong, hoặc bản lưu cũ đã phình).
+    const fresh = new Set([...this.sales.keys()].filter((id) => !this.view.sales.has(id)));
+    const old = soldOverflow(new Map([...this.view.sales, ...this.sales]), overlay(this.view.items, this.items), fresh);
+    for (const item of this.items.values()) if (!old.items.has(item.id)) out.push({ store: 'items', op: 'put', value: item });
+    for (const id of old.items) out.push({ store: 'items', op: 'delete', key: id });
     for (const [key, delta] of this.stacks) {
       if (delta === 0) continue;
       const rec: StackRecord = { charId: this.char.id, key, qty: (this.view.stacks.get(key)?.qty ?? 0) + delta };
       out.push({ store: 'stacks', op: 'put', value: rec });
     }
     for (const g of this.grants) out.push({ store: 'grants', op: 'put', value: g });
-    for (const sale of this.sales.values()) out.push({ store: 'sales', op: 'put', value: sale });
+    for (const key of this.closedGrants) out.push({ store: 'grants', op: 'delete', key: grantId(this.char.id, key) });
+    for (const sale of this.sales.values()) if (!old.sales.has(sale.id)) out.push({ store: 'sales', op: 'put', value: sale });
+    for (const id of old.sales) out.push({ store: 'sales', op: 'delete', key: id });
     if (this.shopDirty && this.shopRec) out.push({ store: 'shops', op: 'put', value: this.shopRec });
     for (const [key, m] of this.mazes) {
       if (m) out.push({ store: 'mazes', op: 'put', value: m });

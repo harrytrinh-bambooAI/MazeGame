@@ -5,12 +5,16 @@ import type { App } from '@/app/App';
 import { queueCartLane, raceLive, raceRecords, type RaceLive, type RaceOutcome, type RaceRecord } from '@/app/raceStore';
 import { newRequestId } from '@/core/ids';
 import { CART_REGIONS, fmtRaceMs, QUICK_GOAL_MS, quickLevelId, raceLevelId, RACE_TRACKS, type RaceKind } from '@/domain/race';
+import { CLASS_ICON } from '@/domain/character/packReveal';
 import { useKeyboardNav, useStore } from './hooks';
+import { Icon } from './icons';
 import './race.css';
 import { CloseX } from './closeX';
 import './uiShared.css';
 
-const GLYPH: Record<string, string> = { guardian: '🛡', ranger: '🏹', mage: '🔮', assassin: '🌙', alchemist: '🧪' };
+const GLYPH: Record<string, string> = { guardian: '🛡', ranger: '🏹', mage: '🔮', assassin: '🌙', alchemist: '🧪', beastmaster: '🐾' };
+/** Dấu nghề của đối thủ: nghề có hình riêng thì hiện hình, còn lại giữ emoji. */
+const classMark = (cls: string) => (CLASS_ICON[cls] ? <Icon atlas="icons_skills" frame={CLASS_ICON[cls]} size={18} /> : (GLYPH[cls] ?? '👻'));
 /** Icon + tên ngắn (aria) theo loại đường. */
 const KIND: Record<RaceKind, { icon: string; name: string }> = {
   race: { icon: '🏁', name: 'Đường đua' },
@@ -67,7 +71,7 @@ export function RaceHub({ app, regionId, onClose }: { app: App; regionId: string
         </span>
         <Stars n={mine?.medal ?? 0} />
         <small>{mine ? fmtRaceMs(mine.ms) : '—'}</small>
-        {rivals.length > 0 && <span class="race-rivals">{rivals.map((x) => GLYPH[x.c!.classId] ?? '👻').join('')}</span>}
+        {rivals.length > 0 && <span class="race-rivals">{rivals.map((x) => classMark(x.c!.classId))}</span>}
       </button>
     );
   };
@@ -188,7 +192,7 @@ function RaceResult({ app, r }: { app: App; r: RaceOutcome }) {
           <div class="race-res-rivals" data-testid="race-rivals">
             {rivals.map((x) => (
               <div key={x.id} class={`race-rival${x.r.ms > r.ms ? ' beaten' : ''}`}>
-                <span>{GLYPH[x.c!.classId] ?? '👻'}</span>
+                <span>{classMark(x.c!.classId)}</span>
                 <small>{x.c!.name.slice(0, 8)}</small>
                 <b>{fmtRaceMs(x.r.ms)}</b>
                 {x.r.ms > r.ms && <span>✓</span>}

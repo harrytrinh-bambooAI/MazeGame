@@ -9,6 +9,7 @@ import { mapCell, mapTier } from '@/domain/mapLayout';
 import { useKeyboardNav, useStore } from './hooks';
 import { Icon } from './icons';
 import { InfoColumn, QuestColumn } from './mapColumns';
+import { ReloadButton } from './reloadButton';
 import './mapFull.css';
 
 /** Đọc ván mỗi 400 ms (AC-098M-3-9: khớp dữ liệu mới trong ≤ 1 s); chỉ vẽ lại khi có gì đổi. */
@@ -69,6 +70,7 @@ function MapCanvas({ live, cell }: { live: MapLive; cell: number }) {
 export function MapScreen({ app, onClose, bar, autoClose }: { app: App; onClose: () => void; bar?: ComponentChildren; autoClose: boolean }) {
   const live = useMapLive();
   const parentOpen = useStore(app.store, (s) => s.parentOpen);
+  const unsaved = useStore(app.store, (s) => s.unsaved);
   const ref = useKeyboardNav(parentOpen ? undefined : onClose);
   const [box, setBox] = useState({ w: 0, h: 0 });
   useLayoutEffect(() => {
@@ -95,6 +97,7 @@ export function MapScreen({ app, onClose, bar, autoClose }: { app: App; onClose:
       <section class="mf-col mf-quests" role="region" aria-label="Nhiệm vụ" data-testid="map-quests">
         <div class="mf-head">
           <h3>Nhiệm vụ</h3>
+          {!bar && unsaved && <ReloadButton app={app} class="upd-chip mf-unsaved" testId="update-chip" />}
           {bar ? (
             <small class="mf-ver" data-testid="pause-version">v{APP_VERSION}</small>
           ) : (

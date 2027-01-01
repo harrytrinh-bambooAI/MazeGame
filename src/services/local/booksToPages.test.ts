@@ -54,7 +54,7 @@ describe.each(factories)('S99-14 sách đã có · $name', ({ make }) => {
     await b.svc.openCharacter(b.charId);
     expect([books(b), stack(b, 'page:skill')]).toEqual([0, total]);
     expect(await b.storage.getMeta('saveVersion')).toBe(SAVE_VERSION);
-    expect(SAVE_VERSION).toBe(5);
+    expect(SAVE_VERSION).toBe(6);
   });
 
   it('AC-SB-5: hai lượt mở cùng lúc không cộng hai lần', async () => {
@@ -80,4 +80,17 @@ it('cheat «sach» khi classKit bật cho trang, không cho sách', async () => 
   const h = await harness(await factories[0]!.make(), 'mage');
   await h.ok('cheat.apply', { ops: [{ op: 'stack', key: 'book:variant_1', value: 2 }] });
   expect([books(h), stack(h, 'page:skill')]).toEqual([0, 2 * PER]);
+});
+
+// K-260101-11 (K993 BT-10, TC-099-7-17).
+describe('BT-10 · Gọi Thú có 2 cuốn sách (AC-099-7-17)', () => {
+  it('2 cuốn → +12 trang đúng một lần, mở lại +0, SAVE_VERSION vẫn 6', async () => {
+    const h = await harness(await factories[0]!.make(), 'beastmaster');
+    await h.ok('dev.grant', { stacks: { 'book:variant_1': 1, 'book:variant_2': 1 }, flags: [variantFlag('x')] });
+    const a = await h.reopen();
+    expect([books(a), stack(a, 'page:skill')]).toEqual([0, 12]);
+    const b = await a.reopen();
+    expect([books(b), stack(b, 'page:skill')]).toEqual([0, 12]);
+    expect(await b.storage.getMeta('saveVersion')).toBe(6);
+  });
 });

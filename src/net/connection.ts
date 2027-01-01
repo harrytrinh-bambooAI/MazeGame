@@ -3,6 +3,10 @@
 import { ClockSync } from './clock';
 import { PROTOCOL_VERSION, parseServerMsg, type ClientMsg, type ServerMsg } from './protocol';
 
+/** Trần một tin của relay (`maxPayload` ở `tools/lan-server.mjs`, `tools/relay/relay-server.mjs`): tính byte UTF-8. */
+export const MAX_WIRE_BYTES = 16 * 1024;
+export const wireBytes = (text: string) => new TextEncoder().encode(text).length;
+
 export interface WebSocketLike {
   readyState: number;
   onopen: ((ev: unknown) => void) | null;
@@ -70,6 +74,8 @@ export class LanConnection {
   private first: ClientMsg | null = null;
   private creds: Credentials | null = null;
   private wanted = false;
+  /** Đang cố ý vắng mặt (`rest`): `kick` không được nối lại sớm. */
+  private resting = false;
   private attempt = 0;
   private lostAt = 0;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
@@ -136,13 +142,20 @@ export class LanConnection {
 
   send(msg: ClientMsg): boolean {
     if (this.ws?.readyState !== OPEN) return false;
-    this.ws.send(JSON.stringify(withVersion(msg, this.ver)));
+    const text = JSON.stringify(withVersion(msg, this.ver));
+    // K-915 chốt chặn cuối: relay cắt kết nối khi gặp tin quá trần, nên thà bỏ tin đó.
+    const size = wireBytes(text);
+    if (size > MAX_WIRE_BYTES) {
+      console.warn(`[lan] bỏ tin ${msg.t} quá trần relay: ${size} > ${MAX_WIRE_BYTES} byte`);
+      return false;
+    }
+    this.ws.send(text);
     return true;
   }
 
   /** Rời hẳn (báo bye nếu còn nối). */
   stop(): void {
-    this.wanted = false;
+    this.wanted = this.resting = false;
     if (this.retryTimer) clearTimeout(this.retryTimer);
     if (this.pingTimer) clearInterval(this.pingTimer);
     this.clearDialTimers();
@@ -181,7 +194,7 @@ export class LanConnection {
    * không có hồi âm trong `probeMs` → coi kết nối đã chết, nối lại ngay.
    */
   kick(probeMs = 1500): void {
-    if (!this.wanted) return;
+    if (!this.wanted || this.resting) return;
     if (this.state === 'reconnecting' && this.retryTimer) {
       clearTimeout(this.retryTimer);
       this.retryTimer = null;
@@ -197,6 +210,31 @@ export class LanConnection {
       this.probeTimer = null;
       if (this.state === 'open' && this.lastRx < sentAt) this.dead();
     }, probeMs);
+  }
+
+  /** Cố ý rớt mạng `ms` (không `bye`, relay vẫn giữ chỗ) rồi tự nối lại đúng chỗ. */
+  rest(ms: number): void {
+    const ws = this.ws;
+    if (!ws || !this.creds || this.resting) return;
+    this.ws = null;
+    ws.onopen = ws.onmessage = ws.onclose = ws.onerror = null;
+    if (this.pingTimer) clearInterval(this.pingTimer);
+    this.pingTimer = null;
+    this.clearDialTimers();
+    try {
+      ws.close(4001, 'rest');
+    } catch {
+      /* bỏ qua */
+    }
+    this.resting = true;
+    this.attempt = 0;
+    this.lostAt = this.now() + ms; // hạn tự nối lại tính từ lúc hết nghỉ
+    this.setState('reconnecting');
+    this.retryTimer = setTimeout(() => {
+      this.retryTimer = null;
+      this.resting = false;
+      if (this.wanted) this.dial();
+    }, ms);
   }
 
   /** Kết nối đang treo (không có tin vào): bỏ socket ngay (không chờ trình duyệt báo close) rồi nối lại như rớt mạng. */

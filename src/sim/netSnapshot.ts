@@ -7,6 +7,7 @@
 // • Dữ liệu riêng của boss và cơ chế vùng (mỗi module một kiểu) đi qua `reflect`/`assign`: duyệt các trường dữ liệu của chính đối tượng
 //   (số, chuỗi, mảng/đối tượng JSON, Set) — module mới không cần viết mã mạng.
 // Số liệu được lượng tử: vị trí px nguyên, hướng 1/100, thời gian ms 2 chữ số.
+import { BEAST_KINDS, type Beast } from './beasts';
 import { ALCH_BUFF_CAP, BUFF_IDS, type AlchBuffSrc } from './buffs';
 import { Enemy, type EnemyState } from './enemy';
 import type { Vec } from './grid';
@@ -29,6 +30,8 @@ export interface NetSnap {
   h?: Record<string, Rec>;
   /** Quái theo uid. `c` = [spawnId, enemyId, level, elite] cho quái sinh thêm giữa màn (không có trong màn dựng sẵn). */
   e?: Record<string, Rec>;
+  /** K-909: máu tối đa quái, `{mh: [uid]}`. */
+  eh?: Record<string, number[]>;
   /** Pet theo chỗ chủ. */
   pt?: Record<string, Rec>;
   /** Boss: số liệu cơ bản `{x,y}` + `r` = trường dữ liệu riêng của module. */
@@ -60,11 +63,13 @@ export interface NetSnap {
   ex?: string;
   /** K-393 vật bổ trợ trên map [id, x, y, chỉ số BUFF_IDS] (chỉ khi cờ `buffDrops`). */
   bd?: number[][];
+  /** GT-4 vật thú [id, loại (chỉ số BEAST_KINDS), dạng, ghế, x, y, hạn, bán kính]; chim gửi x = y = 0. Chỉ ghi khi ván đã từng có thú. */
+  bt?: number[][];
 }
 
 const HERO_STATES: HeroState[] = ['idle', 'run', 'attack', 'cast', 'hurt', 'block', 'down'];
-const ENEMY_STATES: EnemyState[] = ['idle', 'chase', 'telegraph', 'attack', 'recover', 'hurt', 'dead', 'return', 'transform'];
-const WEAPONS = ['sword', 'hammer', 'bow', 'gun', 'wand', 'scepter', 'crossbow', 'beam_cannon', 'dagger', 'shuriken', 'claw', 'flask', 'cauldron', 'bubbler'] as const; // chỉ thêm cuối: chỉ số cũ giữ nguyên
+export const ENEMY_STATES: EnemyState[] = ['idle', 'chase', 'telegraph', 'attack', 'recover', 'hurt', 'dead', 'return', 'transform'];
+const WEAPONS = ['sword', 'hammer', 'bow', 'gun', 'wand', 'scepter', 'crossbow', 'beam_cannon', 'dagger', 'shuriken', 'claw', 'flask', 'cauldron', 'bubbler', 'whistle', 'beaststaff', 'vinewhip'] as const; // chỉ thêm cuối: chỉ số cũ giữ nguyên
 const F4 = ['down', 'side', 'up'] as const;
 const TRAP_PHASE = ['hidden', 'warn', 'active', 'retract'] as const;
 const PET_STATES = ['follow', 'alert', 'beam'] as const;
@@ -201,7 +206,7 @@ function heroRec(h: Hero, time: number): Rec {
     mn: qi(h.mana),
     mm: qi(h.maxMana),
     k: h.keys,
-    wp: WEAPONS.indexOf(h.weapon),
+    wp: (WEAPONS as readonly string[]).indexOf(h.weapon),
     sh: h.hasShield,
     aa: q2(h.attackAt),
     ca: q2(h.castAt),
@@ -212,6 +217,8 @@ function heroRec(h: Hero, time: number): Rec {
     cd: [q2(h.cooldownUntil.K ?? 0), q2(h.cooldownUntil.L ?? 0), q2(h.cooldownUntil.SPACE ?? 0)],
     gs: qi(h.gearShield),
     gu: q2(h.gearShieldUntil),
+    // K-892 H7: hạn khiên bong bóng (khiên đồ không được đè). Chỉ chủ mới đọc; máy cũ bỏ qua khoá lạ.
+    ...(h.itemShieldUntil > time ? { isu: q2(h.itemShieldUntil) } : {}),
     du: q2(h.downedUntil),
     rm: qi(h.reviveMs),
     rb: h.reviveBy,
@@ -295,6 +302,7 @@ export class NetEncoder {
   private last = {
     h: new Map<number, Rec>(),
     e: new Map<number, Rec>(),
+    eh: new Map<number, number>(),
     pt: new Map<number, Rec>(),
     b: '',
     m: new Map<string, Map<string, string>>(),
@@ -344,11 +352,11 @@ export class NetEncoder {
   }
 
   /** Ảnh đầy đủ cho một máy (nối lại): KHÔNG đụng phần "đã gửi" của phát sóng. */
-  full(): NetSnap {
-    return this.build(true, false);
+  full(compact = false): NetSnap {
+    return this.build(true, false, compact);
   }
 
-  private build(full: boolean, commit: boolean): NetSnap {
+  private build(full: boolean, commit: boolean, compact = false): NetSnap {
     const w = this.w;
     const L = this.last;
     const out: NetSnap = { tick: w.tick, t: q2(w.time) };
@@ -361,8 +369,13 @@ export class NetEncoder {
       if (!cur['st'] && L.h.get(x.seat)?.['st']) cur['st'] = [0, 0];
       if (!cur['sdu'] && L.h.get(x.seat)?.['sdu']) cur['sdu'] = 0;
       if (!cur['ab'] && L.h.get(x.seat)?.['ab']) cur['ab'] = [0, 0, 0, 0];
-      const d = full ? cur : diffRec(L.h.get(x.seat), cur);
+      const prev = L.h.get(x.seat);
+      const d = full ? cur : diffRec(prev, cur);
       if (d) h[x.seat] = d;
+      // K-251231-990: ảnh đầy đủ riêng cho một máy cho thấy số khác số đã phát → đánh dấu trong nền delta, để số đó đổi ngược lại thì ảnh kế vẫn gửi.
+      // Dấu là '?' chứ không xoá (K-260101-39 C-2): các dòng "hết trạng thái → gửi số 0" ở trên cần thấy trường đó ĐÃ từng ra ngoài.
+      const ahead = full && !commit && prev ? diffRec(prev, cur) : null;
+      if (ahead) L.h.set(x.seat, { ...prev, ...Object.fromEntries(Object.keys(ahead).map((k) => [k, '?'])) } as Rec);
       if (commit) L.h.set(x.seat, cur);
     }
     if (Object.keys(h).length) out.h = h;
@@ -375,15 +388,33 @@ export class NetEncoder {
       if (!cur['pz'] && L.e.get(en.uid)?.['pz']) cur['pz'] = [0, 0];
       if (!cur['su'] && L.e.get(en.uid)?.['su']) cur['su'] = 0;
       const prev = full ? undefined : L.e.get(en.uid);
-      if (full && this.base?.e.get(en.uid) === JSON.stringify(cur)) continue; // còn nguyên như lúc dựng màn
-      const d = diffRec(prev, cur);
+      const atBuild = full ? this.base?.e.get(en.uid) : undefined;
+      if (atBuild === JSON.stringify(cur)) continue; // còn nguyên như lúc dựng màn
+      // K-915 `compact` (ảnh đầy đủ sắp vượt trần relay): chỉ trường KHÁC lúc dựng màn — máy nhận đã trộn nền của mình dưới bản ghi (`NetMirror.merged`),
+      // máy cũ cũng vậy. x, y, hp luôn gửi: dự đoán đọc thẳng x/y, còn máu nền của máy phản chiếu thấp hơn chủ phòng.
+      const d = compact && atBuild ? { ...diffRec(JSON.parse(atBuild) as Rec, cur), x: cur['x']!, y: cur['y']!, hp: cur['hp']! } : diffRec(prev, cur);
       if (d) {
         const rec = d === cur && i >= this.baseEnemies ? { ...d, c: [en.spawnId, en.def.id, en.level, en.elite ? 1 : 0] as unknown as Rec[string] } : d;
         e[en.uid] = rec;
       }
+      // Như trên, cho các trường chỉ có khi đang dính trạng thái: máy xin ảnh thấy `ls`/`pz`/`su` trước lần phát sóng thì vẫn phải nhận tin hết.
+      const sent = full && !commit ? L.e.get(en.uid) : undefined;
+      if (sent) for (const k of ['ls', 'pz', 'su']) if (cur[k] && JSON.stringify(cur[k]) !== JSON.stringify(sent[k])) L.e.set(en.uid, { ...L.e.get(en.uid), [k]: '?' });
       if (commit) L.e.set(en.uid, cur);
     }
     if (Object.keys(e).length) out.e = e;
+
+    // K-909: máu tối đa của quái đang sống, gom theo giá trị {mh: [uid]}. Nằm NGOÀI bản ghi quái vì nền lúc dựng màn của máy phản chiếu
+    // thiếu kit nên số của nó thấp hơn chủ phòng; chủ mới cần đúng số này. Đầy đủ: mọi con; delta: chỉ con mới / đổi. Máy cũ bỏ qua khóa lạ.
+    // Không có sàn theo nhân vật (`creep` null) thì máu không phụ thuộc sức đánh → không gửi, ảnh giữ từng byte.
+    const eh: Record<string, number[]> = {};
+    for (const en of w.creep ? w.enemies : []) {
+      if (!en.alive) continue;
+      const mh = qi(en.maxHp);
+      if (full || L.eh.get(en.uid) !== mh) (eh[mh] ??= []).push(en.uid);
+      if (commit) L.eh.set(en.uid, mh);
+    }
+    if (Object.keys(eh).length) out.eh = eh;
 
     const pt: Record<string, Rec> = {};
     for (const p of w.pets) {
@@ -456,6 +487,9 @@ export class NetEncoder {
     list('qd', [...w.questDone]);
     list('sl', [...w.slowTiles]);
     if (w.heroes[0]?.buffLive) list('bd', w.buffDrops.map((d) => [d.id, d.x, d.y, BUFF_IDS.indexOf(d.kind)]));
+    // Chim đi theo bé: gửi 0,0 để danh sách không đổi mỗi ảnh. Thú cuối tan thì `[]` đi đúng một lần; phòng chưa gọi thú không có khoá `bt`.
+    if (w.beasts.length || L.lists.has('bt'))
+      list('bt', w.beasts.map((b) => [b.id, BEAST_KINDS.indexOf(b.kind), b.form, b.seat, b.kind === 'bird' ? 0 : qi(b.x), b.kind === 'bird' ? 0 : qi(b.y), q2(b.until), qi(b.r)]));
     if (w.traps.length) {
       const tr = w.traps.map((t) => TRAP_PHASE.indexOf(t.phase));
       const s = tr.join();
@@ -504,6 +538,8 @@ export interface NetFrame {
   t: number;
   h: Record<string, Rec>;
   e: Record<string, Rec>;
+  /** K-909: uid → máu tối đa ở chủ phòng (rỗng = chủ phòng máy cũ). */
+  eh: Record<string, number>;
   pt: Record<string, Rec>;
   b: { x: number; y: number } | null;
   /** Trường riêng boss/cơ chế (tích lũy). */
@@ -523,12 +559,14 @@ export interface NetFrame {
   ct: number[] | null;
   /** K-393 vật bổ trợ [id, x, y, chỉ số BUFF_IDS]. */
   bd: number[][];
+  /** GT-4 vật thú (xem `NetSnap.bt`). */
+  bt: number[][];
   ex?: string;
   /** Ảnh này là ảnh đầy đủ. */
   full: boolean;
 }
 
-export const emptyFrame = (): NetFrame => ({ tick: 0, t: 0, h: {}, e: {}, pt: {}, b: null, br: {}, m: {}, pr: [], hs: [], g: new Map(), ch: [], hd: [], kg: [], us: [], qd: [], sl: [], q: {}, tr: [], ct: null, bd: [], full: false });
+export const emptyFrame = (): NetFrame => ({ tick: 0, t: 0, h: {}, e: {}, eh: {}, pt: {}, b: null, br: {}, m: {}, pr: [], hs: [], g: new Map(), ch: [], hd: [], kg: [], us: [], qd: [], sl: [], q: {}, tr: [], ct: null, bd: [], bt: [], full: false });
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const num = (v: unknown, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
@@ -559,6 +597,10 @@ export function mergeSnap(prev: NetFrame, snap: Record<string, unknown>): NetFra
     g: new Map(base.g),
     ex: full && typeof snap['ex'] === 'string' ? (snap['ex'] as string) : undefined,
   };
+  if (isObj(snap['eh'])) {
+    f.eh = { ...base.eh };
+    for (const [mh, uids] of Object.entries(snap['eh'])) if (Number(mh) > 0) for (const uid of arr<number>(uids, [])) f.eh[uid] = Number(mh);
+  }
   const b = snap['b'];
   if (isObj(b)) {
     f.b = { x: num(b['x']), y: num(b['y']) };
@@ -574,6 +616,7 @@ export function mergeSnap(prev: NetFrame, snap: Record<string, unknown>): NetFra
   for (const k of ['kg', 'us', 'qd'] as const) if (k in snap) f[k] = arr<string>(snap[k], []);
   if (Array.isArray(snap['ct'])) f.ct = (snap['ct'] as unknown[]).map((x) => num(x));
   if ('bd' in snap) f.bd = arr<unknown>(snap['bd'], []).filter((d): d is number[] => Array.isArray(d) && d.length === 4).map((d) => d.map((x) => num(x)));
+  if ('bt' in snap) f.bt = arr<unknown>(snap['bt'], []).filter((b): b is number[] => Array.isArray(b) && b.length === 8).map((b) => b.map((x) => num(x)));
   return f;
 }
 
@@ -728,7 +771,11 @@ export class NetMirror {
       // Vừa dịch chuyển xa (chui đất, đáp): không trượt từ chỗ cũ.
       const jump = Math.hypot(bx - ax, by - ay) > 400;
       setPos(e, jump ? bx : lerp(ax, bx, k), jump ? by : lerp(ay, by, k));
-      e.hp = num(ra['hp'], e.hp);
+      // K-251231-976: máu tối đa theo chủ phòng (`eh`, K-909) — số máy này tự dựng thiếu kit nên thanh máu lệch. Chủ phòng cũ không gửi: giữ số tự dựng.
+      // Chủ phòng chưa gửi `hp` = quái còn nguyên từ lúc dựng màn → đầy máu theo số của chủ phòng, không phải số tự dựng.
+      const mh = a.eh[uid];
+      if (mh !== undefined) e.maxHp = mh;
+      e.hp = mh !== undefined && a.e[uidS]?.['hp'] === undefined ? mh : num(ra['hp'], e.hp);
       e.state = ENEMY_STATES[num(ra['s'])] ?? e.state;
       const f = num(ra['f']);
       e.facing4 = F4[Math.floor(f / 2)] ?? 'down';
@@ -796,6 +843,17 @@ export class NetMirror {
       for (const d of a.bd) {
         const kind = BUFF_IDS[d[3]!];
         if (kind) w.buffDrops.push({ id: d[0]!, kind, x: d[1]!, y: d[2]! });
+      }
+    }
+    // Vật thú: thay nguyên danh sách theo host; chỉ vẽ khi còn trong `bt` VÀ chưa quá hạn (AC-099-2-10). Máy phản chiếu không chạy luật nên phần đòn để trống.
+    if (a.bt.length || w.beasts.length) {
+      w.beasts.length = 0;
+      for (const [id, k2, form, seat, x, y, until, r] of a.bt as [number, number, number, number, number, number, number, number][]) {
+        const kind = BEAST_KINDS[k2];
+        const owner = w.heroes[seat];
+        if (!kind || !owner || until <= time) continue;
+        const at = kind === 'bird' ? owner.pos : { x, y };
+        w.beasts.push({ id, kind, form: form as Beast['form'], seat, x: at.x, y: at.y, r, from: 0, until, every: 0, nextAt: 0, dmg: 0, pull: 0, rootMs: 0, markMul: 0, rooted: new Set(), fx: '' });
       }
     }
     for (const id of a.us) w.usedSafes.add(id);
@@ -910,6 +968,7 @@ export function promoteMirror(mirror: NetMirror, frame: NetFrame, seats: readonl
     // K-739: phản chiếu chỉ giữ % tốc độ → lấy lại đủ nguồn + mức từ `abs` (chủ phòng cũ không gửi: giữ như cũ). Rỗng = đã hết hạn (`abs` cũ còn trong bản ghi).
     const abs = h.alchBuff.length ? readAbs(frame.h[h.seat]?.['abs']) : null;
     if (abs) h.alchBuff = abs;
+    h.itemShieldUntil = num(frame.h[h.seat]?.['isu']); // mốc đã qua còn trong bản ghi cũng vô hại
     // Phản chiếu chỉ có "hình" của chiêu đang niệm → bỏ chiêu, đứng yên (ngã giữ nguyên để còn cứu).
     h.castSkill = null;
     if (h.state === 'cast' || h.state === 'attack' || h.state === 'hurt' || h.state === 'block') h.setState('idle', w.time);
@@ -924,10 +983,14 @@ export function promoteMirror(mirror: NetMirror, frame: NetFrame, seats: readonl
   }
   w.projectiles.length = 0;
   w.heroShots.length = 0;
+  // Máy từng làm chủ rồi xuống khách còn giữ đòn hẹn giờ / vùng của lần trước (ảnh không mang theo) → lên chủ lại thì nổ bù: xoá (K-251231-969).
+  w.clearPending();
+  w.beasts.length = 0; // TECH-099 §3.2: ảnh thiếu sát thương, nhịp, sức kéo nên không dựng lại được; giữ là còn hình mà hết tác dụng (PD-746)
   // Dựng mới theo nhóm hiện tại (khách không có cỗ máy; máy từng làm chủ còn lane / thanh Giáp cũ) → Giáp, lớp TÍCH bắt đầu từ 0.
   (w as { engines: Engines | null }).engines = engines ? new Engines(engines) : null;
   w.reseedRng(rngSeed);
   w.restoreSpawnerCounts();
+  w.restoreBuffSeq();
   w.netRefresh();
   return w;
 }

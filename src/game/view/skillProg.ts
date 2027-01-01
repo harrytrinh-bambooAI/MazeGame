@@ -3,7 +3,7 @@
 import type { SkillFxConfig } from '@/content/skillFxSchemas';
 
 /** `kit_<nghề>_<hệ>_<mốc>` (+ vũ khí biến thể, + `_hit`); `_counter` / `_wrap` / `_bind` không khớp (không phải chiêu chính). */
-export const KIT_FX_RE = /^kit_(?:guardian|mage|ranger|assassin|alchemist)_(kim|tho|lua|bang|set|gio|thucvat|am|doc|yduoc)_(10|20|30|40|50)(?:_(?:hammer|scepter|gun|crossbow|beam_cannon|shuriken|claw|cauldron|bubbler)(?:_v1)?)?(_hit)?$/;
+export const KIT_FX_RE = /^kit_(?:guardian|mage|ranger|assassin|alchemist|beastmaster)_(kim|tho|lua|bang|set|gio|thucvat|am|doc|yduoc|sinhvat)_(10|20|30|40|50)(?:_(?:hammer|scepter|gun|crossbow|beam_cannon|shuriken|claw|cauldron|bubbler|beaststaff|vinewhip)(?:_v1)?)?(_hit)?$/;
 
 /** Sát Thủ (K-251231-847): Phi Tiêu / Móng Vuốt chưa có hình riêng → dùng hình gốc cùng chiêu. null = không phải biến thể Sát Thủ. */
 export const assassinBaseClip = (id: string): string | null => /^(kit_assassin_(?:am|gio)_\d0)_(?:shuriken|claw)$/.exec(id)?.[1] ?? null;
@@ -15,6 +15,15 @@ export function dashDir(from: { x: number; y: number }, to: { x: number; y: numb
   const l = Math.hypot(x, y);
   return l < 8 ? facing : { x: x / l, y: y / l };
 }
+
+/** Chiêu của Người Gọi Thú, cả chiêu phụ Trấn Phái (`tal_…`, Dây Siết): trói thì quấn dây thay sao choáng. */
+export const isBeastCast = (id: string): boolean => /^(kit|tal)_beastmaster_/.test(id);
+
+/** Hình trúng đòn theo vũ khí đang cầm (vũ khí không có đạn); null = không vẽ thêm. */
+export const weaponHitClip = (weapon: string): string | null => (weapon === 'sword' || weapon === 'hammer' || weapon === 'vinewhip' ? `${weapon}_hit` : weapon === 'cauldron' ? 'alc_bubble_pop' : null);
+
+/** Gọi Thú, giảm chuyển động: khung đứng yên. Vùng = khung 0; đòn một lần = khung 1; Roi Hoa = khung 3 (hoa nở đủ, khung 1 bị thân bé che gần hết). */
+export const stillFrame = (clip: string, hold: boolean): number => (hold ? 0 : clip === 'vinewhip_bloom' ? 3 : 1);
 
 export function kitFxOf(id: string): { element: string; level: number } | null {
   const m = KIT_FX_RE.exec(id);

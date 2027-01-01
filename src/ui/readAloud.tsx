@@ -67,7 +67,7 @@ export function SpeakButton({ text, testid = 'speak' }: { text: string; testid?:
 }
 
 /** Công tắc "🔊 Đọc to" (Tạm dừng, coach). Bật = có tiếng mẫu ngay trong lần chạm (iOS cần thao tác người dùng).
- *  `compact`: chỉ biểu tượng (trong khung coach); không có giọng thì chạm để xem cách cài. */
+ *  `compact`: chỉ biểu tượng (trong khung coach). Không có giọng thì chạm để xem cách cài, chạm lại để ẩn (PD-840). */
 export function ReadAloudToggle({ app, compact = false, ic = 24 }: { app: App; compact?: boolean; ic?: number }) {
   const on = useStore(app.store, (s) => s.settings.readAloud);
   const sp = useSpeech();
@@ -84,7 +84,7 @@ export function ReadAloudToggle({ app, compact = false, ic = 24 }: { app: App; c
         aria-disabled={!ready}
         aria-label="Đọc to"
         onClick={() => {
-          if (!ready) return compact ? setNote((v) => !v) : undefined;
+          if (!ready) return setNote((v) => !v);
           app.updateSettings({ readAloud: !on });
           if (!on) speech.speak('Đọc to đã bật');
           else speech.stop();
@@ -95,7 +95,7 @@ export function ReadAloudToggle({ app, compact = false, ic = 24 }: { app: App; c
         </span>
         {!compact && <span class="speak-label">Đọc to</span>}
       </button>
-      {!ready && (!compact || note) && <SpeechNote />}
+      {!ready && note && <SpeechNote />}
     </span>
   );
 }

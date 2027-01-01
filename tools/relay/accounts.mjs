@@ -2,10 +2,19 @@
 // Chỉ lưu {id, name, save, updatedAt, tokens (băm sha256)}; KHÔNG lưu IP. Lõi không biết kho: nhận `store` bất đồng bộ (accounts-store.mjs: tệp / bộ nhớ / Upstash Redis), mọi bộ đếm giới hạn đi qua store (ACC-06).
 // ACC-04: token thiết bị (PUT bắt buộc), kẹp updatedAt, khoá sai theo /64 + toàn cục, trần toàn cục (tài khoản, dung lượng, đăng ký/giờ).
 import { randomInt, randomBytes, createHash, timingSafeEqual } from 'node:crypto';
+import { gunzipSync } from 'node:zlib';
 import { fileStore, memoryStore, bytesOf } from './accounts-store.mjs';
 
 const ID_RE = /^[A-Z]\d{4}$/;
 export const MAX_SAVE_BYTES = 512 * 1024;
+/** Trần thân SAU giải nén (PD-849). Thân nén và thân thường trên đường truyền vẫn theo MAX_SAVE_BYTES. */
+export const MAX_INFLATED_BYTES = 4 * 1024 * 1024;
+/** Trần gói ĐĂNG KÝ (chưa đăng nhập), tính sau giải nén. 512 KB để máy 0.9.6 đã chơi lâu mà chưa có ID vẫn được cấp (K-251231-989). */
+export const MAX_REGISTER_BYTES = 512 * 1024;
+/** Phần thêm của bản ghi trong kho (id, tên, giờ, băm token) ngoài bản lưu. */
+const RECORD_OVERHEAD = 1024;
+/** Bản lưu thật lồng chưa tới 10 tầng; lồng quá sâu làm máy chủ chạy rất lâu. */
+const MAX_DEPTH = 64;
 /** Một phiên mỗi ID: đăng nhập (GET ?login=1) thay token cũ bằng token mới; token cũ bị đá (409 session_replaced). */
 const MAX_TOKENS = 1;
 /** Khoá IP trong kho là BĂM (sha256, cắt 24 hex) của ipKey, không bao giờ lưu IP thô; khoá có TTL nên tự hết. */
@@ -16,6 +25,16 @@ const sameHex = (a, b) => a.length === b.length && timingSafeEqual(Buffer.from(a
 
 /** Số định dạng của bản lưu (`saveVersion` do máy gửi); vắng hoặc lạ → 0, coi như cũ nhất. */
 const saveVersionOf = (s) => (Number.isSafeInteger(s?.saveVersion) && s.saveVersion > 0 ? s.saveVersion : 0);
+
+/** Đếm tầng ngoặc ngoài chuỗi, dừng ngay khi quá MAX_DEPTH: chặn trước khi JSON.parse dựng cả cây. */
+function tooDeep(text) {
+  for (let i = 0, depth = 0, str = false; i < text.length; i++) {
+    const c = text[i];
+    if (str) { if (c === '\\') i++; else if (c === '"') str = false; } else if (c === '"') str = true;
+    else if (c === '{' || c === '[') { if (++depth > MAX_DEPTH) return true; } else if (c === '}' || c === ']') depth--;
+  }
+  return false;
+}
 
 /** Khoá theo IP: IPv4 giữ nguyên; IPv6 gộp /64 (4 nhóm đầu); ::ffff:a.b.c.d coi như IPv4. */
 export function ipKey(ip) {
@@ -40,7 +59,7 @@ export function idLetter(name) {
 /**
  * @param {{store?:import('./accounts-store.mjs').AccountStore, dir?:string, now?:()=>number, maxBytes?:number, allowedOrigins?:string[], clientIp:(req:any)=>string, originAllowed:(o:any, req?:any)=>boolean,
  *   guessFails?:number, guessWindowMs?:number, guessLockMs?:number, registerPerMin?:number,
- *   globalFailsPerMin?:number, maxAccounts?:number, maxTotalBytes?:number, registerPerHour?:number, futureSlackMs?:number}} o
+ *   globalFailsPerMin?:number, maxAccounts?:number, maxTotalBytes?:number, registerPerHour?:number, futureSlackMs?:number, drainMs?:number}} o
  * `store` > `dir` (kho tệp) > bộ nhớ. Trả về { handle(req,res,path) → Promise<boolean> (true = đã xử lý) }.
  */
 export function createAccountApi(o) {
@@ -58,6 +77,7 @@ export function createAccountApi(o) {
   const maxTotalBytes = o.maxTotalBytes ?? 200 * 1024 * 1024;
   const regPerHour = o.registerPerHour ?? 200;
   const futureSlack = o.futureSlackMs ?? 5 * 60_000;
+  const drainMs = o.drainMs ?? 10_000;
 
   const send = (req, res, status, body) => {
     const origin = req.headers.origin;
@@ -71,33 +91,57 @@ export function createAccountApi(o) {
   const err = (req, res, status, code) => send(req, res, status, { error: code });
   const tooLarge = () => Object.assign(new Error('too_large'), { code: 'too_large' });
 
-  const readBody = (req, res) => {
+  /** Thân gzip nhận ra bằng 2 byte đầu (JSON không thể bắt đầu thế): không cần Content-Encoding, khỏi đổi CORS. */
+  const decode = (buf, inflated) => {
+    if (buf[0] !== 0x1f || buf[1] !== 0x8b) return buf.toString('utf8');
+    // maxOutputLength: zlib dừng ngay khi vượt trần (gói nhỏ bung rất to không chiếm bộ nhớ).
+    try { return gunzipSync(buf, { maxOutputLength: inflated }).toString('utf8'); } catch (e) {
+      throw e.code === 'ERR_BUFFER_TOO_LARGE' ? tooLarge() : Object.assign(new Error('bad'), { code: 'bad' });
+    }
+  };
+
+  /** `cap`: trần riêng của đường này, áp cho cả thân trên đường truyền lẫn thân sau giải nén. */
+  const readBody = async (req, res, cap = MAX_INFLATED_BYTES) => {
+    const raw = await readRaw(req, res, Math.min(maxBytes, cap));
+    const text = Buffer.isBuffer(raw) ? decode(raw, cap) : raw;
+    if (tooDeep(text)) throw Object.assign(new Error('bad'), { code: 'bad' });
+    return text;
+  };
+
+  const readRaw = (req, res, limit) => {
     // Vercel đã đọc sẵn thân (req.body: object đã parse / chuỗi / Buffer); truy cập có thể ném khi JSON hỏng.
     if (req.body !== undefined || req.readableEnded) {
       let b;
       try { b = req.body; } catch { return Promise.reject(Object.assign(new Error('bad'), { code: 'bad' })); }
-      const text = b === undefined || b === null ? '' : typeof b === 'string' ? b : Buffer.isBuffer(b) ? b.toString('utf8') : JSON.stringify(b);
-      return Buffer.byteLength(text) > maxBytes ? Promise.reject(tooLarge()) : Promise.resolve(text);
+      const text = b === undefined || b === null ? '' : typeof b === 'string' || Buffer.isBuffer(b) ? b : JSON.stringify(b);
+      return Buffer.byteLength(text) > limit ? Promise.reject(tooLarge()) : Promise.resolve(text);
     }
     return new Promise((ok, fail) => {
       const chunks = [];
       let n = 0;
-      let failed = false;
+      // Quá trần: đọc bỏ phần còn lại rồi mới trả 413. Trả và ngắt khi máy còn đang gửi thì máy thấy đứt kết nối, không thấy 413 (K-251231-989).
+      // Xả cũng có trần byte và trần giờ: quá thì trả 413 rồi ngắt.
+      let timer;
+      const cut = () => {
+        clearTimeout(timer);
+        res.once('finish', () => req.destroy?.());
+        fail(tooLarge());
+        n = Infinity;
+      };
       req.on('data', (c) => {
+        if (n === Infinity) return;
         n += c.length;
-        if (n > maxBytes) {
-          if (failed) return;
-          failed = true;
-          // Trả 413 trước, rồi mới ngắt kết nối (destroy ngay sẽ làm client thấy ECONNRESET thay vì 413).
-          res.once('finish', () => req.destroy?.());
-          chunks.length = 0;
-          fail(tooLarge());
-          return;
-        }
-        if (!failed) chunks.push(c);
+        if (n <= limit) return void chunks.push(c);
+        chunks.length = 0;
+        timer ??= setTimeout(cut, drainMs);
+        if (n > limit + MAX_INFLATED_BYTES) cut();
       });
-      req.on('end', () => !failed && ok(Buffer.concat(chunks).toString('utf8')));
-      req.on('error', fail);
+      req.on('end', () => {
+        clearTimeout(timer);
+        if (n <= limit) ok(Buffer.concat(chunks));
+        else fail(tooLarge());
+      });
+      req.on('error', (e) => (clearTimeout(timer), fail(e)));
     });
   };
 
@@ -117,23 +161,23 @@ export function createAccountApi(o) {
   const cleanName = (n) => (typeof n === 'string' ? n.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 24) : '');
   const validTs = (t) => typeof t === 'number' && Number.isFinite(t) && t >= 0;
 
-  /** Cấp tài khoản với ID mới: createAccount là NX nguyên tử, nên hai instance không bao giờ cấp trùng. */
-  async function createWithNewId(name, make) {
+  /** Cấp tài khoản với ID mới: createAccount là NX nguyên tử, nên hai instance không bao giờ cấp trùng. → bản ghi | 'full' | null (hết số). */
+  async function createWithNewId(name, make, room) {
     const L = idLetter(name);
-    for (let i = 0; i < 200; i++) {
-      const id = `${L}${String(randomInt(0, 10000)).padStart(4, '0')}`;
-      const rec = make(id);
-      if (await store.createAccount(id, rec)) return rec;
-    }
-    // quét tuần tự từ số ngẫu nhiên khi gần đầy
     const start = randomInt(0, 10000);
-    for (let k = 0; k < 10000; k++) {
-      const id = `${L}${String((start + k) % 10000).padStart(4, '0')}`;
+    // 200 số ngẫu nhiên, rồi quét tuần tự từ số ngẫu nhiên khi gần đầy
+    for (let k = 0; k < 10200; k++) {
+      const n = k < 200 ? randomInt(0, 10000) : (start + k - 200) % 10000;
+      const id = `${L}${String(n).padStart(4, '0')}`;
       const rec = make(id);
-      if (await store.createAccount(id, rec)) return rec;
+      const made = await store.createAccount(id, rec, room);
+      if (made === 'full') return 'full';
+      if (made) return rec;
     }
     return null;
   }
+  /** Bản trên 512 KB chỉ được dùng nửa kho: đăng ký ẩn danh rồi gửi gói lớn không làm đầy được kho (K-251231-989). */
+  const roomFor = (size) => (size > MAX_SAVE_BYTES ? maxTotalBytes / 2 : maxTotalBytes);
 
   async function handle(req, res, path) {
     if (path !== '/api/accounts' && !path.startsWith('/api/accounts/')) return false;
@@ -164,7 +208,7 @@ export function createAccountApi(o) {
         const st = await store.stats();
         if (hourRegs >= regPerHour || st.count >= maxAccounts || st.bytes >= maxTotalBytes) return err(req, res, 503, 'full'), true;
         let body;
-        try { body = JSON.parse(await readBody(req, res)); } catch (e) {
+        try { body = JSON.parse(await readBody(req, res, MAX_REGISTER_BYTES)); } catch (e) {
           return err(req, res, e?.code === 'too_large' ? 413 : 400, e?.code === 'too_large' ? 'too_large' : 'bad_request'), true;
         }
         const name = cleanName(body?.name);
@@ -174,9 +218,24 @@ export function createAccountApi(o) {
         const token = randomBytes(16).toString('hex');
         const tNow = now();
         const updatedAt = Math.min(body.updatedAt ?? (body.save ? tNow : 0), tNow + futureSlack);
-        const rec = await createWithNewId(name, (id) => ({ id, name, save: body.save ?? null, updatedAt, tokens: [sha(token)] }));
+        const make = (id) => ({ id, name, save: body.save ?? null, updatedAt, tokens: [sha(token)] });
+        // Trần tính theo cỡ bản ghi SAU khi ghi lại: số như 1e20 gửi 5 byte, ghi thành 22 byte (K-251231-989).
+        const size = bytesOf(make('A0000'));
+        if (size > MAX_REGISTER_BYTES + RECORD_OVERHEAD) return err(req, res, 413, 'too_large'), true;
+        // Giữ suất đăng ký TRƯỚC khi tạo (incr nguyên tử), tạo không thành thì trả lại (K-260101-03).
+        const giveBack = () => store.decr('rh', 3_600_000).catch(() => {});
+        if ((await store.incr('rh', 3_600_000)) > regPerHour) {
+          await giveBack();
+          return err(req, res, 503, 'full'), true;
+        }
+        let rec;
+        try {
+          rec = await createWithNewId(name, make, roomFor(size));
+        } finally {
+          if (!rec || rec === 'full') await giveBack();
+        }
+        if (rec === 'full') return err(req, res, 503, 'full'), true;
         if (!rec) return err(req, res, 409, 'letter_full'), true;
-        await store.incr('rh', 3_600_000);
         send(req, res, 201, { id: rec.id, name, updatedAt, token, serverNow: tNow });
         return true;
       }
@@ -186,18 +245,25 @@ export function createAccountApi(o) {
       if (req.method !== 'GET' && req.method !== 'PUT') return err(req, res, 405, 'method_not_allowed'), true;
       const blk = await blocked(ip);
       if (blk.lock) return err(req, res, 429, 'try_later'), true;
-      const cur = ID_RE.test(id) ? await store.getAccount(id) : null;
       const m = /^Bearer ([0-9a-f]{32})$/.exec(String(req.headers.authorization ?? ''));
       const h = m ? sha(m[1]) : '';
+      const query = (() => { try { return new URL(req.url ?? '/', 'http://x').searchParams; } catch { return new URLSearchParams(); } })();
+      const tokenOk = async () => !!h && (await store.getTokens(id)).some((x) => typeof x === 'string' && sameHex(x, h));
+      // `?rev=1` (K-251231-972): máy có phiên đúng chỉ hỏi số phiên bản (updatedAt), không đọc và không gửi bản lưu. Không đúng phiên → đường GET thường.
+      if (req.method === 'GET' && query.get('rev') === '1' && ID_RE.test(id) && (await tokenOk())) {
+        const updatedAt = store.getRev ? await store.getRev(id) : (await store.getAccount(id))?.updatedAt;
+        if (typeof updatedAt === 'number') return send(req, res, 200, { id, updatedAt, serverNow: now() }), true;
+      }
+      const cur = ID_RE.test(id) ? await store.getAccount(id) : null;
       // Token đúng = đã xác thực: bộ đếm sai TOÀN CỤC chỉ chặn/làm chậm yêu cầu chưa xác thực (đoán ID), không chặn PUT/GET có token đúng.
-      const authed = !!(cur && h && (await store.getTokens(id)).some((x) => typeof x === 'string' && sameHex(x, h)));
+      const authed = !!cur && (await tokenOk());
       if (blk.global && !authed) return err(req, res, 429, 'try_later'), true;
       if (!cur) {
         await noteFail(ip);
         return err(req, res, 404, 'not_found'), true;
       }
       const hasBearer = !!m; // có gửi token nhưng không khớp token hiện tại = phiên đã bị đăng nhập nơi khác thay
-      const loginFlag = (() => { try { return new URL(req.url ?? '/', 'http://x').searchParams.get('login') === '1'; } catch { return false; } })();
+      const loginFlag = query.get('login') === '1';
       if (req.method === 'GET') {
         if (authed) {
           // GET có Bearer còn hợp lệ: không cấp token mới, trả lại đúng token đang dùng.
@@ -236,10 +302,12 @@ export function createAccountApi(o) {
           return true;
         }
         const rec = { ...fresh, save: body.save, updatedAt: ts };
-        const prev = bytesOf(fresh);
-        const delta = bytesOf(rec) - prev;
-        if (delta > 0 && (await store.stats()).bytes + delta > maxTotalBytes) return err(req, res, 503, 'full'), true;
-        if ((await store.putAccount(id, rec, prev, fresh)) !== false) {
+        const size = bytesOf(rec);
+        if (size > MAX_INFLATED_BYTES + RECORD_OVERHEAD) return err(req, res, 413, 'too_large'), true;
+        // Trần kiểm ngay trong lệnh ghi của kho, không đọc tổng trước (K-260101-03).
+        const put = await store.putAccount(id, rec, bytesOf(fresh), fresh, roomFor(size));
+        if (put === 'full') return err(req, res, 503, 'full'), true;
+        if (put !== false) {
           send(req, res, 200, { saved: true, updatedAt: ts, serverNow: tNow });
           return true;
         }

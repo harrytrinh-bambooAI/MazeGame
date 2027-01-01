@@ -45,7 +45,7 @@ export const CODE_LEN_INTERNET = 6;
 export const LAN_PATH = '/lan';
 
 /** Lời nhắn nhanh (nhãn dán) — gửi bằng chỉ số. */
-export const EMOTES = ['👋', '👍', '❤️', '😄', '😮', '🆘', '🎉', '⏳'] as const;
+export const EMOTES = ['👋', '👍', '💪', '😄', '😮', '🆘', '🎉', '⏳'] as const;
 
 export const Code = z.string().regex(/^(?:[0-9]{4}|[0-9]{6})$/);
 /** Chỗ trong PHÒNG: 0..5 (v7). Phòng thường chỉ dùng 0..2; relay không bao giờ gửi ghế ≥ 3 cho máy chưa có `p6`. */
@@ -63,7 +63,7 @@ export type HeroProfile = z.infer<typeof HeroProfile>;
 /** Phần của một chỗ mà MỌI máy cần để dựng cùng một ván (World phản chiếu): chỉ số + kiểu đánh + pet. Không có tên, không có đồ. */
 export const SeatBase = z.object({
   stats: z.record(z.string().max(16), z.number().finite()).refine((r) => Object.keys(r).length <= 24),
-  weapon: z.enum(['sword', 'hammer', 'bow', 'gun', 'wand', 'scepter', 'crossbow', 'beam_cannon', 'dagger', 'shuriken', 'claw', 'flask', 'cauldron', 'bubbler']),
+  weapon: z.enum(['sword', 'hammer', 'bow', 'gun', 'wand', 'scepter', 'crossbow', 'beam_cannon', 'dagger', 'shuriken', 'claw', 'flask', 'cauldron', 'bubbler', 'whistle', 'beaststaff', 'vinewhip']),
   shield: z.boolean(),
   pet: z.string().max(24).nullable(),
 });
@@ -102,6 +102,10 @@ const KitWire = z.object({
   /** Dược Sĩ · Ống Dài: đòn thường thêm bong bóng + tầm. */
   shotAdd: z.number().int().min(0).max(3).optional(),
   shotRange: z.number().finite().min(0).max(1).optional(),
+  /** Gọi Thú: Chỉ Rộng, Roi Trói, Roi Hoa (GT-7). */
+  shotRadius: z.number().finite().min(0).max(128).optional(),
+  rootAdd: z.number().finite().min(0).max(500).optional(),
+  bloomPct: z.number().finite().min(0).max(0.05).optional(),
   atkSpeed: z.number().finite().min(0.5).max(3).optional(),
   projSpeedMul: z.number().finite().min(0.5).max(3).optional(),
   dmgMul: z.number().finite().min(0.5).max(3).optional(),
@@ -213,6 +217,8 @@ export const AppMsg = z.discriminatedUnion('k', [
     full: z.boolean().optional(),
     d: z.record(z.string(), z.unknown()),
     ev: z.array(z.record(z.string(), z.unknown())).max(200).optional(),
+    /** K-260101-16: Thẻ Đội của chủ phòng (mỗi ghế 5 số), chỉ gửi khi ván đã có bé vào giữa. Máy cũ bỏ qua. */
+    tl: z.array(z.array(z.number().int().min(0)).max(5)).max(ROOM_MAX_P6).optional(),
   }),
   /** v5: host → nhóm đang chơi: có chỗ mới giữa ván. `i` = chỗ trong ván (≥ 1), `ls` = chỗ trong phòng, `base` = chỉ số của bạn mới. Máy v4 bỏ qua. */
   z.object({ k: z.literal('seat'), i: z.number().int().min(1).max(ROOM_MAX_P6 - 1), ls: Seat, base: SeatBase }),

@@ -86,5 +86,13 @@
       {"pieces": 4, "text": "Đòn đau hơn", "effects": [{"stat": "atk", "kind": "pct", "value": 0.06}]},
       {"pieces": 6, "text": "Giảm tiêu hao chiêu, chiêu Độc dược mạnh hơn", "effects": [{"stat": "skillCost", "kind": "pct", "value": -0.05}, {"stat": "elementDamage", "kind": "pct", "value": 0.08}]}
     ]
+  },
+  {
+    "id": "beast_friend", "name": "Bạn Thú Giáp", "classAffinity": "beastmaster", "element": "sinhvat", "slots": ["helmet", "armor", "belt", "pants", "gloves", "boots", "necklace", "ring", "ring2", "cloak", "weapon"],
+    "bonuses": [
+      {"pieces": 2, "text": "Chân nhanh như sóc", "effects": [{"stat": "speed", "kind": "pct", "value": 0.04}]},
+      {"pieces": 4, "text": "Đòn đau hơn", "effects": [{"stat": "atk", "kind": "pct", "value": 0.06}]},
+      {"pieces": 6, "text": "Chiêu thú mạnh hơn", "effects": [{"stat": "elementDamage", "kind": "pct", "value": 0.08}]}
+    ]
   }
 ]

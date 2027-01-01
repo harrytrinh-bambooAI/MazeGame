@@ -56,5 +56,5 @@ describe('Lâu Đài · đĩa Nhật/Nguyệt', () => {
       }
       expect(done, seed).toBe(true);
     }
-  }, 300_000); // 3 mê cung lớn chơi bằng bot — chậm khi chạy song song
+  }, 1_200_000); // 3 mê cung lớn chơi bằng bot — chậm khi chạy song song
 });

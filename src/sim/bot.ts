@@ -199,7 +199,7 @@ export class Bot {
         const l = Math.hypot(to.x - h.pos.x, to.y - h.pos.y) || 1;
         return { mx: ((to.x - h.pos.x) / l) * 0.05, my: ((to.y - h.pos.y) / l) * 0.05, attack: false, interact: false, skill: potion };
       }
-      const skill = this.readySkill((s) => s.element === 'doc') ?? (h.skills.K && h.mana >= h.skillCost(h.skills.K) && w.time >= (h.cooldownUntil.K ?? 0) ? ('K' as const) : null);
+      const skill = this.readyBeast() ?? this.readySkill((s) => s.element === 'doc') ?? (h.skills.K && h.mana >= h.skillCost(h.skills.K) && w.time >= (h.cooldownUntil.K ?? 0) ? ('K' as const) : null);
       if (h.ranged) {
         // Giữ khoảng 2–4 ô, bắn khi nhìn thấy. Quái giáp trước đang chặn: lại gần dụ nó húc, chờ giáp mở rồi bắn.
         const shielded = this.frontBlocked(target.enemy);
@@ -343,6 +343,12 @@ export class Bot {
     }
     const rev = this.reviveStep();
     if (rev) return rev;
+    // Người Gọi Thú: trùm trong tầm và đường trống → quay mặt về trùm mà gọi thú (nghề khác không có chiêu này nên đi tiếp như cũ).
+    const beast = this.readyBeast();
+    if (beast && !b.invulnerable && h.state !== 'attack' && h.state !== 'cast') {
+      const bd = Math.hypot(b.pos.x - h.pos.x, b.pos.y - h.pos.y) || 1;
+      if (bd < 5 * TILE && w.grid.clearPath(h.pos, b.pos, 9)) return { ...move(((b.pos.x - h.pos.x) / bd) * 0.05, ((b.pos.y - h.pos.y) / bd) * 0.05), skill: beast };
+    }
     const hint = b.hint(w, h);
     if (hint) {
       const d = Math.hypot(hint.goal.x - h.pos.x, hint.goal.y - h.pos.y);
@@ -404,6 +410,11 @@ export class Bot {
       if (sk && ok(sk) && h.mana >= h.skillCost(sk) && this.w.time >= (h.cooldownUntil[k] ?? 0)) return k;
     }
     return null;
+  }
+
+  /** Chiêu gọi thú (thú ở lại `beast_call`, thú chớp `beast_rush`) đã sẵn sàng; chỉ Người Gọi Thú có hai kiểu này. */
+  private readyBeast() {
+    return this.readySkill((s) => s.behavior === 'beast_call' || s.behavior === 'beast_rush');
   }
 
   /** Kỹ năng L/␣ dạng vùng/choáng đã sẵn sàng (đủ mana, hết hồi chiêu) — không phụ thuộc đạn nên không bị mai gương dội. */

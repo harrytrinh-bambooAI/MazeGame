@@ -1,7 +1,7 @@
 // Máy trạng thái phòng chờ phía client: thuần dữ liệu, không I/O. Mỗi bạn tự phát hello/ready/pick cho cả phòng;
 // mọi máy dựng cùng danh sách từ cùng chuỗi tin. Chế độ đội trưởng (PARTY-MAP-01): khách tự theo `pick` của chủ phòng, không cần ✅;
 // đội trưởng bấm 🚀 → host phát `count` 3-2-1 cho các bạn đang nối cùng bản đồ rồi `start`; bạn ngoài nhóm (hoặc vào muộn) ở dạng chờ ⏳.
-import { MAX_MEMBERS, VILLAGE_REGION, parseAppMsg, type HeroProfile, type RoomCard, type SeatSummary, type ServerMsg, type StartInfo } from './protocol';
+import { MAX_MEMBERS, VILLAGE_REGION, parseAppMsg, type HeroProfile, type RoomCard, type SeatSummary, type ServerMsg, type StartInfo, ROOM_MAX_P6 } from './protocol';
 
 export type RoomPhase = 'idle' | 'connecting' | 'browsing' | 'lobby' | 'started' | 'closed';
 export type CloseReason = 'host' | 'other' | 'error' | 'left' | 'server' | 'kicked';
@@ -11,6 +11,15 @@ export type RoomError = 'full' | 'nocode' | 'started' | 'busy' | 'bad' | 'rate' 
 export const COUNT_MS = 3000;
 
 /** Số bé tối đa của MỘT ván ở vùng `r`: làng chung trong phòng 6 bé (`max` > 3) = `max`; mọi vùng khác = `MAX_MEMBERS` (PD-538). */
+/**
+ * K-875 S4 / S7: thay ghế của bé đã rời (`gone`) bằng số không ai ngồi, ưu tiên số relay không bao giờ cấp (≥ `max`).
+ * Không dùng -1 (khuôn `Seat` từ chối cả tin). Hết số trống thì giữ số cũ.
+ */
+export function vacate(party: readonly number[], gone: (seat: number) => boolean, members: readonly { seat: number }[], max: number): number[] {
+  const used = new Set([...party, ...members.map((m) => m.seat)]);
+  const free = Array.from({ length: ROOM_MAX_P6 }, (_, i) => (i + max) % ROOM_MAX_P6).filter((i) => !used.has(i));
+  return party.map((s) => (gone(s) ? (free.shift() ?? s) : s));
+}
 export const partyCap = (r: string | null | undefined, max: number): number => (r === VILLAGE_REGION && max > MAX_MEMBERS ? max : MAX_MEMBERS);
 
 export interface Member {
@@ -41,6 +50,8 @@ export interface RoomView {
   party: number[];
   /** Thông tin ván do host gửi kèm lệnh Bắt đầu (màn, hạt giống, các chỗ) — null cho tới khi bắt đầu. */
   startInfo: StartInfo | null;
+  /** K-251231-990: máy này được thêm GIỮA ván (tin `seat` mang đúng ghế mình) → số ghế lúc dựng màn; vắng = vào từ đầu. */
+  lateAt?: number;
   locked: boolean;
   closeReason: CloseReason | null;
   error: RoomError | null;
@@ -93,7 +104,7 @@ export function reduceRoom(v: RoomView, ev: RoomEvent): RoomView {
       return { ...initialRoom(), phase: 'browsing', rooms: v.rooms };
     case 'lobbyAgain':
       // Ván xong: cả phòng về sảnh, giữ chỗ + bản đồ đã chọn (vào ván kế); sẵn sàng đặt lại.
-      return v.phase === 'started' || v.phase === 'lobby' ? { ...v, phase: 'lobby', locked: false, waiting: false, party: [], startInfo: null, count: null, playRegion: null, members: v.members.map((m) => ({ ...m, ready: false })) } : v;
+      return v.phase === 'started' || v.phase === 'lobby' ? { ...v, phase: 'lobby', locked: false, waiting: false, lateAt: undefined, party: [], startInfo: null, count: null, playRegion: null, members: v.members.map((m) => ({ ...m, ready: false })) } : v;
     case 'leave':
       return { ...initialRoom(), phase: 'idle', closeReason: v.phase === 'idle' ? null : 'left' };
     case 'fail':
@@ -138,7 +149,7 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
       const waiting = msg.locked && !!msg.party && !msg.party.includes(msg.seat);
       const picks = Object.fromEntries(Object.entries(v.picks).filter(([k]) => members.some((m) => m.seat === Number(k))));
       const queue = [...v.queue.filter((s) => s !== msg.host && members.some((m) => m.seat === s)), ...members.map((m) => m.seat).filter((s) => s !== msg.host && !v.queue.includes(s))];
-      return { ...v, queue, phase: msg.locked && !waiting ? 'started' : 'lobby', code: msg.code, me: msg.seat, host: msg.host, members, max: msg.max, locked: msg.locked, waiting, party: waiting && msg.party ? msg.party : v.party, picks, count: null, error: null, errorSecs: null, closeReason: null };
+      return { ...v, queue, phase: msg.locked && !waiting ? 'started' : 'lobby', code: msg.code, me: msg.seat, host: msg.host, members, max: msg.max, locked: msg.locked, waiting, lateAt: undefined, party: waiting && msg.party ? msg.party : v.party, picks, count: null, error: null, errorSecs: null, closeReason: null };
     }
     case 'join':
       if (v.members.some((m) => m.seat === msg.seat) || v.members.length >= v.max) return v;
@@ -202,11 +213,13 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
           return v.phase === 'lobby' ? { ...v, waiting: true, locked: true, party: d.party, count: null, playRegion: d.r ?? v.playRegion } : v;
         case 'seat':
           // v5: host thêm chỗ giữa ván — nhóm và danh sách chỗ dài thêm (idempotent: đã có thì bỏ qua).
-          if (msg.from !== v.host || v.phase !== 'started' || v.party.includes(d.ls) || v.party.length !== d.i) return v;
-          return { ...v, party: [...v.party, d.ls], startInfo: v.startInfo ? { ...v.startInfo, seats: [...v.startInfo.seats, d.base] } : v.startInfo };
+          if (msg.from === v.host && d.ls === v.me && v.phase !== 'started') return { ...v, lateAt: d.i };
+          if (msg.from !== v.host || v.phase !== 'started' || v.party.length !== d.i) return v;
+          // Số `d.ls` còn trong nhóm = bé cũ đã rời, bé mới được cấp lại số đó.
+          return { ...v, party: [...vacate(v.party, (s) => s === d.ls, v.members, v.max), d.ls], startInfo: v.startInfo ? { ...v.startInfo, seats: [...v.startInfo.seats, d.base] } : v.startInfo };
         case 'end':
           // Ván kết thúc: bạn đang chờ về sảnh (sẵn sàng đặt lại).
-          return v.waiting ? { ...v, waiting: false, locked: false, party: [], count: null, playRegion: null, members: v.members.map((m) => ({ ...m, ready: false })) } : v;
+          return v.waiting ? { ...v, lateAt: undefined, waiting: false, locked: false, party: [], count: null, playRegion: null, members: v.members.map((m) => ({ ...m, ready: false })) } : v;
         case 'need':
           return v;
         case 'ping':

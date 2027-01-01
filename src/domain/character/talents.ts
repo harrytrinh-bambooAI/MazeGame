@@ -119,6 +119,10 @@ export function talentPendingRitual(content: Content, classId: ClassId, level: n
     const q = content.storyById.get(node.gate.story);
     if (q && level >= node.gate.level && !storyDone(content, { level, flags }, q)) return q.title;
   }
+  for (const id of tree.trials ?? []) {
+    const q = content.storyById.get(id);
+    if (q && level >= q.minLevel && !storyDone(content, { level, flags }, q)) return q.title;
+  }
   return null;
 }
 
@@ -128,8 +132,8 @@ export function talentQuestsFor(content: Content, classId: ClassId, level: numbe
   const tree = talentTreeOf(content, classId);
   if (!tree) return [];
   const out: { quest: StoryQuest; status: StoryStatus }[] = [];
-  for (const { node } of nodesOf(tree)) {
-    const q = node.gate.story ? content.storyById.get(node.gate.story) : undefined;
+  for (const id of [...nodesOf(tree).map(({ node }) => node.gate.story), ...(tree.trials ?? [])]) {
+    const q = id ? content.storyById.get(id) : undefined;
     // Hai Lối cùng nghề dùng chung nhiệm vụ Thử Luyện của nghề (US-092-3): mỗi nhiệm vụ chỉ một lần.
     if (q && level >= q.minLevel && !out.some((x) => x.quest.id === q.id)) out.push({ quest: q, status: storyStatus(content, { level, flags }, q) });
   }

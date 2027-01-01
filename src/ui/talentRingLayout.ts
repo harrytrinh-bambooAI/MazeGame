@@ -114,6 +114,28 @@ export const RING_LAYOUT: Readonly<Partial<Record<ClassId, RingLayout>>> = {
     },
     joints: {},
   },
+  // Người Gọi Thú · "Bầy thú" (0.9.9, GT-7; trees.js)
+  beastmaster: {
+    nodes: {
+      'loi1.1': [-0.42, -0.28],
+      'loi1.2': [-0.66, -0.8],
+      'loi1.3': [-0.97, -0.4],
+      'loi2.1': [-0.22, -1],
+      'he1.f0': [0.26, -1],
+      'he1.f1': [0.62, -1],
+      'vk1.1': [0.5, -0.29],
+      'vk1.2': [0.95, -0.4],
+      'vk2.1': [0.5, 0.29],
+      'vk2.2': [0.95, 0.4],
+      'vk3.1': [0.22, 0.66],
+      'vk3.f0': [-0.12, 1],
+      'vk3.f1': [0.54, 1],
+      'ht1.1': [-0.42, 0.3],
+      'ht1.2': [-0.659, 0.801],
+      'ht1.3': [-0.971, 0.449],
+    },
+    joints: { he1: [0.38, -0.52] },
+  },
 };
 
 /** Ô T4 theo Lối (T4-LAYOUT-098 §1.2): vị trí ô + nút cùng Lối phải nhích. Chỉ dùng khi cây có ô T4 (`t4Live`). Không làm tròn: có Lối chỉ hở 0,1 px. */

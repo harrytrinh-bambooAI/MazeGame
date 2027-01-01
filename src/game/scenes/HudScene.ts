@@ -37,7 +37,7 @@ import { roleMarkOf } from '../view/roleMark';
 import { TouchControls, type Rect, type SlotView } from '../input/TouchControls';
 import { HUD_SHORTCUTS } from '../input/actions';
 import { COLORS, FONT, FONT_TITLE, LAYOUT_EVENT, RES, VIEW_H, ZOOM, layout } from '../config';
-import { CLASS_COLORS, CLASS_GLYPH, portraitFrame, SEAT_COLORS } from '../view/partyMarks';
+import { CLASS_COLORS, CLASS_GLYPH, portraitFrame, portraitMark, SEAT_COLORS } from '../view/partyMarks';
 import { hud6Grid } from '../view/hud6Grid';
 import { infoCard } from '@/app/infoCardApi';
 import { doorNeedsKey, KEY_ICON, pickupChip, teamBag, type PickupChip } from '../party/teamBag';
@@ -670,7 +670,7 @@ export class HudScene extends Phaser.Scene {
       const dim = wait ? 0.35 : gone ? 0.4 : 1;
       const pic = (t.pic[i] = this.seatPortrait(t.pic[i], src, c.w - 12 * u));
       pic?.setVisible(true).setPosition(c.x + c.w / 2, c.y + c.w / 2 - 3 * u).setAlpha(dim);
-      t.glyph[i]!.setText(prof?.cls === 'alchemist' ? '' : (CLASS_GLYPH[prof?.cls ?? ''] ?? '')).setPosition(c.x + c.w - 8 * u, c.y + 8 * u).setFontSize(12 * u).setAlpha(dim);
+      t.glyph[i]!.setText(portraitMark(prof?.cls) ? '' : (CLASS_GLYPH[prof?.cls ?? ''] ?? '')).setPosition(c.x + c.w - 8 * u, c.y + 8 * u).setFontSize(12 * u).setAlpha(dim);
       t.flag[i]!.setText(wait ? '⏳' : gone ? '📡' : down ? '💤' : '').setPosition(c.x + c.w / 2, c.y + c.h / 2 - 3 * u).setFontSize(22 * u);
       if (!o) continue;
       const frac = Math.max(0, Math.min(1, o.hp / (o.maxHp || 1)));
@@ -689,7 +689,7 @@ export class HudScene extends Phaser.Scene {
     const { x, y } = this.keyAt;
     const col = SEAT_COLORS[chip.seat % 3]!;
     const bg = this.add.circle(0, 0, 20, 0x14122b, 0.9).setStrokeStyle(3, col);
-    const face = chip.cls === 'alchemist' ? this.portraitSrc(chip.cls, this.maze.party?.info.profiles[chip.seat]?.g ?? 'm') : null; // S97-16: Dược Sĩ dùng chân dung, không emoji tạm (DQ-651-4)
+    const face = portraitMark(chip.cls) ? this.portraitSrc(chip.cls!, this.maze.party?.info.profiles[chip.seat]?.g ?? 'm') : null; // S97-16 / GT-8: Dược Sĩ, Người Gọi Thú dùng chân dung, không emoji tạm (DQ-651-4)
     const glyph = face ? this.add.image(-9, 0, face.key, face.frame).setDisplaySize(24, 24) : this.add.text(-9, 0, CLASS_GLYPH[chip.cls ?? ''] ?? '🙂', { fontSize: '18px' }).setOrigin(0.5).setResolution(RES * this.K);
     const ico = chip.icon === KEY_ICON ? this.keyIcon(11, 0, 20) : this.icon(11, 0, chip.icon, 20);
     const c = this.add.container(x, y + 44, [bg, glyph, ico]).setDepth(60);
@@ -759,7 +759,7 @@ export class HudScene extends Phaser.Scene {
         const r = w.helpTargetFor(me);
         if ('reason' in r) {
           ready = false;
-          glyph = r.reason === 'full_hp' ? '❤️' : '🔍';
+          glyph = r.reason === 'full_hp' ? '✅' : '🔍';
         }
       }
       this.touchUi?.setHelp(ready, glyph, cdLeft / Math.max(1, w.scale?.helpCooldownMs ?? 8000));
@@ -867,7 +867,7 @@ export class HudScene extends Phaser.Scene {
     if (this.app.inGroup) return this.app.toast('🔒', 'warn'); // chơi nhóm: không đổi kit giữa ván (K-545)
     this.app.bus.emit('pause', undefined);
     charPanel.open(() => {
-      this.app.bus.emit('resume', undefined);
+      if (this.app.store.get().screen === 'playing') this.app.bus.emit('resume', undefined);
       this.app.emitCharacter();
     }, form);
   }
@@ -1535,9 +1535,9 @@ export class HudScene extends Phaser.Scene {
       this.setSlotIcon(slot, iconId);
       const left = Math.max(0, (h.cooldownUntil[key] ?? 0) - now);
       slot.setAlpha(adv < 0 ? 0.5 : h.mana < h.skillCost(sk) ? 0.6 : 1);
-      if (left > 0) label.setData('want', null).setText(`${(left / 1000).toFixed(1)}s`);
+      if (left > 0) label.setData('want', null).setText(`${(left / 1000).toFixed(1).replace('.', ',')}s`);
       else this.fitLabel(label, sk.name.split(' ·')[0]!, ` · ${h.skillCost(sk)}`);
-      tv?.setSlot(key, { label: left > 0 ? `${(left / 1000).toFixed(1)}s` : sk.name.split(' ·')[0]!, icon: tv ? this.iconFrame(iconId) : null, cd: left > 0 ? left / Math.max(1, h.skillCooldown(sk)) : 0, dim: h.mana < h.skillCost(sk), locked: false, adv });
+      tv?.setSlot(key, { label: left > 0 ? `${(left / 1000).toFixed(1).replace('.', ',')}s` : sk.name.split(' ·')[0]!, icon: tv ? this.iconFrame(iconId) : null, cd: left > 0 ? left / Math.max(1, h.skillCooldown(sk)) : 0, dim: h.mana < h.skillCost(sk), locked: false, adv });
       if (left > 0 && !this.touchOn) g.fillStyle(0x000000, 0.55).slice(slot.x, slot.y, 30, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (left / Math.max(1, h.skillCooldown(sk)))).fillPath();
     }
   }

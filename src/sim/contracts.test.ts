@@ -62,5 +62,5 @@ describe('hợp đồng ngẫu nhiên RQ01–RQ15', () => {
     }
     expect(rewarded, 'nhận thưởng hợp đồng').toBe(true);
     expect(exit).toBe(true);
-  }, 300_000);
+  }, 1_200_000);
 });

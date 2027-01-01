@@ -37,7 +37,7 @@ describe.each(factories)('trade.* trên $name', ({ make }) => {
     await b.ok('trade.commit', { tradeId: id('1') }, req(id('1'), 'commit'));
     await b.run('trade.commit', { tradeId: id('1') }, req(id('1'), 'commit'));
     expect(a.view().character.gold).toBe(price);
-    expect(a.view().items.get(item.id)?.state).toBe('SOLD');
+    expect(a.view().items.get(item.id)).toBeUndefined(); // K-956: đổi xong xoá hẳn, không mua lại được
     expect(b.view().character.gold).toBe(1000 - price);
     expect(b.view().character.escrowGold).toBe(0);
     const owned = [...b.view().items.values()].filter((i) => i.state === 'OWNED');

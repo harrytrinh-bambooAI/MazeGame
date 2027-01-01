@@ -39,6 +39,10 @@ export interface KitCombat {
   /** Dược Sĩ · Ống Dài (vk3.1): đòn thường Ống Phun thêm `shotAdd` bong bóng, tầm × (1 + `shotRange`). Vắng = 0. */
   shotAdd?: number;
   shotRange?: number;
+  /** Gọi Thú (chỉ có khi đã mua nút): Chỉ Rộng (px vùng nổ đòn Trượng), Roi Trói (ms trói thêm), Roi Hoa (phần máu tối đa hồi khi roi trúng). */
+  shotRadius?: number;
+  rootAdd?: number;
+  bloomPct?: number;
   /** K-251231-587 (combat.classIdentity): tốc đánh / tốc đạn (nhân) / hệ số sát thương của nghề. Vắng = 1. Tên `projSpeedMul` để không trùng `projSpeed` (+δ) của Sát Thủ ở trên. */
   atkSpeed?: number;
   projSpeedMul?: number;
@@ -76,6 +80,10 @@ export function kitCombat(content: Content, classId: ClassId, level: number, tal
     ...(tal.projSpeed ? { projSpeed: tal.projSpeed } : {}),
     ...(tal.bounces ? { bounceAdd: tal.bounces } : {}),
     ...(tal.count ? { shotAdd: tal.count, shotRange: tal.range ?? 0 } : {}), // chỉ Ống Dài có `count`; `range` của nghề khác không chạm đòn thường
+    // Gọi Thú: `tal` đã lọc theo vũ khí đang cầm, nên mỗi khoá chỉ đến từ nhánh của vũ khí đó.
+    ...(classId === 'beastmaster'
+      ? { ...(tal.range ? { shotRange: tal.range } : {}), ...(tal.radius ? { shotRadius: tal.radius * AUX_TILE_PX } : {}), ...(tal.dur ? { rootAdd: tal.dur } : {}), ...(tal.heal ? { bloomPct: tal.heal } : {}) }
+      : {}),
     ...(content.combat.classIdentity?.[classId] ? (({ projSpeed, ...r }) => ({ ...r, projSpeedMul: projSpeed }))(content.combat.classIdentity[classId]!) : {}),
   };
 }
@@ -296,6 +304,7 @@ function weaponFx(skill: SkillDef, tal: Readonly<Record<string, number>>): Skill
  */
 function lineFx(skill: SkillDef, tal: Readonly<Record<string, number>>): SkillDef {
   if (skill.classId === 'alchemist') return poisonLineFx(skill, tal);
+  if (skill.classId === 'beastmaster') return beastLineFx(skill, tal);
   if (skill.classId !== 'assassin') return skill;
   if (skill.behavior === 'dash' && tal.burstMul && Number(skill.params.behind ?? 0) > 0) return { ...skill, params: { ...skill.params, damageMul: (typeof skill.params.damageMul === 'number' ? skill.params.damageMul : 0) + tal.burstMul } };
   if (skill.behavior !== 'shadow' || (!tal.jumps && !tal.dur && !tal.radius)) return skill;
@@ -305,6 +314,21 @@ function lineFx(skill: SkillDef, tal: Readonly<Record<string, number>>): SkillDe
   if (tal.radius && typeof p.burstRadius === 'number' && p.burstRadius > 0) p.burstRadius += tal.radius * AUX_TILE_PX; // loi1.f0 Bóng Nổ: bóng hết giờ nổ rộng thêm (K-595 M9)
   if (tal.dur && typeof p.durationMs === 'number') p.durationMs += tal.dur;
   return { ...skill, params: p };
+}
+
+/**
+ * Nút Dòng của Gọi Thú (GT-7, TECH-099 §5.4), chỉ áp chiêu dòng Sinh Vật: Sói (`beast_rush`): `lineCdr` hồi × (1 − δ), `lineCount` số sói + δ,
+ * `cubMul` (Sói Con, chỉ mốc 10) sói con = δ × `damageMul`; Chim: `mark` → `markMul`. Chiêu phụ của cây không có `line` nên giữ số bảng.
+ */
+function beastLineFx(skill: SkillDef, tal: Readonly<Record<string, number>>): SkillDef {
+  const k = skill as Partial<KitSkill>;
+  if (k.line !== 'sinhvat') return skill;
+  if (skill.params.summon === 'bird') return tal.mark ? { ...skill, params: { ...skill.params, markMul: tal.mark } } : skill;
+  if (skill.behavior !== 'beast_rush' || (!tal.lineCdr && !tal.lineCount && !tal.cubMul)) return skill;
+  const p = { ...skill.params };
+  if (tal.lineCount) p.count = (typeof p.count === 'number' ? p.count : 1) + tal.lineCount;
+  if (tal.cubMul && k.level === 10 && typeof p.damageMul === 'number') p.cubMul = tal.cubMul * p.damageMul;
+  return { ...skill, cooldownMs: tal.lineCdr ? Math.round(skill.cooldownMs * (1 - tal.lineCdr)) : skill.cooldownMs, params: p };
 }
 
 /**
@@ -348,9 +372,27 @@ export function kitSlotsAfter(content: Content, classId: ClassId, level: number,
   return next.map((id) => (id ? canon.get(id) ?? id : null)); // lưu theo id gốc
 }
 
-/** Cờ cần thêm/bớt để lưu ba ô (ô null không có cờ). */
-export function kitSlotFlagDiff(flags: Flags, ids: readonly (string | null)[]): { add: string[]; remove: string[] } {
+/** Mọi mã chiêu có thể nằm trong ô của một nghề (mọi cấp, mọi vũ khí, cả Trấn Phái và mã cũ): để biết cờ `kitslot:*` là của nghề nào. */
+export function kitClassSkillIds(content: Content, classId: ClassId): Set<string> {
+  const out = new Set<string>(legacySkillIds(content, classId).keys());
+  for (const s of [...content.classKit.skills, ...content.classKit.weaponSkills, ...content.skills.values()]) if (s.classId === classId) out.add(s.id);
+  for (const b of talentTreeOf(content, classId)?.branches ?? []) {
+    for (const t of content.engines.lanes.find((l) => l.id === b.laneId)?.tiers ?? []) if (t.skill) out.add(t.skill.id);
+    for (const n of b.nodes) if (n.skill) out.add(n.skill.id);
+  }
+  return out;
+}
+
+/** Mã chiêu của mọi nghề KHÁC `classId`: ô đang trỏ vào các mã này là của nghề kia, không được đụng. */
+export const kitOtherClassSkillIds = (content: Content, classId: ClassId) =>
+  new Set([...content.classes.keys()].filter((c) => c !== classId).flatMap((c) => [...kitClassSkillIds(content, c)]));
+
+/** Cờ ô chiêu được phép thay / xoá khi thao tác trên một nghề: mọi `kitslot:*` trừ ô của nghề khác (AC-100-4-2, 4-5). Mã lạ vẫn được dọn như cũ. */
+export const kitOwnSlotFlags = (flags: Flags, others: ReadonlySet<string>) => Object.keys(flags).filter((f) => f.startsWith('kitslot:') && !others.has(f.slice(SLOT_PREFIX(1).length)));
+
+/** Cờ cần thêm/bớt để lưu ba ô (ô null không có cờ). `others` = `kitOtherClassSkillIds` của nghề đang chơi. */
+export function kitSlotFlagDiff(flags: Flags, ids: readonly (string | null)[], others: ReadonlySet<string>): { add: string[]; remove: string[] } {
   const want = ids.flatMap((id, i) => (id ? [kitSlotFlag((i + 1) as KitSlot, id)] : []));
-  const old = Object.keys(flags).filter((f) => f.startsWith('kitslot:'));
+  const old = kitOwnSlotFlags(flags, others);
   return { add: want.filter((f) => !flags[f]), remove: old.filter((f) => !want.includes(f)) };
 }

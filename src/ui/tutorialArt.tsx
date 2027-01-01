@@ -486,7 +486,7 @@ function PartyHelpArt() {
       <Big cls="ta-bob">🧪</Big>
       <Big>➜</Big>
       <Big cls="ta-bob d2">🤕</Big>
-      <Big cls="ta-ph3">💖</Big>
+      <Big cls="ta-ph3">🌿</Big>
     </Row>
   );
 }

@@ -48,7 +48,7 @@ export const HOVER_MS = 400;
 export const HOLD_MS = 500;
 export const GRACE_MS = 300;
 export const HIDE_AFTER_HOLD_MS = 1500;
-const CLASS_COLOR: Record<string, string> = { guardian: '#2de2ff', ranger: '#9bff3c', mage: '#ffd23f', assassin: '#b9a7ff', alchemist: '#FF4F9A' };
+const CLASS_COLOR: Record<string, string> = { guardian: '#2de2ff', ranger: '#9bff3c', mage: '#ffd23f', assassin: '#b9a7ff', alchemist: '#FF4F9A', beastmaster: '#E8A43A' };
 export const LOCK_COLOR = '#8C97AD';
 
 /** Công của nhân vật theo đồ đang mặc (cho số sát thương trong pop-up ở màn kỹ năng / balo). */
@@ -70,7 +70,7 @@ export const kitIconFrame = (sk: { id: string; kitOnly?: boolean; from?: string;
 };
 
 
-const LINE_COLOR: Record<string, string> = { kim: '#C9D3E6', tho: '#D9A45B', lua: '#FF7A3D', bang: '#5CC8FF', set: '#FFE04D', thucvat: '#7ED957', gio: '#B9F0E0' };
+const LINE_COLOR: Record<string, string> = { kim: '#C9D3E6', tho: '#D9A45B', lua: '#FF7A3D', bang: '#5CC8FF', set: '#FFE04D', thucvat: '#7ED957', gio: '#B9F0E0', am: '#8E8BFF', doc: '#B6F03C', yduoc: '#FF4F9A', sinhvat: '#E8A43A' };
 const KIND: Record<string, string> = {
   power_shot: '🏹 Bắn xa', bounce_shot: '🏹 Bắn nảy', slam: '💥 Vùng quanh mình', shield_slam: '💥 Vùng quanh mình', slow_zone: '🎯 Vùng', root_zone: '🎯 Vùng',
   rain: '🎯 Vùng', ice_wall: '🛡️ Tường', anchor_shield: '🛡️ Tường', shield: '🛡️ Khiên', dash: '💨 Lao',
@@ -121,10 +121,10 @@ export function skillPopupLines(sk: Pick<SkillDef, 'behavior' | 'params'>, atk?:
   } else if (b === 'shield') {
     out.push(`🛡️ Chặn đòn phía trước ${sec(n('durationMs'))} giây (${Math.round(n('frontArcDeg'))}°)`);
     if (n('counterMul') > 0) dmg('⚔️ Phản đòn', n('counterMul'));
-    if (n('healTeamPct') > 0) out.push(`💚 Hồi cả đội ${pct(n('healTeamPct'))}% máu`);
+    if (n('healTeamPct') > 0) out.push(`🌿 Hồi cả đội ${pct(n('healTeamPct'))}% máu`);
   }
   if (n('stunMs') > 0) out.push(`😵 Choáng ${sec(n('stunMs'))} giây`);
-  if (n('healPct') > 0) out.push(`💚 Hồi ${pct(n('healPct'))}% máu khi trúng`);
+  if (n('healPct') > 0) out.push(`🌿 Hồi ${pct(n('healPct'))}% máu khi trúng`);
   // K-744: `slow_zone` không chậm (Vạc Độc, Vùng Hồi, Màn Đêm) thì không khuyên "đặt vùng chậm": độc dùng mẹo vùng quái tụ, còn lại ẩn.
   const tip = b === 'slow_zone' && n('slowMul') >= 1 ? (n('poisonStacks') > 0 ? TIP['rain'] : undefined) : TIP[b];
   return { kind: KIND[b], lines: out, tip };

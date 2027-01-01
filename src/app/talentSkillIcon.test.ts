@@ -8,11 +8,13 @@ import { kitIconFrame, skillPopupInfo } from './skillPopupApi';
 const content = getContent();
 const atlas = JSON.parse(readFileSync('public/assets/atlases/icons_skills.json', 'utf8')) as { frames?: Record<string, unknown>; textures?: { frames: { filename: string }[] }[] };
 const frames = new Set(atlas.textures ? atlas.textures.flatMap((t) => t.frames.map((f) => f.filename)) : Object.keys(atlas.frames ?? {}));
+// Nhóm icons_skills còn atlas riêng của Người Gọi Thú (S99-05).
+for (const f of Object.keys((JSON.parse(readFileSync('public/assets/atlases/icons_skills_beastmaster.json', 'utf8')) as { frames: object }).frames)) frames.add(f);
 const skills = content.talents.trees.flatMap((t) => t.branches.flatMap((b) => b.nodes.flatMap((n) => (n.skill ? [{ classId: t.classId, sk: n.skill }] : []))));
 
 describe('icon chiêu phụ Trấn Phái', () => {
-  it('mọi chiêu phụ của cả 5 nghề (kể cả khi đã đổi Lối) đều có hình thật', () => {
-    expect([...new Set(skills.map((s) => s.classId))].sort()).toEqual(['alchemist', 'guardian', 'mage', 'ranger']); // Sát Thủ: cây không có chiêu phụ
+  it('mọi chiêu phụ của cả 6 nghề (kể cả khi đã đổi Lối) đều có hình thật', () => {
+    expect([...new Set(skills.map((s) => s.classId))].sort()).toEqual(['alchemist', 'beastmaster', 'guardian', 'mage', 'ranger']); // Sát Thủ: cây không có chiêu phụ
     for (const { classId, sk } of skills) {
       const lanes = content.talents.trees.find((t) => t.classId === classId)!.branches.flatMap((b) => (b.laneId ? [b.laneId] : []));
       for (const lane of lanes.length ? lanes : [talentLaneOf(content, classId, {})]) {
@@ -34,7 +36,8 @@ describe('icon chiêu phụ Trấn Phái', () => {
   });
 
   it('K-732: mọi hàng của Kho chiêu (hệ của 5 nghề + hàng Trấn Phái) có huy hiệu `kit_line_<id>` trong atlas', () => {
-    const lines = [...content.classKit.classes.flatMap((c) => c.lines.map((l) => l.id)), 'talent'];
+    // Gọi Thú: huy hiệu dòng chờ GT-8 (nghề ẩn sau ?cls4) — GT-8 bỏ bộ lọc.
+    const lines = [...content.classKit.classes.filter((c) => c.id !== 'beastmaster').flatMap((c) => c.lines.map((l) => l.id)), 'talent'];
     expect(lines.filter((id) => !frames.has(`kit_line_${id}`))).toEqual([]);
   });
 

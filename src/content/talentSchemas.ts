@@ -90,7 +90,7 @@ export const EnginesSchema = z
 export type EnginesConfig = z.infer<typeof EnginesSchema>;
 
 /** Khoá `effect.param` hợp lệ: chỉ số nhân vật (`characterStats`, kể cả manaRegen / cdr của ItemStatId) hoặc tham số Lối (`LaneParams`). */
-export const EFFECT_PARAMS: readonly string[] = [...ItemStatId.options, ...Params.keyof().options, 'dur', 'slow', 'basicMul', 'hpRegenPct', 'baseSpeed', 'rangedDamage', 'crit.rate', 'crit.mul', 'projSpeed', 'bounces', 'stack', 'count'];
+export const EFFECT_PARAMS: readonly string[] = [...ItemStatId.options, ...Params.keyof().options, 'dur', 'slow', 'basicMul', 'hpRegenPct', 'baseSpeed', 'rangedDamage', 'crit.rate', 'crit.mul', 'projSpeed', 'bounces', 'stack', 'count', 'cubMul', 'lineCdr', 'lineCount', 'mark', 'heal'];
 
 /**
  * Nút nhỏ của nhánh phụ (E2-2a, EST-093 §8.2 Q-E1 bảng quy đổi, PD-571): khoá là tham số của CHIÊU PHỤ, không bao giờ là chỉ số nhân vật.
@@ -166,7 +166,9 @@ export const TalentBranchSchema = z.object({
   el: z.string().min(1).optional(),
   nodes: z.array(TalentNodeSchema).min(1),
 });
-export const TalentTreeSchema = z.object({ classId: ClassId, kind: z.enum(['class', 'element']), branches: z.array(TalentBranchSchema) });
+export const TalentTreeSchema = z.object({ classId: ClassId, kind: z.enum(['class', 'element']), branches: z.array(TalentBranchSchema),
+  /** Thử Luyện phải hiện dù không nút nào gác bằng nó (mốc 40 của cây không có ô T4): vẫn cho điểm. */
+  trials: z.array(z.string()).optional() });
 export type TalentTree = z.infer<typeof TalentTreeSchema>;
 
 export const TalentsSchema = z

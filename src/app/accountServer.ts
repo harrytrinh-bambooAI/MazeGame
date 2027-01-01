@@ -1,5 +1,6 @@
 // Nối máy chủ tài khoản (relay Fly, Docs/platform/ACCOUNT-API.md v1.00, K-60 của Justin) vào `AccountStore`.
 // Máy chủ: đăng ký tên → ID, tải/lưu save theo ID. Không có relay hoặc mất mạng → bản cục bộ vẫn chạy (offline).
+import { errorLog } from './errors';
 import { SAVE_VERSION } from '@/domain/records';
 import type { GameService, RestoreMark } from '@/services/GameService';
 import { MAX_FAILS } from './accountPin';
@@ -57,16 +58,46 @@ export class ApiError extends Error {
 export interface AccountApi {
   create(name: string, save?: object, updatedAt?: number): Promise<{ id: string; name: string; updatedAt: number; token?: string; serverNow?: number }>;
   /** `login`: đăng nhập thật (máy chủ cấp token mới, THU HỒI token cũ). Có `token` mà đã bị thay → ApiError 409 session_replaced. */
-  get(id: string, o?: { token?: string; login?: boolean }): Promise<{ id: string; name: string; save: object | null; updatedAt: number; token?: string; serverNow?: number }>;
+  /** `rev`: chỉ hỏi số phiên bản (updatedAt); máy chủ biết câu hỏi này trả về KHÔNG có `save`, máy chủ cũ bỏ qua và trả đủ. */
+  get(id: string, o?: { token?: string; login?: boolean; rev?: boolean }): Promise<{ id: string; name?: string; save?: object | null; updatedAt: number; token?: string; serverNow?: number }>;
   put(id: string, save: object, updatedAt: number, token?: string): Promise<{ saved: boolean; save?: object; updatedAt: number; name?: string; serverNow?: number }>;
+}
+
+/** Gói từ cỡ này mới nén (PD-849); nhỏ hơn thì gửi y như cũ. */
+const GZIP_FROM = 64 * 1024;
+const GZIP_CHUNK = 64 * 1024;
+
+/** Nén gzip, cắt khúc và nhường luồng giữa các khúc để ván đang chơi không khựng. Máy không có CompressionStream (iOS < 16.4) hoặc lỗi → null: gửi thường. */
+async function gzip(text: string): Promise<ArrayBuffer | null> {
+  if (typeof CompressionStream === 'undefined') return null;
+  try {
+    const stream = new CompressionStream('gzip');
+    const out = new Response(stream.readable).arrayBuffer();
+    out.catch(() => {}); // lỗi đã bắt ở lệnh ghi bên dưới
+    const data = new TextEncoder().encode(text);
+    const w = stream.writable.getWriter();
+    for (let i = 0; i < data.length; i += GZIP_CHUNK) {
+      if (i) await new Promise((ok) => setTimeout(ok));
+      await w.write(data.subarray(i, i + GZIP_CHUNK));
+    }
+    await w.close();
+    return await out;
+  } catch {
+    return null;
+  }
 }
 
 export class HttpAccountApi implements AccountApi {
   constructor(private base: string, private f: typeof fetch = (...a) => fetch(...a)) {}
   private async call<T>(method: string, path: string, body?: unknown, token?: string): Promise<T> {
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    if (token) headers['Authorization'] = `Bearer ${token}`; // token thiết bị (hợp đồng v1.01, K-66); không bao giờ ghi log
-    const r = await this.f(this.base + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(8000) });
+    const auth: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {}; // token thiết bị (hợp đồng v1.01, K-66); không bao giờ ghi log
+    const send = (type: string, data?: BodyInit) => this.f(this.base + path, { method, headers: { 'Content-Type': type, ...auth }, body: data, signal: AbortSignal.timeout(8000) });
+    const text = body === undefined ? undefined : JSON.stringify(body);
+    const zipped = text && text.length >= GZIP_FROM ? await gzip(text) : null;
+    // octet-stream: Vercel đưa nguyên Buffer cho hàm; không thêm header nào nên không đổi preflight CORS.
+    let r = zipped ? await send('application/octet-stream', zipped) : await send('application/json', text);
+    // Máy chủ chưa biết giải nén (400, hoặc 413 do chuỗi rác phình to): gửi lại dạng thường đúng một lần.
+    if (zipped && (r.status === 400 || r.status === 413)) r = await send('application/json', text);
     const j = (await r.json().catch(() => ({}))) as T & { error?: string };
     if (!r.ok) throw new ApiError(r.status, j.error ?? 'error');
     return j;
@@ -74,8 +105,8 @@ export class HttpAccountApi implements AccountApi {
   create(name: string, save?: object, updatedAt?: number) {
     return this.call<{ id: string; name: string; updatedAt: number; token?: string }>('POST', '/api/accounts', { name, ...(save ? { save, updatedAt } : {}) });
   }
-  get(id: string, o?: { token?: string; login?: boolean }) {
-    return this.call<{ id: string; name: string; save: object | null; updatedAt: number; token?: string }>('GET', `/api/accounts/${encodeURIComponent(id)}${o?.login ? '?login=1' : ''}`, undefined, o?.token);
+  get(id: string, o?: { token?: string; login?: boolean; rev?: boolean }) {
+    return this.call<{ id: string; name?: string; save?: object | null; updatedAt: number; token?: string; serverNow?: number }>('GET', `/api/accounts/${encodeURIComponent(id)}${o?.login ? '?login=1' : o?.rev ? '?rev=1' : ''}`, undefined, o?.token);
   }
   put(id: string, save: object, updatedAt: number, token?: string) {
     return this.call<{ saved: boolean; save?: object; updatedAt: number; name?: string }>('PUT', `/api/accounts/${encodeURIComponent(id)}`, { save, updatedAt }, token);
@@ -198,6 +229,15 @@ export class SyncedAccountStore implements AccountStore {
     if (e.status === 429) this.coolUntil = Date.now() + 60_000;
     else if (id && (e.status === 404 || e.status === 401)) this.dead.add(id);
   }
+  /** Số phiên bản máy chủ đã thấy là do app mới hơn ghi: số chưa đổi thì khỏi tải lại mỗi phút. */
+  private newerAt = new Map<string, number>();
+  private tooBig = new Set<string>();
+  /** 413: chưa báo cho bé, chỉ ghi một dòng (mỗi phiên, mỗi nhân vật) vào nhật ký lỗi để bố mẹ gửi được (K-251231-964). */
+  private logTooBig(charId: string, e: unknown, save: unknown) {
+    if (!(e instanceof ApiError) || e.status !== 413 || this.tooBig.has(charId)) return;
+    this.tooBig.add(charId);
+    errorLog.add(`413 bản lưu quá to máy chủ không nhận: ${charId}, ${Math.round(new Blob([JSON.stringify(save)]).size / 1024)} KB`, 'manual');
+  }
   private base(charId: string): Base | undefined {
     return this.readMap<Base>(BASE_KEY)[charId];
   }
@@ -234,18 +274,27 @@ export class SyncedAccountStore implements AccountStore {
     const have = await this.local.idOf(charId);
     if (have) return have;
     if (this.bridge.frozen?.() || this.hot()) return null;
+    let body: unknown;
     try {
       const snap = await this.bridge.exportSave(charId).catch(() => null);
+      body = snap?.save;
       if (this.bridge.frozen?.()) return null; // tab khác vừa nâng dữ liệu: bản vừa đọc không được gửi
       if (snap?.restored?.broken) return null; // dữ liệu hỏng: không gửi gì (PD-797)
-      const r = await this.api.create(name, snap?.save, snap?.updatedAt);
+      let sent = snap;
+      const r = await this.api.create(name, snap?.save, snap?.updatedAt).catch((e: unknown) => {
+        if (!snap || !(e instanceof ApiError && e.status === 413)) throw e;
+        sent = null; // bản lưu to hơn trần đăng ký (K-251231-972): xin ID trước, gửi bản lưu sau bằng phiên vừa cấp
+        return this.api.create(name);
+      });
       await this.local.adopt(charId, r.id);
       this.saveToken(r.id, r.token);
-      if (snap) this.setBase(charId, snap.updatedAt, r.updatedAt ?? snap.updatedAt);
-      if (snap?.restored) await this.bridge.restoreDone?.(charId); // máy chủ vừa nhận chính bản này
+      if (sent) this.setBase(charId, sent.updatedAt, r.updatedAt ?? sent.updatedAt);
+      if (sent?.restored) await this.bridge.restoreDone?.(charId); // máy chủ vừa nhận chính bản này
+      if (snap && !sent) await this.push(charId);
       return r.id;
     } catch (e) {
       this.fail(null, e); // 503 full / mất mạng / 429: không có ID giả, thử lại sau
+      this.logTooBig(charId, e, body);
       return null;
     }
   }
@@ -271,6 +320,7 @@ export class SyncedAccountStore implements AccountStore {
     }
     if (this.hot()) return 'offline';
     let id: string | null = null;
+    let body: unknown;
     try {
       id = await this.local.idOf(charId);
       const snap = id ? await this.bridge.exportSave(charId) : null;
@@ -289,10 +339,21 @@ export class SyncedAccountStore implements AccountStore {
         this.onNewer();
         return 'newer';
       }
-      const r = await this.api.get(id, { token: had || undefined, login: takeOver });
+      // K-251231-972: đã có phiên và mốc thì chỉ hỏi số phiên bản; số khác mốc mới tải bản lưu (máy chủ cũ trả đủ ngay lượt đầu).
+      const known = takeOver || snap.restored ? undefined : this.base(charId);
+      let r = await this.api.get(id, { token: had || undefined, login: takeOver, rev: !!known });
+      if (known && r.save === undefined && r.updatedAt !== known.s) {
+        if (this.newerAt.get(id) === r.updatedAt) {
+          this.onNewer();
+          return 'newer';
+        }
+        r = await this.api.get(id, { token: had });
+      }
+      const unchanged = r.save === undefined; // máy chủ còn đúng bản lần trước, không tải về
       if (takeOver) this.setKicked(id, false);
       this.saveToken(id, r.token);
       if (isNewer(r.save)) {
+        this.newerAt.set(id, r.updatedAt);
         this.onNewer();
         return 'newer';
       }
@@ -331,9 +392,10 @@ export class SyncedAccountStore implements AccountStore {
       const ahead = mark?.from !== undefined && !!b && mark.from > b.l && r.updatedAt === b.s;
       const restored = !!mark && !!r.save && !ahead;
       if (restored ? cmpProgress(progressOf(r.save), progressOf(snap.save)) >= 0 : wins(r)) return await pullFrom(r);
-      if (restored || localChanged || !r.save) {
+      if (restored || localChanged || (!unchanged && !r.save)) {
         const sendAt = Math.max(localAt, r.updatedAt + 1);
         if (mark) this.writeMap<Sent>(SENT_KEY, charId, { m: mark.at, l: snap.updatedAt, e: exportedAt(snap.save) });
+        body = snap.save;
         const w = await this.api.put(id, snap.save, sendAt, this.token(id));
         if (w.saved) {
           this.setBase(charId, snap.updatedAt, w.updatedAt ?? sendAt);
@@ -352,6 +414,7 @@ export class SyncedAccountStore implements AccountStore {
         return 'kicked';
       }
       this.fail(id, e);
+      this.logTooBig(charId, e, body);
       return 'offline';
     }
   }

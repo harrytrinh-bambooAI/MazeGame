@@ -491,6 +491,30 @@ describe('Unit relay · giao thức v3/v4', () => {
   });
 });
 
+describe('Unit relay · chủ phòng mới (K-876)', () => {
+  it('bé đang chờ (ngoài nhóm) có số ghế nhỏ hơn vẫn không được chọn khi còn bé đang chơi', async () => {
+    const { code, members } = await makeRoom(3);
+    const [host, b, c] = members as [Client, Client, Client];
+    host.send({ t: 'lock', on: true, party: [0, 1, 2] });
+    await c.t('lock').catch(() => {});
+    b.send({ t: 'bye' });
+    await c.t('leave');
+    const waiting = await connect('2.2.2.2');
+    waiting.send({ t: 'join', code });
+    expect(await waiting.t('joined')).toMatchObject({ seat: 1, locked: true });
+    host.send({ t: 'bye' });
+    expect(await c.t('host')).toMatchObject({ seat: 2 });
+  });
+
+  it('không còn bé đang chơi nào nối → bé đang chờ vẫn làm chủ (phòng không đóng)', async () => {
+    const { members } = await makeRoom(2);
+    const [host, b] = members as [Client, Client];
+    host.send({ t: 'lock', on: true, party: [0] });
+    host.send({ t: 'bye' });
+    expect(await b.t('host')).toMatchObject({ seat: 1 });
+  });
+});
+
 describe('LAN không đổi', () => {
   let lan: LanServer;
   afterEach(async () => lan?.close());

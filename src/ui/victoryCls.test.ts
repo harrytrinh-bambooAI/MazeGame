@@ -51,7 +51,7 @@ function setup(cls: string, guestFlags: string[], startOk = true) {
     accounts: {},
     store: { get: () => state, subscribe: () => () => {} },
     character: { id: 'c1', level: 9, unlockedRegions: ['forest'], flags: {}, quests: {} },
-    keptLobby: { room, cls2: true, cls3: true, start: () => startOk, subscribe: () => () => {} },
+    keptLobby: { room, cls2: true, cls3: true, cls4: true, start: () => startOk, subscribe: () => () => {} },
     newMazeId: () => 'gen:forest:b',
     restDismiss: () => {},
     toast: (t: string) => toasts.push(t),
@@ -60,7 +60,7 @@ function setup(cls: string, guestFlags: string[], startOk = true) {
 }
 
 describe('PD-688 · toast khi cờ nghề mới chặn ván kế', () => {
-  for (const [cls, flag] of [['alchemist', 'cls3'], ['assassin', 'cls2']] as const) {
+  for (const [cls, flag] of [['alchemist', 'cls3'], ['assassin', 'cls2'], ['beastmaster', 'cls4']] as const) {
     for (const id of ['new-maze', 'replay']) {
       it(`${id}: ${cls} mà khách thiếu ${flag} → 🔒🔄`, async () => {
         const s = setup(cls, []);

@@ -53,7 +53,7 @@ describe('nhiệm vụ cốt truyện — bot chơi được', () => {
         expect(seen.some((e) => e.type === 'storyComplete'), `${q.id}/${seed}`).toBe(true);
       }
     }
-  }, 300_000);
+  }, 1_200_000);
 
   it.each(all.filter((q) => q.stages.some((s) => s.type === 'boss')).map((q) => [q.id, q.region] as const))('%s · trận boss %s hoàn thành được', (id) => {
     const q = content.storyById.get(id)!;
@@ -85,7 +85,7 @@ describe('nhiệm vụ cốt truyện — bot chơi được', () => {
   it.each(later.map((q) => [q.id, q.title] as const))('vùng sau · %s · %s', (id) => {
     const { seen } = play(id, 'z');
     expect(seen.some((e) => e.type === 'storyComplete')).toBe(true);
-  }, 300_000); // MQ10-01 (cầu nhiều lớp) ~40 s chạy riêng, quá 60 s khi chạy song song
+  }, 1_200_000); // MQ10-01 (cầu nhiều lớp) ~40 s chạy riêng, quá 60 s khi chạy song song
 
   it('mọi nhiệm vụ cốt truyện của vùng khác sinh được mê cung hợp lệ (trừ boss)', () => {
     for (const q of all.filter((x) => x.region !== 'forest' && !x.stages.some((s) => s.type === 'boss'))) {

@@ -33,4 +33,20 @@ describe('watchPageLifecycle', () => {
     t.win.dispatchEvent(new Event('online'));
     expect(t.calls).toEqual(['pause']);
   });
+  it('trang đóng hẳn (`pagehide` không vào bfcache): không báo nghỉ, kể cả `visibilitychange` bắn sau; đang nghỉ thì rút lại', () => {
+    const t = mk();
+    t.win.dispatchEvent(Object.assign(new Event('pagehide'), { persisted: false }));
+    t.st.hidden = true;
+    t.doc.dispatchEvent(new Event('visibilitychange'));
+    expect(t.calls).toEqual(['resume']);
+    t.st.hidden = false;
+    t.win.dispatchEvent(new Event('pageshow'));
+    t.doc.dispatchEvent(new Event('visibilitychange'));
+    expect(t.calls).toEqual(['resume', 'resume', 'resume']);
+  });
+  it('`pagehide` vào bfcache = tạm nghỉ như cũ', () => {
+    const t = mk();
+    t.win.dispatchEvent(Object.assign(new Event('pagehide'), { persisted: true }));
+    expect(t.calls).toEqual(['pause']);
+  });
 });

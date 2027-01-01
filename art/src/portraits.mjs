@@ -14,10 +14,12 @@ const CLASSES = {
   mage: { col: '#6A3DE8', dark: '#22134F', acc: C.gold },
   // Dược Sĩ (S97-04, K-251231-651 Dom; K-686 nền tối hơn, hồng chỉ còn quầng / vành neon): hồng #FF4F9A, điểm lime bong bóng.
   alchemist: { col: '#FF4F9A', dark: '#1E1428', acc: '#B6F03C', glow: 0.4 },
+  // Người Gọi Thú (S99-04, K-251231-927 Dom): hổ phách Sinh Vật, điểm kem.
+  beastmaster: { col: '#FFC857', dark: '#2A1A18', acc: '#FFF1D6', glow: 0.45 },
 };
 const GENDERS = { male: 'm', female: 'f' };
 // Vùng cắt trong khung sprite 128 (đầu + vai), theo nghề (mũ trùm pháp sư cao hơn).
-const CROP = { guardian: { cx: 64, cy: 43, size: 60 }, ranger: { cx: 64, cy: 45, size: 60 }, mage: { cx: 64, cy: 46, size: 64 }, alchemist: { cx: 64, cy: 44, size: 62 } };
+const CROP = { guardian: { cx: 64, cy: 43, size: 60 }, ranger: { cx: 64, cy: 45, size: 60 }, mage: { cx: 64, cy: 46, size: 64 }, alchemist: { cx: 64, cy: 44, size: 62 }, beastmaster: { cx: 64, cy: 43, size: 72 } };
 
 function inner(svgText, prefix) {
   const open = svgText.indexOf('>', svgText.indexOf('<svg'));

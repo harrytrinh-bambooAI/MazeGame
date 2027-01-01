@@ -169,7 +169,9 @@ export function loadArt(artDir) {
       const err = checkViewBox(fr.svg, size, h);
       if (err) errors.push(`${fr.rel}: ${err}`);
     }
-    atlases.push({ atlas, bundle: spec.bundle, kind, size, h, frames, clips });
+    // `group`: atlas riêng nhưng tra khung chung tên với atlas khác (vd icons_skills_beastmaster thuộc nhóm icons_skills) — S99-05.
+    if (spec.group !== undefined && (typeof spec.group !== 'string' || !NAME_RE.test(spec.group))) errors.push(`${where}: "group" phải là chuỗi chữ thường/số/gạch dưới`);
+    atlases.push({ atlas, group: spec.group, bundle: spec.bundle, kind, size, h, frames, clips });
   }
 
   // Trùng tên atlas giữa các spec không thể xảy ra (tên file = atlas), nhưng kiểm trùng khung trong atlas.

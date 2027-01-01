@@ -120,7 +120,7 @@ export function build({ root = ROOT, preview = true, log = console.log } = {}) {
   for (const a of [...atlases].sort((x, y) => (x.atlas < y.atlas ? -1 : 1))) {
     const pageOfFrame = new Map();
     for (const page of a.pages) {
-      const entry = { key: page.key, group: a.atlas, png: {}, json: {} };
+      const entry = { key: page.key, group: a.group ?? a.atlas, png: {}, json: {} };
       for (const s of SCALES) {
         const packed = packPage(page.frames.map((f) => itemOf(f, s)), MAX_PAGE);
         if (!packed) throw new Error(`Lỗi nội bộ: trang ${page.key} không xếp được ở ${s}×`);

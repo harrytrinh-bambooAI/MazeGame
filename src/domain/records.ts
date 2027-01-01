@@ -3,8 +3,8 @@
 import { z } from 'zod';
 import { ClassId, RarityId, SlotId } from '@/content';
 
-/** v2 (E7–E9): item.affixes/paidPrice/junk, character.autosell, store mới sales/shops/mazes. v3 (K-477): cờ hoàn điểm Trấn Phái `talrefund:*`. v4 (S96-07): nghề Sát Thủ `assassin` (bước migrate 3→4 rỗng; bản cũ không có nghề này). v5 (S97-12): nghề Dược Sĩ `alchemist` (bước migrate 4→5 rỗng). */
-export const SAVE_VERSION = 5;
+/** v2 (E7–E9): item.affixes/paidPrice/junk, character.autosell, store mới sales/shops/mazes. v3 (K-477): cờ hoàn điểm Trấn Phái `talrefund:*`. v4 (S96-07): nghề Sát Thủ `assassin` (bước migrate 3→4 rỗng; bản cũ không có nghề này). v5 (S97-12): nghề Dược Sĩ `alchemist` (bước migrate 4→5 rỗng). v6 (GT-1): nghề Người Gọi Thú `beastmaster` (bước migrate 5→6 rỗng). */
+export const SAVE_VERSION = 6;
 
 export const Gender = z.enum(['male', 'female']);
 export type Gender = z.infer<typeof Gender>;
@@ -48,6 +48,30 @@ export const TradeRecord = z.object({
 });
 export type TradeRecord = z.infer<typeof TradeRecord>;
 
+/** Tủ đồ nghề (TECH-100 3.1): bộ đồ của nghề KHÁC nghề đang chơi (ô → id món). Mục hỏng thì bỏ riêng mục đó,
+ * không làm cả bản lưu bị coi là hỏng. Id trỏ món không còn do `pruneOutfits` lọc khi nhập. */
+const Outfits = z
+  .record(z.string(), z.unknown())
+  .transform((raw) => {
+    const out: Partial<Record<ClassId, Partial<Record<SlotId, string>>>> = {};
+    for (const [cls, set] of Object.entries(raw)) {
+      if (!ClassId.safeParse(cls).success || typeof set !== 'object' || set === null || Array.isArray(set)) {
+        console.warn(`Tủ đồ: bỏ bộ hỏng "${cls}"`);
+        continue;
+      }
+      out[cls as ClassId] = Object.fromEntries(
+        Object.entries(set).filter(([slot, id]) => {
+          const ok = SlotId.safeParse(slot).success && typeof id === 'string';
+          if (!ok) console.warn(`Tủ đồ: bỏ ô hỏng ${cls}.${slot}`);
+          return ok;
+        }),
+      );
+    }
+    return out;
+  })
+  .optional()
+  .catch(undefined);
+
 export const CharacterRecord = z.object({
   id: z.string(),
   name: z.string().min(1).max(24),
@@ -61,6 +85,8 @@ export const CharacterRecord = z.object({
   unlockedRegions: z.array(z.string()),
   flags: z.record(z.string(), z.literal(true)),
   equipment: z.partialRecord(SlotId, z.string()),
+  /** Vắng = chưa đổi nghề lần nào (save cũ). Không kiểm trong `validateData`. */
+  outfits: Outfits,
   petId: PetId.nullable(),
   teleports: z.array(z.string()),
   createdAt: z.number(),

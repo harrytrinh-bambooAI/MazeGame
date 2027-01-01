@@ -1,4 +1,5 @@
 // K-251231-868: bé rời HẲN, bé mới nhận lại đúng số ghế phòng → anh hùng cũ phải nằm yên, không nhận gì của bé mới. Mất mạng trong hạn thì về đúng nhân vật.
+import { initialRoom, reduceRoom } from '@/net/room';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getContent } from '@/content';
 import { skillsFor } from '@/domain/character/skills';
@@ -255,5 +256,101 @@ describe('K-879 — phiên nhớ ghế đã rời (room.party của phiên còn 
     expect(r.sessions[0]!.addToParty(s4.room.me, baseOf(r.sums[2]!))).toBe(true);
     await flush();
     expect(relayParty(r)).toEqual([0, 1, 2]);
+  });
+});
+
+describe('K-875 S4 / S7 / S6 / S8 — số ghế bị dùng lại giữa ván', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+  type Rig = Awaited<ReturnType<typeof setup>>;
+  const relayParty = (r: Rig) => [...r.net.rooms.get(r.sessions[0]!.room.code!)!.party!].sort();
+  const extra = async (r: Rig, n = 'Mít') => {
+    const s = new LanSession({ url: 'ws://x/lan', WebSocketCtor: r.net.WebSocketCtor, hero: { cls: 'mage', g: 'm', n, lv: LV }, summary: r.sums[2], pingMs: 1000, graceMs: 20_000 });
+    s.join(r.sessions[0]!.room.code!);
+    await flush();
+    await r.tick();
+    return s;
+  };
+  const invite = async (r: Rig, seat: number) => {
+    const ok = r.host.addMember(seat, seatFromSummary(r.sums[2]!), baseOf(r.sums[2]!), r.sums[2]);
+    await flush();
+    await r.tick();
+    return ok;
+  };
+
+  it('S4: mời được bé trùng số ghế (cùng máy quay lại sau quá hạn); anh hùng cũ vẫn nằm yên, bé mới ra chỗ mới', async () => {
+    const r = await setup();
+    await r.lose(1);
+    await r.join(1);
+    expect(r.sessions[1]!.room).toMatchObject({ me: 1, waiting: true });
+    expect(await invite(r, 1)).toBe(true);
+    expect(relayParty(r)).toEqual([0, 1]);
+    expect(partyInfoFromSession(r.sessions[1]!)!.mySeat).toBe(2);
+    expect(r.ctxs[0]!.info.party).toEqual([0, -1, 1]);
+    expect(r.world.heroes.map((h) => h.removed)).toEqual([false, true, false]);
+    expect(r.sessions[1]!.room.phase).toBe('started');
+  });
+
+  it('S4: khách đang chơi cũng nhận chỗ mới khi số ghế đã rời được dùng lại', () => {
+    const v = { ...initialRoom(), phase: 'started' as const, me: 2, host: 0, max: 6, party: [0, 1], members: [0, 1, 2].map((seat) => ({ seat, away: false, ready: false })) };
+    const next = reduceRoom(v as never, { type: 'server', msg: { t: 'm', from: 0, d: { k: 'seat', i: 2, ls: 1, base: baseOf(summaryOf('mage')) } } } as never);
+    expect(next.party).toHaveLength(3);
+    expect(next.party[2]).toBe(1);
+    expect(next.party.indexOf(1)).toBe(2);
+  });
+
+  it('S7: bé được mời sau không gán anh hùng nằm yên cho bé đang chờ', async () => {
+    const r = await setup();
+    await r.lose(1);
+    await r.join(2);
+    const s4 = await extra(r);
+    expect(await invite(r, s4.room.me)).toBe(true);
+    const info = partyInfoFromSession(s4)!;
+    expect(info.mySeat).toBe(2);
+    expect(info.party[1]).not.toBe(r.sessions[2]!.room.me);
+    expect(info.profiles[1]).toBeNull();
+  });
+
+  it('S6: máy mất sóng đúng lúc bé cũ rời và bé mới lấy ghế → nối lại vẫn biết ghế đó đã rời', async () => {
+    const r = await setup(3);
+    r.sessions[1]!.conn.setGraceMs(20_000);
+    const sock = r.net.all[1]!;
+    r.net.down = true;
+    sock.drop();
+    await flush();
+    r.net.down = false;
+    r.sessions[2]!.leave();
+    await flush();
+    const s4 = new LanSession({ url: 'ws://x/lan', WebSocketCtor: r.net.WebSocketCtor, hero: { cls: 'mage', g: 'm', n: 'Mít', lv: LV }, summary: r.sums[2], pingMs: 1000, graceMs: 20_000 });
+    s4.join(r.sessions[0]!.room.code!);
+    await flush();
+    expect(s4.room.me).toBe(2);
+    await vi.advanceTimersByTimeAsync(5000);
+    await flush();
+    await r.tick();
+    expect(r.sessions[1]!.room.members.find((m) => m.seat === 1)?.away).toBe(false);
+    expect(r.ctxs[1]!.info.party).toEqual([0, 1, -1]);
+  });
+
+  it('S8: khách mất sóng qua lúc hết ván và vào ván mới → không còn nhớ ghế của ván cũ', async () => {
+    const r = await setup(3);
+    await r.lose(2);
+    await r.join(2);
+    const guest = r.sessions[1]!;
+    expect([...guest.leftSeats]).toEqual([2]);
+    r.net.down = true;
+    r.net.all[1]!.drop();
+    await flush();
+    r.net.down = false;
+    r.host.end('quit');
+    await flush();
+    r.sessions[2]!.setReady(true);
+    await flush();
+    expect(r.sessions[0]!.start({ level: 'gen:forest:mid1', lv: LV, seed: 's2', seats: r.sums.map(baseOf) })).toBe(true);
+    await flush();
+    await vi.advanceTimersByTimeAsync(5000);
+    await flush();
+    expect(guest.room.phase).not.toBe('closed');
+    expect([...guest.leftSeats]).toEqual([]);
   });
 });

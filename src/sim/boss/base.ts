@@ -426,6 +426,7 @@ export abstract class BossBase {
     if (bm > 0) atk *= 1 + bm;
     const bs = shadow ? 1 : w.backstabFor(seat, this, stealthed);
     this.backstab = bs > 1;
+    if (!noBuff) atk *= 1 + w.beastMark(this.pos, this.radius); // GT-2 dấu của chim (nhịp độc `noBuff` đã chốt số)
     atk *= bs; // 0.9.6 đòn hiểm (backstabMul = 0 → ×1); phá ẩn chỉ ở đánh thường / bắn / cast / bị trúng (TECH §8.5)
     const dmg = Math.round(mitigate(atk, this.def) * (this.exposed || w.time < this.liveExposedUntil ? this.spec.exposedDamageMul : 1) * (this.trial?.damageMul(w, this) ?? 1));
     return this.applyDamage(w, dmg, seat);

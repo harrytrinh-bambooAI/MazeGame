@@ -365,12 +365,14 @@ export function buildContent(raw: RawContent): Content {
     if (!regionById.has(q.region)) errors.push(`coopQuests ${q.id}: vùng ${q.region} không tồn tại`);
   }
   const laneIds = new Set(engines.lanes.map((l) => l.id));
+  for (const id of talents.trees.flatMap((t) => t.trials ?? [])) if (!storyById.has(id)) errors.push(`talents: nhiệm vụ ${id} không tồn tại`);
   for (const t of talents.trees)
     for (const b of t.branches) {
       if (b.laneId && !laneIds.has(b.laneId)) errors.push(`talents ${t.classId}/${b.id}: Lối ${b.laneId} không có trong engines`);
       for (const n of b.nodes) {
         if (n.gate.story && !storyById.has(n.gate.story)) errors.push(`talents ${n.id}: nhiệm vụ ${n.gate.story} không tồn tại`);
-        if (n.skillId && !skillList.some((s) => s.behavior === n.skillId)) errors.push(`talents ${n.id}: skillId ${n.skillId} không phải hành vi có trong skills.json`);
+        // Hành vi của chiêu mốc (classKit) cũng là hành vi có sẵn (Gọi Thú: `beast_call`).
+        if (n.skillId && ![...skillList, ...classKit.skills].some((s) => s.behavior === n.skillId)) errors.push(`talents ${n.id}: skillId ${n.skillId} không phải hành vi có trong skills.json / classKit.json`);
       }
     }
   const juice = parse('juice', JuiceSchema, raw.juice ?? juiceJson);

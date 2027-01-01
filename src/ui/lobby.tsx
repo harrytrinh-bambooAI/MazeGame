@@ -4,12 +4,15 @@ import { InviteCard } from './partyInvite';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import type { App } from '@/app/App';
+import type { Content } from '@/content';
+import type { ClassId } from '@/content/schemas';
 import type { CharacterRecord } from '@/domain/records';
+import { HERO_GATE } from '@/domain/commands/heroCommands';
 import { defaultLanUrl, LAN_ENABLED, LanSession, LAST_KIND_KEY, netChoices, probeLanPing, type Endpoint, type RelayKind, type SavedSeat } from '@/net/session';
 import { CODE_LEN, CODE_LEN_INTERNET, VILLAGE_REGION, type HeroProfile, type RoomCard, type SeatSummary, type StartInfo } from '@/net/protocol';
 import { createPartyContext } from '@/party/context';
 import { pingLevel, PING_BARS } from '@/party/pingLevel';
-import { baseOf, buildSummary, cls2ForParty, cls2HostLock, cls3ForParty, cls3HostLock, coopForParty } from '@/party/summary';
+import { baseOf, buildSummary, classesForParty, classHostLock, cls2ForParty, cls3ForParty, cls4ForParty, coopForParty } from '@/party/summary';
 import { regionOf, type Member, type RoomError } from '@/net/room';
 import { partyStoryQuest, stageOf, storyIndex } from '@/domain/story/partyStory';
 import { useKeyboardNav, useStore } from './hooks';
@@ -289,7 +292,7 @@ function MemberRow({ m, s, started, app, onTrade, tradeWhy }: { m: Member | unde
     );
   const room = s.room;
   const isHost = m.seat === room.host;
-  const inGame = room.waiting && room.party.includes(m.seat);
+  const inGame = room.waiting && room.party.includes(m.seat) && !s.leftSeats.has(m.seat); // K-875: số ghế bé cũ cấp lại cho bé đang chờ
   const state = m.away ? 'away' : started || inGame ? 'play' : 'wait';
   // ✅ chỉ còn cho máy cũ còn gửi "sẵn sàng" (AC-25-2 bỏ nút; Will K-48 gỡ hẳn).
   const status = state === 'away' ? <Icon atlas="icons_ui" frame="net" size={20} /> : state === 'play' ? '🟢' : !isHost && m.ready ? <Icon atlas="icons_ui" frame="ok" size={20} /> : '⏳';
@@ -300,6 +303,7 @@ function MemberRow({ m, s, started, app, onTrade, tradeWhy }: { m: Member | unde
   const cls2Lock = m.hero?.cls === 'assassin' && !started && !cls2ForParty(room, s.cls2);
   // AC-097-10-4/5 (PD-671): ghế Dược Sĩ khi trong tổ có máy thiếu cờ `cls3` → chỉ icon 🔒, không thêm chữ.
   const cls3Lock = m.hero?.cls === 'alchemist' && !started && !cls3ForParty(room, s.cls3);
+  const cls4Lock = m.hero?.cls === 'beastmaster' && !started && !cls4ForParty(room, s.cls4);
   return (
     <div class={`lb-member${m.away ? ' away' : ''}${m.seat === room.me ? ' me' : ''}`} data-testid={`member-${m.seat}`} data-away={m.away ? '1' : '0'} data-ready={m.ready || isHost ? '1' : '0'} data-state={state} data-host={isHost ? '1' : '0'} role="group" aria-label={`${m.hero?.n ?? `Bạn ${m.seat + 1}`}, ${mine ? (app.content.regions.find((x) => x.id === mine)?.name ?? mine) : 'chưa chọn bản đồ'}, ${stateName}`}>
       <span class="lb-pwrap">
@@ -325,6 +329,11 @@ function MemberRow({ m, s, started, app, onTrade, tradeWhy }: { m: Member | unde
       )}
       {cls3Lock && (
         <span class="lb-split" data-testid={`member-cls3-lock-${m.seat}`} role="img" aria-label="Khoá">
+          🔒
+        </span>
+      )}
+      {cls4Lock && (
+        <span class="lb-split" data-testid={`member-cls4-lock-${m.seat}`} role="img" aria-label="Khoá">
           🔒
         </span>
       )}
@@ -424,6 +433,13 @@ function BossDiffChips({ value, disabled, onPick }: { value: 'medium' | 'hard' |
   );
 }
 
+/** Thẻ bé không chọn được trong phòng (chủ phòng thiếu cờ nghề). Dược Sĩ chỉ đọc «khoá» (PD-671). */
+export function lockedCard(content: Pick<Content, 'classes'>, c: { id: string; name: string; classId: string }) {
+  const n = c.classId === 'alchemist' ? 3 : c.classId === 'beastmaster' ? 4 : 2;
+  const why = n === 3 ? 'khoá' : `cập nhật game để chơi ${content.classes.get(c.classId as ClassId)!.name}`;
+  return { testid: `char-cls${n}-lock-${c.id}`, label: `${c.name}, ${why}` };
+}
+
 export function Lobby(props: LobbyProps) {
   // `?norelay` (chỉ bản dev): giả lập bản build không có máy chủ Internet (e2e NET-7, trạng thái nobuild).
   const relayUrl = import.meta.env.DEV && new URLSearchParams(location.search).has('norelay') ? '' : import.meta.env.VITE_RELAY_URL;
@@ -513,7 +529,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
     toastTimer.current = setTimeout(() => setToast(null), 2500);
   };
   const [toast, setToast] = useState<RoomError | null>(null);
-  const [sum, setSum] = useState<SeatSummary | undefined>();
+  const [built, setBuilt] = useState<{ key: string; sum: SeatSummary } | undefined>();
   const [region, setRegion] = useState(initialRegion ?? 'forest');
   const [guide, setGuide] = useState(() => !partyGuideSeen());
   const [team, setTeam] = useState(false);
@@ -529,6 +545,9 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
   const sref = useRef<LanSession | null>(null);
   const char = mine.find((c) => c.id === charId) ?? mine[0];
   const hero = char ? profileOf(char, hide) : { cls: 'guardian', g: 'm' as const, lv: 1 };
+  // DN-6: đổi nghề được thì tóm tắt phải đúng bản nhân vật đang chọn (khoá theo nghề + updatedAt); cờ tắt → khoá rỗng, y như trước.
+  const sumKey = HERO_GATE.live ? `${char?.id}:${char?.classId}:${char?.updatedAt}` : '';
+  const sum = built?.key === sumKey ? built.sum : undefined;
 
   if (!sref.current) {
     let storage: Storage | undefined;
@@ -537,14 +556,11 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
     } catch {
       storage = undefined;
     }
-    sref.current = app.takeLobbySession(endpoint.kind) ?? new LanSession({ url: endpoint.url, kind: endpoint.kind, WebSocketCtor: WebSocket as never, hero, storage, party6: app.party6, coop: app.coop, cls2: app.cls2, cls3: app.cls3 });
+    sref.current = app.takeLobbySession(endpoint.kind) ?? new LanSession({ url: endpoint.url, kind: endpoint.kind, WebSocketCtor: WebSocket as never, hero, storage, party6: app.party6, coop: app.coop, cls2: app.cls2, cls3: app.cls3, cls4: app.cls4 });
   }
   const s = sref.current;
-  // K-591: host thiếu cờ `cls2` → thẻ Sát Thủ khoá 🔒 trong phòng; đang cầm Sát Thủ thì tự đổi sang nhân vật khác (không có thì vẫn bị chặn bắt đầu ở starter).
-  const cls2Locked = s.room.phase === 'lobby' && cls2HostLock(s.room);
-  // S97-18: host thiếu cờ `cls3` → thẻ Dược Sĩ khoá 🔒 y như Sát Thủ (cờ độc lập, không gộp).
-  const cls3Locked = s.room.phase === 'lobby' && cls3HostLock(s.room);
-  const lockedCls = (id: string | undefined) => (cls2Locked && id === 'assassin') || (cls3Locked && id === 'alchemist');
+  // K-591 / S97-18 / GT-4: host thiếu cờ nghề mới → thẻ nghề đó khoá 🔒 trong phòng; đang cầm thì tự đổi sang nhân vật khác (không có thì vẫn bị chặn bắt đầu ở starter).
+  const lockedCls = (id: string | undefined) => s.room.phase === 'lobby' && !!id && classHostLock(s.room, id);
   const swapFrom = lockedCls(char?.classId) ? mine.find((c) => !lockedCls(c.classId)) : undefined;
   useEffect(() => {
     if (swapFrom) (setCharId(swapFrom.id), app.toast('🔒🔄', 'info'));
@@ -591,13 +607,14 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
     let live = true;
     void app.service.openCharacter(char.id).then(() => {
       const v = app.service.view(char.id);
-      if (live && v) setSum(buildSummary(app.content, v.character, v.items));
+      if (live && v) setBuilt({ key: sumKey, sum: buildSummary(app.content, v.character, v.items) });
     });
     return () => {
       live = false;
     };
-  }, [char?.id, char?.level]);
+  }, [char?.id, char?.level, sumKey]);
   useEffect(() => {
+    if (built && !sum) return; // tóm tắt còn của bản cũ: chờ bản mới rồi gửi hồ sơ + tóm tắt cùng lúc
     s.setHero(hero, sum);
   }, [hero.cls, hero.g, hero.n, hero.lv, sum]);
   // Thử nghiệm: `?nocount` tắt đếm tự động (test cũ bấm 🚀 thủ công).
@@ -644,8 +661,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
       const { char: c, sum: me } = hostRef.current;
       const members = s.room.members.filter((m) => party.includes(m.seat)).sort((a, b) => a.seat - b.seat);
       if (!c || !me || members.some((m) => !m.sum)) return null;
-      if (!cls3ForParty({ me: s.room.me, members }, s.cls3)) return null; // S97-18: có ghế Dược Sĩ mà host/khách thiếu cờ `cls3` (0.9.6) thì không bắt đầu
-      if (!cls2ForParty({ me: s.room.me, members }, s.cls2)) return null; // S96-13: có ghế Sát Thủ mà host/khách thiếu cờ `cls2` thì không bắt đầu (máy cũ sẽ ném lỗi hành vi chưa đăng ký)
+      if (!classesForParty({ me: s.room.me, members }, s)) return null; // có ghế nghề mới mà host/khách thiếu cờ của nghề đó thì không bắt đầu (máy cũ sẽ ném lỗi)
       // Cốt truyện: màn = nhiệm vụ chính thấp nhất trong các bé SẼ vào ván (mỗi máy tự nhận thưởng nhiệm vụ khi xong).
       const sq = hostRef.current.story ? partyStoryQuest(app.content, members.map((m) => s.room.story[m.seat]).filter((n): n is number => n !== undefined)) : null;
       return {
@@ -811,7 +827,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
             {mine.slice(0, 4).map((c) => {
               const lock = lockedCls(c.classId);
               return (
-                <button data-nav key={c.id} class={`lb-btn icon${c.id === char?.id ? ' on' : ''}`} data-testid={lock ? `char-cls${c.classId === 'alchemist' ? 3 : 2}-lock-${c.id}` : undefined} disabled={lock} onClick={() => !lock && setCharId(c.id)} aria-label={lock ? (c.classId === 'alchemist' ? `${c.name}, khoá` : `${c.name}, cập nhật game để chơi Sát Thủ`) : c.name}>
+                <button data-nav key={c.id} class={`lb-btn icon${c.id === char?.id ? ' on' : ''}`} data-testid={lock ? lockedCard(app.content, c).testid : undefined} disabled={lock} onClick={() => !lock && setCharId(c.id)} aria-label={lock ? lockedCard(app.content, c).label : c.name}>
                   <Portrait cls={c.classId} g={c.gender === 'female' ? 'f' : 'm'} size={30} />
                   {lock && <i aria-hidden="true">🔒</i>}
                 </button>

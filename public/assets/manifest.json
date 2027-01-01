@@ -107,6 +107,102 @@
       }
     },
     {
+      "key": "beastmaster_f-0",
+      "group": "beastmaster_f",
+      "png": {
+        "1": "atlases/beastmaster_f-0.png",
+        "2": "atlases/beastmaster_f-0@2x.png"
+      },
+      "json": {
+        "1": "atlases/beastmaster_f-0.json",
+        "2": "atlases/beastmaster_f-0@2x.json"
+      }
+    },
+    {
+      "key": "beastmaster_f-1",
+      "group": "beastmaster_f",
+      "png": {
+        "1": "atlases/beastmaster_f-1.png",
+        "2": "atlases/beastmaster_f-1@2x.png"
+      },
+      "json": {
+        "1": "atlases/beastmaster_f-1.json",
+        "2": "atlases/beastmaster_f-1@2x.json"
+      }
+    },
+    {
+      "key": "beastmaster_f-2",
+      "group": "beastmaster_f",
+      "png": {
+        "1": "atlases/beastmaster_f-2.png",
+        "2": "atlases/beastmaster_f-2@2x.png"
+      },
+      "json": {
+        "1": "atlases/beastmaster_f-2.json",
+        "2": "atlases/beastmaster_f-2@2x.json"
+      }
+    },
+    {
+      "key": "beastmaster_m-0",
+      "group": "beastmaster_m",
+      "png": {
+        "1": "atlases/beastmaster_m-0.png",
+        "2": "atlases/beastmaster_m-0@2x.png"
+      },
+      "json": {
+        "1": "atlases/beastmaster_m-0.json",
+        "2": "atlases/beastmaster_m-0@2x.json"
+      }
+    },
+    {
+      "key": "beastmaster_m-1",
+      "group": "beastmaster_m",
+      "png": {
+        "1": "atlases/beastmaster_m-1.png",
+        "2": "atlases/beastmaster_m-1@2x.png"
+      },
+      "json": {
+        "1": "atlases/beastmaster_m-1.json",
+        "2": "atlases/beastmaster_m-1@2x.json"
+      }
+    },
+    {
+      "key": "beastmaster_m-2",
+      "group": "beastmaster_m",
+      "png": {
+        "1": "atlases/beastmaster_m-2.png",
+        "2": "atlases/beastmaster_m-2@2x.png"
+      },
+      "json": {
+        "1": "atlases/beastmaster_m-2.json",
+        "2": "atlases/beastmaster_m-2@2x.json"
+      }
+    },
+    {
+      "key": "beasts-0",
+      "group": "beasts",
+      "png": {
+        "1": "atlases/beasts-0.png",
+        "2": "atlases/beasts-0@2x.png"
+      },
+      "json": {
+        "1": "atlases/beasts-0.json",
+        "2": "atlases/beasts-0@2x.json"
+      }
+    },
+    {
+      "key": "beasts-1",
+      "group": "beasts",
+      "png": {
+        "1": "atlases/beasts-1.png",
+        "2": "atlases/beasts-1@2x.png"
+      },
+      "json": {
+        "1": "atlases/beasts-1.json",
+        "2": "atlases/beasts-1@2x.json"
+      }
+    },
+    {
       "key": "boss_crystal_crab-0",
       "group": "boss_crystal_crab",
       "png": {
@@ -527,6 +623,30 @@
       }
     },
     {
+      "key": "fx_beastmaster-0",
+      "group": "fx_beastmaster",
+      "png": {
+        "1": "atlases/fx_beastmaster-0.png",
+        "2": "atlases/fx_beastmaster-0@2x.png"
+      },
+      "json": {
+        "1": "atlases/fx_beastmaster-0.json",
+        "2": "atlases/fx_beastmaster-0@2x.json"
+      }
+    },
+    {
+      "key": "fx_beastmaster-1",
+      "group": "fx_beastmaster",
+      "png": {
+        "1": "atlases/fx_beastmaster-1.png",
+        "2": "atlases/fx_beastmaster-1@2x.png"
+      },
+      "json": {
+        "1": "atlases/fx_beastmaster-1.json",
+        "2": "atlases/fx_beastmaster-1@2x.json"
+      }
+    },
+    {
       "key": "fx_enemies",
       "group": "fx_enemies",
       "png": {
@@ -791,6 +911,18 @@
       }
     },
     {
+      "key": "icons_items_beastmaster",
+      "group": "icons_items",
+      "png": {
+        "1": "atlases/icons_items_beastmaster.png",
+        "2": "atlases/icons_items_beastmaster@2x.png"
+      },
+      "json": {
+        "1": "atlases/icons_items_beastmaster.json",
+        "2": "atlases/icons_items_beastmaster@2x.json"
+      }
+    },
+    {
       "key": "icons_portraits",
       "group": "icons_portraits",
       "png": {
@@ -812,6 +944,18 @@
       "json": {
         "1": "atlases/icons_skills.json",
         "2": "atlases/icons_skills@2x.json"
+      }
+    },
+    {
+      "key": "icons_skills_beastmaster",
+      "group": "icons_skills",
+      "png": {
+        "1": "atlases/icons_skills_beastmaster.png",
+        "2": "atlases/icons_skills_beastmaster@2x.png"
+      },
+      "json": {
+        "1": "atlases/icons_skills_beastmaster.json",
+        "2": "atlases/icons_skills_beastmaster@2x.json"
       }
     },
     {
@@ -3982,6 +4126,2088 @@
       "loop": false,
       "events": {
         "4": "hit"
+      }
+    },
+    {
+      "key": "beastmaster_f.attack_gun.down",
+      "atlas": "beastmaster_f-0",
+      "frames": [
+        "attack_gun_down/00",
+        "attack_gun_down/01",
+        "attack_gun_down/02",
+        "attack_gun_down/03"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "beastmaster_f.attack_gun.side",
+      "atlas": "beastmaster_f-0",
+      "frames": [
+        "attack_gun_side/00",
+        "attack_gun_side/01",
+        "attack_gun_side/02",
+        "attack_gun_side/03"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "beastmaster_f.attack_gun.up",
+      "atlas": "beastmaster_f-0",
+      "frames": [
+        "attack_gun_up/00",
+        "attack_gun_up/01",
+        "attack_gun_up/02",
+        "attack_gun_up/03"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "beastmaster_f.attack_hammer.down",
+      "atlas": "beastmaster_f-0",
+      "frames": [
+        "attack_hammer_down/00",
+        "attack_hammer_down/01",
+        "attack_hammer_down/02",
+        "attack_hammer_down/03",
+        "attack_hammer_down/04",
+        "attack_hammer_down/05",
+        "attack_hammer_down/06",
+        "attack_hammer_down/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "hit"
+      }
+    },
+    {
+      "key": "beastmaster_f.attack_hammer.side",
+      "atlas": "beastmaster_f-0",
+      "frames": [
+        "attack_hammer_side/00",
+        "attack_hammer_side/01",
+        "attack_hammer_side/02",
+        "attack_hammer_side/03",
+        "attack_hammer_side/04",
+        "attack_hammer_side/05",
+        "attack_hammer_side/06",
+        "attack_hammer_side/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "hit"
+      }
+    },
+    {
+      "key": "beastmaster_f.attack_hammer.up",
+      "atlas": "beastmaster_f-0",
+      "frames": [
+        "attack_hammer_up/00",
+        "attack_hammer_up/01",
+        "attack_hammer_up/02",
+        "attack_hammer_up/03",
+        "attack_hammer_up/04",
+        "attack_hammer_up/05",
+        "attack_hammer_up/06",
+        "attack_hammer_up/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "hit"
+      }
+    },
+    {
+      "key": "beastmaster_f.attack_sword.down",
+      "atlas": "beastmaster_f-0",
+      "frames": [
+        "attack_sword_down/00",
+        "attack_sword_down/01",
+        "attack_sword_down/02",
+        "attack_sword_down/03",
+        "attack_sword_down/04",
+        "attack_sword_down/05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "2": "hit"
+      }
+    },
+    {
+      "key": "beastmaster_f.attack_sword.side",
+      "atlas": "beastmaster_f-0",
+      "frames": [
+        "attack_sword_side/00",
+        "attack_sword_side/01",
+        "attack_sword_side/02",
+        "attack_sword_side/03",
+        "attack_sword_side/04",
+        "attack_sword_side/05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "2": "hit"
+      }
+    },
+    {
+      "key": "beastmaster_f.attack_sword.up",
+      "atlas": "beastmaster_f-0",
+      "frames": [
+        "attack_sword_up/00",
+        "attack_sword_up/01",
+        "attack_sword_up/02",
+        "attack_sword_up/03",
+        "attack_sword_up/04",
+        "attack_sword_up/05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "2": "hit"
+      }
+    },
+    {
+      "key": "beastmaster_f.block.down",
+      "atlas": "beastmaster_f-0",
+      "frames": [
+        "block_down/00",
+        "block_down/01",
+        "block_down/02",
+        "block_down/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "2": "block"
+      }
+    },
+    {
+      "key": "beastmaster_f.block.side",
+      "atlas": "beastmaster_f-0",
+      "frames": [
+        "block_side/00",
+        "block_side/01",
+        "block_side/02",
+        "block_side/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "2": "block"
+      }
+    },
+    {
+      "key": "beastmaster_f.block.up",
+      "atlas": "beastmaster_f-0",
+      "frames": [
+        "block_up/00",
+        "block_up/01",
+        "block_up/02",
+        "block_up/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "2": "block"
+      }
+    },
+    {
+      "key": "beastmaster_f.hurt.down",
+      "atlas": "beastmaster_f-0",
+      "frames": [
+        "hurt_down/00",
+        "hurt_down/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "beastmaster_f.hurt.side",
+      "atlas": "beastmaster_f-0",
+      "frames": [
+        "hurt_side/00",
+        "hurt_side/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "beastmaster_f.hurt.up",
+      "atlas": "beastmaster_f-0",
+      "frames": [
+        "hurt_up/00",
+        "hurt_up/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "beastmaster_f.hurt_gun.down",
+      "atlas": "beastmaster_f-0",
+      "frames": [
+        "hurt_gun_down/00",
+        "hurt_gun_down/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "beastmaster_f.hurt_gun.side",
+      "atlas": "beastmaster_f-0",
+      "frames": [
+        "hurt_gun_side/00",
+        "hurt_gun_side/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "beastmaster_f.hurt_gun.up",
+      "atlas": "beastmaster_f-0",
+      "frames": [
+        "hurt_gun_up/00",
+        "hurt_gun_up/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "beastmaster_f.hurt_hammer.down",
+      "atlas": "beastmaster_f-0",
+      "frames": [
+        "hurt_hammer_down/00",
+        "hurt_hammer_down/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "beastmaster_f.hurt_hammer.side",
+      "atlas": "beastmaster_f-0",
+      "frames": [
+        "hurt_hammer_side/00",
+        "hurt_hammer_side/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "beastmaster_f.hurt_hammer.up",
+      "atlas": "beastmaster_f-0",
+      "frames": [
+        "hurt_hammer_up/00",
+        "hurt_hammer_up/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "beastmaster_f.idle.down",
+      "atlas": "beastmaster_f-0",
+      "frames": [
+        "idle_down/00",
+        "idle_down/01",
+        "idle_down/02",
+        "idle_down/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "beastmaster_f.idle.side",
+      "atlas": "beastmaster_f-0",
+      "frames": [
+        "idle_side/00",
+        "idle_side/01",
+        "idle_side/02",
+        "idle_side/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "beastmaster_f.idle.up",
+      "atlas": "beastmaster_f-0",
+      "frames": [
+        "idle_up/00",
+        "idle_up/01",
+        "idle_up/02",
+        "idle_up/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "beastmaster_f.idle_gun.down",
+      "atlas": "beastmaster_f-0",
+      "frames": [
+        "idle_gun_down/00",
+        "idle_gun_down/01",
+        "idle_gun_down/02",
+        "idle_gun_down/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "beastmaster_f.idle_gun.side",
+      "atlas": "beastmaster_f-0",
+      "frames": [
+        "idle_gun_side/00",
+        "idle_gun_side/01",
+        "idle_gun_side/02",
+        "idle_gun_side/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "beastmaster_f.idle_gun.up",
+      "atlas": "beastmaster_f-0",
+      "frames": [
+        "idle_gun_up/00",
+        "idle_gun_up/01",
+        "idle_gun_up/02",
+        "idle_gun_up/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "beastmaster_f.idle_hammer.down",
+      "atlas": "beastmaster_f-0",
+      "frames": [
+        "idle_hammer_down/00",
+        "idle_hammer_down/01",
+        "idle_hammer_down/02",
+        "idle_hammer_down/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "beastmaster_f.idle_hammer.side",
+      "atlas": "beastmaster_f-0",
+      "frames": [
+        "idle_hammer_side/00",
+        "idle_hammer_side/01",
+        "idle_hammer_side/02",
+        "idle_hammer_side/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "beastmaster_f.idle_hammer.up",
+      "atlas": "beastmaster_f-1",
+      "frames": [
+        "idle_hammer_up/00",
+        "idle_hammer_up/01",
+        "idle_hammer_up/02",
+        "idle_hammer_up/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "beastmaster_f.levelup.down",
+      "atlas": "beastmaster_f-1",
+      "frames": [
+        "levelup_down/00",
+        "levelup_down/01",
+        "levelup_down/02",
+        "levelup_down/03",
+        "levelup_down/04",
+        "levelup_down/05",
+        "levelup_down/06",
+        "levelup_down/07"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "beastmaster_f.rescued.down",
+      "atlas": "beastmaster_f-1",
+      "frames": [
+        "rescued_down/00",
+        "rescued_down/01",
+        "rescued_down/02",
+        "rescued_down/03",
+        "rescued_down/04",
+        "rescued_down/05"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "beastmaster_f.run.down",
+      "atlas": "beastmaster_f-1",
+      "frames": [
+        "run_down/00",
+        "run_down/01",
+        "run_down/02",
+        "run_down/03",
+        "run_down/04",
+        "run_down/05",
+        "run_down/06",
+        "run_down/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "beastmaster_f.run.side",
+      "atlas": "beastmaster_f-1",
+      "frames": [
+        "run_side/00",
+        "run_side/01",
+        "run_side/02",
+        "run_side/03",
+        "run_side/04",
+        "run_side/05",
+        "run_side/06",
+        "run_side/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "beastmaster_f.run.up",
+      "atlas": "beastmaster_f-1",
+      "frames": [
+        "run_up/00",
+        "run_up/01",
+        "run_up/02",
+        "run_up/03",
+        "run_up/04",
+        "run_up/05",
+        "run_up/06",
+        "run_up/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "beastmaster_f.run_gun.down",
+      "atlas": "beastmaster_f-1",
+      "frames": [
+        "run_gun_down/00",
+        "run_gun_down/01",
+        "run_gun_down/02",
+        "run_gun_down/03",
+        "run_gun_down/04",
+        "run_gun_down/05",
+        "run_gun_down/06",
+        "run_gun_down/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "beastmaster_f.run_gun.side",
+      "atlas": "beastmaster_f-1",
+      "frames": [
+        "run_gun_side/00",
+        "run_gun_side/01",
+        "run_gun_side/02",
+        "run_gun_side/03",
+        "run_gun_side/04",
+        "run_gun_side/05",
+        "run_gun_side/06",
+        "run_gun_side/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "beastmaster_f.run_gun.up",
+      "atlas": "beastmaster_f-1",
+      "frames": [
+        "run_gun_up/00",
+        "run_gun_up/01",
+        "run_gun_up/02",
+        "run_gun_up/03",
+        "run_gun_up/04",
+        "run_gun_up/05",
+        "run_gun_up/06",
+        "run_gun_up/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "beastmaster_f.run_hammer.down",
+      "atlas": "beastmaster_f-1",
+      "frames": [
+        "run_hammer_down/00",
+        "run_hammer_down/01",
+        "run_hammer_down/02",
+        "run_hammer_down/03",
+        "run_hammer_down/04",
+        "run_hammer_down/05",
+        "run_hammer_down/06",
+        "run_hammer_down/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "beastmaster_f.run_hammer.side",
+      "atlas": "beastmaster_f-1",
+      "frames": [
+        "run_hammer_side/00",
+        "run_hammer_side/01",
+        "run_hammer_side/02",
+        "run_hammer_side/03",
+        "run_hammer_side/04",
+        "run_hammer_side/05",
+        "run_hammer_side/06",
+        "run_hammer_side/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "beastmaster_f.run_hammer.up",
+      "atlas": "beastmaster_f-1",
+      "frames": [
+        "run_hammer_up/00",
+        "run_hammer_up/01",
+        "run_hammer_up/02",
+        "run_hammer_up/03",
+        "run_hammer_up/04",
+        "run_hammer_up/05",
+        "run_hammer_up/06",
+        "run_hammer_up/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "beastmaster_f.skill_cast.down",
+      "atlas": "beastmaster_f-1",
+      "frames": [
+        "skill_cast_down/00",
+        "skill_cast_down/01",
+        "skill_cast_down/02",
+        "skill_cast_down/03",
+        "skill_cast_down/04",
+        "skill_cast_down/05",
+        "skill_cast_down/06",
+        "skill_cast_down/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "beastmaster_f.skill_cast.side",
+      "atlas": "beastmaster_f-1",
+      "frames": [
+        "skill_cast_side/00",
+        "skill_cast_side/01",
+        "skill_cast_side/02",
+        "skill_cast_side/03",
+        "skill_cast_side/04",
+        "skill_cast_side/05",
+        "skill_cast_side/06",
+        "skill_cast_side/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "beastmaster_f.skill_cast.up",
+      "atlas": "beastmaster_f-1",
+      "frames": [
+        "skill_cast_up/00",
+        "skill_cast_up/01",
+        "skill_cast_up/02",
+        "skill_cast_up/03",
+        "skill_cast_up/04",
+        "skill_cast_up/05",
+        "skill_cast_up/06",
+        "skill_cast_up/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "beastmaster_f.skill_gun.down",
+      "atlas": "beastmaster_f-2",
+      "frames": [
+        "skill_gun_down/00",
+        "skill_gun_down/01",
+        "skill_gun_down/02",
+        "skill_gun_down/03",
+        "skill_gun_down/04",
+        "skill_gun_down/05",
+        "skill_gun_down/06",
+        "skill_gun_down/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "beastmaster_f.skill_gun.side",
+      "atlas": "beastmaster_f-2",
+      "frames": [
+        "skill_gun_side/00",
+        "skill_gun_side/01",
+        "skill_gun_side/02",
+        "skill_gun_side/03",
+        "skill_gun_side/04",
+        "skill_gun_side/05",
+        "skill_gun_side/06",
+        "skill_gun_side/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "beastmaster_f.skill_gun.up",
+      "atlas": "beastmaster_f-2",
+      "frames": [
+        "skill_gun_up/00",
+        "skill_gun_up/01",
+        "skill_gun_up/02",
+        "skill_gun_up/03",
+        "skill_gun_up/04",
+        "skill_gun_up/05",
+        "skill_gun_up/06",
+        "skill_gun_up/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "beastmaster_f.skill_hammer.down",
+      "atlas": "beastmaster_f-2",
+      "frames": [
+        "skill_hammer_down/00",
+        "skill_hammer_down/01",
+        "skill_hammer_down/02",
+        "skill_hammer_down/03",
+        "skill_hammer_down/04",
+        "skill_hammer_down/05",
+        "skill_hammer_down/06",
+        "skill_hammer_down/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "hit"
+      }
+    },
+    {
+      "key": "beastmaster_f.skill_hammer.side",
+      "atlas": "beastmaster_f-2",
+      "frames": [
+        "skill_hammer_side/00",
+        "skill_hammer_side/01",
+        "skill_hammer_side/02",
+        "skill_hammer_side/03",
+        "skill_hammer_side/04",
+        "skill_hammer_side/05",
+        "skill_hammer_side/06",
+        "skill_hammer_side/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "hit"
+      }
+    },
+    {
+      "key": "beastmaster_f.skill_hammer.up",
+      "atlas": "beastmaster_f-2",
+      "frames": [
+        "skill_hammer_up/00",
+        "skill_hammer_up/01",
+        "skill_hammer_up/02",
+        "skill_hammer_up/03",
+        "skill_hammer_up/04",
+        "skill_hammer_up/05",
+        "skill_hammer_up/06",
+        "skill_hammer_up/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "hit"
+      }
+    },
+    {
+      "key": "beastmaster_m.attack_gun.down",
+      "atlas": "beastmaster_m-0",
+      "frames": [
+        "attack_gun_down/00",
+        "attack_gun_down/01",
+        "attack_gun_down/02",
+        "attack_gun_down/03"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "beastmaster_m.attack_gun.side",
+      "atlas": "beastmaster_m-0",
+      "frames": [
+        "attack_gun_side/00",
+        "attack_gun_side/01",
+        "attack_gun_side/02",
+        "attack_gun_side/03"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "beastmaster_m.attack_gun.up",
+      "atlas": "beastmaster_m-0",
+      "frames": [
+        "attack_gun_up/00",
+        "attack_gun_up/01",
+        "attack_gun_up/02",
+        "attack_gun_up/03"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "beastmaster_m.attack_hammer.down",
+      "atlas": "beastmaster_m-0",
+      "frames": [
+        "attack_hammer_down/00",
+        "attack_hammer_down/01",
+        "attack_hammer_down/02",
+        "attack_hammer_down/03",
+        "attack_hammer_down/04",
+        "attack_hammer_down/05",
+        "attack_hammer_down/06",
+        "attack_hammer_down/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "hit"
+      }
+    },
+    {
+      "key": "beastmaster_m.attack_hammer.side",
+      "atlas": "beastmaster_m-0",
+      "frames": [
+        "attack_hammer_side/00",
+        "attack_hammer_side/01",
+        "attack_hammer_side/02",
+        "attack_hammer_side/03",
+        "attack_hammer_side/04",
+        "attack_hammer_side/05",
+        "attack_hammer_side/06",
+        "attack_hammer_side/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "hit"
+      }
+    },
+    {
+      "key": "beastmaster_m.attack_hammer.up",
+      "atlas": "beastmaster_m-0",
+      "frames": [
+        "attack_hammer_up/00",
+        "attack_hammer_up/01",
+        "attack_hammer_up/02",
+        "attack_hammer_up/03",
+        "attack_hammer_up/04",
+        "attack_hammer_up/05",
+        "attack_hammer_up/06",
+        "attack_hammer_up/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "hit"
+      }
+    },
+    {
+      "key": "beastmaster_m.attack_sword.down",
+      "atlas": "beastmaster_m-0",
+      "frames": [
+        "attack_sword_down/00",
+        "attack_sword_down/01",
+        "attack_sword_down/02",
+        "attack_sword_down/03",
+        "attack_sword_down/04",
+        "attack_sword_down/05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "2": "hit"
+      }
+    },
+    {
+      "key": "beastmaster_m.attack_sword.side",
+      "atlas": "beastmaster_m-0",
+      "frames": [
+        "attack_sword_side/00",
+        "attack_sword_side/01",
+        "attack_sword_side/02",
+        "attack_sword_side/03",
+        "attack_sword_side/04",
+        "attack_sword_side/05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "2": "hit"
+      }
+    },
+    {
+      "key": "beastmaster_m.attack_sword.up",
+      "atlas": "beastmaster_m-0",
+      "frames": [
+        "attack_sword_up/00",
+        "attack_sword_up/01",
+        "attack_sword_up/02",
+        "attack_sword_up/03",
+        "attack_sword_up/04",
+        "attack_sword_up/05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "2": "hit"
+      }
+    },
+    {
+      "key": "beastmaster_m.block.down",
+      "atlas": "beastmaster_m-0",
+      "frames": [
+        "block_down/00",
+        "block_down/01",
+        "block_down/02",
+        "block_down/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "2": "block"
+      }
+    },
+    {
+      "key": "beastmaster_m.block.side",
+      "atlas": "beastmaster_m-0",
+      "frames": [
+        "block_side/00",
+        "block_side/01",
+        "block_side/02",
+        "block_side/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "2": "block"
+      }
+    },
+    {
+      "key": "beastmaster_m.block.up",
+      "atlas": "beastmaster_m-0",
+      "frames": [
+        "block_up/00",
+        "block_up/01",
+        "block_up/02",
+        "block_up/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "2": "block"
+      }
+    },
+    {
+      "key": "beastmaster_m.hurt.down",
+      "atlas": "beastmaster_m-0",
+      "frames": [
+        "hurt_down/00",
+        "hurt_down/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "beastmaster_m.hurt.side",
+      "atlas": "beastmaster_m-0",
+      "frames": [
+        "hurt_side/00",
+        "hurt_side/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "beastmaster_m.hurt.up",
+      "atlas": "beastmaster_m-0",
+      "frames": [
+        "hurt_up/00",
+        "hurt_up/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "beastmaster_m.hurt_gun.down",
+      "atlas": "beastmaster_m-0",
+      "frames": [
+        "hurt_gun_down/00",
+        "hurt_gun_down/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "beastmaster_m.hurt_gun.side",
+      "atlas": "beastmaster_m-0",
+      "frames": [
+        "hurt_gun_side/00",
+        "hurt_gun_side/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "beastmaster_m.hurt_gun.up",
+      "atlas": "beastmaster_m-0",
+      "frames": [
+        "hurt_gun_up/00",
+        "hurt_gun_up/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "beastmaster_m.hurt_hammer.down",
+      "atlas": "beastmaster_m-0",
+      "frames": [
+        "hurt_hammer_down/00",
+        "hurt_hammer_down/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "beastmaster_m.hurt_hammer.side",
+      "atlas": "beastmaster_m-0",
+      "frames": [
+        "hurt_hammer_side/00",
+        "hurt_hammer_side/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "beastmaster_m.hurt_hammer.up",
+      "atlas": "beastmaster_m-0",
+      "frames": [
+        "hurt_hammer_up/00",
+        "hurt_hammer_up/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "beastmaster_m.idle.down",
+      "atlas": "beastmaster_m-0",
+      "frames": [
+        "idle_down/00",
+        "idle_down/01",
+        "idle_down/02",
+        "idle_down/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "beastmaster_m.idle.side",
+      "atlas": "beastmaster_m-0",
+      "frames": [
+        "idle_side/00",
+        "idle_side/01",
+        "idle_side/02",
+        "idle_side/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "beastmaster_m.idle.up",
+      "atlas": "beastmaster_m-0",
+      "frames": [
+        "idle_up/00",
+        "idle_up/01",
+        "idle_up/02",
+        "idle_up/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "beastmaster_m.idle_gun.down",
+      "atlas": "beastmaster_m-0",
+      "frames": [
+        "idle_gun_down/00",
+        "idle_gun_down/01",
+        "idle_gun_down/02",
+        "idle_gun_down/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "beastmaster_m.idle_gun.side",
+      "atlas": "beastmaster_m-0",
+      "frames": [
+        "idle_gun_side/00",
+        "idle_gun_side/01",
+        "idle_gun_side/02",
+        "idle_gun_side/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "beastmaster_m.idle_gun.up",
+      "atlas": "beastmaster_m-0",
+      "frames": [
+        "idle_gun_up/00",
+        "idle_gun_up/01",
+        "idle_gun_up/02",
+        "idle_gun_up/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "beastmaster_m.idle_hammer.down",
+      "atlas": "beastmaster_m-0",
+      "frames": [
+        "idle_hammer_down/00",
+        "idle_hammer_down/01",
+        "idle_hammer_down/02",
+        "idle_hammer_down/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "beastmaster_m.idle_hammer.side",
+      "atlas": "beastmaster_m-0",
+      "frames": [
+        "idle_hammer_side/00",
+        "idle_hammer_side/01",
+        "idle_hammer_side/02",
+        "idle_hammer_side/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "beastmaster_m.idle_hammer.up",
+      "atlas": "beastmaster_m-1",
+      "frames": [
+        "idle_hammer_up/00",
+        "idle_hammer_up/01",
+        "idle_hammer_up/02",
+        "idle_hammer_up/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "beastmaster_m.levelup.down",
+      "atlas": "beastmaster_m-1",
+      "frames": [
+        "levelup_down/00",
+        "levelup_down/01",
+        "levelup_down/02",
+        "levelup_down/03",
+        "levelup_down/04",
+        "levelup_down/05",
+        "levelup_down/06",
+        "levelup_down/07"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "beastmaster_m.rescued.down",
+      "atlas": "beastmaster_m-1",
+      "frames": [
+        "rescued_down/00",
+        "rescued_down/01",
+        "rescued_down/02",
+        "rescued_down/03",
+        "rescued_down/04",
+        "rescued_down/05"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "beastmaster_m.run.down",
+      "atlas": "beastmaster_m-1",
+      "frames": [
+        "run_down/00",
+        "run_down/01",
+        "run_down/02",
+        "run_down/03",
+        "run_down/04",
+        "run_down/05",
+        "run_down/06",
+        "run_down/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "beastmaster_m.run.side",
+      "atlas": "beastmaster_m-1",
+      "frames": [
+        "run_side/00",
+        "run_side/01",
+        "run_side/02",
+        "run_side/03",
+        "run_side/04",
+        "run_side/05",
+        "run_side/06",
+        "run_side/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "beastmaster_m.run.up",
+      "atlas": "beastmaster_m-1",
+      "frames": [
+        "run_up/00",
+        "run_up/01",
+        "run_up/02",
+        "run_up/03",
+        "run_up/04",
+        "run_up/05",
+        "run_up/06",
+        "run_up/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "beastmaster_m.run_gun.down",
+      "atlas": "beastmaster_m-1",
+      "frames": [
+        "run_gun_down/00",
+        "run_gun_down/01",
+        "run_gun_down/02",
+        "run_gun_down/03",
+        "run_gun_down/04",
+        "run_gun_down/05",
+        "run_gun_down/06",
+        "run_gun_down/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "beastmaster_m.run_gun.side",
+      "atlas": "beastmaster_m-1",
+      "frames": [
+        "run_gun_side/00",
+        "run_gun_side/01",
+        "run_gun_side/02",
+        "run_gun_side/03",
+        "run_gun_side/04",
+        "run_gun_side/05",
+        "run_gun_side/06",
+        "run_gun_side/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "beastmaster_m.run_gun.up",
+      "atlas": "beastmaster_m-1",
+      "frames": [
+        "run_gun_up/00",
+        "run_gun_up/01",
+        "run_gun_up/02",
+        "run_gun_up/03",
+        "run_gun_up/04",
+        "run_gun_up/05",
+        "run_gun_up/06",
+        "run_gun_up/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "beastmaster_m.run_hammer.down",
+      "atlas": "beastmaster_m-1",
+      "frames": [
+        "run_hammer_down/00",
+        "run_hammer_down/01",
+        "run_hammer_down/02",
+        "run_hammer_down/03",
+        "run_hammer_down/04",
+        "run_hammer_down/05",
+        "run_hammer_down/06",
+        "run_hammer_down/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "beastmaster_m.run_hammer.side",
+      "atlas": "beastmaster_m-1",
+      "frames": [
+        "run_hammer_side/00",
+        "run_hammer_side/01",
+        "run_hammer_side/02",
+        "run_hammer_side/03",
+        "run_hammer_side/04",
+        "run_hammer_side/05",
+        "run_hammer_side/06",
+        "run_hammer_side/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "beastmaster_m.run_hammer.up",
+      "atlas": "beastmaster_m-1",
+      "frames": [
+        "run_hammer_up/00",
+        "run_hammer_up/01",
+        "run_hammer_up/02",
+        "run_hammer_up/03",
+        "run_hammer_up/04",
+        "run_hammer_up/05",
+        "run_hammer_up/06",
+        "run_hammer_up/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "beastmaster_m.skill_cast.down",
+      "atlas": "beastmaster_m-1",
+      "frames": [
+        "skill_cast_down/00",
+        "skill_cast_down/01",
+        "skill_cast_down/02",
+        "skill_cast_down/03",
+        "skill_cast_down/04",
+        "skill_cast_down/05",
+        "skill_cast_down/06",
+        "skill_cast_down/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "beastmaster_m.skill_cast.side",
+      "atlas": "beastmaster_m-1",
+      "frames": [
+        "skill_cast_side/00",
+        "skill_cast_side/01",
+        "skill_cast_side/02",
+        "skill_cast_side/03",
+        "skill_cast_side/04",
+        "skill_cast_side/05",
+        "skill_cast_side/06",
+        "skill_cast_side/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "beastmaster_m.skill_cast.up",
+      "atlas": "beastmaster_m-1",
+      "frames": [
+        "skill_cast_up/00",
+        "skill_cast_up/01",
+        "skill_cast_up/02",
+        "skill_cast_up/03",
+        "skill_cast_up/04",
+        "skill_cast_up/05",
+        "skill_cast_up/06",
+        "skill_cast_up/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "beastmaster_m.skill_gun.down",
+      "atlas": "beastmaster_m-2",
+      "frames": [
+        "skill_gun_down/00",
+        "skill_gun_down/01",
+        "skill_gun_down/02",
+        "skill_gun_down/03",
+        "skill_gun_down/04",
+        "skill_gun_down/05",
+        "skill_gun_down/06",
+        "skill_gun_down/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "beastmaster_m.skill_gun.side",
+      "atlas": "beastmaster_m-2",
+      "frames": [
+        "skill_gun_side/00",
+        "skill_gun_side/01",
+        "skill_gun_side/02",
+        "skill_gun_side/03",
+        "skill_gun_side/04",
+        "skill_gun_side/05",
+        "skill_gun_side/06",
+        "skill_gun_side/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "beastmaster_m.skill_gun.up",
+      "atlas": "beastmaster_m-2",
+      "frames": [
+        "skill_gun_up/00",
+        "skill_gun_up/01",
+        "skill_gun_up/02",
+        "skill_gun_up/03",
+        "skill_gun_up/04",
+        "skill_gun_up/05",
+        "skill_gun_up/06",
+        "skill_gun_up/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "beastmaster_m.skill_hammer.down",
+      "atlas": "beastmaster_m-2",
+      "frames": [
+        "skill_hammer_down/00",
+        "skill_hammer_down/01",
+        "skill_hammer_down/02",
+        "skill_hammer_down/03",
+        "skill_hammer_down/04",
+        "skill_hammer_down/05",
+        "skill_hammer_down/06",
+        "skill_hammer_down/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "hit"
+      }
+    },
+    {
+      "key": "beastmaster_m.skill_hammer.side",
+      "atlas": "beastmaster_m-2",
+      "frames": [
+        "skill_hammer_side/00",
+        "skill_hammer_side/01",
+        "skill_hammer_side/02",
+        "skill_hammer_side/03",
+        "skill_hammer_side/04",
+        "skill_hammer_side/05",
+        "skill_hammer_side/06",
+        "skill_hammer_side/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "hit"
+      }
+    },
+    {
+      "key": "beastmaster_m.skill_hammer.up",
+      "atlas": "beastmaster_m-2",
+      "frames": [
+        "skill_hammer_up/00",
+        "skill_hammer_up/01",
+        "skill_hammer_up/02",
+        "skill_hammer_up/03",
+        "skill_hammer_up/04",
+        "skill_hammer_up/05",
+        "skill_hammer_up/06",
+        "skill_hammer_up/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "hit"
+      }
+    },
+    {
+      "key": "beasts.bear_act.down",
+      "atlas": "beasts-0",
+      "frames": [
+        "bear_act_down/00",
+        "bear_act_down/01",
+        "bear_act_down/02",
+        "bear_act_down/03",
+        "bear_act_down/04",
+        "bear_act_down/05"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "beasts.bear_idle.down",
+      "atlas": "beasts-0",
+      "frames": [
+        "bear_idle_down/00",
+        "bear_idle_down/01",
+        "bear_idle_down/02",
+        "bear_idle_down/03",
+        "bear_idle_down/04",
+        "bear_idle_down/05"
+      ],
+      "fps": 7,
+      "loop": true
+    },
+    {
+      "key": "beasts.bear_spawn.down",
+      "atlas": "beasts-0",
+      "frames": [
+        "bear_spawn_down/00",
+        "bear_spawn_down/01",
+        "bear_spawn_down/02",
+        "bear_spawn_down/03",
+        "bear_spawn_down/04"
+      ],
+      "fps": 16,
+      "loop": false
+    },
+    {
+      "key": "beasts.bird_act.side",
+      "atlas": "beasts-0",
+      "frames": [
+        "bird_act_side/00",
+        "bird_act_side/01",
+        "bird_act_side/02",
+        "bird_act_side/03"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "beasts.bird_idle.side",
+      "atlas": "beasts-0",
+      "frames": [
+        "bird_idle_side/00",
+        "bird_idle_side/01",
+        "bird_idle_side/02",
+        "bird_idle_side/03",
+        "bird_idle_side/04",
+        "bird_idle_side/05"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "beasts.bird_spawn.side",
+      "atlas": "beasts-0",
+      "frames": [
+        "bird_spawn_side/00",
+        "bird_spawn_side/01",
+        "bird_spawn_side/02",
+        "bird_spawn_side/03"
+      ],
+      "fps": 16,
+      "loop": false
+    },
+    {
+      "key": "beasts.cub_bite.down",
+      "atlas": "beasts-0",
+      "frames": [
+        "cub_bite_down/00",
+        "cub_bite_down/01",
+        "cub_bite_down/02",
+        "cub_bite_down/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "beasts.cub_bite.side",
+      "atlas": "beasts-0",
+      "frames": [
+        "cub_bite_side/00",
+        "cub_bite_side/01",
+        "cub_bite_side/02",
+        "cub_bite_side/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "beasts.cub_bite.up",
+      "atlas": "beasts-0",
+      "frames": [
+        "cub_bite_up/00",
+        "cub_bite_up/01",
+        "cub_bite_up/02",
+        "cub_bite_up/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "beasts.cub_run.down",
+      "atlas": "beasts-0",
+      "frames": [
+        "cub_run_down/00",
+        "cub_run_down/01",
+        "cub_run_down/02",
+        "cub_run_down/03",
+        "cub_run_down/04",
+        "cub_run_down/05"
+      ],
+      "fps": 14,
+      "loop": true,
+      "events": {
+        "0": "step"
+      }
+    },
+    {
+      "key": "beasts.cub_run.side",
+      "atlas": "beasts-0",
+      "frames": [
+        "cub_run_side/00",
+        "cub_run_side/01",
+        "cub_run_side/02",
+        "cub_run_side/03",
+        "cub_run_side/04",
+        "cub_run_side/05"
+      ],
+      "fps": 14,
+      "loop": true,
+      "events": {
+        "0": "step"
+      }
+    },
+    {
+      "key": "beasts.cub_run.up",
+      "atlas": "beasts-0",
+      "frames": [
+        "cub_run_up/00",
+        "cub_run_up/01",
+        "cub_run_up/02",
+        "cub_run_up/03",
+        "cub_run_up/04",
+        "cub_run_up/05"
+      ],
+      "fps": 14,
+      "loop": true,
+      "events": {
+        "0": "step"
+      }
+    },
+    {
+      "key": "beasts.lifetree_act.down",
+      "atlas": "beasts-0",
+      "frames": [
+        "lifetree_act_down/00",
+        "lifetree_act_down/01",
+        "lifetree_act_down/02",
+        "lifetree_act_down/03"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "beasts.lifetree_idle.down",
+      "atlas": "beasts-0",
+      "frames": [
+        "lifetree_idle_down/00",
+        "lifetree_idle_down/01",
+        "lifetree_idle_down/02",
+        "lifetree_idle_down/03",
+        "lifetree_idle_down/04",
+        "lifetree_idle_down/05"
+      ],
+      "fps": 7,
+      "loop": true
+    },
+    {
+      "key": "beasts.lifetree_spawn.down",
+      "atlas": "beasts-0",
+      "frames": [
+        "lifetree_spawn_down/00",
+        "lifetree_spawn_down/01",
+        "lifetree_spawn_down/02",
+        "lifetree_spawn_down/03",
+        "lifetree_spawn_down/04"
+      ],
+      "fps": 16,
+      "loop": false
+    },
+    {
+      "key": "beasts.squirrel_bite.down",
+      "atlas": "beasts-0",
+      "frames": [
+        "squirrel_bite_down/00",
+        "squirrel_bite_down/01",
+        "squirrel_bite_down/02",
+        "squirrel_bite_down/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "beasts.squirrel_bite.side",
+      "atlas": "beasts-0",
+      "frames": [
+        "squirrel_bite_side/00",
+        "squirrel_bite_side/01",
+        "squirrel_bite_side/02",
+        "squirrel_bite_side/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "beasts.squirrel_bite.up",
+      "atlas": "beasts-0",
+      "frames": [
+        "squirrel_bite_up/00",
+        "squirrel_bite_up/01",
+        "squirrel_bite_up/02",
+        "squirrel_bite_up/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "beasts.squirrel_run.down",
+      "atlas": "beasts-0",
+      "frames": [
+        "squirrel_run_down/00",
+        "squirrel_run_down/01",
+        "squirrel_run_down/02",
+        "squirrel_run_down/03",
+        "squirrel_run_down/04",
+        "squirrel_run_down/05"
+      ],
+      "fps": 14,
+      "loop": true,
+      "events": {
+        "0": "step"
+      }
+    },
+    {
+      "key": "beasts.squirrel_run.side",
+      "atlas": "beasts-0",
+      "frames": [
+        "squirrel_run_side/00",
+        "squirrel_run_side/01",
+        "squirrel_run_side/02",
+        "squirrel_run_side/03",
+        "squirrel_run_side/04",
+        "squirrel_run_side/05"
+      ],
+      "fps": 14,
+      "loop": true,
+      "events": {
+        "0": "step"
+      }
+    },
+    {
+      "key": "beasts.squirrel_run.up",
+      "atlas": "beasts-0",
+      "frames": [
+        "squirrel_run_up/00",
+        "squirrel_run_up/01",
+        "squirrel_run_up/02",
+        "squirrel_run_up/03",
+        "squirrel_run_up/04",
+        "squirrel_run_up/05"
+      ],
+      "fps": 14,
+      "loop": true,
+      "events": {
+        "0": "step"
+      }
+    },
+    {
+      "key": "beasts.tiger_act.side",
+      "atlas": "beasts-0",
+      "frames": [
+        "tiger_act_side/00",
+        "tiger_act_side/01",
+        "tiger_act_side/02",
+        "tiger_act_side/03",
+        "tiger_act_side/04",
+        "tiger_act_side/05"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "2": "hit"
+      }
+    },
+    {
+      "key": "beasts.tiger_idle.side",
+      "atlas": "beasts-0",
+      "frames": [
+        "tiger_idle_side/00",
+        "tiger_idle_side/01",
+        "tiger_idle_side/02",
+        "tiger_idle_side/03",
+        "tiger_idle_side/04",
+        "tiger_idle_side/05"
+      ],
+      "fps": 7,
+      "loop": true
+    },
+    {
+      "key": "beasts.tiger_spawn.side",
+      "atlas": "beasts-0",
+      "frames": [
+        "tiger_spawn_side/00",
+        "tiger_spawn_side/01",
+        "tiger_spawn_side/02",
+        "tiger_spawn_side/03",
+        "tiger_spawn_side/04"
+      ],
+      "fps": 16,
+      "loop": false
+    },
+    {
+      "key": "beasts.treant_act.down",
+      "atlas": "beasts-0",
+      "frames": [
+        "treant_act_down/00",
+        "treant_act_down/01",
+        "treant_act_down/02",
+        "treant_act_down/03"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "2": "hit"
+      }
+    },
+    {
+      "key": "beasts.treant_idle.down",
+      "atlas": "beasts-1",
+      "frames": [
+        "treant_idle_down/00",
+        "treant_idle_down/01",
+        "treant_idle_down/02",
+        "treant_idle_down/03",
+        "treant_idle_down/04",
+        "treant_idle_down/05"
+      ],
+      "fps": 7,
+      "loop": true
+    },
+    {
+      "key": "beasts.treant_spawn.down",
+      "atlas": "beasts-1",
+      "frames": [
+        "treant_spawn_down/00",
+        "treant_spawn_down/01",
+        "treant_spawn_down/02",
+        "treant_spawn_down/03",
+        "treant_spawn_down/04"
+      ],
+      "fps": 16,
+      "loop": false
+    },
+    {
+      "key": "beasts.vanish_large.down",
+      "atlas": "beasts-1",
+      "frames": [
+        "vanish_large_down/00",
+        "vanish_large_down/01",
+        "vanish_large_down/02",
+        "vanish_large_down/03"
+      ],
+      "fps": 14,
+      "loop": false
+    },
+    {
+      "key": "beasts.vanish_small.down",
+      "atlas": "beasts-1",
+      "frames": [
+        "vanish_small_down/00",
+        "vanish_small_down/01",
+        "vanish_small_down/02",
+        "vanish_small_down/03"
+      ],
+      "fps": 14,
+      "loop": false
+    },
+    {
+      "key": "beasts.vanish_tree.down",
+      "atlas": "beasts-1",
+      "frames": [
+        "vanish_tree_down/00",
+        "vanish_tree_down/01",
+        "vanish_tree_down/02",
+        "vanish_tree_down/03"
+      ],
+      "fps": 14,
+      "loop": false
+    },
+    {
+      "key": "beasts.wolf_bite.down",
+      "atlas": "beasts-1",
+      "frames": [
+        "wolf_bite_down/00",
+        "wolf_bite_down/01",
+        "wolf_bite_down/02",
+        "wolf_bite_down/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "beasts.wolf_bite.side",
+      "atlas": "beasts-1",
+      "frames": [
+        "wolf_bite_side/00",
+        "wolf_bite_side/01",
+        "wolf_bite_side/02",
+        "wolf_bite_side/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "beasts.wolf_bite.up",
+      "atlas": "beasts-1",
+      "frames": [
+        "wolf_bite_up/00",
+        "wolf_bite_up/01",
+        "wolf_bite_up/02",
+        "wolf_bite_up/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "beasts.wolf_run.down",
+      "atlas": "beasts-1",
+      "frames": [
+        "wolf_run_down/00",
+        "wolf_run_down/01",
+        "wolf_run_down/02",
+        "wolf_run_down/03",
+        "wolf_run_down/04",
+        "wolf_run_down/05"
+      ],
+      "fps": 14,
+      "loop": true,
+      "events": {
+        "0": "step"
+      }
+    },
+    {
+      "key": "beasts.wolf_run.side",
+      "atlas": "beasts-1",
+      "frames": [
+        "wolf_run_side/00",
+        "wolf_run_side/01",
+        "wolf_run_side/02",
+        "wolf_run_side/03",
+        "wolf_run_side/04",
+        "wolf_run_side/05"
+      ],
+      "fps": 14,
+      "loop": true,
+      "events": {
+        "0": "step"
+      }
+    },
+    {
+      "key": "beasts.wolf_run.up",
+      "atlas": "beasts-1",
+      "frames": [
+        "wolf_run_up/00",
+        "wolf_run_up/01",
+        "wolf_run_up/02",
+        "wolf_run_up/03",
+        "wolf_run_up/04",
+        "wolf_run_up/05"
+      ],
+      "fps": 14,
+      "loop": true,
+      "events": {
+        "0": "step"
       }
     },
     {
@@ -11170,6 +13396,359 @@
       ],
       "fps": 10,
       "loop": false
+    },
+    {
+      "key": "fx_beastmaster.beast_root_wrap.side",
+      "atlas": "fx_beastmaster-0",
+      "frames": [
+        "beast_root_wrap_side/00",
+        "beast_root_wrap_side/01",
+        "beast_root_wrap_side/02",
+        "beast_root_wrap_side/03",
+        "beast_root_wrap_side/04",
+        "beast_root_wrap_side/05"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "fx_beastmaster.beaststaff_bolt.side",
+      "atlas": "fx_beastmaster-0",
+      "frames": [
+        "beaststaff_bolt_side/00",
+        "beaststaff_bolt_side/01",
+        "beaststaff_bolt_side/02",
+        "beaststaff_bolt_side/03"
+      ],
+      "fps": 14,
+      "loop": true
+    },
+    {
+      "key": "fx_beastmaster.beaststaff_slam.side",
+      "atlas": "fx_beastmaster-0",
+      "frames": [
+        "beaststaff_slam_side/00",
+        "beaststaff_slam_side/01",
+        "beaststaff_slam_side/02",
+        "beaststaff_slam_side/03",
+        "beaststaff_slam_side/04",
+        "beaststaff_slam_side/05",
+        "beaststaff_slam_side/06"
+      ],
+      "fps": 18,
+      "loop": false
+    },
+    {
+      "key": "fx_beastmaster.kit_beastmaster_sinhvat_10.side",
+      "atlas": "fx_beastmaster-0",
+      "frames": [
+        "kit_beastmaster_sinhvat_10_side/00",
+        "kit_beastmaster_sinhvat_10_side/01",
+        "kit_beastmaster_sinhvat_10_side/02",
+        "kit_beastmaster_sinhvat_10_side/03"
+      ],
+      "fps": 16,
+      "loop": true
+    },
+    {
+      "key": "fx_beastmaster.kit_beastmaster_sinhvat_10_hit.side",
+      "atlas": "fx_beastmaster-0",
+      "frames": [
+        "kit_beastmaster_sinhvat_10_hit_side/00",
+        "kit_beastmaster_sinhvat_10_hit_side/01",
+        "kit_beastmaster_sinhvat_10_hit_side/02",
+        "kit_beastmaster_sinhvat_10_hit_side/03",
+        "kit_beastmaster_sinhvat_10_hit_side/04"
+      ],
+      "fps": 20,
+      "loop": false
+    },
+    {
+      "key": "fx_beastmaster.kit_beastmaster_sinhvat_20.side",
+      "atlas": "fx_beastmaster-0",
+      "frames": [
+        "kit_beastmaster_sinhvat_20_side/00",
+        "kit_beastmaster_sinhvat_20_side/01",
+        "kit_beastmaster_sinhvat_20_side/02",
+        "kit_beastmaster_sinhvat_20_side/03",
+        "kit_beastmaster_sinhvat_20_side/04",
+        "kit_beastmaster_sinhvat_20_side/05",
+        "kit_beastmaster_sinhvat_20_side/06",
+        "kit_beastmaster_sinhvat_20_side/07"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "fx_beastmaster.kit_beastmaster_sinhvat_30.side",
+      "atlas": "fx_beastmaster-0",
+      "frames": [
+        "kit_beastmaster_sinhvat_30_side/00",
+        "kit_beastmaster_sinhvat_30_side/01",
+        "kit_beastmaster_sinhvat_30_side/02",
+        "kit_beastmaster_sinhvat_30_side/03",
+        "kit_beastmaster_sinhvat_30_side/04",
+        "kit_beastmaster_sinhvat_30_side/05",
+        "kit_beastmaster_sinhvat_30_side/06",
+        "kit_beastmaster_sinhvat_30_side/07"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "key": "fx_beastmaster.kit_beastmaster_sinhvat_40.side",
+      "atlas": "fx_beastmaster-0",
+      "frames": [
+        "kit_beastmaster_sinhvat_40_side/00",
+        "kit_beastmaster_sinhvat_40_side/01",
+        "kit_beastmaster_sinhvat_40_side/02",
+        "kit_beastmaster_sinhvat_40_side/03"
+      ],
+      "fps": 16,
+      "loop": true
+    },
+    {
+      "key": "fx_beastmaster.kit_beastmaster_sinhvat_40_hit.side",
+      "atlas": "fx_beastmaster-0",
+      "frames": [
+        "kit_beastmaster_sinhvat_40_hit_side/00",
+        "kit_beastmaster_sinhvat_40_hit_side/01",
+        "kit_beastmaster_sinhvat_40_hit_side/02",
+        "kit_beastmaster_sinhvat_40_hit_side/03",
+        "kit_beastmaster_sinhvat_40_hit_side/04"
+      ],
+      "fps": 20,
+      "loop": false
+    },
+    {
+      "key": "fx_beastmaster.kit_beastmaster_sinhvat_50.side",
+      "atlas": "fx_beastmaster-0",
+      "frames": [
+        "kit_beastmaster_sinhvat_50_side/00",
+        "kit_beastmaster_sinhvat_50_side/01",
+        "kit_beastmaster_sinhvat_50_side/02",
+        "kit_beastmaster_sinhvat_50_side/03",
+        "kit_beastmaster_sinhvat_50_side/04",
+        "kit_beastmaster_sinhvat_50_side/05",
+        "kit_beastmaster_sinhvat_50_side/06",
+        "kit_beastmaster_sinhvat_50_side/07"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "key": "fx_beastmaster.kit_beastmaster_sinhvat_50_hit.side",
+      "atlas": "fx_beastmaster-0",
+      "frames": [
+        "kit_beastmaster_sinhvat_50_hit_side/00",
+        "kit_beastmaster_sinhvat_50_hit_side/01",
+        "kit_beastmaster_sinhvat_50_hit_side/02",
+        "kit_beastmaster_sinhvat_50_hit_side/03",
+        "kit_beastmaster_sinhvat_50_hit_side/04",
+        "kit_beastmaster_sinhvat_50_hit_side/05"
+      ],
+      "fps": 16,
+      "loop": false
+    },
+    {
+      "key": "fx_beastmaster.kit_beastmaster_thucvat_10.side",
+      "atlas": "fx_beastmaster-0",
+      "frames": [
+        "kit_beastmaster_thucvat_10_side/00",
+        "kit_beastmaster_thucvat_10_side/01",
+        "kit_beastmaster_thucvat_10_side/02",
+        "kit_beastmaster_thucvat_10_side/03",
+        "kit_beastmaster_thucvat_10_side/04",
+        "kit_beastmaster_thucvat_10_side/05",
+        "kit_beastmaster_thucvat_10_side/06",
+        "kit_beastmaster_thucvat_10_side/07"
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "key": "fx_beastmaster.kit_beastmaster_thucvat_20.side",
+      "atlas": "fx_beastmaster-0",
+      "frames": [
+        "kit_beastmaster_thucvat_20_side/00",
+        "kit_beastmaster_thucvat_20_side/01",
+        "kit_beastmaster_thucvat_20_side/02",
+        "kit_beastmaster_thucvat_20_side/03"
+      ],
+      "fps": 14,
+      "loop": true
+    },
+    {
+      "key": "fx_beastmaster.kit_beastmaster_thucvat_20_hit.side",
+      "atlas": "fx_beastmaster-0",
+      "frames": [
+        "kit_beastmaster_thucvat_20_hit_side/00",
+        "kit_beastmaster_thucvat_20_hit_side/01",
+        "kit_beastmaster_thucvat_20_hit_side/02",
+        "kit_beastmaster_thucvat_20_hit_side/03",
+        "kit_beastmaster_thucvat_20_hit_side/04"
+      ],
+      "fps": 18,
+      "loop": false
+    },
+    {
+      "key": "fx_beastmaster.kit_beastmaster_thucvat_30.side",
+      "atlas": "fx_beastmaster-1",
+      "frames": [
+        "kit_beastmaster_thucvat_30_side/00",
+        "kit_beastmaster_thucvat_30_side/01",
+        "kit_beastmaster_thucvat_30_side/02",
+        "kit_beastmaster_thucvat_30_side/03",
+        "kit_beastmaster_thucvat_30_side/04",
+        "kit_beastmaster_thucvat_30_side/05",
+        "kit_beastmaster_thucvat_30_side/06",
+        "kit_beastmaster_thucvat_30_side/07"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "fx_beastmaster.kit_beastmaster_thucvat_40.side",
+      "atlas": "fx_beastmaster-1",
+      "frames": [
+        "kit_beastmaster_thucvat_40_side/00",
+        "kit_beastmaster_thucvat_40_side/01",
+        "kit_beastmaster_thucvat_40_side/02",
+        "kit_beastmaster_thucvat_40_side/03",
+        "kit_beastmaster_thucvat_40_side/04",
+        "kit_beastmaster_thucvat_40_side/05",
+        "kit_beastmaster_thucvat_40_side/06",
+        "kit_beastmaster_thucvat_40_side/07"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "fx_beastmaster.kit_beastmaster_thucvat_40_hit.side",
+      "atlas": "fx_beastmaster-1",
+      "frames": [
+        "kit_beastmaster_thucvat_40_hit_side/00",
+        "kit_beastmaster_thucvat_40_hit_side/01",
+        "kit_beastmaster_thucvat_40_hit_side/02",
+        "kit_beastmaster_thucvat_40_hit_side/03",
+        "kit_beastmaster_thucvat_40_hit_side/04",
+        "kit_beastmaster_thucvat_40_hit_side/05"
+      ],
+      "fps": 14,
+      "loop": false
+    },
+    {
+      "key": "fx_beastmaster.kit_beastmaster_thucvat_50.side",
+      "atlas": "fx_beastmaster-1",
+      "frames": [
+        "kit_beastmaster_thucvat_50_side/00",
+        "kit_beastmaster_thucvat_50_side/01",
+        "kit_beastmaster_thucvat_50_side/02",
+        "kit_beastmaster_thucvat_50_side/03",
+        "kit_beastmaster_thucvat_50_side/04",
+        "kit_beastmaster_thucvat_50_side/05",
+        "kit_beastmaster_thucvat_50_side/06",
+        "kit_beastmaster_thucvat_50_side/07"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "fx_beastmaster.tal_beastmaster_he1_f0.side",
+      "atlas": "fx_beastmaster-1",
+      "frames": [
+        "tal_beastmaster_he1_f0_side/00",
+        "tal_beastmaster_he1_f0_side/01",
+        "tal_beastmaster_he1_f0_side/02",
+        "tal_beastmaster_he1_f0_side/03",
+        "tal_beastmaster_he1_f0_side/04",
+        "tal_beastmaster_he1_f0_side/05",
+        "tal_beastmaster_he1_f0_side/06",
+        "tal_beastmaster_he1_f0_side/07"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "fx_beastmaster.tal_beastmaster_he1_f1.side",
+      "atlas": "fx_beastmaster-1",
+      "frames": [
+        "tal_beastmaster_he1_f1_side/00",
+        "tal_beastmaster_he1_f1_side/01",
+        "tal_beastmaster_he1_f1_side/02",
+        "tal_beastmaster_he1_f1_side/03",
+        "tal_beastmaster_he1_f1_side/04",
+        "tal_beastmaster_he1_f1_side/05",
+        "tal_beastmaster_he1_f1_side/06",
+        "tal_beastmaster_he1_f1_side/07"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "fx_beastmaster.vinewhip_bloom.side",
+      "atlas": "fx_beastmaster-1",
+      "frames": [
+        "vinewhip_bloom_side/00",
+        "vinewhip_bloom_side/01",
+        "vinewhip_bloom_side/02",
+        "vinewhip_bloom_side/03",
+        "vinewhip_bloom_side/04",
+        "vinewhip_bloom_side/05",
+        "vinewhip_bloom_side/06"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "fx_beastmaster.vinewhip_hit.side",
+      "atlas": "fx_beastmaster-1",
+      "frames": [
+        "vinewhip_hit_side/00",
+        "vinewhip_hit_side/01",
+        "vinewhip_hit_side/02",
+        "vinewhip_hit_side/03"
+      ],
+      "fps": 22,
+      "loop": false
+    },
+    {
+      "key": "fx_beastmaster.vinewhip_lash.side",
+      "atlas": "fx_beastmaster-1",
+      "frames": [
+        "vinewhip_lash_side/00",
+        "vinewhip_lash_side/01",
+        "vinewhip_lash_side/02",
+        "vinewhip_lash_side/03",
+        "vinewhip_lash_side/04",
+        "vinewhip_lash_side/05"
+      ],
+      "fps": 20,
+      "loop": false
+    },
+    {
+      "key": "fx_beastmaster.whistle_hit.side",
+      "atlas": "fx_beastmaster-1",
+      "frames": [
+        "whistle_hit_side/00",
+        "whistle_hit_side/01",
+        "whistle_hit_side/02",
+        "whistle_hit_side/03"
+      ],
+      "fps": 22,
+      "loop": false
+    },
+    {
+      "key": "fx_beastmaster.whistle_wave.side",
+      "atlas": "fx_beastmaster-1",
+      "frames": [
+        "whistle_wave_side/00",
+        "whistle_wave_side/01",
+        "whistle_wave_side/02",
+        "whistle_wave_side/03"
+      ],
+      "fps": 14,
+      "loop": true
     },
     {
       "key": "fx_enemies.badge_moon.side",
@@ -19223,6 +21802,16 @@
       "assassin_f-1",
       "assassin_m-0",
       "assassin_m-1",
+      "beastmaster_f-0",
+      "beastmaster_f-1",
+      "beastmaster_f-2",
+      "beastmaster_m-0",
+      "beastmaster_m-1",
+      "beastmaster_m-2",
+      "beasts-0",
+      "beasts-1",
+      "fx_beastmaster-0",
+      "fx_beastmaster-1",
       "fx_enemies",
       "fx_magic",
       "fx_ranged",
@@ -19245,8 +21834,10 @@
       "guardian_m-1",
       "icons_core",
       "icons_items",
+      "icons_items_beastmaster",
       "icons_portraits",
       "icons_skills",
+      "icons_skills_beastmaster",
       "icons_ui",
       "mage_f-0",
       "mage_f-1",

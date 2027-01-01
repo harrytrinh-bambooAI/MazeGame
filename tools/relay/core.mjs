@@ -267,9 +267,10 @@ export function createRelayCore(options = {}) {
     m.timer.unref?.();
   }
 
-  /** Chọn chủ phòng mới: bạn còn nối, chưa từ chối, chỗ nhỏ nhất. Không còn ai → báo hostLeft + đóng phòng ("đội nghỉ"). */
+  /** Chọn chủ phòng mới: bạn còn nối, chưa từ chối, đang trong ván trước (K-876: bé đang chờ không có ván để chạy), rồi chỗ nhỏ nhất. Không còn ai → báo hostLeft + đóng phòng ("đội nghỉ"). */
   function pickHost(room) {
-    const next = [...room.members.values()].filter((x) => x.ws && !room.declined.has(x.seat)).sort((a, b) => a.seat - b.seat)[0];
+    const waits = (x) => (room.locked && room.party && !room.party.has(x.seat) ? 1 : 0);
+    const next = [...room.members.values()].filter((x) => x.ws && !room.declined.has(x.seat)).sort((a, b) => waits(a) - waits(b) || a.seat - b.seat)[0];
     if (!next) {
       broadcast(room, { t: 'hostLeft' });
       closeRoom(room, 'host');
