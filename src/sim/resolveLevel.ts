@@ -24,7 +24,7 @@ export const bossLevelId = (regionId: string, difficulty: string) => (difficulty
 
 /**
  * `who`: người chơi vào màn — làng dùng để chọn NPC trạm vùng/trang trí theo tiến độ.
- * `partyN`: số người lúc dựng màn (1–3, mặc định 1): mê cung sinh ngẫu nhiên to hơn/nhiều quái hơn/lối rộng hơn theo `combat.partyScale[n]`.
+ * `partyN`: số người lúc dựng màn (1–6, mặc định 1): mê cung sinh ngẫu nhiên to hơn/nhiều quái hơn/lối rộng hơn theo `combat.partyScale[n]`.
  * Cùng id + cùng seed + n = 1 cho đúng màn cũ; màn làm tay, làng và phòng boss không đổi bố cục (boss/quái tự nhân chỉ số ở `World`).
  */
 export function resolveLevel(content: Content, levelId: string, playerLevel: number, who?: VillageVisitor, partyN = 1): ResolvedLevel {

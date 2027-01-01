@@ -44,7 +44,7 @@ describe('partyScale · bảng dữ liệu', () => {
       expect(ps['2'][key], key).toBeGreaterThanOrEqual(ps['1'][key]);
       expect(ps['3'][key], key).toBeGreaterThanOrEqual(ps['2'][key]);
     }
-    expect(partyScaleRow(content.combat, 9)).toBe(ps['3']);
+    expect(() => partyScaleRow(content.combat, 9)).toThrow(/thiếu hàng/); // TECH-101 T3: bỏ kẹp 3
     expect(partyScaleRow(content.combat, 0)).toBe(ps['1']);
   });
 });

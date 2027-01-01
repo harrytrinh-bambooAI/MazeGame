@@ -453,7 +453,7 @@ export const CombatSchema = z.object({
       heavyEnemies: z.array(z.string()).default([]),
       heavyMul: z.number().positive().default(1),
       /** Khiên cầm tay đỡ đòn 💨 (hệ số nhận sát thương; 0 = dùng shieldBlock.damageTaken). */
-      /** Đội 2 / 3 người: nhân thêm lên máu quái cơ bản và sàn minHits (partyScale đã nhân máu theo người; thiếu = ×1). */
+      /** Đội 2..6 người: nhân thêm lên máu quái cơ bản và sàn minHits (partyScale đã nhân máu theo người; thiếu = ×1). */
       partyCreepMul: z.array(z.number().positive()).default([]),
       /** Hồi chiêu đòn chí tử của boss (ms): đòn đến sớm hơn thì chỉ là đòn mạnh 💨 (không chí tử). */
       lethalCdMs: z.number().int().min(0).default(0),
@@ -503,7 +503,6 @@ export const CombatSchema = z.object({
       }),
     )
     .default({}),
-  /** Cân bằng theo số người (khóa "1" "2" "3"). */
   /** PD-634: trần tổng quái thường khi chơi một mình, theo id vùng (vắng = không trần). */
   soloEnemyCap: z.record(z.string(), z.number().int().positive()).default({}),
   /** 0.9.6 (S96-08): tàng hình — boss chỉ giảm ưu tiên bé đang ẩn (hệ số nhân lên đe dọa); đòn hiểm tính khi góc quái nhìn ↔ quái → bé lớn hơn `backstabArcDeg`. */
@@ -518,7 +517,8 @@ export const CombatSchema = z.object({
     breakCdMsBoss: z.number().int().min(0),
     breakCdMsElite: z.number().int().min(0),
   }).strict(),
-  partyScale: z.object({ '1': PartyScaleRow, '2': PartyScaleRow, '3': PartyScaleRow }),
+  /** Cân bằng theo số người (khóa "1".."6"; 4–6 tuỳ chọn, thiếu hàng thì lỗi lúc dựng màn đội cỡ đó). */
+  partyScale: z.object({ '1': PartyScaleRow, '2': PartyScaleRow, '3': PartyScaleRow, '4': PartyScaleRow.optional(), '5': PartyScaleRow.optional(), '6': PartyScaleRow.optional() }),
 });
 export type CombatDef = z.infer<typeof CombatSchema>;
 export type RangedKind = keyof CombatDef['ranged'];

@@ -23,7 +23,7 @@ import { Hero, isMelee } from './hero';
 import type { LevelDef, Spawn } from './level';
 import { VILLAGE_ID } from './village';
 import { BUFF_DROP_CHANCE, BUFF_IDS, BUFF_PICKUP_PAD, BUFFS, buffPool, POISON_LAYER_MUL, POISON_MAX_STACKS, POISON_TICK_MS, type BuffDrop, type BuffId, type PoisonChain, type PoisonFields, type PoisonSpec } from './buffs';
-import { CREDIT_RADIUS, MAX_PARTY, MAX_VILLAGE_PARTY, NO_LOS_PENALTY, REVIVE_RANGE, partyScaleRow, type PartyScaleRow } from './party';
+import { CREDIT_RADIUS, MAX_PARTY, MAX_VILLAGE_PARTY, NO_LOS_PENALTY, REVIVE_RANGE, partyCreepMul, partyScaleRow, type PartyScaleRow } from './party';
 import { Engines } from './engines';
 import './engines/spread';
 import './engines/stack';
@@ -580,7 +580,7 @@ export class World {
   /** BAL-08: hệ số quái cơ bản nhân theo số người hiện tại (`partyN`) + sàn theo nhân vật (đòn mạnh nhất; máu/giáp của chỗ 0). */
   private buildCreep(cfg: CreepScale): CreepScale {
     const content = this.content;
-    return { ...cfg, speed: this.partyN > 1 ? 1 : cfg.speed, ...(this.partyN > 1 ? { hp: cfg.hp * (content.combat.liveRules.partyCreepMul[this.partyN - 2] ?? 1), minHits: cfg.minHits * (content.combat.liveRules.partyCreepMul[this.partyN - 2] ?? 1) } : {}), heroHit: Math.max(...this.heroes.map((h) => Math.round(h.atk * h.basicMul))), heroHp: this.heroes[0]!.maxHp, heroDef: this.heroes[0]!.def, heavyIds: content.combat.liveRules.heavyEnemies, heavyMul: content.combat.liveRules.heavyMul, eliteVsCreep: content.combat.liveRules.eliteVsCreep, teleMs: content.combat.liveRules.telegraphMs };
+    return { ...cfg, speed: this.partyN > 1 ? 1 : cfg.speed, ...(this.partyN > 1 ? { hp: cfg.hp * partyCreepMul(content.combat, this.partyN), minHits: cfg.minHits * partyCreepMul(content.combat, this.partyN) } : {}), heroHit: Math.max(...this.heroes.map((h) => Math.round(h.atk * h.basicMul))), heroHp: this.heroes[0]!.maxHp, heroDef: this.heroes[0]!.def, heavyIds: content.combat.liveRules.heavyEnemies, heavyMul: content.combat.liveRules.heavyMul, eliteVsCreep: content.combat.liveRules.eliteVsCreep, teleMs: content.combat.liveRules.telegraphMs };
   }
 
   /** K-739: chủ phòng mới (World dựng từ phản chiếu chỉ có phần cơ bản) tính lại sàn quái sau khi đã gán đủ kit + chỉ số cho anh hùng. */

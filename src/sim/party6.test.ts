@@ -34,12 +34,12 @@ function runBots(w: World, ticks: number): string[] {
 const walk = (n: number, tick: number): HeroInput[] => Array.from({ length: n }, (_, i) => ({ ...NO_INPUT, mx: Math.cos((i * Math.PI) / 3 + tick / 90), my: Math.sin((i * Math.PI) / 3 + tick / 90) }));
 
 describe('World cờ party6 (US-092-11)', () => {
-  it('làng chung, cờ bật: dựng đủ 6 bé (chỗ 0..5), đi được, thang partyScale vẫn hàng "3"', () => {
+  it('làng chung, cờ bật: dựng đủ 6 bé (chỗ 0..5), đi được, thang partyScale hàng "6" (TECH-101 T3; làng không có quái)', () => {
     const w = village(6, true);
     expect(MAX_VILLAGE_PARTY).toBe(6);
     expect(w.heroes.map((h) => h.seat)).toEqual([0, 1, 2, 3, 4, 5]);
     expect(w.partyN).toBe(6);
-    expect(w.scale).toBe(partyScaleRow(content.combat, 3));
+    expect(w.scale).toBe(partyScaleRow(content.combat, 6));
     const start = w.heroes.map((h) => ({ ...h.pos }));
     for (let i = 0; i < 120; i++) w.step(walk(6, i));
     w.heroes.forEach((h, i) => expect(Math.hypot(h.pos.x - start[i]!.x, h.pos.y - start[i]!.y), `chỗ ${i}`).toBeGreaterThan(0));
