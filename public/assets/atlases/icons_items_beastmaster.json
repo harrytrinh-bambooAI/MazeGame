@@ -1,0 +1,335 @@
+{
+ "frames": {
+  "beaststaff": {
+   "frame": {
+    "x": 386,
+    "y": 70,
+    "w": 52,
+    "h": 61
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 12,
+    "y": 0,
+    "w": 52,
+    "h": 61
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "set_beast_friend_armor": {
+   "frame": {
+    "x": 2,
+    "y": 70,
+    "w": 64,
+    "h": 63
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 63
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "set_beast_friend_beaststaff": {
+   "frame": {
+    "x": 206,
+    "y": 70,
+    "w": 58,
+    "h": 63
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 6,
+    "y": 0,
+    "w": 58,
+    "h": 63
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "set_beast_friend_belt": {
+   "frame": {
+    "x": 442,
+    "y": 70,
+    "w": 64,
+    "h": 54
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 5,
+    "w": 64,
+    "h": 54
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "set_beast_friend_boots": {
+   "frame": {
+    "x": 324,
+    "y": 70,
+    "w": 58,
+    "h": 61
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 6,
+    "y": 0,
+    "w": 58,
+    "h": 61
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "set_beast_friend_cloak": {
+   "frame": {
+    "x": 272,
+    "y": 2,
+    "w": 61,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 3,
+    "y": 0,
+    "w": 61,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "set_beast_friend_gloves": {
+   "frame": {
+    "x": 337,
+    "y": 2,
+    "w": 58,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "set_beast_friend_helmet": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "set_beast_friend_necklace": {
+   "frame": {
+    "x": 399,
+    "y": 2,
+    "w": 56,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 4,
+    "y": 0,
+    "w": 56,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "set_beast_friend_pants": {
+   "frame": {
+    "x": 268,
+    "y": 70,
+    "w": 52,
+    "h": 62
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 6,
+    "y": 1,
+    "w": 52,
+    "h": 62
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "set_beast_friend_ring": {
+   "frame": {
+    "x": 459,
+    "y": 2,
+    "w": 50,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 7,
+    "y": 0,
+    "w": 50,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "set_beast_friend_ring2": {
+   "frame": {
+    "x": 70,
+    "y": 70,
+    "w": 64,
+    "h": 63
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 1,
+    "w": 64,
+    "h": 63
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "set_beast_friend_vinewhip": {
+   "frame": {
+    "x": 70,
+    "y": 2,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "set_beast_friend_whistle": {
+   "frame": {
+    "x": 138,
+    "y": 2,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "vinewhip": {
+   "frame": {
+    "x": 206,
+    "y": 2,
+    "w": 62,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 62,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "whistle": {
+   "frame": {
+    "x": 138,
+    "y": 70,
+    "w": 64,
+    "h": 63
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 63
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  }
+ },
+ "meta": {
+  "app": "tools/asset-pipeline",
+  "version": "1",
+  "image": "icons_items_beastmaster.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 512,
+   "h": 135
+  },
+  "scale": "1"
+ }
+}

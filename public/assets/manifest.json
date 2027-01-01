@@ -791,6 +791,18 @@
       }
     },
     {
+      "key": "icons_items_beastmaster",
+      "group": "icons_items",
+      "png": {
+        "1": "atlases/icons_items_beastmaster.png",
+        "2": "atlases/icons_items_beastmaster@2x.png"
+      },
+      "json": {
+        "1": "atlases/icons_items_beastmaster.json",
+        "2": "atlases/icons_items_beastmaster@2x.json"
+      }
+    },
+    {
       "key": "icons_portraits",
       "group": "icons_portraits",
       "png": {
@@ -812,6 +824,18 @@
       "json": {
         "1": "atlases/icons_skills.json",
         "2": "atlases/icons_skills@2x.json"
+      }
+    },
+    {
+      "key": "icons_skills_beastmaster",
+      "group": "icons_skills",
+      "png": {
+        "1": "atlases/icons_skills_beastmaster.png",
+        "2": "atlases/icons_skills_beastmaster@2x.png"
+      },
+      "json": {
+        "1": "atlases/icons_skills_beastmaster.json",
+        "2": "atlases/icons_skills_beastmaster@2x.json"
       }
     },
     {
@@ -19245,8 +19269,10 @@
       "guardian_m-1",
       "icons_core",
       "icons_items",
+      "icons_items_beastmaster",
       "icons_portraits",
       "icons_skills",
+      "icons_skills_beastmaster",
       "icons_ui",
       "mage_f-0",
       "mage_f-1",
