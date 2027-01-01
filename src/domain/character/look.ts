@@ -18,3 +18,6 @@ export function heroAtlas(cls: ClassId, g: 'm' | 'f', look?: Kid): string {
   const base = `${cls}_${g}`;
   return !look || NATIVE[cls] === look ? base : `${base}_${look}`;
 }
+
+/** Tên atlas của một nhân vật đã lưu (nghề + giới + bé đang dùng). */
+export const charAtlas = (c: { classId: ClassId; gender: 'male' | 'female'; flags: Record<string, true> }): string => heroAtlas(c.classId, c.gender === 'female' ? 'f' : 'm', kidOf(c));

@@ -1,7 +1,7 @@
 // Khởi động: chọn nơi lưu (IndexedDB, dự phòng bộ nhớ) → GameService local → App → Phaser + giao diện.
 import { App } from '@/app/App';
 import { ensurePair, setPairScale } from '@/assets/pairs';
-import { heroAtlas, kidOf } from '@/domain/character/look';
+import { charAtlas } from '@/domain/character/look';
 import { errorLog, setErrorContext } from '@/app/errors';
 import { installErrorCapture } from '@/app/errorLog';
 import { showNotice } from '@/ui/notice';
@@ -87,7 +87,7 @@ async function main() {
   await app.boot();
   // HP-2: tải sẵn ở nền hình cặp bé + nghề ĐANG DÙNG của từng nhân vật (bé gốc không tải gì).
   setPairScale(RES);
-  for (const c of app.store.get().characters) void ensurePair(heroAtlas(c.classId, c.gender === 'female' ? 'f' : 'm', kidOf(c)));
+  for (const c of app.store.get().characters) void ensurePair(charAtlas(c));
   startVoiceAuto(); // VOICE-OFF-01: tự tải bộ giọng ở nền khi có mạng
   mountVoiceOffChip();
   registerOffline(() => app.toast('Đã tải xong — từ giờ chơi được cả khi không có mạng.', 'info'));
