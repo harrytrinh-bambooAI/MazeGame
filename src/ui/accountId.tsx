@@ -86,6 +86,9 @@ export function IdLogin({ app, onBack, onOk }: { app: App; onBack: () => void; o
         setLockEnd(Date.now() + r.lockLeftMs);
         setMsg('⏳ Chờ một chút');
         speech.speak('Chờ một chút nhé');
+      } else if (r.offline) {
+        setMsg('📶 Chưa có mạng');
+        speech.speak('Chưa có mạng. Nhờ bố mẹ bật mạng rồi thử lại nhé');
       } else {
         setMsg('❓ ID chưa đúng');
         speech.speak('ID chưa đúng, thử lại nhé');
