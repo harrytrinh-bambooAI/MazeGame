@@ -3,6 +3,7 @@
 // Kiểu áo / mũ cho MỌI cặp nằm ở art/hero_pairs.json:
 //   cloth: "class" = áo màu của nghề (1A) · "kid" = áo màu của bé (1B)
 //   hat:   "kid"   = đầu và mũ của bé (2A) · "class" = giữ nguyên mũ của nghề (2B)
+//   suaBack: "kid" = lưng Sữa nữ giữ nơ và đuôi tóc như Sữa gốc · "tail" = đuôi tóc buộc cao vẽ riêng cho hình cặp
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -10,6 +11,7 @@ import { join } from 'node:path';
 export const KIDS = { sua: 'guardian', bo: 'ranger', kem: 'mage' };
 export const CLOTHS = ['class', 'kid'];
 export const HATS = ['kid', 'class'];
+export const SUA_BACKS = ['kid', 'tail'];
 /** Tông màu chính của nghề (độ trên vòng màu), cho cloth = "kid". */
 const HUE = { guardian: 223, ranger: 147, mage: 255, assassin: 292, alchemist: 334, beastmaster: 38 };
 
@@ -22,18 +24,29 @@ const HEAD = {
 /** Tóc và phần sau đầu của thân gốc: bỏ hết khi thay đầu. */
 const BODY_HAIR = ['gfA-sec', 'gfA-braid', 'rfA-braid', 'rfA-head-back', 'rF-braid', 'rB-braid', 'mfA-braid', 'mg-braidF', 'mg-braidB'];
 
+/** Bộ phận vẽ riêng cho hình cặp, không có trong rig gốc.
+ *  k-tail: đuôi tóc Sữa nữ nhìn từ lưng. Ở rig gốc đuôi tóc nhọn một bên, nơ hồng nằm giữa mũ, nhỏ lại thì giống mỏ chim;
+ *  ở đây tóc xoã thẳng, hai bên cân nhau, kẹp thép che vạch sáng sau mũ. Gốc toạ độ = chỗ buộc. */
+const EXTRA = {
+  'k-tail': '<g id="k-tail" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"><path d="M-4 0 L-10 9 L-13 24 L-12 38 L-15 50 L-7 46 L-3 58 L2 48 L8 54 L11 40 L13 24 L10 9 L4 0 Z" fill="url(#hdg-E0457B)"/><path d="M1 1 L4 1 L9 10 L12 24 L10 39 L7.5 51 L2 46 L0 51 L3 28 Z" fill="url(#hdg-A82D5C)" stroke="none"/><path d="M0 8 L-3 26 L-2 42 M6 14 L7 34" fill="none" stroke-width="1.8" stroke-linecap="round"/><path d="M-5 9 L-9 24 L-8 36" stroke="#FF8DB5" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M-5 -5 L5 -5 L7 0 L5 4 L-5 4 L-7 0 Z" fill="#8E9BB5"/></g>',
+};
+
+/** Vũ khí xoay thêm quanh tay cầm (độ), chỉ ở hình cặp: thân gốc có mõm mũ dài nên không lộ, đầu bé ngắn hơn thì bị che kín mặt. */
+const TILT = { beastmaster: { hurt_hammer_side: ['gmA-hammer', 50] } };
+
 const use = (id, t = '') => `<use href="#${id}"${t ? ` transform="${t}"` : ''}/>`;
 /** Đầu bé nữ kèm tóc; h = góc tóc lệch so với lúc đứng yên. Bé nam chỉ có đầu. */
 const FEMALE = {
   guardian: {
     side: (h) => use('gfA-sec', `translate(-15,-24) rotate(${h - 58})`) + use('gmA-head'),
     down: (h) => use('gfA-sec', `translate(13,-36) rotate(${h + 22}) scale(-1,1)`) + use('gF-head'),
-    up: (h) => use('gB-head') + use('gfA-sec', `translate(0,-24) rotate(${h * 0.7 - 87})`),
+    up: (h, { tail }) => use('gB-head') + (tail ? use('k-tail', `translate(0,-33) rotate(${r1(h * 0.7)})`) : use('gfA-sec', `translate(0,-24) rotate(${h * 0.7 - 87})`)),
   },
   ranger: {
     side: (h) => `${use('rfA-braid', `translate(-13,-12) rotate(${h * 0.5 + 24}) scale(0.86)`)}<g transform="scale(0.86)">${use('rfA-head-back')}${use('rfA-head')}</g>`,
     down: (h) => use('rF-head') + use('rF-braid', `translate(17,-19) rotate(${h * 0.6 + 3})`),
-    up: (h) => use('rB-head') + use('rB-braid', `translate(14,-5) rotate(${h * 0.6 + 3})`),
+    // Thân dùng rig Hộ vệ có giáp vai rộng che mất bím ở 14: kéo vào giữa lưng.
+    up: (h, { cls }) => use('rB-head') + use('rB-braid', `translate(${HEAD[cls] && cls !== 'guardian' ? 14 : 5},-5) rotate(${h * 0.6 + 3})`),
   },
   mage: {
     side: (h) => use('mfA-braid', `translate(-14.8,-5.5) rotate(${h * 0.5 + 6})`) + use('mfA-head'),
@@ -100,7 +113,7 @@ export function neckOf(svg, id) {
 }
 
 /** Đầu của bé: định nghĩa đã đổi id (không trùng thân) + tỉ lệ thật của rig gốc. */
-function loadHead(spriteDir, kid, g, facing) {
+function loadHead(spriteDir, kid, g, facing, on) {
   const cls = KIDS[kid];
   const svg = readFileSync(join(spriteDir, `${cls}_${g}`, `idle_${facing}`, '00.svg'), 'utf8');
   const part = (g === 'f' && FEMALE[cls][facing]) || (() => use(headId(cls, g, facing)));
@@ -111,14 +124,14 @@ function loadHead(spriteDir, kid, g, facing) {
     for (const [, id] of s.matchAll(/(?:href="#|url\(#)([\w-]+)/g)) {
       if (defs.has(id)) continue;
       const r = defRange(svg, id);
-      if (!r) throw new Error(`đầu bé "${kid}": thiếu bộ phận ${id}`);
-      defs.set(id, svg.slice(...r));
+      if (!r && !EXTRA[id]) throw new Error(`đầu bé "${kid}": thiếu bộ phận ${id}`);
+      defs.set(id, EXTRA[id] ?? svg.slice(...r));
       walk(defs.get(id));
     }
   };
-  walk(part(0));
+  walk(part(0, on));
   const inner = cls === 'ranger' && g === 'f' && facing === 'side' ? 0.86 : 1; // rig này thu đầu thêm một lần bên trong
-  return { defs: rename([...defs.values()].join('')), part: (h) => rename(part(h)), sc: neckOf(svg, headId(cls, g, facing)).sc / inner };
+  return { defs: rename([...defs.values()].join('')), part: (h) => rename(part(h, on)), sc: neckOf(svg, headId(cls, g, facing)).sc / inner };
 }
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -149,7 +162,7 @@ function rehue(hex, from, to) {
 
 /**
  * Ghép một clip (mọi khung của một hướng, theo thứ tự).
- * @param {{ body: string, kid: string, facing: string, clip: string, loop: boolean, svgs: string[], rest: string, spriteDir: string, style: {cloth: string, hat: string} }} o
+ * @param {{ body: string, kid: string, facing: string, clip: string, loop: boolean, svgs: string[], rest: string, spriteDir: string, style: {cloth: string, hat: string, suaBack?: string} }} o
  *   rest = SVG thân đứng yên khung 0 cùng hướng
  */
 export function pairClip({ body, kid, facing, clip, loop, svgs, rest, spriteDir, style }) {
@@ -157,12 +170,14 @@ export function pairClip({ body, kid, facing, clip, loop, svgs, rest, spriteDir,
   const id = headId(cls, g, facing);
   const tint = (s) => (style.cloth === 'kid' ? s.replace(/#[0-9A-Fa-f]{6}\b/g, (c) => rehue(c, HUE[cls], HUE[KIDS[kid]])) : s);
   if (style.hat === 'class') return svgs.map(tint);
-  const head = loadHead(spriteDir, kid, g, facing);
+  const head = loadHead(spriteDir, kid, g, facing, { cls, tail: style.suaBack === 'tail' });
   const restNeck = neckOf(rest, id);
   const necks = svgs.map((s) => neckOf(s, id));
   const k = +(head.sc / restNeck.sc).toFixed(4);
+  const tilt = TILT[cls]?.[`${clip}_${facing}`];
   return svgs.map((raw, i) => {
     let s = tint(raw);
+    if (tilt) s = s.replace(new RegExp(`(<use href="#${tilt[0]}" transform="[^"]*)"`), `$1 rotate(${tilt[1]})"`);
     const put = (target, inner) => {
       const r = defRange(s, target);
       if (r) s = `${s.slice(0, r[0])}<g id="${target}">${inner}</g>${s.slice(r[1])}`;
@@ -177,6 +192,6 @@ export function pairClip({ body, kid, facing, clip, loop, svgs, rest, spriteDir,
 /** Đọc art/hero_pairs.json; ném lỗi nếu giá trị lạ. */
 export function loadPairStyle(artDir) {
   const s = JSON.parse(readFileSync(join(artDir, 'hero_pairs.json'), 'utf8'));
-  if (!CLOTHS.includes(s.cloth) || !HATS.includes(s.hat)) throw new Error(`art/hero_pairs.json: cloth phải là ${CLOTHS.join(' | ')}, hat phải là ${HATS.join(' | ')}`);
+  if (!CLOTHS.includes(s.cloth) || !HATS.includes(s.hat) || !SUA_BACKS.includes(s.suaBack)) throw new Error(`art/hero_pairs.json: cloth phải là ${CLOTHS.join(' | ')}, hat phải là ${HATS.join(' | ')}, suaBack phải là ${SUA_BACKS.join(' | ')}`);
   return s;
 }

@@ -31,9 +31,8 @@ function listDir(dir) {
 }
 
 /** Ghép đầu bé vào mọi khung của thân: điền `svg` cho từng khung (DN-7). Khung của cặp không có file riêng trên đĩa. */
-function composePair(artDir, spec, frames, clips) {
+export function composePair(artDir, spec, frames, clips, style = loadPairStyle(artDir)) {
   const spriteDir = join(artDir, 'sprites');
-  const style = loadPairStyle(artDir);
   const read = (name) => readFileSync(join(spriteDir, spec.body, `${name}.svg`), 'utf8');
   const byName = new Map(frames.map((f) => [f.name, f]));
   for (const c of clips) {
