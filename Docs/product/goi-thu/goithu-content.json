@@ -1,5 +1,52 @@
 {
- "_note": "K-251231-917: mọi số [TẠM]",
+ "_note": "K-251231-917 / 925: mọi số [TẠM]",
+ "talents.json:aux": [
+  {
+   "id": "tal_beastmaster_he1_f0",
+   "classId": "beastmaster",
+   "name": "Gấu Chắn",
+   "key": "L",
+   "unlock": "talent_aux",
+   "manaCost": 22,
+   "cooldownMs": 9000,
+   "castMs": 300,
+   "behavior": "beast_call",
+   "params": {
+    "summon": "bear",
+    "aheadTiles": 2,
+    "radius": 104,
+    "durationMs": 4000,
+    "intervalMs": 500,
+    "pull": 200,
+    "damageMul": 0,
+    "fx": "tal_beastmaster_he1_f0"
+   },
+   "desc": "Gấu đứng chắn, kéo quái lại.",
+   "descShort": "Gấu đứng chắn, kéo quái lại.",
+   "element": "sinhvat"
+  },
+  {
+   "id": "tal_beastmaster_he1_f1",
+   "classId": "beastmaster",
+   "name": "Dây Siết",
+   "key": "L",
+   "unlock": "talent_aux",
+   "manaCost": 22,
+   "cooldownMs": 9000,
+   "castMs": 300,
+   "behavior": "slow_zone",
+   "params": {
+    "aheadTiles": 2,
+    "radius": 80,
+    "durationMs": 3000,
+    "slowMul": 1,
+    "stunMs": 3000,
+    "fx": "tal_beastmaster_he1_f1"
+   },
+   "desc": "Dây leo trói quái ba giây.",
+   "descShort": "Dây leo trói quái ba giây."
+  }
+ ],
  "classKit.classes": [
   {
    "id": "beastmaster",
@@ -57,7 +104,7 @@
    "manaCost": 16,
    "cooldownMs": 5000,
    "castMs": 300,
-   "behavior": "power_shot",
+   "behavior": "beast_rush",
    "params": {
     "damageMul": 2.0,
     "projectileSpeed": 640,
@@ -106,12 +153,11 @@
    "manaCost": 18,
    "cooldownMs": 8000,
    "castMs": 300,
-   "behavior": "summon_bird",
+   "behavior": "beast_call",
    "params": {
     "damageMul": 0,
     "durationMs": 8000,
     "radius": 192,
-    "maxSummon": 1,
     "fx": "kit_beastmaster_sinhvat_20",
     "summon": "bird"
    },
@@ -158,10 +204,9 @@
    "manaCost": 24,
    "cooldownMs": 10000,
    "castMs": 300,
-   "behavior": "rain",
+   "behavior": "beast_call",
    "params": {
     "damageMul": 0,
-    "waves": 10,
     "intervalMs": 500,
     "durationMs": 5000,
     "radius": 160,
@@ -185,16 +230,15 @@
    "manaCost": 24,
    "cooldownMs": 9000,
    "castMs": 300,
-   "behavior": "slow_zone",
+   "behavior": "beast_call",
    "params": {
     "aheadTiles": 2.5,
     "radius": 128,
     "durationMs": 3000,
-    "slowMul": 1,
     "stunMs": 1200,
     "damageMul": 1.0,
-    "healTeamPct": 0.02,
-    "healEveryMs": 1000,
+    "healTeamPct": 0.01,
+    "healEveryMs": 500,
     "fx": "kit_beastmaster_thucvat_30",
     "summon": "treant"
    },
@@ -214,14 +258,13 @@
    "manaCost": 34,
    "cooldownMs": 14000,
    "castMs": 300,
-   "behavior": "power_shot",
+   "behavior": "beast_rush",
    "params": {
     "damageMul": 1.4,
     "projectileSpeed": 640,
     "rangeTiles": 7,
     "radius": 12,
     "count": 3,
-    "spreadDeg": 8,
     "cubMul": 0.7,
     "fx": "kit_beastmaster_sinhvat_40"
    },
@@ -240,16 +283,16 @@
    "manaCost": 34,
    "cooldownMs": 14000,
    "castMs": 300,
-   "behavior": "rain",
+   "behavior": "beast_call",
    "params": {
     "damageMul": 0.8,
-    "waves": 5,
     "intervalMs": 1000,
     "durationMs": 5000,
     "radius": 176,
     "aheadTiles": 3,
     "stunMs": 500,
-    "fx": "kit_beastmaster_thucvat_40"
+    "fx": "kit_beastmaster_thucvat_40",
+    "summon": "grove"
    },
    "desc": "Rừng mọc, thú cây trói quái.",
    "descShort": "Rừng mọc, thú cây trói quái."
@@ -267,10 +310,9 @@
    "manaCost": 44,
    "cooldownMs": 20000,
    "castMs": 300,
-   "behavior": "rain",
+   "behavior": "beast_call",
    "params": {
     "damageMul": 0.9,
-    "waves": 10,
     "intervalMs": 800,
     "durationMs": 8000,
     "radius": 112,
@@ -293,16 +335,15 @@
    "manaCost": 44,
    "cooldownMs": 20000,
    "castMs": 300,
-   "behavior": "slow_zone",
+   "behavior": "beast_call",
    "params": {
     "aheadTiles": 2,
     "radius": 192,
     "durationMs": 6000,
-    "slowMul": 1,
     "stunMs": 1500,
     "damageMul": 3.0,
-    "healTeamPct": 0.02,
-    "healEveryMs": 1000,
+    "healTeamPct": 0.01,
+    "healEveryMs": 500,
     "fx": "kit_beastmaster_thucvat_50",
     "summon": "lifetree"
    },
@@ -324,7 +365,7 @@
    "manaCost": 18,
    "cooldownMs": 5500,
    "castMs": 300,
-   "behavior": "power_shot",
+   "behavior": "beast_rush",
    "params": {
     "damageMul": 2.4,
     "projectileSpeed": 440,
@@ -350,7 +391,7 @@
    "manaCost": 18,
    "cooldownMs": 5400,
    "castMs": 300,
-   "behavior": "power_shot",
+   "behavior": "beast_rush",
    "params": {
     "damageMul": 1.8,
     "projectileSpeed": 520,
@@ -431,14 +472,14 @@
    "manaCost": 20,
    "cooldownMs": 8800,
    "castMs": 300,
-   "behavior": "summon_bird",
+   "behavior": "beast_call",
    "params": {
     "damageMul": 0,
     "durationMs": 8000,
     "radius": 256,
-    "maxSummon": 1,
     "fx": "kit_beastmaster_sinhvat_20",
-    "summon": "bird"
+    "summon": "bird",
+    "form": 1
    },
    "desc": "Chim bay quanh, đánh dấu quái.",
    "descShort": "Chim bay quanh, đánh dấu quái.",
@@ -458,15 +499,15 @@
    "manaCost": 20,
    "cooldownMs": 8600,
    "castMs": 300,
-   "behavior": "summon_bird",
+   "behavior": "beast_call",
    "params": {
     "damageMul": 0,
     "durationMs": 8000,
     "radius": 160,
-    "maxSummon": 1,
     "rootMs": 800,
     "fx": "kit_beastmaster_sinhvat_20",
-    "summon": "bird"
+    "summon": "bird",
+    "form": 2
    },
    "desc": "Chim bay quanh, đánh dấu quái.",
    "descShort": "Chim bay quanh, đánh dấu quái.",
@@ -544,17 +585,17 @@
    "manaCost": 26,
    "cooldownMs": 11000,
    "castMs": 300,
-   "behavior": "rain",
+   "behavior": "beast_call",
    "params": {
     "damageMul": 0,
-    "waves": 10,
     "intervalMs": 500,
     "durationMs": 5000,
     "radius": 208,
     "aheadTiles": 2.5,
     "pull": 240,
     "fx": "kit_beastmaster_sinhvat_30",
-    "summon": "bear"
+    "summon": "bear",
+    "form": 1
    },
    "desc": "Gấu đứng chắn, kéo quái lại.",
    "descShort": "Gấu đứng chắn, kéo quái lại.",
@@ -574,10 +615,9 @@
    "manaCost": 26,
    "cooldownMs": 10800,
    "castMs": 300,
-   "behavior": "rain",
+   "behavior": "beast_call",
    "params": {
     "damageMul": 0,
-    "waves": 10,
     "intervalMs": 500,
     "durationMs": 5000,
     "radius": 144,
@@ -585,7 +625,8 @@
     "pull": 200,
     "stunMs": 200,
     "fx": "kit_beastmaster_sinhvat_30",
-    "summon": "bear"
+    "summon": "bear",
+    "form": 2
    },
    "desc": "Gấu đứng chắn, kéo quái lại.",
    "descShort": "Gấu đứng chắn, kéo quái lại.",
@@ -604,18 +645,18 @@
    "manaCost": 26,
    "cooldownMs": 9900,
    "castMs": 300,
-   "behavior": "slow_zone",
+   "behavior": "beast_call",
    "params": {
     "aheadTiles": 2,
     "radius": 176,
     "durationMs": 3000,
-    "slowMul": 1,
     "stunMs": 1000,
     "damageMul": 1.0,
-    "healTeamPct": 0.02,
-    "healEveryMs": 1000,
+    "healTeamPct": 0.01,
+    "healEveryMs": 500,
     "fx": "kit_beastmaster_thucvat_30",
-    "summon": "treant"
+    "summon": "treant",
+    "form": 1
    },
    "desc": "Thú cây trói quái, hồi máu bạn.",
    "descShort": "Thú cây trói quái, hồi máu bạn.",
@@ -634,18 +675,18 @@
    "manaCost": 26,
    "cooldownMs": 9700,
    "castMs": 300,
-   "behavior": "slow_zone",
+   "behavior": "beast_call",
    "params": {
     "aheadTiles": 1.5,
     "radius": 112,
     "durationMs": 3000,
-    "slowMul": 1,
     "stunMs": 1800,
     "damageMul": 0.9,
-    "healTeamPct": 0.02,
-    "healEveryMs": 1000,
+    "healTeamPct": 0.01,
+    "healEveryMs": 500,
     "fx": "kit_beastmaster_thucvat_30",
-    "summon": "treant"
+    "summon": "treant",
+    "form": 2
    },
    "desc": "Thú cây trói quái, hồi máu bạn.",
    "descShort": "Thú cây trói quái, hồi máu bạn.",
@@ -665,14 +706,13 @@
    "manaCost": 36,
    "cooldownMs": 15400,
    "castMs": 300,
-   "behavior": "power_shot",
+   "behavior": "beast_rush",
    "params": {
     "damageMul": 1.6,
     "projectileSpeed": 440,
     "rangeTiles": 7,
     "radius": 16,
     "count": 3,
-    "spreadDeg": 8,
     "cubMul": 0.8,
     "fx": "kit_beastmaster_sinhvat_40"
    },
@@ -694,14 +734,13 @@
    "manaCost": 36,
    "cooldownMs": 15100,
    "castMs": 300,
-   "behavior": "power_shot",
+   "behavior": "beast_rush",
    "params": {
     "damageMul": 1.2,
     "projectileSpeed": 520,
     "rangeTiles": 7,
     "radius": 12,
     "count": 3,
-    "spreadDeg": 8,
     "cubMul": 0.6,
     "stunMs": 600,
     "fx": "kit_beastmaster_sinhvat_40"
@@ -723,16 +762,17 @@
    "manaCost": 36,
    "cooldownMs": 15400,
    "castMs": 300,
-   "behavior": "rain",
+   "behavior": "beast_call",
    "params": {
     "damageMul": 0.8,
-    "waves": 5,
     "intervalMs": 1000,
     "durationMs": 5000,
     "radius": 224,
     "aheadTiles": 2.5,
     "stunMs": 400,
-    "fx": "kit_beastmaster_thucvat_40"
+    "fx": "kit_beastmaster_thucvat_40",
+    "summon": "grove",
+    "form": 1
    },
    "desc": "Rừng mọc, thú cây trói quái.",
    "descShort": "Rừng mọc, thú cây trói quái.",
@@ -751,16 +791,17 @@
    "manaCost": 36,
    "cooldownMs": 15100,
    "castMs": 300,
-   "behavior": "rain",
+   "behavior": "beast_call",
    "params": {
     "damageMul": 0.75,
-    "waves": 5,
     "intervalMs": 1000,
     "durationMs": 5000,
     "radius": 160,
     "aheadTiles": 1.5,
     "stunMs": 700,
-    "fx": "kit_beastmaster_thucvat_40"
+    "fx": "kit_beastmaster_thucvat_40",
+    "summon": "grove",
+    "form": 2
    },
    "desc": "Rừng mọc, thú cây trói quái.",
    "descShort": "Rừng mọc, thú cây trói quái.",
@@ -780,16 +821,16 @@
    "manaCost": 46,
    "cooldownMs": 22000,
    "castMs": 300,
-   "behavior": "rain",
+   "behavior": "beast_call",
    "params": {
     "damageMul": 1.9,
-    "waves": 5,
     "intervalMs": 1600,
     "durationMs": 8000,
     "radius": 144,
     "aheadTiles": 2.5,
     "fx": "kit_beastmaster_sinhvat_50",
-    "summon": "tiger"
+    "summon": "tiger",
+    "form": 1
    },
    "desc": "Hổ lớn đứng đánh cùng bé.",
    "descShort": "Hổ lớn đứng đánh cùng bé.",
@@ -809,17 +850,17 @@
    "manaCost": 46,
    "cooldownMs": 21600,
    "castMs": 300,
-   "behavior": "rain",
+   "behavior": "beast_call",
    "params": {
     "damageMul": 1.0,
-    "waves": 8,
     "intervalMs": 1000,
     "durationMs": 8000,
     "radius": 112,
     "aheadTiles": 1.5,
     "stunMs": 300,
     "fx": "kit_beastmaster_sinhvat_50",
-    "summon": "tiger"
+    "summon": "tiger",
+    "form": 2
    },
    "desc": "Hổ lớn đứng đánh cùng bé.",
    "descShort": "Hổ lớn đứng đánh cùng bé.",
@@ -838,18 +879,18 @@
    "manaCost": 46,
    "cooldownMs": 22000,
    "castMs": 300,
-   "behavior": "slow_zone",
+   "behavior": "beast_call",
    "params": {
     "aheadTiles": 1,
     "radius": 256,
     "durationMs": 6000,
-    "slowMul": 1,
     "stunMs": 1200,
     "damageMul": 3.0,
-    "healTeamPct": 0.02,
-    "healEveryMs": 1000,
+    "healTeamPct": 0.01,
+    "healEveryMs": 500,
     "fx": "kit_beastmaster_thucvat_50",
-    "summon": "lifetree"
+    "summon": "lifetree",
+    "form": 1
    },
    "desc": "Cây lớn hồi máu, trói quái.",
    "descShort": "Cây lớn hồi máu, trói quái.",
@@ -868,18 +909,18 @@
    "manaCost": 46,
    "cooldownMs": 21600,
    "castMs": 300,
-   "behavior": "slow_zone",
+   "behavior": "beast_call",
    "params": {
     "aheadTiles": 1.5,
     "radius": 160,
     "durationMs": 6000,
-    "slowMul": 1,
     "stunMs": 2200,
     "damageMul": 3.0,
-    "healTeamPct": 0.02,
-    "healEveryMs": 1000,
+    "healTeamPct": 0.01,
+    "healEveryMs": 500,
     "fx": "kit_beastmaster_thucvat_50",
-    "summon": "lifetree"
+    "summon": "lifetree",
+    "form": 2
    },
    "desc": "Cây lớn hồi máu, trói quái.",
    "descShort": "Cây lớn hồi máu, trói quái.",
@@ -924,15 +965,17 @@
    "beastMul": 0.9,
    "fx": "whistle_wave"
   },
-  "beaststaff": {
-   "range": 320,
-   "radius": 64,
+  "ranged.beaststaff": {
    "windupMs": 400,
    "recoverMs": 400,
    "moveFactor": 0.3,
-   "knockback": 300,
-   "hitstopMs": 70,
-   "damageMul": 2.9
+   "projectileSpeed": 400,
+   "rangeTiles": 5,
+   "radius": 9,
+   "damageMul": 2.9,
+   "fx": "light_orb",
+   "aoeRadius": 64,
+   "aoeMul": 1
   },
   "vinewhip": {
    "range": 192,
