@@ -48,6 +48,12 @@ export function itemIconFrame(content: Content, item: Pick<ItemRecord, 'template
   return t?.icon ?? t?.weaponType ?? item.slot;
 }
 
+/** Hình của một Ô trống / nút lọc: atlas không có khung `weapon` và `ring2`, nên dùng vũ khí đầu của nghề và hình nhẫn. */
+export function slotIconFrame(content: Content, slot: string, classId?: string): string {
+  if (slot === 'weapon') return content.classes.get(classId as never)?.starterWeapon ?? 'sword';
+  return slot === 'ring2' ? 'ring' : slot;
+}
+
 const CONSUMABLE_ICON: Record<string, string> = { hp_potion: 'potion_hp', mana_potion: 'potion_mana' };
 
 export function stackIconFrame(content: Content, key: string): string {
