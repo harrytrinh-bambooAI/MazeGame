@@ -72,6 +72,7 @@ import { exitGuide, exitGuideText, resumeGateRegion } from '../view/exitGuide';
 import { frameSource } from '../assets/AssetLoader';
 import { shouldAutoRead, speech } from '@/app/speech';
 import { PartyMarks } from '../view/partyMarks';
+import { lookSeat } from '../view/seatLook';
 import { BeastView } from '../view/beastView';
 import { MAX_GHOSTS, RaceView } from '../view/RaceView';
 import { PILLAR_BELL, purifyBursts, purifyToast } from '../view/bossPurify';
@@ -337,7 +338,7 @@ export class MazeScene extends Phaser.Scene {
         const now = performance.now();
         const e = party.emotes.at(seat, now);
         return e ? { ...e, now } : null;
-      }, (seat) => party.pingOf(seat));
+      }, (seat) => party.pingOf(seat), (seat) => lookSeat(party.info.party, seat));
     for (const e of this.world.enemies) this.enemyViews.set(e.uid, new EnemyView(this, e));
     const shooter = this.world.enemies.find((e) => e.def.attack.projectileSpeed)?.def.atlas ?? null;
     this.fx = new FxView(this, shooter, () => !!app.store.get().settings.reduceMotion);
