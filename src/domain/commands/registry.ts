@@ -17,6 +17,7 @@ import { claimReward } from './rewardCommands';
 import { addFireflies, claimBossPick } from './wave1bCommands';
 import { storyEnding, storyMark } from './storyCommands';
 import { cheatApply } from './cheatCommands';
+import { changeHero } from './heroCommands';
 import { kitSetSlot } from './kitCommands';
 import { talentBuy, talentMastery, talentPick, talentRespec } from './talentCommands';
 import { runeCraft, runeEquip, skillBooksToPages, skillLearnVariant, skillSetForm, skillUpgrade } from './skillBookCommands';
@@ -36,6 +37,7 @@ export function getHandler(type: string): CommandHandler<BaseCommand, unknown> |
 }
 
 registerCommand('character.rest', rest);
+registerCommand('character.change', changeHero);
 registerCommand('character.starterKit', starterKit);
 registerCommand('character.playtime', playtime);
 registerCommand('character.fireflies', addFireflies);
