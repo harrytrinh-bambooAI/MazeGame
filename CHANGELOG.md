@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa: bảng Đổi chiêu (bảng nhân vật) đóng được bằng Esc / ○ trên tay cầm; bảng, thẻ hướng dẫn hay hội thoại còn mở thì ván không còn chạy ngầm phía sau (K-251231-939).
 - Sửa: màn Chiến thắng và các bảng khác không còn tự kéo ô đang chọn về nút đầu khi màn vẽ lại, nên bàn phím (Tab) và tay cầm đi tới đủ mọi nút (K-251231-939).
 - Sửa: màn Chiến thắng và sảnh, thẻ chỉ để xem (ví dụ «Màn 1 · Cấp 1–10») không còn hiện con trỏ tay như nút bấm (K-251231-939).
 - Nội bộ: chuẩn bị thú gọi ra (sói lao cắn, gấu, chim, hổ, thú cây) cho nghề Người Gọi Thú sắp có; người chơi chưa thấy gì khác (K-251231-923).

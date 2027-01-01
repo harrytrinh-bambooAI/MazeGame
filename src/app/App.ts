@@ -1,5 +1,6 @@
 // Tầng ứng dụng: giữ GameService, nhân vật đang chơi, màn hình hiện tại, và điều phối giữa game ↔ UI.
 // Game (Phaser) và UI (Preact) không gọi nhau trực tiếp — chỉ qua App (store + bus).
+import { charPanel } from './charPanelApi';
 import { CHEAT_HELP, parseCheat } from './cheats';
 import type { Content, QuestDifficulty, StoryLine, StoryQuest } from '@/content';
 import { Rng } from '@/core/rng';
@@ -1452,7 +1453,9 @@ export class App {
   resume() {
     if (this.store.get().screen !== 'paused') return;
     this.store.set({ screen: 'playing' });
-    this.bus.emit('resume', undefined);
+    // Còn bảng nằm trên ván (thẻ hướng dẫn, hội thoại, chọn trùm, bảng nhân vật) thì ván vẫn dừng; bảng đóng mới chạy.
+    const st = this.store.get();
+    if (!(st.tutorial || st.dialogue || st.bossPick || charPanel.isOpen())) this.bus.emit('resume', undefined);
   }
 
   /** Đổi người chơi: lưu tiến độ người đang chơi rồi về màn chọn người chơi. */

@@ -717,7 +717,7 @@ function Pause({ app }: { app: App }) {
     app.resume();
     app.bus.emit('pause', undefined);
     charPanel.open(() => {
-      app.bus.emit('resume', undefined);
+      if (app.store.get().screen === 'playing') app.bus.emit('resume', undefined);
       app.emitCharacter();
     }, true);
   };
