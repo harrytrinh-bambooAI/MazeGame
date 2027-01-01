@@ -24,21 +24,36 @@ import { installTapGuard } from '@/app/tapGuard';
 const devMode =
   import.meta.env.DEV || import.meta.env.MODE === 'test' || new URLSearchParams(location.search).has('dev');
 
+const showTrouble = () =>
+  showNotice('error', 'Ôi, game gặp trục trặc nhỏ. Bấm tải lại để chơi tiếp — tiến trình đã được lưu.', 'Tải lại', () =>
+    location.reload(),
+  );
+
 async function openStorage(): Promise<{ storage: StorageAdapter; mode: 'idb' | 'memory' }> {
+  // K-251231-936: thẻ cũ chưa nhả kho (vd iOS đang cho ngủ, có thể không báo `blocked`) → hiện màn "Đang tải…" + thông báo
+  // thay vì màn trắng, rồi chờ; không sang chế độ không lưu vì bé sẽ mất phần chơi.
+  const ui = document.getElementById('ui')!;
+  const waiting = () => {
+    ui.innerHTML = '<div class="overlay center"><div class="loading">Đang tải…</div></div>';
+    showTrouble();
+  };
+  const slow = setTimeout(waiting, 5000);
   try {
-    return { storage: await IdbStorage.open(), mode: 'idb' };
+    return { storage: await IdbStorage.open(undefined, undefined, waiting), mode: 'idb' };
   } catch (e) {
     console.warn('IndexedDB không dùng được, chuyển sang chế độ không lưu', e);
     return { storage: new MemoryStorage(), mode: 'memory' };
+  } finally {
+    clearTimeout(slow);
+    if (ui.firstChild) {
+      ui.replaceChildren();
+      document.getElementById('notice-error')?.remove();
+    }
   }
 }
 
 // Lỗi bắt từ sớm (kể cả khi khởi động hỏng); chỉ ghi cục bộ.
-installErrorCapture(errorLog, () =>
-  showNotice('error', 'Ôi, game gặp trục trặc nhỏ. Bấm tải lại để chơi tiếp — tiến trình đã được lưu.', 'Tải lại', () =>
-    location.reload(),
-  ),
-);
+installErrorCapture(errorLog, showTrouble);
 
 async function main() {
   // Ghi đè dữ liệu kiểm thử (public/config/overrides.json → localStorage) PHẢI áp trước khi ai đó giữ Content.
