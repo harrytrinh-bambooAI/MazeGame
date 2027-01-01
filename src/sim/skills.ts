@@ -293,6 +293,7 @@ registerSkill('dash', {
       w.moveHero(f.x * step, f.y * step, h);
       const real = Math.hypot(h.pos.x - before.x, h.pos.y - before.y);
       if (real < step * 0.5) break; // chạm tường
+      const was = moved;
       moved += real;
       for (const e of w.enemies) {
         if (!e.alive || Math.hypot(e.pos.x - h.pos.x, e.pos.y - h.pos.y) > push + e.radius) continue;
@@ -314,6 +315,7 @@ registerSkill('dash', {
         struck.add(-1);
         hitBoss(false);
       }
+      if (moved === was) break; // K-260101-214: bước nhỏ hơn sai số dấu phẩy động, cộng thêm không đổi → lặp vô hạn
     }
     if (faceAfter) h.setFacing(faceAfter.x, faceAfter.y); // lướt sau lưng: quay mặt về quái để đánh ngay
     // K-602 BUG-05: hướng quái đã chốt lúc bắt đầu lướt (behindPlan) → mọi đòn của lần lướt này tính là đánh sau lưng, không đọc lại hướng nhìn sau khi đã đứng sau lưng
