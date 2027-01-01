@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Máy chủ tài khoản nhận bản lưu đã nén (và vẫn nhận bản thường của máy cũ), chuẩn bị cho bé giữ rất nhiều đồ (K-251231-967).
 - Sửa chữ ở balo: nói đúng là mua lại được 100 món bán gần nhất (K-251231-964).
 - Sửa: nếu máy chủ từ chối vì bản lưu quá to, nhật ký lỗi ghi lại một dòng để bố mẹ gửi (K-251231-964).
 - Sửa: chơi lâu không còn làm bản lưu quá to khiến máy ngừng đồng bộ lên tài khoản; sổ phần thưởng của các lượt đã chơi xong được dọn, bản lưu cũ tự gọn khi mở (K-251231-964).

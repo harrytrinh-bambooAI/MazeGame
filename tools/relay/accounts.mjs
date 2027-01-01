@@ -2,10 +2,13 @@
 // Chỉ lưu {id, name, save, updatedAt, tokens (băm sha256)}; KHÔNG lưu IP. Lõi không biết kho: nhận `store` bất đồng bộ (accounts-store.mjs: tệp / bộ nhớ / Upstash Redis), mọi bộ đếm giới hạn đi qua store (ACC-06).
 // ACC-04: token thiết bị (PUT bắt buộc), kẹp updatedAt, khoá sai theo /64 + toàn cục, trần toàn cục (tài khoản, dung lượng, đăng ký/giờ).
 import { randomInt, randomBytes, createHash, timingSafeEqual } from 'node:crypto';
+import { gunzipSync } from 'node:zlib';
 import { fileStore, memoryStore, bytesOf } from './accounts-store.mjs';
 
 const ID_RE = /^[A-Z]\d{4}$/;
 export const MAX_SAVE_BYTES = 512 * 1024;
+/** Trần thân SAU giải nén (PD-849). Thân nén và thân thường trên đường truyền vẫn theo MAX_SAVE_BYTES. */
+export const MAX_INFLATED_BYTES = 4 * 1024 * 1024;
 /** Một phiên mỗi ID: đăng nhập (GET ?login=1) thay token cũ bằng token mới; token cũ bị đá (409 session_replaced). */
 const MAX_TOKENS = 1;
 /** Khoá IP trong kho là BĂM (sha256, cắt 24 hex) của ipKey, không bao giờ lưu IP thô; khoá có TTL nên tự hết. */
@@ -71,12 +74,26 @@ export function createAccountApi(o) {
   const err = (req, res, status, code) => send(req, res, status, { error: code });
   const tooLarge = () => Object.assign(new Error('too_large'), { code: 'too_large' });
 
-  const readBody = (req, res) => {
+  /** Thân gzip nhận ra bằng 2 byte đầu (JSON không thể bắt đầu thế): không cần Content-Encoding, khỏi đổi CORS. */
+  const decode = (buf) => {
+    if (buf[0] !== 0x1f || buf[1] !== 0x8b) return buf.toString('utf8');
+    // maxOutputLength: zlib dừng ngay khi vượt trần (gói nhỏ bung rất to không chiếm bộ nhớ).
+    try { return gunzipSync(buf, { maxOutputLength: MAX_INFLATED_BYTES }).toString('utf8'); } catch (e) {
+      throw e.code === 'ERR_BUFFER_TOO_LARGE' ? tooLarge() : Object.assign(new Error('bad'), { code: 'bad' });
+    }
+  };
+
+  const readBody = async (req, res) => {
+    const raw = await readRaw(req, res);
+    return Buffer.isBuffer(raw) ? decode(raw) : raw;
+  };
+
+  const readRaw = (req, res) => {
     // Vercel đã đọc sẵn thân (req.body: object đã parse / chuỗi / Buffer); truy cập có thể ném khi JSON hỏng.
     if (req.body !== undefined || req.readableEnded) {
       let b;
       try { b = req.body; } catch { return Promise.reject(Object.assign(new Error('bad'), { code: 'bad' })); }
-      const text = b === undefined || b === null ? '' : typeof b === 'string' ? b : Buffer.isBuffer(b) ? b.toString('utf8') : JSON.stringify(b);
+      const text = b === undefined || b === null ? '' : typeof b === 'string' || Buffer.isBuffer(b) ? b : JSON.stringify(b);
       return Buffer.byteLength(text) > maxBytes ? Promise.reject(tooLarge()) : Promise.resolve(text);
     }
     return new Promise((ok, fail) => {
@@ -96,7 +113,7 @@ export function createAccountApi(o) {
         }
         if (!failed) chunks.push(c);
       });
-      req.on('end', () => !failed && ok(Buffer.concat(chunks).toString('utf8')));
+      req.on('end', () => !failed && ok(Buffer.concat(chunks)));
       req.on('error', fail);
     });
   };
