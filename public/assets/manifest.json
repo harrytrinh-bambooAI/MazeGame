@@ -13412,6 +13412,18 @@
       "loop": true
     },
     {
+      "key": "fx_beastmaster.beaststaff_bolt.side",
+      "atlas": "fx_beastmaster-0",
+      "frames": [
+        "beaststaff_bolt_side/00",
+        "beaststaff_bolt_side/01",
+        "beaststaff_bolt_side/02",
+        "beaststaff_bolt_side/03"
+      ],
+      "fps": 14,
+      "loop": true
+    },
+    {
       "key": "fx_beastmaster.beaststaff_slam.side",
       "atlas": "fx_beastmaster-0",
       "frames": [
@@ -13640,6 +13652,53 @@
       ],
       "fps": 8,
       "loop": true
+    },
+    {
+      "key": "fx_beastmaster.tal_beastmaster_he1_f0.side",
+      "atlas": "fx_beastmaster-1",
+      "frames": [
+        "tal_beastmaster_he1_f0_side/00",
+        "tal_beastmaster_he1_f0_side/01",
+        "tal_beastmaster_he1_f0_side/02",
+        "tal_beastmaster_he1_f0_side/03",
+        "tal_beastmaster_he1_f0_side/04",
+        "tal_beastmaster_he1_f0_side/05",
+        "tal_beastmaster_he1_f0_side/06",
+        "tal_beastmaster_he1_f0_side/07"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "fx_beastmaster.tal_beastmaster_he1_f1.side",
+      "atlas": "fx_beastmaster-1",
+      "frames": [
+        "tal_beastmaster_he1_f1_side/00",
+        "tal_beastmaster_he1_f1_side/01",
+        "tal_beastmaster_he1_f1_side/02",
+        "tal_beastmaster_he1_f1_side/03",
+        "tal_beastmaster_he1_f1_side/04",
+        "tal_beastmaster_he1_f1_side/05",
+        "tal_beastmaster_he1_f1_side/06",
+        "tal_beastmaster_he1_f1_side/07"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "fx_beastmaster.vinewhip_bloom.side",
+      "atlas": "fx_beastmaster-1",
+      "frames": [
+        "vinewhip_bloom_side/00",
+        "vinewhip_bloom_side/01",
+        "vinewhip_bloom_side/02",
+        "vinewhip_bloom_side/03",
+        "vinewhip_bloom_side/04",
+        "vinewhip_bloom_side/05",
+        "vinewhip_bloom_side/06"
+      ],
+      "fps": 12,
+      "loop": false
     },
     {
       "key": "fx_beastmaster.vinewhip_hit.side",

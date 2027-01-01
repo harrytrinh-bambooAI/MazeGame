@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ: vẽ thêm 4 hiệu ứng cho Người Gọi Thú (đang ẩn): đạn vuốt của Trượng, vành giáp Gấu Chắn, thòng lọng Dây Siết, hoa gai nở khi Roi Hoa hồi máu; chưa nối vào trận (K-251231-986).
 - Người Gọi Thú (còn ẩn): đã kiểm bộ Bạn Thú Giáp, đồ rơi, quà, cửa hàng và lò rèn; 5 nghề cũ không bao giờ nhận đồ của nghề này và đồ rơi của các nghề đó không đổi.
 - Người Gọi Thú (còn ẩn): thêm kiểm thưởng 6 món bộ Bạn Thú Giáp (chiêu bạn thú +8 %).
 - Số lẻ trên màn hình dùng dấu phẩy (4,2%, 1,5s); chỉ số bộ đổi chữ «Tốn mana», «Chiêu Thú» cho dễ hiểu.

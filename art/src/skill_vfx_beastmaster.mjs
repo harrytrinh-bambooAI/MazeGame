@@ -203,6 +203,50 @@ const lifeZone = svg((s, i) => {
   heal(s, p, 8, 28, 52, 0.42);
 });
 
+// ============================================================ BỔ SUNG K-251231-986: đạn Trượng, hai chiêu phụ của cây, hoa của Roi Hoa
+/** Đạn Trượng: bộ vuốt giáp ba móng lao tới, kéo ba vệt xé (lặp). Dáng đinh ba nhọn, không có quả cầu → không lẫn đạn Gậy của Pháp Sư; chạm đích thì thành `beaststaff_slam`. */
+const staffBolt = svg((s, i) => {
+  const p = i / 4, op = 2 + Math.sin(p * 2 * Math.PI) * 2; // op = độ xoè của móng
+  s.add(s.glow(70, 64, 34, A.ne, 0.6, 24), '<g transform="translate(64 64) scale(0.72) translate(-66 -64)">');
+  [[-15, 6, A.light], [0, 9, A.ne], [15, 6, A.light]].forEach(([dy, w, c], k) => { const u = (p + k * 0.34) % 1; s.add(ribbon(seg(8 + u * 14 - (k === 1 ? 4 : 0), 64 + dy, 50 + (k === 1 ? 0 : 8), 64 + dy), w, c, { op: 0.95 - u * 0.3, core: k === 1 })); });
+  s.add(poly([[72, 56], [114, 64], [72, 72]], A.neW, { sw: 3 }), poly([[74, 64], [112, 64], [74, 71]], A.furD, { sw: 0 }));
+  for (const d of [-1, 1]) { const y = (v) => 64 + d * v; s.add(path(`M58 ${y(15)} Q72 ${y(31 + op)} 90 ${y(27 + op)} Q102 ${y(23 + op)} 109 ${y(11 + op)} Q94 ${y(17 + op)} 84 ${y(12)} L74 ${y(7)} Z`, A.neW, { sw: 3 })); }
+  s.add(poly([[44, 64], [54, 49], [70, 45], [64, 56], [84, 60], [88, 64], [84, 68], [64, 72], [70, 83], [54, 79]], A.main, { sw: 3.2 }), poly([[46, 64], [87, 64], [84, 67], [62, 71], [67, 81], [55, 77.5]], A.shade, { sw: 0 }), poly([[52, 64], [60, 57], [72, 64], [60, 71]], A.ne, { sw: 2.2 }), poly([[57, 64], [61, 60.8], [67, 64], [61, 67.2]], A.neW, { sw: 0 }));
+  s.add('</g>');
+});
+/** Gấu Chắn: vành tám tấm giáp dựng quanh vùng, sáng lần lượt; mũi vuốt chạy VÀO tâm (kéo). Khác Gọi Gấu: có giáp viền = gấu đứng chắn. 1 giây × 4 = 4 giây. */
+const bearGuard = svg((s, i) => {
+  const p = i / 8;
+  floor(s, A.main, A.ne, { fill: 0.14, glow: 0.3, w: 1.2 });
+  for (let k = 0; k < 8; k++) for (const j of [0, 0.5]) { const a = k * 45, q = (p + j) % 1, r = 41 - q * 22; s.add(at(...P(r, a), 0.5 - q * 0.12, { rot: a + 180 }, 0, 0, poly([[9, 0], [-4, -8], [0, 0], [-4, 8]], q < 0.5 ? A.ne : A.neW, { sw: 2.4, op: 0.2 + 0.75 * Math.sin(Math.PI * clamp(q + 0.1)) }))); }
+  for (let k = 0; k < 8; k++) {
+    const a = k * 45 + 22.5, lit = [1, 0.55, 0.2, 0][(i + 8 - k) % 4];
+    s.add(poly([P(53.5, a - 19), P(54.5, a - 9), P(54.5, a + 9), P(53.5, a + 19), P(47, a + 16), P(44.5, a), P(47, a - 16)], A.dk2, { sw: 1.8 }), poly([P(52, a - 16), P(52.6, a), P(52, a + 16), P(48.6, a + 13), P(46.8, a), P(48.6, a - 13)], A.main, { sw: 0 }), lit ? poly([P(52, a - 16), P(52.6, a), P(52, a + 16), P(48.6, a + 13), P(46.8, a), P(48.6, a - 13)], A.ne, { sw: 0, op: lit }) : '', poly([P(51.4, a - 3.2), P(51.4, a + 3.2), P(48, a)], A.neW, { sw: 0.9 }));
+  }
+});
+/** Vòng dây bện hai sợi quanh tâm. */
+const braid = (r, amp, n, rot, w, ink) => [0, 180].map((ph) => vine(smooth(Array.from({ length: 73 }, (_, k) => P(r + amp * sin(n * k * 5 + ph), k * 5 + rot))), w, { ink })).join('');
+/** Dây Siết: thòng lọng dây bện có gai chĩa vào trong, bốn khoá hổ phách, bốn dây căng ra viền. Siết một nhịp mỗi giây (khung 0 = đang siết chặt), 1 giây × 3 = 3 giây. Khác Roi Dây: có vòng khép kín, tâm để trống cho quái. */
+const nooseZone = svg((s, i) => {
+  const q = [1, 0.92, 0.7, 0.42, 0.18, 0, 0.3, 0.75][i], r = 34 - q * 7, tw = q * 16;
+  floor(s, A.leafD, A.leafL, { fill: 0.2, glow: 0.3, w: 1.5 });
+  for (let k = 0; k < 4; k++) { const a = k * 90 + 45; s.add(bramble(Array.from({ length: 9 }, (_, j) => { const t = j / 8; return P(lerp(52, r, t), a - 34 * (1 - t) + tw * t + Math.sin(t * Math.PI) * (1 - q) * 8); }), 3, 0.6, 1, 2, 2.2)); }
+  s.add(braid(50.5, 1.9, 10, 0, 1.9, 1.7), braid(r, 2.4, 6, tw, 3, 2.3));
+  for (let k = 0; k < 12; k++) { const a = k * 30 + 15 + tw; s.add(thorn(...P(r - 3.5, a), a - 90, 0.78, A.leafL, 1.4)); }
+  for (let k = 0; k < 4; k++) { const [x, y] = P(r, k * 90 + 45 + tw); s.add(q > 0.6 ? s.glow(x, y, 11, A.ne, 0.8 * q) : '', poly(ngon(x, y, 5.4, 4), A.ne, { sw: 2 }), poly(ngon(x, y, 2.4, 4), q > 0.6 ? C.white : A.neW, { sw: 0 })); }
+});
+/** Roi Hoa: hoa gai sáu cánh giáp bung dưới chân bé được hồi, lõi dấu cộng, dấu cộng bay lên; màu đúng icon `tp_beastmaster_vk3_f1`. */
+const FL = '#F06CB4', FLL = '#FFB3E0', FLD = '#9C2F74';
+const bloom = svg((s, i) => {
+  const k = [0.34, 0.72, 1.06, 1, 1, 0.97, 0.94][i], o = [1, 1, 1, 1, 0.85, 0.55, 0.24][i], rot = -24 + ease(clamp(i / 3)) * 24;
+  s.add(s.glow(64, 64, 50, FLL, 0.5 * o));
+  if (i && i < 5) s.add(circle(64, 64, [0, 30, 46, 53, 56][i], 'none', { sw: [0, 4, 3.4, 2.4, 1.4][i], stroke: A.leafL, op: 0.8 * o }));
+  const petal = (r, L, w, c, cd) => at(64, 64, k, { rot: r + rot }, 0, 0, poly([[0, -6], [-w, -L * 0.5], [-w * 0.72, -L * 0.74], [0, -L], [w * 0.72, -L * 0.74], [w, -L * 0.5]], c, { sw: 3 }), poly([[0, -8], [w, -L * 0.5], [w * 0.72, -L * 0.74], [0, -L]], cd, { sw: 0, op: 0.55 }), line(0, -14, 0, -L * 0.78, C.white, 1.8, { op: 0.9 }));
+  s.add(`<g opacity="${o}">${[0, 1, 2, 3, 4, 5].map((j) => at(64, 64, k, { rot: j * 60 + 30 + rot }, 0, 0, poly([[-5, -12], [0, -42], [5, -12]], j % 2 ? A.leaf : A.leafL, { sw: 2.6 }))).join('')}${[0, 1, 2, 3, 4, 5].map((j) => petal(j * 60, 41, 12, j % 2 ? FLL : FL, j % 2 ? FL : FLD)).join('')}${poly(ngon(64, 64, 12.5 * k, 6), A.dk, { sw: 3 })}${poly(ngon(64, 64, 9 * k, 6), 'none', { sw: 1.6, stroke: A.ne })}${plus(64, 64, 6.6 * k, A.neW, 0)}</g>`);
+  if (i) for (let j = 0; j < 4; j++) { const u = clamp(i / 6 - (j % 2) * 0.1); s.add(`<g opacity="${(o * 0.5 + 0.5 * (i < 6 ? 1 : 0.3)).toFixed(2)}">${plus([22, 105, 38, 92][j], [66, 60, 34, 30][j] - u * 16, [6, 6, 4.6, 4.6][j], A.neW, 2.4)}</g>`); }
+  if (i > 2) for (let j = 0; j < 6; j++) s.add(shard(...P(36 + i * 3.4, j * 60 + 26 + i * 6), 5, j * 60 + 70 + i * 14, j % 2 ? FL : FLL, o));
+});
+
 const B = 'kit_beastmaster_';
 /** tên clip → [khung, fps, lặp, hàm vẽ]. */
 const FX = {
@@ -219,6 +263,9 @@ const FX = {
   [`${B}thucvat_30`]: [8, 8, true, treantZone],
   [`${B}thucvat_40`]: [8, 8, true, groveZone], [`${B}thucvat_40_hit`]: [6, 14, false, groveHit],
   [`${B}thucvat_50`]: [8, 8, true, lifeZone],
+  beaststaff_bolt: [4, 14, true, staffBolt],
+  tal_beastmaster_he1_f0: [8, 8, true, bearGuard], tal_beastmaster_he1_f1: [8, 8, true, nooseZone],
+  vinewhip_bloom: [7, 12, false, bloom],
 };
 export const BEAST_CLIPS = Object.fromEntries(Object.entries(FX).map(([k, [frames, fps, loop]]) => [k, { fps, loop, facings: ['side'], frames }]));
 export const BEAST_GEN = Object.fromEntries(Object.entries(FX).map(([k, v]) => [k, v[3]]));

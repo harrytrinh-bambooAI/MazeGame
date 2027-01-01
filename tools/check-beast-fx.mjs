@@ -25,6 +25,7 @@ const FX = {
   [`kit_${B}_sinhvat_40`]: 4, [`kit_${B}_sinhvat_40_hit`]: 5, [`kit_${B}_sinhvat_50`]: 8, [`kit_${B}_sinhvat_50_hit`]: 6,
   [`kit_${B}_thucvat_10`]: 8, [`kit_${B}_thucvat_20`]: 4, [`kit_${B}_thucvat_20_hit`]: 5, [`kit_${B}_thucvat_30`]: 8,
   [`kit_${B}_thucvat_40`]: 8, [`kit_${B}_thucvat_40_hit`]: 6, [`kit_${B}_thucvat_50`]: 8,
+  beaststaff_bolt: 4, [`tal_${B}_he1_f0`]: 8, [`tal_${B}_he1_f1`]: 8, vinewhip_bloom: 7,
 };
 
 const framesOf = (group, scale) => new Set(M.atlases.filter((a) => (a.group ?? a.key) === group).flatMap((a) => Object.keys(read(`public/assets/${a.json[scale].path ?? a.json[scale]}`).frames)));

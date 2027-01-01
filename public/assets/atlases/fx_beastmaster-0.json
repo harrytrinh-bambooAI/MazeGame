@@ -2,8 +2,8 @@
  "frames": {
   "beast_root_wrap_side/00": {
    "frame": {
-    "x": 117,
-    "y": 681,
+    "x": 340,
+    "y": 915,
     "w": 88,
     "h": 64
    },
@@ -26,8 +26,8 @@
   },
   "beast_root_wrap_side/01": {
    "frame": {
-    "x": 209,
-    "y": 681,
+    "x": 432,
+    "y": 915,
     "w": 88,
     "h": 64
    },
@@ -50,8 +50,8 @@
   },
   "beast_root_wrap_side/02": {
    "frame": {
-    "x": 489,
-    "y": 681,
+    "x": 712,
+    "y": 915,
     "w": 90,
     "h": 63
    },
@@ -74,8 +74,8 @@
   },
   "beast_root_wrap_side/03": {
    "frame": {
-    "x": 393,
-    "y": 681,
+    "x": 616,
+    "y": 915,
     "w": 92,
     "h": 63
    },
@@ -98,8 +98,8 @@
   },
   "beast_root_wrap_side/04": {
    "frame": {
-    "x": 583,
-    "y": 681,
+    "x": 806,
+    "y": 915,
     "w": 90,
     "h": 63
    },
@@ -122,8 +122,8 @@
   },
   "beast_root_wrap_side/05": {
    "frame": {
-    "x": 301,
-    "y": 681,
+    "x": 524,
+    "y": 915,
     "w": 88,
     "h": 64
    },
@@ -144,10 +144,106 @@
     "y": 0.875
    }
   },
+  "beaststaff_bolt_side/00": {
+   "frame": {
+    "x": 479,
+    "y": 991,
+    "w": 83,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 21,
+    "y": 40,
+    "w": 83,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "beaststaff_bolt_side/01": {
+   "frame": {
+    "x": 651,
+    "y": 991,
+    "w": 80,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 24,
+    "y": 40,
+    "w": 80,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "beaststaff_bolt_side/02": {
+   "frame": {
+    "x": 566,
+    "y": 991,
+    "w": 81,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 23,
+    "y": 40,
+    "w": 81,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "beaststaff_bolt_side/03": {
+   "frame": {
+    "x": 390,
+    "y": 991,
+    "w": 85,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 19,
+    "y": 40,
+    "w": 85,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
   "beaststaff_slam_side/00": {
    "frame": {
-    "x": 815,
-    "y": 584,
+    "x": 697,
+    "y": 818,
     "w": 64,
     "h": 84
    },
@@ -170,8 +266,8 @@
   },
   "beaststaff_slam_side/01": {
    "frame": {
-    "x": 973,
-    "y": 472,
+    "x": 525,
+    "y": 706,
     "w": 90,
     "h": 96
    },
@@ -194,8 +290,8 @@
   },
   "beaststaff_slam_side/02": {
    "frame": {
-    "x": 1102,
-    "y": 2,
+    "x": 246,
+    "y": 126,
     "w": 112,
     "h": 112
    },
@@ -218,8 +314,8 @@
   },
   "beaststaff_slam_side/03": {
    "frame": {
-    "x": 234,
-    "y": 242,
+    "x": 2,
+    "y": 364,
     "w": 110,
     "h": 110
    },
@@ -242,8 +338,8 @@
   },
   "beaststaff_slam_side/04": {
    "frame": {
-    "x": 348,
-    "y": 242,
+    "x": 116,
+    "y": 364,
     "w": 110,
     "h": 110
    },
@@ -266,8 +362,8 @@
   },
   "beaststaff_slam_side/05": {
    "frame": {
-    "x": 1142,
-    "y": 358,
+    "x": 344,
+    "y": 592,
     "w": 108,
     "h": 108
    },
@@ -290,8 +386,8 @@
   },
   "beaststaff_slam_side/06": {
    "frame": {
-    "x": 2,
-    "y": 472,
+    "x": 456,
+    "y": 592,
     "w": 108,
     "h": 108
    },
@@ -314,8 +410,8 @@
   },
   "kit_beastmaster_sinhvat_10_hit_side/00": {
    "frame": {
-    "x": 1184,
-    "y": 472,
+    "x": 736,
+    "y": 706,
     "w": 84,
     "h": 94
    },
@@ -338,8 +434,8 @@
   },
   "kit_beastmaster_sinhvat_10_hit_side/01": {
    "frame": {
-    "x": 639,
-    "y": 584,
+    "x": 521,
+    "y": 818,
     "w": 84,
     "h": 84
    },
@@ -362,8 +458,8 @@
   },
   "kit_beastmaster_sinhvat_10_hit_side/02": {
    "frame": {
-    "x": 727,
-    "y": 584,
+    "x": 609,
+    "y": 818,
     "w": 84,
     "h": 84
    },
@@ -386,8 +482,8 @@
   },
   "kit_beastmaster_sinhvat_10_hit_side/03": {
    "frame": {
-    "x": 545,
-    "y": 584,
+    "x": 427,
+    "y": 818,
     "w": 90,
     "h": 86
    },
@@ -410,8 +506,8 @@
   },
   "kit_beastmaster_sinhvat_10_hit_side/04": {
    "frame": {
-    "x": 865,
-    "y": 472,
+    "x": 417,
+    "y": 706,
     "w": 104,
     "h": 100
    },
@@ -434,8 +530,8 @@
   },
   "kit_beastmaster_sinhvat_10_side/00": {
    "frame": {
-    "x": 995,
-    "y": 584,
+    "x": 2,
+    "y": 915,
     "w": 109,
     "h": 72
    },
@@ -458,8 +554,8 @@
   },
   "kit_beastmaster_sinhvat_10_side/01": {
    "frame": {
-    "x": 883,
-    "y": 584,
+    "x": 765,
+    "y": 818,
     "w": 108,
     "h": 73
    },
@@ -482,8 +578,8 @@
   },
   "kit_beastmaster_sinhvat_10_side/02": {
    "frame": {
-    "x": 1108,
-    "y": 584,
+    "x": 115,
+    "y": 915,
     "w": 106,
     "h": 72
    },
@@ -506,8 +602,8 @@
   },
   "kit_beastmaster_sinhvat_10_side/03": {
    "frame": {
-    "x": 2,
-    "y": 681,
+    "x": 225,
+    "y": 915,
     "w": 111,
     "h": 71
    },
@@ -674,8 +770,8 @@
   },
   "kit_beastmaster_sinhvat_20_side/06": {
    "frame": {
-    "x": 858,
-    "y": 2,
+    "x": 2,
+    "y": 126,
     "w": 118,
     "h": 118
    },
@@ -698,8 +794,8 @@
   },
   "kit_beastmaster_sinhvat_20_side/07": {
    "frame": {
-    "x": 980,
-    "y": 2,
+    "x": 124,
+    "y": 126,
     "w": 118,
     "h": 118
    },
@@ -722,8 +818,8 @@
   },
   "kit_beastmaster_sinhvat_30_side/00": {
    "frame": {
-    "x": 462,
-    "y": 242,
+    "x": 230,
+    "y": 364,
     "w": 110,
     "h": 110
    },
@@ -746,8 +842,8 @@
   },
   "kit_beastmaster_sinhvat_30_side/01": {
    "frame": {
-    "x": 576,
-    "y": 242,
+    "x": 344,
+    "y": 364,
     "w": 110,
     "h": 110
    },
@@ -770,8 +866,8 @@
   },
   "kit_beastmaster_sinhvat_30_side/02": {
    "frame": {
-    "x": 690,
-    "y": 242,
+    "x": 458,
+    "y": 364,
     "w": 110,
     "h": 110
    },
@@ -794,8 +890,8 @@
   },
   "kit_beastmaster_sinhvat_30_side/03": {
    "frame": {
-    "x": 804,
-    "y": 242,
+    "x": 572,
+    "y": 364,
     "w": 110,
     "h": 110
    },
@@ -818,8 +914,8 @@
   },
   "kit_beastmaster_sinhvat_30_side/04": {
    "frame": {
-    "x": 918,
-    "y": 242,
+    "x": 686,
+    "y": 364,
     "w": 110,
     "h": 110
    },
@@ -842,8 +938,8 @@
   },
   "kit_beastmaster_sinhvat_30_side/05": {
    "frame": {
-    "x": 1032,
-    "y": 242,
+    "x": 800,
+    "y": 364,
     "w": 110,
     "h": 110
    },
@@ -866,8 +962,8 @@
   },
   "kit_beastmaster_sinhvat_30_side/06": {
    "frame": {
-    "x": 1146,
-    "y": 242,
+    "x": 2,
+    "y": 478,
     "w": 110,
     "h": 110
    },
@@ -890,8 +986,8 @@
   },
   "kit_beastmaster_sinhvat_30_side/07": {
    "frame": {
-    "x": 2,
-    "y": 358,
+    "x": 116,
+    "y": 478,
     "w": 110,
     "h": 110
    },
@@ -914,8 +1010,8 @@
   },
   "kit_beastmaster_sinhvat_40_hit_side/00": {
    "frame": {
-    "x": 114,
-    "y": 472,
+    "x": 568,
+    "y": 592,
     "w": 108,
     "h": 108
    },
@@ -938,8 +1034,8 @@
   },
   "kit_beastmaster_sinhvat_40_hit_side/01": {
    "frame": {
-    "x": 226,
-    "y": 472,
+    "x": 680,
+    "y": 592,
     "w": 108,
     "h": 108
    },
@@ -962,8 +1058,8 @@
   },
   "kit_beastmaster_sinhvat_40_hit_side/02": {
    "frame": {
-    "x": 338,
-    "y": 472,
+    "x": 792,
+    "y": 592,
     "w": 108,
     "h": 108
    },
@@ -986,8 +1082,8 @@
   },
   "kit_beastmaster_sinhvat_40_hit_side/03": {
    "frame": {
-    "x": 450,
-    "y": 472,
+    "x": 2,
+    "y": 706,
     "w": 108,
     "h": 108
    },
@@ -1034,8 +1130,8 @@
   },
   "kit_beastmaster_sinhvat_40_side/00": {
    "frame": {
-    "x": 120,
-    "y": 584,
+    "x": 2,
+    "y": 818,
     "w": 112,
     "h": 93
    },
@@ -1058,8 +1154,8 @@
   },
   "kit_beastmaster_sinhvat_40_side/01": {
    "frame": {
-    "x": 1067,
-    "y": 472,
+    "x": 619,
+    "y": 706,
     "w": 113,
     "h": 94
    },
@@ -1082,8 +1178,8 @@
   },
   "kit_beastmaster_sinhvat_40_side/02": {
    "frame": {
-    "x": 2,
-    "y": 584,
+    "x": 824,
+    "y": 706,
     "w": 114,
     "h": 93
    },
@@ -1106,8 +1202,8 @@
   },
   "kit_beastmaster_sinhvat_40_side/03": {
    "frame": {
-    "x": 236,
-    "y": 584,
+    "x": 118,
+    "y": 818,
     "w": 113,
     "h": 92
    },
@@ -1130,7 +1226,7 @@
   },
   "kit_beastmaster_sinhvat_50_hit_side/00": {
    "frame": {
-    "x": 2,
+    "x": 362,
     "y": 126,
     "w": 112,
     "h": 112
@@ -1154,7 +1250,7 @@
   },
   "kit_beastmaster_sinhvat_50_hit_side/01": {
    "frame": {
-    "x": 118,
+    "x": 478,
     "y": 126,
     "w": 112,
     "h": 112
@@ -1178,7 +1274,7 @@
   },
   "kit_beastmaster_sinhvat_50_hit_side/02": {
    "frame": {
-    "x": 234,
+    "x": 594,
     "y": 126,
     "w": 112,
     "h": 112
@@ -1202,7 +1298,7 @@
   },
   "kit_beastmaster_sinhvat_50_hit_side/03": {
    "frame": {
-    "x": 350,
+    "x": 710,
     "y": 126,
     "w": 112,
     "h": 112
@@ -1226,7 +1322,7 @@
   },
   "kit_beastmaster_sinhvat_50_hit_side/04": {
    "frame": {
-    "x": 466,
+    "x": 826,
     "y": 126,
     "w": 112,
     "h": 112
@@ -1250,8 +1346,8 @@
   },
   "kit_beastmaster_sinhvat_50_hit_side/05": {
    "frame": {
-    "x": 116,
-    "y": 358,
+    "x": 230,
+    "y": 478,
     "w": 110,
     "h": 110
    },
@@ -1274,8 +1370,8 @@
   },
   "kit_beastmaster_sinhvat_50_side/00": {
    "frame": {
-    "x": 230,
-    "y": 358,
+    "x": 344,
+    "y": 478,
     "w": 110,
     "h": 110
    },
@@ -1298,8 +1394,8 @@
   },
   "kit_beastmaster_sinhvat_50_side/01": {
    "frame": {
-    "x": 344,
-    "y": 358,
+    "x": 458,
+    "y": 478,
     "w": 110,
     "h": 110
    },
@@ -1322,8 +1418,8 @@
   },
   "kit_beastmaster_sinhvat_50_side/02": {
    "frame": {
-    "x": 458,
-    "y": 358,
+    "x": 572,
+    "y": 478,
     "w": 110,
     "h": 110
    },
@@ -1346,8 +1442,8 @@
   },
   "kit_beastmaster_sinhvat_50_side/03": {
    "frame": {
-    "x": 572,
-    "y": 358,
+    "x": 686,
+    "y": 478,
     "w": 110,
     "h": 110
    },
@@ -1370,8 +1466,8 @@
   },
   "kit_beastmaster_sinhvat_50_side/04": {
    "frame": {
-    "x": 686,
-    "y": 358,
+    "x": 800,
+    "y": 478,
     "w": 110,
     "h": 110
    },
@@ -1394,8 +1490,8 @@
   },
   "kit_beastmaster_sinhvat_50_side/05": {
    "frame": {
-    "x": 800,
-    "y": 358,
+    "x": 2,
+    "y": 592,
     "w": 110,
     "h": 110
    },
@@ -1418,8 +1514,8 @@
   },
   "kit_beastmaster_sinhvat_50_side/06": {
    "frame": {
-    "x": 914,
-    "y": 358,
+    "x": 116,
+    "y": 592,
     "w": 110,
     "h": 110
    },
@@ -1442,8 +1538,8 @@
   },
   "kit_beastmaster_sinhvat_50_side/07": {
    "frame": {
-    "x": 1028,
-    "y": 358,
+    "x": 230,
+    "y": 592,
     "w": 110,
     "h": 110
    },
@@ -1466,8 +1562,8 @@
   },
   "kit_beastmaster_thucvat_10_side/00": {
    "frame": {
-    "x": 582,
-    "y": 126,
+    "x": 2,
+    "y": 248,
     "w": 112,
     "h": 112
    },
@@ -1490,8 +1586,8 @@
   },
   "kit_beastmaster_thucvat_10_side/01": {
    "frame": {
-    "x": 698,
-    "y": 126,
+    "x": 118,
+    "y": 248,
     "w": 112,
     "h": 112
    },
@@ -1514,8 +1610,8 @@
   },
   "kit_beastmaster_thucvat_10_side/02": {
    "frame": {
-    "x": 814,
-    "y": 126,
+    "x": 234,
+    "y": 248,
     "w": 112,
     "h": 112
    },
@@ -1538,8 +1634,8 @@
   },
   "kit_beastmaster_thucvat_10_side/03": {
    "frame": {
-    "x": 930,
-    "y": 126,
+    "x": 350,
+    "y": 248,
     "w": 112,
     "h": 112
    },
@@ -1562,8 +1658,8 @@
   },
   "kit_beastmaster_thucvat_10_side/04": {
    "frame": {
-    "x": 1046,
-    "y": 126,
+    "x": 466,
+    "y": 248,
     "w": 112,
     "h": 112
    },
@@ -1586,8 +1682,8 @@
   },
   "kit_beastmaster_thucvat_10_side/05": {
    "frame": {
-    "x": 1162,
-    "y": 126,
+    "x": 582,
+    "y": 248,
     "w": 112,
     "h": 112
    },
@@ -1610,8 +1706,8 @@
   },
   "kit_beastmaster_thucvat_10_side/06": {
    "frame": {
-    "x": 2,
-    "y": 242,
+    "x": 698,
+    "y": 248,
     "w": 112,
     "h": 112
    },
@@ -1634,8 +1730,8 @@
   },
   "kit_beastmaster_thucvat_10_side/07": {
    "frame": {
-    "x": 118,
-    "y": 242,
+    "x": 814,
+    "y": 248,
     "w": 112,
     "h": 112
    },
@@ -1658,8 +1754,8 @@
   },
   "kit_beastmaster_thucvat_20_hit_side/00": {
    "frame": {
-    "x": 353,
-    "y": 584,
+    "x": 235,
+    "y": 818,
     "w": 92,
     "h": 92
    },
@@ -1682,8 +1778,8 @@
   },
   "kit_beastmaster_thucvat_20_hit_side/01": {
    "frame": {
-    "x": 449,
-    "y": 584,
+    "x": 331,
+    "y": 818,
     "w": 92,
     "h": 92
    },
@@ -1706,8 +1802,8 @@
   },
   "kit_beastmaster_thucvat_20_hit_side/02": {
    "frame": {
-    "x": 562,
-    "y": 472,
+    "x": 114,
+    "y": 706,
     "w": 97,
     "h": 101
    },
@@ -1730,8 +1826,8 @@
   },
   "kit_beastmaster_thucvat_20_hit_side/03": {
    "frame": {
-    "x": 663,
-    "y": 472,
+    "x": 215,
+    "y": 706,
     "w": 97,
     "h": 101
    },
@@ -1754,8 +1850,8 @@
   },
   "kit_beastmaster_thucvat_20_hit_side/04": {
    "frame": {
-    "x": 764,
-    "y": 472,
+    "x": 316,
+    "y": 706,
     "w": 97,
     "h": 101
    },
@@ -1778,8 +1874,8 @@
   },
   "kit_beastmaster_thucvat_20_side/00": {
    "frame": {
-    "x": 677,
-    "y": 681,
+    "x": 2,
+    "y": 991,
     "w": 93,
     "h": 48
    },
@@ -1802,8 +1898,8 @@
   },
   "kit_beastmaster_thucvat_20_side/01": {
    "frame": {
-    "x": 774,
-    "y": 681,
+    "x": 99,
+    "y": 991,
     "w": 93,
     "h": 48
    },
@@ -1826,8 +1922,8 @@
   },
   "kit_beastmaster_thucvat_20_side/02": {
    "frame": {
-    "x": 871,
-    "y": 681,
+    "x": 196,
+    "y": 991,
     "w": 93,
     "h": 48
    },
@@ -1850,8 +1946,8 @@
   },
   "kit_beastmaster_thucvat_20_side/03": {
    "frame": {
-    "x": 968,
-    "y": 681,
+    "x": 293,
+    "y": 991,
     "w": 93,
     "h": 48
    },
@@ -1879,8 +1975,8 @@
   "image": "fx_beastmaster-0.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1280,
-   "h": 754
+   "w": 944,
+   "h": 1041
   },
   "scale": "1"
  }
