@@ -173,7 +173,8 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
     case 'joined': {
       const known = new Map(v.members.map((m) => [m.seat, m]));
       // Nối lại (rejoin): giữ hồ sơ/ready đã biết; vào mới: bắt đầu trống.
-      const members = sorted(msg.members.map((m) => ({ seat: m.seat, hero: known.get(m.seat)?.hero ?? null, ready: known.get(m.seat)?.ready ?? false, away: m.away, ...(m.p ? { paused: true } : {}) })));
+      // K-199 L-1 / L-6: giữ cả cờ `f` và tóm tắt `sum`: bạn đang vắng không chào lại, mất cờ là phòng lớn tụt về 3 và hai máy tô lệch.
+      const members = sorted(msg.members.map((m) => { const k = known.get(m.seat); return { seat: m.seat, hero: k?.hero ?? null, ready: k?.ready ?? false, away: m.away, ...(m.p ? { paused: true } : {}), ...(k?.f ? { f: k.f } : {}), ...(k?.sum ? { sum: k.sum } : {}) }; }));
       // Phòng đang chơi: chỗ trong `party` = nối lại giữa ván; ngoài `party` (vào muộn) = ở sảnh dạng chờ. Máy chủ cũ không gửi `party` = mọi chỗ trong ván.
       const waiting = msg.locked && !!msg.party && !msg.party.includes(msg.seat);
       const picks = Object.fromEntries(Object.entries(v.picks).filter(([k]) => members.some((m) => m.seat === Number(k))));
