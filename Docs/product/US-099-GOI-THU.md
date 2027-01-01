@@ -1,4 +1,4 @@
-Phiên bản: v1.09 · 2027-01-01
+Phiên bản: v1.10 · 2027-01-01
 
 # 0.9.9 · Người Gọi Thú (hệ Sinh Vật + Thực vật) · User Story + AC Dev-Ready
 
@@ -279,7 +279,7 @@ Nguồn: TP mục 7, bảng "Người Gọi Thú" (16 nút; bảng 5 hướng �
 
 | Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
 |---|---|---|---|---|---|
-| AC-099-11-1 | CLAUDE.md | Mọi thẻ code | Trước handoff | `npx vitest run src/sim/golden` và bitparity đạt 100 %; `git diff --stat v0.9.8 -- src/sim/golden` = 0 dòng, ngoại lệ tối đa 1 dòng kiểu dữ liệu vũ khí ở `scenarios.ts` (Jarvis duyệt) | lệnh máy |
+| AC-099-11-1 | CLAUDE.md | Mọi thẻ code | Trước handoff | `npx vitest run src/sim/golden` và bitparity đạt 100 %; `git diff --stat v0.9.6 -- src/sim/golden` = 0 dòng, ngoại lệ tối đa 1 dòng kiểu dữ liệu vũ khí ở `scenarios.ts` (Jarvis duyệt) | lệnh máy |
 | AC-099-11-2 | PD-729 | `cls4` và `elements` tắt | Chạy 5 nghề cũ | Hành vi và số giống 0.9.8 từng bit; không rút thêm `rng` | golden + vitest |
 | AC-099-11-3 | CLAUDE.md | Mọi thẻ code | Trước handoff | `node tools/check-boundaries.mjs` sạch; `npx tsc --noEmit` sạch; `npm run build` sạch | lệnh máy |
 | AC-099-11-4 | PD-661 · S99-06 · PD-659 (b) | Bench nghề mới, 5 vùng × ≥ 3 seed, Chromium, 2 vòng | Đo | Từng ngưỡng của S99-06 ghi Đạt / Không đạt | báo cáo Helen |
@@ -338,7 +338,7 @@ Nguồn: TP mục 7, bảng "Người Gọi Thú" (16 nút; bảng 5 hướng �
 | Q-Kane-3 | Số chiêu nhập môn (12 mana, 4,5 s, × 0,85 so dạng a) và `energy` của quà mốc | Kane | như đã ghi, PD-777, PD-783 [TẠM] |
 | Q-Ben-5 | Cấp 10 ô K nhận Gọi Sói (không phải Roi Dây)? Tên cờ `cls4Only`, mã 6 mẫu Còi theo vùng | Ben | như AC 5-21, 7-12, 7-13 |
 | Q-Mia-6 | Dược Sĩ có vũ khí rơi theo vùng đủ 3 loại × 5 vùng; PD-783 chỉ nêu Còi cho công thức rèn. Trượng Bạn Thú và Roi có mẫu theo vùng không? | Mia | **Đóng (PD-784):** không thêm; 2 loại này rơi qua mẫu của bộ và quà mốc |
-| Q-Mia-7 | PLAN 3.4 ghi bộ Bạn Thú Giáp «màu tím», mã dùng nấc màu chung (chỉ nấc Tím mới tím). Giữ theo mã hay đặt tím cho mọi nấc? | Mia | giữ theo mã (AC-099-7-2 v1.09), không sửa mã |
+| Q-Mia-7 | PLAN 3.4 ghi bộ Bạn Thú Giáp «màu tím», mã dùng nấc màu chung (chỉ nấc Tím mới tím). Giữ theo mã hay đặt tím cho mọi nấc? | Mia | **Đóng (PD-864): giữ nấc màu chung**, không sửa mã |
 
 **Câu đã đóng (PO Mia):** Q-Mia-1 học chéo: 1.0.1 (PD-748). Q-Mia-2 nội tại: không (PD-740). Q-Mia-3 âm thanh: âm có sẵn (PD-741). Q-Mia-4 đổi nghề: 1.0.0, không thuộc 0.9.9 (PD-747). Q-Mia-5: nhận G3, G4, bộ 13 mẫu, +8 %, dấu chim không tăng sát thương (PD-743).
 
@@ -346,6 +346,7 @@ Nguồn: TP mục 7, bảng "Người Gọi Thú" (16 nút; bảng 5 hướng �
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.10 | 2027-01-01 | K-251231-992: AC-099-11-1 mốc golden `v0.9.6` (PD-856); đóng Q-Mia-7 (PD-864). TC kéo theo: 11-1 | (PO) Mia |
 | v1.09 | 2027-01-01 | K-251231-926: sửa chữ 5 AC cho khớp PD và mã `3f806966`: 1-7 (PD-775, 786), 2-1 (đo từ lúc nhả chiêu, TECH-099), 2-6 (Rừng Thú ngoài trần), 7-2 (nấc màu chung, thêm Q-Mia-7), 7-17 (PD-790: sách cũ đổi thành trang). Không thêm AC, không sửa mã. TC kéo theo (chưa có TC US-099): 1-7, 2-1, 2-6 (và 9-7), 7-2, 7-17 | (BA) Celine |
 | v1.08 | 2027-01-01 | K-251231-971: AC-099-2-3 `power_shot` → `beast_rush`; AC-099-5-18 hồi thực 4,05 s (thay 4,4 / 4,5); 5-17 ghi rõ hồi gốc; thêm bảng dẫn chứng mã và bảng số GT-6 mượn (TẠM, chờ Mia). TC kéo theo (S99-07): 2-3, 5-18 | (BA) Kane |
 | v1.07 | 2027-01-01 | K-251231-951: AC-099-4-5 theo mã (PD-847); +AC-099-7-18 (PD-848). TC kéo theo: 4-5, 7-18 | (PO) Mia |

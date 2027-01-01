@@ -1,5 +1,5 @@
 # SPRINT-098 · Phạm vi 0.9.8 (bản đồ phóng to, màn chào, bật T4 / Giáp, lỗi còn lại) và 0.9.9 (Người Gọi Thú)
-Phiên bản: v1.15 · 2027-01-01 · Mia (PO-1) · thẻ K-251231-962 (trước đó v1.14, K-251231-951; v1.13, K-251231-912; v1.12, K-251231-896; v1.11, K-251231-885; v1.10, K-251231-873; v1.09, K-251231-853; v1.08, K-251231-835; v1.07, K-251231-830; v1.06, K-251231-826; v1.05, K-251231-820; v1.04, K-251231-816; v1.03, K-251231-806; v1.02, K-251231-803; v1.01, K-251231-785 / 798)
+Phiên bản: v1.16 · 2027-01-01 · Mia (PO-1) · thẻ K-251231-992 (trước đó v1.15, K-251231-962; v1.14, K-251231-951; v1.13, K-251231-912; v1.12, K-251231-896; v1.11, K-251231-885; v1.10, K-251231-873; v1.09, K-251231-853; v1.08, K-251231-835; v1.07, K-251231-830; v1.06, K-251231-826; v1.05, K-251231-820; v1.04, K-251231-816; v1.03, K-251231-806; v1.02, K-251231-803; v1.01, K-251231-785 / 798)
 Nguồn (đọc 31/12, `origin/docs/us-093` @705ba0c8): `SPRINT-097.md` v1.05 (mẫu); `PO-DECISIONS.md` v1.88; `US-098-BAN-DO-LON.md` v1.00; `MAP-GUIDE-TEXT.md`; `Docs/design/MAP-FULL-098.md` v1.01, `SPLASH-098.md` v1.00, `T4-LAYOUT-098.md`; `GAMEPLAY-NEXT-PLAN.md` §3, §5, §7; `GAMEPLAY-NEXT-TECH.md`; `NGUONG-DO-NGHE-AN.md`; `.claude/queue.md` thẻ REL-0.9.8 và `.claude/DECISIONS.md` (tới 31/12 22:21).
 Tất cả là chốt TẠM. Không thêm tính năng: chỉ xếp việc Harry đã giao, việc trong PLAN và lỗi đã ghi thẻ. Cỡ và agent-ngày chỉ lấy từ Ben (`Docs/tech/EST-098-103.md` v1.00), chưa có thì ghi "chờ Ben". Lộ trình đủ sáu bản: mục 6.
 
@@ -210,6 +210,27 @@ Phạm vi theo PLAN §3, §7: nghề Gọi Thú pha 1 (thú chớp), hệ Sinh V
 | S99-18 | Nén gzip gói nhân vật khi gửi, máy chủ giải nén, vẫn nhận gói không nén (PD-849). Bắt buộc trước deploy 1.0.3. Dev ≈ 0,5 (PO ước) | Dev BE · Justin; Dev FE · Hank; soát Ben | gộp `fix/grants-099` | không | test đỏ trước: 3.000 món chưa bán → `saved:true`, tải về đủ món đủ trường, thân nén ≤ 358 KB; gói không nén vẫn nhận; sau giải nén > 4 MB → 413 |
 | S99-19 | Hai tên chỉ số «Tốn mana», «Chiêu Thú», dòng bộ «Chiêu thú mạnh hơn», số lẻ dùng dấu phẩy (PD-853, 854). Dev ≈ 0,25 (PO ước) | Dev FE | — | không | `statText.test.ts` xanh với «−2,2%»; không còn số lẻ dấu chấm ở 4 tệp PD-854 nêu |
 
+### 3b. Điều kiện đóng 0.9.9 (PD-866, 867)
+Đóng = tag `v0.9.9` + push, **không deploy**. Người Gọi Thú (`?cls4`) và đổi nghề (`HERO_PICK_LIVE`) vẫn **khoá**. Đạt đủ C1–C10 mới đóng; ghi số và mã commit, chưa chạy thì ghi TBD.
+
+**Phạm vi phải có trên `rc/0.9.9`:** nghề Người Gọi Thú (GT-1..GT-12, GT-13 sửa theo lỗi); DN-1..DN-6; S99-15..S99-19; chữa bản lưu / mạng đã làm trong bản (K-915, 936, 956, 964, 967, 972).
+
+| # | Điều kiện | Kiểm |
+|---|---|---|
+| C1 | 0.9.8 đã gắn thẻ; mọi sửa ở `rc/0.9.8` đã gộp sang `rc/0.9.9` | `git merge-base --is-ancestor v0.9.8 rc/0.9.9` |
+| C2 | Đã gộp và đẩy: GT-5, GT-6, GT-7, GT-9; DN-6 (sau Ben K-984); K-952, 968, 969, 976, 980; hai hình K-986 nối bằng K-987 | mỗi nhánh là tổ tiên của `rc/0.9.9` |
+| C3 | Lỗi phải xong: **K-989** (S2, kho đầy và 413), **K-982**, **K-981** (bài đỏ trước, không đỏ thì đóng, ghi lý do), **K-990** phần B1 (máu trùm 150 %). B2, B3 (S4) được sang 1.0.0. Lỗi mới từ TC: 0 S1 / S2; S3 sửa hoặc có PD dời | bảng lỗi + thẻ |
+| C4 | Nợ bài kiểm đã hứa: K-645 (PD-843), K-904 (PD-844), K-930 (phân loại 28 ca đỏ; lỗi game S1 / S2 phải sửa) | thẻ `done` |
+| C5 | Hình: 0 hình mượn, 0 emoji ở 10 điểm của Gọi Thú (GT-11, AC-099-10-1, 10-2); ảnh Rừng Thú đạt (PD-865); Dom, Mia xem | ảnh 667×375 và 932×430 |
+| C6 | Lô TC: TC-099 đủ 5 lô, TC-100 đủ 3 lô trên mã `rc/0.9.9` đã đẩy, người chạy khác June, đối chiếu số chứ không theo tên bài; có bài tự động bản 5 mới giờ hơn không đè bản 6 (PD-860) | báo cáo K-993 |
+| C7 | Khoá còn khoá: không `?cls4` thì màn đăng ký giống 0.9.8 (PD-857); `HERO_PICK_LIVE` tắt trong mã đã gộp; bản lưu 0.9.6 và 0.9.8 mở được, không mất gì | AC-099-1-2, TC-100 lô cờ tắt |
+| C8 | `tsc` mã 0; `check-boundaries` sạch; golden + bitparity xanh; `git diff --stat v0.9.6 -- src/sim/golden` tối đa 1 dòng `scenarios.ts`; vitest các tệp bị đụng xanh | lệnh máy |
+| C9 | e2e các phần đã đổi: đỏ mới so với `v0.9.6` = 0; đỏ vì tải thì chạy riêng lại; bot Gọi Thú một mình và 3 bé 0 ngoại lệ, 0 kẹt (AC-099-11-5) | báo cáo |
+| C10 | Ben soát xong diff đã gộp; `npm version 0.9.9`; CHANGELOG đủ, không còn dấu xung đột | `git grep` rỗng |
+
+**Sang 1.0.0, trước khi mở cờ (PD-867):** S99-06 và đo 2 vòng (AC-099-11-4); 30 fps trên máy thật (AC-099-10-7); bảng hệ S99-12 (trước khi bật hệ); đo cân bằng K-890; số mượn GT-6 (K-979); ≤ 2 s trên điện thoại thật (K-985); H-60 và DN-7..13.
+**Để cổng deploy 1.0.3 (không chặn đóng):** độ trễ hai máy K-940 (G3); thử điện thoại thật, Z4 (G2); K-975, K-991; máy chủ thật không deploy trước khi K-989 đã gộp và qua cổng kho thử (K973 mục A.6).
+
 ## 4. Mốc deploy mới và cổng kiểm thêm (PD-732)
 Harry 31/12: **chỉ deploy sau khi xong 1.0.3.** Live đứng ở 0.9.6. Thứ tự: 0.9.7 → 0.9.8 → 0.9.9 → 1.0.0 → 1.0.1 → 1.0.2 → 1.0.3 → deploy. Mỗi bản vẫn có tag, push và cổng riêng. Vì bé sẽ nhảy thẳng 0.9.6 → 1.0.3, trước lần deploy phải qua thêm (thẻ G, làm trên bản ứng viên 1.0.3):
 
@@ -256,6 +277,7 @@ Harry 31/12: **chỉ deploy sau khi xong 1.0.3.** Live đứng ở 0.9.6. Thứ 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.16 | 2027-01-01 | +mục 3b điều kiện đóng 0.9.9 C1..C10; S99-06, S99-12, đo máy thật sang 1.0.0 (PD-856..867) | Mia (PO-1), K-251231-992 |
 | v1.15 | 2027-01-01 | +S99-18, S99-19; G8 theo PD-855, G13 theo PD-849 | Mia (PO-1), K-251231-962 |
 | v1.14 | 2027-01-01 | Thẻ chưa xong của 0.9.8 ghi bản mới (PD-841..845); Z1..Z3 sang 0.9.9 (PD-846); G7 nhận AC-VL-1 | Mia (PO-1), K-251231-951 |
 | v1.13 | 2027-01-01 | +S99-16, S99-17, AC-TT-3..5, BD-1..3, RT-1..4; 1.0.1 nhận K-910 (PD-819..821). 0.9.9 thêm Dev ≈ +0,5 · QC ≈ +0,5; 0.9.8 không đổi | Mia (PO-1), K-251231-912 |
