@@ -275,9 +275,9 @@ function PlaytestPanel({ app }: { app: App }) {
       <p class="muted small">Chỉ lưu trên máy này, không gửi đi đâu, không có thông tin cá nhân.</p>
       <ul class="stats-list">
         <li><span>Số lượt chơi / hoàn thành</span><b>{s.runs} / {s.completed}</b></li>
-        <li><span>Thời gian TB một mê cung</span><b>{s.avgMinutes.toFixed(1)} phút</b></li>
-        <li><span>Bị hạ TB mỗi lượt</span><b>{s.downsPerRun.toFixed(1)}</b></li>
-        <li><span>Dùng gợi ý chỉ đường TB mỗi lượt</span><b>{s.hintsPerRun.toFixed(1)}</b></li>
+        <li><span>Thời gian TB một mê cung</span><b>{s.avgMinutes.toFixed(1).replace('.', ',')} phút</b></li>
+        <li><span>Bị hạ TB mỗi lượt</span><b>{s.downsPerRun.toFixed(1).replace('.', ',')}</b></li>
+        <li><span>Dùng gợi ý chỉ đường TB mỗi lượt</span><b>{s.hintsPerRun.toFixed(1).replace('.', ',')}</b></li>
         <li><span>Nhiệm vụ phụ đã xong</span><b>{s.questsDone}</b></li>
         <li><span>Số lần mở cửa hàng</span><b>{s.shopOpens}</b></li>
         <li><span>Món tự bán</span><b>{s.autoSold}</b></li>

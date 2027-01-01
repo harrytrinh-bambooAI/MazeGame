@@ -223,3 +223,129 @@ describe('Roi Dây Leo (AC-099-4-7, 4-8, 8-10)', () => {
       expect(Math.min(...acted)).toBeGreaterThan(0);
     });
 });
+
+// K943 N3 (AC-099-4-4, 4-7, 6-1): Còi lên trùm / bị chặn / sóng xuyên / thú nhỏ bám đích, công của bé ghế khác 0, góc cung Roi.
+const atBoss = (weapon: HeroWeapon, seats = 1, seat = 0) => {
+  const w = new World(bossArena('forest', 10)!.level, content, { seed: 's', ...(seats > 1 ? { party: Array.from({ length: seats }, () => ({ stats })) } : { heroStats: stats }) });
+  w.enemies.length = 0;
+  const b = w.boss!;
+  let blocked = false;
+  (b as unknown as { update: () => void }).update = () => {};
+  Object.defineProperty(b, 'invulnerable', { get: () => blocked });
+  (b as unknown as { shieldBlocks: () => boolean }).shieldBlocks = () => false;
+  b.state = 'idle' as never;
+  const h = w.heroes[seat]!;
+  h.weapon = weapon;
+  h.pos = { x: b.pos.x - 130, y: b.pos.y };
+  h.setFacing(1, 0);
+  return { w, b, h, block: (v: boolean) => void (blocked = v) };
+};
+/** Bé ghế `seat` bấm đánh một lần (các ghế khác đứng yên) rồi chờ. */
+const attackAs = (w: World, seat: number) => {
+  const ev: SimEvent[] = [];
+  for (let i = 0; i <= ms(1100); i++) {
+    w.step(w.heroes.length > 1 ? w.heroes.map((_, s) => (s === seat && i === 0 ? { ...NO_INPUT, attack: true } : NO_INPUT)) : i === 0 ? { ...NO_INPUT, attack: true } : NO_INPUT);
+    ev.push(...w.drainEvents());
+  }
+  return ev;
+};
+const bossHits = (ev: SimEvent[]) => ev.filter((e) => e.type === 'bossHit') as Extract<SimEvent, { type: 'bossHit' }>[];
+
+describe('Còi Thú: các ca K943 (AC-099-4-4, 6-1)', () => {
+  it('sóng lên trùm được đếm: 3 đòn gọi 1 thú, thú cắn trùm và không được đếm', () => {
+    const { w, h } = atBoss('whistle');
+    const ev = [...attackAs(w, 0), ...attackAs(w, 0), ...attackAs(w, 0)];
+    expect(pups(ev)).toBe(1);
+    expect(bossHits(ev)).toHaveLength(4);
+    expect(h.whistleHits).toBe(0);
+  });
+
+  it('đòn bị chặn (trùm bất tử, khiên quái) không được đếm', () => {
+    const boss = atBoss('whistle');
+    boss.h.whistleHits = 2;
+    boss.block(true);
+    expect(pups(attackAs(boss.w, 0))).toBe(0);
+    expect(boss.h.whistleHits).toBe(2);
+
+    const w = mk('whistle');
+    const e = foe(w, 3 * TILE, 0);
+    e.ward = 99;
+    w.hero.whistleHits = 2;
+    const ev = attackOnce(w);
+    expect(ev.some((x) => x.type === 'blocked')).toBe(true);
+    expect([pups(ev), w.hero.whistleHits]).toEqual([0, 2]);
+  });
+
+  it('một sóng xuyên hai quái chỉ đếm một lần', () => {
+    const w = mk('whistle');
+    w.hero.kitPierce = true;
+    const a = foe(w, 2 * TILE, 0);
+    const b = foe(w, 3 * TILE, 0);
+    attackOnce(w);
+    expect([lost(a) > 0, lost(b) > 0]).toEqual([true, true]);
+    expect(w.hero.whistleHits).toBe(1);
+  });
+
+  it('thú nhỏ bám đích: quái dời khỏi đường thẳng vẫn bị cắn', () => {
+    const w = mk('whistle');
+    const e = foe(w, 4 * TILE, 0);
+    w.hero.whistleHits = 2;
+    step(w, 1, true);
+    for (let i = 0; i < 60 && !w.heroShots.some((s) => s.fx === 'beast_pup'); i++) step(w);
+    expect(w.heroShots.some((s) => s.fx === 'beast_pup')).toBe(true);
+    put(w, e, 3 * TILE, 110);
+    const hp = e.hp;
+    step(w, ms(900));
+    expect(e.hp).toBeLessThan(hp);
+  });
+
+  it('bé ghế 1: đếm, thú nhỏ và công trên quái, trùm đều tính cho ghế 1', () => {
+    const w = new World(parseAsciiLevel('t', 'forest', 1, BIG), content, { seed: 's', party: [{ stats }, { stats }] });
+    w.enemies.length = 0;
+    const h = w.heroes[1]!;
+    h.weapon = 'whistle';
+    h.setFacing(1, 0);
+    h.pos = { x: h.pos.x, y: h.pos.y + TILE };
+    const e = foe(w, 0, 0);
+    e.pos.x = e.prev.x = h.pos.x + 3 * TILE;
+    e.pos.y = e.prev.y = h.pos.y;
+    h.whistleHits = 2;
+    const ev = attackAs(w, 1);
+    expect(enemyHits(ev).map((x) => x.seat)).toEqual([1, 1]);
+    expect([w.heroes[0]!.whistleHits, h.whistleHits]).toEqual([0, 0]);
+
+    const boss = atBoss('whistle', 2, 1);
+    boss.h.whistleHits = 2;
+    expect(bossHits(attackAs(boss.w, 1)).map((x) => x.seat)).toEqual([1, 1]);
+  });
+});
+
+describe('Roi Dây Leo: các ca K943 (AC-099-4-7)', () => {
+  const at = (deg: number) => {
+    const w = mk('vinewhip');
+    foe(w, 80, 0); // quái gần ở chính diện giữ hướng đánh (đòn tự ngắm con gần nhất)
+    const e = foe(w, 150 * Math.cos((deg * Math.PI) / 180), 150 * Math.sin((deg * Math.PI) / 180));
+    attackOnce(w);
+    return lost(e) > 0;
+  };
+  it('cung 100 độ: 45 độ mỗi bên trúng, 55 độ trượt', () => {
+    expect([at(45), at(-45), at(55), at(-55)]).toEqual([true, true, false, false]);
+  });
+
+  it('đòn roi của bé ghế 1 tính công cho ghế 1 (quái và trùm)', () => {
+    const w = new World(parseAsciiLevel('t', 'forest', 1, BIG), content, { seed: 's', party: [{ stats }, { stats }] });
+    w.enemies.length = 0;
+    const h = w.heroes[1]!;
+    h.weapon = 'vinewhip';
+    h.setFacing(1, 0);
+    h.pos = { x: h.pos.x, y: h.pos.y + TILE };
+    const e = foe(w, 0, 0);
+    e.pos.x = e.prev.x = h.pos.x + 150;
+    e.pos.y = e.prev.y = h.pos.y;
+    expect(enemyHits(attackAs(w, 1)).map((x) => x.seat)).toEqual([1]);
+
+    const boss = atBoss('vinewhip', 2, 1);
+    boss.h.pos.x = boss.b.pos.x - 100;
+    expect(bossHits(attackAs(boss.w, 1)).map((x) => x.seat)).toEqual([1]);
+  });
+});

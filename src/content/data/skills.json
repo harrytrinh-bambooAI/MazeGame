@@ -397,5 +397,21 @@
     "params": { "damageMul": 0.9, "rangeTiles": 6, "radius": 9, "projectileSpeed": 400, "aoeRadius": 64, "aoeMul": 1.0, "poisonStacks": 1, "poisonMs": 4000, "slowMs": 1500, "slowMul": 0.45, "fx": "kit_alchemist_doc_10" },
     "desc": "Ném bong bóng nổ nhỏ: quái chậm, ngủ gật 💤, dính độc nhẹ.",
     "descShort": "Bong bóng chậm, độc nhẹ."
+  },
+  {
+    "id": "wolf_call_intro",
+    "classId": "beastmaster",
+    "name": "Gọi Sói · Nhập môn",
+    "key": "K",
+    "unlock": "skill_k_intro",
+    "manaCost": 12,
+    "cooldownMs": 4500,
+    "castMs": 300,
+    "behavior": "beast_rush",
+    "element": "sinhvat",
+    "art": "kit_beastmaster_sinhvat_10",
+    "params": { "damageMul": 1.7, "projectileSpeed": 640, "rangeTiles": 6, "radius": 10, "fx": "kit_beastmaster_sinhvat_10" },
+    "desc": "Sói nhỏ lao cắn quái.",
+    "descShort": "Sói lao cắn."
   }
 ]

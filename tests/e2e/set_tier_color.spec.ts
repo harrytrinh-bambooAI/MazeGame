@@ -80,7 +80,7 @@ for (const { w, h, touch } of SIZES) {
       await expect(pop.getByTestId(`sb-mark-${SET}-6`)).toHaveText(ICON.rare);
       for (const k of [8, 10, 12]) await expect(pop.getByTestId(`sb-${SET}-${k}`)).toHaveAttribute('data-on', '0');
       for (const k of [8, 10, 12]) await expect(pop.getByTestId(`sb-${SET}-${k}`)).toContainText('🔒'); // mốc chưa đạt: khoá mờ
-      await expect(pop.getByTestId(`sb-${SET}-2`)).toContainText('+16.2%'); // Huyền thoại mốc 2 = Tấn công 8% × 1,4 + thưởng nấc 5%
+      await expect(pop.getByTestId(`sb-${SET}-2`)).toContainText('+16,2%'); // Huyền thoại mốc 2 = Tấn công 8% × 1,4 + thưởng nấc 5%
       expect(await page.evaluate(() => document.documentElement.scrollHeight > innerHeight + 1)).toBe(false);
       await page.screenshot({ path: `Docs/qa/set-tier-color/doll-${w}x${h}.png` });
       if (hasDoll) await star.click();
