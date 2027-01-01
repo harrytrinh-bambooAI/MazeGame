@@ -19,6 +19,7 @@ import { startGamepad } from '@/app/gamepad';
 import { installViewport } from '@/ui/viewport';
 import { install as installSafeArea } from '@/app/safeArea';
 import { installAppShell } from '@/ui/appShell';
+import { installTapGuard } from '@/app/tapGuard';
 
 const devMode =
   import.meta.env.DEV || import.meta.env.MODE === 'test' || new URLSearchParams(location.search).has('dev');
@@ -50,6 +51,7 @@ async function main() {
     return { screen: st.screen, charId: st.charId ?? null };
   });
   startGamepad(() => app.store.get().settings.padMode !== false); // tay cầm PS (PAD-01) + công tắc IN-47
+  installTapGuard(); // K-251231-905: cú chạm mở màn không bấm vào thứ vừa hiện dưới ngón
   installViewport();
   installSafeArea(); // vùng an toàn: ?sa=t,r,b,l / window.__mcaSafeArea (thử nghiệm), nghe xoay 180°
   installAppShell(app);

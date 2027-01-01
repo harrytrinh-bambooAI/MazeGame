@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa (điện thoại, iPad): chạm nút Dừng, Balo, Dùng… thì cú chạm đó không còn bấm luôn vào nút vừa hiện dưới ngón tay (trước đây bé bị đưa sang «Chơi cùng») (K-251231-905).
 - Bản đồ to ở màn đua và chạy nhanh: đồng hồ đua không còn đè lên bản đồ (AC 2-1, 5-11).
 - Sửa: hết vệt sọc nhỏ cạnh hình ổ khoá (nút Bố mẹ) và các hình không vuông khác; sổ hướng dẫn bỏ La bàn, Bùa (K-893).
 - Bản đồ to khi chơi chung: thấy chấm và mặt bạn chạy theo; mở bản đồ không dừng ván của bạn; chip độ trễ không còn đè lên bản đồ (S98-05).
