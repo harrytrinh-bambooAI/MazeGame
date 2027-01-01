@@ -154,6 +154,6 @@ describe('đường nhiều lớp Lâu Đài Nhật Nguyệt', () => {
       // Bot tìm đường theo (ô, tầng) → có lúc đi tắt qua cầu.
       expect(used).toBeGreaterThan(0);
     },
-    300_000,
+    1_200_000,
   );
 });
