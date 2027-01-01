@@ -160,3 +160,33 @@ test('M5 · 2-6 · 2-7 · 2-8: chọn vùng không xê dịch, màn phòng khôn
   await expect(B.page.getByTestId('follow-region').locator('img')).toHaveAttribute('src', 'ui/regions/sun_moon_castle.webp');
   expect([...A.errors, ...B.errors]).toEqual([]);
 });
+
+
+test('M6 · 4-3 · 5-3: khách vào lúc đang có ván thấy ⏳ + thẻ trò; khách tải lại rồi về đội vẫn thấy thẻ', async ({ browser }) => {
+  test.setTimeout(600_000);
+  const A = await player(browser, 'Bơ');
+  const B = await player(browser, 'Sữa');
+  const C = await player(browser, 'Kem', { size: BIG });
+  const code = await create(A.page);
+  await join(B.page, code);
+  await pick(A.page, 'story');
+  await expect(B.page.getByTestId('lobby-follow')).toHaveAttribute('data-pick', 'story', { timeout: 20_000 });
+  await B.page.reload();
+  await B.page.getByTestId('net-pick-lan').click({ timeout: 90_000 });
+  await B.page.getByTestId('lobby-rejoin').click();
+  await expect(B.page.getByTestId('lobby-follow')).toHaveAttribute('data-pick', 'story', { timeout: 30_000 });
+  await expect(A.page.getByTestId('lobby-start')).toHaveAttribute('data-alone', '0', { timeout: 20_000 });
+  await A.page.getByTestId('lobby-start').tap();
+  await A.page.waitForFunction(() => !!window.__mca?.party(), undefined, { timeout: 90_000 });
+  await C.page.getByTestId(`room-card-${code}`).click();
+  await expect(C.page.getByTestId('lobby-waiting')).toBeVisible({ timeout: 30_000 });
+  const card = C.page.getByTestId('lobby-follow');
+  await expect(card).toHaveAttribute('data-pick', 'story', { timeout: 10_000 });
+  await expect(card).toContainText('Cốt truyện');
+  await fits(C.page, 'khách chờ ván');
+  await shot(C.page, 'm6_khach-cho-van');
+  await card.tap();
+  await expect(C.page.getByTestId('mode-zoom')).toBeVisible();
+  await C.page.getByTestId('mode-zoom-ok').tap();
+  expect([...A.errors, ...C.errors]).toEqual([]);
+});

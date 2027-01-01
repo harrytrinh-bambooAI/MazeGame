@@ -876,7 +876,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
   const [createLock, setCreateLock] = useState(false);
   const closePanel = () => setPanel(null);
   useEffect(closePanel, [room.phase, !!room.count, isLead, room.me, room.waiting]);
-  const shownPanel = room.phase === 'lobby' && !room.count && !room.waiting ? panel : null;
+  const shownPanel = room.phase === 'lobby' && !room.count && (!room.waiting || panel === 'zoom') ? panel : null;
   const lastPanel = useRef<Panel>(null);
   useEffect(() => {
     // Đóng bảng: focus về nút đã mở (bàn phím / tay cầm đi tiếp từ chỗ cũ).
@@ -1180,7 +1180,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
 
       {room.phase === 'lobby' && !shownPanel && (
         <div class="lb-bottom lm-fixed">
-          {room.waiting ? null : room.me === room.host ? (
+          {room.me === room.host ? (room.waiting ? null : (
             <>
               <PickButton mode={myMode ? roomModes.find((m) => m.id === myId) : undefined} locked={!!room.count} onClick={() => setPanel('mode')} />
               {/* Ô giữa co giãn, nút trò và 🚀 rộng cố định: đổi trò không xê dịch nút nào (AC-102A-2-8). */}
@@ -1198,18 +1198,19 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
                 {(!s.canStart || startLocked) && <i class="lb-need">{s.canStart ? '🔒' : '👤+'}</i>}
               </button>
             </>
-          ) : (
+          )) : (
+            // AC-102A-4-3: bé chờ ván kế vẫn thấy thẻ trò của ván đang chơi (bản đồ đã nằm cạnh ⏳ bên trái).
             <FollowBar
               mode={leadPick ? (leadMode ?? null) : undefined}
               story={!!storyQ}
-              stage={storyStage}
+              stage={room.waiting ? null : storyStage}
               region={lead}
-              regionId={leadRegion}
+              regionId={room.waiting ? undefined : leadRegion}
               onZoom={() => setPanel('zoom')}
               onNope={() => nudge('Chờ đội trưởng chọn nhé.')}
               onUnknown={() => nudge('Cách chơi mới, con cần cập nhật game.')}
             >
-              {bossStage && <BossDiffChips value={shownDiff} disabled />}
+              {bossStage && !room.waiting && <BossDiffChips value={shownDiff} disabled />}
             </FollowBar>
           )}
         </div>
