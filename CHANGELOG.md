@@ -7,9 +7,21 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Sửa: bảng Đổi chiêu (bảng nhân vật) đóng được bằng Esc / ○ trên tay cầm; bảng, thẻ hướng dẫn hay hội thoại còn mở thì ván không còn chạy ngầm phía sau (K-251231-939).
 - Sửa: màn Chiến thắng và các bảng khác không còn tự kéo ô đang chọn về nút đầu khi màn vẽ lại, nên bàn phím (Tab) và tay cầm đi tới đủ mọi nút (K-251231-939).
 - Sửa: màn Chiến thắng và sảnh, thẻ chỉ để xem (ví dụ «Màn 1 · Cấp 1–10») không còn hiện con trỏ tay như nút bấm (K-251231-939).
+- Sửa: máy chưa có giọng Tiếng Việt thì ở màn Dừng chạm nút loa là hiện cách cài (cả iPhone), chạm lần nữa thì ẩn (K-251231-945).
+- Sửa: nếu cửa sổ game cũ còn giữ dữ liệu, game nhắc bố mẹ đóng cửa sổ đó (không còn nút «Tải lại» vô ích); đóng xong game tự vào (K-251231-949).
+- Sửa: thẻ trò chơi bản cũ còn mở trên cùng máy không còn ghi đè làm mất cấp và vàng mới chơi (tải lại thẻ đó là vào bản mới); máy đầy bộ nhớ lúc nâng bản lưu không còn làm các bé bị lùi về bản sao (K-251231-936).
+- Nội bộ: Roi Dây Leo quất trói quái thường nửa giây, trùm không bị trói (nghề đang ẩn) (K-251231-935).
+- Nội bộ: Còi Thú đánh trúng ba lần thì gọi một thú nhỏ lao vào quái (nghề đang ẩn) (K-251231-935).
+- Nội bộ: chuẩn bị ba vũ khí Còi Thú, Trượng Bạn Thú, Roi Dây Leo cho nghề Người Gọi Thú (đang ẩn, người chơi chưa thấy gì khác) (K-251231-935).
+- Nội bộ: thêm bài kiểm cho thú gọi ra: không cản đường, dừng khi tạm dừng, đánh trùm và tính công cho đúng bé (K-251231-937).
+- Nội bộ: thêm bài kiểm giữ cho chiêu của năm nghề cũ (cả Lốc Dao) không đổi khi thêm thú gọi ra (K-251231-937).
+- Nội bộ: gấu gọi ra (chưa mở cho người chơi) nay giữ được quái biết chạy: quái bị kéo thì khựng lại một chút (K-251231-937).
 - Nội bộ: chuẩn bị thú gọi ra (sói lao cắn, gấu, chim, hổ, thú cây) cho nghề Người Gọi Thú sắp có; người chơi chưa thấy gì khác (K-251231-923).
 - Sửa (chơi chung): ở màn đông quái nhất, các bạn vẫn được cập nhật đầy đủ định kỳ mà không bị giật hình (K-251231-915).
 - Nội bộ: chuẩn bị tách «bé» (Bơ, Sữa, Kem) khỏi nghề cho phần đổi nghề sau này; người chơi chưa thấy gì khác (K-251231-919).
+- Nội bộ: đặt nền cho nghề Người Gọi Thú (đang ẩn, người chơi chưa thấy gì khác); bản lưu lên định dạng mới, nhân vật cũ giữ nguyên mọi thứ (K-251231-924).
+- Nội bộ: chuẩn bị tách «bé» (Bơ, Sữa, Kem) khỏi nghề cho phần đổi nghề sau này; người chơi chưa thấy gì khác (K-251231-919).
+- Sửa (chơi chung): ở màn đông quái nhất, các bạn vẫn được cập nhật đầy đủ định kỳ mà không bị giật hình (K-251231-915).
 - Sửa (chơi chung): ở màn rất nhiều quái, máy chủ phòng không còn bị ngắt mạng rồi nối lại do tin gửi quá lớn (K-251231-915).
 - Sửa (chơi chung): đổi chủ phòng giữa ván không còn làm quái đang có bị trâu thêm khi đội đã mạnh lên hoặc có bé mới vào (có tác dụng khi máy chủ phòng cũ cũng đã cập nhật) (K-251231-909).
 - Sửa (chơi chung): đội trưởng thấy lại nút ➕ để mời bé mới (hoặc bé quay lại) nhận số chỗ của bạn đã rời, khi đội còn chỗ (K-251231-909).
@@ -20,6 +32,9 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Sửa (chơi chung, có tác dụng khi máy chủ phòng được cập nhật): đổi chủ phòng thì chọn bé đang chơi, không chọn bé đang chờ nên ván không bị ngắt ngang (K-251231-876).
 - Sửa (chơi chung): sau khi đổi chủ phòng, quái có sẵn vẫn đủ máu như trước, vật bổ trợ rơi mới không bị trùng (mất hình), khiên bong bóng không bị khiên đồ đè (K-251231-892).
 - Sửa: nếu dữ liệu một bạn trong máy bị hỏng, game chỉ lấy lại bản sao cho bạn đó; các bạn khác giữ nguyên phần đã chơi (K-251231-861).
+- Chuẩn bị nghề Người Gọi Thú (đang khoá): hiệu ứng 10 chiêu, đòn thường của 3 vũ khí và dây trói quấn quái, vòng vùng khớp đúng tầm chiêu (K-251231-933, Heather).
+- Chuẩn bị nghề Người Gọi Thú (đang khoá): icon nghề, 10 chiêu, 3 vũ khí, 16 nút cây, dấu trói, dấu con mồi và 16 icon món đồ gồm bộ Bạn Thú Giáp; bé chơi nghề khác không phải tải (K-251231-933, Heather).
+- Nội bộ: kiểm kê icon và hiệu ứng chiêu của nghề Người Gọi Thú, thêm script đếm khung (K-251231-933, Heather).
 
 - Balo: xem món thuộc bộ 12 món thấy đủ các mốc thưởng mà không phải cuộn (máy màn nhỏ hiện mốc đang bật và mốc kế kèm 6 chấm); số so sánh và mũi tên không rớt dòng.
 - Không còn hình trái tim ngoài cây kỹ năng: máu hiện bằng bình đỏ, hồi máu là chiếc lá 🌿, biểu cảm số 2 thành 💪 «Cố lên», bạn đầy máu là ✅ (máy bản cũ vẫn chơi chung được).

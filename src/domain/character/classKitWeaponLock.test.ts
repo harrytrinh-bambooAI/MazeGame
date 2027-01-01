@@ -4,7 +4,8 @@ import { kitLoadoutIds, kitPool, kitSlotsAfter, kitVault, type KitSkill } from '
 
 const content = getContent();
 const MARKS = [10, 20, 30, 40, 50];
-const cases = [...content.classes.values()].flatMap((c) => c.weapons.map((w) => [c.id, w, c.starterWeapon] as const));
+// Gọi Thú: 30 chiêu mốc là GT-5 (bỏ bộ lọc ở đó).
+const cases = [...content.classes.values()].filter((c) => c.id !== 'beastmaster').flatMap((c) => c.weapons.map((w) => [c.id, w, c.starterWeapon] as const));
 
 describe('chiêu khóa theo vũ khí', () => {
   it.each(cases)('%s · %s: đủ mọi hệ × 5 mốc, không chiêu lạ', (cls, weapon, starter) => {

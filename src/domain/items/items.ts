@@ -184,6 +184,7 @@ export function pickTemplate(content: Content, rng: Rng, q: PickInput): ItemTemp
     !t.craftOnly &&
     (!t.cls2Only || q.classId === 'assassin') &&
     (!t.cls3Only || q.classId === 'alchemist') &&
+    (!t.cls4Only || q.classId === 'beastmaster') &&
     !t.questOnly &&
     !t.quest &&
     t.minLevel <= q.level &&

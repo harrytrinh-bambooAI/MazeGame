@@ -8,7 +8,7 @@ const run = (flags: Record<string, true>, from: number) => (migrateData({ charac
 const refunds = (f: Record<string, true>) => Object.keys(f).filter((k) => k.startsWith('talrefund:'));
 
 describe('migrate save v2 → v3: hoàn điểm Trấn Phái', () => {
-  it('SAVE_VERSION là 5 (S97-12)', () => expect(SAVE_VERSION).toBe(5));
+  it('SAVE_VERSION là 6 (GT-1)', () => expect(SAVE_VERSION).toBe(6));
   it('save cũ có 2 Lối đủ T1–T3 → +2 (một cờ mỗi Lối)', () => {
     const f = run({ ...t('guardian', 'khien_day_len.t1', 'khien_day_len.t2', 'khien_day_len.t3', 'giao_xuyen_nay.t1', 'giao_xuyen_nay.t2', 'giao_xuyen_nay.t3') }, 2);
     expect(refunds(f).sort()).toEqual(['talrefund:guardian:giao_xuyen_nay', 'talrefund:guardian:khien_day_len']);

@@ -4,6 +4,7 @@ import type { LanSession } from '@/net/session';
 import { hostPaused } from '@/net/room';
 import { ENG_FLAG, type AppMsg, type HeroProfile, type SeatBase, type SeatSummary, type StartInfo } from '@/net/protocol';
 import { foldEngEvents } from './eng';
+import { isMelee } from '@/sim/hero';
 import { enginesForParty, seatFromBase, seatFromSummary } from './summary';
 import { EXTRAP_MAX_MS, extrapolate, INTERP_MIN_MS, JitterMeter } from './interp';
 import { SelfPredictor } from './predict';
@@ -767,7 +768,7 @@ export class ClientLink implements LinkCommon {
     // R1/R3/R4: cùng công thức host (world.ts updateHero): hệ số tốc độ ô × boss × vùng chậm × hệ số đánh/niệm/đỡ; tính tại chỗ đang đoán.
     const at = this.predictor.pos ?? me.pos;
     const cfg = w.content.combat;
-    const sw = me.weapon === 'sword' || me.weapon === 'hammer' || me.weapon === 'dagger' || me.weapon === 'claw' || me.weapon === 'cauldron' ? cfg[me.weapon] : cfg.ranged[me.weapon];
+    const sw = isMelee(me.weapon) ? cfg[me.weapon] : cfg.ranged[me.weapon];
     const slow = w.speedMulAt(Math.floor(at.x / TILE), Math.floor(at.y / TILE)) * (w.boss?.alive ? w.boss.heroSpeedMul(w, at) : 1) * (w.heroSlowZones.length ? w.heroZoneMul(at) : 1);
     const factor = (st === 'attack' ? sw.moveFactor : st === 'cast' ? 0.3 : st === 'block' ? 0.5 : 1) * slow;
     // R3: sàn xoay / băng chuyền kéo người chơi (đọc từ World phản chiếu, không sửa sim).

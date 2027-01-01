@@ -77,7 +77,11 @@ export function updateBeasts(w: World) {
         for (const e of w.enemies) {
           if (!e.targetable || !inside(e.pos, e.radius)) continue;
           if (b.rootMs > 0) w.stunEnemy(e, b.rootMs);
-          if (b.pull > 0 && !e.def.shield) w.pullTo(e, b.x, b.y, b.pull, b.rootMs);
+          if (b.pull > 0 && !e.def.shield) {
+            w.pullTo(e, b.x, b.y, b.pull, b.rootMs);
+            // K928 P1: khựng như khi trúng đòn (không trừ máu), nếu không quái đi lại ngay và thoát vùng. Không cắt đòn đã báo, không phá biến hình.
+            if (e.state !== 'telegraph' && e.state !== 'attack' && e.state !== 'transform') e.setState('hurt', w.time, b.rootMs + w.content.combat.enemyHurtStunMs);
+          }
         }
       }
     } else if (b.dmg > 0 || b.rootMs > 0) {
@@ -142,4 +146,16 @@ export function spawnCub(w: World, parent: HeroShot, at: Vec) {
   };
   w.heroShots.push(cub);
   w.emit({ type: 'heroShot', id: cub.id, fx: cub.fx, seat: cub.ownerSeat });
+}
+
+/** Còi Thú (AC-099-4-4): đòn thường trúng đủ `beastEvery` lần thì một thú nhỏ lao từ bé theo mục tiêu vừa trúng, cắn một lần rồi tan. */
+export function whistleHit(w: World, wave: HeroShot, target: number, at: Vec) {
+  wave.whistle = false;
+  const h = w.heroes[wave.ownerSeat];
+  const r = w.content.combat.ranged.whistle;
+  if (!h || h.weapon !== 'whistle' || h.state === 'down' || ++h.whistleHits < r.beastEvery!) return;
+  h.whistleHits = 0;
+  const d = Math.hypot(at.x - h.pos.x, at.y - h.pos.y) || 1;
+  const pup = w.fireHeroShot({ x: (at.x - h.pos.x) / d, y: (at.y - h.pos.y) / d }, { speed: r.projectileSpeed * (1 + h.projSpeed), rangeTiles: 7, radius: r.radius, damageMul: r.beastMul!, fx: 'beast_pup', pierce: 0, aoeRadius: 0, aoeMul: 0 }, h);
+  pup.home = target;
 }

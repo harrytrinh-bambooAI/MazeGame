@@ -8,8 +8,11 @@ import type { Facing4 } from './types';
 import { ALCH_BUFF_CAP, BUFFS, type AlchBuffKind, type AlchBuffSrc, type BuffId } from './buffs';
 
 export type HeroState = 'idle' | 'run' | 'attack' | 'cast' | 'hurt' | 'block' | 'down';
-export type HeroWeapon = 'sword' | 'hammer' | 'bow' | 'crossbow' | 'gun' | 'wand' | 'scepter' | 'beam_cannon' | 'dagger' | 'shuriken' | 'claw' | 'flask' | 'cauldron' | 'bubbler';
-export const RANGED_WEAPONS: readonly HeroWeapon[] = ['bow', 'crossbow', 'gun', 'wand', 'scepter', 'beam_cannon', 'shuriken', 'flask', 'bubbler'];
+export type HeroWeapon = 'sword' | 'hammer' | 'bow' | 'crossbow' | 'gun' | 'wand' | 'scepter' | 'beam_cannon' | 'dagger' | 'shuriken' | 'claw' | 'flask' | 'cauldron' | 'bubbler' | 'whistle' | 'beaststaff' | 'vinewhip';
+export const RANGED_WEAPONS: readonly HeroWeapon[] = ['bow', 'crossbow', 'gun', 'wand', 'scepter', 'beam_cannon', 'shuriken', 'flask', 'bubbler', 'whistle', 'beaststaff'];
+/** Vũ khí cận chiến: khuôn đòn ở `combat.<tên>`; còn lại ở `combat.ranged`. */
+export const MELEE_WEAPONS = ['sword', 'hammer', 'dagger', 'claw', 'cauldron', 'vinewhip'] as const;
+export const isMelee = (w: HeroWeapon): w is (typeof MELEE_WEAPONS)[number] => (MELEE_WEAPONS as readonly HeroWeapon[]).includes(w);
 
 export class Hero {
   pos: Vec;
@@ -47,6 +50,10 @@ export class Hero {
   /** Song Đoản Đao: giờ các nhát còn lại của một lần đánh; Móng Vuốt: số đòn liên tiếp (xé vùng mỗi `rendEvery` đòn). Nghề cũ: rỗng / 0. */
   extraHits: number[] = [];
   clawStreak = 0;
+  /** Còi Thú: số đòn thường đã trúng, đủ `beastEvery` thì gọi thú nhỏ rồi về 0; đổi vũ khí hoặc ngã cũng về 0. */
+  whistleHits = 0;
+  /** Roi Dây Leo · Roi Trói (vk3.f0, GT-7 gắn): ms cộng vào thời gian trói của đòn thường. */
+  rootAdd = 0;
   /** Bóng Đánh Theo: hạn của bóng (t0 + durationMs; 0 = không có). Chỉ snapshot `sdu` khi > time. */
   shadowUntil = 0;
   shadowJobs: { at: number; ox: number; oy: number; fromHero: boolean; rank: number; rangePx: number; radius: number; dmg: number; fx: string }[] = [];
@@ -104,6 +111,8 @@ export class Hero {
   /** Dược Sĩ · Ống Dài: đòn thường thêm bong bóng / tầm × (1 + `shotRange`). Nghề khác: 0. */
   shotAdd = 0;
   shotRange = 0;
+  /** Trượng Bạn Thú · Chỉ Rộng (vk2.2, GT-7 gắn): bán kính vùng nổ đòn thường cộng thêm (px). */
+  shotRadius = 0;
   /** Hồi máu: tỉ lệ HP tối đa mỗi giây; phần lẻ cộng dồn tới khi đủ 1 máu. */
   hpRegenPct = 0;
   hpRegenAcc = 0;

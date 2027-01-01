@@ -1,0 +1,174 @@
+{
+  "atlas": "fx_beastmaster",
+  "bundle": "core",
+  "clips": {
+    "whistle_wave": {
+      "fps": 14,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "whistle_hit": {
+      "fps": 22,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "beaststaff_slam": {
+      "fps": 18,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 7
+    },
+    "vinewhip_lash": {
+      "fps": 20,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "vinewhip_hit": {
+      "fps": 22,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "beast_root_wrap": {
+      "fps": 8,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "kit_beastmaster_sinhvat_10": {
+      "fps": 16,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "kit_beastmaster_sinhvat_10_hit": {
+      "fps": 20,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 5
+    },
+    "kit_beastmaster_sinhvat_20": {
+      "fps": 8,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "kit_beastmaster_sinhvat_30": {
+      "fps": 10,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "kit_beastmaster_sinhvat_40": {
+      "fps": 16,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "kit_beastmaster_sinhvat_40_hit": {
+      "fps": 20,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 5
+    },
+    "kit_beastmaster_sinhvat_50": {
+      "fps": 10,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "kit_beastmaster_sinhvat_50_hit": {
+      "fps": 16,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "kit_beastmaster_thucvat_10": {
+      "fps": 8,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "kit_beastmaster_thucvat_20": {
+      "fps": 14,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "kit_beastmaster_thucvat_20_hit": {
+      "fps": 18,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 5
+    },
+    "kit_beastmaster_thucvat_30": {
+      "fps": 8,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "kit_beastmaster_thucvat_40": {
+      "fps": 8,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "kit_beastmaster_thucvat_40_hit": {
+      "fps": 14,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "kit_beastmaster_thucvat_50": {
+      "fps": 8,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    }
+  }
+}

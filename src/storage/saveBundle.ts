@@ -79,6 +79,11 @@ export const MIGRATIONS: Migration[] = [
     from: 4,
     migrate: (d) => d,
   },
+  {
+    // v5 → v6 (GT-1): thêm nghề Người Gọi Thú `beastmaster`; bước rỗng (không đổi khoá nào). DN-1 thêm `outfits` tuỳ chọn, không nâng số nữa.
+    from: 5,
+    migrate: (d) => d,
+  },
 ];
 
 export function migrateData(data: Record<string, unknown[]>, fromVersion: number, migrations = MIGRATIONS) {
