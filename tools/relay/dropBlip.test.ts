@@ -5,8 +5,8 @@ import { referenceHeroStats } from '@/domain/testing/heroes';
 import { SeatSummary } from '@/net/protocol';
 import { seatSlot, wideRoom } from '@/net/room';
 import { type SeatStorage } from '@/net/session';
-import { coreNet, memory } from '../../tools/relay/coreBridge';
-import { baseOf } from './summary';
+import { coreNet, memory } from './coreBridge';
+import { baseOf } from '../../src/party/summary';
 
 const content = getContent();
 const sum = () => SeatSummary.parse({ stats: referenceHeroStats(content, 'guardian', 20), weapon: 'sword', shield: true, pet: null, skills: {}, gear: { rangedDamage: 0, skillCost: 0, cdr: 0, manaRegen: 0, specials: [] }, potionPct: 0.35 });
