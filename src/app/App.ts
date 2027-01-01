@@ -846,14 +846,17 @@ export class App {
    * Lệnh không biết bé đang ở trong phòng, nên phải chặn ở đây (PD-787). Trả false = không đổi gì.
    */
   async changeHero(choice: { classId?: ClassId; kid?: Kid; gender?: Gender }): Promise<boolean> {
-    const { charId, levelId } = this.store.get();
+    const { charId } = this.store.get();
     if (!HERO_GATE.live || !charId || this.changing) return false;
     this.changing = true;
     try {
       for (const t of this.sweepTimers) clearTimeout(t);
       this.sweepTimers.clear();
       await this.sweepRun; // đang quét dở thì cho xong bằng nghề cũ rồi mới cất bộ
-      return await this.applyHero(charId, levelId ?? '', choice);
+      // Màn đọc SAU khi chờ: trong lúc chờ bé có thể đã rời Làng.
+      const now = this.store.get();
+      if (now.charId !== charId) return false;
+      return await this.applyHero(charId, now.levelId ?? '', choice);
     } finally {
       this.changing = false;
     }
