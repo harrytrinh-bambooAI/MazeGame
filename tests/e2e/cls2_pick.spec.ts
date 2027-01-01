@@ -1,7 +1,7 @@
 // S96-07 (K-251231-556): chọn nghề có Sát Thủ khi bật ?cls2; tắt thì 3 nghề như 0.9.5. 4 thẻ không cuộn dọc, nút >= 44 px.
 // Chạy: PW_PORT=5394 npx playwright test --project=chromium --workers=1 tests/e2e/cls2_pick.spec.ts
 import { expect, test } from '@playwright/test';
-import { skipTutorials } from './helpers';
+import { flagsBefore100, skipTutorials } from './helpers';
 
 type Mca = { __mca: { app: any } }; // eslint-disable-line @typescript-eslint/no-explicit-any
 const SIZES = [{ w: 667, h: 375 }, { w: 932, h: 430 }, { w: 812, h: 375, sa: [0, 47, 21, 47] }]; // 812 sa21 = tai thỏ (--sa-*)
@@ -12,6 +12,7 @@ for (const s of SIZES) {
       test(`?cls2 ${on ? 'bật: 4' : 'tắt: 3'} thẻ nghề, không cuộn, nút >= 44`, async ({ page }) => {
         await page.setViewportSize({ width: s.w, height: s.h });
         await skipTutorials(page);
+        await flagsBefore100(page);
         await page.goto(on ? '/?res=1&cls2' : '/?res=1');
         await page.waitForFunction(() => (window as unknown as Mca).__mca?.app.store.get().screen === 'title');
         if (s.sa) await page.evaluate((a) => (window as unknown as { __mcaSafeArea?: (...n: number[]) => void }).__mcaSafeArea?.(a[0]!, a[1]!, a[2]!, a[3]!), s.sa);

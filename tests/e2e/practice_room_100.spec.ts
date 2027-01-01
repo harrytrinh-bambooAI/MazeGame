@@ -60,6 +60,7 @@ for (const [w, h] of [[667, 375], [932, 430]] as const) {
     await app(page, 'await app.endMaze(); await app.enterVillage(app.store.get().charId)');
     await scene(page, 'village');
     // Cờ tắt: không vào được.
+    await app(page, `(await import('/src/domain/commands/heroCommands.ts')).HERO_GATE.live = false;`);
     expect(await app(page, 'return app.enterPractice({ classId: "mage" })')).toBe(false);
     await openGate(page);
     await page.evaluate(() => window.__mca!.teleport(9, 12));

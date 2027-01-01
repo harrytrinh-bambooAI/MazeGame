@@ -5,6 +5,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 ## [Chưa phát hành]
 
 - Đổi nghề đã mở: Làng có Bệ Đổi Nghề (xem trước, thử chiêu, đổi miễn phí), tạo bé mới thì chọn bé rồi chọn nghề; Sát Thủ, Dược Sĩ, Người Gọi Thú mở cho mọi bé. Bé cũ giữ nguyên nghề, đồ, vàng (K-260101-104).
+- Nội bộ: thêm bài tắt riêng từng nghề, bài quét 36 cặp bé × nghề, và chỉnh bài thử trên trình duyệt theo màn tạo bé hai bước (K-260101-104).
 - Nội bộ: thêm bài giữ bản lưu từ v0.9.6, v0.9.8, v0.9.9: đổi sang nghề mới rồi đổi về không mất nghề, đồ, vàng (K-260101-104).
 - Dược Sĩ (còn khoá): chơi một mình, bốn chùm thuốc của Ống Phun giờ phun ra sương hồng trước mặt, không còn cảm giác nút bị hỏng; cách hồi và buff giữ nguyên (K-260101-150).
 - Dược Sĩ (còn khoá): chiêu Độc chỉ còn màu xanh lá mạ, không lẫn màu hồng của Y dược; chiêu Độc mốc 50 sáng dịu hơn nên vẫn thấy bé và đòn báo trước của quái (K-260101-150).
