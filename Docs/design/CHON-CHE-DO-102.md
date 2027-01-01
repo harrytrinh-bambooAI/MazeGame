@@ -11,13 +11,13 @@ Thẻ K-260101-59, bước 1 · (Designer) Heather (DES-2) · trạng thái: ch�
 Ảnh trong `Docs/design/chon-che-do-102/`. Mẫu dựng đè lên sảnh thật đang chạy, nên thanh trên, phông, màu là của game.
 
 ## 1. Ba màn
-| Màn | Bé làm gì | Ảnh (667×375 trên, 932×430 dưới) |
-|---|---|---|
-| A. Chọn trò (lúc tạo phòng) | Chạm một hình để chọn trò; ba hình bên dưới chỉ luôn cách chơi | `a_chon_tro.webp` |
-| B. Chọn nơi chơi (trong phòng, trò Tự do) | Chạm một vùng để xem ở đó có gì đặc biệt | `b_chon_noi_choi.webp` |
-| C. Xem cách chơi (phóng to) | Xem ba hình theo thứ tự, chạm loa để nghe | `c_cach_choi.webp` |
-| Thẻ trò (8 trạng thái) | Nhìn biết thẻ nào đang chọn, đang khoá | `trang_thai.webp` |
-| Thanh dưới trong phòng (chủ, chủ ở Tự do, chưa bắt đầu được, khách) | Thấy trò và nơi đang chọn, chạm để đổi hoặc xem | `thanh_duoi.webp` |
+| Màn | Component | Bé làm gì | Ảnh (667×375 trên, 932×430 dưới) |
+|---|---|---|---|
+| A. Chọn trò (lúc tạo phòng) | hàng thẻ trò, ba hình, 🔊, 🔓/🔒, ✔ | Chạm một hình để chọn trò; ba hình bên dưới chỉ luôn cách chơi | `a_chon_tro.webp` |
+| B. Chọn nơi chơi (trong phòng, trò Tự do) | lưới vùng, hình to, 🔊, ✔ | Chạm một vùng để xem ở đó có gì đặc biệt | `b_chon_noi_choi.webp` |
+| C. Xem cách chơi (phóng to) | ba hình to, câu đọc, 🔊, ✔ | Xem ba hình theo thứ tự, chạm loa để nghe | `c_cach_choi.webp` |
+| Thẻ trò (8 trạng thái) | thẻ trò | Nhìn biết thẻ nào đang chọn, đang khoá | `trang_thai.webp` |
+| Thanh dưới trong phòng (chủ, chủ ở Tự do, chưa bắt đầu được, khách) | nút ảnh trò, nút ảnh vùng, 🚀, thẻ của khách | Thấy trò và nơi đang chọn, chạm để đổi hoặc xem | `thanh_duoi.webp` |
 
 ## 2. Lựa chọn thiết kế
 | Chọn | Vì sao | Đã bỏ |
