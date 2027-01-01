@@ -2749,7 +2749,7 @@
               },
               "icon": "🐺➕",
               "fx": [
-                "➕ Gọi Sói đẻ thêm sói con"
+                "➕ thêm sói con"
               ]
             },
             {
@@ -2772,7 +2772,7 @@
               },
               "icon": "🐺⏱",
               "fx": [
-                "⏱ sói hồi nhanh +3 %"
+                "⏱ sói hồi nhanh 3 %"
               ]
             },
             {
@@ -2823,7 +2823,7 @@
               },
               "icon": "🐦🎯",
               "fx": [
-                "🎯 quái bị đánh dấu chịu thêm +6 %"
+                "🎯 quái có dấu +6 %"
               ]
             }
           ]
@@ -2867,7 +2867,7 @@
                   "radius": 104,
                   "durationMs": 4000,
                   "pull": 200,
-                  "fx": "kit_beastmaster_sinhvat_30"
+                  "fx": "tal_beastmaster_he1_f0"
                 },
                 "element": "sinhvat",
                 "desc": "Gấu đứng chắn, kéo quái lại.",
@@ -2875,7 +2875,7 @@
               },
               "icon": "🐻🧱",
               "fx": [
-                "🧱 gấu đứng chắn 4 s"
+                "🧱 gấu chắn 4 s"
               ]
             },
             {
@@ -2909,7 +2909,7 @@
                   "durationMs": 3000,
                   "slowMul": 1,
                   "stunMs": 3000,
-                  "fx": "kit_beastmaster_thucvat_10"
+                  "fx": "tal_beastmaster_he1_f1"
                 },
                 "element": "thucvat",
                 "desc": "Dây mọc lên, trói quái trong vùng.",
@@ -2925,7 +2925,7 @@
         {
           "id": "vk1",
           "dir": "V",
-          "label": "Vũ khí Còi Thú",
+          "label": "Còi Thú",
           "weapon": "whistle",
           "nodes": [
             {
@@ -2969,7 +2969,7 @@
               },
               "icon": "🎺⏱",
               "fx": [
-                "⏱ sóng còi, thú nhỏ nhanh +6 %"
+                "⏱ còi nhanh +6 %"
               ]
             }
           ]
@@ -2977,7 +2977,7 @@
         {
           "id": "vk2",
           "dir": "V",
-          "label": "Vũ khí Trượng Bạn Thú",
+          "label": "Trượng Thú",
           "weapon": "beaststaff",
           "nodes": [
             {
@@ -2998,7 +2998,7 @@
               },
               "icon": "🔱🐾",
               "fx": [
-                "⚔️ đòn thường và sói +8 %"
+                "⚔️ đòn, sói +8 %"
               ]
             },
             {
@@ -3029,7 +3029,7 @@
         {
           "id": "vk3",
           "dir": "V",
-          "label": "Vũ khí Roi Dây Leo",
+          "label": "Roi Leo",
           "weapon": "vinewhip",
           "nodes": [
             {
@@ -3102,7 +3102,7 @@
               },
               "icon": "🌿🌸",
               "fx": [
-                "🌸 hoa nở hồi mình và bạn gần"
+                "🌸 hồi cả đội gần"
               ]
             }
           ]

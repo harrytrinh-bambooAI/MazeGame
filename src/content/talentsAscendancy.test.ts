@@ -5,7 +5,7 @@ import { EFFECT_PARAMS, TalentsSchema } from '@/content/talentSchemas';
 
 const content = getContent();
 // 3 nghề cũ (0.9.5); cây Sát Thủ (0.9.6) / Dược Sĩ (0.9.7) kiểm ở talentsAssassin / talentsAlchemist.test.ts.
-const trees = content.talents.trees.filter((t) => t.classId !== 'assassin' && t.classId !== 'alchemist');
+const trees = content.talents.trees.filter((t) => t.classId !== 'assassin' && t.classId !== 'alchemist' && t.classId !== 'beastmaster');
 
 const nodesOf = (classId: string) => trees.find((t) => t.classId === classId)!.branches.flatMap((b) => b.nodes);
 /** Nút người chơi mua được (bỏ T0 và tầng tự mở của Lối). */

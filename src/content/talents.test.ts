@@ -2,7 +2,7 @@
 import { getContent } from '@/content';
 const content = getContent();
 // 3 nghề cũ (0.9.5); cây Sát Thủ (0.9.6) / Dược Sĩ (0.9.7) kiểm ở talentsAssassin / talentsAlchemist.test.ts.
-const trees = content.talents.trees.filter((t) => t.classId !== 'assassin' && t.classId !== 'alchemist');
+const trees = content.talents.trees.filter((t) => t.classId !== 'assassin' && t.classId !== 'alchemist' && t.classId !== 'beastmaster');
 
 describe('talents.json', () => {
   it('AC-091-7-1 / AC-092-3-1 · đúng 3 cây kind class, budget 8 (điểm theo mốc tới 12), mỗi cây có 2 Lối của nghề trong engines (Lối cũ trước)', () => {
@@ -39,7 +39,7 @@ describe('talents.json', () => {
 });
 
 describe('talentQuests.json (Thử Luyện)', () => {
-  const qs = content.talentQuests.filter((q) => !q.id.startsWith('TL-assassin-') && !q.id.startsWith('TL-alchemist-'));
+  const qs = content.talentQuests.filter((q) => !q.id.startsWith('TL-assassin-') && !q.id.startsWith('TL-alchemist-') && !q.id.startsWith('TL-beastmaster-'));
   const gates = trees.flatMap((t) => t.branches.flatMap((b) => b.nodes.map((n) => ({ classId: t.classId, node: n }))));
 
   it('AC-091-10-1 · đúng 12: 3 nghề × 4 mốc, kind side, gắn gate.story đúng tầng', () => {

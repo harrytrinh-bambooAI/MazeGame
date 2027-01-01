@@ -13,8 +13,8 @@ for (const f of Object.keys((JSON.parse(readFileSync('public/assets/atlases/icon
 const skills = content.talents.trees.flatMap((t) => t.branches.flatMap((b) => b.nodes.flatMap((n) => (n.skill ? [{ classId: t.classId, sk: n.skill }] : []))));
 
 describe('icon chiêu phụ Trấn Phái', () => {
-  it('mọi chiêu phụ của cả 5 nghề (kể cả khi đã đổi Lối) đều có hình thật', () => {
-    expect([...new Set(skills.map((s) => s.classId))].sort()).toEqual(['alchemist', 'guardian', 'mage', 'ranger']); // Sát Thủ: cây không có chiêu phụ
+  it('mọi chiêu phụ của cả 6 nghề (kể cả khi đã đổi Lối) đều có hình thật', () => {
+    expect([...new Set(skills.map((s) => s.classId))].sort()).toEqual(['alchemist', 'beastmaster', 'guardian', 'mage', 'ranger']); // Sát Thủ: cây không có chiêu phụ
     for (const { classId, sk } of skills) {
       const lanes = content.talents.trees.find((t) => t.classId === classId)!.branches.flatMap((b) => (b.laneId ? [b.laneId] : []));
       for (const lane of lanes.length ? lanes : [talentLaneOf(content, classId, {})]) {
