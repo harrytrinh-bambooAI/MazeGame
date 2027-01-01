@@ -80,6 +80,15 @@ registerMechanism({
     return {
       open,
       on,
+      // K-260101-25: ảnh mạng không mang `on` → máy khách tự theo dõi bước chân như chủ phòng (chỉ công tắc, cửa lấy từ ảnh).
+      netRefresh(world: World) {
+        for (const s of switches) {
+          const here = standing(world, s);
+          if (here && !occ.has(s)) on.has(s) ? on.delete(s) : on.add(s);
+          if (here) occ.add(s);
+          else occ.delete(s);
+        }
+      },
       update(world: World) {
         const fresh = primed;
         primed = false;
