@@ -8,7 +8,7 @@ import { characterGear, characterStats } from '@/domain/items/equipment';
 import type { ItemRecord } from '@/domain/records';
 import type { HeroWeapon } from '@/sim/hero';
 import type { PartySeat } from '@/sim/world';
-import { CLS2_FLAG, CLS3_FLAG, COOP_FLAG, ENG_FLAG, SeatBase, SeatSummary } from '@/net/protocol';
+import { CLS2_FLAG, CLS3_FLAG, CLS4_FLAG, COOP_FLAG, ENG_FLAG, SeatBase, SeatSummary } from '@/net/protocol';
 import type { RoomView } from '@/net/room';
 import { talentEffectsOf, talentLive } from '@/domain/character/talents';
 import { armorOption, engineLoadoutOf, laneOfLoadout } from '@/sim/engines/lanes';
@@ -103,36 +103,43 @@ export function coopForParty(party: readonly number[], room: Pick<RoomView, 'me'
 }
 
 /**
- * Ghế Sát Thủ (0.9.6, S96-07): phòng có bé chọn nghề `assassin` chỉ bắt đầu được khi MỌI máy (kể cả host) có cờ `cls2` ở `hello.f`.
- * Máy cũ (0.9.5, không cờ) gặp `stealth` sẽ ném lỗi hành vi chưa đăng ký → chặn từ sảnh. Không có Sát Thủ → luôn true.
+ * Bảng `nghề → cờ`: phòng có bé chọn nghề mới chỉ bắt đầu được khi MỌI máy (kể cả host) có cờ của nghề đó trong `hello.f` / `hello.x`.
+ * Máy cũ không có cờ sẽ vỡ nếu nhận ván: 0.9.5 gặp `stealth` ném lỗi; 0.9.6 từ chối vũ khí `flask` / gặp `potion` ném lỗi;
+ * 0.9.8 từ chối vũ khí `whistle`. Các cờ độc lập nhau. Nghề mới sau này chỉ thêm một dòng ở đây.
  */
-export function cls2ForParty(room: Pick<RoomView, 'me' | 'members'>, meCls2: boolean): boolean {
-  if (!room.members.some((m) => m.hero?.cls === 'assassin')) return true;
-  return room.members.every((m) => (m.seat === room.me ? meCls2 : !!m.f?.includes(CLS2_FLAG)));
+const CLASS_FLAG: Record<string, keyof ClassFlags> = { assassin: CLS2_FLAG, alchemist: CLS3_FLAG, beastmaster: CLS4_FLAG };
+/** Cờ nghề mới của máy này (`LanSession` khớp sẵn). */
+export interface ClassFlags {
+  cls2?: boolean;
+  cls3?: boolean;
+  cls4?: boolean;
+}
+
+/** Riêng nghề `cls`: không bé nào chọn nghề đó, hoặc mọi máy đều có cờ. */
+function classReady(room: Pick<RoomView, 'me' | 'members'>, cls: string, mine: boolean): boolean {
+  const flag = CLASS_FLAG[cls]!;
+  if (!room.members.some((m) => m.hero?.cls === cls)) return true;
+  return room.members.every((m) => (m.seat === room.me ? mine : !!m.f?.includes(flag)));
+}
+
+/** Luật phòng cho mọi nghề mới; `mine` = cờ của máy này. */
+export function classesForParty(room: Pick<RoomView, 'me' | 'members'>, mine: ClassFlags): boolean {
+  return Object.entries(CLASS_FLAG).every(([cls, flag]) => classReady(room, cls, !!mine[flag]));
 }
 
 /**
- * K-251231-591 (M7): máy KHÁCH vào phòng mà host đã hello nhưng thiếu cờ `cls2` → không chọn được Sát Thủ trong phòng đó (host 0.9.5 gặp `stealth` sẽ sập).
- * Host chưa hello (chưa biết cờ) hoặc mình là host → false (host tự có cờ của mình, `cls2ForParty` vẫn chặn bắt đầu).
+ * K-251231-591 (M7): máy KHÁCH vào phòng mà host đã hello nhưng thiếu cờ của nghề `cls` → không chọn được nghề đó trong phòng.
+ * Host chưa hello (chưa biết cờ) hoặc mình là host → false (host tự có cờ của mình, `classesForParty` vẫn chặn bắt đầu).
  */
-export function cls2HostLock(room: Pick<RoomView, 'me' | 'host' | 'members'>): boolean {
-  if (room.me < 0 || room.me === room.host) return false;
+export function classHostLock(room: Pick<RoomView, 'me' | 'host' | 'members'>, cls: string): boolean {
+  const flag = CLASS_FLAG[cls];
+  if (!flag || room.me < 0 || room.me === room.host) return false;
   const h = room.members.find((m) => m.seat === room.host);
-  return !!h?.hero && !h.f?.includes(CLS2_FLAG);
+  return !!h?.hero && !h.f?.includes(flag);
 }
 
-/**
- * Ghế Dược Sĩ (0.9.7, S97-18, R2 của Ben): phòng có bé chọn nghề `alchemist` chỉ bắt đầu được khi MỌI máy (kể cả host) có cờ `cls3` ở `hello.f`.
- * Máy 0.9.6 (không cờ) từ chối vũ khí `flask` / gặp `potion` ném lỗi → chặn từ sảnh. Không gộp với `cls2`. Không có Dược Sĩ → luôn true.
- */
-export function cls3ForParty(room: Pick<RoomView, 'me' | 'members'>, meCls3: boolean): boolean {
-  if (!room.members.some((m) => m.hero?.cls === 'alchemist')) return true;
-  return room.members.every((m) => (m.seat === room.me ? meCls3 : !!m.f?.includes(CLS3_FLAG)));
-}
-
-/** Máy KHÁCH vào phòng mà host đã hello nhưng thiếu cờ `cls3` → không chọn được Dược Sĩ trong phòng đó (chép `cls2HostLock`). */
-export function cls3HostLock(room: Pick<RoomView, 'me' | 'host' | 'members'>): boolean {
-  if (room.me < 0 || room.me === room.host) return false;
-  const h = room.members.find((m) => m.seat === room.host);
-  return !!h?.hero && !h.f?.includes(CLS3_FLAG);
-}
+export const cls2ForParty = (room: Pick<RoomView, 'me' | 'members'>, meCls2: boolean) => classReady(room, 'assassin', meCls2);
+export const cls2HostLock = (room: Pick<RoomView, 'me' | 'host' | 'members'>) => classHostLock(room, 'assassin');
+export const cls3ForParty = (room: Pick<RoomView, 'me' | 'members'>, meCls3: boolean) => classReady(room, 'alchemist', meCls3);
+export const cls4ForParty = (room: Pick<RoomView, 'me' | 'members'>, meCls4: boolean) => classReady(room, 'beastmaster', meCls4);
+export const cls3HostLock = (room: Pick<RoomView, 'me' | 'host' | 'members'>) => classHostLock(room, 'alchemist');

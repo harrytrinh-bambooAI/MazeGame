@@ -9,7 +9,7 @@ import { defaultLanUrl, LAN_ENABLED, LanSession, LAST_KIND_KEY, netChoices, prob
 import { CODE_LEN, CODE_LEN_INTERNET, VILLAGE_REGION, type HeroProfile, type RoomCard, type SeatSummary, type StartInfo } from '@/net/protocol';
 import { createPartyContext } from '@/party/context';
 import { pingLevel, PING_BARS } from '@/party/pingLevel';
-import { baseOf, buildSummary, cls2ForParty, cls2HostLock, cls3ForParty, cls3HostLock, coopForParty } from '@/party/summary';
+import { baseOf, buildSummary, classesForParty, classHostLock, cls2ForParty, cls3ForParty, cls4ForParty, coopForParty } from '@/party/summary';
 import { regionOf, type Member, type RoomError } from '@/net/room';
 import { partyStoryQuest, stageOf, storyIndex } from '@/domain/story/partyStory';
 import { useKeyboardNav, useStore } from './hooks';
@@ -300,6 +300,7 @@ function MemberRow({ m, s, started, app, onTrade, tradeWhy }: { m: Member | unde
   const cls2Lock = m.hero?.cls === 'assassin' && !started && !cls2ForParty(room, s.cls2);
   // AC-097-10-4/5 (PD-671): ghế Dược Sĩ khi trong tổ có máy thiếu cờ `cls3` → chỉ icon 🔒, không thêm chữ.
   const cls3Lock = m.hero?.cls === 'alchemist' && !started && !cls3ForParty(room, s.cls3);
+  const cls4Lock = m.hero?.cls === 'beastmaster' && !started && !cls4ForParty(room, s.cls4);
   return (
     <div class={`lb-member${m.away ? ' away' : ''}${m.seat === room.me ? ' me' : ''}`} data-testid={`member-${m.seat}`} data-away={m.away ? '1' : '0'} data-ready={m.ready || isHost ? '1' : '0'} data-state={state} data-host={isHost ? '1' : '0'} role="group" aria-label={`${m.hero?.n ?? `Bạn ${m.seat + 1}`}, ${mine ? (app.content.regions.find((x) => x.id === mine)?.name ?? mine) : 'chưa chọn bản đồ'}, ${stateName}`}>
       <span class="lb-pwrap">
@@ -325,6 +326,11 @@ function MemberRow({ m, s, started, app, onTrade, tradeWhy }: { m: Member | unde
       )}
       {cls3Lock && (
         <span class="lb-split" data-testid={`member-cls3-lock-${m.seat}`} role="img" aria-label="Khoá">
+          🔒
+        </span>
+      )}
+      {cls4Lock && (
+        <span class="lb-split" data-testid={`member-cls4-lock-${m.seat}`} role="img" aria-label="Khoá">
           🔒
         </span>
       )}
@@ -537,14 +543,11 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
     } catch {
       storage = undefined;
     }
-    sref.current = app.takeLobbySession(endpoint.kind) ?? new LanSession({ url: endpoint.url, kind: endpoint.kind, WebSocketCtor: WebSocket as never, hero, storage, party6: app.party6, coop: app.coop, cls2: app.cls2, cls3: app.cls3 });
+    sref.current = app.takeLobbySession(endpoint.kind) ?? new LanSession({ url: endpoint.url, kind: endpoint.kind, WebSocketCtor: WebSocket as never, hero, storage, party6: app.party6, coop: app.coop, cls2: app.cls2, cls3: app.cls3, cls4: app.cls4 });
   }
   const s = sref.current;
-  // K-591: host thiếu cờ `cls2` → thẻ Sát Thủ khoá 🔒 trong phòng; đang cầm Sát Thủ thì tự đổi sang nhân vật khác (không có thì vẫn bị chặn bắt đầu ở starter).
-  const cls2Locked = s.room.phase === 'lobby' && cls2HostLock(s.room);
-  // S97-18: host thiếu cờ `cls3` → thẻ Dược Sĩ khoá 🔒 y như Sát Thủ (cờ độc lập, không gộp).
-  const cls3Locked = s.room.phase === 'lobby' && cls3HostLock(s.room);
-  const lockedCls = (id: string | undefined) => (cls2Locked && id === 'assassin') || (cls3Locked && id === 'alchemist');
+  // K-591 / S97-18 / GT-4: host thiếu cờ nghề mới → thẻ nghề đó khoá 🔒 trong phòng; đang cầm thì tự đổi sang nhân vật khác (không có thì vẫn bị chặn bắt đầu ở starter).
+  const lockedCls = (id: string | undefined) => s.room.phase === 'lobby' && !!id && classHostLock(s.room, id);
   const swapFrom = lockedCls(char?.classId) ? mine.find((c) => !lockedCls(c.classId)) : undefined;
   useEffect(() => {
     if (swapFrom) (setCharId(swapFrom.id), app.toast('🔒🔄', 'info'));
@@ -644,8 +647,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
       const { char: c, sum: me } = hostRef.current;
       const members = s.room.members.filter((m) => party.includes(m.seat)).sort((a, b) => a.seat - b.seat);
       if (!c || !me || members.some((m) => !m.sum)) return null;
-      if (!cls3ForParty({ me: s.room.me, members }, s.cls3)) return null; // S97-18: có ghế Dược Sĩ mà host/khách thiếu cờ `cls3` (0.9.6) thì không bắt đầu
-      if (!cls2ForParty({ me: s.room.me, members }, s.cls2)) return null; // S96-13: có ghế Sát Thủ mà host/khách thiếu cờ `cls2` thì không bắt đầu (máy cũ sẽ ném lỗi hành vi chưa đăng ký)
+      if (!classesForParty({ me: s.room.me, members }, s)) return null; // có ghế nghề mới mà host/khách thiếu cờ của nghề đó thì không bắt đầu (máy cũ sẽ ném lỗi)
       // Cốt truyện: màn = nhiệm vụ chính thấp nhất trong các bé SẼ vào ván (mỗi máy tự nhận thưởng nhiệm vụ khi xong).
       const sq = hostRef.current.story ? partyStoryQuest(app.content, members.map((m) => s.room.story[m.seat]).filter((n): n is number => n !== undefined)) : null;
       return {
