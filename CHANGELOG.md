@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Chốt luật «Đua Kỷ Lục» (chưa có trong game): không dùng bình, quái đứng yên tới khi bé bấm, đo cân bằng giữa các nghề trước khi bật bảng chung, đổi luật thì bảng bắt đầu lại, quá lượt gửi trong ngày thì kỷ lục chờ trên máy rồi gửi sau; bóng ma và sao làm đợt sau (K-260101-194).
 - Chốt luật (chưa sửa game): Tự mặc đồ sẽ không tự đổi loại vũ khí bé đang cầm; đổi đồ với bạn được mọi món của mọi nghề; màn chọn chế độ đọc lưu ý qua loa, không in câu dài, không xê dịch (PD-1006..1010, K-260101-186).
 - Tài liệu: cách làm chế độ «Đua Kỷ Lục» đã đo thử: máy chủ tự chạy lại lượt chơi để tính giờ nên không nhận giờ giả, ước khoảng 22 ngày công; chưa có trong game (K-260101-188).
 - Tài liệu: viết luật chơi và yêu cầu cho chế độ mới «Đua Kỷ Lục» (thi thời gian vượt mê cung, từng phòng, cả màn trùm, hạ trùm; bảng chung không ghi tên); chưa có trong game, dự kiến sau khi deploy 1.0.3 (K-260101-182).
