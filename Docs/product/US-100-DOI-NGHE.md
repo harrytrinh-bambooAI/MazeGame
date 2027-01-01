@@ -1,4 +1,4 @@
-Phiên bản: v1.03 · 2027-01-01
+Phiên bản: v1.04 · 2027-01-01
 
 # 1.0.0 · Chọn bé + nghề tự do · User Story + AC Dev-Ready
 
@@ -111,7 +111,7 @@ Phạm vi theo PLAN: "thử mọi chiêu / nghề trên bù nhìn, không thua, 
 | AC-100-6-3 | PLAN mục 0 | Trong phòng | Chọn Lối | Thử được bất kỳ Lối nào của nghề, không cần điểm | vitest |
 | AC-100-6-4 | PLAN 1.1 · G13 US-091 | Đánh bù nhìn 3 phút, dùng bình nếu có nút | Ra khỏi phòng | Bản lưu y nguyên: EXP, vàng, đồ, bình, nhiệm vụ, điểm, ⭐, ô chiêu, nghề đang chơi đều không đổi; mana / hồi chiêu không để lại dư âm | vitest so bản lưu |
 | AC-100-6-5 | PLAN 1.1 "không thua" | Trong phòng | Đứng bất kỳ lâu | Máu không giảm, không có màn thua | e2e |
-| AC-100-6-6 | PLAN 0.7 · US-092 (hoãn nút) | Màn Gợi ý Lối đã ra 1 gợi ý | Bấm "Thử 3 phút" | Vào Phòng Thử với Lối đó; ra thì về màn Gợi ý. Không đẩy bé ra, không đếm ngược, hết 3 phút vẫn ở trong phòng tới khi bé tự ra (PD-768) | e2e |
+| AC-100-6-6 | PLAN 0.7 · US-092 (hoãn nút) · PD-950 | Màn Gợi ý Lối đã ra 1 gợi ý | Bấm "Thử 3 phút" | Vào Phòng Thử với Lối đó; ra thì về màn Gợi ý. Không đẩy bé ra, không đếm ngược, hết 3 phút vẫn ở trong phòng tới khi bé tự ra (PD-768). Bé đang trong tổ / làng chung / chờ bạn: nút "Thử" hiện 🔒 (AC-100-7-2), không vào phòng | e2e |
 | AC-100-6-7 | PD-769 | Thử nghề khác nghề đang chơi | Vào phòng | Chỉ số theo cấp của bé; cầm vũ khí khởi đầu cho mượn của nghề đó, không vào balo | vitest |
 
 ## 8. US-100-7 · Khi không được đổi
@@ -119,7 +119,7 @@ Phạm vi theo PLAN: "thử mọi chiêu / nghề trên bù nhìn, không thua, 
 | Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
 |---|---|---|---|---|---|
 | AC-100-7-1 | Q4 (i) | Đang trong mê cung, phòng trùm, màn đua | Mở mọi menu (Dừng, balo, bảng chiêu) | 0 nút đổi nghề / đổi bé; lệnh đổi nghề gọi thẳng bị từ chối, bản lưu y nguyên | e2e + vitest lệnh |
-| AC-100-7-2 | PLAN 4.4, 4.5 · PD-770, 787 | Một trong: đang ở ván chung (kể cả **làng chung**); đang chờ ⏳ ở làng khi phòng đã vào ván; phòng đang đếm 3-2-1 | Tới Bệ | Nút "Đổi" hiện 🔒 kèm icon bạn và câu ngắn; xem trước và "Thử" vẫn dùng được. Mở lại khi bé rời tổ / phòng, hoặc ván xong và phòng về sảnh chưa bắt đầu (AC-100-7-3) | e2e 2 máy |
+| AC-100-7-2 | PLAN 4.4, 4.5 · PD-770, 787, 950 | Một trong: đang ở ván chung (kể cả **làng chung**); đang chờ ⏳ ở làng khi phòng đã vào ván; phòng đang đếm 3-2-1; đang giữ chỗ trong sảnh phòng chưa bắt đầu (chỉ khoá «Thử», xem 7-3) | Tới Bệ | Nút "Đổi" và nút "Thử" hiện 🔒 kèm icon bạn và câu ngắn; chạm "Thử" không vào phòng và không rời tổ / phòng; xem trước vẫn dùng được. "Đổi" mở lại khi bé rời tổ / phòng, hoặc ván xong và phòng về sảnh chưa bắt đầu (AC-100-7-3); "Thử" chỉ mở lại khi bé rời tổ / phòng | e2e 2 máy |
 | AC-100-7-3 | PLAN 4.5 | Ở sảnh phòng chưa bắt đầu | Đổi nghề ở Bệ | Được; icon nghề trong sảnh của mọi máy đổi trong ≤ 2 s; chủ phòng bấm bắt đầu đúng lúc đó thì ván dùng nghề đã lưu, không nửa cũ nửa mới | e2e 2 máy |
 | AC-100-7-4 | EST D4 · PD-771 | Còn mê cung một mình đang dở | Tới Bệ | Nút "Đổi" hiện 🔒 và nút ▶ "Đi tiếp" (vào lại đúng lượt dở); xem trước và "Thử" vẫn dùng được, vào Phòng Thử không làm mất lượt dở. Đi xong một lượt một mình (lượt dở, hoặc màn mới bé chọn thay như hiện nay) thì đổi được. Không thêm nút bỏ màn | e2e + vitest |
 | AC-100-7-5 | `heldItemIds` **[TẠM]** | Đang có giao dịch đổi đồ dở | Đổi nghề | Bị chặn tới khi giao dịch xong hoặc hủy; không món nào mất hay nhân đôi | vitest |
@@ -221,6 +221,7 @@ Q-Mia đã đóng hết (PD-760, 765..772); Q-Ben, Q-Dom còn mở.
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.04 | 2027-01-01 | K-260101-124: PD-950: AC-100-7-2 khoá cả "Thử" khi có bạn (bỏ vế "Thử vẫn dùng được"), AC-100-6-6 trỏ theo. Số AC không đổi | (PO) Mia |
 | v1.03 | 2027-01-01 | K-260101-95: PD-947: AC-100-9-4 ghi ngoại lệ (đang tải, danh sách bạn đã lưu), AC-100-9-3 và 1-5 trỏ theo. PD-949 không cần AC: là câu trong ghi chú phát hành 1.0.3, không thêm màn trong game (Jarvis mở thẻ). Số AC không đổi (62) | (BA) Celine |
 | v1.02 | 2026-12-31 | K-251231-830: sửa AC-100-4-1, 7-2, 8-6 theo TECH-100 mục 9 (PD-785..787). TC kéo theo: 4-1, 7-2, 8-6 | (PO) Mia |
 | v1.01 | 2026-12-31 | K-251231-806: đóng Q-Mia-1..9 (PD-765..772); sửa AC-100-2-3, 2-4, 3-6, 4-6, 5-4, 6-6, 6-7, 7-2, 7-4; thêm AC-100-4-7 | (PO) Mia |
