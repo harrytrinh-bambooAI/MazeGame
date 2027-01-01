@@ -1,4 +1,4 @@
-Phiên bản: v1.06 · 2027-01-01
+Phiên bản: v1.07 · 2027-01-01
 
 # 0.9.9 · Người Gọi Thú (hệ Sinh Vật + Thực vật) · User Story + AC Dev-Ready
 
@@ -115,7 +115,7 @@ Bảng AC: **Mã · Gốc · Cho · Khi · Thì · Kiểm bằng.**
 | AC-099-4-2 | tiền lệ `WRONG_CLASS` | 5 nghề cũ | Thử mặc 3 vũ khí này | Bị từ chối `WRONG_CLASS`; dữ liệu vũ khí nghề cũ không đổi | vitest + git diff |
 | AC-099-4-3 | PLAN 0B.1 | Cầm Còi Thú | Đánh thường | Sóng còi tầm tối đa 5 ô (320) | vitest sim |
 | AC-099-4-4 | PLAN 0B.1 | Cầm Còi Thú, đã có 2 đòn thường trúng | Đòn thường thứ 3 trúng | Đúng 1 thú nhỏ lao theo mục tiêu đó rồi tan; bộ đếm về 0; đòn trượt không đếm [TẠM] (Kane: đếm đòn trúng, sát thương thú nhỏ) | vitest sim |
-| AC-099-4-5 | PLAN 0B.1 | Cầm Trượng; đích = quái gần nhất trong tầm [TẠM] (Kane: tầm, bán kính; mặc định bán kính 1 ô) | Đánh thường | Thú nhảy vào đích, mọi quái cách đích trong bán kính nhận đòn đúng 1 lần | vitest sim |
+| AC-099-4-5 | PLAN 0B.1 · PD-847 | Cầm Trượng; ngắm như mọi vũ khí xa: quái trong ±50° trước mặt, tầm 5 ô, ưu tiên gần và thẳng hướng; không có thì bắn theo hướng mặt | Đánh thường | Đạn bay về đích; chỗ trúng nổ vùng 64 px, mọi quái trong vùng nhận đòn đúng 1 lần. Quái gần hơn nhưng ở sau lưng không bị chọn làm đích | vitest sim |
 | AC-099-4-6 | PLAN 0B.1 "chậm" | Cầm Trượng | Giữ nút đánh 6 s | Số đòn ít hơn số đòn của Còi Thú trong cùng 6 s; nhịp ghi ở dữ liệu [TẠM] (Kane) | vitest sim |
 | AC-099-4-7 | PLAN 0B.1 | Cầm Roi, quái cách ≤ 3 ô (192) trong cung trước mặt | Đánh thường | Quái trong cung nhận đòn và bị trói 0,5 s; góc cung [TẠM] (Kane) | vitest sim |
 | AC-099-4-8 | G4 | Cầm Roi | Quất trúng boss | Boss nhận sát thương, không bị trói | vitest sim |
@@ -186,6 +186,7 @@ Mana, hồi chiêu dưới đây là của **dạng a** theo PLAN 0B.2 [TẠM] (
 | AC-099-7-15 | PD-782 · AC-SB-3 | Bé Gọi Thú (dữ liệu 0 chiêu có biến thể) | Nhận `SQ-THU-03`, `SQ-THU-05`, `SQ-BANDO-05` | Mỗi 1 sách đổi thành 6 trang (`pagesPerBook`), cộng trang sẵn có của thưởng; 0 sách biến thể vào Balo; nhận đúng 1 lần | vitest 3 nhiệm vụ |
 | AC-099-7-16 | PD-782 · AC-SB-4 | Như trên | Mở rương chọn `SQ-BANDO-03`, `-04` | Lựa chọn sách hiện icon trang + số 6; chọn thì được 6 trang; lựa chọn khác không đổi | vitest + e2e |
 | AC-099-7-17 | PD-782 · AC-SB-6 | Nhân vật Gọi Thú đã có sách biến thể trong Balo (dựng bằng dữ liệu thử) | Mở bản mới | Sách còn nguyên số lượng, không tự đổi thành trang | vitest |
+| AC-099-7-18 | PD-848 · PD-652 | Bé Gọi Thú mặc ≥ 6 món bộ, `elements` bật, cầm Còi | Đòn thường và thú nhỏ trúng quái; rồi tung chiêu hệ Sinh Vật | Đòn thường và thú nhỏ không được cộng 8 %; chiêu được cộng (AC-099-7-3) | vitest sim |
 
 ### US-099-8 · Cây Trấn Phái "Bầy Bạn Thú"
 
@@ -314,6 +315,7 @@ Nguồn: TP mục 7, bảng "Người Gọi Thú" (16 nút; bảng 5 hướng �
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.07 | 2027-01-01 | K-251231-951: AC-099-4-5 theo mã (PD-847); +AC-099-7-18 (PD-848). TC kéo theo: 4-5, 7-18 | (PO) Mia |
 | v1.06 | 2027-01-01 | K-251231-942: AC-099-8-10 Roi Hoa hồi cả bé cầm Roi (PD-835). TC kéo theo: 8-10 | (PO) Mia |
 | v1.05 | 2027-01-01 | K-251231-932: sửa AC-099-10-5 và bảng đối chiếu, bỏ «dễ thương» (PD-832). TC kéo theo: 10-5 | (PO) Mia |
 | v1.04 | 2027-01-01 | K-251231-920: AC-099-8-10 Roi Trói 1,0 → 0,6 s (PD-823). TC kéo theo: 8-10 | (PO) Mia |

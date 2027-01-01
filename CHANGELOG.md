@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: ghi rõ việc chưa xong của 0.9.8 làm ở bản nào (chiêu tầng 4 sang 1.0.1, thưởng bộ đồ khi chơi chung sang 1.0.0, vài lỗi nhỏ sang 0.9.9) và chốt cách Trượng Bạn Thú ngắm quái (K-251231-951).
 - Tài liệu: chốt việc nhỏ còn tồn: nút Roi Hoa hồi cả cho chính bé, thêm câu nhờ bố mẹ đóng cửa sổ game kia khi game bị kẹt lúc tải (0.9.9), lỗi hai cửa sổ đè vàng xếp 1.0.1; game chưa đổi (K-251231-942).
 - Tài liệu: chốt các câu còn mở của 0.9.8 (bỏ câu «Nghỉ một chút nhé!», dòng mục tiêu trên HUD giữ nguyên, cần chạy lại vài bài kiểm trước khi đóng bản) và việc nhỏ của 0.9.9 (thú Gọi Thú ngầu, Rừng Thú dùng thú cây thu nhỏ, sửa bàn phím màn Chiến thắng); game chưa đổi (K-251231-932).
 - Tài liệu: chỉnh bảng số Người Gọi Thú cho khớp mã game và thêm số cho Gấu Chắn, Dây Siết, Roi Hoa (số tạm, chưa đo); game chưa đổi (K-251231-925).
