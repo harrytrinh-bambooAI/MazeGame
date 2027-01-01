@@ -1,6 +1,7 @@
 // Thẻ thông tin bạn (US-SOC-2, LAN-SOCIAL-UI Màn 1): chạm bạn trong ván chung → gửi iAsk → thẻ 10 ô đồ + ⚡ + chỉ số (chụp lúc hỏi).
 // Trạng thái: loading ⏳ (≤ 3 s) → full | few (🙈 ẩn tên) | error ❓ (gói sai / quá 3 s) | old 📵 (máy bạn chưa có tin v6). Không chat, không nhập chữ.
 // Máy mình trả iCard cho bạn hỏi qua serveInfoCards (InfoCardHost, gắn vào screens.tsx). Nút ➕ Mời / 🔁 Đổi gọi qua infoCardActions (một chỗ).
+import { portraitFrame } from '@/domain/character/look';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
@@ -142,7 +143,7 @@ function InfoCardView({ app, t }: { app: App; t: InfoCardTarget }) {
   const canTrade = !tradeWhy.length && !!infoCardActions.trade && st.k === 'full';
   const portrait = (
     <span class="ic-portrait" aria-hidden="true">
-      <Icon atlas="icons_portraits" frame={`${t.cls}_${t.g === 'f' ? 'female' : 'male'}`} size={44} />
+      <Icon atlas="icons_portraits" frame={portraitFrame(t.cls, t.g, t.lk)} size={44} />
     </span>
   );
   return (

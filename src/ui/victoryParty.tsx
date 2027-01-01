@@ -1,5 +1,6 @@
 // PARTY-NEXT-01: màn thắng khi chơi chung — Chơi tiếp cả đội. Đội trưởng bấm → mọi máy cùng vào màn kế (phòng/đội giữ nguyên);
 // bé nào chưa đủ điều kiện → Chơi tiếp mờ + 🔒 trên ảnh bé đó; khách thấy 👑⏳. Logic thuần ở `party/nextRound.ts`.
+import { portraitFrame, type Kid } from '@/domain/character/look';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import { regionOf } from '@/net/room';
@@ -16,7 +17,7 @@ export interface VictoryParty {
   st: NextState;
   /** Đã vào ván kế (phiên giao cho App) hoặc lệnh Bắt đầu đang chạy. */
   moving: boolean;
-  mates: { seat: number; cls: string; g: 'm' | 'f'; name: string; blocked: boolean; host: boolean; me: boolean }[];
+  mates: { seat: number; cls: string; g: 'm' | 'f'; lk?: Kid | undefined; name: string; blocked: boolean; host: boolean; me: boolean }[];
   /** Đội trưởng: cả đội sang màn mới của cùng vùng / chơi lại đúng màn này. false = chưa dựng được (thiếu tóm tắt / mất sóng). */
   next: () => boolean;
   replay: () => boolean;
@@ -98,7 +99,7 @@ export function useVictoryParty(app: App, regionFallback: string, levelId: strin
   const blockedSeats = st.kind === 'blocked' || st.kind === 'guest' ? st.blocked : [];
   const mates =
     room && st.kind !== 'solo'
-      ? room.members.filter((m) => !m.away && m.hero).map((m) => ({ seat: m.seat, cls: m.hero!.cls, g: m.hero!.g, name: m.hero!.n ?? '', blocked: blockedSeats.includes(m.seat), host: m.seat === room.host, me: m.seat === room.me }))
+      ? room.members.filter((m) => !m.away && m.hero).map((m) => ({ seat: m.seat, cls: m.hero!.cls, g: m.hero!.g, lk: m.hero!.lk, name: m.hero!.n ?? '', blocked: blockedSeats.includes(m.seat), host: m.seat === room.host, me: m.seat === room.me }))
       : [];
   const start = (level: string) => {
     if (!s || !c || s.room.me !== s.room.host) return false;
@@ -133,7 +134,7 @@ export function MateStrip({ mates, onKick }: { mates: VictoryParty['mates']; onK
     <div class={`vic-mates${onKick ? ' can-kick' : ''}`} data-testid="vic-mates" role="list">
       {mates.map((m) => (
         <span key={m.seat} class={`vic-mate${m.blocked ? ' blocked' : ''}`} data-testid={`vic-mate-${m.seat}`} data-blocked={m.blocked ? '1' : '0'} data-host={m.host ? '1' : '0'} role="listitem" aria-label={`${m.name || 'Bạn'}${m.blocked ? ', chưa vào được màn kế' : ''}`}>
-          <Icon atlas="icons_portraits" frame={`${m.cls}_${m.g === 'f' ? 'female' : 'male'}`} size={36} />
+          <Icon atlas="icons_portraits" frame={portraitFrame(m.cls, m.g, m.lk)} size={36} />
           {m.host && <i class="vic-crown">👑</i>}
           {m.blocked && <i class="vic-lock" data-testid={`vic-lock-${m.seat}`}>🔒</i>}
           {onKick && !m.me && <ConfirmBtn icon="👢" label="Mời bạn ra khỏi đội" testid={`vic-kick-${m.seat}`} cls="kick" onYes={() => onKick(m.seat)} />}

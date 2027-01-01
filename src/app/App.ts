@@ -1,5 +1,6 @@
 // Tầng ứng dụng: giữ GameService, nhân vật đang chơi, màn hình hiện tại, và điều phối giữa game ↔ UI.
 // Game (Phaser) và UI (Preact) không gọi nhau trực tiếp — chỉ qua App (store + bus).
+import { lookOf } from '@/domain/character/look';
 import { charPanel } from './charPanelApi';
 import { CHEAT_HELP, parseCheat } from './cheats';
 import type { Content, QuestDifficulty, StoryLine, StoryQuest } from '@/content';
@@ -265,6 +266,10 @@ export class App {
   private partyLife: (() => void) | null = null;
   /** Ván chung vừa xong, phòng còn: phiên giữ lại cho sảnh (bé về sảnh cùng bản đồ, vào ván kế). Hết `LOBBY_KEEP_MS` không ai nhận thì rời phòng. */
   private lobbySess: LanSession | null = null;
+  /** K-260101-01 (A2): phiên mà sảnh đang mở dùng (`lobbySess` đã bị lấy ra), để khoá đổi nghề vẫn thấy phòng đang đếm / đã vào ván. Sảnh đóng thì xoá. */
+  openLobby: LanSession | null = null;
+  /** Cửa sổ đổi đồ ở sảnh đang mở (TECH-100 mục 4): chưa tới bước `prep` cũng khoá. */
+  tradeOpen = false;
   /** Cờ `party6` (0.9.2b, PD-538/540): tổ 6 bé ở làng / sảnh (ván vẫn ≤ 3). Mặc định TẮT = y như 0.9.1; bật thử bằng `?party6`. */
   readonly party6 = typeof location !== 'undefined' && new URLSearchParams(location.search).has('party6');
   /** Cờ `coop` (0.9.3, E2-9/E2-10): nhiệm vụ đội — máy báo cờ `coop` cho phòng + chủ phòng thấy thẻ «Hai Đèn». Mặc định TẮT; bật thử bằng `?coop`. */
@@ -781,6 +786,7 @@ export class App {
       s.leave();
       return null;
     }
+    this.openLobby = s;
     return s;
   }
 
@@ -814,9 +820,9 @@ export class App {
     return changeLock({
       inParty: !!this.party,
       waiting: !!this.waitSess,
-      room: this.lobbySess?.room,
+      room: (this.lobbySess ?? this.openLobby)?.room,
       activeRun: !!charId && !!this.activeMaze(charId),
-      holding: !!c && heldItemIds(c).size > 0,
+      holding: this.tradeOpen || (!!c && heldItemIds(c).size > 0),
     });
   }
 
@@ -840,12 +846,15 @@ export class App {
     // Phòng giữ lại: hồ sơ và tóm tắt của cùng nghề đi trong một tin `hello`.
     const room = this.lobbySess?.room;
     if (room) {
-      const old = room.members.find((m) => m.seat === room.me)?.hero; // giữ tên (hoặc việc ẩn tên) đang gửi
-      this.lobbySess!.setHero({ ...old, cls: c.classId, g: c.gender === 'female' ? 'f' : 'm', lv: Math.max(1, Math.min(999, c.level)) }, buildSummary(this.content, c, view.items));
+      const old = room.members.find((m) => m.seat === room.me)?.hero;
+      const { n, lk: _lk, ...keep } = old ?? {}; // HP-4: `lk` theo bé sau khi đổi, không giữ của lần trước
+      // A4: tên theo bé đang chơi (phòng có thể giữ từ bé trước); đang ẩn tên thì vẫn không gửi.
+      this.lobbySess!.setHero({ ...keep, ...(n === undefined ? {} : { n: c.name.slice(0, 12) }), cls: c.classId, g: c.gender === 'female' ? 'f' : 'm', lv: Math.max(1, Math.min(999, c.level)), ...lookOf(c) }, buildSummary(this.content, c, view.items));
     }
     if (this.accounts instanceof SyncedAccountStore) void this.accounts.push(charId);
     // Dựng lại cảnh thay vì vá hình tại chỗ (TECH-100 4).
-    if (this.store.get().inVillage && this.store.get().charId === charId) {
+    // A3: trong lúc ghi lệnh bé có thể đã vào ván chung / đang chờ ⏳; `play` lúc này sẽ đóng ván đó.
+    if (this.store.get().inVillage && this.store.get().charId === charId && !this.party && !this.waitSess) {
       await this.play(charId, 'village');
       this.store.set({ inVillage: true });
     }

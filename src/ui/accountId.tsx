@@ -1,4 +1,5 @@
 // Đăng nhập bằng User ID (ACC-02/03): màn "nhớ ID này", nhập ID (1 chữ rồi 4 số), xem lại ID ở Cài đặt.
+import { portraitOf } from '@/domain/character/look';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import { ID_DIGITS, speakId } from '@/app/accountId';
@@ -35,7 +36,7 @@ export function IdReveal({ app, character, onContinue }: { app: App; character: 
       <div class="panel ap-panel" data-testid="id-reveal">
         <CloseX onClose={() => void onContinue()} label="Tiếp tục" />
         <div class="ap-who">
-          <Icon atlas="icons_portraits" frame={`${character.classId}_${character.gender}`} size={40} title={cls?.name ?? ''} />
+          <Icon atlas="icons_portraits" frame={portraitOf(character)} size={40} title={cls?.name ?? ''} />
           <span>{character.name}</span>
         </div>
         <div class="ai-note" aria-label="Nhớ ID này">🆔 <span>Nhớ ID này nhé!</span></div>

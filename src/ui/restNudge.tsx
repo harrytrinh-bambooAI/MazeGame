@@ -1,4 +1,5 @@
 // Nhắc nghỉ thân thiện: thú cưng ngáp + 😴 ở giữa-trên màn chơi (không chặn, không modal). Tới điểm an toàn thì hiện 🏡 mời về làng.
+import { portraitOf } from '@/domain/character/look';
 import type { App } from '@/app/App';
 import { useStore } from './hooks';
 import { Icon } from './icons';
@@ -18,7 +19,7 @@ export function RestNudge({ app }: { app: App }) {
   return (
     <div class={`rest-nudge${safe ? ' safe' : ''}${rm ? ' rm' : ''}`} data-testid="rest-nudge" role="status" aria-label="Nghỉ một chút nhé">
       <span class="rn-pet" aria-hidden="true">
-        {pet ?? (c ? <Icon atlas="icons_portraits" frame={`${c.classId}_${c.gender}`} size={36} /> : '🐾')}
+        {pet ?? (c ? <Icon atlas="icons_portraits" frame={portraitOf(c)} size={36} /> : '🐾')}
         <span class="rn-mouth" />
       </span>
       <span class="rn-z" aria-hidden="true">😴</span>

@@ -1,5 +1,6 @@
 // Tab Trấn Phái dạng cây vòng tròn (TRAN-PHAI-RING v1.02, TRAN-PHAI-ASCENDANCY v1.07): mỗi nghề một hình, vẽ từ dữ liệu cây (nhánh, chuỗi, rẽ),
 // vị trí nút theo `RING_LAYOUT` của nghề. Luật ở domain/character/talents (`talentBuyCheck`), state đổi tên ở `ringModel`; chỗ này không tự tính luật.
+import { kidOf, portraitFrame } from '@/domain/character/look';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
@@ -376,7 +377,7 @@ export function RingBook({ app, c, v, rv, village, subTabs, onSwapped }: RingBoo
                 </button>
               )}
               <div class="core" style={{ left: c0[0], top: c0[1] }} aria-hidden="true">
-                <Icon atlas="icons_portraits" frame={`${rv.classId}_${c.gender}`} size={z.core} />
+                <Icon atlas="icons_portraits" frame={portraitFrame(rv.classId, c.gender, kidOf(c))} size={z.core} />
               </div>
             </>
           )}

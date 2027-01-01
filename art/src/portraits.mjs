@@ -2,9 +2,11 @@
 // Chân dung nhân vật cho thẻ tài khoản (CharacterPicker) → art/icons/icons_portraits/<classId>_<gender>.svg (64×64, bundle core).
 // Lấy thẳng khung idle_down/00 của sprite anh hùng (art/sprites/<nghề>_<m|f>) — cắt đầu + vai, phóng to — đặt trong
 // huy hiệu lục giác màu nghề (Hộ vệ lam, Xạ thủ lá, Pháp sư tím, Dược Sĩ hồng), viền mực đậm + vạch neon, nền tối có quầng sáng.
+// Cặp "bé + nghề khác" (DN-7, mọi art/spec có `body` + `kid`): <classId>_<gender>_<kid>.svg, huy hiệu vẫn màu nghề, mặt của bé.
 // Chạy SAU khi sinh sprite anh hùng: node art/src/portraits.mjs && npm run assets
 import fs from 'node:fs';
 import nodePath from 'node:path';
+import { stillSvg } from '../../tools/asset-pipeline/lib/spec.mjs';
 import { ART_ROOT, C, Svg, cleanDir, line, ngon, poly, polyline, writeArt } from './lib.mjs';
 
 const ATLAS = 'icons_portraits';
@@ -28,11 +30,17 @@ function inner(svgText, prefix) {
   return body.replace(/id="/g, `id="${prefix}`).replace(/url\(#/g, `url(#${prefix}`).replace(/href="#/g, `href="#${prefix}`);
 }
 
+const PAIRS = fs.readdirSync(nodePath.join(ART_ROOT, 'spec')).map((f) => JSON.parse(fs.readFileSync(nodePath.join(ART_ROOT, 'spec', f), 'utf8'))).filter((s) => s.body && s.kid);
+
 let n = 0;
 cleanDir(`icons/${ATLAS}`);
 for (const [cls, K] of Object.entries(CLASSES)) {
-  for (const [gender, g1] of Object.entries(GENDERS)) {
-    const src = fs.readFileSync(nodePath.join(ART_ROOT, `sprites/${cls}_${g1}/idle_down/00.svg`), 'utf8');
+  const heroes = Object.entries(GENDERS).flatMap(([gender, g1]) => {
+    const body = `${cls}_${g1}`;
+    return [{ name: `${cls}_${gender}`, hero: body }, ...PAIRS.filter((p) => p.body === body).map((p) => ({ name: `${cls}_${gender}_${p.kid}`, hero: p.atlas }))];
+  });
+  for (const { name, hero: who } of heroes) {
+    const src = stillSvg(ART_ROOT, who);
     const s = new Svg(64);
     const hex = ngon(32, 32, 31, 6, -90);
     const clip = s.id('pc');
@@ -43,13 +51,13 @@ for (const [cls, K] of Object.entries(CLASSES)) {
     for (const x of [-6, 6, 18, 46, 58, 70]) bg.push(line(x, 64, x + 22, 0, K.col, 3, { op: 0.35 }));
     const c = CROP[cls];
     const k = 64 / c.size;
-    const hero = `<g transform="translate(${32 - c.cx * k} ${32 - c.cy * k}) scale(${k})">${inner(src, `${cls}${g1}-`)}</g>`;
+    const hero = `<g transform="translate(${32 - c.cx * k} ${32 - c.cy * k}) scale(${k})">${inner(src, `${who.replaceAll('_', '')}-`)}</g>`;
     s.add(`<g clip-path="url(#${clip})">${bg.join('')}${hero}</g>`);
     // Viền: mực đậm + vành màu nghề + vạch neon nửa trên trái.
     s.add(poly(hex, 'none', { sw: 4.5 }));
     s.add(poly(ngon(32, 32, 28.6, 6, -90), 'none', { sw: 1.8, stroke: K.col }));
     s.add(polyline([hex[4], hex[5], hex[0]], K.acc, 2));
-    writeArt(`icons/${ATLAS}/${cls}_${gender}.svg`, String(s));
+    writeArt(`icons/${ATLAS}/${name}.svg`, String(s));
     n++;
   }
 }
