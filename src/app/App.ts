@@ -823,6 +823,8 @@ export class App {
   private enteringPractice = false;
   /** Cảnh đang chơi trả lời chỗ bé đứng, để ra khỏi phòng thử thì về đúng chỗ. */
   heroSpot: (() => Spot | null) | null = null;
+  /** Cảnh đang dựng trả lời: ván còn dở không, và ghi xong những gì nó còn nợ (⭐ gửi lúc đóng cảnh). */
+  sceneRun: { open: () => boolean; settle: () => Promise<unknown> } | null = null;
   get inPractice() {
     return !!this.practiceBack;
   }
@@ -835,7 +837,7 @@ export class App {
    * Không đi đường `play()`: đường đó bỏ lượt mê cung dở. Trả false = không đổi gì.
    */
   async enterPractice(choice: { classId?: ClassId; lane?: string } = {}): Promise<boolean> {
-    const { charId, screen, levelId, inVillage } = this.store.get();
+    const { charId, screen, inVillage } = this.store.get();
     if (!HERO_GATE.live || !charId || this.enteringPractice) return false;
     // Giữa một ván (kể cả đang tạm dừng) thì không.
     const inRun = (screen === 'playing' || screen === 'paused') && !inVillage && !this.practiceBack;
@@ -853,7 +855,10 @@ export class App {
       if (!classId || this.party || this.waitSess || this.store.get().charId !== charId) return false;
       // Nghề chưa mở không thử được (AC-100-9-2). `own` khi đang thử là nghề thử trước đó, đã qua cửa này.
       if (classId !== own && HERO_GATE.locked.has(classId)) return false;
-      const back = this.practiceBack ?? { screen, levelId, inVillage, ...(inVillage ? { at: this.heroSpot?.() ?? undefined } : {}) };
+      // Cảnh cũ đóng sau khi chế độ thử đã bật (cửa chặn nuốt mọi lệnh) → ghi xong phần nó nợ trước.
+      if (!this.practiceBack) await this.sceneRun?.settle();
+      if (this.party || this.waitSess || this.store.get().charId !== charId) return false;
+      const back = this.practiceBack ?? this.whereNow();
       this.service.startTrial(charId, (view) => practiceView(this.content, view, classId, choice.lane));
       this.practiceBack = back;
     } finally {
@@ -862,6 +867,11 @@ export class App {
     this.store.set({ screen: 'playing', levelId: PRACTICE_ID, inVillage: false, summary: null });
     this.bus.emit('startLevel', { charId, levelId: PRACTICE_ID });
     return true;
+  }
+
+  private whereNow() {
+    const { screen, levelId, inVillage } = this.store.get();
+    return { screen, levelId, inVillage, ...(inVillage ? { at: this.heroSpot?.() ?? undefined } : {}) };
   }
 
   /** Ra khỏi Phòng Thử: nhân vật thật y nguyên, về đúng chỗ cũ. */
