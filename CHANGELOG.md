@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+
+- Nội bộ (bản 1.0.1): bạn vào giữa ván lúc trùm còn ngủ thì trùm mạnh theo ngay, nên sau đó có bạn rời trùm chỉ nhẹ đi, không còn bỗng mạnh lên (K-260101-143, B-1).
 - Nội bộ (bản 1.0.1): thêm bài kiểm 3 máy cho việc bạn mới vào thay chỗ bạn đã rời (Tommy, K-260101-119).
 - Nội bộ (bản 1.0.1): tổ đủ chỗ mà có bạn rời hẳn thì đội trưởng mời bạn mới vào đúng chỗ đó, mọi máy thấy đúng bạn, đúng màu, đúng số (trước đây bạn mới chờ ⏳ tới hết ván); phòng có một máy bản cũ thì giữ như trước (Tommy, K-260101-119).
 - Nội bộ (bản 1.0.1): đổi chủ phòng sau khi có bạn rời hẳn thì quái đang đánh không đau thêm; bạn mới thay chỗ vẫn được hồi máu ở dấu an toàn sau khi đổi chủ; nhật ký ván đếm lại từ đầu cho bạn mới (Justin, K-260101-99).

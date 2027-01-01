@@ -288,6 +288,8 @@ export class World {
   readonly heroes: Hero[];
   /** Số chỗ lúc bắt đầu màn — cố định suốt màn (dùng cho cân bằng theo số người ở Giai đoạn 3). */
   partyN: number;
+  /** Số chỗ lúc dựng màn: `partyN` lớn hơn = đã có bé vào giữa ván. */
+  private readonly startN: number;
   /** Trần số chỗ của World này: `partyCap` (mặc định `MAX_PARTY`), hoặc `MAX_VILLAGE_PARTY` ở làng chung khi cờ `party6` bật. */
   private readonly maxSeats: number;
   /** Hàng `combat.partyScale[partyN]` — cố định cả màn (không đổi khi rớt/nối lại). n = 1: toàn số đơn vị. */
@@ -430,6 +432,7 @@ export class World {
       : [{ stats: opts.heroStats!, gear: opts.heroGear, petId: opts.petId, kit: opts.heroKit }];
     if (!seats[0]?.stats) throw new Error('World: thiếu heroStats / party');
     this.partyN = seats.length;
+    this.startN = seats.length;
     this.partyEase = !!opts.partyEase;
     this.scale = partyScaleRow(content.combat, this.partyN);
     this.respawnNextAt = this.respawnEveryMs();
@@ -604,10 +607,10 @@ export class World {
     return boss;
   }
 
-  /** PD-888 / PD-951: bé đã rời thì trùm còn ngủ (`reset`: cả khi sắp đặt lại) dựng lại theo số bé còn lại. Chưa ai rời: không làm gì. */
+  /** PD-977 (cờ `partyEase`): trùm còn ngủ (`reset`: cả khi sắp đặt lại) luôn đúng số bé đang giữ ghế, nên bé rời chỉ làm trùm nhẹ đi. Chưa ai vào / rời: không làm gì. */
   private refitBoss(reset = false) {
     const b = this.boss;
-    if (!this.weakened || !b?.alive || !this.bossSpawn || (!reset && b.state !== 'dormant')) return;
+    if (!this.partyEase || !(this.weakened || this.partyN > this.startN) || !b?.alive || !this.bossSpawn || (!reset && b.state !== 'dormant')) return;
     b.refit(this.buildBoss(this.bossSpawn, null));
   }
 

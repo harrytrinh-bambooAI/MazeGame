@@ -66,15 +66,11 @@ describe('đếm theo số bé còn lại', () => {
     expect(power(w.boss!)).toEqual(power(mk(m).boss!));
   });
 
-  it('vắng dưới 150 giây (`removeSeat`) → giữ; không ai rời → vào giữa ván không đổi trùm', () => {
+  it('vắng dưới 150 giây (`removeSeat`) → giữ', () => {
     const w = mk(4);
     const before = power(w.boss!);
     w.removeSeat(3);
     expect(power(w.boss!)).toEqual(before);
-    const j = mk(3);
-    const b3 = power(j.boss!);
-    j.addSeat(SEAT);
-    expect(power(j.boss!)).toEqual(b3);
   });
 
   it('số quái phụ và chiêu cuối theo số bé còn lại, kể cả khi trùm đang đánh', () => {
@@ -86,6 +82,45 @@ describe('đếm theo số bé còn lại', () => {
     expect(w.boss!.phase).toBe(2);
     expect(w.enemies.length - n).toBe(2); // Rất khó: sàn 2; hàng 1 bé không thêm (hàng 6: 3)
     expect(w.boss!.ults).toEqual(mk(1, 'forest', 'very_hard').boss!.ults);
+  });
+});
+
+describe.each(DIFFS)('PD-977 (AC-101-6-1): trùm khi bé vào / rời · %s', (d) => {
+  const add = (w: World, k: number) => {
+    for (let i = 0; i < k; i++) w.addSeat(SEAT);
+  };
+  const of = (n: number) => power(mk(n, 'forest', d).boss!);
+
+  it.each([[3, 3], [1, 2], [2, 1], [3, 1]])('%i thêm %i (chưa ai rời) rồi rời 1: trùm ngủ luôn đúng số ghế đang giữ, rời chỉ có giảm', (n, k) => {
+    const w = mk(n, 'forest', d);
+    add(w, k);
+    expect(power(w.boss!)).toEqual(of(n + k));
+    w.retireSeat(n + k - 1);
+    expect(power(w.boss!)).toEqual(of(n + k - 1));
+    expect(w.boss!.maxHp).toBeLessThanOrEqual(of(n + k).maxHp);
+    expect(w.boss!.atk).toBeLessThanOrEqual(of(n + k).atk);
+  });
+
+  it('trùm đang đánh giữ nguyên khi vào / rời; cả đội ngã thì lượt mới theo số ghế đang giữ', () => {
+    const w = mk(3, 'forest', d);
+    wake(w.boss!, w);
+    const before = [w.boss!.maxHp, w.boss!.atk, w.boss!.hp];
+    add(w, 3);
+    expect([w.boss!.maxHp, w.boss!.atk, w.boss!.hp]).toEqual(before);
+    wipe(w);
+    expect([w.boss!.maxHp, w.boss!.atk]).toEqual([of(6).maxHp, of(6).atk]);
+    wake(w.boss!, w);
+    w.retireSeat(5);
+    wipe(w);
+    expect([w.boss!.maxHp, w.boss!.atk]).toEqual([of(5).maxHp, of(5).atk]);
+  });
+
+  it('cờ tắt: vào giữa ván không đổi trùm', () => {
+    const w = mk(3, 'forest', d, { partyEase: false });
+    const before = power(w.boss!);
+    add(w, 3);
+    w.retireSeat(5);
+    expect(power(w.boss!)).toEqual(before);
   });
 });
 
