@@ -49,5 +49,6 @@ export function splitSnap(msg: Snap, near: readonly { x: number; y: number }[], 
     size += it.size;
     filled = true;
   }
+  if (msg.tl) out[out.length - 1]!.tl = msg.tl; // phần cuối: máy nhận đã đếm hết `ev` của các phần trước
   return out;
 }

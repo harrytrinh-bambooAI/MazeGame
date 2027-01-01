@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chơi cùng: tải lại trang rồi về đội vẫn đúng mê cung khi có bé vào giữa ván; Thẻ Đội cuối ván giống nhau trên mọi máy.
 - Chơi chung: bé được mời vào giữa ván ở mê cung giờ thấy đúng mê cung của đội (trước đây thấy một mê cung khác, to hơn: đi xuyên tường, rương và chìa nằm sai chỗ); đội có bạn rời rồi vào lại vẫn giữ hợp đồng đội (K-260101-10).
 - Chơi chung: bé vào giữa trận trùm giờ thấy đúng máu trùm, và chủ phòng rớt mạng thì máu trùm không còn nhảy lên 150 %; chủ cũ nối lại không còn thấy vạch báo đứng mãi; bé nối lại không còn thấy mình nửa máu khi đã được hồi đầy (K-251231-990).
 - Kiểm thử: nâng trần giờ của các ván máy tự chơi dài (Lâu Đài, nhiệm vụ cuối, hợp đồng) từ 5 lên 20 phút, hết đỏ oan khi máy tải nặng (K-251231-645).

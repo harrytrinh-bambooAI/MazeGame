@@ -32,8 +32,8 @@ export class PartyContext {
   roleChanges = 0;
   /** Emote của đội (US-PARTY-19): ngoài sim. */
   readonly emotes: EmoteBoard;
-  /** Số liệu ván theo chỗ cho Thẻ Đội (MazeScene đưa sự kiện sim vào). */
-  readonly tally: TeamTally;
+  /** Số liệu ván theo chỗ cho Thẻ Đội (dây nối đếm từ sự kiện mạng, K-260101-16). */
+  readonly tally = new TeamTally();
   private lastEmoteId: number;
 
   constructor(
@@ -47,7 +47,6 @@ export class PartyContext {
     this.sums = sums;
     this.link = this.wire(info.isHost ? new HostLink(session, info, sums, clock) : new ClientLink(session, info, clock));
     this.emotes = new EmoteBoard(info.party, info.mySeat);
-    this.tally = new TeamTally(info.party.length);
     this.lastEmoteId = session.room.emote?.id ?? 0;
     this.offRoom = session.subscribe(() => this.onRoom());
     session.conn.setGraceMs(IN_GAME_RECONNECT_MS);
@@ -102,6 +101,7 @@ export class PartyContext {
   }
 
   private wire<L extends PartyLink>(link: L): L {
+    (link as unknown as HostLink | ClientLink).tally = this.tally;
     link.onEnd((why) => {
       if (link !== this.link) return;
       this.ending = true;

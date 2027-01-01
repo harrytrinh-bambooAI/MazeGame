@@ -932,7 +932,6 @@ export class MazeScene extends Phaser.Scene {
 
   private onSimEvent(ev: SimEvent) {
     const { app, fx, sfx } = this;
-    this.party?.tally.note(ev); // Thẻ Đội (US-PARTY-19): chỉ đếm
     const now = this.world.time;
     // Chơi chung: sự kiện của bạn khác vẫn vẽ/phát tiếng, nhưng thưởng, huấn luyện, rung máy… chỉ của chính mình.
     const seat = 'seat' in ev && typeof ev.seat === 'number' ? ev.seat : undefined;
