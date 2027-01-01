@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ALL_TUTORIALS, submitCreate } from './helpers';
+import { ALL_TUTORIALS, submitCreate, waitForMaze } from './helpers';
 
 // B-K-251229-350: 2 quái đứng sát nhau → nhãn tên/Lv không được chồng chữ. Ảnh: tests-out (tạm), chép tay vào h350shots.
 const SIZES = [
@@ -23,6 +23,7 @@ for (const v of SIZES) {
     await page.getByTestId('register-name').click();
     await page.keyboard.type('Kem');
     await submitCreate(page, 'click');
+    await waitForMaze(page); // chờ màn đầu dựng xong rồi mới nạp màn thử (màn tạo hai bước vào trận chậm hơn một nhịp)
     await page.waitForFunction(() => !!window.__mca);
     expect(await page.evaluate(() => window.__mca!.load('gen:forest:lvl56', 'guardian', 'lvl56'))).toBe(true);
     await page.evaluate(() => {
