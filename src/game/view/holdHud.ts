@@ -79,7 +79,7 @@ export class HoldHud {
     f.dataset['hp'] = g ? String(g.hp) : '';
     f.setAttribute('aria-label', g ? STAGE_LABEL[g.stage] : 'Cổng');
     if (!g) return;
-    const pic = gatePicture(g.stage, 24 * k);
+    const pic = gatePicture(g.stage, 24 * k, true);
     pic.classList.add('hg-gate');
     const bar = el('hg-bar', 'hold-bar');
     const fill = el('hg-fill');

@@ -289,9 +289,24 @@ for (const v of [{ width: 667, height: 375 }, { width: 932, height: 430 }]) {
   });
 }
 
-test.describe('hai máy', () => {
+for (const v of [{ width: 667, height: 375 }, { width: 932, height: 430 }]) {
+  test(`tay trái ${v.width}: ▶ vẫn ở giữa khe, không đè nút (AC-102-9-4)`, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: v, hasTouch: true, isMobile: true });
+    const page = await ctx.newPage();
+    await register(page);
+    await page.evaluate(() => (window as any).__mca.app.updateSettings({ touchLefty: true }));
+    await enter(page);
+    await expect(page.getByTestId('hold-go')).toBeVisible();
+    await page.waitForTimeout(1500);
+    await checkLayout(page);
+    await shot(page, '15-tay-trai');
+    await ctx.close();
+  });
+}
+
+for (const v of [{ width: 667, height: 375 }, { width: 932, height: 430 }]) test.describe(`hai máy ${v.width}×${v.height}`, () => {
   test.skip(!URL_, 'đặt VITE_RELAY_URL=ws://127.0.0.1:5487/lan');
-  test.use({ viewport: { width: 667, height: 375 }, hasTouch: true, isMobile: true });
+  test.use({ viewport: v, hasTouch: true, isMobile: true });
   let relay: Awaited<ReturnType<typeof startRelayServer>>;
   test.beforeAll(async () => { relay = await startRelayServer({ port: 5487, host: '127.0.0.1', allowedOrigins: ['*'], lockMs: 60_000 }); });
   test.afterAll(async () => { await relay.close(); });
@@ -321,7 +336,7 @@ test.describe('hai máy', () => {
   test('khách thấy bản của khách: ▶ mờ ⏳, 🔁 mờ ⏳, thắng nhận thưởng riêng; một ghế còn lại thì ẩn Giúp (AC-102-4-2, 5-11, 6-1)', async ({ browser }) => {
     const pages: Page[] = [];
     for (let i = 0; i < 2; i++) {
-      const ctx = await browser.newContext({ viewport: { width: 667, height: 375 }, hasTouch: true, isMobile: true });
+      const ctx = await browser.newContext({ viewport: v, hasTouch: true, isMobile: true });
       const p = await ctx.newPage();
       await register(p);
       pages.push(p);
@@ -344,6 +359,10 @@ test.describe('hai máy', () => {
     await guest.waitForTimeout(600);
     expect(await hold(host, 'return h.ph')).toBe('prep');
 
+    // Bé đứng yên trong ô vai: ô sáng kèm chân dung, đợt chờ bạn còn lại (ảnh 02).
+    await hold(host, 'w.hero.pos = { x: 13.5 * 64, y: 7.5 * 64 }; w.hero.prev = { ...w.hero.pos };');
+    await expect.poll(() => hold(host, 'return h.counted[w.hero.seat]'), { timeout: 20_000 }).toBe(true);
+    await shot(host, '02-chon-o');
     await host.getByRole('button', { name: 'Bắt đầu đợt' }).tap();
     await expect(guest.getByTestId('hold-go')).toHaveCount(0);
     await hold(host, 'h.hp = 0');

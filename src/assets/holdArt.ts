@@ -21,11 +21,11 @@ export function holdSprite(names: readonly string[], size: number, cls = ''): HT
 }
 
 /** Hình cổng `w`×`2w`: `gate_icon_<mức>` nếu có, không thì khúc giữa bốn khung `gate_<mức>_0..3`. */
-export function gatePicture(stage: GateStage, w: number): HTMLDivElement {
+export function gatePicture(stage: GateStage, w: number, small = false): HTMLDivElement {
   const box = el('hg-pic');
   box.style.width = `${w}px`;
   box.style.height = `${(w * 272) / 128}px`;
-  const icon = iconFrames.get(`props_hold/gate_icon_${stage}`) ?? iconFrames.get(`icons_ui/gate_icon_${stage}`);
+  const icon = small ? iconFrames.get(`props_hold/gate_icon_${stage}`) : undefined; // icon thu nhỏ chỉ dành cho khung HUD
   if (icon) {
     const k = w / icon.w;
     box.style.height = `${icon.h * k}px`;
