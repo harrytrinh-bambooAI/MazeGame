@@ -119,7 +119,7 @@ for (const { w, h } of SIZES) {
       await page.evaluate(`window.__mca.app.play(window.__mca.app.store.get().charId, 'gen:forest:hf077-1')`);
       await page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'gen:forest:hf077-1');
       await page.keyboard.press('Escape');
-      await expect(page.getByTestId('resume')).toHaveText('Tiếp tục');
+      await expect(page.getByTestId('resume')).toHaveText(/^\s*▶\s*Tiếp tục\s*$/);
       await expect(page.getByTestId('resume')).not.toContainText('Chơi tiếp');
       await page.keyboard.press('Enter');
       await page.evaluate(() => window.__mca!.app.bus.emit('cheat', { op: 'win' }));

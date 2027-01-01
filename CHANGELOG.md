@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Bài kiểm tự động của màn Dừng đã theo màn bản đồ mới (không đổi gì trong game) (K-251231-929).
 - Sửa hình chiêu bị cắt mép: cột lửa Núi Lửa, Bão Lửa, Thiên Lôi, Mưa Sét của Pháp Sư và 7 chiêu khác giờ hiện trọn hình; tầm đánh và sức mạnh giữ nguyên (K-251231-901, Dom).
 - Sửa (điện thoại, iPad): chạm nút Dừng, Balo, Dùng… thì cú chạm đó không còn bấm luôn vào nút vừa hiện dưới ngón tay (trước đây bé bị đưa sang «Chơi cùng») (K-251231-905).
 - Sửa: bản lưu hỏng mà không khôi phục được thì không còn báo «đã được khôi phục từ bản sao lưu» (K-251231-902).
