@@ -53,7 +53,17 @@ function Panel({ app }: { app: App }) {
   const charId = useStore(app.store, (s) => s.charId);
   const view = charId ? app.service.view(charId) : undefined;
   const close = () => charPanel.close();
-  useKeyboardNav(close);
+  const ref = useKeyboardNav(close); // thiếu ref thì Esc lọt xuống ván: mở màn Dừng dưới bảng rồi chạy tiếp sau bảng
+  // Bấm vào chỗ trống trong bảng làm focus rơi ra ngoài: Esc vẫn phải đóng bảng.
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || document.activeElement !== document.body) return;
+      e.stopPropagation();
+      charPanel.close();
+    };
+    window.addEventListener('keydown', k, true);
+    return () => window.removeEventListener('keydown', k, true);
+  }, []);
   if (!view) return null;
   const c = view.character;
   const kc = { ...c, classKit: CLASS_KIT_LIVE, setTier: SET_TIER_LIVE };
@@ -61,7 +71,7 @@ function Panel({ app }: { app: App }) {
   const power = characterPower(app.content, kc, view.items);
   const qty = (k: string) => view.stacks.get(k)?.qty ?? 0;
   return (
-    <div class="overlay dim center" data-testid="char-panel" onPointerDown={(e) => e.target === e.currentTarget && close()}>
+    <div class="overlay dim center" ref={ref} data-testid="char-panel" onPointerDown={(e) => e.target === e.currentTarget && close()}>
       <div class="panel cp-panel" role="dialog" aria-label="Nhân vật">
         <CloseX onClose={close} testid="char-panel-close" autofocus />
         <div class="cp-body">

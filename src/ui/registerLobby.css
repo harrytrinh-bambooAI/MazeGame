@@ -93,3 +93,16 @@ body.touch-on .lobby-reg .help { display: none }
   .lobby-reg .lobby-play { animation: none }
 }
 .lobby-reg .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0 }
+
+/* K-939: bàn phím ảo làm khung còn thấp (viewport.ts đặt --vv-h) → chỉ giữ ô tên và nút ▶ Chơi, phần còn lại hiện lại khi bàn phím đóng. */
+.overlay.lobby-reg { container: lobby / size }
+@container lobby (max-height: 280px) {
+  .lobby-reg > .lobby-panel { grid-template-columns: minmax(0, 1fr); align-content: center }
+  .lobby-reg .lobby-hero, .lobby-reg .lobby-logo, .lobby-reg .classes, .lobby-reg .lobby-corner, .lobby-reg .help { display: none }
+  .lobby-reg .lobby-side { width: min(100%, 420px); justify-self: center }
+  .lobby-reg .lobby-play { min-height: 52px; height: 52px }
+}
+.overlay.del-acc { container: delacc / size }
+@container delacc (max-height: 280px) {
+  .del-acc .eyebrow, .del-acc p { display: none }
+}

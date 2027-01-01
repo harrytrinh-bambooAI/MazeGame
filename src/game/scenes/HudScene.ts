@@ -867,7 +867,7 @@ export class HudScene extends Phaser.Scene {
     if (this.app.inGroup) return this.app.toast('🔒', 'warn'); // chơi nhóm: không đổi kit giữa ván (K-545)
     this.app.bus.emit('pause', undefined);
     charPanel.open(() => {
-      this.app.bus.emit('resume', undefined);
+      if (this.app.store.get().screen === 'playing') this.app.bus.emit('resume', undefined);
       this.app.emitCharacter();
     }, form);
   }
