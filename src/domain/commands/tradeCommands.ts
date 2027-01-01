@@ -13,6 +13,7 @@ const reqId = (id: string, step: 'prep' | 'commit' | 'abort') => `trade:${id}:${
 const MSG: Record<string, string> = {
   NOT_OWNED: 'Món này không còn trong balo.',
   EQUIPPED: 'Món đang mặc — hãy tháo ra trước.',
+  OUTFIT: 'Món này thuộc bộ đồ của nghề khác.',
   LOCKED: 'Món đã khoá ⭐.',
   FORBIDDEN: 'Món này không đổi được.',
   QUEST_ITEM: '🔒 Vật nhiệm vụ không đổi được.',

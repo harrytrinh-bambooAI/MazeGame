@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nền đổi nghề: đồ thuộc bộ của nghề khác không bán, không tự bán và không đổi mất được (chưa có bé nào có bộ thứ hai) (K-251231-954).
 - Nền đổi nghề: bản lưu giữ được bộ đồ riêng của từng nghề; mục hỏng chỉ bỏ mục đó, không mất tiến độ (chưa hiện trong game) (K-251231-954).
 - Sửa: máy chưa có giọng Tiếng Việt thì ở màn Dừng chạm nút loa là hiện cách cài (cả iPhone), chạm lần nữa thì ẩn (K-251231-945).
 - Sửa: nếu cửa sổ game cũ còn giữ dữ liệu, game nhắc bố mẹ đóng cửa sổ đó (không còn nút «Tải lại» vô ích); đóng xong game tự vào (K-251231-949).
