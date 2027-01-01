@@ -1,4 +1,4 @@
-// K-260101-39 B-1: hai / ba bé cùng tải lại trang giữa ván — quyền chủ phải dừng ở bé đang có ván.
+// K-260101-39 C-2 (cuối tệp) + B-1: hai / ba bé cùng tải lại trang giữa ván — quyền chủ phải dừng ở bé đang có ván.
 // Relay THẬT (`tools/relay/core.mjs`) chạy trong tiến trình, đồng hồ giả; chủ phòng + máy khách là LanSession / PartyContext / World thật.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getContent } from '@/content';
@@ -10,6 +10,7 @@ import { type PartyContext, createPartyContext } from '@/party/context';
 import { watchPageLifecycle } from '@/party/lifecycle';
 import { baseOf, seatFromBase, seatFromSummary } from '@/party/summary';
 import { parseAsciiLevel } from '@/sim/level';
+import { resolveLevel } from '@/sim/resolveLevel';
 import { World } from '@/sim/world';
 import { createRelayCore, type RelayCore } from '../../tools/relay/core.mjs';
 
@@ -125,12 +126,14 @@ let pages: (Page | null)[];
 let stores: ReturnType<typeof store>[];
 let olds: boolean[];
 
+/** Bài C-2 cần mê cung có quái; bài B-1 dùng sân trống. */
+let maze = false;
 /** Vào ván khi đã nhận lệnh Bắt đầu (như màn hình thật). */
 function enter() {
   for (const p of pages) {
     if (!p || p.ctx || p.s.room.phase !== 'started' || !p.s.room.startInfo) continue;
     const ctx = createPartyContext(p.s)!;
-    const level = parseAsciiLevel('t', 'forest', 10, ARENA);
+    const level = maze ? resolveLevel(content, 'gen:forest:mid1', 10, undefined, 3).level : parseAsciiLevel('t', 'forest', 10, ARENA);
     const seats = ctx.info.start.seats;
     const w = new World(level, content, { seed: ctx.info.start.seed, party: ctx.isHost ? ctx.sums.map((x) => seatFromSummary(x!)) : seats.map(seatFromBase) });
     if (ctx.host) ctx.host.attach(w);
@@ -277,4 +280,47 @@ describe('ba bé cùng tải lại (không ai còn ván)', () => {
         expect(stores[i]!.getItem('mca.lan.seat.v1') ?? p!.s.saved()).toBeNull();
       }
     });
+});
+
+// C-2: ảnh đầy đủ riêng cho MỘT máy (`need`) xen giữa hai ảnh phát sóng không được làm máy nào mất tin "hết trạng thái".
+const FAR = 1e9;
+const TIMED: [string, (w: World) => void, (w: World) => void, (w: World) => boolean][] = [
+  ['ẩn thân', (w) => (w.heroes[0]!.stealthUntil = FAR), (w) => (w.heroes[0]!.stealthUntil = 0), (w) => w.heroes[0]!.stealthUntil > 0],
+  ['bóng', (w) => (w.heroes[0]!.shadowUntil = FAR), (w) => (w.heroes[0]!.shadowUntil = 0), (w) => w.heroes[0]!.shadowUntil > 0],
+  ['buff Dược Sĩ', (w) => (w.heroes[0]!.alchBuff = [{ src: 'a', kind: 'damage', amt: 0.1, until: FAR }]), (w) => (w.heroes[0]!.alchBuff = []), (w) => w.heroes[0]!.alchBuff.some((b) => b.until > 0)],
+  ['độc trên quái', (w) => ((w.enemies[0]!.poisonStacks = 1), (w.enemies[0]!.poisonUntil = FAR)), (w) => ((w.enemies[0]!.poisonStacks = 0), (w.enemies[0]!.poisonUntil = 0)), (w) => w.enemies[0]!.poisonUntil > 0],
+  ['chậm trên quái', (w) => (w.enemies[0]!.slowUntil = FAR), (w) => (w.enemies[0]!.slowUntil = 0), (w) => w.enemies[0]!.slowUntil > 0],
+];
+
+describe('ảnh đầy đủ riêng không làm mất tin "hết trạng thái"', () => {
+  beforeEach(() => void (maze = true));
+  afterEach(() => void (maze = false));
+  const need = async () => {
+    pages[1]!.s.sendApp({ k: 'need' }, 0);
+    await vi.advanceTimersByTimeAsync(0);
+  };
+
+  for (const [ten, on, off, has] of TIMED) {
+    it(`${ten}: đã phát sóng rồi hết, một máy xin ảnh đúng lúc đó → cả hai máy khách đều thấy hết`, async () => {
+      await playing();
+      const host = pages[0]!.w!;
+      on(host);
+      await run(500);
+      expect([has(pages[1]!.w!), has(pages[2]!.w!)]).toEqual([true, true]);
+      off(host);
+      await need();
+      await run(500);
+      expect([has(pages[1]!.w!), has(pages[2]!.w!)]).toEqual([false, false]);
+    });
+
+    it(`${ten}: máy xin thấy trạng thái trước lần phát sóng, rồi hết ngay → máy đó vẫn nhận tin hết`, async () => {
+      await playing();
+      const host = pages[0]!.w!;
+      on(host);
+      await need();
+      off(host);
+      await run(500);
+      expect([has(pages[1]!.w!), has(pages[2]!.w!)]).toEqual([false, false]);
+    });
+  }
 });

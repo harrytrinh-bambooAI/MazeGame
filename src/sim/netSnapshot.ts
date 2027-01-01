@@ -372,9 +372,10 @@ export class NetEncoder {
       const prev = L.h.get(x.seat);
       const d = full ? cur : diffRec(prev, cur);
       if (d) h[x.seat] = d;
-      // K-251231-990: ảnh đầy đủ riêng cho một máy cho thấy số khác số đã phát → gỡ khỏi nền delta, để số đó đổi ngược lại thì ảnh kế vẫn gửi.
+      // K-251231-990: ảnh đầy đủ riêng cho một máy cho thấy số khác số đã phát → đánh dấu trong nền delta, để số đó đổi ngược lại thì ảnh kế vẫn gửi.
+      // Dấu là '?' chứ không xoá (K-260101-39 C-2): các dòng "hết trạng thái → gửi số 0" ở trên cần thấy trường đó ĐÃ từng ra ngoài.
       const ahead = full && !commit && prev ? diffRec(prev, cur) : null;
-      if (ahead) L.h.set(x.seat, { ...prev, ...Object.fromEntries(Object.keys(ahead).map((k) => [k, undefined])) } as Rec);
+      if (ahead) L.h.set(x.seat, { ...prev, ...Object.fromEntries(Object.keys(ahead).map((k) => [k, '?'])) } as Rec);
       if (commit) L.h.set(x.seat, cur);
     }
     if (Object.keys(h).length) out.h = h;
@@ -396,6 +397,9 @@ export class NetEncoder {
         const rec = d === cur && i >= this.baseEnemies ? { ...d, c: [en.spawnId, en.def.id, en.level, en.elite ? 1 : 0] as unknown as Rec[string] } : d;
         e[en.uid] = rec;
       }
+      // Như trên, cho các trường chỉ có khi đang dính trạng thái: máy xin ảnh thấy `ls`/`pz`/`su` trước lần phát sóng thì vẫn phải nhận tin hết.
+      const sent = full && !commit ? L.e.get(en.uid) : undefined;
+      if (sent) for (const k of ['ls', 'pz', 'su']) if (cur[k] && JSON.stringify(cur[k]) !== JSON.stringify(sent[k])) L.e.set(en.uid, { ...L.e.get(en.uid), [k]: '?' });
       if (commit) L.e.set(en.uid, cur);
     }
     if (Object.keys(e).length) out.e = e;
