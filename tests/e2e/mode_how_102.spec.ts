@@ -113,7 +113,7 @@ test('AC-2-4 · máy không có giọng và không có tệp giọng: không l�
   await open(page, 'n=5');
   await page.getByTestId('mode-card-story').click();
   await expect(page.getByTestId('preview')).toHaveAttribute('data-value', 'story');
-  await expect(page.getByTestId('mode-say')).toBeHidden();
+  await expect(page.getByTestId('mode-say')).toHaveText('🔇'); // PD-1010: không ẩn nữa
   await page.getByTestId('mode-how').click();
   await page.getByTestId('mode-zoom-ok').click();
   await expect(page.getByTestId('mode-card-story')).toBeVisible();

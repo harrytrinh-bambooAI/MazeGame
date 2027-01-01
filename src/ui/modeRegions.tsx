@@ -1,15 +1,14 @@
 // US-102 AC-102A-2-6 / K-260101-181: màn B chọn vùng theo mẫu CHON-CHE-DO-102 (lưới trái, hình to phải). Chưa nối vào sảnh (M3).
-// Câu của vùng không in trên màn: nằm sau 🔊. Người gọi giữ `value`, đưa danh sách vùng bé đã mở và hai nút dưới.
+// Câu của vùng không in trên màn: nằm sau 🔊; chạm hình to (hoặc 🔇) thì mở màn phóng to có chữ. Người gọi giữ `value`, đưa danh sách vùng bé đã mở và hai nút dưới.
 import { useEffect, useRef } from 'preact/hooks';
-import type { RegionDef } from '@/content';
-import { SayButton, sayLines } from './modeHow';
+import { getContent, type RegionDef } from '@/content';
+import { ModeZoom, regionLines, SayButton, sayLines, useZoom } from './modeHow';
 import { ModePic, type ModePickerProps } from './modePicker';
 
 /** Chữ ngắn dưới ô vùng (tên đầy đủ nằm ở `aria-label` và câu đọc). */
 const SHORT: Record<string, string> = { forest: 'Rừng', crystal_mine: 'Mỏ', mist_swamp: 'Đầm Lầy', gear_citadel: 'Thành Cổ', sun_moon_castle: 'Lâu Đài', village: 'Làng' };
 
-/** Tên vùng rồi câu vùng, mỗi câu một tệp giọng. Làng không có câu riêng: giữ câu cũ. */
-export const regionLines = (r: RegionDef) => [r.name, r.modeLine ?? r.blurb];
+export { regionLines };
 
 export function ModeRegions({
   regions,
@@ -19,6 +18,7 @@ export function ModeRegions({
   footStart,
   footEnd,
 }: Pick<ModePickerProps, 'footStart' | 'footEnd'> & { regions: readonly RegionDef[]; value: string; readAloud: boolean; onPick: (r: RegionDef) => void }) {
+  const { zoom, root, open, close } = useZoom<RegionDef>('[data-testid=region-zoom]');
   const stop = useRef(() => {});
   const say = (r: RegionDef) => {
     stop.current();
@@ -27,45 +27,54 @@ export function ModeRegions({
   useEffect(() => () => stop.current(), []);
   const shown = [...regions].sort((a, b) => (a.index || 99) - (b.index || 99)); // Làng (0) xuống cuối
   const picked = shown.find((r) => r.id === value) ?? shown[0];
+  // Màn phóng to của trò chọn vùng (🌀): ba hình cách chơi + hình và câu của vùng.
+  const free = getContent().modes.find((m) => m.region)!;
+  const zoomIn = (r: RegionDef) => {
+    stop.current();
+    open(r);
+  };
   return (
-    <div class="mp">
-      <div class="mp-reg">
-        <div class="mp-rg" role="radiogroup" aria-label="Chọn bản đồ cho cả đội">
-          {shown.map((r) => (
-            <button
-              key={r.id}
-              type="button"
-              data-nav
-              role="radio"
-              class={`mp-card${r === picked ? ' on' : ''}`}
-              data-testid={`region-${r.id}`}
-              aria-label={r.name}
-              aria-checked={r === picked}
-              onClick={() => {
-                onPick(r);
-                if (readAloud) say(r);
-                else stop.current();
-              }}
-            >
-              <ModePic art={r.id} dir="regions" icon="🗺" />
-              <span class="mp-lb">{SHORT[r.id] ?? r.name}</span>
-              {r === picked && <i class="mp-badge">✓</i>}
-            </button>
-          ))}
-        </div>
-        {picked && (
-          <div class="mp-big">
-            <span class="mp-step">
-              <ModePic art={picked.modeArt ?? picked.id} dir={picked.modeArt ? 'modes' : 'regions'} icon="🗺" />
-            </span>
-            <SayButton lines={regionLines(picked)} onSay={() => say(picked)} />
+    <div class={`mp-board${zoom ? ' zoomed' : ''}`} ref={root}>
+      <div class="mp">
+        <div class="mp-reg">
+          <div class="mp-rg" role="radiogroup" aria-label="Chọn bản đồ cho cả đội">
+            {shown.map((r) => (
+              <button
+                key={r.id}
+                type="button"
+                data-nav
+                role="radio"
+                class={`mp-card${r === picked ? ' on' : ''}`}
+                data-testid={`region-${r.id}`}
+                aria-label={r.name}
+                aria-checked={r === picked}
+                onClick={() => {
+                  onPick(r);
+                  if (readAloud) say(r);
+                  else stop.current();
+                }}
+              >
+                <ModePic art={r.id} dir="regions" icon="🗺" />
+                <span class="mp-lb">{SHORT[r.id] ?? r.name}</span>
+                {r === picked && <i class="mp-badge">✓</i>}
+              </button>
+            ))}
           </div>
-        )}
+          {picked && (
+            <div class="mp-big">
+              <button type="button" data-nav class="mp-step mp-view" data-testid="region-zoom" aria-label="Xem to" onClick={() => zoomIn(picked)}>
+                <ModePic art={picked.modeArt ?? picked.id} dir={picked.modeArt ? 'modes' : 'regions'} icon="🗺" />
+              </button>
+              <SayButton lines={regionLines(picked)} onSay={() => say(picked)} onMuted={() => zoomIn(picked)} />
+            </div>
+          )}
+        </div>
+        <div class="mp-foot">
+          <div class="mp-side">{footStart}</div>
+          <div class="mp-side end">{footEnd}</div>
+        </div>
       </div>
-      <div class="mp-foot">
-        <div class="mp-side">{footStart}</div>
-        <div class="mp-side end">{footEnd}</div>
-      </div>
+      {zoom && <ModeZoom mode={free} region={zoom} readAloud={readAloud} onClose={close} />}
     </div>
   );
 }

@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (bản 1.0.2): ở màn chọn trò / vùng, máy không đọc được (thiếu giọng, mất mạng, tắt tiếng) thì 🔊 thành 🔇, bấm vào mở màn phóng to có chữ để người lớn đọc giúp; màn phóng to xếp lại cho cân; nút không còn nhúc nhích lúc phông chữ đang tải (K-260101-190).
 - Nội bộ (bản 1.0.2): màn chọn trò và chọn vùng đứng yên khi đổi mục; câu ghi chú không in trên màn nữa mà bấm 🔊 để nghe; thêm bảng chọn vùng (hình to + 🔊). Chưa nối vào sảnh, bé chưa thấy gì khác (K-260101-181).
 - Nội bộ (bản 1.0.2): dựng phần «chơi thế nào» cho từng trò: ba hình theo thứ tự, nút 🔊 đọc một câu, chạm hình để xem to (trò Tự do thêm hình riêng của vùng); chưa nối vào sảnh (K-260101-84 M2).
 - Nội bộ (bản 1.0.2): dựng bảng chọn trò bằng thẻ hình (dấu ✓, icon to khi thiếu ảnh, lật trang từ trò thứ sáu, chạm / phím / tay cầm); chưa nối vào sảnh, bé chưa thấy gì khác (K-260101-84 M1).

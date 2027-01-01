@@ -21,7 +21,7 @@ const open = async (page: Page, query: string, icon = '🔊') => {
 const boxes = (page: Page) =>
   page.evaluate(() =>
     [...document.querySelectorAll('.mp-card, .mp-steps, .mp-step, .mp-say, .mp-zoom h3, .mp-big, .lb-top button, [data-testid=create-ok], [data-testid=region-ok], [data-testid=region-back], [data-testid=mode-zoom-ok]')]
-      .filter((e) => e.getClientRects().length > 0)
+      .filter((e) => e.getClientRects().length > 0 && !e.closest('.mp-region')) // hình vùng chỉ có ở 🌀, đứng ở khối dưới
       .map((e, i, all) => {
         const r = e.getBoundingClientRect();
         const key = (x: Element) => (x as HTMLElement).dataset['testid']?.replace(/^(mode-card|region)-(?!ok|back).*/, '$1') ?? x.className.split(' ')[0]!;
@@ -77,7 +77,7 @@ for (const [w, h, sa] of SIZES) {
         await open(page, `${q}&sa=${sa}`);
         await check(q);
         expect.soft(await badText(page), `chữ ở ${q}`).toEqual([]);
-        expect.soft(await sentences(page), `câu dài in ở ${q}`).toEqual([]);
+        if (name !== 'phong-to') expect.soft(await sentences(page), `câu dài in ở ${q}`).toEqual([]); // PD-1010: màn phóng to là chỗ in chữ
         expect.soft(await noScroll(page), `cuộn ở ${q}`).toBe(true);
         if (SHOTS) {
           await page.waitForFunction(() => [...document.images].every((i) => i.complete));
@@ -102,7 +102,7 @@ for (const [w, h, sa] of SIZES) {
   }
 }
 
-test('🔊: aria-label đủ câu; chọn mục khác thì câu cũ dừng; tắt đọc vẫn còn nút, chạm thì đọc; máy thiếu giọng thì 🔇 + chỉ cách cài', async ({ page }) => {
+test('🔊: aria-label đủ câu; chọn mục khác thì câu cũ dừng; tắt đọc vẫn còn nút, chạm thì đọc; máy thiếu giọng thì 🔇, chạm mở màn phóng to', async ({ page }) => {
   await page.setViewportSize({ width: 667, height: 375 });
   const said = () => page.evaluate(() => (window as unknown as { __said: string[] }).__said);
   const say = page.getByTestId('mode-say');
@@ -113,7 +113,7 @@ test('🔊: aria-label đủ câu; chọn mục khác thì câu cũ dừng; tắ
   await say.click();
   expect((await said())[0]).toBe('Mỏ Pha Lê');
   await open(page, 'view=zoom&v=free&region=mist_swamp');
-  await expect(say).toHaveAttribute('aria-label', /Chọn một vùng rồi cùng khám phá mê cung\. Bật đèn xua sương/);
+  await expect(say).toHaveAttribute('aria-label', /Chọn một vùng rồi cùng khám phá mê cung\. Đầm Lầy Sương Bật đèn xua sương/);
   await open(page, 'v=story&mute=1');
   await expect(say).toHaveAttribute('aria-label', /Cùng đi tiếp chuyện của Làng Đom Đóm\./);
   await say.click();
@@ -121,9 +121,7 @@ test('🔊: aria-label đủ câu; chọn mục khác thì câu cũ dừng; tắ
   await page.route('**/audio/voice/**', (r) => r.abort());
   await page.addInitScript(() => Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => [], speak() {}, cancel() {} } }));
   await open(page, 'v=story', '🔇');
-  await expect(say).toHaveAttribute('aria-label', /Chưa có giọng Tiếng Việt.*Cùng đi tiếp chuyện/);
-  const before = await boxes(page);
-  await say.click({ force: true }); // aria-disabled như SpeakButton; bé vẫn chạm được
-  await expect(page.getByTestId('speech-note')).toBeVisible();
-  expect(drift(before, await boxes(page))).toBe(0);
+  await expect(say).toHaveAttribute('aria-label', /^Xem chữ: Cùng đi tiếp chuyện/);
+  await say.click();
+  await expect(page.getByTestId('mode-zoom-text')).toContainText('Cùng đi tiếp chuyện của Làng Đom Đóm.');
 });

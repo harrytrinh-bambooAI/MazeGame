@@ -6,7 +6,6 @@ import type { ModeDef, RegionDef } from '@/content';
 import { appModes } from '@/party/modes';
 import { useKeyboardNav } from './hooks';
 import { ModePic, ModePicker, pickedMode, seatText, type ModePickerProps } from './modePicker';
-import { SpeechNote } from './readAloud';
 
 /** Đọc lần lượt từng câu (mỗi câu có tệp giọng riêng). Chỗ khác đọc chen vào hoặc gọi hàm trả về thì thôi, không chồng tiếng. */
 export function sayLines(lines: string[], sp: Speech = speech): () => void {
@@ -34,39 +33,54 @@ export function sayLines(lines: string[], sp: Speech = speech): () => void {
   };
 }
 
-/** Trạng thái giọng, đọc lại khi bắt đầu nghe: giọng có thể nạp xong trước khi kịp nghe (máy chậm). */
-function useVoice() {
-  const [status, setStatus] = useState(speech.status);
+/** Đọc được trọn các câu này không; vẽ lại khi giọng / mạng đổi. Nghe xong phải đọc lại ngay: giọng có thể nạp xong trước khi kịp nghe. */
+function useAudible(lines: string[]) {
+  const audible = () => lines.every((l) => speech.canSay(l));
+  const [, redraw] = useState(audible);
   useEffect(() => {
-    setStatus(speech.status);
-    return speech.onChange(() => setStatus(speech.status));
-  }, []);
-  return status;
+    redraw(audible());
+    return speech.onChange(() => redraw(audible()));
+  }, [lines.join('|')]);
+  return audible();
 }
 
-/** Nơi duy nhất còn giữ câu dài (chữ không in trên màn): `aria-label` đủ câu. Xử lý như `SpeakButton`: tắt "Đọc to" vẫn chạm nghe được;
- *  thiếu giọng Việt thì 🔇 + chỉ cách cài; máy không đọc được thì ẩn, nhưng giữ chỗ để bố cục không xê dịch. */
-export function SayButton({ lines, onSay }: { lines: string[]; onSay: () => void }) {
-  const status = useVoice();
-  const [note, setNote] = useState(false);
-  const ready = status === 'ready';
-  const gone = status === 'unsupported';
+/** Câu dài không in trên màn chọn: nghe qua 🔊, `aria-label` giữ đủ câu. Tắt "Đọc to" vẫn chạm nghe được.
+ *  Không đọc được (thiếu giọng, thiếu mạng, tắt tiếng) thì 🔇 cùng chỗ, chạm mở màn phóng to có chữ (PD-1010); đang ở màn đó thì không còn gì để mở. */
+export function SayButton({ lines, onSay, onMuted }: { lines: string[]; onSay: () => void; onMuted?: () => void }) {
+  const ready = useAudible(lines);
   return (
-    <span class="mp-say-wrap" style={gone ? { visibility: 'hidden' } : undefined}>
-      <button
-        type="button"
-        data-nav={gone ? undefined : true}
-        class={`mp-say${ready ? '' : ' off'}`}
-        data-testid="mode-say"
-        aria-label={`${ready ? 'Nghe:' : 'Chưa có giọng Tiếng Việt.'} ${lines.join(' ')}`}
-        aria-disabled={!ready}
-        onClick={() => (ready ? onSay() : setNote((v) => !v))}
-      >
-        {ready ? '🔊' : '🔇'}
-      </button>
-      {note && !ready && <SpeechNote />}
-    </span>
+    <button
+      type="button"
+      data-nav
+      class={`mp-say${ready ? '' : ' off'}`}
+      data-testid="mode-say"
+      aria-label={`${ready ? 'Nghe' : 'Xem chữ'}: ${lines.join(' ')}`}
+      aria-disabled={!ready && !onMuted}
+      onClick={() => (ready ? onSay() : onMuted?.())}
+    >
+      {ready ? '🔊' : '🔇'}
+    </button>
   );
+}
+
+/** Câu của vùng: tên rồi câu, mỗi câu một tệp giọng. Làng không có câu riêng: giữ câu cũ. */
+export const regionLines = (r: RegionDef) => [r.name, r.modeLine ?? r.blurb];
+
+/** Mở / đóng màn phóng to. Đóng thì đưa focus về chỗ đã mở (lúc màn mở, phần dưới bị ẩn nên trình duyệt đã bỏ focus). */
+export function useZoom<T>(back: string) {
+  const [zoom, setZoom] = useState<T | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const closed = useRef(false);
+  useEffect(() => {
+    if (zoom || !closed.current) return;
+    closed.current = false;
+    root.current?.querySelector<HTMLElement>(back)?.focus();
+  }, [zoom]);
+  const close = () => {
+    closed.current = true;
+    setZoom(null);
+  };
+  return { zoom, root, open: setZoom, close };
 }
 
 const steps = (mode: ModeDef) =>
@@ -86,7 +100,7 @@ const steps = (mode: ModeDef) =>
 export function ModeHow({ mode, onSay, onZoom }: { mode: ModeDef; onSay: () => void; onZoom: () => void }) {
   return (
     <>
-      <SayButton lines={[mode.line]} onSay={onSay} />
+      <SayButton lines={[mode.line]} onSay={onSay} onMuted={onZoom} />
       <button type="button" data-nav class="mp-steps" data-testid="mode-how" aria-label="Xem to cách chơi" onClick={onZoom}>
         {steps(mode)}
       </button>
@@ -94,10 +108,12 @@ export function ModeHow({ mode, onSay, onZoom }: { mode: ModeDef; onSay: () => v
   );
 }
 
-/** Màn C: khách chạm thẻ 👑 hoặc chạm ba hình. Trò chọn vùng thì thêm hình «điểm riêng» + câu của vùng (Làng không có). */
+/** Màn C: khách chạm thẻ 👑, hoặc chạm hình / 🔇 ở màn chọn. Nơi duy nhất in câu thành chữ (PD-1010).
+ *  Trò chọn vùng thì thêm câu của vùng, và hình «điểm riêng» (Làng không có hình). */
 export function ModeZoom({ mode, region, readAloud, onClose }: { mode: ModeDef; region?: RegionDef | null; readAloud: boolean; onClose: () => void }) {
-  const extra = mode.region && region?.modeArt && region.modeLine ? { art: region.modeArt, line: region.modeLine, name: region.name } : null;
-  const lines = extra ? [mode.line, extra.line] : [mode.line];
+  const place = mode.region && region ? regionLines(region) : [];
+  const art = mode.region ? region?.modeArt : undefined;
+  const lines = [mode.line, ...place];
   const stop = useRef(() => {});
   const say = () => {
     stop.current();
@@ -107,22 +123,34 @@ export function ModeZoom({ mode, region, readAloud, onClose }: { mode: ModeDef; 
   useEffect(() => {
     if (readAloud) say();
     return () => stop.current();
-  }, [mode.id, extra?.art, readAloud]);
+  }, [mode.id, lines.join('|'), readAloud]);
   const ref = useKeyboardNav(onClose);
   return (
     <div class="mp-zoom" ref={ref} data-testid="mode-zoom">
       <h3>
         <span aria-hidden="true">{mode.icon}</span> {mode.name} <em>👤 {seatText(mode)}</em>
       </h3>
-      <div class="mp-zoom-row">
-        {steps(mode)}
-        {/* Chỗ hình vùng luôn được chừa: đổi trò / vùng thì ba hình kia không xê dịch. */}
-        <figure class={`mp-region${extra ? '' : ' none'}`} data-testid={extra ? 'mode-zoom-region' : undefined} aria-hidden={!extra}>
-          <span class="mp-step">{extra ? <ModePic art={extra.art} icon="🗺" /> : <span class="mp-pic" />}</span>
-        </figure>
-      </div>
+      <div class="mp-zoom-row">{steps(mode)}</div>
+      {/* Khối dưới cao cố định và ba hình tự căn giữa: đổi trò / vùng thì ba hình không xê dịch. */}
       <div class="mp-zoom-foot">
         <SayButton lines={lines} onSay={say} />
+        <div class="mp-zoom-cap">
+          {art && (
+            <figure class="mp-region" data-testid="mode-zoom-region">
+              <span class="mp-step">
+                <ModePic art={art} icon="🗺" />
+              </span>
+            </figure>
+          )}
+          <p class="mp-text" data-testid="mode-zoom-text">
+            <span>{mode.line}</span>
+            {place.length > 0 && (
+              <span>
+                <b>{place[0]}:</b> {place[1]}
+              </span>
+            )}
+          </p>
+        </div>
         <button type="button" data-nav data-autofocus class="lb-btn big primary" data-testid="mode-zoom-ok" aria-label="Xong" onClick={onClose}>
           ✔
         </button>
@@ -133,22 +161,13 @@ export function ModeZoom({ mode, region, readAloud, onClose }: { mode: ModeDef; 
 
 /** Màn A: hàng thẻ + ba hình + phóng to. Người gọi giữ `value` và đưa `readAloud` từ Cài đặt. */
 export function ModeBoard({ readAloud, region, onPick, ...picker }: ModePickerProps & { readAloud: boolean; region?: RegionDef | null }) {
-  const [zoom, setZoom] = useState<ModeDef | null>(null);
+  const { zoom, root, open, close } = useZoom<ModeDef>('.mp-steps');
   const stop = useRef(() => {});
   const say = (m: ModeDef) => {
     stop.current();
     stop.current = sayLines([m.line]);
   };
   useEffect(() => () => stop.current(), []);
-  // Đóng màn phóng to: đưa focus về ba hình (lúc màn mở, phần dưới bị ẩn nên trình duyệt đã bỏ focus).
-  const root = useRef<HTMLDivElement>(null);
-  const closed = useRef(false);
-  useEffect(() => {
-    if (!zoom && closed.current) {
-      closed.current = false;
-      root.current?.querySelector<HTMLElement>('.mp-steps')?.focus();
-    }
-  }, [zoom]);
   const shown = appModes(picker.modes, picker.on);
   const picked = pickedMode(shown, picker.value);
   return (
@@ -168,21 +187,13 @@ export function ModeBoard({ readAloud, region, onPick, ...picker }: ModePickerPr
             onSay={() => say(picked)}
             onZoom={() => {
               stop.current();
-              setZoom(picked);
+              open(picked);
             }}
           />
         )}
       </ModePicker>
       {zoom && (
-        <ModeZoom
-          mode={zoom}
-          region={region}
-          readAloud={readAloud}
-          onClose={() => {
-            closed.current = true;
-            setZoom(null);
-          }}
-        />
+        <ModeZoom mode={zoom} region={region} readAloud={readAloud} onClose={close} />
       )}
     </div>
   );

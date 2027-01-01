@@ -1,4 +1,4 @@
-// Trang xem thử cho bài e2e của K-260101-84 (M1, M2). ?n=số thẻ (thêm trò giả) · ?locked · ?v=mã trò · ?mute (tắt đọc)
+// Trang xem thử cho bài e2e của K-260101-84 (M1, M2). ?n=số thẻ (thêm trò giả) · ?locked · ?v=mã trò · ?mute (tắt đọc) · ?off (tắt tiếng trong game)
 // ?region=mã vùng · ?view=zoom (màn C của khách) · ?view=regions (màn B chọn vùng) · ?sa=t,r,b,l. Câu được gọi đọc ghi vào window.__said.
 // Hàng trên và hàng nút dưới là đồ giả đúng cỡ mẫu CHON-CHE-DO-102; phần thật nối ở M3.
 import '@/fonts';
@@ -23,6 +23,7 @@ const n = Number(q.get('n') ?? 5);
 const modes = [...real, fake(1), fake(2)].slice(0, n);
 const region = getContent().regions.find((r) => r.id === q.get('region')) ?? null;
 const readAloud = !q.has('mute');
+if (q.has('off')) speech.volume = 0;
 
 const said: string[] = [];
 (window as unknown as { __said: string[] }).__said = said;

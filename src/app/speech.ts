@@ -73,6 +73,9 @@ export class VoiceFiles {
     return this.p;
   }
   onLoad: (() => void) | null = null;
+  has(text: string): boolean {
+    return this.map.has(normalizeVoiceText(text));
+  }
   audioFor(text: string): AudioLike | null {
     const f = this.map.get(normalizeVoiceText(text));
     return f ? this.makeAudio(this.urlOf(f)) : null;
@@ -156,6 +159,12 @@ export class Speech {
   /** Mất mạng mà bộ giọng chưa đủ → giọng tạm tắt (icon 🔇); tự hết khi có mạng hoặc đủ bộ. */
   get suspended(): boolean {
     return !!this.net && !this.net.online() && !this.net.packComplete();
+  }
+  /** Bé có nghe được câu này không: chưa tắt tiếng, và có tệp giọng cho đúng câu hoặc có giọng máy dùng được lúc này. */
+  canSay(text: string): boolean {
+    if (this.volume <= 0 || this.suspended) return false;
+    if (this.files?.has(text)) return true;
+    return !!this.synth && !!this.voice && !(this.net && !this.net.online() && this.voice.localService === false);
   }
   /** Báo đổi mạng/bộ giọng để UI vẽ lại icon 🔇. */
   notifyNet() {
