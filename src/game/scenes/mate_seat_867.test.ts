@@ -50,6 +50,7 @@ function maze(profiles: any[], opts: { fail?: number; members?: any[] } = {}) {
   const files = new Set<string>();
   const done: (() => void)[] = [];
   const timers: (() => void)[] = [];
+  const waits: number[] = [];
   let loading = false;
   let fail = opts.fail ?? 0;
   const count = { starts: 0 };
@@ -60,7 +61,7 @@ function maze(profiles: any[], opts: { fail?: number; members?: any[] } = {}) {
     cache: { json: { get: (k: string) => (k === 'asset-manifest' ? manifest : undefined) } },
     textures: { exists: (k: string) => tex.has(k), remove: (k: string) => tex.delete(k) },
     anims: { exists: () => true, create() {}, remove() {} },
-    time: { delayedCall: (_ms: number, f: () => void) => timers.push(f) },
+    time: { delayedCall: (ms: number, f: () => void) => (waits.push(ms), timers.push(f)) },
     load: { atlas: (k: string) => files.add(k), once: (_: string, f: () => void) => done.push(f), isLoading: () => loading, start: () => { count.starts++; loading = true; } },
     party: { info, session: { room: { members: opts.members ?? [] } } },
     askedArt: new Set(), artFails: new Map(), otherPetViews: new Map(), localPet: null,
@@ -79,7 +80,7 @@ function maze(profiles: any[], opts: { fail?: number; members?: any[] } = {}) {
     done.splice(0).forEach((f) => f());
     timers.splice(0).forEach((f) => f());
   };
-  return { m, info, tex, round, count };
+  return { m, info, tex, round, count, waits, heal: () => void (fail = 0) };
 }
 const me = { cls: 'guardian', g: 'm' };
 
@@ -90,11 +91,22 @@ describe('hình của bạn tải hỏng', () => {
     expect(r.m.heroViews[1].cls).toBe('assassin_f');
     expect(r.count.starts).toBe(2);
   });
-  it('hỏng mãi: hỏi 1 + 2 lần rồi dừng', () => {
+  it('hỏng mãi: hỏi 1 + 2 lần cách 3 giây, sau đó 30 giây một lần; có mạng lại thì đúng nghề ngay trong ván', () => {
     const r = maze([me, { cls: 'assassin', g: 'f' }], { fail: 99 });
-    for (let i = 0; i < 20; i++) r.round();
-    expect(r.count.starts).toBe(3);
+    for (let i = 0; i < 6; i++) r.round();
     expect(r.m.heroViews[1].cls).toBe('guardian_m');
+    expect([...new Set(r.waits)]).toEqual([3000, 30000]);
+    r.heal();
+    for (let i = 0; i < 3; i++) r.round();
+    expect(r.m.heroViews[1].cls).toBe('assassin_f');
+  });
+  it('bạn nghề thêm sau: nạp kèm Hộ Vệ cùng giới với bạn để có hình lùi đúng', () => {
+    const r = maze([me, { cls: 'assassin', g: 'f' }]);
+    r.round();
+    expect(r.tex.has('guardian_f-0')).toBe(true);
+    const old = maze([me, { cls: 'mage', g: 'f' }]);
+    old.round();
+    expect(old.tex.has('guardian_f-0')).toBe(false); // nghề gốc: không nạp thừa
   });
 });
 
