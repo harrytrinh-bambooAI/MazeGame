@@ -20,7 +20,7 @@ function fakeScene(manifest: AssetManifest = real) {
   };
   return { scene: scene as never, tex };
 }
-const hidden = (tex: Set<string>) => [...tex].filter((k) => /^(assassin|alchemist)_/.test(k)).sort();
+const hidden = (tex: Set<string>) => [...tex].filter((k) => /^((assassin|alchemist|beastmaster)_|beasts)/.test(k)).sort();
 const pages = (group: string) => real.atlases.filter((a) => (a.group ?? a.key) === group).map((a) => a.key).sort();
 
 describe('K-831 · hình nghề ẩn chỉ nạp khi cần', () => {
@@ -29,6 +29,7 @@ describe('K-831 · hình nghề ẩn chỉ nạp khi cần', () => {
     queueBundle(scene, 'core');
     expect(hidden(tex)).toEqual([]);
     expect(tex.has('icons_portraits')).toBe(true);
+    expect(pages('beasts').length).toBeGreaterThan(0); // S99-04: có trong manifest mà bé nghề khác không phải tải
   });
 
   it('bé Hộ Vệ / Xạ Thủ / Pháp Sư vào màn: không nạp hình nghề ẩn', () => {

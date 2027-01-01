@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chuẩn bị nghề Người Gọi Thú (đang khoá): hình sói, sói con, sóc giáp, chim sáng, gấu, thú cây, hổ và cây lớn; bé chơi nghề khác không phải tải thêm (K-251231-927, Dom).
 - Sửa hình chiêu bị cắt mép: cột lửa Núi Lửa, Bão Lửa, Thiên Lôi, Mưa Sét của Pháp Sư và 7 chiêu khác giờ hiện trọn hình; tầm đánh và sức mạnh giữ nguyên (K-251231-901, Dom).
 - Bản đồ to ở màn đua và chạy nhanh: đồng hồ đua không còn đè lên bản đồ (AC 2-1, 5-11).
 - Sửa: hết vệt sọc nhỏ cạnh hình ổ khoá (nút Bố mẹ) và các hình không vuông khác; sổ hướng dẫn bỏ La bàn, Bùa (K-893).

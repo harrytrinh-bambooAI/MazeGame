@@ -107,6 +107,30 @@
       }
     },
     {
+      "key": "beasts-0",
+      "group": "beasts",
+      "png": {
+        "1": "atlases/beasts-0.png",
+        "2": "atlases/beasts-0@2x.png"
+      },
+      "json": {
+        "1": "atlases/beasts-0.json",
+        "2": "atlases/beasts-0@2x.json"
+      }
+    },
+    {
+      "key": "beasts-1",
+      "group": "beasts",
+      "png": {
+        "1": "atlases/beasts-1.png",
+        "2": "atlases/beasts-1@2x.png"
+      },
+      "json": {
+        "1": "atlases/beasts-1.json",
+        "2": "atlases/beasts-1@2x.json"
+      }
+    },
+    {
       "key": "boss_crystal_crab-0",
       "group": "boss_crystal_crab",
       "png": {
@@ -3982,6 +4006,534 @@
       "loop": false,
       "events": {
         "4": "hit"
+      }
+    },
+    {
+      "key": "beasts.bear_act.down",
+      "atlas": "beasts-0",
+      "frames": [
+        "bear_act_down/00",
+        "bear_act_down/01",
+        "bear_act_down/02",
+        "bear_act_down/03",
+        "bear_act_down/04",
+        "bear_act_down/05"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "beasts.bear_idle.down",
+      "atlas": "beasts-0",
+      "frames": [
+        "bear_idle_down/00",
+        "bear_idle_down/01",
+        "bear_idle_down/02",
+        "bear_idle_down/03",
+        "bear_idle_down/04",
+        "bear_idle_down/05"
+      ],
+      "fps": 7,
+      "loop": true
+    },
+    {
+      "key": "beasts.bear_spawn.down",
+      "atlas": "beasts-0",
+      "frames": [
+        "bear_spawn_down/00",
+        "bear_spawn_down/01",
+        "bear_spawn_down/02",
+        "bear_spawn_down/03",
+        "bear_spawn_down/04"
+      ],
+      "fps": 16,
+      "loop": false
+    },
+    {
+      "key": "beasts.bird_act.side",
+      "atlas": "beasts-0",
+      "frames": [
+        "bird_act_side/00",
+        "bird_act_side/01",
+        "bird_act_side/02",
+        "bird_act_side/03"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "beasts.bird_idle.side",
+      "atlas": "beasts-0",
+      "frames": [
+        "bird_idle_side/00",
+        "bird_idle_side/01",
+        "bird_idle_side/02",
+        "bird_idle_side/03",
+        "bird_idle_side/04",
+        "bird_idle_side/05"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "beasts.bird_spawn.side",
+      "atlas": "beasts-0",
+      "frames": [
+        "bird_spawn_side/00",
+        "bird_spawn_side/01",
+        "bird_spawn_side/02",
+        "bird_spawn_side/03"
+      ],
+      "fps": 16,
+      "loop": false
+    },
+    {
+      "key": "beasts.cub_bite.down",
+      "atlas": "beasts-0",
+      "frames": [
+        "cub_bite_down/00",
+        "cub_bite_down/01",
+        "cub_bite_down/02",
+        "cub_bite_down/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "beasts.cub_bite.side",
+      "atlas": "beasts-0",
+      "frames": [
+        "cub_bite_side/00",
+        "cub_bite_side/01",
+        "cub_bite_side/02",
+        "cub_bite_side/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "beasts.cub_bite.up",
+      "atlas": "beasts-0",
+      "frames": [
+        "cub_bite_up/00",
+        "cub_bite_up/01",
+        "cub_bite_up/02",
+        "cub_bite_up/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "beasts.cub_run.down",
+      "atlas": "beasts-0",
+      "frames": [
+        "cub_run_down/00",
+        "cub_run_down/01",
+        "cub_run_down/02",
+        "cub_run_down/03",
+        "cub_run_down/04",
+        "cub_run_down/05"
+      ],
+      "fps": 14,
+      "loop": true,
+      "events": {
+        "0": "step"
+      }
+    },
+    {
+      "key": "beasts.cub_run.side",
+      "atlas": "beasts-0",
+      "frames": [
+        "cub_run_side/00",
+        "cub_run_side/01",
+        "cub_run_side/02",
+        "cub_run_side/03",
+        "cub_run_side/04",
+        "cub_run_side/05"
+      ],
+      "fps": 14,
+      "loop": true,
+      "events": {
+        "0": "step"
+      }
+    },
+    {
+      "key": "beasts.cub_run.up",
+      "atlas": "beasts-0",
+      "frames": [
+        "cub_run_up/00",
+        "cub_run_up/01",
+        "cub_run_up/02",
+        "cub_run_up/03",
+        "cub_run_up/04",
+        "cub_run_up/05"
+      ],
+      "fps": 14,
+      "loop": true,
+      "events": {
+        "0": "step"
+      }
+    },
+    {
+      "key": "beasts.lifetree_act.down",
+      "atlas": "beasts-0",
+      "frames": [
+        "lifetree_act_down/00",
+        "lifetree_act_down/01",
+        "lifetree_act_down/02",
+        "lifetree_act_down/03"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "beasts.lifetree_idle.down",
+      "atlas": "beasts-0",
+      "frames": [
+        "lifetree_idle_down/00",
+        "lifetree_idle_down/01",
+        "lifetree_idle_down/02",
+        "lifetree_idle_down/03",
+        "lifetree_idle_down/04",
+        "lifetree_idle_down/05"
+      ],
+      "fps": 7,
+      "loop": true
+    },
+    {
+      "key": "beasts.lifetree_spawn.down",
+      "atlas": "beasts-0",
+      "frames": [
+        "lifetree_spawn_down/00",
+        "lifetree_spawn_down/01",
+        "lifetree_spawn_down/02",
+        "lifetree_spawn_down/03",
+        "lifetree_spawn_down/04"
+      ],
+      "fps": 16,
+      "loop": false
+    },
+    {
+      "key": "beasts.squirrel_bite.down",
+      "atlas": "beasts-0",
+      "frames": [
+        "squirrel_bite_down/00",
+        "squirrel_bite_down/01",
+        "squirrel_bite_down/02",
+        "squirrel_bite_down/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "beasts.squirrel_bite.side",
+      "atlas": "beasts-0",
+      "frames": [
+        "squirrel_bite_side/00",
+        "squirrel_bite_side/01",
+        "squirrel_bite_side/02",
+        "squirrel_bite_side/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "beasts.squirrel_bite.up",
+      "atlas": "beasts-0",
+      "frames": [
+        "squirrel_bite_up/00",
+        "squirrel_bite_up/01",
+        "squirrel_bite_up/02",
+        "squirrel_bite_up/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "beasts.squirrel_run.down",
+      "atlas": "beasts-0",
+      "frames": [
+        "squirrel_run_down/00",
+        "squirrel_run_down/01",
+        "squirrel_run_down/02",
+        "squirrel_run_down/03",
+        "squirrel_run_down/04",
+        "squirrel_run_down/05"
+      ],
+      "fps": 14,
+      "loop": true,
+      "events": {
+        "0": "step"
+      }
+    },
+    {
+      "key": "beasts.squirrel_run.side",
+      "atlas": "beasts-0",
+      "frames": [
+        "squirrel_run_side/00",
+        "squirrel_run_side/01",
+        "squirrel_run_side/02",
+        "squirrel_run_side/03",
+        "squirrel_run_side/04",
+        "squirrel_run_side/05"
+      ],
+      "fps": 14,
+      "loop": true,
+      "events": {
+        "0": "step"
+      }
+    },
+    {
+      "key": "beasts.squirrel_run.up",
+      "atlas": "beasts-0",
+      "frames": [
+        "squirrel_run_up/00",
+        "squirrel_run_up/01",
+        "squirrel_run_up/02",
+        "squirrel_run_up/03",
+        "squirrel_run_up/04",
+        "squirrel_run_up/05"
+      ],
+      "fps": 14,
+      "loop": true,
+      "events": {
+        "0": "step"
+      }
+    },
+    {
+      "key": "beasts.tiger_act.side",
+      "atlas": "beasts-0",
+      "frames": [
+        "tiger_act_side/00",
+        "tiger_act_side/01",
+        "tiger_act_side/02",
+        "tiger_act_side/03",
+        "tiger_act_side/04",
+        "tiger_act_side/05"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "2": "hit"
+      }
+    },
+    {
+      "key": "beasts.tiger_idle.side",
+      "atlas": "beasts-0",
+      "frames": [
+        "tiger_idle_side/00",
+        "tiger_idle_side/01",
+        "tiger_idle_side/02",
+        "tiger_idle_side/03",
+        "tiger_idle_side/04",
+        "tiger_idle_side/05"
+      ],
+      "fps": 7,
+      "loop": true
+    },
+    {
+      "key": "beasts.tiger_spawn.side",
+      "atlas": "beasts-0",
+      "frames": [
+        "tiger_spawn_side/00",
+        "tiger_spawn_side/01",
+        "tiger_spawn_side/02",
+        "tiger_spawn_side/03",
+        "tiger_spawn_side/04"
+      ],
+      "fps": 16,
+      "loop": false
+    },
+    {
+      "key": "beasts.treant_act.down",
+      "atlas": "beasts-0",
+      "frames": [
+        "treant_act_down/00",
+        "treant_act_down/01",
+        "treant_act_down/02",
+        "treant_act_down/03"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "2": "hit"
+      }
+    },
+    {
+      "key": "beasts.treant_idle.down",
+      "atlas": "beasts-1",
+      "frames": [
+        "treant_idle_down/00",
+        "treant_idle_down/01",
+        "treant_idle_down/02",
+        "treant_idle_down/03",
+        "treant_idle_down/04",
+        "treant_idle_down/05"
+      ],
+      "fps": 7,
+      "loop": true
+    },
+    {
+      "key": "beasts.treant_spawn.down",
+      "atlas": "beasts-1",
+      "frames": [
+        "treant_spawn_down/00",
+        "treant_spawn_down/01",
+        "treant_spawn_down/02",
+        "treant_spawn_down/03",
+        "treant_spawn_down/04"
+      ],
+      "fps": 16,
+      "loop": false
+    },
+    {
+      "key": "beasts.vanish_large.down",
+      "atlas": "beasts-1",
+      "frames": [
+        "vanish_large_down/00",
+        "vanish_large_down/01",
+        "vanish_large_down/02",
+        "vanish_large_down/03"
+      ],
+      "fps": 14,
+      "loop": false
+    },
+    {
+      "key": "beasts.vanish_small.down",
+      "atlas": "beasts-1",
+      "frames": [
+        "vanish_small_down/00",
+        "vanish_small_down/01",
+        "vanish_small_down/02",
+        "vanish_small_down/03"
+      ],
+      "fps": 14,
+      "loop": false
+    },
+    {
+      "key": "beasts.vanish_tree.down",
+      "atlas": "beasts-1",
+      "frames": [
+        "vanish_tree_down/00",
+        "vanish_tree_down/01",
+        "vanish_tree_down/02",
+        "vanish_tree_down/03"
+      ],
+      "fps": 14,
+      "loop": false
+    },
+    {
+      "key": "beasts.wolf_bite.down",
+      "atlas": "beasts-1",
+      "frames": [
+        "wolf_bite_down/00",
+        "wolf_bite_down/01",
+        "wolf_bite_down/02",
+        "wolf_bite_down/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "beasts.wolf_bite.side",
+      "atlas": "beasts-1",
+      "frames": [
+        "wolf_bite_side/00",
+        "wolf_bite_side/01",
+        "wolf_bite_side/02",
+        "wolf_bite_side/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "beasts.wolf_bite.up",
+      "atlas": "beasts-1",
+      "frames": [
+        "wolf_bite_up/00",
+        "wolf_bite_up/01",
+        "wolf_bite_up/02",
+        "wolf_bite_up/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "beasts.wolf_run.down",
+      "atlas": "beasts-1",
+      "frames": [
+        "wolf_run_down/00",
+        "wolf_run_down/01",
+        "wolf_run_down/02",
+        "wolf_run_down/03",
+        "wolf_run_down/04",
+        "wolf_run_down/05"
+      ],
+      "fps": 14,
+      "loop": true,
+      "events": {
+        "0": "step"
+      }
+    },
+    {
+      "key": "beasts.wolf_run.side",
+      "atlas": "beasts-1",
+      "frames": [
+        "wolf_run_side/00",
+        "wolf_run_side/01",
+        "wolf_run_side/02",
+        "wolf_run_side/03",
+        "wolf_run_side/04",
+        "wolf_run_side/05"
+      ],
+      "fps": 14,
+      "loop": true,
+      "events": {
+        "0": "step"
+      }
+    },
+    {
+      "key": "beasts.wolf_run.up",
+      "atlas": "beasts-1",
+      "frames": [
+        "wolf_run_up/00",
+        "wolf_run_up/01",
+        "wolf_run_up/02",
+        "wolf_run_up/03",
+        "wolf_run_up/04",
+        "wolf_run_up/05"
+      ],
+      "fps": 14,
+      "loop": true,
+      "events": {
+        "0": "step"
       }
     },
     {
@@ -19223,6 +19775,8 @@
       "assassin_f-1",
       "assassin_m-0",
       "assassin_m-1",
+      "beasts-0",
+      "beasts-1",
       "fx_enemies",
       "fx_magic",
       "fx_ranged",

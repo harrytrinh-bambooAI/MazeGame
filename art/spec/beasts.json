@@ -1,0 +1,234 @@
+{
+  "atlas": "beasts",
+  "bundle": "core",
+  "clips": {
+    "wolf_run": {
+      "fps": 14,
+      "loop": true,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 6,
+      "events": {
+        "0": "step"
+      }
+    },
+    "wolf_bite": {
+      "fps": 16,
+      "loop": false,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 4,
+      "events": {
+        "1": "hit"
+      }
+    },
+    "cub_run": {
+      "fps": 14,
+      "loop": true,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 6,
+      "events": {
+        "0": "step"
+      }
+    },
+    "cub_bite": {
+      "fps": 16,
+      "loop": false,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 4,
+      "events": {
+        "1": "hit"
+      }
+    },
+    "squirrel_run": {
+      "fps": 14,
+      "loop": true,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 6,
+      "events": {
+        "0": "step"
+      }
+    },
+    "squirrel_bite": {
+      "fps": 16,
+      "loop": false,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 4,
+      "events": {
+        "1": "hit"
+      }
+    },
+    "bird_spawn": {
+      "fps": 16,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "bird_idle": {
+      "fps": 12,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "bird_act": {
+      "fps": 12,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "bear_spawn": {
+      "fps": 16,
+      "loop": false,
+      "facings": [
+        "down"
+      ],
+      "frames": 5
+    },
+    "bear_idle": {
+      "fps": 7,
+      "loop": true,
+      "facings": [
+        "down"
+      ],
+      "frames": 6
+    },
+    "bear_act": {
+      "fps": 12,
+      "loop": true,
+      "facings": [
+        "down"
+      ],
+      "frames": 6
+    },
+    "treant_spawn": {
+      "fps": 16,
+      "loop": false,
+      "facings": [
+        "down"
+      ],
+      "frames": 5
+    },
+    "treant_idle": {
+      "fps": 7,
+      "loop": true,
+      "facings": [
+        "down"
+      ],
+      "frames": 6
+    },
+    "treant_act": {
+      "fps": 12,
+      "loop": false,
+      "facings": [
+        "down"
+      ],
+      "frames": 4,
+      "events": {
+        "2": "hit"
+      }
+    },
+    "tiger_spawn": {
+      "fps": 16,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 5
+    },
+    "tiger_idle": {
+      "fps": 7,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "tiger_act": {
+      "fps": 12,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 6,
+      "events": {
+        "2": "hit"
+      }
+    },
+    "lifetree_spawn": {
+      "fps": 16,
+      "loop": false,
+      "facings": [
+        "down"
+      ],
+      "frames": 5
+    },
+    "lifetree_idle": {
+      "fps": 7,
+      "loop": true,
+      "facings": [
+        "down"
+      ],
+      "frames": 6
+    },
+    "lifetree_act": {
+      "fps": 12,
+      "loop": false,
+      "facings": [
+        "down"
+      ],
+      "frames": 4
+    },
+    "vanish_small": {
+      "fps": 14,
+      "loop": false,
+      "facings": [
+        "down"
+      ],
+      "frames": 4
+    },
+    "vanish_large": {
+      "fps": 14,
+      "loop": false,
+      "facings": [
+        "down"
+      ],
+      "frames": 4
+    },
+    "vanish_tree": {
+      "fps": 14,
+      "loop": false,
+      "facings": [
+        "down"
+      ],
+      "frames": 4
+    }
+  }
+}
