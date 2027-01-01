@@ -20,6 +20,7 @@
   "waitAtTiles": 4,
   "stuckMs": 3000,
   "bossTelegraphMs": 1000,
+  "readyHoldMs": 1000,
   "enemyByRegion": {
     "forest": ["moss_wolf", "leaf_beetle", "leaf_pangolin"],
     "crystal_mine": ["golem_dam", "tinh_the", "golem_khien"],

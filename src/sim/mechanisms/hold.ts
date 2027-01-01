@@ -1,16 +1,21 @@
-// US-102 «Giữ Cổng» (thẻ C3): quái đi đường tới cổng, rẽ sang bé rồi quay về, 6 chỗ đứng đánh cổng, trừ máu cổng, chống kẹt.
+// US-102 «Giữ Cổng» (thẻ C3, C5, C4): quái đi đường tới cổng, rẽ sang bé rồi quay về, 6 chỗ đứng đánh cổng, chống kẹt;
+// máu quái theo sức đánh của đội; chuẩn bị, ô vai, ▶, nhịp đợt, thắng, thua, 🔁.
 // Cách B (TECH-102 3.2): module tự lái quái lúc đi đường (`enemyDrive`), lúc giao chiến gọi hành vi sẵn có của loại đó.
 // Trường thường của lớp đi vào ảnh mạng và theo chủ phòng mới; trường `#` chỉ chủ phòng giữ (đồng hồ, trạng thái từng con).
 import { Enemy, getBehavior, hitReaction, moveToward } from '../enemy';
 import { FlowField } from '../flowField';
 import { Grid, TILE, type Vec } from '../grid';
 import type { Hero } from '../hero';
-import { HOLD_LAYOUT as L, type Cell } from '../holdMap';
+import { HOLD_LAYOUT as L, holdWave, type Cell } from '../holdMap';
 import { basicDps } from '../holdPower';
 import type { World } from '../world';
 import { registerMechanism, type MechanismInstance, type MechRules } from './registry';
 
 export const HOLD_ID = 'hold';
+
+const ZONES = Object.values(L.zones);
+/** Quái đã hạ quá ngần này thì dọn khỏi danh sách (máy khách đã kịp thấy nó ngã). */
+const PURGE_MS = 10_000;
 
 /** Quái bắn xa giữ chỗ nhưng đứng lùi 2 ô (AC-102-3-7), cùng số thứ tự với `HOLD_LAYOUT.stands`. */
 export const RANGED_STANDS: readonly Cell[] = L.stands.map((c) =>
@@ -49,8 +54,12 @@ export class HoldInstance implements MechanismInstance {
   counted: boolean[] = [false, false, false];
   /** uid giữ từng chỗ đánh cổng; 0 = trống. */
   slots: number[] = L.stands.map(() => 0);
-  /** uid lớn nhất đã dùng. */
+  /** uid lớn nhất đã dùng (không dùng lại: máy khách còn giữ con đã dọn). */
   uid = 0;
+  /** Mốc bắt đầu đợt. */
+  t0 = 0;
+  /** Từng chỗ: đã ở ngoài mọi ô vai trong quãng chuẩn bị này. */
+  out: boolean[] = [false, false, false];
   lightAll = true;
 
   readonly #w: World;
@@ -60,6 +69,9 @@ export class HoldInstance implements MechanismInstance {
   readonly #aim = new Map<string, FlowField>();
   readonly #speed: number;
   #rescued = 0;
+  /** Từng chỗ: đứng yên trong ô bao lâu, và vị trí bước trước. */
+  readonly #still: number[] = [];
+  readonly #last: (Vec | undefined)[] = [];
 
   constructor(w: World) {
     this.#w = w;
@@ -157,9 +169,136 @@ export class HoldInstance implements MechanismInstance {
     return (e.def.role === 'ranged' ? RANGED_STANDS : L.stands)[i]!;
   }
 
-  /** Trước vòng quái: nhả chỗ của con đã hạ, rồi phát chỗ trống cho con gần cổng nhất (bằng nhau: con ra trước). */
-  update(w: World) {
-    if (this.ph === 'won' || this.ph === 'lost') return;
+  /** ▶ của đội trưởng (gọi trên máy chủ phòng): bắt đầu đợt dù chưa bé nào được tính. */
+  go(w: World): boolean {
+    if (this.ph !== 'prep') return false;
+    this.#begin(w);
+    return true;
+  }
+
+  /** 🔁 ở màn thua: ván mới từ đợt 1 ngay trong World, không về sảnh. Bình đã uống không trả. */
+  retry(w: World): boolean {
+    if (this.ph !== 'lost') return false;
+    // Quái còn sống thành «đã hạ» (không phần thưởng, không sự kiện) để máy khách cũng thấy chúng mất.
+    for (const e of w.enemies) if (e.alive) (e.hidden = false), e.setState('dead', w.time);
+    w.restartRound();
+    this.#foes.clear();
+    this.slots = this.slots.map(() => 0);
+    this.round++;
+    this.hp = w.content.hold.gate.hp;
+    this.wave = 0;
+    this.#prepare();
+    return true;
+  }
+
+  onRespawn(_w: World, h?: Hero) {
+    if (h) this.forgetSeat(h.seat);
+  }
+
+  forgetSeat(seat: number) {
+    this.counted[seat] = this.out[seat] = false;
+    this.#still[seat] = 0;
+    this.#last[seat] = undefined;
+  }
+
+  #prepare() {
+    this.ph = 'prep';
+    this.sent = 0;
+    for (let i = 0; i < this.counted.length; i++) this.forgetSeat(i);
+  }
+
+  /** Quãng chuẩn bị: bé bước từ ngoài vào một ô rồi đứng yên thì được tính; mọi bé đang nối được tính là đợt bắt đầu. */
+  #ready(w: World, dt: number) {
+    this.size = this.#kids(w);
+    let all = true;
+    let present = 0;
+    for (const h of w.heroes) {
+      const i = h.seat;
+      if (h.removed) {
+        this.forgetSeat(i);
+        continue;
+      }
+      present++;
+      const last = this.#last[i];
+      const moved = !last || dist(last, h.pos) > 0.5;
+      this.#last[i] = { ...h.pos };
+      const tx = Grid.tileOf(h.pos.x);
+      const ty = Grid.tileOf(h.pos.y);
+      const inZone = ZONES.some((z) => z.some((c) => c.tx === tx && c.ty === ty));
+      if (h.state === 'down') this.out[i] = this.counted[i] = false;
+      else if (!inZone) (this.out[i] = true), (this.counted[i] = false);
+      this.#still[i] = inZone && !moved && h.state !== 'down' ? (this.#still[i] ?? 0) + dt : 0;
+      if (this.out[i] && this.#still[i]! >= w.content.hold.readyHoldMs - 0.01) this.counted[i] = true;
+      all &&= !!this.counted[i];
+    }
+    if (present && all) this.#begin(w);
+  }
+
+  /** Bắt đầu đợt `wave`; sau đợt cuối là boss nhỏ. Cỡ đội chốt lúc này. */
+  #begin(w: World) {
+    // Dọn quái đã hạ từ lâu, để ảnh mạng không phình sau nhiều đợt và nhiều lần 🔁.
+    for (let i = w.enemies.length - 1; i >= 0; i--) {
+      const e = w.enemies[i]!;
+      if (!e.alive && w.time - e.stateSince > PURGE_MS) this.#foes.delete(e.uid), w.enemies.splice(i, 1);
+    }
+    this.size = this.#kids(w);
+    this.t0 = w.time;
+    this.sent = 0;
+    this.counted = this.counted.map(() => false);
+    if (this.wave < this.#waves(w)) {
+      this.ph = 'wave';
+      this.#send(w);
+    } else {
+      this.ph = 'boss';
+      const door = L.doors[0]![1]!;
+      this.spawnFoe(w, w.content.hold.enemyByRegion[w.level.regionId]![0], door.tx, door.ty, true);
+      this.sent = 1;
+    }
+  }
+
+  #waves(w: World) {
+    return w.content.hold.waves[String(this.size)]!.length;
+  }
+
+  /** Ra các nhóm đã tới mốc `t0 + nhịp × k`, dù sân đã sạch hay chưa. */
+  #send(w: World) {
+    const groups = holdWave(w.content, w.level.regionId, this.size, this.wave);
+    while (this.sent < groups.length && w.time >= this.t0 + w.content.hold.groupIntervalMs * this.sent - 0.01) {
+      const door = L.doors[this.sent % L.doors.length]!;
+      groups[this.sent]!.forEach((id, i) => this.spawnFoe(w, id, door[i % door.length]!.tx + Math.floor(i / door.length), door[i % door.length]!.ty));
+      this.sent++;
+    }
+  }
+
+  /** Thắng xét trước thua: cùng một nhịp boss ngã và cổng về 0 thì thắng. Trả true khi ván đã có kết quả. */
+  #settle(w: World): boolean {
+    if (this.ph !== 'won' && this.ph !== 'lost') {
+      const clear = !w.enemies.some((e) => e.alive);
+      if (this.ph === 'boss' && clear) this.ph = 'won';
+      else if (this.hp <= 0) this.ph = 'lost';
+      else {
+        if (this.ph === 'wave') {
+          this.#send(w);
+          if (this.sent >= w.content.hold.groupsPerWave[this.wave]! && !w.enemies.some((e) => e.alive)) {
+            this.wave++;
+            this.#prepare();
+          }
+        }
+        return false;
+      }
+      for (const e of w.enemies) if (e.alive) e.state = 'idle';
+    }
+    // Màn kết quả: đạn và vùng đòn bị xoá, bé không mất máu.
+    w.projectiles.length = 0;
+    w.clearPending();
+    for (const h of w.heroes) h.iframesUntil = Math.max(h.iframesUntil, w.time + 250);
+    return true;
+  }
+
+  /** Trước vòng quái: kết quả, đợt, chuẩn bị; rồi nhả chỗ của con đã hạ, phát chỗ trống cho con gần cổng nhất (bằng nhau: con ra trước). */
+  update(w: World, dt: number) {
+    if (this.#settle(w)) return;
+    if (this.ph === 'prep') this.#ready(w, dt);
     const byUid = new Map(w.enemies.map((e) => [e.uid, e]));
     this.slots.forEach((uid, i) => {
       if (uid && (!byUid.get(uid)?.alive || this.#foes.get(uid)?.fight)) this.slots[i] = 0;

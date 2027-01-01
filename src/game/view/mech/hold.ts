@@ -1,5 +1,5 @@
 // «Giữ Cổng» (US-102, TECH-102 thẻ C11): hình trong ván: cổng ba mức, đường quái đi, ô đứng theo vai, quái chờ ra, tiếng.
-// Chỉ ĐỌC ảnh chụp cơ chế `hold`; luật ở sim (thẻ C3, C4). Chưa có module `hold` trong sim nên bé không thấy gì.
+// Chỉ ĐỌC ảnh chụp cơ chế `hold`; luật ở sim (`sim/mechanisms/hold.ts`).
 // Bố cục là dữ liệu (nhiều cửa, vùng đứng hình bất kỳ) để «Giữ Đèn» dùng lại. Hình: atlas `props_hold`
 // (art/src/props_hold.mjs, K-260101-184). Cam chỉ dành cho báo nguy của quái nên không dùng ở đây.
 import type Phaser from 'phaser';
@@ -15,9 +15,8 @@ import { registerMechView, type MechView } from './registry';
 export const HOLD_VIEW_ID = 'hold';
 
 /**
- * KIỂU TẠM, chờ C4 xác nhận: ảnh chụp cơ chế `hold` (TECH-102 mục 4.1), chỉ các trường view đọc.
- * TECH chưa định: hp theo thang nào (ở đây 0..100, BALANCE 2.1), `sent` đếm nhóm hay con (ở đây NHÓM), tên hai dấu chuẩn bị
- * (ở đây `counted` theo ghế = «đã được tính»), `wave` lúc chuẩn bị là đợt SẮP tới (từ 0).
+ * Ảnh chụp cơ chế `hold` (TECH-102 mục 4.1), chỉ các trường view đọc. `hp` thang 0..100; `sent` đếm NHÓM đã ra; `counted` theo
+ * ghế = «đã được tính»; `wave` lúc chuẩn bị là đợt SẮP tới (từ 0; bằng số đợt = sắp tới boss nhỏ).
  */
 export interface HoldSnap {
   ph: 'prep' | 'wave' | 'boss' | 'won' | 'lost';
@@ -278,5 +277,5 @@ export function createHoldView(scene: Phaser.Scene, world: World, snap: HoldSnap
   };
 }
 
-// Nối sẵn: khi sim có module `hold` (C4) thì view tự chạy. «Giữ Đèn» (Đ1) sẽ chọn bố cục theo mã màn.
+// Nối với module `hold` của sim. «Giữ Đèn» (Đ1) sẽ chọn bố cục theo mã màn.
 registerMechView(HOLD_VIEW_ID, (scene, world, inst) => createHoldView(scene, world, inst as unknown as HoldSnap, holdLayout(HOLD_LAYOUT)));

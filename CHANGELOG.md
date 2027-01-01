@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (bản 1.0.2, Giữ Cổng): có quãng chuẩn bị chọn chỗ đứng, ba đợt rồi boss nhỏ, thắng, thua và thử lại; chế độ vẫn khoá (K-260101-203, thẻ C4).
 - Nội bộ (bản 1.0.2, Giữ Cổng): quái khoẻ theo sức đánh của đội, đòn quái trừ theo phần máu của từng bé, có boss nhỏ cuối; chế độ vẫn khoá (K-260101-203, thẻ C5).
 - Nội bộ (bản 1.0.2, Giữ Cổng): quái đi theo đường tới cổng, bé lại gần hoặc đánh thì quay sang bé rồi về đường, tối đa 6 con đánh cổng cùng lúc; chế độ vẫn khoá, bé chưa thấy gì (K-260101-203, thẻ C3).
 - Nội bộ (bản 1.0.2): ở màn chọn trò / vùng, máy không đọc được (thiếu giọng, mất mạng, tắt tiếng) thì 🔊 thành 🔇, bấm vào mở màn phóng to có chữ để người lớn đọc giúp; màn phóng to xếp lại cho cân; nút không còn nhúc nhích lúc phông chữ đang tải (K-260101-190).

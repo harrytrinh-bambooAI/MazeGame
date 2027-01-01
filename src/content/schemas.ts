@@ -205,6 +205,8 @@ export const HoldSchema = z.object({
   waitAtTiles: z.number().int(),
   stuckMs: z.number().int().positive(),
   bossTelegraphMs: z.number().int().positive(),
+  /** Đứng yên trong ô vai bao lâu thì được tính. */
+  readyHoldMs: z.number().int().positive(),
 });
 export type HoldDef = z.infer<typeof HoldSchema>;
 

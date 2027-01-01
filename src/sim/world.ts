@@ -680,6 +680,23 @@ export class World {
     this.repairCartGo = null;
   }
 
+  /** US-102 🔁: mọi bé (còn trong ván) đứng dậy ở chỗ vào, đầy máu và mana, hết hồi chiêu; đạn, thú, vùng hiệu ứng của ván cũ mất. */
+  restartRound() {
+    this.clearPending();
+    this.projectiles.length = this.heroShots.length = this.beasts.length = 0;
+    for (const h of this.heroes) {
+      this.engines?.forgetSeat(h.seat);
+      if (h.removed) continue;
+      this.resetHeroAtCheckpoint(h);
+      h.cooldownUntil = {};
+      h.castSkill = null;
+      h.extraHits.length = 0;
+      h.knock.until = 0;
+    }
+    this.computePool();
+    this.refreshFlow(true);
+  }
+
   /** K-892 H1: chủ mới đánh số vật bổ trợ tiếp sau số lớn nhất còn trên đất. */
   restoreBuffSeq() {
     this.buffSeq = Math.max(this.buffSeq, ...this.buffDrops.map((d) => d.id));
