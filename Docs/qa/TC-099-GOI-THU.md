@@ -1,9 +1,9 @@
 # TC · 0.9.9 Người Gọi Thú (US-099) · AC-099-1..11
-Phiên bản: v1.02 · 2027-01-01 · (QC) June (QT-4) · thẻ K-251231-983 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
+Phiên bản: v1.03 · 2027-01-01 · (QC) June (QT-4) · thẻ K-260101-30 (gồm K-260101-12) · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
 
-Nguồn (đọc 01/01/2027, `origin/docs/us-093` @ `eb7b7e88`): `US-099-GOI-THU.md` v1.10 (114 AC; TC viết từ v1.09, xem cuối dòng), `TECH-099-GOI-THU.md`, `GOI-THU-SKILL-NUMBERS.md` v1.04, `PO-DECISIONS.md` tới PD-855. Mã và test của Dev: nhánh cục bộ `wk/jv099b` @ `9c28a914`. **v1.01:** áp PD-856..867 và US-099 v1.10 (`origin/docs/us-093` @ `0174cf96`) cho TC-099-1-3, 5-5, 9-12, 10-7, 11-1, 11-4.
+Nguồn bản v1.03: `origin/docs/us-093` @ `cc1b6bd2` (US-099 v1.11, 118 AC), PD-868, PD-869, mã `origin/rc/0.9.9` @ `e2383116`. Nguồn bản đầu (đọc 01/01/2027, `origin/docs/us-093` @ `eb7b7e88`): `US-099-GOI-THU.md` v1.10 (114 AC; TC viết từ v1.09, xem cuối dòng), `TECH-099-GOI-THU.md`, `GOI-THU-SKILL-NUMBERS.md` v1.04, `PO-DECISIONS.md` tới PD-855. Mã và test của Dev: nhánh cục bộ `wk/jv099b` @ `9c28a914`. **v1.01:** áp PD-856..867 và US-099 v1.10 (`origin/docs/us-093` @ `0174cf96`) cho TC-099-1-3, 5-5, 9-12, 10-7, 11-1, 11-4.
 
-133 TC · ưu tiên High 111 / Medium 20 / Low 2 · cách: VS 81, VM 14, ES 6, TB 29, MT 3 · có trỏ bài tự động: 86/133
+137 TC · ưu tiên High 114 / Medium 21 / Low 2 · cách: VS 78, TB 33, VM 14, ES 6, VS+VM 3, MT 3 · có trỏ bài tự động: 86/137
 
 ## 0. Quy ước
 
@@ -11,6 +11,7 @@ Nguồn (đọc 01/01/2027, `origin/docs/us-093` @ `eb7b7e88`): `US-099-GOI-THU.
 - **Bài tự động** ghi trong cột Bước: `tệp` «tên bài». Bài có sẵn không đủ số của cột Kết quả thì người chạy bổ sung phần còn thiếu, không ghi Pass theo tên bài.
 - **Cờ:** `?cls4` (nghề), `elements` (hệ số hệ), mặc định tắt. Tệp test nằm ở `src/{sim,party,ui,services/local,domain/character,net,game}` và `tests/e2e`.
 - **Số [TẠM]** theo US / bảng số; PO / BA đổi thì sửa TC (AC-099-11-6). Hình chờ H-56: ca hình chạy trên hình đang có và ghi «chờ H-56», không ghi Pass cho phần hình chưa chốt.
+- **Cách đo tầm (4-3, 4-7):** khoảng cách tính từ tâm bé tới tâm quái; thân quái lấy `radius` trong `enemies.json` (Sói Thép Rêu 16; tinh anh × 1,15). Đạn: xuất phát cách tâm bé «thân bé 14 + 6», bay đúng tầm, trúng khi tâm đạn cách tâm quái ≤ thân quái + đạn (Còi: đạn 9). Roi: trúng khi khoảng cách ≤ tầm + thân quái và tâm quái trong cung. Quái đứng yên (`foe`), đòn tự ngắm nên ca đo góc phải có quái gần ở chính diện. Số Helen đo (`K993-RUN-099-L1-L2.md`, G-1) chỉ để đối chiếu.
 - **Mốc `v0.9.8`:** lúc viết (01/01/2027) chưa có thẻ `v0.9.8`; chừng nào chưa gắn thẻ thì mọi chỗ ghi `v0.9.8` trong tệp này (app cũ, so ảnh, so dữ liệu) dùng `origin/rc/0.9.8` @ `6b46091e`. Golden **luôn** so `v0.9.6` (C8, PD-856), không theo mốc này.
 - **Trạng thái chạy:** Pass / Fail / Blocked / UT / TBD (TBD kèm người và lý do).
 
@@ -65,11 +66,11 @@ Nguồn (đọc 01/01/2027, `origin/docs/us-093` @ `eb7b7e88`): `US-099-GOI-THU.
 |---|---|---|---|---|---|---|
 | TC-099-4-1 | AC-099-4-1 | `items.json`, `classes.json` | VS: `beastmaster.test.ts` «3 vũ khí, 2 dòng, chỉ số gốc theo PD-822»; VM quét tên, icon, khung hình, chỉ số | Đúng 3: Còi Thú (1 tay, xa), Trượng Bạn Thú (2 tay, vùng), Roi Dây Leo (1 tay, gần - trung); đủ tên + icon + hình; chỉ số > 0 | VS | Medium |
 | TC-099-4-2 | AC-099-4-2 | 5 nghề cũ × 3 vũ khí (15 ca) | VS: `beastmaster.test.ts` «Gọi Thú mới: cầm Còi Thú; 5 nghề cũ mặc 3 vũ khí bị WRONG_CLASS; mở lại vẫn còn nguyên (AC-099-1-8)»; `git diff v0.9.8 -- src/content/data` phần vũ khí cũ | 15 / 15 `WRONG_CLASS`; 0 dòng đổi ở vũ khí 5 nghề cũ | VS | High |
-| TC-099-4-3 | AC-099-4-3 | Còi, quái cách 320 và 321 đơn vị | VS: `beastWeapons.test.ts` «sóng còi tầm 5 ô; nút Còi Vang +10 % tầm» | 320 trúng; > 320 trượt; đạn 480 px/s, nhịp 428 ms, × 1,2 | VS | High |
+| TC-099-4-3 | AC-099-4-3 | Còi Thú; Sói Thép Rêu (thân 16) đứng yên thẳng hướng mặt, không vật cản; tâm quái cách tâm bé 320, 364, 366 | VS: `beastWeapons.test.ts` «sóng còi tầm 5 ô; nút Còi Vang +10 % tầm»; VM đặt quái ở 3 mốc (`foe`), mỗi mốc 1 đòn (cách đo: mục 0) | Đường đạn dài 320 (5 ô) tính từ điểm xuất phát; 320 và 364 trúng, 366 trượt (365 = 14 thân bé + 6 + 320 đường đạn + 16 thân quái + 9 đạn); đạn 480 px/s, nhịp 428 ms (đo theo tick ≤ 435), × 1,2 | VS+VM | High |
 | TC-099-4-4 | AC-099-4-4 | Còi; 2 trúng + 1 trượt + 1 trúng | VS: `beastWeapons.test.ts` «2 đòn trúng và 1 đòn trượt chưa gọi thú; đòn trúng thứ ba gọi đúng 1 con cắn đúng mục tiêu, đếm về 0», «thú nhỏ sát thương atk × 0,9, nhanh theo nút Còi Gấp», «đổi vũ khí hoặc ngã: bộ đếm về 0», «một sóng xuyên hai quái chỉ đếm một lần», «đòn bị chặn (trùm bất tử, khiên quái) không được đếm» | Đòn trúng thứ 3: đúng 1 thú nhỏ × 0,9 ATK lao đúng mục tiêu; đếm về 0; đòn trượt / bị chặn không đếm; đổi vũ khí, ngã: đếm về 0 | VS | High |
 | TC-099-4-5 | AC-099-4-5 | Trượng: 1 quái gần ở sau lưng, 1 quái xa trong ±50° tầm ≤ 5 ô; cụm 3 quái trong 64 px | VS/VM: `beastWeapons.test.ts` «nổ vùng: mỗi quái trong bán kính nhận đúng 1 đòn; ngoài bán kính không»; VM thêm ca chọn đích sau lưng | Đích là quái trong ±50°, quái sau lưng không được chọn; mỗi quái trong 64 px nhận đúng 1 đòn; không đích thì đạn bay theo hướng mặt | VM | High |
 | TC-099-4-6 | AC-099-4-6 | giữ nút 6 s, Còi rồi Trượng | VS: `beastWeapons.test.ts` «giữ đánh 6 s: ít đòn hơn Còi Thú» | Trượng 7 đòn (800 ms), Còi 14 đòn (428 ms) | VS | High |
-| TC-099-4-7 | AC-099-4-7 | Roi; quái 192 đơn vị ở 45°, 55°, sau lưng, 193 | VS: `beastWeapons.test.ts` «quái trong cung trước mặt nhận đòn và bị trói 500 ms; sau lưng và quá tầm thì không», «cung 100 độ: 45 độ mỗi bên trúng, 55 độ trượt» | 45° trúng và trói 500 ms; 55°, sau lưng, > 192 không trúng; × 3,1, nhịp 850 ms | VS | High |
+| TC-099-4-7 | AC-099-4-7 | Roi Dây Leo; Sói Thép Rêu (thân 16). Góc: quái 150 ở 45° và 55°, kèm 1 quái cách 80 ngay trước mặt giữ hướng đánh. Tầm: 1 quái thẳng hướng mặt ở 208, 209. Sau lưng: 100 | VS: `beastWeapons.test.ts` «quái trong cung trước mặt nhận đòn và bị trói 500 ms; sau lưng và quá tầm thì không», «cung 100 độ: 45 độ mỗi bên trúng, 55 độ trượt»; VM đặt thêm 2 mốc 208, 209 | 45° trúng, 55° trượt; 208 trúng và trói 500 ms, 209 trượt (cung 192 cộng thân quái 16); sau lưng trượt; × 3,1, nhịp 850 ms (đo theo tick ≤ 867) | VS+VM | High |
 | TC-099-4-8 | AC-099-4-8 | Roi đánh boss | VS: `beastWeapons.test.ts` «quất trúng boss: boss mất máu, không bị trói» | Máu boss giảm; boss không bị trói (0 ms) | VS | High |
 | TC-099-4-9 | AC-099-4-7 | Roi giữ đánh 15 s, có và không buff tốc đánh | VS: `beastWeapons.test.ts` «trói (kể cả nút) ngắn hơn nhịp đánh khi có buff tốc đánh», «giữ đánh 15 s (${name}): quái thường không đứng yên mãi, giây nào cũng tự đi được» | Giây nào quái cũng tự di chuyển được; trói < nhịp đánh | VS | Medium |
 
@@ -110,7 +111,7 @@ Nguồn (đọc 01/01/2027, `origin/docs/us-093` @ `eb7b7e88`): `US-099-GOI-THU.
 | TC-099-6-2 | AC-099-6-2 | `t4Live` bật, Giáp Cỗ Máy boss | VM: đo sát thương thú lên boss và thanh Giáp trước / sau | Sát thương không bị trần Giáp; thanh Giáp thay đổi 0 | VM | High |
 | TC-099-6-3 | AC-099-6-3 | đòn cuối do thú, ghế 0 và 1 | VS: `beasts.test.ts` «đòn cuối do thú tính cho bé gọi», «%s: đòn cuối lên quái và trùm tính cho bé gọi (ghế 1)» | Công hạ, EXP, đồ, bước nhiệm vụ tính cho bé gọi; quái tan thành đom đóm | VS | High |
 | TC-099-6-4 | AC-099-6-3 | màn có nhiệm vụ đếm quái, bé Gọi Thú chỉ dùng chiêu | TB: hạ 5 quái bằng thú; xem tiến độ nhiệm vụ và EXP | Tiến độ +5, EXP cộng, đồ rơi vào Balo; không hình «chết», quái thành đom đóm | TB | Medium |
-| TC-099-6-5 | AC-099-6-4 | bé mặc đồ, có cây, có buff, có pet | VM: dựng `characterGear → applyGear → applyKit`; so đòn thú tính tay | Đòn thú = ATK đã cộng đúng 1 lần × hệ số (sai ≤ 1 HP); pet không nhận buff của thú | VM | High |
+| TC-099-6-5 | AC-099-6-4 | bé mặc đồ, có cây, có buff vật bổ trợ, có pet; chim có nút `loi2.1` (PD-868) | VM: dựng `characterGear → applyGear → applyKit`; so đòn thú tính tay; đo đòn pet lên quái thường không có dấu rồi có dấu | Đòn thú = ATK đã cộng đúng 1 lần × hệ số (sai ≤ 1 HP). Đòn pet = 25 % ATK hiện tại của bé (sai ≤ 1), không chí mạng, không hệ số nghề, không buff của thú; buff vật bổ trợ vẫn vào pet như mọi nghề (Q-QC-099-5). Quái mang dấu: đòn thú và đòn pet đều × 1,06 (pet 100 → 106) | VM | High |
 
 ## 7. US-099-7 · bộ đồ Bạn Thú Giáp
 
@@ -144,7 +145,7 @@ Nguồn (đọc 01/01/2027, `origin/docs/us-093` @ `eb7b7e88`): `US-099-GOI-THU.
 | TC-099-8-3 | AC-099-8-3 | build Đàn Sói, Bạn Cây, Gấu Giữ; 8 và 12 điểm | VS: `talentsBeastmaster.test.ts` «${name}: 8 rồi 12 điểm mở đúng danh sách», «ba build chênh Chiến lực ≤ 12 %» | 3 build mở đúng danh sách ở 8 và 12 điểm; lệch Chiến lực ≤ 12 % | VS | High |
 | TC-099-8-4 | AC-099-8-4 | mua `loi1.2` | VS: `talentsBeastmaster.test.ts` «Sói Nhanh: Gọi Sói, Bầy Sói hồi × 0,97 ở cả ba vũ khí; Gọi Gấu và mọi chiêu khác không đổi»; `talentBeastmaster.test.ts` «Sói Nhanh: hồi Gọi Sói ngắn hơn 3 %» | Gọi Sói a: 5000 → 4850 trước giảm hồi; chiêu khác không đổi | VS | High |
 | TC-099-8-5 | AC-099-8-5 | mua `loi1.3` | VS: `talentsBeastmaster.test.ts` «Sói Đàn: số sói +1 ở Gọi Sói và Bầy Sói; đòn thường không thêm đạn» | Gọi Sói 1 → 2 sói, Bầy Sói 3 → 4; đòn thường không thêm đạn | VS | High |
-| TC-099-8-6 | AC-099-8-6 | `loi2.1`, 2 chim, 2 bé đánh | VS: `talentBeastmaster.test.ts` «AC-099-8-6 · Chim Sáng: quái trong dấu chịu +6 % từ đòn của bé; hai chim vẫn +6 %»; `beasts.test.ts` «%s: dấu chim tăng sát thương lên trùm đúng 6 %, 2 chim không cộng» | 100 → 106 từ mọi bé trong đội; 2 nguồn dấu vẫn 106 | VS | High |
+| TC-099-8-6 | AC-099-8-6 | `loi2.1`, 2 chim, 2 bé đánh, đòn thú, 1 pet; quái thường trong dấu và ngoài dấu (PD-868) | VS: `talentBeastmaster.test.ts` «AC-099-8-6 · Chim Sáng: quái trong dấu chịu +6 % từ đòn của bé; hai chim vẫn +6 %»; `beasts.test.ts` «%s: dấu chim tăng sát thương lên trùm đúng 6 %, 2 chim không cộng»; VM thêm đòn thú và đòn pet lên quái mang dấu | Trong dấu: đòn của mọi bé, đòn thú, đòn pet đều 100 → 106 (sai ≤ 1); 2 chim vẫn 106; quái ngoài dấu 100; không có nút `loi2.1` thì 100 | VS+VM | High |
 | TC-099-8-7 | AC-099-8-7 | `he1.f0` hoặc `he1.f1` | VS: `talentBeastmaster.test.ts` «Gấu Chắn: gấu đứng 4 s, kéo quái, không trừ máu», «Dây Siết: quái trong vùng bị trói 3 s một lần» | Gấu phụ 4000 ms, 0 sát thương; Dây Siết 3000 ms một lần; mua cái này thì cái kia khoá | VS | High |
 | TC-099-8-8 | AC-099-8-8 | Còi, `vk1.1`, `vk1.2` | VS: `talentBeastmaster.test.ts` «Còi Vang: sóng còi với xa thêm đúng nửa ô», «Còi Gấp: sóng còi và thú nhỏ bay nhanh hơn 6 %» | Tầm 5 → 5,5 ô; đạn 480 → 509 px/s | VS | High |
 | TC-099-8-9 | AC-099-8-9 | Trượng, `vk2.1`, `vk2.2` | VS: `talentBeastmaster.test.ts` «Chỉ Thú: đòn thường +8 %», «Chỉ Rộng: quái cách tâm nổ thêm nửa ô cũng trúng» | Đòn thường (và sói chớp khi cầm Trượng) × 1,08; vùng nổ 64 → 96 px; Roi Dây Trượng 112 → 144 | VS | High |
@@ -169,6 +170,10 @@ Nguồn (đọc 01/01/2027, `origin/docs/us-093` @ `eb7b7e88`): `US-099-GOI-THU.
 | TC-099-9-10 | AC-099-9-9 | ván nhóm đang chạy | TB: mở Balo, đổi chiêu, vũ khí, cây | 🔒 như nghề cũ; 0 thay đổi sau khi đóng | TB | Medium |
 | TC-099-9-11 | AC-099-9-2, AC-099-2-5 | khách Gọi Thú đang có gấu, rớt mạng (đóng socket) 10 s rồi nối lại | TB 3 trang: ngắt relay của khách, chờ 10 s, nối lại / «Về đội» | Gấu của khách tắt khi ghế rời; nối lại không hiện thú cũ, không nhân đôi; chiêu dùng được; 0 lỗi console | TB | High |
 | TC-099-9-12 | AC-099-9-2 | bé Gọi Thú đứng trong Làng chung, 2 máy | TB: vào làng, đổi chiêu, gọi thử Gọi Thú như với nghề cũ (không có luật riêng, PD-859), xem máy kia | 0 lỗi; máy kia thấy đúng chân dung và vũ khí. Máy kia có thấy thú ở làng hay không: **ghi lại, không tính Không đạt** (PD-859) | TB | Medium |
+| TC-099-9-13 | AC-099-9-10 | `?cls4`; phòng đủ bạn: 1 bé Gọi Thú + 1 máy không chơi được nghề này (app `v0.9.8` hoặc thiếu `cls4`); 667×375 và 932×430; 2 lượt: bé bị khoá là khách, rồi là chủ phòng | TB 2 trang (relay `ws://localhost`); VM: hàm cho phép bắt đầu trả «chưa» khi có nghề còn khoá. **TBD ở 0.9.9 · làm ở 1.0.0 trước khi bật cờ (PD-869)**; PIC Helen | Nút «Bắt đầu» của chủ phòng có `aria-disabled`, mờ, góc nút 🔒 (không phải 👤+); chờ 5 s: 0 lần đếm 3-2-1, 0 tin `start`; không thêm chữ trên màn; cuộn dọc 0 px | TB | High |
+| TC-099-9-14 | AC-099-9-11 | như 9-13; giảm chuyển động tắt rồi bật | TB: chạm nút mờ; ghi âm đọc và quay dòng của bé bị khoá. **TBD ở 0.9.9 · 1.0.0 (PD-869)**; PIC Helen | Tắt giảm chuyển động: nút rung nhẹ, dòng bé bị khoá nháy 🔒🔄. Bật: 0 rung, viền đứng yên. Cả hai: đọc «Có bạn chưa vào được. Đổi nhân vật nhé»; ván không bắt đầu | TB | High |
+| TC-099-9-15 | AC-099-9-12 | như 9-13; (a) bé bị khoá có 2 nhân vật (Gọi Thú + nghề máy kia chơi được), 2 lượt khách / chủ phòng; (b) bé chỉ có 1 nhân vật | TB 2 trang: (a) chạm chân dung khác ở hàng đổi nhân vật; (b) chạm nút mờ. **TBD ở 0.9.9 · 1.0.0 (PD-869)**; PIC Helen | (a) Gọi Thú vẫn 🔒; đổi xong nút chủ phòng sáng lại, bấm thì đếm 3-2-1 và vào ván. (b) Nút giữ mờ, vẫn đọc câu; máy kia cập nhật (🔄) xong thì nút sáng | TB | High |
+| TC-099-9-16 | AC-099-9-13 | mọi máy trong phòng chơi được mọi nghề có trong phòng (2 máy `?cls4`, 1 bé Gọi Thú); đối chứng: phòng 2 bé nghề cũ | TB 2 trang: vào phòng, chụp 667×375 và 932×430, bấm «Bắt đầu». **TBD ở 0.9.9 · 1.0.0 (PD-869)**; PIC Helen | 0 biểu tượng 🔒, 0 nút mờ do nghề; đếm 3-2-1 và vào ván như hiện nay | TB | Medium |
 
 ## 10. US-099-10 · HUD, hình, giảm chuyển động, máy yếu, an toàn trẻ
 
@@ -212,10 +217,20 @@ Nguồn (đọc 01/01/2027, `origin/docs/us-093` @ `eb7b7e88`): `US-099-GOI-THU.
 | Lô | Số TC | Cần | TC |
 |---|---|---|---|
 | L1 · vitest có sẵn (US 1–5) | 42 | máy chạy được khi có tải; từng tệp, `--maxWorkers=2` | TC-099-1-1, TC-099-1-7, TC-099-1-10, TC-099-2-1, TC-099-2-2, TC-099-2-4, TC-099-2-5, TC-099-2-7, TC-099-2-8, TC-099-2-9, TC-099-2-10, TC-099-2-12, TC-099-3-1, TC-099-3-2, TC-099-3-3, TC-099-4-1, TC-099-4-2, TC-099-4-3, TC-099-4-4, TC-099-4-6, TC-099-4-7, TC-099-4-8, TC-099-4-9, TC-099-5-1, TC-099-5-2, TC-099-5-3, TC-099-5-4, TC-099-5-6, TC-099-5-7, TC-099-5-8, TC-099-5-9, TC-099-5-10, TC-099-5-11, TC-099-5-12, TC-099-5-13, TC-099-5-14, TC-099-5-15, TC-099-5-16, TC-099-5-17, TC-099-5-20, TC-099-5-22, TC-099-5-24 |
-| L2 · vitest có sẵn (US 6–11, ca biên) | 39 | như L1; golden `--maxWorkers=1` | TC-099-6-1, TC-099-6-3, TC-099-7-1, TC-099-7-2, TC-099-7-3, TC-099-7-4, TC-099-7-5, TC-099-7-6, TC-099-7-8, TC-099-7-9, TC-099-7-10, TC-099-7-11, TC-099-7-12, TC-099-7-13, TC-099-7-14, TC-099-7-15, TC-099-7-17, TC-099-8-1, TC-099-8-2, TC-099-8-3, TC-099-8-4, TC-099-8-5, TC-099-8-6, TC-099-8-7, TC-099-8-8, TC-099-8-9, TC-099-8-10, TC-099-8-11, TC-099-8-12, TC-099-9-4, TC-099-9-6, TC-099-9-7, TC-099-9-8, TC-099-10-2, TC-099-10-10, TC-099-11-1, TC-099-11-2, TC-099-11-3, TC-099-X-5 |
-| L3 · vitest cần viết + e2e có sẵn | 20 | như L1; e2e `--workers=1`, PW_PORT riêng | TC-099-1-2, TC-099-1-4, TC-099-1-5, TC-099-1-6, TC-099-1-8, TC-099-1-11, TC-099-3-5, TC-099-4-5, TC-099-5-5, TC-099-5-18, TC-099-5-19, TC-099-6-2, TC-099-6-5, TC-099-7-18, TC-099-8-13, TC-099-9-1, TC-099-10-9, TC-099-11-5, TC-099-11-6, TC-099-X-1 |
-| L4 · trình duyệt | 29 | **máy rảnh** cho ca 2–3 máy (2-12/13, 5-23, 9-*, X-6); relay chỉ `ws://localhost` | TC-099-1-3, TC-099-1-9, TC-099-2-3, TC-099-2-6, TC-099-2-11, TC-099-2-13, TC-099-3-4, TC-099-3-6, TC-099-5-21, TC-099-5-23, TC-099-6-4, TC-099-7-7, TC-099-7-16, TC-099-9-2, TC-099-9-3, TC-099-9-5, TC-099-9-9, TC-099-9-10, TC-099-9-11, TC-099-9-12, TC-099-10-1, TC-099-10-3, TC-099-10-4, TC-099-10-6, TC-099-10-8, TC-099-X-2, TC-099-X-3, TC-099-X-4, TC-099-X-6 |
+| L2 · vitest có sẵn (US 6–11, ca biên) | 38 | như L1; golden `--maxWorkers=1` | TC-099-6-1, TC-099-6-3, TC-099-7-1, TC-099-7-2, TC-099-7-3, TC-099-7-4, TC-099-7-5, TC-099-7-6, TC-099-7-8, TC-099-7-9, TC-099-7-10, TC-099-7-11, TC-099-7-12, TC-099-7-13, TC-099-7-14, TC-099-7-15, TC-099-7-17, TC-099-8-1, TC-099-8-2, TC-099-8-3, TC-099-8-4, TC-099-8-5, TC-099-8-7, TC-099-8-8, TC-099-8-9, TC-099-8-10, TC-099-8-11, TC-099-8-12, TC-099-9-4, TC-099-9-6, TC-099-9-7, TC-099-9-8, TC-099-10-2, TC-099-10-10, TC-099-11-1, TC-099-11-2, TC-099-11-3, TC-099-X-5 |
+| L3 · vitest cần viết + e2e có sẵn | 21 | như L1; e2e `--workers=1`, PW_PORT riêng | TC-099-1-2, TC-099-1-4, TC-099-1-5, TC-099-1-6, TC-099-1-8, TC-099-1-11, TC-099-3-5, TC-099-4-5, TC-099-5-5, TC-099-5-18, TC-099-5-19, TC-099-6-2, TC-099-6-5, TC-099-7-18, TC-099-8-6, TC-099-8-13, TC-099-9-1, TC-099-10-9, TC-099-11-5, TC-099-11-6, TC-099-X-1 |
+| L4 · trình duyệt | 33 | **máy rảnh** cho ca 2–3 máy (2-12/13, 5-23, 9-*, X-6); relay chỉ `ws://localhost` | TC-099-1-3, TC-099-1-9, TC-099-2-3, TC-099-2-6, TC-099-2-11, TC-099-2-13, TC-099-3-4, TC-099-3-6, TC-099-5-21, TC-099-5-23, TC-099-6-4, TC-099-7-7, TC-099-7-16, TC-099-9-2, TC-099-9-3, TC-099-9-5, TC-099-9-9, TC-099-9-10, TC-099-9-11, TC-099-9-12, TC-099-9-13, TC-099-9-14, TC-099-9-15, TC-099-9-16, TC-099-10-1, TC-099-10-3, TC-099-10-4, TC-099-10-6, TC-099-10-8, TC-099-X-2, TC-099-X-3, TC-099-X-4, TC-099-X-6 |
 | L5 · máy rảnh / máy thật | 3 | 0.9.9: bench fps, Dom + Mia xem trên điện thoại thật; TBD chờ 1.0.0 (PD-867): TC-099-11-4 (45 lượt) và phần fps máy thật của TC-099-10-7 | TC-099-10-5, TC-099-10-7, TC-099-11-4 |
+
+**Sau v1.03 (K-260101-30), so với kết quả đã có của Helen:**
+
+| Ca | Lô | Việc | Vì sao |
+|---|---|---|---|
+| Ca TC-099-4-3 | L1 | **Chấm lại** (Pass\* → theo mốc mới) | Đã đo: 320 trúng, trúng tới 365 |
+| Ca TC-099-4-7 | L1 | **Chạy lại** 2 mốc 208, 209 | Mới đo 193 trúng, 214 trượt; chưa đo đúng biên |
+| Ca TC-099-6-5 | L3 | **Chấm lại** (Pass\* → theo PD-868) | Đã đo: thú 600 / 780, pet 75 / 98, pet 100 → 106 |
+| Ca TC-099-8-6 | L2 → L3 | **Chạy thêm** đòn thú lên quái mang dấu; đòn bé giữ kết quả, đòn pet chấm lại theo số đo ở 6-5 | Đòn thú trong dấu chưa có số đo |
+| Ca TC-099-9-13..16 | L4 | **TBD ở 0.9.9**, chạy ở 1.0.0 | PD-869 |
 
 Lệnh gốc L1, L2 (chạy ở worktree mã; từng tệp, không `vitest related`):
 
@@ -226,7 +241,7 @@ npx vitest run src/domain/character/talentsBeastmaster.test.ts src/party/beastNe
 PW_PORT=<riêng> npx playwright test --project=chromium --workers=1 tests/e2e/beastmaster_ui_099.spec.ts tests/e2e/talent_ring_goithu.spec.ts
 ```
 
-## 14. Đối chiếu AC ↔ TC (114 / 114, AC chưa phủ: 0)
+## 14. Đối chiếu AC ↔ TC (118 / 118, AC chưa phủ: 0)
 
 | AC | TC |
 |---|---|
@@ -328,6 +343,10 @@ PW_PORT=<riêng> npx playwright test --project=chromium --workers=1 tests/e2e/be
 | AC-099-9-7 | TC-099-9-8 |
 | AC-099-9-8 | TC-099-9-9 |
 | AC-099-9-9 | TC-099-9-10 |
+| AC-099-9-10 | TC-099-9-13 |
+| AC-099-9-11 | TC-099-9-14 |
+| AC-099-9-12 | TC-099-9-15 |
+| AC-099-9-13 | TC-099-9-16 |
 | AC-099-10-1 | TC-099-10-1 |
 | AC-099-10-2 | TC-099-10-2 |
 | AC-099-10-3 | TC-099-10-3 |
@@ -353,6 +372,7 @@ PW_PORT=<riêng> npx playwright test --project=chromium --workers=1 tests/e2e/be
 | Q-QC-099-2 | AC-099-1-2 «ảnh màn giống 0.9.8»: ngưỡng lệch? | Celine | **Đóng (PD-857: ≤ 1 %, mốc thẻ `v0.9.8` hoặc đầu `rc/0.9.8`)** |
 | Q-QC-099-3 | AC-099-5-5 chim soi bẫy ẩn chưa có bài tự động; màn nào chắc chắn có bẫy ẩn để kiểm? | Ben | **Đóng (PD-858: màn thử vitest, ảnh ở «Hành lang bẫy»)** |
 | Q-QC-099-4 | AC-099-9-9 «khoá như nghề cũ» với Gọi Thú ở làng: làng có cho tung chiêu không? | Celine | **Đóng (PD-859: như nghề cũ, thú ở làng chỉ ghi lại)** |
+| Q-QC-099-5 | AC-099-6-4 ghi «pet không hưởng chỉ số, đồ, cây» nhưng mã (`pet.ts`) lấy 25 % ATK của bé, ATK này đã gồm đồ và cây, như mọi nghề. Giữ chữ nào? | Celine, Mia | TC-6-5 chấm theo mã (25 % ATK hiện tại); đề xuất BA ghi «pet không hưởng hệ số nghề và không cộng hai lần» |
 
 ## 16. Lệnh đếm (chạy ở gốc repo)
 
@@ -371,12 +391,13 @@ print(f'AC {len(ac)} · có TC {len(ac&got)} · thiếu {sorted(ac-got)} · TC {
 PY
 ```
 
-Kết quả (01/01/2027): `AC 114 · có TC 114 · thiếu [] · TC 133 · mồ côi 0`
+Kết quả (01/01/2027, v1.03): `AC 118 · có TC 118 · thiếu [] · TC 137 · mồ côi 0`
 
 ## Lịch sử
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.03 | 2027-01-01 | K-260101-30, K-260101-12: US-099 v1.11 (`cc1b6bd2`). PD-868: sửa 6-5, 8-6 (dấu chim +6 % cả đòn pet); 4-3, 4-7 ghi lại cách đo và mốc (bỏ «321 trượt», «193 trượt»); PD-869: +9-13..9-16 cho AC-099-9-10..13 (TBD, 1.0.0); 8-6 sang L3; +Q-QC-099-5. 133 → 137 TC | (QC) June (QT-4) |
 | v1.02 | 2027-01-01 | K-260101-06: TC-099-5-24 và quy ước mốc: golden so `v0.9.6` (C8); nguồn US-099 hiện hành là v1.10 | (QC) June (QT-4) |
 | v1.01 | 2027-01-01 | K-251231-999: áp PD-856..867, US-099 v1.10. Sửa TC-099-1-3, 5-5, 9-12, 10-7, 11-1; TC-099-11-4 và phần máy thật của 10-7 ghi TBD (PD-867), không xoá ca; đóng Q-QC-099-1..4 | (QC) June (QT-4) |
 | v1.00 | 2027-01-01 | Tạo mới: 114 AC của US-099 v1.09, 133 TC, 5 lô chạy. Thẻ K-251231-983 | (QC) June (QT-4) |
