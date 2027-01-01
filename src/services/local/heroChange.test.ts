@@ -107,6 +107,21 @@ describe('character.change', () => {
     expect([char(c).hp, char(c).mana]).toEqual([1, 0]);
   });
 
+  it('Tủ đồ ghi khiên đứng trước búa hai tay: mặc búa, không kèm khiên (K-251231-982)', async () => {
+    const { h } = await d1();
+    const [hammer] = (await h.ok<{ itemIds: string[] }>('dev.grant', { items: [{ templateId: 'forest_hammer', level: 1, rarity: 'common' }] })).itemIds;
+    const shield = char(h).equipment.shield!;
+    await to(h, 'ranger');
+    const data: SaveData = await h.storage.exportData();
+    const c = data.characters[0]!;
+    data.characters[0] = { ...c, outfits: { guardian: { shield, weapon: hammer! } } };
+    await h.storage.replaceAll(data);
+    const b = await h.reopen();
+    await to(b, 'guardian');
+    expect(char(b).equipment.weapon).toBe(hammer);
+    expect(char(b).equipment.shield).toBeUndefined();
+  });
+
   it('Tủ đồ trỏ món không còn / không mặc được: bỏ qua ô đó, vẫn đổi được', async () => {
     const { h, helmet } = await d1();
     await to(h, 'ranger');

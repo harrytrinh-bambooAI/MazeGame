@@ -1,9 +1,11 @@
 // K-251231-967 (PD-849): app nén gzip gói nhân vật lớn khi gửi; máy không nén được và máy chủ cũ vẫn lưu được.
+import { randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { gunzipSync } from 'node:zlib';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { LocalAccountStore } from '../../src/app/accountId';
+import { RUN_GRANTS_KEPT } from '../../src/domain/loot/runGrants';
 import { HttpAccountApi, SyncedAccountStore, serviceBridge } from '../../src/app/accountServer';
 import { LocalGameService } from '../../src/services/local/LocalGameService';
 import { content, harness, now } from '../../src/services/local/testkit';
@@ -68,6 +70,43 @@ describe('3.000 món chưa bán', () => {
     expect(r.ok).toBe(true);
     const back = JSON.parse(await b.exportCharacter((r as { charId: string }).charId)) as { items: unknown[] };
     expect(back.items).toEqual(save.items);
+  }, 300_000);
+});
+
+describe('ca nặng nhất của sổ phần thưởng (K-251231-982)', () => {
+  // Ván 3 bé ở Lâu Đài: 189 nguồn thưởng + tối đa 180 quái hồi; giữ 5 lượt gần nhất + lượt đang chơi.
+  const KEYS_PER_RUN = 366;
+  const RUNS = RUN_GRANTS_KEPT + 1;
+
+  it('cả gói trên 512 KB khi chưa nén: bé chưa có ID vẫn được cấp, máy khác tải về đủ sổ và đồ', async () => {
+    const storage = new MemoryStorage();
+    const a = await harness(storage);
+    const give = async (n: number) =>
+      (await a.ok<{ itemIds: string[] }>('dev.grant', { items: Array.from({ length: n }, () => ({ templateId: 'forest_ring', level: 10, rarity: 'legendary' })) })).itemIds;
+    await a.ok('item.sell', { itemIds: await give(100), confirm: true });
+    await give(300);
+    const runIds = Array.from({ length: RUNS }, () => randomUUID());
+    await a.ok('maze.save', { mazeKey: 'active', levelId: 'gen:sun_moon_castle:1', seed: 'x', runId: runIds[0]!, state: { pad: 'x'.repeat(4200) } }); // lượt đang chơi dở
+    const grants = runIds.map((run, r) => {
+      return Array.from({ length: KEYS_PER_RUN }, (_, s) => ({ charId: a.charId, key: `run:${run}:e${s}`, requestId: randomUUID(), at: 1_800_000_000_000 + r }));
+    }).flat();
+    await a.storage.commit(grants.map((value) => ({ store: 'grants' as const, op: 'put' as const, value })));
+    const h = await a.reopen();
+    const save = JSON.parse(await h.svc.exportCharacter(h.charId)) as { items: unknown[]; grants: unknown[] };
+    const plain = Buffer.byteLength(JSON.stringify(save));
+    expect(save.grants).toHaveLength(RUNS * KEYS_PER_RUN);
+    expect(plain).toBeGreaterThan(MAX_SAVE_BYTES);
+
+    const { sent, f } = spy();
+    const store = new SyncedAccountStore(new LocalAccountStore(mem()), new HttpAccountApi(base, f), serviceBridge(() => h.svc), mem());
+    const id = await store.ensure(h.charId, 'Bé');
+    expect(id).toMatch(/^B\d{4}$/);
+    const wire = (sent.at(-1)!.body as ArrayBuffer).byteLength;
+    console.log(`[982] ${save.grants.length} khoá: gọn ${plain} B, nén ${wire} B`);
+    expect(wire).toBeLessThanOrEqual(MAX_SAVE_BYTES);
+    const got = (await new HttpAccountApi(base).get(id!)).save as typeof save;
+    expect(got.grants).toEqual(save.grants);
+    expect(got.items).toEqual(save.items);
   }, 300_000);
 });
 

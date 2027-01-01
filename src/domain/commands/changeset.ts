@@ -28,6 +28,7 @@ export class ChangeSet {
   private items = new Map<string, ItemRecord>();
   private stacks = new Map<string, number>();
   private grants: GrantRecord[] = [];
+  private grantAt = 0;
   private closedGrants: string[] = [];
   private sales = new Map<string, SaleRecord>();
   private shopRec: ShopRecord | undefined;
@@ -148,7 +149,13 @@ export class ChangeSet {
   }
 
   markGranted(key: string): void {
-    this.grants.push({ charId: this.char.id, key, requestId: this.ctx.requestId, at: this.ctx.now });
+    // Giờ máy có thể sai: khoá mới luôn đứng sau mọi khoá trong sổ, không thì ván đang chơi bị dọn như ván cũ (K-251231-982).
+    if (!this.grantAt) {
+      let last = 0;
+      for (const g of this.view.grants.values()) if (g.at > last) last = g.at;
+      this.grantAt = Math.max(this.ctx.now, last + 1);
+    }
+    this.grants.push({ charId: this.char.id, key, requestId: this.ctx.requestId, at: this.grantAt });
   }
 
   /** Bỏ khoá phần thưởng của lượt đã đóng. Chỉ gọi lúc mở nhân vật, không gọi giữa ván. */
