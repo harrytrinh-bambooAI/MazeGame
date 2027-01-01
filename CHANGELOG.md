@@ -10,6 +10,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Bài kiểm tra tự động (115 tệp) chuyển sang màn tạo bé hai bước của 1.0.0: chọn bé, rồi chọn nghề (K-260101-178). Game không đổi.
 - Bài kiểm giọng đọc và tầm nhìn ban đêm đo theo khung hình, máy chậm vẫn đo đúng.
 - Đổi đồ với bạn: món đang nằm trong bộ đồ của nghề khác giờ cũng đưa cho bạn được; đổi xong thì bộ đó để trống ô ấy. Đồ đang mặc, khoá ⭐, nhiệm vụ, pet vẫn không đổi; bán vẫn giữ lại đồ của bộ (K-260101-177).
+- Mạng chậm: bé Sát Thủ / Dược Sĩ / Gọi Thú không còn đứng chờ hình nghề tải xong mới vào được Làng hay mê cung; vào ngay bằng hình tạm (hình cũ của bé, hoặc Hộ Vệ), tải xong thì đổi sang đúng hình (K-260101-189).
+- Vừa tới lối ra mà bé bấm Dừng rồi «Về làng» khi máy còn đang lưu: Làng không còn hiện nhầm bảng «Hoàn thành Làng Đom Đóm» (K-260101-179).
 - Màn tạo bé, Bệ Đổi Nghề và Balo không còn ô trống khi hình nghề mới đang tải hoặc tải lỗi: tạm hiện hình Hộ Vệ, tải xong thì đổi sang hình thật. Câu «Đã tải xong» chỉ hiện khi vừa tải xong bản mới (K-260101-172).
 - Sảnh đăng ký: đổi Nam/Nữ hay đổi pet khi hình chưa tải xong thì hình vẫn hiện ra sau đó, không còn ô trống mãi (K-260101-167).
 - Nội bộ: thêm bài kiểm tự động cho việc tải hình ba nghề mới khi cần (mất mạng, chơi chung, Làng) (K-260101-168).
