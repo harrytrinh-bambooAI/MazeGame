@@ -461,7 +461,8 @@ export class HoldInstance implements MechanismInstance {
     if (left < f.best) {
       f.best = left;
       f.stuck = 0;
-    } else if ((f.stuck += dt) >= w.content.hold.stuckMs) {
+      // Đang bị làm chậm thì đồng hồ kẹt chạy chậm theo: đi lâu hơn một ô không phải là kẹt.
+    } else if ((f.stuck += dt * w.slowAt(e.pos) * (e.slowUntil > w.time ? e.slowMul : 1)) >= w.content.hold.stuckMs) {
       f.stuck = 0;
       f.best = Infinity;
       e.pos = center({ tx, ty });
@@ -479,7 +480,7 @@ export class HoldInstance implements MechanismInstance {
     const [points, every] = w.content.hold.gate.damage[kindOf(e)];
     if (f.stand < every - 0.01) return;
     f.stand = Math.max(0, f.stand - every);
-    this.hp = Math.max(0, this.hp - points);
+    this.hp = Math.max(0, this.hp - points * (e.rusher ? w.content.hold.rusherDamageMul : 1));
     w.emit({ type: 'enemyAttack', uid: e.uid });
   }
 }

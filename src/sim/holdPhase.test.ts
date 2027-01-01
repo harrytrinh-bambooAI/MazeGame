@@ -374,7 +374,7 @@ describe('AC-102-5-4, 5-11 🔁 thử lại', () => {
     tough(w);
     let most = 0;
     for (let round = 0; round < 10; round++) {
-      // Đủ ba đợt, đợt 3 (16 con) để sống cả; mỗi lượt quái đã hạ còn nằm trong danh sách.
+      // Đủ ba đợt, đợt 3 (đông nhất) để sống cả; mỗi lượt quái đã hạ còn nằm trong danh sách.
       for (let wave = 0; wave < 3; wave++) {
         h.go(w);
         const last = content.hold.groupIntervalMs * (content.hold.groupsPerWave[wave]! - 1);
@@ -394,7 +394,7 @@ describe('AC-102-5-4, 5-11 🔁 thử lại', () => {
       expect([holdOf(guest).ph, holdOf(guest).hp, holdOf(guest).round]).toEqual(['prep', 100, round + 2]);
     }
     process.stdout.write(`\n[gói tin] 3 bé, cùng lúc tối đa ${most} quái · delta lớn nhất ${max.delta} B · ảnh đầy đủ lớn nhất ${max.full} B · quái còn trong danh sách ${w.enemies.length}\n`);
-    expect(most).toBe(16);
+    expect(most).toBe(content.hold.waves['3']![2]!.reduce((a, b) => a + b));
     expect(Math.max(max.delta, max.full)).toBeLessThan(16384);
   });
 });

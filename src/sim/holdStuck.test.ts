@@ -77,3 +77,21 @@ describe('bé đánh bật lùi liên tục', () => {
     expect(holdOf(w).rescued).toBe(1);
   });
 });
+
+describe('bị làm chậm', () => {
+  it('chậm nặng không phải kẹt: vẫn tiến, 0 lần cứu', () => {
+    const { w, e } = one('forest', content.hold.enemyByRegion['forest']![0], false);
+    w.slowAt = () => 0.2;
+    const x = e.pos.x;
+    run(w, 20000);
+    expect([holdOf(w).rescued, e.pos.x > x + 128]).toEqual([0, true]);
+  });
+
+  it('kẹt thật trong vùng chậm vẫn được cứu', () => {
+    const { w, e } = one('forest', content.hold.enemyByRegion['forest']![0], false);
+    w.slowAt = () => 0.5;
+    const pin = { ...at(3, 3) };
+    for (let i = 0; i < 420; i++) ((e.pos = { ...pin }), run(w, STEP_MS));
+    expect(holdOf(w).rescued).toBe(1);
+  });
+});

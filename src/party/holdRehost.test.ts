@@ -292,7 +292,7 @@ describe('cỡ tin', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
-  it('3 bé Lâu Đài, đợt 3 đủ 16 con, thua rồi thử lại 5 lần, đổi chủ: mọi tin ≤ 15.100 byte', async () => {
+  it('3 bé Lâu Đài, đợt 3 đủ quái, thua rồi thử lại 5 lần, đổi chủ: mọi tin ≤ 15.100 byte', async () => {
     const r = await rig(3, 'sun_moon_castle', 45);
     for (let round = 0; round < 5; round++) {
       for (let wave = 0; wave < 3; wave++) {
@@ -303,7 +303,7 @@ describe('cỡ tin', () => {
         for (let t = 0; t < last + 2000; t += 10000) (await r.tick(600), (h.hp = 100));
         if (wave < 2) (killAll(r.host()), await r.tick(4));
       }
-      expect(alive(r.host()).length).toBe(16);
+      expect(alive(r.host()).length).toBe(content.hold.waves['3']![2]!.reduce((a, b) => a + b));
       holdOf(r.host()).hp = 0;
       await r.tick(4);
       expect(holdOf(r.host()).retry(r.host())).toBe(true);

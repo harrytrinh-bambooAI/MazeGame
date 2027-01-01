@@ -186,7 +186,7 @@ describe('quái chờ ra', () => {
   it('hiện hình quái có sẵn kèm số con ở cửa', () => {
     const t = mount(snap({ size: 3, wave: 2 }));
     expect(t.live().filter((o) => String(o['key']).startsWith('creep_'))).toHaveLength(3);
-    expect(t.live().filter((o) => String(o['text']).startsWith('×')).map((o) => o['text'])).toContain('×8');
+    expect(t.live().filter((o) => String(o['text']).startsWith('×')).map((o) => o['text'])).toContain(`×${content.hold.waves['3']![2]![0]}`);
   });
 });
 

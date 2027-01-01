@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (bản 1.0.2, Giữ Cổng): chỉnh số theo bot (thêm quái cận chiến và quái phá cổng, quái phá cổng đánh cổng gấp đôi); quái bị làm chậm không còn bị nhấc về đường; chế độ vẫn khoá (K-260101-220, 219).
 - Nội bộ (bản 1.0.2, Giữ Cổng): bài đo độ khó có thêm bot «quên cổng», «bé nhỏ», «đứng yên»; chế độ vẫn khoá (K-260101-220).
 - Nội bộ (bản 1.0.2, Giữ Cổng): bé đứng chắn hay đánh bật không còn làm quái bị nhấc về đường (gốc của quái kẹt ở Thành Cổ); chế độ vẫn khoá (K-260101-219).
 - Nội bộ (bản 1.0.2, Giữ Cổng): một phần quái lao thẳng vào cổng không quay sang bé, và sân sạch thì nhóm quái kế ra sau 3 giây; chế độ vẫn khoá (K-260101-220).

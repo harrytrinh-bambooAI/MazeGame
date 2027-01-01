@@ -410,7 +410,7 @@ describe('AC-102-4-10, 4-14 không kẹt', () => {
       expect(wave).toBe(3);
     }
     process.stdout.write(`\n[30 hạt giống] quái ${total} · đứng yên > 5 s: ${worst.still} · lần cứu: ${worst.rescued} · tối đa trừ máu cùng lúc: ${worst.hitters}\n`);
-    expect(total).toBe(30 * 36);
+    expect(total).toBe(30 * content.hold.waves['3']!.flat().reduce((a, b) => a + b));
     expect(worst).toEqual({ still: 0, rescued: 0, hitters: 6 });
   });
 

@@ -1,7 +1,7 @@
 // US-102 K-220: quái phá cổng (AC-102-4-18) và nhóm kế ra sớm khi sân sạch (AC-102-4-16).
 import { describe, expect, it } from 'vitest';
 import { TILE } from './grid';
-import { holdWave } from './holdMap';
+import { holdRushGroups, holdWave } from './holdMap';
 import { at, away, content, mk, run } from './holdTestKit';
 import { holdOf } from './mechanisms/hold';
 import { emptyFrame, mergeSnap, NetMirror } from './netSnapshot';
@@ -32,7 +32,7 @@ function spawned(n: number, wave: number): Enemy[] {
 
 describe('AC-102-4-18 quái phá cổng', () => {
   it('đúng số con mỗi đợt ở 1, 2, 3 bé, đều là cận chiến thường, không thêm quái', () => {
-    const want = [[1, 2, 2], [2, 3, 4], [3, 4, 5]];
+    const want = [1, 2, 3].map((n) => content.hold.rushers[String(n)]!);
     for (const n of [1, 2, 3])
       for (const wave of [0, 1, 2]) {
         const es = spawned(n, wave);
@@ -44,12 +44,31 @@ describe('AC-102-4-18 quái phá cổng', () => {
   });
 
   it('chia từ nhóm cuối ngược lên, mỗi vòng mỗi nhóm một con; trong nhóm là con cận chiến cuối', () => {
-    // 1 bé đợt 1: 4 cận chiến, 3 nhóm [2, 1, 1], 1 con phá cổng → nhóm cuối.
-    expect(spawned(1, 0).map((e) => e.rusher)).toEqual([false, false, false, true]);
-    // 3 bé đợt 1: 8 cận chiến, nhóm [3, 3, 2], 3 con → mỗi nhóm một con, con cuối nhóm.
-    expect(spawned(3, 0).map((e) => e.rusher)).toEqual([false, false, true, false, false, true, false, true]);
-    // 1 bé đợt 3: 4 cận chiến ở hai nhóm đầu, ba nhóm sau không có cận chiến → 2 con vào cuối nhóm 2 và nhóm 1.
-    expect(spawned(1, 2).map((e) => e.rusher)).toEqual([false, true, false, true, false, false, false, false]);
+    // Bảng cố định (số khởi điểm BALANCE 2.9) để bài không đổi theo các vòng chỉnh số.
+    const fixed = {
+      ...content,
+      hold: {
+        ...content.hold,
+        waves: { '1': [[4, 0, 0], [5, 1, 0], [4, 2, 2]], '3': [[8, 0, 0], [9, 3, 0], [8, 4, 4]] } as typeof content.hold.waves,
+        rushers: { '1': [1, 2, 2], '3': [3, 4, 5] },
+      },
+    };
+    const groups = (n: number, wave: number) => holdRushGroups(fixed, 'forest', n, wave);
+    expect(groups(1, 0)).toEqual([0, 0, 1]);
+    expect(groups(3, 0)).toEqual([1, 1, 1]);
+    // Cận chiến chỉ ở hai nhóm đầu: các nhóm sau bị bỏ qua.
+    expect(groups(1, 2)).toEqual([1, 1, 0, 0, 0]);
+    // Nhiều hơn số nhóm: vòng hai lại từ nhóm cuối.
+    expect(groups(3, 2)).toEqual([2, 2, 1, 0, 0]);
+    // Trong nhóm là các con cận chiến cuối.
+    const es = spawned(1, 2);
+    let at = 0;
+    holdWave(content, 'forest', 1, 2).forEach((g, i) => {
+      const mine = es.slice(at, (at += g.length));
+      const melee = mine.filter((e) => e.def.id === MELEE);
+      const k = holdRushGroups(content, 'forest', 1, 2)[i]!;
+      expect(mine.filter((e) => e.rusher)).toEqual(melee.slice(melee.length - k));
+    });
   });
 
   it('boss nhỏ không phải quái phá cổng', () => {
@@ -88,7 +107,8 @@ describe('AC-102-4-18 quái phá cổng', () => {
     expect(h.modeOf(e.uid)).toBe('slot');
     const gate = h.hp;
     run(w, 4100);
-    expect(gate - h.hp).toBe(2);
+    // Đánh cổng theo `rusherDamageMul` (BALANCE 2.9).
+    expect(gate - h.hp).toBe(2 * content.hold.rusherDamageMul);
     expect(hero.hp).toBe(hp);
   });
 
