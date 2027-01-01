@@ -5,6 +5,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 ## [Chưa phát hành]
 
 - Chơi chung: máy khách chỉ đúng việc "làm tiếp" như chủ phòng (bản đồ to, gợi ý, mũi tên), kể cả ở mê cung có công tắc, van, xe mỏ, đĩa Nhật/Nguyệt.
+- Bài kiểm chơi chung đo thời gian tính đường bằng giờ thật.
 
 - Sửa: xoay điện thoại khi đang ở màn Dừng không còn hiện khung «game gặp trục trặc» (K-251231-955).
 - Bài kiểm tự động của màn Dừng đã theo màn bản đồ mới (không đổi gì trong game) (K-251231-929).

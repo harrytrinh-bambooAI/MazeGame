@@ -211,16 +211,17 @@ describe('K-260101-25 việc "làm tiếp" ở máy khách', () => {
   });
 
   it('chỉ tính lại khi có bé sang ô khác; thời gian mỗi lần ở mê cung to nhất', async () => {
+    vi.useRealTimers(); // đo giờ thật
     const ids = REGIONS.map((g) => `gen:${g}:size1`);
     const big = ids.map((id) => resolveLevel(content, id, 20, undefined, 2).level).sort((a, b) => b.grid.w * b.grid.h - a.grid.w * a.grid.h)[0]!;
     const w = new World(big, content, { seed: 's', party: [seatFromSummary(SeatSummary.parse({ stats: referenceHeroStats(content, 'mage', LV), weapon: 'wand', shield: false, pet: null, skills: {}, gear: { rangedDamage: 0, skillCost: 0, cdr: 0, manaRegen: 0, specials: [] }, potionPct: 0.35 }))] });
     const N = 500;
-    let t = performance.now();
+    let t = Number(process.hrtime.bigint()) / 1e6;
     for (let i = 0; i < N; i++) w.refreshFlow(true);
-    const full = (performance.now() - t) / N;
-    t = performance.now();
+    const full = (Number(process.hrtime.bigint()) / 1e6 - t) / N;
+    t = Number(process.hrtime.bigint()) / 1e6;
     for (let i = 0; i < N; i++) w.refreshFlow();
-    const skip = (performance.now() - t) / N;
+    const skip = (Number(process.hrtime.bigint()) / 1e6 - t) / N;
     console.log(`to nhất ${big.grid.w}x${big.grid.h}: BFS ${full.toFixed(3)} ms, khung không đổi ô ${skip.toFixed(4)} ms`);
   });
 });
