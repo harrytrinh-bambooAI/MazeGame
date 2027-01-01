@@ -13,7 +13,6 @@ const reqId = (id: string, step: 'prep' | 'commit' | 'abort') => `trade:${id}:${
 const MSG: Record<string, string> = {
   NOT_OWNED: 'Món này không còn trong balo.',
   EQUIPPED: 'Món đang mặc — hãy tháo ra trước.',
-  OUTFIT: 'Món này thuộc bộ đồ của nghề khác.',
   LOCKED: 'Món đã khoá ⭐.',
   FORBIDDEN: 'Món này không đổi được.',
   QUEST_ITEM: '🔒 Vật nhiệm vụ không đổi được.',
@@ -132,7 +131,9 @@ export const tradeCommit: CommandHandler<TradeCommitCommand, TradeCommitResult> 
   const trades = { ...(view.character.trades ?? {}) };
   const done: TradeRecord = { ...t, state: 'done', got: got.map((g) => g.id) };
   trades[cmd.tradeId] = done;
-  cs.patchCharacter({ gold: view.character.gold + t.get.gold, escrowGold: Math.max(0, (view.character.escrowGold ?? 0) - t.give.gold), trades });
+  // K-260101-177: món đã đưa đi thì gỡ khỏi bộ đã nhớ của nghề khác (bộ rỗng vẫn giữ: đổi sang chỉ thấy ô trống).
+  const outfits = view.character.outfits && Object.fromEntries(Object.entries(view.character.outfits).map(([cls, set]) => [cls, Object.fromEntries(Object.entries(set ?? {}).filter(([, id]) => !t.give.itemIds.includes(id)))]));
+  cs.patchCharacter({ gold: view.character.gold + t.get.gold, escrowGold: Math.max(0, (view.character.escrowGold ?? 0) - t.give.gold), trades, ...(outfits ? { outfits } : {}) });
   cs.emit({ type: 'trade.done', tradeId: cmd.tradeId });
   return cs.ok('TRADE_COMMIT', { state: 'done', gotItemIds: done.got!, gold: view.character.gold + t.get.gold });
 };
