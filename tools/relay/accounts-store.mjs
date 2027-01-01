@@ -241,7 +241,15 @@ export function redisStore({ url, token, fetch, prefix = 'mcas_' }) {
           return 'full';
         }
         // XX: chỉ ghi lên bản ghi còn đó (rename-id / xoá xen giữa thì không dựng lại; tạo mới đi createAccount, không qua đây).
-        const [ok] = await pipeline([['SET', A(id), s, 'XX']]);
+        let ok;
+        try {
+          [ok] = await pipeline([['SET', A(id), s, 'XX']]);
+        } catch (e) {
+          // SET hỏng: bị từ chối = chắc chắn chưa ghi. Mất mạng = chưa rõ: đọc lại, còn bản cũ mới trả chỗ (không đọc được thì để dư, không đếm thiếu).
+          const unwritten = e.rejected !== undefined || (await pipeline([['GET', A(id)]]).then(([v]) => v === was, () => false));
+          if (unwritten) await giveBack().catch(() => {});
+          throw e;
+        }
         if (ok !== 'OK') {
           await giveBack();
           return false;
