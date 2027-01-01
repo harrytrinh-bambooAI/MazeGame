@@ -76,9 +76,9 @@ export const staff = (x, y, k, o = {}) => at(x, y, k, o, 32, o.head ? 16 : 32,
   poly([[25, 30], [29, 30], [27, 36]], A.neW, { sw: 1.8 }), poly([[39, 30], [35, 30], [37, 36]], A.neW, { sw: 1.8 }));
 
 /** Dây leo: mực ngoài, thân xanh, sống sáng. */
-export const vine = (d, w = 4.6, o = {}) => path(d, 'none', { sw: w + 4, stroke: C.ink, op: o.op }) + path(d, 'none', { sw: w, stroke: o.col ?? A.leaf, op: o.op }) + (o.hi === false ? '' : path(d, 'none', { sw: w * 0.3, stroke: A.leafL, op: o.op }));
+export const vine = (d, w = 4.6, o = {}) => path(d, 'none', { sw: w + (o.ink ?? 4), stroke: C.ink, op: o.op }) + path(d, 'none', { sw: w, stroke: o.col ?? A.leaf, op: o.op }) + (o.hi === false ? '' : path(d, 'none', { sw: w * 0.3, stroke: A.leafL, op: o.op }));
 /** Gai nhọn mọc theo hướng r (độ, 0 = lên). */
-export const thorn = (x, y, r, k = 1, col = A.leafL) => poly([[-3.4, 1.5], [0, -8], [3.4, 1.5]].map(([a, b]) => { const t = (r * Math.PI) / 180; return [x + (a * Math.cos(t) - b * Math.sin(t)) * k, y + (a * Math.sin(t) + b * Math.cos(t)) * k]; }), col, { sw: 1.9 });
+export const thorn = (x, y, r, k = 1, col = A.leafL, sw = 1.9) => poly([[-3.4, 1.5], [0, -8], [3.4, 1.5]].map(([a, b]) => { const t = (r * Math.PI) / 180; return [x + (a * Math.cos(t) - b * Math.sin(t)) * k, y + (a * Math.sin(t) + b * Math.cos(t)) * k]; }), col, { sw });
 /** Mũi roi hổ phách hình thoi. */
 export const tip = (x, y, r, k = 1) => at(x, y, k, { rot: r }, 0, 0, poly([[-4, -4], [9, 0], [-4, 4], [-7, 0]], A.ne, { sw: 2.2 }));
 /** Cán roi (gốc ở giữa cán, +x ra phía dây). */

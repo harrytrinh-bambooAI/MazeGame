@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chuẩn bị nghề Người Gọi Thú (đang khoá): hiệu ứng 10 chiêu, đòn thường của 3 vũ khí và dây trói quấn quái, vòng vùng khớp đúng tầm chiêu (K-251231-933, Heather).
 - Chuẩn bị nghề Người Gọi Thú (đang khoá): icon nghề, 10 chiêu, 3 vũ khí, 16 nút cây, dấu trói, dấu con mồi và 16 icon món đồ gồm bộ Bạn Thú Giáp; bé chơi nghề khác không phải tải (K-251231-933, Heather).
 - Nội bộ: kiểm kê icon và hiệu ứng chiêu của nghề Người Gọi Thú, thêm script đếm khung (K-251231-933, Heather).
 

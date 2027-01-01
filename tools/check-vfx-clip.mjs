@@ -11,7 +11,7 @@ import { Resvg } from '@resvg/resvg-js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SIZE = 128, PAD = 64, W = SIZE + PAD * 2;
-const ATLASES = ['fx_skills', 'fx_skills_ranger', 'fx_weapons', 'fx_magic', 'fx_ranged'];
+const ATLASES = ['fx_skills', 'fx_skills_ranger', 'fx_weapons', 'fx_magic', 'fx_ranged', 'fx_beastmaster'];
 const argv = process.argv.slice(2);
 const opt = (k) => (argv.includes(k) ? argv.splice(argv.indexOf(k), 2)[1] : undefined);
 const jsonOut = opt('--json');

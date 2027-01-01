@@ -527,6 +527,30 @@
       }
     },
     {
+      "key": "fx_beastmaster-0",
+      "group": "fx_beastmaster",
+      "png": {
+        "1": "atlases/fx_beastmaster-0.png",
+        "2": "atlases/fx_beastmaster-0@2x.png"
+      },
+      "json": {
+        "1": "atlases/fx_beastmaster-0.json",
+        "2": "atlases/fx_beastmaster-0@2x.json"
+      }
+    },
+    {
+      "key": "fx_beastmaster-1",
+      "group": "fx_beastmaster",
+      "png": {
+        "1": "atlases/fx_beastmaster-1.png",
+        "2": "atlases/fx_beastmaster-1@2x.png"
+      },
+      "json": {
+        "1": "atlases/fx_beastmaster-1.json",
+        "2": "atlases/fx_beastmaster-1@2x.json"
+      }
+    },
+    {
       "key": "fx_enemies",
       "group": "fx_enemies",
       "png": {
@@ -11196,6 +11220,300 @@
       "loop": false
     },
     {
+      "key": "fx_beastmaster.beast_root_wrap.side",
+      "atlas": "fx_beastmaster-0",
+      "frames": [
+        "beast_root_wrap_side/00",
+        "beast_root_wrap_side/01",
+        "beast_root_wrap_side/02",
+        "beast_root_wrap_side/03",
+        "beast_root_wrap_side/04",
+        "beast_root_wrap_side/05"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "fx_beastmaster.beaststaff_slam.side",
+      "atlas": "fx_beastmaster-0",
+      "frames": [
+        "beaststaff_slam_side/00",
+        "beaststaff_slam_side/01",
+        "beaststaff_slam_side/02",
+        "beaststaff_slam_side/03",
+        "beaststaff_slam_side/04",
+        "beaststaff_slam_side/05",
+        "beaststaff_slam_side/06"
+      ],
+      "fps": 18,
+      "loop": false
+    },
+    {
+      "key": "fx_beastmaster.kit_beastmaster_sinhvat_10.side",
+      "atlas": "fx_beastmaster-0",
+      "frames": [
+        "kit_beastmaster_sinhvat_10_side/00",
+        "kit_beastmaster_sinhvat_10_side/01",
+        "kit_beastmaster_sinhvat_10_side/02",
+        "kit_beastmaster_sinhvat_10_side/03"
+      ],
+      "fps": 16,
+      "loop": true
+    },
+    {
+      "key": "fx_beastmaster.kit_beastmaster_sinhvat_10_hit.side",
+      "atlas": "fx_beastmaster-0",
+      "frames": [
+        "kit_beastmaster_sinhvat_10_hit_side/00",
+        "kit_beastmaster_sinhvat_10_hit_side/01",
+        "kit_beastmaster_sinhvat_10_hit_side/02",
+        "kit_beastmaster_sinhvat_10_hit_side/03",
+        "kit_beastmaster_sinhvat_10_hit_side/04"
+      ],
+      "fps": 20,
+      "loop": false
+    },
+    {
+      "key": "fx_beastmaster.kit_beastmaster_sinhvat_20.side",
+      "atlas": "fx_beastmaster-0",
+      "frames": [
+        "kit_beastmaster_sinhvat_20_side/00",
+        "kit_beastmaster_sinhvat_20_side/01",
+        "kit_beastmaster_sinhvat_20_side/02",
+        "kit_beastmaster_sinhvat_20_side/03",
+        "kit_beastmaster_sinhvat_20_side/04",
+        "kit_beastmaster_sinhvat_20_side/05",
+        "kit_beastmaster_sinhvat_20_side/06",
+        "kit_beastmaster_sinhvat_20_side/07"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "fx_beastmaster.kit_beastmaster_sinhvat_30.side",
+      "atlas": "fx_beastmaster-0",
+      "frames": [
+        "kit_beastmaster_sinhvat_30_side/00",
+        "kit_beastmaster_sinhvat_30_side/01",
+        "kit_beastmaster_sinhvat_30_side/02",
+        "kit_beastmaster_sinhvat_30_side/03",
+        "kit_beastmaster_sinhvat_30_side/04",
+        "kit_beastmaster_sinhvat_30_side/05",
+        "kit_beastmaster_sinhvat_30_side/06",
+        "kit_beastmaster_sinhvat_30_side/07"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "key": "fx_beastmaster.kit_beastmaster_sinhvat_40.side",
+      "atlas": "fx_beastmaster-0",
+      "frames": [
+        "kit_beastmaster_sinhvat_40_side/00",
+        "kit_beastmaster_sinhvat_40_side/01",
+        "kit_beastmaster_sinhvat_40_side/02",
+        "kit_beastmaster_sinhvat_40_side/03"
+      ],
+      "fps": 16,
+      "loop": true
+    },
+    {
+      "key": "fx_beastmaster.kit_beastmaster_sinhvat_40_hit.side",
+      "atlas": "fx_beastmaster-0",
+      "frames": [
+        "kit_beastmaster_sinhvat_40_hit_side/00",
+        "kit_beastmaster_sinhvat_40_hit_side/01",
+        "kit_beastmaster_sinhvat_40_hit_side/02",
+        "kit_beastmaster_sinhvat_40_hit_side/03",
+        "kit_beastmaster_sinhvat_40_hit_side/04"
+      ],
+      "fps": 20,
+      "loop": false
+    },
+    {
+      "key": "fx_beastmaster.kit_beastmaster_sinhvat_50.side",
+      "atlas": "fx_beastmaster-0",
+      "frames": [
+        "kit_beastmaster_sinhvat_50_side/00",
+        "kit_beastmaster_sinhvat_50_side/01",
+        "kit_beastmaster_sinhvat_50_side/02",
+        "kit_beastmaster_sinhvat_50_side/03",
+        "kit_beastmaster_sinhvat_50_side/04",
+        "kit_beastmaster_sinhvat_50_side/05",
+        "kit_beastmaster_sinhvat_50_side/06",
+        "kit_beastmaster_sinhvat_50_side/07"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "key": "fx_beastmaster.kit_beastmaster_sinhvat_50_hit.side",
+      "atlas": "fx_beastmaster-0",
+      "frames": [
+        "kit_beastmaster_sinhvat_50_hit_side/00",
+        "kit_beastmaster_sinhvat_50_hit_side/01",
+        "kit_beastmaster_sinhvat_50_hit_side/02",
+        "kit_beastmaster_sinhvat_50_hit_side/03",
+        "kit_beastmaster_sinhvat_50_hit_side/04",
+        "kit_beastmaster_sinhvat_50_hit_side/05"
+      ],
+      "fps": 16,
+      "loop": false
+    },
+    {
+      "key": "fx_beastmaster.kit_beastmaster_thucvat_10.side",
+      "atlas": "fx_beastmaster-0",
+      "frames": [
+        "kit_beastmaster_thucvat_10_side/00",
+        "kit_beastmaster_thucvat_10_side/01",
+        "kit_beastmaster_thucvat_10_side/02",
+        "kit_beastmaster_thucvat_10_side/03",
+        "kit_beastmaster_thucvat_10_side/04",
+        "kit_beastmaster_thucvat_10_side/05",
+        "kit_beastmaster_thucvat_10_side/06",
+        "kit_beastmaster_thucvat_10_side/07"
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "key": "fx_beastmaster.kit_beastmaster_thucvat_20.side",
+      "atlas": "fx_beastmaster-0",
+      "frames": [
+        "kit_beastmaster_thucvat_20_side/00",
+        "kit_beastmaster_thucvat_20_side/01",
+        "kit_beastmaster_thucvat_20_side/02",
+        "kit_beastmaster_thucvat_20_side/03"
+      ],
+      "fps": 14,
+      "loop": true
+    },
+    {
+      "key": "fx_beastmaster.kit_beastmaster_thucvat_20_hit.side",
+      "atlas": "fx_beastmaster-0",
+      "frames": [
+        "kit_beastmaster_thucvat_20_hit_side/00",
+        "kit_beastmaster_thucvat_20_hit_side/01",
+        "kit_beastmaster_thucvat_20_hit_side/02",
+        "kit_beastmaster_thucvat_20_hit_side/03",
+        "kit_beastmaster_thucvat_20_hit_side/04"
+      ],
+      "fps": 18,
+      "loop": false
+    },
+    {
+      "key": "fx_beastmaster.kit_beastmaster_thucvat_30.side",
+      "atlas": "fx_beastmaster-1",
+      "frames": [
+        "kit_beastmaster_thucvat_30_side/00",
+        "kit_beastmaster_thucvat_30_side/01",
+        "kit_beastmaster_thucvat_30_side/02",
+        "kit_beastmaster_thucvat_30_side/03",
+        "kit_beastmaster_thucvat_30_side/04",
+        "kit_beastmaster_thucvat_30_side/05",
+        "kit_beastmaster_thucvat_30_side/06",
+        "kit_beastmaster_thucvat_30_side/07"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "fx_beastmaster.kit_beastmaster_thucvat_40.side",
+      "atlas": "fx_beastmaster-1",
+      "frames": [
+        "kit_beastmaster_thucvat_40_side/00",
+        "kit_beastmaster_thucvat_40_side/01",
+        "kit_beastmaster_thucvat_40_side/02",
+        "kit_beastmaster_thucvat_40_side/03",
+        "kit_beastmaster_thucvat_40_side/04",
+        "kit_beastmaster_thucvat_40_side/05",
+        "kit_beastmaster_thucvat_40_side/06",
+        "kit_beastmaster_thucvat_40_side/07"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "fx_beastmaster.kit_beastmaster_thucvat_40_hit.side",
+      "atlas": "fx_beastmaster-1",
+      "frames": [
+        "kit_beastmaster_thucvat_40_hit_side/00",
+        "kit_beastmaster_thucvat_40_hit_side/01",
+        "kit_beastmaster_thucvat_40_hit_side/02",
+        "kit_beastmaster_thucvat_40_hit_side/03",
+        "kit_beastmaster_thucvat_40_hit_side/04",
+        "kit_beastmaster_thucvat_40_hit_side/05"
+      ],
+      "fps": 14,
+      "loop": false
+    },
+    {
+      "key": "fx_beastmaster.kit_beastmaster_thucvat_50.side",
+      "atlas": "fx_beastmaster-1",
+      "frames": [
+        "kit_beastmaster_thucvat_50_side/00",
+        "kit_beastmaster_thucvat_50_side/01",
+        "kit_beastmaster_thucvat_50_side/02",
+        "kit_beastmaster_thucvat_50_side/03",
+        "kit_beastmaster_thucvat_50_side/04",
+        "kit_beastmaster_thucvat_50_side/05",
+        "kit_beastmaster_thucvat_50_side/06",
+        "kit_beastmaster_thucvat_50_side/07"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "fx_beastmaster.vinewhip_hit.side",
+      "atlas": "fx_beastmaster-1",
+      "frames": [
+        "vinewhip_hit_side/00",
+        "vinewhip_hit_side/01",
+        "vinewhip_hit_side/02",
+        "vinewhip_hit_side/03"
+      ],
+      "fps": 22,
+      "loop": false
+    },
+    {
+      "key": "fx_beastmaster.vinewhip_lash.side",
+      "atlas": "fx_beastmaster-1",
+      "frames": [
+        "vinewhip_lash_side/00",
+        "vinewhip_lash_side/01",
+        "vinewhip_lash_side/02",
+        "vinewhip_lash_side/03",
+        "vinewhip_lash_side/04",
+        "vinewhip_lash_side/05"
+      ],
+      "fps": 20,
+      "loop": false
+    },
+    {
+      "key": "fx_beastmaster.whistle_hit.side",
+      "atlas": "fx_beastmaster-1",
+      "frames": [
+        "whistle_hit_side/00",
+        "whistle_hit_side/01",
+        "whistle_hit_side/02",
+        "whistle_hit_side/03"
+      ],
+      "fps": 22,
+      "loop": false
+    },
+    {
+      "key": "fx_beastmaster.whistle_wave.side",
+      "atlas": "fx_beastmaster-1",
+      "frames": [
+        "whistle_wave_side/00",
+        "whistle_wave_side/01",
+        "whistle_wave_side/02",
+        "whistle_wave_side/03"
+      ],
+      "fps": 14,
+      "loop": true
+    },
+    {
       "key": "fx_enemies.badge_moon.side",
       "atlas": "fx_enemies",
       "frames": [
@@ -19247,6 +19565,8 @@
       "assassin_f-1",
       "assassin_m-0",
       "assassin_m-1",
+      "fx_beastmaster-0",
+      "fx_beastmaster-1",
       "fx_enemies",
       "fx_magic",
       "fx_ranged",
