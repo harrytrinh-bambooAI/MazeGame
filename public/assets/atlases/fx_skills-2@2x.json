@@ -1013,15 +1013,15 @@
     "x": 996,
     "y": 968,
     "w": 150,
-    "h": 190
+    "h": 187
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 49,
-    "y": 0,
+    "y": 3,
     "w": 150,
-    "h": 190
+    "h": 187
    },
    "sourceSize": {
     "w": 256,

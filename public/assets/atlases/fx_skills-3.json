@@ -2,7 +2,7 @@
  "frames": {
   "kit_mage_bang_20_scepter_v1_side/00": {
    "frame": {
-    "x": 978,
+    "x": 904,
     "y": 929,
     "w": 25,
     "h": 22
@@ -194,10 +194,10 @@
   },
   "kit_mage_bang_30_scepter_side/00": {
    "frame": {
-    "x": 904,
+    "x": 933,
     "y": 929,
     "w": 70,
-    "h": 30
+    "h": 21
    },
    "rotated": false,
    "trimmed": true,
@@ -205,7 +205,7 @@
     "x": 29,
     "y": 98,
     "w": 70,
-    "h": 30
+    "h": 21
    },
    "sourceSize": {
     "w": 128,
