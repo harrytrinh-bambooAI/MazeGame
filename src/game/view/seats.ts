@@ -1,9 +1,9 @@
 // Ghế trong ván đội (TECH-101 T7): màu theo ghế, số ghế = chỗ trong sim + 1, và đếm GHẾ CÒN GIỮ (`PartyInfo.party[i] >= 0`).
 // Bé vắng dưới 150 giây vẫn là ghế còn giữ; bé đã rời hẳn thành −1 (`forgetLeft`).
 
-/** 6 màu ghế (PARTY-101-4-6 mục 1). 3 màu đầu giữ nguyên bản cũ. */
-export const SEAT_CSS = ['#2DE2FF', '#FF7AB8', '#B8FF3C', '#FFFFFF', '#3F7DFF', '#12A577'] as const;
-export const SEAT_COLORS = [0x2de2ff, 0xff7ab8, 0xb8ff3c, 0xffffff, 0x3f7dff, 0x12a577] as const;
+import { SEAT_COLORS, SEAT_CSS } from '@/domain/seatColors';
+
+export { SEAT_COLORS, SEAT_CSS };
 
 export const heldCount = (party: readonly number[]) => party.filter((ls) => ls >= 0).length;
 /** Từ 4 ghế còn giữ thì dùng mẫu 4–6 (HUD 6, thẻ viên thuốc); còn lại như đội 3. */
