@@ -139,13 +139,13 @@ describe('kéo, trói (AC-099-5-9, 5-10, 5-11)', () => {
     const e = foe(w, 2 * TILE + 100, 0);
     const s = foe(w, 2 * TILE, 100);
     setDef(s, { shield: {} as never });
-    const [x0, sx0] = [e.pos.x, s.pos.x];
+    const [x0, sx0, sy0] = [e.pos.x, s.pos.x, s.pos.y];
     const at = [w.beasts[0]!.x, w.beasts[0]!.y];
     w.hero.pos.x -= 40; // gấu đứng yên dù bé đi chỗ khác
     step(w, ms(2000));
     expect([w.beasts[0]!.x, w.beasts[0]!.y]).toEqual(at);
     expect(e.pos.x).toBeLessThan(x0 - 20);
-    expect(s.pos.x).toBe(sx0);
+    expect([s.pos.x, s.pos.y]).toEqual([sx0, sy0]); // K928 P6: quái khiên đứng lệch theo trục y
     expect(lost(e)).toBe(0);
   });
   it('gấu kéo kèm trói (dạng c): vẫn kéo được', () => {
