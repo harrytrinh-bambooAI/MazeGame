@@ -28,5 +28,5 @@
 /* Bé chờ ⏳ ở làng riêng (tổ 6): chỉ icon, giữa-dưới, trong vùng an toàn; không nhận chạm. */
 .wait-chip { position: fixed; z-index: 55; left: 50%; bottom: max(8px, var(--sa-b, 0px)); transform: translateX(-50%); width: 44px; height: 44px; border-radius: 50%; background: #10243a; border: 2px solid #ffd84a; display: grid; place-items: center; font-size: 24px; line-height: 1; pointer-events: none }
 /* AC-101-6-10: «↩ Về đội» ở chỗ chip ⏳ (và trong sảnh). */
-.wait-chip.back { pointer-events: auto; padding: 0; color: #ffd84a; font-weight: 800; font-size: 28px; cursor: pointer }
+.wait-chip.back { z-index: 56; pointer-events: auto; padding: 0; color: #ffd84a; font-weight: 800; font-size: 28px; cursor: pointer }
 .lb-return { min-width: 56px; min-height: 44px; font-size: 26px; font-weight: 800 }
