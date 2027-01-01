@@ -3,9 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { iconFrames as frames, iconStyle, loadIconFrames, loadPairPortraits, onIconsLoaded } from '@/assets/iconFrames';
 import type { Content, RarityId } from '@/content';
 import type { ItemRecord } from '@/domain/records';
-import { AtlasSprite } from './atlasSprite';
 import { baseAtlas } from '@/assets/pairs';
-import { heroAtlas } from '@/domain/character/look';
 
 export function Icon({ atlas, frame, size = 40, title }: { atlas: string; frame: string; size?: number; title?: string }) {
   const [, force] = useState(0);
@@ -22,17 +20,6 @@ export function Icon({ atlas, frame, size = 40, title }: { atlas: string; frame:
   const f = frames.get(`${atlas}/${frame}`) ?? (kid ? frames.get(`${atlas}/${baseAtlas(frame)}`) : undefined);
   const px = `${size}px`;
   if (frame.endsWith('.svg')) return <img class="icon" src={`${import.meta.env.BASE_URL}${frame}`} alt="" title={title} style={{ width: px, height: px }} />; // icon tab Trấn Phái (chiêu phụ)
-  // K-596: icons_portraits chưa có khung Sát Thủ → lấy đầu từ atlas assassin_m/f (Dom), không để ô trống / hình nghề khác
-  if (!f && atlas === 'icons_portraits' && frame.startsWith('assassin_')) {
-    const g = /female|_f$/.test(frame) ? 'f' : 'm';
-    return (
-      <span class="icon" title={title} style={{ width: px, height: px, position: 'relative', overflow: 'hidden', display: 'inline-block', borderRadius: '50%' }}>
-        <span style={{ position: 'absolute', left: `${-1.033 * size}px`, top: `${-0.417 * size}px` }}>
-          <AtlasSprite group={heroAtlas('assassin', g)} names={['idle_down']} size={Math.round(size * 3)} />
-        </span>
-      </span>
-    );
-  }
   // Chiêu lớn T4 của Lối (`tal_<lối>_t4`) chưa có khung trong atlas → dùng hình tầng 4 của Lối, không để ô trống.
   const lane = !f && atlas === 'icons_skills' ? /^tal_(.+)_t4$/.exec(frame)?.[1] : undefined;
   if (lane) return <img class="icon" title={title} src={`icons/talent/${lane}_t4.svg`} alt="" style={{ width: px, height: px }} />;
