@@ -1,7 +1,7 @@
 // K-260101-60 · Chủ chọn chế độ, khách nhận; máy thiếu thì biết; tải lại giữ nguyên.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeNetwork } from './fake';
-import { LanSession, type SessionOptions } from './session';
+import { LanSession, SAVED_SEAT_KEY, type SessionOptions } from './session';
 import { lackingSeats } from './room';
 import { parseAppMsg, type HeroProfile } from './protocol';
 
@@ -72,5 +72,26 @@ describe('chế độ qua mạng', () => {
     expect(h2.takeRestoredPick()).toBeNull();
     expect(h2.room.picks[h2.room.me]).toEqual(chosen);
     expect(g.room.picks[g.room.host]).toEqual(chosen);
+  });
+  it('chỗ lưu của bản trước (không có pick): Về đội giữ lựa chọn sảnh đang có, 🚀 sáng (M-1)', async () => {
+    const { net, mk } = setup();
+    const storage = mem();
+    const [h, g] = [mk({ storage }), mk()];
+    await join(h, g);
+    h.setPick('forest', undefined, 'f');
+    g.setPick('forest', undefined, 'f');
+    await tick();
+    expect(h.canStart).toBe(true);
+    net.all[0]!.drop();
+    (h as unknown as { conn: { stop(): void } }).conn.stop();
+    const saved = JSON.parse(storage.getItem(SAVED_SEAT_KEY)!);
+    delete saved.pick;
+    storage.setItem(SAVED_SEAT_KEY, JSON.stringify(saved));
+    const h2 = mk({ storage });
+    h2.setPick('forest', undefined, 'f'); // sảnh mới mở: effect chạy một lần
+    h2.rejoinSaved();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(h2.room.picks[h2.room.me]).toEqual({ r: 'forest', m: 'f' });
+    expect(h2.canStart).toBe(true);
   });
 });

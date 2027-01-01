@@ -510,7 +510,9 @@ export class LanSession {
     this.resumed = true;
     this.base = sv.base;
     // Đội trưởng tải lại: relay không nhớ tin của phòng, nên lấy lại lựa chọn từ chỗ đã lưu (0 byte dây mới).
-    this.myPick = this.restored = sv.pick ?? null;
+    this.restored = sv.pick ?? null;
+    // Chỗ lưu của bản trước không có `pick`: giữ lựa chọn sảnh vừa đặt, đừng xoá (M-1, 🚀 mờ).
+    if (sv.pick) this.myPick = sv.pick;
     this.dispatch({ type: 'connecting' });
     this.conn.start({ t: 'rejoin', code: sv.code, seat: sv.seat, token: sv.token });
     return true;
