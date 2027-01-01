@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- (Đội 4–6 bé, đang tắt) Đánh trùm: thanh trùm che chỗ trên đầu thì thẻ tên của mình xuống dưới chân để vẫn đọc được (Charlie, K-260101-136).
 - (Đội 4–6 bé, đang tắt) Tên ngắn như «Bo», «Sữa» trên thẻ trong ván hiện đủ, không còn bị cắt thành «B…»; thêm bài chụp sáu bé (Charlie, K-260101-136).
 - (Đội 4–6 bé, đang tắt) Trong ván: thêm ba màu trắng, xanh dương, lục ngọc và số 1–6; đứng sát thì thẻ tên xuống dưới chân; ô sáu bé có đủ ngã, mất mạng, đang chờ, về ba bé thì ô như cũ; tay trái không còn đè nút Chém và chiêu; bạn đã rời không còn thẻ tên nổi trên mê cung (Charlie, K-260101-136).
 - (Thiết kế 1.0.1) Mẫu hình đội 4–6 bé: ba màu ghế mới kèm số 1–6, bảng bạn bè trong ván, sảnh, màn kết quả và Thẻ Đội; game chưa đổi (Dom, K-260101-130).

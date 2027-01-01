@@ -24,7 +24,7 @@ describe('màu và ghế', () => {
   });
   it('ô HUD: mình trước, bạn theo ghế, bỏ ghế đã rời (số giữ nguyên), bé chờ không có số', () => {
     const members = [0, 2, 3, 4, 5, 7].map((seat) => ({ seat }));
-    expect(hud6Tiles([0, -1, 2, 3, 4, 5], 2, 2, members)).toEqual([
+    expect(hud6Tiles([0, -1, 2, 3, 4, 5], 2, members)).toEqual([
       { lan: 2, seat: 2 }, { lan: 0, seat: 0 }, { lan: 3, seat: 3 }, { lan: 4, seat: 4 }, { lan: 5, seat: 5 }, { lan: 7, seat: null },
     ]);
   });
@@ -110,6 +110,15 @@ describe('K-260101-131: thẻ của bé đã rời', () => {
     const shown = made.filter((o) => o.visible).map((o) => o.text);
     expect(shown).toEqual(expect.arrayContaining(['Bo', 'Sữa', 'Kem', 'Mít Ướt']));
     expect(shown.some((t) => t.startsWith('Chuối') && t.endsWith('…'))).toBe(true);
+  });
+  it('đội 6: thanh trùm che chỗ trên đầu mình thì thẻ của mình xuống chân', () => {
+    const heroes = Array.from({ length: 6 }, (_, seat) => ({ seat, pos: { x: seat * 300, y: 300 }, state: 'idle', removed: false, reviveMs: 0, downedUntil: 0 }));
+    for (const [top, low] of [[0, false], [120, false], [200, true]] as const) {
+      const { scene } = fake();
+      const marks = new PartyMarks(scene as never, { heroes, time: 0 } as unknown as World, [], 0, () => false, () => null, () => undefined, () => [0, 1, 2, 3, 4, 5], () => ({ zone: null, tip: false, top }));
+      marks.update(0);
+      expect(marks.big!.boxes.find((b) => b.seat === 0)!.low).toBe(low);
+    }
   });
   for (const n of [2, 3, 6]) {
     it(`đội ${n}: bé đã rời hẳn không còn thẻ tên; bé mất mạng thì còn`, () => {

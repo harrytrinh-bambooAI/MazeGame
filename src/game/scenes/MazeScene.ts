@@ -341,7 +341,7 @@ export class MazeScene extends Phaser.Scene {
         return e ? { ...e, now } : null;
       }, (seat) => party.pingOf(seat), () => party.info.party, () => {
         const hud = this.scene.get('Hud') as HudScene | undefined;
-        return hud?.scene.isActive() ? { zone: hud.tagZone(), tip: hud.bossTipOn() } : { zone: null, tip: false };
+        return hud?.scene.isActive() ? { zone: hud.tagZone(), ...hud.bossCover() } : { zone: null, tip: false, top: 0 };
       });
     for (const e of this.world.enemies) this.enemyViews.set(e.uid, new EnemyView(this, e));
     const shooter = this.world.enemies.find((e) => e.def.attack.projectileSpeed)?.def.atlas ?? null;

@@ -61,7 +61,7 @@ export class PartyMarks {
     /** `PartyInfo.party`: chỗ phòng theo ghế ván, −1 = bé đã rời hẳn. */
     private seatLs: () => readonly number[] = () => [],
     /** Khung HUD (chỉ hỏi khi vẽ kiểu 4–6). */
-    private view: () => MarkView = () => ({ zone: null, tip: false }),
+    private view: () => MarkView = () => ({ zone: null, tip: false, top: 0 }),
   ) {
     this.g = scene.add.graphics().setDepth(DEPTH.fx - 2);
     this.growTo();

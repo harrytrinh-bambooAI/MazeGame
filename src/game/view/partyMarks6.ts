@@ -10,6 +10,8 @@ const INK = 0x14122b;
 export interface MarkView {
   zone: { l: number; r: number } | null;
   tip: boolean;
+  /** Mép dưới thanh trùm (0 = không có): thẻ trên đầu mình mà chui vào đó thì xuống chân. */
+  top: number;
 }
 export interface BigKid {
   h: Hero;
@@ -88,7 +90,9 @@ export class BigMarks {
       if (width === undefined) this.full.set(key, (width = this.fit(this.texts(k.h.seat).name, k.name, 12 * c, 72 * c)));
       return { seat: k.h.seat, me: k.me, x: k.h.pos.x, y: k.h.pos.y, down: k.h.state === 'down', w: 24 + width / c + extra(k) };
     });
-    this.boxes = this.layout.step(list, now, c, { tip: view.tip, zone, cssW });
+    const me = kids.find((k) => k.me)?.h;
+    const covered = !!me && (me.pos.y - (me.state === 'down' ? 56 : 100) - (8 + TAG_H) * c - cam.worldView.y) / c < view.top;
+    this.boxes = this.layout.step(list, now, c, { tip: view.tip || covered, zone, cssW });
     this.overlaps = overlapPairs(this.boxes, c);
     const under = this.under;
     const g = this.over;

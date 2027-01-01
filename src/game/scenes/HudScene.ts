@@ -657,7 +657,7 @@ export class HudScene extends Phaser.Scene {
       t.at = { x, y: this.T + 128 + 18 + this.stripH }; // cùng hàng với bản đồ nhỏ (bản đồ nhỏ dời xuống theo stripH khi vẽ)
     }
     const cells = hud6Grid(u, t.at.x, t.at.y);
-    const list = hud6Tiles(party.info.party, w.hero.seat, room.me, room.members);
+    const list = hud6Tiles(party.info.party, room.me, room.members);
     const calm = !!this.app.store.get().settings.reduceMotion;
     const g = t.g.clear();
     t.tiles = [];
@@ -729,9 +729,13 @@ export class HudScene extends Phaser.Scene {
     return r - l > 80 ? { l: l - c.left, r: r - c.left } : null;
   }
 
-  /** Thanh trùm đang hiện dòng mách. */
-  bossTipOn() {
-    return !!this.bossBar?.g.visible && this.bossBar.tip.visible;
+  /** Thanh trùm cho thẻ tên đội 4–6: đang hiện dòng mách chưa, mép dưới (CSS px từ mép trên canvas, 0 = không có thanh). */
+  bossCover(): { tip: boolean; top: number } {
+    const bar = this.bossBar;
+    if (!bar?.g.visible) return { tip: false, top: 0 };
+    const b = this.bossBarBox;
+    const q = this.toCss(b.x - 6, b.y - 6, b.w + 12, 26);
+    return { tip: bar.tip.visible, top: q.y + q.h - this.canvasRect.top };
   }
 
   /** Hiệu ứng nhặt cả đội (AC-PARTY-21-3): chip "icon nghề của bé nhặt + icon vật" bay về ô HUD; giảm chuyển động thì đứng yên. Không chữ. */
