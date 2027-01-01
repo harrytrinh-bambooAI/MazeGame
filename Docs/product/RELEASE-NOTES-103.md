@@ -1,0 +1,79 @@
+# Ghi chú phát hành 1.0.3 (bố mẹ, bé, soát CHANGELOG)
+Phiên bản: v1.00 · 2027-01-02 · (PO) Mia · thẻ K-260101-97 · bản nháp, chưa gửi cho ai
+
+Nguồn (02/01): `CHANGELOG.md` ở `origin/wk/100i` (c832e29c) và `origin/wk/101-int` (60de64c9); mã `v0.9.6`; `K115-MIX-VERSION.md` (`origin/docs/tc-093`); PD-776, 855, 949, 988; `PLAN-100-103.md` v1.06; `modes.json` (`origin/feat/102-mode-ui`). Không chạy game trong thẻ này.
+
+## 1. Trang cho bố mẹ
+
+<!-- PARENT -->
+**Lên bản 1.0.3**
+
+- 🔄 Trên mọi máy: mở game khi có mạng, bấm 🔄 để cùng bản mới.
+- 👫 Máy còn bản cũ không vào được ván chung với bé chọn Sát Thủ, Dược Sĩ hay Người Gọi Thú. Bé vẫn còn nguyên.
+- 📋 Nếu danh sách bé trống: đừng xoá dữ liệu trang web, đừng tạo bé mới. Bé vẫn nằm trên máy.
+- 🔁 Đổi đồ: cập nhật hết các máy rồi hãy đổi, lúc mạng ổn.
+<!-- /PARENT -->
+
+**Điều kiện dùng:** dòng 👫 chỉ giữ khi ba nghề mới thật sự mở ở bản deploy.
+
+| Câu | Bằng chứng | Mức |
+|---|---|---|
+| Bấm 🔄 để lên bản mới | `v0.9.6:src/offline.ts` (bản chờ chỉ kích hoạt khi bấm 🔄), `src/ui/reloadButton.tsx` (nút luôn có) | Đọc mã |
+| Máy cũ không vào được ván chung với nghề mới | K115 tổ hợp 1–4, máy 0.9.6 và 0.9.9 | Chạy thật, relay cục bộ |
+| Bé vẫn còn nguyên (sau khi không vào được ván) | K115 «bé còn nguyên sau tải lại» | Chạy thật, relay cục bộ |
+| Danh sách trống, dữ liệu vẫn trên máy | PD-855 (Ben đo); `v0.9.6:src/main.ts` `openStorage` (mở kho lỗi thì dùng bộ nhớ tạm) | Đo trên máy bàn; iPhone chưa thử |
+| Đừng tạo bé mới lúc trống | cùng `openStorage`: chế độ bộ nhớ tạm không lưu | Đọc mã |
+| Đổi đồ: cập nhật rồi mới đổi | CHANGELOG `wk/101-int`: sửa đồ và vàng bị giữ mãi, áp dụng khi chủ phòng dùng bản mới; lỗi có ở 0.9.6 (thẻ 156) | Bài tự động (thẻ 156); hai máy thật chưa thử |
+
+### Câu chưa kiểm (chưa đưa vào trang)
+| Câu | Vì sao chưa chắc | Cách kiểm | Ai |
+|---|---|---|---|
+| «Danh sách trống thì đóng hẳn game (mọi thẻ, cửa sổ) rồi mở lại.» | Theo mã thì được: danh sách trống chỉ khi mã cũ mở kho đã nâng (bước 3, có từ 0.9.9); tải lại bằng mã mới thì đọc được. Chưa thử. Nếu bản chạy là bản lùi sai (PD-855) thì mở lại không giúp | Địa chỉ thử: mở 0.9.6 hai cửa sổ, lên bản mới ở một cửa sổ, tải lại cửa sổ kia; thử cả 🔄, đóng mở, iPhone đã cài ra màn hình chính | Tester |
+| «Lên bản mới, bé không mất gì.» | Cổng G1 (bản lưu 0.9.6 mở thẳng 1.0.3) còn TBD | Chạy G1 trên bản ứng viên | QC, Justin |
+| «Bấm 🔄 một lần là đủ.» | PD-988: chưa kiểm máy đang mở có tự lên bản mới; bản mới tải chậm có thể phải bấm lại | G3 hai máy thật | Tester |
+| «Máy chưa cập nhật có thể không thấy tiến độ mới của bé từ máy khác.» | `v0.9.6:src/storage/characterBundle.ts` từ chối bản lưu phiên bản cao hơn; chưa thử qua tài khoản | Hai máy, một cũ một mới, cùng ID thử | Tester |
+
+## 2. Trang «Có gì mới» cho bé (0.9.6 → 1.0.3)
+
+<!-- KID -->
+- 🍃 Lá hồi máu, bình đỏ là máu.
+- 🔁 Đổi nghề ở Làng, vẫn là bạn. ⏳
+- ⚔️ Nghề mới: Sát Thủ, Dược Sĩ, Gọi Thú. ⏳
+- 🎯 Phòng Thử: thử chiêu thoải mái. ⏳
+- 👨‍👩‍👧 Đông bạn hơn cùng đi mê cung. ⏳
+- 🗺️ Mở phòng, chọn cách chơi. ⏳
+- 🏰 Giữ Cổng: cùng chặn quái. ⏳
+- 💡 Giữ Đèn: giữ đèn luôn sáng. ⏳
+<!-- /KID -->
+
+⏳ = còn chờ, gỡ dòng nếu bản deploy chưa bật. 🍃 đã có ở mục 0.9.7–0.9.9. 🔁 chờ bật `HERO_PICK_LIVE` (đang `false` ở `wk/100i`); ⚔️ chờ đạt cổng mục 7 PLAN; 🎯 đi cùng Bệ; 👨‍👩‍👧 chờ 1.0.1 (chưa ghi số 6 tới khi đo xong); 🗺️ 🏰 💡 chờ 1.0.2 (`gate`, `lamp` đang `open: false`). Khi dựng trong game thì bỏ ⏳.
+
+## 3. Soát CHANGELOG chưa phát hành (đề xuất, chưa sửa nhánh mã)
+Số dòng = thứ tự gạch đầu dòng trong mục «Chưa phát hành» của `wk/100i` (61 dòng); «101» = dòng chỉ có ở `wk/101-int` (chỉ soát phần đầu mục, chưa soát hết). Các dòng «Nội bộ» giữ nguyên, khi làm ghi chú cho bố mẹ thì bỏ.
+
+| Dòng | Cũ (rút gọn) | Mới |
+|---|---|---|
+| 48, 49 | Hai dòng giống hệt: «vào Phòng Thử từ Căn cứ không còn làm mất ⭐» | Xoá dòng 49 |
+| 38, 53 | Hai lần «thêm hình Bệ Đổi Nghề và bù nhìn tập» | Xoá dòng 38 |
+| 33, 34, 42–48 | Chín dòng «Đổi nghề (chưa mở)…» về lỗi bé chưa từng gặp | Gộp một: «Nội bộ: vá lỗi của Bệ Đổi Nghề và Phòng Thử trước khi mở.» |
+| 32, 35, 41 | «Bài kiểm khoá nút «Thử»…», «Bài kiểm đổi nghề (A3)…», «Bài kiểm trình duyệt…» | Thêm chữ «Nội bộ:» ở đầu |
+| 3 | «…phải tải ít hơn khoảng 32 MB… khi có bé nghề đó» | «Game tải nhẹ hơn: hình nghề nào chỉ tải khi có bé chơi nghề đó.» |
+| 4 | «Người Gọi Thú (còn khoá): sói và Chim Sáng vẽ gọn…» | Mở nghề: «Người Gọi Thú: sói và Chim Sáng gọn hơn, dễ nhìn đường.» Còn khoá: thêm «Nội bộ:» |
+| 5 | «…bốn chùm thuốc của Ống Phun giờ phun ra sương hồng… buff giữ nguyên» | «Dược Sĩ chơi một mình: bấm Ống Phun là thấy sương hồng phun ra.» (còn khoá: «Nội bộ:») |
+| 6 | «chiêu Độc chỉ còn màu xanh lá mạ, không lẫn màu hồng của Y dược; mốc 50…» | «Dược Sĩ: chiêu Độc màu xanh lá, vẫn nhìn rõ bé và quái.» (như trên) |
+| 10, 12 | «Sát Thủ (còn khoá): …» | Mở nghề thì bỏ «(còn khoá)», không mở thì thêm «Nội bộ:»; bỏ «K-…, PD-975» |
+| 9 | «khi trùm ra liền ba đòn, hai đòn đầu báo trước lâu hơn (0,6 giây thay vì 0,4)» | «Mức Dễ: trùm đánh liền ba đòn thì báo trước lâu hơn, bé dễ né.» |
+| 18 | «bỏ phần dữ liệu thừa chủ phòng gửi cho quái đã hạ…» | Thêm «Nội bộ:» |
+| 19 | «chủ phòng mới là máy bản cũ thì thanh máu quái không còn hiện như đã mất máu» | «Chơi chung với máy chưa cập nhật: thanh máu quái không còn hiện sai.» |
+| 26 | «Máy đã bật «giảm chuyển động»…: thú không bay, không cần bật thêm công tắc…» | «Máy đã tắt bớt chuyển động thì game cũng dịu theo. Đã tự chọn trong game thì giữ nguyên.» |
+| 56 | «bỏ mã nội bộ lọt ra màn hình, câu luật gọn thành…» | «Pháp Sư: ô «Kích Hạ» ghi gọn «Hạ quái cũng kích».» |
+| 57 | «còn bạn mang nghề mà máy khác chưa chơi được… không còn đếm 3-2-1 rồi đứng yên» | «Có bạn chọn nghề mà máy khác chưa có: nút Bắt đầu hiện 🔒, đổi nhân vật ngay trong phòng.» |
+| 101 | «Đổi đồ: … (áp dụng khi chủ phòng dùng bản mới)» | «Đổi đồ: lỡ mất mạng, đồ và vàng không còn bị giữ mãi. Nhớ cập nhật cả nhà.» |
+
+## Việc còn lại
+Tester: bốn câu chưa kiểm. Người giữ nhánh 1.0.3: sửa CHANGELOG theo mục 3 khi dàn bản. Cổng deploy: lọc lại mục 1, 2 theo cờ thật.
+
+## Lịch sử
+| Phiên bản | Ngày | Thay đổi | Ai |
+|---|---|---|---|
+| v1.00 | 2027-01-02 | Bản đầu (PD-993..995) | (PO) Mia |

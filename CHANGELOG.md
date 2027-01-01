@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Soạn bản nháp lời dặn bố mẹ và trang «Có gì mới» cho bé khi lên bản 1.0.3, kèm danh sách câu còn phải thử (chưa gửi cho ai).
 - Chốt điều kiện mở ba nghề mới ở 1.0.0: giữ trùm báo trước lâu hơn ở mức Dễ, mở Sát Thủ, nhận việc máy bản cũ chưa chơi chung được với nghề mới, và danh sách ca phải thử trên bản cuối.
 - Quyết định cho trùm Gấu Rêu (chưa đổi game): đòn liên tiếp của trùm ở mức Dễ sẽ báo trước lâu hơn; đội ba bé cùng một vũ khí chỉ ghi nhận, không khoá nghề (K-260101-159).
 - Tài liệu: biểu tượng «Hồi Bóng» mới của Sát Thủ đạt (hết hình trái tim); bé cấp thấp rời đội thì trùm tính đúng theo các bé còn lại; Dược Sĩ còn chờ sửa màu chiêu và chạy lại bài kiểm hình (K-260101-152, 155).
