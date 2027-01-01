@@ -64,8 +64,8 @@ describe('AC-102-2-4, 2-9, 2-12 máu quái', () => {
     const kids = w.heroes.filter((h) => !h.removed);
     return Math.max(1, Math.round((s * kids.reduce((a, h) => a + basicDps(w, h, e.defense), 0)) / kids.length));
   };
-  it('S = 2,5 thường và bắn xa, 4 giáp, boss 30 / 50 / 70 theo cỡ đội', () => {
-    for (const [n, boss] of [[1, 30], [2, 50], [3, 70]] as const) {
+  it('S = 2,5 thường và bắn xa, 4 giáp, boss 20 / 50 / 70 theo cỡ đội', () => {
+    for (const [n, boss] of [[1, 20], [2, 50], [3, 70]] as const) {
       const w = mk(n, { level: 20 });
       for (const [id, s, elite] of [[MELEE!, 2.5, false], [RANGED!, 2.5, false], [SHIELD!, 4, false], [MELEE!, boss, true]] as const) {
         const e = add(w, id, 10, 8, elite);
@@ -101,7 +101,7 @@ describe('AC-102-2-4, 2-9, 2-12 máu quái', () => {
 });
 
 describe('AC-102-2-10, 2-11 đòn lên bé', () => {
-  const CLASSES = [['guardian', 386, [[12, 6], [15, 8], [23, 12]]], ['ranger', 285, [[17, 9], [23, 11], [34, 17]]], ['mage', 256, [[15, 8], [20, 10], [31, 15]]]] as const;
+  const CLASSES = [['guardian', 386, [[7, 3], [10, 5], [12, 6]]], ['ranger', 285, [[10, 5], [14, 7], [17, 9]]], ['mage', 256, [[9, 4], [13, 6], [15, 8]]]] as const;
   /** Máu mất khi `e` đánh trúng từ trước mặt. */
   function hurt(w: World, e: Enemy) {
     const h = w.hero;
@@ -144,7 +144,7 @@ describe('AC-102-2-10, 2-11 đòn lên bé', () => {
     expect(hurt(w, e)).toBe(low);
   });
 
-  it('2-11: Khiên Sao trước mặt mất 0; bong bóng 77 đỡ 5 đòn 15, đòn thứ 6 mất 13', () => {
+  it('2-11: Khiên Sao trước mặt mất 0; bong bóng 77 đỡ 8 đòn 9, đòn thứ 9 mất 4', () => {
     const w = kid('mage');
     const e = add(w, MELEE!);
     const h = w.hero;
@@ -156,14 +156,14 @@ describe('AC-102-2-10, 2-11 đòn lên bé', () => {
     h.setState('idle', w.time);
     expect(w.useShield(h)).toBe(true);
     expect(h.gearShield).toBe(77);
-    const lost = Array.from({ length: 6 }, () => {
+    const lost = Array.from({ length: 9 }, () => {
       const before = h.hp;
       h.iframesUntil = 0;
       h.setState('idle', w.time);
       w.damageHero(e.atk, { x: h.pos.x + 20, y: h.pos.y }, 0, h);
       return before - h.hp;
     });
-    expect(lost).toEqual([0, 0, 0, 0, 0, 13]);
+    expect(lost).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 4]);
   });
 });
 
@@ -191,7 +191,7 @@ describe('AC-102-2-13 mọi đòn dùng % của loại', () => {
       for (const [id, boss] of cases) {
         const w = mk(1, { region, level: 45, opts: { creepLive: true, classKit: true } });
         const e = add(w, id, 8, 8, boss);
-        const permille = boss ? 120 : e.def.role === 'shield' ? 80 : 60;
+        const permille = boss ? 60 : e.def.role === 'shield' ? 50 : 35;
         const got = losses(w, e);
         if (!got.length) silent.push(`${region}:${id}`);
         for (const d of got) expect(allowed(w.hero.maxHp, permille), `${region} ${id} boss=${boss} mất ${d}/${w.hero.maxHp}`).toContain(d);
@@ -214,7 +214,7 @@ describe('AC-102-2-13 mọi đòn dùng % của loại', () => {
     const host = promoteMirror(mirror, frame, seats(2, 'guardian', 20), 'moi', null);
     away(host);
     run(host, 100);
-    expect(es.map((e) => host.enemies.find((x) => x.uid === e.uid)!.atk)).toEqual([60, 80, 120]);
+    expect(es.map((e) => host.enemies.find((x) => x.uid === e.uid)!.atk)).toEqual([35, 50, 60]);
     expect(host.enemies.find((x) => x.uid === es[2]!.uid)!.teleMs).toBeGreaterThanOrEqual(1000);
     expect(holdOf(host).spawnFoe(host, MELEE!, 2, 4).uid).toBeGreaterThan(es[2]!.uid);
   });

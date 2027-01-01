@@ -78,7 +78,7 @@ describe('map «Giữ Cổng»', () => {
   });
 });
 
-describe('bảng đợt «Giữ Cổng» (BALANCE v1.02 mục 2.2, 3.3 · chưa đo)', () => {
+describe('bảng đợt «Giữ Cổng» (BALANCE v1.04 mục 2.2, 2.8, 3.3)', () => {
   const sizes = (kids: number, w: number) => holdWave(content, 'forest', kids, w).map((g) => g.length);
   const byRole = (kids: number, w: number) => {
     const all = holdWave(content, 'forest', kids, w).flat();
@@ -97,10 +97,12 @@ describe('bảng đợt «Giữ Cổng» (BALANCE v1.02 mục 2.2, 3.3 · chưa 
     table.forEach((waves, i) => waves.forEach((want, w) => expect(byRole(i + 1, w), `${i + 1} bé đợt ${w + 1}`).toEqual(want)));
   });
 
-  it('1–3 bé: nhóm 2 / 3 / 4, đợt ra 2 / 3 / 4 nhóm; chia lẻ thì nhóm đầu nhận thêm', () => {
-    for (const kids of [1, 2, 3]) for (const w of [0, 1, 2]) expect(sizes(kids, w)).toEqual(new Array(w + 2).fill(kids + 1));
-    expect(sizes(4, 0)).toEqual([5, 4]);
-    expect(holdWave(content, 'forest', 1, 2)).toEqual([['moss_wolf', 'moss_wolf'], ['moss_wolf', 'moss_wolf'], ['leaf_beetle', 'leaf_beetle'], ['leaf_pangolin', 'leaf_pangolin']]);
+  it('đợt ra 3 / 4 / 5 nhóm; chia lẻ thì nhóm đầu nhận thêm', () => {
+    expect([0, 1, 2].map((w) => sizes(1, w))).toEqual([[2, 1, 1], [2, 2, 1, 1], [2, 2, 2, 1, 1]]);
+    expect([0, 1, 2].map((w) => sizes(2, w))).toEqual([[2, 2, 2], [3, 2, 2, 2], [3, 3, 2, 2, 2]]);
+    expect([0, 1, 2].map((w) => sizes(3, w))).toEqual([[3, 3, 2], [3, 3, 3, 3], [4, 3, 3, 3, 3]]);
+    expect(sizes(4, 0)).toEqual([3, 3, 3]);
+    expect(holdWave(content, 'forest', 1, 2)).toEqual([['moss_wolf', 'moss_wolf'], ['moss_wolf', 'moss_wolf'], ['leaf_beetle', 'leaf_beetle'], ['leaf_pangolin'], ['leaf_pangolin']]);
   });
 
   it('mỗi vùng đủ cận chiến, bắn xa, giáp; không quái hỗ trợ', () => {
