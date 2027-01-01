@@ -1,7 +1,7 @@
 # TC · 1.0.2 «Giữ Cổng» (US-102) · AC-102-1..9
 Phiên bản: v1.02 · 2027-01-01 · (QC) June (QT-4) · thẻ K-260101-86 (tạo ở K-260101-71) · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
 
-Nguồn (đọc 01/01/2027): `origin/docs/us-093` @ `63781e8a`: `US-102-GIU-CONG.md` v1.06 (68 AC), `PO-DECISIONS.md` v1.117 (gồm PD-931..940, TẠM của Mia), `Docs/tech/TECH-102-GIU-CONG.md` v1.00 (thẻ C1..C16, ma trận mục 8.1); @ `32253034`: `BALANCE-101-102.md` v1.02 (**CHƯA ĐO**; AC ↔ số ở mục 2.7, ca trỏ mục, không chép số, trừ luật quái bắn xa 7 ô + 3 s). Ca màn chọn chế độ: `TC-102-CHON-CHE-DO.md`. «Giữ Đèn»: `TC-102-GIU-DEN.md`.
+Nguồn (đọc 01/01/2027): `origin/docs/us-093` @ `8c338b69`: `US-102-GIU-CONG.md` v1.07 (68 AC), `PO-DECISIONS.md` v1.117 (gồm PD-931..940, TẠM của Mia), `Docs/tech/TECH-102-GIU-CONG.md` v1.01 (thẻ C1..C16, ma trận mục 8.1); @ `8c338b69`: `BALANCE-101-102.md` v1.02 (**CHƯA ĐO**; AC ↔ số ở mục 2.7, ca trỏ mục, không chép số, trừ luật quái bắn xa 7 ô + 3 s). Ca màn chọn chế độ: `TC-102-CHON-CHE-DO.md`. «Giữ Đèn»: `TC-102-GIU-DEN.md`.
 
 119 TC · ưu tiên High 103 / Medium 15 / Low 1 · cách: VS 1, VM 61, ES 1, TB 51, MT 5 · AC 68 / 68
 
@@ -78,7 +78,7 @@ Nguồn (đọc 01/01/2027): `origin/docs/us-093` @ `63781e8a`: `US-102-GIU-CONG
 | TC-102-4-4-2 | AC-102-4-4 | quãng chuẩn bị đầu | TB: chụp toàn đường trước khi quái ra; Dom soát | Thấy được cửa vào, đường và cổng ở 2 khung | TB | Medium | L4 | C2, C3 |
 | TC-102-4-5-1 | AC-102-4-5 | quái cận chiến: bé ở ngay trong và ngay ngoài khoảng rẽ / bỏ (BALANCE mục 2.2); bé đánh, đi khỏi, ngã | VM: sim | Trong khoảng rẽ hoặc bị đánh: quái quay sang bé; ngoài khoảng bỏ hoặc bé ngã: quái về đường, đi tiếp tới cổng; giữa 2 khoảng: giữ mục tiêu đang có, không đổi qua lại mỗi bước (số chưa đo: TBD) | VM | High | L1 | C3 |
 | TC-102-4-5-2 | AC-102-4-10 | mọi đợt + boss: bé kéo quái vào góc / sau vật cản rồi bỏ chạy; đẩy lùi quái ra khỏi đường; 3 bé đứng chắn đường; quái bị choáng, bị giữ chân 8 s | VM: 30 seed, theo từng quái 120 s; bot chạy hết các đợt | Mọi quái về được đường và tới cổng hoặc bị hạ; 0 quái đứng yên > 5 s, trừ khi đang đánh cổng, chờ chỗ ở cổng, giao chiến với bé, bị choáng / giữ chân (PD-930); hết choáng thì đi tiếp trong ≤ 5 s; 0 quái trong tường; đợt luôn kết thúc được | VM | High | L1 | C3, C14 |
-| TC-102-4-5-3 | AC-102-4-5 | quái bắn xa (BALANCE mục 2.2): bé bắn nó rồi chạy; (a) cách quá 7 ô nhưng lần trúng đòn cuối chưa tới 3 s, (b) trong 7 ô và đã 3 s không trúng đòn, (c) quá 7 ô VÀ 3 s không trúng đòn; bé bắn lại ở giây thứ 2,9 | VM: sim; ghi lúc quái đánh trả và lúc quay về đường | Bị bắn thì quái đánh trả trong 1 nhịp đánh; (a)(b) vẫn đuổi bé; chỉ (c) mới bỏ bé, về đường, đi tiếp tới cổng; trúng đòn lại thì 3 s tính lại từ đầu; không đổi qua lại mỗi bước (số chưa đo; US v1.06 còn ghi 6 ô, Jarvis đang sửa) | VM | High | L1 | C3 |
+| TC-102-4-5-3 | AC-102-4-5 | quái bắn xa (BALANCE mục 2.2): bé bắn nó rồi chạy; (a) cách quá 7 ô nhưng lần trúng đòn cuối chưa tới 3 s, (b) trong 7 ô và đã 3 s không trúng đòn, (c) quá 7 ô VÀ 3 s không trúng đòn; bé bắn lại ở giây thứ 2,9 | VM: sim; ghi lúc quái đánh trả và lúc quay về đường | Bị bắn thì quái đánh trả trong 1 nhịp đánh; (a)(b) vẫn đuổi bé; chỉ (c) mới bỏ bé, về đường, đi tiếp tới cổng; trúng đòn lại thì 3 s tính lại từ đầu; không đổi qua lại mỗi bước (số chưa đo) | VM | High | L1 | C3 |
 | TC-102-4-6-1 | AC-102-4-6 | đợt 1, còn đúng 1 quái; quái cuối bị hạ bởi bé, thú, sát thương theo thời gian | VM: giữ quái cuối 5 phút sim rồi hạ | Còn 1 quái thì không có đợt kế; hạ xong: sang chuẩn bị, chấm đợt sáng thêm đúng 1 | VM | High | L1 | C4 |
 | TC-102-4-7-1 | AC-102-4-7 | 1, 2, 3 bé, sau đợt 3 | VM: chờ chuẩn bị, ▶, đọc thực thể boss | Đúng 1 tinh anh to dùng hình và đòn có sẵn (0 sprite trùm mới), ra từ cửa đường; máu, công theo BALANCE 2.1, 2.3 (TBD); boss đánh cổng được | VM | High | L1 | C5 |
 | TC-102-4-8-1 | AC-102-4-8 | 20 seed × 1, 2, 3 bé | VM: ghi chuỗi (đợt, loại, số) | TBD: đúng 3 đợt + boss; chuỗi giống hệt nhau giữa các seed cùng cỡ đội | VM | High | L1 | C2, C4 |
@@ -301,7 +301,7 @@ Thứ tự: L1 → L2 → L3 → L4 → L5. Lô quá 40 ca thì tách theo US kh
 ```sh
 python3 - <<'PY'
 import re,subprocess,collections
-us=subprocess.check_output(['git','show','63781e8a:Docs/product/US-102-GIU-CONG.md'],text=True)
+us=subprocess.check_output(['git','show','8c338b69:Docs/product/US-102-GIU-CONG.md'],text=True)
 tc=open('Docs/qa/TC-102-GIU-CONG.md',encoding='utf-8').read()
 ac=set(re.findall(r'^\| (AC-102-\d+-\d+) \|',us,re.M))
 rows=[l.strip('| ').split(' | ') for l in tc.splitlines() if re.match(r'^\| TC-102-\S+ \| AC-102-',l) and l.count(' | ')==8]
@@ -316,4 +316,4 @@ PY
 |---|---|---|---|
 | v1.00 | 2027-01-01 | Tạo mới: 66 AC của US-102 v1.03, 109 TC, 5 lô theo tầng. Thẻ K-260101-71 | (QC) June (QT-4) |
 | v1.01 | 2027-01-01 | K-260101-77: theo US-102 v1.05, PD-915, PD-924..930. Sửa ca nhóm 3-2, 4-3, 4-5 (4-5-2 sang AC-102-4-10), 5-7, 5-8, 6-1, 6-3, 6-4, 7-1 (7-1-3 sang AC-102-7-10), 7-6, 7-9; +TC-102-4-2-5, 6-1-3, 7-1-4, 8-2-2; đóng Q-1..Q-9. 113 TC | (QC) June (QT-4) |
-| v1.02 | 2027-01-01 | K-260101-86: theo US-102 v1.06, PD-931..940, TECH-102 v1.00, BALANCE v1.02. Sửa ca 2-1, 2-6, 4-2, 4-5, 5-1, 6-2, 6-5, 7-6, 7-7, 8-1, 8-4; thêm 2-6-2, 4-2-6, 4-5-3, 7-3-2, 8-1-2, 8-1-3; số BALANCE chép trong ca đổi thành trỏ mục; cột Thẻ chờ theo TECH-102. 119 TC | (QC) June (QT-4) |
+| v1.02 | 2027-01-01 | K-260101-86: theo US-102 v1.07, PD-931..940, TECH-102 v1.01, BALANCE v1.02. Sửa ca 2-1, 2-6, 4-2, 4-5, 5-1, 6-2, 6-5, 7-6, 7-7, 8-1, 8-4; thêm 2-6-2, 4-2-6, 4-5-3, 7-3-2, 8-1-2, 8-1-3; số BALANCE chép trong ca đổi thành trỏ mục; cột Thẻ chờ theo TECH-102. 119 TC | (QC) June (QT-4) |

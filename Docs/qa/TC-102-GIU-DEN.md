@@ -1,7 +1,7 @@
 # TC · 1.0.2 «Giữ Đèn» (US-102D, #21) · AC-102D-1..9
 Phiên bản: v1.00 · 2027-01-01 · (QC) June (QT-4) · thẻ K-260101-86 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
 
-Nguồn (đọc 01/01/2027): `origin/docs/us-093` @ `63781e8a`: `US-102-GIU-DEN.md` v1.03 (63 AC), `PO-DECISIONS.md` v1.117 (PD-904..912, 924..940, TẠM), `Docs/tech/TECH-102-GIU-CONG.md` v1.00 (thẻ Đ1..Đ5, ma trận mục 8.2); @ `32253034`: `BALANCE-101-102.md` v1.02 phần 3 (**CHƯA ĐO**; AC ↔ số ở mục 3.6).
+Nguồn (đọc 01/01/2027): `origin/docs/us-093` @ `8c338b69`: `US-102-GIU-DEN.md` v1.04 (63 AC), `PO-DECISIONS.md` v1.117 (PD-904..912, 924..940, TẠM), `Docs/tech/TECH-102-GIU-CONG.md` v1.01 (thẻ Đ1..Đ5, ma trận mục 8.2); @ `8c338b69`: `BALANCE-101-102.md` v1.02 phần 3 (**CHƯA ĐO**; AC ↔ số ở mục 3.6).
 
 109 TC · ưu tiên High 94 / Medium 14 / Low 1 · cách: VS 1, VM 57, ES 0, TB 46, MT 5 · AC 63 / 63
 
@@ -9,7 +9,7 @@ Nguồn (đọc 01/01/2027): `origin/docs/us-093` @ `63781e8a`: `US-102-GIU-DEN.
 - Quy ước cột, cách, tầng / lô, trạng thái chạy, relay `ws://localhost`, mốc giữ cũ: như `TC-102-GIU-CONG.md` mục 0.
 - **Ca dùng chung:** bước ghi «(= TC-102-x-y-z)» nghĩa là cùng cấu trúc với ca Giữ Cổng đó; nội dung trong dòng này đã đổi sang Đèn và là bản chạy. Chế độ là 💡, cờ và mã máy `lamp`, câu đọc D1..D7 (D3 = V3), V8..V10 dùng chung.
 - **Khác Giữ Cổng** (viết kỹ): Đèn ở giữa; quái từ hai phía (BALANCE 3.2; A = trái, B = phải); không ô vai, một vòng sáng bán kính 2 ô, dừng 1000 ms; máu Đèn 100; trần 6 chỗ đánh cho CẢ hai phía; danh hiệu «Người Giữ Đèn»; không đèn phụ.
-- **Quái bắn xa:** bỏ bé khi cách quá 7 ô VÀ 3 s không trúng đòn (BALANCE v1.02 mục 2.2). US v1.03 AC-102D-4-4 còn ghi 6 ô; Jarvis đang sửa US; ca theo 7 ô.
+- **Quái bắn xa:** bỏ bé khi cách quá 7 ô VÀ 3 s không trúng đòn (BALANCE v1.02 mục 2.2). Khớp US v1.04 AC-102D-4-4.
 - **Thẻ chờ:** theo TECH-102 mục 7.2, 8.2 (`Đ1`..`Đ5`); các thẻ này dựa trên C1..C16 của Giữ Cổng.
 
 ## 1. Ca kiểm
@@ -58,7 +58,7 @@ Nguồn (đọc 01/01/2027): `origin/docs/us-093` @ `63781e8a`: `US-102-GIU-DEN.
 | TC-102D-4-3-3 | AC-102D-4-3 | cỡ đội đổi giữa ván: 2 → 1 lúc đợt 2 đang ra; 1 → 2 lúc chuẩn bị đợt 3 | VM: máy giả | Phía của đợt chọn theo cỡ đội tính quái LÚC đợt bắt đầu: đợt đang chạy không đổi phía; đợt kế theo cỡ mới; mũi tên khớp | VM | High | L3 | Đ1 |
 | TC-102D-4-3-4 | AC-102D-4-3 | map Giữ Đèn, mỗi đợt, 30 seed, không có bé; 667×375 và 932×430 | VM: theo vị trí quái mỗi bước; TB: chụp quãng chuẩn bị | 100 % quái sinh ở 2 cửa; 0 bước trong tường; hai đường dài bằng nhau, đi hết trong 20 s ± 2 s (BALANCE mục 3.1, chưa đo); đường, cửa và mũi tên thấy được trước khi quái ra | VM | High | L1 | Đ1 |
 | TC-102D-4-4-1 | AC-102D-4-4 | quái cận chiến: bé ở ngay trong và ngay ngoài khoảng rẽ / bỏ (BALANCE mục 2.2); bé đánh, đi khỏi, ngã | (= TC-102-4-5-1) VM: sim | Trong khoảng rẽ hoặc bị đánh: quái quay sang bé; ngoài khoảng bỏ hoặc bé ngã: quái về đường, đi tiếp tới Đèn; giữa 2 khoảng: giữ mục tiêu đang có, không đổi qua lại mỗi bước (số chưa đo: TBD) | VM | High | L1 | Đ1 |
-| TC-102D-4-4-2 | AC-102D-4-4 | quái bắn xa (BALANCE mục 2.2): bé bắn nó rồi chạy; (a) cách quá 7 ô nhưng lần trúng đòn cuối chưa tới 3 s, (b) trong 7 ô và đã 3 s không trúng đòn, (c) quá 7 ô VÀ 3 s không trúng đòn; bé bắn lại ở giây thứ 2,9 | (= TC-102-4-5-3) VM: sim; ghi lúc quái đánh trả và lúc quay về đường | Bị bắn thì quái đánh trả trong 1 nhịp đánh; (a)(b) vẫn đuổi bé; chỉ (c) mới bỏ bé, về đường, đi tiếp tới Đèn; trúng đòn lại thì 3 s tính lại từ đầu; không đổi qua lại mỗi bước (số chưa đo; US v1.03 còn ghi 6 ô, Jarvis đang sửa) | VM | High | L1 | Đ1 |
+| TC-102D-4-4-2 | AC-102D-4-4 | quái bắn xa (BALANCE mục 2.2): bé bắn nó rồi chạy; (a) cách quá 7 ô nhưng lần trúng đòn cuối chưa tới 3 s, (b) trong 7 ô và đã 3 s không trúng đòn, (c) quá 7 ô VÀ 3 s không trúng đòn; bé bắn lại ở giây thứ 2,9 | (= TC-102-4-5-3) VM: sim; ghi lúc quái đánh trả và lúc quay về đường | Bị bắn thì quái đánh trả trong 1 nhịp đánh; (a)(b) vẫn đuổi bé; chỉ (c) mới bỏ bé, về đường, đi tiếp tới Đèn; trúng đòn lại thì 3 s tính lại từ đầu; không đổi qua lại mỗi bước (số chưa đo) | VM | High | L1 | Đ1 |
 | TC-102D-4-5-1 | AC-102D-4-5 | đợt 1, còn đúng 1 quái; quái cuối bị hạ bởi bé, thú, sát thương theo thời gian | (= TC-102-4-6-1) VM: giữ quái cuối 5 phút sim rồi hạ | Còn 1 quái thì không có đợt kế; hạ xong: sang chuẩn bị, chấm đợt sáng thêm đúng 1 | VM | High | L1 | Đ1 |
 | TC-102D-4-6-1 | AC-102D-4-6 | 1, 2, 3 bé, sau đợt 3 | (= TC-102-4-7-1) VM: chờ chuẩn bị, ▶, đọc thực thể boss | Đúng 1 tinh anh to từ hình và đòn có sẵn, ra theo đường quái đi từ 1 phía: 1 bé bên phải (đợt 3 bên trái), đội bên phải (BALANCE mục 3.2); máu, công BALANCE mục 2.3, 3.3 (TBD); đánh được Đèn | VM | High | L1 | Đ1 |
 | TC-102D-4-7-1 | AC-102D-4-7 | 20 seed × 1, 2, 3 bé | (= TC-102-4-8-1) VM: ghi chuỗi (đợt, loại, số) | Đúng 3 đợt + boss (BALANCE mục 3.1); chuỗi (đợt, loại, số, phía) giống hệt giữa các seed cùng cỡ đội | VM | High | L1 | Đ1 |
@@ -130,7 +130,6 @@ Nguồn (đọc 01/01/2027): `origin/docs/us-093` @ `63781e8a`: `US-102-GIU-DEN.
 - AC-102D-2-9, 6-2, 2-5: chỉ đo được bằng bot, số chưa đo: ghi TBD (PIC Kane).
 - AC-102D-1-2, 9-1: soát bằng mắt (Dom). AC-102D-7-5: phải cắt chủ đúng bước, cần móc máy giả.
 - AC-102D-6-1 xếp danh hiệu sau «Người Mở Lối», «Người Đưa Thư», «Người Giữ Cổng» nhưng không nói so với «Người Thắp Đèn» (`title:giu_den`): mặc định ghi lại cái đang hiện, hỏi Mia / Celine.
-- AC-102D-4-4 (6 ô) lệch BALANCE v1.02 (7 ô + 3 s).
 - AC-102D-6-2 chép số 50 + 15 × cấp, cùng nguồn BALANCE 2.5 (chưa đo).
 - Khoá máy thật chỉ kiểm được ở L5 (TC-102D-8-1-3).
 
@@ -220,7 +219,7 @@ Thứ tự: L1 → L2 → L3 → L4 → L5. Lô quá 40 ca thì tách theo US kh
 ```sh
 python3 - <<'PY'
 import re,subprocess,collections
-us=subprocess.check_output(['git','show','63781e8a:Docs/product/US-102-GIU-DEN.md'],text=True)
+us=subprocess.check_output(['git','show','8c338b69:Docs/product/US-102-GIU-DEN.md'],text=True)
 tc=open('Docs/qa/TC-102-GIU-DEN.md',encoding='utf-8').read()
 ac=set(re.findall(r'^\| (AC-102D-\d+-\d+) \|',us,re.M))
 rows=[l.strip('| ').split(' | ') for l in tc.splitlines() if re.match(r'^\| TC-102D-\S+ \| AC-102D-',l) and l.count(' | ')==8]
