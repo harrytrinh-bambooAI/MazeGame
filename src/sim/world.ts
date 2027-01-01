@@ -388,7 +388,8 @@ export class World {
   constructor(
     readonly level: LevelDef,
     readonly content: Content,
-    opts: WorldOptions,
+    /** Giữ lại để dựng đúng World nền khi chủ phòng cũ xuống làm khách (`party/context.ts`, K-251231-969). */
+    readonly opts: WorldOptions,
   ) {
     this.grid = new Grid(level.grid.w, level.grid.h, level.grid.tiles);
     this.flow = new FlowField(this.grid);
@@ -599,6 +600,12 @@ export class World {
       if (e.hp === e.maxHp) e.hp = max;
       e.maxHp = max;
     }
+  }
+
+  /** K-251231-969: đòn hẹn giờ, vùng hiệu ứng, vạch báo và còi xe còn chờ — chỉ chủ phòng giữ, ảnh mạng không mang. */
+  clearPending() {
+    this.strikes.length = this.slowZones.length = this.roots.length = this.barriers.length = this.heroSlowZones.length = this.dangers.length = 0;
+    this.repairCartGo = null;
   }
 
   /** K-892 H1: chủ mới đánh số vật bổ trợ tiếp sau số lớn nhất còn trên đất. */

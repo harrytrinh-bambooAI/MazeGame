@@ -4,6 +4,8 @@ import { InviteCard } from './partyInvite';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import type { App } from '@/app/App';
+import type { Content } from '@/content';
+import type { ClassId } from '@/content/schemas';
 import type { CharacterRecord } from '@/domain/records';
 import { defaultLanUrl, LAN_ENABLED, LanSession, LAST_KIND_KEY, netChoices, probeLanPing, type Endpoint, type RelayKind, type SavedSeat } from '@/net/session';
 import { CODE_LEN, CODE_LEN_INTERNET, VILLAGE_REGION, type HeroProfile, type RoomCard, type SeatSummary, type StartInfo } from '@/net/protocol';
@@ -430,6 +432,13 @@ function BossDiffChips({ value, disabled, onPick }: { value: 'medium' | 'hard' |
   );
 }
 
+/** Thẻ bé không chọn được trong phòng (chủ phòng thiếu cờ nghề). Dược Sĩ chỉ đọc «khoá» (PD-671). */
+export function lockedCard(content: Pick<Content, 'classes'>, c: { id: string; name: string; classId: string }) {
+  const n = c.classId === 'alchemist' ? 3 : c.classId === 'beastmaster' ? 4 : 2;
+  const why = n === 3 ? 'khoá' : `cập nhật game để chơi ${content.classes.get(c.classId as ClassId)!.name}`;
+  return { testid: `char-cls${n}-lock-${c.id}`, label: `${c.name}, ${why}` };
+}
+
 export function Lobby(props: LobbyProps) {
   // `?norelay` (chỉ bản dev): giả lập bản build không có máy chủ Internet (e2e NET-7, trạng thái nobuild).
   const relayUrl = import.meta.env.DEV && new URLSearchParams(location.search).has('norelay') ? '' : import.meta.env.VITE_RELAY_URL;
@@ -813,7 +822,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
             {mine.slice(0, 4).map((c) => {
               const lock = lockedCls(c.classId);
               return (
-                <button data-nav key={c.id} class={`lb-btn icon${c.id === char?.id ? ' on' : ''}`} data-testid={lock ? `char-cls${c.classId === 'alchemist' ? 3 : 2}-lock-${c.id}` : undefined} disabled={lock} onClick={() => !lock && setCharId(c.id)} aria-label={lock ? (c.classId === 'alchemist' ? `${c.name}, khoá` : `${c.name}, cập nhật game để chơi Sát Thủ`) : c.name}>
+                <button data-nav key={c.id} class={`lb-btn icon${c.id === char?.id ? ' on' : ''}`} data-testid={lock ? lockedCard(app.content, c).testid : undefined} disabled={lock} onClick={() => !lock && setCharId(c.id)} aria-label={lock ? lockedCard(app.content, c).label : c.name}>
                   <Portrait cls={c.classId} g={c.gender === 'female' ? 'f' : 'm'} size={30} />
                   {lock && <i aria-hidden="true">🔒</i>}
                 </button>

@@ -16,6 +16,9 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - (Người Gọi Thú, đang ẩn) Chim bay bên vai bé nên nhìn rõ hơn (K-251231-970).
 - (Người Gọi Thú, đang ẩn) Trên bản đồ đã thấy sói, chim, gấu, thú cây, hổ, cây lớn, sóc của Còi; đòn Còi, Trượng, Roi và 10 chiêu có hiệu ứng riêng; chim soi được bẫy ẩn (K-251231-970).
 - Số lẻ trên màn hình dùng dấu phẩy (4,2%, 1,5s); chỉ số bộ đổi chữ «Tốn mana», «Chiêu Thú» cho dễ hiểu.
+- Chơi chung: chủ phòng rớt mạng rồi vào lại không còn thấy sai máu quái và trùm; bạn ấy lên dẫn đội lần nữa thì máu cả đội vẫn đúng.
+- Chơi chung: lên dẫn đội lần nữa thì chiêu còn dang dở của lần trước không tự nổ lại.
+- (Người Gọi Thú, đang ẩn) Thẻ bé Gọi Thú bị khoá trong phòng đọc đúng tên nghề, không còn đọc thành «Sát Thủ».
 - (Người Gọi Thú, đang ẩn) Màn chọn nghề chia đều các thẻ, thẻ thứ 5–6 không còn bị bẹp; tên «Người Gọi Thú» hiện đủ.
 - (Người Gọi Thú, đang ẩn) Có trong màn chọn nghề, khung chơi, thẻ đội, màn đua và bản 3D: đúng màu, dấu nghề, chân dung, tên.
 - (Người Gọi Thú, đang ẩn) Đồ nghề Gọi Thú có hình riêng: còi, trượng, roi và bộ Bạn Thú Giáp không còn mượn hình nghề khác.
