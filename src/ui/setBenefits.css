@@ -28,3 +28,14 @@ button.doll-set { flex-direction: column; justify-content: center; gap: 2px; pad
 @media (max-width: 700px) { button.doll-set .stm { height: 16px; min-width: 16px; font-size: 10px } button.doll-set .stc { gap: 2px } button.doll-set .stc > b { font-size: 11px } } /* B-283: 2 bộ vẫn nằm lọt khoảng trống giữa hàng ô đầu */
 /* B-286 D01: bảng Sắp xếp / Bán nhanh nằm trên thanh bộ đồ (z-index 2) và bảng bộ (3) của Balo */
 .overlay:has(> .sort-panel, > .quicksell) { z-index: 10 }
+/* S99-17 (PD-820): khung chi tiết món — không cắt chữ ở khung hẹp; màn thấp xếp 6 mốc 2 cột, dòng ✨ dài chiếm cả hàng. */
+.set-tip .sb-row > span { min-width: 0; overflow-wrap: anywhere }
+.set-tip .sb-eff { display: inline-block; margin-right: 4px }
+.set-tip .sb-need { white-space: normal }
+.set-tip .sb-chip { white-space: nowrap }
+.set-tip .sb-row { line-height: 1.15 }
+@media (max-height: 500px) {
+  .set-tip .sb-set { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px 8px; align-items: start }
+  .set-tip .sb-set h4, .set-tip .sb-row.wide { grid-column: 1 / -1 }
+  .set-tip .sb-row { gap: 3px }
+}
