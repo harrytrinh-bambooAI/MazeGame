@@ -29,7 +29,7 @@ for (const vp of VPS) {
       await expect(page.getByTestId('register-name')).toBeVisible({ timeout: 30_000 });
     });
 
-    test('DR-04 màn Đăng ký (US-100-1 hai bước): 0 cuộn dọc, nút ≥ 44, hero 58 %, nút Chơi cao 64', async ({ page }) => {
+    test('DR-04 màn Đăng ký (US-100-1 hai bước): 0 cuộn dọc, nút ≥ 44, hero 57,5–63 %, nút chính cao 56', async ({ page }) => {
       await page.waitForTimeout(600);
       await page.screenshot({ path: `${SHOTS}/dang-ky-${TAG}-${vp.name}.png` });
       const measure = (play: string) =>
@@ -51,15 +51,14 @@ for (const vp of VPS) {
         expect(x.scrollY, 'cuộn trang').toBeLessThanOrEqual(0);
         expect(x.ovY, 'cuộn lớp').toBeLessThanOrEqual(0);
         expect(x.small, 'nút/ô < 44 px').toEqual([]);
-        // Ngưỡng DR-04 cũ giữ nguyên (soft: vẫn đỏ, nhưng các khẳng định sau vẫn chạy) – xem SPEC-178, chờ Jarvis quyết.
-        expect.soft(x.heroH, 'hero ≥ 57,5 %').toBeGreaterThanOrEqual(0.575);
-        expect.soft(x.heroH, 'hero ≤ 60 %').toBeLessThanOrEqual(0.6);
-        expect.soft(x.playH, 'nút chính cao 64').toBeGreaterThanOrEqual(63.5);
+        // Chốt 1.0.0 (Jarvis, 02/01): màn tạo bé hai bước (US-100 AC-100-1-1) thay DR-04 cũ ở màn này – nút chính 56 (≥ 55,5), hình bé 57,5–63 %, không còn logo.
+        expect(x.heroH).toBeGreaterThanOrEqual(0.575);
+        expect(x.heroH).toBeLessThanOrEqual(0.63);
+        expect(x.playH).toBeGreaterThanOrEqual(55.5);
       }
       expect(m.kids).toBe(3); // AC-100-1-1
       expect(m2.classes).toBe(6); // AC-100-1-1: mỗi nghề đang mở một thẻ (1.0.0 mở cả 6)
       await expect(page.getByRole('button', { name: 'Chơi', exact: false }).filter({ hasText: '▶ Chơi' })).toBeVisible();
-      await expect.soft(page.locator('.lobby-logo'), 'logo tên game ở màn đăng ký').toContainText('Mê Cung', { timeout: 2000 });
     });
 
     test('DR-04 đổi bé đổi hero + tên, đổi Nam/Nữ và đổi nghề đổi bộ hình (AC-100-1-4)', async ({ page }) => {
