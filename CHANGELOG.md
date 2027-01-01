@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài khoản: nhiều máy gửi cùng một lúc cũng không làm kho lưu của máy chủ vượt giới hạn hay cấp quá số mã mỗi giờ; đăng ký không thành thì không mất suất (K-260101-03).
 - Kiểm thử: nâng trần giờ của các ván máy tự chơi dài (Lâu Đài, nhiệm vụ cuối, hợp đồng) từ 5 lên 20 phút, hết đỏ oan khi máy tải nặng (K-251231-645).
 - Nội bộ: bot chơi thử nay biết cho Người Gọi Thú gọi thú (cả khi đánh trùm); thêm bài đo cỡ tin và thời gian mỗi bước của tổ 3 bé (K-251231-994).
 - Nội bộ: vẽ thêm 4 hiệu ứng cho Người Gọi Thú (đang ẩn): đạn vuốt của Trượng, vành giáp Gấu Chắn, thòng lọng Dây Siết, hoa gai nở khi Roi Hoa hồi máu; chưa nối vào trận (K-251231-986).
