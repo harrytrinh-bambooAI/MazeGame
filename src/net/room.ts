@@ -238,6 +238,11 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
   }
 }
 
+/** C9: ván qua phòng chỉ có một ghế (một bé chơi một mình). Ván thường bắt đầu từ ≥ 2 ghế và `party` không ngắn lại. */
+export function soloMatch(v: RoomView): boolean {
+  return v.party.length === 1;
+}
+
 /** Chủ phòng đang ẩn trang / bị đóng băng (cả đội chờ). */
 export function hostPaused(v: RoomView): boolean {
   return v.members.some((m) => m.seat === v.host && m.paused === true);

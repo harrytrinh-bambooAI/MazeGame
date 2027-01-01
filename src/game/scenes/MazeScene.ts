@@ -510,7 +510,7 @@ export class MazeScene extends Phaser.Scene {
       return;
     }
     this.finished = true;
-    this.app.toast('😴 Đội nghỉ rồi', 'info');
+    this.app.toast(this.party?.solo ? '📡 Mất mạng lâu, về Làng nghỉ nhé' : '😴 Đội nghỉ rồi', 'info');
     void this.app.enterVillage(this.data_.charId);
   }
 

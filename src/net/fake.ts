@@ -19,6 +19,8 @@ interface FRoom {
   locked: boolean;
   /** v4: chỗ trong ván khi khoá. */
   party?: Set<number> | null;
+  /** C9: ván khoá với đúng một ghế (như relay thật). */
+  solo?: boolean;
   members: Map<number, FMember>;
   /** Sức chứa xin lúc tạo: 6 chỉ khi chủ phòng v7 gửi `create.max: 6` (như relay thật). */
   max: number;
@@ -160,7 +162,7 @@ export class FakeNetwork {
     if (!m || m.sock !== s) return;
     m.sock = null;
     this.bcast(r, { t: 'away', seat: m.seat, on: true });
-    if (r.locked && m.seat === r.host && this.hostGraceMs < this.graceMs && !m.paused) m.timer = setTimeout(() => this.migrate(r, m.seat), this.hostGraceMs);
+    if (r.locked && m.seat === r.host && this.hostGraceMs < this.graceMs && !m.paused && !(r.solo && r.members.size === 1)) m.timer = setTimeout(() => this.migrate(r, m.seat), this.hostGraceMs);
     else m.timer = setTimeout(() => this.drop(r, m.seat), this.graceMs);
   }
 
@@ -268,6 +270,7 @@ export class FakeNetwork {
         this.pickHost(r);
       } else if (msg.t === 'lock' && s.seat === r.host) {
         r.locked = !!msg.on;
+        r.solo = r.locked && msg.party?.length === 1;
         // Ván tối đa 3 bé (PD-538, như relay thật): chủ phòng trước, rồi theo thứ tự đã gửi; bạn thừa chờ ⏳.
         const given = r.locked ? [...new Set(Array.isArray(msg.party) ? msg.party.filter((x) => r.members.has(x)) : [...r.members.keys()])] : [];
         // Riêng làng chung của phòng 6 bé (mọi máy v7): tới 6 bé, snap `*` tới cả 6 (K-251229-366).

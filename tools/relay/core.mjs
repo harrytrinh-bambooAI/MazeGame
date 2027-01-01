@@ -273,8 +273,10 @@ export function createRelayCore(options = {}) {
     broadcast(room, { t: 'away', seat: m.seat, on: true });
     m.lostAt = now();
     if (room.idleSince === null && ![...room.members.values()].some((x) => x.ws)) room.idleSince = now();
+    // C9 (PD-927): ván một ghế mà phòng chỉ còn đúng bé đó: không có ai để chuyển quyền, giữ phòng đủ `graceMs` (150 s).
+    const alone = room.solo && room.members.size === 1;
     // Chủ phòng đang tạm nghỉ (ẩn trang, iOS đóng băng rồi cắt socket): KHÔNG chuyển quyền — cả đội đang chờ đúng máy này; hạn là `pauseTimer`.
-    if (room.locked && m.seat === room.hostSeat && o.hostGraceMs < o.graceMs && !m.paused) m.timer = setTimeout(() => migrateHost(room, m.seat), o.hostGraceMs);
+    if (room.locked && m.seat === room.hostSeat && o.hostGraceMs < o.graceMs && !m.paused && !alone) m.timer = setTimeout(() => migrateHost(room, m.seat), o.hostGraceMs);
     else m.timer = setTimeout(() => dropMember(room, m.seat), o.graceMs);
     m.timer.unref?.();
   }
@@ -379,6 +381,8 @@ export function createRelayCore(options = {}) {
         pinTries: new Map(),
         locked: false,
         party: null,
+        /** C9 (TECH-102, PD-927): ván được khoá với đúng MỘT ghế (một bé chơi một mình). */
+        solo: false,
         /** Hàng chờ xoay vòng chọn bé vào ván khi phòng > 3 bé (PD-541): chỗ bé thường, đầu hàng vào trước. Chỉ RAM, không gửi đi. */
         queue: [],
         region: null,
@@ -542,6 +546,8 @@ export function createRelayCore(options = {}) {
           const on = !!msg.on;
           const wasLocked = room.locked;
           room.locked = on;
+          // Theo nhóm máy gửi, không theo nhóm sau khi lọc / bạn rời: ván thường luôn khoá ≥ 2 ghế nên không đổi luật.
+          room.solo = on && Array.isArray(msg.party) && msg.party.length === 1;
           if (on) {
             // Nhóm chơi: `party` (chỗ hợp lệ, đang có trong phòng); không gửi thì mặc định = mọi người đang có mặt lúc khoá.
             const given = ws.ctx.v >= PROTOCOL_FEATURES && Array.isArray(msg.party) ? msg.party.filter((s) => isSeat(s) && room.members.has(s)) : [...room.members.keys()];
