@@ -1,5 +1,6 @@
 // Nối máy chủ tài khoản (relay Fly, Docs/platform/ACCOUNT-API.md v1.00, K-60 của Justin) vào `AccountStore`.
 // Máy chủ: đăng ký tên → ID, tải/lưu save theo ID. Không có relay hoặc mất mạng → bản cục bộ vẫn chạy (offline).
+import { errorLog } from './errors';
 import { SAVE_VERSION } from '@/domain/records';
 import type { GameService, RestoreMark } from '@/services/GameService';
 import { MAX_FAILS } from './accountPin';
@@ -198,6 +199,13 @@ export class SyncedAccountStore implements AccountStore {
     if (e.status === 429) this.coolUntil = Date.now() + 60_000;
     else if (id && (e.status === 404 || e.status === 401)) this.dead.add(id);
   }
+  private tooBig = new Set<string>();
+  /** 413: chưa báo cho bé, chỉ ghi một dòng (mỗi phiên, mỗi nhân vật) vào nhật ký lỗi để bố mẹ gửi được (K-251231-964). */
+  private logTooBig(charId: string, e: unknown, save: unknown) {
+    if (!(e instanceof ApiError) || e.status !== 413 || this.tooBig.has(charId)) return;
+    this.tooBig.add(charId);
+    errorLog.add(`413 bản lưu quá to máy chủ không nhận: ${charId}, ${Math.round(new Blob([JSON.stringify(save)]).size / 1024)} KB`, 'manual');
+  }
   private base(charId: string): Base | undefined {
     return this.readMap<Base>(BASE_KEY)[charId];
   }
@@ -234,8 +242,10 @@ export class SyncedAccountStore implements AccountStore {
     const have = await this.local.idOf(charId);
     if (have) return have;
     if (this.bridge.frozen?.() || this.hot()) return null;
+    let body: unknown;
     try {
       const snap = await this.bridge.exportSave(charId).catch(() => null);
+      body = snap?.save;
       if (this.bridge.frozen?.()) return null; // tab khác vừa nâng dữ liệu: bản vừa đọc không được gửi
       if (snap?.restored?.broken) return null; // dữ liệu hỏng: không gửi gì (PD-797)
       const r = await this.api.create(name, snap?.save, snap?.updatedAt);
@@ -246,6 +256,7 @@ export class SyncedAccountStore implements AccountStore {
       return r.id;
     } catch (e) {
       this.fail(null, e); // 503 full / mất mạng / 429: không có ID giả, thử lại sau
+      this.logTooBig(charId, e, body);
       return null;
     }
   }
@@ -271,6 +282,7 @@ export class SyncedAccountStore implements AccountStore {
     }
     if (this.hot()) return 'offline';
     let id: string | null = null;
+    let body: unknown;
     try {
       id = await this.local.idOf(charId);
       const snap = id ? await this.bridge.exportSave(charId) : null;
@@ -334,6 +346,7 @@ export class SyncedAccountStore implements AccountStore {
       if (restored || localChanged || !r.save) {
         const sendAt = Math.max(localAt, r.updatedAt + 1);
         if (mark) this.writeMap<Sent>(SENT_KEY, charId, { m: mark.at, l: snap.updatedAt, e: exportedAt(snap.save) });
+        body = snap.save;
         const w = await this.api.put(id, snap.save, sendAt, this.token(id));
         if (w.saved) {
           this.setBase(charId, snap.updatedAt, w.updatedAt ?? sendAt);
@@ -352,6 +365,7 @@ export class SyncedAccountStore implements AccountStore {
         return 'kicked';
       }
       this.fail(id, e);
+      this.logTooBig(charId, e, body);
       return 'offline';
     }
   }
