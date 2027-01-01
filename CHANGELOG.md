@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Số lẻ trên màn hình dùng dấu phẩy (4,2%, 1,5s); chỉ số bộ đổi chữ «Tốn mana», «Chiêu Thú» cho dễ hiểu.
 - (Người Gọi Thú, đang ẩn) Màn chọn nghề chia đều các thẻ, thẻ thứ 5–6 không còn bị bẹp; tên «Người Gọi Thú» hiện đủ.
 - (Người Gọi Thú, đang ẩn) Có trong màn chọn nghề, khung chơi, thẻ đội, màn đua và bản 3D: đúng màu, dấu nghề, chân dung, tên.
 - (Người Gọi Thú, đang ẩn) Đồ nghề Gọi Thú có hình riêng: còi, trượng, roi và bộ Bạn Thú Giáp không còn mượn hình nghề khác.

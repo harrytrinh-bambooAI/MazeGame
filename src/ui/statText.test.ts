@@ -74,13 +74,13 @@ describe('K-931 dòng chỉ số không có chữ thô', () => {
 
   const line = (stat: string, value: number, el?: string) => text(effectLabel(app, { stat, kind: 'pct', value }, 1, '', el)).replace('\u00a0', ' ');
   it('số âm / dương và phần trăm đúng nghĩa', () => {
-    expect(line('skillCost', -0.022)).toBe('💧 Mana chiêu −2.2%');
+    expect(line('skillCost', -0.022)).toBe('💧 Tốn mana −2,2%');
     expect(line('manaRegen', 1)).toBe('💧 Hồi mana +1');
-    expect(line('cdr', 0.039)).toBe('⏱ Giảm hồi chiêu +3.9%');
+    expect(line('cdr', 0.039)).toBe('⏱ Giảm hồi chiêu +3,9%');
     expect(line('rangedDamage', 0.1)).toBe('🎯 Sát thương bắn +10%');
     expect(line('elementDamage', 0.08, 'am')).toBe('🌙 Chiêu Ám +8%');
     expect(line('elementDamage', 0.08, 'doc')).toBe('🧪 Chiêu Độc dược +8%');
-    expect(line('elementDamage', 0.08, 'sinhvat')).toBe('🐾 Bạn thú +8%');
+    expect(line('elementDamage', 0.08, 'sinhvat')).toBe('🐾 Chiêu Thú +8%');
   });
 
   it('dòng món: tốc độ và giảm hồi chiêu hiện phần trăm, không hiện «+0» hay «+0,02»', () => {
