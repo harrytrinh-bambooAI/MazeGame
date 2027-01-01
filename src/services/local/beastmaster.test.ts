@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ClassId } from '@/content';
 import { Rng } from '@/core/rng';
+import { kitSkillsFor } from '@/domain/character/classKit';
 import { canEquip } from '@/domain/items/equipment';
 import { makeItemRecord, pickTemplate, rollItemSpec } from '@/domain/items/items';
 import { SAVE_VERSION } from '@/domain/records';
@@ -119,5 +120,52 @@ describe('quét bảng theo nghề (TECH-099 5.5)', () => {
 
   it('bảng còn chờ thẻ sau: chưa có Gọi Thú (có rồi thì xoá khỏi WAITING)', () => {
     for (const [card, [token, files]] of Object.entries(WAITING)) for (const path of files) expect(source(path).includes(token), `${card}: ${path}`).toBe(false);
+  });
+});
+
+// K-260101-11 (K993 BT-4, BT-8 phần mở lại, BT-10 phần dữ liệu).
+const OLD_CLASSES = ClassId.options.filter((c) => c !== 'beastmaster');
+describe('BT-4 · 5 nghề × 3 vũ khí (AC-099-4-2)', () => {
+  it.each(OLD_CLASSES)('%s: cả 3 vũ khí Gọi Thú đều WRONG_CLASS', async (cls) => {
+    expect(OLD_CLASSES).toHaveLength(5);
+    const h = await harness(new MemoryStorage(), cls);
+    const got = WEAPONS.map((w) => {
+      const spec = rollItemSpec(content, new Rng(cls + w), { template: content.itemTemplates.get(`guide_${w}`)!, level: 1, rarity: 'common', forClass: 'beastmaster' });
+      const item = makeItemRecord(spec, { id: w, charId: h.charId, source: 'STARTER', now: 1 });
+      return canEquip(content, h.view().character, new Map([[item.id, item]]), item);
+    });
+    expect(got).toEqual(['WRONG_CLASS', 'WRONG_CLASS', 'WRONG_CLASS']);
+  });
+});
+
+describe('BT-8 · lên cấp 10 rồi mở lại (AC-099-5-22, TC-099-5-22)', () => {
+  it.each(WEAPONS)('%s: cấp 9 nhập môn → cấp 10 đúng bản Gọi Sói của vũ khí, mở lại vẫn vậy', async (weapon) => {
+    const K = (x: Awaited<ReturnType<typeof harness>>) => {
+      const c = x.view().character;
+      return [c.level, kitSkillsFor(content, 'beastmaster', c.level, c.flags, weapon).K?.id];
+    };
+    const h = await harness(new MemoryStorage(), 'beastmaster');
+    while (h.view().character.level < 9) await h.ok('dev.grant', { exp: 100 });
+    expect(K(h)).toEqual([9, 'wolf_call_intro']);
+    while (h.view().character.level < 10) await h.ok('dev.grant', { exp: 100 });
+    const id = `kit_beastmaster_sinhvat_10${weapon === 'whistle' ? '' : `_${weapon}`}`;
+    expect(K(h)).toEqual([10, id]);
+    expect(K(await h.reopen())).toEqual([10, id]);
+  });
+});
+
+describe('BT-10 · vũ khí quà mốc và công thức (AC-099-7-8, 7-11)', () => {
+  it('3 guide_: đúng loại, có tên, icon, atk gốc > 0', () => {
+    const got = WEAPONS.map((w) => content.itemTemplates.get(`guide_${w}`)!);
+    expect(got.map((t) => [t.slot, t.weaponType])).toEqual(WEAPONS.map((w) => ['weapon', w]));
+    for (const t of got) {
+      expect(t.name.trim(), t.id).not.toBe('');
+      expect(t.icon?.trim(), t.id).toBeTruthy();
+      expect(content.itemization.weaponStats[t.weaponType!]![0]!.base, t.id).toBeGreaterThan(0);
+    }
+  });
+  it('14 công thức = 6 vũ khí + 8 đồ bộ', () => {
+    const out = [...content.recipes.values()].flatMap((r) => ('byClass' in r.output ? [content.itemTemplates.get(r.output.byClass.beastmaster!)!] : []));
+    expect([out.filter((t) => t.slot === 'weapon').length, out.filter((t) => t.slot !== 'weapon' && t.setId === 'beast_friend').length]).toEqual([6, 8]);
   });
 });

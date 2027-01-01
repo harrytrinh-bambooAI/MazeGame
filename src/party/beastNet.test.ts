@@ -1,6 +1,7 @@
 // GT-4 (TECH-099 §3): Người Gọi Thú đi qua mạng — vũ khí, thú trong ảnh (`bt`), đổi chủ phòng, cỡ tin.
 import { describe, expect, it } from 'vitest';
 import { getContent } from '@/content';
+import { kitPool } from '@/domain/character/classKit';
 import type { ItemRecord } from '@/domain/records';
 import { SeatBase } from '@/net/protocol';
 import { TILE } from '@/sim/grid';
@@ -151,5 +152,35 @@ describe('đổi chủ phòng lúc gấu đang đứng', () => {
     const full = wire(new NetEncoder(next, r.mirror.netBase()).full());
     expect(full).not.toHaveProperty('bt');
     expect(mergeSnap(r.frame(), full).bt).toEqual([]);
+  });
+});
+
+// K-260101-11 (K993 BT-2).
+describe('BT-2 · 2 máy khách, thú cây và rừng, đủ 3 dạng (AC-099-2-12)', () => {
+  it('chiêu thật của 3 vũ khí: 2 khách thấy đúng loại, dạng, ghế, chỗ, bán kính như chủ; tan cũng tan cả hai', () => {
+    const r = trio();
+    const guest2 = new World(level(), content, { seed: 's', classKit: true, party: r.sums.map((s) => seatFromBase(baseOf(s))) });
+    const mirror2 = new NetMirror(guest2);
+    let frame2 = mergeSnap(emptyFrame(), wire(r.enc.full()));
+    const both = () => {
+      frame2 = mergeSnap(frame2, r.send());
+      mirror2.apply(frame2, null, 0, frame2.t);
+      expect(seen(r.guest)).toEqual(seen(r.host));
+      expect(seen(guest2)).toEqual(seen(r.host));
+    };
+    const all: string[] = [];
+    for (const id of ['thucvat_30', 'thucvat_40']) {
+      WEAPONS.forEach((weapon, seat) => {
+        const s = kitPool(content, 'beastmaster', 50, weapon).find((x) => x.id === `kit_beastmaster_${id}${seat ? `_${weapon}` : ''}`)!;
+        getSkill(s.behavior).release(r.host, s, r.host.heroes[seat]!);
+        step(r.host);
+        both();
+      });
+      all.push(...r.guest.beasts.map((b) => `${b.kind}${b.form}@${b.seat}`));
+      step(r.host, Math.ceil(6000 / STEP_MS));
+      both();
+      expect(r.host.beasts).toHaveLength(0);
+    }
+    expect(all.sort()).toEqual(['grove0@0', 'grove1@1', 'grove2@2', 'treant0@0', 'treant1@1', 'treant2@2']);
   });
 });

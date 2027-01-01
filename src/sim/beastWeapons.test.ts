@@ -349,3 +349,76 @@ describe('Roi Dây Leo: các ca K943 (AC-099-4-7)', () => {
     expect(bossHits(attackAs(boss.w, 1)).map((x) => x.seat)).toEqual([1]);
   });
 });
+
+// K-260101-11 (K993 BT-5).
+describe('BT-5 · biên tầm, chọn đích, nhịp (AC-099-4-3, 4-5, 4-6, 4-7)', () => {
+  it('Còi: sóng còi bay đúng 5 ô (320 px) rồi tan', () => {
+    const w = mk('whistle');
+    let a: { x: number; y: number } | undefined;
+    let far = 0;
+    for (let i = 0; i < 120; i++) {
+      step(w, 1, i === 0);
+      const p = w.heroShots[0];
+      if (!p) continue;
+      a ??= { ...p.prev };
+      far = Math.hypot(p.pos.x - a.x, p.pos.y - a.y);
+    }
+    expect(far).toBeLessThanOrEqual(320);
+    expect(far).toBeGreaterThan(320 - 480 / 60 - 1);
+    expect(w.heroShots).toHaveLength(0);
+  });
+
+  /** Góc bay (độ) của đạn Trượng khi có quái ở `deg`/250 px và một quái sau lưng. */
+  const aim = (deg: number | null, face: [number, number] = [1, 0]) => {
+    const w = mk('beaststaff');
+    w.hero.setFacing(...face);
+    const back = foe(w, -90, 0);
+    const t = deg === null ? null : foe(w, 250 * Math.cos((deg * Math.PI) / 180), 250 * Math.sin((deg * Math.PI) / 180));
+    step(w, 1, true);
+    let shot: number | undefined;
+    for (let i = 0; i < ms(1300); i++) {
+      step(w);
+      const p = w.heroShots[0];
+      if (p && shot === undefined) shot = Math.round((Math.atan2(p.vel.y, p.vel.x) * 180) / Math.PI);
+    }
+    return { shot, target: t ? lost(t) > 0 : false, back: lost(back) };
+  };
+  it.each([0, 40, -40, 49])('Trượng: quái ở %i độ được chọn, quái gần hơn sau lưng thì không', (deg) => {
+    expect(aim(deg)).toEqual({ shot: deg, target: true, back: 0 });
+  });
+  it('Trượng: 70 độ ngoài ±50 → bắn theo hướng mặt; không đích cũng vậy', () => {
+    expect(aim(70)).toEqual({ shot: 0, target: false, back: 0 });
+    expect(aim(null)).toEqual({ shot: 0, target: false, back: 0 });
+    expect(aim(null, [0, 1])).toEqual({ shot: 90, target: false, back: 0 });
+  });
+
+  it('giữ đánh 6 s: Còi nhả 14 đạn, Trượng 7', () => {
+    const shots = (weapon: HeroWeapon) => step(mk(weapon), Math.floor(6000 / STEP_MS), true).filter((e) => e.type === 'heroShot').length;
+    expect([shots('whistle'), shots('beaststaff')]).toEqual([14, 7]);
+  });
+
+  it('Roi: 192 px ở ±45 độ trúng × 3,1 ATK; 55 độ, sau lưng, 214 px trở ra trượt', () => {
+    const lash = (d: number, deg: number) => {
+      const w = mk('vinewhip');
+      w.rng.next = () => 0.5;
+      if (deg) foe(w, 60, 0); // giữ hướng quất chính diện
+      const e = foe(w, d * Math.cos((deg * Math.PI) / 180), d * Math.sin((deg * Math.PI) / 180));
+      attackOnce(w);
+      return Math.round((lost(e) / w.hero.atk) * 10) / 10;
+    };
+    expect([lash(192, 45), lash(192, -45)]).toEqual([3.1, 3.1]);
+    expect([lash(192, 55), lash(192, 180), lash(214, 0), lash(240, 0)]).toEqual([0, 0, 0, 0]);
+  });
+
+  it('Roi: nhịp giữ đánh 850 ms (làm tròn theo tick)', () => {
+    const w = mk('vinewhip');
+    const at: number[] = [];
+    for (let i = 0; i < ms(6000); i++) if (step(w, 1, true).some((e) => e.type === 'heroAttack')) at.push(w.time);
+    const gaps = at.slice(1).map((t, i) => t - at[i]!);
+    expect(gaps.length).toBeGreaterThan(3);
+    for (const g of gaps) {
+      expect(g).toBeGreaterThanOrEqual(850 - 1);
+      expect(g).toBeLessThanOrEqual(850 + STEP_MS + 1);
+    }
+  });
+});

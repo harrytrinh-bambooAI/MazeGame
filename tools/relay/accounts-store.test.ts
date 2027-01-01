@@ -1,8 +1,11 @@
 // Test kho tài khoản (ACC-06/07): lõi chạy trên memoryStore và redisStore (fetch giả mô phỏng Upstash REST).
 import { createHash } from 'node:crypto';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { createAccountApi } from './accounts.mjs';
-import { memoryStore, redisEnv, redisStore } from './accounts-store.mjs';
+import { fileStore, memoryStore, redisEnv, redisStore } from './accounts-store.mjs';
 
 /** Upstash giả: /pipeline nhận mảng lệnh. Hỗ trợ GET SET(NX,XX,PX) INCR INCRBY PEXPIRE(NX) RPUSH LTRIM LRANGE. Mỗi gói lệnh chờ một nhịp bất đồng bộ (mô phỏng mạng) để lộ lỗi đua. Ghi lại lệnh và Authorization. */
 function fakeUpstash(now: () => number) {
@@ -442,5 +445,31 @@ describe('hỏi số phiên bản (K-251231-972)', () => {
     expect(await store.getRev!('K0001')).toBe(1798700000123);
     expect(up.log.map((c) => c[0])).toEqual(['GETRANGE']);
     expect(await store.getRev!('K0002')).toBeNull();
+  });
+});
+
+// K-260101-11 · PD-860: app 0.9.7 / 0.9.8 (bản lưu 5) không được đè bản 6 trên máy chủ tài khoản, ở MỌI kho đang có.
+describe.each([
+  ['memoryStore', () => memoryStore()],
+  ['fileStore', () => fileStore(mkdtempSync(join(tmpdir(), 'mca-v6-')))],
+  ['redisStore', () => redisStore({ url: 'https://x.upstash.io', token: 'T', fetch: fakeUpstash(() => 1e6).fetch })],
+] as const)('PD-860 · bản lưu 5 đè bản 6 trên %s', (_name, store) => {
+  it('PUT bị từ chối (saved=false, trả bản 6), bản 6 còn nguyên dù gửi lại nhiều lần; bản 6 mới hơn vẫn ghi được', async () => {
+    let clock = 1_000_000;
+    const api = createAccountApi({ ...common, store: store(), now: () => clock });
+    const v6 = { saveVersion: 6, character: { level: 3 }, mark: 'v6' };
+    const v5 = { saveVersion: 5, character: { level: 50 }, mark: 'v5' };
+    const r = await call(api, 'POST', '/api/accounts', '1.1.1.1', { name: 'Kem', save: v6, updatedAt: 10 });
+    const path = `/api/accounts/${r.body.id}`;
+    const auth = { authorization: `Bearer ${r.body.token}` };
+    for (let i = 1; i <= 3; i++) {
+      clock += 60_000; // app cũ đồng bộ lại mỗi phút, giờ mới hơn bản máy chủ
+      const w = await call(api, 'PUT', path, '1.1.1.1', { save: v5, updatedAt: clock }, auth);
+      expect([w.status, w.body.saved, w.body.updatedAt]).toEqual([200, false, 10]);
+      expect(w.body.save).toEqual(v6);
+    }
+    expect((await call(api, 'GET', path, '1.1.1.1', undefined, auth)).body).toMatchObject({ save: v6, updatedAt: 10 });
+    const ok = await call(api, 'PUT', path, '1.1.1.1', { save: { ...v6, mark: 'v6b' }, updatedAt: clock }, auth);
+    expect(ok.body.saved).toBe(true);
   });
 });
