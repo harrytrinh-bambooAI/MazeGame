@@ -159,6 +159,15 @@ export const buyback: CommandHandler<BuybackCommand, { itemId: string; gold: num
 /** Không đổi gì ngoài phần `ChangeSet` tự dọn; không đụng `updatedAt` (bản này không được trông mới hơn bản trên máy chủ). */
 export const trimSales: CommandHandler<BaseCommand, null> = (view, _cmd, ctx) => new ChangeSet(view, ctx).ok('SALES_TRIM', null);
 
+// ───────────── grants.trim
+
+/** K-251231-964: bỏ khoá phần thưởng của lượt đã đóng; như `sales.trim`, không đụng `updatedAt`. */
+export const trimGrants: CommandHandler<BaseCommand, null> = (view, _cmd, ctx) => {
+  const cs = new ChangeSet(view, ctx);
+  cs.dropClosedRunGrants();
+  return cs.ok('GRANTS_TRIM', null);
+};
+
 // ───────────── autosell.setPolicy / autosell.apply
 
 export interface SetPolicyCommand extends BaseCommand {

@@ -61,6 +61,7 @@ class Session implements CharacterView {
           break;
         case 'grants':
           if (ch.op === 'put') this.grants.set(ch.value.key, ch.value);
+          else this.grants.delete(ch.key.slice(ch.key.indexOf('|') + 1));
           break;
         case 'sales':
           if (ch.op === 'put') this.sales.set(ch.value.id, ch.value);

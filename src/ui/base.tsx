@@ -1,5 +1,6 @@
 // Căn cứ: Balo (nhân vật + trang bị + tự bán + lịch sử bán), Cửa hàng (8 ô + ghim + quầy), Xưởng (công thức + đổi huy hiệu).
 // Toàn bộ thao tác bằng bàn phím: ↑↓←→ chọn, Enter bấm, Esc quay lại. Logic nằm ở domain; UI chỉ gọi lệnh.
+import { SALE_HISTORY_MAX } from '@/domain/inventory/soldHistory';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { createPortal } from 'preact/compat';
 import { VARIANT_ICON } from './craftVariantIcon';
@@ -971,7 +972,7 @@ function SalesList({ app }: { app: App }) {
   const view = useChar(app)!;
   const { items } = querySales(view, { offset: 0, limit: 100 });
   const land = usePhoneLand();
-  if (!items.length) return land ? <BagEmpty group="sold" text="Chưa bán" /> : <p class="muted">Chưa bán món nào. Đồ đã bán luôn mua lại được với đúng số vàng đã nhận.</p>;
+  if (!items.length) return land ? <BagEmpty group="sold" text="Chưa bán" /> : <p class="muted">Chưa bán món nào. Mua lại được {SALE_HISTORY_MAX} món bán gần nhất, đúng giá.</p>;
   return (
     <div class="item-list">
       {items.map(({ sale, item, canBuyBack }) => (

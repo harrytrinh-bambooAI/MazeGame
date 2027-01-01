@@ -7,6 +7,7 @@ import { nameProblem, newCharacter, type NewCharacterInput } from '@/domain/char
 import { CLASS_KIT_LIVE } from '@/domain/character/classKit';
 import { VARIANT_BOOKS } from '@/domain/character/skillBooks';
 import { soldOverflow } from '@/domain/inventory/soldHistory';
+import { closedRunGrants } from '@/domain/loot/runGrants';
 import { SAVE_VERSION } from '@/domain/records';
 import { FreezableStorage } from './freezableStorage';
 import { makeBundle, migrateData, readBundle, SaveFormatError, validateData } from '@/storage/saveBundle';
@@ -179,6 +180,8 @@ export class LocalGameService implements GameService {
     // Bản lưu cũ đã phình lịch sử bán thì gọn ngay khi mở. Ghi hỏng thì còn nguyên, lần mở sau dọn tiếp.
     const old = soldOverflow(v.sales, v.items.values());
     if (old.sales.size || old.items.size) await this.dispatch({ type: 'sales.trim', charId, requestId: newRequestId() });
+    // Sổ phần thưởng của lượt đã đóng cũng dọn lúc mở (K-251231-964): đầu mỗi màn, trước khi có lượt mới.
+    if (closedRunGrants(v.grants.values(), v.mazes.values()).length) await this.dispatch({ type: 'grants.trim', charId, requestId: newRequestId() });
     return v;
   }
 

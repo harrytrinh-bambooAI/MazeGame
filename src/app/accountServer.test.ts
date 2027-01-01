@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { LocalAccountStore } from './accountId';
+import { errorLog } from './errors';
 import { ApiError, HttpAccountApi, SyncedAccountStore, accountApiBase, resolveAccountBase, type AccountApi } from './accountServer';
 
 const mem = () => {
@@ -91,6 +92,19 @@ const bridge = (imported: string[] = []) => ({
 });
 
 describe('SyncedAccountStore', () => {
+  it('máy chủ trả 413 (bản lưu quá to): ghi đúng một dòng vào nhật ký lỗi, không lặp theo mỗi lần thử', async () => {
+    errorLog.clear();
+    const api = fake();
+    const s = new SyncedAccountStore(new LocalAccountStore(mem()), api, bridge(), mem());
+    await s.ensure('c1', 'Kem');
+    api.put = async () => {
+      throw new ApiError(413, 'too_large');
+    };
+    clock.at = 200;
+    expect(await s.sync('c1')).toBe('offline');
+    expect(await s.sync('c1')).toBe('offline');
+    expect(errorLog.list().map((e) => [e.kind, e.msg])).toEqual([['manual', expect.stringMatching(/^413 bản lưu quá to .*c1.* \d+ KB$/)]]);
+  });
   beforeEach(() => void (clock.at = 100));
   it('save cũ: gửi kèm save + updatedAt để nhận ID máy chủ, giữ ID; không gọi lại khi đã có', async () => {
     const api = fake();

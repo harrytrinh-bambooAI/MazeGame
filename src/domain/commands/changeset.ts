@@ -1,6 +1,7 @@
 // Trình dựng thay đổi cho handler: đọc qua lớp phủ (view + thay đổi đang dựng), cuối cùng
 // xuất danh sách Change nguyên tử. Không bao giờ sửa view gốc.
 import {
+  grantId,
   mazeId,
   type Change,
   type CharacterRecord,
@@ -11,6 +12,7 @@ import {
   type ShopRecord,
   type StackRecord,
 } from '../records';
+import { closedRunGrants } from '../loot/runGrants';
 import { soldOverflow } from '../inventory/soldHistory';
 import type { CharacterView, CommandContext, DomainEvent, HandlerOutput } from './types';
 
@@ -26,6 +28,7 @@ export class ChangeSet {
   private items = new Map<string, ItemRecord>();
   private stacks = new Map<string, number>();
   private grants: GrantRecord[] = [];
+  private closedGrants: string[] = [];
   private sales = new Map<string, SaleRecord>();
   private shopRec: ShopRecord | undefined;
   private shopDirty = false;
@@ -148,6 +151,11 @@ export class ChangeSet {
     this.grants.push({ charId: this.char.id, key, requestId: this.ctx.requestId, at: this.ctx.now });
   }
 
+  /** Bỏ khoá phần thưởng của lượt đã đóng. Chỉ gọi lúc mở nhân vật, không gọi giữa ván. */
+  dropClosedRunGrants(): void {
+    this.closedGrants = closedRunGrants(this.view.grants.values(), this.view.mazes.values());
+  }
+
   emit(event: DomainEvent): void {
     this.events.push(event);
   }
@@ -166,6 +174,7 @@ export class ChangeSet {
       out.push({ store: 'stacks', op: 'put', value: rec });
     }
     for (const g of this.grants) out.push({ store: 'grants', op: 'put', value: g });
+    for (const key of this.closedGrants) out.push({ store: 'grants', op: 'delete', key: grantId(this.char.id, key) });
     for (const sale of this.sales.values()) if (!old.sales.has(sale.id)) out.push({ store: 'sales', op: 'put', value: sale });
     for (const id of old.sales) out.push({ store: 'sales', op: 'delete', key: id });
     if (this.shopDirty && this.shopRec) out.push({ store: 'shops', op: 'put', value: this.shopRec });

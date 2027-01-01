@@ -33,6 +33,10 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ: Còi Thú đánh trúng ba lần thì gọi một thú nhỏ lao vào quái (nghề đang ẩn) (K-251231-935).
 - Nội bộ: chuẩn bị ba vũ khí Còi Thú, Trượng Bạn Thú, Roi Dây Leo cho nghề Người Gọi Thú (đang ẩn, người chơi chưa thấy gì khác) (K-251231-935).
 - Sửa: thưởng bộ đồ và chỉ số món không còn hiện chữ máy (nay là «Mana chiêu», «Sát thương bắn»…), tốc độ và giảm hồi chiêu hiện theo phần trăm, thưởng hồi mana hiện đúng «+1», chữ «mốc kế 12» không còn rớt dòng (K-251231-931).
+- Sửa chữ ở balo: nói đúng là mua lại được 100 món bán gần nhất (K-251231-964).
+- Sửa: nếu máy chủ từ chối vì bản lưu quá to, nhật ký lỗi ghi lại một dòng để bố mẹ gửi (K-251231-964).
+- Sửa: chơi lâu không còn làm bản lưu quá to khiến máy ngừng đồng bộ lên tài khoản; sổ phần thưởng của các lượt đã chơi xong được dọn, bản lưu cũ tự gọn khi mở (K-251231-964).
+- Nền đổi nghề: có lệnh đổi nghề, bé và giới ở Làng, mỗi nghề nhớ bộ đồ riêng (chưa có nút, người chơi chưa thấy gì khác) (K-251231-957).
 - Sửa: balo rất nhiều đồ không bị chậm thêm khi game dọn lịch sử bán (K-251231-956).
 - Sửa: bé bán nhiều đồ không còn làm bản lưu quá to khiến máy ngừng đồng bộ lên tài khoản; mua lại được 100 lần bán gần nhất, bản lưu cũ tự gọn khi mở (K-251231-956).
 - Nền đổi nghề: đồ thuộc bộ của nghề khác không bán, không tự bán và không đổi mất được (chưa có bé nào có bộ thứ hai) (K-251231-954).
