@@ -1,0 +1,102 @@
+// v1.00 · 2027-01-01 · Dom (DES-1) · K-260101-130. Bản vẽ thử chạy chồng lên app để ra ảnh 02..09. Đọc để lấy công thức, KHÔNG chép thẳng vào src.
+(() => {
+const SEAT=['#2DE2FF','#FF7AB8','#B8FF3C',...(window.__new3??['#FFFFFF','#3F7DFF','#12A577'])];
+const num=h=>parseInt(h.slice(1),16), INK='#14122B', NINK=0x14122b;
+const P=window.__proto={SEAT};
+const RESO=4;
+// chấm số ghế: đĩa màu ghế, viền mực, chữ số mực
+P.badge=(sc,g,x,y,r,seat,u,a=1)=>{g.fillStyle(NINK,a).fillCircle(x,y,(r+1.5)*u);g.fillStyle(num(SEAT[seat]),a).fillCircle(x,y,r*u);};
+P.digit=(sc,seat,px,u)=>sc.add.text(0,0,String(seat+1),{fontFamily:"'Baloo 2', 'Trebuchet MS', sans-serif",fontSize:px*u+'px',fontStyle:'800',color:INK}).setOrigin(.5,.53).setResolution(RESO);
+// ---------- trong ván: vòng chân, thẻ tên, cụm
+P.marks=(s,KIDS,mySeat=0)=>{
+  const cam=s.cameras.main, cr=s.game.canvas.getBoundingClientRect(), c=s.scale.width/cr.width/cam.zoom; // đơn vị thế giới trên 1 CSS px
+  const g=s.add.graphics().setDepth(100000-2), r0=s.add.graphics().setDepth(99), r0b=s.add.graphics().setDepth(99000);
+  const H=s.world.heroes, TH=17, GAP=2, tags=[];
+  const V=s.cameras.main.worldView, far=h=>!h.removed&&(h.pos.x<V.x-10||h.pos.x>V.right+10||h.pos.y<V.y-10||h.pos.y>V.bottom+30);
+  for(const h of H){ if(far(h)) continue; const i=h.seat, me=i===mySeat, gone=h.removed;
+    r0.lineStyle((me?4:3)*c*.67+3*c,NINK,gone?.25:.75).strokeEllipse(h.pos.x,h.pos.y+22,54,22);
+    r0.lineStyle((me?5:3.5)*c*.67,num(SEAT[i]),gone?.35:1).strokeEllipse(h.pos.x,h.pos.y+22,54,22);
+    const t=s.add.text(0,0,KIDS[i].n.slice(0,12),{fontFamily:"'Baloo 2', 'Trebuchet MS', sans-serif",fontSize:12*c+'px',fontStyle:'800',color:'#FFFFFF'}).setOrigin(0,.5).setResolution(RESO).setDepth(100000);
+    if(t.width>72*c){ let q=KIDS[i].n; while(t.width>72*c&&q.length>2){q=q.slice(0,-1);t.setText(q+'…');} }
+    const extra=h.state==='down'||gone?17:15, w=(20+4)*c+t.width+extra*c;
+    tags.push({h,i,me,gone,t,w,x:h.pos.x,y:h.pos.y-(h.state==='down'?56:100)-(me?8*c:0)}); // y = đáy thẻ
+  }
+  // gom cụm: thẻ nào chồng nhau thì cùng cụm; cụm: mình sát đầu, bạn xếp 2 cột theo số ghế
+  const hit=(a,b)=>Math.abs(a.x-b.x)<(a.w+b.w)/2+2*c&&Math.abs(a.y-b.y)<(TH+GAP)*c;
+  const body=(a,b)=>Math.abs(a.x-b.h.pos.x)<a.w/2+14*c&&a.y>b.h.pos.y-96&&a.y-TH*c<b.h.pos.y+20; // thẻ a che thân bé b
+  const near=(a,b)=>hit(a,b)||body(a,b)||body(b,a);
+  let groups=tags.map(t=>[t]);
+  const lay=G=>{ if(G.length<2)return; const me=P.tip?null:G.find(t=>t.me), rest=G.filter(t=>t!==me).sort((a,b)=>b.h.pos.y-a.h.pos.y||a.h.pos.x-b.h.pos.x);
+    const cx=s.cameras.main.midPoint.x; let ax=G.reduce((q,t)=>q+t.h.pos.x,0)/G.length;
+    for(let k=0;k+1<rest.length;k+=2) if(rest[k].h.pos.x>rest[k+1].h.pos.x)[rest[k],rest[k+1]]=[rest[k+1],rest[k]];
+    if(me){me.x=me.h.pos.x;me.y=me.h.pos.y-(me.h.state==='down'?56:100)-8*c;}
+    let y=Math.max(...G.map(t=>t.h.pos.y))+34+(3+TH)*c;
+    for(let k=0;k<rest.length;k+=2){ const a=rest[k],b=rest[k+1]; a.low=true; if(!b){a.x=ax;a.y=y;} else {b.low=true; const MAX=(cr.width<700?178:260)*c; while(a.w+b.w+3*c>MAX){const q=a.t.width>=b.t.width?a:b,o=q.t.width; if(q.t.text.length<4)break; q.t.setText(q.t.text.replace(/…$/,'').slice(0,-1).trimEnd()+'…'); q.w+=q.t.width-o;} const W=a.w+b.w+3*c;a.x=ax-W/2+a.w/2;b.x=ax+W/2-b.w/2;a.y=b.y=y;} y+=(TH+GAP)*c; } };
+  if(P.tip) groups.forEach(G=>{ if(G.length===1&&G[0].me){ G[0].low=true; G[0].y=G[0].h.pos.y+34+(3+TH)*c; } });
+  for(let it=0;it<8;it++){ let m=false; outer:for(let a=0;a<groups.length;a++)for(let b=a+1;b<groups.length;b++) if(groups[a].some(t=>groups[b].some(v=>near(t,v)))){groups[a]=groups[a].concat(groups.splice(b,1)[0]);lay(groups[a]);m=true;break outer;} if(!m)break; }
+  if(P.free){ const V=s.cameras.main.worldView,L=V.x+P.free.l*c,Rr=V.x+P.free.r*c; for(const t of tags){ const q=Math.max(L+t.w/2,Math.min(Rr-t.w/2,t.x)); if(Math.abs(q-t.x)<=30*c) t.x=q; }
+    for(const a of tags.filter(t=>t.low)) for(const b of tags.filter(t=>t.low&&t!==a&&Math.abs(t.y-a.y)<1)) if(a.x<b.x&&b.x-a.x<(a.w+b.w)/2+3*c) b.x=a.x+(a.w+b.w)/2+3*c; }
+  P.boxes=[];
+  for(const t of tags){ const p=t.h.pos,f=Math.max(.02,t.h.hp/(t.h.maxHp||1)); if(t.h.state!=='down'&&!t.gone) r0b.fillStyle(NINK,.9).fillRect(p.x-28,p.y-92,56,9).fillStyle(f>.5?0x3fe07f:f>.25?0xffd23f:0xff4d4d).fillRect(p.x-26,p.y-90,52*f,5); }
+  for(const t of tags){ const a=t.gone?.72:1,x=t.x-t.w/2,y=t.y-TH*c; const col=num(SEAT[t.i]);
+    if(t.low) {r0.lineStyle(1.5*c,col,.85*a).lineBetween(t.x,y,t.h.pos.x,t.h.pos.y+33); r0.fillStyle(col,a).fillCircle(t.h.pos.x,t.h.pos.y+33,2.2*c);}
+    t.a=a; t.bx=x; t.by=y; }
+  for(const t of tags){ const a=t.a,x=t.bx,y=t.by,col=num(SEAT[t.i]);
+    g.fillStyle(NINK,.78*a).fillRoundedRect(x,y,t.w,TH*c,8*c); g.lineStyle((t.me?2:1.25)*c,col,a).strokeRoundedRect(x,y,t.w,TH*c,8*c);
+    P.badge(s,g,x+9*c,y+TH*c/2,8.5,t.i,c,a); P.digit(s,t.i,15,c).setPosition(x+9*c,y+TH*c/2).setDepth(100001).setAlpha(a);
+    t.t.setPosition(x+21*c,y+TH*c/2+.5*c).setAlpha(a);
+    const ex=x+t.w-9*c, f=t.h.state==='down'?'💤':t.gone?'📡':'';
+    if(f==='💤') g.fillStyle(0xf4f1e8,1).fillCircle(ex,y+TH*c/2,7*c);
+    if(f) s.add.text(ex,y+TH*c/2,f,{fontSize:11*c+'px'}).setOrigin(.5).setResolution(RESO).setDepth(100001); else for(let k=0;k<3;k++) g.fillStyle(0x46d36a,1).fillRect(ex-5*c+k*3.6*c,y+(13-(k+1)*3)*c,2.4*c,(k+1)*3*c);
+    if(t.me){ const ty=t.low?t.h.pos.y-100-8*c:t.y; g.fillStyle(NINK,1).fillTriangle(t.h.pos.x-8*c,ty+.5*c,t.h.pos.x+8*c,ty+.5*c,t.h.pos.x,ty+9.5*c); g.fillStyle(col,1).fillTriangle(t.h.pos.x-6*c,ty+1.5*c,t.h.pos.x+6*c,ty+1.5*c,t.h.pos.x,ty+8*c); }
+    P.boxes.push([t.i+1,x/c,y/c,t.w/c,TH]);
+    if(t.h.state==='down'){const p=t.h.pos; g.lineStyle(6*c,NINK,.6).strokeCircle(p.x,p.y+6,34); g.lineStyle(3*c,0xff9a3d,.95).beginPath().arc(p.x,p.y+6,34,-Math.PI/2,Math.PI*.7).strokePath();}
+  }
+  const B=P.boxes;P.overlap=0;for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++)if(B[i][1]<B[j][1]+B[j][3]&&B[j][1]<B[i][1]+B[i][3]&&B[i][2]<B[j][2]+B[j][4]&&B[j][2]<B[i][2]+B[i][4])P.overlap++;
+};
+P.arrows=(hud,rect)=>{ const u=hud.W/hud.canvasRect.width, s=hud.maze, cam=s.cameras.main, V=cam.worldView, z=hud.canvasRect.width/V.width, g=hud.add.graphics().setDepth(4);
+  const cx=(rect.l+rect.r)/2, cy=(rect.t+rect.b)/2, me=s.world.hero, used=[];
+  for(const h of s.world.heroes){ if(h.removed||(h.pos.x>V.x-10&&h.pos.x<V.right+10&&h.pos.y>V.y-10&&h.pos.y<V.bottom+30))continue;
+    const an=Math.atan2(h.pos.y-me.pos.y,h.pos.x-me.pos.x), k=Math.min((rect.r-rect.l)/2/Math.max(1e-6,Math.abs(Math.cos(an))),(rect.b-rect.t)/2/Math.max(1e-6,Math.abs(Math.sin(an))));
+    let x=cx+Math.cos(an)*k,y=cy+Math.sin(an)*k; if(Math.abs(x-cx)<52&&y<rect.t+30) x=cx+(Math.cos(an)<0?-52:52); for(const q of used) if(Math.hypot(q.x-x,q.y-y)<28){ if(Math.abs(Math.cos(an))>Math.abs(Math.sin(an))) y+=28; else x+=28; } used.push({x,y});
+    const col=num(SEAT[h.seat]), t=(r,d)=>[(x+Math.cos(an+d)*r)*u,(y+Math.sin(an+d)*r)*u], T1=[...t(22,0),...t(13,.75),...t(13,-.75)];
+    g.fillStyle(NINK,1).fillTriangle(...t(25,0),...t(15,.95),...t(15,-.95)); g.fillStyle(col,1).fillTriangle(...T1); P.badge(hud,g,x*u,y*u,11,h.seat,u); P.digit(hud,h.seat,17,u).setPosition(x*u,y*u).setDepth(5);
+    if(h.state==='down'){g.fillStyle(0xf4f1e8,1).fillCircle((x+10)*u,(y-10)*u,7*u);hud.add.text((x+10)*u,(y-10)*u,'💤',{fontSize:10*u+'px'}).setOrigin(.5).setResolution(RESO).setDepth(5);} }
+};
+// ---------- HUD 6: cùng toạ độ hud6Grid, thêm màu ghế + chấm số; bản đồ nhỏ: chấm số
+P.hud=(hud,KIDS,opt={})=>{
+  const u=hud.W/hud.canvasRect.width, ds=[];
+  const old=hud.drawTeam6; if(hud.builtLefty){ const hr=hud.touchUi.buttonRects().find(b=>b.id==='tj-hint').r, q=hud.fromCss(hr); hud.t6.at={x:q.x-(6+103)*u,y:hud.T+128+18+hud.stripH}; }
+  hud.drawTeam6=function(){ old.call(this); const t=this.t6; t.glyph.forEach(x=>x.setText('')); const g=t.g.clear(), w=this.maze.world;
+    t.tiles.forEach((k,i)=>{ const c=k.r, lan=k.lan, o=w.heroes[lan], wait=!o, gone=!!o?.removed, down=o?.state==='down', col=wait?0x9aa0c4:num(SEAT[lan]), me=i===0;
+      const dim=wait||gone;
+      g.fillStyle(NINK,.8).fillRoundedRect(c.x,c.y,c.w,c.h,8*u);
+      g.lineStyle((me?3:2.5)*u,col,dim?.45:1); 
+      if(dim){ const n=6,L=c.w/n; for(let q=0;q<n;q+=1){const a=q*L+L*.2,b=q*L+L*.8; g.lineBetween(c.x+a,c.y,c.x+b,c.y).lineBetween(c.x+a,c.y+c.h,c.x+b,c.y+c.h).lineBetween(c.x,c.y+a,c.x,c.y+b).lineBetween(c.x+c.w,c.y+a,c.x+c.w,c.y+b);} } else g.strokeRoundedRect(c.x,c.y,c.w,c.h,8*u);
+      t.pic[i]?.setAlpha(dim?.35:down?.45:1).setPosition(c.x+c.w/2+4*u,c.y+c.w/2-2*u);
+      t.flag[i].setPosition(c.x+c.w/2+5*u,c.y+c.h/2-2*u).setFontSize((down?(me?20:17):me?24:20)*u).setDepth(3);
+      const br=me?9.5:8.5; if(!wait) P.badge(this,g,c.x+br*u+1*u,c.y+br*u+1*u,br,lan,u);
+      (ds[i]??=P.digit(this,lan,me?16:15,u).setDepth(5)).setText(String(lan+1)).setPosition(c.x+(br+1)*u,c.y+(br+1)*u).setVisible(!wait);
+      if(down) g.fillStyle(0xf4f1e8,1).fillCircle(c.x+c.w/2+5*u,c.y+c.h/2-2*u,(me?15:12.5)*u);
+      if(!o)return; const fr=Math.max(0,Math.min(1,o.hp/(o.maxHp||1))),bx=c.x+4*u,by=c.y+c.h-8*u,bw=c.w-8*u;
+      g.fillStyle(0,.7).fillRoundedRect(bx,by,bw,5*u,2*u);
+      if(down) g.fillStyle(0xff9a3d).fillRoundedRect(bx,by,bw*.6,5*u,2*u); else if(!gone) g.fillStyle(fr>.5?0x3fe07f:fr>.25?0xffd23f:0xff4d4d).fillRoundedRect(bx,by,Math.max(2*u,bw*fr),5*u,2*u);
+      if(!down&&!gone&&o.skills?.SPACE&&(o.cooldownUntil?.SPACE??0)<=w.time) g.fillStyle(0xffd23f,1).fillCircle(c.x+c.w-7*u,c.y+7*u,3.5*u).lineStyle(1.5*u,0xffffff,1).strokeCircle(c.x+c.w-7*u,c.y+7*u,3.5*u);
+    }); };
+  const um=hud.updateMinimap, mds=[],zs=[]; let mg;
+  hud.updateMinimap=function(){ const sv=this.maze.party; this.maze.party=null; try{um.call(this);}finally{this.maze.party=sv;} const m=this.mini; if(!m)return; m.dot.setVisible(false);
+    mg=(mg??this.add.graphics().setDepth(6)).clear(); const r=6.5, D=(2*r+2)*u; const H=this.maze.world.heroes.filter(h=>!h.removed);
+    const pts=H.map(h=>({h,x:m.img.x+h.pos.x/64*m.scale,y:m.img.y+h.pos.y/64*m.scale}));
+    // chấm chồng nhau: dãn đều quanh tâm cụm thành lưới 3 cột, kẹp trong khung
+    let G=pts.map(p=>[p]); const bx=m.bg;
+    const place=q=>{const n=q.length,cols=Math.min(3,n),rows=Math.ceil(n/cols),hw=cols*D/2,hh=rows*D/2; let ax=q.reduce((a,z)=>a+m.img.x+z.h.pos.x/64*m.scale,0)/n,ay=q.reduce((a,z)=>a+m.img.y+z.h.pos.y/64*m.scale,0)/n;
+      ax=Math.min(bx.x+bx.width-hw-3*u,Math.max(bx.x+hw+3*u,ax));ay=Math.min(bx.y+bx.height-hh-3*u,Math.max(bx.y+hh+3*u,ay)); q.sort((a,b)=>a.h.seat-b.h.seat).forEach((z,k)=>{const row=Math.floor(k/cols),inRow=Math.min(cols,n-row*cols);z.x=ax+(k%cols-(inRow-1)/2)*D;z.y=ay+(row-(rows-1)/2)*D;});};
+    G.forEach(place); for(let it=0;it<8;it++){let mg2=false;outer:for(let i=0;i<G.length;i++)for(let j=i+1;j<G.length;j++)if(G[i].some(p=>G[j].some(z=>Math.hypot(z.x-p.x,z.y-p.y)<D-.5))){G[i]=G[i].concat(G.splice(j,1)[0]);place(G[i]);mg2=true;break outer;}if(!mg2)break;}
+    pts.forEach(({h,x,y},i)=>{ x=Math.min(bx.x+bx.width-D/2,Math.max(bx.x+D/2,x));y=Math.min(bx.y+bx.height-D/2,Math.max(bx.y+D/2,y)); const me=h===this.maze.world.hero;
+      if(me) mg.fillStyle(0xff2d2d,1).fillCircle(x,y,(r+2)*u); else mg.fillStyle(0xffffff,1).fillCircle(x,y,(r+1)*u);
+      mg.fillStyle(num(SEAT[h.seat]),1).fillCircle(x,y,r*u);
+      (mds[i]??=P.digit(this,h.seat,15,u).setDepth(7)).setPosition(x,y).setText(String(h.seat+1));
+      if(h.state==='down'){mg.fillStyle(0xf4f1e8,1).fillCircle(x+7*u,y-7*u,5*u);(zs[i]??=this.add.text(0,0,'💤',{fontSize:8*u+'px'}).setOrigin(.5).setResolution(RESO).setDepth(8)).setPosition(x+7*u,y-7*u);} });
+  };
+};
+})();
