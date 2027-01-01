@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- (Tài liệu, chơi chung) Ghi vào yêu cầu «Giữ Cổng», «Giữ Đèn» và màn chọn trò các điểm vừa chốt: một mình mất mạng hay tạm dừng được chờ 150 giây, quái bắn xa đánh trả, không đồ rơi hay đom đóm, chơi xong phòng vẫn chọn sẵn trò đó; game chưa đổi (K-260101-85).
 - (Tài liệu, chơi chung) Chốt các chỗ còn hở của «Giữ Cổng»: mất mạng một mình được chờ đủ 150 giây, không có đồ rơi hay đom đóm, danh hiệu không tăng sức mạnh, chơi xong về phòng vẫn chọn sẵn trò đó; game chưa đổi (K-260101-83).
 - (Tài liệu, chơi chung) Kế hoạch kỹ thuật cho hai trò «Giữ Cổng» và «Giữ Đèn»: quái đi theo đường tới cổng thế nào, chơi một mình và mất mạng thì sao, chia việc cho đội làm; game chưa đổi (K-260101-78).
 - (Tài liệu, đổi nghề) Chốt cách nén và tải hình 30 cặp bé + nghề: hình giữ nguyên độ nét, máy chỉ tải hình của bé và của bạn trong phòng, mất mạng vẫn chơi được; game chưa đổi (K-260101-50).

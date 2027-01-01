@@ -1,4 +1,4 @@
-Phiên bản: v1.03 · 2027-01-01
+Phiên bản: v1.04 · 2027-01-01
 
 # 1.0.2 · Chọn chế độ và kiểu map khi tạo phòng · User Story + AC Dev-Ready
 
@@ -125,6 +125,7 @@ Mặc định hôm nay: 2 thẻ (📜, 🌀); 3 khi bật `coop`; đủ 1.0.2 l�
 | AC-102A-5-6 | H3 · PD-632 | Khách dùng bản cũ (chưa có danh sách chế độ), đội trưởng chọn chế độ mới | Khách ở trong phòng | Máy cũ không lỗi, không mất tin chọn bản đồ (chế độ mới không thêm giá trị vào `pick.m`, đi ở trường riêng); 🚀 của đội trưởng theo AC-102A-4-6 | e2e hai bản |
 | AC-102A-5-7 | H3 · PD-632 | Đội trưởng dùng bản cũ | Khách bản mới vào | Khách thấy 📜 hoặc 🌀 đúng như đội trưởng cũ chọn, vào ván được như trước | e2e hai bản |
 | AC-102A-5-8 | H3 · PD-632 | Máy có danh sách chế độ nhận mã chế độ nó chưa biết | Nhìn phòng | Thẻ «🔄» không chữ, đọc «Cách chơi mới, con cần cập nhật game.»; không bỏ cả tin chọn, không lỗi | vitest net |
+| AC-102A-5-9 | H3 · PD-941 | Đội (hoặc một bé) vừa chơi xong một ván 🏰 Giữ Cổng hoặc 💡 Giữ Đèn | Về lại phòng: sau màn thắng, hoặc sau màn thua bấm 🏠, mà phòng còn mở (bé rời hẳn phòng thì không áp: AC-102A-5-5) | Phòng vẫn đang chọn đúng thẻ vừa chơi, đội trưởng chỉ bấm 🚀 để chơi lại (một mình: 🚀 sáng ngay); khách bỏ ✅ sẵn sàng như sau mọi ván; đổi chủ sau ván thì chủ mới vẫn thấy thẻ đó (AC-102A-5-1). 📜, 🌀, 🔦 giữ như hôm nay. Tạo phòng mới hoặc mở lại màn tạo phòng vẫn là 🌀, không lưu gì thêm vào máy (AC-102A-5-5) | e2e: thắng rồi về phòng; thua rồi 🏠; đổi chủ sau ván; 1 và 2 máy |
 
 ### US-102A-6 · Hai cỡ màn hình và thêm chế độ sau này
 
@@ -219,7 +220,7 @@ Lệch với `EST-POST10.md` (Ben), ghi để Ben sửa khi làm:
 
 | Gốc | Nội dung | Số AC | AC (bỏ «AC-102A-») |
 |---|---|---|---|
-| H3 | «trong tạo phòng sẽ luôn có lựa chọn các chế độ, các kiểu map để chơi cùng» | 33 | 1-1, 1-2, 1-3, 1-4, 1-5, 1-6, 1-7, 2-6, 2-7, 3-1, 3-2, 3-4, 4-1, 4-2, 4-3, 4-4, 4-5, 4-6, 4-7, 4-8, 4-9, 5-1, 5-2, 5-3, 5-4, 5-5, 5-6, 5-7, 5-8, 6-1, 6-2, 6-4, 6-5 |
+| H3 | «trong tạo phòng sẽ luôn có lựa chọn các chế độ, các kiểu map để chơi cùng» | 34 | 1-1, 1-2, 1-3, 1-4, 1-5, 1-6, 1-7, 2-6, 2-7, 3-1, 3-2, 3-4, 4-1, 4-2, 4-3, 4-4, 4-5, 4-6, 4-7, 4-8, 4-9, 5-1, 5-2, 5-3, 5-4, 5-5, 5-6, 5-7, 5-8, 5-9, 6-1, 6-2, 6-4, 6-5 |
 | H4 | «kèm giải thích và hình ảnh minh họa cho map để chơi như thế nào» | 12 | 2-1, 2-2, 2-3, 2-4, 2-5, 2-6, 2-7, 3-1, 3-3, 6-3, 6-4, 6-5 |
 | PD-419 | Nhấp nháy ≤ 3 lần/s, giảm chuyển động | 1 | 6-3 |
 | PD-613 | Giữ chỗ 150 s, về đội | 5 | 4-3, 5-1, 5-2, 5-3, 5-4 |
@@ -237,10 +238,11 @@ Lệch với `EST-POST10.md` (Ben), ghi để Ben sửa khi làm:
 | PD-897 | Giữ PD-614: ẩn thẻ Hai Đèn | 1 | 4-8 |
 | PD-912 | Tối đa 5 thẻ một trang | 1 | 6-2 |
 | PD-916 | Câu vùng chỉ việc, mỗi vùng một câu | 3 | 2-6, 2-7, 3-3 |
+| PD-941 | Chơi xong 🏰 / 💡 thì phòng giữ thẻ vừa chơi | 1 | 5-9 |
 
 PD-892 (Giữ Đèn 1–3 bé) nằm ở mục 1.1, 4; PD-898 (tên danh hiệu) ở mục 1.1.
 
-40 AC / 6 US; AC nào cũng có H3 hoặc H4.
+41 AC / 6 US; AC nào cũng có H3 hoặc H4.
 
 ## 9. Câu hỏi đã chốt TẠM (Mia, `PO-DECISIONS.md` v1.114)
 
@@ -262,6 +264,7 @@ PD-892 (Giữ Đèn 1–3 bé) nằm ở mục 1.1, 4; PD-898 (tên danh hiệu)
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.04 | 2027-01-01 | K-260101-85: PD-941, thêm AC-102A-5-9 (phòng giữ thẻ 🏰 / 💡 sau ván); mục 8. 41 AC | (BA) Celine |
 | v1.03 | 2027-01-01 | K-260101-73: PD-912 (AC-102A-6-2: 5 thẻ một trang; mục 4), PD-916 (AC-102A-2-6, 2-7, 3-3 câu vùng mới, trường riêng, giữ `blurb`; mục 1.2, 5 M9, 6), mục 8. 40 AC | (BA) Celine |
 | v1.02 | 2027-01-01 | K-260101-62: mục 5 (M5), 6 trỏ sang US-102-GIU-DEN; không đổi AC | (BA) Celine |
 | v1.01 | 2027-01-01 | K-260101-61: PD-892..898: AC-102A-2-6, 3-1, 3-3, 4-1, 4-5, 4-8, 5-5; thêm AC-102A-2-7 (bé một vùng); mục 1.1, 4, 5 (M10), 6 (5 hình vùng), 8, 9 (đóng Q-1..Q-7). 40 AC | (BA) Celine |

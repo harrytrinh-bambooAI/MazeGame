@@ -1,4 +1,4 @@
-Phiên bản: v1.02 · 2027-01-01
+Phiên bản: v1.03 · 2027-01-01
 
 # 1.0.2 · Chế độ «Giữ Đèn» (giữ Đèn Trụ giữa map) · User Story + AC Dev-Ready
 
@@ -73,12 +73,12 @@ Một ván của 3 bé dài 3–5 phút (PD-907). Chơi một mình thì mỗi �
 
 | Mã | Gốc | Cho | Khi | Thì | Kiểm |
 |---|---|---|---|---|---|
-| AC-102D-2-1 | PD-892 · GC 2-1 | Đội trưởng một mình trong phòng, thẻ 💡, máy có mạng | Bấm 🚀 | Vào ván được, tính là chơi một mình. **[CHỜ H-63]** không có mạng thì không có thẻ 💡, mê cung thường vẫn chơi được | e2e |
+| AC-102D-2-1 | PD-892 · GC 2-1 · PD-938 | Đội trưởng một mình trong phòng, thẻ 💡, máy có mạng | Bấm 🚀 | Bắt đầu được thật (vào tới ván, không chỉ nút sáng), tính là chơi một mình (ván chỉ một ghế; bạn vắng chưa quá 150 giây vẫn giữ ghế). **[CHỜ H-63]** không có mạng thì không có thẻ 💡, mê cung thường vẫn chơi được | e2e |
 | AC-102D-2-2 | PD-892 · PD-631 · GC 2-2 | Phòng 2 bé, rồi 3 bé | Đội trưởng bấm 🚀 | Đếm 3-2-1, cả nhóm vào cùng map Giữ Đèn; mọi máy thấy cùng máu Đèn và cùng số đợt | e2e 2 và 3 máy |
 | AC-102D-2-3 | G8 · PD-631 · GC 2-3 | Vừa vào ván | Nhìn màn ở 667×375 và 932×430 | Thấy Đèn Trụ giữa map, thanh sáng đầy, dãy chấm đợt, icon quái đợt 1 kèm mũi tên phía quái tới, nút ▶; không cuộn dọc, nút ≥ 44 px, trong `--sa-*` | e2e + ảnh |
 | AC-102D-2-4 | PD-631 · PD-874 · GC 2-4 · PD-910 · PD-904 | Đội 1, 2, 3 bé | Đợt quái được sinh | Số quái, máu, sát thương theo cỡ đội (khởi điểm: BALANCE mục 2.2, 2.3; số riêng của Đèn: Kane, chưa đo); một bé ít quái hơn ba bé; không có đèn phụ hay vật tự đánh | vitest + bảng số |
 | AC-102D-2-5 | PD-882 · GC 2-9 · PD-904 | Một mức, mở sẵn; bé hoặc đội cấp thấp, cấp cao, lệch cấp | Vào ván | Máu và sát thương quái, boss nhỏ tính theo cấp bé như BALANCE mục 2.3 (chưa đo); không nút chọn mức, không mở khoá | vitest + probe theo cấp |
-| AC-102D-2-6 | PD-631 · GC 2-6 | Bé có nghề, đồ, cây, pet bất kỳ | Vào ván | Dùng đúng nghề, đồ, chiêu, cây, pet như ván thường; chế độ không cho thêm sức mạnh riêng | vitest |
+| AC-102D-2-6 | PD-631 · GC 2-6 · PD-936 · PD-904 | Bé có nghề, đồ, cây, pet bất kỳ | Vào ván | Dùng đúng nghề, đồ, chiêu, cây, pet như ván thường; chế độ không cho thêm sức mạnh riêng. Với đòn quái và trùm tính theo % máu: chỉ chiêu khiên và phần đỡ của Hộ vệ giảm; chỉ số Phòng thủ (giáp từ đồ, cấp) không giảm; ngoại lệ đòn dưới chân (PD-401) giữ nguyên (chờ Kane ghi vào BALANCE mục 2.3, chưa đo) | vitest (giáp cao / không giáp như nhau; khiên, Hộ vệ đỡ) |
 | AC-102D-2-7 | PD-877 · GC 2-7 · PD-904 | Cổng và quái đợt của Giữ Đèn | Đếm nhiệm vụ sau ván | Không nhiệm vụ cốt truyện, hợp đồng, nhiệm vụ đội nào tiến bước vì ván Giữ Đèn | vitest |
 | AC-102D-2-8 | PD-895 · PD-884 · PD-892 · GC 2-8 | Phòng 4–6 bé | Đội trưởng chọn 💡 và bấm 🚀 | Không ván nào quá 3 bé; chia theo luật tổ sẵn có (xoay vòng), không thêm màn; bé chờ thấy ⏳, nghe V10 một lần lúc ở lại và khi chạm ⏳. Bản 6 bé đi sau (PD-755), không có trong tài liệu này | e2e 4 và 6 bé |
 | AC-102D-2-9 | G8 · FUN §2 · PD-907 | Mục tiêu một ván 3 bé | Đo bằng bot 1, 2, 3 bé (cách đo: BALANCE mục 2.6) | Ván thắng của 3 bé dài 3–5 phút; tỉ lệ thắng theo ngưỡng của Kane; chưa đo thì ghi TBD, không ghi Đạt | probe + báo cáo |
@@ -103,9 +103,9 @@ Một ván của 3 bé dài 3–5 phút (PD-907). Chơi một mình thì mỗi �
 | Mã | Gốc | Cho | Khi | Thì | Kiểm |
 |---|---|---|---|---|---|
 | AC-102D-4-1 | G8 · PD-876 · GC 4-1 · PD-906 · PD-904 | Trước mỗi đợt, kể cả boss nhỏ | Quãng chuẩn bị | Không quái đang tới; hiện icon quái đợt sắp tới, mũi tên phía quái tới và ▶; không ô vai; không đồng hồ đếm ngược; đọc D2 ở lần đầu | e2e |
-| AC-102D-4-2 | PD-876 · PD-891 · GC 4-2 · PD-906 · PD-904 · PD-929 | Chuẩn bị | Đội trưởng chạm ▶, hoặc mọi bé đang nối đã bước vào vòng sáng quanh Đèn rồi dừng một nhịp (khởi điểm 1000 ms, BALANCE mục 2.2) | Đợt bắt đầu, đọc D3 (D4 với boss nhỏ). Đi ngang không tính; đứng sẵn trong vòng từ đợt trước không tính (phải ra, vào lại). Bé còn nằm dậy theo giờ; chưa dậy thì chưa được tính, ▶ của đội trưởng vẫn dùng được. Khách chạm ▶ chỉ đọc V8 | vitest + e2e |
+| AC-102D-4-2 | PD-876 · PD-891 · GC 4-2 · PD-906 · PD-904 · PD-929 · PD-940 | Chuẩn bị | Đội trưởng chạm ▶, hoặc mọi bé đang nối đã bước vào vòng sáng quanh Đèn rồi dừng một nhịp (khởi điểm 1000 ms, BALANCE mục 2.2) | Đợt bắt đầu, đọc D3 (D4 với boss nhỏ). Đi ngang không tính; đứng sẵn trong vòng từ đợt trước không tính (phải ra, vào lại). Bé còn nằm dậy theo giờ; chưa dậy thì chưa được tính, ▶ của đội trưởng vẫn dùng được. Khách chạm ▶ chỉ đọc V8. Bé ngã trong vòng sáng, được đỡ dậy hoặc tự dậy rồi đứng yên: chưa được tính, vòng không đổi hình cho bé đó; phải bước ra, vào lại và dừng một nhịp | vitest + e2e |
 | AC-102D-4-3 | G8 · FUN §2 · PD-905 | Đợt bắt đầu, với đội 1 bé và đội 2–3 bé | Quái xuất hiện | Quái vào từ cửa ở hai phía của map, đi theo đường vẽ sẵn tới Đèn ở giữa, không xuyên tường; đường và mũi tên phía tới thấy được trước khi quái ra. Một mình: mỗi đợt, kể cả boss nhỏ, chỉ vào từ một phía, đợt kế đổi sang phía kia. Đội 2–3: đợt 1 chỉ một phía, đợt sau có thể cả hai. Cỡ đội dùng để chọn phía là cỡ đội tính quái lúc đợt bắt đầu | vitest sim đội 1, 2, 3 + ảnh |
-| AC-102D-4-4 | G8 · PD-631 · GC 4-5 | Quái đang đi tới Đèn | Bé đứng xa, hoặc tới gần / đánh nó | Bé xa: quái đi tiếp tới Đèn. Bé gần hoặc đánh: quái đánh bé; bé đi khỏi hoặc ngã thì quái quay lại đường (khoảng cách: BALANCE mục 2.2, chưa đo) | vitest sim |
+| AC-102D-4-4 | G8 · PD-631 · GC 4-5 · PD-932 · PD-904 | Quái đang đi tới Đèn | Bé đứng xa, hoặc tới gần / đánh nó | Bé xa: quái đi tiếp tới Đèn. Bé gần hoặc đánh: quái đánh bé; bé đi khỏi hoặc ngã thì quái quay lại đường (khoảng cách: BALANCE mục 2.2, chưa đo). Quái cận chiến rẽ sang bé / bỏ bé theo 2 ô / 3 ô. Quái bắn xa: khoảng bỏ bé lớn hơn tầm bắn; bị đánh từ xa thì quay sang bé đó một thời gian tối thiểu rồi mới xét quay về đường. Mặc định: 6 ô, ít nhất 3 giây (chưa đo, chờ Kane) | vitest sim: bắn từ xa thì nó đánh trả; chạy khỏi thì nó đi tiếp tới Đèn |
 | AC-102D-4-5 | PD-631 · PD-733 · GC 4-6 | Đợt đang chạy | Quái cuối của đợt bị hạ | Đợt kế chỉ ra sau khi đợt này hạ hết; sang chuẩn bị; dãy chấm sáng thêm một | vitest sim |
 | AC-102D-4-6 | G8 · PD-878 · GC 4-7 · PD-905 · PD-904 | Đợt cuối đã hạ | Hết chuẩn bị | Boss nhỏ là tinh anh to dựng từ hình và đòn có sẵn, ra theo đường quái đi, từ một phía (một mình: đổi phía so với đợt trước) | vitest sim |
 | AC-102D-4-7 | G8 · GC 4-8 | Cả ván | Đếm đợt | 3 hoặc 4 đợt rồi boss nhỏ (khởi điểm 3, BALANCE mục 2.2); cùng cỡ đội gặp đúng cùng thứ tự đợt, không bốc ngẫu nhiên | vitest |
@@ -118,7 +118,7 @@ Một ván của 3 bé dài 3–5 phút (PD-907). Chơi một mình thì mỗi �
 
 | Mã | Gốc | Cho | Khi | Thì | Kiểm |
 |---|---|---|---|---|---|
-| AC-102D-5-1 | G8 · PD-631 · GC 5-1 | Đợt cuối và boss nhỏ đã hạ, Đèn còn máu > 0 | Quái cuối ngất | Thắng: quái tan thành đom đóm, Đèn sáng rực, màn thắng, đọc D6 | vitest + e2e |
+| AC-102D-5-1 | G8 · PD-631 · GC 5-1 · PD-935 · PD-904 | Đợt cuối và boss nhỏ đã hạ, Đèn còn máu > 0 | Quái cuối ngất | Thắng: quái tan thành đom đóm, Đèn sáng rực, màn thắng, đọc D6. Đom đóm ở đây chỉ là hình: không cộng đom đóm (AC-102D-6-4) | vitest + e2e |
 | AC-102D-5-2 | G8 · PD-631 · GC 5-2 | Đèn còn > 0 | Máu Đèn về 0 | Thua: Đèn tắt, quái dừng, đọc D7; 2 nút icon 🔁 Thử lại và 🏠 Về làng, không đếm ngược | vitest + e2e |
 | AC-102D-5-3 | PD-878 · GC 5-3 · PD-904 | Boss nhỏ ngất và Đèn về 0 cùng một nhịp | Xử lý nhịp đó | Tính thắng | vitest sim |
 | AC-102D-5-4 | PD-878 · GC 5-4 · PD-904 | Màn thua | Đội trưởng bấm 🔁 | Ván mới từ đợt 1, Đèn đầy, mọi bé đứng dậy, không giới hạn lượt; khách bấm 🏠 rời riêng được | e2e |
@@ -133,10 +133,10 @@ Một ván của 3 bé dài 3–5 phút (PD-907). Chơi một mình thì mỗi �
 
 | Mã | Gốc | Cho | Khi | Thì | Kiểm |
 |---|---|---|---|---|---|
-| AC-102D-6-1 | G8 · PD-902 · GC 6-1 · PD-908 · PD-909 · PD-904 · PD-928 · PD-929 | Bé thắng Giữ Đèn lần đầu | Màn thắng | Mỗi bé có mặt (đang ngã vẫn tính; đang vắng thì không) nhận cố định 150 + 45 × cấp của bé vàng (số của Giữ Cổng, BALANCE mục 2.5, chưa đo) và một danh hiệu trang trí «Người Giữ Đèn», icon sẵn có, không cộng chỉ số; không EXP, đồ, trang sách, rương; vàng không nhân +% nào; bé vắng không mất gì vĩnh viễn: lần thắng sau vẫn nhận đủ vàng lần đầu và danh hiệu (theo bản lưu) | vitest cấp 1, 10, 50; bé ngã, bé vắng lúc thắng rồi thắng lại |
+| AC-102D-6-1 | G8 · PD-902 · GC 6-1 · PD-908 · PD-909 · PD-904 · PD-928 · PD-929 · PD-934 | Bé thắng Giữ Đèn lần đầu | Màn thắng | Mỗi bé có mặt (đang ngã vẫn tính; đang vắng thì không) nhận cố định 150 + 45 × cấp của bé vàng (số của Giữ Cổng, BALANCE mục 2.5, chưa đo) và một danh hiệu trang trí «Người Giữ Đèn», icon sẵn có, không cộng chỉ số; không EXP, đồ, trang sách, rương; vàng không nhân +% nào; bé vắng không mất gì vĩnh viễn: lần thắng sau vẫn nhận đủ vàng lần đầu và danh hiệu (theo bản lưu). Nơi hiện: màn thắng lần đầu (icon danh hiệu + chữ) và dưới tên bé, xếp sau «Người Mở Lối», «Người Đưa Thư», «Người Giữ Cổng». Ghi cờ riêng, không vào bảng kỷ vật, không cộng +1 Tấn công | vitest cấp 1, 10, 50; bé ngã, bé vắng lúc thắng rồi thắng lại; Chiến lực bằng nhau; bé đã có danh hiệu cũ |
 | AC-102D-6-2 | PD-879 · GC 6-4 · PD-908 · PD-904 · PD-929 | Đã thắng ít nhất một lần | Thắng lại | Mỗi lần thắng lại mỗi bé nhận 50 + 15 × cấp vàng (BALANCE mục 2.5, chưa đo); không nhân +% nào; không trần ngày, không thưởng chuỗi; vàng mỗi phút thấp hơn mê cung thường cùng cấp | vitest + probe vàng / phút |
 | AC-102D-6-3 | PD-615 · GC 6-3 | Cùng cấp bé, đội 1, 2, 3 | Thắng | Thưởng mỗi bé giống nhau, không chia đầu người, không xếp hạng | vitest |
-| AC-102D-6-4 | PD-877 · GC 6-5 · PD-904 | Hạ quái đợt và boss nhỏ | Trong ván | Không rơi đồ, trang sách; không EXP, vàng lẻ; chỉ thưởng ở màn thắng | vitest sim |
+| AC-102D-6-4 | PD-877 · GC 6-5 · PD-904 · PD-935 | Hạ quái đợt và boss nhỏ | Trong ván, và ở màn kết quả (thắng hoặc thua) | Không rơi đồ, trang sách; không EXP, vàng lẻ; chỉ thưởng ở màn thắng. Quái không thả vật bổ trợ; màn kết quả không có thẻ đom đóm, không cộng đom đóm, không tính chuỗi Lời Nhắn. Bình thuốc mang theo vẫn uống được | vitest sim: 0 vật rơi; đom đóm, chuỗi Lời Nhắn trước / sau bằng nhau |
 | AC-102D-6-5 | PD-629 · GC 6-6 | Thưởng đã nhận | Tải lại trang ở màn thắng rồi mở lại | Không nhận hai lần, không mất phần đã nhận; phần «lần đầu» của Đèn và của Cổng tính riêng | vitest + e2e |
 
 ### US-102D-7 · Rớt mạng, đổi chủ phòng, vào giữa chừng
@@ -150,8 +150,8 @@ Một ván của 3 bé dài 3–5 phút (PD-907). Chơi một mình thì mỗi �
 | AC-102D-7-3 | PD-613 · GC 7-3 | Bé về sau 150 s, ván còn chạy | Vào lại bằng mã phòng | Vào như bé mới (AC-102D-7-7), không nhân đôi nhân vật | e2e |
 | AC-102D-7-4 | PD-703 · PD-529 · GC 7-4 | Chủ phòng rớt hoặc rời giữa đợt, còn khách | Khách lên làm chủ | Giữ đúng máu Đèn, số đợt, quái đang sống (không sinh lại đủ đợt, không mất đợt), máu boss nhỏ; 0 lỗi console | e2e đổi chủ |
 | AC-102D-7-5 | PD-703 · GC 7-5 | Đổi chủ đúng lúc chuẩn bị, hoặc đúng lúc quái chạm Đèn ở đợt cuối | Chủ mới nhận ván | Không kẹt: ▶ hiện cho chủ mới; thắng / thua xảy ra đúng một lần | e2e đổi chủ |
-| AC-102D-7-6 | PD-892 · GC 7-6 · PD-927 · PD-904 | Chỉ một bé trong phòng, mất mạng giữa đợt | Có mạng lại trong 150 giây, hoặc quá 150 giây | Ván tạm dừng khi mất kết nối, Đèn không mất máu trong lúc chờ. **≤ 150 giây:** nối lại, chạy tiếp đúng chỗ. **Quá 150 giây:** ván kết thúc, bé về Làng; không mất đồ, vàng, EXP; không thưởng; không hiện «thua» | e2e: dưới và trên 150 giây |
-| AC-102D-7-7 | PD-476 · GC 7-7 | Ván đang chạy, đội < 3, máy bé mới chơi được Giữ Đèn | Bé mới vào phòng | Vào cạnh Đèn, bất tử ngắn như luật sẵn có; Đèn giữ máu; quái đang sống giữ hệ số cũ, đợt sau theo cỡ đội mới (BALANCE mục 2.3) | vitest + e2e |
+| AC-102D-7-6 | PD-892 · GC 7-6 · PD-927 · PD-904 · PD-931 · PD-938 · PD-939 | Chơi một mình (phòng chỉ một ghế), mất mạng giữa đợt | Có mạng lại trong 150 giây, hoặc quá 150 giây | Ván tạm dừng khi mất kết nối, Đèn không mất máu trong lúc chờ. **≤ 150 giây:** nối lại, chạy tiếp đúng chỗ. **Quá 150 giây:** ván kết thúc, bé về Làng; không mất đồ, vàng, EXP; không thưởng; không hiện «thua»; báo «😴 Ván nghỉ rồi», không nói «Đội». Máy chủ giữ phòng một ghế đủ 150 giây (mã hiện đóng sau 15 giây: phải sửa). Phòng từ 2 ghế giữ như hôm nay | e2e: mất mạng 14, 16, 149, 151 giây |
+| AC-102D-7-7 | PD-476 · GC 7-7 · PD-937 · PD-904 | Ván đang chạy, đội < 3, máy bé mới chơi được Giữ Đèn | Bé mới vào phòng | Vào cạnh Đèn, bất tử ngắn như luật sẵn có; Đèn giữ máu; quái đang sống giữ hệ số cũ, đợt sau theo cỡ đội mới (BALANCE mục 2.3). Loại quái đã chốt lúc bấm 🚀: bé cấp thấp hơn vào giữa không đổi loại quái; 🔁 là ván mới nên chọn lại theo bé đang có mặt (chờ Kane) | vitest + e2e: vào giữa bằng bé cấp thấp |
 | AC-102D-7-8 | PD-869 · PD-476 · GC 7-8 | Ván đang chạy, máy bé mới không chơi được Giữ Đèn | Bé mới xin vào | Không vào ván, hiện 🔄; ván của đội không đổi, không lỗi | e2e hai bản |
 | AC-102D-7-9 | PD-880 · GC 7-9 · PD-904 · PD-928 | Bé vào giữa chừng hoặc chơi từ đầu | Ván thắng | Có mặt lúc thắng (kể cả đang ngã): nhận thưởng như bé khác; đang vắng: không nhận. Lần đầu hay lần lại theo bản lưu của từng bé | vitest: vào giữa, đang ngã, đang vắng |
 | AC-102D-7-10 | PD-926 · PD-904 | Đội ≥ 2, đang chơi; một bé khách rời hẳn (bấm 🏠 hoặc vắng quá 150 giây) | Ván chạy tiếp, sang đợt sau hoặc thử lại | Quái và trùm đang sống giữ nguyên; đợt sau và trùm chưa ra tính theo số bé còn lại (cả cách chọn phía quái, AC-102D-4-3); vòng sáng không đòi bé đã rời; 🔁 dựng ván theo số bé hiện có | vitest + e2e: rời bằng 🏠 và quá 150 giây, 3→2, 2→1 |
@@ -162,10 +162,10 @@ Một ván của 3 bé dài 3–5 phút (PD-907). Chơi một mình thì mỗi �
 
 | Mã | Gốc | Cho | Khi | Thì | Kiểm |
 |---|---|---|---|---|---|
-| AC-102D-8-1 | PD-892 · PD-881 · GC 8-1 · PD-904 | Chơi một mình (kể cả một mình trong phòng tổ) | Bấm ⏸ / Esc giữa đợt, đợi 60 s, chơi tiếp | Quái, đợt, máu Đèn đứng yên; chơi tiếp đúng chỗ | e2e |
+| AC-102D-8-1 | PD-892 · PD-881 · GC 8-1 · PD-904 · PD-938 · PD-939 | Chơi một mình (ván chỉ một ghế, kể cả trong phòng tổ hoặc sau khi bạn rời hẳn) | Bấm ⏸ / Esc giữa đợt, đợi 60 s, chơi tiếp | Quái, đợt, máu Đèn đứng yên; chơi tiếp đúng chỗ. ⏸ không kéo dài mốc giữ chỗ: khoá máy hoặc chuyển app quá 150 giây khi đang ⏸ thì phòng đóng, bé về Làng; không mất gì, không thưởng, không «thua», báo «😴 Ván nghỉ rồi» | e2e: thêm ⏸ rồi khoá máy 151 giây; bạn rời hẳn rồi ⏸ |
 | AC-102D-8-2 | PD-892 · PD-631 · GC 8-2 · PD-929 | Đội ≥ 2, một khách bấm ⏸; hoặc chơi một mình đang ⏸ thì có bạn vào phòng | Bảng dừng đang mở, hoặc lúc bạn vào | Ván không dừng cho đội, chỉ khoá điều khiển của bé đang mở bảng. Đang ⏸ một mình mà bạn vào: thành đội, ván chạy lại | e2e 2 máy: khách ⏸; ⏸ một mình rồi bạn vào |
 | AC-102D-8-3 | PD-631 · GC 8-3 | Đội ≥ 2, chủ phòng ẩn trang | Trong lúc ẩn | Sim dừng cho cả đội, Đèn không mất máu; hiện lại thì chạy tiếp | e2e 2 máy |
-| AC-102D-8-4 | PD-881 · GC 8-4 · PD-904 | Chơi một mình, tải lại trang hoặc tắt app giữa ván | Mở lại | Về Làng; không lưu dở, không «Chơi tiếp» cho Giữ Đèn; không mất đồ, EXP, vàng; lượt mê cung dở của chế độ khác còn nguyên | e2e |
+| AC-102D-8-4 | PD-881 · GC 8-4 · PD-904 · PD-938 | Chơi một mình (ván chỉ một ghế), tải lại trang hoặc tắt app giữa ván | Mở lại | Về Làng; không lưu dở, không «Chơi tiếp» cho Giữ Đèn; không mất đồ, EXP, vàng; lượt mê cung dở của chế độ khác còn nguyên; không có «↩ Về đội» | e2e |
 | AC-102D-8-5 | PD-613 · GC 8-5 | Đội ≥ 2, một bé tải lại trang | Mở lại trong 150 s | Có «↩ Về đội», vào đúng chỗ, đúng đợt và máu Đèn | e2e |
 | AC-102D-8-6 | PD-638 · GC 8-6 | Đội ≥ 2, giữa ván | Mở Balo, đổi chiêu, vũ khí, cây | Khoá 🔒, chỉ xem; chơi một mình giữ như ván thường | e2e |
 
@@ -206,6 +206,7 @@ Một ván của 3 bé dài 3–5 phút (PD-907). Chơi một mình thì mỗi �
 | D5 | Đèn xuống mờ, tối | «Đèn yếu rồi, mau về giữ đèn!» | 💡❗ |
 | D6 | thắng | «Đèn vẫn sáng. Con giữ giỏi lắm!» | «Thắng!» |
 | D7 | thua | «Đèn tắt rồi. Mình thử lại nhé!» | 🔁 «Thử lại» |
+| V11 | một mình vắng quá 150 giây, về Làng | (PD-939 không đòi đọc) | «😴 Ván nghỉ rồi» |
 | V8, V9, V10 | khách chạm ▶ · chạm 🚀 mờ · chờ lượt | như `US-102-GIU-CONG.md` mục 5 | ⏳ 🔒 ⏳ |
 
 ## 6. Hình và tiếng cần làm
@@ -272,7 +273,7 @@ Sinh từ cột «Gốc». Mã viết tắt, bỏ «AC-102D-».
 | PD-892 | 6 | 2-1, 2-2, 2-8, 7-6, 8-1, 8-2 |
 | PD-895 | 1 | 2-8 |
 | PD-902 | 1 | 6-1 |
-| PD-904 | 23 | 2-4, 2-5, 2-7, 3-2, 3-4, 4-1, 4-2, 4-6, 4-9, 5-3, 5-4, 5-5, 5-6, 5-7, 5-8, 6-1, 6-2, 6-4, 7-6, 7-9, 7-10, 8-1, 8-4 |
+| PD-904 | 27 | 2-4, 2-5, 2-6, 2-7, 3-2, 3-4, 4-1, 4-2, 4-4, 4-6, 4-9, 5-1, 5-3, 5-4, 5-5, 5-6, 5-7, 5-8, 6-1, 6-2, 6-4, 7-6, 7-7, 7-9, 7-10, 8-1, 8-4 |
 | PD-905 | 3 | 4-3, 4-6, 5-6 |
 | PD-906 | 2 | 4-1, 4-2 |
 | PD-907 | 1 | 2-9 |
@@ -287,6 +288,15 @@ Sinh từ cột «Gốc». Mã viết tắt, bỏ «AC-102D-».
 | PD-928 | 2 | 6-1, 7-9 |
 | PD-929 | 4 | 4-2, 6-1, 6-2, 8-2 |
 | PD-930 | 1 | 4-9 |
+| PD-931 | 1 | 7-6 |
+| PD-932 | 1 | 4-4 |
+| PD-934 | 1 | 6-1 |
+| PD-935 | 2 | 5-1, 6-4 |
+| PD-936 | 1 | 2-6 |
+| PD-937 | 1 | 7-7 |
+| PD-938 | 4 | 2-1, 7-6, 8-1, 8-4 |
+| PD-939 | 2 | 7-6, 8-1 |
+| PD-940 | 1 | 4-2 |
 
 Tổng 9 US, 63 AC; AC không có gốc H / G8 / FUN / PD: 0. AC mới, không dùng lại Giữ Cổng: 2-9, 4-3.
 
@@ -304,6 +314,8 @@ Tổng 9 US, 63 AC; AC không có gốc H / G8 / FUN / PD: 0. AC mới, không d
 
 Chốt thêm cho Giữ Cổng ở v1.116, áp sang đây theo PD-904 (TẠM): PD-924 (5-6, 5-7), PD-925 (3-2), PD-926 (7-10), PD-927 (7-6), PD-928 (6-1, 7-9), PD-929 (4-2, 6-1, 6-2, 8-2), PD-930 (4-9).
 
+Chốt thêm ở v1.117, áp sang đây (TẠM): PD-931, 938, 939 (2-1, 7-6, 8-1, 8-4; một mình: 🚀 vào được thật, ⏸ dừng ván, tải lại không «↩»), PD-932 (4-4), PD-934 (6-1), PD-935 (5-1, 6-4), PD-936 (2-6), PD-937 (7-7), PD-940 (4-2). PD-933 không đổi AC (7-3, 7-7 đã đòi). PD-941: `US-102-CHON-CHE-DO.md` AC-102A-5-9.
+
 **Việc cho Kane:** số riêng cho Giữ Đèn: máu Đèn và trần chỗ đánh khi quái đến hai phía; thứ tự phía quái theo cỡ đội (PD-905); quái từng đợt theo 1 / 2 / 3 bé; đo ván 3–5 phút (PD-907); phép kiểm «một lần ngã không làm thua» với hai đường; vàng mỗi phút với ván 3–5 phút (PD-908). Khởi điểm: BALANCE phần 2.
 **Việc cho Designer:** mục 6; bố cục map hai phía ở 667×375; vòng sáng phân biệt được khi không nhìn màu.
 **Chờ Ben:** cờ app và cờ máy riêng, dữ liệu hai cửa vào, ước lại Dev 3 nếu hai đường và vòng sáng tốn thêm.
@@ -314,6 +326,7 @@ Chưa chạy game. «Giữ Cổng» chưa có mã nên phần «dùng lại» l�
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.03 | 2027-01-01 | K-260101-85: PD-931..940: 2-1, 2-6, 4-2, 4-4, 5-1, 6-1, 6-4, 7-6, 7-7, 8-1, 8-4; mục 5 (V11), 8, 9. 63 AC | (BA) Celine |
 | v1.02 | 2027-01-01 | K-260101-76: PD-924..930 áp sang theo PD-904: 3-2, 4-2, 5-6, 5-7, 6-1, 6-2, 7-6, 7-9, 8-2; +AC-102D-4-9, +AC-102D-7-10; Jarvis nhận hai mặc định của K-260101-73 (một mình đổi phía giữa hai đợt; khách nghe câu chế độ rồi câu vùng), không còn gì chờ. 63 AC | (BA) Celine |
 | v1.01 | 2027-01-01 | K-260101-73: PD-904..912: bỏ [TẠM Q-1..Q-7]; ván 3–5 phút (2-9, mục 1, 2); một mình mỗi đợt quái một phía (4-3, 4-6, 5-6); 5 thẻ một trang (1-1); ô 💚 thành ➕; ma trận sinh lại, mục 9 đóng câu hỏi. 61 AC, không thêm bớt | (BA) Celine |
 | v1.00 | 2027-01-01 | K-260101-62: tạo mới (9 US, 61 AC) | (BA) Celine |
