@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Bài thử tự động của bản lưu hỏng, tải hình nghề và nút cảm ứng theo đúng cách game 1.0.0 chạy (K-260101-178)
 - Bài thử bình máu đợi máu bé đứng yên ở mức thấp rồi mới chạm (Làng hồi đầy máu vài nhịp sau khi vào).
 - Sát Thủ lướt ra sau lưng quái không còn làm game đứng hình (trước khi sửa, khoảng 1 trong 400 lần lướt) (K-260101-214).
 - Sát Thủ nam và nữ có khung mặt riêng như các nghề khác; khung mặt góc trái trong ván không còn trống khi hình nhân vật tải chậm (K-260101-205).
