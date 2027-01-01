@@ -39,6 +39,10 @@ export interface KitCombat {
   /** Dược Sĩ · Ống Dài (vk3.1): đòn thường Ống Phun thêm `shotAdd` bong bóng, tầm × (1 + `shotRange`). Vắng = 0. */
   shotAdd?: number;
   shotRange?: number;
+  /** Gọi Thú (chỉ có khi đã mua nút): Chỉ Rộng (px vùng nổ đòn Trượng), Roi Trói (ms trói thêm), Roi Hoa (phần máu tối đa hồi khi roi trúng). */
+  shotRadius?: number;
+  rootAdd?: number;
+  bloomPct?: number;
   /** K-251231-587 (combat.classIdentity): tốc đánh / tốc đạn (nhân) / hệ số sát thương của nghề. Vắng = 1. Tên `projSpeedMul` để không trùng `projSpeed` (+δ) của Sát Thủ ở trên. */
   atkSpeed?: number;
   projSpeedMul?: number;
@@ -76,6 +80,10 @@ export function kitCombat(content: Content, classId: ClassId, level: number, tal
     ...(tal.projSpeed ? { projSpeed: tal.projSpeed } : {}),
     ...(tal.bounces ? { bounceAdd: tal.bounces } : {}),
     ...(tal.count ? { shotAdd: tal.count, shotRange: tal.range ?? 0 } : {}), // chỉ Ống Dài có `count`; `range` của nghề khác không chạm đòn thường
+    // Gọi Thú: `tal` đã lọc theo vũ khí đang cầm, nên mỗi khoá chỉ đến từ nhánh của vũ khí đó.
+    ...(classId === 'beastmaster'
+      ? { ...(tal.range ? { shotRange: tal.range } : {}), ...(tal.radius ? { shotRadius: tal.radius * AUX_TILE_PX } : {}), ...(tal.dur ? { rootAdd: tal.dur } : {}), ...(tal.heal ? { bloomPct: tal.heal } : {}) }
+      : {}),
     ...(content.combat.classIdentity?.[classId] ? (({ projSpeed, ...r }) => ({ ...r, projSpeedMul: projSpeed }))(content.combat.classIdentity[classId]!) : {}),
   };
 }
@@ -296,6 +304,7 @@ function weaponFx(skill: SkillDef, tal: Readonly<Record<string, number>>): Skill
  */
 function lineFx(skill: SkillDef, tal: Readonly<Record<string, number>>): SkillDef {
   if (skill.classId === 'alchemist') return poisonLineFx(skill, tal);
+  if (skill.classId === 'beastmaster') return beastLineFx(skill, tal);
   if (skill.classId !== 'assassin') return skill;
   if (skill.behavior === 'dash' && tal.burstMul && Number(skill.params.behind ?? 0) > 0) return { ...skill, params: { ...skill.params, damageMul: (typeof skill.params.damageMul === 'number' ? skill.params.damageMul : 0) + tal.burstMul } };
   if (skill.behavior !== 'shadow' || (!tal.jumps && !tal.dur && !tal.radius)) return skill;
@@ -305,6 +314,21 @@ function lineFx(skill: SkillDef, tal: Readonly<Record<string, number>>): SkillDe
   if (tal.radius && typeof p.burstRadius === 'number' && p.burstRadius > 0) p.burstRadius += tal.radius * AUX_TILE_PX; // loi1.f0 Bóng Nổ: bóng hết giờ nổ rộng thêm (K-595 M9)
   if (tal.dur && typeof p.durationMs === 'number') p.durationMs += tal.dur;
   return { ...skill, params: p };
+}
+
+/**
+ * Nút Dòng của Gọi Thú (GT-7, TECH-099 §5.4), chỉ áp chiêu dòng Sinh Vật: Sói (`beast_rush`): `lineCdr` hồi × (1 − δ), `lineCount` số sói + δ,
+ * `cubMul` (Sói Con, chỉ mốc 10) sói con = δ × `damageMul`; Chim: `mark` → `markMul`. Chiêu phụ của cây không có `line` nên giữ số bảng.
+ */
+function beastLineFx(skill: SkillDef, tal: Readonly<Record<string, number>>): SkillDef {
+  const k = skill as Partial<KitSkill>;
+  if (k.line !== 'sinhvat') return skill;
+  if (skill.params.summon === 'bird') return tal.mark ? { ...skill, params: { ...skill.params, markMul: tal.mark } } : skill;
+  if (skill.behavior !== 'beast_rush' || (!tal.lineCdr && !tal.lineCount && !tal.cubMul)) return skill;
+  const p = { ...skill.params };
+  if (tal.lineCount) p.count = (typeof p.count === 'number' ? p.count : 1) + tal.lineCount;
+  if (tal.cubMul && k.level === 10 && typeof p.damageMul === 'number') p.cubMul = tal.cubMul * p.damageMul;
+  return { ...skill, cooldownMs: tal.lineCdr ? Math.round(skill.cooldownMs * (1 - tal.lineCdr)) : skill.cooldownMs, params: p };
 }
 
 /**

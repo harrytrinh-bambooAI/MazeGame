@@ -54,6 +54,9 @@ export class Hero {
   whistleHits = 0;
   /** Roi Dây Leo · Roi Trói (vk3.f0, GT-7 gắn): ms cộng vào thời gian trói của đòn thường. */
   rootAdd = 0;
+  /** Roi Dây Leo · Roi Hoa (vk3.f1): phần máu tối đa hồi khi roi trúng; giờ sim được nở lần kế. */
+  bloomPct = 0;
+  bloomReadyAt = 0;
   /** Bóng Đánh Theo: hạn của bóng (t0 + durationMs; 0 = không có). Chỉ snapshot `sdu` khi > time. */
   shadowUntil = 0;
   shadowJobs: { at: number; ox: number; oy: number; fromHero: boolean; rank: number; rangePx: number; radius: number; dmg: number; fx: string }[] = [];
@@ -226,6 +229,9 @@ export class Hero {
     this.bounceAdd = k.bounceAdd ?? 0;
     this.shotAdd = k.shotAdd ?? 0;
     this.shotRange = k.shotRange ?? 0;
+    this.shotRadius = k.shotRadius ?? 0;
+    this.rootAdd = k.rootAdd ?? 0;
+    this.bloomPct = k.bloomPct ?? 0;
     this.kitAtkSpeed = k.atkSpeed ?? 1;
     this.kitProjSpeed = k.projSpeedMul ?? 1;
     this.kitDmgMul = k.dmgMul ?? 1;
