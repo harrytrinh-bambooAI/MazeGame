@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Người Gọi Thú (còn ẩn): đã kiểm bộ Bạn Thú Giáp, đồ rơi, quà, cửa hàng và lò rèn; 5 nghề cũ không bao giờ nhận đồ của nghề này và đồ rơi của các nghề đó không đổi.
+- Người Gọi Thú (còn ẩn): thêm kiểm thưởng 6 món bộ Bạn Thú Giáp (chiêu bạn thú +8 %).
 - (Người Gọi Thú, đang ẩn) Màn chọn nghề chia đều các thẻ, thẻ thứ 5–6 không còn bị bẹp; tên «Người Gọi Thú» hiện đủ.
 - (Người Gọi Thú, đang ẩn) Có trong màn chọn nghề, khung chơi, thẻ đội, màn đua và bản 3D: đúng màu, dấu nghề, chân dung, tên.
 - (Người Gọi Thú, đang ẩn) Đồ nghề Gọi Thú có hình riêng: còi, trượng, roi và bộ Bạn Thú Giáp không còn mượn hình nghề khác.
