@@ -18,10 +18,13 @@ const CLASSES = {
   alchemist: { col: '#FF4F9A', dark: '#1E1428', acc: '#B6F03C', glow: 0.4 },
   // Người Gọi Thú (S99-04, K-251231-927 Dom): hổ phách Sinh Vật, điểm kem.
   beastmaster: { col: '#FFC857', dark: '#2A1A18', acc: '#FFF1D6', glow: 0.45 },
+  // Sát Thủ (K-260101-69 Dom): tím hồng của rig, chỉ sinh 6 chân dung cặp. Chân dung gốc vẫn do src/ui/icons.tsx cắt từ tờ
+  // assassin_m/f; thêm khung assassin_male/female vào đây là đổi hình bé đang thấy.
+  assassin: { col: '#A246B4', dark: '#2F1434', acc: '#F1AAFF', pairsOnly: true },
 };
 const GENDERS = { male: 'm', female: 'f' };
 // Vùng cắt trong khung sprite 128 (đầu + vai), theo nghề (mũ trùm pháp sư cao hơn).
-const CROP = { guardian: { cx: 64, cy: 43, size: 60 }, ranger: { cx: 64, cy: 45, size: 60 }, mage: { cx: 64, cy: 46, size: 64 }, alchemist: { cx: 64, cy: 44, size: 62 }, beastmaster: { cx: 64, cy: 43, size: 72 } };
+const CROP = { guardian: { cx: 64, cy: 43, size: 60 }, ranger: { cx: 64, cy: 45, size: 60 }, mage: { cx: 64, cy: 46, size: 64 }, alchemist: { cx: 64, cy: 44, size: 62 }, beastmaster: { cx: 64, cy: 43, size: 72 }, assassin: { cx: 64, cy: 43, size: 60 } };
 
 function inner(svgText, prefix) {
   const open = svgText.indexOf('>', svgText.indexOf('<svg'));
@@ -37,7 +40,7 @@ cleanDir(`icons/${ATLAS}`);
 for (const [cls, K] of Object.entries(CLASSES)) {
   const heroes = Object.entries(GENDERS).flatMap(([gender, g1]) => {
     const body = `${cls}_${g1}`;
-    return [{ name: `${cls}_${gender}`, hero: body }, ...PAIRS.filter((p) => p.body === body).map((p) => ({ name: `${cls}_${gender}_${p.kid}`, hero: p.atlas }))];
+    return [...(K.pairsOnly ? [] : [{ name: `${cls}_${gender}`, hero: body }]), ...PAIRS.filter((p) => p.body === body).map((p) => ({ name: `${cls}_${gender}_${p.kid}`, hero: p.atlas }))];
   });
   for (const { name, hero: who } of heroes) {
     const src = stillSvg(ART_ROOT, who);

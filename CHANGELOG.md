@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (chuẩn bị bản 1.0.0): khai đủ 30 cặp "bé + nghề khác" và 36 ảnh đứng yên cho dây chuyền hình, Sữa nữ nhìn từ lưng có đuôi tóc; thêm Sát Thủ vào bảng chân dung bạn. Chưa kèm tờ hình, bé đang chơi chưa thấy gì khác (K-260101-69).
 - Nội bộ (chuẩn bị bản 1.0.0): mở app là tải ở nền hình cặp "bé + nghề khác" của bé đang dùng, chỉ một độ nét; bé giữ nghề gốc không tải thêm tờ hình nào. Game chưa vẽ bằng hình này (K-260101-79, HP-2).
 - Nội bộ (chuẩn bị bản 1.0.0): dây chuyền hình xuất được cặp "bé + nghề khác" ra ảnh WebP không mất nét và ghi sổ riêng, nên bé đang chơi không phải tải thêm tờ hình nào; chưa kèm tờ hình cặp (K-260101-79, HP-1).
 - Thêm bài kiểm giữ lỗi cũ không quay lại: ở mê cung lớn nhất (Lâu Đài, 2 và 3 bé), bạn chơi cùng không còn bị đứng hình vì ảnh màn chơi quá lớn.
