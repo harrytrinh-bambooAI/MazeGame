@@ -20,9 +20,8 @@ const CLASSES = {
   alchemist: { col: '#FF4F9A', dark: '#1E1428', acc: '#B6F03C', glow: 0.4 },
   // Người Gọi Thú (S99-04, K-251231-927 Dom): hổ phách Sinh Vật, điểm kem.
   beastmaster: { col: '#FFC857', dark: '#2A1A18', acc: '#FFF1D6', glow: 0.45 },
-  // Sát Thủ (K-260101-69 Dom): tím hồng của rig, chỉ sinh 6 chân dung cặp. Chân dung gốc vẫn do src/ui/icons.tsx cắt từ tờ
-  // assassin_m/f; thêm khung assassin_male/female vào đây là đổi hình bé đang thấy.
-  assassin: { col: '#A246B4', dark: '#2F1434', acc: '#F1AAFF', pairsOnly: true },
+  // Sát Thủ (K-260101-69, K-260101-205 Dom): tím hồng của rig.
+  assassin: { col: '#A246B4', dark: '#2F1434', acc: '#F1AAFF' },
 };
 const GENDERS = { male: 'm', female: 'f' };
 // Vùng cắt trong khung sprite 128 (đầu + vai), theo nghề (mũ trùm pháp sư cao hơn).
@@ -43,7 +42,7 @@ cleanDir(`icons/${PAIR_ATLAS}`);
 for (const [cls, K] of Object.entries(CLASSES)) {
   const heroes = Object.entries(GENDERS).flatMap(([gender, g1]) => {
     const body = `${cls}_${g1}`;
-    return [...(K.pairsOnly ? [] : [{ name: `${cls}_${gender}`, hero: body }]), ...PAIRS.filter((p) => p.body === body).map((p) => ({ name: `${cls}_${gender}_${p.kid}`, hero: p.atlas, pair: true }))];
+    return [{ name: `${cls}_${gender}`, hero: body }, ...PAIRS.filter((p) => p.body === body).map((p) => ({ name: `${cls}_${gender}_${p.kid}`, hero: p.atlas, pair: true }))];
   });
   for (const { name, hero: who, pair } of heroes) {
     const src = stillSvg(ART_ROOT, who);
