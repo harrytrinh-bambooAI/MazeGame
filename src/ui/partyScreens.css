@@ -18,6 +18,8 @@
 .lb-members.p6[data-n='5'], .lb-members.p6[data-n='6'] { grid-auto-rows: 50px; gap: 5px 8px }
 @media (min-height: 401px) { .lb-members.p6[data-n='4'] { grid-auto-rows: 76px } .lb-members.p6[data-n='5'], .lb-members.p6[data-n='6'] { grid-auto-rows: 58px; gap: 8px } }
 /* Hỏi lại khi 👢: ✔ ✖ phủ bên phải ô, không đẩy ô bên cạnh */
+/* Khung hỏi lại phủ lên ⇄ của chính ô đó: giấu ⇄ để phím và tay cầm không chọn vào nút đang bị che. */
+.lb-members.p6[data-n] .lb-member:has(.party-ask) .lb-trade { display: none }
 .lb-members.p6[data-n] .party-ask { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); z-index: 2; background: var(--card); border-radius: 12px; padding-left: 6px }
 
 /* ---------- Màn kết quả 4–6 bé: hàng ảnh đội lên đầu bảng, chạy hết bề ngang ---------- */

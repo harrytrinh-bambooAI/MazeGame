@@ -88,7 +88,9 @@ const still = (page: Page) =>
     }
     for (const c of document.querySelectorAll('canvas')) if (c.width > 500) c.style.visibility = 'hidden';
     document.querySelectorAll('[data-testid="lobby-code"] i').forEach((e) => (e.textContent = '0'));
-    document.querySelectorAll('.lb-ping-n, [data-testid="lobby-ping"], .lb-net b').forEach((e) => (e.textContent = '9'));
+    document.querySelectorAll('.lb-ping-n, [data-testid="lobby-ping"], [data-testid="conn-ping"]').forEach((e) => (e.textContent = '9'));
+    // Cột sóng đổi màu theo độ trễ thật → vẽ cùng một mức.
+    document.querySelectorAll('.lb-ping').forEach((e) => { e.className = 'lb-ping good'; e.querySelectorAll('rect').forEach((r) => r.setAttribute('opacity', '1')); });
     document.querySelectorAll('.vic-stats b').forEach((e) => (e.textContent = '9999'));
   });
 
@@ -142,12 +144,14 @@ async function win(page: Page) {
 async function captain(page: Page, n: number, cap: number) {
   const big = n > 3;
   const tag = `${n}b${cap}`;
+  const lobbyOnly = !!process.env['LOBBY'];
   await lobby(page, n, cap);
   await views(page, `sanh-${tag}`, '[data-testid="lobby"]', cap > 3);
   await page.getByTestId('lobby-team').tap();
   if (big) expect.soft(await page.locator('.tc-hero .seat-no').count(), 'thẻ sảnh: số').toBe(n);
   await views(page, `the-sanh-${tag}`, '[data-testid="team-card"]', big);
   await page.getByTestId('team-card-close').tap();
+  if (lobbyOnly) return;
   await page.getByTestId('lobby-start').tap();
   await win(page);
   await expect(page.getByTestId('new-maze')).toHaveAttribute('data-next', 'ready', { timeout: 30_000 });
@@ -201,7 +205,21 @@ test.describe('đội 4–6', () => {
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('kick-1-yes')).toBeVisible();
     expect.soft(await page.getByTestId('member-3').boundingBox(), 'hỏi lại không đẩy ô khác').toEqual(other);
-    await views(page, 'sanh-hoi-lai-6', '[data-testid="lobby"]', true);
+    // Khung tự tắt sau 4 s: mở lại rồi đo ngay ở từng khổ.
+    await page.getByTestId('kick-1-no').click();
+    for (const v of VIEWS) {
+      await page.setViewportSize({ width: v.w, height: v.h });
+      await page.waitForTimeout(700);
+      await still(page);
+      await page.getByTestId('kick-1').focus();
+      await page.keyboard.press('Enter');
+      await expect(page.getByTestId('kick-1-yes')).toBeVisible();
+      expect.soft(await audit(page, '[data-testid="lobby"]'), `hỏi lại ${v.w}`).toEqual([]);
+      await expect.soft(page.getByTestId('trade-open-1'), 'nút bị che không chọn được').toBeHidden();
+      await page.screenshot({ path: `${SHOTS}/sanh-hoi-lai-6-${v.w}x${v.h}.png` });
+      await expect(page.getByTestId('kick-1-yes'), 'còn mở lúc đo').toBeVisible({ timeout: 1 });
+      await page.getByTestId('kick-1-no').click();
+    }
   });
 
   test('khách 6 bé: sảnh và màn kết quả', async ({ page }) => {
@@ -211,15 +229,18 @@ test.describe('đội 4–6', () => {
     await page.evaluate(async () => {
       const w = window as any;
       const h = w.__bots[0];
-      const seats = h.room.members.slice().sort((a: any, b: any) => a.seat - b.seat);
       const mod = '/src/party/nextRound.ts';
       const { buildNextStart } = await import(/* @vite-ignore */ mod);
-      for (let i = 0; i < 100 && seats.length && h.room.members.some((m: any) => !m.sum); i++) await new Promise((r) => setTimeout(r, 100));
+      // Cả phòng cùng bản đồ thì cả 6 bé vào một nhóm ván.
+      for (const x of [h, ...w.__bots.slice(1), w.__me]) x.setPick?.('forest');
+      await new Promise((r) => setTimeout(r, 1500));
       const info = buildNextStart(h.room, 'gen:forest:scr101', 1, 'abcdefabcdef', h);
       if (!info || !h.start(info)) throw new Error('chủ giả không bắt đầu được');
     });
-    await win(page);
-    await page.evaluate(() => (window as any).__bots[0].unlock());
+    await page.waitForFunction(() => !!window.__mca?.maze() && !!window.__mca?.party(), null, { timeout: 60_000 });
+    await page.waitForTimeout(1500);
+    // Chủ giả báo thắng như HostLink.end: khách tự sang màn kết quả.
+    await page.evaluate(() => { const h = (window as any).__bots[0]; h.sendApp({ k: 'end', why: 'win' }, 'all'); h.unlock(); });
     await expect(page.getByTestId('victory-wait-lead')).toBeVisible({ timeout: 30_000 });
     await expect(page.getByTestId('vic-mates')).toBeVisible();
     await expect.soft(page.locator('.vic-mate .vic-name').first()).toBeVisible();

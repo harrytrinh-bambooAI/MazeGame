@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- (Đội 4–6 bé, đang tắt) Sảnh: khi đang hỏi «mời bạn ra?», nút đổi đồ bị che không còn bấm hay chọn nhầm được bằng phím, tay cầm.
 - (Đội 4–6 bé, đang tắt) Sảnh, màn kết quả và Thẻ Đội có đủ chỗ cho 4–6 bé: mỗi bé một màu và số ghế, hàng ảnh đội lên đầu bảng kết quả, Thẻ Đội xếp hai hàng nên số lớn không còn bị cắt.
 - Bạn đã rời phòng giữa ván không còn để lại thanh máu, khiên hay vòng bóng treo giữa mê cung.
 - (Đội 4–6 bé, đang tắt) Màn rộng khi đánh trùm: thẻ tên của mình không còn lẫn vào dòng tên trùm (Charlie, K-260101-136).
