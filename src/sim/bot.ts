@@ -7,6 +7,8 @@ import type { HeroInput } from './types';
 import { center, type World } from './world';
 import { LAYERS_ID, type LayersInstance } from './mechanisms/layers';
 import { REVIVE_RANGE } from './party';
+import { HOLD_LAYOUT } from './holdMap';
+import { HOLD_ID, type HoldInstance } from './mechanisms/hold';
 
 export interface BotOptions {
   /** Có mở hết rương không (mặc định có). */
@@ -141,6 +143,37 @@ export class Bot {
     return null;
   }
 
+  /**
+   * US-102 «Giữ Cổng», khi không có quái trong tầm đánh: quãng chuẩn bị thì ra ô vai của ghế mình rồi đứng yên; đang có đợt thì chạy tới
+   * con đang đánh cổng gần mình nhất, không có thì con sắp tới cổng nhất. Màn khác: null.
+   */
+  private holdStep(): HeroInput | null {
+    const w = this.w;
+    const h = this.h;
+    const hold = w.mechs.find((m) => m.id === HOLD_ID)?.inst as HoldInstance | undefined;
+    if (!hold) return null;
+    const stay: HeroInput = { mx: 0, my: 0, attack: false, interact: false };
+    const walk = (tx: number, ty: number): HeroInput => {
+      const step = this.bfsNext([{ tx, ty }], true);
+      const aim = step && step.dist > 0 ? step.next : center({ tx, ty });
+      const d = Math.hypot(aim.x - h.pos.x, aim.y - h.pos.y);
+      return d < 6 ? stay : { ...stay, mx: (aim.x - h.pos.x) / d, my: (aim.y - h.pos.y) / d };
+    };
+    if (hold.ph === 'prep') {
+      const zone = Object.values(HOLD_LAYOUT.zones)[this.seat % 3]![0]!;
+      const inZone = Object.values(HOLD_LAYOUT.zones).some((z) => z.some((c) => c.tx === Grid.tileOf(h.pos.x) && c.ty === Grid.tileOf(h.pos.y)));
+      // Đang đứng sẵn trong ô từ lúc đợt trước: phải bước ra rồi vào lại mới được tính.
+      return inZone && !hold.out[this.seat] ? walk(HOLD_LAYOUT.safe.tx, HOLD_LAYOUT.safe.ty) : walk(zone.tx, zone.ty);
+    }
+    if (hold.ph !== 'wave' && hold.ph !== 'boss') return stay;
+    const gate = center(HOLD_LAYOUT.gate[1]!);
+    const foes = w.enemies.filter((e) => e.targetable);
+    const atGate = foes.filter((e) => hold.slots.includes(e.uid));
+    const from = atGate.length ? h.pos : gate;
+    const e = (atGate.length ? atGate : foes).sort((a, b) => Math.hypot(a.pos.x - from.x, a.pos.y - from.y) - Math.hypot(b.pos.x - from.x, b.pos.y - from.y))[0];
+    return e ? walk(Grid.tileOf(e.pos.x), Grid.tileOf(e.pos.y)) : walk(HOLD_LAYOUT.stands[1]!.tx - 3, HOLD_LAYOUT.stands[1]!.ty);
+  }
+
   input(): HeroInput {
     const w = this.w;
     const h = this.h;
@@ -247,6 +280,9 @@ export class Bot {
       const close = target.d < 80;
       return { mx: close ? dx / len * 0.2 : dx / len, my: close ? dy / len * 0.2 : dy / len, attack: target.d < 95, interact: false, skill: target.d < 120 ? skill : null };
     }
+
+    const gateStep = this.holdStep();
+    if (gateStep) return gateStep;
 
     // 2. Mục tiêu theo thứ tự ưu tiên.
     const keys = w.keysOnGround.map((k) => ({ tx: k.tx, ty: k.ty }));

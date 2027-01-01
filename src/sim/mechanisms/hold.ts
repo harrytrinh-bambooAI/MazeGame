@@ -51,11 +51,15 @@ export class HoldInstance implements MechanismInstance {
   hp: number;
   size = 1;
   sent = 0;
+  /** Ghế có bé đang nối lúc đợt bắt đầu: máu quái tính theo các bé này tới hết đợt (vào / rời giữa đợt tính từ đợt sau). */
+  crew: boolean[] = [false, false, false];
   counted: boolean[] = [false, false, false];
   /** uid giữ từng chỗ đánh cổng; 0 = trống. */
   slots: number[] = L.stands.map(() => 0);
   /** uid lớn nhất đã dùng (không dùng lại: máy khách còn giữ con đã dọn). */
   uid = 0;
+  /** Mọi con có uid tới đây đã hạ trước đợt này (đi trong ảnh, cho máy lỡ tin). */
+  floor = 0;
   /** Mốc bắt đầu đợt. */
   t0 = 0;
   /** Từng chỗ: đã ở ngoài mọi ô vai trong quãng chuẩn bị này. */
@@ -137,12 +141,12 @@ export class HoldInstance implements MechanismInstance {
     return Math.min(3, w.powerN);
   }
 
-  /** Máu = số giây × trung bình sát thương đánh thường mỗi giây của các bé đang nối (bé ngã vẫn tính); chốt lúc con đó ra. */
+  /** Máu = số giây × trung bình sát thương đánh thường mỗi giây của các bé nối lúc đợt bắt đầu (bé ngã vẫn tính). */
   #foeHp(w: World, e: Enemy) {
     const s = w.content.hold.hpSeconds;
     const kind = kindOf(e);
     const secs = kind === 'boss' ? s.boss[this.#kids(w) - 1]! : s[kind];
-    const kids = w.heroes.filter((h) => !h.removed);
+    const kids = w.heroes.filter((h) => (this.ph === 'prep' ? !h.removed : this.crew[h.seat]));
     const dps = kids.reduce((sum, h) => sum + basicDps(w, h, e.defense), 0) / Math.max(1, kids.length);
     return Math.max(1, Math.round(secs * dps));
   }
@@ -189,6 +193,14 @@ export class HoldInstance implements MechanismInstance {
     this.wave = 0;
     this.#prepare();
     return true;
+  }
+
+  /**
+   * Máy khách: chủ phòng dọn quái đã hạ khỏi ảnh, mà máy này có thể lỡ tin hạ (rớt mạng giữa hai đợt) → con đó đứng mãi, và sống lại
+   * nếu máy này lên làm chủ.
+   */
+  netRefresh(w: World) {
+    for (const e of w.enemies) if (e.alive && e.uid <= this.floor) (e.hp = 0), e.setState('dead', w.time);
   }
 
   onRespawn(_w: World, h?: Hero) {
@@ -242,7 +254,9 @@ export class HoldInstance implements MechanismInstance {
       if (!e.alive && w.time - e.stateSince > PURGE_MS) this.#foes.delete(e.uid), w.enemies.splice(i, 1);
     }
     this.size = this.#kids(w);
+    this.floor = this.uid;
     this.t0 = w.time;
+    this.crew = this.crew.map((_, i) => !!w.heroes[i] && !w.heroes[i]!.removed);
     this.sent = 0;
     this.counted = this.counted.map(() => false);
     if (this.wave < this.#waves(w)) {
@@ -460,6 +474,7 @@ export function holdOf(w: World): HoldInstance {
 
 const RULES: MechRules = {
   maxSeats: 3,
+  partyEase: true,
   down: { downedMs: 8000, reviveChannelMs: 1500, reviveHpPct: 0.5, riseHpPct: 0.5 },
   atkPermille: true,
   noEliteLive: true,

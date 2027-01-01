@@ -33,6 +33,8 @@ export interface MechRules {
   noEliteLive?: boolean;
   /** Hạ quái không cho EXP / vàng / đồ, không rơi vật bổ trợ. */
   noKillReward?: boolean;
+  /** Bé rời hẳn thì phần VỀ SAU tính theo số bé còn lại, không đợi cờ app `partyEase`. */
+  partyEase?: boolean;
   /** Gửi máu tối đa của quái trong ảnh mạng cả khi không có bảng sức quái. */
   sendMaxHp?: boolean;
 }
