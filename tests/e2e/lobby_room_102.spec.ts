@@ -1,7 +1,7 @@
 // US-102 / K-260101-84 M4..M8: sảnh chọn trò trong phòng, nhiều máy qua relay LAN cục bộ.
 // Chạy: PW_PORT=5376 npx playwright test --project=chromium --workers=1 --trace=off tests/e2e/lobby_room_102.spec.ts  (ảnh: SHOTS=<thư mục>)
 import { expect, test, type Page } from '@playwright/test';
-import { BIG, closeAll, create, fits, heard, join, pick, player, relay, shot, spy, startRelay, stopRelay } from './lobby102';
+import { BIG, closeAll, backToRoom, create, fakeMode, fits, heard, join, pick, player, relay, shot, spy, startRelay, stopRelay, win } from './lobby102';
 
 test.beforeAll(startRelay);
 test.afterEach(closeAll);
@@ -190,6 +190,28 @@ test('M6 · 4-3 · 5-3: khách vào lúc đang có ván thấy ⏳ + thẻ trò;
   await expect(C.page.getByTestId('mode-zoom')).toBeVisible();
   await C.page.getByTestId('mode-zoom-ok').tap();
   expect([...A.errors, ...C.errors]).toEqual([]);
+});
+
+test('M7 · 4-4 · M8 · 5-9: trò tối thiểu 1 thì một bé bấm 🚀 vào được; xong ván phòng giữ thẻ vừa chơi; tạo phòng mới lại là 🌀', async ({ browser }) => {
+  test.setTimeout(600_000);
+  const A = await player(browser, 'Bơ', { before: fakeMode({ min: 1, peer: null, keep: true }) });
+  await create(A.page);
+  const go = A.page.getByTestId('lobby-start');
+  await expect(go).toHaveAttribute('aria-disabled', 'true'); // 🌀 tối thiểu 2: 👤+
+  await expect(go.locator('.lb-need')).toHaveText('👤+');
+  await pick(A.page, 'thu');
+  await expect(go).toHaveAttribute('aria-disabled', 'false');
+  await shot(A.page, 'm7_mot-be');
+  await go.tap();
+  await win(A.page);
+  await backToRoom(A.page);
+  await expect(A.page.getByTestId('lobby-pick')).toHaveAttribute('data-mode', 'thu');
+  await expect(go).toHaveAttribute('aria-disabled', 'false');
+  await shot(A.page, 'm8_sau-van');
+  await A.page.getByTestId('lobby-leave').tap();
+  await A.page.getByTestId('lobby-create').tap();
+  await expect(A.page.getByTestId('mode-card-free')).toHaveAttribute('aria-checked', 'true');
+  expect(A.errors).toEqual([]);
 });
 
 test('M7 · 4-5: 4 bé chọn 🔦 (tối đa 3): thẻ vẫn chọn được, ván 3 bé, bé ở lại thấy ⏳ và nghe M10', async ({ browser }) => {

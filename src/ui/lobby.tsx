@@ -671,7 +671,11 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
   // Bản đồ của mình: gửi cho cả phòng. Đội trưởng (chủ phòng) chọn; khách tự theo bản đồ của đội trưởng (LanSession bỏ qua pick tự chọn của khách).
   // HOTFIX 0.7.8 + US-102: trò của đội. 📜 Cốt truyện = màn chính tuyến thấp nhất mà mọi bé đang ở; 🌀 Tự do = đội trưởng chọn vùng.
   // `pickId` = trò đội trưởng đã chọn; `baseId` = 📜 / 🌀 chọn gần nhất, để 🔦 bị ẩn thì phòng về đó (PD-897).
-  const [pickId, setPickId] = useState('free');
+  // PD-941: xong ván 🏰 / 💡 sảnh dựng lại vẫn chọn trò vừa chơi (phiên phòng còn giữ lựa chọn của mình); trò khác về 🌀 như cũ.
+  const [pickId, setPickId] = useState(() => {
+    const md = s.room.me >= 0 ? s.room.picks[s.room.me]?.md : undefined;
+    return app.content.modes.find((m) => m.id === md)?.keep ? md! : 'free';
+  });
   const [baseId, setBaseId] = useState('free');
   const choose = (id: string) => {
     setPickId(id);
