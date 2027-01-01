@@ -23,6 +23,17 @@ export function onIconsLoaded(l: () => void): () => void {
   return () => void listeners.delete(l);
 }
 
+/** Tờ hình của game cần vẽ trong DOM (hình trong ván «Giữ Cổng»): nạp thêm theo nhóm, tra chung `nhóm/khung`. */
+export async function loadAtlasFrames(groups: readonly string[]): Promise<void> {
+  try {
+    const m = (await (await fetch('assets/manifest.json')).json()) as AssetManifest;
+    await addSheets(m.atlases.filter((a) => groups.includes(a.group ?? a.key)), (rel) => `assets/${rel}`);
+    for (const l of listeners) l();
+  } catch (e) {
+    console.warn('Không tải được hình', e);
+  }
+}
+
 /** Đọc khung của các trang vào `iconFrames`; `as` = tên nhóm dùng khi tra (mặc định tên của trang). */
 async function addSheets(atlases: AssetManifest['atlases'], url: (rel: string) => string, as?: string) {
   await Promise.all(

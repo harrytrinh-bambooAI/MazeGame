@@ -1,9 +1,10 @@
 // Scene chơi một màn: chạy mô phỏng bước cố định, đồng bộ hình ảnh, chuyển sự kiện sang App (thưởng, lưu).
+import { holdOf } from '@/sim/mechanisms/hold';
 import Phaser from 'phaser';
 import type { App, AppEvents } from '@/app/App';
 import type { NudgeData, NudgeSnap } from '@/app/voiceNudge';
 import voiceNudgeData from '@/content/data/voiceNudge.json';
-import { raceKindOf } from '@/domain/race';
+import { raceKindOf, isHoldLevel } from '@/domain/race';
 import { Tile } from '@/sim/grid';
 import { uuidFrom } from '@/core/ids';
 import { Rng } from '@/core/rng';
@@ -182,6 +183,8 @@ export class MazeScene extends Phaser.Scene {
   private sfx!: Sfx;
   private acc = 0;
   private paused = false;
+  /** «Giữ Cổng»: ván đã thắng và đã xử lý (thưởng nhận một lần). */
+  private holdWon = false;
   /** Đang xem bản đồ lớn (HUD) — dừng mô phỏng như tạm dừng nhưng không mở bảng Dừng. */
   private mapPaused = false;
   /** HUD gắn khi bản đồ lớn mở: Esc gọi để đóng. */
@@ -285,6 +288,8 @@ export class MazeScene extends Phaser.Scene {
     this.paused = false;
     this.mapPaused = false;
     this.finished = false;
+    this.holdWon = false;
+    data.app.store.set({ holdEnd: null });
     this.engHits = 0;
     this.gaugeHit = { uid: -1, pending: 0, shown: 0, engSeen: false };
     this.exitArrow = null; // cảnh dùng lại giữa các lượt → bỏ mũi tên đã huỷ của lượt trước
@@ -494,7 +499,13 @@ export class MazeScene extends Phaser.Scene {
     this.input2.holdToAttack = settings.holdToAttack;
     // US-MAZE-05: Esc khi bản đồ lớn đang mở → đóng bản đồ (không mở bảng dừng).
     // K-939: một bảng đang giữ ván dừng (`paused`) thì phím của ván không mở thêm màn khác đè dưới nó; bảng tự đóng bằng Esc của nó.
-    this.input2.onPause = () => (this.mapPaused && this.mapCloser ? this.mapCloser() : this.paused ? undefined : app.pause());
+    this.input2.onPause = () => (this.mapPaused && this.mapCloser ? this.mapCloser() : this.paused || this.holdOver ? undefined : app.pause());
+    if (isHoldLevel(this.data_.levelId)) {
+      const retry = () => this.holdRetry();
+      app.holdRetry = retry;
+      app.holdMarks = () => ({ snap: holdOf(this.world), waves: this.world.content.hold.groupsPerWave.length });
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => void (app.holdRetry === retry && (app.holdRetry = null)));
+    }
     this.input2.onBag = () => (this.paused ? undefined : app.openBag());
     this.input2.onPotion = () => void this.drinkPotion();
     this.unsubs.push(
@@ -615,6 +626,10 @@ export class MazeScene extends Phaser.Scene {
       void this.app.nextParty(this.data_.charId);
       return;
     }
+    if (why === 'win' && isHoldLevel(this.data_.levelId)) {
+      this.finishHold();
+      return;
+    }
     if (why === 'win') {
       this.finished = true;
       this.sfx.win();
@@ -679,7 +694,7 @@ export class MazeScene extends Phaser.Scene {
   nudgeSnap(): NudgeSnap | null {
     const w = this.world;
     const rk = w ? raceKindOf(w.level.id) : null;
-    if (!w || this.isPractice || (rk && rk !== 'quick')) return null;
+    if (!w || this.isPractice || (rk && rk !== 'quick') || isHoldLevel(w.level.id)) return null; // «Giữ Cổng» không có lối thoát để nhắc
     if (w.level.id !== this.nudgeLevel) (this.nudgeLevel = w.level.id), (this.nudgeMinAlive = Infinity);
     this.nudgeMinAlive = Math.min(this.nudgeMinAlive, w.aliveEnemies);
     const lv = w.level.id;
@@ -710,7 +725,8 @@ export class MazeScene extends Phaser.Scene {
     if (this.finished) return;
     this.engineFx.update(this.world.time);
     // Chơi một mình: tạm dừng/bản đồ lớn dừng sim như xưa. Chơi chung: sim host KHÔNG dừng được cho cả đội (chỉ bé đó đứng yên).
-    if (!this.party && (this.paused || this.mapPaused)) return;
+    // «Giữ Cổng» một ghế (kể cả trong phòng, hoặc bạn đã rời hẳn) dừng được như chơi một mình (AC-102-8-1).
+    if ((this.paused || this.mapPaused) && (!this.party || (isHoldLevel(this.data_.levelId) && this.holdAlone() && this.party.isHost))) return;
     this.playMs += real;
     const t0 = performance.now();
     let alpha: number;
@@ -729,6 +745,7 @@ export class MazeScene extends Phaser.Scene {
         this.events.emit('prestep');
         const raw = this.party ? this.partyInput(this.input2.consume()) : this.input2.consume();
         const input = this.race ? this.race.input(raw) : raw;
+        if (input.interact) this.holdKey(input);
         if (input.interact) this.app.coach.signal('interact');
         // Phòng Thử không có gì để «Dùng»: phím / nút Dùng mở «Chọn chiêu» (bàn phím, tay cầm).
         if (input.interact && this.isPractice) this.app.openPracticePick();
@@ -759,9 +776,74 @@ export class MazeScene extends Phaser.Scene {
       if (this.world.time - this.lastSaveAt >= AUTOSAVE_MS) this.saveProgress();
       alpha = this.acc / STEP_MS;
     }
+    if (isHoldLevel(this.data_.levelId)) this.watchHold();
     this.reportCoach();
     this.updateMusic(); // máy quá chậm: bỏ nợ thời gian thay vì "tua nhanh"
     this.syncViews(alpha, t0);
+  }
+
+  /** Đội trưởng = máy chủ phòng (chơi một mình thì là bé). */
+  get holdCaptain() {
+    return !this.party || this.party.isHost;
+  }
+
+  /** Khách chưa nhận ảnh đầu thì chưa biết cổng còn bao nhiêu. */
+  get holdReady() {
+    return this.clientLink?.ready ?? true;
+  }
+
+  /** Màn kết quả đang che ván. */
+  get holdOver() {
+    return isHoldLevel(this.data_.levelId) && !!this.app.store.get().holdEnd;
+  }
+
+  /** Ván chỉ còn một ghế (một mình, hoặc mọi bạn đã rời hẳn). */
+  holdAlone() {
+    return this.world.heroes.every((h) => h === this.world.hero || h.removed);
+  }
+
+  /** ▶: chỉ đội trưởng, chỉ lúc chuẩn bị (luật tự chặn). */
+  holdGo() {
+    if (this.holdCaptain && !this.paused && !this.mapPaused) holdOf(this.world).go(this.world);
+  }
+
+  /** 🔁 ở màn thua. */
+  private holdRetry() {
+    if (this.holdCaptain) holdOf(this.world).retry(this.world);
+  }
+
+  /** E / R1 lúc chuẩn bị = ▶ (cạnh bạn ngã thì là đỡ bạn; nút «Dùng» cảm ứng không bắt đầu đợt). */
+  private holdKey(i: HeroInput) {
+    if (!isHoldLevel(this.data_.levelId) || this.input2.interactByTouch || i.revive) return;
+    this.holdGo();
+  }
+
+  /** Thắng / thua → bảng kết quả trên ván. Thua: chờ 🔁 (khách thấy giai đoạn đổi thì bảng tự đóng). */
+  private watchHold() {
+    const ph = holdOf(this.world).ph;
+    const end = this.app.store.get().holdEnd;
+    if (ph === 'won') {
+      // Đội: chủ phòng kết ván để phòng về sảnh (🔁 sau khi thắng là ván mới); khách chờ tin đó.
+      if (!this.party) this.finishHold();
+      else if (this.hostLink) {
+        this.partyEnded = true;
+        this.hostLink.end('win');
+        this.finishHold();
+      }
+    } else if (ph === 'lost') {
+      const captain = this.holdCaptain;
+      if (!end || end.captain !== captain) this.app.store.set({ holdEnd: { won: false, captain } });
+    } else if (end && !end.won) this.app.store.set({ holdEnd: null });
+  }
+
+  /** Kết ván thắng đi đường riêng: không màn thắng mê cung, không EXP, không đom đóm (AC-102-6). */
+  private finishHold() {
+    if (this.holdWon) return;
+    this.holdWon = true;
+    this.finished = true;
+    this.endLog('complete');
+    const captain = this.holdCaptain;
+    void this.app.holdWin(`run:hold-${this.runId}-${holdOf(this.world).round}:win`, captain);
   }
 
   /** Input của máy này khi chơi chung: đứng yên khi đang tạm dừng; giữ E cạnh bạn ngã = cứu (không kèm tương tác). */
@@ -1362,10 +1444,10 @@ export class MazeScene extends Phaser.Scene {
           void app.endMaze().then(() => app.enterVillage(this.data_.charId));
           break;
         }
-        app.toast(this.party ? 'Bạn ngủ rồi 💤 — chờ bạn đỡ dậy!' : 'Đội cứu hộ đang tới đón bạn…', 'warn');
+        if (!isHoldLevel(this.data_.levelId)) app.toast(this.party ? 'Bạn ngủ rồi 💤 — chờ bạn đỡ dậy!' : 'Đội cứu hộ đang tới đón bạn…', 'warn');
         break;
       case 'heroRespawn':
-        if (mine) app.toast('Bạn được đưa về điểm an toàn. Đồ và vàng vẫn còn nguyên!', 'info');
+        if (mine && !isHoldLevel(this.data_.levelId)) app.toast('Bạn được đưa về điểm an toàn. Đồ và vàng vẫn còn nguyên!', 'info');
         break;
       case 'heroRevived':
         sfx.heal();

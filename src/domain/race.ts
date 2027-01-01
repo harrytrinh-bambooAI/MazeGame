@@ -13,6 +13,8 @@ export const CART_REGIONS: readonly string[] = ['crystal_mine'];
 
 /** Màn ngắn (Nhanh, đua) và «Giữ Cổng»: không lưu lượt dở (không xóa mê cung đang dở của bé). */
 export const isShortRun = (levelId: string | null | undefined) => !!levelId && /^(quick|race|hold):/.test(levelId);
+/** Màn «Giữ Cổng» (US-102). */
+export const isHoldLevel = (levelId: string | null | undefined) => !!levelId?.startsWith('hold:');
 export const holdLevelId = (regionId: string, seed: string) => `hold:gate:${regionId}:${seed}`;
 export const quickLevelId = (regionId: string, seed: string) => `quick:${regionId}:${seed}`;
 /** `trap`: true = hành lang bẫy (giữ chữ ký cũ) hoặc loại đường; 'race' / false = đường đua thường. */

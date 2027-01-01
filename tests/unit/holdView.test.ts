@@ -180,13 +180,13 @@ describe('quái chờ ra', () => {
     expect(total(q(snap({ size: 3, wave: 2, ph: 'wave', sent: 1 })))).toBe(all.slice(1).flat().length);
     expect(q(snap({ size: 3, wave: 2, ph: 'wave', sent: all.length }))).toEqual([]);
     for (const ph of ['boss', 'won', 'lost'] as const) expect(q(snap({ ph }))).toEqual([]);
-    expect(q(snap({ wave: 99 }))).toEqual([]); // trước boss: không có bảng đợt
+    expect(q(snap({ wave: 99 }))).toEqual([{ door: 0, enemy: 'moss_wolf', n: 1, boss: true }]); // trước boss: boss nhỏ đứng ở cửa (mẫu HUD 5.2)
   });
 
-  it('hiện hình quái có sẵn kèm số con ở cửa', () => {
+  it('hiện hình quái có sẵn ở cửa, không kèm số (AC-102-4-16)', () => {
     const t = mount(snap({ size: 3, wave: 2 }));
     expect(t.live().filter((o) => String(o['key']).startsWith('creep_'))).toHaveLength(3);
-    expect(t.live().filter((o) => String(o['text']).startsWith('×')).map((o) => o['text'])).toContain('×8');
+    expect(t.live().filter((o) => String(o['text'] ?? '').startsWith('×'))).toEqual([]);
   });
 });
 

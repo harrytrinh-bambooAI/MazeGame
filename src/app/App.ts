@@ -67,6 +67,15 @@ const LOBBY_KEEP_MS = 10 * 60_000;
 import type { TeamCardData } from '@/party/teamCard';
 import { watchPageLifecycle } from '@/party/lifecycle';
 
+/** `captain` = đội trưởng (chỉ bé đó bấm 🔁 được). `pending` = đang ghi thưởng. */
+export interface HoldEnd {
+  won: boolean;
+  captain: boolean;
+  pending?: boolean;
+  gold?: number;
+  first?: boolean;
+}
+
 export type Screen = 'loading' | 'title' | 'playing' | 'paused' | 'victory' | 'base' | 'bag' | 'settings' | 'journeys' | 'help' | 'station' | 'classpad' | 'practicepick';
 export type BaseTab = 'bag' | 'shop' | 'craft' | 'pet' | 'mapskin' | 'collection';
 
@@ -153,6 +162,8 @@ export interface AppState {
   parentOpen: boolean;
   /** Thưởng boss chọn 1 trong 3. */
   bossPick: BossPickState | null;
+  /** «Giữ Cổng»: bảng kết quả đang che ván (null = đang chơi). */
+  holdEnd: HoldEnd | null;
   /** Tới giờ nhắc nghỉ: hiện hoạt hình thú cưng ngáp; mời về làng ở điểm an toàn. */
   restNudge: boolean;
   /** Vừa vào điểm an toàn (≈20 giây) — lúc đó lời mời "Về làng" bấm được. */
@@ -350,6 +361,7 @@ export class App {
       splash: false,
       parentOpen: false,
       bossPick: null,
+      holdEnd: null,
       restNudge: false,
       restSafe: false,
       ending: null,
@@ -1841,6 +1853,37 @@ export class App {
   }
 
   /** Nhận thưởng từ nguồn trong màn — domain tính số, chống nhận trùng theo key. */
+  /** «Giữ Cổng» (C10): thưởng đã nhận theo khoá ván — nghe tin thắng hai lần vẫn hiện đúng số. */
+  private holdPaid = new Map<string, { gold: number; first: boolean }>();
+  /** 🔁 ở màn thua: cảnh đang chơi gắn vào (chỉ máy chủ phòng có tác dụng). */
+  holdRetry: (() => void) | null = null;
+
+  /**
+   * Kết ván thắng của «Giữ Cổng»: đường riêng, KHÔNG gọi `completeLevel` (không đom đóm, không chuỗi Lời Nhắn, không rương, không EXP).
+   * Chỉ lệnh thưởng `hold` (vàng cố định + danh hiệu, một lần mỗi khoá). Thua thì không ghi gì.
+   */
+  async holdWin(key: string, captain: boolean) {
+    const run = this.run;
+    this.store.set({ holdEnd: { won: true, captain, pending: true } });
+    if (this.party) this.endParty(true); // ván đội xong: giữ phòng cho 🔁 (ván mới)
+    let paid = this.holdPaid.get(key);
+    if (!paid) {
+      const r = await this.claim({ kind: 'hold', mode: 'gate', key });
+      if (r && !r.duplicate) {
+        paid = { gold: r.gold, first: !!r.holdFirst };
+        this.holdPaid.set(key, paid);
+        this.emitCharacter();
+        if (run) this.telemetry.endRun(true, performance.now() - this.runStart);
+      }
+    }
+    // Đã sang ván khác thì thưởng đã ghi, không đè bảng. Hiện số trước, sao lưu sau.
+    if (this.run === run && this.store.get().holdEnd?.won) this.store.set({ holdEnd: { won: true, captain, pending: false, ...paid } });
+    await this.service.backupNow().catch(() => {});
+  }
+
+  /** Ảnh chụp ván cho 4 dấu ở màn thua (cảnh đang chơi gắn vào). */
+  holdMarks: () => { snap: { ph: 'prep' | 'wave' | 'boss' | 'won' | 'lost'; wave: number; round: number; hp: number; size: number }; waves: number } | null = () => null;
+
   async claim(source: RewardSource): Promise<RewardResult | null> {
     const charId = this.store.get().charId;
     if (!charId) return null;

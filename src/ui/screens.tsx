@@ -54,6 +54,7 @@ const ATLAS_HERO: ReadonlySet<string> = new Set<ClassId>(['assassin', 'alchemist
 
 import { Splash } from './splash';
 import { Victory } from './victory';
+import { HoldResult } from './holdResult';
 import { RaceHub, RaceLayer } from './race';
 import { BossPick } from './bossPick';
 import { EndingOverlay } from './ending';
@@ -99,6 +100,7 @@ export function Root({ app }: { app: App }) {
       <RestNudge app={app} />
       <QuestBoard />
       {screen === 'playing' && <MapFullHost app={app} />}
+      {screen === 'playing' && <HoldResult app={app} />}
       <PracticeBar app={app} />
       {screen === 'practicepick' && <PracticePick app={app} />}
       <TierUnlocked app={app} />

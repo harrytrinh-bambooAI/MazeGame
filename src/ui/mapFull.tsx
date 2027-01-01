@@ -97,7 +97,7 @@ export function MapScreen({ app, onClose, bar, autoClose }: { app: App; onClose:
       <div class="mf-center" onClick={backdrop}>{live && cell > 0 && <MapCanvas live={live} cell={cell} />}</div>
       <section class="mf-col mf-quests" role="region" aria-label="Nhiệm vụ" data-testid="map-quests">
         <div class="mf-head">
-          <h3>Nhiệm vụ</h3>
+          {!live?.data.hold && <h3>Nhiệm vụ</h3>}
           {!bar && unsaved && <ReloadButton app={app} class="upd-chip mf-unsaved" testId="update-chip" />}
           {bar ? (
             <small class="mf-ver" data-testid="pause-version">v{APP_VERSION}</small>
