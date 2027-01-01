@@ -1,4 +1,4 @@
-Phiên bản: v1.01 · 2027-01-01
+Phiên bản: v1.02 · 2027-01-01
 
 # 1.0.2 · Chọn chế độ và kiểu map khi tạo phòng · User Story + AC Dev-Ready
 
@@ -165,7 +165,7 @@ Một trang tối đa 4 thẻ (Dom chốt số thật ở 667×375). Khách luô
 | M2 | chạm 🌀 | «Chọn một vùng rồi cùng khám phá mê cung.» | «Tự do» |
 | M3 | chạm 🔦 | «Một bạn giữ công tắc, bạn kia thắp ba ngọn đèn.» | «Hai Đèn» |
 | M4 | chạm 🏰 | dùng V1 của `US-102` | «Giữ Cổng» |
-| M5 | chạm 💡 | «Cùng giữ đèn sáng, đừng để quái dập đèn.» (chốt lại khi có US #21) | «Giữ Đèn» |
+| M5 | chạm 💡 | «Cùng giữ đèn sáng, đừng để quái dập đèn.» (trùng D1 của `US-102-GIU-DEN.md`) | «Giữ Đèn» |
 | M6 | khách chạm chỗ không đổi được | «Chờ đội trưởng chọn nhé.» | ⏳ |
 | M7 | chạm 🚀 mờ 🔒 | dùng V9 của `US-102` | 🔒 |
 | M8 | thẻ lạ | «Cách chơi mới, con cần cập nhật game.» | 🔄 |
@@ -181,7 +181,7 @@ Một trang tối đa 4 thẻ (Dom chốt số thật ở 667×375). Khách luô
 | Cần Dom vẽ | Số lượng | Ghi chú |
 |---|---|---|
 | Ảnh thẻ 📜, 🌀, 🔦, 💡 | 4 | ảnh 🏰 đã nằm ở `US-102` mục 6 |
-| Hình cách chơi 3 bước cho 📜, 🌀, 🔦, 💡 | 12 | không chữ; 3 hình 🏰 đã nằm ở `US-102`; 💡 vẽ sau khi có US #21 |
+| Hình cách chơi 3 bước cho 📜, 🌀, 🔦, 💡 | 12 | không chữ; 3 hình 🏰 đã nằm ở `US-102`; 3 hình 💡 theo AC-102D-1-3 của `US-102-GIU-DEN.md` |
 | Hình «điểm riêng của map», mỗi vùng chiến đấu một hình | 5 | không chữ; lấy ý từ `blurb`: Rừng (chìa lá, bẫy gai) · Mỏ Pha Lê (xe mỏ, công tắc) · Đầm Lầy Sương (sương, cầu) · Thành Cổ (tường đổi chỗ, phòng xoay) · Lâu Đài (gương dẫn sáng); Dom chọn nét chính |
 | Khung thẻ: thường, đang chọn, khoá | 1 bộ | phân biệt không cần màu |
 | Icon: 👑 trên thẻ khách, số bé, ◀ ▶ + chấm trang, ⏳, 🔄, 🔊 | 1 bộ | icon 💡 phải khác 🔦 |
@@ -250,5 +250,6 @@ PD-892 (Giữ Đèn 1–3 bé) nằm ở mục 1.1, 4; PD-898 (tên danh hiệu)
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.02 | 2027-01-01 | K-260101-62: mục 5 (M5), 6 trỏ sang US-102-GIU-DEN; không đổi AC | (BA) Celine |
 | v1.01 | 2027-01-01 | K-260101-61: PD-892..898: AC-102A-2-6, 3-1, 3-3, 4-1, 4-5, 4-8, 5-5; thêm AC-102A-2-7 (bé một vùng); mục 1.1, 4, 5 (M10), 6 (5 hình vùng), 8, 9 (đóng Q-1..Q-7). 40 AC | (BA) Celine |
 | v1.00 | 2027-01-01 | K-260101-55: tạo mới (6 US, 39 AC) | (BA) Celine |
