@@ -17,6 +17,7 @@ function fakeUpstash(now: () => number) {
     log.push(c.map(String));
     switch (op) {
       case 'GET': return live(k)?.v ?? null;
+      case 'GETRANGE': { const b = Buffer.from(live(k)?.v ?? ''); return b.subarray(Math.max(0, b.length + Number(c[2]))).toString(); }
       case 'SET': {
         const up = c.map((x) => String(x).toUpperCase());
         if (up.includes('NX') && live(k)) return null;
@@ -429,5 +430,17 @@ describe('K-844 · nhà cung cấp từ chối lệnh ghi nguyên tử: lùi v�
       expect(await kept()).toBe('dau');
       expect(warn).not.toHaveBeenCalled();
     } finally { warn.mockRestore(); }
+  });
+});
+
+describe('hỏi số phiên bản (K-251231-972)', () => {
+  it('?rev=1 trên Redis: trả đúng updatedAt mà không đọc cả bản lưu', async () => {
+    const up = fakeUpstash(Date.now);
+    const store = redisStore({ url: 'https://u', token: 't', fetch: up.fetch });
+    await store.createAccount('K0001', { id: 'K0001', name: 'Kem', save: { p: 'đ'.repeat(5000), updatedAt: 1 }, updatedAt: 1798700000123, tokens: ['h'] });
+    up.log.length = 0;
+    expect(await store.getRev!('K0001')).toBe(1798700000123);
+    expect(up.log.map((c) => c[0])).toEqual(['GETRANGE']);
+    expect(await store.getRev!('K0002')).toBeNull();
   });
 });

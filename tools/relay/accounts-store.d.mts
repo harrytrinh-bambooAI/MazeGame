@@ -1,6 +1,7 @@
 export interface AccountRecord { id: string; name: string; save: unknown; updatedAt: number; tokens: string[] }
 export interface AccountStore {
   getAccount(id: string): Promise<AccountRecord | null>;
+  getRev?(id: string): Promise<number | null>;
   createAccount(id: string, rec: AccountRecord): Promise<boolean>;
   putAccount(id: string, rec: AccountRecord, prevBytes?: number, prev?: AccountRecord): Promise<boolean | void>;
   getTokens(id: string): Promise<string[]>;

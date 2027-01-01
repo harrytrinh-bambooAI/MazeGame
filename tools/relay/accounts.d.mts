@@ -1,4 +1,6 @@
 export const MAX_SAVE_BYTES: number;
+export const MAX_REGISTER_BYTES: number;
+export const MAX_INFLATED_BYTES: number;
 export function ipKey(ip: string): string;
 export function idLetter(name: string): string;
 import type { AccountStore } from './accounts-store.mjs';

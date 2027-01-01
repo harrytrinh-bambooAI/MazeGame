@@ -36,6 +36,9 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ: Còi Thú đánh trúng ba lần thì gọi một thú nhỏ lao vào quái (nghề đang ẩn) (K-251231-935).
 - Nội bộ: chuẩn bị ba vũ khí Còi Thú, Trượng Bạn Thú, Roi Dây Leo cho nghề Người Gọi Thú (đang ẩn, người chơi chưa thấy gì khác) (K-251231-935).
 - Sửa: thưởng bộ đồ và chỉ số món không còn hiện chữ máy (nay là «Mana chiêu», «Sát thương bắn»…), tốc độ và giảm hồi chiêu hiện theo phần trăm, thưởng hồi mana hiện đúng «+1», chữ «mốc kế 12» không còn rớt dòng (K-251231-931).
+- Sửa: game để yên không còn tải cả bản lưu về mỗi phút (đỡ tốn mạng); chỉ tải khi trên tài khoản có bản mới. Đăng ký ID mới chỉ nhận gói nhỏ, máy có bản lưu lớn vẫn được cấp ID rồi gửi sau (K-251231-972).
+- Sửa: bé giữ rất nhiều đồ không bán (thử 3.000 món) vẫn lưu được lên tài khoản, vì game nén bản lưu trước khi gửi; máy đời cũ gửi như trước (K-251231-967).
+- Máy chủ tài khoản nhận bản lưu đã nén (và vẫn nhận bản thường của máy cũ), chuẩn bị cho bé giữ rất nhiều đồ (K-251231-967).
 - Sửa chữ ở balo: nói đúng là mua lại được 100 món bán gần nhất (K-251231-964).
 - Sửa: nếu máy chủ từ chối vì bản lưu quá to, nhật ký lỗi ghi lại một dòng để bố mẹ gửi (K-251231-964).
 - Sửa: chơi lâu không còn làm bản lưu quá to khiến máy ngừng đồng bộ lên tài khoản; sổ phần thưởng của các lượt đã chơi xong được dọn, bản lưu cũ tự gọn khi mở (K-251231-964).

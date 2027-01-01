@@ -1,7 +1,7 @@
 // K-251231-956: gói nhân vật vượt 512 KB bị máy chủ trả 413; mở nhân vật là gọn lại và đồng bộ được.
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { LocalAccountStore } from '../../src/app/accountId';
 import { HttpAccountApi, SyncedAccountStore, serviceBridge } from '../../src/app/accountServer';
 import { harness } from '../../src/services/local/testkit';
@@ -17,6 +17,7 @@ it('máy đang kẹt 413: mở nhân vật rồi đồng bộ là đẩy lên đ
   const api = createAccountApi({ originAllowed: () => true, clientIp: () => '10.0.0.1' });
   const server = createServer((q, s) => void api.handle(q, s, (q.url ?? '').split('?')[0]!));
   await new Promise<void>((ok) => server.listen(0, '127.0.0.1', ok));
+  vi.stubGlobal('CompressionStream', undefined); // máy không nén được (PD-849): vẫn trần 512 KB
   try {
     const storage = new MemoryStorage();
     const first = await harness(storage);
@@ -40,5 +41,6 @@ it('máy đang kẹt 413: mở nhân vật rồi đồng bộ là đẩy lên đ
     expect(await store.sync(first.charId)).toBe('pushed');
   } finally {
     server.close();
+    vi.unstubAllGlobals();
   }
 }, 60_000);
