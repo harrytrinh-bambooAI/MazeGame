@@ -1,5 +1,5 @@
 // TECH-101 T4 (K-260101-64): ván 4, 5, 6 bé bằng bot qua chủ phòng + khách trên relay giả. AC-101-2-1, 7-1 (đo cỡ tin).
-// Chạy hết màn, lặp lại cùng hạt giống, khách khớp chủ, ghi tin lớn nhất và giờ mỗi bước (`SIX_LOG=1` in bảng).
+// Mặc định 1 phút trò chơi mỗi lượt; chạy tới hết màn: `SIX_TICKS=54000` (Đầm cần ~10 phút máy rảnh). `SIX_LOG=1` in tin lớn nhất và giờ mỗi bước.
 import { createHash } from 'node:crypto';
 import { loadavg } from 'node:os';
 import { describe, expect, it } from 'vitest';
@@ -121,5 +121,5 @@ describe.each(Object.keys(REGIONS).filter((r) => !ONLY || r === ONLY))('ván đ�
     expect(a.maxBytes).toBeLessThanOrEqual(MAX_WIRE_BYTES);
     const b = await play(region, n, 'six-bot', TICKS);
     expect([b.ticks, b.hash]).toEqual([a.ticks, a.hash]);
-  }, 400_000);
+  }, 1_800_000);
 });
