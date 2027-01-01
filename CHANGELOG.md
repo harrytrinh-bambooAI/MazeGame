@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Thêm 20 tranh cho màn tạo phòng (chưa gắn vào game): ảnh trò và ba hình chỉ cách chơi của Cốt truyện, Tự do, Hai Đèn, Giữ Đèn; hình điểm riêng của Mỏ Pha Lê, Đầm Lầy Sương, Thành Cổ Bánh Răng, Lâu Đài Nhật Nguyệt (K-260101-68).
 - Tranh mới cho màn tạo phòng (chưa gắn vào game): ảnh trò «Giữ Cổng», ba hình chỉ cách chơi và hình điểm riêng của Rừng Đom Đóm (K-260101-59).
 - Khung giới thiệu chiêu: tên hệ Ám, Độc, Y dược, Sinh Vật có màu riêng (hết chữ trắng), nhánh hệ Ám trong vòng Trấn Phái hiện đường nối tím; Dây Siết vẫn quấn dây khi bé khác tung chiêu chen ngang (K-260101-27).
 - Nội bộ: thêm bài kiểm «đăng nhập ID mà máy chủ giữ bản mới hơn game» không ghi gì, bé đang có vẫn chơi (K-260101-22).

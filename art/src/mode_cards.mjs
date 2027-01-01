@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// K-260101-59 · US-102: tranh thẻ chế độ «Giữ Cổng» (1 ảnh thẻ + 3 hình cách chơi) và hình «điểm riêng» của Rừng Đom Đóm.
+// K-260101-59, -68 · US-102: 5 trò (mỗi trò 1 ảnh thẻ + 3 hình cách chơi) và hình «điểm riêng» của 5 vùng chiến đấu.
 // Ra: art/scenes/mode_cards/<id>.svg (480×270) + public/ui/modes/<id>.webp (960×540, cần `cwebp`). KHÔNG chữ, không tim.
 // Nhân vật, quái, chìa, bẫy, cửa lấy thẳng SVG có sẵn nên luôn khớp hình trong game. Chạy: node art/src/mode_cards.mjs
 // Không có spec nên `npm run assets` bỏ qua thư mục này (ảnh giao diện, không vào atlas).
@@ -231,11 +231,375 @@ function regionForest() {
   return s;
 }
 
-const ALL = { gate_card: gateCard, gate_step_1: gateStep1, gate_step_2: gateStep2, gate_step_3: gateStep3, region_forest: regionForest };
-cleanDir('scenes/mode_cards');
+// ───────── K-260101-68: Cốt truyện, Tự do, Hai Đèn, Giữ Đèn và điểm riêng bốn vùng ─────────
+// Cam chỉ dùng cho báo nguy của quái; đường bé đi, chỗ cần tới dùng vàng, lối ra và đèn trụ dùng xanh lá của game.
+const T = (s, set, n, x, y, k, o = {}) => s.sprite(`tiles/${set}/${n}.svg`, x, y, k, { ax: 32, ay: 60, ...o });
+const sua = (s, clip, x, y, k, f) => hero(s, 'guardian_m', clip, x, y, k, f);
+const bo = (s, clip, x, y, k, f) => hero(s, 'ranger_m', clip, x, y, k, f);
+const kem = (s, clip, x, y, k, f) => hero(s, 'mage_f', clip, x, y, k, f);
+const foe = (s, c, clip, x, y, k, flip = false) => [s.glow(x, y - 40 * k, 52 * k, C.toxic, 0.45), s.sprite(`sprites/${c}/${clip}.svg`, x, y, k, { flip })];
+const hit = (s, x, y, r) => [s.glow(x, y, r * 1.7, C.gold, 0.9), poly(star(x, y, r, r * 0.45, 9, -90), C.gold, { sw: 3 }), poly(star(x, y, r * 0.62, r * 0.3, 9, -70), C.white, { sw: 0 })];
+/** Đèn trụ của game: sáng thì có cột sáng xanh lá. */
+const pillar = (s, x, y, k, on, beam = on) => [
+  beam && poly([[x - 7 * k, y - 44 * k], [x + 7 * k, y - 44 * k], [x + 20 * k, -10], [x - 20 * k, -10]], s.grad([[0, C.lime, 0.05], [1, C.lime, 0.55]]), { sw: 0 }),
+  on && s.glow(x, y - 44 * k, 46 * k, C.lime, 0.85),
+  on && s.glow(x, y, 40 * k, C.lime, 0.5, 9 * k),
+  T(s, 'tiles_forest', on ? 'light_pillar_on' : 'light_pillar_off', x, y, k),
+  // Loé sáng ở đỉnh để nhìn ra là đèn khi hình thu nhỏ.
+  on && [s.glow(x, y - 49 * k, 15 * k, C.white, 0.95), poly(star(x, y - 49 * k, 15 * k, 2.4 * k, 4), C.white, { sw: 0, op: 0.95 }), circle(x, y - 49 * k, 4 * k, C.white)],
+];
+/** Hai mũi tên tách ra hai bên: cửa / tường đang mở. */
+const opens = (x, y, gap, k = 1) => [-1, 1].map((d) => poly([[0, -8], [20, -8], [20, -18], [42, 0], [20, 18], [20, 8], [0, 8]].map(([a, b]) => [x + d * (gap + a * k), y + b * k]), C.cyan, { sw: 3 }));
+const trail = (d, w = 6) => [path(d, 'none', { stroke: C.ink, sw: w + 3, extra: ' stroke-dasharray="1 15"' }), path(d, 'none', { stroke: C.gold, sw: w, extra: ' stroke-dasharray="1 15"' })];
+/** Mũi tên vàng chỉ xuống, đầu nhọn ở (x, y). */
+const here = (s, x, y, k = 1) => [s.glow(x, y - 28 * k, 42 * k, C.gold, 0.8), poly([[-12, -57], [12, -57], [12, -31], [27, -31], [0, 0], [-27, -31], [-12, -31]].map(([a, b]) => [x + a * k, y + b * k]), C.gold, { sw: 3.5 })];
+/** Dây điện trên sàn nối công tắc với cửa: viền mực, lõi xanh. */
+const wire = (d, on = true) => [path(d, 'none', { stroke: C.ink, sw: 9 }), path(d, 'none', { stroke: on ? C.cyan : C.steel, sw: 4 })];
+const sparks = (n, seed, color, boxes) => {
+  const r = rng(seed);
+  return Array.from({ length: n }, (_, i) => {
+    const [x, y, w, h] = boxes[i % boxes.length];
+    return poly(star(x + r() * w, y + r() * h, 5 + r() * 6, 2 + r() * 2, 4), i % 3 ? color : C.white, { sw: 1.5 });
+  });
+};
+/** Mê cung khối nhìn chếch từ trên: '#' là tường. Hàng xa nhỏ hơn hàng gần; `put(c, r)` cho toạ độ giữa ô sàn và tỉ lệ. */
+function maze(s, rows, { cx = 240, y0 = 60, y1 = 262, near = 52, far = 30, wall = 20, top, side, floor, things = {} }) {
+  const R = rows.length, N = rows[0].length;
+  const sc = (r) => far + (near - far) * (r / R);
+  const sum = (r) => far * r + ((near - far) * r * r) / (2 * R);
+  const yy = (r) => y0 + ((y1 - y0) * sum(r)) / sum(R);
+  const P = (c, r, z = 0) => [cx + (c - N / 2) * sc(r), yy(r) - (z * wall * sc(r)) / near];
+  const put = (c, r) => [...P(c + 0.5, r + 0.72), sc(r + 0.7) / near];
+  const out = [poly([P(0, 0), P(N, 0), P(N, R), P(0, R)], floor, { sw: 3 })];
+  const W2 = (c, r) => rows[r]?.[c] === '#';
+  for (let r = 0; r < R; r++) {
+    for (let c = 0; c < N; c++) {
+      if (!W2(c, r)) continue;
+      let e = c;
+      while (W2(e + 1, r)) e++;
+      out.push(poly([P(c, r + 1, 1), P(e + 1, r + 1, 1), P(e + 1, r + 1), P(c, r + 1)], side, { sw: 2 }));
+      out.push(poly([P(c, r, 1), P(e + 1, r, 1), P(e + 1, r + 1, 1), P(c, r + 1, 1)], top, { sw: 2 }));
+      out.push(line(...P(c + 0.12, r + 0.86, 1), ...P(e + 0.88, r + 0.86, 1), C.white, 1.5, { op: 0.35 }));
+      c = e;
+    }
+    if (things[r]) out.push(things[r](put));
+  }
+  return { svg: out, put };
+}
+
+// ── Cốt truyện: đêm xanh, đường đèn, chân trời vàng ──
+function nightBack(s, seed, hx = 240, hy = 120) {
+  return [
+    rect(0, 0, W, H, s.grad([[0, '#0B1B4A'], [0.35, '#1F4E8C'], [0.56, '#F0B45A'], [1, '#F0B45A']])),
+    s.glow(hx, hy, 240, '#FFE9A8', 0.8, 110),
+    rays(hx, hy, 28, '#FFF4C2', 0.1, seed),
+    ridge(140, 44, 40, seed + 1, '#1C3A6E'),
+    ridge(150, 20, 24, seed + 2, '#142B56'),
+  ];
+}
+const field = (s, y, a = '#2C5A7A', b = '#0F2340') => rect(-10, y, W + 20, H - y + 10, s.grad([[0, a], [1, b]]), { sw: 3 });
+function storyCard() {
+  const s = new Scene();
+  s.add(nightBack(s, 51, 240, 90), field(s, 140));
+  s.add(poly([[222, 140], [258, 140], [430, 280], [50, 280]], s.grad([[0, '#FFE9A8'], [1, '#7C86A8']]), { sw: 3 }));
+  s.add(pillar(s, 240, 148, 2.15, true));
+  for (const [dx, y, k] of [[62, 158, 0.85], [108, 190, 1.35], [176, 244, 2.15]]) s.add(pillar(s, 240 - dx, y, k, true, false), pillar(s, 240 + dx, y, k, true, false));
+  s.add(bo(s, 'run_up/02', 172, 256, 1.12), kem(s, 'run_up/02', 308, 256, 1.12), sua(s, 'run_up/02', 240, 264, 1.22));
+  s.add(motes(s, 16, 4, C.gold, 10, 130), vignette(s));
+  return s;
+}
+function storyStep1() {
+  const s = new Scene();
+  s.add(nightBack(s, 61, 120, 110), field(s, 176));
+  // Trạm của Bác Lâm phía sau.
+  s.add(T(s, 'tiles_village', 'outpost', 60, 186, 2.1));
+  // Bảng sáng kể việc: đường chấm vàng dẫn tới đèn trụ.
+  s.add(s.glow(262, 72, 150, C.cyan, 0.55, 100), poly([[178, 128], [150, 142], [204, 128]], '#153C66', { sw: 3 }));
+  s.add(poly([[176, 14], [352, 14], [364, 26], [364, 118], [352, 130], [176, 130], [164, 118], [164, 26]], s.grad([[0, '#1B5A8C'], [1, '#123560']]), { sw: 4 }));
+  s.add(poly([[180, 20], [348, 20], [358, 30], [358, 114], [348, 124], [180, 124], [170, 114], [170, 30]], 'none', { stroke: C.cyan, sw: 2.5 }));
+  s.add(trail('M186 108 Q214 66 240 88 Q262 108 286 104'), T(s, 'tiles_forest', 'light_pillar_on', 320, 118, 1.5), s.glow(320, 52, 44, C.lime, 0.8));
+  s.add(hero(s, 'npc_hai', 'talk_down/01', 112, 260, 1.6));
+  s.add(sua(s, 'idle_side/00', 424, 254, 1.5, true), bo(s, 'idle_side/00', 322, 262, 1.45, true));
+  s.add(motes(s, 10, 14, C.gold, 10, 160), vignette(s));
+  return s;
+}
+function storyStep2() {
+  const s = new Scene();
+  s.add(nightBack(s, 71, 400, 100), field(s, 180));
+  s.add(pillar(s, 420, 212, 2.7, false));
+  s.add(foe(s, 'creep_linh_cot', 'move_side/02', 366, 250, 1.35, true), foe(s, 'creep_soi_thep', 'hurt_side/01', 290, 258, 1.5, true));
+  s.add(kem(s, 'attack_wand_side/03', 62, 232, 1.5), hero(s, 'assassin_m', 'attack_sword_side/03', 162, 256, 1.65));
+  // Tia phép của Kem bay qua đầu bạn.
+  s.add(s.glow(344, 196, 46, C.gold, 0.9), path('M122 122 Q240 60 338 190', 'none', { stroke: C.ink, sw: 12 }), path('M122 122 Q240 60 338 190', 'none', { stroke: C.gold, sw: 7 }), path('M122 122 Q240 60 338 190', 'none', { stroke: C.white, sw: 2.5 }), hit(s, 344, 197, 17));
+  s.add(hit(s, 224, 234, 23), vignette(s));
+  return s;
+}
+function storyStep3() {
+  const s = new Scene();
+  s.add(nightBack(s, 81, 240, 100), field(s, 182, '#3E7A5A', '#123A34'));
+  s.add(rays(240, 76, 26, C.lime, 0.2, 6, 40), pillar(s, 240, 212, 3.5, true));
+  s.add(pillar(s, 38, 190, 1.2, true, false), pillar(s, 442, 190, 1.2, true, false));
+  s.add(kem(s, 'levelup_down/05', 64, 250, 1.5), bo(s, 'levelup_down/05', 148, 262, 1.55), sua(s, 'levelup_down/05', 356, 260, 1.7));
+  s.add(sparks(14, 9, C.gold, [[20, 10, 120, 90], [340, 10, 120, 90]]), vignette(s));
+  return s;
+}
+
+// ── Tự do: mê cung khối tím, lối xoáy xanh ──
+const VIOLET = { top: '#5A48C4', side: '#2A2068', floor: '#A9B8F2' };
+const freeBack = (s, seed) => [rect(0, 0, W, H, s.grad([[0, '#1A0F4A'], [0.6, '#4B34B0'], [1, '#1A0F4A']])), s.glow(240, 40, 260, C.cyan, 0.45, 120), rays(240, 40, 26, C.cyan, 0.08, seed)];
+const MAZE_BIG = ['####.####', '#.#...#.#', '#.#.###.#', '#.#...#.#', '#.###.#.#', '#.......#'];
+function freeCard() {
+  const s = new Scene();
+  s.add(freeBack(s, 91));
+  const m = maze(s, MAZE_BIG, { y0: 74, y1: 250, near: 60, far: 36, wall: 15, ...VIOLET });
+  s.add(s.glow(240, 50, 120, C.lime, 0.8, 80), T(s, 'tiles_forest', 'exit_open', 240, 92, 1.5), m.svg);
+  const c = (a, b) => m.put(a, b - 0.4).slice(0, 2).map((v) => Math.round(v)).join(' ');
+  s.add(trail(`M${c(5, 4.5)} L${c(5, 3)} L${c(3, 3)} L${c(3, 1)} L${c(4, 1)} L${c(4, 0)}`, 8));
+  s.add(hero(s, 'beastmaster_f', 'run_up/02', 128, 262, 1.2), hero(s, 'assassin_f', 'run_up/02', 352, 262, 1.2), bo(s, 'run_up/02', 240, 266, 1.3));
+  s.add(motes(s, 12, 31, C.cyan, 8, 90), vignette(s));
+  return s;
+}
+/** Ô vùng: khung lục giác đứng có vật tiêu biểu của vùng. */
+function door(s, x, y, k, color, sky, items, on) {
+  const q = (d) => [[-34 - d, 0], [-34 - d, -86], [-18, -112 - d], [18, -112 - d], [34 + d, -86], [34 + d, 0]].map(([a, b]) => [x + a * k, y + b * k]);
+  return [
+    on && s.glow(x, y - 56 * k, 118 * k, color, 0.95),
+    poly(q(on ? 13 : 9), on ? C.white : C.steel, { sw: 3 }),
+    on && poly(q(8), C.cyan, { sw: 2 }),
+    poly(q(1), s.grad(sky), { sw: 3 }),
+    items(x, y, k),
+  ];
+}
+function freeStep1() {
+  const s = new Scene();
+  s.add(freeBack(s, 101), rect(-10, 168, W + 20, 120, s.grad([[0, '#3A2E8A'], [1, '#120D34']]), { sw: 3 }));
+  const D = {
+    forest: ['#9BFF3C', [[0, '#2F8F4E'], [1, '#D8F58A']], (x, y, k) => [[-16, 62], [14, 76]].map(([a, h]) => poly([[x + a * k, y - h * k], [x + (a + 20) * k, y - 8 * k], [x + (a - 20) * k, y - 8 * k]], '#1A5232', { sw: 2.5 }))],
+    mine: [C.cyan, [[0, '#2A2F66'], [1, '#5A7AE0']], (x, y, k) => T(s, 'tiles_crystal_mine', 'deco_0', x, y - 2 * k, 1.8 * k)],
+    swamp: ['#FF6FB5', [[0, '#2A5A5A'], [1, '#A8E0C8']], (x, y, k) => T(s, 'tiles_mist_swamp', 'deco_0', x, y - 2 * k, 1.75 * k)],
+    gear: ['#D08A4E', [[0, '#3A3040'], [1, '#B08A6A']], (x, y, k) => T(s, 'tiles_gear_citadel', 'deco_0', x, y - 14 * k, 1.35 * k)],
+    castle: [C.gold, [[0, '#3A2A86'], [1, '#FFE9A8']], (x, y, k) => [T(s, 'tiles_sun_moon_castle', 'sun_disc', x - 8 * k, y - 34 * k, 0.9 * k), T(s, 'tiles_sun_moon_castle', 'moon_disc', x + 9 * k, y - 6 * k, 0.9 * k)]],
+  };
+  const put = (id, x, y, k, on) => door(s, x, y, k, ...D[id], on);
+  s.add(put('swamp', 240, 196, 1.28, true), put('forest', 48, 172, 0.98), put('mine', 138, 172, 0.98), put('gear', 342, 172, 0.98), put('castle', 432, 172, 0.98));
+  s.add(here(s, 240, 62, 0.95));
+  s.add(hero(s, 'beastmaster_m', 'idle_up/00', 104, 262, 1.15), sua(s, 'idle_up/00', 376, 262, 1.15));
+  s.add(vignette(s));
+  return s;
+}
+function freeStep2() {
+  const s = new Scene();
+  s.add(freeBack(s, 111));
+  const m = maze(s, ['#########', '#.....#.#', '#.###.#.#', '#.#...#.#', '#.#.###.#', '#.#.....#'], { y0: 22, y1: 268, near: 66, far: 44, wall: 16, ...VIOLET, things: {
+    1: (p) => { const [x, y] = p(1, 1); return [s.glow(x, y - 14, 84, C.lime, 0.95), T(s, 'tiles_forest', 'key', x + 4, y + 8, 1.15)]; },
+  } });
+  const c = (a, b) => m.put(a, b - 0.4).slice(0, 2).map((v) => Math.round(v)).join(' ');
+  s.add(m.svg, trail(`M${c(3, 4.2)} L${c(3, 3)} L${c(5, 3)} L${c(5, 1)} L${c(2.2, 1)}`, 7));
+  const [hx] = m.put(3, 5);
+  s.add(hero(s, 'assassin_f', 'run_up/02', hx, 264, 1.15));
+  s.add(vignette(s));
+  return s;
+}
+function freeStep3() {
+  const s = new Scene();
+  s.add(freeBack(s, 121));
+  const block = (x, w, y, h) => [rect(x, y, w, h, VIOLET.side, { sw: 3 }), rect(x, y - 26, w, 28, VIOLET.top, { sw: 3 }), line(x + 6, y - 5, x + w - 6, y - 5, C.white, 2, { op: 0.35 }), [0.25, 0.7].map((t) => rect(x + w * t, y + h * 0.42, 20, 6, C.cyan, { sw: 2 }))];
+  s.add(block(-20, 250, 96, 92), block(424, 90, 96, 92), rect(-10, 186, W + 20, 100, s.grad([[0, '#3A2E8A'], [1, '#120D34']]), { sw: 3 }));
+  s.add(s.glow(330, 130, 210, C.lime, 0.9, 170), rays(330, 120, 24, C.lime, 0.16, 8, 60), T(s, 'tiles_forest', 'exit_open', 330, 222, 3.35));
+  s.add(poly([[276, 222], [384, 222], [420, 280], [200, 280]], s.grad([[0, C.lime, 0.7], [1, C.lime, 0]]), { sw: 0 }));
+  s.add(hero(s, 'beastmaster_m', 'run_side/02', 58, 252, 1.4), kem(s, 'run_side/02', 142, 258, 1.45), bo(s, 'run_side/06', 234, 262, 1.55));
+  s.add(sparks(8, 13, C.gold, [[190, 20, 70, 110], [400, 20, 70, 110]]), vignette(s));
+  return s;
+}
+
+// ── Hai Đèn: rừng đêm xanh lục, hai bạn hai việc. Sữa giữ công tắc, Kem thắp đèn. ──
+function woodBack(s, seed) {
+  const r = rng(seed);
+  const out = [rect(0, 0, W, H, s.grad([[0, '#04202E'], [0.6, '#14606A'], [1, '#4FB59A']])), s.glow(240, 100, 260, '#8FF0D0', 0.35, 110)];
+  for (let x = 0; x < W + 20; x += 26 + r() * 16) {
+    const h = 70 + r() * 50, y = 176;
+    out.push(poly([[x, y - h], [x + h * 0.3, y - h * 0.4], [x + h * 0.16, y - h * 0.42], [x + h * 0.34, y], [x - h * 0.34, y], [x - h * 0.16, y - h * 0.42], [x - h * 0.3, y - h * 0.4]], '#0D4450', { sw: 2.5 }));
+  }
+  return [...out, field(s, 172, '#2A7A66', '#0B2E38')];
+}
+/** Công tắc sàn đang được giữ: bệ bát giác của game, cột sáng xanh. */
+const plate = (s, x, y, k = 2.2) => [s.glow(x, y, 46 * k, C.cyan, 0.85, 20 * k), T(s, 'tiles_forest', 'switch_on', x, y + 24 * k * 0.55, k, { ky: k * 0.62 }), poly([[x - 17 * k, y - 4], [x + 17 * k, y - 4], [x + 23 * k, y - 84 * k], [x - 23 * k, y - 84 * k]], s.grad([[0, C.cyan, 0], [1, C.cyan, 0.5]]), { sw: 0 })];
+const wood = (x, w, y, h) => [rect(x, y, w, h, '#4A5670', { sw: 3 }), rect(x, y - 22, w, 24, '#2F8F4E', { sw: 3 }), line(x + 5, y - 17, x + w - 5, y - 17, '#9BE88A', 2.5, { op: 0.6 }), rect(x + w / 2 - 10, y + h * 0.4, 20, 6, C.cyan, { sw: 2 })];
+function coopCard() {
+  const s = new Scene();
+  s.add(woodBack(s, 131));
+  s.add(wood(166, 24, 104, 84), wood(292, 24, 104, 84), s.glow(241, 140, 70, C.lime, 0.5), T(s, 'tiles_forest', 'door_open', 241, 192, 1.85));
+  s.add(wire('M120 240 Q176 244 192 216 L198 190'));
+  s.add(pillar(s, 420, 226, 2.9, true), plate(s, 92, 244, 2.3), sua(s, 'idle_down/00', 92, 246, 1.75));
+  s.add(kem(s, 'attack_wand_side/03', 308, 260, 1.7), hit(s, 384, 116, 15));
+  s.add(motes(s, 16, 15, C.lime, 10, 160), vignette(s));
+  return s;
+}
+function coopStep1() {
+  const s = new Scene();
+  s.add(woodBack(s, 141), wood(-10, 250, 104, 84), wood(402, 90, 104, 84));
+  s.add(s.glow(324, 130, 120, C.lime, 0.75), rect(276, 100, 96, 90, '#8FE0B0'), T(s, 'tiles_forest', 'door_open', 324, 206, 2.9));
+  s.add(wire('M146 232 Q236 240 262 222 L276 196'), plate(s, 106, 236, 2.7), sua(s, 'idle_down/00', 106, 240, 1.85));
+  s.add(poly([[276, 190], [372, 190], [410, 280], [238, 280]], s.grad([[0, C.lime, 0.5], [1, C.lime, 0]]), { sw: 0 }), opens(324, 26, 8), kem(s, 'run_up/02', 324, 258, 1.45), vignette(s));
+  return s;
+}
+function coopStep2() {
+  const s = new Scene();
+  s.add(woodBack(s, 151), wood(-10, 34, 84, 92), wood(112, 24, 84, 92));
+  s.add(T(s, 'tiles_forest', 'door_open', 68, 186, 1.5), plate(s, 68, 182, 1.3), sua(s, 'idle_down/00', 68, 184, 1.12));
+  s.add(pillar(s, 360, 196, 2, false), pillar(s, 444, 196, 2, false));
+  s.add(pillar(s, 270, 232, 3, true), kem(s, 'attack_wand_side/03', 158, 262, 1.75), hit(s, 236, 116, 15));
+  s.add(trail('M306 240 Q350 252 372 222', 6), trail('M394 212 Q420 226 436 212', 6));
+  s.add(motes(s, 10, 16, C.lime, 10, 160), vignette(s));
+  return s;
+}
+function coopStep3() {
+  const s = new Scene();
+  s.add(woodBack(s, 161), rays(240, 90, 26, C.lime, 0.13, 7, 30));
+  s.add(pillar(s, 54, 214, 2.7, true), pillar(s, 426, 214, 2.7, true), pillar(s, 240, 200, 2.9, true));
+  s.add(sua(s, 'levelup_down/05', 148, 262, 1.7), kem(s, 'levelup_down/05', 334, 262, 1.7));
+  s.add(sparks(14, 19, C.gold, [[100, 8, 90, 60], [290, 8, 90, 60]]), vignette(s));
+  return s;
+}
+
+// ── Điểm riêng bốn vùng (câu vùng PD-916) ──
+/** Đống đá chặn đường ray, vỡ tung khi xe tới. */
+const boulder = (x, y, k) => [[-26, -2, 20], [18, -4, 22], [-6, -30, 20], [26, -34, 11], [-34, -32, 9]].map(([a, b, r], i) => [poly(ngon(x + a * k, y + b * k - r * k * 0.5, r * k, 6, i * 23), i % 2 ? '#7A86A8' : '#5B6478', { sw: 3 }), poly(ngon(x + (a - 4) * k, y + (b - 5) * k - r * k * 0.5, r * k * 0.45, 5, i * 31), '#A9B6D4', { sw: 0, op: 0.7 })]);
+function regionMine() {
+  const s = new Scene(), M = 'tiles_crystal_mine';
+  s.add(rect(0, 0, W, H, s.grad([[0, '#0E1236'], [0.6, '#2B3A86'], [1, '#1A2050']])), s.glow(240, 110, 260, C.cyan, 0.35, 120), ridge(120, 70, 30, 171, '#1B2358'));
+  const r = rng(12);
+  for (let i = 0; i < 9; i++) { const x = i * 58 + r() * 20, h = 34 + r() * 46; s.add(poly([[x - 9, 172], [x - 11, 172 - h * 0.6], [x, 172 - h], [x + 11, 172 - h * 0.6], [x + 9, 172]], i % 2 ? '#7B5CFF' : '#27B6DA', { sw: 2.5, op: 0.85 })); }
+  s.add(rect(-10, 168, W + 20, 120, s.grad([[0, '#3A4474'], [1, '#141838']]), { sw: 3 }));
+  // Nửa trái: giẫm công tắc, cửa pha lê mở.
+  s.add(s.glow(176, 130, 80, C.cyan, 0.7), rect(146, 92, 60, 92, '#BFF4FF'), T(s, M, 'crystal_door_open', 176, 190, 1.75));
+  s.add(opens(176, 62, 6, 0.85), wire('M92 238 Q140 244 158 214 L164 194'), plate(s, 62, 234, 2), bo(s, 'idle_down/00', 62, 236, 1.5));
+  // Nửa phải: xe mỏ phá đá, lộ rương.
+  s.add(s.glow(430, 196, 90, C.gold, 0.9), T(s, M, 'chest_open', 432, 222, 1.5));
+  s.add(Array.from({ length: 10 }, (_, i) => rect(214 + i * 28, 234, 9, 22, C.wood, { sw: 2 })), rect(206, 238, 290, 4, C.steelHi, { sw: 2 }), rect(206, 250, 290, 4, C.steelHi, { sw: 2 }));
+  s.add(boulder(386, 246, 0.85), T(s, M, 'cart_1', 292, 252, 2.2), line(206, 176, 230, 176, C.white, 4, { op: 0.8 }), line(196, 198, 228, 198, C.white, 4, { op: 0.8 }), hit(s, 354, 198, 30));
+  s.add([[392, 150, 9], [418, 168, 6], [372, 146, 6]].map(([x, y, q], i) => poly(ngon(x, y, q, 5, i * 20), C.steelL, { sw: 2.5 })), vignette(s));
+  return s;
+}
+function regionSwamp() {
+  const s = new Scene(), M = 'tiles_mist_swamp';
+  s.add(rect(0, 0, W, H, s.grad([[0, '#0F3A44'], [0.6, '#3F8F86'], [1, '#1B5A55']])), ridge(130, 50, 46, 181, '#1C5458'));
+  for (const [x, h] of [[18, 120], [196, 96], [300, 110], [452, 130]]) s.add(line(x, 170, x + 4, 170 - h, '#12383C', 10), line(x + 2, 170 - h * 0.6, x + 26, 170 - h * 0.85, '#12383C', 5));
+  // Mặt nước, bờ ván trái phải, khoảng cầu gãy.
+  s.add(rect(-10, 168, W + 20, 120, s.grad([[0, '#2C8C7C'], [1, '#0F4440']]), { sw: 3 }));
+  for (const [x, y, w] of [[306, 190, 30], [352, 262, 40], [330, 206, 20], [372, 196, 20]]) s.add(line(x, y, x + w, y, '#8FE8D0', 3, { op: 0.6 }));
+  const deck = (x0, x1) => [poly([[x0, 212], [x1, 212], [x1, 252], [x0, 252]], '#8A7A5C', { sw: 3.5 }), rect(x0, 252, x1 - x0, 10, '#4C4230', { sw: 3 }), Array.from({ length: Math.floor((x1 - x0) / 24) }, (_, i) => line(x0 + 14 + i * 24, 214, x0 + 14 + i * 24, 250, C.ink, 2, { op: 0.5 }))];
+  s.add(deck(-10, 298), deck(410, 492));
+  s.add(s.glow(354, 232, 74, C.cyan, 0.55, 40), path('M304 214 L404 214 L404 250 L304 250 Z', C.cyan, { stroke: C.cyan, sw: 4, op: 0.9, extra: ' fill-opacity="0.18" stroke-dasharray="9 9"' }));
+  // Sương dạt sang phải, quanh đèn thì trong.
+  const fog = (x, y, rx, ry, op) => ellipse(x, y, rx, ry, '#DDF5EE', { op });
+  s.add(fog(452, 84, 92, 34, 0.55), fog(400, 120, 70, 22, 0.45), fog(470, 140, 70, 26, 0.6), fog(476, 40, 70, 26, 0.45), fog(380, 62, 46, 16, 0.35), fog(430, 176, 80, 18, 0.55), fog(420, 30, 60, 18, 0.5));
+  s.add(s.glow(64, 92, 170, '#FFE9A8', 0.9, 130), T(s, M, 'fog_lamp_on', 64, 232, 3.3));
+  s.add([[152, 74], [168, 104], [158, 44]].map(([x, y]) => poly([[x, y - 7], [x + 26, y - 7], [x + 26, y - 15], [x + 46, y], [x + 26, y + 15], [x + 26, y + 7], [x, y + 7]], '#FFF4C2', { sw: 2.5, op: 0.95 })));
+  s.add(hero(s, 'alchemist_f', 'idle_side/00', 128, 244, 1.45, true));
+  s.add(kem(s, 'run_side/02', 244, 248, 1.5), s.glow(288, 168, 50, C.cyan, 0.9), T(s, M, 'bridge_part', 290, 200, 1.35));
+  s.add(path('M322 156 Q354 150 356 190', 'none', { stroke: C.ink, sw: 11 }), path('M322 156 Q354 150 356 190', 'none', { stroke: C.gold, sw: 5.5 }), poly([[342, 184], [370, 184], [356, 206]], C.gold, { sw: 3 }));
+  s.add(vignette(s));
+  return s;
+}
+function regionGear() {
+  const s = new Scene(), M = 'tiles_gear_citadel';
+  const cog = (x, y, r, n, fill, a = 0) => { const p = []; for (let i = 0; i < n; i++) for (const [d, q] of [[-0.3, 0.82], [-0.2, 1], [0.2, 1], [0.3, 0.82]]) { const t = a + ((i + d) / n) * Math.PI * 2; p.push([x + Math.cos(t) * r * q, y + Math.sin(t) * r * q]); } return [poly(p, fill, { sw: 3 }), circle(x, y, r * 0.4, '#2E2734', { sw: 3 })]; };
+  s.add(rect(0, 0, W, H, s.grad([[0, '#2A2436'], [0.6, '#7A5A4A'], [1, '#D9A06A']])), s.glow(330, 90, 200, '#FFE0A8', 0.45, 110), cog(300, 60, 62, 12, '#5E4A4C'), cog(210, 20, 44, 10, '#4C3E46', 0.2), cog(430, 40, 54, 11, '#4C3E46', 0.1));
+  s.add(rect(-10, 176, W + 20, 110, s.grad([[0, '#5A5266'], [1, '#221E2E']]), { sw: 3 }));
+  // Trái: hai tấm tường trượt ra, chừa lối sáng cho bé chạy qua.
+  const slab = (x) => [rect(x, 62, 62, 132, '#8A5527', { sw: 3.5 }), rect(x, 62, 62, 20, '#B8743A', { sw: 3 }), [0, 1, 2].map((i) => poly([[x + 4 + i * 20, 84], [x + 16 + i * 20, 84], [x + 4 + i * 20, 96]], C.gold, { sw: 0 })), rect(x + 14, 116, 34, 50, '#3E4456', { sw: 3 }), circle(x + 31, 141, 9, '#B8743A', { sw: 3 })];
+  s.add(rect(62, 70, 82, 122, '#FFF4C2'), s.glow(103, 130, 90, '#FFF4C2', 0.9), rect(-10, 190, 226, 8, '#3E4456', { sw: 2.5 }), slab(0), slab(146));
+  s.add(opens(103, 42, 8), hero(s, 'assassin_f', 'run_side/02', 106, 252, 1.5));
+  // Phải: gạt cần, đĩa phòng xoay, rương lộ ra.
+  s.add(s.glow(396, 190, 110, C.lime, 0.55, 60), ellipse(396, 204, 84, 32, '#3E4456', { sw: 3 }), ellipse(396, 196, 84, 32, '#B8743A', { sw: 3.5 }), ellipse(396, 195, 66, 24, '#4A5068', { sw: 3 }));
+  s.add(Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return ellipse(396 + Math.cos(a) * 75, 196 + Math.sin(a) * 28, 4, 2.6, C.gold, { sw: 1.5 }); }));
+  s.add(s.glow(396, 160, 60, C.gold, 0.9), T(s, M, 'chest_open', 396, 204, 1.35));
+  const spin = 'M322 168 Q334 96 390 92 Q436 92 448 132';
+  s.add(path(spin, 'none', { stroke: C.ink, sw: 15 }), path(spin, 'none', { stroke: C.lime, sw: 9 }), poly([[430, 132], [466, 124], [454, 158]], C.lime, { sw: 3 }));
+  s.add(T(s, M, 'rot_lever_on', 310, 258, 1.8), sua(s, 'attack_sword_side/01', 250, 262, 1.55), vignette(s));
+  return s;
+}
+function regionCastle() {
+  const s = new Scene(), M = 'tiles_sun_moon_castle';
+  s.add(rect(0, 0, W / 2, H, s.grad([[0, '#150F4A'], [1, '#5B46C8']])), rect(W / 2, 0, W / 2, H, s.grad([[0, '#F2A93C'], [1, '#FFF1C2']])), s.glow(240, 90, 130, C.white, 0.35, 150));
+  const r = rng(5);
+  for (let i = 0; i < 14; i++) s.add(circle(r() * 225, r() * 90, 1 + r() * 1.3, C.white, { op: 0.85 }));
+  const tower = (x, h, w, a, b) => [rect(x - w / 2, 178 - h, w, h, a, { sw: 3 }), poly([[x - w / 2 - 6, 178 - h], [x, 178 - h - w * 0.9], [x + w / 2 + 6, 178 - h]], b, { sw: 3 })];
+  s.add(tower(20, 70, 36, '#4A3AA0', '#2A1F70'), tower(206, 88, 36, '#4A3AA0', '#2A1F70'), tower(276, 88, 36, '#E8E4F2', '#D99A2E'), tower(462, 78, 36, '#E8E4F2', '#D99A2E'));
+  s.add(rect(-10, 176, W + 20, 110, s.grad([[0, '#D5D4EA'], [1, '#6E6AA0']]), { sw: 3 }), line(240, 178, 240, 280, C.ink, 2, { op: 0.35 }));
+  // Trái: chạm đĩa thành trăng, cửa trăng mở.
+  s.add(s.glow(170, 136, 90, '#B79BFF', 0.95), rect(138, 84, 64, 104, '#CDBBFF'), T(s, M, 'sun_gate_open', 170, 194, 1.85), rect(114, 68, 112, 18, '#F4F2FF', { sw: 3 }), circle(170, 74, 15, '#6B3BE8', { sw: 3 }), circle(176, 70, 11, '#1E1850'));
+  s.add(s.glow(102, 128, 56, '#9B7BFF', 1), poly([[90, 156], [114, 156], [118, 216], [86, 216]], '#F4F2FF', { sw: 3 }), circle(102, 134, 27, C.gold, { sw: 3 }), circle(102, 134, 21, '#6B3BE8', { sw: 3 }), circle(110, 127, 15, '#1E1850'));
+  s.add(kem(s, 'attack_wand_side/03', 42, 254, 1.5));
+  // Phải: thấu kính mặt trời → gương → ô nhận, lộ rương.
+  const beam = (pts) => [path(pts, 'none', { stroke: C.ink, sw: 13 }), path(pts, 'none', { stroke: C.gold, sw: 9 }), path(pts, 'none', { stroke: C.white, sw: 3.5 })];
+  s.add(s.glow(440, 212, 70, C.lime, 0.8), T(s, M, 'chest_open', 430, 256, 1.45));
+  s.add(s.glow(356, 24, 60, C.gold, 1), beam('M356 30 L356 138 L440 138'), circle(356, 24, 17, C.gold, { sw: 3 }), circle(356, 24, 9, C.white));
+  s.add(T(s, M, 'mirror', 356, 208, 2.3), T(s, M, 'receptor_on', 444, 182, 1.4));
+  s.add(hero(s, 'beastmaster_f', 'run_side/02', 284, 262, 1.4), vignette(s));
+  return s;
+}
+
+// ── Giữ Đèn: quảng trường đêm chàm, một đèn trụ lớn ở giữa, quái hai phía ──
+function plaza(s, seed) {
+  return [
+    rect(0, 0, W, H, s.grad([[0, '#0C0A2E'], [0.6, '#2A2A7A'], [1, '#4C50B0']])),
+    ridge(140, 56, 44, seed, '#1A1A52'),
+    rect(-10, 170, W + 20, 120, s.grad([[0, '#3E4684'], [1, '#12143A']]), { sw: 3 }),
+  ];
+}
+const sides = (s, dim) => [
+  poly([[-10, 206], [490, 206], [490, 252], [-10, 252]], s.grad([[0, '#8890C4'], [1, '#585E98']]), { sw: 3 }),
+  [[6, 1], [62, 1], [474, -1], [418, -1]].map(([x, d]) => poly([[0, -13], [13, -13], [29, 0], [13, 13], [0, 13], [15, 0]].map(([a, b]) => [x + a * d, 229 + b]), C.orange, { sw: 2, op: dim ? 0.55 : 0.95 })),
+];
+const ring = (s, rx = 128, y = 228) => [s.glow(240, y, rx * 1.4, C.lime, 0.7, 50), ellipse(240, y, rx, rx * 0.26, C.ink, { op: 0.9 }), ellipse(240, y, rx - 3, rx * 0.26 - 3, '#E6FFB0'), ellipse(240, y, rx - 12, rx * 0.26 - 7, '#5E7A6A', { sw: 2 })];
+function lampCard() {
+  const s = new Scene();
+  s.add(plaza(s, 191), rays(240, 70, 28, C.lime, 0.14, 3, 30), sides(s), ring(s, 120), pillar(s, 240, 226, 3.2, true));
+  s.add(foe(s, 'creep_nam_dam', 'move_side/02', 34, 246, 1.35), foe(s, 'creep_golem_dam', 'move_side/02', 446, 246, 1.35, true));
+  s.add(sua(s, 'block_side/02', 146, 258, 1.65, true), hero(s, 'alchemist_f', 'attack_gun_side/02', 336, 258, 1.65));
+  s.add(vignette(s));
+  return s;
+}
+function lampStep1() {
+  const s = new Scene();
+  s.add(plaza(s, 201), sides(s, true), ring(s, 168), pillar(s, 240, 222, 3, true));
+  s.add(sua(s, 'idle_down/00', 150, 254, 1.55), bo(s, 'run_side/02', 428, 258, 1.5, true), [392, 378, 364].map((x, i) => ellipse(x, 252, 5, 3, C.gold, { op: 0.9 - i * 0.2, sw: 1 })));
+  s.add(here(s, 330, 232, 1.1), vignette(s));
+  return s;
+}
+function lampStep2() {
+  const s = new Scene();
+  s.add(plaza(s, 211), sides(s), ring(s, 110), pillar(s, 240, 222, 2.8, true));
+  s.add(foe(s, 'creep_linh_cot', 'move_side/02', 24, 246, 1.35), foe(s, 'creep_nam_dam', 'hurt_side/01', 446, 250, 1.4, true));
+  s.add(bo(s, 'attack_bow_side/02', 172, 258, 1.6, true), sua(s, 'attack_hammer_side/04', 330, 260, 1.7));
+  s.add(line(70, 176, 130, 176, C.ink, 8), line(72, 176, 130, 176, C.white, 3.5), hit(s, 60, 176, 20), hit(s, 396, 236, 27), vignette(s));
+  return s;
+}
+function lampStep3() {
+  const s = new Scene();
+  s.add(plaza(s, 221), rays(240, 70, 30, '#FFF4C2', 0.3, 5, 40), s.glow(240, 90, 260, C.gold, 0.55, 150), ring(s, 200), pillar(s, 240, 226, 3.5, true));
+  s.add(hero(s, 'alchemist_m', 'levelup_down/05', 72, 254, 1.55), sua(s, 'levelup_down/05', 156, 264, 1.6), hero(s, 'beastmaster_m', 'levelup_down/05', 372, 260, 1.6));
+  s.add(sparks(16, 29, C.gold, [[10, 8, 140, 90], [330, 8, 140, 90]]), vignette(s));
+  return s;
+}
+
+const ALL = {
+  gate_card: gateCard, gate_step_1: gateStep1, gate_step_2: gateStep2, gate_step_3: gateStep3, region_forest: regionForest,
+  story_card: storyCard, story_step_1: storyStep1, story_step_2: storyStep2, story_step_3: storyStep3,
+  free_card: freeCard, free_step_1: freeStep1, free_step_2: freeStep2, free_step_3: freeStep3,
+  coop_card: coopCard, coop_step_1: coopStep1, coop_step_2: coopStep2, coop_step_3: coopStep3,
+  region_crystal_mine: regionMine, region_mist_swamp: regionSwamp, region_gear_citadel: regionGear, region_sun_moon_castle: regionCastle,
+  lamp_card: lampCard, lamp_step_1: lampStep1, lamp_step_2: lampStep2, lamp_step_3: lampStep3,
+};
+// Thêm tên hình sau lệnh để chỉ dựng những hình đó.
+const only = process.argv.slice(2);
+const todo = Object.entries(ALL).filter(([id]) => !only.length || only.includes(id));
+if (!only.length) cleanDir('scenes/mode_cards');
 const out = nodePath.join(ART_ROOT, '../public/ui/modes');
 fs.mkdirSync(out, { recursive: true });
-for (const [id, make] of Object.entries(ALL)) {
+for (const [id, make] of todo) {
   const svg = String(make());
   writeArt(`scenes/mode_cards/${id}.svg`, svg);
   const png = nodePath.join(out, `${id}.png`);
@@ -243,4 +607,4 @@ for (const [id, make] of Object.entries(ALL)) {
   execFileSync('cwebp', ['-quiet', '-q', '82', png, '-o', nodePath.join(out, `${id}.webp`)]);
   fs.unlinkSync(png);
 }
-console.log(`✓ mode_cards: ${Object.keys(ALL).length} tranh`);
+console.log(`✓ mode_cards: ${todo.length} tranh`);
