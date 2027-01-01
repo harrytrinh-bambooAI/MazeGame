@@ -9,8 +9,12 @@ const ID_RE = /^[A-Z]\d{4}$/;
 export const MAX_SAVE_BYTES = 512 * 1024;
 /** Trần thân SAU giải nén (PD-849). Thân nén và thân thường trên đường truyền vẫn theo MAX_SAVE_BYTES. */
 export const MAX_INFLATED_BYTES = 4 * 1024 * 1024;
-/** Trần gói ĐĂNG KÝ (chưa đăng nhập), tính sau giải nén (K-251231-972). Nhân vật mới ~1,5 KB, thêm 150 món ~58 KB; 2 000 tài khoản × 96 KB vẫn dưới trần kho 200 MB. */
-export const MAX_REGISTER_BYTES = 96 * 1024;
+/** Trần gói ĐĂNG KÝ (chưa đăng nhập), tính sau giải nén. 512 KB để máy 0.9.6 đã chơi lâu mà chưa có ID vẫn được cấp (K-251231-989). */
+export const MAX_REGISTER_BYTES = 512 * 1024;
+/** Phần thêm của bản ghi trong kho (id, tên, giờ, băm token) ngoài bản lưu. */
+const RECORD_OVERHEAD = 1024;
+/** Bản lưu thật lồng chưa tới 10 tầng; lồng quá sâu làm máy chủ chạy rất lâu. */
+const MAX_DEPTH = 64;
 /** Một phiên mỗi ID: đăng nhập (GET ?login=1) thay token cũ bằng token mới; token cũ bị đá (409 session_replaced). */
 const MAX_TOKENS = 1;
 /** Khoá IP trong kho là BĂM (sha256, cắt 24 hex) của ipKey, không bao giờ lưu IP thô; khoá có TTL nên tự hết. */
@@ -21,6 +25,16 @@ const sameHex = (a, b) => a.length === b.length && timingSafeEqual(Buffer.from(a
 
 /** Số định dạng của bản lưu (`saveVersion` do máy gửi); vắng hoặc lạ → 0, coi như cũ nhất. */
 const saveVersionOf = (s) => (Number.isSafeInteger(s?.saveVersion) && s.saveVersion > 0 ? s.saveVersion : 0);
+
+/** Đếm tầng ngoặc ngoài chuỗi, dừng ngay khi quá MAX_DEPTH: chặn trước khi JSON.parse dựng cả cây. */
+function tooDeep(text) {
+  for (let i = 0, depth = 0, str = false; i < text.length; i++) {
+    const c = text[i];
+    if (str) { if (c === '\\') i++; else if (c === '"') str = false; } else if (c === '"') str = true;
+    else if (c === '{' || c === '[') { if (++depth > MAX_DEPTH) return true; } else if (c === '}' || c === ']') depth--;
+  }
+  return false;
+}
 
 /** Khoá theo IP: IPv4 giữ nguyên; IPv6 gộp /64 (4 nhóm đầu); ::ffff:a.b.c.d coi như IPv4. */
 export function ipKey(ip) {
@@ -45,7 +59,7 @@ export function idLetter(name) {
 /**
  * @param {{store?:import('./accounts-store.mjs').AccountStore, dir?:string, now?:()=>number, maxBytes?:number, allowedOrigins?:string[], clientIp:(req:any)=>string, originAllowed:(o:any, req?:any)=>boolean,
  *   guessFails?:number, guessWindowMs?:number, guessLockMs?:number, registerPerMin?:number,
- *   globalFailsPerMin?:number, maxAccounts?:number, maxTotalBytes?:number, registerPerHour?:number, futureSlackMs?:number}} o
+ *   globalFailsPerMin?:number, maxAccounts?:number, maxTotalBytes?:number, registerPerHour?:number, futureSlackMs?:number, drainMs?:number}} o
  * `store` > `dir` (kho tệp) > bộ nhớ. Trả về { handle(req,res,path) → Promise<boolean> (true = đã xử lý) }.
  */
 export function createAccountApi(o) {
@@ -63,6 +77,7 @@ export function createAccountApi(o) {
   const maxTotalBytes = o.maxTotalBytes ?? 200 * 1024 * 1024;
   const regPerHour = o.registerPerHour ?? 200;
   const futureSlack = o.futureSlackMs ?? 5 * 60_000;
+  const drainMs = o.drainMs ?? 10_000;
 
   const send = (req, res, status, body) => {
     const origin = req.headers.origin;
@@ -88,7 +103,9 @@ export function createAccountApi(o) {
   /** `cap`: trần riêng của đường này, áp cho cả thân trên đường truyền lẫn thân sau giải nén. */
   const readBody = async (req, res, cap = MAX_INFLATED_BYTES) => {
     const raw = await readRaw(req, res, Math.min(maxBytes, cap));
-    return Buffer.isBuffer(raw) ? decode(raw, cap) : raw;
+    const text = Buffer.isBuffer(raw) ? decode(raw, cap) : raw;
+    if (tooDeep(text)) throw Object.assign(new Error('bad'), { code: 'bad' });
+    return text;
   };
 
   const readRaw = (req, res, limit) => {
@@ -102,22 +119,29 @@ export function createAccountApi(o) {
     return new Promise((ok, fail) => {
       const chunks = [];
       let n = 0;
-      let failed = false;
+      // Quá trần: đọc bỏ phần còn lại rồi mới trả 413. Trả và ngắt khi máy còn đang gửi thì máy thấy đứt kết nối, không thấy 413 (K-251231-989).
+      // Xả cũng có trần byte và trần giờ: quá thì trả 413 rồi ngắt.
+      let timer;
+      const cut = () => {
+        clearTimeout(timer);
+        res.once('finish', () => req.destroy?.());
+        fail(tooLarge());
+        n = Infinity;
+      };
       req.on('data', (c) => {
+        if (n === Infinity) return;
         n += c.length;
-        if (n > limit) {
-          if (failed) return;
-          failed = true;
-          // Trả 413 trước, rồi mới ngắt kết nối (destroy ngay sẽ làm client thấy ECONNRESET thay vì 413).
-          res.once('finish', () => req.destroy?.());
-          chunks.length = 0;
-          fail(tooLarge());
-          return;
-        }
-        if (!failed) chunks.push(c);
+        if (n <= limit) return void chunks.push(c);
+        chunks.length = 0;
+        timer ??= setTimeout(cut, drainMs);
+        if (n > limit + MAX_INFLATED_BYTES) cut();
       });
-      req.on('end', () => !failed && ok(Buffer.concat(chunks)));
-      req.on('error', fail);
+      req.on('end', () => {
+        clearTimeout(timer);
+        if (n <= limit) ok(Buffer.concat(chunks));
+        else fail(tooLarge());
+      });
+      req.on('error', (e) => (clearTimeout(timer), fail(e)));
     });
   };
 
@@ -194,7 +218,11 @@ export function createAccountApi(o) {
         const token = randomBytes(16).toString('hex');
         const tNow = now();
         const updatedAt = Math.min(body.updatedAt ?? (body.save ? tNow : 0), tNow + futureSlack);
-        const rec = await createWithNewId(name, (id) => ({ id, name, save: body.save ?? null, updatedAt, tokens: [sha(token)] }));
+        const make = (id) => ({ id, name, save: body.save ?? null, updatedAt, tokens: [sha(token)] });
+        // Trần tính theo cỡ bản ghi SAU khi ghi lại: số như 1e20 gửi 5 byte, ghi thành 22 byte (K-251231-989).
+        const size = bytesOf(make('A0000'));
+        if (size > MAX_REGISTER_BYTES + RECORD_OVERHEAD) return err(req, res, 413, 'too_large'), true;
+        const rec = await createWithNewId(name, make);
         if (!rec) return err(req, res, 409, 'letter_full'), true;
         await store.incr('rh', 3_600_000);
         send(req, res, 201, { id: rec.id, name, updatedAt, token, serverNow: tNow });
@@ -264,8 +292,12 @@ export function createAccountApi(o) {
         }
         const rec = { ...fresh, save: body.save, updatedAt: ts };
         const prev = bytesOf(fresh);
-        const delta = bytesOf(rec) - prev;
-        if (delta > 0 && (await store.stats()).bytes + delta > maxTotalBytes) return err(req, res, 503, 'full'), true;
+        const size = bytesOf(rec);
+        const delta = size - prev;
+        if (size > MAX_INFLATED_BYTES + RECORD_OVERHEAD) return err(req, res, 413, 'too_large'), true;
+        // Bản trên 512 KB chỉ được dùng nửa kho: đăng ký ẩn danh rồi gửi gói lớn không làm đầy được kho (K-251231-989).
+        const room = size > MAX_SAVE_BYTES ? maxTotalBytes / 2 : maxTotalBytes;
+        if (delta > 0 && (await store.stats()).bytes + delta > room) return err(req, res, 503, 'full'), true;
         if ((await store.putAccount(id, rec, prev, fresh)) !== false) {
           send(req, res, 200, { saved: true, updatedAt: ts, serverNow: tNow });
           return true;
