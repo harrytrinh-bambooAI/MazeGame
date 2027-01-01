@@ -20,6 +20,13 @@ const SHEET = {
 };
 const FILES = { 'assets/atlases/hero_pairs.json': 'aaaa1111', 'assets/atlases/mage_f_sua-0.webp': 'bbbb2222' };
 
+/** Một phần manifest.json: hình nghề thêm sau (K-260101-168) nằm ở sổ chính. */
+const MAIN = {
+  atlases: [...['alchemist_f', 'beastmaster_m', 'beasts', 'fx_beastmaster', 'mage_f', 'assassin_m'].map((g) => entry(`${g}-0`, g))],
+  clips: [],
+  bundles: {},
+};
+
 let asked: string[] = [];
 let fail: (url: string) => boolean = () => false;
 const fetchMock = vi.fn(async (url: string) => {
@@ -27,6 +34,7 @@ const fetchMock = vi.fn(async (url: string) => {
   if (fail(url)) return new Response('', { status: 404 });
   if (url.startsWith('assets/asset-manifest.json')) return Response.json({ files: FILES });
   if (url.startsWith('assets/atlases/hero_pairs.json')) return Response.json(SHEET);
+  if (url === 'assets/manifest.json') return Response.json(MAIN);
   return new Response('x');
 });
 const load = () => import('@/assets/pairs');
@@ -48,10 +56,43 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe('ensurePair', () => {
-  it('cặp gốc và nghề mới chưa chọn bé: không một yêu cầu mạng', async () => {
+describe('K-260101-168 · nghề thêm sau tải khi có bé cần', () => {
+  const pages = () => asked.filter((u) => u.includes('/atlases/')).map((u) => u.replace(/\?.*/, '')).sort();
+  const of = (...keys: string[]) => keys.flatMap((k) => [`assets/atlases/${k}@2x.json`, `assets/atlases/${k}@2x.webp`]).sort();
+
+  it('Dược Sĩ: đúng hình của mình; Gọi Thú: thêm hình thú và hiệu ứng', async () => {
     const p = await load();
-    const names = [inUse('guardian', 'f', {}), inUse('mage', 'm', { 'look:kem': true }), inUse('ranger', 'm', {}), inUse('alchemist', 'f', {})];
+    p.setPairScale(2);
+    expect(p.pairReady('alchemist_f')).toBe(false);
+    expect(await p.ensurePair('alchemist_f')).toBe(true);
+    expect(pages()).toEqual(of('alchemist_f-0'));
+    expect(p.pairReady('alchemist_f')).toBe(true);
+    asked = [];
+    expect(await p.ensurePair('beastmaster_m')).toBe(true);
+    expect(pages()).toEqual(of('beastmaster_m-0', 'beasts-0', 'fx_beastmaster-0'));
+  });
+
+  it('cặp của nghề thêm sau kéo theo hình nghề làm đường lùi', async () => {
+    const p = await load();
+    p.setPairScale(2);
+    await p.ensurePair('beastmaster_m_bo');
+    await vi.waitFor(() => expect(p.pairReady('beastmaster_m')).toBe(true));
+    expect(pages()).toEqual(expect.arrayContaining(of('beastmaster_m-0', 'beasts-0', 'fx_beastmaster-0')));
+  });
+
+  it('phần tải trước: không có bé nghề thêm sau thì bỏ hết; có thì chỉ thêm đúng nghề đó', async () => {
+    const p = await load();
+    const names = (kids: string[]) => p.preloadAtlases(MAIN.atlases, kids).map((a) => a.group);
+    expect(names(['mage_f', 'guardian_m_kem'])).toEqual(['mage_f']);
+    expect(names(['assassin_m', 'mage_f'])).toEqual(['mage_f', 'assassin_m']);
+    expect(names(['beastmaster_m_bo'])).toEqual(['beastmaster_m', 'beasts', 'fx_beastmaster', 'mage_f']);
+  });
+});
+
+describe('ensurePair', () => {
+  it('cặp gốc của ba nghề cũ: không một yêu cầu mạng', async () => {
+    const p = await load();
+    const names = [inUse('guardian', 'f', {}), inUse('mage', 'm', { 'look:kem': true }), inUse('ranger', 'm', {})];
     for (const name of names) expect(await p.ensurePair(name)).toBe(true);
     expect(asked).toEqual([]);
     expect(p.pairReady('mage_f')).toBe(true);

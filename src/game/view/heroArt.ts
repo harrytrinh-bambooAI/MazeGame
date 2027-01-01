@@ -32,7 +32,8 @@ export class HeroArt {
 
   /** Tên hình để vẽ ngay bây giờ cho bé muốn `want`; `mine` = hình của mình, lùi cuối. */
   pick(want: string, mine: string): string {
-    return [want, baseAtlas(want), mine].find((k) => this.has(k)) ?? baseAtlas(mine);
+    // K-260101-168: hình mình cũng chưa tải được (nghề thêm sau, mất mạng) → Hộ Vệ cùng giới.
+    return [want, baseAtlas(want), mine, baseAtlas(mine), `guardian_${baseAtlas(mine).slice(-1)}`].find((k) => this.has(k)) ?? baseAtlas(mine);
   }
 
   /** Gọi mỗi khung. `names` = hình mong muốn của các bé đang có mặt. */

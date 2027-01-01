@@ -1,5 +1,6 @@
 // Chơi offline (E17): đăng ký service worker (chỉ bản build), rồi nhờ SW tải sẵn mọi atlas đúng độ phân giải máy này.
 // Bản dev không đăng ký (tránh cache đè HMR/e2e). Tắt bằng ?nosw.
+import { preloadAtlases } from '@/assets/pairs';
 import type { AssetManifest } from '@/assets/types';
 import { RES } from '@/game/config';
 import { splashCastJson } from '@/ui/splashArt';
@@ -9,14 +10,14 @@ const READY_KEY = 'mca.offline.ready';
 const UPDATE_CHECK_MS = 15_000; // B-293: quay lại foreground là hỏi (chỉ chặn nhấp nháy ẩn/hiện liên tục)
 
 /** `onReady` chỉ gọi lần đầu một phiên bản tải xong toàn bộ (để báo "chơi được không cần mạng"). Bản mới → `swUpdate` (nút 🔄). */
-export function registerOffline(onReady?: () => void): void {
+export function registerOffline(onReady?: () => void, kids: () => readonly string[] = () => []): void {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator) || new URLSearchParams(location.search).has('nosw'))
     return;
-  if (document.readyState === 'complete') void start(onReady);
-  else window.addEventListener('load', () => void start(onReady));
+  if (document.readyState === 'complete') void start(onReady, kids);
+  else window.addEventListener('load', () => void start(onReady, kids));
 }
 
-async function start(onReady?: () => void) {
+async function start(onReady: (() => void) | undefined, kids: () => readonly string[]) {
   try {
     // Bản mới KHÔNG tự thay bản cũ (sw.js chờ lệnh SKIP_WAITING): có bản chờ → báo nút 🔄; bấm mới kích hoạt + tải lại.
     const reg = await navigator.serviceWorker.register('./sw.js');
@@ -65,7 +66,7 @@ async function start(onReady?: () => void) {
     const cast = await fetch(splash)
       .then((x) => x.json() as Promise<{ images: string[] }>)
       .catch(() => null); // không đọc được thì vẫn lưu atlas
-    const urls = [...(cast ? [splash, ...cast.images.map((n) => `assets/splash/${n}`)] : []), 'assets/manifest.json', ...m.atlases.flatMap((a) => [`assets/${a.png[r]}`, `assets/${a.json[r]}`])];
+    const urls = [...(cast ? [splash, ...cast.images.map((n) => `assets/splash/${n}`)] : []), 'assets/manifest.json', ...preloadAtlases(m.atlases, kids()).flatMap((a) => [`assets/${a.png[r]}`, `assets/${a.json[r]}`])];
     navigator.serviceWorker.addEventListener('message', (e: MessageEvent<{ type: string; failed: number }>) => {
       if (e.data?.type !== 'warmed' || e.data.failed > 0) return;
       const ver = `${RES}:${urls.length}:${document.querySelector('script[type=module]')?.getAttribute('src') ?? ''}`;

@@ -141,3 +141,70 @@ test('đã tải một lần: mất mạng, mở lại app vẫn đúng bé', as
   await page.screenshot({ path: `${SHOTS}/3-mat-mang-mo-lai.png` });
   expect(errs).toEqual([]);
 });
+
+// K-260101-168: hình ba nghề thêm sau không tải trước; có bé nghề đó thì tải và lưu để chơi không mạng.
+const LATE = /\/assets\/atlases\/((assassin|alchemist|beastmaster)_[mf]-|beasts-|fx_beastmaster-)/;
+/** Bé đầu tiên đổi sang `classId` nữ, chưa chọn bé (sửa thẳng bản lưu). */
+const becomeClass = (page: Page, classId: string) =>
+  page.evaluate(
+    (classId) =>
+      new Promise<void>((ok, no) => {
+        const open = indexedDB.open('me-cung-anh-sang');
+        open.onerror = () => no(open.error);
+        open.onsuccess = () => {
+          const tx = open.result.transaction('characters', 'readwrite');
+          const cur = tx.objectStore('characters').openCursor();
+          cur.onsuccess = () => {
+            const c = cur.result;
+            if (!c) return;
+            const flags = Object.fromEntries(Object.entries(c.value.flags as Record<string, true>).filter(([k]) => !k.startsWith('look:')));
+            c.update({ ...c.value, classId, gender: 'female', flags });
+            c.continue();
+          };
+          tx.oncomplete = () => (open.result.close(), ok());
+        };
+      }),
+    classId,
+  );
+/** Tên tệp hình nghề thêm sau đang nằm trong bộ lưu, bỏ đuôi. */
+const savedLate = async (page: Page) => {
+  const urls = await page.evaluate(async () => (await Promise.all((await caches.keys()).map(async (k) => (await (await caches.open(k)).keys()).map((r) => r.url)))).flat());
+  return [...new Set(urls.filter((u) => LATE.test(u)).map((u) => /\/atlases\/([a-z_]+)-/.exec(u)![1]!))].sort();
+};
+
+for (const [classId, want] of [
+  ['alchemist', ['alchemist_f']],
+  ['beastmaster', ['beastmaster_f', 'beasts', 'fx_beastmaster']],
+] as const) {
+  test(`${classId}: bé nghề cũ không tải; đổi nghề thì tải đúng phần của mình; mất mạng chơi được ván`, async ({ page, context }) => {
+    test.setTimeout(600_000);
+    const errs = errors(page);
+    await newGameByKeyboard(page, 'Bao', { query: '&dev&res=2&cls3&cls4' });
+    await page.evaluate(() => navigator.serviceWorker.ready.then(() => {}));
+    await page.reload();
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 60_000 });
+    await page.waitForTimeout(8000); // phần tải trước
+    expect(await savedLate(page)).toEqual([]);
+    await becomeClass(page, classId);
+    await page.reload();
+    await village(page);
+    await expect.poll(() => savedLate(page), { timeout: 120_000 }).toEqual([...want]);
+    await page.waitForTimeout(8000);
+    await context.setOffline(true);
+    await page.reload();
+    await village(page);
+    expect(await heroKey(page)).toBe(`${classId}_f-0`);
+    await page.evaluate(() => {
+      const app = window.__mca!.app;
+      void app.play(app.store.get().charId!, 'forest_01');
+    });
+    await page.waitForFunction(() => window.__mca!.maze()?.world.level.id === 'forest_01', null, { timeout: 120_000 });
+    expect(await heroKey(page)).toBe(`${classId}_f-0`);
+    const missing = await page.evaluate((keys) => keys.filter((k) => !(window.__mca!.maze() as unknown as { textures: { exists(k: string): boolean } }).textures.exists(k)), want.map((w) => `${w}-0`));
+    expect(missing).toEqual([]);
+    await page.keyboard.press('Space'); // đánh một đòn: đạn / hiệu ứng lấy từ bộ lưu
+    await page.waitForTimeout(3000);
+    await page.screenshot({ path: `${SHOTS}/4-mat-mang-${classId}.png` });
+    expect(errs).toEqual([]);
+  });
+}

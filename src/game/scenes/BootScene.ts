@@ -45,7 +45,8 @@ export class BootScene extends Phaser.Scene {
       const art = c ? charAtlas(c) : '';
       const prev = lastArt.get(data.charId);
       lastArt.set(data.charId, art);
-      const needs = isPair(art) ? [art, PAIR_PORTRAITS] : [art];
+      // Chỉ cặp mới chờ ở đây; hình nghề (cả nghề thêm sau) cảnh tự nạp.
+      const needs = isPair(art) ? [art, PAIR_PORTRAITS] : [];
       if (app.party || needs.every(pairReady)) return open();
       void Promise.all(needs.map((n) => waitPair(n, prev && prev !== art ? 3000 : 1500))).then(() => current() && open());
     };

@@ -87,10 +87,26 @@ async function main() {
   await app.boot();
   // HP-2: tải sẵn ở nền hình cặp bé + nghề ĐANG DÙNG của từng nhân vật (bé gốc không tải gì).
   setPairScale(RES);
-  for (const c of app.store.get().characters) void ensurePair(charAtlas(c));
+  // K-260101-168: gồm cả nghề thêm sau; tạo bé / đổi nghề (danh sách bé đổi) hoặc có mạng lại thì tải tiếp.
+  let seen: unknown;
+  const dressKids = () => {
+    const kids = app.store.get().characters;
+    if (kids === seen) return;
+    seen = kids;
+    for (const c of kids) void ensurePair(charAtlas(c));
+  };
+  dressKids();
+  app.store.subscribe(dressKids);
+  window.addEventListener('online', () => {
+    seen = undefined;
+    dressKids();
+  });
   startVoiceAuto(); // VOICE-OFF-01: tự tải bộ giọng ở nền khi có mạng
   mountVoiceOffChip();
-  registerOffline(() => app.toast('Đã tải xong — từ giờ chơi được cả khi không có mạng.', 'info'));
+  registerOffline(
+    () => app.toast('Đã tải xong — từ giờ chơi được cả khi không có mạng.', 'info'),
+    () => app.store.get().characters.map(charAtlas),
+  );
   if (overrides.error) {
     console.warn(overrides.error); // chữ zod / tiếng Anh chỉ ở console (chi tiết còn trong bảng Cấu hình dữ liệu)
     app.toast('Ghi đè dữ liệu lỗi — đang dùng dữ liệu mặc định (xem Cài đặt › Cấu hình dữ liệu).', 'warn');
