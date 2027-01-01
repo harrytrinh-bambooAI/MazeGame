@@ -12,6 +12,9 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Chơi chung: bỏ phần dữ liệu thừa chủ phòng gửi cho quái đã hạ (người chơi không thấy khác, bạn cùng phòng nhận ít dữ liệu hơn).
 - Chơi chung: chủ phòng mới là máy bản cũ thì thanh máu quái không còn hiện như đã mất máu (K-260101-01).
 - Đổi nghề (chưa mở cho bé): đòn tung bằng nghề cũ không thành ⭐ của nghề mới; khoá cả khi sảnh đang đếm hoặc đang đổi đồ; vào ván chung lúc đang đổi thì không bị đá về Làng; phòng hiện đúng tên bé đang chơi (K-260101-01).
+- Nội bộ (chuẩn bị bản 1.0.0): chân dung của 30 cặp và 36 ảnh đứng yên đã có; chân dung cũ không đổi điểm ảnh nào, tờ chân dung bé nào cũng tải nặng thêm khoảng 0,26 MB ở bản nét (K-260101-69).
+- Nội bộ (chuẩn bị bản 1.0.0): tờ hình cặp "bé + nghề khác" đã lưu cho nghề Hộ vệ, Xạ thủ, Pháp sư, Sát Thủ, Dược Sĩ, Người Gọi Thú; chỉ tải khi bé đổi nghề (K-260101-69).
+- Nội bộ (chuẩn bị bản 1.0.0): khai đủ 30 cặp "bé + nghề khác" và 36 ảnh đứng yên cho dây chuyền hình, Sữa nữ nhìn từ lưng có đuôi tóc; thêm Sát Thủ vào bảng chân dung bạn. Chưa kèm tờ hình, bé đang chơi chưa thấy gì khác (K-260101-69).
 
 ## [0.9.9] · 2027-01-01
 
