@@ -1,5 +1,5 @@
 # SPRINT-098 · Phạm vi 0.9.8 (bản đồ phóng to, màn chào, bật T4 / Giáp, lỗi còn lại) và 0.9.9 (Người Gọi Thú)
-Phiên bản: v1.12 · 2027-01-01 · Mia (PO-1) · thẻ K-251231-896 (trước đó v1.11, K-251231-885; v1.10, K-251231-873; v1.09, K-251231-853; v1.08, K-251231-835; v1.07, K-251231-830; v1.06, K-251231-826; v1.05, K-251231-820; v1.04, K-251231-816; v1.03, K-251231-806; v1.02, K-251231-803; v1.01, K-251231-785 / 798)
+Phiên bản: v1.13 · 2027-01-01 · Mia (PO-1) · thẻ K-251231-912 (trước đó v1.12, K-251231-896; v1.11, K-251231-885; v1.10, K-251231-873; v1.09, K-251231-853; v1.08, K-251231-835; v1.07, K-251231-830; v1.06, K-251231-826; v1.05, K-251231-820; v1.04, K-251231-816; v1.03, K-251231-806; v1.02, K-251231-803; v1.01, K-251231-785 / 798)
 Nguồn (đọc 31/12, `origin/docs/us-093` @705ba0c8): `SPRINT-097.md` v1.05 (mẫu); `PO-DECISIONS.md` v1.88; `US-098-BAN-DO-LON.md` v1.00; `MAP-GUIDE-TEXT.md`; `Docs/design/MAP-FULL-098.md` v1.01, `SPLASH-098.md` v1.00, `T4-LAYOUT-098.md`; `GAMEPLAY-NEXT-PLAN.md` §3, §5, §7; `GAMEPLAY-NEXT-TECH.md`; `NGUONG-DO-NGHE-AN.md`; `.claude/queue.md` thẻ REL-0.9.8 và `.claude/DECISIONS.md` (tới 31/12 22:21).
 Tất cả là chốt TẠM. Không thêm tính năng: chỉ xếp việc Harry đã giao, việc trong PLAN và lỗi đã ghi thẻ. Cỡ và agent-ngày chỉ lấy từ Ben (`Docs/tech/EST-098-103.md` v1.00), chưa có thì ghi "chờ Ben". Lộ trình đủ sáu bản: mục 6.
 
@@ -157,6 +157,22 @@ AC-SB-1, 2 (sửa chữ hướng dẫn, S98-29) bỏ theo PD-790.
 | AC-TT-1 | `talents.json` của bản phát hành | Quét mọi `icon` và dòng mô tả | Không còn ❤ ❤️ 💖; 7 nút và các dòng chữ đổi đúng bảng ở PD-818; số và luật kỹ năng không đổi | vitest quét + test hiện có |
 | AC-TT-2 | Bảng kỹ năng của cả 5 nghề, 667×375 | Mở | Nút đã đổi hiện đủ hình, không ô trống, không cuộn dọc | e2e + ảnh |
 
+### AC của S99-16 (PD-819)
+- AC-TT-3: trong `src` (trừ test) có 0 ký tự trái tim (❤ ♥ 💖 💚 và các màu khác) và 0 chỗ dùng `frame="heart"`. Chỉ số HP ở chân Balo, bảng nhân vật, thẻ thông tin, dòng thưởng bộ, so sánh đồ đều hiện bình `potion_hp`.
+- AC-TT-4: chơi chung, bé bấm biểu cảm số 2 (chỉ số 2, đếm từ 0) thì cả hai máy bản mới hiện 💪, nhãn «Cố lên»; tin gửi vẫn là `{k:'emote', e:2}`; `PROTOCOL_VERSION` không đổi.
+- AC-TT-5: `git diff v0.9.6 -- src/sim/golden` vẫn chỉ 1 dòng `scenarios.ts`; golden và bitparity xanh.
+
+### AC của S99-17 (PD-820)
+- AC-BD-1: Balo, chọn món thuộc bộ 12 món, ở 667×375, 932×430 và iPad 1180×820: đáy của mốc cuối đang hiện nằm trong vùng nhìn thấy của khung, khung không cần cuộn. Thử mọi bộ 12 món, kể cả bộ có mốc ✨.
+- AC-BD-2: đủ 6 mốc 2..12; riêng màn thấp ≤ 500 px nếu dùng đường lùi của PD-820 thì có mốc đang bật + mốc kế + 6 chấm mốc.
+- AC-BD-3: chữ ≥ 12 px; 4 nút dưới khung giữ nguyên vị trí và ≥ 44 px (AC-KM-1, 2 vẫn xanh).
+
+### AC của K-910 (PD-821; bản 1.0.1)
+- AC-RT-1: tổ đủ 3 chỗ, 1 bé rời: nút ➕ hiện lại, mời được bé mới, bé mới lái đúng anh hùng, pet, cỗ máy của mình.
+- AC-RT-2: còn máy bản cũ (không có cờ mới) trong phòng thì không mời thay chỗ; không ai bị lái nhầm.
+- AC-RT-3: tiến trình của bé đã rời không đổi, không mất đồ / vàng / cấp.
+- AC-RT-4: golden n = 1 không đổi; tổng cờ mạng ≤ 8 (cổng G11).
+
 ## 3. Thẻ 0.9.9: Người Gọi Thú
 Phạm vi theo PLAN §3, §7: nghề Gọi Thú pha 1 (thú chớp), hệ Sinh Vật, 3 vũ khí, 10 chiêu, bộ đồ Bạn Thú Giáp, cây Trấn Phái; ẩn sau cờ riêng **`?cls4`** (PD-729); không có T4, Lối là thẻ sau (như PD-658). Pha 2 (thú đi theo, có máu) ở 1.1, sau 1.03 (PD-754). Ước của Ben (`EST-098-103.md`): 0.9.9 cả bản = Dev 25 (Gọi Thú 16,5 + vũ khí 2 + lõi đổi nghề và Tủ đồ 6,5) · Designer 9 · QC 11,5.
 
@@ -176,6 +192,8 @@ Phạm vi theo PLAN §3, §7: nghề Gọi Thú pha 1 (thú chớp), hệ Sinh V
 | S99-12 | Bảng hệ cho 22 quái (PD-759), chỉ tài liệu | BA · Kane → Mia chốt, Ben soát | — | không | 22/22 quái có dòng hệ hoặc ghi "không hệ" kèm lý do; PD ghi bảng |
 | S99-13 | Sửa `US-099-GOI-THU.md`: thêm chiêu Gọi Sói · Nhập môn cấp 3 (PD-777, AC theo AC-NM-1..6); ghi 1 dòng trỏ PD-777 vào US-096, US-097 | BA · Celine | PD-777 | không | US lên phiên bản; AC-099-5-15 không còn chỉ tính mốc 10..50; thêm 4 AC theo PD-783 (K-822); Mia duyệt **trước khi** S99-08 code |
 | S99-15 | Khôi phục lúc mở app theo từng nhân vật, không thay cả kho (PD-806, K-251231-861). Dev 0,5 | Dev BE · Justin; soát Ben | — | không | test đỏ trước: Kem hỏng, Bơ lành → Bơ giữ đủ phần chơi ngoài mạng, Kem lấy bản sao; ca đóng app lúc đang khôi phục vẫn xanh |
+| S99-16 | Bỏ trái tim ngoài cây kỹ năng, chỉ đổi hình (PD-819, K-903). Dev ≈ 0,25 (PO ước) · QC ≈ 0,25 | Dev FE; soát Ben | — | không | AC-TT-3..5 xanh |
+| S99-17 | Khung chi tiết món: 6 mốc thưởng bộ 12 món hiện đủ (PD-820, K-907). Dev ≈ 0,25 (PO ước) · QC ≈ 0,25 | Dev FE; Designer · Dom xem ảnh | — | không | AC-BD-1..3 xanh |
 
 ## 4. Mốc deploy mới và cổng kiểm thêm (PD-732)
 Harry 31/12: **chỉ deploy sau khi xong 1.0.3.** Live đứng ở 0.9.6. Thứ tự: 0.9.7 → 0.9.8 → 0.9.9 → 1.0.0 → 1.0.1 → 1.0.2 → 1.0.3 → deploy. Mỗi bản vẫn có tag, push và cổng riêng. Vì bé sẽ nhảy thẳng 0.9.6 → 1.0.3, trước lần deploy phải qua thêm (thẻ G, làm trên bản ứng viên 1.0.3):
@@ -212,7 +230,7 @@ Harry 31/12: **chỉ deploy sau khi xong 1.0.3.** Live đứng ở 0.9.6. Thứ 
 | 0.9.8 | bản đồ to [#33] + cẩm nang [#32], màn chào [#34], T4 / Giáp [#35], bốn phần giao diện từ hai nhánh cũ [KT-2], danh sách cờ mạng thứ hai [KT-1], bảo vệ bản lưu [BL] |
 | 0.9.9 | Người Gọi Thú [#18] + 3 vũ khí [#38]; làm sớm phần lõi đổi nghề và Tủ đồ, khoá sau cờ (bé chưa thấy) |
 | 1.0.0 | đổi nghề [#11], Tủ đồ nghề [#12], Phòng Thử Chiêu [#13]; mở Sát Thủ [#14], Dược Sĩ [#16] (Gọi Thú mở cùng); bật hệ [#15]; «Hai Đèn» [#7]; bật cờ [#24]; cân bằng 6 nghề, đội 1–3 [#22] |
-| 1.0.1 | Chọn chế độ [#55a], Phòng Đố Vui [#66]; Xe Mỏ [#8], Huy hiệu vai [#9], Thử Đội co-op + DR-17 [#10]; Phản Ứng Hệ [#17]; học chéo [#37]; nền ván đội 4–6 [#20], tổ 6 ở làng [#6] |
+| 1.0.1 | Chọn chế độ [#55a], Phòng Đố Vui [#66]; Xe Mỏ [#8], Huy hiệu vai [#9], Thử Đội co-op + DR-17 [#10]; Phản Ứng Hệ [#17]; học chéo [#37]; nền ván đội 4–6 [#20], tổ 6 ở làng [#6]; mời thay chỗ bé đã rời [K-910] |
 | 1.0.2 | Giữ Cổng [#55b], Giữ Đèn [#21]; nhiệm vụ đội Đầm / Thành Cổ / Lâu Đài [#23]; vai đội ở sảnh [#30]; nhiệm vụ 4–6 vai + cân bằng 4–6 [#67] |
 | 1.0.3 | Pet đi nhặt [#55c], Truyện tranh [#55d]; DR-06 [#57], 07 [#58], 09 [#59], 10 [#60], 11 [#61], 12 [#62], 13 [#63] · sau bản này mới deploy |
 | 1.1 (sau 1.03) | thú pha 2 [#19], Môn Phái [#26], Thẻ Map [#29], Lối 3 nghề mới [#36], DR-14 [#64], 15 [#65], Bản Đồ Kho Báu, Đom Đóm Vàng |
@@ -223,6 +241,7 @@ Harry 31/12: **chỉ deploy sau khi xong 1.0.3.** Live đứng ở 0.9.6. Thứ 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.13 | 2027-01-01 | +S99-16, S99-17, AC-TT-3..5, BD-1..3, RT-1..4; 1.0.1 nhận K-910 (PD-819..821). 0.9.9 thêm Dev ≈ +0,5 · QC ≈ +0,5; 0.9.8 không đổi | Mia (PO-1), K-251231-912 |
 | v1.12 | 2027-01-01 | +S98-37..40, AC-ID-1..3, LB-1, 2, TT-1, 2; S98-20 chốt giữ (PD-812..818). Ước thêm của PO: Dev ≈ +0,5 · QC ≈ +0,5 | Mia (PO-1), K-251231-896 |
 | v1.11 | 2027-01-01 | AC-CB-1 Phi Tiêu 0.42; +AC-CB-5, VL-1, KM-1, 2; S98-09 thử 1 và 2 nút (PD-807..811) | Mia (PO-1), K-251231-885 |
 | v1.10 | 2027-01-01 | +S98-36, S99-15, AC-CB-1..4 (PD-802..806) | Mia (PO-1), K-251231-873 |
