@@ -39,6 +39,8 @@ export const INFO_CARD_MAX_EQ = 10;
 export const PROTOCOL_FEATURES = 4;
 /** Số bé tối đa trong MỘT VÁN chiến đấu và trong phòng thường (không đổi ở 0.9.2b: partyScale khoá "1".."3"). Phòng 6 bé: `ROOM_MAX_P6`. */
 export const MAX_MEMBERS = 3;
+/** Cờ `hello.x` (1.0.1): máy này chạy được VÁN trên 3 bé. Bản 0.9.x mở `?party6` cũng là v7 nhưng không có cờ này. Chỉ gửi khi trần trên 3. */
+export const G6_FLAG = 'g6';
 /** Độ dài mã phòng theo đường nối: LAN 4 số, Internet 6 số (bàn phím lấy theo `kind`, không đoán theo mã). */
 export const CODE_LEN = 4;
 export const CODE_LEN_INTERNET = 6;
@@ -203,7 +205,7 @@ export const AppMsg = z.discriminatedUnion('k', [
     f: z.number().int().min(0).max(63),
   }),
   /** Client → host: nút Giúp. `t` = chỗ trong ván của bạn được chọn (vắng = bạn thiếu máu nhất trong tầm). Host kiểm rồi trả lời bằng sự kiện helpOk/helpNo trong `snap`. */
-  z.object({ k: z.literal('helpUse'), t: z.number().int().min(0).max(MAX_MEMBERS - 1).optional() }),
+  z.object({ k: z.literal('helpUse'), t: z.number().int().min(0).max(ROOM_MAX_P6 - 1).optional() }),
   /** Client → host: đã uống bình máu của mình (máy gửi đã trừ bình) → host hồi `potionPct` máu tối đa cho chỗ gửi (sim không có túi đồ). */
   /** `m: 1` = bình năng lượng (hồi mana thay vì máu); máy host cũ bỏ qua `m`. `m: 2` (K-746) = Giày Gió: tăng tốc; `m: 3` (K-753) = Khiên bong bóng; host cũ bỏ cả tin. */
   z.object({ k: z.literal('potion'), m: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional() }),
@@ -284,7 +286,7 @@ export const ClientMsg = z.discriminatedUnion('t', [
   z.object({ t: z.literal('list'), v: z.number().int().optional() }),
   /** ROOM-LOCK-01 (không đổi `v`): `pin` = mật khẩu 4 số của phòng Khoá (vắng = phòng Mở). Relay cũ bỏ qua trường lạ. */
   /** `max` (0.9.2b, chỉ máy v7): chủ phòng xin phòng 6 bé; vắng = 3. Relay cũ bỏ qua trường lạ. */
-  z.object({ t: z.literal('create'), v: z.number().int().optional(), pin: z.string().regex(/^[0-9]{4}$/).optional(), max: z.literal(ROOM_MAX_P6).optional() }),
+  z.object({ t: z.literal('create'), v: z.number().int().optional(), pin: z.string().regex(/^[0-9]{4}$/).optional(), max: z.literal(ROOM_MAX_P6).optional(), /** TECH-101: trần 3..6 cho mọi vùng, thay `max` khi trần trên 3. */ cap: z.number().int().min(MAX_MEMBERS).max(ROOM_MAX_P6).optional() }),
   /** `pin`: máy mới luôn gửi (rỗng = chưa có); vắng = máy cũ (vào phòng Khoá bị `bad`). */
   z.object({ t: z.literal('join'), code: Code, v: z.number().int().optional(), pin: z.string().max(4).optional() }),
   z.object({ t: z.literal('rejoin'), code: Code, seat: Seat, token: z.string().min(1).max(64), v: z.number().int().optional() }),
@@ -324,7 +326,7 @@ export const RoomCard = z.object({
 export type RoomCard = z.infer<typeof RoomCard>;
 export const ServerMsg = z.discriminatedUnion('t', [
   z.object({ t: z.literal('rooms'), rooms: z.array(RoomCard).max(200) }),
-  z.object({ t: z.literal('created'), v: z.number(), code: Code, seat: Seat, token: z.string(), max: z.number() }),
+  z.object({ t: z.literal('created'), v: z.number(), code: Code, seat: Seat, token: z.string(), max: z.number(), /** Phòng tạo bằng `create.cap`; vắng = phòng kiểu cũ / relay cũ. */ cap: z.number().int().optional() }),
   z.object({
     t: z.literal('joined'),
     v: z.number(),
@@ -337,9 +339,10 @@ export const ServerMsg = z.discriminatedUnion('t', [
     /** v4: khi phòng đang chơi, các chỗ trong ván; chỗ không có ở đây = đang chờ ván kế. Vắng = máy chủ cũ (mọi chỗ trong ván). */
     party: z.array(Seat).max(ROOM_MAX_P6).optional(),
     max: z.number(),
+    cap: z.number().int().optional(),
   }),
-  z.object({ t: z.literal('join'), seat: Seat }),
-  z.object({ t: z.literal('leave'), seat: Seat }),
+  z.object({ t: z.literal('join'), seat: Seat, /** Phòng `cap`: trần hiện tại (máy cũ vào / rời làm đổi). */ max: z.number().int().optional() }),
+  z.object({ t: z.literal('leave'), seat: Seat, /** Phòng `cap`: trần hiện tại (máy cũ vào / rời làm đổi). */ max: z.number().int().optional() }),
   z.object({ t: z.literal('away'), seat: Seat, on: z.boolean() }),
   z.object({ t: z.literal('hostLeft') }),
   /** Chủ phòng rớt giữa ván quá ân hạn: chỗ `seat` (bạn còn nối, chỗ nhỏ nhất) làm chủ phòng mới. */

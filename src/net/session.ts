@@ -1,8 +1,8 @@
 // Phiên LAN: ghép LanConnection + máy trạng thái phòng + phát hello/ready tự động. UI chỉ gọi hàm ở đây.
 import { LanConnection, type ConnState, type WebSocketCtor } from './connection';
 import { z } from 'zod';
-import { Code, CLS2_FLAG, CLS3_FLAG, CLS4_FLAG, COOP_FLAG, ENG_FLAG, LAN_PATH, MAX_MEMBERS, P6_FLAG, PROTOCOL_VERSION_P6, ROOM_MAX_P6, SOC_FLAG, parseAppMsg, Seat, type AppMsg, type ClientMsg, type SeatBase, type SeatSummary, type StartInfo } from './protocol';
-import { canStart, hostGroup, initialRoom, partyCap, planCount, reduceRoom, regionOf, type RoomEvent, type RoomView, vacate } from './room';
+import { Code, CLS2_FLAG, CLS3_FLAG, CLS4_FLAG, COOP_FLAG, ENG_FLAG, G6_FLAG, LAN_PATH, MAX_MEMBERS, P6_FLAG, PROTOCOL_VERSION_P6, ROOM_MAX_P6, SOC_FLAG, parseAppMsg, Seat, type AppMsg, type ClientMsg, type SeatBase, type SeatSummary, type StartInfo } from './protocol';
+import { canStart, hostGroup, initialRoom, partyCap, planCount, reduceRoom, regionOf, type RoomEvent, type RoomView, vacate, wideRoom } from './room';
 import type { HeroProfile } from './protocol';
 
 /** Nơi nhớ chỗ ngồi để "↩ Về đội" (localStorage; rỗng/lỗi thì bỏ qua). */
@@ -57,6 +57,8 @@ export interface SessionOptions {
   graceMs?: number;
   /** Cờ `party6` (0.9.2b, mặc định TẮT): bật thì gửi giao thức v7, báo cờ `p6` trong `hello.f` và `create` xin phòng 6 bé. Tắt = y như 0.9.1 (v6, phòng 3). */
   party6?: boolean;
+  /** TECH-101: trần phòng 3..6 (`App.partyCap`). Trên 3: gửi giao thức v7, cờ `p6` + `g6`, `create.cap`. Vắng / 3 = mọi tin như cũ. */
+  cap?: number;
   /** Cờ `coop` (0.9.3, E2-9, mặc định TẮT): bật thì báo cờ `coop` trong `hello.f`. Tắt = y như 0.9.2 (không có cờ). */
   coop?: boolean;
   /** Cờ `cls2` (0.9.6, S96-07, mặc định TẮT): bật thì báo cờ `cls2` trong `hello.f`. Tắt = y như 0.9.5. */
@@ -162,6 +164,8 @@ export class LanSession {
   readonly kind: RelayKind;
   /** Cờ `party6` của phiên này (cố định lúc tạo). */
   readonly party6: boolean;
+  /** Trần phòng máy này xin khi tạo phòng. */
+  readonly cap: number;
   /** Cờ `coop` của phiên này (cố định lúc tạo). */
   readonly coop: boolean;
   readonly cls2: boolean;
@@ -220,7 +224,8 @@ export class LanSession {
 
   constructor(opts: SessionOptions) {
     this.kind = opts.kind ?? 'lan';
-    this.party6 = opts.party6 === true;
+    this.cap = Math.min(ROOM_MAX_P6, Math.max(MAX_MEMBERS, opts.cap ?? MAX_MEMBERS));
+    this.party6 = opts.party6 === true || this.cap > MAX_MEMBERS;
     this.coop = opts.coop === true;
     this.cls2 = opts.cls2 === true;
     this.cls4 = opts.cls4 === true;
@@ -542,7 +547,7 @@ export class LanSession {
   }
 
   private helloMsg(): AppMsg {
-    return { k: 'hello', hero: this.hero, ...(this.summary ? { sum: this.summary } : {}), f: ['mid', 'vlg', SOC_FLAG, ...(this.coop ? [COOP_FLAG] : []), ...(this.cls2 ? [CLS2_FLAG] : []), ...(this.cls3 ? [CLS3_FLAG] : []), ...(this.summary?.eng !== undefined ? [ENG_FLAG] : []), ...(this.party6 ? [P6_FLAG] : [])], ...(this.cls4 ? { x: [CLS4_FLAG] } : {}) };
+    return { k: 'hello', hero: this.hero, ...(this.summary ? { sum: this.summary } : {}), f: ['mid', 'vlg', SOC_FLAG, ...(this.coop ? [COOP_FLAG] : []), ...(this.cls2 ? [CLS2_FLAG] : []), ...(this.cls3 ? [CLS3_FLAG] : []), ...(this.summary?.eng !== undefined ? [ENG_FLAG] : []), ...(this.party6 ? [P6_FLAG] : [])], ...(this.cls4 || this.cap > MAX_MEMBERS ? { x: [...(this.cls4 ? [CLS4_FLAG] : []), ...(this.cap > MAX_MEMBERS ? [G6_FLAG] : [])] } : {}) };
   }
 
   /** Gửi một tin ván (`to` vắng = mọi bạn). Trả false nếu đang không nối được. */
@@ -576,7 +581,7 @@ export class LanSession {
   }
   /** `pin` (4 số) = phòng Khoá; vắng = phòng Mở (ROOM-LOCK-01). Cờ `party6` bật → xin phòng 6 bé (relay chỉ cho khi mọi máy v7). */
   create(pin?: string) {
-    this.enter({ t: 'create', ...(pin ? { pin } : {}), ...(this.party6 ? { max: ROOM_MAX_P6 } : {}) });
+    this.enter({ t: 'create', ...(pin ? { pin } : {}), ...(this.cap > MAX_MEMBERS ? { cap: this.cap } : this.party6 ? { max: ROOM_MAX_P6 } : {}) });
   }
   /** `pin`: mật khẩu phòng Khoá (rỗng = chưa có; máy mới luôn gửi trường này để relay phân biệt với máy cũ). */
   join(code: string, pin = '') {
@@ -648,7 +653,7 @@ export class LanSession {
    */
   addToParty(ls: number, base: SeatBase): boolean {
     const r = this.room;
-    if (r.me !== r.host || r.phase !== 'started' || !r.startInfo || (r.party.includes(ls) && !this.left.has(ls)) || r.party.length >= partyCap(r.playRegion, r.max) || !r.members.some((m) => m.seat === ls)) return false;
+    if (r.me !== r.host || r.phase !== 'started' || !r.startInfo || (r.party.includes(ls) && !this.left.has(ls)) || r.party.length >= partyCap(r.playRegion, r.max, wideRoom(r)) || !r.members.some((m) => m.seat === ls)) return false;
     const party = [...vacate(r.party, (s) => this.left.has(s), r.members, r.max), ls];
     const seat: AppMsg = { k: 'seat', i: party.length - 1, ls, base };
     // K-879: relay chỉ gom ghế đang có bé; `seat` / `start` giữ đủ độ dài (chỗ trong sim không xê dịch), ghế đã rời là số trống (`vacate`).

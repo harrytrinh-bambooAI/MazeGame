@@ -35,6 +35,7 @@ import type { Gender } from '@/domain/records';
 import { HERO_GATE, type ChangeHeroResult } from '@/domain/commands/heroCommands';
 import { heldItemIds } from '@/domain/trade/trade';
 import { buildSummary } from '@/party/summary';
+import { PARTY_CAP, partyCapFromQuery } from '@/party/cap';
 import { changeLock, type ChangeLock } from './changeLock';
 import { loadSettings, saveSettings, type Settings } from './settings';
 import { createStore, type Store } from './store';
@@ -266,7 +267,9 @@ export class App {
   /** Ván chung vừa xong, phòng còn: phiên giữ lại cho sảnh (bé về sảnh cùng bản đồ, vào ván kế). Hết `LOBBY_KEEP_MS` không ai nhận thì rời phòng. */
   private lobbySess: LanSession | null = null;
   /** Cờ `party6` (0.9.2b, PD-538/540): tổ 6 bé ở làng / sảnh (ván vẫn ≤ 3). Mặc định TẮT = y như 0.9.1; bật thử bằng `?party6`. */
-  readonly party6 = typeof location !== 'undefined' && new URLSearchParams(location.search).has('party6');
+  /** TECH-101: trần phòng (`PARTY_CAP`, thử bằng `?party=5`). `?party6` giữ luật cũ (chỉ làng tới 6) tới khi sim nhận ghế 4–6 trong mê cung (T4). */
+  readonly partyCap = typeof location !== 'undefined' ? partyCapFromQuery(location.search) : PARTY_CAP;
+  readonly party6 = this.partyCap > 3 || (typeof location !== 'undefined' && new URLSearchParams(location.search).has('party6'));
   /** Cờ `coop` (0.9.3, E2-9/E2-10): nhiệm vụ đội — máy báo cờ `coop` cho phòng + chủ phòng thấy thẻ «Hai Đèn». Mặc định TẮT; bật thử bằng `?coop`. */
   /** Cờ `cls2` (0.9.6, S96-07): nghề Sát Thủ (thẻ chọn nghề + cờ `hello.f`). Mặc định TẮT = y như 0.9.5; bật thử bằng `?cls2`. */
   readonly cls2 = typeof location !== 'undefined' && new URLSearchParams(location.search).has('cls2');

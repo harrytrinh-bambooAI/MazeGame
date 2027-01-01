@@ -182,6 +182,10 @@ export function createRelayCore(options = {}) {
   const broadcast = (room, msg, exceptSeat = -1) => {
     for (const m of room.members.values()) if (m.seat !== exceptSeat) send(m.ws, msg);
   };
+  /** `join` / `leave`: phòng `cap` báo thêm trần hiện tại cho máy v7 (máy cũ vào / rời làm đổi); còn lại đúng từng byte như cũ. */
+  const memberNews = (room, t, seat, exceptSeat = -1) => {
+    for (const m of room.members.values()) if (m.seat !== exceptSeat) send(m.ws, { t, seat, ...(room.byCap && m.v >= PROTOCOL_P6 ? { max: capOf(room) } : {}) });
+  };
   const joinedMsg = (room, seat, token, ver) => ({
     t: 'joined',
     v: ver,
@@ -242,7 +246,7 @@ export function createRelayCore(options = {}) {
     if (seat === room.hostSeat) {
       // Host bấm rời (bye): như rớt mạng — chuyển quyền cho bạn còn nối (client dựng lại như `lan_host_transfer`);
       // không còn ai nối thì `pickHost` báo hostLeft + đóng phòng. Cả phòng sảnh lẫn phòng đang chơi.
-      broadcast(room, { t: 'leave', seat });
+      memberNews(room, 'leave', seat);
       if (room.party) room.party.delete(seat);
       room.declined = new Set([seat]);
       if (!pickHost(room)) return;
@@ -250,7 +254,7 @@ export function createRelayCore(options = {}) {
       scheduleList();
       return;
     }
-    broadcast(room, { t: 'leave', seat });
+    memberNews(room, 'leave', seat);
     if (room.party) room.party.delete(seat);
     if (room.members.size === 0) closeRoom(room, 'empty');
     scheduleList();
@@ -463,7 +467,7 @@ export function createRelayCore(options = {}) {
     room.queue.push(seat);
     attach(ws, room, seat);
     send(ws, joinedMsg(room, seat, token, c.v));
-    broadcast(room, { t: 'join', seat }, seat);
+    memberNews(room, 'join', seat, seat);
     scheduleList();
   }
 

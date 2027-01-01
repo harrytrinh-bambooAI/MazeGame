@@ -189,3 +189,17 @@ describe('biến môi trường ROOM_CAP_MAX ở relay-server (chạy thật, c�
     }
   }, 60_000);
 });
+
+it('phòng `cap`: tin `join` / `leave` gửi máy v7 mang trần hiện tại; máy v6 và phòng thường không có trường lạ', () => {
+  const { client, team } = rig();
+  const { h } = team(2, { cap: 6 });
+  expect(h.last('join')).toEqual({ t: 'join', seat: 1, max: 6 });
+  const old = client(6);
+  old.say({ t: 'join', pin: '' });
+  expect(h.last('join')).toEqual({ t: 'join', seat: 2, max: 3 });
+  old.say({ t: 'bye' });
+  expect(h.last('leave')).toEqual({ t: 'leave', seat: 2, max: 6 });
+  const plain = rig();
+  const p = plain.team(3, {});
+  expect(p.h.last('join')).toEqual({ t: 'join', seat: 2 });
+});

@@ -142,6 +142,9 @@ export class FakeNetwork {
     } as unknown as new (url: string) => WebSocketLike;
   }
 
+  private news(r: FRoom, t: 'join' | 'leave', seat: number, except = -1) {
+    for (const m of r.members.values()) if (m.seat !== except) m.sock?.deliver({ t, seat, ...(r.byCap && m.v >= PROTOCOL_VERSION_P6 ? { max: this.cap(r) } : {}) });
+  }
   private members(r: FRoom) {
     return [...r.members.values()].map((m) => ({ seat: m.seat, away: !m.sock, ...(m.paused ? { p: true } : {}) }));
   }
@@ -194,7 +197,7 @@ export class FakeNetwork {
     r.members.delete(seat);
     if (seat === r.host && transfer && [...r.members.values()].some((x) => x.sock)) {
       // Host bấm rời (bye): như relay thật — chuyển quyền cho bạn còn nối (chỗ nhỏ nhất), đội không giải tán.
-      this.bcast(r, { t: 'leave', seat });
+      this.news(r, 'leave', seat);
       if (r.party) r.party.delete(seat);
       r.declined = new Set([seat]);
       this.pickHost(r);
@@ -213,7 +216,7 @@ export class FakeNetwork {
       return;
     }
     r.party?.delete(seat); // như relay thật (core.mjs `dropMember`): bé rời hẳn ra khỏi nhóm → bé mới trùng số ghế vào ở dạng chờ
-    this.bcast(r, { t: 'leave', seat });
+    this.news(r, 'leave', seat);
     if (r.members.size === 0) this.rooms.delete(r.code);
     this.pushList();
   }
@@ -334,7 +337,7 @@ export class FakeNetwork {
       room.members.set(seat, { seat, token: `t${room.code}${seat}`, sock: null, timer: null, v });
       this.attach(s, room, seat);
       s.deliver({ t: 'joined', v, code: room.code, seat, token: `t${room.code}${seat}`, host: room.host, members: this.members(room), locked: room.locked, ...(room.locked && room.party ? { party: [...room.party] } : {}), max: this.cap(room), ...(room.byCap && v >= PROTOCOL_VERSION_P6 ? { cap: room.max } : {}) });
-      this.bcast(room, { t: 'join', seat }, seat);
+      this.news(room, 'join', seat, seat);
       this.pushList();
     }
   }
