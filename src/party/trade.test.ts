@@ -1440,3 +1440,69 @@ describe('TradeEngine · mọi đường huỷ bảo toàn vàng + đồ (K-2512
     expect(bag.map((b) => [b.gold, b.items.size, b.trades.size])).toEqual([[100, 1, 0], [100, 1, 0]]);
   });
 });
+
+describe('K-260101-156 · bé đã giữ đồ, bạn chưa kịp giữ rồi lỡ tin huỷ', () => {
+  const stuck = async (peerMissesStop: boolean) => {
+    const r = rig();
+    r.net.host = 2;
+    swap(r, 2);
+    // bé 1 không nhận lệnh giữ chỗ; bé 0 giữ rồi nên lỡ tin huỷ khi host hết giờ chờ
+    r.net.intercept = (_f, to, k) => (k === 'tPrep' && to === 1) || (k === 'tStop' && (to === 0 || peerMissesStop));
+    const id = await toCount(r);
+    await r.net.advance(TRADE_COUNT_MS);
+    await r.net.advance(TRADE_READY_MS);
+    expect([r.v[0]!.state(id), r.v[1]!.state(id)]).toEqual(['prep', 'none']);
+    r.net.intercept = null;
+    if (peerMissesStop) {
+      r.net.online.delete(1);
+      r.net.roomChanged(); // bé 1 rớt: tự đóng lời đổi chưa giữ
+      r.net.online.add(1);
+    }
+    swap(r, 2); // chủ phòng không còn nhớ quyết định
+    r.net.wall += 6000;
+    r.net.roomChanged();
+    await flush();
+    return { r, id };
+  };
+  for (const miss of [false, true])
+    it(`bạn đã đóng lời đổi mà chưa giữ gì (${miss ? 'do rớt mạng' : 'do tin huỷ'}) → bé đã giữ được trả lại đồ`, async () => {
+      const { r, id } = await stuck(miss);
+      expect(r.v[0]!.state(id)).toBe('void');
+      expect(r.v[0]!.hasItem).toBe(true);
+      expect(r.v[1]!.gold).toBe(500);
+      expect(r.v.map((x) => x.commits)).toEqual([0, 0, 0]);
+    });
+  it('bạn giữ chỗ không được (balo đầy) rồi bé kia lỡ tin huỷ → vẫn được trả lại', async () => {
+    const r = rig();
+    r.net.host = 2;
+    swap(r, 2);
+    r.v[1]!.bagFull = true;
+    r.net.intercept = (_f, to, k) => k === 'tStop' && to === 0;
+    const id = await toCount(r);
+    await r.net.advance(TRADE_COUNT_MS);
+    r.net.intercept = null;
+    swap(r, 2);
+    r.net.wall += 6000;
+    r.net.roomChanged();
+    await flush();
+    expect(r.v[0]!.state(id)).toBe('void');
+    expect(r.v[0]!.hasItem).toBe(true);
+  });
+
+  it('bạn ĐÃ commit rồi đổi nhân vật (sổ mới không có giao dịch) → bé kia KHÔNG được hoàn (không nhân đôi)', async () => {
+    const r = rig();
+    r.net.host = 2;
+    swap(r, 2);
+    r.net.intercept = (_f, to, k) => k === 'tDo' && to === 0;
+    const id = await toCount(r);
+    await r.net.advance(TRADE_COUNT_MS);
+    expect([r.v[0]!.state(id), r.v[1]!.state(id)]).toEqual(['prep', 'done']);
+    r.net.intercept = null;
+    r.v[1]!.trades.clear();
+    swap(r, 2);
+    r.net.wall += 6000;
+    r.net.roomChanged();
+    await flush();
+    expect(r.v[0]!.state(id)).toBe('prep');
+  });
+});
