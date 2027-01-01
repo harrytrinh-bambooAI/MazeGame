@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { AssetManifest } from '../../src/assets/types';
 // @ts-expect-error — module JS thuần của pipeline
+import { PAIR_BUNDLES } from './build.mjs';
+// @ts-expect-error — module JS thuần của pipeline
 import { checkViewBox, KIND_SIZE, kindH, loadArt } from './lib/spec.mjs';
 // @ts-expect-error — module JS thuần của pipeline
 import { decodePng, pngSize } from './lib/png.mjs';
@@ -30,6 +32,8 @@ interface HashJson {
 if (!existsSync(MANIFEST)) throw new Error('Chưa có public/assets/manifest.json — chạy `npm run assets` trước khi test.');
 const manifest: AssetManifest = JSON.parse(readFileSync(MANIFEST, 'utf8'));
 const art = loadArt(join(ROOT, 'art'));
+/** Atlas phải có trong manifest.json: hình cặp nằm ở sổ riêng (pairExport.test.ts). */
+const inManifest = art.atlases.filter((a: { bundle: string }) => !PAIR_BUNDLES.includes(a.bundle));
 const readJson = (rel: string): HashJson => JSON.parse(readFileSync(join(ASSETS, rel), 'utf8'));
 const pages = new Map(manifest.atlases.map((a) => [a.key, a]));
 
@@ -80,7 +84,8 @@ describe('manifest.json', () => {
     const inBundles = Object.values(manifest.bundles).flat();
     expect(new Set(inBundles).size).toBe(inBundles.length);
     expect([...inBundles].sort()).toEqual(manifest.atlases.map((a) => a.key).sort());
-    for (const a of art.atlases) {
+    expect(Object.keys(manifest.bundles).filter((b) => PAIR_BUNDLES.includes(b))).toEqual([]);
+    for (const a of inManifest) {
       const mine = manifest.atlases.filter((p) => (a.group ? p.key.replace(/-\d+$/, '') === a.atlas && p.group === a.group : (p.group ?? p.key) === a.atlas));
       expect(mine.length, `atlas ${a.atlas}`).toBeGreaterThan(0);
       for (const p of mine) expect(manifest.bundles[a.bundle], `${p.key} ∈ bundle ${a.bundle}`).toContain(p.key);
@@ -88,7 +93,7 @@ describe('manifest.json', () => {
   });
 
   it('clip khớp spec: số khung, fps, lặp, sự kiện', () => {
-    const want = art.atlases.flatMap((a: { clips: unknown[] }) => a.clips) as {
+    const want = inManifest.flatMap((a: { clips: unknown[] }) => a.clips) as {
       key: string; frames: string[]; fps: number; loop: boolean; events?: Record<number, string>;
     }[];
     expect(manifest.clips.map((c) => c.key).sort()).toEqual(want.map((c) => c.key).sort());
@@ -150,13 +155,13 @@ describe('atlas PNG + JSON', () => {
 
   it('không trùng tên khung trong cùng atlas gốc (kể cả khi chia trang); đủ khung theo nguồn', () => {
     const groupOf = (a: { atlas: string; group?: string }) => a.group ?? a.atlas; // atlas khai `group` thì chung tên khung với atlas gốc (S99-05)
-    for (const g of new Set<string>(art.atlases.map(groupOf))) {
+    for (const g of new Set<string>(inManifest.map(groupOf))) {
       const names: string[] = [];
       for (const p of manifest.atlases.filter((x) => (x.group ?? x.key) === g)) {
         names.push(...Object.keys(readJson(p.json['1']).frames));
       }
       expect(new Set(names).size, g).toBe(names.length);
-      expect(names.sort()).toEqual(art.atlases.filter((a: { atlas: string; group?: string }) => groupOf(a) === g).flatMap((a: { frames: { name: string }[] }) => a.frames.map((f) => f.name)).sort());
+      expect(names.sort()).toEqual(inManifest.filter((a: { atlas: string; group?: string }) => groupOf(a) === g).flatMap((a: { frames: { name: string }[] }) => a.frames.map((f) => f.name)).sort());
     }
   });
 
