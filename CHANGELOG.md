@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- K-260101-20: xong các ca trình duyệt của bản 0.9.9 (trừ một ca nhiệm vụ mở đầu Gọi Thú); còn hình sói, chim hơi to và cài đặt "giảm chuyển động" của máy chưa được màn chơi nghe theo.
 - K-260101-96: sửa và thêm ca kiểm theo 8 điểm mới chốt (chỗ xuất phát tổ 4–6, về Làng sau khi thua, bạn đang chờ, thứ tự danh hiệu, hình đổi nghề, phòng trùm) và các lỗi phòng chơi chung vừa sửa; chưa chạy.
 - K-260101-86: hai bộ ca «Giữ Cổng», «Giữ Đèn» khớp bản mới quái bắn xa bỏ đuổi khi quá 7 ô.
 - K-260101-86: viết 109 ca kiểm cho chế độ «Giữ Đèn» (63/63 tiêu chí); chưa chạy.
