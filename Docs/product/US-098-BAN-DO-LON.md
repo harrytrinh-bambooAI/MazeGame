@@ -1,4 +1,4 @@
-Phiên bản: v1.06 · 2027-01-01
+Phiên bản: v1.07 · 2027-01-01
 
 # 0.9.8 · Màn bản đồ to 3 cột · User Story + AC Dev-Ready
 
@@ -85,7 +85,7 @@ Mã AC dùng `AC-098M-…` (M = màn bản đồ) để không đụng mã của
 | AC-098M-3-2 | thiết kế 4 | D1 | Đọc đầu cột | Tên map (`regions.json` `name`; phòng trùm dùng `lairName`); "Màn 5/8" và 8 vạch theo `playingStage().no/total`. Tô theo ảnh `map_v1.png`: **vạch 1..4 xanh** (màn đã qua), **vạch 5 vàng có viền** (màn đang chơi), **vạch 6..8 màu tối**; tổng quát: 1..`no`−1 xanh, `no` vàng, `no`+1..`total` tối. Tô theo vị trí màn, chơi lại màn cũ cũng vậy (Q-9). Màn phụ, mê cung tự do (không có `no`): không hiện "Màn x/y" và vạch | e2e |
 | AC-098M-3-3 | H7 | Mọi nhóm | Đọc một nhóm | Tên nhóm (`name`) kèm số bước xong / tổng; **nhóm chỉ có một bước thì đầu nhóm không hiện số** (PD-813); mỗi dòng: chữ `goal` qua `questKeyText()` (đúng tên chìa của vùng) và `min(progress, target)/target` | vitest |
 | AC-098M-3-4 | H7 · thiết kế 5 | Có bước đủ loại | Đọc dòng | Đúng 4 trạng thái, `data-state`: **done** (✔ nền xanh; `step = 'Hoàn thành!'`) · **next** (khung vàng, ▶, chữ đậm) · **open** (vòng trắng; làm được ngay) · **lock** (`world.stageLocked(q)`; hiện thế nào xem mục 8). Mỗi loại có dấu riêng, không chỉ khác màu | vitest + ảnh |
-| AC-098M-3-5 | thiết kế 4, 6 | Còn bước chưa xong | Mở màn | **Đúng một** dòng `next`: dòng chứa đích của `nextGoal()` (cần trường mã bước, mục 9; đích là chìa / cửa / lối ra thì dòng tương ứng ở nhóm mở cổng). `nextGoal()` rỗng hoặc đích không thuộc dòng nào: dòng chưa xong, không khóa đầu tiên theo thứ tự hiện **[TẠM]**. Không phụ thuộc mức gợi ý | vitest |
+| AC-098M-3-5 | thiết kế 4, 6 · PD-948 | Còn bước chưa xong, hiện bất kỳ | Mở màn | Còn dòng chưa xong và không khóa: **đúng một** dòng `next`. Mọi dòng chưa xong đều khóa (ví dụ chỉ còn "Ra cổng" 🔒 khi trùm còn sống): **0** dòng `next`, không thêm dòng "Hạ trùm". Dòng `next` là dòng chứa đích của `nextGoal()` (cần trường mã bước, mục 9; đích là chìa / cửa / lối ra thì dòng tương ứng ở nhóm mở cổng). `nextGoal()` rỗng, đích không thuộc dòng nào, hoặc dòng đích đã xong / đang khóa: dòng chưa xong, không khóa đầu tiên theo thứ tự hiện **[TẠM]**. Không phụ thuộc mức gợi ý | vitest |
 | AC-098M-3-6 | thiết kế 5 | Một hợp đồng đã xong, một đang làm | Mở màn | Nhiệm vụ xong toàn ✔, xếp sau nhiệm vụ đang làm; nhóm mở cổng luôn cuối | vitest |
 | AC-098M-3-7 | thiết kế 4 · MAP-GUIDE-TEXT 4 · ảnh mẫu **[TẠM số đếm]** | Map thường, `T` cửa khóa lúc đầu, `O` đã mở, `K` chìa đang có (`teamBag(w).keys`) | Mở màn | Nhóm "Mở cổng ra khỏi map" kèm x/3, ba dòng: "Tìm chìa khóa hình lá" (tên chìa theo vùng), `min(O+K, T)/T`, xong khi O+K ≥ T · "Mở cửa khóa", `O/T`, khóa khi K = 0 và còn cửa, xong khi O = T · "Ra lối thoát", không số, khóa khi còn cửa khóa. Map không có cửa: chỉ còn dòng cuối (x/1) | vitest 0 / 1 / 2 cửa |
 | AC-098M-3-8 | MAP-GUIDE-TEXT 1..7 · PD-719, PD-728 | Mọi ca | Đọc chữ | Chữ lên màn đúng nguyên văn bảng của Mia (v1.02); không hiện `id`, mã `L1..L5` hay tên trường | vitest so bảng chuỗi |
@@ -116,7 +116,7 @@ Mã AC dùng `AC-098M-…` (M = màn bản đồ) để không đụng mã của
 | AC-098M-5-5 | MAP-GUIDE-TEXT 6 · thiết kế 5 | Không quái, không việc phụ | Mở màn | "Không có quái." · "Chưa có việc phụ." (vẫn hiện dòng "Còn N việc mở sau." nếu N > 0); "Chú ý" ẩn | vitest |
 | AC-098M-5-6 | thiết kế 5 | Vừa vào map | Mở màn | Bản đồ chỉ có vùng quanh bé; hai cột vẫn đủ | e2e |
 | AC-098M-5-7 | thiết kế 4, 5 · MAP-GUIDE-TEXT 3 · PD-725 | D5 Làng | Mở màn | Phải: tên Làng, nhóm **"Lên đường"** có một dòng `next` "Đi tới cổng Rừng (phía trên)"; không nhóm mở cổng. Trái: "Không có quái.", Chú ý "Căn cứ" (câu của Mia), việc phụ theo 4-6 | e2e + ảnh |
-| AC-098M-5-8 | MAP-GUIDE-TEXT 4 · thiết kế 4 | D4 phòng trùm, trùm sống rồi hạ | Mở màn | Đầu cột dùng `lairName`; các bước theo 3-1; dòng cuối "Ra cổng", khóa khi `boss.alive`, mở khi trùm hạ. Trùm hạ rồi vẫn còn trong danh sách quái **[TẠM]** | e2e |
+| AC-098M-5-8 | MAP-GUIDE-TEXT 4 · thiết kế 4 · PD-948 | D4 phòng trùm, trùm sống rồi hạ | Mở màn | Đầu cột dùng `lairName`; các bước theo 3-1; dòng cuối "Ra cổng", khóa khi `boss.alive` (hoặc còn cửa khóa), mở khi trùm hạ. Trùm còn sống mà không còn dòng nào khác làm được thì 0 dòng `next` ở cả hai máy; hạ trùm xong, không còn dòng nào khác làm được thì "Ra cổng" là dòng `next` (3-5). Trùm hạ rồi vẫn còn trong danh sách quái **[TẠM]** | e2e |
 | AC-098M-5-9 | `gamepad.ts` · `useKeyboardNav` | Chỉ có tay cầm, màn đang mở | D-pad / cần trái; ✕; ○ | D-pad chuyển viền sáng giữa ✕ và các nút trang đang bật (`data-nav`), ✕ bấm nút đang sáng, ○ đóng màn. Lúc mở bằng M / R2 / bản đồ nhỏ, viền sáng ở ✕ (`map-close`) **[TẠM]**. Lúc mở bằng Dừng (9A, không có ✕), viền sáng ở **"Tiếp tục" / "Chơi tiếp"** (`resume`), D-pad đi được cả hàng nút đang bật (Q-8). Không thêm nút tay cầm mới; bé không đi trong lúc đó | e2e giả tay cầm |
 | AC-098M-5-10 | `useKeyboardNav` | Bàn phím | Mũi tên / Tab, rồi Enter | Chuyển giữa các nút và bấm được | e2e |
 | AC-098M-5-11 | PD-727 | Màn đua hoặc chạy nhanh | Mở màn | Cột phải cùng luật như mọi map: mọi phần tử `world.quests` (3-1) + nhóm "Mở cổng ra khỏi map" (3-7); không có màn hay nhóm riêng cho đua | e2e 1 màn đua + 1 màn chạy nhanh |
@@ -131,7 +131,7 @@ Mã AC dùng `AC-098M-…` (M = màn bản đồ) để không đụng mã của
 | AC-098M-6-2 | thiết kế 5 | Như trên | Nhìn bản đồ | Có chấm đồng đội như bản đồ nhỏ (màu + chân dung nghề, bạn đã rời thì ẩn), chấm chạy theo | e2e |
 | AC-098M-6-3 | H8 · thiết kế 4 | Bạn làm xong một bước, nhặt chìa, mở cửa hoặc hạ trùm | Màn vẫn mở | Cột phải cập nhật theo 3-9 (số chìa là của đội); số cửa và chìa khớp khung mục tiêu HUD của cùng máy (PD-829) | e2e 2 máy |
 | AC-098M-6-4 | `HudScene` | Đội đổi map, hoặc bé rời phòng | Màn đang mở | Đóng theo 1-9 | e2e |
-| AC-098M-6-5 | H8 · 3-5 · mã `refreshFlow` (đích theo mọi bé còn đứng) **[TẠM]** | Đội 2 bé đứng xa nhau, hai máy đã nhận cùng trạng thái ván | Cả hai mở màn | Mỗi máy có đúng một dòng `next`, và **máy khách đánh dấu cùng dòng với chủ phòng** (đích gần nhất tính theo cả đội như ở chủ phòng); trạng thái done / lock và tiến độ cũng giống; dòng đó chứa đích `nextGoal()` của máy đó (3-5). Không đòi trùng chữ dòng đầu khung mục tiêu HUD, vì HUD ghi mục tiêu chung của map (PD-829) | e2e 2 máy, so `data-state` |
+| AC-098M-6-5 | H8 · 3-5 · mã `refreshFlow` (đích theo mọi bé còn đứng) **[TẠM]** | Đội 2 bé đứng xa nhau, hai máy đã nhận cùng trạng thái ván | Cả hai mở màn | Mỗi máy có đúng một dòng `next` (theo 3-5: không còn dòng làm được thì cả hai máy 0 dòng), và **máy khách đánh dấu cùng dòng với chủ phòng** (đích gần nhất tính theo cả đội như ở chủ phòng); trạng thái done / lock và tiến độ cũng giống; dòng đó chứa đích `nextGoal()` của máy đó (3-5). Không đòi trùng chữ dòng đầu khung mục tiêu HUD, vì HUD ghi mục tiêu chung của map (PD-829) | e2e 2 máy, so `data-state` |
 
 Không thêm cảnh báo "đang bị đánh" hay nút mới (PD-722).
 
@@ -228,6 +228,7 @@ QC viết TC sau khi Mia nghiệm thu.
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.07 | 2027-01-01 | K-260101-95: PD-948: AC-098M-3-5, 5-8 ghi đúng cái đang chạy (`markNext` ở `rc/0.9.9`, đọc mã, chưa chạy): được phép 0 dòng «làm tiếp» khi mọi việc chưa xong đều khóa; 6-5 sửa theo. Không thêm việc cho Dev. Số AC không đổi (51) | (BA) Celine |
 | v1.06 | 2027-01-01 | K-251231-932: sửa AC 6-3, 6-5 (PD-829), 9A-5 (PD-828); ghi H-55 đã đóng, xóa khối 8B, 9B. TC kéo theo: ca 6-3, 6-5 (bỏ so chữ HUD) | Mia (PO-1) |
 | v1.05 | 2027-01-01 | K-251231-896: sửa AC 5-4 (PD-812), 3-3 (PD-813); thêm 9A-7. TC kéo theo: ca của 3-3, 5-4, 9A-7 | Mia (PO-1) |
 | v1.04 | 2027-01-01 | K-251231-813: Heather trả lời Q-8..Q-10 (mục 10.3), đều theo mặc định; bỏ nhãn tạm ở 3-2, 5-9 (phần mở bằng Dừng) và D3 mục 2. Nội dung AC không đổi, TC không phải sửa | (Designer) Heather |

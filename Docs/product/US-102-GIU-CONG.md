@@ -1,4 +1,4 @@
-Phiên bản: v1.07 · 2027-01-01
+Phiên bản: v1.08 · 2027-01-01
 
 # 1.0.2 · Chế độ «Giữ Cổng» (map riêng kiểu thủ thành) · User Story + AC Dev-Ready
 
@@ -169,7 +169,7 @@ Không mở ở bản này (PD-884). Không viết AC chơi 4–6; chỉ có AC 
 | AC-102-7-3 | PD-613 | Bé đó về sau 150 s, ván còn đang chạy | Vào lại bằng mã phòng | Vào như bé mới (AC-102-7-7), không nhân đôi nhân vật | e2e |
 | AC-102-7-4 | PD-703 · PD-529 | Chủ phòng rớt hoặc rời giữa đợt, còn khách | Khách lên làm chủ | Giữ đúng máu cổng, số đợt, quái đang sống (không sinh lại đủ đợt, không mất đợt), máu boss nhỏ; 0 lỗi console | e2e đổi chủ |
 | AC-102-7-5 | PD-703 | Chủ phòng đổi đúng lúc chuẩn bị, hoặc đúng lúc đợt cuối quái chạm cổng | Chủ mới nhận ván | Không kẹt: ▶ hiện cho chủ mới; thắng / thua xảy ra đúng một lần | e2e đổi chủ |
-| AC-102-7-6 | H2 · PD-631 · PD-927 · PD-931 · PD-938 · PD-939 | Chơi một mình (phòng chỉ một ghế), mất mạng giữa đợt | Có mạng lại trong 150 giây, hoặc quá 150 giây | Ván tạm dừng khi mất kết nối, không mất máu cổng trong lúc chờ. **≤ 150 giây:** nối lại, chạy tiếp đúng chỗ. **Quá 150 giây:** ván kết thúc, bé về Làng; không mất đồ, vàng, EXP; không thưởng; không hiện «thua»; báo «😴 Ván nghỉ rồi», không nói «Đội». Máy chủ giữ phòng một ghế đủ 150 giây, nối lại được ở mọi mốc ≤ 150 giây (mã hiện đóng sau 15 giây: phải sửa). Phòng từ 2 ghế và chế độ khác giữ như hôm nay | e2e: mất mạng 14, 16, 149, 151 giây |
+| AC-102-7-6 | H2 · PD-631 · PD-927 · PD-931 · PD-938 · PD-939 · PD-944 | Chơi một mình (phòng chỉ một ghế), mất mạng giữa đợt | Có mạng lại trong 150 giây, hoặc quá 150 giây | Ván tạm dừng khi mất kết nối, không mất máu cổng trong lúc chờ. **≤ 150 giây:** nối lại, chạy tiếp đúng chỗ. **Quá 150 giây:** ván kết thúc, bé về Làng; không mất đồ, vàng, EXP; không thưởng; không hiện «thua»; báo «😴 Ván nghỉ rồi», không nói «Đội». Máy chủ giữ phòng một ghế đủ 150 giây, nối lại được ở mọi mốc ≤ 150 giây (mã hiện đóng sau 15 giây: phải sửa). Phòng từ 2 ghế và chế độ khác giữ như hôm nay. **Một bé chơi, bạn đang chờ trong phòng [TẠM]:** bé mất mạng quá 15 giây mà bạn đó còn nối thì bạn lên chủ, ván của bé kết thúc: không thưởng, không hiện «thua», không mất đồ, vàng, EXP; không thêm màn, không thêm chữ. Bạn đó rời hoặc rớt trước khi hết 15 giây thì không còn ai chờ: giữ đủ 150 giây như một mình | e2e: mất mạng 14, 16, 149, 151 giây; bạn chờ trong phòng, mất mạng 14, 16 giây; bạn chờ rời trong 15 giây rồi mất mạng tới 149, 151 giây |
 | AC-102-7-7 | PD-476 · PD-631 · PD-937 | Ván đang chạy, đội < 3, máy bé mới chơi được Giữ Cổng | Bé mới vào phòng | Vào cạnh cổng, bất tử ngắn như luật sẵn có; cổng giữ máu; quái đang sống giữ hệ số cũ, đợt sau tính theo cỡ đội mới. Loại quái (hình và kiểu đánh) đã chốt lúc bấm 🚀: bé cấp thấp hơn vào giữa không đổi loại quái; 🔁 Thử lại là ván mới nên chọn lại theo bé đang có mặt (chờ Kane ghi vào BALANCE mục 2.3) | vitest + e2e: vào giữa bằng bé cấp thấp |
 | AC-102-7-8 | PD-869 · PD-476 | Ván đang chạy, máy bé mới không chơi được Giữ Cổng | Bé mới xin vào | Không vào ván, hiện 🔄; ván của đội không đổi, không lỗi | e2e hai bản |
 | AC-102-7-9 | PD-476 · PD-615 · PD-880 · PD-928 | Bé vào giữa chừng hoặc chơi từ đầu | Ván thắng | Có mặt lúc thắng (kể cả đang ngã): nhận thưởng như bé khác; đang vắng: không nhận. Lần đầu hay lần lại tính theo bản lưu của từng bé | vitest: vào giữa, đang ngã, đang vắng |
@@ -181,7 +181,7 @@ Không mở ở bản này (PD-884). Không viết AC chơi 4–6; chỉ có AC 
 
 | Mã | Gốc | Cho | Khi | Thì | Kiểm |
 |---|---|---|---|---|---|
-| AC-102-8-1 | H2 · PD-631 · PD-873 · PD-938 · PD-939 | Chơi một mình (ván chỉ một ghế, kể cả trong phòng tổ hoặc sau khi bạn rời hẳn) | Bấm ⏸ / Esc giữa đợt, đợi 60 s, chơi tiếp | Quái, đợt, máu cổng đứng yên suốt lúc dừng; chơi tiếp đúng chỗ. ⏸ không kéo dài mốc giữ chỗ: khoá máy hoặc chuyển app quá 150 giây khi đang ⏸ thì phòng đóng, bé về Làng; không mất gì, không thưởng, không hiện «thua», báo «😴 Ván nghỉ rồi» | e2e: thêm ca ⏸ rồi khoá máy 151 giây; ca bạn rời hẳn rồi ⏸ |
+| AC-102-8-1 | H2 · PD-631 · PD-873 · PD-938 · PD-939 · PD-944 | Chơi một mình (ván chỉ một ghế, kể cả trong phòng tổ hoặc sau khi bạn rời hẳn) | Bấm ⏸ / Esc giữa đợt, đợi 60 s, chơi tiếp | Quái, đợt, máu cổng đứng yên suốt lúc dừng; chơi tiếp đúng chỗ. ⏸ không kéo dài mốc giữ chỗ: khoá máy hoặc chuyển app quá 150 giây khi đang ⏸ thì phòng đóng, bé về Làng; không mất gì, không thưởng, không hiện «thua», báo «😴 Ván nghỉ rồi». Còn bạn đang chờ trong phòng thì theo AC-102-7-6 (bạn lên chủ sau 15 giây) **[TẠM]** | e2e: thêm ca ⏸ rồi khoá máy 151 giây; ca bạn rời hẳn rồi ⏸ |
 | AC-102-8-2 | H2 · PD-631 · PD-929 | Đội ≥ 2, một khách bấm ⏸; hoặc chơi một mình đang ⏸ thì có bạn vào phòng | Trong lúc bảng dừng mở, hoặc lúc bạn vào | Ván không dừng cho đội (như mọi ván chơi chung), chỉ khoá điều khiển của bé đang mở bảng. Đang ⏸ một mình mà bạn vào: thành đội, ván chạy lại | e2e 2 máy: khách ⏸; ⏸ một mình rồi bạn vào |
 | AC-102-8-3 | H2 · PD-631 | Đội ≥ 2, chủ phòng ẩn trang | Trong lúc ẩn | Sim dừng cho cả đội (mã sẵn có): cổng không mất máu; hiện lại thì chạy tiếp | e2e 2 máy |
 | AC-102-8-4 | PD-631 · PD-881 · PD-938 | Chơi một mình (ván chỉ một ghế), tải lại trang hoặc tắt app giữa ván | Mở lại | Về Làng; ván không lưu dở, không có «Chơi tiếp» cho Giữ Cổng; không mất đồ, EXP, vàng; lượt mê cung dở của chế độ khác còn nguyên; không có «↩ Về đội» | e2e |
@@ -273,7 +273,7 @@ Nếu #55a chưa xong khi làm Giữ Cổng thì #55b chờ (`PLAN-100-103.md`: 
 | Một mình: bắt đầu | Tin bắt đầu đang đòi ít nhất 2 bé (`TECH-102` mục 2.3) | 🚀 một mình vào được ván thật (PD-938) |
 | Một mình: ⏸ | ⏸ trong phòng chưa dừng ván | Ván một ghế thì ⏸ dừng ván (PD-938) |
 | Một mình: ghế đã lưu | Tải lại còn ghế, có «↩ Về đội» | Ván một ghế: tải lại về Làng, không «↩» (PD-938) |
-| Một mình: giữ phòng | Máy chủ đóng phòng một bé sau 15 giây | Giữ đủ 150 giây (PD-931, 939) |
+| Một mình: giữ phòng | Máy chủ đóng phòng một bé sau 15 giây | Giữ đủ 150 giây (PD-931, 939); có bạn đang chờ trong phòng thì bạn lên chủ sau 15 giây (PD-944) |
 
 Ghi chú cho Dev (không phải AC): nhánh sim mới chỉ chạy khi màn khai báo cổng; golden và bitparity phải 0 khác biệt; `PROTOCOL_VERSION` giữ nguyên theo ước của Ben.
 
@@ -387,6 +387,7 @@ Tổng 68 AC; AC không có gốc Harry / PD: 0.
 | PD-938 | Chơi một mình = ván một ghế | 2-1, 7-6, 8-1, 8-4, mục 1, mục 8 |
 | PD-939 | ⏸ rồi vắng quá 150 giây: về Làng | 8-1, 7-6, mục 5 (V11) |
 | PD-940 | Được dậy trong ô rồi đứng yên: chưa tính | 4-2 |
+| PD-944 | Một bé chơi, bạn đang chờ: bạn lên chủ sau 15 giây, ván kết thúc | 7-6, 8-1 |
 | PD-941 | Phòng giữ thẻ 🏰 sau ván | `US-102-CHON-CHE-DO.md` AC-102A-5-9 |
 
 Đang chờ Harry: H-63 «chơi không có mạng» (mặc định: cần mạng). Chỗ sẽ đổi: AC-102-2-1, AC-102-1-1, bảng mục 4 dòng «Chế độ đang chọn».
@@ -401,6 +402,7 @@ Tổng 68 AC; AC không có gốc Harry / PD: 0.
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.08 | 2027-01-01 | K-260101-95: PD-944: AC-102-7-6 thêm ca một bé chơi, bạn đang chờ (chủ đổi sau 15 giây); AC-102-8-1 trỏ ngoại lệ đó. Số AC không đổi (68) | (BA) Celine |
 | v1.07 | 2027-01-01 | AC-102-4-5: quái bắn xa bỏ bé khi quá 7 ô thay 6 ô, theo BALANCE v1.02 (K-260101-67). 68 AC | Jarvis |
 | v1.06 | 2027-01-01 | K-260101-85: PD-931..940: 2-1, 2-6, 4-2, 4-5, 5-1, 6-2, 6-5, 7-6, 7-7, 8-1, 8-4; mục 1, 5 (V11), 8, 9, 10.3. 68 AC | (BA) Celine |
 | v1.05 | 2027-01-01 | K-260101-76: PD-924..930: 3-2, 4-2, 5-7, 5-8, 6-1, 6-4, 7-6, 7-9, 8-2; +AC-102-4-10 (quái kẹt), +AC-102-7-10 (khách rời hẳn); mục 4, 8, 9, 10.2. 68 AC | (BA) Celine |

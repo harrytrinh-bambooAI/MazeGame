@@ -1,4 +1,4 @@
-Phiên bản: v1.02 · 2026-12-31
+Phiên bản: v1.03 · 2027-01-01
 
 # 1.0.0 · Chọn bé + nghề tự do · User Story + AC Dev-Ready
 
@@ -42,7 +42,7 @@ Chỗ nguồn không nói ghi **[TẠM]** và có câu hỏi ở mục 14. Khôn
 | AC-100-1-2 | PLAN 4.2 | Đã chọn bé | Chọn nghề bất kỳ | 0 nghề bị khóa theo bé: 6 ngoại hình × số nghề đang mở đều tạo được. Không đòi cấp, không trả tiền (PD-730) | vitest quét mọi cặp |
 | AC-100-1-3 | `HERO_PRESET` **[TẠM]** | Chưa chạm gì | Mở màn | Chọn sẵn Sữa, nam, Hộ vệ (như hiện nay). Chọn Bơ / Sữa thì giới đặt sẵn nam, Kem đặt sẵn nữ; bé đổi giới được | e2e |
 | AC-100-1-4 | PD-561 · PLAN 4.2 **[TẠM]** | Bé chưa gõ tên | Đổi thẻ bé | Tên điền sẵn đi theo **bé** (hiện nay theo nghề); đổi nghề không đổi tên. Đã gõ tên thì giữ nguyên. 🎲 và kiểm trùng tên như hiện nay | e2e |
-| AC-100-1-5 | PLAN 4.2 · D1-a | Tạo Bơ nữ + Pháp sư | Vào Làng | Thân và vũ khí theo Pháp sư, đầu và bảng màu theo Bơ nữ; cùng hình ở màn chọn người chơi, chân dung HUD, trong mê cung | e2e + ảnh |
+| AC-100-1-5 | PLAN 4.2 · D1-a · PD-947 | Tạo Bơ nữ + Pháp sư | Vào Làng | Thân và vũ khí theo Pháp sư, đầu và bảng màu theo Bơ nữ; cùng hình ở chân dung HUD, trong mê cung khi cặp đã tải; màn chọn người chơi (danh sách bạn đã lưu) và lúc đang tải theo AC-100-9-4 **[TẠM]** | e2e + ảnh |
 | AC-100-1-6 | `starterKit` | D2, nghề bất kỳ | Tạo xong | Đồ khởi đầu theo nghề đã chọn như hiện nay, 3 bình máu cấp **một** lần | vitest |
 | AC-100-1-7 | EST 4 | Cờ `HERO_PICK_LIVE` tắt | Mở màn đăng ký, vào Làng | Y như bản trước: không bước chọn bé, không Bệ Đổi Nghề, không Phòng Thử | e2e |
 
@@ -144,8 +144,8 @@ Phạm vi theo PLAN: "thử mọi chiêu / nghề trên bù nhìn, không thua, 
 |---|---|---|---|---|---|
 | AC-100-9-1 | PD-730 | 1.0.0, ba cờ bật mặc định | Mở màn đăng ký, Bệ, Phòng Thử | 6 nghề; không đòi cấp, không trả tiền | e2e |
 | AC-100-9-2 | PD-730 | Một nghề mới chưa đạt điều kiện mở (cờ tắt) | Như trên | Nghề đó không xuất hiện ở cả 3 chỗ (không thẻ "Sắp có"). Nhân vật đã là nghề đó vẫn mở và chơi được | e2e 3 cờ |
-| AC-100-9-3 | PD-508 · D1-a | Mỗi nghề đang mở × 6 ngoại hình | Đứng, đi, đánh, dùng chiêu, ngã | Đầu / bảng màu đúng bé, thân đúng nghề ở mọi clip; 0 hình tạm, 0 ô trống | ảnh quét 36 cặp |
-| AC-100-9-4 | PD-560 | Bé đổi nghề | Xem thẻ người chơi, sảnh, chân dung | Chân dung đúng bé + nghề mới ngay | e2e |
+| AC-100-9-3 | PD-508 · D1-a · PD-947 | Mỗi nghề đang mở × 6 ngoại hình | Đứng, đi, đánh, dùng chiêu, ngã | Đầu / bảng màu đúng bé, thân đúng nghề ở mọi clip; 0 hình tạm, 0 ô trống (khi cặp đã tải; lúc đang tải theo AC-100-9-4) | ảnh quét 36 cặp |
+| AC-100-9-4 | PD-560 · PD-947 | Bé đổi nghề | Xem thẻ người chơi, sảnh, chân dung | Chân dung đúng bé + nghề mới ngay. **Ngoại lệ [TẠM]:** cặp chưa tải xong thì hiện hình gốc đúng nghề và giới của bé đó rồi thay khi tải xong; danh sách bạn đã lưu hiện chân dung nghề. Không màn chờ, không hình tạm, không bao giờ hiện mặt hay nghề của bé khác | e2e |
 
 ## 11. US-100-10 · Màn hình cho bé chưa biết đọc
 
@@ -221,6 +221,7 @@ Q-Mia đã đóng hết (PD-760, 765..772); Q-Ben, Q-Dom còn mở.
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.03 | 2027-01-01 | K-260101-95: PD-947: AC-100-9-4 ghi ngoại lệ (đang tải, danh sách bạn đã lưu), AC-100-9-3 và 1-5 trỏ theo. PD-949 không cần AC: là câu trong ghi chú phát hành 1.0.3, không thêm màn trong game (Jarvis mở thẻ). Số AC không đổi (62) | (BA) Celine |
 | v1.02 | 2026-12-31 | K-251231-830: sửa AC-100-4-1, 7-2, 8-6 theo TECH-100 mục 9 (PD-785..787). TC kéo theo: 4-1, 7-2, 8-6 | (PO) Mia |
 | v1.01 | 2026-12-31 | K-251231-806: đóng Q-Mia-1..9 (PD-765..772); sửa AC-100-2-3, 2-4, 3-6, 4-6, 5-4, 6-6, 6-7, 7-2, 7-4; thêm AC-100-4-7 | (PO) Mia |
 | v1.00 | 2026-12-31 | K-251231-801: tạo mới | (BA) Celine |

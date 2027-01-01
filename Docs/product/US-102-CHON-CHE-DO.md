@@ -1,4 +1,4 @@
-Phiên bản: v1.04 · 2027-01-01
+Phiên bản: v1.05 · 2027-01-01
 
 # 1.0.2 · Chọn chế độ và kiểu map khi tạo phòng · User Story + AC Dev-Ready
 
@@ -118,14 +118,14 @@ Mặc định hôm nay: 2 thẻ (📜, 🌀); 3 khi bật `coop`; đủ 1.0.2 l�
 | Mã | Gốc | Cho | Khi | Thì | Kiểm |
 |---|---|---|---|---|---|
 | AC-102A-5-1 | H3 · PD-613 | Phòng ở sảnh, đội trưởng đã chọn thẻ, vùng và mức trùm | Đội trưởng bấm rời, hoặc rớt quá thời gian giữ chỗ (150 giây), một bé lên làm chủ | Chủ mới thấy đúng thẻ, vùng, mức đó đang chọn (không quay về 🌀) và đổi được; khách thấy không đổi | e2e đổi chủ |
-| AC-102A-5-2 | H3 · PD-613 | Như trên nhưng máy chủ mới không chơi được chế độ đó | Đổi chủ xong | Thẻ lạ hiện icon 🔄, 🚀 mờ 🔒 cho tới khi chủ mới chọn thẻ khác; không treo, 0 lỗi console | e2e hai bản |
+| AC-102A-5-2 | H3 · PD-613 · PD-946 | Như trên nhưng máy chủ mới không chơi được chế độ đó | Đổi chủ xong | Thẻ lạ hiện icon 🔄, 🚀 mờ 🔒 cho tới khi chủ mới chọn thẻ khác; không treo, 0 lỗi console. **[TẠM]** Vế 🔄 / 🚀 mờ chỉ đòi ở app có bảng thẻ (từ 1.0.2) gặp mã trò nó không biết; app không có bảng thẻ (0.9.6) được miễn, chỉ đòi: không treo, 0 lỗi console, tạo và chơi được 🌀 và 📜. Không sửa app cũ, không chặn bản cũ | e2e hai bản |
 | AC-102A-5-3 | H3 · PD-613 | Khách tải lại trang khi phòng ở sảnh | Bấm «↩ Về đội» trong 150 giây | Vào lại phòng và thấy thẻ đội trưởng đang chọn | e2e |
 | AC-102A-5-4 | H3 · PD-613 | Đội trưởng tải lại trang khi phòng ở sảnh | Bấm «↩ Về đội» trong 150 giây | Vẫn làm chủ; thẻ, vùng, mức trùm như trước khi tải lại, không quay về 🌀 | e2e |
 | AC-102A-5-5 | H3 · PD-881 · PD-893 | Một bé tải lại trang khi đang ở màn tạo phòng, hoặc rời phòng rồi tạo phòng mới | Mở lại màn tạo phòng | Thẻ chọn sẵn là 🌀; không nhớ lựa chọn lần trước | e2e |
 | AC-102A-5-6 | H3 · PD-632 | Khách dùng bản cũ (chưa có danh sách chế độ), đội trưởng chọn chế độ mới | Khách ở trong phòng | Máy cũ không lỗi, không mất tin chọn bản đồ (chế độ mới không thêm giá trị vào `pick.m`, đi ở trường riêng); 🚀 của đội trưởng theo AC-102A-4-6 | e2e hai bản |
 | AC-102A-5-7 | H3 · PD-632 | Đội trưởng dùng bản cũ | Khách bản mới vào | Khách thấy 📜 hoặc 🌀 đúng như đội trưởng cũ chọn, vào ván được như trước | e2e hai bản |
 | AC-102A-5-8 | H3 · PD-632 | Máy có danh sách chế độ nhận mã chế độ nó chưa biết | Nhìn phòng | Thẻ «🔄» không chữ, đọc «Cách chơi mới, con cần cập nhật game.»; không bỏ cả tin chọn, không lỗi | vitest net |
-| AC-102A-5-9 | H3 · PD-941 | Đội (hoặc một bé) vừa chơi xong một ván 🏰 Giữ Cổng hoặc 💡 Giữ Đèn | Về lại phòng: sau màn thắng, hoặc sau màn thua bấm 🏠, mà phòng còn mở (bé rời hẳn phòng thì không áp: AC-102A-5-5) | Phòng vẫn đang chọn đúng thẻ vừa chơi, đội trưởng chỉ bấm 🚀 để chơi lại (một mình: 🚀 sáng ngay); khách bỏ ✅ sẵn sàng như sau mọi ván; đổi chủ sau ván thì chủ mới vẫn thấy thẻ đó (AC-102A-5-1). 📜, 🌀, 🔦 giữ như hôm nay. Tạo phòng mới hoặc mở lại màn tạo phòng vẫn là 🌀, không lưu gì thêm vào máy (AC-102A-5-5) | e2e: thắng rồi về phòng; thua rồi 🏠; đổi chủ sau ván; 1 và 2 máy |
+| AC-102A-5-9 | H3 · PD-941 · PD-943 | Đội (hoặc một bé) vừa chơi xong một ván 🏰 Giữ Cổng hoặc 💡 Giữ Đèn | Về lại phòng sau màn thắng, hoặc mở lại phòng sau ván, khi phòng còn mở và bé còn ở trong phòng (bé rời hẳn thì không áp: AC-102A-5-5). Màn thua bấm 🏠 thì về Làng (AC-102-5-2, AC-102D-5-2), không tự về phòng; chơi lại ngay thì bấm 🔁 **[TẠM]** | Phòng vẫn đang chọn đúng thẻ vừa chơi, đội trưởng chỉ bấm 🚀 để chơi lại (một mình: 🚀 sáng ngay); khách bỏ ✅ sẵn sàng như sau mọi ván; đổi chủ sau ván thì chủ mới vẫn thấy thẻ đó (AC-102A-5-1). 📜, 🌀, 🔦 giữ như hôm nay. Tạo phòng mới hoặc mở lại màn tạo phòng vẫn là 🌀, không lưu gì thêm vào máy (AC-102A-5-5) | e2e: thắng rồi về phòng; thua rồi 🏠 (về Làng), mở lại phòng khi còn trong phòng; thua rồi 🔁; đổi chủ sau ván; 1 và 2 máy |
 
 ### US-102A-6 · Hai cỡ màn hình và thêm chế độ sau này
 
@@ -264,6 +264,7 @@ PD-892 (Giữ Đèn 1–3 bé) nằm ở mục 1.1, 4; PD-898 (tên danh hiệu)
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.05 | 2027-01-01 | K-260101-95: PD-943 (AC-102A-5-9: 🏠 sau thua về Làng), PD-946 (AC-102A-5-2: app không có bảng thẻ được miễn vế 🔄). Số AC không đổi (41) | (BA) Celine |
 | v1.04 | 2027-01-01 | K-260101-85: PD-941, thêm AC-102A-5-9 (phòng giữ thẻ 🏰 / 💡 sau ván); mục 8. 41 AC | (BA) Celine |
 | v1.03 | 2027-01-01 | K-260101-73: PD-912 (AC-102A-6-2: 5 thẻ một trang; mục 4), PD-916 (AC-102A-2-6, 2-7, 3-3 câu vùng mới, trường riêng, giữ `blurb`; mục 1.2, 5 M9, 6), mục 8. 40 AC | (BA) Celine |
 | v1.02 | 2027-01-01 | K-260101-62: mục 5 (M5), 6 trỏ sang US-102-GIU-DEN; không đổi AC | (BA) Celine |
