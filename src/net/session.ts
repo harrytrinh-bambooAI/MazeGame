@@ -302,18 +302,23 @@ export class LanSession {
         this.dispatch({ type: 'server', msg: m });
       }
       if (this.room.phase === 'lobby' || this.room.phase === 'started') this.persist();
-      if (m.t === 'joined' || m.t === 'away' || m.t === 'leave' || m.t === 'host') this.handOver();
+      if (m.t === 'joined' || m.t === 'away' || m.t === 'leave' || m.t === 'host') this.handOver(m.t === 'host');
     });
   }
 
   /**
    * Chủ phòng tải lại trang giữa ván: relay vẫn coi mình là chủ nhưng máy này không còn ván để chạy.
    * Vắng mặt quá hạn để relay chuyển quyền cho bạn đang có ván, rồi vào lại làm khách (chủ mới gửi lại lệnh Bắt đầu).
+   * `picked` = relay vừa CHỌN máy này làm chủ: nhiều bé cùng tải lại mà cứ vắng mặt tiếp thì quyền chủ nhảy qua lại mãi → từ chối,
+   * relay chọn bạn kế (không còn ai → đội nghỉ).
    */
-  private handOver() {
+  private handOver(picked = false) {
     const r = this.room;
     if (!this.resumed || r.phase !== 'started' || r.me !== r.host || r.startInfo) return;
-    if (r.members.some((x) => x.seat !== r.me && !x.away)) this.conn.rest(HOST_HANDOVER_MS);
+    if (picked && r.members.length > 1) {
+      this.decline();
+      this.conn.rest(1000); // nối lại thì chủ mới gửi lại lệnh Bắt đầu
+    } else if (r.members.some((x) => x.seat !== r.me && !x.away)) this.conn.rest(HOST_HANDOVER_MS);
     else if (r.members.length === 1) {
       // Không còn bạn nào trong phòng: mở khoá, về sảnh.
       this.conn.send({ t: 'lock', on: false });

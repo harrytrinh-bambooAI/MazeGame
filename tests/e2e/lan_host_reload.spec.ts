@@ -104,3 +104,52 @@ test('LAN: chủ phòng tải lại giữa ván → bạn làm chủ, chủ cũ 
 
   for (const p of [A, B]) await p.ctx.close();
 });
+
+// K-260101-39 B-1: ba máy, chủ phòng và một bạn cùng tải lại → quyền chủ dừng ở bé còn ván; cả ba cùng tải lại → đội nghỉ, không treo.
+test('LAN 3 máy: hai bé cùng tải lại → chủ dừng ở bé còn ván; cả ba tải lại → đội nghỉ', async ({ browser }) => {
+  test.setTimeout(600_000);
+  const A = await newPlayer(browser, 'Bơ', { width: 667, height: 375 }, true);
+  const B = await newPlayer(browser, 'Sữa', { width: 667, height: 375 }, true);
+  const C = await newPlayer(browser, 'Kem', { width: 667, height: 375 }, true);
+  await tap(A, 'lobby-create');
+  await tap(A, 'create-ok');
+  await expect(A.page.getByTestId('lobby-code')).toBeVisible();
+  const code = (await A.page.getByTestId('lobby-code').textContent())!.replace(/\D/g, '');
+  await B.page.getByTestId(`room-card-${code}`).click();
+  await C.page.getByTestId(`room-card-${code}`).click();
+  await expect(A.page.getByTestId('lobby-start')).toBeEnabled({ timeout: 60_000 });
+  await tap(A, 'lobby-start');
+  for (const p of [A, B, C]) await waitForMaze(p.page);
+  for (const p of [A, B, C]) await p.page.waitForFunction(() => window.__mca!.party()?.net === 'ok' && window.__mca!.party()!.time > 300, null, { timeout: 60_000 });
+  const level = (await view(A))!.level;
+
+  await test.step('chủ + một bạn cùng tải lại', async () => {
+    await Promise.all([reloadAndReturn(A), reloadAndReturn(B)]);
+    await C.page.waitForFunction(() => window.__mca!.party()?.role === 'host', null, { timeout: 90_000 });
+    for (const p of [A, B]) await p.page.waitForFunction(() => window.__mca!.party()?.role === 'client', null, { timeout: 90_000 });
+    // Quyền chủ đứng yên: nhìn thêm hơn hai lượt chờ chuyển chủ.
+    for (let i = 0; i < 8; i++) {
+      await C.page.waitForTimeout(5000);
+      expect((await view(C))!.role).toBe('host');
+    }
+    for (const p of [A, B]) expect((await view(p))!.level).toBe(level);
+    await playsOn(C, A, 0);
+    await playsOn(C, B, 1);
+    await shot(A, 'pingpong-1-back');
+    await shot(C, 'pingpong-1-host');
+  });
+
+  await test.step('cả ba cùng tải lại', async () => {
+    await Promise.all([A, B, C].map(reloadAndReturn));
+    await A.page.waitForTimeout(45_000);
+    for (const p of [A, B, C]) {
+      expect(await view(p)).toBeNull();
+      await expect(p.page.getByTestId('lobby')).toBeVisible();
+      await expect(p.page.getByTestId('lobby-rejoin')).toHaveCount(0);
+      expect(await noVScroll(p)).toBe(true);
+    }
+    await shot(A, 'pingpong-2-all-reload');
+  });
+
+  for (const p of [A, B, C]) await p.ctx.close();
+});
