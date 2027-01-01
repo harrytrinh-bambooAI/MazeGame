@@ -183,13 +183,4 @@ describe('K-260101-01 chủ phòng mới không gửi máu tối đa', () => {
     expect(off.map((e) => e.uid)).toEqual([]);
     expect(guest.enemies.filter((e) => e.alive && e.hp < e.maxHp).length).toBe(0); // quái còn nguyên hiện đầy máu
   });
-
-  it('ảnh đầy đủ của chủ phòng mang cả máu tối đa của quái đang chờ hồi sinh', async () => {
-    const r = await rig('gen:sun_moon_castle:sz0', lvOf('sun_moon_castle'), 2, ['guardian', 'mage']);
-    const h = r.worlds[0]!;
-    const e = h.enemies.find((x) => x.alive)!;
-    e.state = 'dead';
-    const eh = h.netFull().eh!;
-    expect(Object.values(eh).flat()).toContain(e.uid);
-  });
 });

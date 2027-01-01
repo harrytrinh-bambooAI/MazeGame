@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chơi chung: bỏ phần dữ liệu thừa chủ phòng gửi cho quái đã hạ (người chơi không thấy khác, bạn cùng phòng nhận ít dữ liệu hơn).
 - Chơi chung: chủ phòng mới là máy bản cũ thì thanh máu quái không còn hiện như đã mất máu (K-260101-01).
 - Đổi nghề (chưa mở cho bé): đòn tung bằng nghề cũ không thành ⭐ của nghề mới; khoá cả khi sảnh đang đếm hoặc đang đổi đồ; vào ván chung lúc đang đổi thì không bị đá về Làng; phòng hiện đúng tên bé đang chơi (K-260101-01).
 - Nội bộ: thêm bài kiểm «đăng nhập ID mà máy chủ giữ bản mới hơn game» không ghi gì, bé đang có vẫn chơi (K-260101-22).

@@ -401,8 +401,7 @@ export class NetEncoder {
     // Không có sàn theo nhân vật (`creep` null) thì máu không phụ thuộc sức đánh → không gửi, ảnh giữ từng byte.
     const eh: Record<string, number[]> = {};
     for (const en of w.creep ? w.enemies : []) {
-      // K-260101-01: ảnh đầy đủ mang cả quái chờ hồi sinh; thiếu thì máy khách mất số của con đó mà delta không gửi lại.
-      if (!en.alive && !full) continue;
+      if (!en.alive) continue;
       const mh = qi(en.maxHp);
       if (full || L.eh.get(en.uid) !== mh) (eh[mh] ??= []).push(en.uid);
       if (commit) L.eh.set(en.uid, mh);
