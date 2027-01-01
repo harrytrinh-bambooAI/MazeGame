@@ -179,7 +179,7 @@ describe('AC-102-4-3 ô vai chỉ là chỗ đứng', () => {
 });
 
 describe('AC-102-4-6, 4-8, 4-16 nhịp đợt', () => {
-  it('nhóm k ra ở t0 + 8000·k dù sân đã sạch; đợt chỉ xong khi ra đủ và không còn con sống', () => {
+  it('nhóm k ra ở t0 + nhịp·k dù sân đã sạch; đợt chỉ xong khi ra đủ và không còn con sống', () => {
     for (const n of [1, 3]) {
       const w = mk(n);
       const h = holdOf(w);
@@ -190,7 +190,7 @@ describe('AC-102-4-6, 4-8, 4-16 nhịp đợt', () => {
       for (let k = 0; k < groups.length; k++) {
         // Nhóm đầu ra ngay lúc bắt đầu; các nhóm sau không ra sớm.
         if (k) {
-          run(w, t0 + 8000 * k - w.time - 2 * STEP_MS);
+          run(w, t0 + content.hold.groupIntervalMs * k - w.time - 2 * STEP_MS);
           expect(h.sent, `${n} bé nhóm ${k}`).toBe(k);
           run(w, 4 * STEP_MS);
         }
@@ -217,7 +217,7 @@ describe('AC-102-4-6, 4-8, 4-16 nhịp đợt', () => {
         for (const e of alive(w)) if (!old.has(e.uid)) (old.add(e.uid), seen.push(e.def.id));
         killAll(w);
         run(w, 500);
-        expect(i).toBeLessThan(100);
+        expect(i).toBeLessThan(200);
       }
       expect(seen).toEqual(holdWave(content, 'forest', 2, wave).flat());
       if (wave === 0) h.hp = 63;
@@ -377,7 +377,8 @@ describe('AC-102-5-4, 5-11 🔁 thử lại', () => {
       // Đủ ba đợt, đợt 3 (16 con) để sống cả; mỗi lượt quái đã hạ còn nằm trong danh sách.
       for (let wave = 0; wave < 3; wave++) {
         h.go(w);
-        tick(wave === 2 ? 25000 : 17000);
+        const last = content.hold.groupIntervalMs * (content.hold.groupsPerWave[wave]! - 1);
+        for (let t = 0; t < last + 2000; t += 5000) (tick(5000), (h.hp = 100));
         h.hp = 100;
         tough(w);
         most = Math.max(most, alive(w).length);

@@ -1,5 +1,5 @@
 {
-  "note": "«Giữ Cổng»: số của Docs/balance/BALANCE-101-102.md v1.02 (mục 3.3, 3.4), ĐỀ XUẤT CHƯA ĐO. waves[số bé][đợt] = [cận chiến, bắn xa, giáp]. reward (mục 2.5): vàng = base + perLevel × cấp của bé.",
+  "note": "«Giữ Cổng»: số của Docs/balance/BALANCE-101-102.md v1.04 (mục 2.8, 3.3), đã đo bằng bot, chưa chơi thử. waves[số bé][đợt] = [cận chiến, bắn xa, giáp]. reward (mục 2.5): vàng = base + perLevel × cấp của bé.",
   "waves": {
     "1": [[4, 0, 0], [5, 1, 0], [4, 2, 2]],
     "2": [[6, 0, 0], [7, 2, 0], [6, 3, 3]],
@@ -9,11 +9,11 @@
     "6": [[11, 0, 0], [13, 4, 0], [12, 5, 5]]
   },
   "reward": { "first": { "base": 150, "perLevel": 45 }, "again": { "base": 50, "perLevel": 15 } },
-  "groupsPerWave": [2, 3, 4],
-  "groupIntervalMs": 8000,
+  "groupsPerWave": [3, 4, 5],
+  "groupIntervalMs": 15000,
   "gate": { "hp": 100, "damage": { "normal": [1, 2000], "shield": [2, 2000], "boss": [6, 3000] } },
-  "hitPermille": { "normal": 60, "shield": 80, "boss": 120 },
-  "hpSeconds": { "normal": 2.5, "shield": 4, "boss": [30, 50, 70] },
+  "hitPermille": { "normal": 35, "shield": 50, "boss": 60 },
+  "hpSeconds": { "normal": 2.5, "shield": 4, "boss": [20, 50, 70] },
   "aggro": { "enterTiles": 2, "meleeLeaveTiles": 3, "rangedLeaveTiles": 7, "minChaseMs": 3000 },
   "pathSeconds": 20,
   "slotAtTiles": 3,

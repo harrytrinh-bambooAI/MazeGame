@@ -1,4 +1,18 @@
 {
   "atlas": "props_hold",
-  "bundle": "core"
+  "bundle": "core",
+  "sizes": {
+    "gate_icon_whole": [
+      48,
+      96
+    ],
+    "gate_icon_cracked": [
+      48,
+      96
+    ],
+    "gate_icon_breaking": [
+      48,
+      96
+    ]
+  }
 }

@@ -57,6 +57,12 @@ const HERO_STANDARD: Record<string, { frames: number; fps: number; loop: boolean
 };
 const HERO_RE = /^(guardian|ranger|mage)_[mf]$/;
 
+/** Khung khai cỡ riêng trong `sizes` của spec (K-260101-216): phải đúng y cỡ đó; mọi khung khác theo cỡ chung của loại. */
+const ownSize = (atlas: string, frame: string): [number, number] | undefined => {
+  const p = join(ROOT, 'art/spec', `${atlas}.json`);
+  return existsSync(p) ? (JSON.parse(readFileSync(p, 'utf8')) as { sizes?: Record<string, [number, number]> }).sizes?.[frame] : undefined;
+};
+
 describe('nguồn art/', () => {
   it('spec hợp lệ, đủ khung, viewBox đúng (loader của pipeline không báo lỗi)', () => {
     expect(art.errors).toEqual([]);
@@ -64,7 +70,10 @@ describe('nguồn art/', () => {
 
   it('mọi SVG nguồn có viewBox đúng loại', () => {
     for (const a of art.atlases) {
-      for (const f of a.frames) expect(checkViewBox(f.svg, KIND_SIZE[a.kind], kindH(a.kind)), f.rel).toBeNull();
+      for (const f of a.frames) {
+        const [w, h] = ownSize(a.atlas, f.name) ?? [KIND_SIZE[a.kind], kindH(a.kind)];
+        expect(checkViewBox(f.svg, w, h), f.rel).toBeNull();
+      }
     }
   });
 
@@ -130,7 +139,9 @@ describe('atlas PNG + JSON', () => {
           const { x, y, w, h } = f.frame;
           expect(x >= 2 && y >= 2 && x + w <= size.width && y + h <= size.height, name).toBe(true);
           const src = f.sourceSize.w;
-          expect(Object.values(KIND_SIZE).map((s) => (s as number) * Number(scale))).toContain(src);
+          const own = ownSize(page.key, name);
+          if (own) expect(f.sourceSize, name).toEqual({ w: own[0] * Number(scale), h: own[1] * Number(scale) });
+          else expect(Object.values(KIND_SIZE).map((s) => (s as number) * Number(scale))).toContain(src);
           const s = f.spriteSourceSize;
           expect(s.x + s.w <= src && s.y + s.h <= f.sourceSize.h && s.w === w && s.h === h, name).toBe(true);
         }
