@@ -1,4 +1,4 @@
-Phiên bản: v1.02 · 2027-01-01
+Phiên bản: v1.03 · 2027-01-01
 
 # Chọn bé, chọn nghề, Bệ Đổi Nghề, dấu Tủ đồ, Phòng Thử Chiêu (1.0.0)
 Thẻ K-251231-808 · (Designer) Dom (DES-1) · trạng thái: chờ Harry duyệt ảnh mẫu, dev chưa làm.
@@ -65,7 +65,70 @@ Dán đầu thành một lớp đè lên trên lúc chạy thì **sai hình**: �
 
 Mốc của TECH-100 là 150 MB: 24 cặp vừa, 30 cặp vượt. Phương án (chưa đổi gì): lưu tờ cặp bằng WebP 90, đo trên cặp này còn 2,2 MB ảnh, 30 cặp khoảng 80 MB; hoặc cách C của TECH-100. Ben chốt.
 
-**Chỗ còn xấu:** nhìn từ lưng, nơ và đuôi tóc của Sữa nữ dễ nhìn thành mỏ chim. Nét này có sẵn ở Sữa gốc, không do ghép.
+**Chỗ còn xấu:** nhìn từ lưng, nơ và đuôi tóc của Sữa nữ dễ nhìn thành mỏ chim. Nét này có sẵn ở Sữa gốc, không do ghép. Cách sửa: mục dưới.
+
+### Thử đủ 30 cặp ở khung đại diện (K-260101-49, nhánh `art/100-hero-pair-all`, chưa xuất tờ ảnh)
+Ảnh: `thu_30_cap.webp` (mỗi cặp một hàng), `lung_sua_nu.webp` (trước / sau), `so_nen.webp` (phóng 4 lần).
+
+**30/30 cặp đạt sau khi sửa 2 chỗ bằng tham số; không hình nào phải vẽ lại.** Đo đứng, chạy, đánh, chiêu, trúng đòn của mọi vũ khí × 3 hướng, mỗi động tác một khung: 1 110 khung. Chưa đo mọi khung, trừ cặp Sữa nữ + Pháp sư đã đo ở K-260101-34.
+
+| Chỗ xấu | Cặp | Đã sửa trong bộ ghép |
+|---|---|---|
+| Cầm búa, trúng đòn, nhìn ngang: đầu búa che kín mặt bé | 6 cặp Gọi Thú | Ngả búa thêm 50° quanh tay cầm, chỉ ở hình cặp (`TILT`). Thân gốc giữ nguyên |
+| Nhìn từ lưng: giáp vai che mất bím tóc | Bơ nữ làm Hộ vệ, Sát Thủ, Dược Sĩ, Gọi Thú | Kéo bím vào giữa lưng |
+
+**Cần duyệt: lưng Sữa nữ giống mỏ chim.** Đề xuất: đuôi tóc buộc cao, rủ thẳng, kẹp thép thay nơ hồng. Chỉ đổi khung nhìn từ lưng của 5 cặp Sữa nữ; Sữa gốc không đổi, nên Sữa nữ làm Hộ vệ vẫn giữ nơ. Mã đã có, đang tắt: đổi `suaBack` từ `kid` sang `tail` trong `art/hero_pairs.json` rồi dựng lại cả `mage_f_sua`. Bảng dưới và ảnh 30 cặp đo với kiểu mới.
+
+| Cặp | Khung đo | Lệch cổ (px) | Hở cổ | Đầu / tóc tràn khung | Che đầu nhiều nhất (thân gốc) | Hơn gốc nhiều nhất | Kết quả |
+|---|---|---|---|---|---|---|---|
+| Bơ nam · Hộ vệ | 24 | 0 | 0 | 0 / 0 | 31 % (30 %) | +5 điểm | đạt |
+| Kem nam · Hộ vệ | 24 | 0 | 0 | 0 / 0 | 31 % (30 %) | +4 điểm | đạt |
+| Bơ nữ · Hộ vệ | 24 | 0 | 0 | 0 / 0 | 30 % (30 %) | +6 điểm | đạt |
+| Kem nữ · Hộ vệ | 24 | 0 | 0 | 0 / 0 | 32 % (30 %) | +3 điểm | đạt |
+| Sữa nam · Xạ thủ | 51 | 0 | 0 | 0 / 0 | 57 % (54 %) | +4 điểm | đạt |
+| Kem nam · Xạ thủ | 51 | 0 | 0 | 0 / 0 | 56 % (54 %) | +2 điểm | đạt |
+| Sữa nữ · Xạ thủ | 51 | 0 | 0 | 0 / 0 | 58 % (54 %) | +6 điểm | đạt |
+| Kem nữ · Xạ thủ | 51 | 0 | 0 | 0 / 0 | 57 % (54 %) | +3 điểm | đạt |
+| Sữa nam · Pháp sư | 27 | 0 | 0 | 0 / 0 | 37 % (37 %) | +0 điểm | đạt |
+| Bơ nam · Pháp sư | 27 | 0 | 0 | 0 / 0 | 38 % (37 %) | +1 điểm | đạt |
+| Sữa nữ · Pháp sư | 27 | 0 | 0 | 0 / 0 | 38 % (38 %) | +0 điểm | đạt |
+| Bơ nữ · Pháp sư | 27 | 0 | 0 | 0 / 0 | 38 % (38 %) | +1 điểm | đạt |
+| Sữa nam · Sát Thủ | 36 | 0 | 0 | 0 / 0 | 62 % (60 %) | +8 điểm | đạt |
+| Bơ nam · Sát Thủ | 36 | 0 | 0 | 0 / 0 | 59 % (60 %) | +3 điểm | đạt |
+| Kem nam · Sát Thủ | 36 | 0 | 0 | 0 / 0 | 58 % (60 %) | +3 điểm | đạt |
+| Sữa nữ · Sát Thủ | 36 | 0 | 0 | 0 / 0 | 62 % (60 %) | +9 điểm | đạt |
+| Bơ nữ · Sát Thủ | 36 | 0 | 0 | 0 / 0 | 59 % (60 %) | +2 điểm | đạt |
+| Kem nữ · Sát Thủ | 36 | 0 | 0 | 0 / 0 | 58 % (60 %) | +4 điểm | đạt |
+| Sữa nam · Dược Sĩ | 36 | 0 | 0 | 0 / 0 | 50 % (45 %) | +8 điểm | đạt |
+| Bơ nam · Dược Sĩ | 36 | 0 | 0 | 0 / 0 | 44 % (45 %) | +4 điểm | đạt |
+| Kem nam · Dược Sĩ | 36 | 0 | 0 | 0 / 0 | 44 % (45 %) | +3 điểm | đạt |
+| Sữa nữ · Dược Sĩ | 36 | 0 | 0 | 0 / 0 | 50 % (45 %) | +8 điểm | đạt |
+| Bơ nữ · Dược Sĩ | 36 | 0 | 0 | 0 / 0 | 44 % (45 %) | +4 điểm | đạt |
+| Kem nữ · Dược Sĩ | 36 | 0 | 0 | 0 / 0 | 46 % (45 %) | +5 điểm | đạt |
+| Sữa nam · Gọi Thú | 45 | 0 | 0 | 0 / 0 | 47 % (38 %) | +9 điểm | đạt |
+| Bơ nam · Gọi Thú | 45 | 0 | 0 | 0 / 0 | 42 % (38 %) | +10 điểm | đạt |
+| Kem nam · Gọi Thú | 45 | 0 | 0 | 0 / 0 | 42 % (38 %) | +10 điểm | đạt |
+| Sữa nữ · Gọi Thú | 45 | 0 | 0 | 0 / 0 | 48 % (38 %) | +10 điểm | đạt |
+| Bơ nữ · Gọi Thú | 45 | 0 | 0 | 0 / 0 | 42 % (38 %) | +9 điểm | đạt |
+| Kem nữ · Gọi Thú | 45 | 0 | 0 | 0 / 0 | 44 % (38 %) | +10 điểm | đạt |
+
+- **Cách đo:** `node tools/check-hero-pairs.mjs --all --rep --tail`. Bỏ `--rep` là đo mọi khung (khoảng 3 phút một cặp).
+- **Ngưỡng che đầu:** hơn thân gốc tối đa 6 điểm; nhìn từ lưng 12 điểm vì không có mặt. Riêng Gọi Thú vung búa nhìn ngang được 13 điểm: vệt vung cắt ngang đầu một nhịp, đã xem bằng mắt, vẫn thấy mặt. Chỉ tính phần đầu từ cằm trở lên, vì vai che lọn tóc rủ là bình thường.
+- **Thân gốc:** dựng lại 6 thân Hộ vệ, Xạ thủ, Pháp sư (nam, nữ) và `mage_f_sua`, giống từng byte bản đang có.
+
+#### So cách nén (cho DQ-34-1, Ben chốt)
+Đo trên 4 tờ của `mage_f_sua`. Giải nén: hai tờ @2x, Chromium trên máy này, giữa của 30 lần, máy đang tải cao.
+
+| Cách nén | Ảnh một cặp (@1x + @2x) | 30 cặp, ước tính cả JSON | Giải nén | Mắt thấy khác không |
+|---|---|---|---|---|
+| PNG hiện nay | 5,4 MB | 193 MB | 37 ms | mốc |
+| WebP 90 | 2,3 MB | 83 MB | 133 ms | Phóng 4 lần thấy nhẹ: vạch sáng trên mũ và viền màu đậm bị nhoè màu |
+| WebP 95 | 2,7 MB | 98 MB | 149 ms | Gần như WebP 90 |
+| WebP không mất nét | 3,3 MB | 118 MB | 70 ms | Không, giống từng điểm ảnh |
+
+- Chỗ trong suốt: cả ba cách giữ đúng độ trong suốt, không viền lạ trên nền tối và nền cỏ.
+- WebP 90 và 95 lệch màu quá 24/255 ở khoảng 9 % điểm ảnh bên trong hình, vì kiểu nén này giảm nửa độ phân giải màu. Tăng chất lượng không chữa được.
+- Nghiêng về WebP không mất nét: vẫn dưới mốc 150 MB, hình không đổi, giải nén nhanh gấp đôi WebP 90. Chưa đo trên điện thoại.
 
 Chân dung và hình lớn ở màn chọn: 36 cặp, sinh bằng máy từ khung đứng yên, không vẽ tay.
 
@@ -237,7 +300,8 @@ Nhánh `art/100-class-change`, chưa nối mã. Ảnh: `class-change-100/be_bu_n
 |---|---|---|---|
 | DQ-808-1, 2 | Hai câu ở mục 1 | A, A | Harry |
 | DQ-808-3 | Dựng sẵn hay tách lớp (mục 2) | dựng sẵn | Ben |
-| DQ-34-1 | 30 cặp vượt mốc 150 MB (mục 2) | WebP 90 cho gói `hero_pairs` | Ben |
+| DQ-34-1 | 30 cặp vượt mốc 150 MB (mục 2) | WebP không mất nét cho gói `hero_pairs`, ước 118 MB (trước v1.03: WebP 90) | Ben |
+| DQ-49-1 | Lưng Sữa nữ ở hình cặp: đuôi tóc buộc cao hay giữ nơ | giữ nơ tới khi duyệt; đề xuất đuôi tóc buộc cao | Jarvis |
 | DQ-808-4 | Bệ và bù nhìn (Q-Dom-3) | **xong**: mục 3, "Hình Bệ và bù nhìn" | Heather |
 
 **Đề xuất, chưa làm:** không có.
@@ -245,6 +309,7 @@ Nhánh `art/100-class-change`, chưa nối mã. Ảnh: `class-change-100/be_bu_n
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.03 | 2027-01-01 | K-260101-49: thử đủ 30 cặp, bảng số đo, 2 chỗ đã sửa, đề xuất lưng Sữa nữ (DQ-49-1), so cách nén và đổi mặc định DQ-34-1 | (Designer) Dom |
 | v1.02 | 2027-01-01 | K-260101-34: cặp thật đầu tiên Sữa nữ + Pháp sư, số đo, dung lượng, cách đổi lựa chọn; mở DQ-34-1 | (Designer) Dom |
 | v1.01 | 2027-01-01 | K-251231-813: thêm hình Bệ, bù nhìn, tên tệp và cách đặt (mục 3); đóng DQ-808-4 | (Designer) Heather |
 | v1.00 | 2026-12-31 | K-251231-808: bản đầu, 13 khung, thử ghép đầu 36 cặp | (Designer) Dom |
