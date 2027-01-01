@@ -80,7 +80,7 @@ export function build({ root = ROOT, preview = true, only, cwebp = 'cwebp', keep
       for (const s of SCALES) {
         let img;
         try {
-          img = rasterize(f, a.size, s, a.h);
+          img = rasterize(f, f.w, s, f.h);
         } catch (e) {
           errors.push(e.message.startsWith('art/') ? e.message : `${f.rel}: không kết xuất được — ${e.message}`);
           break;
@@ -162,8 +162,8 @@ export function build({ root = ROOT, preview = true, only, cwebp = 'cwebp', keep
           const x = p.x + PADDING, y = p.y + PADDING;
           blit(f.img[s], t.x, t.y, t.w, t.h, img, x, y);
           if (a.kind === 'tile') extrude(img, x, y, t.w, t.h, PADDING);
-          const src = a.size * s;
-          const srcH = (a.h ?? a.size) * s;
+          const src = f.w * s;
+          const srcH = f.h * s;
           const trimmed = t.w !== src || t.h !== srcH;
           framesJson[f.name] = {
             frame: { x, y, w: t.w, h: t.h },

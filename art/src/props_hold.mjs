@@ -6,8 +6,10 @@
 //   zone_<shield|sword|plus>_<off|on>     góc trái trên của ô đứng 2×2, ba góc kia lật hình
 //   role_<shield|sword|plus>              huy hiệu vai
 //   road_arrow                            mũi chỉ đường, hướng sang phải (xoay khi vẽ)
+//   gate_icon_<whole|cracked|breaking>    cổng thu nhỏ cho khung HUD, 48×96, nền sáng liền hình (hiện ở 24×50)
+//   hit_gate                              dấu trúng cổng · title_gate  huy hiệu «Người Giữ Cổng» (K-260101-216)
 // Không dùng màu cam: cam chỉ dành cho báo nguy của quái. Chạy: node art/src/props_hold.mjs
-import { Svg, C, poly, line, polyline, rect, g, ngon, writeArt, cleanDir } from './lib.mjs';
+import { Svg, C, path, poly, line, polyline, rect, g, ngon, writeArt, cleanDir } from './lib.mjs';
 
 const OUT = 'tiles/props_hold';
 const T = 64;
@@ -145,4 +147,78 @@ for (const [role, { color, art }] of Object.entries(ROLE)) {
 // ---------- Mũi chỉ đường: cùng dáng mũi trên đường trong tranh, màu tím nhạt của cửa quái ----------
 one('road_arrow', () => poly([[14, 12], [30, 12], [52, 32], [30, 52], [14, 52], [32, 32]], '#E3D4FF', { sw: 4 }));
 
-writeArt('spec/props_hold.json', JSON.stringify({ atlas: 'props_hold', bundle: 'core' }, null, 2) + '\n');
+// ---------- Cổng thu nhỏ cho HUD (K-260101-216) ----------
+// Hiện ở 24×50 nên vẽ riêng: nét mực 4, ít chi tiết, ba DÁNG khác nhau (liền khối / trượt lệch theo vết gãy / rời hai khúc).
+const ICON = { stroke: C.ink, sw: 4 };
+const icon = (name, draw) => {
+  const body = [rect(0, 0, 48, 96, '#8790D6', { sw: 0, rx: 7 }), draw()].flat(Infinity).filter(Boolean).join('');
+  writeArt(`${OUT}/gate_icon_${name}.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 96" width="48" height="96">${body}</svg>\n`);
+};
+const towerTop = [[4, 29], [4, 10], [8, 4], [17, 4], [17, 12], [31, 12], [31, 4], [40, 4], [44, 10], [44, 29]];
+const flip = (p) => p.map(([x, y]) => [x, 96 - y]);
+icon('whole', () => [
+  rect(11, 24, 26, 48, '#CFF8FF', ICON),
+  poly(towerTop, C.steelHi, ICON), poly(flip(towerTop), C.steelHi, ICON),
+  line(14, 21, 34, 21, C.steelL, 4), line(14, 75, 34, 75, C.steelL, 4),
+  poly(ngon(24, 48, 19, 6), C.gold, ICON),
+  poly(ngon(24, 48, 8, 6), C.white, { sw: 0 }),
+]);
+icon('cracked', () => [
+  // nửa trên lệch trái, nửa dưới lệch phải theo một vết gãy chéo; trụ trên mất một góc
+  g('translate(-2 -2)',
+    poly([[12, 24], [36, 24], [36, 38], [12, 46]], '#8FB3C4', ICON),
+    poly([[5, 29], [5, 10], [9, 5], [17, 5], [17, 13], [25, 12], [30, 21], [37, 17], [44, 23], [44, 29]], '#BCC6DA', ICON),
+    poly([[24, 29], [40.5, 38.5], [27, 51], [20, 43], [7.5, 55], [7.5, 38.5]], C.gold, ICON)),
+  g('translate(1 3)',
+    poly([[13, 54], [37, 44], [37, 70], [13, 70]], '#8FB3C4', ICON),
+    poly([[4, 67], [44, 67], [44, 84], [40, 90], [31, 90], [31, 82], [17, 82], [17, 90], [8, 90], [4, 84]], '#BCC6DA', ICON),
+    poly([[40.5, 42], [40.5, 57.5], [24, 67], [7.5, 58], [20, 47], [27, 55]], '#D9AE2E', ICON),
+    polyline([[22, 70], [29, 74], [25, 81]], C.ink, 4)),
+]);
+icon('breaking', () => [
+  // hai khúc rời nhau, khoảng hở rộng ở giữa (HUD đặt dấu «!» vào đó), mảnh vỡ văng
+  g('rotate(-13 24 18)', poly([[6, 31], [6, 13], [10, 7], [18, 7], [18, 14], [32, 15], [37, 8], [43, 13], [42, 24], [34, 30], [29, 24], [22, 34], [15, 27]], '#4E5670', ICON)),
+  g('rotate(12 24 80)', poly([[6, 65], [13, 72], [20, 64], [27, 74], [34, 66], [42, 73], [42, 86], [38, 91], [30, 90], [29, 83], [17, 83], [17, 90], [9, 90], [5, 85]], '#4E5670', ICON)),
+  poly([[5, 42], [15, 45], [8, 55]], C.gold, { sw: 3 }),
+  poly([[43, 38], [43, 52], [33, 47]], C.gold, { sw: 3 }),
+]);
+
+// ---------- Dấu trúng cổng: tia trắng lệch nhịp trong vòng gãy, không cam để bé không tưởng là báo đòn ----------
+one('hit_gate', () => {
+  const spikes = Array.from({ length: 16 }, (_, i) => {
+    const a = (i * Math.PI) / 8 - Math.PI / 2;
+    const r = (i % 2 ? 12 : i % 4 ? 20 : 29);
+    return [32 + Math.cos(a) * r, 32 + Math.sin(a) * r];
+  });
+  const arc = (a0, a1, w, c) => {
+    const p = (a) => `${(32 + 28 * Math.cos(a)).toFixed(2)} ${(32 + 28 * Math.sin(a)).toFixed(2)}`;
+    return path(`M${p(a0)}A28 28 0 0 1 ${p(a1)}`, 'none', { stroke: c, sw: w });
+  };
+  const arcs = [0, 1, 2, 3].map((i) => [i * Math.PI / 2 + 0.36, (i + 1) * Math.PI / 2 - 0.36]);
+  return [
+    arcs.map(([a, b]) => arc(a, b, 7.5, C.ink)), arcs.map(([a, b]) => arc(a, b, 3.5, C.white)),
+    poly(spikes, C.white, { sw: 3.5 }),
+    poly(ngon(32, 32, 6, 6), '#BFD0E8', { sw: 2.5 }),
+  ];
+});
+
+// ---------- Huy hiệu «Người Giữ Cổng»: khiên viền vàng mang chính cái cổng, hai cánh lưỡi thép ----------
+one('title_gate', () => {
+  const wing = [
+    poly([[20, 42], [1, 34], [3, 22], [20, 30]], C.steelL, INK),
+    poly([[20, 30], [1, 19], [2, 5], [22, 18]], C.steelHi, INK),
+  ];
+  return [
+    wing, g('translate(64 0) scale(-1 1)', wing),
+    poly([[13, 9], [32, 2], [51, 9], [50, 42], [32, 62], [14, 42]], C.gold, INK),
+    poly([[19, 14], [32, 9], [45, 14], [44, 39], [32, 53], [20, 39]], C.armor, { sw: 2.5 }),
+    rect(27, 17, 10, 28, '#CFF8FF', { sw: 2.5 }),
+    poly([[22, 21], [22, 12], [28, 12], [28, 15], [36, 15], [36, 12], [42, 12], [42, 21]], C.steelHi, { sw: 2.5 }),
+    poly([[22, 37], [42, 37], [41, 41], [32, 50], [23, 41]], C.steelHi, { sw: 2.5 }),
+    poly(ngon(32, 29, 9, 6), C.gold, { sw: 2.5 }),
+    poly(ngon(32, 29, 3.6, 6), C.white, { sw: 0 }),
+  ];
+});
+
+const sizes = Object.fromEntries(['whole', 'cracked', 'breaking'].map((s) => [`gate_icon_${s}`, [48, 96]]));
+writeArt('spec/props_hold.json', JSON.stringify({ atlas: 'props_hold', bundle: 'core', sizes }, null, 2) + '\n');
