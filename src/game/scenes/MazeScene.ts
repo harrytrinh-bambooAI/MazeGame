@@ -93,7 +93,7 @@ const ART_RETRIES = 2;
 const ART_RETRY_MS = 3000;
 
 /** Lý do nút Giúp không được (host trả `helpNo`) → biểu tượng ngắn. */
-const HELP_NO: Record<string, string> = { giver_down: '💤', cooldown: '⏳', no_target: '🔍', out_of_range: '🔍', full_hp: '❤️', bad_target: '🔍' };
+const HELP_NO: Record<string, string> = { giver_down: '💤', cooldown: '⏳', no_target: '🔍', out_of_range: '🔍', full_hp: '✅', bad_target: '🔍' };
 
 const MAX_STEPS_PER_FRAME = 6;
 const MAX_STEPS_FAST = 40;
@@ -1167,7 +1167,7 @@ export class MazeScene extends Phaser.Scene {
         break;
       case 'helpOk':
         // Máy NGƯỜI CHO trừ bình sau khi host xác nhận (sim không có túi đồ); người nhận thấy tim bay.
-        if (ev.to === this.mySeat) app.toast('💖 Bạn cho bạn uống bình!', 'info');
+        if (ev.to === this.mySeat) app.toast('🧪 Bạn cho bạn uống bình!', 'info');
         if (ev.from === this.mySeat) {
           this.helpPending = 0;
           void app.cmd('inventory.useConsumable', { consumableId: 'hp_potion' }).then((r) => r && app.toast(`🤝 Đã giúp bạn · còn ${(r as { left: number }).left} bình.`, 'info'));

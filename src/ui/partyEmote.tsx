@@ -7,7 +7,7 @@ import { EMOTES, EMOTE_COOLDOWN_MS } from '@/party/emote';
 import { useStore } from './hooks';
 import './partyEmote.css';
 
-const LABELS = ['Chào', 'Tuyệt', 'Thương', 'Vui', 'Ồ', 'Cứu', 'Ăn mừng', 'Chờ'];
+const LABELS = ['Chào', 'Tuyệt', 'Cố lên', 'Vui', 'Ồ', 'Cứu', 'Ăn mừng', 'Chờ'];
 const SIZE = 52;
 const GAP = 8;
 

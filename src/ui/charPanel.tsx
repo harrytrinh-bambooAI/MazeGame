@@ -70,7 +70,7 @@ function Panel({ app }: { app: App }) {
           </div>
           <ul class="cp-stats" data-testid="char-panel-stats" aria-label="Chỉ số">
             <li class="cp-power" data-testid="char-panel-power" title="Chiến lực">⚡ <b>{fmt(power)}</b></li>
-            <li title="HP"><Icon atlas="icons_core" frame="heart" size={18} /><b>{fmt(stats.hp)}</b></li>
+            <li title="HP"><Icon atlas="icons_core" frame="potion_hp" size={18} /><b>{fmt(stats.hp)}</b></li>
             <li title="Mana"><Icon atlas="icons_core" frame="mana" size={18} /><b>{fmt(stats.mana)}</b></li>
             <li><small>ATK</small><b>{fmt(stats.atk)}</b></li>
             <li><small>DEF</small><b>{fmt(stats.def)}</b></li>

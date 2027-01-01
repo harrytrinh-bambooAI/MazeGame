@@ -759,7 +759,7 @@ export class HudScene extends Phaser.Scene {
         const r = w.helpTargetFor(me);
         if ('reason' in r) {
           ready = false;
-          glyph = r.reason === 'full_hp' ? '❤️' : '🔍';
+          glyph = r.reason === 'full_hp' ? '✅' : '🔍';
         }
       }
       this.touchUi?.setHelp(ready, glyph, cdLeft / Math.max(1, w.scale?.helpCooldownMs ?? 8000));

@@ -1,18 +1,20 @@
 // IN-25 + SET-TIER-COLOR: lợi ích từng mốc bộ (luôn đủ 6 mốc, mốc chưa đạt khoá mờ) + dấu combo (biểu tượng nấc + màu viền + n/12).
+import type { ComponentChildren } from 'preact';
 import type { App } from '@/app/App';
 import { SET_TIER_LIVE, setBonusTable, type SetStatus } from '@/domain/items/equipment';
+import { Icon } from './icons';
 import './setBenefits.css';
 
-export const STAT_ICON: Record<string, string> = { hp: '❤️', mana: '💧', atk: '⚔️', def: '🛡️', speed: '👟' };
+export const STAT_ICON: Record<string, ComponentChildren> = { hp: <Icon atlas="icons_core" frame="potion_hp" size={14} />, mana: '💧', atk: '⚔️', def: '🛡️', speed: '👟' };
 const SET_TOTAL = 12;
 
-function effectLabel(app: App, e: Record<string, unknown>, mult: number, fallback: string): string {
+function effectLabel(app: App, e: Record<string, unknown>, mult: number, fallback: string): ComponentChildren {
   if ('special' in e) return `✨ ${fallback}`;
   const stat = String(e.stat);
   const v = Number(e.value) * mult;
   const num = e.kind === 'pct' ? `${v < 0 ? '−' : '+'}${Math.round(Math.abs(v) * 1000) / 10}%` : `+${Math.round(v)}`;
   const name = (app.content.itemization.affixes as Record<string, { name: string } | undefined>)[stat]?.name ?? stat;
-  return `${STAT_ICON[stat] ?? name} ${num}`;
+  return <>{STAT_ICON[stat] ?? name} {num}</>;
 }
 
 /** Màu nấc; bộ có hệ trong setTiers.colorByElement (Bóng Đêm Sao = Ám, K-251231-611) dùng màu của hệ. */

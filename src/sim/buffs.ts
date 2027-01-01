@@ -27,7 +27,7 @@ export const BUFFS: Readonly<Record<BuffId, BuffDef>> = {
   /** Tăng tốc chạy: tốc độ chạy × (1 + amount). [tạm] */
   speed: { id: 'speed', icon: '👟', durationMs: 20000, amount: 0.25 },
   /** Tăng hồi máu: hồi `amount` × máu tối đa mỗi giây. [tạm] */
-  regen: { id: 'regen', icon: '❤️', durationMs: 15000, amount: 0.03 },
+  regen: { id: 'regen', icon: '🌿', durationMs: 15000, amount: 0.03 },
   /** Tăng sát thương: mọi đòn lên quái/boss × (1 + amount). [tạm] */
   damage: { id: 'damage', icon: '💥', durationMs: 20000, amount: 0.3 },
   /** Hồi chiêu ngay: xoá hồi chiêu K / L / Space đang chạy (tức thì). */

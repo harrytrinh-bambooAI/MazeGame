@@ -110,7 +110,7 @@ function Body({ app, card, portrait }: { app: App; card: InfoCard; portrait: Com
           })}
         </div>
         <ul class="ic-stats" data-testid="pcard-stats" aria-label="Chỉ số">
-          <li title="HP"><Icon atlas="icons_core" frame="heart" size={18} /><b>{fmt(st['hp'] ?? 0)}</b></li>
+          <li title="HP"><Icon atlas="icons_core" frame="potion_hp" size={18} /><b>{fmt(st['hp'] ?? 0)}</b></li>
           <li title="Mana"><Icon atlas="icons_core" frame="mana" size={18} /><b>{fmt(st['mana'] ?? 0)}</b></li>
           <li><small>ATK</small><b>{fmt(st['atk'] ?? 0)}</b></li>
           <li><small>DEF</small><b>{fmt(st['def'] ?? 0)}</b></li>
