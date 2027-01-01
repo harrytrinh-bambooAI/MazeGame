@@ -966,7 +966,7 @@ function sTips() {
     ['Xưởng', `Chế tạo luôn thành công và cho xem trước món nhận được; chọn biến thể thuộc tính (Tấn công / Chống chịu / Năng lượng). Thiếu Lõi thì đổi ${D.loot.boss.badgesPerCore} Huy hiệu lấy 1 Lõi.`],
     ['Farm trang sách', `Làm hợp đồng ${esc(D.quests.reward.pages.templates.map((t) => D.quests.templates.find((x) => x.id === t)?.name ?? t).join(', '))}: ${D.quests.reward.pages.byDifficulty.medium}/${D.quests.reward.pages.byDifficulty.hard}/${D.quests.reward.pages.byDifficulty.very_hard} trang theo độ khó. Độ khó Rất khó còn tăng EXP ×${num(D.quests.difficulties.find((d) => d.id === 'very_hard').rewardMul, 1)} và vàng ×${num(D.quests.difficulties.find((d) => d.id === 'very_hard').goldMul, 1)}.`],
     ['Đồ rơi', `Đồ tự bay vào balo, không cần nhặt. Quái tinh anh thưởng ×${num(D.loot.elite.expMultiplier, 1)} EXP và vàng, rơi trang bị ${pct(D.loot.sources.elite.equipChance, 0)} (quái thường ${pct(D.loot.sources.enemy.equipChance, 0)}). Rương: ${pct(D.loot.sources.chest.equipChance, 0)} có trang bị.`],
-    ['Bùa & la bàn', `La bàn đom đóm chỉ hướng mục tiêu ${sec(cons.firefly_compass.effect.durationMs)}; Bùa ổn định tạm ngừng tường động ${sec(cons.stabilizer_charm.effect.durationMs)} (rơi từ quái/rương). Giày gió +${pct(cons.wind_boots.effect.amount, 0)} tốc độ ${sec(cons.wind_boots.effect.durationMs)}.`],
+    ['Giày gió', `Giày gió +${pct(cons.wind_boots.effect.amount, 0)} tốc độ ${sec(cons.wind_boots.effect.durationMs)}.`],
   ];
   const keys = [
     ['Di chuyển', `${k('up')} ${k('left')} ${k('down')} ${k('right')}`],

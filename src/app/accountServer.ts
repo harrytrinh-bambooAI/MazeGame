@@ -373,13 +373,20 @@ export class SyncedAccountStore implements AccountStore {
       this.onNewer(); // không tải được nhân vật về máy này: không hỏi máy chủ, không báo sai ID
       return { ok: false, newer: true, lockLeftMs: 0, triesLeft: MAX_FAILS };
     }
+    // PD-815: không gọi được máy chủ (khác 404 / 429) thì không nói «ID sai»; đếm và khóa giữ nguyên.
+    let down = false;
+    const get = (o?: { login?: boolean }) =>
+      this.api.get(id, o).catch((e: unknown) => {
+        down = !(e instanceof ApiError && (e.status === 404 || e.status === 429));
+        throw e;
+      });
     try {
       // Đọc trước, chưa nhận phiên: bản app này không đọc được thì không đá máy đang chơi và không tính là nhập sai.
-      if (isNewer((await this.api.get(id)).save)) {
+      if (isNewer((await get()).save)) {
         this.onNewer();
         return { ok: false, newer: true, lockLeftMs: 0, triesLeft: MAX_FAILS };
       }
-      const r = await this.api.get(id, { login: true });
+      const r = await get({ login: true });
       const charId = r.save ? await this.bridge.importSave(r.save) : null;
       if (charId) {
         if (here && here !== charId) await this.local.clear(here);
@@ -393,8 +400,9 @@ export class SyncedAccountStore implements AccountStore {
       }
     } catch (e) {
       if (e instanceof ApiError && e.status === 429) return { ok: false, lockLeftMs: LOCK_REMOTE_MS, triesLeft: 0 };
-      // 404 hoặc mất mạng: tính một lần sai ở máy (báo trung tính, sai nhiều bị chặn tạm)
+      // 404 hoặc mất mạng: tính một lần sai ở máy (sai nhiều bị chặn tạm)
     }
-    return missing ? notYet : this.local.login(id);
+    const r = missing ? notYet : await this.local.login(id);
+    return down && !r.ok && !r.lockLeftMs ? { ...r, offline: true } : r;
   }
 }

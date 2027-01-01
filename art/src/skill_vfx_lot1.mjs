@@ -143,19 +143,22 @@ function volcano(i) {
   if (i >= 3 && i <= 6) {
     const k = i - 3;
     const top = CY + 10 - h;
-    const colH = [52, 60, 40, 18][k];
+    const colH = [36, 42, 32, 18][k]; // đỉnh cột ≥ 6 px: nằm trọn trong khung (K-901)
     const op = [1, 1, 0.75, 0.4][k];
     s.add(s.glow(CX, top - colH / 2, colH * 0.7, L2, 0.6 * op));
+    // Tro xám, vẽ sau cột lửa; chặn ở mép trên để không bị khung cắt.
+    for (const [dx, dy] of [[-10, -6], [9, -10], [0, -16]]) {
+      const r = 6 + k * 2;
+      s.add(circle(CX + dx, Math.max(r + 1, top - colH + dy), r, '#5A5068', { op: 0.35 * op }));
+    }
     s.add(path(`M${CX - 7} ${top} Q${CX - 12} ${top - colH * 0.6} ${CX - 3} ${top - colH} Q${CX + 8} ${top - colH * 0.7} ${CX + 7} ${top}Z`, L2, { sw: 2.5, op }));
     s.add(path(`M${CX - 3} ${top} Q${CX - 5} ${top - colH * 0.6} ${CX} ${top - colH * 0.85} Q${CX + 4} ${top - colH * 0.5} ${CX + 3} ${top}Z`, L1, { sw: 0, op }));
     for (let m = 0; m < 6; m++) {
       const a = rad(-160 + m * 28);
       const d = 14 + k * 12;
-      const x = CX + Math.cos(a) * d * 1.3, y = top - colH * 0.6 + Math.sin(a) * d * 0.8 + k * k * 3;
+      const x = CX + Math.cos(a) * d * 1.3, y = Math.max(7, top - colH * 0.6 + Math.sin(a) * d * 0.8 + k * k * 3);
       s.add(rock(x, y, 4.5 - k * 0.6, L2, m * 25, { op }), circle(x, y, 1.6, L0, { op }));
     }
-    // Tro xám.
-    for (const [dx, dy] of [[-10, -6], [9, -10], [0, -16]]) s.add(circle(CX + dx, top - colH + dy, 6 + k * 2, '#5A5068', { op: 0.35 * op }));
   }
   if (i === 3) flash(s, CX, CY - 20, 18, L2);
   return s.toString();
@@ -165,7 +168,7 @@ function volcano(i) {
 function fireStorm(i) {
   const s = new Svg(128);
   const op = [0.8, 1, 1, 1, 0.85, 0.55, 0.25][i];
-  const H = [20, 44, 62, 64, 62, 56, 46][i];
+  const H = [20, 44, 54, 55, 54, 50, 46][i]; // miệng lốc nằm trọn trong khung (K-901)
   const R = [ZR * 0.5, ZR * 0.8, ZR, ZR, ZR, ZR, ZR][i];
   s.add(circle(CX, CY, R, L3, { op: 0.18 * op }), circle(CX, CY, R, 'none', { sw: 2.5, stroke: L2, op: 0.8 * op }));
   s.add(s.glow(CX, CY - H / 2, H * 0.6, L2, 0.5 * op));
@@ -181,7 +184,7 @@ function fireStorm(i) {
   }
   for (let m = 0; m < 7; m++) {
     const a = rad(m * 51 + i * 40);
-    const y = CY - 8 - ((m * 9 + i * 6) % Math.max(10, H));
+    const y = Math.max(5, CY - 8 - ((m * 9 + i * 6) % Math.max(10, H)));
     s.add(diamond(CX + Math.cos(a) * (14 + m * 2), y, 2.2, 3.2, m % 2 ? L1 : L0, { sw: 1, op }));
   }
   if (i === 1) flash(s, CX, CY, 14, L2);

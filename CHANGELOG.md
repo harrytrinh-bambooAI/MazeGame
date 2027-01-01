@@ -14,11 +14,28 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Sửa (chơi chung, có tác dụng khi máy chủ phòng được cập nhật): đổi chủ phòng thì chọn bé đang chơi, không chọn bé đang chờ nên ván không bị ngắt ngang (K-251231-876).
 - Sửa (chơi chung): sau khi đổi chủ phòng, quái có sẵn vẫn đủ máu như trước, vật bổ trợ rơi mới không bị trùng (mất hình), khiên bong bóng không bị khiên đồ đè (K-251231-892).
 - Sửa: nếu dữ liệu một bạn trong máy bị hỏng, game chỉ lấy lại bản sao cho bạn đó; các bạn khác giữ nguyên phần đã chơi (K-251231-861).
+
+- Sửa hình chiêu bị cắt mép: cột lửa Núi Lửa, Bão Lửa, Thiên Lôi, Mưa Sét của Pháp Sư và 7 chiêu khác giờ hiện trọn hình; tầm đánh và sức mạnh giữ nguyên (K-251231-901, Dom).
+- Sửa (điện thoại, iPad): chạm nút Dừng, Balo, Dùng… thì cú chạm đó không còn bấm luôn vào nút vừa hiện dưới ngón tay (trước đây bé bị đưa sang «Chơi cùng») (K-251231-905).
+- Sửa: bản lưu hỏng mà không khôi phục được thì không còn báo «đã được khôi phục từ bản sao lưu» (K-251231-902).
+- Thêm giọng đọc cho câu báo mất mạng khi nhập ID (K-251231-902).
+- Cây kỹ năng không còn hình trái tim: hồi máu dùng lá 🌿, nút Da Dày dùng 🧥 (S98-40).
+- Bản lưu bị lỗi thì game hiện câu tiếng Việt «Nhờ bố mẹ bật mạng rồi mở lại game»; các lỗi kỹ thuật tiếng Anh khác cũng không còn hiện ra cho bé (S98-39).
+- Nhập ID lúc mất mạng (hoặc máy chủ lỗi) thì game nói «Chưa có mạng», không còn báo ID sai; sai nhiều vẫn bị chờ như trước (S98-38).
+- Màn bản đồ: nhóm nhiệm vụ chỉ có một bước thì bỏ số 0/1 ở đầu nhóm; nút Học chơi và Đọc to dùng hình vẽ thay emoji (S98-37).
+- Bản đồ to ở màn đua và chạy nhanh: đồng hồ đua không còn đè lên bản đồ (AC 2-1, 5-11).
+- Sửa: hết vệt sọc nhỏ cạnh hình ổ khoá (nút Bố mẹ) và các hình không vuông khác; sổ hướng dẫn bỏ La bàn, Bùa (K-893).
+- Bản đồ to khi chơi chung: thấy chấm và mặt bạn chạy theo; mở bản đồ không dừng ván của bạn; chip độ trễ không còn đè lên bản đồ (S98-05).
+- Nội bộ: bài kiểm màn bản đồ to được chờ lâu hơn khi máy bận.
+- Khung chi tiết món đồ: điện thoại lớn (932×430) mở cùng kiểu tấm như máy nhỏ, 4 nút một hàng; chữ «Bán · …» không còn bị cắt ở điện thoại, iPad, máy tính; Cửa hàng ở 844×390 thấy đủ chỉ số.
+- Sửa: nút 🔄 (máy đang không lưu được) không còn đè ô nhiệm vụ khi gợi ý dài hoặc chơi chung; trong ván nút đứng ở cột trái, cạnh bản đồ nhỏ hoặc dưới khung máu (K-251231-899).
 - Sửa (chơi chung): các bé đứng sát nhau thì hàng icon buff trên đầu xếp chồng lên, không còn che nhau (K-251231-777, PD-714).
 - Cân bằng (Sát Thủ): Phi Tiêu giảm sát thương đòn thường thêm (0,52 → 0,42) (PD-808).
 - Sửa: không còn lỗi khi vẽ số sát thương / thưởng về muộn sau khi đã qua màn; cũng không hiện mũi tên cổng của màn cũ trên màn mới (K-251231-886).
 - Sửa (chơi chung): khi đổi chủ phòng giữa ván, quái ra sau vẫn đủ trâu như trước và sức mạnh Dược Sĩ đang ban không bị mất (K-251231-739).
 - Sửa: quái và rương không còn rơi La bàn đom đóm, Bùa ổn định (hai món chưa dùng được; bé đang có vẫn còn trong Balo); bản thử 3D không còn trừ mất đèn lồng (K-251231-761).
+- Chuẩn bị chiêu lớn tầng 4 (đang khoá): đòn cỗ máy lên boss có hình như đòn lên quái; bản chơi 3D cũng có cỗ máy khi tầng 4 mở (K-251231-752).
+- Chuẩn bị chiêu lớn tầng 4 (đang khoá): trên cây Trấn Phái ô tầng 4 nằm cạnh đúng Lối, không còn đè nút và nhãn bên cạnh; cây và bảng chi tiết dùng đúng hình chiêu lớn (K-251231-779).
 - Sửa (Sát Thủ): quầng sáng khi tung chiêu không còn đè trắng lên hình chiêu (rõ nhất ở Lướt Liên Hoàn) (K-251231-870).
 - Cân bằng (nghề mới): Vạc Thuốc đánh xa hơn (2,5 ô) và mạnh hơn một chút; Dao, Phi Tiêu, Móng Vuốt của Sát Thủ giảm sát thương đòn thường (K-251231-874).
 - Sửa (chơi chung): bé mới vào nhận lại đúng số chỗ của bạn đã rời thì chờ ván sau yên ổn: chớp mạng không bị kéo vào ván rồi đứng im, và đội trưởng không còn thấy nút ➕ mời mãi không được.
@@ -54,12 +71,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Sửa: sau khi máy tự lấy lại bản cũ, đồng bộ nhiều nhân vật hoặc rớt mạng giữa chừng không còn làm mất đồ vừa chơi; hai tab không gửi bản cũ lên máy chủ (K-251231-852).
 - Sửa: máy bị hỏng dữ liệu rồi tự lấy lại bản cũ không còn đè bản tốt hơn trên máy chủ; có mạng thì tiến độ tự về (K-251231-846).
 - Nội bộ (chơi chung): thêm danh sách cờ thứ hai để bản sau bật nghề mới mà máy 0.9.6 vẫn thấy bạn trong phòng; bé chơi y như cũ (K-251231-843).
-- Nội bộ: sửa cách dựng một ca kiểm tự động đổi Kiếm ↔ Búa (tắt Tự mặc đồ trong ca); game không đổi (K-251231-837).
-- Nội bộ: sửa 3 ca kiểm tự động về đổi vũ khí đổi bộ chiêu (dựng sai, game không lỗi: cả Búa, Gậy 2 tay, Súng, Nỏ, Pháo, Phi Tiêu, Móng Vuốt, Vạc Thuốc, Ống Phun đều đổi đúng bộ chiêu) (K-251231-810).
-- Sửa: trên điện thoại màn thấp, Kho chiêu của Pháp Sư khi có chiêu phụ Trấn Phái không còn bị cắt mất hàng cuối; bé thấy đủ 4 hàng chiêu mà không phải cuộn (K-251231-778).
 - Sửa: Sát Thủ và Dược Sĩ có chiêu nhập môn ở phím K từ cấp 3 (nhân vật đã có nhận ngay), nên không còn kẹt nhiệm vụ "thử chiêu" (K-251231-821).
 - Cân bằng: đòn đánh thường của Dược Sĩ mạnh hơn (Bình Ném, Ống Phun, Vạc Thuốc); Vạc Thuốc đánh nhanh hơn và đỡ chậm chân (K-251231-821).
-- Nội bộ: vũ khí Dẫn Lối (quà mốc) của Sát Thủ và Dược Sĩ được gắn khoá nghề như các món cùng nghề; bé chơi không thấy gì đổi (K-251231-828).
 - Sửa (chơi chung qua mạng): mạng khựng một chút không còn làm vòng đỡ bạn dậy tính lại từ đầu (K-251231-839).
 - Sửa: máy chủ dữ liệu từ chối lệnh ghi an toàn thì bé vẫn lưu được và bản cũ vẫn không đè bản mới (K-251231-844).
 - Mới: khi đang chơi mà không lưu được (dữ liệu của bản game mới hơn) có nút 🔄 viền vàng đứng suốt để cập nhật (K-251231-838).
@@ -71,15 +84,21 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Sửa: máy gặp dữ liệu do bản game mới hơn ghi thì vẫn chơi được nhưng không lưu đè gì lên dữ liệu đó, hiện 🔄 và hỏi bản mới (K-251231-825).
 - Sửa: khi tài khoản đã có bản lưu của bản game mới hơn, máy vẫn mở được nhân vật, bàn phím ID không bị đơ, hiện 🔄 thay cho báo sai ID và không đẩy máy đang chơi ra (K-251231-817).
 - Sửa: máy còn bản game cũ dùng chung ID không còn ghi đè bản lưu mới hơn trên máy chủ; máy gặp dữ liệu của bản mới hơn thì giữ nguyên, không quay về bản sao cũ (K-251231-805).
+- Chuẩn bị màn bản đồ to (chưa hiện trên màn): đọc được thư đang chuyển để sau này đặt tên nhiệm vụ "Thư tới <vùng>" (K-251231-790).
+- Chuẩn bị màn bản đồ to (chưa hiện trên màn): gom đủ bước nhiệm vụ kèm bước nên làm tiếp, nhóm mở cổng, quái, lời chú ý và việc phụ của map đang chơi (K-251231-790).
+- Chuẩn bị màn bản đồ to (chưa hiện trên màn): câu cách đánh 22 quái, 5 trùm và các lời Chú ý đã thành dữ liệu; có cách chia trang cho hai cột bên (K-251231-790).
+- Chuẩn bị màn bản đồ to: 21 hình mới cho mục "Chú ý", hình Tí Tách, và tia sét tầng đầu của cỗ máy Sét vẽ lại cho dễ thấy (hình đã có trong bộ ảnh, chưa gắn vào màn chơi) (K-251231-783, K-251231-772).
+
+## [0.9.7] · 2027-01-01
+- Nội bộ: sửa cách dựng một ca kiểm tự động đổi Kiếm ↔ Búa (tắt Tự mặc đồ trong ca); game không đổi (K-251231-837).
+- Nội bộ: sửa 3 ca kiểm tự động về đổi vũ khí đổi bộ chiêu (dựng sai, game không lỗi: cả Búa, Gậy 2 tay, Súng, Nỏ, Pháo, Phi Tiêu, Móng Vuốt, Vạc Thuốc, Ống Phun đều đổi đúng bộ chiêu) (K-251231-810).
+- Sửa: trên điện thoại màn thấp, Kho chiêu của Pháp Sư khi có chiêu phụ Trấn Phái không còn bị cắt mất hàng cuối; bé thấy đủ 4 hàng chiêu mà không phải cuộn (K-251231-778).
+- Nội bộ: vũ khí Dẫn Lối (quà mốc) của Sát Thủ và Dược Sĩ được gắn khoá nghề như các món cùng nghề; bé chơi không thấy gì đổi (K-251231-828).
 - Nội bộ: sửa một bài kiểm tự động cũ theo luật mở tầng 4; tầng 4 vẫn khoá, bé chơi y như cũ (K-251231-818).
 - Sửa: bấm "Dùng" hai lần thật nhanh (đèn lồng, Giày Gió, Khiên bong bóng, bình máu ở bản 3D) chỉ mất 1 món (K-251231-796).
 - Sửa (chơi chung qua mạng): một bé rời hẳn, bé khác vào trùng chỗ rồi đổi chủ phòng thì Thẻ Đội vẫn hiện đúng bé đã chơi (K-251231-796).
 - Sửa (chơi chung qua mạng): đang chờ chủ phòng cho món (Giày Gió / Khiên bong bóng) mà bé bấm thêm hoặc rời màn thì không còn hiện câu "Chưa cần" sai (K-251231-796).
 - Nội bộ: gộp bản Dược Sĩ 0.9.7 với nhánh Giáp Cỗ Máy trên nhánh tích hợp riêng, tầng 4 vẫn khoá nên bé chơi y như cũ (K-251231-775).
-- Chuẩn bị màn bản đồ to (chưa hiện trên màn): đọc được thư đang chuyển để sau này đặt tên nhiệm vụ "Thư tới <vùng>" (K-251231-790).
-- Chuẩn bị màn bản đồ to (chưa hiện trên màn): gom đủ bước nhiệm vụ kèm bước nên làm tiếp, nhóm mở cổng, quái, lời chú ý và việc phụ của map đang chơi (K-251231-790).
-- Chuẩn bị màn bản đồ to (chưa hiện trên màn): câu cách đánh 22 quái, 5 trùm và các lời Chú ý đã thành dữ liệu; có cách chia trang cho hai cột bên (K-251231-790).
-- Chuẩn bị màn bản đồ to: 21 hình mới cho mục "Chú ý", hình Tí Tách, và tia sét tầng đầu của cỗ máy Sét vẽ lại cho dễ thấy (hình đã có trong bộ ảnh, chưa gắn vào màn chơi) (K-251231-783, K-251231-772).
 - Nội bộ: thêm kiểm tự động cho chỉ số giữa ván chơi chung và món Giày Gió / Khiên bong bóng (K-251231-774).
 - Sửa (chơi chung qua mạng): đổi đồ giữa màn, khiên bộ đồ vẫn giữ mức trần như lúc vào phòng (K-251231-774).
 - Sửa (chơi chung qua mạng): bé mới vào phòng trùng số ghế của bé đã rời không còn làm Thẻ Đội hiện sai bé (K-251231-774).

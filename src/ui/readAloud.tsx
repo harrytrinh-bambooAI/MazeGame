@@ -1,4 +1,5 @@
 // Đọc to bằng giọng Việt (logic ở src/app/speech.ts): nút 🔊 trên thẻ/hội thoại, công tắc "Đọc to", hook tự đọc.
+import { Icon } from './icons';
 import { useEffect, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import { shouldAutoRead, speech } from '@/app/speech';
@@ -67,7 +68,7 @@ export function SpeakButton({ text, testid = 'speak' }: { text: string; testid?:
 
 /** Công tắc "🔊 Đọc to" (Tạm dừng, coach). Bật = có tiếng mẫu ngay trong lần chạm (iOS cần thao tác người dùng).
  *  `compact`: chỉ biểu tượng (trong khung coach); không có giọng thì chạm để xem cách cài. */
-export function ReadAloudToggle({ app, compact = false }: { app: App; compact?: boolean }) {
+export function ReadAloudToggle({ app, compact = false, ic = 24 }: { app: App; compact?: boolean; ic?: number }) {
   const on = useStore(app.store, (s) => s.settings.readAloud);
   const sp = useSpeech();
   const [note, setNote] = useState(false);
@@ -89,7 +90,9 @@ export function ReadAloudToggle({ app, compact = false }: { app: App; compact?: 
           else speech.stop();
         }}
       >
-        <span aria-hidden="true">{ready ? '🔊' : '🔇'}</span>
+        <span aria-hidden="true">
+          <Icon atlas="icons_ui" frame={ready ? 'sound_on' : 'sound_off'} size={compact ? 28 : ic} />
+        </span>
         {!compact && <span class="speak-label">Đọc to</span>}
       </button>
       {!ready && (!compact || note) && <SpeechNote />}

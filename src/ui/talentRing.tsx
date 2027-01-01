@@ -8,7 +8,7 @@ import type { CharacterRecord } from '@/domain/records';
 import { Icon } from './icons';
 import { LaneHint } from './laneHint';
 import { hintSetOf } from './laneHintModel';
-import { RING_LAYOUT } from './talentRingLayout';
+import { RING_LAYOUT, RING_T4 } from './talentRingLayout';
 import { ResetDialog, elClass, loiIcon } from './talentShared';
 import type { LoiView, RingNode, RingState, RingT4, RingView } from './talentModel';
 import './talentRing.css';
@@ -31,10 +31,10 @@ const TYPE_ICON = { L: '⚙', F: '✨', V: '🗡', H: '✦' } as const;
 const WEAPON_NAME: Record<string, string> = { sword: 'Kiếm', hammer: 'Búa', wand: 'Gậy phép', scepter: 'Quyền trượng', bow: 'Cung', crossbow: 'Nỏ', beam_cannon: 'Pháo tia sáng', gun: 'Súng ánh sáng' };
 
 type Pt = readonly [number, number];
-type Sizes = { small: number; big: number; not: number; core: number };
+type Sizes = { small: number; big: number; not: number; core: number; t4: number };
 const graphemes = (s: string): string[] => (typeof Intl !== 'undefined' && 'Segmenter' in Intl ? [...new Intl.Segmenter('vi', { granularity: 'grapheme' }).segment(s)].map((x) => x.segment) : Array.from(s));
 /** Cỡ nút (px) theo khổ: khớp @media (min-height: 420px) trong talentRing.css. */
-const sizesOf = (): Sizes => (window.matchMedia('(min-height: 420px)').matches ? { small: 48, big: 64, not: 72, core: 68 } : { small: 44, big: 56, not: 62, core: 60 });
+const sizesOf = (): Sizes => (window.matchMedia('(min-height: 420px)').matches ? { small: 48, big: 64, not: 72, core: 68, t4: 36 } : { small: 44, big: 56, not: 62, core: 60, t4: 30 });
 const sizeOf = (n: RingNode, z: Sizes) => (n.cost === 3 ? z.not : n.kind === 'minor' ? z.small : z.big);
 const sizeClass = (n: RingNode) => (n.cost === 3 ? 'not' : n.kind === 'minor' ? 'small' : 'big');
 
@@ -213,7 +213,7 @@ function T4Detail({ t }: { t: RingT4 }) {
   return (
     <div class="tr-detail" data-testid="talent-detail">
       <div class="dh">
-        <span class="ic"><img src={loiIcon(t.laneId, 't4')} alt="" /></span>
+        <span class="ic"><Icon atlas="icons_skills" frame={`tal_${t.laneId}_t4`} size={30} /></span>
         <span class="nm">
           <b data-testid="talent-node-name">{t.name}</b>
           <small>⚙ {t.laneName}</small>
@@ -281,10 +281,9 @@ export function RingBook({ app, c, v, rv, village, subTabs, onSwapped }: RingBoo
   const b = H / 2 - z.not / 2 - 6;
   const a = Math.min(W / 2 - z.not / 2 - 6, b * 2);
   const c0: Pt = [W / 2, H / 2];
-  const P = (id: string): Pt => {
-    const p = layout.nodes[id] ?? [0, 0];
-    return [c0[0] + p[0] * a, c0[1] + p[1] * b];
-  };
+  const at = (p: readonly [number, number]): Pt => [c0[0] + p[0] * a, c0[1] + p[1] * b];
+  const t4Pos = rv.t4 ? RING_T4[rv.t4.laneId] : undefined;
+  const P = (id: string): Pt => at(t4Pos?.nodes?.[id] ?? layout.nodes[id] ?? [0, 0]);
   const J = (id: string): Pt => {
     const p = layout.joints[id] ?? [0, 0];
     return [c0[0] + p[0] * a, c0[1] + p[1] * b];
@@ -360,17 +359,18 @@ export function RingBook({ app, c, v, rv, village, subTabs, onSwapped }: RingBoo
               {rv.t4 && (
                 <button
                   type="button"
-                  class={`nd big t4 ${T4_VIS[rv.t4.state]} el-${rv.nodes.find((n) => n.laneId === rv.t4!.laneId)?.el ?? 'kim'}${t4Sel ? ' sel' : ''}`}
-                  style={{ left: W - z.big / 2 - 4, top: H - z.big / 2 - 2 }}
+                  class={`nd t4${(t4Pos?.at[1] ?? 0) < 0 ? ' up' : ''} ${T4_VIS[rv.t4.state]} el-${rv.nodes.find((n) => n.laneId === rv.t4!.laneId)?.el ?? 'kim'}${t4Sel ? ' sel' : ''}`}
+                  style={{ left: at(t4Pos?.at ?? [0, 0])[0], top: at(t4Pos?.at ?? [0, 0])[1] }}
                   data-nav
                   data-testid="talent-node-t4"
                   data-state={rv.t4.state}
+                  data-lane={rv.t4.laneId}
                   aria-pressed={t4Sel}
                   aria-label={`${rv.t4.name} · tầng 4 · ${rv.t4.state === 'owned' ? 'đã mở' : rv.t4.state === 'level' ? `cần cấp ${rv.t4.lvl}` : rv.t4.state === 'quest' ? `cần ${rv.t4.trial}` : 'cần 2 nút Lối'}`}
                   onClick={() => setSel('t4')}
                 >
                   <span class="face">
-                    <img src={loiIcon(rv.t4.laneId, 't4')} alt="" />
+                    <Icon atlas="icons_skills" frame={`tal_${rv.t4.laneId}_t4`} size={z.t4} />
                   </span>
                   <span class={`bd ${rv.t4.state === 'owned' ? 'ok' : 'lv'}`} aria-hidden="true">{t4Badge(rv.t4)}</span>
                 </button>

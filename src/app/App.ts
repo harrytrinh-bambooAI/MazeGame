@@ -32,6 +32,7 @@ import { loadSettings, saveSettings, type Settings } from './settings';
 import { createStore, type Store } from './store';
 import { deviceInfo, createLogRuntime, LOG_APP_ID, type LogRuntime } from './sessionLogger';
 import { errorLog } from './errors';
+import { SAVE_ERROR_TEXT } from '@/core/kidText';
 import { APP_VERSION } from './version';
 import { Telemetry } from './telemetry';
 import { TUTORIALS } from './tutorials';
@@ -337,7 +338,11 @@ export class App {
         this.logs.log.event('dom', { ev: type, ...trimData(rest) });
       }
       if (e.type === 'save.restored') this.toast('Dữ liệu lỗi đã được khôi phục từ bản sao lưu.', 'warn');
-      if (e.type === 'save.error') this.store.set({ error: e.message });
+      if (e.type === 'save.error') {
+        console.error('Lỗi bản lưu', e.message);
+        errorLog.add(e.message);
+        this.store.set({ error: SAVE_ERROR_TEXT });
+      }
       if (e.type === 'save.newer') (this.store.set({ unsaved: true }), this.onNewer());
       if (e.type === 'domain' && e.event.type === 'character.levelUp') {
         const to = Number(e.event['to']);

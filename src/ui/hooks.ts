@@ -102,9 +102,9 @@ export function useCompact(): boolean {
  *  ít chữ, nhóm bằng biểu tượng. Trùng khối CSS "Điện thoại ngang" thứ hai trong styles.css. */
 export const PHONE_LAND_MQ = '(min-width: 600px)'; // D11: không còn điều kiện chiều cao
 
-/** Điện thoại ngang cỡ lớn (≥ 860 px): chi tiết món là cột riêng thay vì tấm trượt (DES-BAG-01). */
+/** iPad / PC (≥ 860 px, cao > 500): chi tiết món là cột riêng. Điện thoại cỡ lớn dùng tấm như 667 (K-251231-900: cột 190 px không chứa nổi 4 nút một hàng). */
 export function useMedia860(): boolean {
-  return useMedia('(min-width: 860px)');
+  return useMedia('(min-width: 860px) and (min-height: 501px)');
 }
 
 export function usePhoneLand(): boolean {

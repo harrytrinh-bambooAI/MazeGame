@@ -935,6 +935,14 @@ export class HudScene extends Phaser.Scene {
       version: m.version,
       hero: tile(w.hero.pos),
       npcs: npcMapIcons(w.npcs, w.content.npcs).map((n) => ({ x: n.tx + 0.5, y: n.ty + 0.5, frame: n.frame })),
+      mates: this.maze.party
+        ? w.heroes
+            .filter((o) => o !== w.hero && !o.removed)
+            .map((o) => {
+              const prof = this.maze.party!.info.profiles[o.seat];
+              return { ...tile(o.pos), color: `#${this.mateColor(o.seat).toString(16).padStart(6, '0')}`, frame: prof ? portraitFrame(prof.cls, prof.g) : '' };
+            })
+        : [],
       goal: goal ? tile(goal) : null,
     };
   }
@@ -963,6 +971,25 @@ export class HudScene extends Phaser.Scene {
     }
     if (this.prompt.visible && this.prompt.text) out.push({ id: 'prompt', r: this.toCss(this.prompt.x - this.prompt.displayWidth / 2, this.prompt.y - this.prompt.displayHeight / 2, this.prompt.displayWidth, this.prompt.displayHeight) });
     return out;
+  }
+
+  private reloadChipAt = '';
+  /** NU-2: nút 🔄 «không được lưu» (DOM) đứng ở cột trái — ô nhiệm vụ bên phải cao theo số dòng nên không đặt cạnh nó.
+      Bản đồ nhỏ ở trái → bên phải bản đồ (và lưới đội 4–6); không thì ngay dưới khung trạng thái / đội. */
+  private placeReloadChip() {
+    if (!this.app.store.get().unsaved) return;
+    const rects = this.panelRects();
+    const map = this.miniLeft ? rects.find((p) => p.id === 'minimap')?.r : undefined;
+    const x = map ? Math.max(map.x + map.w, ...rects.filter((p) => p.id.startsWith('team6-')).map((p) => p.r.x + p.r.w)) : this.toCss(this.L, 0).x;
+    const y = map ? map.y : Math.max(...rects.filter((p) => /^(status|team|engine-gauge)/.test(p.id)).map((p) => p.r.y + p.r.h));
+    // Vùng chạm thẻ đội (≥ 44 px) thò xuống dưới hàng thẻ, nút đập phóng to → chừa thêm mép trên.
+    const at = `${Math.round(x + 8)},${Math.round(y + (map ? 4 : 20))}`;
+    if (at === this.reloadChipAt) return;
+    this.reloadChipAt = at;
+    const [cx, cy] = at.split(',');
+    document.documentElement.style.setProperty('--hud-chip-x', `${cx}px`);
+    document.documentElement.style.setProperty('--hud-chip-y', `${cy}px`);
+    document.documentElement.dataset['hudChip'] = '1';
   }
 
   /** Chữ HUD nhỏ nhất đang hiện (CSS px) — test D3 chữ ≥ 11px. */
@@ -1154,6 +1181,11 @@ export class HudScene extends Phaser.Scene {
     }
   }
 
+  /** Màu chấm đồng đội (bản đồ nhỏ + màn bản đồ to): màu nghề, thiếu thì màu chỗ. */
+  private mateColor(seat: number) {
+    return CLASS_COLORS[this.maze.party?.info.profiles[seat]?.cls ?? ''] ?? SEAT_COLORS[seat % 3]!;
+  }
+
   private updateMinimap() {
     const m = this.mini;
     const w = this.maze.world;
@@ -1167,7 +1199,7 @@ export class HudScene extends Phaser.Scene {
       const others = w.heroes.filter((o) => o !== h);
       others.forEach((o, i) => {
         const prof = this.maze.party!.info.profiles[o.seat];
-        const col = CLASS_COLORS[prof?.cls ?? ''] ?? SEAT_COLORS[o.seat % 3]!;
+        const col = this.mateColor(o.seat);
         const d = (this.partyDots[i] ??= this.add.circle(0, 0, Math.max(5, m.scale * 1.5), col).setStrokeStyle(2, 0xffffff));
         if (d.fillColor !== col) d.setFillStyle(col); // bé khác ngồi ghế này → đổi màu nghề
         const px = m.img.x + (o.pos.x / 64) * m.scale;
@@ -1935,6 +1967,7 @@ export class HudScene extends Phaser.Scene {
       this.mini.img.setY(my);
     }
     this.placeTouchBits();
+    this.placeReloadChip();
 
     this.updateMinimap();
     this.updateClock();
