@@ -419,7 +419,7 @@ export class NetEncoder {
     // thiếu kit nên số của nó thấp hơn chủ phòng; chủ mới cần đúng số này. Đầy đủ: mọi con; delta: chỉ con mới / đổi. Máy cũ bỏ qua khóa lạ.
     // Không có sàn theo nhân vật (`creep` null) thì máu không phụ thuộc sức đánh → không gửi, ảnh giữ từng byte.
     const eh: Record<string, number[]> = {};
-    for (const en of w.creep ? w.enemies : []) {
+    for (const en of w.creep || w.rules.sendMaxHp ? w.enemies : []) {
       if (!en.alive) continue;
       const mh = qi(en.maxHp);
       if (full || L.eh.get(en.uid) !== mh) (eh[mh] ??= []).push(en.uid);

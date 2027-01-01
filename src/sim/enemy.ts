@@ -294,8 +294,8 @@ function wander(e: Enemy, w: World, dt: number) {
   moveToward(e, w, e.wanderTarget, e.def.speed, dt, false);
 }
 
-/** Phần chung: bị đẩy lùi, đứng hình, hồi phục sau trúng đòn, về nhà. Trả true nếu đã xử lý xong bước. */
-export function common(e: Enemy, w: World, dt: number): boolean {
+/** Choáng, đẩy lùi, khựng vì trúng đòn, đang biến hình. true = con quái không làm gì thêm bước này. Module tự lái quái cũng gọi. */
+export function hitReaction(e: Enemy, w: World, dt: number): boolean {
   if (!e.alive) return true;
   if (w.time < e.freezeUntil) return true;
   if (w.time < e.knock.until) {
@@ -309,6 +309,12 @@ export function common(e: Enemy, w: World, dt: number): boolean {
     if (w.time >= e.stateUntil) e.setState('chase', w.time);
     return true;
   }
+  return false;
+}
+
+/** Phần chung: bị đẩy lùi, đứng hình, hồi phục sau trúng đòn, về nhà. Trả true nếu đã xử lý xong bước. */
+export function common(e: Enemy, w: World, dt: number): boolean {
+  if (hitReaction(e, w, dt)) return true;
   // Tinh anh vùng 2–5 (M4 mục 2.1…5.1): ≤ 50% máu thì biến hình 1,2 s (bất tử, không đánh), sau đó ra đòn dày hơn.
   // Không cắt ngang đòn đã báo trước.
   if (e.elite && !e.transformed && e.def.regionId !== 'forest' && e.hp <= e.maxHp * 0.5 && e.state !== 'telegraph' && e.state !== 'attack' && !e.hidden) {

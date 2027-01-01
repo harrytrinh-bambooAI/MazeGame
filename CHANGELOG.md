@@ -23,6 +23,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Thêm 20 tranh cho màn tạo phòng (chưa gắn vào game): ảnh trò và ba hình chỉ cách chơi của Cốt truyện, Tự do, Hai Đèn, Giữ Đèn; hình điểm riêng của Mỏ Pha Lê, Đầm Lầy Sương, Thành Cổ Bánh Răng, Lâu Đài Nhật Nguyệt (K-260101-68).
 - Tranh mới cho màn tạo phòng (chưa gắn vào game): ảnh trò «Giữ Cổng», ba hình chỉ cách chơi và hình điểm riêng của Rừng Đom Đóm (K-260101-59).
 - Sảnh chờ có giọng đọc cho câu «Có bạn chưa vào được. Đổi nhân vật nhé».
+- Nội bộ (bản 1.0.2, «Giữ Cổng», chưa bật trong game): phần lõi đã sẵn chỗ cắm cho chế độ mới (quái tự đi về cổng, bé ngã tự dậy, đội tối đa 3) và đã thử ba loại quái đi hết đường không kẹt; các màn đang chơi không đổi (Justin, K-260101-195).
 - Nội bộ (bản 1.0.1): nhận bản 1.0.0 mới nhất (mở ba nghề mới, tạo bé hai bước, đổi đồ mọi nghề, hình lùi khi đang tải, máy không tự đổi loại vũ khí, trùm mức Dễ báo trước 0,6 giây); phòng vẫn tối đa 3 bé (Justin, K-260101-195).
 - Nội bộ (bản 1.0.1): sửa một chỗ trong mã làm bài kiểm tên hình nhân vật báo đỏ nhầm; game không đổi (K-260101-157).
 - Nội bộ (bản 1.0.1, đội 4–6): «Đi tiếp» ở phòng đông hơn số bé được vào ván thì mỗi bé vẫn đúng nhân vật của mình; một chỗ định màu, số ghế cho cả ván (K-260101-157).

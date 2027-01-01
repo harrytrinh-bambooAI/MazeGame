@@ -8,7 +8,7 @@ import type { CombatGear } from '@/domain/items/equipment';
 import type { KitCombat } from '@/domain/character/classKit';
 import { createBoss, type BossBase } from './boss';
 import { inShape } from './shapes';
-import { mechanismForKind, type MechGoal, type MechanismInstance, type MechanismModule } from './mechanisms';
+import { mechanismForKind, mechanismRules, type MechRules, type MechGoal, type MechanismInstance, type MechanismModule } from './mechanisms';
 import { Pet, type PetKind } from './pet';
 import { SIGNAL_RADIUS } from './maze/decorate';
 import { enemyStats } from '@/domain/combat/enemyStats';
@@ -292,6 +292,10 @@ export class World {
   private readonly startN: number;
   /** Trần số chỗ của World này: `partyCap` (mặc định `MAX_PARTY`), hoặc `MAX_VILLAGE_PARTY` ở làng chung khi cờ `party6` bật. */
   private readonly maxSeats: number;
+  /** US-102: luật lõi do module của màn khai; màn thường là đối tượng rỗng. */
+  readonly rules: Readonly<MechRules>;
+  /** Có khi màn có module tự lái quái. */
+  private enemyDrive?: (e: Enemy, dt: number) => boolean;
   /** Hàng `combat.partyScale[partyN]` — cố định cả màn (không đổi khi rớt/nối lại). n = 1: toàn số đơn vị. */
   scale: PartyScaleRow;
   /** Chỗ đã rời hẳn (chỉ khi `partyEase`). */
@@ -414,7 +418,8 @@ export class World {
     this.flow = new FlowField(this.grid);
     this.rng = new Rng(opts.seed);
     this.foeRespawn = !!opts.foeRespawn;
-    this.maxSeats = opts.party6 && level.regionId === VILLAGE_ID ? MAX_VILLAGE_PARTY : Math.min(MAX_VILLAGE_PARTY, Math.max(MAX_PARTY, opts.partyCap ?? MAX_PARTY));
+    this.rules = mechanismRules(level.spawns);
+    this.maxSeats = this.rules.maxSeats ?? (opts.party6 && level.regionId === VILLAGE_ID ? MAX_VILLAGE_PARTY : Math.min(MAX_VILLAGE_PARTY, Math.max(MAX_PARTY, opts.partyCap ?? MAX_PARTY)));
     this.classKit = !!opts.classKit;
     this.elements = !!opts.elements;
     this.coopQuests = !!opts.coopQuests;
@@ -434,7 +439,7 @@ export class World {
     this.partyN = seats.length;
     this.startN = seats.length;
     this.partyEase = !!opts.partyEase;
-    this.scale = partyScaleRow(content.combat, this.partyN);
+    this.scale = this.scaleRow();
     this.respawnNextAt = this.respawnEveryMs();
     const start = center(heroSpawn);
     this.heroes = seats.map((seat, i) => {
@@ -557,6 +562,8 @@ export class World {
         for (const m of drivers) if (m.heroDrive!(this, h, input, dt)) return true;
         return false;
       };
+    const foeDrivers = this.mechs.map((m) => m.inst).filter((m) => m.enemyDrive);
+    if (foeDrivers.length) this.enemyDrive = (e, dt) => foeDrivers.some((m) => m.enemyDrive!(this, e, dt));
     this.computePool();
     this.refreshFlow(true);
     this.quests = (level.quests ?? []).map(newQuestState);
@@ -1044,7 +1051,7 @@ export class World {
       this.updateHero(heroes[0]!, input as HeroInput, dt);
       for (let i = 1; i < heroes.length; i++) this.updateHero(heroes[i]!, NO_INPUT, dt);
     }
-    if (this.partyN > 1) this.updateDowned(dt);
+    if (this.partyN > 1 || this.rules.down) this.updateDowned(dt);
     for (const z of this.slowZones) if (z.follow !== undefined) { const f = heroes[z.follow]; if (f) { z.x = f.pos.x; z.y = f.pos.y; } } // S97-15 Vạc dạng b: vùng đi theo bé (vắng follow = đứng yên như cũ)
     this.computePool();
     for (const m of this.mechs) m.inst.update?.(this, dt);
@@ -1056,6 +1063,7 @@ export class World {
     const pool = this.targetPool;
     for (const e of this.enemies) {
       if (!e.alive) continue;
+      if (this.enemyDrive?.(e, dt)) continue;
       if (!e.aggro) {
         let near = Infinity;
         for (let i = 0; i < pool.length; i++) {
@@ -1068,7 +1076,7 @@ export class World {
       this.heavyTurn = !!this.creep && this.content.combat.liveRules.heavyEnemies.includes(e.def.id);
       getBehavior(e.def.behavior)(e, this, dt);
       this.heavyTurn = false;
-      if (this.creep && e.elite) this.updateEliteLive(e);
+      if (this.creep && e.elite && !this.rules.noEliteLive) this.updateEliteLive(e);
     }
     for (let i = this.dangers.length - 1; i >= 0; i--) if (this.dangers[i]!.until <= this.time) this.dangers.splice(i, 1);
     if (this.boss) {
@@ -1123,7 +1131,7 @@ export class World {
 
     if (h.state === 'down') {
       // Một mình: hết `respawnMs` thì đặt lại cả màn như xưa. Đội: xem `updateDowned` (cứu / tự dậy / cả đội ngã).
-      if (this.partyN === 1 && now - h.downAt >= cfg.hero.respawnMs) this.respawnHero(h);
+      if (this.partyN === 1 && !this.rules.down && now - h.downAt >= cfg.hero.respawnMs) this.respawnHero(h);
       return;
     }
     if (h.removed) return;
@@ -1762,6 +1770,12 @@ export class World {
     return this.enemies.some((e) => e.alive && (e.spawnId === s.id || e.spawnId.startsWith(pre)));
   }
   /** Nhịp hồi (ms) theo số người: nhịp gốc / foeRespawnRateMul. */
+  /** Bảng theo số bé, đè luật ngã của màn (nếu có). */
+  private scaleRow() {
+    const row = partyScaleRow(this.content.combat, this.partyN);
+    return this.rules.down ? { ...row, ...this.rules.down } : row;
+  }
+
   private respawnEveryMs() {
     return Math.round(FOE_RESPAWN.everyMs / this.power.foeRespawnRateMul);
   }
@@ -2094,10 +2108,11 @@ export class World {
         seat,
         credit: this.creditSeats(e.pos, seat),
         ...(isRespawnId(e.spawnId) ? { rewardPct: FOE_RESPAWN.rewardPct, noLoot: true } : {}),
+        ...(this.rules.noKillReward ? { rewardPct: 0, noLoot: true } : {}),
       });
       const spawn = this.level.spawns.find((x) => x.id === e.spawnId);
       if (spawn) this.questHook('enemyDefeated', spawn, seat);
-      if (this.buffRng) this.maybeDropBuff(e);
+      if (this.buffRng && !this.rules.noKillReward) this.maybeDropBuff(e);
       return;
     }
     if (mods?.dot) return; // S97-13: nhịp độc chỉ trừ máu (không hit-stop, không đẩy, không hurt, không choáng)
@@ -2418,7 +2433,7 @@ export class World {
     h.downedUntil = now + this.scale.downedMs;
     h.reviveMs = 0;
     h.reviveBy = -1;
-    if (this.partyN > 1) h.castSkill = null;
+    if (this.partyN > 1 || this.rules.down) h.castSkill = null;
     this.emit({ type: 'heroDown', seat: h.seat });
     // 0.7.11 (live): bé ngã → boss hồi % máu tối đa (đội: mỗi bé 1 lần, cách ≥ 10 s), không vượt máu tối đa.
     const b = this.creep ? this.boss : null;
@@ -2484,7 +2499,8 @@ export class World {
       const k = this.boss!.hitKind();
       floorDmg = Math.round(h.maxHp * (k === 'heavy' ? bl.d.hitHeavyPct : k === 'skill' ? bl.d.hitSkillPct : bl.d.hitBasicPct));
     }
-    let dmg = Math.max(1, Math.round(Math.max(mitigate(atk, h.alchBuff.length ? h.def * (1 + h.alchAmt('def', now)) : h.def), floorDmg) * mul)); // S97-13 buff giáp: `def` × (1 + g) SAU cờ đỡ đòn (H1), sàn boss live đứng ngoài
+    const raw = this.rules.atkPermille ? (h.maxHp * atk) / 1000 : Math.max(mitigate(atk, h.alchBuff.length ? h.def * (1 + h.alchAmt('def', now)) : h.def), floorDmg);
+    let dmg = Math.max(1, Math.round(raw * mul)); // S97-13 buff giáp: `def` × (1 + g) SAU cờ đỡ đòn (H1), sàn boss live đứng ngoài
     // Bộ Vệ Binh 6 món — khiên định kỳ: hút sát thương trước khi trừ máu.
     if (h.gearShield > 0) {
       if (now >= h.gearShieldUntil) h.gearShield = 0;
@@ -2665,7 +2681,7 @@ export class World {
       if (h.downAt > lastDown) lastDown = h.downAt;
     }
     if (!anyPresent) return;
-    if (!anyUp) {
+    if (!anyUp && !this.rules.down) {
       // Cả đội ngã: đồng hồ cứu/hết giờ ngừng, chờ đặt lại.
       if (this.wipeAt < 0) {
         this.wipeAt = now;
@@ -2764,7 +2780,7 @@ export class World {
     const pet = this.joinPet(seat, hh);
     if (pet) this.pets.push(pet);
     this.partyN = this.heroes.length;
-    this.scale = partyScaleRow(this.content.combat, this.partyN);
+    this.scale = this.scaleRow();
     if (this.creepBase) this.creep = this.buildCreep(this.creepBase);
     this.refitBoss();
     // Ván 3 thành 4 giữa trận: lần hồi theo đội 3 trước đó cũng tính vào trần tổng (PD-901).
