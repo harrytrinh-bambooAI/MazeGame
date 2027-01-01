@@ -1,8 +1,8 @@
-Phiên bản: v1.01 · 2027-01-01
+Phiên bản: v1.02 · 2027-01-01
 
-# Số cân bằng · 1.0.1 (đội 4–6 bé) và 1.0.2 (Giữ Cổng)
+# Số cân bằng · 1.0.1 (đội 4–6 bé) và 1.0.2 (Giữ Cổng, Giữ Đèn)
 
-Thẻ K-260101-38 · (BA) Kane (BA-2). Nguồn: `US-101-DOI-4-6.md` v1.01, `US-102-GIU-CONG.md` v1.02, `PO-DECISIONS.md` v1.113 (PD-873..891), mã `origin/rc/0.9.9` @ `e5265a96` (`combat.json` `partyScale`, `liveRules`, `bossDifficulty`; `world.ts`, `enemy.ts`, `boss/base.ts`, `party.ts`).
+Thẻ K-260101-38, K-260101-67 · (BA) Kane (BA-2). Bản v1.02 theo PD-904..940 (`PO-DECISIONS.md` v1.117), `US-102-GIU-DEN.md` v1.03, `US-102-GIU-CONG.md` v1.06, `TECH-102-GIU-CONG.md` v1.00; số đọc ở `bdc390ae`. Nguồn: `US-101-DOI-4-6.md` v1.01, `US-102-GIU-CONG.md` v1.02, `PO-DECISIONS.md` v1.113 (PD-873..891), mã `origin/rc/0.9.9` @ `e5265a96` (`combat.json` `partyScale`, `liveRules`, `bossDifficulty`; `world.ts`, `enemy.ts`, `boss/base.ts`, `party.ts`).
 
 **Mọi số mới trong tài liệu này là ĐỀ XUẤT CHƯA ĐO.** Chưa chạy mô phỏng, chưa chơi thử. Hàng 1, 2, 3 bé và số của các nghề giữ nguyên. Bảng ở `BALANCE.md` mục 11 là số cũ ngày 16/11; số đang chạy là bảng trong `combat.json` @ `e5265a96`, chép ở dưới.
 
@@ -129,8 +129,19 @@ Mọi số đều ĐỀ XUẤT CHƯA ĐO. Ý chính: **cổng tính bằng đi�
 | Đợt 3 | 8 | 12 | 16 | thêm quái giáp, ¼ số quái (2 / 3 / 4 con) |
 | Nhịp ra quái | nhóm 2 mỗi 8 s | nhóm 3 mỗi 8 s | nhóm 4 mỗi 8 s | đợt 1 / 2 / 3 ra xong sau 8 / 16 / 24 s |
 
+Số con từng loại (cận chiến / bắn xa / giáp) chép ở mục 3.3; đợt 3 cũng có ¼ bắn xa. Nghỉ giữa đợt **không có đồng hồ** (PD-876): đợt bắt đầu khi bé chọn chỗ (1000 ms) hoặc đội trưởng chạm ▶.
+
 Quái đi hết đường từ cửa tới cổng trong **20 s**. Bé ở trong **2 ô** hoặc đánh thì quái quay sang bé; bé cách quá **3 ô** hoặc ngã thì quái về đường (AC-102-4-5).
 Đứng trong ô vai **1000 ms** không đi thì được tính (AC-102-4-2; ngắn hơn giữ nút đỡ 1,5 s, dài hơn đi ngang qua một ô).
+
+**Quái bắn xa (PD-932, CHƯA ĐO)** — thay cho khoảng 3 ô ở trên, chỉ với quái bắn xa:
+
+| Số | Giá trị | Căn cứ (1 ô = 64 px) |
+|---|---|---|
+| Quay sang bé | bé trong 2 ô, hoặc quái trúng đòn của bé (từ bất kỳ khoảng nào) | như quái cận chiến |
+| Bỏ bé | bé cách **quá 7 ô** **và** đã **3 s** không trúng đòn của bé đó (mỗi lần trúng tính lại 3 s); bé ngã hoặc ẩn thân thì bỏ ngay | 7 ô = `sightTiles` của quái bắn xa; = tầm cung / nỏ / quyền trượng của bé (`ranged.rangeTiles` 7); = `triggerTiles` 6 + 1 ô đệm, như cận chiến 2 → 3 ô |
+
+Mặc định 6 ô của US và TECH bằng đúng `triggerTiles` 6, chưa «lớn hơn tầm bắn» như PD-932 đòi, và ngắn hơn cung của bé; vì vậy đổi thành 7 ô. 3 s giữ nguyên (đủ cho quái 80 px/s đi gần 4 ô).
 
 ### 2.3 Sức quái theo cấp bé (AC-102-2-9, PD-882)
 
@@ -143,6 +154,8 @@ Quái đi hết đường từ cửa tới cổng trong **20 s**. Bé ở trong 
 - Cấp chỉ chọn **hình và kiểu đánh** của quái, lấy theo bé cấp **thấp nhất** trong đội: 1–10 Rừng, 11–20 Mỏ, 21–30 Đầm, 31–40 Thành Cổ, 41–50 Lâu Đài.
 - Chiêu, pet, cây, đồ tốt là phần làm ván dễ hơn cho bé đã chơi lâu. Có quá dễ hay không phải đo (2.6).
 - Bé vào giữa chừng hoặc rời: số quái, boss và trung bình sát thương tính lại **từ đợt sau**; quái đang sống giữ nguyên (AC-102-7-7, PD-888).
+- **Chốt loại quái (PD-937):** vùng hình và kiểu đánh chọn **một lần lúc bấm 🚀**, theo bé cấp thấp nhất đang có mặt, giữ tới hết ván (kể cả boss nhỏ). Bé cấp thấp hơn vào giữa **không** đổi loại. 🔁 Thử lại là ván mới: chọn lại theo bé đang có mặt.
+- **Giảm đòn (PD-936):** đòn quái và boss nhỏ = % máu tối đa. **Giảm được:** chiêu khiên bé bấm, và phần tự đỡ của Hộ vệ (`shieldBlock`: đòn trước mặt trong 120°, không đang đánh, nhận 50 %). **Không giảm:** chỉ số Phòng thủ (giáp từ đồ, cấp). **Ngoại lệ PD-401:** đòn dưới chân khiên không đỡ.
 
 ### 2.4 Một ván dài bao lâu
 
@@ -167,42 +180,168 @@ Không EXP, không đồ, không trang sách, không rương ở cả hai lần.
 
 Thấp hơn ở mọi ô trong bảng. Đo lại: vàng / phút Giữ Cổng ≤ 0,8 × mê cung thường cùng cấp, dùng thời gian ván Giữ Cổng **ngắn nhất** đo được.
 
-### 2.6 Cách đo (AC-102-2-5)
+### 2.6 Cách đo (AC-102-2-5, AC-102D-2-9) — CHƯA ĐO
 
-Bot 1, 2, 3 bé × cấp 5, 20, 40 × 9 seed; thêm một ca đội lệch cấp (5 + 40) và ca một mình mỗi nghề ở cấp 5.
+Dùng chung cho Giữ Cổng và Giữ Đèn, mỗi chế độ đo riêng, mỗi ô **9 seed**. «Vật» = cổng hoặc Đèn.
 
-| Bot | Đạt khi |
+| Bộ ván | Số ván mỗi chế độ |
+|---|---:|
+| 1, 2, 3 bé × cấp 5, 20, 40, bot thường | 81 |
+| Đội lệch cấp 5 + 40 | 9 |
+| Một mình cấp 5, mỗi nghề đang mở | 9 × số nghề |
+| Bot «bé nhỏ» và bot đứng yên, một mình cấp 5 | 9 + 9 |
+| Bot «dính nhau» (cả đội đi một chỗ), 2 và 3 bé, cấp 20, **chỉ Giữ Đèn** | 18 |
+| Có / không Hộ vệ (dưới) | 72 |
+| 4 và 6 bé × cấp 5, 20, 40, **chỉ Giữ Đèn, pha 2**; chưa làm thì TBD | 54 |
+
+**Đại lượng mỗi ván:** thắng / thua, thời gian (🚀 tới màn kết quả), điểm vật còn, số lần ngã mỗi bé, % máu mỗi bé mất mỗi phút, đợt thua, vàng / phút.
+
+| Bot | Đạt khi (mỗi ô 9 ván) |
 |---|---|
-| Bot thường (đánh, đỡ, dùng chiêu) | thắng ≥ 7/9; giữa 9 ván dài 3–5 phút; cổng còn 30–80 điểm; ≤ 3 lần ngã mỗi bé |
-| Bot «bé nhỏ» (chỉ đánh thường, chậm 1 s, cấp 5, một mình) | thắng ≥ 5/9 |
-| Bot đứng yên | thua 9/9 (cổng phải có ý nghĩa) |
+| Thường (đánh, đỡ, dùng chiêu; Giữ Đèn: chia hai phía khi có ≥ 2 bé) | thắng ≥ 7; thời gian giữa 3–5 phút; vật còn giữa 30–80; ngã giữa ≤ 3 lần mỗi bé |
+| «Bé nhỏ» (chỉ đánh thường, phản ứng chậm 1 s) | thắng ≥ 5 |
+| «Dính nhau» (Giữ Đèn) | thắng ≥ 5 (bé nhỏ hay đi theo nhau) |
+| Đứng yên ở chỗ vào, xa đường quái | thua 9 / 9 |
 
-Nếu bot thường giữ cổng trên 80 điểm ở cấp cao thì tăng S, không đổi máu cổng. Nếu bot «bé nhỏ» trượt thì giảm số quái đợt 3 trước.
+**Có / không Hộ vệ (PD-936):** chạy cặp cùng seed, chỉ đổi một ghế giữa Hộ vệ và nghề không khiên; 1 bé và 3 bé; cấp 5 (Rừng) và 40 (Thành Cổ); 2 × 2 × 2 × 9 = 72 ván. Đạt khi: (a) phía **không** Hộ vệ vẫn đạt ngưỡng bot thường; (b) bé Hộ vệ mất ít hơn ≥ 15 % máu mỗi phút so với ghế thay (phần đỡ còn ích, AC-102-2-6); (c) vật còn chênh ≤ 20 điểm và thời gian 0,85–1,25 × (không thành bắt buộc có Hộ vệ). Đầm (cấp 21–30) phần lớn đòn dưới chân (`nam_bao_tu`, `nam_lao`), không đòi (b) ở đó.
+
+**Chỉnh theo thứ tự nào:** vật còn > 80 ở cấp cao → tăng S, không đổi máu vật. «Bé nhỏ» / «dính nhau» trượt → bớt quái đợt 3 trước. Ngã quá ngưỡng → hạ 6 % / 8 % máu.
 
 ### 2.7 AC ↔ số (US-102)
 
 | AC | Số / mục |
 |---|---|
-| 102-2-4 | 2.2 (số quái), 2.3 (máu, công) |
+| 102-2-4 | 2.2 (số quái), 2.3 (máu, công), 3.3 |
+| 102-2-6 | 2.3 giảm đòn (PD-936), 2.6 |
 | 102-2-5 | 2.4, 2.6 |
 | 102-2-9 | 2.3 |
 | 102-3-2, 3-4 | 2.1 (cổng không tự đầy) |
 | 102-3-3 | 2.1 ngưỡng hình |
 | 102-4-2 | 2.2 (1000 ms) |
-| 102-4-5 | 2.2 (2 ô / 3 ô) |
+| 102-4-5 | 2.2 (cận chiến 2 / 3 ô; bắn xa 7 ô + 3 s) |
 | 102-4-7 | 2.1, 2.3 (boss nhỏ) |
 | 102-4-8 | 2.2 (3 đợt) |
 | 102-5-7, 5-9 | 2.1 (8 s, 6 chỗ, phép kiểm) |
 | 102-6-1 | 2.5 lần đầu |
 | 102-6-4 | 2.5 thắng lại |
-| 102-7-7 | 2.3 (từ đợt sau) |
+| 102-7-7 | 2.3 (từ đợt sau; chốt loại quái) |
 | Mục 2.3 «số quái và máu boss theo cỡ đội» | 2.2, 2.3 |
 
-## Phần 3 · Việc phải đo, câu còn mở
+## Phần 3 · «Giữ Đèn» (1.0.2) — mọi số CHƯA ĐO
 
-**Kém chắc nhất:** (1) hệ số chen chúc của máu trùm 4–6 bé; (2) ca 6 → 1 trong bản đồ cỡ 6; (3) số S và thời gian ván Giữ Cổng; (4) vàng mê cung thường (ước tính cũ).
+Dùng lại toàn bộ khung Giữ Cổng (PD-904): mục 2.1–2.5. Bảng dưới chỉ nêu số và chỗ khác. Ván 1.0.2 tối đa **3 bé**; **hàng 4, 5, 6 bé để dành pha 2 (PD-755), chưa bật**.
 
-**Đo trước khi chốt:** mục 1.4, 1.5, 2.6 và vàng / phút ở 2.5. Chưa đo thì ca tương ứng ghi TBD, không ghi Đạt.
+### 3.1 Số của Đèn
+
+| Số | Giá trị | Căn cứ / khác Giữ Cổng |
+|---|---|---|
+| Máu Đèn; hình sáng / mờ / tối | 100; > 60 / 31–60 / 1–30 | như cổng |
+| Đèn mất máu | thường và bắn xa 1 / 2 s; giáp 2 / 2 s; boss nhỏ 6 / 3 s | như cổng |
+| Chỗ đánh Đèn | **6 tổng cho cả hai phía**, ai tới trước giữ trước | PD-925; chia 6 + 6 sẽ gấp đôi tốc độ mất máu |
+| Đường mỗi phía | hai đường **dài bằng nhau**, đi hết trong 20 s | 20 s như cổng (TECH 3.2) |
+| Vòng sáng bắt đầu đợt | bán kính **2 ô** quanh Đèn, đứng 1000 ms | 2 ô là khoảng «bé ở gần»; 1000 ms như ô vai |
+| Nghỉ giữa đợt | không đồng hồ: ▶ hoặc vào vòng sáng | PD-876, PD-906 |
+| Đợt | 3 đợt rồi boss nhỏ, cùng số quái và S như cổng | PD-907: cùng 3–5 phút |
+| Sức quái, đòn, giảm đòn, chốt loại quái, đuổi bé | mục 2.2, 2.3 | như cổng |
+| Nằm / đỡ / dậy | 8 s / 1,5 s / 50 % máu, bất tử 2 s, dậy cạnh Đèn | PD-924 |
+| Thưởng | lần đầu 150 + 45 × L; lần lại 50 + 15 × L; không EXP, đồ | PD-908; «lần đầu» tính riêng với cổng (AC-102D-6-5) |
+
+**Một lần ngã không làm thua (AC-102D-5-6, 5-8):** trần 6 chỗ nên tệ nhất vẫn 5 điểm / s (3 bé, đợt 3) hoặc 4 điểm / s (1 bé). Dậy cạnh Đèn: 8 s + 2 s đánh lại mất tối đa 50 (một bé: 40), Đèn còn ≥ 50. Cả đội ngã cùng lúc cũng vậy. Hàng 5–6 bé (5 giáp + 1 thường = 5,5 điểm / s): còn 45.
+
+### 3.2 Phía quái tới (PD-905)
+
+A = đường bên trái, B = đường bên phải; cố định, không bốc.
+
+| Cỡ đội lúc đợt bắt đầu | Đợt 1 | Đợt 2 | Đợt 3 | Boss nhỏ |
+|---|---|---|---|---|
+| 1 bé | A | B | A | B |
+| 2 bé trở lên | A | hai phía, nhóm xen kẽ bắt đầu từ B | hai phía, nhóm xen kẽ bắt đầu từ A | B |
+
+Xen kẽ nhóm (mỗi 8 s một phía) thay vì ra hai phía cùng lúc: bé kịp chạy sang, và nhịp ra quái giữ như cổng. Vì đội phải chạy hai bên, Giữ Đèn có thể khó hơn cổng ở cùng số quái; giữ bằng nhau cho tới khi đo (bot «dính nhau», 2.6).
+
+### 3.3 Bảng đợt (cả hai chế độ; ô = cận chiến / bắn xa / giáp)
+
+| Bé | Đợt 1 | Đợt 2 | Đợt 3 | Tổng con | Con mỗi bé | S giây thường / giáp / boss |
+|---:|---|---|---|---:|---:|---|
+| 1 | 4/0/0 | 5/1/0 | 4/2/2 | 18 | 18,0 | 2,5 / 4 / 30 |
+| 2 | 6/0/0 | 7/2/0 | 6/3/3 | 27 | 13,5 | 2,5 / 4 / 50 |
+| 3 | 8/0/0 | 9/3/0 | 8/4/4 | 36 | 12,0 | 2,5 / 4 / 70 |
+| 4 | 9/0/0 | 11/3/0 | 10/4/4 | 41 | 10,2 | 3,0 / 4,8 / 90 |
+| 5 | 10/0/0 | 12/3/0 | 10/5/5 | 45 | 9,0 | 3,3 / 5,2 / 105 |
+| 6 | 11/0/0 | 13/4/0 | 12/5/5 | 50 | 8,3 | 3,6 / 5,8 / 120 |
+
+Công thức: tổng đợt của 1–3 bé như 2.2; 4–6 bé = đợt của 1 bé × `enemyCountMul` 2,25 / 2,5 / 2,75 (mục 1.1), làm tròn nửa lên. Bắn xa (đợt 2, 3) và giáp (đợt 3) = phần nguyên của số con ÷ 4. Với 4–6 bé, S thường và giáp × 1,2 / 1,3 / 1,44 để «giây đánh mỗi bé» xấp xỉ 3 bé (`tổng × S ÷ n`); S boss ≈ 23 × n × hệ số chen chúc 0,95 / 0,9 / 0,87, làm tròn. Xếp quái trong đợt theo thứ tự cận chiến → bắn xa → giáp rồi cắt thành 2 / 3 / 4 nhóm đều nhau (nhóm đầu nhận con lẻ).
+
+**Loại quái** theo vùng đã chốt (mục 2.3), lấy từ `enemies.json`, bỏ loại hỗ trợ; boss nhỏ là con **cận chiến** của vùng phóng to, giữ đòn của nó (không thêm loại mới).
+
+### 3.4 Dữ liệu để Dev chép
+
+Tên khoá chỉ là gợi ý, Dev đặt theo `sim/holdMap.ts`. `B>A` = nhóm xen kẽ bắt đầu từ B. `lampRingTiles`, `lampSidePerWave` chỉ Giữ Đèn; hàng "4"–"6" chỉ Giữ Đèn pha 2, 1.0.2 không đọc.
+
+```json
+{
+  "objectHp": 100, "lookStages": [60, 30], "slots": 6,
+  "downedMs": 8000, "reviveChannelMs": 1500, "riseHpPct": 0.5, "iframesMs": 2000,
+  "pathSeconds": 20, "groupIntervalMs": 8000, "groupsPerWave": [2, 3, 4], "readyHoldMs": 1000, "lampRingTiles": 2,
+  "objectDamage": {"normal": [1, 2000], "shield": [2, 2000], "boss": [6, 3000]},
+  "hitPctMaxHp": {"normal": 0.06, "shield": 0.08, "boss": 0.12},
+  "aggro": {"melee": {"enterTiles": 2, "leaveTiles": 3}, "ranged": {"enterTiles": 2, "leaveTiles": 7, "minChaseMs": 3000}},
+  "wavesByKids_[melee,ranged,shield]": {
+    "1": [[4, 0, 0], [5, 1, 0], [4, 2, 2]],
+    "2": [[6, 0, 0], [7, 2, 0], [6, 3, 3]],
+    "3": [[8, 0, 0], [9, 3, 0], [8, 4, 4]],
+    "4": [[9, 0, 0], [11, 3, 0], [10, 4, 4]],
+    "5": [[10, 0, 0], [12, 3, 0], [10, 5, 5]],
+    "6": [[11, 0, 0], [13, 4, 0], [12, 5, 5]]
+  },
+  "hpSecondsByKids_[normal,shield,boss]": {
+    "1": [2.5, 4, 30],
+    "2": [2.5, 4, 50],
+    "3": [2.5, 4, 70],
+    "4": [3.0, 4.8, 90],
+    "5": [3.3, 5.2, 105],
+    "6": [3.6, 5.8, 120]
+  },
+  "lampSidePerWave_[w1,w2,w3,boss]": {"solo": ["A", "B", "A", "B"], "team": ["A", "B>A", "A>B", "B"]},
+  "enemyByRegion_[melee,ranged,shield]": {
+    "rung": ["moss_wolf", "leaf_beetle", "leaf_pangolin"],
+    "mo": ["golem_dam", "tinh_the", "golem_khien"],
+    "dam": ["nam_lao", "nam_bao_tu", "nam_dam"],
+    "thanh_co": ["linh_cot", "phao_banh_rang", "linh_khien"],
+    "lau_dai": ["long_vuot", "long_phun", "long_khien"]
+  }
+}
+```
+
+### 3.5 Thời gian và vàng
+
+Một bé: 16 × 2,5 + 2 × 4 = 48 s quái + 30 s boss = 78 s đánh; × 2 đi lại, cộng đi đường và 4 lần chuẩn bị ≈ 4 phút. Ba bé: khoảng 32 s quái + 23 s boss mỗi bé, thêm chạy hai phía, vẫn nhắm 3–5 phút. Vàng / phút bằng cổng (bảng 2.5), thấp hơn mê cung thường; đo lại cùng ngưỡng ≤ 0,8 ×, dùng ván ngắn nhất.
+
+### 3.6 AC ↔ số (US-102-GIU-DEN)
+
+| AC (102D-) | Số / mục |
+|---|---|
+| 2-4 | 3.3, 3.4 |
+| 2-5 | 2.3 |
+| 2-6 | 2.3 (PD-936) |
+| 2-9 | 3.5, 2.6 |
+| 3-2 | 3.1 (6 chỗ, điểm đánh Đèn) |
+| 3-3 | 3.1 (ngưỡng hình) |
+| 3-4 | 3.1 (Đèn không tự đầy) |
+| 4-2 | 3.1 (vòng 2 ô, 1000 ms) |
+| 4-3, 4-6 | 3.2, 3.3 |
+| 4-4 | 2.2 (2 / 3 ô; 7 ô + 3 s) |
+| 4-7 | 3.1 (3 đợt) |
+| 5-6, 5-7, 5-8 | 3.1 (8 s, phép kiểm) |
+| 6-1, 6-2 | 3.1, 2.5 |
+| 7-7, 7-10 | 2.3, 3.2 (tính theo số bé từ đợt sau) |
+| Mục 9 «Việc cho Kane» | máu và chỗ đánh 3.1; phía 3.2; quái từng đợt 3.3; đo 2.6, 3.5; một lần ngã 3.1; vàng / phút 3.5 |
+
+## Phần 4 · Việc phải đo, câu còn mở
+
+**Kém chắc nhất:** (1) hệ số chen chúc của máu trùm 4–6 bé; (2) ca 6 → 1 trong bản đồ cỡ 6; (3) số S và thời gian ván Giữ Cổng; (4) vàng mê cung thường (ước tính cũ); (5) Giữ Đèn hai phía dùng cùng số quái với cổng; (6) hàng 4–6 bé của Giữ Đèn; (7) `long_khien` phản đòn và cứng trước mặt, ván Lâu Đài có thể dài hơn S dự tính.
+
+**Đo trước khi chốt:** mục 1.4, 1.5, 2.6 (cả Giữ Đèn) và vàng / phút ở 2.5. Chưa đo thì ca tương ứng ghi TBD, không ghi Đạt.
 
 **Hỏi Ben:** trần hồi máu trùm cho đội trên 3 (1.1); 6 chỗ đứng quanh cổng; quái lấy máu theo sát thương mỗi giây của đội (`TECH-101` mục 9 đã ước 0,5 Dev cho sức mạnh theo cấp).
 
@@ -216,5 +355,6 @@ Nếu bot thường giữ cổng trên 80 điểm ở cấp cao thì tăng S, kh
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.02 | 2027-01-01 | K-260101-67: +phần 3 Giữ Đèn (số, phía quái, bảng đợt 1–6 bé, dữ liệu chép); PD-932 bỏ bé 7 ô + 3 s; PD-936, PD-937 vào 2.3; cách đo 2.6 viết lại; phần 3 cũ thành phần 4 | (BA) Kane |
 | v1.01 | 2027-01-01 | K-260101-38: phần 2 Giữ Cổng, phần 3 việc phải đo và câu cho Mia; mục 1.5, 1.6 khớp TECH-101 | (BA) Kane |
 | v1.00 | 2027-01-01 | K-260101-38: phần 1 đội 4–6 bé (đề xuất chưa đo) | (BA) Kane |
