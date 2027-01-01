@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Số cân bằng (bản 1.0.2, «Giữ Cổng»): ghi số mới sau khi đo bot và ca quái kẹt; cổng vẫn chưa mất máu như mục tiêu (K-260101-215).
 - Thiết kế (bản 1.0.2, «Giữ Cổng»): mẫu màn hình trong ván đã duyệt, ghi tên và cỡ năm hình mới (ba icon cổng, dấu trúng, huy hiệu); chưa có trong game (K-260101-216).
 
 - Thiết kế (bản 1.0.2, «Giữ Cổng»): mẫu màn hình trong ván: thanh cổng ba mức, dấu đợt và quái sắp tới, nút ▶, màn thắng, thua, tạm dừng, bé ngã; chưa có trong game (K-260101-210).

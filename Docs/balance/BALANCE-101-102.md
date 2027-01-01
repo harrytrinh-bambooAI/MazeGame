@@ -1,4 +1,4 @@
-Phiên bản: v1.03 · 2027-01-02
+Phiên bản: v1.04 · 2027-01-02
 
 # Số cân bằng · 1.0.1 (đội 4–6 bé) và 1.0.2 (Giữ Cổng, Giữ Đèn)
 
@@ -127,7 +127,7 @@ Mọi số đều ĐỀ XUẤT CHƯA ĐO. Ý chính: **cổng tính bằng đi�
 | Đợt 1 | 4 | 6 | 8 | toàn quái thường cận chiến |
 | Đợt 2 | 6 | 9 | 12 | thêm bắn xa, khoảng ¼ số quái (1 / 2 / 3 con) |
 | Đợt 3 | 8 | 12 | 16 | thêm quái giáp, ¼ số quái (2 / 3 / 4 con) |
-| Nhịp ra quái | nhóm 2 mỗi 8 s | nhóm 3 mỗi 8 s | nhóm 4 mỗi 8 s | đợt 1 / 2 / 3 ra xong sau 8 / 16 / 24 s |
+| Nhịp ra quái | 3 / 4 / 5 nhóm, mỗi 15 s | 3 / 4 / 5 nhóm, mỗi 15 s | 3 / 4 / 5 nhóm, mỗi 15 s | đợt 1 / 2 / 3 ra xong sau 30 / 45 / 60 s (v1.04, 2.8) |
 
 Số con từng loại (cận chiến / bắn xa / giáp) chép ở mục 3.3; đợt 3 cũng có ¼ bắn xa. Nghỉ giữa đợt **không có đồng hồ** (PD-876): đợt bắt đầu khi bé chọn chỗ (1000 ms) hoặc đội trưởng chạm ▶.
 
@@ -147,8 +147,8 @@ Mặc định 6 ô của US và TECH bằng đúng `triggerTiles` 6, chưa «l�
 
 | Thứ | Công thức | Quái thường / bắn xa | Quái giáp | Boss nhỏ 1 / 2 / 3 bé |
 |---|---|---:|---:|---:|
-| Máu | S giây × trung bình «sát thương đánh thường mỗi giây» (sau giáp quái) của các bé có mặt lúc quái ra | S = 2,5 | S = 4 | S = 30 / 50 / 70 |
-| Sát thương lên bé | % máu tối đa của **chính bé bị đánh** | 6 % | 8 % | 12 %, báo trước ≥ 1 s, không đòn chí tử |
+| Máu | S giây × trung bình «sát thương đánh thường mỗi giây» (sau giáp quái) của các bé có mặt lúc quái ra | S = 2,5 | S = 4 | S = 20 / 50 / 70 |
+| Sát thương lên bé | % máu tối đa của **chính bé bị đánh** | 3,5 % | 5 % | 6 %, báo trước ≥ 1 s, không đòn chí tử |
 
 - Không dùng cấp trong máu và công, nên đội lệch cấp không cần luật riêng: bé cấp cao hạ nhanh hơn và đỡ cho bạn; bé cấp thấp không bị một đòn quá 12 %.
 - Cấp chỉ chọn **hình và kiểu đánh** của quái, lấy theo bé cấp **thấp nhất** trong đội: 1–10 Rừng, 11–20 Mỏ, 21–30 Đầm, 31–40 Thành Cổ, 41–50 Lâu Đài.
@@ -226,6 +226,66 @@ Dùng chung cho Giữ Cổng và Giữ Đèn, mỗi chế độ đo riêng, mỗ
 | 102-6-4 | 2.5 thắng lại |
 | 102-7-7 | 2.3 (từ đợt sau; chốt loại quái) |
 | Mục 2.3 «số quái và máu boss theo cỡ đội» | 2.2, 2.3 |
+
+### 2.8 Chỉnh sau đo (v1.04, K-260101-215) — đo bằng bot, CHƯA chơi thử
+
+Nguồn: `DO-GIU-CONG.md` v1.00 (K-208, 81 ván). Cùng hạt giống `giu-0..8`, cùng bot, mã `wk/102-int` @ `ece8ef31`.
+
+**Vì sao trước đây quá dễ và quá ngắn (81 ván mốc):** quái sống giữa khoảng 5–7 giây trong khi đi hết đường mất 20 giây, nên chỉ 17 / 2.268 con tới được cổng (một bé 17 / 513; hai, ba bé 0). Ván chia ra: chuẩn bị 13–23 giây, ba đợt 66–73 giây (các nhóm ra xong trong 8 / 16 / 24 giây), boss 26–34 giây.
+
+| Số (`hold.json`) | Trước | Sau | Để làm gì |
+|---|---|---|---|
+| `groupIntervalMs` | 8000 | **15000** | ván đủ 3 phút |
+| `groupsPerWave` | 2 / 3 / 4 | **3 / 4 / 5** | cùng số quái, chia nhỏ hơn để bé đỡ phải chờ |
+| `hitPermille` thường / giáp / boss | 60 / 80 / 120 | **35 / 50 / 60** | Sát Thủ một mình ngã ≤ 3 |
+| `hpSeconds.boss` một bé | 30 | **20** | như trên (phần lớn lần ngã ở boss) |
+
+Số quái, máu quái thường và giáp, máu cổng, sát thương lên cổng, đuổi bé: giữ nguyên. Số giây một nhóm: một bé đợt 1 là 2 / 1 / 1 con (chia đúng công thức 3.3 với 3 nhóm).
+
+| Bé · cấp | Thắng trước → sau | Phút giữa (thấp–cao) trước → sau | Cổng giữa (thấp nhất) trước → sau | Ngã giữa (cao nhất) trước → sau | % máu mất / bé / phút trước → sau |
+|---|---|---|---|---|---|
+| 1 · 5 | 9/9 → 9/9 | 1,9 (1,9–3,5) → 3,2 (3,2–3,7) | 100 (78) → 100 (100) | 0 (4) → 0 (1) | 31 → 7 |
+| 1 · 20 | 9/9 → 9/9 | 2,1 (1,9–4,7) → 3,3 (3,2–4,2) | 100 (64) → 100 (94) | 0 (9) → 0 (3) | 11 → 3 |
+| 1 · 40 | 9/9 → 9/9 | 1,9 (1,7–3,9) → 3,2 (3,0–4,2) | 100 (50) → 100 (100) | 0 (2) → 0 (1) | 8 → 3 |
+| 2 · 5 | 9/9 → 9/9 | 1,9 (1,9–2,8) → 3,3 (3,3–3,8) | 100 (100) → 100 (100) | 0 (2) → 0 (0) | 19 → 3 |
+| 2 · 20 | 9/9 → 9/9 | 2,0 (1,9–2,7) → 3,4 (3,4–4,0) | 100 (100) → 100 (100) | 0 (3) → 0 (1) | 4 → 2 |
+| 2 · 40 | 9/9 → 9/9 | 1,9 (1,9–2,5) → 3,4 (3,2–4,0) | 100 (100) → 100 (100) | 0 (1) → 0 (0) | 5 → 2 |
+| 3 · 5 | 9/9 → 9/9 | 2,0 (1,9–2,1) → 3,5 (3,4–3,5) | 100 (100) → 100 (100) | 0 (2) → 0 (0) | 6 → 1 |
+| 3 · 20 | 9/9 → 9/9 | 2,0 (1,9–2,1) → 3,5 (3,5–3,5) | 100 (100) → 100 (100) | 0 (1) → 0 (0) | 3 → 2 |
+| 3 · 40 | 9/9 → 9/9 | 1,9 (1,8–1,9) → 3,3 (3,2–3,4) | 100 (100) → 100 (100) | 0 (0) → 0 (0) | 4 → 0 |
+
+**Sát Thủ một mình, đo riêng 9 hạt giống mỗi cấp** (bảng trên chỉ có một ván Sát Thủ mỗi cấp):
+
+| Cấp | Trước | Sau |
+|---|---|---|
+| 5 | 9/9, ngã giữa 7, cao nhất 8 | 9/9, ngã giữa 2, cao nhất 3 |
+| 20 | 9/9, ngã giữa 8, cao nhất 9 | 9/9, ngã giữa 3, cao nhất 4 |
+| 40 | 9/9, ngã giữa 3, cao nhất 3 | 9/9, ngã giữa 1, cao nhất 1 |
+
+**Đạt:** thắng 9 / 9 ở mọi ô; thời gian giữa 3,2–3,5 phút ở mọi ô; ngã giữa ≤ 3 ở mọi ô và mọi nghề (bảng nghề: Sát Thủ một bé 1).
+
+**KHÔNG đạt: cổng còn giữa 30–80.** Cả 9 ô vẫn là 100. Lý do: quái có một đường, quay sang bé trong 2 ô, bot đứng ngay trên đường nên chặn hết. Đã thử (không giữ): tăng gấp đôi máu quái, gấp đôi số quái, đường 10 giây, quái bỏ qua bé (`enterTiles` 0): hai, ba bé vẫn 92–100 hoặc bắt đầu thua; cổng chỉ tụt khi bé ngã, tức là khó hơn cho bé. Đề xuất cho Mia: bỏ ngưỡng 30–80 với bot giỏi, thay bằng «cổng tụt khi bé bỏ đường»; muốn cổng tụt thật phải đổi luật (ví dụ hai cửa quái), ngoài thẻ này.
+
+**Hệ quả cần biết:** hai, ba bé nay mất khoảng 0–3 % máu mỗi phút, gần như không nguy hiểm. Số đòn giảm chỉ vì Sát Thủ một mình; muốn giữ đòn cũ thì phải chấp nhận Sát Thủ ngã nhiều hơn 3. Bé đợi giữa hai nhóm lâu hơn (nhịp 15 giây).
+
+**Chưa đo:** bot kém hơn («bé nhỏ», đứng yên, dính nhau) vì bài đo không có núm; đội lệch cấp 5 + 40; cặp có / không Hộ vệ (AC-102-2-6); vàng / phút (2.5: ván dài hơn nên vàng / phút giảm; không đổi thưởng, đề xuất đo lại trước khi Mia đụng tới); chơi thử trên máy.
+
+**Giữ Đèn (phần 3):** chưa có mã; các số v1.04 này chỉ áp Giữ Cổng. Đề xuất Giữ Đèn dùng cùng bộ số khi làm, rồi đo lại.
+
+**Ca quái kẹt (Dev lặp lại được; chưa sửa mã).** Vẫn 8 lần / 81 ván, tất cả là `linh_khien`, đợt 3, Thành Cổ cấp 40, sau khi chỉnh số:
+
+| Đội · hạt | Lúc (ms) | Vị trí trước khi cứu (px) | Ô | Ghi chú |
+|---|---|---|---|---|
+| 1 bé · `giu-3` | 185450 | 1152, 333 | 18, 5 | đang giữ chỗ đánh cổng 0 |
+| 2 bé · `giu-0` | 156317 | 297, 302 | 4, 4 | đang đi đường, còn 16 ô |
+| 2 bé · `giu-0` | 171500 | 198, 302 | 3, 4 | đang đi đường, còn 17 ô |
+| 2 bé · `giu-3` | 157817 | 297, 302 | 4, 4 | đang đi đường, còn 16 ô |
+| 2 bé · `giu-3` | 172833 | 193, 302 | 3, 4 | đang đi đường, còn 17 ô |
+| 2 bé · `giu-6` | 156567 | 297, 302 | 4, 4 | đang đi đường, còn 16 ô |
+| 2 bé · `giu-6` | 171633 | 192, 302 | 3, 4 | đang đi đường, còn 17 ô |
+| 3 bé · `giu-7` | 167283 | 242, 302 | 3, 4 | đang đi đường, còn 17 ô |
+
+Trước khi chỉnh số cũng 8 lần, cùng loại quái, đợt 3 (một bé `giu-3`, hai bé `giu-0`, `giu-3`, `giu-4`, `giu-6`, ba bé `giu-7`). Lặp lại: `HOLD_PROBE=1 HOLD_ONLY=2:40 npx vitest run src/sim/holdProbe.test.ts -t "bảng đo"`, ghi lại con nào làm `holdOf(w).rescued` tăng.
 
 ## Phần 3 · «Giữ Đèn» (1.0.2) — mọi số CHƯA ĐO
 
@@ -355,6 +415,7 @@ Một bé: 16 × 2,5 + 2 × 4 = 48 s quái + 30 s boss = 78 s đánh; × 2 đi l
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.04 | 2027-01-02 | K-260101-215: chỉnh số Giữ Cổng theo số đo (2.2, 2.3, thêm 2.8); ngưỡng cổng 30–80 chưa đạt | (BA) Kane |
 | v1.03 | 2027-01-02 | K-260101-200: quái cận chiến cũng đuổi ít nhất 3 s sau khi trúng đòn (2.2); giảm đòn trỏ AC-102-2-10, 2-11 (2.3) | (BA) Kane |
 | v1.02 | 2027-01-01 | K-260101-67: +phần 3 Giữ Đèn (số, phía quái, bảng đợt 1–6 bé, dữ liệu chép); PD-932 bỏ bé 7 ô + 3 s; PD-936, PD-937 vào 2.3; cách đo 2.6 viết lại; phần 3 cũ thành phần 4 | (BA) Kane |
 | v1.01 | 2027-01-01 | K-260101-38: phần 2 Giữ Cổng, phần 3 việc phải đo và câu cho Mia; mục 1.5, 1.6 khớp TECH-101 | (BA) Kane |
