@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (bản 1.0.1, đang tắt): ván đội đã biết nhẹ đi khi có bạn rời hẳn: quái ra sau và quái đặt lại khi cả đội ngã theo số bé còn lại; quái đang đánh giữ nguyên, trùm làm ở thẻ sau (Hank, K-260101-98).
 - Thêm bài tự chơi cho đội 4–6 bé (đi hết đường ở Rừng, Mỏ; chủ và khách khớp nhau) (Justin, K-260101-64).
 - Phòng mở trên 3 bé thì vào mê cung đủ cả đội 4–6, mỗi bé một chỗ đứng riêng, không ai bị bỏ lại (mặc định vẫn 3) (Justin, K-260101-64 T4).
 - Đội 4, 5, 6 bé có bảng sức mạnh quái và trùm riêng (số đề xuất, chưa đo); đội 1–3 bé giữ nguyên (Justin, K-260101-64 T3).
