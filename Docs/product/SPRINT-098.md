@@ -1,5 +1,5 @@
 # SPRINT-098 · Phạm vi 0.9.8 (bản đồ phóng to, màn chào, bật T4 / Giáp, lỗi còn lại) và 0.9.9 (Người Gọi Thú)
-Phiên bản: v1.11 · 2027-01-01 · Mia (PO-1) · thẻ K-251231-885 (trước đó v1.10, K-251231-873; v1.09, K-251231-853; v1.08, K-251231-835; v1.07, K-251231-830; v1.06, K-251231-826; v1.05, K-251231-820; v1.04, K-251231-816; v1.03, K-251231-806; v1.02, K-251231-803; v1.01, K-251231-785 / 798)
+Phiên bản: v1.12 · 2027-01-01 · Mia (PO-1) · thẻ K-251231-896 (trước đó v1.11, K-251231-885; v1.10, K-251231-873; v1.09, K-251231-853; v1.08, K-251231-835; v1.07, K-251231-830; v1.06, K-251231-826; v1.05, K-251231-820; v1.04, K-251231-816; v1.03, K-251231-806; v1.02, K-251231-803; v1.01, K-251231-785 / 798)
 Nguồn (đọc 31/12, `origin/docs/us-093` @705ba0c8): `SPRINT-097.md` v1.05 (mẫu); `PO-DECISIONS.md` v1.88; `US-098-BAN-DO-LON.md` v1.00; `MAP-GUIDE-TEXT.md`; `Docs/design/MAP-FULL-098.md` v1.01, `SPLASH-098.md` v1.00, `T4-LAYOUT-098.md`; `GAMEPLAY-NEXT-PLAN.md` §3, §5, §7; `GAMEPLAY-NEXT-TECH.md`; `NGUONG-DO-NGHE-AN.md`; `.claude/queue.md` thẻ REL-0.9.8 và `.claude/DECISIONS.md` (tới 31/12 22:21).
 Tất cả là chốt TẠM. Không thêm tính năng: chỉ xếp việc Harry đã giao, việc trong PLAN và lỗi đã ghi thẻ. Cỡ và agent-ngày chỉ lấy từ Ben (`Docs/tech/EST-098-103.md` v1.00), chưa có thì ghi "chờ Ben". Lộ trình đủ sáu bản: mục 6.
 
@@ -43,7 +43,7 @@ PIC theo TEAM_ROSTER, Jarvis đổi người cùng vai được. Ước (S98-00 
 | S98-17 | Bỏ La bàn, Bùa khỏi bảng rơi; bản 3D không trừ đèn lồng (K-761, PD-708, 711) | Dev BE | — | không | test loot xanh; golden không đổi, lệch thì dừng và báo |
 | S98-18 | Đổi chủ phòng: sàn máu quái, buff đang chạy (K-739), trần khiên 30 % (K-780) | Dev BE · Justin | — | không | đo trước khi sửa; test tái hiện đỏ rồi xanh |
 | S98-19 | Icon buff đè nhau khi 2 bé đứng sát (K-777, PD-714) | Dev FE | — | không | ảnh 667×375: 3 buff × 2 bé không đè |
-| S98-20 | Rùa Long ở góc tường không mở khiên (K-767) | PO · Mia chốt → Dev | — | không | PD ghi đổi hay giữ; đổi thì có test tái hiện |
+| S98-20 | Rùa Long ở góc tường không mở khiên (K-767): **GIỮ, không sửa (PD-817)** | PO · Mia | — | không | PD-817 đã ghi; đóng K-767 |
 | S98-21 | Nợ backlog nếu 0.9.7 chưa xong: K-639, K-643, K-645 | Designer · Heather; Dev BE · Justin | — | không | thẻ done kèm commit |
 | **F. Thêm theo EST-098-103 (làm trước nhóm E)** | | | | | |
 | S98-23 | Bốn phần giao diện làm lại từ `pet-preview` / `k207` (KT-2, PD-764): Xưởng chưa mở, hình pet lớn, Balo / kệ ghim trống, Màn thắng. Làm lại bằng tay, không gộp nhánh | Dev FE; Designer · Dom xem ảnh | — | không | ảnh 667×375 và 932×430 từng phần, Dom ghi đạt; không cuộn dọc; Màn thắng đủ 5 nghề (Gọi Thú bổ sung ở 0.9.9) |
@@ -61,6 +61,10 @@ PIC theo TEAM_ROSTER, Jarvis đổi người cùng vai được. Ước (S98-00 
 | S98-34 | Đỡ bạn dậy khi mạng khựng, giữ tối đa 3 s (PD-794; đã code `85dfe980`, gộp `rc/0.9.8`) | QC kiểm | — | không | AC-DD-1, 2; golden n = 1 không đổi |
 | S98-35 | Ba chỗ hở còn lại của bản lưu (PD-795..798; Ben M3, M4, M5, M7). Dev 0,85. Làm trên `feat/restore-guard-098`, trước deploy | Dev FE; soát Ben | S98-31 | không | AC-KP-6..12 xanh, test đỏ trước khi sửa; AC-KP-1..5 vẫn xanh |
 | S98-36 | Số cân bằng bước 2 Vạc và Sát Thủ (PD-802, 803), đo vòng 2 (PD-805). Dev 0,25 | Dev BE; Tester; BA · Kane | — | không | AC-CB-1..4 |
+| S98-37 | Màn bản đồ: nhóm một bước không hiện số ở đầu nhóm; icon Học chơi, Đọc to (PD-813). Dev 0,15 | Dev FE | — | không | AC-098M-3-3, 9A-7 |
+| S98-38 | Nhập ID khi mất mạng báo đúng (PD-815). Dev 0,15 | Dev FE; soát Ben | — | không | AC-ID-1..3, test đỏ trước khi sửa |
+| S98-39 | Câu báo bản lưu hỏng cho bé / bố mẹ (PD-816). Dev 0,1 | Dev FE | — | không | AC-LB-1, 2 |
+| S98-40 | Bỏ trái tim trên cây kỹ năng (PD-818). Dev 0,1 | Dev FE | — | không | AC-TT-1, 2 |
 | **E. Cổng 0.9.8** | | | | | |
 | S98-22 | Soát độc lập diff + demo PO rồi Harry | Ben, Mia | A..D, F | Harry xem khi tiện | 0 Cao chưa xử lý; golden n=1 xanh toàn bộ; `check-boundaries` sạch; `npm run build` sạch; test phần bị ảnh hưởng xanh; 0 hình tạm; tag + push, **không deploy** |
 
@@ -142,6 +146,17 @@ AC-SB-1, 2 (sửa chữ hướng dẫn, S98-29) bỏ theo PD-790.
 | AC-DD-1 | Đang đỡ bạn dở, gói phím của người đỡ trễ ≤ 3 s | Mạng khựng rồi về | Tiến độ đứng, không tăng, không về 0, đỡ tiếp được | vitest `link.test` |
 | AC-DD-2 | Trễ > 3 s, hoặc người đỡ thả nút / đi ra | — | Như trước bản sửa | vitest |
 
+### AC của S98-38..40 (PD-815, 816, 818)
+| Mã | Cho | Khi | Thì | Kiểm bằng |
+|---|---|---|---|---|
+| AC-ID-1 | ID không mở được ngay trên máy; gọi máy chủ lỗi mạng hoặc lỗi khác 404 / 429 | Nhập đủ ID | Hiện «📶 Chưa có mạng», đọc to «Chưa có mạng. Nhờ bố mẹ bật mạng rồi thử lại nhé»; không hiện, không đọc «ID chưa đúng»; không ghi gì lên máy chủ | vitest + e2e |
+| AC-ID-2 | Máy chủ trả 404; hoặc ID sai trên máy không dùng máy chủ | Nhập đủ ID | Vẫn «❓ ID chưa đúng» và đọc «ID chưa đúng, thử lại nhé» | test hiện có |
+| AC-ID-3 | Mất mạng, nhập sai nhiều lần tới ngưỡng khóa | Nhập tiếp | Khóa và câu chờ như hiện nay (ưu tiên hơn câu mất mạng); số lần đếm không đổi so với trước | vitest |
+| AC-LB-1 | Bản lưu hỏng, không có bản sao hợp lệ (ca KP-8), và ca lỗi nâng dữ liệu | Mở app | Thanh báo đúng nguyên văn «🛠️ Bản lưu bị lỗi. Nhờ bố mẹ bật mạng rồi mở lại game.»; không có chữ tiếng Anh; không đọc to; chi tiết lỗi vẫn có trong nhật ký lỗi / console; 667×375 không cuộn dọc | vitest + e2e |
+| AC-LB-2 | Như trên | Đồng bộ | AC-KP-11 vẫn xanh | vitest relay |
+| AC-TT-1 | `talents.json` của bản phát hành | Quét mọi `icon` và dòng mô tả | Không còn ❤ ❤️ 💖; 7 nút và các dòng chữ đổi đúng bảng ở PD-818; số và luật kỹ năng không đổi | vitest quét + test hiện có |
+| AC-TT-2 | Bảng kỹ năng của cả 5 nghề, 667×375 | Mở | Nút đã đổi hiện đủ hình, không ô trống, không cuộn dọc | e2e + ảnh |
+
 ## 3. Thẻ 0.9.9: Người Gọi Thú
 Phạm vi theo PLAN §3, §7: nghề Gọi Thú pha 1 (thú chớp), hệ Sinh Vật, 3 vũ khí, 10 chiêu, bộ đồ Bạn Thú Giáp, cây Trấn Phái; ẩn sau cờ riêng **`?cls4`** (PD-729); không có T4, Lối là thẻ sau (như PD-658). Pha 2 (thú đi theo, có máu) ở 1.1, sau 1.03 (PD-754). Ước của Ben (`EST-098-103.md`): 0.9.9 cả bản = Dev 25 (Gọi Thú 16,5 + vũ khí 2 + lõi đổi nghề và Tủ đồ 6,5) · Designer 9 · QC 11,5.
 
@@ -208,6 +223,7 @@ Harry 31/12: **chỉ deploy sau khi xong 1.0.3.** Live đứng ở 0.9.6. Thứ 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.12 | 2027-01-01 | +S98-37..40, AC-ID-1..3, LB-1, 2, TT-1, 2; S98-20 chốt giữ (PD-812..818). Ước thêm của PO: Dev ≈ +0,5 · QC ≈ +0,5 | Mia (PO-1), K-251231-896 |
 | v1.11 | 2027-01-01 | AC-CB-1 Phi Tiêu 0.42; +AC-CB-5, VL-1, KM-1, 2; S98-09 thử 1 và 2 nút (PD-807..811) | Mia (PO-1), K-251231-885 |
 | v1.10 | 2027-01-01 | +S98-36, S99-15, AC-CB-1..4 (PD-802..806) | Mia (PO-1), K-251231-873 |
 | v1.09 | 2027-01-01 | +S98-35, AC-KP-6..12 (PD-795..798); S98-23 sửa «đủ 6 nghề» → 5 nghề | Mia (PO-1), K-251231-853 |

@@ -1,4 +1,4 @@
-Phiên bản: v1.04 · 2027-01-01
+Phiên bản: v1.05 · 2027-01-01
 
 # 0.9.8 · Màn bản đồ to 3 cột · User Story + AC Dev-Ready
 
@@ -83,7 +83,7 @@ Mã AC dùng `AC-098M-…` (M = màn bản đồ) để không đụng mã của
 |---|---|---|---|---|---|
 | AC-098M-3-1 | H3, H7, H8 | D1, D2 | Mở màn, lật hết trang phải | Thấy **mọi phần tử** của `world.quests` (cốt truyện **và** hợp đồng), mỗi bước một dòng `map-step`, gom theo `storyId`, hợp đồng theo `group.id` (hợp đồng một bước là một nhóm), giữ thứ tự trong dữ liệu. D2 = 8 dòng nhiệm vụ, không thiếu không trùng | vitest view model + e2e đếm |
 | AC-098M-3-2 | thiết kế 4 | D1 | Đọc đầu cột | Tên map (`regions.json` `name`; phòng trùm dùng `lairName`); "Màn 5/8" và 8 vạch theo `playingStage().no/total`. Tô theo ảnh `map_v1.png`: **vạch 1..4 xanh** (màn đã qua), **vạch 5 vàng có viền** (màn đang chơi), **vạch 6..8 màu tối**; tổng quát: 1..`no`−1 xanh, `no` vàng, `no`+1..`total` tối. Tô theo vị trí màn, chơi lại màn cũ cũng vậy (Q-9). Màn phụ, mê cung tự do (không có `no`): không hiện "Màn x/y" và vạch | e2e |
-| AC-098M-3-3 | H7 | Mọi nhóm | Đọc một nhóm | Tên nhóm (`name`) kèm số bước xong / tổng; mỗi dòng: chữ `goal` qua `questKeyText()` (đúng tên chìa của vùng) và `min(progress, target)/target` | vitest |
+| AC-098M-3-3 | H7 | Mọi nhóm | Đọc một nhóm | Tên nhóm (`name`) kèm số bước xong / tổng; **nhóm chỉ có một bước thì đầu nhóm không hiện số** (PD-813); mỗi dòng: chữ `goal` qua `questKeyText()` (đúng tên chìa của vùng) và `min(progress, target)/target` | vitest |
 | AC-098M-3-4 | H7 · thiết kế 5 | Có bước đủ loại | Đọc dòng | Đúng 4 trạng thái, `data-state`: **done** (✔ nền xanh; `step = 'Hoàn thành!'`) · **next** (khung vàng, ▶, chữ đậm) · **open** (vòng trắng; làm được ngay) · **lock** (`world.stageLocked(q)`; hiện thế nào xem mục 8). Mỗi loại có dấu riêng, không chỉ khác màu | vitest + ảnh |
 | AC-098M-3-5 | thiết kế 4, 6 | Còn bước chưa xong | Mở màn | **Đúng một** dòng `next`: dòng chứa đích của `nextGoal()` (cần trường mã bước, mục 9; đích là chìa / cửa / lối ra thì dòng tương ứng ở nhóm mở cổng). `nextGoal()` rỗng hoặc đích không thuộc dòng nào: dòng chưa xong, không khóa đầu tiên theo thứ tự hiện **[TẠM]**. Không phụ thuộc mức gợi ý | vitest |
 | AC-098M-3-6 | thiết kế 5 | Một hợp đồng đã xong, một đang làm | Mở màn | Nhiệm vụ xong toàn ✔, xếp sau nhiệm vụ đang làm; nhóm mở cổng luôn cuối | vitest |
@@ -112,7 +112,7 @@ Mã AC dùng `AC-098M-…` (M = màn bản đồ) để không đụng mã của
 | AC-098M-5-1 | thiết kế 3 | D2 ở 667×375 | Nội dung cao hơn cột | Mỗi cột tự chia trang, cuối cột ◀ · "x/y" · ▶ (`map-info-prev/next`, `map-quests-prev/next`; tên đọc "Trang trước" / "Trang sau"; cỡ theo 2-3). Lật cột này không đổi cột kia. Một trang thì không có thanh. Trang đầu ◀ mờ, trang cuối ▶ mờ **[TẠM]** | e2e |
 | AC-098M-5-2 | H7 · thiết kế 3 | Cột phải nhiều trang, bước `next` ở trang 2 | Mở màn (cả lần mở lại) | Cột phải mở đúng trang có `next`; cột trái mở trang 1 | e2e |
 | AC-098M-5-3 | thiết kế 3 · PD-736 | D2, và 1 ca nhiệm vụ cao hơn cả cột | Chia trang | Cột phải ngắt giữa các nhiệm vụ, không ngắt giữa các bước của một nhiệm vụ; riêng một nhiệm vụ cao hơn cả cột mới ngắt giữa hai bước, và trang sau **lặp đầu nhóm** (tên nhóm + số bước xong / tổng), không thêm chữ "(tiếp)". Cột trái ngắt giữa ba mục; chỉ khi riêng một mục quá cao mới ngắt giữa hai dòng của mục đó | vitest hàm chia trang |
-| AC-098M-5-4 | thiết kế v1.01 mục 3 (bảng ca) | D1..D5 × 667 · 932 · iPad · PC | Đếm trang trái / phải | D1: 2/2 · 2/1 · 1/1 · 1/1. D2 (có tinh anh): **4/3 · 3/3 · 2/1 · 3/1** (cột trái 4 · 3 · 2 · 3). D3, D4, D5: 1/1 ở cả 4 cỡ. Lệch thì Dev báo Heather trước khi đổi số | e2e |
+| AC-098M-5-4 | thiết kế v1.01 mục 3 (bảng ca) | D1..D5 × 667 · 932 · iPad · PC | Đếm trang trái / phải | D1: 2/2 · 2/1 · 1/1 · 1/1. D2 (có tinh anh): **5/3 · 4/3 · 2/1 · 3/1** (cột trái 5 · 4 · 2 · 3; số đo thật, PD-812, thay bảng thiết kế). D3, D4, D5: 1/1 ở cả 4 cỡ. Lệch thì Dev báo Heather trước khi đổi số | e2e |
 | AC-098M-5-5 | MAP-GUIDE-TEXT 6 · thiết kế 5 | Không quái, không việc phụ | Mở màn | "Không có quái." · "Chưa có việc phụ." (vẫn hiện dòng "Còn N việc mở sau." nếu N > 0); "Chú ý" ẩn | vitest |
 | AC-098M-5-6 | thiết kế 5 | Vừa vào map | Mở màn | Bản đồ chỉ có vùng quanh bé; hai cột vẫn đủ | e2e |
 | AC-098M-5-7 | thiết kế 4, 5 · MAP-GUIDE-TEXT 3 · PD-725 | D5 Làng | Mở màn | Phải: tên Làng, nhóm **"Lên đường"** có một dòng `next` "Đi tới cổng Rừng (phía trên)"; không nhóm mở cổng. Trái: "Không có quái.", Chú ý "Căn cứ" (câu của Mia), việc phụ theo 4-6 | e2e + ảnh |
@@ -165,6 +165,7 @@ Mỗi điểm có hai khối độc lập. Harry chọn xong thì **xóa khối 
 | AC-098M-9A-4 | thiết kế 7 | 4 cỡ | Mở | Số phiên bản (`pause-version`) ở góc cột phải; không vẽ hàng nhắc phím | ảnh |
 | AC-098M-9A-5 | thiết kế 7 · PD-726 | 4 cỡ; mở bằng Dừng, trong map có dạng chiêu | Đọc màn | **Không** có dòng tiêu đề "Tạm dừng · tên · map" (`pause-map` bỏ, tên map đã ở cột phải; e2e đang dùng `pause-map` phải sửa). Ngoài Làng: nút Đổi chiêu mờ; nút có chữ thì dưới nút giữ chữ nhỏ "về làng để đổi" (`pause-swap-note`); nút chỉ còn hình thì chỉ mờ + tên đọc "Về làng để đổi dạng chiêu". Trong Làng: nút bật, không chữ nhỏ | e2e + ảnh |
 | AC-098M-9A-6 | PD-734 · MAP-GUIDE-TEXT 8 | Mở bằng Dừng (phương án 9A) | Đọc màn | **Không** có hai câu "Đồng hồ trong mê cung đã dừng." và "Vàng và đồ bạn nhận đều đã được lưu."; vàng và đồ vẫn lưu như cũ. (Chọn 9B thì bảng Dừng cũ giữ cả hai câu, theo 9B-1) | e2e |
+| AC-098M-9A-7 | PD-813 | Mở bằng Dừng, 667×375 và 932×430; máy có và không có giọng Việt | Xem nút Học chơi, Đọc to | Không còn emoji ❓ 🔊 🔇: Học chơi dùng `icons_ui/help`; Đọc to dùng `icons_ui/sound_on`, không có giọng Việt thì `sound_off` (cả nút nhỏ trong khung hướng dẫn). `data-testid`, tên đọc, `aria-pressed`, việc làm khi bấm không đổi | e2e + ảnh |
 
 ### 8.4 Nút Dừng · phương án B "giữ bảng cũ, thêm nút Bản đồ" · CHỜ H-55
 
@@ -241,6 +242,7 @@ QC viết TC sau khi Mia nghiệm thu; TC của mục 8 chờ H-55.
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.05 | 2027-01-01 | K-251231-896: sửa AC 5-4 (PD-812), 3-3 (PD-813); thêm 9A-7. TC kéo theo: ca của 3-3, 5-4, 9A-7 | Mia (PO-1) |
 | v1.04 | 2027-01-01 | K-251231-813: Heather trả lời Q-8..Q-10 (mục 10.3), đều theo mặc định; bỏ nhãn tạm ở 3-2, 5-9 (phần mở bằng Dừng) và D3 mục 2. Nội dung AC không đổi, TC không phải sửa | (Designer) Heather |
 | v1.03 | 2026-12-31 | K-251231-801: làm rõ 4 chỗ QC nêu: 2-2 và 9A-1 (mật độ 1: màn Dừng 667 còn 286 px), 5-9 (viền sáng khi mở bằng Dừng), 5-4 qua mục 2 (D2 gồm 4 việc phụ + 1 Thử Luyện, N = 2; D3 dựng bằng hook), 3-2 (tô vạch theo ảnh mẫu). Thêm Q-8..Q-10 cho Heather; H-55 không đổi. TC kéo theo: TC-098M-2-2, 3-12 (4 xanh + 1 vàng, không phải "5 tô"), 5-4, 5-9, 9A-1 | (BA) Celine |
 | v1.02 | 2026-12-31 | K-251231-799: đóng Q-7 (PD-734); sửa AC 4-2, 4-3, 4-4, 5-3 (PD-735..738); thêm AC 6-5 (máy khách, chưa đo), 9A-6; mục 9 theo mã `36834b29`. TC kéo theo: ca của 4-2, 4-3, 4-4, 5-3 và ca mới 6-5, 9A-6. H-55 giữ hai phương án | (BA) Celine |
