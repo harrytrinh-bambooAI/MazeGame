@@ -32,6 +32,8 @@ export interface NetSnap {
   e?: Record<string, Rec>;
   /** K-909: máu tối đa quái, `{mh: [uid]}`. */
   eh?: Record<string, number[]>;
+  /** K-101 L-1: đòn và nhịp quái đang sống, gom `"atk,cdScale": [uid]`; chỉ gửi khi ván đã có bé rời hẳn (`weakened`). */
+  ea?: Record<string, number[]>;
   /** Pet theo chỗ chủ. */
   pt?: Record<string, Rec>;
   /** Boss: số liệu cơ bản `{x,y}` + `r` = trường dữ liệu riêng của module. */
@@ -303,6 +305,7 @@ export class NetEncoder {
     h: new Map<number, Rec>(),
     e: new Map<number, Rec>(),
     eh: new Map<number, number>(),
+    ea: new Map<number, string>(),
     pt: new Map<number, Rec>(),
     b: '',
     m: new Map<string, Map<string, string>>(),
@@ -423,6 +426,15 @@ export class NetEncoder {
       if (commit) L.eh.set(en.uid, mh);
     }
     if (Object.keys(eh).length) out.eh = eh;
+    // Như `eh`: chủ mới không đoán lại được đòn / nhịp từ máu (bé thay chỗ, bé rời đổi sàn), nên gửi đúng số. Chưa ai rời: không gửi.
+    const ea: Record<string, number[]> = {};
+    for (const en of w.creep && w.weakened ? w.enemies : []) {
+      if (!en.alive) continue;
+      const hit = `${en.atk},${en.cdScale}`;
+      if (full || L.ea.get(en.uid) !== hit) (ea[hit] ??= []).push(en.uid);
+      if (commit) L.ea.set(en.uid, hit);
+    }
+    if (Object.keys(ea).length) out.ea = ea;
 
     const pt: Record<string, Rec> = {};
     for (const p of w.pets) {
@@ -548,6 +560,7 @@ export interface NetFrame {
   e: Record<string, Rec>;
   /** K-909: uid → máu tối đa ở chủ phòng (rỗng = chủ phòng máy cũ). */
   eh: Record<string, number>;
+  ea: Record<string, string>;
   pt: Record<string, Rec>;
   b: { x: number; y: number } | null;
   /** Trường riêng boss/cơ chế (tích lũy). */
@@ -574,7 +587,7 @@ export interface NetFrame {
   full: boolean;
 }
 
-export const emptyFrame = (): NetFrame => ({ tick: 0, t: 0, h: {}, e: {}, eh: {}, pt: {}, b: null, br: {}, m: {}, pr: [], hs: [], g: new Map(), ch: [], hd: [], kg: [], us: [], qd: [], sl: [], q: {}, tr: [], ct: null, bd: [], bt: [], full: false });
+export const emptyFrame = (): NetFrame => ({ tick: 0, t: 0, h: {}, e: {}, eh: {}, ea: {}, pt: {}, b: null, br: {}, m: {}, pr: [], hs: [], g: new Map(), ch: [], hd: [], kg: [], us: [], qd: [], sl: [], q: {}, tr: [], ct: null, bd: [], bt: [], full: false });
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const num = (v: unknown, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
@@ -608,6 +621,10 @@ export function mergeSnap(prev: NetFrame, snap: Record<string, unknown>): NetFra
   if (isObj(snap['eh'])) {
     f.eh = { ...base.eh };
     for (const [mh, uids] of Object.entries(snap['eh'])) if (Number(mh) > 0) for (const uid of arr<number>(uids, [])) f.eh[uid] = Number(mh);
+  }
+  if (isObj(snap['ea'])) {
+    f.ea = { ...base.ea };
+    for (const [hit, uids] of Object.entries(snap['ea'])) for (const uid of arr<number>(uids, [])) f.ea[uid] = hit;
   }
   const b = snap['b'];
   if (isObj(b)) {
@@ -854,7 +871,12 @@ export class NetMirror {
         w.beasts.push({ id, kind, form: form as Beast['form'], seat, x: at.x, y: at.y, r, from: 0, until, every: 0, nextAt: 0, dmg: 0, pull: 0, rootMs: 0, markMul: 0, rooted: new Set(), fx: '' });
       }
     }
-    for (const id of a.us) w.usedSafes.add(id);
+    // Thay cả danh sách (chủ phòng xoá dấu của bé đã bị thay chỗ), không chỉ thêm.
+    const us = w.usedSafes;
+    if (us.size !== a.us.length || a.us.some((id) => !us.has(id))) {
+      us.clear();
+      for (const id of a.us) us.add(id);
+    }
     for (const id of a.qd) w.questDone.add(id);
     for (const qs of w.quests) {
       const r = a.q[qs.id];
@@ -959,6 +981,7 @@ export function promoteMirror(mirror: NetMirror, frame: NetFrame, seats: readonl
     if (w.creep) h.gearShieldPct = Math.min(h.gearShieldPct, w.content.combat.liveRules.gearShieldMax); // trần khiên đồ như lúc World dựng (`creepLive`)
   });
   mirror.apply(frame, null, 0, frame.t);
+  w.hostHits = frame.ea; // dùng ở `rebuildCreep`, sau khi đã gỡ ghế rời và gán kit
   w.time = frame.t;
   w.tick = frame.tick;
   for (const h of w.heroes) {
