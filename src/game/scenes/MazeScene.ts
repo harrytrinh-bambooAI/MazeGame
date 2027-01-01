@@ -40,7 +40,7 @@ import { genArgsFor, takePrefetched } from '../mazeGen/asyncLevel';
 import type { SimEvent } from '@/sim/types';
 import { STEP_MS, World, center, type WorldSnapshot } from '@/sim/world';
 import { WorldLogger } from '@/sim/worldLogger';
-import { createAnimations, queueBundle, queueHeroAtlases } from '../assets/AssetLoader';
+import { attachAtlases, createAnimations, queueBundle, queueHeroAtlases, type AtlasFile } from '../assets/AssetLoader';
 import { HeroArt } from '../view/heroArt';
 import { baseAtlas } from '@/assets/pairs';
 import { charAtlas, profileAtlas } from '@/domain/character/look';
@@ -229,6 +229,27 @@ export class MazeScene extends Phaser.Scene {
     return this.party?.link.state() ?? 'ok';
   }
 
+  /** Bệ Đổi Nghề: hình bé đang xem trước, và việc nạp / trả đang xếp hàng. */
+  private wantHero: string | null = null;
+  private heroLoading: Promise<void> = Promise.resolve();
+
+  /** AC 3-3: nạp sẵn hình bé đang xem ở Bệ; đổi ý hay đóng màn (`null`) thì trả. Bộ nhớ chỉ giữ thêm nhiều nhất MỘT bé. Chỉ ở Làng một mình. */
+  prefetchHero(want: string | null): Promise<void> {
+    this.wantHero = want;
+    return (this.heroLoading = this.heroLoading.then(async () => {
+      if (want !== this.wantHero || !this.sys.isActive() || !this.isVillage || this.party) return;
+      const me = this.app.service.view(this.data_.charId)?.character;
+      if (!me) return;
+      // Hình đang vẽ (kể cả hình lùi khi cặp chưa gắn) không được trả.
+      const drawn = this.children.list.flatMap((o) => (o as Phaser.GameObjects.Sprite).texture?.key.replace(/-\d+$/, '') ?? []);
+      const keepArt = [this.myArt, ...drawn.filter((k) => /^[a-z]+_[mf](_(bo|sua|kem))?$/.test(k)), ...(want ? [want] : [])];
+      const files: AtlasFile[] = [];
+      queueHeroAtlases(this, keepArt, me.petId, false, (f) => files.push(f));
+      // Lỗi tải: bỏ qua, cảnh kế tự nạp như cũ.
+      await attachAtlases(this, files, () => want === this.wantHero && this.sys.isActive()).catch((e) => console.warn('Không nạp sẵn được hình', e));
+    }));
+  }
+
   /** Hook test: tua nhanh mô phỏng (1 = thời gian thật). */
   timeScale = 1;
 
@@ -331,6 +352,8 @@ export class MazeScene extends Phaser.Scene {
     this.gearView = level.regionId === 'gear_citadel' ? new GearView(this, this.world, () => !!app.store.get().settings.reduceMotion) : null;
     this.castleView = level.regionId === 'sun_moon_castle' ? new CastleView(this, this.world, this.mechViews) : null;
     if (this.isVillage) this.levelView.drawTower(towerSegments(content, char.flags));
+    this.wantHero = null;
+    app.heroPrefetch = (want) => this.prefetchHero(want);
     this.myArt = charAtlas(char);
     this.wantArt = (seat) => {
       const prof = party?.info.profiles[seat];
@@ -653,6 +676,8 @@ export class MazeScene extends Phaser.Scene {
         const raw = this.party ? this.partyInput(this.input2.consume()) : this.input2.consume();
         const input = this.race ? this.race.input(raw) : raw;
         if (input.interact) this.app.coach.signal('interact');
+        // Phòng Thử không có gì để «Dùng»: phím / nút Dùng mở «Chọn chiêu» (bàn phím, tay cầm).
+        if (input.interact && this.isPractice) this.app.openPracticePick();
         const ts = this.wlog ? performance.now() : 0;
         this.world.step(host ? host.inputs(input) : input);
         this.race?.afterStep();

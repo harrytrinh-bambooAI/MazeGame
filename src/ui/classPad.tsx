@@ -28,7 +28,8 @@ export function ClassPad({ app }: { app: App }) {
   const close = () => app.closeClassPad();
   const ref = useKeyboardNav(close);
   const [first] = useState(() => !!c && !kidOf(c)); // B5: giữ khung "trước ▶ sau" tới khi đóng
-  const [pick, setPick] = useState<{ classId: ClassId; kid: Kid; gender: Gender } | null>(() => (c ? { classId: c.classId, kid: kidOf(c) ?? kidByName(c.name), gender: c.gender } : null));
+  const [pick, setPick] = useState<{ classId: ClassId; kid: Kid; gender: Gender } | null>(() => app.padReturn ?? (c ? { classId: c.classId, kid: kidOf(c) ?? kidByName(c.name), gender: c.gender } : null));
+  useEffect(() => void (app.padReturn = null), []);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   // Phòng đếm 3-2-1, cửa sổ đổi đồ… đổi ngoài store: đọc lại khoá đều đặn khi màn đang mở.
@@ -37,9 +38,13 @@ export function ClassPad({ app }: { app: App }) {
     const t = setInterval(() => tick((n) => n + 1), 400);
     return () => clearInterval(t);
   }, []);
+  const lock = c ? app.changeLock() : null;
+  // AC 3-3: chạm thẻ là nạp sẵn hình bé đó, «Đổi» khỏi phải chờ; đổi ý / đóng màn thì trả.
+  const ahead = c && pick && !lock && (pick.classId !== c.classId || pick.kid !== kidOf(c) || pick.gender !== c.gender) ? heroAtlas(pick.classId, pick.gender === 'female' ? 'f' : 'm', pick.kid) : null;
+  useEffect(() => app.prefetchHero(ahead), [ahead]);
+  useEffect(() => () => app.prefetchHero(null), []);
   if (!view || !c || !pick) return null;
 
-  const lock = app.changeLock();
   const classes = [...app.content.classes.values()].filter((k) => !HERO_GATE.locked.has(k.id) || k.id === c.classId);
   const cls = app.content.classes.get(pick.classId)!;
   const sx = (g: Gender) => (g === 'female' ? 'f' : 'm');
@@ -159,8 +164,9 @@ export function ClassPad({ app }: { app: App }) {
             {[0, 1, 2].map((i) => {
               const s = skills[i];
               return (
-                <span key={i} class={`dnp-skill${s && have.has(s.id) ? '' : ' dnp-dim'}`} data-testid="dnp-skill" data-skill={s?.id ?? ''} role="img" aria-label={s ? s.name.split(' ·')[0] : 'Ô trống'}>
+                <span key={i} class={`dnp-skill${s && have.has(s.id) ? '' : ' dnp-dim'}`} data-testid="dnp-skill" data-skill={s?.id ?? ''} role="img" aria-label={s ? `${s.name.split(' ·')[0]}${have.has(s.id) ? '' : ', chưa mở'}` : 'Ô trống'}>
                   {s && <Icon atlas="icons_skills" frame={kitIconFrame(s as { id: string; kitOnly?: boolean; from?: string }, hasSkillIcon, lane)} size={34} />}
+                  {s && !have.has(s.id) && <span class="dnp-lock" aria-hidden="true">🔒</span>}
                 </span>
               );
             })}
@@ -178,7 +184,7 @@ export function ClassPad({ app }: { app: App }) {
             })}
           </div>
           <div class="dnp-actions">
-            <button class="btn ghost dnp-try" data-nav data-testid="dnp-try" disabled={!app.tryClass} onClick={() => app.tryClass?.(pick.classId)}>
+            <button class="btn ghost dnp-try" data-nav data-testid="dnp-try" onClick={() => ((app.padReturn = pick), app.tryClass(pick.classId))}>
               🎯 Thử
             </button>
             {lock ? (

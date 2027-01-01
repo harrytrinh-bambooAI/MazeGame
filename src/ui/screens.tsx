@@ -2,6 +2,7 @@ import { portraitOf, heroAtlas, portraitFrame, type Kid } from '@/domain/charact
 import { PRACTICE_ID } from '@/domain/character/practice';
 import { HERO_GATE } from '@/domain/commands/heroCommands';
 import { CreateTwoStep, KID_PRESET } from './createTwoStep';
+import { PracticeBar, PracticePick } from './practicePick';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import type { ClassId } from '@/content';
@@ -99,6 +100,7 @@ export function Root({ app }: { app: App }) {
       <QuestBoard />
       {screen === 'playing' && <MapFullHost app={app} />}
       <PracticeBar app={app} />
+      {screen === 'practicepick' && <PracticePick app={app} />}
       <TierUnlocked app={app} />
       <CharPanel app={app} />
       <PartyPing app={app} />
@@ -819,21 +821,6 @@ function Pause({ app }: { app: App }) {
     </div>
   );
   return <MapScreen app={app} onClose={resume} autoClose={false} bar={bar} />;
-}
-
-/** Phòng Thử: nút ra luôn thấy ở góc phải trên; ẩn nút balo / bình / gợi ý / đèn / Dùng (không dùng ở đây). */
-function PracticeBar({ app }: { app: App }) {
-  const on = useStore(app.store, (s) => s.screen === 'playing' && s.levelId === PRACTICE_ID);
-  if (!on) return null;
-  const label = app.practiceFromVillage ? 'Về Làng' : 'Quay lại';
-  return (
-    <>
-      <style>{'.tb-bag,.tb-potion,.tb-hint,.tb-lantern,.tb-e{display:none!important}'}</style>
-      <button class="btn practice-exit" data-nav data-testid="practice-exit" onClick={() => void app.exitPractice()}>
-        <span aria-hidden="true">{app.practiceFromVillage ? '🏡' : '↩'}</span> {label}
-      </button>
-    </>
-  );
 }
 
 function TutorialCard({ app }: { app: App }) {

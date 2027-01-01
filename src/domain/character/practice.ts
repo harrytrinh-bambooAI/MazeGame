@@ -7,7 +7,7 @@ import type { CharacterView } from '../commands/types';
 import { canEquip, characterStats, SET_TIER_LIVE } from '../items/equipment';
 import { getTemplate, isTwoHanded, makeItemRecord, rollItemSpec } from '../items/items';
 import type { CharacterRecord } from '../records';
-import { CLASS_KIT_LIVE } from './classKit';
+import { CLASS_KIT_LIVE, kitSlotFlag, type KitSlot } from './classKit';
 import { talentFlag, talentLaneOf, talentMaxTier, talentTreeOf } from './talents';
 
 /** Mã màn của Phòng Thử. */
@@ -28,7 +28,8 @@ function laneFlags(content: Content, classId: ClassId, flags: Readonly<Record<st
   return out;
 }
 
-export function practiceView(content: Content, real: CharacterView, classId: ClassId, lane?: string): CharacterView {
+/** `slots` = 3 chiêu bé chọn ở màn «Chọn chiêu» (DN-12); vắng = 3 ô gợi ý của nghề. */
+export function practiceView(content: Content, real: CharacterView, classId: ClassId, lane?: string, slots?: readonly (string | null)[]): CharacterView {
   const c = real.character;
   const items = new Map(real.items);
   let equipment: CharacterRecord['equipment'] = { ...c.equipment };
@@ -46,7 +47,12 @@ export function practiceView(content: Content, real: CharacterView, classId: Cla
       if (rec.slot === 'weapon' && isTwoHanded(content, rec.templateId)) delete equipment.shield;
     }
   }
-  const character: CharacterRecord = { ...c, classId, equipment, flags: laneFlags(content, classId, c.flags, lane) };
+  let flags = laneFlags(content, classId, c.flags, lane);
+  if (slots) {
+    flags = Object.fromEntries(Object.entries(flags).filter(([k]) => !k.startsWith('kitslot:'))) as Record<string, true>;
+    slots.forEach((id, i) => id && (flags[kitSlotFlag((i + 1) as KitSlot, id)] = true));
+  }
+  const character: CharacterRecord = { ...c, classId, equipment, flags };
   const s = characterStats(content, { ...character, classKit: CLASS_KIT_LIVE, setTier: SET_TIER_LIVE }, items);
   return { ...real, character: { ...character, hp: s.hp, mana: s.mana }, items };
 }

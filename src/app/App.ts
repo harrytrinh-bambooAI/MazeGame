@@ -63,7 +63,7 @@ const LOBBY_KEEP_MS = 10 * 60_000;
 import type { TeamCardData } from '@/party/teamCard';
 import { watchPageLifecycle } from '@/party/lifecycle';
 
-export type Screen = 'loading' | 'title' | 'playing' | 'paused' | 'victory' | 'base' | 'bag' | 'settings' | 'journeys' | 'help' | 'station' | 'classpad';
+export type Screen = 'loading' | 'title' | 'playing' | 'paused' | 'victory' | 'base' | 'bag' | 'settings' | 'journeys' | 'help' | 'station' | 'classpad' | 'practicepick';
 export type BaseTab = 'bag' | 'shop' | 'craft' | 'pet' | 'mapskin' | 'collection';
 
 export interface Toast {
@@ -273,8 +273,17 @@ export class App {
   openLobby: LanSession | null = null;
   /** Cửa sổ đổi đồ ở sảnh đang mở (TECH-100 mục 4): chưa tới bước `prep` cũng khoá. */
   tradeOpen = false;
-  /** DN-10: nút «Thử» ở Bệ. Phòng Thử (DN-11) gắn hàm vào đây, đi đường riêng, không gọi `play()`; chưa gắn thì nút mờ. */
-  tryClass: ((classId: ClassId) => void) | null = null;
+  /** DN-12: nút «Thử» ở Bệ. Đi đường riêng của Phòng Thử, không gọi `play()`. */
+  tryClass = (classId: ClassId) => void this.enterPractice({ classId });
+  /** Ra khỏi Phòng Thử thì mở lại đúng chỗ đã bấm «Thử»: lựa chọn đang xem ở Bệ, câu trả lời ở Gợi ý Lối. Màn đó đọc rồi xoá. */
+  padReturn: { classId: ClassId; kid: Kid; gender: Gender } | null = null;
+  hintReturn: string[] | null = null;
+  /** Cảnh Làng nạp sẵn hình bé đang xem ở Bệ (AC 3-3); `changeHero` chờ nó xong rồi mới dựng lại cảnh. */
+  heroPrefetch: ((atlas: string | null) => Promise<void>) | null = null;
+  private heroArtReady: Promise<void> = Promise.resolve();
+  prefetchHero(atlas: string | null) {
+    if (this.store.get().inVillage && this.heroPrefetch) this.heroArtReady = this.heroPrefetch(atlas);
+  }
   /** DN-10: lần dựng Làng kế tiếp đặt bé cạnh Bệ (dùng một lần). */
   standAtPad = false;
   /** Lượt quét «Tự mặc đồ» đã hẹn / đang chạy. Đổi nghề phải huỷ và chờ hết, kẻo mặc nhầm đồ sang nghề mới. */
@@ -849,7 +858,7 @@ export class App {
    * Vào Phòng Thử (hoặc đổi nghề đang thử khi đã ở trong). Không có nút nào gọi cho tới DN-10 / DN-12; cờ `HERO_GATE.live` tắt = không vào.
    * Không đi đường `play()`: đường đó bỏ lượt mê cung dở. Trả false = không đổi gì.
    */
-  async enterPractice(choice: { classId?: ClassId; lane?: string } = {}): Promise<boolean> {
+  async enterPractice(choice: { classId?: ClassId; lane?: string; slots?: readonly (string | null)[] } = {}): Promise<boolean> {
     const { charId, screen, levelId, inVillage } = this.store.get();
     if (!HERO_GATE.live || !charId || this.enteringPractice) return false;
     // Giữa một ván (kể cả đang tạm dừng) thì không.
@@ -869,7 +878,7 @@ export class App {
       // Nghề chưa mở không thử được (AC-100-9-2). `own` khi đang thử là nghề thử trước đó, đã qua cửa này.
       if (classId !== own && HERO_GATE.locked.has(classId)) return false;
       const back = this.practiceBack ?? { screen, levelId, inVillage, ...(inVillage ? { at: this.heroSpot?.() ?? undefined } : {}) };
-      this.service.startTrial(charId, (view) => practiceView(this.content, view, classId, choice.lane));
+      this.service.startTrial(charId, (view) => practiceView(this.content, view, classId, choice.lane, choice.slots));
       this.practiceBack = back;
     } finally {
       this.enteringPractice = false;
@@ -951,6 +960,8 @@ export class App {
     }
     if (this.accounts instanceof SyncedAccountStore) void this.accounts.push(charId);
     // Dựng lại cảnh thay vì vá hình tại chỗ (TECH-100 4).
+    // Hình đang nạp dở thì chờ nốt (dựng lại giữa chừng là tải lại từ đầu); trần 5 s để lỗi mạng không treo màn.
+    await Promise.race([this.heroArtReady, new Promise((done) => setTimeout(done, 5000))]);
     // A3: trong lúc ghi lệnh bé có thể đã vào ván chung / đang chờ ⏳; `play` lúc này sẽ đóng ván đó.
     if (this.store.get().inVillage && this.store.get().charId === charId && !this.party && !this.waitSess) {
       this.standAtPad = this.store.get().screen === 'classpad';
@@ -1186,6 +1197,18 @@ export class App {
 
   closeClassPad() {
     this.backToVillageOr('title');
+  }
+
+  /** DN-12 (D2): màn chọn chiêu, chỉ mở trong Phòng Thử. */
+  openPracticePick() {
+    if (!this.inPractice || this.store.get().screen !== 'playing') return;
+    this.bus.emit('pause', undefined);
+    this.store.set({ screen: 'practicepick' });
+  }
+
+  closePracticePick() {
+    this.store.set({ screen: 'playing' });
+    this.bus.emit('resume', undefined);
   }
 
   openStation(npcId: string) {

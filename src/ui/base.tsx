@@ -1,3 +1,5 @@
+import { canEquip } from '@/domain/items/equipment';
+import { HERO_GATE } from '@/domain/commands/heroCommands';
 // Căn cứ: Balo (nhân vật + trang bị + tự bán + lịch sử bán), Cửa hàng (8 ô + ghim + quầy), Xưởng (công thức + đổi huy hiệu).
 // Toàn bộ thao tác bằng bàn phím: ↑↓←→ chọn, Enter bấm, Esc quay lại. Logic nằm ở domain; UI chỉ gọi lệnh.
 import { SALE_HISTORY_MAX } from '@/domain/inventory/soldHistory';
@@ -419,7 +421,7 @@ function QuickSellConfirm({ app, onClose }: { app: App; onClose: () => void }) {
 function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
   const view = useChar(app)!;
   const c = view.character;
-  const [group, setGroup] = useState<string>('equipment');
+  const [group, setGroup] = useState<string>(app.hintReturn ? 'book' : 'equipment');
   const [filter, setFilter] = useState<EquipmentFilter>({ sort: 'newest' });
   const [limit, setLimit] = useState(PAGE);
   const [selId, setSelId] = useState<string | null>(null);
@@ -564,7 +566,7 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
 function BagTabClassic({ app, inMaze }: { app: App; inMaze: boolean }) {
   const view = useChar(app)!;
   const c = view.character;
-  const [group, setGroup] = useState<string>('equipment');
+  const [group, setGroup] = useState<string>(app.hintReturn ? 'book' : 'equipment');
   const [filter, setFilter] = useState<EquipmentFilter>({ sort: 'newest' });
   const [limit, setLimit] = useState(PAGE);
   const [selId, setSelId] = useState<string | null>(null);
@@ -739,6 +741,7 @@ function ItemDetail({ app, item }: { app: App; item: Readonly<ItemRecord> }) {
   }, [item.id]);
   const quest = isQuestItem(app.content, item);
   const outfit = isWorn ? [] : outfitClasses(app, c, item.id); // DN-10: đồ của bộ nghề khác
+  const wrongClass = HERO_GATE.live && !isWorn && canEquip(app.content, c, view.items, item) === 'WRONG_CLASS';
   const sell = async () => {
     // Vật nhiệm vụ (PD-426): nút mờ nhưng vẫn bấm được → nghiệp vụ từ chối, hiện lý do (toast) + đọc to.
     if (outfit.length) return void app.cmd('item.sell', { itemIds: [item.id] }); // lệnh từ chối, hiện lý do
@@ -786,7 +789,8 @@ function ItemDetail({ app, item }: { app: App; item: Readonly<ItemRecord> }) {
         {isWorn ? (
           <button class="btn" data-nav onClick={() => void app.cmd('item.unequip', { slot: wslot ?? item.slot })}>Tháo ra</button>
         ) : (
-          <button class="btn primary" data-nav data-testid="equip" onClick={() => void app.cmd('item.equip', { itemId: item.id })}>
+          /* Sai nghề (món bộ nghề khác): nút mờ, bấm vẫn hiện lý do như nút Bán. Cờ đổi nghề tắt: y như cũ. */
+          <button class="btn primary" data-nav data-testid="equip" aria-disabled={wrongClass} style={wrongClass ? { opacity: 0.5 } : undefined} onClick={() => void app.cmd('item.equip', { itemId: item.id })}>
             Mặc vào
           </button>
         )}

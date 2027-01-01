@@ -132,7 +132,7 @@ export function queueBundle(scene: Phaser.Scene, bundle: string, skinAtlas?: str
 }
 
 /** Nạp atlas anh hùng theo nghề_giới cần dùng (vd "ranger_f"); `all` (chơi chung: bạn vào giữa ván) = đủ 6 + mọi pet. Nghề / pet không cần mà đang nạp → trả lại (`keep` = nạp bù giữa ván: không trả gì). `petId` = pet đang theo (rỗng = không pet). */
-export function queueHeroAtlases(scene: Phaser.Scene, want: readonly string[] | 'all', petId?: string | null | readonly (string | null | undefined)[], keep = false) {
+export function queueHeroAtlases(scene: Phaser.Scene, want: readonly string[] | 'all', petId?: string | null | readonly (string | null | undefined)[], keep = false, queue: (p: AtlasFile) => unknown = (p) => scene.load.atlas(p.key, p.png, p.json)) {
   const m = getManifest(scene);
   if (!m) return;
   const scale = String(RES) as '1' | '2';
@@ -157,7 +157,7 @@ export function queueHeroAtlases(scene: Phaser.Scene, want: readonly string[] | 
     if (!a || !isHeroGroup(g)) continue;
     // `all` = đủ hình gốc; cặp chỉ nạp khi có bé cần.
     if (g === 'fx_skills' ? !pageNeeded(key) : !need(g) || (want === 'all' && pairs.includes(key))) drop.push(key);
-    else if (!scene.textures.exists(key)) scene.load.atlas(key, assetUrl(scene, a.png[scale]), assetUrl(scene, a.json[scale]));
+    else if (!scene.textures.exists(key)) queue({ key, png: assetUrl(scene, a.png[scale]), json: assetUrl(scene, a.json[scale]) });
   }
   if (!keep) dropTextures(scene, m, drop);
 }
@@ -175,25 +175,36 @@ export function dropHeroGroups(scene: Phaser.Scene, groups: readonly string[]) {
   if (m) dropTextures(scene, m, m.atlases.filter((a) => groups.includes(a.group ?? a.key)).map((a) => a.key));
 }
 
-/** Nạp một cặp GIỮA ván: tải và giải nén xong mới gắn vào game (TECH-100-PAIR-LOAD 2.3), không qua hàng đợi của cảnh.
- * `wanted` hỏi lại ngay trước khi gắn: đổi cảnh hay bé đã rời thì thôi. Ném lỗi khi tệp không tải được. */
-export async function attachPair(scene: Phaser.Scene, name: string, wanted: () => boolean): Promise<boolean> {
-  const m = getManifest(scene);
-  const scale = String(RES) as '1' | '2';
+export interface AtlasFile {
+  key: string;
+  png: string;
+  json: string;
+}
+
+/** Nạp atlas GIỮA ván: tải và giải nén xong (ngoài luồng vẽ) mới gắn vào game, không qua hàng đợi của cảnh (TECH-100-PAIR-LOAD 2.3).
+ * `wanted` hỏi lại ngay trước khi gắn: đổi cảnh, đổi ý hay bé đã rời thì thôi. Ném lỗi khi tệp không tải được. */
+export async function attachAtlases(scene: Phaser.Scene, files: readonly AtlasFile[], wanted: () => boolean): Promise<boolean> {
   const pages = await Promise.all(
-    (m?.atlases ?? [])
-      .filter((a) => (a.group ?? a.key) === name)
-      .map(async (a) => {
-        const img = new Image();
-        img.src = assetUrl(scene, a.png[scale]);
-        const [json] = await Promise.all([fetch(assetUrl(scene, a.json[scale])).then((r) => r.json() as Promise<object>), img.decode()]);
-        return { key: a.key, img, json };
-      }),
+    files.map(async (a) => {
+      const img = new Image();
+      img.src = a.png;
+      const [json] = await Promise.all([fetch(a.json).then((r) => r.json() as Promise<object>), img.decode()]);
+      return { key: a.key, img, json };
+    }),
   );
-  if (!pages.length || !wanted()) return false;
+  if (!wanted()) return false;
   for (const p of pages) if (!scene.textures.exists(p.key)) scene.textures.addAtlas(p.key, p.img, p.json);
   createAnimations(scene);
   return true;
+}
+
+/** Nạp một cặp bé + nghề giữa ván; không có trong sổ thì false. */
+export async function attachPair(scene: Phaser.Scene, name: string, wanted: () => boolean): Promise<boolean> {
+  const scale = String(RES) as '1' | '2';
+  const files = (getManifest(scene)?.atlases ?? [])
+    .filter((a) => (a.group ?? a.key) === name)
+    .map((a) => ({ key: a.key, png: assetUrl(scene, a.png[scale]), json: assetUrl(scene, a.json[scale]) }));
+  return files.length > 0 && attachAtlases(scene, files, wanted);
 }
 
 /** Tạo animation cho mọi clip có atlas đã nạp. Gọi lại an toàn. */

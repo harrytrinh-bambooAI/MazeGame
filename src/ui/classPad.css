@@ -28,8 +28,10 @@
 .dnp-side { display: flex; flex-direction: column; gap: 5px; min-width: 0; min-height: 0 }
 .dnp-side h3 { margin: 0; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 15px; white-space: nowrap }
 .dnp-skills { display: flex; justify-content: center; gap: 4px }
-.dnp-skill { display: grid; place-items: center; width: 40px; height: 40px; border: 2px solid var(--line); border-radius: 10px }
-.dnp-skill.dnp-dim { opacity: .45; border-style: dashed }
+.dnp-skill { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border: 2px solid var(--line); border-radius: 10px }
+.dnp-skill.dnp-dim { border-style: dashed }
+/* Chiêu chưa mở: hình vẫn rõ, thêm dấu khoá. */
+.dnp-lock { position: absolute; right: -4px; bottom: -4px; font-size: 13px; line-height: 1 }
 .dnp-gear { display: grid; grid-template-columns: repeat(6, minmax(0, 22px)); justify-content: center; gap: 2px }
 .dnp-slot { display: grid; place-items: center; aspect-ratio: 1; border: 1px solid #4d6bd8; border-radius: 6px; overflow: hidden }
 .dnp-slot.empty { opacity: .4; border-style: dashed }

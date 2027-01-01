@@ -1,7 +1,7 @@
 // K-260101-102 DN-11: nhân vật tạm và sân bù nhìn (AC-100-6-1, 6-3, 6-5, 6-7), đủ 6 nghề.
 import { describe, expect, it } from 'vitest';
 import { ClassId } from '@/content';
-import { kitSkillsFor } from '@/domain/character/classKit';
+import { kitLoadoutIds, kitSkillsFor, kitVault } from '@/domain/character/classKit';
 import { practiceView } from '@/domain/character/practice';
 import { STARTER_KIT } from '@/domain/commands/characterCommands';
 import { talentOwned } from '@/domain/character/talents';
@@ -74,5 +74,23 @@ describe.each(ClassId.options)('Phòng Thử · %s', (classId) => {
     expect(dummies.map((e) => e.pos)).toEqual(at);
     expect(dummies.every((e) => e.alive && e.hp === e.maxHp)).toBe(true);
     expect(world.enemies).toHaveLength(3);
+  });
+});
+
+describe.each(ClassId.options)('K-260101-103 DN-12 · chọn chiêu trong Phòng Thử · %s', (classId) => {
+  it('3 ô chiêu bé chọn (kể cả chiêu chưa mở theo cấp) vào đúng nhân vật tạm, bản thật không đổi', async () => {
+    const h = await guardian();
+    const real = h.view();
+    const snapshot = JSON.stringify(real.character);
+    const max = content.progression.maxLevel;
+    const first = practiceView(content, real, classId);
+    const weapon = first.items.get(first.character.equipment.weapon!)!.templateId;
+    const all = kitVault(content, classId, max, first.character.flags, weapon).flatMap((l) => l.skills);
+    expect(all.every((s) => s.unlocked)).toBe(true);
+    // Ba chiêu cuối kho, đảo thứ tự.
+    const slots = all.slice(-3).map((s) => s.skill.variantOf ?? s.skill.id).reverse();
+    const v = practiceView(content, real, classId, undefined, slots);
+    expect(kitLoadoutIds(content, classId, max, v.character.flags, weapon)).toEqual(slots);
+    expect(JSON.stringify(real.character)).toBe(snapshot);
   });
 });
