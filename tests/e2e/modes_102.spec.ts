@@ -84,3 +84,27 @@ test('đội trưởng tải lại ở sảnh rồi Về đội: vẫn 📜', as
   await checked(A, 'lobby-mode-story');
   await expect(B.getByTestId('lobby-follow')).toHaveAttribute('data-mode', 's');
 });
+
+// AC-102A-5-5 · PD-893: rời phòng rồi tạo phòng mới thì chọn sẵn 🌀 (M-3).
+test('khách theo 📜 rồi rời, tự tạo phòng: 🌀; đội trưởng rời rồi tạo lại cũng 🌀', async ({ browser }) => {
+  test.setTimeout(900_000);
+  const { A, B } = await room(browser);
+  await A.getByTestId('lobby-mode-story').tap();
+  await expect(B.getByTestId('lobby-follow')).toHaveAttribute('data-mode', 's');
+  for (const p of [B, A]) {
+    // Khách phải xác nhận; nút ✔ tự tắt sau 4 s nên bấm cả hai ngay trong trang (máy tải cao).
+    if (p === B)
+      await p.getByTestId('lobby-leave').evaluate(async (b: HTMLElement) => {
+        b.click();
+        await new Promise((r) => setTimeout(r, 200));
+        document.querySelector<HTMLElement>('[data-testid="lobby-leave-yes"]')!.click();
+      });
+    else await p.getByTestId('lobby-leave').tap();
+    await p.getByTestId('lobby-create').tap();
+    await p.getByTestId('create-ok').tap();
+    await expect(p.getByTestId('lobby-code')).toBeVisible();
+    await checked(p, 'lobby-mode-free');
+    await p.waitForTimeout(1000);
+    await checked(p, 'lobby-mode-free');
+  }
+});

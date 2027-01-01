@@ -725,6 +725,8 @@ export class LanSession {
     this.countTimer = null;
     this.myReady = false;
     this.browsing = false;
+    // Phòng kế mở ở 🌀 (AC-102A-5-5, PD-893): không mang theo 📜 / 🔦 / mức trùm của phòng vừa rời (M-3).
+    if (this.myPick) this.myPick = { r: this.myPick.r, m: 'f' };
     this.dispatch({ type: 'leave' });
     if (backToBrowse) this.browse();
   }

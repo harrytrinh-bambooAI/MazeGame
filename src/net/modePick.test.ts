@@ -118,4 +118,20 @@ describe('chế độ qua mạng', () => {
     expect(h2.room.picks[h2.room.me]).toEqual({ r: 'forest', m: 'f' });
     expect(h2.takeRestoredPick()).toBeNull();
   });
+  it.each([
+    ['📜 mức Khó', ['s', 'hard', undefined] as const],
+    ['🔦 Hai Đèn', ['f', undefined, 'coop'] as const],
+  ])('khách theo %s rồi rời và tự tạo phòng: phòng mới 🌀 (M-3)', async (_n, [m, d, md]) => {
+    const { mk } = setup();
+    const [h, g] = [mk(), mk()];
+    await join(h, g);
+    h.setPick('forest', undefined, m, d, md);
+    await tick();
+    expect(g.room.picks[g.room.me]).toEqual(g.room.picks[g.room.host]);
+    g.leave(true);
+    await tick();
+    g.create();
+    await tick();
+    expect(g.room.picks[g.room.me]).toEqual({ r: 'forest', m: 'f' });
+  });
 });

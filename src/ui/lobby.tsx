@@ -654,12 +654,26 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
   }, [pickRegion, !!storyQ, sentD, coopOn]);
   const leadPick = s.room.picks[s.room.host];
   const leadRegion = leadPick?.r;
+  // Rời phòng (AC-102A-5-5, PD-893): phòng kế chọn sẵn 🌀, mức Dễ; khách lấy lại vùng của mình (vùng đội trưởng có thể bé chưa mở).
+  const ownRegion = useRef<string | null>(null);
+  const wasInRoom = useRef(false);
+  useEffect(() => {
+    const left = wasInRoom.current && s.room.me < 0;
+    wasInRoom.current = s.room.me >= 0;
+    if (!left) return;
+    setMode('f');
+    setBossDiff('medium');
+    setCoopPick(false);
+    if (ownRegion.current) setRegion(ownRegion.current);
+    ownRegion.current = null;
+  }, [s.room.me]);
   // US-102 (AC-5-1, 5-4): khách nhớ theo lựa chọn của đội trưởng, đội trưởng tải lại lấy lại lựa chọn đã lưu → làm chủ không bị về 🌀.
   useEffect(() => {
     if (s.room.me < 0) return;
     const saved = s.takeRestoredPick();
     const p = s.room.me === s.room.host ? saved : leadPick;
     if (!p) return;
+    if (s.room.me !== s.room.host) ownRegion.current ??= region; // nhớ vùng của mình trước khi theo đội trưởng
     setRegion(p.r);
     setMode(p.m ?? 'f');
     setBossDiff(p.d ?? 'medium');
