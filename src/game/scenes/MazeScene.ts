@@ -42,7 +42,7 @@ import { STEP_MS, World, center, type WorldSnapshot } from '@/sim/world';
 import { WorldLogger } from '@/sim/worldLogger';
 import { attachAtlases, createAnimations, queueBundle, queueHeroAtlases, type AtlasFile } from '../assets/AssetLoader';
 import { HeroArt } from '../view/heroArt';
-import { baseAtlas } from '@/assets/pairs';
+import { baseAtlas, pairReady, waitPair } from '@/assets/pairs';
 import { charAtlas, profileAtlas } from '@/domain/character/look';
 import { activeSkin, markSkinFailed } from '@/domain/mapSkin';
 import { tileGroupFor } from '../view/tileGroupFor';
@@ -252,6 +252,9 @@ export class MazeScene extends Phaser.Scene {
       // Hình đang vẽ (kể cả hình lùi khi cặp chưa gắn) không được trả.
       const drawn = this.children.list.flatMap((o) => (o as Phaser.GameObjects.Sprite).texture?.key.replace(/-\d+$/, '') ?? []);
       const keepArt = [this.myArt, this.realArt || this.myArt, ...drawn.filter((k) => /^[a-z]+_[mf](_(bo|sua|kem))?$/.test(k)), ...(want ? [want] : [])];
+      // Cặp bé + nghề: tải xong (tối đa 3 s) thì nạp đúng cặp, chưa thì nạp hình nghề.
+      if (want && !pairReady(want)) await waitPair(want, 3000);
+      if (want !== this.wantHero || !this.sys.isActive()) return;
       const files: AtlasFile[] = [];
       queueHeroAtlases(this, keepArt, me.petId, false, (f) => files.push(f));
       // Lỗi tải: bỏ qua, cảnh kế tự nạp như cũ.

@@ -121,7 +121,7 @@ export function PracticePick({ app }: { app: App }) {
             >
               <AtlasSprite group={heroAtlas(k.id, c.gender === 'female' ? 'f' : 'm', kidOf(c) ?? undefined)} names={['idle_down']} size={66} still />
               <span>
-                <Icon atlas="icons_skills" frame={CLASS_ICON[k.id]} size={14} /> {k.name}
+                <Icon atlas="icons_skills" frame={CLASS_ICON[k.id]} size={14} /> {k.name.replace('Người ', '')}
               </span>
             </button>
           ))}
