@@ -148,6 +148,9 @@ export async function probeLanPing(fetchFn: (url: string) => Promise<{ status: n
 /** Thời gian tự nối lại ở sảnh (mặc định của LanConnection; giữa ván PartyContext nâng lên). */
 export const LOBBY_RECONNECT_MS = 20_000;
 
+/** Quá hạn này vắng mặt giữa ván thì relay chuyển quyền chủ phòng (`hostGraceMs` 15 s ở tools/relay/core.mjs), cộng dư. */
+export const HOST_HANDOVER_MS = 16_500;
+
 /** Tin đổi đồ (PD-477) + thẻ thông tin / lời mời (v6): đi thẳng tới người nghe `onApp` (TradeEngine), không qua bộ giảm phòng. */
 /** Nhịp phát ping của mình cho cả phòng. */
 export const PING_SHARE_MS = 3000;
@@ -171,6 +174,8 @@ export class LanSession {
     return this.left;
   }
   private myReady = false;
+  /** Phiên này vào lại phòng bằng chỗ đã lưu (trang mới, không còn ván trong tay). */
+  private resumed = false;
   /** Máy này đang ẩn trang / bị đóng băng (gửi `pause` cho relay; nối lại thì gửi lại). */
   private myPaused = false;
   /** Đang giữ kết nối xem sảnh (chưa vào phòng). */
@@ -290,7 +295,23 @@ export class LanSession {
         this.dispatch({ type: 'server', msg: m });
       }
       if (this.room.phase === 'lobby' || this.room.phase === 'started') this.persist();
+      if (m.t === 'joined' || m.t === 'away' || m.t === 'leave' || m.t === 'host') this.handOver();
     });
+  }
+
+  /**
+   * Chủ phòng tải lại trang giữa ván: relay vẫn coi mình là chủ nhưng máy này không còn ván để chạy.
+   * Vắng mặt quá hạn để relay chuyển quyền cho bạn đang có ván, rồi vào lại làm khách (chủ mới gửi lại lệnh Bắt đầu).
+   */
+  private handOver() {
+    const r = this.room;
+    if (!this.resumed || r.phase !== 'started' || r.me !== r.host || r.startInfo) return;
+    if (r.members.some((x) => x.seat !== r.me && !x.away)) this.conn.rest(HOST_HANDOVER_MS);
+    else if (r.members.length === 1) {
+      // Không còn bạn nào trong phòng: mở khoá, về sảnh.
+      this.conn.send({ t: 'lock', on: false });
+      this.dispatch({ type: 'lobbyAgain' });
+    }
   }
 
   subscribe(fn: () => void): () => void {
@@ -452,6 +473,7 @@ export class LanSession {
     if (!sv) return false;
     this.myReady = false;
     this.browsing = false;
+    this.resumed = true;
     this.dispatch({ type: 'connecting' });
     this.conn.start({ t: 'rejoin', code: sv.code, seat: sv.seat, token: sv.token });
     return true;
@@ -516,12 +538,14 @@ export class LanSession {
 
   /** Nối relay và xem danh sách phòng mở. */
   browse() {
+    this.resumed = false;
     this.myReady = false;
     this.browsing = true;
     this.dispatch({ type: 'connecting' });
     this.conn.start({ t: 'list' });
   }
   private enter(msg: ClientMsg) {
+    this.resumed = false;
     this.myReady = false;
     this.browsing = false;
     // Đang xem sảnh → dùng luôn kết nối; chưa nối được thì mở mới.
@@ -589,6 +613,7 @@ export class LanSession {
   }
   /** Khoá phòng theo nhóm, báo nhóm vào ván và báo ⏳ cho bạn ngoài nhóm. */
   private begin(party: number[], r: string | undefined, info?: StartInfo) {
+    this.resumed = false;
     const outside = this.room.members.filter((m) => !party.includes(m.seat)).map((m) => m.seat);
     this.conn.send({ t: 'lock', on: true, party, ...(r ? { r } : {}) });
     const d: AppMsg = { k: 'start', party, ...(info ? { g: info } : {}), ...(r ? { r } : {}) };
