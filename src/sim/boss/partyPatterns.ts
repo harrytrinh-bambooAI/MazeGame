@@ -72,6 +72,8 @@ export class PartyExtra {
   }
 
   private shapes(w: World, boss: BossBase, k: number): TelegraphShape[] {
+    // X-1: tia và khe tính tối đa như đội 3, kẻo đội đông hết chỗ né (tia) hoặc vòng gần như vô hại. `split` vẫn một vòng mỗi bé.
+    const n = Math.min(3, k);
     const t = boss.target(w);
     const dx = t.pos.x - boss.pos.x;
     const dy = t.pos.y - boss.pos.y;
@@ -82,7 +84,7 @@ export class PartyExtra {
       case 'split':
         return w.heroes.filter((h) => w.isUp(h)).map((h) => ({ type: 'circle', from: { ...h.pos }, radius: SPLIT_RADIUS }));
       case 'star': {
-        const lanes = 2 * k;
+        const lanes = 2 * n;
         const base = Math.atan2(dir.y, dir.x) + Math.PI / lanes; // khe an toàn nằm đúng hướng bé đang bị nhắm
         return Array.from({ length: lanes }, (_, i) => {
           const a = base + (i * 2 * Math.PI) / lanes;
@@ -90,7 +92,7 @@ export class PartyExtra {
         });
       }
       case 'ring':
-        return [{ type: 'ring', from, inner: RING_INNER, radius: RING_OUTER, gap: { dir, deg: RING_GAP_DEG, count: k } }];
+        return [{ type: 'ring', from, inner: RING_INNER, radius: RING_OUTER, gap: { dir, deg: RING_GAP_DEG, count: n } }];
     }
   }
 }

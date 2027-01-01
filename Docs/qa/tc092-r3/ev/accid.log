@@ -1,0 +1,113 @@
+start 22:46:35 load=11.75 18.24 18.03
+
+Running 7 tests using 1 worker
+
+  ✘  1 [chromium] › tests/e2e/account_id.spec.ts:22:3 › ACC-ID · đăng ký thấy ID, thoát, nhập ID vào đúng nhân vật, ID sai, chặn tạm · 667×375 (5.8s)
+  ✘  2 [chromium] › tests/e2e/account_id.spec.ts:22:3 › ACC-ID · đăng ký thấy ID, thoát, nhập ID vào đúng nhân vật, ID sai, chặn tạm · 932×430 (5.8s)
+  ✘  3 [chromium] › tests/e2e/account_id.spec.ts:91:1 › ACC-ID · save cũ (chưa ID) được cấp ID, hiện cho bé, dữ liệu giữ nguyên (6.4s)
+  ✓  4 [chromium] › tests/e2e/account_id.spec.ts:120:1 › ACC-ID · máy chủ: đăng ký ở máy A, nhập ID ở máy B (trình duyệt mới) ra đúng nhân vật + save (3.3s)
+  ✓  5 [chromium] › tests/e2e/account_id.spec.ts:169:1 › ACC-ID · một phiên mỗi ID: B đăng nhập cùng ID → A bị đá về màn nhập ID, không ghi đè được (5.8s)
+  ✘  6 [chromium] › tests/e2e/account_id.spec.ts:229:1 › ACC-ID · ✖ gỡ khỏi máy này (máy chủ còn) + máy bị đá nhập lại ID nhận bản máy chủ (2.3s)
+  ✓  7 [chromium] › tests/e2e/account_id.spec.ts:294:1 › ACC-ID · host công khai: đăng ký gọi /api cùng domain, hiện ID máy chủ cấp (1.5s)
+
+
+  1) [chromium] › tests/e2e/account_id.spec.ts:22:3 › ACC-ID · đăng ký thấy ID, thoát, nhập ID vào đúng nhân vật, ID sai, chặn tạm · 667×375 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByTestId('user-id')
+    Expected pattern: /^K\d{4}$/
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" getByTestId('user-id') with timeout 5000ms
+      - waiting for getByTestId('user-id')
+
+
+      30 |     // Màn "nhớ ID này": ID to, có 🔊, nút ≥ 44 px, không cuộn.
+      31 |     const idEl = page.getByTestId('user-id');
+    > 32 |     await expect(idEl).toHaveText(/^K\d{4}$/);
+         |                        ^
+      33 |     const id = (await idEl.innerText()).trim();
+      34 |     await bigEnough(page, ['id-speak', 'id-continue']);
+      35 |     expect(await noScroll(page)).toBe(true);
+        at /Users/harry/.claude/jobs/51cfd598/tmp/h399/tests/e2e/account_id.spec.ts:32:24
+
+    Error Context: ../h399pw-accid/e2e-account_id-ACC-ID-·-đă-26341-t-ID-sai-chặn-tạm-·-667×375-chromium/error-context.md
+
+  2) [chromium] › tests/e2e/account_id.spec.ts:22:3 › ACC-ID · đăng ký thấy ID, thoát, nhập ID vào đúng nhân vật, ID sai, chặn tạm · 932×430 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByTestId('user-id')
+    Expected pattern: /^K\d{4}$/
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" getByTestId('user-id') with timeout 5000ms
+      - waiting for getByTestId('user-id')
+
+
+      30 |     // Màn "nhớ ID này": ID to, có 🔊, nút ≥ 44 px, không cuộn.
+      31 |     const idEl = page.getByTestId('user-id');
+    > 32 |     await expect(idEl).toHaveText(/^K\d{4}$/);
+         |                        ^
+      33 |     const id = (await idEl.innerText()).trim();
+      34 |     await bigEnough(page, ['id-speak', 'id-continue']);
+      35 |     expect(await noScroll(page)).toBe(true);
+        at /Users/harry/.claude/jobs/51cfd598/tmp/h399/tests/e2e/account_id.spec.ts:32:24
+
+    Error Context: ../h399pw-accid/e2e-account_id-ACC-ID-·-đă-aa229-t-ID-sai-chặn-tạm-·-932×430-chromium/error-context.md
+
+  3) [chromium] › tests/e2e/account_id.spec.ts:91:1 › ACC-ID · save cũ (chưa ID) được cấp ID, hiện cho bé, dữ liệu giữ nguyên 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByTestId('user-id')
+    Expected pattern: /^S\d{4}$/
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" getByTestId('user-id') with timeout 5000ms
+      - waiting for getByTestId('user-id')
+
+
+      103 |   await page.getByTestId('continue').filter({ hasText: 'Sữa' }).click();
+      104 |   await expect(page.getByTestId('id-reveal')).toBeVisible();
+    > 105 |   await expect(page.getByTestId('user-id')).toHaveText(/^S\d{4}$/); // ID cấp bất đồng bộ: lúc mới hiện thẻ còn '…'
+          |                                             ^
+      106 |   const id = (await page.getByTestId('user-id').innerText()).trim();
+      107 |   await page.getByTestId('id-continue').click();
+      108 |   await page.waitForFunction(() => window.__mca?.app.character?.name === 'Sữa');
+        at /Users/harry/.claude/jobs/51cfd598/tmp/h399/tests/e2e/account_id.spec.ts:105:45
+
+    Error Context: ../h399pw-accid/e2e-account_id-ACC-ID-·-sa-60653-n-cho-bé-dữ-liệu-giữ-nguyên-chromium/error-context.md
+
+  4) [chromium] › tests/e2e/account_id.spec.ts:229:1 › ACC-ID · ✖ gỡ khỏi máy này (máy chủ còn) + máy bị đá nhập lại ID nhận bản máy chủ 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+      267 |     await A.page.getByTestId('delete-confirm').click();
+      268 |     await expect(A.page.getByTestId('continue')).toHaveCount(0);
+    > 269 |     expect(await A.page.evaluate(() => window.__mca!.app.store.get().characters.length)).toBe(0);
+          |                                                                                          ^
+      270 |     expect(await serverGold(id)).toBe('777'); // máy chủ còn nguyên
+      271 |     await A.page.getByTestId('login-by-id').click();
+      272 |     await keys(A.page, id);
+        at /Users/harry/.claude/jobs/51cfd598/tmp/h399/tests/e2e/account_id.spec.ts:269:90
+
+    Error Context: ../h399pw-accid/e2e-account_id-ACC-ID-·-✖--4a4e4-hập-lại-ID-nhận-bản-máy-chủ-chromium/error-context.md
+
+  4 failed
+    [chromium] › tests/e2e/account_id.spec.ts:22:3 › ACC-ID · đăng ký thấy ID, thoát, nhập ID vào đúng nhân vật, ID sai, chặn tạm · 667×375 
+    [chromium] › tests/e2e/account_id.spec.ts:22:3 › ACC-ID · đăng ký thấy ID, thoát, nhập ID vào đúng nhân vật, ID sai, chặn tạm · 932×430 
+    [chromium] › tests/e2e/account_id.spec.ts:91:1 › ACC-ID · save cũ (chưa ID) được cấp ID, hiện cho bé, dữ liệu giữ nguyên 
+    [chromium] › tests/e2e/account_id.spec.ts:229:1 › ACC-ID · ✖ gỡ khỏi máy này (máy chủ còn) + máy bị đá nhập lại ID nhận bản máy chủ 
+  3 passed (33.5s)
+end 22:47:09 load=10.05 17.08 17.62

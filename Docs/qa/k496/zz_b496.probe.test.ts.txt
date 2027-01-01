@@ -1,0 +1,98 @@
+// Probe K-495 (Helen) sim thuần: bé kiểu kid/runner, đếm số lần hạ. Tạm, không commit.
+import { test } from 'vitest';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { getContent } from '@/content';
+import { resolveLevel } from '@/sim/resolveLevel';
+import { World } from '@/sim/world';
+import { Bot } from '@/sim/bot';
+import { newCharacter } from '@/domain/character/character';
+import { characterStats } from '@/domain/items/equipment';
+import { referenceHeroGear } from '@/domain/testing/heroes';
+import { craftItemSpec, makeItemRecord } from '@/domain/items/items';
+import { kitCombat, kitSkillsFor, CLASS_KIT_LIVE } from '@/domain/character/classKit';
+
+const content: any = getContent();
+// B496 (Ben): bật/tắt cờ creepLive + ghi đè creepLiveScale bằng env; đồ tham chiếu chép từ heroes.ts (v0.7.8 không export).
+const CL = process.env.B496_CL !== '0';
+const V078 = process.env.B496_V078 === '1';
+if (process.env.B496_SCALE) Object.assign(content.combat.creepLiveScale, JSON.parse(process.env.B496_SCALE));
+if (process.env.B496_LR) Object.assign(content.combat.liveRules, JSON.parse(process.env.B496_LR));
+const WEAPON: any = { guardian: 'sword', ranger: 'bow', mage: 'wand' };
+const PREFIX = ['forest', 'mine', 'swamp', 'citadel', 'castle'];
+function refRarity(level: number) { return level <= 10 ? 'uncommon' : level <= 20 ? 'rare' : 'legendary'; }
+function refStats(cls: any, L: number) {
+  const items = new Map<string, any>(); const equipment: any = {};
+  const prefix = PREFIX[Math.min(4, Math.floor((Math.max(1, L) - 1) / 10))];
+  const slots = ['helmet', 'armor', 'belt', 'pants', 'gloves', 'boots', 'ring', 'necklace', 'weapon']; if (cls === 'guardian') slots.push('shield');
+  for (const slot of slots) {
+    const t = content.itemTemplates.get(slot === 'weapon' ? `${prefix}_${WEAPON[cls]}` : `${prefix}_${slot}`); if (!t) continue;
+    const lv = Math.max(t.minLevel, Math.min(t.maxLevel, L));
+    const spec = craftItemSpec(content, { template: t, level: lv, rarity: refRarity(L) as any, forClass: cls, variant: content.itemization.defaultVariant[cls] });
+    const rec: any = makeItemRecord(spec, { id: `ref-${slot}`, charId: 'ref', source: 'CRAFT', now: 0 }); items.set(rec.id, rec); equipment[slot] = rec.id;
+  }
+  return characterStats(content, { classId: cls, level: L, equipment, flags: {}, classKit: true, ...(V078 ? {} : { setTier: true }) } as any, items);
+}
+const cases: any[] = JSON.parse(readFileSync(process.env.H495_CASES!, 'utf8'));
+const T = 64;
+const out: any[] = [];
+test('k495 sim', () => {
+  for (const c of cases) {
+    const char: any = newCharacter(content, { classId: c.cls, name: 'Be', gender: 'male' }, 'c1', 0);
+    const L = c.charLevel ?? 1;
+    char.level = L;
+    const level = resolveLevel(content, c.level, L, char).level as any;
+    const ref = !!c.ref;
+    const stats = refStats(c.cls, L);
+    const w: any = new World(level, content, {
+      seed: c.seed, heroStats: stats, petId: null, classKit: CLASS_KIT_LIVE, castRefund: true, creepLive: CL, buffDrops: true,
+      heroKit: kitCombat(content, c.cls, L), ...(ref ? { heroGear: referenceHeroGear(content, c.cls, L, { rarity: c.rarity }) } : {}),
+    } as any);
+    const h = w.hero;
+    h.weapon = ({ guardian: 'sword', ranger: 'bow', mage: 'wand' } as any)[c.cls];
+    if (c.cls === 'guardian') h.hasShield = true;
+    h.skills = (kitSkillsFor as any)(content, c.cls, L, {}, undefined);
+    const bot = new Bot(w);
+    const alive0 = w.enemies.filter((e: any) => e.alive).length;
+    const R: any = { c, hp: h.maxHp, atk: h.atk, def: h.def, enemyLv: level.level, alive0, downs: [], killT: [], potions: 0, why: '' };
+    let wasDown = false, retreatUntil = -1e9, potLeft = 3, potReadyAt = 0, lastAlive = alive0, exit = false;
+    const potCd = content.combat.liveRules?.potionCdMs ?? 25000;
+    while (true) {
+      const t = w.time;
+      const alive = w.enemies.filter((e: any) => e.alive);
+      for (let i = 0; i < lastAlive - alive.length; i++) R.killT.push(Math.round(t));
+      lastAlive = alive.length;
+      const down = h.state === 'down';
+      if (down && !wasDown) {
+        const near = alive.map((e: any) => Math.hypot(e.pos.x - h.pos.x, e.pos.y - h.pos.y) / T).sort((a: number, b: number) => a - b);
+        R.downs.push({ t: Math.round(t), tx: Math.floor(h.pos.x / T), ty: Math.floor(h.pos.y / T), near: +(near[0] ?? 99).toFixed(1) });
+      }
+      wasDown = down;
+      if (exit) R.why = 'exit';
+      else if (R.downs.length >= (c.maxDowns ?? 8)) R.why = 'maxDowns';
+      else if (t >= c.limit) R.why = 'timeout';
+      else if (c.goal && Math.floor(h.pos.x / T) === c.goal[0] && Math.floor(h.pos.y / T) === c.goal[1]) R.why = 'goal';
+      else if (alive.length === 0) R.why = 'cleared';
+      if (R.why) { R.t = Math.round(t); R.kills = alive0 - alive.length; R.potions = 3 - potLeft; break; }
+      const inp: any = bot.input();
+      if (!down) {
+        let near: any = null, nd = 1e9;
+        for (const e of alive) { const d = Math.hypot(e.pos.x - h.pos.x, e.pos.y - h.pos.y) / T; if (d < nd) { nd = d; near = e; } }
+        const away = () => { if (!near) return; const dx = h.pos.x - near.pos.x, dy = h.pos.y - near.pos.y, l = Math.hypot(dx, dy) || 1; inp.mx = dx / l; inp.my = dy / l; inp.attack = false; inp.skill = null; };
+        const toward = () => { const dx = near.pos.x - h.pos.x, dy = near.pos.y - h.pos.y, l = Math.hypot(dx, dy) || 1; inp.mx = dx / l; inp.my = dy / l; };
+        if (c.mode === 'bot') { /* đối chứng: không lớp bé */ } else if (c.mode === 'runner') { if (near && nd <= 7 && near.aggro) away(); else inp.attack = false; }
+        else {
+          const frac = h.hp / h.maxHp;
+          if (frac < 0.4 && t > retreatUntil + 3000) retreatUntil = t + 1500;
+          if (frac < 0.5 && potLeft > 0 && t >= potReadyAt) { potLeft--; potReadyAt = t + potCd; h.hp = Math.min(h.maxHp, h.hp + Math.round(h.maxHp * 0.35)); }
+          if (t < retreatUntil && near && nd < 8) away();
+          else if (near && nd <= 3) { toward(); inp.attack = true; if (h.mana > h.maxMana * 0.3) inp.skill = 'K'; }
+        }
+      }
+      w.step(inp);
+      for (const e of w.drainEvents()) if (e.type === 'exitReached') exit = true;
+    }
+    out.push(R);
+    console.log(`RESULT ${c.id}: downs=${R.downs.length} why=${R.why} t=${R.t} kills=${R.kills}/${R.alive0} potions=${R.potions} hp=${R.hp} lv=${R.enemyLv}`);
+    writeFileSync(process.env.H495_OUT!, JSON.stringify(out, null, 1));
+  }
+}, 3_000_000);

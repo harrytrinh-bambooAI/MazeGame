@@ -1,5 +1,7 @@
 // Ván chơi chung đang diễn ra, giữ ở App (`app.party`): phiên LAN + dây nối host/client. MazeScene đọc để biết đang chơi một mình hay cùng bạn.
 // Chuyển quyền chủ phòng (relay gửi `host`): client được chọn dựng World chuẩn từ ảnh gần nhất và thành host; host cũ nối lại thì thành client.
+import { soloMatch } from '@/net/room';
+import { RSEAT_FLAG } from '@/net/protocol';
 import type { LanSession } from '@/net/session';
 import type { SeatSummary } from '@/net/protocol';
 import { World } from '@/sim/world';
@@ -52,6 +54,17 @@ export class PartyContext {
     session.conn.setGraceMs(IN_GAME_RECONNECT_MS);
   }
 
+  /** `party` để tra màu, số theo ghế phòng: có máy bản cũ (thiếu cờ `rseat`, tô theo chỗ sim) thì rỗng để mọi máy tô giống nhau. */
+  get lookParty(): readonly number[] {
+    const { me, members } = this.session.room;
+    return this.info.party.every((s) => s < 0 || s === me || !!members.find((m) => m.seat === s)?.f?.includes(RSEAT_FLAG)) ? this.info.party : [];
+  }
+
+  /** C9: ván một ghế (bé chơi một mình). */
+  get solo(): boolean {
+    return soloMatch(this.session.room);
+  }
+
   private now() {
     return (this.clock ?? { now: () => performance.now() }).now();
   }
@@ -73,7 +86,7 @@ export class PartyContext {
 
   /** Thẻ Đội của ván (hồ sơ lúc bắt đầu + số liệu đã đếm). */
   teamCard(): TeamCardData {
-    return this.tally.card(this.info.profiles);
+    return { ...this.tally.card(this.info.profiles), party: [...this.info.party] };
   }
 
   get isHost() {
@@ -128,7 +141,11 @@ export class PartyContext {
     // Khách nhớ tóm tắt của bạn vào giữa ván khi bạn còn trong phòng (bạn rời rồi vẫn cần để xét máy cũ lúc đổi chủ).
     if (this.link.role === 'client') this.sums = this.freshSums();
     // Máy tải lại có thể nhận lời chào của bạn sau lệnh Bắt đầu: bù hồ sơ còn trống cho Thẻ Đội (K-260101-16).
-    this.info.party.forEach((ls, i) => (this.info.profiles[i] ??= r.members.find((m) => m.seat === ls)?.hero ?? null));
+    // G2: chỗ đã thay: máy lỡ tin còn giữ hồ sơ bé cũ dưới cùng số ghế → lấy theo lời chào mới nhất.
+    this.info.party.forEach((ls, i) => {
+      const hero = r.members.find((m) => m.seat === ls)?.hero ?? null;
+      if (hero && (r.swaps?.[i] || !this.info.profiles[i])) this.info.profiles[i] = hero;
+    });
     const amHost = r.me === r.host;
     if (!amHost) this.declined = false;
     if (this.declined) return;
@@ -167,6 +184,11 @@ export class PartyContext {
       h.hp = Math.min(h.hp, h.maxHp);
       h.mana = Math.min(h.mana, h.maxMana);
     }
+    this.info.party.forEach((ls, seat) => {
+      if (ls < 0) t.world.retireSeat(seat); // TECH-101 T5: chủ mới đếm số bé còn lại từ các ghế −1, trước khi tính lại quái
+    });
+    // K-101 B-2: ván đã thay chỗ = đã có bé rời; bé vào sau chỗ đó không tự thấy, không còn quái sống thì `ea` cũng không báo.
+    if (this.session.room.swaps) t.world.markWeakened();
     t.world.rebuildCreep(t.enemyMaxHp); // K-739: sau khi có đủ kit (basicMul) + chỉ số; K-909: quái có sẵn giữ máu tối đa của chủ cũ
     this.info = { ...this.info, isHost: true };
     const h = new HostLink(this.session, this.info, sums, this.clock);

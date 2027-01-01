@@ -1,0 +1,576 @@
+{
+ "kim": [
+  [
+   10,
+   {
+    "hold": 2600,
+    "size": 69,
+    "hat": 0,
+    "bright": 58,
+    "hot": 11.72,
+    "ms": 429,
+    "rgb": "#bda94c",
+    "b": "shield",
+    "name": "Khiên Sao",
+    "src": "k=1",
+    "cov": 17.0
+   }
+  ],
+  [
+   20,
+   {
+    "hold": 0,
+    "size": 90,
+    "hat": 12,
+    "bright": 84,
+    "hot": 2.77,
+    "ms": 333,
+    "rgb": "#4f8094",
+    "b": "dash",
+    "name": "Lao Kim",
+    "src": "dash56",
+    "cov": 14.5
+   }
+  ],
+  [
+   30,
+   {
+    "hold": 4000,
+    "size": 102,
+    "hat": 0,
+    "bright": 138,
+    "hot": 5.27,
+    "ms": 375,
+    "rgb": "#7c8ca0",
+    "b": "anchor_shield",
+    "name": "Khiên Neo",
+    "src": "width",
+    "cov": 19.4
+   }
+  ],
+  [
+   40,
+   {
+    "hold": 0,
+    "size": 432,
+    "hat": 0,
+    "bright": 113,
+    "hot": 30.72,
+    "ms": 300,
+    "rgb": "#b1c7d7",
+    "b": "slam",
+    "name": "Chém Kim",
+    "src": "radius",
+    "cov": 54.2
+   }
+  ],
+  [
+   50,
+   {
+    "hold": 4000,
+    "size": 99,
+    "hat": 0,
+    "bright": 89,
+    "hot": 36.8,
+    "ms": 500,
+    "rgb": "#e8ce72",
+    "b": "shield",
+    "name": "Hộ Thần Sáng",
+    "src": "k=1",
+    "cov": 42.7
+   }
+  ]
+ ],
+ "tho": [
+  [
+   10,
+   {
+    "hold": 3000,
+    "size": 86,
+    "hat": 0,
+    "bright": 47,
+    "hot": 0.0,
+    "ms": 500,
+    "rgb": "#7c573c",
+    "b": "shield",
+    "name": "Giáp Đá",
+    "src": "k=1",
+    "cov": 14.4
+   }
+  ],
+  [
+   20,
+   {
+    "hold": 0,
+    "size": 292,
+    "hat": 0,
+    "bright": 57,
+    "hot": 0.0,
+    "ms": 350,
+    "rgb": "#966b4a",
+    "b": "slam",
+    "name": "Dậm Đất",
+    "src": "radius",
+    "cov": 45.5
+   }
+  ],
+  [
+   30,
+   {
+    "hold": 4000,
+    "size": 192,
+    "hat": 0,
+    "bright": 77,
+    "hot": 0.26,
+    "ms": 375,
+    "rgb": "#674936",
+    "b": "ice_wall",
+    "name": "Tường Đá",
+    "src": "width",
+    "cov": 19.2
+   }
+  ],
+  [
+   40,
+   {
+    "hold": 0,
+    "size": 552,
+    "hat": 0,
+    "bright": 47,
+    "hot": 0.0,
+    "ms": 500,
+    "rgb": "#6a513f",
+    "b": "slam",
+    "name": "Động Đất",
+    "src": "radius",
+    "cov": 62.7
+   }
+  ],
+  [
+   50,
+   {
+    "hold": 3000,
+    "size": 510,
+    "hat": 0,
+    "bright": 32,
+    "hot": 0.0,
+    "ms": 389,
+    "rgb": "#5e4231",
+    "b": "shield_slam",
+    "name": "Núi Chắn",
+    "src": "radius",
+    "cov": 46.6
+   }
+  ]
+ ],
+ "lua": [
+  [
+   10,
+   {
+    "hold": 0,
+    "size": 74,
+    "hat": 0,
+    "bright": 83,
+    "hot": 1.95,
+    "ms": 250,
+    "rgb": "#985e2b",
+    "b": "power_shot",
+    "name": "Cầu Lửa",
+    "src": "k=1",
+    "cov": 11.9
+   }
+  ],
+  [
+   20,
+   {
+    "hold": 0,
+    "size": 79,
+    "hat": 0,
+    "bright": 84,
+    "hot": 1.48,
+    "ms": 250,
+    "rgb": "#985e2b",
+    "b": "bounce_shot",
+    "name": "Lửa Nảy",
+    "src": "k=1",
+    "cov": 8.7
+   }
+  ],
+  [
+   30,
+   {
+    "hold": 1340,
+    "size": 260,
+    "hat": 0,
+    "bright": 24,
+    "hot": 0.44,
+    "ms": 389,
+    "rgb": "#cb3d1b",
+    "b": "rain",
+    "name": "Mưa Lửa",
+    "src": "radius",
+    "cov": 61.2
+   }
+  ],
+  [
+   40,
+   {
+    "hold": 1340,
+    "size": 260,
+    "hat": 0,
+    "bright": 44,
+    "hot": 1.94,
+    "ms": 389,
+    "rgb": "#ca471e",
+    "b": "rain",
+    "name": "Bão Lửa",
+    "src": "radius",
+    "cov": 61.3
+   }
+  ],
+  [
+   50,
+   {
+    "hold": 580,
+    "size": 564,
+    "hat": 0,
+    "bright": 62,
+    "hot": 1.66,
+    "ms": 500,
+    "rgb": "#ba451e",
+    "b": "rain",
+    "name": "Núi Lửa",
+    "src": "radius",
+    "cov": 64.0
+   }
+  ]
+ ],
+ "bang": [
+  [
+   10,
+   {
+    "hold": 0,
+    "size": 74,
+    "hat": 0,
+    "bright": 68,
+    "hot": 1.48,
+    "ms": 250,
+    "rgb": "#496679",
+    "b": "power_shot",
+    "name": "Tia Băng",
+    "src": "k=1",
+    "cov": 4.2
+   }
+  ],
+  [
+   20,
+   {
+    "hold": 5000,
+    "size": 338,
+    "hat": 0,
+    "bright": 68,
+    "hot": 7.86,
+    "ms": 571,
+    "rgb": "#5baee1",
+    "b": "slow_zone",
+    "name": "Vòng Băng",
+    "src": "radius",
+    "cov": 62.0
+   }
+  ],
+  [
+   30,
+   {
+    "hold": 4000,
+    "size": 192,
+    "hat": 0,
+    "bright": 118,
+    "hot": 5.41,
+    "ms": 375,
+    "rgb": "#4a8aab",
+    "b": "ice_wall",
+    "name": "Tường Băng",
+    "src": "width",
+    "cov": 19.2
+   }
+  ],
+  [
+   40,
+   {
+    "hold": 2000,
+    "size": 522,
+    "hat": 0,
+    "bright": 54,
+    "hot": 3.88,
+    "ms": 438,
+    "rgb": "#448dc6",
+    "b": "slow_zone",
+    "name": "Sóng Nước",
+    "src": "radius",
+    "cov": 51.8
+   }
+  ],
+  [
+   50,
+   {
+    "hold": 1720,
+    "size": 243,
+    "hat": 0,
+    "bright": 83,
+    "hot": 56.53,
+    "ms": 389,
+    "rgb": "#cdf0f7",
+    "b": "rain",
+    "name": "Bão Tuyết",
+    "src": "radius",
+    "cov": 59.3
+   }
+  ]
+ ],
+ "set": [
+  [
+   10,
+   {
+    "hold": 0,
+    "size": 70,
+    "hat": 0,
+    "bright": 66,
+    "hot": 0.53,
+    "ms": 250,
+    "rgb": "#805aae",
+    "b": "power_shot",
+    "name": "Tia Sét",
+    "src": "k=1",
+    "cov": 10.2
+   }
+  ],
+  [
+   20,
+   {
+    "hold": 0,
+    "size": 128,
+    "hat": 0,
+    "bright": 98,
+    "hot": 2.08,
+    "ms": 250,
+    "rgb": "#a56eea",
+    "b": "bounce_shot",
+    "name": "Sét Chuỗi",
+    "src": "k=1",
+    "cov": 13.9
+   }
+  ],
+  [
+   30,
+   {
+    "hold": 3000,
+    "size": 400,
+    "hat": 0,
+    "bright": 61,
+    "hot": 3.34,
+    "ms": 571,
+    "rgb": "#7746c2",
+    "b": "slow_zone",
+    "name": "Lưới Điện",
+    "src": "radius",
+    "cov": 61.4
+   }
+  ],
+  [
+   40,
+   {
+    "hold": 1340,
+    "size": 243,
+    "hat": 0,
+    "bright": 37,
+    "hot": 1.51,
+    "ms": 389,
+    "rgb": "#9454e1",
+    "b": "rain",
+    "name": "Mưa Sét",
+    "src": "radius",
+    "cov": 52.4
+   }
+  ],
+  [
+   50,
+   {
+    "hold": 580,
+    "size": 546,
+    "hat": 0,
+    "bright": 45,
+    "hot": 0.91,
+    "ms": 500,
+    "rgb": "#8154c2",
+    "b": "rain",
+    "name": "Thiên Lôi",
+    "src": "radius",
+    "cov": 62.9
+   }
+  ]
+ ],
+ "gio": [
+  [
+   10,
+   {
+    "hold": 0,
+    "size": 81,
+    "hat": 0,
+    "bright": 80,
+    "hot": 3.0,
+    "ms": 250,
+    "rgb": "#66888b",
+    "b": "power_shot",
+    "name": "Tên Gió",
+    "src": "k=1",
+    "cov": 8.3
+   }
+  ],
+  [
+   20,
+   {
+    "hold": 0,
+    "size": 70,
+    "hat": 0,
+    "bright": 110,
+    "hot": 1.55,
+    "ms": 250,
+    "rgb": "#649896",
+    "b": "power_shot",
+    "name": "Tên Chẻ Ba",
+    "src": "k=1",
+    "cov": 5.2
+   }
+  ],
+  [
+   30,
+   {
+    "hold": 3000,
+    "size": 400,
+    "hat": 0,
+    "bright": 51,
+    "hot": 3.48,
+    "ms": 571,
+    "rgb": "#59c6b4",
+    "b": "slow_zone",
+    "name": "Lốc Xoáy",
+    "src": "radius",
+    "cov": 58.2
+   }
+  ],
+  [
+   40,
+   {
+    "hold": 1460,
+    "size": 214,
+    "hat": 0,
+    "bright": 60,
+    "hot": 0.0,
+    "ms": 389,
+    "rgb": "#488685",
+    "b": "rain",
+    "name": "Mưa Tên Gió",
+    "src": "radius",
+    "cov": 20.0
+   }
+  ],
+  [
+   50,
+   {
+    "hold": 1880,
+    "size": 396,
+    "hat": 0,
+    "bright": 71,
+    "hot": 42.38,
+    "ms": 389,
+    "rgb": "#a2e2d5",
+    "b": "rain",
+    "name": "Bão Gió",
+    "src": "radius",
+    "cov": 58.9
+   }
+  ]
+ ],
+ "thucvat": [
+  [
+   10,
+   {
+    "hold": 0,
+    "size": 84,
+    "hat": 0,
+    "bright": 61,
+    "hot": 1.94,
+    "ms": 286,
+    "rgb": "#416b38",
+    "b": "power_shot",
+    "name": "Tên Xuyên Lá",
+    "src": "k=1",
+    "cov": 7.3
+   }
+  ],
+  [
+   20,
+   {
+    "hold": 4500,
+    "size": 338,
+    "hat": 0,
+    "bright": 36,
+    "hot": 3.52,
+    "ms": 571,
+    "rgb": "#2f6638",
+    "b": "slow_zone",
+    "name": "Bẫy Dây Leo",
+    "src": "radius",
+    "cov": 62.1
+   }
+  ],
+  [
+   30,
+   {
+    "hold": 6000,
+    "size": 86,
+    "hat": 14,
+    "bright": 56,
+    "hot": 3.26,
+    "ms": 571,
+    "rgb": "#336a3c",
+    "b": "root_zone",
+    "name": "Dây Trói",
+    "src": "radius",
+    "cov": 48.1
+   }
+  ],
+  [
+   40,
+   {
+    "hold": 0,
+    "size": 69,
+    "hat": 0,
+    "bright": 78,
+    "hot": 0.99,
+    "ms": 286,
+    "rgb": "#3a6534",
+    "b": "power_shot",
+    "name": "Hạt Nổ",
+    "src": "k=1",
+    "cov": 4.6
+   }
+  ],
+  [
+   50,
+   {
+    "hold": 5000,
+    "size": 405,
+    "hat": 0,
+    "bright": 34,
+    "hot": 0.33,
+    "ms": 571,
+    "rgb": "#29673a",
+    "b": "slow_zone",
+    "name": "Rừng Gai",
+    "src": "radius",
+    "cov": 62.0
+   }
+  ]
+ ]
+}

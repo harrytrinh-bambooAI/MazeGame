@@ -1,0 +1,15 @@
+19:45:19 ac15 lần 1 (load 8.6): tap✔→invAns tới A 261 ms; →A gửi start 262 ms; →C dựng maze 2487 ms; heroes=3 trên A/B/C 275/318/2568 ms; mọi sprite hiện A/B/C 275/318/2568 ms
+19:45:19 r4 lần 1 máy Bo: hình bé C thấy lần đầu 275 ms; đúng nghề (mage_*) 567 ms; tạm sai nghề = 292 ms; chuỗi texture [[275,"guardian_m-0|V"],[567,"mage_f-0|V"]]
+19:45:20 r4 lần 1 máy Sua: hình bé C thấy lần đầu 318 ms; đúng nghề (mage_*) 911 ms; tạm sai nghề = 593 ms; chuỗi texture [[318,"ranger_m-0|V"],[911,"mage_f-0|V"]]
+19:45:20 r4 lần 1 máy Kem: hình bé C thấy lần đầu 2568 ms; đúng nghề (mage_*) 2568 ms; tạm sai nghề = 0 ms; chuỗi texture [[2568,"mage_f-0|V"]]
+19:45:21 ac15 lần 1 lỗi console: A=[] B=[] C=[]
+19:46:10 ac15 lần 2 (load 8.8): tap✔→invAns tới A 118 ms; →A gửi start 541 ms; →C dựng maze 3151 ms; heroes=3 trên A/B/C 548/677/3236 ms; mọi sprite hiện A/B/C 548/677/3237 ms
+19:46:10 r4 lần 2 máy Bo: hình bé C thấy lần đầu 548 ms; đúng nghề (mage_*) 1037 ms; tạm sai nghề = 489 ms; chuỗi texture [[548,"guardian_m-0|V"],[1037,"mage_f-0|V"]]
+19:46:11 r4 lần 2 máy Sua: hình bé C thấy lần đầu 678 ms; đúng nghề (mage_*) 1223 ms; tạm sai nghề = 545 ms; chuỗi texture [[677,"ranger_m-0|V"],[1223,"mage_f-0|V"]]
+19:46:11 r4 lần 2 máy Kem: hình bé C thấy lần đầu 3237 ms; đúng nghề (mage_*) 3237 ms; tạm sai nghề = 0 ms; chuỗi texture [[3237,"mage_f-0|V"]]
+19:46:12 ac15 lần 2 lỗi console: A=[] B=[] C=[]
+19:47:24 ac15 lần 3 (load 13.3): tap✔→invAns tới A 388 ms; →A gửi start 1001 ms; →C dựng maze 4789 ms; heroes=3 trên A/B/C 1011/1067/4902 ms; mọi sprite hiện A/B/C 1011/1067/4902 ms
+19:47:25 r4 lần 3 máy Bo: hình bé C thấy lần đầu 1011 ms; đúng nghề (mage_*) 1535 ms; tạm sai nghề = 524 ms; chuỗi texture [[1011,"guardian_m-0|V"],[1535,"mage_f-0|V"]]
+19:47:25 r4 lần 3 máy Sua: hình bé C thấy lần đầu 1067 ms; đúng nghề (mage_*) 1576 ms; tạm sai nghề = 509 ms; chuỗi texture [[1067,"ranger_m-0|V"],[1576,"mage_f-0|V"]]
+19:47:25 r4 lần 3 máy Kem: hình bé C thấy lần đầu 4902 ms; đúng nghề (mage_*) 4902 ms; tạm sai nghề = 0 ms; chuỗi texture [[4902,"mage_f-0|V"]]
+19:47:27 ac15 lần 3 lỗi console: A=[] B=[] C=[]

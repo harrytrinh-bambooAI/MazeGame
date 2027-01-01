@@ -1,0 +1,50 @@
+start 22:06:06 load=11.17 13.01 16.13
+
+Running 15 tests using 1 worker
+
+  ✓   1 [chromium] › tests/e2e/party_lobby6.spec.ts:85:5 › 667x375 › L1: cờ bật, 6 bé vào sảnh 6 ô (➕ ô trống), bắt đầu → ván 3 bé, 3 bé còn lại chờ ⏳ (1.7m)
+  ✓   2 [chromium] › tests/e2e/party_lobby6.spec.ts:138:5 › 667x375 › L2: ván 2 bé, 4 bé vào sau chờ ⏳ → mời 1 bé ✔ vào ván (3), 3 bé còn lại vẫn ⏳, hết nút mời (tổ đầy) (2.9m)
+  ✓   3 [chromium] › tests/e2e/party_lobby6.spec.ts:179:5 › 667x375 › V1: tổ 6 chọn 🏡 làng (chỉ icon) → cả 6 bé vào làng chung, thấy nhau, chạm bạn mở thẻ, không chat (2.1m)
+  ✓   4 [chromium] › tests/e2e/party_lobby6.spec.ts:241:5 › 667x375 › C1: sảnh Internet 3 bé (cờ tắt và bật), nút đổi đồ — không tràn ngang, nút ≥ 44 px (29.2s)
+  ✓   5 [chromium] › tests/e2e/party_lobby6.spec.ts:261:5 › 667x375 › L3: cờ tắt (mặc định): sảnh 3 ô y như 0.9.1, không có ➕, không lớp p6 (14.7s)
+  ✓   6 [chromium] › tests/e2e/party_lobby6.spec.ts:85:5 › 932x430 › L1: cờ bật, 6 bé vào sảnh 6 ô (➕ ô trống), bắt đầu → ván 3 bé, 3 bé còn lại chờ ⏳ (1.8m)
+  ✘   7 [chromium] › tests/e2e/party_lobby6.spec.ts:138:5 › 932x430 › L2: ván 2 bé, 4 bé vào sau chờ ⏳ → mời 1 bé ✔ vào ván (3), 3 bé còn lại vẫn ⏳, hết nút mời (tổ đầy) (3.0m)
+  ✓   8 [chromium] › tests/e2e/party_lobby6.spec.ts:179:5 › 932x430 › V1: tổ 6 chọn 🏡 làng (chỉ icon) → cả 6 bé vào làng chung, thấy nhau, chạm bạn mở thẻ, không chat (3.8m)
+  ✓   9 [chromium] › tests/e2e/party_lobby6.spec.ts:241:5 › 932x430 › C1: sảnh Internet 3 bé (cờ tắt và bật), nút đổi đồ — không tràn ngang, nút ≥ 44 px (1.0m)
+  ✓  10 [chromium] › tests/e2e/party_lobby6.spec.ts:261:5 › 932x430 › L3: cờ tắt (mặc định): sảnh 3 ô y như 0.9.1, không có ➕, không lớp p6 (27.2s)
+  ✓  11 [chromium] › tests/e2e/party_lobby6.spec.ts:85:5 › 812x375 sa21 › L1: cờ bật, 6 bé vào sảnh 6 ô (➕ ô trống), bắt đầu → ván 3 bé, 3 bé còn lại chờ ⏳ (1.6m)
+  ✓  12 [chromium] › tests/e2e/party_lobby6.spec.ts:138:5 › 812x375 sa21 › L2: ván 2 bé, 4 bé vào sau chờ ⏳ → mời 1 bé ✔ vào ván (3), 3 bé còn lại vẫn ⏳, hết nút mời (tổ đầy) (2.3m)
+  ✓  13 [chromium] › tests/e2e/party_lobby6.spec.ts:179:5 › 812x375 sa21 › V1: tổ 6 chọn 🏡 làng (chỉ icon) → cả 6 bé vào làng chung, thấy nhau, chạm bạn mở thẻ, không chat (1.6m)
+  ✓  14 [chromium] › tests/e2e/party_lobby6.spec.ts:241:5 › 812x375 sa21 › C1: sảnh Internet 3 bé (cờ tắt và bật), nút đổi đồ — không tràn ngang, nút ≥ 44 px (15.5s)
+  ✓  15 [chromium] › tests/e2e/party_lobby6.spec.ts:261:5 › 812x375 sa21 › L3: cờ tắt (mặc định): sảnh 3 ô y như 0.9.1, không có ➕, không lớp p6 (8.1s)
+
+
+  1) [chromium] › tests/e2e/party_lobby6.spec.ts:138:5 › 932x430 › L2: ván 2 bé, 4 bé vào sau chờ ⏳ → mời 1 bé ✔ vào ván (3), 3 bé còn lại vẫn ⏳, hết nút mời (tổ đầy) 
+
+    TimeoutError: locator.tap: Timeout 10000ms exceeded.
+    Call log:
+      - waiting for getByTestId('req-accept')
+        - locator resolved to <button class="req-ok" data-nav="true" aria-label="Đồng ý" data-testid="req-accept">✔</button>
+      - attempting tap action
+        - waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+        - done scrolling
+        - performing tap action
+
+
+      167 |       await expect(A.page.getByTestId('party-invite-2')).toHaveAttribute('data-inv', 'wait');
+      168 |       await expect(C.page.getByTestId('req-invite')).toBeVisible({ timeout: 5_000 });
+    > 169 |       await C.page.getByTestId('req-accept').tap({ timeout: 10_000 });
+          |                                              ^
+      170 |       for (const p of [A, B, C]) await expect.poll(() => heroCount(p.page), { timeout: 40_000 }).toBe(3);
+      171 |       await expect(inv(A.page)).toHaveCount(0, { timeout: 10_000 });
+      172 |       for (const p of [D, E, F]) {
+        at /Users/harry/.claude/jobs/51cfd598/tmp/h399/tests/e2e/party_lobby6.spec.ts:169:46
+
+    Error Context: ../h399pw-x22_lobby6/e2e-party_lobby6-932x430-L-a456c-i-vẫn-⏳-hết-nút-mời-tổ-đầy--chromium/error-context.md
+
+  1 failed
+    [chromium] › tests/e2e/party_lobby6.spec.ts:138:5 › 932x430 › L2: ván 2 bé, 4 bé vào sau chờ ⏳ → mời 1 bé ✔ vào ván (3), 3 bé còn lại vẫn ⏳, hết nút mời (tổ đầy) 
+  14 passed (23.6m)
+end 22:29:39 load=8.19 12.63 14.91

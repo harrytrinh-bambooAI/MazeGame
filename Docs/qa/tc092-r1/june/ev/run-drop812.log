@@ -1,0 +1,35 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › tests/e2e/r1_092_june_trade6long.spec.ts:192:5 › 812x375-sa21 › rớt mạng giữa đếm (4 máy, 2 đôi): đôi bị rớt huỷ nguyên vẹn, đôi kia vẫn xong; không nhân đôi / mất (4.0m)
+
+
+  1) [chromium] › tests/e2e/r1_092_june_trade6long.spec.ts:192:5 › 812x375-sa21 › rớt mạng giữa đếm (4 máy, 2 đôi): đôi bị rớt huỷ nguyên vẹn, đôi kia vẫn xong; không nhân đôi / mất 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1000
+    Received: 1020
+
+      213 |       const g = (i: number) => goldOf(ps[i]!.page);
+      214 |       expect([await g(0), await g(2)]).toEqual([before[0]!.g + 20, before[2]!.g - 20]);
+    > 215 |       expect(await g(1)).toBe(before[1]!.g);
+          |                          ^
+      216 |       expect([await owned(ps[1]!.page, 'forest_helmet'), await owned(ps[1]!.page, 'forest_armor')]).toEqual([before[1]!.h, before[1]!.a]);
+      217 |       expect([await owned(ps[0]!.page, 'forest_armor'), await owned(ps[0]!.page, 'forest_helmet')]).toEqual([before[0]!.a + 1, before[0]!.h - 1]);
+      218 |       for (const i of [0, 1, 2]) expect(await heldTrades(ps[i]!.page)).toBe(0);
+        at /Users/harry/.claude/jobs/51cfd598/tmp/j371/tests/e2e/r1_092_june_trade6long.spec.ts:215:26
+
+    Error Context: ../j371out/drop812/e2e-r1_092_june_trade6long-cd09c-vẫn-xong-không-nhân-đôi-mất-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../j371out/drop812/e2e-r1_092_june_trade6long-cd09c-vẫn-xong-không-nhân-đôi-mất-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace ../j371out/drop812/e2e-r1_092_june_trade6long-cd09c-vẫn-xong-không-nhân-đôi-mất-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests/e2e/r1_092_june_trade6long.spec.ts:192:5 › 812x375-sa21 › rớt mạng giữa đếm (4 máy, 2 đôi): đôi bị rớt huỷ nguyên vẹn, đôi kia vẫn xong; không nhân đôi / mất 
+rc=1

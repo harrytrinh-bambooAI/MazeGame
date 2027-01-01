@@ -1,0 +1,15 @@
+START 21:27:49 load averages: 20.34 35.48 43.95
+
+Running 6 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/lobby_overlap.spec.ts:153:3 › Sảnh: đo giao nhau mọi khổ × sa › Internet · cờ bật · 6 bé (5.9m)
+  ✓  2 [chromium] › tests/e2e/lobby_overlap.spec.ts:161:3 › Sảnh: đo giao nhau mọi khổ × sa › Internet · cờ tắt · 3 bé (2.3m)
+  ✓  3 [chromium] › tests/e2e/lobby_overlap.spec.ts:169:3 › Sảnh: đo giao nhau mọi khổ × sa › LAN · cờ tắt · 3 bé (2.4m)
+  ✓  4 [chromium] › tests/e2e/lobby_overlap.spec.ts:177:3 › Sảnh: đo giao nhau mọi khổ × sa › LAN · cờ bật · 3 bé (2.6m)
+  ✓  5 [chromium] › tests/e2e/r1_092_tiara_lane2.spec.ts:157:5 › X-19 số sát thương nổi chồng nhau › X-19 · 667x375: ≥ 5 quái sát nhau, nhiều số nổi cùng lúc (1.1m)
+  ✓  6 [chromium] › tests/e2e/r1_092_tiara_lane2.spec.ts:157:5 › X-19 số sát thương nổi chồng nhau › X-19 · 932x430: ≥ 5 quái sát nhau, nhiều số nổi cùng lúc (1.4m)
+
+  Slow test file: [chromium] › tests/e2e/lobby_overlap.spec.ts (13.2m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  6 passed (15.8m)
+EXIT 0 END 21:43:35 load averages: 23.79 21.17 26.88

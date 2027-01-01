@@ -1,0 +1,13 @@
+start 22:54:31 load=25.48 19.09 17.86
+
+Running 6 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/party_next.spec.ts:69:5 › 667x375 › n=2: đội trưởng Chơi tiếp → cả đội vào màn kế; khách thấy 👑⏳ (38.2s)
+  ✓  2 [chromium] › tests/e2e/party_next.spec.ts:93:5 › 667x375 › n=3: một bé chưa mở vùng → Chơi tiếp mờ + 🔒 trên bé đó; Chơi lại cả đội vẫn được (1.2m)
+  ✓  3 [chromium] › tests/e2e/party_next.spec.ts:122:5 › 667x375 › IN-08: đội trưởng chọn bản đồ chơi tiếp (Cấp a–b), khách theo; hiện "Màn N" (29.5s)
+  ✓  4 [chromium] › tests/e2e/party_next.spec.ts:69:5 › 932x430 › n=2: đội trưởng Chơi tiếp → cả đội vào màn kế; khách thấy 👑⏳ (32.0s)
+  ✓  5 [chromium] › tests/e2e/party_next.spec.ts:93:5 › 932x430 › n=3: một bé chưa mở vùng → Chơi tiếp mờ + 🔒 trên bé đó; Chơi lại cả đội vẫn được (41.9s)
+  ✓  6 [chromium] › tests/e2e/party_next.spec.ts:122:5 › 932x430 › IN-08: đội trưởng chọn bản đồ chơi tiếp (Cấp a–b), khách theo; hiện "Màn N" (20.0s)
+
+  6 passed (3.9m)
+end 22:58:28 load=20.35 21.98 19.60

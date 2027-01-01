@@ -1,0 +1,180 @@
+ ✓ src/domain/character/talents.test.ts > talentBuyCheck / talentSpend > cờ TALENT_LIVE tắt → từ chối mua 2ms
+ ✓ src/domain/character/talents.test.ts > talentBuyCheck / talentSpend > AC-091-7-4 · mỗi tầng cần tầng trước cùng Lối 1ms
+ ✓ src/domain/character/talents.test.ts > talentBuyCheck / talentSpend > AC-091-7-6 · cấp 9 hoặc chưa xong Thử Gan: từ chối, 🔒 (level) trước 📜 (quest) 0ms
+ ✓ src/domain/character/talents.test.ts > talentBuyCheck / talentSpend > AC-091-7-7 · T4 mở sớm cấp 35 khi ⭐ = 4 + xong Thử Lòng 1ms
+ ✓ src/domain/character/talents.test.ts > talentBuyCheck / talentSpend > AC-091-7-8 · mua cùng một nút hai lần bị từ chối, điểm không trừ thêm 0ms
+ ✓ src/domain/character/talents.test.ts > talentBuyCheck / talentSpend > AC-091-7-11 · đã mua T1-T4 của một Lối: còn 2 điểm; Lối kia chỉ mua được T1, T2 (luật một Lối trọn, US-092-4) 0ms
+ ✓ src/domain/character/talents.test.ts > talentBuyCheck / talentSpend > AC-092-4-1 · Lối A trọn (6) rồi Lối B: T1 + T2 được (8), T3 từ chối (9 > 8) 0ms
+ ✓ src/domain/character/talents.test.ts > talentBuyCheck / talentSpend > AC-092-4-2 · T1-T3 của cả hai Lối (6) rồi T4 của A hoặc B: từ chối (6 + 3 > 8) 0ms
+ ✓ src/domain/character/talents.test.ts > talentBuyCheck / talentSpend > AC-092-4-3 · t4Live tắt: T1-T3 cả hai Lối tiêu 6, còn 2, T4 khoá ở cả hai Lối 0ms
+ ✓ src/domain/character/talents.test.ts > talentBuyCheck / talentSpend > AC-092-4-4 · luật cổng Lối B giống Lối A (cấp 🔒 trước, rồi Thử Luyện 📜) 0ms
+ ✓ src/domain/character/talents.test.ts > talentBuyCheck / talentSpend > AC-092-4-5 · mua T1 Lối B khi chưa mua gì ở Lối A: được; T2 Lối B khi chưa T1 Lối B: từ chối (prev) 0ms
+ ✓ src/domain/character/talents.test.ts > talentBuyCheck / talentSpend > AC-092-4-6 · save 0.9.1 (cờ một Lối): Lối cũ vẫn đang chọn, Lối 2 chưa mua, điểm giữ 0ms
+ ✓ src/domain/character/talents.test.ts > talentBuyCheck / talentSpend > T0 không mua bằng talent.buy: Lối đang chọn đổi bằng talent.pick (US-092-5) 0ms
+ ✓ src/domain/character/talents.test.ts > talentBuyCheck / talentSpend > AC-091-7-9 · nút nhỏ (dữ liệu thử): cần T1 cùng Lối, giá 1 139ms
+ ✓ src/domain/character/talents.test.ts > talentBuyCheck / talentSpend > FC-091-7-10 · mọi tổ hợp mua hợp lệ của mỗi nghề tiêu ≤ 8 2ms
+ ✓ src/domain/character/talents.test.ts > Lối đã chọn, tẩy, Thử Luyện > AC-091-8-5 · chưa có cờ T0: Lối mặc định = Lối duy nhất, không ghi cờ 0ms
+ ✓ src/domain/character/talents.test.ts > Lối đã chọn, tẩy, Thử Luyện > AC-091-8-2 (luật) · tẩy xoá cờ nút giá ≥ 1, giữ T0 và mastery 0ms
+ ✓ src/domain/character/talents.test.ts > Lối đã chọn, tẩy, Thử Luyện > AC-091-10-3 · Hộ vệ cấp 10 thấy Thử Gan, chưa thấy Thử Trí; cờ tắt không thấy nhiệm vụ nào 0ms
+ ✓ src/domain/character/talents.test.ts > Lối đã chọn, tẩy, Thử Luyện > AC-091-10-4 / 10-5 · xong Thử Gan thì mở T1 + HUD nhắc; cấp 10 chưa làm là 📜, cấp 9 là 🔒 1ms
+ ✓ src/domain/character/talents.test.ts > Lối đã chọn, tẩy, Thử Luyện > AC-091-10-7 · nhiệm vụ đã xong: tầng đã mở giữ nguyên, không mở lại 0ms
+ ✓ src/domain/character/talents.test.ts > Độ Thuần Thục ⭐ > AC-091-9-2 · mỗi Lối có ⭐ riêng 0ms
+ ✓ src/domain/character/talents.test.ts > Độ Thuần Thục ⭐ > AC-091-9-3 · đếm khổng lồ: tăng ≤ masteryCapPerRun, tổng ≤ 5 0ms
+ ✓ src/domain/character/talents.test.ts > Độ Thuần Thục ⭐ > AC-091-9-5 / 9-6 · đọc = mức lớn nhất; 2 → 3 ghi cờ mức 3, cờ thấp giữ 0ms
+ ✓ src/domain/character/talents.test.ts > Độ Thuần Thục ⭐ > AC-091-9-7 · perStar tăng quy mô đúng dữ liệu; hệ số sát thương không đổi 91ms
+ ✓ src/domain/character/talents.test.ts > Độ Thuần Thục ⭐ > FC-091-9-8 · mastery không có phép giảm sao 3ms
+ ✓ src/domain/character/talents.test.ts > khoá T4 riêng t4Live=false (B-K-251229-332, sửa PD-500) > dữ liệu thật: TALENT_LIVE bật, t4Live tắt 0ms
+ ✓ src/domain/character/talents.test.ts > khoá T4 riêng t4Live=false (B-K-251229-332, sửa PD-500) > không mua được T4 dù đủ cấp, đủ Thử Lòng, đủ T1-T3, đủ điểm; T1-T3 vẫn mua được 0ms
+ ✓ src/domain/character/talents.test.ts > khoá T4 riêng t4Live=false (B-K-251229-332, sửa PD-500) > không mở sớm T4 ở cấp 35 dù ⭐ ≥ 4 3ms
+ ✓ src/domain/character/talents.test.ts > khoá T4 riêng t4Live=false (B-K-251229-332, sửa PD-500) > talentSpend: nút T4 ở trạng thái khoá (level), T4 đã có từ save cũ vẫn là owned 0ms
+ ✓ src/party/trade.test.ts > TradeEngine · luồng hai pha (host = bé bán) > đủ luồng: đề nghị → ✔ → ✔ → đếm 5 s → prepare → tDo → commit đúng một lần mỗi bên 8ms
+ ✓ src/party/trade.test.ts > TradeEngine · luồng hai pha (host = bé bán) > host là bé thứ ba (không tham gia): vẫn điều phối đủ luồng 1ms
+ ✓ src/party/trade.test.ts > TradeEngine · luồng hai pha (host = bé bán) > bạn ✖ → tStop no, không ai prepare; mở lại được 1ms
+ ✓ src/party/trade.test.ts > TradeEngine · luồng hai pha (host = bé bán) > ✖ trong lúc đếm ngược huỷ, không prepare 1ms
+ ✓ src/party/trade.test.ts > TradeEngine · luồng hai pha (host = bé bán) > giao dịch thứ hai khi đang mở bị host từ chối (cả bé bán lẫn bé khác muốn mua) 1ms
+ ✓ src/party/trade.test.ts > TradeEngine · luồng hai pha (host = bé bán) > đề nghị sai luật PD-480 (21 món, vàng ngoài 0..999 999, rỗng, mẫu lạ) bị chặn; 20 món + vàng hai bên, giá tự do thì qua 1ms
+ ✓ src/party/trade.test.ts > TradeEngine · luồng hai pha (host = bé bán) > PD-480: đếm ngược 10 s (không phải 5 s): sự kiện count ms = 10 000; 9 999 ms chưa tPrep, đủ 10 000 ms mới giữ chỗ 1ms
+ ✓ src/party/trade.test.ts > TradeEngine · luồng hai pha (host = bé bán) > bạn không trả lời 30 s → tStop no 0ms
+ ✓ src/party/trade.test.ts > TradeEngine · luồng hai pha (host = bé bán) > prepare lỗi ở một bên → tStop fail, bên kia abort trả lại đúng 0ms
+ ✓ src/party/trade.test.ts > TradeEngine · luồng hai pha (host = bé bán) > balo bên nhận đầy → tStop bagFull cho CẢ HAI, bên đưa món abort, không ai mất gì 0ms
+ ✓ src/party/trade.test.ts > TradeEngine · luồng hai pha (host = bé bán) > một bên không báo tReady trong 10 s → tStop fail cho cả hai 0ms
+ ✓ src/party/trade.test.ts > TradeEngine · luồng hai pha (host = bé bán) > phòng lệch phiên bản (có máy v4): host và khách đều không đổi đồ được; đang đếm mà máy v4 vào → huỷ, không ai prepare (SOC-1 soát Ben) 1ms
+ ✓ src/party/trade.test.ts > TradeEngine · luồng hai pha (host = bé bán) > công tắc phụ huynh tắt khi đang mở → huỷ, không ai mất gì 0ms
+ ✓ src/party/trade.test.ts > TradeEngine · luồng hai pha (host = bé bán) > bé rời phòng giữa chừng → tStop fail; ván bắt đầu (rời sảnh) → tStop no 0ms
+ ✓ src/party/trade.test.ts > TradeEngine · luồng hai pha (host = bé bán) > tin giả: tDo/tStop từ bé không phải host hay bạn của giao dịch bị bỏ qua 0ms
+ ✓ src/party/trade.test.ts > TradeEngine · chủ phòng rớt (BUG-041-13) > host (bé thứ ba) rớt khi hai bé đang đếm → huỷ ngay cả hai, chưa giữ gì, mời lại được 0ms
+ ✓ src/party/trade.test.ts > TradeEngine · chủ phòng rớt (BUG-041-13) > chuyển quyền host khi đang đếm → bé huỷ ngay 0ms
+ ✓ src/party/trade.test.ts > TradeEngine · rớt mạng (§4.4) > BUG-041-08: rớt tDo, KHÔNG tải lại (engine còn sống ở prep): nối lại (phòng đổi) → tAsk → tDo → commit, màn đóng, mời mới được 1ms
+ ✓ src/party/trade.test.ts > TradeEngine · rớt mạng (§4.4) > rớt sau prepare, host đã quyết do: nối lại → tAsk → tDo → commit đúng một lần 0ms
+ ✓ src/party/trade.test.ts > TradeEngine · rớt mạng (§4.4) > rớt rồi host đã quyết stop: nối lại → tStop → abort trả đủ 1ms
+ ✓ src/party/trade.test.ts > TradeEngine · rớt mạng (§4.4) > host rớt trước khi phát tDo (host mới không biết gì): hết 24 giờ → abort, không ai mất gì 1ms
+ ✓ src/party/trade.test.ts > TradeEngine · rớt mạng (§4.4) > một bên đã commit, bên kia rớt & đổi host: hỏi bạn (đã done) → tDo → bên kia commit 0ms
+ ✓ src/party/trade.test.ts > TradeEngine · rớt mạng (§4.4) > commit gửi hai lần (tDo trùng) chỉ đổi một lần 0ms
+ ✓ src/party/trade.test.ts > TradeEngine · BUG-041-08 phòng đóng / hết hạn 24 giờ: bảo toàn vàng + món > rớt > 150 s, phòng đóng: bên mua mở lại một mình → không ai commit, vàng giữ nguyên; hết 24 giờ hoàn đúng một lần, bên bán nghe tStop → hoàn 3ms
+ ✓ src/party/trade.test.ts > TradeEngine · BUG-041-08 phòng đóng / hết hạn 24 giờ: bảo toàn vàng + món > bên mua đã commit nhưng bên bán mất tDo, phòng đóng, hết 24 giờ: bên bán KHÔNG hoàn mù (không nhân đôi món); gặp lại → commit 1ms
+ ✓ src/party/trade.test.ts > TradeEngine · BUG-041-08 phòng đóng / hết hạn 24 giờ: bảo toàn vàng + món > save CŨ kẹt prep (bên bán đã commit trước, bên mua không có cờ canExpire): quá 24 giờ KHÔNG hoàn; gặp bên bán → tDo → commit, vàng bảo toàn 1ms
+ ✓ src/party/trade.test.ts > TradeEngine · BUG-041-08 phòng đóng / hết hạn 24 giờ: bảo toàn vàng + món > BUG-041-08 (phần còn mở): rớt > 150 s, phòng đóng, hai bên vào PHÒNG MỚI cùng nhau → không treo: hoàn trả cả hai, bảo toàn vàng/món 1ms
+ ✓ src/party/trade.test.ts > TradeEngine · BUG-041-08 phòng đóng / hết hạn 24 giờ: bảo toàn vàng + món > phòng MỚI nhưng bên mua đã commit (bên bán mất tDo): bên bán KHÔNG hoàn; bên mua trả tDo → bên bán commit 1ms
+ ✓ src/party/trade.test.ts > TradeEngine · BUG-041-08 phòng đóng / hết hạn 24 giờ: bảo toàn vàng + món > luồng bình thường: tDo tới bên mua trước, bên bán chỉ nhận sau khi bên mua tDone 1ms
+ ✓ src/party/trade.test.ts > TradeEngine · BUG-041-16 màn đếm bên mua không treo khi rớt > bên mua rớt lúc đếm: tự huỷ ngay (stopped), nối lại vẫn nhận lời mời mới, không giữ gì 1ms
+ ✓ src/party/trade.test.ts > TradeEngine · BUG-041-16 màn đếm bên mua không treo khi rớt > mất tStop mà KHÔNG nhận ra rớt (online vẫn true): lời mời mới của host dọn giao dịch cũ chưa prep rồi hiện 1ms
+ ✓ src/party/trade.test.ts > TradeEngine · BUG-041-16 màn đếm bên mua không treo khi rớt > giao dịch đã `prep` KHÔNG bị huỷ khi rớt (chờ tDo/tStop, không hoàn mù) 1ms
+ ✓ src/party/trade.test.ts > TradeEngine · cửa sổ giao dịch (SOC-3) > mở cửa sổ rỗng cả hai bên, chưa giữ chỗ gì (AC-1) 1ms
+ ✓ src/party/trade.test.ts > TradeEngine · cửa sổ giao dịch (SOC-3) > thêm/bớt 20 món + vàng: bên kia thấy đúng; ô 21, món trùng, món không có trong balo bị từ chối (AC-6, 10, 11) 8ms
+ ✓ src/party/trade.test.ts > TradeEngine · cửa sổ giao dịch (SOC-3) > đã khóa thì không sửa được; ✔ rỗng cả hai không khóa được; một bên khóa thì không đếm (AC-13, 14) 1ms
+ ✓ src/party/trade.test.ts > TradeEngine · cửa sổ giao dịch (SOC-3) > B-254: B sửa cùng lúc A bấm ✔ → khóa A bị từ chối, A ✔ lại với rev mới thì nhận 0ms
+ ✓ src/party/trade.test.ts > TradeEngine · cửa sổ giao dịch (SOC-3) > bên kia đổi đồ/vàng → xóa ✔ của mình (AC-18, 19) 0ms
+ ✓ src/party/trade.test.ts > TradeEngine · cửa sổ giao dịch (SOC-3) > cả hai ✔ → tCount 10 s → prepare/commit; đồ + vàng chuyển đúng một lần, tổng bảo toàn (AC-15, 16, 26) 1ms
+ ✓ src/party/trade.test.ts > TradeEngine · cửa sổ giao dịch (SOC-3) > hai bên ✔ cùng lúc: chỉ MỘT bộ đếm (AC-20); host là bé thứ ba vẫn chạy 1ms
+ ✓ src/party/trade.test.ts > TradeEngine · cửa sổ giao dịch (SOC-3) > ✖ Hủy trong 10 s: dừng đếm, mở khóa CẢ HAI, chưa giữ chỗ; ✔ lại từ đầu thì xong (AC-17) 1ms
+ ✓ src/party/trade.test.ts > TradeEngine · cửa sổ giao dịch (SOC-3) > rớt mạng giữa đếm → hủy cả giao dịch, đồ + vàng nguyên vẹn (AC-21) 3ms
+ ✓ src/party/trade.test.ts > TradeEngine · cửa sổ giao dịch (SOC-3) > chủ phòng rớt giữa đếm → bé còn lại hủy, nguyên vẹn (AC-23) 1ms
+ ✓ src/party/trade.test.ts > TradeEngine · cửa sổ giao dịch (SOC-3) > máy v5 (không cờ soc) trong phòng: không mở được cửa sổ (canTrade sai) (AC-SOC-2 / canTrade) 0ms
+ ✓ src/party/trade.test.ts > TradeEngine · cửa sổ giao dịch (SOC-3) > 🚪 đóng cửa sổ chỉ khi chưa ai khóa; ItemWire sai → host dừng; vàng không đủ lúc giữ chỗ → hủy nguyên vẹn (AC-2, 12, 29) 1ms
+ ✓ src/party/trade.test.ts > TradeEngine · cửa sổ giao dịch (SOC-3) > bên được mời ✖ lời mời → đóng, không giữ chỗ gì (AC-2) 0ms
+ ✓ src/party/trade.test.ts > TradeEngine · B-262 mời chéo cùng lúc (AC-SOC-4-30) > hai bé bấm 🔁 nhau, nhiều thứ tự đến khác nhau (host, bên mời trước, độ lệch) → luôn đúng 1 cửa sổ, vàng bảo toàn 207ms
+ ✓ src/party/trade.test.ts > TradeEngine · tổ 6 bé (US-092-14) > AC-092-14-1: 3 đôi (0–1, 2–3, 4–5) đổi cùng lúc: mỗi đôi đủ hai pha, không lẫn escrow, tổng đồ + vàng bảo toàn, không nhân đôi 3ms
+ ✓ src/party/trade.test.ts > TradeEngine · tổ 6 bé (US-092-14) > AC-092-14-2: bé A đang đổi với B → C xin A bị từ chối, A xin D bị từ chối; đôi A–B không bị ảnh hưởng 1ms
+ ✓ src/party/trade.test.ts > TradeEngine · tổ 6 bé (US-092-14) > AC-092-14-4: một bé rớt mạng giữa đếm 10 s → chỉ đôi đó hủy (chưa giữ chỗ), hai đôi kia vẫn xong; không mất / nhân đôi 1ms
+ ✓ src/party/trade.test.ts > TradeEngine · tổ 6 bé (US-092-14) > AC-092-14-4: rớt SAU khi đã giữ chỗ (prep): không hoàn mù, nối lại hỏi bạn / host → xong đúng một lần; đôi khác không bị ảnh hưởng 1ms
+ ✓ src/party/trade.test.ts > FC-092-14-8 · quét mã đổi đồ > không chat, không ô nhập chữ, không tiền thật / hộp may rủi, không dữ liệu cá nhân 2ms
+ ✓ src/sim/engines/chain.test.ts > CHUỖI · tung chiêu kích chiêu kế > AC-092-2-1: thả K → xếp 1 kích hoạt (không gọi thẳng); tick sau mới thả L 85ms
+ ✓ src/sim/engines/chain.test.ts > CHUỖI · tung chiêu kích chiêu kế > đường tung chiêu thật (phím K) qua móc world: L tự thả sau K 7ms
+ ✓ src/sim/engines/chain.test.ts > CHUỖI · tung chiêu kích chiêu kế > AC-092-2-2 + R1: vòng A → B → A (hồi chiêu 0, mana đủ) dừng ở depth 4, 60 giây không treo, ≤ 8 / tick, ≤ 64 / giây 13ms
+ ✓ src/sim/engines/chain.test.ts > CHUỖI · tung chiêu kích chiêu kế > trần: 200 kích hoạt CHUỖI cùng lúc → ≤ 8 / tick / bé và ≤ 64 / giây / bé, dư dời sang sau 2ms
+ ✓ src/sim/engines/chain.test.ts > CHUỖI · tung chiêu kích chiêu kế > chéo giữa CHUỖI và động cơ khác tăng depth; CHUỖI → CHUỖI cũng +1; LAN → LAN giữ nguyên 1ms
+ ✓ src/sim/engines/chain.test.ts > CHUỖI · cổng hồi chiêu / mana (AC-092-2-3) > chiêu đích đang hồi chiêu → không thả, không trừ mana 1ms
+ ✓ src/sim/engines/chain.test.ts > CHUỖI · cổng hồi chiêu / mana (AC-092-2-3) > thiếu mana → không thả; đủ mana → trừ đúng giá + đặt hồi chiêu 1ms
+ ✓ src/sim/engines/chain.test.ts > CHUỖI · cổng hồi chiêu / mana (AC-092-2-3) > chỉ có một chiêu (ô nguồn) → không có chiêu đích, không thả 1ms
+ ✓ src/sim/engines/chain.test.ts > CHUỖI · tham số theo tầng (K-251229-354) > threshold 2: lần tung chiêu thứ nhất không kích, lần thứ hai kích, đếm lại từ đầu 1ms
+ ✓ src/sim/engines/chain.test.ts > CHUỖI · tham số theo tầng (K-251229-354) > burstMul nhân damageMul của chiêu kích qua chuỗi; chiêu bé tự tung giữ nguyên 4ms
+ ✓ src/sim/engines/chain.test.ts > CHUỖI · hạ quái bắn quái kề (AC-092-2-4) > hạ quái, còn quái kề → thả chiêu nhắm quái gần nhất (khoảng cách, uid) 2ms
+ ✓ src/sim/engines/chain.test.ts > CHUỖI · hạ quái bắn quái kề (AC-092-2-4) > hạ quái, không còn quái trong tầm → không xếp hàng, không bắn 1ms
+ ✓ src/sim/engines/chain.test.ts > CHUỖI · hạ quái bắn quái kề (AC-092-2-4) > đòn không hạ quái → không kích 1ms
+ ✓ src/sim/engines/chain.test.ts > CHUỖI · tất định, không rng (FC-092-2-5, AC-092-2-6, AC-092-2-7) > FC-092-2-5: 10 000 tick, CHUỖI bật → số lần rút rng y như tắt; không tràn ngăn xếp 234ms
+ ✓ src/sim/engines/chain.test.ts > CHUỖI · tất định, không rng (FC-092-2-5, AC-092-2-6, AC-092-2-7) > AC-092-2-6: LAN (chỗ 0) + CHUỖI (chỗ 1) cùng ván: ≤ 8 / tick / bé; cùng seed chạy hai lần ra cùng kết quả 141ms
+ ✓ src/sim/engines/chain.test.ts > CHUỖI · tất định, không rng (FC-092-2-5, AC-092-2-6, AC-092-2-7) > AC-092-2-7: bé không có Lối CHUỖI → móc tung chiêu không xếp gì 1ms
+ ↓ tools/bench-engine.test.ts > bench-engine > đo mọi Lối × cấp, và đơn mục tiêu theo ⭐
+ ✓ src/sim/engines/lanes.test.ts > nối Lối vào sim (B-317) > cờ TALENT_LIVE tắt → engines = null (World.engines = null) 17ms
+ ✓ src/sim/engines/lanes.test.ts > nối Lối vào sim (B-317) > bật, chưa mua gì: chỗ 0 = T0 của Lối nghề, ⭐ 0 giữ nguyên tham số 3ms
+ ✓ src/sim/engines/lanes.test.ts > nối Lối vào sim (B-317) > tầng cao nhất đã mua + ⭐ cộng qua withStars 1ms
+ ✓ src/sim/engines/lanes.test.ts > nối Lối vào sim (B-317) > hai bé khác nghề: mỗi chỗ một Lối 0ms
+ ✓ src/sim/engines/lanes.test.ts > nối Lối vào sim (B-317) > World nhận Lối: LAN của Sét Nhảy phát enemyHit eng:true; ⭐ đổi đếm → sao có trần capPerRun 24ms
+ ✓ src/sim/engines/lanes.test.ts > t4Live=false: Lối dùng tối đa T3 (B-K-251229-332) > engineLoadoutOf / engineOptionsFor: save cũ có cờ T4 vẫn chỉ chạy tham số T3 0ms
+ ✓ src/sim/engines/lanes.test.ts > t4Live=false: Lối dùng tối đa T3 (B-K-251229-332) > host laneOfLoadout kẹp tầng ≤ 3 khi khách gửi t=4; t4Live bật thì giữ T4 0ms
+ ✓ src/domain/character/talentKit.test.ts > chiêu lớn Trấn Phái vào 3 ô > AC-091-11-1 · có trong kho cùng chiêu kho; chọn thì thay chiêu ở ô, đổi chỗ như chiêu thường 8ms
+ ✓ src/domain/character/talentKit.test.ts > chiêu lớn Trấn Phái vào 3 ô > BUG-T091-1 · AC-091-11-1: kho chiêu hiện cho giao diện (kitVault) có chiêu lớn đã mở; chưa mua / cờ tắt / không cờ thì không 3ms
+ ✓ src/domain/character/talentKit.test.ts > chiêu lớn Trấn Phái vào 3 ô > chưa mua T4 thì chiêu lớn chưa vào kho; chọn bị từ chối 0ms
+ ✓ src/domain/character/talentKit.test.ts > chiêu lớn Trấn Phái vào 3 ô > AC-091-11-3 · behavior có sẵn, hồi 25–45 s, mana cao hơn chiêu kho của nghề 2ms
+ ✓ src/domain/character/talentKit.test.ts > chiêu lớn Trấn Phái vào 3 ô > AC-091-11-6 · không nằm trong 35 chiêu kho, không biến thể / bậc; mua rồi tẩy thì kho y như cũ 1ms
+ ✓ src/domain/character/talentKit.test.ts > chiêu lớn Trấn Phái vào 3 ô > AC-091-11-7 · cờ tắt: danh sách y như 0.9.0 dù save có cờ tal 1ms
+ ✓ src/domain/character/talentKit.test.ts > chiêu lớn Trấn Phái vào 3 ô > FC-091-11-8 · chiêu lớn: fx / icon / mô tả cùng hệ với Lối (bảng elementStyles) 1ms
+ ✓ src/domain/character/talentKit.test.ts > t4Live=false: chiêu lớn T4 không vào kho (B-K-251229-332) > save cũ đã có cờ T4: không có trong kitPool / kitVault / talentSkillsOf, không gắn được 1ms
+ ✓ src/sim/engines/bitparity.test.ts > bật khung chưa Lối = giống từng bit > seed a: 1 và 3 bé, băm tại 600/1800/3600 bằng nhau 23980ms
+ ✓ src/sim/engines/bitparity.test.ts > bật khung chưa Lối = giống từng bit > seed b: 1 và 3 bé, băm tại 600/1800/3600 bằng nhau 19181ms
+ ✓ src/sim/engines/bitparity.test.ts > bật khung chưa Lối = giống từng bit > seed c: 1 và 3 bé, băm tại 600/1800/3600 bằng nhau 19575ms
+ ✓ src/sim/engines/target.test.ts > chọn mục tiêu tất định > hoà khoảng cách: uid nhỏ thắng; không phụ thuộc thứ tự mảng quái 13ms
+ ✓ src/sim/engines/target.test.ts > chọn mục tiêu tất định > gần hơn thắng dù uid lớn 1ms
+ ✓ src/sim/engines/target.test.ts > chọn mục tiêu tất định > không quét mọi quái: 200 quái, tầm nhỏ chỉ quét vài ô 1ms
+ ✓ src/sim/engines/target.test.ts > chọn mục tiêu tất định > AC-2-6: cùng seed, cùng đầu vào → băm nhật ký giống 5/5 seed 424ms
+ ✓ src/content/engines.test.ts > engines.json > B-317 · tên tham số khớp LaneParams của sim: khoá cũ (jumpMul, stackCap…) bị từ chối 7ms
+ ✓ src/content/engines.test.ts > engines.json > AC-091-6-1 / AC-092-3-1 · đúng 6 Lối, mỗi nghề đúng 2 (Lối cũ trước), classId có trong classes, không trùng id 1ms
+ ✓ src/content/engines.test.ts > engines.json > AC-091-6-2 · mỗi Lối đúng 5 tầng T0..T4 có params; T0 không có skill 1ms
+ ✓ src/content/engines.test.ts > engines.json > AC-091-6-3 / AC-092-3-2 · 2 spread (Sét Nhảy, Giáo Xuyên Nảy), 2 stack, 2 chain (Phép Kích Phép, Hạ Một Nổ Nhiều) 1ms
+ ✓ src/content/engines.test.ts > engines.json > AC-091-6-4 · element + style khớp bảng, color / fx / icon thuộc họ hình của hệ (ART-SYNC-01) 1ms
+ ✓ src/content/engines.test.ts > engines.json > AC-091-6-5 · name, desc 6–10 chữ đúng bảng, icon; không số / công thức 1ms
+ ✓ src/content/engines.test.ts > engines.json > AC-091-6-6 · earlyT4Stars = 4; perStar chỉ tăng quy mô, không khoá sát thương đơn 1ms
+ ✓ src/content/engines.test.ts > engines.json > AC-091-6-7 · dữ liệu sai báo lỗi zod rõ tên trường 47ms
+ ✓ src/content/engines.test.ts > engines.json > FC-091-6-9 · không khoá giá / xác suất / hộp quà; style chỉ là mã, không chữ cho bé 1ms
+ ✓ src/content/engines.test.ts > engines.json > AC-092-16-1 · mỗi Lối có starAt riêng: 5 ngưỡng tăng dần, không hai Lối chung một mảng; capPerRun = 1 (PD-523, PD-534) 1ms
+ ✓ src/content/engines.test.ts > engines.json > PD-526 · laneHints: mỗi Lối có điểm 2 / 1 / 0 cho 👥 💥 🛡; mỗi nghề 2 Lối khác nhau về biểu tượng điểm 2 0ms
+ ✓ src/content/engines.test.ts > engines.json > AC-092-3-5 · Lối Lửa có elementStyles.lua đủ colors, icons, fxPrefix 0ms
+ ✓ src/sim/engines/rng.test.ts > cỗ máy không rút rng > seed a 124ms
+ ✓ src/sim/engines/rng.test.ts > cỗ máy không rút rng > seed b 12ms
+ ✓ src/sim/engines/rng.test.ts > cỗ máy không rút rng > seed c 10ms
+ ✓ src/sim/engines/rng.test.ts > cỗ máy không rút rng > seed d 11ms
+ ✓ src/sim/engines/rng.test.ts > cỗ máy không rút rng > seed e 12ms
+ ✓ src/sim/engines/rng.test.ts > cỗ máy không rút rng > seed f 9ms
+ ✓ src/sim/engines/rng.test.ts > cỗ máy không rút rng > seed g 58ms
+ ✓ src/sim/engines/rng.test.ts > cỗ máy không rút rng > seed h 7ms
+ ✓ src/sim/engines/rng.test.ts > cỗ máy không rút rng > seed i 7ms
+ ✓ src/sim/engines/rng.test.ts > cỗ máy không rút rng > seed j 8ms
+ ✓ src/sim/engines/stack.test.ts > động cơ TÍCH > AC-4-1: mỗi đòn +1 lớp đúng bé; cap rỗng không chặn (trước threshold), cap đặt thì không vượt 18ms
+ ✓ src/sim/engines/stack.test.ts > động cơ TÍCH > AC-4-2: đủ threshold → nổ đúng 1 lần qua hàng đợi, xoá lớp, trong bán kính bị / ngoài không 9ms
+ ✓ src/sim/engines/stack.test.ts > động cơ TÍCH > AC-4-3: lớp riêng từng bé; bé A nổ không đụng lớp bé B 4ms
+ ✓ src/sim/engines/stack.test.ts > động cơ TÍCH > AC-4-4: quái chết → xoá trạng thái; 30 quái hạ hết = 0 trạng thái, không tăng thêm sau 600 tick 8ms
+ ✓ src/sim/engines/stack.test.ts > động cơ TÍCH > AC-4-5: ⭐ tăng cap / bán kính theo perStar; sát thương đòn đơn không đổi 5ms
+ ✓ src/sim/engines/stack.test.ts > động cơ TÍCH > FC-4-6: 40 quái dày, 3 bé: 0 gọi rng, ≤ 8 / tick / bé, ≤ 64 / giây / bé 104ms
+ ✓ src/sim/engines/stack.test.ts > động cơ TÍCH: Khiên Dày Lên (chồng lớp khi chặn) > AC-4-1: mỗi đòn chặn +1 lớp đúng bé; cap đặt thì không vượt; đòn trúng quái không cộng lớp 2ms
+ ✓ src/sim/engines/stack.test.ts > động cơ TÍCH: Khiên Dày Lên (chồng lớp khi chặn) > AC-4-2: đủ threshold → nổ đúng 1 lần qua hàng đợi quanh bé, xoá lớp, trong bán kính bị / ngoài không 6ms
+ ✓ src/sim/engines/stack.test.ts > động cơ TÍCH: Khiên Dày Lên (chồng lớp khi chặn) > AC-4-3: lớp riêng từng bé; bé A nổ không đụng lớp bé B 2ms
+ ✓ src/sim/engines/stack.test.ts > động cơ TÍCH: Khiên Dày Lên (chồng lớp khi chặn) > AC-4-4: không tạo trạng thái trên quái; quái chết xong vẫn 0 trạng thái 8ms
+ ✓ src/sim/engines/stack.test.ts > động cơ TÍCH: Khiên Dày Lên (chồng lớp khi chặn) > AC-4-5: ⭐ tăng cap theo perStar; threshold giữ nguyên 0ms
+ ✓ src/sim/engines/stack.test.ts > động cơ TÍCH: Khiên Dày Lên (chồng lớp khi chặn) > FC-4-6: 3 bé chặn dồn dập: 0 gọi rng, ≤ 8 / tick / bé, ≤ 64 / giây / bé 26ms
+ ✓ src/sim/engines/stack.test.ts > BUG-T091-2 · AC-091-9-1: đếm theo số kích hoạt đã xử, không theo số đòn > một lần nổ TÍCH trúng nhiều quái = 1 kích hoạt (sự kiện engRun), nhiều đòn eng 2ms
+ ✓ src/sim/engines/spread.test.ts > động cơ LAN > AC-3-1: nhảy tới quái gần nhất chưa trúng theo (khoảng cách, uid), tối đa jumps 93ms
+ ✓ src/sim/engines/spread.test.ts > động cơ LAN > AC-3-2: sát thương nhảy k = nhảy k−1 × growMul × (1 − decay) 8ms
+ ✓ src/sim/engines/spread.test.ts > động cơ LAN > AC-3-3: chỉ 1 quái → không nhảy; không nhảy lại quái đã trúng 2ms
+ ✓ src/sim/engines/spread.test.ts > động cơ LAN > AC-3-4: T0 (không có jumps) → không lan 1ms
+ ✓ src/sim/engines/spread.test.ts > động cơ LAN > AC-3-5: mỗi nhảy là một mục hàng đợi, ≤ 8 / tick, không đệ quy 9ms
+ ✓ src/sim/engines/spread.test.ts > động cơ LAN > FC-3-6: T0..T4 × ⭐ 0..5: hữu hạn, tổng nhảy ≤ jumps, 0 gọi rng 55ms
+ ✓ src/sim/engines/spread.test.ts > động cơ LAN: lõi (B-318) > T1: quái bị hạ giữa nhịp không còn bị chọn dù lưới đã dựng trong nhịp đó 1ms
+ ✓ src/sim/engines/spread.test.ts > động cơ LAN: lõi (B-318) > T2: lần nhảy chỉ trừ giáp một lần (giáp quái đầu), không trừ thêm giáp quái kế 1ms
+ ✓ src/sim/engines/flag.test.ts > cờ WorldOptions.engines > không truyền: engines === null suốt 3600 tick, 3 bé 39ms
+ ✓ src/sim/engines/flag.test.ts > cờ WorldOptions.engines > có truyền: engines là Engines, hàng đợi rỗng 1ms
+ ✓ src/sim/engines/depth.test.ts > depth chéo > depth tăng 1 mỗi lần chéo; > 4 bị bỏ; dừng sau 5 kích hoạt, không ngoại lệ trong 10 000 tick 52ms
+ ✓ src/sim/engines/depth.test.ts > depth chéo > cùng động cơ nối tiếp (LAN) không tăng depth 1ms
+ ✓ src/sim/engines/queue.test.ts > hàng đợi kích hoạt > trần là 8 / tick / bé và 64 / giây 3ms
+ ✓ src/sim/engines/queue.test.ts > hàng đợi kích hoạt > AC-2-1: 20 kích hoạt → tick 1 xử 8 (còn 12), tick 2 xử 8 (còn 4), tick 3 xử 4 (còn 0) 8ms
+ ✓ src/sim/engines/queue.test.ts > hàng đợi kích hoạt > AC-2-2: 2 bé × 20 → mỗi bé 8, tổng 8 × số bé, dư còn nguyên 2ms
+ ✓ src/sim/engines/queue.test.ts > hàng đợi kích hoạt > AC-2-2: 3 bé × 20 → mỗi bé 8, tổng 8 × số bé, dư còn nguyên 2ms
+ ✓ src/sim/engines/queue.test.ts > hàng đợi kích hoạt > AC-2-3: sinh 20 / tick trong 2 giây → mỗi giây ≤ 64, phần dư nằm trong hàng đợi 4ms
+ ✓ src/game/view/engineFxSim.test.ts > trần hạt không đổi kết quả sim (AC-091-13-3) > trần 60 bật / trần rất lớn / không vẽ: băm sim giống nhau; chỉ số hạt vẽ khác 27ms
+ ✓ src/game/view/engineFx.test.ts > engineFx (US-091-13, 15) > AC-091-13-1: mọi khung vẽ ≤ 60 hạt, phần vượt gộp thành vòng to hơn 2ms
+ ✓ src/game/view/engineFx.test.ts > engineFx (US-091-13, 15) > AC-091-13-2: một quái nhận 5 số trong 250 ms hiện 1 số "×5"; quái khác nhau không gộp chung 2ms
+ ✓ src/game/view/engineFx.test.ts > engineFx (US-091-13, 15) > AC-091-13-4: kích cỡ, độ sáng, số hạt không giảm theo tầng, T4 lớn nhất 1ms
+ ✓ src/game/view/engineFx.test.ts > engineFx (US-091-13, 15) > x13 · PD-524: size 0,9→1,3 và glow 0,6→1,0, mỗi tầng lớn hơn tầng trước (T0..T4) 0ms
+ ✓ src/game/view/engineFx.test.ts > engineFx (US-091-13, 15) > AC-091-15-1: sự kiện `eng` của khách quy ra hạt theo toạ độ + nhãn ×n, chung trần 60 0ms
+ ↓ src/sim/engines/bench.test.ts > bench cỗ máy > 3 bé × LAN/TÍCH × 200 quái × 3600 tick: trung bình ≤ 2 ms / tick
+ Test Files  16 passed | 2 skipped (18)
+      Tests  176 passed | 2 skipped (178)

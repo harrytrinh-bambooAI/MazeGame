@@ -19,6 +19,8 @@ interface FRoom {
   locked: boolean;
   /** v4: chỗ trong ván khi khoá. */
   party?: Set<number> | null;
+  /** C9: ván khoá với đúng một ghế (như relay thật). */
+  solo?: boolean;
   members: Map<number, FMember>;
   /** Sức chứa xin lúc tạo: 6 chỉ khi chủ phòng v7 gửi `create.max: 6` (như relay thật). */
   max: number;
@@ -142,8 +144,8 @@ export class FakeNetwork {
     } as unknown as new (url: string) => WebSocketLike;
   }
 
-  private news(r: FRoom, t: 'join' | 'leave', seat: number, except = -1) {
-    for (const m of r.members.values()) if (m.seat !== except) m.sock?.deliver({ t, seat, ...(r.byCap && m.v >= PROTOCOL_VERSION_P6 ? { max: this.cap(r) } : {}) });
+  private news(r: FRoom, t: 'join' | 'leave' | 'away', seat: number, except = -1, extra: object = {}) {
+    for (const m of r.members.values()) if (m.seat !== except) m.sock?.deliver({ t, seat, ...extra, ...(r.byCap && m.v >= PROTOCOL_VERSION_P6 ? { max: this.cap(r) } : {}) });
   }
   private members(r: FRoom) {
     return [...r.members.values()].map((m) => ({ seat: m.seat, away: !m.sock, ...(m.paused ? { p: true } : {}) }));
@@ -160,7 +162,7 @@ export class FakeNetwork {
     if (!m || m.sock !== s) return;
     m.sock = null;
     this.bcast(r, { t: 'away', seat: m.seat, on: true });
-    if (r.locked && m.seat === r.host && this.hostGraceMs < this.graceMs && !m.paused) m.timer = setTimeout(() => this.migrate(r, m.seat), this.hostGraceMs);
+    if (r.locked && m.seat === r.host && this.hostGraceMs < this.graceMs && !m.paused && !(r.solo && r.members.size === 1)) m.timer = setTimeout(() => this.migrate(r, m.seat), this.hostGraceMs);
     else m.timer = setTimeout(() => this.drop(r, m.seat), this.graceMs);
   }
 
@@ -185,6 +187,11 @@ export class FakeNetwork {
   private migrate(r: FRoom, old: number) {
     const m = r.members.get(old);
     if (!m || m.sock || r.host !== old || !this.rooms.has(r.code)) return;
+    // R-3, như relay thật: ván một ghế không còn ai đang nối thì giữ đủ `graceMs`.
+    if (r.solo && ![...r.members.values()].some((x) => x.sock)) {
+      m.timer = setTimeout(() => this.drop(r, old), Math.max(0, this.graceMs - this.hostGraceMs));
+      return;
+    }
     r.declined = new Set([old]);
     if (!this.pickHost(r)) return;
     m.timer = setTimeout(() => this.drop(r, old), Math.max(0, this.graceMs - this.hostGraceMs));
@@ -268,6 +275,7 @@ export class FakeNetwork {
         this.pickHost(r);
       } else if (msg.t === 'lock' && s.seat === r.host) {
         r.locked = !!msg.on;
+        r.solo = r.locked && msg.party?.length === 1;
         // Ván tối đa 3 bé (PD-538, như relay thật): chủ phòng trước, rồi theo thứ tự đã gửi; bạn thừa chờ ⏳.
         const given = r.locked ? [...new Set(Array.isArray(msg.party) ? msg.party.filter((x) => r.members.has(x)) : [...r.members.keys()])] : [];
         // Riêng làng chung của phòng 6 bé (mọi máy v7): tới 6 bé, snap `*` tới cả 6 (K-251229-366).
@@ -318,6 +326,7 @@ export class FakeNetwork {
     if (msg.t === 'rejoin') {
       const m = room.members.get(msg.seat ?? -1);
       if (!m || m.token !== msg.token) return s.deliver({ t: 'err', c: 'nocode' });
+      if (v < PROTOCOL_VERSION_P6 && [...room.members.keys()].some((k) => k >= MAX_MEMBERS)) return s.deliver({ t: 'err', c: 'full' });
       if (m.sock) {
         m.sock.deliver({ t: 'closed', why: 'other' });
         m.sock.room = null;
@@ -325,7 +334,7 @@ export class FakeNetwork {
       m.v = v;
       this.attach(s, room, m.seat);
       s.deliver({ t: 'joined', v, code: room.code, seat: m.seat, token: m.token, host: room.host, members: this.members(room), locked: room.locked, ...(room.locked && room.party ? { party: [...room.party] } : {}), max: this.cap(room), ...(room.byCap && v >= PROTOCOL_VERSION_P6 ? { cap: room.max } : {}) });
-      return this.bcast(room, { t: 'away', seat: m.seat, on: false }, m.seat);
+      return this.news(room, 'away', m.seat, m.seat, { on: false });
     }
     if (msg.t === 'join') {
       // Như relay thật: máy < v7 vào thì phòng khoá 3, và chỉ vào khi chưa ai ngồi ghế ≥ 3.

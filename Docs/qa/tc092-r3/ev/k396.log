@@ -1,0 +1,9 @@
+start 23:36:38 load=25.28 23.88 23.55
+
+Running 1 test using 1 worker
+
+K396 Rừng: 105 texture ≈ 227 MB | Mỏ: 110 texture ≈ 238 MB | Làng: 85 texture ≈ 207 MB | Lâu Đài: 241 texture ≈ 251 MB | Rừng lại: 95 texture ≈ 231 MB
+  ✓  1 [chromium] › tests/e2e/atlas_mem_k396.spec.ts:25:1 › đổi vùng Rừng → Mỏ → Làng → Lâu Đài → Rừng: đo texture, không thiếu hình, không pageerror (18.7s)
+
+  1 passed (22.7s)
+end 23:37:02 load=24.11 23.77 23.52

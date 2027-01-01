@@ -59,6 +59,7 @@ function MapCanvas({ live, cell }: { live: MapLive; cell: number }) {
       {live.mates.map((m, i) => (
         <span class="mf-mate" key={i} data-testid="map-mate" style={{ ...at(m, mate), background: m.color }}>
           {m.frame && <Icon atlas="icons_portraits" frame={m.frame} size={mate - 4} />}
+          {m.n && <b class="mf-no">{m.n}</b>}
         </span>
       ))}
       {live.goal && <span class="mf-goal" data-testid="map-goal" style={at(live.goal, cell * 2.8)} />}

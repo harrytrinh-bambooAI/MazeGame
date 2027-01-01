@@ -1,0 +1,45 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › tests/e2e/lan_lobby.spec.ts:70:1 › LAN: 3 bạn vào phòng (thẻ phòng + bàn phím số), sẵn sàng, bắt đầu, rớt/nối lại, bạn thứ 4 bị chặn (4.5m)
+
+
+  1) [chromium] › tests/e2e/lan_lobby.spec.ts:70:1 › LAN: 3 bạn vào phòng (thẻ phòng + bàn phím số), sẵn sàng, bắt đầu, rớt/nối lại, bạn thứ 4 bị chặn 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByTestId('lobby')
+    Expected: visible
+    Timeout: 30000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByTestId('lobby') with timeout 30000ms
+      - waiting for getByTestId('lobby')
+
+
+      35 |   await waitForMaze(page);
+      36 |   await page.goto(lobbyUrl());
+    > 37 |   await expect(page.getByTestId('lobby')).toBeVisible({ timeout: 30_000 });
+         |                                           ^
+      38 |   await page.getByTestId('net-pick-lan').click(); // DES-NET-01: màn chọn cách chơi (A) luôn hiện trước sảnh
+      39 |   return { ctx, page, name, size };
+      40 | }
+        at newPlayer (/Users/harry/.claude/jobs/51cfd598/tmp/j371/tests/e2e/lan_lobby.spec.ts:37:43)
+        at /Users/harry/.claude/jobs/51cfd598/tmp/j371/tests/e2e/lan_lobby.spec.ts:159:13
+
+    Error Context: ../j371out/lanlobby3/e2e-lan_lobby-LAN-3-bạn-và-590ea-t-nối-lại-bạn-thứ-4-bị-chặn-chromium/error-context.md
+
+    Error Context: ../j371out/lanlobby3/e2e-lan_lobby-LAN-3-bạn-và-590ea-t-nối-lại-bạn-thứ-4-bị-chặn-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../j371out/lanlobby3/e2e-lan_lobby-LAN-3-bạn-và-590ea-t-nối-lại-bạn-thứ-4-bị-chặn-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace ../j371out/lanlobby3/e2e-lan_lobby-LAN-3-bạn-và-590ea-t-nối-lại-bạn-thứ-4-bị-chặn-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests/e2e/lan_lobby.spec.ts:70:1 › LAN: 3 bạn vào phòng (thẻ phòng + bàn phím số), sẵn sàng, bắt đầu, rớt/nối lại, bạn thứ 4 bị chặn 
+rc=1

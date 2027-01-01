@@ -1,0 +1,11 @@
+start 22:59:23 load=11.21 19.17 18.71
+
+Running 1 test using 1 worker
+
+R3CHARS t=0 [{"id":"1b28d105-9672-423d-a8b3-84f50fc83f7a","name":"Kem"}]
+R3CHARS t=1500 []
+R3CHARS t=4000 []
+  ✓  1 [chromium] › tests/e2e/zz_r3_acc.spec.ts:21:1 › ACC-ID · ✖ gỡ khỏi máy này (máy chủ còn) + máy bị đá nhập lại ID nhận bản máy chủ (11.2s)
+
+  1 passed (12.7s)
+end 22:59:36 load=10.42 18.74 18.56

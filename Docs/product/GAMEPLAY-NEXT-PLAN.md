@@ -1,5 +1,5 @@
 # Kế hoạch gameplay kế tiếp: vui hơn cho bé, nhiệm vụ nối nhau + co-op (tổ đội 6 bé), 3 nghề mới, chọn nghề tự do, chiêu Trấn Phái
-Phiên bản: v0.05 · 2026-12-29
+Phiên bản: v0.13 · 2027-01-01
 Thẻ: K-251228-273 · (PO) Mia · Trạng thái: BẢN NHÁP, chờ Ben (Tech Lead) soát rồi ra v1.00; sau đó Harry review. Chưa sửa code, chưa đổi chỉ số game.
 Nguồn (nhánh origin/feat/0.4.3, commit 53a6c5a6, 28/12/2026): `Docs/product/{PLAN,STORY-QUESTS,COOP-PARTY-DIRECTION,PO-DECISIONS}.md`, `Docs/design/{CLASS-SKILL-PROPOSAL v1.02,WEAPON-SKILL-PROPOSAL v1.00,MAP-SELECT-REDESIGN v1.00}.md`, `Docs/platform/{MULTIPLAYER,PARTY-MAP-PLAN}.md`, `src/content/data/classKit.json`, `src/domain/character/character.ts`, `Design/03-ban-do/*`, `Design/_kit/DECISIONS.md`, `Docs/PROGRESS.md` (0.7.0), `.claude/DECISIONS.md`. Hai tài liệu cùng ngày, mới nhất, đã dùng: `Docs/design/MAP-SKIN-OPTIONS.md` v1.00 (Heather, nhánh `plan/gameplay-next-mapskin`, commit 962b81dd) và `Docs/tech/GAMEPLAY-NEXT-TECH.md` v1.00 (Ben, nhánh `plan/gameplay-next-tech`, commit 34187946). Chưa chạy test (chỉ tài liệu).
 Công sức: **agent-ngày của Ben** (46–60 tổng, 0 mục đụng golden); mốc S/M/L của PO chỉ để xếp hạng ý tưởng. Số **[tạm]** chờ playtest. Tên chiêu/nghề/hệ là tên tạm. Lời thoại truyện giữ nguyên lời kịch bản: nhiệm vụ mới chỉ ghi khung, thoại do người viết truyện cung cấp (T.B.D).
@@ -36,7 +36,7 @@ Ràng buộc giữ nguyên: không chat, không dữ liệu cá nhân, không h�
 - **Cỗ Máy** là cơ chế **cộng dồn / lan / nối chuỗi tăng theo cấp số**, KHÔNG phải +% chỉ số. 7 loại cỗ máy (mọi Lối dùng một trong 7, nên Dev làm **7 động cơ**, 30 Lối chỉ là bảng dữ liệu):
 | Loại | Cách chạy (bé hiểu) | Mẫu |
 |---|---|---|
-| **LAN** | trúng 1 quái thì nhảy sang quái gần, **mỗi lần nhảy mạnh thêm** | Độc Lan, Sét Nhảy |
+| **LAN** | trúng 1 quái thì nhảy sang quái gần, **mỗi lần nhảy đổi sức mạnh** (Độc Lan mạnh thêm, Sét Nhảy **yếu dần**) | Độc Lan, Sét Nhảy |
 | **TÍCH** | mỗi đòn **chồng 1 lớp**, không trần; đủ X lớp thì **nổ** | Độc Tích, Dấu Chồng |
 | **CHUỖI** | chiêu này **kích chiêu kia**, chạy thành vòng | Phép Kích Phép, Nhát Nối Nhát |
 | **NHÂN BẢN** | mỗi bóng/thú/bẫy **đẻ thêm** bóng/thú/bẫy con | Bầy Sói, Bóng Nhân Đôi |
@@ -74,7 +74,7 @@ Cỗ máy LAN: *"Độc nhảy sang quái gần, mỗi lần nhảy mạnh thêm
 | | Phép Kích Phép (Lửa) | CHUỖI | 🔥🔗 | Phép này làm phép kia tự bắn |
 | | Hồi Chiêu Vòng (Băng-Nước) | HỒI TIẾP | 💧🔄 | Hạ quái đóng băng thì chiêu hồi nhanh |
 | | Mưa Dày (Lửa) | TÍCH | 🔥🌧 | Mỗi đợt mưa thêm nhiều giọt hơn |
-| | Sét Nhảy (Sét) | LAN | ⚡↗ | Sét nhảy sang quái kề, mạnh thêm |
+| | Sét Nhảy (Sét) | LAN | ⚡↗ | Sét nhảy sang quái kề, yếu dần |
 | **Xạ thủ** | Dấu Chồng (Thực vật) | TÍCH | 🌿🎯 | Mỗi phát bắn thêm dấu, đủ dấu thì nổ |
 | | Đạn Nảy Bạn (Gió) | LAN | 💨↗ | Đạn nảy qua quái và cả bạn buff |
 | | Tia Ngắm (Gió) | DỒN | 💨🎯 | Ngắm càng lâu, phát bắn càng khủng |
@@ -208,7 +208,7 @@ Cột "Dạng theo vũ khí" = chiêu chạy hơi khác theo vũ khí đang cầ
 | 50 | Y dược | Mưa Thuốc Thần · 🧪🌧 | mưa bình thuốc buff đội 5 s | 46 · 20 s | Thuốc Kích Thuốc | a/b/c |
 
 ### 0B.3 Chiêu hệ mới cho NGHỀ CŨ dùng (học chéo)
-Mỗi hệ mới có **2 chiêu học chéo** (mốc 30 và 50) để Hộ vệ / Pháp sư / Xạ thủ dùng, ví dụ Pháp sư học chiêu Độc. Mở bằng **nhiệm vụ Thử Luyện của hệ đó** hoặc sách hệ (không mua tiền, không may rủi). Luật [tạm]: **tối đa 1 chiêu học chéo trong 3 ô** (giữ nét riêng của nghề); chiêu học chéo thuộc cỗ máy của Lối **cùng tên** nhưng bản nhẹ; Ben xác nhận schema kho chiêu cho "dòng ngoại".
+Mỗi hệ mới có **2 chiêu học chéo** (mốc 30 và 50) để Hộ vệ / Pháp sư / Xạ thủ dùng, ví dụ Pháp sư học chiêu Độc. Mở bằng **nhiệm vụ Thử Luyện của hệ đó** hoặc sách hệ (không mua tiền, không may rủi). Người Gọi Thú 0.9.9 không kèm học chéo; cả 8 chiêu làm ở 1.0.1 (PD-748). Luật [tạm]: **tối đa 1 chiêu học chéo trong 3 ô** (giữ nét riêng của nghề); chiêu học chéo thuộc cỗ máy của Lối **cùng tên** nhưng bản nhẹ; Ben xác nhận schema kho chiêu cho "dòng ngoại".
 | Hệ | Mốc | Chiêu · icon | Hiệu ứng (nghề cũ học được) | 💧 · ⏱ | Cỗ máy |
 |---|---|---|---|---|---|
 | Độc dược | 30 | Bong Bóng Độc · 🧪🫧 | vùng bong bóng chậm + 💤 (Pháp sư/Xạ thủ/Hộ vệ) | 22 · 8 s | Độc Lan |
@@ -300,7 +300,7 @@ Quy tắc: thưởng EXP/vàng cố định đúng bảng cũ + 1 vật cosmetic
 **Hiện trạng (Ben xác nhận số chính xác):** giới hạn 3 nằm ở sim (`src/sim/party.ts`, `world.ts`), `partyScale` (`combat.json` chỉ có khoá "1" "2" "3"), phòng/relay và bảng tổ đội HUD 3 ô.
 
 **PO đề xuất [tạm], làm 2 pha (lý do: 6 bé trong một ván là việc nặng nhất mạng + cân bằng; làng chung và nhiệm vụ đội cho nhiều bé có giá trị ngay mà không đụng cân bằng cũ):**
-- **Pha 1 (0.9.2): tổ 6 bé ở làng chung/sảnh + HUD 6 + mời + đổi đồ**; **ván chiến đấu thường (map tự do, cốt truyện) vẫn tối đa 3 bé**: tổ 6 bé tự chia 2 nhóm 3 khi vào map (đã có "phiên theo map", PARTY-MAP-PLAN).
+- **Pha 1 (0.9.2): tổ 6 bé ở làng chung/sảnh + HUD 6 + mời + đổi đồ**; **ván chiến đấu thường (map tự do, cốt truyện) vẫn tối đa 3 bé**: tổ 6 bé vào map theo đường A `lock.party`: ≤ 3 bé vào ván, bé còn lại chờ ⏳ ở làng (PD-538, thay "tự chia 2 nhóm"; "phiên theo map" của PARTY-MAP-PLAN để sau).
 - **Pha 2 (1.0.0): "ván đội" cho 4–6 bé** (nhiệm vụ đội 4–6 vai, chế độ Giữ Đèn, boss đội), dùng `partyScale` 4–6 mới.
 - **Pha 3 (1.1.0, sau khi đo cân bằng bằng bot): 6 bé ở mọi map.** Harry muốn 6 ở mọi map ngay thì gạch pha 1/2 và gộp, nhưng công sức và rủi ro tăng (Ben ước).
 Không thêm câu vào "Cần Harry quyết" (PO tự chốt TẠM, PD-513).
@@ -322,7 +322,7 @@ Liên quan: Mục 1 ý #1, #6, #8; G7, G8 (Giữ Đèn nâng từ 3 lên 6 bé �
 Hiện có: **Hộ vệ** (đỡ đòn, kiếm/búa + khiên), **Pháp sư** (phép rộng, gậy/quyền trượng), **Xạ thủ** (bắn xa chí mạng, súng/cung/nỏ/pháo). Bảy hệ (nhãn dòng chiêu trong classKit): Kim, Thổ (Hộ vệ) · Lửa, Băng-Nước, Sét (Pháp sư) · Gió, Thực vật (Xạ thủ). Chỗ trống vai trò: **đánh gần nhanh mục tiêu đơn** (Sát Thủ), **đánh cùng bạn thú** (Gọi Thú), **gây độc theo thời gian + buff đội** (Dược Sĩ).
 
 ### 3.1 Ba nghề mới và cách làm
-Vũ khí: **theo Harry (28/12) mỗi nghề có 3 loại vũ khí RIÊNG (Mục 0B.1)**, tái dùng clip/hitbox của loại cũ khi tiện; phương án "chỉ tái dùng 8 loại cũ" của Ben v1.00 chỉ còn là đường lùi nếu thêm loại mới quá đắt (thêm loại mới phải nới `HeroWeapon` và bật sau cờ `cls2`). Mỗi nghề theo khung classKit: 2 dòng hệ × 5 mốc (10/20/30/40/50) = 10 chiêu kho, chọn 3 chiêu tự do, nội tại riêng. **Không sửa số 3 nghề cũ** (golden).
+Vũ khí: **theo Harry (28/12) mỗi nghề có 3 loại vũ khí RIÊNG (Mục 0B.1)**, tái dùng clip/hitbox của loại cũ khi tiện; phương án "chỉ tái dùng 8 loại cũ" của Ben v1.00 chỉ còn là đường lùi nếu thêm loại mới quá đắt (thêm loại mới phải nới `HeroWeapon` và bật sau cờ `cls2`). Mỗi nghề theo khung classKit: 2 dòng hệ × 5 mốc (10/20/30/40/50) = 10 chiêu kho, chọn 3 chiêu tự do, nội tại riêng (Người Gọi Thú không có nội tại ở 0.9.9, PD-740). **Không sửa số 3 nghề cũ** (golden).
 
 | | **Sát Thủ** | **Người Gọi Thú** | **Dược Sĩ** |
 |---|---|---|---|
@@ -335,7 +335,7 @@ Vũ khí: **theo Harry (28/12) mỗi nghề có 3 loại vũ khí RIÊNG (Mục 
 
 **Dược Sĩ chi tiết:** độc dược thể hiện **vui, không đáng sợ**: bình ném ra **bong bóng xanh lime**, quái dính bong bóng thì **chậm và ngủ gật 💤**, sát thương theo thời gian hiện bằng bong bóng nổ "bụp" (không đổi màu da, không máu, không mặt đau); quái bị hạ tan thành đom đóm như mọi quái. Y dược: **bình thuốc ném cho bạn** (vòng cung bay tới bạn), tăng 💪 sức mạnh / 👟 tốc độ / 🛡 giáp vài giây; bạn thấy icon buff trên đầu + vòng sáng hồng. **Chơi một mình: buff áp lên chính bé** (bình rơi dưới chân). Không có hồi máu tức thì mạnh để Dược Sĩ không thành "y tá cố định"; nghề tự gây độc đủ đánh một mình.
 
-**Cách làm Gọi Thú theo 2 pha (Ben soát):** pha 1 "**thú chớp**": thú lao ra đánh một lần rồi biến mất, như một chiêu có hình thú (dùng lại `power_shot`/`rain`/`slow_zone`, không có thực thể sống lâu); pha 2 "**thú ở lại**" 5–8 s (thực thể thật, tối đa 1–2 con, host mô phỏng, đồng bộ qua snapshot). Đổi thú theo **hướng trấn phái** (Mục 5.5): mỗi hướng = một bạn thú, bé mang tối đa 3 thú trong 3 ô chiêu.
+**Cách làm Gọi Thú theo 2 pha (Ben soát):** pha 1 "**thú chớp**": thú lao ra đánh một lần rồi biến mất, như một chiêu có hình thú (dùng lại `power_shot`/`rain`/`slow_zone`, không có con thú tự đi hay có máu; gấu, chim, hổ, cây của chiêu vẫn ở lại đủ số giây ở 0B.2, PD-746; cách làm kỹ thuật Ben chốt); pha 2 "**thú ở lại**" 5–8 s (thực thể thật, tối đa 1–2 con, host mô phỏng, đồng bộ qua snapshot). Đổi thú bằng cách chọn 3 chiêu trong 3 ô (PD-745: cây Trấn Phái là 16 nút của `TRAN-PHAI-ASCENDANCY.md` v1.07, không phải mỗi hướng một bạn thú).
 **Việc Ben ước lại:** (1) thực thể thú + `netSnapshot` + máy cũ (`cls2`); (2) hành vi tàng hình, bóng giả; (3) trạng thái độc và buff cho bạn (đồng bộ mạng, máy cũ); (4) công sức 3 nghề (Ben v1.00 ước 16–20 cho cặp cũ).
 Rủi ro cho bé: thú che tầm nhìn (giới hạn kích thước, mờ khi bé chạm), tàng hình làm bé "mất mình" (viền bóng mờ + icon 🌙), buff nhiều icon (tối đa 3 icon trên đầu).
 
@@ -370,7 +370,7 @@ Mỗi hệ mới có **1 bộ trang phục đủ món theo ô hiện có + vũ k
 | Bộ (tên tạm) | Hệ · nghề | Ý tưởng hình | Màu chủ đạo | Vũ khí riêng (loại sim) | Hiệu ứng khi đánh (chỉ hình) |
 |---|---|---|---|---|---|
 | **Bóng Đêm Sao** | Ám · Sát Thủ | mũ trùm viền neon tím nhạt có tai nhọn nhỏ, áo choàng khói chàm điểm sao, bao tay móng bạc | chàm đen + tím nhạt | Đoản Đao Bóng (1 tay, kiếm) lưỡi trăng lưỡi liềm · Song Đao Dài (2 tay, búa) | vệt trăng liềm chàm + sao tím |
-| **Bạn Thú Giáp** | Sinh Vật · Gọi Thú | mũ giáp tai thú, áo choàng có đuôi, bao tay vuốt, giày dấu chân | hổ phách + kem | Còi Thú (1 tay, gậy) · Trượng Thú đầu thú (2 tay, quyền trượng) | dấu chân sáng, lông bay |
+| **Bạn Thú Giáp** | Sinh Vật · Gọi Thú | mũ giáp tai thú, áo choàng có đuôi, bao tay vuốt, giày dấu chân | hổ phách + kem | Còi Thú (1 tay) · Trượng Bạn Thú đầu thú (2 tay) · Roi Dây Leo (1 tay) (3 loại theo 0B.1, PD-744) | dấu chân sáng, lông bay |
 | **Thầy Thuốc Đom Đóm** | Y dược · Dược Sĩ | mũ tròn có dấu trái tim nhỏ, áo giáp trắng kiểu áo choàng bác sĩ robot, đai gắn bình thuốc | hồng đào + trắng | Bình Hồi Sức (1 tay, gậy) · Hộp Thuốc Thần (2 tay, quyền trượng) | bình bay vòng cung hồng, hạt tim nhỏ |
 | **Pháp Chế Bong Bóng** | Độc dược · Dược Sĩ | kính bảo hộ neon lime, áo giáp xám than có ống dẫn, đai bình bong bóng | xanh lime + xám than | Bình Bong Bóng (1 tay, gậy) · Vạc Bong Bóng (2 tay, quyền trượng) | bong bóng lime bay, nổ "bụp", 💤 |
 - **Chỗ trong hệ thống bộ đồ theo màu (`SET-TIER-COLOR`):** màu của bộ = độ hiếm cố định (xanh / tím / cam). 4 bộ hệ mới đề xuất **màu TÍM (Hiếm)**, cùng nhóm 3 bộ nghề hiện có (Vệ Binh Bình Minh, Lữ Khách Gió, Tinh Tú); dùng **bảng mốc tím 2/4/6/8/10/12 × hệ số 1,2** có sẵn, **không thêm hiệu ứng số mới**. **Không lẫn "màu độ hiếm" với "màu hệ":** khung và viền món theo màu độ hiếm (tím), phần thân đồ + hiệu ứng theo màu hệ; thẻ món hiện thêm 1 chấm icon hệ (🌙 🐾 🧪❤ 🧪🫧).
@@ -502,6 +502,8 @@ Nối với Phản Ứng Hệ (F1): chiêu Lửa chạm hệ khác bật phản 
 | E Phân Thân Bóng | Ám · 40 · 5đ | **Phân Thân Bóng** (3): 2 bóng giả nhử quái 4 s rồi nổ choáng nhẹ · nhỏ: lâu hơn (1), nổ choáng 1,5 s (1) | 🌙👥 · hai bóng mờ giống bé · khói chàm, nổ sao tím | bóng nhử quái |
 Build mẫu 8 điểm: **"Bóng Thoắt Ẩn"** A (2) + B (3) + D1 + D2 + D3 (3) · **"Mở Đường Cho Đội"** C (4) + B (3) + A1 (1) · **"Hoàng Hôn"** E (5) + A (2) + B1 (1).
 
+> Bảng 5 hướng dưới đây **hết dùng** (PD-745): cây Người Gọi Thú là 16 nút theo `TRAN-PHAI-ASCENDANCY.md` v1.07. Giữ lại để tra lịch sử.
+
 **Cây NGHỀ Người Gọi Thú "Bầy Bạn Thú"** (mỗi hướng = một bạn thú; pha 1 thú chớp, pha 2 thú ở lại)
 | Hướng | Hệ · cấp · trọn | Nút lớn (giá) + nút nhỏ | Phong cách (icon · hình · hiệu ứng) | Bản một mình |
 |---|---|---|---|---|
@@ -547,9 +549,10 @@ Hiện tại **0.8.1** (28/12). **Theo thứ tự và agent-ngày của Ben** (4
 | Đợt | Nội dung | Cờ / giao thức | Agent-ngày (Ben) | Designer | QC |
 |---|---|---|---|---|---|
 | **0.9.0** | Map tuỳ chọn (Neon trước, rồi Nghĩa Địa Robot, Hang Pha Lê Sáng, Căn Cứ Cây) + chuỗi Lời Nhắn L1–L5 | `MAP_SKIN_LIVE` (app), không đổi giao thức | 6–8 (+1–2 vẽ/skin) | vẽ 4 bộ (Heather), màn chọn ở Căn cứ | TC skin không đổi luật; 667×375 ngày/đêm; chuỗi nối |
-| **0.9.1** | **Lối Chơi Bùng Nổ (Mục 0), phạm vi thu theo Ben (PD-497):** khung 4 tầng + Độ Thuần Thục + động cơ **LAN + TÍCH** + **1 Lối mỗi nghề cũ (3 Lối: Khiên Dày Lên, Sét Nhảy, Dấu Chồng; mỗi Lối = 6 điểm)**; Trấn Phái 3 nghề cũ + nhiệm vụ Thử Luyện chơi một người; tầng bị động, chiêu lớn chủ động; T4 sau cờ tắt chờ Giáp Cỗ Máy (PD-499, PD-500) | `TALENT_LIVE` (app) | **20–25 (Ben)** | icon chiêu lớn của 3 Lối, màn cây ngang | TC 14 US (US-091), mở theo cấp + nhiệm vụ, bản một mình, trần chỉ số |
-| **0.9.2** | **Dời từ 0.9.1 (PD-497, PD-502):** động cơ **CHUỖI** (US-091-5), **3 Lối thứ 2** (Giáo Xuyên Nảy, Phép Kích Phép, Hạ Một Nổ Nhiều), đổi Lối, màn Gợi Ý Lối (US-091-14, khi có ≥ 2 Lối mỗi nghề). Cùng đợt: nhiệm vụ đội Hội Đom Đóm (Rừng, Mỏ trước), Huy hiệu vai; **tổ 6 bé ở làng/sảnh + HUD 6 + mời + đổi đồ (Mục 2.4 pha 1)** | `TALENT_LIVE` (đã có) + `coopQuests`, `party6`, v7 + `coop` | 5–7 (co-op); phần dời CHUỖI + Lối 2: Ben ước khi viết US-092 (T.B.D) | huy hiệu, dấu vai, icon chiêu lớn 3 Lối thứ 2 | TC 1/2/3 bé, rớt mạng giữa bước, vòng lặp chéo CHUỖI |
-| **0.9.3** | Chọn nhân vật + đổi nghề tự do, Bệ Đổi Nghề, Tủ đồ nghề, **Phòng Thử Chiêu** | `HERO_PICK_LIVE` | 7–9 (+ ~2 Phòng Thử Chiêu) | đầu/bảng màu 3 bé, màn Bé/Nghề, Phòng Thử | TC save cũ → mới, đổi nghề qua lại, ván chung khoá nghề |
+| **0.9.1** | **Lối Chơi Bùng Nổ (Mục 0), phạm vi thu theo Ben (PD-497):** khung 4 tầng + Độ Thuần Thục + động cơ **LAN + TÍCH** + **1 Lối mỗi nghề cũ (3 Lối: Khiên Dày Lên, Sét Nhảy, Dấu Chồng; mỗi Lối = 6 điểm)**; Trấn Phái 3 nghề cũ + nhiệm vụ Thử Luyện chơi một người; tầng bị động, chiêu lớn chủ động; T4 khoá riêng (`talents.t4Live=false`) chờ Giáp Cỗ Máy (PD-499, PD-500 đã sửa bởi PD-516) | `TALENT_LIVE` (app, BẬT khi phát hành, PD-516) | **20–25 (Ben)** | icon chiêu lớn của 3 Lối, màn cây ngang | TC 14 US (US-091), mở theo cấp + nhiệm vụ, bản một mình, trần chỉ số |
+| **0.9.2a** | **Lối (PD-517, PD-518):** động cơ **CHUỖI** (US-091-5), **3 Lối thứ 2** (Giáo Xuyên Nảy, Phép Kích Phép, Hạ Một Nổ Nhiều), đổi Lối, màn Gợi Ý Lối (US-091-14). **Cùng đợt trả nợ 0.9.1 (PD-522..525):** khuôn Khiên cấp 10, `starAt` riêng từng Lối (⭐1 8–12 phút, ⭐4 32–48 phút), tầng to + sáng dần (BUG-J2), cỗ máy không đánh boss là chủ ý tới 0.9.7. **Ưu tiên: starAt → khuôn Khiên → CHUỖI + Lối 2 → đổi Lối → Gợi Ý → BUG-J2** | `TALENT_LIVE` (đã bật từ 0.9.1, PD-516; **Lối 2 lên cùng tag 0.9.2, không cờ tắt**, PD-537), **không đổi `PROTOCOL_VERSION`** (PD-540) | **9,25–13,5 (Ben, EST-092)** | icon chiêu lớn 3 Lối thứ 2, 5 mức tầng (scale/alpha) | TC vòng lặp chéo CHUỖI, bench 21+ ô, bảng phút ⭐ từng Lối |
+| **0.9.2b** | **Đội (PD-517, PD-521, PD-536, PD-538), làm sau 0.9.2a:** tổ 6 bé ở làng/sảnh + HUD 6 + mời + đổi đồ (Mục 2.4 pha 1). **Vào map theo đường A `lock.party`: ≤ 3 bé vào ván, bé còn lại chờ ⏳ ở làng (PD-538, thay "tự chia 2 nhóm").** Ván chiến đấu vẫn ≤ 3 bé. **Đã cắt sang 0.9.3 (luật cắt PD-517, PD-536): nhiệm vụ đội Hội Đom Đóm (Rừng + Mỏ) + Huy hiệu vai** | `party6`, v7 (`p6`) | **7–9,25 (Ben, EST-092)** | HUD 6, icon chờ ⏳ | TC 6 máy ở làng, đổi đồ song song, vào map chờ ⏳ |
+| **0.9.3** | Chọn nhân vật + đổi nghề tự do, Bệ Đổi Nghề, Tủ đồ nghề, **Phòng Thử Chiêu** **+ dời từ 0.9.2b (PD-536): nhiệm vụ đội Hội Đom Đóm (khung `together` / `role`, Rừng "Hai Đèn Một Cổng", Mỏ "Xe Mỏ Hộ Tống"), Huy hiệu vai, Thử Đội co-op (US-092-7, 8, 9, 10, 18; cờ `coopQuests`, `coop`)** | `HERO_PICK_LIVE` | 7–9 (+ ~2 Phòng Thử Chiêu) | đầu/bảng màu 3 bé, màn Bé/Nghề, Phòng Thử | TC save cũ → mới, đổi nghề qua lại, ván chung khoá nghề |
 | **0.9.4** | **Sát Thủ** (rẻ nhất) + hệ Ám + bộ Bóng Đêm Sao + cây Trấn Phái Sát Thủ + 2 vòng khắc chế (cờ `elements`) | `elements`, `cls2`, v7 | Ben ước (cặp cũ 16–20) | atlas Sát Thủ + bộ đồ Ám, VFX, icon | TC nghề × mọi map, cân bằng ±12%, ART-SYNC |
 | **0.9.5** | **Dược Sĩ** + hệ Y dược + Độc dược + 2 bộ đồ (Thầy Thuốc Đom Đóm, Pháp Chế Bong Bóng) + cây Trấn Phái Dược Sĩ; Phản Ứng Hệ (nếu duyệt) | cờ trạng thái độc + buff bạn, `cls2` | Ben ước (buff + độc là hành vi mới) | atlas Dược Sĩ + 2 bộ đồ, bong bóng/buff | TC độc/buff 1–3 bé, buff một mình, ART-SYNC |
 | **0.9.6** | **Người Gọi Thú** pha 1 (thú chớp) + hệ Sinh Vật + bộ Bạn Thú Giáp + cây Trấn Phái Gọi Thú | `cls2` | Ben ước lại (nặng nhất) | atlas Gọi Thú + bộ đồ, hình thú | TC thú chớp, 3 bé |
@@ -557,6 +560,20 @@ Hiện tại **0.8.1** (28/12). **Theo thứ tự và agent-ngày của Ben** (4
 | G1–G8 (Mục 6) | G1,G3,G4 theo 0.9.0–0.9.1; G6 skin 0.9.0 + thẻ 0.9.2; G7 0.9.2/0.9.4; G2 0.9.4; G5 0.9.5–1.0; G8 1.0 | cờ riêng, công sức Ben chưa ước | cần Ben ước ở v1.00 | thẻ map, đá, Đèn Trụ | TC từng ý |
 | Sau 1.0 | N3 Cơ Thủ + H2 Cơ Khí, Boss chia vai mọi vùng, Căn Nhà Đom Đóm, Chế độ Cùng Gia Đình, skin còn lại | — | — | — | — |
 Vì sao thứ tự này (PO đồng ý với Ben): 0.9.0 chỉ đụng lớp vẽ/domain, ra sản phẩm nhìn thấy ngay; Trấn Phái trước đổi nghề để điểm lưu theo nghề từ đầu; co-op đụng sim nhưng nhỏ và có cờ; 2 nghề + hệ nặng nhất, phụ thuộc vẽ nên để sau khi khung (cây, chọn nhân vật) ổn. Khác bản nháp trước của PO: "chọn tự do" lùi từ đầu xuống 0.9.3 vì cần cây lưu theo nghề trước.
+
+### 7.1 Lộ trình hiện hành từ 2026-12-31 (thay cột «Đợt» của bảng trên; PD-747..764, 788, 871, rà ở `PLAN-GAP-10.md`)
+| Bản | Gồm (số `[#n]` = mục của `PLAN-GAP-10.md`) |
+|---|---|
+| 0.9.8 | bản đồ to [#33] + cẩm nang [#32], màn chào [#34], T4 / Giáp [#35], bốn phần giao diện từ hai nhánh cũ [KT-2], danh sách cờ mạng thứ hai [KT-1], bảo vệ bản lưu [BL] |
+| 0.9.9 | Người Gọi Thú [#18] + 3 vũ khí [#38]; làm sớm phần lõi đổi nghề và Tủ đồ, khoá sau cờ (bé chưa thấy) |
+| 1.0.0 | Bé đổi nghề, ba nghề mới mở: [#11] [#12] [#13] [#14] [#16] [#22] [#24] + S98-16 và thẻ lỗi (PD-871) |
+| 1.0.1 | Chơi chung 4–6 bé: [#6] [#7] [#8] [#9] [#10] [#20] [#23] [#67], K-910, K-950 |
+| 1.0.2 | Đồ chơi mới để đánh: [#15] [#17] [#21] [#35b] [#37] [#55a] [#55b] |
+| 1.0.3 | Gọn mắt rồi deploy: [#30] [#66] [#55c] [#55d] [#57..#63], K-991 · sau bản này mới deploy |
+| 1.1 (sau 1.03) | thú pha 2 [#19], Môn Phái [#26], Thẻ Map [#29], Lối 3 nghề mới [#36], DR-14 [#64], 15 [#65], Bản Đồ Kho Báu, Đom Đóm Vàng |
+| 1.2 (sau 1.03) | Đá Ghép [#28], Cưỡi Thú, Lễ Hội đèn lồng, Chụp Ảnh Tổ |
+| 1.3 (sau 1.03) | Bé Hoá Boss, Thời Tiết Đổi Trận, Mê Cung Tự Xây |
+| 1.4 (sau 1.03) | hàng «Sau 1.0» [#31]: Cơ Thủ + Cơ Khí, Boss chia vai, Căn Nhà Đom Đóm, Cùng Gia Đình |
 
 ## 8. Kiểm tra luật an toàn trẻ em
 | Luật | Đạt? | Chỗ áp dụng |
@@ -583,7 +600,19 @@ Còn nhờ Ben soát ở v1.00:
 ## Giả định tạm của PO (ghi `Docs/product/PO-DECISIONS.md` PD-504..PD-515, TẠM)
 PD-504 Trấn Phái theo luật Harry: 8 điểm là tổng TIÊU, cây ≈ 16 nút / 4–5 hướng giá 2–5 điểm, phong cách riêng đồng bộ icon-hình-hiệu ứng-hệ, cây nghề trước · PD-505 chiêu lớn dùng chung 3 ô · PD-506 nghề mới Sát Thủ (Ám) + Người Gọi Thú (Sinh Vật) + Dược Sĩ (Y dược + Độc dược) theo Harry NEW-CLASS-01/02 (CHỐT, Harry), Gọi Thú làm 2 pha, thứ tự Sát Thủ → Dược Sĩ → Gọi Thú · PD-507 hệ = nguyên tố, hệ mới Ám + Sinh Vật + Y dược + Độc dược (bỏ Ánh Sáng), 2 vòng khắc chế (Y dược ngoài vòng), mỗi hệ 1 bộ đồ Tím + vũ khí riêng (ELEM-GEAR-01), tính năng Phản Ứng Hệ · PD-508 Bé tách nghề, đổi nghề miễn phí ở Làng, D1-a · PD-509 bộ map: 4 bộ đầu, mở bằng chơi, mỗi bé thấy bộ của mình, chọn theo vùng ở Căn cứ · PD-510 nhiệm vụ đội theo vai hành động, một mình tự đổi dạng một người · PD-514 Lối Chơi Bùng Nổ (BREAK-01): 30 Lối / 7 động cơ, tầng T0–T4 (T4 giá 3, mở sớm cấp 35 nếu ⭐4), trọn một Lối = 6/8 điểm, Độ Thuần Thục chỉ tăng không mất, Giáp Cỗ Máy cho boss, `engineLive` · PD-515 vũ khí riêng 9 loại + 38 chiêu mới (Mục 0B), tối đa 1 chiêu học chéo trong 3 ô · PD-513 tổ 6 bé (PARTY-6-01) 3 pha: tổ 6 ở làng/sảnh → ván đội 4–6 → 6 mọi map; `partyScale` 4–6 là khoá mới, không sửa 1–3 · PD-512 mượn cơ chế 3 dòng game (Mục 6), không dùng tên/hình của họ, luật ≤ 3 lựa chọn + nút Gợi ý · PD-511 thứ tự đợt theo Ben (0.9.0 map + chuỗi → 0.9.1 Trấn Phái → 0.9.2 co-op → 0.9.3 chọn tự do → 0.9.4–5 nghề + hệ → 1.0).
 
+**0.9.2 (B-K-251229-337, `Docs/product/PO-DECISIONS.md` PD-516..PD-525, TẠM):** PD-516 sửa PD-500 (`TALENT_LIVE` bật, chỉ T4 khoá) · PD-517 tách 0.9.2a (Lối) / 0.9.2b (Đội), thứ tự ưu tiên · PD-518 0.9.2a CHUỖI + 3 Lối + đổi Lối + Gợi Ý Lối · PD-519 Hội Đom Đóm Rừng + Mỏ (dời 0.9.3, PD-536) · PD-520 Huy hiệu vai (dời 0.9.3, PD-536) · PD-521 tổ 6 làng/sảnh + HUD 6 + mời + đổi đồ · PD-522 khuôn Khiên · PD-523 starAt từng Lối · PD-524 BUG-J2 · PD-525 cỗ máy không đánh boss.
+
+**0.9.2 áp EST-092 (B-K-251229-347, `Docs/product/PO-DECISIONS.md` PD-536..PD-540, TẠM):** PD-536 Hội Đom Đóm + Huy hiệu vai → 0.9.3 · PD-537 Lối 2 cùng tag 0.9.2, `TALENT_LIVE` không tắt · PD-538 tổ 6 vào map đường A `lock.party` (sửa PD-530) · PD-539 một Lối mỗi ghế · PD-540 0.9.2a không đổi `PROTOCOL_VERSION`.
+
 ## Lịch sử
+- v0.13 · 2027-01-01 · Mia (K-260101-23): §7.1 xếp lại 1.0.0..1.0.3 (PD-871, `PLAN-100-103.md`)
+- v0.12 · 2027-01-01 · Mia (K-251231-912): 1.0.1 nhận sửa K-910 mời thay chỗ bé đã rời (PD-821)
+- v0.11 · 2026-12-31 · Mia (K-251231-830): tổ 6 ở làng [#6] từ 1.0.0 sang 1.0.1 (PD-788)
+- v0.10 · 2026-12-31 · Mia (K-251231-803): §7.1 theo ước công của Ben (PD-755..764): ván 4–6 sang 1.0.1 / 1.0.2, Phòng Đố Vui trở lại 1.0.1, bảo vệ bản lưu 0.9.8
+- v0.09 · 2026-12-31 · Mia (K-251231-798): thêm §7.1 lộ trình hiện hành; học chéo 1.0.1 (PD-747..754)
+- v0.08 · 2026-12-31 · Mia (K-251231-795): Người Gọi Thú theo PD-739..746 (3 vũ khí ở 3.4; cây 16 nút thay 5 hướng; thú của chiêu ở lại đủ giây; không học chéo, không nội tại ở 0.9.9). Số bản 0.9.6 của Gọi Thú trong tệp này nay là 0.9.9 (PD-721), cờ `?cls4` (PD-729)
+- v0.07 · 2026-12-29 · Mia (B-K-251229-347): §7 hàng 0.9.2a (Lối 2 cùng tag, không đổi PROTOCOL_VERSION, ước 9,25–13,5 theo Ben), 0.9.2b (còn tổ 6 + HUD + mời + đổi đồ, vào map đường A, 7–9,25), 0.9.3 (+ Hội Đom Đóm, Huy hiệu vai, Thử Đội co-op dời từ 0.9.2b); ghi chú PD-536..540; Sét Nhảy "mạnh thêm" → "yếu dần" (khớp game, B-340).
+- v0.06 · 2026-12-29 · Mia (B-K-251229-337): §7 tách 0.9.2 thành 0.9.2a (Lối + nợ 0.9.1) và 0.9.2b (Đội), ghi thứ tự ưu tiên; 0.9.1 ghi `TALENT_LIVE` bật, T4 khoá riêng (PD-516 sửa PD-500); +ghi chú PD-516..525.
 - v0.05 · 2026-12-29 · Mia (B-K-251229-312): §7 hàng 0.9.1/0.9.2 khớp PD-497 (0.9.1 = LAN + TÍCH + 3 Lối, 20–25 agent-ngày theo Ben; CHUỖI, 3 Lối thứ 2, đổi Lối, Gợi ý Lối dời 0.9.2); đổi số ghi chú tạm PD-485..496 → PD-504..515 để không trùng PD-485..488 của US-090 và PD-497..503 của US-091 (bảng đổi ở Lịch sử PO-DECISIONS v1.38).
 - v0.04 · 2026-12-28 · Harry BREAK-01: thêm Mục 0 "Lối Chơi Bùng Nổ" (30 Lối, 7 động cơ cỗ máy, đường cong kiên định, Độ Thuần Thục, 15 combo, giới hạn kỹ thuật, Giáp Cỗ Máy) làm trọng tâm; thêm Mục 0B vũ khí mới (9 loại) + bộ chiêu mới (30 kho + 8 học chéo); Mục 5 đánh dấu cấu trúc hướng đổi; Q1 thêm giá chiêu cuối; lộ trình 0.9.1 chứa khung Mục 0; chưa commit · (PO) Mia · K-251228-273
 - v0.03 · 2026-12-28 · Harry thêm NEW-CLASS-02 (Dược Sĩ, hệ Y dược + Độc dược), ELEM-GEAR-01 và PARTY-6-01: Mục 3 thành 3 nghề + 11 hệ (Y dược ngoài vòng khắc chế, Độc dược trong vòng phụ), Mục 3.4 trang phục + vũ khí theo hệ (4 bộ Tím), bảng hướng Trấn Phái Dược Sĩ, Mục 2.4 tổ đội 6 bé (3 pha), lộ trình 0.9.4 Sát Thủ / 0.9.5 Dược Sĩ / 0.9.6 Gọi Thú / 1.0 ván đội 4–6; chờ Ben ước; chưa commit · (PO) Mia · K-251228-273

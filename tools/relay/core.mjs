@@ -182,9 +182,9 @@ export function createRelayCore(options = {}) {
   const broadcast = (room, msg, exceptSeat = -1) => {
     for (const m of room.members.values()) if (m.seat !== exceptSeat) send(m.ws, msg);
   };
-  /** `join` / `leave`: phòng `cap` báo thêm trần hiện tại cho máy v7 (máy cũ vào / rời làm đổi); còn lại đúng từng byte như cũ. */
-  const memberNews = (room, t, seat, exceptSeat = -1) => {
-    for (const m of room.members.values()) if (m.seat !== exceptSeat) send(m.ws, { t, seat, ...(room.byCap && m.v >= PROTOCOL_P6 ? { max: capOf(room) } : {}) });
+  /** `join` / `leave` / nối lại (`away`): phòng `cap` báo thêm trần hiện tại cho máy v7 (máy cũ vào / rời làm đổi); còn lại đúng từng byte như cũ. */
+  const memberNews = (room, t, seat, exceptSeat = -1, extra = {}) => {
+    for (const m of room.members.values()) if (m.seat !== exceptSeat) send(m.ws, { t, seat, ...extra, ...(room.byCap && m.v >= PROTOCOL_P6 ? { max: capOf(room) } : {}) });
   };
   const joinedMsg = (room, seat, token, ver) => ({
     t: 'joined',
@@ -273,8 +273,10 @@ export function createRelayCore(options = {}) {
     broadcast(room, { t: 'away', seat: m.seat, on: true });
     m.lostAt = now();
     if (room.idleSince === null && ![...room.members.values()].some((x) => x.ws)) room.idleSince = now();
+    // C9 (PD-927): ván một ghế mà phòng chỉ còn đúng bé đó: không có ai để chuyển quyền, giữ phòng đủ `graceMs` (150 s).
+    const alone = room.solo && room.members.size === 1;
     // Chủ phòng đang tạm nghỉ (ẩn trang, iOS đóng băng rồi cắt socket): KHÔNG chuyển quyền — cả đội đang chờ đúng máy này; hạn là `pauseTimer`.
-    if (room.locked && m.seat === room.hostSeat && o.hostGraceMs < o.graceMs && !m.paused) m.timer = setTimeout(() => migrateHost(room, m.seat), o.hostGraceMs);
+    if (room.locked && m.seat === room.hostSeat && o.hostGraceMs < o.graceMs && !m.paused && !alone) m.timer = setTimeout(() => migrateHost(room, m.seat), o.hostGraceMs);
     else m.timer = setTimeout(() => dropMember(room, m.seat), o.graceMs);
     m.timer.unref?.();
   }
@@ -299,6 +301,12 @@ export function createRelayCore(options = {}) {
   function migrateHost(room, oldSeat) {
     const old = room.members.get(oldSeat);
     if (!old || old.ws || room.closed || room.hostSeat !== oldSeat) return;
+    // R-3 (PD-927): ván một ghế mà lúc hết hạn chờ không còn bạn nào đang nối (bạn ghé rồi rời / rớt): không có ai để chuyển quyền, giữ đủ `graceMs`.
+    if (room.solo && ![...room.members.values()].some((x) => x.ws)) {
+      old.timer = setTimeout(() => dropMember(room, oldSeat), Math.max(0, o.graceMs - (now() - (old.lostAt ?? now()))));
+      old.timer.unref?.();
+      return;
+    }
     room.declined = new Set([oldSeat]);
     if (!pickHost(room)) return;
     // Chủ phòng cũ giờ là thành viên thường: vẫn giữ chỗ (token cũ) tới hết ân hạn tính từ lúc rớt.
@@ -379,6 +387,8 @@ export function createRelayCore(options = {}) {
         pinTries: new Map(),
         locked: false,
         party: null,
+        /** C9 (TECH-102, PD-927): ván được khoá với đúng MỘT ghế (một bé chơi một mình). */
+        solo: false,
         /** Hàng chờ xoay vòng chọn bé vào ván khi phòng > 3 bé (PD-541): chỗ bé thường, đầu hàng vào trước. Chỉ RAM, không gửi đi. */
         queue: [],
         region: null,
@@ -420,6 +430,8 @@ export function createRelayCore(options = {}) {
         return send(ws, { t: 'err', c: 'nocode' });
       }
       if (internet) guessOk(c.ip);
+      // T1b (soát A-1): chỗ đã giữ nhưng nối lại bằng bản < v7 khi phòng có ghế 4–6: máy đó không parse được ghế ≥ 3 và lần khoá sau sẽ cắt ảnh của các bé cuối. Không phải đoán mã sai.
+      if (c.v < PROTOCOL_P6 && [...room.members.keys()].some((s) => s >= MAX_MEMBERS)) return send(ws, { t: 'err', c: 'full' });
       const old = m.ws;
       if (old) {
         // Hai máy cùng một chỗ: máy mới thắng, máy cũ được báo "đã vào từ máy khác".
@@ -430,7 +442,8 @@ export function createRelayCore(options = {}) {
       m.v = c.v;
       attach(ws, room, seat);
       send(ws, joinedMsg(room, seat, m.token, c.v));
-      broadcast(room, { t: 'away', seat, on: false }, seat);
+      // T1b (soát A-2): bản khác nối lại làm trần đổi → báo như `join` / `leave`.
+      memberNews(room, 'away', seat, seat, { on: false });
       return;
     }
     // join
@@ -539,6 +552,8 @@ export function createRelayCore(options = {}) {
           const on = !!msg.on;
           const wasLocked = room.locked;
           room.locked = on;
+          // Theo nhóm máy gửi, không theo nhóm sau khi lọc / bạn rời: ván thường luôn khoá ≥ 2 ghế nên không đổi luật.
+          room.solo = on && Array.isArray(msg.party) && msg.party.length === 1;
           if (on) {
             // Nhóm chơi: `party` (chỗ hợp lệ, đang có trong phòng); không gửi thì mặc định = mọi người đang có mặt lúc khoá.
             const given = ws.ctx.v >= PROTOCOL_FEATURES && Array.isArray(msg.party) ? msg.party.filter((s) => isSeat(s) && room.members.has(s)) : [...room.members.keys()];

@@ -1,0 +1,19 @@
+start 23:01:55 load=9.40 15.46 17.26
+
+Running 12 tests using 1 worker
+
+  ✓   1 [chromium] › tests/e2e/talent_gauge.spec.ts:35:5 › Đồng hồ cỗ máy 667x375 › AC-091-1-1 · cờ tắt: không đồng hồ, không cỗ máy trong ván, không tab Lối (3.2s)
+  ✓   2 [chromium] › tests/e2e/talent_gauge.spec.ts:45:5 › Đồng hồ cỗ máy 667x375 › AC-091-1-5 · cờ bật, bé nghề cũ chưa tiêu điểm: ván chạy, có cỗ máy T0, không lỗi console (4.0s)
+  ✓   3 [chromium] › tests/e2e/talent_gauge.spec.ts:59:7 › Đồng hồ cỗ máy 667x375 › AC-091-13-5/13-7 · guardian: đồng hồ đúng loại + ⭐, không che nút / khung HUD, không cuộn (2.9s)
+  ✓   4 [chromium] › tests/e2e/talent_gauge.spec.ts:59:7 › Đồng hồ cỗ máy 667x375 › AC-091-13-5/13-7 · mage: đồng hồ đúng loại + ⭐, không che nút / khung HUD, không cuộn (3.2s)
+  ✓   5 [chromium] › tests/e2e/talent_gauge.spec.ts:59:7 › Đồng hồ cỗ máy 667x375 › AC-091-13-5/13-7 · ranger: đồng hồ đúng loại + ⭐, không che nút / khung HUD, không cuộn (3.1s)
+  ✓   6 [chromium] › tests/e2e/talent_gauge.spec.ts:79:5 › Đồng hồ cỗ máy 667x375 › AC-091-13-6 · giảm chuyển động: đồng hồ vẫn hiện, không lỗi (2.5s)
+  ✓   7 [chromium] › tests/e2e/talent_gauge.spec.ts:35:5 › Đồng hồ cỗ máy 932x430 › AC-091-1-1 · cờ tắt: không đồng hồ, không cỗ máy trong ván, không tab Lối (3.1s)
+  ✓   8 [chromium] › tests/e2e/talent_gauge.spec.ts:45:5 › Đồng hồ cỗ máy 932x430 › AC-091-1-5 · cờ bật, bé nghề cũ chưa tiêu điểm: ván chạy, có cỗ máy T0, không lỗi console (3.9s)
+  ✓   9 [chromium] › tests/e2e/talent_gauge.spec.ts:59:7 › Đồng hồ cỗ máy 932x430 › AC-091-13-5/13-7 · guardian: đồng hồ đúng loại + ⭐, không che nút / khung HUD, không cuộn (3.4s)
+  ✓  10 [chromium] › tests/e2e/talent_gauge.spec.ts:59:7 › Đồng hồ cỗ máy 932x430 › AC-091-13-5/13-7 · mage: đồng hồ đúng loại + ⭐, không che nút / khung HUD, không cuộn (3.7s)
+  ✓  11 [chromium] › tests/e2e/talent_gauge.spec.ts:59:7 › Đồng hồ cỗ máy 932x430 › AC-091-13-5/13-7 · ranger: đồng hồ đúng loại + ⭐, không che nút / khung HUD, không cuộn (3.5s)
+  ✓  12 [chromium] › tests/e2e/talent_gauge.spec.ts:79:5 › Đồng hồ cỗ máy 932x430 › AC-091-13-6 · giảm chuyển động: đồng hồ vẫn hiện, không lỗi (3.0s)
+
+  12 passed (40.9s)
+end 23:02:36 load=8.04 14.24 16.72

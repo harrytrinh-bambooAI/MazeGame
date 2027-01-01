@@ -354,6 +354,11 @@ export class DragonBoss extends PatternBoss {
     }
   }
 
+  override forgetSeat(seat: number) {
+    super.forgetSeat(seat);
+    if (seat < this.lastAttackSeen.length) this.lastAttackSeen[seat] = -1;
+  }
+
   override visionCap(w: World): number | null {
     return this.night(w) ? NIGHT_TILES : null;
   }

@@ -1,0 +1,179 @@
+{
+ "dist": {
+  "38": {
+   "p50": 38,
+   "p90": 38,
+   "max": 38,
+   "overCap": 115,
+   "changedVs45": 109
+  },
+  "40": {
+   "p50": 39,
+   "p90": 40,
+   "max": 40,
+   "overCap": 100,
+   "changedVs45": 92
+  },
+  "42": {
+   "p50": 39,
+   "p90": 42,
+   "max": 42,
+   "overCap": 83,
+   "changedVs45": 78
+  },
+  "45": {
+   "p50": 39,
+   "p90": 45,
+   "max": 45,
+   "overCap": 60,
+   "changedVs45": 0
+  },
+  "null": {
+   "p50": 39,
+   "p90": 52,
+   "max": 68,
+   "overCap": null,
+   "changedVs45": 53
+  }
+ },
+ "golden": {
+  "gen:mist_swamp:s1": {
+   "38": {
+    "n": 34,
+    "sameAs45": true
+   },
+   "40": {
+    "n": 34,
+    "sameAs45": true
+   },
+   "42": {
+    "n": 34,
+    "sameAs45": true
+   },
+   "45": {
+    "n": 34,
+    "sameAs45": true
+   },
+   "null": {
+    "n": 34,
+    "sameAs45": true
+   }
+  },
+  "gen:mist_swamp:s2": {
+   "38": {
+    "n": 17,
+    "sameAs45": true
+   },
+   "40": {
+    "n": 17,
+    "sameAs45": true
+   },
+   "42": {
+    "n": 17,
+    "sameAs45": true
+   },
+   "45": {
+    "n": 17,
+    "sameAs45": true
+   },
+   "null": {
+    "n": 17,
+    "sameAs45": true
+   }
+  },
+  "gen:mist_swamp:q4|s=MQ05-02": {
+   "38": {
+    "n": 38,
+    "sameAs45": false
+   },
+   "40": {
+    "n": 40,
+    "sameAs45": true
+   },
+   "42": {
+    "n": 40,
+    "sameAs45": true
+   },
+   "45": {
+    "n": 40,
+    "sameAs45": true
+   },
+   "null": {
+    "n": 40,
+    "sameAs45": true
+   }
+  },
+  "gen:mist_swamp:s3": {
+   "38": {
+    "n": 38,
+    "sameAs45": false
+   },
+   "40": {
+    "n": 40,
+    "sameAs45": false
+   },
+   "42": {
+    "n": 42,
+    "sameAs45": false
+   },
+   "45": {
+    "n": 45,
+    "sameAs45": true
+   },
+   "null": {
+    "n": 63,
+    "sameAs45": false
+   }
+  }
+ },
+ "s3": {
+  "40": {
+   "n": 40,
+   "kinds": {
+    "nam_lao": 13,
+    "nam_den": 4,
+    "nam_dam": 11,
+    "nam_bao_tu": 12
+   },
+   "sample": {
+    "id": "enemy1",
+    "kind": "enemy",
+    "tx": 38,
+    "ty": 3,
+    "enemyId": "nam_lao"
+   }
+  },
+  "42": {
+   "n": 42,
+   "kinds": {
+    "nam_lao": 13,
+    "nam_den": 4,
+    "nam_dam": 13,
+    "nam_bao_tu": 12
+   },
+   "sample": {
+    "id": "enemy1",
+    "kind": "enemy",
+    "tx": 38,
+    "ty": 3,
+    "enemyId": "nam_lao"
+   }
+  },
+  "45": {
+   "n": 45,
+   "kinds": {
+    "nam_bao_tu": 14,
+    "nam_lao": 13,
+    "nam_den": 4,
+    "nam_dam": 14
+   },
+   "sample": {
+    "id": "enemy1",
+    "kind": "enemy",
+    "tx": 2,
+    "ty": 3,
+    "enemyId": "nam_bao_tu"
+   }
+  }
+ }
+}

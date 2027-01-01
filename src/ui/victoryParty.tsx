@@ -10,6 +10,8 @@ import { ELIG_WAIT_MS, buildNextStart, canShareVillage, eligibleFor, nextState, 
 import { useStore } from './hooks';
 import { ConfirmBtn, kickMember } from './partyControls';
 import { Icon } from './icons';
+import { SeatNo, seatStyle } from './seatNo';
+import { seatOf } from '@/domain/seatColors';
 
 const hexSeed = () => Array.from({ length: 12 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('');
 
@@ -128,18 +130,35 @@ export function useVictoryParty(app: App, regionFallback: string, levelId: strin
   };
 }
 
-/** Hàng ảnh cả đội trên màn thắng: 👑 đội trưởng, 🔒 trên bé chưa đủ điều kiện vào màn kế. */
-export function MateStrip({ mates, onKick }: { mates: VictoryParty['mates']; onKick?: (seat: number) => void }) {
+/** Hàng ảnh cả đội trên màn thắng: 👑 đội trưởng, 🔒 trên bé chưa đủ điều kiện vào màn kế. Từ 4 bé: ô viền màu ghế + số, xếp theo ghế. */
+export function MateStrip({ mates, onKick, order }: { mates: VictoryParty['mates']; onKick?: (seat: number) => void; order?: readonly number[] | undefined }) {
+  const big = mates.length > 3;
+  const lans = mates.map((m) => m.seat);
+  const list = big ? mates.map((m) => ({ ...m, no: seatOf(order, lans, m.seat) })).sort((a, b) => (a.no ?? 9) - (b.no ?? 9)) : mates.map((m) => ({ ...m, no: null }));
   return (
-    <div class={`vic-mates${onKick ? ' can-kick' : ''}`} data-testid="vic-mates" role="list">
-      {mates.map((m) => (
-        <span key={m.seat} class={`vic-mate${m.blocked ? ' blocked' : ''}`} data-testid={`vic-mate-${m.seat}`} data-blocked={m.blocked ? '1' : '0'} data-host={m.host ? '1' : '0'} role="listitem" aria-label={`${m.name || 'Bạn'}${m.blocked ? ', chưa vào được màn kế' : ''}`}>
-          <Icon atlas="icons_portraits" frame={portraitFrame(m.cls, m.g, m.lk)} size={36} />
-          {m.host && <i class="vic-crown">👑</i>}
-          {m.blocked && <i class="vic-lock" data-testid={`vic-lock-${m.seat}`}>🔒</i>}
-          {onKick && !m.me && <ConfirmBtn icon="👢" label="Mời bạn ra khỏi đội" testid={`vic-kick-${m.seat}`} cls="kick" onYes={() => onKick(m.seat)} />}
-        </span>
-      ))}
+    <div class={`vic-mates${onKick ? ' can-kick' : ''}`} data-testid="vic-mates" role="list" style={big ? { '--n': mates.length } : undefined}>
+      {list.map((m) => {
+        const face = <Icon atlas="icons_portraits" frame={portraitFrame(m.cls, m.g, m.lk)} size={big ? 40 : 36} />;
+        const lock = m.blocked && <i class="vic-lock" data-testid={`vic-lock-${m.seat}`}>🔒</i>;
+        const who = `${m.name || 'Bạn'}${m.blocked ? ', chưa vào được màn kế' : ''}`;
+        return (
+          <span key={m.seat} class={`vic-mate${m.blocked ? ' blocked' : ''}${big && m.me ? ' me' : ''}`} style={big ? seatStyle(m.no) : undefined} data-testid={`vic-mate-${m.seat}`} data-blocked={m.blocked ? '1' : '0'} data-host={m.host ? '1' : '0'} role="listitem" aria-label={big && m.no !== null ? `Bạn số ${m.no + 1}, ${who}` : who}>
+            {big ? (
+              <span class="vic-face">
+                {face}
+                <SeatNo seat={m.no} />
+                {lock}
+              </span>
+            ) : (
+              face
+            )}
+            {big && <b class="vic-name">{m.name}</b>}
+            {m.host && <i class="vic-crown">👑</i>}
+            {!big && lock}
+            {onKick && !m.me && <ConfirmBtn icon="👢" label="Mời bạn ra khỏi đội" testid={`vic-kick-${m.seat}`} cls="kick" onYes={() => onKick(m.seat)} />}
+          </span>
+        );
+      })}
     </div>
   );
 }

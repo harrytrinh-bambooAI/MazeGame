@@ -1,0 +1,77 @@
+running '/Users/harry/.claude/jobs/51cfd598/tmp/h399-ur01.sh'
+    Error: khung chi tiết không cuộn: thấy đủ chỉ số
+  1 failed
+Bisecting: 102 revisions left to test after this (roughly 7 steps)
+[b73e8df2a8e143662ad958a050f905b12389cc80] Phát hành 0.7.14: iPad/web giao diện như điện thoại, Bán nhanh chọn theo loại, sửa lỗi đồng bộ làm tụt cấp
+running '/Users/harry/.claude/jobs/51cfd598/tmp/h399-ur01.sh'
+  1 passed (9.4s)
+Bisecting: 50 revisions left to test after this (roughly 6 steps)
+[c372aac918ffd9bba12ac7ca95cc5ab54b463504] Merge remote-tracking branch 'origin/feat/soc6-trade-window-ui' into feat/lan-081
+running '/Users/harry/.claude/jobs/51cfd598/tmp/h399-ur01.sh'
+  1 passed (13.9s)
+Bisecting: 26 revisions left to test after this (roughly 5 steps)
+[afea071d773c5ea0c992125cd785ecfc60ab00b3] Gộp feat/k246-equip-compare (so sánh đồ) vào 0.8
+running '/Users/harry/.claude/jobs/51cfd598/tmp/h399-ur01.sh'
+    Error: khung chi tiết không cuộn: thấy đủ chỉ số
+  1 failed
+Bisecting: 11 revisions left to test after this (roughly 4 steps)
+[7bbde2c6376ca19a0dd9abd21e3ec15e1ea43c9c] Gộp feat/dom211-set-weapons (bộ vũ khí) vào 0.8; dựng lại atlas icons_items gồm áo choàng + vũ khí bộ
+running '/Users/harry/.claude/jobs/51cfd598/tmp/h399-ur01.sh'
+  1 passed (22.4s)
+Bisecting: 5 revisions left to test after this (roughly 3 steps)
+[6a45753f4dcddcce299b084459059c337329765a] Bài kiểm tra hiệu ứng riêng chiêu Búa K, Súng L, Nỏ Space (B-K-251227-200-1)
+running '/Users/harry/.claude/jobs/51cfd598/tmp/h399-ur01.sh'
+  1 passed (21.2s)
+Bisecting: 3 revisions left to test after this (roughly 2 steps)
+[52cae08584344c812b07588c4f512fd0d78f576a] Gộp nhánh vào 0.8
+running '/Users/harry/.claude/jobs/51cfd598/tmp/h399-ur01.sh'
+  1 passed (23.1s)
+Bisecting: 1 revision left to test after this (roughly 1 step)
+[8c41eb00f2e32bb70e27519efab574c428b1ce76] Gộp fix/b2001-cast-refund (hoàn mana khi chiêu bị ngắt) vào 0.8
+running '/Users/harry/.claude/jobs/51cfd598/tmp/h399-ur01.sh'
+    Error: khung chi tiết không cuộn: thấy đủ chỉ số
+  1 failed
+Bisecting: 0 revisions left to test after this (roughly 0 steps)
+[130de8e85d33b35c581f04763062d507cd0c6d8f] Chiêu bị đòn ngắt trước khi thả thì hoàn mana và hồi chiêu (cờ castRefund, golden không đổi) (B-K-251227-200-1)
+running '/Users/harry/.claude/jobs/51cfd598/tmp/h399-ur01.sh'
+  1 passed (27.4s)
+8c41eb00f2e32bb70e27519efab574c428b1ce76 is the first bad commit
+commit 8c41eb00f2e32bb70e27519efab574c428b1ce76
+Merge: 52cae085 130de8e8
+Author: Harry Trinh <harry.trinh@bamboox.ai>
+Date:   Mon Dec 28 04:43:20 2026 +0700
+
+    Gộp fix/b2001-cast-refund (hoàn mana khi chiêu bị ngắt) vào 0.8
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01XAnTjYGTkxj7PSfynHRY9y
+
+ CHANGELOG.md                                    |   8 ++
+ Docs/design/CLASS-KIT-ICONS.md                  |  14 +--
+ Docs/design/SKILL-VFX-AUDIT.md                  |   4 +-
+ Docs/design/SKILL-VFX.md                        |  12 +--
+ Docs/product/WEAPON-SKILL-AUDIT.md              |  31 ++++++
+ Docs/qa/CLASS-KIT-TC.md                         |   4 +-
+ Docs/qa/heather-skill-icons-audit.md            |  14 +--
+ src/content/data/classKit.json                  |  18 ++--
+ src/domain/character/classKitWeaponLock.test.ts |  44 ++++++++
+ src/game/scenes/MazeScene.ts                    |   3 +-
+ src/render3d/run.ts                             |   1 +
+ src/sim/castRefund.test.ts                      |  54 ++++++++++
+ src/sim/classKit.test.ts                        |   1 +
+ src/sim/classKitFix.test.ts                     |   2 +
+ src/sim/classKitRun.test.ts                     |   2 +
+ src/sim/hero.ts                                 |   2 +
+ src/sim/weaponSkillLock.test.ts                 |  36 +++++++
+ src/sim/world.ts                                |  16 +++
+ src/ui/kitVault.tsx                             |   9 +-
+ tests/e2e/skill_fx_always.spec.ts               | 126 ++++++++++++++++++++++
+ tests/e2e/weapon_skill_lock.spec.ts             | 138 ++++++++++++++++++++++++
+ 21 files changed, 501 insertions(+), 38 deletions(-)
+ create mode 100644 Docs/product/WEAPON-SKILL-AUDIT.md
+ create mode 100644 src/domain/character/classKitWeaponLock.test.ts
+ create mode 100644 src/sim/castRefund.test.ts
+ create mode 100644 src/sim/weaponSkillLock.test.ts
+ create mode 100644 tests/e2e/skill_fx_always.spec.ts
+ create mode 100644 tests/e2e/weapon_skill_lock.spec.ts
+bisect found first bad commit

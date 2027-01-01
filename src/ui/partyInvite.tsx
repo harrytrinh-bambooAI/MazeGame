@@ -5,9 +5,9 @@ import { useEffect, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import type { LanSession } from '@/net/session';
 import { CLS2_FLAG, CLS3_FLAG, CLS4_FLAG, SOC_FLAG } from '@/net/protocol';
-import type { Member } from '@/net/room';
+import { seatSlot, type Member } from '@/net/room';
 import { classesForParty } from '@/party/summary';
-import { INVITE_MS, Inviter, InviteInbox, MAX_TEAM, type InviteEnd } from '@/party/invite';
+import { INVITE_MS, Inviter, InviteInbox, type InviteEnd } from '@/party/invite';
 import type { PartyContext } from '@/party/context';
 import { infoCard, infoCardActions } from '@/app/infoCardApi';
 import { useStore } from './hooks';
@@ -17,20 +17,40 @@ import './partyInvite.css';
 const inviters = new WeakMap<PartyContext, Inviter>();
 const END_ICON: Record<InviteEnd, string> = { declined: '✖', expired: '⌛', lost: '📡' };
 
+/** Đưa bạn `seat` vào ván đang chạy (bấm ✔ lời mời, hoặc «↩ Về đội»). false = không còn đưa vào được. */
+function addMate(app: App, party: PartyContext, seat: number): boolean {
+  const m = party.session.room.members.find((x) => x.seat === seat);
+  if (!m?.sum || !party.host || classBlocked(party, m)) return false; // hỏi lại lúc ✔: tổ có thể đã đổi sau lời mời
+  void (async () => {
+    const mod = await import('@/party/summary');
+    if (!party.host?.addMember(seat, mod.seatFromSummary(m.sum!), mod.baseOf(m.sum!), m.sum)) app.toast('😕', 'warn');
+  })();
+  return true;
+}
+
+const returned = new WeakMap<PartyContext, Set<number>>();
+
+/** V1c (AC-101-6-10): chủ phòng nhận `ready` của bé ⏳ đã ở trong nhóm ván liền trước thì đưa vào; mỗi lần xin xử lý một lần. */
+export function returnMates(app: App, party: PartyContext): void {
+  const { room, lastParty } = party.session;
+  if (!party.host || room.phase !== 'started') return;
+  const done = returned.get(party) ?? new Set<number>();
+  returned.set(party, done);
+  for (const m of room.members) {
+    if (!m.ready) done.delete(m.seat);
+    else if (!done.has(m.seat) && !m.away && m.sum && lastParty.has(m.seat) && !party.info.party.includes(m.seat) && [null, '⏳'].includes(inviteBlock(app, m.seat))) {
+      done.add(m.seat);
+      addMate(app, party, m.seat);
+    }
+  }
+}
+
 function inviterOf(app: App, party: PartyContext): Inviter {
   let v = inviters.get(party);
   if (!v) {
     v = new Inviter(
       party.session,
-      (seat) => {
-        const m = party.session.room.members.find((x) => x.seat === seat);
-        if (!m?.sum || !party.host || classBlocked(party, m)) return false; // hỏi lại lúc ✔: tổ có thể đã đổi sau lời mời
-        void (async () => {
-          const mod = await import('@/party/summary');
-          if (!party.host?.addMember(seat, mod.seatFromSummary(m.sum!), mod.baseOf(m.sum!), m.sum)) app.toast('😕', 'warn');
-        })();
-        return true;
-      },
+      (seat) => addMate(app, party, seat),
       (_seat, why) => app.toast(END_ICON[why], 'warn'),
     );
     inviters.set(party, v);
@@ -55,7 +75,7 @@ export function inviteBlock(app: App, seat: number): '👑' | '🚫' | '🔄' | 
   if (!party?.host) return '👑';
   // K-909: số ghế còn trong `room.party` nhưng bé đó đã rời (`leftSeats`) → ghế đã cấp lại cho bé mới, vẫn mời được (`addToParty` đổi số cũ thành số trống).
   const { room, leftSeats } = party.session;
-  if (party.info.party.length >= MAX_TEAM || (room.party.includes(seat) && !leftSeats.has(seat))) return '🚫';
+  if (seatSlot(room, leftSeats) === null || (room.party.includes(seat) && !leftSeats.has(seat))) return '🚫';
   const m = party.session.room.members.find((x) => x.seat === seat);
   if (!m?.f?.includes('mid') || !m.f.includes(SOC_FLAG) || classBlocked(party, m)) return '🔄';
   return inviterOf(app, party).waiting(seat) ? '⏳' : null;
@@ -79,6 +99,7 @@ export function PartyInvite({ app }: { app: App }) {
       const r = party.session.room;
       if (r.phase === 'closed') inv.dispose();
       else for (const seat of inv.pending()) if (r.members.find((m) => m.seat === seat)?.away !== false) inv.drop(seat); // rớt mạng / rời phòng → đóng (AC-SOC-3-7)
+      returnMates(app, party);
       force((n) => n + 1);
     });
     return () => (off(), offInv());
@@ -98,7 +119,7 @@ export function PartyInvite({ app }: { app: App }) {
   if (r.phase !== 'started') return null;
   const inv = inviterOf(app, party);
   const waiting = r.members.filter((m) => !m.away && m.hero && m.sum && !party.info.party.includes(m.seat) && ['⏳', '🔄', null].includes(inviteBlock(app, m.seat)));
-  if (!waiting.length || party.info.party.length >= MAX_TEAM) return null;
+  if (!waiting.length) return null; // tổ đủ thì `inviteBlock` trả 🚫 nên danh sách rỗng
   return (
     <div class={`party-invite${waiting.length > 3 ? ' many' : ''}`} data-testid="party-invite" role="group" aria-label="Bạn đang chờ vào đội">
       {waiting.map((m) => {
@@ -117,15 +138,37 @@ export function PartyInvite({ app }: { app: App }) {
   );
 }
 
-/** Tổ 6 (AC-092-11-6): bé chờ ⏳ đang ở làng riêng trên máy mình — chỉ icon ⏳ (không số, không chữ) + nhận lời mời ✔ / ✖ như ở sảnh. */
+/** «↩ Về đội» (AC-101-6-10) ở đúng chỗ ⏳; chạm rồi thì về lại ⏳ tới khi chủ phòng đưa vào. */
+export function ReturnButton({ s, cls }: { s: LanSession; cls: string }) {
+  const sent = !!s.room.members.find((m) => m.seat === s.room.me)?.ready;
+  if (!s.canReturn || sent) return null;
+  return (
+    <button type="button" class={cls} data-nav data-testid="return-team" aria-label="Về đội" onClick={() => s.returnToTeam()}>
+      ↩
+    </button>
+  );
+}
+
+/**
+ * Bé chờ ⏳ đang ở làng riêng trên máy mình (tổ 6 AC-092-11-6; hoặc còn giữ phòng sau ván mà lỡ ván kế, AC-101-6-10):
+ * icon ⏳ (không số, không chữ) hoặc ↩, kèm nhận lời mời ✔ / ✖ như ở sảnh.
+ */
 export function WaitVillage({ app }: { app: App }) {
   const wait = useStore(app.store, (s) => s.partyWait);
   const screen = useStore(app.store, (s) => s.screen);
-  const s = app.waitSession;
-  if (!wait || !s || screen !== 'playing') return null;
+  const levelId = useStore(app.store, (s) => s.levelId);
+  useStore(app.store, (s) => s.partyAutoOpen); // phiên giữ lại được gắn cùng lúc với cờ này
+  const s = wait ? app.waitSession : levelId === 'village' ? app.keptLobby : null;
+  const [, force] = useState(0);
+  useEffect(() => s?.subscribe(() => force((n) => n + 1)), [s]);
+  if (!s || screen !== 'playing' || (!wait && !s.room.waiting)) return null;
   return (
     <>
-      <span class="wait-chip" data-testid="wait-village" role="img" aria-label="Chờ tới lượt">⏳</span>
+      {s.canReturn && !s.room.members.find((m) => m.seat === s.room.me)?.ready ? (
+        <ReturnButton s={s} cls="wait-chip back" />
+      ) : (
+        <span class="wait-chip" data-testid="wait-village" role="img" aria-label="Chờ tới lượt">⏳</span>
+      )}
       <InviteCard s={s} />
     </>
   );

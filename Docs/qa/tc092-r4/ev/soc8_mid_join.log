@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/zz_r4_soc8.spec.ts:147:5 › 932x430 › AC-1-5 timing: C ✔ → mọi máy thấy 3 hình (3 lần đo, ghi mốc từng bước) (3.0m)
+
+  1 passed (3.0m)

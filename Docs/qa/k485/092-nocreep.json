@@ -1,0 +1,362 @@
+[
+ {
+  "cls": "guardian",
+  "seed": "s1",
+  "mode": "nocreep",
+  "kit": true,
+  "hp": 150,
+  "atk": 12,
+  "skills": "",
+  "downs": 0,
+  "t": 180,
+  "kills": 6,
+  "reached": true,
+  "levelLv": 2,
+  "foes": [
+   {
+    "k": "moss_wolf",
+    "hp": 37,
+    "lv": 2,
+    "atk": 22
+   },
+   {
+    "k": "leaf_pangolin",
+    "hp": 47,
+    "lv": 2,
+    "atk": 25
+   },
+   {
+    "k": "leaf_beetle",
+    "hp": 27,
+    "lv": 2,
+    "atk": 20
+   },
+   {
+    "k": "moss_wolf",
+    "hp": 37,
+    "lv": 2,
+    "atk": 22
+   }
+  ]
+ },
+ {
+  "cls": "guardian",
+  "seed": "s2",
+  "mode": "nocreep",
+  "kit": true,
+  "hp": 150,
+  "atk": 12,
+  "skills": "",
+  "downs": 0,
+  "t": 180,
+  "kills": 6,
+  "reached": true,
+  "levelLv": 2,
+  "foes": [
+   {
+    "k": "moss_wolf",
+    "hp": 37,
+    "lv": 2,
+    "atk": 22
+   },
+   {
+    "k": "leaf_pangolin",
+    "hp": 47,
+    "lv": 2,
+    "atk": 25
+   },
+   {
+    "k": "leaf_beetle",
+    "hp": 27,
+    "lv": 2,
+    "atk": 20
+   },
+   {
+    "k": "moss_wolf",
+    "hp": 37,
+    "lv": 2,
+    "atk": 22
+   }
+  ]
+ },
+ {
+  "cls": "guardian",
+  "seed": "r7",
+  "mode": "nocreep",
+  "kit": true,
+  "hp": 150,
+  "atk": 12,
+  "skills": "",
+  "downs": 0,
+  "t": 180,
+  "kills": 5,
+  "reached": true,
+  "levelLv": 2,
+  "foes": [
+   {
+    "k": "moss_wolf",
+    "hp": 37,
+    "lv": 2,
+    "atk": 22
+   },
+   {
+    "k": "leaf_pangolin",
+    "hp": 47,
+    "lv": 2,
+    "atk": 25
+   },
+   {
+    "k": "leaf_beetle",
+    "hp": 27,
+    "lv": 2,
+    "atk": 20
+   },
+   {
+    "k": "moss_wolf",
+    "hp": 37,
+    "lv": 2,
+    "atk": 22
+   }
+  ]
+ },
+ {
+  "cls": "ranger",
+  "seed": "s1",
+  "mode": "nocreep",
+  "kit": true,
+  "hp": 100,
+  "atk": 12,
+  "skills": "",
+  "downs": 0,
+  "t": 180,
+  "kills": 6,
+  "reached": true,
+  "levelLv": 2,
+  "foes": [
+   {
+    "k": "moss_wolf",
+    "hp": 37,
+    "lv": 2,
+    "atk": 22
+   },
+   {
+    "k": "leaf_pangolin",
+    "hp": 47,
+    "lv": 2,
+    "atk": 25
+   },
+   {
+    "k": "leaf_beetle",
+    "hp": 27,
+    "lv": 2,
+    "atk": 20
+   },
+   {
+    "k": "moss_wolf",
+    "hp": 37,
+    "lv": 2,
+    "atk": 22
+   }
+  ]
+ },
+ {
+  "cls": "ranger",
+  "seed": "s2",
+  "mode": "nocreep",
+  "kit": true,
+  "hp": 100,
+  "atk": 12,
+  "skills": "",
+  "downs": 0,
+  "t": 180,
+  "kills": 6,
+  "reached": true,
+  "levelLv": 2,
+  "foes": [
+   {
+    "k": "moss_wolf",
+    "hp": 37,
+    "lv": 2,
+    "atk": 22
+   },
+   {
+    "k": "leaf_pangolin",
+    "hp": 47,
+    "lv": 2,
+    "atk": 25
+   },
+   {
+    "k": "leaf_beetle",
+    "hp": 27,
+    "lv": 2,
+    "atk": 20
+   },
+   {
+    "k": "moss_wolf",
+    "hp": 37,
+    "lv": 2,
+    "atk": 22
+   }
+  ]
+ },
+ {
+  "cls": "ranger",
+  "seed": "r7",
+  "mode": "nocreep",
+  "kit": true,
+  "hp": 100,
+  "atk": 12,
+  "skills": "",
+  "downs": 0,
+  "t": 180,
+  "kills": 5,
+  "reached": true,
+  "levelLv": 2,
+  "foes": [
+   {
+    "k": "moss_wolf",
+    "hp": 37,
+    "lv": 2,
+    "atk": 22
+   },
+   {
+    "k": "leaf_pangolin",
+    "hp": 47,
+    "lv": 2,
+    "atk": 25
+   },
+   {
+    "k": "leaf_beetle",
+    "hp": 27,
+    "lv": 2,
+    "atk": 20
+   },
+   {
+    "k": "moss_wolf",
+    "hp": 37,
+    "lv": 2,
+    "atk": 22
+   }
+  ]
+ },
+ {
+  "cls": "mage",
+  "seed": "s1",
+  "mode": "nocreep",
+  "kit": true,
+  "hp": 95,
+  "atk": 13,
+  "skills": "",
+  "downs": 0,
+  "t": 180,
+  "kills": 6,
+  "reached": true,
+  "levelLv": 2,
+  "foes": [
+   {
+    "k": "moss_wolf",
+    "hp": 37,
+    "lv": 2,
+    "atk": 22
+   },
+   {
+    "k": "leaf_pangolin",
+    "hp": 47,
+    "lv": 2,
+    "atk": 25
+   },
+   {
+    "k": "leaf_beetle",
+    "hp": 27,
+    "lv": 2,
+    "atk": 20
+   },
+   {
+    "k": "moss_wolf",
+    "hp": 37,
+    "lv": 2,
+    "atk": 22
+   }
+  ]
+ },
+ {
+  "cls": "mage",
+  "seed": "s2",
+  "mode": "nocreep",
+  "kit": true,
+  "hp": 95,
+  "atk": 13,
+  "skills": "",
+  "downs": 0,
+  "t": 180,
+  "kills": 6,
+  "reached": true,
+  "levelLv": 2,
+  "foes": [
+   {
+    "k": "moss_wolf",
+    "hp": 37,
+    "lv": 2,
+    "atk": 22
+   },
+   {
+    "k": "leaf_pangolin",
+    "hp": 47,
+    "lv": 2,
+    "atk": 25
+   },
+   {
+    "k": "leaf_beetle",
+    "hp": 27,
+    "lv": 2,
+    "atk": 20
+   },
+   {
+    "k": "moss_wolf",
+    "hp": 37,
+    "lv": 2,
+    "atk": 22
+   }
+  ]
+ },
+ {
+  "cls": "mage",
+  "seed": "r7",
+  "mode": "nocreep",
+  "kit": true,
+  "hp": 95,
+  "atk": 13,
+  "skills": "",
+  "downs": 0,
+  "t": 180,
+  "kills": 6,
+  "reached": true,
+  "levelLv": 2,
+  "foes": [
+   {
+    "k": "moss_wolf",
+    "hp": 37,
+    "lv": 2,
+    "atk": 22
+   },
+   {
+    "k": "leaf_pangolin",
+    "hp": 47,
+    "lv": 2,
+    "atk": 25
+   },
+   {
+    "k": "leaf_beetle",
+    "hp": 27,
+    "lv": 2,
+    "atk": 20
+   },
+   {
+    "k": "moss_wolf",
+    "hp": 37,
+    "lv": 2,
+    "atk": 22
+   }
+  ]
+ }
+]

@@ -57,7 +57,7 @@ describe('hello.x', () => {
     const { msg } = await join({ ...all, cls4: true });
     expect(msg.f).toHaveLength(8);
     expect(msg.f).not.toContain(CLS4_FLAG);
-    expect(msg.x).toEqual([CLS4_FLAG]);
+    expect(msg.x).toEqual([CLS4_FLAG, 'rseat']);
     const old = OldHello.safeParse(msg);
     expect(old.success).toBe(true);
     expect(old.data).not.toHaveProperty('x');
@@ -68,10 +68,10 @@ describe('hello.x', () => {
     expect(member.f).toEqual(expect.arrayContaining(['mid', 'vlg', 'soc', 'cls3', CLS4_FLAG]));
   });
 
-  it('không bật cls4: tin hello y như trước (không có khoá x); PROTOCOL_VERSION giữ 6', async () => {
+  it('không bật cls4: `x` chỉ có `rseat` (G2, mọi trần); PROTOCOL_VERSION giữ 6', async () => {
     const { msg, member } = await join({ cls3: true });
-    expect(msg).not.toHaveProperty('x');
-    expect(member.f).toEqual(['mid', 'vlg', 'soc', 'cls3']);
+    expect(msg.x).toEqual(['rseat']);
+    expect(member.f).toEqual(['mid', 'vlg', 'soc', 'cls3', 'rseat']);
     expect(PROTOCOL_VERSION).toBe(6);
   });
 });

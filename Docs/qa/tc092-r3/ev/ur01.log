@@ -1,0 +1,52 @@
+start 23:02:36 load=8.04 14.24 16.72
+
+Running 2 tests using 1 worker
+
+  ✘  1 [chromium] › tests/e2e/ui_high_hotfix.spec.ts:38:5 › 932 › UR-01/02/03 khung chi tiết đồ: đủ chỉ số, chữ đều, 4 nút cùng cỡ · 932 (7.5s)
+  ✘  2 [chromium] › tests/e2e/ui_high_hotfix.spec.ts:38:5 › 667 › UR-01/02/03 khung chi tiết đồ: đủ chỉ số, chữ đều, 4 nút cùng cỡ · 667 (7.5s)
+
+
+  1) [chromium] › tests/e2e/ui_high_hotfix.spec.ts:38:5 › 932 › UR-01/02/03 khung chi tiết đồ: đủ chỉ số, chữ đều, 4 nút cùng cỡ · 932 
+
+    Error: khung chi tiết không cuộn: thấy đủ chỉ số
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 1
+    Received:    185
+
+      67 |         return { scroll: d.scrollHeight - d.clientHeight, head: d.querySelector('.detail-head')!.getBoundingClientRect().height, h3: fs('h3'), rarity: fs('.rarity'), btns };
+      68 |       });
+    > 69 |       expect(m.scroll, 'khung chi tiết không cuộn: thấy đủ chỉ số').toBeLessThanOrEqual(1);
+         |                                                                     ^
+      70 |       expect(m.head).toBeLessThanOrEqual(96);
+      71 |       expect(m.h3).toBeLessThanOrEqual(16.5);
+      72 |       expect(m.rarity).toBeLessThanOrEqual(12.5);
+        at /Users/harry/.claude/jobs/51cfd598/tmp/h399/tests/e2e/ui_high_hotfix.spec.ts:69:69
+
+    Error Context: ../h399pw-ur01/e2e-ui_high_hotfix-932-UR--2ac5b-chữ-đều-4-nút-cùng-cỡ-·-932-chromium/error-context.md
+
+  2) [chromium] › tests/e2e/ui_high_hotfix.spec.ts:38:5 › 667 › UR-01/02/03 khung chi tiết đồ: đủ chỉ số, chữ đều, 4 nút cùng cỡ · 667 
+
+    Error: khung chi tiết không cuộn: thấy đủ chỉ số
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 1
+    Received:    25
+
+      67 |         return { scroll: d.scrollHeight - d.clientHeight, head: d.querySelector('.detail-head')!.getBoundingClientRect().height, h3: fs('h3'), rarity: fs('.rarity'), btns };
+      68 |       });
+    > 69 |       expect(m.scroll, 'khung chi tiết không cuộn: thấy đủ chỉ số').toBeLessThanOrEqual(1);
+         |                                                                     ^
+      70 |       expect(m.head).toBeLessThanOrEqual(96);
+      71 |       expect(m.h3).toBeLessThanOrEqual(16.5);
+      72 |       expect(m.rarity).toBeLessThanOrEqual(12.5);
+        at /Users/harry/.claude/jobs/51cfd598/tmp/h399/tests/e2e/ui_high_hotfix.spec.ts:69:69
+
+    Error Context: ../h399pw-ur01/e2e-ui_high_hotfix-667-UR--489f5-chữ-đều-4-nút-cùng-cỡ-·-667-chromium/error-context.md
+
+  2 failed
+    [chromium] › tests/e2e/ui_high_hotfix.spec.ts:38:5 › 932 › UR-01/02/03 khung chi tiết đồ: đủ chỉ số, chữ đều, 4 nút cùng cỡ · 932 
+    [chromium] › tests/e2e/ui_high_hotfix.spec.ts:38:5 › 667 › UR-01/02/03 khung chi tiết đồ: đủ chỉ số, chữ đều, 4 nút cùng cỡ · 667 
+end 23:02:54 load=8.25 13.99 16.58
