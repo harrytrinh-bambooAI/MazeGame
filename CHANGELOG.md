@@ -15,6 +15,9 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ (chuẩn bị bản 1.0.0): chân dung của 30 cặp và 36 ảnh đứng yên đã có; chân dung cũ không đổi điểm ảnh nào, tờ chân dung bé nào cũng tải nặng thêm khoảng 0,26 MB ở bản nét (K-260101-69).
 - Nội bộ (chuẩn bị bản 1.0.0): tờ hình cặp "bé + nghề khác" đã lưu cho nghề Hộ vệ, Xạ thủ, Pháp sư, Sát Thủ, Dược Sĩ, Người Gọi Thú; chỉ tải khi bé đổi nghề (K-260101-69).
 - Nội bộ (chuẩn bị bản 1.0.0): khai đủ 30 cặp "bé + nghề khác" và 36 ảnh đứng yên cho dây chuyền hình, Sữa nữ nhìn từ lưng có đuôi tóc; thêm Sát Thủ vào bảng chân dung bạn. Chưa kèm tờ hình, bé đang chơi chưa thấy gì khác (K-260101-69).
+- Nội bộ: sửa 22 bài máy tự chơi đã cũ hoặc viết sai để chúng kiểm đúng game hiện tại.
+- Nút ✕ của thẻ kỷ niệm và cảnh kết không còn chui vào chỗ tai thỏ ở mép màn hình.
+- Máy đã bật «giảm chuyển động» thì game theo ngay: màn không rung, không chớp, thú không bay, không cần bật thêm công tắc. Bé hay bố mẹ đã tự bấm công tắc thì game giữ đúng lựa chọn đó.
 
 ## [0.9.9] · 2027-01-01
 
