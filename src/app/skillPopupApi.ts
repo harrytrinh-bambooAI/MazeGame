@@ -70,7 +70,7 @@ export const kitIconFrame = (sk: { id: string; kitOnly?: boolean; from?: string;
 };
 
 
-const LINE_COLOR: Record<string, string> = { kim: '#C9D3E6', tho: '#D9A45B', lua: '#FF7A3D', bang: '#5CC8FF', set: '#FFE04D', thucvat: '#7ED957', gio: '#B9F0E0' };
+const LINE_COLOR: Record<string, string> = { kim: '#C9D3E6', tho: '#D9A45B', lua: '#FF7A3D', bang: '#5CC8FF', set: '#FFE04D', thucvat: '#7ED957', gio: '#B9F0E0', am: '#8E8BFF', doc: '#B6F03C', yduoc: '#FF4F9A', sinhvat: '#E8A43A' };
 const KIND: Record<string, string> = {
   power_shot: '🏹 Bắn xa', bounce_shot: '🏹 Bắn nảy', slam: '💥 Vùng quanh mình', shield_slam: '💥 Vùng quanh mình', slow_zone: '🎯 Vùng', root_zone: '🎯 Vùng',
   rain: '🎯 Vùng', ice_wall: '🛡️ Tường', anchor_shield: '🛡️ Tường', shield: '🛡️ Khiên', dash: '💨 Lao',
