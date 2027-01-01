@@ -1,6 +1,5 @@
 // Ván chơi chung đang diễn ra, giữ ở App (`app.party`): phiên LAN + dây nối host/client. MazeScene đọc để biết đang chơi một mình hay cùng bạn.
 // Chuyển quyền chủ phòng (relay gửi `host`): client được chọn dựng World chuẩn từ ảnh gần nhất và thành host; host cũ nối lại thì thành client.
-import { soloMatch } from '@/net/room';
 import { RSEAT_FLAG } from '@/net/protocol';
 import type { LanSession } from '@/net/session';
 import type { SeatSummary } from '@/net/protocol';
@@ -88,7 +87,7 @@ export class PartyContext {
 
   /** C9: ván một ghế (bé chơi một mình). */
   get solo(): boolean {
-    return soloMatch(this.session.room);
+    return this.session.solo;
   }
 
   private now() {

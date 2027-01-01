@@ -218,6 +218,7 @@ export function createRelayCore(options = {}) {
     room.closed = true;
     if (internet) recentCodes.set(room.code, now());
     clearTimeout(room.pauseTimer);
+    clearTimeout(room.yieldTimer);
     scheduleList();
     for (const m of room.members.values()) {
       clearTimeout(m.timer);
@@ -313,6 +314,17 @@ export function createRelayCore(options = {}) {
     const left = Math.max(0, o.graceMs - (now() - (old.lostAt ?? now())));
     old.timer = setTimeout(() => dropMember(room, oldSeat), left);
     old.timer.unref?.();
+  }
+
+  /** Chủ ván một ghế đang tạm nghỉ nhường chủ cho bạn đang nối; không có ai thì giữ nguyên (hạn là `pauseTimer`). */
+  function yieldHost(room, seat) {
+    const h = room.members.get(seat);
+    if (room.closed || !h?.paused || !room.solo || room.hostSeat !== seat) return;
+    if (![...room.members.values()].some((x) => x.seat !== seat && x.ws)) return;
+    clearTimeout(room.pauseTimer);
+    room.pauseTimer = null;
+    room.declined = new Set([seat]);
+    pickHost(room);
   }
 
   function attach(ws, room, seat) {
@@ -528,7 +540,13 @@ export function createRelayCore(options = {}) {
         broadcast(room, { t: 'pause', seat, on }, seat);
         if (seat !== room.hostSeat) return;
         clearTimeout(room.pauseTimer);
+        clearTimeout(room.yieldTimer);
         room.pauseTimer = null;
+        // PD-944 (AC-102-8-1): «Giữ Cổng» một ghế có bạn đang chờ: chủ khoá máy quá `hostGraceMs` thì bạn lên chủ, như khi mất mạng.
+        if (on && room.locked && room.solo && room.hold && o.hostGraceMs < o.graceMs) {
+          room.yieldTimer = setTimeout(() => yieldHost(room, seat), o.hostGraceMs);
+          room.yieldTimer.unref?.();
+        }
         if (on && room.locked) {
           room.pauseTimer = setTimeout(() => {
             const h = room.members.get(room.hostSeat);
@@ -554,6 +572,7 @@ export function createRelayCore(options = {}) {
           room.locked = on;
           // Theo nhóm máy gửi, không theo nhóm sau khi lọc / bạn rời: ván thường luôn khoá ≥ 2 ghế nên không đổi luật.
           room.solo = on && Array.isArray(msg.party) && msg.party.length === 1;
+          room.hold = on && msg.hold === true;
           if (on) {
             // Nhóm chơi: `party` (chỗ hợp lệ, đang có trong phòng); không gửi thì mặc định = mọi người đang có mặt lúc khoá.
             const given = ws.ctx.v >= PROTOCOL_FEATURES && Array.isArray(msg.party) ? msg.party.filter((s) => isSeat(s) && room.members.has(s)) : [...room.members.keys()];
