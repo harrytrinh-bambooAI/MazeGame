@@ -41,7 +41,7 @@ import { genArgsFor, takePrefetched } from '../mazeGen/asyncLevel';
 import type { SimEvent } from '@/sim/types';
 import { STEP_MS, World, center, type WorldSnapshot } from '@/sim/world';
 import { WorldLogger } from '@/sim/worldLogger';
-import { attachAtlases, createAnimations, queueBundle, queueHeroAtlases, type AtlasFile } from '../assets/AssetLoader';
+import { attachAtlases, createAnimations, queueBundle, queueHeroAtlases, queueSceneHeroes, type AtlasFile } from '../assets/AssetLoader';
 import { HeroArt } from '../view/heroArt';
 import { baseAtlas, isLateHero, pairReady, waitPair } from '@/assets/pairs';
 import { charAtlas, profileAtlas } from '@/domain/character/look';
@@ -235,12 +235,10 @@ export class MazeScene extends Phaser.Scene {
     return this.party?.link.state() ?? 'ok';
   }
 
-  /** Sau khi nạp: có hình mới thì trả hình cũ (ở Phòng Thử vẫn giữ hình thật); tải hỏng (mất mạng) thì vẽ tiếp hình cũ. */
+  /** Sau khi nạp: có hình mới thì trả hình cũ (ở Phòng Thử vẫn giữ hình thật); hình mới chưa về hay tải hỏng thì vẽ tiếp hình cũ. */
   private settleArt(petId: string | null | undefined) {
-    if (!this.drawable(this.myArt)) {
-      this.myArt = this.heldArt.find((k) => this.drawable(k)) ?? this.myArt;
-      return;
-    }
+    // Hình mới chưa vào bộ nhớ: không trả gì, `HeroArt` vẽ tiếp hình cũ và thay khi tải xong.
+    if (!this.drawable(this.myArt)) return;
     queueHeroAtlases(this, [this.myArt, ...(this.isPractice && this.realArt ? [this.realArt] : [])], petId, false, () => {});
   }
 
@@ -328,8 +326,8 @@ export class MazeScene extends Phaser.Scene {
       for (const r of ghostRivals(raceRecords(this.data_.levelId), me.id, new Set(this.app.store.get().characters.map((c) => c.id)), MAX_GHOSTS))
         want.push(ghostAtlas(r, this.app.store.get().characters));
     // Bé không bao giờ thấy khối thay thế: ở Làng và Phòng Thử, hình cũ chỉ được trả SAU khi hình mới đã vào bộ nhớ.
-    this.heldArt = HERO_GATE.live && !this.party && (this.isVillage || this.isPractice) ? [this.myArt, this.realArt].filter((k) => k && this.drawable(k)) : [];
-    queueHeroAtlases(this, want === 'all' ? want : [...want, ...this.heldArt], pets);
+    this.heldArt = HERO_GATE.live && !this.party && (this.isVillage || this.isPractice) ? [...new Set([this.myArt, this.realArt, ...this.heldArt])].filter((k) => k && this.drawable(k)) : [];
+    queueSceneHeroes(this, want === 'all' ? want : [...want, ...this.heldArt], pets);
     const region = levelRegion(this.app.content, this.data_.levelId);
     const skin = tileGroupFor(this.app.content, region, me?.flags ?? {}); // US-090: chỉ nạp atlas bộ map đang dùng của vùng này
     queueBundle(this, region, skin === `tiles_${region}` ? undefined : skin, !/^(gen|quick|race):/.test(this.data_.levelId)); // K-396: mê cung sinh / nhanh / đua không có boss → khỏi nạp atlas boss
@@ -396,6 +394,8 @@ export class MazeScene extends Phaser.Scene {
     };
     const art = (this.art = new HeroArt(this, (gone) => this.undress(gone)));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => art.dispose());
+    art.hold(this.heldArt.filter((k) => k !== this.myArt));
+    if (!party) art.fetchLate(this.myArt); // chơi chung: loadMateArt nạp bù cả hình của mình
     this.mkHeroView = (h) => {
       const v = new HeroView(this, art.pick(this.wantArt(h.seat), this.myArt), h);
       v.shieldTint = (fx) => {

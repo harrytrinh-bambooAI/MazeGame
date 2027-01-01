@@ -1,9 +1,9 @@
 // HP-3: hình cặp "bé + nghề" trong một cảnh (TECH-100-PAIR-LOAD 3.3, 3.4). Chưa có cặp thì vẽ hình gốc đúng nghề,
 // tải ở nền, giải nén xong mới gắn; hình không bé nào dùng nữa thì trả. Chỉ hình, không đụng World.
 import type Phaser from 'phaser';
-import { baseAtlas, ensurePair, isPair, PAIR_PORTRAITS, pairReady } from '@/assets/pairs';
+import { baseAtlas, ensurePair, isLateHero, isPair, PAIR_PORTRAITS, pairReady } from '@/assets/pairs';
 import { guardianLike } from '@/domain/character/look';
-import { attachPair, createAnimations, dropHeroGroups, loadedPairs, queueHeroAtlases } from '../assets/AssetLoader';
+import { attachLateHero, attachPair, createAnimations, dropHeroGroups, loadedPairs, queueHeroAtlases } from '../assets/AssetLoader';
 
 export class HeroArt {
   /** Mỗi cảnh xin mỗi cặp một lần (`ensurePair` tự thử lại 2 lần, cách 3 s; hỏng thì để cảnh sau). */
@@ -14,6 +14,8 @@ export class HeroArt {
   /** Hình gốc đã được cặp thay, chờ trả. */
   private spare = new Set<string>();
   private names: readonly string[] = [];
+  /** Hình cũ của chính bé, giữ tới khi hình mới vào bộ nhớ. */
+  private held: readonly string[] = [];
   private dead = false;
 
   /** `undress`: đổi mọi hình đang vẽ các nhóm sắp trả sang hình khác. */
@@ -34,7 +36,23 @@ export class HeroArt {
   /** Tên hình để vẽ ngay bây giờ cho bé muốn `want`; `mine` = hình của mình, lùi cuối. */
   pick(want: string, mine: string): string {
     // K-260101-168: hình mình cũng chưa tải được (nghề thêm sau, mất mạng) → Hộ Vệ cùng giới.
-    return [want, baseAtlas(want), mine, baseAtlas(mine), guardianLike(baseAtlas(mine))].find((k) => this.has(k)) ?? baseAtlas(mine);
+    return [want, baseAtlas(want), mine, baseAtlas(mine), ...this.held, guardianLike(baseAtlas(mine))].find((k) => this.has(k)) ?? baseAtlas(mine);
+  }
+
+  /** Đang chờ tải thì vẽ hình cũ của chính bé (trước Hộ Vệ); hết cần thì trả. */
+  hold(names: readonly string[]) {
+    this.held = names;
+    for (const n of names) this.spare.add(n);
+  }
+
+  /** K-260101-189: nghề thêm sau chưa có trong bộ nhớ → tải ở nền rồi gắn; `sync` của khung sau thay hình tại chỗ. */
+  fetchLate(name: string) {
+    const base = baseAtlas(name);
+    if (!isLateHero(base) || this.has(base) || this.askedBase.has(base)) return;
+    this.askedBase.add(base);
+    ensurePair(base)
+      .then((ok) => ok && !this.dead && attachLateHero(this.scene, base, () => !this.dead))
+      .catch((e) => console.warn(`[hình] không gắn được ${base}`, e));
   }
 
   /** Gọi mỗi khung. `names` = hình mong muốn của các bé đang có mặt. */
@@ -59,6 +77,8 @@ export class HeroArt {
     for (const b of this.spare) {
       // Chưa nạp xong (đang trong hàng đợi của cảnh) thì chờ, để tới nơi còn trả được.
       if (!this.has(b) || names.some((n) => n === b || (baseAtlas(n) === b && !this.has(n))) || this.drawn(b)) continue;
+      // Hình cũ đang giữ: còn bé chưa vẽ được bằng hình của mình thì chưa trả.
+      if (this.held.includes(b) && names.some((n) => !this.has(n) && !this.has(baseAtlas(n)))) continue;
       dropHeroGroups(this.scene, [b]);
       this.spare.delete(b);
       this.askedBase.delete(b);
