@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tranh mới cho màn tạo phòng (chưa gắn vào game): ảnh trò «Giữ Cổng», ba hình chỉ cách chơi và hình điểm riêng của Rừng Đom Đóm (K-260101-59).
 - Khung giới thiệu chiêu: tên hệ Ám, Độc, Y dược, Sinh Vật có màu riêng (hết chữ trắng), nhánh hệ Ám trong vòng Trấn Phái hiện đường nối tím; Dây Siết vẫn quấn dây khi bé khác tung chiêu chen ngang (K-260101-27).
 - Nội bộ: thêm bài kiểm «đăng nhập ID mà máy chủ giữ bản mới hơn game» không ghi gì, bé đang có vẫn chơi (K-260101-22).
 - Nội bộ: thêm bài kiểm tự động cho Đổi nghề (bản lưu thật của bản cũ nâng lên không mất gì) và phần còn thiếu của Người Gọi Thú (K-260101-22).
