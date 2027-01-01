@@ -1,5 +1,34 @@
 # ALCHEMIST-SIGN-100 · Ký hình Dược Sĩ (D1) và rà trái tim trong mọi hình (S3)
-Phiên bản: v1.00 · 2027-01-01 · (Designer) Dom, DES-1 · thẻ K-260101-145
+Phiên bản: v1.01 · 2027-01-02 · (Designer) Dom, DES-1 · thẻ K-260101-145, K-260101-165
+
+## 0. Ký bổ sung v1.01 (bản mới nhất, thắng các mục dưới khi khác nhau)
+
+Xem trên `rc/1.0.0` @ `3c932dc3` cộng nhánh `fix/100-beast-size`. Ảnh ở `img/alchemist-sign-100/`.
+
+| Mục | Kết quả | Lý do | Ảnh |
+|---|---|---|---|
+| TC-097-5-8 · màu và hình chiêu Dược Sĩ | **ĐẠT** | D-1: chiêu Độc mốc 30 và 50 hết hồng, mốc 50 nhìn rõ bé và ô báo nguy. D-2: bốn chùm của Ống Phun có hai vòng sương hồng kèm dấu cộng trước mặt, rõ khoảng 0,2 giây rồi mờ dần; đủ để bé biết nút có tác dụng | `v101-hank-truoc-sau-667`, `v101-doc30-667-on`, `v101-suong-ong-phun-667-on` |
+| TC-099-3-6 · sói và trúng đòn | **ĐẠT** | Sói hổ phách, bờm kem, mắt vàng, dấu chân sáng; hàm nanh và tia chớp lúc cắn, không máu. Khác hẳn ô cam báo nguy về hình và sắc | `soi-trong-game-667` |
+| TC-099-7-7 · 13 món bộ Bạn Thú | **ĐẠT phần hình** | 13 hình khác nhau, cùng ý dấu chân, vuốt, lông; đọc được ở 44 px. Trong Balo, vương miện, mũi tên và số cấp che góc hình (chung mọi nghề): mũ, nhẫn, trượng khó đọc nhất. Việc che thuộc thẻ hình Balo của Charlie | `bo-thu-13-mon`, `bo-thu-trong-balo-667` |
+| TC-099-10-4 (B-1) · thú ≤ 1 ô | **ĐẠT phần sói, chim** | Mọi khung sói, chim ≤ 64 × 64, bảng dưới. Tester chạy lại ca để đóng lỗi | `soi-chim-truoc-sau`, `chim-trong-game-667` |
+| Cột đá thay bù nhìn lúc hình chưa tới (Phòng Thử) | **ĐẠT, giữ cột đá** | Đứng đúng ba chỗ của bù nhìn, cùng bệ kim loại nên đọc là đồ của phòng. Bóng xám dễ bị hiểu là hình hỏng | `phong-thu-cot-da` |
+
+**Cỡ khung sói, chim** (rộng × cao lớn nhất trong các khung, tính cả bóng và quầng sáng, đơn vị điểm của map):
+
+| Clip | Trước | Sau |
+|---|---|---|
+| `wolf_run` ngang | 72 × 61 | 63 × 55 |
+| `wolf_bite` ngang | 68 × 59 | 59 × 53 |
+| `wolf_bite` xuống | 50 × 68 | 44 × 60 |
+| `bird_idle` | 73 × 77 | 63 × 61 |
+| `bird_spawn` | 71 × 79 | 61 × 63 |
+| `bird_act` | 66 × 79 | 57 × 63,5 |
+
+Số trước cao hơn báo cáo thử vì tính cả bóng dưới đất. Sói thu còn 87,5 %, chim 87 % và bay thấp xuống 6 điểm; neo chân và bóng giữ nguyên chỗ. 136 khung còn lại của tờ thú không đổi một điểm ảnh.
+
+**Lõi vàng của chiêu Độc mốc 30: nên giảm, không chặn ký.** Chơi thường lõi chỉ đặc khoảng 0,1 giây, sau 0,35 giây là hết, mặt bé vẫn hở. Bật giảm chuyển động thì lõi đứng nguyên khoảng 0,5 giây trên ngực bé, nên làm trong như mốc 50. Số này **không đổi được trong `skillFx.json`**: độ đục nằm ở hàm `faint` của `src/game/view/skillProgView.ts`, còn màu lõi dùng chung với vòng và cỡ lõi đã ở mức sàn của bài kiểm. Đề xuất cho Dev: `id.startsWith('kit_alchemist_doc_50')` thành `/^kit_alchemist_doc_[35]0/.test(id)`. Đã thử lúc chạy, chưa sửa mã: nhìn rõ bé, vòng lime vẫn đủ (`v101-doc30-667-rm` so với `-rm-de-xuat`; chuyển động thường: `-on-de-xuat`).
+
+Chưa kiểm ở v1.01: máy thật; bạn đứng trong chùm khi chơi chung; sói, chim ở khổ 932×430. Còn thấy: clip tan chung `vanish_small` (chỉ dấu chân sáng, không có thân thú) rộng 68 × 86, không nằm trong lỗi B-1 nên không đổi.
 
 Nguồn: `rc/1.0.0` @ `3771b182` cộng biểu tượng mới `429175a9`; PD-818, 819, 974, 975; `PLAN-100-103.md` v1.03 mục 7; `TC-097-DUOC-SI.md` v1.12.
 
@@ -65,4 +94,5 @@ Màu là thứ bé chưa biết đọc dùng để phân biệt «đánh» và �
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2027-01-02 | Ca 5-8 đạt; ký 3-6, 7-7, cỡ sói / chim, cột đá Phòng Thử; đề xuất làm trong lõi Độc 30 | (Designer) Dom, K-260101-165 |
 | v1.00 | 2027-01-01 | Bản đầu: ký 5 ca, rà 16 014 khung, biểu tượng Hồi Bóng | (Designer) Dom, K-260101-145 |
