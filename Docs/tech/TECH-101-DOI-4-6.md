@@ -1,7 +1,7 @@
-Phiên bản: v1.01 · 2027-01-01
+Phiên bản: v1.02 · 2027-01-01
 
 # TECH-101-DOI-4-6 · Kế hoạch kỹ thuật ván đội 4–6 bé (bản 1.0.1)
-Thẻ K-260101-40, K-260101-65 · (Tech Lead) Ben (TL-1). Chỉ tài liệu, chưa sửa mã game.
+Thẻ K-260101-40, K-260101-65, K-260101-120 · (Tech Lead) Ben (TL-1). Chỉ tài liệu, chưa sửa mã game.
 
 Nguồn: `Docs/product/US-101-DOI-4-6.md` v1.02 (44 AC) · PD-872, PD-884..903, PD-911 · `PLAN-100-103.md` (#6, #20, #67, K-910) · `EST-098-103.md` · `US-102-GIU-CONG.md`. Mã: `origin/rc/0.9.9` @ `481eecdb`, mọi số dòng theo commit này. Soát nền phòng: `origin/feat/101-room-cap` @ `c1ad7e48` (K-260101-65).
 
@@ -82,7 +82,55 @@ Cần chốt khi làm: thưởng trùm của bé đã rời không được chuy
 - Luật của một chế độ đổi tới mức máy cũ chạy lệch thì đổi mã (`gate2`), không thêm số bản.
 - Chế độ đang chọn đi ở **trường mới, tuỳ chọn** của `pick`. Không thêm giá trị vào `pick.m`: máy cũ chỉ nhận `s` và `f`, giá trị lạ làm nó bỏ cả tin.
 
-### 3.7 Ván 1–3 bé phải y như nay
+### 3.7 Khách về Làng riêng mà còn giữ phòng thì đi cùng ván kế (AC-101-6-10, PD-954)
+Số dòng mục này theo `feat/101-rejoin` @ `d4ccec21`. Đọc mã, chưa viết thử.
+
+**Gốc lỗi BUG-K106-01.** Khách nối lại thấy phòng đã về sảnh nên ván báo nghỉ (`party/context.ts:124`), App đưa bé về Làng và cất phiên vào `lobbySess` (`App.ts:723`). Tin `start` của chủ phòng **vẫn tới** phiên đó, phòng đã thành `started`, nhưng không ai nghe: chỉ màn thắng và sảnh biết đưa bé vào ván. Cơ chế cần có đã nằm trong `waitInVillage` (`App.ts:740`), hiện chỉ chạy cho bé chờ ⏳ ở tổ 6.
+
+**V1a · Tự đi cùng (chỉ sửa máy khách, không tin mới).**
+- Tách phần nghe của `waitInVillage` thành một hàm chung `followRoom(phiên, bé)`; `endParty` gọi hàm này khi cất phiên vào `lobbySess`.
+- Phòng thành `started`, có `startInfo` và nhóm có mình: lấy phiên ra bằng `releaseKeptLobby()`, rồi `createPartyContext` và `playParty`, đúng đường màn thắng đang dùng.
+- Đang ở màn thắng hoặc sảnh thì hàm này đứng yên, để hai nơi đó tự lo. Cần một chốt «đã giao phiên» để không vào ván hai lần.
+- Rời màn thắng về Làng thì kiểm lại ngay một lần: tin `start` có thể đã tới trước đó.
+- Gửi lại `hello.sum` ngay trước khi vào ván: bé có thể vừa đổi đồ ở Làng. Chủ phòng đã có `applySum` nhận tin này.
+
+**V1b · Nối lại đúng lúc đếm 3-2-1: đưa vào luôn.** Nhóm đang chốt lúc bắt đầu đếm (`room.ts`, `hostGroup`), nên bé quay lại giữa lúc đếm bị bỏ. Chủ phòng thấy bé **đang giữ ghế** nối lại (`away` tắt), cùng bản đồ, còn chỗ, thì phát lại tin `count` sẵn có với nhóm thêm bé đó và **giữ nguyên giờ `at`**: chủ không chờ thêm. Bé mới vào phòng lần đầu giữa lúc đếm vẫn theo luật cũ.
+- Mã hiện nay: nút «Đi tiếp» ở màn thắng gọi `start` thẳng, không đếm. Giữ vậy, không thêm đếm. Bé chưa kịp nối lại thì sang V1c.
+
+**V1c · Nối lại khi ván đã chạy.**
+- Bé đang nối lúc bấm rồi mới rớt: ghế nằm trong nhóm, chủ phòng đã tự gửi lại `start`. V1a đưa bé vào đúng ghế, không cần chạm.
+- Bé vắng lúc bấm: không có trong nhóm, phòng báo ⏳. Hiện nút «↩ Về đội» ở chỗ chip ⏳ sẵn có của Làng (`WaitVillage`), và ở chỗ ⏳ trong sảnh; không màn mới. Chạm thì gửi tin `ready` sẵn có; chủ phòng nhận `ready` của bé đang ⏳ **và đã ở trong nhóm ván liền trước** thì gọi `addMember`, như khi bé bấm ✔ lời mời. Không tin mới, không đổi máy chủ chuyển tiếp.
+- Tin `ready` hiện không nút nào gửi giá trị bật, nên dùng lại không đụng nghĩa cũ.
+- Bé vào giữa ván ngồi chỗ kế tiếp của nhóm, nên màu và số có thể khác ván trước. Bé đi cùng đúng lúc (V1a, V1b) thì giữ thứ tự ghế phòng.
+
+| Khách đang ở đâu | Cách xử lý |
+|---|---|
+| Balo, Cửa hàng, Hành trình, trạm, tạm dừng | `playParty` đổi `screen` nên màn tự đóng. Lệnh mua, bán, mặc đồ là từng lệnh ghi trọn: chờ lệnh đang ghi xong rồi mới vào. Món đang chọn mà chưa bấm mua thì coi như chưa mua |
+| Thoại, Bảng nhiệm vụ, thẻ thông tin | Các khung này không theo `screen`. Dev liệt kê khung nào còn mở sau `startLevel` rồi đóng bằng đúng hàm đóng của nó; không tự bấm «Nhận» thay bé |
+| Đang đổi nghề | Chờ `changeHero` xong, gửi hồ sơ mới, rồi vào |
+| Góc phụ huynh, nhập PIN | Vẫn vào ván; khung đóng, không lưu thay đổi dở |
+| Đã tự rời phòng | Phiên đã bỏ nên không có gì để nghe: không kéo |
+| Mê cung riêng, màn ngắn, đua | `play()` đã gọi `dropLobbySession`, tức rời phòng: không kéo. Giữ nguyên |
+| Màn chọn người chơi | Không kéo |
+| Có lượt mê cung dở (đang đứng ở Làng) | Vào ván chung; lượt dở giữ nguyên như nay |
+
+**Máy bản cũ trong phòng** (0.9.x)
+
+| Ca | Bé thấy |
+|---|---|
+| Khách mới, chủ cũ | V1a chạy đủ. V1b, V1c không có: chủ cũ không hiểu, nên **ẩn** «↩ Về đội», để ⏳ và nút mời ➕ của chủ như nay. Nhận biết bằng cờ `rseat` của chủ phòng (G2), cùng ra ở 1.0.1 |
+| Khách cũ, chủ mới | Khách cũ vẫn bị bỏ lại như nay; các bé khác không bị ảnh hưởng |
+| Máy chủ chuyển tiếp cũ | Không khác, vì không đổi tin nào |
+
+**Tệp đụng:** `app/App.ts` (V1a), `net/session.ts` và `net/room.ts` (V1b), `ui/partyInvite.tsx`, `ui/lobby.tsx` và chỗ nhận `ready` của chủ phòng (V1c). Không đụng `src/sim`, không đụng `tools/relay`.
+
+**Thứ tự so với G2:** V1a chỉ nằm trong `App.ts`, làm ngay được, chạy cạnh G2. V1b và V1c làm **sau khi G2 gộp**: cùng sửa `session.ts`, `room.ts`, `partyInvite.tsx`, và cần cờ `rseat` cùng cách chọn chỗ `seatSlot` của G2. Cả thẻ xong trước T11 và S2.
+
+**Xong khi:** vitest: nghe đúng một lần, không vào ván hai lần, rời phòng thì không kéo, nối lại giữa lúc đếm giữ giờ `at`, chủ cũ thì không hiện ↩. E2e 2 và 3 máy, ngắt mạng lúc thắng rồi chủ bấm «Đi tiếp» và «Bắt đầu», khách ở Làng, Balo, Cửa hàng, Bảng nhiệm vụ: vào ván, vàng và túi đồ bằng trước, 0 lỗi console. Kiểm thêm: chủ không còn thấy anh hùng đứng yên.
+
+**Cần xác nhận, không chặn:** chỗ đặt nút «↩ Về đội» ở Làng (mặc định: đúng chỗ chip ⏳, ≥ 44 px). PIC Dom.
+
+### 3.8 Ván 1–3 bé phải y như nay
 - Một mình: golden và bitparity 0 khác biệt.
 - Trần 3 và `PARTY_EASE` tắt: cùng chuỗi phím thì sim giống từng bit, mọi tin giống từng byte.
 - **Một ngoại lệ có chủ ý:** `PARTY_EASE` bật, ván 2–3 bé có bé rời hẳn thì sức mạnh đổi (PD-888). Ván 2–3 không ai rời vẫn phải giống từng bit.
@@ -163,6 +211,7 @@ Gốc: giữ nút đánh thì mỗi khung hình gửi một tin (`link.ts:888-89
 | S1 | #6 | Sửa `baseN` (3.2) | `session.ts`, `room.ts`, `protocol.ts` | — | 0,5 | Bốn bé vào sau đều dựng đúng bản đồ của chủ, so từng ô; tải lại và đổi chủ vẫn đúng | **Ngay** |
 | S2 | #6 | Bật số trần và `PARTY_EASE`, chơi thử thật ở làng | `App.ts` | mọi thẻ kể cả T1b, G2; số đo thật | 0,5 | Danh sách của AC-101-1-5 đủ dấu Đạt | |
 | G1 | K-910 | `World.replaceSeat`, dọn phần của bé cũ | `world.ts`, `engines`, `beasts.ts` | T5 | 1 | Bé mới không thừa hưởng gì; 200 chuỗi vào / rời ngẫu nhiên | **W** |
+| V1 | AC-101-6-10 | Khách ở Làng riêng đi cùng ván kế (3.7). V1a nghe phiên; V1b nối lại lúc đếm; V1c «↩ Về đội» | `App.ts`; `session.ts`, `room.ts`, `partyInvite.tsx`, `lobby.tsx` | V1a: —; V1b, V1c: G2 | 1,5 | Mục «Xong khi» của 3.7 | V1a **Ngay** |
 | G2 | K-910 | Tin `seat` thay chỗ, mời lại, vào bằng mã | `session.ts`, `room.ts`, `link.ts`, `partyInvite.tsx` | G1 | 1 | Mọi máy cùng thấy bé mới ở đúng ghế, màu, số | |
 | N1 | #67 | Bé nhiều hơn số vai; bước hạ theo số còn lại | `quests.ts`, `world.ts` | T5, #8, #23 | 1 | Rớt ở 3 thời điểm, không kẹt, không đặt lại | **W** |
 | N2 | #67 | Áp cho từng nhiệm vụ đội | dữ liệu, `quests.ts` | N1 | 1 | Mỗi nhiệm vụ chạy với 4, 5, 6 bé | |
@@ -207,9 +256,9 @@ Máy chủ LAN (`tools/lan-server.mjs`) **không cần đọc `ROOM_CAP_MAX`**: 
 | 3-1 | T7 | 5-5 | N1 | 7-5 | T1, T11 |
 | 3-2 | T7 | 5-6 | N1, N2 | 7-6 | T1, T2, S2 |
 | 3-3 | T7 | 6-1 | T4, T5 | 5-7 | T6 |
-| 3-4 | T7 | 6-2 | T5, T11 | | |
+| 3-4 | T7 | 6-2 | T5, T11 | 6-10 | V1, T11 |
 
-44 / 44 AC có thẻ. Hai AC cần máy thật (6-6, 7-2) chưa có số, ghi TBD.
+45 / 45 AC của bảng này có thẻ. Hai AC cần máy thật (6-6, 7-2) chưa có số, ghi TBD.
 
 **Đã chốt:** `PARTY_EASE` bật cả khi trần còn 3 (PD-899); số ô sảnh bằng trần của chính phòng đó, không vẽ ô khoá (PD-900).
 
@@ -220,7 +269,8 @@ Máy chủ LAN (`tools/lan-server.mjs`) **không cần đọc `ROOM_CAP_MAX`**: 
 | #6 | 1 | 1 | Gồm `baseN` |
 | #67 | 4 | 4 | Chưa đọc kịch bản của #8, #23 |
 | K-910 | 1,5 | **2** | Lỗi nằm ở cả app, phòng và sim |
-| **Cả bản** | 30 | **33,25** | Các mục khác giữ nguyên |
+| AC-101-6-10 | 0 | **1,5** | Thẻ V1: V1a 0,5 · V1b 0,25 · V1c 0,25 · bài kiểm 0,5. Độ tin 70 % |
+| **Cả bản** | 30 | **34,75** | Các mục khác giữ nguyên |
 
 Chưa gồm: QC, Tester, số của Kane, màu và mẫu của Dom. Bỏ luật nhẹ đi của PD-888 thì bớt khoảng 1,75.
 
@@ -261,5 +311,6 @@ Nguồn: US-101 v1.01, PD-884..891, mã `481eecdb`, số đo ngày 01/01. Lựa 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.02 | 2027-01-01 | K-260101-120: cách làm AC-101-6-10 (mục 3.7 mới, thẻ V1, Dev 1,5), mục 3.7 cũ thành 3.8; cả bản 34,75 | (Tech Lead) Ben |
 | v1.01 | 2027-01-01 | K-260101-65: sau khi soát T1, S1, T2. App trần 3 giữ v6 và hệ quả (3.1, mục 6); nguồn trần ghế của World; `bn` theo `room.cap`; trần hồi máu trùm vào T6 (PD-901, 911), bỏ câu chờ chốt (PD-903); K-910 thuộc G1 + G2, báo bằng mã riêng `rseat` để sửa cả ván 3; 🔁 và ô ghế vào T8 (3.5); mã riêng từng chế độ (3.6); LAN không cần `ROOM_CAP_MAX`; +T1b; #20 Dev 10,75 | (Tech Lead) Ben |
 | v1.00 | 2027-01-01 | K-260101-40: bản đầu, theo US-101 v1.01 và PD-884..891 | (Tech Lead) Ben |

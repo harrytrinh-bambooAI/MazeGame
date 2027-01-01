@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- (Tài liệu, chơi chung) Cách làm để bé rớt mạng lúc thắng, đang đứng ở Làng, tự đi cùng đội vào ván kế; game chưa đổi (K-260101-120).
 - Chốt 6 điểm còn hở: đang chơi cùng bạn thì khoá nút «Thử» nghề; bạn về sớm thì quái nhẹ theo bé còn lại; bé rớt mạng lúc thắng sẽ được đưa vào ván kế; Thành Cổ sẽ rút ngắn trước bản 1.0.3.
 - Tài liệu: ghi 8 điểm mới chốt cho 0.9.8 và 1.0.0 đến 1.0.2 vào yêu cầu (chỗ xuất phát tổ 4–6, về Làng sau khi thua, một bé chơi có bạn chờ, thứ tự danh hiệu, bản cũ, hình đổi nghề đang tải, dòng «làm tiếp» ở phòng trùm).
 - Chốt 8 điểm còn hở cho bản 1.0.0–1.0.2 (chỗ xuất phát tổ 4–6 bé, nút 🏠 sau khi thua, danh hiệu, hình đổi nghề đang tải…).
