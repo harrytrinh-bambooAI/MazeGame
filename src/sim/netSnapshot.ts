@@ -813,7 +813,17 @@ export class NetMirror {
     // Cơ chế
     for (const mech of w.mechs) {
       const r = ca.m[mech.id];
-      if (r) assign(mech.inst, r, MECH_SKIP);
+      if (!r) continue;
+      // K-260101-25: hàm của cơ chế (`goals`…) cầm đúng mảng lúc dựng màn → đổ nội dung vào mảng cũ, không thay mảng.
+      const inst = mech.inst as unknown as Record<string, unknown>;
+      const arrays = Object.entries(inst).filter((x): x is [string, unknown[]] => Array.isArray(x[1]));
+      assign(inst, r, MECH_SKIP);
+      for (const [key, held] of arrays) {
+        const now = inst[key];
+        if (now === held || !Array.isArray(now)) continue;
+        held.splice(0, held.length, ...now);
+        inst[key] = held;
+      }
     }
     // Đạn
     syncShots(w.projectiles, a.pr, bb.pr, k, (id, x, y, vx, vy, r, fx) => ({ id, ownerUid: -1, pos: { x, y }, prev: { x, y }, vel: { x: vx, y: vy }, radius: r, damage: 0, knockback: 0, rangeLeft: 0, ...(fx ? { fx: String(fx) } : {}) }) as Projectile);
@@ -911,6 +921,7 @@ function applyGrid(w: World, g: Map<number, number>) {
     const p = (w as unknown as { pillars: Set<number> }).pillars;
     for (const s of w.level.spawns) if (s.kind === 'pillar') (tiles[s.ty * w.grid.w + s.tx] === 1 ? p.add(s.ty * w.grid.w + s.tx) : p.delete(s.ty * w.grid.w + s.tx));
     w.vision.bakeStatic();
+    w.refreshFlow(true); // K-260101-25: cửa / cổng đổi mà bé đứng yên thì `netRefresh` không tự tính lại
   }
 }
 
