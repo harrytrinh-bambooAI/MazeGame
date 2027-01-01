@@ -8,6 +8,11 @@ const SHEET = 'atlases/hero_pairs.json';
 const RETRIES = 2;
 const RETRY_MS = 3000;
 const PAIR_NAME = /_[mf]_(bo|sua|kem)$/;
+/** Tờ chân dung của các cặp: tải cùng cặp đầu tiên, để bé đã đổi nghề chơi không mạng vẫn có mặt mình. */
+export const PAIR_PORTRAITS = 'icons_portraits_pairs';
+/** Hình Bệ Đổi Nghề + bù nhìn Phòng Thử: chỉ tải khi tới nơi cần (K-260101-117). */
+export const CLASS_PROPS = 'props_class';
+const inSheet = (name: string): boolean => PAIR_NAME.test(name) || name === PAIR_PORTRAITS || name === CLASS_PROPS;
 
 type Sheet = { files: Record<string, string> | undefined; list: AssetManifest };
 
@@ -71,15 +76,16 @@ async function load(name: string): Promise<boolean> {
   }
 }
 
-/** Tải hình của một atlas anh hùng (tên theo `heroAtlas`). Cặp gốc: không làm gì. Gọi bao nhiêu lần cũng tải một lần. Không ném lỗi. */
+/** Tải một tờ hình trong sổ riêng: atlas anh hùng (tên theo `heroAtlas`) hoặc tờ tải khi cần. Cặp gốc: không làm gì. Gọi bao nhiêu lần cũng tải một lần. Không ném lỗi. */
 export function ensurePair(name: string): Promise<boolean> {
-  if (!PAIR_NAME.test(name)) return Promise.resolve(true);
+  if (!inSheet(name)) return Promise.resolve(true);
+  if (PAIR_NAME.test(name)) void ensurePair(PAIR_PORTRAITS);
   let job = jobs.get(name);
   if (!job) jobs.set(name, (job = load(name)));
   return job;
 }
 
-export const pairReady = (name: string): boolean => !PAIR_NAME.test(name) || ready.has(name);
+export const pairReady = (name: string): boolean => !inSheet(name) || ready.has(name);
 export const isPair = (name: string): boolean => PAIR_NAME.test(name);
 /** Hình gốc đúng nghề + giới của một cặp (tên thường giữ nguyên): hình lùi khi cặp chưa có. */
 export const baseAtlas = (name: string): string => name.replace(/_(bo|sua|kem)$/, '');
@@ -104,7 +110,8 @@ export function withPairs(m: AssetManifest): AssetManifest {
     if (!ready.has(group) || m.atlases.some((x) => x.key === a.key)) continue;
     m.atlases.push(a);
     m.clips.push(...loaded!.list.clips.filter((c) => c.atlas === a.key));
-    (m.bundles['hero_pairs'] ??= []).push(a.key);
+    const bundle = Object.entries(loaded!.list.bundles).find(([, keys]) => keys.includes(a.key))?.[0] ?? 'hero_pairs';
+    (m.bundles[bundle] ??= []).push(a.key);
   }
   return m;
 }

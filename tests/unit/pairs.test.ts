@@ -154,3 +154,28 @@ describe('phần tải trước cho chơi mất mạng (offline.ts)', () => {
     expect(posted[0]!.join()).not.toContain('mage_f_sua');
   });
 });
+
+describe('K-260101-117 · tờ tải khi cần', () => {
+  const lazy = (key: string) => ({ key, png: { '1': `atlases/${key}.png`, '2': `atlases/${key}@2x.png` }, json: { '1': `atlases/${key}.json`, '2': `atlases/${key}@2x.json` } });
+  const withLazy = { ...SHEET, atlases: [...SHEET.atlases, lazy('icons_portraits_pairs'), lazy('props_class')], bundles: { ...SHEET.bundles, lazy: ['icons_portraits_pairs', 'props_class'] } };
+  beforeEach(() => void fetchMock.mockImplementation(async (url: string) => (asked.push(url), url.startsWith('assets/atlases/hero_pairs.json') ? Response.json(withLazy) : url.startsWith('assets/asset-manifest.json') ? Response.json({ files: FILES }) : new Response('x'))));
+
+  it('cặp đầu tiên kéo theo tờ chân dung cặp, không kéo hình Bệ; tờ nằm đúng bundle `lazy`', async () => {
+    const p = await load();
+    await p.ensurePair('mage_f_sua');
+    await p.ensurePair(p.PAIR_PORTRAITS);
+    expect(asked.filter((u) => u.includes('icons_portraits_pairs'))).toHaveLength(2);
+    expect(asked.some((u) => u.includes('props_class'))).toBe(false);
+    const m = p.withPairs({ atlases: [], clips: [], bundles: {} } as unknown as AssetManifest);
+    expect(m.bundles['lazy']).toEqual(['icons_portraits_pairs']);
+    expect(m.bundles['hero_pairs']).toEqual(['mage_f_sua-0', 'mage_f_sua-1']);
+  });
+
+  it('hình Bệ chỉ tải khi được hỏi', async () => {
+    const p = await load();
+    expect(p.pairReady(p.CLASS_PROPS)).toBe(false);
+    expect(await p.ensurePair(p.CLASS_PROPS)).toBe(true);
+    expect(asked.filter((u) => u.includes('props_class'))).toHaveLength(2);
+    expect(asked.some((u) => u.includes('portraits'))).toBe(false);
+  });
+});

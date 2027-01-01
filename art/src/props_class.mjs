@@ -135,5 +135,5 @@ clip('train_dummy_flash', 1, 1, false, (s) => dummy(s, { lit: 0.38 }));
 cleanDir(`sprites/${ATLAS}`);
 let n = 0;
 for (const [name, list] of Object.entries(frames)) list.forEach((svg, i) => (writeArt(`sprites/${ATLAS}/${name}_side/${nn(i)}.svg`, svg), n++));
-writeArt(`spec/${ATLAS}.json`, JSON.stringify({ atlas: ATLAS, bundle: 'core', clips }, null, 2) + '\n');
+writeArt(`spec/${ATLAS}.json`, JSON.stringify({ atlas: ATLAS, bundle: 'lazy', clips }, null, 2) + '\n');
 console.log(`✓ ${ATLAS}: ${n} khung`);

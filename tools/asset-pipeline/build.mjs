@@ -23,6 +23,8 @@ export const SCALES = [1, 2];
 export const SPRITE_ANCHOR = { x: 64, y: 112 };
 export const PAIR_BUNDLES = ['hero_pairs', 'hero_stills'];
 export const PAIR_REGISTRY = 'hero_pairs.json';
+/** Hình tải khi cần (Bệ Đổi Nghề, chân dung cặp): cũng ghi vào sổ riêng, nhưng giữ PNG. */
+export const LAZY_BUNDLE = 'lazy';
 /** Mức 4 mặc định gần như không bớt được gì so với PNG; -exact giữ cả màu của điểm trong suốt. */
 const CWEBP_ARGS = ['-quiet', '-lossless', '-z', '9', '-exact'];
 const NO_CWEBP = 'Thiếu `cwebp` (nén hình cặp) — cài: brew install webp (Linux: apt install webp)';
@@ -145,7 +147,7 @@ export function build({ root = ROOT, preview = true, only, cwebp = 'cwebp', keep
   const stats = [];
   for (const a of [...atlases].sort((x, y) => (x.atlas < y.atlas ? -1 : 1))) {
     const webp = PAIR_BUNDLES.includes(a.bundle);
-    const out = webp ? pairs : manifest;
+    const out = webp || a.bundle === LAZY_BUNDLE ? pairs : manifest;
     const pageOfFrame = new Map();
     for (const page of a.pages) {
       const entry = { key: page.key, group: a.group ?? a.atlas, png: {}, json: {} };

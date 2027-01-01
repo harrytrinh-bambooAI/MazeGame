@@ -1,7 +1,7 @@
 // HP-3: hình cặp "bé + nghề" trong một cảnh (TECH-100-PAIR-LOAD 3.3, 3.4). Chưa có cặp thì vẽ hình gốc đúng nghề,
 // tải ở nền, giải nén xong mới gắn; hình không bé nào dùng nữa thì trả. Chỉ hình, không đụng World.
 import type Phaser from 'phaser';
-import { baseAtlas, ensurePair, isPair, pairReady } from '@/assets/pairs';
+import { baseAtlas, ensurePair, isPair, PAIR_PORTRAITS, pairReady } from '@/assets/pairs';
 import { attachPair, createAnimations, dropHeroGroups, loadedPairs, queueHeroAtlases } from '../assets/AssetLoader';
 
 export class HeroArt {
@@ -38,6 +38,11 @@ export class HeroArt {
   /** Gọi mỗi khung. `names` = hình mong muốn của các bé đang có mặt. */
   sync(names: readonly string[]) {
     this.names = names;
+    // Bạn đã đổi nghề vào giữa ván: gắn thêm tờ chân dung cặp cho HUD.
+    if (pairReady(PAIR_PORTRAITS) && !this.asked.has(PAIR_PORTRAITS) && names.some(isPair)) {
+      this.asked.add(PAIR_PORTRAITS);
+      if (!this.has(PAIR_PORTRAITS)) void attachPair(this.scene, PAIR_PORTRAITS, () => !this.dead).catch((e) => console.warn('[hình cặp] không gắn được chân dung', e));
+    }
     for (const n of names) {
       if (!isPair(n) || this.has(n)) continue;
       const ready = pairReady(n);
