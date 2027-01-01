@@ -6,6 +6,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 - Kiểm thử đổi nghề (phần đang khoá): 47/47 ca đạt; đổi qua lại không mất đồ, điểm, sao; máy bản cũ không ghi đè bản lưu mới.
 - Kiểm thử: lô L3 của nghề Người Gọi Thú (20 ca) đã chạy, không có ca hỏng.
+- K-260101-09: kiểm lại 10 ca bản đồ to: 6 đạt, 3 hỏng (chơi chung, máy khách chỉ sai việc làm tiếp theo), 1 chưa kết luận (bộ bài màn Dừng chưa chạy hết).
 - Cập nhật kịch bản kiểm: bản đồ to theo tiêu chí mới nhất (chơi chung, màn Dừng), thống nhất một mốc so mô phỏng là bản 0.9.6, kèm danh sách ca cần kiểm lại.
 - Cập nhật kịch bản kiểm: Người Gọi Thú và đổi nghề theo các quyết định mới, thêm 4 ca cho lỗi đổi nghề cần sửa trước khi mở; bản đồ to thêm ca nút hình vẽ.
 - K-993: chạy 81 ca đầu của Người Gọi Thú (chưa mở cho bé): 79 đạt, 2 đạt kèm góp ý chữ của ca, không thấy lỗi.
