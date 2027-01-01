@@ -8,7 +8,7 @@
 .sb-eff { margin-right: 6px }
 button.doll-set { background: #0b0a19cc; border: 2px solid var(--gold); border-radius: 12px; padding: 2px 4px; min-height: 44px; display: flex; gap: 4px; align-items: center; cursor: pointer }
 .sb-chip { font-style: normal; margin-left: 6px; padding: 0 6px; border: 1.5px solid var(--sb-color); border-radius: 8px; color: var(--sb-color); font-size: 12px }
-.sb-next { font-style: normal; margin-left: 6px; font-size: 12px; color: var(--text); opacity: .8 }
+.sb-next { white-space: nowrap; font-style: normal; margin-left: 6px; font-size: 12px; color: var(--text); opacity: .8 }
 .stm { font-style: normal; display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 3px; box-sizing: border-box; border: 2px solid var(--tc, #fff); border-radius: 7px; background: #0b0a19cc; color: var(--tc, #fff); font-size: 12px; line-height: 1 }
 .stm.none { opacity: .5 }
 .stc { display: inline-flex; align-items: center; gap: 3px; vertical-align: middle }
