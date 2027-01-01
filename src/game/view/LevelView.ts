@@ -11,6 +11,7 @@ import { DEPTH, FONT, RES } from '../config';
 import { towerSegments, type TowerSegment } from '@/domain/story/progress';
 import { npcCoreLook, NPC_CORE } from './npcCore';
 import { npcIcon } from './npcIcons';
+import { CLASS_PAD } from '@/app/classPad';
 import { knightNpcShapes, questMarkerBob, questMarkerLook, QUEST_MARKER_BOB } from './gearProps';
 import { paintShapes } from './gearPaint';
 
@@ -157,6 +158,16 @@ export class LevelView {
         const g = this.img(p.x, p.y, open ? 'exit_open' : 'exit_closed', color).setTint(color).setDepth(DEPTH.actors + p.y);
         this.label(p.x, p.y - 46, region?.name ?? '', region?.gateColor ?? '#FFFFFF');
         void g;
+        continue;
+      }
+      // DN-10: Bệ Đổi Nghề (hình props_class, neo chân như nhân vật). Khoá thì tắt cột sáng.
+      if (n.npcId === CLASS_PAD) {
+        if (this.scene.textures.exists('props_class')) {
+          const locked = !!n.data?.['locked'];
+          const pad = this.scene.add.sprite(p.x, p.y + 16, 'props_class', locked ? 'class_pad_locked_side/00' : 'class_pad_side/00').setScale(1 / RES).setDepth(DEPTH.actors + p.y);
+          if (!locked && !this.reduceMotion() && this.scene.anims.exists('props_class.class_pad.side')) pad.play('props_class.class_pad.side');
+        }
+        this.label(p.x, p.y - 90, 'Đổi nghề', '#2DE2FF');
         continue;
       }
       // Tên + nhãn đọc từ npcs.json (đổi tên trong file cấu hình, không sửa code).

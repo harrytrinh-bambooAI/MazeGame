@@ -37,6 +37,7 @@ import { HERO_GATE, type ChangeHeroResult } from '@/domain/commands/heroCommands
 import { heldItemIds } from '@/domain/trade/trade';
 import { buildSummary } from '@/party/summary';
 import { changeLock, type ChangeLock } from './changeLock';
+import { CLASS_PAD } from './classPad';
 import { loadSettings, saveSettings, type Settings } from './settings';
 import { createStore, type Store } from './store';
 import { deviceInfo, createLogRuntime, LOG_APP_ID, type LogRuntime } from './sessionLogger';
@@ -61,7 +62,7 @@ const LOBBY_KEEP_MS = 10 * 60_000;
 import type { TeamCardData } from '@/party/teamCard';
 import { watchPageLifecycle } from '@/party/lifecycle';
 
-export type Screen = 'loading' | 'title' | 'playing' | 'paused' | 'victory' | 'base' | 'bag' | 'settings' | 'journeys' | 'help' | 'station';
+export type Screen = 'loading' | 'title' | 'playing' | 'paused' | 'victory' | 'base' | 'bag' | 'settings' | 'journeys' | 'help' | 'station' | 'classpad';
 export type BaseTab = 'bag' | 'shop' | 'craft' | 'pet' | 'mapskin' | 'collection';
 
 export interface Toast {
@@ -270,6 +271,14 @@ export class App {
   openLobby: LanSession | null = null;
   /** Cửa sổ đổi đồ ở sảnh đang mở (TECH-100 mục 4): chưa tới bước `prep` cũng khoá. */
   tradeOpen = false;
+  /** DN-10: nút «Thử» ở Bệ. Phòng Thử (DN-11) gắn hàm vào đây, đi đường riêng, không gọi `play()`; chưa gắn thì nút mờ. */
+  tryClass: ((classId: ClassId) => void) | null = null;
+  /** DN-10: lần dựng Làng kế tiếp đặt bé cạnh Bệ (dùng một lần). */
+  standAtPad = false;
+  /** Lượt quét «Tự mặc đồ» đã hẹn / đang chạy. Đổi nghề phải huỷ và chờ hết, kẻo mặc nhầm đồ sang nghề mới. */
+  private sweepTimers = new Set<ReturnType<typeof setTimeout>>();
+  private sweepRun: Promise<unknown> | null = null;
+  private changing = false;
   /** Cờ `party6` (0.9.2b, PD-538/540): tổ 6 bé ở làng / sảnh (ván vẫn ≤ 3). Mặc định TẮT = y như 0.9.1; bật thử bằng `?party6`. */
   readonly party6 = typeof location !== 'undefined' && new URLSearchParams(location.search).has('party6');
   /** Cờ `coop` (0.9.3, E2-9/E2-10): nhiệm vụ đội — máy báo cờ `coop` cho phòng + chủ phòng thấy thẻ «Hai Đèn». Mặc định TẮT; bật thử bằng `?coop`. */
@@ -344,15 +353,15 @@ export class App {
     let swOn = this.store.get().settings.autoEquip;
     let swScreen = this.store.get().screen;
     this.store.subscribe((s) => {
-      const left = swScreen === 'playing' && s.screen !== 'playing' && s.screen !== 'paused' && s.screen !== 'bag';
+      const left = swScreen === 'playing' && s.screen !== 'playing' && s.screen !== 'paused' && s.screen !== 'bag' && s.screen !== 'classpad'; // mở Bệ xem không được đụng bản lưu
       const changed = s.charId !== swChar && !!s.charId;
       const turnedOn = s.settings.autoEquip && !swOn;
       swChar = s.charId;
       swOn = s.settings.autoEquip;
       swScreen = s.screen;
-      if (left || changed || turnedOn) setTimeout(() => this.autoSweep(), 400);
+      if (left || changed || turnedOn) this.sweepSoon(400);
     });
-    if (swChar) setTimeout(() => this.autoSweep(), 1500); // mở game với nhân vật đã lưu
+    if (swChar) this.sweepSoon(1500); // mở game với nhân vật đã lưu
     service.onEvent((e) => {
       if (e.type === 'domain') {
         const { type, ...rest } = e.event;
@@ -369,7 +378,7 @@ export class App {
         const to = Number(e.event['to']);
         this.toast(`Lên cấp ${to}!`, 'level');
         this.bus.emit('levelUp', { level: to });
-        setTimeout(() => this.autoSweep(), 300); // EQ-AUTO-04: lên cấp → món đủ cấp trong balo tự mặc
+        this.sweepSoon(300); // EQ-AUTO-04: lên cấp → món đủ cấp trong balo tự mặc
         if (to >= 10) setTimeout(() => this.tutorial('pet'), 1500);
       }
       if (e.type === 'domain' && e.event.type === 'character.unlock' && String(e.event['unlock']).startsWith('pack_')) {
@@ -404,18 +413,24 @@ export class App {
     return n;
   }
 
-  private sweeping = false;
+  private sweepSoon(ms: number) {
+    const t = setTimeout(() => {
+      this.sweepTimers.delete(t);
+      this.autoSweep();
+    }, ms);
+    this.sweepTimers.add(t);
+  }
+
   /**
    * EQ-AUTO-04: công tắc Tự mặc đồ bật → quét balo, mặc món tốt hơn (im lặng, chỉ toast từng món đã mặc) khi: lên cấp, vào nhân vật / mở game,
    * bật công tắc, nhận đồ từ đổi đồ (hook dispatch), ra khỏi ván. Chưa xong bước Mặc của coach (EQ-AUTO-02) thì chưa mặc.
    */
   autoSweep() {
-    if (this.sweeping || !this.store.get().charId || !this.store.get().settings.autoEquip || this.autoEquipPaused()) return;
-    this.sweeping = true;
-    void this.equipSweep()
+    if (this.sweepRun || this.changing || !this.store.get().charId || !this.store.get().settings.autoEquip || this.autoEquipPaused()) return;
+    this.sweepRun = this.equipSweep()
       .then((n) => n && this.bump())
       .catch(() => {})
-      .finally(() => (this.sweeping = false));
+      .finally(() => (this.sweepRun = null));
   }
 
   /** Quét balo: mặc mọi món OWNED chưa mặc mà hợp + tốt hơn hẳn (`item.equip` thường). Trả số món đã mặc. */
@@ -447,7 +462,7 @@ export class App {
       return v ? new Set([...v.items.values()].filter((i) => i.state === 'OWNED').map((i) => i.id)) : null;
     };
     svc.dispatch = (async (cmd: Parameters<GameService['dispatch']>[0]) => {
-      const skip = !this.store.get().settings.autoEquip || this.autoEquipPaused() || /^(item\.|sales\.|autosell\.|dev\.|cheat\.)/.test(cmd.type) || cmd.charId !== this.store.get().charId;
+      const skip = !this.store.get().settings.autoEquip || this.autoEquipPaused() || /^(item\.|sales\.|autosell\.|dev\.|cheat\.|character\.change)/.test(cmd.type) || cmd.charId !== this.store.get().charId;
       const before = skip ? null : owned(cmd.charId);
       const out = await inner(cmd);
       if (!out.ok || !before) return out;
@@ -832,29 +847,43 @@ export class App {
    */
   async changeHero(choice: { classId?: ClassId; kid?: Kid; gender?: Gender }): Promise<boolean> {
     const { charId, levelId } = this.store.get();
-    if (!HERO_GATE.live || !charId) return false;
+    if (!HERO_GATE.live || !charId || this.changing) return false;
+    this.changing = true;
+    try {
+      for (const t of this.sweepTimers) clearTimeout(t);
+      this.sweepTimers.clear();
+      await this.sweepRun; // đang quét dở thì cho xong bằng nghề cũ rồi mới cất bộ
+      return await this.applyHero(charId, levelId ?? '', choice);
+    } finally {
+      this.changing = false;
+    }
+  }
+
+  private async applyHero(charId: string, levelId: string, choice: { classId?: ClassId; kid?: Kid; gender?: Gender }): Promise<boolean> {
     if (this.changeLock()) {
       this.toast('🔒', 'warn');
       return false;
     }
-    const r = await this.cmd<ChangeHeroResult>('character.change', { classId: choice.classId, kid: choice.kid, gender: choice.gender, levelId: levelId ?? '' });
+    const r = await this.cmd<ChangeHeroResult>('character.change', { classId: choice.classId, kid: choice.kid, gender: choice.gender, levelId });
     if (!r) return false;
     if (!r.changed) return true;
     const view = this.service.view(charId)!;
     const c = view.character;
     this.store.set((s) => ({ characters: s.characters.map((x) => (x.id === charId ? c : x)), accounts: { ...s.accounts, [charId]: accountSummary(this.content, view) } }));
     // Phòng giữ lại: hồ sơ và tóm tắt của cùng nghề đi trong một tin `hello`.
-    const room = this.lobbySess?.room;
+    const held = this.lobbySess ?? this.openLobby; // sảnh đang mở thì phiên nằm ở `openLobby`
+    const room = held?.room;
     if (room) {
       const old = room.members.find((m) => m.seat === room.me)?.hero;
       const { n, lk: _lk, ...keep } = old ?? {}; // HP-4: `lk` theo bé sau khi đổi, không giữ của lần trước
       // A4: tên theo bé đang chơi (phòng có thể giữ từ bé trước); đang ẩn tên thì vẫn không gửi.
-      this.lobbySess!.setHero({ ...keep, ...(n === undefined ? {} : { n: c.name.slice(0, 12) }), cls: c.classId, g: c.gender === 'female' ? 'f' : 'm', lv: Math.max(1, Math.min(999, c.level)), ...lookOf(c) }, buildSummary(this.content, c, view.items));
+      held!.setHero({ ...keep, ...(n === undefined ? {} : { n: c.name.slice(0, 12) }), cls: c.classId, g: c.gender === 'female' ? 'f' : 'm', lv: Math.max(1, Math.min(999, c.level)), ...lookOf(c) }, buildSummary(this.content, c, view.items));
     }
     if (this.accounts instanceof SyncedAccountStore) void this.accounts.push(charId);
     // Dựng lại cảnh thay vì vá hình tại chỗ (TECH-100 4).
     // A3: trong lúc ghi lệnh bé có thể đã vào ván chung / đang chờ ⏳; `play` lúc này sẽ đóng ván đó.
     if (this.store.get().inVillage && this.store.get().charId === charId && !this.party && !this.waitSess) {
+      this.standAtPad = this.store.get().screen === 'classpad';
       await this.play(charId, 'village');
       this.store.set({ inVillage: true });
     }
@@ -1035,6 +1064,7 @@ export class App {
   async npcTalk(npcId: string) {
     const c = this.character;
     if (!c) return;
+    if (npcId === CLASS_PAD) return this.openClassPad();
     await this.epilogueMeet(npcId);
     const npc = this.content.npcs.get(npcId);
     switch (npc?.service) {
@@ -1075,6 +1105,17 @@ export class App {
   /** Đang ở tổ từ 2 bé: các lối vào chế độ một mình (Thử Luyện, trạm vùng) bị khoá, không tách bé khỏi tổ (PD-620). */
   get inGroup(): boolean {
     return !!this.party && this.party.info.party.length >= 2;
+  }
+
+  /** DN-10: Bệ mở được cả khi nút Đổi đang khoá (xem trước và «Thử» vẫn dùng). */
+  openClassPad() {
+    if (!HERO_GATE.live || !this.character) return;
+    if (this.store.get().screen === 'playing') this.bus.emit('pause', undefined);
+    this.store.set({ screen: 'classpad' });
+  }
+
+  closeClassPad() {
+    this.backToVillageOr('title');
   }
 
   openStation(npcId: string) {

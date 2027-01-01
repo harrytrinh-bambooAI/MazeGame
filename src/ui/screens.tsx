@@ -8,6 +8,7 @@ import type { CharacterRecord, Gender } from '@/domain/records';
 import { nameKey } from '@/domain/character/character';
 import { titleOf } from '@/domain/character/collection';
 import { BaseScreen } from './base';
+import { ClassPad } from './classPad';
 import { CoopIcon, Icon, itemIconFrame } from './icons';
 import type { ItemRecord } from '@/domain/records';
 import { isShortRun } from '@/domain/race';
@@ -91,6 +92,7 @@ export function Root({ app }: { app: App }) {
       {screen === 'journeys' && <JourneysOverlay app={app} />}
       {screen === 'help' && <HelpScreen app={app} />}
       {screen === 'station' && <StationScreen app={app} />}
+      {screen === 'classpad' && <ClassPad app={app} />}
       <RaceLayer app={app} />
       <RestNudge app={app} />
       <QuestBoard />

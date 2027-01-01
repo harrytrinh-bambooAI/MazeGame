@@ -34,6 +34,8 @@ import type { CharacterRecord } from '@/domain/records';
 import type { LevelDef } from '@/sim/level';
 import { TILE } from '@/sim/grid';
 import { levelRegion, resolveLevel } from '@/sim/resolveLevel';
+import { withClassPad } from '@/app/classPad';
+import { HERO_GATE } from '@/domain/commands/heroCommands';
 import { genArgsFor, takePrefetched } from '../mazeGen/asyncLevel';
 import type { SimEvent } from '@/sim/types';
 import { STEP_MS, World, center, type WorldSnapshot } from '@/sim/world';
@@ -281,7 +283,9 @@ export class MazeScene extends Phaser.Scene {
     const resolved =
       (genArgs && takePrefetched(genArgs)) ??
       (party ? resolveLevel(content, this.data_.levelId, party.info.start.lv, this.isVillage ? undefined : char, genArgs!.partyN) : resolveLevel(content, this.data_.levelId, char.level, char));
-    const level = resolved.level;
+    // DN-10: Bệ Đổi Nghề chỉ có khi cờ bật.
+    const level = this.isVillage && HERO_GATE.live ? { ...resolved.level, ...withClassPad(resolved.level, app.standAtPad, !!app.changeLock()) } : resolved.level;
+    app.standAtPad = false;
     app.setRunName(resolved.name);
     this.world = this.makeWorld(level, char);
 

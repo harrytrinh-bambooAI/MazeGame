@@ -17,7 +17,7 @@ export const KID_PRESET: Record<Kid, { name: string; gender: Gender; head: Class
   kem: { name: 'Kem', gender: 'female', head: 'mage' },
 };
 /** Icon nghề = vũ khí khởi đầu (đầu giờ chỉ người, không chỉ nghề). */
-const CLASS_ICON: Record<ClassId, string> = { guardian: 'atk_sword', ranger: 'atk_bow', mage: 'atk_wand', assassin: 'atk_twin_dagger', alchemist: 'atk_potion_flask', beastmaster: 'atk_whistle' };
+export const CLASS_ICON: Record<ClassId, string> = { guardian: 'atk_sword', ranger: 'atk_bow', mage: 'atk_wand', assassin: 'atk_twin_dagger', alchemist: 'atk_potion_flask', beastmaster: 'atk_whistle' };
 
 interface Props {
   classes: ClassDef[];
