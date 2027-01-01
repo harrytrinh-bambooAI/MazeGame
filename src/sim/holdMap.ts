@@ -54,6 +54,23 @@ export function holdLevel(id: string, regionId: string, level: number): LevelDef
   return { id, regionId, level, grid, spawns: [{ id: 'hero1', kind: 'hero', tx, ty }, { id: 'hold1', kind: 'hold', tx: HOLD_LAYOUT.gate[0]!.tx, ty: HOLD_LAYOUT.gate[0]!.ty }] };
 }
 
+/** Số quái phá cổng của đợt (AC-102-4-18). */
+export const holdRushers = (content: Content, kids: number, wave: number): number => content.hold.rushers[String(kids)]?.[wave] ?? 0;
+
+/**
+ * Từng nhóm của đợt có mấy quái phá cổng: chia từ nhóm cuối ngược lên, mỗi vòng mỗi nhóm một con; nhóm hết cận chiến thì bỏ qua.
+ * Trong nhóm, chúng là các con cận chiến cuối.
+ */
+export function holdRushGroups(content: Content, regionId: string, kids: number, wave: number): number[] {
+  const melee = content.hold.enemyByRegion[regionId]![0];
+  const room = holdWave(content, regionId, kids, wave).map((g) => g.filter((id) => id === melee).length);
+  const out = room.map(() => 0);
+  let left = Math.min(holdRushers(content, kids, wave), room.reduce((a, b) => a + b, 0));
+  while (left > 0)
+    for (let i = out.length - 1; i >= 0 && left > 0; i--) if (out[i]! < room[i]!) (out[i]!++, left--);
+  return out;
+}
+
 /**
  * Một đợt (`wave` tính từ 0) cho đội `kids` bé: các nhóm ra cách nhau `groupIntervalMs`, mỗi nhóm là mã quái theo vùng.
  * BALANCE 3.3: xếp cận chiến → bắn xa → giáp rồi cắt đều, nhóm đầu nhận con lẻ.

@@ -13,7 +13,15 @@ import { HOLD_ID, type HoldInstance } from './mechanisms/hold';
 export interface BotOptions {
   /** Có mở hết rương không (mặc định có). */
   chests?: boolean;
+  /**
+   * «Giữ Cổng», bot đo độ khó (BALANCE 2.6, 2.9). `child` = «bé nhỏ»: chỉ đánh thường, thấy quái và vùng cam chậm 1 giây.
+   * `forget` = «quên cổng»: chỉ đánh quái phá cổng khi không còn con nào khác.
+   */
+  holdPersona?: 'child' | 'forget';
 }
+
+/** «Bé nhỏ» phản ứng sau chừng này. */
+const CHILD_REACT_MS = 1000;
 
 export class Bot {
   private interactToggle = false;
@@ -32,6 +40,25 @@ export class Bot {
   ) {
     this.opts = typeof optsOrSeat === 'number' ? {} : optsOrSeat;
     this.seat = typeof optsOrSeat === 'number' ? optsOrSeat : seat;
+  }
+
+  /** «Bé nhỏ»: mốc lần đầu thấy từng thứ (quái theo nhóm việc, vùng cam); mất đi rồi thấy lại thì đếm lại. */
+  private readonly noticed = new Map<string, number>();
+
+  private reacted(key: string, there: boolean): boolean {
+    if (this.opts.holdPersona !== 'child') return there;
+    if (!there) {
+      this.noticed.delete(key);
+      return false;
+    }
+    let at = this.noticed.get(key);
+    if (at === undefined) this.noticed.set(key, (at = this.w.time));
+    return this.w.time - at >= CHILD_REACT_MS;
+  }
+
+  /** «Quên cổng»: còn con khác thì coi như không thấy quái phá cổng. */
+  private skips(e: Enemy): boolean {
+    return this.opts.holdPersona === 'forget' && e.rusher && this.w.enemies.some((o) => o.targetable && !o.rusher);
   }
 
   private get h() {
@@ -167,7 +194,7 @@ export class Bot {
     }
     if (hold.ph !== 'wave' && hold.ph !== 'boss') return stay;
     const gate = center(HOLD_LAYOUT.gate[1]!);
-    const foes = w.enemies.filter((e) => e.targetable);
+    const foes = w.enemies.filter((e) => this.reacted(`go${e.uid}`, e.targetable) && !this.skips(e));
     const atGate = foes.filter((e) => hold.slots.includes(e.uid));
     const from = atGate.length ? h.pos : gate;
     const e = (atGate.length ? atGate : foes).sort((a, b) => Math.hypot(a.pos.x - from.x, a.pos.y - from.y) - Math.hypot(b.pos.x - from.x, b.pos.y - from.y))[0];
@@ -192,7 +219,7 @@ export class Bot {
     // Đứng trong vùng cam đòn quái (sóng xung kích, chỗ trồi lên, dải tia…) → bước ra chỗ an toàn trước đã.
     // Né có "quỹ" thời gian: tối đa 2 s liền, hồi chậm khi không né → bị bắn liên tục từ bên kia nước/tường thì vẫn
     // đi tiếp làm nhiệm vụ (chịu chút sát thương còn hơn né mãi tại chỗ).
-    const danger = !upstairs && w.inDanger(h.pos, h.radius + 4) && w.enemies.some((e) => e.alive && Math.hypot(e.pos.x - h.pos.x, e.pos.y - h.pos.y) < 9 * TILE);
+    const danger = this.reacted('danger', !upstairs && w.inDanger(h.pos, h.radius + 4) && w.enemies.some((e) => e.alive && Math.hypot(e.pos.x - h.pos.x, e.pos.y - h.pos.y) < 9 * TILE));
     this.dodgeBudget = danger ? this.dodgeBudget - 1 : Math.min(120, this.dodgeBudget + 0.25);
     if (danger && this.dodgeBudget > 0) {
       const safe = this.safeSpot();
@@ -216,7 +243,7 @@ export class Bot {
       // Bắn xa: quái bên kia hố/cầu gãy (thấy nhưng đạn không bay qua, cũng không lội qua) → bỏ qua, đi làm mục tiêu
       // (vd. lắp cầu) thay vì đứng ép mép nước mãi (S3-c, gen:mist_swamp:ea-mage).
       const across = h.ranged && !w.grid.lineOfSight(h.pos.x, h.pos.y, e.pos.x, e.pos.y, true);
-      if (d < 3 * TILE && (!target || d < target.d) && walkable && !across) target = { pos: e.pos, d, enemy: e };
+      if (this.reacted(`hit${e.uid}`, d < 3 * TILE && walkable && !across) && !this.skips(e) && (!target || d < target.d)) target = { pos: e.pos, d, enemy: e };
     }
     if (target) {
       const dx = target.pos.x - h.pos.x;
@@ -232,7 +259,7 @@ export class Bot {
         const l = Math.hypot(to.x - h.pos.x, to.y - h.pos.y) || 1;
         return { mx: ((to.x - h.pos.x) / l) * 0.05, my: ((to.y - h.pos.y) / l) * 0.05, attack: false, interact: false, skill: potion };
       }
-      const skill = this.readyBeast() ?? this.readySkill((s) => s.element === 'doc') ?? (h.skills.K && h.mana >= h.skillCost(h.skills.K) && w.time >= (h.cooldownUntil.K ?? 0) ? ('K' as const) : null);
+      const skill = this.readyBeast() ?? this.readySkill((s) => s.element === 'doc') ?? (this.opts.holdPersona !== 'child' && h.skills.K && h.mana >= h.skillCost(h.skills.K) && w.time >= (h.cooldownUntil.K ?? 0) ? ('K' as const) : null);
       if (h.ranged) {
         // Giữ khoảng 2–4 ô, bắn khi nhìn thấy. Quái giáp trước đang chặn: lại gần dụ nó húc, chờ giáp mở rồi bắn.
         const shielded = this.frontBlocked(target.enemy);
@@ -440,6 +467,7 @@ export class Bot {
 
   /** Ô chiêu đầu tiên khớp `ok` đã đủ mana và hết hồi. */
   private readySkill(ok: (s: NonNullable<World['hero']['skills']['K']>) => boolean): 'K' | 'L' | 'SPACE' | null {
+    if (this.opts.holdPersona === 'child') return null;
     const h = this.h;
     for (const k of ['K', 'L', 'SPACE'] as const) {
       const sk = h.skills[k];

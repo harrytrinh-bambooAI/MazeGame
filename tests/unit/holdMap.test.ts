@@ -78,7 +78,7 @@ describe('map «Giữ Cổng»', () => {
   });
 });
 
-describe('bảng đợt «Giữ Cổng» (BALANCE v1.04 mục 2.2, 2.8, 3.3)', () => {
+describe('bảng đợt «Giữ Cổng» (BALANCE 2.2, 3.3; 1–3 bé chỉnh theo 2.9, K-220)', () => {
   const sizes = (kids: number, w: number) => holdWave(content, 'forest', kids, w).map((g) => g.length);
   const byRole = (kids: number, w: number) => {
     const all = holdWave(content, 'forest', kids, w).flat();
@@ -87,9 +87,9 @@ describe('bảng đợt «Giữ Cổng» (BALANCE v1.04 mục 2.2, 2.8, 3.3)', (
 
   it('số con từng loại đúng bảng 1–6 bé', () => {
     const table = [
-      [[4, 0, 0], [5, 1, 0], [4, 2, 2]],
-      [[6, 0, 0], [7, 2, 0], [6, 3, 3]],
-      [[8, 0, 0], [9, 3, 0], [8, 4, 4]],
+      [[5, 0, 0], [6, 1, 0], [5, 2, 2]],
+      [[8, 0, 0], [9, 2, 0], [8, 3, 3]],
+      [[11, 0, 0], [12, 3, 0], [11, 4, 4]],
       [[9, 0, 0], [11, 3, 0], [10, 4, 4]],
       [[10, 0, 0], [12, 3, 0], [10, 5, 5]],
       [[11, 0, 0], [13, 4, 0], [12, 5, 5]],
@@ -98,11 +98,11 @@ describe('bảng đợt «Giữ Cổng» (BALANCE v1.04 mục 2.2, 2.8, 3.3)', (
   });
 
   it('đợt ra 3 / 4 / 5 nhóm; chia lẻ thì nhóm đầu nhận thêm', () => {
-    expect([0, 1, 2].map((w) => sizes(1, w))).toEqual([[2, 1, 1], [2, 2, 1, 1], [2, 2, 2, 1, 1]]);
-    expect([0, 1, 2].map((w) => sizes(2, w))).toEqual([[2, 2, 2], [3, 2, 2, 2], [3, 3, 2, 2, 2]]);
-    expect([0, 1, 2].map((w) => sizes(3, w))).toEqual([[3, 3, 2], [3, 3, 3, 3], [4, 3, 3, 3, 3]]);
+    expect([0, 1, 2].map((w) => sizes(1, w))).toEqual([[2, 2, 1], [2, 2, 2, 1], [2, 2, 2, 2, 1]]);
+    expect([0, 1, 2].map((w) => sizes(2, w))).toEqual([[3, 3, 2], [3, 3, 3, 2], [3, 3, 3, 3, 2]]);
+    expect([0, 1, 2].map((w) => sizes(3, w))).toEqual([[4, 4, 3], [4, 4, 4, 3], [4, 4, 4, 4, 3]]);
     expect(sizes(4, 0)).toEqual([3, 3, 3]);
-    expect(holdWave(content, 'forest', 1, 2)).toEqual([['moss_wolf', 'moss_wolf'], ['moss_wolf', 'moss_wolf'], ['leaf_beetle', 'leaf_beetle'], ['leaf_pangolin'], ['leaf_pangolin']]);
+    expect(holdWave(content, 'forest', 1, 2)).toEqual([['moss_wolf', 'moss_wolf'], ['moss_wolf', 'moss_wolf'], ['moss_wolf', 'leaf_beetle'], ['leaf_beetle', 'leaf_pangolin'], ['leaf_pangolin']]);
   });
 
   it('mỗi vùng đủ cận chiến, bắn xa, giáp; không quái hỗ trợ', () => {
