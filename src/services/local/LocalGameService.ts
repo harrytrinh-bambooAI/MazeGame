@@ -64,6 +64,11 @@ export class LocalGameService implements GameService {
   }
 
   /** Vào chế độ thử: từ đây `view()` trả nhân vật do `build` dựng từ bản THẬT (gọi lại = đổi nghề thử), không ghi gì xuống kho. */
+  private heroChanges = 0;
+  get changingHero() {
+    return this.heroChanges > 0;
+  }
+
   startTrial(charId: string, build: (real: CharacterView) => CharacterView) {
     const real = this.processor.view(charId);
     if (!real) throw new Error('Không tìm thấy nhân vật.');
@@ -220,7 +225,9 @@ export class LocalGameService implements GameService {
   async dispatch<R = unknown>(cmd: CommandInput): Promise<CommandOutcome<R>> {
     // Một cửa: thưởng, lưu lượt dở, dùng đồ, nhiệm vụ, thành tích, giờ chơi đều đi qua đây.
     if (this.trial) return { ok: false, error: { code: 'TRIAL', message: TRIAL } };
-    const out = await this.processor.dispatch<R>(cmd);
+    const change = cmd.type === 'character.change' ? 1 : 0;
+    this.heroChanges += change;
+    const out = await this.processor.dispatch<R>(cmd).finally(() => (this.heroChanges -= change));
     if (out.ok) for (const event of out.events) this.emit({ type: 'domain', charId: cmd.charId, event });
     return out;
   }
