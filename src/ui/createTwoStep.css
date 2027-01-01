@@ -1,0 +1,42 @@
+/* DN-9: tạo mới hai bước. Nền và nút ▶ dùng của .lobby-reg (registerLobby.css). Số đo theo CLASS-CHANGE-100 mục 3. */
+.lobby-reg .ts { position: relative; display: grid; grid-template-columns: minmax(0, 195fr) minmax(0, 444fr); grid-template-rows: 46px minmax(0, 1fr); gap: 6px 10px; width: 100%; max-width: 860px; height: 100%; min-width: 0 }
+/* Chừa 56 px góc trái cho nút 🔄 Tải lại (.reload-chip, 48 px). */
+.ts-top { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-width: 0; padding-left: 56px }
+.ts-back { width: 46px; min-width: 46px; height: 46px; padding: 0; font-size: 22px }
+.ts-steps { display: flex; align-items: center; gap: 4px; color: var(--muted) }
+.ts-steps > span { display: flex; align-items: center; gap: 4px; padding: 3px 10px; border: 2px solid var(--line); border-radius: 999px; font-size: 13px }
+.ts-steps > span.on { color: var(--text); border-color: var(--cyan) }
+.ts-corner { margin-left: auto; display: flex; align-items: center; gap: 6px }
+.ts-corner .btn { min-width: 46px; min-height: 46px; padding: 0 10px; font-size: 20px }
+.ts-who { display: flex; align-items: center; gap: 6px; padding: 4px 12px; border: 2px solid var(--line); border-radius: 14px }
+
+.ts-hero { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; overflow: hidden; background: radial-gradient(ellipse 42% 7% at 50% 84%, color-mix(in srgb, var(--cls) 70%, transparent), transparent) }
+.ts-hero .asprite { position: relative; flex: none }
+
+.ts-side { display: flex; flex-direction: column; justify-content: center; gap: 8px; min-width: 0; min-height: 0 }
+.ts-side > small { font-size: 12px; line-height: 1.2; min-height: 0 }
+.ts-side > small:empty { display: none }
+.lobby-reg .ts-side .lobby-play { flex: none; min-height: 56px; height: 56px }
+
+.ts-kids { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; flex: 0 1 170px; min-height: 0 }
+.ts-classes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 8px; flex: 0 1 286px; min-height: 0 }
+.ts-classes.n3 { flex-basis: 252px }
+.lobby-reg .ts-card { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 44px; padding: 4px; color: var(--text); background: color-mix(in srgb, var(--class-color, #2f6bff) 18%, #1a1d40); border: 2px solid color-mix(in srgb, var(--class-color, #2f6bff) 45%, transparent); border-radius: 14px; overflow: hidden; cursor: pointer }
+.lobby-reg .ts-card[aria-checked='true'] { border: 3px solid var(--cyan); box-shadow: 0 0 14px color-mix(in srgb, var(--cyan) 60%, transparent) }
+.ts-card[aria-checked='true']::after { content: '✔'; position: absolute; top: 3px; right: 3px; width: 18px; height: 18px; border-radius: 50%; background: #7ce85a; color: #10240a; font-size: 12px; line-height: 18px }
+.ts-pic { position: relative; flex: 1 1 0; align-self: stretch; min-height: 0; overflow: hidden }
+.ts-pic .asprite { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) }
+.ts-name { display: flex; align-items: center; gap: 4px; flex: none; font-family: var(--font-title); font-size: 13px; line-height: 1.2; white-space: nowrap }
+
+.ts-row { display: flex; align-items: center; gap: 6px; min-width: 0 }
+.lobby-reg .ts-gender { flex: none; min-height: 46px; min-width: 66px; padding: 0 8px; background: #1a1d40cc; color: var(--text); white-space: nowrap }
+.lobby-reg .ts-gender[aria-checked='true'] { color: var(--cyan); border-color: var(--cyan) }
+.lobby-reg .ts-row input.name { flex: 1; width: 0; min-width: 0; min-height: 46px; box-sizing: border-box; font-size: 1.05em; padding: 6px 12px; border-color: var(--cyan) }
+.ts-row .name-dice { flex: none; width: 46px; height: 46px }
+
+/* Bàn phím ảo (K-939 / K-260101-43): khung thấp chỉ giữ ô tên và nút chính. */
+@container lobby (max-height: 280px) {
+  .lobby-reg .ts { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) }
+  .ts-top, .ts-hero, .ts-kids { display: none }
+  .ts-side { width: min(100%, 444px); justify-self: center; gap: 6px }
+}
