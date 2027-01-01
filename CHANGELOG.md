@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chốt cách mở ba nghề mới ở 1.0.0 (giảm sức Phi Tiêu, giữ Móng Vuốt; Dược Sĩ đạt) và sáu điểm màn chơi 4–6 bé.
 - Tài liệu: đo xong vòng 3, đề xuất giảm nhẹ Phi Tiêu và tăng nhẹ Móng Vuốt của Sát Thủ, Dược Sĩ giữ nguyên; chờ chốt, game chưa đổi (K-251231-997).
 - Tài liệu: đặt ngưỡng cân bằng cho Người Gọi Thú (thú giúp bao nhiêu, đứng yên thì không được thắng) và cách đo trước khi mở nghề (K-251231-997).
 - (Tài liệu, chơi chung) Cách làm để bé rớt mạng lúc thắng, đang đứng ở Làng, tự đi cùng đội vào ván kế; game chưa đổi (K-260101-120).

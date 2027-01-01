@@ -1,7 +1,7 @@
 # BALANCE-100-GOI-THU · Ngưỡng cân bằng Người Gọi Thú, kế hoạch đo, số mượn tạm
-Phiên bản: v1.01 · 2027-01-01 · (BA) Kane (BA-2) · thẻ K-251231-997 (S99-06, AC-099-11-4; gộp K-251231-979, K-260101-07)
+Phiên bản: v1.02 · 2027-01-01 · (BA) Kane (BA-2) · thẻ K-251231-997 (S99-06, AC-099-11-4; gộp K-251231-979, K-260101-07)
 
-**Là đề xuất, Mia (PO) quyết. Mọi số là [TẠM]. Chưa đo lượt nào của Gọi Thú.** Không sửa `src/`, US, PD.
+**Mia đã chốt (PD-956..962, K-260101-138), trước khi đọc số đo vòng 1. Mọi số là [TẠM].** Nhận số ngưỡng mục 2; **chặn mở:** N1, N2, N4, trần vùng, T2b, T3a, T3b; **ghi nhận:** T1, T2a, N3, N5 vượt đúng 1 lần ở ≤ 1 ô mỗi vũ khí (PD-956, 964). Mục 5: Phi Tiêu 0,35 nhận; **Móng Vuốt giữ 1,20** (không nhận 1,25, PD-962). Mục 6 đã đóng. Mọi chỗ ghi khác dưới đây thua PD.
 
 ## 0. Nguồn
 | Nội dung | Nguồn |
@@ -135,5 +135,6 @@ Helen báo đủ 137 / 137 lúc 21:06 ngày 01/01. Số dưới đây là tổng
 - Bảng hệ 22 quái (S99-12) ngoài thẻ này.
 
 ## Lịch sử
+- v1.02 · 2027-01-01 · Mia chốt: PD-956..962 (chia chặn / ghi nhận, Móng Vuốt giữ 1,20) · (PO) Mia
 - v1.01 · 2027-01-01 · điền mục 5 bằng 137 lượt vòng 3; +Q-997-6, Q-997-7 · (BA) Kane
 - v1.00 · 2027-01-01 · tạo: ngưỡng N1..N5 + T1..T3, kế hoạch đo hai vòng, đề xuất 4 nhóm số, khung bảng Sát Thủ / Dược Sĩ · (BA) Kane

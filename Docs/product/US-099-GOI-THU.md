@@ -1,4 +1,4 @@
-Phiên bản: v1.12 · 2027-01-01
+Phiên bản: v1.13 · 2027-01-01
 
 # 0.9.9 · Người Gọi Thú (hệ Sinh Vật + Thực vật) · User Story + AC Dev-Ready
 
@@ -90,7 +90,7 @@ Bảng AC: **Mã · Gốc · Cho · Khi · Thì · Kiểm bằng.**
 | AC-099-2-6 | PD-746 · TECH-099 mục 2 | Đã có 2 vật thú của một bé, hoặc 4 trong ván | Gọi thêm một vật thú | Vật cũ nhất (của bé đó; với trần ván là của cả ván) tắt, vật mới hiện; không bao giờ quá 2 mỗi bé và 4 mỗi ván. Rừng Thú (`grove`) không tính vào trần và không đẩy vật thú nào ra (`sim/beasts.ts:36`, `:46-56`) | vitest |
 | AC-099-2-7 | TECH 2.3 | Vật thú đang đứng cạnh quái | Quái chọn mục tiêu, bé đi ngang | Quái không nhắm vật thú; vật thú không chặn bé, quái, đạn; chỉ tường chặn thú chớp | vitest |
 | AC-099-2-8 | `setMapPause` | Chơi một mình | Tạm dừng 10 s rồi chơi tiếp | Thời hạn vật thú không trôi trong lúc dừng | vitest |
-| AC-099-2-9 | TECH 2.3 | Pet đồng hành đang theo bé | Gọi thú | Pet vẫn đi theo, không đánh; hình thú của nghề khác hẳn hình pet (khung atlas khác) | vitest + ảnh |
+| AC-099-2-9 | TECH 2.3 | Pet đồng hành đang theo bé | Gọi thú | Pet vẫn đi theo, vẫn đánh 25 % công như thường (AC-099-6-4, PD-973); hình thú của nghề khác hẳn hình pet (khung atlas khác) | vitest + ảnh |
 | AC-099-2-10 | PD-746 | Gấu, chim, hổ, thú cây, cây lớn đang ở lại | Nhìn trong đủ thời hạn, cả máy chủ phòng và máy khách | Thấy thú đang làm gì: gấu kéo quái lại, chim gắn dấu, đòn của hổ phát ra từ chỗ hổ, thú cây và cây lớn trói / hồi; không lúc nào hình còn mà hết tác dụng, hay còn tác dụng mà mất hình | e2e + ảnh đầu, giữa, cuối thời hạn |
 
 ### US-099-3 · Hệ Sinh Vật
@@ -276,7 +276,7 @@ AC-099-9-10..13 làm ở 1.0.0, trước khi bật cờ (K-260101-13); thay ph�
 | AC-099-10-4 | PLAN 3.1 | Mọi hình thú | Đo | Sói, chim, thú nhỏ ≤ 1 ô; gấu, hổ, cây lớn ≤ 2 × 2 ô [TẠM] (Dom); không che nút và khung HUD | ảnh 667×375 |
 | AC-099-10-5 | PLAN 3.1 | Hình thú | Dom, Mia xem | Thú ngầu, dáng anh hùng (giáp, mắt neon), không vẽ kiểu dễ thương (PD-832); đòn cắn không máu, không vết thương; thú tan thành dấu chân sáng, không "chết" | review |
 | AC-099-10-6 | luật cứng | Giảm chuyển động bật | Gọi thú | Thú chớp hiện tại đích khung đầu trong ≤ 300 ms, không bay, không nhấp nháy, không rung màn; hiệu lực không đổi | e2e 2 ảnh |
-| AC-099-10-7 | PLAN 0.8 | 3 bé Gọi Thú, máy thấp, 667×375 | Gọi thú liên tục 60 s | ≥ 30 fps; hạt / vòng cùng lúc ≤ 60 (gộp khi vượt); kết quả sim không đổi theo cấu hình máy | bench `BENCH=1 BENCH_N=3` + máy thật |
+| AC-099-10-7 | PLAN 0.8 | 3 bé Gọi Thú, máy thấp, 667×375 | Gọi thú liên tục 60 s | ≥ 30 fps; hạt / vòng cùng lúc ≤ 60 (gộp khi vượt); kết quả sim không đổi theo cấu hình máy. Phần máy thật làm trước deploy 1.0.3 (G7, PD-964). | bench `BENCH=1 BENCH_N=3` + máy thật |
 | AC-099-10-8 | luật cứng | Ô 3 chiêu | Xem 2 cỡ màn | Icon đúng chiêu, nút ≥ 44 px, hồi chiêu hiện như nghề khác, không thêm nút mới | e2e |
 | AC-099-10-9 | PD-705 · luật trẻ em | Mọi tên, mô tả, tên đọc của nghề | Quét | 0 chữ "giết"; mô tả chiêu ≤ 12 từ; 0 chat chữ, 0 dữ liệu cá nhân; không tên thú do bé gõ | vitest quét chuỗi + Mia |
 | AC-099-10-10 | luật cứng | Co-op | Quét | Không chiêu thú nào đánh, trói, kéo bé khác | vitest |
@@ -288,7 +288,7 @@ AC-099-9-10..13 làm ở 1.0.0, trước khi bật cờ (K-260101-13); thay ph�
 | AC-099-11-1 | CLAUDE.md | Mọi thẻ code | Trước handoff | `npx vitest run src/sim/golden` và bitparity đạt 100 %; `git diff --stat v0.9.6 -- src/sim/golden` = 0 dòng, ngoại lệ tối đa 1 dòng kiểu dữ liệu vũ khí ở `scenarios.ts` (Jarvis duyệt) | lệnh máy |
 | AC-099-11-2 | PD-729 | `cls4` và `elements` tắt | Chạy 5 nghề cũ | Hành vi và số giống 0.9.8 từng bit; không rút thêm `rng` | golden + vitest |
 | AC-099-11-3 | CLAUDE.md | Mọi thẻ code | Trước handoff | `node tools/check-boundaries.mjs` sạch; `npx tsc --noEmit` sạch; `npm run build` sạch | lệnh máy |
-| AC-099-11-4 | PD-661 · S99-06 · PD-659 (b) | Bench nghề mới, 5 vùng × ≥ 3 seed, Chromium, 2 vòng | Đo | Từng ngưỡng của S99-06 ghi Đạt / Không đạt | báo cáo Helen |
+| AC-099-11-4 | PD-661 · S99-06 · PD-659 (b) | Bench nghề mới, 5 vùng × ≥ 3 seed, Chromium, 2 vòng | Đo | Từng ngưỡng của S99-06 ghi Đạt / Không đạt. Headless là số chính, mỗi vũ khí mỗi vòng 1 ô Chromium (PD-958); ngưỡng chặn / ghi nhận theo PD-956. | báo cáo Helen |
 | AC-099-11-5 | PD-659 (c) | Bot một mình và 3 bé | Chạy ván | Bot gọi thú ≥ 1 lần mỗi ván; 0 ngoại lệ, 0 lượt kẹt | vitest bot |
 | AC-099-11-6 | PD-659 (e) | Đổi số hoặc AC trong tệp này | Sửa | Lịch sử liệt kê AC / TC bị kéo theo | review |
 
@@ -352,6 +352,7 @@ AC-099-9-10..13 làm ở 1.0.0, trước khi bật cờ (K-260101-13); thay ph�
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.13 | 2027-01-01 | K-260101-138: PD-958 (AC-099-11-4 headless + 1 ô Chromium mỗi vũ khí mỗi vòng), PD-973 (chữ AC-099-2-9), PD-964 (máy thật của AC-099-10-7 làm ở G7). Số AC không đổi | (PO) Mia |
 | v1.12 | 2027-01-01 | K-260101-37: AC-099-6-4 sửa chữ theo PD-883 (pet 25 % công hiện tại, đã gồm đồ và cây); mã không đổi. TC: TC-099-6-5 giữ cách chấm, đóng Q-QC-099-5 (June) | (BA) Celine |
 | v1.11 | 2027-01-01 | K-260101-29: AC-099-6-4, 8-6 theo PD-868 (dấu chim +6 % cả đòn pet); +AC-099-9-10..13 theo PD-869 (nút «Bắt đầu» khi phòng có nghề còn khoá). Dòng AC: 114 → 118. TC kéo theo (June): sửa TC-099-6-5 (AC 6-4), TC-099-8-6; thêm ca mới cho AC 9-10..13 (số TC 9-10..12 đã dùng cho ý khác) | (BA) Celine |
 | v1.10 | 2027-01-01 | K-251231-992: AC-099-11-1 mốc golden `v0.9.6` (PD-856); đóng Q-Mia-7 (PD-864). TC kéo theo: 11-1 | (PO) Mia |
