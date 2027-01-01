@@ -8,6 +8,8 @@ import { planProg, type ProgPlan } from './skillProg';
 const SEGMENTS = 12;
 /** K-251231-870: chiêu Sát Thủ có hình riêng (hình trắng, dễ bị lớp ADD đè mất) → lớp theo mốc nằm dưới hình, mờ còn nửa, bớt nửa hạt. */
 const under = (id: string) => id.startsWith('kit_assassin_');
+/** K-260101-150 (D-1): Độc mốc 50 có đĩa và lõi to đè lên bé → làm trong hơn để còn thấy bé và đòn báo trước của quái; vòng và bán kính giữ nguyên. */
+const faint = (id: string) => (id.startsWith('kit_alchemist_doc_50') ? 0.35 : 1);
 
 export class SkillProgView {
   cfg: SkillFxConfig | null = null;
@@ -45,13 +47,13 @@ export class SkillProgView {
     const now = this.scene.time.now;
     const full = now - (this.at.get(id) ?? -1e9) > Math.max(250, plan.lifeMs);
     if (o.clone && o.key) this.glowClone(o.clone, o.key, plan, !!o.hold, low ? base : o.clone.depth + 0.5, dim);
-    else if (full) this.glowDisc(x, y, plan, base, dim);
+    else if (full) this.glowDisc(x, y, plan, base, dim * faint(id));
     if (!full) return true;
     this.at.set(id, now);
     this.drawn++;
     this.last = id;
     if (plan.ringD > 0) this.ring(x, y, plan, base, dim);
-    if (plan.coreR >= 2) this.core(x, y, plan, low ? base : DEPTH.fx + 1, dim);
+    if (plan.coreR >= 2) this.core(x, y, plan, low ? base : DEPTH.fx + 1, dim * faint(id));
     for (const b of plan.burst) this.burst(x, y + 24, b.color, low ? Math.ceil(b.n / 2) : b.n); // burst phát ở y − 24: bù để tâm hạt trùng tâm vòng
     return true;
   }
