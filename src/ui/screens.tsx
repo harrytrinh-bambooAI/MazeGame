@@ -629,7 +629,8 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
               {msg ?? (name.trim() ? '✓ Tên dùng được' : '')}
             </small>
           </label>
-          <div class={`classes${app.cls4 ? ' has-cls4' : ''}`}>
+          {/* `has-cls4` = xếp một hàng thẻ chia đều: có ?cls4, hoặc từ 5 thẻ (K-966: cls2 + cls3 mà thiếu cls4 thì thẻ 4, 5 bị bẹp) */}
+          <div class={`classes${app.cls4 || (app.cls2 && app.cls3) ? ' has-cls4' : ''}`}>
             {[...app.content.classes.values()].filter((c) => (c.id !== 'assassin' || app.cls2) && (c.id !== 'alchemist' || app.cls3) && (c.id !== 'beastmaster' || app.cls4)).map((c) => {
               const info = CLASS_INFO[c.id];
               const hg = (HERO_PRESET[c.id]?.gender ?? gender) === 'female' ? 'f' : 'm';
