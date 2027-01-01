@@ -1648,9 +1648,9 @@ export class MazeScene extends Phaser.Scene {
     }
   }
 
-  /** Lưu lượt chơi dở (nền, không chặn khung hình). */
+  /** Lưu lượt chơi dở (nền, không chặn khung hình). Ô này là của chơi một mình: ván chung (chủ phòng, khách, chủ mới) không ghi. */
   saveProgress() {
-    if (!this.world || this.finished || this.isVillage) return;
+    if (!this.world || this.finished || this.isVillage || this.party) return;
     this.lastSaveAt = this.world.time;
     void this.app.saveMaze(this.data_.levelId, this.runId, this.world.snapshot());
   }
