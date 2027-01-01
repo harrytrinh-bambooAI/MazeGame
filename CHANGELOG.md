@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Đổi nghề (chưa mở): đang đổi thì nút «Thử» ở Bệ khoá lại.
 - Bài kiểm đổi nghề (A3) chỉ cho bé vào ván chung sau khi lệnh đổi đã gửi, đúng tình huống cần giữ.
 - Nội bộ (chuẩn bị bản 1.0.0): Bệ Đổi Nghề ở Làng (xem trước bé và nghề, đổi một chạm, khoá khi đang dở mê cung / chơi với bạn / đổi đồ) và dấu «đồ của bộ nghề khác» trong balo; còn khoá nên bé chưa thấy. Đổi nghề không còn bị lượt tự mặc đồ đang hẹn mặc nhầm (K-260101-101).
 - Nội bộ (chuẩn bị bản 1.0.0): tính sẵn được bộ đồ sẽ mặc khi đổi nghề, để Bệ cho xem trước đúng như sau khi đổi (K-260101-101).
