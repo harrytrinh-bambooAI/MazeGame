@@ -195,7 +195,8 @@ export class LanSession {
   }
   /** TECH-101 S1: đúng `baseN` cho bé vào sau thứ hai trở đi. Phòng 3 không gửi (dây giữ nguyên). */
   private bn(): { bn?: number } {
-    return this.room.max > MAX_MEMBERS && this.baseN ? { bn: this.baseN } : {};
+    // T1b: xét trần LÚC TẠO (`cap`): máy cũ vào làm `max` về 3 mà bé tải lại vẫn cần `bn`. Phòng `?party6` cũ không có `cap`.
+    return (this.room.cap ?? this.room.max) > MAX_MEMBERS && this.baseN ? { bn: this.baseN } : {};
   }
   /** Bản đồ mình đang chọn (gửi `pick` khi vào phòng / có người vào / đổi). */
   private myPick: { r: string; lv?: number; m?: 's' | 'f'; d?: 'hard' | 'very_hard' } | null = null;

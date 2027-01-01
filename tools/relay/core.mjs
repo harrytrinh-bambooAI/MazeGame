@@ -182,9 +182,9 @@ export function createRelayCore(options = {}) {
   const broadcast = (room, msg, exceptSeat = -1) => {
     for (const m of room.members.values()) if (m.seat !== exceptSeat) send(m.ws, msg);
   };
-  /** `join` / `leave`: phòng `cap` báo thêm trần hiện tại cho máy v7 (máy cũ vào / rời làm đổi); còn lại đúng từng byte như cũ. */
-  const memberNews = (room, t, seat, exceptSeat = -1) => {
-    for (const m of room.members.values()) if (m.seat !== exceptSeat) send(m.ws, { t, seat, ...(room.byCap && m.v >= PROTOCOL_P6 ? { max: capOf(room) } : {}) });
+  /** `join` / `leave` / nối lại (`away`): phòng `cap` báo thêm trần hiện tại cho máy v7 (máy cũ vào / rời làm đổi); còn lại đúng từng byte như cũ. */
+  const memberNews = (room, t, seat, exceptSeat = -1, extra = {}) => {
+    for (const m of room.members.values()) if (m.seat !== exceptSeat) send(m.ws, { t, seat, ...extra, ...(room.byCap && m.v >= PROTOCOL_P6 ? { max: capOf(room) } : {}) });
   };
   const joinedMsg = (room, seat, token, ver) => ({
     t: 'joined',
@@ -420,6 +420,8 @@ export function createRelayCore(options = {}) {
         return send(ws, { t: 'err', c: 'nocode' });
       }
       if (internet) guessOk(c.ip);
+      // T1b (soát A-1): chỗ đã giữ nhưng nối lại bằng bản < v7 khi phòng có ghế 4–6: máy đó không parse được ghế ≥ 3 và lần khoá sau sẽ cắt ảnh của các bé cuối. Không phải đoán mã sai.
+      if (c.v < PROTOCOL_P6 && [...room.members.keys()].some((s) => s >= MAX_MEMBERS)) return send(ws, { t: 'err', c: 'full' });
       const old = m.ws;
       if (old) {
         // Hai máy cùng một chỗ: máy mới thắng, máy cũ được báo "đã vào từ máy khác".
@@ -430,7 +432,8 @@ export function createRelayCore(options = {}) {
       m.v = c.v;
       attach(ws, room, seat);
       send(ws, joinedMsg(room, seat, m.token, c.v));
-      broadcast(room, { t: 'away', seat, on: false }, seat);
+      // T1b (soát A-2): bản khác nối lại làm trần đổi → báo như `join` / `leave`.
+      memberNews(room, 'away', seat, seat, { on: false });
       return;
     }
     // join

@@ -142,8 +142,8 @@ export class FakeNetwork {
     } as unknown as new (url: string) => WebSocketLike;
   }
 
-  private news(r: FRoom, t: 'join' | 'leave', seat: number, except = -1) {
-    for (const m of r.members.values()) if (m.seat !== except) m.sock?.deliver({ t, seat, ...(r.byCap && m.v >= PROTOCOL_VERSION_P6 ? { max: this.cap(r) } : {}) });
+  private news(r: FRoom, t: 'join' | 'leave' | 'away', seat: number, except = -1, extra: object = {}) {
+    for (const m of r.members.values()) if (m.seat !== except) m.sock?.deliver({ t, seat, ...extra, ...(r.byCap && m.v >= PROTOCOL_VERSION_P6 ? { max: this.cap(r) } : {}) });
   }
   private members(r: FRoom) {
     return [...r.members.values()].map((m) => ({ seat: m.seat, away: !m.sock, ...(m.paused ? { p: true } : {}) }));
@@ -318,6 +318,7 @@ export class FakeNetwork {
     if (msg.t === 'rejoin') {
       const m = room.members.get(msg.seat ?? -1);
       if (!m || m.token !== msg.token) return s.deliver({ t: 'err', c: 'nocode' });
+      if (v < PROTOCOL_VERSION_P6 && [...room.members.keys()].some((k) => k >= MAX_MEMBERS)) return s.deliver({ t: 'err', c: 'full' });
       if (m.sock) {
         m.sock.deliver({ t: 'closed', why: 'other' });
         m.sock.room = null;
@@ -325,7 +326,7 @@ export class FakeNetwork {
       m.v = v;
       this.attach(s, room, m.seat);
       s.deliver({ t: 'joined', v, code: room.code, seat: m.seat, token: m.token, host: room.host, members: this.members(room), locked: room.locked, ...(room.locked && room.party ? { party: [...room.party] } : {}), max: this.cap(room), ...(room.byCap && v >= PROTOCOL_VERSION_P6 ? { cap: room.max } : {}) });
-      return this.bcast(room, { t: 'away', seat: m.seat, on: false }, m.seat);
+      return this.news(room, 'away', m.seat, m.seat, { on: false });
     }
     if (msg.t === 'join') {
       // Như relay thật: máy < v7 vào thì phòng khoá 3, và chỉ vào khi chưa ai ngồi ghế ≥ 3.

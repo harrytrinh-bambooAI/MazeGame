@@ -343,7 +343,7 @@ export const ServerMsg = z.discriminatedUnion('t', [
   }),
   z.object({ t: z.literal('join'), seat: Seat, /** Phòng `cap`: trần hiện tại (máy cũ vào / rời làm đổi). */ max: z.number().int().optional() }),
   z.object({ t: z.literal('leave'), seat: Seat, /** Phòng `cap`: trần hiện tại (máy cũ vào / rời làm đổi). */ max: z.number().int().optional() }),
-  z.object({ t: z.literal('away'), seat: Seat, on: z.boolean() }),
+  z.object({ t: z.literal('away'), seat: Seat, on: z.boolean(), /** Phòng `cap`: bản khác nối lại làm trần đổi. */ max: z.number().int().optional() }),
   z.object({ t: z.literal('hostLeft') }),
   /** Chủ phòng rớt giữa ván quá ân hạn: chỗ `seat` (bạn còn nối, chỗ nhỏ nhất) làm chủ phòng mới. */
   z.object({ t: z.literal('host'), seat: Seat }),
