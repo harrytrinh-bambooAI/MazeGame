@@ -10,6 +10,9 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ: thêm bài kiểm cho đòn Còi Thú và Roi Dây Leo (trùm, đòn bị chắn, tính công đúng bé) và siết bài giữ chiêu cũ không đổi (K-251231-947).
 - Nội bộ: sửa bài kiểm "quái cầm khiên không bị gấu kéo" để đo đúng hướng (K-251231-947).
 - Nội bộ: Người Gọi Thú (đang ẩn) có chiêu Gọi Sói nhập môn từ cấp 3 và 10 chiêu gọi thú, dây leo, cây cho cả ba vũ khí (K-251231-947).
+- Chơi chung: chủ phòng rớt mạng rồi vào lại không còn thấy sai máu quái và trùm; bạn ấy lên dẫn đội lần nữa thì máu cả đội vẫn đúng.
+- Chơi chung: lên dẫn đội lần nữa thì chiêu còn dang dở của lần trước không tự nổ lại.
+- (Người Gọi Thú, đang ẩn) Thẻ bé Gọi Thú bị khoá trong phòng đọc đúng tên nghề, không còn đọc thành «Sát Thủ».
 - (Người Gọi Thú, đang ẩn) Màn chọn nghề chia đều các thẻ, thẻ thứ 5–6 không còn bị bẹp; tên «Người Gọi Thú» hiện đủ.
 - (Người Gọi Thú, đang ẩn) Có trong màn chọn nghề, khung chơi, thẻ đội, màn đua và bản 3D: đúng màu, dấu nghề, chân dung, tên.
 - (Người Gọi Thú, đang ẩn) Đồ nghề Gọi Thú có hình riêng: còi, trượng, roi và bộ Bạn Thú Giáp không còn mượn hình nghề khác.
