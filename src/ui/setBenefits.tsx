@@ -4,18 +4,21 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import { SET_TIER_LIVE, setBonusTable, type SetStatus } from '@/domain/items/equipment';
 import { Icon } from './icons';
+import { statMeta } from './statText';
 import './setBenefits.css';
 
 export const STAT_ICON: Record<string, ComponentChildren> = { hp: <Icon atlas="icons_core" frame="potion_hp" size={14} />, mana: '💧', atk: '⚔️', def: '🛡️', speed: '👟' };
 const SET_TOTAL = 12;
 
-function effectLabel(app: App, e: Record<string, unknown>, mult: number, fallback: string): ComponentChildren {
+export function effectLabel(app: App, e: Record<string, unknown>, mult: number, fallback: string, element?: string): ComponentChildren {
   if ('special' in e) return `✨ ${fallback}`;
   const stat = String(e.stat);
   const v = Number(e.value) * mult;
-  const num = e.kind === 'pct' ? `${v < 0 ? '−' : '+'}${Math.round(Math.abs(v) * 1000) / 10}%` : `+${Math.round(v)}`;
-  const name = (app.content.itemization.affixes as Record<string, { name: string } | undefined>)[stat]?.name ?? stat;
-  return <>{STAT_ICON[stat] ?? name} {num}</>;
+  // manaRegen trong dữ liệu ghi kind pct nhưng sim cộng thẳng mana/giây.
+  const num = e.kind === 'pct' && stat !== 'manaRegen' ? `${v < 0 ? '−' : '+'}${Math.round(Math.abs(v) * 1000) / 10}%` : `+${Math.round(v)}`;
+  if (STAT_ICON[stat]) return <>{STAT_ICON[stat]} {num}</>;
+  const m = statMeta(app.content, stat, element);
+  return <>{m.icon} {m.name}{'\u00a0'}{num}</>; // số dính chữ, không đứng riêng một dòng
 }
 
 /** Màu nấc; bộ có hệ trong setTiers.colorByElement (Bóng Đêm Sao = Ám, K-251231-611) dùng màu của hệ. */
@@ -89,11 +92,11 @@ export function SetBenefits({ app, sets, fit }: { app: App; sets: SetStatus[]; f
             {table.bonuses.filter((b) => !short || !table.tiered || b.pieces === Math.max(0, ...s.active) || b.pieces === next).map((b) => {
               const on = s.active.includes(b.pieces);
               return (
-                <p key={b.pieces} class={`sb-row${on ? ' on' : ''}${b.effects.some((e) => 'special' in (e as object)) ? ' wide' : ''}`} data-testid={`sb-${s.setId}-${b.pieces}`} data-on={on ? '1' : '0'} data-tier={on ? (b.tier ?? '') : ''}>
+                <p key={b.pieces} class={`sb-row${on ? ' on' : ''}${b.effects.some((e) => 'special' in (e as object) || (short && !STAT_ICON[String((e as { stat?: string }).stat)])) ? ' wide' : ''}`} data-testid={`sb-${s.setId}-${b.pieces}`} data-on={on ? '1' : '0'} data-tier={on ? (b.tier ?? '') : ''}>
                   <i aria-hidden="true">{on ? '✅' : '🔒'}</i>
                   <b>{b.pieces}</b>
                   {on && <SetTierMark app={app} tier={b.tier} setId={s.setId} testid={`sb-mark-${s.setId}-${b.pieces}`} />}
-                  <span>{b.effects.map((e, i) => <span key={i} class="sb-eff">{effectLabel(app, e as Record<string, unknown>, s.multiplier, b.text)}</span>)}</span>
+                  <span>{b.effects.map((e, i) => <span key={i} class="sb-eff">{effectLabel(app, e as Record<string, unknown>, s.multiplier, b.text, def.element)}</span>)}</span>
                   {b.needSlot && <small class="sb-need" data-testid={`sb-need-${s.setId}-${b.pieces}`}>cần ô mới</small>}
                 </p>
               );

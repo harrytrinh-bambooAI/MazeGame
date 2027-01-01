@@ -16,6 +16,7 @@ import { recipesFor, recipeStatus, WORKSHOP_FLAG, type RecipeStatus } from '@/do
 import { BAG_GROUPS, bagCounts, isRecommended, querySales, queryEquipment, queryStacks, type EquipmentFilter } from '@/domain/inventory/query';
 import { compareEquip, equipPowerDelta } from '@/domain/autoequip/autoequip';
 import { EquipCompareBox } from './equipCompare';
+import { statValue } from './statText';
 import { SetBenefits, SetChip, SetTierMark } from './setBenefits';
 import { characterStats, equipmentBonuses, equippedItems, SET_TIER_LIVE, setTierOfRarity, shieldLocked, wornSlotOf, type SetStatus } from '@/domain/items/equipment';
 import { unlockedSet, unlockLevel, unlockReady } from '@/domain/character/skills';
@@ -205,8 +206,8 @@ function StatsBlock({ app, item, compareTo }: { app: App; item: { stats: readonl
         return (
           <li key={k}>
             <span>{statName(app, k)}</span>
-            <b>+{fmt(Math.round(v * 100) / 100)}</b>
-            {other && d !== 0 ? <em class={d > 0 ? 'up' : 'down'}><Icon atlas="icons_ui" frame={d > 0 ? 'cmp_up' : 'cmp_down'} size={12} />{fmt(Math.round(Math.abs(d) * 100) / 100)}</em> : <em />}
+            <b>+{statValue(k, v)}</b>
+            {other && d !== 0 ? <em class={d > 0 ? 'up' : 'down'}><Icon atlas="icons_ui" frame={d > 0 ? 'cmp_up' : 'cmp_down'} size={12} />{statValue(k, Math.abs(d)).replace('%', '')}</em> : <em />}
           </li>
         );
       })}
