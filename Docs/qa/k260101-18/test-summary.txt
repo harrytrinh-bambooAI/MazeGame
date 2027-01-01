@@ -1,0 +1,8 @@
+vitest nghề (71050c2a + bài Justin 418ce0a8):
+ Test Files  21 passed (21)
+      Tests  467 passed (467)
+golden + bitparity:
+ Test Files  2 passed | 1 skipped (3)
+      Tests  38 passed | 3 skipped (41)
+e2e có sẵn:
+  10 passed (2.8m)
