@@ -1,6 +1,6 @@
 // Kho cho API tài khoản (ACC-06): lõi accounts.mjs chỉ nói chuyện với giao diện này (bất đồng bộ), nên chạy được trên
 // tệp (relay cục bộ/LAN), bộ nhớ (test), hoặc Upstash Redis (Vercel Functions: instance serverless không chung bộ nhớ).
-// Giao diện: getTokens(id) · addToken(id, hash, max) (token nằm riêng khỏi bản ghi save trên Redis; putAccount không đụng token) · getAccount(id) · createAccount(id, rec) → boolean (chỉ khi id MỚI, nguyên tử) · putAccount(id, rec, prevBytes, prev) → false = bản đang giữ đã khác `prev` (bản getAccount trả), chưa ghi
+// Giao diện: getTokens(id) · addToken(id, hash, max) (token nằm riêng khỏi bản ghi save trên Redis; putAccount không đụng token) · getAccount(id) · getRev(id)? → chỉ updatedAt, không đọc cả bản lưu (kho mạng) · createAccount(id, rec) → boolean (chỉ khi id MỚI, nguyên tử) · putAccount(id, rec, prevBytes, prev) → false = bản đang giữ đã khác `prev` (bản getAccount trả), chưa ghi
 //   stats() → {count, bytes} · incr(key, ttlMs) → số đếm trong cửa sổ (đặt TTL ở lần đầu) · peek(keys[]) → số[] · flag(key, ttlMs).
 // KHÔNG BAO GIỜ log/in token hay biến môi trường bí mật.
 import { mkdirSync, readFileSync, readdirSync, statSync, openSync, writeSync, fsyncSync, closeSync, renameSync, unlinkSync } from 'node:fs';
@@ -174,6 +174,13 @@ export function redisStore({ url, token, fetch, prefix = 'mcas_' }) {
       const rec = JSON.parse(v);
       raw.set(rec, v);
       return rec;
+    },
+    // updatedAt nằm cuối bản ghi: chỉ lấy đuôi, khỏi tải cả bản lưu về mỗi lượt hỏi (K-251231-972). Không đọc được đuôi → đọc cả bản ghi.
+    async getRev(id) {
+      let tail = '';
+      try { [tail] = await pipeline([['GETRANGE', A(id), -40, -1]]); } catch (e) { if (e.rejected === undefined) throw e; }
+      const m = /,"updatedAt":(\d+(?:\.\d+)?)\}$/.exec(tail ?? '');
+      return m ? Number(m[1]) : (await this.getAccount(id))?.updatedAt ?? null;
     },
     async createAccount(id, rec) {
       const s = JSON.stringify(strip(rec));

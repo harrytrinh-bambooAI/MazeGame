@@ -1,5 +1,5 @@
 # API tài khoản User ID (Vercel Functions + Upstash Redis)
-Phiên bản: v1.05 · 2027-01-01 · (Dev FE) Hank · thẻ K-251231-967 (PD-849: thân gzip) · trước đó v1.04 · 2026-12-26 · (Dev BE) Justin · thẻ K-251226-72 · quyết định ACC-02 / ACC-03 / ACC-04 / ACC-06 / ACC-07
+Phiên bản: v1.06 · 2027-01-01 · (Dev FE) Hank · thẻ K-251231-972 (hỏi số phiên bản, trần đăng ký) · trước đó v1.05 (K-251231-967), v1.04 · 2026-12-26 · (Dev BE) Justin · thẻ K-251226-72 · quyết định ACC-02 / ACC-03 / ACC-04 / ACC-06 / ACC-07
 
 Máy chủ (ACC-06): Vercel Functions cùng địa chỉ với game, `api/accounts/index.mjs` (POST, OPTIONS) và `api/accounts/[id].mjs` (GET, PUT, OPTIONS), Node. Kho: Upstash Redis (Vercel Marketplace) qua REST. Cầu nối Vercel: `tools/relay/vercel-accounts.mjs` (`api/_lib/accounts-handler.mjs` chỉ re-export; trong `api/` chỉ còn tệp route + `_lib`, không test/`.d.mts`). Lõi dùng chung: `tools/relay/accounts.mjs` (không biết kho) + `tools/relay/accounts-store.mjs` (kho tệp / bộ nhớ / Upstash). Relay Fly vẫn phục vụ cùng đường dẫn cho LAN/e2e: kho tệp khi có `ACCOUNTS_DIR`; KHÔNG có `ACCOUNTS_DIR` (relay Fly internet) thì `/api/accounts` trả 404, không lưu RAM; Fly KHÔNG còn volume. Test: `tools/relay/accounts.test.ts`, `tools/relay/accounts-store.test.ts`, `tools/relay/vercel-accounts.test.ts`.
 Mỗi tài khoản chỉ giữ `{id, name, save, updatedAt, tokens}` (`tokens` = tối đa 5 bản băm sha256 của token thiết bị, không giữ token gốc); khoá đếm chống đoán dùng BĂM của IP (sha256 có muối `ACCOUNTS_IP_SALT`, không đặt thì muối cố định trong mã; cắt 24 hex) có TTL, không lưu IP thô. Trên Redis token nằm khoá riêng `tok:<id>` (danh sách băm), tách khỏi khoá save: GET cấp token và PUT ghi save không đè nhau (R2).
@@ -20,6 +20,8 @@ Mỗi tài khoản chỉ giữ `{id, name, save, updatedAt, tokens}` (`tokens` =
 - Mọi phản hồi thành công kèm `serverNow` (giờ máy chủ, ms) để app hiệu chỉnh độ lệch đồng hồ.
 - Cỡ thân yêu cầu tối đa 512 KB → `413 {"error":"too_large"}`. `save` phải là object JSON.
 - **Thân nén (PD-849):** POST / PUT nhận thêm thân gzip của đúng JSON đó, nhận ra bằng 2 byte đầu `1f 8b`; app gửi `Content-Type: application/octet-stream` (Vercel đưa nguyên Buffer), không dùng `Content-Encoding` nên CORS không đổi. Trần trên đường truyền vẫn 512 KB; **sau giải nén tối đa 4 MB** → `413` (dừng giải nén ngay khi vượt); gzip hỏng → `400`. Thân JSON thường và mọi phản hồi giữ nguyên. App chỉ nén thân từ 64 KB; máy chủ cũ trả 400 / 413 thì app gửi lại dạng thường một lần.
+- **Hỏi số phiên bản (K-251231-972):** `GET /api/accounts/<ID>?rev=1` kèm Bearer đúng → `200 {"id","updatedAt","serverNow"}`, không có `save` (kho Redis chỉ đọc đuôi bản ghi bằng `GETRANGE`). App đã có mốc thì hỏi trước, `updatedAt` khác mốc mới `GET` đầy đủ. Không đúng phiên → như `GET` thường (`409`, `404`…). Máy chủ cũ bỏ qua `rev` và trả đủ `save`; app dùng luôn, không hỏi lần hai.
+- **Trần đăng ký (K-251231-972):** thân `POST` tối đa 96 KB, tính cả sau giải nén → `413`. App gặp `413` thì đăng ký chỉ bằng tên rồi `PUT` bản lưu bằng token vừa cấp. Lưu ý: trần này không chặn kẻ đăng ký rồi `PUT` 4 MB bằng token đó.
 - Mọi lỗi dạng `{"error":"<mã>"}`; trả `Cache-Control: no-store`.
 
 ## Đường dẫn
@@ -54,6 +56,7 @@ Volume `mca_data` cũ (nếu đã tạo) không còn dùng: tài khoản trên �
 
 ## Lịch sử
 
+- v1.06 · 2027-01-01 · `GET ?rev=1` hỏi số phiên bản; trần đăng ký 96 KB · Hank (K-251231-972)
 - v1.05 · 2027-01-01 · nhận thân gzip, trần sau giải nén 4 MB (PD-849) · Hank (K-251231-967)
 - v1.04 · 2026-12-26 · DB-01: dùng chung Redis sos-gm2-kv, tiền tố khoá `mcas_` + danh sách khoá · Jarvis
 - v1.03 · 2026-12-26 · sửa theo REVIEW-ACC-VERCEL-01: R2 token khoá riêng (không đè save), R3 relay không ACCOUNTS_DIR → 404, R4 toàn cục chỉ chặn yêu cầu chưa xác thực + GET Bearer không xoay token + PUT token cũ không tính sai, R5 dời test và `.d.mts` ra khỏi `api/` (vào `tools/relay/`), `SET NX PX`+`INCR` thay PEXPIRE NX, băm IP có muối ACCOUNTS_IP_SALT · Justin (K-251226-72)

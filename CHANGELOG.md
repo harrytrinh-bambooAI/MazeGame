@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa: game để yên không còn tải cả bản lưu về mỗi phút (đỡ tốn mạng); chỉ tải khi trên tài khoản có bản mới. Đăng ký ID mới chỉ nhận gói nhỏ, máy có bản lưu lớn vẫn được cấp ID rồi gửi sau (K-251231-972).
 - Sửa: bé giữ rất nhiều đồ không bán (thử 3.000 món) vẫn lưu được lên tài khoản, vì game nén bản lưu trước khi gửi; máy đời cũ gửi như trước (K-251231-967).
 - Máy chủ tài khoản nhận bản lưu đã nén (và vẫn nhận bản thường của máy cũ), chuẩn bị cho bé giữ rất nhiều đồ (K-251231-967).
 - Sửa chữ ở balo: nói đúng là mua lại được 100 món bán gần nhất (K-251231-964).

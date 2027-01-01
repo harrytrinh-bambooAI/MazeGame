@@ -135,7 +135,7 @@ describe('máy chủ giữ bản định dạng mới hơn app (S98-26)', () => 
     b.play('cu-vuot-cap', 20);
     expect(await b.store.sync('c1')).toBe('newer');
     expect(await b.store.push('c1')).toBe(false);
-    expect(b.calls).toEqual(['GET', 'GET', 'GET']); // không PUT
+    expect(b.calls).toEqual(['GET', 'GET', 'GET', 'GET']); // không PUT; bản mới chỉ tải một lần (K-251231-972), các lượt sau chỉ hỏi số
     expect(b.newer).toBe(3);
     expect(b.imported).toBe(0);
     expect(b.mark()).toBe('cu-vuot-cap');
@@ -187,8 +187,8 @@ describe('máy chủ giữ bản định dạng mới hơn app (S98-26)', () => 
     expect(await b.local.charOf(id)).toBeNull();
     expect(b.newer).toBe(6);
     expect(b.imported).toBe(0);
-    // A vẫn giữ phiên: bị đá thì sync trả 'kicked' ('newer' chỉ vì lớp máy khách trong test so với SAVE_VERSION hiện tại).
-    expect(await a.store.sync('c1')).toBe('newer');
+    // A vẫn giữ phiên: bị đá thì sync trả 'kicked'. Số phiên bản máy chủ chưa đổi từ lần A gửi nên không tải lại: 'same' (K-251231-972).
+    expect(await a.store.sync('c1')).toBe('same');
     expect(await a.store.needsLogin('c1')).toBe(false);
   });
 

@@ -58,7 +58,8 @@ export class ApiError extends Error {
 export interface AccountApi {
   create(name: string, save?: object, updatedAt?: number): Promise<{ id: string; name: string; updatedAt: number; token?: string; serverNow?: number }>;
   /** `login`: đăng nhập thật (máy chủ cấp token mới, THU HỒI token cũ). Có `token` mà đã bị thay → ApiError 409 session_replaced. */
-  get(id: string, o?: { token?: string; login?: boolean }): Promise<{ id: string; name: string; save: object | null; updatedAt: number; token?: string; serverNow?: number }>;
+  /** `rev`: chỉ hỏi số phiên bản (updatedAt); máy chủ biết câu hỏi này trả về KHÔNG có `save`, máy chủ cũ bỏ qua và trả đủ. */
+  get(id: string, o?: { token?: string; login?: boolean; rev?: boolean }): Promise<{ id: string; name?: string; save?: object | null; updatedAt: number; token?: string; serverNow?: number }>;
   put(id: string, save: object, updatedAt: number, token?: string): Promise<{ saved: boolean; save?: object; updatedAt: number; name?: string; serverNow?: number }>;
 }
 
@@ -104,8 +105,8 @@ export class HttpAccountApi implements AccountApi {
   create(name: string, save?: object, updatedAt?: number) {
     return this.call<{ id: string; name: string; updatedAt: number; token?: string }>('POST', '/api/accounts', { name, ...(save ? { save, updatedAt } : {}) });
   }
-  get(id: string, o?: { token?: string; login?: boolean }) {
-    return this.call<{ id: string; name: string; save: object | null; updatedAt: number; token?: string }>('GET', `/api/accounts/${encodeURIComponent(id)}${o?.login ? '?login=1' : ''}`, undefined, o?.token);
+  get(id: string, o?: { token?: string; login?: boolean; rev?: boolean }) {
+    return this.call<{ id: string; name?: string; save?: object | null; updatedAt: number; token?: string; serverNow?: number }>('GET', `/api/accounts/${encodeURIComponent(id)}${o?.login ? '?login=1' : o?.rev ? '?rev=1' : ''}`, undefined, o?.token);
   }
   put(id: string, save: object, updatedAt: number, token?: string) {
     return this.call<{ saved: boolean; save?: object; updatedAt: number; name?: string }>('PUT', `/api/accounts/${encodeURIComponent(id)}`, { save, updatedAt }, token);
@@ -228,6 +229,8 @@ export class SyncedAccountStore implements AccountStore {
     if (e.status === 429) this.coolUntil = Date.now() + 60_000;
     else if (id && (e.status === 404 || e.status === 401)) this.dead.add(id);
   }
+  /** Số phiên bản máy chủ đã thấy là do app mới hơn ghi: số chưa đổi thì khỏi tải lại mỗi phút. */
+  private newerAt = new Map<string, number>();
   private tooBig = new Set<string>();
   /** 413: chưa báo cho bé, chỉ ghi một dòng (mỗi phiên, mỗi nhân vật) vào nhật ký lỗi để bố mẹ gửi được (K-251231-964). */
   private logTooBig(charId: string, e: unknown, save: unknown) {
@@ -277,11 +280,17 @@ export class SyncedAccountStore implements AccountStore {
       body = snap?.save;
       if (this.bridge.frozen?.()) return null; // tab khác vừa nâng dữ liệu: bản vừa đọc không được gửi
       if (snap?.restored?.broken) return null; // dữ liệu hỏng: không gửi gì (PD-797)
-      const r = await this.api.create(name, snap?.save, snap?.updatedAt);
+      let sent = snap;
+      const r = await this.api.create(name, snap?.save, snap?.updatedAt).catch((e: unknown) => {
+        if (!snap || !(e instanceof ApiError && e.status === 413)) throw e;
+        sent = null; // bản lưu to hơn trần đăng ký (K-251231-972): xin ID trước, gửi bản lưu sau bằng phiên vừa cấp
+        return this.api.create(name);
+      });
       await this.local.adopt(charId, r.id);
       this.saveToken(r.id, r.token);
-      if (snap) this.setBase(charId, snap.updatedAt, r.updatedAt ?? snap.updatedAt);
-      if (snap?.restored) await this.bridge.restoreDone?.(charId); // máy chủ vừa nhận chính bản này
+      if (sent) this.setBase(charId, sent.updatedAt, r.updatedAt ?? sent.updatedAt);
+      if (sent?.restored) await this.bridge.restoreDone?.(charId); // máy chủ vừa nhận chính bản này
+      if (snap && !sent) await this.push(charId);
       return r.id;
     } catch (e) {
       this.fail(null, e); // 503 full / mất mạng / 429: không có ID giả, thử lại sau
@@ -330,10 +339,21 @@ export class SyncedAccountStore implements AccountStore {
         this.onNewer();
         return 'newer';
       }
-      const r = await this.api.get(id, { token: had || undefined, login: takeOver });
+      // K-251231-972: đã có phiên và mốc thì chỉ hỏi số phiên bản; số khác mốc mới tải bản lưu (máy chủ cũ trả đủ ngay lượt đầu).
+      const known = takeOver || snap.restored ? undefined : this.base(charId);
+      let r = await this.api.get(id, { token: had || undefined, login: takeOver, rev: !!known });
+      if (known && r.save === undefined && r.updatedAt !== known.s) {
+        if (this.newerAt.get(id) === r.updatedAt) {
+          this.onNewer();
+          return 'newer';
+        }
+        r = await this.api.get(id, { token: had });
+      }
+      const unchanged = r.save === undefined; // máy chủ còn đúng bản lần trước, không tải về
       if (takeOver) this.setKicked(id, false);
       this.saveToken(id, r.token);
       if (isNewer(r.save)) {
+        this.newerAt.set(id, r.updatedAt);
         this.onNewer();
         return 'newer';
       }
@@ -372,7 +392,7 @@ export class SyncedAccountStore implements AccountStore {
       const ahead = mark?.from !== undefined && !!b && mark.from > b.l && r.updatedAt === b.s;
       const restored = !!mark && !!r.save && !ahead;
       if (restored ? cmpProgress(progressOf(r.save), progressOf(snap.save)) >= 0 : wins(r)) return await pullFrom(r);
-      if (restored || localChanged || !r.save) {
+      if (restored || localChanged || (!unchanged && !r.save)) {
         const sendAt = Math.max(localAt, r.updatedAt + 1);
         if (mark) this.writeMap<Sent>(SENT_KEY, charId, { m: mark.at, l: snap.updatedAt, e: exportedAt(snap.save) });
         body = snap.save;

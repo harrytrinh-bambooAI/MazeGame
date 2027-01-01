@@ -36,7 +36,7 @@ const spy = () => {
   };
   return { sent, f };
 };
-const big = { pad: 'x'.repeat(100_000) };
+const big = { pad: 'x'.repeat(80_000) }; // trên ngưỡng nén 64 KB, dưới trần đăng ký 96 KB (K-251231-972)
 
 describe('3.000 món chưa bán', () => {
   it('lên máy chủ và về máy khác đủ từng món, từng trường; thân nén ≤ 358 KB', async () => {
