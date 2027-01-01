@@ -368,6 +368,21 @@ describe('K-260101-16 (b): Thẻ Đội giống nhau trên mọi máy khi có b�
     expect(parts.map((p) => p.tl !== undefined)).toEqual(parts.map((_, i) => i === parts.length - 1));
   });
 
+  it('máy tải lại nhận lời chào của bạn thứ ba sau lệnh Bắt đầu: tên trên Thẻ Đội vẫn đủ', async () => {
+    const r = await rig(SEEDS[0]!);
+    await r.midjoin();
+    const third = r.sessions[2]!;
+    const send = third.sendApp.bind(third);
+    const held: Parameters<typeof send>[] = [];
+    const spy = vi.spyOn(third, 'sendApp').mockImplementation((...args) => (args[0].k === 'hello' ? void held.push(args) : send(...args)) as never);
+    await r.reload(1);
+    spy.mockRestore();
+    expect(held.length).toBeGreaterThan(0);
+    for (const args of held) send(...args);
+    await r.tick(2);
+    expect(r.ctx[1]!.teamCard()).toEqual(r.ctx[0]!.teamCard());
+  });
+
   it('phòng không ai vào giữa: không tin nào mang bảng', async () => {
     const sent: unknown[] = [];
     const send = LanSession.prototype.sendApp;

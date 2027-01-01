@@ -127,6 +127,8 @@ export class PartyContext {
     if (r.phase !== 'started') return;
     // Khách nhớ tóm tắt của bạn vào giữa ván khi bạn còn trong phòng (bạn rời rồi vẫn cần để xét máy cũ lúc đổi chủ).
     if (this.link.role === 'client') this.sums = this.freshSums();
+    // Máy tải lại có thể nhận lời chào của bạn sau lệnh Bắt đầu: bù hồ sơ còn trống cho Thẻ Đội (K-260101-16).
+    this.info.party.forEach((ls, i) => (this.info.profiles[i] ??= r.members.find((m) => m.seat === ls)?.hero ?? null));
     const amHost = r.me === r.host;
     if (!amHost) this.declined = false;
     if (this.declined) return;
