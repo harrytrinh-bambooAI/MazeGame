@@ -32,6 +32,14 @@ export function lobbyNo(v: RoomView, left: ReadonlySet<number>, seat: number, ro
   return roomSeatLook(v) ? seat : row;
 }
 /** TECH-101: phòng `cap` mà mọi bạn có cờ `g6` → ván MỌI vùng tới trần phòng. Máy mình chạy mã này nên không cần cờ của chính nó. */
+export type ModeRules = Readonly<Record<string, { min: number; max: number }>>;
+/** Luật số bé của trò đội trưởng đang chọn. */
+const modeRule = (v: RoomView) => {
+  const p = v.picks[v.host];
+  return v.rules?.[p?.md ?? (p?.m === 's' ? 'story' : 'free')];
+};
+/** Trần một ván: trần phòng / vùng, rồi không quá số bé tối đa của trò (AC-102A-4-5). */
+const matchCap = (v: RoomView, r: string | null | undefined): number => Math.min(partyCap(r, v.max, wideRoom(v)), modeRule(v)?.max ?? Infinity);
 export const wideRoom = (v: RoomView): boolean => v.cap !== undefined && v.members.every((m) => m.seat === v.me || !!m.f?.includes(G6_FLAG));
 
 /**
@@ -40,7 +48,7 @@ export const wideRoom = (v: RoomView): boolean => v.cap !== undefined && v.membe
  * `left` = ghế phòng đã rời (`LanSession.leftSeats`); bé đang vắng trong hạn vẫn là thành viên nên không bị lấy.
  */
 export function seatSlot(v: RoomView, left: ReadonlySet<number>, ls?: number): number | null {
-  const cap = partyCap(v.playRegion, v.max, wideRoom(v));
+  const cap = matchCap(v, v.playRegion);
   if (v.party.length < cap) return v.party.length;
   if (v.party.length > cap || !v.members.every((m) => m.seat === v.me || !!m.f?.includes(RSEAT_FLAG))) return null;
   const gone = (s: number) => left.has(s) || !v.members.some((m) => m.seat === s);
@@ -75,6 +83,8 @@ export interface RoomView {
   max: number;
   /** TECH-101: trần lúc tạo, chỉ có ở phòng tạo bằng `create.cap`. */
   cap?: number;
+  /** US-102: số bé tối thiểu / tối đa của từng trò (theo mã `pick.md`, 📜 = `story`, 🌀 = `free`). Vắng = luật cũ. */
+  rules?: ModeRules;
   /** Phòng đang mở (khi xem sảnh). */
   rooms: RoomCard[];
   party: number[];
@@ -323,10 +333,11 @@ export function hostGroup(v: RoomView, needSum = false, alone = false): number[]
   const g = c
     ? v.members.filter((m) => c.party.includes(m.seat) && ok(m))
     : v.members.filter((m) => regionOf(v, m.seat) === r && ok(m));
-  if (g.length < (alone && holdsAway(v) ? 1 : 2) || !g.some((m) => m.seat === v.host)) return null;
+  // Trò tối thiểu 1 bé (🏰, AC-102A-4-4): đội trưởng một mình cũng bắt đầu được.
+  if (g.length < (modeRule(v)?.min === 1 || (alone && holdsAway(v)) ? 1 : 2) || !g.some((m) => m.seat === v.host)) return null;
   // Đường A (PD-538) + xoay vòng (PD-541): ván tối đa 3 bé. Đội trưởng luôn vào, rồi bé đầu hàng chờ (hàng khởi đầu = chỗ nhỏ trước); bé thừa ở ⏳ (`begin` báo `wait`).
   const seats = g.map((m) => m.seat).sort((a, b) => a - b);
-  const cap = partyCap(r, v.max, wideRoom(v));
+  const cap = matchCap(v, r);
   if (seats.length <= cap) return seats;
   const rest = seats.filter((s) => s !== v.host);
   return [v.host, ...v.queue.filter((s) => rest.includes(s)), ...rest.filter((s) => !v.queue.includes(s))].slice(0, cap).sort((a, b) => a - b);
@@ -340,7 +351,7 @@ export function joinCount(v: RoomView, back: ReadonlySet<number>, needSum = fals
   const c = v.count;
   if (!c || v.phase !== 'lobby' || v.me !== v.host) return null;
   const more = v.members.filter((m) => back.has(m.seat) && !c.party.includes(m.seat) && !m.away && m.hero !== null && (!needSum || !!m.sum) && regionOf(v, m.seat) === c.r).map((m) => m.seat);
-  const add = more.slice(0, Math.max(0, partyCap(c.r, v.max, wideRoom(v)) - c.party.length));
+  const add = more.slice(0, Math.max(0, matchCap(v, c.r) - c.party.length));
   return add.length ? [...c.party, ...add].sort((a, b) => a - b) : null;
 }
 

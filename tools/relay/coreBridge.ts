@@ -13,7 +13,7 @@ export function coreNet() {
   const core = createRelayCore({ mode: 'lan' });
   const drops = new Map<LanSession, () => void>();
   /** `down` = máy đó mất mạng: mọi lần nối mới đều hỏng. */
-  const make = (i: number, opts: { cap?: number; storage?: SeatStorage } = {}) => {
+  const make = (i: number, opts: Partial<ConstructorParameters<typeof LanSession>[0]> = {}) => {
     const line = { down: false, cut: () => {} };
     class Sock implements WebSocketLike {
       readyState = 0;

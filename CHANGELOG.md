@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (bản 1.0.2, Giữ Cổng): một ván của trò có trần 3 bé không nhận quá 3 bé, kể cả khi vào giữa ván; trò cho phép một bé thì đội trưởng một mình bắt đầu được (phần mạng lấy từ K-260101-84); chế độ vẫn khoá (K-260101-88).
 - Nội bộ (bản 1.0.2, Giữ Cổng): có màn hình trong ván (thanh máu cổng, dấu đợt, hình quái sắp tới, nút ▶, đĩa báo, đạn bắn vào cổng) và màn thắng, thua, tạm dừng; thắng nhận vàng và danh hiệu một lần, thua không mất gì; chế độ vẫn khoá (K-260101-209).
 - Nội bộ (bản 1.0.2, Giữ Cổng): icon cổng nứt đổi sang vàng sậm để không lẫn với màu cam báo nguy của quái; chế độ vẫn khoá (K-260101-216).
 - Nội bộ (bản 1.0.2, Giữ Cổng): vẽ ba icon cổng nhỏ cho khung trên màn (lành, nứt, sắp vỡ), dấu trúng cổng và huy hiệu «Người Giữ Cổng»; chế độ vẫn khoá (K-260101-216).
