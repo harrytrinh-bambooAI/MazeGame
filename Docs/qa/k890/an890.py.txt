@@ -1,0 +1,76 @@
+import csv,random,statistics as st,sys
+T='/Users/harry/.claude/jobs/51cfd598/tmp/he890-tmp/'
+rows=[r for r in csv.DictReader(open(T+'k890.csv'))]
+for r in rows:
+    for k in ('t_ms','downs','dealt','taken','dmg_basic','dmg_skill','dmg_poison'): r[k]=float(r[k])
+    r['s']=int(r['seed'][1:]); r['dps']=float(r['dps'])
+REG=['forest','crystal_mine','mist_swamp','gear_citadel','sun_moon_castle']
+VN={'forest':'Rừng','crystal_mine':'Mỏ','mist_swamp':'Đầm','gear_citadel':'Thành','sun_moon_castle':'Nhật Nguyệt','cauldron':'Vạc Thuốc','flask':'Bình Ném','bubbler':'Ống Phun','dagger':'Song Đao','shuriken':'Phi Tiêu','claw':'Móng Vuốt','mage':'Pháp sư','ranger':'Xạ thủ','guardian':'Hộ vệ kiếm'}
+GRP=[('Dược Sĩ',['cauldron','flask','bubbler']),('Sát Thủ',['dagger','shuriken','claw']),('Nghề cũ',['mage','ranger','guardian'])]
+ORDER=[w for _,g in GRP for w in g]
+main=[r for r in rows if r['s'] in (7,8,9)]
+extra=[r for r in rows if r['s'] in (10,11,12)]
+assert len(main)==135 and len({(r['region'],r['who'],r['s']) for r in main})==135,len(main)
+med,mean=st.median,st.mean
+def sel(who,reg=None,src=main): return [r for r in src if r['who'] in who and (reg is None or r['region']==reg)]
+def m(rs,k): return mean(r[k] for r in rs)
+CTL=['mage','ranger']
+def Stime(ws,pick=sel):
+    return mean(sum(m(pick([w],g),'t_ms') for g in REG) for w in ws)/sum(m(pick(CTL,g),'t_ms') for g in REG)-1
+def dpsS(ws,pick=sel):
+    num=sum(m(pick([w],g),'dealt') for w in ws for g in REG)/sum(m(pick([w],g),'t_ms') for w in ws for g in REG)
+    den=sum(m(pick(['mage'],g),'dealt') for g in REG)/sum(m(pick(['mage'],g),'t_ms') for g in REG)
+    return num/den
+def Atime(ws): return med(r['t_ms'] for r in sel(ws))/med(r['t_ms'] for r in sel(CTL))-1
+def Adps(ws): return med(r['dps'] for r in sel(ws))/med(r['dps'] for r in sel(['mage']))
+def creg(w,g):
+    a=sel([w],g); c=sel(CTL,g); mg=sel(['mage'],g)
+    return m(a,'t_ms')/m(c,'t_ms')-1, (m(a,'dealt')/m(a,'t_ms'))/(m(mg,'dealt')/m(mg,'t_ms'))
+def allc(w,g): return sel([w],g,rows)
+def kqn1(w):
+    bad=[r for r in sel([w],None,rows) if r['end'] in ('maxDowns','timeout','stuck20')]
+    nn=[r for r in bad if r['region']=='sun_moon_castle']; other=[r for r in bad if r not in nn]
+    nnn=len(allc(w,'sun_moon_castle'))
+    ok=not other and len(nn)<=nnn/9+1e-9
+    return ok,bad
+def n2(w):
+    v=[r for r in sel([w],None,rows) if r['downs']>6]
+    cells={}
+    for r in v: cells.setdefault(r['region'],[]).append(r)
+    return cells
+def n5(w):
+    out={g:med(r['downs'] for r in allc(w,g)) for g in REG}
+    return out,[g for g in REG if out[g]>(4 if g=='sun_moon_castle' else 3)]
+def share(r): return (r['dmg_skill']+r['dmg_poison'])/r['dealt'] if r['dealt'] else 0
+def boot(ws,n=4000):
+    rnd=random.Random(890); T_=[];D=[]
+    idx={(r['who'],r['region'],r['s']):r for r in main}
+    for _ in range(n):
+        pick_={g:[rnd.choice((7,8,9)) for _ in range(3)] for g in REG}
+        def p(who,g): return [idx[(w,g,s)] for w in who for s in pick_[g]]
+        T_.append(Stime(ws,p)); D.append(dpsS(ws,p))
+    q=lambda a:(sorted(a)[int(.05*n)],sorted(a)[int(.95*n)])
+    return q(T_),q(D),T_,D
+P=lambda x:f"{100*x:+.0f} %".replace('-0 %','0 %')
+print('rows',len(rows),'extra',len(extra))
+print('\n## MAIN')
+for nm,ws in [(VN[w],[w]) for w in ORDER]+[(n,g) for n,g in GRP[:2]]:
+    t,d,at,ad=Stime(ws),dpsS(ws),Atime(ws),Adps(ws); bt,bd,Ts,Ds=boot(ws)
+    flip_t=mean((abs(x)<=.25)!=(abs(t)<=.25) for x in Ts)
+    flip_d=mean((x<=1.0)!=(d<=1.0) for x in Ds)
+    print(f"{nm}\tS_t={100*t:+.1f} [{100*bt[0]:+.0f};{100*bt[1]:+.0f}] flip={100*flip_t:.0f}%\tS_dps={100*d:.1f} [{100*bd[0]:.0f};{100*bd[1]:.0f}] flip100={100*flip_d:.0f}%\tA_t={100*at:+.1f}\tA_dps={100*ad:.1f}\tdowns={sum(r['downs'] for r in sel(ws)):.0f} max={max(r['downs'] for r in sel(ws)):.0f} skmax={100*max(map(share,sel(ws))):.0f}")
+print('\n## CAPS / N1 N2 N5 BD')
+for w in ORDER:
+    caps=[(VN[g],round(100*a),round(100*b)) for g in REG for a,b in [creg(w,g)] if a>.5 or b>1.25]
+    ok1,bad=kqn1(w); c2=n2(w); v5,f5=n5(w)
+    bd=[r['id'] for r in sel([w],None,rows) if share(r)>.7]
+    print(w,'caps>',caps,'N1',ok1,[(r['id'],r['end'],r['downs']) for r in bad],'N2',{g:[(r['seed'],r['downs']) for r in v] for g,v in c2.items()},'N5',{VN[g]:v for g,v in v5.items()},'fail',f5,'BD',bd)
+print('\n## REGION TABLE')
+for w in ORDER:
+    for g in REG:
+        a=sel([w],g); t,d=creg(w,g)
+        x=[r for r in extra if r['who']==w and r['region']==g]
+        print(f"| {VN[w]} | {VN[g]} | {m(a,'t_ms')/1000:.0f} | {P(t)} | {m(a,'dealt')/m(a,'t_ms')*1000:.0f} | {100*d:.0f} % | {' · '.join(str(int(r['downs'])) for r in sorted(a,key=lambda r:r['s']))}"+(f" (s10–s12: {' · '.join(str(int(r['downs'])) for r in sorted(x,key=lambda r:r['s']))})" if x else '')+f" | {100*max(map(share,a)):.0f} % | {', '.join(r['end'] for r in sorted(a,key=lambda r:r['s']))} |")
+for g in REG:
+    c=sel(CTL,g); mg=sel(['mage'],g)
+    print('ctl',VN[g],round(m(c,'t_ms')/1000),round(m(mg,'dealt')/m(mg,'t_ms')*1000))

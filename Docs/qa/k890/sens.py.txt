@@ -1,0 +1,30 @@
+exec(open('/Users/harry/.claude/jobs/51cfd598/tmp/he890-tmp/an890.py').read().split("print('rows'")[0])
+base=sel
+variants={
+ 'chính s7–s9':list(main),
+ 'Xạ thủ Mỏ gộp 6 seed':None,
+ 'bỏ lượt hết giờ':[r for r in main if r['id']!='crystal_mine-L11-s8-ranger'],
+}
+def pick_of(rs,six=False):
+    def p(ws,g):
+        a=[r for r in rs if r['who'] in ws and r['region']==g]
+        return a
+    return p
+for nm,rs in variants.items():
+    def p(ws,g,rs=rs):
+        out=[]
+        for w in ws:
+            if rs is None:
+                out+=sel([w],g,rows if (w=='ranger' and g=='crystal_mine') else main)
+            else: out+=[r for r in rs if r['who']==w and r['region']==g]
+        return out
+    # đối chứng: trung bình của trung bình từng nghề (đều trọng số Pháp sư, Xạ thủ)
+    def ctl(g): return mean([m(p(['mage'],g),'t_ms'),m(p(['ranger'],g),'t_ms')])
+    den=sum(ctl(g) for g in REG)
+    print('\n',nm,'ctl Mỏ',round(ctl('crystal_mine')/1000))
+    for w in ORDER:
+        t=sum(m(p([w],g),'t_ms') for g in REG)/den-1
+        caps=[(VN[g],round(100*(m(p([w],g),'t_ms')/ctl(g)-1))) for g in REG]
+        print(f"  {VN[w]}: S_t {100*t:+.1f}; Mỏ {caps[1][1]:+d}; vượt +50: {[c for c in caps if c[1]>50]}")
+    for n,g in GRP[:2]:
+        print('  ',n,f"{100*(mean(sum(m(p([w],r),'t_ms') for r in REG) for w in g)/den-1):+.1f}")

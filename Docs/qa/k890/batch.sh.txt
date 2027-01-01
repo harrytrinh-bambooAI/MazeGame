@@ -1,0 +1,12 @@
+#!/bin/sh
+# dùng: batch.sh <tên-dòng> "<vùng...>" "<seed...>"
+T=/Users/harry/.claude/jobs/51cfd598/tmp/he890-tmp
+cd /Users/harry/IdeaProjects/MazeGame/.claude/worktrees/docs-us-ac-tc/.claude/tmp-wt/he890 || exit 1
+for r in $2; do
+  cells=""
+  for who in cauldron flask bubbler dagger shuriken claw mage ranger guardian; do for s in $3; do cells="$cells,$r:$who:$s"; done; done
+  free=$(df -g /System/Volumes/Data | tail -1 | awk '{print $4}')
+  [ "$free" -lt 8 ] && { echo "DỪNG đĩa ${free}GB"; exit 2; }
+  H_CELLS=${cells#,} perl -e 'alarm 1700; exec @ARGV' nice -n 10 npx vitest run src/sim/zzH890.test.ts --pool=forks --maxWorkers=1 --testTimeout=1500000 > $T/$1-$r.log 2>&1
+  echo "$(date +%H:%M:%S) $1 $r exit=$? $(grep -E 'Tests ' $T/$1-$r.log)"
+done
