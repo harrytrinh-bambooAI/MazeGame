@@ -43,6 +43,8 @@ const CLASS_INFO: Record<ClassId, { blurb: string; ready: boolean; nameColor?: s
   alchemist: { blurb: 'Ném bình thuốc, độc quái, hỗ trợ bạn.', nameColor: '#FF4F9A', ready: true },
   beastmaster: { blurb: 'Bạn của thú, gọi thú giúp sức.', ready: true },
 };
+/** Nghề chưa có `/ui/lobby/<nghề>_*.svg`: hình sảnh vẽ từ atlas nhân vật. */
+const ATLAS_HERO: ReadonlySet<string> = new Set<ClassId>(['assassin', 'alchemist', 'beastmaster']);
 
 import { Splash } from './splash';
 import { Victory } from './victory';
@@ -574,7 +576,7 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
       <div class="panel wide lobby-panel" role="dialog" aria-label="Người chơi mới. Bạn là ai trong Đội Thám Hiểm?">
         <h2 class="sr-only">Bạn là ai trong Đội Thám Hiểm?</h2>
         <div class="lobby-hero">
-          {classId === 'assassin' || classId === 'alchemist' ? (
+          {ATLAS_HERO.has(classId) ? (
             <AtlasSprite key={classId} group={`${classId}_${sx}`} names={['idle_down']} size={Math.min(300, Math.round(window.innerHeight * 0.58))} testid={`lobby-hero-${classId}`} />
           ) : (
             <img class="lobby-hero-img" src={`/ui/lobby/${classId}_${sx}.svg`} alt={`Anh hùng ${cls?.name ?? ''}`} onError={(e) => ((e.currentTarget as HTMLImageElement).style.visibility = 'hidden')} />
@@ -647,8 +649,8 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
                     if (nameAuto) setName(freeName(p?.name));
                   }}
                 >
-                  {/* K-596: hình đầu Sát Thủ lấy atlas Dom (assassin_m/f idle_down), không dùng hình Xạ thủ */}
-                  {c.id === 'assassin' || c.id === 'alchemist' ? (
+                  {/* K-596 / GT-8: nghề không có svg sảnh lấy đầu từ atlas Dom (<nghề>_m/f idle_down), không dùng hình nghề khác */}
+                  {ATLAS_HERO.has(c.id) ? (
                     <span class="head-pic head-atlas" data-testid={`head-${c.id}`}>
                       <AtlasSprite group={`${c.id}_${hg}`} names={['idle_down']} size={180} />
                     </span>
@@ -657,9 +659,11 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
                   )}
                   {c.id === 'assassin' && <span class="class-ico" aria-hidden="true">🌙🗡</span>}
                   {c.id === 'alchemist' && <span class="class-ico" aria-hidden="true"><Icon atlas="icons_portraits" frame={`alchemist_${hg === 'f' ? 'female' : 'male'}`} size={22} /></span>}
+                  {c.id === 'beastmaster' && <span class="class-ico" aria-hidden="true"><Icon atlas="icons_skills" frame="class_beastmaster" size={22} /></span>}
                   <span class="class-name">{c.name}</span>
                   {c.id === 'assassin' && <span class="class-sub">Ninja Bóng Đêm</span>}
                   {c.id === 'alchemist' && <span class="class-sub">Thầy Thuốc Bong Bóng</span>}
+                  {c.id === 'beastmaster' && <span class="class-sub">Bạn Của Thú</span>}
                   {!info.ready && <span class="soon">Sắp có</span>}
                 </button>
               );

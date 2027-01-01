@@ -7,7 +7,7 @@ import { CoopIcon, Icon } from './icons';
 import './teamCard.css';
 
 const SEAT_CSS = ['#2DE2FF', '#FF7AB8', '#B8FF3C'] as const;
-const CLASS_GLYPH: Record<string, string> = { guardian: '🛡', ranger: '🏹', mage: '🔮', assassin: '🌙', alchemist: '🧪' };
+const CLASS_GLYPH: Record<string, string> = { guardian: '🛡', ranger: '🏹', mage: '🔮', assassin: '🌙', alchemist: '🧪', beastmaster: '🐾' };
 const STAT_ROWS: { k: keyof TeamSeatStats; icon: string; label: string }[] = [
   { k: 'revives', icon: '🙌', label: 'đỡ bạn dậy' },
   { k: 'helps', icon: '🤝', label: 'giúp bạn' },
@@ -38,7 +38,7 @@ export function TeamCardView({ data, stats, onClose }: { data: TeamCardData; sta
               <Icon atlas="icons_portraits" frame={`${h.cls}_${h.g === 'f' ? 'female' : 'male'}`} size={56} />
               <b class="tc-name">{h.n ?? '🙈'}</b>
               <span class="tc-cls" aria-label={`Cấp ${h.lv}`}>
-                {h.cls === 'alchemist' ? 'Lv' : (CLASS_GLYPH[h.cls] ?? '⭐')} {h.lv}
+                {h.cls === 'alchemist' || h.cls === 'beastmaster' ? 'Lv' : (CLASS_GLYPH[h.cls] ?? '⭐')} {h.lv}
               </span>
               {stats && (
                 <span class="tc-stats">
