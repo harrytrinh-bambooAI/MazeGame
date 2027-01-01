@@ -282,7 +282,7 @@ describe('ACC-04 · trần toàn cục (A-3)', () => {
     const r = await put(a.id, a.token, { save: { blob: 'x'.repeat(3000) }, updatedAt: 2 });
     expect(r.status).toBe(503);
     await srv.close();
-    await boot({ maxTotalBytes: 300, registerPerMin: 100 });
+    await boot({ maxTotalBytes: 600, registerPerMin: 100 }); // chỗ cho đúng một bản ~540 byte: đăng ký cũng không được lố trần (K-260101-03)
     expect((await reg('Kem', { save: { blob: 'x'.repeat(400) } })).status).toBe(201);
     expect((await reg('Kem')).status).toBe(503);
   });

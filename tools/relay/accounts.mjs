@@ -161,23 +161,23 @@ export function createAccountApi(o) {
   const cleanName = (n) => (typeof n === 'string' ? n.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 24) : '');
   const validTs = (t) => typeof t === 'number' && Number.isFinite(t) && t >= 0;
 
-  /** Cấp tài khoản với ID mới: createAccount là NX nguyên tử, nên hai instance không bao giờ cấp trùng. */
-  async function createWithNewId(name, make) {
+  /** Cấp tài khoản với ID mới: createAccount là NX nguyên tử, nên hai instance không bao giờ cấp trùng. → bản ghi | 'full' | null (hết số). */
+  async function createWithNewId(name, make, room) {
     const L = idLetter(name);
-    for (let i = 0; i < 200; i++) {
-      const id = `${L}${String(randomInt(0, 10000)).padStart(4, '0')}`;
-      const rec = make(id);
-      if (await store.createAccount(id, rec)) return rec;
-    }
-    // quét tuần tự từ số ngẫu nhiên khi gần đầy
     const start = randomInt(0, 10000);
-    for (let k = 0; k < 10000; k++) {
-      const id = `${L}${String((start + k) % 10000).padStart(4, '0')}`;
+    // 200 số ngẫu nhiên, rồi quét tuần tự từ số ngẫu nhiên khi gần đầy
+    for (let k = 0; k < 10200; k++) {
+      const n = k < 200 ? randomInt(0, 10000) : (start + k - 200) % 10000;
+      const id = `${L}${String(n).padStart(4, '0')}`;
       const rec = make(id);
-      if (await store.createAccount(id, rec)) return rec;
+      const made = await store.createAccount(id, rec, room);
+      if (made === 'full') return 'full';
+      if (made) return rec;
     }
     return null;
   }
+  /** Bản trên 512 KB chỉ được dùng nửa kho: đăng ký ẩn danh rồi gửi gói lớn không làm đầy được kho (K-251231-989). */
+  const roomFor = (size) => (size > MAX_SAVE_BYTES ? maxTotalBytes / 2 : maxTotalBytes);
 
   async function handle(req, res, path) {
     if (path !== '/api/accounts' && !path.startsWith('/api/accounts/')) return false;
@@ -222,9 +222,20 @@ export function createAccountApi(o) {
         // Trần tính theo cỡ bản ghi SAU khi ghi lại: số như 1e20 gửi 5 byte, ghi thành 22 byte (K-251231-989).
         const size = bytesOf(make('A0000'));
         if (size > MAX_REGISTER_BYTES + RECORD_OVERHEAD) return err(req, res, 413, 'too_large'), true;
-        const rec = await createWithNewId(name, make);
+        // Giữ suất đăng ký TRƯỚC khi tạo (incr nguyên tử), tạo không thành thì trả lại (K-260101-03).
+        const giveBack = () => store.decr('rh', 3_600_000).catch(() => {});
+        if ((await store.incr('rh', 3_600_000)) > regPerHour) {
+          await giveBack();
+          return err(req, res, 503, 'full'), true;
+        }
+        let rec;
+        try {
+          rec = await createWithNewId(name, make, roomFor(size));
+        } finally {
+          if (!rec || rec === 'full') await giveBack();
+        }
+        if (rec === 'full') return err(req, res, 503, 'full'), true;
         if (!rec) return err(req, res, 409, 'letter_full'), true;
-        await store.incr('rh', 3_600_000);
         send(req, res, 201, { id: rec.id, name, updatedAt, token, serverNow: tNow });
         return true;
       }
@@ -291,14 +302,12 @@ export function createAccountApi(o) {
           return true;
         }
         const rec = { ...fresh, save: body.save, updatedAt: ts };
-        const prev = bytesOf(fresh);
         const size = bytesOf(rec);
-        const delta = size - prev;
         if (size > MAX_INFLATED_BYTES + RECORD_OVERHEAD) return err(req, res, 413, 'too_large'), true;
-        // Bản trên 512 KB chỉ được dùng nửa kho: đăng ký ẩn danh rồi gửi gói lớn không làm đầy được kho (K-251231-989).
-        const room = size > MAX_SAVE_BYTES ? maxTotalBytes / 2 : maxTotalBytes;
-        if (delta > 0 && (await store.stats()).bytes + delta > room) return err(req, res, 503, 'full'), true;
-        if ((await store.putAccount(id, rec, prev, fresh)) !== false) {
+        // Trần kiểm ngay trong lệnh ghi của kho, không đọc tổng trước (K-260101-03).
+        const put = await store.putAccount(id, rec, bytesOf(fresh), fresh, roomFor(size));
+        if (put === 'full') return err(req, res, 503, 'full'), true;
+        if (put !== false) {
           send(req, res, 200, { saved: true, updatedAt: ts, serverNow: tNow });
           return true;
         }
