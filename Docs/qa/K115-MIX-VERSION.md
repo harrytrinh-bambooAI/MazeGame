@@ -1,11 +1,11 @@
 # K-260101-115 · Chơi chung 1.0.0 với máy bản cũ + Bệ đổi nghề khi chơi hai máy (PLAN-100-103 mục 7, dòng M3)
-Phiên bản: v1.00 · 2027-01-01 · (Tester) Anna (QT-2)
+Phiên bản: v1.01 · 2027-01-02 · (Tester) Anna (QT-2)
 
 ## Kết luận
 - **M3 chưa đạt.** Điều kiện ghi "0 lỗi". Nghề cũ: 8/8 tổ hợp Đạt. Nghề mới (khi bật cờ): 3/4 Không đạt vì máy bản cũ không nói được vì sao không vào ván.
 - Nghề cũ và nghề đã đổi qua Bệ: máy cũ vào phòng, thấy đúng chỗ, đi trọn ván, sang ván kế, chủ rời giữa ván thì khách lên làm chủ. 0 treo, 0 lỗi console, 0 mất bé.
 - Nghề mới: **luôn bị chặn bắt đầu ván**, không máy nào treo hay lỗi đỏ, bé còn nguyên sau tải lại. Hai lỗi là ở lời giải thích trên máy bản cũ (BUG-K115-01, 02), có sẵn trong mã 0.9.6 / 0.9.9; chỉ lộ khi cờ nghề mới bật.
-- Tổng **20 mục: 13 Đạt · 3 Không đạt · 4 Chưa chạy**.
+- Tổng **20 mục: 13 Đạt · 3 Không đạt · 4 Chưa chạy** (v1.00). Sau v1.01: **16 Đạt · 1 Đạt* · 3 Không đạt · 0 Chưa chạy**, xem mục v1.01.
 
 ## Cách chạy
 - Bản mới `origin/rc/1.0.0` @ `3771b182`; bản cũ `v0.9.6` @ `49a957c2`, `v0.9.9` @ `6bffd3c4`. Mỗi bản một vite riêng (cổng 5382 / 5392 / 5393), một relay cục bộ mã rc (`ws://127.0.0.1:5394`), tài khoản thử cục bộ, ID thử. Chromium 667×375 chạm.
@@ -43,6 +43,18 @@ Phiên bản: v1.00 · 2027-01-01 · (Tester) Anna (QT-2)
 | B7 | TC-100-3-13 (AC-100-7-5), vitest `heroChange`, `heroChangeGaps` | Đạt | 42/42 |
 | B8 | AC-100-7-5 trên hai máy sống | Chưa chạy | Đổi đồ chỉ mở trong sảnh, Bệ chỉ mở ở làng: không tới được cùng lúc |
 
+## v1.01 · 4 ca còn nợ (K-260101-166, `rc/1.0.0` @ `868bdb90`)
+Bốn dòng «Chưa chạy» ở trên (B2, B4, B5, B8) đã chạy; chi tiết, chỗ làm bằng lệnh và ảnh ở `K166-DUOC-SI-HINH.md` v1.00.
+
+| # | Ca | Kết quả | Ghi chú |
+|---|---|---|---|
+| B2 | TC-100-8-2 | Đạt (bằng lệnh) | Chỉ (a) trước ván đầu, 667 |
+| B4 | TC-100-8-3 | Đạt (bằng lệnh phụ) | Đủ 4 trạng thái; (b) chỉ 667 |
+| B5 | TC-100-8-5 | Đạt* (bằng lệnh) | 667; nút trên màn Gợi ý không đổi sang 🔒 khi bảng đang mở |
+| B8 | AC-100-7-5 | Đạt (bằng lệnh) | `42 passed`; không chạy trên hai trang |
+
+Tổng 20 mục sau v1.01: **16 Đạt · 1 Đạt* · 3 Không đạt · 0 Chưa chạy** (ba mục Không đạt giữ nguyên, không chạy lại).
+
 ## Lỗi
 **BUG-K115-01 · S3 · có sẵn ở 0.9.6 (Sát Thủ) và 0.9.9 · nút «Bắt đầu» sáng nhưng bấm không có gì**
 1. Máy A `v0.9.9` (hoặc `v0.9.6`) không cờ: tạo phòng.
@@ -72,4 +84,5 @@ Gợi ý giảm đau, để PO quyết: 1.0.0 lên cả loạt và ép cập nh�
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2027-01-02 | Chạy 4 ca còn nợ (K-260101-166) | (Tester) Anna |
 | v1.00 | 2027-01-01 | Bản đầu: 20 mục | (Tester) Anna |
