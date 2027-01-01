@@ -5,6 +5,9 @@ import { baseAtlas, ensurePair, isLateHero, isPair, PAIR_PORTRAITS, pairReady } 
 import { guardianLike } from '@/domain/character/look';
 import { attachLateHero, attachPair, createAnimations, dropHeroGroups, loadedPairs, queueHeroAtlases } from '../assets/AssetLoader';
 
+/** Hỏng hết lượt thử nhanh: hỏi lại thưa, mỗi 30 s, để có mạng lại thì thay đúng hình ngay trong ván. */
+export const ART_SLOW_MS = 30_000;
+
 export class HeroArt {
   /** Mỗi cảnh xin mỗi cặp một lần (`ensurePair` tự thử lại 2 lần, cách 3 s; hỏng thì để cảnh sau). */
   private asked = new Set<string>();
@@ -33,10 +36,11 @@ export class HeroArt {
     return this.scene.children.list.some((o) => (o as Phaser.GameObjects.Sprite).texture?.key.replace(/-\d+$/, '') === group);
   }
 
-  /** Tên hình để vẽ ngay bây giờ cho bé muốn `want`; `mine` = hình của mình, lùi cuối. */
-  pick(want: string, mine: string): string {
+  /** Tên hình để vẽ ngay bây giờ cho bé muốn `want`; `mine` = hình của mình, lùi cuối. `mate` = bé này là bạn. */
+  pick(want: string, mine: string, mate = false): string {
     // K-260101-168: hình mình cũng chưa tải được (nghề thêm sau, mất mạng) → Hộ Vệ cùng giới.
-    return [want, baseAtlas(want), mine, baseAtlas(mine), ...this.held, guardianLike(baseAtlas(mine))].find((k) => this.has(k)) ?? baseAtlas(mine);
+    // K-260101-223: bạn chưa có hình thì Hộ Vệ cùng giới với bạn đứng trước hình của mình (AC-100-9-4).
+    return [want, baseAtlas(want), ...(mate ? [guardianLike(baseAtlas(want))] : []), mine, baseAtlas(mine), ...this.held, guardianLike(baseAtlas(mine))].find((k) => this.has(k)) ?? baseAtlas(mine);
   }
 
   /** Đang chờ tải thì vẽ hình cũ của chính bé (trước Hộ Vệ); hết cần thì trả. */
@@ -51,7 +55,11 @@ export class HeroArt {
     if (!isLateHero(base) || this.has(base) || this.askedBase.has(base)) return;
     this.askedBase.add(base);
     ensurePair(base)
-      .then((ok) => ok && !this.dead && attachLateHero(this.scene, base, () => !this.dead))
+      .then((ok) => {
+        if (this.dead) return;
+        if (ok) return attachLateHero(this.scene, base, () => !this.dead);
+        setTimeout(() => (this.askedBase.delete(base), this.dead || this.fetchLate(name)), ART_SLOW_MS); // có mạng lại thì thay ngay trong ván
+      })
       .catch((e) => console.warn(`[hình] không gắn được ${base}`, e));
   }
 
