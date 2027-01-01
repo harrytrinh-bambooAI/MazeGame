@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Cây kỹ năng không còn hình trái tim: hồi máu dùng lá 🌿, nút Da Dày dùng 🧥 (S98-40).
 - Bản lưu bị lỗi thì game hiện câu tiếng Việt «Nhờ bố mẹ bật mạng rồi mở lại game»; các lỗi kỹ thuật tiếng Anh khác cũng không còn hiện ra cho bé (S98-39).
 - Nhập ID lúc mất mạng (hoặc máy chủ lỗi) thì game nói «Chưa có mạng», không còn báo ID sai; sai nhiều vẫn bị chờ như trước (S98-38).
 - Màn bản đồ: nhóm nhiệm vụ chỉ có một bước thì bỏ số 0/1 ở đầu nhóm; nút Học chơi và Đọc to dùng hình vẽ thay emoji (S98-37).
