@@ -1,5 +1,6 @@
 // Bộ xử lý lệnh dùng chung cho bản local và server sau này:
 // chống trùng theo requestId → chạy handler thuần → ghi nguyên tử (thay đổi + sổ giao dịch) → cập nhật bộ nhớ.
+import { TRY_AGAIN_TEXT } from '@/core/kidText';
 import type { Content } from '@/content';
 import { uuidFrom } from '@/core/ids';
 import { Rng } from '@/core/rng';
@@ -147,7 +148,8 @@ export class CommandProcessor {
         allowDev: this.opts.allowDev,
       });
     } catch (e) {
-      return { ok: false, error: { code: 'INTERNAL', message: e instanceof Error ? e.message : String(e) } };
+      console.error('Lệnh lỗi', cmd.type, e);
+      return { ok: false, error: { code: 'INTERNAL', message: TRY_AGAIN_TEXT } };
     }
     if (!out.ok) return out;
 

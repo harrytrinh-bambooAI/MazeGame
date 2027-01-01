@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bản lưu bị lỗi thì game hiện câu tiếng Việt «Nhờ bố mẹ bật mạng rồi mở lại game»; các lỗi kỹ thuật tiếng Anh khác cũng không còn hiện ra cho bé (S98-39).
 - Nhập ID lúc mất mạng (hoặc máy chủ lỗi) thì game nói «Chưa có mạng», không còn báo ID sai; sai nhiều vẫn bị chờ như trước (S98-38).
 - Màn bản đồ: nhóm nhiệm vụ chỉ có một bước thì bỏ số 0/1 ở đầu nhóm; nút Học chơi và Đọc to dùng hình vẽ thay emoji (S98-37).
 - Bản đồ to ở màn đua và chạy nhanh: đồng hồ đua không còn đè lên bản đồ (AC 2-1, 5-11).

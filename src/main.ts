@@ -64,8 +64,7 @@ async function main() {
   mountVoiceOffChip();
   registerOffline(() => app.toast('Đã tải xong — từ giờ chơi được cả khi không có mạng.', 'info'));
   if (overrides.error) {
-    console.warn(overrides.error);
-    app.store.set({ error: overrides.error });
+    console.warn(overrides.error); // chữ zod / tiếng Anh chỉ ở console (chi tiết còn trong bảng Cấu hình dữ liệu)
     app.toast('Ghi đè dữ liệu lỗi — đang dùng dữ liệu mặc định (xem Cài đặt › Cấu hình dữ liệu).', 'warn');
   } else if (overrides.files.length) console.info(`Đang ghi đè dữ liệu: ${overrides.files.join(', ')}`);
   // Tạm dừng thật khi rời tab (Input 18.4).
