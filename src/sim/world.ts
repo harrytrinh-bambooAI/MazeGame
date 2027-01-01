@@ -438,7 +438,7 @@ export class World {
     if (!seats[0]?.stats) throw new Error('World: thiếu heroStats / party');
     this.partyN = seats.length;
     this.startN = seats.length;
-    this.partyEase = !!opts.partyEase;
+    this.partyEase = !!opts.partyEase || !!this.rules.partyEase;
     this.scale = this.scaleRow();
     this.respawnNextAt = this.respawnEveryMs();
     const start = center(heroSpawn);
