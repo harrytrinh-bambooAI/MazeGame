@@ -1,4 +1,4 @@
-Phiên bản: v1.09 · 2027-01-02
+Phiên bản: v1.10 · 2027-01-02
 
 # 1.0.2 · Chế độ «Giữ Cổng» (map riêng kiểu thủ thành) · User Story + AC Dev-Ready
 
@@ -421,7 +421,7 @@ Tổng 84 AC; AC không có gốc Harry / PD: 0.
 
 **Chờ Ben:** tên cờ, ảnh mạng cho cổng, cách quái đi theo đường, ước lại nếu đường đi cần mã riêng.
 
-### 10.4 Câu cho Mia (K-260101-200; chưa trả lời thì làm theo mặc định)
+### 10.4 Câu cho Mia (K-260101-200; đã chốt TẠM, đồng ý cả ba mặc định: PD-1026..1028)
 
 | Mã | Câu hỏi bằng lời thường | Mặc định (đã viết vào AC) | AC |
 |---|---|---|---|
@@ -450,6 +450,7 @@ Tổng 84 AC; AC không có gốc Harry / PD: 0.
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.10 | 2027-01-02 | K-260101-211: Mia đồng ý ba mặc định mục 10.4 (PD-1026..1028). Số AC và luật không đổi, June không phải sửa ca | (PO) Mia |
 | v1.09 | 2027-01-02 | K-260101-200: chốt chỗ Dev C3, C4, C5 còn phải đoán: +AC-102-2-10..13 (giảm đòn có bảng số, máu và đòn quái), 3-7..3-9 (6 chỗ, chờ, nhịp trừ), 4-11..17 (rẽ, quay về, kẹt, chuẩn bị, nhịp đợt, boss nhỏ), 5-10, 5-11; sửa 2-6, 3-2, 4-5, 7-7; mục 9, 10.4 (3 câu cho Mia), 12. 68 → 84 AC | (BA) Kane |
 | v1.08 | 2027-01-01 | K-260101-95: PD-944: AC-102-7-6 thêm ca một bé chơi, bạn đang chờ (chủ đổi sau 15 giây); AC-102-8-1 trỏ ngoại lệ đó. Số AC không đổi (68) | (BA) Celine |
 | v1.07 | 2027-01-01 | AC-102-4-5: quái bắn xa bỏ bé khi quá 7 ô thay 6 ô, theo BALANCE v1.02 (K-260101-67). 68 AC | Jarvis |
