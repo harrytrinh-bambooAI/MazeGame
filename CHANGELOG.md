@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Luật (bản 1.0.2, «Giữ Cổng»): chốt thêm «quái phá cổng» lao thẳng vào cổng và nhóm quái sau ra sớm khi sân sạch; chưa có trong game (K-260101-218).
 - Số cân bằng (bản 1.0.2, «Giữ Cổng»): ghi số mới sau khi đo bot và ca quái kẹt; cổng vẫn chưa mất máu như mục tiêu (K-260101-215).
 - Thiết kế (bản 1.0.2, «Giữ Cổng»): mẫu màn hình trong ván đã duyệt, ghi tên và cỡ năm hình mới (ba icon cổng, dấu trúng, huy hiệu); chưa có trong game (K-260101-216).
 

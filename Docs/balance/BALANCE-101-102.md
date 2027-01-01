@@ -1,4 +1,4 @@
-Phiên bản: v1.04 · 2027-01-02
+Phiên bản: v1.05 · 2027-01-02
 
 # Số cân bằng · 1.0.1 (đội 4–6 bé) và 1.0.2 (Giữ Cổng, Giữ Đèn)
 
@@ -287,6 +287,26 @@ Số quái, máu quái thường và giáp, máu cổng, sát thương lên cổ
 
 Trước khi chỉnh số cũng 8 lần, cùng loại quái, đợt 3 (một bé `giu-3`, hai bé `giu-0`, `giu-3`, `giu-4`, `giu-6`, ba bé `giu-7`). Lặp lại: `HOLD_PROBE=1 HOLD_ONLY=2:40 npx vitest run src/sim/holdProbe.test.ts -t "bảng đo"`, ghi lại con nào làm `holdOf(w).rescued` tăng.
 
+### 2.9 Quái phá cổng và nhịp nhóm mới (v1.05, PD-1029..1031): số [TẠM], CHƯA ĐO
+
+Thay ngưỡng «cổng còn giữa 30–80» và sàn 3 phút của 2.6, và mốc nhóm cố định của 2.2.
+
+| Khoá `hold.json` | Khởi điểm | Nghĩa |
+|---|---|---|
+| `rushers` | 1 bé `[1, 2, 2]` · 2 bé `[2, 3, 4]` · 3 bé `[3, 4, 5]` | số quái phá cổng mỗi đợt, lấy từ số cận chiến của đợt (không cộng thêm quái) |
+| `groupClearDelayMs` | 3000 | sân hết quái sống thì nhóm kế ra sau chừng này; `groupIntervalMs` 15000 thành mốc muộn nhất |
+
+**Đo lại** (9 hạt giống mỗi ô, 1 / 2 / 3 bé × cấp 5 / 20 / 40):
+
+| Bot | Đạt khi |
+|---|---|
+| Thường (đánh con gần nhất) | thắng ≥ 7; **cổng còn giữa 40–95**; thời gian giữa 2,5–5 phút; ngã giữa ≤ 3 mỗi bé |
+| «Bé nhỏ» | thắng ≥ 5 |
+| «Quên cổng» (mới: chỉ đánh quái phá cổng khi không còn con nào khác) | cổng còn giữa ≤ 70 |
+| Đứng yên | thua 9 / 9 |
+
+**Chỉnh theo thứ tự:** cổng giữa > 95 thì thêm 1 quái phá cổng mỗi đợt (trần: một nửa số cận chiến của đợt); tới trần vẫn > 95 thì quái phá cổng đánh cổng gấp đôi. Cổng giữa < 40 hoặc «bé nhỏ» trượt thì bớt 1 quái phá cổng mỗi đợt, bắt đầu từ đợt 1. Thời gian giữa < 2,5 phút thì thêm 1 cận chiến mỗi bé mỗi đợt rồi đo lại.
+
 ## Phần 3 · «Giữ Đèn» (1.0.2) — mọi số CHƯA ĐO
 
 Dùng lại toàn bộ khung Giữ Cổng (PD-904): mục 2.1–2.5. Bảng dưới chỉ nêu số và chỗ khác. Ván 1.0.2 tối đa **3 bé**; **hàng 4, 5, 6 bé để dành pha 2 (PD-755), chưa bật**.
@@ -415,6 +435,7 @@ Một bé: 16 × 2,5 + 2 × 4 = 48 s quái + 30 s boss = 78 s đánh; × 2 đi l
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.05 | 2027-01-02 | K-260101-218: +2.9 (quái phá cổng, nhịp nhóm, ngưỡng đo mới) theo PD-1029..1031 | (PO) Mia |
 | v1.04 | 2027-01-02 | K-260101-215: chỉnh số Giữ Cổng theo số đo (2.2, 2.3, thêm 2.8); ngưỡng cổng 30–80 chưa đạt | (BA) Kane |
 | v1.03 | 2027-01-02 | K-260101-200: quái cận chiến cũng đuổi ít nhất 3 s sau khi trúng đòn (2.2); giảm đòn trỏ AC-102-2-10, 2-11 (2.3) | (BA) Kane |
 | v1.02 | 2027-01-01 | K-260101-67: +phần 3 Giữ Đèn (số, phía quái, bảng đợt 1–6 bé, dữ liệu chép); PD-932 bỏ bé 7 ô + 3 s; PD-936, PD-937 vào 2.3; cách đo 2.6 viết lại; phần 3 cũ thành phần 4 | (BA) Kane |

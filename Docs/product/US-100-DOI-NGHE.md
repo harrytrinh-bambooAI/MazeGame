@@ -1,4 +1,4 @@
-Phiên bản: v1.08 · 2027-01-02
+Phiên bản: v1.09 · 2027-01-02
 
 # 1.0.0 · Chọn bé + nghề tự do · User Story + AC Dev-Ready
 
@@ -148,7 +148,7 @@ Phạm vi theo PLAN: "thử mọi chiêu / nghề trên bù nhìn, không thua, 
 | AC-100-9-1 | PD-730 | 1.0.0, ba cờ bật mặc định | Mở màn đăng ký, Bệ, Phòng Thử | 6 nghề; không đòi cấp, không trả tiền | e2e |
 | AC-100-9-2 | PD-730 | Một nghề mới chưa đạt điều kiện mở (cờ tắt) | Như trên | Nghề đó không xuất hiện ở cả 3 chỗ (không thẻ "Sắp có"). Nhân vật đã là nghề đó vẫn mở và chơi được | e2e 3 cờ |
 | AC-100-9-3 | PD-508 · D1-a · PD-947 | Mỗi nghề đang mở × 6 ngoại hình | Đứng, đi, đánh, dùng chiêu, ngã | Đầu / bảng màu đúng bé, thân đúng nghề ở mọi clip; 0 hình tạm, 0 ô trống (khi cặp đã tải; lúc đang tải theo AC-100-9-4) | ảnh quét 36 cặp |
-| AC-100-9-4 | PD-560 · PD-947 · PD-1009 | Bé đổi nghề | Xem thẻ người chơi, sảnh, chân dung; vào Làng / mê cung khi hình chưa tải | Chân dung, tên và icon nghề đúng bé + nghề mới ngay. Không màn chờ. Lúc đang tải, danh sách bạn đã lưu hiện chân dung nghề. Không bao giờ hiện mặt hay nghề của bé khác, **trừ đúng một ngoại lệ "hình lùi Hộ Vệ"** (PD-1009, PD-1020; đầu có thể là đầu mặc định của Hộ Vệ, tên và icon nghề vẫn đúng): chỉ **thân nhân vật trong Làng / mê cung / Phòng Thử** (của mình và của bạn chơi chung) ở **ba nghề mới**, khi hình nghề đó đang tải hoặc tải lỗi và chưa có hình gốc của đúng nghề: vẽ thân Hộ Vệ cùng giới. Kéo dài tới khi hình về thì thay ngay (không phải vào lại màn); tải lỗi thì giữ tới khi tải được; đã tải xong thì không còn hình lùi. Ngoài thân trong ván, hình lùi chỉ thêm ở ô xem trước của màn tạo bé, Bệ, Balo (PD-1020); không được dùng ở chân dung, thẻ người chơi, sảnh, danh sách bạn đã lưu. Ba nghề cũ chỉ lùi về hình của đúng nghề mình, không lùi về Hộ Vệ | e2e |
+| AC-100-9-4 | PD-560 · PD-947 · PD-1009 | Bé đổi nghề | Xem thẻ người chơi, sảnh, chân dung; vào Làng / mê cung khi hình chưa tải | Chân dung, tên và icon nghề đúng bé + nghề mới ngay. Không màn chờ, **trừ khi mất mạng đúng lúc hình nghề mới đang tải**: được hiện thanh tải tối đa 6 giây rồi vào bằng hình lùi, không kẹt (PD-1033). Lúc đang tải, danh sách bạn đã lưu hiện chân dung nghề. Không bao giờ hiện mặt hay nghề của bé khác, **trừ đúng một ngoại lệ "hình lùi Hộ Vệ"** (PD-1009, PD-1020; đầu có thể là đầu mặc định của Hộ Vệ, tên và icon nghề vẫn đúng): chỉ **thân nhân vật trong Làng / mê cung / Phòng Thử** (của mình và của bạn chơi chung) ở **ba nghề mới**, khi hình nghề đó đang tải hoặc tải lỗi và chưa có hình gốc của đúng nghề: vẽ thân Hộ Vệ cùng giới. Kéo dài tới khi hình về thì thay ngay (không phải vào lại màn); tải lỗi thì giữ tới khi tải được; đã tải xong thì không còn hình lùi. Ngoài thân trong ván, hình lùi chỉ thêm ở ô xem trước của màn tạo bé, Bệ, Balo (PD-1020); không được dùng ở chân dung, thẻ người chơi, sảnh, danh sách bạn đã lưu. Ba nghề cũ chỉ lùi về hình của đúng nghề mình, không lùi về Hộ Vệ | e2e |
 
 ## 11. US-100-10 · Màn hình cho bé chưa biết đọc
 
@@ -224,6 +224,7 @@ Q-Mia đã đóng hết (PD-760, 765..772); Q-Ben, Q-Dom còn mở.
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.09 | 2027-01-02 | K-260101-218: PD-1033 (AC-100-9-4: mất mạng lúc đang tải được thanh tải ≤ 6 s). Số AC không đổi (65) | (PO) Mia |
 | v1.08 | 2027-01-02 | K-260101-194: ba câu của June (Q-QC-100-7..9): PD-1019 (AC-100-5-4, 5-11: ô vũ khí trống sau khi đổi đi), PD-1020 (AC-100-9-4: hình lùi thêm ở ba ô xem trước), PD-1021 (AC-100-6-6 kiểm bằng lệnh). Số AC không đổi (65) | (PO) Mia |
 | v1.07 | 2027-01-02 | K-260101-186: PD-1006 (thêm AC-100-5-9, 5-10), PD-1008 theo Harry (AC-100-5-5 bỏ đổi đồ, thêm 5-11), PD-1009 (AC-100-9-4 ngoại lệ hình lùi Hộ Vệ). 65 AC | (PO) Mia |
 | v1.06 | 2027-01-01 | K-260101-163: PD-989: AC-100-7-3 kiểm bằng lệnh. Số AC không đổi | (PO) Mia |
