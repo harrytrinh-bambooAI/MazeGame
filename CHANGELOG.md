@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: biểu tượng «Hồi Bóng» mới của Sát Thủ đạt (hết hình trái tim); bé cấp thấp rời đội thì trùm tính đúng theo các bé còn lại; Dược Sĩ còn chờ sửa màu chiêu và chạy lại bài kiểm hình (K-260101-152, 155).
 - Tài liệu: soát an toàn cho trẻ hai nghề sắp mở (Gọi Thú đạt; Sát Thủ đạt trừ một hình trái tim phải vẽ lại), chốt một bé rời không làm trùm mạnh lên, bé nối lại không mất đồ, ⭐, tiền (K-260101-142, 144).
 - Chốt cách mở ba nghề mới ở 1.0.0 (giảm sức Phi Tiêu, giữ Móng Vuốt; Dược Sĩ đạt) và sáu điểm màn chơi 4–6 bé.
 - Tài liệu: đo xong vòng 3, đề xuất giảm nhẹ Phi Tiêu và tăng nhẹ Móng Vuốt của Sát Thủ, Dược Sĩ giữ nguyên; chờ chốt, game chưa đổi (K-251231-997).
