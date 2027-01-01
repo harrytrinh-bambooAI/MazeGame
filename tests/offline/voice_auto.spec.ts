@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { ALL_TUTORIALS } from '../e2e/helpers';
+import { ALL_TUTORIALS, submitCreate } from '../e2e/helpers';
 
 // VOICE-OFF-01: (a) có mạng → bộ giọng tự tải đủ vào cache SW, không cần bấm; (b) mất mạng sau khi vào game → bấm qua hộp thoại không treo;
 // (c) mất mạng khi bộ giọng chưa đủ → 🔇 hiện, hộp thoại vẫn bấm qua được, không "đang đọc" kẹt.
@@ -24,7 +24,7 @@ async function enter(page: Page, optout: boolean) {
   await page.waitForFunction(() => !!navigator.serviceWorker.controller && !!window.__mca, null, { timeout: 30_000 });
   await expect(page.getByTestId('register-name')).toBeFocused({ timeout: 30_000 });
   await page.keyboard.type('Auto');
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await page.waitForFunction(() => !!window.__mca?.maze()?.world, null, { timeout: 30_000 });
 }
 
