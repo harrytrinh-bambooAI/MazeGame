@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Ô Nhẫn 2 trên hình nhân vật và nút lọc Vũ khí khi đổi đồ hiện đúng hình, không còn ô trống.
 - Bài kiểm giọng đọc và tầm nhìn ban đêm đo theo khung hình, máy chậm vẫn đo đúng.
 - Đổi đồ với bạn: món đang nằm trong bộ đồ của nghề khác giờ cũng đưa cho bạn được; đổi xong thì bộ đó để trống ô ấy. Đồ đang mặc, khoá ⭐, nhiệm vụ, pet vẫn không đổi; bán vẫn giữ lại đồ của bộ (K-260101-177).
 - Sảnh đăng ký: đổi Nam/Nữ hay đổi pet khi hình chưa tải xong thì hình vẫn hiện ra sau đó, không còn ô trống mãi (K-260101-167).

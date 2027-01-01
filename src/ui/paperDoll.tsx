@@ -8,7 +8,7 @@ import type { SlotId } from '@/content';
 import { itemName } from '@/domain/items/items';
 import { AtlasSprite } from './atlasSprite';
 import { useStore } from './hooks';
-import { Icon, itemIconFrame } from './icons';
+import { Icon, itemIconFrame, slotIconFrame } from './icons';
 import { Sparkle } from './forgeGame';
 import { SetChip } from './setBenefits';
 import type { SetStatus } from '@/domain/items/equipment';
@@ -138,7 +138,7 @@ export function PaperDoll(p: PaperDollProps) {
                   <Icon atlas="icons_items" frame={itemIconFrame(app.content, it)} size={Math.round(S * 0.78)} />
                 </Sparkle>
               ) : (
-                <span class="doll-ghost"><Icon atlas="icons_items" frame={s.slot} size={Math.round(S * 0.6)} /></span>
+                <span class="doll-ghost"><Icon atlas="icons_items" frame={slotIconFrame(app.content, s.slot, c.classId)} size={Math.round(S * 0.6)} /></span>
               )}
               {!it && !locked && <i class="doll-plus" aria-hidden="true">+</i>}
               {locked && <i class="doll-lock" aria-hidden="true">🔒</i>}
