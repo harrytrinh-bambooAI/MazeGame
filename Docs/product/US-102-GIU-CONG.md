@@ -1,8 +1,8 @@
-Phiên bản: v1.01 · 2027-01-01
+Phiên bản: v1.02 · 2027-01-01
 
 # 1.0.2 · Chế độ «Giữ Cổng» (map riêng kiểu thủ thành) · User Story + AC Dev-Ready
 
-Thẻ K-260101-29 · (BA) Celine (BA-1) · mục #55b (`PLAN-100-103.md` v1.00), đi sau #55a. Bản v1.01 (K-260101-37) theo PD-873..882. Trạng thái: chờ Mia nghiệm thu. Chỉ tài liệu, chưa sửa mã, chưa chạy test.
+Thẻ K-260101-29 · (BA) Celine (BA-1) · mục #55b (`PLAN-100-103.md` v1.00), đi sau #55a. Bản v1.01 (K-260101-37) theo PD-873..882; v1.02 (K-260101-47) theo PD-884, 891. Trạng thái: chờ Mia nghiệm thu. Chỉ tài liệu, chưa sửa mã, chưa chạy test.
 
 **Story:** là bé, con muốn cùng bạn giữ cổng sáng qua từng đợt quái trên một map riêng, chọn được ngay lúc tạo phòng bằng hình, để chơi cùng theo cách mới.
 
@@ -19,7 +19,7 @@ Thẻ K-260101-29 · (BA) Celine (BA-1) · mục #55b (`PLAN-100-103.md` v1.00),
 | PD-631 | Map riêng, tách khỏi Giữ Đèn, chung động cơ đợt quái; một mình và tổ đều chơi; không PvP; thua thử lại không mất đồ; chỉ mượn thể loại |
 | PD-631 §2 | Mô tả kèm PD-630..633: `FUN-IDEAS-POST10.md` v1.04 mục 2 (chỗ đứng theo vai, 3–4 đợt, boss nhỏ, thanh sáng, thưởng cố định + hình trang trí) |
 | PD-632 | Màn tạo phòng luôn có danh sách chế độ: ảnh + icon + chữ ngắn, nút ≥ 44 px, không cuộn dọc |
-| Khác | PD-419, 476, 521, 529, 613, 615, 616, 629, 638, 703, 733, 869 (`PO-DECISIONS.md`) |
+| Khác | PD-419, 476, 521, 884, 891, 529, 613, 615, 616, 629, 638, 703, 733, 869 (`PO-DECISIONS.md`) |
 
 Nguồn đọc 01/01 (`origin/docs/us-093` @ `21b611c8`): `FUN-IDEAS-POST10.md` v1.04, `EST-POST10.md` mục 2, 3, `Docs/tech/EST-098-103.md` (#55a Dev 3, #55b Dev 10), `PLAN-100-103.md` v1.00, `PLAN-GAP-10.md`. Mã đối chiếu (chỉ đọc): `origin/rc/0.9.9`. `SPRINT-098.md` mục 7 chỉ dùng cho nút mờ kèm 🔒.
 
@@ -28,7 +28,7 @@ Nguồn đọc 01/01 (`origin/docs/us-093` @ `21b611c8`): `FUN-IDEAS-POST10.md` 
 
 **Luật cứng:** icon trước, chữ ngắn; nút ≥ 44 px; không cuộn dọc ở 667×375 và 932×430; tôn trọng `--sa-*` và giảm chuyển động; không chat chữ, không dữ liệu cá nhân, không hộp quà may rủi, không ép nạp, không streak, không đếm ngược giành thưởng, không PvP; phong cách anh hùng ngầu, không máu, không trái tim; không chép tên, số, hình của game khác; n = 1 ở chế độ cũ giống từng bit.
 
-**Số chơi:** 1, 2, 3 bé. **4–6 bé chờ nền #20** (1.0.1); trước khi #20 đạt, một ván Giữ Cổng tối đa 3 bé (PD-521). Số cân bằng chưa có ghi **TBD, Kane**. Q-1..Q-18 đã được Mia chốt TẠM (PD-873..882, mục 10); **[CHỜ H-63]** đánh dấu chỗ sẽ đổi khi Harry trả lời câu «chơi không có mạng»; câu mới Q-19 ở mục 10.
+**Số chơi:** 1, 2, 3 bé. Một ván Giữ Cổng tối đa 3 bé kể cả khi trần phòng của 1.0.1 đã là 4–6 (PD-884: mở 4–6 bé không gồm Giữ Cổng; PD-521). Số cân bằng chưa có ghi **TBD, Kane**. Q-1..Q-19 đã được Mia chốt TẠM (PD-873..882, 891, mục 10); **[CHỜ H-63]** đánh dấu chỗ sẽ đổi khi Harry trả lời câu «chơi không có mạng».
 
 ## 1. Từ dùng
 
@@ -64,7 +64,7 @@ Bé A tạo phòng (đội trưởng), bé B vào phòng như mọi ván chơi c
 Như 2.2 với ba bé. Số quái và máu boss nhỏ theo cỡ đội (TBD, Kane). Mỗi bé một ô vai là cách gợi ý bằng ba icon, không bắt buộc.
 
 ### 2.4 Bốn tới sáu bé
-Chờ nền #20. Không viết AC chơi 4–6 ở bản này; chỉ có AC chặn (102-2-8).
+Không mở ở bản này (PD-884). Không viết AC chơi 4–6; chỉ có AC chặn (102-2-8).
 
 ## 3. User Story và AC
 
@@ -95,7 +95,7 @@ Chờ nền #20. Không viết AC chơi 4–6 ở bản này; chỉ có AC chặ
 | AC-102-2-5 | PD-631 §2 · PD-629 | Mục tiêu cân bằng | Đo bằng bot, mỗi cỡ tổ 1, 2, 3 | Tỉ lệ thắng, thời gian một ván, ngưỡng đạt: TBD, Kane (chưa có số thì ca này TBD, không ghi Đạt) | probe + báo cáo |
 | AC-102-2-6 | H2 · PD-631 | Bé có nghề, đồ, cây, pet bất kỳ trong phòng hợp lệ | Vào ván | Dùng đúng nghề, đồ, chiêu, cây, pet như ván thường; không có bộ đồ hay sức mạnh riêng của chế độ | vitest |
 | AC-102-2-7 | H2 · PD-631 · PD-877 | Cổng và quái đợt | Đếm nhiệm vụ cốt truyện, hợp đồng, nhiệm vụ đội sau ván | Không nhiệm vụ cốt truyện, hợp đồng hay nhiệm vụ đội nào tiến bước vì ván Giữ Cổng | vitest |
-| AC-102-2-8 | PD-521 | Phòng tổ 6 có 4–6 bé, chưa có nền #20 | Đội trưởng chọn Giữ Cổng và bấm 🚀 | Không có ván nào quá 3 bé; cách chia theo luật tổ sẵn có, không thêm màn mới | e2e |
+| AC-102-2-8 | PD-521 · PD-884 | Phòng có 4–6 bé (trần phòng 4, 5 hoặc 6) | Đội trưởng chọn Giữ Cổng và bấm 🚀 | Không có ván nào quá 3 bé; cách chia theo luật tổ sẵn có, không thêm màn mới | e2e |
 | AC-102-2-9 | PD-882 | Chế độ một mức, mở sẵn; bé hoặc đội ở cấp thấp, cấp cao, và đội lệch cấp | Vào ván | Máu và sát thương quái, boss nhỏ tính theo cấp bé để cấp nào cũng thắng được mà không quá dễ; không có nút chọn mức, không phải mở khoá. Cách tính theo cấp (kể cả đội lệch cấp) và số: TBD, Kane | vitest + probe theo cấp |
 
 ### US-102-3 · Cổng có máu
@@ -118,8 +118,8 @@ Chờ nền #20. Không viết AC chơi 4–6 ở bản này; chỉ có AC chặ
 | Mã | Gốc | Cho | Khi | Thì | Kiểm |
 |---|---|---|---|---|---|
 | AC-102-4-1 | PD-631 §2 | Trước mỗi đợt, kể cả boss nhỏ | Quãng chuẩn bị | Không có quái đang tới; hiện icon quái của đợt sắp tới, 3 ô vai và nút ▶; không có đồng hồ đếm ngược; đọc V2 ở lần chuẩn bị đầu | e2e |
-| AC-102-4-2 | PD-631 §2 · PD-876 | Chuẩn bị | Mọi bé đang nối đã **dừng lại** trong một ô vai đủ một nhịp ngắn (độ dài: TBD, Ben + Kane), hoặc đội trưởng chạm ▶ | Đợt bắt đầu; đọc V3 (V4 với boss nhỏ); không đếm ngược. Đi ngang qua ô không tính; đầu mỗi quãng chuẩn bị không bé nào xuất hiện sẵn trong ô (bé đang đứng trong ô từ đợt trước: xem Q-19). Khách chạm ▶ thì chỉ đọc V8, đợt chưa bắt đầu | vitest + e2e |
-| AC-102-4-3 | PD-631 §2 · PD-876 | Chuẩn bị | Bé đứng vào ô 🛡, ⚔️ hoặc 💚, hoặc không đứng ô nào | Ô hiện chân dung bé; không cộng chỉ số, không khoá chiêu, không ép mỗi bé một ô; nhiều bé đứng một ô được; đợt tới thì bé đi lại tự do | vitest + e2e |
+| AC-102-4-2 | PD-631 §2 · PD-876 · PD-891 | Chuẩn bị | Mọi bé đang nối đã **được tính** là chọn chỗ (bước vào một ô vai trong quãng này rồi dừng một nhịp ngắn; độ dài: TBD, Ben + Kane), hoặc đội trưởng chạm ▶ | Đợt bắt đầu; đọc V3 (V4 với boss nhỏ); không đếm ngược. Đi ngang qua ô không tính. Bé đứng sẵn trong ô từ đợt trước không được tính: phải bước ra, vào lại và dừng một nhịp. ▶ của đội trưởng luôn dùng được, kể cả khi chưa bé nào được tính (chơi một mình thì bé là đội trưởng). Khách chạm ▶ thì chỉ đọc V8, đợt chưa bắt đầu | vitest + e2e |
+| AC-102-4-3 | PD-631 §2 · PD-876 · PD-891 | Chuẩn bị | Bé được tính ở ô 🛡, ⚔️ hoặc 💚, chưa được tính, hoặc không đứng ô nào | Chỉ khi đã được tính thì ô mới sáng và hiện chân dung bé (đứng sẵn từ đợt trước hay chưa đủ nhịp: ô không sáng, không chân dung); không cộng chỉ số, không khoá chiêu, không ép mỗi bé một ô; nhiều bé một ô được; đợt tới thì bé đi lại tự do | vitest + e2e |
 | AC-102-4-4 | H1 · PD-631 §2 | Đợt bắt đầu | Quái xuất hiện | Quái vào từ cửa của đường, đi theo đường tới cổng, không xuyên tường; đường thấy được trên map trước khi quái ra | vitest sim + ảnh |
 | AC-102-4-5 | H1 · PD-631 §2 | Quái đang đi tới cổng | Bé đứng xa / bé tới gần hoặc đánh nó | Bé xa: quái đi tiếp tới cổng. Bé gần hoặc đánh: quái đánh bé; bé đi khỏi hoặc ngã thì quái quay lại đường. Khoảng «gần»: TBD, Kane | vitest sim |
 | AC-102-4-6 | PD-631 §2 · PD-733 | Đợt đang chạy | Quái cuối của đợt bị hạ | Đợt kế không ra trước khi đợt hiện tại hạ hết; sang quãng chuẩn bị; dãy chấm đợt sáng thêm một | vitest sim |
@@ -206,7 +206,7 @@ Chờ nền #20. Không viết AC chơi 4–6 ở bản này; chỉ có AC chặ
 | Số đợt đã qua / tổng | sim | dãy chấm | — | đợt đầu, đợt cuối, boss | như trên | 2-3, 4-6 |
 | Quái đợt sắp tới | dữ liệu map | icon quái lúc chuẩn bị | thiếu hình: hình lùi sẵn có | boss nhỏ: icon riêng | như trên | 4-1 |
 | Giai đoạn (chuẩn bị, đợt, boss, thắng, thua) | sim | ô vai + ▶ / quái / boss / màn kết quả | — | đổi chủ đúng lúc chuyển | như trên | 4-2, 5-1, 5-2, 7-5 |
-| Ô vai | vị trí bé | 3 ô icon + chân dung | — | 0 bé / 3 bé một ô / đi ngang không tính | mỗi máy thấy đủ | 4-3 |
+| Ô vai | vị trí bé | 3 ô icon + chân dung | — | 0 bé / 3 bé một ô / đi ngang không tính / đứng sẵn từ đợt trước không tính, ô không sáng | mỗi máy thấy đủ | 4-2, 4-3 |
 | Trạng thái bé | sim | 💤, chân dung đội | — | cả đội ngã | như ván thường | 5-7..5-9 |
 | Thưởng | lệnh thưởng | icon + số ở màn thắng; hình trang trí | lưu chưa xong: theo luật bản lưu sẵn có | lần đầu: thưởng cố định + danh hiệu; lần lại: túi vàng cố định (PD-879) | mỗi bé một phần | 6-1..6-6 |
 | Kết nối | relay | 📡 / «↩ Về đội» sẵn có | đang nối lại | quá 150 s | — | 7-1..7-6 |
@@ -244,7 +244,7 @@ Chờ nền #20. Không viết AC chơi 4–6 ở bản này; chỉ có AC chặ
 Giữ Cổng cần từ #55a, không tự làm lại:
 1. Danh sách chế độ dạng dữ liệu; thêm Giữ Cổng là thêm một mục (PD-632).
 2. Mỗi mục có: mã chế độ, icon, ảnh minh hoạ, chữ ngắn, câu đọc, 3 hình cách chơi, cờ app, số bé tối thiểu và tối đa.
-3. Số bé tối thiểu của Giữ Cổng = 1 (AC-102-2-1); tối đa = 3 tới khi #20 đạt.
+3. Số bé tối thiểu của Giữ Cổng = 1 (AC-102-2-1); tối đa = 3, không theo trần phòng của 1.0.1 (PD-884).
 4. Chế độ đội trưởng chọn phải tới được mọi máy trong phòng. Máy bản cũ không được mất tin chọn bản đồ hiện có (ghi chú kỹ thuật của Ben, `EST-POST10.md` mục 2.3: không thêm giá trị vào `pick.m`, dùng trường mới + cờ).
 5. Trạng thái «có bạn chưa chơi được chế độ này» dùng cùng kiểu nút mờ 🔒 (AC-102-1-6).
 
@@ -260,7 +260,7 @@ Nếu #55a chưa xong khi làm Giữ Cổng thì #55b chờ (`PLAN-100-103.md`: 
 | Bé ngã | Đội: nằm 12 s, đỡ, tự dậy (`combat.json`, `updateDowned`) | Một mình hiện đặt lại cả màn, cả đội ngã hiện đặt lại đội: chế độ này phải khác (AC-102-5-7, 5-9) |
 | Phòng, vào giữa ván | `CreateRoom`, đếm 3-2-1, `World.addSeat`, giữ chỗ 150 s, «↩ Về đội» | Thẻ chế độ (#55a); 🚀 một mình cho Giữ Cổng (hiện mờ «👤+») |
 | Đổi chủ phòng | `takeOver` dựng lại ván từ ảnh mạng; `restoreSpawnerCounts` làm mẫu | Máu cổng, giai đoạn, đợt trong ảnh mạng |
-| Cỡ đội | `partyScale` 1–3 | Hàng số cho Giữ Cổng nếu Kane cần; 4–6 chờ #20 |
+| Cỡ đội | `partyScale` 1–3 | Hàng số cho Giữ Cổng nếu Kane cần; không có hàng 4–6 (PD-884) |
 | Map | Màn dựng từ chữ (`parseAsciiLevel`) | 1 map Giữ Cổng, bảng đợt |
 | Thưởng | Lệnh thưởng, cờ danh hiệu (`title:giu_den` làm mẫu) | Khoản thưởng và hình trang trí của chế độ |
 | Đọc, rung | `app/speech.ts`; `nudge` tắt rung khi giảm chuyển động (`lobby.tsx`) | Câu V1–V9 |
@@ -302,12 +302,14 @@ Cột «Gốc» của từng AC là chiều AC → nguồn. Bảng dưới là c
 | PD-880 | 2 | 6-2, 7-9 |
 | PD-881 | 1 | 8-4 |
 | PD-882 | 1 | 2-9 |
+| PD-884 | 1 | 2-8 |
+| PD-891 | 2 | 4-2, 4-3 |
 
 Tổng 66 AC; AC không có gốc Harry / PD: 0.
 
 ## 10. Câu hỏi
 
-### 10.1 Đã chốt TẠM (Mia, `PO-DECISIONS.md` v1.112)
+### 10.1 Đã chốt TẠM (Mia, `PO-DECISIONS.md` v1.113)
 
 | Mã | Câu hỏi | Quyết định |
 |---|---|---|
@@ -329,12 +331,7 @@ Tổng 66 AC; AC không có gốc Harry / PD: 0.
 | Q-16 | Chơi một mình lỡ tải lại trang thì có chơi tiếp được ván dở không? | PD-881: Nhận mặc định |
 | Q-17 | Danh sách phòng ở sảnh có cần hiện 🏰 để bé biết phòng nào đang chơi Giữ Cổng? | PD-882: Chưa hiện ở danh sách phòng |
 | Q-18 | Giữ Cổng có mức Dễ / Vừa / Khó như trùm không? Có phải mở khoá mới chơi được không? | PD-882: Nhận, thêm: quái theo cấp bé (AC-102-2-9) |
-
-### 10.2 Còn mở cho Mia (làm theo mặc định nếu không trả lời; không chặn)
-
-| Mã | Câu hỏi bằng lời thường | Mặc định đề xuất | AC |
-|---|---|---|---|
-| Q-19 | Bé đứng sẵn trong ô từ lúc đợt trước xong (không bị chuyển đi) thì có tính là đã chọn chỗ không? PD-876 nói không bé nào «xuất hiện sẵn trong ô» | Không tính: phải bước ra rồi dừng lại trong ô, để luôn có lúc chuẩn bị | 4-2 |
+| Q-19 | Bé đứng sẵn trong ô từ đợt trước có tính là đã chọn chỗ không? | PD-891: không tính; bước ra, vào lại và dừng một nhịp mới tính; ô chỉ sáng / hiện chân dung khi đã tính; ▶ của đội trưởng luôn dùng được |
 
 Đang chờ Harry: H-63 «chơi không có mạng» (mặc định: cần mạng). Chỗ sẽ đổi: AC-102-2-1, AC-102-1-1, bảng mục 4 dòng «Chế độ đang chọn».
 
@@ -348,5 +345,6 @@ Tổng 66 AC; AC không có gốc Harry / PD: 0.
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.02 | 2027-01-01 | K-260101-47: PD-891 (AC-102-4-2, 4-3, mục 4, mục 10 đóng Q-19), PD-884 (AC-102-2-8, số chơi, mục 2.4, 7, 8) | (BA) Celine |
 | v1.01 | 2027-01-01 | K-260101-37: theo PD-873..882 bỏ [TẠM] ở 20 AC, thêm AC-102-2-9 (sức quái theo cấp), lần thắng lại có vàng, mục 9 sinh lại, mục 10 đóng Q-1..Q-18 + Q-19 | (BA) Celine |
 | v1.00 | 2027-01-01 | K-260101-29: tạo mới (9 US, 65 AC) | (BA) Celine |
