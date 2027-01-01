@@ -1,4 +1,4 @@
-Phiên bản: v1.01 · 2027-01-01
+Phiên bản: v1.02 · 2027-01-01
 
 # Chọn bé, chọn nghề, Bệ Đổi Nghề, dấu Tủ đồ, Phòng Thử Chiêu (1.0.0)
 Thẻ K-251231-808 · (Designer) Dom (DES-1) · trạng thái: chờ Harry duyệt ảnh mẫu, dev chưa làm.
@@ -46,6 +46,26 @@ Dán đầu thành một lớp đè lên trên lúc chạy thì **sai hình**: �
 |---|---|---|
 | A. Dựng sẵn 24 cặp thành tờ ảnh (tôi nghiêng về cách này) | Hình đúng, không đổi cách vẽ nhân vật | Thêm khoảng 90 MB ảnh @2x trên máy chủ (ước tính: 5 700 khung × 15,8 KB trung bình hiện nay). Mỗi bé vẫn chỉ tải cặp của mình, 2,8 đến 4,6 MB |
 | B. Tách thân thành lớp sau và lớp trước đầu | Nhẹ hơn nhiều | Phải đổi cách vẽ nhân vật và lưu vị trí cổ từng khung; dung lượng chưa đo |
+
+### Cặp thật đầu tiên: Sữa nữ làm Pháp sư (K-260101-34, nhánh `art/100-hero-pair`, chờ Jarvis xem)
+Ảnh: `cap_thu_sua_phap_su.webp` (mọi hướng và động tác, cạnh Kem gốc và Sữa gốc).
+
+- **Vì sao chọn:** đuôi tóc to nhất trong ba bé, mũ có vây nhọn; Pháp sư có áo choàng, gậy dài, quyền trượng cầm hai tay, và là nghề cũ duy nhất có tỉ lệ thân khác (0,56 so với 0,6) nên lộ lỗi cỡ đầu.
+- **Kết quả đo** (`node tools/check-hero-pairs.mjs`): 194/194 khung, 32 clip × hướng khớp thân gốc; cổ lệch 0 px; 0 điểm lọt nền ở cổ; 0 điểm tràn khung. Gậy che đầu nhiều nhất 63 %, thân gốc 59 %; không khung nào che hơn gốc quá 6 điểm.
+- **Tóc** trễ một khung theo cổ của khung trước; chạy ngang thì bay ra sau.
+- **Đổi câu trả lời của Harry:** sửa `art/hero_pairs.json` (`cloth`: `class` = 1A, `kid` = 1B; `hat`: `kid` = 2A, `class` = 2B) rồi dựng lại. 2B giữ nguyên đầu của nghề như ảnh đã gửi Harry, nên ba bé giống hệt nhau.
+- **Thêm một cặp:** tạo `art/spec/<thân>_<bé>.json` (`body`, `kid`, gói `hero_pairs`), thêm tên vào `hero_stills.json`, chạy `node art/src/portraits.mjs` rồi `npm run assets -- --only <cặp>,hero_stills,icons_portraits`. Khung ghép trong bộ nhớ, không có SVG trên đĩa.
+- **Tên:** hình `mage_f_sua`, đứng yên `hero_stills/mage_f_sua`, chân dung `icons_portraits/mage_female_sua`.
+
+| Dung lượng (PNG + JSON) | @1x | @2x | Cộng |
+|---|---|---|---|
+| Một cặp này | 1,5 MB | 4,0 MB | 5,5 MB |
+| 24 cặp, 5 nghề (ước theo tỉ lệ cặp này) | 38 MB | 99 MB | 137 MB |
+| 30 cặp, thêm Người Gọi Thú | 53 MB | 140 MB | **193 MB** |
+
+Mốc của TECH-100 là 150 MB: 24 cặp vừa, 30 cặp vượt. Phương án (chưa đổi gì): lưu tờ cặp bằng WebP 90, đo trên cặp này còn 2,2 MB ảnh, 30 cặp khoảng 80 MB; hoặc cách C của TECH-100. Ben chốt.
+
+**Chỗ còn xấu:** nhìn từ lưng, nơ và đuôi tóc của Sữa nữ dễ nhìn thành mỏ chim. Nét này có sẵn ở Sữa gốc, không do ghép.
 
 Chân dung và hình lớn ở màn chọn: 36 cặp, sinh bằng máy từ khung đứng yên, không vẽ tay.
 
@@ -217,6 +237,7 @@ Nhánh `art/100-class-change`, chưa nối mã. Ảnh: `class-change-100/be_bu_n
 |---|---|---|---|
 | DQ-808-1, 2 | Hai câu ở mục 1 | A, A | Harry |
 | DQ-808-3 | Dựng sẵn hay tách lớp (mục 2) | dựng sẵn | Ben |
+| DQ-34-1 | 30 cặp vượt mốc 150 MB (mục 2) | WebP 90 cho gói `hero_pairs` | Ben |
 | DQ-808-4 | Bệ và bù nhìn (Q-Dom-3) | **xong**: mục 3, "Hình Bệ và bù nhìn" | Heather |
 
 **Đề xuất, chưa làm:** không có.
@@ -224,5 +245,6 @@ Nhánh `art/100-class-change`, chưa nối mã. Ảnh: `class-change-100/be_bu_n
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.02 | 2027-01-01 | K-260101-34: cặp thật đầu tiên Sữa nữ + Pháp sư, số đo, dung lượng, cách đổi lựa chọn; mở DQ-34-1 | (Designer) Dom |
 | v1.01 | 2027-01-01 | K-251231-813: thêm hình Bệ, bù nhìn, tên tệp và cách đặt (mục 3); đóng DQ-808-4 | (Designer) Heather |
 | v1.00 | 2026-12-31 | K-251231-808: bản đầu, 13 khung, thử ghép đầu 36 cặp | (Designer) Dom |
