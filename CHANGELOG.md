@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (bản 1.0.2, Giữ Cổng): quái phá cổng đội hình cổng nhỏ; trò đọc câu dẫn ở từng mốc (phần lớn còn chờ thu giọng); bảng thắng thua hiện cổng nguyên vẹn, đĩa báo cổng yếu dùng hình cổng, bản đồ nhỏ có chấm cổng, khung máu mờ đi khi trùm ở cửa nằm dưới nó; chế độ vẫn khoá (K-260101-222).
 - Nội bộ (bản 1.0.2, Giữ Cổng): có màn hình trong ván (thanh máu cổng, dấu đợt, hình quái sắp tới, nút ▶, đĩa báo, đạn bắn vào cổng) và màn thắng, thua, tạm dừng; thắng nhận vàng và danh hiệu một lần, thua không mất gì; chế độ vẫn khoá (K-260101-209).
 - Nội bộ (bản 1.0.2, Giữ Cổng): chỉnh số theo bot (thêm quái cận chiến và quái phá cổng, quái phá cổng đánh cổng gấp đôi); quái bị làm chậm không còn bị nhấc về đường; chế độ vẫn khoá (K-260101-220, 219).
 - Nội bộ (bản 1.0.2, Giữ Cổng): bài đo độ khó có thêm bot «quên cổng», «bé nhỏ», «đứng yên»; chế độ vẫn khoá (K-260101-220).

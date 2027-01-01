@@ -1,7 +1,7 @@
 // «Giữ Cổng» (US-102, mẫu GIU-CONG-HUD-102 mục 5): phần thuần của HUD trong ván. Chỉ đọc ảnh chụp cơ chế `hold`.
 import type { Content } from '@/content';
-import { holdWave } from '@/sim/holdMap';
-import { gateStage } from '@/domain/holdGate';
+import { holdRushers, holdWave } from '@/sim/holdMap';
+import { gateStage, type HoldLine } from '@/domain/holdGate';
 import type { HoldInstance } from '@/sim/mechanisms/hold';
 
 type Snap = Pick<HoldInstance, 'ph' | 'wave' | 'round' | 'hp' | 'size'>;
@@ -9,6 +9,8 @@ type Snap = Pick<HoldInstance, 'ph' | 'wave' | 'round' | 'hp' | 'size'>;
 export interface NextFoe {
   enemy: string;
   boss?: true;
+  /** Quái phá cổng: icon riêng kèm hình cổng (AC-102-4-19). */
+  rush?: true;
 }
 const ROLE_ORDER = ['melee', 'ranged', 'shield'];
 
@@ -16,9 +18,36 @@ const ROLE_ORDER = ['melee', 'ranged', 'shield'];
 export function nextFoes(content: Content, regionId: string, s: Snap): NextFoe[] {
   if (s.ph !== 'prep' && s.ph !== 'wave') return [];
   const at = s.ph === 'prep' ? s.wave : s.wave + 1;
-  if (!content.hold.waves[String(s.size)]?.[at]) return [{ enemy: content.hold.enemyByRegion[regionId]![0]!, boss: true }];
+  const counts = content.hold.waves[String(s.size)]?.[at];
+  if (!counts) return [{ enemy: content.hold.enemyByRegion[regionId]![0]!, boss: true }];
   const rank = (id: string) => ROLE_ORDER.indexOf(content.enemies.get(id)?.role ?? '');
-  return [...new Set(holdWave(content, regionId, s.size, at).flat())].sort((a, b) => rank(a) - rank(b)).map((enemy) => ({ enemy }));
+  const melee = content.hold.enemyByRegion[regionId]![0]!;
+  const rush = Math.min(holdRushers(content, s.size, at), counts[0]!);
+  return [...new Set(holdWave(content, regionId, s.size, at).flat())]
+    .sort((a, b) => rank(a) - rank(b))
+    .flatMap((enemy): NextFoe[] => {
+      if (enemy !== melee || !rush) return [{ enemy }];
+      return rush < counts[0]! ? [{ enemy }, { enemy, rush: true }] : [{ enemy, rush: true }];
+    });
+}
+
+const LEVELS = ['whole', 'cracked', 'breaking'];
+
+/** Câu đọc theo mốc trong ván (V2..V5); mỗi mốc một lần. Thắng / thua (V6, V7) do bảng kết quả đọc. */
+export class HoldVoice {
+  private seen: { ph: Snap['ph']; round: number; worst: number } | null = null;
+
+  update(s: Snap): HoldLine | null {
+    const level = LEVELS.indexOf(gateStage(s.hp));
+    const was = this.seen;
+    this.seen = { ph: s.ph, round: s.round, worst: Math.max(was?.round === s.round ? was.worst : 0, level) };
+    // Lần đầu thấy hoặc 🔁: chỉ dặn lúc chuẩn bị đợt 1, vào giữa ván không đọc bù.
+    if (!was || was.round !== s.round) return s.ph === 'prep' && s.wave === 0 ? 'V2' : null;
+    if (s.ph === 'won' || s.ph === 'lost') return null;
+    if (level > was.worst && s.hp > 0) return 'V5';
+    if (was.ph === s.ph) return null;
+    return s.ph === 'wave' ? 'V3' : s.ph === 'boss' ? 'V4' : null;
+  }
 }
 
 export type Plate = 'wave' | 'boss' | 'weak';
@@ -32,7 +61,7 @@ export class PlateQueue {
   private until = 0;
 
   update(s: Snap, now: number): Plate | null {
-    const level = ['whole', 'cracked', 'breaking'].indexOf(gateStage(s.hp));
+    const level = LEVELS.indexOf(gateStage(s.hp));
     const was = this.seen;
     if (!was || was.round !== s.round) {
       this.kind = null; // lần đầu thấy hoặc 🔁: không phát dồn
