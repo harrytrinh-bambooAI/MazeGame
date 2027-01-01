@@ -123,16 +123,16 @@ Khi B hoặc A mở trong phòng, thanh trên giữ nguyên; nút ⬅ của than
 | `gate_step_3` | cổng còn sáng, ba anh hùng mừng thắng |
 | `region_forest` | lấy chìa khoá lá, vòng qua bẫy gai, tới cửa lá |
 
-**Bước 2** (giờ của Heather, theo tốc độ 5 tranh vừa rồi; gồm vẽ, soát, đóng gói; chưa gồm lượt sửa theo góp ý):
+**Bước 2** (giờ agent Heather, suy từ 5 tranh vừa rồi mất chừng 5 phút kể cả một lượt sửa, có chừa dư; gồm vẽ, soát, đóng gói; chưa gồm lượt sửa theo góp ý):
 
 | Hình | Số | Nội dung dự kiến | Ước công |
 |---|---|---|---|
-| Thẻ + 3 bước 📜 Cốt truyện | 4 | đội đi theo đường đèn; nhận việc → làm việc → đèn trụ sáng | 25 phút |
-| Thẻ + 3 bước 🌀 Tự do | 4 | cửa xoáy vào mê cung; chọn vùng → tìm chìa → mở cửa ra | 25 phút |
-| Thẻ + 3 bước 🔦 Hai Đèn | 4 | một bạn giữ công tắc, bạn kia thắp đèn; đủ ba đèn | 25 phút |
-| Điểm riêng 4 vùng | 4 | Mỏ: xe mỏ + công tắc mở cửa pha lê · Đầm Lầy: sương + cầu sửa · Thành Cổ: tường đổi chỗ + phòng xoay · Lâu Đài: gương dẫn sáng + đĩa nhật nguyệt | 30 phút |
-| **Cộng** | **16** | | **khoảng 1 giờ 45 phút** |
-| Thẻ + 3 bước 💡 Giữ Đèn | 4 | theo `US-102-GIU-DEN.md` (vừa có, chưa đọc) | 25 phút, ngoài số cộng trên |
+| Thẻ + 3 bước 📜 Cốt truyện | 4 | đội đi theo đường đèn; nhận việc → làm việc → đèn trụ sáng | 8 phút |
+| Thẻ + 3 bước 🌀 Tự do | 4 | cửa xoáy vào mê cung; chọn vùng → tìm chìa → mở cửa ra | 8 phút |
+| Thẻ + 3 bước 🔦 Hai Đèn | 4 | một bạn giữ công tắc, bạn kia thắp đèn; đủ ba đèn | 8 phút |
+| Điểm riêng 4 vùng | 4 | Mỏ: xe mỏ + công tắc mở cửa pha lê · Đầm Lầy: sương + cầu sửa · Thành Cổ: tường đổi chỗ + phòng xoay · Lâu Đài: gương dẫn sáng + đĩa nhật nguyệt | 10 phút |
+| **Cộng** | **16** | | **khoảng 35 phút** |
+| Thẻ + 3 bước 💡 Giữ Đèn | 4 | theo `US-102-GIU-DEN.md` (vừa có, chưa đọc) | 8 phút, ngoài số cộng trên |
 
 ## 9. AC ↔ màn
 Theo US v1.01 (40 AC).
