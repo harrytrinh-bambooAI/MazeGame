@@ -1,5 +1,5 @@
 # Kế hoạch gameplay kế tiếp: vui hơn cho bé, nhiệm vụ nối nhau + co-op (tổ đội 6 bé), 3 nghề mới, chọn nghề tự do, chiêu Trấn Phái
-Phiên bản: v0.12 · 2027-01-01
+Phiên bản: v0.13 · 2027-01-01
 Thẻ: K-251228-273 · (PO) Mia · Trạng thái: BẢN NHÁP, chờ Ben (Tech Lead) soát rồi ra v1.00; sau đó Harry review. Chưa sửa code, chưa đổi chỉ số game.
 Nguồn (nhánh origin/feat/0.4.3, commit 53a6c5a6, 28/12/2026): `Docs/product/{PLAN,STORY-QUESTS,COOP-PARTY-DIRECTION,PO-DECISIONS}.md`, `Docs/design/{CLASS-SKILL-PROPOSAL v1.02,WEAPON-SKILL-PROPOSAL v1.00,MAP-SELECT-REDESIGN v1.00}.md`, `Docs/platform/{MULTIPLAYER,PARTY-MAP-PLAN}.md`, `src/content/data/classKit.json`, `src/domain/character/character.ts`, `Design/03-ban-do/*`, `Design/_kit/DECISIONS.md`, `Docs/PROGRESS.md` (0.7.0), `.claude/DECISIONS.md`. Hai tài liệu cùng ngày, mới nhất, đã dùng: `Docs/design/MAP-SKIN-OPTIONS.md` v1.00 (Heather, nhánh `plan/gameplay-next-mapskin`, commit 962b81dd) và `Docs/tech/GAMEPLAY-NEXT-TECH.md` v1.00 (Ben, nhánh `plan/gameplay-next-tech`, commit 34187946). Chưa chạy test (chỉ tài liệu).
 Công sức: **agent-ngày của Ben** (46–60 tổng, 0 mục đụng golden); mốc S/M/L của PO chỉ để xếp hạng ý tưởng. Số **[tạm]** chờ playtest. Tên chiêu/nghề/hệ là tên tạm. Lời thoại truyện giữ nguyên lời kịch bản: nhiệm vụ mới chỉ ghi khung, thoại do người viết truyện cung cấp (T.B.D).
@@ -561,15 +561,15 @@ Hiện tại **0.8.1** (28/12). **Theo thứ tự và agent-ngày của Ben** (4
 | Sau 1.0 | N3 Cơ Thủ + H2 Cơ Khí, Boss chia vai mọi vùng, Căn Nhà Đom Đóm, Chế độ Cùng Gia Đình, skin còn lại | — | — | — | — |
 Vì sao thứ tự này (PO đồng ý với Ben): 0.9.0 chỉ đụng lớp vẽ/domain, ra sản phẩm nhìn thấy ngay; Trấn Phái trước đổi nghề để điểm lưu theo nghề từ đầu; co-op đụng sim nhưng nhỏ và có cờ; 2 nghề + hệ nặng nhất, phụ thuộc vẽ nên để sau khi khung (cây, chọn nhân vật) ổn. Khác bản nháp trước của PO: "chọn tự do" lùi từ đầu xuống 0.9.3 vì cần cây lưu theo nghề trước.
 
-### 7.1 Lộ trình hiện hành từ 2026-12-31 (thay cột «Đợt» của bảng trên; PD-747..764, 788, rà ở `PLAN-GAP-10.md`)
+### 7.1 Lộ trình hiện hành từ 2026-12-31 (thay cột «Đợt» của bảng trên; PD-747..764, 788, 871, rà ở `PLAN-GAP-10.md`)
 | Bản | Gồm (số `[#n]` = mục của `PLAN-GAP-10.md`) |
 |---|---|
 | 0.9.8 | bản đồ to [#33] + cẩm nang [#32], màn chào [#34], T4 / Giáp [#35], bốn phần giao diện từ hai nhánh cũ [KT-2], danh sách cờ mạng thứ hai [KT-1], bảo vệ bản lưu [BL] |
 | 0.9.9 | Người Gọi Thú [#18] + 3 vũ khí [#38]; làm sớm phần lõi đổi nghề và Tủ đồ, khoá sau cờ (bé chưa thấy) |
-| 1.0.0 | đổi nghề [#11], Tủ đồ nghề [#12], Phòng Thử Chiêu [#13]; mở Sát Thủ [#14], Dược Sĩ [#16] (Gọi Thú mở cùng); bật hệ [#15]; «Hai Đèn» [#7]; bật cờ [#24]; cân bằng 6 nghề, đội 1–3 [#22] |
-| 1.0.1 | Chọn chế độ [#55a], Phòng Đố Vui [#66]; Xe Mỏ [#8], Huy hiệu vai [#9], Thử Đội co-op + DR-17 [#10]; Phản Ứng Hệ [#17]; học chéo [#37]; nền ván đội 4–6 [#20], tổ 6 ở làng [#6]; mời thay chỗ bé đã rời [K-910] |
-| 1.0.2 | Giữ Cổng [#55b], Giữ Đèn [#21]; nhiệm vụ đội Đầm / Thành Cổ / Lâu Đài [#23]; vai đội ở sảnh [#30]; nhiệm vụ 4–6 vai + cân bằng 4–6 [#67] |
-| 1.0.3 | Pet đi nhặt [#55c], Truyện tranh [#55d]; DR-06 [#57], 07 [#58], 09 [#59], 10 [#60], 11 [#61], 12 [#62], 13 [#63] · sau bản này mới deploy |
+| 1.0.0 | Bé đổi nghề, ba nghề mới mở: [#11] [#12] [#13] [#14] [#16] [#22] [#24] + S98-16 và thẻ lỗi (PD-871) |
+| 1.0.1 | Chơi chung 4–6 bé: [#6] [#7] [#8] [#9] [#10] [#20] [#23] [#67], K-910, K-950 |
+| 1.0.2 | Đồ chơi mới để đánh: [#15] [#17] [#21] [#35b] [#37] [#55a] [#55b] |
+| 1.0.3 | Gọn mắt rồi deploy: [#30] [#66] [#55c] [#55d] [#57..#63], K-991 · sau bản này mới deploy |
 | 1.1 (sau 1.03) | thú pha 2 [#19], Môn Phái [#26], Thẻ Map [#29], Lối 3 nghề mới [#36], DR-14 [#64], 15 [#65], Bản Đồ Kho Báu, Đom Đóm Vàng |
 | 1.2 (sau 1.03) | Đá Ghép [#28], Cưỡi Thú, Lễ Hội đèn lồng, Chụp Ảnh Tổ |
 | 1.3 (sau 1.03) | Bé Hoá Boss, Thời Tiết Đổi Trận, Mê Cung Tự Xây |
@@ -605,6 +605,7 @@ PD-504 Trấn Phái theo luật Harry: 8 điểm là tổng TIÊU, cây ≈ 16 n
 **0.9.2 áp EST-092 (B-K-251229-347, `Docs/product/PO-DECISIONS.md` PD-536..PD-540, TẠM):** PD-536 Hội Đom Đóm + Huy hiệu vai → 0.9.3 · PD-537 Lối 2 cùng tag 0.9.2, `TALENT_LIVE` không tắt · PD-538 tổ 6 vào map đường A `lock.party` (sửa PD-530) · PD-539 một Lối mỗi ghế · PD-540 0.9.2a không đổi `PROTOCOL_VERSION`.
 
 ## Lịch sử
+- v0.13 · 2027-01-01 · Mia (K-260101-23): §7.1 xếp lại 1.0.0..1.0.3 (PD-871, `PLAN-100-103.md`)
 - v0.12 · 2027-01-01 · Mia (K-251231-912): 1.0.1 nhận sửa K-910 mời thay chỗ bé đã rời (PD-821)
 - v0.11 · 2026-12-31 · Mia (K-251231-830): tổ 6 ở làng [#6] từ 1.0.0 sang 1.0.1 (PD-788)
 - v0.10 · 2026-12-31 · Mia (K-251231-803): §7.1 theo ước công của Ben (PD-755..764): ván 4–6 sang 1.0.1 / 1.0.2, Phòng Đố Vui trở lại 1.0.1, bảo vệ bản lưu 0.9.8

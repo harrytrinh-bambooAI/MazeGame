@@ -1,5 +1,5 @@
 # Ý tưởng vui sau 1.0 · xếp bản · Mê Cung Ánh Sáng
-Phiên bản: v1.03 · 2026-12-31 · Mia (PO-1) · thẻ K-251231-803 · gốc K-251230-523 (Harry giao 30/12: xếp từng ý vào bản; thêm «Giữ Cổng»; thêm «Chọn chế độ khi tạo phòng»)
+Phiên bản: v1.04 · 2027-01-01 · Mia (PO-1) · thẻ K-251231-803 · gốc K-251230-523 (Harry giao 30/12: xếp từng ý vào bản; thêm «Giữ Cổng»; thêm «Chọn chế độ khi tạo phòng»)
 
 Nguồn: 8 ý mới = dòng `[Ý TƯỞNG · 29/12]` trong `.claude/inbox.md` (chỉ có tên một dòng); 3 ý cũ = `GAMEPLAY-NEXT-PLAN.md` §1.1 (#7, #10, #11), lộ trình §7 (0.9.4 → 1.0.0), chế độ Giữ Đèn = G8 (§6) + PD-618b; ước công sức = `GAMEPLAY-NEXT-TECH.md` (Ben). Ngoài phạm vi: không viết story / AC, không sửa code, không vẽ ảnh (Designer làm sau), không thêm tính năng ngoài 11 ý cũ + 2 mục Harry nêu (Giữ Cổng, Chọn chế độ khi tạo phòng).
 
@@ -11,8 +11,8 @@ Lộ trình đủ mọi việc: `GAMEPLAY-NEXT-PLAN.md` §7.1. Bảng dưới ch
 
 | Bản | Ý | Cỡ TẠM | Ben ước? | Vui cho bé chưa biết đọc | An toàn trẻ em (PD-629 giữ nguyên) |
 |---|---|---|---|---|---|
-| **1.0.1** | **Chọn chế độ khi tạo phòng** (mục 3) | M | Cần | Cao: thẻ ảnh + icon, chạm là chọn | Sạch; không thêm dữ liệu cá nhân |
-| **1.0.1** | Phòng Đố Vui | S (Ben đã ước 2) | Có rồi | Cao: xoay gương, bật đèn bằng icon, không đánh quái | Sạch |
+| **1.0.2** | **Chọn chế độ khi tạo phòng** (mục 3) | M | Cần | Cao: thẻ ảnh + icon, chạm là chọn | Sạch; không thêm dữ liệu cá nhân |
+| **1.0.3** | Phòng Đố Vui | S (Ben đã ước 2) | Có rồi | Cao: xoay gương, bật đèn bằng icon, không đánh quái | Sạch |
 | **1.0.2** | **Giữ Cổng** (mục 2) | L | Cần | Cao: cùng giữ cổng, icon đợt quái | Không PvP; thua thì thử lại, không mất đồ; không đếm ngược giành thưởng |
 | **1.0.2** | Giữ Đèn (G8, dời từ 1.0.0, PD-733) | Dev 3 sau Giữ Cổng | Có rồi (`EST-POST10.md`) | Cao: cùng giữ Đèn Trụ | Như Giữ Cổng |
 | **1.0.3** | Pet đi nhặt | M (Ben đã ước 4) | Có rồi | Cao: thú cưng «làm việc» | Sạch; không lấy vật nhiệm vụ, sau cờ |
@@ -26,7 +26,7 @@ Lộ trình đủ mọi việc: `GAMEPLAY-NEXT-PLAN.md` §7.1. Bảng dưới ch
 | **1.3** | Thời Tiết Đổi Trận | M–L | Cần (đụng sim?) | Trung bình | Sạch; n=1 giữ giống từng bit, nếu đụng sim thì sau cờ, không tạo lại golden |
 | **1.3** | Mê Cung Tự Xây | L | Cần | Thấp: xây cần thao tác phức tạp | Chỉ chơi trên máy mình, không chia sẻ cho người lạ |
 
-Tổng: 1.0.1 = 2 · 1.0.2 = 1 (+ Giữ Đèn dời sang) · 1.0.3 = 2 · 1.1 = 2 · 1.2 = 3 · 1.3 = 3 (13 mục = 11 ý cũ + 2 mục Harry nêu) · để sau = 0 · loại = 0.
+Tổng: 1.0.2 = 2 (+ Giữ Đèn dời sang) · 1.0.3 = 3 · 1.1 = 2 · 1.2 = 3 · 1.3 = 3 (13 mục = 11 ý cũ + 2 mục Harry nêu) · để sau = 0 · loại = 0.
 Cỡ TẠM: S ≤ 2 agent-ngày, M 3–5, L ≥ 6 (Ben thay bằng số thật khi ước). Ý nào đụng giao thức / sim thì Ben nói rõ để PO xếp lại một dòng ghi PD, không tự đổi bản.
 Thứ tự lập: lối vào (1.0.1) → chế độ mới đắt nhất nhưng đã có động cơ (1.0.2) → ý dùng lại mẫu có sẵn (1.0.3, 1.1) → ý đụng cân bằng / vẽ nhiều / sim (1.2, 1.3).
 
@@ -48,7 +48,7 @@ Thứ tự lập: lối vào (1.0.1) → chế độ mới đắt nhất nhưng 
 - Chế độ chỉ có 2 cái, 📜 Cốt truyện và 🌀 Tự do (dòng ~585–593, ~991), nằm TRONG phòng, đội trưởng bấm sau khi tạo; chỉ icon, không ảnh minh hoạ, không giải thích.
 - Chưa có chế độ nào khác, chưa có chỗ cho chế độ mới.
 **Mức thay đổi:** M. Thêm vùng chọn chế độ vào `CreateRoom` (lưới thẻ ảnh + icon + chữ ngắn, chọn một); chế độ chọn lúc tạo được phòng nhớ (Ben cho biết có đụng giao thức phòng không); 📜/🌀 hiện có chuyển vào danh sách mới, hành vi giữ nguyên; thêm mục mới = thêm dữ liệu, không sửa màn. Không cuộn dọc: chia trang ngang hoặc lưới ≤ 4 thẻ một trang (Designer / BA chọn).
-**Bản: 1.0.1** — vì là cửa vào mọi chế độ mới; Giữ Đèn vào danh sách khi ra ở 1.0.2. Cờ riêng; `PROTOCOL_VERSION` giữ nguyên nếu Ben xác nhận chế độ gói trong dữ liệu phòng sẵn có.
+**Bản: 1.0.2** (PD-871) — vì là cửa vào mọi chế độ mới; Giữ Đèn vào danh sách khi ra ở 1.0.2. Cờ riêng; `PROTOCOL_VERSION` giữ nguyên nếu Ben xác nhận chế độ gói trong dữ liệu phòng sẵn có.
 
 ## 4. Điều kiện chung (mọi ý trên)
 - Không hộp quà may rủi (trừ COS-05), không ép nạp, không streak / điểm danh, không chat chữ, không dữ liệu cá nhân, không đếm ngược giành thưởng, không PvP.
@@ -61,6 +61,7 @@ Thứ tự lập: lối vào (1.0.1) → chế độ mới đắt nhất nhưng 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.04 | 2027-01-01 | Chọn chế độ → 1.0.2, Phòng Đố Vui → 1.0.3 (PD-871) | Mia (PO-1), K-260101-23 |
 | v1.03 | 2026-12-31 | Đối chiếu lộ trình §7.1; Phòng Đố Vui giữ 1.0.1 (PD-758); bản của các ý không đổi | Mia (PO-1), K-251231-803 |
 | v1.02 | 2026-12-31 | +mục 0 mốc deploy 1.0.3; Giữ Đèn chưa có mã, dời 1.0.0 → 1.0.2 sau Giữ Cổng; PD-732, 733 | Mia (PO-1), K-251231-785 |
 | v1.01 | 2026-12-30 | Xếp từng ý vào bản 1.0.1 → 1.3 (bỏ «để sau»); +ý «Giữ Cổng» (1.0.2, tách khỏi Giữ Đèn); +yêu cầu «Chọn chế độ khi tạo phòng» (1.0.1); cỡ TẠM S/M/L; PD-630..633 | Mia (PO-1), K-251230-523 |

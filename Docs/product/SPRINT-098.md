@@ -1,5 +1,5 @@
 # SPRINT-098 · Phạm vi 0.9.8 (bản đồ phóng to, màn chào, bật T4 / Giáp, lỗi còn lại) và 0.9.9 (Người Gọi Thú)
-Phiên bản: v1.16 · 2027-01-01 · Mia (PO-1) · thẻ K-251231-992 (trước đó v1.15, K-251231-962; v1.14, K-251231-951; v1.13, K-251231-912; v1.12, K-251231-896; v1.11, K-251231-885; v1.10, K-251231-873; v1.09, K-251231-853; v1.08, K-251231-835; v1.07, K-251231-830; v1.06, K-251231-826; v1.05, K-251231-820; v1.04, K-251231-816; v1.03, K-251231-806; v1.02, K-251231-803; v1.01, K-251231-785 / 798)
+Phiên bản: v1.17 · 2027-01-01 · Mia (PO-1) · thẻ K-260101-23 (trước đó v1.16, K-251231-992; v1.15, K-251231-962; v1.14, K-251231-951; v1.13, K-251231-912; v1.12, K-251231-896; v1.11, K-251231-885; v1.10, K-251231-873; v1.09, K-251231-853; v1.08, K-251231-835; v1.07, K-251231-830; v1.06, K-251231-826; v1.05, K-251231-820; v1.04, K-251231-816; v1.03, K-251231-806; v1.02, K-251231-803; v1.01, K-251231-785 / 798)
 Nguồn (đọc 31/12, `origin/docs/us-093` @705ba0c8): `SPRINT-097.md` v1.05 (mẫu); `PO-DECISIONS.md` v1.88; `US-098-BAN-DO-LON.md` v1.00; `MAP-GUIDE-TEXT.md`; `Docs/design/MAP-FULL-098.md` v1.01, `SPLASH-098.md` v1.00, `T4-LAYOUT-098.md`; `GAMEPLAY-NEXT-PLAN.md` §3, §5, §7; `GAMEPLAY-NEXT-TECH.md`; `NGUONG-DO-NGHE-AN.md`; `.claude/queue.md` thẻ REL-0.9.8 và `.claude/DECISIONS.md` (tới 31/12 22:21).
 Tất cả là chốt TẠM. Không thêm tính năng: chỉ xếp việc Harry đã giao, việc trong PLAN và lỗi đã ghi thẻ. Cỡ và agent-ngày chỉ lấy từ Ben (`Docs/tech/EST-098-103.md` v1.00), chưa có thì ghi "chờ Ben". Lộ trình đủ sáu bản: mục 6.
 
@@ -260,23 +260,43 @@ Harry 31/12: **chỉ deploy sau khi xong 1.0.3.** Live đứng ở 0.9.6. Thứ 
 | H-51 | chơi thử Sát Thủ rồi cân bằng | PD-731 |
 | (mới) | Đã dừng deploy thì Harry chơi thử bằng gì | Jarvis đưa bản chạy tại chỗ (mạng nhà); không deploy |
 
-## 6. Lộ trình (cùng bảng với `GAMEPLAY-NEXT-PLAN.md` §7.1; PD-747..764)
+## 6. Lộ trình (cùng bảng với `GAMEPLAY-NEXT-PLAN.md` §7.1; PD-747..764, 871; chi tiết, đường găng, cổng: `PLAN-100-103.md`)
 | Bản | Gồm (số `[#n]` = mục của `PLAN-GAP-10.md`) |
 |---|---|
 | 0.9.8 | bản đồ to [#33] + cẩm nang [#32], màn chào [#34], T4 / Giáp [#35] (T4 còn tắt, bật ở 1.0.1: PD-842), bốn phần giao diện từ hai nhánh cũ [KT-2], danh sách cờ mạng thứ hai [KT-1], bảo vệ bản lưu [BL] |
 | 0.9.9 | Người Gọi Thú [#18] + 3 vũ khí [#38]; làm sớm phần lõi đổi nghề và Tủ đồ, khoá sau cờ (bé chưa thấy) |
-| 1.0.0 | đổi nghề [#11], Tủ đồ nghề [#12], Phòng Thử Chiêu [#13]; mở Sát Thủ [#14], Dược Sĩ [#16] (Gọi Thú mở cùng); bật hệ [#15]; «Hai Đèn» [#7]; bật cờ [#24]; cân bằng 6 nghề, đội 1–3 [#22] (gồm thưởng bộ đồ khi chơi chung, PD-841) |
-| 1.0.1 | Chọn chế độ [#55a], Phòng Đố Vui [#66]; Xe Mỏ [#8], Huy hiệu vai [#9], Thử Đội co-op + DR-17 [#10]; Phản Ứng Hệ [#17]; học chéo [#37]; nền ván đội 4–6 [#20], tổ 6 ở làng [#6]; mời thay chỗ bé đã rời [K-910]; bật T4 (PD-842) |
-| 1.0.2 | Giữ Cổng [#55b], Giữ Đèn [#21]; nhiệm vụ đội Đầm / Thành Cổ / Lâu Đài [#23]; vai đội ở sảnh [#30]; nhiệm vụ 4–6 vai + cân bằng 4–6 [#67] |
-| 1.0.3 | Pet đi nhặt [#55c], Truyện tranh [#55d]; DR-06 [#57], 07 [#58], 09 [#59], 10 [#60], 11 [#61], 12 [#62], 13 [#63] · sau bản này mới deploy |
+| 1.0.0 | Bé đổi nghề, ba nghề mới mở: [#11] [#12] [#13] [#14] [#16] [#22] [#24] + S98-16 và thẻ lỗi (PD-871) |
+| 1.0.1 | Chơi chung 4–6 bé: [#6] [#7] [#8] [#9] [#10] [#20] [#23] [#67], K-910, K-950 |
+| 1.0.2 | Đồ chơi mới để đánh: [#15] [#17] [#21] [#35b] [#37] [#55a] [#55b] |
+| 1.0.3 | Gọn mắt rồi deploy: [#30] [#66] [#55c] [#55d] [#57..#63], K-991 · sau bản này mới deploy |
 | 1.1 (sau 1.03) | thú pha 2 [#19], Môn Phái [#26], Thẻ Map [#29], Lối 3 nghề mới [#36], DR-14 [#64], 15 [#65], Bản Đồ Kho Báu, Đom Đóm Vàng |
 | 1.2 (sau 1.03) | Đá Ghép [#28], Cưỡi Thú, Lễ Hội đèn lồng, Chụp Ảnh Tổ |
 | 1.3 (sau 1.03) | Bé Hoá Boss, Thời Tiết Đổi Trận, Mê Cung Tự Xây |
 | 1.4 (sau 1.03) | hàng «Sau 1.0» [#31]: Cơ Thủ + Cơ Khí, Boss chia vai, Căn Nhà Đom Đóm, Cùng Gia Đình |
 
+## 7. Phòng có nghề còn khoá: AC thêm (PD-869; làm ở 1.0.0, trước khi bật cờ)
+| AC | Given | When | Then | Kiểm |
+|---|---|---|---|---|
+| AC-099-9-10 | Phòng có ít nhất một bé mang nghề mà không phải máy nào trong phòng cũng chơi được, đủ bạn | Nhìn màn phòng | Nút «Bắt đầu» của chủ mờ (`aria-disabled`), góc có 🔒 thay vì 👤+; không đếm 3-2-1 | vitest + e2e 667×375, 932×430 |
+| AC-099-9-11 | Như trên | Chạm nút mờ | Rung nhẹ (tắt khi giảm chuyển động), đọc «Có bạn chưa vào được. Đổi nhân vật nhé», dòng bé bị khoá 🔒🔄 nháy (giảm chuyển động: viền đứng yên) | e2e |
+| AC-099-9-12 | Bé mang nghề bị khoá (chủ hay khách) có ≥ 2 nhân vật | Chạm chân dung khác trong hàng đổi nhân vật sẵn có | Nghề bị khoá vẫn 🔒; chọn nghề khác thì nút chủ sáng lại, bắt đầu được | e2e hai máy |
+| AC-099-9-13 | Mọi máy đều chơi được mọi nghề đang có trong phòng | Vào phòng | Như hiện nay, không có 🔒 | e2e |
+
+Bé chỉ có một nhân vật: giữ nút mờ và câu đọc; cách gỡ còn lại là máy kia cập nhật (🔄).
+
+## 8. Đo Gấu Rêu khi chơi thật (PD-870; trước tag 1.0.0; không đổi số ở lượt này)
+| Bước | Ai | Làm gì | Xong khi |
+|---|---|---|---|
+| 1 | Justin | Máy tự chơi, `creepLive` bật, mức Dễ, mọi nghề có ở từng bản × tổ 1 và tổ 3, cấp và đồ theo màn, trần 8 phút, ≥ 3 seed (một seed trượt thì thêm 3), trên `v0.9.6` và `rc/0.9.9` | bảng: thắng / tổng, giây, số lần bị hạ, % máu trùm còn khi hết giờ |
+| 2 | Helen | Ô trượt: chơi tay trên Chromium ≥ 3 trận | ghi người thắng hay thua; người thắng thì sửa máy tự chơi, không đổi số |
+| 3 | Kane → Mia | Người cũng thua: đề xuất số ở lớp `creepLive` | golden + bitparity xanh; đo lại đạt ngưỡng PD-870 |
+
+Ô đã trượt y hệt trên `v0.9.6` là lỗi đang có ở bản live: Jarvis báo Harry kèm số. Xong thì thêm một bài trùm bật `creepLive`.
+
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.17 | 2027-01-01 | Mục 6 xếp lại 1.0.x; +mục 7 (AC-099-9-10..13), mục 8 (đo Gấu Rêu) (PD-868..872) | Mia (PO-1), K-260101-23 |
 | v1.16 | 2027-01-01 | +mục 3b điều kiện đóng 0.9.9 C1..C10; S99-06, S99-12, đo máy thật sang 1.0.0 (PD-856..867) | Mia (PO-1), K-251231-992 |
 | v1.15 | 2027-01-01 | +S99-18, S99-19; G8 theo PD-855, G13 theo PD-849 | Mia (PO-1), K-251231-962 |
 | v1.14 | 2027-01-01 | Thẻ chưa xong của 0.9.8 ghi bản mới (PD-841..845); Z1..Z3 sang 0.9.9 (PD-846); G7 nhận AC-VL-1 | Mia (PO-1), K-251231-951 |
