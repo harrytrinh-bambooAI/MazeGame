@@ -6,6 +6,13 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Người Gọi Thú (còn ẩn): đã kiểm bộ Bạn Thú Giáp, đồ rơi, quà, cửa hàng và lò rèn; 5 nghề cũ không bao giờ nhận đồ của nghề này và đồ rơi của các nghề đó không đổi.
 - Người Gọi Thú (còn ẩn): thêm kiểm thưởng 6 món bộ Bạn Thú Giáp (chiêu bạn thú +8 %).
 - Số lẻ trên màn hình dùng dấu phẩy (4,2%, 1,5s); chỉ số bộ đổi chữ «Tốn mana», «Chiêu Thú» cho dễ hiểu.
+- Nội bộ: chữ trong cây của Người Gọi Thú (đang ẩn) ngắn lại để không bị cắt ở màn nhỏ; thêm bài chụp vòng cây 667 và 932 (K-251231-974).
+- Nội bộ: Người Gọi Thú (đang ẩn) có cây Trấn Phái «Bầy Bạn Thú» 16 nút, 4 Thử Luyện và vòng cây riêng; chơi chung thấy đúng tác dụng nút vũ khí (K-251231-974).
+- Nội bộ: hình hiệu ứng chiêu Gọi Thú để làm ở bước sau, bài kiểm tạm bỏ qua nghề này (K-251231-947).
+- Nội bộ: bài đếm 35 chiêu của ba nghề đầu bỏ qua chiêu Gọi Thú mới (K-251231-947).
+- Nội bộ: thêm bài kiểm cho đòn Còi Thú và Roi Dây Leo (trùm, đòn bị chắn, tính công đúng bé) và siết bài giữ chiêu cũ không đổi (K-251231-947).
+- Nội bộ: sửa bài kiểm "quái cầm khiên không bị gấu kéo" để đo đúng hướng (K-251231-947).
+- Nội bộ: Người Gọi Thú (đang ẩn) có chiêu Gọi Sói nhập môn từ cấp 3 và 10 chiêu gọi thú, dây leo, cây cho cả ba vũ khí (K-251231-947).
 - (Người Gọi Thú, đang ẩn) Màn chọn nghề chia đều các thẻ, thẻ thứ 5–6 không còn bị bẹp; tên «Người Gọi Thú» hiện đủ.
 - (Người Gọi Thú, đang ẩn) Có trong màn chọn nghề, khung chơi, thẻ đội, màn đua và bản 3D: đúng màu, dấu nghề, chân dung, tên.
 - (Người Gọi Thú, đang ẩn) Đồ nghề Gọi Thú có hình riêng: còi, trượng, roi và bộ Bạn Thú Giáp không còn mượn hình nghề khác.

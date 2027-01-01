@@ -102,6 +102,10 @@ const KitWire = z.object({
   /** Dược Sĩ · Ống Dài: đòn thường thêm bong bóng + tầm. */
   shotAdd: z.number().int().min(0).max(3).optional(),
   shotRange: z.number().finite().min(0).max(1).optional(),
+  /** Gọi Thú: Chỉ Rộng, Roi Trói, Roi Hoa (GT-7). */
+  shotRadius: z.number().finite().min(0).max(128).optional(),
+  rootAdd: z.number().finite().min(0).max(500).optional(),
+  bloomPct: z.number().finite().min(0).max(0.05).optional(),
   atkSpeed: z.number().finite().min(0.5).max(3).optional(),
   projSpeedMul: z.number().finite().min(0.5).max(3).optional(),
   dmgMul: z.number().finite().min(0.5).max(3).optional(),

@@ -2721,6 +2721,470 @@
           ]
         }
       ]
+    },
+    {
+      "classId": "beastmaster",
+      "kind": "class",
+      "branches": [
+        {
+          "id": "loi1",
+          "dir": "L",
+          "label": "Lối Sói",
+          "nodes": [
+            {
+              "id": "loi1.1",
+              "name": "Sói Con",
+              "tier": 1,
+              "kind": "minor",
+              "cost": 1,
+              "requires": [],
+              "gate": {
+                "level": 10,
+                "story": "TL-beastmaster-10"
+              },
+              "effect": {
+                "param": "cubMul",
+                "delta": 0.5,
+                "cap": 0.5
+              },
+              "icon": "🐺➕",
+              "fx": [
+                "➕ thêm sói con"
+              ]
+            },
+            {
+              "id": "loi1.2",
+              "name": "Sói Nhanh",
+              "tier": 2,
+              "kind": "major",
+              "cost": 1,
+              "requires": [
+                "loi1.1"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-beastmaster-20"
+              },
+              "effect": {
+                "param": "lineCdr",
+                "delta": 0.03,
+                "cap": 0.03
+              },
+              "icon": "🐺⏱",
+              "fx": [
+                "⏱ sói hồi nhanh 3 %"
+              ]
+            },
+            {
+              "id": "loi1.3",
+              "name": "Sói Đàn",
+              "tier": 3,
+              "kind": "major",
+              "cost": 2,
+              "requires": [
+                "loi1.2"
+              ],
+              "gate": {
+                "level": 30,
+                "story": "TL-beastmaster-30"
+              },
+              "effect": {
+                "param": "lineCount",
+                "delta": 1,
+                "cap": 1
+              },
+              "icon": "🐺👥",
+              "fx": [
+                "👥 thêm 1 sói"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "loi2",
+          "dir": "L",
+          "label": "Lối Chim",
+          "nodes": [
+            {
+              "id": "loi2.1",
+              "name": "Chim Sáng",
+              "tier": 1,
+              "kind": "major",
+              "cost": 2,
+              "requires": [],
+              "gate": {
+                "level": 10,
+                "story": "TL-beastmaster-10"
+              },
+              "effect": {
+                "param": "mark",
+                "delta": 0.06,
+                "cap": 0.06
+              },
+              "icon": "🐦🎯",
+              "fx": [
+                "🎯 quái có dấu +6 %"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "he1",
+          "dir": "F",
+          "label": "Hệ Sinh Vật / Thực vật",
+          "el": "tv",
+          "nodes": [
+            {
+              "id": "he1.f0",
+              "name": "Gấu Chắn",
+              "tier": 2,
+              "kind": "major",
+              "cost": 2,
+              "requires": [],
+              "gate": {
+                "level": 20,
+                "story": "TL-beastmaster-20"
+              },
+              "excludes": [
+                "he1.f1"
+              ],
+              "skillId": "beast_call",
+              "skill": {
+                "id": "tal_beastmaster_he1_f0",
+                "classId": "beastmaster",
+                "name": "Gấu Chắn",
+                "key": "L",
+                "unlock": "talent_aux",
+                "manaCost": 22,
+                "cooldownMs": 9000,
+                "castMs": 300,
+                "behavior": "beast_call",
+                "params": {
+                  "summon": "bear",
+                  "damageMul": 0,
+                  "intervalMs": 500,
+                  "aheadTiles": 2,
+                  "radius": 104,
+                  "durationMs": 4000,
+                  "pull": 200,
+                  "fx": "tal_beastmaster_he1_f0"
+                },
+                "element": "sinhvat",
+                "desc": "Gấu đứng chắn, kéo quái lại.",
+                "descShort": "Gấu đứng chắn, kéo quái."
+              },
+              "icon": "🐻🧱",
+              "fx": [
+                "🧱 gấu chắn 4 s"
+              ]
+            },
+            {
+              "id": "he1.f1",
+              "name": "Dây Siết",
+              "tier": 2,
+              "kind": "major",
+              "cost": 2,
+              "requires": [],
+              "gate": {
+                "level": 20,
+                "story": "TL-beastmaster-20"
+              },
+              "excludes": [
+                "he1.f0"
+              ],
+              "skillId": "slow_zone",
+              "skill": {
+                "id": "tal_beastmaster_he1_f1",
+                "classId": "beastmaster",
+                "name": "Dây Siết",
+                "key": "L",
+                "unlock": "talent_aux",
+                "manaCost": 22,
+                "cooldownMs": 9000,
+                "castMs": 300,
+                "behavior": "slow_zone",
+                "params": {
+                  "aheadTiles": 2,
+                  "radius": 80,
+                  "durationMs": 3000,
+                  "slowMul": 1,
+                  "stunMs": 3000,
+                  "fx": "tal_beastmaster_he1_f1"
+                },
+                "element": "thucvat",
+                "desc": "Dây mọc lên, trói quái trong vùng.",
+                "descShort": "Dây trói quái."
+              },
+              "icon": "🌿🪢",
+              "fx": [
+                "🪢 trói quái 3 s"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "vk1",
+          "dir": "V",
+          "label": "Còi Thú",
+          "weapon": "whistle",
+          "nodes": [
+            {
+              "id": "vk1.1",
+              "name": "Còi Vang",
+              "tier": 1,
+              "kind": "minor",
+              "cost": 2,
+              "requires": [],
+              "gate": {
+                "level": 10,
+                "story": "TL-beastmaster-10"
+              },
+              "effect": {
+                "param": "range",
+                "delta": 0.1,
+                "cap": 0.1
+              },
+              "icon": "🎺📏",
+              "fx": [
+                "📏 sóng còi xa +0,5 ô"
+              ]
+            },
+            {
+              "id": "vk1.2",
+              "name": "Còi Gấp",
+              "tier": 2,
+              "kind": "major",
+              "cost": 2,
+              "requires": [
+                "vk1.1"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-beastmaster-20"
+              },
+              "effect": {
+                "param": "projSpeed",
+                "delta": 0.06,
+                "cap": 0.06
+              },
+              "icon": "🎺⏱",
+              "fx": [
+                "⏱ còi nhanh +6 %"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "vk2",
+          "dir": "V",
+          "label": "Trượng Thú",
+          "weapon": "beaststaff",
+          "nodes": [
+            {
+              "id": "vk2.1",
+              "name": "Chỉ Thú",
+              "tier": 1,
+              "kind": "minor",
+              "cost": 1,
+              "requires": [],
+              "gate": {
+                "level": 10,
+                "story": "TL-beastmaster-10"
+              },
+              "effect": {
+                "param": "rangedDamage",
+                "delta": 0.08,
+                "cap": 0.08
+              },
+              "icon": "🔱🐾",
+              "fx": [
+                "⚔️ đòn, sói +8 %"
+              ]
+            },
+            {
+              "id": "vk2.2",
+              "name": "Chỉ Rộng",
+              "tier": 2,
+              "kind": "major",
+              "cost": 2,
+              "requires": [
+                "vk2.1"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-beastmaster-20"
+              },
+              "effect": {
+                "param": "radius",
+                "delta": 0.5,
+                "cap": 0.5
+              },
+              "icon": "🔱💥",
+              "fx": [
+                "💥 vùng rộng +0,5 ô"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "vk3",
+          "dir": "V",
+          "label": "Roi Leo",
+          "weapon": "vinewhip",
+          "nodes": [
+            {
+              "id": "vk3.1",
+              "name": "Roi Dài",
+              "tier": 1,
+              "kind": "major",
+              "cost": 1,
+              "requires": [],
+              "gate": {
+                "level": 10,
+                "story": "TL-beastmaster-10"
+              },
+              "effect": {
+                "param": "range",
+                "delta": 0.167,
+                "cap": 0.167
+              },
+              "icon": "🌿〰",
+              "fx": [
+                "📏 quất xa +0,5 ô"
+              ]
+            },
+            {
+              "id": "vk3.f0",
+              "name": "Roi Trói",
+              "tier": 2,
+              "kind": "major",
+              "cost": 2,
+              "requires": [
+                "vk3.1"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-beastmaster-20"
+              },
+              "excludes": [
+                "vk3.f1"
+              ],
+              "effect": {
+                "param": "dur",
+                "delta": 100,
+                "cap": 100
+              },
+              "icon": "🌿🪢",
+              "fx": [
+                "🪢 trói thêm 0,1 s"
+              ]
+            },
+            {
+              "id": "vk3.f1",
+              "name": "Roi Hoa",
+              "tier": 2,
+              "kind": "major",
+              "cost": 2,
+              "requires": [
+                "vk3.1"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-beastmaster-20"
+              },
+              "excludes": [
+                "vk3.f0"
+              ],
+              "effect": {
+                "param": "heal",
+                "delta": 0.01,
+                "cap": 0.01
+              },
+              "icon": "🌿🌸",
+              "fx": [
+                "🌸 hồi cả đội gần"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ht1",
+          "dir": "H",
+          "label": "Hỗ trợ lông",
+          "nodes": [
+            {
+              "id": "ht1.1",
+              "name": "Lông Dày",
+              "tier": 1,
+              "kind": "minor",
+              "cost": 1,
+              "requires": [],
+              "gate": {
+                "level": 10,
+                "story": "TL-beastmaster-10"
+              },
+              "effect": {
+                "param": "def",
+                "delta": 0.075,
+                "cap": 0.075
+              },
+              "icon": "🧥",
+              "fx": [
+                "🛡 giáp +7,5 %"
+              ]
+            },
+            {
+              "id": "ht1.2",
+              "name": "Bước Thú",
+              "tier": 2,
+              "kind": "major",
+              "cost": 2,
+              "requires": [
+                "ht1.1"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-beastmaster-20"
+              },
+              "effect": {
+                "param": "baseSpeed",
+                "delta": 0.06,
+                "cap": 0.06
+              },
+              "icon": "👟",
+              "fx": [
+                "👟 chạy nhanh +6 %"
+              ]
+            },
+            {
+              "id": "ht1.3",
+              "name": "Hồi Thú",
+              "tier": 3,
+              "kind": "major",
+              "cost": 2,
+              "requires": [
+                "ht1.2"
+              ],
+              "gate": {
+                "level": 30,
+                "story": "TL-beastmaster-30"
+              },
+              "effect": {
+                "param": "hpRegenPct",
+                "delta": 0.0075,
+                "cap": 0.0075
+              },
+              "icon": "🐾",
+              "fx": [
+                "🌿 tự hồi máu"
+              ]
+            }
+          ]
+        }
+      ],
+      "trials": [
+        "TL-beastmaster-40"
+      ]
     }
   ]
 }

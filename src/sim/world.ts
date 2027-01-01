@@ -265,6 +265,9 @@ export const REPAIR_CART_HORN_MS = 1000;
  *  hết máu → xe về điểm khôi phục với máu đầy (không thua nhiệm vụ). Xe nhiệm vụ cốt truyện vẫn bất tử (golden n=1 không đổi). */
 export const ESCORT_CART_HP = 100;
 export const ESCORT_CART_DPS = 10;
+const BLOOM_RADIUS_PX = 160;
+const BLOOM_EVERY_MS = 2000;
+
 /** Một đòn boss tối đa bằng tỉ lệ này của máu tối đa bé (PD-402). Vùng áp trần: cờ `bossHitCap` trong regions.json (Đầm/Thành/Lâu Đài; Rừng/Mỏ không áp, giữ golden n=1). */
 export const BOSS_MAX_HIT_PCT = 0.5;
 
@@ -1525,6 +1528,7 @@ export class World {
   }
 
   private swordHit(h: Hero, first = true) {
+    let landed = false;
     const sw = this.content.combat[isMelee(h.weapon) ? h.weapon : 'sword'];
     const atk = Math.round(h.atk * sw.damageMul * (h.basicMul === 1 ? 1 : h.basicMul)); // basicMul chỉ ≠ 1 khi cờ classKit (nội tại Hộ vệ +15%)
     const halfArc = Math.cos(((sw.arcDeg / 2) * Math.PI) / 180);
@@ -1538,6 +1542,7 @@ export class World {
       if (d > range + e.radius) continue;
       if (d > e.radius && (dx * h.facing.x + dy * h.facing.y) / d < halfArc) continue;
       if (!this.grid.lineOfSight(h.pos.x, h.pos.y, e.pos.x, e.pos.y)) continue;
+      landed = true;
       this.hitEnemy(e, atk, h.pos, sw.knockback, sw.hitstopMs, !first ? { seat: h.seat, shadow: true } : root ? { seat: h.seat, ...root } : h.seat ? { seat: h.seat } : undefined);
     }
     const b = this.boss;
@@ -1554,9 +1559,11 @@ export class World {
           const dmg = b.takeHit(this, Math.round(atk * vr * cm * h.kitDmgMul), h.seat, !first);
           this.emit(dmg > 0 || !b.alive ? { type: 'bossHit', damage: dmg, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: h.seat, ...(cm > 1 ? { crit: true } : {}), ...(b.backstab ? { backstab: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
           if (dmg > 0 && this.engines?.armor) this.engines.onHit(this, b, h.seat, dmg, !b.alive);
+          if (dmg > 0) landed = true;
         }
       }
     }
+    if (landed && h.bloomPct > 0 && h.weapon === 'vinewhip' && this.time >= h.bloomReadyAt) this.bloom(h);
     if (sw.rendEvery && ++h.clawStreak % sw.rendEvery === 0) this.strikes.push({ at: this.time, x: h.pos.x, y: h.pos.y, r: sw.rendRadius ?? 0, dmg: atk, fx: 'claw_rend', seat: h.seat }); // đòn thứ 3, 6, 9…: xé vùng quanh người
     this.breakStealth(h); // đánh thường (kể cả vung trượt): hết ẩn sau khi tính đòn hiểm
   }
@@ -2120,6 +2127,12 @@ export class World {
       for (const z of zones) if (z.heal!.from < beat * every && beat * every <= z.until && Math.hypot(h.pos.x - z.x, h.pos.y - z.y) <= z.r) pct = Math.max(pct, z.heal!.pct);
       this.skillHeal(pct, h, true);
     }
+  }
+
+  /** Roi Hoa (US-099 AC-099-8-10, PD-835): bé cầm Roi và bạn trong 2,5 ô hồi một phần máu; hai giây mới nở lại. */
+  private bloom(h: Hero) {
+    h.bloomReadyAt = this.time + BLOOM_EVERY_MS;
+    for (const o of this.heroes) if (!o.removed && Math.hypot(o.pos.x - h.pos.x, o.pos.y - h.pos.y) <= BLOOM_RADIUS_PX) this.skillHeal(h.bloomPct, o, true);
   }
 
   /** Choáng/trói quái (đứng hình `ms`). Boss miễn nhiễm — bên gọi chỉ truyền quái thường. */
