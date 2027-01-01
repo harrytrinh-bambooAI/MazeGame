@@ -468,6 +468,7 @@ export class MazeScene extends Phaser.Scene {
     };
     const run = { open: () => !this.finished && !this.isVillage && !this.isPractice, settle: payMastery };
     app.sceneRun = run;
+    if (app.takeStartHold()) this.paused = true;
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.endLog('leave');
       void payMastery();

@@ -894,6 +894,14 @@ export class App {
     return true;
   }
 
+  private holdStart = false;
+  /** Cảnh vừa dựng hỏi một lần: có phải đứng yên vì còn bảng phía trên không (bảng đã đóng thì thôi). */
+  takeStartHold() {
+    const hold = this.holdStart && this.store.get().screen !== 'playing';
+    this.holdStart = false;
+    return hold;
+  }
+
   private whereNow() {
     const { screen, levelId, inVillage } = this.store.get();
     return { screen, levelId, inVillage, ...(inVillage ? { at: this.heroSpot?.() ?? undefined } : {}) };
@@ -905,6 +913,8 @@ export class App {
     const { charId } = this.store.get();
     if (!back || !charId) return;
     this.leavePractice();
+    // Cảnh Làng dựng sau lệnh dừng bên dưới và tự bỏ dừng → dặn nó đứng yên nếu về một bảng.
+    this.holdStart = back.levelId === 'village' && back.screen !== 'playing';
     if (back.levelId === 'village') await this.play(charId, 'village', undefined, back.at);
     else this.bus.emit('quitToTitle', undefined); // không có cảnh nào phía sau màn cũ: chỉ dọn cảnh phòng thử
     this.store.set({ screen: back.screen, levelId: back.levelId, inVillage: back.inVillage });
