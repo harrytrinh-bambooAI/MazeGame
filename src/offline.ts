@@ -67,9 +67,10 @@ async function start(onReady: (() => void) | undefined, kids: () => readonly str
       .then((x) => x.json() as Promise<{ images: string[] }>)
       .catch(() => null); // không đọc được thì vẫn lưu atlas
     const urls = [...(cast ? [splash, ...cast.images.map((n) => `assets/splash/${n}`)] : []), 'assets/manifest.json', ...preloadAtlases(m.atlases, kids()).flatMap((a) => [`assets/${a.png[r]}`, `assets/${a.json[r]}`])];
-    navigator.serviceWorker.addEventListener('message', (e: MessageEvent<{ type: string; failed: number }>) => {
-      if (e.data?.type !== 'warmed' || e.data.failed > 0) return;
-      const ver = `${RES}:${urls.length}:${document.querySelector('script[type=module]')?.getAttribute('src') ?? ''}`;
+    navigator.serviceWorker.addEventListener('message', (e: MessageEvent<{ type: string; failed: number; version?: string }>) => {
+      // K-260101-172: theo phiên bản của SW (mã băm nội dung cả bản), không theo số tệp — đổi nghề bé / đổi cỡ màn không phải bản mới.
+      const ver = e.data?.version;
+      if (e.data?.type !== 'warmed' || e.data.failed > 0 || !ver) return;
       try {
         if (localStorage.getItem(READY_KEY) === ver) return;
         localStorage.setItem(READY_KEY, ver);

@@ -1,9 +1,10 @@
 // Sprite hoạt họa từ atlas nhân vật/quái (không phải icon): lặp một clip bằng cách đổi khung (CSS background trên atlas của game).
 // Dùng cho Sổ Quái (tem) và các tranh nhỏ khác. Giảm chuyển động → đứng ở khung đầu.
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AssetManifest } from '@/assets/types';
 import { ATLAS_RES } from '@/assets/atlasRes';
-import { baseAtlas, ensurePair, isPair, pairUrl, withPairs } from '@/assets/pairs';
+import { baseAtlas, ensurePair, isLateHero, isPair, pairUrl, withPairs } from '@/assets/pairs';
+import { guardianLike } from '@/domain/character/look';
 import { loadSettings } from '@/app/settings';
 
 export interface SFrame {
@@ -63,7 +64,9 @@ export function loadGroup(group: string): Promise<void> {
         groups.set(group, clips);
       } catch (e) {
         console.warn('Không tải được atlas', group, e);
-        groups.set(group, new Map());
+        // Không nhớ lần hỏng (mất mạng giữa chừng): lần vẽ sau hoặc khi có mạng lại thì tải tiếp.
+        pending.delete(group);
+        manifest = null;
       }
     })();
     pending.set(group, p);
@@ -94,19 +97,59 @@ export function useGroup(group: string): boolean {
   return groups.has(group);
 }
 
-/** HP-5: nhóm để vẽ ngay — cặp chưa tải xong thì hình gốc đúng nghề, xong thì đổi (không có khoảng trống). */
+/** K-260101-172: nhóm đã tải xong cả ảnh — có JSON thôi thì nền CSS còn trống. */
+const painted = new Set<string>();
+const painting = new Map<string, Promise<boolean>>();
+const loadImage = (url: string) =>
+  new Promise((ok, no) => {
+    const img = new Image();
+    img.onload = ok;
+    img.onerror = no;
+    img.src = url;
+  });
+function paint(group: string): Promise<boolean> {
+  let job = painting.get(group);
+  if (!job) {
+    job = (async () => {
+      // Nghề thêm sau: chỉ tải đúng tờ đang xem (không kéo hình thú như `ensurePair`).
+      if (isPair(group) && !(await ensurePair(group))) return false;
+      await loadGroup(group);
+      const urls = new Set([...(groups.get(group)?.values() ?? [])].flat().map((f) => f.url));
+      if (!urls.size) return false;
+      await Promise.all([...urls].map(loadImage));
+      painted.add(group);
+      return true;
+    })()
+      .catch((e) => (console.warn('Không tải được ảnh', group, e), false))
+      .finally(() => painting.delete(group));
+    painting.set(group, job);
+  }
+  return job;
+}
+
+/** HP-5 / K-260101-172: nhóm để vẽ ngay. Hình không tải sẵn (cặp, nghề thêm sau) chưa về → hình gốc đúng nghề, chưa có nữa thì Hộ Vệ cùng giới. */
 function useHeroGroup(group: string): string {
   const [, force] = useState(0);
+  const late = isPair(group) || isLateHero(group);
+  const base = baseAtlas(group);
   useEffect(() => {
-    if (!isPair(group) || groups.get(group)?.size) return;
+    if (!late) return;
     let live = true;
-    void ensurePair(group)
-      .then((ok) => (ok ? loadGroup(group) : undefined))
-      .then(() => live && force((n) => n + 1));
-    return () => void (live = false);
+    const load = () => {
+      for (const g of new Set(isLateHero(base) ? [base, group] : [group])) if (!painted.has(g)) void paint(g).then((ok) => ok && live && force((n) => n + 1));
+    };
+    load();
+    window.addEventListener('online', load);
+    return () => {
+      live = false;
+      window.removeEventListener('online', load);
+    };
   }, [group]);
-  return isPair(group) && !groups.get(group)?.size ? baseAtlas(group) : group;
+  if (!late || painted.has(group)) return group;
+  return !isLateHero(base) || painted.has(base) ? base : guardianLike(base);
 }
+
+const HERO = /^(guardian|ranger|mage|assassin|alchemist|beastmaster)_[mf]/;
 
 /**
  * Một clip lặp. `names` = tên clip theo thứ tự ưu tiên; `silhouette` = bóng đen (tem chưa mở).
@@ -116,21 +159,25 @@ export function AtlasSprite({ group, names, size = 96, fps = 6, silhouette = fal
   const shown = useHeroGroup(group);
   const ready = useGroup(shown);
   const [i, setI] = useState(0);
-  const clip = ready ? pickClip(shown, names) : null;
-  const frames = clip ? groups.get(shown)!.get(clip)!.filter(Boolean) : [];
+  // Đổi nhân vật mà nhóm mới chưa đọc xong: giữ hình đang vẽ, không nháy khối chờ.
+  const last = useRef('');
+  if (ready) last.current = shown;
+  const draw = ready || !HERO.test(shown) ? shown : last.current;
+  const clip = pickClip(draw, names);
+  const frames = clip ? groups.get(draw)!.get(clip)!.filter(Boolean) : [];
   const n = frames.length;
   useEffect(() => {
     setI(0);
     if (n < 2 || still || reducedMotion()) return;
     const t = setInterval(() => setI((k) => (loop ? (k + 1) % n : Math.min(k + 1, n - 1))), 1000 / fps);
     return () => clearInterval(t);
-  }, [shown, clip, n, fps, loop, still]);
+  }, [draw, clip, n, fps, loop, still]);
   const f = frames[Math.min(i, n - 1)];
   const style = { width: `${size}px`, height: `${size}px` };
   if (!f) return <span class="asprite ph" style={style} data-testid={testid} />;
   const k = size / f.sw;
   return (
-    <span class={`asprite ${silhouette ? 'sil' : ''}`} style={style} data-testid={testid} data-clip={clip ?? ''} data-frame={i} aria-hidden="true">
+    <span class={`asprite ${silhouette ? 'sil' : ''}`} style={style} data-testid={testid} data-group={draw} data-clip={clip ?? ''} data-frame={i} aria-hidden="true">
       <span
         style={{
           position: 'absolute',
