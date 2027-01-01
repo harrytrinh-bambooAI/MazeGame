@@ -1,0 +1,52 @@
+/* Mẫu K-260101-59: chỉ dùng token và lớp .lb-* sẵn có của sảnh */
+.mk{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+.mk-cards{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.mk-cards.n2{grid-template-columns:repeat(2,minmax(0,176px));justify-content:center}
+.mk-cards.n3{grid-template-columns:repeat(3,minmax(0,176px));justify-content:center}
+.mk-cards.n4{grid-template-columns:repeat(4,minmax(0,176px));justify-content:center}
+.mk-card{position:relative;display:flex;flex-direction:column;padding:0;border-radius:14px;border:3px solid var(--line);background:var(--card);color:var(--text);font:700 14px/1 var(--font);min-width:0;cursor:pointer}
+.mk-card.on{border-color:var(--cyan);background:#1f4d66;outline:3px solid #fff;outline-offset:0}
+.mk-card.foc{outline:3px solid var(--cyan);outline-offset:2px}
+.mk-img{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:16/9;border-radius:10px 10px 0 0;background:#0a0c20 center/cover no-repeat;font-size:34px;overflow:hidden}
+.mk-img.ph{background:repeating-linear-gradient(135deg,#1a1d3d 0 10px,#20244a 10px 20px)}
+.mk-img .nm{position:absolute;left:0;right:0;bottom:3px;text-align:center;font:700 12px/1.1 var(--font);color:#cfd4f5}
+.mk-lb{display:flex;align-items:center;justify-content:center;gap:4px;height:28px;white-space:nowrap}
+.mk-lb i{font-style:normal;font-size:17px}
+.mk-n{position:absolute;left:3px;top:3px;font:800 12px/1 var(--font);background:#000b;border-radius:8px;padding:4px 5px;color:#fff;z-index:1}
+.mk-n.bad{background:var(--orange,#ff9d3a);color:#1d1030}
+.mk-tick{position:absolute;right:-8px;top:-9px;width:26px;height:26px;border-radius:50%;background:var(--lime);color:#04210f;font:900 17px/26px var(--font);text-align:center;font-style:normal;z-index:2}
+.mk-tick.l{background:#000c;color:#fff;font-size:13px;border:2px solid var(--gold);line-height:22px;box-sizing:border-box}
+.mk-card.dim .mk-img{filter:grayscale(.8) brightness(.6)}
+.mk-how{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:10px}
+.mk-say{flex:none;width:52px;height:64px;border-radius:14px;border:2px solid var(--gold);background:linear-gradient(#ffe27a,#e0a51c);color:#14122b;font-size:28px;cursor:pointer}
+.mk-steps{display:flex;align-items:center;gap:4px;min-width:0;flex:0 1 auto;height:100%;padding:0;border:0;background:none;color:var(--text)}
+.mk-step{position:relative;height:auto;width:224px;aspect-ratio:16/9;flex:0 1 auto;min-width:0;border-radius:12px;border:3px solid var(--line);background:#0a0c20 center/cover no-repeat;box-sizing:border-box}
+.mk-step b{position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#14122b;font:900 15px/22px var(--font);text-align:center}
+.mk-ar{flex:none;font:900 16px/1 var(--font);color:var(--gold)}
+.mk-foot{flex:none;display:flex;align-items:center;gap:8px;min-height:48px}
+.mk-foot .lb-btn{min-height:48px}
+.mk-foot .lb-btn.primary.go{min-width:170px}
+.mk-foot span{font-size:15px}
+/* (b) chọn vùng */
+.mk-reg{flex:1;min-height:0;display:flex;gap:14px;align-items:center}
+.mk-rg{flex:1.15;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 10px}
+.mk-rg .mk-lb{height:26px;font-size:14px}
+.mk-rg .mk-img{aspect-ratio:16/8.6}
+.mk-big{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;max-height:100%}
+.mk-big .pic{position:relative;aspect-ratio:16/9;border-radius:14px;border:3px solid var(--lime);background:#0a0c20 center/cover no-repeat;max-height:236px}
+.mk-tx{display:flex;align-items:center;gap:8px;font:700 15px/1.25 var(--font)}
+.mk-tx .mk-say{height:48px;width:52px}
+/* (c) cách chơi */
+.mk-c{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;gap:6px}
+.mk-c h3{margin:0;display:flex;align-items:center;justify-content:center;gap:10px;font:800 22px/1.1 var(--font-title)}
+.mk-c h3 em{font:800 15px/1 var(--font);background:#000a;border-radius:10px;padding:6px 8px}
+.mk-c .mk-steps{height:auto;gap:4px;align-self:stretch}
+.mk-c .mk-step{width:auto;flex:1}
+.mk-c .mk-step b{width:30px;height:30px;font-size:20px;line-height:30px;left:-6px;top:-10px;border:2px solid #14122b;box-sizing:content-box}
+.mk-c .mk-ar{font-size:20px}
+/* thanh dưới trong phòng */
+.mk-pick{padding:0 10px 0 0!important;gap:8px;min-height:56px;border:3px solid var(--cyan)!important;overflow:hidden;font-family:var(--font-title)}
+.mk-pick .t{width:84px;align-self:stretch;min-height:50px;background:#0a0c20 center/cover no-repeat;display:inline-flex;align-items:center;justify-content:center;font-size:26px}
+.mk-pick.g{border-color:var(--gold)!important;background:color-mix(in srgb,var(--gold) 12%,var(--card))!important}
+.mk-bar{display:flex;gap:8px;justify-content:center;width:100%}
+.mk-card[data-w]{width:100%}

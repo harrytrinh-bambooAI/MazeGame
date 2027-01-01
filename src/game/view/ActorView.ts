@@ -229,6 +229,16 @@ export class HeroView extends BaseView {
     super.destroy();
   }
 
+  /** Ẩn / hiện cả bé: thanh máu, vòng chân bộ, vòng bóng, khiên đi theo hình (bé đã rời không được để lại gì giữa màn). Gọi sau `update`. */
+  show(on: boolean) {
+    this.sprite.setVisible(on);
+    this.hpBar.setVisible(on);
+    if (on) return;
+    this.auraGfx?.setVisible(false);
+    this.stealthRing?.setVisible(false);
+    this.shieldFx?.setVisible(false);
+  }
+
   update(h: Hero, alpha: number, now: number) {
     this.place(h.prev, h.pos, alpha, h.facing4 === 'side' && h.flipX, now);
     const [idle, run, attack, skill] = HERO_CLIPS[h.weapon];

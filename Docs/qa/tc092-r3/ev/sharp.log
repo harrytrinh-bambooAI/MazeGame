@@ -1,0 +1,14 @@
+start 23:02:54 load=8.25 13.99 16.58
+
+Running 7 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/b392_sharp.spec.ts:70:3 › SHARP · fhd-dpr1 1920x1080@1 (23.9s)
+  ✓  2 [chromium] › tests/e2e/b392_sharp.spec.ts:70:3 › SHARP · fhd-chrome950-dpr1 1920x950@1 (23.3s)
+  ✓  3 [chromium] › tests/e2e/b392_sharp.spec.ts:70:3 › SHARP · win125-dpr1.25 1536x730@1.25 (22.4s)
+  ✓  4 [chromium] › tests/e2e/b392_sharp.spec.ts:70:3 › SHARP · laptop1366-dpr1 1366x650@1 (19.2s)
+  ✓  5 [chromium] › tests/e2e/b392_sharp.spec.ts:70:3 › SHARP · fhd-dpr2 1920x1080@2 (35.1s)
+  ✓  6 [chromium] › tests/e2e/b392_sharp.spec.ts:70:3 › SHARP · ipad1180-dpr2 1180x820@2 (33.3s)
+  ✓  7 [chromium] › tests/e2e/b392_sharp.spec.ts:70:3 › SHARP · phone932-dpr3 932x430@3 (41.4s)
+
+  7 passed (3.3m)
+end 23:06:14 load=18.78 14.38 16.05

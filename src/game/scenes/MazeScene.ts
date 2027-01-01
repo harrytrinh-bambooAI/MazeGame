@@ -80,6 +80,8 @@ import { frameSource } from '../assets/AssetLoader';
 import { shouldAutoRead, speech } from '@/app/speech';
 import { PartyMarks } from '../view/partyMarks';
 import { lookSeat } from '../view/seatLook';
+import { bigParty, leftSeat } from '../view/seats';
+import type { HudScene } from './HudScene';
 import { BeastView } from '../view/beastView';
 import { ghostAtlas, MAX_GHOSTS, RaceView } from '../view/RaceView';
 import { PILLAR_BELL, purifyBursts, purifyToast } from '../view/bossPurify';
@@ -408,7 +410,10 @@ export class MazeScene extends Phaser.Scene {
         const now = performance.now();
         const e = party.emotes.at(seat, now);
         return e ? { ...e, now } : null;
-      }, (seat) => party.pingOf(seat), (seat) => lookSeat(party.lookParty, seat));
+      }, (seat) => party.pingOf(seat), () => party.info.party, () => {
+        const hud = this.scene.get('Hud') as HudScene | undefined;
+        return hud?.scene.isActive() ? { zone: hud.tagZone(), ...hud.bossCover() } : { zone: null, tip: false, top: 0 };
+      }, (seat) => lookSeat(party.lookParty, seat));
     for (const e of this.world.enemies)
       if (e.def.id === DUMMY_ID) this.dummyViews.set(e.uid, new DummyView(this, e.pos));
       else this.enemyViews.set(e.uid, new EnemyView(this, e));
@@ -941,7 +946,10 @@ export class MazeScene extends Phaser.Scene {
       v.update(h, alpha, now);
       // Đường nhiều lớp: anh hùng trên cầu/cầu thang vẽ trên mặt cầu (view/mech/layers.ts).
       if (this.world.heroLayer(h) > 0) v.sprite.setDepth(v.sprite.depth + UPPER_HERO);
-      v.sprite.setVisible(!h.removed || h.seat === this.mySeat);
+      // Đội 4–6: bé mất mạng (còn giữ ghế) vẫn thấy, mờ 40 % (PARTY-101-4-6 mục 6).
+      const ghost = h.removed && h.seat !== this.mySeat && !!this.party && bigParty(this.party.info.party) && !leftSeat(this.party.info.party, h.seat);
+      if (ghost) v.sprite.setAlpha(0.4);
+      v.show(!h.removed || h.seat === this.mySeat || ghost);
     });
     stackBuffRows(this.heroViews.map((v) => v?.buffRow));
     if (this.party) this.pickCameraTarget(); // sau khi dựng hình: bạn mới vào giữa ván có thể là mục tiêu camera

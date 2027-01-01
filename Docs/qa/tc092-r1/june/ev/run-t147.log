@@ -1,0 +1,24 @@
+
+Running 3 tests using 1 worker
+
+J14-7 667x375 rỗng: nút=26 nút-nhỏ-nhất=44px lỗi=[]
+J14-7 667x375 bộ chọn đồ: nút=43 nút-nhỏ-nhất=44px lỗi=[]
+J14-7 667x375 bàn số: nút=39 nút-nhỏ-nhất=44px lỗi=[]
+J14-7 667x375 đã thêm đồ + vàng: nút=26 nút-nhỏ-nhất=44px lỗi=[]
+J14-7 667x375 đếm 10 s: nút=25 nút-nhỏ-nhất=44px lỗi=[]
+  ✓  1 [chromium] › tests/e2e/r1_092_june_trade.spec.ts:201:3 › AC-092-14-7 · 667x375 (45.2s)
+J14-7 932x430 rỗng: nút=26 nút-nhỏ-nhất=44px lỗi=[]
+J14-7 932x430 bộ chọn đồ: nút=43 nút-nhỏ-nhất=44px lỗi=[]
+J14-7 932x430 bàn số: nút=39 nút-nhỏ-nhất=44px lỗi=[]
+J14-7 932x430 đã thêm đồ + vàng: nút=26 nút-nhỏ-nhất=44px lỗi=[]
+J14-7 932x430 đếm 10 s: nút=25 nút-nhỏ-nhất=44px lỗi=[]
+  ✓  2 [chromium] › tests/e2e/r1_092_june_trade.spec.ts:201:3 › AC-092-14-7 · 932x430 (36.4s)
+J14-7 812x375-sa21 rỗng: nút=26 nút-nhỏ-nhất=44px lỗi=[]
+J14-7 812x375-sa21 bộ chọn đồ: nút=43 nút-nhỏ-nhất=44px lỗi=[]
+J14-7 812x375-sa21 bàn số: nút=39 nút-nhỏ-nhất=44px lỗi=[]
+J14-7 812x375-sa21 đã thêm đồ + vàng: nút=26 nút-nhỏ-nhất=44px lỗi=[]
+J14-7 812x375-sa21 đếm 10 s: nút=25 nút-nhỏ-nhất=44px lỗi=[]
+  ✓  3 [chromium] › tests/e2e/r1_092_june_trade.spec.ts:201:3 › AC-092-14-7 · 812x375-sa21 (33.9s)
+
+  3 passed (2.0m)
+rc=0

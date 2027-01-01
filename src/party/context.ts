@@ -86,7 +86,7 @@ export class PartyContext {
 
   /** Thẻ Đội của ván (hồ sơ lúc bắt đầu + số liệu đã đếm). */
   teamCard(): TeamCardData {
-    return this.tally.card(this.info.profiles);
+    return { ...this.tally.card(this.info.profiles), party: [...this.info.party] };
   }
 
   get isHost() {

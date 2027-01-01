@@ -1,0 +1,35 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › tests/e2e/lan_host_transfer.spec.ts:58:1 › LAN: host rớt quá ân hạn → client thành host, đội chơi tiếp; host cũ vào lại làm client (1.5m)
+
+
+  1) [chromium] › tests/e2e/lan_host_transfer.spec.ts:58:1 › LAN: host rớt quá ân hạn → client thành host, đội chơi tiếp; host cũ vào lại làm client › đội chơi tiếp: Kem (client) theo host mới; Kem đi, host mới thấy; sim chạy 
+
+    TimeoutError: page.waitForFunction: Timeout 10000ms exceeded.
+
+      107 |     const x0 = (await view(B))!.heroes[2]!.x;
+      108 |     await setInput(C, { mx: -1 });
+    > 109 |     await B.page.waitForFunction((x) => Math.abs(window.__mca!.party()!.heroes[2]!.x - x) > 24, x0, { timeout: 10_000 });
+          |                  ^
+      110 |     await setInput(C, null);
+      111 |     await B.page.waitForFunction((t) => window.__mca!.party()!.time > t + 1000, t0, { timeout: 10_000 });
+      112 |     const hv = (await view(B))!.heroes;
+        at /Users/harry/.claude/jobs/51cfd598/tmp/j371/tests/e2e/lan_host_transfer.spec.ts:109:18
+        at /Users/harry/.claude/jobs/51cfd598/tmp/j371/tests/e2e/lan_host_transfer.spec.ts:104:3
+
+    Error Context: ../j371out/hosttransfer3/e2e-lan_host_transfer-LAN--2ddb7--host-cũ-vào-lại-làm-client-chromium/error-context.md
+
+    Error Context: ../j371out/hosttransfer3/e2e-lan_host_transfer-LAN--2ddb7--host-cũ-vào-lại-làm-client-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../j371out/hosttransfer3/e2e-lan_host_transfer-LAN--2ddb7--host-cũ-vào-lại-làm-client-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace ../j371out/hosttransfer3/e2e-lan_host_transfer-LAN--2ddb7--host-cũ-vào-lại-làm-client-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests/e2e/lan_host_transfer.spec.ts:58:1 › LAN: host rớt quá ân hạn → client thành host, đội chơi tiếp; host cũ vào lại làm client 
+rc=1

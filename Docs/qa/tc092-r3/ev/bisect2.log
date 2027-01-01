@@ -1,0 +1,37 @@
+running '/Users/harry/.claude/jobs/51cfd598/tmp/h399-ur01.sh'
+    Error: khung chi tiết không cuộn: thấy đủ chỉ số
+  1 failed
+Bisecting: 9 revisions left to test after this (roughly 3 steps)
+[0fb515d964dc5da6295c90af89c3a6d345cf8d46] Nối 19 chiêu nghề vào hình mới (đạn, vùng, đòn rơi, tường, khiên, dải nảy) bản 2D (Charlie, K-251227-145, IN-41a); đề xuất chiêu theo loại vũ khí A/B (Mia, K-251227-150, IN-59)
+running '/Users/harry/.claude/jobs/51cfd598/tmp/h399-ur01.sh'
+    Error: khung chi tiết không cuộn: thấy đủ chỉ số
+  1 failed
+Bisecting: 4 revisions left to test after this (roughly 2 steps)
+[7477368e358820aae1dcfbca740879460562f3ec] Hàm thuần compareEquip: chênh chỉ số, chênh Chiến lực, bộ bị phá/thêm, so được món cửa hàng (Justin, K-251227-135, IN-44)
+running '/Users/harry/.claude/jobs/51cfd598/tmp/h399-ur01.sh'
+    Error: khung chi tiết không cuộn: thấy đủ chỉ số
+  1 failed
+Bisecting: 2 revisions left to test after this (roughly 1 step)
+[f102c360f959f93cfee735a0bb8ec64e4b10c7bf] Tự mặc đồ so tổng Chiến lực, bỏ chặn vỡ bộ/2 tay; thêm equipPowerDelta cho mũi tên ↑=↓ (Justin, K-251227-127, IN-35)
+running '/Users/harry/.claude/jobs/51cfd598/tmp/h399-ur01.sh'
+    Error: khung chi tiết không cuộn: thấy đủ chỉ số
+  1 failed
+Bisecting: 0 revisions left to test after this (roughly 0 steps)
+[bfd0b78627e497bac4f8269ff60ad46934000846] PROGRESS: 0.7.0 hệ nghề + chiêu mới phát hành
+running '/Users/harry/.claude/jobs/51cfd598/tmp/h399-ur01.sh'
+    Error: expect(received).toBeLessThanOrEqual(expected)
+  1 failed
+bfd0b78627e497bac4f8269ff60ad46934000846 is the first bad commit
+commit bfd0b78627e497bac4f8269ff60ad46934000846
+Author: Harry Trinh <harry.trinh@bamboox.ai>
+Date:   Sun Dec 27 08:38:47 2026 +0700
+
+    PROGRESS: 0.7.0 hệ nghề + chiêu mới phát hành
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01XAnTjYGTkxj7PSfynHRY9y
+
+ CHANGELOG.md     | 1 +
+ Docs/PROGRESS.md | 8 ++++++++
+ 2 files changed, 9 insertions(+)
+bisect found first bad commit

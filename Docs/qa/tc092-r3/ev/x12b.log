@@ -1,0 +1,8 @@
+start 22:53:58 load=24.21 18.09 17.47
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/lan_party.spec.ts:405:1 › US-092-5 · AC-092-5-5: bé đổi Lối ở Làng rồi vào ván chung → host dựng cỗ máy ghế đó theo Lối mới (eng đúng kind), ghế kia giữ Lối cũ (28.4s)
+
+  1 passed (31.7s)
+end 22:54:31 load=25.48 19.09 17.86

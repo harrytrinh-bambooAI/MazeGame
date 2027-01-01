@@ -1,0 +1,167 @@
+[
+ {
+  "lane": "phep_kich_phep",
+  "level": 10,
+  "tier": 1,
+  "runsPerMin": 12,
+  "star1Min": 100,
+  "star4Min": 1200,
+  "star4Rule1Min": 400,
+  "starAt0": 1200,
+  "starAt3": 14400
+ },
+ {
+  "lane": "phep_kich_phep",
+  "level": 20,
+  "tier": 2,
+  "runsPerMin": 11,
+  "star1Min": 109.0909090909091,
+  "star4Min": 1309.090909090909,
+  "star4Rule1Min": 436.3636363636364,
+  "starAt0": 1200,
+  "starAt3": 14400
+ },
+ {
+  "lane": "phep_kich_phep",
+  "level": 30,
+  "tier": 3,
+  "runsPerMin": 12,
+  "star1Min": 100,
+  "star4Min": 1200,
+  "star4Rule1Min": 400,
+  "starAt0": 1200,
+  "starAt3": 14400
+ },
+ {
+  "lane": "ha_mot_no_nhieu",
+  "level": 10,
+  "tier": 1,
+  "runsPerMin": 45.666666666666664,
+  "star1Min": 8.75912408759124,
+  "star4Min": 105.1094890510949,
+  "star4Rule1Min": 35.03649635036496,
+  "starAt0": 400,
+  "starAt3": 4800
+ },
+ {
+  "lane": "ha_mot_no_nhieu",
+  "level": 20,
+  "tier": 2,
+  "runsPerMin": 54.666666666666664,
+  "star1Min": 7.317073170731708,
+  "star4Min": 87.8048780487805,
+  "star4Rule1Min": 29.26829268292683,
+  "starAt0": 400,
+  "starAt3": 4800
+ },
+ {
+  "lane": "ha_mot_no_nhieu",
+  "level": 30,
+  "tier": 3,
+  "runsPerMin": 57,
+  "star1Min": 7.017543859649122,
+  "star4Min": 84.21052631578948,
+  "star4Rule1Min": 28.07017543859649,
+  "starAt0": 400,
+  "starAt3": 4800
+ },
+ {
+  "lane": "khien_day_len",
+  "level": 10,
+  "tier": 1,
+  "runsPerMin": 1,
+  "star1Min": 17,
+  "star4Min": 204,
+  "star4Rule1Min": 68,
+  "starAt0": 17,
+  "starAt3": 204
+ },
+ {
+  "lane": "khien_day_len",
+  "level": 20,
+  "tier": 2,
+  "runsPerMin": 1.6666666666666667,
+  "star1Min": 10.2,
+  "star4Min": 122.39999999999999,
+  "star4Rule1Min": 40.8,
+  "starAt0": 17,
+  "starAt3": 204
+ },
+ {
+  "lane": "khien_day_len",
+  "level": 30,
+  "tier": 3,
+  "runsPerMin": 2.3333333333333335,
+  "star1Min": 7.285714285714286,
+  "star4Min": 87.42857142857142,
+  "star4Rule1Min": 29.142857142857142,
+  "starAt0": 17,
+  "starAt3": 204
+ },
+ {
+  "lane": "set_nhay",
+  "level": 10,
+  "tier": 1,
+  "runsPerMin": 89.33333333333333,
+  "star1Min": 15.671641791044777,
+  "star4Min": 188.05970149253733,
+  "star4Rule1Min": 62.68656716417911,
+  "starAt0": 1400,
+  "starAt3": 16800
+ },
+ {
+  "lane": "set_nhay",
+  "level": 20,
+  "tier": 2,
+  "runsPerMin": 140.66666666666666,
+  "star1Min": 9.95260663507109,
+  "star4Min": 119.43127962085309,
+  "star4Rule1Min": 39.81042654028436,
+  "starAt0": 1400,
+  "starAt3": 16800
+ },
+ {
+  "lane": "set_nhay",
+  "level": 30,
+  "tier": 3,
+  "runsPerMin": 390.6666666666667,
+  "star1Min": 3.583617747440273,
+  "star4Min": 43.003412969283275,
+  "star4Rule1Min": 14.334470989761092,
+  "starAt0": 1400,
+  "starAt3": 16800
+ },
+ {
+  "lane": "dau_chong",
+  "level": 10,
+  "tier": 1,
+  "runsPerMin": 44.666666666666664,
+  "star1Min": 10.298507462686567,
+  "star4Min": 123.58208955223881,
+  "star4Rule1Min": 41.19402985074627,
+  "starAt0": 460,
+  "starAt3": 5520
+ },
+ {
+  "lane": "dau_chong",
+  "level": 20,
+  "tier": 2,
+  "runsPerMin": 46,
+  "star1Min": 10,
+  "star4Min": 120,
+  "star4Rule1Min": 40,
+  "starAt0": 460,
+  "starAt3": 5520
+ },
+ {
+  "lane": "dau_chong",
+  "level": 30,
+  "tier": 3,
+  "runsPerMin": 48.333333333333336,
+  "star1Min": 9.517241379310345,
+  "star4Min": 114.20689655172413,
+  "star4Rule1Min": 38.06896551724138,
+  "starAt0": 460,
+  "starAt3": 5520
+ }
+]

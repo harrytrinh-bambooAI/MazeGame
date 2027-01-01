@@ -35,7 +35,7 @@ describe('chân dung HUD theo đúng bé đang ngồi ghế', () => {
   it('tổ 6: bạn ghế 1 rời hẳn → ô dồn lại, chân dung dồn theo', () => {
     const members = ['guardian', 'mage', 'ranger', 'assassin', 'alchemist'].map((cls, seat) => ({ seat, hero: { cls, g: 'm' } }));
     const h: any = hud(members.map((m) => m.hero), members);
-    h.t6 = { g: chain(), at: { x: 0, y: 0 }, pic: Array(6).fill(null), glyph: Array.from({ length: 6 }, chain), flag: Array.from({ length: 6 }, chain), tiles: [] };
+    h.t6 = { g: chain(), at: { x: 0, y: 0 }, pic: Array(6).fill(null), digit: Array.from({ length: 6 }, chain), flag: Array.from({ length: 6 }, chain), tiles: [] };
     const faces = () => h.t6.pic.slice(0, h.t6.tiles.length).map((p: any) => p.frame.name);
     h.drawTeam6();
     expect(faces()).toEqual(['guardian_m', 'mage_m', 'ranger_m', 'assassin_m', 'alchemist_m']);

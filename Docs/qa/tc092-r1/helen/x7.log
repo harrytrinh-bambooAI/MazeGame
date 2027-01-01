@@ -1,0 +1,19 @@
+
+ RUN  v5.0.4 /Users/harry/.claude/jobs/51cfd598/tmp/h369
+
+stdout | Docs/qa/tc092-r1/helen/r1_092_helen_x4x7.probe.test.ts > X-7 > 6 Lối: cùng seed băm bằng nhau 5/5, 0 gọi rng thêm; ms / tick (3 bé, 200 quái, 60 s)
+X7 {"lane":"khien_day_len","hashEq":"5/5","rngSame":"5/5","events":18000,"quái bất tử (như bench.test)":{"avgMs":0.002,"p95Ms":0.002},"quái chết + thế (hp 400)":{"avgMs":0.002,"p95Ms":0.002}}
+X7 {"lane":"set_nhay","hashEq":"5/5","rngSame":"5/5","events":56640,"quái bất tử (như bench.test)":{"avgMs":0.186,"p95Ms":0.386},"quái chết + thế (hp 400)":{"avgMs":0.761,"p95Ms":3.057}}
+X7 {"lane":"dau_chong","hashEq":"5/5","rngSame":"5/5","events":407088,"quái bất tử (như bench.test)":{"avgMs":0.87,"p95Ms":2.497},"quái chết + thế (hp 400)":{"avgMs":17.157,"p95Ms":76.042}}
+X7 {"lane":"giao_xuyen_nay","hashEq":"5/5","rngSame":"5/5","events":56640,"quái bất tử (như bench.test)":{"avgMs":0.158,"p95Ms":0.212},"quái chết + thế (hp 400)":{"avgMs":0.565,"p95Ms":1.4}}
+X7 {"lane":"phep_kich_phep","hashEq":"5/5","rngSame":"5/5","events":27000,"quái bất tử (như bench.test)":{"avgMs":0.026,"p95Ms":0.012},"quái chết + thế (hp 400)":{"avgMs":0.011,"p95Ms":0.013}}
+X7 {"lane":"ha_mot_no_nhieu","hashEq":"5/5","rngSame":"5/5","events":25438,"quái bất tử (như bench.test)":{"avgMs":0.001,"p95Ms":0.001},"quái chết + thế (hp 400)":{"avgMs":0.28,"p95Ms":0.429}}
+
+ ↓ Docs/qa/tc092-r1/helen/r1_092_helen_x4x7.probe.test.ts > X-4 > Sét Nhảy (LAN) + Khiên Dày Lên (TÍCH) + Phép Kích Phép (CHUỖI), 3 bé, 60 s, seed ×5
+ ✓ Docs/qa/tc092-r1/helen/r1_092_helen_x4x7.probe.test.ts > X-7 > 6 Lối: cùng seed băm bằng nhau 5/5, 0 gọi rng thêm; ms / tick (3 bé, 200 quái, 60 s) 401205ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 1 skipped (2)
+   Start at  16:27:52
+   Duration  405.29s (tests 99%, import 1%)
+

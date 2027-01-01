@@ -1,0 +1,28 @@
+start 22:53:29 load=19.91 16.79 17.01
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › tests/e2e/account_id.spec.ts:229:1 › ACC-ID · ✖ gỡ khỏi máy này (máy chủ còn) + máy bị đá nhập lại ID nhận bản máy chủ (6.4s)
+
+
+  1) [chromium] › tests/e2e/account_id.spec.ts:229:1 › ACC-ID · ✖ gỡ khỏi máy này (máy chủ còn) + máy bị đá nhập lại ID nhận bản máy chủ 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+      267 |     await A.page.getByTestId('delete-confirm').click();
+      268 |     await expect(A.page.getByTestId('continue')).toHaveCount(0);
+    > 269 |     expect(await A.page.evaluate(() => window.__mca!.app.store.get().characters.length)).toBe(0);
+          |                                                                                          ^
+      270 |     expect(await serverGold(id)).toBe('777'); // máy chủ còn nguyên
+      271 |     await A.page.getByTestId('login-by-id').click();
+      272 |     await keys(A.page, id);
+        at /Users/harry/.claude/jobs/51cfd598/tmp/h399/tests/e2e/account_id.spec.ts:269:90
+
+    Error Context: ../h399pw-accid_x/e2e-account_id-ACC-ID-·-✖--4a4e4-hập-lại-ID-nhận-bản-máy-chủ-chromium/error-context.md
+
+  1 failed
+    [chromium] › tests/e2e/account_id.spec.ts:229:1 › ACC-ID · ✖ gỡ khỏi máy này (máy chủ còn) + máy bị đá nhập lại ID nhận bản máy chủ 
+end 22:53:40 load=21.31 17.17 17.14

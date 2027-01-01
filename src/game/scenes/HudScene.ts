@@ -38,8 +38,10 @@ import { roleMarkOf } from '../view/roleMark';
 import { TouchControls, type Rect, type SlotView } from '../input/TouchControls';
 import { HUD_SHORTCUTS } from '../input/actions';
 import { COLORS, FONT, FONT_TITLE, LAYOUT_EVENT, RES, VIEW_H, ZOOM, layout } from '../config';
-import { CLASS_COLORS, CLASS_GLYPH, portraitFrame, portraitMark, SEAT_COLORS } from '../view/partyMarks';
 import { lookSeat } from '../view/seatLook';
+import { CLASS_COLORS, CLASS_GLYPH, portraitFrame, portraitMark } from '../view/partyMarks';
+import { bigParty, hud6Tiles, leftSeat, SEAT_COLORS } from '../view/seats';
+import { clusterDots } from '../view/minimapDots6';
 import { hud6Grid } from '../view/hud6Grid';
 import { infoCard } from '@/app/infoCardApi';
 import { doorNeedsKey, KEY_ICON, pickupChip, teamBag, type PickupChip } from '../party/teamBag';
@@ -212,9 +214,11 @@ export class HudScene extends Phaser.Scene {
   private miniLeft = false;
   /** Chơi chung: thanh bạn đồng đội dưới khung trạng thái + biểu tượng mất sóng. */
   private team?: { g: Phaser.GameObjects.Graphics; glyph: Phaser.GameObjects.Text[]; flag: Phaser.GameObjects.Text[]; seats: number[] };
-  /** HUD 6 bé (US-092-12): chỉ khi cờ `party6` bật VÀ phòng > 3 bé; 6 ô chân dung 2×3 thay thanh bạn. Cờ tắt = không có gì ở đây (HUD y như 0.9.1). */
+  /** Đội 4–6: chấm số trên bản đồ nhỏ (dựng lại cùng HUD). */
+  private six?: { g: Phaser.GameObjects.Graphics; digit: Phaser.GameObjects.Text[]; zzz: Phaser.GameObjects.Text[] };
+  /** HUD 6 bé (US-092-12): chỉ khi cờ `party6` bật VÀ còn ≥ 4 ghế giữ trong ván (AC-101-3-5); 6 ô chân dung 2×3 thay thanh bạn. Cờ tắt = không có gì ở đây (HUD y như 0.9.1). */
   private hud6 = false;
-  private t6?: { g: Phaser.GameObjects.Graphics; pic: (Phaser.GameObjects.Image | null)[]; glyph: Phaser.GameObjects.Text[]; flag: Phaser.GameObjects.Text[]; at?: { x: number; y: number }; tiles: { id: string; lan: number; cls: string; sex: 'm' | 'f'; r: Rect }[] };
+  private t6?: { g: Phaser.GameObjects.Graphics; pic: (Phaser.GameObjects.Image | null)[]; digit: Phaser.GameObjects.Text[]; flag: Phaser.GameObjects.Text[]; at?: { x: number; y: number }; tiles: { id: string; lan: number; cls: string; sex: 'm' | 'f'; r: Rect }[] };
   private netText?: Phaser.GameObjects.Image;
   private lanternImg?: Phaser.GameObjects.Image;
   // Đồng hồ cỗ máy (US-091-13): viên thuốc gắn mép dưới khung chân dung; không chạm được.
@@ -344,13 +348,14 @@ export class HudScene extends Phaser.Scene {
     this.slotIcons = new Map();
     this.svgAsked.clear(); // loader của lần dựng trước đã huỷ: xin nạp lại icon .svg
     this.team = undefined;
+    this.six = undefined;
     this.netText = undefined;
     this.partyDots = [];
     this.partyPics = [];
     this.teamPics = [];
     this.stripH = this.maze.party ? 34 : 0;
     const sess = this.maze.party?.session;
-    this.hud6 = !!sess && sess.party6 && sess.room.members.length > 3;
+    this.hud6 = !!sess && sess.party6 && bigParty(this.maze.party!.info.party);
     this.t6 = undefined;
     this.bossBar = undefined;
     this.bigMap = false;
@@ -592,8 +597,7 @@ export class HudScene extends Phaser.Scene {
 
   /** Thanh bạn đồng đội (dưới khung trạng thái): mỗi bạn một ô — biểu tượng nghề (viền màu chỗ) + thanh máu + 💤/📡. */
   private buildTeamStrip() {
-    const w = this.maze.world;
-    const seats = this.hud6 ? [] : w.heroes.filter((h) => h !== w.hero).map((h) => h.seat);
+    const seats = this.hud6 ? [] : this.stripSeats();
     this.team = { g: this.add.graphics(), glyph: [], flag: [], seats };
     if (this.hud6) this.buildTeam6();
     for (const _ of seats) {
@@ -604,12 +608,19 @@ export class HudScene extends Phaser.Scene {
     this.netText = this.icon(this.cx, this.H * 0.3, 'net', 44, 'icons_ui').setVisible(false).setDepth(50); // ICON-01 #18
   }
 
+  /** Bạn có ô trong thanh đội 3. Ván từng đông (> 3 anh hùng) đã về ≤ 3 ghế giữ: bỏ bé đã rời hẳn (AC-101-3-5). */
+  private stripSeats(): number[] {
+    const w = this.maze.world;
+    const ls = this.maze.party!.info.party;
+    return w.heroes.filter((h) => h !== w.hero && (w.heroes.length <= 3 || !leftSeat(ls, h.seat))).map((h) => h.seat);
+  }
+
   /** HUD 6 bé: 6 ô cố định (ô trống không vẽ); chạm nhanh vào chân dung bạn → thẻ bạn (AC-092-12-5), cùng kiểu chạm của MazeScene. */
   private buildTeam6() {
-    const t = (this.t6 = { g: this.add.graphics(), pic: [], glyph: [], flag: [], tiles: [] } as NonNullable<HudScene['t6']>);
+    const t = (this.t6 = { g: this.add.graphics(), pic: [], digit: [], flag: [], tiles: [] } as NonNullable<HudScene['t6']>);
     for (let i = 0; i < 6; i++) {
       t.pic.push(null);
-      t.glyph.push(this.add.text(0, 0, '', { fontSize: '12px' }).setOrigin(0.5).setResolution(RES * this.K));
+      t.digit.push(this.add.text(0, 0, '', { fontFamily: FONT_TITLE, fontSize: '15px', fontStyle: '800', color: '#14122B' }).setOrigin(0.5, 0.53).setResolution(RES * this.K).setDepth(5));
       t.flag.push(this.add.text(0, 0, '', { fontSize: '22px' }).setOrigin(0.5).setResolution(RES * this.K));
     }
     let d: { id: number; x: number; y: number; t: number } | null = null;
@@ -631,7 +642,7 @@ export class HudScene extends Phaser.Scene {
     });
   }
 
-  /** Vẽ HUD 6 bé mỗi khung: ô đầu = mình, rồi các bạn theo chỗ phòng; bạn chưa vào ván (xếp hàng chờ) chỉ có ⏳ có sẵn (PD-541), không số, không đếm ngược. */
+  /** Vẽ HUD 6 bé mỗi khung: ô đầu = mình, rồi các bạn theo số ghế; bé đã rời hẳn không có ô (các ô sau dồn lên, số giữ nguyên); bé chờ chỉ có ⏳, không số (PD-541). */
   private drawTeam6() {
     const t = this.t6!;
     const w = this.maze.world;
@@ -640,56 +651,101 @@ export class HudScene extends Phaser.Scene {
     const u = this.W / this.canvasRect.width;
     if (!t.at) {
       // Gốc lưới: bên phải bản đồ nhỏ và vùng cần ảo (màn hẹp); màn rộng: dưới khung trạng thái.
+      // Tay trái: cần ảo bên phải → lưới đứng ngay bên trái vòng cần (không đè nút Chém, nút chiêu).
       const m = this.mini?.bg;
       const hint = this.touchOn ? this.touchUi?.buttonRects().find((b) => b.id === 'tj-hint') : undefined;
       const hr = hint ? this.fromCss(hint.r) : null;
-      t.at = { x: this.miniLeft && m ? Math.max(m.x + m.width, hr ? hr.x + hr.w : 0) + 6 * u : this.L, y: this.T + 128 + 18 + this.stripH }; // cùng hàng với bản đồ nhỏ (bản đồ nhỏ dời xuống theo stripH khi vẽ)
+      const x = this.builtLefty && hr ? hr.x - (6 + 103) * u : this.miniLeft && m ? Math.max(m.x + m.width, hr ? hr.x + hr.w : 0) + 6 * u : this.L;
+      t.at = { x, y: this.T + 128 + 18 + this.stripH }; // cùng hàng với bản đồ nhỏ (bản đồ nhỏ dời xuống theo stripH khi vẽ)
     }
     const cells = hud6Grid(u, t.at.x, t.at.y);
-    const lans = [room.me, ...room.members.map((m) => m.seat).filter((s) => s !== room.me).sort((a, b) => a - b)].slice(0, 6);
+    const list = hud6Tiles(party.info.party, room.me, room.members);
     const calm = !!this.app.store.get().settings.reduceMotion;
     const g = t.g.clear();
     t.tiles = [];
     for (let i = 0; i < 6; i++) {
-      const lan = lans[i];
-      t.glyph[i]!.setText('');
+      const tile = list[i];
+      t.digit[i]!.setVisible(false);
       t.flag[i]!.setText('');
       t.pic[i]?.setVisible(false);
-      if (lan === undefined) continue;
+      if (!tile) continue;
+      const { lan, seat } = tile;
       const c = cells[i]!;
-      const wi = party.info.party.indexOf(lan);
-      const o = wi >= 0 ? w.heroes[wi] : undefined;
-      const prof = (o ? party.info.profiles[wi] : room.members.find((m) => m.seat === lan)?.hero) ?? null;
+      const o = seat === null ? undefined : w.heroes[seat];
+      const prof = (o ? party.info.profiles[seat!] : room.members.find((m) => m.seat === lan)?.hero) ?? null;
       const wait = !o;
-      const gone = !!o?.removed;
-      const down = o?.state === 'down';
-      t.tiles.push({ id: i === 0 ? 'team6-me' : wait ? `team6-wait-${lan}` : `team6-${lan}`, lan, cls: prof?.cls ?? 'guardian', sex: prof?.g === 'f' ? 'f' : 'm', r: c });
-      const col = down ? 0xff9a3d : (CLASS_COLORS[prof?.cls ?? ''] ?? 0x9aa0c4);
-      const pulse = down && !calm ? 0.55 + 0.45 * Math.abs(Math.sin(this.time.now / 250)) : 1;
-      g.fillStyle(0x14122b, 0.72).fillRoundedRect(c.x, c.y, c.w, c.h, 8 * u);
-      g.lineStyle((down ? 3 : 2) * u, col, (wait || gone ? 0.35 : 0.9) * pulse).strokeRoundedRect(c.x, c.y, c.w, c.h, 8 * u);
+      const away = !!o?.removed;
+      const down = o?.state === 'down' && !away;
+      const me = i === 0;
+      const dim = wait || away;
+      t.tiles.push({ id: me ? 'team6-me' : wait ? `team6-wait-${lan}` : `team6-${lan}`, lan, cls: prof?.cls ?? 'guardian', sex: prof?.g === 'f' ? 'f' : 'm', r: c });
+      const col = wait ? 0x9aa0c4 : SEAT_COLORS[seat!]!;
+      g.fillStyle(0x14122b, 0.8).fillRoundedRect(c.x, c.y, c.w, c.h, 8 * u);
+      g.lineStyle((me ? 3 : 2.5) * u, col, dim ? 0.45 : 1);
+      if (dim) {
+        for (let k = 0; k < 6; k++) {
+          const a = ((k + 0.2) * c.w) / 6;
+          const b = ((k + 0.8) * c.w) / 6;
+          g.lineBetween(c.x + a, c.y, c.x + b, c.y).lineBetween(c.x + a, c.y + c.h, c.x + b, c.y + c.h).lineBetween(c.x, c.y + a, c.x, c.y + b).lineBetween(c.x + c.w, c.y + a, c.x + c.w, c.y + b);
+        }
+      } else g.strokeRoundedRect(c.x, c.y, c.w, c.h, 8 * u);
       const src = prof ? this.portraitSrc(prof.cls, prof.g, prof.lk) : null;
-      const dim = wait ? 0.35 : gone ? 0.4 : 1;
       const pic = (t.pic[i] = this.seatPortrait(t.pic[i], src, c.w - 12 * u));
-      pic?.setVisible(true).setPosition(c.x + c.w / 2, c.y + c.w / 2 - 3 * u).setAlpha(dim);
-      t.glyph[i]!.setText(portraitMark(prof?.cls) ? '' : (CLASS_GLYPH[prof?.cls ?? ''] ?? '')).setPosition(c.x + c.w - 8 * u, c.y + 8 * u).setFontSize(12 * u).setAlpha(dim);
-      t.flag[i]!.setText(wait ? '⏳' : gone ? '📡' : down ? '💤' : '').setPosition(c.x + c.w / 2, c.y + c.h / 2 - 3 * u).setFontSize(22 * u);
+      pic?.setVisible(true).setPosition(c.x + c.w / 2 + 4 * u, c.y + c.w / 2 - 2 * u).setAlpha(dim ? 0.35 : down ? 0.45 : 1);
+      const mid = { x: c.x + c.w / 2 + 5 * u, y: c.y + c.h / 2 - 2 * u };
+      if (down) g.fillStyle(0xf4f1e8, 1).fillCircle(mid.x, mid.y, (me ? 15 : 12.5) * u);
+      t.flag[i]!.setText(wait ? '⏳' : away ? '📡' : down ? '💤' : '').setPosition(mid.x, mid.y).setFontSize((down ? (me ? 20 : 17) : me ? 24 : 20) * u).setDepth(3);
+      if (seat !== null) {
+        const r = me ? 9.5 : 8.5;
+        const bx = c.x + (r + 1) * u;
+        const by = c.y + (r + 1) * u;
+        g.fillStyle(0x14122b, 1).fillCircle(bx, by, (r + 1.5) * u);
+        g.fillStyle(col, 1).fillCircle(bx, by, r * u);
+        t.digit[i]!.setText(String(seat + 1)).setFontSize((me ? 16 : 15) * u).setPosition(bx, by).setVisible(true);
+      }
       if (!o) continue;
       const frac = Math.max(0, Math.min(1, o.hp / (o.maxHp || 1)));
       const bx = c.x + 4 * u;
       const by = c.y + c.h - 8 * u;
       const bw = c.w - 8 * u;
-      g.fillStyle(0x000000, 0.55).fillRoundedRect(bx, by, bw, 5 * u, 2 * u);
-      if (!down) g.fillStyle(frac > 0.5 ? 0x3fe07f : frac > 0.25 ? COLORS.gold : COLORS.danger).fillRoundedRect(bx, by, Math.max(2 * u, bw * frac), 5 * u, 2 * u);
-      if (!down && o.skills.SPACE && (o.cooldownUntil.SPACE ?? 0) <= w.time) g.fillStyle(COLORS.gold, 1).fillCircle(c.x + 8 * u, c.y + 8 * u, 4 * u).lineStyle(1.5 * u, 0xffffff, 1).strokeCircle(c.x + 8 * u, c.y + 8 * u, 4 * u);
+      g.fillStyle(0x000000, 0.7).fillRoundedRect(bx, by, bw, 5 * u, 2 * u);
+      if (down) {
+        const left = Math.max(0, Math.min(1, (o.downedUntil - w.time) / Math.max(1, w.scale?.downedMs ?? 12000)));
+        if (left > 0) g.fillStyle(0xff9a3d, calm ? 1 : 0.55 + 0.45 * Math.abs(Math.sin(this.time.now / 250))).fillRoundedRect(bx, by, Math.max(2 * u, bw * left), 5 * u, 2 * u);
+      } else if (!away) g.fillStyle(frac > 0.5 ? 0x3fe07f : frac > 0.25 ? COLORS.gold : COLORS.danger).fillRoundedRect(bx, by, Math.max(2 * u, bw * frac), 5 * u, 2 * u);
+      if (!down && !away && o.skills.SPACE && (o.cooldownUntil.SPACE ?? 0) <= w.time) g.fillStyle(COLORS.gold, 1).fillCircle(c.x + c.w - 7 * u, c.y + 7 * u, 3.5 * u).lineStyle(1.5 * u, 0xffffff, 1).strokeCircle(c.x + c.w - 7 * u, c.y + 7 * u, 3.5 * u);
     }
+  }
+
+  /** Khoảng trống giữa hai khối HUD ở giữa màn (CSS px tính từ mép trái canvas): thẻ tên đội 4–6 dời vào đây. */
+  tagZone(): { l: number; r: number } | null {
+    const c = this.canvasRect;
+    const mid = c.left + c.width / 2;
+    let l = c.left;
+    let r = c.left + c.width;
+    for (const { id, r: q } of this.panelRects()) {
+      if (id === 'bossbar' || id === 'prompt' || id === 'lantern' || q.y > c.top + c.height * 0.7 || q.y + q.h < c.top + c.height * 0.35) continue;
+      if (q.x + q.w / 2 < mid) l = Math.max(l, q.x + q.w + 4);
+      else r = Math.min(r, q.x - 5);
+    }
+    return r - l > 80 ? { l: l - c.left, r: r - c.left } : null;
+  }
+
+  /** Thanh trùm cho thẻ tên đội 4–6: đang hiện dòng mách chưa, mép dưới (CSS px từ mép trên canvas, 0 = không có thanh). */
+  bossCover(): { tip: boolean; top: number } {
+    const bar = this.bossBar;
+    if (!bar?.g.visible) return { tip: false, top: 0 };
+    // Đáy = thanh máu hoặc dòng tên trùm nằm dưới nó (màn hẹp), lấy cái thấp hơn.
+    const b = this.bossBarBox;
+    const q = this.toCss(0, Math.max(b.y + 20, bar.name.y + bar.name.height / 2));
+    return { tip: bar.tip.visible, top: q.y - this.canvasRect.top };
   }
 
   /** Hiệu ứng nhặt cả đội (AC-PARTY-21-3): chip "icon nghề của bé nhặt + icon vật" bay về ô HUD; giảm chuyển động thì đứng yên. Không chữ. */
   private onTeamPickup(chip: PickupChip | null) {
     if (!chip) return;
     const { x, y } = this.keyAt;
-    const col = SEAT_COLORS[this.seatLookOf(chip.seat) % 3]!;
+    const col = SEAT_COLORS[this.seatLookOf(chip.seat)]!;
     const bg = this.add.circle(0, 0, 20, 0x14122b, 0.9).setStrokeStyle(3, col);
     const face = portraitMark(chip.cls) ? this.portraitSrc(chip.cls!, this.maze.party?.info.profiles[chip.seat]?.g ?? 'm', this.maze.party?.info.profiles[chip.seat]?.lk) : null; // S97-16 / GT-8: Dược Sĩ, Người Gọi Thú dùng chân dung, không emoji tạm (DQ-651-4)
     const glyph = face ? this.add.image(-9, 0, face.key, face.frame).setDisplaySize(24, 24) : this.add.text(-9, 0, CLASS_GLYPH[chip.cls ?? ''] ?? '🙂', { fontSize: '18px' }).setOrigin(0.5).setResolution(RES * this.K);
@@ -709,7 +765,10 @@ export class HudScene extends Phaser.Scene {
     const t = this.team;
     const me = w.hero;
     const sess = this.maze.party!.session;
-    if (this.hud6 !== (sess.party6 && sess.room.members.length > 3)) return void this.scene.restart({ app: this.app, maze: this.maze }); // phòng qua / xuống mốc 3 bé → dựng lại HUD
+    const ls = this.maze.party!.info.party;
+    // Ghế còn giữ qua / xuống mốc 3 (hoặc ván từng đông: bạn trong thanh đội đổi) → dựng lại HUD.
+    const stale = this.hud6 !== (sess.party6 && bigParty(ls)) || (!this.hud6 && !!t && w.heroes.length > 3 && t.seats.join() !== this.stripSeats().join());
+    if (stale) return void this.scene.restart({ app: this.app, maze: this.maze });
     if (this.t6) this.drawTeam6();
     if (t) {
       const g = t.g.clear();
@@ -720,7 +779,7 @@ export class HudScene extends Phaser.Scene {
       t.seats.forEach((seat, i) => {
         const o = w.heroes[seat]!;
         const x = this.L + i * (cw + gap);
-        const col = CLASS_COLORS[this.maze.party!.info.profiles[seat]?.cls ?? ''] ?? SEAT_COLORS[this.seatLookOf(seat) % 3]!;
+        const col = CLASS_COLORS[this.maze.party!.info.profiles[seat]?.cls ?? ''] ?? SEAT_COLORS[this.seatLookOf(seat)]!;
         g.fillStyle(0x14122b, 0.72).fillRoundedRect(x, y0, cw, 28, 8);
         g.lineStyle(2, col, o.removed ? 0.3 : 0.9).strokeRoundedRect(x, y0, cw, 28, 8);
         const frac = Math.max(0, Math.min(1, o.hp / (o.maxHp || 1)));
@@ -944,7 +1003,7 @@ export class HudScene extends Phaser.Scene {
             .filter((o) => o !== w.hero && !o.removed)
             .map((o) => {
               const prof = this.maze.party!.info.profiles[o.seat];
-              return { ...tile(o.pos), color: `#${this.mateColor(o.seat).toString(16).padStart(6, '0')}`, frame: prof ? portraitFrame(prof.cls, prof.g, prof.lk) : '' };
+              return { ...tile(o.pos), color: `#${this.mateColor(o.seat).toString(16).padStart(6, '0')}`, frame: prof && !this.hud6 ? portraitFrame(prof.cls, prof.g, prof.lk) : '', ...(this.hud6 ? { n: o.seat + 1 } : {}) };
             })
         : [],
       goal: goal ? tile(goal) : null,
@@ -1195,7 +1254,8 @@ export class HudScene extends Phaser.Scene {
 
   /** Màu chấm đồng đội (bản đồ nhỏ + màn bản đồ to): màu nghề, thiếu thì màu chỗ. */
   private mateColor(seat: number) {
-    return CLASS_COLORS[this.maze.party?.info.profiles[seat]?.cls ?? ''] ?? SEAT_COLORS[this.seatLookOf(seat) % 3]!;
+    if (this.hud6) return SEAT_COLORS[seat]!;
+    return CLASS_COLORS[this.maze.party?.info.profiles[seat]?.cls ?? ''] ?? SEAT_COLORS[this.seatLookOf(seat)]!;
   }
 
   private updateMinimap() {
@@ -1206,7 +1266,8 @@ export class HudScene extends Phaser.Scene {
     m.dot.setPosition(m.img.x + (h.pos.x / 64) * m.scale, m.img.y + (h.pos.y / 64) * m.scale);
     for (const k of m.marks) k.o.setPosition(m.img.x + k.dx, m.img.y + k.dy);
     if (m.flash) this.drawWallFlash(m.flash, m.img, m.scale);
-    if (this.maze.party) {
+    if (this.maze.party && this.hud6) this.drawDots6(m);
+    else if (this.maze.party) {
       // Bạn đồng đội trên bản đồ nhỏ: chấm theo màu chỗ (hợp tầm nhìn của cả đội).
       const others = w.heroes.filter((o) => o !== h);
       others.forEach((o, i) => {
@@ -1679,6 +1740,34 @@ export class HudScene extends Phaser.Scene {
   }
 
   /** Dòng nhắc tương tác: máy tính giữa dưới (như cũ); cảm ứng → đáy màn, giữa vòng cần ảo và cụm nút. */
+  /** Đội 4–6: mỗi bé còn giữ ghế một chấm số (mình viền đỏ, bạn viền trắng), không chân dung; chấm chồng nhau thì dàn ra. */
+  private drawDots6(m: NonNullable<HudScene['mini']>) {
+    const w = this.maze.world;
+    const u = this.W / this.canvasRect.width;
+    m.dot.setVisible(false);
+    const six = (this.six ??= { g: this.add.graphics().setDepth(6), digit: [], zzz: [] });
+    const g = six.g.clear();
+    for (const t of [...six.digit, ...six.zzz]) t?.setVisible(false);
+    const heroes = w.heroes.filter((h) => !h.removed);
+    const r = 6.5;
+    const d = (2 * r + 2) * u;
+    const at = clusterDots(heroes.map((h) => ({ x: m.img.x + (h.pos.x / 64) * m.scale, y: m.img.y + (h.pos.y / 64) * m.scale })), d, { x: m.bg.x, y: m.bg.y, w: m.bg.width, h: m.bg.height });
+    const calm = !!this.app.store.get().settings.reduceMotion;
+    heroes.forEach((h, i) => {
+      const { x, y } = at[i]!;
+      if (h === w.hero) g.fillStyle(0xff2d2d, 1).fillCircle(x, y, (r + 2) * u);
+      else g.fillStyle(0xffffff, 1).fillCircle(x, y, (r + 1) * u);
+      g.fillStyle(SEAT_COLORS[h.seat]!, 1).fillCircle(x, y, r * u);
+      const digit = (six.digit[i] ??= this.add.text(0, 0, '', { fontFamily: FONT_TITLE, fontStyle: '800', color: '#14122B' }).setOrigin(0.5, 0.53).setResolution(RES * this.K).setDepth(7));
+      digit.setFontSize(15 * u).setText(String(h.seat + 1)).setPosition(x, y).setVisible(true);
+      // 💤 nhấp 1 lần mỗi giây; giảm chuyển động: đứng yên.
+      if (h.state !== 'down' || (!calm && this.time.now % 1000 > 700)) return;
+      g.fillStyle(0xf4f1e8, 1).fillCircle(x + 7 * u, y - 7 * u, 5 * u);
+      const zzz = (six.zzz[i] ??= this.add.text(0, 0, '💤', { fontSize: '8px' }).setOrigin(0.5).setResolution(RES * this.K).setDepth(8));
+      zzz.setFontSize(8 * u).setPosition(x + 7 * u, y - 7 * u).setVisible(true);
+    });
+  }
+
   private placePrompt() {
     const p = this.prompt;
     const g = this.touchOn ? this.touchUi?.geometry() : null;

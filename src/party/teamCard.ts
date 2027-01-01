@@ -27,6 +27,8 @@ export interface TeamCardHero extends TeamSeatStats {
 export interface TeamCardData {
   heroes: TeamCardHero[];
   totals: TeamSeatStats;
+  /** Chỗ phòng theo ghế của ván (`PartyInfo.party`, −1 = đã rời); vắng ở sảnh. */
+  party?: number[];
 }
 
 const zero = (): TeamSeatStats => ({ revives: 0, helps: 0, keys: 0, chests: 0, defeated: 0 });

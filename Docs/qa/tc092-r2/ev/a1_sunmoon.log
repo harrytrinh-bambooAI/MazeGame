@@ -1,0 +1,14 @@
+START 19:32:33 load averages: 6.19 5.49 9.03
+
+ RUN  v5.0.4 /Users/harry/.claude/jobs/51cfd598/tmp/h380
+
+ ✓ src/sim/sunmoon.test.ts > Lâu Đài · đĩa Nhật/Nguyệt > 150 mê cung hợp lệ, mỗi cửa có đĩa (≥ 2) ở hai phía 168ms
+ ✓ src/sim/sunmoon.test.ts > Lâu Đài · đĩa Nhật/Nguyệt > đổi pha đóng cửa đúng loại, không đóng đè người chơi 6ms
+ ✓ src/sim/sunmoon.test.ts > Lâu Đài · đĩa Nhật/Nguyệt > bot hết được mê cung Lâu Đài (biết đổi pha khi bị chắn) 71554ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  19:32:34
+   Duration  72.25s (tests 99%)
+
+EXIT 0 END 19:33:46 load averages: 9.31 6.65 9.19

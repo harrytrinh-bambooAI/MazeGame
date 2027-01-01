@@ -1,0 +1,10 @@
+start 22:52:51 load=18.96 16.13 16.79
+
+Running 3 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/account_id.spec.ts:22:3 › ACC-ID · đăng ký thấy ID, thoát, nhập ID vào đúng nhân vật, ID sai, chặn tạm · 667×375 (13.9s)
+  ✓  2 [chromium] › tests/e2e/account_id.spec.ts:22:3 › ACC-ID · đăng ký thấy ID, thoát, nhập ID vào đúng nhân vật, ID sai, chặn tạm · 932×430 (13.0s)
+  ✓  3 [chromium] › tests/e2e/account_id.spec.ts:91:1 › ACC-ID · save cũ (chưa ID) được cấp ID, hiện cho bé, dữ liệu giữ nguyên (6.5s)
+
+  3 passed (37.4s)
+end 22:53:29 load=19.91 16.79 17.01

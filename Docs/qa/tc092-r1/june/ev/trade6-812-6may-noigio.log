@@ -1,0 +1,38 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › tests/e2e/r1_092_june_trade6long.spec.ts:131:5 › 812x375-sa21 › 6 máy, 3 đôi (3→0, 4→1, 5→2) đổi song song: đồ + vàng đổi đúng một lần, không nhân đôi / mất (15.7m)
+
+
+  1) [chromium] › tests/e2e/r1_092_june_trade6long.spec.ts:131:5 › 812x375-sa21 › 6 máy, 3 đôi (3→0, 4→1, 5→2) đổi song song: đồ + vàng đổi đúng một lần, không nhân đôi / mất 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByTestId('trade-count')
+    Expected: visible
+    Timeout: 60000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByTestId('trade-count') with timeout 60000ms
+      - waiting for getByTestId('trade-count')
+
+
+      146 |       }
+      147 |       for (const [f, t] of pairs) for (const p of [f, t]) await ps[p]!.page.getByTestId('trade-confirm').tap();
+    > 148 |       for (const [f] of pairs) await expect(ps[f]!.page.getByTestId('trade-count')).toBeVisible({ timeout: 60_000 });
+          |                                                                                     ^
+      149 |       await audit(ps[3]!.page, 'đôi 3→0 đếm', size.sa);
+      150 |       // Màn kết quả chỉ hiện 2 s rồi tự đóng: chờ số dư của bé đầu mỗi đôi đổi (xong), rồi kiểm toàn bộ.
+      151 |       for (const [, t, g] of pairs) await expect.poll(() => goldOf(ps[t]!.page), { timeout: 160_000 }).toBe(before[t]!.g + g[0] * 10 + g[1]);
+        at /Users/harry/.claude/jobs/51cfd598/tmp/j371/tests/e2e/r1_092_june_trade6long.spec.ts:148:85
+
+    Test timeout of 90000ms exceeded.
+
+    Error Context: ../j371out/long812/e2e-r1_092_june_trade6long-b6150--một-lần-không-nhân-đôi-mất-chromium/error-context.md
+
+  Slow test file: [chromium] › tests/e2e/r1_092_june_trade6long.spec.ts (15.7m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  1 failed
+    [chromium] › tests/e2e/r1_092_june_trade6long.spec.ts:131:5 › 812x375-sa21 › 6 máy, 3 đôi (3→0, 4→1, 5→2) đổi song song: đồ + vàng đổi đúng một lần, không nhân đôi / mất 
+rc=1

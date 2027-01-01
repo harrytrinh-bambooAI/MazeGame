@@ -1,0 +1,1096 @@
+{
+ "1-splash": {
+  "dpr": 1,
+  "inner": [
+   1920,
+   950
+  ],
+  "cv": [
+   {
+    "cls": "game",
+    "w": 1910,
+    "h": 945,
+    "cssW": 1920,
+    "cssH": 950,
+    "k": 0.99
+   },
+   {
+    "cls": "splash-art",
+    "w": 1920,
+    "h": 950,
+    "cssW": 1920,
+    "cssH": 950,
+    "k": 1
+   }
+  ],
+  "im": [
+   {
+    "src": "/assets/atlases/guardian_m-0@2x.png",
+    "nw": 2032,
+    "nh": 1861,
+    "cssW": 54,
+    "cssH": 95
+   },
+   {
+    "src": "/assets/atlases/ranger_m-0@2x.png",
+    "nw": 2016,
+    "nh": 1962,
+    "cssW": 44,
+    "cssH": 90
+   },
+   {
+    "src": "/assets/atlases/mage_f-0@2x.png",
+    "nw": 2048,
+    "nh": 1988,
+    "cssW": 57,
+    "cssH": 91
+   }
+  ],
+  "ph": {
+   "gw": 1910,
+   "gh": 945,
+   "rw": 1910,
+   "rh": 945
+  }
+ },
+ "2-register": {
+  "dpr": 1,
+  "inner": [
+   1920,
+   950
+  ],
+  "cv": [
+   {
+    "cls": "game",
+    "w": 1910,
+    "h": 945,
+    "cssW": 1920,
+    "cssH": 950,
+    "k": 0.99
+   }
+  ],
+  "im": [
+   {
+    "src": "/assets/atlases/guardian_m-0@2x.png",
+    "nw": 2032,
+    "nh": 1861,
+    "cssW": 54,
+    "cssH": 95
+   },
+   {
+    "src": "/assets/atlases/ranger_m-0@2x.png",
+    "nw": 2016,
+    "nh": 1962,
+    "cssW": 44,
+    "cssH": 90
+   },
+   {
+    "src": "/assets/atlases/mage_f-0@2x.png",
+    "nw": 2048,
+    "nh": 1988,
+    "cssW": 57,
+    "cssH": 91
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 53,
+    "cssH": 53
+   }
+  ],
+  "ph": {
+   "gw": 1910,
+   "gh": 945,
+   "rw": 1910,
+   "rh": 945
+  }
+ },
+ "3-maze-hud": {
+  "dpr": 1,
+  "inner": [
+   1920,
+   950
+  ],
+  "cv": [
+   {
+    "cls": "game",
+    "w": 1910,
+    "h": 945,
+    "cssW": 1920,
+    "cssH": 950,
+    "k": 0.99
+   },
+   {
+    "cls": "tb-icon",
+    "w": 128,
+    "h": 128,
+    "cssW": 128,
+    "cssH": 116,
+    "k": 1
+   }
+  ],
+  "im": [],
+  "ph": {
+   "gw": 1910,
+   "gh": 945,
+   "rw": 1910,
+   "rh": 945
+  }
+ },
+ "4-village": {
+  "dpr": 1,
+  "inner": [
+   1920,
+   950
+  ],
+  "cv": [
+   {
+    "cls": "game",
+    "w": 1910,
+    "h": 945,
+    "cssW": 1920,
+    "cssH": 950,
+    "k": 0.99
+   },
+   {
+    "cls": "tb-icon",
+    "w": 128,
+    "h": 128,
+    "cssW": 128,
+    "cssH": 116,
+    "k": 1
+   }
+  ],
+  "im": [],
+  "ph": {
+   "gw": 1910,
+   "gh": 945,
+   "rw": 1910,
+   "rh": 945
+  }
+ },
+ "5-bag": {
+  "dpr": 1,
+  "inner": [
+   1920,
+   950
+  ],
+  "cv": [
+   {
+    "cls": "game",
+    "w": 1910,
+    "h": 945,
+    "cssW": 1920,
+    "cssH": 950,
+    "k": 0.99
+   }
+  ],
+  "im": [
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 57,
+    "cssH": 57
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 57,
+    "cssH": 57
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 57,
+    "cssH": 57
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 57,
+    "cssH": 57
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 57,
+    "cssH": 57
+   },
+   {
+    "src": "/assets/atlases/icons_core@2x.png",
+    "nw": 496,
+    "nh": 490,
+    "cssW": 53,
+    "cssH": 53
+   },
+   {
+    "src": "/assets/atlases/guardian_m-0@2x.png",
+    "nw": 2032,
+    "nh": 1861,
+    "cssW": 272,
+    "cssH": 478
+   },
+   {
+    "src": "/assets/atlases/icons_items@2x.png",
+    "nw": 1936,
+    "nh": 1474,
+    "cssW": 69,
+    "cssH": 69
+   },
+   {
+    "src": "/assets/atlases/icons_items@2x.png",
+    "nw": 1936,
+    "nh": 1474,
+    "cssW": 69,
+    "cssH": 69
+   },
+   {
+    "src": "/assets/atlases/icons_items@2x.png",
+    "nw": 1936,
+    "nh": 1474,
+    "cssW": 69,
+    "cssH": 69
+   },
+   {
+    "src": "/assets/atlases/icons_items@2x.png",
+    "nw": 1936,
+    "nh": 1474,
+    "cssW": 91,
+    "cssH": 91
+   },
+   {
+    "src": "/assets/atlases/icons_items@2x.png",
+    "nw": 1936,
+    "nh": 1474,
+    "cssW": 69,
+    "cssH": 69
+   },
+   {
+    "src": "/assets/atlases/icons_items@2x.png",
+    "nw": 1936,
+    "nh": 1474,
+    "cssW": 69,
+    "cssH": 69
+   },
+   {
+    "src": "/assets/atlases/icons_items@2x.png",
+    "nw": 1936,
+    "nh": 1474,
+    "cssW": 69,
+    "cssH": 69
+   },
+   {
+    "src": "/assets/atlases/icons_items@2x.png",
+    "nw": 1936,
+    "nh": 1474,
+    "cssW": 69,
+    "cssH": 69
+   },
+   {
+    "src": "/assets/atlases/icons_items@2x.png",
+    "nw": 1936,
+    "nh": 1474,
+    "cssW": 91,
+    "cssH": 91
+   },
+   {
+    "src": "/assets/atlases/icons_items@2x.png",
+    "nw": 1936,
+    "nh": 1474,
+    "cssW": 69,
+    "cssH": 69
+   },
+   {
+    "src": "/assets/atlases/icons_items@2x.png",
+    "nw": 1936,
+    "nh": 1474,
+    "cssW": 69,
+    "cssH": 69
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 66,
+    "cssH": 66
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 66,
+    "cssH": 66
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 66,
+    "cssH": 66
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 66,
+    "cssH": 66
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 66,
+    "cssH": 66
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 66,
+    "cssH": 66
+   },
+   {
+    "src": "/assets/atlases/icons_items@2x.png",
+    "nw": 1936,
+    "nh": 1474,
+    "cssW": 62,
+    "cssH": 62
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 49,
+    "cssH": 49
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 66,
+    "cssH": 66
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 66,
+    "cssH": 66
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 53,
+    "cssH": 53
+   }
+  ],
+  "ph": {
+   "gw": 1910,
+   "gh": 945,
+   "rw": 1910,
+   "rh": 945
+  }
+ },
+ "6-book": {
+  "dpr": 1,
+  "inner": [
+   1920,
+   950
+  ],
+  "cv": [
+   {
+    "cls": "game",
+    "w": 1910,
+    "h": 945,
+    "cssW": 1920,
+    "cssH": 950,
+    "k": 0.99
+   }
+  ],
+  "im": [
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 57,
+    "cssH": 57
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 57,
+    "cssH": 57
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 57,
+    "cssH": 57
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 57,
+    "cssH": 57
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 57,
+    "cssH": 57
+   },
+   {
+    "src": "/assets/atlases/icons_core@2x.png",
+    "nw": 496,
+    "nh": 490,
+    "cssW": 53,
+    "cssH": 53
+   },
+   {
+    "src": "/assets/atlases/guardian_m-0@2x.png",
+    "nw": 2032,
+    "nh": 1861,
+    "cssW": 272,
+    "cssH": 478
+   },
+   {
+    "src": "/assets/atlases/icons_items@2x.png",
+    "nw": 1936,
+    "nh": 1474,
+    "cssW": 69,
+    "cssH": 69
+   },
+   {
+    "src": "/assets/atlases/icons_items@2x.png",
+    "nw": 1936,
+    "nh": 1474,
+    "cssW": 69,
+    "cssH": 69
+   },
+   {
+    "src": "/assets/atlases/icons_items@2x.png",
+    "nw": 1936,
+    "nh": 1474,
+    "cssW": 69,
+    "cssH": 69
+   },
+   {
+    "src": "/assets/atlases/icons_items@2x.png",
+    "nw": 1936,
+    "nh": 1474,
+    "cssW": 91,
+    "cssH": 91
+   },
+   {
+    "src": "/assets/atlases/icons_items@2x.png",
+    "nw": 1936,
+    "nh": 1474,
+    "cssW": 69,
+    "cssH": 69
+   },
+   {
+    "src": "/assets/atlases/icons_items@2x.png",
+    "nw": 1936,
+    "nh": 1474,
+    "cssW": 69,
+    "cssH": 69
+   },
+   {
+    "src": "/assets/atlases/icons_items@2x.png",
+    "nw": 1936,
+    "nh": 1474,
+    "cssW": 69,
+    "cssH": 69
+   },
+   {
+    "src": "/assets/atlases/icons_items@2x.png",
+    "nw": 1936,
+    "nh": 1474,
+    "cssW": 69,
+    "cssH": 69
+   },
+   {
+    "src": "/assets/atlases/icons_items@2x.png",
+    "nw": 1936,
+    "nh": 1474,
+    "cssW": 91,
+    "cssH": 91
+   },
+   {
+    "src": "/assets/atlases/icons_items@2x.png",
+    "nw": 1936,
+    "nh": 1474,
+    "cssW": 69,
+    "cssH": 69
+   },
+   {
+    "src": "/assets/atlases/icons_items@2x.png",
+    "nw": 1936,
+    "nh": 1474,
+    "cssW": 69,
+    "cssH": 69
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 66,
+    "cssH": 66
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 66,
+    "cssH": 66
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 66,
+    "cssH": 66
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 66,
+    "cssH": 66
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 66,
+    "cssH": 66
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 66,
+    "cssH": 66
+   },
+   {
+    "src": "/icons/talent/khien_day_len_loi.svg",
+    "nw": 64,
+    "nh": 64,
+    "cssW": 57,
+    "cssH": 57
+   },
+   {
+    "src": "/assets/atlases/icons_skills@2x.png",
+    "nw": 1904,
+    "nh": 1280,
+    "cssW": 66,
+    "cssH": 66
+   },
+   {
+    "src": "/assets/atlases/icons_skills@2x.png",
+    "nw": 1904,
+    "nh": 1280,
+    "cssW": 80,
+    "cssH": 80
+   },
+   {
+    "src": "/assets/atlases/icons_skills@2x.png",
+    "nw": 1904,
+    "nh": 1280,
+    "cssW": 80,
+    "cssH": 80
+   },
+   {
+    "src": "/assets/atlases/icons_skills@2x.png",
+    "nw": 1904,
+    "nh": 1280,
+    "cssW": 80,
+    "cssH": 80
+   },
+   {
+    "src": "/assets/atlases/icons_skills@2x.png",
+    "nw": 1904,
+    "nh": 1280,
+    "cssW": 80,
+    "cssH": 80
+   },
+   {
+    "src": "/assets/atlases/icons_skills@2x.png",
+    "nw": 1904,
+    "nh": 1280,
+    "cssW": 80,
+    "cssH": 80
+   },
+   {
+    "src": "/assets/atlases/icons_skills@2x.png",
+    "nw": 1904,
+    "nh": 1280,
+    "cssW": 66,
+    "cssH": 66
+   },
+   {
+    "src": "/assets/atlases/icons_skills@2x.png",
+    "nw": 1904,
+    "nh": 1280,
+    "cssW": 80,
+    "cssH": 80
+   },
+   {
+    "src": "/assets/atlases/icons_skills@2x.png",
+    "nw": 1904,
+    "nh": 1280,
+    "cssW": 80,
+    "cssH": 80
+   },
+   {
+    "src": "/assets/atlases/icons_skills@2x.png",
+    "nw": 1904,
+    "nh": 1280,
+    "cssW": 80,
+    "cssH": 80
+   },
+   {
+    "src": "/assets/atlases/icons_skills@2x.png",
+    "nw": 1904,
+    "nh": 1280,
+    "cssW": 80,
+    "cssH": 80
+   },
+   {
+    "src": "/assets/atlases/icons_skills@2x.png",
+    "nw": 1904,
+    "nh": 1280,
+    "cssW": 80,
+    "cssH": 80
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 53,
+    "cssH": 53
+   }
+  ],
+  "ph": {
+   "gw": 1910,
+   "gh": 945,
+   "rw": 1910,
+   "rh": 945
+  }
+ },
+ "7-talent": {
+  "dpr": 1,
+  "inner": [
+   1920,
+   950
+  ],
+  "cv": [
+   {
+    "cls": "game",
+    "w": 1910,
+    "h": 945,
+    "cssW": 1920,
+    "cssH": 950,
+    "k": 0.99
+   }
+  ],
+  "im": [
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 57,
+    "cssH": 57
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 57,
+    "cssH": 57
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 57,
+    "cssH": 57
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 57,
+    "cssH": 57
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 57,
+    "cssH": 57
+   },
+   {
+    "src": "/assets/atlases/icons_core@2x.png",
+    "nw": 496,
+    "nh": 490,
+    "cssW": 53,
+    "cssH": 53
+   },
+   {
+    "src": "/assets/atlases/guardian_m-0@2x.png",
+    "nw": 2032,
+    "nh": 1861,
+    "cssW": 272,
+    "cssH": 478
+   },
+   {
+    "src": "/assets/atlases/icons_items@2x.png",
+    "nw": 1936,
+    "nh": 1474,
+    "cssW": 69,
+    "cssH": 69
+   },
+   {
+    "src": "/assets/atlases/icons_items@2x.png",
+    "nw": 1936,
+    "nh": 1474,
+    "cssW": 69,
+    "cssH": 69
+   },
+   {
+    "src": "/assets/atlases/icons_items@2x.png",
+    "nw": 1936,
+    "nh": 1474,
+    "cssW": 69,
+    "cssH": 69
+   },
+   {
+    "src": "/assets/atlases/icons_items@2x.png",
+    "nw": 1936,
+    "nh": 1474,
+    "cssW": 91,
+    "cssH": 91
+   },
+   {
+    "src": "/assets/atlases/icons_items@2x.png",
+    "nw": 1936,
+    "nh": 1474,
+    "cssW": 69,
+    "cssH": 69
+   },
+   {
+    "src": "/assets/atlases/icons_items@2x.png",
+    "nw": 1936,
+    "nh": 1474,
+    "cssW": 69,
+    "cssH": 69
+   },
+   {
+    "src": "/assets/atlases/icons_items@2x.png",
+    "nw": 1936,
+    "nh": 1474,
+    "cssW": 69,
+    "cssH": 69
+   },
+   {
+    "src": "/assets/atlases/icons_items@2x.png",
+    "nw": 1936,
+    "nh": 1474,
+    "cssW": 69,
+    "cssH": 69
+   },
+   {
+    "src": "/assets/atlases/icons_items@2x.png",
+    "nw": 1936,
+    "nh": 1474,
+    "cssW": 91,
+    "cssH": 91
+   },
+   {
+    "src": "/assets/atlases/icons_items@2x.png",
+    "nw": 1936,
+    "nh": 1474,
+    "cssW": 69,
+    "cssH": 69
+   },
+   {
+    "src": "/assets/atlases/icons_items@2x.png",
+    "nw": 1936,
+    "nh": 1474,
+    "cssW": 69,
+    "cssH": 69
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 66,
+    "cssH": 66
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 66,
+    "cssH": 66
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 66,
+    "cssH": 66
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 66,
+    "cssH": 66
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 66,
+    "cssH": 66
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 66,
+    "cssH": 66
+   },
+   {
+    "src": "/icons/talent/khien_day_len_loi.svg",
+    "nw": 64,
+    "nh": 64,
+    "cssW": 57,
+    "cssH": 57
+   },
+   {
+    "src": "/icons/talent/khien_day_len_loi.svg",
+    "nw": 64,
+    "nh": 64,
+    "cssW": 71,
+    "cssH": 71
+   },
+   {
+    "src": "/icons/talent/giao_xuyen_nay_loi.svg",
+    "nw": 64,
+    "nh": 64,
+    "cssW": 71,
+    "cssH": 71
+   },
+   {
+    "src": "/icons/talent/khien_day_len_loi.svg",
+    "nw": 64,
+    "nh": 64,
+    "cssW": 102,
+    "cssH": 102
+   },
+   {
+    "src": "/icons/talent/khien_day_len_t0.svg",
+    "nw": 64,
+    "nh": 64,
+    "cssW": 97,
+    "cssH": 97
+   },
+   {
+    "src": "/icons/talent/khien_day_len_t1.svg",
+    "nw": 64,
+    "nh": 64,
+    "cssW": 97,
+    "cssH": 97
+   },
+   {
+    "src": "/icons/talent/khien_day_len_t2.svg",
+    "nw": 64,
+    "nh": 64,
+    "cssW": 97,
+    "cssH": 97
+   },
+   {
+    "src": "/icons/talent/khien_day_len_t3.svg",
+    "nw": 64,
+    "nh": 64,
+    "cssW": 97,
+    "cssH": 97
+   },
+   {
+    "src": "/icons/talent/khien_day_len_t4.svg",
+    "nw": 64,
+    "nh": 64,
+    "cssW": 97,
+    "cssH": 97
+   },
+   {
+    "src": "/icons/talent/khien_day_len_t1.svg",
+    "nw": 64,
+    "nh": 64,
+    "cssW": 71,
+    "cssH": 71
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 53,
+    "cssH": 53
+   }
+  ],
+  "ph": {
+   "gw": 1910,
+   "gh": 945,
+   "rw": 1910,
+   "rh": 945
+  }
+ },
+ "8-title-chooser": {
+  "dpr": 1,
+  "inner": [
+   1920,
+   950
+  ],
+  "cv": [
+   {
+    "cls": "game",
+    "w": 1910,
+    "h": 945,
+    "cssW": 1920,
+    "cssH": 950,
+    "k": 0.99
+   }
+  ],
+  "im": [
+   {
+    "src": "/assets/atlases/icons_portraits@2x.png",
+    "nw": 368,
+    "nh": 264,
+    "cssW": 133,
+    "cssH": 133
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 62,
+    "cssH": 62
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 53,
+    "cssH": 53
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 53,
+    "cssH": 53
+   }
+  ],
+  "ph": {
+   "gw": 1910,
+   "gh": 945,
+   "rw": 1910,
+   "rh": 945
+  }
+ },
+ "9-journeys": {
+  "dpr": 1,
+  "inner": [
+   1920,
+   950
+  ],
+  "cv": [
+   {
+    "cls": "game",
+    "w": 1910,
+    "h": 945,
+    "cssW": 1920,
+    "cssH": 950,
+    "k": 0.99
+   }
+  ],
+  "im": [
+   {
+    "src": "/assets/atlases/icons_portraits@2x.png",
+    "nw": 368,
+    "nh": 264,
+    "cssW": 88,
+    "cssH": 88
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 57,
+    "cssH": 57
+   },
+   {
+    "src": "/ui/regions/forest.webp",
+    "nw": 1152,
+    "nh": 768,
+    "cssW": 131,
+    "cssH": 131
+   },
+   {
+    "src": "/ui/regions/crystal_mine.webp",
+    "nw": 1152,
+    "nh": 768,
+    "cssW": 119,
+    "cssH": 119
+   },
+   {
+    "src": "/ui/regions/mist_swamp.webp",
+    "nw": 1152,
+    "nh": 768,
+    "cssW": 119,
+    "cssH": 119
+   },
+   {
+    "src": "/ui/regions/gear_citadel.webp",
+    "nw": 1152,
+    "nh": 768,
+    "cssW": 119,
+    "cssH": 119
+   },
+   {
+    "src": "/ui/regions/sun_moon_castle.webp",
+    "nw": 1152,
+    "nh": 768,
+    "cssW": 119,
+    "cssH": 119
+   },
+   {
+    "src": "/assets/atlases/icons_ui@2x.png",
+    "nw": 1920,
+    "nh": 380,
+    "cssW": 53,
+    "cssH": 53
+   }
+  ],
+  "ph": {
+   "gw": 1910,
+   "gh": 945,
+   "rw": 1910,
+   "rh": 945
+  }
+ }
+}

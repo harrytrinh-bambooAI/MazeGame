@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<!-- Mock tĩnh TRAN-PHAI-RING v1.02 (K-251230-465, K-251230-479, Dom DES-1). Mở: mockup.html?c=<nghề>&st=b8|b12|grow&sel=<id nút>&sa=1[&tl=<cấp thử luyện đã qua>][&out=1 ngoài Làng]
+     6 cây Ascendancy (TRAN-PHAI-ASCENDANCY v1.07, Mia): dữ liệu + toạ độ trong trees.js (sinh bằng gen.py từ data.py, không sửa tay).
+     st=b8: build mẫu 1 ở 8 điểm (cấp 30); st=b12: build đó ở 12 điểm (cấp 40); st=grow: Hộ vệ cấp 25, 5 điểm kiếm / 3 đã dùng (đủ 5 nhóm vẽ).
+     v1.02: data-state 7 giá trị (owned/can/prev/level/quest/points/excl, AC-E2-3-9), 5 nhóm vẽ v-owned/v-excl/v-gate/v-dim/v-can (chỉ là class CSS),
+     data-kind major/minor, data-reason + 1 icon đầu (📜 🔒 ◆ ⛓ 🚫 🏘), aria-label theo AC-E2-3-6 / -18.
+     Chỉ để chụp ảnh spec; không phải mã game. -->
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mock TRAN-PHAI-RING v1.02</title>
+<style>
+@font-face{font-family:'Baloo 2';font-weight:800;src:url(/__font/baloo-2-vietnamese-800-normal.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Baloo 2';font-weight:800;src:url(/__font/baloo-2-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Be Vietnam Pro';font-weight:500;src:url(/__font/be-vietnam-pro-vietnamese-500-normal.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Be Vietnam Pro';font-weight:500;src:url(/__font/be-vietnam-pro-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Be Vietnam Pro';font-weight:700;src:url(/__font/be-vietnam-pro-vietnamese-700-normal.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Be Vietnam Pro';font-weight:700;src:url(/__font/be-vietnam-pro-latin-700-normal.woff2) format('woff2')}
+:root{--bg:#14122b;--surface:#1c2045;--line:#2f3566;--text:#f4f1e8;--muted:#c9c6e0;--cyan:#2de2ff;--orange:#ff7a1a;--lime:#9bff3c;--gold:#ffd23f;--wire:#3a3f6e;
+ --font:'Be Vietnam Pro',system-ui,sans-serif;--font-title:'Baloo 2',sans-serif;--sa-l:0px;--sa-r:0px;--sa-b:0px;--sa-t:0px;
+ --small:44px;--big:56px;--not:62px;--core:60px}
+html.sa{--sa-l:44px;--sa-r:44px;--sa-b:21px}
+@media (min-height:420px){:root{--small:48px;--big:64px;--not:72px;--core:68px}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0d22;color:var(--text);font:500 14px/1.25 var(--font)}
+/* màu nghề: 3 nghề có sẵn theo classes.json; 3 nghề chưa có [tạm] (DQ-R-8) */
+.c-guardian{--cls:#2F6BFF;--cls-hi:#7fa6ff}
+.c-mage{--cls:#6A3DE8;--cls-hi:#a98bff}
+.c-ranger{--cls:#2E8B57;--cls-hi:#5fd892}
+.c-assassin{--cls:#4B3B8F;--cls-hi:#9c8cff}
+.c-beastmaster{--cls:#9A5A1E;--cls-hi:#f0a85a}
+.c-alchemist{--cls:#1E8E80;--cls-hi:#5fe0d0}
+/* màu nhánh: DÒNG / HỆ CHIÊU theo hệ, VŨ KHÍ theo màu nghề sáng, HỖ TRỢ vàng */
+.el-kim{--el:#2de2ff;--el-main:#dde6f5}
+.el-set{--el:#b266ff;--el-main:#d9b8ff}
+.el-tv{--el:#9bff3c;--el-main:#e6ffb0}
+.el-tho{--el:#d9a441;--el-main:#f3dfae}
+.el-lua{--el:#ff6a3d;--el-main:#ffc2a8}
+.el-gio{--el:#6ff0d2;--el-main:#d2fff4}
+.el-am{--el:#9d8cff;--el-main:#dcd6ff}
+.el-sv{--el:#ffa94d;--el-main:#ffe0b8}
+.el-doc{--el:#c86bff;--el-main:#ecc8ff}
+.el-y{--el:#ff8fb1;--el-main:#ffd6e2}
+.el-vk{--el:var(--cls-hi);--el-main:#e4e8ff}
+.el-ht{--el:#ffd23f;--el-main:#fff0b0}
+.screen{position:fixed;inset:0;padding:var(--sa-t) var(--sa-r) var(--sa-b) var(--sa-l);display:flex;flex-direction:column}
+.mocktag{position:fixed;left:calc(var(--sa-l) + 4px);bottom:calc(var(--sa-b) + 2px);font:700 9px var(--font);color:#ff5c8a;opacity:.85;z-index:99}
+button{font:inherit;color:inherit;cursor:pointer}
+.basebar{flex:none;height:48px;display:flex;gap:6px;align-items:center;padding:0 6px;background:#181b3c;border-bottom:2px solid var(--line)}
+.basebar .bt{width:52px;height:40px;border-radius:12px;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;font-size:20px}
+.basebar .bt.sel{background:color-mix(in srgb,var(--cyan) 20%,var(--surface));box-shadow:inset 0 -4px 0 var(--cyan)}
+.basebar .x{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--surface);font-size:18px}
+.book{flex:1;min-height:0;display:flex;flex-direction:column;padding:4px 8px 6px}
+.tp-head{flex:none;display:flex;align-items:center;gap:8px;height:46px}
+.sub{display:flex;gap:4px}.sub button{width:48px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--surface);font-size:18px;display:grid;place-items:center}
+.sub button.sel{background:color-mix(in srgb,var(--cyan) 20%,var(--surface));box-shadow:inset 0 -4px 0 var(--cyan)}
+/* dải ◆ n / 12: 4 nhóm theo mốc boss tinh anh 10 / 20 / 30 / 40 (+2 / +3 / +3 / +4) */
+.pts{display:flex;align-items:center;gap:7px;height:42px;padding:0 10px;border-radius:999px;background:var(--surface);border:2px solid color-mix(in srgb,var(--cls-hi) 50%,var(--line))}
+.grp{display:flex;flex-direction:column;align-items:center;gap:1px}
+.grp .row{display:flex;gap:4px;height:13px;align-items:center}
+.grp small{font:700 9px/1 var(--font);color:var(--muted)}
+.grp.later small{color:#6d7299}
+.pip{width:10px;height:10px;transform:rotate(45deg);border-radius:2px;display:inline-block}
+.pip.spent{background:var(--cls-hi);box-shadow:0 0 6px var(--cls-hi)}.pip.free{border:2px solid #fff;box-shadow:0 0 6px #fff8}.pip.later{background:#3a3f6e}
+.pts b{font:800 20px/1 var(--font-title);color:#fff;margin-left:2px}.pts .of{font:700 13px var(--font);color:var(--muted)}
+.grow{flex:1}
+.hbtn{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--surface);font-size:19px;display:grid;place-items:center}
+.body{flex:1;min-height:0;display:flex;gap:8px}
+/* ---- khung cây ---- */
+.ring{flex:1;min-width:0;position:relative;border-radius:16px;border:2px solid var(--line);overflow:hidden;
+ background:radial-gradient(closest-side,color-mix(in srgb,var(--cls) 30%,#14122b) 0%,#15183a 62%,#101230 100%)}
+.ring svg.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.core{position:absolute;width:var(--core);height:var(--core);transform:translate(-50%,-50%);border-radius:50%;
+ border:4px solid var(--cls-hi);box-shadow:0 0 0 3px #0b0d22,0 0 18px var(--cls),inset 0 0 12px #000a;overflow:hidden;
+ background:#0b0d22 no-repeat center 18%/112% auto}
+.core.tmp{display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--cls) 60%,#0b0d22),#0b0d22 75%)}
+.core.tmp span{font-size:calc(var(--core) * .42);line-height:1;margin-top:-8px}
+.core.tmp small{position:absolute;bottom:5px;left:0;right:0;text-align:center;font:800 9px/1 var(--font);color:#ffd23f}
+.nd{position:absolute;transform:translate(-50%,-50%);padding:0;border:0;background:none;display:grid;place-items:center}
+.nd.small{width:var(--small);height:var(--small)}
+.nd.big{width:var(--big);height:var(--big)}
+.nd.not{width:var(--not);height:var(--not)}
+.face{position:relative;border-radius:50%;display:grid;place-items:center;width:100%;height:100%;
+ background:radial-gradient(circle at 35% 30%,#2b3166,#161936 70%);border:3px solid #4a507e;box-shadow:0 0 0 2px #0b0d22,inset 0 -3px 0 #0006}
+.small .face{width:82%;height:82%;border-width:2px}
+.big .face,.not .face{border-width:4px;background:radial-gradient(circle at 35% 30%,#323a78,#161936 70%)}
+.big .face::before{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid #4a507e66}
+/* nút giá 3: to hơn, vành vàng đôi */
+.not .face::before{content:'';position:absolute;inset:-7px;border-radius:50%;border:3px double color-mix(in srgb,var(--gold) 75%,transparent)}
+.face img{width:64%;height:64%;display:block;object-fit:contain}
+.face .e1{font-size:calc(var(--big) * .40);line-height:1}
+.small .face .e1{font-size:calc(var(--small) * .38)}
+.not .face .e1{font-size:calc(var(--not) * .40)}
+.face .e2{position:absolute;right:-5px;bottom:2px;font-size:13px;line-height:1;background:#0b0d22;border-radius:8px;padding:1px}
+.small .face .e2{display:none}
+/* 5 nhóm vẽ (class v-*, KHÔNG phải giá trị data-state; 7 data-state gộp vào 5 nhóm, §5a) */
+.nd.v-owned .face{border-color:var(--el);background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--el) 55%,#1c2045),color-mix(in srgb,var(--el) 18%,#14122b) 75%);
+ box-shadow:0 0 0 2px #0b0d22,0 0 14px color-mix(in srgb,var(--el) 75%,transparent)}
+.nd.v-owned.big .face::before{border-color:color-mix(in srgb,var(--el) 70%,transparent)}
+.nd.v-can .face{border-color:var(--el-main);border-style:dashed;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 2px #0b0d22,0 0 14px color-mix(in srgb,var(--el-main) 70%,transparent)}}
+.nd.v-dim .face img,.nd.v-dim .face .e1{opacity:.55;filter:saturate(.6)}
+.nd.v-gate .face,.nd.v-excl .face{filter:grayscale(.85) brightness(.62)}
+.nd.sel::after{content:'';position:absolute;inset:-7px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 10px #fff9}
+.bd{position:absolute;right:-7px;top:-7px;min-width:22px;height:22px;border-radius:999px;background:#0e1030;border:2px solid var(--line);
+ font:800 11px/1 var(--font);display:flex;align-items:center;justify-content:center;gap:1px;padding:0 4px;white-space:nowrap}
+.bd.ok{background:var(--lime);color:#14122b;border-color:#14122b}
+.bd.no{font-size:12px;background:#3a1420;border-color:#ff6b6b}
+.bd.lv{border-color:var(--gold);color:var(--gold)}
+/* dấu "chung" của HỖ TRỢ (góc trái trên) */
+.ht{position:absolute;left:-6px;top:-6px;width:18px;height:18px;border-radius:50%;background:#2a2410;border:2px solid var(--gold);color:var(--gold);
+ font:800 11px/14px var(--font);text-align:center}
+/* giá: 1 / 2 / 3 kim cương nhỏ ở chân nút (luôn hiện) */
+.cost{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);display:flex;gap:3px;padding:2px 4px;border-radius:6px;background:#0b0d22;border:1px solid #2f3566}
+.cost i{width:7px;height:7px;transform:rotate(45deg);background:var(--el-main);border-radius:1px}
+.not .cost{border-color:var(--gold)}.not .cost i{background:var(--gold);width:8px;height:8px}
+.nd.v-owned .cost i{background:var(--el)}
+.xpair{position:absolute;transform:translate(-50%,-50%);font-size:12px;line-height:1;background:#0b0d22;border-radius:50%;padding:2px;border:2px solid #ff6b6b99}
+@media (prefers-reduced-motion:reduce){.nd.v-can .face{animation:none}}
+/* ---- thẻ chi tiết ---- */
+.detail{flex:none;width:clamp(196px,31vw,280px);display:flex;flex-direction:column;gap:6px;border-radius:16px;background:#171a3a;border:2px solid var(--line);padding:8px}
+.dh{display:flex;align-items:center;gap:8px}
+.dh .ic{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;border:3px solid var(--el);background:color-mix(in srgb,var(--el) 20%,#1c2045);font-size:20px}
+.dh .ic img{width:30px;height:30px;object-fit:contain}
+.dh .nm{min-width:0;flex:1;display:flex;flex-direction:column}
+.dh .nm b{font:800 17px/1.1 var(--font-title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dh .nm small{font:700 12px/1.2 var(--font);color:var(--el-main);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.price{font:800 18px/1 var(--font-title);color:#fff;white-space:nowrap}
+.price.ok{color:var(--lime)}
+.fx{flex:1;min-height:0;display:flex;flex-direction:column;gap:4px;overflow:hidden}
+.fx div{display:flex;gap:6px;align-items:center;font:700 13px/1.2 var(--font);color:var(--text);min-height:24px;padding:2px 6px;border-radius:8px;background:#0f1230}
+.fx div em{font-style:normal;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fx div span{flex:none;width:20px;text-align:center;font-size:15px}
+.fx div span img{width:20px;height:20px;object-fit:contain;vertical-align:middle}
+.fx div.wp{background:color-mix(in srgb,var(--cls-hi) 18%,#0f1230)}
+.fx div.hc{background:#2a2410;color:#fff0b0}
+.fx div.dim{color:var(--muted);font-weight:500}
+.buy{flex:none;min-height:48px;border-radius:14px;border:2px solid #ffb36b;background:linear-gradient(180deg,#ffb054,var(--orange));color:#2a1200;font:800 18px/1 var(--font-title);display:flex;align-items:center;justify-content:center;gap:6px}
+.why{flex:none;min-height:48px;border-radius:14px;border:2px dashed #5d6390;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:8px;font:800 16px/1 var(--font-title);padding:0 8px}
+.why .ico{font-size:20px}.why img{width:24px;height:24px;object-fit:contain;vertical-align:middle}
+.done{flex:none;min-height:48px;border-radius:14px;border:2px solid var(--lime);color:var(--lime);display:flex;align-items:center;justify-content:center;gap:6px;font:800 17px/1 var(--font-title);background:#16301f}
+</style><script src="trees.js"></script></head><body>
+<script>
+const Q=new URLSearchParams(location.search);
+const C=Q.get('c')||'guardian', ST=Q.get('st')||'b8';
+if(Q.get('sa')==='1')document.documentElement.classList.add('sa');
+const tree=TREES[C];
+const byId=Object.fromEntries(tree.nodes.map(n=>[n.id,n]));
+const brOf=Object.fromEntries(tree.branches.map(b=>[b.key,b]));
+const LIVE_W=new Set(['sword','hammer','wand','scepter','bow','crossbow','beam_cannon','gun']);
+const TMP_ICON={assassin:'🥷',beastmaster:'🐺',alchemist:'⚗️'};
+const TYPE={L:['⚙','DÒNG'],F:['✨','HỆ CHIÊU'],V:['🗡','VŨ KHÍ'],H:['✦','HỖ TRỢ']};
+const emo=s=>[...new Intl.Segmenter('vi',{granularity:'grapheme'}).segment(s)].map(x=>x.segment);
+// Icon chính của nút: DÒNG có sẵn = icon Lối thật (t2 / t3); VŨ KHÍ có sẵn = icon loại vũ khí (atk_<vũ khí>); còn lại emoji tạm (B-1)
+function mainIcon(n){
+ const br=brOf[n.b];
+ if(br.lane)return {img:`/public/icons/talent/${br.lane}_${n.pos_i===1&&n.size==='small'?'t2':'t3'}.svg`};
+ if(br.type==='V'&&LIVE_W.has(br.weapon))return {img:`icons/atk_${br.weapon}.png`};
+ return {emo:emo(n.icon)[0]};
+}
+const second=n=>{const e=emo(n.icon);const br=brOf[n.b];return (br.lane||br.type==='V'&&LIVE_W.has(br.weapon))?e[e.length-1]:(e[1]||'')};
+const ihtml=(i,px)=>i.img?`<img src="${i.img}" alt=""${px?` style="width:${px}px;height:${px}px"`:''}>`:`<span class="e1">${i.emo}</span>`;
+// Kịch bản
+let level,earned,owned;
+if(ST==='b8'){level=30;earned=8;owned=new Set(tree.build.b8);}
+else if(ST==='b12'){level=40;earned=12;owned=new Set(tree.build.b12);}
+else {level=25;earned=5;const f=tree.nodes.find(n=>n.fork&&n.lvl<=20&&!n.req);owned=new Set([...(f?[f.id]:[]),'loi1.1']);}   // grow: cấp 25, nút rẽ cấp 20 đầu tiên + Lối 1 (Hộ vệ: Lao Cứu + Nổ Sớm), đủ 5 trạng thái
+const spent=[...owned].reduce((s,id)=>s+byId[id].cost,0), free=earned-spent;
+const sel=Q.get('sel')||(ST==='grow'?'vk2.1':(tree.build.b8.find(id=>brOf[byId[id].b].type==='V')||tree.build.b8[0]));
+// tl = cấp của Thử Luyện cao nhất đã qua (mặc định: qua hết tới cấp hiện tại); out=1 = đang ngoài Làng
+const TL=Q.has('tl')?+Q.get('tl'):level, OUT=Q.get('out')==='1';
+// data-state = 7 giá trị map 1-1 từ domain nodeState (AC-E2-3-9); mock chỉ giả lập thứ tự xét của domain
+function stateOf(n){
+ if(owned.has(n.id))return 'owned';
+ if(n.ex&&n.ex.some(x=>owned.has(x)))return 'excl';
+ if(level<n.lvl)return 'level';
+ if(TL<n.lvl)return 'quest';
+ if(n.req&&!owned.has(n.req))return 'prev';
+ if(free<n.cost)return 'points';
+ return 'can';
+}
+// 5 nhóm vẽ (chỉ CSS, §5a)
+const VIS={owned:'v-owned',excl:'v-excl',level:'v-gate',quest:'v-gate',prev:'v-dim',points:'v-dim',can:'v-can'};
+const STATE_VI={owned:'đã mở',can:'mở được',prev:'thiếu nút trước',level:'thiếu cấp',quest:'thiếu thử luyện',points:'thiếu điểm',excl:'bị khoá'};
+// data-reason của talent-reason / talent-reject + icon đầu (AC-E2-3-13; lock = bị nút kia khoá)
+const REASON={excl:['lock','🚫'],level:['level','🔒'],quest:['quest','📜'],prev:['prev','⛓'],points:['points','◆'],village:['village','🏘']};
+const szCls=n=>n.cost===3?'not':n.size;
+function reason(n,st){
+ const [r,ic]=REASON[st], w=body=>`<div class="why" data-testid="talent-reason" data-reason="${r}"><span class="ico">${ic}</span>${body}</div>`;
+ if(st==='excl'){const o=byId[n.ex.find(x=>owned.has(x))];return w(`${ihtml(mainIcon(o),24)}<span class="ico">↺🏘</span>`);}
+ if(st==='level')return w(`${n.lvl}`);
+ if(st==='quest')return w(`${n.lvl}<span class="ico">👑</span>`);
+ if(st==='prev')return w(ihtml(mainIcon(byId[n.req]),24));
+ if(st==='village')return w('ở Làng');
+ return w('✖ hết điểm');
+}
+const pips=()=>{let i=0,h='';[[10,2],[20,3],[30,3],[40,4]].forEach(([lv,k])=>{let r='';for(let j=0;j<k;j++,i++)r+=`<span class="pip ${i<spent?'spent':i<earned?'free':'later'}"></span>`;h+=`<span class="grp ${level<lv?'later':''}"><span class="row">${r}</span><small>${lv}</small></span>`});return h};
+document.body.innerHTML=`<div class="screen c-${C}"><div class="basebar"><span class="bt">🎒</span><span class="bt">⚔️</span><span class="bt sel">📖</span><span class="bt">🐾</span><span class="bt">🏪</span><span class="grow"></span><button class="x" aria-label="Đóng">✖</button></div>
+<div class="book"><div class="tp-head"><div class="sub"><button aria-label="Sách chiêu">📖</button><button class="sel" aria-label="Trấn Phái" data-testid="book-sub-talent">🏯</button></div>
+<div class="pts" data-testid="talent-points" aria-label="Điểm Trấn Phái: đã dùng ${spent} trên ${Math.max(earned,spent)}, còn ${free} điểm mở được">${pips()}<b>◆${free}</b><span class="of">/12</span></div><span class="grow"></span>
+<button class="hbtn" aria-label="Tẩy cây (ở Làng)" data-testid="talent-reset">↺</button></div>
+<div class="body"><div class="ring" data-testid="talent-ring" data-class="${C}" data-shape="${tree.shape}"><svg class="wires"></svg></div><div class="detail" data-testid="talent-detail"></div></div></div>
+<span class="mocktag">MOCK K-465 · ${tree.name}${tree.live?'':' [tạm]'} · cây "${tree.shape}" · ${ST==='grow'?'cấp 25 · 3/5 điểm':'build '+tree.build.name+' '+earned+'/12'}</span></div>`;
+const ring=document.querySelector('.ring'), svg=ring.querySelector('svg');
+const LIT={kim:'#2de2ff',set:'#b266ff',tv:'#9bff3c',tho:'#d9a441',lua:'#ff6a3d',gio:'#6ff0d2',am:'#9d8cff',sv:'#ffa94d',doc:'#c86bff',y:'#ff8fb1',ht:'#ffd23f'};
+const litOf=el=>el==='vk'?getComputedStyle(document.querySelector('.screen')).getPropertyValue('--cls-hi'):LIT[el];
+function layout(){
+ const W=ring.clientWidth,H=ring.clientHeight,cx=W/2,cy=H/2;
+ const cs=getComputedStyle(document.documentElement), nt=parseFloat(cs.getPropertyValue('--not'));
+ const b=H/2-nt/2-6, a=Math.min(W/2-nt/2-6,b*2);
+ const P=([x,y])=>[cx+x*a,cy+y*b], C0=[cx,cy];
+ let wires='',html='';
+ // vành trang trí mờ theo màu nghề (không phải nan cố định)
+ wires+=`<ellipse cx="${cx}" cy="${cy}" rx="${a+8}" ry="${b+8}" fill="none" stroke="var(--cls-hi)" stroke-opacity=".14" stroke-width="2" stroke-dasharray="2 9"/>`;
+ wires+=`<circle cx="${cx}" cy="${cy}" r="${parseFloat(cs.getPropertyValue('--core'))/2+10}" fill="none" stroke="var(--cls-hi)" stroke-opacity=".35" stroke-width="2"/>`;
+ const line=(p,q,on,el)=>`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${on?litOf(el):'#3a3f6e'}" stroke-width="${on?5:4}" stroke-linecap="round" ${on?`filter="url(#glow)"`:''}/>`;
+ for(const br of tree.branches){
+  const ns=br.nodes.map(id=>byId[id]);
+  const chain=ns.filter(n=>!n.fork), fork=ns.filter(n=>n.fork);
+  let prev=C0, prevEl=null;
+  for(const n of chain){const q=P(n.pos);wires+=line(prev,q,owned.has(n.id),n.el);prev=q;}
+  if(fork.length){
+   let J=prev;
+   if(!chain.length){J=P(br.joint);const any=fork.some(n=>owned.has(n.id));wires+=line(C0,J,any,fork.find(n=>owned.has(n.id))?.el||fork[0].el);}
+   for(const n of fork)wires+=line(J,P(n.pos),owned.has(n.id),n.el);
+   if(!chain.length)wires+=`<circle cx="${J[0]}" cy="${J[1]}" r="5" fill="${fork.some(n=>owned.has(n.id))?litOf(fork.find(n=>owned.has(n.id)).el):'#3a3f6e'}"/>`;
+   // 🚫 nằm trong chữ Y: từ giữa 2 nút rẽ lùi dần về điểm rẽ tới khi không chạm nút nào (bán kính dấu 12 px)
+   const R=n=>parseFloat(cs.getPropertyValue(n.cost===3?'--not':n.size==='small'?'--small':'--big'))/2;
+   for(let i=0;i+1<fork.length;i++){const A=P(fork[i].pos),B=P(fork[i+1].pos),M=[(A[0]+B[0])/2,(A[1]+B[1])/2];
+    const ts=[];for(let k=0;k<=16;k++)ts.push(1-k*.05,1+k*.05);let X=M,best=-1e9;
+    for(const t of ts){const Y=[J[0]+(M[0]-J[0])*t,J[1]+(M[1]-J[1])*t];if(Y[0]<12||Y[1]<12||Y[0]>W-12||Y[1]>H-12)continue;
+     const cl=Math.min(...tree.nodes.map(n=>{const q=P(n.pos);return Math.hypot(q[0]-Y[0],q[1]-Y[1])-R(n)}));
+     if(cl>=20){X=Y;best=cl;break;} if(cl>best+0.5){best=cl;X=Y;}}
+    wires+=`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="#ff6b6b" stroke-opacity=".7" stroke-width="3" stroke-dasharray="4 5"/>`;
+    if(best<20)continue; // không có chỗ thoáng: chỉ còn vạch đỏ đứt nối 2 nút rẽ (chọn 1)
+    html+=`<span class="xpair" aria-hidden="true" style="left:${X[0]}px;top:${X[1]}px">🚫</span>`;}
+  }
+ }
+ svg.innerHTML=`<defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`+wires;
+ for(const n of tree.nodes){
+  const at=P(n.pos), st=stateOf(n), br=brOf[n.b];
+  const bd= st==='owned'?'<span class="bd ok">✔</span>': st==='excl'?'<span class="bd no">🚫</span>': st==='level'?`<span class="bd lv">🔒${n.lvl}</span>`: st==='quest'?`<span class="bd lv">📜${n.lvl}</span>`:'';
+  const e2=second(n);
+  html+=`<button class="nd ${szCls(n)} ${VIS[st]} el-${n.el} ${n.id===sel?'sel':''}" style="left:${at[0]}px;top:${at[1]}px" data-testid="talent-node-${n.id}" data-state="${st}" data-kind="${n.size==='small'?'minor':'major'}" data-cost="${n.cost}" data-type="${br.type}" data-lvl="${n.lvl}" data-weapon="${br.weapon||''}" aria-label="${n.name} · ${n.size==='small'?'nhỏ':'lớn'} · ${STATE_VI[st]} · giá ${n.cost}"><span class="face">${ihtml(mainIcon(n))}${e2?`<span class="e2">${e2}</span>`:''}</span>${br.type==='H'?'<span class="ht" aria-hidden="true">✦</span>':''}<span class="cost">${'<i></i>'.repeat(n.cost)}</span>${bd}</button>`;
+ }
+ html+= tree.live ? `<div class="core" style="left:${cx}px;top:${cy}px;background-image:url(icons/portrait_${C}.png)" aria-hidden="true"></div>`
+  : `<div class="core tmp" style="left:${cx}px;top:${cy}px" aria-hidden="true"><span>${TMP_ICON[C]}</span><small>[tạm]</small></div>`;
+ ring.insertAdjacentHTML('beforeend',html);
+}
+function detail(){
+ const n=byId[sel], st=stateOf(n), br=brOf[n.b], dim=st==='excl'||st==='level'||st==='quest';
+ let rows=[];
+ if(br.type==='V')rows.push(`<div class="wp${dim?' dim':''}"><span>${LIVE_W.has(br.weapon)?`<img src="icons/atk_${br.weapon}.png" alt="">`:emo(n.icon)[0]}</span><em>khi cầm ${tree.wname[br.weapon]}</em></div>`);
+ if(br.type==='H')rows.push(`<div class="hc${dim?' dim':''}"><span>✦</span><em>mọi vũ khí</em></div>`);
+ for(const [i,t] of n.fx)rows.push(`<div${dim?' class="dim"':''}><span>${i}</span><em>${t}</em></div>`);
+ rows=rows.slice(0,3);
+ const foot= st==='owned'?`<div class="done" data-testid="talent-owned">✔ Đã mở</div>`
+  : st==='can'&&OUT?reason(n,'village')
+  : st==='can'?`<button class="buy" data-testid="talent-buy" aria-label="Mở ${n.name}, ${n.cost} điểm">◆${n.cost} Mở</button>`
+  : reason(n,st);
+ const d=document.querySelector('.detail'); d.className=`detail el-${n.el}`;
+ d.innerHTML=`<div class="dh"><span class="ic">${ihtml(mainIcon(n),30)}</span><span class="nm"><b data-testid="talent-node-name">${n.name}</b><small>${TYPE[br.type][0]} ${br.label}${n.fork?' · chọn 1':''}</small></span><span class="price ${st==='owned'?'ok':''}">${st==='owned'?'✔':'◆'+n.cost}</span></div>
+ <div class="fx" data-testid="talent-fx">${rows.join('')}</div>${foot}`;
+}
+layout();detail();
+Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>document.body.dataset.ready='1');
+</script></body></html>

@@ -1,0 +1,52 @@
+start 21:56:04 load=6.81 11.83 18.42
+
+Running 9 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/party_hud6.spec.ts:77:5 › HUD 6 @667x375 › cờ BẬT, phòng 6 bé: lưới 2×3, mình 56 px, bạn ≥ 44 px, ≤ 20% rộng, không cuộn, bé chờ ⏳ (AC-12-1/2/3, 11-6, 11-11c) (25.9s)
+  ✓  2 [chromium] › tests/e2e/party_hud6.spec.ts:110:5 › HUD 6 @667x375 › cờ TẮT hoặc phòng ≤ 3 bé: HUD y như 0.9.1, không có ô team6 (AC-12-7) (31.3s)
+  ✓  3 [chromium] › tests/e2e/party_hud6.spec.ts:143:5 › HUD 6 @667x375 › thẻ tên của các bé đứng sát nhau không chồng chữ (luật 14, B-350) (17.7s)
+  ✓  4 [chromium] › tests/e2e/party_hud6.spec.ts:77:5 › HUD 6 @932x430 › cờ BẬT, phòng 6 bé: lưới 2×3, mình 56 px, bạn ≥ 44 px, ≤ 20% rộng, không cuộn, bé chờ ⏳ (AC-12-1/2/3, 11-6, 11-11c) (30.8s)
+  ✘  5 [chromium] › tests/e2e/party_hud6.spec.ts:110:5 › HUD 6 @932x430 › cờ TẮT hoặc phòng ≤ 3 bé: HUD y như 0.9.1, không có ô team6 (AC-12-7) (2.0m)
+  ✓  6 [chromium] › tests/e2e/party_hud6.spec.ts:143:5 › HUD 6 @932x430 › thẻ tên của các bé đứng sát nhau không chồng chữ (luật 14, B-350) (16.5s)
+  ✓  7 [chromium] › tests/e2e/party_hud6.spec.ts:77:5 › HUD 6 @812x375 sa21 › cờ BẬT, phòng 6 bé: lưới 2×3, mình 56 px, bạn ≥ 44 px, ≤ 20% rộng, không cuộn, bé chờ ⏳ (AC-12-1/2/3, 11-6, 11-11c) (31.5s)
+  ✘  8 [chromium] › tests/e2e/party_hud6.spec.ts:110:5 › HUD 6 @812x375 sa21 › cờ TẮT hoặc phòng ≤ 3 bé: HUD y như 0.9.1, không có ô team6 (AC-12-7) (1.7m)
+  ✓  9 [chromium] › tests/e2e/party_hud6.spec.ts:143:5 › HUD 6 @812x375 sa21 › thẻ tên của các bé đứng sát nhau không chồng chữ (luật 14, B-350) (18.6s)
+
+
+  1) [chromium] › tests/e2e/party_hud6.spec.ts:110:5 › HUD 6 @932x430 › cờ TẮT hoặc phòng ≤ 3 bé: HUD y như 0.9.1, không có ô team6 (AC-12-7) 
+
+    TimeoutError: page.waitForFunction: Timeout 90000ms exceeded.
+
+      64 |   await expect.poll(() => ps[0]!.page.evaluate(() => (window as unknown as { __s: { room: { members: unknown[] } } }).__s.room.members.length), { timeout: 30_000 }).toBe(n);
+      65 |   await ps[0]!.page.getByTestId('lobby-start').tap();
+    > 66 |   for (const p of ps.slice(0, Math.min(n, 3))) await p.page.waitForFunction(() => !!window.__mca?.maze() && !!window.__mca.party(), null, { timeout: 90_000 });
+         |                                                             ^
+      67 |   for (const p of ps.slice(0, Math.min(n, 3))) await p.page.waitForTimeout(800);
+      68 |   return ps;
+      69 | }
+        at team (/Users/harry/.claude/jobs/51cfd598/tmp/h399/tests/e2e/party_hud6.spec.ts:66:61)
+        at /Users/harry/.claude/jobs/51cfd598/tmp/h399/tests/e2e/party_hud6.spec.ts:129:19
+
+    Error Context: ../h399pw-x22_hud6/e2e-party_hud6-HUD-6-932x4-26775-1-không-có-ô-team6-AC-12-7--chromium/error-context.md
+
+  2) [chromium] › tests/e2e/party_hud6.spec.ts:110:5 › HUD 6 @812x375 sa21 › cờ TẮT hoặc phòng ≤ 3 bé: HUD y như 0.9.1, không có ô team6 (AC-12-7) 
+
+    TimeoutError: page.waitForFunction: Timeout 90000ms exceeded.
+
+      64 |   await expect.poll(() => ps[0]!.page.evaluate(() => (window as unknown as { __s: { room: { members: unknown[] } } }).__s.room.members.length), { timeout: 30_000 }).toBe(n);
+      65 |   await ps[0]!.page.getByTestId('lobby-start').tap();
+    > 66 |   for (const p of ps.slice(0, Math.min(n, 3))) await p.page.waitForFunction(() => !!window.__mca?.maze() && !!window.__mca.party(), null, { timeout: 90_000 });
+         |                                                             ^
+      67 |   for (const p of ps.slice(0, Math.min(n, 3))) await p.page.waitForTimeout(800);
+      68 |   return ps;
+      69 | }
+        at team (/Users/harry/.claude/jobs/51cfd598/tmp/h399/tests/e2e/party_hud6.spec.ts:66:61)
+        at /Users/harry/.claude/jobs/51cfd598/tmp/h399/tests/e2e/party_hud6.spec.ts:123:19
+
+    Error Context: ../h399pw-x22_hud6/e2e-party_hud6-HUD-6-812x3-71ebd-1-không-có-ô-team6-AC-12-7--chromium/error-context.md
+
+  2 failed
+    [chromium] › tests/e2e/party_hud6.spec.ts:110:5 › HUD 6 @932x430 › cờ TẮT hoặc phòng ≤ 3 bé: HUD y như 0.9.1, không có ô team6 (AC-12-7) 
+    [chromium] › tests/e2e/party_hud6.spec.ts:110:5 › HUD 6 @812x375 sa21 › cờ TẮT hoặc phòng ≤ 3 bé: HUD y như 0.9.1, không có ô team6 (AC-12-7) 
+  7 passed (6.7m)
+end 22:02:48 load=16.97 15.29 17.67
