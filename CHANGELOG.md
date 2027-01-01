@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- (Người Gọi Thú, đang ẩn) Chim bay bên vai bé nên nhìn rõ hơn (K-251231-970).
 - (Người Gọi Thú, đang ẩn) Trên bản đồ đã thấy sói, chim, gấu, thú cây, hổ, cây lớn, sóc của Còi; đòn Còi, Trượng, Roi và 10 chiêu có hiệu ứng riêng; chim soi được bẫy ẩn (K-251231-970).
 - Số lẻ trên màn hình dùng dấu phẩy (4,2%, 1,5s); chỉ số bộ đổi chữ «Tốn mana», «Chiêu Thú» cho dễ hiểu.
 - (Người Gọi Thú, đang ẩn) Màn chọn nghề chia đều các thẻ, thẻ thứ 5–6 không còn bị bẹp; tên «Người Gọi Thú» hiện đủ.

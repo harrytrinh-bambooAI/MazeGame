@@ -59,7 +59,7 @@ describe('GT-9 hình vật thú', () => {
     f.w.beasts.push(beast(1, 'bird', 0, 0, 192));
     f.sprite.x = 777;
     f.sync();
-    expect(f.made.find((o) => o.tex === 'beasts')!.x).toBe(777);
+    expect(f.made.find((o) => o.tex === 'beasts')!.x).toBe(737);
   });
 
   it('đè lên bé thì mờ 50 %, đứng xa thì rõ', () => {

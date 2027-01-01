@@ -42,6 +42,8 @@ const BODY: Record<BeastKind | Animal, [number, number]> = {
 };
 const HERO_BODY: [number, number] = [36, 72];
 export const FADE_ALPHA = 0.5;
+const BIRD_SIDE = 40;
+const BIRD_UP = 48;
 
 /** Thú chớp: đạn nào là hình con gì. null = đạn thường. */
 export const isRushFx = (fx: string) => fx === 'beast_pup' || fx === 'kit_beastmaster_sinhvat_10' || fx === 'kit_beastmaster_sinhvat_40';
@@ -144,15 +146,19 @@ export class BeastView {
     v.ground ??= this.ground(b);
     const own = this.host.heroSprite(b.seat);
     // Chim đi theo hình bé đang hiện; thú khác đứng tại chỗ gọi (+16 = neo chân như nhân vật).
-    const x = b.kind === 'bird' && own ? own.x : b.x;
-    const y = b.kind === 'bird' && own ? own.y : b.y + 16;
-    v.ground?.setPosition(x, y - 16 + (48 * b.r) / 54);
+    const bird = b.kind === 'bird' && own;
+    const gx = bird ? own.x : b.x;
+    const gy = bird ? own.y : b.y + 16;
+    v.ground?.setPosition(gx, gy - 16 + (48 * b.r) / 54);
+    // Chim bay bên vai: đặt đúng chỗ bé thì bị thân bé che, mờ thêm là không thấy.
+    const x = bird ? gx - BIRD_SIDE : gx;
+    const y = bird ? gy - BIRD_UP : gy;
     for (let i = 0; i < v.sprites.length; i++) {
       const at = v.kind === 'grove' ? GROVE_AT[i]! : null;
       const sx = at ? x + at[0] * b.r : x;
       const sy = at ? y + at[1] * b.r : y;
       const s = v.sprites[i]!;
-      s.setPosition(sx, sy).setDepth(DEPTH.actors + sy - 15);
+      s.setPosition(sx, sy).setDepth(DEPTH.actors + (bird ? gy : sy) - 15);
       if (SIDE.includes(b.kind)) s.setFlipX(!!own && (b.kind === 'bird' ? false : sx < own.x));
       s.setAlpha(this.fade(w, sx, sy, BODY[b.kind]));
     }
