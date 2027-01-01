@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: chốt chỉ số Người Gọi Thú (Pháp Sư vẫn đánh mạnh nhất), nút Roi Trói chỉ trói thêm chút để quái không đứng yên mãi, và cách đo trước khi chỉnh sức mạnh; game chưa đổi (K-251231-920).
 - Tài liệu: xong kế hoạch làm Người Gọi Thú (nghề còn ẩn, bản 0.9.9): chia 13 phần việc, hai phần làm được ngay, nghề cũ và máy bản cũ không bị ảnh hưởng; game chưa đổi (Ben, K-251231-916).
 - Tài liệu: bảng số chiêu Người Gọi Thú (10 chiêu × 3 vũ khí, chiêu nhập môn, đòn thường), Pháp Sư vẫn mạnh nhất; số tạm, chưa đo, game chưa đổi.
 - Tài liệu: chốt bỏ nốt hình trái tim (thay bằng bình máu, lá, khiên) và cho khung món đồ hiện đủ thưởng bộ ở bản 0.9.9; tổ có bé rời mời thêm được bạn khác ở bản 1.0.1; game chưa đổi (K-251231-912).

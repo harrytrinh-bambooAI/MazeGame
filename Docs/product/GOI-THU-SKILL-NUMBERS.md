@@ -1,5 +1,5 @@
 # Số liệu chiêu Người Gọi Thú (S99-03)
-Phiên bản: v1.00 · 2027-01-01
+Phiên bản: v1.01 · 2027-01-01 · PO chốt PD-822..827 (K-251231-920)
 Tác giả: (BA) Kane (BA-2) · thẻ K-251231-917 · **mọi số là [TẠM]**, chưa đo bằng bot, chờ Ben soát và Helen / Tiara đo.
 Nguồn: `US-099-GOI-THU.md` v1.03 (099-2..5, 7, 8; Q-Kane-1, 2, 3); `GAMEPLAY-NEXT-PLAN.md` 0B.1, 0B.2; `TRAN-PHAI-ASCENDANCY.md` mục 7; `PO-DECISIONS.md` PD-661, 729, 743, 746, 777, 783, 807; `BALANCE-NEW-CLASSES.md` v1.03 mục 2; số đang chạy `origin/rc/0.9.8` (`classKit.json`, `combat.json`); `K881-BALANCE2.md` (`origin/docs/tc-093`).
 
@@ -82,6 +82,20 @@ Thẻ ghi 4 chiêu cây; PLAN thật có 6 ô "a/b/c" (5 chiêu cây và Bầy S
 - `loi1.3` Sói Đàn: Gọi Sói, Bầy Sói `count` + 1 (Bầy Sói tối đa 4 sói + 4 con = 8 đòn).
 - Số của `he1`, Roi Hoa và các nút còn lại **chưa làm** ở thẻ này.
 
+- `vk3.f0` Roi Trói: `rootMs` **+ 100** (500 → 600 ms) [TẠM] (PD-823).
+
+### 2.4 Chỉ số gốc nghề (PD-822, [TẠM])
+Máu 90 + 10/cấp · công 14 + 3/cấp · mana 100 + 8/cấp · giáp 4 + 0,9/cấp · tốc 205 · hồi mana 3 · `cdr` 10 % (đã nằm trong `classKit.classes`).
+
+### 2.5 Số còn thiếu giao Kane (PD-827): xong trước khi code cây (GT-7), không chặn nghề, vũ khí, 10 chiêu
+| Nút | Cần |
+|---|---|
+| `he1.f0` Gấu Chắn | chiêu chủ, mana, hồi, bán kính, lực kéo (đứng 4 s đã có) |
+| `he1.f1` Dây Siết | chiêu chủ, mana, hồi, bán kính, tầm (trói 3 s đã có; hồi phải dài hơn trói) |
+| `vk3.f1` Roi Hoa | % hồi, tầm tới bạn, giãn cách giữa hai lần hồi |
+
+Các nút khác đã có số (`TRAN-PHAI-ASCENDANCY.md` mục 7, `TECH-099-GOI-THU.md` mục 5). Câu mô tả `vk2.1` phải nói cộng cả sói chớp khi cầm Trượng (TECH-099). Năm chỗ Ben nhờ chỉnh bảng số: 1–4 thuộc Kane, 5 chốt ở PD-823.
+
 ## 3. Đòn thường 3 vũ khí
 
 | Vũ khí | Số | Hệ số mỗi giây | AC |
@@ -110,7 +124,7 @@ Kết quả: dps 66%..73% Pháp Sư · giờ tối đa +22%. **Pháp Sư dẫn �
 ### 4.1 Ô có nguy cơ vượt hoặc hụt
 | Ô | Nguy cơ | Nếu đo thấy vượt |
 |---|---|---|
-| Roi đòn thường + nút Roi Trói (`vk3.f0`, trói + 0,5 s) | trói 1000 ms trên nhịp 850 ms = **quái thường đứng yên mãi** (chưa nút: 59 % thời gian) | nút chỉ + 0,2 s, hoặc Mia đổi AC-099-8-10 |
+| Roi đòn thường + nút Roi Trói (`vk3.f0`, + 0,1 s = 600 ms, PD-823) | 71 % thời gian trói (chưa nút 59 %); đang có buff tốc đánh (nhịp 654 ms) thì gần như đứng yên trong 20 s buff | bỏ phần cộng, đổi nút bằng PD mới |
 | Gọi Sói + Sói Con + Sói Đàn | 1 lần tung 2,0 → 5,0; cả bộ khoảng + 20 % (ước tay, Còi cấp 50 khoảng 80 % Pháp Sư) | hạ sói con còn 0,3 × |
 | Gọi Thú Lớn b (144), Bầy Sói, Rừng Thú b (224) | đông quái thì dps trên vùng cao hơn ước 1 quái | giảm `radius` |
 | Gấu b (kéo, 208) + Trượng, Hổ | gom quái rồi đánh vùng, dễ vượt trần từng vùng | giảm `pull` |
@@ -120,8 +134,10 @@ Kết quả: dps 66%..73% Pháp Sư · giờ tối đa +22%. **Pháp Sư dẫn �
 | Ai | Việc |
 |---|---|
 | Ben | `behavior` của vật thú, chim, sói con; `slowMul` 1 có hợp lệ cho vùng chỉ trói không; gấu 0 sát thương |
-| Mia | chỉ số gốc nghề (máu 90, công 14 + 3/cấp, mana 100 + 8/cấp, giáp 4, tốc 205): US chưa nêu, BA đề xuất; Sói Con với Bầy Sói; Roi Trói |
-| Helen / Tiara | đo 5 vùng × 3 vũ khí, đối chiếu mục 4 |
+| Kane | 3 nút ở mục 2.5 |
+| Helen / Tiara | đo theo điều kiện PD-826 (dưới) |
+
+Điều kiện kết luận (PD-826, theo `NGUONG-DO-NGHE-AN.md` mục 3b): 3 vũ khí × 5 vùng × seed s7–s9 = 45 lượt; đối chứng Pháp Sư + Xạ thủ cùng bản dựng, cùng seed (dùng lại số PD-809 nếu mã sim của hai nghề này không đổi, nếu đổi thì đo lại 30 lượt). **Đạt** khi: N1, N2, N5 đạt; giờ gộp S trong ±25 %; dps S cả nghề và từng vũ khí ≤ 100 % Pháp Sư, cả nghề ≥ 60 % (sàn «đủ vui»); mỗi vùng giờ ≤ + 50 %, dps ≤ 125 %. Bot chỉ bấm K nên chiêu ở L, SPACE chưa được đo: báo cáo ghi rõ. Sói Con + Sói Đàn: đo đứng yên cấp 50 cầm Còi, đủ nút Lối Sói, ≤ 100 % Pháp Sư cùng cấp.
 
 ## 6. Kiểm
 `python3 Docs/product/goi-thu/goithu.py` phải in `ô thiếu: 0 · vi phạm: 0` (30 ô + nhập môn, đúng kiểu, nhập môn = 0,85, biên mana / hồi / sát thương theo mốc, doc và JSON khớp script). `--emit` sinh lại JSON; sửa số thì sửa script, sinh lại, thay dòng bảng.
@@ -129,4 +145,5 @@ Kết quả: dps 66%..73% Pháp Sư · giờ tối đa +22%. **Pháp Sư dẫn �
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2027-01-01 | K-251231-920: PD-822..827 (chỉ số gốc, Roi Trói + 0,1 s, Sói Con / Sói Đàn, 6 ô a/b/c, điều kiện đo, số còn thiếu); số 30 ô không đổi | (PO) Mia |
 | v1.00 | 2027-01-01 | K-251231-917: tạo mới (30 ô, nhập môn, đòn thường, ước sát thương) | (BA) Kane |

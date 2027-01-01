@@ -1,5 +1,5 @@
 # Trấn Phái kiểu Ascendancy: 6 cây cho 6 nghề, mỗi cây một hình, mỗi nhánh một loại vũ khí hoặc hỗ trợ chung, bé có 8 → 12 điểm (TRAN-PHAI-ASCENDANCY)
-Phiên bản: v1.07 · 2026-12-30 · (PO) Mia (PO-1) · thẻ K-251230-461 (Harry góp ý H-49 lần 2, 30/12), K-251230-459, K-251230-451, K-251230-448 · nhánh docs/us-093 · **chờ Harry duyệt (H-49)**
+Phiên bản: v1.08 · 2027-01-01 · (PO) Mia (PO-1) · K-251231-920 (PD-823) · trước đó thẻ K-251230-461 (Harry góp ý H-49 lần 2, 30/12), K-251230-459, K-251230-451, K-251230-448 · nhánh docs/us-093 · **chờ Harry duyệt (H-49)**
 Nguồn: lời Harry 30/12 (giọng nói, nguyên văn): "Lưu ý không phải tree nào cũng giống tree nào. Mỗi hệ nhân vật sẽ khác nhau, tổng cộng có 6 hệ nhân vật. Cho tree trong có thể đi ra mỗi dòng thì hỗ trợ một loại vũ khí khác nhau, hoặc hỗ trợ chung để sao hỗ trợ tổng hợp đầy đủ." và đính chính của Harry (Jarvis chuyển 30/12): "Không phải mỗi hệ mà mỗi nhân vật một cây." (DECISIONS H49-FEEDBACK-3); bản v1.06 cùng tệp (`origin/docs/us-093` ee6151ab, đọc 30/12); PO-DECISIONS v1.54; REVIEW-TP-POE 44618394; **6 nghề, vũ khí, hệ, Lối: `GAMEPLAY-NEXT-PLAN.md` mục 0.4, 0B.1, 3.1 (`origin/release/0.9.3`, đọc 30/12) + DECISIONS PLAN-V003 / PLAN-V004 (28/12)**; 3 nghề có sẵn: `weaponTypes.json`, `engines.json`, `classKit.json` (`origin/release/0.9.3`).
 Loại: yêu cầu sản phẩm (PO), **thay v1.06**: từ 1 khung chung 3 nghề → **6 cây riêng cho 6 nghề, hình khác nhau**; giữ luật chung (Tâm miễn phí, 22–24 điểm mở hết, bé 8 → 12, tên ≤ 2 từ, 0 trùng). Chỉ tài liệu, game không đổi. Xếp bản: 0.9.3 (3 nghề có sẵn); Sát Thủ 0.9.4, Dược Sĩ 0.9.5, Người Gọi Thú 0.9.6 (theo PLAN-1.0-GO).
 
@@ -304,7 +304,7 @@ Ghi chú: nút đầu chuỗi `requires` Tâm; nút kế `requires` nút trướ
 | `vk2.1` | Vũ khí Trượng Thú (VŨ KHÍ, Trượng Bạn Thú [tạm]) | · nhỏ · **1** | **Chỉ Thú** | 🔱🐾 | [tạm] khi cầm Trượng Bạn Thú: `basicMul` +8 % | cấp 10 + TL-beastmaster-10 | Tâm |  |
 | `vk2.2` | Vũ khí Trượng Thú (VŨ KHÍ, Trượng Bạn Thú [tạm]) | ● lớn · **2** | **Chỉ Rộng** | 🔱💥 | [tạm] khi cầm Trượng Bạn Thú: vùng `radius` +0,5 | cấp 20 + TL-beastmaster-20 | `vk2.1` |  |
 | `vk3.1` | Vũ khí Roi (VŨ KHÍ, Roi Dây Leo [tạm]) | ● lớn · **1** | **Roi Dài** | 🌿〰 | [tạm] khi cầm Roi Dây Leo: tầm quất `range` +0,5 | cấp 10 + TL-beastmaster-10 | Tâm |  |
-| `vk3.f0` | Vũ khí Roi (VŨ KHÍ, Roi Dây Leo [tạm]) | ● lớn (rẽ) · **2** | **Roi Trói** | 🌿🪢 | [tạm] khi cầm Roi: trói thêm 0,5 s | cấp 20 + TL-beastmaster-20 | `vk3.1` | `vk3.f1` |
+| `vk3.f0` | Vũ khí Roi (VŨ KHÍ, Roi Dây Leo [tạm]) | ● lớn (rẽ) · **2** | **Roi Trói** | 🌿🪢 | [tạm] khi cầm Roi: trói thêm 0,1 s (PD-823) | cấp 20 + TL-beastmaster-20 | `vk3.1` | `vk3.f1` |
 | `vk3.f1` | Vũ khí Roi (VŨ KHÍ, Roi Dây Leo [tạm]) | ● lớn (rẽ) · **2** | **Roi Hoa** | 🌿🌸 | [tạm] khi cầm Roi: hoa nở hồi nhẹ cho bạn gần | cấp 20 + TL-beastmaster-20 | `vk3.1` | `vk3.f0` |
 | `ht1.1` | Hỗ trợ lông (HỖ TRỢ, chung) | · nhỏ · **1** | **Lông Dày** | 🧥 | [tạm] `def` +7,5 % | cấp 10 + TL-beastmaster-10 | Tâm |  |
 | `ht1.2` | Hỗ trợ lông (HỖ TRỢ, chung) | ● lớn · **2** | **Bước Thú** | 👟 | [tạm] `baseSpeed` +6 % | cấp 20 + TL-beastmaster-20 | `ht1.1` |  |
@@ -437,6 +437,7 @@ Script (`data.py` → `check.py`, từ dữ liệu bảng nút mục 7 và build
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.08 | 2027-01-01 | Roi Trói: trói thêm 0,5 → 0,1 s (PD-823, K-251231-920) | (PO) Mia (PO-1) |
 | v1.07 | 2026-12-30 | Theo lời Harry (H-49 lần 2): **6 cây cho 6 nghề, mỗi cây một hình** (số nhánh 6–9, chuỗi 1–3 nút, rẽ 2 / 3 nút từ Tâm hoặc cuối chuỗi, chuỗi giá khác nhau; tổng 22–24); mỗi nhánh VŨ KHÍ đúng 1 loại vũ khí của nghề, mỗi cây ≥ 1 nhánh HỖ TRỢ chung; thêm cây Sát Thủ / Người Gọi Thú / Dược Sĩ (cấu trúc chốt, số [tạm]); 91 tên; tầng Lối tổng quát; build 8 / 12 mỗi cây; ảnh hưởng Dom / Ben / save; script kiểm; PD-604..609; **thay hiểu nhầm "2 cây / nghề"** · K-251230-461 | (PO) Mia (PO-1) |
 | v1.06 | 2026-12-30 | Theo lời Harry (H-49): giá không đồng dạng (đều 1–1, lệch 1–3, 2–2, rẽ 2), tổng mở hết 24 (chọn 24, không 22), điểm bé 8 → 12 theo mốc 2 / 3 / 3 / 4; 16 nút và 48 tên giữ; hiệu lực theo giá (×1,5 / ×2), nút giá 3 mở cấp 30; build mẫu 8 và 12 điểm; quy đổi save theo giá mới; ảnh hưởng Dom / Ben; script kiểm tổng 24, kiểu nhánh, build 8 / 12, tên 0 trùng; PD-600..603 · K-251230-459 | (PO) Mia (PO-1) |
 | v1.05 | 2026-12-30 | Chốt P1–P6 của Ben (3 nút vũ khí bắn xa sang `rangedDamage`, đổi tên Gậy Nhanh → Gậy Mạnh, Đạn Nhanh → Đạn Mạnh; Lao Cứu = `dash`, Núi Trấn = `slow_zone` thuần; sửa L5, L7, L8, AC-TP-9, AC-TP-16), DQ-R-1 (◆) + DQ-R-2 (HỆ CHIÊU hai nan trên cùng) vào §6; quét trùng tên 0 (PD-596..599); DQ-R-3 để Harry · K-251230-448 | Mia (PO-1) |
