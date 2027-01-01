@@ -184,7 +184,7 @@ export function ClassPad({ app }: { app: App }) {
             })}
           </div>
           <div class="dnp-actions">
-            <button class="btn ghost dnp-try" data-nav data-testid="dnp-try" onClick={() => ((app.padReturn = pick), app.tryClass(pick.classId))}>
+            <button class="btn ghost dnp-try" data-nav data-testid="dnp-try" disabled={busy} onClick={() => ((app.padReturn = pick), app.tryClass(pick.classId))}>
               🎯 Thử
             </button>
             {lock ? (
