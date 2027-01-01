@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (bản 1.0.2): «Giữ Cổng» có hình riêng trong ván: cổng ba mức, cửa quái, ô đứng đánh / đỡ / hồi máu, mũi chỉ đường, cùng kiểu với tranh chọn trò; chưa mở, bé chưa thấy gì mới (K-260101-184).
 - Nội bộ (bản 1.0.2): vẽ sẵn hình trong ván của «Giữ Cổng» (cổng lành, nứt, sắp vỡ; đường quái đi; ô đứng theo vai; quái chờ ra; tiếng); chưa mở, bé chưa thấy gì mới (K-260101-91).
 - Nội bộ (bản 1.0.2): phần thưởng «Giữ Cổng» (thắng lần đầu nhiều vàng và danh hiệu «Người Giữ Cổng», thắng lại ít vàng; một ván chỉ nhận một lần; số chưa đo); chưa mở, bé chưa thấy gì mới (K-260101-82).
 - Nội bộ (bản 1.0.2): «Giữ Cổng» có map riêng và bảng đợt quái cho 1–6 bé (số chưa đo); chưa mở, bé chưa thấy gì mới (K-260101-82).

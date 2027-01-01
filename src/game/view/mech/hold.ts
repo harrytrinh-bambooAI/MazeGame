@@ -1,7 +1,7 @@
 // «Giữ Cổng» (US-102, TECH-102 thẻ C11): hình trong ván: cổng ba mức, đường quái đi, ô đứng theo vai, quái chờ ra, tiếng.
 // Chỉ ĐỌC ảnh chụp cơ chế `hold`; luật ở sim (thẻ C3, C4). Chưa có module `hold` trong sim nên bé không thấy gì.
-// Bố cục là dữ liệu (nhiều cửa, vùng đứng hình bất kỳ) để «Giữ Đèn» dùng lại. Hình: khung sẵn có trong atlas + nét vẽ
-// tạm (vết nứt, ô vai) chờ Dom. Cam chỉ dành cho báo nguy của quái nên không dùng ở đây.
+// Bố cục là dữ liệu (nhiều cửa, vùng đứng hình bất kỳ) để «Giữ Đèn» dùng lại. Hình: atlas `props_hold`
+// (art/src/props_hold.mjs, K-260101-184). Cam chỉ dành cho báo nguy của quái nên không dùng ở đây.
 import type Phaser from 'phaser';
 import type { Content } from '@/content';
 import { TILE } from '@/sim/grid';
@@ -100,11 +100,11 @@ export function holdQueue(content: Content, regionId: string, s: HoldSnap, doors
   return [...out.values()];
 }
 
-const C = { ink: 0x14122b, light: 0xeaf6ff, whole: 0x9fe8ff, road: 0xbfe6ff } as const;
+const ART = 'props_hold';
+/** Vùng chưa có hình riêng (vòng của «Giữ Đèn») vẽ bằng nét. */
 const ZONE_COLOR: Record<HoldRole, number> = { shield: 0x4fc3ff, sword: 0xc9b6ff, plus: 0x5ee06a, ring: 0x9fe8ff };
-const ZONE_ICON: Partial<Record<HoldRole, string>> = { shield: '🛡', sword: '⚔️' };
-/** Khung cửa atlas tối dần theo mức. */
-const GATE_TINT: Record<GateStage, number> = { whole: 0xffffff, cracked: 0x9aa0b4, breaking: 0x5a5566 };
+/** Hình cao `n` khung: ô đầu, ô cuối, các ô giữa luân phiên. */
+const slice = (i: number, cells: number, n: number) => (i === 0 ? 0 : i === cells - 1 ? n - 1 : 1 + ((i - 1) % (n - 2)));
 const PULSE_GAP = 340; // ≤ 3 lần chớp mỗi giây (AC-102-3-6)
 const PULSE_MS = 150;
 const HIT_SOUND_GAP = 1000;
@@ -143,65 +143,24 @@ export function createHoldView(scene: Phaser.Scene, world: World, snap: HoldSnap
 
   // Đường quái đi: nền lối + mũi chỉ hướng (đứng yên), có từ trước khi quái ra (AC-102-4-4).
   for (const c of layout.road) img(`tiles_${region}`, 'floor_path', mid(c.tx), mid(c.ty), DEPTH.floorFx);
-  const arrows = scene.add.graphics().setDepth(DEPTH.floorObjects).setName('road-arrows');
   layout.doors.forEach((cells, d) => {
+    cells.forEach((c, i) => img(ART, `door_${slice(i, cells.length, 3)}`, mid(c.tx), mid(c.ty), DEPTH.floorObjects));
     const route = holdRoute(layout, d);
     for (let i = 1; i < route.length - 1; i += 2) {
       const [at, next] = [route[i]!, route[i + 1]!];
-      const [dx, dy] = [next.tx - at.tx, next.ty - at.ty];
-      const [x, y] = [mid(at.tx), mid(at.ty)];
-      for (const [width, color, alpha] of [[9, C.ink, 0.7], [4, C.road, 0.95]] as const) {
-        arrows.lineStyle(width, color, alpha).beginPath();
-        arrows.moveTo(x - dx * 8 - dy * 13, y - dy * 8 - dx * 13).lineTo(x + dx * 8, y + dy * 8);
-        arrows.lineTo(x - dx * 8 + dy * 13, y - dy * 8 + dx * 13).strokePath();
-      }
+      img(ART, 'road_arrow', mid(at.tx), mid(at.ty), DEPTH.floorObjects)?.setRotation(Math.atan2(next.ty - at.ty, next.tx - at.tx));
     }
-    arrows.lineStyle(4, C.road, 0.9);
-    outline(cells, (x0, y0, x1, y1) => arrows.lineBetween(x0, y0, x1, y1));
   });
 
-  // Cổng: một khung cửa atlas mỗi ô, dấu hỏng vẽ đè lên.
+  // Cổng: mỗi ô một khung, đổi khung theo mức.
   const gateDepth = DEPTH.actors + (Math.max(...layout.gate.map((c) => c.ty)) + 1) * TILE;
-  const doors = layout.gate.map((c) => ({ x: mid(c.tx), img: img(`tiles_${region}`, 'door_locked', mid(c.tx), mid(c.ty), gateDepth - 1) }));
+  const gateFrame = (stage: GateStage, i: number) => `gate_${stage}_${slice(i, layout.gate.length, 4)}`;
+  const doors = layout.gate.map((c, i) => ({ x: mid(c.tx), img: img(ART, gateFrame('whole', i), mid(c.tx), mid(c.ty), gateDepth - 1) }));
   const marks = scene.add.graphics().setDepth(gateDepth).setName('gate-marks');
 
   const drawGate = (stage: GateStage, pulse: boolean) => {
-    for (const d of doors) d.img?.setTint(GATE_TINT[stage]);
+    doors.forEach((d, i) => d.img?.setFrame(gateFrame(stage, i)));
     marks.clear();
-    if (stage === 'whole') {
-      marks.lineStyle(9, C.ink, 0.8);
-      outline(layout.gate, (x0, y0, x1, y1) => marks.lineBetween(x0, y0, x1, y1));
-      marks.lineStyle(5, C.whole, 1);
-      outline(layout.gate, (x0, y0, x1, y1) => marks.lineBetween(x0, y0, x1, y1));
-    } else if (stage === 'cracked') {
-      // khung đứt quãng: chỉ còn hai đầu mỗi cạnh
-      marks.lineStyle(5, C.whole, 0.7);
-      outline(layout.gate, (x0, y0, x1, y1) => {
-        const [qx, qy] = [(x1 - x0) / 4, (y1 - y0) / 4];
-        marks.lineBetween(x0, y0, x0 + qx, y0 + qy).lineBetween(x1 - qx, y1 - qy, x1, y1);
-      });
-    }
-    if (stage !== 'whole') {
-      layout.gate.forEach((c, i) => {
-        const [x, y] = [c.tx * TILE, c.ty * TILE];
-        const flip = i % 2 ? -1 : 1;
-        const crack = (pts: readonly (readonly [number, number])[]) => {
-          for (const [width, color] of [[7, C.ink], [3, C.light]] as const) {
-            marks.lineStyle(width, color, 1).beginPath();
-            pts.forEach(([px, py], k) => marks[k ? 'lineTo' : 'moveTo'](x + TILE / 2 + flip * px, y + py));
-            marks.strokePath();
-          }
-        };
-        crack([[-6, 2], [8, 20], [-9, 34], [5, 50]]);
-        if (stage === 'breaking') {
-          crack([[28, 8], [10, 26], [22, 44], [4, 62]]);
-          crack([[-28, 26], [-12, 34], [-24, 52]]);
-          marks.fillStyle(C.ink, 1).fillTriangle(x, y, x + 30, y, x, y + 24);
-          marks.fillTriangle(x + TILE, y + TILE, x + TILE - 28, y + TILE, x + TILE, y + TILE - 30);
-          marks.fillTriangle(x + TILE, y + 18, x + TILE, y + 44, x + TILE - 20, y + 30);
-        }
-      });
-    }
     if (pulse) for (const c of layout.gate) marks.fillStyle(0xffffff, 0.35).fillRect(c.tx * TILE, c.ty * TILE, TILE, TILE);
   };
 
@@ -210,9 +169,9 @@ export function createHoldView(scene: Phaser.Scene, world: World, snap: HoldSnap
   const centre = (cells: readonly Cell[]) => ({ x: cells.reduce((a, c) => a + mid(c.tx), 0) / cells.length, y: cells.reduce((a, c) => a + mid(c.ty), 0) / cells.length });
   for (const z of layout.zones) {
     const { x, y } = centre(z.cells);
-    const icon = ZONE_ICON[z.role];
-    if (icon) label(x, y - 8, icon, 48, DEPTH.floorObjects + 2);
+    img(ART, `role_${z.role}`, x, y - 8, DEPTH.floorObjects + 2);
   }
+  let pads: Phaser.GameObjects.Image[] = [];
   let portraits: Obj[] = [];
   const portrait = (seat: number, x: number, y: number) => {
     const prof = seat === host.mySeat ? host.app?.character : null;
@@ -224,21 +183,26 @@ export function createHoldView(scene: Phaser.Scene, world: World, snap: HoldSnap
   };
   const drawZones = (inside: readonly number[][]) => {
     floor.clear();
-    for (const p of portraits) p.destroy();
+    for (const p of [...pads, ...portraits]) p.destroy();
+    pads = [];
     portraits = [];
     layout.zones.forEach((z, i) => {
       const seats = inside[i]!;
-      const color = ZONE_COLOR[z.role];
-      for (const c of z.cells) floor.fillStyle(color, seats.length ? 0.38 : 0.1).fillRect(c.tx * TILE + 3, c.ty * TILE + 3, TILE - 6, TILE - 6);
-      floor.lineStyle(seats.length ? 7 : 3, color, seats.length ? 1 : 0.75);
-      outline(z.cells, (x0, y0, x1, y1) => {
-        if (seats.length) floor.lineBetween(x0, y0, x1, y1);
-        else for (let t = 0; t < 1; t += 0.4) floor.lineBetween(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, x0 + (x1 - x0) * (t + 0.2), y0 + (y1 - y0) * (t + 0.2));
+      const has = new Set(z.cells.map(key));
+      const art = z.cells.flatMap((c) => {
+        // một khung góc, lật theo vị trí của ô trong vùng 2×2
+        const pad = img(ART, `zone_${z.role}_${seats.length ? 'on' : 'off'}`, mid(c.tx), mid(c.ty), DEPTH.floorObjects + 1);
+        return pad ? [pad.setFlip(has.has(key({ tx: c.tx - 1, ty: c.ty })), has.has(key({ tx: c.tx, ty: c.ty - 1 })))] : [];
       });
-      if (z.role === 'plus') {
-        const { x, y } = centre(z.cells); // dấu cộng xanh lá (PD-915)
-        floor.fillStyle(C.ink, 1).fillRect(x - 11, y - 25, 22, 50).fillRect(x - 25, y - 11, 50, 22);
-        floor.fillStyle(color, 1).fillRect(x - 7, y - 21, 14, 42).fillRect(x - 21, y - 7, 42, 14);
+      pads.push(...art);
+      if (!art.length) {
+        const color = ZONE_COLOR[z.role];
+        for (const c of z.cells) floor.fillStyle(color, seats.length ? 0.38 : 0.1).fillRect(c.tx * TILE + 3, c.ty * TILE + 3, TILE - 6, TILE - 6);
+        floor.lineStyle(seats.length ? 7 : 3, color, seats.length ? 1 : 0.75);
+        outline(z.cells, (x0, y0, x1, y1) => {
+          if (seats.length) floor.lineBetween(x0, y0, x1, y1);
+          else for (let t = 0; t < 1; t += 0.4) floor.lineBetween(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, x0 + (x1 - x0) * (t + 0.2), y0 + (y1 - y0) * (t + 0.2));
+        });
       }
       const { x, y } = centre(z.cells);
       seats.forEach((seat, k) => portrait(seat, x + (k - (seats.length - 1) / 2) * 50, y + 38));
@@ -247,9 +211,7 @@ export function createHoldView(scene: Phaser.Scene, world: World, snap: HoldSnap
 
   // Quái đang chờ ra: hình quái sẵn có + số con, đứng ở cửa.
   let waiting: Obj[] = [];
-  const back = scene.add.graphics().setDepth(DEPTH.floorObjects + 1).setName('queue-back');
   const drawQueue = (queue: readonly Waiting[]) => {
-    back.clear();
     for (const o of waiting) o.destroy();
     waiting = [];
     const used = layout.doors.map(() => 0);
@@ -258,7 +220,8 @@ export function createHoldView(scene: Phaser.Scene, world: World, snap: HoldSnap
       const at = used[q.door]!++;
       const c = cells[at % cells.length]!;
       const [x, y] = [mid(c.tx) + Math.floor(at / cells.length) * TILE, mid(c.ty)];
-      back.fillStyle(C.ink, 0.65).fillCircle(x, y, TILE * 0.44);
+      const slot = img(ART, 'queue_slot', x, y, DEPTH.floorObjects + 1);
+      if (slot) waiting.push(slot);
       const atlas = world.content.enemies.get(q.enemy)?.atlas;
       const face = atlas ? img(atlas, 'idle_down/00', x - 10, y - 10, DEPTH.actors + y) : null;
       if (face) waiting.push(face.setScale(0.6 / RES));

@@ -1,4 +1,5 @@
 // C11 (K-260101-91): hình trong ván của «Giữ Cổng», vẽ từ ảnh chụp cơ chế GIẢ (luật ở C3/C4 chưa có).
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.hoisted(() => {
@@ -29,6 +30,7 @@ function fakeScene(opts: { reduce?: boolean } = {}) {
         t.ops.push([k, ...args]);
         if (k === 'clear') t.ops = [];
         if (k === 'setPosition') [t.x, t.y] = args as [number, number];
+        if (k === 'setFrame') t['frame'] = args[0];
         if (k === 'setVisible') t.visible = args[0] as boolean;
         if (k === 'destroy') t.alive = false;
         if (k === 'setName') t['name'] = args[0];
@@ -44,7 +46,7 @@ function fakeScene(opts: { reduce?: boolean } = {}) {
       image: (x: number, y: number, key: string, frame: string) => make('image', { x, y, key, frame }),
       text: (x: number, y: number, text: string) => make('text', { x, y, text }),
     },
-    cache: { json: { get: () => ({ atlases: ['tiles_forest', 'creep_soi_thep', 'creep_bo_phao', 'creep_te_te'].map((key) => ({ key })) }) } },
+    cache: { json: { get: () => ({ atlases: ['tiles_forest', 'props_hold', 'creep_soi_thep', 'creep_bo_phao', 'creep_te_te'].map((key) => ({ key })) }) } },
     textures: { exists: () => true, get: () => ({ has: () => true }) },
     app: { store: { get: () => ({ settings: { reduceMotion: !!opts.reduce } }) }, character: { classId: 'mage', gender: 'female' } },
     mySeat: 0,
@@ -75,20 +77,24 @@ describe('cổng ba mức', () => {
     expect([100, 61, 60, 31, 30, 1, 0].map(gateStage)).toEqual(['whole', 'whole', 'cracked', 'cracked', 'breaking', 'breaking', 'breaking']);
   });
 
-  it('ba mức khác nhau bằng HÌNH, không chỉ bằng màu (ảnh xám vẫn đọc được)', () => {
-    const shape = (hp: number) => mount(snap({ hp })).drawn('gate-marks').ops.map((p) => p[0]);
-    const count = (ops: string[], name: string) => ops.filter((o) => o === name).length;
-    const [a, b, c] = [shape(100), shape(50), shape(10)];
-    expect(count(a, 'strokePath')).toBe(0); // lành: không vết nứt
-    expect(count(b, 'strokePath')).toBeGreaterThan(0);
-    expect(count(c, 'strokePath')).toBeGreaterThan(count(b, 'strokePath'));
-    expect(count(a, 'fillTriangle')).toBe(0);
-    expect(count(c, 'fillTriangle')).toBeGreaterThan(0); // sắp vỡ: mẻ mất từng mảng
+  const gate = (t: ReturnType<typeof mount>) => t.live().filter((o) => String(o['frame']).startsWith('gate_')).map((o) => o['frame']);
+
+  it('mỗi mức một bộ khung riêng, mỗi ô cổng một khung, đổi ngay khi máu cổng qua ngưỡng', () => {
+    const s = snap();
+    const t = mount(s);
+    for (const [hp, stage] of [[100, 'whole'], [50, 'cracked'], [10, 'breaking']] as const) {
+      s.hp = hp;
+      t.view.update(0, 2000);
+      expect(gate(t)).toEqual(HOLD_LAYOUT.gate.map((_, i) => `gate_${stage}_${i}`));
+    }
   });
 
-  it('dùng khung cửa có sẵn trong atlas cho từng ô cổng', () => {
-    const t = mount(snap());
-    expect(t.live().filter((o) => o['frame'] === 'door_locked')).toHaveLength(HOLD_LAYOUT.gate.length);
+  it('ba mức khác nhau bằng HÌNH (ảnh xám vẫn đọc được), khác cửa khoá thường', () => {
+    const atlas = JSON.parse(readFileSync('public/assets/atlases/props_hold.json', 'utf8')) as { frames: Record<string, unknown> };
+    for (const stage of ['whole', 'cracked', 'breaking']) for (const i of [0, 1, 2, 3]) expect(atlas.frames).toHaveProperty([`gate_${stage}_${i}`]);
+    const svg = (n: string) => readFileSync(`art/tiles/props_hold/${n}.svg`, 'utf8').replace(/#[0-9A-Fa-f]{6}/g, ''); // bỏ màu, chỉ còn hình
+    for (const i of [0, 1, 2, 3]) expect(new Set(['whole', 'cracked', 'breaking'].map((st) => svg(`gate_${st}_${i}`))).size).toBe(3);
+    expect(mount(snap()).live().filter((o) => o['frame'] === 'door_locked')).toEqual([]);
   });
 });
 
@@ -132,7 +138,7 @@ describe('đường quái đi', () => {
   });
 
   it('vẽ mũi chỉ đường trước khi quái ra', () => {
-    expect(mount(snap()).drawn('road-arrows').ops.filter((p) => p[0] === 'strokePath').length).toBeGreaterThan(6);
+    expect(mount(snap()).live().filter((o) => o['frame'] === 'road_arrow').length).toBeGreaterThan(6);
   });
 });
 
@@ -141,6 +147,8 @@ describe('ô đứng của từng vai', () => {
     const heroes = [{ tx: 13, ty: 7 }, { tx: 14, ty: 4 }];
     const t = mount(snap({ counted: [true, false] }), { heroes });
     expect(t.state().lit).toEqual(['shield']);
+    const zones = t.live().map((o) => String(o['frame'])).filter((f) => f.startsWith('zone_'));
+    expect([...new Set(zones)].sort()).toEqual(['zone_plus_off', 'zone_shield_on', 'zone_sword_off']);
     expect(t.live().filter((o) => o['key'] === 'icons_portraits' || o['name'] === 'portrait')).toHaveLength(1);
   });
 
@@ -205,6 +213,10 @@ describe('luật chung', () => {
       const colors = t.objs.flatMap((o) => o.ops.filter((p) => /Style$|^setTint$/.test(p[0])).map((p) => p[p[0] === 'lineStyle' ? 2 : 1] as number));
       expect(colors.filter(ORANGE)).toEqual([]);
     }
+    const dir = 'art/tiles/props_hold';
+    const used = readdirSync(dir).flatMap((f) => [...readFileSync(`${dir}/${f}`, 'utf8').matchAll(/#([0-9A-Fa-f]{6})/g)].map((m) => parseInt(m[1]!, 16)));
+    expect(used.length).toBeGreaterThan(100);
+    expect(used.filter(ORANGE)).toEqual([]);
   });
 
   it('chưa có module luật `hold` thì bé không thấy gì', () => {

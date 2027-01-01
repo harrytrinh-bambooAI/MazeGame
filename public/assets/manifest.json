@@ -1235,6 +1235,18 @@
       }
     },
     {
+      "key": "props_hold",
+      "group": "props_hold",
+      "png": {
+        "1": "atlases/props_hold.png",
+        "2": "atlases/props_hold@2x.png"
+      },
+      "json": {
+        "1": "atlases/props_hold.json",
+        "2": "atlases/props_hold@2x.json"
+      }
+    },
+    {
       "key": "props_quest",
       "group": "props_quest",
       "png": {
@@ -21861,6 +21873,7 @@
       "pet_titach",
       "pet_turtle",
       "props_echo",
+      "props_hold",
       "props_quest",
       "ranger_f-0",
       "ranger_f-1",

@@ -24,7 +24,7 @@
   const level = holdLevel('hold:gate:forest:1', 'forest', 1);
   const heroes = [[13, 7], [14, 4], [15, 12]].map(([tx, ty]) => ({ pos: { x: (tx + 0.5) * TILE, y: (ty + 0.5) * TILE } }));
   const snap = { ph: q.get('ph') ?? 'prep', wave: 2, round: 1, hp: Number(q.get('hp') ?? 100), size: 3, sent: Number(q.get('sent') ?? 0), counted: [true, true, false] };
-  const WANT = new Set(['tiles_forest', 'creep_soi_thep', 'creep_bo_phao', 'creep_te_te', 'icons_portraits', 'mage_f', 'guardian_m']);
+  const WANT = new Set(['tiles_forest', 'props_hold', 'creep_soi_thep', 'creep_bo_phao', 'creep_te_te', 'icons_portraits', 'mage_f', 'guardian_m']);
 
   class Preview extends Phaser.Scene {
     preload() {
@@ -48,8 +48,9 @@
       const world = { content: getContent(), level, heroes };
       const view = createHoldView(this, world, snap, holdLayout(HOLD_LAYOUT));
       const cam = this.cameras.main;
-      // `map`: thấy cả map. Mặc định: đúng độ phóng trong ván (1), canh vào cổng.
+      // `map`: thấy cả map. Mặc định: đúng độ phóng trong ván (1), canh vào cổng; `door`: canh vào cửa quái.
       if (q.has('map')) cam.setZoom(720 / (g.h * TILE)).centerOn((g.w * TILE) / 2, (g.h * TILE) / 2);
+      else if (q.has('door')) cam.centerOn(8 * TILE, 5 * TILE);
       else cam.centerOn(13.5 * TILE, 7.5 * TILE);
       view.update(0, 1000);
       // Bài e2e tự bước đồng hồ view để chụp đúng lúc.
