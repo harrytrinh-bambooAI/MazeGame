@@ -1,4 +1,8 @@
-import { portraitOf, heroAtlas, portraitFrame } from '@/domain/character/look';
+import { portraitOf, heroAtlas, portraitFrame, type Kid } from '@/domain/character/look';
+import { PRACTICE_ID } from '@/domain/character/practice';
+import { HERO_GATE } from '@/domain/commands/heroCommands';
+import { CreateTwoStep, KID_PRESET } from './createTwoStep';
+import { PracticeBar, PracticePick } from './practicePick';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import type { ClassId } from '@/content';
@@ -6,6 +10,7 @@ import type { CharacterRecord, Gender } from '@/domain/records';
 import { nameKey } from '@/domain/character/character';
 import { titleOf } from '@/domain/character/collection';
 import { BaseScreen } from './base';
+import { ClassPad } from './classPad';
 import { CoopIcon, Icon, itemIconFrame } from './icons';
 import type { ItemRecord } from '@/domain/records';
 import { isShortRun } from '@/domain/race';
@@ -89,10 +94,13 @@ export function Root({ app }: { app: App }) {
       {screen === 'journeys' && <JourneysOverlay app={app} />}
       {screen === 'help' && <HelpScreen app={app} />}
       {screen === 'station' && <StationScreen app={app} />}
+      {screen === 'classpad' && <ClassPad app={app} />}
       <RaceLayer app={app} />
       <RestNudge app={app} />
       <QuestBoard />
       {screen === 'playing' && <MapFullHost app={app} />}
+      <PracticeBar app={app} />
+      {screen === 'practicepick' && <PracticePick app={app} />}
       <TierUnlocked app={app} />
       <CharPanel app={app} />
       <PartyPing app={app} />
@@ -529,6 +537,7 @@ const HERO_PRESET: Record<string, { name: string; gender: Gender }> = {
 function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => void; onCreated?: (c: CharacterRecord) => void }) {
   const [classId, setClassId] = useState<ClassId>('guardian');
   const [gender, setGender] = useState<Gender>('male');
+  const [kid, setKid] = useState<Kid>('sua'); // DN-9: chỉ dùng khi cờ HERO_PICK_LIVE bật
   // DR-02 / PD-561: tên điền sẵn theo nghề (tên còn trống đầu tiên), bé chưa gõ thì đổi nghề đổi tên theo; 🎲 chỉ lấy trong Sữa / Bơ / Kem.
   const presetNames = Object.values(HERO_PRESET).map((p) => p.name);
   const freeName = (first: string | undefined) => [first ?? '', ...presetNames].find((n) => n && !app.nameProblem(n)) ?? first ?? ''; // hết tên trống: giữ tên nghề, nameProblem báo lý do (AC-E1-1-9)
@@ -545,7 +554,7 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
     enterAppMode(); // ngay trong sự kiện chạm/phím: toàn màn hình + khóa ngang (trình duyệt trên máy cảm ứng)
     setBusy(true);
     try {
-      const c = await app.createCharacter({ name, classId, gender });
+      const c = await app.createCharacter({ name, classId, gender, ...(HERO_GATE.live && { kid }) });
       if (idFlowOn()) return onCreated?.(c); // Title hiện ID (CreateCharacter bị gỡ khi danh sách có người đầu tiên)
       await app.play(c.id);
     } catch (e) {
@@ -572,6 +581,53 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
   const msg = error || (name.trim() ? problem : touched ? problem : null);
   const sx = gender === 'female' ? 'f' : 'm';
   const cls = app.content.classes.get(classId);
+  const classes = [...app.content.classes.values()].filter((c) => (c.id !== 'assassin' || app.cls2) && (c.id !== 'alchemist' || app.cls3) && (c.id !== 'beastmaster' || app.cls4));
+  const onName = (v: string) => {
+    setName(v);
+    setNameAuto(false);
+    setError('');
+  };
+  const corner = (
+    <>
+      <InstallButton />
+      {idFlowOn() && (
+        <button class="btn ghost" data-nav data-testid="login-by-id" aria-label="Vào bằng ID" onClick={() => setById(true)}>
+          🆔
+        </button>
+      )}
+    </>
+  );
+  if (HERO_GATE.live) {
+    /** AC-100-1-3, 1-4: đổi bé thì giới đặt sẵn theo bé, tên chưa gõ đi theo bé; chạm lại bé đang chọn giữ giới bé đã đổi. */
+    const pickKid = (k: Kid) => {
+      if (k === kid) return;
+      setKid(k);
+      setGender(KID_PRESET[k].gender);
+      if (nameAuto) setName(freeName(KID_PRESET[k].name));
+    };
+    return (
+      <CreateTwoStep
+        classes={classes}
+        kid={kid}
+        onKid={pickKid}
+        gender={gender}
+        onGender={setGender}
+        classId={classId}
+        onClass={setClassId}
+        name={name}
+        onName={onName}
+        msg={msg}
+        error={error}
+        blocked={!!problem}
+        busy={busy}
+        canDice={presetNames.filter((n) => !app.nameProblem(n)).length >= 2}
+        onDice={dice}
+        onStart={() => void start()}
+        onBack={onBack && back}
+        corner={corner}
+      />
+    );
+  }
   return (
     <div class="overlay center lobby-reg" ref={ref} style={{ '--cls': cls?.color ?? '#2F6BFF' }}>
       <div class="panel wide lobby-panel" role="dialog" aria-label="Người chơi mới. Bạn là ai trong Đội Thám Hiểm?">
@@ -607,11 +663,7 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
                 placeholder={`Ví dụ: ${HERO_PRESET[classId]?.name ?? 'Sữa'}`}
                 value={name}
                 onFocus={(e) => (e.target as HTMLInputElement).select()}
-                onInput={(e) => {
-                  setName((e.target as HTMLInputElement).value);
-                  setNameAuto(false);
-                  setError('');
-                }}
+                onInput={(e) => onName((e.target as HTMLInputElement).value)}
                 onKeyDown={(e) => e.key === 'Enter' && void start()}
               />
               <button
@@ -630,8 +682,9 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
               {msg ?? (name.trim() ? '✓ Tên dùng được' : '')}
             </small>
           </label>
-          <div class={`classes${app.cls4 ? ' has-cls4' : ''}`}>
-            {[...app.content.classes.values()].filter((c) => (c.id !== 'assassin' || app.cls2) && (c.id !== 'alchemist' || app.cls3) && (c.id !== 'beastmaster' || app.cls4)).map((c) => {
+          {/* K-251231-966: từ 5 thẻ trở lên (?cls2&cls3 không cls4) cũng chia đều một hàng. */}
+          <div class={`classes${app.cls4 || classes.length > 4 ? ' has-cls4' : ''}`}>
+            {classes.map((c) => {
               const info = CLASS_INFO[c.id];
               const hg = (HERO_PRESET[c.id]?.gender ?? gender) === 'female' ? 'f' : 'm';
               return (
@@ -675,12 +728,7 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
           </button>
         </div>
         <div class="lobby-corner">
-          <InstallButton />
-          {idFlowOn() && (
-            <button class="btn ghost" data-nav data-testid="login-by-id" aria-label="Vào bằng ID" onClick={() => setById(true)}>
-              🆔
-            </button>
-          )}
+          {corner}
           {onBack && (
             <button class="btn ghost" data-nav onClick={onBack} aria-label="Quay lại">
               ←
@@ -713,7 +761,7 @@ function Pause({ app }: { app: App }) {
   const rest = useStore(app.store, (s) => s.restNudge);
   const levelId = useStore(app.store, (s) => s.levelId) ?? '';
   // Chơi cùng mọi lúc (DES-BAG-01 §3.2): ẩn khi đã ở ván chơi chung / đua / chạy nhanh; mờ khi đánh boss (boss không lưu giữa trận).
-  const canParty = !app.party && !isShortRun(levelId);
+  const canParty = !app.party && !isShortRun(levelId) && levelId !== PRACTICE_ID;
   const inBoss = levelId.startsWith('boss:');
   const storyRun = /\|s=/.test(levelId); // HOTFIX 0.7.7: "Chơi tiếp" chỉ cho màn cốt truyện; mê cung tự do ghi "Tiếp tục"
   const ch = app.character ? app.service.view(app.character.id) : undefined;

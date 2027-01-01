@@ -1,0 +1,46 @@
+/* DN-10: Bệ Đổi Nghề (CLASS-CHANGE-100 B1–B5). Ba cột: bé · 6 nghề · "sẽ có gì". */
+.panel.wide.dnp { display: grid; grid-template-columns: minmax(0, 214fr) minmax(0, 264fr) minmax(140px, 160fr); grid-template-rows: 46px minmax(0, 1fr); gap: 6px 10px; width: min(860px, 100%); height: min(440px, 100%); max-height: 100%; padding: 6px 10px; box-sizing: border-box; overflow: hidden; text-align: center }
+.dnp-top { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-width: 0 }
+.dnp-top h2 { margin: 0; font-size: 18px; white-space: nowrap }
+.dnp-note { margin: 0 0 0 auto; display: flex; align-items: center; gap: 6px; min-width: 0; padding: 4px 10px; border: 2px solid #3f8f3a; border-radius: 12px; font-size: 13px; line-height: 1.2 }
+.dnp-note.locked, .dnp-note.warn { border-color: #ffd84a }
+.dnp .dnp-x { flex: none; display: grid; place-items: center; width: 46px; min-width: 46px; height: 46px; padding: 0; font-size: 20px }
+
+.dnp-me { display: flex; flex-direction: column; gap: 5px; min-width: 0; min-height: 0 }
+.dnp-hero { position: relative; flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 4px; overflow: hidden; background: radial-gradient(ellipse 40% 7% at 50% 88%, color-mix(in srgb, var(--cls) 70%, transparent), transparent) }
+.dnp-hero > span { flex: none; display: flex }
+.dnp-hero.two > span { margin: 0 -22px }
+.dnp-hero > b { position: relative; z-index: 1; color: #ffd84a }
+.dnp-hero .asprite { position: relative; flex: none }
+.dnp-kids, .dnp-genders { display: flex; justify-content: center; gap: 6px; flex: none }
+.dnp .dnp-pick { position: relative; display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 56px; height: 48px; padding: 0 8px; color: var(--text); background: #1a1d40; border: 2px solid var(--line); border-radius: 12px; white-space: nowrap; cursor: pointer }
+.dnp .dnp-gender { height: 44px; min-width: 70px; font-size: 13px }
+
+.dnp-classes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 6px; min-width: 0; min-height: 0 }
+.dnp .dnp-card { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; min-height: 0; padding: 3px; color: var(--text); background: color-mix(in srgb, var(--class-color, #2f6bff) 18%, #1a1d40); border: 2px solid color-mix(in srgb, var(--class-color, #2f6bff) 45%, transparent); border-radius: 12px; overflow: hidden; cursor: pointer }
+/* Viền dày sáng = đang xem; ✔ = đang chơi. */
+.dnp .dnp-pick[aria-checked='true'], .dnp .dnp-card[aria-checked='true'] { border: 3px solid var(--cyan); box-shadow: 0 0 12px color-mix(in srgb, var(--cyan) 55%, transparent) }
+.dnp-card.playing::after, .dnp-pick[aria-checked='true']::after { content: '✔'; position: absolute; top: 1px; right: 1px; width: 16px; height: 16px; border-radius: 50%; background: #7ce85a; color: #10240a; font-size: 11px; line-height: 16px }
+.dnp-pic { position: relative; flex: 1 1 0; align-self: stretch; min-height: 0; overflow: hidden }
+.dnp-pic .asprite { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) }
+.dnp-name { display: flex; align-items: center; justify-content: center; gap: 2px; flex: none; max-width: 100%; font-family: var(--font-title); font-size: 11px; line-height: 1.1 }
+
+.dnp-side { display: flex; flex-direction: column; gap: 5px; min-width: 0; min-height: 0 }
+.dnp-side h3 { margin: 0; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 15px; white-space: nowrap }
+.dnp-skills { display: flex; justify-content: center; gap: 4px }
+.dnp-skill { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border: 2px solid var(--line); border-radius: 10px }
+.dnp-skill.dnp-dim { border-style: dashed }
+/* Chiêu chưa mở: hình vẫn rõ, thêm dấu khoá. */
+.dnp-lock { position: absolute; right: -4px; bottom: -4px; font-size: 13px; line-height: 1 }
+.dnp-gear { display: grid; grid-template-columns: repeat(6, minmax(0, 22px)); justify-content: center; gap: 2px }
+.dnp-slot { display: grid; place-items: center; aspect-ratio: 1; border: 1px solid #4d6bd8; border-radius: 6px; overflow: hidden }
+.dnp-slot.empty { opacity: .4; border-style: dashed }
+.dnp-slot.starter { border: 2px solid #ffd84a }
+.dnp-actions { margin-top: auto; display: flex; flex-direction: column; gap: 5px }
+.dnp .dnp-actions .btn, .dnp-go { min-height: 44px; padding: 4px 8px }
+.dnp .dnp-actions .dnp-go { min-height: 56px; font-size: 18px }
+.dnp .dnp-actions .btn.locked { opacity: .7 }
+.dnp-go.playing-now { display: flex; align-items: center; justify-content: center; border: 2px solid #7ce85a; border-radius: 14px; font-weight: 800 }
+/* Đang khoá mê cung có ba nút: thu thấp cho vừa 667×375. */
+.dnp .dnp-actions:has(.dnp-resume) .dnp-go { min-height: 46px }
+@media (prefers-reduced-motion: reduce) { .dnp * { transition: none; animation: none } }

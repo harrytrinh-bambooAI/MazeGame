@@ -1,0 +1,25 @@
+/* DN-12 D1, D2. Nút ≥ 44 px, không cuộn dọc ở 667×375; viền sáng + số, không dựa vào màu; không hiệu ứng chuyển cảnh. */
+.practice-bar { position: fixed; z-index: 40; top: calc(8px + var(--sa-t, 0px)); right: calc(8px + var(--sa-r, 0px)); display: flex; gap: 8px; pointer-events: auto }
+.practice-bar .btn { position: static; min-height: 52px; min-width: 110px; margin: 0; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap }
+.panel.wide.prp { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px; padding: 8px; max-height: 100%; overflow: hidden }
+.prp-top { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px }
+.prp-top h2 { margin: 0; font-size: 18px; white-space: nowrap }
+.prp-slots { display: flex; gap: 6px; margin-right: auto }
+.prp-slot, .prp-skill, .prp-card, .prp-lane { position: relative; display: grid; place-items: center; border: 2px solid var(--line); border-radius: 12px; background: #1c2045; color: inherit; font: inherit; cursor: pointer; padding: 2px }
+.prp-slot { width: 46px; height: 46px; border-style: dashed }
+.prp-slot[aria-checked='true'], .prp-card[aria-checked='true'], .prp-lane[aria-checked='true'], .prp-skill.on { border: 3px solid var(--cyan, #2de2ff) }
+.prp-slot i, .prp-skill i { position: absolute; right: -4px; top: -4px; min-width: 16px; line-height: 16px; border-radius: 8px; background: var(--cyan, #2de2ff); color: #0b0d22; font: 800 11px/16px sans-serif; text-align: center }
+.prp .prp-top .btn { min-height: 44px; min-width: 46px; margin: 0; padding: 0 12px }
+.prp-classes { display: grid; grid-template-columns: repeat(2, 86px); grid-auto-rows: minmax(0, 94px); gap: 6px; min-height: 0; align-content: start }
+.prp-card { align-content: center; border-color: var(--class-color); overflow: hidden; font-size: 11px; font-weight: 800; white-space: nowrap }
+.prp-main { display: flex; flex-direction: column; gap: 5px; min-width: 0; min-height: 0 }
+.prp-lanes { display: flex; gap: 8px }
+.prp-lane { flex: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 800 }
+.prp-lane img { width: 28px; height: 28px }
+.prp-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap }
+.prp-lname { width: 48px; font-size: 11px; line-height: 13px }
+.prp-skill { width: 56px; height: 56px }
+@media (min-width: 900px) {
+  .prp-classes { grid-template-columns: repeat(2, 112px); grid-auto-rows: minmax(0, 106px) }
+  .prp-skill { width: 64px; height: 64px }
+}

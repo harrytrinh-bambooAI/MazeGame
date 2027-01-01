@@ -91,6 +91,18 @@ describe('ensurePair', () => {
     expect(asked).toHaveLength(2);
   });
 
+  it('chưa xuất cặp nào (sổ không có: 404 hoặc trang HTML của dev server): false ngay, không thử lại, cảnh khỏi chờ', async () => {
+    for (const res of [() => new Response('', { status: 404 }), () => new Response('<!doctype html>', { headers: { 'content-type': 'text/html' } })]) {
+      vi.resetModules();
+      asked = [];
+      vi.stubGlobal('fetch', async (url: string) => (url.includes('hero_pairs.json') ? (asked.push(url), res()) : fetchMock(url)));
+      const p = await load();
+      expect(await p.ensurePair('mage_f_sua')).toBe(false);
+      expect(await p.ensurePair('ranger_m_kem')).toBe(false);
+      expect(asked.filter((u) => u.includes('hero_pairs.json'))).toHaveLength(1);
+    }
+  }, 2000);
+
   it('tải lỗi: thử lại 2 lần cách 3 giây rồi thôi, không ném; lần gọi sau thử lại từ đầu', async () => {
     vi.useFakeTimers();
     const p = await load();

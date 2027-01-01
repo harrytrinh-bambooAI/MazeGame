@@ -34,8 +34,11 @@ async function fetchSheet(): Promise<Sheet> {
         .then((j) => j.files)
         .catch(() => undefined)
     : undefined;
-  const list = (await (await get(hashedUrl(files, SHEET))).json()) as AssetManifest;
-  return (loaded = { files, list });
+  // Bản chưa xuất cặp nào: không có sổ (404; dev server trả trang HTML). Đó là «không có cặp», không phải lỗi mạng: khỏi thử lại, cảnh khỏi chờ.
+  const res = await fetch(hashedUrl(files, SHEET));
+  if (res.status === 404 || res.headers.get('content-type')?.includes('text/html')) return (loaded = { files, list: { atlases: [], clips: [], bundles: {} } as unknown as AssetManifest });
+  if (!res.ok) throw new Error(`${SHEET} ${res.status}`);
+  return (loaded = { files, list: (await res.json()) as AssetManifest });
 }
 
 /** true = đã tải đủ; false = sổ chưa có cặp này (chưa xuất hình). */

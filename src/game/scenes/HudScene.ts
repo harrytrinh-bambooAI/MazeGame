@@ -177,7 +177,7 @@ export class HudScene extends Phaser.Scene {
     /** Số ô đang có màu (= ô đã khám phá). */
     drawn: number;
     /** Icon NPC + icon góc: toạ độ ô, đặt theo img (cùng phép chiếu với chấm mình; img.y đổi sau khi bố cục HUD). */
-    marks: { o: { setPosition(x: number, y: number): unknown }; dx: number; dy: number }[];
+    marks: { o: Phaser.GameObjects.Image; dx: number; dy: number }[];
   };
   /** Bản đồ lớn (chạm bản đồ nhỏ / phím M) — mô phỏng dừng khi mở. */
   /** Màn bản đồ to (lớp DOM `ui/mapFull`) đang mở. */
@@ -780,6 +780,7 @@ export class HudScene extends Phaser.Scene {
 
   /** IN-22: chạm khung mục tiêu → bảng nhiệm vụ chính (ảnh chụp nhiệm vụ cốt truyện của màn này). */
   openQuestBoard() {
+    if (this.maze.isPractice) return;
     const w = this.maze.world;
     const stories = new Map<string, QuestBoardStory>();
     for (const q of w.quests) {
@@ -909,6 +910,7 @@ export class HudScene extends Phaser.Scene {
 
   /** Màn bản đồ to (US-098): chạm bản đồ nhỏ / M / R2 mở; ✕ / M / Esc / R2 đóng. Chơi một mình thì mô phỏng dừng. */
   toggleMap(on = !this.bigMap) {
+    if (this.maze.isPractice) return;
     if (on === this.bigMap) return;
     if (on && (!this.mini || this.app.store.get().screen !== 'playing')) return;
     this.bigMap = on;
@@ -1749,6 +1751,13 @@ export class HudScene extends Phaser.Scene {
     return b ? { label: this.gaugeLabel, rect: this.toCss(this.L - 20 + b.x, this.T - 18 + b.y, b.w, b.h) } : null;
   }
 
+  /** Phòng Thử: không mục tiêu, không bản đồ nhỏ, không đồng hồ — góc phải trên để cho nút Về Làng. */
+  private hidePracticePanels() {
+    for (const o of [this.objPanel, this.objective, this.goalRow, this.objHead, this.objKey, this.modeText, this.mobLv, this.clockIcon, this.lanternText, this.lanternImg, this.mini?.bg, this.mini?.img, this.mini?.dot, ...(this.mini?.marks.map((m) => m.o) ?? []), this.hintText]) o?.setVisible(false);
+    this.objPanel.disableInteractive();
+    this.hintGfx.clear();
+  }
+
   override update() {
     const w = this.maze.world;
     if (!w) return;
@@ -2008,5 +2017,6 @@ export class HudScene extends Phaser.Scene {
         ` fps ${s.fps.toFixed(0)} · xử lý p95 ${s.workP95.toFixed(1)}ms · khung p95 ${s.p95.toFixed(1)}ms · p99 ${s.p99.toFixed(1)}ms · >50ms ${s.longFrames} · quái ${w.aliveEnemies} · đạn ${w.projectiles.length} · RES ${RES} · zoom ${ZOOM} · HUD ×${this.K.toFixed(2)} `,
       );
     }
+    if (this.maze.isPractice) this.hidePracticePanels();
   }
 }

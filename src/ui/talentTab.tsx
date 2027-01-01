@@ -70,7 +70,7 @@ function TalentBody({ app, c, v, inMaze, onSwapped }: { app: App; c: CharacterRe
   const [picked, setPicked] = useState<number | null>(null);
   const [toast, setToast] = useState<{ n: number; text: string; icon: string } | null>(null);
   const [confirm, setConfirm] = useState<'reset' | 'swap' | null>(null);
-  const [hint, setHint] = useState(false);
+  const [hint, setHint] = useState(() => !!app.hintReturn);
   const village = inVillageNow(app, inMaze);
   const t4Live = talentT4Live(app.content);
   const sel = picked ?? (v.tiers.find((t) => t.state !== 'owned')?.idx ?? 4);
@@ -179,7 +179,7 @@ function TalentBody({ app, c, v, inMaze, onSwapped }: { app: App; c: CharacterRe
 
 /** Hàng tab Sách [📖 Kho chiêu] [icon Lối ⭐] + nội dung. Cờ TALENT_LIVE tắt: gọi chỗ này không bao giờ xảy ra (Sách y như 0.9.0). */
 export function BookWithTalent({ app, c, inMaze, children }: { app: App; c: CharacterRecord; inMaze: boolean; children: ComponentChildren }) {
-  const [sub, setSub] = useState<'kit' | 'talent'>('kit');
+  const [sub, setSub] = useState<'kit' | 'talent'>(app.hintReturn ? 'talent' : 'kit');
   const [view, setView] = useState<string | null>(null); // Lối đang xem; rỗng = Lối đang chọn
   const v = talentModel(app.content, c, view);
   if (!v) return <>{children}</>; // dữ liệu Lối hỏng / nghề không có Lối → ẩn tab (DQ-7)

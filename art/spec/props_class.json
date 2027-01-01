@@ -1,0 +1,46 @@
+{
+  "atlas": "props_class",
+  "bundle": "core",
+  "clips": {
+    "class_pad": {
+      "fps": 8,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "class_pad_locked": {
+      "fps": 1,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 1
+    },
+    "train_dummy": {
+      "fps": 1,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 1
+    },
+    "train_dummy_hit": {
+      "fps": 16,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "train_dummy_flash": {
+      "fps": 1,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 1
+    }
+  }
+}

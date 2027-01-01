@@ -1,3 +1,5 @@
+import { canEquip } from '@/domain/items/equipment';
+import { HERO_GATE } from '@/domain/commands/heroCommands';
 // Căn cứ: Balo (nhân vật + trang bị + tự bán + lịch sử bán), Cửa hàng (8 ô + ghim + quầy), Xưởng (công thức + đổi huy hiệu).
 // Toàn bộ thao tác bằng bàn phím: ↑↓←→ chọn, Enter bấm, Esc quay lại. Logic nằm ở domain; UI chỉ gọi lệnh.
 import { SALE_HISTORY_MAX } from '@/domain/inventory/soldHistory';
@@ -19,6 +21,7 @@ import { compareEquip, equipPowerDelta } from '@/domain/autoequip/autoequip';
 import { EquipCompareBox } from './equipCompare';
 import { statValue } from './statText';
 import { SetBenefits, SetChip, SetTierMark } from './setBenefits';
+import { OutfitMark, OutfitNote, outfitClasses } from './outfitMark';
 import { boundIds, characterStats, equipmentBonuses, equippedItems, SET_TIER_LIVE, setTierOfRarity, shieldLocked, wornSlotOf, type SetStatus } from '@/domain/items/equipment';
 import { unlockedSet, unlockLevel, unlockReady } from '@/domain/character/skills';
 import { bookFits, ownsVariant, packSkills, PAGE_KEY, runeKey, runeOf, tierOf, usesVariant, variantOfSkill } from '@/domain/character/skillBooks';
@@ -418,7 +421,7 @@ function QuickSellConfirm({ app, onClose }: { app: App; onClose: () => void }) {
 function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
   const view = useChar(app)!;
   const c = view.character;
-  const [group, setGroup] = useState<string>('equipment');
+  const [group, setGroup] = useState<string>(app.hintReturn ? 'book' : 'equipment');
   const [filter, setFilter] = useState<EquipmentFilter>({ sort: 'newest' });
   const [limit, setLimit] = useState(PAGE);
   const [selId, setSelId] = useState<string | null>(null);
@@ -512,6 +515,7 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
                     <i class="lv" aria-hidden="true" data-testid="bag-item-lv">{it.level}</i>
                     {(() => { const d = powerDelta(app, view, it); return d && <i class={`pw ${d}`} data-testid="bag-item-power" data-delta={d} aria-hidden="true"><Icon atlas="icons_ui" frame={POWER_MARK[d]} size={16} /></i>; })()}
                     {it.level > c.level && <i class="lk" aria-hidden="true"><Icon atlas="icons_ui" frame="lock" size={14} /></i>}
+                    <OutfitMark classes={outfitClasses(app, c, it.id)} />
                     {SET_TIER_LIVE && it.setId && <span class="il-setmark tile"><SetTierMark app={app} tier={setTierOfRarity(app.content, it.rarity)} setId={it.setId} testid="item-set-mark" /></span>}
                   </button>
                 );
@@ -562,7 +566,7 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
 function BagTabClassic({ app, inMaze }: { app: App; inMaze: boolean }) {
   const view = useChar(app)!;
   const c = view.character;
-  const [group, setGroup] = useState<string>('equipment');
+  const [group, setGroup] = useState<string>(app.hintReturn ? 'book' : 'equipment');
   const [filter, setFilter] = useState<EquipmentFilter>({ sort: 'newest' });
   const [limit, setLimit] = useState(PAGE);
   const [selId, setSelId] = useState<string | null>(null);
@@ -736,8 +740,11 @@ function ItemDetail({ app, item }: { app: App; item: Readonly<ItemRecord> }) {
     if (item.isNew) void app.cmd('item.setFlags', { itemIds: [item.id], isNew: false });
   }, [item.id]);
   const quest = isQuestItem(app.content, item);
+  const outfit = isWorn ? [] : outfitClasses(app, c, item.id); // DN-10: đồ của bộ nghề khác
+  const wrongClass = HERO_GATE.live && !isWorn && canEquip(app.content, c, view.items, item) === 'WRONG_CLASS';
   const sell = async () => {
     // Vật nhiệm vụ (PD-426): nút mờ nhưng vẫn bấm được → nghiệp vụ từ chối, hiện lý do (toast) + đọc to.
+    if (outfit.length) return void app.cmd('item.sell', { itemIds: [item.id] }); // lệnh từ chối, hiện lý do
     if (quest) {
       const st = app.store.get().settings;
       if (shouldAutoRead({ readAloud: st.readAloud, status: speech.status, unlocked: speech.unlocked })) speech.speak(QUEST_ITEM_REASON);
@@ -774,6 +781,7 @@ function ItemDetail({ app, item }: { app: App; item: Readonly<ItemRecord> }) {
           Bạn đang cấp {c.level}. Món này được giữ trong balo để dùng sau.
         </p>
       )}
+      <OutfitNote c={c} classes={outfit} />
       <StatsBlock app={app} item={item} compareTo={!isWorn ? current : undefined} />
       {!isWorn && current && <p class="muted small more-text">So với {itemName(app.content, current)} đang mặc.</p>}
       {compareBox(app, view, item)}
@@ -781,7 +789,8 @@ function ItemDetail({ app, item }: { app: App; item: Readonly<ItemRecord> }) {
         {isWorn ? (
           <button class="btn" data-nav onClick={() => void app.cmd('item.unequip', { slot: wslot ?? item.slot })}>Tháo ra</button>
         ) : (
-          <button class="btn primary" data-nav data-testid="equip" onClick={() => void app.cmd('item.equip', { itemId: item.id })}>
+          /* Sai nghề (món bộ nghề khác): nút mờ, bấm vẫn hiện lý do như nút Bán. Cờ đổi nghề tắt: y như cũ. */
+          <button class="btn primary" data-nav data-testid="equip" aria-disabled={wrongClass} style={wrongClass ? { opacity: 0.5 } : undefined} onClick={() => void app.cmd('item.equip', { itemId: item.id })}>
             Mặc vào
           </button>
         )}
@@ -792,8 +801,8 @@ function ItemDetail({ app, item }: { app: App; item: Readonly<ItemRecord> }) {
           {item.favorite ? 'Bỏ ưa thích' : '★ Ưa thích'}
         </button>
         {!isWorn && !item.locked && (
-          <button class={`btn ghost${quest ? ' muted' : ''}`} data-nav data-testid="sell" aria-label={quest ? undefined : `Bán ${fmt(sellPrice(app.content, item))} vàng`} aria-disabled={quest} style={quest ? { opacity: 0.5 } : undefined} onClick={() => void sell()}>
-            {quest ? QUEST_ITEM_REASON : `Bán · ${fmt(sellPrice(app.content, item))}`}
+          <button class={`btn ghost${quest ? ' muted' : ''}`} data-nav data-testid="sell" aria-label={outfit.length ? 'Bán, đang khoá' : quest ? undefined : `Bán ${fmt(sellPrice(app.content, item))} vàng`} aria-disabled={quest || outfit.length > 0} style={quest || outfit.length ? { opacity: 0.5 } : undefined} onClick={() => void sell()}>
+            {outfit.length ? '🔒 Bán' : quest ? QUEST_ITEM_REASON : `Bán · ${fmt(sellPrice(app.content, item))}`}
           </button>
         )}
       </div>

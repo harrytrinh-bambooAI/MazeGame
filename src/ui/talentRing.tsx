@@ -261,7 +261,7 @@ export function RingBook({ app, c, v, rv, village, subTabs, onSwapped }: RingBoo
   const [sel, setSel] = useState<string | null>(null);
   const [toast, setToast] = useState<{ n: number; reason: Reason; node?: RingNode } | null>(null);
   const [confirm, setConfirm] = useState<'reset' | 'swap' | null>(null);
-  const [hint, setHint] = useState(false);
+  const [hint, setHint] = useState(() => !!app.hintReturn);
   useLayoutEffect(() => {
     const el = ringRef.current;
     if (!el) return;
