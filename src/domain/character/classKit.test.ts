@@ -1,6 +1,6 @@
 import { getContent } from '@/content';
 import { characterStats, passiveMods } from '../items/equipment';
-import { kitCombat, kitLoadoutIds, kitSkillsFor, kitSkillsOf, kitSlotFlag, kitSlotFlagDiff, kitSlotsAfter, kitVault } from './classKit';
+import { kitOtherClassSkillIds, kitCombat, kitLoadoutIds, kitSkillsFor, kitSkillsOf, kitSlotFlag, kitSlotFlagDiff, kitSlotsAfter, kitVault } from './classKit';
 import { powerOfStats } from './power';
 import { skillsFor } from './skills';
 
@@ -116,7 +116,7 @@ describe('classKit: kho chiêu + 3 ô tự chọn', () => {
     for (const [i, id] of ['kit_mage_lua_10', 'kit_mage_lua_20', 'kit_mage_lua_30'].entries()) {
       const next = kitSlotsAfter(content, 'mage', lv, flags, (i + 1) as 1 | 2 | 3, id)!;
       expect(next).not.toBeNull();
-      const d = kitSlotFlagDiff(flags, next);
+      const d = kitSlotFlagDiff(flags, next, kitOtherClassSkillIds(content, 'mage'));
       flags = { ...Object.fromEntries(Object.keys(flags).filter((f) => !d.remove.includes(f)).map((f) => [f, true])), ...Object.fromEntries(d.add.map((f) => [f, true])) } as Record<string, true>;
     }
     expect(kitLoadoutIds(content, 'mage', lv, flags)).toEqual(['kit_mage_lua_10', 'kit_mage_lua_20', 'kit_mage_lua_30']);

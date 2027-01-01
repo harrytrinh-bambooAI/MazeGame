@@ -81,7 +81,7 @@ describe('manifest.json', () => {
     expect(new Set(inBundles).size).toBe(inBundles.length);
     expect([...inBundles].sort()).toEqual(manifest.atlases.map((a) => a.key).sort());
     for (const a of art.atlases) {
-      const mine = manifest.atlases.filter((p) => (p.group ?? p.key) === a.atlas);
+      const mine = manifest.atlases.filter((p) => (a.group ? p.key.replace(/-\d+$/, '') === a.atlas && p.group === a.group : (p.group ?? p.key) === a.atlas));
       expect(mine.length, `atlas ${a.atlas}`).toBeGreaterThan(0);
       for (const p of mine) expect(manifest.bundles[a.bundle], `${p.key} ∈ bundle ${a.bundle}`).toContain(p.key);
     }
@@ -149,13 +149,14 @@ describe('atlas PNG + JSON', () => {
   });
 
   it('không trùng tên khung trong cùng atlas gốc (kể cả khi chia trang); đủ khung theo nguồn', () => {
-    for (const a of art.atlases) {
+    const groupOf = (a: { atlas: string; group?: string }) => a.group ?? a.atlas; // atlas khai `group` thì chung tên khung với atlas gốc (S99-05)
+    for (const g of new Set<string>(art.atlases.map(groupOf))) {
       const names: string[] = [];
-      for (const p of manifest.atlases.filter((x) => (x.group ?? x.key) === a.atlas)) {
+      for (const p of manifest.atlases.filter((x) => (x.group ?? x.key) === g)) {
         names.push(...Object.keys(readJson(p.json['1']).frames));
       }
-      expect(new Set(names).size, a.atlas).toBe(names.length);
-      expect(names.sort()).toEqual(a.frames.map((f: { name: string }) => f.name).sort());
+      expect(new Set(names).size, g).toBe(names.length);
+      expect(names.sort()).toEqual(art.atlases.filter((a: { atlas: string; group?: string }) => groupOf(a) === g).flatMap((a: { frames: { name: string }[] }) => a.frames.map((f) => f.name)).sort());
     }
   });
 

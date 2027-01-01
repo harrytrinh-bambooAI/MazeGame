@@ -569,6 +569,77 @@
     }
    ]
   },
+  "sinhvat": {
+   "palette": [
+    "#8e4f18",
+    "#e8a43a",
+    "#fff6dc",
+    "#ffc857",
+    "#e8862a"
+   ],
+   "rows": [
+    {
+     "level": 10,
+     "size": 96,
+     "hat": 8,
+     "bright": 75,
+     "hot": 3,
+     "ms": 429,
+     "glow": 0.25,
+     "colors": 1,
+     "ring": true,
+     "tail": 0
+    },
+    {
+     "level": 20,
+     "size": 128,
+     "hat": 12,
+     "bright": 85,
+     "hot": 5,
+     "ms": 459,
+     "glow": 0.35,
+     "colors": 2,
+     "ring": true,
+     "tail": 84
+    },
+    {
+     "level": 30,
+     "size": 176,
+     "hat": 18,
+     "bright": 95,
+     "hot": 8,
+     "ms": 500,
+     "glow": 0.45,
+     "colors": 3,
+     "ring": true,
+     "tail": 0
+    },
+    {
+     "level": 40,
+     "size": 240,
+     "hat": 24,
+     "bright": 110,
+     "hot": 12,
+     "ms": 571,
+     "glow": 0.55,
+     "colors": 4,
+     "ring": true,
+     "tail": 0
+    },
+    {
+     "level": 50,
+     "size": 320,
+     "hat": 32,
+     "bright": 125,
+     "hot": 16,
+     "ms": 601,
+     "glow": 0.7,
+     "colors": 5,
+     "ring": true,
+     "tail": 30
+    }
+   ]
+  },
   "doc": {
    "palette": [
     "#f2ffd6",

@@ -26,6 +26,14 @@ export function equippedIds(character: Pick<CharacterRecord, 'equipment'>): Set<
   return new Set(Object.values(character.equipment).filter((x): x is string => !!x));
 }
 
+/** Món không được làm mất: đang mặc + mọi món trong Tủ đồ của nghề khác (TECH-100 3.4). Dùng ở chỗ bán / đổi;
+ * `equippedIds` giữ cho chỗ chỉ hỏi "đang mặc?". Chịu được `outfits` hỏng đọc thẳng từ máy (không qua schema). */
+export function boundIds(character: Pick<CharacterRecord, 'equipment' | 'outfits'>): Set<string> {
+  const out = equippedIds(character);
+  for (const set of Object.values(character.outfits ?? {})) for (const id of Object.values(set ?? {})) if (typeof id === 'string') out.add(id);
+  return out;
+}
+
 /** Ô đang giữ món này (Nhẫn có thể nằm ở `ring` hoặc `ring2`); null = chưa mặc. */
 export function wornSlotOf(character: Pick<CharacterRecord, 'equipment'>, item: Pick<ItemRecord, 'id'>): SlotId | null {
   for (const [slot, id] of Object.entries(character.equipment) as [SlotId, string][]) if (id === item.id) return slot;

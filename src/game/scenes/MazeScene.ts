@@ -399,8 +399,9 @@ export class MazeScene extends Phaser.Scene {
     this.input2 = new InputMap(this, settings.bindings);
     this.input2.holdToAttack = settings.holdToAttack;
     // US-MAZE-05: Esc khi bản đồ lớn đang mở → đóng bản đồ (không mở bảng dừng).
-    this.input2.onPause = () => (this.mapPaused && this.mapCloser ? this.mapCloser() : app.pause());
-    this.input2.onBag = () => app.openBag();
+    // K-939: một bảng đang giữ ván dừng (`paused`) thì phím của ván không mở thêm màn khác đè dưới nó; bảng tự đóng bằng Esc của nó.
+    this.input2.onPause = () => (this.mapPaused && this.mapCloser ? this.mapCloser() : this.paused ? undefined : app.pause());
+    this.input2.onBag = () => (this.paused ? undefined : app.openBag());
     this.input2.onPotion = () => void this.drinkPotion();
     this.unsubs.push(
       app.bus.on('pause', () => {

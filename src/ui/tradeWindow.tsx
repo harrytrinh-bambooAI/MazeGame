@@ -24,8 +24,8 @@ export interface WinUi {
 }
 
 const fmt = (n: number) => n.toLocaleString('vi-VN');
-const WHY: Record<string, string> = { EQUIPPED: '👕', LOCKED: '⭐', QUEST_ITEM: '📜', FORBIDDEN: '🐾', HELD: '🔁' };
-const WHY_TEXT: Record<string, string> = { EQUIPPED: 'đang mặc', LOCKED: 'đã khóa', QUEST_ITEM: 'nhiệm vụ', FORBIDDEN: 'không đổi được', HELD: 'đang giữ chỗ' };
+const WHY: Record<string, string> = { EQUIPPED: '👕', OUTFIT: '🧰', LOCKED: '⭐', QUEST_ITEM: '📜', FORBIDDEN: '🐾', HELD: '🔁' };
+const WHY_TEXT: Record<string, string> = { EQUIPPED: 'đang mặc', OUTFIT: 'bộ nghề khác', LOCKED: 'đã khóa', QUEST_ITEM: 'nhiệm vụ', FORBIDDEN: 'không đổi được', HELD: 'đang giữ chỗ' };
 
 export function Portrait({ h, size }: { h: Hero; size: number }) {
   return h ? <Icon atlas="icons_portraits" frame={`${h.cls}_${h.g === 'f' ? 'female' : 'male'}`} size={size} /> : <span class="tw-noface">🙈</span>;

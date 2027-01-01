@@ -63,7 +63,7 @@ export type HeroProfile = z.infer<typeof HeroProfile>;
 /** Phần của một chỗ mà MỌI máy cần để dựng cùng một ván (World phản chiếu): chỉ số + kiểu đánh + pet. Không có tên, không có đồ. */
 export const SeatBase = z.object({
   stats: z.record(z.string().max(16), z.number().finite()).refine((r) => Object.keys(r).length <= 24),
-  weapon: z.enum(['sword', 'hammer', 'bow', 'gun', 'wand', 'scepter', 'crossbow', 'beam_cannon', 'dagger', 'shuriken', 'claw', 'flask', 'cauldron', 'bubbler']),
+  weapon: z.enum(['sword', 'hammer', 'bow', 'gun', 'wand', 'scepter', 'crossbow', 'beam_cannon', 'dagger', 'shuriken', 'claw', 'flask', 'cauldron', 'bubbler', 'whistle', 'beaststaff', 'vinewhip']),
   shield: z.boolean(),
   pet: z.string().max(24).nullable(),
 });

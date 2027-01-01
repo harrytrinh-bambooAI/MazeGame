@@ -299,6 +299,11 @@ input:focus-visible {
   font-weight: 700;
   cursor: pointer;
 }
+/* Thẻ chỉ để xem (span / div) không mang con trỏ tay (PD-834). */
+span.chip,
+div.chip {
+  cursor: default;
+}
 .chip.selected {
   border-color: var(--cyan);
   color: var(--cyan);

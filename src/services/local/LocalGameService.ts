@@ -6,6 +6,7 @@ import { Rng } from '@/core/rng';
 import { nameProblem, newCharacter, type NewCharacterInput } from '@/domain/character/character';
 import { CLASS_KIT_LIVE } from '@/domain/character/classKit';
 import { VARIANT_BOOKS } from '@/domain/character/skillBooks';
+import { soldOverflow } from '@/domain/inventory/soldHistory';
 import { SAVE_VERSION } from '@/domain/records';
 import { FreezableStorage } from './freezableStorage';
 import { makeBundle, migrateData, readBundle, SaveFormatError, validateData } from '@/storage/saveBundle';
@@ -60,11 +61,16 @@ export class LocalGameService implements GameService {
     // chơi được nhưng không lưu (không khóa chơi, PD-775), dữ liệu còn nguyên cho tới khi app cập nhật.
     if (version > SAVE_VERSION) return this.storage.freeze();
     let migrateError: string | null = null;
+    // Nâng mà không ghi được (máy đầy…): dữ liệu không hỏng, không khôi phục gì; giữ số cũ để lần mở sau nâng lại.
+    let upgradeUnsaved = false;
     if (version < SAVE_VERSION && data.characters.length) {
       // Nâng dữ liệu đang có trong DB lên hình dạng mới (bản sao lưu cũ vẫn giữ nguyên, readBundle tự nâng).
       try {
-        data = migrateData(data as unknown as Record<string, unknown[]>, version) as unknown as SaveData;
-        if (!validateData(data).length) await this.storage.replaceAll(data);
+        const old = data as unknown as Record<string, unknown[]>;
+        const next = migrateData(old, version);
+        data = next as unknown as SaveData;
+        // Bước rỗng (4→5→6) trả đúng đối tượng cũ: không có gì để ghi lại.
+        if (next !== old && !validateData(data).length) await this.storage.replaceAll(data).catch(() => void (upgradeUnsaved = true));
       } catch (e) {
         migrateError = `Nâng cấp dữ liệu lỗi: ${e instanceof Error ? e.message : String(e)}`;
       }
@@ -86,7 +92,7 @@ export class LocalGameService implements GameService {
       const mark = bad.has(c.id) ? undefined : await this.autoRestored(c.id);
       if (mark?.broken) await this.storage.setMeta(restoredKey(c.id), { at: mark.at });
     }
-    await this.storage.setMeta('saveVersion', SAVE_VERSION);
+    if (!upgradeUnsaved) await this.storage.setMeta('saveVersion', SAVE_VERSION);
     if ((await this.storage.readBackups()).length === 0 && data.characters.length) await this.backupNow();
   }
 
@@ -170,6 +176,9 @@ export class LocalGameService implements GameService {
     // PD-790: sách biến thể bé đã có đổi thành trang. Ghi hỏng thì sách còn nguyên, lần mở sau đổi tiếp.
     if (CLASS_KIT_LIVE && VARIANT_BOOKS.some((k) => (v.stacks.get(k)?.qty ?? 0) > 0))
       await this.dispatch({ type: 'skill.booksToPages', charId, requestId: newRequestId() });
+    // Bản lưu cũ đã phình lịch sử bán thì gọn ngay khi mở. Ghi hỏng thì còn nguyên, lần mở sau dọn tiếp.
+    const old = soldOverflow(v.sales, v.items.values());
+    if (old.sales.size || old.items.size) await this.dispatch({ type: 'sales.trim', charId, requestId: newRequestId() });
     return v;
   }
 

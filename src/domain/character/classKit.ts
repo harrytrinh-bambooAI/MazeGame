@@ -348,9 +348,27 @@ export function kitSlotsAfter(content: Content, classId: ClassId, level: number,
   return next.map((id) => (id ? canon.get(id) ?? id : null)); // lưu theo id gốc
 }
 
-/** Cờ cần thêm/bớt để lưu ba ô (ô null không có cờ). */
-export function kitSlotFlagDiff(flags: Flags, ids: readonly (string | null)[]): { add: string[]; remove: string[] } {
+/** Mọi mã chiêu có thể nằm trong ô của một nghề (mọi cấp, mọi vũ khí, cả Trấn Phái và mã cũ): để biết cờ `kitslot:*` là của nghề nào. */
+export function kitClassSkillIds(content: Content, classId: ClassId): Set<string> {
+  const out = new Set<string>(legacySkillIds(content, classId).keys());
+  for (const s of [...content.classKit.skills, ...content.classKit.weaponSkills, ...content.skills.values()]) if (s.classId === classId) out.add(s.id);
+  for (const b of talentTreeOf(content, classId)?.branches ?? []) {
+    for (const t of content.engines.lanes.find((l) => l.id === b.laneId)?.tiers ?? []) if (t.skill) out.add(t.skill.id);
+    for (const n of b.nodes) if (n.skill) out.add(n.skill.id);
+  }
+  return out;
+}
+
+/** Mã chiêu của mọi nghề KHÁC `classId`: ô đang trỏ vào các mã này là của nghề kia, không được đụng. */
+export const kitOtherClassSkillIds = (content: Content, classId: ClassId) =>
+  new Set([...content.classes.keys()].filter((c) => c !== classId).flatMap((c) => [...kitClassSkillIds(content, c)]));
+
+/** Cờ ô chiêu được phép thay / xoá khi thao tác trên một nghề: mọi `kitslot:*` trừ ô của nghề khác (AC-100-4-2, 4-5). Mã lạ vẫn được dọn như cũ. */
+export const kitOwnSlotFlags = (flags: Flags, others: ReadonlySet<string>) => Object.keys(flags).filter((f) => f.startsWith('kitslot:') && !others.has(f.slice(SLOT_PREFIX(1).length)));
+
+/** Cờ cần thêm/bớt để lưu ba ô (ô null không có cờ). `others` = `kitOtherClassSkillIds` của nghề đang chơi. */
+export function kitSlotFlagDiff(flags: Flags, ids: readonly (string | null)[], others: ReadonlySet<string>): { add: string[]; remove: string[] } {
   const want = ids.flatMap((id, i) => (id ? [kitSlotFlag((i + 1) as KitSlot, id)] : []));
-  const old = Object.keys(flags).filter((f) => f.startsWith('kitslot:'));
+  const old = kitOwnSlotFlags(flags, others);
   return { add: want.filter((f) => !flags[f]), remove: old.filter((f) => !want.includes(f)) };
 }

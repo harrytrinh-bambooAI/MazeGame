@@ -111,6 +111,18 @@ const SaveDataSchema = z.object({
 
 export class SaveFormatError extends Error {}
 
+/** Bỏ id Tủ đồ trỏ tới món không sở hữu (sửa tại chỗ, chỉ dùng trên bản vừa đọc). Không phải lỗi dữ liệu. */
+export function pruneOutfits(characters: SaveData['characters'], items: SaveData['items']): void {
+  const owner = new Map(items.filter((i) => i.state === 'OWNED').map((i) => [i.id, i.charId]));
+  for (const c of characters)
+    for (const [cls, set] of Object.entries(c.outfits ?? {}))
+      for (const [slot, id] of Object.entries(set) as [keyof typeof set, string][])
+        if (owner.get(id) !== c.id) {
+          console.warn(`Tủ đồ: bỏ món không còn ${cls}.${slot}`);
+          delete set[slot];
+        }
+}
+
 /** Kiểm file save (định dạng, checksum, phiên bản, schema) rồi nâng lên phiên bản hiện tại. */
 export function readBundle(raw: unknown): SaveData {
   const head = z
@@ -127,6 +139,7 @@ export function readBundle(raw: unknown): SaveData {
   if (saveVersion > SAVE_VERSION) throw new SaveFormatError('File save từ phiên bản game mới hơn — hãy cập nhật game.');
   const parsed = SaveDataSchema.safeParse(migrateData(data, saveVersion));
   if (!parsed.success) throw new SaveFormatError(`Dữ liệu save không hợp lệ:\n${z.prettifyError(parsed.error)}`);
+  pruneOutfits(parsed.data.characters, parsed.data.items);
   return parsed.data;
 }
 

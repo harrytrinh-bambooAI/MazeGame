@@ -3,7 +3,7 @@ import type { SlotId } from '@/content';
 import { autosellVerdict, validatePolicy } from '../autosell/autosell';
 import { useKey } from '../inventory/keys';
 import { sellInto } from '../inventory/selling';
-import { canEquip, equipResult, equippedIds, wornSlotOf } from '../items/equipment';
+import { boundIds, canEquip, equipResult, equippedIds, wornSlotOf } from '../items/equipment';
 import { isQuestItem, itemName, QUEST_ITEM_REASON, rarityTier, sellPrice } from '../items/items';
 import type { AutoSellPolicy, ItemRecord } from '../records';
 import { heldItemIds } from '../trade/trade';
@@ -112,6 +112,7 @@ export interface SellResult {
 export const sellItems: CommandHandler<SellCommand, SellResult> = (view, cmd, ctx) => {
   if (!Array.isArray(cmd.itemIds) || cmd.itemIds.length === 0) return fail('BAD_REQUEST', 'Chưa chọn món để bán.');
   const worn = equippedIds(view.character);
+  const bound = boundIds(view.character);
   const held = heldItemIds(view.character);
   const cs = new ChangeSet(view, ctx);
   const out: SellResult = { sold: [], gold: 0 };
@@ -120,6 +121,7 @@ export const sellItems: CommandHandler<SellCommand, SellResult> = (view, cmd, ct
     if (!it || it.state !== 'OWNED' || it.charId !== view.character.id) return fail('NOT_OWNED', 'Món này không còn trong balo.');
     if (held.has(id)) return fail('HELD', 'Món đang trong một giao dịch đổi đồ.');
     if (worn.has(id)) return fail('EQUIPPED', `${itemName(ctx.content, it)} đang được mặc — hãy tháo ra trước.`);
+    if (bound.has(id)) return fail('OUTFIT', `${itemName(ctx.content, it)} thuộc bộ đồ của nghề khác.`);
     if (it.locked) return fail('LOCKED', `${itemName(ctx.content, it)} đã khóa — hãy mở khóa trước.`);
     if (it.slot === 'pet') return fail('FORBIDDEN', 'Không bán bạn đồng hành.');
     if (isQuestItem(ctx.content, it)) return fail('QUEST_ITEM', `${QUEST_ITEM_REASON} — ${itemName(ctx.content, it)} không bán được.`);
@@ -151,6 +153,11 @@ export const buyback: CommandHandler<BuybackCommand, { itemId: string; gold: num
   cs.putSale({ ...sale, boughtBack: true });
   return cs.ok('BUYBACK', { itemId: item.id, gold: sale.gold });
 };
+
+// ───────────── sales.trim
+
+/** Không đổi gì ngoài phần `ChangeSet` tự dọn; không đụng `updatedAt` (bản này không được trông mới hơn bản trên máy chủ). */
+export const trimSales: CommandHandler<BaseCommand, null> = (view, _cmd, ctx) => new ChangeSet(view, ctx).ok('SALES_TRIM', null);
 
 // ───────────── autosell.setPolicy / autosell.apply
 

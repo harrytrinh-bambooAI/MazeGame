@@ -160,7 +160,7 @@ export class LanSession {
   /** Cờ `coop` của phiên này (cố định lúc tạo). */
   readonly coop: boolean;
   readonly cls2: boolean;
-  private readonly cls4: boolean;
+  readonly cls4: boolean;
   readonly cls3: boolean;
   room: RoomView = initialRoom();
   readonly conn: LanConnection;

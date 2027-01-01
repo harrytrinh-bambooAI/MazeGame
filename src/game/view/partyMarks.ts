@@ -13,12 +13,14 @@ import { spreadTags } from './tagSpread';
 export const SEAT_COLORS = [0x2de2ff, 0xff7ab8, 0xb8ff3c] as const;
 export const SEAT_CSS = ['#2DE2FF', '#FF7AB8', '#B8FF3C'] as const;
 /** Màu theo nghề (IN-06, màu bản đồ nhỏ): Hộ vệ xanh dương, Xạ thủ (Bơ) xanh lá, Pháp sư (Kem) tím — khớp classes.json. */
-export const CLASS_COLORS: Record<string, number> = { guardian: 0x2f6bff, ranger: 0x2e8b57, mage: 0x6a3de8, assassin: 0x8676ea, alchemist: 0xff4f9a };
+export const CLASS_COLORS: Record<string, number> = { guardian: 0x2f6bff, ranger: 0x2e8b57, mage: 0x6a3de8, assassin: 0x8676ea, alchemist: 0xff4f9a, beastmaster: 0xe8a43a };
 /** Khung chân dung nghề trong atlas `icons_portraits` (IN-05). */
 export const portraitFrame = (cls: string, g: string) => `${cls}_${g === 'f' ? 'female' : 'male'}`;
 /** Một hàng thẻ tên (px thế giới): chữ cao ~24 + chấm số chỗ bên dưới. */
 const TAG_ROW = 34;
-export const CLASS_GLYPH: Record<string, string> = { guardian: '🛡', ranger: '🏹', mage: '🔮', assassin: '🌙', alchemist: '🧪' };
+/** Nghề đánh dấu bằng chân dung thay vì emoji. */
+export const portraitMark = (cls: string | undefined) => cls === 'alchemist' || cls === 'beastmaster';
+export const CLASS_GLYPH: Record<string, string> = { guardian: '🛡', ranger: '🏹', mage: '🔮', assassin: '🌙', alchemist: '🧪', beastmaster: '🐾' };
 
 /** Phần hồ sơ anh hùng mà thẻ tên cần (cùng hình với `HeroProfile` của lớp net, khai báo lại để lớp game không import net). */
 export interface MarkProfile {

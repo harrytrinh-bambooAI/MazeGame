@@ -8,6 +8,7 @@ import {
   sellItems,
   setAutosellPolicy,
   setItemFlags,
+  trimSales,
   unequipItem,
   useConsumable,
 } from './itemCommands';
@@ -52,6 +53,7 @@ registerCommand('item.unequip', unequipItem);
 registerCommand('item.setFlags', setItemFlags);
 registerCommand('item.sell', sellItems);
 registerCommand('sales.buyback', buyback);
+registerCommand('sales.trim', trimSales);
 registerCommand('autosell.setPolicy', setAutosellPolicy);
 registerCommand('autosell.apply', applyAutosell);
 registerCommand('inventory.useConsumable', useConsumable);

@@ -1,13 +1,14 @@
 // Tự bán (Input 14.3–14.5): MẶC ĐỊNH TẮT. Kiểm BẢO VỆ trước, QUY TẮC sau; nghi ngờ thì giữ.
 import type { Content, RarityId } from '@/content';
 import type { AutoSellPolicy, CharacterRecord, ItemRecord } from '../records';
-import { equippedIds, equippedItems, improvesOver, shieldLocked } from '../items/equipment';
+import { boundIds, equippedIds, equippedItems, improvesOver, shieldLocked } from '../items/equipment';
 import { isQuestItem, rarityTier, sellPrice, usableByClass } from '../items/items';
 import { heldItemIds } from '../trade/trade';
 
 /** Lý do giữ — theo đúng thứ tự bảng 14.4, rồi tới các điều kiện 14.5. */
 export type KeepReason =
   | 'equipped' // đang dùng
+  | 'outfit' // thuộc bộ đồ của nghề khác (Tủ đồ)
   | 'locked' // đã khóa / ưa thích
   | 'rare' // vàng, bạch kim (huyền thoại, thần thoại)
   | 'set' // thuộc bộ
@@ -42,13 +43,14 @@ const ACTIVE_SOURCES: readonly ItemRecord['source'][] = ['SHOP', 'CRAFT', 'QUEST
 /** Chỉ các bảo vệ (không xét chính sách) — dùng chung cho tự bán và gợi ý. */
 export function protection(
   content: Content,
-  character: Pick<CharacterRecord, 'id' | 'level' | 'classId' | 'equipment'> & Partial<Pick<CharacterRecord, 'trades'>>,
+  character: Pick<CharacterRecord, 'id' | 'level' | 'classId' | 'equipment'> & Partial<Pick<CharacterRecord, 'trades' | 'outfits'>>,
   items: ItemLookup,
   item: Readonly<ItemRecord>,
 ): KeepReason | null {
   if (item.state !== 'OWNED' || item.charId !== character.id) return 'not_owned';
   if (heldItemIds(character).has(item.id)) return 'not_owned'; // đang giữ cho giao dịch đổi đồ
   if (equippedIds(character).has(item.id)) return 'equipped';
+  if (boundIds(character).has(item.id)) return 'outfit';
   if (item.locked || item.favorite) return 'locked';
   if (isQuestItem(content, item)) return 'quest';
   const t = content.itemTemplates.get(item.templateId);
@@ -70,7 +72,7 @@ export function protection(
 
 export function autosellVerdict(
   content: Content,
-  character: Pick<CharacterRecord, 'id' | 'level' | 'classId' | 'equipment'>,
+  character: Pick<CharacterRecord, 'id' | 'level' | 'classId' | 'equipment'> & Partial<Pick<CharacterRecord, 'trades' | 'outfits'>>,
   items: ItemLookup,
   item: Readonly<ItemRecord>,
   policy: AutoSellPolicy,
@@ -112,6 +114,7 @@ export function previewAutosell(
 /** Chữ tiếng Việt cho lý do giữ (UI). */
 export const KEEP_REASON_TEXT: Record<KeepReason, string> = {
   equipped: 'Đang mặc',
+  outfit: 'Thuộc bộ đồ của nghề khác',
   locked: 'Đã khóa / ưa thích',
   rare: 'Đồ huyền thoại luôn được giữ',
   set: 'Đồ bộ luôn được giữ',

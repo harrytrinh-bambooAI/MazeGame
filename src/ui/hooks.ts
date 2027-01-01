@@ -35,13 +35,15 @@ export function useKeyboardNav(onBack?: () => void, opts: { tab?: boolean } = {}
       if (prev && prev !== document.body && prev.isConnected) prev.focus();
     };
   }, []);
+  const focused = useRef<HTMLElement | null>(null);
   useEffect(() => {
     const root = ref.current;
     if (!root) return;
     // Bỏ phần tử không hiện (vd nằm trong <details> đang đóng): focus() vào đó không có tác dụng → kẹt phím.
     const items = () => [...root.querySelectorAll<HTMLElement>('[data-nav]:not([disabled])')].filter((e) => e.getClientRects().length > 0);
-    const first = root.querySelector<HTMLElement>('[data-autofocus]') ?? items()[0];
-    first?.focus();
+    // Khung vẽ lại thì effect chạy lại: ô đang chọn trong khung giữ nguyên, chỉ chọn nút đầu khi khung mới hoặc focus đã rơi ra ngoài.
+    if (focused.current !== root || !root.contains(document.activeElement)) (root.querySelector<HTMLElement>('[data-autofocus]') ?? items()[0])?.focus();
+    focused.current = root;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && onBack) {
         e.preventDefault();

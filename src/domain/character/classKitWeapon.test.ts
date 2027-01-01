@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getContent } from '@/content';
-import { kitLoadout, kitLoadoutIds, kitResolve, kitSkillsFor, kitSlotFlag, kitSlotFlagDiff, kitSlotsAfter, kitVault, kitWeaponOf } from './classKit';
+import { kitOtherClassSkillIds, kitLoadout, kitLoadoutIds, kitResolve, kitSkillsFor, kitSlotFlag, kitSlotFlagDiff, kitSlotsAfter, kitVault, kitWeaponOf } from './classKit';
 
 // Charlie K-251227-152 · IN-59 pha 1: bộ chiêu Hộ vệ theo vũ khí (Kiếm = bộ gốc, Búa = 10 chiêu riêng), đổi vũ khí không mất lựa chọn.
 const content = getContent();
@@ -62,7 +62,7 @@ describe('chiêu theo vũ khí: bộ chiêu theo vũ khí đang cầm', () => {
   it('chọn chiêu khi đang cầm búa lưu id gốc; quay lại kiếm vẫn thấy đúng chiêu đã chọn', () => {
     const slots = kitSlotsAfter(content, 'guardian', 50, {}, 1, 'kit_guardian_kim_30_hammer', 'hammer')!;
     expect(slots[0]).toBe('kit_guardian_kim_30');
-    const { add } = kitSlotFlagDiff({}, slots);
+    const { add } = kitSlotFlagDiff({}, slots, kitOtherClassSkillIds(content, 'guardian'));
     const flags = Object.fromEntries(add.map((f) => [f, true as const]));
     expect(kitLoadoutIds(content, 'guardian', 50, flags, 'sword')[0]).toBe('kit_guardian_kim_30');
     expect(kitLoadoutIds(content, 'guardian', 50, flags, 'hammer')[0]).toBe('kit_guardian_kim_30_hammer');
