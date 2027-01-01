@@ -62,12 +62,41 @@ export interface AccountApi {
   put(id: string, save: object, updatedAt: number, token?: string): Promise<{ saved: boolean; save?: object; updatedAt: number; name?: string; serverNow?: number }>;
 }
 
+/** Gói từ cỡ này mới nén (PD-849); nhỏ hơn thì gửi y như cũ. */
+const GZIP_FROM = 64 * 1024;
+const GZIP_CHUNK = 64 * 1024;
+
+/** Nén gzip, cắt khúc và nhường luồng giữa các khúc để ván đang chơi không khựng. Máy không có CompressionStream (iOS < 16.4) hoặc lỗi → null: gửi thường. */
+async function gzip(text: string): Promise<ArrayBuffer | null> {
+  if (typeof CompressionStream === 'undefined') return null;
+  try {
+    const stream = new CompressionStream('gzip');
+    const out = new Response(stream.readable).arrayBuffer();
+    out.catch(() => {}); // lỗi đã bắt ở lệnh ghi bên dưới
+    const data = new TextEncoder().encode(text);
+    const w = stream.writable.getWriter();
+    for (let i = 0; i < data.length; i += GZIP_CHUNK) {
+      if (i) await new Promise((ok) => setTimeout(ok));
+      await w.write(data.subarray(i, i + GZIP_CHUNK));
+    }
+    await w.close();
+    return await out;
+  } catch {
+    return null;
+  }
+}
+
 export class HttpAccountApi implements AccountApi {
   constructor(private base: string, private f: typeof fetch = (...a) => fetch(...a)) {}
   private async call<T>(method: string, path: string, body?: unknown, token?: string): Promise<T> {
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    if (token) headers['Authorization'] = `Bearer ${token}`; // token thiết bị (hợp đồng v1.01, K-66); không bao giờ ghi log
-    const r = await this.f(this.base + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(8000) });
+    const auth: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {}; // token thiết bị (hợp đồng v1.01, K-66); không bao giờ ghi log
+    const send = (type: string, data?: BodyInit) => this.f(this.base + path, { method, headers: { 'Content-Type': type, ...auth }, body: data, signal: AbortSignal.timeout(8000) });
+    const text = body === undefined ? undefined : JSON.stringify(body);
+    const zipped = text && text.length >= GZIP_FROM ? await gzip(text) : null;
+    // octet-stream: Vercel đưa nguyên Buffer cho hàm; không thêm header nào nên không đổi preflight CORS.
+    let r = zipped ? await send('application/octet-stream', zipped) : await send('application/json', text);
+    // Máy chủ chưa biết giải nén (400, hoặc 413 do chuỗi rác phình to): gửi lại dạng thường đúng một lần.
+    if (zipped && (r.status === 400 || r.status === 413)) r = await send('application/json', text);
     const j = (await r.json().catch(() => ({}))) as T & { error?: string };
     if (!r.ok) throw new ApiError(r.status, j.error ?? 'error');
     return j;
