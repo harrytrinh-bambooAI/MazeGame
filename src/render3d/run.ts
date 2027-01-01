@@ -8,7 +8,8 @@ import { Rng } from '@/core/rng';
 import { petStage } from '@/domain/album';
 import { skillsFor } from '@/domain/character/skills';
 import { CLASS_KIT_LIVE, kitCombat, kitSkillsFor, kitWeaponOf } from '@/domain/character/classKit';
-import { talentEffectsOf } from '@/domain/character/talents';
+import { talentEffectsOf, talentT4Live } from '@/domain/character/talents';
+import { engineOptionsFor } from '@/sim/engines/lanes';
 import { characterGear, characterStats, SET_TIER_LIVE } from '@/domain/items/equipment';
 import type { HeroWeapon } from '@/sim/hero';
 import { Grid, TILE } from '@/sim/grid';
@@ -18,7 +19,7 @@ import { STEP_MS, World, type WorldSnapshot } from '@/sim/world';
 import { BossView3, EnemyView3, HeroView3, PetView3 } from './actors';
 import { FollowCamera } from './camera';
 import { domIcon } from '@/game/input/TouchControls';
-import { engineClipRadius, EngineParticleBudget, engineStyleOf, tierFx } from '@/game/view/engineFx';
+import { engineClipRadius, EngineParticleBudget, engineStyleOf, tierFx, type EngineStyle } from '@/game/view/engineFx';
 import { FxView } from './fx';
 import { Hud3 } from './hud';
 import { KeyInput, makeTouch } from './input';
@@ -95,8 +96,11 @@ export class Render3dRun {
     this.levelName = resolved.name;
     app.setRunName(resolved.name);
     this.runId = data.resume?.runId ?? uuidFrom(new Rng(`${data.charId}:${data.levelId}:${Date.now()}`));
+    // Cỗ máy + Giáp như MazeScene (K-251231-752). Chỉ khi t4Live: cờ tắt thì ván 3D giữ nguyên như trước.
+    const engines = talentT4Live(content) ? engineOptionsFor(content, [{ classId: char.classId, flags: char.flags }]) : null;
     this.world = new World(resolved.level, content, {
       seed: this.runId,
+      ...(engines ? { engines } : {}),
       heroStats: characterStats(content, { ...char, classKit: CLASS_KIT_LIVE, setTier: SET_TIER_LIVE }, view.items),
       petId: char.petId,
       heroGear: characterGear(content, char, view.items, SET_TIER_LIVE),
@@ -298,6 +302,20 @@ export class Render3dRun {
 
   private readonly engBudget = new EngineParticleBudget();
 
+  /** Cỗ máy T4 (AC-097G-6-5): 2 vòng màu hệ + màu phụ của Lối, mảnh màu hệ trong trần 60 / khung; giảm chuyển động = vòng đứng yên. */
+  private engineT4(x: number, y: number, eng: EngineStyle) {
+    const fx = this.fx;
+    const r = engineClipRadius(eng.tier);
+    const second = eng.lane ? parseInt(eng.lane.color2.slice(1), 16) : eng.color;
+    const n = this.engBudget.take(tierFx(eng.tier).particles);
+    if (n <= 0) return;
+    if (fx.reduceMotion) fx.zone(x, y, r, 450, eng.color);
+    else fx.shockwave(x, y, r, eng.color);
+    fx.zone(x, y, r * 0.6, 300, second);
+    fx.burst(x, y, eng.color, Math.ceil(n / 2), 5);
+    fx.burst(x, y, second, Math.floor(n / 2), 5);
+  }
+
   private onEvent(ev: SimEvent) {
     const { app, fx } = this;
     const w = this.world;
@@ -354,19 +372,8 @@ export class Render3dRun {
       case 'enemyHit': {
         fx.number(ev.x, ev.y, String(ev.damage), ev.killed ? '#FFD23F' : '#FFFFFF', ev.killed);
         const eng = ev.eng && app.character ? engineStyleOf(app.content, app.character.classId, app.character.flags) : null;
-        if (eng && eng.tier >= 4) {
-          // Cỗ máy T4 (AC-097G-6-5): 2 vòng màu hệ + màu phụ của Lối, mảnh màu hệ trong trần 60 / khung; giảm chuyển động = vòng đứng yên.
-          const r = engineClipRadius(eng.tier);
-          const second = eng.lane ? parseInt(eng.lane.color2.slice(1), 16) : eng.color;
-          const n = this.engBudget.take(tierFx(eng.tier).particles);
-          if (n > 0) {
-            if (fx.reduceMotion) fx.zone(ev.x, ev.y, r, 450, eng.color);
-            else fx.shockwave(ev.x, ev.y, r, eng.color);
-            fx.zone(ev.x, ev.y, r * 0.6, 300, second);
-            fx.burst(ev.x, ev.y, eng.color, Math.ceil(n / 2), 5);
-            fx.burst(ev.x, ev.y, second, Math.floor(n / 2), 5);
-          }
-        } else fx.burst(ev.x, ev.y, PAL.cyan, 8, 4);
+        if (eng && eng.tier >= 4) this.engineT4(ev.x, ev.y, eng);
+        else fx.burst(ev.x, ev.y, PAL.cyan, 8, 4);
         this.enemies.get(ev.uid)?.flash(now);
         this.shake(0.05);
         break;
@@ -464,11 +471,14 @@ export class Render3dRun {
         this.hud.toast(`${ev.name} thức giấc! Ra khỏi vùng cam để né đòn.`);
         this.shake(0.3);
         break;
-      case 'bossHit':
+      case 'bossHit': {
         fx.number(ev.x, ev.y - 40, ev.exposed ? `${ev.damage}!` : String(ev.damage), ev.exposed ? '#FFD23F' : '#FFFFFF', ev.exposed);
-        fx.burst(ev.x, ev.y, ev.exposed ? 0xc08bff : PAL.cyan, ev.exposed ? 14 : 8, 5, 1.6);
+        const eng = ev.eng && app.character ? engineStyleOf(app.content, app.character.classId, app.character.flags) : null;
+        if (eng && eng.tier >= 4) this.engineT4(ev.x, ev.y, eng);
+        else fx.burst(ev.x, ev.y, ev.exposed ? 0xc08bff : PAL.cyan, ev.exposed ? 14 : 8, 5, 1.6);
         this.boss?.flash(now);
         break;
+      }
       case 'bossPhase':
         this.hud.toast('Gấu Rêu biến hình! Coi chừng Pháo Bào Tử và rêu tối.');
         this.shake(0.4);
