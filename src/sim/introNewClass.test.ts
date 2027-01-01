@@ -77,3 +77,21 @@ describe.each(CASES)('S98-27 · $cls', ({ cls, id, from, weapons }) => {
     expect(done).toBe(true);
   }, 400_000);
 });
+
+// K-260101-11 (K993 BT-8, TC-099-5-20): trần 900 s giờ sim cho bot, đủ 3 vũ khí Gọi Thú.
+describe('BT-8 · bot Gọi Thú MQ01-01..04 trong 900 s', () => {
+  it.each(['whistle', 'beaststaff', 'vinewhip'].flatMap((w) => ['MQ01-01', 'MQ01-02', 'MQ01-03', 'MQ01-04'].map((q) => [w, q] as const)))('%s %s: xong trước 900 s', (weapon, storyId) => {
+    const q = content.storyById.get(storyId)!;
+    const r = resolveLevel(content, `gen:forest:a|s=${storyId}`, q.minLevel);
+    const w = new World(r.level, content, { seed: 's', heroStats: referenceHeroStats(content, 'beastmaster', Math.max(q.minLevel, 5)), classKit: true });
+    w.hero.weapon = weapon as typeof w.hero.weapon;
+    w.hero.skills = kitSkillsFor(content, 'beastmaster', Math.max(q.minLevel, 3), {}, weapon);
+    const bot = new Bot(w);
+    let done = false;
+    for (let t = 0; t < 900_000 / STEP_MS && !done; t++) {
+      w.step(bot.input());
+      for (const e of w.drainEvents()) done ||= e.type === 'storyComplete';
+    }
+    expect(done).toBe(true);
+  }, 400_000);
+});

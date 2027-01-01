@@ -172,3 +172,12 @@ describe('quà và rèn qua lệnh thật', () => {
     for (const [key, qty] of h.view().stacks) if (key.startsWith('mat:')) expect([key, qty.qty]).toEqual([key, 0]);
   });
 });
+
+// K-260101-11 (K993 BT-10 hệ số nấc).
+describe('BT-10 · nấc màu chung (AC-099-7-2)', () => {
+  it('Xanh / Tím / Hoàng kim / Huyền thoại = 1,1 / 1,2 / 1,3 / 1,4; không màu riêng theo hệ Sinh Vật', () => {
+    const st = content.setTiers;
+    expect(Object.values(st.tiers).map((t) => [t.name, t.mult])).toEqual([['Xanh', 1.1], ['Tím', 1.2], ['Hoàng kim', 1.3], ['Huyền thoại', 1.4]]);
+    expect(Object.keys(st.colorByElement ?? {})).not.toContain('sinhvat');
+  });
+});

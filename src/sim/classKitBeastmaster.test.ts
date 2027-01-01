@@ -6,7 +6,7 @@ import { getContent, type ClassId, type SkillDef } from '@/content';
 import { kitPool, kitSkillsFor, kitSlotFlag, kitVault } from '@/domain/character/classKit';
 import { skillsFor } from '@/domain/character/skills';
 import { baseStats } from '@/domain/character/stats';
-import { bossArena } from './bossArenas';
+import { BOSS_ARENAS, bossArena } from './bossArenas';
 import type { Enemy } from './enemy';
 import { TILE } from './grid';
 import type { HeroWeapon } from './hero';
@@ -237,5 +237,90 @@ describe('kho chiêu theo cấp (AC-099-5-15) và cờ tắt', () => {
       expect(mine.filter((id) => text.includes(`"${id}"`) || text.includes(`:${id}"`)), f).toEqual([]);
     }
     expect([...content.skills.values(), ...content.classKit.weaponSkills].filter((s) => s.variantOf && mine.includes(s.variantOf))).toEqual([]);
+  });
+});
+
+// K-260101-11 (K993 BT-6).
+describe('BT-6 · bán kính, tinh anh, tầm lan, máu đầy / ngoài vùng, 3 ô, boss 5 vùng', () => {
+  const pick = (base: string, i: number) => skillId(ROWS.find((r) => r.id === base)!, i);
+
+  it.each(WEAPONS.map((w, i) => [w, i, [80, 112, 80][i]!, [1000, 1000, 1300][i]!] as const))('Roi Dây %s: bán kính %s → %i px, thường và tinh anh trói %i ms (AC-099-5-3)', (weapon, i, r, stunMs) => {
+    const id = pick('thucvat_10', i);
+    const s = skillOf(id, weapon);
+    const w = mk(weapon, id);
+    const inside = foe(w, spot(s), r + 16 - 4);
+    const elite = foe(w, spot(s), 0);
+    Object.assign(elite, { elite: true });
+    const outside = foe(w, spot(s), -(r + 16 + 6));
+    cast(w);
+    const { ev } = run(w, ms(2000));
+    expect(ev.filter((x) => x.type === 'enemyStunned').map((x) => [x.uid, x.ms]).sort()).toEqual([[inside.uid, stunMs], [elite.uid, stunMs]].sort());
+    expect(outside.hp).toBe(outside.maxHp);
+  });
+
+  it.each(WEAPONS.map((w, i) => [w, i, [192, 192, 160][i]!] as const))('Dây Trói Lan %s: dạng %s lan xa tối đa %i px (AC-099-5-8)', (weapon, i, gap) => {
+    const lan = (g: number) => {
+      const w = mk(weapon, pick('thucvat_20', i));
+      foe(w, 150, 0);
+      const b = foe(w, 150, g);
+      cast(w);
+      run(w, ms(2500));
+      return b.hp < b.maxHp;
+    };
+    expect([lan(gap - 2), lan(gap + 4)]).toEqual([true, false]);
+  });
+
+  it.each(['thucvat_30', 'thucvat_50'].flatMap((b) => WEAPONS.map((w, i) => [b, w, i] as const)))('%s %s: máu đầy không vượt tối đa; đứng ngoài vùng không được hồi (AC-099-5-11, 5-14)', (base, weapon, i) => {
+    for (const out of [false, true]) {
+      const w = mk(weapon, pick(base, i));
+      cast(w);
+      run(w, ms(300) + 2);
+      const b = w.beasts[0]!;
+      w.hero.pos = { x: b.x, y: b.y + (out ? b.r + 60 : 0) }; // lệch theo y: lệch theo x có thể rơi vào ô P hồi đầy máu
+      const start = out ? Math.round(w.hero.maxHp / 2) : w.hero.maxHp;
+      w.hero.hp = start;
+      let max = start;
+      for (let t = 0; t < ms(7000); t++) {
+        run(w, 1);
+        max = Math.max(max, w.hero.hp);
+      }
+      expect([out, max, w.hero.hp]).toEqual([out, start, start]);
+    }
+  });
+
+  it.each(WEAPONS)('%s: gắn 3 chiêu đầu kho vào đúng 3 ô K, L, SPACE (AC-099-5-15)', (weapon) => {
+    const pool = kitPool(content, 'beastmaster', 50, weapon);
+    const flags = Object.fromEntries(([1, 2, 3] as const).map((n) => [kitSlotFlag(n, pool[n - 1]!.id.replace(/_(beaststaff|vinewhip)$/, '')), true as const]));
+    const keys = kitSkillsFor(content, 'beastmaster', 50, flags, weapon);
+    expect(Object.keys(keys).sort()).toEqual(['K', 'L', 'SPACE']);
+    expect(Object.values(keys).map((s) => s.id).sort()).toEqual(pool.slice(0, 3).map((s) => s.id).sort());
+  });
+
+  const BOSS = ['thucvat_10', 'sinhvat_30', 'thucvat_30', 'thucvat_40', 'thucvat_50'].flatMap((b) => WEAPONS.map((w, i) => [pick(b, i), w] as const));
+  it('đủ 5 vùng boss', () => expect(Object.keys(BOSS_ARENAS)).toHaveLength(5));
+  it.each(Object.keys(BOSS_ARENAS))('%s: 5 chiêu × 3 vũ khí: boss trói 0 ms, không dời (AC-099-5-16)', (region) => {
+    for (const [id, weapon] of BOSS) {
+      const w = new World(bossArena(region, 10)!.level, content, { seed: 's', heroStats: stats, classKit: true });
+      w.enemies.length = 0;
+      const b = w.boss!;
+      (b as unknown as { update: () => void }).update = () => {};
+      (b as unknown as { shieldBlocks: () => boolean }).shieldBlocks = () => false;
+      Object.defineProperty(b, 'invulnerable', { get: () => false });
+      b.state = 'idle' as never;
+      const s = skillOf(id, weapon);
+      w.hero.weapon = weapon;
+      w.hero.pos = { x: b.pos.x - spot(s), y: b.pos.y };
+      w.hero.setFacing(1, 0);
+      w.hero.skills = { K: { ...s, key: 'K' } };
+      const at = { ...b.pos };
+      const ev = cast(w);
+      let frozen = 0;
+      for (let t = 0; t < ms(Number(s.params['durationMs']) + 900); t++) {
+        ev.push(...run(w, 1).ev);
+        const f = b as unknown as { freezeUntil?: number; stunUntil?: number };
+        if ((f.freezeUntil ?? 0) > w.time || (f.stunUntil ?? 0) > w.time) frozen++;
+      }
+      expect([id, frozen, ev.filter((x) => /stun/i.test(x.type)).length, b.state, b.pos]).toEqual([id, 0, 0, 'idle', at]);
+    }
   });
 });

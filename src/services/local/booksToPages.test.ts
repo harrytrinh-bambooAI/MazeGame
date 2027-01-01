@@ -81,3 +81,16 @@ it('cheat «sach» khi classKit bật cho trang, không cho sách', async () => 
   await h.ok('cheat.apply', { ops: [{ op: 'stack', key: 'book:variant_1', value: 2 }] });
   expect([books(h), stack(h, 'page:skill')]).toEqual([0, 2 * PER]);
 });
+
+// K-260101-11 (K993 BT-10, TC-099-7-17).
+describe('BT-10 · Gọi Thú có 2 cuốn sách (AC-099-7-17)', () => {
+  it('2 cuốn → +12 trang đúng một lần, mở lại +0, SAVE_VERSION vẫn 6', async () => {
+    const h = await harness(await factories[0]!.make(), 'beastmaster');
+    await h.ok('dev.grant', { stacks: { 'book:variant_1': 1, 'book:variant_2': 1 }, flags: [variantFlag('x')] });
+    const a = await h.reopen();
+    expect([books(a), stack(a, 'page:skill')]).toEqual([0, 12]);
+    const b = await a.reopen();
+    expect([books(b), stack(b, 'page:skill')]).toEqual([0, 12]);
+    expect(await b.storage.getMeta('saveVersion')).toBe(6);
+  });
+});

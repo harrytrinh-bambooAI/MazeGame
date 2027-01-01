@@ -6,6 +6,7 @@ import { baseStats } from '@/domain/character/stats';
 import { talentEffectsOf, talentFlag } from '@/domain/character/talents';
 import { characterGear } from '@/domain/items/equipment';
 import { bossArena } from './bossArenas';
+import { craftItemSpec, getTemplate, makeItemRecord } from '@/domain/items/items';
 import type { Enemy } from './enemy';
 import { TILE } from './grid';
 import type { HeroWeapon } from './hero';
@@ -272,5 +273,63 @@ describe('Roi (AC-099-8-10)', () => {
     const before = hurt(w);
     attack(w, 500);
     expect(gain(w, before)).toEqual([Math.round(h.maxHp * 0.01)]);
+  });
+});
+
+// K-260101-11 (K993 BT-11).
+describe('BT-11 · số thật của nhánh vũ khí (AC-099-8-8, 8-9, 8-10)', () => {
+  it('Còi: sóng còi 480 → 509 px/s khi có Còi Gấp', () => {
+    const speed = (nodes: string[]) => {
+      const w = mk('whistle', nodes);
+      step(w, 1, { attack: true });
+      let v = 0;
+      for (let i = 0; i < 60 && !v; i++) {
+        step(w);
+        const p = w.heroShots[0];
+        if (p) v = Math.round(Math.hypot(p.vel.x, p.vel.y));
+      }
+      return v;
+    };
+    expect([speed([]), speed(['vk1.1', 'vk1.2'])]).toEqual([480, 509]);
+  });
+
+  it('Trượng + Chỉ Thú: sói chớp (chiêu thật) × 1,08', () => {
+    // Như App: phần +% đòn xa của nút đi vào hero qua gear (cờ → characterGear).
+    const dmg = (nodes: string[]) => {
+      const w = mk('beaststaff', nodes, 'kit_beastmaster_sinhvat_10');
+      const flags = Object.fromEntries(nodes.map((n) => [talentFlag('beastmaster', n), true as const]));
+      const spec = craftItemSpec(content, { template: getTemplate(content, 'guide_beaststaff'), level: 10, rarity: 'rare', forClass: 'beastmaster', variant: 'energy' });
+      const items = new Map([['w', makeItemRecord(spec, { id: 'w', charId: 'c', source: 'DROP', now: 1 })]]);
+      const gear = characterGear(content, { classId: 'beastmaster', equipment: { weapon: 'w' }, flags } as never, items);
+      expect(gear.rangedDamage).toBeCloseTo(nodes.length ? 0.08 : 0);
+      w.hero.applyGear(gear);
+      w.hero.atk = 100;
+      const e = foe(w, 150);
+      cast(w);
+      return lost(e);
+    };
+    const off = dmg([]);
+    expect(off).toBeGreaterThan(0);
+    expect(Math.abs(dmg(['vk2.1']) - off * 1.08)).toBeLessThanOrEqual(1);
+  });
+
+  it.each([[160, true], [161, false]] as const)('Roi Hoa: bạn cách %i px được hồi = %s', (d, healed) => {
+    const w = new World(parseAsciiLevel('t', 'forest', 1, BIG), content, { seed: 's', classKit: true, party: [{ stats }, { stats }] });
+    w.enemies.length = 0;
+    w.rng.next = () => 0.5;
+    const [h, a] = [w.heroes[0]!, w.heroes[1]!];
+    h.weapon = 'vinewhip';
+    h.setFacing(1, 0);
+    h.applyKit({ ...kitCombat(content, 'beastmaster', 40, talentEffectsOf(content, 'beastmaster', { [talentFlag('beastmaster', 'vk3.f1')]: true, [talentFlag('beastmaster', 'vk3.f0')]: true }, 'vinewhip'))!, hpRegenPct: 0 });
+    expect(h.bloomPct).toBe(0.01);
+    step(w);
+    h.pos = { x: h.pos.x + 3 * TILE, y: h.pos.y };
+    a.pos = { x: h.pos.x, y: h.pos.y + d };
+    foe(w, 100);
+    a.hp = Math.round(a.maxHp / 2);
+    const hp = a.hp;
+    w.step([{ ...NO_INPUT, attack: true }, NO_INPUT]);
+    for (let i = 0; i < ms(900); i++) w.step([NO_INPUT, NO_INPUT]);
+    expect(a.hp - hp).toBe(healed ? Math.round(a.maxHp * 0.01) : 0);
   });
 });
