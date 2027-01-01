@@ -347,6 +347,7 @@ export class MazeScene extends Phaser.Scene {
     this.questProps = new QuestPropsView(this, this.world);
     this.slowDrawn = 0;
     this.stunTipShown = false;
+    this.beastStuns.clear();
     if (this.world.boss) this.bossView = new BossView(this, this.world.boss, () => !!app.store.get().settings.reduceMotion);
     const petSkin = char.petSkin ? content.pets.skins.find((x) => x.id === char.petSkin) : undefined;
     this.localPet = this.world.pets.find((p) => p.ownerSeat === this.mySeat) ?? null;
@@ -927,6 +928,8 @@ export class MazeScene extends Phaser.Scene {
   }
 
   private lastCastId = '';
+  /** Lượt trói của Gọi Thú đang chờ nổ (thời lượng → hạn): bé khác tung chiêu chen giữa vẫn ra dây quấn, không ra sao. */
+  private beastStuns = new Map<number, number>();
   /** Chỗ tung chiêu gần nhất: hướng hình lướt của Sát Thủ (zoneOn không mang chỗ ngồi). */
   private castFrom: { hero: Hero; x: number; y: number } | null = null;
   /** Bóng Phân Thân đang đứng (PD-801): bỏ khi tới giờ nổ. */
@@ -1017,6 +1020,11 @@ export class MazeScene extends Phaser.Scene {
         else if ((ev.behavior === 'power_shot' && !assassinBaseClip(art)) || ev.behavior === 'bounce_shot') fx.prog.layers(art, actor.pos.x + actor.facing.x * 28, actor.pos.y - 28 + actor.facing.y * 18);
         this.castFrom = { hero: actor, x: actor.pos.x, y: actor.pos.y };
         this.lastCastId = art; // sự kiện dash / tường / bẫy trói không mang id chiêu (golden băm) → lớp hình nhớ chiêu vừa tung
+        if (isBeastCast(ev.skillId)) {
+          const sk = actor.skills[ev.key as 'K' | 'L' | 'SPACE'];
+          const stunMs = Number(sk?.params['stunMs'] ?? 0);
+          if (stunMs > 0) this.beastStuns.set(stunMs, now + sk!.castMs + 1500); // 1,5 s dư cho đạn bay và trễ mạng
+        }
         break;
       }
       case 'zoneOn':
@@ -1082,6 +1090,7 @@ export class MazeScene extends Phaser.Scene {
         const e = this.world.enemies.find((x) => x.uid === ev.uid);
         const vine =
           isBeastCast(this.lastCastId) ||
+          (this.beastStuns.get(ev.ms) ?? -1) >= now ||
           this.world.beasts.some((b) => Math.hypot(b.x - ev.x, b.y - ev.y) <= b.r + (e?.radius ?? 0)) ||
           this.world.heroes.some((h) => h.weapon === 'vinewhip' && h.state === 'attack');
         if (!(vine && e && this.beasts.root(e, this.world.time + ev.ms))) fx.stunStar(ev.x, ev.y); // K-643: khung icons_skills.mark_stun thay glyph chữ
