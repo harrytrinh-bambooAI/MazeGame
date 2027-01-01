@@ -1,0 +1,106 @@
+import { mkdirSync } from 'node:fs';
+import { expect, devices, test, type Browser, type CDPSession, type Page } from '@playwright/test';
+import { ALL_TUTORIALS, waitForMaze } from './helpers';
+
+// Máy cảm ứng (tablet/điện thoại ngang): tạo nhân vật, đi bằng cần ảo, đánh, mở balo, nói chuyện NPC, vào mê cung —
+// chỉ bằng chạm. Ảnh chụp ở test-results-touch/*.png để xem bố cục.
+
+mkdirSync('test-results-touch', { recursive: true }); // playwright dọn test-results/ mỗi lần chạy nên ảnh để thư mục riêng
+// baseURL lấy từ config đang chạy (đổi cổng bằng PW_PORT, xem Docs/qa/README.md); context tự tạo không kế thừa `use`.
+const BASE = () => test.info().project.use.baseURL;
+const { defaultBrowserType: _d, ...IPAD } = devices['iPad (gen 7) landscape']!;
+void _d;
+
+async function touchPage(browser: Browser, viewport: { width: number; height: number }, opts: { tutorials?: boolean; mobile?: boolean } = {}) {
+  const ctx = await browser.newContext({
+    ...IPAD,
+    baseURL: BASE(),
+    viewport,
+    screen: viewport,
+    isMobile: opts.mobile ?? true,
+    hasTouch: true,
+    deviceScaleFactor: 1,
+  });
+  if (!opts.tutorials) await ctx.addInitScript((ids) => localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids })), ALL_TUTORIALS);
+  const page = await ctx.newPage();
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  return { ctx, page, errors };
+}
+
+/** Chạm đa điểm thật qua CDP (page.touchscreen chỉ có một ngón). */
+class Fingers {
+  private pts = new Map<number, { x: number; y: number }>();
+  constructor(private cdp: CDPSession) {}
+  private send(type: 'touchStart' | 'touchMove' | 'touchEnd', only?: { id: number; x: number; y: number }[]) {
+    return this.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: only ?? [...this.pts].map(([id, p]) => ({ id, x: p.x, y: p.y })) });
+  }
+  async down(id: number, x: number, y: number) {
+    this.pts.set(id, { x, y });
+    await this.send('touchStart');
+  }
+  async move(id: number, x: number, y: number) {
+    this.pts.set(id, { x, y });
+    await this.send('touchMove');
+  }
+  async up(id: number) {
+    // touchEnd chỉ kèm ngón vừa nhấc (như Puppeteer): gửi danh sách ngón còn lại thì Chrome chỉ nhả hết ở lần nhấc cuối → nút chiêu coi là giữ lâu (>0,5 s), không bắn.
+    const p = this.pts.get(id);
+    this.pts.delete(id);
+    await this.send('touchEnd', p ? [{ id, x: p.x, y: p.y }] : []);
+  }
+}
+
+async function center(page: Page, testid: string) {
+  const b = (await page.getByTestId(testid).boundingBox())!;
+  expect(b, testid).toBeTruthy();
+  return { x: b.x + b.width / 2, y: b.y + b.height / 2, w: b.width, h: b.height };
+}
+
+async function createByTouch(page: Page, name = 'Bao') {
+  await page.goto('/?res=1');
+  await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible();
+  await page.getByTestId('register-name').tap(); // chạm ô tên → bàn phím ảo
+  await page.keyboard.type(name);
+  await expect(page.getByTestId('register-msg')).toContainText('Tên dùng được');
+  const start = page.getByTestId('start');
+  await expect(start).toBeInViewport({ ratio: 1 });
+  await start.tap();
+  await waitForMaze(page);
+}
+
+
+for (const hold of [60, 0]) test(`chạm chiêu K/L sau khi lên cấp, giữ ${hold} ms`, async ({ browser }) => {
+  const { ctx, page } = await touchPage(browser, { width: 844, height: 390 });
+  await createByTouch(page);
+  await page.evaluate(async () => { const app = window.__mca!.app; app.updateSettings({ cheats: true }); await app.runCheat('level 10'); });
+  await page.waitForTimeout(2000);
+  await page.evaluate(() => {
+    const m = window.__mca!.maze()!;
+    window.__mca!.god(true);
+    const w = window as any;
+    w.__ev = [];
+    const p = m.input2.press.bind(m.input2);
+    m.input2.press = (a: any) => { w.__ev.push('press:' + a); p(a); };
+    const orig = m.input2.consume.bind(m.input2);
+    m.input2.consume = () => { const o = orig(); if (o.skill) w.__ev.push('consume:' + o.skill); return o; };
+    for (const id of ['touch-k', 'touch-l']) {
+      const el = document.querySelector(`[data-testid=${id}]`)!;
+      for (const t of ['pointerdown', 'pointerup', 'pointercancel']) el.addEventListener(t, (e: any) => w.__ev.push(`${id}:${t}@${Math.round(e.timeStamp)}`));
+    }
+  });
+  const cdp = await ctx.newCDPSession(page);
+  for (const id of ['touch-k', 'touch-l']) {
+    const b = (await page.getByTestId(id).boundingBox())!;
+    const mana = () => page.evaluate(() => window.__mca!.maze()!.world.hero.mana);
+    const m0 = await mana();
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: b.x + b.width / 2, y: b.y + b.height / 2, id: 3 }] });
+    if (hold) await page.waitForTimeout(hold);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(1500);
+    console.log('GHI', id, 'mana', m0, '->', await mana(), 'cd', await page.evaluate((i) => document.querySelector(`[data-testid=${i}]`)!.textContent, id));
+  }
+  console.log('GHI ev', await page.evaluate(() => JSON.stringify((window as any).__ev)));
+  await page.screenshot({ path: `${process.env['MAP_SHOTS']}/touch-chieu-${hold}.png` });
+  await ctx.close();
+});

@@ -1,0 +1,118 @@
+// K-895: hai máy, phần map_coop_098 chưa đo (6-1 quái đánh thật + 0,2 s, 6-2 ≤ 1 s, 6-3 mọi sự kiện + HUD, 6-6).
+import { expect, test, type Browser, type Page } from '@playwright/test';
+import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
+import { ALL_TUTORIALS, waitForMaze } from './helpers';
+
+test.setTimeout(900_000);
+const SHOTS = process.env['MAP_SHOTS']!;
+const soft = expect.configure({ soft: true, timeout: 3000 });
+const note = (s: string) => console.log(`GHI ${test.info().title.split(' ')[0]} ${s}`);
+let relay: LanServer;
+test.beforeAll(async () => { relay = await startLanServer({ port: 0, host: '127.0.0.1' }); });
+test.afterAll(async () => { await relay.close(); });
+
+async function newPlayer(browser: Browser, name: string, width: number, height: number) {
+  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  await page.addInitScript((ids) => {
+    localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids, coachDone: ['*'] }));
+    localStorage.setItem('mca.partyGuide.seen', '1');
+  }, ALL_TUTORIALS);
+  await page.goto('/?res=1');
+  await page.getByTestId('register-name').fill(name);
+  await page.keyboard.press('Enter');
+  await waitForMaze(page);
+  await page.goto(`/?res=1&lobby&lan=127.0.0.1:${relay.port}`);
+  await expect(page.getByTestId('lobby')).toBeVisible({ timeout: 60_000 });
+  await page.getByTestId('net-pick-lan').click();
+  return page;
+}
+async function room(browser: Browser) {
+  const A = await newPlayer(browser, 'Bo', 667, 375);
+  const B = await newPlayer(browser, 'Sua', 932, 430);
+  await A.getByTestId('lobby-create').tap();
+  await A.getByTestId('create-ok').tap();
+  await expect(A.getByTestId('lobby-code')).toBeVisible();
+  const code = (await A.getByTestId('lobby-code').textContent())!.replace(/\D/g, '');
+  await B.getByTestId(`room-card-${code}`).click();
+  await expect(A.getByTestId('lobby-start')).toBeEnabled({ timeout: 30_000 });
+  await A.getByTestId('lobby-start').tap();
+  await ready(A, B);
+  return [A, B] as const;
+}
+const ready = async (...ps: Page[]) => { for (const p of ps) await p.waitForFunction(() => !!window.__mca?.maze() && window.__mca.party()?.net === 'ok' && window.__mca.hud()?.mapInfo != null, null, { timeout: 120_000 }); };
+const ev = <T = any>(p: Page, code: string) => p.evaluate(`(() => { const M = window.__mca, app = M.app, w = M.maze().world; ${code} })()`) as Promise<T>;
+const openMap = async (p: Page) => { await p.keyboard.press('m'); await expect(p.getByTestId('map-canvas')).toBeVisible({ timeout: 20_000 }); await expect(p.locator('.mf-paged.measuring')).toHaveCount(0, { timeout: 20_000 }); };
+const closeMap = async (p: Page) => { await p.keyboard.press('m'); await expect(p.getByTestId('map-full')).toHaveCount(0); };
+/** Mọi dòng nhiệm vụ (mọi trang): id:state:tiến độ. */
+async function rows(p: Page) {
+  while ((await p.getByTestId('map-quests-prev').count()) && (await p.getByTestId('map-quests-prev').isEnabled())) await p.getByTestId('map-quests-prev').tap();
+  const out: string[] = [];
+  for (;;) {
+    out.push(...(await p.locator('[data-testid=map-quests] [data-testid=map-step]').evaluateAll((l) => l.map((e) => `${e.getAttribute('data-step')}:${e.getAttribute('data-state')}:${e.querySelector('.k')?.textContent ?? ''}`))));
+    const n = p.getByTestId('map-quests-next');
+    if (!(await n.count()) || !(await n.isEnabled())) return out;
+    await n.tap();
+  }
+}
+const hudGoal = (p: Page) => ev<string>(p, `const h = M.hud(); return [h.objHead?.text, h.objective?.text, h.goalRow?.text].filter(Boolean).join(' | ').replace(/\\n/g, ' ')`);
+const nextText = async (p: Page) => {
+  await openMap(p);
+  const r = await rows(p);
+  const id = r.find((x) => x.includes(':next:'))?.split(':next:')[0];
+  await closeMap(p);
+  return `${r.find((x) => x.includes(':next:'))} = ${await ev(p, `const q = w.quests.find((x) => x.id === '${id}'); return q ? q.goal + ' ' + q.progress + '/' + q.target : 'nhóm mở cổng'`)}`;
+};
+
+test('6-3 độ trễ cập nhật, 6-2 chấm ≤ 1 s, 6-1 điều khiển lại ≤ 0,2 s', async ({ browser }) => {
+  const [A, B] = await room(browser);
+  await A.evaluate(() => window.__mca!.partyCalm());
+  await openMap(B);
+  for (const [what, code] of [
+    ['xong 1 bước', `const q = w.quests.find((x) => !x.done && !w.stageLocked(x)); Object.assign(q, { progress: q.target, done: true, step: 'Hoàn thành!' })`],
+    ['nhặt chìa', `w.heroes[0].keys += 1`],
+    ['mở cửa', `const d = w.doors.find((d) => w.grid.get(d.tx, d.ty) !== 0); w.grid.set(d.tx, d.ty, 0)`],
+  ] as const) {
+    const before = await B.getByTestId('map-quests').innerText();
+    const wait = B.evaluate((b) => new Promise<number>((res) => { const t = Date.now(); const el = document.querySelector('[data-testid=map-quests]') as HTMLElement; const tick = () => (el.innerText !== b || Date.now() - t > 8000 ? res(Date.now()) : setTimeout(tick, 50)); tick(); }), before);
+    const t0 = Date.now();
+    await ev(A, code);
+    const ms = (await wait) - t0;
+    const changed = (await B.getByTestId('map-quests').innerText()) !== before;
+    note(`6-3 ${what}: đổi=${changed} sau ${ms} ms`);
+  }
+  await closeMap(B);
+  await openMap(A);
+  const d0 = (await A.getByTestId('map-mate').boundingBox())!;
+  const wait = A.evaluate(([x, y]) => new Promise<number>((res) => { const t = Date.now(); const tick = () => { const r = document.querySelector('[data-testid=map-mate]')!.getBoundingClientRect(); if (Math.hypot(r.x - x!, r.y - y!) > 5 || Date.now() - t > 8000) res(Date.now()); else setTimeout(tick, 50); }; tick(); }), [d0.x, d0.y]);
+  const bg = await A.getByTestId('map-mate').evaluate((e: HTMLElement) => `${e.style.background} / chân dung ${e.childElementCount}`);
+  const t0 = Date.now();
+  await ev(A, `const a = w.enemies.find((x) => Math.hypot(x.pos.x - w.heroes[1].pos.x, x.pos.y - w.heroes[1].pos.y) > 400); M.partyMove(1, Math.floor(a.pos.x / 64), Math.floor(a.pos.y / 64))`);
+  note(`6-2 chấm bạn ${bg}, theo sau ${(await wait) - t0} ms`);
+  await closeMap(A);
+  for (const [me, seat] of [[A, 0], [B, 1]] as const) {
+    const out: number[] = [];
+    for (const dir of [{ mx: 1, my: 0 }, { mx: -1, my: 0 }, { mx: 0, my: 1 }, { mx: 0, my: -1 }]) {
+      await openMap(me);
+      await me.evaluate((d) => window.__mca!.setInput({ ...d, attack: false, interact: false }), dir);
+      await me.waitForTimeout(800);
+      const r = await me.evaluate(async (s) => {
+        const h = () => window.__mca!.maze()!.world.heroes[s]!.pos;
+        const x = h().x, y = h().y;
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'm', code: 'KeyM', keyCode: 77, bubbles: true }));
+        window.dispatchEvent(new KeyboardEvent('keyup', { key: 'm', code: 'KeyM', keyCode: 77, bubbles: true }));
+        const t = performance.now();
+        let frames = 0;
+        while (performance.now() - t < 3000) {
+          await new Promise(requestAnimationFrame);
+          frames++;
+          if (Math.hypot(h().x - x, h().y - y) > 0.5) return { ms: Math.round(performance.now() - t), frames };
+        }
+        return { ms: -1, frames };
+      }, seat);
+      await me.evaluate(() => window.__mca!.setInput(null));
+      if (await me.getByTestId('map-full').count()) await closeMap(me);
+      if (r.ms >= 0) { out.push(r.ms); note(`6-1 ghế ${seat}: dời sau đóng ${r.ms} ms (${r.frames} khung)`); if (out.length >= 2) break; }
+    }
+  }
+});

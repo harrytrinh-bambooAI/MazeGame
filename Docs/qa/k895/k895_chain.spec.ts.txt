@@ -1,0 +1,41 @@
+import { expect, test } from '@playwright/test';
+import { newGameByKeyboard } from './helpers';
+test.setTimeout(900_000);
+const SHOTS = process.env['MAP_SHOTS']!;
+test('3-16 năm chuỗi Lời Nhắn đường thật + ép L2 trong ván Rừng (bắt lỗi)', async ({ page }) => {
+  const errs: string[] = [];
+  page.on('pageerror', (e) => errs.push(e.message + ' @ ' + (e.stack ?? '').split('\n').slice(1, 4).join(' ')));
+  page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 300)); });
+  await page.setViewportSize({ width: 667, height: 375 });
+  await newGameByKeyboard(page, 'Bao');
+  await page.waitForFunction(() => window.__mca!.hud()?.mapInfo != null, null, { timeout: 90_000 });
+  for (const chain of ['L1', 'L2', 'L3', 'L4', 'L5']) {
+    const r = await page.evaluate(async (chain) => {
+      const app = window.__mca!.app;
+      const c = app.character as any;
+      const all = app.content.questChains.chains;
+      c.level = 60;
+      c.flags['story:MQ01-01'] = true;
+      for (const x of all) for (let i = 1; i <= x.steps.length; i++) c.flags[`qchain:${x.id}:${i}`] = x.id < chain;
+      const ch = all.find((x) => x.id === chain)!;
+      if (!c.unlockedRegions.includes(ch.region)) c.unlockedRegions.push(ch.region);
+      const region = ch.steps[0]!.region && app.content.regionById.get(ch.steps[0]!.region!)?.levelRange ? ch.steps[0]!.region! : ch.region;
+      (window as any).__old = window.__mca!.maze()?.world;
+      const id = app.newMazeId(region);
+      await app.play(app.store.get().charId!, id);
+      return { id, region };
+    }, chain);
+    await page.waitForFunction((l) => window.__mca!.maze()?.world.level.id === l && window.__mca!.maze()!.world !== (window as any).__old && window.__mca!.hud()?.mapInfo != null && window.__mca!.app.store.get().screen === 'playing', r.id, { timeout: 120_000 });
+    await page.waitForTimeout(1500);
+    const st = await page.evaluate(() => ({ tut: window.__mca!.app.store.get().tutorial, dlg: !!window.__mca!.app.store.get().dialogue, chain: window.__mca!.app.chainRun(window.__mca!.app.store.get().levelId!) }));
+    await page.keyboard.press('m');
+    const ok = await page.getByTestId('map-canvas').waitFor({ timeout: 20_000 }).then(() => true, () => false);
+    const names = ok ? (await page.locator('[data-testid=map-group]').allInnerTexts()).join('|').replace(/\n/g, ' ') : '';
+    await page.screenshot({ path: `${SHOTS}/3-16-${chain}.png` });
+    console.log('GHI', chain, r.id, JSON.stringify(st), ok, names);
+    expect.soft(ok, chain).toBe(true);
+    await page.keyboard.press('m');
+    await page.waitForTimeout(500);
+  }
+  console.log('GHI errs', JSON.stringify(errs.slice(0, 6)));
+});

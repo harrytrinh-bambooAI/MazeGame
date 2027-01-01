@@ -1,0 +1,27 @@
+import { expect, test } from '@playwright/test';
+import { newGameByKeyboard, waitForMaze } from './helpers';
+test.setTimeout(200_000);
+test('swap: Dừng → Đổi chiêu → Esc', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 1024 });
+  await newGameByKeyboard(page, 'Bao');
+  await page.evaluate(`(async () => { const app = window.__mca.app; app.updateSettings({ cheats: true }); await app.runCheat('level 50'); const id = app.store.get().charId;
+     const h = [...app.content.itemTemplates.values()].find((x) => x.weaponType === 'hammer' && !x.craftOnly);
+     const g = await app.service.dispatch({ type: 'dev.grant', charId: id, requestId: crypto.randomUUID(), items: [{ templateId: h.id, level: Math.max(1, h.minLevel), rarity: 'rare' }], stacks: { 'book:variant_1': 3 } });
+     for (let i = 0; i < 6; i++) { const r = await app.service.dispatch({ type: 'item.equip', charId: id, requestId: crypto.randomUUID(), itemId: g.value.itemIds[0] }); if (r.ok) break; await new Promise((x) => setTimeout(x, 800)); }
+     await app.cmd('kit.setSlot', { slot: 1, skillId: 'kit_guardian_kim_10_hammer' });
+     await app.cmd('skill.learnVariant', { skillId: 'kit_guardian_kim_10_hammer', using: 'book:variant_1' });
+     await app.play(id, 'village'); })()`);
+  await waitForMaze(page);
+  await page.waitForTimeout(4000);
+  const s = () => page.evaluate(() => window.__mca!.app.store.get().screen);
+  await page.keyboard.press('Escape');
+  await page.getByTestId('pause-swap').click({ timeout: 20_000 });
+  await page.waitForTimeout(1500);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(2000);
+  console.log('GHI sau Esc', await s(), 'bảng chiêu', await page.getByTestId('char-panel').count(), 'pause-version', await page.getByTestId('pause-version').count());
+  await page.screenshot({ path: `${process.env['MAP_SHOTS']}/edf-doi-chieu-esc.png` });
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(1500);
+  console.log('GHI Esc lần 2', await s(), 'bảng chiêu', await page.getByTestId('char-panel').count());
+});
