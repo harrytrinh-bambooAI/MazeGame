@@ -5,6 +5,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 ## [Chưa phát hành]
 
 - Tài liệu kiểm thử 1.0.0: rà danh sách kiểm cuối, còn 17 ca và 2 phép đo chia hai lô (thêm ca nạp hình ba nghề mới, cập nhật từ bản đang chơi); sửa ca đổi nghề ở sảnh và ca một bé rời ván.
+- Đo cuối 1.0.0 (K-260101-169): Người Gọi Thú đứng yên không hạ được trùm (0/9); 4 ô đo trong trình duyệt đạt 3, ô Còi lệch giờ quá 10 % so máy tự chơi.
 - Kiểm thử (K-260101-164): đo đối chứng hai mức báo trước của trùm: mức mới nhìn chung giúp các đội trộn đỡ ngã và đánh xong nhanh hơn; riêng đội ba Hộ Vệ đánh Gấu Rêu lâu hơn.
 - Kiểm thử (K-260101-141): đo lại bằng máy tự chơi cho bản 1.0.0: Phi Tiêu sau khi giảm sức đã không còn hơn Pháp sư (sát mức trần), Móng Vuốt ở Thành Cổ không còn ngã nhiều, bé Gọi Thú đạt mọi điều kiện cân bằng ở vòng hai.
 - Thử chơi chung bản 1.0.0 với máy còn bản 0.9.6 / 0.9.9: nghề cũ chơi trọn ván được; nghề mới bị chặn nhưng máy bản cũ chưa nói rõ vì sao (báo cáo K115).
