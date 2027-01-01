@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (chuẩn bị bản 1.0.0): chân dung của 30 cặp và 36 ảnh đứng yên đã có; chân dung cũ không đổi điểm ảnh nào, tờ chân dung bé nào cũng tải nặng thêm khoảng 0,26 MB ở bản nét (K-260101-69).
 - Nội bộ (chuẩn bị bản 1.0.0): tờ hình cặp "bé + nghề khác" đã lưu cho nghề Hộ vệ, Xạ thủ, Pháp sư, Sát Thủ, Dược Sĩ, Người Gọi Thú; chỉ tải khi bé đổi nghề (K-260101-69).
 - Nội bộ (chuẩn bị bản 1.0.0): khai đủ 30 cặp "bé + nghề khác" và 36 ảnh đứng yên cho dây chuyền hình, Sữa nữ nhìn từ lưng có đuôi tóc; thêm Sát Thủ vào bảng chân dung bạn. Chưa kèm tờ hình, bé đang chơi chưa thấy gì khác (K-260101-69).
 - Nội bộ (chuẩn bị bản 1.0.0): mở app là tải ở nền hình cặp "bé + nghề khác" của bé đang dùng, chỉ một độ nét; bé giữ nghề gốc không tải thêm tờ hình nào. Game chưa vẽ bằng hình này (K-260101-79, HP-2).
