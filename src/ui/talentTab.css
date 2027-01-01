@@ -2,6 +2,7 @@
 .el-kim { --el: #2de2ff; --el-main: #dde6f5; --el-dark: #5b6478 }
 .el-set { --el: #b266ff; --el-main: #d9b8ff; --el-dark: #6a2bd9 }
 .el-tv  { --el: #9bff3c; --el-main: #e6ffb0; --el-dark: #2f8f4e }
+.el-lua { --el: #ff7a3d; --el-main: #ffd0c2; --el-dark: #a8361c } /* K-260101-35: Lửa theo LINE_COLOR (skillPopupApi) */
 :root { --tp-node: 48px; --tp-gap: 6px }
 @media (min-width: 900px) { :root { --tp-node: 56px; --tp-gap: 8px } }
 .tp-book { display: flex; flex-direction: column; gap: var(--tp-gap); min-height: 0 }

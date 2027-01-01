@@ -4,7 +4,7 @@ import { masteryStars } from '@/domain/character/mastery';
 import { storyDone } from '@/domain/story/story';
 import { talentLaneOf, talentLaneTier, talentLive, talentNodesReachT3, talentOwned, talentSpend, talentT4Live, talentTreeOf } from '@/domain/character/talents';
 
-export type TalentEl = 'kim' | 'set' | 'tv';
+export type TalentEl = 'kim' | 'set' | 'tv' | 'lua';
 export type TierState = 'owned' | 'can' | 'lock' | 'quest' | 'prev';
 
 export interface TierView {
@@ -50,7 +50,7 @@ export interface LoiView {
   later: number;
 }
 
-const EL: Record<string, TalentEl> = { kim: 'kim', set: 'set', thucvat: 'tv' };
+const EL: Record<string, TalentEl> = { kim: 'kim', set: 'set', thucvat: 'tv', lua: 'lua' }; // thêm hệ Lối mới: thêm cả `.el-*` (talentElColor.test canh)
 export const elOf = (element: string): TalentEl => EL[element] ?? 'kim';
 /** "Thử Gan · Hộ vệ" → "Thử Gan". */
 const trialName = (title: string) => title.split(' · ')[0]!;
