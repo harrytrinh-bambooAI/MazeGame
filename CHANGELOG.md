@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Bài thử bảng mô tả chiêu trên máy tính đi theo màn tạo bé hai bước.
 - Ô Nhẫn 2 trên hình nhân vật và nút lọc Vũ khí khi đổi đồ hiện đúng hình, không còn ô trống.
 - Bài kiểm tra tự động (115 tệp) chuyển sang màn tạo bé hai bước của 1.0.0: chọn bé, rồi chọn nghề (K-260101-178). Game không đổi.
 - Bài kiểm giọng đọc và tầm nhìn ban đêm đo theo khung hình, máy chậm vẫn đo đúng.
