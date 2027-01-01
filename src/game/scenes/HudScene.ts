@@ -688,7 +688,7 @@ export class HudScene extends Phaser.Scene {
   private onTeamPickup(chip: PickupChip | null) {
     if (!chip) return;
     const { x, y } = this.keyAt;
-    const col = SEAT_COLORS[lookSeat(this.maze.party?.info.party ?? [], chip.seat) % 3]!;
+    const col = SEAT_COLORS[this.seatLookOf(chip.seat) % 3]!;
     const bg = this.add.circle(0, 0, 20, 0x14122b, 0.9).setStrokeStyle(3, col);
     const face = portraitMark(chip.cls) ? this.portraitSrc(chip.cls!, this.maze.party?.info.profiles[chip.seat]?.g ?? 'm') : null; // S97-16 / GT-8: Dược Sĩ, Người Gọi Thú dùng chân dung, không emoji tạm (DQ-651-4)
     const glyph = face ? this.add.image(-9, 0, face.key, face.frame).setDisplaySize(24, 24) : this.add.text(-9, 0, CLASS_GLYPH[chip.cls ?? ''] ?? '🙂', { fontSize: '18px' }).setOrigin(0.5).setResolution(RES * this.K);
@@ -719,7 +719,7 @@ export class HudScene extends Phaser.Scene {
       t.seats.forEach((seat, i) => {
         const o = w.heroes[seat]!;
         const x = this.L + i * (cw + gap);
-        const col = CLASS_COLORS[this.maze.party!.info.profiles[seat]?.cls ?? ''] ?? SEAT_COLORS[lookSeat(this.maze.party?.info.party ?? [], seat) % 3]!;
+        const col = CLASS_COLORS[this.maze.party!.info.profiles[seat]?.cls ?? ''] ?? SEAT_COLORS[this.seatLookOf(seat) % 3]!;
         g.fillStyle(0x14122b, 0.72).fillRoundedRect(x, y0, cw, 28, 8);
         g.lineStyle(2, col, o.removed ? 0.3 : 0.9).strokeRoundedRect(x, y0, cw, 28, 8);
         const frac = Math.max(0, Math.min(1, o.hp / (o.maxHp || 1)));
@@ -1182,9 +1182,15 @@ export class HudScene extends Phaser.Scene {
     }
   }
 
+  /** Chỗ dùng để chọn màu (theo ghế phòng, `lookSeat`). */
+  private seatLookOf(seat: number): number {
+    const p = this.maze.party;
+    return p ? lookSeat(p.lookParty, seat) : seat;
+  }
+
   /** Màu chấm đồng đội (bản đồ nhỏ + màn bản đồ to): màu nghề, thiếu thì màu chỗ. */
   private mateColor(seat: number) {
-    return CLASS_COLORS[this.maze.party?.info.profiles[seat]?.cls ?? ''] ?? SEAT_COLORS[lookSeat(this.maze.party?.info.party ?? [], seat) % 3]!;
+    return CLASS_COLORS[this.maze.party?.info.profiles[seat]?.cls ?? ''] ?? SEAT_COLORS[this.seatLookOf(seat) % 3]!;
   }
 
   private updateMinimap() {

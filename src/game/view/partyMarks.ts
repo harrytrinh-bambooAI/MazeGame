@@ -115,6 +115,8 @@ export class PartyMarks {
     const i = h.seat;
     const no = this.look(i);
     const col = SEAT_COLORS[no % 3]!;
+    // Cờ của bạn có thể tới sau khi dựng thẻ, hoặc đội đổi người giữa ván.
+    if (this.tags[i]!.style.color !== SEAT_CSS[no % 3]) this.tags[i]!.setColor(SEAT_CSS[no % 3]!);
     const x = h.pos.x;
     const y = h.pos.y;
     const me = i === this.mySeat;

@@ -103,6 +103,29 @@ const next = async (h: P) => {
 };
 const heroes = (h: P) => ev<number>(h, 'return window.__mca.maze().world.heroes.filter((x) => !x.removed).length;');
 
+/** Đứng cạnh cổng Rừng, bấm E, mở sảnh (phòng đang giữ). */
+async function openLobby(p: P) {
+  await p.page.evaluate(() => {
+    const w = (window.__mca as any).maze().world;
+    const n = w.npcs.find((x: any) => x.kind === 'gate' && x.regionId === 'forest');
+    const h = w.heroes[0];
+    h.pos.x = h.prev.x = n.tx * 64 + 32;
+    h.pos.y = h.prev.y = (n.ty + 1) * 64 + 20;
+  });
+  const lob = p.page.getByTestId('lobby'), jp = p.page.getByTestId('journey-party');
+  await expect(async () => {
+    if (!(await lob.isVisible()) && !(await jp.isVisible())) {
+      await p.page.keyboard.down('e');
+      await p.page.waitForTimeout(700);
+      await p.page.keyboard.up('e');
+    }
+    await expect(lob.or(jp).first()).toBeVisible({ timeout: 5000 });
+  }).toPass({ timeout: 60_000 });
+  if (await jp.isVisible()) await jp.tap();
+  await expect(lob).toBeVisible({ timeout: 30_000 });
+  if (await p.page.getByTestId('net-pick-lan').isVisible()) await p.page.getByTestId('net-pick-lan').tap();
+}
+
 async function talk(p: P, npcId: string) {
   await p.page.evaluate((id) => {
     const w = (window.__mca as any).maze().world;
@@ -266,5 +289,134 @@ test('V1c · sảnh: bé mở sảnh lúc ván đang chạy thấy ↩, chạm t
   await inMaze(C);
   await expect.poll(() => heroes(A), { timeout: 30_000 }).toBe(3);
   expect([...A.errors, ...B.errors, ...C.errors]).toEqual([]);
+  pc.close();
+});
+
+// K-260101-147 (TC 6-10-17): phòng HAI bé, khách vắng lúc chủ bấm ván kế. Chủ chơi ngay, phòng còn; khách trở lại thì ↩.
+const againSolo = async (h: P) => {
+  await expect(h.page.getByTestId('new-maze')).not.toHaveAttribute('data-next', 'wait', { timeout: 60_000 });
+  await h.page.getByTestId('new-maze').tap();
+};
+test('K-147 · 2 máy: khách mất mạng lúc thắng, chủ «Đi tiếp» hai lần, khách nối lại bấm ↩ vào giữa ván', async ({ browser }) => {
+  test.setTimeout(900_000);
+  const px = await proxy(relay.port);
+  const A = await member(browser, relay.port, 'Bo', 0), B = await member(browser, px.port, 'Sua', 1);
+  await room([A, B]);
+  const before = await char(B);
+  px.cut();
+  await awayCount(A, 1);
+  await win([A]);
+  await A.page.waitForTimeout(5000);
+  await shot('k147-1-chu-man-thang', [A]);
+  const t0 = Date.now();
+  await againSolo(A);
+  await inMaze(A);
+  console.log(`@@ k147: chủ vào ván sau ${Date.now() - t0} ms`);
+  await A.page.waitForTimeout(3000);
+  await shot('k147-2-chu-choi-cho', [A]);
+  const alone = await ev(A, 'return [window.__mca.maze().world.heroes.filter((x) => !x.removed).length, app.party ? app.party.session.room.members.length : 0];');
+  console.log(`@@ k147: [anh hùng, ghế trong phòng] = ${JSON.stringify(alone)}`);
+  // Thắng thêm một ván một mình rồi đi tiếp: khách vẫn phải là bé của đội.
+  if ((alone as number[])[1] === 2) {
+    await win([A]);
+    await againSolo(A);
+    await inMaze(A);
+  }
+  px.plug();
+  await B.page.waitForTimeout(20_000);
+  await shot('k147-3-khach-noi-lai', [B]);
+  await expect(B.page.getByTestId('return-team')).toBeVisible({ timeout: 60_000 });
+  expect(alone).toEqual([1, 2]);
+  await B.page.getByTestId('return-team').tap();
+  await inMaze(B);
+  await expect.poll(() => heroes(A), { timeout: 30_000 }).toBe(2);
+  await B.page.waitForTimeout(5000);
+  expect(await level(B)).toBe(await level(A));
+  expect(await ev(B, 'return app.party.mySeat;')).toBe(1);
+  expect(await char(B)).toBe(before);
+  await shot('k147-4-vao', [A, B]);
+  expect([...A.errors, ...B.errors]).toEqual([]);
+  px.close();
+});
+
+// TC 6-10-6 và 6-10-16: 3 máy. Màu của bé = màu thẻ tên trên đầu (số chấm đi cùng một chỗ tính).
+const looks = (p: P) => p.page.evaluate(() => Object.fromEntries((window.__mca as any).maze().marks.tags.map((t: any) => [t.text, t.style.color])) as Record<string, string>);
+test('TC 6-10-6 + 6-10-16 · 3 máy: đi cùng ván kế giữ đúng màu, kể cả khi bé ghế thấp hơn vắng', async ({ browser }) => {
+  test.setTimeout(900_000);
+  const pb = await proxy(relay.port), pc = await proxy(relay.port);
+  const A = await member(browser, relay.port, 'Bo', 0), B = await member(browser, pb.port, 'Sua', 1), C = await member(browser, pc.port, 'Kem', 0);
+  await room([A, B, C]);
+  await A.page.waitForTimeout(3000);
+  const first = await looks(A);
+  expect(new Set(Object.values(first)).size).toBe(3);
+  // Ca 6: B nối đủ, chờ ở màn thắng; C rớt lúc thắng, về Làng, đang mở Balo.
+  pc.cut();
+  await awayCount(A, 1);
+  await win([A, B]);
+  await backToVillage(C, pc);
+  await C.page.getByTestId('touch-bag').tap();
+  await C.page.waitForTimeout(1000);
+  const before = await char(C);
+  await next(A);
+  for (const p of [A, B, C]) await inMaze(p);
+  await expect.poll(() => heroes(A), { timeout: 30_000 }).toBe(3);
+  await C.page.waitForTimeout(6000);
+  expect(await char(C)).toBe(before);
+  for (const p of [A, B, C]) expect(await looks(p), p.name).toEqual(first);
+  expect(await ev(C, 'return [app.party.mySeat, app.store.get().screen];')).toEqual([2, 'playing']);
+  // Ca 16: B vắng lúc chủ bấm; C nối đủ, đang ở Làng.
+  pb.cut();
+  pc.cut();
+  await awayCount(A, 2);
+  await win([A]);
+  await backToVillage(C, pc);
+  await next(A);
+  await inMaze(A);
+  await inMaze(C);
+  await expect.poll(() => heroes(A), { timeout: 30_000 }).toBe(2);
+  await C.page.waitForTimeout(6000);
+  await shot('ca16-vao', [A, C]);
+  console.log(`@@ ca16: ván 1 ${JSON.stringify(first)} · chủ ${JSON.stringify(await looks(A))} · Kem ${JSON.stringify(await looks(C))}`);
+  for (const p of [A, C]) expect(await looks(p), p.name).toEqual({ Bo: first['Bo'], Kem: first['Kem'] });
+  expect([...A.errors, ...B.errors, ...C.errors]).toEqual([]);
+  pb.close();
+  pc.close();
+});
+
+// TC 6-10-11: rút mạng lần nữa đúng lúc đang đếm 3-2-1 (đường sảnh «Bắt đầu»).
+test('TC 6-10-11 · 3 máy: rớt giữa lúc đếm thì chủ và bạn vẫn vào đúng giờ; nối lại thấy ↩, vào đúng ghế', async ({ browser }) => {
+  test.setTimeout(900_000);
+  const pb = await proxy(relay.port), pc = await proxy(relay.port);
+  const A = await member(browser, relay.port, 'Bo', 0), B = await member(browser, pb.port, 'Sua', 1), C = await member(browser, pc.port, 'Kem', 0);
+  await room([A, B, C]);
+  // B, C rớt lúc thắng để «Về làng» không kéo cả đội vào làng chung (K-223); nối lại thì ai ở Làng nấy.
+  pb.cut();
+  pc.cut();
+  await awayCount(A, 2);
+  await win([A]);
+  await A.page.getByTestId('victory-village').tap();
+  await inVillage(A);
+  await backToVillage(B, pb);
+  await backToVillage(C, pc);
+  await openLobby(A);
+  await expect(A.page.getByTestId('lobby-start')).toHaveAttribute('aria-disabled', 'false', { timeout: 60_000 });
+  await A.page.getByTestId('lobby-start').tap();
+  await C.page.waitForTimeout(700);
+  pc.cut(); // đang đếm (khoảng số 2)
+  await inMaze(A);
+  await inMaze(B);
+  expect(await heroes(A)).toBeLessThanOrEqual(3);
+  await A.page.waitForTimeout(3000);
+  pc.plug();
+  await expect(C.page.getByTestId('return-team').first()).toBeVisible({ timeout: 90_000 });
+  await C.page.getByTestId('return-team').first().tap();
+  await inMaze(C);
+  await expect.poll(() => heroes(A), { timeout: 30_000 }).toBe(3);
+  await C.page.waitForTimeout(5000);
+  expect(await level(C)).toBe(await level(A));
+  expect(await ev(C, 'return app.party.mySeat;')).toBe(2);
+  await shot('ca11-vao', [A, C]);
+  expect([...A.errors, ...B.errors, ...C.errors]).toEqual([]);
+  pb.close();
   pc.close();
 });

@@ -9,5 +9,6 @@ describe('lookSeat', () => {
   it('bé ghế 2 vắng: bé ghế 3 vẫn màu, số 3', () => expect(looks([0, 2])).toEqual([0, 2]));
   it('bé vào bằng ↩ (xếp cuối): mỗi bé giữ ghế, không trùng', () => expect(looks([0, 2, 1])).toEqual([0, 2, 1]));
   it('ghế phòng trùng màu (phòng hơn 3 bé): theo chỗ sim, không trùng', () => expect(looks([0, 3, 4])).toEqual([0, 1, 2]));
+  it('có máy bản cũ (`lookParty` rỗng): theo chỗ sim như máy cũ tô', () => expect(lookSeat([], 1)).toBe(1));
   it('bé đã rời (ghế -1): các bé còn lại không đổi', () => expect(looks([0, -1, 2])).toEqual([0, 1, 2]));
 });

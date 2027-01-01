@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Đội có máy đang dùng bản cũ thì màu các bé vẫn giống nhau trên mọi máy; thêm bài kiểm nhiều máy cho việc bạn vắng, bạn về.
 - Đi tiếp cùng đội mà có bạn vắng thì mỗi bé vẫn giữ đúng màu và số của mình (trước đây bé đứng sau bạn vắng bị đổi màu, đổi số).
 - Phòng hai bé: bạn lỡ mất mạng mà đội trưởng bấm đi tiếp thì đội trưởng chơi ngay, phòng vẫn giữ; bạn nối lại thấy nút ↩ để về đội (trước đây phòng bị bỏ, bạn không còn đường về).
 - Nội bộ (bản 1.0.1): thêm bài kiểm nút ↩ về đội ở sảnh.
