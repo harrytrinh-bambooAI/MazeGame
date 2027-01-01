@@ -1,4 +1,4 @@
-Phiên bản: v1.04 · 2027-01-01
+Phiên bản: v1.05 · 2027-01-01
 
 # 0.9.9 · Người Gọi Thú (hệ Sinh Vật + Thực vật) · User Story + AC Dev-Ready
 
@@ -237,7 +237,7 @@ Nguồn: TP mục 7, bảng "Người Gọi Thú" (16 nút; bảng 5 hướng �
 | AC-099-10-2 | SPRINT S99-04 · H-56 | Atlas | Quét clip | Nghề: đứng, chạy, đánh, gọi thú, ngã × 3 vũ khí cho mỗi giới Dom chốt; thú: sói, chim, gấu, thú cây, hổ, cây lớn, thú nhỏ của Còi, 0 thiếu | script |
 | AC-099-10-3 | PLAN 3.1 | Vật thú đè lên hình một bé | Vẽ | Vật thú mờ còn 50 % [TẠM] (Dom); bé vẫn thấy mình | ảnh |
 | AC-099-10-4 | PLAN 3.1 | Mọi hình thú | Đo | Sói, chim, thú nhỏ ≤ 1 ô; gấu, hổ, cây lớn ≤ 2 × 2 ô [TẠM] (Dom); không che nút và khung HUD | ảnh 667×375 |
-| AC-099-10-5 | PLAN 3.1 | Hình thú | Dom, Mia xem | Thú dễ thương mà ngầu (giáp, mắt neon); đòn cắn không máu, không vết thương; thú tan thành dấu chân sáng, không "chết" | review |
+| AC-099-10-5 | PLAN 3.1 | Hình thú | Dom, Mia xem | Thú ngầu, dáng anh hùng (giáp, mắt neon), không vẽ kiểu dễ thương (PD-832); đòn cắn không máu, không vết thương; thú tan thành dấu chân sáng, không "chết" | review |
 | AC-099-10-6 | luật cứng | Giảm chuyển động bật | Gọi thú | Thú chớp hiện tại đích khung đầu trong ≤ 300 ms, không bay, không nhấp nháy, không rung màn; hiệu lực không đổi | e2e 2 ảnh |
 | AC-099-10-7 | PLAN 0.8 | 3 bé Gọi Thú, máy thấp, 667×375 | Gọi thú liên tục 60 s | ≥ 30 fps; hạt / vòng cùng lúc ≤ 60 (gộp khi vượt); kết quả sim không đổi theo cấu hình máy | bench `BENCH=1 BENCH_N=3` + máy thật |
 | AC-099-10-8 | luật cứng | Ô 3 chiêu | Xem 2 cỡ màn | Icon đúng chiêu, nút ≥ 44 px, hồi chiêu hiện như nghề khác, không thêm nút mới | e2e |
@@ -262,7 +262,7 @@ Nguồn: TP mục 7, bảng "Người Gọi Thú" (16 nút; bảng 5 hướng �
 | Vai "đánh cùng bạn thú": sói đánh, gấu giữ, thú cây trói, đội "có thêm bạn" | 3, 3.1 | 5-1, 5-9, 5-11, 9-2 |
 | Tên, phụ đề "Bạn Của Thú" 🐾 | 3.1 | 1-3 |
 | Bé thích đổi thú; mang tối đa 3 thú trong 3 ô chiêu | 3.1 | 5-15 |
-| Thú dễ thương, ngầu (giáp, mắt neon) | 3.1 | 10-5 |
+| Thú ngầu (giáp, mắt neon), PD-832 | 3.1 | 10-5 |
 | Rủi ro thú che tầm nhìn: giới hạn cỡ, mờ khi bé chạm | 3.1 | 10-3, 10-4 |
 | Pha 1 thú chớp bằng hành vi có sẵn | 3.1 | 2-1..2-3 |
 | Pha 2 thú ở lại, thực thể thật | 3.1 | Bỏ: 1.1 (PD-754). Thú của chiêu ở lại đủ giây: 2-6, 2-10 (PD-746) |
@@ -314,6 +314,7 @@ Nguồn: TP mục 7, bảng "Người Gọi Thú" (16 nút; bảng 5 hướng �
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.05 | 2027-01-01 | K-251231-932: sửa AC-099-10-5 và bảng đối chiếu, bỏ «dễ thương» (PD-832). TC kéo theo: 10-5 | (PO) Mia |
 | v1.04 | 2027-01-01 | K-251231-920: AC-099-8-10 Roi Trói 1,0 → 0,6 s (PD-823). TC kéo theo: 8-10 | (PO) Mia |
 | v1.03 | 2026-12-31 | K-251231-830: PO duyệt; AC-099-9-6 đổi `hello.f` → `hello.x`; đóng Q-Mia-6 (PD-784). TC kéo theo: 9-6 | (PO) Mia |
 | v1.02 | 2026-12-31 | K-251231-822 (S99-13): thêm chiêu «Gọi Sói · Nhập môn» (PD-777: 5-17..5-23), quà mốc / `energy` / rèn (PD-783: 7-8..7-12), khoá món `cls4Only` (7-13, 7-14), sách thành trang (PD-782: 7-15..7-17); sửa AC 3-1, 5-15, 9-1, mục 0, từ điển, bảng nguồn. TC kéo theo (S99-07, chưa viết): 17 AC mới và 3-1, 5-15, 9-1 | (BA) Celine |

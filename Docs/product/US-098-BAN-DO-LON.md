@@ -1,8 +1,8 @@
-Phiên bản: v1.05 · 2027-01-01
+Phiên bản: v1.06 · 2027-01-01
 
 # 0.9.8 · Màn bản đồ to 3 cột · User Story + AC Dev-Ready
 
-Thẻ K-251231-782 · (BA) Celine (BA-1) · PD-718 (việc đầu tiên của 0.9.8), PD-719, PD-720, PD-722..728. Cập nhật v1.01: thẻ K-251231-786 (S98-01); v1.02: thẻ K-251231-799 (PD-734..738); v1.04: thẻ K-251231-813 (Q-8..Q-10); v1.03: thẻ K-251231-801 (4 chỗ mơ hồ QC nêu ở `TC-098-BAN-DO-LON.md` v1.00 mục 12). Trạng thái: chờ Mia nghiệm thu; **2 điểm CHỜ H-55** (mục 8).
+Thẻ K-251231-782 · (BA) Celine (BA-1) · PD-718 (việc đầu tiên của 0.9.8), PD-719, PD-720, PD-722..728. Cập nhật v1.01: thẻ K-251231-786 (S98-01); v1.02: thẻ K-251231-799 (PD-734..738); v1.04: thẻ K-251231-813 (Q-8..Q-10); v1.03: thẻ K-251231-801 (4 chỗ mơ hồ QC nêu ở `TC-098-BAN-DO-LON.md` v1.00 mục 12). Trạng thái: chờ Mia nghiệm thu; H-55 đã đóng 01/01: hàng nút trên cùng, bước khóa có ổ khóa (mục 8).
 
 **Story:** là bé đang đi trong map, con muốn mở một màn thật to để thấy bản đồ, mọi bước nhiệm vụ, quái, lời nhắc và việc phụ, để biết làm gì tiếp mà không phải đoán.
 
@@ -129,19 +129,19 @@ Mã AC dùng `AC-098M-…` (M = màn bản đồ) để không đụng mã của
 |---|---|---|---|---|---|
 | AC-098M-6-1 | `MazeScene` · PD-722 | Đội 2 bé (chủ phòng và máy khách, mỗi vai một lượt) | Một bé mở màn, rồi bị quái đánh tới ngã | Bé đó đứng yên, không đánh; bạn và quái chạy tiếp, **bé vẫn có thể bị đánh và ngã**; máy bạn không mở gì. Màn **không tự đóng** khi bé bị đánh hay ngã, **không** hiện thanh máu hay cảnh báo. Đóng màn thì điều khiển lại ngay | e2e 2 máy |
 | AC-098M-6-2 | thiết kế 5 | Như trên | Nhìn bản đồ | Có chấm đồng đội như bản đồ nhỏ (màu + chân dung nghề, bạn đã rời thì ẩn), chấm chạy theo | e2e |
-| AC-098M-6-3 | H8 · thiết kế 4 | Bạn làm xong một bước, nhặt chìa, mở cửa hoặc hạ trùm | Màn vẫn mở | Cột phải cập nhật theo 3-9 (số chìa là của đội); khớp khung mục tiêu HUD của cùng máy | e2e 2 máy |
+| AC-098M-6-3 | H8 · thiết kế 4 | Bạn làm xong một bước, nhặt chìa, mở cửa hoặc hạ trùm | Màn vẫn mở | Cột phải cập nhật theo 3-9 (số chìa là của đội); số cửa và chìa khớp khung mục tiêu HUD của cùng máy (PD-829) | e2e 2 máy |
 | AC-098M-6-4 | `HudScene` | Đội đổi map, hoặc bé rời phòng | Màn đang mở | Đóng theo 1-9 | e2e |
-| AC-098M-6-5 | H8 · 3-5 · mã `refreshFlow` (đích theo mọi bé còn đứng) **[TẠM]** | Đội 2 bé đứng xa nhau, hai máy đã nhận cùng trạng thái ván | Cả hai mở màn | Mỗi máy có đúng một dòng `next`, và **máy khách đánh dấu cùng dòng với chủ phòng** (đích gần nhất tính theo cả đội như ở chủ phòng); trạng thái done / lock và tiến độ cũng giống; dòng đó khớp khung mục tiêu HUD của cùng máy (6-3) | e2e 2 máy, so `data-state` |
+| AC-098M-6-5 | H8 · 3-5 · mã `refreshFlow` (đích theo mọi bé còn đứng) **[TẠM]** | Đội 2 bé đứng xa nhau, hai máy đã nhận cùng trạng thái ván | Cả hai mở màn | Mỗi máy có đúng một dòng `next`, và **máy khách đánh dấu cùng dòng với chủ phòng** (đích gần nhất tính theo cả đội như ở chủ phòng); trạng thái done / lock và tiến độ cũng giống; dòng đó chứa đích `nextGoal()` của máy đó (3-5). Không đòi trùng chữ dòng đầu khung mục tiêu HUD, vì HUD ghi mục tiêu chung của map (PD-829) | e2e 2 máy, so `data-state` |
 
 Không thêm cảnh báo "đang bị đánh" hay nút mới (PD-722).
 
 **AC 6-5 chưa đo:** Will nêu máy khách có thể đánh dấu bước "làm tiếp" khác chủ phòng. Dev FE đo trước; khác thì sửa để khớp chủ phòng. Nếu phải đổi giao thức mới khớp được thì dừng và hỏi Mia / Ben.
 
-## 8. CHỜ H-55: hai điểm Harry chưa chọn
+## 8. Bước khóa và nút Dừng (H-55 đã chốt)
 
-Mỗi điểm có hai khối độc lập. Harry chọn xong thì **xóa khối không chọn**; các AC ở mục 3..7 không đổi.
+Harry 01/01: "có nút ở phía trên. Bước chưa tới lượt thì hiển thị ổ khóa. Nút nằm ở trên cùng." Áp AC 8A và 9A; hai khối 8B, 9B đã xóa.
 
-### 8.1 Bước chưa tới lượt · phương án A "chữ mờ" (thiết kế đề xuất) · CHỜ H-55
+### 8.1 Bước chưa tới lượt · ổ khóa kèm chữ mờ
 
 | Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
 |---|---|---|---|---|---|
@@ -149,13 +149,7 @@ Mỗi điểm có hai khối độc lập. Harry chọn xong thì **xóa khối 
 | AC-098M-8A-2 | PD-720 · MAP-GUIDE-TEXT 7 | Bước `lock` có trong bảng mục 7 (khóa `storyId` + số bước; id bước `sN`) | Đọc dòng | Hiện **câu thay**; hết khóa thì hiện chữ gốc ngay. Không sửa `story.json`. Bước khóa không có trong bảng và hợp đồng: chữ gốc | vitest đủ 17 hàng |
 | AC-098M-8A-3 | MAP-GUIDE-TEXT 7 | Bước Thử Luyện `lock` có `bossName` | Đọc dòng | "Hạ quái thử thách" | vitest |
 
-### 8.2 Bước chưa tới lượt · phương án B "?" · CHỜ H-55
-
-| Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
-|---|---|---|---|---|---|
-| AC-098M-8B-1 | thiết kế 1 · PD-720 | Bước `lock` | Đọc dòng, cả tên đọc (`aria-label`) | Chỉ 🔒 và "?", không chữ gốc, không số tiến độ **[TẠM]**; hết khóa thì hiện chữ gốc. Không dùng bảng mục 7 | vitest + e2e |
-
-### 8.3 Nút Dừng · phương án A "mở thẳng màn này" (thiết kế đề xuất) · CHỜ H-55
+### 8.2 Nút Dừng · mở thẳng màn này
 
 | Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
 |---|---|---|---|---|---|
@@ -163,16 +157,9 @@ Mỗi điểm có hai khối độc lập. Harry chọn xong thì **xóa khối 
 | AC-098M-9A-2 | thiết kế 7 (bảng nút) · `Pause` | Mọi điều kiện của bảng Dừng cũ | Xem hàng nút | Đủ: Tiếp tục, Chơi cùng, Cài đặt, Đổi người, Học chơi, Đọc to, Tải lại, Về làng, Đổi chiêu, Bố mẹ (và Cài app khi máy chưa cài). `data-testid`, tên đọc, điều kiện ẩn / mờ, việc làm khi bấm **như hiện nay**; nút ẩn thì "Tiếp tục" rộng ra | e2e đối chiếu từng nút |
 | AC-098M-9A-3 | thiết kế 7 | Đủ 11 nút ở 667×375 | Mở | Nút phụ chỉ còn hình, mỗi nút ≥ 44 px, không xuống hàng, không cuộn | e2e + ảnh |
 | AC-098M-9A-4 | thiết kế 7 | 4 cỡ | Mở | Số phiên bản (`pause-version`) ở góc cột phải; không vẽ hàng nhắc phím | ảnh |
-| AC-098M-9A-5 | thiết kế 7 · PD-726 | 4 cỡ; mở bằng Dừng, trong map có dạng chiêu | Đọc màn | **Không** có dòng tiêu đề "Tạm dừng · tên · map" (`pause-map` bỏ, tên map đã ở cột phải; e2e đang dùng `pause-map` phải sửa). Ngoài Làng: nút Đổi chiêu mờ; nút có chữ thì dưới nút giữ chữ nhỏ "về làng để đổi" (`pause-swap-note`); nút chỉ còn hình thì chỉ mờ + tên đọc "Về làng để đổi dạng chiêu". Trong Làng: nút bật, không chữ nhỏ | e2e + ảnh |
+| AC-098M-9A-5 | thiết kế 7 · PD-726 | 4 cỡ; mở bằng Dừng, trong map có dạng chiêu | Đọc màn | **Không** có dòng tiêu đề "Tạm dừng · tên · map" (`pause-map` bỏ, tên map đã ở cột phải; e2e đang dùng `pause-map` phải sửa). Ngoài Làng: nút Đổi chiêu mờ; nút có chữ thì dưới nút giữ chữ nhỏ "về làng để đổi" (`pause-swap-note`); nút chỉ còn hình thì chỉ mờ + tên đọc "Về làng để đổi dạng chiêu". Câu «Nghỉ một chút nhé!» của bảng cũ cũng bỏ (PD-828). Trong Làng: nút bật, không chữ nhỏ | e2e + ảnh |
 | AC-098M-9A-6 | PD-734 · MAP-GUIDE-TEXT 8 | Mở bằng Dừng (phương án 9A) | Đọc màn | **Không** có hai câu "Đồng hồ trong mê cung đã dừng." và "Vàng và đồ bạn nhận đều đã được lưu."; vàng và đồ vẫn lưu như cũ. (Chọn 9B thì bảng Dừng cũ giữ cả hai câu, theo 9B-1) | e2e |
 | AC-098M-9A-7 | PD-813 | Mở bằng Dừng, 667×375 và 932×430; máy có và không có giọng Việt | Xem nút Học chơi, Đọc to | Không còn emoji ❓ 🔊 🔇: Học chơi dùng `icons_ui/help`; Đọc to dùng `icons_ui/sound_on`, không có giọng Việt thì `sound_off` (cả nút nhỏ trong khung hướng dẫn). `data-testid`, tên đọc, `aria-pressed`, việc làm khi bấm không đổi | e2e + ảnh |
-
-### 8.4 Nút Dừng · phương án B "giữ bảng cũ, thêm nút Bản đồ" · CHỜ H-55
-
-| Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
-|---|---|---|---|---|---|
-| AC-098M-9B-1 | thiết kế 1 | Đang chơi | Bấm Dừng | Bảng Dừng như hiện nay, thêm đúng một nút "Bản đồ" (hình + chữ, ≥ 44 px, `data-nav`); không cuộn ở 667×375 | e2e + ảnh |
-| AC-098M-9B-2 | thiết kế 1 **[TẠM]** | Bảng Dừng | Bấm "Bản đồ" rồi ✕ / Esc / ○ | Mở màn bản đồ (không hàng nút); đóng thì **về bảng Dừng**, game vẫn dừng (chơi một mình) | e2e |
 
 ## 9. AC ↔ trường dữ liệu
 
@@ -211,8 +198,7 @@ Mỗi điểm có hai khối độc lập. Harry chọn xong thì **xóa khối 
 
 | Mã | Hỏi | Ai | Mặc định |
 |---|---|---|---|
-| H-55 (1) | Bước chưa tới lượt: chữ mờ hay "?" | Harry | chưa chọn: viết cả hai (8.1 / 8.2) |
-| H-55 (2) | Nút Dừng: mở thẳng màn này hay thêm nút "Bản đồ" | Harry | chưa chọn: viết cả hai (8.3 / 8.4) |
+| (không còn) | H-55 đóng 01/01 (mục 8) | | |
 
 ### 10.3 Designer đã trả lời (Heather, K-251231-813)
 
@@ -230,18 +216,19 @@ Mỗi điểm có hai khối độc lập. Harry chọn xong thì **xóa khối 
 | BD-2 (Dev FE) | Khung 3 cột, bản đồ, mở / đóng, 4 cỡ, tai thỏ, ẩn HUD; thay `toggleMap` | 1-1..1-9, 2-1..2-8 | | `MapPane` của `src/ui/questBoard.tsx`, `AtlasSprite` |
 | BD-3 (Dev FE) | Hai cột lên màn, chia trang, khi trống, Làng, phòng trùm, tay cầm, bàn phím | 3-2, 3-8, 3-9, 5-1..5-11 | BD-1, BD-2 | `useKeyboardNav` |
 | BD-4 (Dev FE) | Chơi chung | 6-1..6-5 | BD-3 | chấm đội của `updateMinimap` |
-| BD-5 (Dev FE) | Bước khóa | 8A hoặc 8B | BD-3, H-55 (1) | |
-| BD-6 (Dev FE) | Nút Dừng | 9A hoặc 9B | BD-2, H-55 (2) | |
+| BD-5 (Dev FE) | Bước khóa | 8A | BD-3 | |
+| BD-6 (Dev FE) | Nút Dừng | 9A | BD-2 | |
 | Dev FE | Gộp hình `art/098-map` (mục Chú ý, Tí Tách) | mục 9 | cùng BD-3 (S98-04, sau gộp Giáp) | hình đã vẽ (thiết kế v1.01 mục 11) |
 
 **Không lấy** từ `feat/map-guide`: lớp phủ hai tab `src/ui/mapGuide.tsx` + css, nút ❓📖 ở bảng Dừng, e2e `map_guide.spec.ts`. Nhánh lệch xa bản chính: lấy từng tệp, **không gộp nhánh**.
 
-QC viết TC sau khi Mia nghiệm thu; TC của mục 8 chờ H-55.
+QC viết TC sau khi Mia nghiệm thu.
 
 ## Lịch sử
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.06 | 2027-01-01 | K-251231-932: sửa AC 6-3, 6-5 (PD-829), 9A-5 (PD-828); ghi H-55 đã đóng, xóa khối 8B, 9B. TC kéo theo: ca 6-3, 6-5 (bỏ so chữ HUD) | Mia (PO-1) |
 | v1.05 | 2027-01-01 | K-251231-896: sửa AC 5-4 (PD-812), 3-3 (PD-813); thêm 9A-7. TC kéo theo: ca của 3-3, 5-4, 9A-7 | Mia (PO-1) |
 | v1.04 | 2027-01-01 | K-251231-813: Heather trả lời Q-8..Q-10 (mục 10.3), đều theo mặc định; bỏ nhãn tạm ở 3-2, 5-9 (phần mở bằng Dừng) và D3 mục 2. Nội dung AC không đổi, TC không phải sửa | (Designer) Heather |
 | v1.03 | 2026-12-31 | K-251231-801: làm rõ 4 chỗ QC nêu: 2-2 và 9A-1 (mật độ 1: màn Dừng 667 còn 286 px), 5-9 (viền sáng khi mở bằng Dừng), 5-4 qua mục 2 (D2 gồm 4 việc phụ + 1 Thử Luyện, N = 2; D3 dựng bằng hook), 3-2 (tô vạch theo ảnh mẫu). Thêm Q-8..Q-10 cho Heather; H-55 không đổi. TC kéo theo: TC-098M-2-2, 3-12 (4 xanh + 1 vàng, không phải "5 tô"), 5-4, 5-9, 9A-1 | (BA) Celine |

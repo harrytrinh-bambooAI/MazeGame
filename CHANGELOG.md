@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: chốt các câu còn mở của 0.9.8 (bỏ câu «Nghỉ một chút nhé!», dòng mục tiêu trên HUD giữ nguyên, cần chạy lại vài bài kiểm trước khi đóng bản) và việc nhỏ của 0.9.9 (thú Gọi Thú ngầu, Rừng Thú dùng thú cây thu nhỏ, sửa bàn phím màn Chiến thắng); game chưa đổi (K-251231-932).
 - Tài liệu: chốt chỉ số Người Gọi Thú (Pháp Sư vẫn đánh mạnh nhất), nút Roi Trói chỉ trói thêm chút để quái không đứng yên mãi, và cách đo trước khi chỉnh sức mạnh; game chưa đổi (K-251231-920).
 - Tài liệu: xong kế hoạch làm Người Gọi Thú (nghề còn ẩn, bản 0.9.9): chia 13 phần việc, hai phần làm được ngay, nghề cũ và máy bản cũ không bị ảnh hưởng; game chưa đổi (Ben, K-251231-916).
 - Tài liệu: bảng số chiêu Người Gọi Thú (10 chiêu × 3 vũ khí, chiêu nhập môn, đòn thường), Pháp Sư vẫn mạnh nhất; số tạm, chưa đo, game chưa đổi.
