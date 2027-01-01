@@ -66,7 +66,7 @@ export interface NetSnap {
 
 const HERO_STATES: HeroState[] = ['idle', 'run', 'attack', 'cast', 'hurt', 'block', 'down'];
 export const ENEMY_STATES: EnemyState[] = ['idle', 'chase', 'telegraph', 'attack', 'recover', 'hurt', 'dead', 'return', 'transform'];
-const WEAPONS = ['sword', 'hammer', 'bow', 'gun', 'wand', 'scepter', 'crossbow', 'beam_cannon', 'dagger', 'shuriken', 'claw', 'flask', 'cauldron', 'bubbler'] as const; // chỉ thêm cuối: chỉ số cũ giữ nguyên
+const WEAPONS = ['sword', 'hammer', 'bow', 'gun', 'wand', 'scepter', 'crossbow', 'beam_cannon', 'dagger', 'shuriken', 'claw', 'flask', 'cauldron', 'bubbler', 'whistle', 'beaststaff', 'vinewhip'] as const; // chỉ thêm cuối: chỉ số cũ giữ nguyên
 const F4 = ['down', 'side', 'up'] as const;
 const TRAP_PHASE = ['hidden', 'warn', 'active', 'retract'] as const;
 const PET_STATES = ['follow', 'alert', 'beam'] as const;

@@ -15,8 +15,8 @@ import { armorOption, engineLoadoutOf, laneOfLoadout } from '@/sim/engines/lanes
 import type { EnginesOptions } from '@/sim/engines/types';
 import type { Stats } from '@/domain/character/stats';
 
-const WEAPON_OF: Record<string, HeroWeapon> = { sword: 'sword', hammer: 'hammer', bow: 'bow', crossbow: 'crossbow', gun: 'gun', wand: 'wand', scepter: 'scepter', beam_cannon: 'beam_cannon', dagger: 'dagger', shuriken: 'shuriken', claw: 'claw', flask: 'flask', cauldron: 'cauldron', bubbler: 'bubbler' };
-const FALLBACK_WEAPON: Record<string, HeroWeapon> = { guardian: 'sword', ranger: 'bow', mage: 'wand', assassin: 'dagger', alchemist: 'flask' };
+const WEAPON_OF: Record<string, HeroWeapon> = { sword: 'sword', hammer: 'hammer', bow: 'bow', crossbow: 'crossbow', gun: 'gun', wand: 'wand', scepter: 'scepter', beam_cannon: 'beam_cannon', dagger: 'dagger', shuriken: 'shuriken', claw: 'claw', flask: 'flask', cauldron: 'cauldron', bubbler: 'bubbler', whistle: 'whistle', beaststaff: 'beaststaff', vinewhip: 'vinewhip' };
+const FALLBACK_WEAPON: Record<string, HeroWeapon> = { guardian: 'sword', ranger: 'bow', mage: 'wand', assassin: 'dagger', alchemist: 'flask', beastmaster: 'whistle' };
 
 /** Vũ khí/khiên của nhân vật (cùng luật với MazeScene.applyWeapon). */
 export function weaponOf(content: Content, char: Pick<CharacterRecord, 'classId' | 'equipment'>, items: ReadonlyMap<string, ItemRecord>): { weapon: HeroWeapon; shield: boolean } {
@@ -40,7 +40,7 @@ export function buildSummary(content: Content, char: CharacterRecord, items: Rea
   const clean = Object.fromEntries(Object.entries(stats).map(([k, v]) => [k, Number.isFinite(v) ? v : 0]));
   const sum: SeatSummary = {
     stats: clean,
-    weapon: weapon as SeatSummary['weapon'], // GT-4 mở danh sách trên dây cho 3 vũ khí mới (WEAPON_OF chưa ánh xạ chúng)
+    weapon,
     shield,
     pet: char.petId ?? null,
     skills: {},
