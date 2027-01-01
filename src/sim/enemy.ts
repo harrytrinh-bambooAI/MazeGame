@@ -322,7 +322,7 @@ export function common(e: Enemy, w: World, dt: number): boolean {
   if (hitReaction(e, w, dt)) return true;
   // Tinh anh vùng 2–5 (M4 mục 2.1…5.1): ≤ 50% máu thì biến hình 1,2 s (bất tử, không đánh), sau đó ra đòn dày hơn.
   // Không cắt ngang đòn đã báo trước.
-  if (e.elite && !e.transformed && e.def.regionId !== 'forest' && e.hp <= e.maxHp * 0.5 && e.state !== 'telegraph' && e.state !== 'attack' && !e.hidden) {
+  if (e.elite && !e.transformed && e.def.regionId !== 'forest' && !w.rules.noEliteLive && e.hp <= e.maxHp * 0.5 && e.state !== 'telegraph' && e.state !== 'attack' && !e.hidden) {
     e.transformed = true;
     e.setState('transform', w.time, TRANSFORM_MS);
     w.emit({ type: 'enemyFx', uid: e.uid, fx: 'transform', x: e.pos.x, y: e.pos.y });

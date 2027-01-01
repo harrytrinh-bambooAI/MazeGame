@@ -197,6 +197,8 @@ export const HoldSchema = z.object({
   /** Đòn lên bé: phần nghìn máu tối đa của bé bị đánh. */
   hitPermille: z.object({ normal: z.number().int().positive(), shield: z.number().int().positive(), boss: z.number().int().positive() }),
   aggro: z.object({ enterTiles: z.number(), meleeLeaveTiles: z.number(), rangedLeaveTiles: z.number(), minChaseMs: z.number().int() }),
+  /** Máu quái tính bằng giây đánh thường; boss theo 1 / 2 / 3 bé. */
+  hpSeconds: z.object({ normal: z.number().positive(), shield: z.number().positive(), boss: z.tuple([z.number().positive(), z.number().positive(), z.number().positive()]) }),
   /** Đi hết đường từ cửa tới cổng. */
   pathSeconds: z.number().positive(),
   slotAtTiles: z.number().int(),

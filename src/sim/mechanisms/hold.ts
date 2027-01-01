@@ -6,6 +6,7 @@ import { FlowField } from '../flowField';
 import { Grid, TILE, type Vec } from '../grid';
 import type { Hero } from '../hero';
 import { HOLD_LAYOUT as L, type Cell } from '../holdMap';
+import { basicDps } from '../holdPower';
 import type { World } from '../world';
 import { registerMechanism, type MechanismInstance, type MechRules } from './registry';
 
@@ -113,9 +114,25 @@ export class HoldInstance implements MechanismInstance {
     if (!def) throw new Error(`Giữ Cổng: quái lạ ${id}`);
     this.uid = w.enemies.reduce((m, e) => Math.max(m, e.uid), this.uid) + 1;
     const e = new Enemy(this.uid, `hold:${this.uid}`, def, w.level.level, center({ tx, ty }), boss);
+    e.hp = e.maxHp = this.#foeHp(w, e);
     w.enemies.push(e);
     this.#foe(w, e);
     return e;
+  }
+
+  /** Cỡ đội của đợt: số bé chưa rời hẳn, trần 3. */
+  #kids(w: World) {
+    return Math.min(3, w.powerN);
+  }
+
+  /** Máu = số giây × trung bình sát thương đánh thường mỗi giây của các bé đang nối (bé ngã vẫn tính); chốt lúc con đó ra. */
+  #foeHp(w: World, e: Enemy) {
+    const s = w.content.hold.hpSeconds;
+    const kind = kindOf(e);
+    const secs = kind === 'boss' ? s.boss[this.#kids(w) - 1]! : s[kind];
+    const kids = w.heroes.filter((h) => !h.removed);
+    const dps = kids.reduce((sum, h) => sum + basicDps(w, h, e.defense), 0) / Math.max(1, kids.length);
+    return Math.max(1, Math.round(secs * dps));
   }
 
   /** Trạng thái riêng của một con; lần đầu gặp (kể cả sau đổi chủ, ảnh mạng không mang các số này) thì đặt công và nhịp. */
