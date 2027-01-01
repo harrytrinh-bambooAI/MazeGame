@@ -210,6 +210,47 @@
      "name": "Y dược"
     }
    ]
+  },
+  {
+   "id": "beastmaster",
+   "baseStats": {
+    "hp": 90,
+    "mana": 100,
+    "atk": 14,
+    "def": 4
+   },
+   "growth": {
+    "hp": 10,
+    "mana": 8,
+    "atk": 3,
+    "def": 0.9
+   },
+   "baseSpeed": 205,
+   "manaRegen": 3,
+   "hpRegenPct": 0,
+   "cdr": 0.1,
+   "crit": {
+    "rate": [
+     0.05,
+     0.05
+    ],
+    "mul": [
+     1.5,
+     1.5
+    ]
+   },
+   "pierce": false,
+   "basicMul": 1,
+   "lines": [
+    {
+     "id": "sinhvat",
+     "name": "Sinh Vật"
+    },
+    {
+     "id": "thucvat",
+     "name": "Thực vật"
+    }
+   ]
   }
  ],
  "skills": [

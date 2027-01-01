@@ -68,7 +68,8 @@
    "castle_sunmoon": "hp",
    "shadow_star": "speed",
    "doctor_firefly": "mana",
-   "bubble_lab": "speed"
+   "bubble_lab": "speed",
+   "beast_friend": "speed"
   },
   "pctByTier": {
    "uncommon": 0.02,
@@ -326,6 +327,30 @@
    },
    "6": {
     "skillCost": -0.05,
+    "elementDamage": 0.08
+   },
+   "8": {
+    "speed": 0.03,
+    "atk": 0.03
+   },
+   "10": {
+    "atk": 0.04,
+    "speed": 0.03
+   },
+   "12": {
+    "atk": 0.02,
+    "speed": 0.02,
+    "skillCost": -0.02
+   }
+  },
+  "beast_friend": {
+   "2": {
+    "speed": 0.04
+   },
+   "4": {
+    "atk": 0.06
+   },
+   "6": {
     "elementDamage": 0.08
    },
    "8": {
