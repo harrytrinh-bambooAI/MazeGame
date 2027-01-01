@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sảnh chơi chung: đổi nhân vật trước khi tạo / vào phòng không còn hiện «⚠️ Lỗi».
 - Cây Trấn Phái Pháp Sư, ô «Kích Hạ»: bỏ mã nội bộ lọt ra màn hình, câu luật gọn thành «Hạ quái cũng kích».
 - Phòng chơi chung còn bạn mang nghề mà máy khác chưa chơi được: nút «Bắt đầu» mờ có ổ khoá (không còn đếm 3-2-1 rồi đứng yên), chạm vào thì được nhắc, và đổi nhân vật được ngay trong phòng.
 - Cây Trấn Phái: Lối hệ Lửa của Pháp Sư hiện màu cam Lửa (trước đó hiện nhầm màu hệ Kim).
