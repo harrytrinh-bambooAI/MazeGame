@@ -17,7 +17,7 @@ type Obj = Record<string, unknown>;
 /** `near` = vị trí các bé (để xếp quái gần trước). `nextSeq` cấp số cho các phần sau của delta. Trả các tin gửi theo thứ tự, mỗi tin ≤ trần. */
 export function splitSnap(msg: Snap, near: readonly { x: number; y: number }[], nextSeq: () => number): Snap[] {
   if (snapBytes(msg) <= MAX_SNAP_BYTES) return [msg];
-  const { e = {}, eh = {}, ...head } = msg.d as Obj & { e?: Record<string, Obj>; eh?: Record<string, number[]> };
+  const { e = {}, eh = {}, ea = {}, ...head } = msg.d as Obj & { e?: Record<string, Obj>; eh?: Record<string, number[]>; ea?: Record<string, number[]> };
   const dead = ENEMY_STATES.indexOf('dead');
   const rank = (r: Obj) => (r['s'] === dead ? (r['c'] ? -1 : -2) : Math.min(...near.map((p) => Math.hypot(Number(r['x'] ?? p.x) - p.x, Number(r['y'] ?? p.y) - p.y))));
   const items: { size: number; put: (d: Obj, m: Snap) => void }[] = [
@@ -25,6 +25,7 @@ export function splitSnap(msg: Snap, near: readonly { x: number; y: number }[], 
       .sort((a, b) => rank(a[1]) - rank(b[1]))
       .map(([uid, r]) => ({ size: snapBytes(r) + uid.length + 4, put: (d: Obj) => void (((d['e'] ??= {}) as Obj)[uid] = r) })),
     ...Object.entries(eh).map(([mh, uids]) => ({ size: snapBytes(uids) + mh.length + 4, put: (d: Obj) => void (((d['eh'] ??= {}) as Obj)[mh] = uids) })),
+    ...Object.entries(ea).map(([hit, uids]) => ({ size: snapBytes(uids) + hit.length + 4, put: (d: Obj) => void (((d['ea'] ??= {}) as Obj)[hit] = uids) })),
     ...(msg.ev ?? []).map((x) => ({ size: snapBytes(x) + 1, put: (_: Obj, m: Snap) => void (m.ev ??= []).push(x) })),
   ];
   // Phần đầu còn quá trần vì những thứ không chia được: bỏ dần phần ít cần nhất (ảnh đầy đủ lần sau / máy nhận tự tính lại).

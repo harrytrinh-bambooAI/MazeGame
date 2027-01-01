@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (bản 1.0.1): đổi chủ phòng sau khi có bạn rời hẳn thì quái đang đánh không đau thêm; bạn mới thay chỗ vẫn được hồi máu ở dấu an toàn sau khi đổi chủ; nhật ký ván đếm lại từ đầu cho bạn mới (Justin, K-260101-99).
 - Nội bộ (bản 1.0.1, đội 4–6): bạn rời hẳn thì trùm còn ngủ và trùm đánh lại nhẹ theo số bạn còn lại, sức quái không còn tính theo bạn đã đi; đội từ 4 bé thì trùm hồi máu ít hơn mỗi lần và có trần, đòn tia/vòng vẫn còn chỗ né, đòn cực mạnh có thể nhắm bất kỳ bạn nào; đội 1–3 không ai rời giữ nguyên (Justin, K-260101-99).
 - Nội bộ (bản 1.0.1, chưa bật trong ván): bạn mới vào thay đúng chỗ bạn đã rời hẳn thì không nhận gì của bạn cũ (pet, thú, chiêu, hồi chiêu, số liệu Thẻ Đội, công đánh trùm); phần mời bạn vào làm ở thẻ sau (Justin, K-260101-105).
 - Nội bộ (bản 1.0.1, đang tắt): phòng báo cho ván khi bạn rời hẳn hoặc vắng quá 150 giây, kể cả sau khi đổi chủ phòng (Hank, K-260101-98).

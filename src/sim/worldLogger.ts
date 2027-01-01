@@ -500,6 +500,12 @@ export class WorldLogger {
         if (a) a.lost++;
         return this.ev('party.lost', { seat: e.seat });
       }
+      case 'seatReplaced': {
+        // L-3: bé mới ngồi ghế này, không cộng tiếp số của bé cũ.
+        const a = this.seat(e.seat);
+        if (a) Object.assign(a, { downs: 0, revived: 0, revives: 0, helpGiven: 0, helpGot: 0, helpHeal: 0, lost: 0, back: 0 });
+        return;
+      }
       case 'seatBack': {
         const a = this.seat(e.seat);
         if (a) a.back++;
