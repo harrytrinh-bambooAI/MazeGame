@@ -965,6 +965,25 @@ export class HudScene extends Phaser.Scene {
     return out;
   }
 
+  private reloadChipAt = '';
+  /** NU-2: nút 🔄 «không được lưu» (DOM) đứng ở cột trái — ô nhiệm vụ bên phải cao theo số dòng nên không đặt cạnh nó.
+      Bản đồ nhỏ ở trái → bên phải bản đồ (và lưới đội 4–6); không thì ngay dưới khung trạng thái / đội. */
+  private placeReloadChip() {
+    if (!this.app.store.get().unsaved) return;
+    const rects = this.panelRects();
+    const map = this.miniLeft ? rects.find((p) => p.id === 'minimap')?.r : undefined;
+    const x = map ? Math.max(map.x + map.w, ...rects.filter((p) => p.id.startsWith('team6-')).map((p) => p.r.x + p.r.w)) : this.toCss(this.L, 0).x;
+    const y = map ? map.y : Math.max(...rects.filter((p) => /^(status|team|engine-gauge)/.test(p.id)).map((p) => p.r.y + p.r.h));
+    // Vùng chạm thẻ đội (≥ 44 px) thò xuống dưới hàng thẻ, nút đập phóng to → chừa thêm mép trên.
+    const at = `${Math.round(x + 8)},${Math.round(y + (map ? 4 : 20))}`;
+    if (at === this.reloadChipAt) return;
+    this.reloadChipAt = at;
+    const [cx, cy] = at.split(',');
+    document.documentElement.style.setProperty('--hud-chip-x', `${cx}px`);
+    document.documentElement.style.setProperty('--hud-chip-y', `${cy}px`);
+    document.documentElement.dataset['hudChip'] = '1';
+  }
+
   /** Chữ HUD nhỏ nhất đang hiện (CSS px) — test D3 chữ ≥ 11px. */
   minTextCss(): number {
     const sy = this.canvasRect.height / this.H;
@@ -1935,6 +1954,7 @@ export class HudScene extends Phaser.Scene {
       this.mini.img.setY(my);
     }
     this.placeTouchBits();
+    this.placeReloadChip();
 
     this.updateMinimap();
     this.updateClock();

@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa: nút 🔄 (máy đang không lưu được) không còn đè ô nhiệm vụ khi gợi ý dài hoặc chơi chung; trong ván nút đứng ở cột trái, cạnh bản đồ nhỏ hoặc dưới khung máu (K-251231-899).
 - Sửa (chơi chung): các bé đứng sát nhau thì hàng icon buff trên đầu xếp chồng lên, không còn che nhau (K-251231-777, PD-714).
 - Cân bằng (Sát Thủ): Phi Tiêu giảm sát thương đòn thường thêm (0,52 → 0,42) (PD-808).
 - Sửa: không còn lỗi khi vẽ số sát thương / thưởng về muộn sau khi đã qua màn; cũng không hiện mũi tên cổng của màn cũ trên màn mới (K-251231-886).
