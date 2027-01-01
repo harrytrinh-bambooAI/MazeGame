@@ -1,0 +1,11 @@
+20:13:33 [kb] di {"screen":"playing","t":0.16666666666666666,"x":1184,"y":1504,"hp":90,"q":"0/3","next":{"x":1120,"y":1504},"len":6,"goal":[11,23],"use":null,"foe":false}
+20:13:48 [kb] di {"screen":"playing","t":1.25,"x":968.7499999999972,"y":1504,"hp":90,"q":"0/3","next":{"x":928,"y":1504},"len":3,"goal":[11,23],"use":null,"foe":false}
+20:13:58 [kb] QUA cho dung (718,1481) bang phim {"screen":"playing","t":2.350000000000001,"x":743.2499999999997,"y":1504,"hp":90,"q":"0/3","next":null,"len":0,"goal":null,"use":null,"foe":false}
+20:14:04 [kb] di {"screen":"playing","t":3.7166666666666552,"x":830.7499999999987,"y":1504,"hp":90,"q":"0/3","next":{"x":864,"y":1504},"len":5,"goal":[13,18],"use":null,"foe":false}
+20:14:16 [kb] bam E {"screen":"playing","t":5.633333333333347,"x":880.1702591547281,"y":1240.70331004491,"hp":90,"q":"0/3","next":{"x":864,"y":1184},"len":0,"goal":[13,18],"use":"light","foe":false}
+20:14:19 [kb] di {"screen":"playing","t":6.700000000000033,"x":778.1039366315812,"y":1270.309258823754,"hp":90,"q":"1/3","next":{"x":800,"y":1312},"len":15,"goal":[8,13],"use":null,"foe":false}
+20:14:35 [kb] di {"screen":"playing","t":9.916666666666664,"x":433.973427978068,"y":1345.6798143876363,"hp":90,"q":"1/3","next":{"x":480,"y":1376},"len":9,"goal":[8,13],"use":null,"foe":false}
+20:14:51 [kb] di {"screen":"playing","t":13.06666666666655,"x":480.2198354900051,"y":907.2035248088501,"hp":90,"q":"1/3","next":{"x":544,"y":928},"len":1,"goal":[8,13],"use":null,"foe":false}
+20:14:54 [kb] bam E {"screen":"playing","t":13.36666666666654,"x":528.7104950210407,"y":895.1237839635802,"hp":90,"q":"1/3","next":null,"len":0,"goal":null,"use":"light","foe":false}
+20:15:06 [kb] di {"screen":"playing","t":16.4333333333331,"x":552.8699767115806,"y":932.9499323207866,"hp":90,"q":"2/3","next":null,"len":0,"goal":null,"use":null,"foe":true}
+20:15:22 [kb] di {"screen":"playing","t":23.233333333333594,"x":439.5207835340386,"y":979.4270888896217,"hp":44,"q":"2/3","next":null,"len":0,"goal":null,"use":null,"foe":true}

@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- K-260101-121: ca cuối mức cao của 0.9.9 đạt: bé Gọi Thú mới chơi liền 4 nhiệm vụ mở đầu, chiêu gọi sói có ngay khi lên cấp 3; chỗ đứng lần trước là do bài kiểm, không phải lỗi game.
 - Kiểm thử (K-260101-127): thêm ca cho bản 1.0.0 và 1.0.1: nút «Thử» khoá khi đang ở cùng bạn, sức quái tính theo các bé còn ở lại, bé khách nối lại được đưa vào ván kế, và giữ lại ca cho các lỗi Phòng Thử, Bệ đã gặp.
 - K-251231-930: phân loại 31 bài kiểm trình duyệt đang đỏ trước khi đóng 0.9.9: không có lỗi game mới; phần lớn là bài kiểm cũ hoặc do máy tải, có một lỗi nhỏ sẵn có (nút ✕ của thẻ kỷ niệm sát mép màn hình).
 - Kiểm thử (K-260101-106): dựng lại được lỗi bé khách bị bỏ lại ở Làng khi chủ phòng bấm ván kế sau lúc bé mất mạng (có từ 0.9.6); bài chơi liền 4 nhiệm vụ của Gọi Thú mới xong nhiệm vụ đầu.
