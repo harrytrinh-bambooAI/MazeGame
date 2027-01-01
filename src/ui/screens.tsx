@@ -475,7 +475,7 @@ function DeleteAccount({ app, character, onDone }: { app: App; character: Charac
   const ref = useKeyboardNav(onDone);
   const ok = nameKey(typed) === nameKey(character.name);
   return (
-    <div class="overlay center" ref={ref}>
+    <div class="overlay center del-acc" ref={ref}>
       <div class="panel">
         <div class="eyebrow">✖ Gỡ khỏi máy này</div>
         <h2>Gỡ "{character.name}" khỏi máy này?</h2>
