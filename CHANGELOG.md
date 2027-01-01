@@ -5,6 +5,12 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 ## [Chưa phát hành]
 - Sửa hình chiêu bị cắt mép: cột lửa Núi Lửa, Bão Lửa, Thiên Lôi, Mưa Sét của Pháp Sư và 7 chiêu khác giờ hiện trọn hình; tầm đánh và sức mạnh giữ nguyên (K-251231-901, Dom).
 - Sửa (điện thoại, iPad): chạm nút Dừng, Balo, Dùng… thì cú chạm đó không còn bấm luôn vào nút vừa hiện dưới ngón tay (trước đây bé bị đưa sang «Chơi cùng») (K-251231-905).
+- Sửa: bản lưu hỏng mà không khôi phục được thì không còn báo «đã được khôi phục từ bản sao lưu» (K-251231-902).
+- Thêm giọng đọc cho câu báo mất mạng khi nhập ID (K-251231-902).
+- Cây kỹ năng không còn hình trái tim: hồi máu dùng lá 🌿, nút Da Dày dùng 🧥 (S98-40).
+- Bản lưu bị lỗi thì game hiện câu tiếng Việt «Nhờ bố mẹ bật mạng rồi mở lại game»; các lỗi kỹ thuật tiếng Anh khác cũng không còn hiện ra cho bé (S98-39).
+- Nhập ID lúc mất mạng (hoặc máy chủ lỗi) thì game nói «Chưa có mạng», không còn báo ID sai; sai nhiều vẫn bị chờ như trước (S98-38).
+- Màn bản đồ: nhóm nhiệm vụ chỉ có một bước thì bỏ số 0/1 ở đầu nhóm; nút Học chơi và Đọc to dùng hình vẽ thay emoji (S98-37).
 - Bản đồ to ở màn đua và chạy nhanh: đồng hồ đua không còn đè lên bản đồ (AC 2-1, 5-11).
 - Sửa: hết vệt sọc nhỏ cạnh hình ổ khoá (nút Bố mẹ) và các hình không vuông khác; sổ hướng dẫn bỏ La bàn, Bùa (K-893).
 - Bản đồ to khi chơi chung: thấy chấm và mặt bạn chạy theo; mở bản đồ không dừng ván của bạn; chip độ trễ không còn đè lên bản đồ (S98-05).

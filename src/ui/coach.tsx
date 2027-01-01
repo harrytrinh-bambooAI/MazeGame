@@ -9,6 +9,7 @@ import { touchActive } from '@/app/touch';
 import { placeArrow, type R } from './coachLayout';
 import { useControlMode, useStore } from './hooks';
 import { hintText } from '@/domain/input/controlHint';
+import { Icon } from './icons';
 import { ReadAloudToggle, useAutoRead } from './readAloud';
 import './tutorial.css';
 
@@ -146,13 +147,16 @@ function CoachBody({ app }: { app: App }) {
 }
 
 /** Tạm dừng: ❓ học lại + công tắc Đọc to, cạnh nhau. */
-export function CoachTools({ app }: { app: App }) {
+export function CoachTools({ app, ic = 24 }: { app: App; ic?: number }) {
   return (
     <div class="coach-tools-row">
       <button type="button" class="btn ghost coach-replay" data-nav data-testid="replay-coach" aria-label="Học chơi lại" onClick={() => app.replayCoach()}>
-        <span aria-hidden="true">❓</span> Học chơi
+        <span aria-hidden="true">
+          <Icon atlas="icons_ui" frame="help" size={ic} />
+        </span>{' '}
+        Học chơi
       </button>
-      <ReadAloudToggle app={app} />
+      <ReadAloudToggle app={app} ic={ic} />
     </div>
   );
 }

@@ -30,7 +30,7 @@ export function makeUserId(name: string, taken: (id: string) => boolean, rand: (
 /** Đọc ID cho bé: "K 4 8 2 1" (đọc từng ký tự cho rõ). */
 export const speakId = (id: string): string => `ID của bạn là ${id[0]}, ${[...id.slice(1)].join(', ')}`;
 
-export type LoginResult = { ok: true; charId: string } | { ok: false; lockLeftMs: number; triesLeft: number; newer?: true };
+export type LoginResult = { ok: true; charId: string } | { ok: false; lockLeftMs: number; triesLeft: number; newer?: true; offline?: true };
 
 export interface AccountStore {
   /** ID của nhân vật, null nếu chưa cấp. */

@@ -143,6 +143,21 @@ describe('an toàn dữ liệu (MemoryStorage)', () => {
     expect((await svc2.openCharacter(charId)).character.gold).toBe(30);
   });
 
+  for (const ok of [true, false]) {
+    it(`K-251231-902 · ${ok ? 'khôi phục được → save.restored, không save.error' : 'không khôi phục được → chỉ save.error, không báo đã khôi phục'}`, async () => {
+      const storage = new MemoryStorage();
+      const { svc, charId } = await setup(storage);
+      await svc.backupNow();
+      if (!ok) storage.readBackups = async () => [];
+      storage.corrupt('characters', charId, { id: charId, name: 123 });
+      const events: string[] = [];
+      const svc2 = new LocalGameService(storage, content, { allowDev: true, now });
+      svc2.onEvent((e) => events.push(e.type));
+      await svc2.init();
+      expect(events.filter((e) => e.startsWith('save.'))).toEqual([ok ? 'save.restored' : 'save.error']);
+    });
+  }
+
   it('bản sao lưu xoay vòng 2 khe', async () => {
     const storage = new MemoryStorage();
     const { svc } = await setup(storage);

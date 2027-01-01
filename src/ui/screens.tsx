@@ -23,6 +23,7 @@ import { StationScreen } from './station';
 import { IdLogin, IdReveal } from './accountId';
 import { idFlowOn } from '@/app/accountId';
 import { TUTORIALS } from '@/app/tutorials';
+import { TRY_AGAIN_TEXT } from '@/core/kidText';
 import { CoachOverlay, CoachTools } from './coach';
 import { SpeakButton, useAutoRead } from './readAloud';
 import { ART_IDS, TutorialArt } from './tutorialArt';
@@ -544,7 +545,8 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
       if (idFlowOn()) return onCreated?.(c); // Title hiện ID (CreateCharacter bị gỡ khi danh sách có người đầu tiên)
       await app.play(c.id);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      console.error(e);
+      setError(app.nameProblem(name) ?? TRY_AGAIN_TEXT);
       setBusy(false);
     }
   };
@@ -742,7 +744,7 @@ function Pause({ app }: { app: App }) {
         <Icon atlas="icons_ui" frame="switch_player" size={ic} />
         <span class="lb">Đổi người</span>
       </button>
-      <CoachTools app={app} />
+      <CoachTools app={app} ic={ic} />
       <ReloadButton app={app} testId="reload-pause" class="mf-b" />
       {levelId !== 'village' && (
         <button class={`mf-b${rest ? ' pause-rest' : ''}`} data-nav data-testid={rest ? 'pause-rest-village' : 'pause-home'} aria-label="Về căn cứ" onClick={() => void app.restGoVillage()}>

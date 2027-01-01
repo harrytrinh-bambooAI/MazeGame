@@ -75,7 +75,7 @@ export class LocalGameService implements GameService {
     let restored = false;
     if (errors.length && data.characters.length) {
       restored = await this.restoreFromBackup();
-      this.emit({ type: 'save.restored', reason: restored ? errors.join('; ') : 'Không có bản sao lưu hợp lệ' });
+      if (restored) this.emit({ type: 'save.restored', reason: errors.join('; ') }); // không khôi phục được thì chỉ có save.error
       if (!restored) {
         // Dữ liệu giữ nguyên trên máy, chỉ đánh dấu: không được gửi, máy chủ có bản thì kéo về (PD-797).
         for (const id of bad) await this.storage.setMeta(restoredKey(id), { at: this.now(), broken: true });

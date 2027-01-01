@@ -212,9 +212,11 @@ export function QuestColumn({ data, tier }: { data: MapScreenData; tier: MapTier
     head: (
       <div class="mf-q" data-testid="map-group">
         <span>{g.name}</span>
-        <span class="n">
-          {g.done}/{g.total}
-        </span>
+        {g.total > 1 && (
+          <span class="n">
+            {g.done}/{g.total}
+          </span>
+        )}
       </div>
     ),
     rows: g.rows.map((r) => <StepRow key={r.id} step={r} />),
