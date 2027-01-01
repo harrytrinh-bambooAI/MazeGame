@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Sửa: trên điện thoại, khi bàn phím ảo hiện thì ô tên và nút «▶ Chơi» (và nút gỡ người chơi) vẫn thấy được, không bị che (K-251231-939).
+- Sửa: khi game không lưu được, nút 🔄 không còn che tên nhân vật ở đầu Balo (K-251231-952).
 - Sửa: khi game không lưu được, nút 🔄 ở bản đồ to đứng cạnh nút ✖, không còn đè chữ hay bản đồ (K-251231-952).
 - Sửa: khi game không lưu được, màn Dừng không còn nút 🔄 tròn đè lên «Tiếp tục»; nút «Tải lại» vẫn ở hàng trên (K-251231-952).
 - Sửa: bảng Đổi chiêu (bảng nhân vật) đóng được bằng Esc / ○ trên tay cầm; bảng, thẻ hướng dẫn hay hội thoại còn mở thì ván không còn chạy ngầm phía sau (K-251231-939).

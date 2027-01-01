@@ -30,3 +30,5 @@
 :root[data-hud-chip] .btn.upd-chip.in-run { right: auto; left: calc(var(--hud-chip-x) / var(--ui-z, 1)); top: calc(var(--hud-chip-y) / var(--ui-z, 1)); }
 .upd-row .btn { min-height: 44px; }
 .upd-status { min-width: 1.5em; text-align: center; }
+/* K-952: Balo trong ván chỉ có nút ở góc trái trên khi «không được lưu» → hàng đầu chừa chỗ như Căn cứ (K-105), không đè tên. */
+body:has(.upd-chip) .overlay.base.in-maze .base-head { padding-left: calc(max(8px, var(--sa-l, 0px)) + 58px); }
