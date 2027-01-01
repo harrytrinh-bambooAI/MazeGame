@@ -14,8 +14,8 @@ import { lookOf, profileAtlas, kidOf, portraitFrame, type Kid } from '@/domain/c
 import { CODE_LEN, CODE_LEN_INTERNET, VILLAGE_REGION, type HeroProfile, type RoomCard, type SeatSummary, type StartInfo } from '@/net/protocol';
 import { createPartyContext } from '@/party/context';
 import { pingLevel, PING_BARS } from '@/party/pingLevel';
-import { baseOf, buildSummary, classesForParty, classHostLock, cls2ForParty, cls3ForParty, cls4ForParty, coopForParty } from '@/party/summary';
-import { regionOf, type Member, type RoomError } from '@/net/room';
+import { baseOf, buildSummary, classesForParty, classHostLock, classRoomLock, cls2ForParty, cls3ForParty, cls4ForParty, coopForParty } from '@/party/summary';
+import { hostGroup, regionOf, type Member, type RoomError } from '@/net/room';
 import { partyStoryQuest, stageOf, storyIndex } from '@/domain/story/partyStory';
 import { useKeyboardNav, useStore } from './hooks';
 import { speech } from '@/app/speech';
@@ -285,7 +285,7 @@ function RegionThumb({ app, r, seat, small, cls = 'lb-map' }: { app: App; r: str
   );
 }
 
-function MemberRow({ m, s, started, app, onTrade, tradeWhy }: { m: Member | undefined; s: LanSession; started: boolean; app: App; onTrade?: (seat: number) => void; tradeWhy?: (seat: number) => '🔒' | '⏳' | null }) {
+function MemberRow({ m, s, started, app, onTrade, tradeWhy, nope }: { nope?: boolean; m: Member | undefined; s: LanSession; started: boolean; app: App; onTrade?: (seat: number) => void; tradeWhy?: (seat: number) => '🔒' | '⏳' | null }) {
   if (!m)
     return (
       <div class="lb-member empty" data-testid="member-empty">
@@ -303,11 +303,11 @@ function MemberRow({ m, s, started, app, onTrade, tradeWhy }: { m: Member | unde
   const split = !isHost && !started && !!mine && mine !== regionOf(room, room.host);
   // AC-096-11-5/6: ghế Sát Thủ khi trong tổ có máy thiếu cờ `cls2` → 🔒🔄 (nhắc cập nhật), không im lặng.
   const cls2Lock = m.hero?.cls === 'assassin' && !started && !cls2ForParty(room, s.cls2);
-  // AC-097-10-4/5 (PD-671): ghế Dược Sĩ khi trong tổ có máy thiếu cờ `cls3` → chỉ icon 🔒, không thêm chữ.
+  // AC-097-10-4/5: ghế Dược Sĩ / Gọi Thú khi trong tổ có máy thiếu cờ → icon 🔒🔄 (PD-869 thay «chỉ 🔒» của PD-671), không thêm chữ.
   const cls3Lock = m.hero?.cls === 'alchemist' && !started && !cls3ForParty(room, s.cls3);
   const cls4Lock = m.hero?.cls === 'beastmaster' && !started && !cls4ForParty(room, s.cls4);
   return (
-    <div class={`lb-member${m.away ? ' away' : ''}${m.seat === room.me ? ' me' : ''}`} data-testid={`member-${m.seat}`} data-away={m.away ? '1' : '0'} data-ready={m.ready || isHost ? '1' : '0'} data-state={state} data-host={isHost ? '1' : '0'} role="group" aria-label={`${m.hero?.n ?? `Bạn ${m.seat + 1}`}, ${mine ? (app.content.regions.find((x) => x.id === mine)?.name ?? mine) : 'chưa chọn bản đồ'}, ${stateName}`}>
+    <div class={`lb-member${m.away ? ' away' : ''}${m.seat === room.me ? ' me' : ''}${nope && (cls2Lock || cls3Lock || cls4Lock) ? ' nope' : ''}`} data-testid={`member-${m.seat}`} data-away={m.away ? '1' : '0'} data-ready={m.ready || isHost ? '1' : '0'} data-state={state} data-host={isHost ? '1' : '0'} role="group" aria-label={`${m.hero?.n ?? `Bạn ${m.seat + 1}`}, ${mine ? (app.content.regions.find((x) => x.id === mine)?.name ?? mine) : 'chưa chọn bản đồ'}, ${stateName}`}>
       <span class="lb-pwrap">
         {m.hero ? <Portrait cls={m.hero.cls} g={m.hero.g} lk={m.hero.lk} size={40} /> : <span class="lb-unknown">👤</span>}
         {isHost && (
@@ -315,28 +315,33 @@ function MemberRow({ m, s, started, app, onTrade, tradeWhy }: { m: Member | unde
             <Icon atlas="icons_ui" frame="crown" size={20} />
           </span>
         )}
+        {cls2Lock && (
+          <span class="lb-split lb-shut" data-testid={`member-cls2-lock-${m.seat}`} role="img" aria-label="Cập nhật game để chơi Sát Thủ" title="Cập nhật game để chơi Sát Thủ">
+            🔒🔄
+          </span>
+        )}
+        {cls3Lock && (
+          <span class="lb-split lb-shut" data-testid={`member-cls3-lock-${m.seat}`} role="img" aria-label="Khoá">
+            🔒🔄
+          </span>
+        )}
+        {cls4Lock && (
+          <span class="lb-split lb-shut" data-testid={`member-cls4-lock-${m.seat}`} role="img" aria-label="Khoá">
+            🔒🔄
+          </span>
+        )}
       </span>
       <b class="lb-name">{m.hero ? (m.hero.n ?? '🙈') : '…'}</b>
       {m.seat === room.me && <span class="lb-you">⭐</span>}
-      {!started && <RegionThumb app={app} r={mine} seat={m.seat} small={!!onTrade} />}
-      {split && (
-        <span class="lb-split" data-testid={`member-split-${m.seat}`} role="img" aria-label="Khác bản đồ với chủ phòng">
-          🔀
-        </span>
-      )}
-      {cls2Lock && (
-        <span class="lb-split" data-testid={`member-cls2-lock-${m.seat}`} role="img" aria-label="Cập nhật game để chơi Sát Thủ" title="Cập nhật game để chơi Sát Thủ">
-          🔒🔄
-        </span>
-      )}
-      {cls3Lock && (
-        <span class="lb-split" data-testid={`member-cls3-lock-${m.seat}`} role="img" aria-label="Khoá">
-          🔒
-        </span>
-      )}
-      {cls4Lock && (
-        <span class="lb-split" data-testid={`member-cls4-lock-${m.seat}`} role="img" aria-label="Khoá">
-          🔒
+      {/* 🔀 nằm đè góc ảnh bản đồ, 🔒🔄 nằm đè chân dung: dòng không dài thêm khi đủ biểu tượng (K-260101-57). */}
+      {!started && (
+        <span class="lb-mwrap">
+          <RegionThumb app={app} r={mine} seat={m.seat} small={!!onTrade} />
+          {split && (
+            <span class="lb-split" data-testid={`member-split-${m.seat}`} role="img" aria-label="Khác bản đồ với chủ phòng">
+              🔀
+            </span>
+          )}
         </span>
       )}
       <span class={`lb-status ${state}`} data-testid={`member-status-${m.seat}`} role="img" aria-label={stateName}>
@@ -563,6 +568,8 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
   const s = sref.current;
   // K-591 / S97-18 / GT-4: host thiếu cờ nghề mới → thẻ nghề đó khoá 🔒 trong phòng; đang cầm thì tự đổi sang nhân vật khác (không có thì vẫn bị chặn bắt đầu ở starter).
   const lockedCls = (id: string | undefined) => s.room.phase === 'lobby' && !!id && classHostLock(s.room, id);
+  // PD-869: máy nào trong phòng thiếu cờ nghề → thẻ nghề đó trong hàng đổi nhân vật cũng 🔒 (bé tự chạm chân dung khác).
+  const shutCls = (id: string) => lockedCls(id) || (s.room.phase === 'lobby' && classRoomLock(s.room, s, id));
   const swapFrom = lockedCls(char?.classId) ? mine.find((c) => !lockedCls(c.classId)) : undefined;
   useEffect(() => {
     if (swapFrom) (setCharId(swapFrom.id), app.toast('🔒🔄', 'info'));
@@ -758,9 +765,19 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
     if (!app.store.get().settings.reduceMotion) navigator.vibrate?.(30);
     speech.speak(say);
   };
+  // PD-869: đủ bạn nhưng nhóm còn nghề khoá → nút mờ 🔒, không đếm (cùng luật `classesForParty` mà `starter` dùng).
+  const group = hostGroup(room, true);
+  const startLocked = !!group && !classesForParty({ me: room.me, members: room.members.filter((m) => group.includes(m.seat)) }, s);
+  const [nope, setNope] = useState(false);
+  useEffect(() => {
+    if (!nope) return;
+    const t = setTimeout(() => setNope(false), 1300);
+    return () => clearTimeout(t);
+  }, [nope]);
   /** Đội trưởng bấm 🚀: đếm 3-2-1 rồi cả đội đang nối cùng vào (không cần ✅). Một mình: 🚀 mờ, chỉ nhắc. */
   const startParty = () => {
     if (!s.canStart) return nudge('Chờ bạn vào nhé');
+    if (startLocked) return (setNope(true), nudge('Có bạn chưa vào được. Đổi nhân vật nhé'));
     if (!s.go()) setToast('bad');
   };
   const regionOpts = regions.length > 1 ? regions : [];
@@ -835,10 +852,10 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
           </span>
         )}
         <span class="grow" />
-        {((mine.length > 1 && room.phase === 'browsing') || mine.some((c) => lockedCls(c.classId))) && (
+        {((mine.length > 1 && room.phase === 'browsing') || mine.some((c) => shutCls(c.classId))) && (
           <span class="lb-chars">
             {mine.slice(0, 4).map((c) => {
-              const lock = lockedCls(c.classId);
+              const lock = shutCls(c.classId);
               return (
                 <button data-nav key={c.id} class={`lb-btn icon${c.id === char?.id ? ' on' : ''}`} data-testid={lock ? lockedCard(app.content, c).testid : undefined} disabled={lock} onClick={() => !lock && setCharId(c.id)} aria-label={lock ? lockedCard(app.content, c).label : c.name}>
                   <Portrait cls={c.classId} g={c.gender === 'female' ? 'f' : 'm'} lk={kidOf(c)} size={30} />
@@ -1035,7 +1052,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
           </div>
           <div class={`lb-members${!started && room.max > 3 ? ' p6' : ''}`} data-testid="members">
             {Array.from({ length: started ? 3 : room.max }, (_, i) => i).map((i) => (
-              <MemberRow app={app} key={i} m={partyMembers.find((m) => m.seat === (started ? (room.party[i] ?? -1) : [...room.members].sort((a, b) => a.seat - b.seat)[i]?.seat))} s={s} started={started} onTrade={!started && room.members.length > 1 ? trade.open : undefined} tradeWhy={trade.block} />
+              <MemberRow app={app} nope={nope} key={i} m={partyMembers.find((m) => m.seat === (started ? (room.party[i] ?? -1) : [...room.members].sort((a, b) => a.seat - b.seat)[i]?.seat))} s={s} started={started} onTrade={!started && room.members.length > 1 ? trade.open : undefined} tradeWhy={trade.block} />
             ))}
           </div>
         </div>
@@ -1079,9 +1096,9 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
                   )}
                 </span>
               )}
-              <button data-nav class="lb-btn big primary lb-go" data-testid="lobby-start" data-alone={s.canStart ? '0' : '1'} data-autofocus aria-disabled={!s.canStart} aria-label={s.canStart ? 'Bắt đầu cho cả đội' : 'Bắt đầu: cần thêm bạn'} onClick={startParty}>
+              <button data-nav class={`lb-btn big primary lb-go${nope ? ' nope' : ''}`} data-testid="lobby-start" data-alone={s.canStart ? '0' : '1'} data-autofocus aria-disabled={!s.canStart || startLocked} aria-label={!s.canStart ? 'Bắt đầu: cần thêm bạn' : startLocked ? 'Bắt đầu: có bạn chưa vào được' : 'Bắt đầu cho cả đội'} onClick={startParty}>
                 🚀 <span>Bắt đầu</span>
-                {!s.canStart && <i class="lb-need">👤+</i>}
+                {(!s.canStart || startLocked) && <i class="lb-need">{s.canStart ? '🔒' : '👤+'}</i>}
               </button>
             </>
           ) : (

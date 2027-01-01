@@ -543,6 +543,8 @@ export class LanSession {
 
   /** Gửi một tin ván (`to` vắng = mọi bạn). Trả false nếu đang không nối được. */
   sendApp(d: AppMsg, to?: number | '*' | 'all'): boolean {
+    // Chưa ở trong phòng (đang xem sảnh) thì relay trả `bad` → bé thấy «⚠️ Lỗi». Hồ sơ / bản đồ đã nhớ trong máy, vào phòng sẽ gửi.
+    if (this.room.phase === 'browsing') return false;
     const msg: ClientMsg = { t: 'm', d, ...(to === undefined ? {} : { to }) };
     return this.conn.send(msg);
   }

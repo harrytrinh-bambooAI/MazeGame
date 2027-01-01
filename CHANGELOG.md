@@ -45,6 +45,12 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ (chuẩn bị bản 1.0.0): có sân Phòng Thử với ba bù nhìn để thử 6 nghề (mọi chiêu mở, không mất máu, không thưởng); ra phòng thì về đúng chỗ ở Làng, nhân vật thật y nguyên. Chưa có nút nào dẫn vào, bé chơi như cũ (K-260101-102).
 - Nội bộ (chuẩn bị bản 1.0.0, Phòng Thử): đang thử nghề thì game không lưu gì (thưởng, đồ, bình, nhiệm vụ, sao, giờ chơi, đồng bộ máy chủ); tắt app giữa chừng mở lại vẫn nguyên nhân vật (K-260101-102).
 - Nội bộ: thêm hình Bệ Đổi Nghề (đang mở, khoá) và bù nhìn tập (đứng yên, trúng đòn) cho bản đổi nghề; chưa nối vào game, bé chơi y như cũ (K-251231-813).
+- Sảnh chơi chung: dòng bạn đủ biểu tượng không còn lòi nút ra ngoài khung; 🔒🔄 nằm trên chân dung; thanh trên không bị đè chữ trên điện thoại nhỏ.
+- Sảnh chơi chung: đổi nhân vật trước khi tạo / vào phòng không còn hiện «⚠️ Lỗi».
+- Cây Trấn Phái Pháp Sư, ô «Kích Hạ»: bỏ mã nội bộ lọt ra màn hình, câu luật gọn thành «Hạ quái cũng kích».
+- Phòng chơi chung còn bạn mang nghề mà máy khác chưa chơi được: nút «Bắt đầu» mờ có ổ khoá (không còn đếm 3-2-1 rồi đứng yên), chạm vào thì được nhắc, và đổi nhân vật được ngay trong phòng.
+- Cây Trấn Phái: Lối hệ Lửa của Pháp Sư hiện màu cam Lửa (trước đó hiện nhầm màu hệ Kim).
+- Màn tạo nhân vật: khi có đủ 5 nghề thử (Sát Thủ + Dược Sĩ, chưa bật Gọi Thú), thẻ nghề không còn bị bẹp và đè nhau trên điện thoại nhỏ.
 
 ## [0.9.9] · 2027-01-01
 
