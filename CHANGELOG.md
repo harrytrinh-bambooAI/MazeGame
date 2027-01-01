@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- (Tài liệu, chơi chung 4–6 bé) Sửa kế hoạch kỹ thuật sau khi soát phần phòng đông: rõ máy chưa cập nhật vào phòng lớn thì sao, trùm không hồi máu quá mức khi đội đông, cách báo máy nào chơi được chế độ nào; game chưa đổi (K-260101-65).
 - Chốt luật trò «Giữ Đèn» (ván 3–5 phút, chơi một mình quái chỉ tới một phía) và câu đọc mới cho năm vùng, nói bé làm gì ở đó (tài liệu, chưa có trong game).
 - (Tài liệu, Giữ Đèn) Viết yêu cầu cho chế độ «Giữ Đèn»: 1–3 bé cùng giữ Đèn Trụ giữa map qua từng đợt quái, đèn tắt thì thử lại ngay không mất đồ; còn 7 điểm chờ chốt; game chưa đổi (K-260101-62).
 - (Tài liệu, tạo phòng, Giữ Cổng, chơi chung 4–6 bé) Yêu cầu sửa theo các điểm đã chốt: mỗi vùng thêm một hình cách chơi, bé chờ lượt được nghe lời giải thích, thắng Giữ Cổng lần đầu có số vàng rõ, trùm không hồi máu nhiều hơn khi đội đông; game chưa đổi (K-260101-61).
