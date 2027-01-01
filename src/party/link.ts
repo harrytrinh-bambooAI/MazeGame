@@ -303,8 +303,9 @@ export class HostLink implements LinkCommon {
     if (this.session.room.phase === 'closed') return this.finish('closed');
     if (this.session.room.host !== this.session.room.me) return; // đã chuyển quyền cho máy khác: PartyContext sẽ đổi sang client
     // Ghế của bé đã rời hẳn: gỡ anh hùng và điều khiển từ xa, kẻo bé mới trùng số ghế "nối lại" thành anh hùng cũ.
+    // TECH-101 T5: relay đã giữ ghế đủ 150 s mới báo `leave`, nên sim không cần đồng hồ riêng.
     this.info.party.forEach((ls, seat) => {
-      if (ls < 0) w.removeSeat(seat);
+      if (ls < 0) w.retireSeat(seat);
     });
     for (const [ls, r] of this.remotes) if (this.info.party[r.seat] !== ls) this.remotes.delete(ls);
     for (const m of this.session.room.members) {

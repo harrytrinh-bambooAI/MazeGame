@@ -167,6 +167,9 @@ export class PartyContext {
       h.hp = Math.min(h.hp, h.maxHp);
       h.mana = Math.min(h.mana, h.maxMana);
     }
+    this.info.party.forEach((ls, seat) => {
+      if (ls < 0) t.world.retireSeat(seat); // TECH-101 T5: chủ mới đếm số bé còn lại từ các ghế −1, trước khi tính lại quái
+    });
     t.world.rebuildCreep(t.enemyMaxHp); // K-739: sau khi có đủ kit (basicMul) + chỉ số; K-909: quái có sẵn giữ máu tối đa của chủ cũ
     this.info = { ...this.info, isHost: true };
     const h = new HostLink(this.session, this.info, sums, this.clock);
