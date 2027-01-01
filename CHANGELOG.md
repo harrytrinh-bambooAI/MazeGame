@@ -5,6 +5,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 ## [Chưa phát hành]
 
 - Sát Thủ (còn khoá): Phi Tiêu đánh nhẹ hơn một chút để Pháp Sư vẫn là nghề có đòn mạnh nhất.
+- Nội bộ: Designer ký hình Dược Sĩ (4 ca đạt, 1 ca chưa đạt vì chiêu Độc còn tô màu hồng) và rà hết hình trong game, không còn trái tim nào bé nhìn thấy (K-260101-145).
+- Nút «Hồi Bóng» của Sát Thủ có hình mới: lục giác chàm, trăng bạc, chiếc lá và dấu cộng, không còn hình trái tim (K-260101-145, PD-975).
 - Nội bộ (chuẩn bị bản 1.0.0): balo, màn thắng, chân dung và bóng ma đua vẽ đúng bé đã đổi nghề; chân dung riêng chưa xuất thì hiện chân dung nghề (K-260101-89, HP-5).
 - Nội bộ (chuẩn bị bản 1.0.0): chơi chung thấy đúng bé của nhau; hình của bạn được tải sẵn ở sảnh, chưa tới thì hiện hình nghề của bạn (không còn lấy hình của mình), bé đã rời được trả bộ nhớ khi có bé mới. Máy bản cũ vẫn vào phòng được (K-260101-89, HP-4).
 - Nội bộ (chuẩn bị bản 1.0.0): trong màn, bé đã đổi nghề được vẽ đúng bé; hình chưa tải xong, lỗi hay mất mạng thì hiện hình gốc của đúng nghề rồi thay tại chỗ khi tải được. Bé giữ nghề gốc thấy y như cũ; đổi nghề vẫn đang khoá (K-260101-89, HP-3).
