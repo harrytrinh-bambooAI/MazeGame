@@ -15,6 +15,7 @@ import { enemyStats } from '@/domain/combat/enemyStats';
 import { Enemy, getBehavior, type CreepScale } from './enemy';
 import './enemyAttacks'; // đăng ký đòn riêng quái vùng 2–5
 import { FlowField } from './flowField';
+import { beastLive, beastMarkAt, spawnCub, steerHome, updateBeasts, type Beast } from './beasts';
 import { Grid, Tile, TILE, type Vec } from './grid';
 import { behindPlan, getSkill } from './skills';
 import { COOP_AWAY_MS, COOP_TEMPLATES, isComplete, newQuestState, questLogic, seatHasRole, type CoopCtx, type QuestEventHook, type QuestState } from './quests';
@@ -115,6 +116,9 @@ export interface HeroShot {
   /** S97-13 Dược Sĩ: độc / chậm theo quái gắn vào mỗi quái trúng đạn (vắng = đường cũ). */
   poison?: PoisonSpec;
   slow?: { ms: number; mul: number };
+  /** GT-2 thú chớp: uid đích để bẻ lái (-1 = boss); `cubMul` = sát thương sói con / sói mẹ. */
+  home?: number;
+  cubMul?: number;
 }
 
 /** Hiệu ứng thêm khi đòn kỹ năng trúng (Ấn Choáng / Ấn Hồi). */
@@ -341,7 +345,10 @@ export class World {
   private readonly stops: Spawn[] = [];
   /** Vùng làm chậm quái (kỹ năng gói II) và các đợt đòn đang chờ (gói III). */
   readonly slowZones: { x: number; y: number; r: number; until: number; mul: number; veil?: boolean; drowsy?: boolean; follow?: number; poison?: { spec: PoisonSpec; seat: number; every: number; nextAt: number }; heal?: { pct: number; every: number; from: number } }[] = [];
-  readonly strikes: { at: number; x: number; y: number; r: number; dmg: number; fx: string; seat?: number; stunMs?: number; healPct?: number; element?: string; shadow?: boolean; behind?: boolean; pull?: number; poison?: PoisonSpec; slow?: { ms: number; mul: number }; chain?: PoisonChain }[] = [];
+  readonly strikes: { at: number; x: number; y: number; r: number; dmg: number; fx: string; seat?: number; stunMs?: number; healPct?: number; element?: string; shadow?: boolean; behind?: boolean; pull?: number; poison?: PoisonSpec; slow?: { ms: number; mul: number }; chain?: PoisonChain; /** GT-2: uid đã trúng, mỗi mục tiêu một lần (boss = -1). */ once?: Set<number> }[] = [];
+  /** GT-2 (TECH-099 §2): vật thú đang đứng, theo thứ tự gọi. */
+  readonly beasts: Beast[] = [];
+  private beastSeq = 0;
   /** Tường kỹ năng tạm (biến thể Khiên Neo / Tường Băng). */
   readonly barriers: Barrier[] = [];
   /** Bẫy trói (Dây Trói): quái đầu tiên chạm bị trói `ms`, rồi bẫy mất. */
@@ -982,6 +989,7 @@ export class World {
     this.updateWaves();
     this.updateFoeRespawn();
     this.updateShadows();
+    if (this.beasts.length) updateBeasts(this);
     this.updateStrikes();
     if (this.engines) this.engines.tick(this);
     this.updateVision();
@@ -1189,6 +1197,24 @@ export class World {
     return best ?? { ...h.facing };
   }
 
+  nextShotId(): number {
+    return this.nextProjectileId++;
+  }
+
+  nextBeastId(): number {
+    return ++this.beastSeq;
+  }
+
+  /** Hút quái về (x, y), dừng ở bán kính quái + 16 px. `delayMs` = đang bị trói chừng ấy thì đà kéo chờ tới khi hết trói. */
+  pullTo(e: Enemy, x: number, y: number, pull: number, delayMs = 0) {
+    const dx = x - e.pos.x;
+    const dy = y - e.pos.y;
+    const d = Math.hypot(dx, dy);
+    const ms = this.content.combat.enemyKnockbackMs;
+    const v = Math.min(pull, (Math.max(0, d - e.radius - 16) * 1000) / ms);
+    if (d > 1e-6 && v > 0) e.knock = { vx: (dx / d) * v, vy: (dy / d) * v, until: this.time + delayMs + ms };
+  }
+
   fireHeroShot(
     dir: Vec,
     o: { speed: number; rangeTiles: number; radius: number; damageMul: number; fx: string; pierce: number; pierceMul?: number; aoeRadius: number; aoeMul: number; stunMs?: number; healPct?: number; element?: string; shadow?: boolean; stealthed?: boolean; bounces?: number; bounceMul?: number; bounceRangeTiles?: number; poison?: PoisonSpec; slow?: { ms: number; mul: number } },
@@ -1269,6 +1295,7 @@ export class World {
       const p = this.heroShots[i]!;
       p.prev.x = p.pos.x;
       p.prev.y = p.pos.y;
+      if (p.home !== undefined && !p.harmless) steerHome(this, p);
       const sx = (p.vel.x * dt) / 1000;
       const sy = (p.vel.y * dt) / 1000;
       p.pos.x += sx;
@@ -1277,6 +1304,7 @@ export class World {
       let gone = false;
       let hitAt: Vec | null = null;
       let bounceAt: Vec | null = null;
+      let bitAt: Vec | null = null;
       const mods: HitMods = { stunMs: p.stunMs, healPct: p.healPct, seat: p.ownerSeat, ...(p.element ? { element: p.element } : {}), ...(p.stealthed ? { stealthed: true } : {}), ...(p.shadow ? { shadow: true } : {}), ...(p.poison ? { poison: p.poison } : {}), ...(p.slow ? { slow: p.slow } : {}) };
       if (!p.harmless) {
         for (const e of this.enemies) {
@@ -1293,6 +1321,7 @@ export class World {
           }
           // Đánh xa: hit-stop chỉ dừng quái (DECISIONS), đẩy nhẹ.
           this.hitEnemy(e, p.damage, p.prev, 120, 60, passes ? { ...mods, ignoreShield: true } : mods);
+          bitAt = { ...e.pos };
           if (p.pierceLeft-- <= 0) {
             gone = true;
             if (p.bounceLeft > 0 && !(p.poison && !e.alive)) bounceAt = { ...e.pos }; // độc nhảy không nảy khi quái vừa chết (AC-097-7-5); đạn không độc: như cũ
@@ -1314,6 +1343,7 @@ export class World {
             if (dmg > 0 && this.engines?.armor) this.engines.onHit(this, b, p.ownerSeat, dmg, !b.alive); // Giáp: boss là nguồn kích cỗ máy (GA4)
           }
           hitAt = { ...b.pos };
+          if (!b.invulnerable) bitAt = { ...b.pos };
           gone = true;
         }
       }
@@ -1322,6 +1352,7 @@ export class World {
         if (hitAt) p.pos = hitAt;
         if (p.aoeRadius > 0 && !p.harmless) this.explode(p);
         if (bounceAt) this.bounceFrom(p, bounceAt);
+        if (p.cubMul && bitAt) spawnCub(this, p, bitAt);
         this.heroShots.splice(i, 1);
         this.emit({ type: 'heroShotGone', id: p.id, x: p.pos.x, y: p.pos.y, fx: p.fx, aoe: p.aoeRadius });
       }
@@ -1762,22 +1793,16 @@ export class World {
       const at = { x: st.x, y: st.y };
       const mods: HitMods = { stunMs: st.stunMs, healPct: st.healPct, seat: st.seat ?? 0, ...(st.element ? { element: st.element } : {}), ...(st.behind ? { stealthed: true } : { shadow: true }), ...(st.poison ? { poison: st.poison } : {}), ...(st.slow ? { slow: st.slow } : {}) }; // TECH §8.3: strike không đòn hiểm, không phá ẩn; riêng nhát xé cuối Nhát Sau Lưng (K-602) là đòn sau lưng
       for (const e of this.enemies) {
-        if (!e.targetable || Math.hypot(e.pos.x - st.x, e.pos.y - st.y) > st.r + e.radius) continue;
+        if (!e.targetable || Math.hypot(e.pos.x - st.x, e.pos.y - st.y) > st.r + e.radius || st.once?.has(e.uid)) continue;
+        st.once?.add(e.uid);
         if (st.dmg === 0 && st.stunMs) this.stunEnemy(e, st.stunMs); // nổ Phân Thân Bóng b / c: chỉ choáng (mitigate luôn ≥ 1 nên không gọi hitEnemy)
         else this.hitEnemy(e, st.dmg, at, 140, 50, mods);
         if (st.chain && e.alive && !st.chain.done.has(e.uid)) this.applyPoison(e, st.chain.spec, st.seat ?? 0, e, st.chain); // S97-13 Dịch Bùng Phát: quái kề nhận lớp, đủ thì nổ tiếp
-        if (st.pull && e.alive && !e.def.shield) {
-          // Lốc Dao: hút về tâm, dừng ở bán kính quái + 16 px (không kéo quá tâm); boss và quái cầm khiên không bị hút
-          const dx = st.x - e.pos.x;
-          const dy = st.y - e.pos.y;
-          const d = Math.hypot(dx, dy);
-          const ms = this.content.combat.enemyKnockbackMs;
-          const v = Math.min(st.pull, (Math.max(0, d - e.radius - 16) * 1000) / ms);
-          if (d > 1e-6 && v > 0) e.knock = { vx: (dx / d) * v, vy: (dy / d) * v, until: this.time + ms };
-        }
+        if (st.pull && e.alive && !e.def.shield) this.pullTo(e, st.x, st.y, st.pull); // Lốc Dao, gấu: boss và quái cầm khiên không bị hút
       }
       const b = this.boss;
-      if (st.dmg > 0 && b?.alive && !b.invulnerable && Math.hypot(b.pos.x - st.x, b.pos.y - st.y) <= st.r + b.radius) {
+      if (st.dmg > 0 && b?.alive && !b.invulnerable && !st.once?.has(-1) && Math.hypot(b.pos.x - st.x, b.pos.y - st.y) <= st.r + b.radius) {
+        st.once?.add(-1);
         const exposed = b.exposed;
         const cm = this.critMulFor(st.seat ?? 0);
         const dmg = b.takeHit(this, Math.round(st.dmg * cm * (this.heroes[st.seat ?? 0]?.kitDmgMul ?? 1) * this.elementGearMul({ element: st.element, seat: st.seat ?? 0 })), st.seat ?? 0, !st.behind, !!st.behind);
@@ -1873,7 +1898,12 @@ export class World {
 
   /** PD-652: thưởng 6 món Bóng Đêm Sao = +% sát thương chiêu hệ Ám; S97-14 (AC-097-8-5): 6 món Pháp Chế Bong Bóng = +% sát thương chiêu hệ Độc dược (`doc`), Y dược không có; chỉ khi `elements` bật, không theo bậc màu. */
   elementGearMul(mods?: HitMods): number {
-    return this.elements && (mods?.element === 'am' || mods?.element === 'doc') ? this.heroes[mods.seat ?? 0]?.elementMul ?? 1 : 1;
+    return this.elements && (mods?.element === 'am' || mods?.element === 'doc' || mods?.element === 'sinhvat') ? this.heroes[mods.seat ?? 0]?.elementMul ?? 1 : 1;
+  }
+
+  /** Dấu của chim (GT-2) tại mục tiêu: 0 khi không có. */
+  beastMark(p: Vec, r: number): number {
+    return this.beasts.length ? beastMarkAt(this, p, r) : 0;
   }
 
   /** Đòn từ `from` lên quái `e` có bị chặn không (dùng chung `hitEnemy` và Giáp, review G1): phát 'blocked', khiên pha lê đỡ thì vỡ 1 lớp. */
@@ -1910,6 +1940,7 @@ export class World {
     const cm = mods?.noCrit || mods?.engine ? 1 : this.critMulFor(mods?.seat ?? 0);
     const bs = mods?.engine || mods?.shadow ? 1 : this.backstabFor(mods?.seat ?? 0, e, mods?.stealthed);
     const em = mods?.engine ? 1 : this.elementMul(mods?.element, e) * this.elementGearMul(mods);
+    if (this.beasts.length && !mods?.engine) atk *= 1 + beastMarkAt(this, e.pos, e.radius);
     const dmg = mods?.engine ? Math.round(atk) : mitigate(Math.round(atk * variance * cm * bs * em), e.defense);
     e.hp = Math.max(0, e.hp - dmg);
     e.aggro = true;
@@ -2064,7 +2095,8 @@ export class World {
    * trong các vùng đang phủ (không cộng), `ignoreLock`. Bé ngã / đầy máu hồi 0 (`skillHeal`).
    */
   private updateHealZones() {
-    const zones = this.slowZones.filter((z) => z.heal);
+    const zones: { x: number; y: number; r: number; until: number; heal?: { pct: number; every: number; from: number } }[] = this.slowZones.filter((z) => z.heal);
+    for (const b of this.beasts) if (b.heal && beastLive(this, b)) zones.push(b);
     if (!zones.length) {
       this.anyHealZone = false;
       return;
@@ -2407,6 +2439,7 @@ export class World {
     this.dangers.length = 0;
     this.barriers.length = 0;
     this.roots.length = 0;
+    this.beasts.length = 0;
     this.heroSlowZones.length = 0;
     for (const m of this.mechs) m.inst.onRespawn?.(this, h);
     this.emit({ type: 'heroRespawn', seat: h.seat });
@@ -2422,6 +2455,7 @@ export class World {
     this.dangers.length = 0;
     this.barriers.length = 0;
     this.roots.length = 0;
+    this.beasts.length = 0;
     this.heroSlowZones.length = 0;
     for (const m of this.mechs) m.inst.onRespawn?.(this);
     for (const h of this.heroes) if (!h.removed) this.emit({ type: 'heroRespawn', seat: h.seat });
