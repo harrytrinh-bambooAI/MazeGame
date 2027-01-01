@@ -86,11 +86,17 @@ describe('A3 · TC-100-6-17 vào ván chung trong lúc lệnh đang ghi', () => 
     let release!: () => void;
     const gate = new Promise<void>((r) => (release = r));
     const real = t.service.dispatch.bind(t.service);
+    let sent!: () => void;
+    const writing = new Promise<void>((r) => (sent = r));
     vi.spyOn(t.service, 'dispatch').mockImplementation(async (cmd) => {
-      if (cmd.type === 'character.change') await gate;
+      if (cmd.type === 'character.change') {
+        sent();
+        await gate;
+      }
       return real(cmd);
     });
     const done = t.app.changeHero({ classId: 'ranger' });
+    await writing; // lệnh đổi đã gửi và đang ghi: lúc này bé mới vào ván chung
     const close = vi.fn();
     (t.app as unknown as Record<string, unknown>)[key] = key === 'party' ? { close, info: { party: [0] }, session: {}, returned: false } : { room: { phase: 'lobby' }, leave: close };
     t.app.store.set({ inVillage: true });
