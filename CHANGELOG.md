@@ -10,9 +10,10 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ: sửa kiểu trong bài kiểm mã Lua của kho tài khoản (K-260101-15).
 - Tài khoản: khi kho lưu từ chối hoặc đứt giữa lúc ghi ở đường dự phòng, chỗ đã giữ được trả lại, kho không còn báo đầy giả (K-260101-15).
 - Chơi chung: chủ phòng lỡ tải lại trang hay đóng tab giữa ván thì sau chừng 15 giây bạn trong đội làm chủ và chơi tiếp; chủ cũ bấm «Về đội» vào lại đúng ván, không còn kẹt ở sảnh trống (K-260101-14).
+- Chơi chung: hai bé cùng tải lại trang giữa ván không còn làm quyền chủ phòng nhảy qua lại và bạn thứ ba đứng hình: chủ dừng ở bé còn đang chơi; cả đội cùng tải lại thì đội nghỉ, không treo. Bé tải lại còn dùng app cũ thì cần cập nhật (K-260101-39).
 - Tài khoản: nhiều máy gửi cùng một lúc cũng không làm kho lưu của máy chủ vượt giới hạn hay cấp quá số mã mỗi giờ; đăng ký không thành thì không mất suất (K-260101-03).
 - Bổ sung bài kiểm tự động cho Người Gọi Thú (chiêu, thú, vũ khí, bộ đồ, cây kỹ năng) và chặn máy bản cũ ghi đè bản lưu mới trên máy chủ tài khoản.
-- Chơi cùng: tải lại trang rồi về đội vẫn đúng mê cung khi có bé vào giữa ván; Thẻ Đội cuối ván giống nhau trên mọi máy.
+- Chơi cùng: tải lại trang rồi về đội vẫn đúng mê cung khi có bé vào giữa ván, và khi đó Thẻ Đội cuối ván lấy số của chủ phòng nên các máy giống nhau. Ván không có bé vào giữa thì máy vừa tải lại vẫn đếm thiếu số trên Thẻ Đội (chỉ tính từ lúc vào lại).
 - Chơi cùng: máy vừa tải lại không còn hiện 🙈 thay tên bạn trên Thẻ Đội.
 - Chơi chung: bé được mời vào giữa ván ở mê cung giờ thấy đúng mê cung của đội (trước đây thấy một mê cung khác, to hơn: đi xuyên tường, rương và chìa nằm sai chỗ); đội có bạn rời rồi vào lại vẫn giữ hợp đồng đội (K-260101-10).
 - Chơi chung: bé vào giữa trận trùm giờ thấy đúng máu trùm, và chủ phòng rớt mạng thì máu trùm không còn nhảy lên 150 %; chủ cũ nối lại không còn thấy vạch báo đứng mãi; bé nối lại không còn thấy mình nửa máu khi đã được hồi đầy (K-251231-990).
