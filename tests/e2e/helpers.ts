@@ -81,3 +81,19 @@ export async function submitCreate(page: Page, how: 'enter' | 'click' | 'tap' = 
 }
 /** Bài cũ chọn thẻ nghề theo tên hiện. */
 export const CLASS_BY_NAME: Record<string, ClassName> = { 'Hộ vệ': 'guardian', 'Xạ thủ': 'ranger', 'Pháp sư': 'mage', 'Sát Thủ': 'assassin', 'Dược Sĩ': 'alchemist', 'Gọi Thú': 'beastmaster' };
+
+/** Hạ máu còn `ratio` rồi chờ đứng yên: vừa vào màn, vài nhịp sau Làng mới hồi đầy máu, chạm bình lúc đó game báo «Máu đang đầy.». */
+export const lowHp = async (page: Page, ratio: number) => {
+  await page.waitForFunction(() => window.__mca!.maze()!.world.time > 1500, null, { timeout: 10_000 });
+  await page.waitForFunction(
+    async (r) => {
+      const hero = () => window.__mca!.maze()!.world.hero;
+      const hp = Math.max(1, Math.floor(hero().maxHp * r));
+      hero().hp = hp;
+      await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      return hero().hp <= hp;
+    },
+    ratio,
+    { timeout: 10_000 },
+  );
+};

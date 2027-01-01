@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Bài thử bình máu đợi máu bé đứng yên ở mức thấp rồi mới chạm (Làng hồi đầy máu vài nhịp sau khi vào).
 - Sảnh chờ có giọng đọc cho câu «Có bạn chưa vào được. Đổi nhân vật nhé».
 - Tự mặc đồ và nút «Mặc đồ tốt nhất» không còn đổi loại vũ khí bé đang cầm (ví dụ Còi thành Trượng): chỉ nâng cùng loại; muốn đổi loại thì bé tự bấm Mặc (K-260101-191).
 - Bài thử bảng mô tả chiêu trên máy tính đi theo màn tạo bé hai bước.

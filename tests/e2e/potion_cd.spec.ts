@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { expect, devices, test, type Browser, type Page } from '@playwright/test';
-import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate, lowHp } from './helpers';
 
 // K-251227-236 (REL-0.7.11): bình máu hồi chiêu cố định 25 s, giờ thật (đồng hồ tường) không quá 30 s kể cả khi máy giật.
 const OUT = 'Docs/qa/potion-cd';
@@ -28,13 +28,13 @@ async function rig(page: Page) {
   await page.evaluate(() => {
     const m = window.__mca!.maze() as any;
     m.world.enemies.length = 0;
-    m.world.hero.hp = Math.max(1, Math.floor(m.world.hero.maxHp * 0.2));
     const w = window as any;
     w.__potion = 0;
     const app = window.__mca!.app as any;
     const orig = app.cmd.bind(app);
     app.cmd = (t: string, p: unknown) => (t === 'inventory.useConsumable' && w.__potion++, orig(t, p));
   });
+  await lowHp(page, 0.2);
 }
 const used = (page: Page) => page.evaluate(() => (window as any).__potion as number);
 const cdLeft = (page: Page) => page.evaluate(() => (window.__mca!.maze() as any).potionCdFrac() as number);
