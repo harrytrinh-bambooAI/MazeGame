@@ -699,7 +699,7 @@ export class LanSession {
     this.dispatch({ type: 'server', msg: { t: 'm', from: r.me, d: seat } });
     // G2: ván đã thay chỗ thì bạn mới cần biết mọi chỗ đã thay (lỡ làm chủ phòng) và số ghế lúc dựng màn — kể cả phòng 3.
     this.sendSwaps(ls);
-    this.sendApp({ k: 'start', party, g: { ...r.startInfo, seats }, ...(r.playRegion ? { r: r.playRegion } : {}), ...(this.room.swaps && this.baseN ? { bn: this.baseN } : this.bn()), ...this.gone(party) }, ls);
+    this.sendApp({ k: 'start', party, g: { ...r.startInfo, seats }, ...(r.playRegion ? { r: r.playRegion } : {}), ...(this.room.swaps && this.baseN ? { bn: this.baseN } : this.bn()), ...this.gone(party), ...this.swapCounts() }, ls);
     return true;
   }
   /** Host giữa ván: gửi (lại) lệnh Bắt đầu cho một máy. Máy đang trong ván nhận lại không đổi gì. */
@@ -707,13 +707,17 @@ export class LanSession {
     const r = this.room;
     if (this.left.has(to)) return;
     const party = vacate(r.party, (s) => this.left.has(s), r.members, r.max);
-    this.sendApp({ k: 'start', party, ...(r.startInfo ? { g: r.startInfo } : {}), ...(r.swaps && this.baseN ? { bn: this.baseN } : this.bn()), ...this.gone(party) }, to);
+    this.sendApp({ k: 'start', party, ...(r.startInfo ? { g: r.startInfo } : {}), ...(r.swaps && this.baseN ? { bn: this.baseN } : this.bn()), ...this.gone(party), ...this.swapCounts() }, to);
   }
   /** G2: ván đã thay chỗ → `start` kèm các chỗ bé đã rời (số ghế ở đó có thể đã cấp cho bạn đang chờ). Chưa thay chỗ: không thêm gì. */
   private gone(party: readonly number[]): { gone?: number[] } {
     if (!this.room.swaps) return {};
     const gone = party.flatMap((s, i) => (this.left.has(s) ? [i] : []));
     return gone.length ? { gone } : {};
+  }
+  /** K-101 N-3: đi kèm `start` (ván chưa thay chỗ: không thêm gì). */
+  private swapCounts(): { sn?: Record<number, number> } {
+    return this.room.swaps ? { sn: this.room.swaps } : {};
   }
   /** G2: chủ phòng gửi lại các chỗ đã thay (bé đang ngồi) cho một máy. Máy đã nhận rồi thì bỏ qua theo `n`. */
   private sendSwaps(to: number) {

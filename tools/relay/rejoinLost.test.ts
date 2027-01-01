@@ -84,3 +84,18 @@ describe('N-1: chủ phòng chớp mạng đúng lúc bạn nối lại', () => 
     expect(r.check()).toEqual([]);
   }, T);
 });
+
+describe('N-3: số lần thay sau khi đổi chủ (phòng từ 4 bé)', () => {
+  it('bạn lỡ một lần thay rồi lên chủ: lần thay kế vẫn được mọi máy nhận', async () => {
+    const r = await rig(6, 6); const [A, B, C, X] = r.all as [M, M, M, M];
+    await down(r, B); await r.leave(X); const Y = await r.join(7, r.code); expect(await r.invite(Y)).toBe(true); await r.leave(Y); await r.tick(10); up(B); await r.ms(8000); await r.tick(30);
+    await r.leave(A); await r.tick(30); expect(r.host()?.k).toBe(B.k);
+    const Z = await r.join(8, r.code); await r.invite(Z); const W = await r.join(9, r.code); await r.tick(5); expect(await r.invite(W)).toBe(true); await settle(r);
+    expect(r.check()).toEqual([]);
+    // Chủ lần lượt rời tới khi C (máy từng bị lệch) làm chủ.
+    while (r.host() !== C) { await r.leave(r.host()!); await settle(r); }
+    expect(W.world!.heroes[W.ctx!.mySeat]!.removed).toBeFalsy();
+    expect(C.world!.heroes[W.ctx!.mySeat]!.removed).toBeFalsy();
+    expect(r.check()).toEqual([]);
+  }, T);
+});

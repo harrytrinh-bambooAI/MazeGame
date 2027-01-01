@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Nội bộ (bản 1.0.1, tổ từ 4 bé): đổi chủ phòng rồi mời bạn mới vào chỗ đã từng thay, mọi máy vẫn thấy đúng bạn (K-260101-143, N-3).
 - Nội bộ (bản 1.0.1): đổi chủ phòng sau khi có bạn mới thay chỗ thì trùm đánh lại đúng sức như trước khi đổi chủ (K-260101-143, B-2).
 - Nội bộ (bản 1.0.1): bạn vào giữa ván lúc trùm còn ngủ thì trùm mạnh theo ngay, nên sau đó có bạn rời trùm chỉ nhẹ đi, không còn bỗng mạnh lên (K-260101-143, B-1).
 - Nội bộ (bản 1.0.1): thêm bài kiểm 3 máy cho việc bạn mới vào thay chỗ bạn đã rời (Tommy, K-260101-119).
