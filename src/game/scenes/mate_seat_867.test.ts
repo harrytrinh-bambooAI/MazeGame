@@ -29,7 +29,7 @@ describe('chân dung HUD theo đúng bé đang ngồi ghế', () => {
     app: { store: { get: () => ({ settings: {} }) } }, time: { now: 0 }, W: 932, H: 430, canvasRect: { width: 932, height: 430 },
     add: { image: (_x: number, _y: number, k: string, f: string) => img(k, f) },
     portraitSrc: (c: string, s: string) => ({ key: 'p', frame: `${c}_${s}`, head: false }), fitPortrait: (p: unknown) => p,
-    maze: { party: { info: { party: profiles.map((_, i) => i), profiles }, session: { room: { me: 0, members } } }, world: { time: 0, heroes: profiles.map(() => ({ hp: 1, maxHp: 1, skills: {}, cooldownUntil: {} })) } },
+    maze: { party: { lookParty: [], info: { party: profiles.map((_, i) => i), profiles }, session: { room: { me: 0, members } } }, world: { time: 0, heroes: profiles.map(() => ({ hp: 1, maxHp: 1, skills: {}, cooldownUntil: {} })) } },
   });
 
   it('tổ 6: bạn ghế 1 rời hẳn → ô dồn lại, chân dung dồn theo', () => {

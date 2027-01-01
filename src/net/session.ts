@@ -857,7 +857,8 @@ export class LanSession {
     // K-199: tin THÊM chỗ cũng chỉ gửi một lần → gửi lại theo thứ tự; máy đã có chỗ đó tự bỏ qua (`i` phải là chỗ kế tiếp).
     if (!r.startInfo || !r.members.find((m) => m.seat === to)?.f?.includes(RSEAT_FLAG)) return;
     const party = vacate(r.party, (s) => this.left.has(s), r.members, r.max);
-    for (let i = this.baseN ?? party.length; i < r.startInfo.seats.length; i++) {
+    // Máy đang ngồi chỗ `k` dựng cảnh đã có đủ các chỗ tới `k` (lệnh Bắt đầu của nó), chỉ có thể thiếu chỗ sau đó.
+    for (let i = Math.max(this.baseN ?? party.length, party.indexOf(to) + 1); i < r.startInfo.seats.length; i++) {
       const ls = party[i];
       if (!r.swaps?.[i] && ls !== undefined) this.sendApp({ k: 'seat', i, ls, base: r.startInfo.seats[i]! }, to);
     }
