@@ -1,6 +1,6 @@
 // Sảnh chơi cùng (LAN): xem phòng đang mở, tạo phòng, nhập mã bằng bàn phím số, danh sách thành viên + sẵn sàng.
 // Icon trước, chữ ngắn; không có ô gõ chữ; không cuộn trên điện thoại ngang. Logic ở src/net (LanSession).
-import { InviteCard } from './partyInvite';
+import { InviteCard, ReturnButton } from './partyInvite';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import type { App } from '@/app/App';
@@ -1005,6 +1005,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
                 {room.waiting ? (
                   <span class="lb-hint lb-waiting" data-testid="lobby-waiting" data-region={room.playRegion ?? ''}>
                     ⏳ <RegionThumb app={app} r={room.playRegion} seat={-1} />
+                    <ReturnButton s={s} cls="btn primary lb-return" />
                   </span>
                 ) : (
                   <span class="lb-hint">🔑 ➜ 📱📱</span>

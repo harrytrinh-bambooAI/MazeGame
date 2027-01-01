@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Bé lỡ ván kế vì mất mạng thì ở Làng và sảnh có nút ↩ để về lại đội ngay giữa ván.
 - Bé nối mạng lại đúng lúc cả đội đang đếm 3-2-1 thì được vào luôn cùng đội.
 - Bé mất mạng đúng lúc thắng ván, nối lại về Làng rồi vẫn được tự đưa vào ván kế cùng bạn, kể cả khi đang mở Balo, Cửa hàng hay đang nói chuyện.
 - Nội bộ (bản 1.0.1): thêm bài kiểm 3 máy cho việc bạn mới vào thay chỗ bạn đã rời (Tommy, K-260101-119).

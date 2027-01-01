@@ -3,13 +3,14 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeNetwork, type FakeSocket } from '@/net/fake';
 import { LanSession } from '@/net/session';
-import type { SeatSummary } from '@/net/protocol';
+import { RSEAT_FLAG, type SeatSummary } from '@/net/protocol';
 import { buildSummary, baseOf } from '@/party/summary';
 import { HERO_GATE } from '@/domain/commands/heroCommands';
 import { content, now } from '@/services/local/testkit';
 import { LocalGameService } from '@/services/local/LocalGameService';
 import { MemoryStorage } from '@/storage/memoryStorage';
 import { App } from '@/app/App';
+import { returnMates } from '@/ui/partyInvite';
 import { createPartyContext, type PartyContext } from '@/party/context';
 
 beforeAll(() => {
@@ -220,3 +221,79 @@ describe('V1b · nối lại giữa lúc đếm 3-2-1', () => {
   });
 });
 
+describe('V1c · «↩ Về đội» khi ván đã chạy', () => {
+  async function missed() {
+    const t = await makeApp();
+    const r = await room(3);
+    const [b, c] = r.guests as [LanSession, LanSession];
+    await begin(r.host, 'g1');
+    r.host.backToLobby();
+    r.host.unlock();
+    b.backToLobby();
+    c.backToLobby();
+    await tick();
+    keep(t.app, c);
+    r.net.down = true;
+    sockOf(c).drop();
+    await tick(300);
+    await begin(r.host, 'g2');
+    expect(r.host.room.party).toEqual([0, 1]);
+    r.net.down = false;
+    c.kick();
+    await until(() => c.room.waiting);
+    await tick(500);
+    return { t, ...r, b, c };
+  }
+  it('bé vắng lúc bấm: không tự kéo; có ↩; chủ nhận ra bé của ván liền trước', async () => {
+    const r = await missed();
+    expect(r.t.app.party).toBeNull();
+    expect(r.c.canReturn).toBe(true);
+    expect(r.host.lastParty.has(2)).toBe(true);
+    r.c.returnToTeam();
+    await tick();
+    expect(r.host.room.members.find((m) => m.seat === 2)?.ready).toBe(true);
+    // chủ phòng thêm bé như khi bé bấm ✔ lời mời → V1a đưa bé vào
+    expect(r.host.addToParty(2, baseOf(sum))).toBe(true);
+    await until(() => !!r.t.app.party);
+    expect(r.t.app.party?.mySeat).toBe(2);
+    expect(r.t.levels.at(-1)).toBe(LEVEL);
+    expect(r.c.canReturn).toBe(false);
+  });
+  it('chủ phòng: bé bấm ↩ được đưa vào một lần; bé không ở ván liền trước hoặc chưa bấm thì không', async () => {
+    const r = await missed();
+    const addMember = vi.fn(() => true);
+    const party = { session: r.host, host: { addMember }, info: { party: [...r.host.room.party], profiles: [] } } as unknown as PartyContext;
+    const app = { party, toast: vi.fn() } as unknown as App;
+    returnMates(app, party);
+    expect(addMember).not.toHaveBeenCalled();
+    r.c.returnToTeam();
+    await tick();
+    returnMates(app, party);
+    returnMates(app, party);
+    await tick(1000);
+    expect(addMember).toHaveBeenCalledTimes(1);
+    expect(addMember.mock.calls[0]![0 as never]).toBe(2);
+    r.host.lastParty.has(2) && (r.host as unknown as { lastGroup: Set<number> }).lastGroup.delete(2);
+    const other = { ...party, session: r.host } as PartyContext;
+    returnMates(app, other);
+    await tick(500);
+    expect(addMember).toHaveBeenCalledTimes(1);
+  });
+  it('chủ phòng bản cũ (không có cờ `rseat`) → ẩn ↩', async () => {
+    const r = await missed();
+    const h = r.c.room.members.find((m) => m.seat === r.c.room.host)!;
+    expect(h.f).toContain(RSEAT_FLAG);
+    h.f = h.f!.filter((x) => x !== RSEAT_FLAG);
+    expect(r.c.canReturn).toBe(false);
+  });
+  it('bé mới vào giữa ván (chưa chơi ván nào) → không có ↩, chủ không coi là bé ván trước', async () => {
+    const r = await missed();
+    const late = r.mk('Mới');
+    r.c.leave();
+    await tick();
+    late.join(r.host.room.code!);
+    await tick(500);
+    expect(late.canReturn).toBe(false);
+    expect(r.host.lastParty.has(late.room.me)).toBe(false);
+  });
+});

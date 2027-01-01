@@ -180,6 +180,13 @@ export class LanSession {
     return this.left;
   }
   private myReady = false;
+  /** V1c: phiên này đã chơi một ván trong phòng. */
+  private played = false;
+  private lastGroup = new Set<number>();
+  /** Ghế trong nhóm của ván liền trước (chủ phòng xét bé bấm «↩ Về đội»). */
+  get lastParty(): ReadonlySet<number> {
+    return this.lastGroup;
+  }
   /** V1b: bé đang giữ ghế vừa nối lại giữa lúc đếm 3-2-1. */
   private back = new Set<number>();
   /** Phiên này vào lại phòng bằng chỗ đã lưu (trang mới, không còn ván trong tay). */
@@ -358,6 +365,17 @@ export class LanSession {
     const before = this.room.party;
     this.room = reduceRoom(this.room, ev);
     const { phase, waiting, party, members, code, startInfo: g, lateAt } = this.room;
+    if (before.length && !party.length) this.lastGroup = new Set(before);
+    // Số ghế đổi người thì không còn là bé của ván trước.
+    if (ev.type === 'server' && (ev.msg.t === 'join' || ev.msg.t === 'leave')) this.lastGroup.delete(ev.msg.seat);
+    if (ev.type === 'leave' || ev.type === 'connecting') {
+      this.lastGroup.clear();
+      this.played = false;
+    }
+    if (phase === 'started' && party.includes(this.room.me)) {
+      this.played = true;
+      this.myReady = false;
+    }
     if (phase === 'started' && g) {
       const game = `${code}|${g.level}|${g.seed}`;
       if (this.base?.game !== game) this.base = { game, n: lateAt ?? g.seats.length };
@@ -509,6 +527,19 @@ export class LanSession {
       return this.notify();
     }
     this.begin(party, c.r, info);
+  }
+
+  /**
+   * V1c (AC-101-6-10): bé đã chơi trong phòng, nay ⏳ vì vắng lúc chủ bấm ván kế → được xin vào lại.
+   * Chủ phòng bản cũ (thiếu cờ `rseat`) không hiểu lời xin nên không hiện.
+   */
+  get canReturn(): boolean {
+    const r = this.room;
+    return this.played && r.phase === 'lobby' && r.waiting && !!r.members.find((m) => m.seat === r.host)?.f?.includes(RSEAT_FLAG);
+  }
+  /** «↩ Về đội»: gửi tin `ready` sẵn có, chủ phòng đưa vào như khi bé bấm ✔ lời mời. */
+  returnToTeam() {
+    if (this.canReturn) this.setReady(true);
   }
 
   /** Chỗ đã lưu còn giữ được → hiện nút "↩ Về đội". */
