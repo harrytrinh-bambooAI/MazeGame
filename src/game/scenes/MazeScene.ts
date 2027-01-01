@@ -918,7 +918,7 @@ export class MazeScene extends Phaser.Scene {
 
   private whoAt(i: number) {
     const p = this.party?.info.profiles[i];
-    return p ? `${p.cls}_${p.g}_${p.n ?? ''}` : '';
+    return p ? JSON.stringify([p.cls, p.g, p.n ?? '']) : ''; // khoá so bé cũ / mới, không phải tên hình
   }
 
   /** G2: bỏ hình của bé cũ ở chỗ `i` (anh hùng, pet, tên); khung hình này dựng lại cho bé mới. */
