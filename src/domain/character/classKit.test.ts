@@ -11,7 +11,7 @@ const none = new Map();
 
 describe('classKit: bảng nghề + 35 chiêu mốc', () => {
   it('35 chiêu (Kem 15 / Bơ 10 / Sữa 10), 20 chiêu mới kitOnly, 15 giữ có `from` trỏ chiêu có thật; id không trùng skills.json', () => {
-    const all = content.classKit.skills.filter((s) => s.classId !== 'assassin' && s.classId !== 'alchemist'); // AC-096-8-16 (+ Dược Sĩ S97-15: 10 chiêu riêng): 35 chiêu 3 nghề cũ y như 0.9.5
+    const all = content.classKit.skills.filter((s) => !['assassin', 'alchemist', 'beastmaster'].includes(s.classId)); // AC-096-8-16 (+ Dược Sĩ, Gọi Thú: 10 chiêu riêng): 35 chiêu 3 nghề cũ y như 0.9.5
     expect(all).toHaveLength(35);
     expect(kitSkillsOf(content, 'mage')).toHaveLength(15);
     expect(kitSkillsOf(content, 'ranger')).toHaveLength(10);
@@ -20,7 +20,7 @@ describe('classKit: bảng nghề + 35 chiêu mốc', () => {
     for (const s of all.filter((x) => !x.kitOnly)) expect(content.skills.has(s.from!), s.id).toBe(true);
     for (const s of all) expect(content.skills.has(s.id), s.id).toBe(false);
     // mỗi dòng có đúng 1 chiêu ở mỗi mốc 10..50
-    for (const c of content.classKit.classes.filter((x) => x.id !== 'beastmaster')) // Gọi Thú: 10 chiêu mốc là GT-5 (bỏ bộ lọc ở đó)
+    for (const c of content.classKit.classes)
       for (const l of c.lines) expect(content.classKit.skills.filter((s) => s.classId === c.id && s.line === l.id).map((s) => s.level).sort((a, b) => a - b), `${c.id}/${l.id}`).toEqual([10, 20, 30, 40, 50]);
   });
 

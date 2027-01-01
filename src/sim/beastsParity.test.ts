@@ -75,15 +75,16 @@ it('G7: 60 s, 3 nghề cũ, không ảnh nào có khoá `bt`', () => {
   }
 }, 200_000);
 
-// G5 (K928 P3): Lốc Dao (kéo + đòn theo nhịp) so với số ghi sẵn. Lệch lực kéo 1 px là đỏ. Tham số chiêu chép tại đây để bảng số đổi không làm đỏ bài.
+// G5 (K928 P3): Lốc Dao (kéo + đòn theo nhịp) so với số ghi sẵn: vị trí và SỐ LẦN RÚT ngẫu nhiên. Lệch điểm dừng kéo 1 px (quái 0,8 ô chạm điểm dừng) hay rút thừa một lần là đỏ (K943 N2). Tham số chiêu chép tại đây để bảng số đổi không làm đỏ bài.
 describe('G5: Lốc Dao không đổi', () => {
   const ROOM = ['###################', '#.................#', '#.................#', '#.................#', '#........P........#', '#.................#', '#.................#', '#.................#', '###################'];
   const run = (params: Record<string, number>) => {
     const w = new World(parseAsciiLevel('t', 'forest', 1, ROOM), content, { seed: 'g5', heroStats: baseStats(content.classes.get('assassin')!, content.progression, 40) });
     w.enemies.length = 0;
     w.step(NO_INPUT);
-    w.rng.next = () => 0.5;
-    const es = [[2.2, 0], [0, -1.6], [-1.2, 1]].map(([dx, dy]) => {
+    let draws = 0;
+    w.rng.next = () => (draws++, 0.5);
+    const es = [[2.2, 0], [0, -1.6], [-1.2, 1], [0.8, 0]].map(([dx, dy]) => {
       const e = w.spawnEnemy('moss_wolf', 1, 1);
       Object.assign(e, { def: { ...e.def, speed: 0, chaseSpeed: 0, sightTiles: 0.01 }, pos: { x: w.hero.pos.x + dx! * TILE, y: w.hero.pos.y + dy! * TILE }, hp: 1e7, maxHp: 1e7 });
       return e;
@@ -94,7 +95,7 @@ describe('G5: Lốc Dao không đổi', () => {
       w.step(NO_INPUT);
       if (i % 15 === 0) trace.push(es.flatMap((e) => [Math.round((e.pos.x - w.hero.pos.x) * 100) / 100, Math.round((e.pos.y - w.hero.pos.y) * 100) / 100]));
     }
-    return trace;
+    return [...trace, [draws]];
   };
   it('kéo mạnh (dạng gốc)', () => {
     expect(run({ aheadTiles: 0, waves: 4, intervalMs: 250, radius: 160, damageMul: 0.7, pull: 160 })).toMatchInlineSnapshot(`
@@ -106,6 +107,8 @@ describe('G5: Lốc Dao không đổi', () => {
           -102.4,
           -76.8,
           64,
+          51.2,
+          0,
         ],
         [
           122.13,
@@ -114,6 +117,8 @@ describe('G5: Lốc Dao không đổi', () => {
           -83.73,
           -62.46,
           52.05,
+          36.83,
+          0,
         ],
         [
           108.8,
@@ -122,6 +127,8 @@ describe('G5: Lốc Dao không đổi', () => {
           -70.4,
           -52.22,
           43.51,
+          33.57,
+          0,
         ],
         [
           95.47,
@@ -130,6 +137,8 @@ describe('G5: Lốc Dao không đổi', () => {
           -57.07,
           -41.97,
           34.98,
+          32.63,
+          0,
         ],
         [
           82.13,
@@ -138,6 +147,8 @@ describe('G5: Lốc Dao không đổi', () => {
           -43.73,
           -31.73,
           26.44,
+          32.26,
+          0,
         ],
         [
           82.13,
@@ -146,6 +157,11 @@ describe('G5: Lốc Dao không đổi', () => {
           -43.73,
           -31.73,
           26.44,
+          32.26,
+          0,
+        ],
+        [
+          16,
         ],
       ]
     `);
@@ -160,6 +176,8 @@ describe('G5: Lốc Dao không đổi', () => {
           -102.4,
           -76.8,
           64,
+          51.2,
+          0,
         ],
         [
           122.13,
@@ -168,6 +186,8 @@ describe('G5: Lốc Dao không đổi', () => {
           -83.73,
           -62.46,
           52.05,
+          36.83,
+          0,
         ],
         [
           108.8,
@@ -176,6 +196,8 @@ describe('G5: Lốc Dao không đổi', () => {
           -70.4,
           -52.22,
           43.51,
+          33.57,
+          0,
         ],
         [
           108.8,
@@ -184,6 +206,8 @@ describe('G5: Lốc Dao không đổi', () => {
           -70.4,
           -52.22,
           43.51,
+          33.57,
+          0,
         ],
         [
           108.8,
@@ -192,6 +216,8 @@ describe('G5: Lốc Dao không đổi', () => {
           -70.4,
           -52.22,
           43.51,
+          33.57,
+          0,
         ],
         [
           108.8,
@@ -200,6 +226,11 @@ describe('G5: Lốc Dao không đổi', () => {
           -70.4,
           -52.22,
           43.51,
+          33.57,
+          0,
+        ],
+        [
+          8,
         ],
       ]
     `);
