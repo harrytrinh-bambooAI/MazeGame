@@ -1,9 +1,9 @@
 {
-  "note": "«Giữ Cổng»: số của Docs/balance/BALANCE-101-102.md v1.04 (mục 2.8, 3.3), đã đo bằng bot, chưa chơi thử. waves[số bé][đợt] = [cận chiến, bắn xa, giáp]. reward (mục 2.5): vàng = base + perLevel × cấp của bé.",
+  "note": "«Giữ Cổng»: số của Docs/balance/BALANCE-101-102.md v1.05 mục 2.9, đã chỉnh theo bot (K-260101-220, .claude/boards/K-208/DO-GIU-CONG-2.md), chưa chơi thử. waves[số bé][đợt] = [cận chiến, bắn xa, giáp]; rushers = số con trong cận chiến đi thẳng vào cổng. reward (mục 2.5): vàng = base + perLevel × cấp của bé.",
   "waves": {
-    "1": [[4, 0, 0], [5, 1, 0], [4, 2, 2]],
-    "2": [[6, 0, 0], [7, 2, 0], [6, 3, 3]],
-    "3": [[8, 0, 0], [9, 3, 0], [8, 4, 4]],
+    "1": [[5, 0, 0], [6, 1, 0], [5, 2, 2]],
+    "2": [[8, 0, 0], [9, 2, 0], [8, 3, 3]],
+    "3": [[11, 0, 0], [12, 3, 0], [11, 4, 4]],
     "4": [[9, 0, 0], [11, 3, 0], [10, 4, 4]],
     "5": [[10, 0, 0], [12, 3, 0], [10, 5, 5]],
     "6": [[11, 0, 0], [13, 4, 0], [12, 5, 5]]
@@ -11,6 +11,9 @@
   "reward": { "first": { "base": 150, "perLevel": 45 }, "again": { "base": 50, "perLevel": 15 } },
   "groupsPerWave": [3, 4, 5],
   "groupIntervalMs": 15000,
+  "groupClearDelayMs": 3000,
+  "rushers": { "1": [2, 3, 2], "2": [4, 4, 4], "3": [5, 5, 5] },
+  "rusherDamageMul": 2,
   "gate": { "hp": 100, "damage": { "normal": [1, 2000], "shield": [2, 2000], "boss": [6, 3000] } },
   "hitPermille": { "normal": 35, "shield": 50, "boss": 60 },
   "hpSeconds": { "normal": 2.5, "shield": 4, "boss": [20, 50, 70] },

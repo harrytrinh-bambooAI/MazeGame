@@ -190,7 +190,14 @@ export const HoldSchema = z.object({
   /** Vàng thắng ván: lần đầu (kèm danh hiệu) và thắng lại. */
   reward: z.object({ first: scaledGold, again: scaledGold }),
   groupsPerWave: z.array(z.number().int().positive()).min(1),
+  /** Mốc muộn nhất giữa hai nhóm của một đợt. */
   groupIntervalMs: z.number().int().positive(),
+  /** Sân hết quái sống thì nhóm kế ra sau chừng này (AC-102-4-16). */
+  groupClearDelayMs: z.number().int().positive(),
+  /** Quái phá cổng mỗi đợt theo số bé (AC-102-4-18), lấy từ số cận chiến của đợt. */
+  rushers: z.record(z.string(), z.array(z.number().int().nonnegative())),
+  /** Quái phá cổng đánh cổng gấp chừng này (BALANCE 2.9, bước chỉnh sau khi số con tới trần). */
+  rusherDamageMul: z.number().int().positive(),
   enemyByRegion: z.record(z.string(), z.tuple([z.string(), z.string(), z.string()])),
   /** Cổng: máu, và [điểm, mỗi bao nhiêu ms] theo loại quái đứng đánh. */
   gate: z.object({ hp: z.number().int().positive(), damage: z.object({ normal: gateHit, shield: gateHit, boss: gateHit }) }),

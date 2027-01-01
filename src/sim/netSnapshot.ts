@@ -286,6 +286,8 @@ function enemyRec(e: Enemy, time: number, su = e.slowUntil): Rec {
     l: e.linkUid,
     t: e.transformed,
     a: e.aggro,
+    // «Giữ Cổng» AC-102-4-18: quái phá cổng (không đổi suốt đời con quái); CHỈ khi bật.
+    ...(e.rusher ? { ru: true } : {}),
     // S96-13: mất dấu mục tiêu (dấu "?"); CHỈ khi bật. Tắt gửi ls:false một lần (xem build).
     ...(e.lostSight ? { ls: true } : {}),
     // S97-18 (TECH §5): độc bám quái = [lớp, hạn]; CHỈ khi poisonUntil > time, hết hạn gửi [0,0] một lần (xem build).
@@ -815,6 +817,7 @@ export class NetMirror {
       e.linkUid = num(ra['l'], -1);
       e.transformed = ra['t'] === true;
       e.aggro = ra['a'] === true;
+      e.rusher = ra['ru'] === true;
       e.lostSight = ra['ls'] === true;
       const pz = arr<number>(ra['pz'], [0, 0]); // S97-18: thiếu / rác = không độc
       e.poisonStacks = num(pz[0]);

@@ -179,7 +179,7 @@ describe('AC-102-4-3 ô vai chỉ là chỗ đứng', () => {
 });
 
 describe('AC-102-4-6, 4-8, 4-16 nhịp đợt', () => {
-  it('nhóm k ra ở t0 + nhịp·k dù sân đã sạch; đợt chỉ xong khi ra đủ và không còn con sống', () => {
+  it('nhóm k ra ở t0 + nhịp·k khi sân còn quái; đợt chỉ xong khi ra đủ và không còn con sống', () => {
     for (const n of [1, 3]) {
       const w = mk(n);
       const h = holdOf(w);
@@ -195,10 +195,10 @@ describe('AC-102-4-6, 4-8, 4-16 nhịp đợt', () => {
           run(w, 4 * STEP_MS);
         }
         expect(h.sent).toBe(k + 1);
-        expect(alive(w).map((e) => e.def.id)).toEqual(groups[k]);
+        expect(alive(w).map((e) => e.def.id)).toEqual(groups.slice(0, k + 1).flat());
         expect(h.ph).toBe('wave');
-        killAll(w);
       }
+      killAll(w);
       step(w);
       expect([h.ph, h.wave]).toEqual(['prep', 1]);
     }
@@ -374,7 +374,7 @@ describe('AC-102-5-4, 5-11 🔁 thử lại', () => {
     tough(w);
     let most = 0;
     for (let round = 0; round < 10; round++) {
-      // Đủ ba đợt, đợt 3 (16 con) để sống cả; mỗi lượt quái đã hạ còn nằm trong danh sách.
+      // Đủ ba đợt, đợt 3 (đông nhất) để sống cả; mỗi lượt quái đã hạ còn nằm trong danh sách.
       for (let wave = 0; wave < 3; wave++) {
         h.go(w);
         const last = content.hold.groupIntervalMs * (content.hold.groupsPerWave[wave]! - 1);
@@ -394,7 +394,7 @@ describe('AC-102-5-4, 5-11 🔁 thử lại', () => {
       expect([holdOf(guest).ph, holdOf(guest).hp, holdOf(guest).round]).toEqual(['prep', 100, round + 2]);
     }
     process.stdout.write(`\n[gói tin] 3 bé, cùng lúc tối đa ${most} quái · delta lớn nhất ${max.delta} B · ảnh đầy đủ lớn nhất ${max.full} B · quái còn trong danh sách ${w.enemies.length}\n`);
-    expect(most).toBe(16);
+    expect(most).toBe(content.hold.waves['3']![2]!.reduce((a, b) => a + b));
     expect(Math.max(max.delta, max.full)).toBeLessThan(16384);
   });
 });

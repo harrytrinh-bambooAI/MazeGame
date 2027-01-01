@@ -3485,7 +3485,8 @@ export class World {
         this.grid.moveCircle(a.pos, a.radius, (-dx / d) * push, (-dy / d) * push);
         this.grid.moveCircle(b.pos, b.radius, (dx / d) * push, (dy / d) * push);
       }
-      if (a.state === 'attack') continue;
+      // «Giữ Cổng»: quái đang đi đường, và quái phá cổng, cũng không bị thân bé đẩy — bé đứng chắn không đẩy lùi được nó.
+      if (a.state === 'attack' || a.passing || a.rusher) continue;
       for (let k = 0; k < heroes.length; k++) {
         const h = heroes[k]!;
         if (h.state === 'down' || h.removed || this.heroSafeFromBelow(h)) continue;
