@@ -1,5 +1,6 @@
 // Cửa sổ giao dịch (SOC-6, LAN-SOCIAL-UI Màn 3): 3 cột mình · giữa · bạn, 20 ô mỗi bên + ô vàng. Không có chữ nhập, không chat.
 // Dữ liệu cửa sổ do TradeEngine phát (sự kiện `window`); ở đây chỉ vẽ và gửi yêu cầu (put/take/gold/lock).
+import { portraitFrame, type Kid } from '@/domain/character/look';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import type { SlotId } from '@/content';
@@ -10,7 +11,7 @@ import { itemKey, TRADE_COUNT_MS, type TradeEngine, type WindowView } from '@/pa
 import { useKeyboardNav } from './hooks';
 import { Icon, itemIconFrame } from './icons';
 
-export type Hero = { cls: string; g: 'm' | 'f'; n?: string } | null;
+export type Hero = { cls: string; g: 'm' | 'f'; lk?: Kid | undefined; n?: string | undefined } | null;
 export interface WinUi {
   id: string;
   v: WindowView;
@@ -28,7 +29,7 @@ const WHY: Record<string, string> = { EQUIPPED: '👕', OUTFIT: '🧰', LOCKED: 
 const WHY_TEXT: Record<string, string> = { EQUIPPED: 'đang mặc', OUTFIT: 'bộ nghề khác', LOCKED: 'đã khóa', QUEST_ITEM: 'nhiệm vụ', FORBIDDEN: 'không đổi được', HELD: 'đang giữ chỗ' };
 
 export function Portrait({ h, size }: { h: Hero; size: number }) {
-  return h ? <Icon atlas="icons_portraits" frame={`${h.cls}_${h.g === 'f' ? 'female' : 'male'}`} size={size} /> : <span class="tw-noface">🙈</span>;
+  return h ? <Icon atlas="icons_portraits" frame={portraitFrame(h.cls, h.g, h.lk)} size={size} /> : <span class="tw-noface">🙈</span>;
 }
 
 function Cell({ app, w, size, fresh }: { app: App; w: ItemWire; size: number; fresh: boolean }) {

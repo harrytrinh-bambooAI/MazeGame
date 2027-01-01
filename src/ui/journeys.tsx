@@ -1,5 +1,6 @@
 // IN-27 · Chọn hành trình (Docs/design/MAP-SELECT-REDESIGN.md v1.00): một màn — đường vùng + thẻ "Chơi tiếp" + 3 thẻ phụ + 2 màn con.
 // Chỉ trình bày lại luật có sẵn (startStory, newMazeId, bossRunId, độ khó, khoá vùng); không thêm chế độ.
+import { portraitOf } from '@/domain/character/look';
 import { useEffect, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import type { CharacterRecord } from '@/domain/records';
@@ -278,7 +279,7 @@ export function Journeys({ app, character, onBack, onRace, onParty, partyLive }:
       <div class="jn" style={jstyle} data-testid="journeys">
         <div class="jn-top">
           <div class="jn-me" aria-label={`${character.name} · Cấp ${character.level}`}>
-            <span class="jn-face"><Icon atlas="icons_portraits" frame={`${character.classId}_${character.gender}`} size={40} /></span>
+            <span class="jn-face"><Icon atlas="icons_portraits" frame={portraitOf(character)} size={40} /></span>
             <span><b>{character.name}</b><small>Cấp {character.level}</small></span>
           </div>
           <span class="grow" />

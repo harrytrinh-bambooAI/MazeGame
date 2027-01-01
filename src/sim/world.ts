@@ -970,6 +970,8 @@ export class World {
   /** World phản chiếu (client): sau khi ghi trạng thái từ ảnh, dựng lại tập mục tiêu + tầm nhìn (hợp các bé) rồi bỏ sự kiện nội bộ. */
   netRefresh() {
     this.computePool();
+    this.refreshFlow(); // K-260101-25: khách không chạy `step` → đường đi (`nextGoal`: bản đồ to, gợi ý) phải tính lại ở đây; không bé nào sang ô khác thì bỏ qua
+    for (const m of this.mechs) m.inst.netRefresh?.(this);
     this.updateVision();
     this.events.length = 0;
   }

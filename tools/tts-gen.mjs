@@ -93,6 +93,7 @@ export async function collectTexts() {
     ['Chưa nối được Internet. Bấm thử lại, hoặc đổi cách chơi nhé!', 'lobby:offlineNet'],
     ['Chờ bạn vào nhé', 'lobby:nudge'],
     ['Đội trưởng chọn bản đồ', 'lobby:nudge'],
+    ['Có bạn chưa vào được. Đổi nhân vật nhé', 'lobby:nudge'],
     ['Cần có mạng để nhận ID nhé', 'account'],
     ['Chờ một chút nhé', 'account'],
     ['ID chưa đúng, thử lại nhé', 'account'],

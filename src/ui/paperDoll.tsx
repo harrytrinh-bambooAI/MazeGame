@@ -1,5 +1,6 @@
 // Balo búp bê giấy (DES-BAG-01 §2): hình nhân vật tĩnh + 12 ô trang bị (6 mỗi bên) nối dây tới bộ phận. Chỉ dùng ở điện thoại ngang.
 // Toạ độ ô tính bằng công thức (không chép số cứng): gap = (khungCao − 8 − 6·S) / 5, y_i = 8 + i·(S + gap).
+import { charAtlas } from '@/domain/character/look';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import type { CharacterRecord, ItemRecord } from '@/domain/records';
@@ -87,14 +88,13 @@ export function PaperDoll(p: PaperDollProps) {
   const { slots, box, boxX } = dollLayout(dim.w, dim.h, S);
   const cls = app.content.classes.get(c.classId);
   const color = cls?.color ?? '#2de2ff';
-  const g = c.gender === 'female' ? 'f' : 'm';
   return (
     <section class="col doll-col">
       <div class={`doll-frame${rm ? ' rm' : ''}`} ref={frameRef} role="group" aria-label={`Trang bị của ${c.name}`} data-testid="bag-doll" style={{ '--cls': color } as never}>
         <span class="doll-glow" aria-hidden="true" />
         <span class="doll-floor" aria-hidden="true" style={{ left: `${boxX + box * 0.15}px`, width: `${box * 0.7}px`, top: `${12 + box * 0.94}px` }} />
         <span class="doll-hero" aria-hidden="true" style={{ left: `${boxX}px`, top: '12px' }}>
-          <AtlasSprite group={`${c.classId}_${g}`} names={['idle_down']} size={box} loop={false} testid="doll-hero" />
+          <AtlasSprite group={charAtlas(c)} names={['idle_down']} size={box} loop={false} testid="doll-hero" />
         </span>
         {p.setPieces && (
           <button class="doll-set" data-nav data-testid="doll-set" aria-expanded={p.setOpen} aria-label="Lợi ích bộ trang bị" onClick={p.onSetToggle}>

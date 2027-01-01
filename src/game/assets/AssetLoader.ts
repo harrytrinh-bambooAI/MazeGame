@@ -1,6 +1,8 @@
 // Nạp manifest + atlas theo bundle, tạo animation Phaser từ clip. Thiếu ảnh thì dùng hình tạm
 // (game vẫn chạy được trước khi art xong).
 import Phaser from 'phaser';
+import { hashedUrl } from '@/assets/assetUrl';
+import { baseAtlas, ensurePair, pairReady, withPairs } from '@/assets/pairs';
 import type { AnimClip, AssetManifest } from '@/assets/types';
 import { ClassId } from '@/content/schemas';
 import { RES } from '../config';
@@ -9,7 +11,8 @@ const MANIFEST_KEY = 'asset-manifest';
 const loadedBundles = new Set<string>();
 
 export function getManifest(scene: Phaser.Scene): AssetManifest | undefined {
-  return scene.cache.json.get(MANIFEST_KEY) as AssetManifest | undefined;
+  const m = scene.cache.json.get(MANIFEST_KEY) as AssetManifest | undefined;
+  return m && withPairs(m); // HP-2: cặp tải xong thì có mặt trong sổ đang dùng
 }
 
 const REGISTRY_KEY = 'asset-registry';
@@ -25,11 +28,7 @@ interface Registry {
   files: Record<string, string>;
 }
 const getRegistry = (scene: Phaser.Scene) => scene.cache.json.get(REGISTRY_KEY) as Registry | undefined;
-/** B-293: đường dẫn tài nguyên theo sổ của bản này (assets/asset-manifest.json): kèm mã băm nội dung `?h=`; không có sổ (bản dev) thì đường dẫn thuần. */
-const assetUrl = (scene: Phaser.Scene, rel: string, retry = false) => {
-  const h = getRegistry(scene)?.files[`assets/${rel}`];
-  return `assets/${rel}${h ? `?h=${h}` : ''}${retry ? `${h ? '&' : '?'}retry=1` : ''}`;
-};
+const assetUrl = (scene: Phaser.Scene, rel: string, retry = false) => hashedUrl(getRegistry(scene)?.files, rel, retry);
 
 /** Tải manifest clip + sổ tài nguyên (bản build; network-first nhờ sw). `onReady` gọi khi cả hai xong (sổ lỗi/không có thì vẫn chạy, không kiểm). */
 export function preloadManifest(scene: Phaser.Scene, onReady: () => void) {
@@ -86,7 +85,8 @@ const lazyGroup = (a: { key: string; group?: string }) => (isBeastOnly(a.key) ? 
  * K-396: các trang `fx_skills` (~90 MB @2x) và 4 atlas pet (~7 MB mỗi con) cũng thế: chỉ nạp phần của nghề / pet đang dùng (xem queueHeroAtlases). */
 // K-869: tên nghề sinh từ ClassId, thêm nghề mới không phải sửa ở đây.
 const CLASSES = ClassId.options.join('|');
-const HERO_ATLAS = new RegExp(`^(${CLASSES})_[mf]$`);
+// Cả cặp bé + nghề (`mage_f_sua`, bundle hero_pairs).
+const HERO_ATLAS = new RegExp(`^(${CLASSES})_[mf](_(bo|sua|kem))?$`);
 const KIT_CLIP = new RegExp(`\\.kit_(${CLASSES})_`);
 const isHeroGroup = (g: string) => HERO_ATLAS.test(g) || g === 'beasts' || isBeastOnly(g) || g === 'fx_skills_ranger' || g === 'fx_skills' || (g.startsWith('pet_') && g !== 'pet_skins');
 
@@ -132,10 +132,12 @@ export function queueBundle(scene: Phaser.Scene, bundle: string, skinAtlas?: str
 }
 
 /** Nạp atlas anh hùng theo nghề_giới cần dùng (vd "ranger_f"); `all` (chơi chung: bạn vào giữa ván) = đủ 6 + mọi pet. Nghề / pet không cần mà đang nạp → trả lại (`keep` = nạp bù giữa ván: không trả gì). `petId` = pet đang theo (rỗng = không pet). */
-export function queueHeroAtlases(scene: Phaser.Scene, want: readonly string[] | 'all', petId?: string | null | readonly (string | null | undefined)[], keep = false) {
+export function queueHeroAtlases(scene: Phaser.Scene, want: readonly string[] | 'all', petId?: string | null | readonly (string | null | undefined)[], keep = false, queue: (p: AtlasFile) => unknown = (p) => scene.load.atlas(p.key, p.png, p.json)) {
   const m = getManifest(scene);
   if (!m) return;
   const scale = String(RES) as '1' | '2';
+  // HP-3: cặp chưa tải xong → cảnh nạp hình gốc đúng nghề, cặp tải ở nền (HeroArt thay sau). Cảnh không chờ mạng.
+  if (want !== 'all') want = [...new Set(want.map((w) => (pairReady(w) ? w : (void ensurePair(w), baseAtlas(w)))))];
   const need = (g: string) => want === 'all' || want.includes(g) || (g === 'fx_skills_ranger' && want.some((w) => w.startsWith('ranger_'))) || ((isBeastOnly(g) || g === 'beasts') && want.some((w) => w.startsWith('beastmaster_'))) || (typeof petId === 'object' && petId ? petId.some((p) => g === `pet_${p}`) : g === `pet_${petId}`);
   // Trang fx_skills: có chiêu chung (không `kit_<nghề>_`) → luôn nạp; chỉ có chiêu riêng → nạp khi một nghề trong đó đang chơi.
   const pageNeeded = (key: string) => {
@@ -148,14 +150,61 @@ export function queueHeroAtlases(scene: Phaser.Scene, want: readonly string[] | 
     return false;
   };
   const drop: string[] = [];
-  for (const key of m.bundles['core'] ?? []) {
+  const pairs = m.bundles['hero_pairs'] ?? [];
+  for (const key of [...(m.bundles['core'] ?? []), ...pairs]) {
     const a = m.atlases.find((x) => x.key === key);
     const g = a ? lazyGroup(a) : '';
     if (!a || !isHeroGroup(g)) continue;
-    if (g === 'fx_skills' ? !pageNeeded(key) : !need(g)) drop.push(key);
-    else if (!scene.textures.exists(key)) scene.load.atlas(key, assetUrl(scene, a.png[scale]), assetUrl(scene, a.json[scale]));
+    // `all` = đủ hình gốc; cặp chỉ nạp khi có bé cần.
+    if (g === 'fx_skills' ? !pageNeeded(key) : !need(g) || (want === 'all' && pairs.includes(key))) drop.push(key);
+    else if (!scene.textures.exists(key)) queue({ key, png: assetUrl(scene, a.png[scale]), json: assetUrl(scene, a.json[scale]) });
   }
   if (!keep) dropTextures(scene, m, drop);
+}
+
+/** Cặp bé + nghề đang nằm trong bộ nhớ (tên nhóm). */
+export function loadedPairs(scene: Phaser.Scene): string[] {
+  const m = getManifest(scene);
+  const pages = (m?.bundles['hero_pairs'] ?? []).filter((k) => scene.textures.exists(k));
+  return [...new Set(pages.map((k) => m!.atlases.find((a) => a.key === k)!.group ?? k))];
+}
+
+/** Trả texture + clip của các hình anh hùng (tên nhóm). Người gọi bảo đảm không còn sprite nào đang vẽ chúng. */
+export function dropHeroGroups(scene: Phaser.Scene, groups: readonly string[]) {
+  const m = getManifest(scene);
+  if (m) dropTextures(scene, m, m.atlases.filter((a) => groups.includes(a.group ?? a.key)).map((a) => a.key));
+}
+
+export interface AtlasFile {
+  key: string;
+  png: string;
+  json: string;
+}
+
+/** Nạp atlas GIỮA ván: tải và giải nén xong (ngoài luồng vẽ) mới gắn vào game, không qua hàng đợi của cảnh (TECH-100-PAIR-LOAD 2.3).
+ * `wanted` hỏi lại ngay trước khi gắn: đổi cảnh, đổi ý hay bé đã rời thì thôi. Ném lỗi khi tệp không tải được. */
+export async function attachAtlases(scene: Phaser.Scene, files: readonly AtlasFile[], wanted: () => boolean): Promise<boolean> {
+  const pages = await Promise.all(
+    files.map(async (a) => {
+      const img = new Image();
+      img.src = a.png;
+      const [json] = await Promise.all([fetch(a.json).then((r) => r.json() as Promise<object>), img.decode()]);
+      return { key: a.key, img, json };
+    }),
+  );
+  if (!wanted()) return false;
+  for (const p of pages) if (!scene.textures.exists(p.key)) scene.textures.addAtlas(p.key, p.img, p.json);
+  createAnimations(scene);
+  return true;
+}
+
+/** Nạp một cặp bé + nghề giữa ván; không có trong sổ thì false. */
+export async function attachPair(scene: Phaser.Scene, name: string, wanted: () => boolean): Promise<boolean> {
+  const scale = String(RES) as '1' | '2';
+  const files = (getManifest(scene)?.atlases ?? [])
+    .filter((a) => (a.group ?? a.key) === name)
+    .map((a) => ({ key: a.key, png: assetUrl(scene, a.png[scale]), json: assetUrl(scene, a.json[scale]) }));
+  return files.length > 0 && attachAtlases(scene, files, wanted);
 }
 
 /** Tạo animation cho mọi clip có atlas đã nạp. Gọi lại an toàn. */

@@ -100,17 +100,17 @@ for (const { w, h } of SIZES) {
       for (const p of [A, B]) await p.page.waitForFunction(() => window.__mca!.party()?.net === 'ok', null, { timeout: 30_000 });
       // Đội trưởng (A, chủ phòng) báo thắng cho cả đội — như khi cả đội tới cổng ra.
       await A.page.evaluate(`(() => { const m = window.__mca.maze(); m.finished = true; m.partyEnded = true; m.hostLink?.end('win'); return window.__mca.app.completeLevel(); })()`);
-      for (const p of [A, B]) await expect(p.page.getByTestId('victory-village')).toBeVisible({ timeout: 30_000 });
+      await expect(A.page.getByTestId('victory-village')).toBeVisible({ timeout: 30_000 });
+      await expect(B.page.getByTestId('victory-wait-lead')).toBeVisible({ timeout: 30_000 });
+      await expect(B.page.getByTestId('victory-village')).toHaveCount(0);
       await A.page.screenshot({ path: `test-results-dlg/victory-party-captain-${w}x${h}.png` });
       await B.page.screenshot({ path: `test-results-dlg/victory-party-guest-${w}x${h}.png` });
       // PARTY-NEXT-01: khách không có Chơi tiếp riêng — thấy 👑⏳ chờ đội trưởng (đội trưởng bấm Chơi tiếp cho cả đội).
       await expect(B.page.getByTestId('victory-wait-lead')).toBeVisible();
       await B.page.screenshot({ path: `test-results-dlg/victory-party-guest-after-${w}x${h}.png` });
       await A.page.getByTestId('victory-village').tap();
-      await A.page.waitForTimeout(1500);
-      const sA = await screen(A.page);
-      const waitingA = await A.page.getByTestId('dlg-wait').count();
-      expect(sA !== 'victory' || waitingA > 0, `đội trưởng: screen=${sA} wait=${waitingA}`).toBe(true);
+      // Máy tải cao đổi màn có thể quá 1,5 s: chờ theo điều kiện (đã rời màn thắng, hoặc có dòng chờ).
+      await expect.poll(async () => (await screen(A.page)) !== 'victory' || (await A.page.getByTestId('dlg-wait').count()) > 0, { message: 'đội trưởng: còn đứng ở màn thắng, không có dòng chờ', timeout: 15_000 }).toBe(true);
       await A.ctx.close();
       await B.ctx.close();
       await relay.close();

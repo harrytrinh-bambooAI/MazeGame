@@ -2,6 +2,7 @@
 // Chỉ có tên game + nhãn nút; hình ảnh/chuyển động vẽ bởi splashArt.ts. Enter/Space = Bắt đầu.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
+import { loadSettings } from '@/app/settings';
 import { SplashArt } from './splashArt';
 import { enterAppMode, isIos, isStandalone } from './appShell';
 import { InstallButton } from './shell';
@@ -26,7 +27,7 @@ export function Splash({ app }: { app: App }) {
   // Chỉ app đã cài (không phải iOS) mới tự đóng được; tab web thường / iOS thì trình duyệt chặn → không hiện nút vô tác dụng.
   const canQuit = useRef(isStandalone() && !isIos()).current;
   const [leaving, setLeaving] = useState(false);
-  const reduced = useRef(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+  const reduced = useRef(loadSettings().reduceMotion);
 
   useEffect(() => {
     const a = new SplashArt(cv.current!, reduced.current);

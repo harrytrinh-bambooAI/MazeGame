@@ -225,7 +225,7 @@ export class FxView {
   }
 
   burst(x: number, y: number, color: number, count = 10, tier?: { size: number; glow: number }) {
-    const n = this.allow(count);
+    const n = this.reduceMotion() ? 0 : this.allow(count);
     if (!n) return;
     const em = tier ? this.engineSparks : this.sparks;
     if (tier) {
@@ -239,7 +239,7 @@ export class FxView {
 
   /** Đợt 1A: 4–8 mảnh rơi có trọng lực (màu theo vùng: lá/ốc vít/pha lê). */
   debris(x: number, y: number, color: number, count: number) {
-    const n = this.allow(count);
+    const n = this.reduceMotion() ? 0 : this.allow(count);
     if (!n) return;
     this.debrisFx.setParticleTint(color);
     this.debrisFx.explode(n, x, y - 30);
@@ -294,6 +294,7 @@ export class FxView {
 
   /** Đợt 1A: lóe màn hình nhẹ (né hoàn hảo) — lớp phủ mờ thay cho camera.flash (đỡ chói cho bé). */
   screenFlash(color: number, alpha: number, ms = 220) {
+    if (this.reduceMotion()) return;
     const cam = this.scene.cameras.main;
     const r = this.scene.add.rectangle(-cam.width, -cam.height, cam.width * 3, cam.height * 3, color, alpha).setOrigin(0).setScrollFactor(0).setDepth(DEPTH.overlay - 1);
     this.scene.tweens.add({ targets: r, alpha: 0, duration: ms, onComplete: () => r.destroy() });

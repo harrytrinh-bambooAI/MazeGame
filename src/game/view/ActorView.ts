@@ -55,6 +55,35 @@ abstract class BaseView {
     }
   }
 
+  /** Tên hình đang vẽ (bỏ số trang); null = hình tạm. */
+  get art(): string | null {
+    return this.atlas?.replace(/-\d+$/, '') ?? null;
+  }
+
+  /** HP-3: thay hình tại chỗ (cùng sprite: không nháy, không đổi vị trí), giữ clip và tiến độ đang chạy.
+   * Hình mới chưa nạp thì giữ nguyên. false = đang là hình tạm mà giờ đã có hình → người gọi dựng lại. */
+  reskin(name: string): boolean {
+    const t = this.scene.textures;
+    const key = t.exists(name) ? name : `${name}-0`;
+    const from = this.art;
+    if (from === name || !t.exists(key)) return true;
+    if (!from) return false;
+    this.atlas = key;
+    const old = this.currentAnim;
+    const next = old.startsWith(`${from}.`) ? name + old.slice(from.length) : '';
+    this.currentAnim = '';
+    if (next && this.scene.anims.exists(next)) {
+      const a = this.sprite.anims;
+      const at = a.getProgress();
+      const playing = a.isPlaying;
+      this.sprite.play(next);
+      a.setProgress(at);
+      if (!playing) a.stop();
+      this.currentAnim = next;
+    } else this.play('idle', 'down');
+    return true;
+  }
+
   flash(now: number, ms = 90) {
     this.flashUntil = now + ms;
     this.sprite.setTintFill(0xffffff);

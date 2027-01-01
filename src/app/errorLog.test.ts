@@ -51,4 +51,15 @@ describe('ErrorLog', () => {
     ]);
     expect(fatal).toBe(1);
   });
+  it('cảnh báo «ResizeObserver loop» của trình duyệt (xoay máy ở màn Dừng) không phải lỗi game', () => {
+    const h: Record<string, (e: unknown) => void> = {};
+    const log = new ErrorLog('v', () => fakeKv());
+    let fatal = 0;
+    installErrorCapture(log, () => fatal++, { addEventListener: ((t: string, f: (e: unknown) => void) => (h[t] = f)) as never });
+    h.error!({ message: 'ResizeObserver loop completed with undelivered notifications.' }); // Chromium, Safari mới
+    h.error!({ message: 'ResizeObserver loop limit exceeded' }); // bản cũ
+    expect([log.list().length, fatal]).toEqual([0, 0]);
+    h.error!({ error: new Error('ResizeObserver loop: lỗi thật của mã'), message: 'x' });
+    expect([log.list().length, fatal]).toEqual([1, 1]);
+  });
 });

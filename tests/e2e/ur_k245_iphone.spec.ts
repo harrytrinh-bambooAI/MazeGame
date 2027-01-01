@@ -129,8 +129,9 @@ for (const size of SIZES) {
     await boot(page, size);
     await page.evaluate(() => window.__mca!.app.pause());
     await shot(page, size, 'ur17-pause');
-    await expect(page.getByTestId('switch-player')).toHaveText('Đổi người chơi');
-    const ex = await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>('.pause-extra > .btn, .pause-extra > .reload-btn')).map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
+    await expect(page.getByTestId('switch-player')).toHaveText('Đổi người');
+    await expect(page.getByTestId('switch-player')).toHaveAccessibleName('Đổi người chơi');
+    const ex = await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>('[data-testid=pause-bar] button:not([data-testid=resume])')).map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
     expect(ex.length).toBeGreaterThanOrEqual(2);
     expect(new Set(ex.map((x) => x.join('x'))).size, 'hàng icon cùng cỡ ' + JSON.stringify(ex)).toBe(1);
     const hs = await page.evaluate(() => ['replay-coach', 'read-aloud-toggle'].map((id) => Math.round(document.querySelector(`[data-testid=${id}]`)!.getBoundingClientRect().height)));
@@ -224,8 +225,7 @@ for (const size of SIZES) {
   test(`UR-27 đăng ký · ${size.id}`, async ({ page }) => {
     await boot(page, size, { register: true });
     await shot(page, size, 'ur27-register');
-    const gap = await page.evaluate(() => { const l = document.querySelector('.register > span')!.getBoundingClientRect(); const i = document.querySelector('.register input.name')!.getBoundingClientRect(); return i.top - l.bottom; });
-    expect(gap, 'nhãn cách ô nhập ≥ 5 px').toBeGreaterThanOrEqual(5);
+    await expect(page.getByTestId('register-name')).toBeInViewport(); // nhãn trên ô tên đã bỏ: không còn khoảng cách nhãn để đo
     await noVScroll(page, size);
   });
   test(`UR-28 góc phụ huynh · ${size.id}`, async ({ page }) => {

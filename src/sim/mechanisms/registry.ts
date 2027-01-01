@@ -19,6 +19,8 @@ export interface MechanismInstance {
    * Mỗi bước mô phỏng (sau khi MỌI anh hùng đã hành động). Đội nhiều anh hùng: module tự duyệt `w.heroes` theo thứ tự chỗ.
    */
   update?(w: World, dt: number): void;
+  /** Máy khách (không chạy `update`), mỗi khung sau khi áp ảnh mạng: dựng lại trạng thái cho chỉ dẫn (`goals`). Không được đổi màn. */
+  netRefresh?(w: World): void;
   /** Bấm E gần vật của cơ chế (`h` = bé bấm; `near` đã tính theo vị trí bé); trả về true nếu đã xử lý. */
   interact?(w: World, near: (s: Spawn) => boolean, h: Hero): boolean;
   /** Vật tương tác được đang ở gần bé `h` (HUD "Nhấn E"). */

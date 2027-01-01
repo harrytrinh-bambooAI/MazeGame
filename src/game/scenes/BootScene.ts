@@ -3,6 +3,8 @@ import Phaser from 'phaser';
 import type { App } from '@/app/App';
 import { createAnimations, getManifest, makePlaceholders, preloadManifest, queueBundle } from '../assets/AssetLoader';
 import { COLORS, VIEW_H, ZOOM, layout } from '../config';
+import { pairReady, waitPair } from '@/assets/pairs';
+import { charAtlas } from '@/domain/character/look';
 import { dropPrefetched, genArgsFor, prefetchThenLaunch } from '../mazeGen/asyncLevel';
 import { isGeneratedLevelId } from '../mazeGen/levelWire';
 
@@ -26,6 +28,8 @@ export class BootScene extends Phaser.Scene {
     const app = this.registry.get('app') as App;
     // US-MAZE-07: màn sinh theo seed dựng trong Web Worker trước khi mở cảnh (luồng chính không đứng hình).
     let token = 0;
+    /** Hình mỗi nhân vật dùng ở lần mở cảnh trước: khác đi = vừa đổi nghề / bé. */
+    const lastArt = new Map<string, string>();
     const start = (data: { charId: string; levelId: string; resume?: { runId: string; state: unknown } }) => {
       this.scene.stop('Hud');
       this.scene.stop('Maze');
@@ -34,8 +38,15 @@ export class BootScene extends Phaser.Scene {
       const current = () => my === token;
       const launch = () => void (current() && this.scene.launch('Maze', { app, ...data }));
       const args = isGeneratedLevelId(data.levelId) ? genArgsFor(app, data.charId, data.levelId) : null;
-      if (!args) return void launch();
-      void prefetchThenLaunch(app.content, args, current, launch);
+      const open = () => (args ? void prefetchThenLaunch(app.content, args, current, launch) : launch());
+      // HP-3 (TECH-100-PAIR-LOAD 3.3): cặp chưa sẵn sàng thì chờ ngắn để bé không nháy hình — vừa đổi tối đa 3 s, mở lại 1,5 s.
+      // Chơi chung không chờ (cả đội đang vào ván; hình thay sau).
+      const c = app.service.view(data.charId)?.character;
+      const art = c ? charAtlas(c) : '';
+      const prev = lastArt.get(data.charId);
+      lastArt.set(data.charId, art);
+      if (app.party || pairReady(art)) return open();
+      void waitPair(art, prev && prev !== art ? 3000 : 1500).then(() => current() && open());
     };
     app.bus.on('startLevel', start);
     app.bus.on('quitToTitle', () => {

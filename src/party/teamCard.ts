@@ -18,6 +18,7 @@ export interface TeamCardHero extends TeamSeatStats {
   seat: number;
   cls: string;
   g: 'm' | 'f';
+  lk?: 'bo' | 'sua' | 'kem';
   /** Tên tự chọn; vắng = bé bật 🙈 ẩn tên. */
   n?: string;
   lv: number;
@@ -97,7 +98,7 @@ export function teamCard(profiles: readonly (HeroProfile | null)[], stats?: read
   profiles.forEach((p, seat) => {
     const st = stats?.[seat] ?? zero();
     for (const k of Object.keys(totals) as (keyof TeamSeatStats)[]) totals[k] += st[k];
-    heroes.push({ seat, cls: p?.cls ?? 'guardian', g: p?.g ?? 'm', ...(p?.n ? { n: p.n } : {}), lv: p?.lv ?? 1, ...st });
+    heroes.push({ seat, cls: p?.cls ?? 'guardian', g: p?.g ?? 'm', ...(p?.lk ? { lk: p.lk } : {}), ...(p?.n ? { n: p.n } : {}), lv: p?.lv ?? 1, ...st });
   });
   return { heroes, totals };
 }

@@ -29,6 +29,13 @@ export interface RestoreMark {
 export interface GameService {
   /** Dữ liệu trên máy mới hơn app: không lưu xuống máy, không đồng bộ (PD-761). */
   readonly newerData?: boolean;
+  /** Đang ở chế độ thử nghề: mọi đường ghi bị chặn. */
+  readonly inTrial: boolean;
+  /** Dựng nhân vật tạm từ bản thật (đã mở) và chặn ghi tới `endTrial`. */
+  startTrial(charId: string, build: (real: CharacterView) => CharacterView): CharacterView;
+  endTrial(): void;
+  /** Đang ghi lệnh đổi nghề: vào thử lúc này thì phần dựng lại sau lệnh đọc nhầm nhân vật tạm. */
+  readonly changingHero: boolean;
   /** Khởi tạo: mở DB, kiểm toàn vẹn, khôi phục backup nếu cần. */
   init(): Promise<void>;
   listCharacters(): Promise<CharacterRecord[]>;

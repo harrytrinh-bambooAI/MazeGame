@@ -35,11 +35,16 @@ import type { CharacterRecord } from '@/domain/records';
 import type { LevelDef } from '@/sim/level';
 import { TILE } from '@/sim/grid';
 import { levelRegion, resolveLevel } from '@/sim/resolveLevel';
+import { withClassPad } from '@/app/classPad';
+import { HERO_GATE } from '@/domain/commands/heroCommands';
 import { genArgsFor, takePrefetched } from '../mazeGen/asyncLevel';
 import type { SimEvent } from '@/sim/types';
 import { STEP_MS, World, center, type WorldSnapshot } from '@/sim/world';
 import { WorldLogger } from '@/sim/worldLogger';
-import { createAnimations, queueBundle, queueHeroAtlases } from '../assets/AssetLoader';
+import { attachAtlases, createAnimations, queueBundle, queueHeroAtlases, type AtlasFile } from '../assets/AssetLoader';
+import { HeroArt } from '../view/heroArt';
+import { baseAtlas, pairReady, waitPair } from '@/assets/pairs';
+import { charAtlas, profileAtlas } from '@/domain/character/look';
 import { activeSkin, markSkinFailed } from '@/domain/mapSkin';
 import { tileGroupFor } from '../view/tileGroupFor';
 import { pickMazeMusic } from '../audio/musicSelect';
@@ -63,6 +68,8 @@ import { FogView } from '../view/FogView';
 import { FxView } from '../view/FxView';
 import { CombatFeel } from '../view/CombatFeel';
 import { trialAllowed, trialSkillFor } from '../skillTrial';
+import { addDummies, DUMMY_ID, pinDummies, PRACTICE_ID } from '@/sim/practice';
+import { DummyView } from '../view/dummyView';
 import { LevelView } from '../view/LevelView';
 import { MineView } from '../view/MineView';
 import { RepairCartView } from '../view/RepairCartView';
@@ -73,7 +80,7 @@ import { frameSource } from '../assets/AssetLoader';
 import { shouldAutoRead, speech } from '@/app/speech';
 import { PartyMarks } from '../view/partyMarks';
 import { BeastView } from '../view/beastView';
-import { MAX_GHOSTS, RaceView } from '../view/RaceView';
+import { ghostAtlas, MAX_GHOSTS, RaceView } from '../view/RaceView';
 import { PILLAR_BELL, purifyBursts, purifyToast } from '../view/bossPurify';
 import { clearCartLane, ghostRivals, raceRecords } from '@/app/raceStore';
 import { friendPick, infoCard, type InfoCardTarget } from '@/app/infoCardApi';
@@ -82,6 +89,8 @@ import { friendPick, infoCard, type InfoCardTarget } from '@/app/infoCardApi';
 const BUFF_DROPS_LIVE = true;
 
 export interface MazeSceneData {
+  /** Chỗ đứng ở Làng (ra khỏi Phòng Thử). */
+  at?: { x: number; y: number };
   app: App;
   charId: string;
   levelId: string;
@@ -126,6 +135,11 @@ export class MazeScene extends Phaser.Scene {
   /** Bé mà mỗi hình được dựng cho (anh hùng + tên, nghề, giới): chỗ đổi sang bé mới (G2) thì dựng lại hình. */
   private viewOf = new WeakMap<HeroView, { h: World['heroes'][number]; who: string }>();
   private mkHeroView: ((h: World['heroes'][number]) => HeroView) | null = null;
+  /** HP-3: hình cặp bé + nghề — tải xong thì thay, cặp không dùng nữa thì trả. */
+  private art: HeroArt | null = null;
+  /** Tên hình mong muốn của một chỗ / hình của mình (chắc chắn có hình gốc đã nạp). */
+  private wantArt: (seat: number) => string = () => '';
+  private myArt = '';
   /** Ván chơi chung đang chạy (null = một mình). */
   party: PartyContext | null = null;
   private beasts!: BeastView;
@@ -147,6 +161,7 @@ export class MazeScene extends Phaser.Scene {
   private helpPending = 0;
   private partyEnded = false;
   private enemyViews = new Map<number, EnemyView>();
+  private dummyViews = new Map<number, DummyView>();
   private fx!: FxView;
   /** Đợt 1A: cảm giác chiến đấu (chỉ hình/âm) + Pin kỹ năng. */
   feel!: CombatFeel;
@@ -198,6 +213,10 @@ export class MazeScene extends Phaser.Scene {
   get isVillage() {
     return this.data_.levelId === 'village';
   }
+  /** Phòng Thử: không lưu lượt dở, không bình, không mất máu, bù nhìn đứng yên. */
+  get isPractice() {
+    return this.data_?.levelId === PRACTICE_ID;
+  }
   private get hostLink(): HostLink | null {
     return this.party?.host ?? null;
   }
@@ -212,6 +231,44 @@ export class MazeScene extends Phaser.Scene {
   netState(): 'ok' | 'stalled' | 'wait' | 'closed' {
     return this.party?.link.state() ?? 'ok';
   }
+
+  /** Sau khi nạp: có hình mới thì trả hình cũ (ở Phòng Thử vẫn giữ hình thật); tải hỏng (mất mạng) thì vẽ tiếp hình cũ. */
+  private settleArt(petId: string | null | undefined) {
+    if (!this.drawable(this.myArt)) {
+      this.myArt = this.heldArt.find((k) => this.drawable(k)) ?? this.myArt;
+      return;
+    }
+    queueHeroAtlases(this, [this.myArt, ...(this.isPractice && this.realArt ? [this.realArt] : [])], petId, false, () => {});
+  }
+
+  /** Bệ Đổi Nghề: hình bé đang xem trước, và việc nạp / trả đang xếp hàng. */
+  private wantHero: string | null = null;
+  private heroLoading: Promise<void> = Promise.resolve();
+
+  /** AC 3-3: nạp sẵn hình bé đang xem ở Bệ; đổi ý hay đóng màn (`null`) thì trả. Bộ nhớ chỉ giữ thêm nhiều nhất MỘT bé. Chỉ ở Làng một mình. */
+  prefetchHero(want: string | null): Promise<void> {
+    this.wantHero = want;
+    return (this.heroLoading = this.heroLoading.then(async () => {
+      if (want !== this.wantHero || !this.sys.isActive() || !this.isVillage || this.party) return;
+      const me = this.app.service.view(this.data_.charId)?.character;
+      if (!me) return;
+      // Hình đang vẽ (kể cả hình lùi khi cặp chưa gắn) không được trả.
+      const drawn = this.children.list.flatMap((o) => (o as Phaser.GameObjects.Sprite).texture?.key.replace(/-\d+$/, '') ?? []);
+      const keepArt = [this.myArt, this.realArt || this.myArt, ...drawn.filter((k) => /^[a-z]+_[mf](_(bo|sua|kem))?$/.test(k)), ...(want ? [want] : [])];
+      // Cặp bé + nghề: tải xong (tối đa 3 s) thì nạp đúng cặp, chưa thì nạp hình nghề.
+      if (want && !pairReady(want)) await waitPair(want, 3000);
+      if (want !== this.wantHero || !this.sys.isActive()) return;
+      const files: AtlasFile[] = [];
+      queueHeroAtlases(this, keepArt, me.petId, false, (f) => files.push(f));
+      // Lỗi tải: bỏ qua, cảnh kế tự nạp như cũ.
+      await attachAtlases(this, files, () => want === this.wantHero && this.sys.isActive()).catch((e) => console.warn('Không nạp sẵn được hình', e));
+    }));
+  }
+
+  /** Hình thật của bé ở lần dựng gần nhất ngoài Phòng Thử: vào thử nghề khác vẫn giữ, để lúc ra khỏi phải tải lại. */
+  private realArt = '';
+  /** Hình đang giữ tạm qua lúc dựng lại cảnh (vào / ra phòng, đổi nghề): nạp xong hình mới rồi mới trả. */
+  private heldArt: string[] = [];
 
   /** Hook test: tua nhanh mô phỏng (1 = thời gian thật). */
   timeScale = 1;
@@ -231,6 +288,7 @@ export class MazeScene extends Phaser.Scene {
     this.gaugeHit = { uid: -1, pending: 0, shown: 0, engSeen: false };
     this.exitArrow = null; // cảnh dùng lại giữa các lượt → bỏ mũi tên đã huỷ của lượt trước
     this.enemyViews.clear();
+    this.dummyViews.clear();
     this.feel = null as unknown as CombatFeel; // dựng lại trong create (không mang Pin kỹ năng của lượt trước)
     this.party = data.app.party;
     this.partyEnded = false;
@@ -250,15 +308,17 @@ export class MazeScene extends Phaser.Scene {
   preload() {
     // B-278: chỉ nạp anh hùng của nghề đang chơi (chơi chung: đủ 6 vì bạn có thể vào giữa ván); vùng cũ được trả lại trong queueBundle.
     const me = this.app.service.view(this.data_.charId)?.character;
-    const want = !me ? 'all' : [`${me.classId}_${me.gender === 'male' ? 'm' : 'f'}`];
+    const want = !me ? 'all' : [charAtlas(me)];
     // K-401: chơi chung chỉ nạp nghề / giới / pet của người thật trong tổ (người vào giữa ván: nạp thêm lúc họ vào, xem syncViews).
-    if (this.party && want !== 'all') for (const p of this.party.info.profiles) if (p && !want.includes(`${p.cls}_${p.g}`)) want.push(`${p.cls}_${p.g}`);
+    if (this.party && want !== 'all') for (const p of this.party.info.profiles) if (p && !want.includes(profileAtlas(p))) want.push(profileAtlas(p));
     const pets = this.party ? [me?.petId, ...this.party.info.start.seats.map((b) => b.pet)] : me?.petId;
     // B-289: đua 🏁 có bóng ma của nhân vật khác nghề/giới cùng máy → nạp thêm atlas của chúng (cùng danh sách RaceView vẽ: ghostRivals).
     if (want !== 'all' && me)
       for (const r of ghostRivals(raceRecords(this.data_.levelId), me.id, new Set(this.app.store.get().characters.map((c) => c.id)), MAX_GHOSTS))
-        want.push(`${r.cls ?? 'guardian'}_${r.g ?? 'm'}`);
-    queueHeroAtlases(this, want, pets);
+        want.push(ghostAtlas(r, this.app.store.get().characters));
+    // Bé không bao giờ thấy khối thay thế: ở Làng và Phòng Thử, hình cũ chỉ được trả SAU khi hình mới đã vào bộ nhớ.
+    this.heldArt = HERO_GATE.live && !this.party && (this.isVillage || this.isPractice) ? [this.myArt, this.realArt].filter((k) => k && this.drawable(k)) : [];
+    queueHeroAtlases(this, want === 'all' ? want : [...want, ...this.heldArt], pets);
     const region = levelRegion(this.app.content, this.data_.levelId);
     const skin = tileGroupFor(this.app.content, region, me?.flags ?? {}); // US-090: chỉ nạp atlas bộ map đang dùng của vùng này
     queueBundle(this, region, skin === `tiles_${region}` ? undefined : skin, !/^(gen|quick|race):/.test(this.data_.levelId)); // K-396: mê cung sinh / nhanh / đua không có boss → khỏi nạp atlas boss
@@ -276,9 +336,14 @@ export class MazeScene extends Phaser.Scene {
     const resolved =
       (genArgs && takePrefetched(genArgs)) ??
       (party ? resolveLevel(content, this.data_.levelId, party.info.start.lv, this.isVillage ? undefined : char, genArgs!.partyN) : resolveLevel(content, this.data_.levelId, char.level, char));
-    const level = resolved.level;
+    // DN-10: Bệ Đổi Nghề chỉ có khi cờ bật.
+    const level = this.isVillage && HERO_GATE.live ? { ...resolved.level, ...withClassPad(resolved.level, app.standAtPad, !!app.changeLock()) } : resolved.level;
+    app.standAtPad = false;
     app.setRunName(resolved.name);
     this.world = this.makeWorld(level, char);
+    if (this.isPractice) addDummies(this.world);
+    // Ra khỏi Phòng Thử: đứng lại đúng chỗ cũ ở Làng.
+    if (this.data_.at) for (const p of [this.world.hero.pos, this.world.hero.prev]) Object.assign(p, this.data_.at);
 
     this.applyWeapon();
     if (this.data_.resume?.state) {
@@ -309,14 +374,19 @@ export class MazeScene extends Phaser.Scene {
     this.gearView = level.regionId === 'gear_citadel' ? new GearView(this, this.world, () => !!app.store.get().settings.reduceMotion) : null;
     this.castleView = level.regionId === 'sun_moon_castle' ? new CastleView(this, this.world, this.mechViews) : null;
     if (this.isVillage) this.levelView.drawTower(towerSegments(content, char.flags));
-    const hasAtlas = (k: string) => this.textures.exists(k) || this.textures.exists(`${k}-0`);
-    const atlasOf = (cls: string, g: string) => {
-      const k = `${cls}_${g}`;
-      return hasAtlas(k) ? k : `${char.classId}_${char.gender === 'male' ? 'm' : 'f'}`; // lùi về atlas của nhân vật đang chơi (chắc chắn đã nạp)
+    this.wantHero = null;
+    app.heroPrefetch = (want) => this.prefetchHero(want);
+    this.myArt = charAtlas(char);
+    if (this.heldArt.length) this.settleArt(char.petId);
+    if (!this.isPractice) this.realArt = this.myArt;
+    this.wantArt = (seat) => {
+      const prof = party?.info.profiles[seat];
+      return seat === this.mySeat || !prof ? this.myArt : profileAtlas(prof);
     };
+    const art = (this.art = new HeroArt(this, (gone) => this.undress(gone)));
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => art.dispose());
     this.mkHeroView = (h) => {
-      const prof = party?.info.profiles[h.seat];
-      const v = new HeroView(this, h.seat === this.mySeat || !prof ? atlasOf(char.classId, char.gender === 'male' ? 'm' : 'f') : atlasOf(prof.cls, prof.g), h);
+      const v = new HeroView(this, art.pick(this.wantArt(h.seat), this.myArt), h);
       v.shieldTint = (fx) => {
         const hex = !this.app.content.talents.live ? undefined : this.app.content.engines.elementStyles[/^kit_[a-z]+_([a-z]+)_\d+$/.exec(fx)?.[1] ?? '']?.colors[0];
         return hex ? parseInt(hex.slice(1), 16) : null;
@@ -338,7 +408,9 @@ export class MazeScene extends Phaser.Scene {
         const e = party.emotes.at(seat, now);
         return e ? { ...e, now } : null;
       }, (seat) => party.pingOf(seat));
-    for (const e of this.world.enemies) this.enemyViews.set(e.uid, new EnemyView(this, e));
+    for (const e of this.world.enemies)
+      if (e.def.id === DUMMY_ID) this.dummyViews.set(e.uid, new DummyView(this, e.pos));
+      else this.enemyViews.set(e.uid, new EnemyView(this, e));
     const shooter = this.world.enemies.find((e) => e.def.attack.projectileSpeed)?.def.atlas ?? null;
     this.fx = new FxView(this, shooter, () => !!app.store.get().settings.reduceMotion);
     this.fx.setSkillFx(app.content.skillFx); // chiêu mạnh dần theo mốc (FX-PROGRESSION-094)
@@ -397,7 +469,7 @@ export class MazeScene extends Phaser.Scene {
       content.combat.hero.radius,
     );
     this.feel.setupTrial({
-      allowed: !BUFF_DROPS_LIVE && trialAllowed({ village: this.isVillage, party: !!party, level: char.level }, content.juice.skillTrial) && !this.data_.resume,
+      allowed: !BUFF_DROPS_LIVE && !this.isPractice && trialAllowed({ village: this.isVillage, party: !!party, level: char.level }, content.juice.skillTrial) && !this.data_.resume,
       pick: trialSkillFor(content, char.classId, char.level, char.flags),
       seed: this.runId,
       force: new URLSearchParams(location.search).has('trial'),
@@ -436,16 +508,33 @@ export class MazeScene extends Phaser.Scene {
       app.bus.on('quitToTitle', () => this.endLog('quit')),
       app.bus.on('levelLeave', () => this.endLog('leave')),
     );
+    const builtCls = char.classId;
+    // Số đếm ⭐ Thuần Thục còn nợ: gửi đúng một lần. Vào Phòng Thử thì App gọi TRƯỚC khi bật chế độ thử (cảnh này đóng sau đó).
+    const payMastery = async () => {
+      const ch = app.character;
+      // K-260101-01 (A1): đổi nghề thì cảnh cũ đóng SAU khi nghề đã đổi → số đếm của nghề cũ, bỏ.
+      const hits = this.engHits;
+      const laneId = !this.isPractice && hits > 0 && ch?.classId === builtCls ? talentLaneOf(app.content, ch.classId, ch.flags) : undefined;
+      this.engHits = 0;
+      if (laneId) await app.cmd('talent.mastery', { counts: { [laneId]: hits } });
+    };
+    const run = { open: () => !this.finished && !this.isVillage && !this.isPractice, settle: payMastery };
+    app.sceneRun = run;
+    if (app.takeStartHold()) this.paused = true;
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.endLog('leave');
-      const ch = app.character;
-      const laneId = this.engHits > 0 && ch ? talentLaneOf(app.content, ch.classId, ch.flags) : undefined;
-      if (laneId) void app.cmd('talent.mastery', { counts: { [laneId]: this.engHits } });
+      void payMastery();
+      if (app.sceneRun === run) app.sceneRun = null;
       for (const u of this.unsubs) u();
       this.unsubs = [];
     });
 
     app.nudgeProbe = () => this.nudgeSnap();
+    const spot = () => (this.isVillage ? { x: this.world.hero.pos.x, y: this.world.hero.pos.y } : null);
+    app.heroSpot = spot;
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      if (app.heroSpot === spot) app.heroSpot = null;
+    });
     app.useProbe = (type) => this.probeUse(type);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       if (app.nudgeProbe) app.nudgeProbe = null;
@@ -571,7 +660,7 @@ export class MazeScene extends Phaser.Scene {
   nudgeSnap(): NudgeSnap | null {
     const w = this.world;
     const rk = w ? raceKindOf(w.level.id) : null;
-    if (!w || (rk && rk !== 'quick')) return null;
+    if (!w || this.isPractice || (rk && rk !== 'quick')) return null;
     if (w.level.id !== this.nudgeLevel) (this.nudgeLevel = w.level.id), (this.nudgeMinAlive = Infinity);
     this.nudgeMinAlive = Math.min(this.nudgeMinAlive, w.aliveEnemies);
     const lv = w.level.id;
@@ -617,15 +706,18 @@ export class MazeScene extends Phaser.Scene {
       let steps = 0;
       while (this.acc >= STEP_MS && steps < maxSteps) {
         if (this.god) this.world.hero.hp = this.world.hero.maxHp;
-        this.world.godMode = this.god;
+        this.world.godMode = this.god || this.isPractice;
         this.events.emit('prestep');
         const raw = this.party ? this.partyInput(this.input2.consume()) : this.input2.consume();
         const input = this.race ? this.race.input(raw) : raw;
         if (input.interact) this.app.coach.signal('interact');
+        // Phòng Thử không có gì để «Dùng»: phím / nút Dùng mở «Chọn chiêu» (bàn phím, tay cầm).
+        if (input.interact && this.isPractice) this.app.openPracticePick();
         const ts = this.wlog ? performance.now() : 0;
         this.world.step(host ? host.inputs(input) : input);
         this.race?.afterStep();
         host?.afterStep();
+        if (this.isPractice) pinDummies(this.world);
         const stepMs = this.wlog ? performance.now() - ts : 0;
         const evs = this.world.drainEvents();
         // Nhật ký: chỉ đọc (trước khi view/app xử lý sự kiện), không đổi sim.
@@ -730,7 +822,7 @@ export class MazeScene extends Phaser.Scene {
     if (!best) return;
     const target = (x: { h: World['heroes'][number]; lan: number }): InfoCardTarget => {
       const prof = party.info.profiles[x.h.seat];
-      return { lan: x.lan, cls: prof?.cls ?? 'guardian', g: prof?.g === 'f' ? 'f' : 'm' };
+      return { lan: x.lan, cls: prof?.cls ?? 'guardian', g: prof?.g === 'f' ? 'f' : 'm', lk: prof?.lk };
     };
     // Tổ 6 (cờ party6): ≥ 2 bạn chồng nhau → danh sách bạn (AC-092-14-3). Cờ tắt: như 0.9.1 (bạn gần nhất).
     if (party.session.party6 && hits.length >= 2) return friendPick.open(hits.sort((a, b) => a.d - b.d).map(target));
@@ -742,7 +834,9 @@ export class MazeScene extends Phaser.Scene {
     const { info, session } = this.party!;
     const want: string[] = [];
     const pets = this.world.pets.map((p) => p.kind);
-    for (const k of [...[...info.profiles, ...session.room.members.map((m) => m.hero)].map((p) => p && `${p.cls}_${p.g}`), ...pets.map((p) => `pet_${p}`)]) {
+    // HP-4: bạn đã có hình cặp trong bộ nhớ thì khỏi nạp hình gốc.
+    const hero = (p: (typeof info.profiles)[number] | undefined) => p && (p.lk && this.hasArt(profileAtlas(p)) ? profileAtlas(p) : baseAtlas(profileAtlas(p)));
+    for (const k of [...[...info.profiles, ...session.room.members.map((m) => m.hero)].map(hero), ...pets.map((p) => `pet_${p}`)]) {
       if (!k || this.askedArt.has(k) || this.hasArt(k)) continue;
       this.askedArt.add(k);
       want.push(k);
@@ -759,7 +853,11 @@ export class MazeScene extends Phaser.Scene {
       createAnimations(this);
       this.world.heroes.forEach((h, i) => {
         const p = info.profiles[i];
-        if (i === this.mySeat || !this.heroViews[i] || !p || !want.includes(`${p.cls}_${p.g}`) || !this.hasArt(`${p.cls}_${p.g}`)) return;
+        if (i === this.mySeat || !this.heroViews[i] || !p) return;
+        const base = baseAtlas(profileAtlas(p));
+        if (!want.includes(base) || !this.hasArt(base)) return;
+        const drawn = this.heroViews[i]!.art;
+        if (drawn && drawn === this.wantArt?.(i)) return; // đang là hình cặp của bạn: giữ nguyên
         this.heroViews[i]!.destroy();
         this.heroViews[i] = this.mkHeroView!(h);
         this.camSeat = -1; // buộc camera bám lại hình mới
@@ -768,8 +866,35 @@ export class MazeScene extends Phaser.Scene {
     if (!this.load.isLoading()) this.load.start();
   }
 
+  /** HP-3: mỗi khung — xin / gắn cặp cho bé đang có mặt, thay hình tại chỗ khi đã có, rồi trả hình thừa. */
+  private dressHeroes() {
+    const art = this.art;
+    if (!art) return;
+    art.sync(this.world.heroes.filter((h) => !h.removed || h.seat === this.mySeat).map((h) => this.wantArt(h.seat)));
+    this.world.heroes.forEach((h, i) => {
+      const v = this.heroViews[i];
+      if (!v || v.reskin(art.pick(this.wantArt(h.seat), this.myArt))) return;
+      v.destroy();
+      this.heroViews[i] = this.mkHeroView!(h);
+      this.camSeat = -1; // buộc camera bám lại hình mới
+    });
+  }
+
+  /** Sắp trả các cặp này: hình nào còn vẽ chúng (bé đã rời) đổi sang hình gốc trước. */
+  private undress(gone: readonly string[]) {
+    for (const v of this.heroViews) {
+      const k = v?.art;
+      if (k && gone.includes(k)) v.reskin(this.art!.pick(baseAtlas(k), this.myArt));
+    }
+  }
+
   private hasArt(k: string) {
     return this.textures.exists(k) || this.textures.exists(`${k}-0`);
+  }
+
+  /** Vẽ được bé với hình này (kể cả hình gốc lùi khi cặp chưa tải xong). */
+  private drawable(k: string) {
+    return this.hasArt(k) || this.hasArt(baseAtlas(k));
   }
 
   /** Pet của các bạn, cả bạn vào giữa ván (dựng khi hình đã nạp — xem loadMateArt). */
@@ -805,6 +930,7 @@ export class MazeScene extends Phaser.Scene {
     const now = this.world.time;
     // Camera: bám mình; mình ngã trong đội thì bám một bạn còn đứng (để còn xem trận và biết chỗ cứu mình).
     if (this.party) this.loadMateArt();
+    this.dressHeroes();
     this.world.heroes.forEach((h, i) => {
       // Bạn vào giữa ván (World.addSeat): dựng hình khi chưa có (BUG-SOC8-02); hình nghề chưa nạp thì tạm hình lùi (xem loadMateArt).
       const old = this.heroViews[i];
@@ -820,6 +946,7 @@ export class MazeScene extends Phaser.Scene {
     if (this.party) this.pickCameraTarget(); // sau khi dựng hình: bạn mới vào giữa ván có thể là mục tiêu camera
     this.marks?.update(now);
     for (const e of this.world.enemies) {
+      if (this.dummyViews?.has(e.uid)) continue;
       let v = this.enemyViews.get(e.uid);
       if (!v) {
         if (!e.alive) continue; // xác đã dọn view: không dựng lại mỗi khung (rò sprite + tween)
@@ -1135,6 +1262,7 @@ export class MazeScene extends Phaser.Scene {
         sfx.step();
         break;
       case 'enemyHit':
+        this.dummyViews?.get(ev.uid)?.hit(now, !!app.store.get().settings.reduceMotion);
         if (ev.seat === undefined || ev.seat === this.mySeat) {
           if (ev.eng) this.gaugeHit.shown = ++this.gaugeHit.pending;
           else {
@@ -1682,7 +1810,7 @@ export class MazeScene extends Phaser.Scene {
 
   /** Lưu lượt chơi dở (nền, không chặn khung hình). Ô này là của chơi một mình: ván chung (chủ phòng, khách, chủ mới) không ghi. */
   saveProgress() {
-    if (!this.world || this.finished || this.isVillage || this.party) return;
+    if (!this.world || this.finished || this.isVillage || this.isPractice || this.party) return;
     this.lastSaveAt = this.world.time;
     void this.app.saveMaze(this.data_.levelId, this.runId, this.world.snapshot());
   }
@@ -1743,7 +1871,7 @@ export class MazeScene extends Phaser.Scene {
   private drinking = false;
   private async drinkPotion() {
     const h = this.world.hero;
-    if (this.paused || h.state === 'down' || this.drinking) return;
+    if (this.isPractice || this.paused || h.state === 'down' || this.drinking) return;
     this.drinking = true;
     try {
       await this.drinkPotionNow();
@@ -1960,7 +2088,9 @@ export class MazeScene extends Phaser.Scene {
   /** Chiêu gắn phím: cờ classKit → 3 ô tự chọn từ kho chiêu; tắt → gói I/II/III như cũ. */
   private heroSkills(char: CharacterRecord) {
     const { content } = this.app;
-    return this.classKitOn() ? kitSkillsFor(content, char.classId, char.level, char.flags, kitWeaponOf(content, char, this.app.service.view(char.id)?.items ?? new Map())) : skillsFor(content, char.classId, char.level, char.flags);
+    // Phòng Thử: kho chiêu mở như cấp cao nhất; chỉ số vẫn theo cấp của bé (TECH-100 7).
+    const level = this.isPractice ? content.progression.maxLevel : char.level;
+    return this.classKitOn() ? kitSkillsFor(content, char.classId, level, char.flags, kitWeaponOf(content, char, this.app.service.view(char.id)?.items ?? new Map())) : skillsFor(content, char.classId, level, char.flags);
   }
 
   private refreshStats() {

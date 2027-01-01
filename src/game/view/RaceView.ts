@@ -1,5 +1,8 @@
 // Màn ngắn Đợt 2 trong Phaser: đồng hồ (theo tick sim), ghi bóng ma lượt này, vẽ bóng ma kỷ lục của mình + anh em cùng máy (E1).
 // Chỉ đọc World — không đổi sim. Chơi chung không bật (màn ngắn là chơi một mình).
+import { baseAtlas } from '@/assets/pairs';
+import type { ClassId } from '@/content';
+import { charAtlas, heroAtlas, kidOf } from '@/domain/character/look';
 import Phaser from 'phaser';
 import type { App } from '@/app/App';
 import { clearCartLane, ghostRivals, raceLive, raceRecords, recordRaceFinish, takeCartLane } from '@/app/raceStore';
@@ -25,6 +28,11 @@ interface GhostSprite {
 }
 
 /** Tối đa bóng ma cùng lúc: của mình + 2 anh em nhanh nhất. */
+/** Hình của bóng ma: nghề + giới lúc chạy, bé theo nhân vật đó bây giờ. */
+export const ghostAtlas = (r: { id: string; cls?: string | undefined; g?: 'm' | 'f' | undefined }, characters: readonly CharacterRecord[]): string => {
+  const c = characters.find((x) => x.id === r.id);
+  return heroAtlas((r.cls ?? 'guardian') as ClassId, r.g ?? 'm', c && kidOf(c));
+};
 export const MAX_GHOSTS = 3;
 
 export class RaceView {
@@ -70,19 +78,19 @@ export class RaceView {
     if (kind !== 'quick') {
       const alive = new Set(app.store.get().characters.map((c) => c.id));
       const rivals = ghostRivals(records, char.id, alive, MAX_GHOSTS);
-      if (mine?.ghost) this.addGhost(mine.ghost, char.classId, char.gender === 'male' ? 'm' : 'f', true);
-      for (const r of rivals) this.addGhost(r.ghost!, r.cls ?? 'guardian', r.g ?? 'm', false);
+      if (mine?.ghost) this.addGhost(mine.ghost, charAtlas(char), char.classId, true);
+      for (const r of rivals) this.addGhost(r.ghost!, ghostAtlas(r, app.store.get().characters), r.cls ?? 'guardian', false);
     }
     raceLive.set({ levelId, kind, ms: 0, goalMs: kind === 'quick' ? 180_000 : (mine?.ms ?? 0), ghosts: this.ghosts.length, result: null, gems: 0 });
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.destroy());
   }
 
-  private addGhost(data: number[], cls: string, g: string, mine: boolean) {
+  private addGhost(data: number[], name: string, cls: string, mine: boolean) {
     const track = decodeGhost(data);
     if (!track) return;
     const s = this.scene;
-    let atlas: string | null = `${cls}_${g}`;
-    if (!s.textures.exists(atlas)) atlas = s.textures.exists(`${atlas}-0`) ? `${atlas}-0` : null;
+    // HP-5: cặp chưa tải xong thì bóng ma mang hình nghề (cuộc đua sau sẽ đúng bé).
+    const atlas = [name, `${name}-0`, baseAtlas(name), `${baseAtlas(name)}-0`].find((k) => s.textures.exists(k)) ?? null;
     const sprite = (atlas ? s.add.sprite(track.xs[0]!, track.ys[0]!, atlas) : s.add.sprite(track.xs[0]!, track.ys[0]!, 'ph_actor').setOrigin(0.5, 0.9))
       .setScale(1 / RES)
       .setAlpha(0.42)

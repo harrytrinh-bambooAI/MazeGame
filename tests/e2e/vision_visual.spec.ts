@@ -170,10 +170,10 @@ for (const res of [1, 2] as const) {
     const night = await ringProfile(page, bufN, pN, [0], 8, 0.5);
     const d = day['0']!, n = night['0']!;
     const at = (a: number[], tiles: number) => a[Math.round(tiles / 0.5)]!;
-    expect(at(n, 1.5) / at(d, 1.5)).toBeGreaterThan(0.85);
+    expect(at(n, 1.5) / at(d, 1.5)).toBeGreaterThan(0.6); // IN-46 / IN-07: gần bé vẫn rõ, nhưng có lớp phủ xanh đêm
     expect(at(n, 5.5) / at(d, 5.5)).toBeLessThan(0.6);
     // (c) Lớp tối: ô anh hùng trong, ô cách 7 ô (đêm) và ô chưa khám phá xa ngoài tầm gần như đen; ngày thì ô cách 7 ô vẫn sáng.
-    expect(await fogAlpha(page, t.tx, t.ty)).toBeLessThan(10);
+    expect(await fogAlpha(page, t.tx, t.ty)).toBeLessThanOrEqual(65); // IN-07: phủ 0,24 ≈ 61/255
     const far = await page.evaluate(([x, y]) => { const w = window.__mca!.maze()!.world; for (let dx = 6; dx < 20; dx++) { const tx = (x as number) + dx; if (tx < w.grid.w && !w.grid.isSolid(tx, y as number) && !w.vision.visible[(y as number) * w.grid.w + tx]) return tx; } return -1; }, [t.tx, t.ty]);
     if (far > 0) expect(await fogAlpha(page, far, t.ty)).toBeGreaterThan(150);
     // (d) Đổi giờ → lớp tối vẽ lại (đêm → ngày), tạm dừng/tiếp tục không làm hỏng.
@@ -187,7 +187,7 @@ for (const res of [1, 2] as const) {
     // (e) Dịch tới nơi khác (như hồi sinh ở dấu an toàn): vùng sáng chuyển theo, ô cũ không còn sáng giả.
     const t2 = await findTile(page, 'corner');
     await place(page, t2.tx, t2.ty, 300_000 + 120_000);
-    expect(await fogAlpha(page, t2.tx, t2.ty)).toBeLessThan(10);
+    expect(await fogAlpha(page, t2.tx, t2.ty)).toBeLessThanOrEqual(65);
   });
 }
 

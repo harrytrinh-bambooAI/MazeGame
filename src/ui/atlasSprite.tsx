@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { AssetManifest } from '@/assets/types';
 import { ATLAS_RES } from '@/assets/atlasRes';
+import { baseAtlas, ensurePair, isPair, pairUrl, withPairs } from '@/assets/pairs';
+import { loadSettings } from '@/app/settings';
 
 export interface SFrame {
   url: string;
@@ -36,15 +38,17 @@ export function loadGroup(group: string): Promise<void> {
       try {
         const m = await (manifest ??= fetch('assets/manifest.json').then((r) => r.json() as Promise<AssetManifest>));
         const clips = new Map<string, SFrame[]>();
-        for (const a of m.atlases.filter((x) => (x.group ?? x.key) === group)) {
-          const j = (await (await fetch(`assets/${a.json[scale]}`)).json()) as Json;
+        // HP-5: cặp đã tải xong nằm ở sổ riêng; lấy đúng đường dẫn đã tải (kèm ?h=).
+        const url = (rel: string) => (isPair(group) ? pairUrl(rel) : `assets/${rel}`);
+        for (const a of (isPair(group) ? withPairs(m) : m).atlases.filter((x) => (x.group ?? x.key) === group)) {
+          const j = (await (await fetch(url(a.json[scale]))).json()) as Json;
           for (const [name, f] of Object.entries(j.frames)) {
             // Sprite: "<clip>/<số khung>"; tranh cảnh/icon: tên trơn = một khung.
             const i = name.lastIndexOf('/');
             const clip = i < 0 ? name : name.slice(0, i);
             const list = clips.get(clip) ?? [];
             list[i < 0 ? 0 : Number(name.slice(i + 1))] = {
-              url: `assets/${a.png[scale]}`,
+              url: url(a.png[scale]),
               ...f.frame,
               ox: f.spriteSourceSize.x,
               oy: f.spriteSourceSize.y,
@@ -76,7 +80,8 @@ export function pickClip(group: string, names: string[]): string | null {
   return g ? (names.find((n) => g.has(n)) ?? null) : null;
 }
 
-export const reducedMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+/** Giá trị đang áp dụng: công tắc đã tự chọn, chưa chọn thì theo máy. */
+export const reducedMotion = () => loadSettings().reduceMotion;
 
 export function useGroup(group: string): boolean {
   const [ready, setReady] = useState(groups.has(group));
@@ -89,22 +94,37 @@ export function useGroup(group: string): boolean {
   return ready;
 }
 
+/** HP-5: nhóm để vẽ ngay — cặp chưa tải xong thì hình gốc đúng nghề, xong thì đổi (không có khoảng trống). */
+function useHeroGroup(group: string): string {
+  const [, force] = useState(0);
+  useEffect(() => {
+    if (!isPair(group) || groups.get(group)?.size) return;
+    let live = true;
+    void ensurePair(group)
+      .then((ok) => (ok ? loadGroup(group) : undefined))
+      .then(() => live && force((n) => n + 1));
+    return () => void (live = false);
+  }, [group]);
+  return isPair(group) && !groups.get(group)?.size ? baseAtlas(group) : group;
+}
+
 /**
  * Một clip lặp. `names` = tên clip theo thứ tự ưu tiên; `silhouette` = bóng đen (tem chưa mở).
  * Hộp vuông `size` px theo khung gốc (128) — chân sprite luôn ở cùng chỗ giữa các clip.
  */
 export function AtlasSprite({ group, names, size = 96, fps = 6, silhouette = false, loop = true, still = false, testid }: { group: string; names: string[]; size?: number; fps?: number; silhouette?: boolean; loop?: boolean; still?: boolean; testid?: string }) {
-  const ready = useGroup(group);
+  const shown = useHeroGroup(group);
+  const ready = useGroup(shown);
   const [i, setI] = useState(0);
-  const clip = ready ? pickClip(group, names) : null;
-  const frames = clip ? groups.get(group)!.get(clip)!.filter(Boolean) : [];
+  const clip = ready ? pickClip(shown, names) : null;
+  const frames = clip ? groups.get(shown)!.get(clip)!.filter(Boolean) : [];
   const n = frames.length;
   useEffect(() => {
     setI(0);
     if (n < 2 || still || reducedMotion()) return;
     const t = setInterval(() => setI((k) => (loop ? (k + 1) % n : Math.min(k + 1, n - 1))), 1000 / fps);
     return () => clearInterval(t);
-  }, [group, clip, n, fps, loop, still]);
+  }, [shown, clip, n, fps, loop, still]);
   const f = frames[Math.min(i, n - 1)];
   const style = { width: `${size}px`, height: `${size}px` };
   if (!f) return <span class="asprite ph" style={style} data-testid={testid} />;
