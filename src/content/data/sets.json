@@ -92,7 +92,7 @@
     "bonuses": [
       {"pieces": 2, "text": "Chân nhanh như sóc", "effects": [{"stat": "speed", "kind": "pct", "value": 0.04}]},
       {"pieces": 4, "text": "Đòn đau hơn", "effects": [{"stat": "atk", "kind": "pct", "value": 0.06}]},
-      {"pieces": 6, "text": "Bạn thú đánh mạnh hơn", "effects": [{"stat": "elementDamage", "kind": "pct", "value": 0.08}]}
+      {"pieces": 6, "text": "Chiêu thú mạnh hơn", "effects": [{"stat": "elementDamage", "kind": "pct", "value": 0.08}]}
     ]
   }
 ]

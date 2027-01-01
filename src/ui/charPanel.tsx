@@ -37,8 +37,8 @@ function KitGuide({ app, c }: { app: App; c: NonNullable<ReturnType<App['service
             <i aria-hidden="true">{i + 1}</i>
             <Icon atlas="icons_skills" frame={kitIconFrame(s as { id: string; kitOnly?: boolean; from?: string }, hasSkillIcon, lane)} size={24} />
             <b>{s.name.split(' ·')[0]}</b>
-            {dmg ? <span title="Sát thương theo Tấn công">⚔ ATK ×{dmg}</span> : <span>🛡</span>}
-            <span title="Hồi chiêu">⏱ {Math.round(s.cooldownMs / 100) / 10}s</span>
+            {dmg ? <span title="Sát thương theo Tấn công">⚔ ATK ×{dmg.toLocaleString('vi-VN')}</span> : <span>🛡</span>}
+            <span title="Hồi chiêu">⏱ {(Math.round(s.cooldownMs / 100) / 10).toLocaleString('vi-VN')}s</span>
             <span title="Mana">💧 {s.manaCost}</span>
           </li>
         );

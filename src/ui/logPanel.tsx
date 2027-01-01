@@ -32,7 +32,7 @@ export function SessionLogPanel({ app }: { app: App }) {
         <input type="checkbox" data-nav data-testid="sessionlog-toggle" checked={on || app.logs.dev} disabled={app.logs.dev} onChange={(e) => app.updateSettings({ diagLog: (e.target as HTMLInputElement).checked })} />
       </label>
       <p class="muted small" data-testid="sessionlog-stats">
-        Đang lưu: {st.sessions} lượt · {(st.bytes / 1024 / 1024).toFixed(2)} MB
+        Đang lưu: {st.sessions} lượt · {(st.bytes / 1024 / 1024).toFixed(2).replace('.', ',')} MB
       </p>
       <div class="row">
         <button

@@ -1,19 +1,19 @@
 // K-251231-931: tên + hình cho chỉ số phụ. Thiếu ở đây và ở itemization.affixes → statText.test đỏ.
 import type { Content } from '@/content';
 
-/** [TẠM] chữ chờ Mia: Mana chiêu, Chiêu Ám / Độc dược, Bạn thú, Sát thương bắn (theo dòng cây kỹ năng). */
+/** Chữ theo PD-853. */
 const EXTRA: Record<string, { icon: string; name?: string }> = {
   manaRegen: { icon: '💧' },
   cdr: { icon: '⏱' },
   rangedDamage: { icon: '🎯', name: 'Sát thương bắn' },
-  skillCost: { icon: '💧', name: 'Mana chiêu' },
+  skillCost: { icon: '💧', name: 'Tốn mana' },
   elementDamage: { icon: '✨', name: 'Chiêu hệ' },
 };
 /** elementDamage: chỉ số của hệ bộ đồ. */
 const ELEMENT: Record<string, { icon: string; name: string }> = {
   am: { icon: '🌙', name: 'Chiêu Ám' },
   doc: { icon: '🧪', name: 'Chiêu Độc dược' },
-  sinhvat: { icon: '🐾', name: 'Bạn thú' },
+  sinhvat: { icon: '🐾', name: 'Chiêu Thú' },
 };
 
 export function statMeta(content: Content, stat: string, element?: string): { icon: string; name: string } {

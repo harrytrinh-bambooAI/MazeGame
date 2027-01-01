@@ -1535,9 +1535,9 @@ export class HudScene extends Phaser.Scene {
       this.setSlotIcon(slot, iconId);
       const left = Math.max(0, (h.cooldownUntil[key] ?? 0) - now);
       slot.setAlpha(adv < 0 ? 0.5 : h.mana < h.skillCost(sk) ? 0.6 : 1);
-      if (left > 0) label.setData('want', null).setText(`${(left / 1000).toFixed(1)}s`);
+      if (left > 0) label.setData('want', null).setText(`${(left / 1000).toFixed(1).replace('.', ',')}s`);
       else this.fitLabel(label, sk.name.split(' ·')[0]!, ` · ${h.skillCost(sk)}`);
-      tv?.setSlot(key, { label: left > 0 ? `${(left / 1000).toFixed(1)}s` : sk.name.split(' ·')[0]!, icon: tv ? this.iconFrame(iconId) : null, cd: left > 0 ? left / Math.max(1, h.skillCooldown(sk)) : 0, dim: h.mana < h.skillCost(sk), locked: false, adv });
+      tv?.setSlot(key, { label: left > 0 ? `${(left / 1000).toFixed(1).replace('.', ',')}s` : sk.name.split(' ·')[0]!, icon: tv ? this.iconFrame(iconId) : null, cd: left > 0 ? left / Math.max(1, h.skillCooldown(sk)) : 0, dim: h.mana < h.skillCost(sk), locked: false, adv });
       if (left > 0 && !this.touchOn) g.fillStyle(0x000000, 0.55).slice(slot.x, slot.y, 30, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (left / Math.max(1, h.skillCooldown(sk)))).fillPath();
     }
   }

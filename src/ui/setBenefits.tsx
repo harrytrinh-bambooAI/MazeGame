@@ -15,7 +15,7 @@ export function effectLabel(app: App, e: Record<string, unknown>, mult: number, 
   const stat = String(e.stat);
   const v = Number(e.value) * mult;
   // manaRegen trong dữ liệu ghi kind pct nhưng sim cộng thẳng mana/giây.
-  const num = e.kind === 'pct' && stat !== 'manaRegen' ? `${v < 0 ? '−' : '+'}${Math.round(Math.abs(v) * 1000) / 10}%` : `+${Math.round(v)}`;
+  const num = e.kind === 'pct' && stat !== 'manaRegen' ? `${v < 0 ? '−' : '+'}${(Math.round(Math.abs(v) * 1000) / 10).toLocaleString('vi-VN')}%` : `+${Math.round(v)}`;
   if (STAT_ICON[stat]) return <>{STAT_ICON[stat]} {num}</>;
   const m = statMeta(app.content, stat, element);
   return <>{m.icon} {m.name}{'\u00a0'}{num}</>; // số dính chữ, không đứng riêng một dòng
