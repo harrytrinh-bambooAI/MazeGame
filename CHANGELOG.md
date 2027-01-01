@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Thiết kế (bản 1.0.2, «Giữ Cổng»): mẫu màn hình trong ván: thanh cổng ba mức, dấu đợt và quái sắp tới, nút ▶, màn thắng, thua, tạm dừng, bé ngã; chưa có trong game (K-260101-210).
 - Chốt luật (bản 1.0.1): bé rớt mạng đúng lúc đội thắng, nối lại vẫn nhận thưởng một lần; số và màu của bé giữ theo ghế trong phòng suốt ván; tải lại trang đúng lúc thắng thì mất thưởng cuối ván đó, đồ đã nhặt vẫn còn (K-260101-211).
 - Tài liệu (bản 1.0.2, «Giữ Cổng»): chốt luật còn mở để lập trình được mà không phải đoán: bé ăn đòn thế nào khi có khiên, quái rẽ sang bé và quay lại đường lúc nào, sáu chỗ quái đứng đánh cổng (K-260101-200).
 - Chốt ba điểm đổi nghề (1.0.0): đổi mất vũ khí cho bạn thì ô đó trống nhưng bé vẫn đánh được; lúc hình nghề mới đang tải, ô xem trước được vẽ tạm hình Hộ Vệ (K-260101-194, PD-1019..1021).
