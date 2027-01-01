@@ -5,7 +5,7 @@ import { hostPaused } from '@/net/room';
 import { ENG_FLAG, type AppMsg, type HeroProfile, type SeatBase, type SeatSummary, type StartInfo } from '@/net/protocol';
 import { foldEngEvents } from './eng';
 import { isMelee } from '@/sim/hero';
-import { enginesForParty, seatFromBase, seatFromSummary } from './summary';
+import { coopForParty, enginesForParty, seatFromBase, seatFromSummary } from './summary';
 import { EXTRAP_MAX_MS, extrapolate, INTERP_MIN_MS, JitterMeter } from './interp';
 import { SelfPredictor } from './predict';
 import { laneOfLoadout } from '@/sim/engines/lanes';
@@ -35,6 +35,15 @@ export function buildPartyWorld(level: LevelDef, content: Content, opts: WorldOp
     w.drainEvents(); // máy vừa vào không cần hiệu ứng "bạn mới tới" của chính mình
   }
   return w;
+}
+
+/**
+ * Cờ hợp đồng đội của ván. Bé vào giữa ván: ghế của bé đã rời hẳn mang số trống (`vacate`), chủ phòng không tính ghế đó lúc bắt đầu
+ * nên máy vào sau cũng bỏ qua (K-260101-10).
+ */
+export function partyCoop(info: PartyInfo, room: LanSession['room'], meCoop: boolean): boolean {
+  const late = (info.baseN ?? info.start.seats.length) < info.start.seats.length;
+  return coopForParty(late ? info.party.filter((ls) => room.members.some((m) => m.seat === ls)) : info.party, room, meCoop);
 }
 
 /** K-774: chờ host xác nhận món tối đa từng này; quá hạn thì không trừ. */
