@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: đo xong vòng 3, đề xuất giảm nhẹ Phi Tiêu và tăng nhẹ Móng Vuốt của Sát Thủ, Dược Sĩ giữ nguyên; chờ chốt, game chưa đổi (K-251231-997).
 - Tài liệu: đặt ngưỡng cân bằng cho Người Gọi Thú (thú giúp bao nhiêu, đứng yên thì không được thắng) và cách đo trước khi mở nghề (K-251231-997).
 - (Tài liệu, chơi chung) Cách làm để bé rớt mạng lúc thắng, đang đứng ở Làng, tự đi cùng đội vào ván kế; game chưa đổi (K-260101-120).
 - Chốt 6 điểm còn hở: đang chơi cùng bạn thì khoá nút «Thử» nghề; bạn về sớm thì quái nhẹ theo bé còn lại; bé rớt mạng lúc thắng sẽ được đưa vào ván kế; Thành Cổ sẽ rút ngắn trước bản 1.0.3.

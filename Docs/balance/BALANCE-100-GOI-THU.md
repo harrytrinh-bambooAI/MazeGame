@@ -1,5 +1,5 @@
 # BALANCE-100-GOI-THU · Ngưỡng cân bằng Người Gọi Thú, kế hoạch đo, số mượn tạm
-Phiên bản: v1.00 · 2027-01-01 · (BA) Kane (BA-2) · thẻ K-251231-997 (S99-06, AC-099-11-4; gộp K-251231-979, K-260101-07)
+Phiên bản: v1.01 · 2027-01-01 · (BA) Kane (BA-2) · thẻ K-251231-997 (S99-06, AC-099-11-4; gộp K-251231-979, K-260101-07)
 
 **Là đề xuất, Mia (PO) quyết. Mọi số là [TẠM]. Chưa đo lượt nào của Gọi Thú.** Không sửa `src/`, US, PD.
 
@@ -98,21 +98,24 @@ AC-099-11-4 ghi Chromium; chạy cả 45 lượt trên Chromium tốn khoảng 3
 
 Nhóm 4 bài đo không phủ (bộ và `elements` không bật): kiểm bằng `vitest` của AC-099-7-3, ảnh hưởng là ước, không phải số đo.
 
-## 5. Bảng đề xuất số Sát Thủ, Dược Sĩ (vòng 3, K-890) — **CHỜ Helen báo đủ 137 lượt**
-Điền bằng `an890.py`. Chưa đủ thì không kết luận.
+## 5. Bảng đề xuất số Sát Thủ, Dược Sĩ (vòng 3, K-890)
+Helen báo đủ 137 / 137 lúc 21:06 ngày 01/01. Số dưới đây là tổng hợp của BA bằng `an890.py` trên `k890.csv` (s7–s9); **báo cáo chính thức của Helen chưa có**, lệch thì lấy của Helen. Helen đang thêm s10–s12 cho 2 ô nghề cũ vượt N1 (Xạ Thủ, Hộ Vệ ở Mỏ s8 hết 900 s).
 
-| Vũ khí | Khoá (`combat.json`) | Số `v0.9.9` | S giờ (±25 %) | S dps (≤ 100 %) | Vùng vượt trần | N1 / N2 / N5 | Đề xuất số | Ước sau đổi |
+| Vũ khí | Khoá (`combat.json`) | Số `v0.9.9` | S giờ (±25 %) | S dps (≤ 100 %) | Trần vùng | N1 / N2 / N5 | Đề xuất số [TẠM] | Ước sau đổi |
 |---|---|---|---|---|---|---|---|---|
-| Song Đao | `dagger.damageMul` | 0,60 | | | | | | |
-| Phi Tiêu | `ranged.shuriken.damageMul` | 0,42 | | | | | | |
-| Móng Vuốt | `claw.damageMul` | 1,20 | | | | | | |
-| **Sát Thủ** | cả nghề | | | | | | | |
-| Bình Ném | `ranged.flask.damageMul` | 1,30 | | | | | | |
-| Ống Phun | `ranged.bubbler.damageMul` | 0,19 | | | | | | |
-| Vạc Thuốc | `cauldron.damageMul` · `range` | 1,70 · 160 | | | | | | |
-| **Dược Sĩ** | cả nghề (thêm B-D ≤ 70 %) | | | | | | | |
+| Song Đao | `dagger.damageMul` | 0,60 | −6 % | 91 % | đạt | đạt | **giữ** | |
+| Phi Tiêu | `ranged.shuriken.damageMul` | 0,42 | −19 % | **110 %** | **Mỏ dps 136 %** | đạt | **0,35** | S dps 98 %, Mỏ 122 %, S giờ −11 % |
+| Móng Vuốt | `claw.damageMul` | 1,20 | +6 % | 97 % | đạt | **N5 Thành: trung vị hạ 4** (1 · 4 · 5) | **1,25** (xem dưới) | S dps 99 %, Đầm 113 %; số lần hạ: không ước được |
+| **Sát Thủ** | cả nghề | | −7 % | 99 % | | | đạt ở mức nghề | |
+| Bình Ném | `ranged.flask.damageMul` | 1,30 | +13 % | 73 % | đạt | đạt | giữ | |
+| Ống Phun | `ranged.bubbler.damageMul` | 0,19 | +16 % | 69 % | đạt (Thành giờ +48 %, sát trần +50 %) | đạt | giữ | |
+| Vạc Thuốc | `cauldron.damageMul` · `range` | 1,70 · 160 | +3 % | 90 % | đạt | đạt | giữ | |
+| **Dược Sĩ** | cả nghề (B-D: chiêu + độc tối đa 41 %) | | +11 % | 77 % | | | **Đạt, không đổi** | |
 
-Luật điền: (1) Đạt hết thì **không đổi số**; (2) trượt N4 hoặc trần dps thì giảm `damageMul` của đúng vũ khí đó; (3) trượt N3 vì chậm thì tăng `damageMul`, ghi ước theo thời gian mới = cũ ÷ m^0,8; (4) một khoá mỗi vũ khí mỗi lần; (5) trượt N1 / N2 / N5 ở một ô thì nêu ô và seed trước khi đề xuất số; (6) không đổi thước (PD-807).
+- Ước theo công thức: dps mới = cũ × (b × x + 1 − b), b = phần đòn thường đo được (Phi Tiêu 0,675; Vuốt 0,62); giờ mới = cũ ÷ hệ số^0,8. Chưa chạy.
+- **Móng Vuốt vướng hai luật:** PD-803 ghi «vượt N2 / N5 thì lên 1,35», nhưng 1,35 ước đẩy S dps lên **104 %**, trượt N4 (Pháp Sư vẫn trội). BA đề xuất 1,25, đo lại; nếu Thành còn trung vị > 3 thì Mia chọn giữa «trượt N5 ở một ô, ghi lý do» và «1,35, trượt N4». Số lần hạ 3 seed dao động lớn.
+- Đối chứng Mỏ bị kéo dài vì một lượt Xạ Thủ hết 900 s (trung bình 413 s, Pháp Sư 164 s). Vì vậy S giờ của mọi vũ khí đang **lạc quan về phía nhanh**; không đổi thước, chỉ ghi. Ghi nhận thêm cho nghề cũ (không đổi số): Xạ Thủ, Hộ Vệ có 1 lượt trượt N1.
+- Đổi số thì đo lại đúng vũ khí đó (15 lượt mỗi vũ khí, seed mới s13–s15 cùng đối chứng), ghép vào vòng 2 ở mục 3.4.
 
 ## 6. Câu cho Mia
 | # | Câu | Mặc định nếu không trả |
@@ -122,6 +125,8 @@ Luật điền: (1) Đạt hết thì **không đổi số**; (2) trượt N4 ho
 | Q-997-3 | Chromium chỉ 1 ô mỗi vũ khí mỗi vòng, còn lại headless (lệch chữ AC-099-11-4)? | Có, ghi lệch trong báo cáo |
 | Q-997-4 | Bốn nhóm số mượn: giữ cả bốn, kèm điều kiện đổi ở mục 4? | Giữ |
 | Q-997-5 | Gọi Thú trượt ngưỡng ở vòng 1 thì ai chỉnh? | Kane đề xuất một khoá mỗi vũ khí, Mia chốt, đo vòng 2; không thêm cơ chế |
+| Q-997-6 | Phi Tiêu 0,42 → 0,35? | Có |
+| Q-997-7 | Móng Vuốt 1,20 → 1,25 (thay vì 1,35 của PD-803)? | 1,25, đo lại |
 
 ## 7. Chưa chắc, chưa làm
 - Chưa chạy lượt Gọi Thú nào; ước T1 từ công thức một quái đứng yên.
@@ -130,4 +135,5 @@ Luật điền: (1) Đạt hết thì **không đổi số**; (2) trượt N4 ho
 - Bảng hệ 22 quái (S99-12) ngoài thẻ này.
 
 ## Lịch sử
+- v1.01 · 2027-01-01 · điền mục 5 bằng 137 lượt vòng 3; +Q-997-6, Q-997-7 · (BA) Kane
 - v1.00 · 2027-01-01 · tạo: ngưỡng N1..N5 + T1..T3, kế hoạch đo hai vòng, đề xuất 4 nhóm số, khung bảng Sát Thủ / Dược Sĩ · (BA) Kane
