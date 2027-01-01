@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- (Tài liệu, chơi chung) Kế hoạch kỹ thuật cho hai trò «Giữ Cổng» và «Giữ Đèn»: quái đi theo đường tới cổng thế nào, chơi một mình và mất mạng thì sao, chia việc cho đội làm; game chưa đổi (K-260101-78).
 - (Tài liệu, đổi nghề) Chốt cách nén và tải hình 30 cặp bé + nghề: hình giữ nguyên độ nét, máy chỉ tải hình của bé và của bạn trong phòng, mất mạng vẫn chơi được; game chưa đổi (K-260101-50).
 - Tài liệu: sửa yêu cầu đội 4–6 bé, Giữ Cổng và Giữ Đèn theo các điểm vừa chốt (bé còn một mình mà ngã thì đặt lại, nằm 8 giây, tối đa 6 quái đánh cổng / Đèn, xử lý khi bạn rời hay mất mạng lâu).
 - Tài liệu: chốt các chỗ chưa rõ của đội 4–6 bé và Giữ Cổng (ví dụ: bé còn lại một mình mà ngã thì đặt lại như cả đội ngã, Giữ Cổng nằm 8 giây).
