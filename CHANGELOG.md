@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: chốt các chỗ chưa rõ của đội 4–6 bé và Giữ Cổng (ví dụ: bé còn lại một mình mà ngã thì đặt lại như cả đội ngã, Giữ Cổng nằm 8 giây).
 - (Tài liệu, chơi chung 4–6 bé) Sửa kế hoạch kỹ thuật sau khi soát phần phòng đông: rõ máy chưa cập nhật vào phòng lớn thì sao, trùm không hồi máu quá mức khi đội đông, cách báo máy nào chơi được chế độ nào; game chưa đổi (K-260101-65).
 - Tài liệu: ghi vào yêu cầu 1.0.1 / 1.0.2 các điểm Mia mới chốt: ván Giữ Đèn 3–5 phút, năm trò một hàng, câu đọc mới chỉ việc cho năm vùng, ô dấu cộng xanh lá thay trái tim, định nghĩa «lượt trùm».
 - Chốt luật trò «Giữ Đèn» (ván 3–5 phút, chơi một mình quái chỉ tới một phía) và câu đọc mới cho năm vùng, nói bé làm gì ở đó (tài liệu, chưa có trong game).
