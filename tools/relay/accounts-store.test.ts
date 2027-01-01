@@ -73,7 +73,9 @@ function fakeUpstash(now: () => number) {
     }
   };
   /** `gate.hold`: gói lệnh khớp thì đứng chờ ngoài cửa (máy khác ghi xen vào), một lần. */
-  const gate: { hold?: (cmds: string) => Promise<void> | undefined; denyEval?: 'error' | 'network' | 'http' } = {};
+  const gate: { hold?: (cmds: string) => Promise<void> | undefined; denyEval?: 'error' | 'network' | 'http';
+    /** Lệnh ghi đè bản (`SET … XX`): bị từ chối / đứt trước khi tới kho / kho ghi xong rồi mới đứt. */
+    failSet?: 'reject' | 'lostBefore' | 'lostAfter' } = {};
   const fetch = (async (url: string, init: any) => {
     auths.push(init.headers.Authorization);
     await Promise.resolve();
@@ -83,6 +85,10 @@ function fakeUpstash(now: () => number) {
     const isEval = cmds.some((c) => c[0] === 'EVAL');
     if (isEval && gate.denyEval === 'network') throw new Error('ECONNRESET');
     if (isEval && gate.denyEval === 'http') return { ok: false, json: async () => ({}) };
+    const isPut = cmds.some((c) => c[0] === 'SET' && c.includes('XX'));
+    if (isPut && gate.failSet === 'reject') return { ok: true, json: async () => [{ error: 'OOM command not allowed' }] };
+    if (isPut && gate.failSet === 'lostBefore') throw new Error('ECONNRESET');
+    if (isPut && gate.failSet === 'lostAfter') { cmds.forEach(run); throw new Error('ECONNRESET'); }
     // Nhà cung cấp từ chối lệnh: trả {error} cho riêng lệnh đó; câu lỗi thật có thể lặp lại tham số.
     const out = cmds.map((c) => (c[0] === 'EVAL' && gate.denyEval ? { error: `NOPERM no permission to run 'eval' ${c.slice(2).join(' ')}` } : { result: run(c) }));
     return { ok: true, json: async () => out };
@@ -392,6 +398,20 @@ describe('K-844 · nhà cung cấp từ chối lệnh ghi nguyên tử: lùi v�
 
       expect((await put(4, 'cu', 9000)).body).toMatchObject({ saved: false, save: { mark: 'BI-MAT-NOI-DUNG' } });
       expect(await kept()).toBe('BI-MAT-NOI-DUNG');
+    } finally { warn.mockRestore(); }
+  });
+
+  it.each(['reject', 'lostBefore', 'lostAfter'] as const)('K-260101-15 · EVAL bị từ chối, lệnh ghi hỏng (%s): số đếm vẫn khớp kho, kho không đầy giả', async (how) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const { f, c, put } = await setup();
+      f.gate.denyEval = 'error';
+      f.gate.failSet = how;
+      for (let i = 0; i < 5; i++) expect((await put(5, 'x'.repeat(5000), 2000 + i)).status).toBe(503);
+      expect(Number(f.kv.get('mcas_b')!.v)).toBe(Buffer.byteLength(f.kv.get(`mcas_acc:${c.id}`)!.v));
+      f.gate.failSet = undefined;
+      expect((await put(6, 'sau', 9000)).body.saved).toBe(true);
+      expect(Number(f.kv.get('mcas_b')!.v)).toBe(Buffer.byteLength(f.kv.get(`mcas_acc:${c.id}`)!.v));
     } finally { warn.mockRestore(); }
   });
 
