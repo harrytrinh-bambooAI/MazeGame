@@ -110,6 +110,8 @@ html[data-pad-nav] .btn.close-x:focus { opacity: 1; text-shadow: 0 0 2px #000, 0
 .base-panel .base-head, .settings-bar, .station-bar, .help-bar, .jn-top, .panel:has(> .close-x.dlg) > h1:first-child, .panel:has(> .close-x.dlg) > h2:first-child, .panel:has(> .close-x.dlg) > h3:first-child { padding-right: 48px; box-sizing: border-box }
 .panel .btn.close-x.dlg, .panel .btn.close-x.inbar, .pc-panel .btn.pc-x { width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0 6px 0 0; font-size: 24px }
 .panel.station .btn.close-x.inbar { align-items: flex-start }
+/* K-260101-111 (BUG-K930-01): lớp phủ toàn màn (thẻ kỷ niệm, cảnh kết) — ✕ bám góc MÀN HÌNH nên phải tự lùi khỏi tai thỏ. */
+.mem-veil > .btn.close-x.dlg, .ending > .btn.close-x.dlg { top: var(--sa-t); right: var(--sa-r) }
 .pc-panel .btn.pc-x { position: absolute; top: 0; right: 0; margin: 0; display: flex; align-items: center; justify-content: flex-end }
 .jn-top { position: relative }
 

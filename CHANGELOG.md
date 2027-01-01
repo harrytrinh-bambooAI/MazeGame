@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Nút ✕ của thẻ kỷ niệm và cảnh kết không còn chui vào chỗ tai thỏ ở mép màn hình.
 - Máy đã bật «giảm chuyển động» thì game theo ngay: màn không rung, không chớp, thú không bay, không cần bật thêm công tắc. Bé hay bố mẹ đã tự bấm công tắc thì game giữ đúng lựa chọn đó.
 - Nội bộ: bài máy tự đi hết Lâu Đài được chờ tới 20 phút khi máy bận.
 - Thêm bài kiểm giữ lỗi cũ không quay lại: ở mê cung lớn nhất (Lâu Đài, 2 và 3 bé), bạn chơi cùng không còn bị đứng hình vì ảnh màn chơi quá lớn.
