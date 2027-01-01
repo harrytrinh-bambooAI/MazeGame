@@ -346,6 +346,13 @@ export class NetEncoder {
     }
   }
 
+  /** G1: chỗ `seat` đổi sang bé khác — delta kế gửi trọn bản ghi, kèm số 0 cho các trường chỉ có khi đang bật (máy khách gộp dồn bản ghi). */
+  private swapped = new Set<number>();
+  forgetSeat(seat: number) {
+    this.swapped.add(seat);
+    this.last.pt.delete(seat);
+  }
+
   /** Ảnh delta cho phát sóng (cập nhật phần "đã gửi"). */
   snapshot(): NetSnap {
     return this.build(false, true);
@@ -365,18 +372,19 @@ export class NetEncoder {
     // Anh hùng / quái / pet: bản ghi theo trường, chỉ trường đổi.
     const h: Record<string, Rec> = {};
     for (const x of w.heroes) {
-      const cur = heroRec(x, w.time);
+      const swap = this.swapped.has(x.seat);
+      const cur: Rec = swap ? { isu: 0, st: [0, 0], sdu: 0, ab: [0, 0, 0, 0], abs: '[]', ...heroRec(x, w.time) } : heroRec(x, w.time);
       if (!cur['st'] && L.h.get(x.seat)?.['st']) cur['st'] = [0, 0];
       if (!cur['sdu'] && L.h.get(x.seat)?.['sdu']) cur['sdu'] = 0;
       if (!cur['ab'] && L.h.get(x.seat)?.['ab']) cur['ab'] = [0, 0, 0, 0];
-      const prev = L.h.get(x.seat);
+      const prev = swap ? undefined : L.h.get(x.seat);
       const d = full ? cur : diffRec(prev, cur);
       if (d) h[x.seat] = d;
       // K-251231-990: ảnh đầy đủ riêng cho một máy cho thấy số khác số đã phát → đánh dấu trong nền delta, để số đó đổi ngược lại thì ảnh kế vẫn gửi.
       // Dấu là '?' chứ không xoá (K-260101-39 C-2): các dòng "hết trạng thái → gửi số 0" ở trên cần thấy trường đó ĐÃ từng ra ngoài.
       const ahead = full && !commit && prev ? diffRec(prev, cur) : null;
       if (ahead) L.h.set(x.seat, { ...prev, ...Object.fromEntries(Object.keys(ahead).map((k) => [k, '?'])) } as Rec);
-      if (commit) L.h.set(x.seat, cur);
+      if (commit) L.h.set(x.seat, cur), this.swapped.delete(x.seat);
     }
     if (Object.keys(h).length) out.h = h;
 

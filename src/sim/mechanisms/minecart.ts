@@ -208,6 +208,9 @@ registerMechanism({
         }
         return out;
       },
+      forgetSeat(seat: number) {
+        for (const c of carts) if (c.riding.includes(seat)) c.riding = c.riding.filter((x) => x !== seat);
+      },
       snapshot: () => carts.map((c) => [c.group, c.straight ? 1 : 0, c.state === 'done' ? 1 : 0]),
       restore(_w: World, data: unknown) {
         for (const [g, st, done] of (data as [string, number, number][] | null) ?? []) {

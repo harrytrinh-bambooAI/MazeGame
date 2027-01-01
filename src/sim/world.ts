@@ -363,7 +363,7 @@ export class World {
   private repairCartGo: { at: number; x: number; y: number } | null = null;
   private readonly stops: Spawn[] = [];
   /** Vùng làm chậm quái (kỹ năng gói II) và các đợt đòn đang chờ (gói III). */
-  readonly slowZones: { x: number; y: number; r: number; until: number; mul: number; veil?: boolean; drowsy?: boolean; follow?: number; poison?: { spec: PoisonSpec; seat: number; every: number; nextAt: number }; heal?: { pct: number; every: number; from: number } }[] = [];
+  readonly slowZones: { x: number; y: number; r: number; until: number; mul: number; veil?: boolean; drowsy?: boolean; follow?: number; /** Chỗ của bé tạo vùng (chỉ để `replaceSeat` dọn). */ seat?: number; poison?: { spec: PoisonSpec; seat: number; every: number; nextAt: number }; heal?: { pct: number; every: number; from: number } }[] = [];
   readonly strikes: { at: number; x: number; y: number; r: number; dmg: number; fx: string; seat?: number; stunMs?: number; healPct?: number; element?: string; shadow?: boolean; behind?: boolean; pull?: number; poison?: PoisonSpec; slow?: { ms: number; mul: number }; chain?: PoisonChain; /** GT-2: uid đã trúng, mỗi mục tiêu một lần (boss = -1). */ once?: Set<number> }[] = [];
   /** GT-2 (TECH-099 §2): vật thú đang đứng, theo thứ tự gọi. */
   readonly beasts: Beast[] = [];
@@ -2706,7 +2706,23 @@ export class World {
     if (this.heroes.length >= this.maxSeats) throw new Error(`World.addSeat: đã đủ ${this.maxSeats} chỗ`);
     if (!seat.stats) throw new Error('World.addSeat: thiếu stats');
     const i = this.heroes.length;
-    const hh = new Hero(this.seatStart(this.heroes[0]!.checkpoint, i), seat.stats, this.content.combat);
+    const hh = this.joinHero(seat, i, this.heroes[0]!.checkpoint);
+    this.heroes.push(hh);
+    const pet = this.joinPet(seat, hh);
+    if (pet) this.pets.push(pet);
+    this.partyN = this.heroes.length;
+    this.scale = partyScaleRow(this.content.combat, this.partyN);
+    if (this.creepBase) this.creep = this.buildCreep(this.creepBase);
+    this.emit({ type: 'seatBack', seat: i });
+    for (const m of this.mechs) m.inst.onRespawn?.(this, hh);
+    this.computePool();
+    this.refreshFlow(true);
+    return i;
+  }
+
+  /** Anh hùng của bé vào khi ván đang chạy: đứng ở chỗ `i` quanh `at`, bất tử ngắn. Dùng chung cho `addSeat` và `replaceSeat`. */
+  private joinHero(seat: PartySeat, i: number, at: Vec): Hero {
+    const hh = new Hero(this.seatStart(at, i), seat.stats, this.content.combat);
     hh.seat = i;
     hh.buffLive = this.heroes[0]!.buffLive;
     hh.applyGear(seat.gear);
@@ -2716,17 +2732,68 @@ export class World {
     if (this.classKit && seat.kit) hh.applyKit(seat.kit);
     if (this.creepBase) hh.gearShieldPct = Math.min(hh.gearShieldPct, this.content.combat.liveRules.gearShieldMax);
     hh.iframesUntil = this.time + this.scale.reviveIframesMs;
-    this.heroes.push(hh);
-    const petDef = seat.petId ? this.content.petById.get(seat.petId) : undefined;
-    if (seat.petId && petDef) this.pets.push(new Pet(seat.petId, { x: hh.pos.x - TILE * 0.6, y: hh.pos.y }, petDef, i));
-    this.partyN = this.heroes.length;
-    this.scale = partyScaleRow(this.content.combat, this.partyN);
+    return hh;
+  }
+  private joinPet(seat: PartySeat, h: Hero): Pet | null {
+    const def = seat.petId ? this.content.petById.get(seat.petId) : undefined;
+    return seat.petId && def ? new Pet(seat.petId, { x: h.pos.x - TILE * 0.6, y: h.pos.y }, def, h.seat) : null;
+  }
+
+  /**
+   * TECH-101 G1 (PD-821, PD-933): bé mới vào đúng chỗ `i` của bé đã rời hẳn, không giữ gì của bé cũ. `partyN` giữ nguyên, `powerN` tăng lại;
+   * sàn quái (`creep`) dựng lại theo các bé đang ngồi như `addSeat`, quái đang sống và máu trùm giữ nguyên. Chìa là của cả đội nên không mất.
+   * Người gọi (G2) trước `onRoom` kế tiếp phải bỏ ghế phòng đó khỏi `session.leftSeats` và đặt `info.party[i]` (còn -1 thì `retireSeat` gỡ luôn bé mới); lane cỗ máy gán sau.
+   */
+  replaceSeat(i: number, seat: PartySeat) {
+    const old = this.heroes[i];
+    if (!old) throw new Error(`World.replaceSeat: không có chỗ ${i}`);
+    if (!seat.stats) throw new Error('World.replaceSeat: thiếu stats');
+    this.removeSeat(i); // máy lỡ bước rời: gỡ trước (chìa, mục tiêu) rồi mới thay
+    this.forgetSeat(i);
+    const hh = this.joinHero(seat, i, (this.heroes.find((o) => o !== old && !o.removed) ?? old).checkpoint);
+    hh.keys = old.keys; // chỉ còn khi lúc rời không có ai nhận
+    this.heroes[i] = hh;
+    const pet = this.joinPet(seat, hh);
+    // Giữ thứ tự pet theo ghế: thứ tự này là thứ tự cập nhật (pet đánh có rút `rng`).
+    if (pet) {
+      const k = this.pets.findIndex((p) => p.ownerSeat > i);
+      this.pets.splice(k < 0 ? this.pets.length : k, 0, pet);
+    }
     if (this.creepBase) this.creep = this.buildCreep(this.creepBase);
+    this.emit({ type: 'seatReplaced', seat: i });
     this.emit({ type: 'seatBack', seat: i });
     for (const m of this.mechs) m.inst.onRespawn?.(this, hh);
     this.computePool();
     this.refreshFlow(true);
-    return i;
+  }
+
+  /** Xoá mọi thứ World nhớ về chỗ `i` ngoài bản thân anh hùng. Thêm trạng thái mới theo ghế thì xoá ở đây. */
+  private forgetSeat(i: number) {
+    const drop = <T>(list: T[], of: (x: T) => boolean) => {
+      for (let k = list.length - 1; k >= 0; k--) if (of(list[k]!)) list.splice(k, 1);
+    };
+    drop(this.pets, (p) => p.ownerSeat === i);
+    drop(this.beasts, (b) => b.seat === i);
+    drop(this.strikes, (s) => s.seat === i);
+    drop(this.roots, (r) => r.seat === i);
+    drop(this.barriers, (b) => b.fx !== 'spike' && b.ownerSeat === i);
+    drop(this.slowZones, (z) => z.seat === i || z.poison?.seat === i || z.follow === i);
+    drop(this.heroShots, (p) => p.ownerSeat === i);
+    for (const e of this.enemies) {
+      if (e.targetSeat === i) e.targetSeat = -1;
+      e.hitMask &= ~(1 << i);
+      if (e.poisonStacks > 0 && e.poisonSeat === i) e.poisonStacks = e.poisonDmg = e.poisonUntil = e.poisonNextAt = e.poisonSeat = 0;
+    }
+    this.boss?.forgetSeat(i);
+    this.engines?.forgetSeat(i);
+    for (const m of this.mechs) m.inst.forgetSeat?.(i);
+    for (const q of this.quests) delete q.vals?.[`p${i}`];
+    this.seatGoneAt.delete(i);
+    this.retired.delete(i);
+    // Dấu an toàn đã dùng hồi máu: chỗ 0 là khoá trơn, chỗ khác `<dấu>#<chỗ>` (xem `checkSafe`).
+    for (const k of this.usedSafes) if (i === 0 ? !k.includes('#') : k.endsWith(`#${i}`)) this.usedSafes.delete(k);
+    for (const h of this.heroes) if (h.reviveBy === i) (h.reviveBy = -1), (h.reviveMs = 0);
+    this.netEnc?.forgetSeat(i);
   }
 
   rejoinSeat(seat: number) {

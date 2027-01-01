@@ -50,6 +50,8 @@ export interface MechanismInstance {
   heroDrive?(w: World, h: Hero, input: HeroInput, dt: number): boolean;
   /** Màn sáng toàn bộ (không sương tối), vd đường xe mỏ chạy nhanh cần thấy đá phía trước. */
   lightAll?: boolean;
+  /** G1: chỗ `seat` đổi sang bé khác → bỏ trạng thái cơ chế đang giữ theo chỗ (trạng thái đặt lại qua `onRespawn` thì khỏi). */
+  forgetSeat?(seat: number): void;
   snapshot?(): unknown;
   restore?(w: World, data: unknown): void;
 }

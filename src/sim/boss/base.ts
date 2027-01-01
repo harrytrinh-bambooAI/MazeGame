@@ -432,6 +432,14 @@ export abstract class BossBase {
     return this.applyDamage(w, dmg, seat);
   }
 
+  /** G1: chỗ `seat` đổi sang bé khác → bỏ công trùm, dấu đã hồi máu, mục tiêu và độc của bé cũ. Lớp trùm có nhớ theo chỗ thì ghi đè. */
+  forgetSeat(seat: number) {
+    if (this.targetSeat === seat) this.targetSeat = -1;
+    this.healedMask &= ~(1 << seat);
+    if (seat < this.dealt.length) this.dealt[seat] = 0;
+    if (this.poisonStacks > 0 && this.poisonSeat === seat) this.poisonStacks = this.poisonDmg = this.poisonUntil = this.poisonNextAt = this.poisonSeat = 0;
+  }
+
   /** Máu thực mỗi ghế đã trừ (chỉ đếm khi có Giáp), để chia `dmgShare` lúc hạ. */
   private readonly dealt: number[] = [];
 

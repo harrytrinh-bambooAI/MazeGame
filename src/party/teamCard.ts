@@ -39,6 +39,9 @@ export class TeamTally {
   note(ev: SimEvent) {
     const s = (i: number | undefined) => (typeof i === 'number' && i >= 0 && i < ROOM_MAX_P6 ? (this.seats[i] ??= zero()) : undefined);
     switch (ev.type) {
+      case 'seatReplaced':
+        if (this.seats[ev.seat]) this.seats[ev.seat] = zero(); // bé mới ngồi chỗ cũ không nhận số của bé trước
+        return;
       case 'heroRevived': {
         const by = s(ev.by);
         if (by && ev.by !== ev.seat) by.revives++;
