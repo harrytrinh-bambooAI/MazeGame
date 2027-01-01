@@ -121,10 +121,10 @@ export function skillPopupLines(sk: Pick<SkillDef, 'behavior' | 'params'>, atk?:
   } else if (b === 'shield') {
     out.push(`🛡️ Chặn đòn phía trước ${sec(n('durationMs'))} giây (${Math.round(n('frontArcDeg'))}°)`);
     if (n('counterMul') > 0) dmg('⚔️ Phản đòn', n('counterMul'));
-    if (n('healTeamPct') > 0) out.push(`💚 Hồi cả đội ${pct(n('healTeamPct'))}% máu`);
+    if (n('healTeamPct') > 0) out.push(`🌿 Hồi cả đội ${pct(n('healTeamPct'))}% máu`);
   }
   if (n('stunMs') > 0) out.push(`😵 Choáng ${sec(n('stunMs'))} giây`);
-  if (n('healPct') > 0) out.push(`💚 Hồi ${pct(n('healPct'))}% máu khi trúng`);
+  if (n('healPct') > 0) out.push(`🌿 Hồi ${pct(n('healPct'))}% máu khi trúng`);
   // K-744: `slow_zone` không chậm (Vạc Độc, Vùng Hồi, Màn Đêm) thì không khuyên "đặt vùng chậm": độc dùng mẹo vùng quái tụ, còn lại ẩn.
   const tip = b === 'slow_zone' && n('slowMul') >= 1 ? (n('poisonStacks') > 0 ? TIP['rain'] : undefined) : TIP[b];
   return { kind: KIND[b], lines: out, tip };

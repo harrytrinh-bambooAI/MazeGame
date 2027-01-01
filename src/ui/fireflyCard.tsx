@@ -4,7 +4,7 @@ import type { App } from '@/app/App';
 import type { FireflyResult } from '@/app/fireflies';
 import './wave1b.css';
 
-const GOAL_ICON = { exit: '🚪', nodown: '❤️', all: '🧰' } as const;
+const GOAL_ICON = { exit: '🚪', nodown: '🛡️', all: '🧰' } as const;
 const GOAL_LABEL = { exit: 'Tới lối ra', nodown: 'Không ai ngã', all: 'Xong hết rương / hợp đồng' } as const;
 
 /** Con đom đóm (SVG nhỏ, sáng hay tắt). */

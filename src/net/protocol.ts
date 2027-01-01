@@ -45,7 +45,7 @@ export const CODE_LEN_INTERNET = 6;
 export const LAN_PATH = '/lan';
 
 /** Lời nhắn nhanh (nhãn dán) — gửi bằng chỉ số. */
-export const EMOTES = ['👋', '👍', '❤️', '😄', '😮', '🆘', '🎉', '⏳'] as const;
+export const EMOTES = ['👋', '👍', '💪', '😄', '😮', '🆘', '🎉', '⏳'] as const;
 
 export const Code = z.string().regex(/^(?:[0-9]{4}|[0-9]{6})$/);
 /** Chỗ trong PHÒNG: 0..5 (v7). Phòng thường chỉ dùng 0..2; relay không bao giờ gửi ghế ≥ 3 cho máy chưa có `p6`. */

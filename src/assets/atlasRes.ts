@@ -1,6 +1,7 @@
 // Bộ atlas dùng chung cho Phaser + icon DOM + sprite DOM (IN-53): @2x khi điện thoại dpr ≥ 1,5 HOẶC khung game bị phóng ≥ 1,5×
 // (máy tính dpr 1 cửa sổ Full HD: canvas 1280×720 CSS-phóng 1,5× thì mờ). Cùng công thức khung logic với src/game/viewport.ts.
 function pick(): '1' | '2' {
+  if (typeof window === 'undefined') return '1'; // vitest không DOM (setBenefits nay kéo Icon)
   const dpr = window.devicePixelRatio ?? 1;
   if (dpr >= 1.5) return '2';
   const lw = Math.max(window.innerWidth, window.innerHeight);

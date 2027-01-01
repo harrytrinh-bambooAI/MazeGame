@@ -15,6 +15,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Sửa (chơi chung): sau khi đổi chủ phòng, quái có sẵn vẫn đủ máu như trước, vật bổ trợ rơi mới không bị trùng (mất hình), khiên bong bóng không bị khiên đồ đè (K-251231-892).
 - Sửa: nếu dữ liệu một bạn trong máy bị hỏng, game chỉ lấy lại bản sao cho bạn đó; các bạn khác giữ nguyên phần đã chơi (K-251231-861).
 
+- Balo: xem món thuộc bộ 12 món thấy đủ các mốc thưởng mà không phải cuộn (máy màn nhỏ hiện mốc đang bật và mốc kế kèm 6 chấm); số so sánh và mũi tên không rớt dòng.
+- Không còn hình trái tim ngoài cây kỹ năng: máu hiện bằng bình đỏ, hồi máu là chiếc lá 🌿, biểu cảm số 2 thành 💪 «Cố lên», bạn đầy máu là ✅ (máy bản cũ vẫn chơi chung được).
 - Sửa hình chiêu bị cắt mép: cột lửa Núi Lửa, Bão Lửa, Thiên Lôi, Mưa Sét của Pháp Sư và 7 chiêu khác giờ hiện trọn hình; tầm đánh và sức mạnh giữ nguyên (K-251231-901, Dom).
 - Sửa (điện thoại, iPad): chạm nút Dừng, Balo, Dùng… thì cú chạm đó không còn bấm luôn vào nút vừa hiện dưới ngón tay (trước đây bé bị đưa sang «Chơi cùng») (K-251231-905).
 - Sửa: bản lưu hỏng mà không khôi phục được thì không còn báo «đã được khôi phục từ bản sao lưu» (K-251231-902).

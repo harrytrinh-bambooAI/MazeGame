@@ -151,7 +151,7 @@ export function PaperDoll(p: PaperDollProps) {
       </div>
       <ul class="doll-stats" aria-label="Chỉ số">
         <li class="doll-power" title="Chiến lực" data-testid="power"><span aria-hidden="true">⚡</span><b>{fmt(p.power)}</b></li>
-        <li title="HP"><Icon atlas="icons_core" frame="heart" size={16} /><b>{fmt(p.stats.hp)}</b></li>
+        <li title="HP"><Icon atlas="icons_core" frame="potion_hp" size={16} /><b>{fmt(p.stats.hp)}</b></li>
         <li title="Mana"><Icon atlas="icons_core" frame="mana" size={16} /><b>{fmt(p.stats.mana)}</b></li>
         <li><small>ATK</small><b>{fmt(p.stats.atk)}</b></li>
         <li><small>DEF</small><b>{fmt(p.stats.def)}</b></li>

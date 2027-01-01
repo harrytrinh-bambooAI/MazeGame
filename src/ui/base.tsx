@@ -764,7 +764,7 @@ function ItemDetail({ app, item }: { app: App; item: Readonly<ItemRecord> }) {
       </div>
       {SET_TIER_LIVE && item.setId && (
         <div class="set-tip" data-testid="set-tip">
-          <SetBenefits app={app} sets={[tipSet(app, view, item)]} />
+          <SetBenefits app={app} sets={[tipSet(app, view, item)]} fit />
         </div>
       )}
       {item.level > c.level && (

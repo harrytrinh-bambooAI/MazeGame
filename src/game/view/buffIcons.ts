@@ -56,8 +56,10 @@ function glyph(g: Phaser.GameObjects.Graphics, k: BuffId) {
       g.beginPath().moveTo(26, 28).lineTo(46, 48).lineTo(26, 68).strokePath();
       g.beginPath().moveTo(50, 28).lineTo(70, 48).lineTo(50, 68).strokePath();
       break;
-    case 'regen': // trái tim
-      g.fillCircle(38, 40, 12).fillCircle(58, 40, 12).fillTriangle(26.5, 46, 69.5, 46, 48, 71);
+    case 'regen': // chiếc lá + cuống (PD-819: không trái tim)
+      g.fillPoints([{ x: 72, y: 22 }, { x: 72, y: 44 }, { x: 64, y: 62 }, { x: 48, y: 68 }, { x: 34, y: 62 }, { x: 30, y: 48 }, { x: 38, y: 34 }, { x: 54, y: 24 }], true);
+      g.lineStyle(7, 0xffffff, 1).lineBetween(38, 60, 24, 76);
+      g.lineStyle(4, DISC.regen, 1).lineBetween(38, 60, 64, 32);
       break;
     case 'damage': // nổ gai
       g.fillPoints(star(8, 33, 17), true);
