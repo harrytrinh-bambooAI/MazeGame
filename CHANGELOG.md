@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- K-251231-736: cổng kiểm cuối 0.9.7 trên đúng mã sẽ phát hành: đạt, được gắn thẻ; các chỗ đỏ là do máy tải nặng hoặc do bài kiểm, không phải do game.
 - Kiểm thử 0.9.8: chạy 31 ca trên một máy (sách thành trang, khôi phục bản lưu, Sát Thủ, màn chào): 28 đạt, 3 đạt có ghi chú, không ca nào trượt; khung món đồ ở 932×430 còn chia 2 hàng và cắt giá dài.
 - K-251231-888: chạy 21 ca chơi hai máy và nâng cấp từ 0.9.6: không thấy mất dữ liệu; 1 lỗi: nút tải lại màu vàng đè lên ô nhiệm vụ khi chơi chung ở điện thoại ngang.
 - K-251231-841: chạy 18 ca giữ bản lưu và chiêu cấp 3 trên bản gộp 0.9.8: 16 đạt, 2 đạt kèm ghi chú, 0 lỗi mất dữ liệu; thấy 1 lỗi vẽ số sát thương lúc có lúc không.
