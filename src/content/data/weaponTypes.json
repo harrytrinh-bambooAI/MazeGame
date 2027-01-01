@@ -12,5 +12,8 @@
   { "id": "claw", "name": "Móng Vuốt Bóng", "hands": 2, "ranged": false, "descShort": "Cào vùng, nặng." },
   { "id": "flask", "name": "Bình Ném", "hands": 1, "ranged": true, "descShort": "Ném bình thuốc nổ vùng." },
   { "id": "cauldron", "name": "Vạc Thuốc", "hands": 2, "ranged": false, "descShort": "Vạc nở thuốc quanh mình." },
-  { "id": "bubbler", "name": "Ống Phun Bong Bóng", "hands": 1, "ranged": true, "descShort": "Phun chùm bong bóng ngắn." }
+  { "id": "bubbler", "name": "Ống Phun Bong Bóng", "hands": 1, "ranged": true, "descShort": "Phun chùm bong bóng ngắn." },
+  { "id": "whistle", "name": "Còi Thú", "hands": 1, "ranged": true, "descShort": "Thổi sóng còi, gọi thú." },
+  { "id": "beaststaff", "name": "Trượng Bạn Thú", "hands": 2, "ranged": true, "descShort": "Gọi thú nhảy vào một vùng." },
+  { "id": "vinewhip", "name": "Roi Dây Leo", "hands": 1, "ranged": false, "descShort": "Quất dây, trói quái." }
 ]

@@ -40,6 +40,7 @@ const CLASS_INFO: Record<ClassId, { blurb: string; ready: boolean; nameColor?: s
   mage: { blurb: 'Phép diện rộng, nhiều mana.', ready: true, nameColor: '#9777EF' },
   assassin: { blurb: 'Lướt nhanh, ẩn trong bóng đêm.', ready: true },
   alchemist: { blurb: 'Ném bình thuốc, độc quái, hỗ trợ bạn.', nameColor: '#FF4F9A', ready: true },
+  beastmaster: { blurb: 'Bạn của thú, gọi thú giúp sức.', ready: true },
 };
 
 import { Splash } from './splash';
@@ -625,7 +626,7 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
             </small>
           </label>
           <div class="classes">
-            {[...app.content.classes.values()].filter((c) => (c.id !== 'assassin' || app.cls2) && (c.id !== 'alchemist' || app.cls3)).map((c) => {
+            {[...app.content.classes.values()].filter((c) => (c.id !== 'assassin' || app.cls2) && (c.id !== 'alchemist' || app.cls3) && (c.id !== 'beastmaster' || app.cls4)).map((c) => {
               const info = CLASS_INFO[c.id];
               const hg = (HERO_PRESET[c.id]?.gender ?? gender) === 'female' ? 'f' : 'm';
               return (

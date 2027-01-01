@@ -54,7 +54,7 @@ describe.each(factories)('S99-14 sách đã có · $name', ({ make }) => {
     await b.svc.openCharacter(b.charId);
     expect([books(b), stack(b, 'page:skill')]).toEqual([0, total]);
     expect(await b.storage.getMeta('saveVersion')).toBe(SAVE_VERSION);
-    expect(SAVE_VERSION).toBe(5);
+    expect(SAVE_VERSION).toBe(6);
   });
 
   it('AC-SB-5: hai lượt mở cùng lúc không cộng hai lần', async () => {

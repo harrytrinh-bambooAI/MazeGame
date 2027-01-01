@@ -34,7 +34,8 @@ describe('icon chiêu phụ Trấn Phái', () => {
   });
 
   it('K-732: mọi hàng của Kho chiêu (hệ của 5 nghề + hàng Trấn Phái) có huy hiệu `kit_line_<id>` trong atlas', () => {
-    const lines = [...content.classKit.classes.flatMap((c) => c.lines.map((l) => l.id)), 'talent'];
+    // Gọi Thú: huy hiệu dòng chờ GT-8 (nghề ẩn sau ?cls4) — GT-8 bỏ bộ lọc.
+    const lines = [...content.classKit.classes.filter((c) => c.id !== 'beastmaster').flatMap((c) => c.lines.map((l) => l.id)), 'talent'];
     expect(lines.filter((id) => !frames.has(`kit_line_${id}`))).toEqual([]);
   });
 

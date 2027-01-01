@@ -260,6 +260,8 @@ export class App {
   readonly cls2 = typeof location !== 'undefined' && new URLSearchParams(location.search).has('cls2');
   /** Cờ `cls3` (0.9.7, S97-12): nghề Dược Sĩ (thẻ chọn nghề + cờ `hello.f`). Mặc định TẮT = y như 0.9.6; bật thử bằng `?cls3`. */
   readonly cls3 = typeof location !== 'undefined' && new URLSearchParams(location.search).has('cls3');
+  /** Cờ `cls4` (0.9.9, GT-1): nghề Người Gọi Thú. Mặc định TẮT = người chơi chưa thấy gì; bật thử bằng `?cls4`. */
+  readonly cls4 = typeof location !== 'undefined' && new URLSearchParams(location.search).has('cls4');
   readonly coop = typeof location !== 'undefined' && new URLSearchParams(location.search).has('coop');
   private lobbyKeepTimer: ReturnType<typeof setTimeout> | null = null;
   /** Chỉ hook test (`__mca.load`): hạt giống cho màn kế tiếp (dùng một lần) — cùng hạt giống + cùng input → cùng ván. */

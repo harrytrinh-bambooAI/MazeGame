@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ: đặt nền cho nghề Người Gọi Thú (đang ẩn, người chơi chưa thấy gì khác); bản lưu lên định dạng mới, nhân vật cũ giữ nguyên mọi thứ (K-251231-924).
 - Nội bộ: chuẩn bị tách «bé» (Bơ, Sữa, Kem) khỏi nghề cho phần đổi nghề sau này; người chơi chưa thấy gì khác (K-251231-919).
 - Sửa (chơi chung): ở màn đông quái nhất, các bạn vẫn được cập nhật đầy đủ định kỳ mà không bị giật hình (K-251231-915).
 - Sửa (chơi chung): ở màn rất nhiều quái, máy chủ phòng không còn bị ngắt mạng rồi nối lại do tin gửi quá lớn (K-251231-915).

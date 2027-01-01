@@ -29,7 +29,10 @@
     "claw": [{ "stat": "atk", "base": 5.5, "perLevel": 1.6 }],
     "flask": [{ "stat": "atk", "base": 3.5, "perLevel": 1.05 }, { "stat": "mana", "base": 4, "perLevel": 1.5 }],
     "cauldron": [{ "stat": "atk", "base": 5.5, "perLevel": 1.6 }],
-    "bubbler": [{ "stat": "atk", "base": 3.5, "perLevel": 1.05 }, { "stat": "mana", "base": 4, "perLevel": 1.5 }]
+    "bubbler": [{ "stat": "atk", "base": 3.5, "perLevel": 1.05 }, { "stat": "mana", "base": 4, "perLevel": 1.5 }],
+    "whistle": [{ "stat": "atk", "base": 3.5, "perLevel": 1.05 }, { "stat": "mana", "base": 4, "perLevel": 1.5 }],
+    "beaststaff": [{ "stat": "atk", "base": 5.5, "perLevel": 1.6 }],
+    "vinewhip": [{ "stat": "atk", "base": 3.5, "perLevel": 1.05 }, { "stat": "mana", "base": 4, "perLevel": 1.5 }]
   },
   "affixes": {
     "hp": { "name": "HP", "base": 5, "perLevel": 1.2, "decimals": 0 },
@@ -59,7 +62,8 @@
     "ranger": ["hp", "mana", "atk", "def", "speed", "cdr", "manaRegen"],
     "mage": ["hp", "mana", "atk", "def", "speed", "cdr", "manaRegen"],
     "assassin": ["hp", "mana", "atk", "def", "speed", "cdr", "manaRegen"],
-    "alchemist": ["hp", "mana", "atk", "def", "speed", "cdr", "manaRegen"]
+    "alchemist": ["hp", "mana", "atk", "def", "speed", "cdr", "manaRegen"],
+    "beastmaster": ["hp", "mana", "atk", "def", "speed", "cdr", "manaRegen"]
   },
   "craftVariants": {
     "attack": { "name": "Tấn công", "affixes": ["atk", "cdr", "speed", "hp", "mana"] },
@@ -67,7 +71,7 @@
     "energy": { "name": "Năng lượng", "affixes": ["mana", "manaRegen", "cdr", "atk", "hp"] }
   },
   "setRarityScale": [1.0, 1.4],
-  "defaultVariant": { "guardian": "defense", "ranger": "attack", "mage": "energy", "assassin": "attack", "alchemist": "energy" },
+  "defaultVariant": { "guardian": "defense", "ranger": "attack", "mage": "energy", "assassin": "attack", "alchemist": "energy", "beastmaster": "energy" },
   "price": {
     "base": 40,
     "perLevel": 14,

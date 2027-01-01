@@ -9,10 +9,10 @@ export type StatId = z.infer<typeof StatId>;
 
 const statBlock = z.object({ hp: z.number(), mana: z.number(), atk: z.number(), def: z.number() });
 
-export const ClassId = z.enum(['guardian', 'ranger', 'mage', 'assassin', 'alchemist']);
+export const ClassId = z.enum(['guardian', 'ranger', 'mage', 'assassin', 'alchemist', 'beastmaster']);
 export type ClassId = z.infer<typeof ClassId>;
 
-export const WeaponType = z.enum(['sword', 'hammer', 'bow', 'crossbow', 'beam_cannon', 'gun', 'wand', 'scepter', 'dagger', 'shuriken', 'claw', 'flask', 'cauldron', 'bubbler']);
+export const WeaponType = z.enum(['sword', 'hammer', 'bow', 'crossbow', 'beam_cannon', 'gun', 'wand', 'scepter', 'dagger', 'shuriken', 'claw', 'flask', 'cauldron', 'bubbler', 'whistle', 'beaststaff', 'vinewhip']);
 export type WeaponType = z.infer<typeof WeaponType>;
 
 export const SlotId = z.enum([
@@ -622,6 +622,8 @@ export const ItemTemplateSchema = z.object({
   cls2Only: z.boolean().optional(),
   /** Mẫu của nghề cờ `cls3` (Dược Sĩ, S97-12): như `cls2Only`, chỉ được chọn khi người nhận là Dược Sĩ. */
   cls3Only: z.boolean().optional(),
+  /** Mẫu của nghề cờ `cls4` (Người Gọi Thú, GT-1): chỉ được chọn khi người nhận là Người Gọi Thú. */
+  cls4Only: z.boolean().optional(),
   /** Chỉ nhận qua quà mốc nhiệm vụ (Vũ Khí Dẫn Lối) — không rơi, không bán, không craft. */
   questOnly: z.boolean().default(false),
   /** Vật phẩm nhiệm vụ (US-M4X-15, PD-426): không bán / vứt / tự bán / rơi ngẫu nhiên — chặn ở tầng nghiệp vụ. */
