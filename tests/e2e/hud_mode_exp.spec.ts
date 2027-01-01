@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { ALL_TUTORIALS } from './helpers';
+import { ALL_TUTORIALS, submitCreate } from './helpers';
 
 // HOTFIX 0.7.6 (K-251227-174): HUD mê cung hiện chế độ (📜 cốt truyện x/y · 🌀 tự do), chân dung + ⚡ chiến lực, nhãn EXP.
 // HOTFIX 0.7.7 (K-251227-178): khối góc trái cân đối, GIỐNG NHAU ở làng và mê cung. Ảnh: Docs/qa/hud-power/
@@ -22,10 +22,10 @@ async function boot(page: Page, v: { w: number; h: number }, levelId: string, se
     localStorage.setItem('mca.partyGuide.seen', '1');
   }, { tutorialSeen: ALL_TUTORIALS, coachDone: ['*'] });
   await page.goto('/?res=1');
-  await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible();
+  await expect(page.getByTestId('register-name')).toBeVisible();
   await page.getByTestId('register-name').click();
   await page.keyboard.type('Kem');
-  await page.getByTestId('start').click();
+  await submitCreate(page, 'click');
   await page.waitForFunction(() => !!window.__mca?.maze(), null, { timeout: 30_000 }); // chờ màn khởi đầu xong, tránh nó nạp đè màn làng
   expect(await page.evaluate(([id, seed]) => window.__mca!.load(id, 'guardian', seed), [levelId, seed])).toBe(true);
   await page.waitForFunction(() => !!(window.__mca!.hud() as unknown as { powerText?: { text: string } } | null)?.powerText?.text);

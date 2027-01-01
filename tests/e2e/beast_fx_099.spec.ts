@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 // K-251231-987: chụp hiệu ứng Người Gọi Thú ĐÚNG KHUNG. Vòng lặp game ngủ, bài tự bước từng khung 1/60 s tới khi hình của chiêu
 // hiện ra rồi mới chụp (không chờ giờ cố định, không phụ thuộc máy tải). Kèm giảm chuyển động và số đo khung hình.
@@ -52,10 +52,9 @@ const SETUP = `m.god = true; h.setFacing(1, 0);
 async function enter(page: Page) {
   await skipTutorials(page);
   await page.goto('/?res=1&cls4');
-  await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible({ timeout: 90_000 });
-  await page.locator('.class-card', { has: page.getByTestId('head-beastmaster') }).click();
+  await expect(page.getByTestId('register-name')).toBeVisible({ timeout: 90_000 });
   await page.getByTestId('register-name').fill('Bo');
-  await page.keyboard.press('Enter');
+  await submitCreate(page, 'enter', 'beastmaster');
   await waitForMaze(page);
   await page.evaluate("window.__mca.app.play(window.__mca.app.store.get().charId, 'gen:forest:ch970-1')");
   await page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'gen:forest:ch970-1' && !!window.__mca?.hud(), null, { timeout: 90_000 });

@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 // K-251229-392 · Full HD nét: canvas backing ≥ khổ hiển thị × DPR (có trần theo thiết bị), khổ điện thoại không đổi.
 // Đo canvas Phaser + canvas splash + ảnh DOM bị phóng. Ảnh: PHASE=before|after.
@@ -92,7 +92,7 @@ for (const s of SIZES.filter((x) => !only.length || only.includes(x.id))) {
     await expect(page.getByTestId('register-name')).toBeVisible();
     await measure(page, s, '2-register', rows);
     await page.getByTestId('register-name').fill('Bo');
-    await page.getByTestId('start').click();
+    await submitCreate(page, 'click');
     await waitForMaze(page);
     await page.waitForTimeout(800);
     await measure(page, s, '3-maze-hud', rows);

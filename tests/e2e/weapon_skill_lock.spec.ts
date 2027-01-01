@@ -1,5 +1,5 @@
 import { expect, devices, test, type Browser, type Page } from '@playwright/test';
-import { ALL_TUTORIALS, newGameByKeyboard, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, newGameByKeyboard, waitForMaze, submitCreate } from './helpers';
 
 // Charlie K-251227-199: chiêu khóa theo vũ khí. Cầm Kiếm không gắn / không tung được chiêu Búa (cảm ứng 667×375, phím + tay cầm 1920×1080);
 // mặc vũ khí trong ván qua Balo (đường thường) → hero.weapon + ô chiêu đổi ngay (BUG-K184-01).
@@ -99,7 +99,7 @@ test('cảm ứng 667×375: cầm Kiếm, chiêu Búa không tung được', asy
   await page.goto('/?res=1');
   await page.getByTestId('register-name').tap();
   await page.keyboard.type('Bo');
-  await page.getByTestId('start').tap();
+  await submitCreate(page, 'tap');
   await waitForMaze(page);
   const n = await app<{ hammerName: string; swordName: string }>(
     page,

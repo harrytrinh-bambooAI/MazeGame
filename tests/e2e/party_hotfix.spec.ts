@@ -3,7 +3,7 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 const OUT = 'Docs/qa/party-hotfix';
 mkdirSync(OUT, { recursive: true });
@@ -40,7 +40,7 @@ for (const { w, h } of SIZES) {
         await skipTutorials(page);
         await page.goto('/?res=1');
         await page.getByTestId('register-name').fill(name);
-        await page.keyboard.press('Enter');
+        await submitCreate(page);
         await waitForMaze(page);
         await page.goto(`/?res=1&lobby&lan=127.0.0.1:${relay.port}`);
         await expect(page.getByTestId('lobby')).toBeVisible({ timeout: 30_000 });
@@ -64,7 +64,7 @@ for (const { w, h } of SIZES) {
       await skipTutorials(page);
       await page.goto('/?res=1');
       await page.getByTestId('register-name').fill('Bo');
-      await page.keyboard.press('Enter');
+      await submitCreate(page);
       await waitForMaze(page);
       await page.waitForTimeout(1200);
       const d = await dotInfo(page);
@@ -162,7 +162,7 @@ for (const { w, h } of SIZES) {
         await skipTutorials(page);
         await page.goto('/?res=1');
         await page.getByTestId('register-name').fill('Sua');
-        await page.keyboard.press('Enter');
+        await submitCreate(page);
         await waitForMaze(page);
         const labels = () => page.evaluate(() => { const h = window.__mca!.hud() as any; return [h.skillK, h.skillL, h.skillSp].map((s: any) => s.list[2].text as string); });
         await page.evaluate(`(async () => { const app = window.__mca.app; app.updateSettings({ cheats: true }); await app.runCheat('level 5'); })()`);

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { TUTORIALS } from '../../src/app/tutorials';
-import { newGameByKeyboard, skipTutorials, waitForMaze } from './helpers';
+import { newGameByKeyboard, skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 // Lấp khoảng trống test của US-UI-07 (Cẩm nang có tranh), US-UI-08 (mọi màn DOM dùng được bằng bàn phím),
 // US-UI-12 (số phiên bản ở tiêu đề / Cài đặt / Tạm dừng) và US-VIS-06 (đồng hồ ngày/đêm trên HUD + nhạc đổi theo).
@@ -192,7 +192,7 @@ test('UI-08 · mọi màn chính đi được chỉ bằng bàn phím (Tab, Ente
   counts.register = await kbAudit(page, 'Đăng ký', OVERLAY);
   await page.getByTestId('register-name').focus();
   await page.keyboard.type('Phim');
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   await run(page, `const id = app.store.get().charId; await app.cmd('dev.grant', { gold: 5000, exp: 20000, flags: ['workshop_unlocked', 'recipe:moss_weapon', 'boss:moss_bear'], stacks: { 'mat:moss_shard': 30, 'use:hp_potion': 2 } }); app.bump();`);
 

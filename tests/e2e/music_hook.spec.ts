@@ -1,13 +1,13 @@
 // Hook test `__mca.setMusicPhase` (TC-M4CASTLE-23-1): ép nhạc ngày/đêm/boss của vùng hiện tại, không cần đánh tới boss.
 import { expect, test } from '@playwright/test';
-import { ALL_TUTORIALS } from './helpers';
+import { ALL_TUTORIALS, submitCreate } from './helpers';
 
 test('setMusicPhase: Lâu Đài ngày 120 → đêm 96 (8 s) → boss 140, null trả lại nhạc tự động', async ({ page }) => {
   test.setTimeout(120_000);
   await page.addInitScript((ids) => localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids, coachDone: ['*'] })), ALL_TUTORIALS);
   await page.goto('/?res=1');
   await page.getByTestId('register-name').fill('Bơ');
-  await page.keyboard.press('Enter'); // thao tác người dùng → mở khoá WebAudio
+  await submitCreate(page); // thao tác người dùng → mở khoá WebAudio
   await page.waitForFunction(() => !!window.__mca?.maze(), null, { timeout: 30_000 });
   expect(await page.evaluate(() => window.__mca!.load('gen:sun_moon_castle:e2e', 'ranger', 'music-1'))).toBe(true);
   expect(await page.evaluate(() => window.__mca!.maze()!.world.level.regionId)).toBe('sun_moon_castle');
@@ -33,7 +33,7 @@ test('setMusicPhase boss + GĐ: Thành Cổ GĐ2 thêm guitar, GĐ3 thêm dây +
   await page.addInitScript((ids) => localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids, coachDone: ['*'] })), ALL_TUTORIALS);
   await page.goto('/?res=1');
   await page.getByTestId('register-name').fill('Bơ');
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await page.waitForFunction(() => !!window.__mca?.maze(), null, { timeout: 30_000 });
   expect(await page.evaluate(() => window.__mca!.load('gen:gear_citadel:e2e', 'ranger', 'music-2'))).toBe(true);
 

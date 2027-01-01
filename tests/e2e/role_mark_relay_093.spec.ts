@@ -6,7 +6,7 @@ const RELAY_PORT = Number(process.env['RELAY_PORT'] ?? 5309);
 test.skip(!RELAY_URL, 'đặt VITE_RELAY_URL=ws://127.0.0.1:5309/lan');
 import { expect, test, type Page } from '@playwright/test';
 import { startRelayServer } from '../../tools/relay/relay-server.mjs';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 const VPS = [
   { name: '667x375', width: 667, height: 375 },
@@ -34,7 +34,7 @@ for (const vp of VPS) {
         await skipTutorials(page);
         await page.goto('/?res=1');
         await page.getByTestId('register-name').fill(name);
-        await page.keyboard.press('Enter');
+        await submitCreate(page);
         await waitForMaze(page);
         await page.goto('/?res=1&lobby&coop');
         await expect(async () => {

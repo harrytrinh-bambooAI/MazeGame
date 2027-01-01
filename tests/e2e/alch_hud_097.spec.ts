@@ -20,15 +20,17 @@ for (const vp of [{ name: '667x375', width: 667, height: 375 }, { name: '932x430
       const shot = (n: string) => page.screenshot({ path: `${SHOTS}/${vp.name}-${n}.png` });
       await skipTutorials(page);
       await page.goto('/?res=1&cls3');
-      await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible({ timeout: 60_000 });
-      await page.locator('.class-card', { has: page.getByTestId('head-alchemist') }).click();
-      await expect(page.getByTestId('lobby-hero-alchemist')).toBeVisible();
-      await expect(page.locator('.class-card.selected .class-ico .icon:not(.ph)')).toHaveCount(1);
+      await expect(page.getByTestId('register-name')).toBeVisible({ timeout: 60_000 });
+      // US-100-1: bước 1 chọn bé (gõ tên), bước 2 chọn nghề.
+      await page.getByTestId('register-name').fill('Bo');
+      await page.getByTestId('next-step').click();
+      await page.getByTestId('class-alchemist').click();
+      await expect(page.getByTestId('lobby-hero')).toBeVisible();
+      await expect(page.locator('[data-testid=class-alchemist][aria-checked=true] .ts-name .icon:not(.ph)')).toHaveCount(1);
       await page.waitForTimeout(1500);
       expect(await noScroll(page)).toEqual({ dy: 0, dx: 0 });
       await shot('1-the-nghe');
-      await page.getByTestId('register-name').fill('Bo');
-      await page.keyboard.press('Enter');
+      await page.getByTestId('start').press('Enter');
       await waitForMaze(page);
       await page.evaluate("window.__mca.app.play(window.__mca.app.store.get().charId, 'gen:forest:ch706-1')");
       await page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'gen:forest:ch706-1' && !!window.__mca?.hud(), null, { timeout: 60_000 });

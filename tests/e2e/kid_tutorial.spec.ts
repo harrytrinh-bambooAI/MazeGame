@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { expect, devices, test, type Browser, type CDPSession, type Page } from '@playwright/test';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 // Hướng dẫn bằng hình cho bé chưa biết đọc: "Bé học chơi" (coach) chạy theo thao tác chạm thật, mũi tên chỉ đúng nút thật,
 // bỏ qua luôn được, thẻ hướng dẫn dạng tranh vừa màn hình điện thoại, đọc to bằng giọng Việt (speechSynthesis giả).
@@ -97,11 +97,11 @@ const overlap = (a: R, b: R) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y 
 
 async function create(page: Page, name = 'Kem') {
   await page.goto('/?res=1');
-  await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible();
+  await expect(page.getByTestId('register-name')).toBeVisible();
   await page.getByTestId('register-name').tap();
   await page.keyboard.type(name);
   await expect(page.getByTestId('register-msg')).toContainText('Tên dùng được');
-  await page.getByTestId('start').tap();
+  await submitCreate(page, 'tap');
   await waitForMaze(page);
 }
 
@@ -308,7 +308,7 @@ test('KID · bàn phím (máy tính): coach hiện phím W A S D, J, Tab, E — 
   const page = await ctx.newPage();
   await page.goto('/?res=1');
   await page.getByTestId('register-name').fill('Bep');
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   await expect(page.getByTestId('coach')).toBeVisible({ timeout: 10_000 });
   await expect(page.getByTestId('coach-ring')).toHaveCount(0);

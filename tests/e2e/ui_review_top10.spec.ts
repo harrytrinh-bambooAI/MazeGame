@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync } from 'node:fs';
 import { expect, devices, test, type Browser, type Page } from '@playwright/test';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 // DES-UI-REVIEW-01 top 10 #3 #5 #8 #9 (K-251226-28): tab Cài đặt chỉ icon + công tắc, coach không bị ép chữ / không đè toast,
 // hàng đợi thẻ hướng dẫn, đăng ký thẻ nghề có hình, nút đóng ✖ chung, nút vô hiệu chung. Ở 667×375 và 932×430.
@@ -29,10 +29,10 @@ const noScroll = (page: Page) => page.evaluate(() => ({ x: document.documentElem
 
 async function create(page: Page, name = 'Kem') {
   await page.goto('/?res=1');
-  await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible();
+  await expect(page.getByTestId('register-name')).toBeVisible();
   await page.getByTestId('register-name').tap();
   await page.keyboard.type(name);
-  await page.getByTestId('start').tap();
+  await submitCreate(page, 'tap');
   await waitForMaze(page);
 }
 
@@ -41,24 +41,33 @@ for (const v of SIZES) {
     test('#8 đăng ký: thẻ nghề có hình, không đoạn hướng dẫn, nút ≥ 44, không cuộn; nút ▶ Chơi bật khi tên điền sẵn, vô hiệu kiểu chung khi tên rỗng', async ({ browser }) => {
       const { ctx, page } = await phone(browser, v, { tutorialSeen: SEEN_BUT_MOVE, coachDone: ['*'] });
       await page.goto('/?res=1');
-      await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible();
-      const cards = page.locator('.lobby-reg .class-card');
-      expect(await cards.count()).toBeGreaterThanOrEqual(3);
-      await expect(page.locator('.lobby-reg .class-card .head-pic').first()).toBeVisible();
-      await expect(page.locator('.lobby-reg .class-blurb')).toHaveCount(0);
-      await expect(page.locator('.lobby-reg')).not.toContainText('Nhập tên của bạn rồi bấm');
-      for (const c of await cards.all()) expect((await c.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-      const start = page.getByTestId('start');
-      // DR-04-05-SPEC (PD-561): tên điền sẵn → ▶ Chơi sáng; chỉ mờ khi busy hoặc tên có vấn đề (K-251231-546, BUG-K530-01).
+      await expect(page.getByTestId('register-name')).toBeVisible();
+      // US-100-1: màn tạo hai bước – bước 1 thẻ bé, bước 2 thẻ nghề.
+      const opacity = async (id: string) => Number(await page.getByTestId(id).evaluate((el) => getComputedStyle(el).opacity));
+      const common = async (cards: ReturnType<Page['locator']>, pic: string, min: number) => {
+        expect(await cards.count()).toBeGreaterThanOrEqual(min);
+        await expect(cards.first().locator(pic).first()).toBeVisible();
+        await expect(page.locator('.lobby-reg .class-blurb')).toHaveCount(0);
+        await expect(page.locator('.lobby-reg')).not.toContainText('Nhập tên của bạn rồi bấm');
+        for (const c of await cards.all()) expect((await c.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+        const sc = await noScroll(page);
+        expect(sc.y, 'không cuộn dọc').toBeLessThanOrEqual(0);
+        expect(sc.x).toBeLessThanOrEqual(0);
+      };
+      await common(page.locator('.lobby-reg .ts-kids .ts-card'), '.icon:not(.ph)', 3);
+      // DR-04-05-SPEC (PD-561): tên điền sẵn → nút chính sáng; chỉ mờ khi busy hoặc tên có vấn đề (K-251231-546, BUG-K530-01).
+      const next = page.getByTestId('next-step');
       await expect(page.getByTestId('register-name')).not.toHaveValue('');
-      await expect(start).toBeEnabled();
-      expect(Number(await start.evaluate((el) => getComputedStyle(el).opacity))).toBeGreaterThan(0.41);
+      await expect(next).toBeEnabled();
+      expect(await opacity('next-step')).toBeGreaterThan(0.41);
       await page.getByTestId('register-name').fill('');
-      await expect(start).toBeDisabled();
-      expect(Number(await start.evaluate((el) => getComputedStyle(el).opacity))).toBeLessThanOrEqual(0.41);
-      const sc = await noScroll(page);
-      expect(sc.y, 'không cuộn dọc').toBeLessThanOrEqual(0);
-      expect(sc.x).toBeLessThanOrEqual(0);
+      await expect(next).toBeDisabled();
+      expect(await opacity('next-step')).toBeLessThanOrEqual(0.41);
+      await page.getByTestId('register-name').fill('Kem');
+      await next.tap();
+      await common(page.locator('.lobby-reg .ts-classes .ts-card'), '.ts-pic .asprite', 3);
+      await expect(page.getByTestId('start')).toBeEnabled();
+      expect(await opacity('start')).toBeGreaterThan(0.41);
       await page.waitForTimeout(500);
       await page.screenshot({ path: `${OUT}/after-01-dang-ky-${v.w}x${v.h}.png` });
       await ctx.close();

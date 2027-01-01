@@ -2,7 +2,7 @@
 // Chạy: PW_PORT=5380 npx playwright test -c playwright.config.ts --workers=1 tests/e2e/lan_host_reload.spec.ts
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 let relay: LanServer;
 test.beforeAll(async () => {
@@ -35,7 +35,7 @@ async function newPlayer(browser: Browser, name: string, size: { width: number; 
   }, [...ALL_TUTORIALS, 'partyHelp', 'partyRevive']);
   await page.goto('/?res=1');
   await page.getByTestId('register-name').fill(name);
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   await page.goto(lobbyUrl());
   await expect(page.getByTestId('lobby')).toBeVisible({ timeout: 30_000 });

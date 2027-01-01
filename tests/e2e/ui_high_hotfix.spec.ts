@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 // Hotfix 0.7.3 (K-251227-149): lỗi giao diện NẶNG của Docs/design/UI-REVIEW-IP14PM.md trên 932×430 (iPhone 14 Pro Max ngang) + 667×375.
 // Mỗi ca: không chồng lấn (boundingBox), nút ≥ 44 px, không cuộn dọc. Ảnh: UIHF_OUT (mặc định Docs/qa/ui-high-hotfix/after).
@@ -22,7 +22,7 @@ async function boot(page: Page, size: Size, opts: { tutorials?: boolean } = {}) 
   await expect(page.getByTestId('register-name')).toBeVisible();
   await page.getByTestId('register-name').click();
   await page.keyboard.type('Bao');
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   await page.waitForTimeout(500);
 }
