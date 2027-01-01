@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Bài kiểm giọng đọc và tầm nhìn ban đêm đo theo khung hình, máy chậm vẫn đo đúng.
 - Sảnh đăng ký: đổi Nam/Nữ hay đổi pet khi hình chưa tải xong thì hình vẫn hiện ra sau đó, không còn ô trống mãi (K-260101-167).
 - Nội bộ: thêm bài kiểm tự động cho việc tải hình ba nghề mới khi cần (mất mạng, chơi chung, Làng) (K-260101-168).
 - Bé không chơi Sát Thủ / Dược Sĩ / Gọi Thú phải tải ít hơn khoảng 32 MB: hình ba nghề này chỉ tải khi có bé nghề đó (đang chơi, trong phòng hay đang xem ở màn tạo bé); bé nghề đó vẫn chơi đủ hình khi mất mạng (K-260101-168).

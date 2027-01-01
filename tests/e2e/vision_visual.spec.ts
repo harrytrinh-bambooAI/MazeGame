@@ -139,7 +139,7 @@ async function login(page: Page, res: 1 | 2) {
   page.on('pageerror', (e) => console.log('PAGEERROR', e.message));
   await page.addInitScript(() => localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ['move', 'telegraph', 'loot', 'skillK', 'night', 'shop', 'autosell', 'workshop', 'pet', 'hazard'] })));
   await page.goto(`/?res=${res}`);
-  await expect(page.getByTestId('register-name')).toBeFocused();
+  await expect(page.getByTestId('register-name')).toBeFocused({ timeout: 30_000 });
   await page.keyboard.type('Sang');
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => !!window.__mca?.maze(), null, { timeout: 30_000 });
@@ -212,7 +212,8 @@ test('quái: hiện đúng khi trong tầm nhìn, ẩn khi ngoài tầm (khớp 
         }
       }
     }, [t.tx, t.ty]);
-    await page.waitForTimeout(250);
+    // Quái hiện dần 20 % mỗi khung: chờ theo khung (8 khung = 83 %), không theo ms, để máy chậm cũng đo đúng.
+    await page.evaluate(() => new Promise<void>((done) => { let n = 0; const f = () => (++n >= 8 ? done() : requestAnimationFrame(f)); requestAnimationFrame(f); }));
     const rows = await page.evaluate(() => {
       const m = window.__mca!.maze()! as unknown as { enemyViews: Map<number, { sprite: { alpha: number }; enemy: { state: string; hidden: boolean; pos: { x: number; y: number } } }>; world: import('@/sim/world').World };
       const w = m.world;
