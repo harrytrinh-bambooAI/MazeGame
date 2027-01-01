@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Đổi nghề (chưa mở): bản vẽ 3D không còn ghi đè lượt mê cung dở khi thoát từ Phòng Thử.
 - Đổi nghề (chưa mở): thêm lưới chống kẹt, bắt đầu ván thật thì chế độ thử luôn tắt (ván luôn được lưu).
 - Đổi nghề (chưa mở): đang giữa ván (kể cả mở balo, Căn cứ) thì không vào Phòng Thử được, hiện 🔒.
 - Đổi nghề (chưa mở): vào Phòng Thử từ Căn cứ không còn làm mất ⭐ Thuần Thục của ván vừa chơi.

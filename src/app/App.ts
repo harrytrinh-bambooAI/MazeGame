@@ -632,7 +632,8 @@ export class App {
 
   async saveMaze(levelId: string, runId: string, state: unknown) {
     const charId = this.store.get().charId;
-    if (!charId || isShortRun(levelId)) return; // màn ngắn Đợt 2 không lưu lượt dở
+    // Phòng Thử không có lượt dở: bản 3D ghi lúc đóng, sau khi chế độ thử đã tắt → chặn ngay đây (che cả 2D lẫn 3D).
+    if (!charId || levelId === PRACTICE_ID || isShortRun(levelId)) return; // màn ngắn Đợt 2 không lưu lượt dở
     // Bước chuỗi của ván (và đã làm xong chưa) đi theo lượt dở: tải lại rồi chơi tiếp vẫn nhận thưởng chuỗi.
     const chain = this.chainRuns.get(levelId);
     const saved = chain && state && typeof state === 'object' ? { ...state, chain: { ...chain, done: this.chainDone.has(levelId) } } : state;
