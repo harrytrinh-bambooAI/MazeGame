@@ -7,6 +7,7 @@ import { talentLaneOf } from '@/domain/character/talents';
 import { hintSetOf, suggestLanes } from './laneHintModel';
 import { elClass, loiIcon } from './talentTab';
 import { elOf } from './talentModel';
+import { TRY_LOCK_TEXT } from './classPad';
 import { HERO_GATE } from '@/domain/commands/heroCommands';
 import './laneHint.css';
 
@@ -75,8 +76,8 @@ export function LaneHint({ app, c, onClose, onPicked }: { app: App; c: Character
               return HERO_GATE.live ? (
                 <div class="lh-row" key={l.id}>
                   {card}
-                  <button type="button" class="tp-btn lh-try" data-nav data-testid="lane-hint-try" data-lane={l.id} aria-label={`Thử ${l.name}`} onClick={() => tryLane(l.id)}>
-                    <span aria-hidden="true">🎯</span> Thử
+                  <button type="button" class="tp-btn lh-try" data-nav data-testid="lane-hint-try" data-lane={l.id} aria-label={`Thử ${l.name}`} aria-disabled={app.tryLock()} onClick={() => (app.tryLock() ? app.toast(`🔒 ${TRY_LOCK_TEXT}`, 'warn') : tryLane(l.id))}>
+                    <span aria-hidden="true">{app.tryLock() ? '🔒👫' : '🎯'}</span> Thử
                   </button>
                 </div>
               ) : (

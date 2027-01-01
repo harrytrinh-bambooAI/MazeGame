@@ -34,6 +34,8 @@ export interface GameService {
   /** Dựng nhân vật tạm từ bản thật (đã mở) và chặn ghi tới `endTrial`. */
   startTrial(charId: string, build: (real: CharacterView) => CharacterView): CharacterView;
   endTrial(): void;
+  /** Đang ghi lệnh đổi nghề: vào thử lúc này thì phần dựng lại sau lệnh đọc nhầm nhân vật tạm. */
+  readonly changingHero: boolean;
   /** Khởi tạo: mở DB, kiểm toàn vẹn, khôi phục backup nếu cần. */
   init(): Promise<void>;
   listCharacters(): Promise<CharacterRecord[]>;

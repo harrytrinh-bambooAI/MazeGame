@@ -227,6 +227,7 @@ for (const size of SIZES) {
     await expect(page.getByTestId('dnp-change')).toHaveAttribute('aria-disabled', 'true');
     await app(page, 'app.tradeOpen = false; app.waitSess = {}');
     await expect(page.getByTestId('dnp-note')).toContainText('Chơi xong với bạn rồi đổi nhé');
+    await expect(page.getByTestId('dnp-try')).toHaveAttribute('aria-disabled', 'true'); // PD-950
     await expectFits(page, `B4 ${w}`);
     await shot(page, `B4-${w}`);
     await app(page, 'app.waitSess = null');

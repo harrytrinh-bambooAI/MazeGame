@@ -39,6 +39,18 @@ async function setup(open: 'all' | 'live' | 'off' = 'all') {
 }
 
 describe('App · Phòng Thử', () => {
+  it('PD-950: đang giữ chỗ trong sảnh chưa bắt đầu thì «Thử» khoá, không rời phòng; rời phòng thì mở lại', async () => {
+    const t = await setup();
+    const leave = vi.fn();
+    t.app.openLobby = { room: { phase: 'lobby', waiting: false, count: 0, members: [] }, leave } as never;
+    expect(t.app.tryLock()).toBe(true);
+    expect(await t.app.enterPractice({ classId: 'mage' })).toBe(false);
+    expect([t.starts.length, t.service.inTrial, leave.mock.calls.length]).toEqual([0, false, 0]);
+    t.app.openLobby = null;
+    expect(t.app.tryLock()).toBe(false);
+    expect(await t.app.enterPractice({ classId: 'mage' })).toBe(true);
+  });
+
   it('cờ tắt (mặc định): không vào được, không dựng cảnh nào', async () => {
     const t = await setup('off');
     expect(await t.app.enterPractice({ classId: 'mage' })).toBe(false);

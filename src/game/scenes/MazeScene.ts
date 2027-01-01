@@ -505,12 +505,22 @@ export class MazeScene extends Phaser.Scene {
       app.bus.on('levelLeave', () => this.endLog('leave')),
     );
     const builtCls = char.classId;
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.endLog('leave');
+    // Số đếm ⭐ Thuần Thục còn nợ: gửi đúng một lần. Vào Phòng Thử thì App gọi TRƯỚC khi bật chế độ thử (cảnh này đóng sau đó).
+    const payMastery = async () => {
       const ch = app.character;
       // K-260101-01 (A1): đổi nghề thì cảnh cũ đóng SAU khi nghề đã đổi → số đếm của nghề cũ, bỏ.
-      const laneId = !this.isPractice && this.engHits > 0 && ch?.classId === builtCls ? talentLaneOf(app.content, ch.classId, ch.flags) : undefined;
-      if (laneId) void app.cmd('talent.mastery', { counts: { [laneId]: this.engHits } });
+      const hits = this.engHits;
+      const laneId = !this.isPractice && hits > 0 && ch?.classId === builtCls ? talentLaneOf(app.content, ch.classId, ch.flags) : undefined;
+      this.engHits = 0;
+      if (laneId) await app.cmd('talent.mastery', { counts: { [laneId]: hits } });
+    };
+    const run = { open: () => !this.finished && !this.isVillage && !this.isPractice, settle: payMastery };
+    app.sceneRun = run;
+    if (app.takeStartHold()) this.paused = true;
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.endLog('leave');
+      void payMastery();
+      if (app.sceneRun === run) app.sceneRun = null;
       for (const u of this.unsubs) u();
       this.unsubs = [];
     });

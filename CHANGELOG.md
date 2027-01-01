@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (chuẩn bị bản 1.0.0): đang ở cùng bạn (kể cả trong sảnh chưa bắt đầu) thì nút «Thử» hiện 🔒 và không đưa bé rời phòng (K-260101-103, PD-950).
 - Nội bộ (chuẩn bị bản 1.0.0): đổi nghề không còn đứng chờ 3 giây khi bản chưa có hình riêng của bé + nghề (K-260101-114).
 - Nội bộ (chuẩn bị bản 1.0.0): ra khỏi Phòng Thử không còn lúc bé hiện thành khối xanh (hình nghề thật được giữ lại, hình mới nạp xong mới trả hình cũ) (K-260101-114).
 - Nội bộ (chuẩn bị bản 1.0.0): chạm thẻ nghề ở Bệ là game nạp sẵn hình ngay để bấm «Đổi» chờ ít hơn; chiêu chưa mở ở Bệ nhìn rõ hình, có dấu 🔒; món bộ nghề khác có nút «Mặc vào» mờ (K-260101-114).
@@ -16,6 +17,15 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ: thêm hình Bệ Đổi Nghề (đang mở, khoá) và bù nhìn tập (đứng yên, trúng đòn) cho bản đổi nghề (K-251231-813).
 - Nội bộ (chuẩn bị bản 1.0.0): ở màn tạo hai bước, mũi tên quay lại nằm đúng giữa nút và viền ô nhập tên không còn đè lên nút «Nữ».
 - Nội bộ (chuẩn bị bản 1.0.0): màn tạo người chơi mới hai bước (chọn Bơ / Sữa / Kem và nam / nữ, rồi chọn nghề), còn khoá nên bé vẫn thấy màn cũ; sửa hai thẻ nghề cuối bị bẹp khi mở 5 nghề, và bàn phím ảo trên iPad che nút «Chơi» lúc nhập tên (K-260101-100, DN-9).
+- Bài kiểm trình duyệt cho lỗi Phòng Thử: ⭐ được ghi, dữ liệu y nguyên, ván kế được lưu.
+- Đổi nghề (chưa mở): quà trùm không hiện trong Phòng Thử, về Làng mời lại.
+- Đổi nghề (chưa mở): ra Phòng Thử về bảng ở Làng thì Làng đứng yên dưới bảng.
+- Đổi nghề (chưa mở): đang ghi lệnh đổi thì chưa vào Phòng Thử, danh sách nhân vật không mang nhầm nghề đang thử.
+- Đổi nghề (chưa mở): bản vẽ 3D không còn ghi đè lượt mê cung dở khi thoát từ Phòng Thử.
+- Đổi nghề (chưa mở): thêm lưới chống kẹt, bắt đầu ván thật thì chế độ thử luôn tắt (ván luôn được lưu).
+- Đổi nghề (chưa mở): đang giữa ván (kể cả mở balo, Căn cứ) thì không vào Phòng Thử được, hiện 🔒.
+- Đổi nghề (chưa mở): vào Phòng Thử từ Căn cứ không còn làm mất ⭐ Thuần Thục của ván vừa chơi.
+- Đổi nghề (chưa mở): vào Phòng Thử từ Căn cứ không còn làm mất ⭐ Thuần Thục của ván vừa chơi.
 - Nội bộ: sửa để bài kiểm chơi chung (lên cấp, đổi đồ giữa ván) chạy đúng lại sau khi thêm sân Phòng Thử (K-260101-102).
 - Nội bộ (chuẩn bị bản 1.0.0): có sân Phòng Thử với ba bù nhìn để thử 6 nghề (mọi chiêu mở, không mất máu, không thưởng); ra phòng thì về đúng chỗ ở Làng, nhân vật thật y nguyên. Chưa có nút nào dẫn vào, bé chơi như cũ (K-260101-102).
 - Nội bộ (chuẩn bị bản 1.0.0, Phòng Thử): đang thử nghề thì game không lưu gì (thưởng, đồ, bình, nhiệm vụ, sao, giờ chơi, đồng bộ máy chủ); tắt app giữa chừng mở lại vẫn nguyên nhân vật (K-260101-102).

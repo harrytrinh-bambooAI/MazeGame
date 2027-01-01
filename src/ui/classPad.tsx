@@ -15,6 +15,7 @@ import { CLASS_ICON, KID_PRESET } from './createTwoStep';
 import { useKeyboardNav, useStore } from './hooks';
 import { hasSkillIcon, Icon, itemIconFrame } from './icons';
 
+export const TRY_LOCK_TEXT = 'Rời phòng rồi thử nhé';
 const SLOTS: SlotId[] = ['weapon', 'helmet', 'armor', 'cloak', 'pants', 'boots', 'shield', 'gloves', 'necklace', 'ring', 'ring2', 'belt'];
 const LOCK_TEXT = { maze: 'Đi xong mê cung rồi đổi nhé', friends: 'Chơi xong với bạn rồi đổi nhé', trade: 'Đổi đồ xong rồi đổi nhé' } as const;
 /** Bé chọn sẵn cho nhân vật cũ chưa có bé (AC-100-2-4): trùng tên thì theo tên, khác thì Sữa. */
@@ -184,9 +185,15 @@ export function ClassPad({ app }: { app: App }) {
             })}
           </div>
           <div class="dnp-actions">
-            <button class="btn ghost dnp-try" data-nav data-testid="dnp-try" disabled={busy} onClick={() => ((app.padReturn = pick), app.tryClass(pick.classId))}>
-              🎯 Thử
-            </button>
+            {app.tryLock() ? (
+              <button class="btn ghost dnp-try locked" data-nav data-testid="dnp-try" aria-disabled="true" aria-label={`Thử, đang khoá. ${TRY_LOCK_TEXT}`} onClick={() => app.toast(`🔒 ${TRY_LOCK_TEXT}`, 'warn')}>
+                🔒👫 Thử
+              </button>
+            ) : (
+              <button class="btn ghost dnp-try" data-nav data-testid="dnp-try" disabled={busy} onClick={() => ((app.padReturn = pick), app.tryClass(pick.classId))}>
+                🎯 Thử
+              </button>
+            )}
             {lock ? (
               <>
                 <button class="btn dnp-go locked" data-nav data-testid="dnp-change" aria-disabled="true" aria-label={`Đổi, đang khoá. ${LOCK_TEXT[lock]}`}>
