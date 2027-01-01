@@ -1,5 +1,5 @@
 # Số liệu chiêu Người Gọi Thú (S99-03)
-Phiên bản: v1.03 · 2027-01-01 · PD-835, PD-836 (K-251231-942) · trước đó v1.02 khớp mã và PD-822..827
+Phiên bản: v1.04 · 2027-01-01 · K-251231-971 (chiêu nhập môn `beast_rush`) · trước đó v1.03 · PD-835, PD-836 (K-251231-942) · trước đó v1.02 khớp mã và PD-822..827
 Tác giả: (BA) Kane (BA-2) · thẻ K-251231-917, -925 · **mọi số là [TẠM]**, chưa đo bằng bot, chờ Ben soát và Helen / Tiara đo.
 Nguồn: `US-099-GOI-THU.md` v1.03 (099-2..5, 7, 8; Q-Kane-1, 2, 3); `GAMEPLAY-NEXT-PLAN.md` 0B.1, 0B.2; `TRAN-PHAI-ASCENDANCY.md` mục 7; `PO-DECISIONS.md` PD-661, 729, 743, 746, 777, 783, 807; `BALANCE-NEW-CLASSES.md` v1.03 mục 2; số đang chạy `origin/rc/0.9.8` (`classKit.json`, `combat.json`); `K881-BALANCE2.md` (`origin/docs/tc-093`). v1.02 thêm: `TECH-099-GOI-THU.md` mục 5; soát K-251231-928 của Ben; mã `origin/rc/0.9.9` @ `0858eda1` (`beasts.ts`, `skills.ts`), khuôn dữ liệu `origin/feat/gt1-class-099` @ `a674539a`.
 
@@ -65,7 +65,7 @@ Cột: sát thương = hệ số × ATK lên 1 quái cho cả lần tung (mọi 
 
 ### 2.1 Cách ra số
 - Mana, hồi chiêu dạng a = PLAN 0B.2. Dạng b, c: mana + 2, hồi × 1,10 (b) và × 1,08 (c), làm tròn 100 ms.
-- Nhập môn: 2,0 × 0,85 = **1,7**, 12 mana, 4,5 s (AC-099-5-19, PD-777). Một dòng `skills.json` nên 3 vũ khí như nhau.
+- Nhập môn: 2,0 × 0,85 = **1,7**, 12 mana, 4,5 s (AC-099-5-19, PD-777). Một dòng `skills.json` nên 3 vũ khí như nhau. Hành vi `beast_rush`; 4,5 s là hồi gốc, hồi thực 4,05 s (`cdr` 10 %).
 - Sát thương nằm trong biên chiêu cùng mốc của các nghề cũ (như bảng Sát Thủ, Dược Sĩ). Chiêu cây để gần sàn: việc chính của cây là trói và hồi.
 - Gấu, chim: 0 sát thương vì US chỉ tả kéo và đánh dấu.
 
@@ -178,6 +178,7 @@ Nạp thử 01/01: ghép JSON vào dữ liệu của `a674539a` rồi `getConten
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.04 | 2027-01-01 | K-251231-971: nhập môn trong `goithu-content.json` đổi `power_shot` → `beast_rush` theo mã; ghi hồi thực 4,05 s; số không đổi | (BA) Kane |
 | v1.03 | 2027-01-01 | K-251231-942: Roi Hoa hồi cả bé cầm Roi (PD-835); duyệt số mục 2.3, 2.5 (PD-836); số không đổi | (PO) Mia |
 | v1.02 | 2027-01-01 | K-251231-925: đổi hành vi 25 dòng (7 `beast_rush`, 18 `beast_call`), thêm `summon`, `form`, `grove`; hồi 500 ms × 1 %; Trượng theo `ranged.flask`, Roi ở `combat.vinewhip`; bỏ tham số mã không đọc; số `he1.f0`, `he1.f1`, Roi Hoa, bảng 16 nút; số 30 ô không đổi | (BA) Kane |
 | v1.01 | 2027-01-01 | K-251231-920: PD-822..827 (chỉ số gốc, Roi Trói + 0,1 s, Sói Con / Sói Đàn, 6 ô a/b/c, điều kiện đo, số còn thiếu); số 30 ô không đổi | (PO) Mia |

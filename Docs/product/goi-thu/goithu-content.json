@@ -938,7 +938,7 @@
    "manaCost": 12,
    "cooldownMs": 4500,
    "castMs": 300,
-   "behavior": "power_shot",
+   "behavior": "beast_rush",
    "element": "sinhvat",
    "art": "kit_beastmaster_sinhvat_10",
    "params": {

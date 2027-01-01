@@ -75,7 +75,7 @@ def build():
             (variants if i else skills).append(s)
     wolf = skills[0]
     intro = {'id': 'wolf_call_intro', 'classId': 'beastmaster', 'name': 'Gọi Sói · Nhập môn', 'key': 'K', 'unlock': 'skill_k_intro',
-             'manaCost': 12, 'cooldownMs': 4500, 'castMs': 300, 'behavior': 'power_shot', 'element': 'sinhvat', 'art': wolf['id'],
+             'manaCost': 12, 'cooldownMs': 4500, 'castMs': 300, 'behavior': 'beast_rush', 'element': 'sinhvat', 'art': wolf['id'],
              'params': P(round(wolf['params']['damageMul'] * 0.85, 2), 640, 6, 10, fx=wolf['id']),
              'desc': 'Sói nhỏ lao cắn quái.', 'descShort': 'Sói lao cắn.'}
     cls = {'id': 'beastmaster', 'baseStats': {'hp': 90, 'mana': 100, 'atk': 14, 'def': 4}, 'growth': {'hp': 10, 'mana': 8, 'atk': 3, 'def': 0.9},
