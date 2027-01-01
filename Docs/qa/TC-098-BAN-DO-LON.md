@@ -1,5 +1,5 @@
 # TC · 0.9.8 màn bản đồ to 3 cột · 6 US + 2 điểm H-55 đã chốt (8A, 9A), 61 AC (US v1.06)
-Phiên bản: v1.03 · 2027-01-01 · (QC) June (QT-4) · thẻ K-260101-06 (theo US v1.06) · trước đó K-251231-904, K-251231-807, K-251231-800 · trạng thái: chờ QC lead duyệt; đã chạy một lượt theo bản v1.01 (`K895-RUN-BAN-DO-LON.md`)
+Phiên bản: v1.04 · 2027-01-01 · (QC) June (QT-4) · thẻ K-260101-06 (theo US v1.06) · trước đó K-251231-904, K-251231-807, K-251231-800 · trạng thái: chờ QC lead duyệt; đã chạy một lượt theo bản v1.01 (`K895-RUN-BAN-DO-LON.md`)
 
 Nguồn (đọc 01/01/2027, `origin/docs/us-093` @ `0174cf96`): `US-098-BAN-DO-LON.md` v1.06 (61 AC), `MAP-GUIDE-TEXT.md` v1.03, `MAP-FULL-098.md` v1.01, `US-097-DUOC-SI.md` v1.18. Mã đối chiếu `origin/feat/map-full-098` @ `36834b29`: mới có dữ liệu màn (`buildMapScreen`, `paginate`, câu chữ), **chưa có giao diện 3 cột**.
 
@@ -302,10 +302,44 @@ Kết quả (01/01/2027, US v1.06 @ `0174cf96`): `AC 61 · có TC 61 · thiếu 
 
 Còn mở: chỉ H-55 (Harry).
 
+## 13. Sau K-260101-06: trước / sau và danh sách chạy lại, chấm lại (cho Tester)
+
+**Trước / sau** (ca đổi chữ ở v1.03 và các tệp cùng đợt)
+
+| Ca | Trước | Sau |
+|---|---|---|
+| TC-098M-6-3 | dòng `next` và số khớp khung mục tiêu HUD | số cửa / chìa khớp HUD; `next` theo `nextGoal()` (PD-829) |
+| TC-098M-6-5 | host và guest cùng `next` | thêm: `next` chứa đích `nextGoal()` mỗi bên, không so chữ HUD |
+| TC-098M-6-6 | "khớp HUD từng máy" | `next` chứa đích `nextGoal()` từng máy, không đòi trùng HUD |
+| TC-098M-9A-5 | P1 và T; không nhắc câu nghỉ | 4 cỡ, theo loại nút; 0 «Nghỉ một chút nhé!» (PD-828) |
+| TC-098M-3-5 | golden so `origin/feat/duoc-si-097`, diff rỗng | so `v0.9.6`, tối đa 1 dòng `scenarios.ts` |
+| TC-098M-8B-1, 9B-1, 9B-2 | chờ H-55 | gỡ theo US v1.06 (giữ dòng, kết quả cũ N/A) |
+| TC-098-NM-5 | golden diff `102287ac~2..102287ac` rỗng | so `v0.9.6`, tối đa 1 dòng `scenarios.ts` |
+| TC-099-5-24 | golden so `v0.9.8` | so `v0.9.6` (`skills.json` vẫn so `v0.9.8`) |
+| TC-100-X-2 | golden so `v0.9.8` | so `v0.9.6` |
+
+**Chạy lại / chấm lại** (kết quả cũ: `K895-RUN-BAN-DO-LON.md`; Tester ghi kết quả ở tệp của lượt chạy)
+
+| Ca | Việc | Màn hình | Tuyến | Kết quả mong đợi |
+|---|---|---|---|---|
+| TC-098M-3-3 | chạy lại (cũ Pass theo US v1.04) | cột phải, `gen:crystal_mine:a` | VS: G và `src/ui/po098.test.ts` | nhóm 1 bước không hiện số; nhóm nhiều bước vẫn hiện xong / tổng |
+| TC-098M-5-4 | đo lại D2 667, chấm lại (cũ Pass*) | hai cột, D2, 667×375 (các cỡ khác chấm từ số cũ) | TB: đọc "x/y" | trái / phải 5/3; 4 cỡ trái 5·4·2·3, phải 3·3·1·1. Lượt k895_gap từng đo trái = 4: ra 4 là không đạt |
+| TC-098M-6-3 | chấm lại; đo nốt phần thiếu (cũ Pass*) | màn mở khi chơi chung, D6, D4 | 2M | số cửa / chìa khớp HUD; `next` theo `nextGoal()`; cập nhật ≤ 1 s, gồm hạ trùm (hai phần này chưa chứng minh) |
+| TC-098M-6-5 | chạy lại (cũ Pass chưa kiểm `nextGoal()`) | dữ liệu màn, host và guest | VM | 1 `next` cùng `id`, chứa đích `nextGoal()` mỗi bên |
+| TC-098M-6-6 | chấm lại (cũ Pass*, vướng HUD) | hai máy, D6 cách ≥ 10 ô | 2M | `data-state` giống nhau, 1 `next` đúng `nextGoal()`; bằng chứng cũ thiếu thì chạy lại |
+| TC-098M-9A-5 | chấm lại trên ảnh 4 cỡ (cũ Pass) | màn Dừng, trong và ngoài Làng | TB, mở bằng Dừng | 0 `pause-map`, 0 "Tạm dừng ·", 0 «Nghỉ một chút nhé!», nút Đổi chiêu như cột Kết quả |
+| TC-098M-9A-7 | chạy (cũ TBD) | màn Dừng, 667×375 và 932×430 | TB: spec `pause_home.spec.ts` và các spec `pause-*` | xanh; 0 spec còn đòi `pause-map`; ảnh chuẩn mới được soát |
+| TC-098M-9A-9 | chạy (chưa có kết quả) | màn Dừng, 667×375 và 932×430, có / không giọng Việt | VS `po098.test.ts`; TB `po_small_098.spec.ts` | 0 emoji; `help`, `sound_on` / `sound_off` |
+| TC-098-NM-5 | chấm lại (cũ Pass theo mốc commit) | không có (lệnh máy) | VS | golden xanh; `git diff --stat v0.9.6 -- src/sim/golden` ≤ 1 dòng |
+| TC-100-X-2 | chạy ở lô L1 của TC-100 (chưa thấy kết quả) | không có (lệnh máy) | VS | golden, bitparity 100 %; diff so `v0.9.6` ≤ 1 dòng |
+
+Không cần chạy lại: TC-098M-3-5 (K-895 đã so `v0.9.6`, 1 dòng), TC-099-5-24 (K-993 đã so `v0.9.6`, Pass).
+
 ## Lịch sử
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.04 | 2027-01-01 | K-260101-06: thêm mục 13 (bảng trước / sau, danh sách chạy lại và chấm lại) | (QC) June (QT-4) |
 | v1.03 | 2027-01-01 | K-260101-06: theo US-098 v1.06: sửa 6-3, 6-5, 6-6 (PD-829), 9A-5 (PD-828); đánh dấu gỡ 8B-1, 9B-1, 9B-2 (giữ dòng và kết quả cũ); H-55 đã chốt; golden của 3-5 so `v0.9.6` (C8); lệnh đếm bỏ dòng đã gỡ | (QC) June (QT-4) |
 | v1.02 | 2027-01-01 | K-251231-904: theo US-098 v1.05: TC-098M-3-3 (nhóm 1 bước không số, PD-813), 5-4 (D2 5/3 · 4/3, PD-812), +TC-098M-9A-9 cho AC-098M-9A-7. Chưa áp US v1.06 (6-3, 6-5, 9A-5) | (QC) June (QT-4) |
 | v1.01 | 2027-01-01 | Theo US v1.04 (`6884de89`): AC đổi chữ 2-2, 3-2, 5-9, 9A-1 và dữ liệu D2 / D3; sửa 2-2, 3-12, 5-4, 5-9, 9A-1; thêm 9A-8 (viền sáng khi mở bằng Dừng); đóng QC-1..4. Thẻ K-251231-807 | (QC) Tiara (QT-3) |
