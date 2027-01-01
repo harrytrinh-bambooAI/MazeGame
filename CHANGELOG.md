@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Thiết kế (bản 1.0.2, «Giữ Cổng»): mẫu màn hình trong ván đã duyệt, ghi tên và cỡ năm hình mới (ba icon cổng, dấu trúng, huy hiệu); chưa có trong game (K-260101-216).
 
 - Thiết kế (bản 1.0.2, «Giữ Cổng»): mẫu màn hình trong ván: thanh cổng ba mức, dấu đợt và quái sắp tới, nút ▶, màn thắng, thua, tạm dừng, bé ngã; chưa có trong game (K-260101-210).
 - Chốt luật (bản 1.0.1): bé rớt mạng đúng lúc đội thắng, nối lại vẫn nhận thưởng một lần; số và màu của bé giữ theo ghế trong phòng suốt ván; tải lại trang đúng lúc thắng thì mất thưởng cuối ván đó, đồ đã nhặt vẫn còn (K-260101-211).

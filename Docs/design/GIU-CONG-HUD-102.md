@@ -1,12 +1,12 @@
-Phiên bản: v1.00 · 2027-01-02
+Phiên bản: v1.01 · 2027-01-02
 
 # Màn hình trong ván «Giữ Cổng» (1.0.2)
-Mẫu: mẫu design_spec v1.01 · Thẻ K-260101-210 · (Designer) Dom (DES-1) · cho thẻ lập trình C12 · trạng thái: chờ duyệt mẫu
+Mẫu: mẫu design_spec v1.01 · Thẻ K-260101-210 · (Designer) Dom (DES-1) · cho thẻ lập trình C12 · trạng thái: Jarvis đã duyệt mẫu 02/01
 
 - **Mục tiêu:** bé chưa biết đọc nhìn là biết cổng còn khoẻ không, sắp đánh loại quái nào, bấm đâu để bắt đầu, thua thì bấm đâu.
 - **Nguồn:** `US-102-GIU-CONG.md` v1.10 (đã đối chiếu, AC như v1.09); `TECH-102-GIU-CONG.md` dòng C12; mã `wk/102-int` @ `21a89437` (`HudScene.ts`, `view/mech/hold.ts`); hình `props_hold` (`ART-102-HOLD-MAP.md` v1.00); `victory.tsx`, `victoryParty.tsx`.
 - **Xong khi:** mẫu được duyệt; Dev chụp lại đúng các trạng thái ở mục 9 và qua bảng AC ở mục 1.
-- **Ngoài phạm vi:** mã game, luật chơi, tính năng ngoài US, vẽ hình mới.
+- **Ngoài phạm vi:** mã game, luật chơi, tính năng ngoài US.
 
 **Khi lệch nhau:** tài liệu này thắng ảnh mẫu. Ảnh ở `Docs/design/giu-cong-hud-102/`. Mẫu vẽ đè lên HUD thật đang chạy trên map Giữ Cổng, phòng thật 1 và 3 bé.
 
@@ -92,11 +92,11 @@ Cam không dùng trong thế giới và khung cổng (cam là báo đòn). Nút 
 ### 5.1 Ba mức cổng (ngưỡng theo `gateStage`)
 | Mức | Hình cổng | Thanh | Viền khung | Thêm |
 |---|---|---|---|---|
-| Lành > 60 | `gate_whole` | mép phẳng, trơn | liền | — |
-| Nứt 31–60 | `gate_cracked` | mép răng cưa, một vết nứt | liền | đĩa báo một lần |
-| Sắp vỡ ≤ 30 | `gate_breaking` | mép răng cưa, hai vết nứt, viền thanh đứt | đứt | dấu ! trên hình cổng, đĩa báo một lần |
+| Lành > 60 | `gate_icon_whole` | mép phẳng, trơn | liền | — |
+| Nứt 31–60 | `gate_icon_cracked` | mép răng cưa, một vết nứt | liền | đĩa báo một lần |
+| Sắp vỡ ≤ 30 | `gate_icon_breaking` | mép răng cưa, hai vết nứt, viền thanh đứt | đứt | dấu ! trên hình cổng, đĩa báo một lần |
 
-Hình cổng trong khung: ghép bốn khung `gate_<mức>_0..3`, lấy khúc giữa (x 0..128, y 120..392 ở bản 2×). Bị đánh: đoạn vừa mất hiện trắng 300 ms.
+Hình cổng trong khung và trong đĩa báo 🏰❗: một khung `gate_icon_<mức>`, nền sáng đã nằm trong hình nên không vẽ thêm nền. Cổng to ở màn Thắng, Thua vẫn ghép bốn khung `gate_<mức>_0..3`. Bị đánh: đoạn vừa mất hiện trắng 300 ms.
 
 ### 5.2 Dấu đợt và icon quái
 - Chưa tới: vòng mảnh rỗng. Sắp tới (chuẩn bị): vòng trắng dày, rỗng. Đang đánh: vòng trắng dày, có chấm giữa. Xong: đĩa đầy có ✓.
@@ -109,7 +109,7 @@ Một chỗ, mỗi lúc một đĩa, không nhận chạm, không chữ: 🌊 v�
 
 ### 5.4 Quái bắn cổng
 - **Đạn:** hình `projectile_side` của chính loại quái, cao 0,6 ô, viền trắng mảnh, đuôi ba tới bốn chấm trắng viền tối. Bay thẳng từ miệng quái tới mặt trái cổng trong 350 ms, chạm đúng lúc máu bị trừ.
-- **Chỗ trúng:** ngôi sao trắng tám cánh viền tối, trong vòng trắng, đường kính 0,9 ô, giữ 200 ms rồi tắt. Quái cận chiến và boss đánh cổng cũng dùng dấu này, không có đạn.
+- **Chỗ trúng:** khung `hit_gate` (sao trắng tám cánh viền tối, trong vòng trắng), vẽ 0,9 ô, tâm ở mặt trái cổng, giữ 200 ms rồi tắt. Quái cận chiến và boss đánh cổng cũng dùng dấu này, không có đạn.
 - Chỉ là hình: không va chạm, khiên không chặn (AC-3-7). Không phát dấu «báo đòn» cam, để bé không né nhầm.
 - Nhiều con cùng trúng: mỗi con một dấu, nhưng cổng chớp vẫn theo nhịp chung ≤ 3 lần/giây (`PULSE_GAP`).
 
@@ -149,12 +149,18 @@ Nút «Dùng» trên màn cảm ứng không bắt đầu đợt. Khung viền �
 
 Chữ mới trên màn, đều lấy từ US: «Thắng!», «Thử lại», «Về làng», «Người Giữ Cổng». Ở màn Thắng nút 🔁 không có chữ vì US không cho câu nào.
 
-## 8. Hình cần vẽ thêm (chưa vẽ)
-| Hình | Vì sao | Tạm dùng |
-|---|---|---|
-| `gate_icon_whole`, `_cracked`, `_breaking` 48×96, có nền sáng | Cổng trong map cao và hẹp; thu vào khung thì mức «sắp vỡ» khó nhận nhất | khúc giữa ba hình `gate_*` |
-| `hit_gate` 1 khung 64×64 | dấu trúng cùng nét viền với bộ hình | ngôi sao vẽ bằng nét |
-| `title_gate` 64×64, huy hiệu danh hiệu | US ghi «icon sẵn có» nhưng không nói hình nào | `role_shield` |
+## 8. Hình đã vẽ thêm (K-260101-216, nhánh `art/102-hold-icons`)
+Cùng nằm trong atlas `props_hold` (gói `core`), có bản 1× và 2×.
+
+| Khung | Cỡ nguồn | Hiện ở 667 / 932 | Nhận ra không cần màu |
+|---|---|---|---|
+| `gate_icon_whole` | 48×96 | 24×50 / 28×58 | liền khối, hai trụ đủ, lõi sáu cạnh nguyên |
+| `gate_icon_cracked` | 48×96 | 24×50 / 28×58 | lõi gãy chéo, hai nửa trượt lệch, trụ trên sứt một góc |
+| `gate_icon_breaking` | 48×96 | 24×50 / 28×58 | hai khúc rời, thép tối, khoảng trống ở giữa để đặt dấu «!» |
+| `hit_gate` | 64×64 | 0,9 ô | sao trắng trong vòng đứt |
+| `title_gate` | 64×64 | 30×30 | khiên mang hình cổng, hai cánh thép |
+
+Huy hiệu danh hiệu dùng `title_gate`, không dùng `role_shield` như ảnh mẫu. Ảnh mẫu ở mục 9 chụp trước khi có các hình này; `hinh_moi.png` và `khung_hud_hinh_moi.png` là bản mới.
 
 ## 9. Ảnh và số đo
 | Ảnh | Trạng thái |
@@ -163,6 +169,7 @@ Chữ mới trên màn, đều lấy từ US: «Thắng!», «Thử lại», «V
 | `667_3_be.webp`, `932_3_be.webp` | 01..10, 12, 13, 15 |
 | `667_xam.webp`, `932_xam.webp` | ba mức cổng, boss, chuẩn bị, thua ở ảnh xám |
 | `nen_va_mau.webp` | HUD hiện nay cạnh mẫu, cùng cảnh |
+| `hinh_moi.png`, `khung_hud_hinh_moi.png` | năm hình mới: phóng to, cỡ thật, ảnh xám; đặt trong khung HUD 667 |
 
 01 chuẩn bị đầu · 02 đã chọn ô · 03 khách · 04 trước boss · 05 lành · 06 nứt · 07 sắp vỡ · 08 boss · 09 ngã · 10 thắng lần đầu · 11 thắng lại · 12 thua · 13 thua của khách · 14 tạm dừng · 15 tay trái.
 
@@ -172,13 +179,15 @@ Chữ mới trên màn, đều lấy từ US: «Thắng!», «Thử lại», «V
 
 **Chưa kiểm:** máy thật; bé thật; vùng khác Rừng; vùng an toàn dưới 21 px; máy tính không cảm ứng; đạn khi đang chuyển động (ảnh tĩnh). Ảnh 03, 13 chụp từ máy đội trưởng rồi vẽ nút kiểu khách. Ảnh chụp dừng luật, vị trí quái và máu cổng do tôi đặt.
 
-## 10. Câu còn mở
-| Mã | Câu hỏi | Mặc định đề xuất | Ai chốt |
+## 10. Câu đã chốt
+Jarvis chốt theo mặc định đề xuất, 02/01/2027.
+
+| Mã | Câu hỏi | Quyết định | Ai chốt |
 |---|---|---|---|
-| DQ-1 | Thẻ giao ghi «về sảnh», US ghi 🏠 «Về làng» | theo US | Mia |
-| DQ-2 | Nút «Gợi ý» chỉ đường tới lối thoát, map này không có lối thoát | giữ nút, bấm không ra mũi tên hay câu sai | Mia |
-| DQ-3 | Nút «Giúp bạn» hiện cả khi ván một ghế, đứng trên chân cổng ở 667 | ẩn khi một ghế, có bạn thì giữ chỗ cũ | Mia |
-| DQ-4 | Màn Dừng (ảnh 14) đang ghi sai cho trò này: «Mở cổng ra khỏi map», «Ra lối thoát», «Trời tối, chỉ nhìn được gần» | ẩn ba khối Nhiệm vụ, Chú ý, Việc phụ; giữ «Quái ở đây», bản đồ và hàng nút | Mia |
+| DQ-1 | Thẻ giao ghi «về sảnh», US ghi 🏠 «Về làng» | theo US | Jarvis |
+| DQ-2 | Nút «Gợi ý» chỉ đường tới lối thoát, map này không có lối thoát | giữ nút, bấm không ra mũi tên hay câu sai | Jarvis |
+| DQ-3 | Nút «Giúp bạn» hiện cả khi ván một ghế, đứng trên chân cổng ở 667 | ẩn khi một ghế, có bạn thì giữ chỗ cũ | Jarvis |
+| DQ-4 | Màn Dừng (ảnh 14) đang ghi sai cho trò này: «Mở cổng ra khỏi map», «Ra lối thoát», «Trời tối, chỉ nhìn được gần» | ẩn ba khối Nhiệm vụ, Chú ý, Việc phụ; giữ «Quái ở đây», bản đồ và hàng nút | Jarvis |
 
 **Lỗi có sẵn gặp trên đường (không sửa):** đội 3 bé, hàng bạn đồng đội đè lên viên đo cỗ máy dưới khung trạng thái, ở cả hai cỡ.
 
@@ -188,4 +197,5 @@ Chữ mới trên màn, đều lấy từ US: «Thắng!», «Thử lại», «V
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2027-01-02 | Mẫu được duyệt; DQ-1..4 chốt theo mặc định; năm hình mới ở mục 8 thay hình tạm (mục 5.1, 5.4) | (Designer) Dom |
 | v1.00 | 2027-01-02 | Mẫu HUD trong ván, thắng, thua, tạm dừng, bé ngã; 1 và 3 bé; 667×375 và 932×430 | (Designer) Dom |
