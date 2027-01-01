@@ -69,7 +69,7 @@ for (const [w, h, sa] of SIZES) {
     }
     for (const [v, region] of [['gate', ''], ['free', 'forest']] as const) {
       await open(page, `view=zoom&v=${v}&region=${region}&sa=${sa}`);
-      await expect(page.locator('.mp-step')).toHaveCount(region ? 4 : 3);
+      await expect(page.locator('.mp-step:visible')).toHaveCount(region ? 4 : 3);
       await expect(page.getByTestId('mode-say')).toBeVisible({ timeout: 60_000 });
       expect(await layout(page, sa), `phóng to ${v}`).toEqual(clean);
       if (SHOTS) await page.screenshot({ path: `${SHOTS}/zoom_${v}_${tag}.png` });
@@ -89,18 +89,18 @@ test('AC-2-2 / 2-3 · chạm thẻ thì ba hình 1→3 đổi theo và đọc đ
   expect(await said(page)).toEqual([LINE.story, LINE.story, LINE.story, LINE.free]);
 });
 
-test('AC-2-4 · bố mẹ tắt đọc: không đọc, không 🔊; ảnh, hình, chọn vẫn đủ', async ({ page }) => {
+test('AC-2-4 · bố mẹ tắt đọc: không tự đọc; 🔊 vẫn còn, chạm thì đọc; ảnh, hình, chọn vẫn đủ', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.setViewportSize({ width: 667, height: 375 });
   await open(page, 'n=5&mute=1');
   await page.getByTestId('mode-card-story').click();
-  await expect(page.getByTestId('mode-say')).toHaveCount(0);
   await expect(page.locator('.mp-step')).toHaveCount(3);
   await page.getByTestId('mode-how').click();
   await expect(page.getByTestId('mode-zoom')).toBeVisible();
-  await expect(page.getByTestId('mode-say')).toHaveCount(0);
   expect(await said(page)).toEqual([]);
+  await page.getByTestId('mode-zoom').getByTestId('mode-say').click();
+  await expect.poll(() => said(page)).toContain(LINE.story);
   expect(errors).toEqual([]);
 });
 
@@ -113,7 +113,7 @@ test('AC-2-4 · máy không có giọng và không có tệp giọng: không l�
   await open(page, 'n=5');
   await page.getByTestId('mode-card-story').click();
   await expect(page.getByTestId('preview')).toHaveAttribute('data-value', 'story');
-  await expect(page.getByTestId('mode-say')).toHaveCount(0);
+  await expect(page.getByTestId('mode-say')).toBeHidden();
   await page.getByTestId('mode-how').click();
   await page.getByTestId('mode-zoom-ok').click();
   await expect(page.getByTestId('mode-card-story')).toBeVisible();
@@ -144,13 +144,13 @@ test('AC-3-3 · màn của khách: 🌀 thêm hình Rừng + câu dưới hình,
   await art(page);
   await page.setViewportSize({ width: 667, height: 375 });
   await open(page, 'view=zoom&v=free&region=forest');
-  await expect(page.getByTestId('mode-zoom-region')).toContainText(LINE.forest);
+  await expect(page.getByTestId('mode-say')).toHaveAttribute('aria-label', new RegExp(LINE.forest)); // câu vùng không in, chỉ sau 🔊
   await page.getByTestId('mode-say').click(); // chạm một lần cho máy được phép phát tiếng
   await expect.poll(() => said(page), { timeout: 60_000 }).toContain(LINE.forest);
   const a = await said(page);
   expect(a.indexOf(LINE.free)).toBeLessThan(a.lastIndexOf(LINE.forest));
   await open(page, 'view=zoom&v=free&region=village');
-  await expect(page.locator('.mp-step')).toHaveCount(3);
+  await expect(page.locator('.mp-step:visible')).toHaveCount(3);
   await expect(page.getByTestId('mode-zoom-region')).toHaveCount(0);
 });
 

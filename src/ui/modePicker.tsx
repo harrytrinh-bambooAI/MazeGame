@@ -12,12 +12,12 @@ export const MODE_PAGE = 5;
 /** Thẻ đang chọn trong các thẻ đang hiện: đúng `value`; không còn hiện thì 🌀, không có 🌀 thì thẻ đầu. */
 export const pickedMode = (shown: readonly ModeDef[], value: string | null): ModeDef | undefined => shown.find((m) => m.id === value) ?? shown.find((m) => m.id === 'free') ?? shown[0];
 
-/** Hình trong `ui/modes/`: icon cỡ to trên nền sọc nằm sẵn phía sau, hình chưa tải hay lỗi thì bé vẫn thấy icon (AC-102A-2-5). */
-export function ModePic({ art, icon }: { art: string; icon: string }) {
+/** Hình trong `ui/modes/` (hoặc `ui/regions/`): icon cỡ to trên nền sọc nằm sẵn phía sau, hình chưa tải hay lỗi thì bé vẫn thấy icon (AC-102A-2-5). */
+export function ModePic({ art, icon, dir = 'modes' }: { art: string; icon: string; dir?: 'modes' | 'regions' }) {
   return (
     <span class="mp-pic" aria-hidden="true">
       <span class="mp-ph">{icon}</span>
-      <img key={art} src={`ui/modes/${art}.webp`} alt="" draggable={false} onError={(e) => (e.currentTarget.style.display = 'none')} />
+      <img key={art} src={`ui/${dir}/${art}.webp`} alt="" draggable={false} onError={(e) => (e.currentTarget.style.display = 'none')} />
     </span>
   );
 }

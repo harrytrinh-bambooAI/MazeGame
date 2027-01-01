@@ -1,5 +1,5 @@
 // Trang xem thử cho bài e2e của K-260101-84 (M1, M2). ?n=số thẻ (thêm trò giả) · ?locked · ?v=mã trò · ?mute (tắt đọc)
-// ?region=mã vùng · ?view=zoom (màn C của khách) · ?sa=t,r,b,l. Câu được gọi đọc ghi vào window.__said.
+// ?region=mã vùng · ?view=zoom (màn C của khách) · ?view=regions (màn B chọn vùng) · ?sa=t,r,b,l. Câu được gọi đọc ghi vào window.__said.
 // Hàng trên và hàng nút dưới là đồ giả đúng cỡ mẫu CHON-CHE-DO-102; phần thật nối ở M3.
 import '@/fonts';
 import '@/ui/styles.css';
@@ -13,6 +13,7 @@ import { install as installSafeArea } from '@/app/safeArea';
 import { getContent, type ModeDef } from '@/content';
 import { useKeyboardNav } from '@/ui/hooks';
 import { ModeBoard, ModeZoom } from '@/ui/modeHow';
+import { ModeRegions } from '@/ui/modeRegions';
 import { installViewport } from '@/ui/viewport';
 
 const q = new URLSearchParams(location.search);
@@ -31,13 +32,23 @@ speech.speak = (t) => (said.push(t), speak(t));
 function Preview() {
   const [value, setValue] = useState<string>(q.get('v') ?? 'free');
   const [closed, setClosed] = useState(false);
+  const [at, setAt] = useState(q.get('region') ?? 'forest');
   const ref = useKeyboardNav(() => setClosed(true));
   return (
     <div class="lobby" ref={ref} data-testid="preview" data-value={value} data-closed={closed ? '1' : '0'}>
       <div class="lb-top">
         <button class="lb-btn icon">⬅</button>
       </div>
-      {q.get('view') === 'zoom' ? (
+      {q.get('view') === 'regions' ? (
+        <ModeRegions
+          regions={getContent().regions}
+          value={at}
+          readAloud={readAloud}
+          onPick={(r) => setAt(r.id)}
+          footStart={<button data-nav class="lb-btn" data-testid="region-back" aria-label="Về chọn trò">⬅ 🌀 Tự do</button>}
+          footEnd={<button data-nav data-autofocus class="lb-btn primary" data-testid="region-ok">✔ Chơi ở đây</button>}
+        />
+      ) : q.get('view') === 'zoom' ? (
         <ModeZoom mode={modes.find((m) => m.id === value)!} region={region} readAloud={readAloud} onClose={() => setClosed(true)} />
       ) : (
       <ModeBoard

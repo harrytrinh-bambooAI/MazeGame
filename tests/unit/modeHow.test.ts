@@ -2,7 +2,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Speech, type UtteranceLike } from '@/app/speech';
 import { getContent } from '@/content';
-import { ModeBoard, ModeHow, ModeZoom, sayLines } from '@/ui/modeHow';
+import { ModeBoard, ModeHow, ModeZoom, SayButton, sayLines } from '@/ui/modeHow';
+import { ModeRegions, regionLines } from '@/ui/modeRegions';
 import { ModePic, ModePicker } from '@/ui/modePicker';
 
 const app = vi.hoisted(() => ({ said: [] as string[], status: 'ready', sets: [] as unknown[], effects: [] as Array<() => unknown> }));
@@ -43,7 +44,7 @@ beforeEach(() => {
 
 describe('AC-102A-2-2 · ba hình theo thứ tự 1 → 3', () => {
   it('đúng tên hình trong dữ liệu, có số, icon làm đồ thay khi thiếu hình', () => {
-    const v = ModeHow({ mode: mode('coop'), onZoom: () => {} });
+    const v = ModeHow({ mode: mode('coop'), onSay: () => {}, onZoom: () => {} });
     expect(arts(v)).toEqual(['coop_step_1', 'coop_step_2', 'coop_step_3']);
     expect(all(v).filter((n) => n.type === 'b').map(text)).toEqual(['1', '2', '3']);
     expect(all(v).filter((n) => n.type === ModePic).every((n) => n.props['icon'] === '🔦')).toBe(true);
@@ -62,37 +63,53 @@ describe('AC-102A-2-2 / 2-3 · chạm thẻ hoặc 🔊 thì đọc câu của t
     (how(v).props['onSay'] as () => void)();
     expect(app.said).toEqual([mode('story').line, mode('free').line]);
   });
-  it('AC-102A-2-4 · bố mẹ tắt đọc hoặc máy không có giọng: không đọc, không có nút 🔊, hình còn nguyên', () => {
+  it('AC-102A-2-4 · bố mẹ tắt đọc: chạm thẻ không tự đọc, 🔊 vẫn đọc khi chạm', () => {
     const off = board(false);
     (picker(off).props['onPick'] as (m: unknown) => void)(mode('story'));
     expect(app.said).toEqual([]);
-    expect(how(off).props['onSay']).toBeUndefined();
-    app.status = 'no-voice';
-    expect(how(board(true)).props['onSay']).toBeUndefined();
-    const v = ModeHow({ mode: mode('free'), onZoom: () => {} });
-    expect(byId(v, 'mode-say')).toBeUndefined();
-    expect(arts(v)).toHaveLength(3);
-    expect(byId(ModeHow({ mode: mode('free'), onSay: () => {}, onZoom: () => {} }), 'mode-say')!.props['aria-label']).toBe('Nghe');
+    (how(off).props['onSay'] as () => void)();
+    expect(app.said).toEqual([mode('free').line]);
   });
 });
 
-describe('giọng nạp xong giữa lúc vẽ và lúc bắt đầu nghe', () => {
-  it('đọc lại trạng thái khi bắt đầu nghe, 🔊 không mất luôn', () => {
+describe('🔊 giữ trọn câu (K-260101-181)', () => {
+  const btn = (onSay = () => {}) => byId(SayButton({ lines: ['Một.', 'Hai.'], onSay }), 'mode-say')!.props;
+  it('aria-label đủ câu; thiếu giọng thì 🔇, chạm không đọc', () => {
+    expect(btn()['aria-label']).toBe('Nghe: Một. Hai.');
+    const onSay = vi.fn();
     app.status = 'no-voice';
-    ModeBoard({ modes, on: {}, value: 'free', onPick: () => {}, readAloud: true });
+    expect(btn(onSay)['children']).toBe('🔇');
+    expect(btn()['aria-label']).toBe('Chưa có giọng Tiếng Việt. Một. Hai.');
+    (btn(onSay)['onClick'] as () => void)();
+    expect(onSay).not.toHaveBeenCalled();
+  });
+  it('giọng nạp xong giữa lúc vẽ và lúc bắt đầu nghe: đọc lại trạng thái, 🔊 không kẹt ở 🔇', () => {
+    app.status = 'no-voice';
+    SayButton({ lines: ['Một.'], onSay: () => {} });
     app.status = 'ready';
     app.effects.forEach((f) => f());
     expect(app.sets).toContain('ready');
   });
 });
 
+describe('màn B · chọn vùng', () => {
+  it('sáu ô tên ngắn, Làng cuối; không in câu; 🔊 giữ tên vùng + câu, Làng dùng câu cũ', () => {
+    const v = ModeRegions({ regions, value: 'forest', readAloud: true, onPick: () => {} });
+    expect(all(v).filter((n) => n.props['role'] === 'radio').map((n) => n.props['data-testid'])).toEqual(['forest', 'crystal_mine', 'mist_swamp', 'gear_citadel', 'sun_moon_castle', 'village'].map((i) => `region-${i}`));
+    expect(text(v)).not.toContain(region('forest').modeLine);
+    expect(all(v).find((n) => n.type === SayButton)!.props['lines']).toEqual(['Rừng Đom Đóm', region('forest').modeLine]);
+    expect(regionLines(region('village'))).toEqual(['Làng Đom Đóm', region('village').blurb]);
+  });
+});
+
 describe('AC-102A-3-3 · phóng to: ba hình + câu; 🌀 thêm hình riêng và câu của vùng', () => {
   const zoom = (id: string, r?: string) => ModeZoom({ mode: mode(id), region: r ? region(r) : null, readAloud: true, onClose: () => {} });
-  it('Tự do + Đầm Lầy: bốn hình, câu vùng hiện dưới hình', () => {
+  it('Tự do + Đầm Lầy: bốn hình, câu vùng chỉ nằm sau 🔊', () => {
     const v = zoom('free', 'mist_swamp');
     expect(arts(v)).toEqual(['free_step_1', 'free_step_2', 'free_step_3', 'region_mist_swamp']);
-    expect(text(byId(v, 'mode-zoom-region'))).toContain(region('mist_swamp').modeLine);
-    expect(text(v)).toContain(mode('free').line);
+    expect(text(v)).not.toContain(region('mist_swamp').modeLine);
+    expect(all(v).find((n) => n.type === SayButton)!.props['lines']).toEqual([mode('free').line, region('mist_swamp').modeLine]);
+    expect(text(v)).not.toContain(mode('free').line);
     expect(text(v)).toContain('👤 2–6');
   });
   it('Làng, hoặc trò không chọn vùng: không thêm hình', () => {
