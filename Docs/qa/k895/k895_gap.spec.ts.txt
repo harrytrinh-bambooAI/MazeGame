@@ -1,0 +1,749 @@
+// K-895: phần các spec có sẵn chưa chứng minh. Mỗi test = một nhóm TC; tên bắt đầu bằng mã TC. Tệp tạm, không commit vào mã.
+import { expect, test, type Browser, type Page } from '@playwright/test';
+import { newGameByKeyboard, waitForMaze } from './helpers';
+
+test.setTimeout(600_000);
+const SHOTS = process.env['MAP_SHOTS']!;
+const shot = (p: Page, n: string) => p.screenshot({ path: `${SHOTS}/${n}.png` });
+const ev = <T = any>(p: Page, code: string) => p.evaluate(`(async () => { const M = window.__mca, app = M.app, w = M.maze()?.world; ${code} })()`) as Promise<T>;
+const soft = expect.configure({ soft: true, timeout: 3000 });
+const note = (s: string) => console.log(`GHI ${test.info().title.split(' ')[0]} ${s}`);
+
+const PAD = () => {
+  const pad = { id: 'Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 09cc)', index: 0, connected: false, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 18 }, () => ({ pressed: false, value: 0 })) };
+  (window as any).__pad = pad;
+  navigator.getGamepads = () => [pad.connected ? (pad as unknown as Gamepad) : null, null, null, null];
+};
+const tap = async (p: Page, k: number) => {
+  await p.evaluate(() => ((window as any).__pad.connected = true));
+  for (const v of [true, false]) {
+    await p.evaluate(([b, x]) => Object.assign((window as any).__pad.buttons[b as number], { pressed: x, value: x ? 1 : 0 }), [k, v]);
+    await p.waitForTimeout(250);
+  }
+};
+
+async function start(page: Page, w = 667, h = 375, query = '') {
+  await page.addInitScript(PAD);
+  await page.setViewportSize({ width: w, height: h });
+  await newGameByKeyboard(page, 'Bao', { query });
+  await page.waitForFunction(() => window.__mca!.hud()?.mapInfo != null, null, { timeout: 90_000 });
+  await page.waitForTimeout(500);
+}
+async function load(page: Page, id: string) {
+  await page.evaluate((l) => void window.__mca!.load(l, 'guardian'), id);
+  await page.waitForFunction((l) => window.__mca!.maze()?.world.level.id === l && window.__mca!.hud()?.mapInfo != null && window.__mca!.app.store.get().screen === 'playing', id, { timeout: 120_000 });
+  await page.waitForTimeout(500);
+}
+const D1 = 'gen:forest:a|s=MQ02-01';
+const D2 = 'gen:crystal_mine:a|q=repair.very_hard,thief.very_hard';
+const settled = async (p: Page) => {
+  await expect(p.locator('.mf-paged.measuring')).toHaveCount(0, { timeout: 20_000 });
+  await expect(p.locator('.mf-art[data-ready="0"]')).toHaveCount(0, { timeout: 30_000 });
+};
+const openM = async (p: Page) => {
+  await p.keyboard.press('m');
+  await expect(p.getByTestId('map-canvas')).toBeVisible({ timeout: 20_000 });
+  await settled(p);
+};
+const closeM = async (p: Page) => {
+  await p.keyboard.press('m');
+  await expect(p.getByTestId('map-full')).toHaveCount(0);
+};
+const wtime = (p: Page) => p.evaluate(() => window.__mca!.maze()!.world.time);
+const nPages = async (p: Page, c: string) => Number(await p.locator(`[data-testid=${c}] .mf-paged`).getAttribute('data-pages'));
+const toFirst = async (p: Page, c: string) => {
+  while ((await p.getByTestId(`${c}-prev`).count()) && (await p.getByTestId(`${c}-prev`).isEnabled())) await p.getByTestId(`${c}-prev`).click();
+};
+/** Đi hết trang một cột, gọi f ở mỗi trang. */
+async function each(p: Page, c: 'map-info' | 'map-quests', f: (i: number) => Promise<void>) {
+  await toFirst(p, c);
+  const n = await nPages(p, c);
+  for (let i = 0; i < n; i++) {
+    await f(i);
+    if (i < n - 1) await p.getByTestId(`${c}-next`).click();
+  }
+  await toFirst(p, c);
+  return n;
+}
+/** Việc phụ D2 + N = 2 dựng bằng dữ liệu thử (US mục 2). */
+const fixD2 = (p: Page) => fix(p, { sides: [['Lá thư xuyên pha lê', 'lam'], ['Đoàn xe qua cầu kính', 'bong'], ['Bóng mình trong pha lê', 'titach'], ['Ngôi sao dưới lòng đất', 'da'], ['Thử Trí', 'lam']], locked: 'Còn 2 việc mở sau.' });
+async function fix(p: Page, o: { sides?: string[][]; locked?: string; d3?: boolean; foes0?: boolean }) {
+  await p.evaluate(async (o) => {
+    const path = '/src/app/mapFullApi.ts';
+    const { mapFull } = (await import(/* @vite-ignore */ path)) as typeof import('../../src/app/mapFullApi');
+    const hud = window.__mca!.hud() as any;
+    const sides = (o.sides ?? []).map(([title, giver], i) => ({ id: `s${i}`, title: title!, giver: giver!, sub: `${window.__mca!.app.content.story.npcs[giver!]!.name} giao` }));
+    mapFull.bind(() => {
+      const real = hud.mapLive();
+      const data = { ...real.data, sides, lockedSides: o.locked };
+      if (o.d3) {
+        const g = data.groups.filter((x: any) => x.id !== 'gate')[0];
+        data.groups = [{ ...g, rows: g.rows.slice(0, 1), done: 0, total: 1 }, ...data.groups.filter((x: any) => x.id === 'gate')];
+        data.foes = data.foes.slice(0, o.foes0 ? 0 : 1);
+        data.notes = o.foes0 ? [] : data.notes;
+      }
+      return { ...real, data };
+    });
+  }, o);
+}
+/** Hộp đè nhau / ra ngoài vùng an toàn, trên trang đang hiện. */
+const overlap = (p: Page, sa: number[]) =>
+  p.evaluate(([t, r, b, l]) => {
+    const bad: string[] = [];
+    const els = [...document.querySelectorAll<HTMLElement>('[data-testid=map-full] :is(h3, .mf-q, .mf-row, .mf-where, .mf-pips, .mf-pager button, .mf-pager span, .mf-x, .mf-map, .mf-bar > *)')].filter((e) => e.getBoundingClientRect().width && !e.closest('.measuring'));
+    const rs = els.map((e) => e.getBoundingClientRect());
+    rs.forEach((a, i) => {
+      if (a.left < l! - 0.5 || a.right > innerWidth - r! + 0.5 || a.bottom > innerHeight - b! + 0.5 || a.top < t! - 0.5) bad.push(`ngoài: ${els[i]!.className}`);
+      for (let j = i + 1; j < rs.length; j++) {
+        const c = rs[j]!;
+        if (els[i]!.contains(els[j]!) || els[j]!.contains(els[i]!)) continue;
+        if (Math.min(a.right, c.right) - Math.max(a.left, c.left) > 1 && Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > 1) bad.push(`đè: ${els[i]!.textContent} | ${els[j]!.textContent}`);
+      }
+    });
+    if (document.documentElement.scrollHeight > innerHeight + 1 || document.documentElement.scrollWidth > innerWidth + 1) bad.push('cuộn');
+    return bad;
+  }, sa);
+
+test('1-1,1-2 khung phủ 100%, R2 x5 trên D2 có ◀▶', async ({ page }) => {
+  await start(page);
+  await load(page, D1);
+  for (const [w, h] of [[667, 375], [1920, 1080]]) {
+    await page.setViewportSize({ width: w!, height: h! });
+    await page.waitForTimeout(800);
+    await openM(page);
+    await page.waitForTimeout(500);
+    await soft(page.getByTestId('map-full')).toHaveCount(1);
+    const b = (await page.getByTestId('map-full').boundingBox())!;
+    soft([Math.round(b.x), Math.round(b.y), Math.round(b.width), Math.round(b.height)]).toEqual([0, 0, w, h]);
+    await closeM(page);
+  }
+  await page.setViewportSize({ width: 667, height: 375 });
+  await load(page, D2);
+  await fixD2(page);
+  for (let i = 0; i < 5; i++) {
+    await tap(page, 7);
+    await soft(page.getByTestId('map-canvas')).toBeVisible();
+    if (!i) soft(await page.locator('[data-testid=map-full] .mf-pager').count()).toBeGreaterThan(0);
+    await tap(page, 7);
+    await soft(page.getByTestId('map-full')).toHaveCount(0);
+  }
+  const t = await wtime(page);
+  await expect.poll(() => wtime(page), { timeout: 10_000 }).toBeGreaterThan(t);
+  note('R2 5/5');
+});
+
+test('1-5,1-6 Options đóng, Esc lần hai mở Dừng, không chữ cũ', async ({ page }) => {
+  await start(page);
+  await load(page, D1);
+  for (const [name, act] of [['Esc', () => page.keyboard.press('Escape')], ['○', () => tap(page, 1)], ['Options', () => tap(page, 9)]] as const) {
+    await openM(page);
+    await act();
+    await soft(page.getByTestId('map-full'), name).toHaveCount(0);
+    soft(await ev(page, 'return app.store.get().screen'), name).toBe('playing');
+    soft(await page.getByTestId('resume').count(), name).toBe(0);
+  }
+  await page.keyboard.press('Escape');
+  await soft(page.getByTestId('resume')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('map-full')).toHaveCount(0);
+  for (const [w, h] of [[667, 375], [932, 430], [1366, 1024], [1920, 1080]]) {
+    await page.setViewportSize({ width: w!, height: h! });
+    await page.waitForTimeout(600);
+    await openM(page);
+    soft(await page.getByTestId('map-full').innerText()).not.toMatch(/BẢN ĐỒ|M \/ Esc|chạm để đóng/i);
+    const x = (await page.getByTestId('map-close').boundingBox())!;
+    soft(Math.min(x.width, x.height)).toBeGreaterThanOrEqual(44);
+    soft(await page.getByTestId('map-close').getAttribute('aria-label')).toBe('Đóng bản đồ');
+    soft(await page.getByTestId('touch-map-close').count()).toBe(0);
+    await page.getByTestId('map-close').click();
+    await soft(page.getByTestId('map-full')).toHaveCount(0);
+  }
+});
+
+test('1-7 bấm cột phải và ◀▶ không đóng', async ({ page }) => {
+  await start(page);
+  await load(page, D2);
+  await fixD2(page);
+  await openM(page);
+  const q = (await page.getByTestId('map-quests').boundingBox())!;
+  await page.mouse.click(q.x + 6, q.y + q.height / 2);
+  for (const id of ['map-info-next', 'map-info-prev', 'map-quests-next', 'map-quests-prev']) await page.getByTestId(id).click();
+  await soft(page.getByTestId('map-full')).toBeVisible();
+  await page.mouse.click(1, 1);
+  await soft(page.getByTestId('map-full')).toHaveCount(0);
+});
+
+test('1-8 đứng yên 10 s: quái đuổi, đạn đang bay', async ({ page }) => {
+  await start(page, 932, 430);
+  await load(page, D1);
+  // dựng: bé bất tử, đứng cạnh quái bắn xa
+  await ev(page, `M.god(true); const e = w.enemies.find((x) => x.def.behavior !== 'melee' && x.def.role === 'ranged') ?? w.enemies[0]; M.teleport(Math.floor(e.pos.x / 64), Math.floor(e.pos.y / 64));`);
+  await page.waitForFunction(() => window.__mca!.maze()!.world.projectiles.length > 0, null, { timeout: 40_000 }).catch(() => note('không có đạn trong 40 s, ép đạn bằng đòn của bé'));
+  await openM(page);
+  const snap = () => ev<string>(page, `return JSON.stringify({ t: w.time, h: w.hero.pos, e: w.enemies.map((x) => [x.pos.x, x.pos.y, x.state]), p: w.projectiles.map((x) => [x.pos.x, x.pos.y]) })`);
+  const a = await snap();
+  note(`đạn ${JSON.parse(a).p.length}, quái ${JSON.parse(a).e.length}`);
+  soft(JSON.parse(a).p.length).toBeGreaterThan(0);
+  await page.keyboard.down('d');
+  await page.keyboard.down('j');
+  await page.waitForTimeout(10_000);
+  await page.keyboard.up('d');
+  await page.keyboard.up('j');
+  soft(await snap()).toBe(a);
+  await closeM(page);
+  await page.waitForTimeout(1000);
+  const d = (await wtime(page)) - JSON.parse(a).t;
+  note(`Δtime sau đóng 1 s = ${d} ms`);
+  soft(d).toBeGreaterThan(0);
+  soft(d).toBeLessThanOrEqual(1400);
+});
+
+test('1-9 rời playing / hộp thoại / thẻ hướng dẫn / đổi màn thì tự đóng', async ({ page }) => {
+  await start(page);
+  await load(page, D1);
+  const cases: [string, string, string][] = [
+    ['rời playing', `app.openBag()`, `app.resume()`],
+    ['hộp thoại', `app.store.set({ dialogue: { lines: [{ who: 'lam', text: 'Chào con' }], i: 0, index: 0 } })`, `app.store.set({ dialogue: null })`],
+    ['thẻ hướng dẫn', `app.tutorial('pet'); if (!app.store.get().tutorial) app.store.set({ tutorial: 'pet' })`, `app.store.set({ tutorial: null })`],
+    ['thẻ coach', `app.coach.start(true)`, `app.coach.skip?.(); app.coach.stop?.()`],
+  ];
+  for (const [name, on, off] of cases) {
+    await openM(page);
+    await ev(page, on);
+    const ok = await expect(page.getByTestId('map-full')).toHaveCount(0, { timeout: 1000 }).then(() => true, () => false);
+    note(`${name}: tự đóng ≤ 1 s = ${ok}; store=${await ev(page, 'const s = app.store.get(); return `screen=${s.screen} tut=${s.tutorial} dlg=${!!s.dialogue} coach=${!!app.coach.active}`')}`);
+    if (name !== 'thẻ coach') soft(ok, name).toBe(true);
+    else await shot(page, '1-9-coach');
+    await ev(page, off);
+    await page.waitForTimeout(500);
+    if (await page.getByTestId('map-full').count()) await closeM(page);
+    await ev(page, `if (app.store.get().screen !== 'playing') app.resume()`);
+    const t = await wtime(page);
+    const run = await expect.poll(() => wtime(page), { timeout: 10_000 }).toBeGreaterThan(t).then(() => true, () => false);
+    if (name !== 'thẻ coach') soft(run, `${name}: chạy tiếp`).toBe(true);
+    else note(`coach: world.time chạy tiếp = ${run}`);
+  }
+  await openM(page);
+  await page.evaluate(() => void window.__mca!.load('gen:forest:a', 'guardian'));
+  await soft(page.getByTestId('map-full')).toHaveCount(0, { timeout: 60_000 });
+  await page.waitForFunction(() => window.__mca!.maze()?.world.level.id === 'gen:forest:a', null, { timeout: 120_000 });
+  await page.waitForTimeout(800);
+  const t = await wtime(page);
+  await expect.poll(() => wtime(page), { timeout: 10_000 }).toBeGreaterThan(t);
+  soft(await ev(page, 'return M.hud().mapOpen')).toBe(false);
+});
+
+test('2-1,2-8,3-13 thứ tự cột, HUD bị che, màu, khử màu', async ({ page }) => {
+  for (const [w, h] of [[667, 375], [1920, 1080]]) {
+    if (w === 667) { await start(page, w, h!); await load(page, D1); }
+    else { await page.setViewportSize({ width: w!, height: h! }); await page.waitForTimeout(800); }
+    const rects = await ev<{ id: string; r: any }[]>(page, 'return M.hud().panelRects()');
+    await openM(page);
+    for (const { id, r } of rects) {
+      const top = await page.evaluate(([x, y]) => !!document.elementFromPoint(x!, y!)?.closest('[data-testid=map-full]'), [r.x + r.w / 2, r.y + r.h / 2]);
+      soft(top, `${w} HUD ${id} bị che`).toBe(true);
+    }
+    await soft(page.getByTestId('hud-dom')).toBeHidden();
+    if (w === 1920) {
+      const ys = await page.locator('[data-testid=map-info] h3').evaluateAll((l) => l.map((e) => e.textContent));
+      soft(ys).toEqual(['Quái ở đây', 'Chú ý', 'Việc phụ từ map này']);
+    }
+    soft(await page.locator('[data-testid=map-info] h3').first().textContent()).toBe('Quái ở đây');
+    const css = await page.evaluate(() => {
+      const v = (n: string) => { const d = document.createElement('i'); d.style.color = `var(${n})`; document.querySelector('.mf')!.append(d); const c = getComputedStyle(d).color; d.remove(); return c; };
+      const s = (q: string, p: string) => getComputedStyle(document.querySelector(q)!).getPropertyValue(p);
+      const fam = (n: string) => getComputedStyle(document.documentElement).getPropertyValue(n).trim().split(',')[0];
+      return {
+        got: [s('.mf-info', 'background-color'), s('.mf-quests', 'background-color'), s('.mf-info', 'border-top-color'), s('.mf-quests', 'border-top-color'), s('.mf-q .n', 'color')],
+        want: [v('--bg'), v('--bg'), v('--cyan'), v('--eyebrow'), v('--gold')],
+        font: [s('.mf-head h3', 'font-family').split(',')[0], s('.mf-row small', 'font-family').split(',')[0]],
+        fontWant: [fam('--font-title'), fam('--font')],
+      };
+    });
+    soft(css.got).toEqual(css.want);
+    soft(css.font.map((x) => x!.replace(/"|'/g, ''))).toEqual(css.fontWant.map((x) => x!.replace(/"|'/g, '')));
+    await shot(page, `2-8-${w}-mau`);
+    await ev(page, `const q = w.quests[0]; Object.assign(q, { progress: q.target, done: true, step: 'Hoàn thành!' })`);
+    await soft(page.locator('[data-state=done]').first()).toHaveCount(1);
+    await page.waitForTimeout(600);
+    const states = await page.locator('[data-testid=map-step]').evaluateAll((l) => l.map((e) => `${e.getAttribute('data-state')}:${e.querySelector('.m')!.textContent}:${getComputedStyle(e.querySelector('.mf-st')!).borderTopColor}:${getComputedStyle(e.querySelector('.m')!).backgroundColor}`));
+    note(`${w} ${states.join(' ; ')}`);
+    await shot(page, `3-13-${w}-mau`);
+    await page.addStyleTag({ content: '.mf { filter: grayscale(1) }' });
+    await shot(page, `3-13-${w}-xam`);
+    await page.evaluate(() => document.querySelectorAll('style').forEach((s) => s.textContent?.includes('grayscale(1) }') && s.textContent.startsWith('.mf {') && s.remove()));
+    await closeM(page);
+  }
+});
+
+for (const [w, h, sa, map, side] of [[667, 375, '', 312, 163], [932, 430, '&sa=0,59,21,59', 390, 193]] as const) {
+  test(`2-2 mật độ 1, ${w}`, async ({ page }) => {
+    await start(page, w, h, sa);
+    await load(page, D1);
+    await openM(page);
+    soft(await page.evaluate(() => devicePixelRatio)).toBe(1);
+    const c = (await page.locator('[data-testid=map-canvas] canvas').boundingBox())!;
+    const cell = Number(await page.getByTestId('map-canvas').getAttribute('data-cell'));
+    const l = (await page.getByTestId('map-info').boundingBox())!;
+    const r = (await page.getByTestId('map-quests').boundingBox())!;
+    note(`canvas ${c.width}x${c.height}, ô ${cell}, cột ${l.width}/${r.width}`);
+    soft(Math.abs(c.width - map)).toBeLessThanOrEqual(2);
+    soft(Number.isInteger(cell)).toBe(true);
+    soft(Math.abs(l.width - side)).toBeLessThanOrEqual(2);
+    soft(Math.abs(l.width - r.width)).toBeLessThanOrEqual(2);
+    await shot(page, `2-2-${w}-md1`);
+  });
+}
+
+test('2-3,2-4 nút, lề, khe; không đè, trong vùng an toàn (D1, D2, D3)', async ({ page }) => {
+  await start(page);
+  const sizes = [[667, 375, 44, 6, [0, 0, 0, 0]], [932, 430, 44, 8, [0, 59, 21, 59]], [1366, 1024, 52, 12, [0, 0, 0, 0]], [1920, 1080, 64, 16, [0, 0, 0, 0]]] as const;
+  for (const [w, h, btn, gap, sa] of sizes) {
+    await page.setViewportSize({ width: w, height: h });
+    // tai thỏ: đặt như ?sa=
+    await page.evaluate(([t, r, b, l]) => { const s = document.documentElement.style; s.setProperty('--sa-t', `${t}px`); s.setProperty('--sa-r', `${r}px`); s.setProperty('--sa-b', `${b}px`); s.setProperty('--sa-l', `${l}px`); }, [...sa]);
+    for (const [d, id] of [['D1', D1], ['D2', D2], ['D3', D1]] as const) {
+      await load(page, id);
+      if (d === 'D2') await fixD2(page);
+      if (d === 'D3') await fix(page, { d3: true });
+      await openM(page);
+      if (d === 'D1') {
+        const x = (await page.getByTestId('map-close').boundingBox())!;
+        soft(Math.round(x.width)).toBe(btn);
+        const m = await page.evaluate(() => { const f = getComputedStyle(document.querySelector('.mf')!); const c = getComputedStyle(document.querySelector('.mf-col')!); return [parseFloat(f.columnGap), parseFloat(c.paddingTop), parseFloat(f.paddingTop) - parseFloat(f.getPropertyValue('--sa-t') || '0')]; });
+        note(`${w} nút ${x.width}, khe/lề cột/lề ngoài ${m.join('/')}`);
+        soft(m).toEqual([gap, gap === 6 ? 6 : gap === 16 ? 18 : gap, gap]);
+      }
+      const bad: string[] = [];
+      const ni = await each(page, 'map-info', async (i) => { bad.push(...(await overlap(page, [...sa])).map((s) => `t${i + 1} ${s}`)); if (await page.getByTestId('map-info-next').count()) { const b = (await page.getByTestId('map-info-next').boundingBox())!; soft(Math.round(b.width)).toBe(btn); } });
+      const nq = await each(page, 'map-quests', async (i) => { bad.push(...(await overlap(page, [...sa])).map((s) => `p${i + 1} ${s}`)); });
+      soft(bad, `${d} ${w}`).toEqual([]);
+      note(`${d} ${w} trang ${ni}/${nq}`);
+      if (d === 'D3') {
+        soft([ni, nq]).toEqual([1, 1]);
+        soft(await page.locator('[data-testid=map-group]').count()).toBe(2);
+        soft(await page.locator('[data-testid=map-foe]').count()).toBe(1);
+        soft(await page.locator('[data-testid=map-side]').count()).toBe(0);
+        await shot(page, `5-4-d3-${w}`);
+      }
+      await closeM(page);
+    }
+  }
+});
+
+test('2-5,5-6 bản đồ to = bản đồ nhỏ, chỉ ô đã khám phá', async ({ page }) => {
+  await start(page);
+  await load(page, D2);
+  await openM(page);
+  await page.waitForTimeout(600);
+  const r = await ev(page, `const cv = document.querySelector('[data-testid=map-canvas] canvas'); const a = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; const hud = M.hud(); const b = hud.mini.data.data; let diff = 0, drawn = 0, leak = 0; for (let i = 0; i < a.length; i += 4) { const on = a[i + 3] > 0; if (on) drawn++; if (on !== b[i + 3] > 0 || (on && Math.abs(a[i] - b[i]) + Math.abs(a[i+1] - b[i+1]) + Math.abs(a[i+2] - b[i+2]) > 3)) diff++; if (on && !w.vision.explored[i / 4]) leak++; } return { diff, drawn, leak, explored: w.vision.explored.filter(Boolean).length, total: w.vision.explored.length, kids: [...document.querySelector('[data-testid=map-canvas]').children].map((e) => e.className || e.tagName) };`);
+  note(JSON.stringify(r));
+  soft(r.diff).toBe(0);
+  soft(r.leak).toBe(0);
+  soft(r.drawn).toBe(r.explored);
+  soft(r.kids.filter((k: string) => !['CANVAS', 'mf-npc', 'mf-dot', 'mf-goal'].includes(k))).toEqual([]);
+  soft(await page.getByTestId('map-info').innerText()).not.toMatch(/\d+ con|×\s?\d/);
+  await shot(page, '2-5-d2-moi-vao');
+  await closeM(page);
+  await load(page, D1);
+  await openM(page);
+  await shot(page, '5-6-d1-moi-vao');
+  const seen: string[] = [];
+  await each(page, 'map-quests', async () => { seen.push(...(await page.locator('[data-testid=map-step]').evaluateAll((l) => l.map((e) => e.getAttribute('data-step')!)))); });
+  soft(seen.filter((s) => !s.startsWith('gate:'))).toEqual(['s1', 's2', 's3']);
+  let foes = 0;
+  await each(page, 'map-info', async () => { foes += await page.locator('[data-testid=map-foe]').count(); });
+  soft(foes).toBe(3);
+  note(`D1 bước ${seen.length}, quái ${foes}`);
+});
+
+test('2-6,2-7 gợi ý mức 3, giảm chuyển động, lật trang đứng yên', async ({ page }) => {
+  await start(page, 932, 430);
+  await load(page, D2);
+  while ((await ev(page, 'return M.hud().hintLevelNow')) !== 3) await page.keyboard.press('g');
+  for (const motion of ['no-preference', 'reduce'] as const) {
+    await page.emulateMedia({ reducedMotion: motion });
+    await ev(page, `app.updateSettings({ reducedMotion: ${motion === 'reduce'} })`).catch(() => {});
+    await fixD2(page);
+    await openM(page);
+    const cell = Number(await page.getByTestId('map-canvas').getAttribute('data-cell'));
+    const g = await ev(page, 'const g = w.nextGoal(); return [g.x / 64, g.y / 64]');
+    const style = await page.getByTestId('map-goal').evaluate((e: HTMLElement) => [parseFloat(e.style.left) + parseFloat(e.style.width) / 2, parseFloat(e.style.top) + parseFloat(e.style.height) / 2]);
+    soft(Math.abs(style[0]! - g[0] * cell)).toBeLessThan(1);
+    soft(Math.abs(style[1]! - g[1] * cell)).toBeLessThan(1);
+    soft(await page.getByTestId('map-goal').count()).toBe(1);
+    await page.waitForTimeout(600);
+    const a = await page.screenshot();
+    await page.waitForTimeout(400);
+    soft((await page.screenshot()).equals(a), `${motion}: mở`).toBe(true);
+    await page.getByTestId('map-info-next').click();
+    await page.mouse.move(0, 0);
+    const b = await page.screenshot();
+    await page.waitForTimeout(400);
+    const b2 = await page.screenshot();
+    soft(b2.equals(b), `${motion}: lật trang`).toBe(true);
+    await page.keyboard.press('m');
+    soft(await page.getByTestId('map-full').count(), `${motion}: đóng ngay`).toBe(0);
+  }
+});
+
+test('3-11 D2 bốn cỡ: 8 dòng, 2 nhóm x 4, đúng thứ tự world', async ({ page }) => {
+  await start(page);
+  await load(page, D2);
+  const want = await ev<string[]>(page, 'return w.quests.map((q) => q.id)');
+  for (const [w, h] of [[667, 375], [932, 430], [1366, 1024], [1920, 1080]]) {
+    await page.setViewportSize({ width: w!, height: h! });
+    await page.waitForTimeout(800);
+    await openM(page);
+    const got: string[] = [];
+    await each(page, 'map-quests', async () => { got.push(...(await page.locator('[data-testid=map-step]').evaluateAll((l) => l.map((e) => e.getAttribute('data-step')!)))); });
+    soft(got.filter((s) => !s.startsWith('gate:')), `${w}`).toEqual(want);
+    await closeM(page);
+  }
+  note(want.join(','));
+});
+
+test('3-12 vạch màn: D1, chơi lại màn 2, mê cung tự do, màn phụ', async ({ page }) => {
+  await start(page);
+  const read = async () => {
+    await openM(page);
+    const r = await page.evaluate(() => ({ title: document.querySelector('[data-testid=map-title]')!.textContent, pips: [...document.querySelectorAll<HTMLElement>('.mf-pips i')].map((e) => `${e.className || '-'}:${getComputedStyle(e).backgroundColor}:${getComputedStyle(e).boxShadow === 'none' ? '' : 'viền'}`) }));
+    note(JSON.stringify(r));
+    return r;
+  };
+  await load(page, D1);
+  let r = await read();
+  soft(r.title).toContain('màn 5/8');
+  soft(r.pips.map((p) => p[0])).toEqual(['d', 'd', 'd', 'd', 'c', '-', '-', '-']);
+  soft(r.pips[4]).toContain('viền');
+  await shot(page, '3-12-man5');
+  await closeM(page);
+  await load(page, 'gen:forest:a|s=MQ01-02');
+  r = await read();
+  soft(r.title).toContain('màn 2/8');
+  soft(r.pips.map((p) => p[0])).toEqual(['d', 'c', '-', '-', '-', '-', '-', '-']);
+  await shot(page, '3-12-man2');
+  await closeM(page);
+  for (const id of ['gen:forest:a', 'gen:forest:a|s=SQ-THU-01']) {
+    await load(page, id);
+    r = await read();
+    soft(r.title, id).not.toMatch(/màn \d/i);
+    soft(r.pips, id).toEqual([]);
+    await closeM(page);
+  }
+});
+
+test('3-15,5-2 mở lại cập nhật, mở đúng trang có next, số trang giảm', async ({ page }) => {
+  await start(page);
+  await load(page, D2);
+  await fixD2(page);
+  await ev(page, `w.nextGoal = () => ({ x: 0, y: 0, label: 'thử', step: 'q2s1' })`);
+  for (let lan = 1; lan <= 2; lan++) {
+    await openM(page);
+    const at = await page.getByTestId('map-quests-page').textContent();
+    note(`lần ${lan}: cột phải ${at}, trái ${await page.getByTestId('map-info-page').textContent()}`);
+    soft(at).not.toMatch(/^1\//);
+    await soft(page.locator('[data-step=q2s1][data-state=next]')).toBeVisible();
+    await soft(page.getByTestId('map-info-page')).toHaveText(/^1\//);
+    if (lan === 1) {
+      await page.getByTestId('map-info-next').click();
+      await toFirst(page, 'map-quests');
+    }
+    await closeM(page);
+  }
+  // (a) đóng, xong 1 bước, mở lại
+  await ev(page, `delete w.nextGoal; const q = w.quests[0]; Object.assign(q, { progress: q.target, done: true, step: 'Hoàn thành!' })`);
+  const t0 = Date.now();
+  await openM(page);
+  await toFirst(page, 'map-quests');
+  await soft(page.locator('[data-step=q1s1]')).toHaveAttribute('data-state', 'done');
+  soft(await page.locator('[data-state=next]').count()).toBeLessThanOrEqual(1);
+  note(`mở lại: ${Date.now() - t0} ms`);
+  // (c) đang ở trang cuối, số trang giảm
+  while (await page.getByTestId('map-quests-next').isEnabled()) await page.getByTestId('map-quests-next').click();
+  const before = await page.getByTestId('map-quests-page').textContent();
+  await ev(page, `w.quests.splice(4, 4)`);
+  await page.waitForTimeout(1500);
+  const n = await nPages(page, 'map-quests');
+  const rows = await page.locator('[data-testid=map-quests] [data-testid=map-step]').count();
+  note(`trang cuối ${before} → ${n > 1 ? await page.getByTestId('map-quests-page').textContent() : '1 trang'}, ${rows} dòng`);
+  soft(rows).toBeGreaterThan(0);
+  if (n > 1) await soft(page.getByTestId('map-quests-page')).toHaveText(`${n}/${n}`);
+});
+
+test('3-16 nhận thư L1 đường thật → "Thư tới Rừng"', async ({ page }) => {
+  await start(page);
+  await load(page, 'village');
+  const id = await ev<string>(page, `const c = app.character; c.flags['story:MQ01-01'] = true; const id = app.newMazeId('forest'); await app.play(app.store.get().charId, id); return id`);
+  await page.waitForFunction((l) => window.__mca!.maze()?.world.level.id === l && window.__mca!.hud()?.mapInfo != null, id, { timeout: 120_000 });
+  await page.waitForTimeout(800);
+  note(`id ${id}; chain ${JSON.stringify(await ev(page, `return app.chainRun(app.store.get().levelId)`))}`);
+  await openM(page);
+  const names: string[] = [];
+  await each(page, 'map-quests', async () => { names.push(...(await page.locator('[data-testid=map-group]').allInnerTexts())); });
+  note(names.join(' | ').replace(/\n/g, ' '));
+  soft(names.join()).toContain('Thư tới Rừng');
+  soft(await page.getByTestId('map-full').innerText()).not.toMatch(/\bL[1-5]\b/);
+  soft(names.filter((n) => n.startsWith('Thư tới')).length).toBeGreaterThanOrEqual(1);
+  await shot(page, '3-16-thu-toi-rung');
+  await closeM(page);
+  // tiêu đề theo id chuỗi, không theo vùng đang đứng: chuỗi L2 trong ván Rừng
+  await ev(page, `app.chainRuns.set(app.store.get().levelId, { id: 'L2', step: 2 }); const c = app.content.questChains.chains.find((x) => x.id === 'L2'); w.quests[0].templateId = c.steps[1].variant; if (w.quests[0].group) w.quests[0].group.templateId = c.steps[1].variant;`);
+  await openM(page);
+  await toFirst(page, 'map-quests');
+  const all: string[] = [];
+  await each(page, 'map-quests', async () => { all.push(...(await page.locator('[data-testid=map-group]').allInnerTexts())); });
+  note(`ép chuỗi L2 trong Rừng: ${all.join(' | ').replace(/\n/g, ' ')}`);
+  soft(all.join()).toContain('Thư tới Mỏ');
+});
+
+test('4-9 D2: 5 loại quái, 1 👑, hạ hết một loại vẫn 5 dòng', async ({ page }) => {
+  await start(page);
+  await load(page, D2);
+  await ev(page, `if (!w.enemies.some((e) => e.elite)) w.enemies[0].elite = true`);
+  const count = async () => {
+    await openM(page);
+    const rows: string[] = [];
+    let art = 0;
+    await each(page, 'map-info', async (i) => {
+      rows.push(...(await page.locator('[data-testid=map-foe]').allInnerTexts()));
+      art += await page.locator('[data-testid=map-foe] .mf-art[data-ready="1"]').count();
+      if (!i) await shot(page, `4-9-${page.viewportSize()!.width}`);
+    });
+    await closeM(page);
+    note(`${rows.length} dòng, ${art} hình, 👑 ${rows.filter((r) => r.includes('👑')).length}`);
+    return { rows, art };
+  };
+  for (const [w, h] of [[667, 375], [1920, 1080]]) {
+    await page.setViewportSize({ width: w!, height: h! });
+    await page.waitForTimeout(800);
+    const c = await count();
+    soft(c.rows.length).toBe(5);
+    soft(c.art).toBe(5);
+    soft(c.rows.filter((r) => r.includes('👑')).length).toBe(1);
+  }
+  await ev(page, `const id = w.enemies[0].def.id; for (const e of w.enemies.filter((x) => x.def.id === id)) e.setState('dead', w.time)`);
+  soft((await count()).rows.length).toBe(5);
+});
+
+test('4-10,5-8 trùm: quân phụ thêm dòng; hạ trùm thì Ra cổng mở', async ({ page }) => {
+  await start(page, 932, 430);
+  await load(page, 'boss:forest');
+  const read = async () => {
+    await openM(page);
+    const rows: string[] = [];
+    await each(page, 'map-info', async () => { rows.push(...(await page.locator('[data-testid=map-foe]').allInnerTexts())); });
+    const exit = await page.locator('[data-step="gate:exit"]').getAttribute('data-state');
+    const title = await page.getByTestId('map-title').textContent();
+    return { rows: rows.map((r) => r.replace(/\n/g, ' · ')), exit, title };
+  };
+  const a = await read();
+  await shot(page, '4-10-truoc');
+  await closeM(page);
+  soft(a.title).toContain('Hang Gấu Rêu');
+  soft(a.exit).toBe('lock');
+  await ev(page, `M.god(true); const b = w.boss; M.teleport(Math.floor(b.pos.x / 64), Math.floor(b.pos.y / 64) + 3); b.hp = Math.floor(b.maxHp * 0.45)`);
+  await page.waitForFunction(() => window.__mca!.maze()!.world.enemies.some((e) => e.alive), null, { timeout: 90_000 }).catch(() => note('trùm không gọi quân trong 90 s'));
+  const b = await read();
+  await shot(page, '4-10-sau');
+  await closeM(page);
+  note(`trước ${JSON.stringify(a.rows)}; sau ${JSON.stringify(b.rows)}; quân ${await ev(page, 'return w.enemies.map((e) => e.def.id).join()')}`);
+  soft(a.rows.filter((r) => r.includes('Gấu Rêu · trùm')).length).toBe(1);
+  soft(b.rows.length).toBeGreaterThan(a.rows.length);
+  await ev(page, `const b = w.boss; b.hp = 1; M.teleport(Math.floor(b.pos.x / 64), Math.floor(b.pos.y / 64) + 1)`);
+  for (let i = 0; i < 60 && (await ev(page, 'return w.boss.alive && app.store.get().screen === "playing"')); i++) {
+    await ev(page, `const b = w.boss; if (b.alive) { M.teleport(Math.floor(b.pos.x / 64), Math.floor(b.pos.y / 64) + 1); M.setInput({ mx: 0, my: -1, attack: true, interact: false }) }`);
+    await page.waitForTimeout(700);
+  }
+  await ev(page, 'M.setInput(null)');
+  const st = await ev(page, 'return [w.boss.alive, app.store.get().screen]');
+  note(`trùm alive/screen ${JSON.stringify(st)}`);
+  soft(st[0]).toBe(false);
+  if (st[1] === 'playing') {
+    const c = await read();
+    await shot(page, '5-8-ha-trum');
+    note(`sau hạ: exit ${c.exit}; ${JSON.stringify(c.rows)}`);
+    soft(c.exit).toBe('next');
+    soft(c.rows.filter((r) => r.includes('· trùm')).length).toBe(1);
+  }
+});
+
+test('4-12 Chú ý: hình, còn N giảm, Đòn đỏ / Quầng sáng mất, mục rỗng ẩn', async ({ page }) => {
+  await start(page, 1366, 1024);
+  await load(page, D2);
+  await ev(page, `if (!w.enemies.some((e) => e.elite)) w.enemies[0].elite = true`);
+  const read = async () => {
+    await openM(page);
+    const r: string[] = [];
+    let art = 0, head = 0;
+    await each(page, 'map-info', async () => {
+      r.push(...(await page.locator('[data-testid=map-note]').allInnerTexts()));
+      art += await page.locator('[data-testid=map-note] .mf-art[data-ready="1"]').count();
+      head += await page.locator('[data-testid=map-info] h3', { hasText: 'Chú ý' }).count();
+    });
+    await shot(page, `4-12-${art}-${r.length}`);
+    await closeM(page);
+    note(`${head ? 'có' : 'không'} tiêu đề; ${art} hình; ${r.map((x) => x.replace(/\n/g, ' · ')).join(' ; ')}`);
+    return { r, art, head };
+  };
+  const a = await read();
+  soft(a.art).toBe(a.r.length);
+  await ev(page, `const d = w.doors[0]; w.grid.set(d.tx, d.ty, 0)`);
+  const b = await read();
+  soft(b.r.join()).not.toBe(a.r.join());
+  await ev(page, `for (const d of w.doors) w.grid.set(d.tx, d.ty, 0); for (const e of w.enemies) if (e.elite) e.setState('dead', w.time)`);
+  const c = await read();
+  soft(c.r.join()).not.toMatch(/Cửa khóa|Đòn đỏ|Quầng sáng/);
+  await ev(page, `w.level.spawns.length = 0; for (const e of w.enemies) e.setState('dead', w.time); Object.defineProperty(w, 'hasDayNight', { get: () => false, configurable: true })`);
+  const d = await read();
+  soft([d.r.length, d.head]).toEqual([0, 0]);
+});
+
+test('4-13,4-14 việc phụ: chạm không nhận; N = 4 một dòng khoá', async ({ page }) => {
+  await start(page);
+  await load(page, 'village');
+  await ev(page, `const c = app.character; c.level = 10; for (const q of ['MQ01-01','MQ01-02','MQ01-03','MQ01-04']) c.flags['story:' + q] = true`);
+  await load(page, D1);
+  await ev(page, `const c = app.character; c.level = Math.max(c.level, 10); for (const q of ['MQ01-01','MQ01-02','MQ01-03','MQ01-04']) c.flags['story:' + q] = true`);
+  const sig = () => ev<string>(page, `return JSON.stringify([app.character.flags, w.quests.map((q) => q.id), w.level.id, app.store.get().screen])`);
+  await openM(page);
+  const before = await sig();
+  const sides: string[] = [], locked: string[] = [];
+  await each(page, 'map-info', async (i) => {
+    const l = page.locator('[data-testid=map-side]');
+    for (let k = 0; k < (await l.count()); k++) { sides.push((await l.nth(k).innerText()).replace(/\n/g, ' · ')); await l.nth(k).click(); }
+    soft(await page.locator('[data-testid=map-side] .mf-art[data-ready="1"]').count()).toBe(await l.count());
+    locked.push(...(await page.locator('[data-testid=map-locked-sides]').allInnerTexts()));
+    if (await page.locator('[data-testid=map-side]').count()) await shot(page, `4-13-viec-phu-${i}`);
+  });
+  note(`việc: ${sides.join(' ; ')} | khoá: ${locked.join(' ; ')}`);
+  await soft(page.getByTestId('map-full')).toBeVisible();
+  soft(await sig()).toBe(before);
+  soft(sides.length).toBe(2);
+  soft(locked).toEqual(['🔒 Còn 4 việc mở sau.']);
+  const info = await page.getByTestId('map-info').innerText();
+  soft(info).not.toMatch(/Căn phòng không có cửa trước|Tên của một đốm sáng|Dấu búa đầu tiên|Lời nhờ của Gấu Rêu|Thư tới/);
+});
+
+test('5-1 D2 nút trang; D3 không thanh; 5-5 câu khi trống', async ({ page }) => {
+  await start(page);
+  await load(page, D2);
+  await fixD2(page);
+  await openM(page);
+  for (const c of ['map-info', 'map-quests']) {
+    soft(await page.getByTestId(`${c}-prev`).getAttribute('aria-label')).toBe('Trang trước');
+    soft(await page.getByTestId(`${c}-next`).getAttribute('aria-label')).toBe('Trang sau');
+    for (const s of ['prev', 'next']) { const b = (await page.getByTestId(`${c}-${s}`).boundingBox())!; soft(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(44); }
+    await soft(page.getByTestId(`${c}-prev`)).toBeDisabled();
+  }
+  const other = await page.getByTestId('map-info-page').textContent();
+  while (await page.getByTestId('map-quests-next').isEnabled()) await page.getByTestId('map-quests-next').click();
+  await soft(page.getByTestId('map-quests-next')).toBeDisabled();
+  soft(await page.getByTestId('map-info-page').textContent()).toBe(other);
+  await shot(page, '5-1-trang-cuoi');
+  await closeM(page);
+  for (const [locked, name] of [[undefined, 'n0'], ['Còn 4 việc mở sau.', 'n4']] as const) {
+    await fix(page, { d3: true, foes0: true, locked });
+    await openM(page);
+    const t = await page.getByTestId('map-info').innerText();
+    note(`${name}: ${t.replace(/\n/g, ' · ')}`);
+    soft(t).toContain('Không có quái.');
+    soft(t).toContain('Chưa có việc phụ.');
+    soft(t).not.toContain('Chú ý');
+    soft(await page.getByTestId('map-locked-sides').count()).toBe(locked ? 1 : 0);
+    soft(await page.locator('.mf-pager').count()).toBe(0);
+    await shot(page, `5-5-${name}`);
+    await closeM(page);
+  }
+});
+
+test('5-12 nhiệm vụ cao hơn cột: trang sau lặp tên nhóm; trái ngắt giữa mục', async ({ page }) => {
+  await start(page);
+  await load(page, D2);
+  await ev(page, `const q = w.quests[0]; for (let i = 0; i < 9; i++) w.quests.splice(1, 0, { ...q, id: 'x' + i, goal: 'Bước nhân bản số ' + i, after: [] })`);
+  await openM(page);
+  const pg: { g: string[]; s: string[] }[] = [];
+  await each(page, 'map-quests', async (i) => {
+    pg.push({ g: (await page.locator('[data-testid=map-group]').allInnerTexts()).map((x) => x.replace(/\n/g, ' ')), s: await page.locator('[data-testid=map-step]').evaluateAll((l) => l.map((e) => e.getAttribute('data-step')!)) });
+    await shot(page, `5-12-phai-${i + 1}`);
+  });
+  note(JSON.stringify(pg));
+  const ids = pg.flatMap((p) => p.s);
+  soft(new Set(ids).size).toBe(ids.length);
+  soft(ids.length).toBeGreaterThanOrEqual(17);
+  soft(pg.filter((p) => p.s.includes('x0') || p.s.some((s) => s.startsWith('x') || s.startsWith('q1'))).every((p) => p.g.length > 0)).toBe(true);
+  soft(await page.getByTestId('map-quests').innerText()).not.toContain('(tiếp)');
+  const q2 = pg.filter((p) => p.s.some((s) => s.startsWith('q2')));
+  soft(q2.length, 'nhiệm vụ vừa cột không bị tách').toBe(1);
+  const left: string[][] = [];
+  await each(page, 'map-info', async () => { left.push(await page.locator('[data-testid=map-info] .mf-sec').evaluateAll((l) => l.map((e) => `${e.querySelector('h3')?.textContent}:${e.querySelectorAll('[role=listitem]').length}`))); });
+  note(`trái ${JSON.stringify(left)}`);
+});
+
+test('5-9,5-10 viền sáng ở ✕, vòng qua nút bật, bé đứng yên, Enter', async ({ page }) => {
+  await start(page);
+  await load(page, D2);
+  await fixD2(page);
+  const pos = () => ev<string>(page, 'return JSON.stringify([w.hero.pos, w.time])');
+  const focus = () => page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset['testid'] ?? document.activeElement?.tagName);
+  for (const [how, open] of [['M', () => page.keyboard.press('m')], ['R2', () => tap(page, 7)], ['bản đồ nhỏ', async () => { const b = await ev(page, 'return M.hud().mapInfo.button'); await page.mouse.click(b.x + b.w / 2, b.y + b.h / 2); }]] as const) {
+    await open();
+    await settled(page);
+    await page.waitForTimeout(300);
+    soft(await focus(), how).toBe('map-close');
+    await page.keyboard.press('m');
+    await expect(page.getByTestId('map-full')).toHaveCount(0);
+  }
+  await tap(page, 7);
+  await settled(page);
+  const p0 = await pos();
+  const seen = new Set<string>();
+  for (const k of [15, 15, 15, 15, 15, 14, 14, 12, 13, 13]) { await tap(page, k); seen.add((await focus())!); }
+  note(`D-pad: ${[...seen].join()}`);
+  soft([...seen].sort()).toEqual(['map-close', 'map-info-next', 'map-quests-next']);
+  // nút khác trên tay cầm không làm gì
+  const state = () => page.evaluate(() => JSON.stringify([window.__mca!.app.store.get().screen, !!document.querySelector('[data-testid=map-full]'), document.querySelector('[data-testid=map-info-page]')?.textContent, document.querySelector('[data-testid=map-quests-page]')?.textContent]));
+  const s0 = await state();
+  for (const k of [2, 3, 4, 5, 6, 8, 10, 11, 16]) await tap(page, k);
+  soft(await state(), 'nút khác').toBe(s0);
+  while ((await focus()) !== 'map-info-next') await tap(page, 15);
+  await tap(page, 0);
+  await soft(page.getByTestId('map-info-page')).toHaveText(/^2\//);
+  await page.evaluate(() => Object.assign((window as any).__pad.axes, [1, 0, 0, 0]));
+  await page.waitForTimeout(600);
+  await page.evaluate(() => Object.assign((window as any).__pad.axes, [0, 0, 0, 0]));
+  soft(await pos(), 'bé đứng yên').toBe(p0);
+  await tap(page, 1);
+  await soft(page.getByTestId('map-full')).toHaveCount(0);
+  await page.evaluate(() => ((window as any).__pad.connected = false));
+  // bàn phím
+  await page.keyboard.press('m');
+  await settled(page);
+  const p1 = await pos();
+  const tabbed = new Set<string>();
+  for (let i = 0; i < 8; i++) { await page.keyboard.press('Tab'); const f = (await focus())!; tabbed.add(f); if (f.startsWith('map')) soft(await page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle)).toBe('solid'); }
+  note(`Tab: ${[...tabbed].join()}`);
+  for (const id of ['map-close', 'map-info-next', 'map-quests-next']) soft([...tabbed]).toContain(id);
+  while ((await focus()) !== 'map-quests-next') await page.keyboard.press('Tab');
+  const q = await page.getByTestId('map-quests-page').textContent();
+  await page.keyboard.press('Enter');
+  soft(await page.getByTestId('map-quests-page').textContent()).not.toBe(q);
+  soft(await pos()).toBe(p1);
+  while ((await focus()) !== 'map-close') await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await soft(page.getByTestId('map-full')).toHaveCount(0);
+});
+
+test('8A-5 khoá: câu thay; xong bước trước: chữ gốc ngay', async ({ page }) => {
+  await start(page, 1920, 1080);
+  await load(page, D1);
+  await openM(page);
+  await soft(page.locator('[data-step=s3] .t')).toHaveText('Dọn quái, cứu người');
+  soft(await page.getByTestId('map-full').innerText()).not.toContain('giải cứu bác Mộc');
+  await shot(page, '8a-khoa');
+  await closeM(page);
+  await ev(page, `for (const id of w.quests[2].after) { const q = w.quests.find((x) => x.id === id); Object.assign(q, { progress: q.target, done: true, step: 'Hoàn thành!' }) }`);
+  await openM(page);
+  await soft(page.locator('[data-step=s3] .t')).toContainText('giải cứu bác Mộc');
+  await shot(page, '8a-mo-khoa');
+});

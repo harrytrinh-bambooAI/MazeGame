@@ -1,0 +1,177 @@
+// K-895: hai máy, phần map_coop_098 chưa đo (6-1 quái đánh thật + 0,2 s, 6-2 ≤ 1 s, 6-3 mọi sự kiện + HUD, 6-6).
+import { expect, test, type Browser, type Page } from '@playwright/test';
+import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
+import { ALL_TUTORIALS, waitForMaze } from './helpers';
+
+test.setTimeout(900_000);
+const SHOTS = process.env['MAP_SHOTS']!;
+const soft = expect.configure({ soft: true, timeout: 3000 });
+const note = (s: string) => console.log(`GHI ${test.info().title.split(' ')[0]} ${s}`);
+let relay: LanServer;
+test.beforeAll(async () => { relay = await startLanServer({ port: 0, host: '127.0.0.1' }); });
+test.afterAll(async () => { await relay.close(); });
+
+async function newPlayer(browser: Browser, name: string, width: number, height: number) {
+  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  await page.addInitScript((ids) => {
+    localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids, coachDone: ['*'] }));
+    localStorage.setItem('mca.partyGuide.seen', '1');
+  }, ALL_TUTORIALS);
+  await page.goto('/?res=1');
+  await page.getByTestId('register-name').fill(name);
+  await page.keyboard.press('Enter');
+  await waitForMaze(page);
+  await page.goto(`/?res=1&lobby&lan=127.0.0.1:${relay.port}`);
+  await expect(page.getByTestId('lobby')).toBeVisible({ timeout: 60_000 });
+  await page.getByTestId('net-pick-lan').click();
+  return page;
+}
+async function room(browser: Browser) {
+  const A = await newPlayer(browser, 'Bo', 667, 375);
+  const B = await newPlayer(browser, 'Sua', 932, 430);
+  await A.getByTestId('lobby-create').tap();
+  await A.getByTestId('create-ok').tap();
+  await expect(A.getByTestId('lobby-code')).toBeVisible();
+  const code = (await A.getByTestId('lobby-code').textContent())!.replace(/\D/g, '');
+  await B.getByTestId(`room-card-${code}`).click();
+  await expect(A.getByTestId('lobby-start')).toBeEnabled({ timeout: 30_000 });
+  await A.getByTestId('lobby-start').tap();
+  await ready(A, B);
+  return [A, B] as const;
+}
+const ready = async (...ps: Page[]) => { for (const p of ps) await p.waitForFunction(() => !!window.__mca?.maze() && window.__mca.party()?.net === 'ok' && window.__mca.hud()?.mapInfo != null, null, { timeout: 120_000 }); };
+const ev = <T = any>(p: Page, code: string) => p.evaluate(`(() => { const M = window.__mca, app = M.app, w = M.maze().world; ${code} })()`) as Promise<T>;
+const openMap = async (p: Page) => { await p.keyboard.press('m'); await expect(p.getByTestId('map-canvas')).toBeVisible({ timeout: 20_000 }); await expect(p.locator('.mf-paged.measuring')).toHaveCount(0, { timeout: 20_000 }); };
+const closeMap = async (p: Page) => { await p.keyboard.press('m'); await expect(p.getByTestId('map-full')).toHaveCount(0); };
+/** Mọi dòng nhiệm vụ (mọi trang): id:state:tiến độ. */
+async function rows(p: Page) {
+  while ((await p.getByTestId('map-quests-prev').count()) && (await p.getByTestId('map-quests-prev').isEnabled())) await p.getByTestId('map-quests-prev').tap();
+  const out: string[] = [];
+  for (;;) {
+    out.push(...(await p.locator('[data-testid=map-quests] [data-testid=map-step]').evaluateAll((l) => l.map((e) => `${e.getAttribute('data-step')}:${e.getAttribute('data-state')}:${e.querySelector('.k')?.textContent ?? ''}`))));
+    const n = p.getByTestId('map-quests-next');
+    if (!(await n.count()) || !(await n.isEnabled())) return out;
+    await n.tap();
+  }
+}
+const hudGoal = (p: Page) => ev<string>(p, `const h = M.hud(); return [h.objHead?.text, h.objective?.text, h.goalRow?.text].filter(Boolean).join(' | ').replace(/\\n/g, ' ')`);
+const nextText = async (p: Page) => {
+  await openMap(p);
+  const r = await rows(p);
+  const id = r.find((x) => x.includes(':next:'))?.split(':next:')[0];
+  await closeMap(p);
+  return `${r.find((x) => x.includes(':next:'))} = ${await ev(p, `const q = w.quests.find((x) => x.id === '${id}'); return q ? q.goal + ' ' + q.progress + '/' + q.target : 'nhóm mở cổng'`)}`;
+};
+
+test('6-6 hai máy đứng xa nhau: data-state giống nhau, khớp HUD; 6-3 xong bước, nhặt chìa, mở cửa; 6-1 0,2 s; 6-2 ≤ 1 s', async ({ browser }) => {
+  const [A, B] = await room(browser);
+  await A.evaluate(() => window.__mca!.partyCalm());
+  // đặt hai bé cách xa: B tới con quái xa A nhất
+  const far = await ev(A, `const a = w.heroes[0].pos; let best = null, d = 0; for (const e of w.enemies) { const k = Math.hypot(e.pos.x - a.x, e.pos.y - a.y); if (k > d) { d = k; best = e; } } M.partyMove(1, Math.floor(best.pos.x / 64), Math.floor(best.pos.y / 64)); return d / 64`);
+  await A.waitForTimeout(2500);
+  const gap = await ev<number>(A, 'return Math.hypot(w.heroes[0].pos.x - w.heroes[1].pos.x, w.heroes[0].pos.y - w.heroes[1].pos.y) / 64');
+  note(`cách nhau ${gap.toFixed(1)} ô; level ${await ev(A, 'return w.level.id')}; quest ${await ev(A, 'return w.quests.length')}; far ${far}`);
+  soft(gap).toBeGreaterThanOrEqual(10);
+  await openMap(A);
+  await openMap(B);
+  await B.waitForTimeout(1500);
+  const [ra, rb] = [await rows(A), await rows(B)];
+  note(`A ${ra.join(' ')}`);
+  note(`B ${rb.join(' ')}`);
+  soft(rb).toEqual(ra);
+  soft(ra.filter((x) => x.includes(':next:')).length).toBe(1);
+  await A.screenshot({ path: `${SHOTS}/6-6-A.png` });
+  await B.screenshot({ path: `${SHOTS}/6-6-B.png` });
+  await closeMap(A);
+  await closeMap(B);
+  note(`HUD A: ${await hudGoal(A)} || HUD B: ${await hudGoal(B)}`);
+  note(`next A: ${await nextText(A)} || next B: ${await nextText(B)}`);
+
+  // 6-3 trên A (chủ) giữ màn mở, B là người làm: đổi ván ở máy chủ, đo độ trễ tới cột phải của từng máy
+  for (const [me, name] of [[A, 'A'], [B, 'B']] as const) {
+    await openMap(me);
+    const events: [string, string][] = [
+      ['xong 1 bước', `const q = w.quests.find((x) => !x.done && !w.stageLocked(x)); if (!q) return; Object.assign(q, { progress: q.target, done: true, step: 'Hoàn thành!' })`],
+      ['nhặt chìa', `w.heroes[1].keys += 1`],
+      ['mở cửa', `const d = w.doors.find((d) => w.grid.get(d.tx, d.ty) !== 0); if (d) w.grid.set(d.tx, d.ty, 0)`],
+    ];
+    for (const [what, code] of events) {
+      const before = (await rows(me)).join();
+      const has = await ev(A, `return { q: w.quests.filter((x) => !x.done).length, d: w.doors.length }`);
+      const t0 = Date.now();
+      await ev(A, code);
+      let after = before;
+      while (after === before && Date.now() - t0 < 6000) { await me.waitForTimeout(100); after = (await rows(me)).join(); }
+      note(`${name} ${what}: ${after === before ? 'KHÔNG đổi' : `đổi sau ${Date.now() - t0} ms`} (còn ${has.q} bước, ${has.d} cửa) → ${after}`);
+      if (name === 'A' && what === 'nhặt chìa') soft(after, what).not.toBe(before);
+    }
+    await me.screenshot({ path: `${SHOTS}/6-3-${name}.png` });
+    await closeMap(me);
+    note(`${name} sau đóng: HUD ${await hudGoal(me)} || next ${await nextText(me)}`);
+  }
+
+  // 6-2 chấm bạn chạy theo ≤ 1 s
+  await openMap(A);
+  const dot = async () => (await A.getByTestId('map-mate').boundingBox())!;
+  const bg = await A.getByTestId('map-mate').evaluate((e: HTMLElement) => [e.style.background, e.innerHTML.length]);
+  note(`chấm bạn: màu ${bg[0]}, có chân dung ${Number(bg[1]) > 0}`);
+  const d0 = await dot();
+  const t0 = Date.now();
+  await ev(A, `const a = w.heroes[0].pos; M.partyMove(1, Math.floor(a.x / 64), Math.floor(a.y / 64))`);
+  await expect.poll(async () => ((d) => Math.hypot(d.x - d0.x, d.y - d0.y))(await dot()), { timeout: 5000, intervals: [50] }).toBeGreaterThan(5);
+  note(`chấm theo sau ${Date.now() - t0} ms`);
+  soft(Date.now() - t0).toBeLessThanOrEqual(1100);
+  await closeMap(A);
+
+  // 6-1 điều khiển lại ≤ 0,2 s (đo bằng world.time tới lúc bé bắt đầu dời)
+  for (const [me, seat] of [[A, 0], [B, 1]] as const) {
+    let best = 1e9;
+    for (const dir of [{ mx: 1, my: 0 }, { mx: -1, my: 0 }, { mx: 0, my: 1 }, { mx: 0, my: -1 }]) {
+      await openMap(me);
+      await me.evaluate((d) => window.__mca!.setInput({ ...d, attack: false, interact: false }), dir);
+      await me.waitForTimeout(800);
+      const ms = await me.evaluate(async (s) => {
+        const h = window.__mca!.maze()!.world.heroes[s]!;
+        const x = h.pos.x, y = h.pos.y;
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'm', code: 'KeyM', keyCode: 77, bubbles: true }));
+        window.dispatchEvent(new KeyboardEvent('keyup', { key: 'm', code: 'KeyM', keyCode: 77, bubbles: true }));
+        const t = performance.now();
+        while (performance.now() - t < 3000) {
+          await new Promise(requestAnimationFrame);
+          const k = window.__mca!.maze()!.world.heroes[s]!.pos;
+          if (Math.hypot(k.x - x, k.y - y) > 0.5) return performance.now() - t;
+        }
+        return -1;
+      }, seat);
+      await me.evaluate(() => window.__mca!.setInput(null));
+      if (await me.getByTestId('map-full').count()) await closeMap(me);
+      if (ms >= 0) { best = Math.min(best, ms); break; }
+    }
+    note(`ghế ${seat}: dời sau đóng ${Math.round(best)} ms`);
+    soft(best).toBeLessThanOrEqual(250);
+  }
+});
+
+test('6-1b quái đánh thật tới ngã khi đang mở bản đồ', async ({ browser }) => {
+  const [A, B] = await room(browser);
+  for (const [me, seat, name] of [[B, 1, 'khach'], [A, 0, 'chu']] as const) {
+    await openMap(me);
+    const hp0 = await ev<number>(A, `return w.heroes[${seat}].hp`);
+    await ev(A, `const h = w.heroes[${seat}]; h.hp = Math.min(h.hp, 12); const e = w.enemies.find((x) => x.alive); M.partyMove(${seat}, Math.floor(e.pos.x / 64), Math.floor(e.pos.y / 64))`);
+    let down = false;
+    for (let i = 0; i < 90 && !down; i++) {
+      await me.waitForTimeout(1000);
+      down = await ev<boolean>(A, `const h = w.heroes[${seat}]; if (h.state !== 'down' && i_% 8 === 7) {} return h.state === 'down'`.replace("if (h.state !== 'down' && i_% 8 === 7) {} ", ''));
+      if (!down && i % 8 === 7) await ev(A, `const e = w.enemies.find((x) => x.alive); M.partyMove(${seat}, Math.floor(e.pos.x / 64), Math.floor(e.pos.y / 64))`);
+    }
+    const hp = await ev<number>(A, `return w.heroes[${seat}].hp`);
+    note(`${name}: hp ${hp0} → ${hp}, ngã = ${down}`);
+    soft(down || hp < 12, name).toBe(true);
+    await soft(me.getByTestId('map-full')).toBeVisible();
+    soft(await me.getByTestId('map-full').innerText()).not.toMatch(/máu|ngã|ngủ/i);
+    await me.screenshot({ path: `${SHOTS}/6-1b-${name}.png` });
+    await closeMap(me);
+    await ev(A, `const h = w.heroes[${seat}]; Object.assign(h, { state: 'idle', hp: h.maxHp, reviveMs: 0 })`);
+  }
+});

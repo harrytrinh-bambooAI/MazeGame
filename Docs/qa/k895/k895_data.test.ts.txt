@@ -1,0 +1,201 @@
+// K-895: ca VM của TC-098-BAN-DO-LON (3-14, 4-11, 5-5, 8A-4, 6-5). Tệp tạm, không commit vào mã.
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { getContent } from '@/content';
+import { referenceHeroStats } from '@/domain/testing/heroes';
+import { buildWorld } from '@/sim/golden/scenarios';
+import { Tile } from '@/sim/grid';
+import { parseAsciiLevel, type Spawn } from '@/sim/level';
+import { emptyFrame, mergeSnap, NetMirror } from '@/sim/netSnapshot';
+import { resolveLevel } from '@/sim/resolveLevel';
+import { World } from '@/sim/world';
+import { buildMapScreen, type MapScreenCtx } from './mapScreen';
+
+const content = getContent();
+const t = content.mapGuide;
+const doc = readFileSync(process.env['K895_DOC']!, 'utf8');
+const section = (n: number) => doc.split(new RegExp(`^## ${n}\\. `, 'm'))[1]!.split(/^## /m)[0]!;
+const rows = (md: string) => md.split('\n').filter((l) => l.startsWith('|') && !/^\|\s*-/.test(l)).map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
+const make = (level: ReturnType<typeof resolveLevel>['level']) => new World(level, content, { seed: 's', heroStats: referenceHeroStats(content, 'guardian', 10) });
+const world = (id: string, lvl = 10) => make(resolveLevel(content, id, lvl).level);
+const hand = (r: string[], region = 'forest') => make(parseAsciiLevel('t', region, 3, r));
+const KID: MapScreenCtx = { character: { classId: 'guardian', level: 1, flags: {} } };
+const bare = (region: string) => {
+  const w = hand(['#####', '#P.X#', '#####'], region);
+  w.enemies.length = 0;
+  Object.defineProperty(w, 'hasDayNight', { get: () => false, configurable: true });
+  return w;
+};
+const add = (w: World, kind: string, data?: Spawn['data']) => w.level.spawns.push({ id: `x${w.level.spawns.length}`, kind, tx: 1, ty: 1, ...(data ? { data } : {}) });
+const tbl = (name: string) => rows(section(3)).slice(1).filter((r) => r[0] === name);
+
+describe('TC-098M-3-14 chữ bằng bảng MAP-GUIDE-TEXT v1.03', () => {
+  it('mục 1 (vai), 2, 3, 4, 5, 6, 7', () => {
+    const bad: string[] = [];
+    const eq = (k: string, got: unknown, want: unknown) => { if (got !== want) bad.push(`${k}: "${String(got)}" != "${String(want)}"`); };
+    const role = rows(section(1)).filter((r) => r.length === 2 && r[0] !== 'role');
+    expect(role.length).toBe(5);
+    for (const [k, v] of role) eq(`role.${k}`, (t.roles as Record<string, string>)[k!], v);
+    const bosses = rows(section(2)).slice(1);
+    expect(bosses.length).toBe(5);
+    for (const [k, , v] of bosses) eq(`boss.${k}`, t.bosses[k!], v);
+    const notes = rows(section(3)).slice(1);
+    const names = [...new Set(notes.map((r) => r[0]!))];
+    expect(t.notes.map((n) => n.name)).toEqual(names);
+    for (const n of t.notes) {
+      const lines = tbl(n.name).map((r) => r[1]);
+      if (n.name === 'Cửa khóa') expect(lines.every((l) => l!.startsWith('Mở bằng chìa khóa '))).toBe(true);
+      else eq(`note.${n.name}`, n.line, lines[0]);
+    }
+    const gate = rows(section(4)).slice(1).map((r) => r[1]);
+    eq('gate.title', t.gate.title, 'Mở cổng ra khỏi map');
+    eq('gate.key', t.gate.key.replace('{key}', 'chìa khóa hình lá'), gate[0]);
+    eq('gate.door', t.gate.door, gate[1]);
+    eq('gate.exit', t.gate.exit, gate[2]);
+    eq('gate.bossExit', t.gate.bossExit, gate[3]);
+    const chains = rows(section(5)).slice(1);
+    expect(chains.length).toBe(5);
+    for (const [k, v] of chains) eq(`chain.${k}`, t.chains[k!.trim()], v);
+    const empty = rows(section(6)).slice(1).map((r) => r[1]!);
+    eq('empty.foes', t.empty.foes, empty[0]);
+    eq('empty.sides', t.empty.sides, empty[1]);
+    eq('empty.locked', t.empty.locked.replace('{n}', '4'), empty[2]);
+    eq('trialLocked', t.trialLocked, 'Hạ quái thử thách');
+    eq('bossName', t.bossName.replace('{name}', 'Gấu Rêu'), 'Gấu Rêu · trùm');
+    expect(bad).toEqual([]);
+    const shown = [...Object.values(t.foes), ...Object.values(t.roles), ...Object.values(t.bosses), ...t.notes.flatMap((n) => [n.name, n.line]), ...Object.values(t.gate), ...Object.values(t.village), ...Object.values(t.chains), ...Object.values(t.empty), ...Object.values(t.lockedSteps)].join('\n');
+    expect(shown.match(/\bL[1-5]\b|[a-z]+_[a-z]+|MQ\d\d/g)).toBeNull();
+    expect(Object.values(t.chains).join()).not.toMatch(/L[1-5]/);
+  });
+});
+
+describe('TC-098M-4-11 mọi hàng Chú ý', () => {
+  const KEYS: Record<string, string> = { forest: 'chìa khóa hình lá', crystal_mine: 'chìa khóa pha lê', mist_swamp: 'chìa khóa van', gear_citadel: 'chìa khóa dây cót', sun_moon_castle: 'chìa khóa mặt trời' };
+  it('5 câu cửa khóa theo vùng', () => {
+    for (const [region, key] of Object.entries(KEYS)) {
+      const w = hand(['#######', '#PK.DX#', '#######'], region);
+      w.enemies.length = 0;
+      const n = buildMapScreen(w, KID).notes.find((x) => x.name === 'Cửa khóa')!;
+      expect(n).toEqual({ name: 'Cửa khóa', line: `Mở bằng ${key}.`, frame: `tiles_${region}/door_locked`, left: 1 });
+    }
+  });
+  it('từng hàng: đủ name, line, frame', () => {
+    const bad: string[] = [];
+    let n = 0;
+    for (const row of t.notes) {
+      if (row.name === 'Cửa khóa') continue;
+      const region = row.region ?? (typeof row.on === 'string' && row.on === 'village' ? 'village' : 'forest');
+      const w = bare(region);
+      const on = row.on;
+      if (typeof on !== 'string') {
+        if ('kinds' in on) for (const k of on.kinds) {
+          const v = bare(region);
+          add(v, k);
+          const got = buildMapScreen(v, KID).notes;
+          if (!got.some((x) => x.name === row.name && x.line === row.line && x.frame === row.frame.replace('{region}', region))) bad.push(`${row.name}/${k}: ${JSON.stringify(got)}`);
+          n++;
+        } else {
+          add(w, 'hazard', { variant: on.hazard });
+          const got = buildMapScreen(w, KID).notes;
+          if (got.length !== 1 || got[0]!.name !== row.name || got[0]!.frame !== row.frame) bad.push(`${row.name}: ${JSON.stringify(got)}`);
+          n++;
+        }
+        continue;
+      }
+      if (on === 'night') Object.defineProperty(w, 'hasDayNight', { get: () => true });
+      if (on === 'bridge_parts') { add(w, 'bgap', { opens: 'a' }); add(w, 'bpart', { opens: 'a' }); }
+      if (on === 'bridge_light') add(w, 'bgap', { opens: 'b' });
+      if (on === 'red' || on === 'shield') {
+        const src = world('gen:forest:a|s=MQ02-01');
+        const e = src.enemies[0]!;
+        e.elite = true;
+        w.enemies.push(e);
+        Object.assign(w, { creep: src.creep ?? {} });
+      }
+      const got = buildMapScreen(w, KID).notes.find((x) => x.name === row.name);
+      if (!got || got.line !== row.line || got.frame !== row.frame) bad.push(`${row.name}: ${JSON.stringify(got)}`);
+      n++;
+    }
+    console.log(`hàng/vật đã kiểm: ${n}`);
+    expect(bad).toEqual([]);
+  });
+  it('đặt mọi vật của một vùng → thứ tự = thứ tự bảng; map trống → notes rỗng', () => {
+    for (const region of Object.keys(KEYS)) {
+      const w = bare(region);
+      for (const r of [...t.notes].reverse()) {
+        if (typeof r.on === 'string') continue;
+        if ('kinds' in r.on) add(w, r.on.kinds[0]!);
+        else add(w, 'hazard', { variant: r.on.hazard });
+      }
+      const got = buildMapScreen(w, KID).notes.map((x) => x.name);
+      const order = t.notes.map((x) => x.name).filter((x) => got.includes(x));
+      expect(got, region).toEqual(order);
+    }
+    expect(buildMapScreen(bare('forest'), KID).notes).toEqual([]);
+  });
+});
+
+describe('TC-098M-5-5 khi trống (dữ liệu)', () => {
+  it('0 quái, 0 việc phụ, N = 0', () => {
+    const d = buildMapScreen(bare('forest'), { character: null });
+    expect([d.foes, d.notes, d.sides, d.lockedSides]).toEqual([[], [], [], undefined]);
+  });
+});
+
+describe('TC-098M-8A-4 đủ 17 hàng, so với bảng tài liệu', () => {
+  it('17/17 khớp cột "Câu hiện ra"; ngoài bảng và hợp đồng giữ chữ gốc', () => {
+    const table = rows(section(7)).filter((r) => r.length === 3 && /^MQ/.test(r[0]!));
+    expect(table.length).toBe(17);
+    const bad: string[] = [];
+    let outside = 0;
+    for (const [key, , want] of table) {
+      const [id, n] = key!.split(' · ') as [string, string];
+      const w = world(`gen:${content.storyById.get(id)!.region}:a|s=${id}`, 20);
+      const all = buildMapScreen(w, KID).groups.flatMap((g) => g.rows);
+      const row = all.find((r) => r.id === `s${n}`);
+      if (row?.state !== 'lock' || row.altText !== want) bad.push(`${key}: ${row?.state} ${row?.altText}`);
+      for (const r of all.filter((x) => x.state === 'lock' && !x.id.startsWith('gate:') && !t.lockedSteps[`${id}:${x.id.slice(1)}`])) {
+        outside++;
+        if (r.altText !== undefined) bad.push(`${id} ${r.id} ngoài bảng có altText`);
+      }
+    }
+    const c = world('gen:crystal_mine:a|q=repair.very_hard,thief.very_hard', 20);
+    const locked = buildMapScreen(c, KID).groups.filter((g) => g.id !== 'gate').flatMap((g) => g.rows).filter((r) => r.state === 'lock');
+    console.log(`khóa ngoài bảng: ${outside}; khóa hợp đồng: ${locked.length}`);
+    expect(locked.length).toBeGreaterThan(0);
+    expect(locked.every((r) => r.altText === undefined)).toBe(true);
+    expect(bad).toEqual([]);
+  });
+});
+
+describe('TC-098M-6-5 máy khách cùng dòng next', () => {
+  it('ghế 1 đứng ở nhiều nơi xa ghế 0: host và guest cùng id, state (gồm next)', () => {
+    for (const level of ['gen:crystal_mine:net3', 'gen:crystal_mine:a|q=repair.very_hard,thief.very_hard', 'gen:forest:a|s=MQ02-01']) {
+    const sc = { id: 'm', level, cls: 'ranger' as const, seed: 'n3', mode: 'bot' as const, ticks: 0, heroLevel: 20, mazeLevel: 20 };
+    const seen = new Set<string>();
+    const diff: string[] = [];
+    const probe = buildWorld(sc, 2);
+    const spots = [...probe.keysOnGround, ...probe.enemies.map((e) => ({ pos: e.pos }))].map((k) => ('pos' in k ? (k as { pos: { x: number; y: number } }).pos : { x: (k as { tx: number }).tx * 64 + 32, y: (k as { ty: number }).ty * 64 + 32 }));
+    const picks = spots.filter((_, i) => i % Math.max(1, Math.floor(spots.length / 12)) === 0);
+    for (const [i, p] of picks.entries()) {
+      const host = buildWorld(sc, 2);
+      const guest = buildWorld(sc, 2);
+      guest.viewSeat = 1;
+      const mirror = new NetMirror(guest);
+      host.heroes[1]!.pos.x = p.x;
+      host.heroes[1]!.pos.y = p.y;
+      const f = mergeSnap(emptyFrame(), JSON.parse(JSON.stringify(host.netFull())));
+      mirror.apply(f, null, 0, f.t);
+      const st = (w: World) => buildMapScreen(w, KID).groups.flatMap((g) => g.rows.map((r) => `${r.id}:${r.state}:${r.progress ?? ''}`));
+      const a = st(host);
+      const b = st(guest);
+      seen.add(a.find((x) => x.includes(':next'))!);
+      expect(a.filter((x) => x.includes(':next')).length).toBe(1);
+      expect(b.filter((x) => x.includes(':next')).length).toBe(1);
+      if (a.join() !== b.join()) diff.push(`vị trí ${i} (${p.x},${p.y}): host ${a.find((x) => x.includes(':next'))} guest ${b.find((x) => x.includes(':next'))}`);
+    }
+    console.log(`${level}: đã thử ${picks.length} vị trí; next ở host: ${[...seen].join(' | ')}`);
+    expect(diff).toEqual([]);
+    }
+  });
+});
