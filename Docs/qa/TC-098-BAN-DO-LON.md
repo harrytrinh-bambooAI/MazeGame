@@ -1,5 +1,5 @@
-# TC · 0.9.8 màn bản đồ to 3 cột · 6 US + 2 điểm chờ H-55, 63 AC (US v1.04)
-Phiên bản: v1.01 · 2027-01-01 · (QC) Tiara (QT-3) · thẻ K-251231-807 (theo US v1.04) · thẻ K-251231-800 (S98-08, phần viết TC) · trạng thái: chờ QC lead duyệt; chưa chạy ca nào
+# TC · 0.9.8 màn bản đồ to 3 cột · 6 US + 2 điểm chờ H-55, 64 AC (US v1.04; 3-3, 5-4, 9A-7 theo v1.05)
+Phiên bản: v1.02 · 2027-01-01 · (QC) Tiara (QT-3) · thẻ K-251231-807 (theo US v1.04) · thẻ K-251231-800 (S98-08, phần viết TC) · trạng thái: chờ QC lead duyệt; chưa chạy ca nào
 
 Nguồn (đọc 01/01/2027, `origin/docs/us-093` @ `6884de89`): `US-098-BAN-DO-LON.md` v1.04 (63 AC), `MAP-GUIDE-TEXT.md` v1.03, `MAP-FULL-098.md` v1.01, `US-097-DUOC-SI.md` v1.16. Mã đối chiếu `origin/feat/map-full-098` @ `36834b29`: mới có dữ liệu màn (`buildMapScreen`, `paginate`, câu chữ), **chưa có giao diện 3 cột**.
 
@@ -34,7 +34,7 @@ Nguồn (đọc 01/01/2027, `origin/docs/us-093` @ `6884de89`): `US-098-BAN-DO-L
 **Theo tình trạng (tên rút gọn, bỏ tiền tố `TC-098M-`):**
 - **Chạy được ngay** (dữ liệu, chưa cần màn; `36834b29`): 3-1, 3-2, 3-3, 3-4, 3-5, 3-6, 3-7, 3-8, 3-14, 3-9, 3-10, 4-1, 4-2, 4-3, 4-4, 4-11, 4-5, 4-6, 4-7, 4-8, 5-3, 5-5, 5-7, 5-8, 6-5, 8A-2, 8A-4, 8A-3. Ca có lô "V0, E2" / "V1, E2" chỉ chạy được phần vitest.
 - **Chờ giao diện** (không chờ H-55): 1-1, 1-2, 1-3, 1-4, 1-5, 1-6, 1-7, 1-8, 1-9, 2-1, 2-2, 2-3, 2-4, 2-5, 2-6, 2-7, 2-8, 3-11, 3-12, 3-13, 3-15, 3-16, 4-9, 4-10, 4-12, 4-13, 4-14, 5-1, 5-2, 5-12, 5-4, 5-6, 5-9, 5-10, 5-11, 6-1, 6-2, 6-3, 6-4, 6-6, X-1, X-2.
-- **Chờ H-55** (Harry duyệt thiết kế): 8A-1, 8A-5, 8B-1, 9A-1, 9A-2, 9A-3, 9A-4, 9A-5, 9A-6, 9A-8, 9A-7, 9B-1, 9B-2. Phần vitest của phương án 8A (8A-2, 8A-3, 8A-4) nằm ở nhóm chạy ngay, nhưng bỏ cùng khối nếu Harry chọn 8B.
+- **Chờ H-55** (Harry duyệt thiết kế): 8A-1, 8A-5, 8B-1, 9A-1, 9A-2, 9A-3, 9A-4, 9A-5, 9A-6, 9A-8, 9A-7, 9A-9, 9B-1, 9B-2. Phần vitest của phương án 8A (8A-2, 8A-3, 8A-4) nằm ở nhóm chạy ngay, nhưng bỏ cùng khối nếu Harry chọn 8B.
 
 Vòng chờ và mỗi lệnh Playwright / hai máy đặt trần 900 s; hết trần ghi TBD + lý do. Ngưỡng thời gian trong TC (≤ 1 s, ≤ 0,2 s) là ngưỡng đo của QC cho chữ "ngay" / "tự đóng", trừ AC-098M-3-9 do US ghi. Không tạo tải giả trên máy chung. Ưu: **High** = luật trẻ em, không lộ map, golden, chơi chung, đường đóng màn; **Medium** = chức năng; **Low** = thẩm mỹ.
 
@@ -73,7 +73,7 @@ Vòng chờ và mỗi lệnh Playwright / hai máy đặt trần 900 s; hết tr
 | TC-098M-3-11 | AC-098M-3-1 | D2, 4 cỡ | Lật hết trang phải; gom `map-step` theo nhóm (bỏ nhóm "Mở cổng ra khỏi map") | Đúng 8 dòng duy nhất, 2 nhóm × 4, thứ tự như `world.quests` | TB | E2 | High |
 | TC-098M-3-2 | AC-098M-3-2 | D1, D4, `gen:forest:a` | VS: G "AC-098M-3-2 đầu cột: tên map, màn x/y của màn chính; mê cung tự do không có; phòng trùm dùng lairName" | Xanh: "Rừng Đom Đóm" 5/8; mê cung tự do không x/y; "Hang Gấu Rêu" | VS | V0 | Medium |
 | TC-098M-3-12 | AC-098M-3-2 | D1 (màn 5/8); chơi lại màn 2/8 của Rừng; `gen:forest:a`; 1 màn phụ | Mở, đọc đầu cột; đọc màu từng vạch, chụp | D1: "Màn 5/8", đúng 8 vạch: **1..4 xanh, 5 vàng có viền, 6..8 tối**. Chơi lại màn 2: "Màn 2/8", vạch 1 xanh, 2 vàng có viền, 3..8 tối (tô theo vị trí màn, không theo màn đã xong). Mê cung tự do và màn phụ: 0 chữ "Màn", 0 vạch | TB | E2 | Medium |
-| TC-098M-3-3 | AC-098M-3-3 | `gen:crystal_mine:a|q=find_key.very_hard` | VS: G "AC-098M-3-3 tên nhóm kèm xong / tổng; dòng là goal (tên chìa theo vùng) + min(progress,target)/target" | Xanh: 1/3, `progress` 99 hiện = `target`, chữ "chìa khóa pha lê" | VS | V0 | Medium |
+| TC-098M-3-3 | AC-098M-3-3 | `gen:crystal_mine:a|q=find_key.very_hard`; thêm dữ liệu 2 nhóm: 1 bước và 2 bước (PD-813) | VS: G "AC-098M-3-3 tên nhóm kèm xong / tổng; dòng là goal (tên chìa theo vùng) + min(progress,target)/target"; VS: `src/ui/po098.test.ts` "AC-098M-3-3 · nhóm một bước không có số ở đầu nhóm, nhóm nhiều bước vẫn có" | Xanh: 1/3, `progress` 99 hiện = `target`, chữ "chìa khóa pha lê"; nhóm chỉ có 1 bước: đầu nhóm không hiện số (AC-098M-3-3, PD-813) | VS | V0 | Medium |
 | TC-098M-3-4 | AC-098M-3-4 | D2 | VS: G "AC-098M-3-4 bốn trạng thái done / next / open / lock" | Xanh: đủ 4 trạng thái | VS | V0 | High |
 | TC-098M-3-13 | AC-098M-3-4 | D2 có 1 bước xong, P1 và D | Đọc `data-state` từng dòng; chụp; chụp thêm bản khử màu (grayscale) | done = ✔ nền xanh · next = khung vàng + ▶ + chữ đậm · open = vòng trắng · lock theo khối H-55; ảnh khử màu vẫn phân biệt 4 loại bằng hình dấu | TB | E2 | High |
 | TC-098M-3-5 | AC-098M-3-5 | D2, D1, 3 màn tay cửa / chìa / lối ra | VS: G "AC-098M-3-5 đúng một dòng next, là dòng chứa đích nextGoal()", "… đích là chìa / cửa / lối ra → dòng tương ứng ở nhóm mở cổng", "… nextGoal() rỗng hoặc đích không thuộc dòng nào → dòng chưa xong, không khóa, đầu tiên; không theo mức gợi ý". Thêm: `npx vitest run src/sim/golden` (vì `nextGoal()` thêm trường `step`) | 3 / 3 xanh, mỗi ca đúng 1 `next`; golden xanh, `git diff origin/feat/duoc-si-097...origin/feat/map-full-098 -- src/sim/golden` rỗng | VS (+ golden, trần 900 s) | V0 | High |
@@ -113,7 +113,7 @@ Vòng chờ và mỗi lệnh Playwright / hai máy đặt trần 900 s; hết tr
 | TC-098M-5-2 | AC-098M-5-2 | D2 với q1 gần xong để `next` ở trang 2 (P1) | Mở; lật trái sang trang 2, phải về trang 1; đóng; mở lại | Cả 2 lần: cột phải ở đúng trang chứa dòng `next`; cột trái ở trang 1 | TB | E2 | Medium |
 | TC-098M-5-3 | AC-098M-5-3 | số giả | VS: Dm "AC-098M-5-3 …" (5 ca: vừa một trang, ngắt giữa nhóm, khe, nhóm cao hơn cột, một dòng cao hơn trang) | 5 / 5 xanh | VS | V0 | Medium |
 | TC-098M-5-12 | AC-098M-5-3 | D2 P1; 1 nhiệm vụ ép cao hơn cột (nhân bản bước bằng hook) | Đọc từng trang | Phải: không nhiệm vụ vừa cột nào bị tách; ca quá cao: trang sau lặp tên nhóm + x/y, 0 chữ "(tiếp)". Trái: ngắt giữa ba mục; chỉ tách giữa hai dòng khi riêng mục đó quá cao | TB | E2 | Medium |
-| TC-098M-5-4 | AC-098M-5-4 | D1..D5 × 4 cỡ (dữ liệu đúng mục 0; D2: 5 dòng việc phụ + "Còn 2 việc mở sau."; D3: N = 0) | Đọc "x/y" hai cột (không thanh = 1) | Trái/phải theo P1·P2·T·D: D1 2/2 · 2/1 · 1/1 · 1/1; D2 4/3 · 3/3 · 2/1 · 3/1; D3, D4, D5 1/1 ở cả 4; D3 không khối nào giãn, lệch hay hiện nhóm trống ngoài "Mở cổng ra khỏi map". Lệch: ghi số đo, báo Heather | TB | E2 | Medium |
+| TC-098M-5-4 | AC-098M-5-4 | D1..D5 × 4 cỡ (dữ liệu đúng mục 0; D2: 5 dòng việc phụ + "Còn 2 việc mở sau."; D3: N = 0) | Đọc "x/y" hai cột (không thanh = 1) | Trái/phải theo P1·P2·T·D: D1 2/2 · 2/1 · 1/1 · 1/1; D2 5/3 · 4/3 · 2/1 · 3/1 (cột trái 5·4·2·3, PD-812); D3, D4, D5 1/1 ở cả 4; D3 không khối nào giãn, lệch hay hiện nhóm trống ngoài "Mở cổng ra khỏi map". Lệch: ghi số đo, báo Heather | TB | E2 | Medium |
 | TC-098M-5-5 | AC-098M-5-5 | D3 đổi thành 0 quái, 0 việc phụ; N = 0 và N = 4; không dòng Chú ý | Dựng dữ liệu (VM) rồi mở (TB) | "Không có quái." · "Chưa có việc phụ."; N = 4: thêm dòng "Còn 4 việc mở sau."; N = 0: không; "Chú ý" không hiện | VM + TB | V1, E2 | Medium |
 | TC-098M-5-6 | AC-098M-5-6 | D1 vừa vào map (0 bước đi) | Mở ngay | Bản đồ chỉ ô quanh bé (số ô tô = số ô `explored`); hai cột đủ 3 bước + 3 loại quái | TB | E2 | Medium |
 | TC-098M-5-7 | AC-098M-5-7 | D5, 4 cỡ | VS: G "Làng: tên Làng, một dòng \"Lên đường\", không nhóm mở cổng, không quái"; TB: mở, chụp | VS xanh; màn: tên Làng, nhóm "Lên đường" đúng 1 dòng `next` "Đi tới cổng Rừng (phía trên)", 0 nhóm mở cổng; "Không có quái."; Chú ý "Căn cứ" "Ở gần Đèn Trụ là an toàn."; việc phụ theo 4-6 | VS + TB | V0, E2 | Medium |
@@ -164,6 +164,7 @@ Vòng chờ và mỗi lệnh Playwright / hai máy đặt trần 900 s; hết tr
 | TC-098M-9A-5 | AC-098M-9A-5 | màn có dạng chiêu; P1 (chỉ hình) và T (có chữ); ngoài và trong Làng | Mở bằng Dừng | 0 `pause-map`, 0 chữ "Tạm dừng ·"; ngoài Làng `pause-swap` mờ: T có `pause-swap-note` "về làng để đổi", P1 không chữ, `aria-label` "Về làng để đổi dạng chiêu"; trong Làng bật, 0 chữ nhỏ | TB | H | Medium |
 | TC-098M-9A-6 | AC-098M-9A-6 | D1, đã nhặt vàng và đồ | Mở bằng Dừng; quét chữ; tải lại trang | 0 "Đồng hồ trong mê cung đã dừng", 0 "Vàng và đồ bạn nhận đều đã được lưu."; vàng và đồ sau tải lại = trước (lệch 0) | TB | H | Medium |
 | TC-098M-9A-8 | AC-098M-5-9 | D1 P1, chỉ tay cầm | Options mở (bảng Dừng); đọc viền sáng; D-pad và cần trái đi hết; cross trên "Tiếp tục"; mở lại, ○ | Lúc mở viền ở `resume` ("Tiếp tục" / "Chơi tiếp"), 0 `map-close`; D-pad tới được 100 % nút đang bật của hàng nút và các nút trang, bỏ nút mờ; cross trên `resume` và ○ đều chơi tiếp; bé đứng yên trong lúc màn mở | TB | H | High |
+| TC-098M-9A-9 | AC-098M-9A-7 | mở bằng Dừng, 667×375 và 932×430; máy có và không có giọng Việt | VS: `src/ui/po098.test.ts` "AC-098M-9A-7 · Học chơi dùng help; Đọc to sound_on / sound_off, không còn emoji"; TB: `tests/e2e/po_small_098.spec.ts` "S98-37 · màn Dừng…", xem ảnh | 0 emoji ❓ 🔊 🔇; Học chơi dùng `icons_ui/help`; Đọc to `icons_ui/sound_on`, không giọng Việt thì `sound_off` (cả nút nhỏ trong khung hướng dẫn); `data-testid`, tên đọc, `aria-pressed`, việc làm khi bấm không đổi | VS + TB | H | Medium |
 | TC-098M-9A-7 | AC-098M-9A-5 | hồi quy phần bị đụng | Chạy các spec dùng `pause-map`, `resume`, `pause-*` (`pause_home.spec.ts`, ảnh `pause-667x375`, `pause-932x430`), đã sửa theo màn mới | Xanh; ảnh chuẩn mới được người soát ký; 0 spec còn đòi `pause-map` (trần 900 s) | TB | H | Medium |
 
 ### 9B · phương án "giữ bảng cũ, thêm nút Bản đồ" (AC 9B) · chờ H-55
@@ -261,6 +262,7 @@ Vòng chờ và mỗi lệnh Playwright / hai máy đặt trần 900 s; hết tr
 | AC-098M-9A-4 | TC-098M-9A-4 | H |
 | AC-098M-9A-5 | TC-098M-9A-5, TC-098M-9A-7 | H |
 | AC-098M-9A-6 | TC-098M-9A-6 | H |
+| AC-098M-9A-7 | TC-098M-9A-9 | H |
 
 **H-55 (2) · 9B "giữ bảng cũ" (chờ H-55)**
 
@@ -287,7 +289,9 @@ print(f'AC {len(ac)} · có TC {len(ac&got)} · thiếu {sorted(ac-got)} · TC {
 PY
 ```
 
-Kết quả (01/01/2027): `AC 63 · có TC 63 · thiếu [] · TC 83 · trùng mã 0 · mồ côi 0`
+Kết quả (01/01/2027): `AC 64 · có TC 64 · thiếu [] · TC 84 · trùng mã 0 · mồ côi 0` (theo US v1.05).
+
+Chạy lại 01/01/2027 trên US v1.06 (`0174cf96`): `AC 61 · có TC 61 · thiếu [] · TC 84 · trùng mã 0 · mồ côi 3` (3 ca của khối 8B / 9B mà v1.06 đã xóa; chưa gỡ, ngoài phạm vi K-251231-904)
 
 ## 12. Câu hỏi đã gửi Celine (v1.00) · đã có trả lời
 
@@ -304,5 +308,6 @@ Còn mở: chỉ H-55 (Harry).
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.02 | 2027-01-01 | K-251231-904: theo US-098 v1.05: TC-098M-3-3 (nhóm 1 bước không số, PD-813), 5-4 (D2 5/3 · 4/3, PD-812), +TC-098M-9A-9 cho AC-098M-9A-7. Chưa áp US v1.06 (6-3, 6-5, 9A-5) | (QC) June (QT-4) |
 | v1.01 | 2027-01-01 | Theo US v1.04 (`6884de89`): AC đổi chữ 2-2, 3-2, 5-9, 9A-1 và dữ liệu D2 / D3; sửa 2-2, 3-12, 5-4, 5-9, 9A-1; thêm 9A-8 (viền sáng khi mở bằng Dừng); đóng QC-1..4. Thẻ K-251231-807 | (QC) Tiara (QT-3) |
 | v1.00 | 2026-12-31 | Tạo mới theo US-098 v1.02 (63 AC), mã `36834b29`; 7 lô; hai khối H-55; 4 câu hỏi cho Celine. Thẻ K-251231-800 | (QC) Tiara (QT-3) |

@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Cập nhật kịch bản kiểm: Người Gọi Thú và đổi nghề theo các quyết định mới, thêm 4 ca cho lỗi đổi nghề cần sửa trước khi mở; bản đồ to thêm ca nút hình vẽ.
 - K-993: kiểm thử Người Gọi Thú lô 1 (42 ca, chưa mở cho bé): không ca nào hỏng.
 - K-251231-983: viết 56 ca kiểm cho phần chọn bé, đổi nghề, Tủ đồ (còn khoá bằng cờ); phần giao diện chờ 1.0.0; chưa chạy.
 - K-251231-983: viết 133 ca kiểm cho nghề Người Gọi Thú (0.9.9), chia 5 lô; chưa chạy.
