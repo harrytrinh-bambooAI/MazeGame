@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Dược Sĩ (còn khoá): chiêu Độc chỉ còn màu xanh lá mạ, không lẫn màu hồng của Y dược; chiêu Độc mốc 50 sáng dịu hơn nên vẫn thấy bé và đòn báo trước của quái (K-260101-150).
 - Sát Thủ (còn khoá): Phi Tiêu đánh nhẹ hơn một chút để Pháp Sư vẫn là nghề có đòn mạnh nhất.
 - Nội bộ: Designer ký hình Dược Sĩ (4 ca đạt, 1 ca chưa đạt vì chiêu Độc còn tô màu hồng) và rà hết hình trong game, không còn trái tim nào bé nhìn thấy (K-260101-145).
 - Nút «Hồi Bóng» của Sát Thủ có hình mới: lục giác chàm, trăng bạc, chiếc lá và dấu cộng, không còn hình trái tim (K-260101-145, PD-975).
