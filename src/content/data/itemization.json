@@ -26,7 +26,10 @@
     "scepter": [{ "stat": "atk", "base": 4.8, "perLevel": 1.45 }, { "stat": "mana", "base": 6, "perLevel": 2.2 }],
     "dagger": [{ "stat": "atk", "base": 4, "perLevel": 1.2 }],
     "shuriken": [{ "stat": "atk", "base": 5, "perLevel": 1.5 }],
-    "claw": [{ "stat": "atk", "base": 5.5, "perLevel": 1.6 }]
+    "claw": [{ "stat": "atk", "base": 5.5, "perLevel": 1.6 }],
+    "flask": [{ "stat": "atk", "base": 3.5, "perLevel": 1.05 }, { "stat": "mana", "base": 4, "perLevel": 1.5 }],
+    "cauldron": [{ "stat": "atk", "base": 5.5, "perLevel": 1.6 }],
+    "bubbler": [{ "stat": "atk", "base": 3.5, "perLevel": 1.05 }, { "stat": "mana", "base": 4, "perLevel": 1.5 }]
   },
   "affixes": {
     "hp": { "name": "HP", "base": 5, "perLevel": 1.2, "decimals": 0 },
@@ -55,7 +58,8 @@
     "guardian": ["hp", "mana", "atk", "def", "speed", "cdr"],
     "ranger": ["hp", "mana", "atk", "def", "speed", "cdr", "manaRegen"],
     "mage": ["hp", "mana", "atk", "def", "speed", "cdr", "manaRegen"],
-    "assassin": ["hp", "mana", "atk", "def", "speed", "cdr", "manaRegen"]
+    "assassin": ["hp", "mana", "atk", "def", "speed", "cdr", "manaRegen"],
+    "alchemist": ["hp", "mana", "atk", "def", "speed", "cdr", "manaRegen"]
   },
   "craftVariants": {
     "attack": { "name": "Tấn công", "affixes": ["atk", "cdr", "speed", "hp", "mana"] },
@@ -63,7 +67,7 @@
     "energy": { "name": "Năng lượng", "affixes": ["mana", "manaRegen", "cdr", "atk", "hp"] }
   },
   "setRarityScale": [1.0, 1.4],
-  "defaultVariant": { "guardian": "defense", "ranger": "attack", "mage": "energy", "assassin": "attack" },
+  "defaultVariant": { "guardian": "defense", "ranger": "attack", "mage": "energy", "assassin": "attack", "alchemist": "energy" },
   "price": {
     "base": 40,
     "perLevel": 14,

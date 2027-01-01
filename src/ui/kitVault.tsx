@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import type { CharacterRecord } from '@/domain/records';
 import { kitIconFrame, LOCK_COLOR, popupAtk, skillPopupInfo, type PopupInfo } from '@/app/skillPopupApi';
+import { talentLaneOf } from '@/domain/character/talents';
 import { talentEffectsOf } from '@/domain/character/talents';
 import { kitCombat, kitLoadout, kitLoadoutIds, kitProgressFlags, kitResolve, kitVault, kitWeaponOf, type KitSlot } from '@/domain/character/classKit';
 import { bookFits, ownsVariant, PAGE_KEY, runeFlagPrefix, runeKey, runeOf, tierFlag, tierOf, usesVariant, variantOfSkill } from '@/domain/character/skillBooks';
@@ -55,7 +56,8 @@ export function KitVault({ app, c, inMaze, qty, initialPick }: { app: App; c: Ch
   const picked = pick ? vault.flatMap((l) => l.skills).find((s) => s.skill.id === pick) : undefined;
   const cfg = app.content.progression.skillBooks;
   const atk = popupAtk(app.content, c, app.service.view(c.id)!.items);
-  const pop = (sk: Parameters<typeof skillPopupInfo>[0]) => skillPopupInfo(sk, { frame: kitIconFrame(sk, hasSkillIcon), atk, content: app.content, tier: tierOf(c.flags, sk.id) });
+  const lane = talentLaneOf(app.content, c.classId, c.flags);
+  const pop = (sk: Parameters<typeof skillPopupInfo>[0]) => skillPopupInfo(sk, { frame: kitIconFrame(sk, hasSkillIcon, lane), atk, content: app.content, tier: tierOf(c.flags, sk.id) });
   const pages = qty(PAGE_KEY);
   const pageQ = Object.values(app.content.quests.reward.pages?.byDifficulty ?? { x: 1 }).filter((n) => n > 0);
   const runesOwned = cfg.runes.filter((r) => qty(runeKey(r.id)) > 0);
@@ -65,8 +67,9 @@ export function KitVault({ app, c, inMaze, qty, initialPick }: { app: App; c: Ch
     void app.cmd('kit.setSlot', { slot, skillId: pick });
     setPick(null);
   };
+  // rows4: đếm trước khi lọc theo chiêu đang chọn, chạm chiêu không làm các ô nhảy chỗ (T4-LAYOUT-098 §2.2).
   return (
-    <div class="kit-vault" data-testid="kit-vault">
+    <div class={`kit-vault${vault.length >= 4 ? ' rows4' : ''}`} data-testid="kit-vault">
       <div class="kit-head">
       <div class="kit-slots" role="group" aria-label="Ba ô chiêu">
         {slots.map((s, i) => (
@@ -82,7 +85,7 @@ export function KitVault({ app, c, inMaze, qty, initialPick }: { app: App; c: Ch
             onClick={() => put((i + 1) as KitSlot)}
           >
             <i class="kit-n" aria-hidden="true">{i + 1}</i>
-            {s ? <Icon atlas="icons_skills" frame={kitIconFrame(s as { id: string; kitOnly?: boolean; from?: string }, hasSkillIcon)} size={40} /> : <span class="kit-empty" aria-hidden="true">＋</span>}
+            {s ? <Icon atlas="icons_skills" frame={kitIconFrame(s as { id: string; kitOnly?: boolean; from?: string }, hasSkillIcon, lane)} size={40} /> : <span class="kit-empty" aria-hidden="true">＋</span>}
           </PopBtn>
         ))}
       </div>
@@ -223,7 +226,7 @@ export function KitVault({ app, c, inMaze, qty, initialPick }: { app: App; c: Ch
           </span>
           <div class="kit-skills">
             {line.skills.map(({ skill, level, unlocked, iconId }) => {
-              const frame = kitIconFrame({ ...skill, id: iconId }, hasSkillIcon); // dạng 2 → icon `_v1` có huy hiệu 2
+              const frame = kitIconFrame({ ...skill, id: iconId }, hasSkillIcon, lane); // dạng 2 → icon `_v1` có huy hiệu 2
               const slot = ids.indexOf(skill.id) + 1;
               const name = skill.name.split(' ·')[0];
               return (

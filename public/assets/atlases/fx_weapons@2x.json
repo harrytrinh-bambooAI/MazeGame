@@ -1,9 +1,369 @@
 {
  "frames": {
+  "alc_bubble_pop_side/00": {
+   "frame": {
+    "x": 621,
+    "y": 1273,
+    "w": 136,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 60,
+    "y": 60,
+    "w": 136,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "alc_bubble_pop_side/01": {
+   "frame": {
+    "x": 1146,
+    "y": 937,
+    "w": 160,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 48,
+    "y": 48,
+    "w": 160,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "alc_bubble_pop_side/02": {
+   "frame": {
+    "x": 1310,
+    "y": 937,
+    "w": 158,
+    "h": 158
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 49,
+    "y": 49,
+    "w": 158,
+    "h": 158
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "alc_bubble_pop_side/03": {
+   "frame": {
+    "x": 945,
+    "y": 744,
+    "w": 180,
+    "h": 182
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 38,
+    "y": 37,
+    "w": 180,
+    "h": 182
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "alc_buff_ring_side/00": {
+   "frame": {
+    "x": 289,
+    "y": 1273,
+    "w": 182,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 37,
+    "y": 96,
+    "w": 182,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "alc_buff_ring_side/01": {
+   "frame": {
+    "x": 578,
+    "y": 1113,
+    "w": 198,
+    "h": 154
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 29,
+    "y": 80,
+    "w": 198,
+    "h": 154
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "alc_buff_ring_side/02": {
+   "frame": {
+    "x": 766,
+    "y": 937,
+    "w": 206,
+    "h": 171
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 25,
+    "y": 64,
+    "w": 206,
+    "h": 171
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "alc_buff_ring_side/03": {
+   "frame": {
+    "x": 174,
+    "y": 744,
+    "w": 212,
+    "h": 188
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 22,
+    "y": 48,
+    "w": 212,
+    "h": 188
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "alc_haste_trail_side/00": {
+   "frame": {
+    "x": 1463,
+    "y": 1679,
+    "w": 116,
+    "h": 69
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 3,
+    "y": 137,
+    "w": 116,
+    "h": 69
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "alc_haste_trail_side/01": {
+   "frame": {
+    "x": 1583,
+    "y": 1679,
+    "w": 113,
+    "h": 69
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 5,
+    "y": 137,
+    "w": 113,
+    "h": 69
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "alc_haste_trail_side/02": {
+   "frame": {
+    "x": 1341,
+    "y": 1679,
+    "w": 118,
+    "h": 69
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 1,
+    "y": 137,
+    "w": 118,
+    "h": 69
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "alc_shield_side/00": {
+   "frame": {
+    "x": 873,
+    "y": 520,
+    "w": 168,
+    "h": 194
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 44,
+    "y": 43,
+    "w": 168,
+    "h": 194
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "alc_shield_side/01": {
+   "frame": {
+    "x": 1045,
+    "y": 520,
+    "w": 168,
+    "h": 194
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 44,
+    "y": 43,
+    "w": 168,
+    "h": 194
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "alc_shield_side/02": {
+   "frame": {
+    "x": 690,
+    "y": 520,
+    "w": 179,
+    "h": 194
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 44,
+    "y": 43,
+    "w": 179,
+    "h": 194
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "alc_shield_side/03": {
+   "frame": {
+    "x": 1217,
+    "y": 520,
+    "w": 168,
+    "h": 194
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 44,
+    "y": 43,
+    "w": 168,
+    "h": 194
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
   "backstab_star_side/00": {
    "frame": {
-    "x": 702,
-    "y": 1685,
+    "x": 1474,
+    "y": 1553,
     "w": 124,
     "h": 104
    },
@@ -24,10 +384,106 @@
     "y": 0.875
    }
   },
+  "bubble_shot_side/00": {
+   "frame": {
+    "x": 1295,
+    "y": 1420,
+    "w": 98,
+    "h": 125
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 94,
+    "y": 104,
+    "w": 98,
+    "h": 125
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "bubble_shot_side/01": {
+   "frame": {
+    "x": 664,
+    "y": 1420,
+    "w": 98,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 94,
+    "y": 101,
+    "w": 98,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "bubble_shot_side/02": {
+   "frame": {
+    "x": 1397,
+    "y": 1420,
+    "w": 98,
+    "h": 125
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 94,
+    "y": 104,
+    "w": 98,
+    "h": 125
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "bubble_shot_side/03": {
+   "frame": {
+    "x": 1499,
+    "y": 1420,
+    "w": 98,
+    "h": 125
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 94,
+    "y": 104,
+    "w": 98,
+    "h": 125
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
   "cannon_hit_side/00": {
    "frame": {
-    "x": 830,
-    "y": 1685,
+    "x": 1602,
+    "y": 1553,
     "w": 104,
     "h": 104
    },
@@ -50,8 +506,8 @@
   },
   "cannon_hit_side/01": {
    "frame": {
-    "x": 662,
-    "y": 522,
+    "x": 2,
+    "y": 744,
     "w": 168,
     "h": 189
    },
@@ -74,8 +530,8 @@
   },
   "cannon_hit_side/02": {
    "frame": {
-    "x": 754,
-    "y": 262,
+    "x": 2,
+    "y": 520,
     "w": 216,
     "h": 220
    },
@@ -98,7 +554,7 @@
   },
   "cannon_hit_side/03": {
    "frame": {
-    "x": 262,
+    "x": 462,
     "y": 262,
     "w": 246,
     "h": 246
@@ -170,8 +626,8 @@
   },
   "cannon_shot_side/00": {
    "frame": {
-    "x": 2,
-    "y": 1105,
+    "x": 1472,
+    "y": 937,
     "w": 188,
     "h": 156
    },
@@ -194,8 +650,8 @@
   },
   "cannon_shot_side/01": {
    "frame": {
-    "x": 194,
-    "y": 1105,
+    "x": 2,
+    "y": 1113,
     "w": 188,
     "h": 156
    },
@@ -218,8 +674,8 @@
   },
   "cannon_shot_side/02": {
    "frame": {
-    "x": 386,
-    "y": 1105,
+    "x": 194,
+    "y": 1113,
     "w": 188,
     "h": 156
    },
@@ -242,8 +698,8 @@
   },
   "cannon_shot_side/03": {
    "frame": {
-    "x": 578,
-    "y": 1105,
+    "x": 386,
+    "y": 1113,
     "w": 188,
     "h": 156
    },
@@ -266,8 +722,8 @@
   },
   "crossbow_bolt_side/00": {
    "frame": {
-    "x": 192,
-    "y": 1556,
+    "x": 1120,
+    "y": 1420,
     "w": 171,
     "h": 125
    },
@@ -290,8 +746,8 @@
   },
   "crossbow_bolt_side/01": {
    "frame": {
-    "x": 2,
-    "y": 1556,
+    "x": 930,
+    "y": 1420,
     "w": 186,
     "h": 125
    },
@@ -314,8 +770,8 @@
   },
   "crossbow_hit_side/00": {
    "frame": {
-    "x": 618,
-    "y": 1810,
+    "x": 826,
+    "y": 1679,
     "w": 88,
     "h": 88
    },
@@ -338,8 +794,8 @@
   },
   "crossbow_hit_side/01": {
    "frame": {
-    "x": 612,
-    "y": 1265,
+    "x": 475,
+    "y": 1273,
     "w": 142,
     "h": 136
    },
@@ -362,8 +818,8 @@
   },
   "crossbow_hit_side/02": {
    "frame": {
-    "x": 595,
-    "y": 1556,
+    "x": 230,
+    "y": 1553,
     "w": 156,
     "h": 122
    },
@@ -386,8 +842,8 @@
   },
   "crossbow_hit_side/03": {
    "frame": {
-    "x": 121,
-    "y": 1265,
+    "x": 1161,
+    "y": 1113,
     "w": 182,
     "h": 150
    },
@@ -408,10 +864,106 @@
     "y": 0.875
    }
   },
+  "flask_lob_side/00": {
+   "frame": {
+    "x": 178,
+    "y": 1420,
+    "w": 114,
+    "h": 129
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 86,
+    "y": 100,
+    "w": 114,
+    "h": 129
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "flask_lob_side/01": {
+   "frame": {
+    "x": 296,
+    "y": 1420,
+    "w": 114,
+    "h": 129
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 86,
+    "y": 100,
+    "w": 114,
+    "h": 129
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "flask_lob_side/02": {
+   "frame": {
+    "x": 1257,
+    "y": 1273,
+    "w": 114,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 86,
+    "y": 97,
+    "w": 114,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "flask_lob_side/03": {
+   "frame": {
+    "x": 414,
+    "y": 1420,
+    "w": 114,
+    "h": 129
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 86,
+    "y": 100,
+    "w": 114,
+    "h": 129
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
   "hammer_hit_side/00": {
    "frame": {
-    "x": 142,
-    "y": 1685,
+    "x": 792,
+    "y": 1553,
     "w": 120,
     "h": 120
    },
@@ -434,8 +986,8 @@
   },
   "hammer_hit_side/01": {
    "frame": {
-    "x": 352,
-    "y": 741,
+    "x": 1129,
+    "y": 744,
     "w": 176,
     "h": 176
    },
@@ -458,8 +1010,8 @@
   },
   "hammer_hit_side/02": {
    "frame": {
-    "x": 766,
-    "y": 929,
+    "x": 976,
+    "y": 937,
     "w": 166,
     "h": 166
    },
@@ -482,8 +1034,8 @@
   },
   "hammer_hit_side/03": {
    "frame": {
-    "x": 470,
-    "y": 522,
+    "x": 1389,
+    "y": 520,
     "w": 188,
     "h": 192
    },
@@ -506,8 +1058,8 @@
   },
   "hammer_slam_side/00": {
    "frame": {
-    "x": 494,
-    "y": 1810,
+    "x": 702,
+    "y": 1679,
     "w": 120,
     "h": 94
    },
@@ -530,7 +1082,7 @@
   },
   "hammer_slam_side/01": {
    "frame": {
-    "x": 820,
+    "x": 766,
     "y": 1420,
     "w": 160,
     "h": 126
@@ -554,8 +1106,8 @@
   },
   "hammer_slam_side/02": {
    "frame": {
-    "x": 802,
-    "y": 1810,
+    "x": 1100,
+    "y": 1679,
     "w": 161,
     "h": 77
    },
@@ -578,8 +1130,8 @@
   },
   "hammer_slam_side/03": {
    "frame": {
-    "x": 2,
-    "y": 1810,
+    "x": 110,
+    "y": 1679,
     "w": 184,
     "h": 101
    },
@@ -602,8 +1154,8 @@
   },
   "hammer_slam_side/04": {
    "frame": {
-    "x": 490,
-    "y": 1685,
+    "x": 1262,
+    "y": 1553,
     "w": 208,
     "h": 115
    },
@@ -626,8 +1178,8 @@
   },
   "hammer_slam_side/05": {
    "frame": {
-    "x": 266,
-    "y": 1685,
+    "x": 916,
+    "y": 1553,
     "w": 220,
     "h": 118
    },
@@ -650,8 +1202,8 @@
   },
   "hammer_slam_side/06": {
    "frame": {
-    "x": 367,
-    "y": 1556,
+    "x": 2,
+    "y": 1553,
     "w": 224,
     "h": 122
    },
@@ -674,8 +1226,8 @@
   },
   "hammer_swing_side/00": {
    "frame": {
-    "x": 455,
-    "y": 1265,
+    "x": 2,
+    "y": 1273,
     "w": 153,
     "h": 143
    },
@@ -698,8 +1250,8 @@
   },
   "hammer_swing_side/01": {
    "frame": {
-    "x": 875,
-    "y": 1105,
+    "x": 885,
+    "y": 1113,
     "w": 153,
     "h": 151
    },
@@ -722,8 +1274,8 @@
   },
   "hammer_swing_side/02": {
    "frame": {
-    "x": 834,
-    "y": 522,
+    "x": 390,
+    "y": 744,
     "w": 201,
     "h": 184
    },
@@ -746,8 +1298,8 @@
   },
   "hammer_swing_side/03": {
    "frame": {
-    "x": 2,
-    "y": 741,
+    "x": 595,
+    "y": 744,
     "w": 182,
     "h": 184
    },
@@ -770,8 +1322,8 @@
   },
   "hammer_swing_side/04": {
    "frame": {
-    "x": 2,
-    "y": 1265,
+    "x": 1042,
+    "y": 1113,
     "w": 115,
     "h": 151
    },
@@ -792,10 +1344,202 @@
     "y": 0.875
    }
   },
+  "kit_guardian_kim_50_engine_side/00": {
+   "frame": {
+    "x": 1010,
+    "y": 1679,
+    "w": 86,
+    "h": 86
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 85,
+    "y": 85,
+    "w": 86,
+    "h": 86
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_guardian_kim_50_engine_side/01": {
+   "frame": {
+    "x": 159,
+    "y": 1273,
+    "w": 126,
+    "h": 142
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 65,
+    "y": 57,
+    "w": 126,
+    "h": 142
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_guardian_kim_50_engine_side/02": {
+   "frame": {
+    "x": 1414,
+    "y": 262,
+    "w": 226,
+    "h": 226
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 15,
+    "y": 15,
+    "w": 226,
+    "h": 226
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_guardian_kim_50_engine_side/03": {
+   "frame": {
+    "x": 1184,
+    "y": 262,
+    "w": 226,
+    "h": 238
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 15,
+    "y": 9,
+    "w": 226,
+    "h": 238
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_guardian_kim_50_engine_side/04": {
+   "frame": {
+    "x": 712,
+    "y": 262,
+    "w": 226,
+    "h": 246
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 15,
+    "y": 5,
+    "w": 226,
+    "h": 246
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_guardian_kim_50_engine_side/05": {
+   "frame": {
+    "x": 232,
+    "y": 262,
+    "w": 226,
+    "h": 250
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 15,
+    "y": 3,
+    "w": 226,
+    "h": 250
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_guardian_kim_50_engine_side/06": {
+   "frame": {
+    "x": 2,
+    "y": 262,
+    "w": 226,
+    "h": 254
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 15,
+    "y": 1,
+    "w": 226,
+    "h": 254
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_guardian_kim_50_engine_side/07": {
+   "frame": {
+    "x": 1302,
+    "y": 2,
+    "w": 228,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 14,
+    "y": 0,
+    "w": 228,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
   "scepter_blast_side/00": {
    "frame": {
-    "x": 294,
-    "y": 1810,
+    "x": 402,
+    "y": 1679,
     "w": 96,
     "h": 96
    },
@@ -818,8 +1562,8 @@
   },
   "scepter_blast_side/01": {
    "frame": {
-    "x": 188,
-    "y": 741,
+    "x": 781,
+    "y": 744,
     "w": 160,
     "h": 184
    },
@@ -842,8 +1586,8 @@
   },
   "scepter_blast_side/02": {
    "frame": {
-    "x": 2,
-    "y": 522,
+    "x": 222,
+    "y": 520,
     "w": 208,
     "h": 215
    },
@@ -866,7 +1610,7 @@
   },
   "scepter_blast_side/03": {
    "frame": {
-    "x": 512,
+    "x": 942,
     "y": 262,
     "w": 238,
     "h": 238
@@ -938,8 +1682,8 @@
   },
   "scepter_blast_side/06": {
    "frame": {
-    "x": 2,
-    "y": 262,
+    "x": 1042,
+    "y": 2,
     "w": 256,
     "h": 256
    },
@@ -963,7 +1707,7 @@
   "scepter_orb_side/00": {
    "frame": {
     "x": 2,
-    "y": 929,
+    "y": 937,
     "w": 193,
     "h": 172
    },
@@ -986,8 +1730,8 @@
   },
   "scepter_orb_side/01": {
    "frame": {
-    "x": 731,
-    "y": 741,
+    "x": 1508,
+    "y": 744,
     "w": 194,
     "h": 172
    },
@@ -1010,8 +1754,8 @@
   },
   "scepter_orb_side/02": {
    "frame": {
-    "x": 532,
-    "y": 741,
+    "x": 1309,
+    "y": 744,
     "w": 195,
     "h": 172
    },
@@ -1035,7 +1779,7 @@
   "scepter_orb_side/03": {
    "frame": {
     "x": 199,
-    "y": 929,
+    "y": 937,
     "w": 192,
     "h": 172
    },
@@ -1059,7 +1803,7 @@
   "scepter_orb_side/04": {
    "frame": {
     "x": 395,
-    "y": 929,
+    "y": 937,
     "w": 185,
     "h": 172
    },
@@ -1083,7 +1827,7 @@
   "scepter_orb_side/05": {
    "frame": {
     "x": 584,
-    "y": 929,
+    "y": 937,
     "w": 178,
     "h": 172
    },
@@ -1104,10 +1848,106 @@
     "y": 0.875
    }
   },
+  "shuriken_hit_side/00": {
+   "frame": {
+    "x": 502,
+    "y": 1679,
+    "w": 96,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 80,
+    "y": 80,
+    "w": 96,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "shuriken_hit_side/01": {
+   "frame": {
+    "x": 532,
+    "y": 1420,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 64,
+    "y": 64,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "shuriken_hit_side/02": {
+   "frame": {
+    "x": 1140,
+    "y": 1553,
+    "w": 118,
+    "h": 118
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 69,
+    "y": 69,
+    "w": 118,
+    "h": 118
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "shuriken_hit_side/03": {
+   "frame": {
+    "x": 1347,
+    "y": 1113,
+    "w": 148,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 54,
+    "y": 54,
+    "w": 148,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
   "shuriken_star_side/00": {
    "frame": {
-    "x": 338,
-    "y": 1420,
+    "x": 1375,
+    "y": 1273,
     "w": 156,
     "h": 131
    },
@@ -1130,8 +1970,8 @@
   },
   "shuriken_star_side/01": {
    "frame": {
-    "x": 2,
-    "y": 1420,
+    "x": 921,
+    "y": 1273,
     "w": 164,
     "h": 132
    },
@@ -1154,8 +1994,8 @@
   },
   "shuriken_star_side/02": {
    "frame": {
-    "x": 758,
-    "y": 1265,
+    "x": 761,
+    "y": 1273,
     "w": 156,
     "h": 135
    },
@@ -1178,8 +2018,8 @@
   },
   "shuriken_star_side/03": {
    "frame": {
-    "x": 170,
-    "y": 1420,
+    "x": 1089,
+    "y": 1273,
     "w": 164,
     "h": 132
    },
@@ -1202,8 +2042,8 @@
   },
   "sword_hit_side/00": {
    "frame": {
-    "x": 394,
-    "y": 1810,
+    "x": 602,
+    "y": 1679,
     "w": 96,
     "h": 96
    },
@@ -1226,8 +2066,8 @@
   },
   "sword_hit_side/01": {
    "frame": {
-    "x": 307,
-    "y": 1265,
+    "x": 1499,
+    "y": 1113,
     "w": 144,
     "h": 144
    },
@@ -1250,8 +2090,8 @@
   },
   "sword_hit_side/02": {
    "frame": {
-    "x": 498,
-    "y": 1420,
+    "x": 1535,
+    "y": 1273,
     "w": 142,
     "h": 131
    },
@@ -1274,7 +2114,7 @@
   },
   "sword_hit_side/03": {
    "frame": {
-    "x": 644,
+    "x": 2,
     "y": 1420,
     "w": 172,
     "h": 129
@@ -1298,8 +2138,8 @@
   },
   "sword_slash_side/00": {
    "frame": {
-    "x": 214,
-    "y": 522,
+    "x": 434,
+    "y": 520,
     "w": 90,
     "h": 202
    },
@@ -1322,8 +2162,8 @@
   },
   "sword_slash_side/01": {
    "frame": {
-    "x": 308,
-    "y": 522,
+    "x": 528,
+    "y": 520,
     "w": 158,
     "h": 201
    },
@@ -1346,8 +2186,8 @@
   },
   "sword_slash_side/02": {
    "frame": {
-    "x": 770,
-    "y": 1105,
+    "x": 780,
+    "y": 1113,
     "w": 101,
     "h": 152
    },
@@ -1370,8 +2210,8 @@
   },
   "sword_slash_side/03": {
    "frame": {
-    "x": 755,
-    "y": 1556,
+    "x": 390,
+    "y": 1553,
     "w": 107,
     "h": 122
    },
@@ -1394,8 +2234,8 @@
   },
   "wand_bolt_side/00": {
    "frame": {
-    "x": 2,
-    "y": 1685,
+    "x": 652,
+    "y": 1553,
     "w": 136,
     "h": 121
    },
@@ -1418,8 +2258,8 @@
   },
   "wand_bolt_side/01": {
    "frame": {
-    "x": 866,
-    "y": 1556,
+    "x": 501,
+    "y": 1553,
     "w": 147,
     "h": 121
    },
@@ -1442,8 +2282,8 @@
   },
   "wand_hit_side/00": {
    "frame": {
-    "x": 967,
-    "y": 1810,
+    "x": 1265,
+    "y": 1679,
     "w": 72,
     "h": 72
    },
@@ -1466,8 +2306,8 @@
   },
   "wand_hit_side/01": {
    "frame": {
-    "x": 938,
-    "y": 1685,
+    "x": 2,
+    "y": 1679,
     "w": 104,
     "h": 104
    },
@@ -1490,8 +2330,8 @@
   },
   "wand_hit_side/02": {
    "frame": {
-    "x": 710,
-    "y": 1810,
+    "x": 918,
+    "y": 1679,
     "w": 88,
     "h": 88
    },
@@ -1514,8 +2354,8 @@
   },
   "wand_hit_side/03": {
    "frame": {
-    "x": 190,
-    "y": 1810,
+    "x": 298,
+    "y": 1679,
     "w": 100,
     "h": 100
    },
@@ -1543,8 +2383,8 @@
   "image": "fx_weapons@2x.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1056,
-   "h": 1913
+   "w": 1712,
+   "h": 1785
   },
   "scale": "2"
  }

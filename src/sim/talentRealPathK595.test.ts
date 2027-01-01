@@ -52,14 +52,14 @@ const FIELD: Record<string, (h: Hero) => number> = {
 const STAT: Record<string, 'hp' | 'def' | 'speed'> = { hp: 'hp', def: 'def', baseSpeed: 'speed' };
 
 describe('K-595 · luật 14: mọi khoá effect của nút Trấn Phái đi hero đúng một lần', () => {
-  const classes: ClassId[] = ['guardian', 'mage', 'ranger', 'assassin'];
+  const classes: ClassId[] = ['guardian', 'mage', 'ranger', 'assassin', 'alchemist'];
   const seen = new Map<string, number>();
   it('mỗi nút V / H / Dòng-không-Lối: delta hero = δ (|δ| ≤ cap), không gấp đôi, không bằng 0', () => {
     for (const cls of classes) {
       const tree = talentTreeOf(content, cls)!;
       for (const b of tree.branches) {
         if (!(b.dir === 'V' || b.dir === 'H' || (b.dir === 'L' && !b.laneId))) continue;
-        const weapon = (b.dir === 'V' ? b.weapon : cls === 'assassin' ? 'dagger' : cls === 'guardian' ? 'sword' : cls === 'mage' ? 'wand' : 'bow')!;
+        const weapon = (b.dir === 'V' ? b.weapon : cls === 'assassin' ? 'dagger' : cls === 'guardian' ? 'sword' : cls === 'mage' ? 'wand' : cls === 'alchemist' ? 'flask' : 'bow')!;
         for (const n of b.nodes) {
           if (!n.effect) continue;
           const e = n.effect;

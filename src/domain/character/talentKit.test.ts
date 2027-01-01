@@ -9,12 +9,14 @@ const on = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as 
 const t4off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: false } });
 const off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: false } });
 type F = Record<string, true>;
-const LANE: Record<ClassId, string> = { guardian: 'khien_day_len', mage: 'set_nhay', ranger: 'dau_chong', assassin: 'khien_day_len' };
+const LANE: Record<ClassId, string> = { guardian: 'khien_day_len', mage: 'set_nhay', ranger: 'dau_chong', assassin: 'khien_day_len', alchemist: 'khien_day_len' };
 const flagsOf = (c: ClassId, tiers: number[]): F => ({
   ...Object.fromEntries(tiers.map((t) => [talentFlag(c, `${LANE[c]}.t${t}`), true as const])),
   ...Object.fromEntries([10, 20, 30, 40].map((l) => [storyFlag(`TL-${c}-${l}`), true as const])),
 });
 const classes = ['guardian', 'mage', 'ranger'] as const;
+// PD-674 / 682: T4 tự mở, không còn "mua T4"; "chưa mở" = đủ nút T3 nhưng chưa xong TL-<nghề>-40.
+const noTl40 = (c: ClassId): F => Object.fromEntries(Object.entries(flagsOf(c, [1, 2, 3])).filter(([k]) => k !== storyFlag(`TL-${c}-40`)));
 
 describe('chiêu lớn Trấn Phái vào 3 ô', () => {
   it('AC-091-11-1 · có trong kho cùng chiêu kho; chọn thì thay chiêu ở ô, đổi chỗ như chiêu thường', () => {
@@ -40,7 +42,7 @@ describe('chiêu lớn Trấn Phái vào 3 ô', () => {
       const id = `tal_${LANE[c]}_t4`;
       const ids = (content: typeof on, f?: F) => kitVault(content, c, 40, f).flatMap((l) => l.skills.filter((s) => s.unlocked).map((s) => s.skill.id));
       expect(ids(on, flagsOf(c, [1, 2, 3, 4]))).toContain(id);
-      expect(ids(on, flagsOf(c, [1, 2, 3]))).not.toContain(id);
+      expect(ids(on, noTl40(c))).not.toContain(id);
       expect(ids(off, flagsOf(c, [1, 2, 3, 4]))).not.toContain(id);
       expect(ids(on, {})).not.toContain(id);
       expect(ids(on, undefined)).not.toContain(id);
@@ -48,8 +50,8 @@ describe('chiêu lớn Trấn Phái vào 3 ô', () => {
     }
   });
 
-  it('chưa mua T4 thì chiêu lớn chưa vào kho; chọn bị từ chối', () => {
-    const f = flagsOf('guardian', [1, 2, 3]);
+  it('chưa mở T4 (chưa xong TL-40) thì chiêu lớn chưa vào kho; chọn bị từ chối', () => {
+    const f = noTl40('guardian');
     expect(kitPool(on, 'guardian', 40, undefined, f).some((s) => s.id.startsWith('tal_'))).toBe(false);
     expect(kitSlotsAfter(on, 'guardian', 40, f, 1, 'tal_khien_day_len_t4')).toBeNull();
   });
@@ -68,7 +70,7 @@ describe('chiêu lớn Trấn Phái vào 3 ô', () => {
   });
 
   it('AC-091-11-6 · không nằm trong 35 chiêu kho, không biến thể / bậc; mua rồi tẩy thì kho y như cũ', () => {
-    expect(on.classKit.skills.filter((s) => s.classId !== 'assassin')).toHaveLength(35); // 35 chiêu 3 nghề cũ; Sát Thủ thêm 10 ở S96-10
+    expect(on.classKit.skills.filter((s) => s.classId !== 'assassin' && s.classId !== 'alchemist')).toHaveLength(35); // 35 chiêu 3 nghề cũ; Sát Thủ thêm 10 ở S96-10, Dược Sĩ 10 ở S97-15
     for (const c of classes) {
       const base = kitPool(on, c, 40).map((s) => s.id);
       const id = `tal_${LANE[c]}_t4`;

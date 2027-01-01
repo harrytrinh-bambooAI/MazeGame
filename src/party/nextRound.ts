@@ -3,7 +3,7 @@
 import type { Content } from '@/content';
 import type { StartInfo } from '@/net/protocol';
 import { regionOf, type RoomView } from '@/net/room';
-import { baseOf } from './summary';
+import { baseOf, cls2ForParty, cls3ForParty } from './summary';
 
 /** Chờ tin `elig` của bạn này tối đa bao lâu (ms) trước khi coi là máy cũ (không gửi) → giữ hành vi cũ. */
 export const ELIG_WAIT_MS = 3500;
@@ -55,9 +55,14 @@ export function canShareVillage(room: RoomView): boolean {
   return g.length >= 2 && g.every((m) => !!m.sum && (m.seat === room.me || !!m.f?.includes('vlg'))) // máy mình đương nhiên có cờ (không tự nhận hello của mình);
 }
 
-/** Thông tin ván cho lệnh Bắt đầu của đội trưởng (`level` = màn mới hoặc đúng màn vừa chơi); null nếu thiếu tóm tắt nhân vật của ai đó. */
-export function buildNextStart(room: RoomView, level: string, lv: number, seed: string): StartInfo | null {
+/**
+ * Thông tin ván cho lệnh Bắt đầu của đội trưởng (`level` = màn mới hoặc đúng màn vừa chơi); null nếu thiếu tóm tắt nhân vật của ai đó,
+ * hoặc trong nhóm có nghề mới mà có máy thiếu cờ (cùng luật như sảnh; `me` = cờ của máy đội trưởng).
+ */
+export function buildNextStart(room: RoomView, level: string, lv: number, seed: string, me: { cls2?: boolean; cls3?: boolean } = {}): StartInfo | null {
   const party = room.members.filter((m) => !m.away && m.hero && regionOf(room, m.seat) === regionOf(room, room.host)).sort((a, b) => a.seat - b.seat);
   if (party.length < 2 || party.some((m) => !m.sum)) return null;
+  if (!cls3ForParty({ me: room.me, members: party }, !!me.cls3)) return null;
+  if (!cls2ForParty({ me: room.me, members: party }, !!me.cls2)) return null;
   return { level, lv: Math.max(1, Math.min(999, lv)), seed, seats: party.map((m) => baseOf(m.sum!)) };
 }

@@ -8,7 +8,7 @@ import type { CharacterRecord } from '../records';
 
 type Milestone = NonNullable<StoryQuest['grants']['milestone']>;
 
-const VARIANT: Record<string, CraftVariantId> = { guardian: 'defense', ranger: 'attack', mage: 'energy', assassin: 'attack' };
+const VARIANT: Record<string, CraftVariantId> = { guardian: 'defense', ranger: 'attack', mage: 'energy', assassin: 'attack', alchemist: 'energy' };
 
 export function milestoneSpecs(content: Content, m: Milestone, classId: ClassId, weaponType: string | null): ItemSpec[] {
   const variant = VARIANT[classId] ?? 'attack';

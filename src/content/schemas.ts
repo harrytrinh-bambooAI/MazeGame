@@ -9,10 +9,10 @@ export type StatId = z.infer<typeof StatId>;
 
 const statBlock = z.object({ hp: z.number(), mana: z.number(), atk: z.number(), def: z.number() });
 
-export const ClassId = z.enum(['guardian', 'ranger', 'mage', 'assassin']);
+export const ClassId = z.enum(['guardian', 'ranger', 'mage', 'assassin', 'alchemist']);
 export type ClassId = z.infer<typeof ClassId>;
 
-export const WeaponType = z.enum(['sword', 'hammer', 'bow', 'crossbow', 'beam_cannon', 'gun', 'wand', 'scepter', 'dagger', 'shuriken', 'claw']);
+export const WeaponType = z.enum(['sword', 'hammer', 'bow', 'crossbow', 'beam_cannon', 'gun', 'wand', 'scepter', 'dagger', 'shuriken', 'claw', 'flask', 'cauldron', 'bubbler']);
 export type WeaponType = z.infer<typeof WeaponType>;
 
 export const SlotId = z.enum([
@@ -326,6 +326,8 @@ export const CombatSchema = z.object({
   /** Sát Thủ (S96-10, số tạm sao chép kiếm / búa; cơ chế 3 nhát, quét 120° do thẻ vũ khí). */
   dagger: meleeSwing,
   claw: meleeSwing,
+  /** Dược Sĩ (S97-15, bảng số mục 6): vạc nở 360° bán kính 128, 1,35 × 1 đòn, 333 + 340 ms. */
+  cauldron: meleeSwing,
   enemyHurtStunMs: z.number().int(),
   enemyKnockbackMs: z.number().int(),
   trap: z.object({
@@ -339,7 +341,7 @@ export const CombatSchema = z.object({
   chestExp: scaled,
   /** Đánh thường tầm xa theo vũ khí. */
   ranged: z.record(
-    z.enum(['bow', 'crossbow', 'gun', 'wand', 'scepter', 'beam_cannon', 'shuriken']),
+    z.enum(['bow', 'crossbow', 'gun', 'wand', 'scepter', 'beam_cannon', 'shuriken', 'flask', 'bubbler']),
     z.object({
       windupMs: z.number().int(),
       recoverMs: z.number().int(),
@@ -353,6 +355,9 @@ export const CombatSchema = z.object({
       count: z.number().int().min(1).optional(),
       spreadDeg: z.number().min(0).optional(),
       bounces: z.number().int().min(0).optional(),
+      /** 0.9.7 Bình Ném (S97-15, B8): nổ vùng khi đạn trúng / hết tầm (bán kính px, hệ số × damageMul); vắng = 0 như vũ khí cũ. */
+      aoeRadius: z.number().int().min(0).optional(),
+      aoeMul: z.number().min(0).optional(),
     }),
   ),
   shieldBlock: z.object({ frontArcDeg: z.number(), damageTaken: z.number().min(0).max(1) }),
@@ -497,6 +502,16 @@ export const CombatSchema = z.object({
   soloEnemyCap: z.record(z.string(), z.number().int().positive()).default({}),
   /** 0.9.6 (S96-08): tàng hình — boss chỉ giảm ưu tiên bé đang ẩn (hệ số nhân lên đe dọa); đòn hiểm tính khi góc quái nhìn ↔ quái → bé lớn hơn `backstabArcDeg`. */
   stealth: z.object({ bossPriorityMul: z.number().gt(0).max(1), backstabArcDeg: z.number().min(90).max(180) }).default({ bossPriorityMul: 0.5, backstabArcDeg: 120 }),
+  /** 0.9.7 (S97-19, US-097G-1, PD-678): Giáp Cỗ Máy [TẠM, PD-664]. Trần sát thương cỗ máy mỗi giây = floor(maxHp × capPct × diff[mức boss]); phần dư lên thanh, thanh ≥ breakMul × cap thì vỡ giáp (choáng `stunMs`, hồi `breakCdMs*` từ lúc vỡ). Khoá phẳng; vắng khoá = lỗi nạp, không rơi về mặc định. */
+  engineArmor: z.object({
+    capPctBoss: z.number().gt(0).max(1),
+    capPctElite: z.number().gt(0).max(1),
+    diff: z.object({ medium: z.number().gt(0).max(1), hard: z.number().gt(0).max(1), very_hard: z.number().gt(0).max(1) }).strict(),
+    breakMul: z.number().positive(),
+    stunMs: z.number().int().min(0),
+    breakCdMsBoss: z.number().int().min(0),
+    breakCdMsElite: z.number().int().min(0),
+  }).strict(),
   partyScale: z.object({ '1': PartyScaleRow, '2': PartyScaleRow, '3': PartyScaleRow }),
 });
 export type CombatDef = z.infer<typeof CombatSchema>;
@@ -603,6 +618,8 @@ export const ItemTemplateSchema = z.object({
   craftOnly: z.boolean(),
   /** Mẫu của nghề cờ `cls2` (Sát Thủ): chỉ được chọn khi người nhận là Sát Thủ, nên bảng rơi / cửa hàng của 3 nghề cũ y như 0.9.5. */
   cls2Only: z.boolean().optional(),
+  /** Mẫu của nghề cờ `cls3` (Dược Sĩ, S97-12): như `cls2Only`, chỉ được chọn khi người nhận là Dược Sĩ. */
+  cls3Only: z.boolean().optional(),
   /** Chỉ nhận qua quà mốc nhiệm vụ (Vũ Khí Dẫn Lối) — không rơi, không bán, không craft. */
   questOnly: z.boolean().default(false),
   /** Vật phẩm nhiệm vụ (US-M4X-15, PD-426): không bán / vứt / tự bán / rơi ngẫu nhiên — chặn ở tầng nghiệp vụ. */

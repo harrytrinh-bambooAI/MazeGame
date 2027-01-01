@@ -1,7 +1,8 @@
 // Mô hình hiển thị Trấn Phái (US-091-12): đọc luật ở `domain/character/talents` + dữ liệu Lối, KHÔNG tự tính luật. Thuần, có vitest.
 import type { BranchDir, ClassId, Content } from '@/content';
 import { masteryStars } from '@/domain/character/mastery';
-import { talentLaneOf, talentLive, talentOwned, talentSpend, talentTreeOf } from '@/domain/character/talents';
+import { storyDone } from '@/domain/story/story';
+import { talentLaneOf, talentLaneTier, talentLive, talentNodesReachT3, talentOwned, talentSpend, talentT4Live, talentTreeOf } from '@/domain/character/talents';
 
 export type TalentEl = 'kim' | 'set' | 'tv';
 export type TierState = 'owned' | 'can' | 'lock' | 'quest' | 'prev';
@@ -14,7 +15,7 @@ export interface TierView {
   state: TierState;
   /** `can` nhưng hết điểm (chạm → "Hết điểm"). */
   noPoints: boolean;
-  /** Cấp cần để mở (🔒); T4 + ⭐ đủ ngưỡng → cấp mở sớm. */
+  /** Cấp cần để mở (🔒). */
   lockLevel: number;
   /** Tên Thử Luyện của tầng (📜), vd "Thử Gan". */
   trial: string;
@@ -78,7 +79,6 @@ export function talentModel(content: Content, c: { classId: ClassId; level: numb
   const owned = talentOwned(content, c.classId, c.flags);
   const sp = talentSpend(content, tree, owned, c.level, c.flags);
   const stars = masteryStars(c.flags, c.classId, lane.id);
-  const early = stars >= lane.mastery.earlyT4Stars;
   const tiers: TierView[] = branch.nodes.filter((n) => n.kind === 'major').map((n) => {
     const st = sp.nodes.find((x) => x.id === n.id)!.state;
     const q = n.gate.story ? content.storyById.get(n.gate.story) : undefined;
@@ -90,7 +90,7 @@ export function talentModel(content: Content, c: { classId: ClassId; level: numb
       price: n.cost,
       state,
       noPoints: st === 'points',
-      lockLevel: early && n.gate.earlyLevel !== undefined ? n.gate.earlyLevel : n.gate.level,
+      lockLevel: n.gate.level,
       trial: q ? trialName(q.title) : '',
       bigSkill: !!lane.tiers[n.tier]!.skill,
     };
@@ -138,9 +138,24 @@ export interface RingNode {
   /** Thứ tự chuỗi trong nhánh (1 = nút đầu). */
   pos: number;
 }
+/** Nút T4 của Lối đang chạy (AC-097G-5-9): tự mở, không mua; chỉ có khi `t4Live`. */
+export interface RingT4 {
+  laneId: string;
+  laneName: string;
+  /** Tên tầng 4 trong dữ liệu Lối. */
+  name: string;
+  /** `level` = chưa đủ cấp, `quest` = thiếu Thử Luyện, `prev` = chưa đạt T3 theo nút. */
+  state: 'owned' | 'level' | 'quest' | 'prev';
+  lvl: number;
+  /** Tên Thử Luyện cấp `lvl`, vd "Thử Lòng". */
+  trial: string;
+  trialDone: boolean;
+  nodesOk: boolean;
+}
 export interface RingView {
   classId: ClassId;
   nodes: RingNode[];
+  t4?: RingT4;
   /** Dải điểm: tiêu / còn mở được / tổng = max(earned, spent). */
   spent: number;
   free: number;
@@ -159,6 +174,15 @@ const ASSASSIN_WEAPON: Record<string, { frame: string; name: string }> = {
   shuriken: { frame: 'atk_shadow_star', name: 'Phi Tiêu Bóng' },
   claw: { frame: 'atk_shadow_claw', name: 'Móng Vuốt Bóng' },
 };
+
+/** Dược Sĩ: 3 loại vũ khí riêng (flask / cauldron / bubbler), khung hình và tên gọi trên cây. */
+const ALCHEMIST_WEAPON: Record<string, { frame: string; name: string }> = {
+  flask: { frame: 'atk_potion_flask', name: 'Bình Ném' },
+  cauldron: { frame: 'atk_cauldron', name: 'Vạc Thuốc' },
+  bubbler: { frame: 'atk_bubble_blaster', name: 'Ống Phun' },
+};
+/** Nghề có khung icon riêng cho từng nút (`tp_<nghề>_<nút>`) và bảng vũ khí trên cây. */
+const RING_ART: Partial<Record<ClassId, typeof ASSASSIN_WEAPON>> = { assassin: ASSASSIN_WEAPON, alchemist: ALCHEMIST_WEAPON };
 
 const GAIN = [{ level: 10, n: 2 }, { level: 20, n: 3 }, { level: 30, n: 3 }, { level: 40, n: 4 }];
 
@@ -197,9 +221,10 @@ export function ringModel(content: Content, c: { classId: ClassId; level: number
       };
       if (b.weapon) node.weapon = b.weapon;
       if (b.laneId) node.laneId = b.laneId;
-      if (c.classId === 'assassin') {
-        const w = b.dir === 'V' && b.weapon ? ASSASSIN_WEAPON[b.weapon] : undefined;
-        node.frame = w ? w.frame : `tp_assassin_${n.id.replace('.', '_')}`;
+      const art = RING_ART[c.classId];
+      if (art) {
+        const w = b.dir === 'V' && b.weapon ? art[b.weapon] : undefined;
+        node.frame = w ? w.frame : `tp_${c.classId}_${n.id.replace('.', '_')}`;
         if (w) node.weaponName = w.name;
       }
       const req = n.requires.find((r) => !r.endsWith('.t0'));
@@ -221,7 +246,9 @@ export function ringModel(content: Content, c: { classId: ClassId; level: number
   const chips = tree.branches.filter((b) => b.laneId && b.dir === 'L');
   const other = chips.find((b) => b.laneId !== laneId);
   const otherLane = other && content.engines.lanes.find((l) => l.id === other.laneId);
+  const t4 = ringT4(content, c, laneId);
   return {
+    ...(t4 ? { t4 } : {}),
     classId: c.classId,
     nodes,
     spent: sp.spent,
@@ -232,4 +259,17 @@ export function ringModel(content: Content, c: { classId: ClassId; level: number
     laneName: lane?.name ?? '',
     ...(otherLane ? { otherLane: { laneId: otherLane.id, name: otherLane.name } } : {}),
   };
+}
+
+function ringT4(content: Content, c: { classId: ClassId; level: number; flags: Flags }, laneId: string | undefined): RingT4 | undefined {
+  if (!talentT4Live(content)) return undefined;
+  const lane = content.engines.lanes.find((l) => l.id === laneId);
+  const node = talentTreeOf(content, c.classId)?.branches.find((b) => b.laneId === laneId)?.nodes.find((n) => n.tier === 4);
+  if (!lane || !node) return undefined;
+  const q = node.gate.story ? content.storyById.get(node.gate.story) : undefined;
+  const trialDone = !q || storyDone(content, { level: c.level, flags: c.flags }, q);
+  const nodesOk = talentNodesReachT3(content, c.classId, lane.id, c.flags);
+  const open = (talentLaneTier(content, c.classId, lane.id, c.flags) ?? 0) >= 4;
+  const state = c.level < node.gate.level ? 'level' : open ? 'owned' : trialDone && !nodesOk ? 'prev' : 'quest';
+  return { laneId: lane.id, laneName: lane.name, name: lane.tiers[4]!.name, state, lvl: node.gate.level, trial: q ? trialName(q.title) : '', trialDone, nodesOk };
 }

@@ -8,7 +8,7 @@ const cfg = content.skillFx;
 const AX = ['size', 'hat', 'bright', 'hot', 'ms'] as const;
 
 describe('FX-PROGRESSION-094 · chiêu mạnh dần theo mốc', () => {
-  it('dữ liệu thật: 8 hệ (thêm Ám) × 4 bước = 32, mỗi bước tăng ≥ 2 trục, không giảm trục nào (0/28 vi phạm)', () => {
+  it('dữ liệu thật: 10 hệ (thêm Ám, Độc dược, Y dược) × 4 bước = 40, mỗi bước tăng ≥ 2 trục, không giảm trục nào (0/28 vi phạm)', () => {
     let steps = 0;
     const bad: string[] = [];
     for (const [e, el] of Object.entries(cfg.elements))
@@ -20,7 +20,7 @@ describe('FX-PROGRESSION-094 · chiêu mạnh dần theo mốc', () => {
         const down = AX.filter((x) => b[x] < a[x]);
         if (up < 2 || down.length) bad.push(`${e}${b.level}`);
       }
-    expect(steps).toBe(32);
+    expect(steps).toBe(40);
     expect(bad).toEqual([]);
   });
   it('trần: thời gian ≤ 700 ms, hạt ≤ trần cỗ máy 60', () => {
@@ -40,6 +40,15 @@ describe('FX-PROGRESSION-094 · chiêu mạnh dần theo mốc', () => {
   it('kitFxOf: 30 ô Sát Thủ (hệ Ám / Gió, 3 vũ khí) đều nhận đúng hệ + mốc (S96-10)', () => {
     for (const [k, el, lv] of [['am', 'am', 10], ['gio', 'gio', 20], ['am', 'am', 50], ['gio', 'gio', 40]] as const)
       for (const suf of ['', '_shuriken', '_claw']) expect(kitFxOf(`kit_assassin_${k}_${lv}${suf}`)).toEqual({ element: el, level: lv });
+  });
+  it('Dược Sĩ: 30 ô (hệ Độc dược / Y dược, 3 vũ khí) nhận đúng hệ + mốc và có kế hoạch vẽ (K-251231-679, luật 14)', () => {
+    for (const k of ['doc', 'yduoc'])
+      for (const lv of [10, 20, 30, 40, 50])
+        for (const suf of ['', '_cauldron', '_bubbler']) {
+          const id = `kit_alchemist_${k}_${lv}${suf}`;
+          expect(kitFxOf(id), id).toEqual({ element: k, level: lv });
+          expect(planProg(cfg, id, false), id).not.toBeNull();
+        }
   });
   it('kitFxOf: nhận chiêu chính, biến thể vũ khí, _hit; bỏ _counter / _wrap / clip không phải kit', () => {
     expect(kitFxOf('kit_ranger_thucvat_40')).toEqual({ element: 'thucvat', level: 40 });

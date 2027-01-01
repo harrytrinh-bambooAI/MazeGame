@@ -17,7 +17,7 @@ import { STEP_MS, World } from './world';
 
 const content = getContent();
 const ON = process.env.BAL_MONSTERS === '1';
-const WEAPON = { guardian: 'sword', ranger: 'bow', mage: 'wand', assassin: 'sword' } as const;
+const WEAPON = { guardian: 'sword', ranger: 'bow', mage: 'wand', assassin: 'sword', alchemist: 'wand' } as const;
 const CLS = ['guardian', 'ranger', 'mage'] as const;
 const REGIONS = ['forest', 'crystal_mine', 'mist_swamp', 'gear_citadel', 'sun_moon_castle'] as const;
 const LEVELS = [5, 10, 20, 23, 30] as const;

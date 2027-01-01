@@ -11,6 +11,54 @@
   },
   "atlases": [
     {
+      "key": "alchemist_f-0",
+      "group": "alchemist_f",
+      "png": {
+        "1": "atlases/alchemist_f-0.png",
+        "2": "atlases/alchemist_f-0@2x.png"
+      },
+      "json": {
+        "1": "atlases/alchemist_f-0.json",
+        "2": "atlases/alchemist_f-0@2x.json"
+      }
+    },
+    {
+      "key": "alchemist_f-1",
+      "group": "alchemist_f",
+      "png": {
+        "1": "atlases/alchemist_f-1.png",
+        "2": "atlases/alchemist_f-1@2x.png"
+      },
+      "json": {
+        "1": "atlases/alchemist_f-1.json",
+        "2": "atlases/alchemist_f-1@2x.json"
+      }
+    },
+    {
+      "key": "alchemist_m-0",
+      "group": "alchemist_m",
+      "png": {
+        "1": "atlases/alchemist_m-0.png",
+        "2": "atlases/alchemist_m-0@2x.png"
+      },
+      "json": {
+        "1": "atlases/alchemist_m-0.json",
+        "2": "atlases/alchemist_m-0@2x.json"
+      }
+    },
+    {
+      "key": "alchemist_m-1",
+      "group": "alchemist_m",
+      "png": {
+        "1": "atlases/alchemist_m-1.png",
+        "2": "atlases/alchemist_m-1@2x.png"
+      },
+      "json": {
+        "1": "atlases/alchemist_m-1.json",
+        "2": "atlases/alchemist_m-1@2x.json"
+      }
+    },
+    {
       "key": "assassin_f-0",
       "group": "assassin_f",
       "png": {
@@ -1296,6 +1344,1326 @@
     }
   ],
   "clips": [
+    {
+      "key": "alchemist_f.attack_gun.down",
+      "atlas": "alchemist_f-0",
+      "frames": [
+        "attack_gun_down/00",
+        "attack_gun_down/01",
+        "attack_gun_down/02",
+        "attack_gun_down/03"
+      ],
+      "fps": 18,
+      "loop": false,
+      "events": {
+        "1": "release"
+      }
+    },
+    {
+      "key": "alchemist_f.attack_gun.side",
+      "atlas": "alchemist_f-0",
+      "frames": [
+        "attack_gun_side/00",
+        "attack_gun_side/01",
+        "attack_gun_side/02",
+        "attack_gun_side/03"
+      ],
+      "fps": 18,
+      "loop": false,
+      "events": {
+        "1": "release"
+      }
+    },
+    {
+      "key": "alchemist_f.attack_gun.up",
+      "atlas": "alchemist_f-0",
+      "frames": [
+        "attack_gun_up/00",
+        "attack_gun_up/01",
+        "attack_gun_up/02",
+        "attack_gun_up/03"
+      ],
+      "fps": 18,
+      "loop": false,
+      "events": {
+        "1": "release"
+      }
+    },
+    {
+      "key": "alchemist_f.attack_hammer.down",
+      "atlas": "alchemist_f-0",
+      "frames": [
+        "attack_hammer_down/00",
+        "attack_hammer_down/01",
+        "attack_hammer_down/02",
+        "attack_hammer_down/03",
+        "attack_hammer_down/04",
+        "attack_hammer_down/05",
+        "attack_hammer_down/06",
+        "attack_hammer_down/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "hit"
+      }
+    },
+    {
+      "key": "alchemist_f.attack_hammer.side",
+      "atlas": "alchemist_f-0",
+      "frames": [
+        "attack_hammer_side/00",
+        "attack_hammer_side/01",
+        "attack_hammer_side/02",
+        "attack_hammer_side/03",
+        "attack_hammer_side/04",
+        "attack_hammer_side/05",
+        "attack_hammer_side/06",
+        "attack_hammer_side/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "hit"
+      }
+    },
+    {
+      "key": "alchemist_f.attack_hammer.up",
+      "atlas": "alchemist_f-0",
+      "frames": [
+        "attack_hammer_up/00",
+        "attack_hammer_up/01",
+        "attack_hammer_up/02",
+        "attack_hammer_up/03",
+        "attack_hammer_up/04",
+        "attack_hammer_up/05",
+        "attack_hammer_up/06",
+        "attack_hammer_up/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "hit"
+      }
+    },
+    {
+      "key": "alchemist_f.attack_sword.down",
+      "atlas": "alchemist_f-0",
+      "frames": [
+        "attack_sword_down/00",
+        "attack_sword_down/01",
+        "attack_sword_down/02",
+        "attack_sword_down/03",
+        "attack_sword_down/04",
+        "attack_sword_down/05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "2": "hit"
+      }
+    },
+    {
+      "key": "alchemist_f.attack_sword.side",
+      "atlas": "alchemist_f-0",
+      "frames": [
+        "attack_sword_side/00",
+        "attack_sword_side/01",
+        "attack_sword_side/02",
+        "attack_sword_side/03",
+        "attack_sword_side/04",
+        "attack_sword_side/05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "2": "hit"
+      }
+    },
+    {
+      "key": "alchemist_f.attack_sword.up",
+      "atlas": "alchemist_f-0",
+      "frames": [
+        "attack_sword_up/00",
+        "attack_sword_up/01",
+        "attack_sword_up/02",
+        "attack_sword_up/03",
+        "attack_sword_up/04",
+        "attack_sword_up/05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "2": "hit"
+      }
+    },
+    {
+      "key": "alchemist_f.block.down",
+      "atlas": "alchemist_f-0",
+      "frames": [
+        "block_down/00",
+        "block_down/01",
+        "block_down/02",
+        "block_down/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "2": "block"
+      }
+    },
+    {
+      "key": "alchemist_f.block.side",
+      "atlas": "alchemist_f-0",
+      "frames": [
+        "block_side/00",
+        "block_side/01",
+        "block_side/02",
+        "block_side/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "2": "block"
+      }
+    },
+    {
+      "key": "alchemist_f.block.up",
+      "atlas": "alchemist_f-0",
+      "frames": [
+        "block_up/00",
+        "block_up/01",
+        "block_up/02",
+        "block_up/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "2": "block"
+      }
+    },
+    {
+      "key": "alchemist_f.hurt.down",
+      "atlas": "alchemist_f-0",
+      "frames": [
+        "hurt_down/00",
+        "hurt_down/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "alchemist_f.hurt.side",
+      "atlas": "alchemist_f-0",
+      "frames": [
+        "hurt_side/00",
+        "hurt_side/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "alchemist_f.hurt.up",
+      "atlas": "alchemist_f-0",
+      "frames": [
+        "hurt_up/00",
+        "hurt_up/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "alchemist_f.idle.down",
+      "atlas": "alchemist_f-0",
+      "frames": [
+        "idle_down/00",
+        "idle_down/01",
+        "idle_down/02",
+        "idle_down/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "alchemist_f.idle.side",
+      "atlas": "alchemist_f-0",
+      "frames": [
+        "idle_side/00",
+        "idle_side/01",
+        "idle_side/02",
+        "idle_side/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "alchemist_f.idle.up",
+      "atlas": "alchemist_f-0",
+      "frames": [
+        "idle_up/00",
+        "idle_up/01",
+        "idle_up/02",
+        "idle_up/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "alchemist_f.idle_gun.down",
+      "atlas": "alchemist_f-0",
+      "frames": [
+        "idle_gun_down/00",
+        "idle_gun_down/01",
+        "idle_gun_down/02",
+        "idle_gun_down/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "alchemist_f.idle_gun.side",
+      "atlas": "alchemist_f-0",
+      "frames": [
+        "idle_gun_side/00",
+        "idle_gun_side/01",
+        "idle_gun_side/02",
+        "idle_gun_side/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "alchemist_f.idle_gun.up",
+      "atlas": "alchemist_f-0",
+      "frames": [
+        "idle_gun_up/00",
+        "idle_gun_up/01",
+        "idle_gun_up/02",
+        "idle_gun_up/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "alchemist_f.idle_hammer.down",
+      "atlas": "alchemist_f-0",
+      "frames": [
+        "idle_hammer_down/00",
+        "idle_hammer_down/01",
+        "idle_hammer_down/02",
+        "idle_hammer_down/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "alchemist_f.idle_hammer.side",
+      "atlas": "alchemist_f-0",
+      "frames": [
+        "idle_hammer_side/00",
+        "idle_hammer_side/01",
+        "idle_hammer_side/02",
+        "idle_hammer_side/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "alchemist_f.idle_hammer.up",
+      "atlas": "alchemist_f-0",
+      "frames": [
+        "idle_hammer_up/00",
+        "idle_hammer_up/01",
+        "idle_hammer_up/02",
+        "idle_hammer_up/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "alchemist_f.levelup.down",
+      "atlas": "alchemist_f-0",
+      "frames": [
+        "levelup_down/00",
+        "levelup_down/01",
+        "levelup_down/02",
+        "levelup_down/03",
+        "levelup_down/04",
+        "levelup_down/05",
+        "levelup_down/06",
+        "levelup_down/07"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "alchemist_f.rescued.down",
+      "atlas": "alchemist_f-0",
+      "frames": [
+        "rescued_down/00",
+        "rescued_down/01",
+        "rescued_down/02",
+        "rescued_down/03",
+        "rescued_down/04",
+        "rescued_down/05"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "alchemist_f.run.down",
+      "atlas": "alchemist_f-0",
+      "frames": [
+        "run_down/00",
+        "run_down/01",
+        "run_down/02",
+        "run_down/03",
+        "run_down/04",
+        "run_down/05",
+        "run_down/06",
+        "run_down/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "alchemist_f.run.side",
+      "atlas": "alchemist_f-0",
+      "frames": [
+        "run_side/00",
+        "run_side/01",
+        "run_side/02",
+        "run_side/03",
+        "run_side/04",
+        "run_side/05",
+        "run_side/06",
+        "run_side/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "alchemist_f.run.up",
+      "atlas": "alchemist_f-0",
+      "frames": [
+        "run_up/00",
+        "run_up/01",
+        "run_up/02",
+        "run_up/03",
+        "run_up/04",
+        "run_up/05",
+        "run_up/06",
+        "run_up/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "alchemist_f.run_gun.down",
+      "atlas": "alchemist_f-0",
+      "frames": [
+        "run_gun_down/00",
+        "run_gun_down/01",
+        "run_gun_down/02",
+        "run_gun_down/03",
+        "run_gun_down/04",
+        "run_gun_down/05",
+        "run_gun_down/06",
+        "run_gun_down/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "alchemist_f.run_gun.side",
+      "atlas": "alchemist_f-1",
+      "frames": [
+        "run_gun_side/00",
+        "run_gun_side/01",
+        "run_gun_side/02",
+        "run_gun_side/03",
+        "run_gun_side/04",
+        "run_gun_side/05",
+        "run_gun_side/06",
+        "run_gun_side/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "alchemist_f.run_gun.up",
+      "atlas": "alchemist_f-1",
+      "frames": [
+        "run_gun_up/00",
+        "run_gun_up/01",
+        "run_gun_up/02",
+        "run_gun_up/03",
+        "run_gun_up/04",
+        "run_gun_up/05",
+        "run_gun_up/06",
+        "run_gun_up/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "alchemist_f.run_hammer.down",
+      "atlas": "alchemist_f-1",
+      "frames": [
+        "run_hammer_down/00",
+        "run_hammer_down/01",
+        "run_hammer_down/02",
+        "run_hammer_down/03",
+        "run_hammer_down/04",
+        "run_hammer_down/05",
+        "run_hammer_down/06",
+        "run_hammer_down/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "alchemist_f.run_hammer.side",
+      "atlas": "alchemist_f-1",
+      "frames": [
+        "run_hammer_side/00",
+        "run_hammer_side/01",
+        "run_hammer_side/02",
+        "run_hammer_side/03",
+        "run_hammer_side/04",
+        "run_hammer_side/05",
+        "run_hammer_side/06",
+        "run_hammer_side/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "alchemist_f.run_hammer.up",
+      "atlas": "alchemist_f-1",
+      "frames": [
+        "run_hammer_up/00",
+        "run_hammer_up/01",
+        "run_hammer_up/02",
+        "run_hammer_up/03",
+        "run_hammer_up/04",
+        "run_hammer_up/05",
+        "run_hammer_up/06",
+        "run_hammer_up/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "alchemist_f.skill_gun.down",
+      "atlas": "alchemist_f-1",
+      "frames": [
+        "skill_gun_down/00",
+        "skill_gun_down/01",
+        "skill_gun_down/02",
+        "skill_gun_down/03",
+        "skill_gun_down/04",
+        "skill_gun_down/05",
+        "skill_gun_down/06",
+        "skill_gun_down/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "alchemist_f.skill_gun.side",
+      "atlas": "alchemist_f-1",
+      "frames": [
+        "skill_gun_side/00",
+        "skill_gun_side/01",
+        "skill_gun_side/02",
+        "skill_gun_side/03",
+        "skill_gun_side/04",
+        "skill_gun_side/05",
+        "skill_gun_side/06",
+        "skill_gun_side/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "alchemist_f.skill_gun.up",
+      "atlas": "alchemist_f-1",
+      "frames": [
+        "skill_gun_up/00",
+        "skill_gun_up/01",
+        "skill_gun_up/02",
+        "skill_gun_up/03",
+        "skill_gun_up/04",
+        "skill_gun_up/05",
+        "skill_gun_up/06",
+        "skill_gun_up/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "alchemist_f.skill_hammer.down",
+      "atlas": "alchemist_f-1",
+      "frames": [
+        "skill_hammer_down/00",
+        "skill_hammer_down/01",
+        "skill_hammer_down/02",
+        "skill_hammer_down/03",
+        "skill_hammer_down/04",
+        "skill_hammer_down/05",
+        "skill_hammer_down/06",
+        "skill_hammer_down/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "hit"
+      }
+    },
+    {
+      "key": "alchemist_f.skill_hammer.side",
+      "atlas": "alchemist_f-1",
+      "frames": [
+        "skill_hammer_side/00",
+        "skill_hammer_side/01",
+        "skill_hammer_side/02",
+        "skill_hammer_side/03",
+        "skill_hammer_side/04",
+        "skill_hammer_side/05",
+        "skill_hammer_side/06",
+        "skill_hammer_side/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "hit"
+      }
+    },
+    {
+      "key": "alchemist_f.skill_hammer.up",
+      "atlas": "alchemist_f-1",
+      "frames": [
+        "skill_hammer_up/00",
+        "skill_hammer_up/01",
+        "skill_hammer_up/02",
+        "skill_hammer_up/03",
+        "skill_hammer_up/04",
+        "skill_hammer_up/05",
+        "skill_hammer_up/06",
+        "skill_hammer_up/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "hit"
+      }
+    },
+    {
+      "key": "alchemist_m.attack_gun.down",
+      "atlas": "alchemist_m-0",
+      "frames": [
+        "attack_gun_down/00",
+        "attack_gun_down/01",
+        "attack_gun_down/02",
+        "attack_gun_down/03"
+      ],
+      "fps": 18,
+      "loop": false,
+      "events": {
+        "1": "release"
+      }
+    },
+    {
+      "key": "alchemist_m.attack_gun.side",
+      "atlas": "alchemist_m-0",
+      "frames": [
+        "attack_gun_side/00",
+        "attack_gun_side/01",
+        "attack_gun_side/02",
+        "attack_gun_side/03"
+      ],
+      "fps": 18,
+      "loop": false,
+      "events": {
+        "1": "release"
+      }
+    },
+    {
+      "key": "alchemist_m.attack_gun.up",
+      "atlas": "alchemist_m-0",
+      "frames": [
+        "attack_gun_up/00",
+        "attack_gun_up/01",
+        "attack_gun_up/02",
+        "attack_gun_up/03"
+      ],
+      "fps": 18,
+      "loop": false,
+      "events": {
+        "1": "release"
+      }
+    },
+    {
+      "key": "alchemist_m.attack_hammer.down",
+      "atlas": "alchemist_m-0",
+      "frames": [
+        "attack_hammer_down/00",
+        "attack_hammer_down/01",
+        "attack_hammer_down/02",
+        "attack_hammer_down/03",
+        "attack_hammer_down/04",
+        "attack_hammer_down/05",
+        "attack_hammer_down/06",
+        "attack_hammer_down/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "hit"
+      }
+    },
+    {
+      "key": "alchemist_m.attack_hammer.side",
+      "atlas": "alchemist_m-0",
+      "frames": [
+        "attack_hammer_side/00",
+        "attack_hammer_side/01",
+        "attack_hammer_side/02",
+        "attack_hammer_side/03",
+        "attack_hammer_side/04",
+        "attack_hammer_side/05",
+        "attack_hammer_side/06",
+        "attack_hammer_side/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "hit"
+      }
+    },
+    {
+      "key": "alchemist_m.attack_hammer.up",
+      "atlas": "alchemist_m-0",
+      "frames": [
+        "attack_hammer_up/00",
+        "attack_hammer_up/01",
+        "attack_hammer_up/02",
+        "attack_hammer_up/03",
+        "attack_hammer_up/04",
+        "attack_hammer_up/05",
+        "attack_hammer_up/06",
+        "attack_hammer_up/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "hit"
+      }
+    },
+    {
+      "key": "alchemist_m.attack_sword.down",
+      "atlas": "alchemist_m-0",
+      "frames": [
+        "attack_sword_down/00",
+        "attack_sword_down/01",
+        "attack_sword_down/02",
+        "attack_sword_down/03",
+        "attack_sword_down/04",
+        "attack_sword_down/05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "2": "hit"
+      }
+    },
+    {
+      "key": "alchemist_m.attack_sword.side",
+      "atlas": "alchemist_m-0",
+      "frames": [
+        "attack_sword_side/00",
+        "attack_sword_side/01",
+        "attack_sword_side/02",
+        "attack_sword_side/03",
+        "attack_sword_side/04",
+        "attack_sword_side/05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "2": "hit"
+      }
+    },
+    {
+      "key": "alchemist_m.attack_sword.up",
+      "atlas": "alchemist_m-0",
+      "frames": [
+        "attack_sword_up/00",
+        "attack_sword_up/01",
+        "attack_sword_up/02",
+        "attack_sword_up/03",
+        "attack_sword_up/04",
+        "attack_sword_up/05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "2": "hit"
+      }
+    },
+    {
+      "key": "alchemist_m.block.down",
+      "atlas": "alchemist_m-0",
+      "frames": [
+        "block_down/00",
+        "block_down/01",
+        "block_down/02",
+        "block_down/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "2": "block"
+      }
+    },
+    {
+      "key": "alchemist_m.block.side",
+      "atlas": "alchemist_m-0",
+      "frames": [
+        "block_side/00",
+        "block_side/01",
+        "block_side/02",
+        "block_side/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "2": "block"
+      }
+    },
+    {
+      "key": "alchemist_m.block.up",
+      "atlas": "alchemist_m-0",
+      "frames": [
+        "block_up/00",
+        "block_up/01",
+        "block_up/02",
+        "block_up/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "2": "block"
+      }
+    },
+    {
+      "key": "alchemist_m.hurt.down",
+      "atlas": "alchemist_m-0",
+      "frames": [
+        "hurt_down/00",
+        "hurt_down/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "alchemist_m.hurt.side",
+      "atlas": "alchemist_m-0",
+      "frames": [
+        "hurt_side/00",
+        "hurt_side/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "alchemist_m.hurt.up",
+      "atlas": "alchemist_m-0",
+      "frames": [
+        "hurt_up/00",
+        "hurt_up/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "alchemist_m.idle.down",
+      "atlas": "alchemist_m-0",
+      "frames": [
+        "idle_down/00",
+        "idle_down/01",
+        "idle_down/02",
+        "idle_down/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "alchemist_m.idle.side",
+      "atlas": "alchemist_m-0",
+      "frames": [
+        "idle_side/00",
+        "idle_side/01",
+        "idle_side/02",
+        "idle_side/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "alchemist_m.idle.up",
+      "atlas": "alchemist_m-0",
+      "frames": [
+        "idle_up/00",
+        "idle_up/01",
+        "idle_up/02",
+        "idle_up/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "alchemist_m.idle_gun.down",
+      "atlas": "alchemist_m-0",
+      "frames": [
+        "idle_gun_down/00",
+        "idle_gun_down/01",
+        "idle_gun_down/02",
+        "idle_gun_down/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "alchemist_m.idle_gun.side",
+      "atlas": "alchemist_m-0",
+      "frames": [
+        "idle_gun_side/00",
+        "idle_gun_side/01",
+        "idle_gun_side/02",
+        "idle_gun_side/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "alchemist_m.idle_gun.up",
+      "atlas": "alchemist_m-0",
+      "frames": [
+        "idle_gun_up/00",
+        "idle_gun_up/01",
+        "idle_gun_up/02",
+        "idle_gun_up/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "alchemist_m.idle_hammer.down",
+      "atlas": "alchemist_m-0",
+      "frames": [
+        "idle_hammer_down/00",
+        "idle_hammer_down/01",
+        "idle_hammer_down/02",
+        "idle_hammer_down/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "alchemist_m.idle_hammer.side",
+      "atlas": "alchemist_m-0",
+      "frames": [
+        "idle_hammer_side/00",
+        "idle_hammer_side/01",
+        "idle_hammer_side/02",
+        "idle_hammer_side/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "alchemist_m.idle_hammer.up",
+      "atlas": "alchemist_m-0",
+      "frames": [
+        "idle_hammer_up/00",
+        "idle_hammer_up/01",
+        "idle_hammer_up/02",
+        "idle_hammer_up/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "alchemist_m.levelup.down",
+      "atlas": "alchemist_m-0",
+      "frames": [
+        "levelup_down/00",
+        "levelup_down/01",
+        "levelup_down/02",
+        "levelup_down/03",
+        "levelup_down/04",
+        "levelup_down/05",
+        "levelup_down/06",
+        "levelup_down/07"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "alchemist_m.rescued.down",
+      "atlas": "alchemist_m-0",
+      "frames": [
+        "rescued_down/00",
+        "rescued_down/01",
+        "rescued_down/02",
+        "rescued_down/03",
+        "rescued_down/04",
+        "rescued_down/05"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "alchemist_m.run.down",
+      "atlas": "alchemist_m-0",
+      "frames": [
+        "run_down/00",
+        "run_down/01",
+        "run_down/02",
+        "run_down/03",
+        "run_down/04",
+        "run_down/05",
+        "run_down/06",
+        "run_down/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "alchemist_m.run.side",
+      "atlas": "alchemist_m-0",
+      "frames": [
+        "run_side/00",
+        "run_side/01",
+        "run_side/02",
+        "run_side/03",
+        "run_side/04",
+        "run_side/05",
+        "run_side/06",
+        "run_side/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "alchemist_m.run.up",
+      "atlas": "alchemist_m-0",
+      "frames": [
+        "run_up/00",
+        "run_up/01",
+        "run_up/02",
+        "run_up/03",
+        "run_up/04",
+        "run_up/05",
+        "run_up/06",
+        "run_up/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "alchemist_m.run_gun.down",
+      "atlas": "alchemist_m-0",
+      "frames": [
+        "run_gun_down/00",
+        "run_gun_down/01",
+        "run_gun_down/02",
+        "run_gun_down/03",
+        "run_gun_down/04",
+        "run_gun_down/05",
+        "run_gun_down/06",
+        "run_gun_down/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "alchemist_m.run_gun.side",
+      "atlas": "alchemist_m-1",
+      "frames": [
+        "run_gun_side/00",
+        "run_gun_side/01",
+        "run_gun_side/02",
+        "run_gun_side/03",
+        "run_gun_side/04",
+        "run_gun_side/05",
+        "run_gun_side/06",
+        "run_gun_side/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "alchemist_m.run_gun.up",
+      "atlas": "alchemist_m-1",
+      "frames": [
+        "run_gun_up/00",
+        "run_gun_up/01",
+        "run_gun_up/02",
+        "run_gun_up/03",
+        "run_gun_up/04",
+        "run_gun_up/05",
+        "run_gun_up/06",
+        "run_gun_up/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "alchemist_m.run_hammer.down",
+      "atlas": "alchemist_m-1",
+      "frames": [
+        "run_hammer_down/00",
+        "run_hammer_down/01",
+        "run_hammer_down/02",
+        "run_hammer_down/03",
+        "run_hammer_down/04",
+        "run_hammer_down/05",
+        "run_hammer_down/06",
+        "run_hammer_down/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "alchemist_m.run_hammer.side",
+      "atlas": "alchemist_m-1",
+      "frames": [
+        "run_hammer_side/00",
+        "run_hammer_side/01",
+        "run_hammer_side/02",
+        "run_hammer_side/03",
+        "run_hammer_side/04",
+        "run_hammer_side/05",
+        "run_hammer_side/06",
+        "run_hammer_side/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "alchemist_m.run_hammer.up",
+      "atlas": "alchemist_m-1",
+      "frames": [
+        "run_hammer_up/00",
+        "run_hammer_up/01",
+        "run_hammer_up/02",
+        "run_hammer_up/03",
+        "run_hammer_up/04",
+        "run_hammer_up/05",
+        "run_hammer_up/06",
+        "run_hammer_up/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "alchemist_m.skill_gun.down",
+      "atlas": "alchemist_m-1",
+      "frames": [
+        "skill_gun_down/00",
+        "skill_gun_down/01",
+        "skill_gun_down/02",
+        "skill_gun_down/03",
+        "skill_gun_down/04",
+        "skill_gun_down/05",
+        "skill_gun_down/06",
+        "skill_gun_down/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "alchemist_m.skill_gun.side",
+      "atlas": "alchemist_m-1",
+      "frames": [
+        "skill_gun_side/00",
+        "skill_gun_side/01",
+        "skill_gun_side/02",
+        "skill_gun_side/03",
+        "skill_gun_side/04",
+        "skill_gun_side/05",
+        "skill_gun_side/06",
+        "skill_gun_side/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "alchemist_m.skill_gun.up",
+      "atlas": "alchemist_m-1",
+      "frames": [
+        "skill_gun_up/00",
+        "skill_gun_up/01",
+        "skill_gun_up/02",
+        "skill_gun_up/03",
+        "skill_gun_up/04",
+        "skill_gun_up/05",
+        "skill_gun_up/06",
+        "skill_gun_up/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "alchemist_m.skill_hammer.down",
+      "atlas": "alchemist_m-1",
+      "frames": [
+        "skill_hammer_down/00",
+        "skill_hammer_down/01",
+        "skill_hammer_down/02",
+        "skill_hammer_down/03",
+        "skill_hammer_down/04",
+        "skill_hammer_down/05",
+        "skill_hammer_down/06",
+        "skill_hammer_down/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "hit"
+      }
+    },
+    {
+      "key": "alchemist_m.skill_hammer.side",
+      "atlas": "alchemist_m-1",
+      "frames": [
+        "skill_hammer_side/00",
+        "skill_hammer_side/01",
+        "skill_hammer_side/02",
+        "skill_hammer_side/03",
+        "skill_hammer_side/04",
+        "skill_hammer_side/05",
+        "skill_hammer_side/06",
+        "skill_hammer_side/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "hit"
+      }
+    },
+    {
+      "key": "alchemist_m.skill_hammer.up",
+      "atlas": "alchemist_m-1",
+      "frames": [
+        "skill_hammer_up/00",
+        "skill_hammer_up/01",
+        "skill_hammer_up/02",
+        "skill_hammer_up/03",
+        "skill_hammer_up/04",
+        "skill_hammer_up/05",
+        "skill_hammer_up/06",
+        "skill_hammer_up/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "hit"
+      }
+    },
     {
       "key": "assassin_f.attack_gun.down",
       "atlas": "assassin_f-0",
@@ -12640,6 +14008,74 @@
       "loop": false
     },
     {
+      "key": "fx_weapons.alc_bubble_pop.side",
+      "atlas": "fx_weapons",
+      "frames": [
+        "alc_bubble_pop_side/00",
+        "alc_bubble_pop_side/01",
+        "alc_bubble_pop_side/02",
+        "alc_bubble_pop_side/03"
+      ],
+      "fps": 20,
+      "loop": false
+    },
+    {
+      "key": "fx_weapons.alc_buff_ring.side",
+      "atlas": "fx_weapons",
+      "frames": [
+        "alc_buff_ring_side/00",
+        "alc_buff_ring_side/01",
+        "alc_buff_ring_side/02",
+        "alc_buff_ring_side/03"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "fx_weapons.alc_haste_trail.side",
+      "atlas": "fx_weapons",
+      "frames": [
+        "alc_haste_trail_side/00",
+        "alc_haste_trail_side/01",
+        "alc_haste_trail_side/02"
+      ],
+      "fps": 18,
+      "loop": true
+    },
+    {
+      "key": "fx_weapons.alc_shield.side",
+      "atlas": "fx_weapons",
+      "frames": [
+        "alc_shield_side/00",
+        "alc_shield_side/01",
+        "alc_shield_side/02",
+        "alc_shield_side/03"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "key": "fx_weapons.backstab_star.side",
+      "atlas": "fx_weapons",
+      "frames": [
+        "backstab_star_side/00"
+      ],
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "key": "fx_weapons.bubble_shot.side",
+      "atlas": "fx_weapons",
+      "frames": [
+        "bubble_shot_side/00",
+        "bubble_shot_side/01",
+        "bubble_shot_side/02",
+        "bubble_shot_side/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
       "key": "fx_weapons.cannon_hit.side",
       "atlas": "fx_weapons",
       "frames": [
@@ -12652,27 +14088,6 @@
       ],
       "fps": 20,
       "loop": false
-    },
-    {
-      "key": "fx_weapons.backstab_star.side",
-      "atlas": "fx_weapons",
-      "frames": [
-        "backstab_star_side/00"
-      ],
-      "fps": 1,
-      "loop": false
-    },
-    {
-      "key": "fx_weapons.shuriken_star.side",
-      "atlas": "fx_weapons",
-      "frames": [
-        "shuriken_star_side/00",
-        "shuriken_star_side/01",
-        "shuriken_star_side/02",
-        "shuriken_star_side/03"
-      ],
-      "fps": 16,
-      "loop": true
     },
     {
       "key": "fx_weapons.cannon_shot.side",
@@ -12707,6 +14122,18 @@
       ],
       "fps": 24,
       "loop": false
+    },
+    {
+      "key": "fx_weapons.flask_lob.side",
+      "atlas": "fx_weapons",
+      "frames": [
+        "flask_lob_side/00",
+        "flask_lob_side/01",
+        "flask_lob_side/02",
+        "flask_lob_side/03"
+      ],
+      "fps": 16,
+      "loop": true
     },
     {
       "key": "fx_weapons.hammer_hit.side",
@@ -12749,6 +14176,22 @@
       "loop": false
     },
     {
+      "key": "fx_weapons.kit_guardian_kim_50_engine.side",
+      "atlas": "fx_weapons",
+      "frames": [
+        "kit_guardian_kim_50_engine_side/00",
+        "kit_guardian_kim_50_engine_side/01",
+        "kit_guardian_kim_50_engine_side/02",
+        "kit_guardian_kim_50_engine_side/03",
+        "kit_guardian_kim_50_engine_side/04",
+        "kit_guardian_kim_50_engine_side/05",
+        "kit_guardian_kim_50_engine_side/06",
+        "kit_guardian_kim_50_engine_side/07"
+      ],
+      "fps": 18,
+      "loop": false
+    },
+    {
       "key": "fx_weapons.scepter_blast.side",
       "atlas": "fx_weapons",
       "frames": [
@@ -12775,6 +14218,30 @@
         "scepter_orb_side/05"
       ],
       "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "fx_weapons.shuriken_hit.side",
+      "atlas": "fx_weapons",
+      "frames": [
+        "shuriken_hit_side/00",
+        "shuriken_hit_side/01",
+        "shuriken_hit_side/02",
+        "shuriken_hit_side/03"
+      ],
+      "fps": 24,
+      "loop": false
+    },
+    {
+      "key": "fx_weapons.shuriken_star.side",
+      "atlas": "fx_weapons",
+      "frames": [
+        "shuriken_star_side/00",
+        "shuriken_star_side/01",
+        "shuriken_star_side/02",
+        "shuriken_star_side/03"
+      ],
+      "fps": 16,
       "loop": true
     },
     {
@@ -17661,6 +19128,10 @@
   ],
   "bundles": {
     "core": [
+      "alchemist_f-0",
+      "alchemist_f-1",
+      "alchemist_m-0",
+      "alchemist_m-1",
       "assassin_f-0",
       "assassin_f-1",
       "assassin_m-0",

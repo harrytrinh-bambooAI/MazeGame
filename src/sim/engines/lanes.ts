@@ -1,7 +1,7 @@
 // Nối dữ liệu Lối vào sim (B-K-251229-317): chọn Lối + tầng cao nhất đã có + ⭐ → `WorldOptions.engines.lanes[chỗ]`. Cờ TALENT_LIVE tắt → null.
 import type { ClassId, Content, TalentNode } from '@/content';
 import { engineParamsAt, masteryStars } from '@/domain/character/mastery';
-import { talentLaneOf, talentLaneTier, talentLive, talentMaxTier, talentOwned, talentTreeOf } from '@/domain/character/talents';
+import { talentLaneOf, talentLaneTier, talentLive, talentMaxTier, talentOwned, talentT4Live, talentTreeOf } from '@/domain/character/talents';
 import { withStars } from './index';
 import type { EngineLane, EnginesOptions, LaneParams } from './types';
 
@@ -58,11 +58,14 @@ export function laneOfLoadout(content: Content, eng: { id: string; t: number; s:
   return { kind: lane.engine, params: applyAll(params, nodes) };
 }
 
+/** Giáp gắn vào ván (một mình lẫn chơi chung): cờ `t4Live` đọc một chỗ duy nhất (J2). */
+export const armorOption = (content: Content): Pick<EnginesOptions, 'armor'> => (talentT4Live(content) ? { armor: content.combat.engineArmor } : {});
+
 export function engineOptionsFor(content: Content, seats: { classId: ClassId; flags: Readonly<Record<string, true>> }[]): EnginesOptions | null {
   if (!talentLive(content)) return null;
   const lanes = seats.map((s): EngineLane | null => {
     const l = engineLoadoutOf(content, s.classId, s.flags);
     return l && { kind: l.kind, params: l.params };
   });
-  return { lanes };
+  return { lanes, ...armorOption(content) };
 }

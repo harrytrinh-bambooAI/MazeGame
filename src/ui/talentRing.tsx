@@ -10,7 +10,7 @@ import { LaneHint } from './laneHint';
 import { hintSetOf } from './laneHintModel';
 import { RING_LAYOUT } from './talentRingLayout';
 import { ResetDialog, elClass, loiIcon } from './talentShared';
-import type { LoiView, RingNode, RingState, RingView } from './talentModel';
+import type { LoiView, RingNode, RingState, RingT4, RingView } from './talentModel';
 import './talentRing.css';
 
 type Reason = 'quest' | 'level' | 'points' | 'prev' | 'lock' | 'village';
@@ -199,6 +199,48 @@ function Detail({ v, n, village, onBuy }: { v: RingView; n: RingNode; village: b
   );
 }
 
+const T4_VIS: Record<RingT4['state'], string> = { owned: 'v-owned', level: 'v-gate', quest: 'v-gate', prev: 'v-dim' };
+const t4Badge = (t: RingT4) => (t.state === 'owned' ? '✔' : t.state === 'level' ? `🔒${t.lvl}` : t.state === 'quest' ? `📜${t.lvl}` : '⛓');
+
+/** Bảng chi tiết nút T4: 2 điều kiện mở (✔ = đã đạt), không có nút Mở (T4 tự mở). */
+function T4Detail({ t }: { t: RingT4 }) {
+  const row = (ico: string, text: string, done: boolean) => (
+    <div class={done ? '' : 'dim'}>
+      <span>{done ? '✔' : ico}</span>
+      <em>{text}</em>
+    </div>
+  );
+  return (
+    <div class="tr-detail" data-testid="talent-detail">
+      <div class="dh">
+        <span class="ic"><img src={loiIcon(t.laneId, 't4')} alt="" /></span>
+        <span class="nm">
+          <b data-testid="talent-node-name">{t.name}</b>
+          <small>⚙ {t.laneName}</small>
+        </span>
+        {t.state === 'owned' && <span class="price ok">✔</span>}
+      </div>
+      <div class="fx" data-testid="talent-fx">
+        <div>
+          <span>✨</span>
+          <em>Chiêu lớn</em>
+        </div>
+        {row('📜', `${t.trial} ${t.lvl}`, t.trialDone)}
+        {row('⛓', '2 nút Lối', t.nodesOk)}
+      </div>
+      {t.state === 'owned' ? (
+        <div class="done" data-testid="talent-owned">✔ Đã mở</div>
+      ) : (
+        <div class="why" data-testid="talent-reason" data-reason={t.state}>
+          <span class="ico">{REASON[t.state].icon}</span>
+          {t.state === 'prev' ? '2 nút Lối' : t.lvl}
+          {t.state === 'quest' && <span class="ico">👑</span>}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export interface RingBookProps {
   app: App;
   c: CharacterRecord;
@@ -247,6 +289,7 @@ export function RingBook({ app, c, v, rv, village, subTabs, onSwapped }: RingBoo
     const p = layout.joints[id] ?? [0, 0];
     return [c0[0] + p[0] * a, c0[1] + p[1] * b];
   };
+  const t4Sel = sel === 't4' && !!rv.t4;
   const cur = rv.nodes.find((n) => n.id === sel) ?? first;
   const say = (reason: Reason, node?: RingNode) => setToast({ n: Date.now(), reason, ...(node ? { node } : {}) });
   const tryBuy = (n: RingNode) => {
@@ -289,7 +332,7 @@ export function RingBook({ app, c, v, rv, village, subTabs, onSwapped }: RingBoo
                   <button
                     type="button"
                     key={n.id}
-                    class={`nd ${sizeClass(n)} ${VIS[n.state]} el-${n.el}${n.id === cur.id ? ' sel' : ''}`}
+                    class={`nd ${sizeClass(n)} ${VIS[n.state]} el-${n.el}${!t4Sel && n.id === cur.id ? ' sel' : ''}`}
                     style={{ left: at[0], top: at[1] }}
                     data-nav
                     data-testid={`talent-node-${n.id}`}
@@ -297,7 +340,7 @@ export function RingBook({ app, c, v, rv, village, subTabs, onSwapped }: RingBoo
                     data-kind={n.kind}
                     data-cost={n.cost}
                     data-type={n.type}
-                    aria-pressed={n.id === cur.id}
+                    aria-pressed={!t4Sel && n.id === cur.id}
                     aria-label={`${n.name} · ${n.kind === 'minor' ? 'nhỏ' : 'lớn'} · ${STATE_VI[n.state]} · giá ${n.cost}`}
                     onClick={() => tap(n)}
                   >
@@ -314,13 +357,31 @@ export function RingBook({ app, c, v, rv, village, subTabs, onSwapped }: RingBoo
                   </button>
                 );
               })}
+              {rv.t4 && (
+                <button
+                  type="button"
+                  class={`nd big t4 ${T4_VIS[rv.t4.state]} el-${rv.nodes.find((n) => n.laneId === rv.t4!.laneId)?.el ?? 'kim'}${t4Sel ? ' sel' : ''}`}
+                  style={{ left: W - z.big / 2 - 4, top: H - z.big / 2 - 2 }}
+                  data-nav
+                  data-testid="talent-node-t4"
+                  data-state={rv.t4.state}
+                  aria-pressed={t4Sel}
+                  aria-label={`${rv.t4.name} · tầng 4 · ${rv.t4.state === 'owned' ? 'đã mở' : rv.t4.state === 'level' ? `cần cấp ${rv.t4.lvl}` : rv.t4.state === 'quest' ? `cần ${rv.t4.trial}` : 'cần 2 nút Lối'}`}
+                  onClick={() => setSel('t4')}
+                >
+                  <span class="face">
+                    <img src={loiIcon(rv.t4.laneId, 't4')} alt="" />
+                  </span>
+                  <span class={`bd ${rv.t4.state === 'owned' ? 'ok' : 'lv'}`} aria-hidden="true">{t4Badge(rv.t4)}</span>
+                </button>
+              )}
               <div class="core" style={{ left: c0[0], top: c0[1] }} aria-hidden="true">
                 <Icon atlas="icons_portraits" frame={`${rv.classId}_${c.gender}`} size={z.core} />
               </div>
             </>
           )}
         </div>
-        <Detail v={rv} n={cur} village={village} onBuy={() => tryBuy(cur)} />
+        {t4Sel ? <T4Detail t={rv.t4!} /> : <Detail v={rv} n={cur} village={village} onBuy={() => tryBuy(cur)} />}
       </div>
       {toast && (
         <div class="tp-toast" role="status" data-testid="talent-reject" data-reason={toast.reason} key={toast.n} onPointerDown={() => setToast(null)}>

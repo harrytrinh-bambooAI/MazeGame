@@ -3,8 +3,8 @@
 import { z } from 'zod';
 import { ClassId, RarityId, SlotId } from '@/content';
 
-/** v2 (E7–E9): item.affixes/paidPrice/junk, character.autosell, store mới sales/shops/mazes. v3 (K-477): cờ hoàn điểm Trấn Phái `talrefund:*`. v4 (S96-07): nghề Sát Thủ `assassin` (bước migrate 3→4 rỗng; bản cũ không có nghề này). */
-export const SAVE_VERSION = 4;
+/** v2 (E7–E9): item.affixes/paidPrice/junk, character.autosell, store mới sales/shops/mazes. v3 (K-477): cờ hoàn điểm Trấn Phái `talrefund:*`. v4 (S96-07): nghề Sát Thủ `assassin` (bước migrate 3→4 rỗng; bản cũ không có nghề này). v5 (S97-12): nghề Dược Sĩ `alchemist` (bước migrate 4→5 rỗng). */
+export const SAVE_VERSION = 5;
 
 export const Gender = z.enum(['male', 'female']);
 export type Gender = z.infer<typeof Gender>;

@@ -16,7 +16,7 @@ describe('K-251231-611 · màu nấc theo hệ Ám', () => {
   });
   it('3 bộ nghề cũ + mọi bộ không hệ giữ nguyên màu nấc chung', () => {
     for (const set of content.sets.values()) {
-      if (set.id === 'shadow_star') continue;
+      if (set.id === 'shadow_star' || (set as { element?: string }).element) continue; // bộ có hệ (Ám, Độc dược, Y dược) có màu riêng
       for (const t of order) expect(tierColor(app, t, set.id)).toBe(content.setTiers.tiers[t]!.color);
     }
     for (const id of ['dawn_guard', 'wind_traveler', 'starlight']) expect(tierColor(app, 'rare', id)).toBe('#B266FF');

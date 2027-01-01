@@ -13,9 +13,10 @@ test('đổi Kiếm ↔ Búa: bộ chiêu đổi, ô chọn giữ nguyên', asyn
   const errs: string[] = [];
   page.on('pageerror', (e) => errs.push(String(e)));
   await newGameByKeyboard(page, 'Bo');
+  // Ca này đo bộ chiêu theo vũ khí bé tự chọn nên tắt Tự mặc đồ: bật thì rời ván game thay món mạnh hơn (đúng yêu cầu EQ-AUTO-04, AUTOEQ-TOTAL), đè lên búa đang thử.
   const ids = await app<{ sword: string; hammer: string; id: string }>(
     page,
-    `app.updateSettings({ cheats: true }); await app.runCheat('level 50'); const id = app.store.get().charId;
+    `app.updateSettings({ cheats: true, autoEquip: false }); await app.runCheat('level 50'); const id = app.store.get().charId;
      const find = (t) => [...app.content.itemTemplates.values()].find((x) => x.weaponType === t && x.minLevel <= 1 && !x.craftOnly).id;
      const r = await app.service.dispatch({ type: 'dev.grant', charId: id, requestId: crypto.randomUUID(), items: [{ templateId: find('sword'), level: 1, rarity: 'rare' }, { templateId: find('hammer'), level: 1, rarity: 'rare' }] });
      return { id, sword: r.value.itemIds[0], hammer: r.value.itemIds[1] };`,
@@ -142,7 +143,15 @@ test('55 chiêu theo vũ khí: mỗi vũ khí tung ≥ 2 chiêu thấy clip riê
     ['beam_cannon', 'kit_ranger_gio_10_beam_cannon', 'fx_skills_ranger', 'phao-no-lan'],
     ['beam_cannon', 'kit_ranger_thucvat_50_beam_cannon', 'fx_skills_ranger', 'phao-vung-rong'],
   ];
+  // Trang clip fx_skills nạp theo nghề đang chơi (K-396): chiêu của nghề nào phải tung bằng anh hùng nghề đó (mặc định đang là Hộ vệ).
+  let playing = 'guardian';
   for (const [weapon, id, atlas, shot] of cases) {
+    const cls = id.split('_')[1]!;
+    if (cls !== playing) {
+      playing = cls;
+      await app(page, `window.__oldWorld = window.__mca.maze().world; const c = await app.createCharacter({ name: '${cls}', classId: '${cls}', gender: 'male' }); await app.openBase(c.id, 'bag'); await app.runCheat('level 50'); await app.play(c.id, 'forest_01');`); // lên cấp trước khi vào màn: lên cấp giữa màn làm mới ô chiêu, đè chiêu vừa gán
+      await page.waitForFunction(`!!window.__mca.maze() && window.__mca.maze().world !== window.__oldWorld`, null, { timeout: 60_000 });
+    }
     const seen = await castOwnClip(page, weapon, id, shot);
     console.log(id, JSON.stringify(seen));
     // Đạn bay nhanh có thể chỉ kịp thấy clip trúng (_hit); chiêu vùng / tường / lao thấy chính clip chiêu.
@@ -164,6 +173,7 @@ const CASES: Case[] = [
   { cls: 'ranger', weapon: 'beam_cannon', base: 'kit_ranger_gio_10_beam_cannon', book: null, slot: 1 },
 ];
 
+// Ca dựng chạy với Tự mặc đồ tắt: bật thì game tự mặc món tốt hơn, đè lên vũ khí ca đang thử.
 /** Làng: tạo nghề, cấp 50, cầm từng vũ khí, mở dạng biến thể bằng sách + đổi dạng + đặt ô 1 qua giao diện Balo → Sách. */
 async function prepareVariants(page: Page, tag: string) {
   const ids: Record<string, string> = {};
@@ -171,7 +181,7 @@ async function prepareVariants(page: Page, tag: string) {
     const cs = CASES.filter((c) => c.cls === cls);
     const r = await app<{ id: string; items: Record<string, string> }>(
       page,
-      `app.updateSettings({ cheats: true, touchControls: 'on' });
+      `app.updateSettings({ cheats: true, touchControls: 'on', autoEquip: false });
        const c = await app.createCharacter({ name: ({ guardian: 'Ba', mage: 'Kem', ranger: 'Sua' })['${cls}'], classId: '${cls}', gender: 'male' });
        await app.openBase(c.id, 'bag'); await app.runCheat('level 50');
        const find = (t) => [...app.content.itemTemplates.values()].find((x) => x.weaponType === t && !x.craftOnly);
@@ -181,8 +191,9 @@ async function prepareVariants(page: Page, tag: string) {
     );
     ids[cls] = r.id;
     for (const k of cs) {
-      const okEq = await app<{ ok: boolean; code?: string }>(page, `let r; for (let i = 0; i < 6; i++) { r = await app.service.dispatch({ type: 'item.equip', charId: '${r.id}', requestId: crypto.randomUUID(), itemId: '${r.items[k.weapon]}' }); if (r.ok) break; await new Promise((x) => setTimeout(x, 800)); } return { ok: r.ok, code: r.error && r.error.code };`);
-      expect(okEq, `mặc ${k.weapon}`).toMatchObject({ ok: true });
+      // Mặc qua app.cmd (đường của giao diện): gọi thẳng service.dispatch thì Balo đang mở không vẽ lại, kho chiêu còn của vũ khí cũ.
+      const okEq = await app<boolean>(page, `for (let i = 0; i < 6; i++) { if ((await app.cmd('item.equip', { itemId: '${r.items[k.weapon]}' })) !== null) return true; await new Promise((x) => setTimeout(x, 800)); } return false;`);
+      expect(okEq, `mặc ${k.weapon}`).toBe(true);
       await page.getByLabel('Sách kỹ năng').first().click();
       await expect(page.getByTestId('kit-vault')).toBeVisible();
       await page.waitForTimeout(4000); // như các ca trên: đợi Balo cập nhật theo vũ khí vừa mặc
@@ -244,7 +255,7 @@ const stages = async (page: Page, ids: Record<string, string>, tag: string, pres
 
 test.describe('biến thể theo vũ khí: cảm ứng 667×375', () => {
   test.use({ viewport: { width: 667, height: 375 }, hasTouch: true });
-  test.setTimeout(240_000);
+  test.setTimeout(600_000); // dựng 3 nghề + 5 vũ khí qua giao diện; máy tải cao mất hơn 4 phút
   test('Búa, Gậy 2 tay, Súng, Nỏ, Pháo: học sách → đổi dạng ở làng → chạm nút chiêu tung biến thể', async ({ page }) => {
     const errs: string[] = [];
     page.on('pageerror', (e) => errs.push(String(e)));
@@ -263,7 +274,7 @@ test.describe('biến thể theo vũ khí: cảm ứng 667×375', () => {
 
 test.describe('biến thể theo vũ khí: bàn phím + tay cầm 1920×1080', () => {
   test.use({ viewport: { width: 1920, height: 1080 } });
-  test.setTimeout(240_000);
+  test.setTimeout(600_000); // dựng 3 nghề + 5 vũ khí qua giao diện; máy tải cao mất hơn 4 phút
   test('Búa, Gậy 2 tay, Súng, Nỏ, Pháo: phím K và nút ○ tay cầm tung đúng dạng biến thể', async ({ page }) => {
     const errs: string[] = [];
     page.on('pageerror', (e) => errs.push(String(e)));

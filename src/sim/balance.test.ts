@@ -10,7 +10,7 @@ import { Bot } from './bot';
 import { World } from './world';
 
 const content = getContent();
-const WEAPON = { guardian: 'sword', ranger: 'bow', mage: 'wand', assassin: 'sword' } as const;
+const WEAPON = { guardian: 'sword', ranger: 'bow', mage: 'wand', assassin: 'sword', alchemist: 'wand' } as const;
 const BOSSES = [
   ['forest', 10],
   ['crystal_mine', 20],

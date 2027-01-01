@@ -101,18 +101,20 @@ const cone = (x: number, y: number, z: number, d: number, h: number, c: number, 
 const SKIN = 0xf3d2b3;
 const INK = 0x1b2130;
 
-// ---------- Anh hùng: Sữa (hộ vệ) · Bơ (xạ thủ) · Kem (pháp sư) — tông "anh hùng ngầu" (giáp, tấm che mặt phát sáng) ----------
-export type HeroClass = 'guardian' | 'ranger' | 'mage' | 'assassin';
+// ---------- Anh hùng: Sữa (hộ vệ) · Bơ (xạ thủ) · Kem (pháp sư) · Dược Sĩ (S97, ?cls3) — tông "anh hùng ngầu" (giáp, tấm che mặt phát sáng) ----------
+export type HeroClass = 'guardian' | 'ranger' | 'mage' | 'assassin' | 'alchemist';
 
-const CLASS_COL: Record<HeroClass, { main: number; dark: number; light: number; visor: number; hair: number }> = {
+const CLASS_COL: Record<HeroClass, { main: number; dark: number; light: number; visor: number; hair: number; neon?: boolean }> = {
   guardian: { main: 0x2f6bff, dark: 0x1b3f9e, light: 0x6fa0ff, visor: PAL.cyan, hair: 0x3a2a1a },
   ranger: { main: 0x2e8b57, dark: 0x1e5a3a, light: 0x7bd38f, visor: PAL.lime, hair: 0x6b4a2a },
   mage: { main: 0x6a3de8, dark: 0x3f2290, light: 0xa98bff, visor: 0xffd23f, hair: 0xf2f2ff },
+  alchemist: { main: 0x34353f, dark: 0x17171d, light: 0x4d4f5b, visor: 0xff4f9a, hair: 0x5a3422, neon: true }, // K-732: giáp than chì + neon hồng như bản 2D (alchemist_rig.mjs LOOKS.dd); neon = đai, mào, găng mang màu visor. Mô hình giữ khung chung (vũ khí Bình / Vạc / Ống rơi vào nhánh gậy mặc định)
   assassin: { main: 0x4b3b8f, dark: 0x2d2358, light: 0x8f7fd6, visor: 0xb9a7ff, hair: 0x1b1f3b }, // K-590: chỉ màu (#4B3B8F), mô hình giữ khung chung
 };
 
 export function heroSpec(cls: HeroClass, weapon: string, hasShield: boolean): ModelSpec {
   const c = CLASS_COL[cls];
+  const trim = (col: number) => (c.neon ? c.visor : col);
   const parts: Record<string, PartSpec> = {
     legL: { pivot: [-0.15, 0.46, 0], prims: [cap(0, -0.2, 0, 0.2, 0.44, c.dark), box(0, -0.42, 0.03, 0.22, 0.1, 0.3, INK, { round: 0.3 })] },
     legR: { pivot: [0.15, 0.46, 0], prims: [cap(0, -0.2, 0, 0.2, 0.44, c.dark), box(0, -0.42, 0.03, 0.22, 0.1, 0.3, INK, { round: 0.3 })] },
@@ -122,7 +124,7 @@ export function heroSpec(cls: HeroClass, weapon: string, hasShield: boolean): Mo
         cls === 'mage' ? cone(0, 0.3, 0, 0.72, 0.8, c.main) : cap(0, 0.38, 0, 0.56, 0.74, c.main),
         box(0, 0.5, 0.17, 0.44, 0.3, 0.12, c.light, { round: 0.3 }),
         box(0, 0.52, 0.22, 0.14, 0.14, 0.04, c.visor, { glow: 1.2 }),
-        cyl(0, 0.12, 0, 0.6, 0.1, INK),
+        cyl(0, 0.12, 0, 0.6, 0.1, trim(INK)),
         box(-0.3, 0.62, 0, 0.18, 0.12, 0.3, c.light, { round: 0.3 }),
         box(0.3, 0.62, 0, 0.18, 0.12, 0.3, c.light, { round: 0.3 }),
       ],
@@ -134,20 +136,23 @@ export function heroSpec(cls: HeroClass, weapon: string, hasShield: boolean): Mo
         sph(0, 0.26, 0, 0.5, SKIN),
         P('sphere', 0, 0.3, 0, 0.56, 0.5, 0.56, cls === 'mage' ? c.hair : c.main),
         box(0, 0.22, 0.22, 0.4, 0.11, 0.08, c.visor, { glow: 2.0 }),
-        cls === 'ranger' ? cone(0, 0.62, 0, 0.18, 0.3, PAL.lime, { glow: 0.5 }) : cls === 'mage' ? sph(0, 0.62, 0, 0.18, PAL.gold, { glow: 1.6 }) : box(0, 0.6, -0.02, 0.08, 0.2, 0.42, c.dark, { round: 0.3 }),
+        cls === 'ranger' ? cone(0, 0.62, 0, 0.18, 0.3, PAL.lime, { glow: 0.5 }) : cls === 'mage' ? sph(0, 0.62, 0, 0.18, PAL.gold, { glow: 1.6 }) : box(0, 0.6, -0.02, 0.08, 0.2, 0.42, trim(c.dark), { round: 0.3 }),
       ],
     },
-    armL: { parent: 'body', pivot: [-0.36, 0.64, 0], prims: [cap(0, -0.22, 0, 0.18, 0.46, c.main), sph(0, -0.46, 0, 0.2, c.dark)] },
-    armR: { parent: 'body', pivot: [0.36, 0.64, 0], prims: [cap(0, -0.22, 0, 0.18, 0.46, c.main), sph(0, -0.46, 0, 0.2, c.dark)] },
+    armL: { parent: 'body', pivot: [-0.36, 0.64, 0], prims: [cap(0, -0.22, 0, 0.18, 0.46, c.main), sph(0, -0.46, 0, 0.2, trim(c.dark))] },
+    armR: { parent: 'body', pivot: [0.36, 0.64, 0], prims: [cap(0, -0.22, 0, 0.18, 0.46, c.main), sph(0, -0.46, 0, 0.2, trim(c.dark))] },
   };
   const wp: Prim[] = [];
   if (weapon === 'sword') wp.push(box(0, 0.32, 0.12, 0.09, 0.78, 0.04, 0xcfeeff, { glow: 0.6 }), box(0, -0.08, 0.12, 0.3, 0.07, 0.07, PAL.gold), cyl(0, -0.18, 0.12, 0.08, 0.2, INK));
   else if (weapon === 'hammer') wp.push(cyl(0, 0.2, 0.12, 0.07, 0.7, 0x6b4a2a), box(0, 0.58, 0.12, 0.42, 0.28, 0.28, 0x9aa3b0, { round: 0.2 }), box(0, 0.58, 0.12, 0.44, 0.1, 0.1, PAL.cyan, { glow: 1.2 }));
   else if (weapon === 'bow' || weapon === 'crossbow' || weapon === 'gun') {
     wp.push(box(0, 0.25, 0.1, 0.06, 0.5, 0.06, 0x8a5a2b, { rx: 0.5 }), box(0, -0.25, 0.1, 0.06, 0.5, 0.06, 0x8a5a2b, { rx: -0.5 }), box(0, 0, 0.0, 0.02, 0.9, 0.02, 0xe8ffe0, { glow: 0.8 }));
-  } else wp.push(cyl(0, 0.2, 0.1, 0.07, 1.0, 0x5a3a8a), sph(0, 0.76, 0.1, 0.24, PAL.gold, { glow: 2.2 }), sph(0, 0.76, 0.1, 0.36, 0xffe9a0, { glow: 0.6 }));
+  } else if (cls === 'alchemist') wp.push(cyl(0, 0.2, 0.1, 0.07, 1.0, c.light), sph(0, 0.76, 0.1, 0.36, 0xb6f03c)); // đầu gậy lime như bình độc 2D
+  else wp.push(cyl(0, 0.2, 0.1, 0.07, 1.0, 0x5a3a8a), sph(0, 0.76, 0.1, 0.24, PAL.gold, { glow: 2.2 }), sph(0, 0.76, 0.1, 0.36, 0xffe9a0, { glow: 0.6 }));
   parts['weapon'] = { parent: 'armR', pivot: [0.02, -0.46, 0.06], prims: wp };
   if (hasShield || cls === 'guardian') parts['shield'] = { parent: 'armL', pivot: [-0.1, -0.3, 0.12], prims: [cyl(0, 0, 0, 0.62, 0.08, c.main, { rx: Math.PI / 2 }), cyl(0, 0, 0.05, 0.3, 0.04, c.visor, { rx: Math.PI / 2, glow: 1.4 })] };
+  // Vật liệu phát sáng dùng chung có emissive trắng nên màu bị cháy thành trắng: nghề neon tô màu đặc để thấy đúng hồng / lime.
+  if (c.neon) for (const part of Object.values(parts)) for (const p of part.prims) delete p.glow;
   return { parts };
 }
 

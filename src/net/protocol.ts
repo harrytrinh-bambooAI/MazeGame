@@ -27,6 +27,8 @@ export const ENG_FLAG = 'eng';
 export const COOP_FLAG = 'coop';
 /** Cờ `hello.f` (0.9.6, S96-07): máy này hiểu nghề Sát Thủ (`assassin`: hành vi `stealth`/`shadow`, hình). CHỈ THÊM cờ, không đổi `PROTOCOL_VERSION`; phòng có ghế Sát Thủ chỉ nhận máy có cờ này. */
 export const CLS2_FLAG = 'cls2';
+/** Cờ `hello.f` (0.9.7, S97-12): máy này hiểu nghề Dược Sĩ (`alchemist`, 3 vũ khí `flask`/`cauldron`/`bubbler`). CHỈ THÊM cờ, không đổi `PROTOCOL_VERSION`; luật phòng (`cls3ForParty`) làm ở S97-18. */
+export const CLS3_FLAG = 'cls3';
 /** Cờ tính năng trong `hello.f`: máy này hiểu thẻ thông tin, lời mời và cửa sổ đổi đồ (v6). Máy không có cờ → các nút xã hội xám, không gửi tin mới. */
 export const SOC_FLAG = 'soc';
 /** Thẻ thông tin: tối đa 10 ô đồ (10 loại ô, Dom chốt nới 9 → 10). */
@@ -59,7 +61,7 @@ export type HeroProfile = z.infer<typeof HeroProfile>;
 /** Phần của một chỗ mà MỌI máy cần để dựng cùng một ván (World phản chiếu): chỉ số + kiểu đánh + pet. Không có tên, không có đồ. */
 export const SeatBase = z.object({
   stats: z.record(z.string().max(16), z.number().finite()).refine((r) => Object.keys(r).length <= 24),
-  weapon: z.enum(['sword', 'hammer', 'bow', 'gun', 'wand', 'scepter', 'crossbow', 'beam_cannon', 'dagger', 'shuriken', 'claw']),
+  weapon: z.enum(['sword', 'hammer', 'bow', 'gun', 'wand', 'scepter', 'crossbow', 'beam_cannon', 'dagger', 'shuriken', 'claw', 'flask', 'cauldron', 'bubbler']),
   shield: z.boolean(),
   pet: z.string().max(24).nullable(),
 });
@@ -78,6 +80,8 @@ const SkillWire = z.object({
   params: z.record(z.string().max(24), z.union([z.number().finite(), z.string().max(40)])).refine((r) => Object.keys(r).length <= 24),
   desc: z.string().max(240),
   variantOf: z.string().max(40).optional(),
+  /** 0.9.7 T2: hệ của chiêu (host dựng ghế từ tin này); máy 0.9.6 bỏ qua khoá lạ. */
+  element: z.string().max(24).optional(),
 });
 
 /** Phần chiến đấu nghề mới (KitCombat) trên dây; không có = bạn dùng bản cũ, host giữ đường cũ cho chỗ đó. */
@@ -93,6 +97,9 @@ const KitWire = z.object({
   /** K-590: nút vũ khí Sát Thủ (Tiêu Nhanh: tốc đạn phi tiêu; Tiêu Nảy: nảy thêm). */
   projSpeed: z.number().finite().min(0).max(1).optional(),
   bounceAdd: z.number().int().min(0).max(3).optional(),
+  /** Dược Sĩ · Ống Dài: đòn thường thêm bong bóng + tầm. */
+  shotAdd: z.number().int().min(0).max(3).optional(),
+  shotRange: z.number().finite().min(0).max(1).optional(),
   atkSpeed: z.number().finite().min(0.5).max(3).optional(),
   projSpeedMul: z.number().finite().min(0.5).max(3).optional(),
   dmgMul: z.number().finite().min(0.5).max(3).optional(),
@@ -192,8 +199,8 @@ export const AppMsg = z.discriminatedUnion('k', [
   /** Client → host: nút Giúp. `t` = chỗ trong ván của bạn được chọn (vắng = bạn thiếu máu nhất trong tầm). Host kiểm rồi trả lời bằng sự kiện helpOk/helpNo trong `snap`. */
   z.object({ k: z.literal('helpUse'), t: z.number().int().min(0).max(MAX_MEMBERS - 1).optional() }),
   /** Client → host: đã uống bình máu của mình (máy gửi đã trừ bình) → host hồi `potionPct` máu tối đa cho chỗ gửi (sim không có túi đồ). */
-  /** `m: 1` = bình năng lượng (hồi mana thay vì máu); máy host cũ bỏ qua `m`. */
-  z.object({ k: z.literal('potion'), m: z.literal(1).optional() }),
+  /** `m: 1` = bình năng lượng (hồi mana thay vì máu); máy host cũ bỏ qua `m`. `m: 2` (K-746) = Giày Gió: tăng tốc; `m: 3` (K-753) = Khiên bong bóng; host cũ bỏ cả tin. */
+  z.object({ k: z.literal('potion'), m: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional() }),
   /**
    * Host → mọi máy, 20 Hz: ảnh trạng thái (`d` = NetSnap, cấu trúc kiểm lúc áp dụng) + sự kiện sim kể từ ảnh trước (`ev`).
    * `n` = số thứ tự tăng dần của tin phát sóng (máy nhận thấy thiếu số → xin `need`); −1 = ảnh đầy đủ gửi riêng một máy; `full` = ảnh đầy đủ (nối lại / định kỳ) chứ không phải delta.

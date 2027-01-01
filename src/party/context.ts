@@ -125,6 +125,8 @@ export class PartyContext {
       return;
     }
     if (r.phase !== 'started') return;
+    // Khách nhớ tóm tắt của bạn vào giữa ván khi bạn còn trong phòng (bạn rời rồi vẫn cần để xét máy cũ lúc đổi chủ).
+    if (this.link.role === 'client') this.sums = this.freshSums();
     const amHost = r.me === r.host;
     if (!amHost) this.declined = false;
     if (this.declined) return;
@@ -145,7 +147,7 @@ export class PartyContext {
   private promote() {
     const c = this.link as ClientLink;
     const sums = this.freshSums();
-    const t = c.takeOver(sums.map((s) => (s ? seatFromSummary(s) : undefined)));
+    const t = c.takeOver(sums.map((s) => (s ? seatFromSummary(s) : undefined)), sums);
     this.roleChanges++;
     if (!t) {
       this.declined = true;
@@ -155,6 +157,14 @@ export class PartyContext {
     }
     c.close();
     this.sums = sums;
+    // K-756: atk / def / tốc không đi theo ảnh mạng (phản chiếu còn giữ số lúc vào ván) → lấy từ tóm tắt ghế mới nhất; máu / mana giữ theo ảnh, chỉ kẹp trần.
+    for (const h of t.world.heroes) {
+      const st = sums[h.seat]?.stats;
+      if (!st) continue;
+      Object.assign(h, { atk: st['atk'], def: st['def'], speed: st['speed'], maxHp: st['hp'], maxMana: st['mana'] });
+      h.hp = Math.min(h.hp, h.maxHp);
+      h.mana = Math.min(h.mana, h.maxMana);
+    }
     this.info = { ...this.info, isHost: true };
     const h = new HostLink(this.session, this.info, sums, this.clock);
     this.link = this.wire(h);

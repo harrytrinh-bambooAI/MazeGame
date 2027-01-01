@@ -23,7 +23,7 @@ import type { HeroWeapon } from '@/sim/hero';
 import type { Pet } from '@/sim/pet';
 import type { PartyContext } from '@/party/context';
 import type { ClientLink, HostLink } from '@/party/link';
-import { coopForParty, enginesForParty, seatFromBase, seatFromSummary } from '@/party/summary';
+import { buildSummary, coopForParty, enginesForParty, seatFromBase, seatFromSummary } from '@/party/summary';
 import { REVIVE_RANGE } from '@/sim/party';
 import type { WorldTrace } from '@/sim/trace';
 import { NO_INPUT, type HeroInput } from '@/sim/types';
@@ -307,6 +307,7 @@ export class MazeScene extends Phaser.Scene {
         const hex = !this.app.content.talents.live ? undefined : this.app.content.engines.elementStyles[/^kit_[a-z]+_([a-z]+)_\d+$/.exec(fx)?.[1] ?? '']?.colors[0];
         return hex ? parseInt(hex.slice(1), 16) : null;
       };
+      v.setAura(null, () => !!app.store.get().settings.reduceMotion); // S97-16: hiệu ứng buff của mọi bé tôn trọng giảm chuyển động
       return v;
     };
     this.heroViews = this.world.heroes.map(this.mkHeroView);
@@ -426,8 +427,10 @@ export class MazeScene extends Phaser.Scene {
     });
 
     app.nudgeProbe = () => this.nudgeSnap();
+    app.useProbe = (type) => this.probeUse(type);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       if (app.nudgeProbe) app.nudgeProbe = null;
+      app.useProbe = null;
     });
     this.scene.launch('Hud', { app, maze: this });
     if (!this.isVillage) this.time.delayedCall(600, () => app.tutorial('move'));
@@ -750,7 +753,7 @@ export class MazeScene extends Phaser.Scene {
         if (!e.alive) continue; // xác đã dọn view: không dựng lại mỗi khung (rò sprite + tween)
         this.enemyViews.set(e.uid, (v = new EnemyView(this, e)));
       }
-      if (v.update(e, alpha, now, this.world.vision.isVisible(e.pos.x, e.pos.y), this.world.shellKinds(e)) && !e.alive) this.enemyViews.delete(e.uid);
+      if (v.update(e, alpha, now, this.world.vision.isVisible(e.pos.x, e.pos.y), this.world.shellKinds(e), this.world.drowsyUntil(e)) && !e.alive) this.enemyViews.delete(e.uid);
     }
     // B-K-251229-350: 2 quái đứng sát → nhãn tên/Lv chồng thành chữ dính; chỉ giữ nhãn của quái gần anh hùng hơn.
     const hp = this.world.hero.pos;
@@ -922,8 +925,8 @@ export class MazeScene extends Phaser.Scene {
         // IN-58/IN-60: vũ khí có clip trúng riêng, tra theo tên clip đang bay (không mặc định).
         const flying = fx.shots.get(ev.id)?.anims.currentAnim?.key;
         if (flying?.startsWith('fx_weapons.')) {
-          const wp = { wand_bolt: 'wand_hit', scepter_orb: 'scepter_blast', crossbow_bolt: 'crossbow_hit', cannon_shot: 'cannon_hit' }[flying.split('.')[1]!];
-          if (wp && fx.skillClip(wp, ev.x, ev.y - 20, { radius: wp === 'scepter_blast' ? 48 : wp === 'cannon_hit' ? 48 : undefined })) break;
+          const wp = { wand_bolt: 'wand_hit', scepter_orb: 'scepter_blast', crossbow_bolt: 'crossbow_hit', cannon_shot: 'cannon_hit', shuriken_star: 'shuriken_hit', flask_lob: 'alc_bubble_pop', bubble_shot: 'alc_bubble_pop' }[flying.split('.')[1]!];
+          if (wp && fx.skillClip(wp, ev.x, ev.y - 20, { radius: wp === 'scepter_blast' ? 48 : wp === 'cannon_hit' ? 48 : wp === 'alc_bubble_pop' && ev.aoe > 0 ? ev.aoe : undefined })) break;
         }
         fx.oneShot(ev.aoe > 0 ? 'fire_burst' : ev.fx.startsWith('light') || ev.fx.startsWith('fire') ? 'hit_magic' : 'hit_ranger', ev.x, ev.y, ev.aoe > 0 ? 1.2 : 0.8);
         break;
@@ -945,10 +948,11 @@ export class MazeScene extends Phaser.Scene {
           if (fx.skillClip(this.lastCastId, ev.x - (f.x * len) / 2, ev.y - (f.y * len) / 2 - 16, { radius: (len / 128) * 54, rot: Math.atan2(f.y, f.x), flipY: f.x < 0 })) break;
         }
         // Vùng kỹ năng: clip gói kỹ năng nếu có, không thì vòng màu mờ dần (dash/ice/vine/telegraph).
-        fx.skillZone(ev);
+        fx.skillZone(ev, this.zoneFollow(ev));
         break;
       case 'strike': {
         fx.skillStrike(ev);
+        if (ev.fx.startsWith('kit_alchemist_')) fx.skillClip('alc_bubble_pop', ev.x, ev.y, { radius: ev.radius });
         this.shake(120, 0.003);
         sfx.clang();
         break;
@@ -984,7 +988,7 @@ export class MazeScene extends Phaser.Scene {
         fx.bounceTrail(ev);
         break;
       case 'enemyStunned':
-        fx.number(ev.x, ev.y, '★', '#FFD23F');
+        fx.stunStar(ev.x, ev.y); // K-643: khung icons_skills.mark_stun thay glyph chữ
         break;
       case 'heroHeal':
         fx.number(ev.x, ev.y, `+${ev.amount}`, '#9BFF3C');
@@ -1014,6 +1018,7 @@ export class MazeScene extends Phaser.Scene {
         // Số nảy, mảnh vỡ, lóe trắng, lùi hình, khựng, rung, chuỗi: CombatFeel (đợt 1A). Tiếng: eventSfx.
         // IN-58 (DQ-WV-02): sự kiện không phân biệt đánh thường / chiêu → hình trúng kiếm / búa hiện theo vũ khí đang cầm của bé trúng, cả khi trúng chiêu.
         if (actor.weapon === 'sword' || actor.weapon === 'hammer') fx.skillClip(`${actor.weapon}_hit`, ev.x, ev.y - 20);
+        else if (actor.weapon === 'cauldron') fx.skillClip('alc_bubble_pop', ev.x, ev.y - 20); // S97-16: Vạc Thuốc không có đạn, trúng thì bong bóng "bụp"
         break;
       case 'eng':
         // Máy khách nhận bản gộp (host bỏ enemyHit eng / engRun khỏi snap): đếm ⭐ của chính bé theo số kích hoạt `a`, không theo số đòn.
@@ -1446,6 +1451,12 @@ export class MazeScene extends Phaser.Scene {
         break;
       case 'enemyAttack':
         break;
+      case 'armorBreak': {
+        // Giáp Cỗ Máy vỡ (S97-19): clip `shockwave` sẵn có tại mục tiêu (uid −1 = boss).
+        const t = ev.uid === -1 ? this.world.boss : this.world.enemies.find((e) => e.uid === ev.uid);
+        if (t) fx.enemyFx({ fx: 'shockwave', x: t.pos.x, y: t.pos.y, radius: t.radius * 2 });
+        break;
+      }
       case 'enemyFx':
         // Khiên lăng kính (Golem Khiên): tia tím nhỏ nơi đạn bật lệch. Mai gương (Rùa Long): mai lóe vàng + chữ "DỘI!".
         if (ev.fx === 'glance') fx.enemyFx({ ...ev, fx: 'ward_on' });
@@ -1659,11 +1670,32 @@ export class MazeScene extends Phaser.Scene {
     this.app.toast(`Bình hồi phục: còn ${r.left}.`, 'info');
   }
 
+  /** Món dùng trong mê cung có tác dụng không (hỏi TRƯỚC khi trừ món). */
+  private probeUse(type: 'speed' | 'shield'): boolean | Promise<boolean | null> {
+    // K-746: khách chỉ dùng được khi chủ phòng đã gửi `wb` (hiểu Giày Gió).
+    const client = this.clientLink;
+    if (client && !this.world.hero.boots) return false;
+    const ok = type === 'shield' ? this.world.useShield(this.world.hero, true) : this.world.useBoots(this.world.hero, this.app.character?.classId ?? '', true);
+    // K-774: khách xin host áp trước, ảnh của host xác nhận rồi mới trừ món.
+    if (ok && client) return type === 'shield' ? client.useShield() : client.useBoots();
+    return ok;
+  }
+
   /** US-VIS-05: áp hiệu ứng vật phẩm dùng trong mê cung (balo đã trừ món). Đèn lồng: +ô tầm nhìn theo consumables.json. */
   private applyConsumable(u: AppEvents['consumableUsed']) {
     const w = this.world;
     if (!w) return;
-    if (u.effect.type === 'vision') {
+    if (u.effect.type === 'speed') {
+      // K-746: chơi chung host đã áp cho bé khách lúc hỏi (`probeUse`); một mình / chủ phòng áp thẳng.
+      if (!this.clientLink && !w.useBoots(w.hero, this.app.character?.classId ?? '')) return;
+      this.fx.burst(w.hero.pos.x, w.hero.pos.y, 0x8fe3ff, 14);
+      this.app.toast(`👟 Giày gió: chạy nhanh hơn ${Math.round((u.effect.durationMs ?? 0) / 1000)} giây.`, 'info');
+    } else if (u.effect.type === 'shield') {
+      // K-753: như Giày Gió.
+      if (!this.clientLink && !w.useShield(w.hero)) return;
+      this.fx.burst(w.hero.pos.x, w.hero.pos.y - 20, 0x2de2ff, 14);
+      this.app.toast(`🛡️ Khiên bong bóng: đỡ đòn ${Math.round((u.effect.durationMs ?? 0) / 1000)} giây.`, 'info');
+    } else if (u.effect.type === 'vision') {
       // Dữ liệu có durationMs (60 s); thiếu thì mặc định 60 s thời gian chơi (dừng khi mở balo/tạm dừng).
       w.useLantern(w.hero, u.effect.amount, u.effect.durationMs ?? 60_000);
       this.fx.burst(w.hero.pos.x, w.hero.pos.y, 0xffb347, 14);
@@ -1679,8 +1711,8 @@ export class MazeScene extends Phaser.Scene {
     const weaponId = char?.equipment.weapon;
     const item = weaponId ? view?.items.get(weaponId) : undefined;
     const type = item ? this.app.content.itemTemplates.get(item.templateId)?.weaponType : undefined;
-    const map: Record<string, HeroWeapon> = { sword: 'sword', hammer: 'hammer', bow: 'bow', crossbow: 'crossbow', gun: 'gun', wand: 'wand', scepter: 'scepter', beam_cannon: 'beam_cannon', dagger: 'dagger', shuriken: 'shuriken', claw: 'claw' };
-    const fallback: Record<string, HeroWeapon> = { guardian: 'sword', ranger: 'bow', mage: 'wand', assassin: 'dagger' };
+    const map: Record<string, HeroWeapon> = { sword: 'sword', hammer: 'hammer', bow: 'bow', crossbow: 'crossbow', gun: 'gun', wand: 'wand', scepter: 'scepter', beam_cannon: 'beam_cannon', dagger: 'dagger', shuriken: 'shuriken', claw: 'claw', flask: 'flask', cauldron: 'cauldron', bubbler: 'bubbler' };
+    const fallback: Record<string, HeroWeapon> = { guardian: 'sword', ranger: 'bow', mage: 'wand', assassin: 'dagger', alchemist: 'flask' };
     const h = this.world.hero;
     h.weapon = (type && map[type]) || fallback[char?.classId ?? 'guardian']!;
     h.hasShield = !!char?.equipment.shield && !!view?.items.get(char.equipment.shield);
@@ -1774,6 +1806,15 @@ export class MazeScene extends Phaser.Scene {
     }
   }
 
+  /** REVIEW P10: Vạc Lớn dạng b đi theo bé trong sim nhưng `zoneOn` chỉ phát một lần → hình bám bé đứng gần điểm đặt nhất. */
+  private zoneFollow(ev: { x: number; y: number; fx: string }): (() => { x: number; y: number }) | undefined {
+    const kit = this.app.content.classKit;
+    if (!ev.fx.startsWith('kit_alchemist_') || ![...kit.skills, ...kit.weaponSkills].some((s) => s.params['fx'] === ev.fx && Number(s.params['follow'] ?? 0) > 0)) return undefined;
+    const d = (p: { x: number; y: number }) => Math.hypot(p.x - ev.x, p.y - ev.y);
+    const hero = [...this.world.heroes].sort((a, b) => d(a.pos) - d(b.pos))[0]!;
+    return () => hero.pos;
+  }
+
   /** Cờ nghề mới đang bật trong World này (một mình và chơi chung đều bật theo CLASS_KIT_LIVE). */
   private classKitOn(): boolean {
     return this.world.classKit;
@@ -1795,6 +1836,18 @@ export class MazeScene extends Phaser.Scene {
     Object.assign(h, { maxHp: s.hp, maxMana: s.mana, atk: s.atk, def: s.def, speed: s.speed });
     h.hp = Math.max(1, Math.round(s.hp * hpRatio));
     h.mana = Math.min(h.mana, s.mana);
+    this.shareSeat();
+  }
+
+  /** K-745: chơi chung, đổi chỉ số / vũ khí giữa ván → gửi lại tóm tắt ghế (tin `hello` sẵn có). K-756: cả chủ phòng gửi, để chủ mới dựng đúng ghế đó. */
+  private shareSeat() {
+    const s = this.party?.session;
+    const char = this.app.character;
+    const hero = s?.room.members.find((m) => m.seat === s.room.me)?.hero;
+    if (!s || !char || !hero) return;
+    const sum = buildSummary(this.app.content, char, this.app.service.view(char.id)!.items);
+    if (this.party?.client) this.world.hero.speed = sum.stats['speed']!; // bước đoán đi đúng bằng tốc host sẽ dùng
+    s.setHero({ ...hero, lv: char.level }, sum);
   }
 
   private onLevelUp() {
@@ -1810,5 +1863,6 @@ export class MazeScene extends Phaser.Scene {
     }
     this.fx.burst(h.pos.x, h.pos.y, 0xffd23f, 24);
     this.sfx.levelUp();
+    this.shareSeat();
   }
 }

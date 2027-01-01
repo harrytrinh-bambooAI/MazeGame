@@ -28,6 +28,9 @@ const DEBRIS: Record<string, number> = {
   village: 0xc9a36b,
 };
 
+/** Hệ màu hạt hạ quái theo nghề (palette skillFx): Sát Thủ = đom đóm tím Ám (AC-096-12-7), Dược Sĩ = đom đóm lime Độc dược (DUOC-SI-ART-097 §2 #9); nghề khác = màu mặc định. */
+export const KILL_ELEMENT: Partial<Record<string, string>> = { assassin: 'am', alchemist: 'doc' };
+
 export interface FeelHost {
   scene: Phaser.Scene;
   world: () => World;
@@ -115,7 +118,7 @@ export class CombatFeel {
         fx.debris(ev.x, ev.y - 20, this.debrisColor(), j.particles.hit);
         return false;
       case 'enemyDefeated':
-        fx.killBurst(ev.x, ev.y, 0x9bff3c, j.particles.kill, this.h.clsOf(ev.seat ?? this.h.mySeat()) === 'assassin' ? 'am' : undefined);
+        fx.killBurst(ev.x, ev.y, 0x9bff3c, j.particles.kill, KILL_ELEMENT[this.h.clsOf(ev.seat ?? this.h.mySeat()) ?? '']);
         this.dodge.cancelNear(ev.x, ev.y);
         return false;
       case 'telegraph':
@@ -221,6 +224,7 @@ export class CombatFeel {
     }
     for (const [id, t] of this.buffViews) {
       if (live.has(id)) continue;
+      sc.tweens.killTweensOf(t);
       t.destroy();
       this.buffViews.delete(id);
     }
@@ -314,6 +318,7 @@ export class CombatFeel {
   private takeTrial(me: Hero, p: { x: number; y: number }) {
     const pk = this.trialPick!;
     this.trialPos = null;
+    if (this.trialGfx) this.h.scene.tweens.killTweensOf([this.trialGfx, this.trialIcon!]);
     this.trialGfx?.destroy();
     this.trialIcon?.destroy();
     this.trial.start(this.h.world().time, this.j.skillTrial.durationMs, pk);

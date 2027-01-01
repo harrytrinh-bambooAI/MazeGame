@@ -40,6 +40,16 @@
   .kit-book { gap: 2px; padding: 2px 6px }
   .bag-right:has(.kit-vault) { gap: 4px }
 }
+/* Kho 4 hàng (Pháp sư có chiêu phụ Trấn Phái) vẫn phải vừa màn thấp: hàng nào cũng 44 px (T4-LAYOUT-098 §2.2). */
+@media (max-height: 400px) {
+  .bag-right:has(.kit-vault.rows4) { gap: 2px; padding-bottom: 2px !important }
+  .kit-vault.rows4 .kit-head { height: 44px; margin-bottom: -2px }
+  .kit-vault.rows4 .kit-slot { height: 44px; padding: 0 }
+  .kit-vault.rows4 .kit-hint { margin: 0; font-size: 11px; line-height: 12px }
+  .kit-vault.rows4 .kit-line { gap: 2px }
+  .kit-vault.rows4 .kit-badge { width: 58px; white-space: nowrap }
+  .kit-vault.rows4 .kit-badge b { max-width: none }
+}
 /* Khổ thấp tới 450 px (932×430 có tai thỏ ăn 44 px vùng an toàn). */
 @media (max-height: 450px) {
   /* Cờ Trấn Phái bật: thanh tab con Sách (44 px) không chiếm thêm hàng, nằm cùng hàng với 3 ô chiêu (chỗ trống giữa ô và chỉ số nghề). */

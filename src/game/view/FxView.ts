@@ -6,6 +6,7 @@ import { shotPose } from './shotPose';
 import type { HeroShot, Projectile } from '@/sim/world';
 import { COLORS, DEPTH, FONT, RES } from '../config';
 import { ParticleBudget } from './juice';
+import { frameSource } from '../assets/AssetLoader';
 import { CASTLE_FX, isMoonOrb, moonOrbClip, moonOrbLook, moonTrail, mouthAt, mouthGlow, resetRing, slideMarks, turnRingAlpha } from './castleFx';
 import { SkillProgView } from './skillProgView';
 import type { SkillFxConfig } from '@/content/skillFxSchemas';
@@ -118,7 +119,7 @@ export class FxView {
     g.lineStyle(5, COLORS.white, 0.9).strokeCircle(0, 0, r);
     g.lineStyle(3, COLORS.cyan, 0.9).strokeCircle(0, 0, r * 0.82);
     if (!this.reduceMotion()) this.scene.tweens.add({ targets: g, alpha: 0.45, scale: 1.08, duration: 260, yoyo: true, repeat: -1 });
-    this.scene.tweens.add({ targets: g, alpha: 0, delay: Math.max(0, ms - 250), duration: 250, onComplete: () => g.destroy() });
+    this.scene.tweens.add({ targets: g, alpha: 0, delay: Math.max(0, ms - 250), duration: 250, onComplete: () => (this.scene.tweens.killTweensOf(g), g.destroy()) });
   }
 
   /** Trúng đòn chí tử (heroHurt.lethal): vòng đỏ nổ ra + ‼️ lớn tại chỗ. */
@@ -190,9 +191,19 @@ export class FxView {
   backstabStar(x: number, y: number) {
     const key = 'fx_weapons.backstab_star.side';
     if (!this.scene.anims.exists(key)) return;
+    this.popMark(x, y, this.clipTexture(key), this.scene.anims.get(key).frames[0]!.frame.name, 1 / RES);
+  }
+
+  /** Sao choáng quái (K-643, K-251231-665): khung icons_skills.mark_stun thay glyph chữ '★', nảy/mờ như sao đòn hiểm (cao ≈ 34 px). */
+  stunStar(x: number, y: number) {
+    const src = frameSource(this.scene, 'icons_skills', 'mark_stun');
+    if (!src) return;
+    this.popMark(x, y, src.key, src.frame, 34 / this.scene.textures.getFrame(src.key, src.frame).height);
+  }
+
+  private popMark(x: number, y: number, texture: string, frame: string, k: number) {
     const x0 = x, y0 = y - 40;
-    const s = this.scene.add.sprite(x0, y0, this.clipTexture(key), this.scene.anims.get(key).frames[0]!.frame.name).setOrigin(0.5).setDepth(DEPTH.fx + 1);
-    const k = 1 / RES;
+    const s = this.scene.add.sprite(x0, y0, texture, frame).setOrigin(0.5).setDepth(DEPTH.fx + 1);
     const done = { targets: s, alpha: 0, delay: 560, duration: 260, onComplete: () => s.destroy() };
     if (this.reduceMotion()) return void (s.setScale(k), this.scene.tweens.add(done));
     s.setScale(0.6 * k);
@@ -294,13 +305,15 @@ export class FxView {
         // IN-58/IN-60: đổi hình theo vũ khí ở lớp hình (tên fx trong combat.json giữ nguyên vì golden băm tên). Gậy 1 tay = light_orb;
         // light_orb_big bán kính 14: Pháo = cannon_shot, Quyền trượng = scepter_orb (chiêu dùng light_orb_big bán kính 11 giữ nguyên); Nỏ = arrow → crossbow_bolt (đóng DQ-WV-04); Phi Tiêu = arrow → shuriken_star (K-251231-632).
         const wp = weaponOf(p.ownerSeat);
-        const fx = p.fx === 'light_orb' ? 'wand_bolt' : p.fx === 'light_orb_big' && p.radius === 14 ? (wp === 'beam_cannon' ? 'cannon_shot' : 'scepter_orb') : p.fx === 'light_orb_big' && p.radius === 11 ? 'kit_mage_set_10' : p.fx === 'arrow' && wp === 'crossbow' ? 'crossbow_bolt' : p.fx === 'arrow' && wp === 'shuriken' ? 'shuriken_star' : p.fx;
+        // S97-16: đạn Dược Sĩ theo vũ khí (cả chiêu `kit_alchemist_*` không có clip bay riêng): Bình Ném → bình, Vạc / Ống Phun → bong bóng.
+        const alch = (wp === 'flask' || wp === 'bubbler' || wp === 'cauldron') && (p.fx === 'light_orb' || p.fx.startsWith('kit_alchemist_'));
+        const fx = alch ? (wp === 'flask' ? 'flask_lob' : 'bubble_shot') : p.fx === 'light_orb' ? 'wand_bolt' : p.fx === 'light_orb_big' && p.radius === 14 ? (wp === 'beam_cannon' ? 'cannon_shot' : 'scepter_orb') : p.fx === 'light_orb_big' && p.radius === 11 ? 'kit_mage_set_10' : p.fx === 'arrow' && wp === 'crossbow' ? 'crossbow_bolt' : p.fx === 'arrow' && wp === 'shuriken' ? 'shuriken_star' : p.fx;
         const atlas = ['fx_ranged', 'fx_magic', 'fx_skills', 'fx_skills_ranger', 'fx_weapons'].find((a) => this.scene.anims.exists(`${a}.${fx}.side`));
         // B-293: thiếu atlas (chưa tải xong / đã nhả khi đổi vùng) thì KHÔNG vẽ hình thay, khung sau thử lại tới khi có clip đúng.
         if (!atlas) continue;
         s = this.scene.add.sprite(0, 0, this.clipTexture(`${atlas}.${fx}.side`)).play(`${atlas}.${fx}.side`).setScale(1 / RES);
         // Giảm chuyển động: đạn Nỏ/Pháo/Phi Tiêu (K-251231-632, không xoay) đứng ở khung 00.
-        if (this.reduceMotion() && (fx === 'crossbow_bolt' || fx === 'cannon_shot' || fx === 'shuriken_star')) (s.anims.stop(), s.setFrame(this.scene.anims.get(`${atlas}.${fx}.side`).frames[0]!.frame));
+        if (this.reduceMotion() && (fx === 'crossbow_bolt' || fx === 'cannon_shot' || fx === 'shuriken_star' || fx === 'flask_lob' || fx === 'bubble_shot')) (s.anims.stop(), s.setFrame(this.scene.anims.get(`${atlas}.${fx}.side`).frames[0]!.frame));
         this.shots.set(p.id, s);
       }
       // Khung đạn neo theo bóng dưới đất (y=112), viên đạn ở y≈64 → xoay theo hướng bay và bù neo để TÂM đạn trùng điểm va chạm.
@@ -329,7 +342,7 @@ export class FxView {
     if (!atlas) return this.burst(x, y, 0xffd23f, 10);
     const s = this.scene.add.sprite(x, y + 24, atlas).setScale(scale / RES).setDepth(DEPTH.fx);
     s.play(`${atlas}.${fx}.side`);
-    s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => s.destroy());
+    this.afterClip(s, `${atlas}.${fx}.side`, () => s.destroy());
   }
 
   /**
@@ -337,12 +350,12 @@ export class FxView {
    * nên dời xuống 48 px × tỉ lệ. `radius` (px thế giới) → phóng sao cho vòng vùng trong khung (54 px) khớp bán kính thật.
    * `holdMs` > 0: giữ khung cuối rồi mờ dần ở cuối (vùng làm chậm). Trả false nếu chưa có clip → bên gọi vẽ hình thay.
    */
-  skillClip(clip: string, x: number, y: number, o: { radius?: number; rot?: number; holdMs?: number; pivot?: [number, number]; flipY?: boolean; noProg?: boolean } = {}): boolean {
+  skillClip(clip: string, x: number, y: number, o: { radius?: number; rot?: number; holdMs?: number; pivot?: [number, number]; flipY?: boolean; noProg?: boolean; depth?: number; still?: boolean } = {}): boolean {
     return !!this.skillSprite(clip, x, y, o);
   }
 
   /** Như skillClip nhưng trả sprite (null nếu chưa có clip). `holdMs` < 0: giữ khung cuối tới khi bên gọi tự xóa. */
-  private skillSprite(clip: string, x: number, y: number, o: { radius?: number; rot?: number; holdMs?: number; depth?: number; pivot?: [number, number]; flipY?: boolean; noProg?: boolean } = {}): Phaser.GameObjects.Sprite | null {
+  private skillSprite(clip: string, x: number, y: number, o: { radius?: number; rot?: number; holdMs?: number; depth?: number; pivot?: [number, number]; flipY?: boolean; noProg?: boolean; still?: boolean } = {}): Phaser.GameObjects.Sprite | null {
     const key = ['fx_skills', 'fx_skills_ranger', 'fx_weapons'].map((a) => `${a}.${clip}.side`).find((k) => this.scene.anims.exists(k));
     if (!key) return null;
     const k = o.radius ? o.radius / 54 : 1;
@@ -358,21 +371,40 @@ export class FxView {
       .setFlipY(!!o.flipY)
       .setDepth(o.depth ?? (o.holdMs ? DEPTH.floorObjects + 2 : DEPTH.fx));
     s.play(key);
-    // Giảm chuyển động: hình trúng Nỏ/Pháo chỉ hiện khung 01 đứng yên ~150 ms.
-    if (this.reduceMotion() && (clip === 'crossbow_hit' || clip === 'cannon_hit')) {
+    // Giảm chuyển động: hình trúng Nỏ/Pháo và bong bóng nổ chỉ hiện khung 01 đứng yên ~150 ms.
+    if (this.reduceMotion() && (clip === 'crossbow_hit' || clip === 'cannon_hit' || clip === 'alc_bubble_pop')) {
       s.anims.stop();
       s.setFrame(this.scene.anims.get(key).frames[1]!.frame);
       this.scene.time.delayedCall(150, () => s.destroy());
       return s;
     }
-    s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
+    // Giảm chuyển động cho cỗ máy T4: khung 05 / 8 (vòng đã bung đủ cỡ) đứng yên rồi mờ.
+    if (o.still) {
+      s.anims.stop();
+      const frames = this.scene.anims.get(key).frames;
+      s.setFrame(frames[Math.floor(frames.length * 0.65)]!.frame);
+      this.scene.tweens.add({ targets: s, alpha: 0, delay: 200, duration: 250, onComplete: () => s.destroy() });
+      return s;
+    }
+    // K-251231-751: clip lặp của vùng sống đúng bằng vùng (holdMs); clip lặp của đòn một lần sống một vòng clip.
+    const loop = this.scene.anims.get(key).repeat === -1;
+    const end = () => {
       if (!o.holdMs) return s.destroy();
       if (o.holdMs < 0 || !s.active) return;
       this.scene.tweens.add({ targets: s, alpha: 0, delay: Math.max(0, o.holdMs - 300), duration: 300, onComplete: () => s.destroy() });
-    });
+    };
+    if (loop && o.holdMs) end();
+    else this.afterClip(s, key, end);
     // Chiêu kit_* theo mốc: thêm lớp mạnh dần chồng lên clip (không đổi clip / bán kính). Clip hình Lối (engineFxView) tắt bằng noProg.
-    if (!o.noProg) this.prog.layers(clip, x, y, { clone: s, key, hold: !!o.holdMs });
+    if (!o.noProg) this.prog.layers(clip, x, y, { clone: s, key, hold: loop || !!o.holdMs });
     return s;
+  }
+
+  /** Chạy `done` khi clip phát xong. Clip lặp không bao giờ báo xong → hẹn giờ đúng một vòng clip. */
+  private afterClip(s: Phaser.GameObjects.Sprite, key: string, done: () => void) {
+    const a = this.scene.anims.get(key);
+    if (a.repeat === -1) this.scene.time.delayedCall(a.duration, done);
+    else s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, done);
   }
 
   /** Trang atlas chứa khung đầu của clip (fx_skills có thể chia nhiều trang: fx_skills-0, fx_skills-1…). */
@@ -395,7 +427,8 @@ export class FxView {
   }
 
   /** Vùng kỹ năng (sự kiện zoneOn): clip theo fx (dash/vine/ice) + vòng màu mờ dần làm hình thay/viền vùng. */
-  skillZone(ev: { x: number; y: number; radius: number; ms: number; fx: string }) {
+  skillZone(ev: { x: number; y: number; radius: number; ms: number; fx: string }, follow?: () => { x: number; y: number }) {
+    if (ev.fx.startsWith('kit_alchemist_') || ev.fx.startsWith('tal_alchemist_')) return this.alchZone(ev, follow);
     const CLIP: Record<string, string> = { dash: 'thunder_step_2', vine: 'vine_trap_2', ice: 'ice_ring_2' };
     // Chiêu có clip riêng (IN-41a): fx = id clip. Vùng giữ (ms dài) giữ khung cuối; sóng nện (ms 400) phát một lần.
     if (!CLIP[ev.fx] && ev.fx.startsWith('kit_') && this.skillClip(ev.fx, ev.x, ev.y, { radius: ev.radius, holdMs: ev.ms > 1000 ? ev.ms : 0 })) {
@@ -422,6 +455,19 @@ export class FxView {
     if (!hasClip) g.lineStyle(3, col, 0.8).strokeCircle(ev.x, ev.y, ev.radius);
     this.scene.tweens.add({ targets: g, alpha: 0, delay: Math.max(0, ev.ms - 300), duration: 300, onComplete: () => g.destroy() });
     if (ev.fx === 'dash') this.burst(ev.x, ev.y, 0xffd23f, 12);
+  }
+
+  /** Vùng chiêu Dược Sĩ: vòng màu hệ (Độc lime / Y dược hồng) + bong bóng nổ. `follow` = vùng đi theo bé (REVIEW P10): vị trí lấy từ lớp hình, không thêm trường mạng. */
+  private alchZone(ev: { x: number; y: number; radius: number; ms: number; fx: string }, follow?: () => { x: number; y: number }) {
+    // Chiêu phụ Trấn Phái (AC-097-5-8): `tal_alchemist_loi1_f0` = Vạc Độc (hệ Độc), `_f1` = Phước Hồng (Y dược).
+    const col = ev.fx.includes('_doc_') || ev.fx === 'tal_alchemist_loi1_f0' ? 0xb6f03c : 0xff4f9a;
+    const at = follow?.() ?? ev;
+    const g = this.scene.add.graphics().setDepth(DEPTH.floorObjects + 1).setPosition(at.x, at.y);
+    g.fillStyle(col, 0.22).fillCircle(0, 0, ev.radius);
+    g.lineStyle(3, col, 0.85).strokeCircle(0, 0, ev.radius);
+    this.skillClip('alc_bubble_pop', at.x, at.y, { radius: ev.radius });
+    if (follow) this.scene.tweens.addCounter({ from: 0, to: 1, duration: ev.ms, onUpdate: () => { const p = follow(); g.setPosition(p.x, p.y); } });
+    this.scene.tweens.add({ targets: g, alpha: 0, delay: Math.max(0, ev.ms - 300), duration: 300, onComplete: () => g.destroy() });
   }
 
   /** Sấm Rền: vòng sóng sấm lan từ tâm tới bán kính choáng. */
@@ -533,7 +579,7 @@ export class FxView {
         .setDepth(DEPTH.fx);
       // Cung luôn vồng lên trên màn hình dù bay sang trái.
       s.setScale(Math.max(24, len) / 128 / RES, (Math.cos(ang) < 0 ? -1 : 1) / RES);
-      s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => s.destroy());
+      this.afterClip(s, key, () => s.destroy());
       // Mỗi lần nảy: clip trúng riêng của chiêu (<fx>_hit, lô 2) nếu có; không thì chớp cũ.
       if (!(ev.fx && this.skillClip(`${ev.fx}_hit`, ev.fromX, ev.fromY - 20))) this.oneShot('hit_magic', ev.fromX, ev.fromY, 0.7);
       return;
@@ -770,7 +816,7 @@ export class FxView {
     const s = this.scene.add.sprite(x, y + 48 * k, 'fx_enemies').setScale(k / RES).setDepth(o.depth ?? DEPTH.fx);
     s.play(key);
     if (o.loopMs) this.scene.tweens.add({ targets: s, alpha: 0, delay: Math.max(0, o.loopMs - 300), duration: 300, onComplete: () => s.destroy() });
-    else s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => s.destroy());
+    else this.afterClip(s, key, () => s.destroy());
     return true;
   }
 

@@ -42,6 +42,18 @@
    "rare": "#A399FF",
    "legendary": "#C6BFFF",
    "mythic": "#EEEBFF"
+  },
+  "yduoc": {
+   "uncommon": "#FF9E8A",
+   "rare": "#FF8FB1",
+   "legendary": "#FFB8CF",
+   "mythic": "#FFE3EC"
+  },
+  "doc": {
+   "uncommon": "#8FD14F",
+   "rare": "#A8F03C",
+   "legendary": "#C8FF6B",
+   "mythic": "#E8FFC2"
   }
  },
  "pieces2": {
@@ -54,7 +66,9 @@
    "swamp_mist": "mana",
    "citadel_gear": "atk",
    "castle_sunmoon": "hp",
-   "shadow_star": "speed"
+   "shadow_star": "speed",
+   "doctor_firefly": "mana",
+   "bubble_lab": "speed"
   },
   "pctByTier": {
    "uncommon": 0.02,
@@ -255,6 +269,55 @@
    }
   },
   "shadow_star": {
+   "2": {
+    "speed": 0.04
+   },
+   "4": {
+    "atk": 0.06
+   },
+   "6": {
+    "skillCost": -0.05,
+    "elementDamage": 0.08
+   },
+   "8": {
+    "speed": 0.03,
+    "atk": 0.03
+   },
+   "10": {
+    "atk": 0.04,
+    "speed": 0.03
+   },
+   "12": {
+    "atk": 0.02,
+    "speed": 0.02,
+    "skillCost": -0.02
+   }
+  },
+  "doctor_firefly": {
+   "2": {
+    "mana": 0.1
+   },
+   "4": {
+    "hp": 0.08
+   },
+   "6": {
+    "skillCost": -0.05
+   },
+   "8": {
+    "mana": 0.04,
+    "hp": 0.03
+   },
+   "10": {
+    "atk": 0.04,
+    "mana": 0.03
+   },
+   "12": {
+    "hp": 0.02,
+    "mana": 0.02,
+    "skillCost": -0.02
+   }
+  },
+  "bubble_lab": {
    "2": {
     "speed": 0.04
    },

@@ -9,7 +9,7 @@ import { GEAR_LIGHTS } from '../view/gearLights';
 import Phaser from 'phaser';
 import { pendingRitual } from '@/domain/character/skills';
 import { talentLaneOf, talentPendingRitual, talentQuestsFor, talentTreeOf } from '@/domain/character/talents';
-import { ATK_FRAME, attackPopupInfo, kitIconFrame, HOVER_MS, hideSkillPopup, hideSkillPopupGrace, lockedPopupInfo, showSkillPopup, skillPopupInfo, type PopupInfo } from '@/app/skillPopupApi';
+import { atkFrame, attackPopupInfo, kitIconFrame, HOVER_MS, hideSkillPopup, hideSkillPopupGrace, lockedPopupInfo, showSkillPopup, skillPopupInfo, type PopupInfo } from '@/app/skillPopupApi';
 import type { App } from '@/app/App';
 import { expToNext } from '@/domain/character/progression';
 import { Tile } from '@/sim/grid';
@@ -337,6 +337,7 @@ export class HudScene extends Phaser.Scene {
     this.objW = this.compact ? 310 : 380;
     this.swapCue = null;
     this.slotIcons = new Map();
+    this.svgAsked.clear(); // loader của lần dựng trước đã huỷ: xin nạp lại icon .svg
     this.team = undefined;
     this.netText = undefined;
     this.partyDots = [];
@@ -666,7 +667,7 @@ export class HudScene extends Phaser.Scene {
         const pic = (t.pic[i] ??= this.add.image(0, 0, src.key, src.frame));
         this.fitPortrait(pic.setVisible(true), src.head, c.w - 12 * u).setPosition(c.x + c.w / 2, c.y + c.w / 2 - 3 * u).setAlpha(dim);
       }
-      t.glyph[i]!.setText(CLASS_GLYPH[prof?.cls ?? ''] ?? '').setPosition(c.x + c.w - 8 * u, c.y + 8 * u).setFontSize(12 * u).setAlpha(dim);
+      t.glyph[i]!.setText(prof?.cls === 'alchemist' ? '' : (CLASS_GLYPH[prof?.cls ?? ''] ?? '')).setPosition(c.x + c.w - 8 * u, c.y + 8 * u).setFontSize(12 * u).setAlpha(dim);
       t.flag[i]!.setText(wait ? '⏳' : gone ? '📡' : down ? '💤' : '').setPosition(c.x + c.w / 2, c.y + c.h / 2 - 3 * u).setFontSize(22 * u);
       if (!o) continue;
       const frac = Math.max(0, Math.min(1, o.hp / (o.maxHp || 1)));
@@ -685,7 +686,8 @@ export class HudScene extends Phaser.Scene {
     const { x, y } = this.keyAt;
     const col = SEAT_COLORS[chip.seat % 3]!;
     const bg = this.add.circle(0, 0, 20, 0x14122b, 0.9).setStrokeStyle(3, col);
-    const glyph = this.add.text(-9, 0, CLASS_GLYPH[chip.cls ?? ''] ?? '🙂', { fontSize: '18px' }).setOrigin(0.5).setResolution(RES * this.K);
+    const face = chip.cls === 'alchemist' ? this.portraitSrc(chip.cls, this.maze.party?.info.profiles[chip.seat]?.g ?? 'm') : null; // S97-16: Dược Sĩ dùng chân dung, không emoji tạm (DQ-651-4)
+    const glyph = face ? this.add.image(-9, 0, face.key, face.frame).setDisplaySize(24, 24) : this.add.text(-9, 0, CLASS_GLYPH[chip.cls ?? ''] ?? '🙂', { fontSize: '18px' }).setOrigin(0.5).setResolution(RES * this.K);
     const ico = chip.icon === KEY_ICON ? this.keyIcon(11, 0, 20) : this.icon(11, 0, chip.icon, 20);
     const c = this.add.container(x, y + 44, [bg, glyph, ico]).setDepth(60);
     c.setData('teamChip', true);
@@ -1096,7 +1098,7 @@ export class HudScene extends Phaser.Scene {
   }
 
   private iconFrame(id: string): SlotView['icon'] {
-    const src = frameSource(this, 'icons_skills', id);
+    const src = this.skillSrc(id);
     if (!src) return null;
     const fr = this.textures.get(src.key).get(src.frame);
     return { id, src: fr.source.image as CanvasImageSource, x: fr.cutX, y: fr.cutY, w: fr.cutWidth, h: fr.cutHeight };
@@ -1468,8 +1470,8 @@ export class HudScene extends Phaser.Scene {
     const g = this.cdGfx.clear();
     const now = this.maze.world.time;
     const tv = this.touchUi;
-    if (tv) tv.setSlot('J', { label: jLabel[h.weapon] ?? 'Đánh', icon: tv ? this.iconFrame(ATK_FRAME[h.weapon] ?? `atk_${h.weapon}`) : null, cd: 0, dim: false, locked: false });
-    this.setSlotIcon(this.skillJ, ATK_FRAME[h.weapon] ?? `atk_${h.weapon}`);
+    if (tv) tv.setSlot('J', { label: jLabel[h.weapon] ?? 'Đánh', icon: tv ? this.iconFrame(atkFrame(h.weapon)) : null, cd: 0, dim: false, locked: false });
+    this.setSlotIcon(this.skillJ, atkFrame(h.weapon));
     const slots: [Phaser.GameObjects.Container, 'K' | 'L' | 'SPACE', string][] = [
       [this.skillK, 'K', 'Cấp 3'],
       [this.skillL, 'L', 'Cấp 40'],
@@ -1512,7 +1514,7 @@ export class HudScene extends Phaser.Scene {
         tv?.setSlot(key, { label: ritual ? 'Nghi thức' : locked, icon: null, cd: 0, dim: false, locked: true });
         continue;
       }
-      const iconId = sk.variantOf && !frameSource(this, 'icons_skills', sk.id) ? sk.variantOf : kitIconFrame(sk, (f) => !!frameSource(this, 'icons_skills', f)); // biến thể có icon riêng → dùng, thiếu → icon gốc
+      const iconId = sk.variantOf && !frameSource(this, 'icons_skills', sk.id) ? sk.variantOf : kitIconFrame(sk, (f) => !!frameSource(this, 'icons_skills', f), this.talentLane()); // biến thể có icon riêng → dùng, thiếu → icon gốc
       this.setSlotIcon(slot, iconId);
       const left = Math.max(0, (h.cooldownUntil[key] ?? 0) - now);
       slot.setAlpha(adv < 0 ? 0.5 : h.mana < h.skillCost(sk) ? 0.6 : 1);
@@ -1575,8 +1577,26 @@ export class HudScene extends Phaser.Scene {
     if (key === 'J') return attackPopupInfo(this.app.content, h.weapon, cls);
     const sk = h.skills[key];
     if (!sk) return cls ? lockedPopupInfo(this.app.content, key, cls, key === 'K' ? 3 : key === 'L' ? 40 : 50) : null;
-    const frame = sk.variantOf && !frameSource(this, 'icons_skills', sk.id) ? sk.variantOf : kitIconFrame(sk, (f) => !!frameSource(this, 'icons_skills', f));
+    const frame = sk.variantOf && !frameSource(this, 'icons_skills', sk.id) ? sk.variantOf : kitIconFrame(sk, (f) => !!frameSource(this, 'icons_skills', f), this.talentLane());
     return skillPopupInfo(sk, { frame, manaLow: h.mana < h.skillCost(sk), cdLeftMs: (h.cooldownUntil[key] ?? 0) - w.time, atk: h.atk, content: this.app.content });
+  }
+
+  private talentLane() {
+    const c = this.app.character;
+    return c ? talentLaneOf(this.app.content, c.classId, c.flags) : undefined;
+  }
+
+  private svgAsked = new Set<string>();
+  /** Nguồn hình của ô chiêu: khung atlas icons_skills, hoặc icon tab `.svg` (chiêu phụ Trấn Phái; chưa nạp thì nạp rồi ô tự vẽ lại). */
+  private skillSrc(id: string): { key: string; frame?: string } | null {
+    if (!id.endsWith('.svg')) return frameSource(this, 'icons_skills', id);
+    if (this.textures.exists(id)) return { key: id };
+    if (this.svgAsked.has(id)) return null; // đang nạp (hoặc nạp lỗi): không xếp hàng lại mỗi khung
+    this.svgAsked.add(id);
+    this.load.svg(id, `${import.meta.env.BASE_URL}${id}`, { width: 72, height: 72 });
+    this.load.once(`filecomplete-svg-${id}`, () => this.slotIcons.forEach((v) => v.id === id && (v.id = null)));
+    this.load.start();
+    return null;
   }
 
   /** Icon kỹ năng (atlas icons_skills, tên khung = id kỹ năng) trong ô; thiếu khung → giữ chữ phím ở giữa như cũ. */
@@ -1586,7 +1606,7 @@ export class HudScene extends Phaser.Scene {
     if (cur.id === skillId && this.slotIcons.has(slot)) return;
     this.slotIcons.set(slot, cur);
     cur.id = skillId;
-    const src = skillId ? frameSource(this, 'icons_skills', skillId) : null;
+    const src = skillId ? this.skillSrc(skillId) : null;
     const keyText = slot.list[1] as Phaser.GameObjects.Text;
     if (!src) {
       cur.img?.setVisible(false);
@@ -1810,7 +1830,7 @@ export class HudScene extends Phaser.Scene {
         });
       }
     }
-    this.hpText.setText(h.gearShield > 0 ? `${Math.ceil(h.hp)} / ${h.maxHp} (+${Math.ceil(h.gearShield)})` : `${Math.ceil(h.hp)} / ${h.maxHp}`);
+    this.hpText.setText(h.gearShield > 0 && h.gearShieldUntil > w.time ? `${Math.ceil(h.hp)} / ${h.maxHp} (+${Math.ceil(h.gearShield)})` : `${Math.ceil(h.hp)} / ${h.maxHp}`);
     this.goldText.setText((c?.gold ?? 0).toLocaleString('vi-VN'));
     this.keyText.setText(`× ${teamBag(w).keys}`); // kho đội: chìa của cả đội (n=1 = chìa của bé)
     this.updateSkillSlots();

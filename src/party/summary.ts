@@ -8,15 +8,15 @@ import { characterGear, characterStats } from '@/domain/items/equipment';
 import type { ItemRecord } from '@/domain/records';
 import type { HeroWeapon } from '@/sim/hero';
 import type { PartySeat } from '@/sim/world';
-import { CLS2_FLAG, COOP_FLAG, ENG_FLAG, SeatBase, SeatSummary } from '@/net/protocol';
+import { CLS2_FLAG, CLS3_FLAG, COOP_FLAG, ENG_FLAG, SeatBase, SeatSummary } from '@/net/protocol';
 import type { RoomView } from '@/net/room';
 import { talentEffectsOf, talentLive } from '@/domain/character/talents';
-import { engineLoadoutOf, laneOfLoadout } from '@/sim/engines/lanes';
+import { armorOption, engineLoadoutOf, laneOfLoadout } from '@/sim/engines/lanes';
 import type { EnginesOptions } from '@/sim/engines/types';
 import type { Stats } from '@/domain/character/stats';
 
-const WEAPON_OF: Record<string, HeroWeapon> = { sword: 'sword', hammer: 'hammer', bow: 'bow', crossbow: 'crossbow', gun: 'gun', wand: 'wand', scepter: 'scepter', beam_cannon: 'beam_cannon', dagger: 'dagger', shuriken: 'shuriken', claw: 'claw' };
-const FALLBACK_WEAPON: Record<string, HeroWeapon> = { guardian: 'sword', ranger: 'bow', mage: 'wand', assassin: 'dagger' };
+const WEAPON_OF: Record<string, HeroWeapon> = { sword: 'sword', hammer: 'hammer', bow: 'bow', crossbow: 'crossbow', gun: 'gun', wand: 'wand', scepter: 'scepter', beam_cannon: 'beam_cannon', dagger: 'dagger', shuriken: 'shuriken', claw: 'claw', flask: 'flask', cauldron: 'cauldron', bubbler: 'bubbler' };
+const FALLBACK_WEAPON: Record<string, HeroWeapon> = { guardian: 'sword', ranger: 'bow', mage: 'wand', assassin: 'dagger', alchemist: 'flask' };
 
 /** Vũ khí/khiên của nhân vật (cùng luật với MazeScene.applyWeapon). */
 export function weaponOf(content: Content, char: Pick<CharacterRecord, 'classId' | 'equipment'>, items: ReadonlyMap<string, ItemRecord>): { weapon: HeroWeapon; shield: boolean } {
@@ -54,7 +54,7 @@ export function buildSummary(content: Content, char: CharacterRecord, items: Rea
   }
   for (const k of ['K', 'L', 'SPACE'] as const) {
     const s = skills[k];
-    if (s) sum.skills[k] = { id: s.id, classId: s.classId, name: s.name.slice(0, 60), key: s.key, unlock: s.unlock, manaCost: s.manaCost, cooldownMs: s.cooldownMs, castMs: s.castMs, behavior: s.behavior, params: s.params, desc: s.desc.slice(0, 240), ...(s.variantOf ? { variantOf: s.variantOf } : {}) };
+    if (s) sum.skills[k] = { id: s.id, classId: s.classId, name: s.name.slice(0, 60), key: s.key, unlock: s.unlock, manaCost: s.manaCost, cooldownMs: s.cooldownMs, castMs: s.castMs, behavior: s.behavior, params: s.params, desc: s.desc.slice(0, 240), ...(s.variantOf ? { variantOf: s.variantOf } : {}), ...(s.element ? { element: s.element } : {}) };
   }
   // Bảo đảm hợp lệ trước khi gửi (kích thước/kiểu); lỗi lập trình thì ném sớm ở máy gửi, không phải ở host.
   return SeatSummary.parse(sum);
@@ -91,7 +91,7 @@ export function enginesForParty(content: Content, sums: readonly (SeatSummary | 
   if (!talentLive(content)) return null;
   const has = party.map((ls, i) => (ls === room.me ? sums[i]?.eng !== undefined : !!room.members.find((m) => m.seat === ls)?.f?.includes(ENG_FLAG)));
   if (!has.length || !has.every(Boolean)) return null;
-  return { lanes: sums.map((s) => (s?.eng ? laneOfLoadout(content, s.eng) : null)) };
+  return { lanes: sums.map((s) => (s?.eng ? laneOfLoadout(content, s.eng) : null)), ...armorOption(content) }; // Giáp do host quyết (TC-097G-9-4); khách không dựng cỗ máy
 }
 
 /**
@@ -119,4 +119,20 @@ export function cls2HostLock(room: Pick<RoomView, 'me' | 'host' | 'members'>): b
   if (room.me < 0 || room.me === room.host) return false;
   const h = room.members.find((m) => m.seat === room.host);
   return !!h?.hero && !h.f?.includes(CLS2_FLAG);
+}
+
+/**
+ * Ghế Dược Sĩ (0.9.7, S97-18, R2 của Ben): phòng có bé chọn nghề `alchemist` chỉ bắt đầu được khi MỌI máy (kể cả host) có cờ `cls3` ở `hello.f`.
+ * Máy 0.9.6 (không cờ) từ chối vũ khí `flask` / gặp `potion` ném lỗi → chặn từ sảnh. Không gộp với `cls2`. Không có Dược Sĩ → luôn true.
+ */
+export function cls3ForParty(room: Pick<RoomView, 'me' | 'members'>, meCls3: boolean): boolean {
+  if (!room.members.some((m) => m.hero?.cls === 'alchemist')) return true;
+  return room.members.every((m) => (m.seat === room.me ? meCls3 : !!m.f?.includes(CLS3_FLAG)));
+}
+
+/** Máy KHÁCH vào phòng mà host đã hello nhưng thiếu cờ `cls3` → không chọn được Dược Sĩ trong phòng đó (chép `cls2HostLock`). */
+export function cls3HostLock(room: Pick<RoomView, 'me' | 'host' | 'members'>): boolean {
+  if (room.me < 0 || room.me === room.host) return false;
+  const h = room.members.find((m) => m.seat === room.host);
+  return !!h?.hero && !h.f?.includes(CLS3_FLAG);
 }

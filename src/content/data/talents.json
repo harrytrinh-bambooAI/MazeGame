@@ -2330,6 +2330,397 @@
           ]
         }
       ]
+    },
+    {
+      "classId": "alchemist",
+      "kind": "class",
+      "branches": [
+        {
+          "id": "loi1",
+          "dir": "L",
+          "label": "Lối Độc Lan",
+          "el": "tv",
+          "nodes": [
+            {
+              "id": "loi1.1",
+              "name": "Độc Xa",
+              "tier": 1,
+              "kind": "minor",
+              "cost": 1,
+              "requires": [],
+              "gate": {
+                "level": 10,
+                "story": "TL-alchemist-10"
+              },
+              "effect": {
+                "param": "range",
+                "delta": 0.05,
+                "cap": 0.05
+              },
+              "icon": "🧪↗",
+              "fx": [
+                "📏 chiêu Độc bay xa +5 %"
+              ]
+            },
+            {
+              "id": "loi1.2",
+              "name": "Độc Nảy",
+              "tier": 2,
+              "kind": "major",
+              "cost": 1,
+              "requires": [
+                "loi1.1"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-alchemist-20"
+              },
+              "effect": {
+                "param": "jumps",
+                "delta": 1,
+                "cap": 1
+              },
+              "icon": "🧪➕",
+              "fx": [
+                "➕ nảy thêm +1"
+              ]
+            },
+            {
+              "id": "loi1.f0",
+              "name": "Vạc Độc",
+              "tier": 3,
+              "kind": "major",
+              "cost": 2,
+              "requires": [
+                "loi1.2"
+              ],
+              "gate": {
+                "level": 30,
+                "story": "TL-alchemist-30"
+              },
+              "excludes": [
+                "loi1.f1"
+              ],
+              "skillId": "slow_zone",
+              "skill": {
+                "id": "tal_alchemist_loi1_f0",
+                "classId": "alchemist",
+                "name": "Vạc Độc",
+                "key": "L",
+                "unlock": "talent_aux",
+                "manaCost": 20,
+                "cooldownMs": 8000,
+                "castMs": 300,
+                "behavior": "slow_zone",
+                "params": {
+                  "aheadTiles": 1,
+                  "radius": 128,
+                  "durationMs": 5000,
+                  "slowMul": 1,
+                  "poisonStacks": 1,
+                  "poisonMax": 2,
+                  "poisonEveryMs": 1000,
+                  "poisonMs": 5000,
+                  "fx": "tal_alchemist_loi1_f0"
+                },
+                "element": "doc",
+                "desc": "Vùng độc nhẹ 5 giây trước mặt, chồng tối đa 2 lớp.",
+                "descShort": "Vùng độc nhẹ."
+              },
+              "icon": "🧪🫧",
+              "fx": [
+                "🫧 thêm chiêu vùng độc nhẹ 5 s"
+              ]
+            },
+            {
+              "id": "loi1.f1",
+              "name": "Vùng Hồi",
+              "tier": 3,
+              "kind": "major",
+              "cost": 2,
+              "requires": [
+                "loi1.2"
+              ],
+              "gate": {
+                "level": 30,
+                "story": "TL-alchemist-30"
+              },
+              "excludes": [
+                "loi1.f0"
+              ],
+              "skillId": "slow_zone",
+              "skill": {
+                "id": "tal_alchemist_loi1_f1",
+                "classId": "alchemist",
+                "name": "Vùng Hồi",
+                "key": "L",
+                "unlock": "talent_aux",
+                "manaCost": 22,
+                "cooldownMs": 9000,
+                "castMs": 300,
+                "behavior": "slow_zone",
+                "params": {
+                  "aheadTiles": 0,
+                  "radius": 160,
+                  "durationMs": 5000,
+                  "slowMul": 1,
+                  "healTeamPct": 0.01,
+                  "healEveryMs": 500,
+                  "fx": "tal_alchemist_loi1_f1"
+                },
+                "element": "yduoc",
+                "desc": "Vùng hồi nhẹ 5 giây quanh mình.",
+                "descShort": "Vùng hồi nhẹ."
+              },
+              "icon": "🧪❤",
+              "fx": [
+                "❤ thêm chiêu vùng hồi nhẹ 5 s"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "loi2",
+          "dir": "L",
+          "label": "Lối Độc Tích",
+          "el": "tv",
+          "nodes": [
+            {
+              "id": "loi2.1",
+              "name": "Độc Chồng",
+              "tier": 1,
+              "kind": "major",
+              "cost": 2,
+              "requires": [],
+              "gate": {
+                "level": 10,
+                "story": "TL-alchemist-10"
+              },
+              "effect": {
+                "param": "stack",
+                "delta": 1,
+                "cap": 1
+              },
+              "icon": "🧪🫧➕",
+              "fx": [
+                "➕ chồng thêm 1 lớp độc"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "vk1",
+          "dir": "V",
+          "label": "Vũ khí Bình Ném",
+          "weapon": "flask",
+          "nodes": [
+            {
+              "id": "vk1.1",
+              "name": "Bình Nhanh",
+              "tier": 1,
+              "kind": "minor",
+              "cost": 1,
+              "requires": [],
+              "gate": {
+                "level": 10,
+                "story": "TL-alchemist-10"
+              },
+              "effect": {
+                "param": "cdr",
+                "delta": 0.03,
+                "cap": 0.03
+              },
+              "icon": "🧪⏱",
+              "fx": [
+                "⏱ hồi chiêu nhanh +3 %"
+              ]
+            },
+            {
+              "id": "vk1.2",
+              "name": "Bình Nổ",
+              "tier": 3,
+              "kind": "major",
+              "cost": 3,
+              "requires": [
+                "vk1.1"
+              ],
+              "gate": {
+                "level": 30,
+                "story": "TL-alchemist-30"
+              },
+              "effect": {
+                "param": "radius",
+                "delta": 1.0,
+                "cap": 1.0
+              },
+              "icon": "🧪💥",
+              "fx": [
+                "💥 bong bóng nổ rộng +1,0"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "vk2",
+          "dir": "V",
+          "label": "Vũ khí Vạc Thuốc",
+          "weapon": "cauldron",
+          "nodes": [
+            {
+              "id": "vk2.1",
+              "name": "Vạc Rộng",
+              "tier": 1,
+              "kind": "minor",
+              "cost": 2,
+              "requires": [],
+              "gate": {
+                "level": 10,
+                "story": "TL-alchemist-10"
+              },
+              "effect": {
+                "param": "radius",
+                "delta": 0.5,
+                "cap": 0.5
+              },
+              "icon": "🧪🫧💥",
+              "fx": [
+                "💥 vùng rộng +0,5"
+              ]
+            },
+            {
+              "id": "vk2.2",
+              "name": "Vạc Lâu",
+              "tier": 2,
+              "kind": "major",
+              "cost": 2,
+              "requires": [
+                "vk2.1"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-alchemist-20"
+              },
+              "effect": {
+                "param": "dur",
+                "delta": 1000,
+                "cap": 1000
+              },
+              "icon": "🧪🫧⏱",
+              "fx": [
+                "⏱ bong bóng ở lâu +1 s"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "vk3",
+          "dir": "V",
+          "label": "Vũ khí Ống Phun",
+          "weapon": "bubbler",
+          "nodes": [
+            {
+              "id": "vk3.1",
+              "name": "Ống Dài",
+              "tier": 3,
+              "kind": "major",
+              "cost": 3,
+              "requires": [],
+              "gate": {
+                "level": 30,
+                "story": "TL-alchemist-30"
+              },
+              "effect2": {
+                "param": "count",
+                "delta": 1,
+                "cap": 1
+              },
+              "effect": {
+                "param": "range",
+                "delta": 0.05,
+                "cap": 0.05
+              },
+              "icon": "🧪📏",
+              "fx": [
+                "📏 thêm 1 bong bóng, xa +5 %"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ht1",
+          "dir": "H",
+          "label": "Hỗ trợ thuốc",
+          "nodes": [
+            {
+              "id": "ht1.1",
+              "name": "Áo Trắng",
+              "tier": 1,
+              "kind": "minor",
+              "cost": 2,
+              "requires": [],
+              "gate": {
+                "level": 10,
+                "story": "TL-alchemist-10"
+              },
+              "effect": {
+                "param": "def",
+                "delta": 0.15,
+                "cap": 0.15
+              },
+              "icon": "🧥",
+              "fx": [
+                "🛡 giáp +15 %"
+              ]
+            },
+            {
+              "id": "ht1.2",
+              "name": "Bước Thuốc",
+              "tier": 2,
+              "kind": "major",
+              "cost": 2,
+              "requires": [
+                "ht1.1"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-alchemist-20"
+              },
+              "effect": {
+                "param": "baseSpeed",
+                "delta": 0.06,
+                "cap": 0.06
+              },
+              "icon": "👟",
+              "fx": [
+                "👟 chạy nhanh +6 %"
+              ]
+            },
+            {
+              "id": "ht1.3",
+              "name": "Hồi Thuốc",
+              "tier": 3,
+              "kind": "major",
+              "cost": 2,
+              "requires": [
+                "ht1.2"
+              ],
+              "gate": {
+                "level": 30,
+                "story": "TL-alchemist-30"
+              },
+              "effect": {
+                "param": "hpRegenPct",
+                "delta": 0.0075,
+                "cap": 0.0075
+              },
+              "icon": "💖",
+              "fx": [
+                "💖 tự hồi máu"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

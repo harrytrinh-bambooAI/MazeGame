@@ -17,6 +17,8 @@ import type { SimEvent } from '@/sim/types';
 import { STEP_MS, World, type WorldSnapshot } from '@/sim/world';
 import { BossView3, EnemyView3, HeroView3, PetView3 } from './actors';
 import { FollowCamera } from './camera';
+import { domIcon } from '@/game/input/TouchControls';
+import { engineClipRadius, EngineParticleBudget, engineStyleOf, tierFx } from '@/game/view/engineFx';
 import { FxView } from './fx';
 import { Hud3 } from './hud';
 import { KeyInput, makeTouch } from './input';
@@ -29,8 +31,8 @@ import { PAL, toX, toZ } from './units';
 const AUTOSAVE_MS = 30_000;
 const MAX_STEPS = 6;
 const MAX_STEPS_FAST = 40;
-const CLASS_NAME: Record<string, string> = { guardian: 'Hộ vệ', ranger: 'Xạ thủ', mage: 'Pháp sư', assassin: 'Sát Thủ' };
-const CLASS_COLOR: Record<string, string> = { guardian: '#2F6BFF', ranger: '#2E8B57', mage: '#6A3DE8', assassin: '#8676EA' };
+const CLASS_NAME: Record<string, string> = { guardian: 'Hộ vệ', ranger: 'Xạ thủ', mage: 'Pháp sư', assassin: 'Sát Thủ', alchemist: 'Dược Sĩ' };
+const CLASS_COLOR: Record<string, string> = { guardian: '#2F6BFF', ranger: '#2E8B57', mage: '#6A3DE8', assassin: '#8676EA', alchemist: '#FF4F9A' };
 
 export interface RunData {
   charId: string;
@@ -107,8 +109,8 @@ export class Render3dRun {
     const weaponId = char.equipment.weapon;
     const item = weaponId ? view.items.get(weaponId) : undefined;
     const type = item ? content.itemTemplates.get(item.templateId)?.weaponType : undefined;
-    const map: Record<string, HeroWeapon> = { sword: 'sword', hammer: 'hammer', bow: 'bow', crossbow: 'crossbow', gun: 'gun', wand: 'wand', scepter: 'scepter', beam_cannon: 'beam_cannon', dagger: 'dagger', shuriken: 'shuriken', claw: 'claw' };
-    const fallback: Record<string, HeroWeapon> = { guardian: 'sword', ranger: 'bow', mage: 'wand', assassin: 'dagger' };
+    const map: Record<string, HeroWeapon> = { sword: 'sword', hammer: 'hammer', bow: 'bow', crossbow: 'crossbow', gun: 'gun', wand: 'wand', scepter: 'scepter', beam_cannon: 'beam_cannon', dagger: 'dagger', shuriken: 'shuriken', claw: 'claw', flask: 'flask', cauldron: 'cauldron', bubbler: 'bubbler' };
+    const fallback: Record<string, HeroWeapon> = { guardian: 'sword', ranger: 'bow', mage: 'wand', assassin: 'dagger', alchemist: 'flask' };
     const h = this.world.hero;
     h.weapon = (type && map[type]) || fallback[char.classId] || 'sword';
     h.hasShield = !!char.equipment.shield && !!view.items.get(char.equipment.shield);
@@ -251,6 +253,7 @@ export class Render3dRun {
     if (w.boss && this.boss) this.boss.update(w.boss, alpha, now, dt, w.vision.isVisible(w.boss.pos.x, w.boss.pos.y));
     if (w.pet && this.pet) this.pet.update(w.pet, alpha, now, dt);
     this.props.update(now, dt);
+    this.engBudget.beginFrame();
     this.fx.update(now, dt, alpha, this.cam.camera, window.innerWidth, window.innerHeight);
     // Ngày/đêm: giảm sáng, trời tối hơn, đom đóm rõ hơn.
     const night = w.hasDayNight ? w.clock.nightness : 0;
@@ -293,6 +296,8 @@ export class Render3dRun {
     this.fx.shake = Math.max(this.fx.shake, k);
   }
 
+  private readonly engBudget = new EngineParticleBudget();
+
   private onEvent(ev: SimEvent) {
     const { app, fx } = this;
     const w = this.world;
@@ -333,7 +338,7 @@ export class Render3dRun {
         fx.line(ev.fromX, ev.fromY, ev.toX, ev.toY, PAL.orangeHot, 0.18, 220);
         break;
       case 'enemyStunned':
-        fx.number(ev.x, ev.y, '★', '#FFD23F');
+        fx.number(ev.x, ev.y, domIcon('icons_skills', 'mark_stun', 30), '#FFD23F'); // K-643: khung atlas thay glyph chữ
         break;
       case 'heroHeal':
         fx.number(ev.x, ev.y, `+${ev.amount}`, '#9BFF3C');
@@ -345,12 +350,26 @@ export class Render3dRun {
       case 'gearShield':
         if (ev.absorbed === 0) fx.number(ev.x, ev.y, `Khiên +${ev.amount}`, '#2DE2FF');
         break;
-      case 'enemyHit':
+      case 'enemyHit': {
         fx.number(ev.x, ev.y, String(ev.damage), ev.killed ? '#FFD23F' : '#FFFFFF', ev.killed);
-        fx.burst(ev.x, ev.y, PAL.cyan, 8, 4);
+        const eng = ev.eng && app.character ? engineStyleOf(app.content, app.character.classId, app.character.flags) : null;
+        if (eng && eng.tier >= 4) {
+          // Cỗ máy T4 (AC-097G-6-5): 2 vòng màu hệ + màu phụ của Lối, mảnh màu hệ trong trần 60 / khung; giảm chuyển động = vòng đứng yên.
+          const r = engineClipRadius(eng.tier);
+          const second = eng.lane ? parseInt(eng.lane.color2.slice(1), 16) : eng.color;
+          const n = this.engBudget.take(tierFx(eng.tier).particles);
+          if (n > 0) {
+            if (fx.reduceMotion) fx.zone(ev.x, ev.y, r, 450, eng.color);
+            else fx.shockwave(ev.x, ev.y, r, eng.color);
+            fx.zone(ev.x, ev.y, r * 0.6, 300, second);
+            fx.burst(ev.x, ev.y, eng.color, Math.ceil(n / 2), 5);
+            fx.burst(ev.x, ev.y, second, Math.floor(n / 2), 5);
+          }
+        } else fx.burst(ev.x, ev.y, PAL.cyan, 8, 4);
         this.enemies.get(ev.uid)?.flash(now);
         this.shake(0.05);
         break;
+      }
       case 'blocked':
         fx.number(ev.x, ev.y, 'KENG!', '#FF7A1A');
         fx.burst(ev.x, ev.y, PAL.white, 6, 3);
@@ -495,11 +514,16 @@ export class Render3dRun {
     }
   }
 
+  /** K-796: như MazeScene (HOTFIX-0421) — đang trừ bình thì không nhận lệnh uống thứ hai. */
+  private drinking = false;
   private async drinkPotion() {
     const h = this.world.hero;
-    if (this.paused || h.state === 'down') return;
+    if (this.paused || h.state === 'down' || this.drinking) return;
     if (h.hp >= h.maxHp) return this.hud.toast('Máu đang đầy.');
-    const r = await this.app.cmd<{ effect: { type: string; amount: number }; left: number }>('inventory.useConsumable', { consumableId: 'hp_potion' });
+    this.drinking = true;
+    const r = await this.app
+      .cmd<{ effect: { type: string; amount: number }; left: number }>('inventory.useConsumable', { consumableId: 'hp_potion' })
+      .finally(() => (this.drinking = false));
     if (!r) return;
     const heal = Math.round(h.maxHp * r.effect.amount);
     h.hp = Math.min(h.maxHp, h.hp + heal);

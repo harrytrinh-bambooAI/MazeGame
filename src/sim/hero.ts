@@ -5,11 +5,11 @@ import { NO_GEAR, type CombatGear } from '@/domain/items/equipment';
 import type { KitCombat } from '@/domain/character/classKit';
 import type { Vec } from './grid';
 import type { Facing4 } from './types';
-import type { BuffId } from './buffs';
+import { ALCH_BUFF_CAP, BUFFS, type AlchBuffKind, type AlchBuffSrc, type BuffId } from './buffs';
 
 export type HeroState = 'idle' | 'run' | 'attack' | 'cast' | 'hurt' | 'block' | 'down';
-export type HeroWeapon = 'sword' | 'hammer' | 'bow' | 'crossbow' | 'gun' | 'wand' | 'scepter' | 'beam_cannon' | 'dagger' | 'shuriken' | 'claw';
-export const RANGED_WEAPONS: readonly HeroWeapon[] = ['bow', 'crossbow', 'gun', 'wand', 'scepter', 'beam_cannon', 'shuriken'];
+export type HeroWeapon = 'sword' | 'hammer' | 'bow' | 'crossbow' | 'gun' | 'wand' | 'scepter' | 'beam_cannon' | 'dagger' | 'shuriken' | 'claw' | 'flask' | 'cauldron' | 'bubbler';
+export const RANGED_WEAPONS: readonly HeroWeapon[] = ['bow', 'crossbow', 'gun', 'wand', 'scepter', 'beam_cannon', 'shuriken', 'flask', 'bubbler'];
 
 export class Hero {
   pos: Vec;
@@ -81,6 +81,8 @@ export class Hero {
   gearShield = 0;
   gearShieldUntil = 0;
   gearShieldReadyAt = 0;
+  /** K-753 Khiên bong bóng dùng chung `gearShield`; tới hạn này (còn khiên) thì khiên bộ đồ chưa bật đè lên. 0 = chưa dùng. */
+  itemShieldUntil = 0;
   /** Xuyên (bộ Lữ Khách Gió): đạn đánh thường xuyên thêm 1 quái, sát thương sau xuyên × hệ số này; 0 = không. */
   pierceMul = 0;
   /** Phép hỗ trợ (bộ Tinh Tú): dùng kỹ năng → sao rơi xuống quái gần nhất; hệ số value, hồi chiêu. */
@@ -99,6 +101,9 @@ export class Hero {
   /** K-590 nút vũ khí Sát Thủ: tốc đạn đánh thường +`projSpeed`, nảy thêm `bounceAdd` (chỉ phi tiêu có nảy). Nghề cũ: 0. */
   projSpeed = 0;
   bounceAdd = 0;
+  /** Dược Sĩ · Ống Dài: đòn thường thêm bong bóng / tầm × (1 + `shotRange`). Nghề khác: 0. */
+  shotAdd = 0;
+  shotRange = 0;
   /** Hồi máu: tỉ lệ HP tối đa mỗi giây; phần lẻ cộng dồn tới khi đủ 1 máu. */
   hpRegenPct = 0;
   hpRegenAcc = 0;
@@ -130,6 +135,10 @@ export class Hero {
   /** K-393 vật bổ trợ (cờ `buffDrops`): hạn (ms sim) từng loại đang chạy; `buffLive` = cờ bật (ảnh mạng gửi `bf`). Cờ tắt → rỗng, sim không đổi. */
   buffUntil: Partial<Record<BuffId, number>> = {};
   buffLive = false;
+  /** K-746 Giày Gió: mức tăng, hạn (ms sim), trần tốc của nghề. null = chưa dùng (máy khách: chủ phòng chưa gửi `wb` → không hiểu món này). */
+  boots: { amt: number; until: number; cap: number } | null = null;
+  /** S97-13 buff Dược Sĩ (PD-666): danh sách nguồn {ghế × chiêu, loại, mức, hạn}; đọc tại chỗ dùng, KHÔNG sửa chỉ số gốc (applyGear / applyKit gọi lại không cộng đôi). Nghề cũ: rỗng. */
+  alchBuff: AlchBuffSrc[] = [];
   buffRegenAcc = 0;
   downAt = 0;
   /** Quãng đường chạy tích lũy — phát âm bước chân. */
@@ -204,6 +213,8 @@ export class Hero {
     this.backstabMul = k.backstabMul ?? 0;
     this.projSpeed = k.projSpeed ?? 0;
     this.bounceAdd = k.bounceAdd ?? 0;
+    this.shotAdd = k.shotAdd ?? 0;
+    this.shotRange = k.shotRange ?? 0;
     this.kitAtkSpeed = k.atkSpeed ?? 1;
     this.kitProjSpeed = k.projSpeedMul ?? 1;
     this.kitDmgMul = k.dmgMul ?? 1;
@@ -265,6 +276,38 @@ export class Hero {
   /** Vật bổ trợ `id` còn hiệu lực lúc `now`. */
   buffOn(id: BuffId, now: number): boolean {
     return now < (this.buffUntil[id] ?? 0);
+  }
+
+  /** Ghi buff Dược Sĩ: cùng nguồn + cùng loại thì GHI ĐÈ (làm mới, không chồng); nguồn hết hạn được dọn. */
+  addAlchBuff(src: string, kind: AlchBuffKind, amt: number, until: number, now: number) {
+    this.alchBuff = this.alchBuff.filter((b) => b.until > now && !(b.src === src && b.kind === kind));
+    this.alchBuff.push({ src, kind, amt, until });
+  }
+
+  /** Tổng buff Dược Sĩ loại `kind` còn hạn lúc `now`, kẹp trần (PD-666: cộng dồn mọi nguồn, không nhân). */
+  alchAmt(kind: AlchBuffKind, now: number): number {
+    if (!this.alchBuff.length) return 0;
+    let sum = 0;
+    for (const b of this.alchBuff) if (b.kind === kind && b.until > now) sum += b.amt;
+    return Math.min(ALCH_BUFF_CAP, sum);
+  }
+
+  /** Mức tăng (0 = không) của buff `damage` / `speed` lúc `now`: LẤY LỚN NHẤT giữa vật bổ trợ K-393 và tổng Dược Sĩ (AC-097-3-13, không nhân, không cộng). */
+  buffAmt(id: 'damage' | 'speed', now: number): number {
+    const k = this.buffOn(id, now) ? BUFFS[id].amount : 0;
+    return this.alchBuff.length ? Math.max(k, this.alchAmt(id, now)) : k;
+  }
+
+  /** Tốc độ chạy (px/s) lúc `now` với hệ số `factor` (ô, boss, vùng chậm, đánh/niệm/đỡ): host (`updateHero`) và máy khách tự đoán dùng chung. */
+  runSpeed(factor: number, now: number): number {
+    const v = this.speed * factor * (1 + this.buffAmt('speed', now)); // K-393 + buff Dược Sĩ: lấy lớn nhất
+    const b = this.boots;
+    return b && now < b.until ? Math.max(v, this.bootsSpeed(b.amt, b.cap) * factor) : v;
+  }
+
+  /** K-746: tốc (chưa nhân hệ số ô) khi đi Giày Gió; chịu trần tốc nhưng không bao giờ làm chậm đi. */
+  bootsSpeed(amt: number, cap: number): number {
+    return Math.min(this.speed * (1 + amt), Math.max(this.speed, cap));
   }
 
   invulnerable(now: number) {

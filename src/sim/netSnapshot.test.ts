@@ -218,7 +218,7 @@ describe('chuyển quyền host · dựng World chuẩn từ ảnh', () => {
     const m = mirrorOf(sc);
     const mirror = new NetMirror(m);
     const seats = buildWorld(sc, 3).heroes.map((h) => ({ stats: { maxHp: h.maxHp } as never, weapon: h.weapon, hasShield: h.hasShield, skills: h.skills }));
-    return { w: promoteMirror(mirror, frame, seats, rngSeed), mirror };
+    return { w: promoteMirror(mirror, frame, seats, rngSeed, null), mirror };
   };
   const fullFrame = (host: World) => mergeSnap(emptyFrame(), JSON.parse(JSON.stringify(host.netFull())));
   const run = (w: World, ticks: number) => {

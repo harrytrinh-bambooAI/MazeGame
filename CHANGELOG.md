@@ -88,6 +88,114 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Chốt 10 quyết định còn thiếu cho đợt 0.9.2 và điền số vào bản yêu cầu (gợi ý Lối bằng 3 biểu tượng, huy hiệu vai, thưởng nhiệm vụ đội, giây hạ bước khi rớt mạng, chia nhóm tổ 6 bé, số đích 4 khoản nợ): chỉ tài liệu, game không đổi (Mia, K-251229-342).
 - Viết yêu cầu đợt 0.9.2 (19 mục: chuỗi phép nối nhau, 3 Lối thứ hai, đổi Lối, gợi ý Lối, nhiệm vụ đội Hội Đom Đóm, huy hiệu vai, tổ 6 bé ở làng, 4 việc còn nợ từ 0.9.1): chỉ thêm tài liệu, game không đổi (Celine, K-251229-338).
 - Chốt phạm vi đợt 0.9.2 (chỉ tài liệu, game không đổi): tách 0.9.2a (Lối thứ hai cho 3 nghề, đổi Lối, gợi ý Lối) và 0.9.2b (tổ 6 bé ở làng, nhiệm vụ Hội Đom Đóm, huy hiệu vai), đặt mục tiêu đo cho 4 khoản nợ của 0.9.1, và sửa lại quyết định cũ: tính năng Lối đã bật từ 0.9.1, chỉ chiêu cuối tầng 4 còn khoá (Mia, B-K-251229-337)
+
+## [0.9.7] · 2027-01-01
+- Nội bộ: sửa cách dựng một ca kiểm tự động đổi Kiếm ↔ Búa (tắt Tự mặc đồ trong ca); game không đổi (K-251231-837).
+- Nội bộ: sửa 3 ca kiểm tự động về đổi vũ khí đổi bộ chiêu (dựng sai, game không lỗi: cả Búa, Gậy 2 tay, Súng, Nỏ, Pháo, Phi Tiêu, Móng Vuốt, Vạc Thuốc, Ống Phun đều đổi đúng bộ chiêu) (K-251231-810).
+- Sửa: trên điện thoại màn thấp, Kho chiêu của Pháp Sư khi có chiêu phụ Trấn Phái không còn bị cắt mất hàng cuối; bé thấy đủ 4 hàng chiêu mà không phải cuộn (K-251231-778).
+- Nội bộ: vũ khí Dẫn Lối (quà mốc) của Sát Thủ và Dược Sĩ được gắn khoá nghề như các món cùng nghề; bé chơi không thấy gì đổi (K-251231-828).
+- Nội bộ: sửa một bài kiểm tự động cũ theo luật mở tầng 4; tầng 4 vẫn khoá, bé chơi y như cũ (K-251231-818).
+- Sửa: bấm "Dùng" hai lần thật nhanh (đèn lồng, Giày Gió, Khiên bong bóng, bình máu ở bản 3D) chỉ mất 1 món (K-251231-796).
+- Sửa (chơi chung qua mạng): một bé rời hẳn, bé khác vào trùng chỗ rồi đổi chủ phòng thì Thẻ Đội vẫn hiện đúng bé đã chơi (K-251231-796).
+- Sửa (chơi chung qua mạng): đang chờ chủ phòng cho món (Giày Gió / Khiên bong bóng) mà bé bấm thêm hoặc rời màn thì không còn hiện câu "Chưa cần" sai (K-251231-796).
+- Nội bộ: gộp bản Dược Sĩ 0.9.7 với nhánh Giáp Cỗ Máy trên nhánh tích hợp riêng, tầng 4 vẫn khoá nên bé chơi y như cũ (K-251231-775).
+- Nội bộ: thêm kiểm tự động cho chỉ số giữa ván chơi chung và món Giày Gió / Khiên bong bóng (K-251231-774).
+- Sửa (chơi chung qua mạng): đổi đồ giữa màn, khiên bộ đồ vẫn giữ mức trần như lúc vào phòng (K-251231-774).
+- Sửa (chơi chung qua mạng): bé mới vào phòng trùng số ghế của bé đã rời không còn làm Thẻ Đội hiện sai bé (K-251231-774).
+- Sửa (chơi chung qua mạng): bé không phải chủ phòng dùng Giày Gió / Khiên bong bóng thì món chỉ bị trừ khi chủ phòng đã cho tác dụng; phòng đổi sang chủ phòng bản cũ không còn mất món (K-251231-774).
+- Sửa lỗi nhẹ máy: vật bổ trợ đã nhặt không còn chuyển động ngầm sau khi biến mất, chơi lâu trong một màn không bị dồn (K-251231-766).
+- Sửa lỗi: hiệu ứng của cỗ máy và của vài chiêu (quầng sáng, vòng phép) giờ tự tắt khi hết đòn hoặc hết vùng, không còn chồng đống trên màn suốt ván (nhẹ máy, đỡ che hình) (K-251231-751).
+- Đổi câu mô tả chiêu ném bình sức mạnh của Dược Sĩ: «một mình thì dùng cho mình» thay cho «tự uống» (PD-705, K-251231-753).
+- Sửa: Khiên bong bóng nay dùng được trong mê cung (Balo → Vật phẩm dùng → Dùng): đỡ đòn bằng 30 % máu tối đa trong 15 giây; đang có khiên lớn hơn thì không mất món. Số khiên hết hạn không còn đứng lại trên thanh máu (K-251231-753).
+- Sửa (chơi chung qua mạng): đổi chủ phòng giữa màn, các bạn giữ nguyên sức mạnh vừa lên cấp / vừa đổi đồ (sát thương, giáp, tốc chạy, máu tối đa), không bị hồi đầy máu nhầm (K-251231-756).
+- Nội bộ: kiểm tự động dấu 💤 trên quái bằng vùng ngủ gật thật của Vạc Thuốc (K-251231-744).
+- Sửa (chơi chung qua mạng): bạn (không phải chủ phòng) lên cấp hay đổi đồ, đổi vũ khí giữa màn nay có tác dụng ngay: đầy máu khi lên cấp, sát thương, giáp, chiêu mới, tốc chạy và hình vũ khí đúng, hết trượt người (K-251231-745).
+- Sửa: bảng giải thích chiêu phụ Vạc Độc, Vùng Hồi, Màn Đêm không còn khuyên "đặt vùng chậm" (K-251231-744).
+- Sửa: Giày gió nay dùng được trong mê cung (Balo → Vật phẩm dùng → Dùng): chạy nhanh hơn 15 % trong 20 giây; đang không nhanh thêm được thì không mất giày (K-251231-746).
+- Bản 3D thử nghiệm: Dược Sĩ mặc giáp than chì viền hồng neon như bản 2D, không còn trắng xám (K-251231-732).
+- Kho chiêu: hàng Độc, Y dược và Trấn Phái có huy hiệu riêng; 11 chiêu phụ Trấn Phái của Hộ Vệ, Pháp Sư, Xạ Thủ mỗi chiêu một hình riêng, bé nhìn là phân biệt được (K-251231-732).
+- Sửa: ô chiêu phụ không còn trống hình sau khi xoay máy lúc đang nạp; bật giảm chuyển động thì bong bóng nổ đứng yên; quái đã hạ không còn gửi dấu 💤 qua mạng (K-251231-744).
+- Dược Sĩ (thử nghiệm): Vạc Độc luôn đủ 12 nhịp độc dù tung lúc nào, không còn lúc thiếu một nhịp (K-251231-744).
+- Sửa (chơi chung qua mạng): máy khách nhặt 👟 tăng tốc không còn bị trượt người khi thả cần (K-251231-727).
+- Dược Sĩ chưa mở: quái chậm vì đứng trong Bong Bóng Ngủ Gật (Vạc Thuốc) hay Vạc Bong Bóng Lớn nay cũng hiện 💤, ra khỏi vùng thì tắt (S97-16).
+- Dược Sĩ, Sát Thủ: tới mốc cốt truyện nay được tặng vũ khí Dẫn Lối như các nghề khác.
+- Dược Sĩ chưa mở: 4 món đổi tên cho khớp hình: «Mũ Bác Sĩ Robot», «Dây Chuyền Cánh Hồng», «Ống Phun Thuốc Hồng», «Áo Giáp Bác Sĩ Robot».
+- Dược Sĩ chưa mở: bộ Pháp Chế Bong Bóng có hình riêng cho cả 13 món (giáp than chì tròn, bình chứa và ống dẫn neon xanh chanh).
+- Dược Sĩ chưa mở: bộ Thầy Thuốc Đom Đóm có hình riêng cho cả 13 món (giáp trắng cánh nhọn, dấu cộng neon hồng).
+- Dược Sĩ, Sát Thủ: Bình Ném, Vạc Thuốc, Ống Phun và dao găm nhặt ở các vùng nay có hình riêng trong Balo, không còn ô trống.
+- Sửa: pop-up chiêu vùng độc / hồi máu không còn ghi "Làm chậm 0%".
+- Sửa: chiêu phụ của cây Trấn Phái không còn ô trống ở nút bấm, bảng chiêu và pop-up (Hộ Vệ, Pháp Sư, Cung Thủ dùng hình Lối đang chọn).
+- Dược Sĩ (thử nghiệm): chiêu Độc không còn thỉnh thoảng hụt nhịp trừ máu cuối cùng.
+- Dược Sĩ chưa mở: chơi chung, máy của bạn cũng thấy 💤 trên quái đang bị chiêu Độc làm chậm (S97-16).
+- Dược Sĩ (thử nghiệm): quái đã đủ lớp độc đứng trong Vạc Bong Bóng Lớn không còn bị kéo dài độc mãi (cả 3 dạng vạc).
+- Nội bộ: nút cây Trấn Phái Dược Sĩ cũng được kiểm tự động qua đúng đường vào trận như 4 nghề kia.
+- Sửa: dấu ✔ trên cây Trấn Phái gọn lại đúng cỡ, không còn đè sang nút bên cạnh.
+- Dược Sĩ chưa mở: vùng Vạc Độc (lime) và Phước Hồng (hồng) của cây Trấn Phái nay khác màu, bé phân biệt được (S97-16).
+- Dược Sĩ chưa mở: máy tự chơi (bot đo cân bằng) biết ném bình buff cho bạn gần nhất và dùng chiêu Độc; nghề cũ không đổi (S97-16).
+- Dược Sĩ chưa mở: bật ?cls3 thấy hình thật ở thẻ nghề, chân dung, nút đánh / chiêu, đạn bình và bong bóng, vùng Vạc đi theo bé, icon buff trên đầu bạn, dấu độc và 💤 trên quái; màu nghề hồng #FF4F9A (S97-16).
+- Dược Sĩ (thử nghiệm): tab Trấn Phái dùng icon bình thuốc riêng.
+- Sửa: cây Trấn Phái Sát Thủ và Dược Sĩ đã hiện kim cương điểm và màu nghề (trước bị trong suốt).
+- Cây Trấn Phái Dược Sĩ (thử nghiệm): xếp lại 13 nút cho cân hai bên, không dính nhau.
+- Sửa chữ (Dược Sĩ thử nghiệm): mô tả Độc Tích Lớp và Dịch Bùng Phát không ghi số lớp nữa, vì có nút Độc Chồng thì số đổi.
+- Sửa (Dược Sĩ thử nghiệm): mua nút Độc Chồng không còn làm chiêu Độc nổ yếu đi hay Vạc Bong Bóng Lớn mạnh quá mức.
+- Nội bộ: thêm kiểm tự động để nút Ống Dài của Dược Sĩ luôn tới được máy chủ phòng khi chơi chung.
+- Chơi chung: "Đi tiếp" / "Chơi lại" bị chặn vì có máy bản cũ thì hiện 🔒🔄 (nhắc cập nhật) thay vì báo lỗi chung.
+- Dược Sĩ (thử nghiệm): đổi tên 2 nút trong cây Trấn Phái, «Độc Xa» và «Vùng Hồi».
+- Dược Sĩ (chưa mở): icon và hiệu ứng Y dược đổi từ xanh bạc hà sang hồng neon #FF4F9A cho khớp hình nhân vật; hiệu ứng Độc dược dùng đúng lime #B6F03C; hình không đổi, không có tim (K-251231-679).
+- Trấn Phái (chuẩn bị, đang khoá): 6 chiêu lớn tầng 4 có hình riêng trong Kho chiêu và trên nút bấm (khiên ba cánh, sét xoè nanh, mũi tên phá giáp, giáo cắm đất, vòng cầu lửa, tên nối ba quái) thay cho hình tạm của Lối (K-251231-747).
+- Trấn Phái (chuẩn bị, đang khoá tới khi cân bằng xong): hiệu ứng cỗ máy tầng 4 của 6 Lối to hơn hẳn tầng 3 và nằm dưới chân quái nên không che quái hay vùng báo đòn; Lối của Hộ vệ có vòng giáp thép và mũi giáo màu xanh cyan mới thay khiên vàng; giảm chuyển động thì hình đứng yên rồi mờ; bản 3D cũng có vòng nổ tầng 4 (Heather, K-251231-725 C9).
+- Trấn Phái (chuẩn bị, đang khoá): cây có thêm ô tầng 4 cho bé thấy đã mở hay chưa (ổ khoá cấp 40, cuộn Thử Lòng, cần 2 nút Lối), chiêu lớn tầng 4 có hình riêng trong Kho chiêu; bỏ dòng chữ "mở sớm ở cấp 35" (K-251231-725 C8).
+- Nội bộ: nhật ký ván ghi riêng đòn của cỗ máy lên quái và boss để đo cân bằng; bé chơi y như cũ (K-251231-741).
+- Nội bộ: thêm bài kiểm Giáp Cỗ Máy lên boss (thử thách, boss bất tử, giữ thanh Giáp, sai cấu hình); bé chơi y như cũ (K-251231-741).
+- Nội bộ: thêm bài kiểm "giống 0.9.6" khi pháp sư, xạ thủ cầm đúng gậy và cung, và mọi đòn / chiêu đánh boss không kích cỗ máy khi Giáp chưa mở; bé chơi y như cũ (K-251231-741).
+- Nội bộ (Giáp Cỗ Máy, chưa mở): đòn cỗ máy đánh boss được đánh dấu riêng để đo cân bằng tách được khỏi đòn của bé; bé chơi y như cũ (K-251231-741).
+- Nội bộ: thêm bài kiểm chiêu do Lối CHUỖI tự thả lên boss (tính như chiêu bé bấm: đúng mana, hồi chiêu, không chịu trần cỗ máy), bé chơi y như cũ (K-251231-729).
+- Trấn Phái (chuẩn bị, đang khoá tới khi cân bằng xong): tầng 4 sẽ tự mở khi Lối đã lên tầng 3 và bé qua Thử Lòng cấp 40, không tốn điểm, kèm chiêu lớn trong Kho chiêu (K-251231-725 C7).
+- Sửa (chơi chung): khi đổi chủ phòng giữa ván, cỗ máy của các bé (và Giáp khi mở) vẫn chạy tiếp thay vì mất hẳn; thanh Giáp dồn lại từ đầu, công đánh boss của từng bé được giữ, khiên đồ không còn dày hơn mức cho phép (K-251231-733).
+- Giáp Cỗ Máy khi chơi chung (chưa mở): trước đây chơi chung không hề có Giáp, giờ máy chủ phòng gắn Giáp cho cả đội với một trần chung; đổi chủ phòng không làm boss vỡ giáp dồn; khi hạ boss có thêm số phần trăm công của từng bé (S97-19, bước C6).
+- Sửa (chơi chung): chiêu không còn bị mất hệ (Độc dược, Y dược, Ám, Gió) khi gửi cho máy chủ phòng; bản chơi hiện chưa bật khắc hệ nên bé chơi y như cũ (K-251231-719).
+- Nội bộ: bài kiểm "giống từng bit" của cỗ máy không còn báo đỏ giả khi máy đang tải nặng (K-251231-719).
+- Nội bộ: gộp bản 0.9.7 (đủ Dược Sĩ) vào nhánh Giáp Cỗ Máy (K-251231-719).
+- Giáp Cỗ Máy (chưa mở): phần sát thương vượt trần lên boss dồn thành thanh, thanh đầy thì boss vỡ giáp với vòng sóng nổ (chỉ là hình, boss không bị choáng); lúc boss bất tử hoặc giơ khiên thì không dồn (S97-19, bước C5).
+- Giáp Cỗ Máy (chưa mở), sửa theo soát lại: quái tinh anh máu rất ít vẫn bị trừ ít nhất 1 máu mỗi giây, khiên pha lê vẫn vỡ như cũ khi đã chạm trần, quái biến mất khỏi màn thì xoá thanh giáp, bảng số gõ sai khoá thì báo lỗi ngay; thêm bài kiểm để chắc khi chưa bật Giáp thì y như bản 0.9.6 (S97-19).
+- Giáp Cỗ Máy lên boss (chưa mở, chỉ khi bật T4): cỗ máy giờ đánh được boss và được đòn của bé lên boss kích hoạt, mỗi giây chỉ trừ tối đa 4 % máu boss (mức khó thì ít hơn), lúc boss bất tử hoặc giơ khiên thì không tính; khi chưa bật thì y như cũ (S97-19, bước C4).
+- Chuẩn bị Giáp Cỗ Máy lên boss (chưa mở): tách phần trừ máu của boss thành một hàm chung, không đổi cách boss nhận đòn nên bé chơi y như cũ (S97-19, bước C3).
+- Giáp Cỗ Máy lên quái tinh anh (chưa mở, chỉ khi bật T4): cỗ máy chỉ trừ tối đa 10 % máu tinh anh mỗi giây, phần thừa dồn thành thanh, thanh đầy thì tinh anh vỡ giáp và choáng 1 giây; quái thường và khi chưa bật thì y như cũ (S97-19, bước C2).
+- Giáp Cỗ Máy (chưa mở): thêm bảng số trần sát thương và vỡ giáp cho cỗ máy lên boss / quái tinh anh (số tạm), chưa bật nên bé chơi y như cũ (S97-19, bước C1).
+- Chuẩn bị Giáp Cỗ Máy (chưa mở): chụp sẵn "dấu vân tay" các trận có cỗ máy, boss và quái tinh anh của bản 0.9.6 để chắc chắn khi chưa bật Giáp thì bé chơi y như cũ (S97-19, bước C0).
+- Icon tab Trấn Phái riêng cho Dược Sĩ (chưa mở): bình thuốc độc lime ánh mắt dữ, huy hiệu dấu cộng hồng; kèm bản soát cây Trấn Phái Dược Sĩ và vị trí nút mới cân hai bên để Dev chép (Dom, K-251231-714).
+- Nội bộ: chuyển kiểm tự động của lời mời / ván kế về đúng lớp mã.
+- Sửa (Dược Sĩ thử nghiệm): 5 bong bóng của Ống Phun bay chụm lại (rộng 3° thay vì 12°), đứng trước quái là trúng đủ 5.
+- Nội bộ: thêm kiểm tự động để sảnh luôn chặn bắt đầu khi đội có máy bản cũ không hiểu nghề mới.
+- Sửa (Dược Sĩ thử nghiệm): sát thương nổ và nổ lan của độc nay cũng được tính là hệ Độc dược (nhận thưởng bộ).
+- Sửa (Dược Sĩ thử nghiệm): 4 chiêu Độc dạng Vạc nay nhận thưởng +% của bộ Pháp Chế Bong Bóng khi đánh boss.
+- Sửa (chơi chung, Dược Sĩ thử nghiệm): đổi chủ phòng khi quái đang dính độc không còn làm quái mất máu dồn cả đống.
+- Sửa (chơi chung, Dược Sĩ thử nghiệm): bé ở máy khách được uống Chạy Nhanh không còn bị giật / trượt khi thả cần.
+- Sửa (Sát Thủ): "Chơi tiếp", "Về làng" và mời bạn giữa ván cũng chặn khi trong đội có máy bản cũ không hiểu nghề Sát Thủ.
+- Sửa (Dược Sĩ, thử nghiệm): "Chơi tiếp", "Về làng" và mời bạn giữa ván cũng chặn như ở sảnh khi trong đội có máy bản cũ (trước đây bạn máy cũ bị kẹt ngoài ván).
+- Sửa (Dược Sĩ, thử nghiệm): Dịch Bùng Phát dạng Vạc nổ tối đa 3 lần cho cả lần dùng chiêu (trước đây đám đông có thể nổ hàng chục lần).
+- Dược Sĩ (chưa mở): chiêu Độc dược / Y dược có vòng sáng mạnh dần theo mốc như các nghề khác (lime và hồng neon), quái bị Dược Sĩ hạ tan thành đom đóm lime; trước đây thiếu bảng nên có thể lỗi (K-251231-679).
+- Dược Sĩ (chưa mở): chùm bình buff dạng Ống Phun rộng góc toàn phần 60° (nửa góc 30°), số tạm (S97-15).
+- Vạc Bong Bóng Lớn dạng Vạc của Dược Sĩ (chưa mở) giờ đi theo bạn Dược Sĩ trong 6 giây thay vì đứng yên; các dạng khác và 4 nghề cũ không đổi (S97-15).
+- Chơi nhóm có Dược Sĩ (chưa mở): máy thấy vòng buff trên bạn và quái dính độc; phòng có Dược Sĩ mà có máy bản cũ thì không bắt đầu được, ghế hiện khoá 🔒 (S97-18, bước C11).
+- Dược Sĩ có cây Trấn Phái 13 nút "Bình thuốc" (bật bằng ?cls3): chiêu Độc bay xa hơn, nảy thêm, chồng thêm độc; nút theo 3 loại vũ khí và hỗ trợ; chọn 1 trong 2 chiêu phụ Vạc Độc (vùng độc nhẹ) hoặc Phước Hồng (vùng hồi nhẹ cho bạn).
+- Dược Sĩ chưa mở: vùng Vạc Bong Bóng Lớn không còn kéo dài độc khi quái đã đủ lớp của vùng (nhịp thêm lớp 950 / 1150 ms để vẫn đủ 6 / 5 lớp); đủ 6 lớp chung thì vẫn làm mới độc (K-251231-674).
+- Dược Sĩ chưa mở: 2 bộ đồ Thầy Thuốc Đom Đóm (hồng đào) và Pháp Chế Bong Bóng (xanh lime), mỗi bộ 10 đồ + 3 vũ khí; chỉ rơi cho Dược Sĩ, bộ lime +8% sát thương hệ Độc dược khi mặc đủ 6 món; hình và số là tạm (S97-15).
+- Chiêu của nghề Dược Sĩ (chưa mở) đã có thể ném bình buff cho bạn gần nhất (một mình thì rơi lên mình) và gây độc: độc nhảy sang quái kề, chồng lớp rồi nổ, vùng độc thêm lớp theo chu kỳ; chiêu của 4 nghề cũ không đổi (S97-13, bước C5).
+- Buff cho bạn của nghề Dược Sĩ (chưa mở): tăng sát thương / chạy nhanh / giáp, cộng dồn nhiều nguồn tới tối đa +30 % mỗi loại, cùng nguồn không chồng; gặp vật bổ trợ cùng loại thì lấy cái lớn hơn; thú cưng không nhận; Hộ vệ cầm khiên vẫn đỡ đòn như cũ (S97-13, bước C4).
+- Độc bám quái cho nghề Dược Sĩ (chưa mở): quái dính độc mất máu mỗi nửa giây, tối đa 6 lớp, độc không làm boss chậm hay ngủ gật; nghề cũ không đổi (S97-13, bước C3).
+- Dược Sĩ chưa mở: đủ 10 chiêu Độc / Y dược × 3 vũ khí (30 ô) theo bảng số, mỗi chiêu có hệ Độc dược hoặc Y dược; số là số tạm, độc / buff chạy khi cơ chế mới nối xong (S97-14, S97-15).
+- Dược Sĩ chưa mở: chơi thử bằng ?cls3 ở chế độ 3D không còn sập, nhân vật có áo màu xanh bạc hà riêng (review Ben R1, K-251231-674).
+- Dược Sĩ chưa mở: đòn thường 3 vũ khí đúng bảng số (Bình Ném nổ 1 ô, Vạc Thuốc quét quanh mình 2 ô, Ống Phun 5 bong bóng tầm 4 ô); đạn tầm xa có thêm khoá nổ vùng tuỳ chọn, vũ khí cũ y nguyên (S97-15).
+- Dược Sĩ chưa mở: thưởng bộ "sát thương hệ" nay tính cho chiêu hệ Độc dược (cùng đường với hệ Ám), có test lên quái và boss; Y dược không ăn thưởng (S97-14).
+- Dược Sĩ vẫn ẩn: thẻ chọn nghề chỉ hiện khi bật ?cls3; rà các chỗ ghi cứng nghề / vũ khí (biểu tượng 🧪, màu, đồ khởi đầu Bình Rêu, hình đầu tạm dùng hình Pháp sư) để chọn Dược Sĩ không lỗi (S97-12).
+- Nền nghề Dược Sĩ (chưa mở, chỉ chơi thử bằng ?cls3): thêm nghề, 3 vũ khí Bình Ném / Vạc Thuốc / Ống Phun, bản lưu lên bản 5; chỉ số và đồ là số tạm chờ cân bằng, bé chơi thường chưa thấy gì (S97-12).
+- Icon nghề Dược Sĩ (chưa mở): màu lime độc dược đổi sang đúng màu nghề đã chốt #B6F03C, xanh bạc hà Y dược giữ nguyên, hình không đổi (K-251231-679).
+- Bộ 28 icon cho nghề Dược Sĩ (chưa mở): 3 vũ khí, 10 chiêu Độc / Y dược, 13 nút cây Trấn Phái, dấu độc và dấu ngủ gật 💤 trên quái; bong bóng lime vui, bình thuốc hồng, không đáng sợ (Heather, K-251231-652).
+- Hình nghề Dược Sĩ (chưa bật trong game): anh hùng giáp trắng kiểu bác sĩ robot, kính hồng, ném bình thuốc lime, khuấy vạc, phun bong bóng, khiên hồng khi buff, ngã ra bong bóng không máu; kèm chân dung, đạn bình / bong bóng, ảnh mẫu 2 bộ đồ và bảng 10 chỗ gắn hình (Dom, K-251231-651).
+- Icon Dược Sĩ vẽ lại kiểu anh hùng ngầu (ống thuốc giáp thép, quả cầu năng lượng, chữ thập năng lượng xanh bạc hà thay tim hồng); thêm hình hiệu ứng Dược Sĩ (nổ "bụp", vòng buff, vệt chạy nhanh, khiên năng lượng); phi tiêu Sát Thủ có hiệu ứng trúng riêng; sao choáng trên quái là hình thật thay ký tự ★ ở cả bản 2D và 3D (Heather, K-251231-665).
+- Hình nghề Dược Sĩ vẽ lại kiểu anh hùng ngầu: giáp than chì, hồng chỉ còn đèn neon, tấm che mặt chữ V và mặt nạ thở, dấu cộng y tế thay tim; chân dung nền tối (Dom, K-251231-686).
+
 ## [0.9.6] · 2026-12-31
 - Sao vàng đòn hiểm của Sát Thủ giờ là hình vẽ riêng (sao vàng viền mực, vệt chém tím Ám) thay cho ký tự chữ, vẫn nảy lên rồi mờ; bật giảm chuyển động thì đứng yên rồi mờ (Heather, K-251231-640).
 - Sửa 3 ca kiểm chỉ số nghề cũ kỹ (Pháp sư máu 95→80, công 13→14; Xạ thủ tốc 220→228; sức mạnh Pháp sư 469) theo bản sắc 3 nghề đã duyệt K-587; chỉ đổi bài kiểm, game và golden không đổi (Justin, K-251231-641).

@@ -6,6 +6,7 @@ import { charPanel } from '@/app/charPanelApi';
 import { kitIconFrame } from '@/app/skillPopupApi';
 import { CLASS_KIT_LIVE, kitFormIds, kitLoadout, kitSkillsOf, kitVault, kitWeaponOf } from '@/domain/character/classKit';
 import { characterPower } from '@/domain/character/power';
+import { talentLaneOf } from '@/domain/character/talents';
 import { characterStats, SET_TIER_LIVE } from '@/domain/items/equipment';
 import { CloseX } from './closeX';
 import { useKeyboardNav, useStore } from './hooks';
@@ -22,6 +23,7 @@ function KitGuide({ app, c }: { app: App; c: NonNullable<ReturnType<App['service
   const weapon = kitWeaponOf(app.content, c, app.service.view(c.id)?.items ?? new Map());
   const lines = kitVault(app.content, c.classId, c.level, c.flags, weapon).map((l) => l.name);
   const slots = kitLoadout(app.content, c.classId, c.level, c.flags, weapon);
+  const lane = talentLaneOf(app.content, c.classId, c.flags);
   return (
     <ul class="cp-guide" data-testid="char-panel-guide">
       <li data-testid="guide-next">🔓 {next ? <>Cấp <b>{next}</b> mở chiêu mới</> : 'Đã mở hết chiêu'} <small>({levels.join(' · ')})</small></li>
@@ -33,7 +35,7 @@ function KitGuide({ app, c }: { app: App; c: NonNullable<ReturnType<App['service
         return (
           <li key={i} class="cp-skill" data-testid={`guide-skill-${i + 1}`}>
             <i aria-hidden="true">{i + 1}</i>
-            <Icon atlas="icons_skills" frame={kitIconFrame(s as { id: string; kitOnly?: boolean; from?: string }, hasSkillIcon)} size={24} />
+            <Icon atlas="icons_skills" frame={kitIconFrame(s as { id: string; kitOnly?: boolean; from?: string }, hasSkillIcon, lane)} size={24} />
             <b>{s.name.split(' ·')[0]}</b>
             {dmg ? <span title="Sát thương theo Tấn công">⚔ ATK ×{dmg}</span> : <span>🛡</span>}
             <span title="Hồi chiêu">⏱ {Math.round(s.cooldownMs / 100) / 10}s</span>

@@ -254,6 +254,8 @@ export class App {
   /** Cờ `coop` (0.9.3, E2-9/E2-10): nhiệm vụ đội — máy báo cờ `coop` cho phòng + chủ phòng thấy thẻ «Hai Đèn». Mặc định TẮT; bật thử bằng `?coop`. */
   /** Cờ `cls2` (0.9.6, S96-07): nghề Sát Thủ (thẻ chọn nghề + cờ `hello.f`). Mặc định TẮT = y như 0.9.5; bật thử bằng `?cls2`. */
   readonly cls2 = typeof location !== 'undefined' && new URLSearchParams(location.search).has('cls2');
+  /** Cờ `cls3` (0.9.7, S97-12): nghề Dược Sĩ (thẻ chọn nghề + cờ `hello.f`). Mặc định TẮT = y như 0.9.6; bật thử bằng `?cls3`. */
+  readonly cls3 = typeof location !== 'undefined' && new URLSearchParams(location.search).has('cls3');
   readonly coop = typeof location !== 'undefined' && new URLSearchParams(location.search).has('coop');
   private lobbyKeepTimer: ReturnType<typeof setTimeout> | null = null;
   /** Chỉ hook test (`__mca.load`): hạt giống cho màn kế tiếp (dùng một lần) — cùng hạt giống + cùng input → cùng ván. */
@@ -1037,15 +1039,34 @@ export class App {
   /** Vật phẩm dùng được ngay trong balo khi đang ở mê cung (hiệu ứng mê cung: đèn lồng). Bình máu dùng nút 🧪 riêng. */
   canUseInMaze(consumableId: string): boolean {
     const type = (this.content.consumables.get(consumableId)?.effect as { type?: string } | undefined)?.type;
-    return type === 'vision';
+    return type === 'vision' || type === 'speed' || type === 'shield';
   }
+
+  /** K-796: món đang dùng dở (chờ chủ phòng / chờ lệnh trừ) — bấm lại cùng món thì bỏ qua, không mất 2 món. */
+  private busyItems?: Set<string>;
 
   /** US-VIS-05: dùng vật phẩm có hiệu ứng mê cung từ balo — trừ 1 món rồi báo MazeScene áp hiệu ứng. */
   async useInMaze(consumableId: string): Promise<boolean> {
-    const r = await this.cmd<{ effect: AppEvents['consumableUsed']['effect']; left: number }>('inventory.useConsumable', { consumableId });
-    if (!r) return false;
-    this.bus.emit('consumableUsed', { consumableId, effect: r.effect });
-    return true;
+    const busy = (this.busyItems ??= new Set());
+    if (busy.has(consumableId)) return false;
+    busy.add(consumableId);
+    try {
+      const type = (this.content.consumables.get(consumableId)?.effect as { type?: string } | undefined)?.type;
+      if (type === 'speed' || type === 'shield') {
+        const ok = await this.useProbe?.(type);
+        if (!ok) {
+          // K-796: null = đang chờ chủ phòng (hoặc đã rời ván) → im lặng.
+          if (ok !== null) this.toast(type === 'speed' ? '👟 Chưa nhanh thêm được, để dành nhé.' : '🛡️ Chưa cần thêm khiên, để dành nhé.', 'info');
+          return false;
+        }
+      }
+      const r = await this.cmd<{ effect: AppEvents['consumableUsed']['effect']; left: number }>('inventory.useConsumable', { consumableId });
+      if (!r) return false;
+      this.bus.emit('consumableUsed', { consumableId, effect: r.effect });
+      return true;
+    } finally {
+      busy.delete(consumableId);
+    }
   }
 
   closeBag() {
@@ -1070,6 +1091,8 @@ export class App {
   /** Nhắc nhiệm vụ bằng giọng (VOICE-NUDGE-01, chỉ máy mình): bộ đếm thuần ở voiceNudge.ts; màn chơi gắn `nudgeProbe` cho mục tiêu hiện tại. */
   readonly nudge = new VoiceNudge(voiceNudgeData as NudgeData);
   nudgeProbe: (() => NudgeSnap | null) | null = null;
+  /** K-746/753: màn chơi trả lời "món này (loại hiệu ứng) dùng lúc này có tác dụng không" (hỏi TRƯỚC khi trừ món). null = không màn nào áp được. */
+  useProbe: ((type: 'speed' | 'shield') => boolean | Promise<boolean | null>) | null = null;
   /** Một nhịp của bộ nhắc (tách ra để test giả lập thời gian). */
   nudgeTick(dt: number) {
     const st = this.store.get();

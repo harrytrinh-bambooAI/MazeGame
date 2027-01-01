@@ -7,13 +7,15 @@
 // • Dữ liệu riêng của boss và cơ chế vùng (mỗi module một kiểu) đi qua `reflect`/`assign`: duyệt các trường dữ liệu của chính đối tượng
 //   (số, chuỗi, mảng/đối tượng JSON, Set) — module mới không cần viết mã mạng.
 // Số liệu được lượng tử: vị trí px nguyên, hướng 1/100, thời gian ms 2 chữ số.
-import { BUFF_IDS } from './buffs';
+import { ALCH_BUFF_CAP, BUFF_IDS } from './buffs';
 import { Enemy, type EnemyState } from './enemy';
 import type { Vec } from './grid';
 import type { Hero, HeroState } from './hero';
 import type { Pet } from './pet';
 import type { Projectile, HeroShot, PartySeat, World } from './world';
 import type { SimEvent } from './types';
+import { Engines } from './engines';
+import type { EnginesOptions } from './engines/types';
 
 export type Rec = Record<string, number | string | boolean | null | number[] | Record<string, unknown>>;
 
@@ -62,7 +64,7 @@ export interface NetSnap {
 
 const HERO_STATES: HeroState[] = ['idle', 'run', 'attack', 'cast', 'hurt', 'block', 'down'];
 const ENEMY_STATES: EnemyState[] = ['idle', 'chase', 'telegraph', 'attack', 'recover', 'hurt', 'dead', 'return', 'transform'];
-const WEAPONS = ['sword', 'hammer', 'bow', 'gun', 'wand', 'scepter', 'crossbow', 'beam_cannon', 'dagger', 'shuriken', 'claw'] as const; // chỉ thêm cuối: chỉ số cũ giữ nguyên
+const WEAPONS = ['sword', 'hammer', 'bow', 'gun', 'wand', 'scepter', 'crossbow', 'beam_cannon', 'dagger', 'shuriken', 'claw', 'flask', 'cauldron', 'bubbler'] as const; // chỉ thêm cuối: chỉ số cũ giữ nguyên
 const F4 = ['down', 'side', 'up'] as const;
 const TRAP_PHASE = ['hidden', 'warn', 'active', 'retract'] as const;
 const PET_STATES = ['follow', 'alert', 'beam'] as const;
@@ -218,14 +220,32 @@ function heroRec(h: Hero, time: number): Rec {
     cp: [qi(h.checkpoint.x), qi(h.checkpoint.y)],
     // K-393: hạn vật bổ trợ theo thứ tự BUFF_IDS — chỉ khi cờ `buffDrops` (cờ tắt: bản ghi y như cũ).
     ...(h.buffLive ? { bf: BUFF_IDS.map((id) => q2(h.buffUntil[id] ?? 0)) } : {}),
+    // K-746 Giày Gió = [hạn, %, trần tốc]. Gửi cả khi chưa dùng: máy khách biết chủ phòng hiểu món này rồi mới trừ. Máy cũ bỏ qua khoá lạ.
+    ...(h.buffLive ? { wb: h.boots ? [q2(h.boots.until), Math.round(h.boots.amt * 100), Math.round(h.boots.cap)] : [0, 0, 0] } : {}),
     // S96-13: Sát Thủ — hạn ẩn thân + hạn Màn Đêm; CHỈ khi còn hạn (> time; K-590 L3, nghề cũ: bản ghi y như 0.9.5). Hết hạn gửi [0,0] một lần (xem build).
     ...(h.stealthUntil > time || h.veilUntil > time ? { st: [q2(h.stealthUntil), q2(h.veilUntil)] } : {}),
     // K-602 (TECH §8.2): hạn bóng Bóng Đánh Theo, CHỈ khi còn hạn; hết hạn gửi 0 một lần (xem build). Máy cũ bỏ qua khoá lạ.
     ...(h.shadowUntil > time ? { sdu: q2(h.shadowUntil) } : {}),
+    // S97-18 (TECH §5): buff Dược Sĩ = [hạn sát thương, hạn tốc độ, hạn giáp, % tốc độ đã kẹp trần] (§11.6 A1); CHỈ khi còn hạn, hết hạn gửi [0,0,0,0] một lần (xem build). Máy cũ bỏ qua khoá lạ.
+    ...(abOf(h, time) ? { ab: abOf(h, time) } : {}),
   };
 }
 
-function enemyRec(e: Enemy): Rec {
+const AB_KINDS = ['damage', 'speed', 'def'] as const;
+/** `ab` của bé `h` lúc `time`; undefined khi không có nguồn buff Dược Sĩ nào còn hạn (nghề cũ: luôn undefined). */
+function abOf(h: Hero, time: number): number[] | undefined {
+  if (!h.alchBuff.length) return undefined;
+  const until = [0, 0, 0];
+  for (const b of h.alchBuff) {
+    if (b.until <= time) continue;
+    const i = AB_KINDS.indexOf(b.kind);
+    if (b.until > until[i]!) until[i] = b.until;
+  }
+  return until.some((u) => u > 0) ? [q2(until[0]!), q2(until[1]!), q2(until[2]!), Math.round(h.alchAmt('speed', time) * 100)] : undefined;
+}
+
+/** `su` = mốc hết chậm thật (chủ phòng truyền `World.drowsyUntil`: gồm cả vùng ngủ gật). */
+function enemyRec(e: Enemy, time: number, su = e.slowUntil): Rec {
   return {
     x: qi(e.pos.x),
     y: qi(e.pos.y),
@@ -239,6 +259,10 @@ function enemyRec(e: Enemy): Rec {
     a: e.aggro,
     // S96-13: mất dấu mục tiêu (dấu "?"); CHỈ khi bật. Tắt gửi ls:false một lần (xem build).
     ...(e.lostSight ? { ls: true } : {}),
+    // S97-18 (TECH §5): độc bám quái = [lớp, hạn]; CHỈ khi poisonUntil > time, hết hạn gửi [0,0] một lần (xem build).
+    ...(e.poisonUntil > time ? { pz: [e.poisonStacks, q2(e.poisonUntil)] } : {}),
+    // AC-097-2-3: hạn chậm của chiêu Độc, khách chỉ dùng để vẽ 💤 (không gửi mức); CHỈ khi slowUntil > time, hết hạn gửi 0 một lần (xem build).
+    ...(su > time ? { su: q2(su) } : {}),
   };
 }
 
@@ -282,7 +306,7 @@ export class NetEncoder {
       this.build(false, true);
     } else if (w.tick === 0) {
       this.base = { n: w.enemies.length, e: new Map(), m: new Map(), b: new Map() };
-      for (const e of w.enemies) this.base.e.set(e.uid, JSON.stringify(enemyRec(e)));
+      for (const e of w.enemies) this.base.e.set(e.uid, JSON.stringify(enemyRec(e, w.time, w.drowsyUntil(e))));
       for (const mech of w.mechs) {
         const mm = new Map<string, string>();
         for (const [k, v] of Object.entries(reflect(mech.inst, MECH_SKIP))) mm.set(k, JSON.stringify(v));
@@ -316,6 +340,7 @@ export class NetEncoder {
       const cur = heroRec(x, w.time);
       if (!cur['st'] && L.h.get(x.seat)?.['st']) cur['st'] = [0, 0];
       if (!cur['sdu'] && L.h.get(x.seat)?.['sdu']) cur['sdu'] = 0;
+      if (!cur['ab'] && L.h.get(x.seat)?.['ab']) cur['ab'] = [0, 0, 0, 0];
       const d = full ? cur : diffRec(L.h.get(x.seat), cur);
       if (d) h[x.seat] = d;
       if (commit) L.h.set(x.seat, cur);
@@ -325,8 +350,10 @@ export class NetEncoder {
     const e: Record<string, Rec> = {};
     for (let i = 0; i < w.enemies.length; i++) {
       const en = w.enemies[i]!;
-      const cur = enemyRec(en);
+      const cur = enemyRec(en, w.time, w.drowsyUntil(en));
       if (!cur['ls'] && L.e.get(en.uid)?.['ls']) cur['ls'] = false;
+      if (!cur['pz'] && L.e.get(en.uid)?.['pz']) cur['pz'] = [0, 0];
+      if (!cur['su'] && L.e.get(en.uid)?.['su']) cur['su'] = 0;
       const prev = full ? undefined : L.e.get(en.uid);
       if (full && this.base?.e.get(en.uid) === JSON.stringify(cur)) continue; // còn nguyên như lúc dựng màn
       const d = diffRec(prev, cur);
@@ -559,7 +586,7 @@ export class NetMirror {
     readonly w: World,
     base: World = w,
   ) {
-    for (const e of base.enemies) this.baseE.set(e.uid, enemyRec(e));
+    for (const e of base.enemies) this.baseE.set(e.uid, enemyRec(e, base.time));
     for (const m of base.mechs) this.baseM.set(m.id, reflect(m.inst, MECH_SKIP));
     if (base.boss) this.baseB = reflect(base.boss, BOSS_SKIP);
   }
@@ -636,6 +663,16 @@ export class NetMirror {
       hero.stealthUntil = num(st[0]);
       hero.veilUntil = num(st[1]);
       hero.shadowUntil = num(ra['sdu']); // K-602: thiếu = không có bóng
+      // S97-18: `ab` → vòng / icon buff trên máy khách + % tốc độ cho bước đoán D10 (mức sát thương / giáp không gửi: chỉ host tính). Thiếu / rác = 0.
+      // Chỉ ghi đè khi ảnh CÓ `ab` (host cũ / chưa từng buff: giữ nguyên, bước đoán D10 vẫn dùng nguồn cục bộ).
+      if (Array.isArray(ra['ab'])) {
+        const ab = ra['ab'] as unknown[];
+        hero.alchBuff = AB_KINDS.flatMap((kind, i) => (num(ab[i]) > 0 ? [{ src: `net:${kind}`, kind, amt: kind === 'speed' ? Math.max(0, Math.min(ALCH_BUFF_CAP, num(ab[3]) / 100)) : 0, until: num(ab[i]) }] : []));
+      }
+      if (Array.isArray(ra['wb'])) {
+        const wb = ra['wb'] as unknown[];
+        hero.boots = { until: num(wb[0]), amt: Math.max(0, Math.min(1, num(wb[1]) / 100)), cap: Math.max(0, num(wb[2])) };
+      }
       if (Array.isArray(ra['bf'])) {
         const bf = ra['bf'] as unknown[];
         hero.buffLive = true;
@@ -682,6 +719,10 @@ export class NetMirror {
       e.transformed = ra['t'] === true;
       e.aggro = ra['a'] === true;
       e.lostSight = ra['ls'] === true;
+      const pz = arr<number>(ra['pz'], [0, 0]); // S97-18: thiếu / rác = không độc
+      e.poisonStacks = num(pz[0]);
+      e.poisonUntil = num(pz[1]);
+      e.slowUntil = num(ra['su']);
     }
     // Pet
     for (const p of w.pets) {
@@ -817,8 +858,9 @@ export function mergeExplored(w: World, b64: string) {
  * từ `rngSeed`, bộ đếm cổng sinh quái dựng lại từ quái đang có. Trạng thái nhìn thấy (vị trí, máu, ngã, rương, chìa, cửa, nhiệm vụ, boss, cơ chế,
  * vùng đã khám phá) giữ nguyên.
  * `seats` = chỗ đầy đủ (kỹ năng + chỉ số phụ) theo thứ tự chỗ; chỗ vắng giữ phần cơ bản đã có.
+ * `engines` = cỗ máy của ván theo `enginesForParty` (null = tắt), như chủ phòng đầu tiên lúc dựng World.
  */
-export function promoteMirror(mirror: NetMirror, frame: NetFrame, seats: readonly (PartySeat | undefined)[], rngSeed: string): World {
+export function promoteMirror(mirror: NetMirror, frame: NetFrame, seats: readonly (PartySeat | undefined)[], rngSeed: string, engines: EnginesOptions | null): World {
   const w = mirror.w;
   w.heroes.forEach((h, i) => {
     const s = seats[i];
@@ -828,6 +870,7 @@ export function promoteMirror(mirror: NetMirror, frame: NetFrame, seats: readonl
     if (s.hasShield !== undefined) h.hasShield = s.hasShield;
     if (s.skills) h.skills = s.skills;
     if (w.classKit && s.kit) h.applyKit(s.kit);
+    if (w.creep) h.gearShieldPct = Math.min(h.gearShieldPct, w.content.combat.liveRules.gearShieldMax); // trần khiên đồ như lúc World dựng (`creepLive`)
   });
   mirror.apply(frame, null, 0, frame.t);
   w.time = frame.t;
@@ -838,9 +881,17 @@ export function promoteMirror(mirror: NetMirror, frame: NetFrame, seats: readonl
     if (h.state === 'cast' || h.state === 'attack' || h.state === 'hurt' || h.state === 'block') h.setState('idle', w.time);
     h.prev = { ...h.pos };
   }
-  for (const e of w.enemies) e.prev = { ...e.pos };
+  // Ảnh quái chỉ có lớp + hạn độc (không có mốc nhịp) → giữ lại thì nhịp chạy bù từ đầu ván: xoá, mất tối đa vài giây độc.
+  for (const e of w.enemies) {
+    e.prev = { ...e.pos };
+    e.poisonStacks = 0;
+    e.poisonUntil = 0;
+    e.slowUntil = 0; // chỉ có hạn, không có mức: không giữ 💤 cho quái không còn chậm
+  }
   w.projectiles.length = 0;
   w.heroShots.length = 0;
+  // Dựng mới theo nhóm hiện tại (khách không có cỗ máy; máy từng làm chủ còn lane / thanh Giáp cũ) → Giáp, lớp TÍCH bắt đầu từ 0.
+  (w as { engines: Engines | null }).engines = engines ? new Engines(engines) : null;
   w.reseedRng(rngSeed);
   w.restoreSpawnerCounts();
   w.netRefresh();

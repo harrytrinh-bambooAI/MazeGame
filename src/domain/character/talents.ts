@@ -2,7 +2,6 @@
 // Cờ `tal:<classId>:<nodeId>` = true (theo nghề, đổi nghề không mất). T0 (Lối đang chọn) miễn phí; mỗi nghề 2 Lối (US-092-4), ngân sách 8 dùng chung: một Lối trọn tốn 6, Lối kia chỉ còn 2.
 import { AUX_PARAM_OF, type AuxKey, type ClassId, type Content, type SkillDef, type StoryQuest, type TalentNode, type TalentTree } from '@/content';
 import { storyDone, storyFlag, storyStatus, type StoryStatus } from '../story/story';
-import { masteryStars } from './mastery';
 
 type Flags = Readonly<Record<string, true>>;
 
@@ -49,9 +48,7 @@ const nodeState = (content: Content, classId: ClassId, n: TalentNode, laneId: st
   // Yêu cầu T0 bỏ qua (miễn phí, ngầm có ở mọi Lối): mua T1 Lối kia không bắt buộc đổi sang Lối đó trước (AC-092-4-5). Tầng khác vẫn cần tầng trước cùng Lối.
   const t0 = new Set(talentTreeOf(content, classId)?.branches.find((b) => b.laneId === laneId)?.nodes.filter((x) => x.tier === 0).map((x) => x.id));
   if (!n.requires.every((r) => owned.has(r) || t0.has(r))) return 'prev';
-  const lane = content.engines.lanes.find((l) => l.id === laneId);
-  const early = n.gate.earlyLevel !== undefined && !!lane && masteryStars(flags, classId, lane.id) >= lane.mastery.earlyT4Stars;
-  if (level < (early ? n.gate.earlyLevel! : n.gate.level)) return 'level';
+  if (level < n.gate.level) return 'level';
   const q = n.gate.story ? content.storyById.get(n.gate.story) : undefined;
   if (q && !storyDone(content, { level, flags }, q)) return 'quest';
   return n.cost > left ? 'points' : 'open';
@@ -139,25 +136,36 @@ export function talentQuestsFor(content: Content, classId: ClassId, level: numbe
   return out;
 }
 
+/** Trần tầng của Lối theo nút đã mua (TRAN-PHAI L5): 0 / T2 / T3. */
+const nodeCap = (branch: TalentTree['branches'][number], owned: ReadonlySet<string>) => {
+  const mine = branch.nodes.filter((n) => !n.auto && n.tier > 0 && owned.has(n.id));
+  return mine.length >= 2 || mine.some((n) => n.cost >= 2) ? 3 : mine.length >= 1 ? 2 : 0;
+};
+/** Lối đã đạt T3 theo nút (điều kiện mở T4, PD-680 / 682). */
+export function talentNodesReachT3(content: Content, classId: ClassId, laneId: string, flags: Flags): boolean {
+  const branch = talentTreeOf(content, classId)?.branches.find((b) => b.laneId === laneId);
+  return !!branch && nodeCap(branch, talentOwned(content, classId, flags)) === 3;
+}
+
 /**
  * Tầng thật của Lối theo cây vòng tròn (TRAN-PHAI L5): chưa mua nút = T0; ≥ 1 nút = trần T2; ≥ 2 nút hoặc 1 nút giá ≥ 2 = trần T3;
- * tầng thật = min(trần theo nút, tầng theo cổng Thử Luyện của `t1..t3`, tầng tối đa). Chỉ xét Thử Luyện (cờ story), không cần cấp: Thử Luyện chỉ nhận khi đủ cấp.
+ * T4 (PD-680 / 682) không có luật nút riêng: đã đạt T3 theo nút thì trần là 4, và cổng T4 chỉ mở bằng Thử Luyện (cờ T4 cũ không tính).
+ * tầng thật = min(trần theo nút, tầng theo cổng Thử Luyện của `t1..t4`, tầng tối đa; `t4Live` tắt = 3). Chỉ xét Thử Luyện (cờ story), không cần cấp: Thử Luyện chỉ nhận khi đủ cấp.
  * Nhánh Lối không có `dir` (cây kiểu cũ) → `undefined`, chỗ gọi dùng cách cũ (tầng cao nhất của nút lớn đã có).
  */
 export function talentLaneTier(content: Content, classId: ClassId, laneId: string, flags: Flags): number | undefined {
   const branch = talentTreeOf(content, classId)?.branches.find((b) => b.laneId === laneId);
   if (!branch?.dir) return undefined;
   const owned = talentOwned(content, classId, flags);
-  const mine = branch.nodes.filter((n) => !n.auto && n.tier > 0 && owned.has(n.id));
-  const cap = mine.length >= 2 || mine.some((n) => n.cost >= 2) ? 3 : mine.length >= 1 ? 2 : 0;
+  const cap = nodeCap(branch, owned);
   let gate = 0;
-  for (const n of branch.nodes.filter((x) => x.auto && x.tier <= 3).sort((a, b) => a.tier - b.tier)) {
+  for (const n of branch.nodes.filter((x) => x.auto && x.tier <= talentMaxTier(content)).sort((a, b) => a.tier - b.tier)) {
     const q = n.gate.story ? content.storyById.get(n.gate.story) : undefined;
     // Save cũ: cờ của tầng tự mở (`t1..t3`) cho biết cổng đã qua dù chưa có cờ Thử Luyện (cheat / dữ liệu cũ).
-    if (q && !owned.has(n.id) && !storyDone(content, { level: 0, flags }, q)) break;
+    if (q && !(n.tier < 4 && owned.has(n.id)) && !storyDone(content, { level: 0, flags }, q)) break;
     gate = n.tier;
   }
-  return Math.min(cap, gate, talentMaxTier(content));
+  return Math.min(cap === 3 ? 4 : cap, gate, talentMaxTier(content));
 }
 
 /**
@@ -172,8 +180,13 @@ export function talentEffectsOf(content: Content, classId: ClassId, flags: Flags
   for (const b of tree.branches) {
     if (b.dir === 'L' && !b.laneId) { /* nhánh Dòng không Lối (Sát Thủ, PD-648): nút có tác dụng trực tiếp (K-585 M9) */ } else if ((b.dir !== 'V' && b.dir !== 'H') || (b.dir === 'V' && b.weapon !== weapon)) continue;
     for (const n of b.nodes) {
-      if (!n.effect || !owned.has(n.id) || n.tier > talentMaxTier(content)) continue;
-      out[n.effect.param] = (out[n.effect.param] ?? 0) + Math.sign(n.effect.delta) * Math.min(Math.abs(n.effect.delta), n.effect.cap);
+      if (!owned.has(n.id) || n.tier > talentMaxTier(content)) continue;
+      for (const e of [n.effect, n.effect2]) {
+        if (!e) continue;
+        // `range` của nút Dòng (Dược Sĩ · Độc Xa) chỉ dành cho chiêu Độc: khoá riêng, không cộng vào `range` của nút VŨ KHÍ (áp mọi chiêu theo vũ khí).
+        const k = b.dir === 'L' && e.param === 'range' ? 'lineRange' : e.param;
+        out[k] = (out[k] ?? 0) + Math.sign(e.delta) * Math.min(Math.abs(e.delta), e.cap);
+      }
     }
   }
   return out;

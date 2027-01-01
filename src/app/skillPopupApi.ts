@@ -48,7 +48,7 @@ export const HOVER_MS = 400;
 export const HOLD_MS = 500;
 export const GRACE_MS = 300;
 export const HIDE_AFTER_HOLD_MS = 1500;
-const CLASS_COLOR: Record<string, string> = { guardian: '#2de2ff', ranger: '#9bff3c', mage: '#ffd23f', assassin: '#b9a7ff' };
+const CLASS_COLOR: Record<string, string> = { guardian: '#2de2ff', ranger: '#9bff3c', mage: '#ffd23f', assassin: '#b9a7ff', alchemist: '#FF4F9A' };
 export const LOCK_COLOR = '#8C97AD';
 
 /** Công của nhân vật theo đồ đang mặc (cho số sát thương trong pop-up ở màn kỹ năng / balo). */
@@ -61,8 +61,12 @@ const short = (s: { descShort?: string; desc?: string }) => s.descShort ?? s.des
 
 /** Khung icon của chiêu mốc nghề mới (CLASS-KIT-ICONS DQ-CK-01): chiêu MỚI (`kitOnly`) = khung cùng id; chiêu GIỮ dùng icon cũ theo trường `from`. */
 /** Có khung icon riêng `icons_skills/<id chiêu>` (hỏi qua `has`) thì dùng trước; chưa có thì giữ luật cũ: chiêu theo vũ khí (counterpart) dùng chung hình với chiêu gốc. */
-export const kitIconFrame = (sk: { id: string; kitOnly?: boolean; from?: string; counterpart?: string }, has?: (frame: string) => boolean): string =>
-  has?.(sk.id) ? sk.id : sk.kitOnly === false && sk.from ? sk.from : sk.counterpart ?? sk.id;
+export const kitIconFrame = (sk: { id: string; kitOnly?: boolean; from?: string; counterpart?: string }, has?: (frame: string) => boolean, lane?: string): string => {
+  if (has?.(sk.id)) return sk.id;
+  // Chiêu phụ Trấn Phái (`tal_…`): nút có hình riêng `tp_…` (cây không có Lối); nút chỉ có emoji → icon tab Lối đang chọn (đường dẫn `.svg` dưới BASE_URL).
+  if (sk.id.startsWith('tal_')) return lane ? `icons/talent/${lane}_loi.svg` : sk.id.replace('tal_', 'tp_');
+  return sk.kitOnly === false && sk.from ? sk.from : (sk.counterpart ?? sk.id).replace('kit_alchemist_yduoc_', 'kit_alchemist_y_');
+};
 
 
 const LINE_COLOR: Record<string, string> = { kim: '#C9D3E6', tho: '#D9A45B', lua: '#FF7A3D', bang: '#5CC8FF', set: '#FFE04D', thucvat: '#7ED957', gio: '#B9F0E0' };
@@ -99,7 +103,8 @@ export function skillPopupLines(sk: Pick<SkillDef, 'behavior' | 'params'>, atk?:
     if (b === 'shield_slam' && n('durationMs') > 0) out.push(`🛡️ Chặn mọi đòn ${sec(n('durationMs'))} giây`);
   } else if (b === 'slow_zone') {
     if (n('damageMul') > 0) dmg('⚔️', n('damageMul'));
-    out.push(`🐌 Làm chậm ${100 - pct(n('slowMul'))}% · ${sec(n('durationMs'))} giây · ${tiles(n('radius'))} ô`);
+    const slow = 100 - pct(n('slowMul')); // vùng độc / hồi máu không làm chậm (slowMul 1): không ghi "Làm chậm 0%"
+    out.push(`${slow > 0 ? `🐌 Làm chậm ${slow}% · ` : ''}${sec(n('durationMs'))} giây · ${tiles(n('radius'))} ô`);
   } else if (b === 'root_zone') {
     if (n('damageMul') > 0) dmg('⚔️', n('damageMul'));
     out.push(`🌿 Trói ${sec(n('rootMs'))} giây · bẫy ${sec(n('durationMs'))} giây`);
@@ -119,7 +124,9 @@ export function skillPopupLines(sk: Pick<SkillDef, 'behavior' | 'params'>, atk?:
   }
   if (n('stunMs') > 0) out.push(`😵 Choáng ${sec(n('stunMs'))} giây`);
   if (n('healPct') > 0) out.push(`💚 Hồi ${pct(n('healPct'))}% máu khi trúng`);
-  return { kind: KIND[b], lines: out, tip: TIP[b] };
+  // K-744: `slow_zone` không chậm (Vạc Độc, Vùng Hồi, Màn Đêm) thì không khuyên "đặt vùng chậm": độc dùng mẹo vùng quái tụ, còn lại ẩn.
+  const tip = b === 'slow_zone' && n('slowMul') >= 1 ? (n('poisonStacks') > 0 ? TIP['rain'] : undefined) : TIP[b];
+  return { kind: KIND[b], lines: out, tip };
 }
 
 export function skillPopupInfo(sk: SkillDef, o: { frame?: string; manaLow?: boolean; cdLeftMs?: number; atk?: number; tier?: number; content?: Content } = {}): PopupInfo {
@@ -149,10 +156,13 @@ export function skillPopupInfo(sk: SkillDef, o: { frame?: string; manaLow?: bool
 
 /** Khung icon đòn thường của Sát Thủ trong atlas icons_skills (Heather): tên khung không theo `atk_<vũ khí>`. */
 export const ATK_FRAME: Record<string, string> = { dagger: 'atk_twin_dagger', shuriken: 'atk_shadow_star', claw: 'atk_shadow_claw' };
+const ALCH_ATK_FRAME: Record<string, string> = { flask: 'atk_potion_flask', bubbler: 'atk_bubble_blaster' };
+/** Khung icon đòn thường theo vũ khí (Vạc Thuốc trùng tên `atk_cauldron`). */
+export const atkFrame = (weapon: string) => ATK_FRAME[weapon] ?? ALCH_ATK_FRAME[weapon] ?? `atk_${weapon}`;
 
 export function attackPopupInfo(content: Content, weapon: string, classId?: string): PopupInfo {
   const w = [...content.weaponTypes.values()].find((x) => x.id === weapon);
-  return { id: `atk_${weapon}`, frame: ATK_FRAME[weapon] ?? `atk_${weapon}`, name: w?.name ?? 'Đánh', desc: w ? short(w) : '', color: CLASS_COLOR[classId ?? ''] ?? '#ff9a3d' };
+  return { id: `atk_${weapon}`, frame: atkFrame(weapon), name: w?.name ?? 'Đánh', desc: w ? short(w) : '', color: CLASS_COLOR[classId ?? ''] ?? '#ff9a3d' };
 }
 
 /** Chiêu còn khoá: cho bé thấy sẽ có gì (chiêu nhập môn / gói đầu của phím) + cấp mở. */

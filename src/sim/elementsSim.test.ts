@@ -51,6 +51,13 @@ describe('S96-09 hệ Ám', () => {
     expect(dmgOf(true, 'am', 'lua')).toBe(base);
     expect(dmgOf(true, 'am', 'am')).toBe(base);
   });
+  it('S97-14 cờ bật: Độc dược khắc Sinh Vật ×1,25, yếu trước Gió ×0,8; Y dược (ngoài vòng) luôn ×1 (AC-097-5-2..4)', () => {
+    const base = dmgOf(true, 'doc', undefined);
+    expect(dmgOf(true, 'doc', 'sinhvat')).toBe(Math.round(base * 1.25));
+    expect(dmgOf(true, 'doc', 'gio')).toBe(Math.round(base * 0.8));
+    expect(dmgOf(true, 'doc', 'lua')).toBe(base);
+    for (const t of ['sinhvat', 'gio', 'am', 'set', undefined]) expect(dmgOf(true, 'yduoc', t)).toBe(base);
+  });
   it('quái không hệ (mặc định 0.9.6) hoặc chiêu không hệ: ×1 đường cũ', () => {
     const plain = dmgOf(false, undefined, undefined);
     expect(dmgOf(true, 'am', undefined)).toBe(plain);

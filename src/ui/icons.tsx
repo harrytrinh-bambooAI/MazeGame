@@ -14,6 +14,7 @@ export function Icon({ atlas, frame, size = 40, title }: { atlas: string; frame:
   }, []);
   const f = frames.get(`${atlas}/${frame}`);
   const px = `${size}px`;
+  if (frame.endsWith('.svg')) return <img class="icon" src={`${import.meta.env.BASE_URL}${frame}`} alt="" title={title} style={{ width: px, height: px }} />; // icon tab Trấn Phái (chiêu phụ)
   // K-596: icons_portraits chưa có khung Sát Thủ → lấy đầu từ atlas assassin_m/f (Dom), không để ô trống / hình nghề khác
   if (!f && atlas === 'icons_portraits' && frame.startsWith('assassin_')) {
     const g = frame.endsWith('female') || frame.endsWith('_f') ? 'f' : 'm';
@@ -25,6 +26,9 @@ export function Icon({ atlas, frame, size = 40, title }: { atlas: string; frame:
       </span>
     );
   }
+  // Chiêu lớn T4 của Lối (`tal_<lối>_t4`) chưa có khung trong atlas → dùng hình tầng 4 của Lối, không để ô trống.
+  const lane = !f && atlas === 'icons_skills' ? /^tal_(.+)_t4$/.exec(frame)?.[1] : undefined;
+  if (lane) return <img class="icon" title={title} src={`icons/talent/${lane}_t4.svg`} alt="" style={{ width: px, height: px }} />;
   if (!f) return <span class="icon ph" style={{ width: px, height: px }} title={title} />;
   return <span class="icon" title={title} style={{ width: px, height: px, ...iconStyle(f, size) }} />;
 }
