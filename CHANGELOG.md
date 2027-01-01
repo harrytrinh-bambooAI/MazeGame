@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ: Roi Dây Leo quất trói quái thường nửa giây, trùm không bị trói (nghề đang ẩn) (K-251231-935).
 - Nội bộ: Còi Thú đánh trúng ba lần thì gọi một thú nhỏ lao vào quái (nghề đang ẩn) (K-251231-935).
 - Nội bộ: chuẩn bị ba vũ khí Còi Thú, Trượng Bạn Thú, Roi Dây Leo cho nghề Người Gọi Thú (đang ẩn, người chơi chưa thấy gì khác) (K-251231-935).
 - Nội bộ: thêm bài kiểm cho thú gọi ra: không cản đường, dừng khi tạm dừng, đánh trùm và tính công cho đúng bé (K-251231-937).

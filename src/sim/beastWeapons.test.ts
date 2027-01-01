@@ -2,6 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { getContent, WeaponType } from '@/content';
 import { baseStats } from '@/domain/character/stats';
+import { bossArena } from './bossArenas';
+import { BUFFS } from './buffs';
 import type { Enemy } from './enemy';
 import { TILE } from './grid';
 import { RANGED_WEAPONS, MELEE_WEAPONS, type HeroWeapon } from './hero';
@@ -151,3 +153,73 @@ describe('Trượng Bạn Thú (AC-099-4-5, 4-6, 8-9)', () => {
   });
 });
 
+describe('Roi Dây Leo (AC-099-4-7, 4-8, 8-10)', () => {
+  const lash = (rootAdd = 0, range = 0, dx = 180, dy = 0) => {
+    const w = mk('vinewhip');
+    w.hero.rootAdd = rootAdd;
+    w.hero.shotRange = range;
+    const e = foe(w, dx, dy);
+    const ev = step(w, 1, true);
+    for (let i = 0; i < 60 && !w.hero.attackHitDone; i++) ev.push(...step(w));
+    return { w, e, ev, stun: ev.find((x) => x.type === 'enemyStunned') as Extract<SimEvent, { type: 'enemyStunned' }> | undefined };
+  };
+  it('quái trong cung trước mặt nhận đòn và bị trói 500 ms; sau lưng và quá tầm thì không', () => {
+    const hit = lash();
+    expect(lost(hit.e)).toBeGreaterThan(0);
+    expect(hit.stun?.ms).toBe(500);
+    expect(hit.e.freezeUntil - hit.w.time).toBeCloseTo(500, -2);
+    expect(lost(lash(0, 0, -100).e)).toBe(0);
+    expect(lost(lash(0, 0, 230).e)).toBe(0);
+    expect(hit.w.heroShots).toHaveLength(0);
+  });
+  it('nút Roi Trói: 600 ms; nút Roi Dài: tầm 3,5 ô', () => {
+    expect(lash(100).stun?.ms).toBe(600);
+    expect(lost(lash(0, 0.167, 230).e)).toBeGreaterThan(0);
+  });
+  it('quất trúng boss: boss mất máu, không bị trói', () => {
+    const w = new World(bossArena('forest', 10)!.level, content, { seed: 's', heroStats: stats });
+    w.enemies.length = 0;
+    const b = w.boss!;
+    (b as unknown as { update: () => void }).update = () => {};
+    Object.defineProperty(b, 'invulnerable', { get: () => false });
+    (b as unknown as { shieldBlocks: () => boolean }).shieldBlocks = () => false;
+    b.state = 'idle' as never;
+    w.hero.weapon = 'vinewhip';
+    w.hero.pos = { x: b.pos.x - 100, y: b.pos.y };
+    w.hero.setFacing(1, 0);
+    const hp = b.hp;
+    const ev = attackOnce(w);
+    expect(b.hp).toBeLessThan(hp);
+    expect(ev.some((e) => e.type === 'enemyStunned')).toBe(false);
+  });
+
+  it('trói (kể cả nút) ngắn hơn nhịp đánh khi có buff tốc đánh', () => {
+    const w = cfg.vinewhip;
+    expect(w.rootMs! + 100).toBeLessThan((w.windupMs + w.recoverMs) / (1 + BUFFS.atkSpeed.amount));
+  });
+
+  for (const [name, buff, rootAdd] of [['thường', false, 0], ['buff tốc đánh', true, 0], ['buff tốc đánh + nút Roi Trói', true, 100]] as const)
+    it(`giữ đánh 15 s (${name}): quái thường không đứng yên mãi, giây nào cũng tự đi được`, () => {
+      const w = mk('vinewhip');
+      w.hero.rootAdd = rootAdd;
+      if (buff) w.applyBuff(w.hero, 'atkSpeed');
+      const e = foe(w, 150, 0, false);
+      Object.assign(e, { def: { ...e.def, attack: { ...e.def.attack, triggerTiles: 0 } } }); // chỉ đuổi, để "tự đi" đo được mỗi giây
+      const acted: number[] = [];
+      let roots = 0;
+      for (let s = 0; s < 15; s++) {
+        let n = 0;
+        for (let i = 0; i < ms(1000); i++) {
+          put(w, e, 150); // giữ trong tầm roi để lần nào cũng trúng
+          w.hero.hp = w.hero.maxHp;
+          w.hero.knock.until = 0;
+          if (w.hero.state === 'hurt') w.hero.setState('idle', w.time);
+          roots += step(w, 1, true).filter((x) => x.type === 'enemyStunned').length;
+          if (Math.hypot(e.pos.x - w.hero.pos.x, e.pos.y - w.hero.pos.y) < 149.9) n++; // tự bước về phía bé
+        }
+        acted.push(n);
+      }
+      expect(roots).toBeGreaterThanOrEqual(15);
+      expect(Math.min(...acted)).toBeGreaterThan(0);
+    });
+});

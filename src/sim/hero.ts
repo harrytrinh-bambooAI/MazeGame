@@ -52,6 +52,8 @@ export class Hero {
   clawStreak = 0;
   /** Còi Thú: số đòn thường đã trúng, đủ `beastEvery` thì gọi thú nhỏ rồi về 0; đổi vũ khí hoặc ngã cũng về 0. */
   whistleHits = 0;
+  /** Roi Dây Leo · Roi Trói (vk3.f0, GT-7 gắn): ms cộng vào thời gian trói của đòn thường. */
+  rootAdd = 0;
   /** Bóng Đánh Theo: hạn của bóng (t0 + durationMs; 0 = không có). Chỉ snapshot `sdu` khi > time. */
   shadowUntil = 0;
   shadowJobs: { at: number; ox: number; oy: number; fromHero: boolean; rank: number; rangePx: number; radius: number; dmg: number; fx: string }[] = [];

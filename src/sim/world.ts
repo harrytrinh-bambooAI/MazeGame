@@ -1528,22 +1528,24 @@ export class World {
     const sw = this.content.combat[isMelee(h.weapon) ? h.weapon : 'sword'];
     const atk = Math.round(h.atk * sw.damageMul * (h.basicMul === 1 ? 1 : h.basicMul)); // basicMul chỉ ≠ 1 khi cờ classKit (nội tại Hộ vệ +15%)
     const halfArc = Math.cos(((sw.arcDeg / 2) * Math.PI) / 180);
+    const range = h.weapon === 'vinewhip' ? sw.range * (1 + h.shotRange) : sw.range; // Roi Dài (vk3.1)
+    const root = sw.rootMs ? { stunMs: sw.rootMs + h.rootAdd } : null; // trùm đi nhánh riêng nên không bị trói
     for (const e of this.enemies) {
       if (!e.targetable) continue;
       const dx = e.pos.x - h.pos.x;
       const dy = e.pos.y - h.pos.y;
       const d = Math.hypot(dx, dy);
-      if (d > sw.range + e.radius) continue;
+      if (d > range + e.radius) continue;
       if (d > e.radius && (dx * h.facing.x + dy * h.facing.y) / d < halfArc) continue;
       if (!this.grid.lineOfSight(h.pos.x, h.pos.y, e.pos.x, e.pos.y)) continue;
-      this.hitEnemy(e, atk, h.pos, sw.knockback, sw.hitstopMs, !first ? { seat: h.seat, shadow: true } : h.seat ? { seat: h.seat } : undefined);
+      this.hitEnemy(e, atk, h.pos, sw.knockback, sw.hitstopMs, !first ? { seat: h.seat, shadow: true } : root ? { seat: h.seat, ...root } : h.seat ? { seat: h.seat } : undefined);
     }
     const b = this.boss;
     if (b?.alive) {
       const dx = b.pos.x - h.pos.x;
       const dy = b.pos.y - h.pos.y;
       const d = Math.hypot(dx, dy);
-      if (d <= sw.range + b.radius && (d <= b.radius || (dx * h.facing.x + dy * h.facing.y) / d >= halfArc)) {
+      if (d <= range + b.radius && (d <= b.radius || (dx * h.facing.x + dy * h.facing.y) / d >= halfArc)) {
         if (b.invulnerable) this.emit({ type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
         else {
           const exposed = b.exposed;
