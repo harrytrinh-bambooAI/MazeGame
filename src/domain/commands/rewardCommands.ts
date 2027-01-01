@@ -36,7 +36,9 @@ export type RewardSource =
   /** difficulty: biến thể boss độ khó cao (`boss:<vùng>|d=…`) → EXP ×rewardMul, vàng ×goldMul như hợp đồng. */
   | { kind: 'boss'; key: string; bossId: string; regionId: string; level: number; difficulty?: QuestDifficulty }
   /** Hoàn thành nhiệm vụ cốt truyện (Story/): EXP/vàng/quà cố định theo content.story, chỉ một lần mỗi nhân vật. */
-  | { kind: 'story'; key: string; storyId: string; /** Lựa chọn của rương "chọn 1" (một trong grants.chest.options). */ pick?: string; /** Đội Cốt truyện: bé dưới cấp vẫn được ghi nhiệm vụ (giúp nhau mở quest). */ party?: boolean };
+  | { kind: 'story'; key: string; storyId: string; /** Lựa chọn của rương "chọn 1" (một trong grants.chest.options). */ pick?: string; /** Đội Cốt truyện: bé dưới cấp vẫn được ghi nhiệm vụ (giúp nhau mở quest). */ party?: boolean }
+  /** US-102-6 «Giữ Cổng»: thắng một lượt. `key` = `run:hold-<hạt giống>-<lượt>:win` (đổi chủ, tải lại, nghe tin hai lần vẫn một khoá). */
+  | { kind: 'hold'; mode: 'gate'; key: string };
 
 export interface ClaimRewardCommand extends BaseCommand {
   type: 'reward.claim';
@@ -84,7 +86,12 @@ export interface RewardResult {
   expCapped?: 'enemy' | 'region';
   /** Bảo đảm Huyền thoại (boss, cờ `lootLive` bật): FE vẽ dải `need` chấm, sáng `count` chấm; `guaranteed` = lần này nhận món bảo đảm. */
   pity?: { count: number; need: number; guaranteed: boolean };
+  /** «Giữ Cổng»: true = lần thắng đầu (màn thắng hiện danh hiệu). */
+  holdFirst?: boolean;
 }
+
+/** Danh hiệu «Người Giữ Cổng»; cũng là dấu «đã thắng lần đầu». Không nằm trong kỷ vật nên không cộng chỉ số (AC-102-6-2). */
+export const HOLD_TITLE_FLAG = 'title:nguoi_giu_cong';
 
 /** EXP-CAP-01: mức EXP khi bé cấp cao hơn nguồn thưởng. */
 export const EXP_CAPPED = 1;
@@ -142,6 +149,7 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
   /** Bảng rơi mới (cờ `lootLive`): ngữ cảnh truyền cho rollLoot. */
   let liveCtx: { difficulty?: string; first?: boolean; pityCount?: number; weaponType?: string | null; pagesThisRun?: number } | undefined;
   let runPg = '';
+  let holdFirst: boolean | undefined;
   const heroLevel = view.character.level;
   const stacks: Record<string, number> = {};
   const liveLoot = content.loot.lootLive ? content.loot.live : undefined; // US-093-8: số vàng / sách mới chỉ khi cờ bật
@@ -308,6 +316,16 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
         for (const [k, n] of Object.entries(r.stacks)) stacks[k] = (stacks[k] ?? 0) + n;
       }
     }
+  } else if (src.kind === 'hold') {
+    if (src.mode !== 'gate' || !/^run:hold-[A-Za-z0-9-]+-\d+:win$/.test(src.key)) return fail('BAD_REQUEST', 'Khóa thưởng Giữ Cổng sai.');
+    // Vàng cố định theo cấp của bé; không EXP, không đồ, không nhân +%. Bé vắng không gửi lệnh nên lần đầu còn nguyên.
+    holdFirst = !cs.character.flags[HOLD_TITLE_FLAG];
+    const row = content.hold.reward[holdFirst ? 'first' : 'again'];
+    level = heroLevel;
+    exp = 0;
+    gold = row.base + row.perLevel * heroLevel;
+    lootKind = null;
+    if (holdFirst) cs.setFlags([HOLD_TITLE_FLAG]);
   } else {
     return fail('BAD_REQUEST', 'Loại nguồn thưởng lạ.');
   }
@@ -399,5 +417,6 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
     pendingRegion,
     ...(expCapped ? { expCapped } : {}),
     ...(loot.pity ? { pity: loot.pity } : {}),
+    ...(holdFirst === undefined ? {} : { holdFirst }),
   });
 };

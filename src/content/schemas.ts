@@ -143,6 +143,9 @@ export const RegionSchema = z.object({
   lairName: z.string().nullable().default(null),
   /** Một dòng mô tả cơ chế riêng của vùng (Hành trình / Cẩm nang). */
   blurb: z.string().default(''),
+  /** PD-916 (1.0.2): câu đọc + chữ của vùng ở màn chọn chế độ, và tên hình «điểm riêng». Chỉ vùng chiến đấu; `blurb` giữ cho chỗ khác. */
+  modeLine: z.string().min(1).optional(),
+  modeArt: z.string().min(1).optional(),
   hasDayNight: z.boolean(),
   /** PD-402: đòn boss vùng này bị trần theo máu tối đa bé (`BOSS_MAX_HIT_PCT`). Vắng = không áp. */
   bossHitCap: z.boolean().optional(),
@@ -150,6 +153,46 @@ export const RegionSchema = z.object({
   repairCart: z.boolean().optional(),
 });
 export type RegionDef = z.infer<typeof RegionSchema>;
+
+/** US-102 mục 6: một chế độ phòng chơi chung = một mục `modes.json` (thứ tự mảng = thứ tự thẻ). */
+export const ModeSchema = z.object({
+  /** Mã đi trên dây (`pick.md`), nên ≤ 8. */
+  id: z.string().min(1).max(8),
+  icon: z.string().min(1),
+  name: z.string().min(1),
+  /** Câu đọc khi chạm thẻ (≤ 20 từ). */
+  line: z.string().min(1),
+  /** Tên hình trong `ui/modes/`: thẻ và ba bước cách chơi. */
+  card: z.string().min(1),
+  steps: z.tuple([z.string().min(1), z.string().min(1), z.string().min(1)]),
+  /** false = có chỗ nhưng chưa ra mắt: không hiện cho bé. */
+  open: z.boolean(),
+  /** Cờ app phải bật (null = không cần). */
+  app: z.enum(['coop', 'gate', 'lamp']).nullable(),
+  /** Cờ `hello` để biết ghế nào chơi được (null = máy nào cũng chơi được); ≤ 8. */
+  peer: z.string().min(1).max(8).nullable(),
+  min: z.number().int().min(1),
+  max: z.number().int().min(1),
+  /** Đội trưởng có chọn vùng / mức trùm không. */
+  region: z.boolean(),
+  boss: z.boolean(),
+});
+export type ModeDef = z.infer<typeof ModeSchema>;
+
+/** US-102 «Giữ Cổng»: bảng đợt quái (`hold.json`). Bộ ba luôn theo thứ tự cận chiến / bắn xa / giáp. */
+const holdTriple = z.tuple([z.number().int().nonnegative(), z.number().int().nonnegative(), z.number().int().nonnegative()]);
+const scaledGold = z.object({ base: z.number().int().nonnegative(), perLevel: z.number().int().nonnegative() });
+export const HoldSchema = z.object({
+  note: z.string(),
+  /** Khoá = số bé "1".."6"; mỗi mục là các đợt theo thứ tự. */
+  waves: z.record(z.string(), z.array(holdTriple).min(1)),
+  /** Vàng thắng ván: lần đầu (kèm danh hiệu) và thắng lại. */
+  reward: z.object({ first: scaledGold, again: scaledGold }),
+  groupsPerWave: z.array(z.number().int().positive()).min(1),
+  groupIntervalMs: z.number().int().positive(),
+  enemyByRegion: z.record(z.string(), z.tuple([z.string(), z.string(), z.string()])),
+});
+export type HoldDef = z.infer<typeof HoldSchema>;
 
 const scaled = z.object({ base: z.number(), perLevel: z.number() });
 

@@ -1,8 +1,8 @@
 // Phiên LAN: ghép LanConnection + máy trạng thái phòng + phát hello/ready tự động. UI chỉ gọi hàm ở đây.
 import { LanConnection, type ConnState, type WebSocketCtor } from './connection';
 import { z } from 'zod';
-import { Code, CLS2_FLAG, CLS3_FLAG, CLS4_FLAG, COOP_FLAG, ENG_FLAG, G6_FLAG, LAN_PATH, MAX_MEMBERS, P6_FLAG, PROTOCOL_VERSION_P6, RSEAT_FLAG, ROOM_MAX_P6, SOC_FLAG, parseAppMsg, Seat, type AppMsg, type ClientMsg, type SeatBase, type SeatSummary, type StartInfo } from './protocol';
-import { canStart, hostGroup, initialRoom, joinCount, planCount, reduceRoom, regionOf, seatSlot, type RoomEvent, type RoomView, soloMatch, vacate } from './room';
+import { Code, CLS2_FLAG, CLS3_FLAG, CLS4_FLAG, COOP_FLAG, ENG_FLAG, G6_FLAG, LAN_PATH, MAX_MEMBERS, P6_FLAG, PROTOCOL_VERSION_P6, RSEAT_FLAG, ROOM_MAX_P6, SOC_FLAG, parseAppMsg, Seat, type AppMsg, type ClientMsg, type SeatBase, type SeatSummary, type StartInfo, type RoomPick } from './protocol';
+import { canStart, hostGroup, initialRoom, joinCount, planCount, reduceRoom, regionOf, seatSlot, type RoomEvent, type RoomView, soloMatch, vacate, partyCap, wideRoom } from './room';
 import type { HeroProfile } from './protocol';
 
 /** Nơi nhớ chỗ ngồi để "↩ Về đội" (localStorage; rỗng/lỗi thì bỏ qua). */
@@ -20,6 +20,8 @@ const SavedSeat = z.object({
   roster: z.array(z.object({ seat: Seat, cls: z.string().max(24), g: z.enum(['m', 'f']) })).max(ROOM_MAX_P6),
   /** K-260101-16: số ghế lúc bắt đầu của ván `game` (mã phòng + mê cung + hạt giống). Bản cũ / số hỏng: bỏ qua, vẫn về đội. */
   base: z.object({ game: z.string().max(200), n: z.number().int().min(1).max(ROOM_MAX_P6) }).optional().catch(undefined),
+  /** US-102: bản đồ + chế độ đang chọn của máy này (giữ qua lần tải lại). */
+  pick: z.object({ r: z.string().min(1).max(24), lv: z.number().int().optional(), m: z.enum(['s', 'f']).optional(), d: z.enum(['hard', 'very_hard']).optional(), md: z.string().min(1).max(24).optional() }).optional().catch(undefined),
 });
 export type SavedSeat = z.infer<typeof SavedSeat>;
 
@@ -61,6 +63,8 @@ export interface SessionOptions {
   cap?: number;
   /** Cờ `coop` (0.9.3, E2-9, mặc định TẮT): bật thì báo cờ `coop` trong `hello.f`. Tắt = y như 0.9.2 (không có cờ). */
   coop?: boolean;
+  /** US-102: mã khả năng của chế độ mới đang mở (`peerCodes`), gửi trong `hello.x`. Rỗng / vắng = tin không đổi. */
+  modes?: readonly string[];
   /** Cờ `cls2` (0.9.6, S96-07, mặc định TẮT): bật thì báo cờ `cls2` trong `hello.f`. Tắt = y như 0.9.5. */
   cls2?: boolean;
   /** Cờ `cls4` (0.9.8, KT-1, mặc định TẮT): bật thì báo cờ `cls4` trong `hello.x`. Tắt = tin `hello` không có khoá `x`. */
@@ -166,6 +170,9 @@ export class LanSession {
   readonly party6: boolean;
   /** Trần phòng máy này xin khi tạo phòng. */
   readonly cap: number;
+  private readonly modes: readonly string[];
+  /** Lựa chọn đã lưu vừa được lấy lại khi nối lại; sảnh đọc một lần. */
+  private restored: RoomPick | null = null;
   /** Cờ `coop` của phiên này (cố định lúc tạo). */
   readonly coop: boolean;
   readonly cls2: boolean;
@@ -208,7 +215,7 @@ export class LanSession {
     return (this.room.cap ?? this.room.max) > MAX_MEMBERS && this.baseN ? { bn: this.baseN } : {};
   }
   /** Bản đồ mình đang chọn (gửi `pick` khi vào phòng / có người vào / đổi). */
-  private myPick: { r: string; lv?: number; m?: 's' | 'f'; d?: 'hard' | 'very_hard' } | null = null;
+  private myPick: RoomPick | null = null;
   /** HOTFIX 0.7.8: tiến độ cốt truyện chính của mình (gửi lại khi có người vào / nối lại). */
   private myStory: number | null = null;
   /** PARTY-NEXT-01: máy này đủ điều kiện vào bản đồ kế chưa (gửi lại khi có người vào / nối lại). */
@@ -237,6 +244,7 @@ export class LanSession {
     this.cap = Math.min(ROOM_MAX_P6, Math.max(MAX_MEMBERS, opts.cap ?? MAX_MEMBERS));
     this.party6 = opts.party6 === true || this.cap > MAX_MEMBERS;
     this.coop = opts.coop === true;
+    this.modes = opts.modes ?? [];
     this.cls2 = opts.cls2 === true;
     this.cls4 = opts.cls4 === true;
     this.cls3 = opts.cls3 === true;
@@ -420,7 +428,7 @@ export class LanSession {
     const r = this.room;
     if (!this.followLeader || r.phase !== 'lobby' || r.me < 0 || r.me === r.host || r.waiting || r.locked) return;
     const lead = r.picks[r.host];
-    if (!lead || (this.myPick?.r === lead.r && this.myPick?.lv === lead.lv && this.myPick?.m === lead.m && this.myPick?.d === lead.d)) return;
+    if (!lead || (this.myPick?.r === lead.r && this.myPick?.lv === lead.lv && this.myPick?.m === lead.m && this.myPick?.d === lead.d && this.myPick?.md === lead.md)) return;
     this.myPick = { ...lead };
     this.announcePick();
   }
@@ -453,12 +461,13 @@ export class LanSession {
     this.hostTick();
   }
   /** Chọn bản đồ (gửi cho cả phòng, kể cả bạn đang chờ). Đổi bản đồ thì bỏ sẵn sàng. */
-  setPick(r: string, lv?: number, m?: 's' | 'f', d?: 'hard' | 'very_hard') {
+  setPick(r: string, lv?: number, m?: 's' | 'f', d?: 'hard' | 'very_hard', md?: string) {
     // Khách không tự chọn bản đồ (đi theo đội trưởng); đang đếm 3-2-1 thì bản đồ khoá (AC-25-1, 25-6).
     if (this.room.phase === 'lobby' && this.room.me >= 0 && (this.room.count || (this.followLeader && this.room.me !== this.room.host))) return;
-    const changed = !!this.myPick && (this.myPick.r !== r || (this.myPick.m ?? 'f') !== (m ?? 'f'));
-    this.myPick = { r, ...(lv === undefined ? {} : { lv }), ...(m === undefined ? {} : { m }), ...(d === undefined ? {} : { d }) };
+    const changed = !!this.myPick && (this.myPick.r !== r || (this.myPick.m ?? 'f') !== (m ?? 'f') || this.myPick.md !== md);
+    this.myPick = { r, ...(lv === undefined ? {} : { lv }), ...(m === undefined ? {} : { m }), ...(d === undefined ? {} : { d }), ...(md === undefined ? {} : { md }) };
     this.announcePick();
+    if (this.room.phase === 'lobby') this.persist();
     if (changed && this.myReady) this.setReady(false);
   }
   get pick(): string | null {
@@ -569,9 +578,17 @@ export class LanSession {
     this.browsing = false;
     this.resumed = true;
     this.base = sv.base;
+    // Đội trưởng tải lại: relay không nhớ tin của phòng, nên lấy lại lựa chọn từ chỗ đã lưu (0 byte dây mới).
+    this.myPick = this.restored = sv.pick ?? null;
     this.dispatch({ type: 'connecting' });
     this.conn.start({ t: 'rejoin', code: sv.code, seat: sv.seat, token: sv.token });
     return true;
+  }
+  /** Lựa chọn lấy lại sau khi nối lại (một lần). */
+  takeRestoredPick(): RoomPick | null {
+    const p = this.restored;
+    this.restored = null;
+    return p;
   }
   /** Bỏ chỗ đã lưu (✖ trên nút Về đội, hoặc đội đã nghỉ). */
   forget() {
@@ -588,7 +605,7 @@ export class LanSession {
     if (this.room.phase === 'started' && soloMatch(this.room) && this.room.members.length === 1) return this.forget();
     const roster = this.room.members.flatMap((m) => (m.hero ? [{ seat: m.seat, cls: m.hero.cls, g: m.hero.g }] : []));
     try {
-      this.storage.setItem(SAVED_SEAT_KEY, JSON.stringify({ ...c, at: this.wallNow(), roster, base: this.base }));
+      this.storage.setItem(SAVED_SEAT_KEY, JSON.stringify({ ...c, at: this.wallNow(), roster, base: this.base, ...(this.myPick ? { pick: this.myPick } : {}) }));
     } catch {
       /* bỏ qua */
     }
@@ -618,7 +635,7 @@ export class LanSession {
   }
 
   private helloMsg(): AppMsg {
-    return { k: 'hello', hero: this.hero, ...(this.summary ? { sum: this.summary } : {}), f: ['mid', 'vlg', SOC_FLAG, ...(this.coop ? [COOP_FLAG] : []), ...(this.cls2 ? [CLS2_FLAG] : []), ...(this.cls3 ? [CLS3_FLAG] : []), ...(this.summary?.eng !== undefined ? [ENG_FLAG] : []), ...(this.party6 ? [P6_FLAG] : [])], x: [...(this.cls4 ? [CLS4_FLAG] : []), ...(this.cap > MAX_MEMBERS ? [G6_FLAG] : []), RSEAT_FLAG] };
+    return { k: 'hello', hero: this.hero, ...(this.summary ? { sum: this.summary } : {}), f: ['mid', 'vlg', SOC_FLAG, ...(this.coop ? [COOP_FLAG] : []), ...(this.cls2 ? [CLS2_FLAG] : []), ...(this.cls3 ? [CLS3_FLAG] : []), ...(this.summary?.eng !== undefined ? [ENG_FLAG] : []), ...(this.party6 ? [P6_FLAG] : [])], x: [...(this.cls4 ? [CLS4_FLAG] : []), ...(this.cap > MAX_MEMBERS ? [G6_FLAG] : []), RSEAT_FLAG, ...this.modes] };
   }
 
   /** Gửi một tin ván (`to` vắng = mọi bạn). Trả false nếu đang không nối được. */

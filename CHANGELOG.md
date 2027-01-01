@@ -31,6 +31,10 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ (bản 1.0.2): bé chơi một mình qua phòng, mất mạng quá 150 giây thì câu báo là «😴 Ván nghỉ rồi» (K-260101-90).
 - Nội bộ (bản 1.0.2): bé chơi một mình qua phòng mà mất mạng được giữ chỗ đủ 150 giây (trước chỉ 15 giây); phòng đông bạn như cũ (K-260101-81).
 - Nội bộ (bản 1.0.1): bé tải lại bằng bản cũ không còn làm các bạn ghế 4–6 đứng hình, và phòng đông báo đúng số chỗ khi bạn đổi bản (K-260101-75).
+- Nội bộ (bản 1.0.2): phần thưởng «Giữ Cổng» (thắng lần đầu nhiều vàng và danh hiệu «Người Giữ Cổng», thắng lại ít vàng; một ván chỉ nhận một lần; số chưa đo); chưa mở, bé chưa thấy gì mới (K-260101-82).
+- Nội bộ (bản 1.0.2): «Giữ Cổng» có map riêng và bảng đợt quái cho 1–6 bé (số chưa đo); chưa mở, bé chưa thấy gì mới (K-260101-82).
+- Chơi chung: ở sảnh, đội trưởng rời đội hoặc tải lại trang thì 📜 Cốt truyện, 🔦 Hai Đèn và mức trùm đã chọn còn nguyên, không còn tự về 🌀 Tự do (K-260101-60).
+- Nội bộ (bản 1.0.2): danh sách chế độ chơi chung thành một bảng dữ liệu, máy trong phòng nhận được chế độ chủ chọn và nhớ khi tải lại; chưa đổi gì bé thấy (K-260101-60).
 - Nội bộ (bản 1.0.1): game đã hiểu phòng 4–6 bé nhưng vẫn đặt trần 3; phòng có bạn dùng bản cũ thì sảnh hiện đúng 3 ô cho mọi máy (K-260101-53).
 - Nội bộ (bản 1.0.1): ở phòng đông, bạn vào sau thứ hai trở đi dựng đúng mê cung của chủ phòng (K-260101-53).
 - Nội bộ (bản 1.0.1): máy chủ phòng nhận được trần 3–6 bé và có công tắc hạ trần; phòng 3 bé như cũ, chưa mở đội đông trong game (K-260101-53).
