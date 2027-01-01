@@ -86,7 +86,7 @@ test('mở bằng phím E, xem đủ 6 nghề + 3 bé + nam nữ rồi đóng: b
   }
   for (const k of ['bo', 'kem', 'sua']) await page.getByTestId(`dnp-kid-${k}`).click();
   await page.getByTestId('dnp-gender-female').click();
-  await expect(page.getByTestId('dnp-try')).toBeDisabled(); // Phòng Thử (DN-11) chưa nối
+  await expect(page.getByTestId('dnp-try')).toBeEnabled(); // DN-12: đã nối Phòng Thử
   await page.waitForTimeout(1500);
   await page.getByTestId('dnp-close').click();
   await expect(pad(page)).toHaveCount(0);
@@ -211,6 +211,11 @@ for (const size of SIZES) {
     await expectFits(page, `B1 ${w}`);
     // AC 3-2: đủ 3 chiêu sẽ có, cả khi mới cấp 1.
     await expect(page.locator('[data-testid="dnp-skill"]:not([data-skill=""])')).toHaveCount(3);
+    // Chiêu chưa mở vẫn nhìn ra hình: không làm mờ, thêm dấu khoá.
+    for (const dim of await page.locator('.dnp-skill.dnp-dim').all()) {
+      await expect(dim).toHaveCSS('opacity', '1');
+      await expect(dim.locator('.dnp-lock')).toHaveText('🔒');
+    }
     await shot(page, `B1-${w}`);
     await page.getByTestId('dnp-class-assassin').click();
     await expect(page.getByTestId('dnp-change')).toBeEnabled();
@@ -236,6 +241,7 @@ for (const size of SIZES) {
     await marked.first().click();
     await expect(page.getByTestId('outfit-note')).toContainText('Đồ của bộ Hộ vệ, không bán được');
     await expect(page.getByTestId('sell')).toHaveAttribute('aria-disabled', 'true');
+    await expect(page.getByTestId('equip')).toHaveAttribute('aria-disabled', 'true'); // sai nghề: nút mờ
     await shot(page, `C2-${w}`);
     await app(page, 'app.closeBase()');
     // B3: còn mê cung dở.

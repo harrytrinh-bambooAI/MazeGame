@@ -229,6 +229,15 @@ export class MazeScene extends Phaser.Scene {
     return this.party?.link.state() ?? 'ok';
   }
 
+  /** Sau khi nạp: có hình mới thì trả hình cũ (ở Phòng Thử vẫn giữ hình thật); tải hỏng (mất mạng) thì vẽ tiếp hình cũ. */
+  private settleArt(petId: string | null | undefined) {
+    if (!this.drawable(this.myArt)) {
+      this.myArt = this.heldArt.find((k) => this.drawable(k)) ?? this.myArt;
+      return;
+    }
+    queueHeroAtlases(this, [this.myArt, ...(this.isPractice && this.realArt ? [this.realArt] : [])], petId, false, () => {});
+  }
+
   /** Bệ Đổi Nghề: hình bé đang xem trước, và việc nạp / trả đang xếp hàng. */
   private wantHero: string | null = null;
   private heroLoading: Promise<void> = Promise.resolve();
@@ -242,13 +251,18 @@ export class MazeScene extends Phaser.Scene {
       if (!me) return;
       // Hình đang vẽ (kể cả hình lùi khi cặp chưa gắn) không được trả.
       const drawn = this.children.list.flatMap((o) => (o as Phaser.GameObjects.Sprite).texture?.key.replace(/-\d+$/, '') ?? []);
-      const keepArt = [this.myArt, ...drawn.filter((k) => /^[a-z]+_[mf](_(bo|sua|kem))?$/.test(k)), ...(want ? [want] : [])];
+      const keepArt = [this.myArt, this.realArt || this.myArt, ...drawn.filter((k) => /^[a-z]+_[mf](_(bo|sua|kem))?$/.test(k)), ...(want ? [want] : [])];
       const files: AtlasFile[] = [];
       queueHeroAtlases(this, keepArt, me.petId, false, (f) => files.push(f));
       // Lỗi tải: bỏ qua, cảnh kế tự nạp như cũ.
       await attachAtlases(this, files, () => want === this.wantHero && this.sys.isActive()).catch((e) => console.warn('Không nạp sẵn được hình', e));
     }));
   }
+
+  /** Hình thật của bé ở lần dựng gần nhất ngoài Phòng Thử: vào thử nghề khác vẫn giữ, để lúc ra khỏi phải tải lại. */
+  private realArt = '';
+  /** Hình đang giữ tạm qua lúc dựng lại cảnh (vào / ra phòng, đổi nghề): nạp xong hình mới rồi mới trả. */
+  private heldArt: string[] = [];
 
   /** Hook test: tua nhanh mô phỏng (1 = thời gian thật). */
   timeScale = 1;
@@ -296,7 +310,9 @@ export class MazeScene extends Phaser.Scene {
     if (want !== 'all' && me)
       for (const r of ghostRivals(raceRecords(this.data_.levelId), me.id, new Set(this.app.store.get().characters.map((c) => c.id)), MAX_GHOSTS))
         want.push(ghostAtlas(r, this.app.store.get().characters));
-    queueHeroAtlases(this, want, pets);
+    // Bé không bao giờ thấy khối thay thế: ở Làng và Phòng Thử, hình cũ chỉ được trả SAU khi hình mới đã vào bộ nhớ.
+    this.heldArt = HERO_GATE.live && !this.party && (this.isVillage || this.isPractice) ? [this.myArt, this.realArt].filter((k) => k && this.drawable(k)) : [];
+    queueHeroAtlases(this, want === 'all' ? want : [...want, ...this.heldArt], pets);
     const region = levelRegion(this.app.content, this.data_.levelId);
     const skin = tileGroupFor(this.app.content, region, me?.flags ?? {}); // US-090: chỉ nạp atlas bộ map đang dùng của vùng này
     queueBundle(this, region, skin === `tiles_${region}` ? undefined : skin, !/^(gen|quick|race):/.test(this.data_.levelId)); // K-396: mê cung sinh / nhanh / đua không có boss → khỏi nạp atlas boss
@@ -355,6 +371,8 @@ export class MazeScene extends Phaser.Scene {
     this.wantHero = null;
     app.heroPrefetch = (want) => this.prefetchHero(want);
     this.myArt = charAtlas(char);
+    if (this.heldArt.length) this.settleArt(char.petId);
+    if (!this.isPractice) this.realArt = this.myArt;
     this.wantArt = (seat) => {
       const prof = party?.info.profiles[seat];
       return seat === this.mySeat || !prof ? this.myArt : profileAtlas(prof);
@@ -855,6 +873,11 @@ export class MazeScene extends Phaser.Scene {
 
   private hasArt(k: string) {
     return this.textures.exists(k) || this.textures.exists(`${k}-0`);
+  }
+
+  /** Vẽ được bé với hình này (kể cả hình gốc lùi khi cặp chưa tải xong). */
+  private drawable(k: string) {
+    return this.hasArt(k) || this.hasArt(baseAtlas(k));
   }
 
   /** Pet của các bạn, cả bạn vào giữa ván (dựng khi hình đã nạp — xem loadMateArt). */

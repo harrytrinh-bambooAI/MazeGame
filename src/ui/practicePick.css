@@ -1,7 +1,7 @@
 /* DN-12 D1, D2. Nút ≥ 44 px, không cuộn dọc ở 667×375; viền sáng + số, không dựa vào màu; không hiệu ứng chuyển cảnh. */
 .practice-bar { position: fixed; z-index: 40; top: calc(8px + var(--sa-t, 0px)); right: calc(8px + var(--sa-r, 0px)); display: flex; gap: 8px; pointer-events: auto }
 .practice-bar .btn { position: static; min-height: 52px; min-width: 110px; margin: 0; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap }
-.prp { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px; padding: 8px; max-height: 100%; overflow: hidden }
+.panel.wide.prp { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px; padding: 8px; max-height: 100%; overflow: hidden }
 .prp-top { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px }
 .prp-top h2 { margin: 0; font-size: 18px; white-space: nowrap }
 .prp-slots { display: flex; gap: 6px; margin-right: auto }

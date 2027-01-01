@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (chuẩn bị bản 1.0.0): ra khỏi Phòng Thử không còn lúc bé hiện thành khối xanh (hình nghề thật được giữ lại, hình mới nạp xong mới trả hình cũ) (K-260101-114).
 - Nội bộ (chuẩn bị bản 1.0.0): chạm thẻ nghề ở Bệ là game nạp sẵn hình ngay để bấm «Đổi» chờ ít hơn; chiêu chưa mở ở Bệ nhìn rõ hình, có dấu 🔒; món bộ nghề khác có nút «Mặc vào» mờ (K-260101-114).
 - Nội bộ (chuẩn bị bản 1.0.0): nút «Thử» ở Bệ và ở Gợi ý Lối đưa bé vào Phòng Thử, ra thì về đúng màn cũ; trong phòng có màn «Chọn chiêu» để chọn nghề, Lối, 3 chiêu (K-260101-103).
 - Nội bộ (chuẩn bị bản 1.0.0): Bệ Đổi Nghề ở Làng (xem trước bé và nghề, đổi một chạm, khoá khi đang dở mê cung / chơi với bạn / đổi đồ) và dấu «đồ của bộ nghề khác» trong balo; còn khoá nên bé chưa thấy. Đổi nghề không còn bị lượt tự mặc đồ đang hẹn mặc nhầm (K-260101-101).
