@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Sát Thủ (còn khoá): Phi Tiêu đánh nhẹ hơn một chút để Pháp Sư vẫn là nghề có đòn mạnh nhất.
 - Chơi chung: chủ phòng đang mất sóng hay đang đổi chủ mà bạn bấm uống bình thì bình còn nguyên (trước đây mất bình mà không được hồi).
 - Đổi đồ: tắt game hay mất mạng đúng lúc đang đổi thì đồ và vàng không còn bị giữ mãi (áp dụng khi chủ phòng dùng bản mới).
 - Nội bộ (bản 1.0.1): thêm bài tự động kiểm bé nối lại không mất balo, ⭐, tiền ở 5 tình huống (K-260101-143, AC-101-6-11).
@@ -30,8 +31,6 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ (bản 1.0.1): game đã hiểu phòng 4–6 bé nhưng vẫn đặt trần 3; phòng có bạn dùng bản cũ thì sảnh hiện đúng 3 ô cho mọi máy (K-260101-53).
 - Nội bộ (bản 1.0.1): ở phòng đông, bạn vào sau thứ hai trở đi dựng đúng mê cung của chủ phòng (K-260101-53).
 - Nội bộ (bản 1.0.1): máy chủ phòng nhận được trần 3–6 bé và có công tắc hạ trần; phòng 3 bé như cũ, chưa mở đội đông trong game (K-260101-53).
-
-- Chơi chung: bạn rớt mạng rồi vào lại ngay trước khi đổi chủ phòng không còn bị đứng hình tới hết ván (K-260101-143).
 - Nội bộ (chuẩn bị bản 1.0.0): balo, màn thắng, chân dung và bóng ma đua vẽ đúng bé đã đổi nghề; chân dung riêng chưa xuất thì hiện chân dung nghề (K-260101-89, HP-5).
 - Nội bộ (chuẩn bị bản 1.0.0): chơi chung thấy đúng bé của nhau; hình của bạn được tải sẵn ở sảnh, chưa tới thì hiện hình nghề của bạn (không còn lấy hình của mình), bé đã rời được trả bộ nhớ khi có bé mới. Máy bản cũ vẫn vào phòng được (K-260101-89, HP-4).
 - Nội bộ (chuẩn bị bản 1.0.0): trong màn, bé đã đổi nghề được vẽ đúng bé; hình chưa tải xong, lỗi hay mất mạng thì hiện hình gốc của đúng nghề rồi thay tại chỗ khi tải được. Bé giữ nghề gốc thấy y như cũ; đổi nghề vẫn đang khoá (K-260101-89, HP-3).
@@ -79,6 +78,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Phòng chơi chung còn bạn mang nghề mà máy khác chưa chơi được: nút «Bắt đầu» mờ có ổ khoá (không còn đếm 3-2-1 rồi đứng yên), chạm vào thì được nhắc, và đổi nhân vật được ngay trong phòng.
 - Cây Trấn Phái: Lối hệ Lửa của Pháp Sư hiện màu cam Lửa (trước đó hiện nhầm màu hệ Kim).
 - Màn tạo nhân vật: khi có đủ 5 nghề thử (Sát Thủ + Dược Sĩ, chưa bật Gọi Thú), thẻ nghề không còn bị bẹp và đè nhau trên điện thoại nhỏ.
+- Chơi chung: bạn rớt mạng rồi vào lại ngay trước khi đổi chủ phòng không còn bị đứng hình tới hết ván (K-260101-143).
+- Nút «Hồi Bóng» của Sát Thủ có hình mới: lục giác chàm, trăng bạc, chiếc lá và dấu cộng, không còn hình trái tim (K-260101-145, PD-975).
 
 ## [0.9.9] · 2027-01-01
 

@@ -84,8 +84,8 @@ describe('S97-15 đòn thường 3 vũ khí Dược Sĩ (bảng số mục 6)', 
     expect(hits.get(es[1]!.uid) ?? 0).toBeGreaterThan(0);
     expect(hits.get(es[2]!.uid) ?? 0).toBe(0);
   });
-  it('AC-CB-1 (PD-803, PD-808): Sát Thủ Dao 0,60 · Phi Tiêu 0,42 · Vuốt 1,20', () => {
-    expect([cfg.dagger.damageMul, cfg.ranged.shuriken!.damageMul, cfg.claw.damageMul]).toEqual([0.6, 0.42, 1.2]);
+  it('AC-CB-1 (PD-803, PD-808, PD-961): Sát Thủ Dao 0,60 · Phi Tiêu 0,35 · Vuốt 1,20', () => {
+    expect([cfg.dagger.damageMul, cfg.ranged.shuriken!.damageMul, cfg.claw.damageMul]).toEqual([0.6, 0.35, 1.2]);
   });
   it('đòn thường không để lại độc (AC-097-6-6): không trường độc trên quái', () => {
     const { es } = run('bubbler', [{ dx: 3 * TILE }]);

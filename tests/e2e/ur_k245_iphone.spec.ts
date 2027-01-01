@@ -172,7 +172,7 @@ for (const size of SIZES) {
     await page.waitForTimeout(800);
     await shot(page, size, 'ur20-victory');
     await expect(page.locator('.vic-ask')).toHaveCount(0);
-    await expect(page.getByTestId('victory-map')).toContainText('Màn 1');
+    await expect(page.getByTestId('victory-map')).toContainText('Màn 1', { timeout: 60_000 }); // thắng xong ghi lưu 4 lượt nối tiếp: máy vẽ bằng phần mềm mất ~12 giây
     const ey = await page.evaluate(() => { const e = document.querySelector('.vic-eyebrow')!; return { small: e.querySelector('small')!.textContent, where: (e.querySelector('.vic-where') as HTMLElement).getBoundingClientRect().height, chipTop: (e.querySelector('.vic-badge') as HTMLElement).getBoundingClientRect().top }; });
     expect(ey.small).toBe('Hoàn thành');
     const pg = await page.evaluate(() => { const p = document.querySelector('.vic-prog'); const st = document.querySelector('.vic-stage'); return p && st ? p.getBoundingClientRect().height < 24 : true; });
