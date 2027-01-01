@@ -21,6 +21,9 @@ export interface BigKid {
   barColor: number;
 }
 
+/** Chỗ cho cột sóng (15) hoặc 💤 / 📡 (17). */
+const extra = (k: BigKid) => (k.away || k.h.state === 'down' ? 17 : 15);
+
 export class BigMarks {
   private under: Phaser.GameObjects.Graphics;
   private over: Phaser.GameObjects.Graphics;
@@ -28,6 +31,9 @@ export class BigMarks {
   private digits: Phaser.GameObjects.Text[] = [];
   private icons: Phaser.GameObjects.Text[] = [];
   private layout = new TagLayout();
+  private fitted = new WeakMap<Phaser.GameObjects.Text, string>();
+  /** Bề rộng tên đầy đủ (chưa bị hàng ép) theo `tên|cỡ chữ`. */
+  private full = new Map<string, number>();
   /** Khung thẻ lần vẽ cuối (CSS px trong thế giới) + số cặp chồng: test đọc qua __mca. */
   boxes: TagBox[] = [];
   overlaps = 0;
@@ -57,10 +63,15 @@ export class BigMarks {
     };
   }
 
-  /** Cắt tên bằng «…» cho vừa `max` (đơn vị thế giới). */
-  private fit(t: Phaser.GameObjects.Text, name: string, max: number) {
-    if (t.text !== name) t.setText(name);
-    for (let n = name.length - 1; t.width > max && n > 0; n--) t.setText(`${name.slice(0, n).trimEnd()}…`);
+  /** Cắt tên bằng «…» cho vừa `max` (đơn vị thế giới); chỉ dựng lại chữ khi tên hoặc bề rộng cho phép đổi. Trả bề rộng chữ. */
+  private fit(t: Phaser.GameObjects.Text, name: string, size: number, max: number) {
+    const key = `${name}|${size.toFixed(2)}|${max.toFixed(1)}`;
+    if (this.fitted.get(t) !== key) {
+      this.fitted.set(t, key);
+      t.setFontSize(size).setText(name);
+      for (let n = name.length - 1; t.width > max + 0.5 && n > 0; n--) t.setText(`${name.slice(0, n).trimEnd()}…`);
+    }
+    return t.width;
   }
 
   draw(kids: readonly BigKid[], now: number, view: MarkView) {
@@ -72,11 +83,10 @@ export class BigMarks {
     const zone = view.zone && { l: left + view.zone.l * c, r: left + view.zone.r * c };
     const byseat = new Map(kids.map((k) => [k.h.seat, k]));
     const list = kids.map((k) => {
-      const { name } = this.texts(k.h.seat);
-      name.setFontSize(12 * c);
-      this.fit(name, k.name, 72 * c);
-      const extra = k.away || k.h.state === 'down' ? 17 : 15;
-      return { seat: k.h.seat, me: k.me, x: k.h.pos.x, y: k.h.pos.y, down: k.h.state === 'down', w: 24 + name.width / c + extra };
+      const key = `${k.name}|${(12 * c).toFixed(2)}`;
+      let width = this.full.get(key);
+      if (width === undefined) this.full.set(key, (width = this.fit(this.texts(k.h.seat).name, k.name, 12 * c, 72 * c)));
+      return { seat: k.h.seat, me: k.me, x: k.h.pos.x, y: k.h.pos.y, down: k.h.state === 'down', w: 24 + width / c + extra(k) };
     });
     this.boxes = this.layout.step(list, now, c, { tip: view.tip, zone, cssW });
     this.overlaps = overlapPairs(this.boxes, c);
@@ -104,7 +114,7 @@ export class BigMarks {
       const y = b.y - TAG_H * c;
       const cy = y + (TAG_H * c) / 2;
       const { name, digit, icon } = this.texts(b.seat);
-      this.fit(name, k.name, Math.min(72 * c, b.w - (24 + 17) * c));
+      this.fit(name, k.name, 12 * c, Math.min(72 * c, b.w - (24 + extra(k)) * c));
       g.fillStyle(INK, 0.78 * a).fillRoundedRect(x, y, b.w, TAG_H * c, 8 * c);
       g.lineStyle((k.me ? 2 : 1.25) * c, col, a).strokeRoundedRect(x, y, b.w, TAG_H * c, 8 * c);
       g.fillStyle(INK, a).fillCircle(x + 9 * c, cy, 10 * c);

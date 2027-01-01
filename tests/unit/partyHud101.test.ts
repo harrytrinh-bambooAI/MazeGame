@@ -93,13 +93,24 @@ describe('K-260101-131: thẻ của bé đã rời', () => {
   const fake = () => {
     const made: { visible: boolean; text: string }[] = [];
     const obj = (text = '') => {
-      const o: Record<string, unknown> = { visible: true, text, width: 30 };
+      const o: Record<string, unknown> = { visible: true, text, get width() { return 7 * (this.text as string).length; } };
       const p: unknown = new Proxy(o, { get: (t, k: string) => (k in t ? t[k] : k === 'setVisible' ? (v: boolean) => ((t['visible'] = v), p) : k === 'setText' ? (v: string) => ((t['text'] = v), p) : () => p) });
       made.push(o as never);
       return p;
     };
     return { made, scene: { add: { graphics: () => obj(), text: (_x: number, _y: number, t: string) => obj(t) }, events: { once: () => {} }, cameras: { main: { width: 667, zoom: 1, worldView: { x: 0, y: 0 } } }, scale: { displaySize: { width: 667 } } } };
   };
+  it('đội 6: tên ngắn hiện đủ, tên dài cắt «…»', () => {
+    const { made, scene } = fake();
+    const heroes = Array.from({ length: 6 }, (_, seat) => ({ seat, pos: { x: seat * 300, y: 300 }, state: 'idle', removed: false, reviveMs: 0, downedUntil: 0 }));
+    const names = ['Bo', 'Sữa', 'Kem', 'Mít Ướt', 'Dâu Tây', 'Chuối Tiêu Xanh'].map((n) => ({ n, cls: 'mage' }));
+    const marks = new PartyMarks(scene as never, { heroes, time: 0 } as unknown as World, names, 0, () => false, () => null, () => undefined, () => [0, 1, 2, 3, 4, 5]);
+    marks.update(0);
+    marks.update(16);
+    const shown = made.filter((o) => o.visible).map((o) => o.text);
+    expect(shown).toEqual(expect.arrayContaining(['Bo', 'Sữa', 'Kem', 'Mít Ướt']));
+    expect(shown.some((t) => t.startsWith('Chuối') && t.endsWith('…'))).toBe(true);
+  });
   for (const n of [2, 3, 6]) {
     it(`đội ${n}: bé đã rời hẳn không còn thẻ tên; bé mất mạng thì còn`, () => {
       const { made, scene } = fake();
