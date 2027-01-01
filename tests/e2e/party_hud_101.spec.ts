@@ -223,6 +223,41 @@ test.describe('đội 4–6', () => {
     });
 });
 
+// K-260101-137: bé đã rời hẳn thì mọi lớp đi theo hình (thanh máu, vòng chân, biểu tượng trên đầu) cũng tắt; bé mất sóng còn giữ ghế thì như cũ.
+test.describe('bé đã rời', () => {
+  test.skip(PIXEL);
+  const layers = (page: Page, seat: number) =>
+    page.evaluate((seat) => {
+      const m = (window as any).__mca.maze();
+      const v = m.heroViews[seat];
+      const vis = (o: any) => !!o?.visible;
+      return { sprite: vis(v.sprite), hp: vis(v.hpBar), aura: vis(v.auraGfx), stealth: vis(v.stealthRing), shield: vis(v.shieldFx), buffs: v.buffRow?.shown().length ?? 0 };
+    }, seat);
+  const GONE = { sprite: false, hp: false, aura: false, stealth: false, shield: false, buffs: 0 };
+
+  for (const n of [2, 3, 6])
+    test(`đội ${n}: rời hẳn thì không còn thanh máu; mất sóng thì như cũ`, async ({ page }) => {
+      test.setTimeout(600_000);
+      await match(page, n, 'gen:forest:hud101');
+      await stand(page, SPREAD);
+      // Khiên và ẩn đang bật lúc bé rời: các lớp này cũng phải tắt theo hình.
+      await page.evaluate((k) => { const w = (window as any).__mca.maze().world; Object.assign(w.heroes[k], { starShieldUntil: w.time + 600_000, veilUntil: w.time + 600_000 }); }, n - 1);
+      await page.waitForTimeout(600);
+      expect((await layers(page, n - 1)).hp).toBe(true);
+      await page.evaluate((k) => (window as any).__bots[k].leave(), n - 1);
+      await page.waitForFunction((k) => (window as any).__mca.maze().world.heroes[k].removed, n - 1, { timeout: 30_000 });
+      await page.waitForTimeout(1500);
+      await page.screenshot({ path: `${SHOTS}/roi-${n}.png` });
+      expect(await layers(page, n - 1)).toEqual(GONE);
+      if (n > 4) {
+        await page.evaluate(() => (window as any).__bots[1].conn.rest(600_000));
+        await page.waitForFunction(() => (window as any).__mca.maze().world.heroes[1].removed, null, { timeout: 30_000 });
+        await page.waitForTimeout(600);
+        expect(await layers(page, 1)).toMatchObject({ sprite: true, hp: true });
+      }
+    });
+});
+
 // Đội 2–3: đứng hình, chỉ vẽ lại lớp thẻ + HUD bằng cùng giờ, cùng ping → so trước / sau từng điểm ảnh.
 test.describe('so điểm ảnh đội 2–3', () => {
   test.skip(!PIXEL);

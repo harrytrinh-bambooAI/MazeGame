@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bạn đã rời phòng giữa ván không còn để lại thanh máu, khiên hay vòng bóng treo giữa mê cung.
 - (Đội 4–6 bé, đang tắt) Màn rộng khi đánh trùm: thẻ tên của mình không còn lẫn vào dòng tên trùm (Charlie, K-260101-136).
 - (Đội 4–6 bé, đang tắt) Đánh trùm: thanh trùm che chỗ trên đầu thì thẻ tên của mình xuống dưới chân để vẫn đọc được (Charlie, K-260101-136).
 - (Đội 4–6 bé, đang tắt) Tên ngắn như «Bo», «Sữa» trên thẻ trong ván hiện đủ, không còn bị cắt thành «B…»; thêm bài chụp sáu bé (Charlie, K-260101-136).

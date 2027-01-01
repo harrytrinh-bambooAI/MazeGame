@@ -822,7 +822,7 @@ export class MazeScene extends Phaser.Scene {
       // Đội 4–6: bé mất mạng (còn giữ ghế) vẫn thấy, mờ 40 % (PARTY-101-4-6 mục 6).
       const ghost = h.removed && h.seat !== this.mySeat && !!this.party && bigParty(this.party.info.party) && !leftSeat(this.party.info.party, h.seat);
       if (ghost) v.sprite.setAlpha(0.4);
-      v.sprite.setVisible(!h.removed || h.seat === this.mySeat || ghost);
+      v.show(!h.removed || h.seat === this.mySeat || ghost);
     });
     stackBuffRows(this.heroViews.map((v) => v?.buffRow));
     if (this.party) this.pickCameraTarget(); // sau khi dựng hình: bạn mới vào giữa ván có thể là mục tiêu camera
