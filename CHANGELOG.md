@@ -52,6 +52,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Cây Trấn Phái: Lối hệ Lửa của Pháp Sư hiện màu cam Lửa (trước đó hiện nhầm màu hệ Kim).
 - Màn tạo nhân vật: khi có đủ 5 nghề thử (Sát Thủ + Dược Sĩ, chưa bật Gọi Thú), thẻ nghề không còn bị bẹp và đè nhau trên điện thoại nhỏ.
 - Chơi chung: bạn rớt mạng rồi vào lại ngay trước khi đổi chủ phòng không còn bị đứng hình tới hết ván (K-260101-143).
+- Nút «Hồi Bóng» của Sát Thủ có hình mới: lục giác chàm, trăng bạc, chiếc lá và dấu cộng, không còn hình trái tim (K-260101-145, PD-975).
 
 ## [0.9.9] · 2027-01-01
 
