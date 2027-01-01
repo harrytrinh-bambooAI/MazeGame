@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ: đã đo tin chơi chung khi 3 bé cùng gọi thú ở màn đông quái, không vượt trần mạng (nghề đang ẩn) (K-251231-938).
 - Nội bộ: phòng có bé Người Gọi Thú chỉ bắt đầu được khi mọi máy đã bật nghề này; máy bản cũ thấy ổ khoá (nghề đang ẩn) (K-251231-938).
 - Nội bộ: chơi chung thấy thú của Người Gọi Thú trên mọi máy; đổi chủ phòng thì thú đang đứng tan (nghề đang ẩn) (K-251231-938).
 - Nội bộ: chơi chung thấy đúng ba vũ khí của Người Gọi Thú trên mọi máy (nghề đang ẩn) (K-251231-938).
