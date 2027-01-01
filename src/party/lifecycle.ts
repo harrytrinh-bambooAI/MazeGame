@@ -17,23 +17,38 @@ export interface PausableSession {
  * Trả hàm gỡ.
  */
 export function watchPageLifecycle(session: PausableSession, doc: LifecycleTarget, win: LifecycleTarget, isHidden: () => boolean): () => void {
-  const sync = () => session.setPaused(isHidden());
-  const hide = () => session.setPaused(true);
+  // Trang đóng HẲN (tải lại / đóng tab: `pagehide` không vào bfcache) không phải tạm nghỉ: để relay coi là rớt mạng,
+  // chủ phòng giữa ván thì sau hạn chờ đội có chủ mới. `visibilitychange` bắn sau đó không được báo nghỉ lại.
+  let gone = false;
+  const hide = () => {
+    if (!gone) session.setPaused(true);
+  };
   // pageshow/resume: trang ra khỏi bfcache / hết đóng băng — có thể `visibilitychange` không bắn lại.
-  const show = () => session.setPaused(isHidden());
+  const sync = () => {
+    if (!gone) session.setPaused(isHidden());
+  };
+  const show = () => {
+    gone = false;
+    sync();
+  };
+  const pagehide = (ev: unknown) => {
+    if ((ev as { persisted?: boolean }).persisted !== false) return hide();
+    session.setPaused(false);
+    gone = true;
+  };
   const online = () => session.kick();
   doc.addEventListener('visibilitychange', sync);
   doc.addEventListener('freeze', hide);
-  doc.addEventListener('resume', show);
-  win.addEventListener('pagehide', hide);
+  doc.addEventListener('resume', sync);
+  win.addEventListener('pagehide', pagehide);
   win.addEventListener('pageshow', show);
   win.addEventListener('online', online);
   if (isHidden()) hide();
   return () => {
     doc.removeEventListener('visibilitychange', sync);
     doc.removeEventListener('freeze', hide);
-    doc.removeEventListener('resume', show);
-    win.removeEventListener('pagehide', hide);
+    doc.removeEventListener('resume', sync);
+    win.removeEventListener('pagehide', pagehide);
     win.removeEventListener('pageshow', show);
     win.removeEventListener('online', online);
   };

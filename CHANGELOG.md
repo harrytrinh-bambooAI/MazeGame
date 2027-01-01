@@ -9,6 +9,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Người Gọi Thú dùng hình của riêng mình: quái bị Dây Siết trói thì có dây quấn, Roi Dây Leo đánh trúng có tia lá, Đường đua hiện dấu nghề riêng, giảm chuyển động vẫn thấy rõ Hoa hồi máu (kèm bài chụp kiểm hai khổ).
 - Nội bộ: sửa kiểu trong bài kiểm mã Lua của kho tài khoản (K-260101-15).
 - Tài khoản: khi kho lưu từ chối hoặc đứt giữa lúc ghi ở đường dự phòng, chỗ đã giữ được trả lại, kho không còn báo đầy giả (K-260101-15).
+- Chơi chung: chủ phòng lỡ tải lại trang hay đóng tab giữa ván thì sau chừng 15 giây bạn trong đội làm chủ và chơi tiếp; chủ cũ bấm «Về đội» vào lại đúng ván, không còn kẹt ở sảnh trống (K-260101-14).
 - Tài khoản: nhiều máy gửi cùng một lúc cũng không làm kho lưu của máy chủ vượt giới hạn hay cấp quá số mã mỗi giờ; đăng ký không thành thì không mất suất (K-260101-03).
 - Bổ sung bài kiểm tự động cho Người Gọi Thú (chiêu, thú, vũ khí, bộ đồ, cây kỹ năng) và chặn máy bản cũ ghi đè bản lưu mới trên máy chủ tài khoản.
 - Kiểm thử: nâng trần giờ của các ván máy tự chơi dài (Lâu Đài, nhiệm vụ cuối, hợp đồng) từ 5 lên 20 phút, hết đỏ oan khi máy tải nặng (K-251231-645).
