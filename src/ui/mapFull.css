@@ -54,8 +54,7 @@ html[data-pad-nav] .mf [data-nav]:focus, .mf [data-nav]:focus-visible { outline:
 .mf-bar .btn.reload-btn::after { content: 'Tải lại'; }
 .mf-bar .install-app .install-ico { width: var(--ic); height: var(--ic); }
 .mf-bar .speak-wrap { display: flex; position: relative; }
-.mf-bar .speech-note { display: none; position: absolute; top: 100%; left: 0; z-index: 2; width: 220px; white-space: normal; background: var(--card); border-radius: 8px; padding: 6px; }
-.mf-bar .speak-wrap:focus-within .speech-note { display: block; }
+.mf-bar .speech-note { position: absolute; top: 100%; left: 0; z-index: 2; width: 220px; white-space: normal; background: var(--card); border-radius: 8px; padding: 6px; }
 .mf-bar .pause-swap small { font-size: max(10px, calc(var(--bf) - 2px)); }
 .mf-bar .pause-swap .lb:not(small) { line-height: 1; }
 .mf-bar .pause-swap:has(small) .em { display: none; }

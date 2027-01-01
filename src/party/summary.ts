@@ -40,7 +40,7 @@ export function buildSummary(content: Content, char: CharacterRecord, items: Rea
   const clean = Object.fromEntries(Object.entries(stats).map(([k, v]) => [k, Number.isFinite(v) ? v : 0]));
   const sum: SeatSummary = {
     stats: clean,
-    weapon,
+    weapon: weapon as SeatSummary['weapon'], // GT-4 mở danh sách trên dây cho 3 vũ khí mới (WEAPON_OF chưa ánh xạ chúng)
     shield,
     pet: char.petId ?? null,
     skills: {},

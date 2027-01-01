@@ -147,3 +147,15 @@ export function spawnCub(w: World, parent: HeroShot, at: Vec) {
   w.heroShots.push(cub);
   w.emit({ type: 'heroShot', id: cub.id, fx: cub.fx, seat: cub.ownerSeat });
 }
+
+/** Còi Thú (AC-099-4-4): đòn thường trúng đủ `beastEvery` lần thì một thú nhỏ lao từ bé theo mục tiêu vừa trúng, cắn một lần rồi tan. */
+export function whistleHit(w: World, wave: HeroShot, target: number, at: Vec) {
+  wave.whistle = false;
+  const h = w.heroes[wave.ownerSeat];
+  const r = w.content.combat.ranged.whistle;
+  if (!h || h.weapon !== 'whistle' || h.state === 'down' || ++h.whistleHits < r.beastEvery!) return;
+  h.whistleHits = 0;
+  const d = Math.hypot(at.x - h.pos.x, at.y - h.pos.y) || 1;
+  const pup = w.fireHeroShot({ x: (at.x - h.pos.x) / d, y: (at.y - h.pos.y) / d }, { speed: r.projectileSpeed * (1 + h.projSpeed), rangeTiles: 7, radius: r.radius, damageMul: r.beastMul!, fx: 'beast_pup', pierce: 0, aoeRadius: 0, aoeMul: 0 }, h);
+  pup.home = target;
+}

@@ -109,7 +109,6 @@ describe('bản lưu 5 → 6 (AC-099-1-6, 1-7)', () => {
 // TECH-099 5.5: bảng ghi cứng nghề mà tsc không bắt. Thẻ nào sửa xong bảng của mình thì bỏ dòng đó khỏi WAITING (bài kiểm tự đỏ để nhắc).
 const DONE = ['ui/screens.tsx', 'domain/character/packReveal.ts', 'domain/testing/heroes.ts', 'sim/golden/scenarios.ts', 'domain/commands/characterCommands.ts', 'domain/story/milestone.ts'];
 const WAITING: Record<string, [token: string, files: string[]]> = {
-  'GT-3': ['whistle', ['sim/hero.ts', 'sim/world.ts', 'party/link.ts', 'game/scenes/MazeScene.ts']],
   'GT-4': ['beastmaster', ['net/protocol.ts', 'sim/netSnapshot.ts', 'party/summary.ts']],
   'GT-5/7': ['beastmaster', ['domain/character/classKit.ts', 'ui/talentRingLayout.ts']],
   'GT-8': ['beastmaster', ['ui/icons.tsx', 'ui/teamCard.tsx', 'ui/race.tsx', 'game/view/partyMarks.ts', 'app/skillPopupApi.ts', 'game/scenes/HudScene.ts', 'render3d/run.ts', 'render3d/models.ts']],
