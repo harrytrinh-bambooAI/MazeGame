@@ -1,15 +1,18 @@
 # TC · 1.0.2 «Giữ Cổng» (US-102) · AC-102-1..9
-Phiên bản: v1.03 · 2027-01-01 · (QC) June (QT-4) · thẻ K-260101-96 · trước đó K-260101-86 (tạo ở K-260101-71) · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
+Phiên bản: v1.04 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-204 · trước đó K-260101-96 · trước đó K-260101-86 (tạo ở K-260101-71) · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
 
 Nguồn (đọc 01/01/2027): `origin/docs/us-093` @ `8c338b69`: `US-102-GIU-CONG.md` v1.07 (68 AC), `PO-DECISIONS.md` v1.117 (gồm PD-931..940, TẠM của Mia), `Docs/tech/TECH-102-GIU-CONG.md` v1.01 (thẻ C1..C16, ma trận mục 8.1); @ `8c338b69`: `BALANCE-101-102.md` v1.02 (**CHƯA ĐO**; AC ↔ số ở mục 2.7, ca trỏ mục, không chép số, trừ luật quái bắn xa 7 ô + 3 s). Ca màn chọn chế độ: `TC-102-CHON-CHE-DO.md`. «Giữ Đèn»: `TC-102-GIU-DEN.md`.
 
 **v1.03:** theo `origin/docs/us-093` @ `875e5b95`, `US-102-GIU-CONG.md` v1.08 (PD-944); lỗi phòng ma khi một mình tải lại đã sửa ở `origin/fix/101-room-small` @ `eb0c5f88`.
 
-123 TC · ưu tiên High 107 / Medium 15 / Low 1 · cách: VS 1, VM 61, ES 1, TB 55, MT 5 · AC 68 / 68
+163 TC · ưu tiên High 137 / Medium 24 / Low 2 · cách: ES 1, MT 5, TB 71, VM 85, VS 1 · AC 84 / 84
+
+**v1.04:** theo `origin/docs/us-093` @ `d37f3092`: `US-102-GIU-CONG.md` v1.10 (84 AC, mục 12), `PO-DECISIONS.md` PD-1026..1028, `Docs/design/GIU-CONG-HUD-102.md` v1.01 (màn hình; «mẫu mục n» trong ca). Số độ khó không chép: đọc BALANCE mục 2.1..2.3 và `src/content/data/hold.json` của bản đang kiểm.
 
 ## 0. Quy ước
 
 - **Cách:** `VS` = vitest (hoặc lệnh) có sẵn · `VM` = vitest cần viết hoặc mở rộng · `ES` = e2e Playwright có sẵn · `TB` = trình duyệt cần viết · `MT` = máy thật hoặc soát tay.
+- **Số máy và tự động:** `VS`, `VM` = tự động, không cần trình duyệt; `ES`, `TB` = tự động được bằng Playwright; `MT` = làm tay. Ca `TB` ghi số máy ở cột «Cách»; ca cũ không ghi thì số máy là số bé / trang nêu trong ca.
 - **Tầng (cũng là lô):** L1 đơn vị · L2 relay + sim · L3 nhiều máy giả · L4 trình duyệt · L5 máy thật.
 - **Thẻ chờ:** theo TECH-102 mục 7.1, 8.1: `C1`..`C16`, `#55a` (màn chọn chế độ, Tommy), `G1`, `G2` (TECH-101). Thẻ chưa xong thì ca ghi TBD.
 - **Cờ:** tên cờ Giữ Cổng do Ben đặt (TBD); tên đổi không làm đổi kết quả mong đợi.
@@ -40,50 +43,81 @@ Nguồn (đọc 01/01/2027): `origin/docs/us-093` @ `8c338b69`: `US-102-GIU-CONG
 | TC-102-2-4-1 | AC-102-2-4 | đội 1, 2, 3; đợt 1..3 + boss | VM: đếm quái sinh theo loại mỗi đợt, nhịp ra | TBD (chưa đo): số quái từng loại, số nhóm và nhịp ra đúng bảng BALANCE mục 2.2, 3.3 theo cỡ đội (đọc bảng lúc chạy); 1 bé ít quái hơn 3 bé ở mọi đợt; 0 cổng phụ, 0 vật tự đánh | VM | High | L1 | C2, C5 |
 | TC-102-2-4-2 | AC-102-2-4 | cùng cấp; boss và quái 1, 2, 3 bé | VM: đọc máu, sát thương quái lúc sinh | TBD (chưa đo): máu quái và boss lúc sinh theo công thức BALANCE mục 2.3 (sai ≤ 1); đòn lên bé đúng % máu tối đa của chính bé bị đánh ghi ở BALANCE mục 2.3 | VM | High | L1 | C2, C5 |
 | TC-102-2-5-1 | AC-102-2-5 | bot 1, 2, 3 bé × cấp 5, 20, 40 × 9 seed; thêm đội 5+40 và một mình mỗi nghề cấp 5 | VM: probe theo BALANCE 2.6, xuất bảng | TBD (PIC Kane, chưa đo): tỉ lệ thắng, thời gian ván, máu cổng còn, số lần ngã và bot đứng yên nằm trong ngưỡng BALANCE mục 2.4, 2.6; chưa có bảng thì không ghi Đạt | VM | High | L1 | C14, C15 |
-| TC-102-2-6-1 | AC-102-2-6 | mỗi nghề đang mở; đồ, cây, pet bất kỳ; 2 bộ đồ khác hẳn Phòng thủ; 2 cấp | VM: dựng World mê cung thường và Giữ Cổng cùng bản lưu, so chỉ số và chiêu | Công, máu, chiêu, hồi chiêu, pet dùng được giống mê cung thường 100 %; 0 chỉ số hay đồ chỉ có ở chế độ; bản lưu không bị ghi đè trang bị (giảm đòn theo % máu: TC-102-2-6-2) | VM | High | L1 | C1, C5 |
-| TC-102-2-6-2 | AC-102-2-6 | cùng cấp: (a) giáp rất cao, (b) không giáp, (c) bật chiêu khiên, (d) nghề Hộ vệ; đòn quái thường, boss, đòn dưới chân (PD-401); cấp 5 và 50 | VM: mỗi đòn đo % máu tối đa mất đi | (a) và (b) mất cùng %; (c) và (d) mất ít hơn (b) đúng theo luật chiêu / nghề; cấp 5 và 50 mất cùng %; đòn dưới chân giữ luật PD-401 (PD-936) | VM | High | L1 | C1, C5 |
+| TC-102-2-6-1 | AC-102-2-6 | mỗi nghề đang mở; đồ, cây, pet bất kỳ; 2 bộ đồ khác hẳn Phòng thủ; 2 cấp | VM: dựng World mê cung thường và Giữ Cổng cùng bản lưu, so chỉ số và chiêu | Công, máu, chiêu, hồi chiêu, pet dùng được giống mê cung thường 100 %; 0 chỉ số hay đồ chỉ có ở chế độ; bản lưu không bị ghi đè trang bị (đòn lên bé: TC-102-2-10-*, 2-11-*) | VM | High | L1 | C1, C5 |
+| TC-102-2-6-2 | AC-102-2-10 | 12 ô của bảng ví dụ AC-102-2-10 (loại quái × khiên đeo × Hộ vệ), hết nhịp bất tử, không bật chiêu khiên; lặp mỗi ô với Phòng thủ 0 và 500 | VM: mỗi đòn đo máu mất; tính số mong đợi từ p đang chạy (BALANCE mục 2.3, `src/content/data/hold.json`), không lấy số chép trong AC | 12 / 12 ô: mất = làm tròn(M × p × k × n), ít nhất 1; khiên đeo, không đang đánh, đòn trong 120° trước mặt thì còn một nửa (mọi nghề đeo khiên); Hộ vệ còn một nửa; Phòng thủ 0 và 500 mất như nhau (PD-936) | VM | High | L1 | C5 |
+| TC-102-2-10-1 | AC-102-2-10 | đòn dưới chân; đòn từ sau lưng và lúc bé đang đánh, khi có khiên đeo; cấp 5 và 50; đòn làm tròn ra dưới 1 | VM: sim từng đòn | Đòn dưới chân khiên đeo không đỡ (PD-401); ngoài cung hoặc đang đánh thì k = 1; cấp 5 và 50 mất cùng % máu tối đa; đòn nào trúng cũng mất ít nhất 1 | VM | High | L1 | C5 |
+| TC-102-2-10-2 | AC-102-2-10 | Dược Sĩ bật chiêu tăng Phòng thủ; đối chứng không bật | VM: cùng đòn, đo máu mất và các tác dụng khác của chiêu | Máu mất bằng đối chứng (chiêu tăng Phòng thủ không đỡ đòn % máu, PD-1027); phần còn lại của chiêu vẫn chạy; đây là đúng, không ghi lỗi | VM | Medium | L1 | C5 |
+| TC-102-2-11-1 | AC-102-2-11 | Khiên Sao, Giáp Đá, Khiên Neo, Khiên bong bóng; đòn trước mặt và sau lưng | VM: sim từng chiêu | Chạy y như mê cung thường cùng đầu vào: chiêu khiên chặn trọn đòn trong cung của chiêu (mất 0), ngoài cung mất theo 2-10; khiên hút trừ vào khiên trước, dư mới trừ máu | VM | High | L1 | C5 |
+| TC-102-2-11-2 | AC-102-2-11 | (a) nghề khác Hộ vệ đeo khiên; (b) đủ bộ 6 món có khiên tự bật, đang bật | VM: sim đòn trước mặt, so với mê cung thường | (a) còn đỡ (k = một nửa); (b) khiên tự bật trừ vào khiên trước, dư mới trừ máu; cả hai đúng như mê cung thường (PD-1026) | VM | High | L1 | C5 |
 | TC-102-2-7-1 | AC-102-2-7 | bản lưu có nhiệm vụ cốt truyện, hợp đồng, nhiệm vụ đội đếm quái và «bảo vệ cổng làng» đang dở | VM: chạy trọn ván thắng, một ván thua | Mọi bộ đếm nhiệm vụ, hợp đồng trước = sau | VM | High | L1 | C10 |
 | TC-102-2-8-1 | AC-102-2-8 | phòng trần 4, 5, 6 đủ bé, đội trưởng chọn 🏰 | TB: 🚀; chơi xong, 🚀 ván kế; bé chờ chạm ⏳ | Mỗi ván ≤ 3 bé; bé còn lại thấy ⏳, đọc V10 đúng 1 lần lúc ở lại và 1 lần mỗi lần chạm ⏳; ván kế người chờ được vào lượt (xoay vòng); 0 màn mới | TB | High | L4 | C8 |
 | TC-102-2-8-2 | AC-102-2-8 | `cap` 4, 5, 6, vùng Giữ Cổng | VM: relay nhận `start` kèm 4..6 ghế | Số ghế trong ván ≤ 3; 0 đường nào (bắt đầu, thử lại, vào giữa) tạo ghế thứ 4 | VM | High | L2 | C8 |
 | TC-102-2-8-3 | AC-102-2-8 | bảng lời đọc | VM: gọi đọc V10 ở 2 mốc, so M10 | Đúng câu «Trò này mỗi lượt 3 bạn. Con chờ tới lượt nhé.», V10 = M10; không đọc lặp mỗi nhịp | VM | Medium | L1 | C8 |
 | TC-102-2-9-1 | AC-102-2-9 | một bé cấp 1, cấp 50; đội {5, 40}; đội {1, 1, 50} | VM: sinh 3 đợt + boss | Vào thẳng, 0 nút chọn mức, 0 khoá; loại quái theo bé cấp thấp nhất lúc bấm 🚀; đòn lên bé cấp thấp không quá trần BALANCE mục 2.3; không đòn nào hạ bé đầy máu | VM | High | L1 | C5, C15 |
 | TC-102-2-9-2 | AC-102-2-9 | probe cấp 5, 20, 40 và đội 5+40 | VM: đọc bảng của ca probe AC-102-2-5 theo cấp | TBD (PIC Kane): mỗi cấp và đội lệch cấp đạt cùng ngưỡng BALANCE mục 2.6 | VM | High | L1 | C5, C15 |
+| TC-102-2-12-1 | AC-102-2-12 | từng vũ khí của mọi nghề đang mở (đủ đồ, cây, bản sắc nghề); quái thường, giáp; đánh bia đứng yên 20 s | VM: so D tính với sát thương đo được mỗi giây; đọc máu quái lúc sinh | D lệch ≤ 10 % so đo 20 s ở mọi vũ khí; máu = làm tròn(S × D), ít nhất 1, S theo BALANCE mục 2.3; chiêu, pet, thú, cỗ máy, vật phẩm, buff tạm không đổi D | VM | High | L1 | C5 |
+| TC-102-2-12-2 | AC-102-2-12 | đội {1, 20, 50}; một bé đang ngã; một bé đang vắng; cả đội vắng; boss với 1, 2, 3 bé chưa rời hẳn; đổi đồ sau khi quái đã ra | VM: sinh quái ở từng tình huống | D là trung bình các bé đang nối (bé ngã vẫn tính); cả đội vắng thì sim dừng, 0 quái sinh; boss lấy S theo số bé (BALANCE mục 2.3); máu quái đã sống không đổi | VM | High | L1 | C5 |
+| TC-102-2-13-1 | AC-102-2-13 | 5 vùng × 3 loại quái + boss; đòn nhiều viên, đạn phản, quái tinh anh, đội 1 và 3; khiên đeo | VM: đo từng lần trúng | Mỗi lần trúng dùng p của loại đó; không nhân thêm hệ số đòn nặng, tinh anh, cỡ đội của mê cung; mỗi viên trúng là một lần, nhịp bất tử như mê cung thường; đạn phản giữ hệ số riêng sẵn có; khiên đeo đỡ một nửa với mọi loại | VM | High | L1 | C5 |
+| TC-102-2-13-2 | AC-102-2-13 | 3 bé đang ở đợt 3; chủ rời, khách nhận; lặp 2 lần đổi chủ | VM: máy giả; đo cùng loại đòn trước và sau | Máu mất mỗi đòn và máu tối đa quái đang sống không đổi sau mỗi lần đổi chủ (chênh 0); không nhân thêm lần nào | VM | High | L3 | C5, C7 |
 
 ## 3. US-102-3 · cổng có máu
 
 | TC | AC | Dữ liệu | Bước | Kết quả mong đợi | Cách | Ưu | Tầng | Thẻ chờ |
 |---|---|---|---|---|---|---|---|---|
 | TC-102-3-1-1 | AC-102-3-1 | vừa vào ván; camera đi xa cổng | TB: chụp HUD ở 2 khung khi cổng trong và ngoài màn hình | Thanh đầy (100/100 trong trạng thái), luôn thấy; không cần số; khách chưa có ảnh đầu thì không vẽ thanh rỗng | TB | High | L4 | C12 |
-| TC-102-3-2-1 | AC-102-3-2 | 1 quái thường, 1 bắn xa, 1 giáp, boss; không bé nào can; thêm ca 4 đánh gần + 3 bắn xa cùng tới | VM: sim 30 s từng loại; ca 7 con đếm số con trừ máu mỗi nhịp | TBD: mỗi loại trừ đúng số máu cổng theo đúng nhịp BALANCE mục 2.1 (± 1 nhịp mô phỏng); quái đứng đánh tới khi bị hạ, không biến mất; ca 7 con: ≤ 6 con trừ máu kể cả bắn xa (PD-925) | VM | High | L1 | C3 |
-| TC-102-3-2-2 | AC-102-3-2 | 16 quái đợt 3 của 3 bé cùng tới cổng, không ai giữ | VM: sim tới cổng tối | Cùng lúc ≤ 6 quái trừ máu, bắn xa tính chung (PD-925); con thứ 7 chờ ngoài, vào thế chỗ khi có con bị hạ; thời gian cổng đầy chịu được đạt phép kiểm BALANCE mục 2.1 (TBD) | VM | High | L1 | C3 |
+| TC-102-3-1-2 | AC-102-3-1 | vào ván 1 và 3 bé; 667×375, 932×430; lặp với atlas hình cổng bị chặn | TB: nhìn góc phải trên, chạm vào khung (mẫu mục 2, 5, 6) | Khung cổng thay khung nhiệm vụ: 0 chữ «Tìm lối thoát»; chạm khung không mở bảng nhiệm vụ; thiếu atlas thì bỏ hình cổng, thanh vẫn có; khung không đè nút, bản đồ nhỏ, khung máu, hàng đội | TB (1 và 3 máy) | High | L4 | C12 |
+| TC-102-3-2-1 | AC-102-3-2 | 1 quái thường, 1 bắn xa, 1 giáp, boss; không bé nào can; thêm ca 4 đánh gần + 3 bắn xa cùng tới | VM: sim 30 s từng loại; ca 7 con đếm số con trừ máu mỗi nhịp | TBD: mỗi loại trừ đúng số máu cổng theo đúng nhịp BALANCE mục 2.1 (± 1 nhịp mô phỏng); quái đứng đánh tại chỗ của nó (6 chỗ: TC-102-3-7-1) tới khi bị hạ hoặc rẽ sang bé, không biến mất; ca 7 con: ≤ 6 con trừ máu kể cả bắn xa (PD-925) | VM | High | L1 | C3 |
+| TC-102-3-2-2 | AC-102-3-2 | 16 quái đợt 3 của 3 bé cùng tới cổng, không ai giữ | VM: sim tới cổng tối | Cùng lúc ≤ 6 quái trừ máu, bắn xa tính chung (PD-925); con thứ 7 chờ ngoài (TC-102-3-8-1), vào thế chỗ khi có con bị hạ; thời gian cổng đầy chịu được đạt phép kiểm BALANCE mục 2.1 (TBD) | VM | High | L1 | C3 |
 | TC-102-3-3-1 | AC-102-3-3 | máu cổng ép = đầy, ngay trên và ngay dưới 2 ngưỡng đổi hình (BALANCE mục 2.1), 1, 0 | TB: ảnh cổng và thanh từng mức + bản ảnh xám; Dom soát | Đổi hình sáng → mờ → tối đúng tại 2 ngưỡng; 0 là màn thua; 3 hình phân biệt được trên ảnh xám | TB | Medium | L4 | C11 |
+| TC-102-3-3-2 | AC-102-3-3 | 3 mức cổng (BALANCE mục 2.1), ảnh thường và ảnh xám | TB: chụp khung cổng và hình cổng nhỏ; Dom soát (mẫu mục 5.1) | Lành: mép phẳng, viền liền. Nứt: răng cưa, 1 vết nứt. Sắp vỡ: răng cưa, 2 vết nứt, viền đứt, dấu «!». Hình cổng nhỏ 3 mức khác nhau; không dùng màu cam | TB (1 máy) | High | L4 | C12 |
 | TC-102-3-4-1 | AC-102-3-4 | cổng còn 70 khi hết đợt 1 | VM: sim qua quãng chuẩn bị dài 10 phút sim, sang đợt 2, rồi boss | Máu giữ đúng 70 tới khi quái đánh; không hồi do chờ, cấp, chiêu hồi máu, pet | VM | High | L1 | C4 |
 | TC-102-3-5-1 | AC-102-3-5 | mỗi nghề: đòn thường, chiêu vùng, chiêu ném, thú, pet đứng sát cổng | VM: đánh liên tục 60 s, không có quái | Máu cổng = 100 | VM | High | L1 | C3 |
 | TC-102-3-6-1 | AC-102-3-6 | cổng bị 6 quái đánh, qua sáng → mờ → tối | TB: quay khung hình 3 s mỗi mức; đếm lời đọc | Thanh và cổng báo bị đánh, chớp ≤ 3 lần/s; V5 đúng 1 lần khi vào mờ, 1 lần khi vào tối; không đọc thêm | TB | High | L4 | C11, C13 |
+| TC-102-3-6-4 | AC-102-3-6 | đợt ra, boss ra, cổng xuống mức, 2 sự kiện cùng lúc; bé là Sát Thủ có dấu 🌙 | TB: quay khung hình; chạm vào đĩa (mẫu mục 5.3) | Một đĩa mỗi lúc, không chữ, không nhận chạm; 🌊 và 👑 hiện khoảng 1,5 s, 🏰❗ khoảng 3 s; 🏰❗ thắng 👑, 👑 thắng 🌊; dấu 🌙 dời sang phải, không đè | TB (1 máy) | Medium | L4 | C12 |
 | TC-102-3-6-2 | AC-102-3-6 | như trên, giảm chuyển động bật | TB: so 2 khung cách 500 ms; nghe | 0 rung, 0 chớp; chỉ đổi hình; V5 như trên | TB | Medium | L4 | C11, C13 |
 | TC-102-3-6-3 | AC-102-3-6 | ván thua rồi 🔁 | TB: để cổng xuống mờ ở ván mới | V5 đọc lại được một lần ở ván mới | TB | Low | L4 | C11, C13 |
+| TC-102-3-7-1 | AC-102-3-7 | 4 quái đánh gần + 3 bắn xa cùng còn ≤ 3 ô đường tới cổng; 2 con cách đều một chỗ cùng nhịp | VM: sim; ghi chỗ mỗi con giữ và ô nó đứng | Đúng 6 con giữ chỗ, không hai con một chỗ; chỗ 1..6 = (17,6), (17,7), (17,8), (17,9), (18,5), (18,10); giữ chỗ trống gần nhất, bằng nhau lấy số nhỏ, cùng nhịp con ra trước chọn trước; bắn xa đứng lùi ở (15,6), (15,7), (15,8), (15,9), (18,3), (18,12); đạn vào cổng chỉ là hình, khiên không chặn | VM | High | L1 | C3 |
+| TC-102-3-7-2 | AC-102-3-7 | 6 quái gần và xa cùng đánh cổng; giảm chuyển động tắt và bật | TB: quay khung hình 5 s (mẫu mục 5.4, 5.5) | Quái bắn xa có đạn hình của loại đó bay tới mặt trái cổng, chạm đúng lúc máu trừ; mỗi lần trừ một dấu trúng (cận chiến, boss cũng có, không đạn); không dấu báo đòn cam; bé đứng chắn không mất máu, đạn không dừng. Giảm chuyển động: đạn không bay, vẽ đường chấm, dấu trúng không phóng, không chớp | TB (1 máy) | High | L4 | C11, C12 |
+| TC-102-3-8-1 | AC-102-3-8 | 16 quái không ai giữ; hạ 1 con đang đánh; rồi một bé đứng gần con đang chờ | VM: sim 60 s | 6 đánh, phần còn lại dừng khi còn ≤ 4 ô đường, quay mặt về cổng, không trừ máu, không bị cứu kẹt; hạ 1 con thì con chờ gần cổng nhất (bằng nhau: ra trước) vào thay ngay; con đang chờ vẫn rẽ sang bé | VM | High | L1 | C3 |
+| TC-102-3-9-1 | AC-102-3-9 | 1 con mỗi loại (thường, bắn xa, giáp, boss) đã tới chỗ đứng | VM: sim, ghi mốc và số mỗi lần trừ | Lần trừ đầu và nhịp sau, số điểm mỗi loại đúng BALANCE mục 2.1 (± 1 nhịp mô phỏng), so tổng sau 10 s (boss: 9 s) với bảng; không trừ trước khi tới đúng chỗ | VM | High | L1 | C3 |
+| TC-102-3-9-2 | AC-102-3-9 | quái đang đánh cổng bị choáng, đóng băng, trói giữa chừng; quái rời chỗ đánh bé rồi quay lại | VM: sim | Trong lúc choáng / băng / trói đồng hồ đứng, hết thì chạy tiếp phần còn; quay lại chỗ thì đếm lại từ đầu, không trừ dồn | VM | High | L1 | C3 |
 
 ## 4. US-102-4 · chuẩn bị, đợt, đường quái đi
 
 | TC | AC | Dữ liệu | Bước | Kết quả mong đợi | Cách | Ưu | Tầng | Thẻ chờ |
 |---|---|---|---|---|---|---|---|---|
 | TC-102-4-1-1 | AC-102-4-1 | 1 bé; trước đợt 1, 2, 3 và boss | TB: ở mỗi quãng đứng ngoài ô 60 s | 0 quái đang tới; có icon quái đợt sắp tới (boss: icon riêng), 3 ô vai, ▶; 0 đồng hồ đếm ngược; đợt không tự bắt đầu; V2 chỉ ở lần chuẩn bị đầu | TB | High | L4 | C4, C12 |
+| TC-102-4-1-2 | AC-102-4-1 | 1 và 3 bé; chuẩn bị đợt 2 và trước boss | TB: chụp khung cổng và cửa quái | Icon khung cổng đúng các loại của đợt sắp tới, cùng loại với quái ra thật; trước boss có hình quái và vương miện ở cửa; 0 số, 0 đồng hồ | TB (1 và 3 máy) | Medium | L4 | C12 |
 | TC-102-4-2-1 | AC-102-4-2 | 1, 2, 3 bé; T = nhịp dừng trong ô (BALANCE mục 2.2); dừng T−1 ms, T ms; đi ngang ô không dừng | VM: sim đếm bước | T−1 ms rồi bước ra: không tính; đủ T: tính; đi ngang: không tính; đợt chỉ tự bắt đầu khi MỌI bé đang nối đã được tính | VM | High | L1 | C4, C12 |
 | TC-102-4-2-2 | AC-102-4-2 | bé đứng sẵn trong ô lúc đợt kết thúc (PD-891) | VM: giữ yên 10 s; rồi bước ra, vào lại, dừng T | Giữ yên: không tính, ô không sáng, đợt không bắt đầu; ra vào lại đủ T: ô sáng, đợt bắt đầu đúng 1 lần | VM | High | L1 | C4, C12 |
 | TC-102-4-2-3 | AC-102-4-2 | 3 bé: 2 được tính, 1 bỏ máy ngoài ô; khách và đội trưởng chạm ▶; ca 0 bé được tính; ca 1 bé một mình | TB: khách ▶ trước, đội trưởng ▶ sau; một mình chạm ▶ | Khách ▶: đọc V8, đợt chưa bắt đầu; đội trưởng ▶ (một mình cũng là đội trưởng): bắt đầu ngay dù 0 bé được tính; đọc V3 (boss: V4) đúng 1 lần; 0 đếm ngược | TB | High | L4 | C4, C12 |
+| TC-102-4-2-7 | AC-102-4-2 | 1 và 3 bé; 667×375, 932×430; tay phải và tay trái; đội trưởng và khách; chuyển chủ giữa quãng chuẩn bị | TB: chụp nút ▶ và chạm; cả nút «Dùng» (mẫu mục 3, 5) | ▶ chỉ có lúc chuẩn bị, ≥ 64 px, giữa cần ảo và nút «Dùng», không đè nút khác; không nhấp nháy; khách thấy mờ kèm ⏳; lên chủ thì sáng ngay; đợt ra thì ẩn; nút «Dùng» không bắt đầu đợt | TB (1 và 3 máy) | High | L4 | C12 |
+| TC-102-4-2-8 | AC-102-4-2 | bàn phím và tay cầm; lúc chuẩn bị; có bạn ngã nằm cạnh | TB: Tab, E, R1 (mẫu mục 5.7) | E / R1 bằng ▶ lúc chuẩn bị (đội trưởng); đang cạnh bạn ngã thì là đỡ bạn, đợt không bắt đầu; ▶ không nằm trong thứ tự Tab; máy không cảm ứng: ▶ ở giữa, chỗ dòng nhắc | TB (2 máy) | Medium | L4 | C12 |
 | TC-102-4-2-4 | AC-102-4-2 | đội trưởng chạm ▶ 5 lần liên tiếp; ▶ đúng nhịp bé cuối vừa được tính | VM: sim | Chỉ 1 đợt bắt đầu, chấm đợt tăng đúng 1, số quái sinh bằng đúng 1 đợt | VM | Medium | L1 | C4, C12 |
 | TC-102-4-2-5 | AC-102-4-2 | 1 bé và 3 bé; một bé còn đang nằm khi quãng chuẩn bị bắt đầu, xác đặt trong ô vai (3 bé: hai bạn đã được tính) | VM: sim đếm bước; (a) chờ tự dậy rồi đứng yên, (b) đội trưởng ▶ khi bé còn nằm, (c) dậy xong bước ra, vào lại, dừng T | Bé dậy theo giờ; lúc nằm không được tính, đợt không tự bắt đầu. (a) đứng yên 10 s: không được tính, ô không sáng (PD-940). (b) ▶ bắt đầu đợt. (c) được tính, đợt bắt đầu | VM | High | L1 | C4, C12 |
 | TC-102-4-2-6 | AC-102-4-2 | 1 bé và 3 bé; bé ngã trong ô vai lúc chuẩn bị, bạn đỡ dậy tại chỗ (một mình: tự dậy) rồi đứng yên | TB: đỡ dậy, đợi 10 s; rồi bé bước ra, vào lại, dừng T; lượt khác đội trưởng ▶ | Đứng yên: ô không sáng, không chân dung, đợt không tự bắt đầu; ra vào lại đủ T: ô sáng, được tính; ▶ dùng được ở mọi lúc (PD-940) | TB | High | L4 | C4, C12 |
+| TC-102-4-15-1 | AC-102-4-15 | bé đang đứng trong ô vai: lướt, dịch chuyển, đánh tại chỗ, bật khiên tại chỗ (từng thao tác ngay trước khi đủ nhịp) | VM: sim đếm bước | Đi, lướt, dịch chuyển đặt lại đồng hồ; đánh, bật khiên tại chỗ thì không; «trong ô» tính theo tâm bé | VM | High | L1 | C4 |
+| TC-102-4-15-2 | AC-102-4-15 | 3 bé: một bé mở Balo, một bé ⏸ trong đội, đội trưởng 💤; một bé đang vắng; một bé mới vào giữa quãng chuẩn bị; quãng chuẩn bị đầu | VM: sim | Bé mở Balo / ⏸ vẫn phải được tính, đội trưởng ▶ được; đội trưởng 💤 vẫn bấm ▶; bé vắng không phải chờ; bé mới vào phải chờ; quãng đầu bắt đầu sau 3-2-1 | VM | High | L3 | C4, C8 |
 | TC-102-4-3-1 | AC-102-4-3 | bé ở ô 🛡, ⚔️, ➕ (dấu cộng xanh lá, PD-915): được tính, chưa đủ nhịp, đứng sẵn từ đợt trước, ngoài ô; 3 bé cùng một ô | TB: chụp ô ở từng tình huống trên 2 máy | Chỉ bé đã được tính làm ô sáng + hiện chân dung; 3 bé một ô hiện đủ 3; đợt tới thì đi lại tự do | TB | High | L4 | C4, C11 |
 | TC-102-4-3-2 | AC-102-4-3 | cùng bé, đo trong và ngoài 3 ô | VM: so chỉ số, chiêu dùng được | 0 chỉ số đổi, 0 chiêu bị khoá, không ép mỗi bé một ô | VM | High | L1 | C4, C11 |
 | TC-102-4-4-1 | AC-102-4-4 | map Giữ Cổng; mỗi đợt, 30 seed | VM: theo vị trí quái mỗi bước, không có bé | 100 % quái sinh ở cửa đường; 0 bước đứng trong tường; tới cổng sau 20 s ± 2 s (TBD) | VM | High | L1 | C2, C3 |
 | TC-102-4-4-2 | AC-102-4-4 | quãng chuẩn bị đầu | TB: chụp toàn đường trước khi quái ra; Dom soát | Thấy được cửa vào, đường và cổng ở 2 khung | TB | Medium | L4 | C2, C3 |
-| TC-102-4-5-1 | AC-102-4-5 | quái cận chiến: bé ở ngay trong và ngay ngoài khoảng rẽ / bỏ (BALANCE mục 2.2); bé đánh, đi khỏi, ngã | VM: sim | Trong khoảng rẽ hoặc bị đánh: quái quay sang bé; ngoài khoảng bỏ hoặc bé ngã: quái về đường, đi tiếp tới cổng; giữa 2 khoảng: giữ mục tiêu đang có, không đổi qua lại mỗi bước (số chưa đo: TBD) | VM | High | L1 | C3 |
+| TC-102-4-5-1 | AC-102-4-5 | quái cận chiến: bé ngay trong / ngay ngoài khoảng rẽ và khoảng bỏ; bé đánh nó từ xa rồi chạy; bé ngã (khoảng và thời gian: BALANCE mục 2.2, AC-102-4-11, 4-12) | VM: sim | Trong khoảng rẽ hoặc bị trúng đòn: quái quay sang bé. **Đổi (PD-932, v1.09):** trúng đòn từ xa thì đuổi đủ thời gian không trúng đòn của bảng, chạy ra ngoài khoảng bỏ sớm hơn vẫn đuổi; chỉ bỏ khi vừa quá khoảng bỏ VÀ đủ thời gian đó; mọi bé 💤 hoặc tàng hình thì bỏ ngay. Giữa 2 khoảng: giữ mục tiêu, không đổi qua lại mỗi bước | VM | High | L1 | C3 |
 | TC-102-4-5-2 | AC-102-4-10 | mọi đợt + boss: bé kéo quái vào góc / sau vật cản rồi bỏ chạy; đẩy lùi quái ra khỏi đường; 3 bé đứng chắn đường; quái bị choáng, bị giữ chân 8 s | VM: 30 seed, theo từng quái 120 s; bot chạy hết các đợt | Mọi quái về được đường và tới cổng hoặc bị hạ; 0 quái đứng yên > 5 s, trừ khi đang đánh cổng, chờ chỗ ở cổng, giao chiến với bé, bị choáng / giữ chân (PD-930); hết choáng thì đi tiếp trong ≤ 5 s; 0 quái trong tường; đợt luôn kết thúc được | VM | High | L1 | C3, C14 |
-| TC-102-4-5-3 | AC-102-4-5 | quái bắn xa (BALANCE mục 2.2): bé bắn nó rồi chạy; (a) cách quá 7 ô nhưng lần trúng đòn cuối chưa tới 3 s, (b) trong 7 ô và đã 3 s không trúng đòn, (c) quá 7 ô VÀ 3 s không trúng đòn; bé bắn lại ở giây thứ 2,9 | VM: sim; ghi lúc quái đánh trả và lúc quay về đường | Bị bắn thì quái đánh trả trong 1 nhịp đánh; (a)(b) vẫn đuổi bé; chỉ (c) mới bỏ bé, về đường, đi tiếp tới cổng; trúng đòn lại thì 3 s tính lại từ đầu; không đổi qua lại mỗi bước (số chưa đo) | VM | High | L1 | C3 |
+| TC-102-4-5-3 | AC-102-4-5 | quái bắn xa (BALANCE mục 2.2): bé bắn nó rồi chạy; (a) cách quá 7 ô nhưng lần trúng đòn cuối chưa tới 3 s, (b) trong 7 ô và đã 3 s không trúng đòn, (c) quá 7 ô VÀ 3 s không trúng đòn; bé bắn lại ở giây thứ 2,9 | VM: sim; ghi lúc quái đánh trả và lúc quay về đường | Bị bắn thì quái đánh trả trong 1 nhịp đánh; (a)(b) vẫn đuổi bé; chỉ (c) mới bỏ bé, về đường, đi tiếp tới cổng; trúng đòn lại thì 3 s tính lại từ đầu; mọi bé 💤 hoặc tàng hình thì bỏ ngay, đi tiếp từ chỗ đang đứng; không đổi qua lại mỗi bước (số chưa đo) | VM | High | L1 | C3 |
+| TC-102-4-11-1 | AC-102-4-11 | bé đứng không 💤: ngay trong / ngay ngoài khoảng rẽ; có tường chắn giữa; đòn trực tiếp từ bé, thú, pet, chiêu, cỗ máy từ xa hơn khoảng rẽ; bé đang tàng hình | VM: sim (BALANCE mục 2.2) | Trong khoảng và không tường: rẽ; ngoài 1 px hoặc có tường: không; mọi nguồn đòn trực tiếp ở mọi khoảng đều làm rẽ; bé 💤 hoặc tàng hình không được chọn; đánh bằng đòn sẵn có của quái | VM | High | L1 | C3 |
+| TC-102-4-11-2 | AC-102-4-11 | quái dính độc / cháy, sau đó bé đi khỏi; chỉ còn nhịp độc trừ máu | VM: sim | Nhịp độc, cháy không tính là đòn mới: không làm rẽ, không gia hạn thời gian đuổi | VM | High | L1 | C3 |
+| TC-102-4-12-1 | AC-102-4-12 | quái bị kéo khỏi đường rồi bé đi khỏi, ngừng đánh; đang báo trước / chui đất / bổ nhào lúc đủ điều kiện bỏ; máu đang vơi | VM: sim; ghi vị trí và máu lúc bỏ | Làm xong đòn rồi đi tiếp về cổng từ chỗ đang đứng theo đường ngắn nhất (không quay lại điểm rẽ), máu giữ nguyên, tốc độ đi đường; mỗi lần trúng đòn tính lại thời gian | VM | High | L1 | C3 |
+| TC-102-4-12-2 | AC-102-4-12 | một bé tầm xa bắn liên tục một quái cận chiến và giữ nó xa cổng 60 s | VM: sim | Quái đuổi bé chừng nào còn trúng đòn, không tự bỏ, cổng không bị nó đánh; được phép (PD-1028), không ghi lỗi; ngừng bắn và ra ngoài khoảng bỏ thì quái về đường | VM | Medium | L1 | C3 |
+| TC-102-4-13-1 | AC-102-4-13 | 6 chỗ đầy + 2 con chờ; bé kéo 1 con đang đánh và 1 con đang chờ ra khỏi chỗ rồi bỏ đi | VM: sim | Rẽ là nhả chỗ ngay, con chờ vào; con cũ quay về xếp như con mới: còn chỗ thì nhận chỗ trống gần nhất, hết thì chờ; không bao giờ quá 6 con trừ máu | VM | High | L1 | C3 |
+| TC-102-4-14-1 | AC-102-4-14 | 30 hạt giống, mọi đợt; một ca ép quái đi đường bị chặn đủ mốc AC-102-4-14; đối chứng quái đang đánh, chờ chỗ, choáng, trói | VM: đếm số lần cứu | Map chuẩn: 0 lần cứu, 0 con đứng yên quá 5 s; ca ép: đưa về giữa ô đường gần nhất đi được, máu không đổi; 4 trạng thái đối chứng không bị cứu | VM | High | L1 | C3, C14 |
 | TC-102-4-6-1 | AC-102-4-6 | đợt 1, còn đúng 1 quái; quái cuối bị hạ bởi bé, thú, sát thương theo thời gian | VM: giữ quái cuối 5 phút sim rồi hạ | Còn 1 quái thì không có đợt kế; hạ xong: sang chuẩn bị, chấm đợt sáng thêm đúng 1 | VM | High | L1 | C4 |
 | TC-102-4-7-1 | AC-102-4-7 | 1, 2, 3 bé, sau đợt 3 | VM: chờ chuẩn bị, ▶, đọc thực thể boss | Đúng 1 tinh anh to dùng hình và đòn có sẵn (0 sprite trùm mới), ra từ cửa đường; máu, công theo BALANCE 2.1, 2.3 (TBD); boss đánh cổng được | VM | High | L1 | C5 |
+| TC-102-4-17-1 | AC-102-4-17 | boss nhỏ 5 vùng; đánh choáng, đẩy lùi; bé dụ rẽ rồi bỏ đi; boss đứng ở cổng | VM: sim; ghi mọi đòn | Giữ đòn và kiểu đi của loại quái cận chiến vùng; 0 đòn chí tử, 0 khiên bất tử; mọi đòn báo trước đủ mốc AC-102-4-17; chịu choáng, đẩy như tinh anh; rẽ / quay về như cận chiến; chiếm 1 trong 6 chỗ; 0 quái được gọi thêm | VM | High | L1 | C5 |
+| TC-102-4-17-2 | AC-102-4-17 | boss nhỏ 5 vùng, 667×375 | TB: chụp lúc đi, báo đòn, đánh cổng; Dom soát | Cỡ vẽ như tinh anh trong mê cung; nhìn ra đòn sắp đánh; không che thanh cổng | TB (1 máy) | Medium | L4 | C11 |
 | TC-102-4-8-1 | AC-102-4-8 | 20 seed × 1, 2, 3 bé | VM: ghi chuỗi (đợt, loại, số) | TBD: đúng 3 đợt + boss; chuỗi giống hệt nhau giữa các seed cùng cỡ đội | VM | High | L1 | C2, C4 |
+| TC-102-4-16-1 | AC-102-4-16 | đợt 1..3: hạ hết nhóm đã ra khi còn nhóm chưa ra; rồi hạ hết cả đợt | VM: ghi mốc ra từng nhóm (nhịp nhóm và số nhóm: BALANCE mục 2.2, `hold.json`) | Nhóm sau vẫn ra đúng mốc, không ra sớm dù sân trống; đợt chỉ xong khi đủ nhóm và 0 con sống; xong dấu nào sáng dấu đó | VM | High | L1 | C4 |
+| TC-102-4-16-2 | AC-102-4-16 | 1 và 3 bé; chuẩn bị, đang giữ, trước boss, đang boss; 667×375 và 932×430; ảnh xám | TB: chụp khung cổng và cửa quái; Dom soát (mẫu mục 5.2) | 4 dấu: 3 chấm + vương miện từ đợt 1; 4 trạng thái chưa tới / sắp tới / đang đánh / xong phân biệt không cần màu; icon mỗi loại 1 hình, không số, thứ tự gần, xa, giáp; đang giữ nhỏ và tối hơn; đang boss không hiện; cửa quái không còn «×n»; trước boss vẽ quái cận chiến có vương miện | TB (1 và 3 máy) | High | L4 | C12 |
 | TC-102-4-9-1 | AC-102-4-9 | 20 seed | VM: so lưới tường, cửa, đường | Lưới giống hệt; 0 bẫy, 0 lối ra vùng khác, 0 rương | VM | High | L1 | C2 |
 | TC-102-4-9-2 | AC-102-4-9 | 2 bé | TB: đi hết map, thử mọi mép; mở bảng dừng | Không rời được map ngoài màn kết quả và 🏠 | TB | Medium | L4 | C2 |
 
@@ -93,15 +127,21 @@ Nguồn (đọc 01/01/2027): `origin/docs/us-093` @ `8c338b69`: `US-102-GIU-CONG
 |---|---|---|---|---|---|---|---|---|
 | TC-102-5-1-1 | AC-102-5-1 | 1, 3 bé; boss còn ít máu, cổng còn 1; ghi số đom đóm và chuỗi Lời Nhắn trong bản lưu trước ván | VM: hạ boss | Thắng đúng 1 lần, quái hết, cổng giữ 1; đom đóm và chuỗi Lời Nhắn trong bản lưu trước = sau (PD-935); 0 vật rơi | VM | High | L1 | C4, C12 |
 | TC-102-5-1-2 | AC-102-5-1 | như trên trên trình duyệt | TB: hạ boss; xem hết màn thắng | Quái tan thành đom đóm (chỉ là hình), màn thắng, V6 đọc đúng 1 lần; 0 thẻ đom đóm, 0 bộ đếm đom đóm tăng; không máu, không trái tim | TB | High | L4 | C4, C12 |
+| TC-102-5-1-3 | AC-102-5-1 | thắng 1 bé và 3 bé, lần đầu và lần sau; đội trưởng và khách; 667×375, 932×430 | TB: chụp màn thắng (mẫu mục 2, 5, 6) | Hình cổng bên trái, 2 nút bên phải 🔁 và 🏠 «Về làng»; 0 EXP, rương, đom đóm, giờ, số đếm, nút mua; túi vàng + số một dòng, lần đầu thêm huy hiệu «Người Giữ Cổng»; một mình không có hàng ảnh đội, bạn đã rời không còn ảnh; không nút 👢; bảng không tràn | TB (1 và 3 máy) | High | L4 | C12 |
 | TC-102-5-2-1 | AC-102-5-2 | cổng còn 1, 1 quái đang đánh; ở đợt 1, đợt 3, đợt boss | VM: sim 1 đòn | Cổng = 0 (không âm), thua đúng 1 lần, quái dừng, không thắng | VM | High | L1 | C4, C12 |
 | TC-102-5-2-2 | AC-102-5-2 | màn thua 1 bé và 3 bé | TB: đợi 60 s ở màn thua | Cổng tối, V7 1 lần; 2 nút 🔁, 🏠 ≥ 44 px; 0 đếm ngược, không tự chuyển màn | TB | High | L4 | C4, C12 |
+| TC-102-5-2-3 | AC-102-5-2 | màn thắng và màn thua; bàn phím, tay cầm; đội trưởng và khách | TB: Tab, mũi tên, Enter, Esc, cần, ✕, ○ (mẫu mục 5.7) | Đội trưởng: đứng sẵn ở 🔁 rồi 🏠; khách: đứng sẵn ở 🏠; Enter / ✕ bấm nút đang đứng; Esc / ○ = 🏠; viền đang đứng thấy rõ | TB (2 máy) | Medium | L4 | C12 |
+| TC-102-5-10-1 | AC-102-5-10 | đạn quái đang bay, quái đang báo đòn, nhóm sau chưa ra; (a) boss vừa ngất khi cổng > 0, (b) cổng vừa về 0 | VM: sim thêm 10 s | Quái đứng lại, đạn bị xoá, bé không mất máu, cổng không đổi thêm, 0 quái sinh; giữ vậy tới khi rời màn kết quả hoặc 🔁 | VM | High | L1 | C4 |
 | TC-102-5-3-1 | AC-102-5-3 | boss 1 máu, cổng 1 điểm; đòn bé và đòn boss / quái cùng bước, cả 2 thứ tự thực thể | VM: sim 1 bước | Cả 2 thứ tự: thắng, 0 tin thua, thưởng 1 lần | VM | High | L1 | C4 |
 | TC-102-5-4-1 | AC-102-5-4 | 3 bé, màn thua | TB: khách tìm 🔁; khách 2 bấm 🏠; đội trưởng bấm 🔁 | Khách 2 rời riêng về Làng; ván mới từ đợt 1, cổng 100, mọi bé còn lại đứng, đầy máu, cỡ đội = 2; khách không khởi động lại được | TB | High | L4 | C4, C12 |
 | TC-102-5-4-2 | AC-102-5-4 | 1 bé | TB: thua rồi 🔁 5 lần liền | 5 ván mới đều từ đợt 1; không giới hạn, không màn chặn; quái, đạn, vật rơi ván cũ = 0 | TB | Medium | L4 | C4, C12 |
+| TC-102-5-11-1 | AC-102-5-11 | thua sau khi đã dùng mana, chiêu đang hồi, uống bình, gọi thú, có vùng hiệu ứng và đạn | VM: đội trưởng 🔁; đọc trạng thái | Cổng đầy, đợt 1 quãng chuẩn bị, mọi bé đầy máu và mana, hồi chiêu 0, đứng ở chỗ vào; quái, đạn, thú, vùng hiệu ứng cũ mất; bình đã uống không trả | VM | High | L1 | C4 |
+| TC-102-5-11-2 | AC-102-5-11 | 2 máy ở màn thua; đổi chủ khi đang ở màn thua | TB: khách nhìn, chạm 🔁; đội trưởng rời; chủ mới chạm 🔁 | Khách thấy 🔁 mờ kèm ⏳, chạm thì đọc V8, ván không dựng lại; con trỏ khách đứng sẵn ở 🏠, đội trưởng ở 🔁; thành chủ thì 🔁 sáng ngay và dùng được | TB (2 máy) | High | L4 | C12, C16 |
 | TC-102-5-5-1 | AC-102-5-5 | bản lưu đầy đủ; (a) thua, (b) 🏠 giữa đợt 2, (c) 🏠 giữa chuẩn bị | VM: so bản lưu trước và sau | Đồ, vàng, EXP, cấp, trang sách bằng nhau; 0 tin / màn mua | VM | High | L1 | C10 |
 | TC-102-5-6-1 | AC-102-5-6 | bé có 3 bình, uống 2 rồi thua, 🔁 | VM: đọc số bình | Còn 1 bình ở ván mới và trong bản lưu; không hoàn | VM | Medium | L1 | C10 |
 | TC-102-5-7-1 | AC-102-5-7 | 1 bé, cổng 100, bé bị hạ ở nơi xa cổng giữa đợt 3 | VM: sim hết giờ nằm | Dậy cạnh cổng sau 8 s, không phải 12 s (PD-924; số chưa đo), 50 % máu, bất tử 2 s; đợt, quái đang sống, máu từng quái, chấm đợt giữ nguyên; không đặt lại màn | VM | High | L1 | C6 |
 | TC-102-5-7-2 | AC-102-5-7 | tệ nhất: 1 bé đợt 3 và đợt boss; 2, 3 bé đợt 3; cổng 100, quái đang sát cổng, không ai giữ, 20 seed | VM: ngã 1 lần (nằm 8 s, PD-924), đo cổng lúc dậy và sau 4 s đi lại | Cổng > 0 lúc bé dậy ở 100 % lượt; máu cổng còn lại đạt phép kiểm BALANCE mục 2.1 (TBD) | VM | High | L1 | C6 |
+| TC-102-5-7-3 | AC-102-5-7 | 1 bé và 3 bé ngã giữa đợt | TB: chụp màn lúc nằm và lúc dậy (mẫu mục 5.6) | 💤 và vòng cam rút dần; bạn đỡ thì vòng xanh (một mình không có); 0 câu «chờ bạn đỡ dậy», 0 câu «đưa về điểm an toàn»; khung cổng vẫn sáng | TB (1 và 3 máy) | Medium | L4 | C12 |
 | TC-102-5-8-1 | AC-102-5-8 | 2, 3 bé; một bé ngã: bạn đỡ; bạn bỏ đỡ giữa chừng; không ai đỡ | VM: sim đếm bước | Đỡ đủ 1,5 s thì dậy; bỏ giữa chừng không dậy; không ai đỡ thì tự dậy sau 8 s, không phải 12 s (PD-924; số chưa đo); không thua, không đặt lại | VM | High | L1 | C6 |
 | TC-102-5-9-1 | AC-102-5-9 | 2 và 3 bé cùng ngã một bước, cổng 100, đợt 3 đủ quái | VM: sim 30 s | 0 lần đặt lại màn hay đội; quái vẫn đi và đánh cổng; bé tự dậy; cổng > 0 lúc dậy (phép kiểm BALANCE mục 2.1, TBD); chỉ thua khi cổng = 0 | VM | High | L1 | C6 |
 | TC-102-5-9-2 | AC-102-5-9 | cả đội ngã khi cổng còn 5 | VM: sim | Thua vì cổng về 0, đúng 1 lần, trước khi bé dậy; không đặt lại đội | VM | High | L1 | C6 |
@@ -151,6 +191,7 @@ Nguồn (đọc 01/01/2027): `origin/docs/us-093` @ `8c338b69`: `US-102-GIU-CONG
 | TC | AC | Dữ liệu | Bước | Kết quả mong đợi | Cách | Ưu | Tầng | Thẻ chờ |
 |---|---|---|---|---|---|---|---|---|
 | TC-102-8-1-1 | AC-102-8-1 | 1 ghế: (a) phòng một mình, (b) phòng 2 ghế mà bạn đã rời hẳn; đợt 2 có đạn đang bay, đang nằm 💤 | TB: ⏸ rồi Esc, đợi 60 s, chơi tiếp; lặp ở quãng chuẩn bị | (a)(b): quái, đạn, máu cổng, giờ nằm, giờ dừng trong ô đứng yên suốt 60 s; chơi tiếp đúng chỗ, không chạy bù | TB | High | L4 | C12 |
+| TC-102-8-1-5 | AC-102-8-1 | 1 ghế đang ⏸ giữa đợt và lúc chuẩn bị, 667×375 | TB: chụp màn Dừng (mẫu DQ-4) | Không có ba khối Nhiệm vụ, Chú ý, Việc phụ (0 câu «Mở cổng ra khỏi map», «Ra lối thoát», «Trời tối»); còn «Quái ở đây», bản đồ, hàng nút; ▶ Tiếp tục chạy đúng chỗ | TB (1 máy) | High | L4 | C12 |
 | TC-102-8-1-2 | AC-102-8-1 | 1 ghế đang ⏸ giữa đợt, không có bạn chờ trong phòng: (a) ẩn trang 149 s, (b) ẩn trang 151 s, (c) cắt mạng 151 s; ghi vàng, EXP, đồ trước | TB: giả ẩn trang và cắt relay (đồng hồ giả của relay cục bộ), rồi hiện lại | (a) vẫn ở ván đang ⏸, chơi tiếp đúng chỗ. (b)(c) phòng đóng, bé ở Làng, hiện «😴 Ván nghỉ rồi», không «thua», không chữ «Đội», vàng / EXP / đồ = trước (PD-939) | TB | High | L4 | C12 |
 | TC-102-8-1-3 | AC-102-8-1 | điện thoại thật, 1 bé đang ⏸ giữa đợt; (a) khoá máy 60 s, (b) khoá máy quá 150 s, (c) chuyển app quá 150 s | MT (CHỈ máy thật): khoá bằng nút nguồn / chuyển app, rồi mở lại | (a) còn ván đang ⏸, chơi tiếp đúng chỗ; (b)(c) ở Làng, «😴 Ván nghỉ rồi», không mất gì, không màn trắng (TBD: máy của Harry) | MT | High | L5 | C12 |
 | TC-102-8-1-4 | AC-102-8-1 | 1 bé đang ⏸ giữa đợt, bạn đang chờ trong phòng; (a) ẩn trang / khoá máy 14 s, (b) 16 s; ghi vàng, EXP, đồ | TB: ⏸ rồi giả ẩn trang và cắt relay, rồi hiện lại | (a) vẫn ở ván đang ⏸, chơi tiếp đúng chỗ. (b) bạn lên chủ, ván của bé kết thúc: 0 thưởng, không «thua», không mất đồ, vàng, EXP; không thêm màn, không thêm chữ (PD-944 TẠM) | TB | High | L4 | C12 |
@@ -168,10 +209,12 @@ Nguồn (đọc 01/01/2027): `origin/docs/us-093` @ `8c338b69`: `US-102-GIU-CONG
 | TC | AC | Dữ liệu | Bước | Kết quả mong đợi | Cách | Ưu | Tầng | Thẻ chờ |
 |---|---|---|---|---|---|---|---|---|
 | TC-102-9-1-1 | AC-102-9-1 | 1 ván tắt âm và 1 ván bật âm, đủ chuẩn bị, đợt, boss, thắng, thua | MT: Dom soát với ảnh che chữ | Cả 5 trạng thái nhận ra chỉ bằng icon, hình cổng, thanh, chấm; chữ nếu có đứng sau icon | MT | Medium | L5 | C11, C12 |
+| TC-102-9-1-2 | AC-102-9-1 | ván 1 bé; chuẩn bị và giữa đợt | TB: bấm nút «Gợi ý» (mẫu DQ-2) | Nút còn; bấm không ra mũi tên, không câu chỉ tới lối thoát, 0 lỗi console | TB (1 máy) | Low | L4 | C12 |
 | TC-102-9-2-1 | AC-102-9-2 | bảng V1–V10 | VM: phát từng sự kiện, ghi câu được đọc; phát lặp mỗi bước 5 s; tắt công tắc âm | Đúng từng câu ở US mục 5, mỗi mốc 1 lần, ≤ 20 từ; tắt âm: 0 lần đọc | VM | High | L1 | C13 |
 | TC-102-9-2-2 | AC-102-9-2 | 1 ván thắng, 1 ván thua, bật âm | TB: ghi hàng đợi giọng đọc | Không 2 câu chồng nhau; V5 và V3 trùng lúc vẫn đọc lần lượt hoặc bỏ câu cũ như luật giọng sẵn có | TB | Medium | L4 | C13 |
 | TC-102-9-3-1 | AC-102-9-3 | giảm chuyển động bật: cổng bị đánh, đợt mới, boss ra, thắng, thua, ô vai, thẻ chế độ | TB: quay từng sự kiện | 0 rung máy, 0 rung màn, 0 chớp, 0 phóng to; đổi hình đặc hoặc mờ dần; đủ thông tin như bản thường | TB | High | L4 | C11, C12 |
 | TC-102-9-4-1 | AC-102-9-4 | 667×375 (`&sa=0,59,21,59`) và 932×430; 3 bé: chuẩn bị, đợt, thắng, thua, bảng dừng | TB: đo khung, chụp | 0 cuộn dọc, 0 chữ cắt; HUD cổng giao cần, nút chiêu, HUD đội ≤ 1 px; mọi nút ≥ 44 px | TB | High | L4 | C12 |
+| TC-102-9-4-3 | AC-102-9-4 | ván 1 ghế và 2 bé; 667×375, 932×430; tay trái; vùng an toàn dưới 21 px | TB: nhìn nút «Giúp bạn», khung cổng, ▶ (mẫu DQ-3, mục 3) | Một ghế: không có nút «Giúp bạn»; có bạn: nút ở chỗ cũ; khung cổng, ▶, đĩa báo không đè nút, bản đồ nhỏ, khung máu, hàng đội; mọi nút ≥ 44 px, 0 cuộn dọc | TB (1 và 2 máy) | Medium | L4 | C12 |
 | TC-102-9-4-2 | AC-102-9-4 | 2 điện thoại thật cầm ngang hai tay, tai thỏ trái và phải | MT: chơi 1 ván | Ngón cái không che thanh cổng, ▶ bấm được, không kẹt vùng an toàn (TBD: máy của Harry) | MT | Medium | L5 | C12 |
 | TC-102-9-5-1 | AC-102-9-5 | mọi màn của chế độ | MT: soát theo danh sách; đếm ô nhập | 0 ô chữ tự do, 0 nhập tên mới, 0 xếp hạng, 0 đếm ngược giành thưởng, 0 mua bán, 0 hộp may rủi, 0 streak | MT | Medium | L4 | C16 |
 
@@ -190,7 +233,7 @@ Nguồn (đọc 01/01/2027): `origin/docs/us-093` @ `8c338b69`: `US-102-GIU-CONG
 | TC-102-K-9 | AC-102-1-7 | e2e tổ đội có sẵn (`lan_party`, `internet_party`, `party_keep`, `party_respawn`, `party_leader`, `party_presence`) | ES: chạy ở mốc và bản mới cùng máy | Số Pass bằng nhau, 0 ca mới đỏ | ES | High | L4 | C1, C13 |
 | TC-102-K-10 | AC-102-1-7 | HUD, màn kết quả, bảng dừng của 📜 và 🌀; 667×375, 932×430 | TB: ảnh đóng băng khung so mốc | 0 điểm ảnh khác ngoài vùng hoạt ảnh; không thấy thanh cổng, chấm đợt, ▶ | TB | High | L4 | C1, C13 |
 
-## 11. Câu hỏi (đã đóng; còn mở: H-63 của Harry)
+## 11. Câu hỏi (còn mở: Q-20 cho Mia, H-63 của Harry)
 
 | Mã | Hỏi | Đóng bằng | TC |
 |---|---|---|---|
@@ -215,21 +258,22 @@ Nguồn (đọc 01/01/2027): `origin/docs/us-093` @ `8c338b69`: `US-102-GIU-CONG
 | Q-19 | Được đỡ dậy trong ô? | PD-940: chưa tính | TC-102-4-2-5, 4-2-6 |
 
 **AC khó kiểm:** 102-2-5, 2-9, 6-4 («không quá dễ», vàng/phút: chỉ đo được bằng bot, số chưa đo); 102-1-2, 9-1 (soát bằng mắt); 102-7-5 (phải cắt chủ đúng bước, cần móc máy giả). AC-102-7-6: phần ≤ 150 s cần thẻ C9 (máy chủ); chưa xong thì TC-102-7-6-1 ghi TBD. Khoá máy thật chỉ kiểm được ở L5 (TC-102-8-1-3); L4 chỉ giả lập.
+| Q-20 | **Mở, hỏi Mia:** thẻ K-260101-215 (`origin/feat/102-hold-balance` @ `175f6cd3`) đổi nhịp và số nhóm, đòn quái, máu boss trong `hold.json`; AC-102-2-10 (p và bảng 12 ô), 4-16 (mốc nhóm) và BALANCE v1.02 còn số cũ. | Mặc định: ca chấm theo BALANCE bản mới nhất và `hold.json` của bản đang kiểm; Kane cập nhật BALANCE, Mia trỏ AC sang bảng | TC-102-2-6-2, 4-16-1 |
 
 ## 12. Chia lô chạy
 
 | Lô | Số TC | High | Medium | Low | Cần | TC |
 |---|---|---|---|---|---|---|
-| L1 · đơn vị (sim, dữ liệu, soát) | 52 | 48 | 4 | 0 | worktree mã; từng tệp, `--maxWorkers=2`; golden `--maxWorkers=1` | TC-102-2-4-1, TC-102-2-4-2, TC-102-2-5-1, TC-102-2-6-1, TC-102-2-6-2, TC-102-2-7-1, TC-102-2-8-3, TC-102-2-9-1, TC-102-2-9-2, TC-102-3-2-1, TC-102-3-2-2, TC-102-3-4-1, TC-102-3-5-1, TC-102-4-2-1, TC-102-4-2-2, TC-102-4-2-4, TC-102-4-2-5, TC-102-4-3-2, TC-102-4-4-1, TC-102-4-5-1, TC-102-4-5-2, TC-102-4-5-3, TC-102-4-6-1, TC-102-4-7-1, TC-102-4-8-1, TC-102-4-9-1, TC-102-5-1-1, TC-102-5-2-1, TC-102-5-3-1, TC-102-5-5-1, TC-102-5-6-1, TC-102-5-7-1, TC-102-5-7-2, TC-102-5-8-1, TC-102-5-9-1, TC-102-5-9-2, TC-102-6-1-1, TC-102-6-2-1, TC-102-6-3-1, TC-102-6-4-1, TC-102-6-4-2, TC-102-6-5-1, TC-102-6-6-1, TC-102-7-9-1, TC-102-8-4-2, TC-102-9-2-1, TC-102-K-1, TC-102-K-2, TC-102-K-3, TC-102-K-4, TC-102-K-5, TC-102-K-6 |
+| L1 · đơn vị (sim, dữ liệu, soát) | 74 | 68 | 6 | 0 | worktree mã; từng tệp, `--maxWorkers=2`; golden `--maxWorkers=1` | TC-102-2-4-1, TC-102-2-4-2, TC-102-2-5-1, TC-102-2-6-1, TC-102-2-6-2, TC-102-2-10-1, TC-102-2-10-2, TC-102-2-11-1, TC-102-2-11-2, TC-102-2-7-1, TC-102-2-8-3, TC-102-2-9-1, TC-102-2-9-2, TC-102-2-12-1, TC-102-2-12-2, TC-102-2-13-1, TC-102-3-2-1, TC-102-3-2-2, TC-102-3-4-1, TC-102-3-5-1, TC-102-3-7-1, TC-102-3-8-1, TC-102-3-9-1, TC-102-3-9-2, TC-102-4-2-1, TC-102-4-2-2, TC-102-4-2-4, TC-102-4-2-5, TC-102-4-15-1, TC-102-4-3-2, TC-102-4-4-1, TC-102-4-5-1, TC-102-4-5-2, TC-102-4-5-3, TC-102-4-11-1, TC-102-4-11-2, TC-102-4-12-1, TC-102-4-12-2, TC-102-4-13-1, TC-102-4-14-1, TC-102-4-6-1, TC-102-4-7-1, TC-102-4-17-1, TC-102-4-8-1, TC-102-4-16-1, TC-102-4-9-1, TC-102-5-1-1, TC-102-5-2-1, TC-102-5-10-1, TC-102-5-3-1, TC-102-5-11-1, TC-102-5-5-1, TC-102-5-6-1, TC-102-5-7-1, TC-102-5-7-2, TC-102-5-8-1, TC-102-5-9-1, TC-102-5-9-2, TC-102-6-1-1, TC-102-6-2-1, TC-102-6-3-1, TC-102-6-4-1, TC-102-6-4-2, TC-102-6-5-1, TC-102-6-6-1, TC-102-7-9-1, TC-102-8-4-2, TC-102-9-2-1, TC-102-K-1, TC-102-K-2, TC-102-K-3, TC-102-K-4, TC-102-K-5, TC-102-K-6 |
 | L2 · relay + sim | 2 | 2 | 0 | 0 | như L1; relay trong tiến trình, đồng hồ giả | TC-102-2-8-2, TC-102-K-8 |
-| L3 · nhiều máy giả | 8 | 8 | 0 | 0 | như L1; `src/party/testkit.ts`, `src/net/fake.ts` | TC-102-6-1-3, TC-102-7-1-2, TC-102-7-1-3, TC-102-7-4-1, TC-102-7-5-1, TC-102-7-5-2, TC-102-7-7-1, TC-102-K-7 |
-| L4 · trình duyệt | 58 | 48 | 9 | 1 | tới 6 trang; PW_PORT riêng, `--workers=1`, relay `ws://localhost`; bản `v0.9.6` cho ca hai bản | TC-102-1-1-1, TC-102-1-2-1, TC-102-1-3-1, TC-102-1-4-1, TC-102-1-5-1, TC-102-1-6-1, TC-102-1-7-1, TC-102-2-1-1, TC-102-2-1-2, TC-102-2-2-1, TC-102-2-3-1, TC-102-2-8-1, TC-102-3-1-1, TC-102-3-3-1, TC-102-3-6-1, TC-102-3-6-2, TC-102-3-6-3, TC-102-4-1-1, TC-102-4-2-3, TC-102-4-2-6, TC-102-4-3-1, TC-102-4-4-2, TC-102-4-9-2, TC-102-5-1-2, TC-102-5-2-2, TC-102-5-4-1, TC-102-5-4-2, TC-102-6-1-2, TC-102-6-6-2, TC-102-7-1-1, TC-102-7-1-4, TC-102-7-2-1, TC-102-7-3-1, TC-102-7-3-2, TC-102-7-4-2, TC-102-7-6-1, TC-102-7-6-2, TC-102-7-7-2, TC-102-7-7-3, TC-102-7-8-1, TC-102-8-1-1, TC-102-8-1-2, TC-102-8-2-1, TC-102-8-2-2, TC-102-8-3-1, TC-102-8-4-1, TC-102-8-5-1, TC-102-8-6-1, TC-102-9-2-2, TC-102-9-3-1, TC-102-9-4-1, TC-102-9-5-1, TC-102-K-9, TC-102-K-10, TC-102-7-6-3, TC-102-7-6-4, TC-102-8-1-4, TC-102-8-4-3 |
+| L3 · nhiều máy giả | 10 | 10 | 0 | 0 | như L1; `src/party/testkit.ts`, `src/net/fake.ts` | TC-102-2-13-2, TC-102-4-15-2, TC-102-6-1-3, TC-102-7-1-2, TC-102-7-1-3, TC-102-7-4-1, TC-102-7-5-1, TC-102-7-5-2, TC-102-7-7-1, TC-102-K-7 |
+| L4 · trình duyệt | 74 | 56 | 16 | 2 | tới 6 trang; PW_PORT riêng, `--workers=1`, relay `ws://localhost`; bản `v0.9.6` cho ca hai bản | TC-102-1-1-1, TC-102-1-2-1, TC-102-1-3-1, TC-102-1-4-1, TC-102-1-5-1, TC-102-1-6-1, TC-102-1-7-1, TC-102-2-1-1, TC-102-2-1-2, TC-102-2-2-1, TC-102-2-3-1, TC-102-2-8-1, TC-102-3-1-1, TC-102-3-1-2, TC-102-3-3-1, TC-102-3-3-2, TC-102-3-6-1, TC-102-3-6-4, TC-102-3-6-2, TC-102-3-6-3, TC-102-3-7-2, TC-102-4-1-1, TC-102-4-1-2, TC-102-4-2-3, TC-102-4-2-7, TC-102-4-2-8, TC-102-4-2-6, TC-102-4-3-1, TC-102-4-4-2, TC-102-4-17-2, TC-102-4-16-2, TC-102-4-9-2, TC-102-5-1-2, TC-102-5-1-3, TC-102-5-2-2, TC-102-5-2-3, TC-102-5-4-1, TC-102-5-4-2, TC-102-5-11-2, TC-102-5-7-3, TC-102-6-1-2, TC-102-6-6-2, TC-102-7-1-1, TC-102-7-1-4, TC-102-7-2-1, TC-102-7-3-1, TC-102-7-3-2, TC-102-7-4-2, TC-102-7-6-1, TC-102-7-6-2, TC-102-7-6-3, TC-102-7-6-4, TC-102-7-7-2, TC-102-7-7-3, TC-102-7-8-1, TC-102-8-1-1, TC-102-8-1-5, TC-102-8-1-2, TC-102-8-1-4, TC-102-8-2-1, TC-102-8-2-2, TC-102-8-3-1, TC-102-8-4-1, TC-102-8-4-3, TC-102-8-5-1, TC-102-8-6-1, TC-102-9-1-2, TC-102-9-2-2, TC-102-9-3-1, TC-102-9-4-1, TC-102-9-4-3, TC-102-9-5-1, TC-102-K-9, TC-102-K-10 |
 | L5 · máy thật (CHỈ kiểm được trên máy thật) | 3 | 1 | 2 | 0 | điện thoại thật; Tester + người cầm máy | TC-102-8-1-3, TC-102-9-1-1, TC-102-9-4-2 |
-| **Tổng** | **123** | **107** | **15** | **1** | - | - |
+| **Tổng** | **163** | **137** | **24** | **2** | - | - |
 
 Thứ tự: L1 → L2 → L3 → L4 → L5. Lô quá 40 ca thì tách theo US khi giao. Ca TC-102-K-* chạy lại sau **mỗi** thẻ đụng `world.ts`, `session.ts`, `core.mjs`.
 
-## 13. Ma trận AC ↔ TC (68 / 68, AC chưa phủ: 0)
+## 13. Ma trận AC ↔ TC (84 / 84, AC chưa phủ: 0)
 
 | AC | Số TC | Tầng | TC |
 |---|---|---|---|
@@ -245,18 +289,25 @@ Thứ tự: L1 → L2 → L3 → L4 → L5. Lô quá 40 ca thì tách theo US kh
 | AC-102-2-3 | 1 | L4 | TC-102-2-3-1 |
 | AC-102-2-4 | 2 | L1 | TC-102-2-4-1, TC-102-2-4-2 |
 | AC-102-2-5 | 1 | L1 | TC-102-2-5-1 |
-| AC-102-2-6 | 2 | L1 | TC-102-2-6-1, TC-102-2-6-2 |
+| AC-102-2-6 | 1 | L1 | TC-102-2-6-1 |
 | AC-102-2-7 | 1 | L1 | TC-102-2-7-1 |
 | AC-102-2-8 | 3 | L1, L2, L4 | TC-102-2-8-1, TC-102-2-8-2, TC-102-2-8-3 |
 | AC-102-2-9 | 2 | L1 | TC-102-2-9-1, TC-102-2-9-2 |
-| AC-102-3-1 | 1 | L4 | TC-102-3-1-1 |
+| AC-102-2-10 | 3 | L1 | TC-102-2-6-2, TC-102-2-10-1, TC-102-2-10-2 |
+| AC-102-2-11 | 2 | L1 | TC-102-2-11-1, TC-102-2-11-2 |
+| AC-102-2-12 | 2 | L1 | TC-102-2-12-1, TC-102-2-12-2 |
+| AC-102-2-13 | 2 | L1, L3 | TC-102-2-13-1, TC-102-2-13-2 |
+| AC-102-3-1 | 2 | L4 | TC-102-3-1-1, TC-102-3-1-2 |
 | AC-102-3-2 | 2 | L1 | TC-102-3-2-1, TC-102-3-2-2 |
-| AC-102-3-3 | 1 | L4 | TC-102-3-3-1 |
+| AC-102-3-3 | 2 | L4 | TC-102-3-3-1, TC-102-3-3-2 |
 | AC-102-3-4 | 1 | L1 | TC-102-3-4-1 |
 | AC-102-3-5 | 1 | L1 | TC-102-3-5-1 |
-| AC-102-3-6 | 3 | L4 | TC-102-3-6-1, TC-102-3-6-2, TC-102-3-6-3 |
-| AC-102-4-1 | 1 | L4 | TC-102-4-1-1 |
-| AC-102-4-2 | 6 | L1, L4 | TC-102-4-2-1, TC-102-4-2-2, TC-102-4-2-3, TC-102-4-2-4, TC-102-4-2-5, TC-102-4-2-6 |
+| AC-102-3-6 | 4 | L4 | TC-102-3-6-1, TC-102-3-6-4, TC-102-3-6-2, TC-102-3-6-3 |
+| AC-102-3-7 | 2 | L1, L4 | TC-102-3-7-1, TC-102-3-7-2 |
+| AC-102-3-8 | 1 | L1 | TC-102-3-8-1 |
+| AC-102-3-9 | 2 | L1 | TC-102-3-9-1, TC-102-3-9-2 |
+| AC-102-4-1 | 2 | L4 | TC-102-4-1-1, TC-102-4-1-2 |
+| AC-102-4-2 | 8 | L1, L4 | TC-102-4-2-1, TC-102-4-2-2, TC-102-4-2-3, TC-102-4-2-7, TC-102-4-2-8, TC-102-4-2-4, TC-102-4-2-5, TC-102-4-2-6 |
 | AC-102-4-3 | 2 | L1, L4 | TC-102-4-3-1, TC-102-4-3-2 |
 | AC-102-4-4 | 2 | L1, L4 | TC-102-4-4-1, TC-102-4-4-2 |
 | AC-102-4-5 | 2 | L1 | TC-102-4-5-1, TC-102-4-5-3 |
@@ -265,15 +316,24 @@ Thứ tự: L1 → L2 → L3 → L4 → L5. Lô quá 40 ca thì tách theo US kh
 | AC-102-4-8 | 1 | L1 | TC-102-4-8-1 |
 | AC-102-4-9 | 2 | L1, L4 | TC-102-4-9-1, TC-102-4-9-2 |
 | AC-102-4-10 | 1 | L1 | TC-102-4-5-2 |
-| AC-102-5-1 | 2 | L1, L4 | TC-102-5-1-1, TC-102-5-1-2 |
-| AC-102-5-2 | 2 | L1, L4 | TC-102-5-2-1, TC-102-5-2-2 |
+| AC-102-4-11 | 2 | L1 | TC-102-4-11-1, TC-102-4-11-2 |
+| AC-102-4-12 | 2 | L1 | TC-102-4-12-1, TC-102-4-12-2 |
+| AC-102-4-13 | 1 | L1 | TC-102-4-13-1 |
+| AC-102-4-14 | 1 | L1 | TC-102-4-14-1 |
+| AC-102-4-15 | 2 | L1, L3 | TC-102-4-15-1, TC-102-4-15-2 |
+| AC-102-4-16 | 2 | L1, L4 | TC-102-4-16-1, TC-102-4-16-2 |
+| AC-102-4-17 | 2 | L1, L4 | TC-102-4-17-1, TC-102-4-17-2 |
+| AC-102-5-1 | 3 | L1, L4 | TC-102-5-1-1, TC-102-5-1-2, TC-102-5-1-3 |
+| AC-102-5-2 | 3 | L1, L4 | TC-102-5-2-1, TC-102-5-2-2, TC-102-5-2-3 |
 | AC-102-5-3 | 1 | L1 | TC-102-5-3-1 |
 | AC-102-5-4 | 2 | L4 | TC-102-5-4-1, TC-102-5-4-2 |
 | AC-102-5-5 | 1 | L1 | TC-102-5-5-1 |
 | AC-102-5-6 | 1 | L1 | TC-102-5-6-1 |
-| AC-102-5-7 | 2 | L1 | TC-102-5-7-1, TC-102-5-7-2 |
+| AC-102-5-7 | 3 | L1, L4 | TC-102-5-7-1, TC-102-5-7-2, TC-102-5-7-3 |
 | AC-102-5-8 | 1 | L1 | TC-102-5-8-1 |
 | AC-102-5-9 | 2 | L1 | TC-102-5-9-1, TC-102-5-9-2 |
+| AC-102-5-10 | 1 | L1 | TC-102-5-10-1 |
+| AC-102-5-11 | 2 | L1, L4 | TC-102-5-11-1, TC-102-5-11-2 |
 | AC-102-6-1 | 3 | L1, L3, L4 | TC-102-6-1-1, TC-102-6-1-3, TC-102-6-1-2 |
 | AC-102-6-2 | 1 | L1 | TC-102-6-2-1 |
 | AC-102-6-3 | 1 | L1 | TC-102-6-3-1 |
@@ -290,16 +350,16 @@ Thứ tự: L1 → L2 → L3 → L4 → L5. Lô quá 40 ca thì tách theo US kh
 | AC-102-7-8 | 1 | L4 | TC-102-7-8-1 |
 | AC-102-7-9 | 1 | L1 | TC-102-7-9-1 |
 | AC-102-7-10 | 2 | L3, L4 | TC-102-7-1-3, TC-102-7-1-4 |
-| AC-102-8-1 | 4 | L4, L5 | TC-102-8-1-1, TC-102-8-1-2, TC-102-8-1-3, TC-102-8-1-4 |
+| AC-102-8-1 | 5 | L4, L5 | TC-102-8-1-1, TC-102-8-1-5, TC-102-8-1-2, TC-102-8-1-3, TC-102-8-1-4 |
 | AC-102-8-2 | 2 | L4 | TC-102-8-2-1, TC-102-8-2-2 |
 | AC-102-8-3 | 1 | L4 | TC-102-8-3-1 |
 | AC-102-8-4 | 3 | L1, L4 | TC-102-8-4-1, TC-102-8-4-2, TC-102-8-4-3 |
 | AC-102-8-5 | 1 | L4 | TC-102-8-5-1 |
 | AC-102-8-6 | 1 | L4 | TC-102-8-6-1 |
-| AC-102-9-1 | 1 | L5 | TC-102-9-1-1 |
+| AC-102-9-1 | 2 | L4, L5 | TC-102-9-1-1, TC-102-9-1-2 |
 | AC-102-9-2 | 2 | L1, L4 | TC-102-9-2-1, TC-102-9-2-2 |
 | AC-102-9-3 | 1 | L4 | TC-102-9-3-1 |
-| AC-102-9-4 | 2 | L4, L5 | TC-102-9-4-1, TC-102-9-4-2 |
+| AC-102-9-4 | 3 | L4, L5 | TC-102-9-4-1, TC-102-9-4-3, TC-102-9-4-2 |
 | AC-102-9-5 | 1 | L4 | TC-102-9-5-1 |
 
 ## 14. Lệnh đếm (chạy ở gốc repo)
@@ -307,7 +367,7 @@ Thứ tự: L1 → L2 → L3 → L4 → L5. Lô quá 40 ca thì tách theo US kh
 ```sh
 python3 - <<'PY'
 import re,subprocess,collections
-us=subprocess.check_output(['git','show','875e5b95:Docs/product/US-102-GIU-CONG.md'],text=True)
+us=subprocess.check_output(['git','show','origin/docs/us-093:Docs/product/US-102-GIU-CONG.md'],text=True)
 tc=open('Docs/qa/TC-102-GIU-CONG.md',encoding='utf-8').read()
 ac=set(re.findall(r'^\| (AC-102-\d+-\d+) \|',us,re.M))
 rows=[l.strip('| ').split(' | ') for l in tc.splitlines() if re.match(r'^\| TC-102-\S+ \| AC-102-',l) and l.count(' | ')==8]
@@ -324,3 +384,4 @@ PY
 | v1.01 | 2027-01-01 | K-260101-77: theo US-102 v1.05, PD-915, PD-924..930. Sửa ca nhóm 3-2, 4-3, 4-5 (4-5-2 sang AC-102-4-10), 5-7, 5-8, 6-1, 6-3, 6-4, 7-1 (7-1-3 sang AC-102-7-10), 7-6, 7-9; +TC-102-4-2-5, 6-1-3, 7-1-4, 8-2-2; đóng Q-1..Q-9. 113 TC | (QC) June (QT-4) |
 | v1.02 | 2027-01-01 | K-260101-86: theo US-102 v1.07, PD-931..940, TECH-102 v1.01, BALANCE v1.02. Sửa ca 2-1, 2-6, 4-2, 4-5, 5-1, 6-2, 6-5, 7-6, 7-7, 8-1, 8-4; thêm 2-6-2, 4-2-6, 4-5-3, 7-3-2, 8-1-2, 8-1-3; số BALANCE chép trong ca đổi thành trỏ mục; cột Thẻ chờ theo TECH-102. 119 TC | (QC) June (QT-4) |
 | v1.03 | 2027-01-01 | K-260101-96: PD-944; sửa 8-1-2; +7-6-3, 7-6-4, 8-1-4, 8-4-3 (một ghế tải lại, eb0c5f88). 123 TC | (QC) June (QT-4) |
+| v1.04 | 2027-01-02 | K-260101-204: US-102 v1.10 mục 12, PD-1026..1028, mẫu GIU-CONG-HUD-102 v1.01. +40 ca (AC 2-10..2-13, 3-7..3-9, 4-11..4-17, 5-10, 5-11 và phần màn hình); sửa 2-6-1, 2-6-2 (sang AC-102-2-10), 3-2-1, 3-2-2, 4-5-1 (đổi kết quả), 4-5-3; mở Q-20. Bỏ 0 ca. 123 → 163 TC, 84 AC | (QC) June (QT-4) |

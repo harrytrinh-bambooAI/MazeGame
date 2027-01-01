@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Tài liệu kiểm thử (K-260101-204): thêm và sửa ca cho «Giữ Cổng» theo luật mới (bé đỡ đòn, quái giữ chỗ ở cổng và rẽ sang bé, thắng / thua / thử lại) và theo mẫu màn hình đã duyệt.
 - Tài liệu kiểm thử (K-260101-202): thêm ca cho bản 1.0.1 khi mất mạng đúng lúc đội thắng (thưởng nhận đúng một lần, vào đúng ván kế), phòng 5 bé có bạn vắng; số và màu của bé theo ghế phòng.
 - Tài liệu kiểm thử (K-260101-196): sửa ca theo ba câu đã chốt (đổi mất vũ khí thì ô trống vẫn đánh được, hình lùi ở ô xem trước, khoá «Thử» kiểm bằng lệnh).
 - Tài liệu kiểm thử (K-260101-192): sửa ca theo luật mới về đổi đồ mọi nghề, hình lùi Hộ Vệ, tự mặc đồ giữ loại vũ khí và loa ở màn chọn chế độ; danh sách kiểm cuối 1.0.0 chia lại hai lô.
