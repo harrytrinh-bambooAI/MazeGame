@@ -619,6 +619,10 @@ export class LanSession {
   get paused(): boolean {
     return this.myPaused;
   }
+  /** Trang đóng hẳn khi chơi một mình trong phòng chỉ có mình: chỗ không lưu (AC-102-8-4) nên trả phòng ngay, đừng để phòng ma 150 s (R-2). */
+  closing() {
+    if (this.room.phase === 'started' && soloMatch(this.room) && this.room.members.length === 1) this.conn.stop();
+  }
   /** Có mạng lại (sự kiện `online`): thử nối lại ngay. */
   kick() {
     this.conn.kick();

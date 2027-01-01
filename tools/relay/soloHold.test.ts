@@ -2,6 +2,7 @@
 // `core.mjs` thật + `LanSession` thật. Ván một ghế chưa vào được từ sảnh (thẻ C8) nên chủ phòng gửi thẳng tin khoá một ghế.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IN_GAME_RECONNECT_MS } from '../../src/party/context';
+import { watchPageLifecycle } from '../../src/party/lifecycle';
 import { SAVED_SEAT_KEY, type LanSession } from '../../src/net/session';
 import { coreNet, memory } from './coreBridge';
 
@@ -149,5 +150,33 @@ describe('bạn ghé phòng đúng lúc bé một mình mất mạng (R-3)', () 
     expect(rooms.has(code)).toBe(true);
     await pass(135);
     expect(rooms.has(code)).toBe(false);
+  });
+});
+
+describe('trang đóng hẳn khi chơi một mình (R-2)', () => {
+  /** Chủ khoá ván rồi tải lại / đóng tab: `pagehide` không vào bfcache. */
+  const closePage = async (h: LanSession, party: number[]) => {
+    h.room = { ...h.room, phase: 'started', party };
+    const on: Record<string, (ev: unknown) => void> = {};
+    const target = { addEventListener: (t: string, f: (ev: unknown) => void) => void (on[t] = f), removeEventListener: () => {} };
+    watchPageLifecycle(h, target, target, () => false);
+    on['pagehide']!({ persisted: false });
+    await tick();
+  };
+  it('một mình → trả phòng ngay, không để phòng ma', async () => {
+    const { h, rooms, code } = await match(1, [0]);
+    await closePage(h, [0]);
+    expect(rooms.has(code)).toBe(false);
+  });
+  it('có bạn đang chờ trong phòng → giữ như cũ', async () => {
+    const { h, rooms, code } = await match(2, [0]);
+    await closePage(h, [0]);
+    expect(rooms.get(code).members.size).toBe(2);
+    expect(rooms.get(code).hostSeat).toBe(0);
+  });
+  it('ván đội còn một bé (bạn đã rời) → giữ chỗ như cũ', async () => {
+    const { h, rooms, code } = await match(1, [0]);
+    await closePage(h, [0, 1]);
+    expect(rooms.get(code).members.size).toBe(1);
   });
 });

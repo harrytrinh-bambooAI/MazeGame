@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (bản 1.0.2): bé chơi một mình tải lại trang hoặc đóng game thì phòng được trả ngay, bạn không còn vào nhầm phòng trống phải chờ (K-260101-90).
 - Nội bộ (bản 1.0.2): bạn ghé phòng rồi rời hoặc rớt đúng lúc bé chơi một mình mất mạng thì ván của bé vẫn được giữ đủ 150 giây (K-260101-90).
 - Nội bộ (bản 1.0.2): bé chơi một mình qua phòng, mất mạng quá 150 giây thì câu báo là «😴 Ván nghỉ rồi» (K-260101-90).
 - Nội bộ (bản 1.0.2): bé chơi một mình qua phòng mà mất mạng được giữ chỗ đủ 150 giây (trước chỉ 15 giây); phòng đông bạn như cũ (K-260101-81).
