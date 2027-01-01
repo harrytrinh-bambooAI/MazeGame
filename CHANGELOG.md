@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- K-260101-86: viết 109 ca kiểm cho chế độ «Giữ Đèn» (63/63 tiêu chí); chưa chạy.
 - K-260101-86: viết ca kiểm cho màn chọn chế độ khi tạo phòng (41/41 tiêu chí); chưa chạy.
 - K-260101-86: sửa bộ ca «Giữ Cổng» theo luật mới (119 ca, 68/68 tiêu chí); chưa chạy.
 - K-260101-77: cập nhật ca kiểm chơi chung 4–6 bé (110 ca) và «Giữ Cổng» (113 ca) theo các quyết định mới; chưa chạy.
