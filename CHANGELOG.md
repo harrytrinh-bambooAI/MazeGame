@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- K-260101-42: viết 107 ca kiểm cho chơi chung 4–6 bé (bản 1.0.1), chia 5 lô, có danh sách phải đo trên điện thoại thật; chưa chạy.
 - Bộ kiểm Người Gọi Thú: sửa ca dấu chim (pet cũng được cộng) và ca tầm đánh của Còi, Roi; thêm 4 ca cho phòng có nghề còn khoá (chạy ở 1.0.0).
 - Kiểm thử đổi nghề (phần đang khoá): 47/47 ca đạt; đổi qua lại không mất đồ, điểm, sao; máy bản cũ không ghi đè bản lưu mới.
 - Kiểm thử: lô L3 của nghề Người Gọi Thú (20 ca) đã chạy, không có ca hỏng.
