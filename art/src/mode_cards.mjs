@@ -240,10 +240,10 @@ const kem = (s, clip, x, y, k, f) => hero(s, 'mage_f', clip, x, y, k, f);
 const foe = (s, c, clip, x, y, k, flip = false) => [s.glow(x, y - 40 * k, 52 * k, C.toxic, 0.45), s.sprite(`sprites/${c}/${clip}.svg`, x, y, k, { flip })];
 const hit = (s, x, y, r) => [s.glow(x, y, r * 1.7, C.gold, 0.9), poly(star(x, y, r, r * 0.45, 9, -90), C.gold, { sw: 3 }), poly(star(x, y, r * 0.62, r * 0.3, 9, -70), C.white, { sw: 0 })];
 /** Đèn trụ của game: sáng thì có cột sáng xanh lá. */
-const pillar = (s, x, y, k, on, beam = on) => [
+const pillar = (s, x, y, k, on, beam = on, halo = 1) => [
   beam && poly([[x - 7 * k, y - 44 * k], [x + 7 * k, y - 44 * k], [x + 20 * k, -10], [x - 20 * k, -10]], s.grad([[0, C.lime, 0.05], [1, C.lime, 0.55]]), { sw: 0 }),
-  on && s.glow(x, y - 44 * k, 46 * k, C.lime, 0.85),
-  on && s.glow(x, y, 40 * k, C.lime, 0.5, 9 * k),
+  on && s.glow(x, y - 44 * k, 46 * k * halo, C.lime, 0.85 * halo),
+  on && s.glow(x, y, 40 * k, C.lime, 0.5 * halo, 9 * k),
   T(s, 'tiles_forest', on ? 'light_pillar_on' : 'light_pillar_off', x, y, k),
   // Loé sáng ở đỉnh để nhìn ra là đèn khi hình thu nhỏ.
   on && [s.glow(x, y - 49 * k, 15 * k, C.white, 0.95), poly(star(x, y - 49 * k, 15 * k, 2.4 * k, 4), C.white, { sw: 0, op: 0.95 }), circle(x, y - 49 * k, 4 * k, C.white)],
@@ -300,11 +300,12 @@ function nightBack(s, seed, hx = 240, hy = 120) {
 const field = (s, y, a = '#2C5A7A', b = '#0F2340') => rect(-10, y, W + 20, H - y + 10, s.grad([[0, a], [1, b]]), { sw: 3 });
 function storyCard() {
   const s = new Scene();
-  s.add(nightBack(s, 51, 240, 90), field(s, 140));
-  s.add(poly([[222, 140], [258, 140], [430, 280], [50, 280]], s.grad([[0, '#FFE9A8'], [1, '#7C86A8']]), { sw: 3 }));
-  s.add(pillar(s, 240, 148, 2.15, true));
-  for (const [dx, y, k] of [[62, 158, 0.85], [108, 190, 1.35], [176, 244, 2.15]]) s.add(pillar(s, 240 - dx, y, k, true, false), pillar(s, 240 + dx, y, k, true, false));
-  s.add(bo(s, 'run_up/02', 172, 256, 1.12), kem(s, 'run_up/02', 308, 256, 1.12), sua(s, 'run_up/02', 240, 264, 1.22));
+  // Góc trái trên bị nhãn số bé che: đèn lớn và lối ra đặt lệch phải.
+  s.add(nightBack(s, 51, 306, 90), s.glow(306, 130, 330, '#FFC45A', 0.75, 90), field(s, 140, '#3A6A86'));
+  s.add(poly([[286, 140], [326, 140], [430, 280], [30, 280]], s.grad([[0, '#FFF4C2'], [1, '#B99A6A']]), { sw: 3 }));
+  s.add(pillar(s, 306, 148, 2.05, true, true, 0.7));
+  for (const [x, y, k] of [[238, 160, 0.9], [372, 160, 0.9], [170, 192, 1.35], [408, 194, 1.45], [60, 246, 2.1], [444, 250, 2.1]]) s.add(pillar(s, x, y, k, true, false, 0.55));
+  s.add(bo(s, 'run_up/02', 158, 258, 1.15), kem(s, 'run_up/02', 320, 258, 1.15), sua(s, 'run_up/02', 240, 264, 1.25));
   s.add(motes(s, 16, 4, C.gold, 10, 130), vignette(s));
   return s;
 }
@@ -347,14 +348,14 @@ function storyStep3() {
 // ── Tự do: mê cung khối tím, lối xoáy xanh ──
 const VIOLET = { top: '#5A48C4', side: '#2A2068', floor: '#A9B8F2' };
 const freeBack = (s, seed) => [rect(0, 0, W, H, s.grad([[0, '#1A0F4A'], [0.6, '#4B34B0'], [1, '#1A0F4A']])), s.glow(240, 40, 260, C.cyan, 0.45, 120), rays(240, 40, 26, C.cyan, 0.08, seed)];
-const MAZE_BIG = ['####.####', '#.#...#.#', '#.#.###.#', '#.#...#.#', '#.###.#.#', '#.......#'];
+const MAZE_BIG = ['######.##', '#.#.....#', '#.#.###.#', '#...#...#', '#.###.###', '#.......#'];
 function freeCard() {
   const s = new Scene();
   s.add(freeBack(s, 91));
   const m = maze(s, MAZE_BIG, { y0: 74, y1: 250, near: 60, far: 36, wall: 15, ...VIOLET });
-  s.add(s.glow(240, 50, 120, C.lime, 0.8, 80), T(s, 'tiles_forest', 'exit_open', 240, 92, 1.5), m.svg);
+  s.add(s.glow(312, 50, 120, C.lime, 0.8, 80), T(s, 'tiles_forest', 'exit_open', 312, 94, 1.55), m.svg);
   const c = (a, b) => m.put(a, b - 0.4).slice(0, 2).map((v) => Math.round(v)).join(' ');
-  s.add(trail(`M${c(5, 4.5)} L${c(5, 3)} L${c(3, 3)} L${c(3, 1)} L${c(4, 1)} L${c(4, 0)}`, 8));
+  s.add(trail(`M${c(5, 4.5)} L${c(5, 3)} L${c(7, 3)} L${c(7, 1)} L${c(6, 1)} L${c(6, 0)}`, 8));
   s.add(hero(s, 'beastmaster_f', 'run_up/02', 128, 262, 1.2), hero(s, 'assassin_f', 'run_up/02', 352, 262, 1.2), bo(s, 'run_up/02', 240, 266, 1.3));
   s.add(motes(s, 12, 31, C.cyan, 8, 90), vignette(s));
   return s;
@@ -390,12 +391,12 @@ function freeStep1() {
 function freeStep2() {
   const s = new Scene();
   s.add(freeBack(s, 111));
-  const m = maze(s, ['#########', '#.....#.#', '#.###.#.#', '#.#...#.#', '#.#.###.#', '#.#.....#'], { y0: 22, y1: 268, near: 66, far: 44, wall: 16, ...VIOLET, things: {
-    1: (p) => { const [x, y] = p(1, 1); return [s.glow(x, y - 14, 84, C.lime, 0.95), T(s, 'tiles_forest', 'key', x + 4, y + 8, 1.15)]; },
+  const m = maze(s, ['#########', '#.#.....#', '#.#.###.#', '#.#...#.#', '#.###.#.#', '#.....#.#'], { y0: 22, y1: 268, near: 66, far: 44, wall: 16, ...VIOLET, things: {
+    1: (p) => { const [x, y] = p(7, 1); return [s.glow(x, y - 14, 84, C.lime, 0.95), T(s, 'tiles_forest', 'key', x + 4, y + 8, 1.15)]; },
   } });
   const c = (a, b) => m.put(a, b - 0.4).slice(0, 2).map((v) => Math.round(v)).join(' ');
-  s.add(m.svg, trail(`M${c(3, 4.2)} L${c(3, 3)} L${c(5, 3)} L${c(5, 1)} L${c(2.2, 1)}`, 7));
-  const [hx] = m.put(3, 5);
+  s.add(m.svg, trail(`M${c(5, 4.2)} L${c(5, 3)} L${c(3, 3)} L${c(3, 1)} L${c(5.9, 1)}`, 7));
+  const [hx] = m.put(5, 5);
   s.add(hero(s, 'assassin_f', 'run_up/02', hx, 264, 1.15));
   s.add(vignette(s));
   return s;
@@ -556,9 +557,9 @@ const sides = (s, dim) => [
 const ring = (s, rx = 128, y = 228) => [s.glow(240, y, rx * 1.4, C.lime, 0.7, 50), ellipse(240, y, rx, rx * 0.26, C.ink, { op: 0.9 }), ellipse(240, y, rx - 3, rx * 0.26 - 3, '#E6FFB0'), ellipse(240, y, rx - 12, rx * 0.26 - 7, '#5E7A6A', { sw: 2 })];
 function lampCard() {
   const s = new Scene();
-  s.add(plaza(s, 191), rays(240, 70, 28, C.lime, 0.14, 3, 30), sides(s), ring(s, 120), pillar(s, 240, 226, 3.2, true));
-  s.add(foe(s, 'creep_nam_dam', 'move_side/02', 34, 246, 1.35), foe(s, 'creep_golem_dam', 'move_side/02', 446, 246, 1.35, true));
-  s.add(sua(s, 'block_side/02', 146, 258, 1.65, true), hero(s, 'alchemist_f', 'attack_gun_side/02', 336, 258, 1.65));
+  s.add(plaza(s, 191), rays(240, 70, 28, C.lime, 0.14, 3, 30), s.glow(20, 180, 130, '#B04DFF', 0.9), s.glow(460, 180, 130, '#B04DFF', 0.9), sides(s), ring(s, 120), pillar(s, 240, 226, 3.2, true));
+  s.add(foe(s, 'creep_nam_dam', 'move_side/02', 44, 250, 1.65), foe(s, 'creep_golem_dam', 'move_side/02', 436, 250, 1.65, true));
+  s.add(sua(s, 'block_side/02', 160, 260, 1.65, true), hero(s, 'alchemist_f', 'attack_gun_side/02', 324, 260, 1.65));
   s.add(vignette(s));
   return s;
 }
