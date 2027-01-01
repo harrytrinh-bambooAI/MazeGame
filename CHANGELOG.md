@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - (Tài liệu, tạo phòng, Giữ Cổng, chơi chung 4–6 bé) Yêu cầu sửa theo các điểm đã chốt: mỗi vùng thêm một hình cách chơi, bé chờ lượt được nghe lời giải thích, thắng Giữ Cổng lần đầu có số vàng rõ, trùm không hồi máu nhiều hơn khi đội đông; game chưa đổi (K-260101-61).
+- (Tài liệu, tạo phòng) Mẫu màn chọn trò bằng hình: năm trò trên một hàng, ba hình chỉ cách chơi, chọn vùng có hình điểm riêng, nút loa đọc to; game chưa đổi (K-260101-59).
 - (Tài liệu, tạo phòng và chơi chung 4–6 bé) Chốt 12 điểm còn chờ: mỗi vùng có một hình cách chơi riêng, bé chờ lượt được nghe lời giải thích, danh hiệu của Hai Đèn đổi thành «Người Thắp Đèn», trùm không hồi máu nhiều hơn khi đội đông; game chưa đổi (K-260101-48).
 - (Tài liệu, tạo phòng) Viết yêu cầu cho màn chọn cách chơi khi tạo phòng: mỗi chế độ có hình và lời đọc, bạn vào phòng thấy đúng trò đội trưởng chọn; game chưa đổi (K-260101-55).
 - (Tài liệu, chơi chung 4–6 bé) Kế hoạch kỹ thuật cho bản 1.0.1: đã đo gói mạng đủ cho 6 bé, chia việc thành từng thẻ nhỏ, có cách tắt nhanh; còn phải đo trên điện thoại thật; game chưa đổi (K-260101-40).
