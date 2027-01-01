@@ -2,7 +2,7 @@
 // Relay cục bộ (tools/lan-server.mjs, cổng ngẫu nhiên). Chạy: PW_PORT=5377 npx playwright test --project=chromium --workers=1 tests/e2e/lobby_cls_start_100.spec.ts
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, flagsBefore100 } from './helpers';
 
 const SHOTS = process.env['SHOTS'];
 const SIZES = [
@@ -30,6 +30,7 @@ async function player(browser: Browser, name: string, size: (typeof SIZES)[numbe
     w.__said = [];
   }, ALL_TUTORIALS);
   const q = o.cls4 ? '&cls4' : '';
+  await flagsBefore100(page); // màn tạo một bước, nghề mới chỉ có khi `?clsN` (giả máy bản cũ)
   await page.goto(`/?res=1${q}`, { timeout: 180_000 });
   if (o.beast) await page.locator('.class-card', { hasText: 'Gọi Thú' }).click({ timeout: 120_000 });
   await page.getByTestId('register-name').fill(name, { timeout: 120_000 });

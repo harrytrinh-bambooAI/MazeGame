@@ -12,7 +12,19 @@ import { ChangeSet } from './changeset';
 import { STARTER_KIT } from './characterCommands';
 import { fail, type BaseCommand, type CommandHandler } from './types';
 
-/** `live` = HERO_PICK_LIVE (TẮT tới 1.0.0, PD-756); `locked` = nghề chưa mở (cờ cls2/3/4). DN-6 đặt theo cờ của app. */
+/** Ba nghề mới mở cho mọi bé từ 1.0.0 (PD-730). Tắt một nghề: đổi đúng dòng của nó thành `false` (bé đang là nghề đó vẫn chơi được, AC-100-9-2). */
+export const CLASS_OPEN = {
+  cls2: true, // Sát Thủ
+  cls3: true, // Dược Sĩ
+  cls4: true, // Người Gọi Thú
+};
+/** Cờ một nghề trên máy này: theo `CLASS_OPEN`; tham số `?clsN=0` ép tắt, `?clsN` ép mở. */
+export function classFlag(flag: keyof typeof CLASS_OPEN, search: string): boolean {
+  const q = new URLSearchParams(search).get(flag);
+  return q === null ? CLASS_OPEN[flag] : q !== '0';
+}
+
+/** `live` = HERO_PICK_LIVE (bật từ 1.0.0); `locked` = nghề chưa mở (cờ cls2/3/4). DN-6 đặt theo cờ của app. */
 export const HERO_GATE: { live: boolean; locked: Set<ClassId> } = { live: false, locked: new Set<ClassId>(['assassin', 'alchemist', 'beastmaster']) };
 
 export interface ChangeHeroCommand extends BaseCommand {
