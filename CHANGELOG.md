@@ -5,6 +5,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 ## [Chưa phát hành]
 
 - Kiểm thử: bài đòn trùm Rừng tính đúng việc Hộ Vệ chỉ nhận nửa sát thương theo phần trăm máu.
+- Chơi chung: khi hình nghề mới của bạn chưa tải được thì bạn tạm hiện là Hộ Vệ, không còn bị vẽ bằng hình của mình; có mạng lại thì tự thay đúng hình ngay trong ván (K-260101-223).
 - Sát Thủ lướt ra sau lưng quái không còn làm game đứng hình (trước khi sửa, khoảng 1 trong 400 lần lướt) (K-260101-214).
 - Sát Thủ nam và nữ có khung mặt riêng như các nghề khác; khung mặt góc trái trong ván không còn trống khi hình nhân vật tải chậm (K-260101-205).
 - Sảnh chờ có giọng đọc cho câu «Có bạn chưa vào được. Đổi nhân vật nhé».
