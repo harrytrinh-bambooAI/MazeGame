@@ -629,7 +629,7 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
               {msg ?? (name.trim() ? '✓ Tên dùng được' : '')}
             </small>
           </label>
-          <div class="classes">
+          <div class={`classes${app.cls4 ? ' has-cls4' : ''}`}>
             {[...app.content.classes.values()].filter((c) => (c.id !== 'assassin' || app.cls2) && (c.id !== 'alchemist' || app.cls3) && (c.id !== 'beastmaster' || app.cls4)).map((c) => {
               const info = CLASS_INFO[c.id];
               const hg = (HERO_PRESET[c.id]?.gender ?? gender) === 'female' ? 'f' : 'm';
