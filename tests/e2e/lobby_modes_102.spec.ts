@@ -1,107 +1,17 @@
 // US-102 M3 (K-260101-84): màn chọn trò / chọn vùng trong sảnh thật, hai máy qua relay LAN cục bộ.
 // Chạy: PW_PORT=5376 npx playwright test --project=chromium --workers=1 tests/e2e/lobby_modes_102.spec.ts  (ảnh: SHOTS=<thư mục>)
-import { expect, test, type Browser, type Page } from '@playwright/test';
-import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
-import { ALL_TUTORIALS, submitCreate, waitForMaze } from './helpers';
+import { expect, test, type Page } from '@playwright/test';
+import { BIG, closeAll, create, fits, heard, join, pick, player, relay, shot, SMALL, spy, startRelay, stopRelay, type P } from './lobby102';
 
-const SHOTS = process.env['SHOTS'];
 const NO_CHANGE = 'Chờ đội trưởng chọn nhé.';
 const NEW_MODE = 'Cách chơi mới, con cần cập nhật game.';
 const SHUT = 'Có bạn chưa vào được. Chọn cách chơi khác nhé.';
 
-let relay: LanServer;
-test.beforeAll(async () => {
-  relay = await startLanServer({ port: 0, host: '127.0.0.1' });
-});
-test.afterAll(async () => {
-  await relay.close();
-});
+test.beforeAll(startRelay);
+test.afterEach(closeAll);
+test.afterAll(stopRelay);
 
-type Size = { width: number; height: number };
-const SMALL: Size = { width: 667, height: 375 };
-const BIG: Size = { width: 932, height: 430 };
-interface Opts { size?: Size; query?: string; before?: (page: Page) => Promise<unknown> }
-
-/** Một máy: bé mới (chỉ mở Rừng), vào sảnh LAN. `sent` = các tin máy này gửi lên máy chủ. */
-async function player(browser: Browser, name: string, o: Opts = {}) {
-  const ctx = await browser.newContext({ viewport: o.size ?? SMALL, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
-  const page = await ctx.newPage();
-  const errors: string[] = [];
-  const sent: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-  page.on('websocket', (ws) => ws.url().includes(`:${relay.port}`) && ws.on('framesent', (f) => sent.push(String(f.payload))));
-  await page.addInitScript((ids) => {
-    localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids, coachDone: ['*'], readAloud: true }));
-    localStorage.setItem('mca.partyGuide.seen', '1');
-  }, [...ALL_TUTORIALS, 'partyHelp', 'partyRevive']);
-  await o.before?.(page);
-  await page.goto('/?res=1');
-  await page.getByTestId('register-name').fill(name);
-  await submitCreate(page);
-  await waitForMaze(page);
-  await page.goto(`/?res=1&lobby&nocount&lan=127.0.0.1:${relay.port}${o.query ?? ''}`);
-  await expect(page.getByTestId('lobby')).toBeVisible({ timeout: 60_000 });
-  await page.getByTestId('net-pick-lan').click();
-  await expect(page.getByTestId('lobby-create')).toBeVisible();
-  return { page, errors, sent };
-}
-type P = Awaited<ReturnType<typeof player>>;
-
-/** Ghi lại mọi câu game định đọc (cả câu phát từ tệp): đọc chữ trong `speech.text`. */
-const spy = (page: Page) =>
-  page.evaluate(async () => {
-    const w = window as unknown as { __said: string[] };
-    const path = '/src/app/speech.ts'; // vite dev: đúng bản mô-đun game đang dùng
-    const { speech: sp } = (await import(/* @vite-ignore */ path)) as typeof import('../../src/app/speech');
-    w.__said = [];
-    const speak = sp.speak.bind(sp);
-    sp.speak = (t: string) => (w.__said.push(t), speak(t));
-  });
-const heard = (page: Page) => page.evaluate(() => (window as unknown as { __said: string[] }).__said);
-
-const codeOf = async (A: Page) => (await A.getByTestId('lobby-code').textContent())!.replace(/\D/g, '');
-async function create(A: Page) {
-  await A.getByTestId('lobby-create').tap();
-  await A.getByTestId('create-ok').tap();
-  await expect(A.getByTestId('lobby-code')).toBeVisible();
-  return codeOf(A);
-}
-async function join(B: Page, code: string) {
-  await B.getByTestId(`room-card-${code}`).click();
-  await expect(B.getByTestId('lobby-code')).toBeVisible();
-}
-async function pick(A: Page, id: string) {
-  await A.getByTestId('lobby-pick').tap();
-  await A.getByTestId(`mode-card-${id}`).tap();
-  await A.getByTestId('mode-ok').tap();
-}
 const picks = (p: P) => p.sent.filter((f) => f.includes('"pick"'));
-
-/** Không cuộn, không tràn; mọi nút đang hiện ≥ 44 px và nằm trong khung. */
-async function fits(page: Page, tag: string) {
-  const bad = await page.evaluate(() => {
-    const l = document.querySelector<HTMLElement>('.lobby')!;
-    const out: string[] = [];
-    if (l.scrollHeight > l.clientHeight + 1 || l.scrollWidth > l.clientWidth + 1) out.push(`cuộn ${l.scrollWidth}×${l.scrollHeight} trong ${l.clientWidth}×${l.clientHeight}`);
-    for (const b of l.querySelectorAll<HTMLElement>('.lb-panel button, .lb-bottom button:not(.lb-diff), .lb-panel .mp-step')) {
-      const r = b.getBoundingClientRect();
-      if (!r.width) continue;
-      const name = b.dataset['testid'] ?? b.className;
-      if (b.tagName === 'BUTTON' && (r.width < 43.5 || r.height < 43.5)) out.push(`${name} ${r.width}×${r.height}`);
-      if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) out.push(`${name} ra ngoài ${[r.left, r.top, r.right, r.bottom].map(Math.round)}`);
-    }
-    const foot = l.querySelector('.lb-panel .mp-foot')?.getBoundingClientRect();
-    if (foot?.height) for (const s of l.querySelectorAll('.lb-panel .mp-step, .lb-panel .mp-card')) if (s.getBoundingClientRect().height && s.getBoundingClientRect().bottom > foot.top + 1) out.push('đè hàng nút dưới');
-    return out;
-  });
-  expect.soft(bad, tag).toEqual([]);
-}
-const shot = async (page: Page, name: string) => {
-  if (!SHOTS) return;
-  await page.waitForFunction(() => [...document.images].every((i) => i.complete));
-  await page.screenshot({ path: `${SHOTS}/${name}_${page.viewportSize()!.width}x${page.viewportSize()!.height}.png` });
-};
 
 test('1-1 · 1-3 · 1-7: màn tạo phòng là bảng thẻ; không chọn gì thì ✔ ra phòng 🌀 như cũ; trò khoá không có thẻ', async ({ browser }) => {
   test.setTimeout(400_000);

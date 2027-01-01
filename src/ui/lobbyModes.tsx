@@ -69,17 +69,19 @@ export function FollowBar({ mode, story, stage, region, regionId, onZoom, onNope
             <span>
               👑 {mode.icon} {mode.name} {stage && <b data-testid="lobby-follow-stage">{stage.no}/{stage.total}</b>}
             </span>
-            {children}
           </>
         ) : (
           <span class="lm-emoji">{mode === null ? '🔄' : '⏳'}</span>
         )}
       </button>
-      {mode && regionId && (
-        <button data-nav type="button" class="lb-btn lm-pick lm-place" data-testid="follow-region" style={{ borderColor: region?.gateColor }} aria-label={region?.name ?? regionId} onClick={onNope}>
-          {regionPic(region, regionId)}
-        </button>
-      )}
+      <span class="lm-mid">
+        {mode && regionId && (
+          <button data-nav type="button" class="lb-btn lm-pick lm-place" data-testid="follow-region" style={{ borderColor: region?.gateColor }} aria-label={region?.name ?? regionId} onClick={onNope}>
+            {regionPic(region, regionId)}
+          </button>
+        )}
+        {mode && children}
+      </span>
       <button data-nav type="button" class="lb-btn icon lm-lock" data-testid="follow-lock" aria-label="Chờ đội trưởng chọn" onClick={onNope}>
         🔒
       </button>

@@ -1179,10 +1179,12 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
       )}
 
       {room.phase === 'lobby' && !shownPanel && (
-        <div class="lb-bottom">
+        <div class="lb-bottom lm-fixed">
           {room.waiting ? null : room.me === room.host ? (
             <>
               <PickButton mode={myMode ? roomModes.find((m) => m.id === myId) : undefined} locked={!!room.count} onClick={() => setPanel('mode')} />
+              {/* Ô giữa co giãn, nút trò và 🚀 rộng cố định: đổi trò không xê dịch nút nào (AC-102A-2-8). */}
+              <span class="lm-mid">
               {bossStage && <BossDiffChips value={shownDiff} disabled={!!room.count} onPick={setBossDiff} />}
               {storyQ && storyStage && (
                 <span class="lb-story" data-testid="lobby-story-target" data-quest={storyQ.id} data-region={storyQ.region} data-no={storyStage.no} data-total={storyStage.total} role="img" aria-label={`Màn ${storyStage.no} trên ${storyStage.total}: ${storyQ.title}`}>
@@ -1190,6 +1192,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
                 </span>
               )}
               {myMode?.region && <PlaceButton region={app.content.regions.find((r) => r.id === region)} locked={!!room.count} onClick={() => setPanel('place')} />}
+              </span>
               <button data-nav class={`lb-btn big primary lb-go${nope ? ' nope' : ''}`} data-testid="lobby-start" data-alone={s.canStart ? '0' : '1'} data-autofocus aria-disabled={!s.canStart || startLocked} aria-label={!s.canStart ? 'Bắt đầu: cần thêm bạn' : startLocked ? 'Bắt đầu: có bạn chưa vào được' : 'Bắt đầu cho cả đội'} onClick={startParty}>
                 🚀 <span>Bắt đầu</span>
                 {(!s.canStart || startLocked) && <i class="lb-need">{s.canStart ? '🔒' : '👤+'}</i>}

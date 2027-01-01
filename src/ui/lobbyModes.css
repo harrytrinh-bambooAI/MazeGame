@@ -12,3 +12,17 @@
 .lm-lock { align-self: center; }
 /* Màn hẹp: ảnh trên nút trò nhỏ lại để 📜 + ⭐ + 🚀 vẫn một hàng. */
 @media (max-width: 760px) { .lm-pick .mp-pic { width: 64px; } }
+/* Hàng dưới đứng yên khi đổi trò: hai đầu rộng cố định, vùng / ⭐ / số màn nằm ở ô giữa. */
+.lb-bottom.lm-fixed > .lm-pick { flex: none; width: 290px; overflow: hidden; }
+.lb-bottom.lm-fixed > [data-testid='lobby-pick'] { width: 210px; overflow: visible; }
+.lb-bottom.lm-fixed > .lb-btn.big.lb-go { flex: none; width: 190px; min-width: 0; }
+.lm-mid { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 4px; }
+.lm-mid .lb-story { margin-right: 0; gap: 4px; }
+.lm-mid .lb-btn.lb-diff { flex: none; width: 46px; padding: 0; font-size: 12px; }
+@media (max-width: 760px) {
+  .lb-bottom.lm-fixed > .lm-pick { width: 256px; }
+  .lb-bottom.lm-fixed > [data-testid='lobby-pick'] { width: 190px; }
+  .lb-bottom.lm-fixed > .lb-btn.big.lb-go { width: 142px; }
+  .lm-mid .lb-diffs { gap: 2px; }
+  .lm-mid .lb-story { font-size: 17px; }
+}
