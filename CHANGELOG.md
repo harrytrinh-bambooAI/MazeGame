@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (bản 1.0.2, Giữ Cổng): bé đứng chắn hay đánh bật không còn làm quái bị nhấc về đường (gốc của quái kẹt ở Thành Cổ); chế độ vẫn khoá (K-260101-219).
 - Nội bộ (bản 1.0.2, Giữ Cổng): một phần quái lao thẳng vào cổng không quay sang bé, và sân sạch thì nhóm quái kế ra sau 3 giây; chế độ vẫn khoá (K-260101-220).
 - Nội bộ (bản 1.0.2, Giữ Cổng): icon cổng nứt đổi sang vàng sậm để không lẫn với màu cam báo nguy của quái; chế độ vẫn khoá (K-260101-216).
 - Nội bộ (bản 1.0.2, Giữ Cổng): vẽ ba icon cổng nhỏ cho khung trên màn (lành, nứt, sắp vỡ), dấu trúng cổng và huy hiệu «Người Giữ Cổng»; chế độ vẫn khoá (K-260101-216).

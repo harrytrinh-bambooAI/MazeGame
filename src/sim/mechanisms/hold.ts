@@ -408,6 +408,8 @@ export class HoldInstance implements MechanismInstance {
       return true;
     }
     e.aggro = false;
+    // Bị đánh bật lùi không phải kẹt (AC-102-4-14): đo tiến độ lại từ chỗ nó rơi xuống.
+    if (w.time < e.knock.until) (f.best = Infinity), (f.stuck = 0);
     if (!hitReaction(e, w, dt)) this.#walk(w, e, f, dt);
     return true;
   }
