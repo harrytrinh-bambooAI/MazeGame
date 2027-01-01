@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- K-251231-983: viết 133 ca kiểm cho nghề Người Gọi Thú (0.9.9), chia 5 lô; chưa chạy.
 - Kiểm lại nút Dừng của 0.9.8: trên điện thoại, chạm Dừng bị nhảy sang "Chơi cùng" (chặn đóng bản), chi tiết ở Docs/qa/K897-PAUSE-REGRESSION.md.
 - K-251231-736: cổng kiểm cuối 0.9.7 trên đúng mã sẽ phát hành: đạt, được gắn thẻ; các chỗ đỏ là do máy tải nặng hoặc do bài kiểm, không phải do game.
 - Kiểm màn bản đồ to (K-895): 83 ca, 66 đạt, 12 đạt có điều kiện, 3 không áp dụng, 2 chờ bộ khác; lỗi chạm nút Dừng mở nhầm Cài đặt đã được sửa và chạy lại đúng 16/16.
