@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chơi chung: thanh máu quái trên máy bạn cùng đội nay khớp với máy chủ phòng (K-251231-976).
 - Trấn Phái: Sát Thủ và Dược Sĩ nay thấy Thử Luyện cấp 40, đủ bốn Thử Luyện được 12 điểm như các nghề khác (K-251231-980).
 - Nội bộ: chữ trong cây của Người Gọi Thú (đang ẩn) ngắn lại để không bị cắt ở màn nhỏ; thêm bài chụp vòng cây 667 và 932 (K-251231-974).
 - Nội bộ: Người Gọi Thú (đang ẩn) có cây Trấn Phái «Bầy Bạn Thú» 16 nút, 4 Thử Luyện và vòng cây riêng; chơi chung thấy đúng tác dụng nút vũ khí (K-251231-974).
