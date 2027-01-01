@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Đổi nghề (chưa mở): đang giữa ván (kể cả mở balo, Căn cứ) thì không vào Phòng Thử được, hiện 🔒.
 - Đổi nghề (chưa mở): vào Phòng Thử từ Căn cứ không còn làm mất ⭐ Thuần Thục của ván vừa chơi.
 - Đổi nghề (chưa mở): vào Phòng Thử từ Căn cứ không còn làm mất ⭐ Thuần Thục của ván vừa chơi.
 - Nội bộ: sửa để bài kiểm chơi chung (lên cấp, đổi đồ giữa ván) chạy đúng lại sau khi thêm sân Phòng Thử (K-260101-102).

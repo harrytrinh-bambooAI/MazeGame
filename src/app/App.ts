@@ -839,9 +839,12 @@ export class App {
   async enterPractice(choice: { classId?: ClassId; lane?: string } = {}): Promise<boolean> {
     const { charId, screen, inVillage } = this.store.get();
     if (!HERO_GATE.live || !charId || this.enteringPractice) return false;
-    // Giữa một ván (kể cả đang tạm dừng) thì không.
-    const inRun = (screen === 'playing' || screen === 'paused') && !inVillage && !this.practiceBack;
-    if (inRun) return false;
+    // Giữa một ván thì không, kể cả đang mở balo / cài đặt / Căn cứ phía trên ván: xét ván còn dở, không chỉ tên màn.
+    const inRun = !this.practiceBack && (((screen === 'playing' || screen === 'paused') && !inVillage) || !!this.sceneRun?.open());
+    if (inRun) {
+      this.toast('🔒', 'warn');
+      return false;
+    }
     // Trong tổ / làng chung / chờ ⏳: vào phòng thử sẽ rời ván chung, nên khoá.
     if (this.party || this.waitSess) {
       this.toast('🔒', 'warn');
