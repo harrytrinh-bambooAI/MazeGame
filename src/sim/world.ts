@@ -236,10 +236,12 @@ export interface WorldOptions {
   /** Cỗ máy 0.9.1 (US-091-1): khung hàng đợi + động cơ LAN/TÍCH. Mặc định `undefined` → `world.engines = null`, mọi móc là nhánh chết → golden không đổi một bit. */
   engines?: EnginesOptions;
   /**
-   * Tổ 6 bé (0.9.2b, US-092-11): CHỈ làng chung nhận tới `MAX_VILLAGE_PARTY` chỗ; mọi màn khác vẫn ≤ `MAX_PARTY` (PD-538).
+   * Tổ 6 bé (0.9.2b, US-092-11): làng chung nhận tới `MAX_VILLAGE_PARTY` chỗ; màn khác ≤ `MAX_PARTY` trừ khi `partyCap` mở (PD-887).
    * Mặc định TẮT → dựng/addSeat y như 0.9.1 (golden không đổi một bit).
    */
   party6?: boolean;
+  /** TECH-101 T4: trần ghế của phòng (3..6) cho mọi màn. Vắng = 3 (làng có `party6` vẫn 6); ván 1–3 bé không khác gì khi mở. */
+  partyCap?: number;
   /**
    * K-393 vật bổ trợ (PD-559): hạ quái → 15 % rơi vật bổ trợ (bảng `buffs.ts`), thay Pin kỹ năng. RNG riêng `${seed}:buff`.
    * Mặc định TẮT → không gọi RNG, không thêm vật (golden không đổi một bit). Ván nhiều người: host quyết định, khách nhận qua ảnh (`bd`, `bf`).
@@ -284,7 +286,7 @@ export class World {
   readonly heroes: Hero[];
   /** Số chỗ lúc bắt đầu màn — cố định suốt màn (dùng cho cân bằng theo số người ở Giai đoạn 3). */
   partyN: number;
-  /** Trần số chỗ của World này: `MAX_PARTY`, hoặc `MAX_VILLAGE_PARTY` ở làng chung khi cờ `party6` bật. */
+  /** Trần số chỗ của World này: `partyCap` (mặc định `MAX_PARTY`), hoặc `MAX_VILLAGE_PARTY` ở làng chung khi cờ `party6` bật. */
   private readonly maxSeats: number;
   /** Hàng `combat.partyScale[partyN]` — cố định cả màn (không đổi khi rớt/nối lại). n = 1: toàn số đơn vị. */
   scale: PartyScaleRow;
@@ -395,7 +397,7 @@ export class World {
     this.flow = new FlowField(this.grid);
     this.rng = new Rng(opts.seed);
     this.foeRespawn = !!opts.foeRespawn;
-    this.maxSeats = opts.party6 && level.regionId === VILLAGE_ID ? MAX_VILLAGE_PARTY : MAX_PARTY;
+    this.maxSeats = opts.party6 && level.regionId === VILLAGE_ID ? MAX_VILLAGE_PARTY : Math.min(MAX_VILLAGE_PARTY, Math.max(MAX_PARTY, opts.partyCap ?? MAX_PARTY));
     this.classKit = !!opts.classKit;
     this.elements = !!opts.elements;
     this.coopQuests = !!opts.coopQuests;
@@ -615,10 +617,12 @@ export class World {
 
   /**
    * Chỗ xuất phát của chỗ i ≥ 1: lệch nhẹ khỏi điểm sinh, ô trống đầu tiên (xác định); không có thì đứng chồng lên chỗ 0.
-   * Làng chung cờ `party6` (K-367): chỗ 3..5 sang ô kề trống đầu tiên chưa có chỗ nào đứng; chỗ 0..2 giữ nguyên (giống từng bit).
+   * Chỗ 3..5 (phòng trên 3): làng chung (K-367) sang ô kề trống đầu tiên chưa có chỗ nào đứng; mê cung lấy ô nền đi tới được gần nhất
+   * (TECH-101 T4). Chỗ 0..2 giữ nguyên (giống từng bit).
    */
   private seatStart(start: Vec, i: number): Vec {
-    if (i >= MAX_PARTY && this.maxSeats === MAX_VILLAGE_PARTY) {
+    if (i >= MAX_PARTY && this.maxSeats > MAX_PARTY) {
+      if (this.level.regionId !== VILLAGE_ID) return this.nearFloor(start, i - MAX_PARTY);
       const taken = Array.from({ length: i }, (_, k) => (k === 0 ? start : this.seatStart(start, k)));
       const near: [number, number][] = [[0, -TILE], [0, TILE], [TILE, 0], [-TILE, 0], [TILE, -TILE], [-TILE, -TILE], [TILE, TILE], [-TILE, TILE]];
       for (const [ox, oy] of near) {
@@ -633,6 +637,34 @@ export class World {
       if (!this.grid.isSolid(Grid.tileOf(p.x), Grid.tileOf(p.y))) return p;
     }
     return { ...start };
+  }
+
+  /**
+   * Chỗ thứ `k` (từ 0) quanh `start`: ô nền loang 4 hướng (luôn đi tới được, không trong tường), không tính ô của `start`.
+   * Bỏ qua ô mà quái lúc dựng màn đánh tới được trong khi không đánh tới `start` (AC-101-2-2: chỗ thêm không nguy hơn chỗ chủ).
+   * Không đủ ô sạch thì lấy ô gần nhất còn lại; hết ô → `start`.
+   */
+  private nearFloor(start: Vec, k: number): Vec {
+    const threats = this.level.spawns.flatMap((s) => {
+      const def = s.kind === 'enemy' ? this.content.enemies.get(s.enemyId ?? '') : undefined;
+      return def ? [{ at: center(s), r: def.attack.triggerTiles * TILE }] : [];
+    });
+    const hits = (t: { at: Vec; r: number }, p: Vec) => Math.hypot(p.x - t.at.x, p.y - t.at.y) <= t.r && this.grid.lineOfSight(p.x, p.y, t.at.x, t.at.y);
+    const fresh = threats.filter((t) => !hits(t, start));
+    const q: [number, number][] = [[Grid.tileOf(start.x), Grid.tileOf(start.y)]];
+    const seen = new Set([q[0]!.join()]);
+    const safe: Vec[] = [];
+    const rest: Vec[] = [];
+    for (let i = 0; i < q.length && safe.length <= k && q.length < 64; i++)
+      for (const [dx, dy] of [[0, -1], [0, 1], [1, 0], [-1, 0]] as const) {
+        const next: [number, number] = [q[i]![0] + dx, q[i]![1] + dy];
+        if (this.grid.isSolid(...next) || seen.has(next.join())) continue;
+        seen.add(next.join());
+        q.push(next);
+        const p = { x: Grid.center(next[0]), y: Grid.center(next[1]) };
+        (fresh.some((t) => hits(t, p)) ? rest : safe).push(p);
+      }
+    return [...safe, ...rest][k] ?? { ...start };
   }
 
   /** Bé còn đứng (không ngã, không bị gỡ). */
@@ -659,8 +691,8 @@ export class World {
     for (const h of hs) pool.push(h);
   }
 
-  private flowX = [0, 0, 0];
-  private flowY = [0, 0, 0];
+  private flowX: number[] = [];
+  private flowY: number[] = [];
 
   /** Trường dòng chảy theo mọi bé trong `targetPool` (BFS nhiều nguồn: quái đi về bé gần nhất theo đường thật). */
   refreshFlow(force = false) {
@@ -2628,7 +2660,7 @@ export class World {
   /**
    * Bạn vào giữa ván (PARTY-VILLAGE-MIDJOIN §3 2A): thêm một anh hùng ở dấu an toàn hiện tại của chỗ 0, bất tử ngắn như `rejoinSeat`.
    * `partyN`, `scale`, `creep` tính lại cho phần VỀ SAU (quái sinh sau, nhịp hồi quái); quái đang sống giữ hệ số cũ (Q2). Trả chỗ mới.
-   * Không đụng người đang chơi: không đổi vị trí/máu/trạng thái của họ. Ném lỗi khi đã đủ `MAX_PARTY` (làng chung cờ `party6`: `MAX_VILLAGE_PARTY`).
+   * Không đụng người đang chơi: không đổi vị trí/máu/trạng thái của họ. Ném lỗi khi đã đủ trần (`maxSeats`).
    */
   addSeat(seat: PartySeat): number {
     if (this.heroes.length >= this.maxSeats) throw new Error(`World.addSeat: đã đủ ${this.maxSeats} chỗ`);

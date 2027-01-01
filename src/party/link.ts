@@ -2,7 +2,7 @@
 // Thuần TypeScript (không Phaser/DOM): đồng hồ được truyền vào nên test chạy bằng relay giả + đồng hồ giả.
 import type { LanSession } from '@/net/session';
 import { hostPaused } from '@/net/room';
-import { ENG_FLAG, type AppMsg, type HeroProfile, type SeatBase, type SeatSummary, type StartInfo } from '@/net/protocol';
+import { ENG_FLAG, MAX_MEMBERS, type AppMsg, type HeroProfile, type SeatBase, type SeatSummary, type StartInfo } from '@/net/protocol';
 import { foldEngEvents } from './eng';
 import { TeamTally } from './teamCard';
 import { isMelee } from '@/sim/hero';
@@ -37,6 +37,9 @@ export function buildPartyWorld(level: LevelDef, content: Content, opts: WorldOp
   }
   return w;
 }
+
+/** TECH-101 T4: trần ghế World của ván (`WorldOptions.partyCap`) = trần lúc tạo phòng: mọi máy như nhau, không đổi suốt đời phòng (mục 3.1). */
+export const partyWorldCap = (room: LanSession['room']): number => room.cap ?? MAX_MEMBERS;
 
 /**
  * Cờ hợp đồng đội của ván. Bé vào giữa ván: ghế của bé đã rời hẳn mang số trống (`vacate`), chủ phòng không tính ghế đó lúc bắt đầu
