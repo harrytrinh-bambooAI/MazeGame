@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+
+- Bé mất mạng đúng lúc thắng ván, nối lại về Làng rồi vẫn được tự đưa vào ván kế cùng bạn, kể cả khi đang mở Balo, Cửa hàng hay đang nói chuyện.
 - Nội bộ (bản 1.0.1): thêm bài kiểm 3 máy cho việc bạn mới vào thay chỗ bạn đã rời (Tommy, K-260101-119).
 - Nội bộ (bản 1.0.1): tổ đủ chỗ mà có bạn rời hẳn thì đội trưởng mời bạn mới vào đúng chỗ đó, mọi máy thấy đúng bạn, đúng màu, đúng số (trước đây bạn mới chờ ⏳ tới hết ván); phòng có một máy bản cũ thì giữ như trước (Tommy, K-260101-119).
 - Nội bộ (bản 1.0.1, chưa bật trong ván): bạn mới vào thay đúng chỗ bạn đã rời hẳn thì không nhận gì của bạn cũ (pet, thú, chiêu, hồi chiêu, số liệu Thẻ Đội, công đánh trùm); phần mời bạn vào làm ở thẻ sau (Justin, K-260101-105).
