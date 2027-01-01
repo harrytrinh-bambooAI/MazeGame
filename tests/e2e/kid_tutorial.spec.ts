@@ -390,10 +390,31 @@ test('KID · không có giọng Việt: không bao giờ đọc, hiện 🔇 + c
   await page.getByTestId('tutorial-speak').tap({ force: true }); // 🔇 là aria-disabled: chạm vẫn mở chú thích
   await expect(page.getByTestId('speech-note')).toContainText('Tiếng Việt');
   await page.screenshot({ path: 'test-results-touch/kid-667-no-voice.png' });
-  await page.getByTestId('tutorial-ok').tap();
-  await page.getByTestId('touch-pause').tap();
-  await expect(page.getByTestId('read-aloud-toggle')).toContainText('🔇');
-  await expect(page.getByTestId('speech-note')).toBeVisible();
   expect((await spk(page)).calls).toHaveLength(0);
   await ctx.close();
 });
+
+for (const v of SIZES) {
+  test(`KID · không có giọng Việt, màn Dừng ${v.w}: chạm loa hiện cách cài, chạm lại ẩn`, async ({ browser }) => {
+    const { ctx, page } = await phone(browser, v, { seen: ALL_TUTORIALS, coachDone: ['*'], speech: 'en', settings: { readAloud: true } });
+    await create(page);
+    await page.getByTestId('touch-pause').tap();
+    // PD-813: dấu tắt tiếng là hình vẽ. PD-840: chú thích hiện theo cú chạm (iPhone không đưa focus vào nút).
+    const toggle = page.getByTestId('read-aloud-toggle');
+    const note = page.getByTestId('speech-note');
+    await expect(toggle).toHaveClass(/off/);
+    await expect(toggle).not.toContainText(/🔇|🔊/);
+    await expect(note).toHaveCount(0);
+    await toggle.tap({ force: true }); // aria-disabled: chạm vẫn mở chú thích
+    await toggle.evaluate((b: HTMLElement) => b.blur()); // như iPhone: chạm nút không giữ focus
+    await expect(note).toBeVisible();
+    await expect(note).toContainText('Tiếng Việt');
+    await page.screenshot({ path: `test-results-touch/kid-${v.w}-no-voice-pause.png` });
+    await toggle.tap({ force: true });
+    await expect(note).toHaveCount(0);
+    await toggle.press('Enter'); // bàn phím / tay cầm bấm nút
+    await expect(note).toBeVisible();
+    expect((await spk(page)).calls).toHaveLength(0);
+    await ctx.close();
+  });
+}
