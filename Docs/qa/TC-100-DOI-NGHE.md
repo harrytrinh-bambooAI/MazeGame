@@ -1,11 +1,13 @@
 # TC · 0.9.9 Chọn bé, đổi nghề, Tủ đồ (US-100, chỉ DN-1..DN-6, khoá bằng cờ)
-Phiên bản: v1.03 · 2027-01-01 · (QC) June (QT-4) · thẻ K-260101-96 · trước đó K-251231-983 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
+Phiên bản: v1.04 · 2027-01-01 · (QC) June (QT-4) · thẻ K-260101-127 · trước đó K-260101-96 · trước đó K-251231-983 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
 
 Nguồn (đọc 01/01/2027, `origin/docs/us-093` @ `eb7b7e88`): `US-100-DOI-NGHE.md` v1.02, `TECH-100-DOI-NGHE.md` v1.01 (bảng thẻ mục 8, AC ↔ thẻ mục 9), PD-760, 765..772, 785..787. Mã: `wk/jv099b` @ `9c28a914` (có DN-1..DN-5) và `origin/feat/change-hero-099` @ `e0005930` (DN-6, **chưa gộp vào `wk/jv099b`** lúc viết). **v1.01:** áp PD-860..863 (`0174cf96`) và lỗi A1..A4 của Ben (`K984-DN6-HPBAR.md` v1.00, soát `e0005930`).
 
 **v1.03:** theo `origin/docs/us-093` @ `875e5b95`, `US-100-DOI-NGHE.md` v1.03 (PD-947: AC-100-9-4, 9-3, 1-5); bốn ca mục 7b viết trước, chờ DN-7, DN-8, DN-13.
 
-64 TC · ưu tiên High 53 / Medium 11 / Low 0 · cách: VS 34, VM 16, ES 0, TB 14, MT 0 · có trỏ bài tự động: 41/56
+**v1.04:** theo `origin/docs/us-093` @ `50530ef3`, `US-100-DOI-NGHE.md` v1.04 (PD-950: AC-100-7-2, 6-6) và báo cáo Ben `K260101-116-CLASS-CHANGE.md` v1.00; thêm mục 7c, 7d. Cờ trong mã gộp tên `HERO_GATE.live` (chỗ tệp ghi `HERO_PICK_LIVE` là cùng cờ).
+
+82 TC · ưu tiên High 64 / Medium 18 / Low 0 · cách: VS 35, VM 19, ES 0, TB 28, MT 0 · có trỏ bài tự động: 41/56 (số đếm ở v1.03, ca mới chưa đếm lại)
 
 ## 0. Quy ước
 
@@ -88,8 +90,8 @@ Nguồn (đọc 01/01/2027, `origin/docs/us-093` @ `eb7b7e88`): `US-100-DOI-NGHE
 | TC-100-6-1 | AC-100-1-7 | cờ `HERO_PICK_LIVE = false` (mặc định) | VS: `tests/unit/changeHero.test.ts` «cờ tắt (mặc định): không gửi lệnh, không đụng phòng, bản lưu y nguyên, không dựng lại cảnh» | `changeHero` trả `false`; 0 lệnh, 0 tin phòng, bản lưu y nguyên | VS | High |
 | TC-100-6-2 | AC-100-1-7 | bản đang thử, cờ tắt, 667×375 và 932×430 | TB: màn đăng ký và Làng, so ảnh với `v0.9.8`; tìm testid / chữ «Đổi», «Phòng Thử», «Bơ Sữa Kem» chọn bé | Không bước chọn bé, không Bệ Đổi Nghề, không Phòng Thử; lệch ảnh ≤ 1 % | TB | High |
 | TC-100-6-3 | AC-100-7-1 | cờ bật, gọi `window.__mca.app.changeHero` trong mê cung / trùm / đua (bản dựng thử) | TB: mở Dừng, balo, bảng chiêu; gọi lệnh thẳng | 0 nút đổi nghề / đổi bé; lệnh trả `false` hoặc từ chối; bản lưu y nguyên | TB | High |
-| TC-100-6-4 | AC-100-7-2 | trong tổ / làng chung; chờ ⏳; phòng đã vào ván; đếm 3-2-1 | VS: `tests/unit/changeHero.test.ts` «%s → %s», «đang trong tổ / làng chung: gọi thẳng đường app vẫn bị chặn, không gửi lệnh», «đang chờ ⏳ và phòng đang đếm 3-2-1: bị chặn» | `changeLock = friends` ở mọi ca; 0 lệnh gửi; toast 🔒. Nút 🔒 kèm icon bạn: chờ DN-10 | VS | High |
-| TC-100-6-5 | AC-100-7-2 | 2 máy, relay `ws://localhost`, bản dựng thử cờ bật | TB: B đứng trong làng chung; đếm 3-2-1; ván xong về sảnh chưa bắt đầu | Trong làng chung / đếm: bị chặn; về sảnh chưa bắt đầu hoặc rời tổ: đổi được | TB | High |
+| TC-100-6-4 | AC-100-7-2 | trong tổ / làng chung; chờ ⏳; phòng đã vào ván; đếm 3-2-1 | VS: `tests/unit/changeHero.test.ts` «%s → %s», «đang trong tổ / làng chung: gọi thẳng đường app vẫn bị chặn, không gửi lệnh», «đang chờ ⏳ và phòng đang đếm 3-2-1: bị chặn» | `changeLock = friends` ở mọi ca; 0 lệnh `character.change`; toast 🔒. Nút «Đổi», «Thử» 🔒 trên giao diện: kiểm ở TC-100-8-1 | VS | High |
+| TC-100-6-5 | AC-100-7-2 | 2 máy, relay `ws://localhost`, bản dựng thử cờ bật | TB: B đứng trong làng chung; đếm 3-2-1; ván xong về sảnh chưa bắt đầu; rời tổ | Trong làng chung / đếm: «Đổi» và «Thử» đều bị chặn. Về sảnh chưa bắt đầu còn giữ chỗ: «Đổi» được, «Thử» **vẫn 🔒** (PD-950). Rời tổ / phòng: cả hai mở | TB | High |
 | TC-100-6-6 | AC-100-7-3 | sảnh chưa bắt đầu, 2 máy | VS: `tests/unit/changeHero.test.ts` «giữ phòng: tin hello ĐẦU TIÊN có nghề mới kèm tóm tắt của cùng nghề mới, giữ tên; dựng lại Làng; store cập nhật»; `lobbyHero.test.ts` «cờ bật: tin đầu tiên có nghề mới đã kèm tóm tắt của nghề mới» | Tin `hello` đầu tiên: `cls` mới + tóm tắt **cùng** nghề; giữ tên; 0 tin nửa cũ nửa mới | VS | High |
 | TC-100-6-7 | AC-100-7-3 | 2 máy, chủ bấm bắt đầu trong ≤ 200 ms sau khi khách đổi | TB 2 trang; đổi rồi bấm Bắt đầu ngay, lặp 10 lần | Icon nghề máy kia đổi ≤ 2 s; 10 / 10 ván dùng nghề đã lưu và chỉ số cùng nghề. Icon sảnh theo bé chờ DN-8 | TB | High |
 | TC-100-6-8 | AC-100-7-4 | còn mê cung một mình dở; còn đổi đồ dở | VS: `tests/unit/changeHero.test.ts` «còn mê cung dở và đổi đồ dở: bị chặn», «%s → %s» | `changeLock = maze` / `trade`; 0 lệnh; lượt dở còn. Đi xong lượt thì `null`. Nút ▶ «Đi tiếp» và 🔒: chờ DN-10 | VS | High |
@@ -121,6 +123,36 @@ Nguồn (đọc 01/01/2027, `origin/docs/us-093` @ `eb7b7e88`): `US-100-DOI-NGHE
 | TC-100-7-3 | AC-100-1-5, AC-100-9-4 | tạo Bơ nữ + Pháp sư | TB + ảnh: vào Làng, xem HUD, vào mê cung, chờ cặp tải xong | Thân và vũ khí theo Pháp sư, đầu và bảng màu theo Bơ nữ, cùng hình ở chân dung HUD và trong mê cung khi cặp đã tải; lúc đang tải theo TC-100-7-1, danh sách bạn đã lưu theo TC-100-7-2 | TB | High |
 | TC-100-7-4 | AC-100-9-3 | mỗi nghề đang mở × 6 ngoại hình, cặp đã tải | TB + ảnh quét: đứng, đi, đánh, dùng chiêu, ngã | Đầu / bảng màu đúng bé, thân đúng nghề ở mọi clip; 0 hình tạm, 0 ô trống | TB | High |
 
+## 7c. Khoá «Thử» khi có bạn (PD-950, AC-100-7-2, 6-6) · 1.0.0
+
+| TC | AC | Dữ liệu | Bước | Kết quả mong đợi | Cách | Ưu |
+|---|---|---|---|---|---|---|
+| TC-100-8-1 | AC-100-7-2 | 2 máy, relay `ws://localhost`, cờ bật; B lần lượt ở 4 trạng thái: (a) trong tổ / làng chung; (b) chờ ⏳ khi phòng đã vào ván; (c) phòng đếm 3-2-1; (d) giữ chỗ trong sảnh chưa bắt đầu. 667×375 và 932×430 | TB: B tới Bệ (ở (c) đã mở Bệ sẵn), chọn nghề khác, chạm «Thử»; đọc danh sách bạn trên máy chủ phòng | 4 / 4 trạng thái: «Thử» hiện 🔒 kèm icon bạn và câu ngắn; chạm thì 0 lần vào Phòng Thử, B không rời tổ / phòng (máy chủ vẫn thấy đủ số bạn); xem trước vẫn đổi được; nút ≥ 44 px, không cuộn dọc | TB | High |
+| TC-100-8-2 | AC-100-7-2 | 2 máy; B giữ chỗ trong sảnh chưa bắt đầu: (a) trước ván đầu; (b) sau khi ván xong, phòng về sảnh | TB: B mở Bệ; chạm «Thử»; bấm «Đổi»; rồi rời phòng, mở lại Bệ, chạm «Thử» | Khi còn giữ chỗ: «Đổi» đổi được (AC 7-3), «Thử» 🔒 cả (a), (b), không rời phòng. Sau khi rời: «Thử» không 🔒, vào Phòng Thử đúng nghề đang xem | TB | High |
+| TC-100-8-3 | AC-100-6-6 | 2 máy, 4 trạng thái như TC-100-8-1; bé có 1 gợi ý ở màn Gợi ý Lối | TB: mở màn Gợi ý Lối, chạm «Thử 3 phút»; thêm đường tay cầm / phím | «Thử 3 phút» hiện 🔒 ở cả 4 trạng thái; chạm / bấm phím không vào phòng, không rời tổ / phòng, câu trả lời Gợi ý còn nguyên | TB | High |
+| TC-100-8-4 | AC-100-6-6 | một mình ở Làng, màn Gợi ý Lối đã ra 1 gợi ý (một Lối chưa có điểm) | TB: chạm «Thử 3 phút»; đứng 181 s (đồng hồ giả); bấm ra | Vào Phòng Thử với đúng Lối đó; giây 181 vẫn ở trong phòng, 0 đồng hồ đếm ngược, 0 bị đẩy ra; ra thì về màn Gợi ý Lối | TB | High |
+| TC-100-8-5 | AC-100-7-2 | 2 máy; B một mình đang mở sẵn Bệ (rồi màn Gợi ý), «Thử» đang sáng | TB: khi bảng đang mở, B được kéo vào tổ / chủ bấm đếm; chạm «Thử»; rồi B rời tổ | Chạm sau khi có bạn: không vào phòng, không rời tổ, nút thành 🔒. Sau khi rời tổ: «Thử» mở lại, không cần tải lại trang | TB | Medium |
+| TC-100-8-6 | AC-100-7-4 | một mình, còn mê cung dở (đã nhặt 1 chìa), không bạn | TB: mở Bệ; chạm «Thử» và «Thử 3 phút»; ra phòng; bấm ▶ «Đi tiếp» | «Đổi» 🔒 kèm ▶; «Thử» **không** 🔒, vào được; ra xong lượt dở còn đúng 1 chìa, đúng bản đồ (PD-950: khoá «Thử» chỉ khi có bạn) | TB | High |
+
+## 7d. Ca giữ lại cho lỗi Phòng Thử và Bệ (K-260101-116, Ben) · 1.0.0
+
+Mã lỗi B-1..B-4, C-1, C-2, D-1..D-4 theo `K260101-116-CLASS-CHANGE.md` v1.00; B-5 đã chốt bằng PD-950, kiểm ở 7c. TC-100-9-12 giữ lại lỗi «khối thay thế» Will sửa ở K-260101-114 (`59b90aa8`).
+
+| TC | AC | Dữ liệu | Bước | Kết quả mong đợi | Cách | Ưu |
+|---|---|---|---|---|---|---|
+| TC-100-9-1 | AC-100-6-4 | B-1. Lối đang chơi 0 ⭐, ván đã tung đủ số kích hoạt để được đúng 1 ⭐; đối chứng cùng ván không vào thử | TB: thắng ván (và lượt 2: tạm dừng, Chơi cùng, Hành trình) → Hành trình → 🏰 Căn cứ → sách chiêu → 💡 Gợi ý Lối → «Thử»; ra; tải lại trang | ⭐ sau khi ra và sau khi tải lại bằng đối chứng (1 ⭐) ở cả 2 đường; ⭐ không cộng hai lần; đánh trong phòng không thêm ⭐ | TB | High |
+| TC-100-9-2 | AC-100-7-1 | B-2. đang giữa mê cung, mở lần lượt `bag`, `settings`, `journeys`, `base`, `help` | VM: gọi `enterPractice` ở từng màn; rồi đóng màn | 5 / 5 trả `false`, lượt mê cung còn; đóng về lại ván có cảnh chơi, điều khiển được, không màn trống | VM | High |
+| TC-100-9-3 | AC-100-6-4 | B-3. bước mở nhân vật của `play` / `playParty` bị làm chậm (500 ms) | VM: gọi `play` (và `playParty`), trong lúc chờ gọi `enterPractice`; chơi xong ván | Mê cung mở **không** ở chế độ thử (hoặc `enterPractice` bị từ chối); ván được lưu và thưởng như thường | VM | High |
+| TC-100-9-4 | AC-100-6-4 | B-3. đã vào Phòng Thử rồi ra bằng từng đường: nút ra, Đổi người chơi, về màn tiêu đề, tải lại trang | TB: sau mỗi đường, vào 1 mê cung thật, nhặt đồ, thắng; tải lại trang | 4 / 4 đường: ván thật kế tiếp cộng vàng, EXP, đồ, tiến độ và còn sau khi tải lại; không còn thuộc tính chế độ thử (bù nhìn, vũ khí cho mượn không vào balo) | TB | High |
+| TC-100-9-5 | AC-100-6-4 | B-4. mở `?r3d=cel`, đang có lượt mê cung dở (1 chìa) | TB: vào Phòng Thử → «Đổi người chơi»; chọn lại bé | Lượt dở vẫn là mê cung đó, còn 1 chìa; không thành màn `practice`; lặp ở bản 2D cho cùng kết quả | TB | Medium |
+| TC-100-9-6 | AC-100-7-2 | C-1. vào ván chung trong lúc lệnh đổi nghề đang ghi | VS: `tests/unit/changeHero100.test.ts` (A3), đặt `party` **sau khi** lệnh đã gửi | 6 / 6 xanh; kỳ vọng không bị đổi thành `false`; bé còn trong ván chung, Làng không dựng lại thành Làng riêng (như TC-100-6-17) | VS | Medium |
+| TC-100-9-7 | AC-100-7-3 | C-2. Hộ vệ, làm chậm ghi bản lưu 1 s | TB: chạm «Đổi» sang Xạ thủ rồi «Thử» Pháp sư trước khi ghi xong; ra; mở sảnh 2 máy | «Thử» khoá khi đang đổi (hoặc bị từ chối); nghề đã lưu, danh sách người chơi, chân dung, icon sảnh trên cả 2 máy đều là Xạ thủ, chỉ số Xạ thủ | TB | High |
+| TC-100-9-8 | AC-100-6-4 | D-1. vào thử từ Bệ và từ Căn cứ, rồi ra | TB: ra phòng về bảng Bệ / Căn cứ; bấm phím mũi tên 10 lần; đọc vị trí anh hùng | Làng dưới bảng đứng yên (anh hùng dời 0 px); phím chỉ chuyển nút trong bảng; đóng bảng thì Làng chạy lại | TB | Medium |
+| TC-100-9-9 | AC-100-7-2 | D-2. làng chung, chủ phòng dùng bản cũ không có Bệ, khách bản mới (2 bản dựng) | TB: khách tới chỗ Bệ, chạm / bấm E | Không có nút bấm không phản hồi: hoặc không vẽ Bệ, hoặc mở và «Đổi», «Thử» 🔒 (mặc định TC, xem Q-QC-100-5); 0 lỗi console | TB | Medium |
+| TC-100-9-10 | AC-100-6-4 | D-3. bé còn quà trùm chưa chọn, đang hẹn giờ hiện ở Làng | TB: vào Phòng Thử ngay trước khi hộp quà hiện, ở trong 30 s; ra về Làng, chọn quà | Trong phòng 0 hộp chọn quà, 0 «Không nhận được quà»; về Làng được mời đúng 1 lần, chọn thì nhận đúng 1 món | TB | Medium |
+| TC-100-9-11 | AC-100-7-1 | D-4. đổi nghề, làm chậm bước quét lượt (`sweepRun`), rời Làng đúng lúc chờ | VM: gọi `changeHero`, giữ `sweepRun`, đổi màn sang mê cung, rồi thả | Lệnh hoặc bị từ chối và bản lưu y nguyên, hoặc không dựng lại Làng đè lên mê cung; mê cung tiếp tục, nghề trong ván và bản lưu khớp nhau | VM | Medium |
+| TC-100-9-12 | AC-100-9-4, AC-100-9-3 | khối thay thế: ảnh cặp tải trễ 3 s; và mạng ảnh bị cắt; 6 nghề × nam / nữ | TB: chụp mỗi 100 ms khi vào Phòng Thử, ra phòng, đổi nghề ở Bệ, xem trước; đọc texture của anh hùng | 0 khung hình nào anh hùng dùng khối thay thế (`ph_actor`) hay trống ở cả 4 thao tác, kể cả mất mạng lúc ra phòng; đang tải thì là hình gốc đúng nghề, giới (PD-947); tải xong thay đúng cặp | TB | High |
+
 ## 8. Chia lô chạy
 
 | Lô | Số TC | Cần | TC |
@@ -130,6 +162,7 @@ Nguồn (đọc 01/01/2027, `origin/docs/us-093` @ `eb7b7e88`): `US-100-DOI-NGHE
 | L3 · trình duyệt | 9 | **máy rảnh** cho 2 máy / đo 2 s; bản dựng thử bật `HERO_PICK_LIVE` (không commit); cần `v0.9.8`; relay chỉ `ws://localhost` | TC-100-1-3, TC-100-2-4, TC-100-4-5, TC-100-6-2, TC-100-6-3, TC-100-6-5, TC-100-6-7, TC-100-6-10, TC-100-6-12 |
 | L4 · chờ 1.0.0, trước khi bật cờ (K-260101-01), không thuộc điều kiện đóng 0.9.9 | 4 | TBD · PIC Tester, chờ Dev sửa A1..A4 | TC-100-6-15, TC-100-6-16, TC-100-6-17, TC-100-6-18 |
 | L5 · chờ DN-7, DN-8, DN-13 (hình cặp), không thuộc điều kiện đóng 0.9.9 | 4 | TBD · PIC Tester; bản có ảnh cặp và tải trễ | TC-100-7-1, TC-100-7-2, TC-100-7-3, TC-100-7-4 |
+| L6 · Phòng Thử và Bệ (1.0.0, trước khi bật cờ) | 18 | PIC Tester; bản gộp 1.0.0 có Bệ + Phòng Thử; 2 máy cho 8-1..8-3, 8-5, 9-7, 9-9; dựng bản cũ cho 9-9 | TC-100-8-1, TC-100-8-2, TC-100-8-3, TC-100-8-4, TC-100-8-5, TC-100-8-6, TC-100-9-1, TC-100-9-2, TC-100-9-3, TC-100-9-4, TC-100-9-5, TC-100-9-6, TC-100-9-7, TC-100-9-8, TC-100-9-9, TC-100-9-10, TC-100-9-11, TC-100-9-12 |
 
 Lệnh gốc L1:
 
@@ -168,10 +201,12 @@ npx vitest run src/services/local/heroChange.test.ts src/services/local/heroLook
 | AC-100-5-6 | TC-100-4-5 |
 | AC-100-5-7 | TC-100-3-5 |
 | AC-100-5-8 | TC-100-4-7 |
-| AC-100-7-1 | TC-100-3-12, TC-100-6-3, TC-100-6-14 |
-| AC-100-7-2 | TC-100-6-4, TC-100-6-5, TC-100-6-16, TC-100-6-17 |
-| AC-100-7-3 | TC-100-6-6, TC-100-6-7, TC-100-6-18 |
-| AC-100-7-4 | TC-100-6-8 |
+| AC-100-6-4 | TC-100-9-1, TC-100-9-3, TC-100-9-4, TC-100-9-5, TC-100-9-8, TC-100-9-10 |
+| AC-100-6-6 | TC-100-8-3, TC-100-8-4 |
+| AC-100-7-1 | TC-100-3-12, TC-100-6-3, TC-100-6-14, TC-100-9-2, TC-100-9-11 |
+| AC-100-7-2 | TC-100-6-4, TC-100-6-5, TC-100-6-16, TC-100-6-17, TC-100-8-1, TC-100-8-2, TC-100-8-5, TC-100-9-6, TC-100-9-9 |
+| AC-100-7-3 | TC-100-6-6, TC-100-6-7, TC-100-6-18, TC-100-9-7 |
+| AC-100-7-4 | TC-100-6-8, TC-100-8-6 |
 | AC-100-7-5 | TC-100-3-13 |
 | AC-100-8-4 | TC-100-6-11, TC-100-6-12 |
 | AC-100-8-5 | TC-100-6-12, TC-100-6-13, TC-100-X-3 |
@@ -179,8 +214,8 @@ npx vitest run src/services/local/heroChange.test.ts src/services/local/heroLook
 | AC-100-8-7 | TC-100-1-5 |
 | AC-100-8-8 | TC-100-1-6 |
 | AC-100-8-9 | TC-100-1-7 |
-| AC-100-9-3 | TC-100-7-4 |
-| AC-100-9-4 | TC-100-7-1, TC-100-7-2, TC-100-7-3 |
+| AC-100-9-3 | TC-100-7-4, TC-100-9-12 |
+| AC-100-9-4 | TC-100-7-1, TC-100-7-2, TC-100-7-3, TC-100-9-12 |
 
 ## 10. Chờ 1.0.0 (DN-7..DN-13), không viết TC ở bản này
 
@@ -188,12 +223,12 @@ npx vitest run src/services/local/heroChange.test.ts src/services/local/heroLook
 |---|---|---|
 | AC-100-1-1, 1-3, 1-4 | DN-9 | màn tạo 2 bước, chọn sẵn, tên điền sẵn theo bé |
 | AC-100-3-1, 3-2 | DN-10 | Bệ Đổi Nghề, xem trước |
-| AC-100-6-1..6-7 | DN-11, DN-12 | Phòng Thử Chiêu |
+| AC-100-6-1..6-3, 6-5, 6-7 | DN-11, DN-12 | Phòng Thử Chiêu (AC 6-4, 6-6 đã có ca ở 7c, 7d; 6-4 mới phủ phần lỗi đã gặp) |
 | AC-100-8-1, 8-2, 8-3 | DN-8 | sảnh, `lk`, bản cũ thấy hình |
 | AC-100-9-1, 9-2 | DN-13 | 6 nghề theo ba cờ |
 | AC-100-10-1..10-5 | DN-9, DN-10, DN-12 | bố cục, nút 44 px, bàn phím / tay cầm, giảm chuyển động |
 
-Phần giao diện còn chờ của AC đã có TC: 1-2 (DN-9), 2-2 (DN-7, 8), 2-4, 3-3, 3-6, 5-6, 7-2, 7-4 (DN-10), 7-3 (DN-8).
+Phần giao diện còn chờ của AC đã có TC: 1-2 (DN-9), 2-2 (DN-7, 8), 2-4, 3-3, 3-6, 5-6, 7-4 (DN-10), 7-3 (DN-8).
 
 ## 11. Câu hỏi cho BA / PO / Ben (TC làm theo mặc định, không chặn)
 
@@ -203,6 +238,7 @@ Phần giao diện còn chờ của AC đã có TC: 1-2 (DN-9), 2-2 (DN-7, 8), 2
 | Q-QC-100-2 | DN-6 chưa gộp vào nhánh bản; 0.9.9 có gồm DN-6 không? | Ben, Jarvis | **Đóng (PD-861: 0.9.9 có DN-6; chưa gộp thì TBD nhưng không đóng 0.9.9)** |
 | Q-QC-100-3 | AC-100-3-3 «≤ 2 s»: đo trên máy nào? | Celine | **Đóng (PD-862: bản dựng, tải < 15, Chromium 667×375, trung vị 3 lần)** |
 | Q-QC-100-4 | `HERO_PICK_LIVE` là hằng, không có cờ URL: Tester bật bằng bản dựng tạm có được không? | Ben | **Đóng (PD-863: được, không commit)** |
+| Q-QC-100-5 | Làng chung mà chủ phòng dùng bản cũ: máy bản mới vẽ Bệ nhưng bấm không ra gì (Ben D-2). Bé phải thấy gì? | Mia | **Còn mở.** Mặc định: không vẽ Bệ, hoặc mở được và «Đổi», «Thử» 🔒 (TC-100-9-9) |
 
 ## 12. Lệnh đếm (chạy ở gốc repo)
 
@@ -213,6 +249,7 @@ us=subprocess.check_output(['git','show','origin/docs/us-093:Docs/product/US-100
 tc=open('Docs/qa/TC-100-DOI-NGHE.md',encoding='utf-8').read()
 ac=set(re.findall(r'^\| (AC-100-\d+-\d+) \|',us,re.M))
 wait={f'AC-100-{g}-{i}' for g,n in [(6,7),(9,2),(10,5)] for i in range(1,n+1)}
+wait-={'AC-100-6-4','AC-100-6-6'}
 wait|={'AC-100-1-1','AC-100-1-3','AC-100-1-4','AC-100-3-1','AC-100-3-2','AC-100-8-1','AC-100-8-2','AC-100-8-3'}
 rows=re.findall(r'^\| (TC-100-[0-9X]+-\d+) \| ([^|]+) \|',tc,re.M)
 got=set(); orphan=[]
@@ -223,12 +260,13 @@ print(f'AC {len(ac)} · trong phạm vi {len(ac-wait)} · có TC {len(got&ac)} �
 PY
 ```
 
-Kết quả (01/01/2027): `AC 62 · trong phạm vi 40 · có TC 40 · thiếu [] · chờ 1.0.0 22 · TC 64 · ngoài phạm vi 0`
+Kết quả (01/01/2027, v1.04): `AC 62 · trong phạm vi 42 · có TC 42 · thiếu [] · chờ 1.0.0 20 · TC 82 · ngoài phạm vi 0`
 
 ## Lịch sử
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.04 | 2027-01-01 | K-260101-127: US-100 v1.04, PD-950; sửa 6-4, 6-5; +8-1..8-6 (khoá «Thử», AC 7-2, 6-6); +9-1..9-12 (lỗi Ben K-260101-116 và khối thay thế); +Q-QC-100-5; AC 6-4, 6-6 vào phạm vi. 64 → 82 TC | (QC) June (QT-4) |
 | v1.03 | 2027-01-01 | K-260101-96: PD-947, +TC-100-7-1..7-4 cho AC-100-9-4, 9-3, 1-5 (viết trước, chờ DN-7, 8, 13); 3 AC chuyển từ bảng chờ sang đã có TC. 64 TC | (QC) June (QT-4) |
 | v1.02 | 2027-01-01 | K-260101-06: TC-100-X-2 và quy ước mốc: golden so `v0.9.6` (C8) | (QC) June (QT-4) |
 | v1.01 | 2027-01-01 | K-251231-999: TC-100-6-10 theo PD-862; +TC-100-6-15..18 (lỗi A1..A4 của Ben, chờ 1.0.0 trước khi bật cờ, K-260101-01); đóng Q-QC-100-1..4 | (QC) June (QT-4) |

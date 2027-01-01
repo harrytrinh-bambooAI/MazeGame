@@ -1,5 +1,5 @@
 # TC · 0.9.9 Người Gọi Thú (US-099) · AC-099-1..11
-Phiên bản: v1.03 · 2027-01-01 · (QC) June (QT-4) · thẻ K-260101-30 (gồm K-260101-12) · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
+Phiên bản: v1.04 · 2027-01-01 · (QC) June (QT-4) · thẻ K-260101-127 · trước đó K-260101-30 (gồm K-260101-12) · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
 
 Nguồn bản v1.03: `origin/docs/us-093` @ `cc1b6bd2` (US-099 v1.11, 118 AC), PD-868, PD-869, mã `origin/rc/0.9.9` @ `e2383116`. Nguồn bản đầu (đọc 01/01/2027, `origin/docs/us-093` @ `eb7b7e88`): `US-099-GOI-THU.md` v1.10 (114 AC; TC viết từ v1.09, xem cuối dòng), `TECH-099-GOI-THU.md`, `GOI-THU-SKILL-NUMBERS.md` v1.04, `PO-DECISIONS.md` tới PD-855. Mã và test của Dev: nhánh cục bộ `wk/jv099b` @ `9c28a914`. **v1.01:** áp PD-856..867 và US-099 v1.10 (`origin/docs/us-093` @ `0174cf96`) cho TC-099-1-3, 5-5, 9-12, 10-7, 11-1, 11-4.
 
@@ -45,7 +45,7 @@ Nguồn bản v1.03: `origin/docs/us-093` @ `cc1b6bd2` (US-099 v1.11, 118 AC), P
 | TC-099-2-8 | AC-099-2-6 | 1 bé đã 2 vật thú; ván 3 bé đã 4 vật thú | VS: `beasts.test.ts` «bé gọi vật thú thứ ba: còn đúng 2, con cũ nhất mất và lực kéo của nó dừng cùng tick», «cả ván tối đa 4, bỏ con cũ nhất của ván; Rừng Thú không tính vào trần»; `classKitBeastmaster.test.ts` «%s: tung 3 lần, một bé còn 2» | Không bao giờ > 2 mỗi bé, > 4 mỗi ván; con cũ nhất bị bỏ; Rừng Thú không đẩy con nào ra | VS | High |
 | TC-099-2-9 | AC-099-2-7 | quái, đạn, bé cạnh vật thú | VS: `beasts.test.ts` «quái không nhắm thú; thú không nằm trong mục tiêu», «cùng ván có và không có đủ 6 loại thú không tác dụng: đường đi của bé, quái và đạn trùng từng nhịp» | Quái không nhắm thú; đường đi bé / quái / đạn trùng 100 % so ván không thú | VS | High |
 | TC-099-2-10 | AC-099-2-8 | một mình, gấu đang đứng, mở tạm dừng / bản đồ lớn 10 s | VS: `beastPause937.test.ts` «10 s bản đồ lớn mở: còn đủ hạn, sim không bước; đóng lại thì bước tiếp»; `beasts.test.ts` «đặt trúng tường thì đứng tại chỗ bé; thời hạn theo giờ sim (không bước thì không trôi)» | Hạn còn lại sau 10 s dừng bằng lúc trước khi dừng (lệch 0 tick) | VS | High |
-| TC-099-2-11 | AC-099-2-9 | bé Gọi Thú có pet theo, gọi sói và gấu | `beasts.test.ts` kiểm sim; TB: ảnh pet cạnh thú | Pet vẫn theo bé, gây 0 sát thương; khung atlas thú (`beasts`) khác khung pet; nhìn phân biệt được | TB | Medium |
+| TC-099-2-11 | AC-099-2-9 | bé Gọi Thú có pet theo, gọi sói và gấu | `beasts.test.ts` kiểm sim; TB: ảnh pet cạnh thú | Pet vẫn theo bé và vẫn đánh như khi chưa gọi thú: 25 % công hiện tại của bé, không chí mạng (AC-099-6-4, PD-883); gọi thú không đổi số đòn, sát thương pet so đối chứng cùng hạt không gọi thú (chênh 0, cùng quái, không buff nghề); khung atlas thú (`beasts`) khác khung pet; nhìn phân biệt được (xem Q-QC-099-6) | TB | Medium |
 | TC-099-2-12 | AC-099-2-10 | 3 máy (chủ + 2 khách), relay cục bộ, 5 vật thú lần lượt | VS: `beastNet.test.ts` «máy khách thấy đủ 4 thú đúng loại, dạng, ghế, chỗ; chim theo bé; đứng yên thì không gửi lại», «thú cuối tan: gửi [] đúng một lần, khách không còn hình; quá hạn thì khách cũng không vẽ» | Khách thấy đúng loại, dạng, ghế, chỗ; 0 trường hợp có hình mà hết tác dụng hoặc ngược lại | VS | High |
 | TC-099-2-13 | AC-099-2-10 | cả 2 vai chủ / khách, gấu, chim, hổ, thú cây, cây lớn | TB: chụp đầu, giữa, cuối thời hạn trên cả 2 máy (15 cặp ảnh) | Gấu kéo quái lại, chim gắn dấu, đòn hổ phát ra từ chỗ hổ, thú cây / cây lớn trói và hồi; ảnh chủ và khách khớp chỗ trong 1 ô | TB | High |
 
@@ -373,6 +373,7 @@ PW_PORT=<riêng> npx playwright test --project=chromium --workers=1 tests/e2e/be
 | Q-QC-099-3 | AC-099-5-5 chim soi bẫy ẩn chưa có bài tự động; màn nào chắc chắn có bẫy ẩn để kiểm? | Ben | **Đóng (PD-858: màn thử vitest, ảnh ở «Hành lang bẫy»)** |
 | Q-QC-099-4 | AC-099-9-9 «khoá như nghề cũ» với Gọi Thú ở làng: làng có cho tung chiêu không? | Celine | **Đóng (PD-859: như nghề cũ, thú ở làng chỉ ghi lại)** |
 | Q-QC-099-5 | AC-099-6-4 ghi «pet không hưởng chỉ số, đồ, cây» nhưng mã (`pet.ts`) lấy 25 % ATK của bé, ATK này đã gồm đồ và cây, như mọi nghề. Giữ chữ nào? | Celine, Mia | TC-6-5 chấm theo mã (25 % ATK hiện tại); đề xuất BA ghi «pet không hưởng hệ số nghề và không cộng hai lần» |
+| Q-QC-099-6 | AC-099-2-9 còn ghi «Pet vẫn đi theo, không đánh», trái AC-099-6-4 (pet đánh 25 % công) và game từ 0.9.6. Sửa chữ AC thành «gọi thú không đổi cách pet đi theo và đánh»? | Mia | Mặc định TC: sửa theo AC-099-6-4 (TC-099-2-11) |
 
 ## 16. Lệnh đếm (chạy ở gốc repo)
 
@@ -397,6 +398,7 @@ Kết quả (01/01/2027, v1.03): `AC 118 · có TC 118 · thiếu [] · TC 137 �
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.04 | 2027-01-01 | K-260101-127: TC-099-2-11 bỏ «pet gây 0 sát thương» (game từ 0.9.6 pet có đánh; AC-099-6-4). AC-099-2-9 còn ghi «không đánh»: Q-QC-099-6 | (QC) June (QT-4) |
 | v1.03 | 2027-01-01 | K-260101-30, K-260101-12: US-099 v1.11 (`cc1b6bd2`). PD-868: sửa 6-5, 8-6 (dấu chim +6 % cả đòn pet); 4-3, 4-7 ghi lại cách đo và mốc (bỏ «321 trượt», «193 trượt»); PD-869: +9-13..9-16 cho AC-099-9-10..13 (TBD, 1.0.0); 8-6 sang L3; +Q-QC-099-5. 133 → 137 TC | (QC) June (QT-4) |
 | v1.02 | 2027-01-01 | K-260101-06: TC-099-5-24 và quy ước mốc: golden so `v0.9.6` (C8); nguồn US-099 hiện hành là v1.10 | (QC) June (QT-4) |
 | v1.01 | 2027-01-01 | K-251231-999: áp PD-856..867, US-099 v1.10. Sửa TC-099-1-3, 5-5, 9-12, 10-7, 11-1; TC-099-11-4 và phần máy thật của 10-7 ghi TBD (PD-867), không xoá ca; đóng Q-QC-099-1..4 | (QC) June (QT-4) |
