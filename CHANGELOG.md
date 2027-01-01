@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bài kiểm khoá nút «Thử» không phụ thuộc cách nhánh sau nối nút.
 - Đổi nghề (chưa mở): rời Làng ngay lúc bấm đổi thì không còn đổi nhầm khi đã ở ngoài Làng.
 - Đổi nghề (chưa mở): đang đổi thì nút «Thử» ở Bệ khoá lại.
 - Bài kiểm đổi nghề (A3) chỉ cho bé vào ván chung sau khi lệnh đổi đã gửi, đúng tình huống cần giữ.
