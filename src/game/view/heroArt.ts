@@ -2,6 +2,7 @@
 // tải ở nền, giải nén xong mới gắn; hình không bé nào dùng nữa thì trả. Chỉ hình, không đụng World.
 import type Phaser from 'phaser';
 import { baseAtlas, ensurePair, isPair, PAIR_PORTRAITS, pairReady } from '@/assets/pairs';
+import { guardianLike } from '@/domain/character/look';
 import { attachPair, createAnimations, dropHeroGroups, loadedPairs, queueHeroAtlases } from '../assets/AssetLoader';
 
 export class HeroArt {
@@ -33,7 +34,7 @@ export class HeroArt {
   /** Tên hình để vẽ ngay bây giờ cho bé muốn `want`; `mine` = hình của mình, lùi cuối. */
   pick(want: string, mine: string): string {
     // K-260101-168: hình mình cũng chưa tải được (nghề thêm sau, mất mạng) → Hộ Vệ cùng giới.
-    return [want, baseAtlas(want), mine, baseAtlas(mine), `guardian_${baseAtlas(mine).slice(-1)}`].find((k) => this.has(k)) ?? baseAtlas(mine);
+    return [want, baseAtlas(want), mine, baseAtlas(mine), guardianLike(baseAtlas(mine))].find((k) => this.has(k)) ?? baseAtlas(mine);
   }
 
   /** Gọi mỗi khung. `names` = hình mong muốn của các bé đang có mặt. */

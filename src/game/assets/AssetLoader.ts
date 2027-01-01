@@ -3,6 +3,7 @@
 import Phaser from 'phaser';
 import { hashedUrl } from '@/assets/assetUrl';
 import { baseAtlas, ensurePair, isLateHero, isPair, PAIR_PORTRAITS, pairReady, withPairs } from '@/assets/pairs';
+import { guardianLike } from '@/domain/character/look';
 import type { AnimClip, AssetManifest } from '@/assets/types';
 import { ClassId } from '@/content/schemas';
 import { RES } from '../config';
@@ -141,7 +142,7 @@ export function queueHeroAtlases(scene: Phaser.Scene, want: readonly string[] | 
   // HP-3: cặp chưa tải xong → cảnh nạp hình gốc đúng nghề, cặp tải ở nền (HeroArt thay sau). Cảnh không chờ mạng.
   if (want !== 'all') want = [...new Set(want.map((w) => (!isPair(w) || pairReady(w) ? w : (void ensurePair(w), baseAtlas(w)))))];
   // K-260101-168: hình nghề thêm sau có thể chưa tải được (tạo bé lúc mất mạng) → kèm Hộ Vệ (luôn có sẵn) làm hình lùi, không vẽ khối màu.
-  if (want !== 'all') want = [...new Set(want.flatMap((w) => (isLateHero(baseAtlas(w)) && !pairReady(w) && !pairReady(baseAtlas(w)) ? [w, `guardian_${baseAtlas(w).slice(-1)}`] : [w])))];
+  if (want !== 'all') want = [...new Set(want.flatMap((w) => (isLateHero(baseAtlas(w)) && !pairReady(w) && !pairReady(baseAtlas(w)) ? [w, guardianLike(baseAtlas(w))] : [w])))];
   const need = (g: string) => want === 'all' || want.includes(g) || (g === 'fx_skills_ranger' && want.some((w) => w.startsWith('ranger_'))) || ((isBeastOnly(g) || g === 'beasts') && want.some((w) => w.startsWith('beastmaster_'))) || (typeof petId === 'object' && petId ? petId.some((p) => g === `pet_${p}`) : g === `pet_${petId}`);
   // Trang fx_skills: có chiêu chung (không `kit_<nghề>_`) → luôn nạp; chỉ có chiêu riêng → nạp khi một nghề trong đó đang chơi.
   const pageNeeded = (key: string) => {

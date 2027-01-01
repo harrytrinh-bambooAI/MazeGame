@@ -19,6 +19,9 @@ export function heroAtlas(cls: ClassId, g: 'm' | 'f', look?: Kid): string {
   return !look || NATIVE[cls] === look ? base : `${base}_${look}`;
 }
 
+/** K-260101-168: hình Hộ Vệ cùng giới với `atlas`; luôn tải sẵn, dùng khi hình nghề thêm sau chưa về. */
+export const guardianLike = (atlas: string): string => heroAtlas('guardian', atlas.endsWith('f') ? 'f' : 'm');
+
 /** Tên atlas của một nhân vật đã lưu (nghề + giới + bé đang dùng). */
 export const charAtlas = (c: { classId: ClassId; gender: 'male' | 'female'; flags: Record<string, true> }): string => heroAtlas(c.classId, c.gender === 'female' ? 'f' : 'm', kidOf(c));
 

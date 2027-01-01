@@ -8,8 +8,8 @@ import { planProg, type ProgPlan } from './skillProg';
 const SEGMENTS = 12;
 /** K-251231-870: chiêu Sát Thủ có hình riêng (hình trắng, dễ bị lớp ADD đè mất) → lớp theo mốc nằm dưới hình, mờ còn nửa, bớt nửa hạt. */
 const under = (id: string) => id.startsWith('kit_assassin_');
-/** K-260101-150 (D-1): Độc mốc 50 có đĩa và lõi to đè lên bé → làm trong hơn để còn thấy bé và đòn báo trước của quái; vòng và bán kính giữ nguyên. */
-const faint = (id: string) => (id.startsWith('kit_alchemist_doc_50') ? 0.35 : 1);
+/** K-260101-150 (D-1): Độc mốc 30 và 50 có đĩa và lõi to đè lên bé (30: Dom ký v1.01) → làm trong hơn để còn thấy bé và đòn báo trước của quái; vòng và bán kính giữ nguyên. */
+const faint = (id: string) => (/^kit_alchemist_doc_[35]0/.test(id) ? 0.35 : 1);
 
 export class SkillProgView {
   cfg: SkillFxConfig | null = null;
