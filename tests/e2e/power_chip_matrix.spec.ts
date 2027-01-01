@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 // K-251227-205 · Ô ⚡ chiến lực LUÔN có số (Harry lần 3: "lúc hiển thị lúc không"). Ma trận: làng ↔ mê cung, đổi cỡ 667↔932↔1920, ván tự do → làng,
 // lên cấp, mặc/tháo đồ, tải lại trang, chơi chung (relay local, host + khách). Mỗi bước: powerText khớp /^⚡ \d/ và hiện (cả chip). Ảnh: Docs/qa/hud-power/
@@ -34,7 +34,7 @@ const app = <T,>(page: Page, body: string) => page.evaluate(`(async () => { cons
 async function newGame(page: Page, name: string) {
   await page.goto('/?res=1');
   await page.getByTestId('register-name').fill(name);
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
 }
 

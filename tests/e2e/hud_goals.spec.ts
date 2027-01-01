@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { expect, devices, test, type Browser, type Page } from '@playwright/test';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 // DES-UI-REVIEW-01 top 10 #4 (K-251226-32): mục tiêu HUD thành hàng icon + số (mê cung + làng); chữ dài chỉ khi bật "chữ đầy đủ" (DQ-UI-02).
 // Ảnh: Docs/design-art/ui-review-01/after-03-hud-*.png, after-13-lang-*.png
@@ -29,10 +29,10 @@ async function phone(browser: Browser, v: { w: number; h: number }) {
 
 async function create(page: Page) {
   await page.goto('/?res=1');
-  await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible();
+  await expect(page.getByTestId('register-name')).toBeVisible();
   await page.getByTestId('register-name').tap();
   await page.keyboard.type('Kem');
-  await page.getByTestId('start').tap();
+  await submitCreate(page, 'tap');
   await waitForMaze(page);
   await page.waitForTimeout(600);
 }

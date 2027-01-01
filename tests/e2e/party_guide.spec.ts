@@ -1,7 +1,7 @@
 // Hướng dẫn chơi cùng: nút "Chơi cùng" ở màn chọn bản đồ → sảnh → thẻ hướng dẫn 5 bước (tự hiện lần đầu, mở lại bằng ❓).
 import { expect, test } from '@playwright/test';
 import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 let relay: LanServer;
 test.beforeAll(async () => {
@@ -18,7 +18,7 @@ test('hướng dẫn chơi cùng: tự hiện lần đầu, 5 bước, không cu
   await skipTutorials(page);
   await page.goto('/?res=1');
   await page.getByTestId('register-name').fill('Bao');
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   // Chỉ bỏ cờ "đã xem" của hướng dẫn chơi cùng để thấy nó tự hiện.
   await page.addInitScript(() => localStorage.removeItem('mca.partyGuide.seen')); // chạy sau init của skipTutorials

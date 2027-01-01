@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 // K-251228-245 đợt 2: chụp từng màn UR-04..07, 16..21, 23..29 (UI-REVIEW-IP14PM) ở 932×430 và 667×375.
 // UR_OUT=Docs/qa/k245-ur/before|after
@@ -23,7 +23,7 @@ async function boot(page: Page, size: Size, opts: { register?: boolean } = {}) {
   if (opts.register) return;
   await page.getByTestId('register-name').click();
   await page.keyboard.type('Bao');
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   await page.evaluate(async () => {
     const a = window.__mca!.app;

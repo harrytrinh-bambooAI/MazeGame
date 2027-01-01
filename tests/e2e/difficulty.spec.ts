@@ -3,7 +3,7 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
 import { startRelayServer } from '../../tools/relay/relay-server.mjs';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 const RELAY_URL = process.env['VITE_RELAY_URL'] ?? '';
 const RELAY_PORT = Number(process.env['RELAY_PORT'] ?? 5280);
@@ -39,7 +39,7 @@ for (const { w, h, touch } of SIZES) {
       await skipTutorials(page);
       await page.goto('/?res=1');
       await page.getByTestId('register-name').fill(name);
-      await page.keyboard.press('Enter');
+      await submitCreate(page);
       await waitForMaze(page);
       await expect(async () => {
         await waitForMaze(page);

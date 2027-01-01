@@ -104,7 +104,7 @@ for (const size of SIZES) {
       await page.screenshot({ path: `${SHOTS}/${size.name}-chon-nguoi-3.png` });
     });
 
-    test('AC-5/6/7/8/10/12 · đăng ký: tên điền sẵn, đổi nghề, 🎲, Bắt đầu 0 phím', async ({ page }) => {
+    test('AC-5/6/7/8/10/12 · đăng ký: tên điền sẵn, đổi bé / đổi nghề (US-100-1), 🎲, vào game 0 phím', async ({ page }) => {
       await page.addInitScript(() => {
         (window as unknown as { __typed: number }).__typed = 0;
         for (const t of ['keydown', 'input'])
@@ -115,19 +115,23 @@ for (const size of SIZES) {
       const name = page.getByTestId('register-name');
       await expect(name).toHaveValue('Sữa', { timeout: 2000 });
       expect(Date.now() - t0).toBeLessThan(2000);
-      await expect(page.getByTestId('start')).toBeEnabled();
-      // AC-12
-      const st = await box(page, '[data-testid=start]');
-      expect(st.w).toBeGreaterThanOrEqual(44);
-      expect(st.h).toBeGreaterThanOrEqual(44);
-      expect(st.x).toBeGreaterThanOrEqual(0);
-      expect(st.r).toBeLessThanOrEqual(st.vw);
-      expect(st.y).toBeGreaterThanOrEqual(0);
-      expect(st.b).toBeLessThanOrEqual(st.vh);
-      const s1 = await noScroll(page);
-      expect(s1.sh).toBeLessThanOrEqual(s1.ch);
-      expect(s1.doc).toBeLessThanOrEqual(0);
-      await page.screenshot({ path: `${SHOTS}/${size.name}-dang-ky.png` });
+      // AC-12 (US-100-1: hai bước, nút chính của cả hai bước đều phải nằm trọn màn, ≥ 44, không cuộn)
+      for (const [id, shot] of [['next-step', 'dang-ky'], ['start', 'dang-ky-nghe']] as const) {
+        await expect(page.getByTestId(id)).toBeEnabled();
+        const st = await box(page, `[data-testid=${id}]`);
+        expect(st.w).toBeGreaterThanOrEqual(44);
+        expect(st.h).toBeGreaterThanOrEqual(44);
+        expect(st.x).toBeGreaterThanOrEqual(0);
+        expect(st.r).toBeLessThanOrEqual(st.vw);
+        expect(st.y).toBeGreaterThanOrEqual(0);
+        expect(st.b).toBeLessThanOrEqual(st.vh);
+        const s1 = await noScroll(page);
+        expect(s1.sh).toBeLessThanOrEqual(s1.ch);
+        expect(s1.doc).toBeLessThanOrEqual(0);
+        await page.screenshot({ path: `${SHOTS}/${size.name}-${shot}.png` });
+        if (id === 'next-step') await page.getByTestId('next-step').click();
+      }
+      await page.getByTestId('step-back').click();
       // AC-10: 🎲 20 lần
       const dice = await box(page, '[data-testid=name-dice]');
       expect(dice.w).toBeGreaterThanOrEqual(44);
@@ -142,25 +146,33 @@ for (const size of SIZES) {
         expect(await page.evaluate((n) => (window as unknown as Mca).__mca.app.nameProblem(n), v)).toBeNull();
       }
       expect(seen.size).toBe(3);
-      // 🎲 là sự chọn của bé: đổi nghề không đè tên (nameAuto = false); về lại đầu để thử AC-6
+      // 🎲 là sự chọn của bé: đổi bé không đè tên (nameAuto = false); về lại đầu để thử AC-6
       await page.reload();
       await expect(name).toHaveValue('Sữa');
-      const cards = page.locator('.class-card');
-      // AC-6: chưa sửa tên → đổi nghề đổi tên theo
-      await cards.nth(1).click();
+      // AC-6 → AC-100-1-4: tên chưa sửa đi theo BÉ (không theo nghề); đổi nghề không đổi tên
+      await page.getByTestId('kid-bo').click();
       await expect(name).toHaveValue('Bơ');
-      await expect(page.getByTestId('start')).toBeEnabled();
-      await cards.nth(2).click();
+      await expect(page.getByTestId('next-step')).toBeEnabled();
+      await page.getByTestId('kid-kem').click();
       await expect(name).toHaveValue('Kem');
+      await page.getByTestId('next-step').click();
+      await page.getByTestId('class-ranger').click();
+      await expect(page.locator('.ts-who b')).toHaveText('Kem');
       await expect(page.getByTestId('start')).toBeEnabled();
-      // AC-7: bé đã gõ tên → đổi nghề giữ tên
+      await page.getByTestId('step-back').click();
+      await expect(name).toHaveValue('Kem');
+      // AC-7: bé đã gõ tên → đổi bé, đổi nghề giữ tên
       await name.fill('Mít');
-      await cards.nth(0).click();
+      await page.getByTestId('kid-sua').click();
       await expect(name).toHaveValue('Mít');
+      await page.getByTestId('next-step').click();
+      await page.getByTestId('class-mage').click();
+      await expect(page.locator('.ts-who b')).toHaveText('Mít');
       // AC-8: hồ sơ mới 0 phím gõ → Bắt đầu vào game
       await page.reload();
       await page.evaluate(() => { (window as unknown as { __typed: number }).__typed = 0; });
       await expect(name).toHaveValue('Sữa');
+      await page.getByTestId('next-step').click();
       await page.getByTestId('start').click();
       await page.waitForFunction(() => !!(window as unknown as { __mca: { maze: () => unknown } }).__mca.maze(), null, { timeout: 30_000 });
       expect(await page.evaluate(() => (window as unknown as { __typed: number }).__typed)).toBe(0);
@@ -172,12 +184,12 @@ for (const size of SIZES) {
       await page.getByTestId('new-player').click();
       const name = page.getByTestId('register-name');
       await expect(name).toHaveValue('Bơ');
-      await expect(page.getByTestId('start')).toBeEnabled();
+      await expect(page.getByTestId('next-step')).toBeEnabled();
       await name.fill('Sữa');
       const want = await page.evaluate(() => (window as unknown as Mca).__mca.app.nameProblem('Sữa'));
       expect(want).toBeTruthy();
       await expect(page.getByTestId('register-msg')).toHaveText(want);
-      await expect(page.getByTestId('start')).toBeDisabled();
+      await expect(page.getByTestId('next-step')).toBeDisabled();
       await page.screenshot({ path: `${SHOTS}/${size.name}-dang-ky-trung.png` });
     });
   });
@@ -185,6 +197,7 @@ for (const size of SIZES) {
 
 test('AC-13 · tab Căn cứ: tab đang chọn khác tab đang có focus bàn phím', async ({ page }) => {
   await open(page, SIZES[0]);
+  await page.getByTestId('next-step').click();
   await page.getByTestId('start').click();
   await page.waitForFunction(() => !!(window as unknown as { __mca: { maze: () => unknown } }).__mca.maze(), null, { timeout: 30_000 });
   await page.evaluate(async () => {

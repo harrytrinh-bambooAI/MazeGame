@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { expect, devices, test, type Browser, type CDPSession, type Page } from '@playwright/test';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 // Máy cảm ứng (tablet/điện thoại ngang): tạo nhân vật, đi bằng cần ảo, đánh, mở balo, nói chuyện NPC, vào mê cung —
 // chỉ bằng chạm. Ảnh chụp ở test-results-touch/*.png để xem bố cục.
@@ -59,10 +59,13 @@ async function center(page: Page, testid: string) {
 
 async function createByTouch(page: Page, name = 'Bao') {
   await page.goto('/?res=1');
-  await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible();
+  await expect(page.getByTestId('register-name')).toBeVisible();
   await page.getByTestId('register-name').tap(); // chạm ô tên → bàn phím ảo
   await page.keyboard.type(name);
   await expect(page.getByTestId('register-msg')).toContainText('Tên dùng được');
+  const next = page.getByTestId('next-step');
+  await expect(next).toBeInViewport({ ratio: 1 });
+  await next.tap(); // US-100-1: bước chọn nghề
   const start = page.getByTestId('start');
   await expect(start).toBeInViewport({ ratio: 1 });
   await start.tap();
@@ -220,12 +223,14 @@ test('TOUCH · điện thoại ngang 844x390: nút không che HUD, đăng ký th
   await page.keyboard.type('Mia');
   await page.waitForTimeout(500);
   await expect(page.getByTestId('register-name')).toBeInViewport();
-  await expect(page.getByTestId('start')).toBeInViewport();
+  await expect(page.getByTestId('next-step')).toBeInViewport();
   await page.screenshot({ path: 'test-results-touch/phone-2-register-keyboard.png' });
   await page.evaluate(() => {
     document.documentElement.style.removeProperty('--vv-top');
     document.documentElement.style.removeProperty('--vv-h');
   });
+  await page.getByTestId('next-step').tap(); // US-100-1: bước chọn nghề
+  await expect(page.getByTestId('start')).toBeInViewport();
   await page.getByTestId('start').tap();
   await waitForMaze(page);
   await page.waitForTimeout(800);
@@ -270,7 +275,7 @@ test('TOUCH · máy tính (chuột): cụm nút hiện ở chế độ Tự đ�
   await page.addInitScript((ids) => localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids })), ALL_TUTORIALS);
   await page.goto('/?res=1');
   await page.getByTestId('register-name').fill('Chuot');
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   await expect(page.getByTestId('touch-controls')).toBeVisible();
   await expect(page.getByTestId('touch-controls')).toHaveAttribute('data-mode', 'keyboard');
@@ -524,7 +529,7 @@ test('TOUCH · D9 điện thoại dpr 3: canvas không vượt trần điểm �
   await page.goto('/');
   await page.getByTestId('register-name').tap();
   await page.keyboard.type('Ba');
-  await page.getByTestId('start').tap();
+  await submitCreate(page, 'tap');
   await waitForMaze(page);
   const info = await page.evaluate(() => {
     const c = window.__mca!.game.canvas;

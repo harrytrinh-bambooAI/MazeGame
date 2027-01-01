@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { ALL_TUTORIALS } from './helpers';
+import { ALL_TUTORIALS, submitCreate } from './helpers';
 
 // HOTFIX 0.7.8 (K-251227-185): tên quái nằm trên thanh máu (trên nhãn Lv). Ảnh: Docs/qa/monster-names/
 const SIZES = [
@@ -21,10 +21,10 @@ async function boot(page: Page, v: { w: number; h: number }, levelId: string, se
     localStorage.setItem('mca.partyGuide.seen', '1');
   }, { tutorialSeen: ALL_TUTORIALS, coachDone: ['*'] });
   await page.goto('/?res=1');
-  await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible();
+  await expect(page.getByTestId('register-name')).toBeVisible();
   await page.getByTestId('register-name').click();
   await page.keyboard.type('Kem');
-  await page.getByTestId('start').click();
+  await submitCreate(page, 'click');
   await page.waitForFunction(() => !!window.__mca?.maze(), null, { timeout: 30_000 });
   expect(await page.evaluate(([id, sd]) => window.__mca!.load(id, 'guardian', sd), [levelId, seed])).toBe(true);
 }

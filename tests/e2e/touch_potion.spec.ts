@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { expect, devices, test, type Browser, type CDPSession, type Page } from '@playwright/test';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 // HOTFIX-0421: vừa đi (cần ảo) vừa bấm đánh trên điện thoại cảm ứng KHÔNG được tự dùng bình hồi máu.
 mkdirSync('test-results-touch', { recursive: true });
@@ -33,7 +33,7 @@ async function start(browser: Browser, viewport: { width: number; height: number
   await page.getByTestId('register-name').tap();
   await page.keyboard.type('Kem');
   await expect(page.getByTestId('register-msg')).toContainText('Tên dùng được');
-  await page.getByTestId('start').tap();
+  await submitCreate(page, 'tap');
   await waitForMaze(page);
   await page.waitForTimeout(600);
   return { ctx, page };

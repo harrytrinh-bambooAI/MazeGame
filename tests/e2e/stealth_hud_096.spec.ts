@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 // S96-11 (K-251231-576): Sát Thủ (?cls2) ẩn → bé mờ 50 % + vòng đếm 3 s + 🌙 trên HUD; quái mất dấu hiện "?"; không cuộn dọc.
 // Chạy: PW_PORT=5400 npx playwright test --project=chromium --workers=1 tests/e2e/stealth_hud_096.spec.ts
@@ -28,10 +28,9 @@ for (const vp of VPS) {
       page.on('pageerror', (e) => errs.push(e.message));
       await skipTutorials(page);
       await page.goto(`/?res=1&cls2${vp.sa.some((v) => v) ? `&sa=${vp.sa.join(',')}` : ''}`);
-      await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible({ timeout: 30_000 });
-      await page.locator('.class-card').nth(3).click();
+      await expect(page.getByTestId('register-name')).toBeVisible({ timeout: 30_000 });
       await page.getByTestId('register-name').fill('Bo');
-      await page.keyboard.press('Enter');
+      await submitCreate(page, 'enter', 'assassin');
       await waitForMaze(page);
       await page.evaluate("window.__mca.app.play(window.__mca.app.store.get().charId, 'gen:forest:c576-1')");
       await page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'gen:forest:c576-1' && !!window.__mca?.hud());

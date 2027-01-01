@@ -1,7 +1,7 @@
 // REL-0.7.11 (K-251227-233): boss Rừng Dễ đánh trúng bé 1100 máu: đòn thường ≥ 6%, chiêu ≥ 20% máu tối đa (chạy trong ván thật, cờ creepLive).
 // Chạy: PW_PORT=5301 npx playwright test --workers=1 tests/e2e/boss_pct.spec.ts
 import { expect, test } from '@playwright/test';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 const PREP = `(async () => { const app = window.__mca.app; app.updateSettings({ cheats: true }); await app.runCheat('movung'); await app.runCheat('level 12');
   const pre = app.content.story.quests.filter((q) => q.region === 'forest' && q.kind === 'main').slice(0, 7);
@@ -12,7 +12,7 @@ test('Boss Rừng Dễ: đòn thường ≥ 6%, chiêu ≥ 20% máu tối đa c�
   await skipTutorials(page);
   await page.goto('/?res=1');
   await page.getByTestId('register-name').fill('Bo');
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   await expect(async () => {
     await waitForMaze(page);

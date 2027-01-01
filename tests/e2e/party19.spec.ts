@@ -2,7 +2,7 @@
 // Ảnh ở test-results-p19/shots/. Chạy: npx playwright test -c <config> --workers=1 tests/e2e/party19.spec.ts
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 
 let relay: LanServer;
@@ -32,7 +32,7 @@ async function newPlayer(browser: Browser, name: string, size: { width: number; 
   }, ALL_TUTORIALS);
   await page.goto('/?res=1');
   await page.getByTestId('register-name').fill(name);
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   await page.goto(`/?res=1&lobby&nocount&lan=127.0.0.1:${relay.port}`); // `nocount`: tắt đếm 3-2-1 tự động (v4)
   await expect(page.getByTestId('lobby')).toBeVisible({ timeout: 30_000 });

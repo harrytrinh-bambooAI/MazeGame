@@ -2,7 +2,7 @@
 // Chạy: VITE_RELAY_URL=ws://localhost:5487/lan PW_PORT=5486 RELAY_PORT=5487 npx playwright test trade_all_class --project=chromium --workers=1
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { startRelayServer } from '../../tools/relay/relay-server.mjs';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 const RELAY_URL = process.env['VITE_RELAY_URL'] ?? '';
 const RELAY_PORT = Number(process.env['RELAY_PORT'] ?? 5487);
@@ -30,7 +30,7 @@ async function newPlayer(browser: Browser, name: string, setup: string) {
   await skipTutorials(page);
   await page.goto('/?res=1');
   await page.getByTestId('register-name').fill(name);
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   await ev(page, setup);
   await page.goto('/?res=1&lobby');

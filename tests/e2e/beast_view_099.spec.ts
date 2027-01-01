@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 // GT-9 (K-251231-970): hình thú, đạn ba vũ khí và hiệu ứng chiêu Người Gọi Thú (?cls4) trên bản đồ.
 // Chạy: PW_PORT=5376 npx playwright test --project=chromium --workers=1 tests/e2e/beast_view_099.spec.ts
@@ -23,10 +23,9 @@ for (const vp of [{ name: '667x375', width: 667, height: 375 }, { name: '932x430
       };
       await skipTutorials(page);
       await page.goto('/?res=1&cls4');
-      await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible({ timeout: 90_000 });
-      await page.locator('.class-card', { has: page.getByTestId('head-beastmaster') }).click();
+      await expect(page.getByTestId('register-name')).toBeVisible({ timeout: 90_000 });
       await page.getByTestId('register-name').fill('Bo');
-      await page.keyboard.press('Enter');
+      await submitCreate(page, 'enter', 'beastmaster');
       await waitForMaze(page);
       await page.evaluate("window.__mca.app.play(window.__mca.app.store.get().charId, 'gen:forest:ch970-1')");
       await page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'gen:forest:ch970-1' && !!window.__mca?.hud(), null, { timeout: 90_000 });
@@ -81,10 +80,9 @@ for (const vp of [{ name: '667x375', width: 667, height: 375 }, { name: '932x430
       };
       await skipTutorials(page);
       await page.goto('/?res=1&cls4');
-      await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible({ timeout: 90_000 });
-      await page.locator('.class-card', { has: page.getByTestId('head-beastmaster') }).click();
+      await expect(page.getByTestId('register-name')).toBeVisible({ timeout: 90_000 });
       await page.getByTestId('register-name').fill('Bo');
-      await page.keyboard.press('Enter');
+      await submitCreate(page, 'enter', 'beastmaster');
       await waitForMaze(page);
       await page.evaluate("window.__mca.app.play(window.__mca.app.store.get().charId, 'gen:forest:ch970-1')");
       await page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'gen:forest:ch970-1' && !!window.__mca?.hud(), null, { timeout: 90_000 });

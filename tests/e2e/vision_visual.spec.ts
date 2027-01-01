@@ -1,6 +1,6 @@
 // Kiểm tra tầm nhìn ngày/đêm bằng mắt + đo độ sáng ảnh chụp (bán kính, tâm, tường chắn).
 import { expect, test, type Page } from '@playwright/test';
-import { newGameByKeyboard } from './helpers';
+import { newGameByKeyboard, submitCreate } from './helpers';
 
 const OUT = process.env.VISION_OUT ?? 'test-results-vision';
 const REGIONS = ['forest', 'crystal_mine', 'mist_swamp', 'gear_citadel', 'sun_moon_castle'] as const;
@@ -141,7 +141,7 @@ async function login(page: Page, res: 1 | 2) {
   await page.goto(`/?res=${res}`);
   await expect(page.getByTestId('register-name')).toBeFocused({ timeout: 30_000 });
   await page.keyboard.type('Sang');
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await page.waitForFunction(() => !!window.__mca?.maze(), null, { timeout: 30_000 });
 }
 

@@ -3,7 +3,7 @@
 import { mkdirSync, readFileSync } from 'node:fs';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 const SHOTS = process.env['SHOTS'] ?? 'test-results/beastfx099';
 mkdirSync(SHOTS, { recursive: true });
@@ -34,9 +34,8 @@ async function player(browser: Browser, name: string, vp: { width: number; heigh
     localStorage.setItem('mca.partyGuide.seen', '1');
   }, ALL_TUTORIALS);
   await page.goto('/?res=1&cls4');
-  await page.locator('.class-card', { has: page.getByTestId('head-beastmaster') }).click();
   await page.getByTestId('register-name').fill(name);
-  await page.keyboard.press('Enter');
+  await submitCreate(page, 'enter', 'beastmaster');
   await waitForMaze(page);
   await page.goto(`/?res=1&lobby&lan=127.0.0.1:${relay.port}&cls4`);
   await expect(page.getByTestId('lobby')).toBeVisible({ timeout: 60_000 });

@@ -3,7 +3,7 @@
 // một mình thì 🚀 mờ; 🚀 → đếm 3-2-1 → cả 3 cùng levelId; chip bản đồ khoá khi đếm. Hai cỡ 667×375 và 932×430.
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 
 let relay: LanServer;
@@ -27,7 +27,7 @@ async function newPlayer(browser: Browser, name: string, size: { width: number; 
   await skipTutorials(page);
   await page.goto('/?res=1');
   await page.getByTestId('register-name').fill(name);
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   if (unlockAll) await page.evaluate(`(async () => { const app = window.__mca.app; app.updateSettings({ cheats: true }); await app.runCheat('movung'); })()`);
   await page.goto(lobbyUrl());

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 // K-251229-384: màn trắng trên iPad (WebKit). Bắt pageerror + console, chạy 3 nghề (Sữa/Bơ/Kem) × 4 khổ.
 const UA_IPAD = process.env.K384_UA === 'mac' ? 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15' : 'Mozilla/5.0 (iPad; CPU OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
@@ -39,10 +39,9 @@ for (const s of SIZES) {
       }, ALL_TUTORIALS);
       await page.goto('/');
       await expect(page.getByTestId('register-name')).toBeVisible();
-      await page.getByRole('button', { name: new RegExp(`^${c.id === 'guardian' ? 'Hộ vệ' : c.id === 'ranger' ? 'Xạ thủ' : 'Pháp sư'}`) }).tap().catch(() => undefined);
       await page.getByTestId('register-name').tap();
       await page.keyboard.type(c.name);
-      await page.getByTestId('start').tap();
+      await submitCreate(page, 'tap', c.id);
       // Bản build không có window.__mca: chờ HUD (nút Balo) + canvas thay vì hook test.
       await expect(page.getByText('Balo').first()).toBeVisible({ timeout: 30_000 });
       await expect(page.locator('canvas').first()).toBeVisible();
@@ -72,10 +71,9 @@ for (const s of SIZES.filter((x) => x.ipad)) {
       }, ALL_TUTORIALS);
       await page.goto('/');
       await expect(page.getByTestId('register-name')).toBeVisible();
-      await page.getByRole('button', { name: new RegExp(`^${c.id === 'guardian' ? 'Hộ vệ' : c.id === 'ranger' ? 'Xạ thủ' : 'Pháp sư'}`) }).tap().catch(() => undefined);
       await page.getByTestId('register-name').tap();
       await page.keyboard.type(c.name);
-      await page.getByTestId('start').tap();
+      await submitCreate(page, 'tap', c.id);
       await waitForMaze(page);
       await page.evaluate(async () => {
         const app = window.__mca!.app;
@@ -114,7 +112,7 @@ test('webkit iPad: lỗi dựng giao diện hiện màn báo lỗi, bấm thử 
   await expect(page.getByTestId('register-name')).toBeVisible();
   await page.getByTestId('register-name').tap();
   await page.keyboard.type('Bo');
-  await page.getByTestId('start').tap();
+  await submitCreate(page, 'tap');
   await waitForMaze(page);
   await page.evaluate(() => {
     const app = window.__mca!.app;

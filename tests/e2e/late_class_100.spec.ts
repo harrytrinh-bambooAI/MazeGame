@@ -2,7 +2,7 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { startLanServer } from '../../tools/lan-server.mjs';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 const SHOTS = process.env['SHOTS'] ?? 'test-results/late-class';
 mkdirSync(SHOTS, { recursive: true });
@@ -41,7 +41,7 @@ async function player(browser: Browser, port: number, name: string, opts: { cls?
   await skipTutorials(page);
   await page.goto('/?res=2'); // không bật cờ: màn tạo bé không kéo hình nghề mới
   await page.getByTestId('register-name').fill(name);
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   if (opts.cls) await becomeClass(page, opts.cls);
   await opts.before?.(page);
@@ -122,7 +122,7 @@ test('Làng: bé Gọi Thú mà tệp chưa tải được thì vẽ hình lùi;
   await skipTutorials(page);
   await page.goto('/?res=2');
   await page.getByTestId('register-name').fill('Kem');
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   await becomeClass(page, 'beastmaster');
   await page.route(LATE_FILE, (r) => r.abort());

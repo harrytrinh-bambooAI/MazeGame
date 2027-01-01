@@ -63,3 +63,21 @@ export async function waitForMaze(page: Page) {
 
 export const state = (page: Page) =>
   page.evaluate(() => window.__mca!.state() as { screen: string; hero: { hp: number; keys: number; state: string } | null; enemies: number; gold: number; level: number });
+
+export type ClassName = 'guardian' | 'ranger' | 'mage' | 'assassin' | 'alchemist' | 'beastmaster';
+/** Màn một bước cũ: chọn Xạ thủ ra bé Bơ nam, Pháp sư ra Kem nữ. Màn hai bước phải chọn đúng bé đó để giữ hình và giới như bài đã viết. */
+const KID_OF: Partial<Record<ClassName, 'bo' | 'kem'>> = { ranger: 'bo', mage: 'kem' };
+
+/** Đã gõ tên ở màn tạo bé: đi nốt tới khi bấm «▶ Chơi» (bước chọn bé → bước chọn nghề), đúng kiểu nhập của bài. Không truyền `cls` = Hộ vệ mặc định. */
+export async function submitCreate(page: Page, how: 'enter' | 'click' | 'tap' = 'enter', cls?: ClassName) {
+  const press = (id: string) => (how === 'tap' ? page.getByTestId(id).tap() : page.getByTestId(id).click());
+  const kid = cls && KID_OF[cls];
+  if (kid) await press(`kid-${kid}`);
+  if (how === 'enter') await page.getByTestId('register-name').press('Enter');
+  else await press('next-step');
+  if (cls) await press(`class-${cls}`);
+  if (how === 'enter') await page.getByTestId('start').press('Enter');
+  else await press('start');
+}
+/** Bài cũ chọn thẻ nghề theo tên hiện. */
+export const CLASS_BY_NAME: Record<string, ClassName> = { 'Hộ vệ': 'guardian', 'Xạ thủ': 'ranger', 'Pháp sư': 'mage', 'Sát Thủ': 'assassin', 'Dược Sĩ': 'alchemist', 'Gọi Thú': 'beastmaster' };
