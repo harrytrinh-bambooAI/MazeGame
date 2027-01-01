@@ -164,6 +164,13 @@
 .lb-tick { position: absolute; right: -6px; top: -8px; font: 900 13px/18px var(--font); width: 20px; height: 20px; border-radius: 50%; background: var(--lime); color: #04210f; text-align: center; font-style: normal; }
 .lb-go { position: relative; }
 .lb-go[aria-disabled='true'] { opacity: 0.45; filter: grayscale(0.6); }
+@media (prefers-reduced-motion: no-preference) {
+  .lb-go.nope { animation: lb-nope 0.25s 3; }
+  .lb-member.nope .lb-split { animation: lb-blink 0.4s 3; }
+}
+@keyframes lb-nope { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+@keyframes lb-blink { 50% { opacity: 0.15; } }
+.lb-member.nope .lb-split { outline: 2px solid #ffd23f; outline-offset: 2px; border-radius: 8px; }
 .lb-need { position: absolute; right: -4px; top: -10px; font: 800 14px/1 var(--font); background: #000a; border-radius: 10px; padding: 3px 5px; font-style: normal; }
 .lb-follow { min-width: 150px; min-height: 56px; border: 3px solid var(--gold); background: color-mix(in srgb, var(--gold) 12%, var(--card)); font-family: var(--font-title); font-weight: 800; }
 .lb-fthumb { display: inline-block; width: 62px; height: 42px; border: 3px solid var(--line); border-radius: 8px; background-size: cover; background-position: center; background-color: #1a1d3d; text-align: center; line-height: 36px; }
