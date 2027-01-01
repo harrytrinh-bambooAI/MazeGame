@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Tài liệu (bản 1.0.2, «Giữ Cổng»): chốt luật còn mở để lập trình được mà không phải đoán: bé ăn đòn thế nào khi có khiên, quái rẽ sang bé và quay lại đường lúc nào, sáu chỗ quái đứng đánh cổng (K-260101-200).
 - Chốt ba điểm đổi nghề (1.0.0): đổi mất vũ khí cho bạn thì ô đó trống nhưng bé vẫn đánh được; lúc hình nghề mới đang tải, ô xem trước được vẽ tạm hình Hộ Vệ (K-260101-194, PD-1019..1021).
 - Chốt luật «Đua Kỷ Lục» (chưa có trong game): không dùng bình, quái đứng yên tới khi bé bấm, đo cân bằng giữa các nghề trước khi bật bảng chung, đổi luật thì bảng bắt đầu lại, quá lượt gửi trong ngày thì kỷ lục chờ trên máy rồi gửi sau; bóng ma và sao làm đợt sau (K-260101-194).
 - Chốt luật (chưa sửa game): Tự mặc đồ sẽ không tự đổi loại vũ khí bé đang cầm; đổi đồ với bạn được mọi món của mọi nghề; màn chọn chế độ đọc lưu ý qua loa, không in câu dài, không xê dịch (PD-1006..1010, K-260101-186).

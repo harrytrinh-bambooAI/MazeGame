@@ -1,4 +1,4 @@
-Phiên bản: v1.02 · 2027-01-01
+Phiên bản: v1.03 · 2027-01-02
 
 # Số cân bằng · 1.0.1 (đội 4–6 bé) và 1.0.2 (Giữ Cổng, Giữ Đèn)
 
@@ -131,7 +131,7 @@ Mọi số đều ĐỀ XUẤT CHƯA ĐO. Ý chính: **cổng tính bằng đi�
 
 Số con từng loại (cận chiến / bắn xa / giáp) chép ở mục 3.3; đợt 3 cũng có ¼ bắn xa. Nghỉ giữa đợt **không có đồng hồ** (PD-876): đợt bắt đầu khi bé chọn chỗ (1000 ms) hoặc đội trưởng chạm ▶.
 
-Quái đi hết đường từ cửa tới cổng trong **20 s**. Bé ở trong **2 ô** hoặc đánh thì quái quay sang bé; bé cách quá **3 ô** hoặc ngã thì quái về đường (AC-102-4-5).
+Quái đi hết đường từ cửa tới cổng trong **20 s**. Bé ở trong **2 ô** hoặc đánh thì quái quay sang bé; bé cách quá **3 ô** **và** đã 3 s không trúng đòn (v1.03), hoặc bé ngã, thì quái về đường (AC-102-4-11, 4-12).
 Đứng trong ô vai **1000 ms** không đi thì được tính (AC-102-4-2; ngắn hơn giữ nút đỡ 1,5 s, dài hơn đi ngang qua một ô).
 
 **Quái bắn xa (PD-932, CHƯA ĐO)** — thay cho khoảng 3 ô ở trên, chỉ với quái bắn xa:
@@ -155,7 +155,7 @@ Mặc định 6 ô của US và TECH bằng đúng `triggerTiles` 6, chưa «l�
 - Chiêu, pet, cây, đồ tốt là phần làm ván dễ hơn cho bé đã chơi lâu. Có quá dễ hay không phải đo (2.6).
 - Bé vào giữa chừng hoặc rời: số quái, boss và trung bình sát thương tính lại **từ đợt sau**; quái đang sống giữ nguyên (AC-102-7-7, PD-888).
 - **Chốt loại quái (PD-937):** vùng hình và kiểu đánh chọn **một lần lúc bấm 🚀**, theo bé cấp thấp nhất đang có mặt, giữ tới hết ván (kể cả boss nhỏ). Bé cấp thấp hơn vào giữa **không** đổi loại. 🔁 Thử lại là ván mới: chọn lại theo bé đang có mặt.
-- **Giảm đòn (PD-936):** đòn quái và boss nhỏ = % máu tối đa. **Giảm được:** chiêu khiên bé bấm, và phần tự đỡ của Hộ vệ (`shieldBlock`: đòn trước mặt trong 120°, không đang đánh, nhận 50 %). **Không giảm:** chỉ số Phòng thủ (giáp từ đồ, cấp). **Ngoại lệ PD-401:** đòn dưới chân khiên không đỡ.
+- **Giảm đòn (PD-936):** đòn quái và boss nhỏ = % máu tối đa. **Giảm được:** chiêu khiên bé bấm, và phần tự đỡ của Hộ vệ (`shieldBlock`: đòn trước mặt trong 120°, không đang đánh, nhận 50 %). **Không giảm:** chỉ số Phòng thủ (giáp từ đồ, cấp). v1.03: công thức, bản sắc nghề Hộ vệ × 0,5, khiên đeo và khiên hút, bảng ví dụ ở AC-102-2-10, 2-11 (khiên đeo ở nghề khác và khiên bộ đồ: [TẠM], Q-200-1). **Ngoại lệ PD-401:** đòn dưới chân khiên không đỡ.
 
 ### 2.4 Một ván dài bao lâu
 
@@ -355,6 +355,7 @@ Một bé: 16 × 2,5 + 2 × 4 = 48 s quái + 30 s boss = 78 s đánh; × 2 đi l
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.03 | 2027-01-02 | K-260101-200: quái cận chiến cũng đuổi ít nhất 3 s sau khi trúng đòn (2.2); giảm đòn trỏ AC-102-2-10, 2-11 (2.3) | (BA) Kane |
 | v1.02 | 2027-01-01 | K-260101-67: +phần 3 Giữ Đèn (số, phía quái, bảng đợt 1–6 bé, dữ liệu chép); PD-932 bỏ bé 7 ô + 3 s; PD-936, PD-937 vào 2.3; cách đo 2.6 viết lại; phần 3 cũ thành phần 4 | (BA) Kane |
 | v1.01 | 2027-01-01 | K-260101-38: phần 2 Giữ Cổng, phần 3 việc phải đo và câu cho Mia; mục 1.5, 1.6 khớp TECH-101 | (BA) Kane |
 | v1.00 | 2027-01-01 | K-260101-38: phần 1 đội 4–6 bé (đề xuất chưa đo) | (BA) Kane |
