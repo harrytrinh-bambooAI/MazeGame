@@ -132,10 +132,11 @@ test('Ben b301 #2 · tải lại giữa ván rồi chơi tiếp: bước chuỗi
   await cheat(page, [{ op: 'flag', flag: 'story:MQ01-01' }]);
   await enter(page, 'forest');
   await finish(page, false); // xong nhiệm vụ bước 1, chưa thắng
-  await page.evaluate(async () => {
-    window.__mca!.maze()!.saveProgress();
-  });
-  await page.waitForTimeout(800);
+  // Ghi lượt dở là bất đồng bộ (máy tải ~40: đo 1,4–1,8 s): chờ đúng lượt dở đã ghi xong kèm bước chuỗi, không chờ cứng.
+  await page.evaluate(() => window.__mca!.maze()!.saveProgress());
+  await expect
+    .poll(() => page.evaluate(() => !!(window.__mca!.app.activeMaze(window.__mca!.app.character!.id)?.state as { chain?: { done?: boolean } } | undefined)?.chain?.done), { timeout: 30_000 })
+    .toBe(true);
   // Mất trí nhớ trong bộ nhớ như tải lại: resumeMaze đọc lượt dở đã lưu.
   await page.evaluate(() => {
     const a = window.__mca!.app as unknown as { chainRuns: Map<string, unknown>; chainDone: Set<string> };
