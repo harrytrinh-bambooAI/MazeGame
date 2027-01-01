@@ -1,7 +1,7 @@
 // Phiên LAN: ghép LanConnection + máy trạng thái phòng + phát hello/ready tự động. UI chỉ gọi hàm ở đây.
 import { LanConnection, type ConnState, type WebSocketCtor } from './connection';
 import { z } from 'zod';
-import { Code, CLS2_FLAG, CLS3_FLAG, CLS4_FLAG, COOP_FLAG, ENG_FLAG, LAN_PATH, P6_FLAG, PROTOCOL_VERSION_P6, ROOM_MAX_P6, SOC_FLAG, parseAppMsg, Seat, type AppMsg, type ClientMsg, type SeatBase, type SeatSummary, type StartInfo } from './protocol';
+import { Code, CLS2_FLAG, CLS3_FLAG, CLS4_FLAG, COOP_FLAG, ENG_FLAG, LAN_PATH, MAX_MEMBERS, P6_FLAG, PROTOCOL_VERSION_P6, ROOM_MAX_P6, SOC_FLAG, parseAppMsg, Seat, type AppMsg, type ClientMsg, type SeatBase, type SeatSummary, type StartInfo } from './protocol';
 import { canStart, hostGroup, initialRoom, partyCap, planCount, reduceRoom, regionOf, type RoomEvent, type RoomView, vacate } from './room';
 import type { HeroProfile } from './protocol';
 
@@ -189,6 +189,10 @@ export class LanSession {
   get baseN(): number | undefined {
     return this.base?.n;
   }
+  /** TECH-101 S1: đúng `baseN` cho bé vào sau thứ hai trở đi. Phòng 3 không gửi (dây giữ nguyên). */
+  private bn(): { bn?: number } {
+    return this.room.max > MAX_MEMBERS && this.baseN ? { bn: this.baseN } : {};
+  }
   /** Bản đồ mình đang chọn (gửi `pick` khi vào phòng / có người vào / đổi). */
   private myPick: { r: string; lv?: number; m?: 's' | 'f'; d?: 'hard' | 'very_hard' } | null = null;
   /** HOTFIX 0.7.8: tiến độ cốt truyện chính của mình (gửi lại khi có người vào / nối lại). */
@@ -275,7 +279,7 @@ export class LanSession {
         if (this.myStory !== null) this.sendApp({ k: 'sp', n: this.myStory }, to);
         // Phòng đang chơi: bạn mới vào chờ ván kế, báo bản đồ của đội (⏳).
         if (m.t === 'join' && r.me === r.host && r.phase === 'started' && r.playRegion) this.sendApp({ k: 'wait', r: r.playRegion }, to);
-        if (m.t === 'away' && r.phase === 'started' && r.me === r.host && !this.left.has(to)) this.sendApp({ k: 'start', party: vacate(r.party, (s) => this.left.has(s), r.members, r.max), ...(r.startInfo ? { g: r.startInfo } : {}) }, to);
+        if (m.t === 'away' && r.phase === 'started' && r.me === r.host && !this.left.has(to)) this.sendApp({ k: 'start', party: vacate(r.party, (s) => this.left.has(s), r.members, r.max), ...(r.startInfo ? { g: r.startInfo } : {}), ...this.bn() }, to);
       } else if (m.t === 'host' && m.seat === r.me && r.waiting && r.phase === 'lobby') {
         // Chủ phòng và cả nhóm đang chơi đã rời, relay chọn bé đang chờ làm chủ phòng: không có ván để chạy → mở khoá, cả phòng về sảnh.
         this.conn.send({ t: 'lock', on: false });
@@ -652,7 +656,7 @@ export class LanSession {
     this.conn.send({ t: 'lock', on: true, party: party.filter((s) => members.has(s)), ...(r.playRegion ? { r: r.playRegion } : {}) });
     this.sendApp(seat, '*');
     this.dispatch({ type: 'server', msg: { t: 'm', from: r.me, d: seat } });
-    this.sendApp({ k: 'start', party, g: { ...r.startInfo, seats: [...r.startInfo.seats, base] }, ...(r.playRegion ? { r: r.playRegion } : {}) }, ls);
+    this.sendApp({ k: 'start', party, g: { ...r.startInfo, seats: [...r.startInfo.seats, base] }, ...(r.playRegion ? { r: r.playRegion } : {}), ...this.bn() }, ls);
     return true;
   }
   /** Host: ván xong → mở khoá phòng ở relay (bé chờ và nhóm cũ cùng về sảnh). */

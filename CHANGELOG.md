@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (bản 1.0.1): ở phòng đông, bạn vào sau thứ hai trở đi dựng đúng mê cung của chủ phòng (K-260101-53).
 - Nội bộ (bản 1.0.1): máy chủ phòng nhận được trần 3–6 bé và có công tắc hạ trần; phòng 3 bé như cũ, chưa mở đội đông trong game (K-260101-53).
 - Khung giới thiệu chiêu: tên hệ Ám, Độc, Y dược, Sinh Vật có màu riêng (hết chữ trắng), nhánh hệ Ám trong vòng Trấn Phái hiện đường nối tím; Dây Siết vẫn quấn dây khi bé khác tung chiêu chen ngang (K-260101-27).
 - Nội bộ: thêm bài kiểm «đăng nhập ID mà máy chủ giữ bản mới hơn game» không ghi gì, bé đang có vẫn chơi (K-260101-22).

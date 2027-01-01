@@ -50,7 +50,7 @@ export interface RoomView {
   party: number[];
   /** Thông tin ván do host gửi kèm lệnh Bắt đầu (màn, hạt giống, các chỗ) — null cho tới khi bắt đầu. */
   startInfo: StartInfo | null;
-  /** K-251231-990: máy này được thêm GIỮA ván (tin `seat` mang đúng ghế mình) → số ghế lúc dựng màn; vắng = vào từ đầu. */
+  /** K-251231-990: máy này được thêm GIỮA ván (tin `seat` mang đúng ghế mình, hoặc `start.bn` của chủ phòng) → số ghế lúc dựng màn; vắng = vào từ đầu. */
   lateAt?: number;
   locked: boolean;
   closeReason: CloseReason | null;
@@ -209,7 +209,7 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
           if (msg.from !== v.host) return v;
           // PD-541: phòng > 3 bé, ván mới bắt đầu → các bé thường vừa được chọn xuống cuối hàng (theo thứ tự hàng).
           if (v.phase === 'lobby' && !v.locked && v.members.length > MAX_MEMBERS && partyCap(d.r, v.max) === MAX_MEMBERS) v = { ...v, queue: [...v.queue.filter((s) => !d.party.includes(s)), ...v.queue.filter((s) => d.party.includes(s))] };
-          if (d.party.includes(v.me)) return { ...v, elig: {}, phase: 'started', party: d.party, startInfo: d.g ?? v.startInfo, count: null, waiting: false, playRegion: d.r ?? v.playRegion };
+          if (d.party.includes(v.me)) return { ...v, ...(d.bn ? { lateAt: d.bn } : {}), elig: {}, phase: 'started', party: d.party, startInfo: d.g ?? v.startInfo, count: null, waiting: false, playRegion: d.r ?? v.playRegion };
           return v.phase === 'lobby' ? { ...v, waiting: true, locked: true, party: d.party, count: null, playRegion: d.r ?? v.playRegion } : v;
         case 'seat':
           // v5: host thêm chỗ giữa ván — nhóm và danh sách chỗ dài thêm (idempotent: đã có thì bỏ qua).
