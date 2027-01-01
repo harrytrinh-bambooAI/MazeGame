@@ -313,28 +313,33 @@ function MemberRow({ m, s, started, app, onTrade, tradeWhy, nope }: { nope?: boo
             <Icon atlas="icons_ui" frame="crown" size={20} />
           </span>
         )}
+        {cls2Lock && (
+          <span class="lb-split lb-shut" data-testid={`member-cls2-lock-${m.seat}`} role="img" aria-label="Cập nhật game để chơi Sát Thủ" title="Cập nhật game để chơi Sát Thủ">
+            🔒🔄
+          </span>
+        )}
+        {cls3Lock && (
+          <span class="lb-split lb-shut" data-testid={`member-cls3-lock-${m.seat}`} role="img" aria-label="Khoá">
+            🔒🔄
+          </span>
+        )}
+        {cls4Lock && (
+          <span class="lb-split lb-shut" data-testid={`member-cls4-lock-${m.seat}`} role="img" aria-label="Khoá">
+            🔒🔄
+          </span>
+        )}
       </span>
       <b class="lb-name">{m.hero ? (m.hero.n ?? '🙈') : '…'}</b>
       {m.seat === room.me && <span class="lb-you">⭐</span>}
-      {!started && <RegionThumb app={app} r={mine} seat={m.seat} small={!!onTrade} />}
-      {split && (
-        <span class="lb-split" data-testid={`member-split-${m.seat}`} role="img" aria-label="Khác bản đồ với chủ phòng">
-          🔀
-        </span>
-      )}
-      {cls2Lock && (
-        <span class="lb-split" data-testid={`member-cls2-lock-${m.seat}`} role="img" aria-label="Cập nhật game để chơi Sát Thủ" title="Cập nhật game để chơi Sát Thủ">
-          🔒🔄
-        </span>
-      )}
-      {cls3Lock && (
-        <span class="lb-split" data-testid={`member-cls3-lock-${m.seat}`} role="img" aria-label="Khoá">
-          🔒🔄
-        </span>
-      )}
-      {cls4Lock && (
-        <span class="lb-split" data-testid={`member-cls4-lock-${m.seat}`} role="img" aria-label="Khoá">
-          🔒🔄
+      {/* 🔀 nằm đè góc ảnh bản đồ, 🔒🔄 nằm đè chân dung: dòng không dài thêm khi đủ biểu tượng (K-260101-57). */}
+      {!started && (
+        <span class="lb-mwrap">
+          <RegionThumb app={app} r={mine} seat={m.seat} small={!!onTrade} />
+          {split && (
+            <span class="lb-split" data-testid={`member-split-${m.seat}`} role="img" aria-label="Khác bản đồ với chủ phòng">
+              🔀
+            </span>
+          )}
         </span>
       )}
       <span class={`lb-status ${state}`} data-testid={`member-status-${m.seat}`} role="img" aria-label={stateName}>

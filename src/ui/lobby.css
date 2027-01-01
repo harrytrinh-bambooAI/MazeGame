@@ -89,7 +89,15 @@
 .lb-members.p6 .lb-member { min-height: 48px; padding: 2px 8px; gap: 6px; min-width: 0; }
 .lb-members.p6 .lb-name { display: none; }
 .lb-members.p6 .lb-member.empty .lb-empty-slot { font-size: 22px; }
-.lb-name { flex: 1; font: 700 16px var(--font); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-name { flex: 1; min-width: 40px; font: 700 16px var(--font); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* K-260101-57: dòng thành viên đủ biểu tượng (👢, đổi đồ, sóng, 🔒🔄, 🔀) không lòi khỏi khung ở 667–932. */
+.lb-members:not(.p6) { max-width: 440px; min-width: 0; }
+.lb-members:not(.p6) .lb-member { gap: 3px; padding: 4px; }
+.lb-mwrap { position: relative; display: inline-flex; flex: none; }
+.lb-mwrap .lb-split { position: absolute; right: -4px; bottom: -6px; font-size: 16px; line-height: 1; filter: drop-shadow(0 1px 2px #000); }
+.lb-pwrap .lb-split.lb-shut { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); font-size: 14px; line-height: 1; white-space: nowrap; background: #000c; border-radius: 8px; padding: 2px; }
+/* Đang hỏi lại 👢 ✔✖ (2 nút 44 px): ẩn các biểu tượng phụ của đúng dòng đó. */
+.lb-member:has(.party-ask) :is(.lb-mwrap, .lb-status, .lb-ping, .lb-trade) { display: none; }
 .lb-status { font-size: 24px; }
 .lb-unknown { font-size: 28px; width: 40px; text-align: center; }
 .lb-started { display: flex; flex-direction: column; align-items: center; gap: 6px; }
@@ -222,7 +230,13 @@
 @media (max-width: 700px) {
   .lb-room { gap: 4px; }
   .lb-members:not(.p6) .lb-member { gap: 2px; padding: 4px 2px; }
+  .lb-members:not(.p6) .lb-name { font-size: 15px; }
+  /* K-260101-57: chủ phòng có 4 nhân vật để đổi thì thanh trên dài thêm, chip «🏠 Ở nhà» bị ép đè chữ → nút gọn lại 44 px. */
+  .lb-top { gap: 4px; }
+  .lb-top .lb-btn.icon { width: 44px; min-width: 44px; }
+  .lb-chars { gap: 2px; }
 }
+.lb-top > * { flex-shrink: 0; }
 
 /* B-372 (BUG-092-T-03): sảnh tổ 6 ở ≤700 px — mỗi ô bé gọn lại để 👢 + ⇄ không tràn sang cột bên / đè hàng nút dưới. Nút vẫn ≥ 44 px. */
 @media (max-width: 700px) {
