@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (bản 1.0.1): thêm bài kiểm nút ↩ về đội ở sảnh.
 
 - Nội bộ (bản 1.0.1): thêm bài kiểm 2 và 3 máy cho việc bé nối lại đi cùng ván kế; nút ↩ nằm trên nhãn gỡ lỗi của bản thử.
 - Bé lỡ ván kế vì mất mạng thì ở Làng và sảnh có nút ↩ để về lại đội ngay giữa ván.

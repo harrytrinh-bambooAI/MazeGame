@@ -224,3 +224,47 @@ test('V1c + V1b · 3 máy: ↩ Về đội khi ván đã chạy; nối lại gi�
   pb.close();
   pc.close();
 });
+
+test('V1c · sảnh: bé mở sảnh lúc ván đang chạy thấy ↩, chạm thì vào giữa ván', async ({ browser }) => {
+  test.setTimeout(600_000);
+  const pc = await proxy(relay.port);
+  const A = await member(browser, relay.port, 'Bo', 0), B = await member(browser, relay.port, 'Sua', 1), C = await member(browser, pc.port, 'Kem', 0);
+  await room([A, B, C]);
+  pc.cut();
+  await awayCount(A, 1);
+  await win([A, B]);
+  await next(A);
+  await inMaze(A);
+  await backToVillage(C, pc);
+  await expect(C.page.getByTestId('return-team')).toBeVisible({ timeout: 60_000 });
+  await C.page.evaluate(() => {
+    const w = (window.__mca as any).maze().world;
+    const n = w.npcs.find((x: any) => x.kind === 'gate' && x.regionId === 'forest');
+    const h = w.heroes[0];
+    h.pos.x = h.prev.x = n.tx * 64 + 32;
+    h.pos.y = h.prev.y = (n.ty + 1) * 64 + 20;
+  });
+  const lob = C.page.getByTestId('lobby'), jp = C.page.getByTestId('journey-party');
+  await expect(async () => {
+    if (!(await lob.isVisible()) && !(await jp.isVisible())) {
+      await C.page.keyboard.down('e');
+      await C.page.waitForTimeout(700);
+      await C.page.keyboard.up('e');
+    }
+    await expect(lob.or(jp).first()).toBeVisible({ timeout: 5000 });
+  }).toPass({ timeout: 60_000 });
+  if (await jp.isVisible()) await jp.tap();
+  await expect(lob).toBeVisible({ timeout: 30_000 });
+  if (await C.page.getByTestId('net-pick-lan').isVisible()) await C.page.getByTestId('net-pick-lan').tap();
+  const btn = lob.getByTestId('return-team');
+  await expect(btn).toBeVisible({ timeout: 60_000 });
+  const box = (await btn.boundingBox())!;
+  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+  expect(await C.page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true);
+  await shot('v1c-sanh-1-nut', [C]);
+  await btn.tap();
+  await inMaze(C);
+  await expect.poll(() => heroes(A), { timeout: 30_000 }).toBe(3);
+  expect([...A.errors, ...B.errors, ...C.errors]).toEqual([]);
+  pc.close();
+});
