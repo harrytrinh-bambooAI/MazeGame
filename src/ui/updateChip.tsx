@@ -1,7 +1,8 @@
 // Cập nhật bản mới (UPD-01): nút 🔄 nổi ở màn chính / Hành trình khi có bản đang chờ + dòng "Kiểm tra cập nhật" trong Cài đặt.
 import type { App } from '@/app/App';
 import { APP_VERSION } from '@/app/version';
-import { useEffect } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
+import { mapFull } from '@/app/mapFullApi';
 import { UPDATE_CHIP_SCREENS, canApplyUpdateNow, canShowUpdateChip, partyOpenStore, reloadNow, updateActions, updateStore } from '@/app/swUpdate';
 import { useStore } from './hooks';
 import { Icon } from './icons';
@@ -14,6 +15,8 @@ export function UpdateChip({ app }: { app: App }) {
   const splash = useStore(app.store, (s) => s.splash);
   const rm = useStore(app.store, (s) => s.settings.reduceMotion);
   const unsaved = useStore(app.store, (s) => s.unsaved);
+  const [mapOpen, setMapOpen] = useState(mapFull.isOpen());
+  useEffect(() => mapFull.subscribe(() => setMapOpen(mapFull.isOpen())), []);
   const inParty = useStore(partyOpenStore, (s) => s.open) || !!app.party || !!app['lobbySess']; // cùng điều kiện với ReloadButton / UpdateRow
   // B-293: có bản chờ mà đang ở màn tiêu đề / căn cứ (không giữa ván, không chơi chung) → tự áp dụng sau khi lưu, khỏi bấm 🔄.
   useEffect(() => {
@@ -25,7 +28,8 @@ export function UpdateChip({ app }: { app: App }) {
   }, [status, screen, splash, inParty]);
   // K-838: chơi mà không được lưu → nút 🔄 vàng đứng suốt, cả trong ván và chơi chung (bấm thì hỏi trước); không khoá chơi.
   // Z1 (K-952): màn Dừng đã có «Tải lại» trong hàng nút — nút nổi sẽ đè «Tiếp tục».
-  if (unsaved && !splash && screen === 'paused') return null;
+  // Z2: bản đồ to phủ kín màn — nút đứng trong hàng đầu cột Nhiệm vụ (ui/mapFull), không nổi trên chữ và bản đồ.
+  if (unsaved && !splash && (screen === 'paused' || (screen === 'playing' && mapOpen))) return null;
   if (unsaved && !splash) return <ReloadButton app={app} class={`upd-chip${rm ? ' rm' : ''}${screen === 'playing' ? ' in-run' : ''}`} testId="update-chip" />;
   // UPD-03: chưa có bản mới vẫn có nút 🔄 Tải lại (không đập) ở màn chính / Hành trình / căn cứ.
   if (status !== 'available' && !splash && !inParty && UPDATE_CHIP_SCREENS.includes(screen)) return <ReloadButton app={app} class="reload-chip" />;
