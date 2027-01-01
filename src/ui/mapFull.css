@@ -32,6 +32,8 @@ div.mf-center { display: flex; align-items: center; justify-content: center; min
   flex: none; width: var(--bh); height: var(--bh); padding: 0; cursor: pointer;
   border: 2px solid var(--cyan); border-radius: var(--r); background: var(--card); color: #fff; font: 800 calc(var(--f) * 1.3) / 1 var(--font);
 }
+/* Z2 (K-952): nút 🔄 «không được lưu» đứng cạnh ✕, cùng cỡ, không nổi và không nhịp (màn đứng yên, AC-098M-2-7). */
+.mf .btn.upd-chip.mf-unsaved { position: static; flex: none; margin: 0 0 0 auto; width: var(--bh); height: var(--bh); animation: none; }
 html[data-pad-nav] .mf [data-nav]:focus, .mf [data-nav]:focus-visible { outline: 3px solid var(--gold); outline-offset: -1px; }
 /* Lớp nút HUD trên body (z-index ≤ 8) không được nằm trên màn bản đồ (AC-098M-2-1). */
 #ui:has(.mf) { z-index: 9; }
