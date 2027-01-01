@@ -1,0 +1,10 @@
+#!/bin/sh
+# batch.sh maze|boss <tên> <cells,...>  (tối đa 2 lần thử; lượt đã xong đọc cache)
+D=/Users/harry/.claude/jobs/51cfd598/tmp/he141-tmp
+cd /Users/harry/IdeaProjects/MazeGame/.claude/worktrees/docs-us-ac-tc/.claude/tmp-wt/he141 || exit 1
+free=$(df -g /System/Volumes/Data | tail -1 | awk '{print $4}')
+[ "$free" -lt 8 ] && { echo "DỪNG đĩa ${free}GB"; exit 2; }
+if [ "$1" = maze ]; then f=src/sim/zzH141.test.ts; export H_CELLS=$3; else f=src/sim/zzH141boss.test.ts; export B_CELLS=$3; fi
+perl -e 'alarm 1750; exec @ARGV' nice -n 10 npx vitest run $f --pool=forks --maxWorkers=1 --testTimeout=1500000 > $D/$2.log 2>&1
+rc=$?
+echo "$(date +%H:%M:%S) $2 exit=$rc $(grep -E 'Tests ' $D/$2.log) maze=$(($(wc -l < $D/k141-maze.csv)-1)) boss=$(($(wc -l < $D/k141-boss.csv)-1))" | tee -a $D/batches.log

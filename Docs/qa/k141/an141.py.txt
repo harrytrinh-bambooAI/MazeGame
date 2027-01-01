@@ -1,0 +1,95 @@
+import csv,random,statistics as st,collections,sys
+O='/Users/harry/.claude/jobs/51cfd598/tmp/he141-tmp/'
+Q='/Users/harry/IdeaProjects/MazeGame/.claude/worktrees/docs-us-ac-tc/.claude/tmp-wt/he141d/Docs/qa/'
+def load(p):
+    r=list(csv.DictReader(open(p)))
+    for x in r:
+        for k in ('t_ms','downs','dealt','dmg_beast','lowManaPct'):
+            if x.get(k) not in (None,''): x[k]=float(x[k])
+        if 'seed' in x: x['s']=int(x['seed'][1:])
+    return r
+N=load(O+'k141-maze.csv'); K8=load(Q+'k890/k890.csv'); K1=load(Q+'k139/k139-maze.csv')
+REG=['forest','crystal_mine','mist_swamp','gear_citadel','sun_moon_castle']
+VN=dict(zip(REG,['Rừng','Mỏ','Đầm','Thành','Nhật Nguyệt']))
+W=['whistle','beaststaff','vinewhip']; WN={'whistle':'Còi','beaststaff':'Trượng','vinewhip':'Roi','shuriken':'Phi Tiêu','claw':'Móng Vuốt','mage':'Pháp Sư','ranger':'Xạ Thủ','guardian':'Hộ Vệ'}
+STUCK=('maxDowns','timeout','stuck20')
+mean=st.mean; med=st.median
+m=lambda rs,k:mean(r[k] for r in rs)
+def sel(src,ws,g,seeds,v=''):
+    x=sorted([r for r in src if r['who'] in ws and (g is None or r['region']==g) and r['s'] in seeds and r['variant' if 'variant' in r else 'code']==(v if 'variant' in r else r['code'])],key=lambda r:(r['who'],r['s']))
+    return x
+class Rd:
+    def __init__(s,name,src,ctl,seeds):
+        s.n,s.src,s.ctl,s.seeds=name,src,ctl,seeds
+    def a(s,w,g,pick=None): 
+        x=sel(s.src,[w],g,s.seeds); assert len(x)==len(s.seeds),(s.n,w,g,len(x)); return x
+    def c(s,ws,g):
+        x=sel(s.ctl,ws,g,s.seeds); assert len(x)==len(ws)*len(s.seeds),(s.n,ws,g,len(x)); return x
+    def dps_mage(s,g): x=s.c(['mage'],g); return m(x,'dealt')/m(x,'t_ms')
+    def mageS(s): return sum(m(s.c(['mage'],g),'dealt') for g in REG)/sum(m(s.c(['mage'],g),'t_ms') for g in REG)
+    def St(s,ws): return mean(sum(m(s.a(w,g),'t_ms') for g in REG) for w in ws)/sum(m(s.c(['mage','ranger'],g),'t_ms') for g in REG)-1
+    def Sd(s,ws,f=lambda r:r['dealt']):
+        return sum(mean(f(r) for r in s.a(w,g)) for w in ws for g in REG)/sum(m(s.a(w,g),'t_ms') for w in ws for g in REG)/s.mageS()
+    def share(s,ws): return sum(m(s.a(w,g),'dmg_beast') for w in ws for g in REG)/sum(m(s.a(w,g),'dealt') for w in ws for g in REG)
+    def cell(s,w,g):
+        a=s.a(w,g)
+        return dict(sec=m(a,'t_ms')/1000,t=m(a,'t_ms')/m(s.c(['mage','ranger'],g),'t_ms')-1,d=m(a,'dealt')/m(a,'t_ms')/s.dps_mage(g),
+            downs=[int(r['downs']) for r in a],share=sum(r['dmg_beast'] for r in a)/sum(r['dealt'] for r in a),mana=m(a,'lowManaPct'),end=[r['end'] for r in a])
+    def boot(s,ws,n=4000):
+        rnd=random.Random(141); out=[]
+        idx={(r['who'],r['region'],r['s']):r for r in s.src+s.ctl if not r.get('variant')}
+        for _ in range(n):
+            p={g:[rnd.choice(s.seeds) for _ in s.seeds] for g in REG}
+            num=sum(mean(idx[(w,g,x)]['dealt'] for x in p[g]) for w in ws for g in REG)/sum(mean(idx[(w,g,x)]['t_ms'] for x in p[g]) for w in ws for g in REG)
+            den=sum(mean(idx[('mage',g,x)]['dealt'] for x in p[g]) for g in REG)/sum(mean(idx[('mage',g,x)]['t_ms'] for x in p[g]) for g in REG)
+            out.append(num/den)
+        out.sort(); return out[int(.05*n)],out[int(.95*n)],sum(x>1 for x in out)/n
+R1=Rd('V1',K1,K8,(7,8,9)); R2=Rd('V2',N,N,(13,14,15))
+pct=lambda x:f'{100*x:+.0f} %'
+def row(c): return f"{c['sec']:.0f} | {pct(c['t'])} | {100*c['d']:.0f} % | {' · '.join(map(str,c['downs']))}"
+def phi():
+    ok=len(sel(N,['ranger'],None,R2.seeds))==15
+    print('## PHI S_dps %.1f%%'%(100*R2.Sd(['shuriken'])),'S_t %+.1f%%'%(100*R2.St(['shuriken'])) if ok else 'S_t chờ Xạ Thủ','boot90 %.1f–%.1f P>100 %.0f%%'%tuple(100*v for v in R2.boot(['shuriken'])))
+    for g in REG:
+        x=R2.a('shuriken',g); d=m(x,'dealt')/m(x,'t_ms')/R2.dps_mage(g)
+        t=pct(R2.cell('shuriken',g)['t']) if ok else '-'
+        print(f"| {VN[g]} | {m(x,'t_ms')/1000:.0f} | {t} | {100*d:.0f} % | {' · '.join(str(int(r['downs'])) for r in x)} | {', '.join(r['end'] for r in x)} |")
+def claw():
+    new=sel(N,['claw'],'gear_citadel',range(10,16)); old=sel(K8,['claw'],'gear_citadel',(7,8,9))
+    for r in old+new: print('claw',r['seed'],int(r['downs']),int(r['t_ms']/1000),r['end'],'dps %.1f'%(1000*r['dealt']/r['t_ms']))
+    print('median new6',med(r['downs'] for r in new),'all9',med(r['downs'] for r in old+new))
+def gt():
+    for R in (R1,R2):
+        print('## S',R.n)
+        for ws,n in [([w],WN[w]) for w in W]+[(W,'Cả nghề')]:
+            rs=[r for w in ws for g in REG for r in R.a(w,g)]
+            n1=[(r['id'],r['end']) for r in rs if r['end'] in STUCK]
+            caps=[(WN[w],VN[g],round(100*c['t']),round(100*c['d'])) for w in ws for g in REG for c in [R.cell(w,g)] if c['t']>.5 or c['d']>1.25]
+            n5=[(WN[w],VN[g],med(R.cell(w,g)['downs'])) for w in ws for g in REG if med(R.cell(w,g)['downs'])>(4 if g=='sun_moon_castle' else 3)]
+            b=R.boot(ws)
+            print(n,'N1',n1,'N2max',int(max(r['downs'] for r in rs)),'N4 %.1f%%'%(100*R.Sd(ws)),'[%.0f–%.0f P>100 %.0f%%]'%tuple(100*v for v in b),'caps',caps,'N3 %+.1f%%'%(100*R.St(ws)),'T1 %.1f%%'%(100*R.share(ws)),'T2a %.1f%%'%(100*R.Sd(ws,lambda r:r['dealt']-r['dmg_beast'])),'N5',n5,'lowMana %.1f'%m(rs,'lowManaPct'))
+        print('## vùng',R.n)
+        for w in W:
+            for g in REG:
+                c=R.cell(w,g); print(f"| {WN[w]} | {VN[g]} | {row(c)} | {100*c['share']:.0f} % |")
+def var():
+    for v in ('nobeast','still'):
+        x=[r for r in N if r['variant']==v]
+        print(v,len(x),'kẹt',[(r['id'],r['end']) for r in x if r['end'] in STUCK],'xong',[r['id'] for r in x if r['end'] in('cleared','exit')],dict(collections.Counter(r['end'] for r in x)))
+        for r in x: print('  ',r['id'],r['end'],int(r['t_ms']/1000),'hạ',int(r['downs']),'dealt',int(r['dealt']),'kills',r['kills'],'/',r['enemies'])
+    for r in csv.DictReader(open(O+'k141-boss.csv')): print(r['id'],'win',r['win'],'t',int(r['t_ms'])//1000,'hạ',r['downs_max'],'hp còn',r['bossHpLeft_pct'],'min',r['bossHpMin_pct'])
+def ctl():
+    print('## đối chứng s13-15')
+    for g in REG:
+        for w in ('mage','ranger','guardian'):
+            c=sel(N,[w],g,R2.seeds)
+            if len(c)<3: continue
+            print(VN[g],WN[w],[int(r['t_ms']/1000) for r in c],[int(r['downs']) for r in c],[r['end'] for r in c])
+    if len(sel(N,['ranger'],None,R2.seeds))==15:
+        for w in ('ranger','guardian'):
+            x=sel(N,[w],None,R2.seeds)
+            if len(x)==15:
+                mg=R2.mageS()
+                print(WN[w],'S_dps %.1f%%'%(100*sum(m(sel(N,[w],g,R2.seeds),'dealt') for g in REG)/sum(m(sel(N,[w],g,R2.seeds),'t_ms') for g in REG)/mg),
+                  'S_t %+.1f%%'%(100*(sum(m(sel(N,[w],g,R2.seeds),'t_ms') for g in REG)/sum(m(R2.c(['mage','ranger'],g),'t_ms') for g in REG)-1)))
+for f in sys.argv[1:]: {'phi':phi,'claw':claw,'gt':gt,'var':var,'ctl':ctl}[f]()

@@ -1,0 +1,12 @@
+# sinh danh sách ô: python3 -I q.py <nhóm>
+import sys
+R=['forest','crystal_mine','mist_swamp','gear_citadel','sun_moon_castle']
+def c(who,seeds,regs=R,v=''): return ','.join(f'{r}:{w}:{s}'+(f':{v}' if v else '') for r in regs for w in who for s in seeds)
+S=(13,14,15)
+G={'drift':'forest:mage:1,crystal_mine:dagger:1,forest:whistle:7,gear_citadel:beaststaff:7',
+'phi':c(['shuriken'],S),'mage':c(['mage'],S),'ranger':c(['ranger'],S),'gd':c(['guardian'],S),
+'claw':c(['claw'],range(10,16),['gear_citadel']),
+'whistle':c(['whistle'],S),'beaststaff':c(['beaststaff'],S),'vinewhip':c(['vinewhip'],S),
+'nobeast':c(['whistle','beaststaff','vinewhip'],[13],v='nobeast'),'still':c(['whistle','beaststaff','vinewhip'],[13],v='still'),
+'boss':','.join(f'{w}:1:{s}:still' for w in ['whistle','beaststaff','vinewhip'] for s in S)}
+print(G[sys.argv[1]])

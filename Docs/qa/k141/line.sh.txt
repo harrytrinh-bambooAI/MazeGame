@@ -1,0 +1,14 @@
+#!/bin/sh
+# line.sh <nhóm...>: chạy lần lượt; ô thiếu (hết trần lệnh) thì chạy thêm tối đa 2 lần, lượt xong đọc cache
+O=/Users/harry/.claude/jobs/51cfd598/tmp/he141-tmp
+for g in "$@"; do
+  [ -f $O/STOP ] && exit 0
+  k=maze; [ $g = boss ] && k=boss
+  cells=$(python3 -I $O/q.py $g)
+  for try in 1 2 3; do
+    $O/batch.sh $k $g-$try "$cells"; rc=$?
+    [ $rc = 2 ] && exit 2
+    grep -qE 'Tests +[0-9]+ passed \(' $O/$g-$try.log && break
+  done
+done
+echo "LINE XONG $*"
