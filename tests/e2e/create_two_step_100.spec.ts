@@ -1,20 +1,12 @@
 // K-260101-100 · DN-9: màn tạo hai bước (A1 chọn bé, A2 chọn nghề). AC-100-1-1, 1-3, 1-4, 1-5, 1-7, 10-1..10-3.
-// Cờ HERO_PICK_LIVE vẫn tắt trong mã (PD-863): bài chỉ đổi dòng đó trong tệp vite trả về cho trang.
+// Từ 1.0.0 cờ bật sẵn (K-260101-104); ca «cờ tắt» đổi lại các dòng cờ trong tệp vite trả về cho trang.
 import { expect, test, type Page } from '@playwright/test';
+import { flagsBefore100 } from './helpers';
 
 test.setTimeout(400_000);
 const SIZES = [[667, 375], [812, 375], [932, 430], [1180, 820]] as const;
 const SHOTS = process.env['SHOT_DIR'];
 
-async function flagOn(page: Page) {
-  await page.route('**/src/app/App.ts*', async (route) => {
-    const res = await route.fetch();
-    const body = await res.text();
-    const on = body.replace(/HERO_PICK_LIVE = false/, 'HERO_PICK_LIVE = true');
-    expect(on, 'không thấy dòng cờ trong App.ts').not.toBe(body);
-    await route.fulfill({ response: res, body: on });
-  });
-}
 async function open(page: Page, query = '') {
   await page.goto(`/?res=1${query}`);
   await expect(page.getByTestId('register-name')).toBeVisible({ timeout: 120_000 });
@@ -57,8 +49,7 @@ const hero = (page: Page) =>
 
 test('DN-9 · 667×375: chọn Bơ nữ + Pháp sư, vào Làng đúng bé và nghề', async ({ page }) => {
   await page.setViewportSize({ width: 667, height: 375 });
-  await flagOn(page);
-  await open(page);
+  await open(page, '&cls2=0&cls3=0&cls4=0');
   // AC 1-1, 1-3: bước 1 có 3 bé + nam / nữ; chọn sẵn Sữa, nam
   await expect(page.locator('[data-testid^="kid-"]')).toHaveCount(3);
   await pressed(page, 'kid-sua');
@@ -99,8 +90,7 @@ test('DN-9 · 667×375: chọn Bơ nữ + Pháp sư, vào Làng đúng bé và n
 
 test('DN-9 · bàn phím: Enter, Enter vào game; Esc quay lại bước 1; tên đã gõ được giữ khi đổi bé', async ({ page }) => {
   await page.setViewportSize({ width: 667, height: 375 });
-  await flagOn(page);
-  await open(page);
+  await open(page, '&cls2=0&cls3=0&cls4=0');
   await expect(page.getByTestId('register-name')).toBeFocused();
   await page.keyboard.type('Tí');
   await page.getByTestId('kid-kem').click();
@@ -125,8 +115,7 @@ test('DN-9 · bàn phím: Enter, Enter vào game; Esc quay lại bước 1; tên
 for (const [w, h] of SIZES) {
   test(`DN-9 · bố cục ${w}×${h}: 3, 5, 6 nghề; nút ≥ 44 px, không đè, không cuộn`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
-    await flagOn(page);
-    for (const [q, n] of [['', 3], ['&cls2&cls3', 5], ['&cls2&cls3&cls4', 6]] as const) {
+      for (const [q, n] of [['&cls2=0&cls3=0&cls4=0', 3], ['&cls4=0', 5], ['', 6]] as const) {
       await open(page, q);
       await expectFits(page, `A1 ${w}×${h} ${n}`);
       if (n === 3) await shot(page, `after-A1-${w}`);
@@ -139,6 +128,7 @@ for (const [w, h] of SIZES) {
 
   test(`cờ tắt ${w}×${h}: màn tạo như hôm nay (AC 1-7)`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
+    await flagsBefore100(page);
     await open(page);
     await expect(page.locator('[data-testid^="kid-"]')).toHaveCount(0);
     await expect(page.getByTestId('next-step')).toHaveCount(0);
@@ -148,6 +138,7 @@ for (const [w, h] of SIZES) {
 
 test('cờ tắt 667×375, ?cls2&cls3 không cls4: 5 thẻ nghề không bẹp, không đè (K-251231-966)', async ({ page }) => {
   await page.setViewportSize({ width: 667, height: 375 });
+  await flagsBefore100(page);
   await open(page, '&cls2&cls3');
   await expectFits(page, 'màn cũ 5 nghề');
   await shot(page, 'old-5-667');
@@ -157,7 +148,7 @@ for (const on of [false, true]) {
   test(`bàn phím ảo (cờ ${on ? 'bật' : 'tắt'}): ô tên và nút chính còn thấy (K-260101-43)`, async ({ page }) => {
     for (const [w, h, vv] of [[667, 375, 175], [844, 390, 190], [932, 430, 220], [1180, 820, 420]] as const) {
       await page.setViewportSize({ width: w, height: h });
-      if (on && w === 667) await flagOn(page);
+      if (!on && w === 667) await flagsBefore100(page);
       await open(page);
       // Bàn phím ảo qua đúng đường thật (viewport.ts): phần nhìn thấy còn `vv` px.
       await page.evaluate((v) => {

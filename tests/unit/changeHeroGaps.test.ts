@@ -77,11 +77,11 @@ describe('TC-100-6-8 · đi xong lượt mê cung dở thì đổi được (AC-
 
 describe('TC-100-6-14 · mỗi cờ cls chỉ mở đúng nghề của nó (AC-100-7-1)', () => {
   it.each<[string, ClassId[]]>([
-    ['', []],
-    ['?cls2', ['assassin']],
-    ['?cls3', ['alchemist']],
-    ['?cls4', ['beastmaster']],
-    ['?cls2&cls3&cls4', NEW],
+    ['', NEW],
+    ['?cls2=0&cls3=0&cls4=0', []],
+    ['?cls3=0&cls4=0', ['assassin']],
+    ['?cls2=0&cls4=0', ['alchemist']],
+    ['?cls2=0&cls3=0', ['beastmaster']],
   ])('cờ «%s»', async (search, open) => {
     const t = await setup(search);
     for (const classId of NEW) {
