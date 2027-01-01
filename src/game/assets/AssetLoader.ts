@@ -1,6 +1,8 @@
 // Nạp manifest + atlas theo bundle, tạo animation Phaser từ clip. Thiếu ảnh thì dùng hình tạm
 // (game vẫn chạy được trước khi art xong).
 import Phaser from 'phaser';
+import { hashedUrl } from '@/assets/assetUrl';
+import { withPairs } from '@/assets/pairs';
 import type { AnimClip, AssetManifest } from '@/assets/types';
 import { ClassId } from '@/content/schemas';
 import { RES } from '../config';
@@ -9,7 +11,8 @@ const MANIFEST_KEY = 'asset-manifest';
 const loadedBundles = new Set<string>();
 
 export function getManifest(scene: Phaser.Scene): AssetManifest | undefined {
-  return scene.cache.json.get(MANIFEST_KEY) as AssetManifest | undefined;
+  const m = scene.cache.json.get(MANIFEST_KEY) as AssetManifest | undefined;
+  return m && withPairs(m); // HP-2: cặp tải xong thì có mặt trong sổ đang dùng
 }
 
 const REGISTRY_KEY = 'asset-registry';
@@ -25,11 +28,7 @@ interface Registry {
   files: Record<string, string>;
 }
 const getRegistry = (scene: Phaser.Scene) => scene.cache.json.get(REGISTRY_KEY) as Registry | undefined;
-/** B-293: đường dẫn tài nguyên theo sổ của bản này (assets/asset-manifest.json): kèm mã băm nội dung `?h=`; không có sổ (bản dev) thì đường dẫn thuần. */
-const assetUrl = (scene: Phaser.Scene, rel: string, retry = false) => {
-  const h = getRegistry(scene)?.files[`assets/${rel}`];
-  return `assets/${rel}${h ? `?h=${h}` : ''}${retry ? `${h ? '&' : '?'}retry=1` : ''}`;
-};
+const assetUrl = (scene: Phaser.Scene, rel: string, retry = false) => hashedUrl(getRegistry(scene)?.files, rel, retry);
 
 /** Tải manifest clip + sổ tài nguyên (bản build; network-first nhờ sw). `onReady` gọi khi cả hai xong (sổ lỗi/không có thì vẫn chạy, không kiểm). */
 export function preloadManifest(scene: Phaser.Scene, onReady: () => void) {
