@@ -1,0 +1,70 @@
+import csv,statistics as st,collections
+D='/Users/harry/.claude/jobs/51cfd598/tmp/he139-tmp/'
+def load(f):
+    r=list(csv.DictReader(open(D+f)))
+    for x in r:
+        for k in ('t_ms','downs','dealt','taken','dmg_beast','lowManaPct','manaOut','stillCount','maxStill_ms','potions'):
+            if k in x and x[k] not in (None,''): x[k]=float(x[k])
+    return r
+M=load('k139-maze.csv'); O=load('k890.csv')
+REG=['forest','crystal_mine','mist_swamp','gear_citadel','sun_moon_castle']
+VN=dict(zip(REG,['Rừng','Mỏ','Đầm','Thành','Nhật Nguyệt']))
+W=['whistle','beaststaff','vinewhip']; WN={'whistle':'Còi','beaststaff':'Trượng','vinewhip':'Roi'}
+STUCK=('maxDowns','timeout','stuck20')
+main=[r for r in M if r['who'] in W and not r['variant'] and r['seed'] in('s7','s8','s9')]
+extra=[r for r in M if r['who'] in W and not r['variant'] and r['seed'] in('s10','s11','s12')]
+ctl=[r for r in O if r['who'] in('mage','ranger') and r['seed'] in('s7','s8','s9')]
+assert len(main)==45 and len(ctl)==30,(len(main),len(ctl))
+m=lambda rs,k:st.mean(r[k] for r in rs)
+sel=lambda rs,w=None,g=None:[r for r in rs if (w is None or r['who']==w) and (g is None or r['region']==g)]
+def ctlt(g): return m(sel(ctl,None,g),'t_ms')
+def mgd(g): x=sel(ctl,'mage',g); return m(x,'dealt')/m(x,'t_ms')
+mageS=sum(m(sel(ctl,'mage',g),'dealt') for g in REG)/sum(m(sel(ctl,'mage',g),'t_ms') for g in REG)
+def Stime(ws): return st.mean(sum(m(sel(main,w,g),'t_ms') for g in REG) for w in ws)/sum(ctlt(g) for g in REG)-1
+def dpsS(ws,key=lambda r:r['dealt']):
+    num=sum(st.mean(key(r) for r in sel(main,w,g)) for w in ws for g in REG)/sum(m(sel(main,w,g),'t_ms') for w in ws for g in REG)
+    return num/mageS
+def share(rs): return sum(r['dmg_beast'] for r in rs)/sum(r['dealt'] for r in rs)
+print('== S')
+for ws,n in [([w],WN[w]) for w in W]+[(W,'Cả nghề')]:
+    rs=[r for r in main if r['who'] in ws]
+    sh=sum(m(sel(main,w,g),'dmg_beast') for w in ws for g in REG)/sum(m(sel(main,w,g),'dealt') for w in ws for g in REG)
+    print(n,'S_t %+.1f%%'%(100*Stime(ws)),'S_dps %.1f%%'%(100*dpsS(ws)),'thú(T1) %.1f%%'%(100*sh),'tự đánh(T2a) %.1f%%'%(100*dpsS(ws,lambda r:r['dealt']-r['dmg_beast'])),
+      'hạ tổng',sum(r['downs'] for r in rs),'max',max(r['downs'] for r in rs),'lowMana %.1f%%'%m(rs,'lowManaPct'),'manaOut',sum(r['manaOut'] for r in rs),'đứng≥3s',sum(r['stillCount'] for r in rs),'maxStill %.1f'%(max(r['maxStill_ms'] for r in rs)/1000),'bình',sum(r['potions'] for r in rs))
+print('== vùng')
+for w in W:
+    for g in REG:
+        a=sel(main,w,g); t=m(a,'t_ms')/ctlt(g)-1; d=m(a,'dealt')/m(a,'t_ms')/mgd(g)
+        ds=sorted(a,key=lambda r:int(r['seed'][1:]))
+        x=sorted(sel(extra,w,g),key=lambda r:int(r['seed'][1:]))
+        cell=share(a)
+        print(f"| {WN[w]} | {VN[g]} | {m(a,'t_ms')/1000:.0f} | {100*t:+.0f} % | {100*d:.0f} % | {' · '.join(str(int(r['downs'])) for r in ds)}{' (s10–s12: '+' · '.join(str(int(r['downs'])) for r in x)+')' if x else ''} | {100*cell:.0f} % | {100*m(a,'lowManaPct'):.0f}" if False else f"| {WN[w]} | {VN[g]} | {m(a,'t_ms')/1000:.0f} | {100*t:+.0f} % | {100*d:.0f} % | {' · '.join(str(int(r['downs'])) for r in ds)}{' (s10–s12: '+' · '.join(str(int(r['downs'])) for r in x)+')' if x else ''} | {100*cell:.0f} % | {m(a,'lowManaPct'):.0f} % | {', '.join(r['end'] for r in ds)} |",'TRẦN' if t>.5 or d>1.25 else '')
+print('== N')
+for w in W:
+    bad=[(r['id'],r['end']) for r in main+extra if r['who']==w and r['end'] in STUCK]
+    n2=[(r['id'],r['downs']) for r in main+extra if r['who']==w and r['downs']>6]
+    n5={VN[g]:st.median(r['downs'] for r in sel(main+extra,w,g)) for g in REG}
+    n5s={VN[g]:st.median(r['downs'] for r in sel(main,w,g)) for g in REG}
+    print(WN[w],'N1',bad,'N2',n2,'N5 gộp',n5,'N5 s7-9',n5s)
+print('== biến thể')
+for v in ('nobeast','still'):
+    x=[r for r in M if r['variant']==v]
+    print(v,len(x),'kẹt',[(r['id'],r['end']) for r in x if r['end'] in STUCK],'xong màn',[r['id'] for r in x if r['end'] in('cleared','exit')],collections.Counter(r['end'] for r in x))
+    for r in x: print('  ',r['id'],r['end'],int(r['t_ms']/1000),'hạ',int(r['downs']),'thú %d%%'%(100*r['dmg_beast']/(r['dealt'] or 1)),'dealt',r['dealt'],'kills',r['kills'],'/',r['enemies'])
+print('== castBy')
+for w in W:
+    c=collections.Counter()
+    for r in main:
+        if r['who']==w:
+            for p in r['castBy'].split(';'):
+                if p: k,n=p.split('='); c[k]+=int(n)
+    print(WN[w],dict(c))
+def boss(f):
+    g=collections.defaultdict(list)
+    for r in csv.DictReader(open(D+f)): g[(r['variant'],r['who'],int(r['n']),r['code'])].append(r)
+    for k,v in g.items():
+        ts=[int(r['t_ms'])/1000 for r in v]
+        print(f[:-4],k,'thắng %d/%d'%(sum(int(r['win']) for r in v),len(v)),'med %.0f s'%st.median(ts),'min %.0f max %.0f'%(min(ts),max(ts)),'hạ max/bé',max(int(r['downs_max']) for r in v),'wipe',sum(int(r['wipes']) for r in v),'hp còn',[r['bossHpLeft_pct'] for r in v if r['win']=='0'],'thú %.0f%%'%(100*sum(int(r['dmg_beast']) for r in v)/sum(int(r['dealt']) for r in v)),'bình',sum(int(r['potions']) for r in v))
+print('== trùm')
+for f in ['k139-boss.csv','k139-boss-nopot.csv','k139-boss-still2.csv']:
+    boss(f)

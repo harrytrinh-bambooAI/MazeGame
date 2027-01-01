@@ -1,0 +1,13 @@
+id,code,who,n,seed,variant,win,end,t_ms,downs_max,downs_total,wipes,revives,bossHpLeft_pct,bossHpMin_pct,woke,dealt,dmg_beast,casts,castBy,potions
+boss-ranger-n1-s1,v0.9.6,ranger,1,s1,,1,win,118150,0,0,0,0,0.0,0.0,1,11206,0,0,,0
+boss-ranger-n1-s2,v0.9.6,ranger,1,s2,,1,win,178800,1,1,0,0,0.0,0.0,1,16159,0,0,,0
+boss-ranger-n1-s3,v0.9.6,ranger,1,s3,,1,win,124950,0,0,0,0,0.0,0.0,1,11238,0,0,,0
+boss-ranger-n1-s4,v0.9.6,ranger,1,s4,,1,win,139933,0,0,0,0,0.0,0.0,1,11354,0,0,,0
+boss-ranger-n1-s5,v0.9.6,ranger,1,s5,,1,win,138233,1,1,0,0,0.0,0.0,1,14857,0,0,,0
+boss-ranger-n1-s6,v0.9.6,ranger,1,s6,,1,win,127917,1,1,0,0,0.0,0.0,1,13770,0,0,,0
+boss-ranger-n3-s1,v0.9.6,ranger,3,s1,,1,win,254967,2,3,0,3,0.0,0.0,1,72352,0,0,,0
+boss-ranger-n3-s2,v0.9.6,ranger,3,s2,,1,win,351100,2,4,0,4,0.0,0.0,1,83550,0,0,,0
+boss-ranger-n3-s3,v0.9.6,ranger,3,s3,,1,win,256283,4,9,1,6,0.0,0.0,1,62878,0,0,,0
+boss-ranger-n3-s4,v0.9.6,ranger,3,s4,,1,win,281567,2,4,0,4,0.0,0.0,1,73681,0,0,,0
+boss-ranger-n3-s5,v0.9.6,ranger,3,s5,,0,timeout,480000,3,8,2,2,32.5,5.0,1,98879,0,0,,0
+boss-ranger-n3-s6,v0.9.6,ranger,3,s6,,0,timeout,480000,5,12,3,3,44.0,15.0,1,92766,0,0,,0

@@ -1,0 +1,9 @@
+#!/bin/sh
+# batch.sh maze|boss <tên> <cells,...>
+D=/Users/harry/.claude/jobs/51cfd598/tmp/he139-tmp
+cd /Users/harry/IdeaProjects/MazeGame/.claude/worktrees/docs-us-ac-tc/.claude/tmp-wt/he139 || exit 1
+free=$(df -g /System/Volumes/Data | tail -1 | awk '{print $4}')
+[ "$free" -lt 6 ] && { echo "DỪNG đĩa ${free}GB"; exit 2; }
+if [ "$1" = maze ]; then f=src/sim/zzH139.test.ts; export H_CELLS=$3; else f=src/sim/zzH139boss.test.ts; export B_CELLS=$3; fi
+perl -e 'alarm 1750; exec @ARGV' nice -n 10 npx vitest run $f --pool=forks --maxWorkers=1 --testTimeout=1500000 > $D/$2.log 2>&1
+echo "$(date +%H:%M:%S) $2 exit=$? $(grep -E 'Tests ' $D/$2.log) maze=$(($(wc -l < $D/k139-maze.csv 2>/dev/null || echo 1)-1)) boss=$(($(wc -l < $D/k139-boss.csv 2>/dev/null || echo 1)-1))"
