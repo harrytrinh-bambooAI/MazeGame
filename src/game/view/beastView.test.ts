@@ -27,7 +27,7 @@ function fake(reduce = false) {
   };
   const hero = { pos: { x: 100, y: 100 } };
   const sprite = { x: 100, y: 116, visible: true };
-  const view = new BeastView(scene, { reduceMotion: () => reduce, heroSprite: (seat) => (seat === 0 ? sprite : undefined) });
+  const view = new BeastView(scene, { reduceMotion: () => reduce, heroSprite: (seat) => (seat === 0 ? sprite : undefined), mirror: () => false });
   const w = { time: 0, beasts: [] as any[], heroShots: [] as any[], heroes: [hero], enemies: [] as any[], traps: [] as any[], boss: null, vision: { isVisible: () => true } };
   const tick = (ms: number) => {
     clock += ms;
@@ -59,7 +59,7 @@ describe('GT-9 hình vật thú', () => {
     f.w.beasts.push(beast(1, 'bird', 0, 0, 192));
     f.sprite.x = 777;
     f.sync();
-    expect(f.made.find((o) => o.tex === 'beasts')!.x).toBe(737);
+    expect(f.made.find((o) => o.tex === 'beasts')!.x).toBe(725);
   });
 
   it('đè lên bé thì mờ 50 %, đứng xa thì rõ', () => {

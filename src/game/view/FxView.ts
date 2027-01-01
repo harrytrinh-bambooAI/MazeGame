@@ -314,7 +314,7 @@ export class FxView {
         const wp = weaponOf(p.ownerSeat);
         // S97-16: đạn Dược Sĩ theo vũ khí (cả chiêu `kit_alchemist_*` không có clip bay riêng): Bình Ném → bình, Vạc / Ống Phun → bong bóng.
         const alch = (wp === 'flask' || wp === 'bubbler' || wp === 'cauldron') && (p.fx === 'light_orb' || p.fx.startsWith('kit_alchemist_'));
-        const fx = alch ? (wp === 'flask' ? 'flask_lob' : 'bubble_shot') : p.fx === 'light_orb' ? 'wand_bolt' : p.fx === 'light_orb_big' && p.radius === 14 ? (wp === 'beam_cannon' ? 'cannon_shot' : 'scepter_orb') : p.fx === 'light_orb_big' && p.radius === 11 ? 'kit_mage_set_10' : p.fx === 'arrow' && wp === 'crossbow' ? 'crossbow_bolt' : (p.fx === 'arrow' && wp === 'shuriken') || assassinBaseClip(p.fx) ? 'shuriken_star' : p.fx;
+        const fx = alch ? (wp === 'flask' ? 'flask_lob' : 'bubble_shot') : p.fx === 'light_orb' ? (wp === 'beaststaff' ? 'beaststaff_bolt' : 'wand_bolt') : p.fx === 'light_orb_big' && p.radius === 14 ? (wp === 'beam_cannon' ? 'cannon_shot' : 'scepter_orb') : p.fx === 'light_orb_big' && p.radius === 11 ? 'kit_mage_set_10' : p.fx === 'arrow' && wp === 'crossbow' ? 'crossbow_bolt' : (p.fx === 'arrow' && wp === 'shuriken') || assassinBaseClip(p.fx) ? 'shuriken_star' : p.fx;
         // GT-9: giảm chuyển động thì thú chớp không bay (beastView đặt hình đứng ở đích), bỏ luôn vệt phi.
         if (this.reduceMotion() && isRushFx(p.fx)) continue;
         const atlas = ['fx_ranged', 'fx_magic', 'fx_skills', 'fx_skills_ranger', 'fx_weapons', 'fx_beastmaster'].find((a) => this.scene.anims.exists(`${a}.${fx}.side`));
@@ -322,7 +322,7 @@ export class FxView {
         if (!atlas) continue;
         s = this.scene.add.sprite(0, 0, this.clipTexture(`${atlas}.${fx}.side`)).play(`${atlas}.${fx}.side`).setScale(1 / RES);
         // Giảm chuyển động: đạn Nỏ/Pháo/Phi Tiêu (K-251231-632, không xoay) đứng ở khung 00.
-        if (this.reduceMotion() && (fx === 'crossbow_bolt' || fx === 'cannon_shot' || fx === 'shuriken_star' || fx === 'flask_lob' || fx === 'bubble_shot')) (s.anims.stop(), s.setFrame(this.scene.anims.get(`${atlas}.${fx}.side`).frames[0]!.frame));
+        if (this.reduceMotion() && (fx === 'crossbow_bolt' || fx === 'cannon_shot' || fx === 'shuriken_star' || fx === 'flask_lob' || fx === 'bubble_shot' || fx === 'beaststaff_bolt')) (s.anims.stop(), s.setFrame(this.scene.anims.get(`${atlas}.${fx}.side`).frames[0]!.frame));
         s.setData?.('wp', wp);
         this.shots.set(p.id, s);
       }
@@ -479,7 +479,7 @@ export class FxView {
     if (ev.fx.startsWith('kit_alchemist_') || ev.fx.startsWith('tal_alchemist_')) return this.alchZone(ev, follow);
     const CLIP: Record<string, string> = { dash: 'thunder_step_2', vine: 'vine_trap_2', ice: 'ice_ring_2' };
     // Chiêu có clip riêng (IN-41a): fx = id clip. Vùng giữ (ms dài) giữ khung cuối; sóng nện (ms 400) phát một lần.
-    if (!CLIP[ev.fx] && ev.fx.startsWith('kit_') && this.skillClip(ev.fx, ev.x, ev.y, { radius: ev.radius, holdMs: ev.ms > 1000 ? ev.ms : 0 })) {
+    if (!CLIP[ev.fx] && (ev.fx.startsWith('kit_') || ev.fx.startsWith('tal_beastmaster_')) && this.skillClip(ev.fx, ev.x, ev.y, { radius: ev.radius, holdMs: ev.ms > 1000 ? ev.ms : 0 })) {
       if (ev.ms > 1000) {
         const g = this.scene.add.graphics().setDepth(DEPTH.floorObjects + 1);
         g.fillStyle(0xffe28a, 0.1).fillCircle(ev.x, ev.y, ev.radius);

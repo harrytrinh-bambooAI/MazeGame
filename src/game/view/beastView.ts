@@ -15,6 +15,8 @@ export interface BeastHost {
   reduceMotion: () => boolean;
   /** Hình bé ĐANG HIỆN (máy khách: vị trí đoán trước đi nhanh hơn `w.beasts`, chim phải bám hình này). */
   heroSprite: (seat: number) => { x: number; y: number; visible: boolean } | undefined;
+  /** Máy khách chơi chung: World phản chiếu, không chạy sim. */
+  mirror: () => boolean;
 }
 
 /** Hiệu ứng nền (Heather) theo loại vật thú. */
@@ -42,8 +44,14 @@ const BODY: Record<BeastKind | Animal, [number, number]> = {
 };
 const HERO_BODY: [number, number] = [36, 72];
 export const FADE_ALPHA = 0.5;
-const BIRD_SIDE = 40;
+const BIRD_SIDE = 52;
 const BIRD_UP = 48;
+const GUARD_BEAR = 'tal_beastmaster_he1_f0';
+/** Gấu Chắn bán kính 104, Gọi Gấu ≥ 144: máy khách không nhận `Beast.fx` nên phân biệt bằng bán kính. */
+const GUARD_BEAR_MAX_R = 120;
+// Khớp BLOOM_* trong sim/world.ts (bài beastFx099 chạy World thật để bắt lệch). Dư 32 px cho vị trí nội suy ở máy khách.
+const BLOOM_RADIUS_PX = 160 + 32;
+const BLOOM_EVERY_MS = 2000;
 
 /** Thú chớp: đạn nào là hình con gì. null = đạn thường. */
 export const isRushFx = (fx: string) => fx === 'beast_pup' || fx === 'kit_beastmaster_sinhvat_10' || fx === 'kit_beastmaster_sinhvat_40';
@@ -72,6 +80,9 @@ export class BeastView {
   private rush = new Map<number, Rush>();
   private roots = new Map<number, { s: Sprite; e: Enemy; until: number }>();
   private marks: Phaser.GameObjects.Image[] = [];
+  /** Máy khách: lần vung roi / nở hoa gần nhất theo ghế. */
+  private swungAt = new Map<number, number>();
+  private bloomedAt = new Map<number, number>();
   private used = 0;
   private stamp = 0;
 
@@ -83,6 +94,7 @@ export class BeastView {
   /** Gọi mỗi khung: chỉ tạo hình khi có thú / mục tiêu mới, còn lại chỉ dời chỗ. */
   sync(w: World, alpha: number) {
     this.stamp++;
+    for (let i = 0; i < w.heroes.length; i++) if (w.heroes[i]!.weapon === 'vinewhip' && w.heroes[i]!.state === 'attack') this.swungAt.set(i, w.time);
     for (const b of w.beasts) this.body(w, b);
     for (const [id, v] of this.bodies) {
       if (v.stamp === this.stamp) continue;
@@ -173,7 +185,8 @@ export class BeastView {
   }
 
   private ground(b: Beast): Sprite | null {
-    const key = `fx_beastmaster.${BEAST_GROUND[b.kind]}.side`;
+    const guard = b.kind === 'bear' && b.r < GUARD_BEAR_MAX_R && this.scene.anims.exists(`fx_beastmaster.${GUARD_BEAR}.side`);
+    const key = `fx_beastmaster.${guard ? GUARD_BEAR : BEAST_GROUND[b.kind]}.side`;
     if (!this.scene.anims.exists(key)) return null;
     const s = this.sprite(key).setScale(b.r / 54 / RES).setDepth(DEPTH.floorObjects + 2);
     if (this.host.reduceMotion()) this.freeze(s, key);
@@ -278,6 +291,27 @@ export class BeastView {
     const idle = this.key(`${art}_idle`, dir);
     if (act && idle && !this.host.reduceMotion()) for (const s of v.sprites) s.play(act).chain(idle);
     return { clip: HIT[v.kind] };
+  }
+
+  /**
+   * Roi Hoa (ART-099-FX 3b): `heroHeal` không nói nguồn. Chủ phòng / một mình: bé cầm Roi vừa nở đúng bước này.
+   * Máy khách không có `bloomReadyAt` → bé có nội tại đang vung, đủ gần, lượng hồi đúng mức, nghỉ 2 giây.
+   */
+  bloomHeal(w: World, ev: { x: number; y: number; amount: number; seat?: number }): boolean {
+    const t = w.heroes[ev.seat ?? 0];
+    if (!t) return false;
+    return w.heroes.some((h, seat) => {
+      if (h.weapon !== 'vinewhip' || !(h.bloomPct > 0) || Math.hypot(h.pos.x - ev.x, h.pos.y - ev.y) > BLOOM_RADIUS_PX) return false;
+      const full = Math.max(1, Math.round(t.maxHp * h.bloomPct));
+      if (ev.amount !== full && !(ev.amount < full && t.hp >= t.maxHp)) return false;
+      if (!this.host.mirror()) return h.bloomReadyAt === w.time + BLOOM_EVERY_MS;
+      // Một lần nở hồi nhiều bé cùng lúc (cùng gói) vẫn tính; lần kế phải cách gần đủ 2 giây.
+      const since = w.time - (this.bloomedAt.get(seat) ?? -BLOOM_EVERY_MS);
+      if (since > 200 && since < BLOOM_EVERY_MS - 300) return false;
+      if (w.time - (this.swungAt.get(seat) ?? -1e9) > 500 && h.state !== 'attack') return false;
+      this.bloomedAt.set(seat, w.time);
+      return true;
+    });
   }
 
   /** Đòn rơi của vật thú (chỉ có tâm vùng): tìm con đang đứng đúng chỗ đó. */

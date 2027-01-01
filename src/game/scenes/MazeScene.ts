@@ -338,7 +338,7 @@ export class MazeScene extends Phaser.Scene {
     const shooter = this.world.enemies.find((e) => e.def.attack.projectileSpeed)?.def.atlas ?? null;
     this.fx = new FxView(this, shooter, () => !!app.store.get().settings.reduceMotion);
     this.fx.setSkillFx(app.content.skillFx); // chiêu mạnh dần theo mốc (FX-PROGRESSION-094)
-    this.beasts = new BeastView(this, { reduceMotion: () => !!app.store.get().settings.reduceMotion, heroSprite: (seat) => this.heroViews[seat]?.sprite });
+    this.beasts = new BeastView(this, { reduceMotion: () => !!app.store.get().settings.reduceMotion, heroSprite: (seat) => this.heroViews[seat]?.sprite, mirror: () => !!this.party && !this.party.isHost });
     this.engineFx = new EngineFxView(this, this.fx, () => !!app.store.get().settings.reduceMotion);
     this.fog = new FogView(this, this.world);
     this.bossView = null;
@@ -1089,6 +1089,8 @@ export class MazeScene extends Phaser.Scene {
       }
       case 'heroHeal':
         fx.number(ev.x, ev.y, `+${ev.amount}`, '#9BFF3C');
+        // Roi Hoa: một bông dưới chân mỗi bé được hồi, nằm dưới nhân vật.
+        if (this.beasts.bloomHeal(this.world, ev)) fx.skillClip('vinewhip_bloom', ev.x, ev.y + 16, { depth: DEPTH.floorObjects + 2, noProg: true });
         break;
       case 'heroBlock':
         fx.burst(ev.x + actor.facing.x * 24, ev.y - 20, ev.full ? 0xffd23f : 0x2de2ff, 8);
