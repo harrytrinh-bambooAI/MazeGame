@@ -325,7 +325,7 @@ function hammerThoCollapse(i) {
   const PEAKS = [[CX - 24, CY + 6], [CX + 22, CY - 4], [CX, CY + 22]];
   if (i <= 2) {
     for (const [k, [px, py]] of PEAKS.entries()) {
-      const y = py - 52 + i * 26, w = 14 - k * 2;
+      const y = py + [-37, -26, 0][i], w = 14 - k * 2;
       s.add(ellipse(px, py + 6, w, w * 0.3, '#000', { op: 0.2 + i * 0.1 }));
       s.add(poly([[px - w, y + 14], [px - 3, y - 18], [px + 3, y - 20], [px + w, y + 14]], k % 2 ? T3 : T2, { sw: 2.6 }), poly([[px - 3, y - 18], [px + 3, y - 20], [px + 6, y - 8], [px - 5, y - 6]], T0, { sw: 0 }));
     }
@@ -436,7 +436,8 @@ function scepterIceWall(i) {
   s.add(poly([[36, GY], [38, top + 10], [50, top], [80, top + 2], [92, top + 12], [92, GY]], B2, { sw: 3, op: 0.95 }));
   s.add(poly([[50, top], [80, top + 2], [74, top + 16], [44, top + 14]], B1, { sw: 0 }));
   s.add(poly([[74, top + 16], [92, top + 12], [92, GY], [78, GY]], B3, { sw: 0, op: 0.45 }));
-  s.add(line(46, top + 22, 54, top + 44, B0, 2, { op: 0.8 }), line(58, top + 18, 62, top + 30, B0, 1.6, { op: 0.7 }));
+  const v = Math.min(1, h / 60); // vệt bóng co theo chiều cao tường đang mọc (K-901: trước rơi xuống dưới đất)
+  s.add(line(46, top + 22 * v, 54, top + 44 * v, B0, 2, { op: 0.8 }), line(58, top + 18 * v, 62, top + 30 * v, B0, 1.6, { op: 0.7 }));
   for (let k = 0; k < 3; k++) s.add(diamond(52 + k * 12, top + h * 0.6, 2.4, 3.6, B0, { sw: 1, op: i >= 2 ? 0.8 : 0.3 }));
   if (i === 2) flash(s, 64, top + 4, 16, B1);
   for (const dx of [-30, 30]) flake(s, 64 + dx, GY - 6, 4, B0, 0.8);
@@ -476,14 +477,15 @@ function scepterStrike(i, n, P, drawFall, drawBlast) {
 /** Thiên thạch to (x đầu, y đầu, r) rơi chéo từ trên phải, đuôi lửa dày. */
 const meteor = (s, x, y, r, P) => {
   const [p0, p1, p2] = P;
-  s.add(path(`M${x - r * 0.7} ${y - r * 0.7} L${x + r * 2.6} ${y - r * 3.2} L${x + r * 0.7} ${y + r * 0.1}Z`, p2, { sw: 2.4, op: 0.9 }));
-  s.add(path(`M${x - r * 0.3} ${y - r * 0.5} L${x + r * 1.8} ${y - r * 2.4} L${x + r * 0.4} ${y}Z`, p1, { sw: 0 }));
+  const f = Math.min(1, (y - 4) / (r * 3.2)); // đuôi dài dần khi rơi, ngọn đuôi không vượt mép trên (K-901)
+  s.add(path(`M${x - r * 0.7} ${y - r * 0.7} L${x + r * 2.6 * f} ${y - r * 3.2 * f} L${x + r * 0.7} ${y + r * 0.1}Z`, p2, { sw: 2.4, op: 0.9 }));
+  s.add(path(`M${x - r * 0.3} ${y - r * 0.5} L${x + r * 1.8 * f} ${y - r * 2.4 * f} L${x + r * 0.4} ${y}Z`, p1, { sw: 0 }));
   s.add(poly(ngon(x, y, r, 7, 15), RUST, { sw: 2.8 }), poly(ngon(x - 1, y + 1, r * 0.55, 6, 0), p2, { sw: 0 }), circle(x - 1, y + 1, r * 0.25, p0));
 };
 // Mưa Lửa Lớn — 2 thiên thạch TO (r9–11) rơi vào vòng phép, nổ 2 đĩa lửa lớn chồng nhau + vòng lan.
 function scepterFireRain(i) {
   const PTS = [[CX - 16, CY - 4], [CX + 14, CY + 12]];
-  return scepterStrike(i, 8, PAL.lua, (s, k) => { for (const [m, [x, y]] of PTS.entries()) meteor(s, x + (2 - k) * 14, y - (2 - k) * 22, 11 - m * 2, PAL.lua); },
+  return scepterStrike(i, 8, PAL.lua, (s, k) => { for (const [m, [x, y]] of PTS.entries()) meteor(s, x + (2 - k) * 11, y - (2 - k) * 14, 11 - m * 2, PAL.lua); },
     (s, u, op) => {
       for (const [m, [x, y]] of PTS.entries()) { const r = 30 * (0.4 + 0.6 * u) - m * 4; s.add(s.glow(x, y, r + 8, L2, 0.55 * op), circle(x, y, r, L2, { sw: 3, op: 0.5 * op }), circle(x, y, r * 0.6, L1, { op: 0.7 * op }), circle(x, y, r * 0.25, L0, { op })); }
       ring(s, ZR * (0.6 + 0.4 * u), L2, 3, op);
@@ -520,7 +522,7 @@ function scepterZapRain(i) {
 }
 // Núi Lửa Khổng Lồ — MỘT thiên thạch khổng lồ (r16) rơi, hố lớn + vòng dung nham tới r54, đá nóng văng.
 function scepterVolcano(i) {
-  return scepterStrike(i, 8, PAL.lua, (s, k) => { meteor(s, CX + (2 - k) * 16, CY - (2 - k) * 24, 16, PAL.lua); },
+  return scepterStrike(i, 8, PAL.lua, (s, k) => { meteor(s, CX + (2 - k) * 15, CY - (2 - k) * 14, 16, PAL.lua); },
     (s, u, op) => {
       const r = ZR * (0.4 + 0.6 * u);
       s.add(s.glow(CX, CY, r + 12, L2, 0.6 * op), circle(CX, CY, r, L3, { op: 0.3 * op }));

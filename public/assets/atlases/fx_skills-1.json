@@ -962,18 +962,18 @@
   },
   "kit_guardian_kim_30_hammer_side/00": {
    "frame": {
-    "x": 384,
+    "x": 624,
     "y": 2,
     "w": 36,
-    "h": 117
+    "h": 116
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 46,
-    "y": 0,
+    "y": 1,
     "w": 36,
-    "h": 117
+    "h": 116
    },
    "sourceSize": {
     "w": 128,
@@ -1778,7 +1778,7 @@
   },
   "kit_guardian_kim_50_side/02": {
    "frame": {
-    "x": 424,
+    "x": 384,
     "y": 2,
     "w": 116,
     "h": 116
@@ -1802,7 +1802,7 @@
   },
   "kit_guardian_kim_50_side/03": {
    "frame": {
-    "x": 544,
+    "x": 504,
     "y": 2,
     "w": 116,
     "h": 116

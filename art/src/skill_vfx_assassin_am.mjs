@@ -70,7 +70,7 @@ function backStab(i) {
 function shadowFollow(i) {
   const s = new Svg(128), t = i / 6, x = 30 + 40 * ease(Math.min(1, t * 1.5));
   shadowFoot(s, 20, 0.25);
-  for (let k = 0; k < 3; k++) s.add(puff(x - 18 - k * 14, 96 - k * 4, 7 - k, AMP.m, 0.7 - k * 0.18));
+  for (let k = 0; k < 3; k++) s.add(puff(x - 18 - k * Math.min(14, (x - 27) / 2), 96 - k * 4, 7 - k, AMP.m, 0.7 - k * 0.18));
   s.add(s.glow(x, 64, 36, AMP.m, 0.4));
   s.add(hoodNoEar(x, 60, 26, { ghost: true, fill: AMP.m, op: 0.85 }));
   if (t > 0.35) {

@@ -533,10 +533,11 @@ function iceRing2(i) {
   }
   // Tinh thể trồi lên mép (cao dần).
   if (i >= 3) {
-    const h = [0, 0, 0, 6, 12, 15, 14, 14][i];
+    const hi = [0, 0, 0, 6, 12, 15, 14, 14][i];
     for (let k = 0; k < 8; k++) {
       const a = rad(k * 45);
       const x = CX + Math.cos(a) * R, y = CY + Math.sin(a) * R;
+      const h = Math.min(hi, y - 2.5); // gai trên cùng thấp hơn để không bị khung cắt đỉnh (K-901)
       const p = [[x - 5, y + 3], [x - 1, y - h], [x + 2, y - h * 0.7], [x + 5, y + 3]];
       s.add(poly(p, ICE_L, { sw: 2 }), poly([p[1], p[2], p[3], [x, y + 3]], ICE, { sw: 0 }));
     }
