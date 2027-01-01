@@ -22,6 +22,9 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Sửa (chơi chung, có tác dụng khi máy chủ phòng được cập nhật): đổi chủ phòng thì chọn bé đang chơi, không chọn bé đang chờ nên ván không bị ngắt ngang (K-251231-876).
 - Sửa (chơi chung): sau khi đổi chủ phòng, quái có sẵn vẫn đủ máu như trước, vật bổ trợ rơi mới không bị trùng (mất hình), khiên bong bóng không bị khiên đồ đè (K-251231-892).
 - Sửa: nếu dữ liệu một bạn trong máy bị hỏng, game chỉ lấy lại bản sao cho bạn đó; các bạn khác giữ nguyên phần đã chơi (K-251231-861).
+- Chuẩn bị nghề Người Gọi Thú (đang khoá): hiệu ứng 10 chiêu, đòn thường của 3 vũ khí và dây trói quấn quái, vòng vùng khớp đúng tầm chiêu (K-251231-933, Heather).
+- Chuẩn bị nghề Người Gọi Thú (đang khoá): icon nghề, 10 chiêu, 3 vũ khí, 16 nút cây, dấu trói, dấu con mồi và 16 icon món đồ gồm bộ Bạn Thú Giáp; bé chơi nghề khác không phải tải (K-251231-933, Heather).
+- Nội bộ: kiểm kê icon và hiệu ứng chiêu của nghề Người Gọi Thú, thêm script đếm khung (K-251231-933, Heather).
 
 - Balo: xem món thuộc bộ 12 món thấy đủ các mốc thưởng mà không phải cuộn (máy màn nhỏ hiện mốc đang bật và mốc kế kèm 6 chấm); số so sánh và mũi tên không rớt dòng.
 - Không còn hình trái tim ngoài cây kỹ năng: máu hiện bằng bình đỏ, hồi máu là chiếc lá 🌿, biểu cảm số 2 thành 💪 «Cố lên», bạn đầy máu là ✅ (máy bản cũ vẫn chơi chung được).

@@ -67,6 +67,21 @@ describe('K-831 · hình nghề ẩn chỉ nạp khi cần', () => {
     expect(a.tex.has('fx_skills-99')).toBe(true);
   });
 
+  it('S99-05: icon và hiệu ứng riêng của Người Gọi Thú: 5 nghề cũ không nạp, bé Gọi Thú nạp đủ', () => {
+    const own = real.atlases.map((a) => a.key).filter((k) => /^(fx|icons_skills|icons_items)_beastmaster(-\d+)?$/.test(k));
+    expect(own).toEqual(expect.arrayContaining(['icons_items_beastmaster', 'icons_skills_beastmaster']));
+    for (const me of ['guardian_m', 'mage_f', 'ranger_m', 'assassin_f', 'alchemist_m']) {
+      const { scene, tex } = fakeScene();
+      queueBundle(scene, 'core');
+      queueHeroAtlases(scene, [me]);
+      expect(own.filter((k) => tex.has(k)), me).toEqual([]);
+      expect(tex.has('icons_skills') && tex.has('icons_items'), me).toBe(true);
+    }
+    const b = fakeScene();
+    queueHeroAtlases(b.scene, ['beastmaster_f']);
+    expect(own.every((k) => b.tex.has(k))).toBe(true);
+  });
+
   it('nạp bù giữa ván (keep): thêm hình của bạn mà không trả hình đang có', () => {
     const { scene, tex } = fakeScene();
     queueHeroAtlases(scene, ['guardian_m'], 'fox');
