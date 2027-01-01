@@ -1,4 +1,4 @@
-Phiên bản: v1.03 · 2027-01-01
+Phiên bản: v1.04 · 2027-01-01
 
 # 1.0.2 · Chế độ «Giữ Cổng» (map riêng kiểu thủ thành) · User Story + AC Dev-Ready
 
@@ -38,7 +38,7 @@ Nguồn đọc 01/01 (`origin/docs/us-093` @ `21b611c8`): `FUN-IDEAS-POST10.md` 
 | Đợt | Một lượt quái. Ván có 3–4 đợt, sau đó boss nhỏ; số đợt và quái từng đợt: BALANCE mục 2.2 (chưa đo) |
 | Đường quái đi | Lối cố định vẽ sẵn trên map, từ cửa vào tới cổng |
 | Chuẩn bị | Quãng trước mỗi đợt: chưa có quái, bé chọn chỗ đứng |
-| Ô vai | 3 chỗ đứng quanh cổng: 🛡 chặn, ⚔️ bắn, 💚 giúp |
+| Ô vai | 3 chỗ đứng quanh cổng: 🛡 chặn, ⚔️ bắn, ➕ (dấu cộng xanh lá) giúp |
 | Đội trưởng | Chủ phòng 👑 |
 | Cờ Giữ Cổng | Cờ app riêng của chế độ; tên do Ben đặt |
 
@@ -119,7 +119,7 @@ Không mở ở bản này (PD-884). Không viết AC chơi 4–6; chỉ có AC 
 |---|---|---|---|---|---|
 | AC-102-4-1 | PD-631 §2 | Trước mỗi đợt, kể cả boss nhỏ | Quãng chuẩn bị | Không có quái đang tới; hiện icon quái của đợt sắp tới, 3 ô vai và nút ▶; không có đồng hồ đếm ngược; đọc V2 ở lần chuẩn bị đầu | e2e |
 | AC-102-4-2 | PD-631 §2 · PD-876 · PD-891 | Chuẩn bị | Mọi bé đang nối đã **được tính** là chọn chỗ (bước vào một ô vai trong quãng này rồi dừng một nhịp ngắn; độ dài: BALANCE mục 2.2 (đề xuất, chưa đo)), hoặc đội trưởng chạm ▶ | Đợt bắt đầu; đọc V3 (V4 với boss nhỏ); không đếm ngược. Đi ngang qua ô không tính. Bé đứng sẵn trong ô từ đợt trước không được tính: phải bước ra, vào lại và dừng một nhịp. ▶ của đội trưởng luôn dùng được, kể cả khi chưa bé nào được tính (chơi một mình thì bé là đội trưởng). Khách chạm ▶ thì chỉ đọc V8, đợt chưa bắt đầu | vitest + e2e |
-| AC-102-4-3 | PD-631 §2 · PD-876 · PD-891 | Chuẩn bị | Bé được tính ở ô 🛡, ⚔️ hoặc 💚, chưa được tính, hoặc không đứng ô nào | Chỉ khi đã được tính thì ô mới sáng và hiện chân dung bé (đứng sẵn từ đợt trước hay chưa đủ nhịp: ô không sáng, không chân dung); không cộng chỉ số, không khoá chiêu, không ép mỗi bé một ô; nhiều bé một ô được; đợt tới thì bé đi lại tự do | vitest + e2e |
+| AC-102-4-3 | PD-631 §2 · PD-876 · PD-891 · PD-915 | Chuẩn bị | Bé được tính ở ô 🛡, ⚔️ hoặc ➕ (dấu cộng xanh lá), chưa được tính, hoặc không đứng ô nào | Chỉ khi đã được tính thì ô mới sáng và hiện chân dung bé (đứng sẵn từ đợt trước hay chưa đủ nhịp: ô không sáng, không chân dung); không cộng chỉ số, không khoá chiêu, không ép mỗi bé một ô; nhiều bé một ô được; đợt tới thì bé đi lại tự do | vitest + e2e |
 | AC-102-4-4 | H1 · PD-631 §2 | Đợt bắt đầu | Quái xuất hiện | Quái vào từ cửa của đường, đi theo đường tới cổng, không xuyên tường; đường thấy được trên map trước khi quái ra | vitest sim + ảnh |
 | AC-102-4-5 | H1 · PD-631 §2 | Quái đang đi tới cổng | Bé đứng xa / bé tới gần hoặc đánh nó | Bé xa: quái đi tiếp tới cổng. Bé gần hoặc đánh: quái đánh bé; bé đi khỏi hoặc ngã thì quái quay lại đường. Khoảng «gần»: BALANCE mục 2.2 (đề xuất, chưa đo) | vitest sim |
 | AC-102-4-6 | PD-631 §2 · PD-733 | Đợt đang chạy | Quái cuối của đợt bị hạ | Đợt kế không ra trước khi đợt hiện tại hạ hết; sang quãng chuẩn bị; dãy chấm đợt sáng thêm một | vitest sim |
@@ -233,7 +233,7 @@ Không mở ở bản này (PD-884). Không viết AC chơi 4–6; chỉ có AC 
 | Ảnh thẻ chế độ Giữ Cổng | 1 | Dom | dùng ở danh sách #55a |
 | Hình nhỏ cách chơi (AC-102-1-3) | 3 | Dom | không chữ |
 | Cổng 3 trạng thái: sáng, mờ, tối | 3 | Dom | phong cách anh hùng ngầu, không đổ nát máu me |
-| Nền map: đường quái đi, cửa vào, 3 ô vai 🛡 ⚔️ 💚 | 1 map | Dom + Dev | ưu tiên gạch / đồ vật sẵn có |
+| Nền map: đường quái đi, cửa vào, 3 ô vai 🛡 ⚔️ ➕ (dấu cộng xanh lá) | 1 map | Dom + Dev | ưu tiên gạch / đồ vật sẵn có |
 | Icon HUD: thanh sáng, chấm đợt, ▶, icon boss nhỏ | 1 bộ | Dom | |
 | Icon quái từng đợt | theo bảng đợt | Dev | dùng hình quái sẵn có |
 | Hình trang trí phần thưởng lần đầu | 1 | Dom | theo PD-880 |
@@ -307,6 +307,7 @@ Cột «Gốc» của từng AC là chiều AC → nguồn. Bảng dưới là c
 | PD-895 | 1 | 2-8 |
 | PD-891 | 2 | 4-2, 4-3 |
 | PD-902 | 2 | 6-1, 6-2 |
+| PD-915 | 1 | 4-3 |
 
 Tổng 66 AC; AC không có gốc Harry / PD: 0.
 
@@ -321,7 +322,7 @@ Tổng 66 AC; AC không có gốc Harry / PD: 0.
 | Q-3 | Quái tới cổng thì đứng đánh mãi hay đánh một cái rồi biến mất? Cổng có tự hồi giữa hai đợt không? | PD-874: Nhận mặc định |
 | Q-4 | Bé bị hạ thì sao (hiện chơi một mình là làm lại cả màn)? | PD-875: Nhận, thêm: một lần ngã khi cổng đầy không làm thua |
 | Q-5 | Đợt bắt đầu khi nào? Một bé bỏ máy thì ai bấm? | PD-876: Nhận, thêm: dừng một nhịp mới tính |
-| Q-6 | Ô 🛡 ⚔️ 💚 có cộng sức mạnh không, có ép mỗi bé một ô không? | PD-876: Nhận mặc định |
+| Q-6 | Ô 🛡 ⚔️ ➕ có cộng sức mạnh không, có ép mỗi bé một ô không? | PD-876: Nhận mặc định |
 | Q-7 | Hạ quái ở Giữ Cổng có tính cho nhiệm vụ cốt truyện, hợp đồng không? | PD-877: Nhận mặc định |
 | Q-8 | Boss nhỏ cuối là trùm có sẵn hay tinh anh to? | PD-878: Nhận mặc định |
 | Q-9 | Trùm ngất đúng lúc cổng hết máu | PD-878: Nhận mặc định |
@@ -348,6 +349,7 @@ Tổng 66 AC; AC không có gốc Harry / PD: 0.
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.04 | 2027-01-01 | K-260101-73: PD-915: ô 💚 thành ô ➕ dấu cộng xanh lá (bảng ô vai, AC-102-4-3, hình cần vẽ, Q-6); +PD-915 ở cột Gốc 4-3 và ma trận. Không đổi số AC, không đổi luật | (BA) Celine |
 | v1.03 | 2027-01-01 | K-260101-61: PD-895 (AC-102-2-8, +V10, AC-102-9-2 thành V1–V10), PD-902 (AC-102-6-1, 6-2); các chỗ «TBD, Kane» trỏ BALANCE-101-102 v1.01 (chưa đo): AC-102-2-4, 2-5, 2-9, 3-2, 3-3, 4-2, 4-5, 4-7, 4-8, 5-7, 6-4 | (BA) Celine |
 | v1.02 | 2027-01-01 | K-260101-47: PD-891 (AC-102-4-2, 4-3, mục 4, mục 10 đóng Q-19), PD-884 (AC-102-2-8, số chơi, mục 2.4, 7, 8) | (BA) Celine |
 | v1.01 | 2027-01-01 | K-260101-37: theo PD-873..882 bỏ [TẠM] ở 20 AC, thêm AC-102-2-9 (sức quái theo cấp), lần thắng lại có vàng, mục 9 sinh lại, mục 10 đóng Q-1..Q-18 + Q-19 | (BA) Celine |
