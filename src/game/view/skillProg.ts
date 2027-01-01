@@ -3,7 +3,7 @@
 import type { SkillFxConfig } from '@/content/skillFxSchemas';
 
 /** `kit_<nghề>_<hệ>_<mốc>` (+ vũ khí biến thể, + `_hit`); `_counter` / `_wrap` / `_bind` không khớp (không phải chiêu chính). */
-export const KIT_FX_RE = /^kit_(?:guardian|mage|ranger|assassin|alchemist)_(kim|tho|lua|bang|set|gio|thucvat|am|doc|yduoc)_(10|20|30|40|50)(?:_(?:hammer|scepter|gun|crossbow|beam_cannon|shuriken|claw|cauldron|bubbler)(?:_v1)?)?(_hit)?$/;
+export const KIT_FX_RE = /^kit_(?:guardian|mage|ranger|assassin|alchemist|beastmaster)_(kim|tho|lua|bang|set|gio|thucvat|am|doc|yduoc|sinhvat)_(10|20|30|40|50)(?:_(?:hammer|scepter|gun|crossbow|beam_cannon|shuriken|claw|cauldron|bubbler|beaststaff|vinewhip)(?:_v1)?)?(_hit)?$/;
 
 /** Sát Thủ (K-251231-847): Phi Tiêu / Móng Vuốt chưa có hình riêng → dùng hình gốc cùng chiêu. null = không phải biến thể Sát Thủ. */
 export const assassinBaseClip = (id: string): string | null => /^(kit_assassin_(?:am|gio)_\d0)_(?:shuriken|claw)$/.exec(id)?.[1] ?? null;

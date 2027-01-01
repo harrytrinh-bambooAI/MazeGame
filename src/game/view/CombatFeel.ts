@@ -28,8 +28,8 @@ const DEBRIS: Record<string, number> = {
   village: 0xc9a36b,
 };
 
-/** Hệ màu hạt hạ quái theo nghề (palette skillFx): Sát Thủ = đom đóm tím Ám (AC-096-12-7), Dược Sĩ = đom đóm lime Độc dược (DUOC-SI-ART-097 §2 #9); nghề khác = màu mặc định. */
-export const KILL_ELEMENT: Partial<Record<string, string>> = { assassin: 'am', alchemist: 'doc' };
+/** Hệ màu hạt hạ quái theo nghề (palette skillFx): Sát Thủ = đom đóm tím Ám (AC-096-12-7), Dược Sĩ = đom đóm lime Độc dược (DUOC-SI-ART-097 §2 #9), Gọi Thú = hổ phách Sinh Vật; nghề khác = màu mặc định. */
+export const KILL_ELEMENT: Partial<Record<string, string>> = { assassin: 'am', alchemist: 'doc', beastmaster: 'sinhvat' };
 
 export interface FeelHost {
   scene: Phaser.Scene;

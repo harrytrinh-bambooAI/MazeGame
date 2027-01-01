@@ -71,6 +71,7 @@ import { exitGuide, exitGuideText, resumeGateRegion } from '../view/exitGuide';
 import { frameSource } from '../assets/AssetLoader';
 import { shouldAutoRead, speech } from '@/app/speech';
 import { PartyMarks } from '../view/partyMarks';
+import { BeastView } from '../view/beastView';
 import { MAX_GHOSTS, RaceView } from '../view/RaceView';
 import { PILLAR_BELL, purifyBursts, purifyToast } from '../view/bossPurify';
 import { clearCartLane, ghostRivals, raceRecords } from '@/app/raceStore';
@@ -124,6 +125,7 @@ export class MazeScene extends Phaser.Scene {
   private mkHeroView: ((h: World['heroes'][number]) => HeroView) | null = null;
   /** Ván chơi chung đang chạy (null = một mình). */
   party: PartyContext | null = null;
+  private beasts!: BeastView;
   private marks: PartyMarks | null = null;
   /** Emote đang vẽ trên đầu từng chỗ (test). */
   get partyEmotes(): readonly (string | null)[] {
@@ -336,6 +338,7 @@ export class MazeScene extends Phaser.Scene {
     const shooter = this.world.enemies.find((e) => e.def.attack.projectileSpeed)?.def.atlas ?? null;
     this.fx = new FxView(this, shooter, () => !!app.store.get().settings.reduceMotion);
     this.fx.setSkillFx(app.content.skillFx); // chiêu mạnh dần theo mốc (FX-PROGRESSION-094)
+    this.beasts = new BeastView(this, { reduceMotion: () => !!app.store.get().settings.reduceMotion, heroSprite: (seat) => this.heroViews[seat]?.sprite });
     this.engineFx = new EngineFxView(this, this.fx, () => !!app.store.get().settings.reduceMotion);
     this.fog = new FogView(this, this.world);
     this.bossView = null;
@@ -827,6 +830,7 @@ export class MazeScene extends Phaser.Scene {
     this.fx.syncTethers(this.world.enemies);
     this.fx.syncHeroShots(this.world.heroShots, alpha, (seat) => this.world.heroes[seat]?.weapon);
     this.fx.update(now);
+    this.beasts.sync(this.world, alpha);
     if (this.shadows.length) this.shadows = this.shadows.filter((x) => this.world.time < x.until || (x.s.destroy(), false));
     this.feel.frame();
     this.levelView.sync();
@@ -960,7 +964,11 @@ export class MazeScene extends Phaser.Scene {
         const flipY = ev.facing.x < 0;
         const hx = actor.pos.x;
         const hy = actor.pos.y - 16;
-        if (actor.weapon === 'sword') fx.skillClip('sword_slash', hx, hy, { rot, flipY, pivot: [40, 66] });
+        if (actor.weapon === 'vinewhip') {
+          // Tay ở điểm (20, 64), tầm trong khung 70 px (ART-099-FX §3).
+          const range = app.content.combat.vinewhip.range * (1 + actor.shotRange);
+          fx.skillClip('vinewhip_lash', hx, hy, { rot, flipY, pivot: [20, 64], radius: (range * 54) / 70 });
+        } else if (actor.weapon === 'sword') fx.skillClip('sword_slash', hx, hy, { rot, flipY, pivot: [40, 66] });
         else if (actor.weapon === 'hammer') {
           fx.skillClip('hammer_swing', hx, hy, { rot, flipY, pivot: [52, 84] });
           const c = app.content.combat.hammer;
@@ -971,7 +979,13 @@ export class MazeScene extends Phaser.Scene {
       case 'heroShot':
         if (mine) app.coach.signal('attack');
         break;
-      case 'heroShotGone':
+      case 'heroShotGone': {
+        // GT-9: thú chớp cắn rồi tan; Trượng Bạn Thú nổ vùng bằng clip riêng.
+        const animal = this.beasts.shotGone(ev);
+        if (ev.fx === 'beast_pup') break;
+        if (animal === 'cub' && fx.skillClip(`${ev.fx}_hit`, ev.x, ev.y - 20, { radius: 54 * 0.7 })) break;
+        if (ev.aoe > 0 && fx.shots.get(ev.id)?.getData?.('wp') === 'beaststaff' && fx.skillClip('beaststaff_slam', ev.x, ev.y, { radius: ev.aoe })) break;
+        if (fx.shots.get(ev.id)?.anims.currentAnim?.key === 'fx_beastmaster.whistle_wave.side' && fx.skillClip('whistle_hit', ev.x, ev.y - 20)) break;
         // Chiêu có clip "trúng" riêng (<fx>_hit trong fx_skills, IN-41a): nổ vùng phóng theo bán kính nổ; không có → hiệu ứng cũ.
         if (fx.skillClip(`${ev.fx}_hit`, ev.x, ev.aoe > 0 ? ev.y : ev.y - 20, { radius: ev.aoe > 0 ? ev.aoe : undefined })) break;
         fx.prog.layers(ev.fx, ev.x, ev.y - 20); // chiêu kit_* chưa có clip trúng riêng: thêm vòng + lõi + hạt theo mốc tại chỗ trúng (hình trúng cũ vẫn giữ)
@@ -983,6 +997,15 @@ export class MazeScene extends Phaser.Scene {
         }
         fx.oneShot(ev.aoe > 0 ? 'fire_burst' : ev.fx.startsWith('light') || ev.fx.startsWith('fire') ? 'hit_magic' : 'hit_ranger', ev.x, ev.y, ev.aoe > 0 ? 1.2 : 0.8);
         break;
+      }
+      case 'beastAct': {
+        const { clip } = this.beasts.act(ev.id);
+        if (clip) {
+          const b = this.world.beasts.find((x) => x.id === ev.id);
+          fx.skillClip(clip, ev.x, ev.y, { radius: b?.r, noProg: true });
+        }
+        break;
+      }
       case 'skillCast': {
         const art = app.content.skills.get(ev.skillId)?.art ?? ev.skillId; // chiêu nhập môn mượn hình chiêu mốc (S98-27)
         if (mine) app.coach.signal('skill');
@@ -990,7 +1013,7 @@ export class MazeScene extends Phaser.Scene {
         if (mine) haptic(app.store.get().settings, 18);
         fx.skillCast(art, actor.pos.x, actor.pos.y, actor.facing);
         // Khiên quanh bé / chiêu bắn tại nòng: vòng + lớp sáng + lõi + hạt theo mốc (chiêu bắn có thể dùng đạn tên khác kit_*, nên vẽ lúc tung chứ không chờ đạn).
-        if (ev.behavior === 'shield' || ev.behavior === 'shield_slam') fx.prog.layers(art, actor.pos.x, actor.pos.y - 28);
+        if (ev.behavior === 'shield' || ev.behavior === 'shield_slam' || ev.behavior === 'beast_call' || ev.behavior === 'beast_rush') fx.prog.layers(art, actor.pos.x, actor.pos.y - 28);
         else if ((ev.behavior === 'power_shot' && !assassinBaseClip(art)) || ev.behavior === 'bounce_shot') fx.prog.layers(art, actor.pos.x + actor.facing.x * 28, actor.pos.y - 28 + actor.facing.y * 18);
         this.castFrom = { hero: actor, x: actor.pos.x, y: actor.pos.y };
         this.lastCastId = art; // sự kiện dash / tường / bẫy trói không mang id chiêu (golden băm) → lớp hình nhớ chiêu vừa tung
@@ -1010,7 +1033,9 @@ export class MazeScene extends Phaser.Scene {
         fx.skillZone(ev, this.zoneFollow(ev));
         break;
       case 'strike': {
-        fx.skillStrike(ev);
+        // Vật thú đã có nền của nó: đòn rơi chỉ làm con thú ra đòn, không vẽ chồng thêm một vòng.
+        if (ev.fx.startsWith('kit_beastmaster_')) this.beasts.strike(this.world, ev);
+        else fx.skillStrike(ev);
         if (ev.fx.startsWith('kit_alchemist_')) fx.skillClip('alc_bubble_pop', ev.x, ev.y, { radius: ev.radius });
         this.shake(120, 0.003);
         sfx.clang();
@@ -1052,9 +1077,16 @@ export class MazeScene extends Phaser.Scene {
       case 'skillBounce':
         fx.bounceTrail(ev);
         break;
-      case 'enemyStunned':
-        fx.stunStar(ev.x, ev.y); // K-643: khung icons_skills.mark_stun thay glyph chữ
+      case 'enemyStunned': {
+        // Trói của Gọi Thú (chiêu, vật thú, Roi Dây) = dây quấn quái; sự kiện không mang ghế nên xét chiêu vừa tung / chỗ đứng / bé cầm roi.
+        const e = this.world.enemies.find((x) => x.uid === ev.uid);
+        const vine =
+          this.lastCastId.startsWith('kit_beastmaster_') ||
+          this.world.beasts.some((b) => Math.hypot(b.x - ev.x, b.y - ev.y) <= b.r + (e?.radius ?? 0)) ||
+          this.world.heroes.some((h) => h.weapon === 'vinewhip' && h.state === 'attack');
+        if (!(vine && e && this.beasts.root(e, this.world.time + ev.ms))) fx.stunStar(ev.x, ev.y); // K-643: khung icons_skills.mark_stun thay glyph chữ
         break;
+      }
       case 'heroHeal':
         fx.number(ev.x, ev.y, `+${ev.amount}`, '#9BFF3C');
         break;

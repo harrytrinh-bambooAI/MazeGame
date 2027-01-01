@@ -59,9 +59,8 @@ describe('FX-PROGRESSION-094 · chiêu mạnh dần theo mốc', () => {
     expect(kitFxOf('fireball_1_v')).toBeNull();
   });
   it('mọi chiêu mốc + biến thể trong classKit đều có kế hoạch vẽ', () => {
-    // Gọi Thú: hình hiệu ứng chiêu (KIT_FX_RE) là GT-9 — bỏ bộ lọc ở đó.
-    const all = [...content.classKit.skills, ...content.classKit.weaponSkills].filter((s) => s.classId !== 'beastmaster');
-    expect(all.length).toBeGreaterThanOrEqual(112);
+    const all = [...content.classKit.skills, ...content.classKit.weaponSkills];
+    expect(all.length).toBeGreaterThanOrEqual(142);
     for (const s of all) expect(planProg(cfg, s.id, false), s.id).not.toBeNull();
   });
   it('planProg: hạt = bảng; giảm chuyển động bỏ hạt + đuôi mờ, giữ vòng + lớp sáng', () => {
