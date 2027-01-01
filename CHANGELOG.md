@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- (Tài liệu, chơi chung 4–6 bé) Viết yêu cầu cho ván đội tới 6 bé của bản 1.0.1: từ sảnh tới màn kết quả, mỗi bé một màu và số, rớt mạng hay bạn về sớm vẫn chơi tiếp; game chưa đổi (K-260101-37).
 - (Tài liệu, Giữ Cổng và Gọi Thú) Yêu cầu khớp các điều đã chốt: cần mạng, thắng lại có ít vàng, quái theo cấp bé, thú cưng đánh theo công hiện tại của bé; game chưa đổi (K-260101-37).
 - (Tài liệu, Giữ Cổng) Chốt cách chơi bản 1.0.2: một mình cũng chơi được (cần mạng), ngã thì đứng dậy cạnh cổng, thắng lại vẫn có ít vàng; game chưa đổi (K-260101-32).
 - (Tài liệu, Giữ Cổng) Viết yêu cầu cho chế độ «Giữ Cổng» của bản 1.0.2: chọn chế độ bằng hình, cùng giữ cổng qua từng đợt quái cho 1 đến 3 bé, thua thì thử lại không mất đồ; còn vài câu chờ chốt, game chưa đổi (K-260101-29).
