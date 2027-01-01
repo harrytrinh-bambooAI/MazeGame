@@ -1,4 +1,4 @@
-Phiên bản: v1.05 · 2027-01-01
+Phiên bản: v1.06 · 2027-01-01
 
 # 0.9.9 · Người Gọi Thú (hệ Sinh Vật + Thực vật) · User Story + AC Dev-Ready
 
@@ -204,7 +204,7 @@ Nguồn: TP mục 7, bảng "Người Gọi Thú" (16 nút; bảng 5 hướng �
 | AC-099-8-7 | `he1.f0` / `he1.f1` | Mua một trong hai | Tung chiêu chủ [TẠM] (Kane) | Gấu Chắn: gấu phụ đứng 4 s; hoặc Dây Siết: trói 3 s; mua cái này thì cái kia khoá | vitest |
 | AC-099-8-8 | `vk1.*` | Cầm Còi Thú | Tính chỉ số | Còi Vang: tầm sóng 5,5 ô; Còi Gấp: thú nhỏ lao nhanh hơn 6 % [TẠM] | vitest |
 | AC-099-8-9 | `vk2.*` · PD-596 | Cầm Trượng | Đo đòn thường | Chỉ Thú: sát thương đòn thường +8 %; Chỉ Rộng: bán kính +0,5 ô. Ben xác nhận tham số có tác dụng với vũ khí này (Q-Ben-3) | vitest sim |
-| AC-099-8-10 | `vk3.*` | Cầm Roi | Đo đòn thường | Roi Dài: tầm 3,5 ô; Roi Trói: trói 0,6 s (PD-823); Roi Hoa: hồi nhẹ bạn gần [TẠM] (Kane: %, tầm); hai nút cuối chọn 1 | vitest sim |
+| AC-099-8-10 | `vk3.*` | Cầm Roi | Đo đòn thường | Roi Dài: tầm 3,5 ô; Roi Trói: trói 0,6 s (PD-823); Roi Hoa: đòn roi trúng thì bé cầm Roi và bạn trong 160 px hồi 1 % máu tối đa, giãn 2 s, chơi một mình vẫn hồi (PD-835) [TẠM]; hai nút cuối chọn 1 | vitest sim |
 | AC-099-8-11 | TP AC-TP-18 | Có nút vũ khí | Cầm vũ khí khác loại | Chỉ số và hành vi y như chưa mua | vitest |
 | AC-099-8-12 | `ht1.*` | Mua 3 nút, cầm bất kỳ vũ khí | Tính chỉ số | `def` +7,5 %, tốc +6 %, hồi máu +0,0075 [TẠM] | vitest `characterStats` |
 | AC-099-8-13 | luật cứng | 667×375, 932×430 | Mở cây | 16 nút ≥ 44 px, icon trước chữ, không cuộn dọc, hình khác 5 cây kia | e2e |
@@ -314,6 +314,7 @@ Nguồn: TP mục 7, bảng "Người Gọi Thú" (16 nút; bảng 5 hướng �
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.06 | 2027-01-01 | K-251231-942: AC-099-8-10 Roi Hoa hồi cả bé cầm Roi (PD-835). TC kéo theo: 8-10 | (PO) Mia |
 | v1.05 | 2027-01-01 | K-251231-932: sửa AC-099-10-5 và bảng đối chiếu, bỏ «dễ thương» (PD-832). TC kéo theo: 10-5 | (PO) Mia |
 | v1.04 | 2027-01-01 | K-251231-920: AC-099-8-10 Roi Trói 1,0 → 0,6 s (PD-823). TC kéo theo: 8-10 | (PO) Mia |
 | v1.03 | 2026-12-31 | K-251231-830: PO duyệt; AC-099-9-6 đổi `hello.f` → `hello.x`; đóng Q-Mia-6 (PD-784). TC kéo theo: 9-6 | (PO) Mia |

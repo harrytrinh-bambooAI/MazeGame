@@ -1,5 +1,5 @@
 # Số liệu chiêu Người Gọi Thú (S99-03)
-Phiên bản: v1.02 · 2027-01-01 · khớp mã và PD-822..827 (K-251231-925)
+Phiên bản: v1.03 · 2027-01-01 · PD-835, PD-836 (K-251231-942) · trước đó v1.02 khớp mã và PD-822..827
 Tác giả: (BA) Kane (BA-2) · thẻ K-251231-917, -925 · **mọi số là [TẠM]**, chưa đo bằng bot, chờ Ben soát và Helen / Tiara đo.
 Nguồn: `US-099-GOI-THU.md` v1.03 (099-2..5, 7, 8; Q-Kane-1, 2, 3); `GAMEPLAY-NEXT-PLAN.md` 0B.1, 0B.2; `TRAN-PHAI-ASCENDANCY.md` mục 7; `PO-DECISIONS.md` PD-661, 729, 743, 746, 777, 783, 807; `BALANCE-NEW-CLASSES.md` v1.03 mục 2; số đang chạy `origin/rc/0.9.8` (`classKit.json`, `combat.json`); `K881-BALANCE2.md` (`origin/docs/tc-093`). v1.02 thêm: `TECH-099-GOI-THU.md` mục 5; soát K-251231-928 của Ben; mã `origin/rc/0.9.9` @ `0858eda1` (`beasts.ts`, `skills.ts`), khuôn dữ liệu `origin/feat/gt1-class-099` @ `a674539a`.
 
@@ -81,7 +81,7 @@ Thẻ ghi 4 chiêu cây; PLAN thật có 6 ô "a/b/c" (5 chiêu cây và Bầy S
 | Rừng Thú | rừng rộng (224), trói ngắn | sát người, mỗi đợt trói 0,7 s |
 | Cây Sinh Mệnh | vùng rộng (256), trói 1,2 s | sát người, trói 2,2 s |
 
-### 2.3 16 nút cây: số đổi gì (mọi số [TẠM])
+### 2.3 16 nút cây: số đổi gì (Mia duyệt PD-836; mọi số [TẠM] tới khi đo bot)
 Giá và tên theo `TRAN-PHAI-ASCENDANCY.md` mục 7, khoá theo `TECH-099-GOI-THU.md` 5.4. Khoá ghi «mới» chưa có trong mã (GT-7 thêm). Mã nhân `range` theo tỉ lệ (`× (1 + δ)`), nên số «+0,5 ô» phải đổi ra tỉ lệ.
 
 | Nút | Giá | Khoá, δ | Ra số | So nghề cũ |
@@ -106,7 +106,7 @@ Giá và tên theo `TRAN-PHAI-ASCENDANCY.md` mục 7, khoá theo `TECH-099-GOI-T
 ### 2.4 Chỉ số gốc nghề (PD-822, [TẠM])
 Máu 90 + 10/cấp · công 14 + 3/cấp · mana 100 + 8/cấp · giáp 4 + 0,9/cấp · tốc 205 · hồi mana 3 · `cdr` 10 % (đã nằm trong `classKit.classes`).
 
-### 2.5 Ba nút còn thiếu số (PD-827, [TẠM])
+### 2.5 Ba nút còn thiếu số (PD-827; Mia duyệt PD-835, 836; [TẠM] tới khi đo bot)
 Chiêu phụ: phím L, `castMs` 300, `unlock` `talent_aux`; chép từ `talents.json:aux`. Hồi thực = hồi × 0,9 (`cdr` nghề).
 
 | Nút | Hành vi | Mana | Hồi (ms) | Đặt trước (ô) | Bán kính (px) | Thời gian (ms) | Tác dụng | Nguồn so ở nghề cũ |
@@ -120,12 +120,12 @@ Chiêu phụ: phím L, `castMs` 300, `unlock` `talent_aux`; chép từ `talents.
 
 | `vk3.f1` Roi Hoa | Số | Nguồn so |
 |---|---|---|
-| % hồi | 1 % máu tối đa của mỗi bạn được hồi | một nhịp Vùng Hồi (1 %) |
-| Tầm tới bạn | 160 px (2,5 ô) quanh bé cầm Roi | bán kính Vùng Hồi |
+| % hồi | 1 % máu tối đa của mỗi bé được hồi, **kể cả bé cầm Roi** (PD-835) | một nhịp Vùng Hồi (1 %) |
+| Tầm | bé cầm Roi và bạn trong 160 px (2,5 ô) quanh bé | bán kính Vùng Hồi |
 | Giãn cách | 2000 ms, kích khi đòn roi trúng | `healPct` theo đòn tối đa 1 lần mỗi giây; ở đây thưa gấp đôi |
 
-- Tối đa 0,5 % mỗi giây cho mỗi bạn (2 bạn là 1 %), dưới Hồi Thú (0,75 % luôn bật, cũng 2 điểm).
-- Giả định: **không hồi cho chính bé** (US ghi «bạn gần»), chơi một mình thì nút không có tác dụng. Chờ Mia.
+- Tối đa 0,5 % mỗi giây cho mỗi bé, dưới Hồi Thú (0,75 % luôn bật, cũng 2 điểm).
+- Chơi một mình: nút vẫn có ích vì hồi cho chính bé (PD-835).
 - Mã chưa có tên tham số cho Roi Hoa; GT-7 đặt. Không có trong JSON.
 
 ## 3. Đòn thường 3 vũ khí
@@ -165,7 +165,6 @@ Kết quả: dps 66%..73% Pháp Sư · giờ tối đa +22%. **Pháp Sư dẫn �
 ## 5. Còn mở
 | Ai | Việc |
 |---|---|
-| Mia | Roi Hoa có hồi cho chính bé không (đang ghi: không); duyệt số mục 2.3, 2.5 |
 | Justin (GT-3, GT-7) | thêm `beastEvery`, `beastMul`, `rootMs` cận chiến, `ranged.whistle` / `beaststaff`, `vinewhip` vào khuôn; P1 gấu giữ quái (không đổi số) |
 | Helen / Tiara | đo theo điều kiện PD-826 (dưới) |
 
@@ -179,6 +178,7 @@ Nạp thử 01/01: ghép JSON vào dữ liệu của `a674539a` rồi `getConten
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.03 | 2027-01-01 | K-251231-942: Roi Hoa hồi cả bé cầm Roi (PD-835); duyệt số mục 2.3, 2.5 (PD-836); số không đổi | (PO) Mia |
 | v1.02 | 2027-01-01 | K-251231-925: đổi hành vi 25 dòng (7 `beast_rush`, 18 `beast_call`), thêm `summon`, `form`, `grove`; hồi 500 ms × 1 %; Trượng theo `ranged.flask`, Roi ở `combat.vinewhip`; bỏ tham số mã không đọc; số `he1.f0`, `he1.f1`, Roi Hoa, bảng 16 nút; số 30 ô không đổi | (BA) Kane |
 | v1.01 | 2027-01-01 | K-251231-920: PD-822..827 (chỉ số gốc, Roi Trói + 0,1 s, Sói Con / Sói Đàn, 6 ô a/b/c, điều kiện đo, số còn thiếu); số 30 ô không đổi | (PO) Mia |
 | v1.00 | 2027-01-01 | K-251231-917: tạo mới (30 ô, nhập môn, đòn thường, ước sát thương) | (BA) Kane |
