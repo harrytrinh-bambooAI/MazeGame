@@ -20,250 +20,10 @@
     "h": 128
    }
   },
-  "alchemist_female_bo": {
-   "frame": {
-    "x": 124,
-    "y": 2,
-    "w": 118,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 5,
-    "y": 0,
-    "w": 118,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   }
-  },
-  "alchemist_female_kem": {
-   "frame": {
-    "x": 246,
-    "y": 2,
-    "w": 118,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 5,
-    "y": 0,
-    "w": 118,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   }
-  },
-  "alchemist_female_sua": {
-   "frame": {
-    "x": 368,
-    "y": 2,
-    "w": 118,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 5,
-    "y": 0,
-    "w": 118,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   }
-  },
   "alchemist_male": {
    "frame": {
-    "x": 490,
-    "y": 2,
-    "w": 118,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 5,
-    "y": 0,
-    "w": 118,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   }
-  },
-  "alchemist_male_bo": {
-   "frame": {
-    "x": 612,
-    "y": 2,
-    "w": 118,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 5,
-    "y": 0,
-    "w": 118,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   }
-  },
-  "alchemist_male_kem": {
-   "frame": {
-    "x": 734,
-    "y": 2,
-    "w": 118,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 5,
-    "y": 0,
-    "w": 118,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   }
-  },
-  "alchemist_male_sua": {
-   "frame": {
-    "x": 856,
-    "y": 2,
-    "w": 118,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 5,
-    "y": 0,
-    "w": 118,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   }
-  },
-  "assassin_female_bo": {
-   "frame": {
-    "x": 2,
-    "y": 134,
-    "w": 118,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 5,
-    "y": 0,
-    "w": 118,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   }
-  },
-  "assassin_female_kem": {
-   "frame": {
     "x": 124,
-    "y": 134,
-    "w": 118,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 5,
-    "y": 0,
-    "w": 118,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   }
-  },
-  "assassin_female_sua": {
-   "frame": {
-    "x": 246,
-    "y": 134,
-    "w": 118,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 5,
-    "y": 0,
-    "w": 118,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   }
-  },
-  "assassin_male_bo": {
-   "frame": {
-    "x": 368,
-    "y": 134,
-    "w": 118,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 5,
-    "y": 0,
-    "w": 118,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   }
-  },
-  "assassin_male_kem": {
-   "frame": {
-    "x": 490,
-    "y": 134,
-    "w": 118,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 5,
-    "y": 0,
-    "w": 118,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   }
-  },
-  "assassin_male_sua": {
-   "frame": {
-    "x": 612,
-    "y": 134,
+    "y": 2,
     "w": 118,
     "h": 128
    },
@@ -282,68 +42,8 @@
   },
   "beastmaster_female": {
    "frame": {
-    "x": 734,
-    "y": 134,
-    "w": 118,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 5,
-    "y": 0,
-    "w": 118,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   }
-  },
-  "beastmaster_female_bo": {
-   "frame": {
-    "x": 856,
-    "y": 134,
-    "w": 118,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 5,
-    "y": 0,
-    "w": 118,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   }
-  },
-  "beastmaster_female_kem": {
-   "frame": {
-    "x": 2,
-    "y": 266,
-    "w": 118,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 5,
-    "y": 0,
-    "w": 118,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   }
-  },
-  "beastmaster_female_sua": {
-   "frame": {
-    "x": 124,
-    "y": 266,
+    "x": 246,
+    "y": 2,
     "w": 118,
     "h": 128
    },
@@ -362,68 +62,8 @@
   },
   "beastmaster_male": {
    "frame": {
-    "x": 246,
-    "y": 266,
-    "w": 118,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 5,
-    "y": 0,
-    "w": 118,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   }
-  },
-  "beastmaster_male_bo": {
-   "frame": {
     "x": 368,
-    "y": 266,
-    "w": 118,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 5,
-    "y": 0,
-    "w": 118,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   }
-  },
-  "beastmaster_male_kem": {
-   "frame": {
-    "x": 490,
-    "y": 266,
-    "w": 118,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 5,
-    "y": 0,
-    "w": 118,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   }
-  },
-  "beastmaster_male_sua": {
-   "frame": {
-    "x": 612,
-    "y": 266,
+    "y": 2,
     "w": 118,
     "h": 128
    },
@@ -442,48 +82,8 @@
   },
   "guardian_female": {
    "frame": {
-    "x": 734,
-    "y": 266,
-    "w": 118,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 5,
-    "y": 0,
-    "w": 118,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   }
-  },
-  "guardian_female_bo": {
-   "frame": {
-    "x": 856,
-    "y": 266,
-    "w": 118,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 5,
-    "y": 0,
-    "w": 118,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   }
-  },
-  "guardian_female_kem": {
-   "frame": {
-    "x": 2,
-    "y": 398,
+    "x": 490,
+    "y": 2,
     "w": 118,
     "h": 128
    },
@@ -502,48 +102,8 @@
   },
   "guardian_male": {
    "frame": {
-    "x": 124,
-    "y": 398,
-    "w": 118,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 5,
-    "y": 0,
-    "w": 118,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   }
-  },
-  "guardian_male_bo": {
-   "frame": {
-    "x": 246,
-    "y": 398,
-    "w": 118,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 5,
-    "y": 0,
-    "w": 118,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   }
-  },
-  "guardian_male_kem": {
-   "frame": {
-    "x": 368,
-    "y": 398,
+    "x": 2,
+    "y": 134,
     "w": 118,
     "h": 128
    },
@@ -562,48 +122,8 @@
   },
   "mage_female": {
    "frame": {
-    "x": 490,
-    "y": 398,
-    "w": 118,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 5,
-    "y": 0,
-    "w": 118,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   }
-  },
-  "mage_female_bo": {
-   "frame": {
-    "x": 612,
-    "y": 398,
-    "w": 118,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 5,
-    "y": 0,
-    "w": 118,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   }
-  },
-  "mage_female_sua": {
-   "frame": {
-    "x": 734,
-    "y": 398,
+    "x": 124,
+    "y": 134,
     "w": 118,
     "h": 128
    },
@@ -622,48 +142,8 @@
   },
   "mage_male": {
    "frame": {
-    "x": 856,
-    "y": 398,
-    "w": 118,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 5,
-    "y": 0,
-    "w": 118,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   }
-  },
-  "mage_male_bo": {
-   "frame": {
-    "x": 2,
-    "y": 530,
-    "w": 118,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 5,
-    "y": 0,
-    "w": 118,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   }
-  },
-  "mage_male_sua": {
-   "frame": {
-    "x": 124,
-    "y": 530,
+    "x": 246,
+    "y": 134,
     "w": 118,
     "h": 128
    },
@@ -682,48 +162,8 @@
   },
   "ranger_female": {
    "frame": {
-    "x": 246,
-    "y": 530,
-    "w": 118,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 5,
-    "y": 0,
-    "w": 118,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   }
-  },
-  "ranger_female_kem": {
-   "frame": {
     "x": 368,
-    "y": 530,
-    "w": 118,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 5,
-    "y": 0,
-    "w": 118,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   }
-  },
-  "ranger_female_sua": {
-   "frame": {
-    "x": 490,
-    "y": 530,
+    "y": 134,
     "w": 118,
     "h": 128
    },
@@ -742,48 +182,8 @@
   },
   "ranger_male": {
    "frame": {
-    "x": 612,
-    "y": 530,
-    "w": 118,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 5,
-    "y": 0,
-    "w": 118,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   }
-  },
-  "ranger_male_kem": {
-   "frame": {
-    "x": 734,
-    "y": 530,
-    "w": 118,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 5,
-    "y": 0,
-    "w": 118,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   }
-  },
-  "ranger_male_sua": {
-   "frame": {
-    "x": 856,
-    "y": 530,
+    "x": 490,
+    "y": 134,
     "w": 118,
     "h": 128
    },
@@ -807,8 +207,8 @@
   "image": "icons_portraits@2x.png",
   "format": "RGBA8888",
   "size": {
-   "w": 976,
-   "h": 660
+   "w": 624,
+   "h": 264
   },
   "scale": "2"
  }

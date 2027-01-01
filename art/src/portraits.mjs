@@ -10,6 +10,8 @@ import { stillSvg } from '../../tools/asset-pipeline/lib/spec.mjs';
 import { ART_ROOT, C, Svg, cleanDir, line, ngon, poly, polyline, writeArt } from './lib.mjs';
 
 const ATLAS = 'icons_portraits';
+// Chân dung cặp ở tờ riêng, tải khi có bé đã đổi nghề (K-260101-117): bé không đổi nghề khỏi tải.
+const PAIR_ATLAS = 'icons_portraits_pairs';
 const CLASSES = {
   guardian: { col: '#2F6BFF', dark: '#14214F', acc: C.cyan },
   ranger: { col: '#2E8B57', dark: '#0F2E1F', acc: C.orange },
@@ -37,12 +39,13 @@ const PAIRS = fs.readdirSync(nodePath.join(ART_ROOT, 'spec')).map((f) => JSON.pa
 
 let n = 0;
 cleanDir(`icons/${ATLAS}`);
+cleanDir(`icons/${PAIR_ATLAS}`);
 for (const [cls, K] of Object.entries(CLASSES)) {
   const heroes = Object.entries(GENDERS).flatMap(([gender, g1]) => {
     const body = `${cls}_${g1}`;
-    return [...(K.pairsOnly ? [] : [{ name: `${cls}_${gender}`, hero: body }]), ...PAIRS.filter((p) => p.body === body).map((p) => ({ name: `${cls}_${gender}_${p.kid}`, hero: p.atlas }))];
+    return [...(K.pairsOnly ? [] : [{ name: `${cls}_${gender}`, hero: body }]), ...PAIRS.filter((p) => p.body === body).map((p) => ({ name: `${cls}_${gender}_${p.kid}`, hero: p.atlas, pair: true }))];
   });
-  for (const { name, hero: who } of heroes) {
+  for (const { name, hero: who, pair } of heroes) {
     const src = stillSvg(ART_ROOT, who);
     const s = new Svg(64);
     const hex = ngon(32, 32, 31, 6, -90);
@@ -60,9 +63,10 @@ for (const [cls, K] of Object.entries(CLASSES)) {
     s.add(poly(hex, 'none', { sw: 4.5 }));
     s.add(poly(ngon(32, 32, 28.6, 6, -90), 'none', { sw: 1.8, stroke: K.col }));
     s.add(polyline([hex[4], hex[5], hex[0]], K.acc, 2));
-    writeArt(`icons/${ATLAS}/${name}.svg`, String(s));
+    writeArt(`icons/${pair ? PAIR_ATLAS : ATLAS}/${name}.svg`, String(s));
     n++;
   }
 }
 writeArt(`spec/${ATLAS}.json`, JSON.stringify({ atlas: ATLAS, bundle: 'core' }, null, 2) + '\n');
+writeArt(`spec/${PAIR_ATLAS}.json`, JSON.stringify({ atlas: PAIR_ATLAS, bundle: 'lazy' }, null, 2) + '\n');
 console.log(`✓ ${ATLAS}: ${n} chân dung`);

@@ -3,7 +3,7 @@ import Phaser from 'phaser';
 import type { App } from '@/app/App';
 import { createAnimations, getManifest, makePlaceholders, preloadManifest, queueBundle } from '../assets/AssetLoader';
 import { COLORS, VIEW_H, ZOOM, layout } from '../config';
-import { pairReady, waitPair } from '@/assets/pairs';
+import { isPair, PAIR_PORTRAITS, pairReady, waitPair } from '@/assets/pairs';
 import { charAtlas } from '@/domain/character/look';
 import { dropPrefetched, genArgsFor, prefetchThenLaunch } from '../mazeGen/asyncLevel';
 import { isGeneratedLevelId } from '../mazeGen/levelWire';
@@ -45,8 +45,9 @@ export class BootScene extends Phaser.Scene {
       const art = c ? charAtlas(c) : '';
       const prev = lastArt.get(data.charId);
       lastArt.set(data.charId, art);
-      if (app.party || pairReady(art)) return open();
-      void waitPair(art, prev && prev !== art ? 3000 : 1500).then(() => current() && open());
+      const needs = isPair(art) ? [art, PAIR_PORTRAITS] : [art];
+      if (app.party || needs.every(pairReady)) return open();
+      void Promise.all(needs.map((n) => waitPair(n, prev && prev !== art ? 3000 : 1500))).then(() => current() && open());
     };
     app.bus.on('startLevel', start);
     app.bus.on('quitToTitle', () => {

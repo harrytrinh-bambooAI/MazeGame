@@ -32,6 +32,7 @@ import { onSafeAreaChange, safeArea } from '@/app/safeArea';
 import { getPotionPick, setPotionPick } from '@/app/potionPick';
 import { frameSource } from '../assets/AssetLoader';
 import { domIcon } from '@/assets/iconFrames';
+import { PAIR_PORTRAITS } from '@/assets/pairs';
 import { BUFFS, BUFF_IDS, type BuffId } from '@/sim/buffs';
 import { BUFF_LABEL, buffTexKey, ensureBuffTextures } from '../view/buffIcons';
 import { roleMarkOf } from '../view/roleMark';
@@ -1100,7 +1101,7 @@ export class HudScene extends Phaser.Scene {
   /** Chân dung nghề: atlas icons_portraits; Sát Thủ chưa có khung ở đó → đầu lấy từ atlas Dom `assassin_<m|f>` (cùng cách Icon của UI, K-596). */
   private portraitSrc(cls: string, g: string, kid?: Kid): { key: string; frame: string; head: boolean } | null {
     // HP-5: khung của bé đổi nghề chưa xuất → khung nghề.
-    const p = frameSource(this, 'icons_portraits', portraitFrame(cls, g, kid)) ?? frameSource(this, 'icons_portraits', portraitFrame(cls, g));
+    const p = frameSource(this, 'icons_portraits', portraitFrame(cls, g, kid)) ?? frameSource(this, PAIR_PORTRAITS, portraitFrame(cls, g, kid)) ?? frameSource(this, 'icons_portraits', portraitFrame(cls, g));
     if (p) return { ...p, head: false };
     const sx = g === 'f' || g === 'female' ? 'f' : 'm';
     const a = cls === 'assassin' ? (frameSource(this, heroAtlas('assassin', sx, kid), 'idle_down/00') ?? frameSource(this, heroAtlas('assassin', sx), 'idle_down/00')) : null;
