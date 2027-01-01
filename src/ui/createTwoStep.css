@@ -2,7 +2,8 @@
 .lobby-reg .ts { position: relative; display: grid; grid-template-columns: minmax(0, 195fr) minmax(0, 444fr); grid-template-rows: 46px minmax(0, 1fr); gap: 6px 10px; width: 100%; max-width: 860px; height: 100%; min-width: 0 }
 /* Chừa 56 px góc trái cho nút 🔄 Tải lại (.reload-chip, 48 px). */
 .ts-top { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-width: 0; padding-left: 56px }
-.ts-back { width: 46px; min-width: 46px; height: 46px; padding: 0; font-size: 22px }
+/* Hai lớp: phải thắng `padding` của `.btn`, không thì mũi tên bị đẩy lệch phải. */
+.ts .ts-back { display: grid; place-items: center; width: 46px; min-width: 46px; height: 46px; padding: 0; font-size: 22px }
 .ts-steps { display: flex; align-items: center; gap: 4px; color: var(--muted) }
 .ts-steps > span { display: flex; align-items: center; gap: 4px; padding: 3px 10px; border: 2px solid var(--line); border-radius: 999px; font-size: 13px }
 .ts-steps > span.on { color: var(--text); border-color: var(--cyan) }
@@ -32,6 +33,8 @@
 .lobby-reg .ts-gender { flex: none; min-height: 46px; min-width: 66px; padding: 0 8px; background: #1a1d40cc; color: var(--text); white-space: nowrap }
 .lobby-reg .ts-gender[aria-checked='true'] { color: var(--cyan); border-color: var(--cyan) }
 .lobby-reg .ts-row input.name { flex: 1; width: 0; min-width: 0; min-height: 46px; box-sizing: border-box; font-size: 1.05em; padding: 6px 12px; border-color: var(--cyan) }
+/* Viền chọn của ô tên sát mép, không đè lên nút «Nữ». */
+.lobby-reg .ts-row input.name:focus-visible { outline-offset: 0 }
 .ts-row .name-dice { flex: none; width: 46px; height: 46px }
 
 /* Bàn phím ảo (K-939 / K-260101-43): khung thấp chỉ giữ ô tên và nút chính. */
