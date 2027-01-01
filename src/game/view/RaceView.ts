@@ -12,12 +12,14 @@ import type { HeroInput } from '@/sim/types';
 import { Sfx } from '../audio/Sfx';
 import { STEP_MS, type World } from '@/sim/world';
 import { DEPTH, RES } from '../config';
+import { frameSource } from '../assets/AssetLoader';
 import { CLASS_GLYPH } from './partyMarks';
+import { CLASS_ICON } from '@/domain/character/packReveal';
 
 interface GhostSprite {
   track: GhostTrack;
   sprite: Phaser.GameObjects.Sprite;
-  tag: Phaser.GameObjects.Text;
+  tag: Phaser.GameObjects.Text | Phaser.GameObjects.Image;
   atlas: string | null;
   mine: boolean;
 }
@@ -86,12 +88,11 @@ export class RaceView {
       .setAlpha(0.42)
       .setTint(mine ? 0x9be7ff : 0xffe08a)
       .setDepth(DEPTH.fog + 10); // bóng ma phát sáng: thấy cả trong bóng tối
-    const tag = s.add
-      .text(0, 0, mine ? '👻' : (CLASS_GLYPH[cls] ?? '👻'), { fontSize: '22px' })
-      .setOrigin(0.5)
-      .setResolution(2)
-      .setAlpha(0.8)
-      .setDepth(DEPTH.fog + 11);
+    const icon = !mine && CLASS_ICON[cls] ? frameSource(s, 'icons_skills', CLASS_ICON[cls]) : null;
+    const tag = icon
+      ? s.add.image(0, 0, icon.key, icon.frame).setDisplaySize(26, 26)
+      : s.add.text(0, 0, mine || CLASS_ICON[cls] ? '👻' : (CLASS_GLYPH[cls] ?? '👻'), { fontSize: '22px' }).setOrigin(0.5).setResolution(2);
+    tag.setAlpha(0.8).setDepth(DEPTH.fog + 11);
     this.ghosts.push({ track, sprite, tag, atlas: atlas?.replace(/-\d+$/, '') ?? null, mine });
   }
 

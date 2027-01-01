@@ -16,6 +16,15 @@ export function dashDir(from: { x: number; y: number }, to: { x: number; y: numb
   return l < 8 ? facing : { x: x / l, y: y / l };
 }
 
+/** Chiêu của Người Gọi Thú, cả chiêu phụ Trấn Phái (`tal_…`, Dây Siết): trói thì quấn dây thay sao choáng. */
+export const isBeastCast = (id: string): boolean => /^(kit|tal)_beastmaster_/.test(id);
+
+/** Hình trúng đòn theo vũ khí đang cầm (vũ khí không có đạn); null = không vẽ thêm. */
+export const weaponHitClip = (weapon: string): string | null => (weapon === 'sword' || weapon === 'hammer' || weapon === 'vinewhip' ? `${weapon}_hit` : weapon === 'cauldron' ? 'alc_bubble_pop' : null);
+
+/** Gọi Thú, giảm chuyển động: khung đứng yên. Vùng = khung 0; đòn một lần = khung 1; Roi Hoa = khung 3 (hoa nở đủ, khung 1 bị thân bé che gần hết). */
+export const stillFrame = (clip: string, hold: boolean): number => (hold ? 0 : clip === 'vinewhip_bloom' ? 3 : 1);
+
 export function kitFxOf(id: string): { element: string; level: number } | null {
   const m = KIT_FX_RE.exec(id);
   return m ? { element: m[1]!, level: Number(m[2]) } : null;

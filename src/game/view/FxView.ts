@@ -10,7 +10,7 @@ import { frameSource } from '../assets/AssetLoader';
 import { CASTLE_FX, isMoonOrb, moonOrbClip, moonOrbLook, moonTrail, mouthAt, mouthGlow, resetRing, slideMarks, turnRingAlpha } from './castleFx';
 import { SkillProgView } from './skillProgView';
 import { isRushFx } from './beastView';
-import { assassinBaseClip } from './skillProg';
+import { assassinBaseClip, stillFrame } from './skillProg';
 import type { SkillFxConfig } from '@/content/skillFxSchemas';
 import { SWAMP_FX, burstParticle, chargeFill, chargeRadius, shieldArc, shieldFlashAlpha, sporeTrail } from './swampFx';
 
@@ -393,7 +393,7 @@ export class FxView {
     // Gọi Thú (ART-099-FX §3): giảm chuyển động thì nền vùng đứng khung 0, clip một lần đứng khung 1 khoảng 150 ms.
     if (this.reduceMotion() && key.startsWith('fx_beastmaster.')) {
       s.anims.stop();
-      s.setFrame(this.scene.anims.get(key).frames[o.holdMs ? 0 : 1]!.frame);
+      s.setFrame(this.scene.anims.get(key).frames[stillFrame(clip, !!o.holdMs)]!.frame);
       this.scene.time.delayedCall(o.holdMs && o.holdMs > 0 ? o.holdMs : 150, () => s.destroy());
       return s;
     }
