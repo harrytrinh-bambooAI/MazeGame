@@ -16,11 +16,11 @@ const ART = resolve(HERE, '..');
 const OUT = join(HERE, 'summoner');
 const TMP = 'zz784_summoner'; // atlas tạm: buildGuardian luôn ghi vào art/sprites + art/spec, xoá ngay sau khi lấy khung
 const INK = '#14122B';
-const C = { main: '#C47A22', shade: '#8E4F18', light: '#E8A43A', dk: '#2C1F2B', dk2: '#46303A', ne: '#FFC857', neW: '#FFF6DC', fur: '#FFF1D6', furD: '#D9BE93', steel: '#A79C96', skin: '#D99F74', hair: '#F3E3C4', hairD: '#C9AE84' };
+export const C = { main: '#C47A22', shade: '#8E4F18', light: '#E8A43A', dk: '#2C1F2B', dk2: '#46303A', ne: '#FFC857', neW: '#FFF6DC', fur: '#FFF1D6', furD: '#D9BE93', steel: '#A79C96', skin: '#D99F74', hair: '#F3E3C4', hairD: '#C9AE84' };
 
-const g = (id, body, sw = 3) => `<g id="${id}" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round">${body}</g>`;
+export const g = (id, body, sw = 3) => `<g id="${id}" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round">${body}</g>`;
 /** Dấu nghề: đệm chân góc cạnh + ba vuốt nhọn. */
-const claw = (x, y, s, fill = C.ne) =>
+export const claw = (x, y, s, fill = C.ne) =>
   `<g transform="translate(${x},${y}) scale(${s})" fill="${fill}" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"><path d="M-4 5 L-3 0.5 L0 -1 L3 0.5 L4 5 L0 3.6 Z"/><path d="M-5.6 0 L-6 -4 L-3.4 -1.4 Z"/><path d="M-1.6 -2.6 L0 -8 L1.6 -2.6 Z"/><path d="M5.6 0 L6 -4 L3.4 -1.4 Z"/></g>`;
 
 const thigh = (m) => `<path d="M-7 -3 L7 -3 L6.5 25 L-6.5 25 Z" fill="${C.dk}"/><path d="M-6 1 L8 0 L8.5 12 L1 18 L-5 13 Z" fill="${m}" stroke-width="2.5"/>`;
@@ -61,7 +61,7 @@ const horn =
 // Găng vuốt (tay xa, thay khiên): 3 lưỡi vuốt kem cong.
 const claws = g('gmA-shield', `<path d="M-6 -7 L6 -7 L8 5 L-6 6 Z" fill="${C.shade}"/><path d="M5 -7 L22 -9 L7 -2 Z M6 -2 L25 0 L7 3 Z M5 3 L20 9 L4 7 Z" fill="${C.fur}" stroke-width="2"/>`, 2.5);
 
-const DEFS = {
+export const DEFS = {
   'gmA-thigh-n': g('gmA-thigh-n', thigh(C.main)), 'gmA-thigh-f': g('gmA-thigh-f', thigh(C.shade)),
   'gmA-shin-n': g('gmA-shin-n', shin(C.main, C.fur)), 'gmA-shin-f': g('gmA-shin-f', shin(C.shade, C.furD)),
   'gmA-foot-n': g('gmA-foot-n', foot(C.main)), 'gmA-foot-f': g('gmA-foot-f', foot(C.shade)),
@@ -93,7 +93,7 @@ function elbow(S, T, bend) {
   return [S[0] + (a * dx0) / n - (bend * h * dy0) / n, S[1] + (a * dy0) / n + (bend * h * dx0) / n];
 }
 /** Đặt lại một tay: k = 'n' | 'f', T = bàn tay [x, y]. */
-function setArm(get, k, T) {
+export function setArm(get, k, T) {
   const u = get(`uarm-${k}`), S = [u[1], u[2]], E = elbow(S, T, k === 'n' ? -1 : 1);
   u[3] = r1(rotTo(E[0] - S[0], E[1] - S[1]));
   get(`pad-${k}`)[3] = r1(u[3] / 3);
@@ -102,7 +102,7 @@ function setArm(get, k, T) {
   Object.assign(get(`fist-${k}`), { 1: T[0], 2: T[1], 3: fr });
 }
 /** near = [x, y, góc còi], far = [x, y, góc vuốt]; o = tư thế thân { torso, head }. */
-function pose(src, near, far, o = {}) {
+export function pose(src, near, far, o = {}) {
   const f = { ...src, fxBack: '', fxFront: '', ...o.fx };
   const layers = src.layers.map((l) => [...l]);
   const get = (n) => layers.find((l) => l[0] === n);
@@ -156,4 +156,4 @@ function build() {
   rmSync(join(ART, 'spec', `${TMP}.json`), { force: true });
   console.log(`✓ Người Gọi Thú: ${n} khung SVG → art/src/summoner/ (chưa vào atlas)`);
 }
-build();
+if (process.argv[1] === fileURLToPath(import.meta.url)) build(); // beastmaster_rig.mjs dùng lại bộ phận ngang

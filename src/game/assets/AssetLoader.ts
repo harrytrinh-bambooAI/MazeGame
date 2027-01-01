@@ -75,10 +75,10 @@ function verifyAtlases(scene: Phaser.Scene) {
   })();
 }
 
-/** K-831: cả nghề ẩn (assassin, alchemist) — chỉ nạp khi trong màn có bé cần.
+/** K-831: cả nghề ẩn (assassin, alchemist, beastmaster + hình thú `beasts`) — chỉ nạp khi trong màn có bé cần.
  * B-278: atlas anh hùng 3 nghề × 2 giới (+ hiệu ứng riêng Cung thủ) nặng ~160 MB @2x nên KHÔNG nạp cùng core; MazeScene nạp đúng nghề đang chơi.
  * K-396: các trang `fx_skills` (~90 MB @2x) và 4 atlas pet (~7 MB mỗi con) cũng thế: chỉ nạp phần của nghề / pet đang dùng (xem queueHeroAtlases). */
-const isHeroGroup = (g: string) => /^(guardian|mage|ranger|assassin|alchemist)_[mf]$/.test(g) || g === 'fx_skills_ranger' || g === 'fx_skills' || (g.startsWith('pet_') && g !== 'pet_skins');
+const isHeroGroup = (g: string) => /^(guardian|mage|ranger|assassin|alchemist|beastmaster)_[mf]$/.test(g) || g === 'beasts' || g === 'fx_skills_ranger' || g === 'fx_skills' || (g.startsWith('pet_') && g !== 'pet_skins');
 
 /** Trả texture + xoá clip dùng nó (AnimationFrame giữ Frame cũ; nạp lại thì createAnimations dựng clip mới). */
 function dropTextures(scene: Phaser.Scene, m: AssetManifest, keys: readonly string[]) {
