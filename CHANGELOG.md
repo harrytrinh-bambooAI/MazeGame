@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+
+- Kiểm thử đổi nghề (phần đang khoá): 47/47 ca đạt; đổi qua lại không mất đồ, điểm, sao; máy bản cũ không ghi đè bản lưu mới.
 - Kiểm thử: lô L3 của nghề Người Gọi Thú (20 ca) đã chạy, không có ca hỏng.
 - Cập nhật kịch bản kiểm: bản đồ to theo tiêu chí mới nhất (chơi chung, màn Dừng), thống nhất một mốc so mô phỏng là bản 0.9.6, kèm danh sách ca cần kiểm lại.
 - Cập nhật kịch bản kiểm: Người Gọi Thú và đổi nghề theo các quyết định mới, thêm 4 ca cho lỗi đổi nghề cần sửa trước khi mở; bản đồ to thêm ca nút hình vẽ.

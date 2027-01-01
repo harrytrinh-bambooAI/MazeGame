@@ -1,0 +1,103 @@
+ ✓ tools/relay/accounts.test.ts > đăng ký > cấp ID đúng mẫu, chữ đầu bỏ dấu 189ms
+ ✓ tests/unit/changeHero.test.ts > changeLock (PD-787) > một mình ở Làng → {} 1ms
+ ✓ tests/unit/changeHero.test.ts > changeLock (PD-787) > sảnh chưa bắt đầu (AC 7-3) → { room: [Object] } 0ms
+ ✓ tests/unit/changeHero.test.ts > changeLock (PD-787) > trong tổ / làng chung → { inParty: true } 0ms
+ ✓ tests/unit/changeHero.test.ts > changeLock (PD-787) > đang chờ ⏳ → { waiting: true } 0ms
+ ✓ tests/unit/changeHero.test.ts > changeLock (PD-787) > phòng giữ lại đã vào ván → { room: [Object] } 0ms
+ ✓ tests/unit/changeHero.test.ts > changeLock (PD-787) > phòng giữ lại đang chờ lượt → { room: [Object] } 0ms
+ ✓ tests/unit/changeHero.test.ts > changeLock (PD-787) > đếm 3-2-1 → { room: [Object] } 0ms
+ ✓ tests/unit/changeHero.test.ts > changeLock (PD-787) > còn mê cung dở → { activeRun: true } 0ms
+ ✓ tests/unit/changeHero.test.ts > changeLock (PD-787) > đổi đồ dở → { holding: true } 0ms
+ ✓ tests/unit/changeHero.test.ts > changeLock (PD-787) > vừa tổ vừa mê cung dở → { inParty: true, activeRun: true } 0ms
+ ✓ tests/unit/changeHero.test.ts > App.changeHero > cờ tắt (mặc định): không gửi lệnh, không đụng phòng, bản lưu y nguyên, không dựng lại cảnh 30ms
+ ✓ tests/unit/changeHero.test.ts > App.changeHero > App đặt cờ nghề của lệnh theo cls2/3/4 (tắt hết → 3 nghề mới bị khoá) 2ms
+ ✓ tests/unit/changeHero.test.ts > App.changeHero > giữ phòng: tin hello ĐẦU TIÊN có nghề mới kèm tóm tắt của cùng nghề mới, giữ tên; dựng lại Làng; store cập nhật 8ms
+ ✓ tests/unit/changeHero.test.ts > App.changeHero > đang trong tổ / làng chung: gọi thẳng đường app vẫn bị chặn, không gửi lệnh 1ms
+ ✓ tests/unit/changeHero.test.ts > App.changeHero > đang chờ ⏳ và phòng đang đếm 3-2-1: bị chặn 1ms
+ ✓ tests/unit/changeHero.test.ts > App.changeHero > còn mê cung dở và đổi đồ dở: bị chặn 2ms
+ ✓ tests/unit/changeHero.test.ts > App.changeHero > lỗi của lệnh (không ở Làng, nghề mới chưa chọn bé, ghi hỏng): nghề cũ còn nguyên, không đẩy, không dựng lại 2ms
+ ✓ tests/unit/changeHero.test.ts > App.changeHero > đổi xong đẩy đúng một lần (bấm hai lần liền cũng một); máy khác đăng nhập ID thấy đúng nghề, bé, bộ đồ cũ (AC 8-5) 60ms
+ ✓ tests/unit/changeHero.test.ts > App.changeHero > máy khác đã đăng nhập cùng ID (AC 8-4): đổi rồi đẩy nhận 409, máy chủ không bị ghi 52ms
+ ✓ src/services/local/perClassRules.test.ts > AC-100-4-2 · 3 ô chiêu riêng theo nghề > Hộ vệ chọn 3 ô, sang Xạ thủ chọn 1 ô rồi đủ 3: đổi qua lại cả hai bộ còn đúng 57ms
+ ✓ src/services/local/perClassRules.test.ts > AC-100-4-2 · 3 ô chiêu riêng theo nghề > mã chiêu của các nghề không trùng nhau (cờ ô phân biệt nghề bằng mã chiêu) 9ms
+ ✓ src/services/local/perClassRules.test.ts > DN-5 · luật theo nghề đang đúng (khoá lại) > AC-100-4-3 · guardian chơi lần đầu: 3 ô theo mặc định của nghề dù đã có ô của nghề khác 2ms
+ ✓ src/services/local/perClassRules.test.ts > DN-5 · luật theo nghề đang đúng (khoá lại) > AC-100-4-3 · mage chơi lần đầu: 3 ô theo mặc định của nghề dù đã có ô của nghề khác 2ms
+ ✓ src/services/local/perClassRules.test.ts > DN-5 · luật theo nghề đang đúng (khoá lại) > AC-100-4-3 · ranger chơi lần đầu: 3 ô theo mặc định của nghề dù đã có ô của nghề khác 3ms
+ ✓ src/services/local/perClassRules.test.ts > DN-5 · luật theo nghề đang đúng (khoá lại) > AC-100-4-3 · assassin chơi lần đầu: 3 ô theo mặc định của nghề dù đã có ô của nghề khác 1ms
+ ✓ src/services/local/perClassRules.test.ts > DN-5 · luật theo nghề đang đúng (khoá lại) > AC-100-4-3 · alchemist chơi lần đầu: 3 ô theo mặc định của nghề dù đã có ô của nghề khác 1ms
+ ✓ src/services/local/perClassRules.test.ts > DN-5 · luật theo nghề đang đúng (khoá lại) > AC-100-4-3 · beastmaster chơi lần đầu: 3 ô theo mặc định của nghề dù đã có ô của nghề khác 1ms
+ ✓ src/services/local/perClassRules.test.ts > DN-5 · luật theo nghề đang đúng (khoá lại) > AC-100-4-4 · cấp cao sang nghề mới: 0 điểm, Thử Luyện và nút của nghề cũ không tính 3ms
+ ✓ src/services/local/perClassRules.test.ts > DN-5 · luật theo nghề đang đúng (khoá lại) > AC-100-4-5 · tẩy điểm ở nghề B: điểm và ô chiêu Trấn Phái của nghề A không đổi 3ms
+ ✓ src/services/local/perClassRules.test.ts > DN-5 · luật theo nghề đang đúng (khoá lại) > AC-100-4-6 / 4-7 · đồ thưởng theo nghề đang chơi lúc nhận; đã nhận thì đổi nghề không phát lại 26ms
+ ✓ src/services/local/heroChange.test.ts > character.change trên MemoryStorage > Hộ vệ → Xạ thủ → Hộ vệ: bộ cũ đủ từng ô, số món chỉ thêm đồ khởi đầu, chỗ khác y nguyên 53ms
+ ✓ src/services/local/heroChange.test.ts > character.change trên IdbStorage > Hộ vệ → Xạ thủ → Hộ vệ: bộ cũ đủ từng ô, số món chỉ thêm đồ khởi đầu, chỗ khác y nguyên 36ms
+ ✓ src/services/local/heroChange.test.ts > character.change > đổi qua lại 10 lần quanh 6 nghề: mỗi nghề đúng một bộ khởi đầu, không ô vũ khí trống, nhớ đúng bộ 18ms
+ ✓ src/services/local/heroChange.test.ts > character.change > máu, mana bị kẹp theo trần mới, không về 0 6ms
+ ✓ src/services/local/heroChange.test.ts > character.change > Tủ đồ ghi khiên đứng trước búa hai tay: mặc búa, không kèm khiên (K-251231-982) 3ms
+ ✓ src/services/local/heroChange.test.ts > character.change > Tủ đồ trỏ món không còn / không mặc được: bỏ qua ô đó, vẫn đổi được 2ms
+ ✓ src/services/local/heroChange.test.ts > character.change > chỉ đổi bé / giới: không đổi dữ liệu nào khác 2ms
+ ✓ src/services/local/heroChange.test.ts > character.change > không khác gì hiện tại: ok, không ghi (bấm hai lần không đổi hai lần) 2ms
+ ✓ src/services/local/heroChange.test.ts > character.change > nghề mới chưa có bé: LOOK_REQUIRED, chọn bé thì đổi được 1ms
+ ✓ src/services/local/heroChange.test.ts > character.change > từ chối, không ghi gì: cờ tắt 1ms
+ ✓ src/services/local/heroChange.test.ts > character.change > từ chối, không ghi gì: ngoài Làng 1ms
+ ✓ src/services/local/heroChange.test.ts > character.change > từ chối, không ghi gì: thiếu levelId 2ms
+ ✓ src/services/local/heroChange.test.ts > character.change > từ chối, không ghi gì: còn lượt dở: đổi nghề 2ms
+ ✓ src/services/local/heroChange.test.ts > character.change > từ chối, không ghi gì: còn lượt dở: đổi bé 1ms
+ ✓ src/services/local/heroChange.test.ts > character.change > từ chối, không ghi gì: nghề đang khoá 2ms
+ ✓ src/services/local/heroChange.test.ts > character.change > từ chối, không ghi gì: nghề lạ 1ms
+ ✓ src/services/local/heroChange.test.ts > character.change > từ chối, không ghi gì: bé lạ 1ms
+ ✓ src/services/local/heroChange.test.ts > character.change > từ chối, không ghi gì: giới lạ 1ms
+ ✓ src/services/local/heroChange.test.ts > character.change > đang giữ món cho giao dịch: chặn; xong giao dịch thì đổi được, không món nào nhân đôi 2ms
+ ✓ src/services/local/outfits.test.ts > bản lưu chưa có outfits (AC-100-2-1) > bản 4 mở ra mọi trường giống hệt (mở máy và nhập tệp) 60ms
+ ✓ src/services/local/outfits.test.ts > bản lưu chưa có outfits (AC-100-2-1) > bản 5 mở ra mọi trường giống hệt (mở máy và nhập tệp) 3ms
+ ✓ src/services/local/outfits.test.ts > bản lưu chưa có outfits (AC-100-2-1) > bản 6 mở ra mọi trường giống hệt (mở máy và nhập tệp) 2ms
+ ✓ src/services/local/outfits.test.ts > outfits > giữ nguyên qua tệp sao lưu và tệp nhân vật (AC-100-8-8) 4ms
+ ✓ src/services/local/outfits.test.ts > outfits > mã món hỏng chỉ bỏ món đó; không báo hỏng, không khôi phục bản sao 4ms
+ ✓ src/services/local/outfits.test.ts > outfits > outfits không phải đối tượng thì bỏ cả trường, bản lưu vẫn đọc được 2ms
+ ✓ src/services/local/outfits.test.ts > outfits > nhân vật nặng nhất (200 món, 6 bộ Tủ đồ, mọi cờ Trấn Phái) ≤ 358 KB, 70 % trần máy chủ 512 KB (AC-100-8-9) 11ms
+ ✓ src/services/local/outfitBound.test.ts > món thuộc bộ của nghề khác > bán lẻ, bán nhiều món: từ chối OUTFIT, không đổi gì 47ms
+ ✓ src/services/local/outfitBound.test.ts > món thuộc bộ của nghề khác > tự bán và áp dụng tự bán: giữ lại, lý do outfit 7ms
+ ✓ src/services/local/outfitBound.test.ts > món thuộc bộ của nghề khác > đổi đồ: trade.prepare từ chối OUTFIT 2ms
+ ✓ src/services/local/outfitBound.test.ts > món thuộc bộ của nghề khác > mượn mặc rồi tháo ra vẫn không bán được (bộ kia còn nhớ) 2ms
+ ✓ src/services/local/outfitBound.test.ts > món thuộc bộ của nghề khác > chưa có outfits: bán, đổi, tự bán y như cũ 2ms
+ ✓ src/services/local/outfitBound.test.ts > quét mọi đường làm mất món > chỉ có bán (selling.ts) và đổi (tradeCommands.ts) đưa món ra khỏi balo 8ms
+ ✓ src/services/local/outfitBound.test.ts > quét mọi đường làm mất món > không nơi nào ngoài equipment.ts tự dựng danh sách "đang mặc" để chọn món bán 0ms
+ ✓ tools/relay/accounts.test.ts > đăng ký > không trùng qua 500 lần đăng ký cùng chữ 4489ms
+ ✓ tools/relay/accounts.test.ts > đăng ký > hết số của chữ đó thì báo letter_full 1615ms
+ ✓ tools/relay/accounts.test.ts > đăng ký > tên rỗng hoặc save sai kiểu bị từ chối 5ms
+ ✓ tools/relay/accounts.test.ts > đăng ký > chỉ lưu tên + ID + save + updatedAt + băm token, không có IP 30ms
+ ✓ tools/relay/accounts.test.ts > GET / PUT save > đăng ký kèm save rồi GET lại đúng 21ms
+ ✓ tools/relay/accounts.test.ts > GET / PUT save > ID gõ thường vẫn tìm được 12ms
+ ✓ tools/relay/accounts.test.ts > GET / PUT save > PUT bản mới hơn thắng; bản cũ hơn không ghi đè và trả bản hiện có 67ms
+ ✓ tools/relay/accounts.test.ts > GET / PUT save > PUT thiếu updatedAt hoặc save sai bị từ chối 12ms
+ ✓ tools/relay/accounts.test.ts > GET / PUT save > quá cỡ bị từ chối (đăng ký và PUT) 25ms
+ ✓ tools/relay/accounts.test.ts > chống đoán ID > sai 10 lần/phút/IP → khoá 5 phút, lỗi trung tính, IP khác không ảnh hưởng 16ms
+ ✓ tools/relay/accounts.test.ts > chống đoán ID > sai rải rác quá 1 phút thì không khoá 5ms
+ ✓ tools/relay/accounts.test.ts > chống đoán ID > ID sai mẫu cũng tính là lần đoán sai 4ms
+ ✓ tools/relay/accounts.test.ts > Origin và CORS > Origin lạ hoặc thiếu Origin bị chặn 2ms
+ ✓ tools/relay/accounts.test.ts > Origin và CORS > Origin Vercel được CORS; preflight OPTIONS ok 10ms
+ ✓ tools/relay/accounts.test.ts > ACC-04 · token thiết bị (A-1) > POST và GET ?login=1 trả token 128 bit; đăng nhập mới thu hồi token cũ (một phiên mỗi ID) 34ms
+ ✓ tools/relay/accounts.test.ts > ACC-04 · token thiết bị (A-1) > PUT thiếu / sai token / token của ID khác → 404 trung tính, không ghi 23ms
+ ✓ tools/relay/accounts.test.ts > ACC-04 · token thiết bị (A-1) > đoán sai ID 10 lần → khoá IP; PUT token cũ/sai trên ID có thật KHÔNG tính là đoán sai (R4) 34ms
+ ✓ tools/relay/accounts.test.ts > ACC-04 · token thiết bị (A-1) > token cũ của nhiều lần đăng nhập đều bị thu hồi: chỉ token cuối còn dùng, tệp giữ đúng 1 băm 102ms
+ ✓ tools/relay/accounts.test.ts > ACC-04 · token thiết bị (A-1) > tệp cũ chưa có token: GET vẫn vào được và nhận token 28ms
+ ✓ tools/relay/accounts.test.ts > ACC-04 · token thiết bị (A-1) > preflight cho phép header Authorization 6ms
+ ✓ tools/relay/accounts.test.ts > ACC-04 · kẹp updatedAt (A-1.3) > PUT với updatedAt tương lai xa bị kẹp ≤ giờ máy chủ + 5 phút; bản thật sau đó vẫn thắng được khi ở trước mốc đó 25ms
+ ✓ tools/relay/accounts.test.ts > ACC-04 · kẹp updatedAt (A-1.3) > POST với updatedAt tương lai cũng bị kẹp 16ms
+ ✓ tools/relay/accounts.test.ts > ACC-04 · khoá /64 và toàn cục (A-2) > IPv6 cùng /64 dùng chung bộ đếm; /64 khác không bị ảnh hưởng 35ms
+ ✓ tools/relay/accounts.test.ts > ACC-04 · khoá /64 và toàn cục (A-2) > ipKey: nén :: và ::ffff:v4 1ms
+ ✓ tools/relay/accounts.test.ts > ACC-04 · khoá /64 và toàn cục (A-2) > ≥ 100 sai/phút từ nhiều IP → mọi GET/PUT 429; hết phút thì bình thường 51ms
+ ✓ tools/relay/accounts.test.ts > ACC-04 · khoá /64 và toàn cục (A-2) > ID lỗi mã hoá URL → 404 trung tính, không 500 1ms
+ ✓ tools/relay/accounts.test.ts > ACC-04 · trần toàn cục (A-3) > vượt số tài khoản → 503 full 34ms
+ ✓ tools/relay/accounts.test.ts > ACC-04 · trần toàn cục (A-3) > vượt dung lượng → 503 full (POST) và PUT làm phình thêm cũng 503 23ms
+ ✓ tools/relay/accounts.test.ts > ACC-04 · trần toàn cục (A-3) > vượt 200 đăng ký/giờ → 503; sau 1 giờ đăng ký lại được 44ms
+ ✓ src/ui/lobbyHero.test.ts > sảnh: hồ sơ phòng sau khi đổi nghề > cờ bật: tin đầu tiên có nghề mới đã kèm tóm tắt của nghề mới 184ms
+ ✓ src/ui/lobbyHero.test.ts > sảnh: hồ sơ phòng sau khi đổi nghề > cờ tắt: như trước, `updatedAt` đổi không làm sảnh gửi lại tóm tắt 2ms
+ ✓ tools/relay/accounts.test.ts > ACC-04 · trần toàn cục (A-3) > mặc định: trần 2 000 tài khoản / 500 MB / 200 đăng ký mỗi giờ 1841ms
+ ✓ tools/relay/accounts.test.ts > ACC-04 · PUT đồng thời (A-4) > hai PUT song song: bản updatedAt lớn hơn luôn là bản còn lại 20ms
+ ✓ tools/relay/accounts.test.ts > R3 · relay internet không có ACCOUNTS_DIR > /api/accounts trả 404, không lưu RAM; /healthz vẫn sống 3ms
+ ✓ src/services/local/heroLook.test.ts > TECH-100 DN-2: qua dịch vụ > tạo kèm bé: đồ khởi đầu theo nghề, 3 bình máu một lần, cờ look: còn sau khi mở (AC 1-6) 17ms
+ ✓ src/services/local/heroLook.test.ts > TECH-100 DN-2: qua dịch vụ > nhân vật cũ: chỉ mở xem thì không ghi lại bản lưu 1ms
+ ✓ src/domain/character/look.test.ts > TECH-100 DN-2: bé và tên hình > quét nghề × giới × bé: 6 cặp gốc giữ tên cũ, cặp khác thêm đuôi bé 3ms
+ ✓ src/domain/character/look.test.ts > TECH-100 DN-2: bé và tên hình > nhân vật thiếu look: trả đúng tên hình cũ; bé suy theo nghề (AC 2-2) 2ms
+ ✓ src/domain/character/look.test.ts > TECH-100 DN-2: bé và tên hình > tạo mới kèm bé: mọi bé × nghề tạo được, ghi đúng một cờ look: (AC 1-2) 1ms

@@ -1,0 +1,42 @@
+# Số đo thô K-260101-19 · mã 901a890f · dòng @@ <ca> từ bài tạm (không đẩy mã)
+## L2.log
+@@ 1-2 {"importDiff":[],"openDiff":[],"out":6,"level":40,"gold":12345,"worn":8,"items":10,"spent":{"spent":8,"left":0,"nodes":[{"id":"khien_day_len.t0","tier":0,"cost":0,"state":"prev"},{"id":"khien_day_len.t1","tier":1,"cost":0,"state":"prev"},{"id":"khien_day_len.t2","tier":2,"cost":0,"state":"prev"},{"id":"khien_day_len.t3","tier":3,"cost":0,"state":"prev"},{"id":"khien_day_len.t4","tier":4,"cost":0,"state":"prev"},{"id":"loi1.1","tier":1,"cost":1,"state":"owned"},{"id":"loi1.2","tier":3,"cost":3,"state":"owned"},{"id":"giao_xuyen_nay.t0","tier":0,"cost":0,"state":"owned"},{"id":"giao_xuyen_nay.t1","tier":1,"cost":0,"state":"prev"},{"id":"giao_xuyen_nay.t2","tier":2,"cost":0,"state":"prev"},{"id":"giao_xuyen_nay.t3","tier":3,"cost":0,"state":"prev"},{"id":"giao_xuyen_nay.t4","tier":4,"cost":0,"state":"prev"},{"id":"loi2.1","tier":1,"cost":1,"state":"owned"},{"id":"loi2.2","tier":2,"co
+@@ 3-2 {"weaponInBag":true,"shieldInBag":true,"ring":true,"ring2":true,"before":10,"after":11,"starter":1,"changedItems":0,"sold":0,"gold":[12345,12345],"eqAfter":["helmet","armor","boots","necklace","ring","ring2","weapon"]}
+@@ 3-6 {"level":1,"gold":[0,0],"exp":[0,0],"fails":0,"bad":0,"newKeys":["outfits"],"newFlags":[]}
+@@ 3-6 {"level":40,"gold":[0,0],"exp":[0,0],"fails":0,"bad":0,"newKeys":["outfits"],"newFlags":[]}
+@@ 3-9 [["guardian","male",0,"look:sua","look:sua",true],["guardian","female",0,"look:sua","look:sua",true],["ranger","male",0,"look:bo","look:bo",true],["ranger","female",0,"look:bo","look:bo",true],["mage","male",0,"look:kem","look:kem",true],["mage","female",0,"look:kem","look:kem",true]]
+@@ 3-11 {"claimIds":["MQ01-04","MQ04-04","MQ06-04"],"later":"MQ08-04","got":11,"allKept":true,"flagsBefore":3,"flagsAfter":3,"replays":0,"laterOk":true,"laterN":7,"laterForMage":true,"fresh":["guide_wand","set_starlight_pants","set_starlight_gloves","set_starlight_boots","set_starlight_armor","set_starlight_belt","set_starlight_helmet"]}
+@@ 5-3 [{"cls":"ranger","p0":0,"ownedT0only":true,"owned":1,"claims":[true,true,true,true],"got":[2,5,8,12]},{"cls":"mage","p0":0,"ownedT0only":true,"owned":1,"claims":[true,true,true,true],"got":[2,5,8,12]},{"cls":"assassin","p0":0,"ownedT0only":true,"owned":0,"claims":[true,true,true,true],"got":[2,5,8,12]},{"cls":"alchemist","p0":0,"ownedT0only":true,"owned":0,"claims":[true,true,true,true],"got":[2,5,8,12]},{"cls":"beastmaster","p0":0,"ownedT0only":true,"owned":0,"claims":[true,true,true,true],"got":[2,5,8,12]}]
+@@ 5-5e "Error: cheat.apply BAD_REQUEST Nhiệm vụ lạ: MQ05-05"
+@@ 5-5 {"chain":"L1","n":3,"before":[true,true],"f1":[true,true,false],"f2":[true,true,false],"after":[true],"again":6,"goldSame":true}
+@@ X-1 {"v":[4,5,6],"4to6":[],"reopen":[],"openPath":[]}
+@@ X-3 {"failOk":false,"memAfterFail":{"cls":"guardian","g":"female","kid":"sua"},"failSame":[],"commits":1,"stores":["characters","items","ledger"],"ledger":1,"after":{"cls":"ranger","g":"male","kid":"kem"}}
+@@ 1-6 {"save":{"outfits":[],"flags":[],"eq":[]},"char":{"outfits":[],"flags":[],"eq":[]},"tal":["tal:guardian:giao_xuyen_nay.t0","tal:guardian:loi2.1","tal:guardian:loi2.2","tal:guardian:loi1.1","tal:guardian:loi1.2","tal:guardian:he1.f0","mastery:guardian:giao_xuyen_nay:2","look:sua","tal:ranger:loi1.1"]}
+@@ 2-1 {"ok":36,"bad":[],"kits":{"guardian":"forest_sword+forest_shield","ranger":"forest_bow","mage":"forest_wand+forest_shield","assassin":"forest_dagger","alchemist":"forest_flask","beastmaster":"forest_whistle"}}
+@@ 3-1 {"charDiff":["flags.look:sua: undefined -> true","flags.starter_kit:guardian: undefined -> true","flags.starter_kit:ranger: undefined -> true","updatedAt: 1798788247736 -> 1798788247738","outfits: undefined -> {\"ranger\":{\"helmet\":\"e0160cd8-0370-4b6b-b2b0-c0918fce5ef6\",\""],"itemsAdded":1,"itemsChanged":0,"stacks":[],"r":0}
+@@ 3-4 {"empty":0,"potions":[],"starter":["forest_bow","forest_dagger","forest_flask","forest_shield","forest_shield","forest_sword","forest_wand","forest_whistle"]}
+@@ 3-7 [[1,"mage",[500,300],[86,104],[86,104]],[1,"guardian",[86,104],[156,30],[86,30]],[1,"mage",[10,5],[86,104],[10,5]],[1,"guardian",[10,5],[156,30],[10,5]],[1,"mage",[0,0],[86,104],[1,0]],[1,"guardian",[1,0],[156,30],[1,0]],[40,"mage",[500,300],[398,416],[398,300]],[40,"guardian",[398,300],[936,89],[398,89]],[40,"mage",[10,5],[398,416],[10,5]],[40,"guardian",[10,5],[936,89],[10,5]],[40,"mage",[0,0],[398,416],[1,0]],[40,"guardian",[1,0],[936,89],[1,0]]]
+@@ 4-1 {"bound":2,"code":"OUTFIT","gold":true,"n":true,"each":["OUTFIT"]}
+@@ 6-14 [["(tắt)",["assassin","alchemist","beastmaster"],["CLASS_LOCKED","CLASS_LOCKED","CLASS_LOCKED"]],["?cls2",["alchemist","beastmaster"],["ok","CLASS_LOCKED","CLASS_LOCKED"]],["?cls3",["beastmaster","assassin"],["CLASS_LOCKED","ok","CLASS_LOCKED"]],["?cls4",["assassin","alchemist"],["CLASS_LOCKED","CLASS_LOCKED","ok"]],["?cls2&cls3&cls4",[],["ok","ok","ok"]]]
+@@ 6-4/6-8 {"r1":false,"toasts":[["🔒","warn"],["🔒","warn"]],"m1":"maze","r2":false,"kept":true,"m2":null,"r3":true,"cls":"ranger","levels":["village"]}
+@@ 6-9 {"r4":false,"cls":"guardian","same":[],"levels":[]}
+@@ 6-13 {"puts":3,"cls":"ranger","kid":"sua","flags":[],"outfits":[],"eq":[],"tal":["tal:guardian:loi1.1","tal:ranger:loi1.1"]}
+## L2b.log
+@@ 1-5 {"res":[["v5 mới hơn",false,null],["không ghi saveVersion",false,null],["v5 mới hơn nhiều",false,null]],"same":true,"saveVersion":6,"outfits":["guardian"],"v6MoiHon":true}
+@@ dgerr {"code":"BAD_REQUEST","message":"Mẫu đồ lạ."}
+@@ dgerr {"code":"BAD_REQUEST","message":"Mẫu đồ lạ."}
+@@ 5-5e "Error: cheat.apply BAD_REQUEST Nhiệm vụ lạ: MQ05-05"
+@@ 5-5 {"chain":"L1","n":3,"before":[true,true],"f1":[true,true,false],"f2":[true,true,false],"after":[true],"again":6,"goldSame":true}
+@@ 3-10 {"look":"LOOK_REQUIRED","c10":0,"lookFlags":[],"held":{"code":"HELD","same":[]},"afterTradeAdded":1,"dup":0}
+## L2c.log
+@@ 3-3 {"spareWorn":true,"backSame":[],"againSame":[]}
+@@ 4-7 {"res":true,"preSwitchSame":[],"autoWorn":0,"equipBestN":2,"bestHasEpic":true,"classOk":true,"back":[],"beforeN":3}
+@@ 4-7b {"autoEquip":true,"weapon":"forest_bow","rarity":"mythic","wornBetter":true,"coachPaused":false}
+@@ 5-5e "Error: cheat.apply BAD_REQUEST Nhiệm vụ lạ: MQ05-05"
+@@ 5-5 {"chain":"L1","n":3,"before":[true,true],"f1":[true,true,false],"f2":[true,true,false],"after":[true],"again":6,"goldSame":true}
+## L2d.log
+@@ 4-7c {"k":1,"autoEquip":true,"res":true,"before":"playing","screens":["playing"],"wornRightAfter":false,"wornLater":false,"toasts":[]}
+@@ 4-7c {"k":2,"autoEquip":true,"res":true,"before":"playing","screens":["playing"],"wornRightAfter":false,"wornLater":false,"toasts":[]}
+@@ 4-7c {"k":3,"autoEquip":true,"res":true,"before":"playing","screens":["playing"],"wornRightAfter":false,"wornLater":false,"toasts":[]}
+## old.log
+@@ 1-4 {"appSave":5,"errs":["File save từ phiên bản game mới hơn — hãy cập nhật game.","File từ phiên bản game mới hơn — hãy cập nhật game.","File từ phiên bản game mới hơn — hãy cập nhật game."],"login":{"ok":false,"newer":true,"lockLeftMs":0,"triesLeft":5},"same":true,"puts":0,"otherPlays":true,"cls":"ranger"}
