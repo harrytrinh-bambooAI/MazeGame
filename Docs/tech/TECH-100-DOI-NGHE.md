@@ -1,4 +1,4 @@
-Phiên bản: v1.01 · 2027-01-01
+Phiên bản: v1.02 · 2027-01-01
 
 # TECH-100-DOI-NGHE · Thiết kế kỹ thuật chọn bé, đổi nghề, Tủ đồ nghề, Phòng Thử Chiêu
 Thẻ K-251231-812 · (Tech Lead) Ben (TL-1). Chỉ tài liệu, chưa sửa mã game. Code lõi ở 0.9.9 sau cờ `HERO_PICK_LIVE` (tắt), mở cho bé ở 1.0.0 (PD-756).
@@ -163,6 +163,8 @@ Tôi dựng thử ở 256 px (bản nét): Sát Thủ nam + đầu Bơ (64 khung
 Dung lượng deploy: Vercel ghi giới hạn tải nguồn lên bằng CLI là 100 MB (Hobby), 1 GB (Pro). Mã 0.9.6 đã 140 MB và đang chạy thật, nên có vẻ không vướng mức 100 MB, nhưng **tôi chưa kiểm gói tài khoản**. Sau thay đổi khoảng 275 MB. Jarvis kiểm gói trước 1.0.3.
 
 ### 5.3 Làm thế nào
+**Ý 3, 4, 5, số bộ nhớ ở cuối mục và thẻ DN-8 đã thay bằng `TECH-100-PAIR-LOAD.md`** (WebP không mất nét, sổ riêng cho hình cặp, thẻ HP-1..6).
+
 1. **Tên hình ở một chỗ.** `heroAtlas(cls, g, look?)`: vắng `look`, hoặc bé đúng nghề gốc thì trả `<nghề>_<giới>` như nay; còn lại trả `<nghề>_<giới>_<bé>`. Nhờ vậy 6 cặp gốc và nhân vật cũ chưa đổi **không lệch điểm ảnh nào**. Cấm ghép chuỗi tên hình ở nơi khác (test quét mã).
 2. **Dựng trong bộ nhớ.** Tệp `art/spec/<cặp>.json` ghi `{thân, bé}`; dây chuyền ghép đầu từ khung thân có sẵn. **Không** ghi 5 700 tệp SVG vào git. Góc tóc nối theo tư thế khung trước như ba nghề cũ.
 3. **Gói riêng `hero_pairs`**, không nằm trong `core`. `queueHeroAtlases` nạp đúng cặp cần và trả cặp cũ.
@@ -216,7 +218,7 @@ Công là agent-ngày, gồm test của chính thẻ. Cột đỏ là test viế
 | **DN-6** | 0.9.9 | `App.changeHero`, `changeLock`, cờ `HERO_PICK_LIVE`, hồ sơ phòng, đẩy lên máy chủ | 1,25 | DN-3 | Đổi nghề khi giữ phòng: tin `hello` đầu tiên có nghề và tóm tắt **cùng** nghề mới |
 | | | **Cộng 0.9.9** | **6,5** | | |
 | **DN-7** | 1.0.0 | Dựng cặp: spec ghép, `--only`, gói `hero_pairs`, `hero_stills`, chân dung 36 cặp | 3 | DN-2; đủ bộ chờ H-60 | Spec một cặp: đủ clip và số khung như thân gốc; băm 6 cặp gốc không đổi |
-| **DN-8** | 1.0.0 | Nạp / trả / tải trước theo bé, `lk`, thay mọi chỗ ghép tên hình | 1,5 | DN-0, 2, 7 | Máy có một bé Sữa: danh sách tải trước không có cặp của Bơ, Kem |
+| **DN-8** | 1.0.0 | **Thay bằng HP-2..5, Dev 3,25.** Nạp / trả / tải trước theo bé, `lk`, thay mọi chỗ ghép tên hình | 1,5 | DN-0, 2, 7 | Máy có một bé Sữa: danh sách tải trước không có cặp của Bơ, Kem |
 | **DN-9** | 1.0.0 | Màn tạo hai bước (A1, A2) | 1,5 | DN-2, 7 | e2e 667×375: chọn Bơ nữ + Pháp sư, vào Làng đúng bé và nghề |
 | **DN-10** | 1.0.0 | Bệ ở Làng, B1–B5, dấu bộ khác C1, C2 | 2,5 | DN-4, 6, 7 | e2e: mở Bệ, xem 6 nghề, đóng: bản lưu y nguyên |
 | **DN-11** | 1.0.0 | Phòng thử: level, bù nhìn, chế độ thử của dịch vụ | 2,5 | DN-3 | Trong chế độ thử gửi thưởng, lưu, dùng đồ: kho dữ liệu trước = sau |
@@ -296,5 +298,6 @@ Nguồn: tài liệu và mã ở đầu tệp, 152 khung dựng thử. Lựa ch�
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.02 | 2027-01-01 | K-260101-50: trỏ phần tải hình cặp và DN-8 sang `TECH-100-PAIR-LOAD.md` | (Tech Lead) Ben |
 | v1.01 | 2027-01-01 | K-251231-926: viết lại mục 3.2 theo mã đang dùng (bản lưu 4 → 5 → 6, kho IndexedDB 3 với `SCHEMA_STEPS`, bước rỗng không ghi lại dữ liệu), dẫn tệp:dòng ở `3f806966`. Chỉ tài liệu | (BA) Celine |
 | v1.00 | 2026-12-31 | K-251231-812: bản đầu; trả lời Q-Ben-1..4, bản lưu 6, chốt cách ghép đầu, 14 thẻ, 62 AC | (Tech Lead) Ben |
