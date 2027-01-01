@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sảnh trên máy có tai thỏ hai bên: nút trò, ba mức ⭐ và nút 🚀 không còn đè nhau.
 - Xong ván của trò Giữ Cổng / Giữ Đèn thì phòng vẫn chọn đúng trò đó (hai trò này còn khoá).
 - Chọn trò theo số bé: trò đông nhất 3 bé thì ván không quá 3, bé ở lại chờ thấy ⏳ và được nhắc; trò cho một bé thì 🚀 bấm được một mình (trò này còn khoá).
 - Vào phòng lúc cả đội đang chơi: bé chờ thấy thẻ trò của ván đó cạnh ⏳, chạm để xem cách chơi.
