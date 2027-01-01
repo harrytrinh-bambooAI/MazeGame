@@ -1,4 +1,4 @@
-Phiên bản: v1.00 · 2027-01-01
+Phiên bản: v1.01 · 2027-01-01
 
 # TECH-102-GIU-CONG · Kế hoạch kỹ thuật «Giữ Cổng» (#55b) và «Giữ Đèn» (#21), bản 1.0.2
 Thẻ K-260101-78 · (Tech Lead) Ben (TL-1). Chỉ tài liệu, chưa sửa mã game.
@@ -89,7 +89,7 @@ Cách đọc số: **[đọc mã]** là thấy trong mã, **[tính]** là tính 
 1. Choáng, đẩy lùi, trúng đòn: theo đúng phần đầu của `common` (`enemy.ts:299-319`), tách thành hàm dùng chung. Golden canh việc tách này.
 2. **Đang đi:** có bé đứng, không ẩn thân, trong 2 ô, hoặc vừa trúng đòn thì chuyển sang «giao chiến». Dấu trúng đòn là cờ `aggro` bật ở `world.ts:1969`, module tắt cờ này mỗi bước khi đang đi, nên không cần móc thêm.
 3. **Giao chiến:** đặt `home` về chỗ đang đứng rồi gọi hành vi sẵn có. Chỉ được rời khi quái không ở giữa đòn và không đang ẩn (chui đất, bổ nhào).
-4. Rời khi mọi bé ở ngoài tầm rời, hoặc ngã, hoặc ẩn thân. **Hai điều US và BALANCE chưa nói, tôi đề xuất:** tầm rời của quái bắn xa là 6 ô thay cho 3, vì chúng tự giữ cách bé 4,5–5 ô (`enemies.json`) nên với 3 ô sẽ đổi ý mỗi bước; và sau khi trúng đòn từ xa, quái đuổi bé ít nhất 3 giây.
+4. Rời khi mọi bé ở ngoài tầm rời, hoặc ngã, hoặc ẩn thân. **Hai điều US và BALANCE chưa nói, tôi đề xuất:** tầm rời của quái bắn xa là 7 ô thay cho 3 (Kane chốt ở BALANCE v1.02), vì chúng tự giữ cách bé 4,5–5 ô (`enemies.json`) nên với 3 ô sẽ đổi ý mỗi bước; và sau khi trúng đòn từ xa, quái đuổi bé ít nhất 3 giây.
 5. **Tốc độ đi** bằng độ dài đường chia 20 giây, chung cho mọi loại. Tốc độ riêng của quái là 45–60 px/giây nên không thể cùng tới trong 20 giây (ca TC-102-4-4-1 cho lệch 2 giây).
 
 **Sáu chỗ đánh cổng (PD-925).** Danh sách `slots` có 6 số. Quái tới gần thì nhận chỗ trống gần nhất; quái bắn xa cũng chiếm một chỗ nhưng đứng lùi hơn. Hết chỗ thì dừng ở vùng chờ. Con giữ chỗ chết hoặc bỏ đi đuổi bé thì chỗ trống ngay. Ai không có chỗ thì không trừ máu, nên trần 6 đúng theo cách dựng.
@@ -264,7 +264,7 @@ Tôi không sửa các tệp đó. Cột cuối là cách tôi sẽ làm nếu k
 | # | Chỗ | Vấn đề | Cho ai | Mặc định |
 |---|---|---|---|---|
 | 1 | AC-102-7-6, 102D-7-6 | «Mã sẵn có hay không»: nửa trên 150 giây có, nửa dưới chưa (mục 2.2) | Celine, June | C9 làm; ca TC-102-7-6-2 chờ C9 |
-| 2 | BALANCE 2.2, AC-102-4-5 | Rời ở 3 ô không hợp quái bắn xa; không nói đuổi bao lâu khi bị bắn từ xa | Kane | Bắn xa rời ở 6 ô; đuổi ít nhất 3 giây |
+| 2 | BALANCE 2.2, AC-102-4-5 | Rời ở 3 ô không hợp quái bắn xa; không nói đuổi bao lâu khi bị bắn từ xa | Kane | Đã chốt (BALANCE v1.02): bắn xa rời khi quá 7 ô; đuổi ít nhất 3 giây |
 | 3 | AC-102-7-3, 7-7 | Đội đủ 3, một bé rời hẳn rồi có bé vào: cần dùng lại ghế | Jarvis | Phụ thuộc G1 + G2 |
 | 4 | AC-102-6-2 | Danh hiệu hiện ở đâu? `titleOf` chỉ hiện một, ưu tiên «Người Mở Lối» (`collection.ts:75-78`). Thêm vào bảng kỷ vật thì **bị cộng +1 Tấn công** (`collection.ts:26-29`, `:52`), trái AC | Mia | Ghi cờ, hiện ở màn thắng, xếp cuối `titleOf`, không vào bảng kỷ vật |
 | 5 | AC-102-6-5 | Không nói vật bổ trợ rơi trên đất và thẻ đom đóm cuối màn | Mia | Không có cả hai |
@@ -293,4 +293,5 @@ Nguồn: hai US, PD-873..930, mã `bdc390ae`. Lựa chọn: cổng là một mod
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2027-01-01 | Tầm rời của quái bắn xa 7 ô theo BALANCE v1.02 | Jarvis |
 | v1.00 | 2027-01-01 | K-260101-78: bản đầu; 16 thẻ #55b, 5 thẻ #21, ma trận 68 + 63 AC, trả lời PD-927 | (Tech Lead) Ben |

@@ -1,4 +1,4 @@
-Phiên bản: v1.06 · 2027-01-01
+Phiên bản: v1.07 · 2027-01-01
 
 # 1.0.2 · Chế độ «Giữ Cổng» (map riêng kiểu thủ thành) · User Story + AC Dev-Ready
 
@@ -122,7 +122,7 @@ Không mở ở bản này (PD-884). Không viết AC chơi 4–6; chỉ có AC 
 | AC-102-4-2 | PD-631 §2 · PD-876 · PD-891 · PD-929 · PD-940 | Chuẩn bị | Mọi bé đang nối đã **được tính** là chọn chỗ (bước vào một ô vai trong quãng này rồi dừng một nhịp ngắn; độ dài: BALANCE mục 2.2 (đề xuất, chưa đo)), hoặc đội trưởng chạm ▶ | Đợt bắt đầu; đọc V3 (V4 với boss nhỏ); không đếm ngược. Đi ngang qua ô không tính. Bé còn nằm lúc chuẩn bị vẫn dậy theo giờ; chưa dậy thì chưa được tính, ▶ của đội trưởng vẫn dùng được. Bé đứng sẵn trong ô từ đợt trước không được tính: phải bước ra, vào lại và dừng một nhịp. ▶ của đội trưởng luôn dùng được, kể cả khi chưa bé nào được tính (chơi một mình thì bé là đội trưởng). Khách chạm ▶ thì chỉ đọc V8, đợt chưa bắt đầu. Bé ngã trong ô vai, được đỡ dậy hoặc tự dậy rồi đứng yên: chưa được tính, ô không sáng; phải bước ra, vào lại và dừng một nhịp | vitest + e2e |
 | AC-102-4-3 | PD-631 §2 · PD-876 · PD-891 · PD-915 | Chuẩn bị | Bé được tính ở ô 🛡, ⚔️ hoặc ➕ (dấu cộng xanh lá), chưa được tính, hoặc không đứng ô nào | Chỉ khi đã được tính thì ô mới sáng và hiện chân dung bé (đứng sẵn từ đợt trước hay chưa đủ nhịp: ô không sáng, không chân dung); không cộng chỉ số, không khoá chiêu, không ép mỗi bé một ô; nhiều bé một ô được; đợt tới thì bé đi lại tự do | vitest + e2e |
 | AC-102-4-4 | H1 · PD-631 §2 | Đợt bắt đầu | Quái xuất hiện | Quái vào từ cửa của đường, đi theo đường tới cổng, không xuyên tường; đường thấy được trên map trước khi quái ra | vitest sim + ảnh |
-| AC-102-4-5 | H1 · PD-631 §2 · PD-932 | Quái đang đi tới cổng | Bé đứng xa / bé tới gần hoặc đánh nó | Bé xa: quái đi tiếp tới cổng. Bé gần hoặc đánh: quái đánh bé; bé đi khỏi hoặc ngã thì quái quay lại đường. Khoảng «gần»: BALANCE mục 2.2 (đề xuất, chưa đo). Quái cận chiến rẽ sang bé / bỏ bé theo 2 ô / 3 ô. Quái bắn xa: khoảng bỏ bé lớn hơn tầm bắn của nó; bị đánh từ xa thì quay sang bé đó một khoảng thời gian tối thiểu rồi mới xét quay về đường. Mặc định: bỏ bé ở 6 ô, đuổi ít nhất 3 giây (chưa đo, chờ Kane) | vitest sim: bắn quái bắn xa từ xa thì nó đánh trả; chạy khỏi thì nó đi tiếp tới cổng |
+| AC-102-4-5 | H1 · PD-631 §2 · PD-932 | Quái đang đi tới cổng | Bé đứng xa / bé tới gần hoặc đánh nó | Bé xa: quái đi tiếp tới cổng. Bé gần hoặc đánh: quái đánh bé; bé đi khỏi hoặc ngã thì quái quay lại đường. Khoảng «gần»: BALANCE mục 2.2 (đề xuất, chưa đo). Quái cận chiến rẽ sang bé / bỏ bé theo 2 ô / 3 ô. Quái bắn xa: khoảng bỏ bé lớn hơn tầm bắn của nó; bị đánh từ xa thì quay sang bé đó một khoảng thời gian tối thiểu rồi mới xét quay về đường. Bỏ bé khi cách quá 7 ô, đuổi ít nhất 3 giây (BALANCE v1.02, chưa đo) | vitest sim: bắn quái bắn xa từ xa thì nó đánh trả; chạy khỏi thì nó đi tiếp tới cổng |
 | AC-102-4-6 | PD-631 §2 · PD-733 | Đợt đang chạy | Quái cuối của đợt bị hạ | Đợt kế không ra trước khi đợt hiện tại hạ hết; sang quãng chuẩn bị; dãy chấm đợt sáng thêm một | vitest sim |
 | AC-102-4-7 | PD-631 §2 · PD-878 | Đợt cuối đã hạ hết | Hết quãng chuẩn bị | Boss nhỏ là một tinh anh to dựng từ hình và đòn có sẵn (không thêm hình trùm mới), ra từ đường quái đi; máu, sát thương: BALANCE mục 2.1, 2.3 (đề xuất, chưa đo) | vitest sim |
 | AC-102-4-8 | PD-631 §2 | Cả ván | Đếm đợt | Số đợt trước boss nhỏ theo BALANCE mục 2.2 (đề xuất, chưa đo); mọi trận cùng cỡ đội gặp đúng thứ tự đợt đó, không bốc ngẫu nhiên loại đợt | vitest |
@@ -401,6 +401,7 @@ Tổng 68 AC; AC không có gốc Harry / PD: 0.
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.07 | 2027-01-01 | AC-102-4-5: quái bắn xa bỏ bé khi quá 7 ô thay 6 ô, theo BALANCE v1.02 (K-260101-67). 68 AC | Jarvis |
 | v1.06 | 2027-01-01 | K-260101-85: PD-931..940: 2-1, 2-6, 4-2, 4-5, 5-1, 6-2, 6-5, 7-6, 7-7, 8-1, 8-4; mục 1, 5 (V11), 8, 9, 10.3. 68 AC | (BA) Celine |
 | v1.05 | 2027-01-01 | K-260101-76: PD-924..930: 3-2, 4-2, 5-7, 5-8, 6-1, 6-4, 7-6, 7-9, 8-2; +AC-102-4-10 (quái kẹt), +AC-102-7-10 (khách rời hẳn); mục 4, 8, 9, 10.2. 68 AC | (BA) Celine |
 | v1.04 | 2027-01-01 | K-260101-73: PD-915: ô 💚 thành ô ➕ dấu cộng xanh lá (bảng ô vai, AC-102-4-3, hình cần vẽ, Q-6); +PD-915 ở cột Gốc 4-3 và ma trận. Không đổi số AC, không đổi luật | (BA) Celine |

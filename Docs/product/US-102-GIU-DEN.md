@@ -1,4 +1,4 @@
-Phiên bản: v1.03 · 2027-01-01
+Phiên bản: v1.04 · 2027-01-01
 
 # 1.0.2 · Chế độ «Giữ Đèn» (giữ Đèn Trụ giữa map) · User Story + AC Dev-Ready
 
@@ -105,7 +105,7 @@ Một ván của 3 bé dài 3–5 phút (PD-907). Chơi một mình thì mỗi �
 | AC-102D-4-1 | G8 · PD-876 · GC 4-1 · PD-906 · PD-904 | Trước mỗi đợt, kể cả boss nhỏ | Quãng chuẩn bị | Không quái đang tới; hiện icon quái đợt sắp tới, mũi tên phía quái tới và ▶; không ô vai; không đồng hồ đếm ngược; đọc D2 ở lần đầu | e2e |
 | AC-102D-4-2 | PD-876 · PD-891 · GC 4-2 · PD-906 · PD-904 · PD-929 · PD-940 | Chuẩn bị | Đội trưởng chạm ▶, hoặc mọi bé đang nối đã bước vào vòng sáng quanh Đèn rồi dừng một nhịp (khởi điểm 1000 ms, BALANCE mục 2.2) | Đợt bắt đầu, đọc D3 (D4 với boss nhỏ). Đi ngang không tính; đứng sẵn trong vòng từ đợt trước không tính (phải ra, vào lại). Bé còn nằm dậy theo giờ; chưa dậy thì chưa được tính, ▶ của đội trưởng vẫn dùng được. Khách chạm ▶ chỉ đọc V8. Bé ngã trong vòng sáng, được đỡ dậy hoặc tự dậy rồi đứng yên: chưa được tính, vòng không đổi hình cho bé đó; phải bước ra, vào lại và dừng một nhịp | vitest + e2e |
 | AC-102D-4-3 | G8 · FUN §2 · PD-905 | Đợt bắt đầu, với đội 1 bé và đội 2–3 bé | Quái xuất hiện | Quái vào từ cửa ở hai phía của map, đi theo đường vẽ sẵn tới Đèn ở giữa, không xuyên tường; đường và mũi tên phía tới thấy được trước khi quái ra. Một mình: mỗi đợt, kể cả boss nhỏ, chỉ vào từ một phía, đợt kế đổi sang phía kia. Đội 2–3: đợt 1 chỉ một phía, đợt sau có thể cả hai. Cỡ đội dùng để chọn phía là cỡ đội tính quái lúc đợt bắt đầu | vitest sim đội 1, 2, 3 + ảnh |
-| AC-102D-4-4 | G8 · PD-631 · GC 4-5 · PD-932 · PD-904 | Quái đang đi tới Đèn | Bé đứng xa, hoặc tới gần / đánh nó | Bé xa: quái đi tiếp tới Đèn. Bé gần hoặc đánh: quái đánh bé; bé đi khỏi hoặc ngã thì quái quay lại đường (khoảng cách: BALANCE mục 2.2, chưa đo). Quái cận chiến rẽ sang bé / bỏ bé theo 2 ô / 3 ô. Quái bắn xa: khoảng bỏ bé lớn hơn tầm bắn; bị đánh từ xa thì quay sang bé đó một thời gian tối thiểu rồi mới xét quay về đường. Mặc định: 6 ô, ít nhất 3 giây (chưa đo, chờ Kane) | vitest sim: bắn từ xa thì nó đánh trả; chạy khỏi thì nó đi tiếp tới Đèn |
+| AC-102D-4-4 | G8 · PD-631 · GC 4-5 · PD-932 · PD-904 | Quái đang đi tới Đèn | Bé đứng xa, hoặc tới gần / đánh nó | Bé xa: quái đi tiếp tới Đèn. Bé gần hoặc đánh: quái đánh bé; bé đi khỏi hoặc ngã thì quái quay lại đường (khoảng cách: BALANCE mục 2.2, chưa đo). Quái cận chiến rẽ sang bé / bỏ bé theo 2 ô / 3 ô. Quái bắn xa: khoảng bỏ bé lớn hơn tầm bắn; bị đánh từ xa thì quay sang bé đó một thời gian tối thiểu rồi mới xét quay về đường. Bỏ bé khi cách quá 7 ô, đuổi ít nhất 3 giây (BALANCE v1.02, chưa đo) | vitest sim: bắn từ xa thì nó đánh trả; chạy khỏi thì nó đi tiếp tới Đèn |
 | AC-102D-4-5 | PD-631 · PD-733 · GC 4-6 | Đợt đang chạy | Quái cuối của đợt bị hạ | Đợt kế chỉ ra sau khi đợt này hạ hết; sang chuẩn bị; dãy chấm sáng thêm một | vitest sim |
 | AC-102D-4-6 | G8 · PD-878 · GC 4-7 · PD-905 · PD-904 | Đợt cuối đã hạ | Hết chuẩn bị | Boss nhỏ là tinh anh to dựng từ hình và đòn có sẵn, ra theo đường quái đi, từ một phía (một mình: đổi phía so với đợt trước) | vitest sim |
 | AC-102D-4-7 | G8 · GC 4-8 | Cả ván | Đếm đợt | 3 hoặc 4 đợt rồi boss nhỏ (khởi điểm 3, BALANCE mục 2.2); cùng cỡ đội gặp đúng cùng thứ tự đợt, không bốc ngẫu nhiên | vitest |
@@ -326,6 +326,7 @@ Chưa chạy game. «Giữ Cổng» chưa có mã nên phần «dùng lại» l�
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.04 | 2027-01-01 | AC-102D-4-4: 7 ô thay 6 ô, theo BALANCE v1.02 (K-260101-67). 63 AC | Jarvis |
 | v1.03 | 2027-01-01 | K-260101-85: PD-931..940: 2-1, 2-6, 4-2, 4-4, 5-1, 6-1, 6-4, 7-6, 7-7, 8-1, 8-4; mục 5 (V11), 8, 9. 63 AC | (BA) Celine |
 | v1.02 | 2027-01-01 | K-260101-76: PD-924..930 áp sang theo PD-904: 3-2, 4-2, 5-6, 5-7, 6-1, 6-2, 7-6, 7-9, 8-2; +AC-102D-4-9, +AC-102D-7-10; Jarvis nhận hai mặc định của K-260101-73 (một mình đổi phía giữa hai đợt; khách nghe câu chế độ rồi câu vùng), không còn gì chờ. 63 AC | (BA) Celine |
 | v1.01 | 2027-01-01 | K-260101-73: PD-904..912: bỏ [TẠM Q-1..Q-7]; ván 3–5 phút (2-9, mục 1, 2); một mình mỗi đợt quái một phía (4-3, 4-6, 5-6); 5 thẻ một trang (1-1); ô 💚 thành ➕; ma trận sinh lại, mục 9 đóng câu hỏi. 61 AC, không thêm bớt | (BA) Celine |

@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu Giữ Cổng, Giữ Đèn: quái bắn xa thôi đuổi bé khi bé cách quá 7 ô (trước ghi 6 ô), khớp bảng số của Kane.
 - Tài liệu 1.0.2: đã đặt số khởi điểm (chưa đo) cho chế độ «Giữ Đèn» và số còn thiếu của «Giữ Cổng»: quái từng đợt, quái bắn xa đuổi bé bao xa, khiên và Hộ vệ giảm đòn, cách đo bằng bot.
 - (Tài liệu, chơi chung) Ghi vào yêu cầu «Giữ Cổng», «Giữ Đèn» và màn chọn trò các điểm vừa chốt: một mình mất mạng hay tạm dừng được chờ 150 giây, quái bắn xa đánh trả, không đồ rơi hay đom đóm, chơi xong phòng vẫn chọn sẵn trò đó; game chưa đổi (K-260101-85).
 - (Tài liệu, chơi chung) Chốt các chỗ còn hở của «Giữ Cổng»: mất mạng một mình được chờ đủ 150 giây, không có đồ rơi hay đom đóm, danh hiệu không tăng sức mạnh, chơi xong về phòng vẫn chọn sẵn trò đó; game chưa đổi (K-260101-83).
