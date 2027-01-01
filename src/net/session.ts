@@ -2,7 +2,7 @@
 import { LanConnection, type ConnState, type WebSocketCtor } from './connection';
 import { z } from 'zod';
 import { Code, CLS2_FLAG, CLS3_FLAG, CLS4_FLAG, COOP_FLAG, ENG_FLAG, G6_FLAG, LAN_PATH, MAX_MEMBERS, P6_FLAG, PROTOCOL_VERSION_P6, RSEAT_FLAG, ROOM_MAX_P6, SOC_FLAG, parseAppMsg, Seat, type AppMsg, type ClientMsg, type SeatBase, type SeatSummary, type StartInfo } from './protocol';
-import { canStart, hostGroup, initialRoom, planCount, reduceRoom, regionOf, seatSlot, type RoomEvent, type RoomView, soloMatch, vacate } from './room';
+import { canStart, hostGroup, initialRoom, joinCount, planCount, reduceRoom, regionOf, seatSlot, type RoomEvent, type RoomView, soloMatch, vacate } from './room';
 import type { HeroProfile } from './protocol';
 
 /** Nơi nhớ chỗ ngồi để "↩ Về đội" (localStorage; rỗng/lỗi thì bỏ qua). */
@@ -180,6 +180,8 @@ export class LanSession {
     return this.left;
   }
   private myReady = false;
+  /** V1b: bé đang giữ ghế vừa nối lại giữa lúc đếm 3-2-1. */
+  private back = new Set<number>();
   /** Phiên này vào lại phòng bằng chỗ đã lưu (trang mới, không còn ván trong tay). */
   private resumed = false;
   /** Máy này đang ẩn trang / bị đóng băng (gửi `pause` cho relay; nối lại thì gửi lại). */
@@ -260,6 +262,7 @@ export class LanSession {
       // G2: máy vừa nối lại có thể lỡ tin thay chỗ → gửi lại TRƯỚC khi chủ phòng gửi ảnh đầy đủ (ảnh đi trong `dispatch`).
       if (m.t === 'away' && !m.on && m.seat !== this.room.me && this.room.me === this.room.host && this.room.phase === 'started') this.sendSwaps(m.seat);
       // G2: hai bé cùng chờ ⏳ không nghe được lời chào phát chung của nhau (relay chỉ gửi nhóm đang chơi) → chào riêng lại một lần.
+      if (m.t === 'away' && !m.on && this.room.count) this.back.add(m.seat);
       const stranger = m.t === 'm' && this.room.waiting && !this.room.party.includes(m.from) && !this.room.members.find((x) => x.seat === m.from)?.hero && parseAppMsg(m.d)?.k === 'hello' ? m.from : null;
       this.dispatch({ type: 'server', msg: e.msg });
       const r = this.room;
@@ -479,6 +482,13 @@ export class LanSession {
       const c = this.room.count;
       if (this.countTimer) clearTimeout(this.countTimer);
       this.countTimer = null;
+      const more = joinCount(this.room, this.back, !!this.starter);
+      if (c && more) {
+        const d: AppMsg = { k: 'count', r: c.r, party: more, at: c.at };
+        this.sendApp(d, 'all');
+        this.room = reduceRoom(this.room, { type: 'server', msg: { t: 'm', from: this.room.me, d } });
+      }
+      if (!c) this.back.clear();
       if (c) this.countTimer = setTimeout(() => this.fireCount(), Math.max(0, c.at - this.relayNow()));
     } finally {
       this.evaluating = false;

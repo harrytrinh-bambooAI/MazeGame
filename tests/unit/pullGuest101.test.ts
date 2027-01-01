@@ -1,7 +1,7 @@
 // K-260101-122 (AC-101-6-10, PD-954): khách về Làng riêng mà còn giữ phòng thì đi cùng ván kế.
 // V1a nghe phiên đang giữ · V1b nối lại lúc đếm 3-2-1 · V1c «↩ Về đội» khi ván đã chạy.
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { FakeNetwork } from '@/net/fake';
+import { FakeNetwork, type FakeSocket } from '@/net/fake';
 import { LanSession } from '@/net/session';
 import type { SeatSummary } from '@/net/protocol';
 import { buildSummary, baseOf } from '@/party/summary';
@@ -79,6 +79,7 @@ async function room(n: number) {
   await tick();
   return { ...w, host, guests };
 }
+const sockOf = (s: LanSession) => (s.conn as unknown as { ws: FakeSocket }).ws;
 const begin = async (host: LanSession, seed = 's') => {
   expect(host.start({ level: LEVEL, lv: 1, seed, seats: host.room.members.filter((m) => !m.away).map(() => baseOf(sum)) })).toBe(true);
   await tick();
@@ -178,6 +179,44 @@ describe('V1a · tự đi cùng', () => {
     await until(() => !!t.app.party);
     await tick();
     expect(r.host.room.members.find((m) => m.seat === 1)?.sum?.stats).toEqual(buildSummary(content, t.view().character, t.view().items).stats);
+  });
+});
+
+describe('V1b · nối lại giữa lúc đếm 3-2-1', () => {
+  async function counting() {
+    const r = await room(3);
+    const [b, c] = r.guests as [LanSession, LanSession];
+    r.net.down = true;
+    sockOf(c).drop();
+    await tick(300);
+    r.host.setAutoCount(true);
+    expect(r.host.go()).toBe(true);
+    await tick(200);
+    expect(r.host.room.count?.party).toEqual([0, 1]);
+    return { ...r, b, c, at: r.host.room.count!.at };
+  }
+  it('bé đang giữ ghế nối lại → được thêm vào nhóm, giữ nguyên giờ `at`; chủ không chờ thêm', async () => {
+    const r = await counting();
+    r.net.down = false;
+    r.c.kick();
+    await until(() => (r.host.room.count?.party.length ?? 0) === 3);
+    expect(r.host.room.count).toMatchObject({ party: [0, 1, 2], at: r.at });
+    expect(r.c.room.count).toMatchObject({ party: [0, 1, 2], at: r.at });
+    await vi.advanceTimersByTimeAsync(r.at - Date.now() + 100);
+    await tick();
+    expect(r.c.room.phase).toBe('started');
+    expect(r.c.room.party).toEqual([0, 1, 2]);
+    expect(r.b.room.party).toEqual([0, 1, 2]);
+  });
+  it('bé MỚI vào phòng lần đầu giữa lúc đếm: theo luật cũ (không thêm)', async () => {
+    const r = await room(2);
+    r.host.setAutoCount(true);
+    r.host.go();
+    await tick(200);
+    const late = r.mk('Mới');
+    late.join(r.host.room.code!);
+    await tick(500);
+    expect(r.host.room.count?.party).toEqual([0, 1]);
   });
 });
 

@@ -302,6 +302,18 @@ export function hostGroup(v: RoomView, needSum = false): number[] | null {
   return [v.host, ...v.queue.filter((s) => rest.includes(s)), ...rest.filter((s) => !v.queue.includes(s))].slice(0, cap).sort((a, b) => a - b);
 }
 
+/**
+ * V1b (AC-101-6-10): đang đếm mà bé đang giữ ghế nối lại (`back`), cùng bản đồ, còn chỗ → nhóm thêm bé đó (chủ giữ nguyên giờ `at`).
+ * Bé mới vào phòng giữa lúc đếm không nằm trong `back`. null = nhóm không đổi.
+ */
+export function joinCount(v: RoomView, back: ReadonlySet<number>, needSum = false): number[] | null {
+  const c = v.count;
+  if (!c || v.phase !== 'lobby' || v.me !== v.host) return null;
+  const more = v.members.filter((m) => back.has(m.seat) && !c.party.includes(m.seat) && !m.away && m.hero !== null && (!needSum || !!m.sum) && regionOf(v, m.seat) === c.r).map((m) => m.seat);
+  const add = more.slice(0, Math.max(0, partyCap(c.r, v.max, wideRoom(v)) - c.party.length));
+  return add.length ? [...c.party, ...add].sort((a, b) => a - b) : null;
+}
+
 export type CountPlan = { act: 'none' } | { act: 'cancel' } | { act: 'count'; r: string; party: number[]; at: number };
 
 /**
