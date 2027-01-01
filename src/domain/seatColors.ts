@@ -12,3 +12,12 @@ export function seatOf(order: readonly number[] | undefined, members: readonly n
   const i = (order ?? [...members].sort((a, b) => a - b)).indexOf(lan);
   return i < 0 ? null : i;
 }
+
+/**
+ * Màu + số (0–5) của chỗ sim `i` trong ván: theo GHẾ PHÒNG (`look[i]`, xem `PartyContext.lookParty`), mọi cỡ phòng, không đổi khi bạn vào / rời.
+ * `look` rỗng (phòng có máy bản cũ): theo chỗ sim, để hai máy tô giống nhau. Đây là nguồn màu duy nhất của ván.
+ */
+export function lookSeat(look: readonly number[], i: number): number {
+  const s = look[i];
+  return s !== undefined && s >= 0 && s < SEAT_CSS.length ? s : i;
+}

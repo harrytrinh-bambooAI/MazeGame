@@ -22,6 +22,8 @@ const SavedSeat = z.object({
   base: z.object({ game: z.string().max(200), n: z.number().int().min(1).max(ROOM_MAX_P6) }).optional().catch(undefined),
   /** US-102: bản đồ + chế độ đang chọn của máy này (giữ qua lần tải lại). */
   pick: z.object({ r: z.string().min(1).max(24), lv: z.number().int().optional(), m: z.enum(['s', 'f']).optional(), d: z.enum(['hard', 'very_hard']).optional(), md: z.string().min(1).max(24).optional() }).optional().catch(undefined),
+  /** K-199 L-3: ván mình làm chủ đã xong mà chưa chắc relay / đội đã nghe (tải lại trang vẫn gửi bù). */
+  done: z.object({ g: z.string().max(200), why: z.enum(['win', 'quit']), r: z.string().max(24).nullable(), party: z.array(Seat).max(ROOM_MAX_P6) }).optional().catch(undefined),
 });
 export type SavedSeat = z.infer<typeof SavedSeat>;
 
@@ -155,6 +157,8 @@ export async function probeLanPing(fetchFn: (url: string) => Promise<{ status: n
 
 /** Thời gian tự nối lại ở sảnh (mặc định của LanConnection; giữa ván PartyContext nâng lên). */
 export const LOBBY_RECONNECT_MS = 20_000;
+/** K-199: sau ván mình làm chủ (bằng thời gian relay giữ chỗ). */
+const UNSENT_RECONNECT_MS = 150_000;
 
 /** Quá hạn này vắng mặt giữa ván thì relay chuyển quyền chủ phòng (`hostGraceMs` 15 s ở tools/relay/core.mjs), cộng dư. */
 export const HOST_HANDOVER_MS = 16_500;
@@ -206,6 +210,40 @@ export class LanSession {
   hero: HeroProfile;
   summary?: SeatSummary;
   private base: SavedSeat['base'];
+  /** K-199: ván mình làm chủ phòng và đã kết thúc gần nhất, để gửi bù cho máy lỡ tin `end`. */
+  private done: SavedSeat['done'];
+  /** K-199: chưa chắc relay đã nghe (`end` + mở khoá gửi một lần). Hết khi phòng báo đã mở khoá hoặc có ván khác. */
+  private owed = false;
+  /** Ghế đã làm chủ phòng của ván đang chạy rồi mất quyền: chỉ các ghế này được báo «ván đó đã xong». */
+  private exHosts = new Set<number>();
+  wasHost(seat: number): boolean {
+    return this.exHosts.has(seat);
+  }
+  /** Tên của một ván trong phòng này. */
+  gameId(start: { level: string; seed: string }): string {
+    return `${this.room.code}|${start.level}|${start.seed}`;
+  }
+  /** Chủ phòng sắp phát `end` (gọi TRƯỚC khi gửi): nhớ kết quả phòng khi tin không tới nơi. */
+  ended(why: 'win' | 'quit', start: { level: string; seed: string }) {
+    this.done = { g: this.gameId(start), why, r: this.room.playRegion, party: [...this.room.party] };
+    this.owed = true;
+    this.persist();
+  }
+  /** Gửi bù kết quả cho một bạn trong ván đó. Máy cũ bỏ khoá `g` (sẽ kết thúc ván đang chơi) nên chỉ gửi cho máy bản này (cờ `rseat`). */
+  private sendResult(to: number) {
+    const d = this.done;
+    if (d?.party.includes(to) && this.room.members.find((m) => m.seat === to)?.f?.includes(RSEAT_FLAG)) this.sendApp({ k: 'end', why: d.why, g: d.g }, to);
+  }
+  /**
+   * K-199 L-4: ván mình đã thắng mà phòng vẫn đang chạy dưới chủ mới (hoặc tin cũ của ván đó tới): KHÔNG vào lại (thưởng hai lần),
+   * đứng chờ ⏳ và báo chủ mới kết thúc ván.
+   */
+  private park() {
+    const host = this.room.host;
+    this.dispatch({ type: 'lobbyAgain' });
+    this.dispatch({ type: 'server', msg: { t: 'm', from: host, d: { k: 'wait', r: this.done!.r ?? 'forest' } } });
+    this.sendApp({ k: 'end', why: this.done!.why, g: this.done!.g }, host);
+  }
   /** Số ghế lúc chủ phòng dựng màn của ván đang chơi: chốt lần đầu thấy ván, giữ qua nối lại / tải lại trang. */
   get baseN(): number | undefined {
     return this.base?.n;
@@ -274,11 +312,22 @@ export class LanSession {
           for (const l of [...this.appListeners]) l(m.from, d);
           if (d.k !== 'need' && d.k !== 'end' && d.k !== 'seat') return;
         }
+        if (m.from === this.room.host && d?.k === 'end' && (!d.g || d.g === this.done?.g)) this.owed = false;
+        if (m.from === this.room.host && d?.k === 'start' && d.g && this.done) {
+          if (this.gameId(d.g) !== this.done.g) this.owed = false;
+          else if (this.owed) {
+            if (this.room.phase === 'started') this.park();
+            else this.sendApp({ k: 'end', why: this.done.why, g: this.done.g }, m.from);
+            return;
+          }
+        }
       }
       if (m.t === 'joined' && this.rejoinPick) {
         this.myPick = this.restored = this.rejoinPick;
         this.rejoinPick = null;
       }
+      // K-199: bạn vừa nối lại có thể đã lỡ kết quả ván trước → gửi bù TRƯỚC lệnh Bắt đầu của ván kế.
+      if (m.t === 'away' && !m.on && m.seat !== this.room.me && this.room.me === this.room.host) this.sendResult(m.seat);
       // G2: máy vừa nối lại có thể lỡ tin thay chỗ → gửi lại TRƯỚC khi chủ phòng gửi ảnh đầy đủ (ảnh đi trong `dispatch`).
       if (m.t === 'away' && !m.on && m.seat !== this.room.me && this.room.me === this.room.host && this.room.phase === 'started') this.sendSwaps(m.seat);
       // K-101 N-1: tin thay chỗ / Bắt đầu chỉ gửi một lần — chủ phòng lỡ lúc bạn nối lại (mình đang mất sóng) thì không ai gửi bù.
@@ -313,6 +362,19 @@ export class LanSession {
             }
         // Nối lại giữa ván: xin host gửi lại trạng thái đầy đủ.
         if (m.t === 'joined' && m.locked && m.host !== m.seat) this.sendApp({ k: 'need' }, m.host);
+        if (m.t === 'joined' && this.done) {
+          // K-199: relay mở khoá rồi = `end` (gửi trước lệnh mở khoá) đã tới nơi.
+          if (!m.locked) this.owed = false;
+          else if (this.owed && m.host === m.seat) {
+            // L-3: thắng lúc đứt mạng, vẫn là chủ → phát lại `end`, mở khoá, về sảnh.
+            this.sendApp({ k: 'end', why: this.done.why }, 'all');
+            this.unlock();
+            this.dispatch({ type: 'lobbyAgain' });
+            this.announcePick();
+            this.owed = false;
+          } else if (this.owed) this.park(); // L-4: đã có chủ mới đang chạy lại ván đó
+          if (m.host === m.seat) for (const x of m.members) if (x.seat !== m.seat && !x.away) this.sendResult(x.seat);
+        }
       } else if (m.t === 'join' || (m.t === 'away' && !m.on && m.seat !== r.me)) {
         // Bạn mới vào / vừa nối lại: gửi riêng hồ sơ + sẵn sàng (host giữa ván: gửi lại lệnh Bắt đầu) để đồng bộ.
         const to = m.t === 'join' ? m.seat : m.seat;
@@ -327,7 +389,7 @@ export class LanSession {
       } else if (m.t === 'host' && m.seat === r.me && r.waiting && r.phase === 'lobby') {
         // Chủ phòng và cả nhóm đang chơi đã rời, relay chọn bé đang chờ làm chủ phòng: không có ván để chạy → mở khoá, cả phòng về sảnh.
         this.conn.send({ t: 'lock', on: false });
-        this.sendApp({ k: 'end', why: 'quit' }, 'all');
+        this.sendApp({ k: 'end', why: this.owed && this.done ? this.done.why : 'quit' }, 'all');
         this.dispatch({ type: 'lobbyAgain' });
         this.announcePick();
       } else if (m.t === 'closed' || m.t === 'hostLeft') {
@@ -350,6 +412,8 @@ export class LanSession {
         this.dispatch({ type: 'browsing' });
         this.dispatch({ type: 'server', msg: m });
       }
+      // K-199 L-4: chủ mới lỡ lời báo (đang đứt, hoặc vừa đổi lần nữa) → báo lại.
+      if (this.owed && this.done && this.room.waiting && ((m.t === 'host' && m.seat !== r.me) || (m.t === 'away' && !m.on && m.seat === r.host))) this.sendApp({ k: 'end', why: this.done.why, g: this.done.g }, r.host);
       // K-101 N-1: chủ phòng vừa nối lại / vừa lên chủ không biết ai đã lỡ gì lúc phòng vắng chủ → gửi lại cho mọi bạn đang nối.
       if (((m.t === 'joined' && m.host === m.seat) || (m.t === 'host' && m.seat === r.me)) && r.phase === 'started' && r.startInfo)
         for (const x of r.members)
@@ -391,7 +455,9 @@ export class LanSession {
   }
   private dispatch(ev: RoomEvent) {
     const before = this.room.party;
+    const wasHost = this.room.host;
     this.room = reduceRoom(this.room, ev);
+    if (this.room.phase === 'started' && wasHost >= 0 && this.room.host !== wasHost) this.exHosts.add(wasHost);
     const { phase, waiting, party, members, code, startInfo: g, lateAt } = this.room;
     // K-147: ván một ghế (giữ chỗ cho bạn vắng) không làm bạn đó thôi là bé của đội.
     if (before.length && !party.length) this.lastGroup = new Set(before.length > 1 ? before : [...before, ...this.lastGroup]);
@@ -400,6 +466,8 @@ export class LanSession {
     if (ev.type === 'leave' || ev.type === 'connecting') {
       this.lastGroup.clear();
       this.played = false;
+      this.done = undefined;
+      this.owed = false;
     }
     if (phase === 'started' && party.includes(this.room.me)) {
       this.played = true;
@@ -407,7 +475,10 @@ export class LanSession {
     }
     if (phase === 'started' && g) {
       const game = `${code}|${g.level}|${g.seed}`;
-      if (this.base?.game !== game) this.base = { game, n: lateAt ?? g.seats.length };
+      if (this.base?.game !== game) {
+        this.base = { game, n: lateAt ?? g.seats.length };
+        this.exHosts.clear();
+      }
     }
     if (phase !== 'started' && !waiting) this.left.clear();
     else {
@@ -565,7 +636,7 @@ export class LanSession {
    */
   get canReturn(): boolean {
     const r = this.room;
-    return this.played && r.phase === 'lobby' && r.waiting && !!r.members.find((m) => m.seat === r.host)?.f?.includes(RSEAT_FLAG);
+    return this.played && !this.owed && r.phase === 'lobby' && r.waiting && !!r.members.find((m) => m.seat === r.host)?.f?.includes(RSEAT_FLAG);
   }
   /** «↩ Về đội»: gửi tin `ready` sẵn có, chủ phòng đưa vào như khi bé bấm ✔ lời mời. */
   returnToTeam() {
@@ -589,6 +660,8 @@ export class LanSession {
     this.restored = null;
     this.rejoinPick = sv.pick ?? null;
     this.dispatch({ type: 'connecting' });
+    this.done = sv.done; // sau `connecting` (xoá trạng thái phòng cũ)
+    this.owed = !!sv.done;
     this.conn.start({ t: 'rejoin', code: sv.code, seat: sv.seat, token: sv.token });
     return true;
   }
@@ -613,7 +686,7 @@ export class LanSession {
     if (this.room.phase === 'started' && soloMatch(this.room) && this.room.members.length === 1) return this.forget();
     const roster = this.room.members.flatMap((m) => (m.hero ? [{ seat: m.seat, cls: m.hero.cls, g: m.hero.g }] : []));
     try {
-      this.storage.setItem(SAVED_SEAT_KEY, JSON.stringify({ ...c, at: this.wallNow(), roster, base: this.base, ...(this.myPick ? { pick: this.myPick } : {}) }));
+      this.storage.setItem(SAVED_SEAT_KEY, JSON.stringify({ ...c, at: this.wallNow(), roster, base: this.base, ...(this.myPick ? { pick: this.myPick } : {}), ...(this.owed ? { done: this.done } : {}) }));
     } catch {
       /* bỏ qua */
     }
@@ -733,6 +806,8 @@ export class LanSession {
   }
   /** Host: khóa phòng + báo cả phòng bắt đầu (kèm thông tin ván nếu có). */
   start(info?: StartInfo): boolean {
+    // K-199: đang nối lại thì lệnh khoá phòng không tới ai — đừng vào ván một mình.
+    if (this.conn.state !== 'open') return false;
     const party = hostGroup(this.room, !!this.starter, info?.seats.length === 1); // 1 chỗ: giữ phòng cho bạn vắng (K-147)
     if (!party) return false;
     const r = regionOf(this.room, this.room.me) ?? undefined;
@@ -744,6 +819,8 @@ export class LanSession {
   /** Khoá phòng theo nhóm, báo nhóm vào ván và báo ⏳ cho bạn ngoài nhóm. */
   private begin(party: number[], r: string | undefined, info?: StartInfo) {
     this.resumed = false;
+    this.owed = false;
+    this.exHosts.clear();
     const outside = this.room.members.filter((m) => !party.includes(m.seat)).map((m) => m.seat);
     this.conn.send({ t: 'lock', on: true, party, ...(r ? { r } : {}) });
     const d: AppMsg = { k: 'start', party, ...(info ? { g: info } : {}), ...(r ? { r } : {}) };
@@ -804,6 +881,14 @@ export class LanSession {
       const base = r.startInfo?.seats[i];
       if (base && ls !== undefined && !this.left.has(ls) && r.members.some((m) => m.seat === ls)) this.sendApp({ k: 'seat', i, ls, base, n }, to);
     }
+    // K-199: tin THÊM chỗ cũng chỉ gửi một lần → gửi lại theo thứ tự; máy đã có chỗ đó tự bỏ qua (`i` phải là chỗ kế tiếp).
+    if (!r.startInfo || !r.members.find((m) => m.seat === to)?.f?.includes(RSEAT_FLAG)) return;
+    const party = vacate(r.party, (s) => this.left.has(s), r.members, r.max);
+    // Máy đang ngồi chỗ `k` dựng cảnh đã có đủ các chỗ tới `k` (lệnh Bắt đầu của nó), chỉ có thể thiếu chỗ sau đó.
+    for (let i = Math.max(this.baseN ?? party.length, party.indexOf(to) + 1); i < r.startInfo.seats.length; i++) {
+      const ls = party[i];
+      if (!r.swaps?.[i] && ls !== undefined) this.sendApp({ k: 'seat', i, ls, base: r.startInfo.seats[i]! }, to);
+    }
   }
   /** Host: ván xong → mở khoá phòng ở relay (bé chờ và nhóm cũ cùng về sảnh). */
   unlock() {
@@ -812,8 +897,10 @@ export class LanSession {
   /** Ván xong: giữ kết nối + chỗ trong phòng, về sảnh cùng bản đồ để vào ván kế. false = phòng không còn (đã đóng / mất kết nối). */
   backToLobby(): boolean {
     const p = this.room.phase;
-    if (this.conn.state !== 'open' || (p !== 'started' && p !== 'lobby')) return false;
-    this.conn.setGraceMs(LOBBY_RECONNECT_MS);
+    // K-199 L-3: chủ phòng thắng đúng lúc đang nối lại → vẫn giữ phòng, nối được thì gửi bù kết quả.
+    if ((this.conn.state !== 'open' && !(this.owed && this.conn.state === 'reconnecting')) || (p !== 'started' && p !== 'lobby')) return false;
+    // Vừa kết thúc ván: tin có thể chưa tới → tự nối lại đủ thời gian relay giữ chỗ.
+    this.conn.setGraceMs(this.owed ? UNSENT_RECONNECT_MS : LOBBY_RECONNECT_MS);
     this.myReady = false;
     this.goReq = false;
     if (this.countTimer) clearTimeout(this.countTimer);

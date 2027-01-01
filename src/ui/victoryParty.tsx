@@ -3,7 +3,7 @@
 import { portraitFrame, type Kid } from '@/domain/character/look';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
-import { regionOf } from '@/net/room';
+import { regionOf, roomSeatLook } from '@/net/room';
 import { mainOrder, partyStoryQuest, storyIndex } from '@/domain/story/partyStory';
 import { createPartyContext } from '@/party/context';
 import { ELIG_WAIT_MS, buildNextStart, canShareVillage, eligibleFor, nextState, type NextState } from '@/party/nextRound';
@@ -33,6 +33,8 @@ export interface VictoryParty {
   choose: (regionId: string) => void;
   /** IN-54: đội trưởng kick bạn (👢). false = chưa làm được. */
   kick: (seat: number) => boolean;
+  /** Số, màu theo ghế phòng (mọi máy bản này). */
+  roomSeat: boolean;
 }
 
 const party_moving = (room?: { phase: string }) => !!room && room.phase === 'started';
@@ -122,6 +124,7 @@ export function useVictoryParty(app: App, regionFallback: string, levelId: strin
     },
     moving: !!room && room.phase === 'started',
     mates,
+    roomSeat: !!room && room.me >= 0 && roomSeatLook(room),
     next: () => start(storyQ ? app.storyLevelId(storyQ) : app.newMazeId(region, undefined, app.character ?? null)),
     replay: () => !!levelId && start(levelId),
     homeAll: () => void s?.homeAll(),
@@ -131,10 +134,10 @@ export function useVictoryParty(app: App, regionFallback: string, levelId: strin
 }
 
 /** Hàng ảnh cả đội trên màn thắng: 👑 đội trưởng, 🔒 trên bé chưa đủ điều kiện vào màn kế. Từ 4 bé: ô viền màu ghế + số, xếp theo ghế. */
-export function MateStrip({ mates, onKick, order }: { mates: VictoryParty['mates']; onKick?: (seat: number) => void; order?: readonly number[] | undefined }) {
+export function MateStrip({ mates, onKick, order, roomSeat }: { mates: VictoryParty['mates']; onKick?: (seat: number) => void; order?: readonly number[] | undefined; roomSeat?: boolean }) {
   const big = mates.length > 3;
   const lans = mates.map((m) => m.seat);
-  const list = big ? mates.map((m) => ({ ...m, no: seatOf(order, lans, m.seat) })).sort((a, b) => (a.no ?? 9) - (b.no ?? 9)) : mates.map((m) => ({ ...m, no: null }));
+  const list = big ? mates.map((m) => ({ ...m, no: roomSeat ? m.seat : seatOf(order, lans, m.seat) })).sort((a, b) => (a.no ?? 9) - (b.no ?? 9)) : mates.map((m) => ({ ...m, no: null }));
   return (
     <div class={`vic-mates${onKick ? ' can-kick' : ''}`} data-testid="vic-mates" role="list" style={big ? { '--n': mates.length } : undefined}>
       {list.map((m) => {

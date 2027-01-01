@@ -779,6 +779,23 @@ export class App {
     this.bus.emit('startLevel', { charId, levelId });
   }
 
+  /** K-199 L-2: phòng đã sang ván mới mà máy này còn ở ván cũ → giữ phiên, vào ván mới. */
+  async nextParty(charId: string) {
+    const s = this.party?.session;
+    if (!s) return;
+    const { createPartyContext } = await import('@/party/context');
+    if (this.party?.session !== s) return;
+    this.endParty(true); // ván cũ đã đóng, phiên ở lại phòng
+    this.releaseKeptLobby();
+    const ctx = createPartyContext(s);
+    if (ctx) await this.playParty(ctx, charId);
+    else {
+      this.lobbySess = s;
+      this.followKept(s);
+      await this.enterVillage(charId);
+    }
+  }
+
   /** Rời ván chơi chung (hết màn, về làng, thoát): ngắt kết nối LAN. */
   endParty(keepRoom = false) {
     const p = this.party;
@@ -1957,30 +1974,33 @@ export class App {
 
   /** `facts` = số liệu chuyến (rương/hợp đồng/hạ gục) do MazeScene đọc từ world; vắng → chỉ đạt "tới lối ra" + "không ngã". */
   async completeLevel(facts: Omit<RunFacts, 'downs'> | RunFacts = NO_FACTS) {
-    if (!this.run) return;
-    const kind: RunKind = this.party ? 'party' : isShortRun(this.store.get().levelId) ? 'short' : 'solo';
-    if (this.party) this.run.team = this.party.teamCard();
+    // K-260101-179: chụp ván TRƯỚC mọi lần chờ ghi — trong lúc chờ bé có thể đã bấm «Về làng», `this.run` / `levelId` lúc đó là của Làng.
+    const run = this.run;
+    if (!run) return;
+    const levelId = this.store.get().levelId ?? '';
+    const runStart = this.runStart;
+    const kind: RunKind = this.party ? 'party' : isShortRun(levelId) ? 'short' : 'solo';
+    if (this.party) run.team = this.party.teamCard();
     if (kind === 'solo') await this.endMaze(); // chơi chung / màn ngắn không có lượt dở để xóa
     this.endParty(true); // ván chung xong: giữ phòng, về sảnh cùng bản đồ
     const leaveId = this.store.get().charId;
     // US-M4X-02: lượt một mình mở mọi cờ chờ của nó; ván chung / màn ngắn chỉ mở cổng do boss của chính ván (giữ cờ của lượt dở).
     const gates = gatesToConfirm(kind, this.runGates);
     if (leaveId && (gates === 'all' || gates.length > 0)) await this.leaveRegion(leaveId, true, gates === 'all' ? undefined : gates);
-    this.run.timeMs = performance.now() - this.runStart;
-    this.telemetry.endRun(true, this.run.timeMs);
-    this.logs.log.event('lvl.exit', { result: 'complete', level: this.store.get().levelId, timeMs: Math.round(this.run.timeMs), exp: this.run.exp, gold: this.run.gold, defeated: this.run.defeated, chests: this.run.chests, rescues: this.run.rescues });
+    run.timeMs = performance.now() - runStart;
+    this.telemetry.endRun(true, run.timeMs);
+    this.logs.log.event('lvl.exit', { result: 'complete', level: levelId, timeMs: Math.round(run.timeMs), exp: run.exp, gold: run.gold, defeated: run.defeated, chests: run.chests, rescues: run.rescues });
     // Thẻ Ba Đom Đóm: "không ai ngã" = không có heroDown trong chuyến (noteRescue đếm vào run.rescues).
-    const goals = fireflyGoals({ ...NO_FACTS, ...facts, downs: this.run.rescues });
+    const goals = fireflyGoals({ ...NO_FACTS, ...facts, downs: run.rescues });
     const earned = fireflyCount(goals);
     const charId = this.store.get().charId;
-    const levelId = this.store.get().levelId ?? '';
     let total = (this.character?.fireflies ?? 0) + earned;
     if (charId) {
-      const out = await this.service.dispatch<{ total: number }>({ type: 'character.fireflies', charId, requestId: newRequestId(), amount: earned, runKey: `${levelId}:${Math.round(this.runStart)}` });
+      const out = await this.service.dispatch<{ total: number }>({ type: 'character.fireflies', charId, requestId: newRequestId(), amount: earned, runKey: `${levelId}:${Math.round(runStart)}` });
       if (out.ok) total = out.value.total;
       this.emitCharacter();
     }
-    this.run.fireflies = { goals, earned, total };
+    run.fireflies = { goals, earned, total };
     const chainRef = this.chainRuns.get(levelId);
     if (chainRef && this.chainDone.has(levelId)) {
       const r = await this.claim({ kind: 'chain', key: chainFlag(chainRef.id, chainRef.step), chainId: chainRef.id, step: chainRef.step });
@@ -1991,12 +2011,13 @@ export class App {
     if (levelId.startsWith('boss:')) {
       const region = this.content.regionById.get(levelId.slice(5).split('|')[0]!);
       if (region?.bossId && this.character?.flags[`boss:${region.bossId}`]) {
-        this.run.bossId = region.bossId;
-        this.run.regionId = region.id;
+        run.bossId = region.bossId;
+        run.regionId = region.id;
       }
     }
     await this.service.backupNow().catch(() => {});
-    this.store.set({ screen: 'victory', summary: { ...this.run } });
+    if (this.run !== run) return; // đã sang ván khác (về Làng): thưởng đã ghi, không đè bảng lên
+    this.store.set({ screen: 'victory', summary: { ...run } });
     // US-M4X-33: thanh tẩy Rồng + Đèn Trụ cuối → cảnh kết thúc tuyến chính (một lần; bảng thắng nằm dưới, hiện ra khi xong/bỏ qua).
     if (this.character && !this.party && shouldPlayEnding(this.content, this.character.flags, levelId)) this.store.set({ ending: { id: toastSeq++, mode: 'auto' } });
     this.offerPendingBossPick(2000);

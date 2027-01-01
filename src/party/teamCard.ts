@@ -16,6 +16,8 @@ export interface TeamSeatStats {
 
 export interface TeamCardHero extends TeamSeatStats {
   seat: number;
+  /** Màu + số (0–5) cùng nguồn với trong ván; vắng = theo `seat`. */
+  no?: number;
   cls: string;
   g: 'm' | 'f';
   lk?: 'bo' | 'sua' | 'kem';

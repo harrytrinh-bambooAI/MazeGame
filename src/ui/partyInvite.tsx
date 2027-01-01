@@ -18,12 +18,14 @@ const inviters = new WeakMap<PartyContext, Inviter>();
 const END_ICON: Record<InviteEnd, string> = { declined: '✖', expired: '⌛', lost: '📡' };
 
 /** Đưa bạn `seat` vào ván đang chạy (bấm ✔ lời mời, hoặc «↩ Về đội»). false = không còn đưa vào được. */
-function addMate(app: App, party: PartyContext, seat: number): boolean {
+function addMate(app: App, party: PartyContext, seat: number, failed?: () => void): boolean {
   const m = party.session.room.members.find((x) => x.seat === seat);
   if (!m?.sum || !party.host || classBlocked(party, m)) return false; // hỏi lại lúc ✔: tổ có thể đã đổi sau lời mời
   void (async () => {
     const mod = await import('@/party/summary');
-    if (!party.host?.addMember(seat, mod.seatFromSummary(m.sum!), mod.baseOf(m.sum!), m.sum)) app.toast('😕', 'warn');
+    if (party.host?.addMember(seat, mod.seatFromSummary(m.sum!), mod.baseOf(m.sum!), m.sum)) return;
+    app.toast('😕', 'warn');
+    failed?.();
   })();
   return true;
 }
@@ -40,7 +42,10 @@ export function returnMates(app: App, party: PartyContext): void {
     if (!m.ready) done.delete(m.seat);
     else if (!done.has(m.seat) && !m.away && m.sum && lastParty.has(m.seat) && !party.info.party.includes(m.seat) && [null, '⏳'].includes(inviteBlock(app, m.seat))) {
       done.add(m.seat);
-      addMate(app, party, m.seat);
+      // K-199 L-9: hai bé cùng ↩ còn một chỗ — bé trượt vì hết chỗ thì còn được đưa vào khi có chỗ trống lại.
+      addMate(app, party, m.seat, () => {
+        if (seatSlot(party.session.room, party.session.leftSeats) === null) done.delete(m.seat);
+      });
     }
   }
 }

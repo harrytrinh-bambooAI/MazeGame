@@ -14,6 +14,8 @@ export interface MarkView {
   top: number;
 }
 export interface BigKid {
+  /** Màu + số theo ghế phòng (`lookSeat`). */
+  no: number;
   h: Hero;
   me: boolean;
   name: string;
@@ -96,8 +98,8 @@ export class BigMarks {
     this.overlaps = overlapPairs(this.boxes, c);
     const under = this.under;
     const g = this.over;
-    for (const { h, me, away } of kids) {
-      const col = SEAT_COLORS[h.seat]!;
+    for (const { h, no, me, away } of kids) {
+      const col = SEAT_COLORS[no]!;
       const w = (me ? 3.4 : 2.3) * c;
       under.lineStyle(w + 3 * c, INK, away ? 0.25 : 0.75).strokeEllipse(h.pos.x, h.pos.y + 22, 54, 22);
       under.lineStyle(w, col, away ? 0.35 : 1).strokeEllipse(h.pos.x, h.pos.y + 22, 54, 22);
@@ -107,13 +109,13 @@ export class BigMarks {
       if (!b.low) continue;
       const k = byseat.get(b.seat)!;
       const a = k.away ? 0.6 : 0.85;
-      under.lineStyle(1.5 * c, SEAT_COLORS[b.seat]!, a).lineBetween(b.x, b.y - TAG_H * c, k.h.pos.x, k.h.pos.y + 33);
-      under.fillStyle(SEAT_COLORS[b.seat]!, a).fillCircle(k.h.pos.x, k.h.pos.y + 33, 2.2 * c);
+      under.lineStyle(1.5 * c, SEAT_COLORS[k.no]!, a).lineBetween(b.x, b.y - TAG_H * c, k.h.pos.x, k.h.pos.y + 33);
+      under.fillStyle(SEAT_COLORS[k.no]!, a).fillCircle(k.h.pos.x, k.h.pos.y + 33, 2.2 * c);
     }
     for (const b of this.boxes) {
       const k = byseat.get(b.seat)!;
       const a = k.away ? 0.72 : 1;
-      const col = SEAT_COLORS[b.seat]!;
+      const col = SEAT_COLORS[k.no]!;
       const x = b.x - b.w / 2;
       const y = b.y - TAG_H * c;
       const cy = y + (TAG_H * c) / 2;
@@ -123,7 +125,7 @@ export class BigMarks {
       g.lineStyle((k.me ? 2 : 1.25) * c, col, a).strokeRoundedRect(x, y, b.w, TAG_H * c, 8 * c);
       g.fillStyle(INK, a).fillCircle(x + 9 * c, cy, 10 * c);
       g.fillStyle(col, a).fillCircle(x + 9 * c, cy, 8.5 * c);
-      digit.setFontSize(15 * c).setText(String(b.seat + 1)).setPosition(x + 9 * c, cy).setAlpha(a).setVisible(true);
+      digit.setFontSize(15 * c).setText(String(k.no + 1)).setPosition(x + 9 * c, cy).setAlpha(a).setVisible(true);
       name.setPosition(x + 21 * c, cy + 0.5 * c).setAlpha(a).setVisible(true);
       const ex = x + b.w - 9 * c;
       const mark = k.away ? '📡' : k.h.state === 'down' ? '💤' : '';

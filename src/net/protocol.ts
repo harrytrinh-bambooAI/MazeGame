@@ -231,7 +231,8 @@ export const AppMsg = z.discriminatedUnion('k', [
   /** `n` = lần thay thứ mấy của chỗ `i` (G2): có `n` là thay bé đã rời hẳn, vắng là thêm chỗ mới. */
   z.object({ k: z.literal('seat'), i: z.number().int().min(0).max(ROOM_MAX_P6 - 1), ls: Seat, base: SeatBase, n: z.number().int().min(1).max(999).optional() }).refine((d) => d.i >= 1 || d.n !== undefined), // chỗ 0 chỉ thay (chủ phòng cũ đã rời), không thêm
   /** Host → mọi máy: báo ván kết thúc (về sảnh/làng). */
-  z.object({ k: z.literal('end'), why: z.enum(['win', 'quit']) }),
+  /** `g` (K-199, máy cũ bỏ khoá này): tin GỬI BÙ kết quả của đúng một ván (mã phòng|mê cung|hạt giống) khi `end` lỡ lúc đứt mạng: chủ phòng → bạn vừa nối lại, hoặc chủ cũ → chủ mới. Không phải ván đang chơi thì bỏ qua. */
+  z.object({ k: z.literal('end'), why: z.enum(['win', 'quit']), g: z.string().min(1).max(200).optional() }),
   // ----- v4: sảnh theo bản đồ
   /** Mọi máy → tất cả (`to:'all'`): bản đồ bé đang chọn; gửi lại khi đổi / có người vào / nối lại. */
   z.object({ k: z.literal('pick'), /** 1.0.2 (US-102): mã chế độ KHÔNG nói được bằng `m` (vd 'coop'). Vắng = theo `m`. Mã lạ vẫn nhận; máy cũ bỏ khoá này. */ md: z.string().min(1).max(24).optional(), r: z.string().min(1).max(24), lv: z.number().int().min(1).max(999).optional(), /** HOTFIX 0.7.8: chế độ của đội trưởng, 's' = 📜 Cốt truyện, 'f' (hoặc vắng) = 🌀 Tự do. Máy cũ bỏ qua. */ m: z.enum(['s', 'f']).optional(), /** 0.7.10: mức boss do đội trưởng chọn ('hard' = Vừa, 'very_hard' = Khó; vắng = Dễ). Máy cũ bỏ qua. */ d: z.enum(['hard', 'very_hard']).optional() }),

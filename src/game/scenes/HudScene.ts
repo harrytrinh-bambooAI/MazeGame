@@ -4,7 +4,7 @@
 // HUD vẽ trong "không gian HUD" W×H = (rộng logic / K) × (720 / K), camera zoom ZOOM×K → chữ to lên mà không đổi code vẽ.
 // Vùng an toàn (tai thỏ/Dynamic Island/lỗ camera/thanh home, `safeArea()`): đổi sang đơn vị HUD rồi dời mép các khung
 // (L/R/T = mép trái/phải/trên, B = phần đáy bị che). Máy tính (vùng an toàn 0) giữ y nguyên 20/20/18/0.
-import { heroAtlas, kidOf, type Kid } from '@/domain/character/look';
+import { kidOf, type Kid } from '@/domain/character/look';
 import { kitFormIds, kitNextLevel, kitWeaponOf } from '@/domain/character/classKit';
 import { GEAR_LIGHTS } from '../view/gearLights';
 import Phaser from 'phaser';
@@ -497,7 +497,7 @@ export class HudScene extends Phaser.Scene {
     st(this.add.circle(66, 60, 32, 0x1c2045).setStrokeStyle(4, 0x2f6bff));
     const me = this.app.character;
     const psrc = me ? this.portraitSrc(me.classId, me.gender, kidOf(me)) : null;
-    if (psrc) st(this.fitPortrait(this.add.image(66, 58, psrc.key, psrc.frame), psrc.head, 54));
+    if (psrc) st(this.add.image(66, 58, psrc.key, psrc.frame).setDisplaySize(54, 54));
     this.lvChip = st(this.add.rectangle(66, 92, 54, 18, 0x14122b, 0.95).setStrokeStyle(2, 0x2f6bff)).setInteractive({ useHandCursor: true }).on('pointerdown', () => !this.touchOn && this.app.openBag());
     this.levelText = st(this.text(66, 92, 13, '#FFFFFF', true).setOrigin(0.5));
     this.powerChip = st(this.add.rectangle(66, 122, 76, 20, 0x14122b, 0.95).setStrokeStyle(2, 0xffd23f, 0.8)).setInteractive({ useHandCursor: true }).on('pointerdown', () => !this.touchOn && this.app.openBag());
@@ -660,7 +660,7 @@ export class HudScene extends Phaser.Scene {
       t.at = { x, y: this.T + 128 + 18 + this.stripH }; // cùng hàng với bản đồ nhỏ (bản đồ nhỏ dời xuống theo stripH khi vẽ)
     }
     const cells = hud6Grid(u, t.at.x, t.at.y);
-    const list = hud6Tiles(party.info.party, room.me, room.members);
+    const list = hud6Tiles(party.info.party, room.me, room.members, (s) => this.seatLookOf(s));
     const calm = !!this.app.store.get().settings.reduceMotion;
     const g = t.g.clear();
     t.tiles = [];
@@ -680,7 +680,7 @@ export class HudScene extends Phaser.Scene {
       const me = i === 0;
       const dim = wait || away;
       t.tiles.push({ id: me ? 'team6-me' : wait ? `team6-wait-${lan}` : `team6-${lan}`, lan, cls: prof?.cls ?? 'guardian', sex: prof?.g === 'f' ? 'f' : 'm', r: c });
-      const col = wait ? 0x9aa0c4 : SEAT_COLORS[seat!]!;
+      const col = wait ? 0x9aa0c4 : SEAT_COLORS[this.seatLookOf(seat!)]!;
       g.fillStyle(0x14122b, 0.8).fillRoundedRect(c.x, c.y, c.w, c.h, 8 * u);
       g.lineStyle((me ? 3 : 2.5) * u, col, dim ? 0.45 : 1);
       if (dim) {
@@ -702,7 +702,7 @@ export class HudScene extends Phaser.Scene {
         const by = c.y + (r + 1) * u;
         g.fillStyle(0x14122b, 1).fillCircle(bx, by, (r + 1.5) * u);
         g.fillStyle(col, 1).fillCircle(bx, by, r * u);
-        t.digit[i]!.setText(String(seat + 1)).setFontSize((me ? 16 : 15) * u).setPosition(bx, by).setVisible(true);
+        t.digit[i]!.setText(String(this.seatLookOf(seat) + 1)).setFontSize((me ? 16 : 15) * u).setPosition(bx, by).setVisible(true);
       }
       if (!o) continue;
       const frac = Math.max(0, Math.min(1, o.hp / (o.maxHp || 1)));
@@ -1004,7 +1004,7 @@ export class HudScene extends Phaser.Scene {
             .filter((o) => o !== w.hero && !o.removed)
             .map((o) => {
               const prof = this.maze.party!.info.profiles[o.seat];
-              return { ...tile(o.pos), color: `#${this.mateColor(o.seat).toString(16).padStart(6, '0')}`, frame: prof && !this.hud6 ? portraitFrame(prof.cls, prof.g, prof.lk) : '', ...(this.hud6 ? { n: o.seat + 1 } : {}) };
+              return { ...tile(o.pos), color: `#${this.mateColor(o.seat).toString(16).padStart(6, '0')}`, frame: prof && !this.hud6 ? portraitFrame(prof.cls, prof.g, prof.lk) : '', ...(this.hud6 ? { n: this.seatLookOf(o.seat) + 1 } : {}) };
             })
         : [],
       goal: goal ? tile(goal) : null,
@@ -1151,28 +1151,16 @@ export class HudScene extends Phaser.Scene {
     this.touchUi.setOptions({ size: st.touchSize ?? 'M', opacity: st.touchOpacity ?? 0.85, lefty: !!st.touchLefty, haptics: st.haptics ?? true });
   }
 
-  /** Chân dung theo đúng bé đang ngồi ghế (K-867): đổi nghề / giới → bỏ ảnh cũ, tạo lại (khung cắt đầu Sát Thủ dính trên ảnh, setTexture không đủ). */
-  private seatPortrait(old: Phaser.GameObjects.Image | null | undefined, src: { key: string; frame: string; head: boolean } | null, size: number): Phaser.GameObjects.Image | null {
+  /** Chân dung theo đúng bé đang ngồi ghế (K-867): đổi nghề / giới → bỏ ảnh cũ, tạo lại. */
+  private seatPortrait(old: Phaser.GameObjects.Image | null | undefined, src: { key: string; frame: string } | null, size: number): Phaser.GameObjects.Image | null {
     if (old && src && old.texture.key === src.key && old.frame.name === src.frame) return old;
     old?.destroy();
-    return src ? this.fitPortrait(this.add.image(0, 0, src.key, src.frame), src.head, size) : null;
+    return src ? this.add.image(0, 0, src.key, src.frame).setDisplaySize(size, size) : null;
   }
 
-  /** Chân dung nghề: atlas icons_portraits; Sát Thủ chưa có khung ở đó → đầu lấy từ atlas Dom `assassin_<m|f>` (cùng cách Icon của UI, K-596). */
-  private portraitSrc(cls: string, g: string, kid?: Kid): { key: string; frame: string; head: boolean } | null {
-    // HP-5: khung của bé đổi nghề chưa xuất → khung nghề.
-    const p = frameSource(this, 'icons_portraits', portraitFrame(cls, g, kid)) ?? frameSource(this, PAIR_PORTRAITS, portraitFrame(cls, g, kid)) ?? frameSource(this, 'icons_portraits', portraitFrame(cls, g));
-    if (p) return { ...p, head: false };
-    const sx = g === 'f' || g === 'female' ? 'f' : 'm';
-    const a = cls === 'assassin' ? (frameSource(this, heroAtlas('assassin', sx, kid), 'idle_down/00') ?? frameSource(this, heroAtlas('assassin', sx), 'idle_down/00')) : null;
-    return a ? { ...a, head: true } : null;
-  }
-
-  /** Vừa chân dung vào ô vuông `size`; khung thân đầy đủ (Sát Thủ) thì cắt vuông phần đầu + vai. */
-  private fitPortrait(pic: Phaser.GameObjects.Image, head: boolean, size: number) {
-    if (!head) return pic.setDisplaySize(size, size);
-    const f = pic.frame; // khung đã cắt viền trống: toạ độ cắt tính trong khung gốc (realWidth × realHeight), nội dung bắt đầu ở (f.x, f.y)
-    return pic.setCrop(f.x, f.y, f.cutWidth, f.cutWidth).setOrigin((f.x + f.cutWidth / 2) / f.realWidth, (f.y + f.cutWidth / 2) / f.realHeight).setScale(size / f.cutWidth);
+  /** Chân dung nghề: atlas icons_portraits. HP-5: khung của bé đổi nghề chưa xuất / chưa tải → khung nghề. */
+  private portraitSrc(cls: string, g: string, kid?: Kid): { key: string; frame: string } | null {
+    return frameSource(this, 'icons_portraits', portraitFrame(cls, g, kid)) ?? frameSource(this, PAIR_PORTRAITS, portraitFrame(cls, g, kid)) ?? frameSource(this, 'icons_portraits', portraitFrame(cls, g));
   }
 
   private iconFrame(id: string): SlotView['icon'] {
@@ -1255,7 +1243,7 @@ export class HudScene extends Phaser.Scene {
 
   /** Màu chấm đồng đội (bản đồ nhỏ + màn bản đồ to): màu nghề, thiếu thì màu chỗ. */
   private mateColor(seat: number) {
-    if (this.hud6) return SEAT_COLORS[seat]!;
+    if (this.hud6) return SEAT_COLORS[this.seatLookOf(seat)]!;
     return CLASS_COLORS[this.maze.party?.info.profiles[seat]?.cls ?? ''] ?? SEAT_COLORS[this.seatLookOf(seat)]!;
   }
 
@@ -1281,7 +1269,7 @@ export class HudScene extends Phaser.Scene {
         d.setPosition(px, py).setVisible(!o.removed);
         // IN-05: chân dung nghề đè lên chấm màu nghề (IN-06).
         const src = prof ? this.portraitSrc(prof.cls, prof.g, prof.lk) : null;
-        const pic = (this.partyPics[i] = this.seatPortrait(this.partyPics[i], src && { ...src, head: false }, d.radius * 1.8));
+        const pic = (this.partyPics[i] = this.seatPortrait(this.partyPics[i], src, d.radius * 1.8));
         pic?.setPosition(px, py).setVisible(!o.removed);
       });
     }
@@ -1758,9 +1746,9 @@ export class HudScene extends Phaser.Scene {
       const { x, y } = at[i]!;
       if (h === w.hero) g.fillStyle(0xff2d2d, 1).fillCircle(x, y, (r + 2) * u);
       else g.fillStyle(0xffffff, 1).fillCircle(x, y, (r + 1) * u);
-      g.fillStyle(SEAT_COLORS[h.seat]!, 1).fillCircle(x, y, r * u);
+      g.fillStyle(SEAT_COLORS[this.seatLookOf(h.seat)]!, 1).fillCircle(x, y, r * u);
       const digit = (six.digit[i] ??= this.add.text(0, 0, '', { fontFamily: FONT_TITLE, fontStyle: '800', color: '#14122B' }).setOrigin(0.5, 0.53).setResolution(RES * this.K).setDepth(7));
-      digit.setFontSize(15 * u).setText(String(h.seat + 1)).setPosition(x, y).setVisible(true);
+      digit.setFontSize(15 * u).setText(String(this.seatLookOf(h.seat) + 1)).setPosition(x, y).setVisible(true);
       // 💤 nhấp 1 lần mỗi giây; giảm chuyển động: đứng yên.
       if (h.state !== 'down' || (!calm && this.time.now % 1000 > 700)) return;
       g.fillStyle(0xf4f1e8, 1).fillCircle(x + 7 * u, y - 7 * u, 5 * u);

@@ -28,6 +28,15 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Tranh mới cho màn tạo phòng (chưa gắn vào game): ảnh trò «Giữ Cổng», ba hình chỉ cách chơi và hình điểm riêng của Rừng Đom Đóm (K-260101-59).
 - Sảnh chờ có giọng đọc cho câu «Có bạn chưa vào được. Đổi nhân vật nhé».
 - Nội bộ (bản 1.0.2, «Giữ Cổng», chưa bật trong game): phần lõi đã sẵn chỗ cắm cho chế độ mới (quái tự đi về cổng, bé ngã tự dậy, đội tối đa 3) và đã thử ba loại quái đi hết đường không kẹt; các màn đang chơi không đổi (Justin, K-260101-195).
+- Chơi chung: màu và số của mỗi bé theo chỗ ngồi trong phòng suốt ván, trên đầu bé, bản đồ nhỏ, màn thắng và Thẻ Đội giống nhau; bạn vào hay rời không làm ai đổi màu (Justin, K-260101-199, L-5, L-7).
+- Nội bộ (bản 1.0.1, tổ từ 4 bé): sảnh không ghi số cho bé đang chờ ⏳ (K-260101-199, L-8).
+- Nội bộ (bản 1.0.1, tổ từ 4 bé): hai bé cùng bấm ↩ khi còn một chỗ thì bé chưa vào được sẽ vào khi có chỗ trống lại (K-260101-199, L-9).
+- Chơi chung: bạn mới vào giữa ván đúng lúc mình đứt mạng thì nối lại vẫn thấy bạn đó (K-260101-199).
+- Chơi chung: chủ phòng thắng đúng lúc đứt mạng thì cả đội vẫn nhận kết quả khi mạng có lại, không ai đứng hình (Justin, K-260101-199, L-3).
+- Chơi chung: ván đã thắng lúc đứt mạng thì không bị đưa vào chơi lại để nhận thưởng lần hai; bạn đứt mạng đúng lúc thắng vẫn được thưởng (K-260101-199, L-4).
+- Chơi chung: bạn nối lại khi cả đội đã sang mê cung mới thì vào mê cung mới, không còn kẹt ở ván cũ (K-260101-199, L-2).
+- Nội bộ (bản 1.0.1, tổ từ 4 bé): chủ phòng chớp mạng lúc có bạn đang mất sóng thì đội vẫn vào đủ 4–6 bé, còn chỗ vẫn mời được, hai máy vẫn thấy cùng màu (Justin, K-260101-199, L-1, L-6).
+- Nội bộ (bản 1.0.1, tổ từ 4 bé): chủ phòng chớp mạng lúc có bạn đang mất sóng thì đội vẫn vào đủ 4–6 bé, còn chỗ vẫn mời được, hai máy vẫn thấy cùng màu (Justin, K-260101-199, L-1, L-6).
 - Nội bộ (bản 1.0.1): nhận bản 1.0.0 mới nhất (mở ba nghề mới, tạo bé hai bước, đổi đồ mọi nghề, hình lùi khi đang tải, máy không tự đổi loại vũ khí, trùm mức Dễ báo trước 0,6 giây); phòng vẫn tối đa 3 bé (Justin, K-260101-195).
 - Nội bộ (bản 1.0.1): sửa một chỗ trong mã làm bài kiểm tên hình nhân vật báo đỏ nhầm; game không đổi (K-260101-157).
 - Nội bộ (bản 1.0.1, đội 4–6): «Đi tiếp» ở phòng đông hơn số bé được vào ván thì mỗi bé vẫn đúng nhân vật của mình; một chỗ định màu, số ghế cho cả ván (K-260101-157).
@@ -55,11 +64,14 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ (bản 1.0.2): bé chơi một mình qua phòng, mất mạng quá 150 giây thì câu báo là «😴 Ván nghỉ rồi» (K-260101-90).
 - Nội bộ (bản 1.0.2): bé chơi một mình qua phòng mà mất mạng được giữ chỗ đủ 150 giây (trước chỉ 15 giây); phòng đông bạn như cũ (K-260101-81).
 - Nội bộ (bản 1.0.1): bé tải lại bằng bản cũ không còn làm các bạn ghế 4–6 đứng hình, và phòng đông báo đúng số chỗ khi bạn đổi bản (K-260101-75).
+- Sát Thủ nam và nữ có khung mặt riêng như các nghề khác; khung mặt góc trái trong ván không còn trống khi hình nhân vật tải chậm (K-260101-205).
 - Tự mặc đồ và nút «Mặc đồ tốt nhất» không còn đổi loại vũ khí bé đang cầm (ví dụ Còi thành Trượng): chỉ nâng cùng loại; muốn đổi loại thì bé tự bấm Mặc (K-260101-191).
 - Ô Nhẫn 2 trên hình nhân vật và nút lọc Vũ khí khi đổi đồ hiện đúng hình, không còn ô trống.
 - Bài kiểm tra tự động (115 tệp) chuyển sang màn tạo bé hai bước của 1.0.0: chọn bé, rồi chọn nghề (K-260101-178). Game không đổi.
 - Bài kiểm giọng đọc và tầm nhìn ban đêm đo theo khung hình, máy chậm vẫn đo đúng.
 - Đổi đồ với bạn: món đang nằm trong bộ đồ của nghề khác giờ cũng đưa cho bạn được; đổi xong thì bộ đó để trống ô ấy. Đồ đang mặc, khoá ⭐, nhiệm vụ, pet vẫn không đổi; bán vẫn giữ lại đồ của bộ (K-260101-177).
+- Mạng chậm: bé Sát Thủ / Dược Sĩ / Gọi Thú không còn đứng chờ hình nghề tải xong mới vào được Làng hay mê cung; vào ngay bằng hình tạm (hình cũ của bé, hoặc Hộ Vệ), tải xong thì đổi sang đúng hình (K-260101-189).
+- Vừa tới lối ra mà bé bấm Dừng rồi «Về làng» khi máy còn đang lưu: Làng không còn hiện nhầm bảng «Hoàn thành Làng Đom Đóm» (K-260101-179).
 - Màn tạo bé, Bệ Đổi Nghề và Balo không còn ô trống khi hình nghề mới đang tải hoặc tải lỗi: tạm hiện hình Hộ Vệ, tải xong thì đổi sang hình thật. Câu «Đã tải xong» chỉ hiện khi vừa tải xong bản mới (K-260101-172).
 - Sảnh đăng ký: đổi Nam/Nữ hay đổi pet khi hình chưa tải xong thì hình vẫn hiện ra sau đó, không còn ô trống mãi (K-260101-167).
 - Nội bộ: thêm bài kiểm tự động cho việc tải hình ba nghề mới khi cần (mất mạng, chơi chung, Làng) (K-260101-168).

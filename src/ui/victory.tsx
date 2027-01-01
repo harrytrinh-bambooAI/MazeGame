@@ -170,7 +170,7 @@ export function Victory({ app }: { app: App }) {
   if (!summary) return null;
   // Đội 4–6 bé: hàng ảnh đội lên đầu bảng, chạy hết bề ngang (PARTY-101-4-6 mục 4).
   const bigTeam = inParty && party.mates.length > 3;
-  const strip = inParty ? <MateStrip mates={party.mates} order={summary.team?.party} onKick={pk === 'guest' ? undefined : (seat) => { if (!party.kick(seat)) app.toast('👢…', 'info'); }} /> : null;
+  const strip = inParty ? <MateStrip mates={party.mates} order={summary.team?.party} roomSeat={party.roomSeat} onKick={pk === 'guest' ? undefined : (seat) => { if (!party.kick(seat)) app.toast('👢…', 'info'); }} /> : null;
   return (
     <div class="overlay center dim" ref={ref}>
       <div class={`panel victory${bigTeam ? ` p6${pk === 'guest' ? ' guest' : ''}` : ''}`} data-testid="victory" data-busy={nav ?? undefined}>

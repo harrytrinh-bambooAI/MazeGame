@@ -4,6 +4,7 @@ import { soloMatch } from '@/net/room';
 import { RSEAT_FLAG } from '@/net/protocol';
 import type { LanSession } from '@/net/session';
 import type { SeatSummary } from '@/net/protocol';
+import { lookSeat } from '@/domain/seatColors';
 import { World } from '@/sim/world';
 import { ClientLink, HostLink, partyInfoFromSession, type LinkClock, type PartyInfo, type PartyLink } from './link';
 import { seatFromBase, seatFromSummary } from './summary';
@@ -13,7 +14,12 @@ import { TeamTally, type TeamCardData } from './teamCard';
 /** Giữa ván: máy tự nối lại bằng đúng thời gian relay giữ chỗ (máy rớt lâu — kể cả host cũ — vẫn tự về đội). */
 export const IN_GAME_RECONNECT_MS = 150_000;
 
-export type PartyEnd = 'win' | 'quit' | 'closed';
+/** `next` = phòng đã sang ván khác mà máy này còn ở ván cũ (lỡ tin kết thúc): vào ván mới. */
+export type PartyEnd = 'win' | 'quit' | 'closed' | 'next';
+
+/** K-199: phòng đã về sảnh mà chưa nghe kết quả → chờ chủ phòng gửi bù chừng này rồi mới «đội nghỉ»; chủ đang đứt thì chờ tiếp tới trần. */
+export const RESULT_WAIT_MS = 3000;
+export const RESULT_WAIT_MAX_MS = 21_000;
 
 export class PartyContext {
   info: PartyInfo;
@@ -30,6 +36,7 @@ export class PartyContext {
   private endFns = new Set<(why: PartyEnd) => void>();
   private roleFns = new Set<(role: 'host' | 'client', ok: boolean) => void>();
   private offRoom: () => void;
+  private resultTimer: ReturnType<typeof setTimeout> | null = null;
   /** Số lần đổi vai trong ván (đo/test). */
   roleChanges = 0;
   /** Emote của đội (US-PARTY-19): ngoài sim. */
@@ -48,16 +55,35 @@ export class PartyContext {
     this.info = info;
     this.sums = sums;
     this.link = this.wire(info.isHost ? new HostLink(session, info, sums, clock) : new ClientLink(session, info, clock));
+    void this.lookParty; // nhớ ghế từ đầu ván
     this.emotes = new EmoteBoard(info.party, info.mySeat);
     this.lastEmoteId = session.room.emote?.id ?? 0;
     this.offRoom = session.subscribe(() => this.onRoom());
     session.conn.setGraceMs(IN_GAME_RECONNECT_MS);
   }
 
-  /** `party` để tra màu, số theo ghế phòng: có máy bản cũ (thiếu cờ `rseat`, tô theo chỗ sim) thì rỗng để mọi máy tô giống nhau. */
+  /** Ghế phòng đã thấy ở từng chỗ sim: bé đã rời hẳn (`party[i]` = -1) vẫn giữ màu, số. */
+  private looks: number[] = [];
+
+  /**
+   * Ghế phòng của từng chỗ sim, để tra màu, số (`lookSeat`). Có máy bản cũ (thiếu cờ `rseat`) thì rỗng = theo chỗ sim, để mọi máy tô giống nhau.
+   * Chỗ bé đã rời mà số đó đã cấp cho bé khác (hoặc máy này chưa từng thấy bé đó) → số trống nhỏ nhất.
+   */
   get lookParty(): readonly number[] {
     const { me, members } = this.session.room;
-    return this.info.party.every((s) => s < 0 || s === me || !!members.find((m) => m.seat === s)?.f?.includes(RSEAT_FLAG)) ? this.info.party : [];
+    const party = this.info.party;
+    if (!party.every((s) => s < 0 || s === me || !!members.find((m) => m.seat === s)?.f?.includes(RSEAT_FLAG))) return [];
+    party.forEach((ls, i) => {
+      if (ls >= 0) this.looks[i] = ls;
+    });
+    const used = new Set(party.filter((s) => s >= 0));
+    return party.map((ls, i) => {
+      if (ls >= 0) return ls;
+      let s = this.looks[i];
+      if (s === undefined || used.has(s)) for (s = 0; used.has(s); s++);
+      used.add(s);
+      return s;
+    });
   }
 
   /** C9: ván một ghế (bé chơi một mình). */
@@ -86,7 +112,12 @@ export class PartyContext {
 
   /** Thẻ Đội của ván (hồ sơ lúc bắt đầu + số liệu đã đếm). */
   teamCard(): TeamCardData {
-    return { ...this.tally.card(this.info.profiles), party: [...this.info.party] };
+    const look = this.lookParty;
+    const card = this.tally.card(this.info.profiles);
+    const party = [...this.info.party];
+    // PD-966/967: số của bé đã rời được cấp cho bé mới thì thẻ hiện bé mới.
+    const reused = (i: number) => (party[i] ?? 0) < 0 && this.looks[i] !== undefined && party.includes(this.looks[i]!);
+    return { ...card, party, heroes: card.heroes.filter((h) => !reused(h.seat)).map((h) => ({ ...h, no: lookSeat(look, h.seat) })) };
   }
 
   get isHost() {
@@ -133,11 +164,21 @@ export class PartyContext {
     }
     if (r.phase === 'lobby' && !this.returned && !this.ending) {
       // Phòng đã về sảnh trong khi máy này còn tưởng đang chơi (rớt mạng lúc ván kết thúc / chủ phòng đổi sang bé chờ): coi như ván nghỉ, giữ phòng.
-      this.returned = this.ending = true;
-      for (const f of [...this.endFns]) f('quit');
+      // K-199: chủ phòng bản này gửi bù kết quả ngay khi mình nối lại → chờ một chút, kẻo bé thật sự thắng mà mất thưởng.
+      if (this.link.role === 'client' && r.members.find((m) => m.seat === r.host)?.f?.includes(RSEAT_FLAG)) this.awaitResult(0);
+      else this.quitToLobby();
       return;
     }
     if (r.phase !== 'started') return;
+    // K-199 L-2: lệnh Bắt đầu mang mê cung / hạt giống khác = cả đội đã sang ván mới.
+    const now = r.startInfo;
+    if (now && (now.level !== this.info.start.level || now.seed !== this.info.start.seed)) {
+      if (!this.ending) {
+        this.returned = this.ending = true; // giữ phòng, KHÔNG `backToLobby` (sẽ xoá ván mới vừa nhận)
+        for (const f of [...this.endFns]) f('next');
+      }
+      return;
+    }
     // Khách nhớ tóm tắt của bạn vào giữa ván khi bạn còn trong phòng (bạn rời rồi vẫn cần để xét máy cũ lúc đổi chủ).
     if (this.link.role === 'client') this.sums = this.freshSums();
     // Máy tải lại có thể nhận lời chào của bạn sau lệnh Bắt đầu: bù hồ sơ còn trống cho Thẻ Đội (K-260101-16).
@@ -151,6 +192,23 @@ export class PartyContext {
     if (this.declined) return;
     if (amHost && this.link.role === 'client') this.promote();
     else if (!amHost && this.link.role === 'host' && this.session.connState === 'open') this.demote();
+  }
+
+  private quitToLobby() {
+    this.returned = this.ending = true;
+    for (const f of [...this.endFns]) f('quit');
+  }
+
+  private awaitResult(waited: number) {
+    if (this.resultTimer) return;
+    this.resultTimer = setTimeout(() => {
+      this.resultTimer = null;
+      const r = this.session.room;
+      if (this.closed || this.ending || r.phase !== 'lobby') return;
+      const t = waited + RESULT_WAIT_MS;
+      if (t < RESULT_WAIT_MAX_MS && r.members.find((m) => m.seat === r.host)?.away) this.awaitResult(t);
+      else this.quitToLobby();
+    }, RESULT_WAIT_MS);
   }
 
   /** Tóm tắt mới nhất của từng chỗ (hello của mỗi bạn mang tóm tắt; bạn đã rời thì dùng bản lúc bắt đầu). */
@@ -219,6 +277,7 @@ export class PartyContext {
   close(keepRoom = false) {
     if (this.closed) return;
     this.closed = true;
+    if (this.resultTimer) clearTimeout(this.resultTimer);
     this.offRoom();
     this.link.close();
     if (keepRoom && this.returned) return;
