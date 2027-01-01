@@ -84,14 +84,14 @@ export function pickClip(group: string, names: string[]): string | null {
 export const reducedMotion = () => loadSettings().reduceMotion;
 
 export function useGroup(group: string): boolean {
-  const [ready, setReady] = useState(groups.has(group));
+  // Nhớ TÊN nhóm đã tải, không nhớ cờ đúng/sai: đổi nhóm (đổi giới, đổi pet) mà tải xong vẫn phải vẽ lại (K-260101-167).
+  const [, setLoaded] = useState(groups.has(group) ? group : '');
   useEffect(() => {
     let live = true;
-    if (!groups.has(group)) void loadGroup(group).then(() => live && setReady(true));
-    else setReady(true);
+    void loadGroup(group).then(() => live && setLoaded(group));
     return () => void (live = false);
   }, [group]);
-  return ready;
+  return groups.has(group);
 }
 
 /** HP-5: nhóm để vẽ ngay — cặp chưa tải xong thì hình gốc đúng nghề, xong thì đổi (không có khoảng trống). */
