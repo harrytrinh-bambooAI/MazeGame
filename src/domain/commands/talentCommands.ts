@@ -1,5 +1,6 @@
 // Lệnh Trấn Phái (US-091-7, 8, 9): mua tầng, chọn Lối, tẩy ở Làng, ghi ⭐ sau ván. Lưu bằng cờ `tal:*` / `mastery:*` (không đổi SAVE_VERSION).
 // Mọi lệnh chỉ chạy khi cờ TALENT_LIVE (content.talents.live) bật; tắt thì cờ giữ nguyên trong save, không áp hiệu lực.
+import { kitOtherClassSkillIds, kitOwnSlotFlags } from '../character/classKit';
 import { masteryAfterRun, masteryFlagsToAdd, masteryStars } from '../character/mastery';
 import { talentBuyCheck, talentFlag, talentLaneOf, talentLive, talentRespecFlags, talentRespecPlace, talentTreeOf } from '../character/talents';
 import { ChangeSet } from './changeset';
@@ -66,8 +67,8 @@ export const talentRespec: CommandHandler<TalentRespecCommand, { removed: string
   if (!talentLive(ctx.content)) return fail(...(REASON.live as [string, string]));
   if (!talentRespecPlace(cmd.levelId)) return fail('LOCKED', 'Chỉ tẩy điểm ở Làng.');
   const removed = talentRespecFlags(ctx.content, c.classId, c.flags);
-  // Chiêu lớn đang gắn ô thì rời ô (ô quay về chiêu kho theo luật kitSlotsAfter / mặc định).
-  const slots = Object.keys(c.flags).filter((f) => /^kitslot:[123]:tal_/.test(f));
+  // Chiêu lớn đang gắn ô thì rời ô (ô quay về chiêu kho theo luật kitSlotsAfter / mặc định). Chỉ ô của nghề đang tẩy (AC-100-4-5).
+  const slots = kitOwnSlotFlags(c.flags, kitOtherClassSkillIds(ctx.content, c.classId)).filter((f) => /^kitslot:[123]:tal_/.test(f));
   const cs = new ChangeSet(view, ctx);
   cs.setFlags([], [...removed, ...slots]);
   return cs.ok('TALENT_RESPEC', { removed });
