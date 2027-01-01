@@ -1,8 +1,8 @@
-Phiên bản: v1.00 · 2027-01-01
+Phiên bản: v1.01 · 2027-01-01
 
 # 1.0.2 · Chọn chế độ và kiểu map khi tạo phòng · User Story + AC Dev-Ready
 
-Thẻ K-260101-55 · (BA) Celine (BA-1) · mục #55a (`PLAN-100-103.md` v1.00), đi trước #55b «Giữ Cổng» và #21 «Giữ Đèn». Trạng thái: chờ Mia nghiệm thu. Chỉ tài liệu, chưa sửa mã, chưa chạy test.
+Thẻ K-260101-55 · (BA) Celine (BA-1) · mục #55a (`PLAN-100-103.md` v1.00), đi trước #55b «Giữ Cổng» và #21 «Giữ Đèn». Bản v1.01 (K-260101-61) theo PD-892..898. Trạng thái: chờ Mia nghiệm thu. Chỉ tài liệu, chưa sửa mã, chưa chạy test.
 
 ## 0. Nguồn, phạm vi, luật
 
@@ -26,9 +26,11 @@ Nguồn đọc 01/01 (`origin/docs/us-093` @ `23b26103`): `PO-DECISIONS.md` v1.1
 | 🌀 Tự do (mặc định) | Có: nút 🌀 trong phòng | 5 vùng: Rừng, Mỏ Pha Lê, Đầm Lầy Sương, Thành Cổ, Lâu Đài (chỉ vùng đã mở); 🏡 Làng khi cờ tổ 6 bật | — | 2–3; tới trần phòng sau 1.0.1 | luôn |
 | 🔦 Hai Đèn (nhiệm vụ đội) | Có: nút 🔦, mặc định TẮT (`?coop`) | Rừng | `coop` | 2–3 (một mình chơi được từ bảng nhiệm vụ, không qua phòng) | PD-614 |
 | 🏰 Giữ Cổng | **Chưa có** · 1.0.2 (#55b) | Map riêng | cờ Giữ Cổng (Ben đặt tên) | 1–3 (PD-873, 884) | khi ra mắt |
-| 💡 Giữ Đèn | **Chưa có mã, chưa có US** · 1.0.2 (#21, sau #55b; PD-733) | Map riêng | cờ riêng (Ben) | TBD [TẠM Q-1: 1–3; 6 bé đi sau #20] | khi ra mắt |
+| 💡 Giữ Đèn | **Chưa có mã** · US: `US-102-GIU-DEN.md` · 1.0.2 (#21, sau #55b; PD-733) | Map riêng | cờ riêng (Ben) | 1–3, một bé chơi được (PD-892); bản 6 bé đi sau (PD-755) | khi ra mắt |
 
 Mặc định hôm nay: 2 thẻ (📜, 🌀); 3 khi bật `coop`; đủ 1.0.2 là 5. Làng 🏡 là một chỗ trong danh sách vùng, không phải chế độ. Mức trùm ⭐ là tuỳ chọn trong chế độ, không phải thẻ.
+
+«Giữ Đèn» là tên **chế độ**. Danh hiệu nhận từ Hai Đèn đổi tên thành «Người Thắp Đèn», mã `title:giu_den` giữ nguyên (PD-898, thay phần tên ở PD-615).
 
 ### 1.2 Đã có trong mã và phải làm mới
 
@@ -79,7 +81,8 @@ Mặc định hôm nay: 2 thẻ (📜, 🌀); 3 khi bật `coop`; đủ 1.0.2 l�
 | AC-102A-2-3 | H4 | Thẻ đang chọn | Chạm 🔊 (hoặc chạm lại thẻ) | Đọc lại đúng câu đó; chạm thẻ khác thì câu cũ dừng, không chồng tiếng | e2e |
 | AC-102A-2-4 | H4 | Máy không có giọng đọc, hoặc bố mẹ đã tắt đọc | Chạm thẻ | Không đọc, không báo lỗi; ảnh, 3 hình, icon vẫn đủ để chọn | vitest + e2e |
 | AC-102A-2-5 | H4 · PD-632 | Ảnh thẻ hoặc hình cách chơi chưa tải được | Mở màn | Ô đó hiện icon chế độ cỡ to; thẻ vẫn chọn được, không ô trắng, không kẹt | e2e chặn ảnh |
-| AC-102A-2-6 | H3 · H4 | Chế độ 🌀 Tự do đang chọn trong phòng | Đội trưởng chạm một ảnh vùng | Ảnh vùng được chọn (✓) và đọc tên vùng + câu tả sẵn có của vùng (`regions.json`, trường `blurb`); chỉ hiện vùng bé đã mở, như hiện nay | e2e |
+| AC-102A-2-6 | H3 · H4 · PD-894 | Chế độ 🌀 Tự do đang chọn trong phòng | Đội trưởng chạm một ảnh vùng | Ảnh vùng được chọn (✓), hiện 1 hình «điểm riêng của map» của vùng đó (không chữ; Làng không có hình thêm) và đọc tên vùng + câu tả sẵn có (`regions.json`, trường `blurb`); chỉ hiện vùng bé đã mở. Cả 5 vùng chiến đấu đều phải có hình; hình chưa tải được thì theo AC-102A-2-5 | e2e + vitest dữ liệu |
+| AC-102A-2-7 | H3 · H4 · PD-894 | Bé mới mở một vùng, 🌀 đang chọn trong phòng | Đội trưởng nhìn phòng rồi chạm ảnh vùng | Hàng vùng vẫn hiện với đúng một ảnh đã ✓ (không ẩn như `rc/0.9.9`); chạm thì hiện hình «điểm riêng» và đọc tên + `blurb` của vùng đó | e2e bản lưu một vùng |
 
 ### US-102A-3 · Khách thấy đội trưởng chọn gì
 
@@ -87,9 +90,9 @@ Mặc định hôm nay: 2 thẻ (📜, 🌀); 3 khi bật `coop`; đủ 1.0.2 l�
 
 | Mã | Gốc | Cho | Khi | Thì | Kiểm |
 |---|---|---|---|---|---|
-| AC-102A-3-1 | H3 · H4 | Đội trưởng đã chọn chế độ | Khách vào phòng (bằng danh sách hoặc mã) | Trong 2 giây trên máy chủ chuyển tiếp cục bộ [TẠM Q-5], khách thấy thẻ đội trưởng chọn (ảnh, icon, chữ, 👑); 🌀 thì kèm ảnh vùng, 📜 thì kèm số màn như hiện nay | e2e hai máy |
+| AC-102A-3-1 | H3 · H4 · PD-896 | Đội trưởng đã chọn chế độ | Khách vào phòng (bằng danh sách hoặc mã) | Trong 2 giây trên máy chủ chuyển tiếp cục bộ, khách thấy thẻ đội trưởng chọn (ảnh, icon, chữ, 👑); 🌀 thì kèm ảnh vùng, 📜 thì kèm số màn như hiện nay | e2e hai máy |
 | AC-102A-3-2 | H3 | Khách vừa vào, chưa nhận được lựa chọn | Nhìn phòng | Chỗ thẻ hiện ⏳; không hiện chế độ đoán | e2e trễ tin |
-| AC-102A-3-3 | H4 | Khách đang thấy thẻ | Chạm thẻ | Hiện 3 hình cách chơi, đọc câu giải thích; không đổi lựa chọn của phòng | e2e hai máy |
+| AC-102A-3-3 | H4 · PD-894 | Khách đang thấy thẻ | Chạm thẻ | Hiện 3 hình cách chơi của chế độ đó và đọc câu giải thích; 🌀 thì thêm hình «điểm riêng» của vùng đang chọn (Làng: không thêm). Không đổi lựa chọn của phòng | e2e hai máy |
 | AC-102A-3-4 | H3 | Khách đang thấy thẻ | Muốn đổi chế độ hoặc vùng | Không có nút đổi; chạm vùng / thẻ không gửi tin đổi lựa chọn; đọc «Chờ đội trưởng chọn nhé.» | e2e hai máy |
 
 ### US-102A-4 · Đổi chế độ trong phòng và bắt đầu
@@ -98,14 +101,14 @@ Mặc định hôm nay: 2 thẻ (📜, 🌀); 3 khi bật `coop`; đủ 1.0.2 l�
 
 | Mã | Gốc | Cho | Khi | Thì | Kiểm |
 |---|---|---|---|---|---|
-| AC-102A-4-1 | H3 · PD-632 | Phòng ở sảnh, đã có khách | Đội trưởng đổi chế độ | Đổi được mà không tạo lại phòng, mã phòng giữ nguyên; mọi khách thấy thẻ mới trong 2 giây [TẠM Q-5]; bé đã ✅ sẵn sàng thì bỏ sẵn sàng như khi đổi bản đồ hiện nay | e2e hai máy |
+| AC-102A-4-1 | H3 · PD-632 · PD-896 | Phòng ở sảnh, đã có khách | Đội trưởng đổi chế độ | Đổi được mà không tạo lại phòng, mã phòng giữ nguyên; mọi khách thấy thẻ mới trong 2 giây; bé đã ✅ sẵn sàng thì bỏ sẵn sàng như khi đổi bản đồ hiện nay | e2e hai máy |
 | AC-102A-4-2 | H3 · PD-632 | Đang đếm 3-2-1, hoặc đội đang ở trong ván | Đội trưởng thử đổi | Không đổi được; thẻ khoá | e2e |
 | AC-102A-4-3 | H3 · PD-613 | Phòng đang có ván, bạn mới vào chờ | Nhìn phòng | Thấy ⏳ + thẻ chế độ và bản đồ của ván đang chơi | e2e hai máy |
 | AC-102A-4-4 | H3 · PD-873 | Đội trưởng một mình trong phòng | Nhìn nút 🚀 | Chế độ có số bé tối thiểu 1 (🏰): 🚀 sáng, bấm vào được ván. Chế độ tối thiểu 2 (📜, 🌀): 🚀 mờ 👤+ như hiện nay | e2e |
-| AC-102A-4-5 | H3 · PD-884 | Phòng đông hơn số bé tối đa của chế độ (vd. 4–6 bé, thẻ 🏰) | Đội trưởng chọn thẻ đó | Thẻ vẫn chọn được, hiện icon số bé tối đa; bấm 🚀 thì không ván nào quá số đó, cách chia theo luật tổ sẵn có, không thêm màn (khớp AC-102-2-8) [TẠM Q-4] | e2e |
+| AC-102A-4-5 | H3 · PD-884 · PD-895 | Phòng đông hơn số bé tối đa của chế độ (vd. 4–6 bé, thẻ 🏰) | Đội trưởng chọn thẻ đó | Thẻ vẫn chọn được, hiện icon số bé tối đa; bấm 🚀 thì không ván nào quá số đó. Chia theo luật tổ sẵn có (PD-538, PD-541: xoay vòng), vẫn áp dù trần phòng trên 3, không thêm màn (khớp AC-102-2-8). Bé ở lại chờ thấy ⏳ và nghe M10 một lần lúc ở lại; chạm ⏳ thì nghe lại M10 | e2e 4 và 6 bé + vitest đọc M10 |
 | AC-102A-4-6 | H3 · PD-869 | Có ghế dùng máy không chơi được chế độ đang chọn (bản cũ hoặc cờ tắt) | Đội trưởng xem nút 🚀 | 🚀 mờ 🔒, không đếm; chạm thì rung (tắt khi giảm chuyển động) và đọc «Có bạn chưa vào được. Chọn cách chơi khác nhé.»; dòng bé đó hiện 🔒🔄; đổi sang chế độ bé đó chơi được thì 🚀 sáng lại (khớp AC-102-1-6) | e2e hai bản |
 | AC-102A-4-7 | H3 · PD-631 | Một chế độ chưa ra mắt hoặc cờ tắt trên máy đội trưởng | Mở tạo phòng, vào phòng | Không có thẻ đó, không có thẻ mờ «sắp có» (khớp AC-102-1-7) | e2e |
-| AC-102A-4-8 | H3 · PD-614 | Cờ nhiệm vụ đội bật nhưng chưa đủ điều kiện của PD-614 (có ghế thiếu cờ `coop`, hoặc chưa mở Rừng) | Nhìn danh sách | Thẻ 🔦 Hai Đèn không hiện (màn tạo phòng: chỉ xét máy đội trưởng); đang chọn 🔦 mà bạn thiếu cờ vào phòng thì phòng về 📜 / 🌀 đã chọn trước đó (chưa chọn gì thì 🌀) và thẻ đó sáng lên [TẠM Q-6] | e2e hai bản |
+| AC-102A-4-8 | H3 · PD-614 · PD-897 | Cờ nhiệm vụ đội bật nhưng chưa đủ điều kiện của PD-614 (có ghế thiếu cờ `coop`, hoặc chưa mở Rừng) | Nhìn danh sách | Thẻ 🔦 Hai Đèn không hiện (màn tạo phòng: chỉ xét máy đội trưởng); đang chọn 🔦 mà bạn thiếu cờ vào phòng thì phòng về 📜 / 🌀 đã chọn trước đó (chưa chọn gì thì 🌀) và thẻ đó sáng lên | e2e hai bản |
 | AC-102A-4-9 | H3 · PD-632 | Đội trưởng chọn chế độ có trùm (📜 ở màn trùm) | Nhìn phòng | Ba mức trùm ⭐ hiện và chạy như hiện nay; chế độ không có trùm chọn mức thì không hiện | e2e |
 
 ### US-102A-5 · Đổi chủ phòng, tải lại, máy bản cũ
@@ -118,7 +121,7 @@ Mặc định hôm nay: 2 thẻ (📜, 🌀); 3 khi bật `coop`; đủ 1.0.2 l�
 | AC-102A-5-2 | H3 · PD-613 | Như trên nhưng máy chủ mới không chơi được chế độ đó | Đổi chủ xong | Thẻ lạ hiện icon 🔄, 🚀 mờ 🔒 cho tới khi chủ mới chọn thẻ khác; không treo, 0 lỗi console | e2e hai bản |
 | AC-102A-5-3 | H3 · PD-613 | Khách tải lại trang khi phòng ở sảnh | Bấm «↩ Về đội» trong 150 giây | Vào lại phòng và thấy thẻ đội trưởng đang chọn | e2e |
 | AC-102A-5-4 | H3 · PD-613 | Đội trưởng tải lại trang khi phòng ở sảnh | Bấm «↩ Về đội» trong 150 giây | Vẫn làm chủ; thẻ, vùng, mức trùm như trước khi tải lại, không quay về 🌀 | e2e |
-| AC-102A-5-5 | H3 · PD-881 | Một bé tải lại trang khi đang ở màn tạo phòng, hoặc rời phòng rồi tạo phòng mới | Mở lại màn tạo phòng | Thẻ chọn sẵn là 🌀; không nhớ lựa chọn lần trước [TẠM Q-2] | e2e |
+| AC-102A-5-5 | H3 · PD-881 · PD-893 | Một bé tải lại trang khi đang ở màn tạo phòng, hoặc rời phòng rồi tạo phòng mới | Mở lại màn tạo phòng | Thẻ chọn sẵn là 🌀; không nhớ lựa chọn lần trước | e2e |
 | AC-102A-5-6 | H3 · PD-632 | Khách dùng bản cũ (chưa có danh sách chế độ), đội trưởng chọn chế độ mới | Khách ở trong phòng | Máy cũ không lỗi, không mất tin chọn bản đồ (chế độ mới không thêm giá trị vào `pick.m`, đi ở trường riêng); 🚀 của đội trưởng theo AC-102A-4-6 | e2e hai bản |
 | AC-102A-5-7 | H3 · PD-632 | Đội trưởng dùng bản cũ | Khách bản mới vào | Khách thấy 📜 hoặc 🌀 đúng như đội trưởng cũ chọn, vào ván được như trước | e2e hai bản |
 | AC-102A-5-8 | H3 · PD-632 | Máy có danh sách chế độ nhận mã chế độ nó chưa biết | Nhìn phòng | Thẻ «🔄» không chữ, đọc «Cách chơi mới, con cần cập nhật game.»; không bỏ cả tin chọn, không lỗi | vitest net |
@@ -150,9 +153,9 @@ Một trang tối đa 4 thẻ (Dom chốt số thật ở 667×375). Khách luô
 
 | Số bé trong phòng | 📜 / 🌀 | 🔦 | 🏰 | 💡 |
 |---|---|---|---|---|
-| 1 | 🚀 mờ 👤+ | 🚀 mờ 👤+ | 🚀 sáng | TBD Q-1 |
+| 1 | 🚀 mờ 👤+ | 🚀 mờ 👤+ | 🚀 sáng | 🚀 sáng (PD-892) |
 | 2–3 | sáng | sáng | sáng | sáng |
-| 4–6 (sau 1.0.1) | sáng, cả tổ vào | theo luật tổ, tối đa 3 | tối đa 3 (AC-102A-4-5) | tối đa 3 tới khi có bản 6 bé |
+| 4–6 (sau 1.0.1) | sáng, cả tổ vào | theo luật tổ, tối đa 3 | tối đa 3 (AC-102A-4-5) | tối đa 3 (bản 6 bé đi sau, PD-755; AC-102A-4-5) |
 
 ## 5. Lời đọc và chữ ngắn [TẠM] (cần thu giọng; câu nào cũng không quá 20 từ)
 
@@ -167,20 +170,24 @@ Một trang tối đa 4 thẻ (Dom chốt số thật ở 667×375). Khách luô
 | M7 | chạm 🚀 mờ 🔒 | dùng V9 của `US-102` | 🔒 |
 | M8 | thẻ lạ | «Cách chơi mới, con cần cập nhật game.» | 🔄 |
 | M9 | chạm ảnh vùng | tên vùng + `blurb` sẵn có (5 vùng + Làng) | — |
+| M10 | bé ở lại chờ lượt (một lần), và khi chạm ⏳ của chỗ chờ | «Trò này mỗi lượt 3 bạn. Con chờ tới lượt nhé.» (PD-895) | ⏳ |
 
 ## 6. Dữ liệu một mục chế độ và hình cần vẽ
 
 **Trường (thêm chế độ = thêm một mục):** mã chế độ · icon · ảnh minh hoạ · chữ ngắn · câu đọc · 3 hình cách chơi · cờ app · cờ máy để biết ghế nào chơi được (mỗi chế độ mới một mã riêng) · số bé tối thiểu / tối đa · có chọn vùng không · có mức trùm không · thứ tự.
 
+**Trường của mỗi vùng (kiểu map) chiến đấu:** hình «điểm riêng của map» (PD-894). Làng không cần.
+
 | Cần Dom vẽ | Số lượng | Ghi chú |
 |---|---|---|
 | Ảnh thẻ 📜, 🌀, 🔦, 💡 | 4 | ảnh 🏰 đã nằm ở `US-102` mục 6 |
 | Hình cách chơi 3 bước cho 📜, 🌀, 🔦, 💡 | 12 | không chữ; 3 hình 🏰 đã nằm ở `US-102`; 💡 vẽ sau khi có US #21 |
+| Hình «điểm riêng của map», mỗi vùng chiến đấu một hình | 5 | không chữ; lấy ý từ `blurb`: Rừng (chìa lá, bẫy gai) · Mỏ Pha Lê (xe mỏ, công tắc) · Đầm Lầy Sương (sương, cầu) · Thành Cổ (tường đổi chỗ, phòng xoay) · Lâu Đài (gương dẫn sáng); Dom chọn nét chính |
 | Khung thẻ: thường, đang chọn, khoá | 1 bộ | phân biệt không cần màu |
 | Icon: 👑 trên thẻ khách, số bé, ◀ ▶ + chấm trang, ⏳, 🔄, 🔊 | 1 bộ | icon 💡 phải khác 🔦 |
 | Mẫu 3 màn ở 667×375 và 932×430 | tạo phòng, đội trưởng, khách | một bước hay hai bước (thẻ rồi 🔓/🔒): Dom chọn, giữ AC-102A-1-3 |
 
-Ảnh vùng dùng sẵn `ui/regions/`. **Cần thu giọng:** M1, M2, M3, M5, M6, M8, câu tả 5 vùng + Làng (M4, M7 đã nằm trong danh sách của `US-102`).
+Ảnh vùng dùng sẵn `ui/regions/`. **Cần thu giọng:** M1, M2, M3, M5, M6, M8, M10, câu tả 5 vùng + Làng (M4, M7 đã nằm trong danh sách của `US-102`).
 
 ## 7. Khớp với mục 7 của `US-102-GIU-CONG.md` v1.02
 
@@ -202,8 +209,8 @@ Lệch với `EST-POST10.md` (Ben), ghi để Ben sửa khi làm:
 
 | Gốc | Nội dung | Số AC | AC (bỏ «AC-102A-») |
 |---|---|---|---|
-| H3 | «trong tạo phòng sẽ luôn có lựa chọn các chế độ, các kiểu map để chơi cùng» | 32 | 1-1, 1-2, 1-3, 1-4, 1-5, 1-6, 1-7, 2-6, 3-1, 3-2, 3-4, 4-1, 4-2, 4-3, 4-4, 4-5, 4-6, 4-7, 4-8, 4-9, 5-1, 5-2, 5-3, 5-4, 5-5, 5-6, 5-7, 5-8, 6-1, 6-2, 6-4, 6-5 |
-| H4 | «kèm giải thích và hình ảnh minh họa cho map để chơi như thế nào» | 11 | 2-1, 2-2, 2-3, 2-4, 2-5, 2-6, 3-1, 3-3, 6-3, 6-4, 6-5 |
+| H3 | «trong tạo phòng sẽ luôn có lựa chọn các chế độ, các kiểu map để chơi cùng» | 33 | 1-1, 1-2, 1-3, 1-4, 1-5, 1-6, 1-7, 2-6, 2-7, 3-1, 3-2, 3-4, 4-1, 4-2, 4-3, 4-4, 4-5, 4-6, 4-7, 4-8, 4-9, 5-1, 5-2, 5-3, 5-4, 5-5, 5-6, 5-7, 5-8, 6-1, 6-2, 6-4, 6-5 |
+| H4 | «kèm giải thích và hình ảnh minh họa cho map để chơi như thế nào» | 12 | 2-1, 2-2, 2-3, 2-4, 2-5, 2-6, 2-7, 3-1, 3-3, 6-3, 6-4, 6-5 |
 | PD-419 | Nhấp nháy ≤ 3 lần/s, giảm chuyển động | 1 | 6-3 |
 | PD-613 | Giữ chỗ 150 s, về đội | 5 | 4-3, 5-1, 5-2, 5-3, 5-4 |
 | PD-614 | Điều kiện hiện nhiệm vụ đội | 1 | 4-8 |
@@ -213,20 +220,27 @@ Lệch với `EST-POST10.md` (Ben), ghi để Ben sửa khi làm:
 | PD-873 | Giữ Cổng một bé bấm 🚀 được | 1 | 4-4 |
 | PD-881 | Một mình tải lại thì về Làng, không lưu dở | 1 | 5-5 |
 | PD-884 | Trần 4–6 không gồm Giữ Cổng, Giữ Đèn | 1 | 4-5 |
+| PD-893 | Không nhớ trò lần trước | 1 | 5-5 |
+| PD-894 | Hình «điểm riêng» mỗi vùng; bé một vùng vẫn thấy | 3 | 2-6, 2-7, 3-3 |
+| PD-895 | Chờ lượt được nghe lời đọc | 1 | 4-5 |
+| PD-896 | 2 giây trên máy chủ cục bộ | 2 | 3-1, 4-1 |
+| PD-897 | Giữ PD-614: ẩn thẻ Hai Đèn | 1 | 4-8 |
 
-39 AC / 6 US; AC nào cũng có H3 hoặc H4.
+PD-892 (Giữ Đèn 1–3 bé) nằm ở mục 1.1, 4; PD-898 (tên danh hiệu) ở mục 1.1.
 
-## 9. Câu hỏi cho Mia (mặc định đang dùng)
+40 AC / 6 US; AC nào cũng có H3 hoặc H4.
 
-| Mã | Câu hỏi (lời thường) | Mặc định | AC / mục |
+## 9. Câu hỏi đã chốt TẠM (Mia, `PO-DECISIONS.md` v1.114)
+
+| Mã | Câu hỏi (lời thường) | Quyết định | AC / mục |
 |---|---|---|---|
-| Q-1 | Giữ Đèn: một bé chơi một mình có bấm «Bắt đầu» được không, tối đa mấy bé? | Như Giữ Cổng: 1–3; bản 6 bé đi sau | mục 1.1, 4 |
-| Q-2 | Lần tạo phòng sau có nhớ trò chơi lần trước không? | Không nhớ, luôn chọn sẵn 🌀 như hôm nay | 5-5 |
-| Q-3 | Mỗi vùng của Tự do có cần 3 hình cách chơi riêng không? | Không: một bộ 3 hình cho Tự do; vùng chỉ có ảnh + câu tả đọc to | 2-6 |
-| Q-4 | Phòng 4–6 bé chọn trò tối đa 3 bé thì sao? | Vẫn chọn được; chia theo luật tổ sẵn có, không màn mới | 4-5 |
-| Q-5 | Khách phải thấy lựa chọn trong bao lâu? | 2 giây trên máy chủ cục bộ | 3-1, 4-1 |
-| Q-6 | Đang chọn Hai Đèn mà bạn bản cũ vào: ẩn thẻ hay để thẻ mờ 🔒 như Giữ Cổng? | Giữ PD-614: ẩn, phòng về thẻ trước đó | 4-8 |
-| Q-7 | «Giữ Đèn» vừa là tên chế độ mới, vừa là danh hiệu nhận từ Hai Đèn (PD-615). Có đổi tên bên nào không? | Giữ cả hai tên, icon khác nhau | mục 1.1 |
+| Q-1 | Giữ Đèn: một bé chơi một mình được không, tối đa mấy bé? | PD-892: 1–3, một bé chơi được | mục 1.1, 4 |
+| Q-2 | Lần tạo phòng sau có nhớ trò lần trước không? | PD-893: không, chọn sẵn 🌀 | 5-5 |
+| Q-3 | Mỗi vùng có cần hình riêng không? | PD-894: mỗi vùng chiến đấu 1 hình «điểm riêng của map» | 2-6, 2-7, 3-3, mục 6 |
+| Q-4 | Phòng 4–6 bé chọn trò tối đa 3 bé thì sao? | PD-895: vẫn chọn được, xoay vòng, thêm câu đọc M10 | 4-5, mục 5 |
+| Q-5 | Khách phải thấy lựa chọn trong bao lâu? | PD-896: 2 giây trên máy chủ cục bộ | 3-1, 4-1 |
+| Q-6 | Đang chọn Hai Đèn mà bạn bản cũ vào? | PD-897: ẩn thẻ, phòng về thẻ trước đó | 4-8 |
+| Q-7 | «Giữ Đèn» trùng tên danh hiệu của Hai Đèn? | PD-898: danh hiệu đổi thành «Người Thắp Đèn» | mục 1.1 |
 
 **Chờ Ben:** tên cờ, cách ghi cờ từng chế độ, trường chế độ trong `pick`, cách giữ lựa chọn khi đổi chủ và tải lại.
 
@@ -236,4 +250,5 @@ Lệch với `EST-POST10.md` (Ben), ghi để Ben sửa khi làm:
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2027-01-01 | K-260101-61: PD-892..898: AC-102A-2-6, 3-1, 3-3, 4-1, 4-5, 4-8, 5-5; thêm AC-102A-2-7 (bé một vùng); mục 1.1, 4, 5 (M10), 6 (5 hình vùng), 8, 9 (đóng Q-1..Q-7). 40 AC | (BA) Celine |
 | v1.00 | 2027-01-01 | K-260101-55: tạo mới (6 US, 39 AC) | (BA) Celine |
