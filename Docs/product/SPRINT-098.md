@@ -1,5 +1,5 @@
 # SPRINT-098 · Phạm vi 0.9.8 (bản đồ phóng to, màn chào, bật T4 / Giáp, lỗi còn lại) và 0.9.9 (Người Gọi Thú)
-Phiên bản: v1.14 · 2027-01-01 · Mia (PO-1) · thẻ K-251231-951 (trước đó v1.13, K-251231-912; v1.12, K-251231-896; v1.11, K-251231-885; v1.10, K-251231-873; v1.09, K-251231-853; v1.08, K-251231-835; v1.07, K-251231-830; v1.06, K-251231-826; v1.05, K-251231-820; v1.04, K-251231-816; v1.03, K-251231-806; v1.02, K-251231-803; v1.01, K-251231-785 / 798)
+Phiên bản: v1.15 · 2027-01-01 · Mia (PO-1) · thẻ K-251231-962 (trước đó v1.14, K-251231-951; v1.13, K-251231-912; v1.12, K-251231-896; v1.11, K-251231-885; v1.10, K-251231-873; v1.09, K-251231-853; v1.08, K-251231-835; v1.07, K-251231-830; v1.06, K-251231-826; v1.05, K-251231-820; v1.04, K-251231-816; v1.03, K-251231-806; v1.02, K-251231-803; v1.01, K-251231-785 / 798)
 Nguồn (đọc 31/12, `origin/docs/us-093` @705ba0c8): `SPRINT-097.md` v1.05 (mẫu); `PO-DECISIONS.md` v1.88; `US-098-BAN-DO-LON.md` v1.00; `MAP-GUIDE-TEXT.md`; `Docs/design/MAP-FULL-098.md` v1.01, `SPLASH-098.md` v1.00, `T4-LAYOUT-098.md`; `GAMEPLAY-NEXT-PLAN.md` §3, §5, §7; `GAMEPLAY-NEXT-TECH.md`; `NGUONG-DO-NGHE-AN.md`; `.claude/queue.md` thẻ REL-0.9.8 và `.claude/DECISIONS.md` (tới 31/12 22:21).
 Tất cả là chốt TẠM. Không thêm tính năng: chỉ xếp việc Harry đã giao, việc trong PLAN và lỗi đã ghi thẻ. Cỡ và agent-ngày chỉ lấy từ Ben (`Docs/tech/EST-098-103.md` v1.00), chưa có thì ghi "chờ Ben". Lộ trình đủ sáu bản: mục 6.
 
@@ -207,6 +207,8 @@ Phạm vi theo PLAN §3, §7: nghề Gọi Thú pha 1 (thú chớp), hệ Sinh V
 | S99-15 | Khôi phục lúc mở app theo từng nhân vật, không thay cả kho (PD-806, K-251231-861). Dev 0,5 | Dev BE · Justin; soát Ben | — | không | test đỏ trước: Kem hỏng, Bơ lành → Bơ giữ đủ phần chơi ngoài mạng, Kem lấy bản sao; ca đóng app lúc đang khôi phục vẫn xanh |
 | S99-16 | Bỏ trái tim ngoài cây kỹ năng, chỉ đổi hình (PD-819, K-903). Dev ≈ 0,25 (PO ước) · QC ≈ 0,25 | Dev FE; soát Ben | — | không | AC-TT-3..5 xanh |
 | S99-17 | Khung chi tiết món: 6 mốc thưởng bộ 12 món hiện đủ (PD-820, K-907). Dev ≈ 0,25 (PO ước) · QC ≈ 0,25 | Dev FE; Designer · Dom xem ảnh | — | không | AC-BD-1..3 xanh |
+| S99-18 | Nén gzip gói nhân vật khi gửi, máy chủ giải nén, vẫn nhận gói không nén (PD-849). Bắt buộc trước deploy 1.0.3. Dev ≈ 0,5 (PO ước) | Dev BE · Justin; Dev FE · Hank; soát Ben | gộp `fix/grants-099` | không | test đỏ trước: 3.000 món chưa bán → `saved:true`, tải về đủ món đủ trường, thân nén ≤ 358 KB; gói không nén vẫn nhận; sau giải nén > 4 MB → 413 |
+| S99-19 | Hai tên chỉ số «Tốn mana», «Chiêu Thú», dòng bộ «Chiêu thú mạnh hơn», số lẻ dùng dấu phẩy (PD-853, 854). Dev ≈ 0,25 (PO ước) | Dev FE | — | không | `statText.test.ts` xanh với «−2,2%»; không còn số lẻ dấu chấm ở 4 tệp PD-854 nêu |
 
 ## 4. Mốc deploy mới và cổng kiểm thêm (PD-732)
 Harry 31/12: **chỉ deploy sau khi xong 1.0.3.** Live đứng ở 0.9.6. Thứ tự: 0.9.7 → 0.9.8 → 0.9.9 → 1.0.0 → 1.0.1 → 1.0.2 → 1.0.3 → deploy. Mỗi bản vẫn có tag, push và cổng riêng. Vì bé sẽ nhảy thẳng 0.9.6 → 1.0.3, trước lần deploy phải qua thêm (thẻ G, làm trên bản ứng viên 1.0.3):
@@ -220,12 +222,12 @@ Harry 31/12: **chỉ deploy sau khi xong 1.0.3.** Live đứng ở 0.9.6. Thứ 
 | G5 | Chạy với cờ mặc định (không gõ `?cls…`): 6 thẻ nghề, T4, cờ khác bật đúng như sẽ phát hành | e2e core xanh; đăng ký không cuộn dọc 667×375 / 932×430 | Tester |
 | G6 | n=1 so với v0.9.6 | golden + bitparity xanh, ngoại lệ liệt kê đủ PD | Ben |
 | G7 | Máy cũ, yếu: dung lượng tải, thời gian vào làng, 30 fps khi 6 bé có T4 | số đo ghi cạnh số 0.9.6; thời gian vào làng theo AC-VL-1: trung vị 3 lần ≤ 0.9.6 + 10 % (PD-845) | Helen |
-| G8 (sửa, PD-776) | **Không deploy lại tag cũ** (0.9.6 … 0.9.9); bản lùi dựng từ mã 1.0.3 | bản lùi cùng `SAVE_VERSION` và `PROTOCOL_VERSION`, giữ chặn ghi đè máy chủ và PD-774, chỉ tắt cờ tính năng lỗi, `sw.js` khác bản đang chạy; thử trên bản sao dữ liệu: 0 nhân vật mất, 0 trường mất, nghề mới vẫn mở được | Jarvis + QC |
+| G8 (sửa, PD-776) | **Không deploy lại tag cũ** (0.9.6 … 0.9.9); bản lùi dựng từ mã 1.0.3, giữ đủ 3 bước cấu trúc kho và nhận gói nén (PD-855) | bản lùi cùng `SAVE_VERSION` và `PROTOCOL_VERSION`, giữ chặn ghi đè máy chủ và PD-774, chỉ tắt cờ tính năng lỗi, `sw.js` khác bản đang chạy; thử trên bản sao dữ liệu: 0 nhân vật mất, 0 trường mất, nghề mới vẫn mở được | Jarvis + QC |
 | G9 | Soát an toàn trẻ em và hồi quy mọi phần đã đổi tính từ v0.9.6 (một lần, trên tag 1.0.3) | 0 Cao; CHANGELOG đủ từng bản | Mia, Tester |
 | G10 | Máy cũ không đè bản lưu mới trên máy chủ (làm ở S98-25, kiểm lại ở đây) | máy 0.9.6 chơi cấp cao hơn vẫn không ghi được lên bản mới | Tester + Ben |
 | G11 | Không quá 8 cờ mạng (cờ thứ 9 làm máy 0.9.6 bỏ cả tin `hello`) | máy 1.0.3 bật mọi cờ vào phòng máy 0.9.6 hai chiều; test đếm `hello.f` ≤ 8 | Dev BE + Tester |
 | G12 | Bật mọi cờ cùng nhau | bot 6 nghề × 5 vùng × 1 / 3 / 6 bé với cờ mặc định: 0 ngoại lệ, ngưỡng PD-661 vẫn đạt | Helen |
-| G13 | Cỡ bản lưu (trần 512 KB) | bản lưu nặng nhất ≤ 70 % trần | Dev BE |
+| G13 | Cỡ bản lưu (trần 512 KB) | bản lưu nặng nhất (3.000 món chưa bán, thân nén theo PD-849) ≤ 70 % trần | Dev BE |
 | G14 | Tắt nhanh từng tính năng lớn | mỗi cái tắt được bằng một dòng và đã thử tắt; nhân vật nghề mới vẫn mở được | Dev FE |
 | G15 (**chờ Harry H-58; mặc định KHÔNG chạy toàn bộ**, PD-773) | Lỗi trôi giữa các bản | Harry đồng ý ở H-58: toàn bộ vitest + e2e xanh một lần tại tag 1.0.0 và một lần tại 1.0.3. Chưa đồng ý: chỉ test phần bị ảnh hưởng như lệ thường | QC |
 
@@ -254,6 +256,7 @@ Harry 31/12: **chỉ deploy sau khi xong 1.0.3.** Live đứng ở 0.9.6. Thứ 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.15 | 2027-01-01 | +S99-18, S99-19; G8 theo PD-855, G13 theo PD-849 | Mia (PO-1), K-251231-962 |
 | v1.14 | 2027-01-01 | Thẻ chưa xong của 0.9.8 ghi bản mới (PD-841..845); Z1..Z3 sang 0.9.9 (PD-846); G7 nhận AC-VL-1 | Mia (PO-1), K-251231-951 |
 | v1.13 | 2027-01-01 | +S99-16, S99-17, AC-TT-3..5, BD-1..3, RT-1..4; 1.0.1 nhận K-910 (PD-819..821). 0.9.9 thêm Dev ≈ +0,5 · QC ≈ +0,5; 0.9.8 không đổi | Mia (PO-1), K-251231-912 |
 | v1.12 | 2027-01-01 | +S98-37..40, AC-ID-1..3, LB-1, 2, TT-1, 2; S98-20 chốt giữ (PD-812..818). Ước thêm của PO: Dev ≈ +0,5 · QC ≈ +0,5 | Mia (PO-1), K-251231-896 |
