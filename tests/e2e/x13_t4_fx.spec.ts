@@ -156,5 +156,44 @@ for (const vp of [{ width: 667, height: 375 }, { width: 932, height: 430 }]) {
         await page.waitForTimeout(1200);
       }
     });
+
+    // K-251231-752: đòn cỗ máy lên boss (Giáp) có hình như đòn lên quái; đòn thường lên boss giữ như cũ.
+    test('2D boss: bossHit eng vẽ clip T4; bossHit thường không', async ({ page }) => {
+      await newGameByKeyboard(page, 'Bo');
+      const id = await app<string>(page, `app.updateSettings({ cheats: true }); const c = await app.createCharacter({ name: 'Kem', classId: 'mage', gender: 'male' }); app.content.talents.live = true; app.content.talents.t4Live = true; return c.id;`);
+      await app(page, `await app.openBase('${id}', 'bag'); await app.runCheat('level 40'); await app.play('${id}', 'gen:forest:x13-boss');`);
+      await page.waitForFunction(() => !!window.__mca?.maze()?.world && !!window.__mca?.hud());
+      await page.evaluate(STAGE);
+      await setTier(page, 'mage', 'set_nhay', 4);
+      const clips = (eng: boolean) => page.evaluate((e) => {
+        const m = window.__mca!.maze() as unknown as { children: { list: { type: string; anims?: { currentAnim?: { key: string } } }[] }; onSimEvent(ev: unknown): void };
+        const p = (window as unknown as { __x13: { x: number; y: number } }).__x13;
+        const before = new Set(m.children.list);
+        m.onSimEvent({ type: 'bossHit', damage: 128, x: p.x, y: p.y, exposed: false, killed: false, ...(e ? { eng: true } : {}) });
+        return m.children.list.filter((o) => !before.has(o) && o.type === 'Sprite' && /\.kit_/.test(o.anims?.currentAnim?.key ?? '')).map((o) => o.anims!.currentAnim!.key);
+      }, eng);
+      expect(await clips(false)).toEqual([]);
+      expect((await clips(true)).join()).toContain('kit_mage_set_50');
+    });
+
+    test('3D boss: bossHit eng có vòng màu hệ; bossHit thường giữ như cũ', async ({ page }) => {
+      await page.addInitScript((ids) => localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids, coachDone: ['*'] })), ALL_TUTORIALS);
+      await page.goto('/?r3d=cel');
+      await page.getByTestId('register-name').fill('Kem');
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => !!window.__mca3d?.run(), null, { timeout: 60_000 });
+      await app(page, `app.content.talents.live = true; app.content.talents.t4Live = true; app.character.flags = { ...app.character.flags }; app.character.classId = 'mage';`);
+      await setTier(page, 'mage', 'set_nhay', 4);
+      const rings = (eng: boolean) => page.evaluate((e) => {
+        const r = window.__mca3d!.run() as unknown as { onEvent(ev: unknown): void; engBudget: { beginFrame(): void }; world: { hero: { pos: { x: number; y: number } } }; fx: { timed: { kind: string }[] } };
+        const { x, y } = r.world.hero.pos;
+        r.engBudget.beginFrame();
+        const before = r.fx.timed.length;
+        r.onEvent({ type: 'bossHit', damage: 128, x: x + 128, y, exposed: false, killed: false, ...(e ? { eng: true } : {}) });
+        return r.fx.timed.slice(before).map((t) => t.kind);
+      }, eng);
+      expect(await rings(false)).toEqual([]);
+      expect(await rings(true)).toEqual(['wave', 'zone']);
+    });
   });
 }

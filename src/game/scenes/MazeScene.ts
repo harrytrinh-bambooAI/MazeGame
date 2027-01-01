@@ -945,7 +945,7 @@ export class MazeScene extends Phaser.Scene {
       const ch = app.character;
       const st = ev.s === this.mySeat && ch ? engineStyleOf(app.content, ch.classId, ch.flags) : prof ? engineStyleOf(app.content, prof.cls as ClassId) : null;
       if (st && ev.n > 0) this.engineFx.remote(ev, st);
-    } else this.feel.onEvent(ev, mine, actor);
+    } else if (!(ev.type === 'bossHit' && ev.eng)) this.feel.onEvent(ev, mine, actor);
     // Tiếng đánh / trúng / nhặt / cảnh báo theo sự kiện (US-AUD-03, hàm thuần `eventSfx`).
     // Vật nhiệm vụ chung đội (PD-475): mọi máy báo HUD vẽ chip "ai nhặt" (HUD tự lọc n=1 / sự kiện không phải nhặt).
     if (ev.type === 'keyTaken' || ev.type === 'questProgress') this.events.emit('teamPickupEv', ev);
@@ -1444,13 +1444,21 @@ export class MazeScene extends Phaser.Scene {
         this.shake(400, 0.006);
         this.events.emit('bossAwake');
         break;
-      case 'bossHit':
+      case 'bossHit': {
+        // Đòn cỗ máy lên boss (Giáp, chỉ phát khi t4Live): hình như đòn lên quái, số gộp ×N, không rung (K-251231-752).
+        const st = ev.eng && mine && app.character ? engineStyleOf(app.content, app.character.classId, app.character.flags) : null;
+        if (st) {
+          this.engineFx.hit({ ...ev, uid: -1 }, st, now);
+          this.bossView?.flash(now);
+          break;
+        }
         if (ev.crit) fx.number(ev.x, ev.y - 40, `${ev.damage}!`, '#FF4D6D', true, 1.5); // chí mạng: to hơn + đỏ hồng
         else fx.number(ev.x, ev.y - 40, ev.exposed ? `${ev.damage}!` : String(ev.damage), ev.exposed ? '#FFD23F' : '#FFFFFF', ev.exposed);
         fx.burst(ev.x, ev.y - 20, ev.exposed ? 0xc08bff : 0x2de2ff, ev.exposed ? 14 : 8);
         this.bossView?.flash(now);
         sfx.hit();
         break;
+      }
       case 'bossArmor':
         this.bossView?.setArmor(ev.state);
         break;

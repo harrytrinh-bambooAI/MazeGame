@@ -12,6 +12,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Sửa: không còn lỗi khi vẽ số sát thương / thưởng về muộn sau khi đã qua màn; cũng không hiện mũi tên cổng của màn cũ trên màn mới (K-251231-886).
 - Sửa (chơi chung): khi đổi chủ phòng giữa ván, quái ra sau vẫn đủ trâu như trước và sức mạnh Dược Sĩ đang ban không bị mất (K-251231-739).
 - Sửa: quái và rương không còn rơi La bàn đom đóm, Bùa ổn định (hai món chưa dùng được; bé đang có vẫn còn trong Balo); bản thử 3D không còn trừ mất đèn lồng (K-251231-761).
+- Chuẩn bị chiêu lớn tầng 4 (đang khoá): đòn cỗ máy lên boss có hình như đòn lên quái; bản chơi 3D cũng có cỗ máy khi tầng 4 mở (K-251231-752).
+- Chuẩn bị chiêu lớn tầng 4 (đang khoá): trên cây Trấn Phái ô tầng 4 nằm cạnh đúng Lối, không còn đè nút và nhãn bên cạnh; cây và bảng chi tiết dùng đúng hình chiêu lớn (K-251231-779).
 - Sửa (Sát Thủ): quầng sáng khi tung chiêu không còn đè trắng lên hình chiêu (rõ nhất ở Lướt Liên Hoàn) (K-251231-870).
 - Cân bằng (nghề mới): Vạc Thuốc đánh xa hơn (2,5 ô) và mạnh hơn một chút; Dao, Phi Tiêu, Móng Vuốt của Sát Thủ giảm sát thương đòn thường (K-251231-874).
 - Sửa (chơi chung): bé mới vào nhận lại đúng số chỗ của bạn đã rời thì chờ ván sau yên ổn: chớp mạng không bị kéo vào ván rồi đứng im, và đội trưởng không còn thấy nút ➕ mời mãi không được.
