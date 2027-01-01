@@ -1,0 +1,240 @@
+Phiên bản: v1.00 · 2027-01-01
+
+# TECH-101-DOI-4-6 · Kế hoạch kỹ thuật ván đội 4–6 bé (bản 1.0.1)
+Thẻ K-260101-40 · (Tech Lead) Ben (TL-1). Chỉ tài liệu, chưa sửa mã game.
+
+Nguồn: `Docs/product/US-101-DOI-4-6.md` v1.01 (43 AC, `500620c6`) · PD-872, PD-884..891 · `PLAN-100-103.md` (#6, #20, #67, K-910) · `EST-098-103.md` · `US-102-GIU-CONG.md`. Mã: `origin/rc/0.9.9` @ `481eecdb`, mọi số dòng theo commit này.
+
+## 1. Kết luận
+1. **Làm được, không phải đổi kiến trúc.** Công #20 là **Dev 10,25** (trước 8), độ tin 65 %. Phần tăng đến từ trần phòng là một số (PD-887) và luật nhẹ đi khi bé rời (PD-888).
+2. **Gói mạng đủ chỗ cho 6 bé.** Với 180 quái, tin lớn nhất đo được 15.023 byte, trần là 16.384. Điều kiện: **giữ trần 180 quái cho mọi cỡ đội**.
+3. **Giới hạn 500 tin mỗi giây chỉ vỡ ở một ca:** 6 bé đều dùng màn 120 Hz và cùng giữ nút đánh, mất 17,7 % tin. Sửa phía app là đủ.
+4. **Phải deploy máy chủ chuyển tiếp trước app.** Bản đang có cắt mọi ván ngoài làng còn 3 bé.
+5. **Rủi ro lớn nhất: máy chủ phòng yếu.** Tôi chưa có số đo nào trên điện thoại thật. Phải đo trước khi mở mỗi cỡ (mục 4.3).
+
+## 2. Hiện trạng
+| Phần | Chỗ | Hiện nay | Hệ quả với 4–6 bé |
+|---|---|---|---|
+| Cờ tổ 6 | `App.ts:269` | Chỉ bật bằng `?party6`, kiểu có / không | Phải thành một số 3..6 |
+| Xin phòng lớn | `session.ts:570`, `protocol.ts:287`, `core.mjs:370` | Chỉ nhận đúng số 6; gửi 4 hoặc 5 thì thành 3 | PD-887 cần sửa cả relay |
+| Ghế trong ván | `party.ts:33`, `world.ts:398`, `:412`, `:2634` | Ván 3, làng 6. Ghế thừa bị cắt im lặng | Nới trần |
+| Chọn bé vào ván | `room.ts:23`, `:263`; `core.mjs:533` | App và relay cùng cắt còn 3, bé thừa chờ ⏳ | Bỏ khi trần trên 3 |
+| Chỗ đứng | `world.ts:620-636` | Ghế 4–6 chỉ có chỗ riêng ở làng | Trong mê cung 4 bé chồng một chỗ |
+| Bảng cỡ đội | `party.ts:11`, `schemas.ts:521` | Kẹp về hàng "3" | Quái ván 6 mạnh bằng ván 3 |
+| `partyCreepMul` | `combat.json:253`, `world.ts:583` | Hai số `[0.5, 0.33]`, thiếu thì nhân 1 | Ván 4 bé máu quái nhảy lên gấp **3 lần** ván 3 |
+| Bé rời | `world.ts:2606` (`removeSeat`) | `partyN` không đổi, máu trùm giữ nguyên | Trái PD-888 |
+| Ghế đã rời | `session.ts:642`, `world.ts:2634` | Vẫn tính vào số ghế. Dò: phòng 6, một bé rời, bé mới vào phòng được nhưng **không vào ván được** | Trái AC-101-6-7 (K-910, có cả ở ván 3) |
+| `baseN` | `room.ts:216`, `session.ts:337` | Máy vào sau lấy `baseN` = số thứ tự ghế của mình | Chỉ đúng với bé vào sau thứ nhất |
+| Nút Giúp | `protocol.ts:206` | Chỉ nhận ghế 0–2 | Chọn giúp bạn ghế 4–6 thì tin bị bỏ |
+| Màu ghế | `partyMarks.ts:15`, `HudScene.ts:690`, `teamCard.tsx:37` | 3 màu, lặp lại | Thiếu 3 màu |
+| Ô sảnh lúc vào ván | `lobby.tsx:1024` | Vẽ cứng 3 ô | Thiếu bé ghế 4–6 |
+| Xô tin của relay | `core.mjs:36-38`, `:477` | 500 tin mỗi giây, dồn được 600, chung cả phòng | Mục 4.2 |
+| Cỡ tin | `connection.ts:7`, `snapSplit.ts:10` | Trần 16 KB; app tự chia ở 15.000 byte | Mục 4.1 |
+
+**`baseN` (trả lời AC-101-1-2).** Dò phòng 6: chủ dựng màn với 2 ghế, ba bé lần lượt vào sau nhận `baseN` là 2, 3, 4; đúng phải là 2, 2, 2. Cỡ đội lúc sinh mê cung lấy từ số này (`asyncLevel.ts:31`), nên trong mê cung bé thứ hai dựng **bản đồ khác hẳn** chủ phòng. Ván 3 bé không gặp vì chỉ có một chỗ vào sau.
+
+## 3. Cách làm
+### 3.1 Một con số: `PARTY_CAP`
+- App có `PARTY_CAP` = 3, 4, 5 hoặc 6, mặc định 3. Thử tay bằng `?party=5`. Sảnh, làng, ván và thẻ phòng cùng đọc số này.
+- Cờ riêng `PARTY_EASE` bật luật nhẹ đi của PD-888, vì Q-8 muốn bật luật này cả khi trần còn 3.
+- Mọi máy bản mới **hiểu** tới 6 ghế dù trần của nó thấp hơn. Trần của phòng theo chủ phòng lúc tạo.
+- App gửi trường mới `create.cap` thay cho `create.max: 6`. Relay cũ bỏ qua trường lạ và trả `max: 3`, nên phòng chạy 3 bé, không lỗi (AC-101-7-6). Không cần thêm bước hỏi khả năng của relay.
+- Relay mới gặp `cap`: nhận 3..6, ván ở mọi vùng dùng cùng trần, không xoay hàng chờ. Gặp `max: 6` kiểu cũ: giữ nguyên luật cũ.
+- Relay báo lại `cap` trong `created` và `joined` để máy khách biết phòng thuộc loại nào.
+- `PROTOCOL_VERSION` giữ 7 khi trần trên 3, giữ 6 khi trần là 3. Không dùng số 8: relay cũ sẽ từ chối và báo «cần cập nhật» (`core.mjs:350`).
+- Thêm cờ `g6` trong `hello.f`. Bản 0.9.x mở bằng `?party6` cũng là v7 nhưng không chạy được ván trên 3; có máy như vậy thì chủ phòng giữ ván 3. Giữ Cổng, Giữ Đèn và đua luôn tối đa 3 (PD-884).
+
+### 3.2 Sửa `baseN`
+Chủ phòng gửi kèm `bn` (số ghế lúc dựng màn) trong tin `start` riêng cho bé vào sau và bé nối lại (`session.ts:650`, `:278`). Máy khách ưu tiên `bn`, thiếu thì như cũ. Trường tuỳ chọn và chỉ gửi ở phòng trần trên 3, nên phòng 3 giữ từng byte.
+
+### 3.3 Sức mạnh tách khỏi số người (PD-888)
+- `partyN` giữ nghĩa «luật đội»: tự dậy, nút Giúp, chọn mục tiêu. Không đổi khi bé rời.
+- Thêm `powerN` = số ghế chưa rời hẳn. Các trường sức mạnh của `partyScale` và `partyCreepMul` đọc số này. Các trường luật đội (`maxHitPct`, giờ nằm, giờ đỡ, máu dậy) vẫn đọc theo `partyN`, nên còn 1 bé vẫn có trần sát thương của đội (AC-101-5-3).
+- **Mốc 150 giây đã có sẵn:** relay giữ ghế 150 giây rồi mới gửi `leave`, máy chủ phòng đánh dấu ghế đó là −1 (`link.ts:76-81`). Chỗ gỡ ghế −1 trong `HostLink.onRoom` gọi thêm `World.retireSeat(seat)`. Sim không cần đồng hồ riêng. Rớt dưới 150 giây vẫn chỉ là `removeSeat`, `powerN` giữ nguyên.
+- `powerN` đổi thì chỉ tính lại bảng cho quái sinh **sau**. Trùm còn ngủ tính lại ngay. Cả đội ngã (`respawnParty`, `world.ts:2479`): quái thường tính lại máu và công rồi đầy máu; trùm tính lại máu tối đa và công. Tính máu tối đa **trước** rồi mới gọi `boss.reset`: hàm này đặt máu về đầu pha đang đánh (`boss/base.ts:561`), như ván đội hiện nay. Tức «giữ tỉ lệ máu» của PD-888 là tỉ lệ ở đầu pha, không phải đúng số lúc cả đội ngã. Mia muốn giữ đúng số lúc ngã thì đó là đổi luật có sẵn, cần chốt thêm.
+- Trùm nhân máu bằng nhiều lần làm tròn (`boss/base.ts:666-690`, `:172-196`). Không chia ngược. Lưu số trước khi nhân theo cỡ đội rồi nhân lại từ đầu.
+- Máy khách không cần trường mới: máu tối đa quái đi qua `eh`, số của trùm đi qua phần phản chiếu sẵn có.
+- Đổi chủ: máy mới lấy `powerN` từ số ghế khác −1. Chủ mới là máy bản cũ thì ván quay về luật cũ, không lỗi.
+
+### 3.4 Dùng lại ghế đã rời (K-910)
+Thêm `World.replaceSeat(i, seat)`: anh hùng mới đứng đúng chỗ thứ `i`, xoá sạch phần của bé cũ (pet, thú, Lối, hồi chiêu, số liệu Thẻ Đội, phần công trùm, dấu đã hồi máu). Tin `seat` cho phép `i` nhỏ hơn số ghế, nghĩa là thay. Chỉ dùng khi mọi máy có cờ `g6`, vì máy cũ bỏ qua tin này rồi lệch ghế. Không nối thêm ghế mới ở cuối: `StartInfo.seats`, `tl` và số ghế đều có trần 6.
+
+Cần chốt khi làm: thưởng trùm của bé đã rời không được chuyển sang bé mới ngồi cùng ghế.
+
+### 3.5 Ván 1–3 bé phải y như nay
+- Một mình: golden và bitparity 0 khác biệt.
+- Trần 3 và `PARTY_EASE` tắt: cùng chuỗi phím thì sim giống từng bit, mọi tin giống từng byte.
+- **Một ngoại lệ có chủ ý:** `PARTY_EASE` bật, ván 2–3 bé có bé rời hẳn thì sức mạnh đổi (PD-888). Ván 2–3 không ai rời vẫn phải giống từng bit.
+
+## 4. Ngân sách
+### 4.1 Cỡ tin (đo)
+Cách đo: bản thử cục bộ nới trần ghế, 120 giây mỗi ca, đủ 6 nghề, có chiêu, cỗ máy và pet; anh hùng bất tử, nhảy tới bầy quái mỗi 4 giây; nhịp gửi và chia tin như mã thật. Bản đồ và sức mạnh quái dùng hàng "3". Không đi qua relay thật.
+
+| Màn | Số bé | Tin lớn nhất (byte) | Ảnh thường P95 (byte) | Phần không chia được (byte) | KB mỗi giây, một khách | Giây cao nhất (KB) |
+|---|---|---|---|---|---|---|
+| Lâu Đài, 180 quái, tản ra | 3 | 14.830 | 3.581 | 5.365 | 19,5 | 33,9 |
+| | 4 | 15.013 | 3.779 | 5.984 | 23,6 | 42,7 |
+| | 5 | 14.613 | 3.809 | 6.382 | 24,0 | 44,4 |
+| | 6 | 14.987 | 3.921 | 6.890 | 26,1 | 47,3 |
+| Thành Cổ, 157 quái, đi chùm | 6 | 14.985 | 2.418 | **8.797** | 19,7 | 42,5 |
+| Thành Cổ, tản ra | 6 | **15.023** | 2.924 | 8.437 | 22,9 | 43,4 |
+| Trùm Lâu Đài | 6 | 5.925 | 1.693 | 4.966 | 16,5 | 29,7 |
+| Lâu Đài, thử 240 quái (sinh được 219) | 6 | 14.687 | 3.941 | 6.789 | 27,1 | 57,9 |
+
+- Chủ phòng gửi 20–22 tin mỗi giây ở mọi cỡ. Ảnh đầy đủ quá 15.000 byte thì app đã tự nén và chia.
+- **Phần không chia được** (bé, cơ chế, lưới) là chỗ dễ vỡ về sau: cao nhất 8,8 KB, trần 15.000 byte. Thêm trường cho mỗi bé hay cơ chế mới thì phải đo lại.
+- **Ngưỡng đề nghị cho AC-101-7-1:** mọi tin ≤ 15.100 byte; ảnh thường P95 ≤ 4,5 KB; trung bình ≤ 30 KB mỗi giây cho một khách. Làng giữ 2 KB như PD-535; bài có sẵn `size.test.ts` đo 6 bé đạt.
+- **Suy từ số đo:** relay phát ra khoảng 130 KB mỗi giây cho một phòng 6, so với 39 KB ở phòng 3. Chơi một giờ là khoảng 470 MB. Cần xem hạn mức băng thông của Fly trước khi mở.
+
+### 4.2 Số tin mỗi giây qua relay
+Số tin phím của một khách là đo bằng `ClientLink` thật. Tổng phòng = số đó × số khách + 20 tin ảnh; phần mất tin đo bằng xô tin thật của relay với đồng hồ giả.
+
+| Mọi khách cùng làm | Tin một khách | 4 bé | 5 bé | 6 bé |
+|---|---|---|---|---|
+| Kéo cần, màn 60 Hz | 60 | 200 | 260 | 320 |
+| Kéo cần, giữ đánh, 90 Hz | 90 | 290 | 380 | 470 |
+| Kéo cần, giữ đánh, 120 Hz | 120 | 380 | 500 (sát trần) | **620, mất 17,7 %** |
+
+Gốc: giữ nút đánh thì mỗi khung hình gửi một tin (`link.ts:888-891`, nghỉ tối thiểu 8 ms). Mất tin thì ảnh của chủ phòng cũng bị bỏ, khách xin lại ảnh và đứng hình.
+
+**Sửa:** phòng trần trên 3 thì nghỉ tối thiểu 16 ms, tối đa khoảng 60 tin một khách, phòng 6 còn khoảng 320 (suy). Relay mới nâng xô của phòng trên 3 lên 800 mỗi giây, dồn 1.000, làm lớp dự phòng. Phòng 3 giữ nguyên cả hai phía.
+
+### 4.3 Thời gian máy
+Đo trên máy Mac đang tải (tải trung bình 8–20), P95, mili giây. Chỉ tin được tỉ lệ giữa các cỡ, không dùng làm số tuyệt đối.
+
+| Lâu Đài 180 quái, tản ra | 3 bé | 4 bé | 5 bé | 6 bé |
+|---|---|---|---|---|
+| Một bước sim (60 mỗi giây) | 0,87 | 1,01 | 1,45 | 1,56 |
+| Dựng và chia ảnh (20 mỗi giây) | 0,67 | 0,81 | 1,07 | 1,27 |
+| Khách áp ảnh | 0,58 | 0,64 | 0,91 | 0,81 |
+
+**Suy:** điện thoại yếu chậm hơn 4–6 lần thì chủ phòng 6 bé tốn khoảng 6–9 ms mỗi bước, và 5–8 ms mỗi lần gửi ảnh. Khung 30 hình mỗi giây có 33 ms, và hai bước sim rơi vào một khung. Phần vẽ hình chưa tính. Có thể đủ nhưng sát.
+
+**Phải đo trên máy thật, trước khi mở từng cỡ (AC-101-7-2, 6-6).** PIC Tester, chưa có số, ghi TBD:
+- Máy đề nghị: iPhone SE đời 2 (đúng 667×375) và một Android 3 GB. Danh sách máy thật có sẵn: hỏi Harry.
+- Ca đo: Lâu Đài 5 phút, trùm Lâu Đài 5 phút, làng 5 phút. Máy yếu vừa làm chủ vừa làm khách. Cỡ 4, rồi 5, rồi 6.
+- Đạt khi 95 % khung hình ≤ 33,4 ms, bỏ 10 giây đầu, không khung nào trên 250 ms. Lấy từ dòng `perf` sẵn có trong nhật ký.
+- Đo thêm: độ nóng máy sau 15 phút và số lần xin lại ảnh trên mạng 4G.
+- Không đạt thì theo thứ tự: giảm trần quái của cỡ đó, rồi giảm hiệu ứng của bạn ở xa. Đổi cách chọn chủ phòng là việc riêng, chưa có trong US.
+
+## 5. Chia thẻ
+**W** = đụng `world.ts` hoặc trùm, chặn #17. **Ngay** = làm được luôn, không chờ thẻ khác.
+
+### 5.1 #20 · nền ván 4–6 (Dev 10,25)
+| Thẻ | Việc | Tệp | Chờ | Dev | Xong khi | |
+|---|---|---|---|---|---|---|
+| T1 | Relay: `cap` 3..6, ván cùng trần, xô tin theo cỡ, biến tắt nhanh `ROOM_CAP_MAX` | `tools/relay/core.mjs`, `relay-server.mjs`, `src/net/fake.ts` | — | 1 | Bài relay: trần 3, 4, 5, 6; bé thứ N + 1 bị từ chối; lẫn máy v6; app cũ nhận đúng từng byte như nay; 600 tin mỗi giây trong 10 phút (đồng hồ giả) không mất | **Ngay** |
+| T2 | App: `PARTY_CAP`, `create.cap`, `partyCap`, cờ `g6`, nút Giúp ghế 4–6, bỏ ⏳ khi trần trên 3 | `protocol.ts`, `room.ts`, `session.ts`, `App.ts`, `lobby.tsx` | hợp đồng ở 3.1 | 1 | App mới với relay cũ: phòng 3, 0 lỗi. Trần 3: so từng byte mọi tin với `481eecdb` | **Ngay** |
+| T3 | Hàng "4".."6" tuỳ chọn trong schema, `partyCreepMul` tới 6 bé, bỏ kẹp 3, thiếu hàng thì báo lỗi lúc dựng | `schemas.ts`, `party.ts`, `combat.json` | số Kane, tạm dùng số thử có ghi chú | 0,5 | Hàng 1–3 không đổi; bài bảng số; golden 0 khác biệt | **Ngay** |
+| T4 | Trần ghế theo tuỳ chọn, chỗ đứng ghế 4–6, lối đi đủ rộng, bot đi hết đường | `world.ts`, `resolveLevel.ts` | T3 | 1 | 5 vùng × 20 hạt giống × 4, 5, 6 bé: không trong tường, không trùng chỗ, tới được trùm; golden và bitparity 0 khác biệt | **W** |
+| T5 | `powerN`, `retireSeat`, quái sinh sau và quái đặt lại tính theo số còn lại | `world.ts`, `enemy.ts`, `link.ts` | T4 | 1 | 6→4, 6→2, 6→1, 3→1; vắng 149 giây chưa đổi; không ai rời thì giống từng bit | **W** |
+| T6 | Trùm: tính lại khi còn ngủ và khi đặt lại, giữ tỉ lệ máu; đổi chủ giữ `powerN` | `boss/base.ts`, `world.ts`, `netSnapshot.ts`, `context.ts` | T5 | 1 | 5 trùm × 3 mức khó; đổi chủ trước và sau khi bé rời; khách thấy đúng máu trùm | **W** |
+| T7 | 3 màu mới, số 4–6, thẻ tên không chồng, HUD 6 trong ván, về HUD 3 theo ghế còn giữ | `partyMarks.ts`, `HudScene.ts`, `teamCard.tsx` | màu của Dom | 1 | Ảnh 667×375 và 932×430 với 4, 5, 6 bé, lúc đánh trùm; 1–3 bé ảnh không đổi | **Ngay** |
+| T8 | Màn kết quả và ô sảnh 4–6 bé, 🔁, «Về làng» | `victoryParty.tsx`, `lobby.tsx`, CSS | mẫu của Dom; đầu nối T2 | 1 | Ảnh hai cỡ màn, nút ≥ 44 px, không cuộn; ghế và màu giữ sau 🔁 | **Ngay** phần hình |
+| T9 | Nghỉ 16 ms giữa hai tin phím ở phòng trên 3; đưa bài đo cỡ tin và số tin 4–6 bé vào kho | `link.ts`, `snapSize.test.ts` | bài 4–6 chờ T4 | 0,75 | Đạt ngưỡng mục 4.1, 4.2; phòng 3 gửi đúng số tin như nay | **Ngay** phần nghỉ |
+| T10 | Lượt đo bot đầu cho 4, 5, 6 bé và bài tính trần phòng từ kết quả | probe vitest | T3..T6 | 1 | Bảng thắng, giờ hạ trùm, số lần ngã, EXP và vàng cho Kane | |
+| T11 | Ghép trọn: e2e 4, 5, 6 máy; lẫn bản 0.9.6; rớt, tải lại, đổi chủ, máy chủ cục bộ | `tests/e2e`, `tools/relay/*.test.ts` | T1..T9, S1 | 1 | 43 AC có bài hoặc ghi TBD kèm người làm | |
+
+### 5.2 Mục liền kề
+| Thẻ | Mục | Việc | Tệp | Chờ | Dev | Xong khi | |
+|---|---|---|---|---|---|---|---|
+| S1 | #6 | Sửa `baseN` (3.2) | `session.ts`, `room.ts`, `protocol.ts` | — | 0,5 | Bốn bé vào sau đều dựng đúng bản đồ của chủ, so từng ô; tải lại và đổi chủ vẫn đúng | **Ngay** |
+| S2 | #6 | Bật số trần và `PARTY_EASE`, chơi thử thật ở làng | `App.ts` | mọi thẻ, số đo thật | 0,5 | Danh sách của AC-101-1-5 đủ dấu Đạt | |
+| G1 | K-910 | `World.replaceSeat`, dọn phần của bé cũ | `world.ts`, `engines`, `beasts.ts` | T5 | 1 | Bé mới không thừa hưởng gì; 200 chuỗi vào / rời ngẫu nhiên | **W** |
+| G2 | K-910 | Tin `seat` thay chỗ, mời lại, vào bằng mã | `session.ts`, `room.ts`, `link.ts`, `partyInvite.tsx` | G1 | 1 | Mọi máy cùng thấy bé mới ở đúng ghế, màu, số | |
+| N1 | #67 | Bé nhiều hơn số vai; bước hạ theo số còn lại | `quests.ts`, `world.ts` | T5, #8, #23 | 1 | Rớt ở 3 thời điểm, không kẹt, không đặt lại | **W** |
+| N2 | #67 | Áp cho từng nhiệm vụ đội | dữ liệu, `quests.ts` | N1 | 1 | Mỗi nhiệm vụ chạy với 4, 5, 6 bé | |
+| N3, N4 | #67 | Hai vòng cân bằng 4–6 với Kane | `combat.json`, probe | T10, N2 | 2 | Ngưỡng của Kane | |
+
+**Thứ tự `world.ts`:** T4 → T5 → T6 → G1 → N1, một người làm liền mạch. **#17 chỉ bắt đầu sau G1.** N1 chỉ đụng phần nhiệm vụ nên chạy cạnh #17 được, nhưng phải gộp trước khi #17 gộp.
+
+**Làm ngay, không đụng nhau ở phần lõi:** T1, T3, S1, T7. Thêm T2, phần hình của T8 và phần nghỉ của T9 nếu có người. T2 và S1 cùng sửa `session.ts`, nên giao một người.
+
+## 6. Máy chủ chuyển tiếp, máy cũ, cách tắt
+**Phải deploy relay mới, trước app.** Mã relay phòng của `rc/0.9.9` khác v0.9.6 chỉ 5 dòng; bản thật đang chạy bản nào thì tôi chưa kiểm. Mỗi lần deploy làm rớt phòng đang mở, nên chọn lúc vắng.
+
+| Ca | Bé thấy |
+|---|---|
+| App mới, relay cũ | Phòng 3 như nay (AC-101-7-6) |
+| App 0.9.6, relay mới | Như nay từng byte |
+| Máy cũ đang trong phòng, bạn thứ 4 vào | «Phòng đầy» (`core.mjs:133`, `:442`) |
+| Phòng đã có bé ghế 4–6, máy cũ vào | «Phòng đầy» ngay, ván không đổi (`core.mjs:443`) |
+| Phòng trên 3 nhưng chỉ còn ghế 1–3, máy cũ vào | Vào được, phòng khoá lại ở 3 |
+
+**Tắt nhanh, từ nhanh tới chậm:**
+1. Relay: đặt `ROOM_CAP_MAX=3` rồi khởi động lại. Không cần deploy app. Phòng đang mở bị đóng; phòng mới tối đa 3.
+2. App: đặt `PARTY_CAP` về 3 (hoặc 4, 5), deploy. Máy bé nhận ở lần mở sau.
+3. Luật nhẹ đi có công tắc riêng `PARTY_EASE`, tắt được mà không đụng trần phòng.
+
+## 7. Ma trận AC ↔ thẻ
+| AC-101- | Thẻ | AC-101- | Thẻ | AC-101- | Thẻ |
+|---|---|---|---|---|---|
+| 1-1 | T1, T2, T8 | 3-5 | T7 | 6-3 | T5, T6 |
+| 1-2 | S1, T11 | 4-1 | T3, T4, T11 | 6-4 | S1, G2, T11 |
+| 1-3 | T2, S2 | 4-2 | T5, T11 | 6-5 | T6, T11 |
+| 1-4 | T2, T11 | 4-3 | T10, T11 | 6-6 | T11 và đo máy thật |
+| 1-5 | S2 | 4-4 | T6, T11 | 6-7 | G1, G2, T1 |
+| 2-1 | T1, T2, T4 | 4-5 | T8 | 6-8 | T1, T2 |
+| 2-2 | T4 | 4-6 | T8, T11 | 6-9 | T2, G2, T11 |
+| 2-3 | T4 | 5-1 | T3 | 7-1 | T9 |
+| 2-4 | T4, T11 | 5-2 | T10, N3, N4 | 7-2 | T9 và đo máy thật |
+| 2-5 | T2, T4, S1 | 5-3 | T3, T5 | 7-3 | T1, T9 |
+| 2-6 | T2 | 5-4 | N1, N2 | 7-4 | T1, T2, T11 |
+| 3-1 | T7 | 5-5 | N1 | 7-5 | T1, T11 |
+| 3-2 | T7 | 5-6 | N1, N2 | 7-6 | T1, T2, S2 |
+| 3-3 | T7 | 6-1 | T4, T5 | | |
+| 3-4 | T7 | 6-2 | T5, T11 | | |
+
+43 / 43 AC có thẻ. Hai AC cần máy thật (6-6, 7-2) chưa có số, ghi TBD.
+
+**Nếu Mia chốt khác:** Q-8 «không bật khi trần còn 3» thì S2 để `PARTY_EASE` tắt, không đổi mã. Q-9 «vẽ ô khoá» thì chỉ đổi T8, khoảng 0,25 ngày.
+
+## 8. Ước công bản 1.0.1
+| Mục | Trước | Nay | Vì sao |
+|---|---|---|---|
+| #20 | 8 | **10,25** | Thêm T6 (trùm nhẹ đi), T1 rộng hơn (trần là số), T11 (lẫn bản, 4–6 máy) |
+| #6 | 1 | 1 | Gồm `baseN` |
+| #67 | 4 | 4 | Chưa đọc kịch bản của #8, #23 |
+| K-910 | 1,5 | **2** | Lỗi nằm ở cả app, phòng và sim |
+| **Cả bản** | 30 | **32,75** | Các mục khác giữ nguyên |
+
+Chưa gồm: QC, Tester, số của Kane, màu và mẫu của Dom. Bỏ luật nhẹ đi của PD-888 thì bớt khoảng 1,75.
+
+## 9. Giữ Cổng (#55b) và H-63
+Ước theo `US-102-GIU-CONG.md` bản v1.01, mức khối việc.
+
+| Khối | Dev |
+|---|---|
+| Cổng có máu, quái đánh cổng, đòn của bé không làm hại cổng | 1,5 |
+| Quái đi theo đường tới cổng, rẽ sang bé khi lại gần, quay về đường | 1,5 |
+| Đợt quái, quãng chuẩn bị, ô vai, ▶ (PD-876, 891) | 1,5 |
+| Thắng, thua, thử lại; một mình cũng nằm rồi tự dậy; không đặt lại màn; không rơi đồ | 1,5 |
+| Ảnh mạng cho cổng và đợt, đổi chủ, vào giữa, về đội | 1,25 |
+| Map vẽ sẵn, bảng đợt, tinh anh to | 1 |
+| Sức mạnh theo cấp bé, đội lệch cấp (PD-882) | 0,5 |
+| Thẻ chế độ, vào ván một mình từ phòng (PD-873), lẫn máy cũ | 1 |
+| Thanh cổng, chấm đợt, màn thắng / thua, giọng, giảm chuyển động | 1,5 |
+| Thưởng cố định, vàng thắng lại, không nhận hai lần | 0,75 |
+| Đo bot 1, 2, 3 bé ở nhiều cấp | 1,5 |
+| **Tổng** | **13,5** (trước 10), độ tin 60 % |
+
+Phần tăng: chơi một mình theo luật đội, sức mạnh theo cấp, vàng thắng lại và 9 AC về rớt mạng. Ước cũ viết trước khi có US.
+
+**Rủi ro lớn nhất:** quái chọn mục tiêu. `pickTarget` chỉ biết trả về một bé, và mọi loại quái đều dựa vào đó. Đường mới phải rẽ riêng khi màn có cổng, nếu không sẽ lệch golden của mọi màn. Nên thử 0,5 ngày với 3 loại quái trước khi giao cả khối.
+
+**H-63, chơi Giữ Cổng không có mạng: thêm Dev 1 · QC 0,5 · Designer 0,25**, với điều kiện chốt **trước khi** bắt đầu #55b. Gồm thẻ 🏰 ở màn chọn bản đồ, vào ván bằng World trên máy như chơi nhanh và màn đua, hình của chế độ nằm trong gói tải sẵn, e2e tắt mạng. Khớp số Mia ước tạm. Chốt sau khi làm xong thì khoảng Dev 2, vì phải tách phần thắng, thua, thưởng khỏi đường phòng.
+
+## 10. Chưa kiểm
+- Chưa đo trên điện thoại thật, chưa qua relay thật, chưa mở 6 máy.
+- Sức mạnh quái 4–6 bé dùng hàng "3", anh hùng bất tử. Số byte tin được hơn số giờ hạ trùm.
+- Chưa có Người Gọi Thú mang đủ thú và bài đo trùm Thành Cổ với quái phụ 6 bé.
+- Chưa kiểm hạn mức băng thông và bản relay đang chạy trên Fly.
+- Chưa thử mã của mục 3; cách làm trùm (3.3) dựa trên đọc mã.
+
+## Tư duy phía sau
+Nguồn: US-101 v1.01, PD-884..891, mã `481eecdb`, số đo ngày 01/01. Lựa chọn: thêm `create.cap` thay vì tăng số giao thức; tách `powerN` khỏi `partyN` thay vì giảm `partyN`; thay ghế tại chỗ thay vì nối thêm ghế. Vì sao: cả ba giữ phòng 3 bé nguyên từng byte và chạy được với relay, app cũ. Giả định: trần 180 quái giữ cho mọi cỡ; một Dev làm liền chuỗi `world.ts`. Độ tin cậy: gói mạng 85 %, công #20 65 %, máy yếu 50 % (chưa đo). Mindset: DV3, DV7, DV8.
+
+## Lịch sử
+| Phiên bản | Ngày | Thay đổi | Ai |
+|---|---|---|---|
+| v1.00 | 2027-01-01 | K-260101-40: bản đầu, theo US-101 v1.01 và PD-884..891 | (Tech Lead) Ben |
