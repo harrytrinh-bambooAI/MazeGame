@@ -37,6 +37,11 @@ const LAN = {
   rateBurst: 600,
   rateRefill: 500,
   maxRooms: 50,
+  /** Xô của phòng `cap` > 3 (TECH-101 §4.2): 6 khách × ~60 tin phím/giây + ảnh; lớp dự phòng, app tự giãn tin. */
+  capRateBurst: 1000,
+  capRateRefill: 800,
+  /** Tắt nhanh (biến `ROOM_CAP_MAX` ở relay-server): trần lớn nhất của phòng MỚI, kẹp 3..6. */
+  capMax: 6,
   /** Số lần thử vào/tạo phòng tối đa trên một kết nối (chống dò mã). */
   maxJoinTries: 12,
   /** Gộp các thay đổi danh sách phòng trong khoảng này rồi mới đẩy cho các máy đang xem sảnh. */
@@ -129,8 +134,8 @@ export class Bucket {
 }
 
 const isSeat = (v) => Number.isInteger(v) && v >= 0 && v < ROOM_MAX_P6;
-/** Sức chứa hiện tại: 6 chỉ khi phòng xin 6 và MỌI máy (kể cả máy đang mất sóng, còn giữ chỗ) là v7; ngược lại 3. */
-const capOf = (room) => (room.max === ROOM_MAX_P6 && [...room.members.values()].every((m) => m.v >= PROTOCOL_P6) ? ROOM_MAX_P6 : MAX_MEMBERS);
+/** Sức chứa hiện tại: trần của phòng (> 3) chỉ khi MỌI máy (kể cả máy đang mất sóng, còn giữ chỗ) là v7; ngược lại 3. */
+const capOf = (room) => (room.max > MAX_MEMBERS && [...room.members.values()].every((m) => m.v >= PROTOCOL_P6) ? room.max : MAX_MEMBERS);
 
 /** Origin có được nhận không. `internet`: chỉ trong danh sách (hoặc '*'), không có Origin = từ chối. `lan`: nhận hết (xem ghi chú ở lan-server). */
 export function originAllowed(mode, origin, allowed) {
@@ -158,6 +163,7 @@ export function createRelayCore(options = {}) {
   const mode = options.mode === 'internet' ? 'internet' : 'lan';
   const o = { ...LAN, ...(mode === 'internet' ? INTERNET : {}), ...stripUndefined(options) };
   const internet = mode === 'internet';
+  const capMax = Math.min(ROOM_MAX_P6, Math.max(MAX_MEMBERS, Math.floor(o.capMax)));
   const now = o.now ?? (() => Date.now());
   /** @type {Map<string, any>} */
   const rooms = new Map();
@@ -187,6 +193,8 @@ export function createRelayCore(options = {}) {
     locked: room.locked,
     ...(ver >= 4 && room.locked && room.party ? { party: [...room.party] } : {}),
     max: capOf(room),
+    // Chỉ phòng tạo bằng `cap`, chỉ máy v7: máy cũ nhận tin y như trước.
+    ...(room.byCap && ver >= PROTOCOL_P6 ? { cap: room.max } : {}),
   });
   /** Trạng thái đoán mật khẩu của một địa chỉ ở một phòng (chỉ RAM). */
   const pinEntry = (room, ip) => {
@@ -353,6 +361,10 @@ export function createRelayCore(options = {}) {
       if (rooms.size >= o.maxRooms) return send(ws, { t: 'err', c: 'busy' });
       const code = newCode(rooms, { len: o.codeLen, recent: recentCodes, now, cooldownMs: internet ? o.codeCooldownMs : 0 });
       if (!code) return send(ws, { t: 'err', c: 'busy' });
+      // TECH-101: `cap` 3..6 = mọi vùng cùng trần; `max: 6` (0.9.x `?party6`) giữ luật cũ (chỉ làng tới 6).
+      const asked = c.v >= PROTOCOL_P6 && Number.isInteger(msg.cap) && msg.cap >= MAX_MEMBERS && msg.cap <= ROOM_MAX_P6 ? msg.cap : null;
+      const max = Math.min(capMax, asked ?? (c.v >= PROTOCOL_P6 && msg.max === ROOM_MAX_P6 ? ROOM_MAX_P6 : MAX_MEMBERS));
+      const big = asked !== null && max > MAX_MEMBERS;
       const room = {
         code,
         members: new Map(),
@@ -366,20 +378,22 @@ export function createRelayCore(options = {}) {
         /** Hàng chờ xoay vòng chọn bé vào ván khi phòng > 3 bé (PD-541): chỗ bé thường, đầu hàng vào trước. Chỉ RAM, không gửi đi. */
         queue: [],
         region: null,
-        /** Sức chứa phòng xin lúc tạo: 6 chỉ cho chủ phòng v7 gửi `max: 6`. */
-        max: c.v >= PROTOCOL_P6 && msg.max === ROOM_MAX_P6 ? ROOM_MAX_P6 : MAX_MEMBERS,
+        /** Sức chứa phòng xin lúc tạo (đã kẹp `capMax`); > 3 chỉ cho chủ phòng v7. */
+        max,
+        /** Phòng tạo bằng `cap`. */
+        byCap: asked !== null,
         closed: false,
         declined: null,
         createdAt: now(),
         idleSince: null,
-        bucket: new Bucket(o.rateBurst, o.rateRefill, now),
+        bucket: big ? new Bucket(o.capRateBurst, o.capRateRefill, now) : new Bucket(o.rateBurst, o.rateRefill, now),
       };
       const token = randomBytes(8).toString('hex');
       room.members.set(0, { seat: 0, token, ws: null, timer: null, v: c.v });
       rooms.set(code, room);
       attach(ws, room, 0);
       scheduleList();
-      send(ws, { t: 'created', v: msg.v, code, seat: 0, token, max: room.max });
+      send(ws, { t: 'created', v: msg.v, code, seat: 0, token, max: room.max, ...(room.byCap ? { cap: room.max } : {}) });
       return;
     }
     // join / rejoin: ở internet, bị khoá theo địa chỉ thì từ chối NGAY, không tra mã (không lộ phòng có hay không; mã đúng cũng từ chối).
@@ -528,9 +542,9 @@ export function createRelayCore(options = {}) {
             const uniq = [...new Set(given)];
             const rest = uniq.filter((s) => s !== seat);
             const ordered = [...room.queue.filter((s) => rest.includes(s)), ...rest.filter((s) => !room.queue.includes(s))];
-            // Riêng làng chung của phòng 6 bé (mọi máy v7): tới 6 bé, snap `*` tới cả 6 (K-251229-366).
+            // Phòng `cap`: mọi vùng cùng trần (PD-887). Phòng `max: 6` cũ: chỉ làng chung (K-251229-366).
             const region = typeof msg.r === 'string' && /^[\w-]{1,24}$/.test(msg.r) ? msg.r : null;
-            const cap = region === VILLAGE_REGION && capOf(room) === ROOM_MAX_P6 ? ROOM_MAX_P6 : MAX_MEMBERS;
+            const cap = room.byCap || region === VILLAGE_REGION ? capOf(room) : MAX_MEMBERS;
             const chosen = uniq.length <= cap ? uniq : [...(uniq.includes(seat) ? [seat] : []), ...ordered].slice(0, cap);
             room.party = new Set(chosen);
             // Ván mới (không phải khoá lại giữa ván) ở phòng > 3 bé: các bé thường vừa vào ván xuống cuối hàng (làng chung không xoay).

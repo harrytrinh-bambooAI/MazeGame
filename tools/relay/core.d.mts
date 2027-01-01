@@ -18,6 +18,9 @@ export interface RelayCoreOptions {
   rateBurst?: number;
   rateRefill?: number;
   maxRooms?: number;
+  capRateBurst?: number;
+  capRateRefill?: number;
+  capMax?: number;
   maxJoinTries?: number;
   listDebounceMs?: number;
   codeLen?: number;

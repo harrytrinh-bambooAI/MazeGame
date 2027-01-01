@@ -22,6 +22,8 @@ interface FRoom {
   members: Map<number, FMember>;
   /** Sức chứa xin lúc tạo: 6 chỉ khi chủ phòng v7 gửi `create.max: 6` (như relay thật). */
   max: number;
+  /** Phòng tạo bằng `create.cap` (TECH-101): mọi vùng cùng trần. */
+  byCap: boolean;
   declined?: Set<number>;
   pauseTimer?: ReturnType<typeof setTimeout> | null;
 }
@@ -106,10 +108,14 @@ export class FakeNetwork {
   /** Như relay thật: chủ phòng rớt giữa ván quá ngần này → chuyển quyền cho bạn còn nối có chỗ nhỏ nhất. */
   hostGraceMs = 15_000;
   private codeSeq = 0;
+  /** Như biến `ROOM_CAP_MAX` của relay thật. */
+  capMax = ROOM_MAX_P6;
+  /** true = relay bản cũ: bỏ qua `create.cap` (AC-101-7-6). */
+  noCap = false;
 
   /** Như relay thật (core.mjs `capOf`): 6 chỉ khi phòng xin 6 và MỌI máy giữ chỗ là v7; ngược lại 3. */
   private cap(r: FRoom) {
-    return r.max === ROOM_MAX_P6 && [...r.members.values()].every((m) => m.v >= PROTOCOL_VERSION_P6) ? ROOM_MAX_P6 : MAX_MEMBERS;
+    return r.max > MAX_MEMBERS && [...r.members.values()].every((m) => m.v >= PROTOCOL_VERSION_P6) ? r.max : MAX_MEMBERS;
   }
   private list(wide = false) {
     return [...this.rooms.values()]
@@ -223,7 +229,7 @@ export class FakeNetwork {
 
   onClient(s: FakeSocket, text: string, sent = false) {
     if (s.readyState !== 1 && !sent) return;
-    const msg = JSON.parse(text) as { t: string; v?: number; max?: number; code?: string; seat?: number; token?: string; to?: number | '*' | 'all'; d?: unknown; c?: number; on?: boolean; party?: number[]; r?: string };
+    const msg = JSON.parse(text) as { t: string; v?: number; max?: number; cap?: number; code?: string; seat?: number; token?: string; to?: number | '*' | 'all'; d?: unknown; c?: number; on?: boolean; party?: number[]; r?: string };
     if (msg.t === 'ping') return s.deliver({ t: 'pong', c: msg.c, s: this.serverTime });
     const r = s.room;
     if (r) {
@@ -262,7 +268,7 @@ export class FakeNetwork {
         // Ván tối đa 3 bé (PD-538, như relay thật): chủ phòng trước, rồi theo thứ tự đã gửi; bạn thừa chờ ⏳.
         const given = r.locked ? [...new Set(Array.isArray(msg.party) ? msg.party.filter((x) => r.members.has(x)) : [...r.members.keys()])] : [];
         // Riêng làng chung của phòng 6 bé (mọi máy v7): tới 6 bé, snap `*` tới cả 6 (K-251229-366).
-        const cap = msg.r === VILLAGE_REGION && this.cap(r) === ROOM_MAX_P6 ? ROOM_MAX_P6 : MAX_MEMBERS;
+        const cap = r.byCap || msg.r === VILLAGE_REGION ? this.cap(r) : MAX_MEMBERS;
         r.party = r.locked ? new Set(given.length <= cap ? given : [...(given.includes(s.seat) ? [s.seat] : []), ...given.filter((x) => x !== s.seat)].slice(0, cap)) : null;
         this.pushList();
       }
@@ -296,11 +302,12 @@ export class FakeNetwork {
     }
     if (msg.t === 'create') {
       const code = String(1000 + (this.codeSeq++ % 9000)).replace(/^(\d)\1{3}$/, '1357');
-      const max = v >= PROTOCOL_VERSION_P6 && msg.max === ROOM_MAX_P6 ? ROOM_MAX_P6 : MAX_MEMBERS;
-      const room: FRoom = { code, host: 0, hostHero: null, locked: false, max, members: new Map([[0, { seat: 0, token: `t${code}0`, sock: null, timer: null, v }]]) };
+      const asked = !this.noCap && v >= PROTOCOL_VERSION_P6 && Number.isInteger(msg.cap) && msg.cap! >= MAX_MEMBERS && msg.cap! <= ROOM_MAX_P6 ? msg.cap! : null;
+      const max = Math.min(this.capMax, asked ?? (v >= PROTOCOL_VERSION_P6 && msg.max === ROOM_MAX_P6 ? ROOM_MAX_P6 : MAX_MEMBERS));
+      const room: FRoom = { code, host: 0, hostHero: null, locked: false, max, byCap: asked !== null, members: new Map([[0, { seat: 0, token: `t${code}0`, sock: null, timer: null, v }]]) };
       this.rooms.set(code, room);
       this.attach(s, room, 0);
-      s.deliver({ t: 'created', v, code, seat: 0, token: `t${code}0`, max });
+      s.deliver({ t: 'created', v, code, seat: 0, token: `t${code}0`, max, ...(room.byCap ? { cap: max } : {}) });
       return this.pushList();
     }
     const room = msg.code ? this.rooms.get(msg.code) : undefined;
@@ -314,7 +321,7 @@ export class FakeNetwork {
       }
       m.v = v;
       this.attach(s, room, m.seat);
-      s.deliver({ t: 'joined', v, code: room.code, seat: m.seat, token: m.token, host: room.host, members: this.members(room), locked: room.locked, ...(room.locked && room.party ? { party: [...room.party] } : {}), max: this.cap(room) });
+      s.deliver({ t: 'joined', v, code: room.code, seat: m.seat, token: m.token, host: room.host, members: this.members(room), locked: room.locked, ...(room.locked && room.party ? { party: [...room.party] } : {}), max: this.cap(room), ...(room.byCap && v >= PROTOCOL_VERSION_P6 ? { cap: room.max } : {}) });
       return this.bcast(room, { t: 'away', seat: m.seat, on: false }, m.seat);
     }
     if (msg.t === 'join') {
@@ -326,7 +333,7 @@ export class FakeNetwork {
       if (seat >= cap) return s.deliver({ t: 'err', c: 'full' });
       room.members.set(seat, { seat, token: `t${room.code}${seat}`, sock: null, timer: null, v });
       this.attach(s, room, seat);
-      s.deliver({ t: 'joined', v, code: room.code, seat, token: `t${room.code}${seat}`, host: room.host, members: this.members(room), locked: room.locked, ...(room.locked && room.party ? { party: [...room.party] } : {}), max: this.cap(room) });
+      s.deliver({ t: 'joined', v, code: room.code, seat, token: `t${room.code}${seat}`, host: room.host, members: this.members(room), locked: room.locked, ...(room.locked && room.party ? { party: [...room.party] } : {}), max: this.cap(room), ...(room.byCap && v >= PROTOCOL_VERSION_P6 ? { cap: room.max } : {}) });
       this.bcast(room, { t: 'join', seat }, seat);
       this.pushList();
     }
