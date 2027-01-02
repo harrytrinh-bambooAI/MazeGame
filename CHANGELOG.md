@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa lỗi: mở lượt chơi dở mà máy này chưa hỗ trợ (vd. sau khi game lùi bản) thì bắt đầu màn mới, không còn báo lỗi; bé, đồ và vàng giữ nguyên.
 
 - Sửa: bán món từ ngăn chi tiết xong thì ngăn đóng, không còn hiện món đã bán với nút «Mặc vào» / «Bán».
 - Sửa: thẻ phòng trong danh sách và hình nhỏ «Về đội» vẽ đúng bé đang mang nghề (thẻ phòng cần cập nhật máy chủ phòng).
