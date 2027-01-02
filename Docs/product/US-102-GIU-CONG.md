@@ -1,4 +1,4 @@
-Phiên bản: v1.13 · 2027-01-02
+Phiên bản: v1.14 · 2027-01-02
 
 # 1.0.2 · Chế độ «Giữ Cổng» (map riêng kiểu thủ thành) · User Story + AC Dev-Ready
 
@@ -191,9 +191,9 @@ Không mở ở bản này (PD-884). Không viết AC chơi 4–6; chỉ có AC 
 | Mã | Gốc | Cho | Khi | Thì | Kiểm |
 |---|---|---|---|---|---|
 | AC-102-7-1 | PD-529 · PD-613 | Đội ≥ 2, một bé khách rớt mạng giữa đợt | Trong lúc vắng | Bé đó đứng yên, quái không đánh; đợt và cổng chạy tiếp; cỡ đội của quái đang sống không đổi; không hiện đếm ngược | e2e đóng socket |
-| AC-102-7-2 | PD-613 | Bé đó nối lại trong 150 s | Bấm «↩ Về đội» | Vào đúng chỗ cũ, đứng dậy cạnh cổng, thấy đúng đợt và máu cổng hiện tại | e2e |
+| AC-102-7-2 | PD-613 | Bé đó nối lại trong 150 s | Bấm «↩ Về đội» | Vào đúng chỗ cũ, đứng dậy cạnh cổng, thấy đúng đợt và máu cổng hiện tại **Ngoại lệ (PD-1047):** chủ bấm rời lúc không còn bạn nào đang nối thì phòng đóng ngay; bạn về thì ở Làng: không thưởng, không hiện «thua», không mất đồ, vàng, EXP | e2e |
 | AC-102-7-3 | PD-613 | Bé đó về sau 150 s, ván còn đang chạy | Vào lại bằng mã phòng | Vào như bé mới (AC-102-7-7), không nhân đôi nhân vật | e2e |
-| AC-102-7-4 | PD-703 · PD-529 | Chủ phòng rớt hoặc rời giữa đợt, còn khách | Khách lên làm chủ | Giữ đúng máu cổng, số đợt, quái đang sống (không sinh lại đủ đợt, không mất đợt), máu boss nhỏ; 0 lỗi console | e2e đổi chủ |
+| AC-102-7-4 | PD-703 · PD-529 | Chủ phòng rớt hoặc rời giữa đợt, còn khách | Khách lên làm chủ | Giữ đúng máu cổng, số đợt, quái đang sống (không sinh lại đủ đợt, không mất đợt), máu boss nhỏ; 0 lỗi console. **PD-1047:** bạn được chọn làm chủ mà không dựng được ván, không còn ai khác đang nối, chủ cũ còn trong hạn: trả quyền cho chủ cũ, giữ phòng đủ 150 s tính từ lúc rớt. **PD-1049:** thông báo («Một bạn mất sóng», «Đội trưởng mới») không đè ▶ hay nút nào và đọc được trọn câu ở 667×375, 932×430; ▶ không đổi chỗ | e2e đổi chủ |
 | AC-102-7-5 | PD-703 | Chủ phòng đổi đúng lúc chuẩn bị, hoặc đúng lúc đợt cuối quái chạm cổng | Chủ mới nhận ván | Không kẹt: ▶ hiện cho chủ mới; thắng / thua xảy ra đúng một lần | e2e đổi chủ |
 | AC-102-7-6 | H2 · PD-631 · PD-927 · PD-931 · PD-938 · PD-939 · PD-944 | Chơi một mình (phòng chỉ một ghế), mất mạng giữa đợt | Có mạng lại trong 150 giây, hoặc quá 150 giây | Ván tạm dừng khi mất kết nối, không mất máu cổng trong lúc chờ. **≤ 150 giây:** nối lại, chạy tiếp đúng chỗ. **Quá 150 giây:** ván kết thúc, bé về Làng; không mất đồ, vàng, EXP; không thưởng; không hiện «thua»; báo «😴 Ván nghỉ rồi», không nói «Đội». Máy chủ giữ phòng một ghế đủ 150 giây, nối lại được ở mọi mốc ≤ 150 giây (mã hiện đóng sau 15 giây: phải sửa). Phòng từ 2 ghế và chế độ khác giữ như hôm nay. **Một bé chơi, bạn đang chờ trong phòng [TẠM]:** bé mất mạng quá 15 giây mà bạn đó còn nối thì bạn lên chủ, ván của bé kết thúc: không thưởng, không hiện «thua», không mất đồ, vàng, EXP; không thêm màn, không thêm chữ. Bạn đó rời hoặc rớt trước khi hết 15 giây thì không còn ai chờ: giữ đủ 150 giây như một mình **Không còn bạn nào đang nối lúc hết 15 giây (PD-1041, Giữ Cổng):** giữ phòng đủ 150 giây tính từ lúc chủ rớt, dù ván đang mấy ghế. **Bạn vào sau mốc 15 giây (PD-1042):** chờ tới khi chủ về hoặc phòng đóng, không chuyển quyền | e2e: 2 ghế, bạn rời / rớt trong 15 giây rồi chủ về ở giây 149, 151; mất mạng 14, 16, 149, 151 giây; bạn chờ trong phòng, mất mạng 14, 16 giây; bạn chờ rời trong 15 giây rồi mất mạng tới 149, 151 giây |
 | AC-102-7-7 | PD-476 · PD-631 · PD-937 | Ván đang chạy, đội < 3, máy bé mới chơi được Giữ Cổng | Bé mới vào phòng | Vào cạnh cổng, bất tử ngắn như luật sẵn có; cổng giữ máu; quái đang sống giữ hệ số cũ, đợt sau tính theo cỡ đội mới. Loại quái (hình và kiểu đánh) đã chốt lúc bấm 🚀: bé cấp thấp hơn vào giữa không đổi loại quái; 🔁 Thử lại là ván mới nên chọn lại theo bé đang có mặt (BALANCE mục 2.3) | vitest + e2e: vào giữa bằng bé cấp thấp |
@@ -468,6 +468,7 @@ Tổng 84 AC; AC không có gốc Harry / PD: 0.
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.14 | 2027-01-02 | K-260101-230: PD-1047 (AC-102-7-2, 7-4), PD-1049 (AC-102-7-4). Số AC không đổi. June thêm ca 7-2, 7-4 | (PO) Mia |
 | v1.13 | 2027-01-02 | K-260101-224: PD-1034..1038, 1041..1044 (sửa 2-5, 4-14, 4-18, 7-6, 8-1, 9-2; bảng việc June ở mục 12). Số AC không đổi (86) | (PO) Mia |
 | v1.12 | 2027-01-02 | K-260101-218: PD-1029 (quái phá cổng: +AC-102-4-18, 4-19; sửa 4-5, 4-11), PD-1030 (2-5 trỏ BALANCE 2.9), PD-1031 (4-16: nhóm kế ra sớm khi sân sạch), PD-1032 (2-10, 2-12 trỏ số). 84 → 86 AC | (PO) Mia |
 | v1.11 | 2027-01-02 | K-260101-215 (Kane): số sau đo, BALANCE 2.8: đòn 3,5 / 5 / 6 % (AC-102-2-10, 2-11 và bảng ví dụ), boss một bé S = 20 (2-12), nhịp nhóm 15 s và 3 / 4 / 5 nhóm (4-16). Số AC không đổi; June sửa số mong đợi ở ca của 2-10, 2-11, 2-12, 4-16 | (BA) Kane |
