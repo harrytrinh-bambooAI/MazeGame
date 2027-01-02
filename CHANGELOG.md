@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Nội bộ (bản 1.0.2, Giữ Đèn): mở game với `?lamp` thì sảnh có thẻ 💡 Giữ Đèn để chơi thử (tách riêng với `?gate`; không có thì sảnh như cũ).
+- Giữ Cổng, Giữ Đèn (bản 1.0.2): loại quái và cấp màn theo bé cấp thấp nhất lúc bắt đầu, không theo vùng đội trưởng đang chọn, nên bạn nhỏ không gặp quái quá lạ.
 - Giữ Cổng, Giữ Đèn (bản 1.0.2): bạn dùng máy chưa có trò nối lại lúc đang đếm 3-2-1 không còn làm huỷ lượt đếm.
 - Giữ Cổng, Giữ Đèn (bản 1.0.2): đội trưởng rời sau khi thắng thì bạn lên thay bấm chơi lại được.
 - Giữ Cổng, Giữ Đèn (bản 1.0.2): chơi một mình rồi bấm chơi lại thì phòng vẫn còn, bạn gõ mã vẫn vào được.

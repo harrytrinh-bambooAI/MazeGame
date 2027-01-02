@@ -306,6 +306,18 @@ export const lackingSeats = (v: RoomView, peer: string | null): number[] => (pee
 /** Máy bạn `m` thiếu trò giữ `mode` (bản cũ / công tắc tắt): không bao giờ được đưa vào ván của trò đó. Máy mình đương nhiên có. */
 export const lacksMode = (v: RoomView, m: Member, mode: string): boolean => m.seat !== v.me && !m.f?.includes(mode);
 
+/** Dải cấp của một vùng (bản đồ vùng của `content`; lớp mạng không đọc content nên sảnh đưa vào). */
+export interface HoldStage {
+  id: string;
+  from: number;
+  to: number;
+}
+/** AC-102-2-12, BALANCE 2.3 (PD-937): ván giữ lấy vùng (hình, kiểu đánh quái) và cấp màn theo bé cấp THẤP NHẤT, kẹp trong dải vùng. */
+export function holdStage(stages: readonly HoldStage[], low: number): { region: string; lv: number } | null {
+  const s = stages.find((x) => low <= x.to) ?? stages.at(-1);
+  return s ? { region: s.id, lv: Math.max(s.from, Math.min(s.to, low)) } : null;
+}
+
 /** C9: ván qua phòng chỉ có một ghế (một bé chơi một mình). Ván thường bắt đầu từ ≥ 2 ghế và `party` không ngắn lại. */
 export function soloMatch(v: RoomView): boolean {
   return v.party.length === 1;

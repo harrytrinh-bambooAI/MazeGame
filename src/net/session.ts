@@ -2,7 +2,7 @@
 import { LanConnection, type ConnState, type WebSocketCtor } from './connection';
 import { z } from 'zod';
 import { Code, CLS2_FLAG, CLS3_FLAG, CLS4_FLAG, COOP_FLAG, ENG_FLAG, G6_FLAG, HOLD_LEVEL, HOLD_MODES, LAN_PATH, MAX_MEMBERS, P6_FLAG, PROTOCOL_VERSION_P6, RSEAT_FLAG, ROOM_MAX_P6, SOC_FLAG, VILLAGE_REGION, parseAppMsg, Seat, type AppMsg, type ClientMsg, type RoomPick, type SeatBase, type SeatSummary, type StartInfo } from './protocol';
-import { canJoinMatch, canStart, holdMatch, hostGroup, initialRoom, joinCount, lacksMode, planCount, reduceRoom, regionOf, seatSlot, type ModeRules, type RoomEvent, type RoomView, soloMatch, vacate } from './room';
+import { canJoinMatch, canStart, holdMatch, hostGroup, initialRoom, joinCount, lacksMode, holdStage, type HoldStage, planCount, reduceRoom, regionOf, seatSlot, type ModeRules, type RoomEvent, type RoomView, soloMatch, vacate } from './room';
 import type { HeroProfile } from './protocol';
 
 /** Nơi nhớ chỗ ngồi để "↩ Về đội" (localStorage; rỗng/lỗi thì bỏ qua). */
@@ -67,6 +67,8 @@ export interface SessionOptions {
   coop?: boolean;
   /** US-102: mã khả năng của chế độ mới đang mở (`peerCodes`), gửi trong `hello.x`. Rỗng / vắng = tin không đổi. */
   modes?: readonly string[];
+  /** Dải cấp từng vùng để chọn quái của ván giữ; vắng = theo vùng đang chọn. */
+  holdStages?: readonly HoldStage[];
   /** US-102: số bé tối thiểu / tối đa theo trò. */
   rules?: ModeRules;
   /** Cờ `cls2` (0.9.6, S96-07, mặc định TẮT): bật thì báo cờ `cls2` trong `hello.f`. Tắt = y như 0.9.5. */
@@ -177,6 +179,7 @@ export class LanSession {
   /** Trần phòng máy này xin khi tạo phòng. */
   readonly cap: number;
   private readonly modes: readonly string[];
+  private readonly holdStages: readonly HoldStage[];
   /** Lựa chọn đã lưu vừa được lấy lại khi nối lại; sảnh đọc một lần. */
   private restored: RoomPick | null = null;
   private rejoinPick: RoomPick | null = null;
@@ -304,6 +307,7 @@ export class LanSession {
     this.party6 = opts.party6 === true || this.cap > MAX_MEMBERS;
     this.coop = opts.coop === true;
     this.modes = opts.modes ?? [];
+    this.holdStages = opts.holdStages ?? [];
     this.rules = opts.rules;
     this.cls2 = opts.cls2 === true;
     this.cls4 = opts.cls4 === true;
@@ -855,7 +859,7 @@ export class LanSession {
     return true;
   }
   /**
-   * Thông tin ván: hàm của sảnh dựng, riêng hai trò giữ đổi sang map của trò đó ở vùng đang chọn (🏡 làng thì lấy Rừng).
+   * Thông tin ván: hàm của sảnh dựng, riêng hai trò giữ đổi sang map của trò đó, vùng và cấp màn theo bé cấp thấp nhất trong nhóm.
    * null = chưa dựng được, hoặc có bạn trong nhóm dùng máy không chơi được trò này.
    */
   private makeStart(party: number[], r: string): StartInfo | null | undefined {
@@ -864,7 +868,10 @@ export class LanSession {
     const mode = room.picks[room.host]?.md;
     if (!info || !mode || !HOLD_MODES.includes(mode)) return info;
     if (room.members.some((m) => m.seat !== room.me && party.includes(m.seat) && !m.f?.includes(mode))) return null;
-    return { ...info, level: `${HOLD_LEVEL}${mode}:${r === VILLAGE_REGION ? 'forest' : r}:${info.seed}` };
+    const lvs = room.members.flatMap((m) => (party.includes(m.seat) && m.hero ? [m.hero.lv] : []));
+    const stage = holdStage(this.holdStages, Math.min(...lvs));
+    const region = stage?.region ?? (r === VILLAGE_REGION ? 'forest' : r);
+    return { ...info, ...(stage ? { lv: stage.lv } : {}), level: `${HOLD_LEVEL}${mode}:${region}:${info.seed}` };
   }
   private lock(party: number[], r: string | undefined, hold: boolean) {
     this.conn.send({ t: 'lock', on: true, party, ...(r ? { r } : {}), ...(hold ? { hold: true } : {}) });

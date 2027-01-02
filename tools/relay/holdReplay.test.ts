@@ -16,12 +16,14 @@ const RULES = { story: { min: 2, max: 6 }, free: { min: 2, max: 6 }, gate: { min
 const SUM = SeatSummary.parse({ stats: referenceHeroStats(getContent(), 'guardian', 5), weapon: 'sword', shield: false, pet: null, skills: {}, gear: { rangedDamage: 0, skillCost: 0, cdr: 0, manaRegen: 0, specials: [] }, potionPct: 0.35 });
 type Mode = 'gate' | 'lamp';
 
-async function rig(mode: Mode) {
+const STAGES = getContent().regions.flatMap((r) => (r.levelRange ? [{ id: r.id, from: r.levelRange[0], to: r.levelRange[1] }] : []));
+
+async function rig(mode: Mode, hostLv?: number) {
   const net = coreNet();
   const all: LanSession[] = [];
   /** `modes` = cờ trò của máy đó (rỗng = bản cũ / công tắc tắt). */
-  const add = async (modes: Mode[] = ['gate', 'lamp']) => {
-    const s = net.make(all.length, { summary: SUM, rules: RULES, modes });
+  const add = async (modes: Mode[] = ['gate', 'lamp'], lv?: number) => {
+    const s = net.make(all.length, { summary: SUM, rules: RULES, modes, holdStages: STAGES, ...(lv ? { hero: { cls: 'guardian', g: 'm' as const, lv } } : {}) });
     let game = 0;
     s.setStarter((party, r) => ({ level: `gen:${r}:mid1`, lv: 5, seed: `v${++game}`, seats: party.map(() => ({ stats: SUM.stats, weapon: SUM.weapon, shield: false, pet: null })) }));
     if (all.length === 0) s.create();
@@ -30,7 +32,7 @@ async function rig(mode: Mode) {
     all.push(s);
     return s;
   };
-  const h = await add();
+  const h = await add(['gate', 'lamp'], hostLv);
   h.setPick('forest', undefined, undefined, undefined, mode);
   await tick();
   const go = async () => (h.go(), await pass(4));
@@ -117,5 +119,33 @@ describe.each(['gate', 'lamp'] as const)('🔁 sau thắng · %s', (mode) => {
     await pass(5);
     expect(m.h.room).toMatchObject({ phase: 'started', party: [0] });
     expect(old.room).toMatchObject({ phase: 'lobby', waiting: true });
+  });
+});
+
+describe.each(['gate', 'lamp'] as const)('cấp màn và loại quái theo bé cấp thấp nhất lúc bấm 🚀 (AC-102-2-12, BALANCE 2.3) · %s', (mode) => {
+  const stage = (s: LanSession) => [s.room.startInfo!.level.split(':')[2], s.room.startInfo!.lv];
+
+  it('lỗi 4: đội trưởng cấp cao chọn Lâu Đài, bạn cấp 5 → quái Rừng, màn cấp 5; bé vào giữa không đổi; 🔁 chọn lại', async () => {
+    const m = await rig(mode, 45);
+    const small = await m.add(['gate', 'lamp'], 5);
+    m.h.setPick('sun_moon_castle', undefined, undefined, undefined, mode);
+    small.setPick('sun_moon_castle', undefined, undefined, undefined, mode);
+    await tick();
+    await m.go();
+    expect(stage(m.h)).toEqual(['forest', 5]);
+    expect(small.room.startInfo!.level).toBe(m.h.room.startInfo!.level);
+    await m.win();
+    small.backToLobby();
+    await tick();
+    small.leave();
+    await pass(0.2);
+    expect(await m.again()).toBe('room');
+    expect(stage(m.h)).toEqual(['sun_moon_castle', 45]);
+  });
+
+  it.each([[15, 'crystal_mine', 15], [10, 'forest', 10], [60, 'sun_moon_castle', 50]] as const)('một bé cấp %i → %s, màn cấp %i', async (lv, region, shown) => {
+    const m = await rig(mode, lv);
+    await m.go();
+    expect(stage(m.h)).toEqual([region, shown]);
   });
 });
