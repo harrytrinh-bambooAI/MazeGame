@@ -9,9 +9,30 @@ interface FMember {
   sock: FakeSocket | null;
   timer: ReturnType<typeof setTimeout> | null;
   paused?: boolean;
+  rseat?: boolean;
   /** Bản giao thức của máy giữ chỗ (v7 = hiểu ghế 3–5). */
   v: number;
 }
+/** K-260101-498: như `tools/relay/endHold.mjs` (bản chép: lớp `net` không import `tools/`; bài `tools/relay/endHold.test.ts` kiểm relay thật). */
+interface FEnd {
+  src: FMember;
+  from: number;
+  d: object;
+  at: number;
+  gone: boolean;
+  to: Set<FMember>;
+}
+function noteApp(room: FRoom, m: FMember, d: { k?: string; why?: string; hg?: unknown; x?: unknown } | undefined) {
+  if (d?.k === 'hello') m.rseat = Array.isArray(d.x) && d.x.includes('rseat');
+  if (d?.k !== 'end' || m.seat !== room.host || d.why !== 'win' || typeof d.hg !== 'string' || !room.locked || !room.party) return;
+  const to = new Set([...room.members.values()].filter((x) => x !== m && x.rseat && room.party!.has(x.seat)));
+  const { hg, ...rest } = d;
+  room.end = to.size ? { src: m, from: m.seat, d: { ...rest, g: hg }, at: Date.now(), gone: false, to } : null;
+}
+const noteGone = (room: FRoom, m: FMember) => {
+  if (room.end?.src === m) room.end.gone = true;
+};
+const endFresh = (room: FRoom, graceMs: number) => (room.end?.gone && Date.now() - room.end.at <= graceMs ? room.end : null);
 interface FRoom {
   code: string;
   host: number;
@@ -32,6 +53,8 @@ interface FRoom {
   /** PD-1047: chủ vừa mất quyền vì rớt mạng (như relay thật). */
   owner?: number;
   held?: number;
+  orphan?: boolean;
+  end?: FEnd | null;
   pauseTimer?: ReturnType<typeof setTimeout> | null;
 }
 
@@ -126,7 +149,7 @@ export class FakeNetwork {
   }
   private list(wide = false) {
     return [...this.rooms.values()]
-      .filter((r) => !r.locked)
+      .filter((r) => !r.locked && !r.orphan)
       .map((r) =>
         wide
           ? { code: r.code, host: r.hostHero ?? null, n: r.members.size, max: this.cap(r), full: r.members.size >= this.cap(r) }
@@ -166,6 +189,7 @@ export class FakeNetwork {
     const m = r.members.get(s.seat);
     if (!m || m.sock !== s) return;
     m.sock = null;
+    noteGone(r, m);
     this.bcast(r, { t: 'away', seat: m.seat, on: true });
     if (r.locked && m.seat === r.host && this.hostGraceMs < this.graceMs && !m.paused && !(r.solo && r.members.size === 1)) m.timer = setTimeout(() => this.migrate(r, m.seat), this.hostGraceMs);
     else m.timer = setTimeout(() => this.drop(r, m.seat), this.graceMs);
@@ -217,7 +241,13 @@ export class FakeNetwork {
       this.rooms.delete(r.code);
       return;
     }
+    noteGone(r, m);
     r.members.delete(seat);
+    if (seat === r.host && ![...r.members.values()].some((x) => x.sock) && [...(endFresh(r, this.graceMs)?.to ?? [])].some((x) => r.members.get(x.seat) === x)) {
+      r.orphan = true;
+      r.party?.delete(seat);
+      return this.pushList();
+    }
     if (seat === r.host && transfer && [...r.members.values()].some((x) => x.sock)) {
       // Host bấm rời (bye): như relay thật — chuyển quyền cho bạn còn nối (chỗ nhỏ nhất), đội không giải tán.
       this.news(r, 'leave', seat);
@@ -263,6 +293,8 @@ export class FakeNetwork {
     if (r) {
       if (msg.t === 'm') {
         const d = msg.d as { k?: string; hero?: unknown } | undefined;
+        const me = r.members.get(s.seat);
+        if (me) noteApp(r, me, d);
         if (s.seat === r.host && d?.k === 'hello') {
           r.hostHero = d.hero;
           this.pushList();
@@ -299,6 +331,7 @@ export class FakeNetwork {
         }
       } else if (msg.t === 'lock' && s.seat === r.host) {
         r.locked = !!msg.on;
+        if (r.locked) r.end = null;
         r.solo = r.locked && msg.party?.length === 1;
         r.hold = r.locked && msg.hold === true;
         // Ván tối đa 3 bé (PD-538, như relay thật): chủ phòng trước, rồi theo thứ tự đã gửi; bạn thừa chờ ⏳.
@@ -347,7 +380,7 @@ export class FakeNetwork {
       return this.pushList();
     }
     const room = msg.code ? this.rooms.get(msg.code) : undefined;
-    if (!room) return s.deliver({ t: 'err', c: 'nocode' });
+    if (!room || (room.orphan && msg.t === 'join')) return s.deliver({ t: 'err', c: 'nocode' });
     if (msg.t === 'rejoin') {
       const m = room.members.get(msg.seat ?? -1);
       if (!m || m.token !== msg.token) return s.deliver({ t: 'err', c: 'nocode' });
@@ -359,6 +392,13 @@ export class FakeNetwork {
       m.v = v;
       this.attach(s, room, m.seat);
       s.deliver({ t: 'joined', v, code: room.code, seat: m.seat, token: m.token, host: room.host, members: this.members(room), locked: room.locked, ...(room.locked && room.party ? { party: [...room.party] } : {}), max: this.cap(room), ...(room.byCap && v >= PROTOCOL_VERSION_P6 ? { cap: room.max } : {}) });
+      const owed = endFresh(room, this.graceMs);
+      if (owed?.to.has(m)) s.deliver({ t: 'm', from: owed.from, d: owed.d });
+      if (room.orphan) {
+        room.orphan = false;
+        room.declined = new Set([room.host]);
+        this.pickHost(room);
+      }
       return this.news(room, 'away', m.seat, m.seat, { on: false });
     }
     if (msg.t === 'join') {

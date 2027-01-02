@@ -821,7 +821,9 @@ export class LanSession {
     if (this.room.phase === 'browsing') return false;
     // TECH-103: tin `end` của ván đã xong (kể cả mọi lần gửi bù) mang thêm dấu nhiệm vụ đủ bước + sổ thưởng; máy bản cũ bỏ qua khoá lạ.
     const done = d.k === 'end' && d.why === this.done?.why && (d.g ? d.g === this.done.g : this.owed) ? this.done : undefined;
-    const msg: ClientMsg = { t: 'm', d: done?.q || done?.rw ? ({ ...d, q: done.q, rw: done.rw } as AppMsg) : d, ...(to === undefined ? {} : { to }) };
+    // K-260101-498: `hg` chỉ relay đọc (giữ kết quả thắng cho bạn đang đứt khi mình rời); máy nhận bỏ khoá lạ.
+    const hg = done?.why === 'win' && to === 'all' ? { hg: done.g } : undefined;
+    const msg: ClientMsg = { t: 'm', d: done?.q || done?.rw || hg ? ({ ...d, q: done!.q, rw: done!.rw, ...hg } as AppMsg) : d, ...(to === undefined ? {} : { to }) };
     return this.conn.send(msg);
   }
 

@@ -1,7 +1,8 @@
 // Lõi phòng của relay (dùng chung máy chủ LAN `tools/lan-server.mjs` và relay Internet `tools/relay/relay-server.mjs`).
-// Chỉ chuyển tiếp tin giữa các thành viên: KHÔNG chạy game, KHÔNG lưu gì, KHÔNG ghi nội dung tin / địa chỉ mạng / mã phòng (xem Docs/platform/INTERNET-PLAY.md §1).
+// Chỉ chuyển tiếp tin giữa các thành viên: KHÔNG chạy game, KHÔNG lưu gì (trừ tin kết ván thắng giữ tạm trong RAM cho bạn đang đứt, endHold.mjs), KHÔNG ghi nội dung tin / địa chỉ mạng / mã phòng (xem Docs/platform/INTERNET-PLAY.md §1).
 // Không biết HTTP: máy chủ gọi `core.accept(ws, { ip })` cho mỗi WebSocket đã nâng cấp.
 import { randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
+import { endOwed, endReplay, noteApp, noteGone } from './endHold.mjs';
 
 /** Bản giao thức (khớp src/net/protocol.ts). 2: chuyển quyền chủ phòng. 3: `pause`. Máy vào phòng phải gửi đúng `v`. */
 export const PROTOCOL_VERSION = 3;
@@ -241,8 +242,16 @@ export function createRelayCore(options = {}) {
       closeRoom(room, 'host');
       return;
     }
+    noteGone(room, m);
     room.members.delete(seat);
     room.queue = room.queue.filter((s) => s !== seat);
+    // K-260101-498: đội trưởng đi mà không còn ai nối, nhưng còn bạn đang đứt chưa nhận kết quả → giữ phòng không chủ tới hết hạn của bạn đó.
+    if (seat === room.hostSeat && ![...room.members.values()].some((x) => x.ws) && endOwed(room, now(), o.graceMs)) {
+      room.orphan = true;
+      if (room.party) room.party.delete(seat);
+      scheduleList();
+      return;
+    }
     // IN-57: đội trưởng hết ân hạn mà còn bạn đang nối → chuyển quyền (như bấm rời), đội không giải tán; hết người mới đóng phòng.
     if (seat === room.hostSeat && !transfer && ![...room.members.values()].some((x) => x.ws)) {
       // Không còn ai nối: host đi là hết phòng; các bạn còn lại được báo rồi phòng đóng.
@@ -277,6 +286,7 @@ export function createRelayCore(options = {}) {
     if (!m || m.ws !== ws) return; // đã bị kết nối mới thay thế (rejoin)
     m.ws = null;
     if (room.closed) return;
+    noteGone(room, m);
     // Giữ chỗ trong thời gian ân hạn; báo "đang mất sóng" cho các bạn.
     broadcast(room, { t: 'away', seat: m.seat, on: true });
     m.lostAt = now();
@@ -468,6 +478,14 @@ export function createRelayCore(options = {}) {
       m.v = c.v;
       attach(ws, room, seat);
       send(ws, joinedMsg(room, seat, m.token, c.v));
+      // K-260101-498: kết quả gửi bù đi ngay sau `joined` (lúc `host` còn là người đã phát nó), rồi mới chọn chủ mới.
+      const owed = endReplay(room, m, now(), o.graceMs);
+      if (owed) send(ws, owed);
+      if (room.orphan) {
+        room.orphan = false;
+        room.declined = new Set([room.hostSeat]);
+        pickHost(room);
+      }
       // T1b (soát A-2): bản khác nối lại làm trần đổi → báo như `join` / `leave`.
       memberNews(room, 'away', seat, seat, { on: false });
       return;
@@ -475,7 +493,7 @@ export function createRelayCore(options = {}) {
     // join
     if (internet) guessOk(c.ip);
     // Phòng quá 3 giờ: không nhận bé mới, nói trung tính như mã sai/đã đóng.
-    if (expired(room)) return send(ws, { t: 'err', c: 'nocode' });
+    if (expired(room) || room.orphan) return send(ws, { t: 'err', c: 'nocode' });
     // Phòng Khoá (ROOM-LOCK-01): cần đúng mật khẩu. Máy cũ không gửi `pin` → `bad`; gửi rỗng = "cần mật khẩu" (không tính lần sai);
     // sai `pinFails` lần liên tiếp (theo địa chỉ + phòng) → `wait` `pinLockMs`.
     if (room.pin) {
@@ -533,6 +551,8 @@ export function createRelayCore(options = {}) {
       case 'm': {
         if (!room.bucket.take()) return send(ws, { t: 'err', c: 'rate' });
         if (msg.d === undefined) return;
+        const me = room.members.get(seat);
+        if (me) noteApp(room, me, seat === room.hostSeat, msg.d, now());
         if (seat === room.hostSeat && msg.d?.k === 'hello') {
           // Chỉ để hiện thẻ phòng (LAN + Internet): lấy biểu tượng nghề + tên nhân vật (cắt ngắn) của host; không lưu/ghi gì thêm.
           const h = msg.d.hero;
@@ -591,6 +611,7 @@ export function createRelayCore(options = {}) {
           const on = !!msg.on;
           const wasLocked = room.locked;
           room.locked = on;
+          if (on) room.end = null; // ván mới: bỏ kết quả ván trước
           // Theo nhóm máy gửi, không theo nhóm sau khi lọc / bạn rời: ván thường luôn khoá ≥ 2 ghế nên không đổi luật.
           room.solo = on && Array.isArray(msg.party) && msg.party.length === 1;
           room.hold = on && msg.hold === true;
@@ -662,7 +683,7 @@ export function createRelayCore(options = {}) {
   function roomList(wide = true) {
     // Phòng khoá vẫn hiện nếu chủ phòng (v4+) báo bản đồ (`lock.r`): thẻ có `r` + `p:true` để sảnh thấy ai đang ở bản đồ nào.
     const all = [...rooms.values()]
-      .filter((r) => !r.closed && (!r.locked || r.region))
+      .filter((r) => !r.closed && !r.orphan && (!r.locked || r.region))
       .map((r) => ({
         code: r.code,
         host: r.hostHero,

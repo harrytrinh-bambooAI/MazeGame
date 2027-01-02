@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- (1.0.4) Rớt mạng đúng lúc thắng mà đội trưởng rời: nối lại kịp vẫn nhận thưởng ván đó, đúng một lần (K-260101-498, cần triển khai lại relay).
 - Chơi cùng: bạn mất mạng đúng lúc đội thắng, cắm lại thì không còn đứng mãi ở màn thắng: đội đã về làng hoặc đã sang ván mới thì bạn cũng về Làng (ván đang chạy có nút «↩ Về đội»).- Làng (bản 1.0.3): bỏ hai ngũ giác vàng ở viền vùng Lâu Đài Nhật Nguyệt vì bé dễ tưởng là đồ nhặt được (K-260101-464).
 - Sửa lỗi lưu: máy còn bản game cũ nhập lại ID không còn đè mất phần bé vừa chơi trên máy đã lên bản mới. Máy cũ vẫn chơi được trên máy, lưu lên máy chủ lại sau khi lên bản mới.
 - Thêm bài kiểm tự động cho 17 ca chặn còn thiếu (Làng 5 vùng và hai ô vật phẩm); một ca đang đỏ: mảng sàn vùng nằm dưới thảm khu dịch vụ.

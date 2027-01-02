@@ -91,6 +91,45 @@ describe.each(Object.entries(LEAVE))('TC-103W-1-4 · %s', (_how, leave) => {
     expect(paid(r, 1)).toEqual(TYPES);
     settled(r);
   });
+
+  // K-260101-498: relay giữ tin; nhận trùng thì bỏ.
+  it('cắm lại rồi rớt, cắm lại lần nữa: vẫn đúng một lần', async () => {
+    const r = await run(false);
+    await r.drop(1);
+    await r.back();
+    expect(paid(r, 1)).toEqual(TYPES);
+  });
+
+  it('khách tải lại trang rồi «Về đội»: nhận sổ thưởng của ván đúng một lần', async () => {
+    const r = await rig();
+    r.sessions[2]!.leave();
+    await flush();
+    r.cut(1);
+    rewards(r);
+    await r.tick(10);
+    await r.drop(1);
+    r.ctx[0]!.host!.end('win');
+    await flush();
+    await leave(r);
+    const s = await r.reload(1);
+    const late = s.takeResult();
+    expect(late?.why).toBe('win');
+    expect(late?.rw.map((x) => x.e['type']).filter((t) => TYPES.includes(t as string)).sort()).toEqual(TYPES);
+    expect(s.takeResult()).toBeNull();
+  });
+
+  it('đội ba máy (bạn thứ ba lên đội trưởng, relay cũng giữ tin): khách về vẫn đúng một lần', async () => {
+    const r = await rig();
+    r.cut(1);
+    rewards(r);
+    await r.tick(10);
+    await r.drop(1);
+    r.ctx[0]!.host!.end('win');
+    await flush();
+    await leave(r);
+    await r.back();
+    expect([paid(r, 1), paid(r, 2)]).toEqual([TYPES, TYPES]);
+  });
 });
 
 describe('TC-103W-1-4 · đối chứng', () => {
