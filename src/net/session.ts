@@ -987,7 +987,10 @@ export class LanSession {
     const outside = this.room.members.filter((m) => !party.includes(m.seat)).map((m) => m.seat);
     if (holdMatch(info)) r = info!.level.split(':')[2];
     this.lock(party, r, holdMatch(info));
-    const d: AppMsg = { k: 'start', party, ...(info ? { g: info } : {}), ...(r ? { r } : {}) };
+    // K-260101-329: lúc này mọi bé trong nhóm đều đã chào, cờ đủ — chốt luật đội vào lệnh Bắt đầu.
+    // Máy không bật nhiệm vụ đội không gửi gì thêm (dây trần 3 giữ từng byte, `capWire`).
+    const cq = party.every((s) => s === this.room.me || !!this.room.members.find((m) => m.seat === s)?.f?.includes(COOP_FLAG));
+    const d: AppMsg = { k: 'start', party, ...(info ? { g: { ...info, ...(this.coop ? { cq } : {}) } } : {}), ...(r ? { r } : {}) };
     this.sendApp(d, '*');
     if (r) for (const seat of outside) this.sendApp({ k: 'wait', r }, seat);
     this.dispatch({ type: 'server', msg: { t: 'm', from: this.room.me, d } });
