@@ -83,3 +83,17 @@ describe('AC-102A-6-2 / 6-4 · lật trang từ thẻ thứ sáu, thêm trò ch�
     expect(ids(render({ modes: six, value: 'd' }))).toEqual(['d']);
   });
 });
+
+describe('AC-103Q-1-5 · mọi chế độ cùng mở (6 thẻ): lật trang, thẻ nào cũng tới được', () => {
+  const every = modes.map((m) => ({ ...m, open: true }));
+  const on = { coop: true, gate: true, lamp: true, quiz: true };
+  it('trang 1 có 5 thẻ; chọn 🧩 thì mở trang 2 có đúng thẻ Đố Vui, ảnh + icon + 👤 1–6', () => {
+    expect(ids(render({ modes: every, on }))).toEqual(['story', 'free', 'coop', 'gate', 'lamp']);
+    const v = render({ modes: every, on, value: 'quiz' });
+    expect(ids(v)).toEqual(['quiz']);
+    const c = cards(v)[0]!;
+    expect(all(c).find((n) => n.type === ModePic)!.props).toMatchObject({ art: 'quiz_card', icon: '🧩' });
+    expect(text(c)).toContain('👤 1–6');
+    expect(text(c)).toContain('🧩Đố Vui');
+  });
+});

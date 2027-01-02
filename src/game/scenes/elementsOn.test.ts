@@ -14,7 +14,7 @@ vi.mock('phaser', () => {
   return { default: mk(), __esModule: true };
 });
 
-import { HE_LIVE, heFlag } from '@/app/App';
+import { HE_LIVE, HX_LIVE, heFlag, hxFlag } from '@/app/App';
 import { getContent } from '@/content';
 import { referenceHeroStats } from '@/domain/testing/heroes';
 import { resolveLevel } from '@/sim/resolveLevel';
@@ -25,10 +25,10 @@ import { MazeScene } from './MazeScene';
 const content = getContent();
 const char = { classId: 'mage', flags: {}, level: 10, petId: null, equipment: {}, skills: {}, talents: {} };
 
-function build(levelId: string, he: boolean, party?: unknown): World {
+function build(levelId: string, he: boolean, party?: unknown, hx?: boolean): World {
   const level = resolveLevel(content, levelId, 10, undefined, 1).level;
   const m: any = Object.assign(Object.create(MazeScene.prototype), {
-    app: { he, content, service: { view: () => ({ character: char, items: new Map() }) } },
+    app: { he, hx, content, service: { view: () => ({ character: char, items: new Map() }) } },
     data_: { charId: 'c', levelId },
     runId: 'seed',
     party,
@@ -38,6 +38,13 @@ function build(levelId: string, he: boolean, party?: unknown): World {
 }
 
 describe('công tắc hệ', () => {
+  it('phản ứng: `HX_LIVE` còn tắt; `?hx` bật thì ván một mình có `reactions`', () => {
+    expect(HX_LIVE).toBe(false);
+    expect([hxFlag(''), hxFlag('?hx'), hxFlag('?hx=0')]).toEqual([false, true, false]);
+    const id = 'gen:forest:abc12345';
+    expect([build(id, true, undefined, true).reactions, build(id, true).reactions]).toEqual([true, false]);
+  });
+
   it('`HE_LIVE` còn tắt; `?he` bật, `?he=0` tắt', () => {
     expect(HE_LIVE).toBe(false);
     expect([heFlag(''), heFlag('?he'), heFlag('?he=1'), heFlag('?he=0')]).toEqual([false, true, true, false]);

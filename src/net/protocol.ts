@@ -27,6 +27,8 @@ export const ENG_FLAG = 'eng';
 export const COOP_FLAG = 'coop';
 /** Cờ `hello.x` (1.0.3, TECH-103-HE 3.3): máy này tính được hệ khắc chế. Chủ phòng bật hệ khi MỌI bé trong ván có cờ; khách theo `he` trong ảnh. */
 export const HE_FLAG = 'he';
+/** Cờ `hello.x` (1.0.3 #17, TECH-103-HE 3.3): máy này hiểu phản ứng hệ. Một bé trong ván thiếu cờ → chỉ tắt phản ứng, hệ vẫn theo `he`; khách theo `he: 2` trong ảnh. */
+export const HX_FLAG = 'hx';
 /** Cờ `hello.f` (0.9.6, S96-07): máy này hiểu nghề Sát Thủ (`assassin`: hành vi `stealth`/`shadow`, hình). CHỈ THÊM cờ, không đổi `PROTOCOL_VERSION`; phòng có ghế Sát Thủ chỉ nhận máy có cờ này. */
 export const CLS2_FLAG = 'cls2';
 /** Cờ `hello.f` (0.9.7, S97-12): máy này hiểu nghề Dược Sĩ (`alchemist`, 3 vũ khí `flask`/`cauldron`/`bubbler`). CHỈ THÊM cờ, không đổi `PROTOCOL_VERSION`; luật phòng (`cls3ForParty`) làm ở S97-18. */
@@ -48,6 +50,9 @@ export const RSEAT_FLAG = 'rseat';
 /** US-102 hai trò giữ: mã trò trên dây (`pick.md`) cũng là cờ khả năng trong `hello.x`; màn của ván là `hold:<mã>:<vùng>:<hạt>`. */
 export const HOLD_MODES: readonly string[] = ['gate', 'lamp'];
 export const HOLD_LEVEL = 'hold:';
+/** #66 Phòng Đố Vui: mã trò trên dây (`pick.md`, cờ `hello.x`); màn của ván là `quiz:<vùng>:<hạt>`. */
+export const QUIZ_MODE = 'quiz';
+export const QUIZ_LEVEL = 'quiz:';
 /** Độ dài mã phòng theo đường nối: LAN 4 số, Internet 6 số (bàn phím lấy theo `kind`, không đoán theo mã). */
 export const CODE_LEN = 4;
 export const CODE_LEN_INTERNET = 6;
@@ -164,6 +169,8 @@ export const StartInfo = z.object({
   seed: z.string().min(1).max(64),
   /** 1 chỗ: chủ phòng chơi ván một mình trong lúc giữ chỗ cho bạn đang vắng (K-260101-147). */
   seats: z.array(SeatBase).min(1).max(ROOM_MAX_P6),
+  /** K-260101-329: luật nhiệm vụ đội của ván, chủ phòng chốt lúc Bắt đầu. Máy vào lại không suy được từ cờ của bạn đang vắng / đã rời. Vắng (chủ bản cũ): tự tính. */
+  cq: z.boolean().optional(),
 });
 export type StartInfo = z.infer<typeof StartInfo>;
 

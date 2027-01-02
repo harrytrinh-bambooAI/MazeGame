@@ -897,6 +897,52 @@ function quizStep3() {
   return s;
 }
 
+// ── Thẻ 🏆 Đua Kỷ Lục, khoá ở 1.0.3 (K-260101-337, US-103K L7): bé chạy, đồng hồ bấm giờ, cúp ở vạch đích ──
+/** Đồng hồ bấm giờ: mặt trắng, phần giờ đã chạy tô lam đậm, kim chỉ giờ vàng; đủ sáng tối để còn rõ khi thẻ khoá mất màu. */
+const stopwatch = (s, x, y, r) => {
+  const at = (a, q) => [x + Math.sin((a * Math.PI) / 180) * q, y - Math.cos((a * Math.PI) / 180) * q];
+  const f = (p) => p.map((v) => v.toFixed(1)).join(' ');
+  const [hx, hy] = at(120, r * 0.66);
+  return [
+    s.glow(x, y, r * 1.7, C.cyan, 0.7),
+    rect(x - r * 0.13, y - r * 1.34, r * 0.26, r * 0.4, C.steelL, { sw: 3.5 }), rect(x - r * 0.3, y - r * 1.5, r * 0.6, r * 0.26, C.gold, { sw: 3.5, rx: 4 }),
+    `<g transform="rotate(42 ${x} ${y})">${rect(x - r * 0.12, y - r * 1.24, r * 0.24, r * 0.3, C.gold, { sw: 3.5 })}</g>`,
+    circle(x, y, r, C.steel, { sw: 4.5 }), path(`M${f(at(-80, r * 0.9))} A${r * 0.9} ${r * 0.9} 0 0 1 ${f(at(10, r * 0.9))}`, 'none', { stroke: C.steelHi, sw: 5 }),
+    circle(x, y, r * 0.8, C.white, { sw: 3.5 }),
+    path(`M${x} ${y} L${f(at(0, r * 0.76))} A${r * 0.76} ${r * 0.76} 0 0 1 ${f(at(120, r * 0.76))} Z`, '#2F7BE8', { sw: 2.5 }),
+    Array.from({ length: 12 }, (_, i) => line(...at(i * 30, r * (i % 3 ? 0.67 : 0.58)), ...at(i * 30, r * 0.74), C.ink, i % 3 ? 2.5 : 4.5)),
+    line(x, y, hx, hy, C.ink, r * 0.2), line(x, y, hx, hy, C.gold, r * 0.1), circle(x, y, r * 0.12, C.gold, { sw: 3 }),
+  ];
+};
+/** Cúp vàng hai quai, khiên sao giữa thân; đứng trên bục, đáy ở y. */
+const trophy = (s, x, y, k) => {
+  const P = (a) => a.map(([u, v]) => [x + u * k, y + v * k]);
+  const ear = (d) => `M${x + d * 34 * k} ${y - 104 * k} H${x + d * 58 * k} V${y - 84 * k} L${x + d * 28 * k} ${y - 54 * k}`;
+  return [
+    s.glow(x, y - 70 * k, 110 * k, C.gold, 0.85),
+    [-1, 1].map((d) => [path(ear(d), 'none', { stroke: C.ink, sw: 19 * k }), path(ear(d), 'none', { stroke: '#E8A317', sw: 10 * k })]),
+    poly(P([[-9, -48], [9, -48], [12, -18], [-12, -18]]), '#E8A317', { sw: 3.5 }), poly(P([[-26, -18], [26, -18], [32, 0], [-32, 0]]), C.armor, { sw: 3.5 }), rect(x - 14 * k, y - 12 * k, 28 * k, 6 * k, C.gold),
+    poly(P([[-40, -116], [40, -116], [37, -76], [18, -46], [-18, -46], [-37, -76]]), C.gold, { sw: 4 }), poly(P([[14, -114], [38, -114], [35, -77], [17, -48], [4, -48]]), '#E8A317'),
+    poly(P([[-31, -108], [-20, -108], [-20, -78], [-29, -84]]), '#FFF6C8'), rect(x - 45 * k, y - 124 * k, 90 * k, 13 * k, '#FFF6C8', { sw: 3.5 }),
+    poly(star(x, y - 84 * k, 19 * k, 8 * k, 5), C.white, { sw: 3 }),
+  ];
+};
+const checker = (x, y, w, h, n, skew) => Array.from({ length: n * 2 }, (_, i) => {
+  const r = Math.floor(i / n), c = i % n, sx = (v) => x + skew * v;
+  return poly([[sx(r) + c * w, y + r * h], [sx(r) + (c + 1) * w, y + r * h], [sx(r + 1) + (c + 1) * w, y + (r + 1) * h], [sx(r + 1) + c * w, y + (r + 1) * h]], (r + c) % 2 ? C.white : C.ink, { sw: 1.5 });
+});
+function recordCard() {
+  // Góc trái trên chừa cho nhãn số bé, góc phải trên cho 🔒.
+  const s = new Scene();
+  s.add(rect(0, 0, W, H, s.grad([[0, '#08243A'], [0.62, '#137C84'], [1, '#0C3A4E']])), rays(392, 110, 28, '#FFF4C2', 0.2, 7, 40), ridge(150, 54, 40, 23, '#0B3B46'), ridge(176, 30, 30, 9, '#0A2A38'));
+  s.add(poly([[-10, 192], [490, 192], [490, 282], [-10, 282]], s.grad([[0, '#8890C4'], [1, '#4A508A']]), { sw: 3.5 }), rect(-10, 192, 500, 9, C.cyan, { sw: 2.5 }));
+  s.add(checker(318, 206, 20, 32, 8, -14));
+  s.add(s.glow(130, 170, 130, '#BFF6FF', 0.75, 110), stopwatch(s, 250, 122, 58), trophy(s, 392, 242, 1.26));
+  s.add([[2, 128, 58], [-6, 160, 46], [4, 196, 40], [-4, 232, 62]].map(([x, y, w]) => [line(x, y, x + w, y, C.ink, 9), line(x, y, x + w, y, C.white, 4.5)]));
+  s.add(ellipse(116, 256, 48, 8, C.ink, { op: 0.45 }), `<g transform="rotate(13 116 200)">${s.sprite('sprites/assassin_f/run_side/07.svg', 116, 252, 1.9)}</g>`, vignette(s));
+  return s;
+}
+
 const ALL = {
   gate_card: gateCard, gate_step_1: gateStep1, gate_step_2: gateStep2, gate_step_3: gateStep3, region_forest: regionForest,
   story_card: storyCard, story_step_1: storyStep1, story_step_2: storyStep2, story_step_3: storyStep3,
@@ -907,6 +953,7 @@ const ALL = {
   coop_mine_step_1: coopMine1, coop_mine_step_2: coopMine2, coop_mine_step_3: coopMine3, coop_swamp_step_1: coopSwamp1, coop_swamp_step_2: coopSwamp2, coop_swamp_step_3: coopSwamp3,
   coop_citadel_step_1: coopCitadel1, coop_citadel_step_2: coopCitadel2, coop_citadel_step_3: coopCitadel3, coop_castle_step_1: coopCastle1, coop_castle_step_2: coopCastle2, coop_castle_step_3: coopCastle3,
   lamp_card: lampCard, lamp_step_1: lampStep1, lamp_step_2: lampStep2, lamp_step_3: lampStep3,
+  record_card: recordCard,
   quiz_card: quizCard, quiz_step_1: quizStep1, quiz_step_2: quizStep2, quiz_step_3: quizStep3,
 };
 // Thêm tên hình sau lệnh để chỉ dựng những hình đó.

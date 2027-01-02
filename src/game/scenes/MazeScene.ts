@@ -5,7 +5,8 @@ import Phaser from 'phaser';
 import type { App, AppEvents } from '@/app/App';
 import type { NudgeData, NudgeSnap } from '@/app/voiceNudge';
 import voiceNudgeData from '@/content/data/voiceNudge.json';
-import { raceKindOf, holdModeOf, isHoldLevel } from '@/domain/race';
+import { raceKindOf, holdModeOf, isHoldLevel, isQuizLevel } from '@/domain/race';
+import { resetQuiz } from '@/sim/quizMap';
 import { Tile } from '@/sim/grid';
 import { uuidFrom } from '@/core/ids';
 import { Rng } from '@/core/rng';
@@ -29,7 +30,7 @@ import type { Pet } from '@/sim/pet';
 import type { PartyContext } from '@/party/context';
 import { PARTY_EASE } from '@/party/cap';
 import { buildPartyWorld, partyCoop, partyHe, partyWorldCap, type ClientLink, type HostLink } from '@/party/link';
-import { buildSummary, enginesForParty, seatFromBase, seatFromSummary } from '@/party/summary';
+import { buildSummary, enginesForParty, seatFromBase, seatFromSummary, hxForParty } from '@/party/summary';
 import { REVIVE_RANGE } from '@/sim/party';
 import type { WorldTrace } from '@/sim/trace';
 import { NO_INPUT, type HeroInput } from '@/sim/types';
@@ -88,7 +89,7 @@ import { shouldAutoRead, speech } from '@/app/speech';
 import { sayHold } from '@/app/holdVoice';
 import { PartyMarks } from '../view/partyMarks';
 import { lookSeat } from '../view/seatLook';
-import { bigParty, leftSeat } from '../view/seats';
+import { bigParty, leftSeat, SEAT_COLORS } from '../view/seats';
 import type { HudScene } from './HudScene';
 import { BeastView } from '../view/beastView';
 import { ghostAtlas, MAX_GHOSTS, RaceView } from '../view/RaceView';
@@ -198,6 +199,7 @@ export class MazeScene extends Phaser.Scene {
   private villageMs = 0;
   /** «Giữ Cổng»: ván đã thắng và đã xử lý (thưởng nhận một lần). */
   private holdWon = false;
+  private quizWon = false;
   /** Đang xem bản đồ lớn (HUD) — dừng mô phỏng như tạm dừng nhưng không mở bảng Dừng. */
   private mapPaused = false;
   /** HUD gắn khi bản đồ lớn mở: Esc gọi để đóng. */
@@ -306,7 +308,8 @@ export class MazeScene extends Phaser.Scene {
     this.villageMs = 200;
     this.finished = false;
     this.holdWon = false;
-    data.app.store.set({ holdEnd: null });
+    this.quizWon = false;
+    data.app.store.set({ holdEnd: null, quizEnd: null });
     this.engHits = 0;
     this.gaugeHit = { uid: -1, pending: 0, shown: 0, engSeen: false };
     this.exitArrow = null; // cảnh dùng lại giữa các lượt → bỏ mũi tên đã huỷ của lượt trước
@@ -456,7 +459,7 @@ export class MazeScene extends Phaser.Scene {
     this.bossView = null;
     this.bossProps = null;
     this.bossPropSprites = null;
-    this.questProps = new QuestPropsView(this, this.world, () => !!app.store.get().settings.reduceMotion);
+    this.questProps = new QuestPropsView(this, this.world, () => !!app.store.get().settings.reduceMotion, () => this.sfx.key());
     this.slowDrawn = 0;
     this.stunTipShown = false;
     this.beastStuns.clear();
@@ -500,6 +503,8 @@ export class MazeScene extends Phaser.Scene {
         mySeat: () => this.mySeat,
         clsOf: (seat) => (seat === this.mySeat ? app.character?.classId : this.party?.info.profiles[seat]?.cls),
         toast: (t) => app.toast(t, 'reward'),
+        heroSprite: (seat) => this.heroViews[seat]?.sprite,
+        seatColor: (seat) => SEAT_COLORS[this.party ? lookSeat(this.party.lookParty, seat) : seat]!,
       },
       content.juice,
       content.combat.hero.radius,
@@ -517,6 +522,7 @@ export class MazeScene extends Phaser.Scene {
     // US-MAZE-05: Esc khi bản đồ lớn đang mở → đóng bản đồ (không mở bảng dừng).
     // K-939: một bảng đang giữ ván dừng (`paused`) thì phím của ván không mở thêm màn khác đè dưới nó; bảng tự đóng bằng Esc của nó.
     this.input2.onPause = () => (this.mapPaused && this.mapCloser ? this.mapCloser() : this.paused || this.holdOver ? undefined : app.pause());
+    if (isQuizLevel(this.data_.levelId)) this.startQuiz();
     if (isHoldLevel(this.data_.levelId)) {
       const retry = () => this.holdRetry();
       app.holdRetry = retry;
@@ -602,6 +608,7 @@ export class MazeScene extends Phaser.Scene {
         seed: this.runId,
         ...(engines ? { engines } : {}),
         ...(app.he ? { elements: true } : {}),
+        ...(app.hx ? { reactions: true } : {}),
         heroStats: characterStats(content, { ...char, classKit: CLASS_KIT_LIVE, setTier: SET_TIER_LIVE }, app.service.view(this.data_.charId)!.items),
         petId: char.petId,
         // Nghề + chiêu mốc mới (cờ classKit); ván chơi chung bật cùng cờ ở nhánh party (kit từng chỗ đi theo SeatSummary.kit).
@@ -609,6 +616,7 @@ export class MazeScene extends Phaser.Scene {
         castRefund: true, // B-K-251227-200-1: chiêu bị đòn ngắt thì hoàn mana + hồi chiêu
         creepLive: true, // CREEP-X3 (IN-50) + BAL-08: chơi thật một mình; chơi chung bật cùng cờ ở nhánh party
         buffDrops: BUFF_DROPS_LIVE, // K-393: hạ quái rơi vật bổ trợ (thay Pin kỹ năng)
+        ...(this.app.petPick ? { petPickup: true } : {}), // #55c
         heroKit: CLASS_KIT_LIVE ? kitCombat(content, char.classId, char.level, talentEffectsOf(content, char.classId, char.flags, kitWeaponOf(content, char, app.service.view(this.data_.charId)?.items ?? new Map()))) : null,
         coopQuests: true, // E2-10 R1: một mình cũng bật cờ để bước đội tự hạ dạng một người (không có bước đội thì trùng bit, AC-E2-9-2)
       });
@@ -617,7 +625,7 @@ export class MazeScene extends Phaser.Scene {
     const seats = start.seats.map((b, i) => (party.isHost && party.sums[i] ? seatFromSummary(party.sums[i]!) : seatFromBase(b)));
     // foeRespawn: ván chơi chung (PARTY-MAP-01, US-PARTY-24); chơi một mình / golden không truyền cờ → giữ nguyên.
     const engines = party.isHost ? enginesForParty(content, party.sums, party.info.party, party.session.room) : null; // US-091-15: host tính cỗ máy cho mọi ghế; máy cũ trong phòng / TALENT_LIVE tắt → null
-    const w = buildPartyWorld(level, content, { seed: start.seed, party: seats, ...(engines ? { engines } : {}), ...(party.isHost && partyHe(party.info, party.session.room, party.session.he) ? { elements: true } : {}), foeRespawn: true, classKit: CLASS_KIT_LIVE, creepLive: true, castRefund: true, buffDrops: BUFF_DROPS_LIVE, ...(party.session.party6 ? { party6: true } : {}), partyCap: partyWorldCap(party.session.room), ...(PARTY_EASE ? { partyEase: true } : {}), ...(partyCoop(party.info, party.session.room, party.session.coop) ? { coopQuests: true } : {}) }, party.info.baseN, (world) => (party.host ? party.host.attach(world) : party.client!.attach(world))); // BAL-08: chơi chung cũng quái live (máu theo số người đã chia sẵn trong partyScale)
+    const w = buildPartyWorld(level, content, { seed: start.seed, party: seats, ...(engines ? { engines } : {}), ...(party.isHost && partyHe(party.info, party.session.room, party.session.he) ? { elements: true } : {}), ...(party.isHost && hxForParty(party.info, party.session.room, party.session.hx) ? { reactions: true } : {}), foeRespawn: true, classKit: CLASS_KIT_LIVE, creepLive: true, castRefund: true, buffDrops: BUFF_DROPS_LIVE, ...(this.app.petPick ? { petPickup: true } : {}), ...(party.session.party6 ? { party6: true } : {}), partyCap: partyWorldCap(party.session.room), ...(PARTY_EASE ? { partyEase: true } : {}), ...(partyCoop(party.info, party.session.room, party.session.coop) ? { coopQuests: true } : {}) }, party.info.baseN, (world) => (party.host ? party.host.attach(world) : party.client!.attach(world))); // BAL-08: chơi chung cũng quái live (máu theo số người đã chia sẵn trong partyScale)
     this.unsubs.push(
       party.onEnd((why) => this.onPartyEnd(why)),
       party.onRole((role, ok) => this.onPartyRole(role, ok)),
@@ -649,6 +657,10 @@ export class MazeScene extends Phaser.Scene {
       void this.app.nextParty(this.data_.charId);
       return;
     }
+    if (why === 'win' && isQuizLevel(this.data_.levelId)) {
+      this.finishQuiz();
+      return;
+    }
     if (why === 'win' && isHoldLevel(this.data_.levelId)) {
       this.finishHold();
       return;
@@ -662,6 +674,33 @@ export class MazeScene extends Phaser.Scene {
     this.finished = true;
     this.app.toast(this.party?.solo ? '😴 Ván nghỉ rồi' : '😴 Đội nghỉ rồi', 'info');
     void this.app.enterVillage(this.data_.charId);
+  }
+
+  /** #66 Đố Vui: đọc câu của chế độ một lần (AC-103Q-2-11); gắn lệnh «Chơi lại» cho menu tạm dừng (chỉ chủ ván lúc bấm). */
+  private startQuiz() {
+    const app = this.app;
+    const st = app.store.get().settings;
+    const line = app.content.modes.find((m) => m.id === 'quiz')?.line;
+    if (line && shouldAutoRead({ readAloud: !!st.readAloud, status: speech.status, unlocked: speech.unlocked })) speech.speak(line);
+    const reset = {
+      can: () => this.holdCaptain && !this.finished,
+      run: () => void (reset.can() && resetQuiz(this.world)),
+    };
+    app.quizReset = reset;
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => void (app.quizReset === reset && (app.quizReset = null)));
+  }
+
+  /** Thắng Đố Vui: chủ phòng kết ván cho cả đội; bảng riêng, không thưởng. */
+  private finishQuiz() {
+    if (this.quizWon) return;
+    this.quizWon = true;
+    this.finished = true;
+    this.partyEnded = true;
+    this.endLog('complete');
+    this.sfx.win();
+    const captain = this.holdCaptain;
+    this.hostLink?.end('win');
+    this.app.quizWin(captain);
   }
 
   /** Thẻ hướng dẫn bằng hình khi đội bắt đầu (lần đầu của từng bé): 🤝 Giúp, rồi giữ E để đỡ bạn dậy. */
@@ -717,7 +756,7 @@ export class MazeScene extends Phaser.Scene {
   nudgeSnap(): NudgeSnap | null {
     const w = this.world;
     const rk = w ? raceKindOf(w.level.id) : null;
-    if (!w || this.isPractice || (rk && rk !== 'quick') || isHoldLevel(w.level.id)) return null; // «Giữ Cổng» không có lối thoát để nhắc
+    if (!w || this.isPractice || (rk && rk !== 'quick') || isHoldLevel(w.level.id) || isQuizLevel(w.level.id)) return null; // «Giữ Cổng» không có lối thoát để nhắc
     if (w.level.id !== this.nudgeLevel) (this.nudgeLevel = w.level.id), (this.nudgeMinAlive = Infinity);
     this.nudgeMinAlive = Math.min(this.nudgeMinAlive, w.aliveEnemies);
     const lv = w.level.id;
@@ -726,7 +765,10 @@ export class MazeScene extends Phaser.Scene {
     const qsig = w.quests.map((q) => `${q.progress}${q.step === 'Hoàn thành!' ? 'd' : ''}`).join(',');
     let kind: string;
     let goalKey = lv;
-    if (lv === 'village') kind = 'village';
+    if (lv === 'village') {
+      if (!this.villageGate) return null; // câu nhắc chỉ đúng khi đang vẽ lối sáng (LANG-BIEN-KHU-103)
+      kind = 'village';
+    }
     else if (w.boss?.alive) return null;
     else if (locked > 0) kind = w.partyKeys > 0 ? 'door' : 'key';
     else if (open[0]) {
@@ -1295,7 +1337,7 @@ export class MazeScene extends Phaser.Scene {
     // Vật nhiệm vụ chung đội (PD-475): mọi máy báo HUD vẽ chip "ai nhặt" (HUD tự lọc n=1 / sự kiện không phải nhặt).
     if (ev.type === 'keyTaken' || ev.type === 'questProgress') this.events.emit('teamPickupEv', ev);
     const cue = eventSfx(ev.type, actor.ranged);
-    if (cue && !replay) sfx.play(cue);
+    if (cue && !replay && !(ev.type === 'enemyHit' && ev.rx)) sfx.play(cue); // phản ứng hệ có tiếng riêng (P4)
     switch (ev.type) {
       case 'heroAttack': {
         if (mine) app.coach.signal('attack');
@@ -1454,6 +1496,7 @@ export class MazeScene extends Phaser.Scene {
         sfx.step();
         break;
       case 'enemyHit':
+        if (ev.rx) break; // không phải đòn vũ khí: không hình trúng, không đụng thước cỗ máy
         this.dummyViews?.get(ev.uid)?.hit(now, !!app.store.get().settings.reduceMotion);
         if (ev.seat === undefined || ev.seat === this.mySeat) {
           if (ev.eng) this.gaugeHit.shown = ++this.gaugeHit.pending;
@@ -1598,6 +1641,10 @@ export class MazeScene extends Phaser.Scene {
           app.toast('👥 Chờ cả đội ra cổng nhé!', 'info');
           break;
         }
+        if (isQuizLevel(this.data_.levelId)) {
+          this.finishQuiz();
+          break;
+        }
         this.finished = true;
         this.partyEnded = true;
         this.endLog('complete');
@@ -1627,6 +1674,7 @@ export class MazeScene extends Phaser.Scene {
       case 'questComplete':
         sfx.win();
         this.levelView.questDoneAll(this.world.questDone);
+        if (isQuizLevel(this.data_.levelId)) break; // không thưởng (PD-1117)
         // Bước của nhiệm vụ cốt truyện: thưởng nhận một lần khi xong cả nhiệm vụ (storyComplete).
         if (ev.storyId || ev.stepOf) {
           const sq = this.world.quests.find((q) => q.id === ev.questId);
@@ -1714,6 +1762,10 @@ export class MazeScene extends Phaser.Scene {
       case 'exitLocked':
         sfx.locked();
         if (!mine) break;
+        if (isQuizLevel(this.data_.levelId)) {
+          app.toast('🪞 💡 ➜ 🚪', 'warn');
+          break;
+        }
         app.toast(`Cổng còn bị Bóng Tối khóa — hãy thanh tẩy ${this.world.boss?.displayName ?? 'boss'} trước!`, 'warn');
         break;
       case 'bossFx':

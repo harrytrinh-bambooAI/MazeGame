@@ -168,7 +168,7 @@ export const ModeSchema = z.object({
   /** false = có chỗ nhưng chưa ra mắt: không hiện cho bé. */
   open: z.boolean(),
   /** Cờ app phải bật (null = không cần). */
-  app: z.enum(['coop', 'gate', 'lamp']).nullable(),
+  app: z.enum(['coop', 'gate', 'lamp', 'quiz']).nullable(),
   /** Cờ `hello` để biết ghế nào chơi được (null = máy nào cũng chơi được); ≤ 8. */
   peer: z.string().min(1).max(8).nullable(),
   min: z.number().int().min(1),
@@ -395,11 +395,13 @@ export const CombatSchema = z.object({
     strongMul: z.number().gt(1),
     weakMul: z.number().gt(0).lt(1),
   }).optional(),
-  /** 1.0.3 #17: phản ứng hệ (`sim/reactions.ts`). `mul` × H; `self` = cộng lên chính quái; `jumps` quái khác trong `rangeTiles` ô (mỗi quái nhận lan một lần mỗi `splashLockMs`). Cặp chưa khai tác dụng chỉ báo sự kiện. */
+  /** 1.0.3 #17: phản ứng hệ (`sim/reactions.ts`). `mul` × H; `self` = cộng lên chính quái; `jumps` quái khác trong `rangeTiles` ô; sát thương lan (`jumps`, `area`) mỗi quái nhận một lần mỗi `splashLockMs`. */
   reactions: z.object({
     windowMs: z.number().int().positive(),
     lockMs: z.number().int().positive(),
     splashLockMs: z.number().int().positive(),
+    /** R6 «Thuốc Lâu»: bùa Dược Sĩ của bé kích dài thêm chừng này. */
+    extendAlchMs: z.number().int().positive(),
     pairs: z.array(z.object({
       id: z.string(),
       els: z.tuple([z.string(), z.string()]),
@@ -408,6 +410,13 @@ export const CombatSchema = z.object({
       stunMs: z.number().int().positive().optional(),
       jumps: z.number().int().positive().optional(),
       rangeTiles: z.number().positive().optional(),
+      /** R2: mọi quái trong `rangeTiles` ô (gồm chính nó). */
+      area: z.boolean().optional(),
+      /** R4: bé kích chạy nhanh thêm `haste` trong `hasteMs`. */
+      haste: z.number().positive().optional(),
+      hasteMs: z.number().int().positive().optional(),
+      /** R5: lây một lớp độc `poisonMs` cho quái khác trong `rangeTiles` ô. */
+      poisonMs: z.number().int().positive().optional(),
     })),
   }).optional(),
   hero: z.object({
@@ -1099,6 +1108,8 @@ export type StoryQuest = z.infer<typeof StoryQuestSchema>;
 /** Nhiệm vụ đội (E2-10, PD-610): như nhiệm vụ cốt truyện, kèm cờ tính năng `coopQuests` (chỉ hiện khi mọi bé trong ván có cờ `coop`). */
 export const CoopQuestSchema = StoryQuestSchema.extend({
   flag: z.literal('coopQuests'),
+  /** K-310: đã ra mắt (công tắc riêng từng nhiệm vụ). Vắng = khoá. */
+  open: z.boolean().default(false),
   /** TECH-103: cờ máy bạn phải có (đi trên dây, ≤ 8 chữ); mỗi vùng tối đa một nhiệm vụ đội. */
   peer: z.string().min(1).max(8),
   /** Tên hình thẻ ở sảnh. */

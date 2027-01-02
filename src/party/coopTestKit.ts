@@ -12,7 +12,7 @@ import type { World, WorldOptions } from '@/sim/world';
 import type { SimEvent } from '@/sim/types';
 import { PartyContext } from './context';
 import { buildPartyWorld, partyCoop, partyHe, partyInfoFromSession } from './link';
-import { baseOf, seatFromBase, seatFromSummary } from './summary';
+import { baseOf, hxForParty, seatFromBase, seatFromSummary } from './summary';
 
 const content = getContent();
 const CLASSES = ['guardian', 'mage', 'ranger'] as const;
@@ -23,7 +23,7 @@ export const flush = async () => {
 };
 
 /** `who` = mã nhân vật từng máy (sảnh đặt `session.who`). */
-export async function rig(who: readonly (string | undefined)[] = [], levelId = LEVEL, midJoin = false, he: boolean[] = []) {
+export async function rig(who: readonly (string | undefined)[] = [], levelId = LEVEL, midJoin = false, he: boolean[] = [], hx: boolean[] = []) {
   const net = new FakeNetwork();
   net.hostGraceMs = 2000;
   const now = { t: 1000 };
@@ -36,7 +36,7 @@ export async function rig(who: readonly (string | undefined)[] = [], levelId = L
     const m = new Map<string, string>();
     return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) };
   });
-  const page = (i: number) => Object.assign(new LanSession({ url: 'ws://x/lan', WebSocketCtor: net.WebSocketCtor, hero: { cls: CLASSES[i]!, g: 'm', n: ['Bơ', 'Sữa', 'Kem'][i]!, lv }, summary: sums[i]!, storage: stores[i]!, pingMs: 1000, graceMs: 150_000, coop: true, he: he[i] === true }), { who: who[i] });
+  const page = (i: number) => Object.assign(new LanSession({ url: 'ws://x/lan', WebSocketCtor: net.WebSocketCtor, hero: { cls: CLASSES[i]!, g: 'm', n: ['Bơ', 'Sữa', 'Kem'][i]!, lv }, summary: sums[i]!, storage: stores[i]!, pingMs: 1000, graceMs: 150_000, coop: true, he: he[i] === true, hx: hx[i] === true }), { who: who[i] });
   const sessions = sums.map((_, i) => page(i));
   sessions[0]!.create();
   await flush();
@@ -60,7 +60,7 @@ export async function rig(who: readonly (string | undefined)[] = [], levelId = L
     const c = new PartyContext(s, info, info.party.map((ls) => s.room.members.find((m) => m.seat === ls)?.sum), clock);
     const seats = info.start.seats.map((b, k) => (c.isHost ? seatFromSummary(c.sums[k]!) : seatFromBase(b)));
     const level = resolveLevel(content, levelId, lv, undefined, seats.length).level;
-    const opts: WorldOptions = { seed: info.start.seed, party: seats, foeRespawn: true, classKit: true, creepLive: true, ...(partyCoop(info, s.room, s.coop) ? { coopQuests: true } : {}), ...(c.isHost && partyHe(info, s.room, s.he) ? { elements: true } : {}), ...(c.isHost && partyHe(info, s.room, s.he) ? { elements: true } : {}) };
+    const opts: WorldOptions = { seed: info.start.seed, party: seats, foeRespawn: true, classKit: true, creepLive: true, ...(partyCoop(info, s.room, s.coop) ? { coopQuests: true } : {}), ...(c.isHost && partyHe(info, s.room, s.he) ? { elements: true } : {}), ...(c.isHost && hxForParty(info, s.room, s.hx) ? { reactions: true } : {}) };
     ctx[i] = c;
     buildPartyWorld(level, content, opts, info.baseN, (w) => (c.host ? c.host.attach(w) : c.client!.attach(w)));
     c.onStory((id) => got[i]!.push(id));

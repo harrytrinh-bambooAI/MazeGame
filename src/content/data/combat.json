@@ -9,12 +9,13 @@
     "windowMs": 3000,
     "lockMs": 2000,
     "splashLockMs": 2000,
+    "extendAlchMs": 2000,
     "pairs": [
       {"id": "R1", "els": ["lua", "bang"], "mul": 0.4, "self": true, "stunMs": 800},
-      {"id": "R2", "els": ["gio", "lua"], "mul": 0.6},
+      {"id": "R2", "els": ["gio", "lua"], "mul": 0.6, "area": true, "rangeTiles": 1.5},
       {"id": "R3", "els": ["set", "bang"], "mul": 0.5, "jumps": 2, "rangeTiles": 3},
-      {"id": "R4", "els": ["am", "sinhvat"], "mul": 0.4},
-      {"id": "R5", "els": ["gio", "doc"], "mul": 0.4}
+      {"id": "R4", "els": ["am", "sinhvat"], "mul": 0.4, "self": true, "haste": 0.2, "hasteMs": 3000},
+      {"id": "R5", "els": ["gio", "doc"], "mul": 0.4, "self": true, "poisonMs": 5000, "rangeTiles": 2}
     ]
   },
   "hero": {

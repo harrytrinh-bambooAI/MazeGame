@@ -133,6 +133,51 @@ export class Sfx {
     });
   }
 
+  /** AC-103E-2-3: trúng yếu hệ «ting» cao dần · trúng kháng «bụp» đục. */
+  elemUp() {
+    this.sound('elemUp', () => {
+      this.tone(1568, 0.09, 'triangle', 2093, 0, 0.045);
+      this.tone(2349, 0.14, 'sine', 3136, 0.06, 0.04);
+    });
+  }
+  elemDown() {
+    this.sound('elemDown', () => {
+      this.tone(170, 0.12, 'sine', 60, 0, 0.1);
+    });
+  }
+  /** AC-103R-2-2: sáu tiếng phản ứng — xì hơi, lửa cuộn, điện giật, thú phóng, bong bóng, bùa dài thêm. */
+  react1() {
+    this.sound('react1', () => {
+      this.tone(2400, 0.3, 'sawtooth', 500, 0, 0.025);
+    });
+  }
+  react2() {
+    this.sound('react2', () => {
+      this.tone(220, 0.32, 'triangle', 1400, 0, 0.06);
+      this.tone(110, 0.32, 'sawtooth', 500, 0, 0.025);
+    });
+  }
+  react3() {
+    this.sound('react3', () => {
+      [0, 0.07, 0.14].forEach((d) => this.tone(1800, 0.05, 'square', 220, d, 0.035));
+    });
+  }
+  react4() {
+    this.sound('react4', () => {
+      this.tone(500, 0.18, 'sine', 1500, 0, 0.055);
+      this.tone(750, 0.14, 'triangle', 2200, 0.1, 0.035);
+    });
+  }
+  react5() {
+    this.sound('react5', () => {
+      [420, 560, 760].forEach((f, i) => this.tone(f, 0.07, 'sine', f * 2, i * 0.09, 0.07));
+    });
+  }
+  react6() {
+    this.sound('react6', () => {
+      [784, 988].forEach((f) => this.tone(f, 0.3, 'triangle', undefined, 0.12, 0.035));
+    });
+  }
   /** Đợt 1A: tiếng chuỗi đòn — cao dần theo `pitch` (×1 = nốt gốc). */
   combo(pitch: number) {
     this.sound('combo', () => {

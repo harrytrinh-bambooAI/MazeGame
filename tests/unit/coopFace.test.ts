@@ -8,6 +8,7 @@ import { LanSession } from '@/net/session';
 import { coopAt, coopFace, coopRegions } from '@/party/coopQuest';
 import { Lobby } from '@/ui/lobby';
 import { modeLines } from '@/ui/modeHow';
+import { SOON_PART } from '@/domain/lockLines';
 
 const hooks = vi.hoisted(() => ({ slots: [] as unknown[], i: 0, effects: [] as (() => unknown)[] }));
 vi.mock('preact/hooks', () => {
@@ -85,7 +86,7 @@ const findAll = (n: unknown, name: string): Node[] => {
 };
 
 /** Sảnh thật của chủ phòng + một khách, phiên thật trên relay giả. `guestModes` = cờ máy bạn gửi trong `hello.x`. */
-async function lobbyWith(quests: readonly CoopQuest[], { unlocked = ['crystal_mine'], guestCoop = true, guestModes = ['qmine'] } = {}) {
+async function lobbyWith(quests: readonly CoopQuest[], { unlocked = ['crystal_mine'], guestCoop = true, guestModes = ['qmine'], coopOpen = undefined as string[] | undefined } = {}) {
   const net = new FakeNetwork();
   const mk = (n: string, coop: boolean, modes: string[]) => new LanSession({ url: 'ws://x/lan', WebSocketCtor: net.WebSocketCtor, hero: { cls: 'mage', g: 'm', n, lv: 10 }, summary: SUM, pingMs: 1000, graceMs: 20_000, coop, modes, quests });
   const host = mk('chu', true, ['qmine']);
@@ -108,7 +109,8 @@ async function lobbyWith(quests: readonly CoopQuest[], { unlocked = ['crystal_mi
     collectLate: async () => {},
     takeLobbySession: () => host,
     service: { openCharacter: async () => {}, view: () => ({ character: char, items: new Map() }) },
-    coop: true,
+    coop: coopOpen ? coopOpen.length > 0 : true,
+    ...(coopOpen ? { coopOpen: new Set(coopOpen) } : {}),
     party6: false,
     partyCap: 3,
     toast: () => {},
@@ -153,7 +155,8 @@ async function lobbyWith(quests: readonly CoopQuest[], { unlocked = ['crystal_mi
   };
   const start = () => starter!(host.room.members.map((m) => m.seat), host.room.picks[host.room.host]!.r);
   const closePanel = () => act(() => (one('RoomPanel')!['setPanel'] as (p: null) => void)(null));
-  return { host, guest, one, open, closePanel, pickCoop, pickRegion, start, startButton: () => findLobbyStart(tree) };
+  const startAt = (r: string) => starter!(host.room.members.map((m) => m.seat), r);
+  return { host, guest, one, act, startAt, open, closePanel, pickCoop, pickRegion, start, startButton: () => findLobbyStart(tree) };
 }
 const findLobbyStart = (n: unknown): Record<string, unknown> | undefined => {
   if (Array.isArray(n)) return n.map(findLobbyStart).find(Boolean);
@@ -181,22 +184,49 @@ describe('N4 · sảnh của đội trưởng', () => {
     expect(l.guest.room.picks[l.host.room.me]).toMatchObject({ r: 'crystal_mine', md: 'coop' });
     expect(l.start()!.level).toBe('gen:crystal_mine:x|s=coop_mine');
   });
-  it('AC-103M-1-3: đội trưởng chưa mở Mỏ → không có nút vùng', async () => {
+  it('AC-103M-1-3 (PD-1146 thay «ẩn»): đội trưởng chưa mở Mỏ → ô Mỏ khoá, nói cách mở; không chọn được', async () => {
     const l = await lobbyWith([FOREST, MINE], { unlocked: [] });
     await l.pickCoop();
-    expect(l.one('PlaceButton')).toBeUndefined();
     expect(pickedMode(l)!.name).toBe('Hai Đèn');
+    await l.act(() => (l.one('PlaceButton')!['onClick'] as () => void)());
+    const panel = l.one('RoomPanel')!;
+    expect((panel['coopPlaces'] as { id: string }[]).map((r) => r.id)).toEqual(['forest', 'crystal_mine']);
+    expect((panel['locks'] as Map<string, string>).get('crystal_mine')).toMatch(/^Hạ 👑 .+ để mở$/);
+    expect((panel['locks'] as Map<string, string>).has('forest')).toBe(false);
   });
-  it('PD-1098: bạn thiếu hẳn `coop`: Hai Đèn ẩn thẻ như cũ; đang ở Mỏ thì giữ thẻ Xe Mỏ, 🚀 mờ', async () => {
+  it('K-310 · AC-103K-4-3: Xe Mỏ chưa mở (công tắc riêng) → ô Mỏ khoá «Phần này…», ván không dựng ở Mỏ; Hai Đèn vẫn chơi', async () => {
+    const l = await lobbyWith([FOREST, MINE], { coopOpen: ['coop_forest'] });
+    await l.pickCoop();
+    await l.act(() => (l.one('PlaceButton')!['onClick'] as () => void)());
+    expect((l.one('RoomPanel')!['locks'] as Map<string, string>).get('crystal_mine')).toBe(SOON_PART);
+    await l.closePanel();
+    expect(l.start()!.level).toContain('s=coop_forest');
+    expect(l.startAt('crystal_mine')).toBeNull();
+  });
+  it('AC-103K-2-2: mọi nhiệm vụ đội tắt → đội trưởng không chọn được trò đội, thẻ nằm ở hàng khoá', async () => {
+    const l = await lobbyWith([FOREST, MINE], { coopOpen: [] });
+    await l.pickCoop();
+    expect(pickedMode(l)!.name).not.toBe('Hai Đèn');
+    await l.open();
+    expect((l.one('RoomPanel')!['soon'] as { id: string }[]).map((m) => m.id)).toContain('coop');
+  });
+  it('PD-1154 (AC-103K-2-4): bạn thiếu hẳn `coop` → vẫn giữ thẻ Hai Đèn, 🚀 mờ, không câu hẹn, không dựng ván', async () => {
     const l = await lobbyWith([FOREST, MINE], { guestCoop: false, guestModes: [] });
     await l.open();
-    expect((l.one('RoomPanel')!['on'] as { coop: boolean }).coop).toBe(false);
+    expect((l.one('RoomPanel')!['on'] as { coop: boolean }).coop).toBe(true);
+    expect((l.one('RoomPanel')!['soon'] as { id: string }[]).map((m) => m.id)).not.toContain('coop');
     await l.closePanel();
-    await l.pickRegion('crystal_mine'); // đang 🌀, chọn Mỏ trước
     await l.pickCoop();
-    expect(pickedMode(l)!.name).toBe('Xe Mỏ Hộ Tống');
+    expect(pickedMode(l)!.name).toBe('Hai Đèn');
     expect(l.startButton()!['aria-disabled']).toBe(true);
     expect(l.start()).toBeNull();
+  });
+  it('C9 (PD-1154): nhiệm vụ mở không nằm ở vùng đội trưởng đã mở → thẻ 🔦 khoá, nói cách mở vùng gần nhất', async () => {
+    const l = await lobbyWith([FOREST, MINE], { unlocked: [], coopOpen: ['coop_mine'] });
+    await l.open();
+    const soon = (l.one('RoomPanel')!['soon'] as { id: string; lockLine?: string }[]).find((m) => m.id === 'coop')!;
+    expect(soon.lockLine).toMatch(/^Hạ 👑 .+ để mở$/);
+    expect((l.one('RoomPanel')!['on'] as { coop: boolean }).coop).toBe(false);
   });
   it('bạn có `coop` nhưng thiếu `qmine`: thẻ giữ, 🚀 mờ', async () => {
     const l = await lobbyWith([FOREST, MINE], { guestModes: [] });
@@ -204,5 +234,33 @@ describe('N4 · sảnh của đội trưởng', () => {
     await l.pickRegion('crystal_mine');
     expect(pickedMode(l)!.name).toBe('Xe Mỏ Hộ Tống');
     expect(l.startButton()!['aria-disabled']).toBe(true); // ván không dựng: `session.makeStart` (N1, coopDoors.test)
+  });
+});
+
+describe('K-310 / 336 · máy đội trưởng không dựng ván của phần chưa mở (🚀, 🔁, ván tiếp)', () => {
+  async function pair(shut: string[]) {
+    const net = new FakeNetwork();
+    const mk = (n: string) => new LanSession({ url: 'ws://x/lan', WebSocketCtor: net.WebSocketCtor, hero: { cls: 'mage', g: 'm', n, lv: 10 }, summary: SUM, pingMs: 1000, graceMs: 20_000, coop: true, modes: ['qmine', 'gate'], quests: [FOREST, MINE], shut });
+    const host = mk('chu');
+    host.create();
+    await flush();
+    const guest = mk('ban');
+    guest.join(host.room.code!);
+    await flush();
+    return host;
+  }
+  const info = (level: string): StartInfo => ({ level, lv: 10, seed: 'abc', seats: [] });
+  it.each([
+    ['qmine', 'gen:crystal_mine:x|s=coop_mine'],
+    ['gate', 'hold:gate:forest:x'],
+  ])('cờ %s tắt → không bắt đầu', async (need, level) => {
+    const host = await pair([need]);
+    expect(host.start(info(level))).toBe(false);
+    if (need === 'gate') expect(host.replayHold('gate')).toBe(false);
+    expect(host.room.phase).toBe('lobby');
+  });
+  it('cờ mở thì bắt đầu như trước', async () => {
+    const host = await pair([]);
+    expect(host.start(info('gen:crystal_mine:x|s=coop_mine'))).toBe(true);
   });
 });

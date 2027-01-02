@@ -28,7 +28,7 @@ import { PACK_REVEAL_HOLD_MS, PACK_REVEAL_MS, packRevealFor, type PackReveal } f
 import { activeChain, chainById, chainFlag, type ChainRef } from '@/domain/quest/chain';
 import { partyRunKey, type LateResult, type MatchFacts, type SimEvent } from '@/party/rewardLog';
 import { decodeQuests, encodeQuests, pickQuests } from '@/domain/quest/specs';
-import { holdModeOf, isHoldLevel, isShortRun } from '@/domain/race';
+import { holdModeOf, isHoldLevel, isQuizLevel, isShortRun } from '@/domain/race';
 import { dropGatesOnStart, gatesToConfirm, type RunKind } from '@/domain/regionGate';
 import { storyMarkFlag } from '@/domain/commands/storyCommands';
 import { bossQuestFor, isBossOnly, missingPrereqs, nextMain, storyFlag, storyStatus } from '@/domain/story/story';
@@ -43,7 +43,7 @@ import { PRACTICE_ID, practiceView } from '@/domain/character/practice';
 import { heldItemIds } from '@/domain/trade/trade';
 import { buildSummary } from '@/party/summary';
 import { PARTY_CAP, partyCapFromQuery } from '@/party/cap';
-import { trialModes } from '@/party/modes';
+import { appSwitches, openQuests, trialModes } from '@/party/modes';
 import { changeLock, type ChangeLock } from './changeLock';
 import { CLASS_PAD } from './classPad';
 import { loadSettings, REDUCE_MOTION_QUERY, saveSettings, systemReducedMotion, type Settings } from './settings';
@@ -169,6 +169,8 @@ export interface AppState {
   bossPick: BossPickState | null;
   /** «Giữ Cổng»: bảng kết quả đang che ván (null = đang chơi). */
   holdEnd: HoldEnd | null;
+  /** Bảng thắng Đố Vui; `captain` = máy này bấm 🔁 được. */
+  quizEnd: { captain: boolean } | null;
   /** Tới giờ nhắc nghỉ: hiện hoạt hình thú cưng ngáp; mời về làng ở điểm an toàn. */
   restNudge: boolean;
   /** Vừa vào điểm an toàn (≈20 giây) — lúc đó lời mời "Về làng" bấm được. */
@@ -233,6 +235,9 @@ export const HERO_PICK_LIVE: boolean = true;
 /** TECH-103-HE: công tắc bật hệ khắc chế (#15), còn TẮT tới khi đo đạt (thẻ E7). `?he` bật thử, `?he=0` tắt; chỉ xét lúc mở ván. */
 export const HE_LIVE: boolean = false;
 export const heFlag = (search: string): boolean => (new URLSearchParams(search).get('he') ?? (HE_LIVE ? '1' : '0')) !== '0';
+/** TECH-103-HE: công tắc phản ứng hệ (#17), còn TẮT tới khi đo đạt (thẻ P7). `?hx` bật thử (cần cả `?he`), `?hx=0` tắt. */
+export const HX_LIVE: boolean = false;
+export const hxFlag = (search: string): boolean => (new URLSearchParams(search).get('hx') ?? (HX_LIVE ? '1' : '0')) !== '0';
 
 export class App {
   readonly store: Store<AppState>;
@@ -322,7 +327,7 @@ export class App {
   /** Cờ `party6` (0.9.2b, PD-538/540): tổ 6 bé ở làng / sảnh (ván vẫn ≤ 3). Mặc định TẮT = y như 0.9.1; bật thử bằng `?party6`. */
   /** TECH-101: trần phòng (`PARTY_CAP`, thử bằng `?party=5`). `?party6` giữ luật cũ (chỉ làng tới 6) tới khi sim nhận ghế 4–6 trong mê cung (T4). */
   readonly partyCap = typeof location !== 'undefined' ? partyCapFromQuery(location.search) : PARTY_CAP;
-  readonly party6 = this.partyCap > 3 || (typeof location !== 'undefined' && new URLSearchParams(location.search).has('party6'));
+  readonly party6: boolean;
   /** Cờ `coop` (0.9.3, E2-9/E2-10): nhiệm vụ đội — máy báo cờ `coop` cho phòng + chủ phòng thấy thẻ «Hai Đèn». Mặc định TẮT; bật thử bằng `?coop`. */
   /** Cờ `cls2` (0.9.6, S96-07): nghề Sát Thủ (thẻ chọn nghề + cờ `hello.f`). Mở mặc định (`CLASS_OPEN`); `?cls2=0` ép tắt. */
   readonly cls2 = classFlag('cls2', typeof location !== 'undefined' ? location.search : '');
@@ -330,13 +335,22 @@ export class App {
   readonly cls3 = classFlag('cls3', typeof location !== 'undefined' ? location.search : '');
   /** Cờ `cls4` (0.9.9, GT-1): nghề Người Gọi Thú. Mở mặc định (`CLASS_OPEN`); `?cls4=0` ép tắt. */
   readonly cls4 = classFlag('cls4', typeof location !== 'undefined' ? location.search : '');
-  readonly coop = typeof location !== 'undefined' && new URLSearchParams(location.search).has('coop');
+  /** K-310: nhiệm vụ đội đã mở trên máy này (công tắc riêng từng nhiệm vụ; `?coop` mở hết, `?coop=0` tắt). */
+  readonly coopOpen: ReadonlySet<string>;
+  /** Có ít nhất một nhiệm vụ đội mở → máy báo cờ `coop`, thẻ trò đội sáng. */
+  readonly coop: boolean;
   /** Cờ `he` (TECH-103-HE E2): ván của máy này mở có hệ; máy báo `he` cho phòng. */
   readonly he = heFlag(typeof location !== 'undefined' ? location.search : '');
+  /** Cờ `hx` (TECH-103-HE P3): ván của máy này mở có phản ứng hệ (cùng `he`); máy báo `hx` cho phòng. */
+  readonly hx = hxFlag(typeof location !== 'undefined' ? location.search : '');
   /** Cờ `gate` (US-102 🏰 Giữ Cổng): chưa ra mắt, sảnh không có dấu vết; bật thử bằng `?gate`. */
-  readonly gate = typeof location !== 'undefined' && new URLSearchParams(location.search).has('gate');
+  readonly gate: boolean;
   /** Cờ `lamp` (US-102 💡 Giữ Đèn), tách riêng với `gate`: chưa ra mắt; bật thử bằng `?lamp`. */
-  readonly lamp = typeof location !== 'undefined' && new URLSearchParams(location.search).has('lamp');
+  readonly lamp: boolean;
+  /** #55c (PD-1122): 🐾 pet đi nhặt vật bổ trợ, chưa ra mắt; bật thử bằng `?petpick`. Ván chung theo máy chủ phòng. */
+  readonly petPick: boolean;
+  /** Cờ `quiz` (#66 🧩 Đố Vui, PD-1119): chưa ra mắt; bật thử bằng `?quiz`. */
+  readonly quiz: boolean;
   private lobbyKeepTimer: ReturnType<typeof setTimeout> | null = null;
   /** Chỉ hook test (`__mca.load`): hạt giống cho màn kế tiếp (dùng một lần) — cùng hạt giống + cùng input → cùng ván. */
   nextRunSeed: string | null = null;
@@ -347,8 +361,16 @@ export class App {
     saveMode: AppState['saveMode'],
     readonly devMode: boolean,
   ) {
+    const sw = appSwitches(typeof location !== 'undefined' ? location.search : '', content.modes);
+    this.gate = sw.gate;
+    this.lamp = sw.lamp;
+    this.quiz = sw.quiz;
+    this.petPick = sw.petPick;
+    this.party6 = this.partyCap > 3 || sw.party6;
+    this.coopOpen = openQuests(content.coopQuests, typeof location !== 'undefined' ? location.search : '');
+    this.coop = this.coopOpen.size > 0;
     // Cổng của lệnh `character.change` theo cờ của app: công tắc chung + nghề chưa mở (cls2/3/4).
-    const trial = [...(this.gate ? ['gate'] : []), ...(this.lamp ? ['lamp'] : [])];
+    const trial = [...(this.gate ? ['gate'] : []), ...(this.lamp ? ['lamp'] : []), ...(this.quiz ? ['quiz'] : [])];
     if (trial.length) this.content = { ...content, modes: trialModes(content.modes, trial) };
     HERO_GATE.live = HERO_PICK_LIVE;
     for (const [id, on] of [['assassin', this.cls2], ['alchemist', this.cls3], ['beastmaster', this.cls4]] as const) HERO_GATE.locked[on ? 'delete' : 'add'](id);
@@ -382,6 +404,7 @@ export class App {
       parentOpen: false,
       bossPick: null,
       holdEnd: null,
+      quizEnd: null,
       restNudge: false,
       restSafe: false,
       ending: null,
@@ -1914,6 +1937,15 @@ export class App {
     await this.service.backupNow().catch(() => {});
   }
 
+  /** «Chơi lại» ở menu tạm dừng của Đố Vui (cảnh đang chơi gắn vào; `can` = máy này đang là chủ ván, đổi được giữa ván). */
+  quizReset: { can: () => boolean; run: () => void } | null = null;
+
+  /** Thắng Đố Vui (AC-103Q-2-7): KHÔNG gọi `completeLevel` / `claim` — không EXP, vàng, đồ, đom đóm, danh hiệu, tiến độ. */
+  quizWin(captain: boolean) {
+    this.store.set({ quizEnd: { captain } });
+    if (this.party) this.endParty(true); // giữ phòng cho 🔁 (ván mới)
+  }
+
   /** Ảnh chụp ván cho 4 dấu ở màn thua (cảnh đang chơi gắn vào). */
   holdMarks: () => { snap: { ph: 'prep' | 'wave' | 'boss' | 'won' | 'lost'; wave: number; round: number; hp: number; size: number }; waves: number } | null = () => null;
 
@@ -2090,7 +2122,7 @@ export class App {
     const facts = r.rw.find((x) => x.e['type'] === 'runFacts')?.e as unknown as MatchFacts | undefined;
     const runKey = partyRunKey(r.level, r.seed);
     // Đã có khoá đom đóm của ván = màn chơi máy này đã nhận tin thắng và trao xong (xét lại chuỗi Lời Nhắn sẽ nhảy sang bước kế).
-    if (!charId || !me || !facts || this.service.view(charId)!.grants.has(`ff:${runKey}`)) return;
+    if (isQuizLevel(r.level) || !charId || !me || !facts || this.service.view(charId)!.grants.has(`ff:${runKey}`)) return; // Đố Vui không thưởng gì (PD-1117)
     const { regionId, level } = facts;
     const region = /^gen:([a-z_]+):/.exec(r.level)?.[1];
     this.trackChain(r.level, region ? activeChain(this.content, me, region) : null);

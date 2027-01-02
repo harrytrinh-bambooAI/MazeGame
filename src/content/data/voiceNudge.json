@@ -4,7 +4,7 @@
   "repeatMs": 90000,
   "maxPerGoal": 3,
   "kinds": {
-    "village": { "goal": "Lên đường thôi", "tip": "Đi lên phía trên tới cổng Rừng nhé!" },
+    "village": { "goal": "Lên đường thôi", "tip": "Đi theo lối sáng dưới đất tới cổng nhé!" },
     "key": { "goal": "Tìm chìa khóa để mở cổng", "tip": "Đi theo mũi tên sáng nhé!" },
     "door": { "goal": "Mở cửa khóa bằng chìa", "tip": "Đi tới cửa rồi nhấn nút E!" },
     "exit": { "goal": "Ra lối thoát để lên đường", "tip": "Đi tới cổng xanh lá rồi nhấn nút E!" },

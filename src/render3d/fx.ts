@@ -52,7 +52,7 @@ export class FxView {
   private coinList: { m: THREE.Mesh; v: THREE.Vector3; t: number }[] = [];
   private coinGeo: THREE.BufferGeometry;
   private coinMat: THREE.Material;
-  private nums: { el: HTMLElement; x: number; y: number; z: number; t: number; max: number; ox?: number; oy?: number; sx: number; sy: number; w: number; h: number }[] = [];
+  private nums: { el: HTMLElement; x: number; y: number; z: number; t: number; max: number; ox?: number; oy?: number; sx: number; sy: number; w: number; h: number; still?: boolean }[] = [];
   private numLayer: HTMLElement;
   private bubble: THREE.Mesh;
   private projMat: THREE.Material;
@@ -277,7 +277,8 @@ export class FxView {
   }
 
   // ---------- số sát thương ----------
-  number(px: number, py: number, text: string | HTMLElement, color: string, big = false) {
+  /** `still`: dấu hệ khi giảm chuyển động — không bay lên, không mờ dần. */
+  number(px: number, py: number, text: string | HTMLElement, color: string, big = false, still = false) {
     if (this.nums.length > 28) this.nums.shift()!.el.remove();
     const el = document.createElement('div');
     el.className = `r3d-num${big ? ' big' : ''}`;
@@ -285,7 +286,7 @@ export class FxView {
     else el.append(text); // icon khung atlas (sao choáng K-643)
     el.style.color = color;
     this.numLayer.appendChild(el);
-    this.nums.push({ el, x: toX(px), y: 1.4, z: toZ(py), t: 0, max: big ? 1.1 : 0.85, sx: 0, sy: 0, w: 0, h: 0 });
+    this.nums.push({ el, x: toX(px), y: 1.4, z: toZ(py), t: 0, max: big ? 1.1 : 0.85, sx: 0, sy: 0, w: 0, h: 0, still });
   }
 
   private updateNumbers(dt: number, camera: THREE.Camera, w: number, h: number) {
@@ -297,7 +298,7 @@ export class FxView {
         this.nums.splice(i, 1);
         continue;
       }
-      _v.set(n.x, n.y + n.t * 1.6, n.z).project(camera);
+      _v.set(n.x, n.y + (n.still ? 0 : n.t * 1.6), n.z).project(camera);
       const px = ((_v.x + 1) / 2) * w, py = ((1 - _v.y) / 2) * h;
       // K-251229-378 (luật 14): số mới xếp so le (ngang trước, rồi lên hàng) để không che số đang bay, như FxView 2D.
       if (n.ox === undefined) {
@@ -320,7 +321,7 @@ export class FxView {
       n.sx = px + n.ox;
       n.sy = py + n.oy!;
       n.el.style.transform = `translate(${n.sx.toFixed(0)}px, ${n.sy.toFixed(0)}px) translate(-50%, -50%)`;
-      n.el.style.opacity = String(Math.max(0, 1 - n.t / n.max));
+      n.el.style.opacity = n.still ? '1' : String(Math.max(0, 1 - n.t / n.max));
     }
   }
 

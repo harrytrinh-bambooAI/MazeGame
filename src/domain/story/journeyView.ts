@@ -69,9 +69,10 @@ export function bossMissing(content: Content, c: StoryActor, regionId: string): 
 export const coopCardArt = (questId: string): string => (questId === 'coop_forest' ? 'coop_card' : `${questId}_card`);
 
 /** Nhiệm vụ phụ: trạng thái hiển thị + lý do khoá (cấp / nhiệm vụ cần làm trước). */
-export function sideRows(content: Content, c: StoryActor, regionId: string, coop = false) {
+export function sideRows(content: Content, c: StoryActor, regionId: string, coop: boolean | ReadonlySet<string> = false) {
+  const team = content.coopQuests.filter((q) => q.region === regionId && (typeof coop === 'boolean' ? coop : coop.has(q.id)));
   // PD-618a: thẻ quest đội («Hai Đèn») chỉ hiện khi cờ coop bật, ở đúng vùng; làm lại được (PD-616) nên đã xong vẫn bấm được.
-  return [...sideQuests(content, regionId), ...(coop ? content.coopQuests.filter((q) => q.region === regionId) : [])].map((q) => {
+  return [...sideQuests(content, regionId), ...team].map((q) => {
     const status = storyStatus(content, c, q);
     return { quest: q, status, need: status === 'need_prereq' ? missingPrereqs(content, c, q)[0]?.title : undefined };
   });

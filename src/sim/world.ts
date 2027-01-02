@@ -1,5 +1,6 @@
 // Thế giới mô phỏng một màn: bước cố định 60 Hz, xác định (cùng seed + cùng input → cùng kết quả).
 // Không phụ thuộc Phaser → chạy được trong test/bot. Phaser chỉ đọc trạng thái để vẽ.
+import { isQuizLevel } from '@/domain/race';
 import { regionKeyName } from '@/domain/regionKeys';
 import type { Content } from '@/content';
 import { Rng } from '@/core/rng';
@@ -252,6 +253,8 @@ export interface WorldOptions {
    * Mặc định TẮT → không gọi RNG, không thêm vật (golden không đổi một bit). Ván nhiều người: host quyết định, khách nhận qua ảnh (`bd`, `bf`).
    */
   buffDrops?: boolean;
+  /** #55c: pet đi nhặt vật bổ trợ cho chủ (`pet.ts`). Mặc định TẮT → pet đi y như cũ. Ván nhiều người: máy chủ phòng quyết. */
+  petPickup?: boolean;
   /**
    * E2-9 nhiệm vụ đội (US-092-7): bật bước `together` / `role` + `coop` trong ctx của `QuestLogic.on`. Mặc định TẮT → bước đội không hoạt động,
    * `on` nhận đúng như 0.9.1, không thêm việc mỗi tick (golden không đổi một bit). Host bật khi MỌI bé trong ván có cờ `coop`.
@@ -430,6 +433,7 @@ export class World {
     this.reactions = !!opts.reactions;
     this.coopQuests = !!opts.coopQuests;
     this.castRefund = !!opts.castRefund;
+    this.petPickup = !!opts.petPickup;
     this.buffRng = opts.buffDrops && level.regionId !== VILLAGE_ID ? new Rng(`${opts.seed}:buff`) : null;
     if (this.buffRng) this.buffNext = this.buffRng.int(0, BUFF_IDS.length - 1);
     this.engines = opts.engines ? new Engines(opts.engines) : null;
@@ -584,7 +588,7 @@ export class World {
       if (seat.petId && petDef) this.pets.push(new Pet(seat.petId, { x: hh.pos.x - TILE * 0.6, y: hh.pos.y }, petDef, i));
     });
     this.dayNight = content.combat.dayNight ?? DAY_NIGHT;
-    this.hasDayNight = content.regionById.get(level.regionId)?.hasDayNight ?? false;
+    this.hasDayNight = !isQuizLevel(level.id) && (content.regionById.get(level.regionId)?.hasDayNight ?? false);
     this.clock = clockAt(0, this.hasDayNight, this.dayNight);
     this.initRespawnSlots();
     this.vision = new Vision(this.grid, [
@@ -595,7 +599,7 @@ export class World {
       // Phòng boss luôn sáng — trẻ phải thấy rõ đòn và cột để nấp.
       ...level.spawns.filter((s) => s.kind === 'boss').map((s) => ({ pos: center(s), radius: 9 })),
     ]);
-    if (level.regionId === 'village' || this.mechs.some((m) => m.inst.lightAll)) this.vision.lightAll();
+    if (level.regionId === 'village' || isQuizLevel(level.id) || this.mechs.some((m) => m.inst.lightAll)) this.vision.lightAll();
     this.updateVision();
   }
 
@@ -1754,6 +1758,7 @@ export class World {
   readonly classKit: boolean;
   /** Hệ số quái cơ bản CREEP-X3 (null = tắt). */
   private readonly castRefund: boolean;
+  readonly petPickup: boolean;
   creep: CreepScale | null;
   /** Cấu hình quái gốc (trước khi nhân theo số người): `addSeat` dựng lại `creep` từ đây. */
   private readonly creepBase: CreepScale | null;
@@ -2110,7 +2115,7 @@ export class World {
     this.emit({ type: 'enemyHit', uid: e.uid, damage: dmg, x: e.pos.x, y: e.pos.y, killed, seat, ...(cm > 1 ? { crit: true } : {}), ...(bs > 1 ? { backstab: true } : {}), ...(mods?.engine ? { eng: true } : {}), ...(this.elements && mods?.element && !mods.engine ? { el: mods.element } : {}) });
     if (this.engines && !mods?.engine) this.engines.onHit(this, e, seat, dmg, killed);
     if (dmg > 0 && mods?.healPct) this.skillHeal(mods.healPct, this.heroes[seat]);
-    if (killed) return this.killEnemy(e, seat, true);
+    if (killed) return this.killEnemy(e, seat, !(mods?.dot && e.poisonNoKit)); // độc chỉ do phản ứng R5: không nạp Lối
     if (mods?.dot) return; // S97-13: nhịp độc chỉ trừ máu (không hit-stop, không đẩy, không hurt, không choáng)
     // S97-13 chiêu Độc: bám độc + chậm theo quái (vắng mods → không vào nhánh, đường cũ y nguyên).
     if (mods?.poison) this.applyPoison(e, mods.poison, seat, e);
@@ -2173,6 +2178,13 @@ export class World {
     if (killed) this.killEnemy(e, seat, false);
   }
 
+  /** 1.0.3 #17 R5: lây một lớp độc (không hệ, không khắc chế). Quái chỉ có độc của phản ứng thì nhịp hạ quái không kích Lối. */
+  reactionPoison(e: Enemy, ms: number, seat: number) {
+    const only = e.poisonStacks <= 0 || e.poisonNoKit;
+    this.applyPoison(e, { stacks: 1, ms }, seat, e);
+    e.poisonNoKit = only;
+  }
+
   /**
    * S97-13 độc bám quái / boss (TECH-DUOC-SI-097 §3, §11 B2, B9). Một mốc `poisonUntil` + một `poisonStacks` chung (nhiều bé cùng quái giữ `poisonDmg` lớn nhất).
    * Nhịp đầu tại T0 + POISON_TICK_MS (chỉ khi mới dính); thêm lớp giữa hai nhịp không dời `poisonNextAt`. `poisonDmg` chốt lúc bám (buff Sức Mạnh, hệ, bản sắc),
@@ -2181,6 +2193,7 @@ export class World {
   applyPoison(t: PoisonFields, p: PoisonSpec, seat: number, e?: Enemy, chain?: PoisonChain, fromZone = false) {
     const h = this.heroes[seat];
     if (!h) return;
+    if (e) e.poisonNoKit = false;
     const now = this.time;
     const cap = Math.min(POISON_MAX_STACKS, p.max ?? POISON_MAX_STACKS);
     if (t.poisonStacks <= 0 || t.poisonUntil < now - TIME_EPS) { // đúng khung hết hạn vẫn còn: nhịp cuối chưa chạy
@@ -3043,11 +3056,16 @@ export class World {
   private pickUpBuffs(h: Hero) {
     for (let i = this.buffDrops.length - 1; i >= 0; i--) {
       const d = this.buffDrops[i]!;
-      if (Math.hypot(d.x - h.pos.x, d.y - h.pos.y) > h.radius + BUFF_PICKUP_PAD) continue;
-      this.buffDrops.splice(i, 1);
-      this.applyBuff(h, d.kind);
-      this.emit({ type: 'buffTaken', id: d.id, kind: d.kind, x: d.x, y: d.y, seat: h.seat });
+      if (Math.hypot(d.x - h.pos.x, d.y - h.pos.y) <= h.radius + BUFF_PICKUP_PAD) this.takeBuff(h, i);
     }
+  }
+
+  /** K-393: `h` nhận vật thứ `i` (bé tự chạm, hoặc pet nhặt hộ chủ — #55c). */
+  takeBuff(h: Hero, i: number) {
+    const [d] = this.buffDrops.splice(i, 1);
+    if (!d) return;
+    this.applyBuff(h, d.kind);
+    this.emit({ type: 'buffTaken', id: d.id, kind: d.kind, x: d.x, y: d.y, seat: h.seat });
   }
 
   /** K-393: áp vật bổ trợ cho `h`. Có thời lượng: nhặt lại = làm mới hạn từ bây giờ (không chồng). */
@@ -3158,7 +3176,9 @@ export class World {
     const h = this.heroes[i];
     if (!h) return false;
     if (!h.removed) return true;
-    return this.time - (this.seatGoneAt.get(i) ?? this.time) < COOP_AWAY_MS;
+    // K-260101-329: máy vừa lên làm chủ chỉ thấy cờ `removed` từ ảnh mạng, chưa có giờ rời → tính từ lần xét đầu (không thì ghế đã rời «còn mặt» mãi).
+    if (!this.seatGoneAt.has(i)) this.seatGoneAt.set(i, this.time);
+    return this.time - this.seatGoneAt.get(i)! < COOP_AWAY_MS;
   }
 
   /** E2-9: bước đội đã (hoặc phải) hạ về dạng một người: đã chốt, hoặc thiếu bé có mặt (n = 1, đội thiếu người, rớt ≥ 5 s). */
@@ -3379,7 +3399,7 @@ export class World {
     }
     const exit = this.exits.find(near);
     if (exit) {
-      if (this.boss?.alive) this.emit({ type: 'exitLocked', spawnId: exit.id, seat: h.seat });
+      if (this.boss?.alive || this.exitSealed) this.emit({ type: 'exitLocked', spawnId: exit.id, seat: h.seat });
       else this.emit({ type: 'exitReached', spawnId: exit.id, seat: h.seat });
     }
   }
@@ -3612,8 +3632,14 @@ export class World {
     this.updateVision();
   }
 
+  /** Phòng Đố Vui: cổng đóng tới khi xong cả gương lẫn đèn (AC-103Q-2-6). */
+  get exitSealed(): boolean {
+    return isQuizLevel(this.level.id) && this.quests.some((q) => !isComplete(q));
+  }
+
   /** Mục tiêu chính hiện tại (chữ cho HUD). */
   mainObjective(): string {
+    if (isQuizLevel(this.level.id)) return this.exitSealed ? 'Cùng xoay gương và bật đèn theo thứ tự.' : 'Xong cả hai, cả đội ra cổng';
     if (this.level.id === 'village') return 'Làng Đom Đóm · đi tới cổng Rừng (phía trên) để lên đường';
     if (this.boss?.alive) return this.boss.echo ? `Thắng ${this.boss.displayName}, rồi ra cổng` : `Thanh tẩy ${this.boss.spec.name}, rồi ra cổng`;
     const locked = this.doors.filter((d) => this.grid.get(d.tx, d.ty) === Tile.Door).length;

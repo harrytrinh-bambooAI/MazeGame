@@ -3,7 +3,9 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { ModeDef } from '@/content';
+import { SOON_MODE } from '@/domain/lockLines';
 import { appModes } from '@/party/modes';
+import { lockAttrs } from './lockNote';
 import './modePicker.css';
 
 /** PD-912: tối đa 5 thẻ một trang. */
@@ -30,6 +32,8 @@ export interface ModePickerProps {
   /** Cờ app đang bật trên máy (xem `appModes`). */
   on: Parameters<typeof appModes>[1];
   value: string | null;
+  /** US-103-PHAN-KHOA: trò chưa mở (`soonModes`) — thẻ khoá đứng sau, bấm nghe câu hẹn, không bao giờ được chọn. */
+  soon?: readonly (ModeDef & { lockLine?: string })[] | undefined;
   onPick: (m: ModeDef) => void;
   /** Đang đếm 3-2-1 hoặc đang trong ván: thẻ xám + 🔒, chạm không đổi. */
   locked?: boolean;
@@ -42,11 +46,12 @@ export interface ModePickerProps {
   footEnd?: ComponentChildren;
 }
 
-export function ModePicker({ modes, on, value, onPick, locked, party = 0, children, footStart, footEnd }: ModePickerProps) {
+export function ModePicker({ modes, on, value, onPick, locked, party = 0, children, footStart, footEnd, soon = [] }: ModePickerProps) {
   const shown = appModes(modes, on);
+  const cards = [...shown, ...soon.filter((m) => !shown.some((x) => x.id === m.id))];
   const picked = pickedMode(shown, value);
   const at = Math.max(0, shown.findIndex((m) => m === picked));
-  const pages = Math.max(1, Math.ceil(shown.length / MODE_PAGE));
+  const pages = Math.max(1, Math.ceil(cards.length / MODE_PAGE));
   const [page, setPage] = useState(() => Math.floor(at / MODE_PAGE));
   // Lựa chọn đổi từ ngoài (vd trò bị ẩn) thì đứng ở trang có thẻ đó.
   useEffect(() => setPage(Math.floor(at / MODE_PAGE)), [picked?.id]);
@@ -62,8 +67,18 @@ export function ModePicker({ modes, on, value, onPick, locked, party = 0, childr
   };
   return (
     <div class="mp">
-      <div class="mp-cards" role="radiogroup" aria-label="Chọn cách chơi" style={{ '--n': Math.min(shown.length, MODE_PAGE) }}>
-        {shown.slice(p * MODE_PAGE, (p + 1) * MODE_PAGE).map((m) => (
+      <div class="mp-cards" role="radiogroup" aria-label="Chọn cách chơi" style={{ '--n': Math.min(cards.length, MODE_PAGE) }}>
+        {cards.slice(p * MODE_PAGE, (p + 1) * MODE_PAGE).map((m) => !shown.includes(m) ? (
+          <button key={m.id} type="button" data-nav role="radio" class="mp-card is-locked" data-testid={`mode-card-${m.id}`} aria-label={`${m.name}, chưa mở`} aria-checked={false} {...lockAttrs(soon.find((x) => x.id === m.id)?.lockLine ?? SOON_MODE)}>
+            <ModePic art={m.card} icon={m.icon} />
+            <span class="mp-n">👤 {seatText(m)}</span>
+            <span class="mp-lb">
+              <i aria-hidden="true">{m.icon}</i>
+              {m.name}
+            </span>
+            <i class="mp-badge lock">🔒</i>
+          </button>
+        ) : (
           <button
             key={m.id}
             type="button"

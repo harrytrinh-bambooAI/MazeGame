@@ -50,6 +50,7 @@ export const partyWorldCap = (room: LanSession['room']): number => room.cap ?? M
  * nên máy vào sau cũng bỏ qua (K-260101-10).
  */
 export function partyCoop(info: PartyInfo, room: LanSession['room'], meCoop: boolean): boolean {
+  if (info.start.cq !== undefined) return meCoop && info.start.cq; // K-260101-329: theo chủ phòng lúc Bắt đầu
   return coopForParty(countedSeats(info, room), room, meCoop);
 }
 
