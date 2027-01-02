@@ -4,6 +4,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Làng (bản 1.0.3): cổng Đầm Lầy Sương và Thành Cổ Bánh Răng khi đã mở có màu sáng hơn, dễ thấy hơn trên sàn (K-260101-468).
+- Sửa lỗi lưu: máy còn bản game cũ nhập lại ID không còn đè mất phần bé vừa chơi trên máy đã lên bản mới. Máy cũ vẫn chơi được trên máy, lưu lên máy chủ lại sau khi lên bản mới.
+- Thêm bài kiểm tự động cho 17 ca chặn còn thiếu (Làng 5 vùng và hai ô vật phẩm); một ca đang đỏ: mảng sàn vùng nằm dưới thảm khu dịch vụ.
 - Làng (bản 1.0.3): bỏ hai ngũ giác vàng ở viền vùng Lâu Đài Nhật Nguyệt vì bé dễ tưởng là đồ nhặt được (K-260101-464).
 - Chơi chung: ở Làng cùng cả đội, mở sảnh rồi bấm «↩ Về đội» không còn làm bé bị tách khỏi đội.
 - Ô vật phẩm: giữ để đổi món rồi chạm ngay thì dùng được, không còn bị bỏ qua lần chạm đầu (K-260101-455).
@@ -19,6 +21,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Bài kiểm Phép Kích Phép tầng 3 (K-260101-445).
 - Bài kiểm 1.0.3: sửa bài theo kỳ vọng mới (đội trưởng mất sóng, 2–3 bé, bé nữ) và thêm bài chạm bệ ở Làng (K-260101-445).
 - (Kiểm thử) Thêm bài kiểm nâng bản 0.9.6 lên 1.0.3 trên cùng một máy: giữ nguyên bé, vàng, đồ; tìm ra một ca hai máy cùng ID có thể mất phần chơi.
+- Sửa lỗi lưu: máy đời cũ (iPhone, iPad dưới iOS 16.4) có rất nhiều đồ nay vẫn gửi được bản lưu lên máy chủ, không còn nguy cơ mất đồ khi nhập lại ID.
 - Kiểm thử 1.0.3: chạy lại 8 ca chặn còn đỏ, cả 8 đạt; sửa hai bài viết sai (Chế tạo / bán đồ ở ngăn Balo, đường về sảnh sau ván đội). Game không đổi.
 - Bản tải nhẹ hơn khoảng 27 MB: nén lại hình PNG, từng điểm ảnh giữ nguyên; lần dựng hình sau cũng nén kiểu này (K-260101-449).
 - Sảnh chơi cùng trên điện thoại có lề tai thỏ: nút đổi đồ không còn thò ra ngoài mép an toàn (K-260101-459).

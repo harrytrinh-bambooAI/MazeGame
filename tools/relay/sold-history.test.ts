@@ -14,7 +14,7 @@ const mem = () => {
 };
 
 it('máy đang kẹt 413: mở nhân vật rồi đồng bộ là đẩy lên được', async () => {
-  const api = createAccountApi({ originAllowed: () => true, clientIp: () => '10.0.0.1' });
+  const api = createAccountApi({ originAllowed: () => true, clientIp: () => '10.0.0.1', maxBytes: MAX_SAVE_BYTES }); // trần thô 512 KB như máy chủ đang chạy
   const server = createServer((q, s) => void api.handle(q, s, (q.url ?? '').split('?')[0]!));
   await new Promise<void>((ok) => server.listen(0, '127.0.0.1', ok));
   vi.stubGlobal('CompressionStream', undefined); // máy không nén được (PD-849): vẫn trần 512 KB
