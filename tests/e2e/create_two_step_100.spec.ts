@@ -88,6 +88,24 @@ test('DN-9 · 667×375: chọn Bơ nữ + Pháp sư, vào Làng đúng bé và n
   await shot(page, 'after-village-667');
 });
 
+test('K-260101-264 · đã bấm 👧 Nữ thì đổi bé không tự về nam; chưa bấm thì giới đi theo bé', async ({ page }) => {
+  await page.setViewportSize({ width: 667, height: 375 });
+  await open(page);
+  await page.getByTestId('kid-kem').click();
+  await pressed(page, 'gender-female'); // chưa bấm giới: theo bé (AC-100-1-3)
+  await page.getByTestId('kid-sua').click();
+  await pressed(page, 'gender-male');
+  await page.getByTestId('gender-female').click();
+  for (const k of ['bo', 'kem', 'sua']) {
+    await page.getByTestId(`kid-${k}`).click();
+    await pressed(page, 'gender-female');
+  }
+  await page.getByTestId('next-step').click();
+  await page.getByTestId('start').click();
+  await expect.poll(async () => (await hero(page).catch(() => null))?.gender, { timeout: 120_000 }).toBe('female');
+  await shot(page, 'nu-vao-game');
+});
+
 test('DN-9 · bàn phím: Enter, Enter vào game; Esc quay lại bước 1; tên đã gõ được giữ khi đổi bé', async ({ page }) => {
   await page.setViewportSize({ width: 667, height: 375 });
   await open(page, '&cls2=0&cls3=0&cls4=0');

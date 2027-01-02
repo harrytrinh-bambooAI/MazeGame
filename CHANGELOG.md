@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Tạo bé mới: đã bấm «Nữ» (hoặc «Nam») thì giữ nguyên khi chạm thẻ bé hay thẻ nghề khác; trước đây chạm thẻ Sữa, Bơ là tự về Nam mà không báo (K-260101-264).
 - Máy tính: rê chuột lên nút chiêu J, K, L là hiện thẻ mô tả chiêu, không cần giữ chuột (K-260101-225).
 - Bé nghề thêm sau vào màn không còn giữ thừa bộ hình nghề gốc trong bộ nhớ khi hình riêng của bé đã có sẵn (K-260101-225).
 - Thẻ thông tin bạn hiện đủ 12 ô đồ: trước đây thiếu ô Nhẫn 2 và Áo choàng nên món bạn đang mặc ở hai ô đó không thấy (K-260101-225).
