@@ -1,5 +1,5 @@
 // E2-10 (DEVREADY-093-D2 AC-E2-10-1/4/6/7/8; PD-610..615) + R2 (Ben REVIEW-E2-9): dữ liệu quest đội Rừng «Hai Đèn» và kiểm lúc nạp.
-import { readFileSync } from 'node:fs';
+import { achievementMods, keepsakes } from '@/domain/character/collection';
 import { getContent } from '@/content';
 import { StoryStageSchema } from '@/content/schemas';
 import { COOP_ROLES } from '@/core/coop';
@@ -39,9 +39,11 @@ describe('E2-10 dữ liệu coop_forest (AC-E2-10-1)', () => {
     expect(txt).not.toMatch(/đếm ngược|streak|xếp hạng/i);
   });
 
-  it('cosmetic không vào KEEPSAKES / bộ sưu tập kỷ vật', () => {
-    const src = readFileSync('src/domain/character/collection.ts', 'utf8');
-    expect(src).not.toContain('giu_den');
+  // PD-615: không phải kỷ vật, không cộng chỉ số. PD-1067 (AC-103N-4-7): vẫn hiện ở Bộ sưu tập như danh hiệu (titles.test.ts).
+  it('cosmetic không vào KEEPSAKES, không cộng chỉ số', () => {
+    const c = { flags: { 'title:giu_den': true as const } };
+    expect(keepsakes(content, c).filter((x) => x.owned)).toEqual([]);
+    expect(achievementMods(content, c)).toEqual([]);
   });
 });
 
