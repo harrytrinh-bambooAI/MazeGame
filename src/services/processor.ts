@@ -88,6 +88,9 @@ export interface ProcessorOptions {
 
 export class CommandProcessor {
   private sessions = new Map<string, Session>();
+  /** Đang ghi đè dữ liệu của bé (`exclusive`): `open` đợi. */
+  private held = new Map<string, Promise<unknown>>();
+  private closes = new Map<string, number>();
   private now: () => number;
 
   constructor(
@@ -99,13 +102,18 @@ export class CommandProcessor {
   }
 
   async open(charId: string): Promise<CharacterView | null> {
-    const existing = this.sessions.get(charId);
-    if (existing) return existing;
-    const state = await this.storage.loadCharacterState(charId);
-    if (!state) return null;
-    const s = new Session(state);
-    this.sessions.set(charId, s);
-    return s;
+    for (;;) {
+      for (let h; (h = this.held.get(charId)); ) await h;
+      const existing = this.sessions.get(charId);
+      if (existing) return existing;
+      const closed = this.closes.get(charId);
+      const state = await this.storage.loadCharacterState(charId);
+      if (this.closes.get(charId) !== closed) continue; // bị đóng trong lúc đọc: bản vừa đọc có thể đã cũ
+      if (!state) return null;
+      const s = this.sessions.get(charId) ?? new Session(state);
+      this.sessions.set(charId, s);
+      return s;
+    }
   }
 
   view(charId: string): CharacterView | undefined {
@@ -116,7 +124,24 @@ export class CommandProcessor {
   close(charId: string): Promise<unknown> {
     const s = this.sessions.get(charId);
     this.sessions.delete(charId);
+    this.closes.set(charId, (this.closes.get(charId) ?? 0) + 1);
     return s?.queue ?? Promise.resolve();
+  }
+
+  /**
+   * Ghi đè / xoá dữ liệu của các bé: đóng phiên, đợi lệnh đang ghi dở, rồi mới chạy `op`. Trong lúc đó `open` đợi,
+   * nên không ai giữ được phiên đọc từ dữ liệu cũ (K-260101-439). `op` không được gọi `open` cho chính các bé này.
+   */
+  exclusive<T>(charIds: string[], op: () => Promise<T>): Promise<T> {
+    const waits = charIds.flatMap((id) => [this.held.get(id), this.close(id)]);
+    const run = Promise.all(waits).then(op);
+    const done: Promise<void> = run
+      .catch(() => {})
+      .then(() => {
+        for (const id of charIds) if (this.held.get(id) === done) this.held.delete(id);
+      });
+    for (const id of charIds) this.held.set(id, done);
+    return run;
   }
 
   /** Lệnh của cùng một nhân vật chạy tuần tự, kể cả khi bị gửi dồn dập. */
