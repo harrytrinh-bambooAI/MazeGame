@@ -3436,6 +3436,11 @@ html[data-pad-nav] [data-nav]:focus {
 #ui:has([data-testid='victory']) .toasts .toast { padding: 3px 10px; font-size: 13px; line-height: 1.2; }
 #ui:has([data-testid='victory']) .toasts .toast:not(:last-child) { display: none; }
 
+/* PD-1046: màn tạo bé có nút «▶ Chơi» / «Chọn nghề» ở nửa dưới → thông báo nhanh lên mép trên. */
+#ui:has(.lobby-play) .toasts {
+  top: max(4px, var(--sa-t, 0px)); bottom: auto; left: 50%; right: auto; transform: translateX(-50%);
+}
+
 /* HOTFIX 0.7.3 (UR-15): thẻ người chơi — vòng chọn bao cả thẻ (trước: vòng trong của nút tên cắt ngang dòng phụ). */
 .account-main:focus-visible, .account-main:focus { outline: none; box-shadow: none; }
 .account:focus-within { box-shadow: 0 0 0 3px var(--cyan); }
