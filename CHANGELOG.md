@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chơi chung: hộp thoại kết truyện hay thẻ hướng dẫn không còn đè lên màn thắng; đọc xong thì màn thắng hiện trọn.
 - Giọng đọc: 39 câu hướng dẫn không còn nói tên phím bàn phím, đúng cho cả chạm, tay cầm và bàn phím; tay cầm ghi «Gạt cần trái để đi» (K-260101-427, 428).
 - Kiểm thử: sửa bài tự động nhiệm vụ đội (xe mỏ đứng giữa đường, đo rung, về phòng sau ván) — các ca đỏ nay đạt, game không đổi (K-260101-405).
 - Giọng đọc không còn nêu tên phím (39 câu mới; chưa có tệp giọng mới thì vẫn phát tệp cũ). Chữ «Dùng» trong tranh hướng dẫn nằm gọn trong nút tròn.
