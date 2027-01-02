@@ -18,3 +18,8 @@ export function elementMark(w: { elements: boolean; content: Content }, e: { def
   const color = el ? w.content.skillFx.elements[el]?.palette[TONE[el] ?? 1] : undefined;
   return el && icon && color ? { el, icon, color } : null;
 }
+
+/** Hai hình hệ ghép của phản ứng `id` (`combat.reactions.pairs`); không có phản ứng đó → ''. */
+export function reactIcons(content: Content, id: string): string {
+  return content.combat.reactions?.pairs.find((p) => p.id === id)?.els.map((el) => ELEMENT_ICON[el] ?? '').join('') ?? '';
+}

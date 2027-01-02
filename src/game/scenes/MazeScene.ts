@@ -89,7 +89,7 @@ import { shouldAutoRead, speech } from '@/app/speech';
 import { sayHold } from '@/app/holdVoice';
 import { PartyMarks } from '../view/partyMarks';
 import { lookSeat } from '../view/seatLook';
-import { bigParty, leftSeat } from '../view/seats';
+import { bigParty, leftSeat, SEAT_COLORS } from '../view/seats';
 import type { HudScene } from './HudScene';
 import { BeastView } from '../view/beastView';
 import { ghostAtlas, MAX_GHOSTS, RaceView } from '../view/RaceView';
@@ -503,6 +503,8 @@ export class MazeScene extends Phaser.Scene {
         mySeat: () => this.mySeat,
         clsOf: (seat) => (seat === this.mySeat ? app.character?.classId : this.party?.info.profiles[seat]?.cls),
         toast: (t) => app.toast(t, 'reward'),
+        heroSprite: (seat) => this.heroViews[seat]?.sprite,
+        seatColor: (seat) => SEAT_COLORS[this.party ? lookSeat(this.party.lookParty, seat) : seat]!,
       },
       content.juice,
       content.combat.hero.radius,
@@ -1335,7 +1337,7 @@ export class MazeScene extends Phaser.Scene {
     // Vật nhiệm vụ chung đội (PD-475): mọi máy báo HUD vẽ chip "ai nhặt" (HUD tự lọc n=1 / sự kiện không phải nhặt).
     if (ev.type === 'keyTaken' || ev.type === 'questProgress') this.events.emit('teamPickupEv', ev);
     const cue = eventSfx(ev.type, actor.ranged);
-    if (cue && !replay) sfx.play(cue);
+    if (cue && !replay && !(ev.type === 'enemyHit' && ev.rx)) sfx.play(cue); // phản ứng hệ có tiếng riêng (P4)
     switch (ev.type) {
       case 'heroAttack': {
         if (mine) app.coach.signal('attack');
@@ -1494,6 +1496,7 @@ export class MazeScene extends Phaser.Scene {
         sfx.step();
         break;
       case 'enemyHit':
+        if (ev.rx) break; // không phải đòn vũ khí: không hình trúng, không đụng thước cỗ máy
         this.dummyViews?.get(ev.uid)?.hit(now, !!app.store.get().settings.reduceMotion);
         if (ev.seat === undefined || ev.seat === this.mySeat) {
           if (ev.eng) this.gaugeHit.shown = ++this.gaugeHit.pending;

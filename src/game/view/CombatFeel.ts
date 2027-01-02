@@ -10,6 +10,8 @@ import type { World } from '@/sim/world';
 import { frameSource } from '../assets/AssetLoader';
 import type { Sfx } from '../audio/Sfx';
 import { DEPTH, ZOOM, layout } from '../config';
+import { SEAT_COLORS } from './seats';
+import { ReactFx } from './reactFx';
 import { cameraZoomFactor, isPhoneCanvas } from '../viewport';
 import { pickTrialTile, TrialTimer, type TrialPick } from '../skillTrial';
 import type { BuffId } from '@/sim/buffs';
@@ -46,6 +48,9 @@ export interface FeelHost {
   mySeat: () => number;
   clsOf: (seat: number) => string | undefined;
   toast: (text: string) => void;
+  /** Phản ứng hệ: hình bé ở chỗ `seat` và màu ghế của bé đó (viền khi hai bé ghép). */
+  heroSprite?: (seat: number) => { x: number; y: number } | undefined;
+  seatColor?: (seat: number) => number;
 }
 
 export interface TrialSetup {
@@ -68,6 +73,7 @@ export class CombatFeel {
   /** Số lần né hoàn hảo trong lượt (test/thống kê, chỉ hình). */
   perfectDodges = 0;
   private elementCueAt = -Infinity;
+  private rfx: ReactFx | null = null;
   // Pin kỹ năng
   readonly trial = new TrialTimer();
   trialPos: { x: number; y: number } | null = null;
@@ -100,7 +106,17 @@ export class CombatFeel {
     const fx = this.h.fx();
     const j = this.j;
     switch (ev.type) {
+      case 'react':
+        this.reactFx()?.react(ev);
+        return true;
       case 'enemyHit': {
+        // AC-103R-2-2: sát thương phản ứng không thêm số, không tính là đòn của bé (không khựng / rung / chuỗi).
+        if (ev.rx) {
+          fx.debris(ev.x, ev.y, this.debrisColor(), j.particles.hit);
+          this.h.enemyView(ev.uid)?.flash(now, j.flashMs, this.h.reduceMotion());
+          return true;
+        }
+        if (ev.el) this.reactFx()?.mark(ev.uid, ev.el);
         // AC-103E-2-3: đòn có hệ của bé máy này → ▲ số to / ▽ số xám nhỏ + tiếng riêng. `el` chỉ có khi ván bật hệ.
         const foe = mine && ev.el ? this.h.world().enemies.find((e) => e.uid === ev.uid) : undefined;
         const adv = foe ? Math.sign(this.h.world().elementMul(ev.el, foe) - 1) : 0;
@@ -147,6 +163,27 @@ export class CombatFeel {
       default:
         return false;
     }
+  }
+
+  /** Chỉ tạo khi ván có phản ứng hệ (`hx`); tắt thì không thêm vật nào. */
+  private reactFx(): ReactFx | null {
+    const w = this.h.world();
+    if (!w.reactions || !w.elements) return null;
+    return (this.rfx ??= new ReactFx(
+      {
+        scene: this.h.scene,
+        now: () => this.h.world().time,
+        reduceMotion: () => this.h.reduceMotion(),
+        sfx: () => this.h.sfx(),
+        enemy: (uid) => {
+          const v = this.h.enemyView(uid);
+          return v?.sprite.visible && this.h.world().enemies.some((e) => e.uid === uid && e.alive) ? v.sprite : null;
+        },
+        hero: (seat) => this.h.heroSprite?.(seat),
+        seatColor: (seat) => this.h.seatColor?.(seat) ?? SEAT_COLORS[seat] ?? 0xffffff,
+      },
+      w.content,
+    ));
   }
 
   private elementCue(cue: 'elemUp' | 'elemDown') {
@@ -223,6 +260,8 @@ export class CombatFeel {
     this.updateZoom(w);
     this.updateTrial(w, me, hv);
     this.updateBuffs(w);
+    if (w.reactions && w.elements) this.rfx?.frame();
+    else this.rfx?.clear();
   }
 
   // ───────────── Vật bổ trợ (K-393) ─────────────

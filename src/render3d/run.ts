@@ -19,7 +19,7 @@ import { STEP_MS, World, type WorldSnapshot } from '@/sim/world';
 import { BossView3, EnemyView3, HeroView3, PetView3 } from './actors';
 import { FollowCamera } from './camera';
 import { domIcon } from '@/game/input/TouchControls';
-import { elementMark } from '@/game/view/elementMarks';
+import { elementMark, reactIcons } from '@/game/view/elementMarks';
 import { engineClipRadius, EngineParticleBudget, engineStyleOf, tierFx, type EngineStyle } from '@/game/view/engineFx';
 import { FxView } from './fx';
 import { Hud3 } from './hud';
@@ -103,6 +103,7 @@ export class Render3dRun {
       seed: this.runId,
       ...(engines ? { engines } : {}),
       ...(app.he ? { elements: true } : {}),
+      ...(app.hx ? { reactions: true } : {}),
       heroStats: characterStats(content, { ...char, classKit: CLASS_KIT_LIVE, setTier: SET_TIER_LIVE }, view.items),
       petId: char.petId,
       heroGear: characterGear(content, char, view.items, SET_TIER_LIVE),
@@ -318,6 +319,8 @@ export class Render3dRun {
     fx.burst(x, y, second, Math.floor(n / 2), 5);
   }
 
+  private reactAt: number[] = [];
+
   private onEvent(ev: SimEvent) {
     const { app, fx } = this;
     const w = this.world;
@@ -371,7 +374,19 @@ export class Render3dRun {
       case 'gearShield':
         if (ev.absorbed === 0) fx.number(ev.x, ev.y, `Khiên +${ev.amount}`, '#2DE2FF');
         break;
+      case 'react': {
+        // P4 bản 3D: hai hình hệ ghép tại chỗ nổ (chưa có hình quay quanh, chưa có tiếng); gộp như bản 2D.
+        this.reactAt = this.reactAt.filter((t) => now - t < 1000);
+        if (this.reactAt.length >= (fx.reduceMotion ? 3 : 6)) break;
+        this.reactAt.push(now);
+        fx.number(ev.x, ev.y - 40, reactIcons(app.content, ev.id), '#FFFFFF', true, fx.reduceMotion);
+        break;
+      }
       case 'enemyHit': {
+        if (ev.rx) {
+          this.enemies.get(ev.uid)?.flash(now);
+          break;
+        }
         // AC-103E-2-3: đòn có hệ → ▲ chữ to / ▽ chữ xám. Bản 3D chưa có lớp tiếng trúng đòn.
         const foe = ev.el ? w.enemies.find((e) => e.uid === ev.uid) : undefined;
         const adv = foe ? Math.sign(w.elementMul(ev.el, foe) - 1) : 0;
