@@ -1,4 +1,4 @@
-Phiên bản: v1.08 · 2027-01-02
+Phiên bản: v1.09 · 2027-01-02
 
 # 1.0.2 · Chế độ «Giữ Đèn» (giữ Đèn Trụ giữa map) · User Story + AC Dev-Ready
 
@@ -132,6 +132,8 @@ Một ván của 3 bé dài 3–5 phút (PD-907). Chơi một mình thì mỗi �
 | AC-102D-5-8 | PD-875 · GC 5-9 · PD-904 | Đội 2–3, cả đội cùng ngã, Đèn còn máu | Chờ | Không đặt lại màn; quái vẫn đi tới Đèn; bé lần lượt tự dậy; chỉ thua khi Đèn về 0; cả đội ngã một lần khi Đèn còn đầy không tự làm thua | vitest sim |
 | AC-102D-5-9 | GC 5-12 · PD-613 · PD-1061 | Bảng thắng, đội ≥ 2 | Đội trưởng rời hẳn; bé được đưa lên đội trưởng có máy chơi được trò | Trong 2 giây trên máy chủ chuyển tiếp cục bộ, 🔁 của bé đó sáng (mất ⏳) và bấm được; bé khác vẫn ⏳ | e2e đổi chủ ở bảng thắng |
 | AC-102D-5-10 | GC 5-13 · PD-1061 | Bảng thắng, đội ≥ 2 | Đội trưởng rời hẳn; bé được đưa lên đội trưởng có máy **thiếu** trò đó | Không đổi cách chọn đội trưởng. Các bé ở bảng thắng: 🔁 giữ ⏳, chạm đọc V8; **🏠 luôn bấm được**; 0 lỗi console. Đội trưởng mới thấy thẻ 🔄, 🚀 mờ cho tới khi đổi cách chơi (AC-102A-5-2); đổi rồi bấm 🚀 thì bé được xếp vào nhóm vào ván được | e2e: đội trưởng mới là máy thiếu cờ |
+| AC-102D-5-11 | PD-1192 · GC 5-14 | Bảng thắng, phòng 2 hoặc 3–6 bé; đội trưởng **mất sóng** (không bấm rời), còn ít nhất một bạn đang nối | Bạn chờ | Trong hạn giữ chỗ 150 s: bạn thấy «⏳ Chờ đội trưởng…», không có nút đi tiếp; 🚪 «Rời đội» luôn bấm được (về Làng, thưởng ván vừa thắng giữ nguyên). Hết hạn (đo: ≤ 170 s từ lúc mất sóng): bạn đang nối ở chỗ nhỏ nhất lên đội trưởng, trong 2 s hết ⏳, hiện nút đi tiếp (▶ / 🔁 theo chế độ) bấm được và 🏡 «Về làng»; bạn khác vẫn ⏳; 0 lỗi console. Phòng 2 bé giống phòng đông | e2e đổi chủ ở bảng thắng (máy chủ thử đặt hạn ngắn được) |
+| AC-102D-5-12 | PD-1192 · GC 5-14 | Như trên | Đội trưởng nối lại trong 150 s | Vẫn là đội trưởng; bấm đi tiếp thì bạn đang chờ vào ván mới cùng, mỗi bé không nhận thưởng ván cũ lần hai | e2e |
 
 ### US-102D-6 · Thưởng
 
@@ -337,6 +339,7 @@ Chưa chạy game. Mã «Giữ Cổng» ở `origin/wk/102-int`; phần «dùng 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.09 | 2027-01-02 | K-260101-379: +AC-102D-5-11, 5-12 đội trưởng mất sóng ở bảng thắng (PD-1192) | (PO) Mia |
 | v1.08 | 2027-01-02 | K-260101-371: AC-102D-7-2 thêm ngoại lệ phòng 2 bé (PD-1189) | (PO) Mia |
 | v1.07 | 2027-01-02 | K-260101-254: PD-1061..1065: +AC-102D-2-10..2-13, +5-9, 5-10, 7-11; 7-4 thêm PD-1049; 7-7 (PD-1063). 70 AC | (PO) Mia |
 | v1.06 | 2027-01-02 | K-260101-234: PD-1050..1060 (quái phá Đèn, nhịp nhóm, ngưỡng, kẹt, phòng, ⏸, giọng, vòng sáng, thưởng khi đứt lúc thắng, 🔁, trỏ số). Số AC không đổi (63) | (PO) Mia |

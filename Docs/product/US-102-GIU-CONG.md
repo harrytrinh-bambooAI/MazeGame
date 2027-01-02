@@ -1,4 +1,4 @@
-Phiên bản: v1.18 · 2027-01-02
+Phiên bản: v1.19 · 2027-01-02
 
 # 1.0.2 · Chế độ «Giữ Cổng» (map riêng kiểu thủ thành) · User Story + AC Dev-Ready
 
@@ -176,6 +176,8 @@ Không mở ở bản này (PD-884). Không viết AC chơi 4–6; chỉ có AC 
 | AC-102-5-11 | PD-878 · PD-631 | Màn thua, đội 1–3 | Đội trưởng bấm 🔁; khách nhìn và chạm nút 🔁 | Ván dựng lại: cổng 100, đợt 1 ở quãng chuẩn bị, mọi bé đầy máu và mana, hồi chiêu về 0, đứng ở chỗ vào; quái, đạn, thú triệu hồi, vùng hiệu ứng của ván cũ mất; bình đã uống không trả. Khách thấy 🔁 mờ kèm ⏳, chạm thì đọc V8, ván không dựng lại; đổi chủ thì chủ mới có 🔁 sáng | vitest + e2e 2 máy |
 | AC-102-5-12 | PD-613 · PD-1061 | Bảng thắng, đội ≥ 2 | Đội trưởng rời hẳn; bé được đưa lên đội trưởng có máy chơi được trò | Trong 2 giây trên máy chủ chuyển tiếp cục bộ, 🔁 của bé đó sáng (mất ⏳) và bấm được; bé khác vẫn ⏳ | e2e đổi chủ ở bảng thắng |
 | AC-102-5-13 | PD-1061 | Bảng thắng, đội ≥ 2 | Đội trưởng rời hẳn; bé được đưa lên đội trưởng có máy **thiếu** trò đó | Không đổi cách chọn đội trưởng. Các bé ở bảng thắng: 🔁 giữ ⏳, chạm đọc V8; **🏠 luôn bấm được**; 0 lỗi console. Đội trưởng mới thấy thẻ 🔄, 🚀 mờ cho tới khi đổi cách chơi (AC-102A-5-2); đổi rồi bấm 🚀 thì bé được xếp vào nhóm vào ván được | e2e: đội trưởng mới là máy thiếu cờ |
+| AC-102-5-14 | PD-1192 | Bảng thắng, phòng 2 hoặc 3–6 bé; đội trưởng **mất sóng** (không bấm rời), còn ít nhất một bạn đang nối | Bạn chờ | Trong hạn giữ chỗ 150 s: bạn thấy «⏳ Chờ đội trưởng…», không có nút đi tiếp; 🚪 «Rời đội» luôn bấm được (về Làng, thưởng ván vừa thắng giữ nguyên). Hết hạn (đo: ≤ 170 s từ lúc mất sóng): bạn đang nối ở chỗ nhỏ nhất lên đội trưởng, trong 2 s hết ⏳, hiện nút đi tiếp (▶ / 🔁 theo chế độ) bấm được và 🏡 «Về làng»; bạn khác vẫn ⏳; 0 lỗi console. Phòng 2 bé giống phòng đông | e2e đổi chủ ở bảng thắng (máy chủ thử đặt hạn ngắn được) |
+| AC-102-5-15 | PD-1192 | Như trên | Đội trưởng nối lại trong 150 s | Vẫn là đội trưởng; bấm đi tiếp thì bạn đang chờ vào ván mới cùng, mỗi bé không nhận thưởng ván cũ lần hai | e2e |
 
 ### US-102-6 · Thưởng
 
@@ -476,6 +478,7 @@ Tổng 84 AC; AC không có gốc Harry / PD: 0.
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.19 | 2027-01-02 | K-260101-379: +AC-102-5-14, 5-15 đội trưởng mất sóng ở bảng thắng (PD-1192) | (PO) Mia |
 | v1.18 | 2027-01-02 | K-260101-371: AC-102-7-2 thêm ngoại lệ phòng 2 bé (PD-1189) | (PO) Mia |
 | v1.17 | 2027-01-02 | AC-102-1-7 thay bởi US-103-PHAN-KHOA (PD-1146), K-260101-335 | (PO) Mia |
 | v1.16 | 2027-01-02 | K-260101-254: PD-1061..1065: +AC-102-2-14..2-17, +5-12, 5-13, 7-11; sửa 2-12, 7-7. 93 AC | (PO) Mia |
