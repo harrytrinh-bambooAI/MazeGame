@@ -2,25 +2,24 @@
 // máu quái theo sức đánh của đội; chuẩn bị, ô vai, ▶, nhịp đợt, thắng, thua, 🔁.
 // Cách B (TECH-102 3.2): module tự lái quái lúc đi đường (`enemyDrive`), lúc giao chiến gọi hành vi sẵn có của loại đó.
 // Trường thường của lớp đi vào ảnh mạng và theo chủ phòng mới; trường `#` chỉ chủ phòng giữ (đồng hồ, trạng thái từng con).
+import type { HoldDef } from '@/content';
+import { holdModeOf, type HoldMode } from '@/domain/race';
 import { Enemy, getBehavior, hitReaction, moveToward } from '../enemy';
 import { FlowField } from '../flowField';
 import { Grid, TILE, type Vec } from '../grid';
 import type { Hero } from '../hero';
-import { HOLD_LAYOUT as L, holdRushGroups, holdWave, type Cell } from '../holdMap';
+import { HOLD_LAYOUT, holdDoor, holdLayoutOf, holdNumbers, holdRushGroups, holdWave, type Cell, type HoldLayoutDef } from '../holdMap';
 import { basicDps } from '../holdPower';
 import type { World } from '../world';
 import { registerMechanism, type MechanismInstance, type MechRules } from './registry';
 
 export const HOLD_ID = 'hold';
 
-const ZONES = Object.values(L.zones);
 /** Quái đã hạ quá ngần này thì dọn khỏi danh sách (máy khách đã kịp thấy nó ngã). */
 const PURGE_MS = 10_000;
 
-/** Quái bắn xa giữ chỗ nhưng đứng lùi 2 ô (AC-102-3-7), cùng số thứ tự với `HOLD_LAYOUT.stands`. */
-export const RANGED_STANDS: readonly Cell[] = L.stands.map((c) =>
-  c.tx === L.gate[0]!.tx ? { tx: c.tx, ty: c.ty < L.gate[0]!.ty ? c.ty - 2 : c.ty + 2 } : { tx: c.tx - 2, ty: c.ty },
-);
+/** Chỗ quái bắn xa của Giữ Cổng, cùng số thứ tự với `HOLD_LAYOUT.stands`. */
+export const RANGED_STANDS: readonly Cell[] = HOLD_LAYOUT.ranged;
 
 export type HoldPhase = 'prep' | 'wave' | 'boss' | 'won' | 'lost';
 export type FoeKind = 'normal' | 'shield' | 'boss';
@@ -55,7 +54,7 @@ export class HoldInstance implements MechanismInstance {
   crew: boolean[] = [false, false, false];
   counted: boolean[] = [false, false, false];
   /** uid giữ từng chỗ đánh cổng; 0 = trống. */
-  slots: number[] = L.stands.map(() => 0);
+  slots: number[];
   /** uid lớn nhất đã dùng (không dùng lại: máy khách còn giữ con đã dọn). */
   uid = 0;
   /** Mọi con có uid tới đây đã hạ trước đợt này (đi trong ảnh, cho máy lỡ tin). */
@@ -70,6 +69,11 @@ export class HoldInstance implements MechanismInstance {
   lightAll = true;
 
   readonly #w: World;
+  /** Trò, bố cục và số của màn (chốt theo mã màn lúc dựng). */
+  readonly #mode: HoldMode;
+  readonly #L: HoldLayoutDef;
+  readonly #n: HoldDef;
+  readonly #zones: Cell[][];
   readonly #foes = new Map<number, Foe>();
   /** Bản đồ bước tới 6 chỗ đánh; `#aim` là bản đồ riêng của từng chỗ đứng (gần rồi xa). */
   readonly #road: FlowField;
@@ -82,9 +86,14 @@ export class HoldInstance implements MechanismInstance {
 
   constructor(w: World) {
     this.#w = w;
-    this.hp = w.content.hold.gate.hp;
+    this.#mode = holdModeOf(w.level.id);
+    const L = (this.#L = holdLayoutOf(w.level.id));
+    this.#n = holdNumbers(w.content, this.#mode);
+    this.#zones = Object.values(L.zones);
+    this.slots = L.stands.map(() => 0);
+    this.hp = this.#n.gate.hp;
     this.#road = this.#field(L.stands);
-    this.#speed = this.#pathLength(center(L.doors[0]![1]!)) / w.content.hold.pathSeconds;
+    this.#speed = this.#pathLength(center(L.doors[0]![1]!)) / this.#n.pathSeconds;
   }
 
   /** Số lần phải đưa một con kẹt về đường (mục tiêu trên map chuẩn: 0). */
@@ -135,7 +144,7 @@ export class HoldInstance implements MechanismInstance {
     const e = new Enemy(this.uid, `hold:${this.uid}`, def, w.level.level, center({ tx, ty }), boss);
     e.hp = e.maxHp = this.#foeHp(w, e);
     w.enemies.push(e);
-    this.#foe(w, e);
+    this.#foe(e);
     return e;
   }
 
@@ -146,7 +155,7 @@ export class HoldInstance implements MechanismInstance {
 
   /** Máu = số giây × trung bình sát thương đánh thường mỗi giây của các bé nối lúc đợt bắt đầu (bé ngã vẫn tính). */
   #foeHp(w: World, e: Enemy) {
-    const s = w.content.hold.hpSeconds;
+    const s = this.#n.hpSeconds;
     const kind = kindOf(e);
     const secs = kind === 'boss' ? s.boss[this.#kids(w) - 1]! : s[kind];
     const kids = w.heroes.filter((h) => (this.ph === 'prep' ? !h.removed : this.crew[h.seat]));
@@ -155,10 +164,10 @@ export class HoldInstance implements MechanismInstance {
   }
 
   /** Trạng thái riêng của một con; lần đầu gặp (kể cả sau đổi chủ, ảnh mạng không mang các số này) thì đặt công và nhịp. */
-  #foe(w: World, e: Enemy): Foe {
+  #foe(e: Enemy): Foe {
     let f = this.#foes.get(e.uid);
     if (f) return f;
-    const cfg = w.content.hold;
+    const cfg = this.#n;
     e.atk = cfg.hitPermille[kindOf(e)];
     e.cdScale = e.speedMul = e.sightMul = 1;
     e.teleMs = e.elite ? Math.max(cfg.bossTelegraphMs, e.def.attack.telegraphMs) : e.def.attack.telegraphMs;
@@ -173,7 +182,7 @@ export class HoldInstance implements MechanismInstance {
 
   /** Ô đứng của con giữ chỗ `i`. */
   #spot(e: Enemy, i: number): Cell {
-    return (e.def.role === 'ranged' ? RANGED_STANDS : L.stands)[i]!;
+    return (e.def.role === 'ranged' ? this.#L.ranged : this.#L.stands)[i]!;
   }
 
   /** ▶ của đội trưởng (gọi trên máy chủ phòng): bắt đầu đợt dù chưa bé nào được tính. */
@@ -192,7 +201,7 @@ export class HoldInstance implements MechanismInstance {
     this.#foes.clear();
     this.slots = this.slots.map(() => 0);
     this.round++;
-    this.hp = w.content.hold.gate.hp;
+    this.hp = this.#n.gate.hp;
     this.wave = 0;
     this.#prepare();
     return true;
@@ -239,11 +248,11 @@ export class HoldInstance implements MechanismInstance {
       this.#last[i] = { ...h.pos };
       const tx = Grid.tileOf(h.pos.x);
       const ty = Grid.tileOf(h.pos.y);
-      const inZone = ZONES.some((z) => z.some((c) => c.tx === tx && c.ty === ty));
+      const inZone = this.#zones.some((z) => z.some((c) => c.tx === tx && c.ty === ty));
       if (h.state === 'down') this.out[i] = this.counted[i] = false;
       else if (!inZone) (this.out[i] = true), (this.counted[i] = false);
       this.#still[i] = inZone && !moved && h.state !== 'down' ? (this.#still[i] ?? 0) + dt : 0;
-      if (this.out[i] && this.#still[i]! >= w.content.hold.readyHoldMs - 0.01) this.counted[i] = true;
+      if (this.out[i] && this.#still[i]! >= this.#n.readyHoldMs - 0.01) this.counted[i] = true;
       all &&= !!this.counted[i];
     }
     if (present && all) this.#begin(w);
@@ -262,19 +271,25 @@ export class HoldInstance implements MechanismInstance {
     this.crew = this.crew.map((_, i) => !!w.heroes[i] && !w.heroes[i]!.removed);
     this.sent = 0;
     this.counted = this.counted.map(() => false);
-    if (this.wave < this.#waves(w)) {
+    if (this.wave < this.#waves()) {
       this.ph = 'wave';
       this.#send(w);
     } else {
       this.ph = 'boss';
-      const door = L.doors[0]![1]!;
-      this.spawnFoe(w, w.content.hold.enemyByRegion[w.level.regionId]![0], door.tx, door.ty, true);
+      const door = this.#door(0)[1]!;
+      this.spawnFoe(w, this.#n.enemyByRegion[w.level.regionId]![0], door.tx, door.ty, true);
       this.sent = 1;
     }
   }
 
-  #waves(w: World) {
-    return w.content.hold.waves[String(this.size)]!.length;
+  /** Cửa của nhóm `group` trong đợt đang tới. */
+  #door(group: number): Cell[] {
+    const { doors } = this.#L;
+    return doors[holdDoor(this.#n, this.size, this.wave, group, doors.length)]!;
+  }
+
+  #waves() {
+    return this.#n.waves[String(this.size)]!.length;
   }
 
   /**
@@ -282,19 +297,21 @@ export class HoldInstance implements MechanismInstance {
    * khi sân hết quái sống.
    */
   #send(w: World) {
-    const groups = holdWave(w.content, w.level.regionId, this.size, this.wave);
+    const groups = holdWave(w.content, w.level.regionId, this.size, this.wave, this.#mode);
     if (this.sent >= groups.length) return;
     if (w.enemies.some((e) => e.alive)) this.clearAt = -1;
     else if (this.clearAt < 0) this.clearAt = w.time;
-    const { groupIntervalMs, groupClearDelayMs } = w.content.hold;
+    const { groupIntervalMs, groupClearDelayMs } = this.#n;
     const late = w.time >= this.sentAt + groupIntervalMs - 0.01;
     const early = this.clearAt >= 0 && w.time >= this.clearAt + groupClearDelayMs - 0.01;
     if (this.sent && !late && !early) return;
     const group = groups[this.sent]!;
-    const door = L.doors[this.sent % L.doors.length]!;
-    const melee = w.content.hold.enemyByRegion[w.level.regionId]![0];
-    let rush = holdRushGroups(w.content, w.level.regionId, this.size, this.wave)[this.sent]!;
-    const foes = group.map((id, i) => this.spawnFoe(w, id, door[i % door.length]!.tx + Math.floor(i / door.length), door[i % door.length]!.ty));
+    const door = this.#door(this.sent);
+    // Nhóm đông hơn cửa thì xếp thêm cột về phía trong map (cửa bên phải lùi sang trái).
+    const inward = door[0]!.tx < this.#L.gate[0]!.tx ? 1 : -1;
+    const melee = this.#n.enemyByRegion[w.level.regionId]![0];
+    let rush = holdRushGroups(w.content, w.level.regionId, this.size, this.wave, this.#mode)[this.sent]!;
+    const foes = group.map((id, i) => this.spawnFoe(w, id, door[i % door.length]!.tx + inward * Math.floor(i / door.length), door[i % door.length]!.ty));
     for (let i = foes.length - 1; i >= 0 && rush > 0; i--) if (group[i] === melee) (foes[i]!.rusher = true), rush--;
     this.sent++;
     this.sentAt = w.time;
@@ -310,7 +327,7 @@ export class HoldInstance implements MechanismInstance {
       else {
         if (this.ph === 'wave') {
           this.#send(w);
-          if (this.sent >= w.content.hold.groupsPerWave[this.wave]! && !w.enemies.some((e) => e.alive)) {
+          if (this.sent >= this.#n.groupsPerWave[this.wave]! && !w.enemies.some((e) => e.alive)) {
             this.wave++;
             this.#prepare();
           }
@@ -335,7 +352,7 @@ export class HoldInstance implements MechanismInstance {
       if (uid && (!byUid.get(uid)?.alive || this.#foes.get(uid)?.fight)) this.slots[i] = 0;
     });
     if (!this.slots.includes(0)) return;
-    const { slotAtTiles } = w.content.hold;
+    const { slotAtTiles } = this.#n;
     const near = w.enemies
       .map((e) => ({ e, d: e.alive ? this.#roadDist(e) : Infinity, f: this.#foes.get(e.uid) }))
       .filter((x) => x.e.alive && !x.f?.fight && !this.slots.includes(x.e.uid) && (x.d <= slotAtTiles || x.f?.waiting))
@@ -344,12 +361,12 @@ export class HoldInstance implements MechanismInstance {
       let best = -1;
       let bd = Infinity;
       this.slots.forEach((uid, i) => {
-        const d = dist(e.pos, center(L.stands[i]!));
+        const d = dist(e.pos, center(this.#L.stands[i]!));
         if (!uid && d < bd) (best = i), (bd = d);
       });
       if (best < 0) return;
       this.slots[best] = e.uid;
-      const f = this.#foe(w, e);
+      const f = this.#foe(e);
       f.waiting = false;
       f.stand = -1;
       f.best = Infinity;
@@ -364,8 +381,8 @@ export class HoldInstance implements MechanismInstance {
 
   enemyDrive(w: World, e: Enemy, dt: number): boolean {
     if (this.ph === 'won' || this.ph === 'lost') return true;
-    const f = this.#foe(w, e);
-    const cfg = w.content.hold.aggro;
+    const f = this.#foe(e);
+    const cfg = this.#n.aggro;
     const ranged = e.def.role === 'ranged';
     const hit = e.struckAt > f.seen;
     f.seen = e.struckAt;
@@ -415,7 +432,7 @@ export class HoldInstance implements MechanismInstance {
   }
 
   #walk(w: World, e: Enemy, f: Foe, dt: number) {
-    const gate = center(L.gate[Math.floor(L.gate.length / 2)]!);
+    const gate = center(this.#L.face);
     const slot = this.slots.indexOf(e.uid);
     // Đang đi thì lách qua nhau (TECH-102 rủi ro 1: lực đẩy làm kẹt ở lối hẹp); đứng đánh, đứng chờ thì vẫn đẩy nhau.
     const face = () => {
@@ -445,7 +462,7 @@ export class HoldInstance implements MechanismInstance {
       const d = this.#roadDist(e);
       // Chờ: đủ gần cổng, hoặc đã chạm đuôi hàng đang chờ phía trước.
       f.waiting =
-        d <= w.content.hold.waitAtTiles ||
+        d <= this.#n.waitAtTiles ||
         w.enemies.some((o) => o !== e && o.alive && this.#foes.get(o.uid)?.waiting && this.#roadDist(o) <= d && dist(e.pos, o.pos) <= e.radius + o.radius + 8);
       if (f.waiting) {
         f.stuck = 0;
@@ -462,7 +479,7 @@ export class HoldInstance implements MechanismInstance {
       f.best = left;
       f.stuck = 0;
       // Đang bị làm chậm thì đồng hồ kẹt chạy chậm theo: đi lâu hơn một ô không phải là kẹt.
-    } else if ((f.stuck += dt * w.slowAt(e.pos) * (e.slowUntil > w.time ? e.slowMul : 1)) >= w.content.hold.stuckMs) {
+    } else if ((f.stuck += dt * w.slowAt(e.pos) * (e.slowUntil > w.time ? e.slowMul : 1)) >= this.#n.stuckMs) {
       f.stuck = 0;
       f.best = Infinity;
       e.pos = center({ tx, ty });
@@ -477,10 +494,10 @@ export class HoldInstance implements MechanismInstance {
   }
 
   #strikeGate(w: World, e: Enemy, f: Foe) {
-    const [points, every] = w.content.hold.gate.damage[kindOf(e)];
+    const [points, every] = this.#n.gate.damage[kindOf(e)];
     if (f.stand < every - 0.01) return;
     f.stand = Math.max(0, f.stand - every);
-    this.hp = Math.max(0, this.hp - points * (e.rusher ? w.content.hold.rusherDamageMul : 1));
+    this.hp = Math.max(0, this.hp - points * (e.rusher ? this.#n.rusherDamageMul : 1));
     w.emit({ type: 'enemyAttack', uid: e.uid });
   }
 }
