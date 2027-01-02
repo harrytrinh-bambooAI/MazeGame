@@ -1,9 +1,9 @@
 # TC · 1.0.3 Hai nút vật phẩm đổi được · AC-VP
-Phiên bản: v1.00 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-359 · trạng thái: chờ QC lead duyệt; chưa chạy ca nào
+Phiên bản: v1.01 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-359 · trạng thái: chờ QC lead duyệt; chưa chạy ca nào
 
-Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `c55c6831`: `US-NUT-VAT-PHAM.md` v1.01, PD-1177..1185. Mã và testid: `origin/feat/103-item-slots` @ `b931fba7` (chưa gộp).
+Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `c55c6831`: `US-NUT-VAT-PHAM.md` v1.02 @ `55427e4b`, PD-1177..1188. Mã và testid: `origin/feat/103-item-slots` @ `b931fba7` (chưa gộp).
 
-**40 ca** · AC 20 / 20 · CHẶN 36 (155 phút) · SAU 4 (17 phút) · tổng ước tính **172 phút** (chưa đo).
+**42 ca** · AC 21 / 21 · CHẶN 38 (163 phút) · SAU 4 (17 phút) · tổng ước tính **180 phút** (chưa đo).
 
 ## 0. Quy ước
 
@@ -46,10 +46,12 @@ Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `c55c6831`: `US-NUT-VAT-PHAM
 | TC-103V-3-2-1 | AC-VP-3-2 | máy tính không cảm ứng; rồi cắm tay cầm | vào ván | hai ô trên HUD ghi H, U (tay cầm: L2, L1); bấm và rê được | ES | High | Một máy | 4 | CHẶN |
 | TC-103V-3-3-1 | AC-VP-3-3 | ảnh hai ô và bảng, người chưa đọc chữ / Designer | hỏi «đổi món ở đâu, món nào là gì» | mỗi món một hình khác nhau, thấy dấu «đổi được» ⇄, hiểu không cần chữ | MN | Medium | Mắt người | 6 | CHẶN |
 | TC-103V-3-4-1 | AC-VP-3-4 | bật giảm chuyển động | mở / đóng bảng, chụp 2 khung cách 0,1 s | hiện và tắt thẳng, không trượt, không nhấp nháy | ES | Medium | Một máy | 3 | SAU |
+| TC-103V-3-5-1 | AC-VP-3-5 | Cài đặt «Nút cảm ứng: Tắt», có bàn phím; 667×375 và 1280×720 | giữ H ≥ 0,5 s, ← → chọn, thả; làm lại với U | bảng đổi món VẪN hiện, trỏ được 5 món, thả phím là chốt đúng ô, HUD đổi hình và số; không dùng món (PD-1187) | ES | High | Một máy | 5 | CHẶN |
+| TC-103V-3-5-2 | AC-VP-3-5 | như trên | nhấn H / U rồi nhả ở 0,3 s; rồi bật lại «Nút cảm ứng» | nhả sớm dùng đúng một lần, không mở bảng; bật lại thì nút cảm ứng và bảng hoạt động như thường | ES | High | Một máy | 3 | CHẶN |
 | TC-103V-4-1-1 | AC-VP-4-1 | hai nhân vật cùng máy | đặt lựa chọn khác nhau; đọc khoá lưu; so bản lưu nhân vật trước / sau | mỗi bé nhớ riêng (khoá trên máy), bản lưu nhân vật không đổi một byte | VM | High | Đơn vị | 1 | CHẶN |
 | TC-103V-4-1-2 | AC-VP-4-1 | như trên trên trình duyệt | tải lại, đổi nhân vật qua lại | mỗi bé thấy đúng hai món đã chọn | ES | High | Một máy | 5 | CHẶN |
 | TC-103V-4-2-1 | AC-VP-4-2 | phòng 2 bé và 6 bé (`?party=6`) | một bé mở bảng, đổi, dùng; ghi tin hai đầu | bạn không thấy bảng, không loại tin mới; dùng món đi đường đang có | ES | High | Nhiều máy | 6 | CHẶN |
-| TC-103V-4-2-2 | AC-VP-4-2 | khách bản 1.0.2 thật trong phòng của máy mới, và ngược lại | đổi món, dùng món | chơi chung bình thường, 0 lỗi; máy cũ không nhận tin lạ | ES | High | Nhiều máy | 8 | CHẶN |
+| TC-103V-4-2-2 | AC-VP-4-2 | khách bản 1.0.2 thật trong phòng của máy mới, và ngược lại | đổi món, dùng món | chơi chung bình thường, 0 lỗi; máy cũ không nhận tin lạ; khách bản cũ vẫn uống bình liên tục được: chấp nhận (PD-1188), không ghi lỗi | ES | High | Nhiều máy | 8 | CHẶN |
 | TC-103V-4-3-1 | AC-VP-4-3 | khách, chủ phòng mất sóng; ô 1 bình, ô 2 đèn | bấm từng ô | «Chờ chủ phòng», món còn nguyên, không đặt lượt chờ | ES | High | Nhiều máy | 6 | CHẶN |
 | TC-103V-4-3-2 | AC-VP-4-3 | như trên, mức đơn vị | vitest `itemSlots` | chờ, món còn; bé ngã / tạm dừng không dùng | VM | High | Đơn vị | 1 | CHẶN |
 | TC-103V-4-4-1 | AC-VP-4-4 | mọi nơi nay cấm / ẩn nút bình (đua, xe mỏ một mình, đố vui, phòng thử nếu có) | vào từng nơi; thử H, U, L2, L1 | hai ô cùng ẩn hoặc cùng không dùng được, đúng như nút bình cũ | ES | High | Một máy | 8 | CHẶN |
@@ -76,10 +78,10 @@ Bản 3D (`src/render3d`) vẫn dùng `onPotion`, một ô; ngoài phạm vi US.
 
 | # | Vướng |
 |---|---|
-| Q-V1 | AC-VP-1-5 và ghi chú mục 3 US nói «khách chơi chung: như hiện nay (không có lượt chờ)», nhưng thẻ 367 đã sửa ở `b931fba7` cho khách chờ 25 s. Ca 1-5-3 viết theo thẻ; US cần sửa |
+| Q-V1 | **ĐÃ ĐÓNG (PD-1186, US v1.02):** mọi bé, gồm khách, chờ 25 s; ca 1-5-3 đúng |
 | H-e | Chủ dự án chưa chọn tách lượt chờ máu / mana |
 
-## 4. Ma trận AC ↔ TC (20 / 20)
+## 4. Ma trận AC ↔ TC (21 / 21)
 
 | AC | Số ca | TC |
 |---|---|---|
@@ -98,6 +100,7 @@ Bản 3D (`src/render3d`) vẫn dùng `onPotion`, một ô; ngoài phạm vi US.
 | AC-VP-3-2 | 1 | TC-103V-3-2-1 |
 | AC-VP-3-3 | 1 | TC-103V-3-3-1 |
 | AC-VP-3-4 | 1 | TC-103V-3-4-1 |
+| AC-VP-3-5 | 2 | TC-103V-3-5-1, TC-103V-3-5-2 |
 | AC-VP-4-1 | 2 | TC-103V-4-1-1, TC-103V-4-1-2 |
 | AC-VP-4-2 | 2 | TC-103V-4-2-1, TC-103V-4-2-2 |
 | AC-VP-4-3 | 2 | TC-103V-4-3-1, TC-103V-4-3-2 |
@@ -107,3 +110,4 @@ Bản 3D (`src/render3d`) vẫn dùng `onPotion`, một ô; ngoài phạm vi US.
 ## Lịch sử
 
 - v1.00 · 2027-01-02 · (QC) June · bản đầu, K-260101-359: 40 ca, 20 AC. Chưa chạy.
+- v1.01 (2027-01-02, K-260101-372, June): theo US v1.02: +2 ca AC-VP-3-5, đóng Q-V1; 42 ca.

@@ -1,10 +1,10 @@
 # TC · 1.0.3 «Làng mới»: sàn 5 vùng, biểu tượng giữa, 5 lối sáng · AC-103L
-Phiên bản: v1.03 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-332 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
+Phiên bản: v1.04 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-332 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
 
-Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `f5499107`: `US-103-LANG-5-VUNG.md` v1.00 (v1.01 @ `1c922ff5` cho AC-2-3, 2-5, 2-8, 4-3; v1.02 @ `e97610fe` cho 1-5, 2-1, 2-2, 2-10, 3-4); `LANG-NEN-5-VUNG-103.md` mục 7 trên `origin/art/103-village-floor`, `US-103-GON-MAT.md` mục 5, PD-1140..1144. Mã `origin/wip/103-next` @ `f851ccfd` (bản TRƯỚC khi dựng, dùng làm mốc so): `sim/village.ts`, `game/view/villageArt.ts`, `villageView.ts`, `MazeScene.ts` (`gateUse`), `ui/journeys.tsx`, `ui/screens.tsx`, `App.ts`, `mapSkins.json`, `regions.json`, `voiceNudge.json`.
+Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `f5499107`: `US-103-LANG-5-VUNG.md` v1.00 (v1.01 @ `1c922ff5` cho AC-2-3, 2-5, 2-8, 4-3; v1.02 @ `e97610fe` cho 1-5, 2-1, 2-2, 2-10, 3-4); spec `LANG-NEN-5-VUNG-103.md` v1.02 trên `origin/art/103-village-floor` @ `29b55d04`; US v1.04 @ `55427e4b` (PD-1176, 1190), `US-103-GON-MAT.md` mục 5, PD-1140..1144. Mã `origin/wip/103-next` @ `f851ccfd` (bản TRƯỚC khi dựng, dùng làm mốc so): `sim/village.ts`, `game/view/villageArt.ts`, `villageView.ts`, `MazeScene.ts` (`gateUse`), `ui/journeys.tsx`, `ui/screens.tsx`, `App.ts`, `mapSkins.json`, `regions.json`, `voiceNudge.json`.
 
-**98 ca** · AC 28 / 28 · CHẶN 77 (343 phút) · SAU 21 (84 phút) · tổng ước tính **427 phút** (chưa đo) · ưu tiên: High 65, Medium 28.
-Tầng chạy: Đơn vị 13, Một máy 53, Nhiều máy 7, Mắt người 21, Máy thật 4.
+**104 ca** · AC 28 / 28 · CHẶN 83 (376 phút) · SAU 21 (84 phút) · tổng ước tính **460 phút** (chưa đo) · ưu tiên: High 65, Medium 28.
+Tầng chạy: Đơn vị 14, Một máy 57, Nhiều máy 8, Mắt người 21, Máy thật 4.
 
 ## 0. Quy ước
 
@@ -40,18 +40,22 @@ Tầng chạy: Đơn vị 13, Một máy 53, Nhiều máy 7, Mắt người 21, 
 | TC-103L-1-4-7 | AC-103L-1-4 | B5 + K-Cây, mục tiêu lần lượt ở 5 vùng | đo 20 cặp điểm đều trên mỗi mảng (viền màu của lối / cổng so sàn cách 4 px ngoài viền), tỷ số WCAG, ghi trung vị và thấp nhất; 5 lối, 5 cổng, trạng thái hiện tại và đã mở | trung vị ≥ 3:1 ở cả 5 mảng và sàn giữa; báo kèm số thấp nhất (tiêu chuẩn lấy trung vị hay thấp nhất: Q-3) | ES | High | Một máy | 6 | CHẶN |
 | TC-103L-1-4-8 | AC-103L-1-4 | B5 + K-Cây | đo chữ nhãn NPC, chữ trên biển so với nền ngay sau chữ, trên đủ 5 mảng | chữ nhãn ≥ 4,5:1 ở mọi mảng (tính cả viền chữ nếu viền ≥ 1 px) | ES | High | Một máy | 5 | CHẶN |
 | TC-103L-1-4-9 | AC-103L-1-4 | bé mở Rừng + Mỏ + K-Cây | đo lối khoá và 🔒 như trên; soát thêm bé, NPC, cổng trên từng mảng bằng mắt | 🔒 ≥ 3:1; lối khoá còn nhìn ra được đường đi (ghi tỷ số; ngưỡng lối mờ: Q-3); bé, NPC, cổng tách khỏi sàn | MN | Medium | Mắt người | 5 | CHẶN |
-| TC-103L-1-5-1 | AC-103L-1-5 | K-Gốc; 6 sàn (Làng + 5 vùng) × 6 nghề và mọi NPC trên thảm | đo như `LANG-NEN-5-VUNG-103.md` mục 7 (sàn = trung vị; nhân vật = phân vị 80 phần không viền), ghi bảng | không nhân vật nào thấp hơn số bảng mục 7 quá 0,1 và không ô nào dưới 1,8; Sát Thủ, Pháp sư, Dược Sĩ, Robot Bin dưới 3:1 là giới hạn đã biết, không ghi lỗi (PD-1170) | ES | High | Một máy | 8 | CHẶN |
-| TC-103L-1-5-2 | AC-103L-1-5 | K-Neon; 6 sàn (Làng + 5 vùng) × 6 nghề và mọi NPC trên thảm | đo như `LANG-NEN-5-VUNG-103.md` mục 7 (sàn = trung vị; nhân vật = phân vị 80 phần không viền), ghi bảng | không nhân vật nào thấp hơn số bảng mục 7 quá 0,1 và không ô nào dưới 1,8; Sát Thủ, Pháp sư, Dược Sĩ, Robot Bin dưới 3:1 là giới hạn đã biết, không ghi lỗi (PD-1170) | ES | High | Một máy | 8 | CHẶN |
-| TC-103L-1-5-3 | AC-103L-1-5 | K-Cây; 6 sàn (Làng + 5 vùng) × 6 nghề và mọi NPC trên thảm | đo như `LANG-NEN-5-VUNG-103.md` mục 7 (sàn = trung vị; nhân vật = phân vị 80 phần không viền), ghi bảng | không nhân vật nào thấp hơn số bảng mục 7 quá 0,1 và không ô nào dưới 1,8; Sát Thủ, Pháp sư, Dược Sĩ, Robot Bin dưới 3:1 là giới hạn đã biết, không ghi lỗi (PD-1170) | ES | High | Một máy | 8 | CHẶN |
+| TC-103L-1-5-1 | AC-103L-1-5 | K-Gốc; 6 sàn (Làng + 5 vùng) × 6 nghề và mọi NPC trên thảm | đo như `LANG-NEN-5-VUNG-103.md` mục 7 (sàn = trung vị; nhân vật = phân vị 80 phần không viền), ghi bảng | từng nghề (6) và từng NPC (12) không thấp hơn số trong hai bảng mục 7 của spec v1.02 quá 0,1 (làm tròn một chữ số); không ô nào dưới 1,8; số đậm dưới 3:1 trong bảng là giới hạn đã biết (PD-1170), không ghi lỗi | ES | High | Một máy | 8 | CHẶN |
+| TC-103L-1-5-2 | AC-103L-1-5 | K-Neon; 6 sàn (Làng + 5 vùng) × 6 nghề và mọi NPC trên thảm | đo như `LANG-NEN-5-VUNG-103.md` mục 7 (sàn = trung vị; nhân vật = phân vị 80 phần không viền), ghi bảng | từng nghề (6) và từng NPC (12) không thấp hơn số trong hai bảng mục 7 của spec v1.02 quá 0,1 (làm tròn một chữ số); không ô nào dưới 1,8; số đậm dưới 3:1 trong bảng là giới hạn đã biết (PD-1170), không ghi lỗi | ES | High | Một máy | 8 | CHẶN |
+| TC-103L-1-5-3 | AC-103L-1-5 | K-Cây; 6 sàn (Làng + 5 vùng) × 6 nghề và mọi NPC trên thảm | đo như `LANG-NEN-5-VUNG-103.md` mục 7 (sàn = trung vị; nhân vật = phân vị 80 phần không viền), ghi bảng | từng nghề (6) và từng NPC (12) không thấp hơn số trong hai bảng mục 7 của spec v1.02 quá 0,1 (làm tròn một chữ số); không ô nào dưới 1,8; số đậm dưới 3:1 trong bảng là giới hạn đã biết (PD-1170), không ghi lỗi | ES | High | Một máy | 8 | CHẶN |
 
 ## 2. US-103L-2 · Biểu tượng giữa
 
 | TC | AC | Dữ liệu | Bước | Kết quả mong đợi | Cách | Ưu | Tầng | Phút | 1.0.3 |
 |---|---|---|---|---|---|---|---|---|---|
-| TC-103L-2-1-1 | AC-103L-2-1 | B0 và B5, 667×375, 3 kiểu Làng | vào Làng, chưa bấm gì, chụp màn; đo hộp biểu tượng | biểu tượng nằm trên bệ 3×3 (thay tháp và cột 5 màu, không còn cả hai), 100 % trong khung, không bị HUD / cụm nút đè, cạnh hiển thị ≥ 44 px | ES | High | Một máy | 4 | CHẶN |
-| TC-103L-2-1-2 | AC-103L-2-1 | B0 và B5, 932×430, 3 kiểu Làng | vào Làng, chưa bấm gì, chụp màn; đo hộp biểu tượng | biểu tượng nằm trên bệ 3×3 (thay tháp và cột 5 màu, không còn cả hai), 100 % trong khung, không bị HUD / cụm nút đè, cạnh hiển thị ≥ 44 px | ES | High | Một máy | 4 | CHẶN |
+| TC-103L-2-1-1 | AC-103L-2-1 | B0 và B5, 667×375, 3 kiểu Làng | vào Làng, chưa bấm gì, chụp màn; đo hộp biểu tượng | biểu tượng nằm trên bệ 3×3 (thay tháp và cột 5 màu, không còn cả hai), 100 % trong khung, không bị HUD / cụm nút đè, cạnh hiển thị ≥ 44 px; khung nhìn lúc vào lệch dọc 96: biểu tượng ở y 88–157, dưới hàng nút (hết ở 64) | ES | High | Một máy | 4 | CHẶN |
+| TC-103L-2-1-2 | AC-103L-2-1 | B0 và B5, 932×430, 3 kiểu Làng | vào Làng, chưa bấm gì, chụp màn; đo hộp biểu tượng | biểu tượng nằm trên bệ 3×3 (thay tháp và cột 5 màu, không còn cả hai), 100 % trong khung, không bị HUD / cụm nút đè, cạnh hiển thị ≥ 44 px; khung nhìn lúc vào lệch dọc 96: biểu tượng ở y 101–180, dưới hàng nút (hết ở 73) | ES | High | Một máy | 4 | CHẶN |
 | TC-103L-2-1-3 | AC-103L-2-1 | ảnh 2 khổ × 3 kiểu; icon app đang cài (H-a) | soát hình | đúng icon app; người chưa biết trước chỉ vào được nó khi hỏi «bấm chỗ nào để đi» (có viền / sáng phân biệt với thân bệ) (Q-4) | MN | Medium | Mắt người | 5 | SAU |
 | TC-103L-2-1-4 | AC-103L-2-1 | iPad 1024×768 và 1180×820, PC 1280×720 và 1920×1080 | vào Làng | biểu tượng thấy ngay từ chỗ xuất phát, đúng trên bệ, không vỡ / mờ ảnh | ES | Medium | Một máy | 5 | SAU |
+| TC-103L-2-1-5 | AC-103L-2-1 | bé một mình, ô sinh (13,11); 667×375, 932×430, 1280×800 | vào Làng, đọc độ lệch dọc của khung nhìn; đo hộp biểu tượng và hàng nút trên | lệch = 96; biểu tượng y 88–157 / 101–180 / 188–335, nằm hẳn dưới hàng nút (64 / 73 / 109) | ES | High | Một máy | 5 | CHẶN |
+| TC-103L-2-1-6 | AC-103L-2-1 | đang ở Làng lệch 96; 932×430 | đi xa tâm bệ quá 320 theo x; làm lại theo y; quay về cạnh bệ; rồi ra khỏi Làng và vào lại; vào một mê cung | quá 5 ô thì lệch về 30 và GIỮ 30 khi quay lại bệ; vào Làng lần mới lại 96; mê cung luôn 30 | ES | High | Một máy | 5 | CHẶN |
+| TC-103L-2-1-7 | AC-103L-2-1 | 932×430, cặp ô vật phẩm mặc định | đi tới cổng Mỏ, chụp | khung nhìn đã về 30; ô vật phẩm không đè cổng Mỏ quá nửa chiều cao cổng, bấm «Dùng» được | ES | Medium | Một máy | 4 | CHẶN |
+| TC-103L-2-1-8 | AC-103L-2-1 | Làng chung `?party=6`, đủ 6 ghế; 667×375 và 932×430 | mỗi máy vào Làng, đo biểu tượng và hàng nút | mọi ghế biểu tượng nằm dưới hàng nút (ghế 4 lệch 32, ghế 5 lệch 160, theo công thức max(30, y bé − 544 − 96)); khung nhìn của máy này không đổi theo máy khác | ES | High | Nhiều máy | 10 | CHẶN |
 | TC-103L-2-2-1 | AC-103L-2-2 | B5, mục tiêu ở Mỏ; rồi mục tiêu ở Đầm; bé đứng ở chỗ xuất phát | chạm biểu tượng 0,1 s (chạm vào bệ, không trúng nút HUD) | mở màn Hành trình, vùng chọn sẵn lần lượt Mỏ rồi Đầm | ES | High | Một máy | 5 | CHẶN |
 | TC-103L-2-2-2 | AC-103L-2-2 | bé đứng xa bệ nhất mà biểu tượng còn trên màn (667×375) | chạm biểu tượng (chạm vào bệ, không trúng nút HUD) | mở được, không bắt phải đi tới; bé không đi về phía biểu tượng | ES | High | Một máy | 3 | CHẶN |
 | TC-103L-2-2-3 | AC-103L-2-2 | PC 1280×720, chuột | bấm chuột trái rồi thả tại chỗ; bấm giữ 1 s; bấm chuột phải (chạm vào bệ, không trúng nút HUD) | bấm thả: mở. Giữ 1 s: không mở. Chuột phải: không mở | ES | High | Một máy | 3 | CHẶN |
@@ -87,14 +91,14 @@ Tầng chạy: Đơn vị 13, Một máy 53, Nhiều máy 7, Mắt người 21, 
 
 | TC | AC | Dữ liệu | Bước | Kết quả mong đợi | Cách | Ưu | Tầng | Phút | 1.0.3 |
 |---|---|---|---|---|---|---|---|---|---|
-| TC-103L-3-1-1 | AC-103L-3-1 | B0, B3, B5; vùng mục tiêu có / không | đọc dữ liệu lối được vẽ | đủ 5 lối, điểm đầu ở khu xuất phát, điểm cuối kề đúng cổng, đường trùng `GATE_PATHS`; không ô nào của lối là tường | VM | High | Đơn vị | 1 | CHẶN |
+| TC-103L-3-1-1 | AC-103L-3-1 | B0, B3, B5; vùng mục tiêu có / không | đọc dữ liệu lối được vẽ | đủ 5 lối, điểm cuối kề đúng cổng, đúng các điểm gấp mới: Rừng (13,6)→(15,6)→(15,2)→(13,2); Mỏ (15,8)→(17,8)→(17,10)→(24,10)→(24,8); Đầm (14,10)→(14,17)→(19,17); Thành Cổ (12,10)→(12,17)→(7,17); Lâu Đài (11,7)→(2,7)→(2,8); không còn đường `GATE_PATHS` cũ; không ô nào của lối là tường (PD-1190) | VM | High | Đơn vị | 1 | CHẶN |
 | TC-103L-3-1-2 | AC-103L-3-1 | B5 + K-Gốc, 667×375 và 932×430 | đi một vòng, chụp | thấy liền mạch 5 lối, màu đúng `gateColor` của cổng cuối (Rừng #9BFF3C, Mỏ #2DE2FF, Đầm #FF6FB5, Thành #D08A4E, Lâu Đài #FFD23F), không bị mảng sàn đè mất | MN | High | Mắt người | 5 | CHẶN |
 | TC-103L-3-1-3 | AC-103L-3-1 | B5 + K-Neon, 667×375 và 932×430 | đi một vòng, chụp | thấy liền mạch 5 lối, màu đúng `gateColor` của cổng cuối (Rừng #9BFF3C, Mỏ #2DE2FF, Đầm #FF6FB5, Thành #D08A4E, Lâu Đài #FFD23F), không bị mảng sàn đè mất | MN | High | Mắt người | 5 | CHẶN |
 | TC-103L-3-1-4 | AC-103L-3-1 | B5 + K-Cây, 667×375 và 932×430 | đi một vòng, chụp | thấy liền mạch 5 lối, màu đúng `gateColor` của cổng cuối (Rừng #9BFF3C, Mỏ #2DE2FF, Đầm #FF6FB5, Thành #D08A4E, Lâu Đài #FFD23F), không bị mảng sàn đè mất | MN | High | Mắt người | 5 | CHẶN |
-| TC-103L-3-2-1 | AC-103L-3-2 | B5; vùng mục tiêu lần lượt 5 vùng | đọc trạng thái và thứ tự vẽ 5 lối | đúng 1 lối «hiện tại» (rộng hơn và sáng hơn mọi lối khác, mũi tên chạy), vẽ sau cùng ở đoạn trùng; 4 lối kia mũi tên đứng yên | VM | High | Đơn vị | 1 | CHẶN |
-| TC-103L-3-2-2 | AC-103L-3-2 | B5 + K-Gốc; mục tiêu Lâu Đài rồi Thành (đoạn trùng quanh (11,11)) | hai khung cách 0,5 s; soát đoạn trùng | nhận ra một lối nổi nhất trong ≤ 3 s; mũi tên chỉ lối đó dịch chuyển; đoạn trùng mang màu lối hiện tại, mũi tên đứng của lối khác không đè lên | MN | High | Mắt người | 4 | CHẶN |
-| TC-103L-3-2-3 | AC-103L-3-2 | B5 + K-Neon; mục tiêu Lâu Đài rồi Thành (đoạn trùng quanh (11,11)) | hai khung cách 0,5 s; soát đoạn trùng | nhận ra một lối nổi nhất trong ≤ 3 s; mũi tên chỉ lối đó dịch chuyển; đoạn trùng mang màu lối hiện tại, mũi tên đứng của lối khác không đè lên | MN | High | Mắt người | 4 | CHẶN |
-| TC-103L-3-2-4 | AC-103L-3-2 | B5 + K-Cây; mục tiêu Lâu Đài rồi Thành (đoạn trùng quanh (11,11)) | hai khung cách 0,5 s; soát đoạn trùng | nhận ra một lối nổi nhất trong ≤ 3 s; mũi tên chỉ lối đó dịch chuyển; đoạn trùng mang màu lối hiện tại, mũi tên đứng của lối khác không đè lên | MN | High | Mắt người | 4 | CHẶN |
+| TC-103L-3-2-1 | AC-103L-3-2 | B5; vùng mục tiêu lần lượt 5 vùng | đọc trạng thái và thứ tự vẽ 5 lối | đúng 1 lối «hiện tại» (rộng hơn và sáng hơn mọi lối khác, mũi tên chạy), lối hiện tại vẽ sau cùng; năm lối không đè, không chạm nhau (PD-1190); 4 lối kia mũi tên đứng yên | VM | High | Đơn vị | 1 | CHẶN |
+| TC-103L-3-2-2 | AC-103L-3-2 | B5 + K-Gốc; mục tiêu Lâu Đài rồi Thành (hai lối sát nhau nhất ở phía trái bệ) | hai khung cách 0,5 s; soát chỗ các lối đi gần nhau | nhận ra một lối nổi nhất trong ≤ 3 s (viền trắng, rộng nhất); mũi tên chỉ lối đó chạy; năm lối tách rời nhau, không đè, không chạm | MN | High | Mắt người | 4 | CHẶN |
+| TC-103L-3-2-3 | AC-103L-3-2 | B5 + K-Neon; mục tiêu Lâu Đài rồi Thành (hai lối sát nhau nhất ở phía trái bệ) | hai khung cách 0,5 s; soát chỗ các lối đi gần nhau | nhận ra một lối nổi nhất trong ≤ 3 s (viền trắng, rộng nhất); mũi tên chỉ lối đó chạy; năm lối tách rời nhau, không đè, không chạm | MN | High | Mắt người | 4 | CHẶN |
+| TC-103L-3-2-4 | AC-103L-3-2 | B5 + K-Cây; mục tiêu Lâu Đài rồi Thành (hai lối sát nhau nhất ở phía trái bệ) | hai khung cách 0,5 s; soát chỗ các lối đi gần nhau | nhận ra một lối nổi nhất trong ≤ 3 s (viền trắng, rộng nhất); mũi tên chỉ lối đó chạy; năm lối tách rời nhau, không đè, không chạm | MN | High | Mắt người | 4 | CHẶN |
 | TC-103L-3-3-1 | AC-103L-3-3 | B5; đổi mục tiêu Rừng → Mỏ (xong nhiệm vụ trong ván rồi về Làng) | về Làng | lối nổi chuyển sang Mỏ; lối Rừng về mức dịu, đứng yên | ES | High | Một máy | 5 | CHẶN |
 | TC-103L-3-3-2 | AC-103L-3-3 | đang đứng ở Làng, mục tiêu đổi mà không rời Làng (nhận thưởng / nhận nhiệm vụ ở NPC hoặc bảng, đồng bộ hồ sơ) | đóng hội thoại, chờ 1 s | lối nổi đổi trong ≤ 1 s sau khi đóng, không cần vào lại; câu nhắc và vùng chọn sẵn ở biểu tượng đổi theo cùng lúc | ES | High | Một máy | 5 | CHẶN |
 | TC-103L-3-3-3 | AC-103L-3-3 | đổi bé trên cùng máy (bé A mục tiêu Đầm, bé B mới) | thoát, chọn bé B, vào Làng | lối nổi và khoá theo bé B, không sót của bé A | ES | Medium | Một máy | 3 | CHẶN |
@@ -104,6 +108,8 @@ Tầng chạy: Đơn vị 13, Một máy 53, Nhiều máy 7, Mắt người 21, 
 | TC-103L-3-5-2 | AC-103L-3-5 | B0 tạo mới trên máy sạch + K-Neon | vào Làng lần đầu, chụp | lối Rừng nổi, mũi tên chạy; 4 lối kia mờ, không mũi tên; đúng 4 cổng có 🔒, cổng Rừng không | ES | High | Một máy | 4 | CHẶN |
 | TC-103L-3-6-1 | AC-103L-3-6 | B0; hạ boss Rừng (hoặc gieo `unlockedRegions` thêm Mỏ) | vào lại Làng | lối Mỏ hết mờ, có mũi tên (đứng hoặc chạy theo mục tiêu), 🔒 ở cổng Mỏ mất, «Dùng» ở cổng mở được; 3 cổng còn lại vẫn khoá | ES | High | Một máy | 5 | CHẶN |
 | TC-103L-3-6-2 | AC-103L-3-6 | mở lần lượt tới đủ 5 vùng, sau đó tải lại app | vào Làng sau mỗi lần và sau khi tải lại | số 🔒 = 4, 3, 2, 1, 0; trạng thái giữ sau tải lại | ES | Medium | Một máy | 6 | SAU |
+| TC-103L-3-6-3 | AC-103L-3-6 | B0, rồi mở dần tới đủ 5 vùng | đọc khung hình của 5 cổng sau mỗi mức | vùng đã mở: `exit_open` màu cổng (cả Mỏ, Đầm, Thành Cổ, Lâu Đài, không chỉ Rừng); vùng khoá: `exit_closed` + ổ khoá; cùng điều kiện `regionOpen` với lối | VM | High | Đơn vị | 1 | CHẶN |
+| TC-103L-3-6-4 | AC-103L-3-6 | B5 và B3; K-Gốc, K-Neon, K-Cây | chụp 5 cổng, đo thân cổng so sàn | cổng mở vẽ hình mở ở cả 5 vùng, tương phản ≥ 3:1 (spec: thấp nhất 3,5); cổng khoá tối, ổ khoá ≥ 3:1 (thân cổng khoá dưới 3:1: chờ DQ-6, không ghi lỗi) | ES | High | Một máy | 8 | CHẶN |
 | TC-103L-3-7-1 | AC-103L-3-7 | Làng chung: chủ phòng B5 mục tiêu Đầm, khách B0 | chụp 2 máy; bắt tin | máy chủ: Đầm nổi, 0 khoá; máy khách: Rừng nổi, 4 khoá; không có tin mạng nào mang lối / khoá / mục tiêu | ES | High | Nhiều máy | 6 | CHẶN |
 | TC-103L-3-7-2 | AC-103L-3-7 | như trên rồi chủ phòng rời, khách thành chủ; thêm bé thứ 3 vào giữa chừng | chụp lại mọi máy | lối và khoá mỗi máy không đổi theo chủ phòng hay người mới vào; bé khách không mở được cổng khoá của mình dù chủ phòng đã mở | ES | Medium | Nhiều máy | 6 | SAU |
 
@@ -151,7 +157,7 @@ Tầng chạy: Đơn vị 13, Một máy 53, Nhiều máy 7, Mắt người 21, 
 
 Hai câu chủ dự án còn treo: H-a (hình biểu tượng), H-b (chạm từ xa); ca viết theo mặc định của US.
 
-**v1.02 của US:** thêm Q-10 (AC-1-5): bảng mục 7 chỉ ghi số THẤP NHẤT mỗi sàn và khoảng theo nghề, không ghi từng nghề / NPC, nên «không thấp hơn số trong bảng quá 0,1» chỉ chấm được ở mức thấp nhất mỗi sàn. Đề xuất Designer thêm bảng từng nghề và NPC. H-d (viền sáng) chờ chủ dự án.
+**Q-10 ĐÃ ĐÓNG:** spec v1.02 @ `29b55d04` mục 7 ghi đủ từng nghề và NPC. Còn chờ: DQ-6 (cổng khoá tối dưới 3:1), H-d (viền sáng).
 
 ## 6. Ma trận AC ↔ TC (28 / 28, AC chưa phủ: 0)
 
@@ -162,7 +168,7 @@ Hai câu chủ dự án còn treo: H-a (hình biểu tượng), H-b (chạm từ
 | AC-103L-1-3 | 2 | TC-103L-1-3-1, TC-103L-1-3-2 |
 | AC-103L-1-4 | 9 | TC-103L-1-4-1, TC-103L-1-4-2, TC-103L-1-4-3, TC-103L-1-4-4, TC-103L-1-4-5, TC-103L-1-4-6, TC-103L-1-4-7, TC-103L-1-4-8, TC-103L-1-4-9 |
 | AC-103L-1-5 | 3 | TC-103L-1-5-1, TC-103L-1-5-2, TC-103L-1-5-3 |
-| AC-103L-2-1 | 4 | TC-103L-2-1-1, TC-103L-2-1-2, TC-103L-2-1-3, TC-103L-2-1-4 |
+| AC-103L-2-1 | 8 | TC-103L-2-1-1, TC-103L-2-1-2, TC-103L-2-1-3, TC-103L-2-1-4, TC-103L-2-1-5, TC-103L-2-1-6, TC-103L-2-1-7, TC-103L-2-1-8 |
 | AC-103L-2-2 | 7 | TC-103L-2-2-1, TC-103L-2-2-2, TC-103L-2-2-3, TC-103L-2-2-4, TC-103L-2-2-5, TC-103L-2-2-6, TC-103L-2-2-7 |
 | AC-103L-2-3 | 4 | TC-103L-2-3-1, TC-103L-2-3-2, TC-103L-2-3-3, TC-103L-2-3-4 |
 | AC-103L-2-4 | 2 | TC-103L-2-4-1, TC-103L-2-4-2 |
@@ -177,7 +183,7 @@ Hai câu chủ dự án còn treo: H-a (hình biểu tượng), H-b (chạm từ
 | AC-103L-3-3 | 3 | TC-103L-3-3-1, TC-103L-3-3-2, TC-103L-3-3-3 |
 | AC-103L-3-4 | 2 | TC-103L-3-4-1, TC-103L-3-4-2 |
 | AC-103L-3-5 | 2 | TC-103L-3-5-1, TC-103L-3-5-2 |
-| AC-103L-3-6 | 2 | TC-103L-3-6-1, TC-103L-3-6-2 |
+| AC-103L-3-6 | 4 | TC-103L-3-6-1, TC-103L-3-6-2, TC-103L-3-6-3, TC-103L-3-6-4 |
 | AC-103L-3-7 | 2 | TC-103L-3-7-1, TC-103L-3-7-2 |
 | AC-103L-4-1 | 4 | TC-103L-4-1-1, TC-103L-4-1-2, TC-103L-4-1-3, TC-103L-4-1-4 |
 | AC-103L-4-2 | 4 | TC-103L-4-2-1, TC-103L-4-2-2, TC-103L-4-2-3, TC-103L-4-2-4 |
@@ -201,3 +207,4 @@ grep '^| TC-103L' Docs/qa/TC-103-LANG-5-VUNG.md | awk -F'|' '{print $2}' | sort 
 - v1.00 · 2027-01-02 · (QC) June · bản đầu, thẻ K-260101-332: 93 ca, 26 AC. Chưa chạy.
 - v1.02 (2027-01-02, K-260101-341, June): 1 ca đánh dấu «GỘP →», chi tiết ở M4-103 mục 4.3.
 - v1.03 (2027-01-02, K-260101-352, June): theo US v1.02: +5 ca (1-5, 2-10), tháp → bệ, ghi PD-1167..1170; 98 ca.
+- v1.04 (2027-01-02, K-260101-372, June): theo US v1.04 và spec v1.02: 5 lối mới (bỏ GATE_PATHS), +4 ca khung nhìn lúc vào Làng, +2 ca cổng mở 5 vùng, đóng Q-10; 104 ca.

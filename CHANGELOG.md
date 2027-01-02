@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Ca kiểm Làng lối mới, khung nhìn, cổng mở và đổi món khi tắt nút cảm ứng (chưa chạy); lịch 1.0.3 nay 492 ca chặn
 - Ca kiểm hai nút vật phẩm, thẻ «Hệ» khoá và nút chiêu nhấp sáng (chưa chạy); lịch 1.0.3 nay 481 ca chặn
 - Ca kiểm 1.0.3 theo quyết định mới (chưa chạy): bảng nhiệm vụ vùng hiện khoá, tầng 4 chỉ ba nghề, sàn và bệ Làng; lịch nay 435 ca chặn.
 - Lịch chạy kiểm thử 1.0.3 gộp (chưa chạy): 426 ca chặn xếp cho ba người, đánh dấu ca trùng và danh sách bài tự động còn phải viết.
