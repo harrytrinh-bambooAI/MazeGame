@@ -3,6 +3,7 @@
 // Số đo (tương phản, chỗ lối, ngưỡng) chép từ tệp ca và spec. Chờ theo trạng thái game; chỗ có giây là luật của ca (chạm 0,39/0,45 s, giữ chuột 1 s, hai ảnh cách 1 s).
 // Chạy: PW_PORT=5383 npx playwright test --project=chromium --workers=1 --trace=off tests/e2e/village_103.spec.ts ; ảnh: SHOTS=<thư mục>.
 import { devices, expect, test, type Browser, type Page } from '@playwright/test';
+import { connect, createServer, type Server, type Socket } from 'node:net';
 import { ALL_TUTORIALS, submitCreate, waitForMaze } from './helpers';
 import { closeAll, create, join, player, startRelay, stopRelay, type P } from './lobby102';
 
@@ -358,7 +359,8 @@ async function floorColor(p: Page, cell: [number, number], stand: [number, numbe
   return [0, 1, 2].map((c) => median(px.map((v) => v[c]!)));
 }
 const FLOOR_AT: Record<Region | 'mid', [[number, number], [number, number]]> = {
-  mid: [[10, 11], [10, 9]], forest: [[10, 2], [10, 4]], crystal_mine: [[22, 7], [20, 7]], mist_swamp: [[17, 16], [17, 14]], gear_citadel: [[4, 16], [4, 14]], sun_moon_castle: [[3, 5], [5, 5]],
+  // K-452: ô sàn trống (ô cũ nằm dưới thảm nên đo màu thảm).
+  mid: [[10, 11], [10, 9]], forest: [[16, 1], [14, 3]], crystal_mine: [[24, 6], [22, 6]], mist_swamp: [[20, 16], [18, 14]], gear_citadel: [[2, 17], [4, 17]], sun_moon_castle: [[3, 8], [5, 8]],
 };
 async function peopleContrast(p: Page, skin: Skin) {
   const floor = {} as Record<Region | 'mid', number[]>;
@@ -1169,6 +1171,24 @@ async function party(browser: Browser, n: number, o: { sizes?: { width: number; 
   for (const p of team) await inVillage(p.page);
   return team;
 }
+/** Dây mạng của một máy: `cut()` rút, `plug()` cắm lại (chép từ pull_guest101). */
+async function proxy(port: number) {
+  const live = new Set<Socket>();
+  let down = false;
+  const srv: Server = createServer((a) => {
+    if (down) return void a.destroy();
+    const b = connect(port, '127.0.0.1');
+    for (const [x, y] of [[a, b], [b, a]] as const) {
+      live.add(x);
+      x.on('data', (d) => y.write(d));
+      x.on('error', () => y.destroy());
+      x.on('close', () => (live.delete(x), y.destroy()));
+    }
+  });
+  await new Promise<void>((r) => srv.listen(0, '127.0.0.1', r));
+  const drop = () => { for (const s of live) s.destroy(); };
+  return { port: (srv.address() as { port: number }).port, cut: () => ((down = true), drop()), plug: () => void (down = false), close: () => (drop(), srv.close()) };
+}
 const kinds = (list: string[]) => list.flatMap((s) => [...s.matchAll(/"k":"(\w+)"/g)].map((m) => m[1]!));
 
 test.describe('nhiều máy', () => {
@@ -1248,9 +1268,8 @@ test.describe('nhiều máy', () => {
       await goto(A.page, 13, 11);
     });
 
-  test('TC-103L-2-8-5: khách mở từ biểu tượng vào «Cùng bạn», đội trưởng chọn ván: hai máy vào cùng ván (phần bé thứ ba chờ ⏳: không có đường ở 1.0.3)', async ({ browser }) => {
+  test('TC-103L-2-8-5a: khách mở từ biểu tượng vào «Cùng bạn», đội trưởng chọn ván: hai máy vào cùng ván', async ({ browser }) => {
     const [A, B] = (await party(browser, 2)) as [P, P];
-    // Phần «bé thứ ba chờ ⏳ về làng riêng» KHÔNG dựng được ở 1.0.3: tự về làng chỉ khi phòng > 3 bé (cờ thử party6).
     await tapPlaza(B.page);
     await opened(B.page);
     await B.page.getByTestId('journey-party').tap();
@@ -1262,6 +1281,49 @@ test.describe('nhiều máy', () => {
     await A.page.getByTestId('lobby-start').tap();
     for (const p of [A, B]) await p.page.waitForFunction(() => window.__mca!.party()?.net === 'ok' && window.__mca!.maze()?.world.level.id !== 'village', undefined, { timeout: 180_000 });
     expect(await A.page.evaluate(() => window.__mca!.maze()!.world.level.id)).toBe(await B.page.evaluate(() => window.__mca!.maze()!.world.level.id));
+  });
+
+  test('TC-103L-2-8-5b: rút mạng khách lúc thắng, cắm lại: khách ở làng riêng còn giữ phòng; mở / đóng từ biểu tượng và từ cổng không mất phiên; vào cùng ván kế đúng ghế', async ({ browser }) => {
+    const port = Number(process.env['RELAY_PORT']);
+    const px = await proxy(port);
+    const A = await player(browser, 'Bơ', { setup: openAll });
+    const B = await player(browser, 'Sữa', { setup: openAll });
+    // Khách đi qua proxy để rút được mạng (như pull_guest101).
+    await B.page.goto(`/?res=1&lobby&nocount&lan=127.0.0.1:${px.port}`);
+    await B.page.getByTestId('net-pick-lan').click();
+    const code = await create(A.page);
+    await join(B.page, code);
+    await slow(A.page.getByTestId('lobby-start')).toHaveAttribute('aria-disabled', 'false');
+    await A.page.getByTestId('lobby-start').tap();
+    for (const p of [A, B]) await p.page.waitForFunction(() => !!window.__mca?.party() && window.__mca.party()!.net === 'ok' && window.__mca.maze()?.world.level.id !== 'village', undefined, { timeout: 180_000 });
+    px.cut();
+    await A.page.waitForFunction(() => (window.__mca!.app as any).party.session.room.members.filter((m: any) => m.away).length === 1, null, { timeout: 60_000 });
+    await A.page.evaluate(`(() => { const m = window.__mca.maze(); m.finished = true; m.partyEnded = true; m.hostLink?.end('win'); return window.__mca.app.completeLevel(); })()`);
+    await slow(A.page.getByTestId('victory')).toBeVisible();
+    px.plug();
+    await B.page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'village' && !!(window.__mca!.app as any).lobbySess, null, { timeout: 120_000 });
+    await inVillage(B.page);
+    const room = () => B.page.evaluate(() => { const s = (window.__mca!.app as any).openLobby ?? (window.__mca!.app as any).lobbySess; return s ? `${s.room.code}/${s.room.me}` : 'mất phiên'; });
+    const before = await room();
+    expect(before, 'khách còn giữ phòng sau khi về làng riêng').not.toBe('mất phiên');
+    /** Màn mở ra là Hành trình hoặc thẳng sảnh đang giữ: đóng lại, không bấm rời. */
+    const openShut = async (open: () => Promise<unknown>, via: string) => {
+      await open();
+      await expect.poll(() => screen(B.page), { timeout: 60_000, message: `mở ${via}` }).not.toBe('playing');
+      await shot(B.page, `lang-2-8-5b-${via}`);
+      for (let i = 0; i < 3 && (await screen(B.page)) !== 'playing'; i++) { await B.page.keyboard.press('Escape'); await B.page.waitForTimeout(1500); }
+      await slow.poll(() => screen(B.page)).toBe('playing');
+      expect.soft(await room(), `còn phiên phòng sau khi mở / đóng ${via}`).toBe(before);
+    };
+    await openShut(() => tapPlaza(B.page), 'bieu-tuong');
+    await openShut(async () => { await goto(B.page, 13, 2); await B.page.keyboard.down('e'); await B.page.waitForTimeout(700); await B.page.keyboard.up('e'); }, 'cong');
+    await expect(A.page.getByTestId('new-maze')).toHaveAttribute('data-next', 'ready', { timeout: 60_000 });
+    await A.page.getByTestId('new-maze').tap();
+    for (const p of [A, B]) await p.page.waitForFunction(() => !!window.__mca?.party() && window.__mca.maze()?.world.level.id !== 'village', undefined, { timeout: 180_000 });
+    expect(await B.page.evaluate(() => (window.__mca!.app as any).party.mySeat)).toBe(1);
+    expect(await B.page.evaluate(() => window.__mca!.maze()!.world.level.id)).toBe(await A.page.evaluate(() => window.__mca!.maze()!.world.level.id));
+    expect([...A.errors, ...B.errors].filter((e) => !/WebSocket|ERR_/.test(e)), '0 lỗi console').toEqual([]);
+    px.close();
   });
 
   test('TC-103L-3-7-1: chủ phòng B5 mục tiêu Đầm, khách B0: mỗi máy lối / khoá theo bé mình; không tin mạng mang lối', async ({ browser }) => {
