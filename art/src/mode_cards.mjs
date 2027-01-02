@@ -834,6 +834,69 @@ function coopCastle3() {
   return s;
 }
 
+// ── Phòng Đố Vui 1.0.3 (K-260101-294, US-103Q): phòng sáng, 2 gương xoay, 3 đèn có số, cổng ra; không quái ──
+// Gương là `dial` (mặt tròn có kim và chấm đích như QuestProps.ts), đèn và cổng lấy từ tiles_crystal_mine.
+const QZ = 'tiles_crystal_mine';
+/** Phòng nhìn thẳng: tường vàng ghép khớp, sàn sáng. `niches` = [x, nửa rộng, đỉnh] các hốc tối để đèn và gương nổi lên. */
+function quizRoom(s, seed, niches = [], y = 186) {
+  const seam = (x) => path(`M${x} -6 V34 q14 -4 14 9 t-14 9 V84 q-14 -4 -14 9 t14 9 V${y}`, 'none', { stroke: '#8A4B12', sw: 3, extra: ' stroke-opacity="0.38"' });
+  return [
+    rect(0, 0, W, H, s.grad([[0, '#E0842A'], [0.7, '#FFD27A']])), rays(240, 60, 24, C.white, 0.13, seed, 40),
+    [34, 126, 240, 354, 446].map(seam),
+    rect(-10, 0, W + 20, 13, '#6B3A12', { sw: 3 }),
+    niches.map(([x, w, t]) => [path(`M${x - w} ${y} V${t + w * 0.6} L${x - w * 0.55} ${t} H${x + w * 0.55} L${x + w} ${t + w * 0.6} V${y} Z`, '#FFF1C2', { sw: 3.5 }), path(`M${x - w + 8} ${y} V${t + w * 0.6 + 4} L${x - w * 0.55 + 4} ${t + 8} H${x + w * 0.55 - 4} L${x + w - 8} ${t + w * 0.6 + 4} V${y} Z`, s.grad([[0, '#12204E'], [1, '#2B4C96']]), { sw: 2.5 })]),
+    rect(-10, y, W + 20, H - y + 12, s.grad([[0, '#FFF3CF'], [1, '#D79A4E']]), { sw: 3.5 }),
+    [-3, -2, -1, 1, 2, 3].map((i) => line(240 + i * 74, y + 2, 240 + i * 128, 282, '#8A4B12', 2, { op: 0.3 })),
+  ];
+}
+/** Số 1, 2, 3 vẽ bằng nét (không dùng phông), trắng viền mực như nhãn số trên đèn trong ván. */
+const num = (n, x, y, k) => {
+  const d = { 1: 'M-7 -8 L2 -15 V15', 2: 'M-9 -8 C-8 -18 10 -18 9 -6 C8 2 -4 6 -9 14 H10', 3: 'M-9 -13 H8 L-1 -2 C14 -2 12 16 -1 15 C-6 15 -9 12 -10 9' }[n];
+  return `<g transform="translate(${x} ${y}) scale(${k})">${path(d, 'none', { stroke: C.ink, sw: 15 })}${path(d, 'none', { stroke: C.white, sw: 6.5 })}</g>`;
+};
+const numLamp = (s, n, x, y, k, on) => [
+  on && [s.glow(x, y - 44 * k, 62 * k, C.cyan, 0.9), s.glow(x, y, 42 * k, C.cyan, 0.7, 10 * k)],
+  T(s, QZ, on ? 'light_pillar_on' : 'light_pillar_off', x, y, k),
+  on && [s.glow(x, y - 48 * k, 20 * k, C.white, 0.95), poly(star(x, y - 48 * k, 25 * k, 4.5 * k, 4), C.white, { sw: 0 })],
+  num(n, x, y - 66 * k - 8, Math.max(0.95, k * 0.62)),
+];
+const turnArrow = (x, y, r) => {
+  const at = (a, q) => [x + Math.sin((a * Math.PI) / 180) * q, y - Math.cos((a * Math.PI) / 180) * q], f = (p) => p.map((v) => v.toFixed(1)).join(' ');
+  const d = `M${f(at(-72, r))} A${r} ${r} 0 0 1 ${f(at(-36, r))}`;
+  return [path(d, 'none', { stroke: C.ink, sw: 19 }), path(d, 'none', { stroke: C.cyan, sw: 12 }), poly([at(-38, r - 19), at(-38, r + 19), at(-14, r)], C.cyan, { sw: 3.5 })];
+};
+function quizCard() {
+  // Góc trái trên chừa cho nhãn số bé (che tới khoảng 228×88 ở thẻ 120 px).
+  const s = new Scene();
+  s.add(quizRoom(s, 7, [[58, 35, 62], [134, 35, 62], [210, 35, 62], [386, 76, 22]]));
+  s.add(numLamp(s, 1, 58, 200, 1.1, true), numLamp(s, 2, 134, 200, 1.1, true), numLamp(s, 3, 210, 200, 1.1, false));
+  s.add(dial(s, 386, 118, 46, -90, 0), turnArrow(386, 118, 62));
+  s.add(kem(s, 'attack_wand_side/03', 262, 264, 1.45, true), sua(s, 'idle_down/00', 336, 266, 1.45), hero(s, 'beastmaster_f', 'idle_side/00', 440, 264, 1.38, true), vignette(s));
+  return s;
+}
+function quizStep1() {
+  const s = new Scene();
+  s.add(quizRoom(s, 11, [[236, 104, 22], [414, 56, 62]]));
+  s.add(s.glow(236, 130, 120, C.cyan, 0.5), dial(s, 236, 136, 60, -90, 0), turnArrow(236, 136, 79), dial(s, 414, 130, 33, 90, 90));
+  s.add(hero(s, 'beastmaster_f', 'idle_side/00', 84, 262, 1.75), vignette(s));
+  return s;
+}
+function quizStep2() {
+  const s = new Scene();
+  s.add(quizRoom(s, 13, [[108, 54, 36], [250, 54, 36], [392, 54, 36]]));
+  s.add(numLamp(s, 1, 108, 200, 1.6, true), numLamp(s, 2, 250, 200, 1.6, true), numLamp(s, 3, 392, 200, 1.6, false));
+  s.add([179, 321].map((x) => poly([[-13, -8], [0, -8], [0, -19], [17, 0], [0, 19], [0, 8], [-13, 8]].map(([a, b]) => [x + a, 112 + b]), C.cyan, { sw: 3.5 })), kem(s, 'attack_wand_side/03', 190, 266, 1.5), vignette(s));
+  return s;
+}
+function quizStep3() {
+  const s = new Scene();
+  s.add(quizRoom(s, 17, [[56, 44, 52], [424, 44, 52]]), s.glow(240, 120, 190, C.white, 0.9, 140), rays(240, 110, 26, C.white, 0.3, 5, 60));
+  s.add(T(s, QZ, 'exit_open', 240, 212, 3.1), poly([[200, 204], [280, 204], [330, 280], [150, 280]], s.grad([[0, C.white, 0.9], [1, C.cyan, 0.1]]), { sw: 0 }));
+  s.add(dial(s, 52, 104, 24, 90, 90), numLamp(s, 3, 424, 194, 1.1, true));
+  s.add(kem(s, 'run_up/02', 292, 236, 1.25), sua(s, 'run_up/02', 196, 246, 1.35), hero(s, 'beastmaster_f', 'run_up/02', 122, 264, 1.5), hero(s, 'assassin_m', 'run_up/02', 356, 264, 1.5), vignette(s));
+  return s;
+}
+
 const ALL = {
   gate_card: gateCard, gate_step_1: gateStep1, gate_step_2: gateStep2, gate_step_3: gateStep3, region_forest: regionForest,
   story_card: storyCard, story_step_1: storyStep1, story_step_2: storyStep2, story_step_3: storyStep3,
@@ -844,6 +907,7 @@ const ALL = {
   coop_mine_step_1: coopMine1, coop_mine_step_2: coopMine2, coop_mine_step_3: coopMine3, coop_swamp_step_1: coopSwamp1, coop_swamp_step_2: coopSwamp2, coop_swamp_step_3: coopSwamp3,
   coop_citadel_step_1: coopCitadel1, coop_citadel_step_2: coopCitadel2, coop_citadel_step_3: coopCitadel3, coop_castle_step_1: coopCastle1, coop_castle_step_2: coopCastle2, coop_castle_step_3: coopCastle3,
   lamp_card: lampCard, lamp_step_1: lampStep1, lamp_step_2: lampStep2, lamp_step_3: lampStep3,
+  quiz_card: quizCard, quiz_step_1: quizStep1, quiz_step_2: quizStep2, quiz_step_3: quizStep3,
 };
 // Thêm tên hình sau lệnh để chỉ dựng những hình đó.
 const only = process.argv.slice(2);
