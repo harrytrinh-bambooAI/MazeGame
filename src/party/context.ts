@@ -141,6 +141,9 @@ export class PartyContext {
   /** Ván kết thúc (dây nối nào đang dùng cũng báo về đây — kể cả sau khi đổi vai). */
   onEnd(fn: (why: PartyEnd) => void): () => void {
     this.endFns.add(fn);
+    // K-260101-307 V-4: ván kết thúc khi màn còn đang tải → báo ngay sau khi màn đăng ký xong (sau thưởng đang xếp hàng).
+    const over = this.over;
+    if (over) queueMicrotask(() => (this.grantStories(), this.endFns.has(fn) && fn(over)));
     return () => this.endFns.delete(fn);
   }
   /** Máy này vừa đổi vai (chuyển quyền chủ phòng). `ok` = false: không dựng lại được, ván kết thúc. */
@@ -162,8 +165,14 @@ export class PartyContext {
     return () => this.rewardFns.delete(fn);
   }
   private grantStories() {
-    for (const e of this.rewards.take()) for (const f of [...this.rewardFns]) f(e);
-    for (const id of this.stories.take()) for (const f of [...this.storyFns]) f(id);
+    // Chưa ai nghe thì để nguyên trong hàng đợi, đừng lấy ra.
+    if (this.rewardFns.size) for (const e of this.rewards.take()) for (const f of [...this.rewardFns]) f(e);
+    if (this.storyFns.size) for (const id of this.stories.take()) for (const f of [...this.storyFns]) f(id);
+  }
+  private over: PartyEnd | null = null;
+  private emitEnd(why: PartyEnd) {
+    if (!this.endFns.size) this.over = why;
+    for (const f of [...this.endFns]) f(why);
   }
 
   private wire<L extends PartyLink>(link: L): L {
@@ -175,7 +184,7 @@ export class PartyContext {
       this.ending = true;
       this.grantStories();
       if (why !== 'closed') this.returned = this.session.backToLobby();
-      for (const f of [...this.endFns]) f(why);
+      this.emitEnd(why);
     });
     return link;
   }
@@ -190,7 +199,11 @@ export class PartyContext {
     if (r.phase === 'lobby' && !this.returned && !this.ending) {
       // Phòng đã về sảnh trong khi máy này còn tưởng đang chơi (rớt mạng lúc ván kết thúc / chủ phòng đổi sang bé chờ): coi như ván nghỉ, giữ phòng.
       // K-199: chủ phòng bản này gửi bù kết quả ngay khi mình nối lại → chờ một chút, kẻo bé thật sự thắng mà mất thưởng.
-      if (this.link.role === 'client' && r.members.find((m) => m.seat === r.host)?.f?.includes(RSEAT_FLAG)) this.awaitResult(0);
+      // K-260101-307 V-3: chủ vừa rời (relay đang chọn chủ mới), mình vừa lên chủ, hay vừa nối lại chưa có lời chào (`f` trống) → cũng chờ bạn giữ sổ gửi.
+      const may = (m: (typeof r.members)[number]) => !m.f || m.f.includes(RSEAT_FLAG);
+      const h = r.members.find((m) => m.seat === r.host);
+      const wait = r.host === r.me ? r.members.some((m) => m.seat !== r.me && may(m)) : !h || may(h);
+      if (this.link.role === 'client' && wait) this.awaitResult(0);
       else this.quitToLobby();
       return;
     }
@@ -200,7 +213,7 @@ export class PartyContext {
     if (now && (now.level !== this.info.start.level || now.seed !== this.info.start.seed)) {
       if (!this.ending) {
         this.returned = this.ending = true; // giữ phòng, KHÔNG `backToLobby` (sẽ xoá ván mới vừa nhận)
-        for (const f of [...this.endFns]) f('next');
+        this.emitEnd('next');
       }
       return;
     }
@@ -221,7 +234,7 @@ export class PartyContext {
 
   private quitToLobby() {
     this.returned = this.ending = true;
-    for (const f of [...this.endFns]) f('quit');
+    this.emitEnd('quit');
   }
 
   private awaitResult(waited: number) {

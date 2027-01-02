@@ -230,6 +230,9 @@ const ACTIVE_MAZE = 'active';
 
 /** Đổi nghề / bé (EPIC 100): BẬT từ 1.0.0 (PD-756). Tắt = không có đường nào đổi được, tin phòng y như trước. */
 export const HERO_PICK_LIVE: boolean = true;
+/** TECH-103-HE: công tắc bật hệ khắc chế (#15), còn TẮT tới khi đo đạt (thẻ E7). `?he` bật thử, `?he=0` tắt; chỉ xét lúc mở ván. */
+export const HE_LIVE: boolean = false;
+export const heFlag = (search: string): boolean => (new URLSearchParams(search).get('he') ?? (HE_LIVE ? '1' : '0')) !== '0';
 
 export class App {
   readonly store: Store<AppState>;
@@ -328,6 +331,8 @@ export class App {
   /** Cờ `cls4` (0.9.9, GT-1): nghề Người Gọi Thú. Mở mặc định (`CLASS_OPEN`); `?cls4=0` ép tắt. */
   readonly cls4 = classFlag('cls4', typeof location !== 'undefined' ? location.search : '');
   readonly coop = typeof location !== 'undefined' && new URLSearchParams(location.search).has('coop');
+  /** Cờ `he` (TECH-103-HE E2): ván của máy này mở có hệ; máy báo `he` cho phòng. */
+  readonly he = heFlag(typeof location !== 'undefined' ? location.search : '');
   /** Cờ `gate` (US-102 🏰 Giữ Cổng): chưa ra mắt, sảnh không có dấu vết; bật thử bằng `?gate`. */
   readonly gate = typeof location !== 'undefined' && new URLSearchParams(location.search).has('gate');
   /** Cờ `lamp` (US-102 💡 Giữ Đèn), tách riêng với `gate`: chưa ra mắt; bật thử bằng `?lamp`. */
@@ -783,6 +788,7 @@ export class App {
     this.endParty();
     this.partySeq++;
     this.party = ctx;
+    ctx.session.play(charId); // K-260101-307: thưởng của ván thuộc nhân vật vào màn
     const d = globalThis.document;
     if (d && typeof window !== 'undefined') this.partyLife = watchPageLifecycle(ctx.session, d, window, () => d.hidden);
     await this.service.openCharacter(charId);
@@ -1776,11 +1782,12 @@ export class App {
   }
 
   /** Mọi bước xong → nhận thưởng cố định (một lần) và hội thoại kết thúc. */
-  async storyComplete(id: string, pick?: string, party = !!this.party) {
+  async storyComplete(id: string, pick?: string, party = !!this.party, charId = this.store.get().charId) {
     const q = this.content.storyById.get(id);
     if (!q) return null;
     const opts = q.grants.chest?.options;
-    if (opts?.length && pick === undefined && !this.character?.flags[storyFlag(id)]) {
+    const who = charId === this.store.get().charId ? this.character : charId ? this.service.view(charId)?.character : undefined;
+    if (opts?.length && pick === undefined && !who?.flags[storyFlag(id)]) {
       // Rương "chọn 1" (bible 8.2): hiện rõ các lựa chọn, người chơi chọn một rồi mới nhận.
       const c = q.grants.chest!;
       const rarity = this.content.rarityById.get(c.rarity as never)?.name ?? c.rarity;
@@ -1791,11 +1798,11 @@ export class App {
           choices: opts.map((o) => ({ label: this.chestOptionLabel(o), value: o, ...this.chestOptionArt(o) })),
         },
         undefined,
-        (v) => void this.storyComplete(id, v, party),
+        (v) => void this.storyComplete(id, v, party, charId),
       );
       return null;
     }
-    const r = await this.claim({ kind: 'story', key: storyFlag(id), storyId: id, ...(pick ? { pick } : {}), ...(party ? { party: true } : {}) });
+    const r = await this.claim({ kind: 'story', key: storyFlag(id), storyId: id, ...(pick ? { pick } : {}), ...(party ? { party: true } : {}) }, charId);
     if (!r || r.duplicate) return r;
     this.toast(`Hoàn thành "${q.title}"! +${r.exp.toLocaleString('vi-VN')} EXP · +${r.baseGold.toLocaleString('vi-VN')} vàng`, 'reward');
     this.telemetry.count('questsDone');
@@ -1912,8 +1919,7 @@ export class App {
   /** Ảnh chụp ván cho 4 dấu ở màn thua (cảnh đang chơi gắn vào). */
   holdMarks: () => { snap: { ph: 'prep' | 'wave' | 'boss' | 'won' | 'lost'; wave: number; round: number; hp: number; size: number }; waves: number } | null = () => null;
 
-  async claim(source: RewardSource): Promise<RewardResult | null> {
-    const charId = this.store.get().charId;
+  async claim(source: RewardSource, charId = this.store.get().charId): Promise<RewardResult | null> {
     if (!charId) return null;
     const out = await this.service.dispatch<RewardResult>({ type: 'reward.claim', charId, requestId: newRequestId(), source });
     if (!out.ok) {
@@ -1944,7 +1950,7 @@ export class App {
     }
     // EXP-CAP-01: bị giới hạn EXP → toast nhỏ + icon gợi ý đi đánh boss (chưa có câu giọng sẵn nên chỉ icon).
     if (!out.value.duplicate && out.value.expCapped) this.toast('EXP +1 🔼👑', 'info');
-    if (!out.value.duplicate && this.run) {
+    if (!out.value.duplicate && this.run && charId === this.store.get().charId) {
       this.run.exp += out.value.exp;
       this.run.gold += out.value.gold;
       if (source.kind === 'enemy') this.run.defeated++;
@@ -1955,14 +1961,15 @@ export class App {
   }
 
   /** Thanh tẩy boss: nhận thưởng boss (nguyên liệu bảo đảm…) rồi mốc nhiệm vụ "Ánh Lửa Trong Xưởng" (mở xưởng). */
-  async bossDefeated(src: { bossId: string; key: string; regionId: string; level: number; difficulty?: 'hard' | 'very_hard' }, party = !!this.party): Promise<RewardResult | null> {
-    const claim = this.claim({ kind: 'boss', ...src });
-    this.bossClaim = claim.catch(() => null);
+  async bossDefeated(src: { bossId: string; key: string; regionId: string; level: number; difficulty?: 'hard' | 'very_hard' }, party = !!this.party, charId = this.store.get().charId): Promise<RewardResult | null> {
+    // Thưởng bù ở sảnh có thể thuộc nhân vật không đang mở: không đụng cổng chờ / bảng chọn quà của bạn đang mở.
+    const here = () => charId === this.store.get().charId;
+    const claim = this.claim({ kind: 'boss', ...src }, charId);
+    if (here()) this.bossClaim = claim.catch(() => null);
     const r = await claim;
-    const charId = this.store.get().charId;
     // US-M4X-02: cổng vùng kế chỉ mở khi bé tới lối thoát và rời mê cung (completeLevel → region.leave).
     if (r?.pendingRegion) {
-      this.runGates.push(r.pendingRegion);
+      if (here()) this.runGates.push(r.pendingRegion);
       const next = this.content.regionById.get(r.pendingRegion);
       if (next) this.toast(`🚪 Ra lối thoát để mở cổng ${next.name}!`, 'reward');
     }
@@ -1972,10 +1979,10 @@ export class App {
     }
     // Thanh tẩy boss ở đấu trường thường cũng hoàn thành MQ "trận boss" của vùng (nếu đủ tiền đề).
     const bq = bossQuestFor(this.content, src.regionId);
-    const c = this.character;
-    if (bq && c && isBossOnly(bq) && storyStatus(this.content, c, bq) !== 'done' && missingPrereqs(this.content, c, bq).length === 0) await this.storyComplete(bq.id, undefined, party);
+    const c = here() ? this.character : charId ? this.service.view(charId)?.character : undefined;
+    if (bq && c && isBossOnly(bq) && storyStatus(this.content, c, bq) !== 'done' && missingPrereqs(this.content, c, bq).length === 0) await this.storyComplete(bq.id, undefined, party, charId);
     // Lần thanh tẩy mới (không phải nhận trùng): mời bé chọn 1 trong 3 quà — sau hoạt ảnh thắng một nhịp.
-    if (r && !r.duplicate && charId && !this.grantedKeys().has(bossPickKey(charId, src.bossId))) this.openBossPickWhenFree({ key: src.key, regionId: src.regionId, bossId: src.bossId, ...(r.pity ? { pity: r.pity } : {}) }, 1400);
+    if (r && !r.duplicate && charId && here() && !this.grantedKeys().has(bossPickKey(charId, src.bossId))) this.openBossPickWhenFree({ key: src.key, regionId: src.regionId, bossId: src.bossId, ...(r.pity ? { pity: r.pity } : {}) }, 1400);
     return r;
   }
 
@@ -2027,7 +2034,7 @@ export class App {
   }
 
   /** Hoàn thành nhiệm vụ phụ: thưởng theo mẫu × độ khó (rương nhiệm vụ). */
-  async questComplete(src: { key: string; templateId: string; difficulty: string; regionId: string; level: number; name: string }) {
+  async questComplete(src: { key: string; templateId: string; difficulty: string; regionId: string; level: number; name: string }, charId = this.store.get().charId) {
     // Bước chuỗi Lời Nhắn: thưởng trả một lần khi thắng ván (completeLevel), không trả thưởng hợp đồng thường.
     const levelId = this.store.get().levelId ?? '';
     const ref = this.chainRuns.get(levelId);
@@ -2035,7 +2042,7 @@ export class App {
       this.chainDone.add(levelId);
       return null;
     }
-    const r = await this.claim({ kind: 'quest', key: src.key, templateId: src.templateId, difficulty: src.difficulty as QuestDifficulty, regionId: src.regionId, level: src.level });
+    const r = await this.claim({ kind: 'quest', key: src.key, templateId: src.templateId, difficulty: src.difficulty as QuestDifficulty, regionId: src.regionId, level: src.level }, charId);
     if (r && !r.duplicate) this.toast(`Hoàn thành "${src.name}"! +${r.exp} EXP · +${r.gold} vàng`, 'reward');
     return r;
   }
@@ -2045,25 +2052,35 @@ export class App {
    * K-260101-291: tải lại trang sau khi ván đội đã đóng — không còn màn chơi, trao phần của bé từ sổ thưởng của ván.
    * Chạy nối đuôi (hai tin gửi bù đến liền nhau); mọi khoá thưởng trùng khoá của màn chơi nên không nhận hai lần.
    */
-  partyResult(r: LateResult): Promise<void> {
-    return (this.lateRun = this.lateRun.then(() => this.grantLate(r)).catch((e) => console.error('partyResult', e)));
+  partyResult(r: LateResult, charId = this.store.get().charId): Promise<void> {
+    return (this.lateRun = this.lateRun.then(() => this.grantLate(r, charId)).catch((e) => console.error('partyResult', e)));
   }
 
   /** Sảnh gọi mỗi khi phiên đổi: lấy phần còn thiếu của ván đã đóng — chỉ đúng nhân vật đã chơi ván đó. */
-  collectLate(s: { takeMissed(who?: string): string[]; takeResult(who?: string): LateResult | null }): Promise<void> {
-    const who = this.store.get().charId ?? '';
-    for (const id of s.takeMissed(who)) void this.storyComplete(id, undefined, true);
+  collectLate(s: { owner?: string | undefined; who?: string | undefined; takeMissed(who?: string): string[]; takeResult(who?: string): LateResult | null }): Promise<void> {
+    // K-260101-307: sảnh mở từ màn tiêu đề thì `store.charId` còn trống — thưởng về nhân vật đã chơi ván (phiên nhớ), không chọn hộ bé.
+    const who = s.owner ?? s.who ?? this.store.get().charId;
+    if (!who || !this.store.get().characters.some((c) => c.id === who)) return this.lateRun;
+    const ids = s.takeMissed(who);
     const late = s.takeResult(who);
-    return late ? this.partyResult(late) : this.lateRun;
+    if (ids.length) {
+      this.lateRun = this.lateRun
+        .then(async () => {
+          await this.service.openCharacter(who);
+          for (const id of ids) await this.storyComplete(id, undefined, true, who);
+        })
+        .catch((e) => console.error('partyStory', e));
+    }
+    return late ? this.partyResult(late, who) : this.lateRun;
   }
 
-  private async grantLate(r: LateResult) {
-    const charId = this.store.get().charId;
-    const me = this.character;
+  private async grantLate(r: LateResult, charId: string | null) {
+    if (charId) await this.service.openCharacter(charId);
+    const me = charId ? this.service.view(charId)?.character : undefined;
     const facts = r.rw.find((x) => x.e['type'] === 'runFacts')?.e as unknown as MatchFacts | undefined;
     const runKey = partyRunKey(r.level, r.seed);
     // Đã có khoá đom đóm của ván = màn chơi máy này đã nhận tin thắng và trao xong (xét lại chuỗi Lời Nhắn sẽ nhảy sang bước kế).
-    if (isQuizLevel(r.level) || !charId || !me || !facts || this.grantedKeys().has(`ff:${runKey}`)) return; // Đố Vui không thưởng gì (PD-1117)
+    if (isQuizLevel(r.level) || !charId || !me || !facts || this.service.view(charId)!.grants.has(`ff:${runKey}`)) return; // Đố Vui không thưởng gì (PD-1117)
     const { regionId, level } = facts;
     const region = /^gen:([a-z_]+):/.exec(r.level)?.[1];
     this.trackChain(r.level, region ? activeChain(this.content, me, region) : null);
@@ -2077,23 +2094,30 @@ export class App {
       if (r.seat >= n || ('credit' in ev && ev.credit && !ev.credit.includes(r.seat))) continue;
       if (ev.type === 'enemyDefeated') {
         const difficulty = ev.elite ? (facts.elite[ev.spawnId] as QuestDifficulty | undefined) : undefined;
-        await this.claim({ kind: 'enemy', key: key(ev.spawnId), enemyId: ev.enemyId, level: ev.level, elite: ev.elite, ...(difficulty ? { difficulty } : {}), ...(ev.rewardPct !== undefined ? { rewardPct: ev.rewardPct } : {}), ...(ev.noLoot ? { noLoot: true } : {}) });
-      } else if (ev.type === 'chestOpened' && !ev.treasure) await this.claim({ kind: 'chest', key: key(ev.spawnId), regionId, level });
+        await this.claim({ kind: 'enemy', key: key(ev.spawnId), enemyId: ev.enemyId, level: ev.level, elite: ev.elite, ...(difficulty ? { difficulty } : {}), ...(ev.rewardPct !== undefined ? { rewardPct: ev.rewardPct } : {}), ...(ev.noLoot ? { noLoot: true } : {}) }, charId);
+      } else if (ev.type === 'chestOpened' && !ev.treasure) await this.claim({ kind: 'chest', key: key(ev.spawnId), regionId, level }, charId);
       else if (ev.type === 'questComplete') {
         if (ev.templateId === variant) chainDone = true; // bước Lời Nhắn trả thưởng lúc thắng, không trả như hợp đồng thường
-        else await this.questComplete({ key: key(`quest:${ev.questId}`), templateId: ev.templateId, difficulty: ev.difficulty, regionId, level, name: ev.name });
+        else await this.questComplete({ key: key(`quest:${ev.questId}`), templateId: ev.templateId, difficulty: ev.difficulty, regionId, level, name: ev.name }, charId);
       } else if (ev.type === 'bossDefeated') {
-        await this.bossDefeated({ bossId: ev.bossId, key: key(ev.spawnId), regionId, level: ev.level, ...(ev.difficulty ? { difficulty: ev.difficulty } : {}) }, true);
+        await this.bossDefeated({ bossId: ev.bossId, key: key(ev.spawnId), regionId, level: ev.level, ...(ev.difficulty ? { difficulty: ev.difficulty } : {}) }, true, charId);
         const here = this.content.regionById.get(regionId);
         const next = here && this.content.regions.find((x) => x.index === here.index + 1);
         if (next) gates.push(next.id);
       }
     }
     this.chainRuns.delete(r.level);
-    if (r.why !== 'win' || isHoldLevel(r.level)) return;
+    if (r.why !== 'win') return;
+    if (isHoldLevel(r.level)) {
+      // K-260101-307 V-1: thưởng giữ khoá theo vòng; đã có khoá nào của ván này (màn chơi đã trả) thì thôi.
+      const paid = [...this.service.view(charId)!.grants.keys()].some((k) => k.startsWith(`run:hold-${r.seed}-`));
+      const got = paid ? null : await this.claim({ kind: 'hold', mode: holdModeOf(r.level), key: `run:hold-${r.seed}-${facts.round ?? 0}:win` }, charId);
+      if (got && !got.duplicate) this.toast(`+${got.gold} vàng`, 'reward');
+      return;
+    }
     if (gates.length) await this.leaveRegion(charId, true, gates);
     if (chainDone && ref) {
-      const got = await this.claim({ kind: 'chain', key: chainFlag(ref.id, ref.step), chainId: ref.id, step: ref.step });
+      const got = await this.claim({ kind: 'chain', key: chainFlag(ref.id, ref.step), chainId: ref.id, step: ref.step }, charId);
       if (got && !got.duplicate) this.toast(`Lời Nhắn ${ref.id} · bước ${ref.step}/3! +${got.exp} EXP · +${got.gold} vàng`, 'reward');
     }
     const goals = fireflyGoals({ ...facts, downs: facts.down.includes(r.seat) ? 1 : 0 });

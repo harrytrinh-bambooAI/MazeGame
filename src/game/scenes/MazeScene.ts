@@ -29,7 +29,7 @@ import type { HeroWeapon } from '@/sim/hero';
 import type { Pet } from '@/sim/pet';
 import type { PartyContext } from '@/party/context';
 import { PARTY_EASE } from '@/party/cap';
-import { buildPartyWorld, partyCoop, partyWorldCap, type ClientLink, type HostLink } from '@/party/link';
+import { buildPartyWorld, partyCoop, partyHe, partyWorldCap, type ClientLink, type HostLink } from '@/party/link';
 import { buildSummary, enginesForParty, seatFromBase, seatFromSummary } from '@/party/summary';
 import { REVIVE_RANGE } from '@/sim/party';
 import type { WorldTrace } from '@/sim/trace';
@@ -73,11 +73,13 @@ import { CombatFeel } from '../view/CombatFeel';
 import { trialAllowed, trialSkillFor } from '../skillTrial';
 import { addDummies, DUMMY_ID, pinDummies, PRACTICE_ID } from '@/sim/practice';
 import { DummyView } from '../view/dummyView';
+import { coopNudgeTarget } from '../view/coopProps';
 import { LevelView } from '../view/LevelView';
 import { MineView } from '../view/MineView';
 import { RepairCartView } from '../view/RepairCartView';
 import { SwampView } from '../view/SwampView';
 import { FAKE_CLUE } from '../view/swampMechs';
+import { elementMark } from '../view/elementMarks';
 import { exitGuide, exitGuideText, resumeGateRegion } from '../view/exitGuide';
 import { frameSource } from '../assets/AssetLoader';
 import { shouldAutoRead, speech } from '@/app/speech';
@@ -587,6 +589,7 @@ export class MazeScene extends Phaser.Scene {
       return new World(level, content, {
         seed: this.runId,
         ...(engines ? { engines } : {}),
+        ...(app.he ? { elements: true } : {}),
         heroStats: characterStats(content, { ...char, classKit: CLASS_KIT_LIVE, setTier: SET_TIER_LIVE }, app.service.view(this.data_.charId)!.items),
         petId: char.petId,
         // Nghề + chiêu mốc mới (cờ classKit); ván chơi chung bật cùng cờ ở nhánh party (kit từng chỗ đi theo SeatSummary.kit).
@@ -602,7 +605,7 @@ export class MazeScene extends Phaser.Scene {
     const seats = start.seats.map((b, i) => (party.isHost && party.sums[i] ? seatFromSummary(party.sums[i]!) : seatFromBase(b)));
     // foeRespawn: ván chơi chung (PARTY-MAP-01, US-PARTY-24); chơi một mình / golden không truyền cờ → giữ nguyên.
     const engines = party.isHost ? enginesForParty(content, party.sums, party.info.party, party.session.room) : null; // US-091-15: host tính cỗ máy cho mọi ghế; máy cũ trong phòng / TALENT_LIVE tắt → null
-    const w = buildPartyWorld(level, content, { seed: start.seed, party: seats, ...(engines ? { engines } : {}), foeRespawn: true, classKit: CLASS_KIT_LIVE, creepLive: true, castRefund: true, buffDrops: BUFF_DROPS_LIVE, ...(party.session.party6 ? { party6: true } : {}), partyCap: partyWorldCap(party.session.room), ...(PARTY_EASE ? { partyEase: true } : {}), ...(partyCoop(party.info, party.session.room, party.session.coop) ? { coopQuests: true } : {}) }, party.info.baseN, (world) => (party.host ? party.host.attach(world) : party.client!.attach(world))); // BAL-08: chơi chung cũng quái live (máu theo số người đã chia sẵn trong partyScale)
+    const w = buildPartyWorld(level, content, { seed: start.seed, party: seats, ...(engines ? { engines } : {}), ...(party.isHost && partyHe(party.info, party.session.room, party.session.he) ? { elements: true } : {}), foeRespawn: true, classKit: CLASS_KIT_LIVE, creepLive: true, castRefund: true, buffDrops: BUFF_DROPS_LIVE, ...(party.session.party6 ? { party6: true } : {}), partyCap: partyWorldCap(party.session.room), ...(PARTY_EASE ? { partyEase: true } : {}), ...(partyCoop(party.info, party.session.room, party.session.coop) ? { coopQuests: true } : {}) }, party.info.baseN, (world) => (party.host ? party.host.attach(world) : party.client!.attach(world))); // BAL-08: chơi chung cũng quái live (máu theo số người đã chia sẵn trong partyScale)
     this.unsubs.push(
       party.onEnd((why) => this.onPartyEnd(why)),
       party.onRole((role, ok) => this.onPartyRole(role, ok)),
@@ -786,6 +789,7 @@ export class MazeScene extends Phaser.Scene {
         const input = this.race ? this.race.input(raw) : raw;
         if (input.interact) this.holdKey(input);
         if (input.interact) this.app.coach.signal('interact');
+        if (input.interact) this.nudgeWrongRole();
         // Phòng Thử không có gì để «Dùng»: phím / nút Dùng mở «Chọn chiêu» (bàn phím, tay cầm).
         if (input.interact && this.isPractice) this.app.openPracticePick();
         const ts = this.wlog ? performance.now() : 0;
@@ -911,7 +915,14 @@ export class MazeScene extends Phaser.Scene {
     const input = this.partyInput(this.input2.consume());
     if (input.interact) this.holdKey(input); // khách bấm E / R1 lúc chuẩn bị: chỉ nghe V8
     if (input.interact) this.app.coach.signal('interact');
+    if (input.interact) this.nudgeWrongRole();
     link.push(input, !!input.revive);
+  }
+
+  /** N8: bấm vào vật vai của bạn thì vật rung ở máy này (không gửi gì). */
+  private nudgeWrongRole() {
+    const id = coopNudgeTarget(this.world, this.mySeat);
+    if (id) this.levelView.nudge(id);
   }
 
   private tapOff: (() => void) | null = null;
@@ -1109,7 +1120,7 @@ export class MazeScene extends Phaser.Scene {
         if (!e.alive) continue; // xác đã dọn view: không dựng lại mỗi khung (rò sprite + tween)
         this.enemyViews.set(e.uid, (v = new EnemyView(this, e)));
       }
-      if (v.update(e, alpha, now, this.world.vision.isVisible(e.pos.x, e.pos.y), this.world.shellKinds(e), this.world.drowsyUntil(e)) && !e.alive) this.enemyViews.delete(e.uid);
+      if (v.update(e, alpha, now, this.world.vision.isVisible(e.pos.x, e.pos.y), this.world.shellKinds(e), this.world.drowsyUntil(e), elementMark(this.world, e)) && !e.alive) this.enemyViews.delete(e.uid);
     }
     // B-K-251229-350: 2 quái đứng sát → nhãn tên/Lv chồng thành chữ dính; chỉ giữ nhãn của quái gần anh hùng hơn.
     const hp = this.world.hero.pos;

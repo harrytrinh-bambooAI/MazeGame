@@ -12,6 +12,7 @@ import { bossViewTint } from './bossPurify';
 import { EnemyMarks, HeroBuffView } from './alchView';
 import { CASTLE_FX, clawHooks, crouchFrame, crouchScale, enemyAtlas, enemyLook } from './castleFx';
 import { auraFrame, auraKey, type SetAura } from './setAura';
+import type { ElementMark } from './elementMarks';
 import { enemyTargetAlpha, stepEnemyFade } from './enemyFade';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -447,7 +448,7 @@ export class EnemyView extends BaseView {
   /** null = chưa vẽ khung nào (khung đầu nhảy thẳng tới đích, BUG-H-11). */
   private shown: number | null = null;
 
-  update(e: Enemy, alpha: number, now: number, visible = true, shell: readonly ('physical' | 'magic')[] | null = null, drowsyUntil = e.slowUntil): boolean {
+  update(e: Enemy, alpha: number, now: number, visible = true, shell: readonly ('physical' | 'magic')[] | null = null, drowsyUntil = e.slowUntil, mark: ElementMark | null = null): boolean {
     if (this.dying) return true;
     this.place(e.prev, e.pos, alpha, e.facing4 === 'side' && e.flipX, now);
     if (e.elite) this.sprite.setScale(1.3 / RES);
@@ -458,9 +459,11 @@ export class EnemyView extends BaseView {
     this.updateLook(e, now);
     this.updateLost(e, visible);
     this.updatePoison(e, now, visible && e.alive && !e.hidden, drowsyUntil);
+    this.updateElement(e, visible && e.alive && !e.hidden && (this.shown ?? 1) > 0.3 ? mark : null);
     if (!e.alive) {
       this.dying = true;
       this.claws?.setVisible(false);
+      this.updateElement(e, null);
       this.hpBar.destroy();
       this.lvText.setVisible(false);
       this.nameText.setVisible(false);
@@ -570,6 +573,29 @@ export class EnemyView extends BaseView {
     if (poisoned || asleep || this.marks) (this.marks ??= new EnemyMarks(this.scene)).update(poisoned, asleep, this.sprite.x, this.sprite.y - (this.atlas ? 132 : 102), this.sprite.depth + 2); // trên tên + cấp quái
   }
 
+  private elRing: Phaser.GameObjects.Graphics | null = null;
+  private elIcon: Phaser.GameObjects.Text | null = null;
+
+  /** TECH-103 E3: vòng màu hệ dưới chân + hình hệ cạnh thanh máu. Đứng yên (không nảy, không nhấp nháy) nên giảm chuyển động không phải đổi gì. */
+  private updateElement(e: Enemy, mark: ElementMark | null) {
+    if (!mark) {
+      this.elRing?.setVisible(false);
+      this.elIcon?.setVisible(false);
+      return;
+    }
+    if (!this.elRing) {
+      const w = e.radius * 2.6;
+      const h = w * 0.45;
+      this.elRing = this.scene.add.graphics();
+      this.elRing.lineStyle(7, 0x14122b, 0.75).strokeEllipse(0, 0, w, h);
+      this.elRing.lineStyle(4, Number.parseInt(mark.color.slice(1), 16), 1).strokeEllipse(0, 0, w, h);
+      this.elIcon = this.scene.add.text(0, 0, mark.icon, { fontFamily: 'sans-serif', fontSize: '16px', color: '#FFFFFF', stroke: '#14122b', strokeThickness: 3 }).setOrigin(0.5, 0.5).setResolution(RES).setDepth(DEPTH.fx - 1);
+    }
+    this.elRing.setVisible(true).setPosition(this.sprite.x, this.sprite.y - (this.atlas ? 6 : 0)).setDepth(this.sprite.depth - 0.5);
+    // Bên trái thanh máu: không đè tên, Lv (giữa, phía trên) và dấu độc / ngủ (cao hơn).
+    this.elIcon!.setVisible(true).setPosition(this.sprite.x - 33, this.sprite.y - (this.atlas ? 86 : 56));
+  }
+
   private lostMark: Phaser.GameObjects.Image | Phaser.GameObjects.Text | null = null;
 
   /** 0.9.6: quái mất dấu bé ẩn (`lostSight`) thì hiện đúng 1 dấu "?" trên đầu (khung `mark_lost` của Dom; thiếu atlas thì chữ "?"); không chữ khác. */
@@ -609,6 +635,8 @@ export class EnemyView extends BaseView {
     this.nameText.destroy();
     this.rushTag?.destroy();
     this.lostMark?.destroy();
+    this.elRing?.destroy();
+    this.elIcon?.destroy();
     this.marks?.destroy();
     this.claws?.destroy();
     this.wardFx?.destroy();

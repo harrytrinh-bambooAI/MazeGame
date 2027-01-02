@@ -107,7 +107,7 @@ for (const { w, h, touch } of SIZES) {
       if (hasDoll) await star.click();
       expect(await page.evaluate(() => document.documentElement.scrollHeight > innerHeight + 1)).toBe(false);
 
-      // (5) So sánh cửa hàng: dòng "Bộ" trước → sau (cần cửa hàng có món thuộc bộ: mở lại đến khi có).
+      // (5) Cửa hàng: dòng bộ thu gọn (#62) (cần cửa hàng có món thuộc bộ: mở lại đến khi có).
       let found = false;
       for (let i = 0; i < 80 && !found; i++) {
         found = await app<boolean>(page, `const id = ${id}; await app.service.dispatch({ type: 'shop.open', charId: id, requestId: 'so-${w}-${i}' }); return app.service.view(id).shop.offers.some((o) => !!o.setId);`);
@@ -117,10 +117,10 @@ for (const { w, h, touch } of SIZES) {
       const line = page.locator('[data-testid="shop-offers"] .item-line', { has: page.getByTestId('item-set-mark') }).first();
       await expect(line.getByTestId('item-set-mark')).toBeVisible();
       await line.click();
-      const cmp = page.getByTestId('shop-set-cmp');
-      await expect(cmp).toBeVisible();
-      expect(await cmp.locator('.stc').count()).toBe(2);
-      await expect(cmp).toHaveAttribute('data-delta', /up|down|same/);
+      const row = page.getByTestId('set-row');
+      await expect(row).toBeVisible();
+      await expect(row).toHaveAttribute('aria-expanded', 'false');
+      expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       await page.screenshot({ path: `Docs/qa/set-tier-color/shop-${w}x${h}.png` });
       expect(await page.evaluate(() => document.documentElement.scrollHeight > innerHeight + 1)).toBe(false);
     });

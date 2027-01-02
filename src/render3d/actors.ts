@@ -1,6 +1,7 @@
 // Diễn viên 3D: đọc trạng thái sim (vị trí nội suy, hướng, state/stateSince) → tư thế thủ tục. Không đổi sim.
 import * as THREE from 'three';
 import type { BossBase } from '@/sim/boss';
+import type { ElementMark } from '@/game/view/elementMarks';
 import type { Enemy } from '@/sim/enemy';
 import type { Hero } from '@/sim/hero';
 import type { Pet } from '@/sim/pet';
@@ -147,10 +148,35 @@ export class EnemyView3 extends ActorView {
     this.root.scale.setScalar(ENEMY_SCALE);
   }
   /** Trả true khi đã kết thúc hoạt hình chết (gỡ view). */
-  update(e: Enemy, alpha: number, now: number, dt: number, visible: boolean): boolean {
+  private mark: THREE.Group | null = null;
+
+  /** TECH-103 E3: vòng + hình hệ đặt cạnh mô hình (không là con của `root`) để không nghiêng, co giãn theo hoạt hình. Đứng yên. */
+  private updateElement(e: Enemy, mark: ElementMark | null) {
+    if (!mark) {
+      if (this.mark) this.mark.visible = false;
+      return;
+    }
+    if (!this.mark) {
+      this.mark = elementBadge3(mark, e.radius, new THREE.Box3().setFromObject(this.root).max.y);
+      this.root.parent?.add(this.mark);
+    }
+    this.mark.visible = true;
+    this.mark.position.set(this.root.position.x, 0, this.root.position.z);
+  }
+
+  override dispose() {
+    const ring = this.mark?.children[0] as THREE.Mesh | undefined;
+    ring?.geometry.dispose();
+    (ring?.material as THREE.Material | undefined)?.dispose();
+    this.mark?.removeFromParent();
+    super.dispose();
+  }
+
+  update(e: Enemy, alpha: number, now: number, dt: number, visible: boolean, mark: ElementMark | null = null): boolean {
     const r = this.root;
     const p = this.built.parts;
     if (!e.alive) {
+      this.updateElement(e, null);
       if (this.deadAt < 0) this.deadAt = now;
       const k = clamp01((now - this.deadAt) / 450);
       r.scale.setScalar(Math.max(0.01, 1 - k) * ENEMY_SCALE);
@@ -160,6 +186,7 @@ export class EnemyView3 extends ActorView {
     }
     r.visible = visible && !e.hidden;
     this.place(e.prev, e.pos, alpha);
+    this.updateElement(e, r.visible ? mark : null);
     this.face(e.state === 'telegraph' || e.state === 'attack' ? e.attackDir : e.facing, Math.min(1, dt * 10));
     const moving = e.state === 'chase' || e.state === 'return' || (e.state === 'idle' && !!e.wanderTarget);
     this.walkT += dt * (moving ? 12 : 2);
@@ -213,6 +240,34 @@ export class EnemyView3 extends ActorView {
     this.applyFlash(now);
     return false;
   }
+}
+
+/** Hình hệ dùng lại theo hệ (một canvas mỗi hệ). */
+const elementTex = new Map<string, THREE.Texture>();
+export function elementBadge3(mark: ElementMark, radius: number, top: number): THREE.Group {
+  let tex = elementTex.get(mark.el);
+  if (!tex) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const g = c.getContext('2d')!;
+    g.font = '44px sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.lineWidth = 6;
+    g.strokeStyle = '#14122b';
+    g.strokeText(mark.icon, 32, 34);
+    g.fillText(mark.icon, 32, 34);
+    tex = new THREE.CanvasTexture(c);
+    elementTex.set(mark.el, tex);
+  }
+  const r = toX(radius);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(r * 1.1, r * 1.45, 24), new THREE.MeshBasicMaterial({ color: mark.color, side: THREE.DoubleSide, depthWrite: false }));
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.03;
+  const icon = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false }));
+  icon.position.y = top + 0.3;
+  icon.scale.setScalar(0.45);
+  return new THREE.Group().add(ring, icon);
 }
 
 // ---------- Boss Gấu Rêu ----------
