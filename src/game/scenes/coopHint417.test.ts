@@ -18,6 +18,7 @@ import { referenceHeroStats } from '@/domain/testing/heroes';
 import { resolveLevel } from '@/sim/resolveLevel';
 import { World } from '@/sim/world';
 import { content } from '@/sim/quests/coopKit';
+import { hintText } from '@/domain/input/controlHint';
 import { teamLines } from '../hudGoals';
 import { HudScene } from './HudScene';
 
@@ -52,7 +53,8 @@ describe('thẻ đội khi có / không có gợi ý', () => {
         // đi từ đầu ván tới khi chỉ còn một việc: mỗi chặng đo cả hai trạng thái gợi ý
         for (let done = 0; done < w.quests.length; done++) {
           const team = teamLines(w.quests, isTeam);
-          const hint = wrap(`Gợi ý: ${w.quests[done]!.hint}`, width).length;
+          // K-260101-422: câu đã đổi theo cách chơi dài hơn câu gốc; lấy bản dài nhất để đo.
+          const hint = Math.max(...(['keyboard', 'touch', 'pad'] as const).map((m) => wrap(`Gợi ý: ${hintText(w.quests[done]!.hint, m)}`, width).length));
           const first = team.find((l) => l.startsWith('◇'))!;
           const off = card(team, MAIN, width, 0);
           expect(off.filter((l) => l !== MAIN), 'không gợi ý: đủ danh sách').toEqual(team);

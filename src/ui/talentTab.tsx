@@ -1,5 +1,6 @@
 // Tab "Trấn Phái ⭐" trong Balo → Sách (US-091-12, SPEC-091 v1.00 mục 5): hàng tab, ô điểm 8 kim cương, thẻ Lối, cây ngang T0–T4,
 // dòng chi tiết, hộp tẩy điểm / đổi Lối (US-092-4, 092-5: 2 Lối mỗi nghề, chip chọn Lối xem, Đổi Lối chỉ ở Làng), thông báo từ chối. Luật ở domain/character/talents; lệnh talent.buy / talent.respec / talent.pick.
+import { useSay } from './hooks';
 import { SOON_PART } from '@/domain/lockLines';
 import { lockAttrs } from './lockNote';
 import type { ComponentChildren } from 'preact';
@@ -70,6 +71,7 @@ function detailText(t: TierView): string {
 const inVillageNow = (app: App, inMaze: boolean) => !inMaze || app.store.get().inVillage;
 
 function TalentBody({ app, c, v, inMaze, onSwapped }: { app: App; c: CharacterRecord; v: LoiView; inMaze: boolean; onSwapped: () => void }) {
+  const keyed = useSay(undefined);
   const [picked, setPicked] = useState<number | null>(null);
   const [toast, setToast] = useState<{ n: number; text: string; icon: string } | null>(null);
   const [confirm, setConfirm] = useState<'reset' | 'swap' | null>(null);
@@ -131,7 +133,7 @@ function TalentBody({ app, c, v, inMaze, onSwapped }: { app: App; c: CharacterRe
         <img src={loiIcon(v.key, `t${sel}`)} alt="" />
         <div class="tx">
           <b>{t.name}</b>
-          <small>{detailText(t)}</small>
+          <small>{keyed(detailText(t))}</small>
         </div>
         {t.state === 'owned' && <span class="tp-state ok">✔</span>}
         {t.state === 'lock' && <span class="tp-state">{t.idx === 4 && !t4Live ? '🔒' : `🔒 Cấp ${t.lockLevel}`}</span>}

@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Màn tính giờ (đua, bẫy, xe tốc hành, mê cung nhanh) không dùng giày gió; Phòng Đố Vui không dùng đèn, giày, khiên. Bấm vào không mất món.
+- Sửa lỗi (bản 1.0.3): chơi chạm hoặc tay cầm, lời nhắc gọi đúng tên nút (vd. «chạm nút Dùng») thay cho phím bàn phím (K-260101-422).
 - Sửa lỗi (bản 1.0.3): ở nhiệm vụ đội, khi đang hiện gợi ý thì thẻ mục tiêu gọn lại, không còn đè xuống hàng vật phẩm trên màn nhỏ (K-260101-417).
 - Bấm bình máu và bình năng lượng gần như cùng lúc thì được cả hai (trước đây bình sau bị bỏ qua); khách xin giày rồi khiên ngay cũng vậy.
 - Bộ đo cân bằng biết cho bé uống bình, để so độ khó khi lượt chờ bình máu / năng lượng tách hay chung.
