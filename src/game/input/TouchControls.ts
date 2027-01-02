@@ -364,7 +364,7 @@ export class TouchControls {
    * Nút "chạm thật" cho việc tốn đồ (bình máu): chỉ làm khi NHẤC ngón ngay trên nút, ngón chưa trượt xa và chưa giữ quá lâu.
    * Ngón đặt nhầm rồi lướt đi / chạm dồn trong `coolMs` thì không làm (tránh tự uống bình khi vừa đi vừa đánh).
    */
-  private tap(el: HTMLElement, fire: () => void, buzz: number, coolMs: number) {
+  private tap(el: HTMLElement, fire: () => unknown, buzz: number, coolMs: number) {
     let id = -1;
     let downAt = 0;
     let lastFire = -1e9;
@@ -391,9 +391,8 @@ export class TouchControls {
       const quick = e.timeStamp - downAt <= 900;
       clear();
       if (!inside || !quick || e.timeStamp - lastFire < coolMs) return;
-      lastFire = e.timeStamp;
       this.buzz(buzz);
-      fire();
+      if (fire() !== false) lastFire = e.timeStamp; // `false` = không dùng gì (nhấc sau khi giữ) thì không tính nghỉ
     });
     el.addEventListener('pointercancel', clear);
     el.addEventListener('lostpointercapture', (e) => e.pointerId === id && clear());

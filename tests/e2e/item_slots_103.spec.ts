@@ -140,7 +140,7 @@ async function plugPad(p: Page) {
 }
 
 const cooling = (p: Page) => p.evaluate((ids) => ids.map((id) => document.querySelector(`[data-testid="${id}"]`)!.classList.contains('cooling')), [...E]);
-const resetCd = (p: Page) => p.evaluate(() => void Object.assign(window.__mca!.maze() as any, { potionReadyAt: 0, potionReadyPlay: 0 }));
+const resetCd = (p: Page) => p.evaluate(() => void (window.__mca!.maze() as any).potionCd.clear());
 
 type R = { x: number; y: number; w: number; h: number };
 const overlap = (a: R, b: R) => a.x < b.x + b.w - 1 && b.x < a.x + a.w - 1 && a.y < b.y + b.h - 1 && b.y < a.y + a.h - 1;
@@ -393,7 +393,7 @@ test.describe('một máy', () => {
       tap();
       const t = performance.now();
       while (performance.now() - t < 200);
-      Object.assign(window.__mca!.maze() as any, { potionReadyAt: 0, potionReadyPlay: 0 });
+      (window.__mca!.maze() as any).potionCd.clear();
       tap();
     }, E[0]);
     await slow.poll(() => qty(page, 'hp_potion')).toBe(left - 1);

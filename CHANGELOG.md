@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Ô vật phẩm: giữ để đổi món rồi chạm ngay thì dùng được, không còn bị bỏ qua lần chạm đầu (K-260101-455).
 - Máy cảm ứng: đặt ngón ngay cạnh ô vật phẩm (ngoài nút) rồi kéo thì bé đi, ô không còn giành mất ngón (K-260101-453).
 - Chơi chung: bạn vừa nhường vai đội trưởng thì đồng hồ Lối chơi của Pháp Sư vẫn đếm tiếp, không đứng yên (K-260101-440).
 - Bài kiểm Làng: xét đè đúng vòng cần ảo đang hiện lúc nghỉ (K-260101-430).
