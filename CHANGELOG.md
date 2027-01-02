@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bình năng lượng có dáng mới (bản 1.0.3): thân hình thoi với tia sét, khác hẳn bình máu cả khi nút mờ; đổi ở ô vật phẩm, bảng đổi món, Balo và cửa hàng. Thêm hình dấu «đổi được» và «đang gắn», chưa nối vào nút (K-260101-364).
 - Tắt «Nút cảm ứng» vẫn đổi được món: giữ phím H/U (hoặc L2/L1) là bảng hiện. Bình máu và bình năng lượng hết vẫn phân biệt được bằng màu.
 - Sửa lỗi chơi chung: bé vào phòng bạn giờ cũng phải chờ hồi bình như chủ phòng, không uống liên tục được nữa.
 - Hai nút vật phẩm trong ván: nút nào cũng đổi được món (rê chuột, giữ nút, giữ phím H/U hoặc L2/L1), mặc định một nút máu một nút năng lượng, nhớ theo từng nhân vật.

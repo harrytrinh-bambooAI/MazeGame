@@ -26,6 +26,16 @@ const fit = (s) => {
 };
 
 export function addUiFullHd(rawIcon) {
+  // Dấu «đổi được» ở góc ô vật phẩm (K-260101-364): đĩa tối viền sáng, hai mũi tên vàng ngược chiều (cùng nghĩa ⇄ đang dùng); đọc được ở 18 px.
+  rawIcon('slot_swap', (s) => {
+    s.add(circle(32, 32, 30, RIM), circle(32, 32, 26.5, C.ink));
+    for (const a of [0, 180]) s.add(g(`rotate(${a} 32 32)`, poly([[13, 18], [32, 18], [32, 8.5], [51, 22.5], [32, 29.5], [32, 27], [13, 27]], C.gold, { sw: 0 })));
+  });
+  // Dấu «đang gắn ở ô này» trong bảng đổi món: đĩa xanh lá, dấu tích đậm (cùng nghĩa với ✓ của thẻ chọn trò).
+  rawIcon('slot_on', (s) => {
+    s.add(circle(32, 32, 30, C.ink), circle(32, 32, 26.5, C.lime));
+    s.add(polyline([[18, 33], [28, 44], [47, 21]], C.ink, 9));
+  });
   const icon = (id, draw) => rawIcon(id, (s) => (draw(s), fit(s)));
   // Dùng / tương tác: găng giáp chỉ ngón + vòng chạm cyan (tăng cỡ ngón, bỏ sao nhỏ).
   icon('interact', (s) => {
@@ -95,6 +105,21 @@ export function addUiFullHd(rawIcon) {
     s.add(poly([[32, 8], [41, 32], [32, 37], [23, 32]], C.orange, { sw: 3 }), poly([[32, 56], [41, 32], [32, 27], [23, 32]], C.steelHi, { sw: 3 }));
     s.add(circle(32, 32, 4.5, C.gold, { sw: 2.5 }));
   });
+}
+
+/**
+ * Bình năng lượng (K-260101-364): thân hình thoi như viên pha lê năng lượng + tia sét trắng lớn, khác hẳn đáy rộng của bình máu
+ * nên bé mù màu hoặc lúc nút mờ vẫn phân biệt được. `rim` = viền sáng cho nền nút HUD; hình Balo không có viền này.
+ */
+export function manaFlask(s, { rim = true, sw = 4.5, cap = C.steelL } = {}) {
+  const body = [[24, 9], [40, 9], [40, 17], [60, 38], [36, 63], [28, 63], [4, 38], [24, 17]];
+  if (rim) s.add(poly(body, 'none', { sw: sw + 4, stroke: RIM }));
+  s.add(poly(body, '#2A3350', { sw }));
+  s.add(poly([[14.5, 27], [49.5, 27], [60, 38], [36, 63], [28, 63], [4, 38]], C.cyan, { sw: 0 }), poly([[32, 27], [49.5, 27], [60, 38], [36, 63], [32, 63]], CY_D, { sw: 0 }));
+  s.add(line(15, 27, 49, 27, '#B8F7FF', 3.2), poly(body, 'none', { sw }));
+  s.add(rect(20, 2, 24, 9, cap, { sw: Math.min(sw, 3.5) }), line(24, 5, 40, 5, C.steelHi, 2.2));
+  s.add(poly([[37, 21], [17, 43], [29, 43], [25, 60], [47, 36], [35, 36], [43, 21]], C.white, { sw: 3.5 }));
+  return s;
 }
 
 /** Bình thuốc Full HD: cổ + nắp dày, thân rộng, mực lỏng 2 tông, vệt sáng lớn (không bọt nhỏ). */
