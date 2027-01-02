@@ -5,6 +5,10 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 ## [Chưa phát hành]
 
 - Kiểm thử 1.0.3: viết sẵn bài trình duyệt cho hệ, phản ứng hệ và Đố Vui (chưa chạy).
+- Làng (bản 1.0.3): sàn vùng Đầm ở kiểu Gốc tối nhẹ hơn để nhìn rõ nhân vật (K-260101-382).
+- Làng (bản 1.0.3): vào Làng trên điện thoại, biểu tượng giữa không còn bị hàng nút che; cổng của vùng đã mở vẽ hình cổng mở, không chỉ riêng Rừng (K-260101-380).
+- Thiết kế Làng (bản 1.0.3): spec v1.03, sàn Đầm ở kiểu bản đồ Gốc tối đi 5 % để thấy rõ Sát Thủ hơn; chưa sửa vào game (K-260101-382).
+- Thiết kế Làng (bản 1.0.3): spec v1.02 sau khi soát bản dựng, vào Làng thấy trọn biểu tượng giữa, cổng đã mở phải sáng khác cổng khoá; chưa sửa vào game (K-260101-373).
 - Sửa: tải lại trang hoặc vừa được làm chủ phòng mà trò đang chọn chưa mở trên máy mình thì phòng về chơi thường, nút 🚀 bấm được (trước đó mờ và kẹt).
 - Thêm bài kiểm trình duyệt cho hai ô vật phẩm và sửa bảy bài cũ theo luật mới (chưa chạy, chờ máy nhẹ).
 - Hai ô vật phẩm dễ hiểu hơn: dấu đổi món to và luôn sáng, số 0 không còn nền vàng, món đang gắn có dấu tích.

@@ -222,6 +222,7 @@ describe('sàn 5 vùng (AC-103L-1-1/1-2)', () => {
   });
   it('tint theo kiểu bản đồ: Gốc trắng, Neon / Nhà Cây đúng bảng 5.1', () => {
     expect(floorTint('tiles_village', 'forest')).toBe(0xffffff);
+    expect(floorTint('tiles_village', 'mist_swamp')).toBe(0xf2f2f2); // PD-1194: Sát Thủ trên Đầm Gốc ≥ 1,8
     expect(floorTint('tiles_neon_village', 'forest')).toBe(0x8f8f8f);
     expect(floorTint('tiles_treebase_village', 'sun_moon_castle')).toBe(0xffffff);
     expect(floorTint('tiles_treebase_village', 'gear_citadel')).toBe(0xb8b8b8);
