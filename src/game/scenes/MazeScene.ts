@@ -71,7 +71,7 @@ import { FogView } from '../view/FogView';
 import { FxView } from '../view/FxView';
 import { LevelGlow } from '../view/levelGlow';
 import { BossCardGate } from '../view/bossCard';
-import { isTap, nearPlaza, onPlaza, pathGate, type Box } from '../view/villageArt';
+import { CAM_Y, isTap, leftPlaza, nearPlaza, onPlaza, pathGate, villageCamY, type Box } from '../view/villageArt';
 import { CombatFeel } from '../view/CombatFeel';
 import { trialAllowed, trialSkillFor } from '../skillTrial';
 import { addDummies, DUMMY_ID, pinDummies, PRACTICE_ID } from '@/sim/practice';
@@ -201,6 +201,8 @@ export class MazeScene extends Phaser.Scene {
   private villageMs = 0;
   /** Đứng sát bệ giữa làng và không có gì khác để Dùng (HudScene đọc). */
   plazaNear = false;
+  private camY: number = CAM_Y;
+  private camHome = false;
   /** «Giữ Cổng»: ván đã thắng và đã xử lý (thưởng nhận một lần). */
   private holdWon = false;
   private quizWon = false;
@@ -492,7 +494,9 @@ export class MazeScene extends Phaser.Scene {
     const mx = TILE * 3 * layout.hudK;
     const my = TILE * 2.5 * layout.hudK;
     cam.setBounds(-mx, -my, level.grid.w * TILE + mx * 2, level.grid.h * TILE + my * 2);
-    cam.startFollow(this.heroView.sprite, false, 0.14, 0.14, 0, 30);
+    this.camY = this.isVillage ? villageCamY(this.world.hero.pos.y) : CAM_Y;
+    this.camHome = false;
+    cam.startFollow(this.heroView.sprite, false, 0.14, 0.14, 0, this.camY);
     this.race?.applyCamera(cam); // sau startFollow (startFollow đặt lại độ lệch)
     cam.setDeadzone(48, 32);
     cam.setBackgroundColor(0x080a12);
@@ -808,13 +812,25 @@ export class MazeScene extends Phaser.Scene {
       this.villageMs = 0;
       this.villageGate = pathGate(this.app.storyHint().region, this.app.character?.unlockedRegions ?? []);
       v.setGate(this.villageGate, this.app.character?.unlockedRegions ?? []);
+      this.levelView.setGates(this.app.character?.unlockedRegions ?? []);
       this.placeVillageLabels(v);
     }
     // AC-103L-2-3: đứng sát bệ thì nút Dùng sáng; NPC / cổng trong tầm được trước.
     const h = this.world.hero;
     this.plazaNear = h.state !== 'down' && nearPlaza(h.pos.x, h.pos.y) && !this.world.nearbyInteractable();
     v.setNear(this.plazaNear, reduce);
+    this.followVillage(dt, reduce);
     v.update(dt, reduce);
+  }
+
+  /** K-373 S1: bé đi xa bệ thì khung nhìn trả độ lệch về thường (êm; giảm chuyển động thì đổi thẳng). */
+  private followVillage(dt: number, reduce: boolean) {
+    const p = this.world.hero.pos;
+    if (!this.camHome && leftPlaza(p.x, p.y)) this.camHome = true;
+    if (!this.camHome || this.camY === CAM_Y) return;
+    const next = reduce ? CAM_Y : this.camY + (CAM_Y - this.camY) * Math.min(1, dt / 150);
+    this.camY = Math.abs(next - CAM_Y) < 0.5 ? CAM_Y : next;
+    this.cameras.main.followOffset.y = this.camY;
   }
 
   /** Mở màn chọn cổng (màn Hành trình đang có); chỉ máy mình, không gửi gì. */
@@ -1328,7 +1344,7 @@ export class MazeScene extends Phaser.Scene {
     }
     if (seat === this.camSeat || !this.heroViews[seat]) return;
     this.camSeat = seat;
-    this.cameras.main.startFollow(this.heroViews[seat]!.sprite, false, 0.14, 0.14, 0, 30);
+    this.cameras.main.startFollow(this.heroViews[seat]!.sprite, false, 0.14, 0.14, 0, this.camY);
   }
 
   /** Pet lớn lên giữa chuyến (vừa thanh tẩy boss/xong nhiệm vụ): đổi chặng hình + hạt sáng + tiếng hót. Chỉ hình. */

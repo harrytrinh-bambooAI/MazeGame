@@ -1,8 +1,8 @@
-Phiên bản: v1.01 · 2027-01-02
+Phiên bản: v1.03 · 2027-01-02
 
 # Design spec — Làng: sàn 5 vùng, biểu tượng giữa, 5 lối (1.0.3)
 Mẫu: mẫu design_spec v1.01 (giữ dòng này; `scripts/check_design_spec.py` dựa vào đây để kiểm)
-Thẻ K-260101-324, K-260101-360 · (Designer) Heather (DES-2).
+Thẻ K-260101-324, K-260101-360, K-260101-373, K-260101-382 · (Designer) Heather (DES-2).
 - Mục tiêu: nhìn sàn là biết đang ở phía vùng nào; đứng giữa làng chọn được mọi cổng; theo lối màu tới đúng cổng.
 - Nguồn: lời chủ dự án 02/01/2027 (hai tin, ảnh `harry-goc.png`, `harry-pc-rung.jpg`); mã `origin/wip/103-next` @ `3f3baa3f`; `LANG-BIEN-KHU-103.md`.
 - **Đã duyệt 02/01/2027 18:44: mức A.** Mức B bỏ, không dựng.
@@ -64,6 +64,9 @@ Chữ trên canvas luôn có viền mực đang có, nên nền của chữ là 
 | N3 Năm lối | Lối đích | `size/lane-hot`, `time/arrow` | Viền trắng, mũi tên 0,7 cách 96, chạy. Vẽ sau cùng | Giảm chuyển động: mũi tên đứng yên, mũi đầu cách 62; vẫn nổi nhờ viền trắng, bề rộng và vòng trắng ở đầu lối | N/A: hình trang trí | Một lối duy nhất có viền trắng |
 | N3 Năm lối | Lối thường | `size/lane` | Mũi tên 0,4, cách 192, alpha 0,8, đứng yên | Đã mở | N/A: hình trang trí | Dịu hơn, không tranh mắt |
 | N3 Năm lối | Lối khoá | `size/lane-off` | Không mũi tên | Chưa mở: huy hiệu tint #6A6F8C + `icons_ui/lock` cỡ 29 ở góc phải dưới (lệch +15, +14). Cổng khoá: thêm `icons_ui/lock` cỡ 32 giữa cổng, lệch +6 xuống dưới, độ sâu ngay trên cổng | N/A: hình trang trí | AC-103L-3-5: cổng khoá có ổ khoá |
+| N2 Bệ biểu tượng | Khung nhìn lúc vào Làng | `size/plaza` | Độ lệch dọc của khung nhìn lúc vào = lớn hơn giữa 30 và (y của bé − 544 − 96); ô sinh ra (13,11) ra **96** (đang là 30). Bé rời tâm bệ quá 5 ô (320) theo x hoặc y thì về 30 và giữ 30 tới khi ra khỏi Làng | Tâm bệ luôn nằm trên giữa màn 96 đơn vị, đủ 6 ghế chơi chung. Chỉ Làng; mê cung giữ 30 | N/A: chỉ là khung nhìn | AC-103L-2-1: hàng nút trên che logo. Không đổi ô sinh ra (AC-103L-4-4), không đổi HUD |
+| N2 Bệ biểu tượng | Chữ trên nút Dùng | nút có sẵn | Đứng sát bệ: «Chọn» | Câu nhắc dưới màn vẫn ghi đủ «Chọn cổng» | button «Chọn cổng» | «Chọn cổng» rộng 69 px ở 667, nút 61 px (68 px khi sáng) nên bị cắt; một chữ như «Mở», «Nói», «Gạt» |
+| N3 Năm lối | Hình cổng | `exit_open`, `exit_closed` | Vùng đã mở (`regionOpen`): `exit_open` màu cổng. Vùng khoá: `exit_closed` + ổ khoá. Cùng điều kiện với lối | Đang dựng: chỉ Rừng dùng `exit_open` | N/A: hình có sẵn | Cổng đã mở mà vẽ tối thì giống cổng khoá, thân chỉ 1,3–2,3 so với sàn |
 | N3 Năm lối | Huy hiệu đầu lối `head_<vùng>` | N/A: giữ màu gốc | Ở điểm đầu lối, 48; lối đích 60 kèm vòng trắng r 34 nét 4 | Mở, khoá, đích | N/A: hình trang trí | Cùng hình với biển vùng nên không chỉ dựa vào màu |
 
 Mở màn chọn cổng: gọi `app.openJourneys(<vùng của lối đích>)`; không có lối đích thì không kèm vùng, màn tự đứng ở vùng đang chọn. Gọi ở `MazeScene` khi `nearbyInteractable()` trả null; không thêm sự kiện vào `src/sim`. NPC và cổng ở gần luôn được ưu tiên. Bệ nằm trên 9 ô vốn đã chặn nên không cản thêm đường. Làng chung: mỗi máy tự mở màn của mình.
@@ -72,9 +75,11 @@ Mở màn chọn cổng: gọi `app.openJourneys(<vùng của lối đích>)`; k
 Số nhân đều ba kênh (0,56 = #8F8F8F). Viền, lối, bệ không tint.
 | Kiểu | Rừng | Mỏ | Đầm | Thành Cổ | Lâu Đài |
 |---|---|---|---|---|---|
-| Gốc | 1 | 1 | 1 | 1 | 1 |
+| Gốc | 1 | 1 | **0,95** | 1 | 1 |
 | Neon | 0,56 | 0,70 | 0,55 | 0,46 | 0,85 |
 | Nhà Cây | 0,80 | 0,95 | 0,75 | 0,72 | 1 |
+
+Đầm kiểu Gốc 0,95 (PD-1194): `floorTint` ở `src/game/view/villageArt.ts:103`, nhánh cuối `: 1` đổi thành `: [1, 1, 0.95, 1, 1][i]!`, ra tint `0xf2f2f2`. Không sửa atlas.
 
 ### 5.2 Ô nào thuộc vùng nào (mức A)
 Hình chữ nhật (x, y, rộng, cao) là phần lõi.
@@ -152,46 +157,47 @@ Máy soát: 5 lối, 15 NPC và Bệ, 12 biển, 13 mảnh thảm: **0 lỗi** (
 ## 7. Tương phản đo được
 Cách đo: bộ đo `Docs/design-art/lang-nen-103/do_tuong_phan.py`, chạy ở gốc kho, in lại đúng hai bảng dưới. Độ sáng theo WCAG. Sàn = trung vị điểm ảnh ô trơn (`<vùng>_0`, Lâu Đài `_2`) nhân tint mục 5.1. Nhân vật = bách phân vị 80 của phần không phải viền mực, khung `idle_down/00` @2x. Mỗi nghề đo một hình: `guardian_m_bo`, `ranger_m`, `mage_m`, `assassin_m`, `alchemist_m`, `beastmaster_m`.
 
-Chấm AC-103L-1-5 theo số ghi trong bảng, làm tròn một chữ số, cho lệch 0,1. **Chữ đậm** = dưới 3:1, là giới hạn đã biết (PD-1170), không phải lỗi; số đậm «3,0» là 2,95–2,99.
+Chấm AC-103L-1-5 theo số hai chữ số lẻ trong bảng: cho lệch 0,1 và không ô nào dưới 1,80, không làm tròn (PD-1194). Đo trên ô sàn trơn, tránh ô có đồ rải hoặc quầng sáng. **Chữ đậm** = dưới 3:1, là giới hạn đã biết (PD-1170), không phải lỗi.
 
 | Kiểu | Sàn | RGB | Hộ vệ | Xạ thủ | Pháp sư | Sát Thủ | Dược Sĩ | Gọi Thú | Viền lối vùng | Viền lối khoá |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Gốc | Giữa làng | 59, 69, 96 | 3,6 | 3,2 | **2,9** | **1,8** | 3,1 | 4,4 | 3,4 | 3,7 |
-| Gốc | Rừng | 39, 77, 50 | 3,7 | 3,2 | **2,9** | **1,9** | 3,1 | 4,4 | 7,6 | 3,7 |
-| Gốc | Mỏ | 34, 57, 84 | 4,5 | 4,0 | 3,6 | **2,3** | 3,8 | 5,5 | 7,5 | 4,6 |
-| Gốc | Đầm | 61, 76, 69 | 3,5 | 3,0 | **2,8** | **1,8** | **2,9** | 4,2 | 3,5 | 3,5 |
-| Gốc | Thành Cổ | 69, 66, 74 | 3,8 | 3,3 | **3,0** | **1,9** | 3,2 | 4,6 | 3,5 | 3,8 |
-| Gốc | Lâu Đài | 38, 39, 85 | 5,4 | 4,7 | 4,2 | **2,7** | 4,5 | 6,5 | 9,7 | 5,4 |
-| Neon | Giữa làng | 23, 29, 56 | 6,3 | 5,6 | 5,0 | 3,2 | 5,4 | 7,7 | 5,9 | 6,4 |
-| Neon | Rừng | 22, 43, 28 | 5,8 | 5,1 | 4,6 | **2,9** | 4,9 | 7,0 | 12,0 | 5,8 |
-| Neon | Mỏ | 24, 40, 59 | 5,7 | 5,0 | 4,6 | **2,9** | 4,9 | 6,9 | 9,6 | 5,8 |
-| Neon | Đầm | 34, 42, 38 | 5,7 | 5,0 | 4,5 | **2,9** | 4,8 | 6,8 | 5,8 | 5,7 |
-| Neon | Thành Cổ | 32, 30, 34 | 6,3 | 5,5 | 5,0 | 3,2 | 5,4 | 7,7 | 5,8 | 6,4 |
-| Neon | Lâu Đài | 32, 33, 72 | 5,9 | 5,1 | 4,6 | **3,0** | 5,0 | 7,1 | 10,6 | 5,9 |
-| Nhà Cây | Giữa làng | 58, 40, 30 | 5,4 | 4,7 | 4,3 | **2,7** | 4,6 | 6,5 | 4,9 | 5,4 |
-| Nhà Cây | Rừng | 31, 62, 40 | 4,5 | 4,0 | 3,6 | **2,3** | 3,9 | 5,5 | 9,5 | 4,6 |
-| Nhà Cây | Mỏ | 32, 54, 80 | 4,7 | 4,1 | 3,7 | **2,4** | 4,0 | 5,7 | 7,9 | 4,8 |
-| Nhà Cây | Đầm | 46, 57, 52 | 4,6 | 4,0 | 3,7 | **2,3** | 3,9 | 5,6 | 4,7 | 4,6 |
-| Nhà Cây | Thành Cổ | 50, 48, 53 | 5,0 | 4,4 | 4,0 | **2,5** | 4,3 | 6,1 | 4,6 | 5,1 |
-| Nhà Cây | Lâu Đài | 38, 39, 85 | 5,4 | 4,7 | 4,2 | **2,7** | 4,5 | 6,5 | 9,7 | 5,4 |
+| Gốc | Giữa làng | 59, 69, 96 | 3,65 | 3,20 | **2,89** | **1,85** | 3,10 | 4,42 | 3,37 | 3,68 |
+| Gốc | Rừng | 39, 77, 50 | 3,67 | 3,22 | **2,91** | **1,86** | 3,12 | 4,44 | 7,64 | 3,71 |
+| Gốc | Mỏ | 34, 57, 84 | 4,52 | 3,96 | 3,59 | **2,29** | 3,84 | 5,47 | 7,54 | 4,56 |
+| Gốc | Đầm | 58, 72, 66 | 3,68 | 3,23 | **2,92** | **1,86** | 3,12 | 4,45 | 3,74 | 3,71 |
+| Gốc | Thành Cổ | 69, 66, 74 | 3,78 | 3,31 | **3,00** | **1,91** | 3,21 | 4,57 | 3,49 | 3,81 |
+| Gốc | Lâu Đài | 38, 39, 85 | 5,35 | 4,70 | 4,25 | **2,71** | 4,55 | 6,48 | 9,67 | 5,41 |
+| Neon | Giữa làng | 23, 29, 56 | 6,34 | 5,56 | 5,03 | 3,21 | 5,39 | 7,68 | 5,85 | 6,40 |
+| Neon | Rừng | 22, 43, 28 | 5,76 | 5,05 | 4,57 | **2,91** | 4,89 | 6,97 | 11,99 | 5,82 |
+| Neon | Mỏ | 24, 40, 59 | 5,74 | 5,03 | 4,55 | **2,90** | 4,87 | 6,95 | 9,57 | 5,79 |
+| Neon | Đầm | 34, 42, 38 | 5,66 | 4,96 | 4,49 | **2,86** | 4,81 | 6,85 | 5,76 | 5,71 |
+| Neon | Thành Cổ | 32, 30, 34 | 6,32 | 5,55 | 5,02 | 3,20 | 5,37 | 7,66 | 5,83 | 6,38 |
+| Neon | Lâu Đài | 32, 33, 72 | 5,85 | 5,13 | 4,64 | **2,96** | 4,97 | 7,08 | 10,57 | 5,91 |
+| Nhà Cây | Giữa làng | 58, 40, 30 | 5,36 | 4,70 | 4,25 | **2,71** | 4,55 | 6,49 | 4,94 | 5,41 |
+| Nhà Cây | Rừng | 31, 62, 40 | 4,55 | 3,99 | 3,61 | **2,30** | 3,86 | 5,51 | 9,47 | 4,59 |
+| Nhà Cây | Mỏ | 32, 54, 80 | 4,71 | 4,13 | 3,74 | **2,38** | 4,00 | 5,71 | 7,86 | 4,76 |
+| Nhà Cây | Đầm | 46, 57, 52 | 4,60 | 4,04 | 3,65 | **2,33** | 3,91 | 5,57 | 4,68 | 4,65 |
+| Nhà Cây | Thành Cổ | 50, 48, 53 | 5,03 | 4,41 | 3,99 | **2,54** | 4,27 | 6,09 | 4,64 | 5,08 |
+| Nhà Cây | Lâu Đài | 38, 39, 85 | 5,35 | 4,70 | 4,25 | **2,71** | 4,55 | 6,48 | 9,67 | 5,41 |
 
 | NPC (trên thảm của mình) | Gốc | Neon | Nhà Cây |
 |---|---|---|---|
-| Cô Bông | 3,8 | 4,4 | 4,1 |
-| Bác Mộc | 3,7 | 4,2 | 4,0 |
-| Bác Lâm | 3,4 | 3,9 | 3,7 |
-| Kỹ sư Lan | 4,0 | 4,7 | 4,5 |
-| Robot Bin | **2,1** | **2,4** | **2,4** |
-| Gấu Rêu | 4,0 | 4,6 | 4,2 |
-| Thợ mỏ Đá | 3,8 | 4,0 | 3,8 |
-| Bà Sậy | 4,5 | 5,1 | 4,9 |
-| Miên | **3,0** | 3,4 | 3,2 |
-| Ốc Vít | 4,7 | 5,4 | 5,1 |
-| Hiệp Sĩ Máy | 4,8 | 5,6 | 5,2 |
-| Người Giữ Lối | 8,1 | 8,3 | 8,1 |
+| Cô Bông | 3,85 | 4,37 | 4,10 |
+| Bác Mộc | 3,75 | 4,24 | 4,01 |
+| Bác Lâm | 3,41 | 3,94 | 3,66 |
+| Kỹ sư Lan | 3,98 | 4,72 | 4,50 |
+| Robot Bin | **2,12** | **2,43** | **2,36** |
+| Gấu Rêu | 3,98 | 4,57 | 4,24 |
+| Thợ mỏ Đá | 3,76 | 4,05 | 3,81 |
+| Bà Sậy | 4,60 | 5,15 | 4,87 |
+| Miên | 3,03 | 3,40 | 3,21 |
+| Ốc Vít | 4,68 | 5,40 | 5,05 |
+| Hiệp Sĩ Máy | 4,84 | 5,58 | 5,22 |
+| Người Giữ Lối | 8,07 | 8,29 | 8,07 |
 
 - NPC chỉ đứng trên thảm của mình nên mỗi NPC có một số cho mỗi kiểu. Năm NPC dịch vụ đứng ở chỗ sàn pha: lấy số thấp hơn giữa hai loại sàn. Cua Xe Khoan và Nấm Lò Phản Ứng chưa có hình riêng nên không đo.
 - **Chữ:** trắng trên viền mực 18,2; thấp nhất trong các nhãn NPC và cổng là Thành Cổ 6,5. Đạt ở mọi sàn vì viền mực luôn đi kèm.
+- **Cổng so với sàn vùng:** màu cổng mở (`exit_open`) thấp nhất 3,5 (Thành Cổ kiểu Gốc). Cổng khoá cố ý tối, thân 1,0–2,2; nhận ra nhờ ổ khoá vàng (thấp nhất 6,3) và nhãn tên.
 - **Lối, biển, huy hiệu:** thấp nhất 3,1 (biển Đổi Nghề hoặc Xưởng trên sàn làng Gốc). Đạt.
 - **Nhiễu sàn** (sáng nhất chia tối nhất trong một ô): sàn vùng 1,05–1,54, đều thấp hơn sàn làng Gốc 1,70.
 
@@ -214,6 +220,7 @@ Kiểu Neon và Nhà Cây không cần atlas mới.
 3. Bé mới: 1 lối đích, 4 lối khoá, 4 cổng có ổ khoá. Nhiệm vụ trỏ vùng chưa mở: 0 lối đích. Mở đủ 5 vùng, nhiệm vụ ở Đầm: 1 lối đích, 4 lối thường.
 4. Đứng ở ô sinh ra (13,11): nút Dùng chưa sáng. Bước lên một ô (13,10): sáng, bấm ra màn Hành trình. Ô chéo góc (11,10): không sáng. Chạm bệ 0,4 giây, trượt 11 px: mở; 0,5 giây hoặc trượt 12 px: không mở. Đứng cạnh Bệ hoặc NPC: Dùng vẫn nói với NPC.
 5. Đổi ba kiểu ở Căn cứ: sàn vùng, bệ, lối còn đủ.
+   Vào Làng ở 667×375 và 932×430: logo và tấm Rừng nằm hẳn dưới hàng nút trên (667: logo y 88–157, nút hết ở 64; 932: 101–180, nút hết ở 73), cả 6 ghế. Tới cổng Mỏ ở 932: khung nhìn đã về 30, ô bình không đè cổng. Mở đủ 5 vùng: 5 cổng sáng.
 6. Giảm chuyển động: không gì chạy, lối đích vẫn là lối duy nhất có viền trắng.
 7. `src/sim` không đổi; golden không đổi.
 
@@ -245,11 +252,14 @@ Sàn Neon 23, 29, 56 giống nhau ở cả 5 vùng; tường sáng gấp **5,9 l
 | DQ-2 | N2 | Bỏ cột 5 màu, chuyển tin thành chấm trắng | Được | PO (Mia) | CHỐT, PD-1167 |
 | DQ-3 | N2 | Chạm bệ từ xa có mở màn chọn cổng không | Có, ≤ 0,4 giây, < 12 px | PO (Mia) | CHỐT, PD-1168 |
 | DQ-4 | N3 | Nhiệm vụ trỏ vùng chưa mở | Không lối nào là đích | PO (Mia) | CHỐT, PD-1169 |
-| DQ-5 | N3 | US ghi «đường đi giữ `GATE_PATHS`», spec đổi năm đường. Giữ năm đường cũ thì đoạn đầu chồng nhau và lối Mỏ đi dưới biển Đổi Nghề | Dùng năm đường ở mục 5.3, đúng ảnh đã duyệt | PO (Mia) | TẠM |
+| DQ-5 | N3 | US ghi «đường đi giữ `GATE_PATHS`», spec đổi năm đường. Giữ năm đường cũ thì đoạn đầu chồng nhau và lối Mỏ đi dưới biển Đổi Nghề | Dùng năm đường ở mục 5.3, đúng ảnh đã duyệt | PO (Mia) | CHỐT, PD-1190: theo mục 5.3 |
+| DQ-6 | N3 | Cổng vùng khoá tối hơn mức 3:1 của AC-103L-1-4, có cần sáng lên không | Không: ổ khoá vàng và nhãn đã đạt, tối để khác cổng mở | PO (Mia) | CHỐT, PD-1193 |
 
 ## 13. Căn cứ quyết định
 Đã đọc mã vẽ Làng, màn Hành trình, ba kiểu bản đồ; dựng thử trong game thật ở 667×375 và 932×430. Chọn lấy lại ô sàn của vùng thay vì vẽ mới để bé gặp đúng chất liệu khi vào mê cung. Mép lục giác thay cho mờ dần vì hợp nét viền đậm và trùng dáng logo. Kéo năm sàn về cùng độ đậm vì sàn Đầm gốc sáng gấp đôi, đặt cạnh nhau sẽ chói. Chưa kiểm: máy thật, tay cầm, Làng chung nhiều bé, số lượt vẽ đo bằng máy, bản 3D. Tin cậy: cao với sàn và lối (đã thấy trong game), khá với cách bấm bệ (chưa có mã).
 
 ## Lịch sử
+- v1.03 · 2027-01-02 · (Designer) Heather · tint sàn Đầm kiểu Gốc 1 → 0,95 (PD-1194), bảng mục 7 đo lại hai số lẻ; DQ-6 chốt PD-1193; K-260101-382.
+- v1.02 · 2027-01-02 · (Designer) Heather · sau soát bản dựng K-260101-373: khung nhìn lúc vào Làng lệch 96, cổng đã mở dùng hình mở, nút ghi «Chọn»; DQ-5 chốt, thêm DQ-6.
 - v1.01 · 2027-01-02 · (Designer) Heather · chỉ còn mức A (chủ dự án duyệt), bản đồ ô đối chiếu, atlas gọn; ngưỡng chạm, chấm trắng, không lối đích khi vùng chưa mở (PD-1167..1169); ổ khoá ở cổng (AC-103L-3-5); bảng tương phản từng nghề, từng NPC; K-260101-360.
 - v1.00 · 2027-01-02 · (Designer) Heather · bản đầu, K-260101-324.

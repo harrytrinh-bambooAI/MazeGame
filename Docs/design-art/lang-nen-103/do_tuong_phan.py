@@ -23,7 +23,7 @@ def bright(p):  # mảng sáng: bách phân vị 80 của điểm không phải 
 rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float)
 REG = dict(forest='Rừng', crystal_mine='Mỏ', mist_swamp='Đầm', gear_citadel='Thành Cổ', sun_moon_castle='Lâu Đài')
 GATE = dict(forest='#9BFF3C', crystal_mine='#2DE2FF', mist_swamp='#FF6FB5', gear_citadel='#D08A4E', sun_moon_castle='#FFD23F')
-SKIN = dict(Gốc=('tiles_village', (1, 1, 1, 1, 1)), Neon=('tiles_neon_village', (.56, .7, .55, .46, .85)), **{'Nhà Cây': ('tiles_treebase_village', (.8, .95, .75, .72, 1))})
+SKIN = dict(Gốc=('tiles_village', (1, 1, .95, 1, 1)), Neon=('tiles_neon_village', (.56, .7, .55, .46, .85)), **{'Nhà Cây': ('tiles_treebase_village', (.8, .95, .75, .72, 1))})
 JOB = [('Hộ vệ', 'guardian_m_bo'), ('Xạ thủ', 'ranger_m'), ('Pháp sư', 'mage_m'), ('Sát Thủ', 'assassin_m'), ('Dược Sĩ', 'alchemist_m'), ('Gọi Thú', 'beastmaster_m')]
 # NPC: tên, atlas, màu thảm, sàn nằm dưới thảm ở ô đứng (ô mép: lấy số thấp hơn trong hai sàn)
 V = 'village'
@@ -34,7 +34,7 @@ FL = {}
 for s, (base, dim) in SKIN.items():
     FL[s, V] = np.median(frame(base, 'floor_0'), 0)
     for (r, _), k in zip(REG.items(), dim): FL[s, r] = np.median(frame('props_village_floor', f'{r}_{2 if r == "sun_moon_castle" else 0}'), 0) * k
-vn = lambda x: f'{x:.1f}'.replace('.', ',')
+vn = lambda x: f'{x:.2f}'.replace('.', ',')
 mark = lambda x: f'**{vn(x)}**' if x < 3 else vn(x)
 def npc(s, a, col, under):
     b = bright(frame('npc_' + a, 'idle_down/00'))
