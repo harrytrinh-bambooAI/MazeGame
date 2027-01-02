@@ -214,6 +214,8 @@ export interface AppEvents extends Record<string, unknown> {
   /** Nhân vật đổi (vàng, cấp…) — HUD đọc lại. */
   characterChanged: CharacterRecord;
   levelUp: { level: number };
+  /** #63: thưởng vừa nhận trong ván — HUD cho đồ bay. `at` = chỗ rơi (toạ độ sân); không có = từ nhân vật. */
+  loot: { at?: { x: number; y: number }; gold: number; items: { icon: string; color: string; autoSold: boolean }[] };
   /** Cheat trong mê cung (chế độ kiểm thử): bất tử, hạ hết quái, thắng màn… — MazeScene xử lý. */
   cheat: { op: string; arg?: number | string };
   /** Tiếng báo cho giao diện DOM (AudioDirector phát lại bằng bộ âm hiệu ứng có sẵn). */
@@ -425,7 +427,7 @@ export class App {
       if (e.type === 'save.newer') (this.store.set({ unsaved: true }), this.onNewer());
       if (e.type === 'domain' && e.event.type === 'character.levelUp') {
         const to = Number(e.event['to']);
-        this.toast(`Lên cấp ${to}!`, 'level');
+        this.wornToast(`Lên cấp ${to}!`, 'level');
         this.bus.emit('levelUp', { level: to });
         this.sweepSoon(300); // EQ-AUTO-04: lên cấp → món đủ cấp trong balo tự mặc
         if (to >= 10) setTimeout(() => this.tutorial('pet'), 1500);
@@ -460,6 +462,11 @@ export class App {
     if (!n) this.toast('🧥 ✔', 'info');
     this.bump();
     return n;
+  }
+
+  /** AC-103G-63-2/3: toast nhặt đồ, tự mặc, lên cấp chỉ hiện ngoài ván (trong ván đã có hình bay / hiệu ứng). */
+  private wornToast(text: string, tone: Toast['tone'], item?: Toast['item']) {
+    if (this.store.get().screen !== 'playing') this.toast(text, tone, item);
   }
 
   private sweepSoon(ms: number) {
@@ -497,7 +504,7 @@ export class App {
       const it = svc.view(charId)?.items.get(id);
       if (r.ok && it) {
         n++;
-        this.toast(`🧥 ${itemName(this.content, it)} · Cấp ${it.level}`, 'reward', { templateId: it.templateId, slot: it.slot });
+        this.wornToast(`🧥 ${itemName(this.content, it)} · Cấp ${it.level}`, 'reward', { templateId: it.templateId, slot: it.slot });
       }
     }
     return n;
@@ -523,7 +530,7 @@ export class App {
         const r = await inner({ type: 'item.equip', charId: cmd.charId, requestId: newRequestId(), itemId: id });
         const it = svc.view(cmd.charId)?.items.get(id);
         if (r.ok && it) {
-          this.toast(`🧥 ${itemName(this.content, it)} · Cấp ${it.level}`, 'reward', { templateId: it.templateId, slot: it.slot });
+          this.wornToast(`🧥 ${itemName(this.content, it)} · Cấp ${it.level}`, 'reward', { templateId: it.templateId, slot: it.slot });
           this.bump();
         }
       }
@@ -1905,7 +1912,8 @@ export class App {
   /** Ảnh chụp ván cho 4 dấu ở màn thua (cảnh đang chơi gắn vào). */
   holdMarks: () => { snap: { ph: 'prep' | 'wave' | 'boss' | 'won' | 'lost'; wave: number; round: number; hp: number; size: number }; waves: number } | null = () => null;
 
-  async claim(source: RewardSource, charId = this.store.get().charId): Promise<RewardResult | null> {
+  /** `at`: chỗ rơi trên sân cho đồ bay (#63); 'silent' = thưởng gửi bù sau khi nối lại, không phát hiệu ứng cũ. */
+  async claim(source: RewardSource, charId = this.store.get().charId, at?: { x: number; y: number } | 'silent'): Promise<RewardResult | null> {
     if (!charId) return null;
     const out = await this.service.dispatch<RewardResult>({ type: 'reward.claim', charId, requestId: newRequestId(), source });
     if (!out.ok) {
@@ -1925,10 +1933,11 @@ export class App {
       const flags = source.kind === 'story' ? (this.content.storyById.get(source.storyId)?.grants.flags ?? []) : [];
       if (flags.some((f) => /^(item|deco|pet_skin|title|outfit):/.test(f) && f !== 'item:compass')) setTimeout(() => this.tutorial('collection'), 1600);
     }
+    if (!out.value.duplicate && at !== 'silent' && this.store.get().screen === 'playing' && charId === this.store.get().charId) this.emitLoot(source.kind, out.value, at);
     if (!out.value.duplicate && out.value.items.length > 0) {
-      this.toast(out.value.summary.text, 'reward');
+      this.wornToast(out.value.summary.text, 'reward');
       // IN-25: hiện cấp từng món giữ lại (tối đa 3 món đầu).
-      for (const ri of out.value.items.filter((i) => !i.autoSold).slice(0, 3)) this.toast(`${ri.name} · Cấp ${ri.level}`, 'reward', { templateId: ri.templateId, slot: ri.slot });
+      for (const ri of out.value.items.filter((i) => !i.autoSold).slice(0, 3)) this.wornToast(`${ri.name} · Cấp ${ri.level}`, 'reward', { templateId: ri.templateId, slot: ri.slot });
       this.tutorial('loot');
       const v = this.service.view(charId);
       const commons = v ? [...v.items.values()].filter((i) => i.state === 'OWNED' && i.rarity === 'common').length : 0;
@@ -1946,11 +1955,21 @@ export class App {
     return out.value;
   }
 
+  /** Vàng thưởng nhiệm vụ không bay (DQ-1): chỉ quái / rương / boss; nguồn khác chỉ có vàng tự bán. */
+  private emitLoot(kind: RewardSource['kind'], r: RewardResult, at?: { x: number; y: number }) {
+    const gold = kind === 'enemy' || kind === 'chest' || kind === 'boss' ? r.gold : r.autoSellGold;
+    const items = r.items.map((i) => {
+      const t = this.content.itemTemplates.get(i.templateId);
+      return { icon: t?.icon ?? t?.weaponType ?? i.slot, color: this.content.rarityById.get(i.rarity)?.color ?? '', autoSold: i.autoSold };
+    });
+    if (gold > 0 || items.length) this.bus.emit('loot', { ...(at ? { at } : {}), gold, items });
+  }
+
   /** Thanh tẩy boss: nhận thưởng boss (nguyên liệu bảo đảm…) rồi mốc nhiệm vụ "Ánh Lửa Trong Xưởng" (mở xưởng). */
-  async bossDefeated(src: { bossId: string; key: string; regionId: string; level: number; difficulty?: 'hard' | 'very_hard' }, party = !!this.party, charId = this.store.get().charId): Promise<RewardResult | null> {
+  async bossDefeated(src: { bossId: string; key: string; regionId: string; level: number; difficulty?: 'hard' | 'very_hard' }, party = !!this.party, charId = this.store.get().charId, at?: { x: number; y: number }): Promise<RewardResult | null> {
     // Thưởng bù ở sảnh có thể thuộc nhân vật không đang mở: không đụng cổng chờ / bảng chọn quà của bạn đang mở.
     const here = () => charId === this.store.get().charId;
-    const claim = this.claim({ kind: 'boss', ...src }, charId);
+    const claim = this.claim({ kind: 'boss', ...src }, charId, at);
     if (here()) this.bossClaim = claim.catch(() => null);
     const r = await claim;
     // US-M4X-02: cổng vùng kế chỉ mở khi bé tới lối thoát và rời mê cung (completeLevel → region.leave).

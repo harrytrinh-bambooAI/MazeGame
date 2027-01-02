@@ -12,7 +12,7 @@ import Phaser from 'phaser';
 import { pendingRitual } from '@/domain/character/skills';
 import { talentLaneOf, talentPendingRitual, talentQuestsFor, talentTreeOf } from '@/domain/character/talents';
 import { atkFrame, attackPopupInfo, kitIconFrame, HOVER_MS, hideSkillPopup, hideSkillPopupGrace, lockedPopupInfo, showSkillPopup, skillPopupInfo, type PopupInfo } from '@/app/skillPopupApi';
-import type { App } from '@/app/App';
+import type { App, AppEvents } from '@/app/App';
 import { expToNext } from '@/domain/character/progression';
 import { Tile } from '@/sim/grid';
 import { mapSpecials, paintMapPixels } from '../view/minimapPixels';
@@ -58,6 +58,8 @@ import { doorNeedsKey, KEY_ICON, pickupChip, teamBag, type PickupChip } from '..
 import { KEY_SPRITE } from '../view/LevelView';
 import type { MazeScene } from './MazeScene';
 import { underUi } from '../view/underUi';
+import { FLY, LootFly } from '../view/lootFly';
+import { LootFlyView } from '../view/lootFlyView';
 
 /** Màn đua cố định (không tính "Nhanh" — đó là mê cung thật, vẫn cần mục tiêu tìm cổng). */
 /** Nút DOM trong suốt phủ icon HUD (AC-E1-3-4/-17): nhận chạm, cạnh ≥ 44 CSS px. */
@@ -118,6 +120,10 @@ export class HudScene extends Phaser.Scene {
   private powerVal = -1;
   private powerTween?: Phaser.Tweens.Tween;
   private goldText!: Phaser.GameObjects.Text;
+  private loot!: LootFly;
+  private lootView!: LootFlyView;
+  /** Bề rộng tối đa của chữ ô vàng (tới icon chìa). */
+  private goldMaxW = 0;
   private keyText!: Phaser.GameObjects.Text;
   /** Vị trí ô chìa (toạ độ HUD) — chip nhặt của đội bay về đây (PD-475). */
   private keyAt = { x: 0, y: 0 };
@@ -531,6 +537,8 @@ export class HudScene extends Phaser.Scene {
     this.coinIcon = st(this.icon(130, 122, 'coin', 24));
     this.goldText = st(this.text(148, 122, 19, '#FFD23F').setOrigin(0, 0.5));
     st(this.keyIcon(keyX, 122, 24));
+    this.goldMaxW = keyX - 16 - 148;
+    this.buildLoot();
     this.keyText = st(this.text(keyX + 18, 122, 19, '#9BFF3C').setOrigin(0, 0.5));
     this.keyAt = { x: L - 20 + keyX, y: T - 18 + 122 };
     this.gaugeG = st(this.add.graphics());
@@ -787,6 +795,69 @@ export class HudScene extends Phaser.Scene {
       return;
     }
     this.tweens.add({ targets: c, y, duration: 650, ease: 'Cubic.easeOut', onComplete: () => this.time.delayedCall(450, () => c.destroy()) });
+  }
+
+  /** #63: nghe thưởng / lên cấp của bé này; mỗi lần vào màn một bộ mới, rời màn là xoá hết. */
+  private buildLoot() {
+    const calm = () => !!this.app.store.get().settings.reduceMotion;
+    this.loot = new LootFly(() => {
+      if (calm()) return;
+      if (this.touchOn && this.touchUi?.bagRect()) this.touchUi.bumpBag();
+      else this.tweens.add({ targets: this.lvChip, scale: 1.08, duration: FLY.bumpMs / 2 - 10, yoyo: true });
+    });
+    this.lootView = new LootFlyView(this, RES * this.K);
+    const offLoot = this.app.bus.on('loot', (e) => this.onLoot(e));
+    const offLevel = this.app.bus.on('levelUp', (e) => this.loot.level(e.level));
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      offLoot();
+      offLevel();
+    });
+  }
+
+  /** HUD đơn vị cho 1 px CSS. */
+  private get cssUnit(): number {
+    return this.W / this.canvasRect.width;
+  }
+
+  /** Giữa cạnh dưới nút Balo (toạ độ HUD); null = không có nút Balo cảm ứng. */
+  private bagSpot(): { x: number; y: number } | null {
+    const r = this.touchOn ? this.touchUi?.bagRect() : null;
+    if (!r) return null;
+    const q = this.fromCss(r);
+    return { x: q.x + q.w / 2, y: q.y + q.h };
+  }
+
+  private onLoot(e: AppEvents['loot']) {
+    const cam = this.maze.cameras.main;
+    const at = e.at ?? this.maze.world.hero.pos;
+    const sx = (at.x - cam.worldView.x) * (this.W / cam.worldView.width);
+    const sy = (at.y - cam.worldView.y) * (this.H / cam.worldView.height);
+    const o = this.statusC!;
+    const coin = this.coinIcon as Phaser.GameObjects.Image;
+    const chip = { x: o.x + this.lvChip.x, y: o.y + this.lvChip.y };
+    const bag = this.bagSpot();
+    this.loot.add(
+      { x: sx, y: sy, gold: e.gold, items: e.items },
+      { k: this.cssUnit, gold: { x: o.x + coin.x, y: o.y + coin.y }, bag: bag ?? chip, ...(bag ? {} : { chip }), frameRight: o.x + 20 + this.panelW, reduce: !!this.app.store.get().settings.reduceMotion },
+    );
+  }
+
+  private updateLoot(gold: number) {
+    if (!this.maze.frozen) this.loot.step(this.game.loop.delta);
+    const calm = !!this.app.store.get().settings.reduceMotion;
+    const pop = this.loot.goldLabel();
+    this.goldText.setText(pop ?? gold.toLocaleString('vi-VN'));
+    const fit = Math.min(1, this.goldMaxW / Math.max(1, this.goldText.width));
+    this.goldText.setScale(fit * this.loot.goldScale(calm));
+    const k = this.cssUnit;
+    this.lootView.draw(this.loot, k);
+    const look = this.loot.levelLook(calm);
+    if (!look) return this.lootView.drawLevel(0, null, 0, 0, 0, k);
+    const wide = this.canvasRect.width >= 900 ? 1.1 : 1;
+    const boss = this.bossCover().top; // 0 = không có thanh trùm
+    const bag = this.bagSpot();
+    const y = boss ? (boss + 22) * k : (bag?.y ?? this.T + 40 * k) + 36 * k;
+    this.lootView.drawLevel(this.loot.levelN, look, bag?.x ?? this.cx, y, (boss ? 40 : 60) * wide, k);
   }
 
   /** Chơi chung mỗi khung hình: ô bạn đồng đội, trạng thái nút Giúp, 📡 khi ảnh của host chậm. */
@@ -2140,7 +2211,7 @@ export class HudScene extends Phaser.Scene {
       }
     }
     this.hpText.setText(h.gearShield > 0 && h.gearShieldUntil > w.time ? `${Math.ceil(h.hp)} / ${h.maxHp} (+${Math.ceil(h.gearShield)})` : `${Math.ceil(h.hp)} / ${h.maxHp}`);
-    this.goldText.setText((c?.gold ?? 0).toLocaleString('vi-VN'));
+    this.updateLoot(c?.gold ?? 0);
     this.keyText.setText(`× ${teamBag(w).keys}`); // kho đội: chìa của cả đội (n=1 = chìa của bé)
     this.updateSkillSlots();
     if (this.maze.party) this.updateParty();
