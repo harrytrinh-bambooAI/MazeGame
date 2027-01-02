@@ -32,7 +32,14 @@ const EXTRA = {
 };
 
 /** Vũ khí xoay thêm quanh tay cầm (độ), chỉ ở hình cặp: thân gốc có mõm mũ dài nên không lộ, đầu bé ngắn hơn thì bị che kín mặt. */
-const TILT = { beastmaster: { hurt_hammer_side: ['gmA-hammer', 50] } };
+const TILT = {
+  guardian: { idle_hammer_side: ['gmA-hammer', 50] },
+  assassin: { idle_hammer_side: ['gmA-hammer', 65] }, // vuốt xoè rộng nên ngả thêm
+  alchemist: { idle_hammer_side: ['gmA-hammer', 50] },
+  beastmaster: { hurt_hammer_side: ['gmA-hammer', 50] },
+};
+/** Màu đầu của bé đổi riêng ở một cặp `<nghề>_<bé>`, khi mũ gần trùng màu áo: mũ tím của Kem sáng hơn trên áo tím hồng Sát Thủ. */
+const HEAD_TINT = { assassin_kem: { 'hdm-6A3DE8': '#A68CFF', 'hdm-4E2BB8': '#7458E0' } };
 
 const use = (id, t = '') => `<use href="#${id}"${t ? ` transform="${t}"` : ''}/>`;
 /** Đầu bé nữ kèm tóc; h = góc tóc lệch so với lúc đứng yên. Bé nam chỉ có đầu. */
@@ -134,6 +141,13 @@ function loadHead(spriteDir, kid, g, facing, on) {
   return { defs: rename([...defs.values()].join('')), part: (h) => rename(part(h, on)), sc: neckOf(svg, headId(cls, g, facing)).sc / inner };
 }
 
+/** Thay dải bóng HD `id` (hdm-…) bằng dải của màu mới, cùng cách pha của các rig (sáng 22 %, tối 28 %). */
+function regrade(defs, id, col) {
+  const mix = (to, t) => `#${[1, 3, 5].map((i) => Math.round(parseInt(col.slice(i, i + 2), 16) * (1 - t) + parseInt(to.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+  const stops = [mix('#FFFFFF', 0.22), col, mix('#0B0A1F', 0.28)];
+  return defs.replace(new RegExp(`(<linearGradient id="[\\w-]*${id}"[^>]*>)(.*?)</linearGradient>`), (_, open, body) => `${open}${body.replace(/stop-color="[^"]*"/g, () => `stop-color="${stops.shift()}"`)}</linearGradient>`);
+}
+
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const r1 = (v) => +v.toFixed(1);
 /** Góc tóc theo tư thế khung TRƯỚC (xương phụ trễ 1 khung), như ba nghề gốc. Trả độ lệch so với lúc đứng yên. */
@@ -171,6 +185,7 @@ export function pairClip({ body, kid, facing, clip, loop, svgs, rest, spriteDir,
   const tint = (s) => (style.cloth === 'kid' ? s.replace(/#[0-9A-Fa-f]{6}\b/g, (c) => rehue(c, HUE[cls], HUE[KIDS[kid]])) : s);
   if (style.hat === 'class') return svgs.map(tint);
   const head = loadHead(spriteDir, kid, g, facing, { cls, tail: style.suaBack === 'tail' });
+  for (const [grad, col] of Object.entries(HEAD_TINT[`${cls}_${kid}`] ?? {})) head.defs = regrade(head.defs, grad, col);
   const restNeck = neckOf(rest, id);
   const necks = svgs.map((s) => neckOf(s, id));
   const k = +(head.sc / restNeck.sc).toFixed(4);

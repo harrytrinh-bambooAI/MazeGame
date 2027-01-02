@@ -3,6 +3,9 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bé đổi sang Hộ Vệ, Dược Sĩ, Sát Thủ: đứng nhìn ngang cầm búa, nồi, vuốt thì vũ khí ngả ra trước, không che mặt nữa (16 cặp); Kem làm Sát Thủ có mũ tím sáng hơn, tách rõ khỏi áo (K-260101-125).
+- Mũ trùm Sát Thủ thành mũ tròn, bỏ hai chóp nhọn giống tai mèo (cả hình nhân vật và chân dung); ba đám băng của chiêu băng mốc 50 (gậy) xếp lại cho khỏi giống trái tim; bỏ hình trái tim không dùng (K-260101-151).
+- Đã rà mọi icon trong game: không còn hình trái tim nào; nút «Giúp» lúc xám dùng ✅ 🔍 🧪 ⏳ 💤 (K-260101-44).
 - Nội bộ (bản 1.0.2, Giữ Đèn): vẽ Đèn Trụ ba mức (sáng, mờ, tối), ba icon Đèn nhỏ, vòng sáng nét đứt / nét liền, thẻ mũi báo phía quái tới; thẻ 💡 và ba hình cách chơi vẽ lại theo Đèn mới; chưa nối vào màn chơi, chế độ vẫn khoá (K-260101-238).
 - Công cụ xuất hình: ảnh chân dung hero xuất lại được sau khi thêm cỡ riêng cho icon Cổng (không đổi hình trong game).
 - Nội bộ (bản 1.0.2, Giữ Cổng): thêm bài chơi trọn ván qua sảnh trên 1, 2, 3 máy (ván 1 máy và 2 máy đã đạt; ca 3 máy, máy thiếu trò và tạm dừng còn chờ chạy hết) (K-260101-226).

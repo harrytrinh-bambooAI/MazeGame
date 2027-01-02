@@ -41,11 +41,26 @@ describe('ghép cặp bé + nghề khác', () => {
     for (const f of ['down', 'side']) expect(compose('mage_f', 'sua', f, tail)).toEqual(compose('mage_f', 'sua', f, old));
   });
 
-  it('Gọi Thú trúng đòn cầm búa: búa ngả khỏi mặt bé ở hình cặp, thân gốc giữ nguyên', () => {
-    const base = svg('beastmaster_f', 'hurt_hammer_side/00');
-    const [s] = pairClip({ body: 'beastmaster_f', kid: 'bo', facing: 'side', clip: 'hurt_hammer', loop: false, svgs: [base], rest: svg('beastmaster_f', 'idle_side/00'), spriteDir, style: { cloth: 'class', hat: 'kid' } });
+  it.each([
+    ['beastmaster', 'hurt_hammer', 50],
+    ['guardian', 'idle_hammer', 50],
+    ['alchemist', 'idle_hammer', 50],
+    ['assassin', 'idle_hammer', 65],
+  ] as const)('%s %s nhìn ngang: vũ khí ngả khỏi mặt bé ở hình cặp, thân gốc giữ nguyên', (cls, clip, deg) => {
+    const body = `${cls}_f`, base = svg(body, `${clip}_side/00`);
+    const [s] = pairClip({ body, kid: 'bo', facing: 'side', clip, loop: false, svgs: [base], rest: svg(body, 'idle_side/00'), spriteDir, style: { cloth: 'class', hat: 'kid' } });
     const tilt = (x: string) => /href="#gmA-hammer" transform="([^"]*)"/.exec(x)![1]!;
-    expect(tilt(s)).toBe(`${tilt(base)} rotate(50)`);
+    expect(tilt(s)).toBe(`${tilt(base)} rotate(${deg})`);
+  });
+
+  it('Kem + Sát Thủ: mũ tím sáng hơn áo; Kem ở nghề khác giữ màu mũ', () => {
+    const style = { cloth: 'class', hat: 'kid' };
+    const hat = (body: string, f: string) => /id="k-kem-hdm-6A3DE8".*?offset="0.45" stop-color="([^"]+)"/.exec(compose(body, 'kem', f, style)[0]!)![1];
+    for (const g of ['m', 'f'])
+      for (const f of ['down', 'side', 'up']) {
+        expect(hat(`assassin_${g}`, f)).toBe('#A68CFF');
+        expect(hat(`guardian_${g}`, f)).toBe('#6A3DE8');
+      }
   });
 
   it('cặp có đủ clip, số khung, tốc độ, sự kiện như thân gốc', () => {

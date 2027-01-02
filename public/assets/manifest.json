@@ -3228,7 +3228,7 @@
     },
     {
       "key": "assassin_f.run.up",
-      "atlas": "assassin_f-1",
+      "atlas": "assassin_f-0",
       "frames": [
         "run_up/00",
         "run_up/01",
@@ -3248,7 +3248,7 @@
     },
     {
       "key": "assassin_f.run_gun.down",
-      "atlas": "assassin_f-1",
+      "atlas": "assassin_f-0",
       "frames": [
         "run_gun_down/00",
         "run_gun_down/01",
@@ -3888,7 +3888,7 @@
     },
     {
       "key": "assassin_m.run.up",
-      "atlas": "assassin_m-1",
+      "atlas": "assassin_m-0",
       "frames": [
         "run_up/00",
         "run_up/01",
@@ -3908,7 +3908,7 @@
     },
     {
       "key": "assassin_m.run_gun.down",
-      "atlas": "assassin_m-1",
+      "atlas": "assassin_m-0",
       "frames": [
         "run_gun_down/00",
         "run_gun_down/01",
