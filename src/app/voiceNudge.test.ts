@@ -62,7 +62,8 @@ describe('VoiceNudge', () => {
   });
   it('K-321: câu nhắc ở Làng chỉ theo lối sáng, không ghi cứng một cổng', () => {
     const tip = (data as { kinds: Record<string, { tip: string }> }).kinds.village!.tip;
-    expect(tip).toBe('Đi theo lối sáng dưới đất tới cổng nhé!');
+    expect(tip).toBe('Đi theo lối sáng nhất tới cổng, hoặc chạm biểu tượng ở giữa nhé!');
+    expect((data as { kinds: Record<string, { tip: string }> }).kinds.village_plaza!.tip).toBe('Chạm biểu tượng ở giữa để chọn cổng nhé!'); // AC-103L-4-6
   });
   it('mọi câu ≤ 14 từ hướng dẫn, mọi questKind trỏ tới loại có thật', () => {
     const d = data as { kinds: Record<string, { tip: string }>; questKind: Record<string, string> };

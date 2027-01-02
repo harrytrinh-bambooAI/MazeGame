@@ -2189,6 +2189,19 @@ export class HudScene extends Phaser.Scene {
     this.hintGfx.clear();
   }
 
+  private plazaShown = false;
+  private useName: string | null = null;
+  /** Đứng sát bệ thì nút Dùng mang tên «Chọn cổng» (LANG-NEN-5-VUNG-103 mục 5). */
+  private namePlazaButton(on: boolean) {
+    const b = document.querySelector('.tb-e');
+    if (!b) return;
+    this.plazaShown = on;
+    if (on) this.useName = b.getAttribute('aria-label');
+    const name = on ? 'Chọn cổng' : this.useName;
+    if (name) b.setAttribute('aria-label', name);
+    else b.removeAttribute('aria-label');
+  }
+
   override update() {
     const w = this.maze.world;
     if (!w) return;
@@ -2436,9 +2449,12 @@ export class HudScene extends Phaser.Scene {
     let prompt = near ? (PROMPT[near.kind] ?? lab) : '';
     if (near?.kind === 'door' && doorNeedsKey(w)) prompt = `Cửa khóa — cần ${regionKeyName(w.level.regionId)}`;
     prompt = hintText(prompt, controlMode(this.app.store.get().settings.touchControls)); // IN-49
+    const plaza = this.maze.plazaNear; // bệ giữa làng: không phải vật của sim
+    if (plaza) prompt = hintText('Nhấn E · Chọn cổng', controlMode(this.app.store.get().settings.touchControls));
     this.prompt.setVisible(!!prompt && !this.mapOpen).setText(prompt);
     this.placePrompt();
-    this.touchUi?.setInteractReady(!!near, near ? (E_LABEL[near.kind] ?? 'Dùng') : 'Dùng');
+    this.touchUi?.setInteractReady(!!near || plaza, near ? (E_LABEL[near.kind] ?? 'Dùng') : plaza ? 'Chọn' : 'Dùng'); // «Chọn cổng» dài quá nút: chữ ngắn, tên đọc đủ
+    if (plaza !== this.plazaShown) this.namePlazaButton(plaza);
     this.app.coach.signal('near', near ? 1 : 0);
     this.touchUi?.setPotionCd((kind) => this.maze.potionCdFrac(kind));
     // Bé ngã → đóng bảng chọn món, không đổi lựa chọn.

@@ -71,7 +71,7 @@ import { FogView } from '../view/FogView';
 import { FxView } from '../view/FxView';
 import { LevelGlow } from '../view/levelGlow';
 import { BossCardGate } from '../view/bossCard';
-import { pathGate, type Box } from '../view/villageArt';
+import { isTap, nearPlaza, onPlaza, pathGate, type Box } from '../view/villageArt';
 import { CombatFeel } from '../view/CombatFeel';
 import { trialAllowed, trialSkillFor } from '../skillTrial';
 import { addDummies, DUMMY_ID, pinDummies, PRACTICE_ID } from '@/sim/practice';
@@ -199,6 +199,8 @@ export class MazeScene extends Phaser.Scene {
   /** #60: cổng của mục tiêu bé này (null = không trỏ cổng mở nào); tính lại mỗi 0,2 s. */
   villageGate: string | null | undefined;
   private villageMs = 0;
+  /** Đứng sát bệ giữa làng và không có gì khác để Dùng (HudScene đọc). */
+  plazaNear = false;
   /** «Giữ Cổng»: ván đã thắng và đã xử lý (thưởng nhận một lần). */
   private holdWon = false;
   private quizWon = false;
@@ -308,6 +310,7 @@ export class MazeScene extends Phaser.Scene {
     this.bossCard = new BossCardGate();
     this.villageGate = undefined;
     this.villageMs = 200;
+    this.plazaNear = false;
     this.finished = false;
     this.holdWon = false;
     this.quizWon = false;
@@ -439,6 +442,7 @@ export class MazeScene extends Phaser.Scene {
     // Chạm bạn → thẻ thông tin (US-SOC-2): chạm nhanh (≤ 300 ms, ≤ 10 px) lên canvas hoặc vùng cần ảo. Kéo cần ảo không mở thẻ.
     this.tapOff?.();
     this.tapOff = party ? this.watchMateTaps() : null;
+    if (this.isVillage) this.watchPlazaTaps();
     this.syncAura();
     if (party)
       this.marks = new PartyMarks(this, this.world, party.info.profiles, this.mySeat, () => !!app.store.get().settings.reduceMotion, (seat) => {
@@ -774,8 +778,8 @@ export class MazeScene extends Phaser.Scene {
     let kind: string;
     let goalKey = lv;
     if (lv === 'village') {
-      if (!this.villageGate) return null; // câu nhắc chỉ đúng khi đang vẽ lối sáng (LANG-BIEN-KHU-103)
-      kind = 'village';
+      if (this.villageGate === undefined) return null; // chưa tính lối
+      kind = this.villageGate ? 'village' : 'village_plaza'; // AC-103L-4-5/4-6
     }
     else if (w.boss?.alive) return null;
     else if (locked > 0) kind = w.partyKeys > 0 ? 'door' : 'key';
@@ -803,10 +807,54 @@ export class MazeScene extends Phaser.Scene {
     if ((this.villageMs += dt) >= 200) {
       this.villageMs = 0;
       this.villageGate = pathGate(this.app.storyHint().region, this.app.character?.unlockedRegions ?? []);
-      v.setGate(this.villageGate);
+      v.setGate(this.villageGate, this.app.character?.unlockedRegions ?? []);
       this.placeVillageLabels(v);
     }
+    // AC-103L-2-3: đứng sát bệ thì nút Dùng sáng; NPC / cổng trong tầm được trước.
+    const h = this.world.hero;
+    this.plazaNear = h.state !== 'down' && nearPlaza(h.pos.x, h.pos.y) && !this.world.nearbyInteractable();
+    v.setNear(this.plazaNear, reduce);
     v.update(dt, reduce);
+  }
+
+  /** Mở màn chọn cổng (màn Hành trình đang có); chỉ máy mình, không gửi gì. */
+  private openPlaza() {
+    this.levelView.village?.press();
+    this.app.openJourneys(this.villageGate ?? undefined);
+  }
+
+  /** AC-103L-2-2/2-5: chạm nhanh vào bệ từ đâu cũng mở; kéo cần ảo bắt đầu trên bệ thì bé đi. Theo dõi từng ngón. */
+  private watchPlazaTaps() {
+    const downs = new Map<number, { x: number; y: number; t: number }>();
+    const down = (e: PointerEvent) => {
+      if (e.target === this.game.canvas || (e.target instanceof Element && e.target.classList.contains('tj-zone'))) downs.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.timeStamp });
+    };
+    const up = (e: PointerEvent) => {
+      const q = downs.get(e.pointerId);
+      downs.delete(e.pointerId);
+      if (!q || this.finished || this.app.store.get().screen !== 'playing') return;
+      if (!isTap(e.timeStamp - q.t, Math.hypot(e.clientX - q.x, e.clientY - q.y))) return;
+      const hud = this.scene.get('Hud') as HudScene | undefined;
+      const covered = hud?.scene.isActive() && hud.panelRects().some(({ r }) => e.clientX >= r.x && e.clientX <= r.x + r.w && e.clientY >= r.y && e.clientY <= r.y + r.h);
+      const p = this.pageToWorld(e.clientX, e.clientY);
+      if (!covered && onPlaza(p.x, p.y)) this.openPlaza();
+    };
+    addEventListener('pointerdown', down, true);
+    addEventListener('pointerup', up, true);
+    const cancel = (e: PointerEvent) => void downs.delete(e.pointerId);
+    addEventListener('pointercancel', cancel, true);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      removeEventListener('pointerdown', down, true);
+      removeEventListener('pointerup', up, true);
+      removeEventListener('pointercancel', cancel, true);
+    });
+  }
+
+  private pageToWorld(cx: number, cy: number) {
+    const cam = this.cameras.main;
+    const r = this.game.canvas.getBoundingClientRect();
+    const k = cam.width / r.width / cam.zoom; // px trang → px thế giới
+    return { x: cam.worldView.x + (cx - r.left) * k, y: cam.worldView.y + (cy - r.top) * k };
   }
 
   private placeVillageLabels(v: NonNullable<LevelView['village']>) {
@@ -862,6 +910,7 @@ export class MazeScene extends Phaser.Scene {
         if (input.interact) this.nudgeWrongRole();
         // Phòng Thử không có gì để «Dùng»: phím / nút Dùng mở «Chọn chiêu» (bàn phím, tay cầm).
         if (input.interact && this.isPractice) this.app.openPracticePick();
+        if (input.interact && this.plazaNear) this.openPlaza();
         const ts = this.wlog ? performance.now() : 0;
         this.world.step(host ? host.inputs(input) : input);
         this.race?.afterStep();
@@ -986,6 +1035,7 @@ export class MazeScene extends Phaser.Scene {
     if (input.interact) this.holdKey(input); // khách bấm E / R1 lúc chuẩn bị: chỉ nghe V8
     if (input.interact) this.app.coach.signal('interact');
     if (input.interact) this.nudgeWrongRole();
+    if (input.interact && this.plazaNear) this.openPlaza();
     link.push(input, !!input.revive);
   }
 

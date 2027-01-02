@@ -7,6 +7,9 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Tắt «Nút cảm ứng» vẫn đổi được món: giữ phím H/U (hoặc L2/L1) là bảng hiện. Bình máu và bình năng lượng hết vẫn phân biệt được bằng màu.
 - Sửa lỗi chơi chung: bé vào phòng bạn giờ cũng phải chờ hồi bình như chủ phòng, không uống liên tục được nữa.
 - Hai nút vật phẩm trong ván: nút nào cũng đổi được món (rê chuột, giữ nút, giữ phím H/U hoặc L2/L1), mặc định một nút máu một nút năng lượng, nhớ theo từng nhân vật.
+- Làng mới (bản 1.0.3): sàn quanh mỗi cổng mang chất liệu bản đồ của vùng đó; giữa làng là biểu tượng game, chạm vào hoặc đứng sát bấm Dùng để chọn cổng; năm lối tới năm cổng, lối của nhiệm vụ sáng nhất, vùng chưa mở có ổ khoá (K-260101-361).
+- Nền Làng mới (bản 1.0.3): chủ dự án đã duyệt mức A, 5 vùng chỉ phủ quanh cổng và giữ nền thép ở giữa; bộ hình gọn lại, spec v1.01 đủ để dựng, chưa nối vào game (K-260101-360).
+- Mẫu cho chủ dự án duyệt (bản 1.0.3): nền Làng mang chất liệu 5 vùng, biểu tượng game ở giữa bấm vào chọn được mọi cổng, 5 lối màu tới 5 cổng, dùng được ở ba kiểu Gốc, Neon, Nhà Cây; lòng thảm đậm hơn cho NPC rõ. Mới có hình và spec, chưa nối vào game (K-260101-324).
 - Làng: khu Đổi Nghề nay có thảm và biển như các khu khác; Cẩm nang: thẻ «Hệ» khi khoá có màu xám như các thẻ khoá khác (K-260101-358).
 - Nội bộ (bản 1.0.3): khi bật hệ / phản ứng, nút chiêu nhấp sáng kèm hai hình hệ lúc sắp ghép được (giảm chuyển động thì đứng yên); nghe một lần câu về mũi tên lên và câu lần đầu nổ phản ứng khi bật «Đọc to»; công tắc còn TẮT (K-260101-355).
 - Nội bộ (bản 1.0.3): Cẩm nang có thẻ «Hệ»: bánh xe hai vòng khắc chế, Y dược đứng ngoài, hình hệ của 22 quái, sáu ô phản ứng (chưa thấy nổ thì mờ, chạm đọc tên); công tắc còn TẮT nên thẻ hiện khoá (K-260101-353).

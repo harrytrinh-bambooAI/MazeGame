@@ -30,8 +30,8 @@ describe('nhắc nhiệm vụ ở Làng', () => {
     expect(snap('forest')?.kind).toBe('village');
     expect(snap('crystal_mine')?.kind).toBe('village');
   });
-  it('không có lối (mục tiêu không trỏ cổng / cổng chưa mở / chưa tính) → im', () => {
-    expect(snap(null)).toBeNull();
+  it('không có lối (mục tiêu không trỏ cổng / cổng chưa mở) → câu chỉ vào biểu tượng giữa; chưa tính → im', () => {
+    expect(snap(null)?.kind).toBe('village_plaza');
     expect(snap(undefined)).toBeNull();
   });
 });

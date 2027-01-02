@@ -13,6 +13,7 @@ import { DEPTH, FONT, RES } from '../config';
 import { towerSegments, type TowerSegment } from '@/domain/story/progress';
 import { npcCoreLook, NPC_CORE } from './npcCore';
 import { VillageView } from './villageView';
+import { decoBlocked, FIXED_DECOS, regionCell } from './villageArt';
 import { npcIcon } from './npcIcons';
 import { CLASS_PAD } from '@/app/classPad';
 import { isQuizLevel } from '@/domain/race';
@@ -145,10 +146,11 @@ export class LevelView {
       this.spikes.set(t.spawn.id, this.img(p.x, p.y, 'spike_0', 0xff7a1a).setDepth(DEPTH.floorObjects));
     }
     // Làng: NPC (hình tạm + tên), cổng vùng màu theo vùng, tháp Đèn Trụ 5 đoạn.
-    if (w.level.id === 'village') this.village = new VillageView(this.scene, w);
+    if (w.level.id === 'village') this.village = new VillageView(this.scene, w, this.tileGroup);
     for (const n of w.npcs) {
       const p = c(n);
       if (n.kind === 'tower') {
+        if (this.village?.hasPlaza) continue; // bệ biểu tượng thay tháp và cột 5 màu (PD-1167)
         for (let i = 0; i < 9; i++) {
           const src = this.fs(`tower_${i}`);
           if (src) this.scene.add.image(p.x + ((i % 3) - 1) * TILE, p.y + (Math.floor(i / 3) - 1) * TILE, src.key, src.frame).setScale(1 / RES).setDepth(DEPTH.walls + 1);
@@ -332,10 +334,19 @@ export class LevelView {
         if (r > 0.07) continue;
         const px = x * TILE + 16 + hash(x, y + 3) * 32;
         const py = y * TILE + 16 + hash(x + 9, y) * 32;
-        const frame = `deco_${Math.floor(hash(y, x + 5) * 6)}`;
-        this.img(px, py, frame, 0x3a6b3a).setDepth(DEPTH.floorObjects + 1).setAlpha(0.95);
+        if (this.village && decoBlocked(x, y)) continue; // Làng: không đồ nào trên thảm / lối
+        let frame = `deco_${Math.floor(hash(y, x + 5) * 6)}`;
+        const own = this.village && regionCell(x, y);
+        const src = own ? frameSource(this.scene, 'props_village_floor', `${own.region}_${frame}`) : null;
+        if (src) frame = `${own!.region}_${frame}`;
+        (src ? this.scene.add.image(px, py, src.key, src.frame).setScale(1 / RES) : this.img(px, py, frame, 0x3a6b3a)).setDepth(DEPTH.floorObjects + 1).setAlpha(0.95);
         this.decor.items.push({ tx: x, ty: y, x: Math.round(px * 10) / 10, y: Math.round(py * 10) / 10, frame });
       }
+    }
+    if (!this.village) return;
+    for (const [region, tx, ty, n] of FIXED_DECOS) {
+      const src = frameSource(this.scene, 'props_village_floor', `${region}_deco_${n}`);
+      if (src) this.scene.add.image(tx * TILE, ty * TILE, src.key, src.frame).setScale(1 / RES).setDepth(DEPTH.floorObjects + 1);
     }
   }
 
@@ -359,6 +370,8 @@ export class LevelView {
 
   /** Tháp Đèn Trụ: 5 đoạn năng lượng = 5 vùng; đoạn sáng (màu cổng vùng) = vùng đã thanh tẩy (US-M4X-04, `towerSegments`). */
   drawTower(segments: readonly TowerSegment[]) {
+    this.towerLit = segments.filter((s) => s.lit).map((s) => s.regionId);
+    this.village?.setLit(this.towerLit);
     const g = this.tower;
     const p = this.towerPos;
     if (!g || !p) return;
@@ -370,7 +383,6 @@ export class LevelView {
       const y = p.y - 36 - i * 32;
       g.fillStyle(s.lit ? Phaser.Display.Color.HexStringToColor(s.color).color : 0x2f3566, 1).fillRoundedRect(p.x - 13, y - 12, 26, 24, 6);
     });
-    this.towerLit = segments.filter((s) => s.lit).map((s) => s.regionId);
   }
 
   /** Vùng đang sáng trên tháp (đọc trong test/hook). */

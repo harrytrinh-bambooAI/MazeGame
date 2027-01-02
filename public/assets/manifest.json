@@ -1283,6 +1283,18 @@
       }
     },
     {
+      "key": "props_village_floor",
+      "group": "props_village_floor",
+      "png": {
+        "1": "atlases/props_village_floor.png",
+        "2": "atlases/props_village_floor@2x.png"
+      },
+      "json": {
+        "1": "atlases/props_village_floor.json",
+        "2": "atlases/props_village_floor@2x.json"
+      }
+    },
+    {
       "key": "ranger_f-0",
       "group": "ranger_f",
       "png": {
@@ -21989,6 +22001,7 @@
       "props_hold",
       "props_quest",
       "props_village",
+      "props_village_floor",
       "ranger_f-0",
       "ranger_f-1",
       "ranger_m-0",

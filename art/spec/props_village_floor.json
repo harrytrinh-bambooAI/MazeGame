@@ -1,0 +1,18 @@
+{
+  "atlas": "props_village_floor",
+  "bundle": "core",
+  "sizes": {
+    "plaza": [
+      192,
+      192
+    ],
+    "emblem": [
+      128,
+      128
+    ],
+    "emblem_glow": [
+      160,
+      160
+    ]
+  }
+}

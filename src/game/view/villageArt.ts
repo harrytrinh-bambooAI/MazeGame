@@ -20,7 +20,7 @@ export const ZONES: readonly Zone[] = [
   z('help', 0x7fe0c2, [6, 13], [6, 13, 4, 2], ['lan']),
   z('bag', 0x8fa8ff, [3, 9], [3, 9, 4, 2], ['bin']),
   z('pet', 0xc08bff, [20, 12], [19, 12, 2, 3], ['pedestal']),
-  z('class', 0x3e8bff, [18, 11], [15, 12, 3, 2], ['class_pad']),
+  z('class', 0x3e8bff, [18, 12], [15, 12, 3, 2], ['class_pad']),
   z('forest', 0x9bff3c, [7, 2], [7, 2, 5, 2], ['bear']),
   z('crystal_mine', 0x2de2ff, [19, 8], [19, 6, 5, 4], ['crab', 'da']),
   {
@@ -53,18 +53,93 @@ export function rugPieces([x, y, w, h]: Rug): RugPiece[] {
 export interface VPt { x: number; y: number }
 const path = (...p: [number, number][]): VPt[] => p.map(([tx, ty]) => ({ x: tx * 64 + 32, y: ty * 64 + 32 }));
 
-/** Lối từ khu xuất phát tới từng cổng. */
+/** Năm lối từ quanh bệ tới năm cổng (LANG-NEN-5-VUNG-103 mục 5.3): không đoạn nào chồng nhau. Chỉ là hình. */
 export const GATE_PATHS: Readonly<Record<string, readonly VPt[]>> = {
-  forest: path([13, 11], [15, 11], [15, 2], [13, 2]),
-  crystal_mine: path([13, 11], [15, 11], [15, 10], [24, 10], [24, 8]),
-  mist_swamp: path([13, 11], [13, 17], [19, 17]),
-  gear_citadel: path([13, 11], [11, 11], [11, 17], [7, 17]),
-  sun_moon_castle: path([13, 11], [2, 11], [2, 8]),
+  forest: path([13, 6], [15, 6], [15, 2], [13, 2]),
+  crystal_mine: path([15, 8], [17, 8], [17, 10], [24, 10], [24, 8]),
+  mist_swamp: path([14, 10], [14, 17], [19, 17]),
+  gear_citadel: path([12, 10], [12, 17], [7, 17]),
+  sun_moon_castle: path([11, 7], [2, 7], [2, 8]),
 };
+
+export type LaneState = 'hot' | 'open' | 'off';
+/** Vùng đã mở = đúng điều kiện cổng đang dùng. */
+export const regionOpen = (region: string, unlocked: readonly string[]) => region === 'forest' || unlocked.includes(region);
+export const laneState = (region: string, hot: string | null, unlocked: readonly string[]): LaneState => (region === hot ? 'hot' : regionOpen(region, unlocked) ? 'open' : 'off');
+/** Thứ tự vẽ: khoá, thường, đích vẽ sau cùng (nằm trên). */
+export const laneOrder = (hot: string | null, unlocked: readonly string[]): string[] => {
+  const rank = { off: 0, open: 1, hot: 2 } as const;
+  return Object.keys(GATE_PATHS).sort((a, b) => rank[laneState(a, hot, unlocked)] - rank[laneState(b, hot, unlocked)]);
+};
+
+// ---------- Sàn 5 vùng (mức A, mục 5.2) ----------
+export interface RegionFloor {
+  /** Phần lõi: x, y, rộng, cao (ô). */
+  core: readonly Rug[];
+  floor: readonly number[];
+  edge: readonly number[];
+}
+export const REGION_FLOORS: Readonly<Record<string, RegionFloor>> = {
+  forest: { core: [[7, 1, 11, 3]], floor: [0, 1, 2, 3], edge: [1, 2, 3, 6, 9] },
+  crystal_mine: { core: [[19, 6, 7, 5]], floor: [0, 1, 2, 3], edge: [2, 3, 4, 6, 12] },
+  mist_swamp: { core: [[16, 15, 10, 3], [22, 13, 4, 2]], floor: [0, 1, 2, 3], edge: [4, 6, 12, 14] },
+  gear_citadel: { core: [[1, 15, 11, 3]], floor: [0, 1], edge: [8, 9, 12] },
+  sun_moon_castle: { core: [[1, 4, 4, 6]], floor: [0, 1, 2, 3], edge: [1, 3, 8, 9, 12] },
+};
+
+/** Ô (tx, ty) thuộc vùng nào: `m` = tổng các đỉnh chạm lõi (1 trái trên, 2 phải trên, 4 phải dưới, 8 trái dưới); 15 = ô đầy. */
+export function regionCell(tx: number, ty: number): { region: string; m: number } | null {
+  for (const [region, f] of Object.entries(REGION_FLOORS)) {
+    const at = (vx: number, vy: number) => f.core.some(([x, y, w, h]) => vx >= x && vx <= x + w && vy >= y && vy <= y + h);
+    const m = (at(tx, ty) ? 1 : 0) | (at(tx + 1, ty) ? 2 : 0) | (at(tx + 1, ty + 1) ? 4 : 0) | (at(tx, ty + 1) ? 8 : 0);
+    if (m) return { region, m };
+  }
+  return null;
+}
+
+/** Tint ô sàn theo kiểu bản đồ (mục 5.1): mức xám nhân đều ba kênh; viền, lối, bệ không tint. */
+export function floorTint(tileGroup: string, region: string): number {
+  const i = Object.keys(REGION_FLOORS).indexOf(region);
+  const k = tileGroup.startsWith('tiles_neon') ? [0.56, 0.7, 0.55, 0.46, 0.85][i]! : tileGroup.startsWith('tiles_treebase') ? [0.8, 0.95, 0.75, 0.72, 1][i]! : 1;
+  const v = Math.round(255 * k);
+  return (v << 16) | (v << 8) | v;
+}
+
+/** 12 đồ cố định (mục 5.3): vùng, tâm theo ô, số hình. */
+export const FIXED_DECOS: readonly (readonly [string, number, number, number])[] = [
+  ['forest', 17.5, 1.6, 1], ['forest', 16.4, 3.3, 0], ['forest', 12, 1.5, 5],
+  ['crystal_mine', 25.4, 6.5, 0],
+  ['mist_swamp', 25.4, 17.4, 1], ['mist_swamp', 19.6, 15.6, 0], ['mist_swamp', 21.4, 15.6, 1],
+  ['gear_citadel', 1.6, 17.3, 0], ['gear_citadel', 11.3, 16.4, 4], ['gear_citadel', 1.5, 15.4, 5],
+  ['sun_moon_castle', 1.5, 4.4, 0], ['sun_moon_castle', 1.5, 9.5, 1],
+];
+
+const laneCells = new Set<string>();
+for (const p of Object.values(GATE_PATHS))
+  for (let i = 1; i < p.length; i++) {
+    const a = p[i - 1]!, b = p[i]!;
+    const n = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) / 64;
+    for (let k = 0; k <= n; k++) laneCells.add(`${Math.floor((a.x + ((b.x - a.x) * k) / n) / 64)},${Math.floor((a.y + ((b.y - a.y) * k) / n) / 64)}`);
+  }
+/** Ô nằm trong thảm (cả khi NPC của khu chưa có mặt) hoặc trên lối: không rải đồ. */
+export const decoBlocked = (tx: number, ty: number) =>
+  laneCells.has(`${tx},${ty}`) || ZONES.some((z) => z.rugs.some(({ r: [x, y, w, h] }) => tx >= x && tx < x + w && ty >= y && ty < y + h));
+
+// ---------- Bệ biểu tượng giữa làng ----------
+/** Tâm bệ (điểm sân) = tâm ô tháp (13, 8); bệ 192 × 192. */
+export const PLAZA = { x: 13 * 64 + 32, y: 8 * 64 + 32, size: 192 } as const;
+/** Bé ở ô liền cạnh bệ (không tính ô chéo góc). */
+export const nearPlaza = (x: number, y: number) => {
+  const tx = Math.floor(x / 64), ty = Math.floor(y / 64);
+  return (tx >= 12 && tx <= 14 && (ty === 6 || ty === 10)) || (ty >= 7 && ty <= 9 && (tx === 11 || tx === 15));
+};
+export const onPlaza = (x: number, y: number) => Math.abs(x - PLAZA.x) <= PLAZA.size / 2 && Math.abs(y - PLAZA.y) <= PLAZA.size / 2;
+/** Chạm nhanh (không phải kéo cần ảo): giữ ≤ 0,4 s, xê dịch < 12 px. */
+export const isTap = (ms: number, dist: number) => ms <= 400 && dist < 12;
 
 /** Cổng của mục tiêu hiện tại đã mở chưa → vùng có lối, hoặc null (không vẽ). */
 export function pathGate(region: string | null, unlocked: readonly string[]): string | null {
-  return region && GATE_PATHS[region] && (region === 'forest' || unlocked.includes(region)) ? region : null;
+  return region && GATE_PATHS[region] && regionOpen(region, unlocked) ? region : null;
 }
 
 export const pathLength = (p: readonly VPt[]) => p.slice(1).reduce((n, b, i) => n + Math.hypot(b.x - p[i]!.x, b.y - p[i]!.y), 0);

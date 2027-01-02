@@ -91,7 +91,7 @@ for (const [id, [col, pic]] of Object.entries(ZONES)) {
 
 // ------------------------------------------------------------------ Thảm (sáng trung tính, game tô tint)
 const svg = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">${body.join('')}</svg>\n`;
-const F = '#6E7488', F2 = '#848BA0', RIM = '#FFFFFF';
+const F = '#3A3E50', F2 = '#4D5268', RIM = '#FFFFFF';
 const weave = (x0, y0) => [8, 24, 40, 56].flatMap((y) => [8, 24, 40, 56].filter((x) => (x + y) % 32 === 0 && x >= x0 && y >= y0).map((x) => poly([[x, y - 5], [x + 5, y], [x, y + 5], [x - 5, y]], F2, { sw: 0 })));
 writeArt(`${OUT}/rug_mid.svg`, svg([rect(0, 0, 64, 64, F, { sw: 0 }), ...weave(0, 0)]));
 writeArt(`${OUT}/rug_edge.svg`, svg([rect(0, 6, 64, 58, F, { sw: 0 }), ...weave(0, 24), rect(0, 4, 64, 3, C.ink, { sw: 0 }), rect(0, 7, 64, 6, RIM, { sw: 0 }), rect(0, 13, 64, 2, C.ink, { sw: 0 })]));
