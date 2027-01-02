@@ -38,7 +38,7 @@ export const STEP_MS = 1000 / 60;
 const TIME_EPS = 1e-6;
 
 /** Vật thể nhiệm vụ nhấn E tương tác được. */
-const INTERACTIVE_QUEST: ReadonlySet<string> = new Set(['light', 'cage', 'clue', 'beacon', 'rotor', 'node', 'spawner', 'anchor']);
+export const INTERACTIVE_QUEST: ReadonlySet<string> = new Set(['light', 'cage', 'clue', 'beacon', 'rotor', 'node', 'spawner', 'anchor']);
 
 export interface WorldSnapshot {
   v: 1;
@@ -261,7 +261,7 @@ export const FOE_RESPAWN = { alivePct: 0.2, everyMs: 30000, minTiles: 8, perBatc
 /** `spawnId` quái hồi = `<chỗ gốc>:r<k>`. */
 export const isRespawnId = (id: string) => /:r\d+$/.test(id);
 
-const INTERACT_RANGE = TILE * 0.95;
+export const INTERACT_RANGE = TILE * 0.95;
 
 /** Còi xe mỏ vừa sửa trước khi chạy (ms): ≥ 1 s như AC-M4MINE-03-3 (báo trước, xe không gây sát thương). */
 export const REPAIR_CART_HORN_MS = 1000;

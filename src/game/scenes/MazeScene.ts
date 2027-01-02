@@ -72,6 +72,7 @@ import { CombatFeel } from '../view/CombatFeel';
 import { trialAllowed, trialSkillFor } from '../skillTrial';
 import { addDummies, DUMMY_ID, pinDummies, PRACTICE_ID } from '@/sim/practice';
 import { DummyView } from '../view/dummyView';
+import { coopNudgeTarget } from '../view/coopProps';
 import { LevelView } from '../view/LevelView';
 import { MineView } from '../view/MineView';
 import { RepairCartView } from '../view/RepairCartView';
@@ -753,6 +754,7 @@ export class MazeScene extends Phaser.Scene {
         const input = this.race ? this.race.input(raw) : raw;
         if (input.interact) this.holdKey(input);
         if (input.interact) this.app.coach.signal('interact');
+        if (input.interact) this.nudgeWrongRole();
         // Phòng Thử không có gì để «Dùng»: phím / nút Dùng mở «Chọn chiêu» (bàn phím, tay cầm).
         if (input.interact && this.isPractice) this.app.openPracticePick();
         const ts = this.wlog ? performance.now() : 0;
@@ -878,7 +880,14 @@ export class MazeScene extends Phaser.Scene {
     const input = this.partyInput(this.input2.consume());
     if (input.interact) this.holdKey(input); // khách bấm E / R1 lúc chuẩn bị: chỉ nghe V8
     if (input.interact) this.app.coach.signal('interact');
+    if (input.interact) this.nudgeWrongRole();
     link.push(input, !!input.revive);
+  }
+
+  /** N8: bấm vào vật vai của bạn thì vật rung ở máy này (không gửi gì). */
+  private nudgeWrongRole() {
+    const id = coopNudgeTarget(this.world, this.mySeat);
+    if (id) this.levelView.nudge(id);
   }
 
   private tapOff: (() => void) | null = null;

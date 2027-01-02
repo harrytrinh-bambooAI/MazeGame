@@ -1,9 +1,9 @@
 // TECH-103 mục 4 (N6): hình vật của bốn nhiệm vụ đội 1.0.3 — tra theo nhiệm vụ + bước, không theo vai. Chỉ đọc sim.
 // Bước không có trong bảng (kể cả Hai Đèn, neo, gương, cổng quái) vẽ như cũ. Thứ tự bước khớp `coopQuests.json` (bài khoá ở coopProps.test).
-import { Tile } from '@/sim/grid';
+import { Tile, TILE } from '@/sim/grid';
 import type { Spawn } from '@/sim/level';
-import { isComplete } from '@/sim/quests';
-import type { World } from '@/sim/world';
+import { isComplete, seatHasRole } from '@/sim/quests';
+import { INTERACT_RANGE, INTERACTIVE_QUEST, type World } from '@/sim/world';
 
 type Pair = readonly [off: string, on: string];
 const pair = (name: string): Pair => [`${name}_off`, `${name}_on`];
@@ -48,3 +48,14 @@ export function coopBridgeSpot(w: World): { tx: number; ty: number } | null {
 /** Cầu liền khi mọi bước của Cầu Gãy đã xong. */
 export const coopBridgeFrame = (w: World): string =>
   w.quests.filter((q) => q.storyId === 'coop_swamp').every(isComplete) ? 'coop_bridge_fixed' : 'coop_bridge_broken';
+
+/** N8 (AC-103M-2-1): ghế `seat` vừa bấm vào vật vai của bạn → id vật để rung ở máy này; không thì null. Chỉ đọc sim. */
+export function coopNudgeTarget(w: World, seat: number): string | null {
+  const h = w.heroes[seat];
+  if (!h || w.heroes.length < 2 || !w.isUp(h)) return null;
+  // Cùng cách chọn vật với `World.interact`: vật chơi được đầu tiên còn chưa xong trong tầm.
+  const o = w.questObjects.find((s) => INTERACTIVE_QUEST.has(s.kind) && !w.questDone.has(s.id) && Math.hypot((s.tx + 0.5) * TILE - h.pos.x, (s.ty + 0.5) * TILE - h.pos.y) <= INTERACT_RANGE + h.radius);
+  if (!o || o.data?.mark !== 'role' || !isNewCoopObject(w, o)) return null;
+  const q = questOf(w, o)!;
+  return q.vals?.['solo'] || seatHasRole(String(o.data['role']), w.coopRoles(q), w.heroes.length, seat) ? null : o.id;
+}

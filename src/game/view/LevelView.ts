@@ -413,6 +413,17 @@ export class LevelView {
     else this.scene.tweens.add({ targets: img, alpha: 0, y: img.y - 30, duration: 350, onComplete: () => img.setVisible(false) });
   }
 
+  /** N8: bé bấm vào vật vai của bạn — vật rung nhẹ, chỉ vẽ ở máy này; giảm chuyển động thì đứng yên. */
+  nudge(id: string) {
+    const img = this.questImgs.get(id);
+    const o = this.world.questObjects.find((x) => x.id === id);
+    if (!img || !o || this.reduceMotion()) return;
+    const home = (o.tx + 0.5) * TILE;
+    this.scene.tweens.killTweensOf(img);
+    img.x = home - 4;
+    this.scene.tweens.add({ targets: img, x: home + 4, duration: 60, yoyo: true, repeat: 2, onComplete: () => (img.x = home) });
+  }
+
   private cartImg: Phaser.GameObjects.Image | null = null;
   private cartLabel: Phaser.GameObjects.Text | null = null;
 
