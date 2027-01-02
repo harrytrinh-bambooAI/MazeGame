@@ -4,7 +4,6 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Thêm bài kiểm trình duyệt cho Làng mới và sáu ca hai ô vật phẩm (chưa chạy, chờ máy nhẹ).
-
 - Sửa: bán món từ ngăn chi tiết xong thì ngăn đóng, không còn hiện món đã bán với nút «Mặc vào» / «Bán».
 - Sửa: thẻ phòng trong danh sách và hình nhỏ «Về đội» vẽ đúng bé đang mang nghề (thẻ phòng cần cập nhật máy chủ phòng).
 - Kiểm thử 1.0.3: viết sẵn bài trình duyệt cho hệ, phản ứng hệ và Đố Vui (chưa chạy).
