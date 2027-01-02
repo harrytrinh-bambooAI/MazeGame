@@ -105,6 +105,7 @@ async function lobbyWith(quests: readonly CoopQuest[], { unlocked = ['crystal_mi
     storyLevelId: (q: CoopQuest) => `gen:${q.region}:x|s=${q.id}`,
     store: { get: () => state, subscribe: () => () => {} },
     lobbySess: { kind: 'internet' },
+    collectLate: async () => {},
     takeLobbySession: () => host,
     service: { openCharacter: async () => {}, view: () => ({ character: char, items: new Map() }) },
     coop: true,

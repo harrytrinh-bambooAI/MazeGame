@@ -53,6 +53,7 @@ async function lobby() {
     content: getContent(),
     store: { get: () => state, subscribe: (f: (s: typeof state) => void) => (listeners.push(f), () => {}) },
     lobbySess: { kind: 'internet' },
+    collectLate: async () => {},
     takeLobbySession: () => session,
     service: { openCharacter: async () => {}, view: () => ({ character: state.characters[0], items: new Map() }) },
     toast: () => {},

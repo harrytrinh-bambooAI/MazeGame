@@ -64,6 +64,7 @@ async function room(hostCls: string, guestCls: string, guestFlags: Flags, hostFl
     newMazeId: () => 'gen:forest:x',
     store: { get: () => state, subscribe: () => () => {} },
     lobbySess: { kind: 'internet' },
+    collectLate: async () => {},
     takeLobbySession: () => host,
     service: { openCharacter: async () => {}, view: () => ({ character: chars[0], items: new Map() }) },
     coop: false,
