@@ -1,8 +1,8 @@
 // Test API tài khoản User ID (ACC-02/03). Xem Docs/platform/ACCOUNT-API.md.
-import { mkdtempSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { idLetter } from './accounts.mjs';
 import { startRelayServer, type RelayServer } from './relay-server.mjs';
 
@@ -11,15 +11,20 @@ let srv: RelayServer;
 let dir: string;
 let clock: number;
 let base: string;
+const made: string[] = []; // mọi thư mục của lượt này, để dọn
 
 async function boot(accountOpts: Record<string, unknown> = {}) {
-  dir = mkdtempSync(join(tmpdir(), 'acc-test-'));
+  made.push((dir = mkdtempSync(join(tmpdir(), 'acc-test-'))));
   clock = 1_000_000;
   srv = await startRelayServer({ port: 0, host: '127.0.0.1', allowedOrigins: [ORIGIN], accountsDir: dir, accountOpts: { now: () => clock, ...accountOpts } });
   base = `http://127.0.0.1:${srv.port}/api/accounts`;
 }
 beforeEach(() => boot());
-afterEach(() => srv.close());
+afterEach(async () => {
+  await srv.close();
+  for (const d of made) rmSync(d, { recursive: true, force: true }); // chạy cả khi bài đỏ
+});
+afterAll(() => expect(made.filter((d) => existsSync(d)), 'thư mục acc-test-* còn lại').toEqual([]));
 
 const call = (path: string, method = 'GET', body?: unknown, o: { origin?: string | null; ip?: string; raw?: string; token?: string } = {}) =>
   fetch(base + path, {

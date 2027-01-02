@@ -25,6 +25,11 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ (bản 1.0.2, Giữ Đèn): phần lõi của trò giữ đọc bản đồ và số theo từng trò, để làm Giữ Đèn mà Giữ Cổng không đổi (K-260101-239).
 - Nội bộ (bản 1.0.2, Giữ Cổng): chạy đạt đủ các ca đội 3 máy đổi đội trưởng, máy thiếu trò, tạm dừng khi bạn vắng, đứt mạng đúng lúc thắng; công tắc thử `?gate` không còn làm trò chưa ra mắt tự hiện khi chỉ bật cờ (K-260101-226).
 - Nội bộ (bản 1.0.2, Giữ Cổng): trong ván giữ, câu «Một bạn mất sóng» và «Bạn dẫn đội!» hiện ngay trên nút ▶, không còn bị nút đè và không còn viền cam (K-260101-226).
+- Nội bộ: bài kiểm tài khoản tự xoá thư mục tạm của mình, kể cả khi đỏ (K-260101-250).
+- Dấu bùa, dấu vai và dấu ẩn không còn vẽ đè lên Balo và các cửa sổ khác (K-260101-250).
+- Màn Gợi ý Lối: bé vào phòng lúc màn đang mở thì nút «Thử» đổi sang 🔒 ngay (BUG-B6, K-260101-250).
+- Màn tạo bé: thông báo «Đã tải xong» hiện ở mép trên, không còn che nút «Chọn nghề» / «▶ Chơi» (PD-1046, K-260101-250).
+- Có mạng trở lại thì hình nghề mới của bạn (và của bạn chơi chung) được tải lại ngay, không còn chờ hàng phút (PD-1045, K-260101-250).
 - Nội bộ (bản 1.0.2, Giữ Đèn): vẽ Đèn Trụ ba mức (sáng, mờ, tối), ba icon Đèn nhỏ, vòng sáng nét đứt / nét liền, thẻ mũi báo phía quái tới; thẻ 💡 và ba hình cách chơi vẽ lại theo Đèn mới; chưa nối vào màn chơi, chế độ vẫn khoá (K-260101-238).
 - Công cụ xuất hình: ảnh chân dung hero xuất lại được sau khi thêm cỡ riêng cho icon Cổng (không đổi hình trong game).
 - Nội bộ (bản 1.0.2, Giữ Cổng): thêm bài chơi trọn ván qua sảnh trên 1, 2, 3 máy (ván 1 máy và 2 máy đã đạt; ca 3 máy, máy thiếu trò và tạm dừng còn chờ chạy hết) (K-260101-226).

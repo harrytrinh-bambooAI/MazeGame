@@ -289,3 +289,45 @@ describe('K-260101-225 · nạp bù nghề thêm sau', () => {
     expect(net.asked).not.toContain('assassin_m');
   });
 });
+
+describe('PD-1045 · có mạng lại thì tải ngay', () => {
+  const net_ = () => {
+    const on = new Set<() => void>();
+    vi.stubGlobal('addEventListener', (t: string, f: () => void) => t === 'online' && on.add(f));
+    vi.stubGlobal('removeEventListener', (t: string, f: () => void) => t === 'online' && on.delete(f));
+    return { on, back: () => on.forEach((f) => f()) };
+  };
+
+  it('hình nghề thêm sau của mình và cặp đã tải hỏng: xin lại ngay khi có mạng; đổi cảnh thì thôi nghe', async () => {
+    const w = net_();
+    const s = fakeScene();
+    let told = 0;
+    const art = new HeroArt(s.scene, () => {}, () => told++);
+    art.fetchLate('assassin_f');
+    art.sync(['mage_f_sua']);
+    await flush();
+    const count = (n: string) => net.asked.filter((x) => x === n).length;
+    const [a, m] = [count('assassin_f'), count('mage_f_sua')];
+    net.ready.add('assassin_f');
+    w.back();
+    art.sync(['mage_f_sua']);
+    await flush();
+    expect(count('assassin_f')).toBe(a + 1);
+    expect(count('mage_f_sua')).toBe(m + 1);
+    expect(told).toBe(1);
+    expect(art.pick('assassin_f', 'assassin_f')).toBe('assassin_f');
+    art.dispose();
+    expect(w.on.size).toBe(0);
+  });
+
+  it('lượt xin đang dở lúc có mạng lại mà vẫn hỏng: xin lại ngay, không chờ 30 giây', async () => {
+    const w = net_();
+    const s = fakeScene();
+    const art = new HeroArt(s.scene, () => {});
+    art.fetchLate('assassin_f');
+    w.back(); // lượt đầu chưa xong
+    await flush();
+    expect(net.asked.filter((x) => x === 'assassin_f').length).toBeGreaterThanOrEqual(2);
+    art.dispose();
+  });
+});

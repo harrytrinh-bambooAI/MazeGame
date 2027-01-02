@@ -1,5 +1,6 @@
 // «Giữ Cổng» (US-102 C12, mẫu GIU-CONG-HUD-102): khung cổng, ▶, đĩa báo. DOM thuần trên canvas, HudScene đưa số mỗi khung.
 // Không phần tử nào có [data-nav]: tay cầm thấy [data-nav] là coi như đang mở menu.
+import { underUi } from './underUi';
 import { el, gatePicture, holdPic, holdSprite } from '@/assets/holdArt';
 import { iconFrames, loadAtlasFrames } from '@/assets/iconFrames';
 import type { GateStage, MarkState } from '@/domain/holdGate';
@@ -56,7 +57,7 @@ export class HoldHud {
     private onGo: () => void,
   ) {
     this.frame.setAttribute('role', 'img');
-    document.body.append(this.frame);
+    underUi(this.frame);
     void loadAtlasFrames(atlases);
   }
 
@@ -190,7 +191,7 @@ export class HoldHud {
         e.stopPropagation();
         this.onGo();
       });
-      document.body.append(b);
+      underUi(b);
       this.goBtn = b;
     }
     const { x, y, size, captain } = s.go;
@@ -247,7 +248,7 @@ export class HoldHud {
     if (!this.plateEl) {
       this.plateEl = el('', 'hold-plate');
       this.plateEl.setAttribute('role', 'img');
-      document.body.append(this.plateEl);
+      underUi(this.plateEl);
     }
     const p = this.plateEl;
     const { kind, x, y, foe, stage } = s.plate;

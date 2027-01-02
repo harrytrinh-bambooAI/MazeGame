@@ -55,6 +55,7 @@ import { infoCard } from '@/app/infoCardApi';
 import { doorNeedsKey, KEY_ICON, pickupChip, teamBag, type PickupChip } from '../party/teamBag';
 import { KEY_SPRITE } from '../view/LevelView';
 import type { MazeScene } from './MazeScene';
+import { underUi } from '../view/underUi';
 
 /** Màn đua cố định (không tính "Nhanh" — đó là mê cung thật, vẫn cần mục tiêu tìm cổng). */
 /** Nút DOM trong suốt phủ icon HUD (AC-E1-3-4/-17): nhận chạm, cạnh ≥ 44 CSS px. */
@@ -1608,8 +1609,8 @@ export class HudScene extends Phaser.Scene {
     if (!this.buffDom) {
       this.buffDom = document.createElement('div');
       this.buffDom.dataset['testid'] = 'buff-hud';
-      this.buffDom.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:5';
-      document.body.append(this.buffDom);
+      this.buffDom.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;pointer-events:none';
+      underUi(this.buffDom);
     }
     const dom = this.buffDom;
     shown.forEach((id, i) => {
@@ -1653,13 +1654,13 @@ export class HudScene extends Phaser.Scene {
       this.roleDom = document.createElement('div');
       this.roleDom.dataset['testid'] = 'role-mark';
       this.roleDom.setAttribute('role', 'img');
-      document.body.append(this.roleDom);
+      underUi(this.roleDom);
     }
     const el = this.roleDom;
     el.dataset['role'] = m.role;
     el.setAttribute('aria-label', `Việc của bạn: ${m.label}`);
     if (el.textContent !== m.icon) el.textContent = m.icon;
-    el.style.cssText = `position:fixed;pointer-events:none;z-index:5;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(20,18,43,.82);border:3px solid #2de2ff;font-size:${Math.round(size * 0.56)}px;line-height:1;left:${c.x - size / 2}px;top:${c.y}px;width:${size}px;height:${size}px`;
+    el.style.cssText = `position:fixed;pointer-events:none;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(20,18,43,.82);border:3px solid #2de2ff;font-size:${Math.round(size * 0.56)}px;line-height:1;left:${c.x - size / 2}px;top:${c.y}px;width:${size}px;height:${size}px`;
   }
 
   /** Điểm đặt dấu vai / dấu 🌙 (CSS px) dưới hàng `.tb-top`; chỉ đọc DOM lại khi kích thước màn đổi (K-590 L7: không truy vấn DOM mỗi khung hình). */
@@ -1692,9 +1693,9 @@ export class HudScene extends Phaser.Scene {
       this.stealthDom.setAttribute('role', 'img');
       this.stealthDom.setAttribute('aria-label', 'Đang ẩn');
       this.stealthDom.append(domIcon('icons_skills', 'mark_stealth', Math.round(size * 0.78))); // khung `mark_stealth` của Dom (atlas icons_skills)
-      document.body.append(this.stealthDom);
+      underUi(this.stealthDom);
     }
-    this.stealthDom.style.cssText = `position:fixed;pointer-events:none;z-index:5;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(27,31,59,.88);border:3px solid #b9a7ff;font-size:${Math.round(size * 0.56)}px;line-height:1;left:${x}px;top:${c.y}px;width:${size}px;height:${size}px`;
+    this.stealthDom.style.cssText = `position:fixed;pointer-events:none;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(27,31,59,.88);border:3px solid #b9a7ff;font-size:${Math.round(size * 0.56)}px;line-height:1;left:${x}px;top:${c.y}px;width:${size}px;height:${size}px`;
   }
 
   /** US-VIS-05: 🏮 + giây còn lại khi đèn lồng sáng; ngay sau chữ đồng hồ (màn không có đồng hồ: đứng chỗ đồng hồ). */
