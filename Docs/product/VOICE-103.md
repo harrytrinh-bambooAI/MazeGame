@@ -1,4 +1,4 @@
-Phiên bản: v1.01 · 2027-01-02
+Phiên bản: v1.02 · 2027-01-02
 
 # Lời cần thu giọng cho 1.0.3
 
@@ -58,9 +58,18 @@ Cùng loại: «Canh đường ray», «Chuyển hai ghi đường ray», «Hộ
 
 Thay câu «Đi theo lối sáng dưới đất tới cổng nhé!» (5 lối cùng sáng nên «lối sáng» không còn chỉ được một lối).
 
+## Thu thêm: phần chưa mở (2 câu, PD-1147)
+| Mã | Câu (khoá) | Giọng | Khi phát | Nguồn |
+|---|---|---|---|---|
+| `lock.mode` | «Chế độ này sẽ mở ở phiên bản tiếp theo. Hẹn gặp lại nhé!» | Charon | bấm thẻ chế độ khoá | AC-103K-1-4 |
+| `lock.part` | «Phần này sẽ mở ở phiên bản tiếp theo. Hẹn gặp lại nhé!» | Charon | bấm ô / nút khoá | AC-103K-1-5 |
+
+Câu cách mở ở mục 2.2 của `US-103-PHAN-KHOA.md` có số và tên trùm: đọc bằng cách đang dùng cho câu ghép, không thu trong lượt này nếu chưa có.
+
 ## Chưa rõ
 Tên và mô tả 6 chiêu lớn tầng 4 (`US-103-BAT-TANG-4.md` mục 5): thẻ chiêu đọc «tên. mô tả» có số tính theo bé, PO chưa thấy câu cố định để thu. Dev kiểm khi làm #35b. Không chặn lượt thu này.
 
 ## Lịch sử
 - v1.00 · 2027-01-02 · (PO) Mia · bản đầu, K-260101-275.
 - v1.01 · 2027-01-02 · (PO) Mia · +2 câu Làng mới (PD-1144), K-260101-327.
+- v1.02 · 2027-01-02 · (PO) Mia · +2 câu phần chưa mở (PD-1147), K-260101-335.

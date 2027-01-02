@@ -1,4 +1,4 @@
-Phiên bản: v1.16 · 2027-01-02
+Phiên bản: v1.17 · 2027-01-02
 
 # 1.0.2 · Chế độ «Giữ Cổng» (map riêng kiểu thủ thành) · User Story + AC Dev-Ready
 
@@ -81,7 +81,7 @@ Không mở ở bản này (PD-884). Không viết AC chơi 4–6; chỉ có AC 
 | AC-102-1-4 | H3 · PD-632 | Đội trưởng đã tạo phòng | Đổi chế độ trong phòng trước khi bấm 🚀 | Đổi được giữa Giữ Cổng và chế độ khác; khách thấy đúng thẻ đội trưởng đang chọn và không tự đổi được | e2e hai máy |
 | AC-102-1-5 | H2 · PD-631 | Đội trưởng chọn Giữ Cổng | Khách vào phòng, đội trưởng bấm 🚀 | Mọi bé trong nhóm vào cùng một map Giữ Cổng, không vào mê cung theo bản đồ vùng đang chọn trước đó | e2e hai máy |
 | AC-102-1-6 | H3 · PD-869 | Có ghế dùng máy không chơi được Giữ Cổng (bản cũ hoặc cờ tắt) | Đội trưởng chọn Giữ Cổng | Nút «Bắt đầu» mờ kèm 🔒, không đếm 3-2-1; chạm thì rung (tắt khi giảm chuyển động) và đọc V9; dòng của bé đó hiện 🔒🔄; đổi sang chế độ khác thì nút sáng lại | e2e hai bản |
-| AC-102-1-7 | PD-631 | Cờ Giữ Cổng tắt | Mở tạo phòng và chơi các chế độ khác | Không có thẻ 🏰, không có chữ «sắp có»; ván cũ chạy như trước | e2e + golden |
+| AC-102-1-7 | **Từ 1.0.3: thay bởi US-103-PHAN-KHOA L1 (PD-1146)** · PD-631 | Cờ Giữ Cổng tắt | Mở tạo phòng và chơi các chế độ khác | Không có thẻ 🏰, không có chữ «sắp có»; ván cũ chạy như trước | e2e + golden |
 
 ### US-102-2 · Vào ván: 1, 2, 3 bé
 
@@ -476,6 +476,7 @@ Tổng 84 AC; AC không có gốc Harry / PD: 0.
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.17 | 2027-01-02 | AC-102-1-7 thay bởi US-103-PHAN-KHOA (PD-1146), K-260101-335 | (PO) Mia |
 | v1.16 | 2027-01-02 | K-260101-254: PD-1061..1065: +AC-102-2-14..2-17, +5-12, 5-13, 7-11; sửa 2-12, 7-7. 93 AC | (PO) Mia |
 | v1.15 | 2027-01-02 | K-260101-234: PD-1058 (AC-102-6-1, 7-9: đứt đúng lúc thắng vẫn nhận), PD-1059 (AC-102-7-7: 🔁 giữ loại quái). Không sửa mã. Số AC không đổi (86) | (PO) Mia |
 | v1.14 | 2027-01-02 | K-260101-230: PD-1047 (AC-102-7-2, 7-4), PD-1049 (AC-102-7-4). Số AC không đổi. June thêm ca 7-2, 7-4 | (PO) Mia |
