@@ -1,4 +1,4 @@
-Phiên bản: v1.03 · 2027-01-02
+Phiên bản: v1.04 · 2027-01-02
 
 # Hai nút vật phẩm trong ván, đổi món bằng bảng chọn · User Story + AC
 
@@ -51,7 +51,8 @@ Chủ dự án nói rõ thêm (02/01): «Ý tao là có 2 ô hiện tại, một
 | AC-VP-2-4 | Giữ nút ≥ 0,5 s (cảm ứng, phím, tay cầm) | Nhả | Không dùng món; nhả trước 0,5 s thì dùng đúng một lần | vitest + e2e |
 | AC-VP-2-5 | Bảng đang mở | Quái đánh, thời gian trôi, đi bằng cần / phím đi | Ván vẫn chạy, bé vẫn đi và đánh được | e2e |
 | AC-VP-2-6 | Bảng đang mở | Bấm ra ngoài / rời chuột / mở Balo / Tạm dừng / bé ngã | Bảng đóng, không đổi lựa chọn | e2e |
-| AC-VP-3-1 | 667×375 và 932×430, tay phải và tay trái, có vùng an toàn | Hiện hai nút và bảng | Nút ≥ 52 px; hai nút không đè J/K/L/␣, E, Giúp, Balo, Dừng, cần ảo; bảng nằm trọn màn, không đè J/K/L/␣ và E; không cuộn | e2e đo hộp + ảnh |
+| AC-VP-3-1 | 667×375 và 932×430, tay phải và tay trái, có vùng an toàn | Hiện hai nút và bảng | Nút ≥ 52 px; hai nút không đè J/K/L/␣, E, Giúp, Balo, Dừng, **vòng cần ảo nhìn thấy** (PD-1199); bảng nằm trọn màn, không đè J/K/L/␣ và E; không cuộn | e2e đo hộp + ảnh |
+| AC-VP-3-6 | iPad 1024×768, 1180×820, cảm ứng, tay phải và tay trái | Chạm hoặc giữ trên ô 2 (kể cả phần nằm trong nửa màn nhận cần ảo); rồi chạm ngay ngoài mép ô | Trên ô: ô nhận (dùng / mở bảng), cần ảo không khởi động; ngoài ô: cần ảo khởi động, không món nào bị dùng. Ô cách vòng cần nhìn thấy ≥ 16 px (PD-1199) | e2e đo hộp |
 | AC-VP-3-2 | Máy tính, không cảm ứng | Vào ván | Hai ô vật phẩm trên HUD, ghi phím H, U (tay cầm ghi L2, L1); bấm và rê được | e2e |
 | AC-VP-3-3 | Bé chưa đọc chữ | Nhìn nút và bảng | Hiểu được chỉ bằng hình và số: mỗi món một hình khác nhau, nút có dấu nhỏ «đổi được»; không chữ bắt buộc | Designer + ảnh |
 | AC-VP-3-4 | Giảm chuyển động | Mở / đóng bảng | Bảng hiện và tắt thẳng, không trượt, không nhấp nháy | ảnh |
@@ -59,8 +60,11 @@ Chủ dự án nói rõ thêm (02/01): «Ý tao là có 2 ô hiện tại, một
 | AC-VP-4-1 | Đã chọn hai món, hai nhân vật trên cùng máy | Tải lại game, đổi nhân vật | Mỗi nhân vật nhớ lựa chọn riêng; bản lưu **không đổi** (lưu trên máy, không đồng bộ sang máy khác) | vitest + e2e |
 | AC-VP-4-2 | Chơi chung 2–6 bé | Một bé mở bảng, đổi, dùng | Bạn không thấy bảng, không tin mạng mới; dùng món theo đường đang có; máy bản cũ chơi chung bình thường | e2e bản cũ + mới |
 | AC-VP-4-3 | Khách, chủ phòng đang mất sóng | Dùng món | «Chờ chủ phòng», món còn nguyên (như bình hiện nay) | e2e |
-| AC-VP-4-4 | Nơi nay cấm hoặc không hiện nút bình | Vào đó | Hai nút cũng không hiện hoặc không dùng được, đúng như nút bình | e2e |
-| AC-VP-4-5 | Nút «Giúp bạn», Balo | Dùng như cũ | Không đổi, không phụ thuộc lựa chọn ở hai nút | vitest |
+| AC-VP-4-4 | Phòng Thử | Dùng món bằng nút, H / U, L2 / L1 | Không món nào dùng được, không trừ; không nơi nào khác cấm bình máu, bình năng lượng ở các chế độ đang mở (PD-1200) | e2e |
+| AC-VP-4-6 | Cốt truyện, Tự do, nhiệm vụ đội, Xe Mỏ (cả một mình), Giữ Cổng, Giữ Đèn, đường tính giờ | Uống bình máu / năng lượng | Dùng được như trước, theo lượt chờ mục 2 (PD-1200). Đua Kỷ Lục (bản sau) theo `US-DUA-KY-LUC.md`: không bình | e2e |
+| AC-VP-4-7 | Màn tính giờ có bóng ma (đường đua, phòng bẫy, xe tốc hành, mê cung nhanh) | Dùng giày gió bằng nút, phím, tay cầm, Balo | Không dùng, không trừ; tốc độ không đổi (PD-1200) | vitest |
+| AC-VP-4-8 | Phòng Đố Vui (không quái) | Dùng đèn, giày, khiên bằng mọi cách | Không dùng, không trừ, như ở Làng (PD-1200) | vitest |
+| AC-VP-4-5 | Một mình: Balo và «Giúp bạn». Chơi chung: «Giúp bạn», chạm Balo giữa ván | Dùng | Một mình: Balo dùng món như cũ. Chơi chung: «Giúp bạn» như cũ; chạm Balo chỉ hiện 🔒, Balo không mở, không trừ món (K-545, PD-1201). Không phụ thuộc món gắn ở hai ô | e2e 1 máy + 2 máy |
 | AC-VP-5-1 | Vừa uống máu (một mình) | Bấm lại máu trong 25 s; sau đó sau 25 s | Trong 25 s: không trừ, báo số giây còn lại của máu; đủ 25 s: uống được. Năng lượng y như vậy, không ảnh hưởng nhau. Tạm dừng không tính giờ (PD-1195) | vitest + e2e |
 | AC-VP-5-2 | Chơi chung, chủ phòng | Uống máu rồi năng lượng | Như 1-5 và 5-1; bạn trong phòng không bị khoá lượt nào | e2e 2 máy |
 | AC-VP-5-3 | Chơi chung, khách | Uống máu rồi năng lượng; bấm lại từng loại trong 25 s | Như 1-5 và 5-1; chủ phòng áp đúng một lần mỗi món | e2e 2 máy |
@@ -101,3 +105,4 @@ Game **dễ hơn** (suy luận, chưa đo): trong 25 s bé dùng được cả b
 - v1.01 · 2027-01-02 · (PO) Mia · mặc định máu + năng lượng (PD-1183), không thêm câu nhắc đèn (PD-1184), AC 1-1, 1-2, 1-4, 1-5, +mục 7 phương án H-e (PD-1185). 20 AC. K-260101-366.
 - v1.02 · 2027-01-02 · (PO) Mia · AC-1-5: mọi bé chờ 25 s (b931fba7, PD-1186); +AC-VP-3-5 bảng đổi khi tắt nút cảm ứng (PD-1187); khách bản cũ chấp nhận (PD-1188). 21 AC. K-260101-371.
 - v1.03 · 2027-01-02 · (PO) Mia · tách lượt chờ máu / năng lượng (chủ dự án duyệt, PD-1195); món còn tác dụng không trừ (PD-1196); Làng không trừ đèn, giày, khiên (PD-1197); AC 1-4, 1-5, +5-1..5-4, 6-1..6-4; mục 7 thành phép đo. 29 AC. K-260101-413.
+- v1.04 · 2027-01-02 · (PO) Mia · K-394: vùng cần ảo (AC-3-1, +3-6, PD-1199); chế độ nào dùng được món (AC-4-4, +4-6..4-8, PD-1200); Balo khi chơi chung (AC-4-5, PD-1201). 33 AC. K-260101-420.
