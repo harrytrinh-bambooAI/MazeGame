@@ -1,5 +1,5 @@
 /* «Giữ Cổng»: token của mẫu GIU-CONG-HUD-102 mục 4. */
-.hg-frame, .hg-go, .hg-plate { position: fixed; box-sizing: border-box; z-index: 5; }
+.hg-frame, .hg-go, .hg-plate { position: fixed; box-sizing: border-box; }
 .hg-frame { pointer-events: auto; border: 2px solid #2de2ff; border-radius: calc(8px * var(--k)); background: rgba(20, 18, 43, 0.88); }
 .hg-frame[data-stage='cracked'] { border-color: #ffd23f; }
 .hg-frame[data-stage='breaking'] { border: 2px dashed #ff4d4d; }

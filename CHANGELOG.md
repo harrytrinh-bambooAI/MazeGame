@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Dấu bùa, dấu vai và dấu ẩn không còn vẽ đè lên Balo và các cửa sổ khác (K-260101-250).
 - Màn Gợi ý Lối: bé vào phòng lúc màn đang mở thì nút «Thử» đổi sang 🔒 ngay (BUG-B6, K-260101-250).
 - Màn tạo bé: thông báo «Đã tải xong» hiện ở mép trên, không còn che nút «Chọn nghề» / «▶ Chơi» (PD-1046, K-260101-250).
 - Có mạng trở lại thì hình nghề mới của bạn (và của bạn chơi chung) được tải lại ngay, không còn chờ hàng phút (PD-1045, K-260101-250).
