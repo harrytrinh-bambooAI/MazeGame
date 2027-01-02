@@ -35,9 +35,9 @@ async function rig(mode: Mode) {
   await tick();
   const go = async () => (h.go(), await pass(4));
   const win = async (s: LanSession = h) => (s.backToLobby(), await pass(0.2));
-  /** Nút 🔁 ở bảng thắng: `due` = đã quá hạn chờ tin `elig`. */
-  const again = async (s: LanSession = h, due = true) => {
-    const r = holdReplay(s, mode, 'forest', due);
+  /** Nút 🔁 ở bảng thắng. */
+  const again = async (s: LanSession = h) => {
+    const r = holdReplay(s, mode, 'forest');
     await pass(0.2);
     return r;
   };
@@ -55,5 +55,19 @@ describe.each(['gate', 'lamp'] as const)('🔁 sau thắng · %s', (mode) => {
     expect(m.h.room).toMatchObject({ phase: 'started', party: [0] });
     expect(m.h.room.startInfo!.level.startsWith(`hold:${mode}:`)).toBe(true);
     expect(old.room).toMatchObject({ phase: 'lobby', waiting: true });
+  });
+
+  it('lỗi 2: bạn chưa mở vùng / chưa đủ cấp không làm 🔁 chết im (trò không đòi mở khoá)', async () => {
+    const m = await rig(mode);
+    const friend = await m.add();
+    await m.go();
+    await m.win();
+    friend.backToLobby();
+    await tick();
+    friend.announceElig('forest', false);
+    await tick();
+    expect(await m.again()).toBe('room');
+    expect(m.h.room).toMatchObject({ phase: 'started', party: [0, 1] });
+    expect(friend.room.phase).toBe('started');
   });
 });

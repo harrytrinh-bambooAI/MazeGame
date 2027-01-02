@@ -51,13 +51,13 @@ function Board({ app, end }: { app: App; end: HoldEnd }) {
   // Đội: sau khi thắng phòng đã về sảnh → 🔁 đi theo luật ván kế sẵn có (đội trưởng bắt đầu, mọi máy cùng vào).
   const party = useVictoryParty(app, replayRegionOf(app.content, levelId, app.character?.unlockedRegions ?? []), levelId, charId, home);
   const guest = !end.captain || party.st.kind === 'guest';
-  const busy = !!end.pending || party.st.kind === 'wait' || party.st.kind === 'blocked' || party.moving;
+  const busy = !!end.pending || party.moving;
   const again = () => {
     if (guest) return sayHold(app.store.get().settings, 'V8', mode);
     if (going || !charId) return;
     if (!end.won) return app.holdRetry?.();
     if (busy) return;
-    const r = holdReplay(app.keptLobby, mode, party.region, party.st.kind !== 'wait');
+    const r = holdReplay(app.keptLobby, mode, party.region);
     if (r !== 'solo') return;
     setGoing(true);
     void app.play(charId, levelId ?? undefined);
@@ -115,7 +115,8 @@ function Board({ app, end }: { app: App; end: HoldEnd }) {
 
 /** Hàng ảnh đội 2–3 bé: sau khi thắng lấy từ phòng; lúc thua (phòng còn trong ván) lấy từ ván. */
 function teamOf(app: App, party: VictoryParty): VictoryParty['mates'] {
-  if (party.mates.length > 1) return party.mates;
+  // Trò giữ không đòi mở vùng / đủ cấp: không hiện 🔒 của mê cung thường trên ảnh bạn.
+  if (party.mates.length > 1) return party.mates.map((m) => ({ ...m, blocked: false }));
   const p = app.party;
   if (!p) return [];
   const room = p.session.room;
