@@ -58,7 +58,7 @@ function EBtn({ x, y, cls = '' }: { x: number; y: number; cls?: string }) {
   return (
     <g transform={`translate(${x} ${y})`}>
       <g class={`ta-tap ${cls}`}>
-        <circle r={13} fill="#1f6b3a" stroke={C.green} stroke-width={2.5} />
+        <circle r={cap('E').length > 2 ? 15 : 13} fill="#1f6b3a" stroke={C.green} stroke-width={2.5} />
         <text y={5} text-anchor="middle" font-size={cap('E').length > 2 ? 9 : 15} font-weight={800} fill="#fff" font-family="inherit">{cap('E')}</text>
       </g>
     </g>
@@ -482,7 +482,7 @@ function StationArt() {
   return (
     <Row label="Bấm E để nhận nhiệm vụ của vùng">
       <I atlas="icons_core" frame="quest_marker" size={48} />
-      <Big cls="ta-key">{cap('E')}</Big>
+      <Big cls={cap('E').length > 2 ? 'ta-key long' : 'ta-key'}>{cap('E')}</Big>
       <Big>📜</Big>
     </Row>
   );
@@ -511,7 +511,7 @@ function PartyReviveArt() {
   return (
     <Row label="Giữ E cạnh bạn đang ngủ để đỡ bạn dậy">
       <Big>💤</Big>
-      <Big cls="ta-key">{cap('E')}</Big>
+      <Big cls={cap('E').length > 2 ? 'ta-key long' : 'ta-key'}>{cap('E')}</Big>
       <Big>⏳</Big>
       <Big cls="ta-bob d2">🙌</Big>
     </Row>
