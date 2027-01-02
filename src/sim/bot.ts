@@ -7,7 +7,7 @@ import type { HeroInput } from './types';
 import { center, type World } from './world';
 import { LAYERS_ID, type LayersInstance } from './mechanisms/layers';
 import { REVIVE_RANGE } from './party';
-import { HOLD_LAYOUT } from './holdMap';
+import { HOLD_LAYOUT, holdDoor, holdLayoutOf, holdNumbers } from './holdMap';
 import { HOLD_ID, type HoldInstance } from './mechanisms/hold';
 
 export interface BotOptions {
@@ -16,8 +16,9 @@ export interface BotOptions {
   /**
    * «Giữ Cổng», bot đo độ khó (BALANCE 2.6, 2.9). `child` = «bé nhỏ»: chỉ đánh thường, thấy quái và vùng cam chậm 1 giây.
    * `forget` = «quên cổng»: chỉ đánh quái phá cổng khi không còn con nào khác.
+   * `stick` = «dính nhau», chỉ Giữ Đèn: cả đội đi theo ghế đứng đầu, không chia hai phía.
    */
-  holdPersona?: 'child' | 'forget';
+  holdPersona?: 'child' | 'forget' | 'stick';
 }
 
 /** «Bé nhỏ» phản ứng sau chừng này. */
@@ -186,6 +187,7 @@ export class Bot {
       const d = Math.hypot(aim.x - h.pos.x, aim.y - h.pos.y);
       return d < 6 ? stay : { ...stay, mx: (aim.x - h.pos.x) / d, my: (aim.y - h.pos.y) / d };
     };
+    if (holdLayoutOf(w.level.id) !== HOLD_LAYOUT) return this.lampStep(hold, walk, stay);
     if (hold.ph === 'prep') {
       const zone = Object.values(HOLD_LAYOUT.zones)[this.seat % 3]![0]!;
       const inZone = Object.values(HOLD_LAYOUT.zones).some((z) => z.some((c) => c.tx === Grid.tileOf(h.pos.x) && c.ty === Grid.tileOf(h.pos.y)));
@@ -199,6 +201,40 @@ export class Bot {
     const from = atGate.length ? h.pos : gate;
     const e = (atGate.length ? atGate : foes).sort((a, b) => Math.hypot(a.pos.x - from.x, a.pos.y - from.y) - Math.hypot(b.pos.x - from.x, b.pos.y - from.y))[0];
     return e ? walk(Grid.tileOf(e.pos.x), Grid.tileOf(e.pos.y)) : walk(HOLD_LAYOUT.stands[1]!.tx - 3, HOLD_LAYOUT.stands[1]!.ty);
+  }
+
+  /**
+   * US-102 «Giữ Đèn» (BALANCE 2.6), khi không có quái trong tầm đánh: quãng chuẩn bị thì vào vòng sáng ở phía đợt sắp tới; đang có đợt
+   * thì chạy về phía có quái, đội từ 2 bé chia hai phía (ghế chẵn trái, ghế lẻ phải); «dính nhau» thì cả đội cùng một con.
+   */
+  private lampStep(hold: HoldInstance, walk: (tx: number, ty: number) => HeroInput, stay: HeroInput): HeroInput {
+    const w = this.w;
+    const h = this.h;
+    const L = holdLayoutOf(w.level.id);
+    const lamp = center(L.face);
+    const sideOf = (p: Vec) => (p.x < lamp.x ? 0 : 1);
+    const next = holdDoor(holdNumbers(w.content, 'lamp'), hold.size, hold.wave, hold.ph === 'prep' ? 0 : hold.sent, L.doors.length);
+    if (hold.ph === 'prep') {
+      // Ba ô vòng sáng mỗi phía, mỗi ghế một ô (hai bé chung ô thì đẩy nhau, không bao giờ đứng yên).
+      const left = [{ tx: 12, ty: 9 }, { tx: 12, ty: 10 }, { tx: 13, ty: 8 }][this.seat % 3]!;
+      const spot = next === 0 ? left : { tx: L.w - 1 - left.tx, ty: L.h - 1 - left.ty };
+      const inRing = Object.values(L.zones).some((z) => z.some((c) => c.tx === Grid.tileOf(h.pos.x) && c.ty === Grid.tileOf(h.pos.y)));
+      return inRing && !hold.out[this.seat] ? walk(L.safe.tx, L.safe.ty) : walk(spot.tx, spot.ty);
+    }
+    if (hold.ph !== 'wave' && hold.ph !== 'boss') return stay;
+    const stick = this.opts.holdPersona === 'stick';
+    let foes = w.enemies.filter((e) => this.reacted(`go${e.uid}`, e.targetable) && !this.skips(e));
+    if (!stick && w.heroes.filter((o) => !o.removed).length > 1) {
+      const mine = foes.filter((e) => sideOf(e.pos) === this.seat % 2);
+      if (mine.length) foes = mine;
+    }
+    const lead = (stick && w.heroes.find((o) => w.isUp(o))) || h;
+    const atLamp = foes.filter((e) => hold.slots.includes(e.uid));
+    const from = stick ? lead.pos : atLamp.length ? h.pos : lamp;
+    const e = (atLamp.length ? atLamp : foes).sort((a, b) => Math.hypot(a.pos.x - from.x, a.pos.y - from.y) - Math.hypot(b.pos.x - from.x, b.pos.y - from.y))[0];
+    if (e) return walk(Grid.tileOf(e.pos.x), Grid.tileOf(e.pos.y));
+    // Chưa thấy quái: đứng cạnh Đèn ở phía nhóm kế (mũi tên báo phía, PD-1051).
+    return walk(next === 0 ? 12 : L.w - 13, next === 0 ? 9 : L.h - 10);
   }
 
   input(): HeroInput {
