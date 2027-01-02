@@ -539,6 +539,11 @@ const HERO_PRESET: Record<string, { name: string; gender: Gender }> = {
 function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => void; onCreated?: (c: CharacterRecord) => void }) {
   const [classId, setClassId] = useState<ClassId>('guardian');
   const [gender, setGender] = useState<Gender>('male');
+  const [genderAuto, setGenderAuto] = useState(true); // K-260101-264: bé đã bấm Nam / Nữ thì đổi bé, đổi nghề không được đổi ngược lại
+  const pickGender = (g: Gender) => {
+    setGender(g);
+    setGenderAuto(false);
+  };
   const [kid, setKid] = useState<Kid>('sua'); // DN-9: chỉ dùng khi cờ HERO_PICK_LIVE bật
   // DR-02 / PD-561: tên điền sẵn theo nghề (tên còn trống đầu tiên), bé chưa gõ thì đổi nghề đổi tên theo; 🎲 chỉ lấy trong Sữa / Bơ / Kem.
   const presetNames = Object.values(HERO_PRESET).map((p) => p.name);
@@ -600,11 +605,11 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
     </>
   );
   if (HERO_GATE.live) {
-    /** AC-100-1-3, 1-4: đổi bé thì giới đặt sẵn theo bé, tên chưa gõ đi theo bé; chạm lại bé đang chọn giữ giới bé đã đổi. */
+    /** AC-100-1-3, 1-4: chưa bấm Nam / Nữ thì giới đặt sẵn theo bé, tên chưa gõ đi theo bé; chạm lại bé đang chọn giữ giới bé đã đổi. */
     const pickKid = (k: Kid) => {
       if (k === kid) return;
       setKid(k);
-      setGender(KID_PRESET[k].gender);
+      if (genderAuto) setGender(KID_PRESET[k].gender);
       if (nameAuto) setName(freeName(KID_PRESET[k].name));
     };
     return (
@@ -613,7 +618,7 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
         kid={kid}
         onKid={pickKid}
         gender={gender}
-        onGender={setGender}
+        onGender={pickGender}
         classId={classId}
         onClass={setClassId}
         name={name}
@@ -642,7 +647,7 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
           )}
           <div class="row lobby-gender">
             {(['male', 'female'] as const).map((g) => (
-              <button key={g} class={`chip ${gender === g ? 'selected' : ''}`} data-nav onClick={() => setGender(g)}>
+              <button key={g} class={`chip ${gender === g ? 'selected' : ''}`} data-nav onClick={() => pickGender(g)}>
                 {g === 'male' ? '👦 Nam' : '👧 Nữ'}
               </button>
             ))}
@@ -688,7 +693,7 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
           <div class={`classes${app.cls4 || classes.length > 4 ? ' has-cls4' : ''}`}>
             {classes.map((c) => {
               const info = CLASS_INFO[c.id];
-              const hg = (HERO_PRESET[c.id]?.gender ?? gender) === 'female' ? 'f' : 'm';
+              const hg = ((genderAuto && HERO_PRESET[c.id]?.gender) || gender) === 'female' ? 'f' : 'm';
               return (
                 <button
                   key={c.id}
@@ -701,7 +706,7 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
                   onClick={() => {
                     setClassId(c.id);
                     const p = HERO_PRESET[c.id];
-                    if (p) setGender(p.gender);
+                    if (p && genderAuto) setGender(p.gender);
                     if (nameAuto) setName(freeName(p?.name));
                   }}
                 >

@@ -117,6 +117,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ (bản 1.0.2): bé chơi một mình qua phòng, mất mạng quá 150 giây thì câu báo là «😴 Ván nghỉ rồi» (K-260101-90).
 - Nội bộ (bản 1.0.2): bé chơi một mình qua phòng mà mất mạng được giữ chỗ đủ 150 giây (trước chỉ 15 giây); phòng đông bạn như cũ (K-260101-81).
 - Nội bộ (bản 1.0.1): bé tải lại bằng bản cũ không còn làm các bạn ghế 4–6 đứng hình, và phòng đông báo đúng số chỗ khi bạn đổi bản (K-260101-75).
+- Tạo bé mới: đã bấm «Nữ» (hoặc «Nam») thì giữ nguyên khi chạm thẻ bé hay thẻ nghề khác; trước đây chạm thẻ Sữa, Bơ là tự về Nam mà không báo (K-260101-264).
 - Máy tính: rê chuột lên nút chiêu J, K, L là hiện thẻ mô tả chiêu, không cần giữ chuột (K-260101-225).
 - Bé nghề thêm sau vào màn không còn giữ thừa bộ hình nghề gốc trong bộ nhớ khi hình riêng của bé đã có sẵn (K-260101-225).
 - Thẻ thông tin bạn hiện đủ 12 ô đồ: trước đây thiếu ô Nhẫn 2 và Áo choàng nên món bạn đang mặc ở hai ô đó không thấy (K-260101-225).
