@@ -1,5 +1,6 @@
 // E2-10 (AC-E2-10-2, PD-610/611/614): nhiệm vụ đội «Hai Đèn» 2 ghế qua relay LAN cục bộ của repo: chủ phòng bấm chọn thẻ 🔦,
 // ghế 0 giữ công tắc cổng, ghế 1 thắp 3 đèn → hoàn thành; ghế sai không gạt được.
+// K-260101-265 (US-103H): xong nhiệm vụ đội rồi ra cổng → hai máy cùng thấy hàng huy hiệu; không ghi gì vào bản lưu.
 // Chạy: VITE_RELAY_URL=ws://127.0.0.1:5315/lan RELAY_PORT=5315 PW_PORT=5314 npx playwright test --workers=1 tests/e2e/coop_forest.spec.ts
 const RELAY_URL = process.env['VITE_RELAY_URL'] ?? '';
 const RELAY_PORT = Number(process.env['RELAY_PORT'] ?? 5315);
@@ -95,6 +96,23 @@ test('Hai Đèn: 2 ghế, mỗi bé một việc, hoàn thành', async ({ browse
     expect((await quests(A)).find((q) => q.mark === 'light')!.progress).toBe(0);
     for (const l of lamps) await pressAt(A, B, 1, l.id);
     await expect.poll(async () => (await quests(A)).every((q) => q.progress >= q.target), { timeout: 15_000 }).toBe(true);
+
+    // US-103H: ra cổng → màn thắng, AC-103H-1-1 / -2-6 (hai máy giống nhau).
+    await A.evaluate(() => {
+      const w = window.__mca!.maze()!.world;
+      const e = w.exits[0]!;
+      for (const seat of [0, 1]) window.__mca!.partyMove(seat, e.tx, e.ty);
+    });
+    const rows: string[] = [];
+    for (const [i, p] of pages.entries()) {
+      await expect(p.locator('.vic-role')).toHaveCount(2, { timeout: 30_000 });
+      rows.push((await p.locator('.vic-role').evaluateAll((els) => els.map((e) => `${e.getAttribute('data-no')}:${e.getAttribute('data-role')}`))).join(' '));
+      await expect(p.getByTestId(`vic-role-${i}`)).toHaveClass(/me/);
+      const saved = await p.evaluate(() => JSON.stringify(window.__mca!.app.character));
+      expect(saved, 'AC-103H-3-1: huy hiệu không nằm trong bản lưu').not.toMatch(/hold_door|role_|huy.?hiệu vai/i);
+    }
+    expect(rows).toEqual(['0:hold_door 1:light', '0:hold_door 1:light']);
+    await B.screenshot({ path: `${process.env['SHOTS'] ?? '.'}/huy-hieu-2be-that-may-khach-667x375.png` });
   } finally {
     await relay.close();
   }

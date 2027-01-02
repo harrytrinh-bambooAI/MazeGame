@@ -1,5 +1,6 @@
 // Tầng ứng dụng: giữ GameService, nhân vật đang chơi, màn hình hiện tại, và điều phối giữa game ↔ UI.
 // Game (Phaser) và UI (Preact) không gọi nhau trực tiếp — chỉ qua App (store + bus).
+import { roleBadges, type RoleBadge } from '@/party/roleBadge';
 import { lookOf } from '@/domain/character/look';
 import { charPanel } from './charPanelApi';
 import { questBoard } from './questBoardApi';
@@ -105,6 +106,8 @@ export interface RunSummary {
   regionId?: string;
   /** Chơi chung: Thẻ Đội của ván (US-PARTY-19). */
   team?: TeamCardData;
+  /** US-103H: huy hiệu vai của ván nhiệm vụ đội (chỉ để vẽ màn thắng, không lưu). */
+  roles?: RoleBadge[];
 }
 
 /** Bảng "chọn 1 trong 3" thưởng boss đang mở. */
@@ -2021,7 +2024,7 @@ export class App {
   }
 
   /** `facts` = số liệu chuyến (rương/hợp đồng/hạ gục) do MazeScene đọc từ world; vắng → chỉ đạt "tới lối ra" + "không ngã". */
-  async completeLevel(facts: Omit<RunFacts, 'downs'> | RunFacts = NO_FACTS) {
+  async completeLevel(facts: (Omit<RunFacts, 'downs'> | RunFacts) & { roles?: readonly string[] | null } = NO_FACTS) {
     // K-260101-179: chụp ván TRƯỚC mọi lần chờ ghi — trong lúc chờ bé có thể đã bấm «Về làng», `this.run` / `levelId` lúc đó là của Làng.
     const run = this.run;
     if (!run) return;
@@ -2029,6 +2032,8 @@ export class App {
     const runStart = this.runStart;
     const kind: RunKind = this.party ? 'party' : isShortRun(levelId) ? 'short' : 'solo';
     if (this.party) run.team = this.party.teamCard();
+    const badges = this.party ? roleBadges(facts.roles, run.team, this.party.mySeat) : [];
+    if (badges.length) run.roles = badges;
     if (kind === 'solo') await this.endMaze(); // chơi chung / màn ngắn không có lượt dở để xóa
     this.endParty(true); // ván chung xong: giữ phòng, về sảnh cùng bản đồ
     const leaveId = this.store.get().charId;
