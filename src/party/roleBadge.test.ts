@@ -91,6 +91,15 @@ describe('ai có ô', () => {
     expect(roleBadges(ROLES, team(3), 0).slice(0, 2)).toEqual(before);
   });
 
+  it('AC-103H-2-4 · ghế dùng lại: rời hẳn thì mất ô, bé mới vào đúng ghế có ô theo vai của ghế, bạn kia không đổi', () => {
+    const w = mkCoop(2, { templateId: 'st_role', target: 1, mark: 'hold_door' });
+    w.retireSeat(1);
+    expect(roleBadges(ROLES, team(2, [1]), 0).map((b) => [b.seat, b.role])).toEqual([[0, 'hold_door']]);
+    w.replaceSeat(1, seats(2)[1]!);
+    expect(w.heroes).toHaveLength(2);
+    expect(roleBadges(ROLES, team(2), 1).map((b) => [b.seat, b.role, b.me])).toEqual([[0, 'hold_door', false], [1, 'light', true]]);
+  });
+
   it('AC-103H-1-7: thứ tự theo số ghế; ô không mang điểm, hạng hay số liệu ván', () => {
     const got = roleBadges(ROLES, team(3, [], [2, 0, 1]), 0);
     expect(got.map((b) => b.no)).toEqual([0, 1, 2]);
