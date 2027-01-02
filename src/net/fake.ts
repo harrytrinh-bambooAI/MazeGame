@@ -29,6 +29,9 @@ interface FRoom {
   /** Phòng tạo bằng `create.cap` (TECH-101): mọi vùng cùng trần. */
   byCap: boolean;
   declined?: Set<number>;
+  /** PD-1047: chủ vừa mất quyền vì rớt mạng (như relay thật). */
+  owner?: number;
+  held?: number;
   pauseTimer?: ReturnType<typeof setTimeout> | null;
 }
 
@@ -168,9 +171,9 @@ export class FakeNetwork {
     else m.timer = setTimeout(() => this.drop(r, m.seat), this.graceMs);
   }
 
-  private pickHost(r: FRoom): boolean {
+  private pickHost(r: FRoom, back?: FRoom['members'] extends Map<number, infer M> ? M : never): boolean {
     const waits = (x: { seat: number }) => (r.locked && r.party && !r.party.has(x.seat) ? 1 : 0); // K-876, như core.mjs
-    const next = [...r.members.values()].filter((x) => x.sock && !r.declined?.has(x.seat)).sort((a, b) => waits(a) - waits(b) || a.seat - b.seat)[0];
+    const next = [...r.members.values()].filter((x) => x.sock && !r.declined?.has(x.seat)).sort((a, b) => waits(a) - waits(b) || a.seat - b.seat)[0] ?? back;
     if (!next) {
       this.bcast(r, { t: 'hostLeft' });
       this.bcast(r, { t: 'closed', why: 'host' });
@@ -195,6 +198,7 @@ export class FakeNetwork {
       return;
     }
     r.declined = new Set([old]);
+    r.owner = old;
     if (!this.pickHost(r)) return;
     m.timer = setTimeout(() => this.drop(r, old), Math.max(0, this.graceMs - this.hostGraceMs));
   }
@@ -203,12 +207,23 @@ export class FakeNetwork {
     const m = r.members.get(seat);
     if (!m) return;
     if (m.timer) clearTimeout(m.timer);
+    if (r.held === seat) {
+      this.bcast(r, { t: 'hostLeft' });
+      this.bcast(r, { t: 'closed', why: 'host' });
+      for (const x of r.members.values()) {
+        if (x.timer) clearTimeout(x.timer);
+        if (x.sock) x.sock.room = null;
+      }
+      this.rooms.delete(r.code);
+      return;
+    }
     r.members.delete(seat);
     if (seat === r.host && transfer && [...r.members.values()].some((x) => x.sock)) {
       // Host bấm rời (bye): như relay thật — chuyển quyền cho bạn còn nối (chỗ nhỏ nhất), đội không giải tán.
       this.news(r, 'leave', seat);
       if (r.party) r.party.delete(seat);
       r.declined = new Set([seat]);
+      r.owner = undefined;
       this.pickHost(r);
       this.pushList();
       return;
@@ -236,6 +251,7 @@ export class FakeNetwork {
     s.seat = seat;
     s.browse = false;
     m.sock = s;
+    if (r.held === m.seat) r.held = undefined;
     if (m.timer) clearTimeout(m.timer);
   }
 
@@ -274,7 +290,13 @@ export class FakeNetwork {
           }, this.graceMs);
       } else if (msg.t === 'decline' && s.seat === r.host && r.locked && r.declined) {
         r.declined.add(s.seat);
-        this.pickHost(r);
+        const back = r.hold && r.owner !== undefined ? r.members.get(r.owner) : undefined;
+        if (back) r.declined.delete(back.seat);
+        this.pickHost(r, back);
+        if (back && r.host === back.seat) {
+          r.owner = undefined;
+          if (!back.sock) r.held = back.seat;
+        }
       } else if (msg.t === 'lock' && s.seat === r.host) {
         r.locked = !!msg.on;
         r.solo = r.locked && msg.party?.length === 1;
