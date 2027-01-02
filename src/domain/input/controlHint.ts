@@ -30,7 +30,7 @@ function padOf(act: string): string {
   return b ? padSym(b) : '';
 }
 /** Nhãn nút trên màn cho từng thao tác theo chế độ: bàn phím → phím; tay cầm → nút theo loại; cảm ứng → rỗng. */
-export const ACT_KEY: Record<string, string> = { attack: 'J', K: 'K', L: 'L', SPACE: '␣', interact: 'E', potion: 'H', lantern: '', map: 'M', pause: 'Esc', bag: 'Tab', hint: 'G' };
+export const ACT_KEY: Record<string, string> = { attack: 'J', K: 'K', L: 'L', SPACE: '␣', interact: 'E', potion: 'H', lantern: 'U', map: 'M', pause: 'Esc', bag: 'Tab', hint: 'G' };
 export function actLabel(act: string, mode: ControlMode): string {
   if (mode === 'touch') return '';
   if (mode === 'keyboard') return ACT_KEY[act] ?? '';

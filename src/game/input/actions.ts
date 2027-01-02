@@ -1,7 +1,7 @@
 // Danh sách thao tác bàn phím + đường chạm tương ứng (D5, Docs/platform/MOBILE.md): mọi thao tác chơi phải làm được bằng chạm.
 // Thuần dữ liệu (không Phaser/DOM) để test đối chiếu chạy được ngoài trình duyệt.
 
-export type Action = 'up' | 'down' | 'left' | 'right' | 'attack' | 'interact' | 'pause' | 'bag' | 'potion' | 'skillK' | 'skillL' | 'skillSpace';
+export type Action = 'up' | 'down' | 'left' | 'right' | 'attack' | 'interact' | 'pause' | 'bag' | 'potion' | 'item2' | 'skillK' | 'skillL' | 'skillSpace';
 
 /** Phím mặc định (Input 3.1). Lưu tùy chỉnh ở cài đặt hồ sơ (E14). */
 export const DEFAULT_BINDINGS: Record<Action, string[]> = {
@@ -14,6 +14,7 @@ export const DEFAULT_BINDINGS: Record<Action, string[]> = {
   pause: ['ESC'],
   bag: ['TAB'],
   potion: ['H'],
+  item2: ['U'],
   skillK: ['K'],
   skillL: ['L'],
   skillSpace: ['SPACE'],
@@ -42,6 +43,7 @@ export const TOUCH_PATHS: Record<Action | Exclude<HudShortcut, 'perf'>, string> 
   skillSpace: 'touch-space',
   interact: 'touch-e',
   potion: 'touch-potion',
+  item2: 'touch-lantern',
   bag: 'touch-bag',
   pause: 'touch-pause',
   hint: 'touch-hint',

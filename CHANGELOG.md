@@ -4,6 +4,13 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Bài kiểm chiêu Dược Sĩ theo luật hệ mới: chiêu Y dược đứng ngoài hai vòng hệ.
+- Tắt «Nút cảm ứng» vẫn đổi được món: giữ phím H/U (hoặc L2/L1) là bảng hiện. Bình máu và bình năng lượng hết vẫn phân biệt được bằng màu.
+- Sửa lỗi chơi chung: bé vào phòng bạn giờ cũng phải chờ hồi bình như chủ phòng, không uống liên tục được nữa.
+- Hai nút vật phẩm trong ván: nút nào cũng đổi được món (rê chuột, giữ nút, giữ phím H/U hoặc L2/L1), mặc định một nút máu một nút năng lượng, nhớ theo từng nhân vật.
+- Làng: khu Đổi Nghề nay có thảm và biển như các khu khác; Cẩm nang: thẻ «Hệ» khi khoá có màu xám như các thẻ khoá khác (K-260101-358).
+- Nội bộ (bản 1.0.3): khi bật hệ / phản ứng, nút chiêu nhấp sáng kèm hai hình hệ lúc sắp ghép được (giảm chuyển động thì đứng yên); nghe một lần câu về mũi tên lên và câu lần đầu nổ phản ứng khi bật «Đọc to»; công tắc còn TẮT (K-260101-355).
+- Nội bộ (bản 1.0.3): Cẩm nang có thẻ «Hệ»: bánh xe hai vòng khắc chế, Y dược đứng ngoài, hình hệ của 22 quái, sáu ô phản ứng (chưa thấy nổ thì mờ, chạm đọc tên); công tắc còn TẮT nên thẻ hiện khoá (K-260101-353).
+- Nội bộ (bản 1.0.3): Phản Ứng Hệ dùng hình thật (hơi nước, cuộn lửa, tia giật lan, sói bóng, bong bóng, khung ghép hai hệ) thay hình tạm; công tắc còn TẮT (K-260101-343).
 - Màn thắng chơi đội (bản 1.0.3): nút ✖ không còn đè huy hiệu vai; đội 6 bé huy hiệu không đè chữ «HOÀN THÀNH»; khoảng cấp trên nút chọn màn không còn bị gãy đôi; 👑 không đè nút màn; khi hỏi mời bạn ra vẫn thấy số và màu ghế của bạn đó, hàng ảnh đội không xuống dòng (K-260101-344).
 - Nội bộ (bản 1.0.3): thêm bài trình duyệt cho phần chưa mở (thẻ khoá); bài đang báo đỏ vài chỗ: ô Học chéo bị che trong Balo, thẻ Đố Vui mất trong phòng khi mở, phím cách không bấm được ở vài màn.
 - Thẻ khoá (bản 1.0.3): xám hẳn cả hình và chữ, ổ khoá giữ màu; Đua Kỷ Lục và học chéo dùng hình mới. Bạn cùng phòng dùng bản cũ thì thẻ Hai Đèn không còn biến mất (🚀 mờ, 🔒🔄); nhiệm vụ đội nằm ở vùng chưa tới thì thẻ khoá nói cách mở. Công tắc thử trên đường dẫn: `=0` là tắt (K-260101-336).
