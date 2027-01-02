@@ -107,4 +107,6 @@ export interface AlchBuffSrc {
   kind: AlchBuffKind;
   amt: number;
   until: number;
+  /** 1.0.3 #17 R6: hạn dài nhất được kéo tới (ghi lúc ném, chỉ khi phản ứng bật; không đi qua mạng). */
+  max?: number;
 }

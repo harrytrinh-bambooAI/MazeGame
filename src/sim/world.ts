@@ -2110,7 +2110,7 @@ export class World {
     this.emit({ type: 'enemyHit', uid: e.uid, damage: dmg, x: e.pos.x, y: e.pos.y, killed, seat, ...(cm > 1 ? { crit: true } : {}), ...(bs > 1 ? { backstab: true } : {}), ...(mods?.engine ? { eng: true } : {}), ...(this.elements && mods?.element && !mods.engine ? { el: mods.element } : {}) });
     if (this.engines && !mods?.engine) this.engines.onHit(this, e, seat, dmg, killed);
     if (dmg > 0 && mods?.healPct) this.skillHeal(mods.healPct, this.heroes[seat]);
-    if (killed) return this.killEnemy(e, seat, true);
+    if (killed) return this.killEnemy(e, seat, !(mods?.dot && e.poisonNoKit)); // độc chỉ do phản ứng R5: không nạp Lối
     if (mods?.dot) return; // S97-13: nhịp độc chỉ trừ máu (không hit-stop, không đẩy, không hurt, không choáng)
     // S97-13 chiêu Độc: bám độc + chậm theo quái (vắng mods → không vào nhánh, đường cũ y nguyên).
     if (mods?.poison) this.applyPoison(e, mods.poison, seat, e);
@@ -2173,6 +2173,13 @@ export class World {
     if (killed) this.killEnemy(e, seat, false);
   }
 
+  /** 1.0.3 #17 R5: lây một lớp độc (không hệ, không khắc chế). Quái chỉ có độc của phản ứng thì nhịp hạ quái không kích Lối. */
+  reactionPoison(e: Enemy, ms: number, seat: number) {
+    const only = e.poisonStacks <= 0 || e.poisonNoKit;
+    this.applyPoison(e, { stacks: 1, ms }, seat, e);
+    e.poisonNoKit = only;
+  }
+
   /**
    * S97-13 độc bám quái / boss (TECH-DUOC-SI-097 §3, §11 B2, B9). Một mốc `poisonUntil` + một `poisonStacks` chung (nhiều bé cùng quái giữ `poisonDmg` lớn nhất).
    * Nhịp đầu tại T0 + POISON_TICK_MS (chỉ khi mới dính); thêm lớp giữa hai nhịp không dời `poisonNextAt`. `poisonDmg` chốt lúc bám (buff Sức Mạnh, hệ, bản sắc),
@@ -2181,6 +2188,7 @@ export class World {
   applyPoison(t: PoisonFields, p: PoisonSpec, seat: number, e?: Enemy, chain?: PoisonChain, fromZone = false) {
     const h = this.heroes[seat];
     if (!h) return;
+    if (e) e.poisonNoKit = false;
     const now = this.time;
     const cap = Math.min(POISON_MAX_STACKS, p.max ?? POISON_MAX_STACKS);
     if (t.poisonStacks <= 0 || t.poisonUntil < now - TIME_EPS) { // đúng khung hết hạn vẫn còn: nhịp cuối chưa chạy

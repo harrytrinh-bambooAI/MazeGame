@@ -478,7 +478,7 @@ registerSkill('potion', {
     for (const o of to) {
       for (const [kind, key] of [['damage', 'buffDamage'], ['speed', 'buffSpeed'], ['def', 'buffDef']] as const) {
         const amt = num(s, key) * mul;
-        if (amt > 0) o.addAlchBuff(src, kind, amt, until, w.time);
+        if (amt > 0) o.addAlchBuff(src, kind, amt, until, w.time, w.elements && w.reactions ? until + (until - w.time) : undefined);
       }
     }
   },

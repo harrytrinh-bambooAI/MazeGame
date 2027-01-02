@@ -395,11 +395,13 @@ export const CombatSchema = z.object({
     strongMul: z.number().gt(1),
     weakMul: z.number().gt(0).lt(1),
   }).optional(),
-  /** 1.0.3 #17: phản ứng hệ (`sim/reactions.ts`). `mul` × H; `self` = cộng lên chính quái; `jumps` quái khác trong `rangeTiles` ô (mỗi quái nhận lan một lần mỗi `splashLockMs`). Cặp chưa khai tác dụng chỉ báo sự kiện. */
+  /** 1.0.3 #17: phản ứng hệ (`sim/reactions.ts`). `mul` × H; `self` = cộng lên chính quái; `jumps` quái khác trong `rangeTiles` ô; sát thương lan (`jumps`, `area`) mỗi quái nhận một lần mỗi `splashLockMs`. */
   reactions: z.object({
     windowMs: z.number().int().positive(),
     lockMs: z.number().int().positive(),
     splashLockMs: z.number().int().positive(),
+    /** R6 «Thuốc Lâu»: bùa Dược Sĩ của bé kích dài thêm chừng này. */
+    extendAlchMs: z.number().int().positive(),
     pairs: z.array(z.object({
       id: z.string(),
       els: z.tuple([z.string(), z.string()]),
@@ -408,6 +410,13 @@ export const CombatSchema = z.object({
       stunMs: z.number().int().positive().optional(),
       jumps: z.number().int().positive().optional(),
       rangeTiles: z.number().positive().optional(),
+      /** R2: mọi quái trong `rangeTiles` ô (gồm chính nó). */
+      area: z.boolean().optional(),
+      /** R4: bé kích chạy nhanh thêm `haste` trong `hasteMs`. */
+      haste: z.number().positive().optional(),
+      hasteMs: z.number().int().positive().optional(),
+      /** R5: lây một lớp độc `poisonMs` cho quái khác trong `rangeTiles` ô. */
+      poisonMs: z.number().int().positive().optional(),
     })),
   }).optional(),
   hero: z.object({

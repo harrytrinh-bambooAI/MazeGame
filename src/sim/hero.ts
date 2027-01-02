@@ -298,9 +298,9 @@ export class Hero {
   }
 
   /** Ghi buff Dược Sĩ: cùng nguồn + cùng loại thì GHI ĐÈ (làm mới, không chồng); nguồn hết hạn được dọn. */
-  addAlchBuff(src: string, kind: AlchBuffKind, amt: number, until: number, now: number) {
+  addAlchBuff(src: string, kind: AlchBuffKind, amt: number, until: number, now: number, max?: number) {
     this.alchBuff = this.alchBuff.filter((b) => b.until > now && !(b.src === src && b.kind === kind));
-    this.alchBuff.push({ src, kind, amt, until });
+    this.alchBuff.push({ src, kind, amt, until, ...(max ? { max } : {}) });
   }
 
   /** Tổng buff Dược Sĩ loại `kind` còn hạn lúc `now`, kẹp trần (PD-666: cộng dồn mọi nguồn, không nhân). */

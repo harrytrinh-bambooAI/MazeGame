@@ -66,6 +66,8 @@ export class Enemy {
   poisonDmg = 0;
   poisonStacks = 0;
   poisonSeat = 0;
+  /** 1.0.3 #17: độc đang bám chỉ do phản ứng R5 (hạ quái không kích Lối). */
+  poisonNoKit = false;
   slowUntil = 0;
   slowMul = 1;
   /** 1.0.3 #17 phản ứng hệ (`sim/reactions.ts`; chỉ ghi khi `elements` + `reactions`): hệ nhớ, lúc trúng, chỗ bé đặt; giờ được nổ lại, giờ được nhận sát thương lan. */
