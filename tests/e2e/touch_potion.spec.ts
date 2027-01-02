@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { expect, devices, test, type Browser, type CDPSession, type Page } from '@playwright/test';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate, lowHp } from './helpers';
 
 // HOTFIX-0421: vừa đi (cần ảo) vừa bấm đánh trên điện thoại cảm ứng KHÔNG được tự dùng bình hồi máu.
 mkdirSync('test-results-touch', { recursive: true });
@@ -33,7 +33,7 @@ async function start(browser: Browser, viewport: { width: number; height: number
   await page.getByTestId('register-name').tap();
   await page.keyboard.type('Kem');
   await expect(page.getByTestId('register-msg')).toContainText('Tên dùng được');
-  await page.getByTestId('start').tap();
+  await submitCreate(page, 'tap');
   await waitForMaze(page);
   await page.waitForTimeout(600);
   return { ctx, page };
@@ -47,8 +47,6 @@ for (const vp of [
     const { ctx, page } = await start(browser, vp);
     // Làm bé thiếu máu (để bình CÓ THỂ uống) và đếm mọi lần dùng bình + mọi nút nhận chạm.
     await page.evaluate(() => {
-      const m = window.__mca!.maze()!;
-      m.world.hero.hp = Math.max(1, Math.floor(m.world.hero.maxHp * 0.4));
       const w = window as unknown as { __potion: number; __down: string[] };
       w.__potion = 0;
       w.__down = [];
@@ -60,6 +58,7 @@ for (const vp of [
       };
       document.addEventListener('pointerdown', (e) => w.__down.push((e.target as HTMLElement).dataset['testid'] ?? (e.target as HTMLElement).className), true);
     });
+    await lowHp(page, 0.4); // để bình CÓ THỂ uống
     const cdp = await ctx.newCDPSession(page);
     const f = new Fingers(cdp);
     const jx = 110;
@@ -95,8 +94,6 @@ for (const vp of [
 async function potionRig(browser: Browser, vp: { width: number; height: number }) {
   const { ctx, page } = await start(browser, vp);
   await page.evaluate(() => {
-    const m = window.__mca!.maze()!;
-    m.world.hero.hp = Math.max(1, Math.floor(m.world.hero.maxHp * 0.2));
     const w = window as unknown as { __potion: number };
     w.__potion = 0;
     const app = window.__mca!.app as unknown as { cmd: (t: string, p: unknown) => Promise<unknown> };
@@ -106,6 +103,7 @@ async function potionRig(browser: Browser, vp: { width: number; height: number }
       return orig(t, p);
     };
   });
+  await lowHp(page, 0.2);
   const f = new Fingers(await ctx.newCDPSession(page));
   const count = () => page.evaluate(() => (window as unknown as { __potion: number }).__potion);
   return { ctx, page, f, count };

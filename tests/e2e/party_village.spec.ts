@@ -7,7 +7,7 @@ test.skip(!RELAY_URL, 'đặt VITE_RELAY_URL=ws://127.0.0.1:5332/lan');
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { startRelayServer } from '../../tools/relay/relay-server.mjs';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 mkdirSync('test-results-partyvillage', { recursive: true });
 const SIZES = [
@@ -31,7 +31,7 @@ for (const { w, h } of SIZES) {
       await skipTutorials(page);
       await page.goto('/?res=1');
       await page.getByTestId('register-name').fill(name);
-      await page.keyboard.press('Enter');
+      await submitCreate(page);
       await waitForMaze(page);
       if (strong) await page.evaluate(`(async () => { const app = window.__mca.app; app.updateSettings({ cheats: true }); await app.runCheat('movung'); await app.runCheat('level 12'); })()`);
       if (grant) await page.evaluate(`window.__mca.app.cmd('dev.grant', ${grant})`);
@@ -62,6 +62,16 @@ for (const { w, h } of SIZES) {
       for (const p of [A, ...rest]) await p.page.waitForFunction(() => !!window.__mca!.party() && window.__mca!.party()!.net !== 'closed', null, { timeout: 30_000 });
       return code;
     }
+    /** Nút của cửa sổ DOM (#ui) bị lớp nút ẩn trên HUD nằm đè ngay tâm (chạm không tới). */
+    const hudCovered = (p: Page) =>
+      p.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>('#ui button')]
+          .filter((el) => {
+            const r = el.getBoundingClientRect();
+            return r.width > 0 && !!document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('[data-testid="hud-dom"]');
+          })
+          .map((el) => el.dataset['testid'] ?? el.textContent),
+      );
     const noScroll = async (p: Page) => expect(await p.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight)).toBe(true);
 
     test('T12: về làng chung → hai máy thấy nhau, cửa hàng chỉ mở trên máy mình', async ({ browser }) => {
@@ -162,6 +172,7 @@ for (const { w, h } of SIZES) {
       }).toPass({ timeout: 20_000 });
       await expect(A.page.getByTestId('pcard-power')).toBeVisible({ timeout: 6_000 });
       await expect(A.page.getByTestId('pcard-trade')).toBeEnabled(); // làng chung: không còn ⚔
+      expect(await hudCovered(A.page)).toEqual([]);
       await expect(A.page.getByTestId('pcard-invite')).toBeDisabled(); // bạn đã chung tổ → 🚫 (cổng inviteBlock của SOC-7)
       await expect(A.page.getByTestId('pcard-invite')).toContainText('🚫');
       await A.page.getByTestId('pcard-trade').tap();
@@ -169,6 +180,7 @@ for (const { w, h } of SIZES) {
       await expect(B.page.getByTestId('req-accept')).toBeVisible({ timeout: 15_000 });
       await B.page.getByTestId('req-accept').tap();
       for (const p of [A, B]) await expect(p.page.getByTestId('trade')).toHaveAttribute('data-step', 'window', { timeout: 15_000 });
+      expect(await hudCovered(A.page)).toEqual([]);
       // B-269: ở làng chung bộ chọn đồ phải liệt kê đồ trong túi (không rỗng) và chọn được món thật đặt vào cửa sổ.
       await A.page.getByTestId('trade-my-slot-0').tap();
       await expect(A.page.getByTestId('trade-picker')).toBeVisible();

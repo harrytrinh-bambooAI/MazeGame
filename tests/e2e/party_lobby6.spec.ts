@@ -8,7 +8,7 @@ test.skip(!RELAY_URL, 'đặt VITE_RELAY_URL=ws://127.0.0.1:5498/lan');
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { startRelayServer } from '../../tools/relay/relay-server.mjs';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 const SHOTS = 'test-results-partylobby6';
 mkdirSync(SHOTS, { recursive: true });
@@ -32,7 +32,7 @@ for (const { w, h, sa } of SIZES) {
       await skipTutorials(page);
       await page.goto('/?res=1');
       await page.getByTestId('register-name').fill(name);
-      await page.keyboard.press('Enter');
+      await submitCreate(page);
       await waitForMaze(page);
       await page.goto(`/?res=1&lobby${p6 ? '&party6' : ''}${sa}`);
       await expect(page.getByTestId('lobby')).toBeVisible({ timeout: 30_000 });
@@ -185,13 +185,15 @@ for (const { w, h, sa } of SIZES) {
       const code = await createRoom(A);
       for (const p of rest) await joinCode(p.page, code);
       for (const p of ps) await expect(p.page.locator('[data-testid^="member-"][data-away]')).toHaveCount(6, { timeout: 20_000 });
+      await A.page.getByTestId('lobby-place').tap();
       const v = A.page.getByTestId('lobby-region-village');
       await expect(v).toBeVisible();
-      expect((await v.textContent())!.replace(/[\s✓🔒]/g, '')).toBe('🏡'); // chỉ icon
+      expect((await v.textContent())!.replace(/[\s✓🔒]/g, '')).toBe('🏡Làng'); // icon + chữ ngắn (US-102 màn B)
       const vb = (await v.boundingBox())!;
       expect(Math.min(vb.width, vb.height)).toBeGreaterThanOrEqual(43.5);
       await v.tap();
       await expect(v).toHaveAttribute('aria-checked', 'true');
+      await A.page.getByTestId('region-ok').tap();
       for (const p of rest) await expect(p.page.getByTestId('lobby-follow')).toHaveAttribute('data-region', 'village', { timeout: 15_000 });
       await audit(A.page, 'host đã chọn 🏡');
       await A.page.screenshot({ path: `${SHOTS}/village-pick-${w}x${h}${sa ? '-sa21' : ''}.png` });

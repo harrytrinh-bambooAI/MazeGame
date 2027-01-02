@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
-import { newGameByKeyboard, skipTutorials, waitForMaze } from './helpers';
+import { newGameByKeyboard, skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 // US-090-9/10 · chuỗi Lời Nhắn L1–L5 (TC-090-10-6, 10-7, 10-12, X-16). Cờ `questChains.live` bật trong trang (mặc định tắt).
 test.setTimeout(240_000);
@@ -132,10 +132,11 @@ test('Ben b301 #2 · tải lại giữa ván rồi chơi tiếp: bước chuỗi
   await cheat(page, [{ op: 'flag', flag: 'story:MQ01-01' }]);
   await enter(page, 'forest');
   await finish(page, false); // xong nhiệm vụ bước 1, chưa thắng
-  await page.evaluate(async () => {
-    window.__mca!.maze()!.saveProgress();
-  });
-  await page.waitForTimeout(800);
+  // Ghi lượt dở là bất đồng bộ (máy tải ~40: đo 1,4–1,8 s): chờ đúng lượt dở đã ghi xong kèm bước chuỗi, không chờ cứng.
+  await page.evaluate(() => window.__mca!.maze()!.saveProgress());
+  await expect
+    .poll(() => page.evaluate(() => !!(window.__mca!.app.activeMaze(window.__mca!.app.character!.id)?.state as { chain?: { done?: boolean } } | undefined)?.chain?.done), { timeout: 30_000 })
+    .toBe(true);
   // Mất trí nhớ trong bộ nhớ như tải lại: resumeMaze đọc lượt dở đã lưu.
   await page.evaluate(() => {
     const a = window.__mca!.app as unknown as { chainRuns: Map<string, unknown>; chainDone: Set<string> };
@@ -237,7 +238,7 @@ test.describe('LAN', () => {
     await skipTutorials(page);
     await page.goto('/?res=1');
     await page.getByTestId('register-name').fill(name);
-    await page.keyboard.press('Enter');
+    await submitCreate(page);
     await waitForMaze(page);
     if (hasChain) {
       await cheat(page, [{ op: 'flag', flag: 'story:MQ01-01' }]);

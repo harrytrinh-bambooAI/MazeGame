@@ -203,6 +203,41 @@ async function rig(levelId: string, blocked = false) {
     for (const i of [0, 1, 2]) enter(i);
     await tick(30);
   };
+  /** K-260101-147: bé 2 mất mạng lúc thắng, chủ chơi ván một ghế (phòng giữ chỗ), bé về thì được đưa vào giữa ván. */
+  const holdThenReturn = async (id: string) => {
+    net.down = true;
+    sock(1).drop();
+    await flush();
+    ctx[0]!.host!.end('win');
+    await flush();
+    ctx[0]!.close(true);
+    delete ctx[0];
+    const old = ctx[1]!; // máy mất mạng còn đứng ở ván cũ tới khi nối lại
+    delete ctx[1];
+    await flush();
+    levelId = id;
+    expect(sessions[0]!.start({ level: id, lv: LV, seed: 'alone-seed', seats: [baseOf(sums[0]!)] })).toBe(true);
+    await flush();
+    enter(0);
+    await tick(10);
+    expect(worlds[0]!.partyN).toBe(1);
+    const h = levelHash(worlds[0]!);
+    net.down = false;
+    await vi.advanceTimersByTimeAsync(4000);
+    await flush();
+    await tick(10);
+    const back = sessions[1]!;
+    old.close(true);
+    await flush();
+    expect(back.room.waiting).toBe(true);
+    const host = ctx[0]!;
+    expect(host.session.lastParty.has(back.room.me)).toBe(true);
+    expect(host.host!.addMember(back.room.me, seatFromSummary(sums[1]!), baseOf(sums[1]!), sums[1]!)).toBe(true);
+    await flush();
+    enter(1);
+    await tick(30);
+    return h;
+  };
   /** Chủ phòng phát `n` lượt sự kiện số liệu cho ghế sim `seat` (đi đúng đường World.emit → ảnh mạng). */
   const play = async (seat: number, n = 1) => {
     const w = worlds[hostIdx()]!;
@@ -223,7 +258,7 @@ async function rig(levelId: string, blocked = false) {
     for (const c of live) expect(c.teamCard()).toEqual(first);
   };
   const baseNs = () => ctx.map((c) => c?.info.baseN);
-  return { ctx, worlds, sessions, stores, midjoin, quit, drop, back, same, reload, nextMaze, play, sameCard, baseNs, hostIdx, tick, hash: () => levelHash(worlds[hostIdx()]!) };
+  return { ctx, worlds, sessions, stores, holdThenReturn, midjoin, quit, drop, back, same, reload, nextMaze, play, sameCard, baseNs, hostIdx, tick, hash: () => levelHash(worlds[hostIdx()]!) };
 }
 
 describe('K-260101-10: bé vào giữa ván dựng đúng màn của chủ phòng', () => {
@@ -264,6 +299,22 @@ describe('K-260101-10: bé vào giữa ván dựng đúng màn của chủ phòn
     await r.midjoin();
     r.same(h);
     await r.drop(0);
+    r.same(h);
+  });
+});
+
+describe('K-260101-147: chủ chơi một mình trong lúc giữ chỗ cho bạn vắng', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it.each([SEEDS[0]!, SEEDS[1]!, 'forest_01', 'boss:sun_moon_castle'])('%s: bạn về vào giữa, hai máy cùng màn, rồi đổi chủ', async (id) => {
+    const r = await rig(SEEDS[0]!);
+    const h = await r.holdThenReturn(id);
+    r.same(h);
+    expect(r.baseNs().slice(0, 2)).toEqual([1, 1]);
+    expect(r.worlds[0]!.partyN).toBe(2);
+    await r.drop(0);
+    expect(r.ctx[1]!.isHost).toBe(true);
     r.same(h);
   });
 });

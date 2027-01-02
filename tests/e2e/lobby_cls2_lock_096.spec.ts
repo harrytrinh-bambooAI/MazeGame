@@ -3,7 +3,7 @@
 // Chạy: PW_PORT=5400 PLAYWRIGHT_BROWSERS_PATH=... npx playwright test --project=chromium --workers=1 tests/e2e/lobby_cls2_lock_096.spec.ts
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, flagsBefore100 } from './helpers';
 
 const SHOTS = process.env['SHOTS'] ?? '/Users/harry/.claude/jobs/51cfd598/tmp/c589shots';
 const SIZES = [
@@ -28,6 +28,7 @@ async function player(browser: Browser, name: string, size: (typeof SIZES)[numbe
     localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids, coachDone: ['*'] }));
     localStorage.setItem('mca.partyGuide.seen', '1');
   }, ALL_TUTORIALS);
+  await flagsBefore100(page); // màn tạo một bước, nghề mới chỉ có khi `?clsN` (giả máy bản cũ)
   await page.goto(assassin ? '/?res=1&cls2' : '/?res=1');
   if (assassin) await page.locator('.class-card').nth(3).click();
   await page.getByTestId('register-name').fill(name);

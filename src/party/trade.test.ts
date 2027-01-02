@@ -285,7 +285,7 @@ describe('TradeEngine · luồng hai pha (host = bé bán)', () => {
     r.v[1]!.failPrepare = true;
     const id = await toCount(r);
     await r.net.advance(TRADE_COUNT_MS);
-    expect(r.v[0]!.state(id)).toBe('void');
+    expect(r.v[0]!.state(id)).toBe('none'); // K-260101-156: bé mời chưa hề giữ chỗ
     expect(r.v[0]!.hasItem).toBe(true);
     expect(r.v[1]!.gold).toBe(500);
     expect(r.v.map((x) => x.commits)).toEqual([0, 0, 0]);
@@ -298,7 +298,7 @@ describe('TradeEngine · luồng hai pha (host = bé bán)', () => {
     await r.net.advance(TRADE_COUNT_MS);
     expect(r.ev[0]!.at(-1)).toMatchObject({ type: 'stopped', why: 'bagFull' });
     expect(r.ev[1]!.at(-1)).toMatchObject({ type: 'stopped', why: 'bagFull' });
-    expect(r.v[0]!.state(id)).toBe('void');
+    expect(r.v[0]!.state(id)).toBe('none'); // K-260101-156: bé mời chưa hề giữ chỗ
     expect(r.v[0]!.hasItem).toBe(true);
     expect(r.v[1]!.gold).toBe(500);
     expect(r.v.map((x) => x.commits)).toEqual([0, 0, 0]);
@@ -310,7 +310,7 @@ describe('TradeEngine · luồng hai pha (host = bé bán)', () => {
     const id = await toCount(r);
     await r.net.advance(TRADE_COUNT_MS);
     await r.net.advance(TRADE_READY_MS);
-    expect(r.v[0]!.state(id)).toBe('void');
+    expect(r.v[0]!.state(id)).toBe('none'); // K-260101-156: bé mời chưa hề giữ chỗ
     expect(kinds(r, 0).at(-1)).toBe('stopped');
   });
 
@@ -1439,4 +1439,157 @@ describe('TradeEngine · mọi đường huỷ bảo toàn vàng + đồ (K-2512
     expect(ev[1]!.some((x) => x.type === 'stopped')).toBe(true);
     expect(bag.map((b) => [b.gold, b.items.size, b.trades.size])).toEqual([[100, 1, 0], [100, 1, 0]]);
   });
+});
+
+describe('K-260101-156 · bản lưu đang kẹt từ 0.9.6–1.0.0 mở ở bản mới', () => {
+  // Bé 0 (mời, đưa món, không có cờ tự hoàn) còn `prep`; bé 1 ở đúng chỗ cũ. Chỉ sổ của bé 1 cho biết cuộc đổi đi tới đâu.
+  const old = async (peer: 'none' | 'prep' | 'void' | 'done') => {
+    const r = rig();
+    r.net.code = 'S'; // phòng mới, chủ phòng không biết cuộc đổi cũ
+    r.net.host = 2;
+    for (const i of [0, 1, 2]) swap(r, i);
+    r.v[0]!.hasItem = false;
+    r.v[0]!.trades.set('R-1', { state: 'prep', peer: '1', at: r.net.wall, give: 0, got: price, canExpire: false });
+    if (peer !== 'none') r.v[1]!.trades.set('R-1', { state: peer, peer: '0', at: r.net.wall, give: price, got: 0, canExpire: true });
+    if (peer === 'prep' || peer === 'done') r.v[1]!.gold -= price;
+    if (peer === 'done') r.v[1]!.gotItem = 1;
+    const meet = async () => {
+      r.net.wall += 25 * 3_600_000;
+      for (const i of [0, 1, 2]) swap(r, i);
+      r.net.roomChanged();
+      await flush();
+    };
+    await meet();
+    await meet(); // lần hai: không đổi gì thêm
+    const items = Number(r.v[0]!.hasItem) + r.v[1]!.gotItem + Number(r.v[0]!.state('R-1') === 'prep');
+    expect(items).toBe(1);
+    expect(r.v[1]!.gold + (r.v[0]!.state('R-1') === 'done' ? price : 0)).toBe(500);
+    return r.v[0]!.state('R-1');
+  };
+  it('bạn còn giữ / đã huỷ → trả đồ; bạn đã nhận → không trả, chốt nốt', async () => {
+    expect(await old('prep')).toBe('void');
+    expect(await old('void')).toBe('void');
+    expect(await old('done')).toBe('done');
+  });
+  it('bạn không có sổ (chưa giữ, đổi nhân vật hay người khác ngồi chỗ đó) → GIỮ NGUYÊN: không phân biệt được, trả mù có thể nhân đôi', async () => {
+    expect(await old('none')).toBe('prep');
+  });
+  it('bên tự hoàn (đưa vàng, được mời) quá 24 giờ → trả đúng một lần dù không gặp bạn', async () => {
+    const r = rig();
+    r.v[1]!.gold -= price;
+    r.v[1]!.trades.set('R-1', { state: 'prep', peer: '0', at: r.net.wall, give: price, got: 0, canExpire: true });
+    r.net.online.delete(0);
+    r.net.wall += 25 * 3_600_000;
+    swap(r, 1);
+    swap(r, 1);
+    await flush();
+    expect([r.v[1]!.state('R-1'), r.v[1]!.gold]).toEqual(['void', 500]);
+  });
+});
+
+// K-260101-156: cắt mạng / tắt app ở MỌI bước của một cuộc đổi (món ↔ vàng) — không mất, không nhân đôi, cuối cùng không bé nào bị giữ đồ.
+const POINTS = ['tPrep>b', 'tPrep>a', 'tReady<b', 'tReady<a', 'tDo>b', 'tDone<b', 'tDo>a', 'tDone<a'] as const;
+const A = 0,
+  B = 1;
+
+const cutTotals = (r: Rig) => {
+  const held = (i: number) => [...r.v[i]!.trades.values()].filter((t) => t.state === 'prep');
+  return {
+    gold: r.v[A]!.gold + r.v[B]!.gold + [A, B].reduce((s, i) => s + held(i).reduce((x, t) => x + t.give, 0), 0),
+    items: Number(r.v[A]!.hasItem) + held(A).filter((t) => t.give === 0).length + r.v[B]!.gotItem,
+  };
+};
+
+async function run(point: (typeof POINTS)[number], victim: number, host: number, migrate: boolean) {
+  const r = rig();
+  const open = (i: number) => {
+    r.e[i]!.close();
+    r.e[i] = new TradeEngine(r.net.port(i), r.v[i]!, content);
+  };
+  r.net.host = host;
+  for (const i of [0, 1, 2]) open(i);
+  // Lời mời + ✔✔ trên tin thật (bỏ qua bản ghi sự kiện của engine đầu).
+  let id = '';
+  r.e[B]!.on((e) => e.type === 'offer' && (id = e.id));
+  r.e[A]!.offer(B, ITEM, GOLD);
+  await flush();
+  r.e[B]!.answer(id, true);
+  await flush();
+  r.e[A]!.answer(id, true);
+  await flush();
+
+  let cut = false;
+  const kill = () => {
+    cut = true;
+    r.net.online.delete(victim);
+    r.e[victim]!.close(); // tắt app: mất hết trí nhớ, chỉ còn bản lưu
+  };
+  const [kind, side] = [point.slice(0, point.search(/[<>]/)), point.endsWith('a') ? A : B];
+  const down = point.includes('>');
+  r.net.intercept = (from, to, k) => {
+    if (cut) return false;
+    if (k !== kind || (down ? to : from) !== side) return false;
+    kill();
+    return true;
+  };
+  // Tin host gửi cho chính mình không qua mạng: móc thêm ở bản lưu để vẫn cắt đúng bước.
+  const v = r.v[side]!;
+  const prepare = v.prepare.bind(v), commit = v.commit.bind(v);
+  v.prepare = async (a) => {
+    if (!cut && side === host && point.startsWith('tPrep')) return (kill(), false);
+    const ok = await prepare(a);
+    if (!cut && side === host && point.startsWith('tReady')) kill();
+    return ok;
+  };
+  v.commit = async (x) => {
+    if (!cut && side === host && point.startsWith('tDo>')) return (kill(), false);
+    const ok = await commit(x);
+    if (!cut && side === host && point.startsWith('tDone')) kill();
+    return ok;
+  };
+
+  const settle = async () => {
+    r.net.wall += 6000;
+    r.net.roomChanged();
+    await flush();
+  };
+  const before = cutTotals(r);
+  await r.net.advance(TRADE_COUNT_MS);
+  await settle();
+  await r.net.advance(TRADE_READY_MS);
+  await r.net.advance(TRADE_DONE_MS);
+  r.net.intercept = null;
+  if (cut && migrate && victim === host) {
+    r.net.host = [0, 1, 2].find((i) => i !== victim)!;
+    await settle();
+  }
+  if (cut) {
+    r.net.online.add(victim);
+    open(victim);
+  }
+  for (let k = 0; k < 4; k++) await settle();
+  const mid = cutTotals(r);
+  // Tối hôm sau hai bé gặp lại ở phòng mới.
+  r.net.wall += 25 * 3_600_000;
+  r.net.code = 'S';
+  r.net.host = 2;
+  for (const i of [0, 1, 2]) open(i);
+  for (let k = 0; k < 4; k++) await settle();
+  return { r, id, before, mid, end: cutTotals(r), state: [r.v[A]!.state(id), r.v[B]!.state(id)] as const, cut };
+}
+
+describe('K-260101-156 cắt ở mọi bước đổi đồ', () => {
+  const start = { gold: 500, items: 1 };
+  for (const point of POINTS)
+    for (const victim of [0, 1, 2])
+      for (const host of [2, 0, 1])
+        for (const migrate of victim === host ? [false, true] : [false]) {
+          it(`${point} · tắt máy ${'abc'[victim]} · chủ phòng ${'abc'[host]}${migrate ? ' · đổi chủ' : ''}`, async () => {
+            const x = await run(point, victim, host, migrate);
+            expect(x.mid).toEqual(start);
+            expect(x.end).toEqual(start);
+            expect(x.state).not.toContain('prep');
+            expect(x.r.v[A]!.commits).toBe(x.r.v[B]!.commits); // cả hai xong, hoặc cả hai không
+          });
+        }
 });

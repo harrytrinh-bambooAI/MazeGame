@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { submitCreate } from '../e2e/helpers';
 
 // B14 · worker sinh mê cung KHÔNG nằm trong danh sách lưu sẵn của sw.js (cài PWA nhẹ hơn ~120 kB gzip).
 // Offline chưa có worker → dựng đồng bộ (cùng kết quả); có mạng tải worker một lần → SW lưu lại, lần sau offline vẫn dùng worker.
@@ -10,10 +11,10 @@ const gen = (page: Page, levelId: string) =>
   }, levelId);
 
 async function enter(page: Page, name: string) {
-  await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId('register-name')).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId('register-name')).toBeFocused();
   await page.keyboard.type(name);
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await page.waitForFunction(() => !!window.__mca?.maze()?.world, null, { timeout: 30_000 });
 }
 

@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { expect, devices, test, type Browser, type Page } from '@playwright/test';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 // K-251227-217 (REL-0.7.9): giao diện cơ chế đòn — vòng ĐỎ chí tử, hào quang khiên tinh anh, bình máu hồi chiêu.
 const OUT = 'Docs/qa/monster-mechanics';
@@ -17,7 +17,16 @@ async function start(browser: Browser, viewport: { width: number; height: number
   await page.getByTestId('register-name').tap();
   await page.keyboard.type('Kem');
   await expect(page.getByTestId('register-msg')).toContainText('Tên dùng được');
-  await page.getByTestId('start').tap();
+  await submitCreate(page, 'tap');
+  await waitForMaze(page);
+  // Bé mới (cấp 1) chơi màn cấp 1: quái live chỉ bật từ màn cấp 3 (creepLiveScale.fromLevel, K-251230-490) nên tinh anh không có vòng đỏ / khiên.
+  await page.evaluate(async () => {
+    const app = window.__mca!.app;
+    const charId = app.store.get().charId!;
+    await app.service.dispatch({ type: 'dev.grant', charId, requestId: crypto.randomUUID(), exp: 3000 });
+    await app.play(charId, 'gen:forest:m07');
+  });
+  await page.waitForFunction(() => (window.__mca!.maze() as any)?.world?.creep);
   await waitForMaze(page);
   await page.waitForTimeout(600);
   return { ctx, page };

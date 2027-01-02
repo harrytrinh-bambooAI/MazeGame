@@ -93,6 +93,11 @@ export async function collectTexts() {
     ['Chưa nối được Internet. Bấm thử lại, hoặc đổi cách chơi nhé!', 'lobby:offlineNet'],
     ['Chờ bạn vào nhé', 'lobby:nudge'],
     ['Đội trưởng chọn bản đồ', 'lobby:nudge'],
+    ['Có bạn chưa vào được. Đổi nhân vật nhé', 'lobby:nudge'],
+    ['Có bạn chưa vào được. Chọn cách chơi khác nhé.', 'lobby:nudge'],
+    ['Chờ đội trưởng chọn nhé.', 'lobby:nudge'],
+    ['Trò này mỗi lượt 3 bạn. Con chờ tới lượt nhé.', 'lobby:turn'],
+    ['Cách chơi mới, con cần cập nhật game.', 'lobby:nudge'],
     ['Cần có mạng để nhận ID nhé', 'account'],
     ['Chờ một chút nhé', 'account'],
     ['ID chưa đúng, thử lại nhé', 'account'],
@@ -111,6 +116,15 @@ export async function collectTexts() {
     ['Mất mạng, đã huỷ.', 'trade'],
   ]) add(t, src);
   for (const r of json('src/content/data/regions.json')) add(`Ra lối thoát để mở cổng ${r.name}!`, `exitGuide:${r.id}`);
+  // 5b. Câu trong ván «Giữ Cổng» và «Giữ Đèn» (US-102 mục 5)
+  const { HOLD_LINES, LAMP_LINES } = await import(pathToFileURL(join(ROOT, 'src/domain/holdGate.ts')).href);
+  for (const [id, t] of Object.entries({ ...HOLD_LINES, ...LAMP_LINES })) add(t, `hold:${id}`);
+  // 6. Màn chọn trò, chọn vùng (US-102): câu của trò; tên vùng rồi câu của vùng (đọc thành hai câu, = regionLines trong src/ui/modeHow.tsx)
+  for (const m of json('src/content/data/modes.json')) add(m.line, `mode:${m.id}`);
+  for (const r of json('src/content/data/regions.json')) {
+    add(r.name, `modeRegion:${r.id}`);
+    add(r.modeLine ?? r.blurb, `modeRegion:${r.id}`);
+  }
   return out;
 }
 

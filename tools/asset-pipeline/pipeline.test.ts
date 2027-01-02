@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { AssetManifest } from '../../src/assets/types';
 // @ts-expect-error — module JS thuần của pipeline
+import { LAZY_BUNDLE, PAIR_BUNDLES, PAIR_REGISTRY } from './build.mjs';
+// @ts-expect-error — module JS thuần của pipeline
 import { checkViewBox, KIND_SIZE, kindH, loadArt } from './lib/spec.mjs';
 // @ts-expect-error — module JS thuần của pipeline
 import { decodePng, pngSize } from './lib/png.mjs';
@@ -29,7 +31,15 @@ interface HashJson {
 
 if (!existsSync(MANIFEST)) throw new Error('Chưa có public/assets/manifest.json — chạy `npm run assets` trước khi test.');
 const manifest: AssetManifest = JSON.parse(readFileSync(MANIFEST, 'utf8'));
+// Atlas tải khi cần (bundle `lazy`) nằm ở sổ riêng, không ở manifest.json: gộp vào để kiểm chung như mọi atlas.
+const side: AssetManifest = JSON.parse(readFileSync(join(ASSETS, 'atlases', PAIR_REGISTRY), 'utf8'));
+const lazy: string[] = side.bundles[LAZY_BUNDLE] ?? [];
+manifest.atlases.push(...side.atlases.filter((a) => lazy.includes(a.key)));
+manifest.clips.push(...side.clips.filter((c) => lazy.includes(c.atlas)));
+manifest.bundles[LAZY_BUNDLE] = lazy;
 const art = loadArt(join(ROOT, 'art'));
+/** Atlas phải có trong manifest.json: hình cặp nằm ở sổ riêng (pairExport.test.ts). */
+const inManifest = art.atlases.filter((a: { bundle: string }) => !PAIR_BUNDLES.includes(a.bundle));
 const readJson = (rel: string): HashJson => JSON.parse(readFileSync(join(ASSETS, rel), 'utf8'));
 const pages = new Map(manifest.atlases.map((a) => [a.key, a]));
 
@@ -47,6 +57,12 @@ const HERO_STANDARD: Record<string, { frames: number; fps: number; loop: boolean
 };
 const HERO_RE = /^(guardian|ranger|mage)_[mf]$/;
 
+/** Khung khai cỡ riêng trong `sizes` của spec (K-260101-216): phải đúng y cỡ đó; mọi khung khác theo cỡ chung của loại. */
+const ownSize = (atlas: string, frame: string): [number, number] | undefined => {
+  const p = join(ROOT, 'art/spec', `${atlas}.json`);
+  return existsSync(p) ? (JSON.parse(readFileSync(p, 'utf8')) as { sizes?: Record<string, [number, number]> }).sizes?.[frame] : undefined;
+};
+
 describe('nguồn art/', () => {
   it('spec hợp lệ, đủ khung, viewBox đúng (loader của pipeline không báo lỗi)', () => {
     expect(art.errors).toEqual([]);
@@ -54,7 +70,10 @@ describe('nguồn art/', () => {
 
   it('mọi SVG nguồn có viewBox đúng loại', () => {
     for (const a of art.atlases) {
-      for (const f of a.frames) expect(checkViewBox(f.svg, KIND_SIZE[a.kind], kindH(a.kind)), f.rel).toBeNull();
+      for (const f of a.frames) {
+        const [w, h] = ownSize(a.atlas, f.name) ?? [KIND_SIZE[a.kind], kindH(a.kind)];
+        expect(checkViewBox(f.svg, w, h), f.rel).toBeNull();
+      }
     }
   });
 
@@ -80,7 +99,8 @@ describe('manifest.json', () => {
     const inBundles = Object.values(manifest.bundles).flat();
     expect(new Set(inBundles).size).toBe(inBundles.length);
     expect([...inBundles].sort()).toEqual(manifest.atlases.map((a) => a.key).sort());
-    for (const a of art.atlases) {
+    expect(Object.keys(manifest.bundles).filter((b) => PAIR_BUNDLES.includes(b))).toEqual([]);
+    for (const a of inManifest) {
       const mine = manifest.atlases.filter((p) => (a.group ? p.key.replace(/-\d+$/, '') === a.atlas && p.group === a.group : (p.group ?? p.key) === a.atlas));
       expect(mine.length, `atlas ${a.atlas}`).toBeGreaterThan(0);
       for (const p of mine) expect(manifest.bundles[a.bundle], `${p.key} ∈ bundle ${a.bundle}`).toContain(p.key);
@@ -88,7 +108,7 @@ describe('manifest.json', () => {
   });
 
   it('clip khớp spec: số khung, fps, lặp, sự kiện', () => {
-    const want = art.atlases.flatMap((a: { clips: unknown[] }) => a.clips) as {
+    const want = inManifest.flatMap((a: { clips: unknown[] }) => a.clips) as {
       key: string; frames: string[]; fps: number; loop: boolean; events?: Record<number, string>;
     }[];
     expect(manifest.clips.map((c) => c.key).sort()).toEqual(want.map((c) => c.key).sort());
@@ -119,7 +139,9 @@ describe('atlas PNG + JSON', () => {
           const { x, y, w, h } = f.frame;
           expect(x >= 2 && y >= 2 && x + w <= size.width && y + h <= size.height, name).toBe(true);
           const src = f.sourceSize.w;
-          expect(Object.values(KIND_SIZE).map((s) => (s as number) * Number(scale))).toContain(src);
+          const own = ownSize(page.key, name);
+          if (own) expect(f.sourceSize, name).toEqual({ w: own[0] * Number(scale), h: own[1] * Number(scale) });
+          else expect(Object.values(KIND_SIZE).map((s) => (s as number) * Number(scale))).toContain(src);
           const s = f.spriteSourceSize;
           expect(s.x + s.w <= src && s.y + s.h <= f.sourceSize.h && s.w === w && s.h === h, name).toBe(true);
         }
@@ -150,13 +172,13 @@ describe('atlas PNG + JSON', () => {
 
   it('không trùng tên khung trong cùng atlas gốc (kể cả khi chia trang); đủ khung theo nguồn', () => {
     const groupOf = (a: { atlas: string; group?: string }) => a.group ?? a.atlas; // atlas khai `group` thì chung tên khung với atlas gốc (S99-05)
-    for (const g of new Set<string>(art.atlases.map(groupOf))) {
+    for (const g of new Set<string>(inManifest.map(groupOf))) {
       const names: string[] = [];
       for (const p of manifest.atlases.filter((x) => (x.group ?? x.key) === g)) {
         names.push(...Object.keys(readJson(p.json['1']).frames));
       }
       expect(new Set(names).size, g).toBe(names.length);
-      expect(names.sort()).toEqual(art.atlases.filter((a: { atlas: string; group?: string }) => groupOf(a) === g).flatMap((a: { frames: { name: string }[] }) => a.frames.map((f) => f.name)).sort());
+      expect(names.sort()).toEqual(inManifest.filter((a: { atlas: string; group?: string }) => groupOf(a) === g).flatMap((a: { frames: { name: string }[] }) => a.frames.map((f) => f.name)).sort());
     }
   });
 

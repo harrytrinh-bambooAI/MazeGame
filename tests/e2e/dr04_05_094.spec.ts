@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 // K-251230-525 · 0.9.4 · DR-04 màn Đăng ký (logo + anh hùng 58 %) + DR-05 HUD PC (≤ 1,13 px/đơn vị, nút ≤ 88 px, camera ×1,1).
 // Nguồn: Docs/design/DR-04-05-SPEC.md v1.00 (origin/docs/us-093, 30/12). PHASE=before: chỉ chụp + đo (bản gốc), không khẳng định.
@@ -29,45 +29,59 @@ for (const vp of VPS) {
       await expect(page.getByTestId('register-name')).toBeVisible({ timeout: 30_000 });
     });
 
-    test('DR-04 màn Đăng ký: 0 cuộn dọc, nút ≥ 44, hero 58 %, nút Chơi cao 64', async ({ page }) => {
+    test('DR-04 màn Đăng ký (US-100-1 hai bước): 0 cuộn dọc, nút ≥ 44, hero 57,5–63 %, nút chính cao 56', async ({ page }) => {
       await page.waitForTimeout(600);
       await page.screenshot({ path: `${SHOTS}/dang-ky-${TAG}-${vp.name}.png` });
-      const m = await page.evaluate(() => {
-        const root = document.querySelector('.lobby-reg, .register-panel')!.closest('.overlay') as HTMLElement;
-        const small = [...document.querySelectorAll<HTMLElement>('.overlay button, .overlay input')].filter((el) => el.offsetParent && el.getBoundingClientRect().width > 0).map((el) => ({ t: el.dataset['testid'] ?? el.className, h: el.getBoundingClientRect().height, w: el.getBoundingClientRect().width })).filter((o) => o.h < 43.5 || o.w < 43.5);
-        const hero = document.querySelector<HTMLElement>('.lobby-hero-img')?.getBoundingClientRect();
-        const play = document.querySelector<HTMLElement>('[data-testid=start]')!.getBoundingClientRect();
-        const z = Number(getComputedStyle(document.documentElement).getPropertyValue('--ui-z')) || 1;
-        return { scrollY: document.scrollingElement!.scrollHeight - innerHeight, ovY: root.scrollHeight - root.clientHeight, small, heroH: hero ? hero.height / innerHeight : 0, playH: play.height / z, z, heads: document.querySelectorAll('.lobby-reg .class-card').length };
-      });
-      writeFileSync(`${SHOTS}/dang-ky-${TAG}-${vp.name}.json`, JSON.stringify(m));
+      const measure = (play: string) =>
+        page.evaluate((playId) => {
+          const root = document.querySelector('.lobby-reg, .register-panel')!.closest('.overlay') as HTMLElement;
+          const small = [...document.querySelectorAll<HTMLElement>('.overlay button, .overlay input')].filter((el) => el.offsetParent && el.getBoundingClientRect().width > 0).map((el) => ({ t: el.dataset['testid'] ?? el.className, h: el.getBoundingClientRect().height, w: el.getBoundingClientRect().width })).filter((o) => o.h < 43.5 || o.w < 43.5);
+          const hero = document.querySelector<HTMLElement>('[data-testid=lobby-hero]')?.getBoundingClientRect();
+          const btn = document.querySelector<HTMLElement>(`[data-testid=${playId}]`)!.getBoundingClientRect();
+          const z = Number(getComputedStyle(document.documentElement).getPropertyValue('--ui-z')) || 1;
+          return { scrollY: document.scrollingElement!.scrollHeight - innerHeight, ovY: root.scrollHeight - root.clientHeight, small, heroH: hero ? hero.height / innerHeight : 0, playH: btn.height / z, z, kids: document.querySelectorAll('.lobby-reg .ts-kids .ts-card').length, classes: document.querySelectorAll('.lobby-reg .ts-classes .ts-card').length };
+        }, play);
+      const m = await measure('next-step');
+      await page.getByTestId('next-step').click();
+      const m2 = await measure('start');
+      await page.screenshot({ path: `${SHOTS}/dang-ky-nghe-${TAG}-${vp.name}.png` });
+      writeFileSync(`${SHOTS}/dang-ky-${TAG}-${vp.name}.json`, JSON.stringify({ step1: m, step2: m2 }));
       if (BEFORE) return;
-      expect(m.scrollY, 'cuộn trang').toBeLessThanOrEqual(0);
-      expect(m.ovY, 'cuộn lớp').toBeLessThanOrEqual(0);
-      expect(m.small, 'nút/ô < 44 px').toEqual([]);
-      expect(m.heroH).toBeGreaterThanOrEqual(0.575);
-      expect(m.heroH).toBeLessThanOrEqual(0.6);
-      expect(m.playH).toBeGreaterThanOrEqual(63.5);
-      expect(m.heads).toBe(3);
+      for (const x of [m, m2]) {
+        expect(x.scrollY, 'cuộn trang').toBeLessThanOrEqual(0);
+        expect(x.ovY, 'cuộn lớp').toBeLessThanOrEqual(0);
+        expect(x.small, 'nút/ô < 44 px').toEqual([]);
+        // Chốt 1.0.0 (Jarvis, 02/01): màn tạo bé hai bước (US-100 AC-100-1-1) thay DR-04 cũ ở màn này – nút chính 56 (≥ 55,5), hình bé 57,5–63 %, không còn logo.
+        expect(x.heroH).toBeGreaterThanOrEqual(0.575);
+        expect(x.heroH).toBeLessThanOrEqual(0.63);
+        expect(x.playH).toBeGreaterThanOrEqual(55.5);
+      }
+      expect(m.kids).toBe(3); // AC-100-1-1
+      expect(m2.classes).toBe(6); // AC-100-1-1: mỗi nghề đang mở một thẻ (1.0.0 mở cả 6)
       await expect(page.getByRole('button', { name: 'Chơi', exact: false }).filter({ hasText: '▶ Chơi' })).toBeVisible();
-      await expect(page.locator('.lobby-logo')).toContainText('Mê Cung');
     });
 
-    test('DR-04 đổi nghề đổi hero + tên, đổi Nam/Nữ đổi bộ hình', async ({ page }) => {
+    test('DR-04 đổi bé đổi hero + tên, đổi Nam/Nữ và đổi nghề đổi bộ hình (AC-100-1-4)', async ({ page }) => {
       if (BEFORE) return;
-      const img = page.locator('.lobby-hero-img');
-      await expect(img).toHaveAttribute('src', /guardian_m\.svg/);
-      await expect(page.getByTestId('register-name')).toHaveValue('Sữa');
-      await page.locator('.class-card').nth(1).click();
-      await expect(img).toHaveAttribute('src', /ranger_m\.svg/);
-      await expect(page.getByTestId('register-name')).toHaveValue('Bơ');
-      await page.getByRole('button', { name: '👧 Nữ' }).click();
-      await expect(img).toHaveAttribute('src', /ranger_f\.svg/);
-      expect(await img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+      // Hình chỉ hiện khi tờ ảnh đã tải (chưa tải là ô trống, không có ảnh nền).
+      const img = page.getByTestId('lobby-hero').locator('span');
+      const atlas = (a: string) => expect(img).toHaveAttribute('style', new RegExp(`atlases/${a}(@2x)?-\\d|atlases/${a}-\\d`), { timeout: 30_000 });
+      const name = page.getByTestId('register-name');
+      await atlas('guardian_m');
+      await expect(name).toHaveValue('Sữa');
+      await page.getByTestId('kid-bo').click();
+      await atlas('guardian_m_bo');
+      await expect(name).toHaveValue('Bơ');
+      await page.getByRole('radio', { name: '👧 Nữ' }).click();
+      await atlas('guardian_f_bo');
+      await page.getByTestId('next-step').click();
+      await page.getByTestId('class-ranger').click();
+      await atlas('ranger_f');
+      await expect(page.locator('.ts-who b')).toHaveText('Bơ');
     });
 
     test('DR-05 HUD / nút / camera trong mê cung', async ({ page }) => {
-      await page.getByTestId('register-name').press('Enter');
+      await submitCreate(page);
       await waitForMaze(page);
       await page.evaluate((s) => {
         const st = document.documentElement.style;

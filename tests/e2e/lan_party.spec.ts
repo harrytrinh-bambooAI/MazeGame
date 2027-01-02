@@ -3,7 +3,7 @@
 // Chạy: npx playwright test -c playwright.stage2.config.ts --workers=1 tests/e2e/lan_party.spec.ts
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 
 let relay: LanServer;
@@ -50,7 +50,7 @@ async function newPlayer(browser: Browser, name: string, size: { width: number; 
   }, seen);
   await page.goto('/?res=1');
   await page.getByTestId('register-name').fill(name);
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   const lane = otherLane ? await pickOtherLane(page) : undefined; // còn ở Làng (store.charId có) → đổi Lối trước khi sang sảnh
   await page.goto(lobbyUrl());

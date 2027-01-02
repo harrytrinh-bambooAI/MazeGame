@@ -1,17 +1,29 @@
 // Bot tự chơi (kiểm thử màn chơi): đi theo BFS tới mục tiêu gần nhất (chìa → cửa → rương → lối thoát),
 // đánh quái chặn đường. Không gian lận: dùng đúng HeroInput như người chơi.
 import type { Enemy } from './enemy';
+import type { Hero } from './hero';
 import { isComplete, questLogic } from './quests';
 import { Grid, Tile, TILE, type Vec } from './grid';
 import type { HeroInput } from './types';
 import { center, type World } from './world';
 import { LAYERS_ID, type LayersInstance } from './mechanisms/layers';
 import { REVIVE_RANGE } from './party';
+import { HOLD_LAYOUT, holdDoor, holdLayoutOf, holdNumbers } from './holdMap';
+import { HOLD_ID, type HoldInstance } from './mechanisms/hold';
 
 export interface BotOptions {
   /** Có mở hết rương không (mặc định có). */
   chests?: boolean;
+  /**
+   * «Giữ Cổng», bot đo độ khó (BALANCE 2.6, 2.9). `child` = «bé nhỏ»: chỉ đánh thường, thấy quái và vùng cam chậm 1 giây.
+   * `forget` = «quên cổng»: chỉ đánh quái phá cổng khi không còn con nào khác.
+   * `stick` = «dính nhau», chỉ Giữ Đèn: cả đội đi theo ghế đứng đầu, không chia hai phía.
+   */
+  holdPersona?: 'child' | 'forget' | 'stick';
 }
+
+/** «Bé nhỏ» phản ứng sau chừng này. */
+const CHILD_REACT_MS = 1000;
 
 export class Bot {
   private interactToggle = false;
@@ -32,28 +44,52 @@ export class Bot {
     this.seat = typeof optsOrSeat === 'number' ? optsOrSeat : seat;
   }
 
+  /** «Bé nhỏ»: mốc lần đầu thấy từng thứ (quái theo nhóm việc, vùng cam); mất đi rồi thấy lại thì đếm lại. */
+  private readonly noticed = new Map<string, number>();
+
+  private reacted(key: string, there: boolean): boolean {
+    if (this.opts.holdPersona !== 'child') return there;
+    if (!there) {
+      this.noticed.delete(key);
+      return false;
+    }
+    let at = this.noticed.get(key);
+    if (at === undefined) this.noticed.set(key, (at = this.w.time));
+    return this.w.time - at >= CHILD_REACT_MS;
+  }
+
+  /** «Quên cổng»: còn con khác thì coi như không thấy quái phá cổng. */
+  private skips(e: Enemy): boolean {
+    return this.opts.holdPersona === 'forget' && e.rusher && this.w.enemies.some((o) => o.targetable && !o.rusher);
+  }
+
   private get h() {
     return this.w.heroes[this.seat]!;
   }
+
+  /** Bạn đang đi cứu: đã nhận thì đi tới cùng (K-260101-113: xét lại ranh 12 ô mỗi bước thì đường vòng làm bot đi qua đi lại). */
+  private rescuing: Hero | null = null;
 
   /** Bạn đồng đội đang ngã gần nhất (đội ≥ 2): bot chạy tới đứng sát và giữ nút cứu. */
   private reviveStep(): HeroInput | null {
     const w = this.w;
     const h = this.h;
     if (w.partyN < 2) return null;
-    let best: { x: number; y: number } | null = null;
-    let bd = 12 * TILE;
-    for (const o of w.heroes) {
-      if (o === h || o.state !== 'down' || o.removed) continue;
-      const d = Math.hypot(o.pos.x - h.pos.x, o.pos.y - h.pos.y);
-      if (d < bd) {
-        bd = d;
-        best = o.pos;
-      }
+    const dist = (o: Hero) => Math.hypot(o.pos.x - h.pos.x, o.pos.y - h.pos.y);
+    const down = (o: Hero) => o !== h && o.state === 'down' && !o.removed;
+    let mate = this.rescuing && down(this.rescuing) ? this.rescuing : null;
+    if (!mate) {
+      let near = 12 * TILE;
+      for (const o of w.heroes) if (down(o) && dist(o) < near) (near = dist(o)), (mate = o);
     }
-    if (!best) return null;
+    this.rescuing = mate;
+    if (!mate) return null;
+    const best = mate.pos;
+    const bd = dist(mate);
     if (bd <= REVIVE_RANGE * 0.8) return { mx: 0, my: 0, attack: false, interact: false, revive: true };
     const step = this.bfsNext([{ tx: Grid.tileOf(best.x), ty: Grid.tileOf(best.y) }], true);
+    // Ngoài 12 ô mà hết đường (cửa vừa đóng) → thôi, đừng húc tường mãi.
+    if (!step && bd >= 12 * TILE) return (this.rescuing = null);
     const aim = step && step.dist > 0 ? step.next : best;
     const dx = aim.x - h.pos.x;
     const dy = aim.y - h.pos.y;
@@ -141,6 +177,72 @@ export class Bot {
     return null;
   }
 
+  /**
+   * US-102 «Giữ Cổng», khi không có quái trong tầm đánh: quãng chuẩn bị thì ra ô vai của ghế mình rồi đứng yên; đang có đợt thì chạy tới
+   * con đang đánh cổng gần mình nhất, không có thì con sắp tới cổng nhất. Màn khác: null.
+   */
+  private holdStep(): HeroInput | null {
+    const w = this.w;
+    const h = this.h;
+    const hold = w.mechs.find((m) => m.id === HOLD_ID)?.inst as HoldInstance | undefined;
+    if (!hold) return null;
+    const stay: HeroInput = { mx: 0, my: 0, attack: false, interact: false };
+    const walk = (tx: number, ty: number): HeroInput => {
+      const step = this.bfsNext([{ tx, ty }], true);
+      const aim = step && step.dist > 0 ? step.next : center({ tx, ty });
+      const d = Math.hypot(aim.x - h.pos.x, aim.y - h.pos.y);
+      return d < 6 ? stay : { ...stay, mx: (aim.x - h.pos.x) / d, my: (aim.y - h.pos.y) / d };
+    };
+    if (holdLayoutOf(w.level.id) !== HOLD_LAYOUT) return this.lampStep(hold, walk, stay);
+    if (hold.ph === 'prep') {
+      const zone = Object.values(HOLD_LAYOUT.zones)[this.seat % 3]![0]!;
+      const inZone = Object.values(HOLD_LAYOUT.zones).some((z) => z.some((c) => c.tx === Grid.tileOf(h.pos.x) && c.ty === Grid.tileOf(h.pos.y)));
+      // Đang đứng sẵn trong ô từ lúc đợt trước: phải bước ra rồi vào lại mới được tính.
+      return inZone && !hold.out[this.seat] ? walk(HOLD_LAYOUT.safe.tx, HOLD_LAYOUT.safe.ty) : walk(zone.tx, zone.ty);
+    }
+    if (hold.ph !== 'wave' && hold.ph !== 'boss') return stay;
+    const gate = center(HOLD_LAYOUT.gate[1]!);
+    const foes = w.enemies.filter((e) => this.reacted(`go${e.uid}`, e.targetable) && !this.skips(e));
+    const atGate = foes.filter((e) => hold.slots.includes(e.uid));
+    const from = atGate.length ? h.pos : gate;
+    const e = (atGate.length ? atGate : foes).sort((a, b) => Math.hypot(a.pos.x - from.x, a.pos.y - from.y) - Math.hypot(b.pos.x - from.x, b.pos.y - from.y))[0];
+    return e ? walk(Grid.tileOf(e.pos.x), Grid.tileOf(e.pos.y)) : walk(HOLD_LAYOUT.stands[1]!.tx - 3, HOLD_LAYOUT.stands[1]!.ty);
+  }
+
+  /**
+   * US-102 «Giữ Đèn» (BALANCE 2.6), khi không có quái trong tầm đánh: quãng chuẩn bị thì vào vòng sáng ở phía đợt sắp tới; đang có đợt
+   * thì chạy về phía có quái, đội từ 2 bé chia hai phía (ghế chẵn trái, ghế lẻ phải); «dính nhau» thì cả đội cùng một con.
+   */
+  private lampStep(hold: HoldInstance, walk: (tx: number, ty: number) => HeroInput, stay: HeroInput): HeroInput {
+    const w = this.w;
+    const h = this.h;
+    const L = holdLayoutOf(w.level.id);
+    const lamp = center(L.face);
+    const sideOf = (p: Vec) => (p.x < lamp.x ? 0 : 1);
+    const next = holdDoor(holdNumbers(w.content, 'lamp'), hold.size, hold.wave, hold.ph === 'prep' ? 0 : hold.sent, L.doors.length);
+    if (hold.ph === 'prep') {
+      // Ba ô vòng sáng mỗi phía, mỗi ghế một ô (hai bé chung ô thì đẩy nhau, không bao giờ đứng yên).
+      const left = [{ tx: 12, ty: 9 }, { tx: 12, ty: 10 }, { tx: 13, ty: 8 }][this.seat % 3]!;
+      const spot = next === 0 ? left : { tx: L.w - 1 - left.tx, ty: L.h - 1 - left.ty };
+      const inRing = Object.values(L.zones).some((z) => z.some((c) => c.tx === Grid.tileOf(h.pos.x) && c.ty === Grid.tileOf(h.pos.y)));
+      return inRing && !hold.out[this.seat] ? walk(L.safe.tx, L.safe.ty) : walk(spot.tx, spot.ty);
+    }
+    if (hold.ph !== 'wave' && hold.ph !== 'boss') return stay;
+    const stick = this.opts.holdPersona === 'stick';
+    let foes = w.enemies.filter((e) => this.reacted(`go${e.uid}`, e.targetable) && !this.skips(e));
+    if (!stick && w.heroes.filter((o) => !o.removed).length > 1) {
+      const mine = foes.filter((e) => sideOf(e.pos) === this.seat % 2);
+      if (mine.length) foes = mine;
+    }
+    const lead = (stick && w.heroes.find((o) => w.isUp(o))) || h;
+    const atLamp = foes.filter((e) => hold.slots.includes(e.uid));
+    const from = stick ? lead.pos : atLamp.length ? h.pos : lamp;
+    const e = (atLamp.length ? atLamp : foes).sort((a, b) => Math.hypot(a.pos.x - from.x, a.pos.y - from.y) - Math.hypot(b.pos.x - from.x, b.pos.y - from.y))[0];
+    if (e) return walk(Grid.tileOf(e.pos.x), Grid.tileOf(e.pos.y));
+    // Chưa thấy quái: đứng cạnh Đèn ở phía nhóm kế (mũi tên báo phía, PD-1051).
+    return walk(next === 0 ? 12 : L.w - 13, next === 0 ? 9 : L.h - 10);
+  }
+
   input(): HeroInput {
     const w = this.w;
     const h = this.h;
@@ -159,7 +261,7 @@ export class Bot {
     // Đứng trong vùng cam đòn quái (sóng xung kích, chỗ trồi lên, dải tia…) → bước ra chỗ an toàn trước đã.
     // Né có "quỹ" thời gian: tối đa 2 s liền, hồi chậm khi không né → bị bắn liên tục từ bên kia nước/tường thì vẫn
     // đi tiếp làm nhiệm vụ (chịu chút sát thương còn hơn né mãi tại chỗ).
-    const danger = !upstairs && w.inDanger(h.pos, h.radius + 4) && w.enemies.some((e) => e.alive && Math.hypot(e.pos.x - h.pos.x, e.pos.y - h.pos.y) < 9 * TILE);
+    const danger = this.reacted('danger', !upstairs && w.inDanger(h.pos, h.radius + 4) && w.enemies.some((e) => e.alive && Math.hypot(e.pos.x - h.pos.x, e.pos.y - h.pos.y) < 9 * TILE));
     this.dodgeBudget = danger ? this.dodgeBudget - 1 : Math.min(120, this.dodgeBudget + 0.25);
     if (danger && this.dodgeBudget > 0) {
       const safe = this.safeSpot();
@@ -183,7 +285,7 @@ export class Bot {
       // Bắn xa: quái bên kia hố/cầu gãy (thấy nhưng đạn không bay qua, cũng không lội qua) → bỏ qua, đi làm mục tiêu
       // (vd. lắp cầu) thay vì đứng ép mép nước mãi (S3-c, gen:mist_swamp:ea-mage).
       const across = h.ranged && !w.grid.lineOfSight(h.pos.x, h.pos.y, e.pos.x, e.pos.y, true);
-      if (d < 3 * TILE && (!target || d < target.d) && walkable && !across) target = { pos: e.pos, d, enemy: e };
+      if (this.reacted(`hit${e.uid}`, d < 3 * TILE && walkable && !across) && !this.skips(e) && (!target || d < target.d)) target = { pos: e.pos, d, enemy: e };
     }
     if (target) {
       const dx = target.pos.x - h.pos.x;
@@ -199,7 +301,7 @@ export class Bot {
         const l = Math.hypot(to.x - h.pos.x, to.y - h.pos.y) || 1;
         return { mx: ((to.x - h.pos.x) / l) * 0.05, my: ((to.y - h.pos.y) / l) * 0.05, attack: false, interact: false, skill: potion };
       }
-      const skill = this.readyBeast() ?? this.readySkill((s) => s.element === 'doc') ?? (h.skills.K && h.mana >= h.skillCost(h.skills.K) && w.time >= (h.cooldownUntil.K ?? 0) ? ('K' as const) : null);
+      const skill = this.readyBeast() ?? this.readySkill((s) => s.element === 'doc') ?? (this.opts.holdPersona !== 'child' && h.skills.K && h.mana >= h.skillCost(h.skills.K) && w.time >= (h.cooldownUntil.K ?? 0) ? ('K' as const) : null);
       if (h.ranged) {
         // Giữ khoảng 2–4 ô, bắn khi nhìn thấy. Quái giáp trước đang chặn: lại gần dụ nó húc, chờ giáp mở rồi bắn.
         const shielded = this.frontBlocked(target.enemy);
@@ -247,6 +349,9 @@ export class Bot {
       const close = target.d < 80;
       return { mx: close ? dx / len * 0.2 : dx / len, my: close ? dy / len * 0.2 : dy / len, attack: target.d < 95, interact: false, skill: target.d < 120 ? skill : null };
     }
+
+    const gateStep = this.holdStep();
+    if (gateStep) return gateStep;
 
     // 2. Mục tiêu theo thứ tự ưu tiên.
     const keys = w.keysOnGround.map((k) => ({ tx: k.tx, ty: k.ty }));
@@ -404,6 +509,7 @@ export class Bot {
 
   /** Ô chiêu đầu tiên khớp `ok` đã đủ mana và hết hồi. */
   private readySkill(ok: (s: NonNullable<World['hero']['skills']['K']>) => boolean): 'K' | 'L' | 'SPACE' | null {
+    if (this.opts.holdPersona === 'child') return null;
     const h = this.h;
     for (const k of ['K', 'L', 'SPACE'] as const) {
       const sk = h.skills[k];

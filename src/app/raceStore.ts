@@ -57,12 +57,12 @@ export function raceRecords(levelOrKey: string): Record<string, RaceRecord> {
 }
 
 /** Bóng ma của nhân vật khác cùng máy được vẽ: còn trên máy, nhanh nhất trước, vừa đủ `max` chỗ (bóng của mình chiếm một). */
-export function ghostRivals(records: Record<string, RaceRecord>, myId: string, alive: ReadonlySet<string>, max: number): RaceRecord[] {
+export function ghostRivals(records: Record<string, RaceRecord>, myId: string, alive: ReadonlySet<string>, max: number): (RaceRecord & { id: string })[] {
   return Object.entries(records)
     .filter(([id, r]) => id !== myId && alive.has(id) && r.ghost)
     .sort((a, b) => a[1].ms - b[1].ms)
     .slice(0, max - (records[myId]?.ghost ? 1 : 0))
-    .map(([, r]) => r);
+    .map(([id, r]) => ({ ...r, id }));
 }
 
 export function raceRecord(levelOrKey: string, charId: string): RaceRecord | undefined {

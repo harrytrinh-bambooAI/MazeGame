@@ -3,7 +3,7 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
 import { startRelayServer } from '../../tools/relay/relay-server.mjs';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate, pickMode } from './helpers';
 
 const RELAY_URL = process.env['VITE_RELAY_URL'] ?? '';
 const RELAY_PORT = Number(process.env['RELAY_PORT'] ?? 5280);
@@ -39,7 +39,7 @@ for (const { w, h, touch } of SIZES) {
       await skipTutorials(page);
       await page.goto('/?res=1');
       await page.getByTestId('register-name').fill(name);
-      await page.keyboard.press('Enter');
+      await submitCreate(page);
       await waitForMaze(page);
       await expect(async () => {
         await waitForMaze(page);
@@ -131,7 +131,7 @@ for (const { w, h, touch } of SIZES) {
       await expect(A.page.getByTestId('lobby-start')).toHaveAttribute('data-alone', '0', { timeout: 15_000 });
       // Chế độ Cốt truyện: cả hai bé đang ở màn boss (8/8) → hiện bộ chọn mức.
       await expect(A.page.getByTestId('lobby-diffs')).toHaveCount(0);
-      await hit(A.page.getByTestId('lobby-mode-story'));
+      await pickMode(A.page, 'story');
       await expect(A.page.getByTestId('lobby-story-target')).toHaveAttribute('data-no', '8', { timeout: 15_000 });
       const lead = A.page.getByTestId('lobby-diffs');
       const guest = B.page.getByTestId('lobby-diffs');

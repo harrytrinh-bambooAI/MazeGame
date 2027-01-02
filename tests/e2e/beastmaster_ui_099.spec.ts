@@ -2,7 +2,7 @@
 // Chạy: PW_PORT=5376 npx playwright test --project=chromium --workers=1 tests/e2e/beastmaster_ui_099.spec.ts
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { skipTutorials, waitForMaze } from './helpers';
+import { flagsBefore100, skipTutorials, waitForMaze } from './helpers';
 
 const SHOTS = process.env['SHOTS'] ?? '/Users/harry/.claude/jobs/51cfd598/tmp/ch961-tmp';
 mkdirSync(SHOTS, { recursive: true });
@@ -33,6 +33,7 @@ for (const vp of [{ width: 667, height: 375, sa: [0, 0, 21, 0] }, { width: 932, 
 
     test('không có ?cls4: không thẻ, không chữ Gọi Thú', async ({ page }) => {
       await skipTutorials(page);
+      await flagsBefore100(page);
       for (const [q, n] of [['', 3], ['&cls2&cls3', 5]] as const) {
         await open(page, q, vp.sa);
         await expect(page.locator('.class-card')).toHaveCount(n);
@@ -46,6 +47,7 @@ for (const vp of [{ width: 667, height: 375, sa: [0, 0, 21, 0] }, { width: 932, 
       const errs: string[] = [];
       page.on('pageerror', (e) => errs.push(e.message));
       await skipTutorials(page);
+      await flagsBefore100(page);
       await open(page, '&cls4', vp.sa);
       await expect(page.locator('.class-card')).toHaveCount(4);
       await fits(page);

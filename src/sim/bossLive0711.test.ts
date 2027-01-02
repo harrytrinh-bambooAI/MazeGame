@@ -133,8 +133,8 @@ describe('K-233 (3) bé ngã → boss hồi % máu tối đa', () => {
 });
 
 describe('K-237 combo 3 đòn, tốc đánh/chạy, không tự hồi trong phòng boss', () => {
-  for (const [d, every, spd, mv] of [['medium', 10000, 1.3, 1.15], ['hard', 8000, 1.45, 1.25], ['very_hard', 6000, 1.6, 1.35]] as const)
-    it(`${d}: combo mỗi ${every / 1000} s (400/400/800 ms), nghỉ ÷${spd}, chạy ×${mv}`, () => {
+  for (const [d, every, spd, mv, quick] of [['medium', 10000, 1.3, 1.15, 600], ['hard', 8000, 1.45, 1.25, 400], ['very_hard', 6000, 1.6, 1.35, 400]] as const) // PD-982: Dễ báo trước 600 ms
+    it(`${d}: combo mỗi ${every / 1000} s (${quick}/${quick}/800 ms), nghỉ ÷${spd}, chạy ×${mv}`, () => {
       const b = mk('forest', 10, d, 1).boss!;
       const tele = (now: number) => {
         b.set('telegraph_slam', now, 900);
@@ -144,18 +144,18 @@ describe('K-237 combo 3 đòn, tốc đánh/chạy, không tự hồi trong phò
       b.set('recover', 900, 900);
       expect(b.stateUntil - 900).toBe(Math.round(900 / spd));
       const t0 = every;
-      expect(tele(t0)).toBe(400);
+      expect(tele(t0)).toBe(quick);
       expect(b.hitKind()).toBe('basic');
-      b.set('recover', t0 + 400, 900);
-      expect(b.stateUntil - (t0 + 400)).toBe(Math.round(300 / spd));
-      expect(tele(t0 + 800)).toBe(400);
-      b.set('recover', t0 + 1200, 900);
-      expect(tele(t0 + 1600)).toBe(800);
+      b.set('recover', t0 + quick, 900);
+      expect(b.stateUntil - (t0 + quick)).toBe(Math.round(300 / spd));
+      expect(tele(t0 + 1000)).toBe(quick);
+      b.set('recover', t0 + 1600, 900);
+      expect(tele(t0 + 1900)).toBe(800);
       expect(b.hitKind()).toBe('heavy');
-      b.set('recover', t0 + 2400, 900);
+      b.set('recover', t0 + 2700, 900);
       expect(b.comboStep).toBe(0);
-      expect(tele(t0 + 3400)).toBeGreaterThan(400); // chưa tới nhịp combo kế
-      expect(tele(t0 + 2400 + every)).toBe(400);
+      expect(tele(t0 + 3700)).toBeGreaterThan(quick); // chưa tới nhịp combo kế
+      expect(tele(t0 + 2700 + every)).toBe(quick);
       expect(b.moveMul).toBe(mv);
     });
   it('cờ tắt: nghỉ/tốc không đổi, không combo', () => {

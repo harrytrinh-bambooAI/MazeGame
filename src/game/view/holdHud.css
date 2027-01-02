@@ -1,0 +1,88 @@
+/* «Giữ Cổng»: token của mẫu GIU-CONG-HUD-102 mục 4. */
+.hg-frame, .hg-go, .hg-plate { position: fixed; box-sizing: border-box; z-index: 5; }
+.hg-frame { pointer-events: auto; border: 2px solid #2de2ff; border-radius: calc(8px * var(--k)); background: rgba(20, 18, 43, 0.88); }
+.hg-frame[data-stage='cracked'] { border-color: #ffd23f; }
+.hg-frame[data-stage='breaking'] { border: 2px dashed #ff4d4d; }
+.hg-pic { position: relative; overflow: hidden; background: #6a72b8; border-radius: 4px; }
+.hg-slice { position: absolute; left: 0; }
+.hg-gate { position: absolute; left: calc(8px * var(--k) - 2px); top: calc(5px * var(--k) - 2px); }
+.hg-bar { position: absolute; left: calc(40px * var(--k) - 2px); top: calc(8px * var(--k) - 2px); width: calc(176px * var(--k)); height: calc(15px * var(--k)); box-sizing: border-box; border: 2px solid #f4f1e8; border-radius: 5px; background: #000; overflow: hidden; }
+.hg-frame[data-stage='breaking'] .hg-bar { border-style: dashed; }
+.hg-fill { height: 100%; background: #2de2ff; }
+[data-stage='cracked'] .hg-fill, [data-stage='breaking'] .hg-fill { clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 33%, 100% 55%, calc(100% - 6px) 100%, 0 100%); }
+[data-stage='cracked'] .hg-fill { background: #ffd23f; }
+[data-stage='breaking'] .hg-fill { background: #ff4d4d; }
+.hg-trail, .hg-tick, .hg-crack { position: absolute; top: 0; bottom: 0; }
+.hg-trail { background: #fff; }
+.hg-tick { width: 2px; margin-left: -1px; background: #f4f1e8; opacity: 0.8; }
+.hg-crack { width: 5px; background: #14122b; clip-path: polygon(40% 0, 100% 0, 45% 45%, 100% 55%, 30% 100%, 0 100%, 45% 58%, 0 45%); }
+.hg-crack.c0 { left: 18%; }
+.hg-crack.c1 { left: 8%; }
+.hg-bang { position: absolute; left: calc(25px * var(--k)); top: 0; font: 900 calc(20px * var(--k)) / 1 var(--font, sans-serif); color: #fff; -webkit-text-stroke: 4px #b3121f; paint-order: stroke fill; }
+.hg-marks { position: absolute; left: calc(40px * var(--k) - 2px); top: calc(44px * var(--k) - 2px); height: 0; }
+.hg-mark { position: absolute; left: calc(var(--i, 0) * 20px * var(--k)); width: calc(16px * var(--k)); height: calc(16px * var(--k)); margin-top: calc(-8px * var(--k)); box-sizing: border-box; border-radius: 50%; border: 2px solid #8f96d8; display: flex; align-items: center; justify-content: center; }
+.hg-mark:nth-child(2) { --i: 1; }
+.hg-mark:nth-child(3) { --i: 2; }
+.hg-mark:nth-child(4) { --i: 3; }
+.hg-mark.boss { width: calc(22px * var(--k)); height: calc(22px * var(--k)); margin-top: calc(-11px * var(--k)); margin-left: calc(-1px * var(--k)); }
+.hg-mark.next, .hg-mark.now { border: 3px solid #fff; }
+.hg-mark.now:not(.boss)::after { content: ''; width: 5px; height: 5px; border-radius: 50%; background: #fff; }
+.hg-mark.done { border-color: #9bff3c; background: #9bff3c; color: #14122b; }
+.hg-mark.done:not(.boss)::after { content: '✓'; font: 900 calc(11px * var(--k)) / 1 sans-serif; }
+.hg-foes { position: absolute; right: calc(8px * var(--k) - 2px); top: calc(44px * var(--k) - 2px); transform: translateY(-50%); display: flex; align-items: center; gap: 2px; }
+.hg-foes b { color: #f4f1e8; font: 900 calc(13px * var(--k)) / 1 sans-serif; margin-right: 1px; }
+.hg-foe { position: relative; background: #6a72b8; border-radius: 5px; }
+.hg-foes.later .hg-foe { background: #474d86; }
+.hg-foe .hg-crown { position: absolute; left: 22%; top: -30%; }
+
+.hg-go { padding: 0; border-radius: 50%; border: 4px solid #9bff3c; background: #2c6b12; box-shadow: 0 0 0 3px #14122b; display: flex; align-items: center; justify-content: center; pointer-events: auto; touch-action: none; cursor: pointer; }
+.hg-go svg { width: 52%; height: 52%; }
+.hg-go i { display: none; position: absolute; right: -4px; bottom: -4px; font-style: normal; font-size: 22px; }
+.hg-go.guest { filter: saturate(0.35) brightness(0.75); }
+.hg-go.guest i { display: block; }
+
+.hg-plate { width: 46px; height: 46px; border-radius: 50%; border: 3px solid #2de2ff; background: rgba(20, 18, 43, 0.88); display: flex; align-items: center; justify-content: center; pointer-events: none; font-size: 22px; line-height: 1; white-space: nowrap; }
+.hg-plate.boss { border-color: #b9a7ff; }
+.hg-plate.weak { border-color: #ffd23f; }
+.hg-plate.weak[data-stage='breaking'] { border-color: #ff4d4d; }
+.hg-alert { position: absolute; right: 3px; top: -3px; font: 900 20px / 1 var(--font, sans-serif); color: #fff; -webkit-text-stroke: 4px #b3121f; paint-order: stroke fill; }
+.hg-foes.tight { gap: 1px; }
+.hg-foe .hg-rush { position: absolute; right: -3px; bottom: -4px; outline: 1px solid #14122b; }
+.hg-plate .hg-crown { position: absolute; top: -9px; left: 9px; }
+
+/* PD-1049 (mẫu K-237 mục 4): trong ván giữ, thông báo nhanh đứng ngay trên ▶, tối đa 2 dòng, không viền cam (cam để dành cho báo đòn). */
+body.hold-game .toast.info, body.hold-game .toast.warn { border-color: #8f96d8; }
+body.hold-game .toasts .toast:nth-last-child(n+3), body.hold-game .toasts.one .toast:not(:last-child) { display: none; }
+body.touch-on.hold-game.hold-toast .toasts {
+  top: auto;
+  bottom: calc(var(--hold-toast-b) / var(--ui-z, 1));
+  left: calc(var(--hold-toast-x) / var(--ui-z, 1));
+  right: auto;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 291px; /* câu dài nhất đo được 290,125 px */
+  flex-direction: column-reverse;
+}
+body.touch-on.hold-game.hold-toast .toast {
+  box-sizing: border-box;
+  max-width: 100%;
+  font-size: calc(13px * var(--scale, 1));
+  font-weight: 700;
+  line-height: calc(18px * var(--scale, 1));
+  padding: 5px 10px;
+  text-align: center;
+}
+
+/* «Giữ Đèn» (mẫu K-237): vạch đứng trước icon quái; mũi phía nhóm kế 54×40 (× 1,15 ở màn cao). */
+.hg-sep { width: 2px; height: calc(22px * var(--k)); margin-right: 2px; background: #8f96d8; }
+.hg-side { position: fixed; z-index: 5; width: calc(54px * var(--k)); height: calc(40px * var(--k)); pointer-events: none; }
+.hg-side .hg-card { position: absolute; left: 0; top: 0; }
+.hg-side[data-side='L'] .hg-card { transform: scaleX(-1); }
+.hg-face { position: absolute; left: calc(6px * var(--k)); top: calc(6.5px * var(--k)); width: calc(27px * var(--k)); height: calc(27px * var(--k)); background: #6a72b8; border-radius: 5px; }
+.hg-side[data-side='L'] .hg-face { left: auto; right: calc(6px * var(--k)); }
+.hg-face .hg-crown { position: absolute; left: 22%; top: -34%; }
+.hg-side.nudge[data-side='L'] { animation: hg-nudge-l 300ms ease-out; }
+.hg-side.nudge[data-side='R'] { animation: hg-nudge-r 300ms ease-out; }
+@keyframes hg-nudge-l { 50% { transform: translateX(-4px); } }
+@keyframes hg-nudge-r { 50% { transform: translateX(4px); } }
+@media (prefers-reduced-motion: reduce) { .hg-side.nudge[data-side] { animation: none; } }

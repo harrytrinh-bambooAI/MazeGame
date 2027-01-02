@@ -1,6 +1,6 @@
 // K-251229-385: icon chìa ở HUD (ô nhân vật × N) phải đúng hình chìa trên sàn của vùng đang chơi.
 import { expect, test } from '@playwright/test';
-import { ALL_TUTORIALS } from './helpers';
+import { ALL_TUTORIALS, submitCreate } from './helpers';
 
 const REGIONS = ['forest', 'crystal_mine', 'mist_swamp', 'gear_citadel', 'sun_moon_castle'];
 const SHOT = new Set(['forest', 'crystal_mine', 'gear_citadel']);
@@ -12,7 +12,7 @@ test('HUD: icon chìa trùng icon vật chìa trên map ở mọi vùng', async 
   await page.addInitScript((ids) => localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids, coachDone: ['*'] })), ALL_TUTORIALS);
   await page.goto('/?res=1');
   await page.getByTestId('register-name').fill('Bơ');
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await page.waitForFunction(() => !!window.__mca?.maze(), null, { timeout: 30_000 });
   for (const region of REGIONS) {
     expect(await page.evaluate((r) => window.__mca!.load(`gen:${r}:e2e`, 'ranger', 'seed-1'), region)).toBe(true);

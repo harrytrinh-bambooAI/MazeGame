@@ -6,7 +6,7 @@ const RELAY_PORT = Number(process.env['RELAY_PORT'] ?? 5309);
 test.skip(!RELAY_URL, 'đặt VITE_RELAY_URL=ws://127.0.0.1:5309/lan');
 import { expect, test, type Page } from '@playwright/test';
 import { startRelayServer } from '../../tools/relay/relay-server.mjs';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate, pickMode } from './helpers';
 
 const VPS = [
   { name: '667x375', width: 667, height: 375 },
@@ -34,7 +34,7 @@ for (const vp of VPS) {
         await skipTutorials(page);
         await page.goto('/?res=1');
         await page.getByTestId('register-name').fill(name);
-        await page.keyboard.press('Enter');
+        await submitCreate(page);
         await waitForMaze(page);
         await page.goto('/?res=1&lobby&coop');
         await expect(async () => {
@@ -57,8 +57,10 @@ for (const vp of VPS) {
       await B.getByTestId('key-ok').tap();
       await expect(B.getByTestId('lobby-code')).toBeVisible();
       await expect(A.getByTestId('lobby-start')).toHaveAttribute('data-alone', '0', { timeout: 10_000 });
-      await expect(A.getByTestId('lobby-coop-quest')).toBeVisible({ timeout: 10_000 });
-      await A.getByTestId('lobby-coop-quest').tap();
+      await A.getByTestId('lobby-pick').tap();
+      await expect(A.getByTestId('mode-card-coop')).toBeVisible({ timeout: 10_000 });
+      await A.getByTestId('mode-cancel').tap();
+      await pickMode(A, 'coop');
       await A.getByTestId('lobby-start').tap();
       for (const p of pages) await p.waitForFunction(() => !!window.__mca?.maze(), null, { timeout: 60_000 });
       for (const p of pages) await p.waitForFunction(() => window.__mca!.party()?.net === 'ok', null, { timeout: 30_000 });

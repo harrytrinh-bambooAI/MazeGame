@@ -9,7 +9,7 @@ import { mkdirSync } from 'node:fs';
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { startRelayServer } from '../../tools/relay/relay-server.mjs';
 import { startLanServer } from '../../tools/lan-server.mjs';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate, pickMode } from './helpers';
 
 const SHOTS = process.env['LOBBY_SHOTS'] ?? 'test-results-lobbyoverlap';
 mkdirSync(SHOTS, { recursive: true });
@@ -79,7 +79,7 @@ async function player(browser: Browser, name: string, url: string, pick: string,
   await skipTutorials(page);
   await page.goto('/?res=1');
   await page.getByTestId('register-name').fill(name);
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   if (boss) {
     const xong = MAIN.map((id) => `await app.runCheat('xong ${id}');`).join(' ');
@@ -118,11 +118,11 @@ async function scenario(browser: Browser, o: { tag: string; net: 'internet' | 'l
   const code = await createRoom(A);
   const sweepHost = async (n: number) => {
     const last = n === o.n;
-    await A.page.getByTestId('lobby-mode-free').tap();
+    await pickMode(A.page, 'free');
     await sweep(A.page, `${o.tag} chủ ${n}/${o.n} tự do`, last || n === 2 ? `${o.tag}-host-free-n${n}` : undefined);
-    await A.page.getByTestId('lobby-mode-story').tap();
+    await pickMode(A.page, 'story');
     await sweep(A.page, `${o.tag} chủ ${n}/${o.n} cốt truyện-boss`, last ? `${o.tag}-host-story` : undefined);
-    await A.page.getByTestId('lobby-mode-free').tap();
+    await pickMode(A.page, 'free');
   };
   await sweepHost(1);
   for (const [i, p] of ps.slice(1).entries()) {
@@ -132,9 +132,9 @@ async function scenario(browser: Browser, o: { tag: string; net: 'internet' | 'l
     for (const q of ps.slice(0, n)) await expect(q.page.locator('[data-testid^="member-"][data-away]')).toHaveCount(n, { timeout: 30_000 });
     if (n === 2 || n === 4 || n === o.n) {
       await sweepHost(n);
-      await A.page.getByTestId('lobby-mode-story').tap();
+      await pickMode(A.page, 'story');
       await sweep(p.page, `${o.tag} khách ${n}/${o.n} cốt truyện-boss`, n === o.n ? `${o.tag}-guest-story` : undefined);
-      await A.page.getByTestId('lobby-mode-free').tap();
+      await pickMode(A.page, 'free');
       await sweep(p.page, `${o.tag} khách ${n}/${o.n} tự do`, n === o.n ? `${o.tag}-guest-free` : undefined);
     }
   }

@@ -1,6 +1,7 @@
 // Bộ sưu tập (B13): phần thưởng không có chỉ số — Sổ Tem Đường Về, kỷ vật, danh hiệu, ngoại hình pet, trang trí làng.
 // Tất cả lưu bằng cờ nhân vật (story.json `grants.flags`): `item:*`, `title:*`, `outfit:*`, `pet_skin:*`, `deco:*`. Hàm thuần.
 import type { Content } from '@/content';
+import { HOLD_TITLE_FLAGS } from '../race';
 import type { CharacterRecord } from '../records';
 import type { StatModifier } from './stats';
 
@@ -74,7 +75,9 @@ export function petSkins(content: Content, c: Pick<CharacterRecord, 'flags'>): C
 /** Danh hiệu đang có (hiện dưới tên ở màn chọn người chơi). */
 export function titleOf(c: Pick<CharacterRecord, 'flags'>): string | null {
   if (c.flags['title:nguoi_mo_loi']) return 'Người Mở Lối';
-  return c.flags['title:nguoi_chuyen_thu'] ? 'Người Đưa Thư' : null; // US-090-10 (PD-486): quà L5, không phải kỷ vật nên không cộng chỉ số
+  if (c.flags['title:nguoi_chuyen_thu']) return 'Người Đưa Thư'; // US-090-10 (PD-486): quà L5, không phải kỷ vật nên không cộng chỉ số
+  if (c.flags[HOLD_TITLE_FLAGS.gate]) return 'Người Giữ Cổng'; // US-102 (PD-934): xếp cuối, cũng không cộng chỉ số
+  return c.flags[HOLD_TITLE_FLAGS.lamp] ? 'Người Giữ Đèn' : null; // US-102D: sau Giữ Cổng (AC-102D-6-1)
 }
 
 /** Thuộc tính cộng từ thành tựu đã mở (IN-17) — đưa vào `characterStats` (⚡ Chiến lực). Chưa có cờ nào → rỗng, nên n=1 golden không đổi. */

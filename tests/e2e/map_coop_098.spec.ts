@@ -1,7 +1,7 @@
 // US-098M-6 · màn bản đồ to khi chơi chung: hai máy qua relay LAN cục bộ. Ảnh: đặt MAP_SHOTS=<thư mục>.
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 test.setTimeout(600_000);
 const SHOTS = process.env['MAP_SHOTS'];
@@ -25,7 +25,7 @@ async function newPlayer(browser: Browser, name: string, width: number, height: 
   }, ALL_TUTORIALS);
   await page.goto('/?res=1');
   await page.getByTestId('register-name').fill(name);
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   await page.goto(`/?res=1&lobby&lan=127.0.0.1:${relay.port}`);
   await expect(page.getByTestId('lobby')).toBeVisible({ timeout: 60_000 });

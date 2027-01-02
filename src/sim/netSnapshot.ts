@@ -32,6 +32,8 @@ export interface NetSnap {
   e?: Record<string, Rec>;
   /** K-909: máu tối đa quái, `{mh: [uid]}`. */
   eh?: Record<string, number[]>;
+  /** K-101 L-1: đòn và nhịp quái đang sống, gom `"atk,cdScale": [uid]`; chỉ gửi khi ván đã có bé rời hẳn (`weakened`). */
+  ea?: Record<string, number[]>;
   /** Pet theo chỗ chủ. */
   pt?: Record<string, Rec>;
   /** Boss: số liệu cơ bản `{x,y}` + `r` = trường dữ liệu riêng của module. */
@@ -284,6 +286,8 @@ function enemyRec(e: Enemy, time: number, su = e.slowUntil): Rec {
     l: e.linkUid,
     t: e.transformed,
     a: e.aggro,
+    // «Giữ Cổng» AC-102-4-18: quái phá cổng (không đổi suốt đời con quái); CHỈ khi bật.
+    ...(e.rusher ? { ru: true } : {}),
     // S96-13: mất dấu mục tiêu (dấu "?"); CHỈ khi bật. Tắt gửi ls:false một lần (xem build).
     ...(e.lostSight ? { ls: true } : {}),
     // S97-18 (TECH §5): độc bám quái = [lớp, hạn]; CHỈ khi poisonUntil > time, hết hạn gửi [0,0] một lần (xem build).
@@ -303,6 +307,7 @@ export class NetEncoder {
     h: new Map<number, Rec>(),
     e: new Map<number, Rec>(),
     eh: new Map<number, number>(),
+    ea: new Map<number, string>(),
     pt: new Map<number, Rec>(),
     b: '',
     m: new Map<string, Map<string, string>>(),
@@ -346,6 +351,13 @@ export class NetEncoder {
     }
   }
 
+  /** G1: chỗ `seat` đổi sang bé khác — delta kế gửi trọn bản ghi, kèm số 0 cho các trường chỉ có khi đang bật (máy khách gộp dồn bản ghi). */
+  private swapped = new Set<number>();
+  forgetSeat(seat: number) {
+    this.swapped.add(seat);
+    this.last.pt.delete(seat);
+  }
+
   /** Ảnh delta cho phát sóng (cập nhật phần "đã gửi"). */
   snapshot(): NetSnap {
     return this.build(false, true);
@@ -365,18 +377,19 @@ export class NetEncoder {
     // Anh hùng / quái / pet: bản ghi theo trường, chỉ trường đổi.
     const h: Record<string, Rec> = {};
     for (const x of w.heroes) {
-      const cur = heroRec(x, w.time);
+      const swap = this.swapped.has(x.seat);
+      const cur: Rec = swap ? { isu: 0, st: [0, 0], sdu: 0, ab: [0, 0, 0, 0], abs: '[]', ...heroRec(x, w.time) } : heroRec(x, w.time);
       if (!cur['st'] && L.h.get(x.seat)?.['st']) cur['st'] = [0, 0];
       if (!cur['sdu'] && L.h.get(x.seat)?.['sdu']) cur['sdu'] = 0;
       if (!cur['ab'] && L.h.get(x.seat)?.['ab']) cur['ab'] = [0, 0, 0, 0];
-      const prev = L.h.get(x.seat);
+      const prev = swap ? undefined : L.h.get(x.seat);
       const d = full ? cur : diffRec(prev, cur);
       if (d) h[x.seat] = d;
       // K-251231-990: ảnh đầy đủ riêng cho một máy cho thấy số khác số đã phát → đánh dấu trong nền delta, để số đó đổi ngược lại thì ảnh kế vẫn gửi.
       // Dấu là '?' chứ không xoá (K-260101-39 C-2): các dòng "hết trạng thái → gửi số 0" ở trên cần thấy trường đó ĐÃ từng ra ngoài.
       const ahead = full && !commit && prev ? diffRec(prev, cur) : null;
       if (ahead) L.h.set(x.seat, { ...prev, ...Object.fromEntries(Object.keys(ahead).map((k) => [k, '?'])) } as Rec);
-      if (commit) L.h.set(x.seat, cur);
+      if (commit) L.h.set(x.seat, cur), this.swapped.delete(x.seat);
     }
     if (Object.keys(h).length) out.h = h;
 
@@ -408,13 +421,22 @@ export class NetEncoder {
     // thiếu kit nên số của nó thấp hơn chủ phòng; chủ mới cần đúng số này. Đầy đủ: mọi con; delta: chỉ con mới / đổi. Máy cũ bỏ qua khóa lạ.
     // Không có sàn theo nhân vật (`creep` null) thì máu không phụ thuộc sức đánh → không gửi, ảnh giữ từng byte.
     const eh: Record<string, number[]> = {};
-    for (const en of w.creep ? w.enemies : []) {
+    for (const en of w.creep || w.rules.sendMaxHp ? w.enemies : []) {
       if (!en.alive) continue;
       const mh = qi(en.maxHp);
       if (full || L.eh.get(en.uid) !== mh) (eh[mh] ??= []).push(en.uid);
       if (commit) L.eh.set(en.uid, mh);
     }
     if (Object.keys(eh).length) out.eh = eh;
+    // Như `eh`: chủ mới không đoán lại được đòn / nhịp từ máu (bé thay chỗ, bé rời đổi sàn), nên gửi đúng số. Chưa ai rời: không gửi.
+    const ea: Record<string, number[]> = {};
+    for (const en of w.creep && w.weakened ? w.enemies : []) {
+      if (!en.alive) continue;
+      const hit = `${en.atk},${en.cdScale}`;
+      if (full || L.ea.get(en.uid) !== hit) (ea[hit] ??= []).push(en.uid);
+      if (commit) L.ea.set(en.uid, hit);
+    }
+    if (Object.keys(ea).length) out.ea = ea;
 
     const pt: Record<string, Rec> = {};
     for (const p of w.pets) {
@@ -540,6 +562,7 @@ export interface NetFrame {
   e: Record<string, Rec>;
   /** K-909: uid → máu tối đa ở chủ phòng (rỗng = chủ phòng máy cũ). */
   eh: Record<string, number>;
+  ea: Record<string, string>;
   pt: Record<string, Rec>;
   b: { x: number; y: number } | null;
   /** Trường riêng boss/cơ chế (tích lũy). */
@@ -566,7 +589,7 @@ export interface NetFrame {
   full: boolean;
 }
 
-export const emptyFrame = (): NetFrame => ({ tick: 0, t: 0, h: {}, e: {}, eh: {}, pt: {}, b: null, br: {}, m: {}, pr: [], hs: [], g: new Map(), ch: [], hd: [], kg: [], us: [], qd: [], sl: [], q: {}, tr: [], ct: null, bd: [], bt: [], full: false });
+export const emptyFrame = (): NetFrame => ({ tick: 0, t: 0, h: {}, e: {}, eh: {}, ea: {}, pt: {}, b: null, br: {}, m: {}, pr: [], hs: [], g: new Map(), ch: [], hd: [], kg: [], us: [], qd: [], sl: [], q: {}, tr: [], ct: null, bd: [], bt: [], full: false });
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const num = (v: unknown, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
@@ -600,6 +623,10 @@ export function mergeSnap(prev: NetFrame, snap: Record<string, unknown>): NetFra
   if (isObj(snap['eh'])) {
     f.eh = { ...base.eh };
     for (const [mh, uids] of Object.entries(snap['eh'])) if (Number(mh) > 0) for (const uid of arr<number>(uids, [])) f.eh[uid] = Number(mh);
+  }
+  if (isObj(snap['ea'])) {
+    f.ea = { ...base.ea };
+    for (const [hit, uids] of Object.entries(snap['ea'])) for (const uid of arr<number>(uids, [])) f.ea[uid] = hit;
   }
   const b = snap['b'];
   if (isObj(b)) {
@@ -637,6 +664,8 @@ function setPos(o: { pos: Vec; prev: Vec }, x: number, y: number) {
  */
 export class NetMirror {
   private baseE = new Map<number, Rec>();
+  /** Máu tối đa tự dựng của quái sinh giữa màn (không có trong nền). */
+  private spawnedMax = new Map<number, number>();
   private baseM = new Map<string, Record<string, unknown>>();
   private baseB: Record<string, unknown> = {};
   private cache = new WeakMap<NetFrame, { e: Record<string, Rec>; m: Record<string, Record<string, unknown>>; br: Record<string, unknown> }>();
@@ -760,6 +789,7 @@ export class NetMirror {
         if (!def || typeof c[0] !== 'string') continue;
         e = new Enemy(uid, c[0], def, num(c[2], w.level.level), { x: num(ra['x']), y: num(ra['y']) }, num(c[3]) === 1);
         e.applyParty(w.scale, w.creep); // như host: máu tối đa (thanh máu) và hồi chiêu theo số người
+        this.spawnedMax.set(uid, e.maxHp);
         w.enemies.push(e);
         have.set(uid, e);
       }
@@ -774,7 +804,9 @@ export class NetMirror {
       // K-251231-976: máu tối đa theo chủ phòng (`eh`, K-909) — số máy này tự dựng thiếu kit nên thanh máu lệch. Chủ phòng cũ không gửi: giữ số tự dựng.
       // Chủ phòng chưa gửi `hp` = quái còn nguyên từ lúc dựng màn → đầy máu theo số của chủ phòng, không phải số tự dựng.
       const mh = a.eh[uid];
-      if (mh !== undefined) e.maxHp = mh;
+      // K-260101-01 (B4): khung không có (chủ phòng mới là máy 0.9.6) → về số lúc dựng màn, đừng giữ số của chủ cũ.
+      const built = this.baseE.get(uid)?.['hp'] ?? this.spawnedMax.get(uid);
+      e.maxHp = mh ?? num(built, e.maxHp);
       e.hp = mh !== undefined && a.e[uidS]?.['hp'] === undefined ? mh : num(ra['hp'], e.hp);
       e.state = ENEMY_STATES[num(ra['s'])] ?? e.state;
       const f = num(ra['f']);
@@ -785,6 +817,7 @@ export class NetMirror {
       e.linkUid = num(ra['l'], -1);
       e.transformed = ra['t'] === true;
       e.aggro = ra['a'] === true;
+      e.rusher = ra['ru'] === true;
       e.lostSight = ra['ls'] === true;
       const pz = arr<number>(ra['pz'], [0, 0]); // S97-18: thiếu / rác = không độc
       e.poisonStacks = num(pz[0]);
@@ -856,7 +889,14 @@ export class NetMirror {
         w.beasts.push({ id, kind, form: form as Beast['form'], seat, x: at.x, y: at.y, r, from: 0, until, every: 0, nextAt: 0, dmg: 0, pull: 0, rootMs: 0, markMul: 0, rooted: new Set(), fx: '' });
       }
     }
-    for (const id of a.us) w.usedSafes.add(id);
+    // Thay cả danh sách (chủ phòng xoá dấu của bé đã bị thay chỗ), không chỉ thêm.
+    const us = w.usedSafes;
+    if (us.size !== a.us.length || a.us.some((id) => !us.has(id))) {
+      us.clear();
+      for (const id of a.us) us.add(id);
+    }
+    // Thay cả danh sách: bật đèn sai thứ tự thì chủ phòng TẮT lại, chỉ thêm thì máy khách còn đèn sáng (AC-103Q-2-5).
+    w.questDone.clear();
     for (const id of a.qd) w.questDone.add(id);
     for (const qs of w.quests) {
       const r = a.q[qs.id];
@@ -962,6 +1002,7 @@ export function promoteMirror(mirror: NetMirror, frame: NetFrame, seats: readonl
     if (w.creep) h.gearShieldPct = Math.min(h.gearShieldPct, w.content.combat.liveRules.gearShieldMax); // trần khiên đồ như lúc World dựng (`creepLive`)
   });
   mirror.apply(frame, null, 0, frame.t);
+  w.hostHits = frame.ea; // dùng ở `rebuildCreep`, sau khi đã gỡ ghế rời và gán kit
   w.time = frame.t;
   w.tick = frame.tick;
   for (const h of w.heroes) {
@@ -991,6 +1032,7 @@ export function promoteMirror(mirror: NetMirror, frame: NetFrame, seats: readonl
   w.reseedRng(rngSeed);
   w.restoreSpawnerCounts();
   w.restoreBuffSeq();
+  w.restoreAbsences();
   w.netRefresh();
   return w;
 }

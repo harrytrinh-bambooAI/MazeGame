@@ -15,8 +15,10 @@ export function installViewport() {
     // Bàn phím ảo = viewport nhìn thấy thấp hơn cửa sổ đáng kể → co khung giao diện theo phần nhìn thấy.
     const keyboard = window.innerHeight - vv.height > 120;
     if (keyboard) {
-      root.style.setProperty('--vv-top', `${vv.offsetTop}px`);
-      root.style.setProperty('--vv-h', `${vv.height}px`);
+      // K-260101-43: #ui có zoom --ui-z nên độ dài đặt cho nó bị nhân lên; chia lại để khung đúng bằng phần còn thấy (iPad).
+      const z = Number(root.style.getPropertyValue('--ui-z')) || 1;
+      root.style.setProperty('--vv-top', `${vv.offsetTop / z}px`);
+      root.style.setProperty('--vv-h', `${vv.height / z}px`);
     } else {
       root.style.removeProperty('--vv-top');
       root.style.removeProperty('--vv-h');

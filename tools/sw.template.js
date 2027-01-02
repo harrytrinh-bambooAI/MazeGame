@@ -151,7 +151,7 @@ self.addEventListener('message', (e) => {
         }
         done++;
       }
-      source?.postMessage({ type: 'warmed', total: msg.urls.length, done, failed });
+      source?.postMessage({ type: 'warmed', total: msg.urls.length, done, failed, version: VERSION });
     })(),
   );
 });

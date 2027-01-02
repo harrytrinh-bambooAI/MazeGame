@@ -3,7 +3,7 @@
 // một mình thì 🚀 mờ; 🚀 → đếm 3-2-1 → cả 3 cùng levelId; chip bản đồ khoá khi đếm. Hai cỡ 667×375 và 932×430.
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate, pickRegion, regionIds } from './helpers';
 
 
 let relay: LanServer;
@@ -27,7 +27,7 @@ async function newPlayer(browser: Browser, name: string, size: { width: number; 
   await skipTutorials(page);
   await page.goto('/?res=1');
   await page.getByTestId('register-name').fill(name);
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   if (unlockAll) await page.evaluate(`(async () => { const app = window.__mca.app; app.updateSettings({ cheats: true }); await app.runCheat('movung'); })()`);
   await page.goto(lobbyUrl());
@@ -96,18 +96,18 @@ for (const size of [
       for (const p of all) await expect(p.page.locator('[data-testid^="member-"][data-away]')).toHaveCount(3);
     });
 
-    const ids = await A.page.locator('[data-testid^="lobby-region-"]').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.testid!.replace('lobby-region-', '')));
+    const ids = await regionIds(A.page);
     expect(ids.length).toBeGreaterThan(1);
     const [m1, m2] = [ids[0]!, ids[1]!];
 
     await test.step('đội trưởng chọn / đổi bản đồ → 2 khách đổi theo ≤ 1 s; khách chạm chip không đổi', async () => {
-      await tap(A, `lobby-region-${m2}`);
+      await pickRegion(A.page, m2);
       for (const p of [B, C]) await expect(p.page.getByTestId('lobby-follow')).toHaveAttribute('data-region', m2, { timeout: 2_000 });
-      await tap(A, `lobby-region-${m1}`);
+      await pickRegion(A.page, m1);
       for (const p of [B, C]) await expect(p.page.getByTestId('lobby-follow')).toHaveAttribute('data-region', m1, { timeout: 2_000 });
       for (const p of [B, C]) {
         await expect(p.page.locator('[data-testid^="lobby-region-"]')).toHaveCount(0); // khách không có dãy chọn
-        await p.page.getByTestId('lobby-follow').tap();
+        await p.page.getByTestId('follow-lock').tap();
         await expect(p.page.getByTestId('lobby-follow')).toHaveAttribute('data-region', m1);
       }
       for (const p of all) await expect(p.page.getByTestId('member-map-1')).toHaveAttribute('data-region', m1);
@@ -117,7 +117,7 @@ for (const size of [
     await test.step('🚀 (khách chưa bấm gì) → đếm 3-2-1; chip bản đồ khoá; cả 3 vào cùng levelId', async () => {
       await tap(A, 'lobby-start');
       for (const p of all) await expect(p.page.getByTestId('lobby-count')).toBeVisible({ timeout: 10_000 });
-      await expect(A.page.getByTestId(`lobby-region-${m2}`)).toBeDisabled();
+      await expect(A.page.getByTestId('lobby-place')).toBeDisabled();
       for (const p of all) await waitForMaze(p.page);
       for (const p of all) await p.page.waitForFunction(() => window.__mca!.party()?.net === 'ok', null, { timeout: 30_000 });
       const lv = await Promise.all(all.map(level));

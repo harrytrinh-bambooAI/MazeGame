@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Relay Internet (Fly.io): chỉ WebSocket /lan + GET /healthz. Không phục vụ tệp tĩnh, không chạy game, không lưu gì, không ghi địa chỉ/mã/tin.
 // Cấu hình bằng biến môi trường: PORT (8080), HOST (0.0.0.0), ALLOWED_ORIGINS (phân tách dấu phẩy; bắt buộc khi NODE_ENV=production),
-// ACCOUNTS_DIR (không đặt = KHÔNG có /api/accounts, trả 404), CODE_LEN, LOCK_FAILS, LOCK_MS, IDLE_MS, ROOM_MAX_MS, CODE_COOLDOWN_MS, MAX_ROOMS, FLY_MACHINE_ID. Xem Docs/platform/INTERNET-PLAY.md §1.
+// ACCOUNTS_DIR (không đặt = KHÔNG có /api/accounts, trả 404), CODE_LEN, LOCK_FAILS, LOCK_MS, IDLE_MS, ROOM_MAX_MS, CODE_COOLDOWN_MS, MAX_ROOMS, ROOM_CAP_MAX (tắt nhanh trần phòng: 3..6, đặt rồi khởi động lại), FLY_MACHINE_ID. Xem Docs/platform/INTERNET-PLAY.md §1.
 // Chạy cục bộ: npm run relay   (hoặc: PORT=5246 ALLOWED_ORIGINS=http://localhost:4173 npm run relay)
 import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
@@ -110,6 +110,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       roomMaxMs: num('ROOM_MAX_MS'),
       codeCooldownMs: num('CODE_COOLDOWN_MS'),
       maxRooms: num('MAX_ROOMS'),
+      capMax: num('ROOM_CAP_MAX'),
       accountsDir: process.env.ACCOUNTS_DIR || undefined,
     });
   } catch (e) {

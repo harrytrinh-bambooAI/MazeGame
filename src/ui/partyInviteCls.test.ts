@@ -97,3 +97,17 @@ describe('K-707 P2 · cls2 (Sát Thủ) ở hai cửa đó (cùng lỗ từ 0.9.
     expect(inviteBlock(partyApp([h], { seat: 1, cls: 'mage', f: C2 }, { cls2: true }).app, 1)).toBeNull();
   });
 });
+
+describe('G2 · tổ đủ trần, có bé đã rời hẳn', () => {
+  const R = ['mid', 'soc', 'rseat'];
+  const three: M[] = [0, 1, 2].map((seat) => ({ seat, cls: 'mage', f: R }));
+  const guest: M = { seat: 3, cls: 'mage', f: R };
+  it('mọi máy có `rseat` → ➕ sáng; tổ đủ mà không ai rời → 🚫', () => {
+    expect(inviteBlock(partyApp(three, guest, {}, [1]).app, 3)).toBeNull();
+    expect(inviteBlock(partyApp(three, guest, {}).app, 3)).toBe('🚫');
+  });
+  it('một máy trong phòng là bản cũ → 🚫 như trước', () => {
+    expect(inviteBlock(partyApp([three[0]!, three[1]!, { seat: 2, cls: 'mage', f: OLD }], guest, {}, [1]).app, 3)).toBe('🚫');
+    expect(inviteBlock(partyApp(three, { ...guest, f: OLD }, {}, [1]).app, 3)).toBe('🚫');
+  });
+});

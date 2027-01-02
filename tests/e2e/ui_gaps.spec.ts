@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { TUTORIALS } from '../../src/app/tutorials';
-import { newGameByKeyboard, skipTutorials, waitForMaze } from './helpers';
+import { newGameByKeyboard, skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 // Lấp khoảng trống test của US-UI-07 (Cẩm nang có tranh), US-UI-08 (mọi màn DOM dùng được bằng bàn phím),
 // US-UI-12 (số phiên bản ở tiêu đề / Cài đặt / Tạm dừng) và US-VIS-06 (đồng hồ ngày/đêm trên HUD + nhạc đổi theo).
@@ -30,7 +30,7 @@ async function noVerticalScroll(page: Page, rootSel: string) {
 }
 
 // ---------- US-UI-07 Cẩm nang (Kỹ sư Lan) tra luật bằng tranh ----------
-const PIC_IDS = Object.keys(TUTORIALS);
+const PIC_IDS = Object.keys(TUTORIALS).filter((id) => id !== 'variantBook'); // PD-790: nghề mới thay sách biến thể → thẻ này ẩn
 for (const vp of [
   { width: 667, height: 375 },
   { width: 932, height: 430 },
@@ -49,6 +49,7 @@ for (const vp of [
     await page.keyboard.press('Enter');
     const pics = page.getByTestId('help-pic');
     await expect(pics).toHaveCount(PIC_IDS.length);
+    await expect(page.locator('[data-pic=variantBook]')).toHaveCount(0);
     // Mỗi thẻ có tranh (SVG hoặc hàng biểu tượng) và tên luật.
     const each = await pics.evaluateAll((els) => els.map((e) => ({ art: !!e.querySelector('.ta-svg, .ta-row'), title: e.querySelector('.help-pic-title')?.textContent ?? '', h: e.getBoundingClientRect().height })));
     expect(each.every((x) => x.art && x.title.length > 0)).toBe(true);
@@ -160,7 +161,14 @@ async function kbAudit(page: Page, name: string, rootSel: string, key: 'Tab' | '
   }
   expect(seen.size, `${name}: ${key} chỉ tới ${seen.size}/${firstN} nút đầu`).toBe(firstN);
   if (wrap) {
-  await page.locator(`[data-kb="${r.nav - 1}"]`).focus();
+  // Màn có thể đã vẽ lại nút trong lúc đo (mất dấu data-kb): đánh số lại ngay trước bước vòng, không thì chờ nút không còn tới hết giờ.
+  const last = await page.evaluate((sel) => {
+    const roots = [...document.querySelectorAll<HTMLElement>(sel)].filter((e) => e.getClientRects().length > 0);
+    const nav = [...roots[roots.length - 1]!.querySelectorAll<HTMLElement>('[data-nav]:not([disabled])')].filter((e) => e.getClientRects().length > 0);
+    nav.forEach((e, i) => e.setAttribute('data-kb', String(i)));
+    return nav.length - 1;
+  }, rootSel);
+  await page.locator(`[data-kb="${last}"]`).focus();
   await page.keyboard.press(key);
   const first = await page.evaluate(() => document.activeElement?.getAttribute('data-kb') ?? null);
   expect(first, `${name}: ${key} từ nút cuối không vòng về nút đầu`).toBe('0');
@@ -184,7 +192,7 @@ test('UI-08 · mọi màn chính đi được chỉ bằng bàn phím (Tab, Ente
   counts.register = await kbAudit(page, 'Đăng ký', OVERLAY);
   await page.getByTestId('register-name').focus();
   await page.keyboard.type('Phim');
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   await run(page, `const id = app.store.get().charId; await app.cmd('dev.grant', { gold: 5000, exp: 20000, flags: ['workshop_unlocked', 'recipe:moss_weapon', 'boss:moss_bear'], stacks: { 'mat:moss_shard': 30, 'use:hp_potion': 2 } }); app.bump();`);
 
@@ -205,9 +213,13 @@ test('UI-08 · mọi màn chính đi được chỉ bằng bàn phím (Tab, Ente
 
   // 4) Căn cứ: cửa hàng, xưởng, pet, sưu tập (mọi tab, gồm Sổ Quái/album).
   const charId = await run<string>(page, 'return app.store.get().charId;');
+  await run(page, `await app.openBase(${JSON.stringify(charId)}, 'shop');`);
   for (const tab of ['shop', 'craft', 'pet', 'collection'] as const) {
-    await run(page, `await app.openBase(${JSON.stringify(charId)}, ${JSON.stringify(tab)});`);
+    // Đổi mục bằng bàn phím như người chơi; đổi bằng hàm thì nút đang chọn biến mất, focus rơi về body.
+    await page.getByTestId(`base-tab-${tab}`).focus();
+    await page.keyboard.press('Enter');
     await expect.poll(screen).toBe('base');
+    await expect(page.getByTestId(`base-tab-${tab}`)).toHaveClass(/selected/);
     await page.waitForTimeout(200);
     counts[tab] = await kbAudit(page, `Căn cứ/${tab}`, OVERLAY);
   }

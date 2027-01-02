@@ -2,7 +2,7 @@
 // Relay LAN cục bộ trong tiến trình, ID thử. Chạy: PW_PORT=5486 npx playwright test --project=chromium --workers=1 tests/e2e/host_solo_run_981.spec.ts
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 let relay: LanServer;
 test.beforeAll(async () => {
@@ -27,7 +27,7 @@ async function player(browser: Browser, name: string, solo: boolean): Promise<P>
   await skipTutorials(page);
   await page.goto('/?res=1');
   await page.getByTestId('register-name').fill(name);
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   const p = { ctx, page, name, id: await page.evaluate(() => window.__mca!.app.store.get().charId as string) };
   // solo = có sẵn một lượt dở chơi một mình; không thì xoá sạch ô.

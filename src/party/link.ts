@@ -1,10 +1,12 @@
 // Dây nối ván chơi chung (Giai đoạn 2): HostLink chạy cạnh World chuẩn của host, ClientLink nuôi World phản chiếu của máy khác.
 // Thuần TypeScript (không Phaser/DOM): đồng hồ được truyền vào nên test chạy bằng relay giả + đồng hồ giả.
 import type { LanSession } from '@/net/session';
-import { hostPaused } from '@/net/room';
-import { ENG_FLAG, type AppMsg, type HeroProfile, type SeatBase, type SeatSummary, type StartInfo } from '@/net/protocol';
+import { hostPaused, seatSlot } from '@/net/room';
+import { ENG_FLAG, MAX_MEMBERS, type AppMsg, type HeroProfile, type SeatBase, type SeatSummary, type StartInfo } from '@/net/protocol';
 import { foldEngEvents } from './eng';
 import { TeamTally } from './teamCard';
+import { doneStories, StoryOnce } from './storyOnce';
+import { RewardLog } from './rewardLog';
 import { isMelee } from '@/sim/hero';
 import { coopForParty, enginesForParty, seatFromBase, seatFromSummary } from './summary';
 import { EXTRAP_MAX_MS, extrapolate, INTERP_MIN_MS, JitterMeter } from './interp';
@@ -13,6 +15,8 @@ import { laneOfLoadout } from '@/sim/engines/lanes';
 import { assembleInputs } from '@/sim/party';
 import { BUFF_IDS } from '@/sim/buffs';
 import { MAX_SNAP_BYTES, snapBytes, splitSnap } from './snapSplit';
+import { isHoldLevel } from '@/domain/race';
+import { holdOf } from '@/sim/mechanisms/hold';
 import { emptyFrame, mergeExplored, mergeSnap, NetMirror, promoteMirror, type NetBase, type NetFrame } from '@/sim/netSnapshot';
 import { NO_INPUT, type HeroInput, type SimEvent } from '@/sim/types';
 import { TILE } from '@/sim/grid';
@@ -38,12 +42,16 @@ export function buildPartyWorld(level: LevelDef, content: Content, opts: WorldOp
   return w;
 }
 
+/** TECH-101 T4: trần ghế World của ván (`WorldOptions.partyCap`) = trần lúc tạo phòng: mọi máy như nhau, không đổi suốt đời phòng (mục 3.1). */
+export const partyWorldCap = (room: LanSession['room']): number => room.cap ?? MAX_MEMBERS;
+
 /**
  * Cờ hợp đồng đội của ván. Bé vào giữa ván: ghế của bé đã rời hẳn mang số trống (`vacate`), chủ phòng không tính ghế đó lúc bắt đầu
  * nên máy vào sau cũng bỏ qua (K-260101-10).
  */
 export function partyCoop(info: PartyInfo, room: LanSession['room'], meCoop: boolean): boolean {
-  const late = (info.baseN ?? info.start.seats.length) < info.start.seats.length;
+  if (info.start.cq !== undefined) return meCoop && info.start.cq; // K-260101-329: theo chủ phòng lúc Bắt đầu
+  const late = (info.baseN ?? info.start.seats.length) < info.start.seats.length || !!room.swaps;
   return coopForParty(late ? info.party.filter((ls) => room.members.some((m) => m.seat === ls)) : info.party, room, meCoop);
 }
 
@@ -80,6 +88,15 @@ function forgetLeft(info: PartyInfo, room: LanSession['room'], left: ReadonlySet
   info.party.forEach((ls, seat) => {
     if (ls >= 0 && (left.has(ls) || !room.members.some((m) => m.seat === ls))) info.party[seat] = -1;
   });
+}
+
+/** Ghi bé mới vào chỗ `i` của thông tin ván (sửa tại chỗ: cảnh chơi, thẻ tên, emote giữ cùng mảng). */
+function seatInfo(info: PartyInfo, i: number, ls: number, base: SeatBase, room: LanSession['room']) {
+  info.party[i] = ls;
+  info.profiles[i] = room.members.find((m) => m.seat === ls)?.hero ?? null;
+  const seats = [...info.start.seats];
+  seats[i] = base;
+  info.start = { ...info.start, seats };
 }
 
 /** Bé mới được cấp lại số `ls`: anh hùng cũ mang số đó (máy lỡ tin `leave`) thôi mang. */
@@ -146,6 +163,9 @@ export class HostLink implements LinkCommon {
   private seq = 0;
   /** Thẻ Đội của ván (PartyContext gán bản dùng chung qua các lần đổi vai). */
   tally = new TeamTally();
+  /** TECH-103 N3: như `tally`. */
+  stories = new StoryOnce();
+  rewards = new RewardLog();
   private offs: (() => void)[] = [];
   private endFns = new Set<(why: 'win' | 'quit' | 'closed') => void>();
   private ticks = 0;
@@ -185,6 +205,8 @@ export class HostLink implements LinkCommon {
       const other = world.heroes[seat]?.removed && old && hero && (hero.n !== old.n || hero.cls !== old.cls);
       this.info.profiles[seat] = (other ? old : (hero ?? old)) ?? null;
     });
+    // K-260101-143: chủ mới giữa ván — anh hùng đang bị gỡ thì coi như bạn đó «đang vắng», để `onRoom` trả lại cho bạn đã nối lại trước lúc đổi chủ.
+    for (const r of this.remotes.values()) r.away = !!world.heroes[r.seat]?.removed;
     this.onRoom();
     // Máy nào đã dựng xong màn thì nhận ảnh đầu ngay; máy dựng sau sẽ tự xin (`need`).
     this.sendFull('*');
@@ -229,6 +251,11 @@ export class HostLink implements LinkCommon {
   }
 
   private onMsg(from: number, d: AppMsg) {
+    // K-199 L-4: chủ phòng cũ báo ván này đã thắng / nghỉ trước khi mình lên chủ → kết thúc cho cả đội.
+    if (d.k === 'end') {
+      if (d.g && this.session.wasHost(from) && d.g === this.session.gameId(this.info.start)) this.end(d.why);
+      return;
+    }
     const r = this.remotes.get(from);
     if (!r) return;
     if (d.k === 'in') {
@@ -262,18 +289,22 @@ export class HostLink implements LinkCommon {
 
   /**
    * Bạn `ls` vào giữa ván (v5): relay khoá lại với nhóm mới + báo `seat` cho nhóm + `start` riêng (qua `session.addToParty`), sim thêm anh hùng
-   * (`World.addSeat`), thêm điều khiển từ xa cho chỗ mới và gửi ảnh đầy đủ cho bạn đó. false = không đủ điều kiện (không thay đổi gì).
+   * (`World.addSeat`, hoặc G2 `World.replaceSeat` vào chỗ bé đã rời hẳn), thêm điều khiển từ xa và gửi ảnh đầy đủ cho bạn đó. false = không đủ điều kiện (không thay đổi gì).
    * `seat` do host dựng từ `hello.sum` của bạn (cùng đường `seatFromSummary` như lúc bắt đầu).
    */
   addMember(ls: number, seat: PartySeat, base: SeatBase, sum?: SeatSummary): boolean {
     const w = this.world;
-    if (!w || this.closed || !this.session.addToParty(ls, base)) return false;
-    const i = w.addSeat(seat);
+    const at = seatSlot(this.session.room, this.session.leftSeats, ls);
+    if (!w || this.closed || at === null || !this.session.addToParty(ls, base)) return false;
+    const swap = at < this.info.party.length;
+    const i = swap ? at : w.addSeat(seat);
+    if (swap) {
+      w.replaceSeat(i, seat);
+      this.tally.note({ type: 'seatReplaced', seat: i }); // trước ảnh đầy đủ gửi bạn mới: số của bé cũ không đi kèm
+    }
     this.engJoin(w, i, ls, sum);
     dropReused(this.info, ls);
-    this.info.party.push(ls);
-    this.info.profiles.push(this.session.room.members.find((m) => m.seat === ls)?.hero ?? null);
-    this.info.start = { ...this.info.start, seats: [...this.info.start.seats, base] };
+    seatInfo(this.info, i, ls, base, this.session.room);
     (this.sums as (SeatSummary | undefined)[])[i] = sum;
     this.remotes.set(ls, { lobbySeat: ls, seat: i, mx: 0, my: 0, revive: false, at: 0, lastTick: -1, attack: false, interact: false, skill: null, help: null, away: false });
     this.sendFull(ls);
@@ -300,8 +331,9 @@ export class HostLink implements LinkCommon {
     if (this.session.room.phase === 'closed') return this.finish('closed');
     if (this.session.room.host !== this.session.room.me) return; // đã chuyển quyền cho máy khác: PartyContext sẽ đổi sang client
     // Ghế của bé đã rời hẳn: gỡ anh hùng và điều khiển từ xa, kẻo bé mới trùng số ghế "nối lại" thành anh hùng cũ.
+    // TECH-101 T5: relay đã giữ ghế đủ 150 s mới báo `leave`, nên sim không cần đồng hồ riêng.
     this.info.party.forEach((ls, seat) => {
-      if (ls < 0) w.removeSeat(seat);
+      if (ls < 0) w.retireSeat(seat);
     });
     for (const [ls, r] of this.remotes) if (this.info.party[r.seat] !== ls) this.remotes.delete(ls);
     for (const m of this.session.room.members) {
@@ -328,11 +360,36 @@ export class HostLink implements LinkCommon {
    * K-745: bạn lên cấp / đổi đồ giữa ván → máy đó gửi lại `hello.sum`; áp vào anh hùng chuẩn theo đúng luật máy chủ phòng dùng cho chính mình
    * (lên cấp: đầy máu + mana; đổi đồ: giữ tỉ lệ máu). Đang ngã thì không đụng máu.
    */
+  /**
+   * K-260101-347: chủ mới (vừa tải lại) chưa có tóm tắt của bạn đang vắng lúc lên thay, anh hùng đó mới dựng từ phần cơ bản.
+   * Lời chào đầu tiên tới thì trang bị đủ như `promoteMirror` (đồ, vũ khí, chiêu, nghề), trả lối cỗ máy và tính lại quái theo bé.
+   */
+  private fitSum(w: World, i: number, ls: number, hero: HeroProfile | null, sum: SeatSummary) {
+    (this.sums as (SeatSummary | undefined)[])[i] = sum;
+    this.info.profiles[i] = hero;
+    const h = w.heroes[i]!;
+    const s = seatFromSummary(sum);
+    const hpRatio = h.hp / h.maxHp;
+    h.applyGear(s.gear);
+    if (s.weapon) h.weapon = s.weapon;
+    if (s.hasShield !== undefined) h.hasShield = s.hasShield;
+    if (s.skills) h.skills = s.skills;
+    if (w.classKit && s.kit) h.applyKit(s.kit);
+    if (w.creep) h.gearShieldPct = Math.min(h.gearShieldPct, w.content.combat.liveRules.gearShieldMax);
+    const t = s.stats!;
+    Object.assign(h, { maxHp: t.hp, maxMana: t.mana, atk: t.atk, def: t.def, speed: t.speed });
+    if (h.state !== 'down') h.hp = Math.max(1, Math.round(t.hp * hpRatio));
+    h.mana = Math.min(h.mana, t.mana);
+    this.engJoin(w, i, ls, sum);
+    w.rebuildCreep({}, true);
+  }
+
   private applySum(w: World, m: { seat: number; hero: HeroProfile | null; sum?: SeatSummary }) {
     const r = this.remotes.get(m.seat);
     const old = r && this.sums[r.seat];
-    if (!r || !old || !m.sum || m.sum === old) return;
+    if (!r || !m.sum || m.sum === old) return;
     if (w.heroes[r.seat]!.removed) return; // K-774: bé đã rời hẳn, bé mới trùng số ghế không được đè tóm tắt (Thẻ Đội)
+    if (!old) return this.fitSum(w, r.seat, m.seat, m.hero, m.sum);
     const level = m.hero?.lv ?? 0;
     const up = level > (this.info.profiles[r.seat]?.lv ?? Infinity);
     (this.sums as (SeatSummary | undefined)[])[r.seat] = m.sum;
@@ -421,6 +478,10 @@ export class HostLink implements LinkCommon {
     let d = w.netSnapshot();
     const ev = foldEngEvents(w.takeNetEvents(), (s) => w.engines?.lanes[s]?.kind ?? '').map((e) => (e['type'] === 'exitReached' && !this.exitOk() ? { type: 'hint', text: 'waitExit' } : e));
     for (const e of ev) this.tally.note(e as unknown as SimEvent);
+    // N3: chủ phòng nhận sự kiện thẳng từ World; ghi «đã trao» để lỡ xuống làm khách không trao lần nữa.
+    for (const e of ev as unknown as SimEvent[]) if (e.type === 'storyComplete') this.stories.first(e.storyId);
+    this.rewards.note(ev as unknown as SimEvent[], w.heroes.length);
+    for (const e of ev as unknown as SimEvent[]) this.rewards.first(e);
     let whole = false;
     let rest: Record<string, unknown> | null = null;
     if (full) {
@@ -439,7 +500,8 @@ export class HostLink implements LinkCommon {
     }
     const n = this.seq++;
     this.send({ k: 'snap', n, ...(whole ? { full: true } : {}), d: d as unknown as Record<string, unknown>, ...(ev.length ? { ev } : {}), ...(full ? this.tallyField() : {}) }, '*');
-    if (rest) this.send({ k: 'snap', n, full: true, d: rest }, '*');
+    // K-260101-347: delta bị chia đã dùng thêm số → phần đầy đủ mang số MỚI NHẤT, kẻo khách tưởng mất tin, xin lại và bỏ sự kiện đang chờ.
+    if (rest) this.send({ k: 'snap', n: this.seq - 1, full: true, d: rest }, '*');
   }
 
   private sendFull(lobbySeat: number | '*') {
@@ -448,13 +510,17 @@ export class HostLink implements LinkCommon {
     this.stats.fulls++;
     // Ảnh đầy đủ gửi riêng một máy KHÔNG tiêu số thứ tự phát sóng (máy khác sẽ thấy lỗ hổng → xin ảnh đầy đủ lại → bão `need`): mang số của tin phát sóng gần nhất.
     const n = lobbySeat === '*' ? this.seq++ : Math.max(0, this.seq - 1);
-    this.send({ k: 'snap', n, full: true, d: this.fittingFull(w) as unknown as Record<string, unknown>, ...this.tallyField() }, lobbySeat);
+    const d = this.fittingFull(w) as unknown as Record<string, unknown>;
+    this.send({ k: 'snap', n, full: true, d, ...this.tallyField() }, lobbySeat);
+    // TECH-103: sổ thưởng đi thành một phần chỉ trộn thêm (như phần chia của K-915): không loại tin mới, không đẩy ảnh quá trần.
+    const rw = this.rewards.dump();
+    if (rw.length) this.send({ k: 'snap', n, full: true, d: { tick: d['tick'], t: d['t'] }, rw }, lobbySeat);
   }
 
   /** K-260101-16: bé vào giữa / tải lại không tự đếm được phần đã qua. Phòng không ai vào giữa: không gửi gì thêm. */
   private tallyField(): { tl?: number[][] } {
     const { start, baseN } = this.info;
-    return start.seats.length > (baseN ?? start.seats.length) ? { tl: this.tally.dump() } : {};
+    return start.seats.length > (baseN ?? start.seats.length) || this.session.room.swaps ? { tl: this.tally.dump() } : {};
   }
 
   /** Ảnh đầy đủ; sắp quá trần thì dùng bản nén (bỏ trường còn như lúc dựng màn). Dưới trần thì giữ nguyên như cũ. */
@@ -475,10 +541,31 @@ export class HostLink implements LinkCommon {
     }
   }
 
+  /** Sổ thưởng kèm số liệu ván: bé tải lại trang nhận đủ ở sảnh (K-260101-291). */
+  private finalRewards() {
+    const w = this.world;
+    if (!w) return this.rewards.dump();
+    const elite = w.level.spawns.flatMap((s) => {
+      const d = w.level.quests?.find((q) => q.id === s.questId)?.difficulty;
+      return d ? [[s.id, d] as const] : [];
+    });
+    return this.rewards.final(w.heroes.length, {
+      regionId: w.level.regionId,
+      level: w.level.level,
+      chestsTotal: w.chests.length,
+      chestsOpened: w.chests.filter((c) => c.opened).length,
+      questsTotal: w.quests.length,
+      questsDone: w.quests.filter((q) => q.done).length,
+      elite: Object.fromEntries(elite),
+      ...(isHoldLevel(w.level.id) ? { round: holdOf(w).round } : {}),
+    });
+  }
+
   /** Báo cả đội ván kết thúc. */
   end(why: 'win' | 'quit') {
     if (this.closed) return;
     // 'all': bé đang chờ ⏳ cũng nghe; mở khoá phòng ở relay để cả phòng về sảnh (không rời phòng).
+    this.session.ended(why, this.info.start, doneStories(this.world?.quests ?? []), this.finalRewards()); // K-199: hai tin dưới gửi một lần — đứt mạng thì phiên gửi bù
     this.session.sendApp({ k: 'end', why }, 'all');
     this.session.unlock();
     this.finish(why);
@@ -503,6 +590,8 @@ export class HostLink implements LinkCommon {
 export class ClientLink implements LinkCommon {
   readonly role = 'client' as const;
   tally = new TeamTally();
+  stories = new StoryOnce();
+  rewards = new RewardLog();
   private frames: NetFrame[] = [];
   private newest: NetFrame | null = null;
   /** Ảnh liền trước `newest` (để tính vận tốc đoán trước). */
@@ -618,7 +707,11 @@ export class ClientLink implements LinkCommon {
     const f = this.newest!;
     // Cỗ máy như chủ phòng đầu (`enginesForParty`). Bạn đã rời phòng không còn cờ ở relay → suy từ tóm tắt đã gửi (có `eng` ⇔ có cờ).
     const { me, members } = this.session.room;
-    const all = this.info.party.map((ls, i) => members.find((m) => m.seat === ls) ?? ({ seat: ls, f: sums[i]?.eng !== undefined ? [ENG_FLAG] : [] } as unknown as (typeof members)[number]));
+    // K-260101-347: bạn chưa chào trang này (vắng lúc mình tải lại) thì theo chủ phòng lúc Bắt đầu (`en`), không tắt cỗ máy cả đội; lane trả khi bạn chào (`fitSum`).
+    const all = this.info.party.map((ls, i) => {
+      const m = members.find((x) => x.seat === ls);
+      return m?.f ? m : ({ seat: ls, f: sums[i]?.eng !== undefined || (!sums[i] && this.info.start.en) ? [ENG_FLAG] : [] } as unknown as (typeof members)[number]);
+    });
     const engines = enginesForParty(this.mirror!.w.content, sums, this.info.party, { me, members: all });
     const world = promoteMirror(this.mirror!, f, seats, `${this.info.start.seed}:host:${f.tick}`, engines);
     world.viewSeat = this.info.mySeat;
@@ -656,17 +749,27 @@ export class ClientLink implements LinkCommon {
   }
 
   private onMsg(from: number, d: AppMsg) {
-    if (from !== this.session.room.host) return; // chỉ nghe host
-    if (d.k === 'end') return this.finish(d.why);
+    // Chỉ nghe host; K-260101-307: ở sảnh mà mình vừa lên chủ thì nghe tin kết ván (đúng `g`) của bạn giữ sổ.
+    const r = this.session.room;
+    if (from !== r.host && !(d.k === 'end' && d.g && r.phase === 'lobby' && r.me === r.host)) return;
+    if (d.k === 'end') {
+      if (!d.g || d.g === this.session.gameId(this.info.start)) {
+        this.stories.pending(this.pendingEvents());
+        this.stories.later(d.q ?? [], this.fromStart());
+        this.rewards.pending(this.pendingEvents());
+        this.laterRewards(d.rw);
+        this.finish(d.why);
+      }
+      return;
+    }
+    if (d.k === 'seat' && d.n) return this.swapSeat(d.i, d.ls, d.base, d.n);
     if (d.k === 'seat') {
       // v5: bạn vào giữa ván. Idempotent: chỉ nhận đúng chỗ kế tiếp (bạn mới tự dựng đủ chỗ từ `start`, nên `seat` tới trễ bị bỏ qua).
       const w = this.world;
       if (!w || d.i !== this.info.party.length || w.heroes.length !== d.i) return;
       w.addSeat(seatFromBase(d.base));
       dropReused(this.info, d.ls);
-      this.info.party.push(d.ls);
-      this.info.profiles.push(this.session.room.members.find((m) => m.seat === d.ls)?.hero ?? null);
-      this.info.start = { ...this.info.start, seats: [...this.info.start.seats, d.base] };
+      seatInfo(this.info, d.i, d.ls, d.base, this.session.room);
       return;
     }
     if (d.k !== 'snap') return;
@@ -708,11 +811,29 @@ export class ClientLink implements LinkCommon {
       if (this.frames.length > 16) this.frames.shift();
       if (d.ev?.length) this.pendingEv.push({ t: frame.t, ev: d.ev as unknown as SimEvent[] });
       for (const e of d.ev ?? []) this.tally.note(e as unknown as SimEvent);
+      if (d.ev?.length) this.rewards.note(d.ev as unknown as SimEvent[], w.heroes.length);
+      this.laterRewards(d.rw);
       if (d.tl) this.tally.load(d.tl); // sau `ev`: bảng của chủ phòng đã gồm sự kiện trong chính tin này
       this.itemWait?.();
     } catch {
       this.stats.applyErrors++;
       this.requestFull();
+    }
+  }
+
+  /**
+   * G2: chỗ `i` sang bé mới. `room.swaps` (phiên cập nhật SAU bộ nghe này) cho biết đã thay chưa — chủ phòng gửi lại khi máy này nối lại.
+   * Khung cũ trong bộ đệm còn mang bé trước → bỏ phần chỗ đó, kẻo đè lên bé mới; ảnh kế của chủ phòng gửi trọn bản ghi.
+   */
+  private swapSeat(i: number, ls: number, base: SeatBase, n: number) {
+    if (i === this.info.mySeat || i >= this.info.party.length || n <= (this.session.room.swaps?.[i] ?? 0)) return;
+    this.world?.replaceSeat(i, seatFromBase(base)); // màn chưa dựng xong: chỉ sửa thông tin, World dựng từ `start` mới
+    dropReused(this.info, ls);
+    seatInfo(this.info, i, ls, base, this.session.room);
+    for (const f of [this.newest, this.prevNewest, ...this.frames]) {
+      if (!f) continue;
+      delete f.h[i];
+      delete f.pt[i];
     }
   }
 
@@ -755,7 +876,27 @@ export class ClientLink implements LinkCommon {
     }
     const out: SimEvent[] = [];
     while (this.pendingEv.length && this.pendingEv[0]!.t <= this.renderT) out.push(...this.pendingEv.shift()!.ev);
-    return out;
+    // N3: nối lại thì ảnh đủ bước mà sự kiện đã lỡ → tự trao; sự kiện thật của chuyện đã trao thì bỏ.
+    const fresh = [...this.rewards.take(), ...out.filter((e) => (e.type === 'storyComplete' ? this.stories.first(e.storyId) : this.rewards.first(e)))];
+    for (const id of this.stories.see(w.quests, this.fromStart())) fresh.push({ type: 'storyComplete', storyId: id });
+    return fresh;
+  }
+
+  /** Sự kiện đã nhận, chưa tới giờ hiện. */
+  pendingEvents(): SimEvent[] {
+    return this.pendingEv.flatMap((p) => p.ev);
+  }
+
+  /** Sổ gửi bù: bé thay chỗ người khác không nhận phần của bé cũ. */
+  private laterRewards(list: Extract<AppMsg, { k: 'snap' }>['rw']) {
+    const i = this.info.mySeat;
+    if (list && !this.session.room.swaps?.[i] && this.session.ownsSeat) this.rewards.later(list, i);
+  }
+
+  /** Bé này ngồi ghế từ lúc dựng màn (không phải vào giữa ván). */
+  fromStart(): boolean {
+    const i = this.info.mySeat;
+    return i < (this.info.baseN ?? this.info.start.seats.length) && !this.session.room.swaps?.[i] && this.session.ownsSeat;
   }
 
   /** Bạn và quái: hết ảnh mới thì đẩy thêm `over` ms theo vận tốc giữa hai ảnh cuối (chính mình do smoothSelf lo). */
@@ -899,6 +1040,11 @@ export class ClientLink implements LinkCommon {
     this.session.sendApp({ k: 'in', tick: this.seq++, mx: r2(a.mx), my: r2(a.my), f }, this.info.party[this.hostSeatIndex()] ?? 0);
     a.attack = a.interact = false;
     a.skill = null;
+  }
+
+  /** K-260101-156: chủ phòng đang nghe được không. `potion` chỉ gửi một lần, không ai gửi bù → chỉ trừ bình khi chắc. */
+  hostReachable(): boolean {
+    return this.state() === 'ok' && !this.session.room.members.some((m) => m.seat === this.session.room.host && m.away);
   }
 
   /** Đã uống bình của mình: báo host hồi máu (client đã tự trừ bình). */

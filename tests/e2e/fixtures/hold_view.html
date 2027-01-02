@@ -1,0 +1,63 @@
+<!doctype html>
+<!-- Trang xem thử C11 (K-260101-91): hình «Giữ Cổng» với dữ liệu GIẢ. Chỉ chạy ở máy chủ dev, không vào bản dựng. -->
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<base href="/" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Giữ Cổng · xem thử</title>
+<style>html, body { margin: 0; height: 100%; background: #080a12; overflow: hidden } #g { width: 100vw; height: 100vh } body.gray #g { filter: grayscale(1) }</style>
+</head>
+<body>
+<div id="g"></div>
+<script type="module">
+  import Phaser from 'phaser';
+  import { getContent } from '/src/content/index.ts';
+  import { HOLD_LAYOUT, holdLevel } from '/src/sim/holdMap.ts';
+  import { Tile, TILE } from '/src/sim/grid.ts';
+  import { createHoldView, holdLayout } from '/src/game/view/mech/hold.ts';
+  import { RES } from '/src/game/config.ts';
+
+  const q = new URLSearchParams(location.search);
+  if (q.has('gray')) document.body.classList.add('gray');
+  const manifest = await (await fetch('assets/manifest.json')).json();
+  const level = holdLevel('hold:gate:forest:1', 'forest', 1);
+  const heroes = [[13, 7], [14, 4], [15, 12]].map(([tx, ty]) => ({ pos: { x: (tx + 0.5) * TILE, y: (ty + 0.5) * TILE } }));
+  const snap = { ph: q.get('ph') ?? 'prep', wave: 2, round: 1, hp: Number(q.get('hp') ?? 100), size: 3, sent: Number(q.get('sent') ?? 0), counted: [true, true, false] };
+  const WANT = new Set(['tiles_forest', 'props_hold', 'creep_soi_thep', 'creep_bo_phao', 'creep_te_te', 'icons_portraits', 'mage_f', 'guardian_m']);
+
+  class Preview extends Phaser.Scene {
+    preload() {
+      this.load.json('asset-manifest', 'assets/manifest.json');
+      for (const a of manifest.atlases) if (WANT.has(a.group ?? a.key)) this.load.atlas(a.key, `assets/${a.png[RES]}`, `assets/${a.json[RES]}`);
+    }
+    create() {
+      this.app = { store: { get: () => ({ settings: { reduceMotion: q.has('reduce') } }) }, character: { classId: 'mage', gender: 'female' } };
+      this.mySeat = 0;
+      this.party = { info: { profiles: [null, { cls: 'guardian', g: 'm' }, null] } };
+      const has = (key, frame) => this.textures.exists(key) && this.textures.get(key).has(frame);
+      const put = (group, frame, x, y, depth) => {
+        const a = manifest.atlases.find((a) => (a.group ?? a.key) === group && has(a.key, frame));
+        return a && this.add.image(x, y, a.key, frame).setScale(1 / RES).setDepth(depth);
+      };
+      const g = level.grid;
+      for (let y = 0; y < g.h; y++)
+        for (let x = 0; x < g.w; x++)
+          put('tiles_forest', g.get(x, y) === Tile.Wall ? 'wall_top_15' : `floor_${(x * 7 + y * 3) % 3}`, (x + 0.5) * TILE, (y + 0.5) * TILE, 0);
+      for (const [i, group] of ['mage_f', 'guardian_m', 'mage_f'].entries()) put(group, 'idle_down/00', heroes[i].pos.x, heroes[i].pos.y - 24, 100 + heroes[i].pos.y);
+      const world = { content: getContent(), level, heroes };
+      const view = createHoldView(this, world, snap, holdLayout(HOLD_LAYOUT));
+      const cam = this.cameras.main;
+      // `map`: thấy cả map. Mặc định: đúng độ phóng trong ván (1), canh vào cổng; `door`: canh vào cửa quái.
+      if (q.has('map')) cam.setZoom(720 / (g.h * TILE)).centerOn((g.w * TILE) / 2, (g.h * TILE) / 2);
+      else if (q.has('door')) cam.centerOn(8 * TILE, 5 * TILE);
+      else cam.centerOn(13.5 * TILE, 7.5 * TILE);
+      view.update(0, 1000);
+      // Bài e2e tự bước đồng hồ view để chụp đúng lúc.
+      window.__hold = { snap, step: (now) => (view.update(0, now), view.state()) };
+    }
+  }
+  new Phaser.Game({ type: Phaser.CANVAS, parent: 'g', backgroundColor: '#080a12', scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, width: 1280, height: 720 }, scene: Preview });
+</script>
+</body>
+</html>

@@ -3,7 +3,355 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chạy thử hồi quy bản 0.9.5 trước phát hành: trần quái chơi một mình (Đầm đúng 45 con), cây Trấn Phái vòng của Hộ vệ, Pháp sư, Xạ thủ, mua nút lớn đổi chỉ số trong Balo, golden 35/35 giữ nguyên: không có lỗi mới, phát hành được; 2 ca đỏ có sẵn từ bản trước, đã ghi để sửa (Tiara, K-251230-543)
+- Đo lại trần quái chơi một mình (Đầm 45, Thành 55) trên trình duyệt thật (20 lượt, bé chỉ đánh quái nhìn thấy): không lượt nào kẹt, bị hạ nhiều nhất 6 (trước đó có lượt hạ 8), nên mục AC-4 đạt (K540).
+- Đo lại bản cân bằng 0.9.4 trên trình duyệt thật (45 lượt, bé chỉ đánh quái nhìn thấy): Nhật Nguyệt hạ trung vị 0/0/1 (trước 8/7/8), Thành hết chậm, mọi ngưỡng số hạ và thời gian đạt; còn 3 lượt kẹt 8 hạ ở hai mê cung quái dày (Đầm s3, Thành s2) nên chưa đạt cổng.
+- Xác nhận sửa quái Mỏ→Thành bớt mạnh trên trình duyệt thật (30 lượt bé biết đánh, đồ đúng cấp): số lần bị hạ trung vị Mỏ 0,5, Đầm 1,5, Thành 2,5, Rừng cấp 5: 1 (trước đó 4–8); còn 6 lượt chưa xong màn, Nhật Nguyệt vẫn 8 (chuyển thẻ 0.9.4); bé cấp 1 ở rừng vẫn 0 lần bị hạ.
+- Bộ test case 0.9.3 đợt 2 lên bản 1.06: chốt theo quyết định mới của chủ sản phẩm, tổ nhiều bé không vào Thử Luyện, thua ở tổ thì về điểm an toàn, chỉ chơi một mình mới về Làng và tiến độ về 0 (bỏ chỗ chờ trả lời).
+- Bộ test case 0.9.3 đợt 2 lên bản 1.05: ca thua màn của tổ 2 bé ghi theo quan sát thật (tổ chưa vào được Thử Luyện, thua thì về điểm an toàn, chỉ chơi một mình mới về Làng; đích cuối chờ Mia chốt), ca golden 9-14 trỏ đúng bản ghi Ben soát; vẫn 107 / 107, không thêm ca (June, K-251230-500).
+- Xác nhận sửa lỗi bé cấp 1 bị hạ liên tục ở camp đầu rừng: bé biết đánh và uống máu không còn bị hạ lần nào ở 3 nghề × 3 hạt giống (trước đó 6–8 lần); riêng bé chỉ chạy không đánh vẫn bị hạ 5–8 lần, và ở màn đầu các vùng 2–5 bé biết đánh vẫn bị hạ trên 5 lần ở hầu hết lượt đo (Helen, K-251230-495).
+- Bộ test case 0.9.3 khớp bản story mới: thẻ nhiệm vụ đội «Hai Đèn» chỉ hiện biểu tượng 🎁, không in số kinh nghiệm / vàng (test case đợt 2 lên 1.04, đợt 1 lên 1.02; không thêm ca, vẫn 107 / 107 và 82 / 82 yêu cầu có ca) (June, K-251230-494)
+- Bộ test case 0.9.3 đợt 2 lên bản 1.03, khớp bản story mới: ca đếm chữ hộp cảnh báo boss, bảng nhiệm vụ 8 ca, thưởng nhiệm vụ đội chỉ lần đầu (làm lại không cộng, không phạt), và 4 biểu tượng vai ✋ 💡 🚩 👀 (June, K-251230-491)
+- Chạy thử đợt 2 của 0.9.3 phần boss tinh anh, bảng buff trên màn hình và dòng thưởng ở khung chọn màn: 38 / 41 ca đã chạy, 0 lỗi game, 2 ca điểm Trấn Phái chờ chủ dự án duyệt, 1 ca nhiều bé chờ lượt sau (Tiara, K-251230-467).
+- Báo cáo bé cấp 1 ở camp đầu rừng đầu tiên: bé chơi biết lùi và uống máu vẫn bị hạ 6–8 lần trong chưa tới 3 phút ở cả 3 hạt giống và 3 nghề, không qua được camp; hồi sinh ở cách quái 8 ô, bất tử 2 giây, quái được đặt lại đầy máu; ghi bug để Mia cân bằng (Helen, K-251230-469).
+- Bộ test case 0.9.3 đợt 2 bản 1.02 đã được trưởng nhóm kiểm thử duyệt (June): đối chiếu 34 ca cây Trấn Phái với bản vẽ cây mới, chốt tổng điểm mở hết 24 / 22 / 22 và ngưỡng 1 % khác biệt ảnh, ghi 5 chỗ lệch chữ giữa bản vẽ và yêu cầu để sửa; vẫn chờ chủ dự án duyệt nên chưa chạy (K-251230-476).
+- Báo cáo dò sàn kiểm thử 0.9.3: các ca đỏ là do kỳ vọng/đo của bài kiểm và tải máy, không phải lỗi game; còn bot E3 chập chờn từ 0.9.2 (June K-251230-420).
+- Bộ test case 0.9.3 đợt 2 bản 1.01 (khớp yêu cầu bản 1.01: sửa 13 ca theo yêu cầu đã đổi, viết 34 ca cho cây Trấn Phái vòng 1 cây mỗi nghề và bảng so sánh chỉ số, đánh dấu chờ chủ dự án duyệt nên chưa chạy, thêm ca chạy lại bài kiểm HUD buff; còn 138 ca, 107/107 yêu cầu có ca, game không đổi) (Anna, K-251230-471).
+- Bộ test case 0.9.3 đợt 2 bản 1.00 (73 yêu cầu → 102 ca: 73 ca theo từng yêu cầu, 10 ca chéo, 13 ca hồi quy, 6 ca cổng phát hành; chia 3 lô): 4 boss tinh anh và hộp cảnh báo thử luyện, HUD buff, dòng thưởng ở khung chọn màn phụ / boss, nhiệm vụ đội, nhiệm vụ Rừng, huy hiệu vai, kiểm không rò phần dời 0.9.4; phần tab Trấn Phái và so sánh chỉ số chờ thiết kế cây mới; sửa bộ test case đợt 1 lên bản 1.01 (6 ca theo góp ý vòng chạy lô 1 và các quyết định mới); game không đổi, chỉ thêm tài liệu
+- Kiểm thử 0.9.3 đợt 1 lô 2 (37 ca: số rơi đồ / bình / sách / vàng / kinh nghiệm và mảnh boss, dữ liệu Trấn Phái mới, bảo toàn bản lưu 0.9.2, golden, nền kiểm): 25 đạt, 12 đạt có ghi chú, 0 lỗi, không mở lỗi mới; game không đổi, chỉ thêm tài liệu và bằng chứng
+- Kiểm thử 0.9.3 đợt 1 lô 1 (45 ca: chọn người / đăng ký, nút cảm ứng, bảng nhiệm vụ, tài khoản, tab Căn cứ): 35 đạt, 7 đạt có ghi chú, 3 chưa đạt (đăng ký khi đủ 3 tên có hồ sơ thì ô tên rỗng và không báo gì; nút cửa bảng nhiệm vụ thiếu tên vùng khi đọc bằng trình đọc màn hình; màn chọn người 812×375 cuộn 15 px từ 4 hồ sơ, có sẵn từ 0.9.2); game không đổi, chỉ thêm báo cáo và bằng chứng.
+- Bộ test case 0.9.3 đợt 1 bản 1.00 (82 yêu cầu → 118 ca: 82 ca theo từng yêu cầu, 14 ca chéo, 16 ca hồi quy, 6 ca cổng phát hành; chia 3 lô cho người kiểm thử): vào game một chạm, nút kỹ năng cảm ứng, HUD gọn, nhật ký nhiệm vụ 3 cột, số rơi mới, dữ liệu Trấn Phái; chưa chạy, game không đổi, chỉ thêm tài liệu
 
+## [1.0.2] · 2027-01-02
+**Tóm tắt**
+
+- 🗺️ Tạo phòng là chọn cách chơi và nơi chơi bằng hình, có giọng đọc.
+- 👑 Bạn vào phòng nhìn thấy đúng trò đội trưởng đang chọn.
+- ⏳ Vào phòng lúc cả đội đang chơi: thấy thẻ trò của ván đó, chạm để xem cách chơi.
+- 💾 Đội trưởng rời đội hay tải lại, trò và mức trùm đã chọn ở sảnh vẫn còn.
+- 🌀 Tạo phòng mới thì bắt đầu ở Mê cung tự do, không dính lựa chọn của phòng cũ.
+- 🎁 Tải lại trang hay đứt mạng khi đội vừa thắng, hạ trùm hoặc mở rương: vẫn nhận đủ thưởng, đúng một lần.
+- 📱 Điện thoại có tai thỏ: các nút ở sảnh không còn đè nhau, nút 🚀 đứng yên một chỗ.
+- 🔒 Giữ Cổng và Giữ Đèn: **chưa mở**.
+
+**Chi tiết**
+
+- Sửa lỗi chơi chung: bé vào giữa ván rồi tải lại và đổi nhân vật thì nhân vật mới không nhận lại thưởng của bạn trước.
+- Sửa lỗi chơi chung: bé lên làm đội trưởng sau khi đội thắng vẫn nhận đủ thưởng nhiệm vụ đội.
+- Sửa lỗi chơi chung: tải lại trang rồi mở "Chơi cùng" ngay từ màn đầu tiên vẫn nhận đủ thưởng, vào đúng nhân vật đã chơi ván đó.
+- Sửa lỗi chơi chung: tải lại giữa ván rồi đổi sang nhân vật khác thì nhân vật đó không nhận lại thưởng mà bạn trước đã nhận.
+- Sửa lỗi chơi chung: thắng Giữ Cổng / Giữ Đèn rồi tải lại trang vẫn nhận vàng và danh hiệu, đúng một lần.
+- Sửa lỗi chơi chung: đội trưởng đi mất sau khi đội thắng thì bé chưa kịp nhận thưởng vẫn được bạn khác gửi cho.
+- Sửa lỗi chơi chung: đội thắng đúng lúc màn chơi còn đang tải thì tải xong vẫn thấy màn thắng và nhận thưởng.
+- Nội bộ: sửa bài kiểm quà trùm tới trước tin thắng cho khớp thông tin ván đội.
+- Sửa lỗi chơi chung: tải lại trang khi ván đội vừa đóng, vào lại phòng vẫn nhận đủ thưởng của ván đó (quái, rương, trùm, hợp đồng, bước Lời Nhắn, đom đóm, cổng vùng), đúng một lần.
+- Chơi chung: đứt mạng đúng lúc đội hạ quái thì nối lại vẫn được cộng điểm kinh nghiệm và vàng, không nổ tiếng dồn dập.
+- Chơi chung: đứt mạng đúng lúc đội nhận quà trùm, hợp đồng, bước Lời Nhắn hay mở rương thì nối lại vẫn nhận đủ một lần, cổng vùng kế vẫn mở.
+- Sửa lỗi chơi chung: bé đứt mạng hoặc tải lại đúng lúc đội làm xong nhiệm vụ, khi quay lại vẫn nhận thưởng, đúng một lần.
+- Sửa lỗi chơi chung: bạn vừa rớt mạng rồi đội trưởng rớt theo thì đội không còn bị kẹt ở bước cần đúng vai.
+- Nội bộ (bản 1.0.2, Giữ Đèn): thêm bài chơi trọn ván qua sảnh trên 1, 2, 3 máy (rớt mạng, đổi đội trưởng, tải lại, tạm dừng) và phòng có máy thiếu trò hoặc bản 0.9.6; đều đạt.
+- Nội bộ (bản 1.0.2, Giữ Đèn): mở game với `?lamp` thì sảnh có thẻ 💡 Giữ Đèn để chơi thử (tách riêng với `?gate`; không có thì sảnh như cũ).
+- Nội bộ (bản 1.0.2, Giữ Đèn): trong ván, khung máu là Đèn ba mức, có mũi báo phía nhóm quái kế (cả lúc đang đánh), chấm Đèn trên bản đồ nhỏ, khung mờ đi khi trùm ở cửa bị che, lời đọc theo trò Đèn; đã chụp màn thắng, thua và đội 2–3 bé.
+- Nội bộ (bản 1.0.2, Giữ Đèn): trong ván đã thấy Đèn Trụ ba mức, hai đường có mũi chỉ, quái chờ đúng cửa, vòng sáng quanh Đèn, dấu trúng ở mép Đèn và hình Đèn trên đầu quái phá Đèn; Giữ Cổng hiện như cũ, chế độ vẫn khoá (K-260101-241).
+- Nội bộ (bản 1.0.2, Giữ Đèn): màn thắng, thua và câu dẫn trong ván đổi theo trò (hình Đèn Trụ, «Người Giữ Đèn», năm câu mới còn chờ thu giọng); Giữ Cổng như cũ, chế độ vẫn khoá (K-260101-241).
+- Nội bộ (bản 1.0.2, Giữ Đèn): có người chơi giả lập biết vào vòng sáng, chạy về phía có quái và kiểu cả đội dính nhau, cùng bảng đo độ khó; số trong game chưa đổi (K-260101-246).
+- Nội bộ (bản 1.0.2, Giữ Đèn): thắng Giữ Đèn được vàng cố định theo cấp và danh hiệu «Người Giữ Đèn», lần đầu tính riêng với Giữ Cổng, không cộng chỉ số; trò chưa mở cho bé (K-260101-240).
+- Nội bộ (bản 1.0.2, Giữ Đèn): phòng và mạng nhận ván Giữ Đèn theo trò đang chọn; máy có Giữ Cổng mà thiếu Giữ Đèn không vào được ván Đèn, kể cả xin vào giữa ván; trò chưa mở cho bé (K-260101-240).
+- Giữ Cổng, Giữ Đèn (bản 1.0.2): đội trưởng mới là bạn vừa vào giữa ván thì máy chưa có trò cũng không còn thấy nút «Về đội» bấm không ăn.
+- Giữ Cổng, Giữ Đèn (bản 1.0.2): phòng chờ không còn hiện ảnh vùng cho đội trưởng lẫn bạn; máy chưa có trò lỡ ván chỉ thấy ⏳, không còn nút «Về đội» bấm không ăn.
+- Nội bộ (bản 1.0.2): nếu sau này khai số vàng riêng cho Giữ Đèn thì thưởng sẽ đọc đúng số đó.
+- Giữ Cổng, Giữ Đèn (bản 1.0.2): loại quái và cấp màn theo bé cấp thấp nhất lúc bắt đầu, không theo vùng đội trưởng đang chọn, nên bạn nhỏ không gặp quái quá lạ.
+- Giữ Cổng, Giữ Đèn (bản 1.0.2): bạn dùng máy chưa có trò nối lại lúc đang đếm 3-2-1 không còn làm huỷ lượt đếm.
+- Giữ Cổng, Giữ Đèn (bản 1.0.2): đội trưởng rời sau khi thắng thì bạn lên thay bấm chơi lại được.
+- Giữ Cổng, Giữ Đèn (bản 1.0.2): chơi một mình rồi bấm chơi lại thì phòng vẫn còn, bạn gõ mã vẫn vào được.
+- Giữ Cổng, Giữ Đèn (bản 1.0.2): nút chơi lại sau khi thắng không còn đứng im khi trong đội có bạn chưa mở vùng hoặc chưa đủ cấp.
+- Giữ Cổng, Giữ Đèn (bản 1.0.2): đội trưởng chơi lại sau khi thắng không còn kéo bạn dùng máy chưa có trò vào ván; bạn đó ở lại chờ.
+- Nội bộ (bản 1.0.2, Giữ Đèn): có bài kiểm luật trong ván của Đèn: 90 ván thử không con quái nào đứng yên quá 5 giây, kể cả khi bé chạy vòng quanh Đèn hoặc nấp sau Đèn; Đèn che đạn của bé; ngã một lần không làm tắt Đèn (K-260101-240).
+- Nội bộ (bản 1.0.2, Giữ Đèn): có bản đồ Đèn với quái tới từ hai phía, vòng sáng quanh Đèn, sáu chỗ quái đứng đánh và bé vào ván ở bên cạnh Đèn; trò chưa mở cho bé (K-260101-239).
+- Nội bộ (bản 1.0.2, Giữ Đèn): phần lõi của trò giữ đọc bản đồ và số theo từng trò, để làm Giữ Đèn mà Giữ Cổng không đổi (K-260101-239).
+- Nội bộ (bản 1.0.2, Giữ Cổng): chạy đạt đủ các ca đội 3 máy đổi đội trưởng, máy thiếu trò, tạm dừng khi bạn vắng, đứt mạng đúng lúc thắng; công tắc thử `?gate` không còn làm trò chưa ra mắt tự hiện khi chỉ bật cờ (K-260101-226).
+- Nội bộ (bản 1.0.2, Giữ Cổng): trong ván giữ, câu «Một bạn mất sóng» và «Bạn dẫn đội!» hiện ngay trên nút ▶, không còn bị nút đè và không còn viền cam (K-260101-226).
+- Nội bộ (bản 1.0.2, Giữ Đèn): vẽ Đèn Trụ ba mức (sáng, mờ, tối), ba icon Đèn nhỏ, vòng sáng nét đứt / nét liền, thẻ mũi báo phía quái tới; thẻ 💡 và ba hình cách chơi vẽ lại theo Đèn mới; chưa nối vào màn chơi, chế độ vẫn khoá (K-260101-238).
+- Công cụ xuất hình: ảnh chân dung hero xuất lại được sau khi thêm cỡ riêng cho icon Cổng (không đổi hình trong game).
+- Nội bộ (bản 1.0.2, Giữ Cổng): thêm bài chơi trọn ván qua sảnh trên 1, 2, 3 máy (ván 1 máy và 2 máy đã đạt; ca 3 máy, máy thiếu trò và tạm dừng còn chờ chạy hết) (K-260101-226).
+- Nội bộ (bản 1.0.2, Giữ Cổng): thử được cả ván từ sảnh khi mở game với `?gate` trên địa chỉ (không có thì sảnh như cũ); hình cổng trên đầu quái phá cổng to hơn và không đè tên quái; chế độ vẫn khoá (K-260101-226).
+- Nội bộ (bản 1.0.2, Giữ Cổng): đội trưởng mất mạng đúng lúc bạn đang tải lại trang thì phòng không đóng ngay nữa, đội trưởng có 150 giây để về chơi tiếp (PD-1047, K-260101-232).
+- Nội bộ (bản 1.0.2, Giữ Cổng): bài đo độ khó tự chấm đạt / không theo ngưỡng mới, không đổi số cân bằng (K-260101-227).
+- Nội bộ (bản 1.0.2, Giữ Cổng): 2–3 bé mất mạng hoặc rời đúng lúc chủ phòng mất mạng thì máy chủ vẫn giữ phòng đủ 150 giây, không đóng sau 15 giây; bạn nối lại lúc chủ đang tạm dừng thì ván chạy tiếp (K-260101-227).
+- Nội bộ (bản 1.0.2, Giữ Cổng): quái phá cổng đội hình cổng nhỏ; trò đọc câu dẫn ở từng mốc (phần lớn còn chờ thu giọng); bảng thắng thua hiện cổng nguyên vẹn, đĩa báo cổng yếu dùng hình cổng, bản đồ nhỏ có chấm cổng, khung máu mờ đi khi trùm ở cửa nằm dưới nó; chế độ vẫn khoá (K-260101-222).
+- Nội bộ (bản 1.0.2, Giữ Cổng): trong phòng, một bé bấm 🚀 là vào được ván; hai, ba bé cùng một map, phòng đông thì ba bé mỗi lượt; máy không chơi được trò này không bị mời vào; bạn rời hẳn thì bé còn lại được tính là chơi một mình; khoá máy lúc chơi một mình mà có bạn đang chờ thì sau 15 giây bạn lên làm chủ; chế độ vẫn khoá (K-260101-88).
+- Nội bộ (bản 1.0.2, Giữ Cổng): một ván của trò có trần 3 bé không nhận quá 3 bé, kể cả khi vào giữa ván; trò cho phép một bé thì đội trưởng một mình bắt đầu được (phần mạng lấy từ K-260101-84); chế độ vẫn khoá (K-260101-88).
+- Nội bộ (bản 1.0.2, Giữ Cổng): có màn hình trong ván (thanh máu cổng, dấu đợt, hình quái sắp tới, nút ▶, đĩa báo, đạn bắn vào cổng) và màn thắng, thua, tạm dừng; thắng nhận vàng và danh hiệu một lần, thua không mất gì; chế độ vẫn khoá (K-260101-209).
+- Nội bộ (bản 1.0.2, Giữ Cổng): chỉnh số theo bot (thêm quái cận chiến và quái phá cổng, quái phá cổng đánh cổng gấp đôi); quái bị làm chậm không còn bị nhấc về đường; chế độ vẫn khoá (K-260101-220, 219).
+- Nội bộ (bản 1.0.2, Giữ Cổng): bài đo độ khó có thêm bot «quên cổng», «bé nhỏ», «đứng yên»; chế độ vẫn khoá (K-260101-220).
+- Nội bộ (bản 1.0.2, Giữ Cổng): bé đứng chắn hay đánh bật không còn làm quái bị nhấc về đường (gốc của quái kẹt ở Thành Cổ); chế độ vẫn khoá (K-260101-219).
+- Nội bộ (bản 1.0.2, Giữ Cổng): một phần quái lao thẳng vào cổng không quay sang bé, và sân sạch thì nhóm quái kế ra sau 3 giây; chế độ vẫn khoá (K-260101-220).
+- Nội bộ: bài thử sảnh tạo được bé trên bản cũ để thử hai bản cùng phòng.
+- Nội bộ: đã thử thật một máy bản 0.9.6 chơi cùng máy mới (cả hai chiều), máy cũ vẫn theo đúng lựa chọn và vào ván được.
+- Sảnh trên máy có tai thỏ hai bên: nút trò, ba mức ⭐ và nút 🚀 không còn đè nhau.
+- Xong ván của trò Giữ Cổng / Giữ Đèn thì phòng vẫn chọn đúng trò đó (hai trò này còn khoá).
+- Chọn trò theo số bé: trò đông nhất 3 bé thì ván không quá 3, bé ở lại chờ thấy ⏳ và được nhắc; trò cho một bé thì 🚀 bấm được một mình (trò này còn khoá).
+- Vào phòng lúc cả đội đang chơi: bé chờ thấy thẻ trò của ván đó cạnh ⏳, chạm để xem cách chơi.
+- Chọn nơi chơi trong phòng: đã kiểm đủ năm vùng, chạm vùng nào màn cũng đứng yên, câu dài chỉ nghe qua loa hoặc xem ở màn phóng to.
+- Sảnh chơi cùng: đổi trò thì hàng nút dưới đứng yên, nút 🚀 và nút trò không còn xê dịch (ẩn sau cờ chọn trò, trò mới vẫn khoá).
+- Nội bộ (bản 1.0.2, Giữ Cổng): icon cổng nứt đổi sang vàng sậm để không lẫn với màu cam báo nguy của quái; chế độ vẫn khoá (K-260101-216).
+- Nội bộ (bản 1.0.2, Giữ Cổng): vẽ ba icon cổng nhỏ cho khung trên màn (lành, nứt, sắp vỡ), dấu trúng cổng và huy hiệu «Người Giữ Cổng»; chế độ vẫn khoá (K-260101-216).
+- Nội bộ (bản 1.0.2, Giữ Cổng): chỉnh độ khó theo số đo bot: ván dài khoảng 3–4 phút (trước khoảng 2), đòn quái nhẹ hơn, boss của một bé ít máu hơn; chế độ vẫn khoá (K-260101-215).
+- Nội bộ (bản 1.0.2, Giữ Cổng): bot biết giữ cổng và bài đo độ khó 81 ván; chưa chỉnh số, chế độ vẫn khoá (K-260101-208, thẻ C14).
+- Nội bộ (bản 1.0.2, Giữ Cổng): đổi chủ phòng giữa ván giữ nguyên máu cổng, đợt và quái; máy vào lại không còn thấy quái đã hạ đứng đó; chế độ vẫn khoá (K-260101-208, thẻ C7).
+- Nội bộ (bản 1.0.2, Giữ Cổng): bé ngã đứng dậy cạnh cổng đúng nửa máu; bạn vào giữa hay rời hẳn thì đợt sau mới đổi theo số bé; chế độ vẫn khoá (K-260101-208, thẻ C6).
+- Nội bộ (bản 1.0.2, Giữ Cổng): có quãng chuẩn bị chọn chỗ đứng, ba đợt rồi boss nhỏ, thắng, thua và thử lại; chế độ vẫn khoá (K-260101-203, thẻ C4).
+- Ba câu nhắc mới ở sảnh chọn trò có giọng đọc.
+- Nội bộ (bản 1.0.2, Giữ Cổng): quái khoẻ theo sức đánh của đội, đòn quái trừ theo phần máu của từng bé, có boss nhỏ cuối; chế độ vẫn khoá (K-260101-203, thẻ C5).
+- Nội bộ (bản 1.0.2, Giữ Cổng): quái đi theo đường tới cổng, bé lại gần hoặc đánh thì quay sang bé rồi về đường, tối đa 6 con đánh cổng cùng lúc; chế độ vẫn khoá, bé chưa thấy gì (K-260101-203, thẻ C3).
+- Chơi chung (bản 1.0.2): tạo phòng là chọn trò bằng hình ngay; trong phòng đội trưởng đổi trò và vùng bằng hai nút có ảnh, khách thấy trò có 👑; bạn dùng máy cũ thì nút 🚀 khoá 🔒 tới khi đổi trò khác (K-260101-84 M3).
+- Nội bộ (bản 1.0.2): ở màn chọn trò / vùng, máy không đọc được (thiếu giọng, mất mạng, tắt tiếng) thì 🔊 thành 🔇, bấm vào mở màn phóng to có chữ để người lớn đọc giúp; màn phóng to xếp lại cho cân; nút không còn nhúc nhích lúc phông chữ đang tải (K-260101-190).
+- Màn chọn trò, chọn vùng có giọng đọc cho mọi trò và mọi vùng.
+- Nội bộ (bản 1.0.2): màn chọn trò và chọn vùng đứng yên khi đổi mục; câu ghi chú không in trên màn nữa mà bấm 🔊 để nghe; thêm bảng chọn vùng (hình to + 🔊). Chưa nối vào sảnh, bé chưa thấy gì khác (K-260101-181).
+- Nội bộ (bản 1.0.2): dựng phần «chơi thế nào» cho từng trò: ba hình theo thứ tự, nút 🔊 đọc một câu, chạm hình để xem to (trò Tự do thêm hình riêng của vùng); chưa nối vào sảnh (K-260101-84 M2).
+- Nội bộ (bản 1.0.2): dựng bảng chọn trò bằng thẻ hình (dấu ✓, icon to khi thiếu ảnh, lật trang từ trò thứ sáu, chạm / phím / tay cầm); chưa nối vào sảnh, bé chưa thấy gì khác (K-260101-84 M1).
+- Chơi chung: rời phòng rồi tạo phòng mới thì phòng mới mở ở 🌀 Mê cung tự do; bé vừa theo 📜 hay 🔦 của đội trưởng không mang theo sang phòng mình (K-260101-90).
+- Chơi chung: bấm «↩ Về đội» không được rồi tạo phòng mới thì phòng mới mở ở 🌀 Mê cung tự do, không còn dính 📜 và mức Khó của lần trước (K-260101-90).
+- Chơi chung: game vừa cập nhật mà đội trưởng bấm «↩ Về đội» thì nút 🚀 sáng lại khi bạn đang trong phòng (K-260101-90).
+- Nội bộ (bản 1.0.2): «Giữ Cổng» có hình riêng trong ván: cổng ba mức, cửa quái, ô đứng đánh / đỡ / hồi máu, mũi chỉ đường, cùng kiểu với tranh chọn trò; chưa mở, bé chưa thấy gì mới (K-260101-184).
+- Nội bộ (bản 1.0.2): vẽ sẵn hình trong ván của «Giữ Cổng» (cổng lành, nứt, sắp vỡ; đường quái đi; ô đứng theo vai; quái chờ ra; tiếng); chưa mở, bé chưa thấy gì mới (K-260101-91).
+- Nội bộ (bản 1.0.2): phần thưởng «Giữ Cổng» (thắng lần đầu nhiều vàng và danh hiệu «Người Giữ Cổng», thắng lại ít vàng; một ván chỉ nhận một lần; số chưa đo); chưa mở, bé chưa thấy gì mới (K-260101-82).
+- Nội bộ (bản 1.0.2): «Giữ Cổng» có map riêng và bảng đợt quái cho 1–6 bé (số chưa đo); chưa mở, bé chưa thấy gì mới (K-260101-82).
+- Chơi chung: ở sảnh, đội trưởng rời đội hoặc tải lại trang thì 📜 Cốt truyện, 🔦 Hai Đèn và mức trùm đã chọn còn nguyên, không còn tự về 🌀 Tự do (K-260101-60).
+- Nội bộ (bản 1.0.2): danh sách chế độ chơi chung thành một bảng dữ liệu, máy trong phòng nhận được chế độ chủ chọn và nhớ khi tải lại; chưa đổi gì bé thấy (K-260101-60).
+- Thêm 20 tranh cho màn tạo phòng (chưa gắn vào game): ảnh trò và ba hình chỉ cách chơi của Cốt truyện, Tự do, Hai Đèn, Giữ Đèn; hình điểm riêng của Mỏ Pha Lê, Đầm Lầy Sương, Thành Cổ Bánh Răng, Lâu Đài Nhật Nguyệt (K-260101-68).
+- Tranh mới cho màn tạo phòng (chưa gắn vào game): ảnh trò «Giữ Cổng», ba hình chỉ cách chơi và hình điểm riêng của Rừng Đom Đóm (K-260101-59).
+- Nội bộ (bản 1.0.2, «Giữ Cổng», chưa bật trong game): phần lõi đã sẵn chỗ cắm cho chế độ mới (quái tự đi về cổng, bé ngã tự dậy, đội tối đa 3) và đã thử ba loại quái đi hết đường không kẹt; các màn đang chơi không đổi (Justin, K-260101-195).
+
+## [1.0.1] · 2027-01-02
+**Tóm tắt**
+
+- 📶 Rớt mạng rồi quay lại: bé vẫn thấy đủ bạn, đi được, đánh được, còn đủ đồ và chiêu.
+- ↩ Lỡ mất một ván vì mất mạng: ở Làng và sảnh có nút ↩ để về lại đội.
+- 🏆 Mất mạng đúng lúc thắng: phần thưởng vẫn tới, đúng một lần.
+- 👫 Chơi hai bé: bạn lỡ mất mạng thì đội trưởng vẫn đi tiếp được, phòng không mất.
+- 🤝 Nhiệm vụ đội không còn bị kẹt khi có bạn rời đi hoặc đổi đội trưởng.
+- 🎨 Mỗi bé giữ một màu và một số suốt ván, máy nào cũng thấy giống nhau.
+- 👾 Lúc đông quái, hình và tiếng không còn biến mất giữa chừng.
+- 🧪 Đang chờ đội trưởng mà bấm bình thì bình vẫn còn nguyên.
+- 🔁 Đổi đồ lỡ mất mạng: đồ và vàng không còn bị giữ mãi. Nhớ cập nhật cả nhà.
+- 🔒 Đội 4–6 bé: **chưa mở**. Phòng vẫn tối đa 3 bé.
+
+**Chi tiết**
+
+- Sửa lỗi chơi chung: bé mất sóng rồi về lại, đúng lúc có bạn mới vào và đổi đội trưởng, vẫn thấy đủ các bạn và đi lại được.
+- Sửa lỗi chơi chung: bạn vắng về lại không còn làm quái đang đánh dở tự nhiên tăng máu.
+- Sửa lỗi chơi chung: đội trưởng mới tải lại trang vẫn tô màu các bạn giống máy khác.
+- Sửa lỗi chơi chung: bé rớt mạng rồi về lại đội sau khi đổi đội trưởng vẫn bấm được chiêu, đủ đồ và lối đánh của nghề; cả đội không bị mất lối đánh.
+- Sửa lỗi chơi chung: lúc đánh đông quái không còn bị mất hình, tiếng và thưởng hợp đồng do ảnh mạng tới lệch thứ tự.
+- Sửa lỗi chơi chung: bật đèn sai thứ tự thì đèn tắt ở mọi máy, đổi đội trưởng vẫn bật lại được.
+- Sửa lỗi nhiệm vụ đội: bạn rớt mạng hoặc rời đội rồi đổi đội trưởng thì nhiệm vụ đội không còn bị kẹt, vẫn làm xong và nhận thưởng.
+
+- Nội bộ: người chơi giả lập đã đi cứu bạn thì đi tới cùng, không còn đi qua đi lại khi đường vòng xa (Justin, K-260101-113).
+- Chơi chung: bé vào giữa ván và các bạn thấy đúng cần gạt công tắc pha lê, đĩa Nhật / Nguyệt được chỉ, van, bạn đang đứng trên cầu; máy lên làm chủ phòng đúng lúc phòng đang xoay không còn bị lỗi (Justin, K-260101-46).
+- Chơi chung từ 3 bé: bạn vắng qua hai mê cung liền, nối lại trong hạn thì nút ↩ Về đội vẫn đưa được bạn vào (Justin, K-260101-248).
+- Chơi chung: màu và số của mỗi bé theo chỗ ngồi trong phòng suốt ván, trên đầu bé, bản đồ nhỏ, màn thắng và Thẻ Đội giống nhau; bạn vào hay rời không làm ai đổi màu (Justin, K-260101-199, L-5, L-7).
+- Nội bộ (bản 1.0.1, tổ từ 4 bé): sảnh không ghi số cho bé đang chờ ⏳ (K-260101-199, L-8).
+- Nội bộ (bản 1.0.1, tổ từ 4 bé): hai bé cùng bấm ↩ khi còn một chỗ thì bé chưa vào được sẽ vào khi có chỗ trống lại (K-260101-199, L-9).
+- Chơi chung: bạn mới vào giữa ván đúng lúc mình đứt mạng thì nối lại vẫn thấy bạn đó (K-260101-199).
+- Chơi chung: chủ phòng thắng đúng lúc đứt mạng thì cả đội vẫn nhận kết quả khi mạng có lại, không ai đứng hình (Justin, K-260101-199, L-3).
+- Chơi chung: ván đã thắng lúc đứt mạng thì không bị đưa vào chơi lại để nhận thưởng lần hai; bạn đứt mạng đúng lúc thắng vẫn được thưởng (K-260101-199, L-4).
+- Chơi chung: bạn nối lại khi cả đội đã sang mê cung mới thì vào mê cung mới, không còn kẹt ở ván cũ (K-260101-199, L-2).
+- Nội bộ (bản 1.0.1, tổ từ 4 bé): chủ phòng chớp mạng lúc có bạn đang mất sóng thì đội vẫn vào đủ 4–6 bé, còn chỗ vẫn mời được, hai máy vẫn thấy cùng màu (Justin, K-260101-199, L-1, L-6).
+- Nội bộ (bản 1.0.1, tổ từ 4 bé): chủ phòng chớp mạng lúc có bạn đang mất sóng thì đội vẫn vào đủ 4–6 bé, còn chỗ vẫn mời được, hai máy vẫn thấy cùng màu (Justin, K-260101-199, L-1, L-6).
+- Nội bộ (bản 1.0.1): nhận bản 1.0.0 mới nhất (mở ba nghề mới, tạo bé hai bước, đổi đồ mọi nghề, hình lùi khi đang tải, máy không tự đổi loại vũ khí, trùm mức Dễ báo trước 0,6 giây); phòng vẫn tối đa 3 bé (Justin, K-260101-195).
+- Nội bộ (bản 1.0.1): sửa một chỗ trong mã làm bài kiểm tên hình nhân vật báo đỏ nhầm; game không đổi (K-260101-157).
+- Nội bộ (bản 1.0.1, đội 4–6): «Đi tiếp» ở phòng đông hơn số bé được vào ván thì mỗi bé vẫn đúng nhân vật của mình; một chỗ định màu, số ghế cho cả ván (K-260101-157).
+- Chơi chung: chủ phòng đang mất sóng hay đang đổi chủ mà bạn bấm uống bình thì bình còn nguyên (trước đây mất bình mà không được hồi).
+- Đổi đồ: tắt game hay mất mạng đúng lúc đang đổi thì đồ và vàng không còn bị giữ mãi (áp dụng khi chủ phòng dùng bản mới).
+- Nội bộ (bản 1.0.1): thêm bài tự động kiểm bé nối lại không mất balo, ⭐, tiền ở 5 tình huống (K-260101-143, AC-101-6-11).
+- Nội bộ (bản 1.0.1): bạn vào phòng đúng lúc một bạn đang mất sóng thì khi bạn đó vào lại vẫn thấy đủ tên (K-260101-143, N-4).
+- Nội bộ (bản 1.0.1, tổ từ 4 bé): đổi chủ phòng rồi mời bạn mới vào chỗ đã từng thay, mọi máy vẫn thấy đúng bạn (K-260101-143, N-3).
+- Nội bộ (bản 1.0.1): đổi chủ phòng sau khi có bạn mới thay chỗ thì trùm đánh lại đúng sức như trước khi đổi chủ (K-260101-143, B-2).
+- Nội bộ (bản 1.0.1): bạn vào giữa ván lúc trùm còn ngủ thì trùm mạnh theo ngay, nên sau đó có bạn rời trùm chỉ nhẹ đi, không còn bỗng mạnh lên (K-260101-143, B-1).
+- Nội bộ (bản 1.0.1): thêm bài kiểm 3 máy cho việc bạn mới vào thay chỗ bạn đã rời (Tommy, K-260101-119).
+- Nội bộ (bản 1.0.1): tổ đủ chỗ mà có bạn rời hẳn thì đội trưởng mời bạn mới vào đúng chỗ đó, mọi máy thấy đúng bạn, đúng màu, đúng số (trước đây bạn mới chờ ⏳ tới hết ván); phòng có một máy bản cũ thì giữ như trước (Tommy, K-260101-119).
+- Nội bộ (bản 1.0.1): đổi chủ phòng sau khi có bạn rời hẳn thì quái đang đánh không đau thêm; bạn mới thay chỗ vẫn được hồi máu ở dấu an toàn sau khi đổi chủ; nhật ký ván đếm lại từ đầu cho bạn mới (Justin, K-260101-99).
+- Nội bộ (bản 1.0.1, đội 4–6): bạn rời hẳn thì trùm còn ngủ và trùm đánh lại nhẹ theo số bạn còn lại, sức quái không còn tính theo bạn đã đi; đội từ 4 bé thì trùm hồi máu ít hơn mỗi lần và có trần, đòn tia/vòng vẫn còn chỗ né, đòn cực mạnh có thể nhắm bất kỳ bạn nào; đội 1–3 không ai rời giữ nguyên (Justin, K-260101-99).
+- Nội bộ (bản 1.0.1, chưa bật trong ván): bạn mới vào thay đúng chỗ bạn đã rời hẳn thì không nhận gì của bạn cũ (pet, thú, chiêu, hồi chiêu, số liệu Thẻ Đội, công đánh trùm); phần mời bạn vào làm ở thẻ sau (Justin, K-260101-105).
+- Nội bộ (bản 1.0.1, đang tắt): phòng báo cho ván khi bạn rời hẳn hoặc vắng quá 150 giây, kể cả sau khi đổi chủ phòng (Hank, K-260101-98).
+- Nội bộ (bản 1.0.1, đang tắt): ván đội đã biết nhẹ đi khi có bạn rời hẳn: quái ra sau và quái đặt lại khi cả đội ngã theo số bé còn lại; quái đang đánh giữ nguyên, trùm làm ở thẻ sau (Hank, K-260101-98).
+- Kiểm thử đội 4–6 bé ở Đầm Lầy: bé đứng chờ đội ở lối ra không còn bị tính là kẹt (chỉ sửa bộ kiểm, game không đổi) (Justin, K-260101-92).
+- Thêm bài tự chơi cho đội 4–6 bé (đi hết đường ở Rừng, Mỏ; chủ và khách khớp nhau) (Justin, K-260101-64).
+- Phòng mở trên 3 bé thì vào mê cung đủ cả đội 4–6, mỗi bé một chỗ đứng riêng, không ai bị bỏ lại (mặc định vẫn 3) (Justin, K-260101-64 T4).
+- Đội 4, 5, 6 bé có bảng sức mạnh quái và trùm riêng (số đề xuất, chưa đo); đội 1–3 bé giữ nguyên (Justin, K-260101-64 T3).
+- Nội bộ (bản 1.0.2): bé chơi một mình tải lại trang hoặc đóng game thì phòng được trả ngay, bạn không còn vào nhầm phòng trống phải chờ (K-260101-90).
+- Nội bộ (bản 1.0.2): bạn ghé phòng rồi rời hoặc rớt đúng lúc bé chơi một mình mất mạng thì ván của bé vẫn được giữ đủ 150 giây (K-260101-90).
+- Nội bộ (bản 1.0.2): bé chơi một mình qua phòng, mất mạng quá 150 giây thì câu báo là «😴 Ván nghỉ rồi» (K-260101-90).
+- Nội bộ (bản 1.0.2): bé chơi một mình qua phòng mà mất mạng được giữ chỗ đủ 150 giây (trước chỉ 15 giây); phòng đông bạn như cũ (K-260101-81).
+- Nội bộ (bản 1.0.1): bé tải lại bằng bản cũ không còn làm các bạn ghế 4–6 đứng hình, và phòng đông báo đúng số chỗ khi bạn đổi bản (K-260101-75).
+- Nội bộ (bản 1.0.1): game đã hiểu phòng 4–6 bé nhưng vẫn đặt trần 3; phòng có bạn dùng bản cũ thì sảnh hiện đúng 3 ô cho mọi máy (K-260101-53).
+- Nội bộ (bản 1.0.1): ở phòng đông, bạn vào sau thứ hai trở đi dựng đúng mê cung của chủ phòng (K-260101-53).
+- Nội bộ (bản 1.0.1): máy chủ phòng nhận được trần 3–6 bé và có công tắc hạ trần; phòng 3 bé như cũ, chưa mở đội đông trong game (K-260101-53).
+- Đội có máy đang dùng bản cũ thì màu các bé vẫn giống nhau trên mọi máy; thêm bài kiểm nhiều máy cho việc bạn vắng, bạn về.
+- Đi tiếp cùng đội mà có bạn vắng thì mỗi bé vẫn giữ đúng màu và số của mình (trước đây bé đứng sau bạn vắng bị đổi màu, đổi số).
+- Phòng hai bé: bạn lỡ mất mạng mà đội trưởng bấm đi tiếp thì đội trưởng chơi ngay, phòng vẫn giữ; bạn nối lại thấy nút ↩ để về đội (trước đây phòng bị bỏ, bạn không còn đường về).
+- Nội bộ (bản 1.0.1): thêm bài kiểm nút ↩ về đội ở sảnh.
+- Nội bộ (bản 1.0.1): thêm bài kiểm 2 và 3 máy cho việc bé nối lại đi cùng ván kế; nút ↩ nằm trên nhãn gỡ lỗi của bản thử.
+- Bé lỡ ván kế vì mất mạng thì ở Làng và sảnh có nút ↩ để về lại đội ngay giữa ván.
+- Bé nối mạng lại đúng lúc cả đội đang đếm 3-2-1 thì được vào luôn cùng đội.
+- Bé mất mạng đúng lúc thắng ván, nối lại về Làng rồi vẫn được tự đưa vào ván kế cùng bạn, kể cả khi đang mở Balo, Cửa hàng hay đang nói chuyện.
+- (Đội 4–6 bé, đang tắt) Sảnh: khi đang hỏi «mời bạn ra?», nút đổi đồ bị che không còn bấm hay chọn nhầm được bằng phím, tay cầm.
+- (Đội 4–6 bé, đang tắt) Sảnh, màn kết quả và Thẻ Đội có đủ chỗ cho 4–6 bé: mỗi bé một màu và số ghế, hàng ảnh đội lên đầu bảng kết quả, Thẻ Đội xếp hai hàng nên số lớn không còn bị cắt.
+- Bạn đã rời phòng giữa ván không còn để lại thanh máu, khiên hay vòng bóng treo giữa mê cung.
+- (Đội 4–6 bé, đang tắt) Màn rộng khi đánh trùm: thẻ tên của mình không còn lẫn vào dòng tên trùm (Charlie, K-260101-136).
+- (Đội 4–6 bé, đang tắt) Đánh trùm: thanh trùm che chỗ trên đầu thì thẻ tên của mình xuống dưới chân để vẫn đọc được (Charlie, K-260101-136).
+- (Đội 4–6 bé, đang tắt) Tên ngắn như «Bo», «Sữa» trên thẻ trong ván hiện đủ, không còn bị cắt thành «B…»; thêm bài chụp sáu bé (Charlie, K-260101-136).
+- (Đội 4–6 bé, đang tắt) Trong ván: thêm ba màu trắng, xanh dương, lục ngọc và số 1–6; đứng sát thì thẻ tên xuống dưới chân; ô sáu bé có đủ ngã, mất mạng, đang chờ, về ba bé thì ô như cũ; tay trái không còn đè nút Chém và chiêu; bạn đã rời không còn thẻ tên nổi trên mê cung (Charlie, K-260101-136).
+- (Thiết kế 1.0.1) Mẫu hình đội 4–6 bé: ba màu ghế mới kèm số 1–6, bảng bạn bè trong ván, sảnh, màn kết quả và Thẻ Đội; game chưa đổi (Dom, K-260101-130).
+- Chốt 6 điểm còn hở: đang chơi cùng bạn thì khoá nút «Thử» nghề; bạn về sớm thì quái nhẹ theo bé còn lại; bé rớt mạng lúc thắng sẽ được đưa vào ván kế; Thành Cổ sẽ rút ngắn trước bản 1.0.3.
+- Tài liệu: ghi 8 điểm mới chốt cho 0.9.8 và 1.0.0 đến 1.0.2 vào yêu cầu (chỗ xuất phát tổ 4–6, về Làng sau khi thua, một bé chơi có bạn chờ, thứ tự danh hiệu, bản cũ, hình đổi nghề đang tải, dòng «làm tiếp» ở phòng trùm).
+- Chốt 8 điểm còn hở cho bản 1.0.0–1.0.2 (chỗ xuất phát tổ 4–6 bé, nút 🏠 sau khi thua, danh hiệu, hình đổi nghề đang tải…).
+- Tài liệu Giữ Cổng, Giữ Đèn: quái bắn xa thôi đuổi bé khi bé cách quá 7 ô (trước ghi 6 ô), khớp bảng số của Kane.
+- Tài liệu 1.0.2: đã đặt số khởi điểm (chưa đo) cho chế độ «Giữ Đèn» và số còn thiếu của «Giữ Cổng»: quái từng đợt, quái bắn xa đuổi bé bao xa, khiên và Hộ vệ giảm đòn, cách đo bằng bot.
+- (Tài liệu, chơi chung) Ghi vào yêu cầu «Giữ Cổng», «Giữ Đèn» và màn chọn trò các điểm vừa chốt: một mình mất mạng hay tạm dừng được chờ 150 giây, quái bắn xa đánh trả, không đồ rơi hay đom đóm, chơi xong phòng vẫn chọn sẵn trò đó; game chưa đổi (K-260101-85).
+- (Tài liệu, chơi chung) Chốt các chỗ còn hở của «Giữ Cổng»: mất mạng một mình được chờ đủ 150 giây, không có đồ rơi hay đom đóm, danh hiệu không tăng sức mạnh, chơi xong về phòng vẫn chọn sẵn trò đó; game chưa đổi (K-260101-83).
+- (Tài liệu, chơi chung) Kế hoạch kỹ thuật cho hai trò «Giữ Cổng» và «Giữ Đèn»: quái đi theo đường tới cổng thế nào, chơi một mình và mất mạng thì sao, chia việc cho đội làm; game chưa đổi (K-260101-78).
+- (Tài liệu, đổi nghề) Chốt cách nén và tải hình 30 cặp bé + nghề: hình giữ nguyên độ nét, máy chỉ tải hình của bé và của bạn trong phòng, mất mạng vẫn chơi được; game chưa đổi (K-260101-50).
+- Tài liệu: sửa yêu cầu đội 4–6 bé, Giữ Cổng và Giữ Đèn theo các điểm vừa chốt (bé còn một mình mà ngã thì đặt lại, nằm 8 giây, tối đa 6 quái đánh cổng / Đèn, xử lý khi bạn rời hay mất mạng lâu).
+- Tài liệu: chốt các chỗ chưa rõ của đội 4–6 bé và Giữ Cổng (ví dụ: bé còn lại một mình mà ngã thì đặt lại như cả đội ngã, Giữ Cổng nằm 8 giây).
+- (Tài liệu, chơi chung 4–6 bé) Sửa kế hoạch kỹ thuật sau khi soát phần phòng đông: rõ máy chưa cập nhật vào phòng lớn thì sao, trùm không hồi máu quá mức khi đội đông, cách báo máy nào chơi được chế độ nào; game chưa đổi (K-260101-65).
+- Tài liệu: ghi vào yêu cầu 1.0.1 / 1.0.2 các điểm Mia mới chốt: ván Giữ Đèn 3–5 phút, năm trò một hàng, câu đọc mới chỉ việc cho năm vùng, ô dấu cộng xanh lá thay trái tim, định nghĩa «lượt trùm».
+- Chốt luật trò «Giữ Đèn» (ván 3–5 phút, chơi một mình quái chỉ tới một phía) và câu đọc mới cho năm vùng, nói bé làm gì ở đó (tài liệu, chưa có trong game).
+- (Tài liệu, Giữ Đèn) Viết yêu cầu cho chế độ «Giữ Đèn»: 1–3 bé cùng giữ Đèn Trụ giữa map qua từng đợt quái, đèn tắt thì thử lại ngay không mất đồ; còn 7 điểm chờ chốt; game chưa đổi (K-260101-62).
+- (Tài liệu, tạo phòng, Giữ Cổng, chơi chung 4–6 bé) Yêu cầu sửa theo các điểm đã chốt: mỗi vùng thêm một hình cách chơi, bé chờ lượt được nghe lời giải thích, thắng Giữ Cổng lần đầu có số vàng rõ, trùm không hồi máu nhiều hơn khi đội đông; game chưa đổi (K-260101-61).
+- (Tài liệu, tạo phòng) Mẫu màn chọn trò bằng hình: năm trò trên một hàng, ba hình chỉ cách chơi, chọn vùng có hình điểm riêng, nút loa đọc to; game chưa đổi (K-260101-59).
+- (Tài liệu, tạo phòng và chơi chung 4–6 bé) Chốt 12 điểm còn chờ: mỗi vùng có một hình cách chơi riêng, bé chờ lượt được nghe lời giải thích, danh hiệu của Hai Đèn đổi thành «Người Thắp Đèn», trùm không hồi máu nhiều hơn khi đội đông; game chưa đổi (K-260101-48).
+- (Tài liệu, tạo phòng) Viết yêu cầu cho màn chọn cách chơi khi tạo phòng: mỗi chế độ có hình và lời đọc, bạn vào phòng thấy đúng trò đội trưởng chọn; game chưa đổi (K-260101-55).
+- (Tài liệu, chơi chung 4–6 bé) Kế hoạch kỹ thuật cho bản 1.0.1: đã đo gói mạng đủ cho 6 bé, chia việc thành từng thẻ nhỏ, có cách tắt nhanh; còn phải đo trên điện thoại thật; game chưa đổi (K-260101-40).
+- (Tài liệu, chơi chung 4–6 bé và Giữ Cổng) Sửa yêu cầu theo điều đã chốt: phòng nhận tới cỡ đã đo đạt (3 đến 6), bạn về sớm thì quái và trùm nhẹ đi ở lượt sau, ô chỗ đứng chỉ sáng khi bé vừa bước vào và dừng lại; game chưa đổi (K-260101-47).
+- Cân bằng: đề xuất số (chưa đo) cho ván đội 4–6 bé: quái, trùm, cứu bạn, thưởng, luật khi bạn rời.
+- Cân bằng: đề xuất số (chưa đo) cho «Giữ Cổng»: máu cổng, 3 đợt quái và trùm nhỏ, mọi cấp bé đều chơi được, vàng khi thắng.
+- (Tài liệu, chơi chung 4–6 bé) Chốt cách chơi: 4–6 bé vào mọi mê cung, cỡ nào đo đạt thì mở cỡ đó, bạn về sớm thì quái và trùm nhẹ đi ở lượt sau; game chưa đổi (K-260101-41).
+- (Tài liệu, chơi chung 4–6 bé) Viết yêu cầu cho ván đội tới 6 bé của bản 1.0.1: từ sảnh tới màn kết quả, mỗi bé một màu và số, rớt mạng hay bạn về sớm vẫn chơi tiếp; game chưa đổi (K-260101-37).
+- (Tài liệu, Giữ Cổng và Gọi Thú) Yêu cầu khớp các điều đã chốt: cần mạng, thắng lại có ít vàng, quái theo cấp bé, thú cưng đánh theo công hiện tại của bé; game chưa đổi (K-260101-37).
+- (Tài liệu, Giữ Cổng) Chốt cách chơi bản 1.0.2: một mình cũng chơi được (cần mạng), ngã thì đứng dậy cạnh cổng, thắng lại vẫn có ít vàng; game chưa đổi (K-260101-32).
+- (Tài liệu, Giữ Cổng) Viết yêu cầu cho chế độ «Giữ Cổng» của bản 1.0.2: chọn chế độ bằng hình, cùng giữ cổng qua từng đợt quái cho 1 đến 3 bé, thua thì thử lại không mất đồ; còn vài câu chờ chốt, game chưa đổi (K-260101-29).
+- (Tài liệu, Người Gọi Thú) Ghi rõ đòn thú cưng lên quái mang dấu chim cũng cộng thêm, và phòng có nghề còn khoá thì nút «Bắt đầu» mờ kèm ổ khoá, chạm vào đọc lời nhắc đổi nhân vật; game chưa đổi (K-260101-29).
+- Tài liệu: xếp lại các bản 1.0.0 đến 1.0.3 (không bỏ mục nào), chốt dấu chim cộng cả đòn thú cưng, phòng có nghề còn khoá phải hiện nút mờ kèm ổ khoá, và đo lại Gấu Rêu trước khi chỉnh số
+- Tài liệu: ghi rõ khi nào đóng bản 0.9.9 (Người Gọi Thú và đổi nghề vẫn khoá), màu bộ Bạn Thú Giáp theo nấc như mọi bộ, Rừng Thú dùng thú cây thu nhỏ; game chưa đổi (K-251231-992).
+- (Tài liệu, Người Gọi Thú và đổi nghề) Sửa 5 chỗ mô tả cho khớp game (sách cũ đổi thành trang, màu bộ đồ, trần thú, máy bản cũ) và ghi lại cách nâng bản lưu của bé; game không đổi.
+- (Tài liệu, Người Gọi Thú) Sửa tài liệu cho khớp game: chiêu nhập môn là sói lao riêng, hồi thật khoảng 4 giây; liệt kê số đồ đang mượn để PO chốt.
+- Tài liệu: chốt cách để bé nhiều đồ vẫn lưu được lên tài khoản (nén khi gửi, không bỏ món nào, làm trước khi phát hành 1.0.3), hai tên chỉ số mới, số lẻ viết bằng dấu phẩy; game chưa đổi (K-251231-962).
+- Tài liệu: ghi rõ việc chưa xong của 0.9.8 làm ở bản nào (chiêu tầng 4 sang 1.0.1, thưởng bộ đồ khi chơi chung sang 1.0.0, vài lỗi nhỏ sang 0.9.9) và chốt cách Trượng Bạn Thú ngắm quái (K-251231-951).
+- Tài liệu: chốt việc nhỏ còn tồn: nút Roi Hoa hồi cả cho chính bé, thêm câu nhờ bố mẹ đóng cửa sổ game kia khi game bị kẹt lúc tải (0.9.9), lỗi hai cửa sổ đè vàng xếp 1.0.1; game chưa đổi (K-251231-942).
+- Tài liệu: chốt các câu còn mở của 0.9.8 (bỏ câu «Nghỉ một chút nhé!», dòng mục tiêu trên HUD giữ nguyên, cần chạy lại vài bài kiểm trước khi đóng bản) và việc nhỏ của 0.9.9 (thú Gọi Thú ngầu, Rừng Thú dùng thú cây thu nhỏ, sửa bàn phím màn Chiến thắng); game chưa đổi (K-251231-932).
+- Tài liệu: chỉnh bảng số Người Gọi Thú cho khớp mã game và thêm số cho Gấu Chắn, Dây Siết, Roi Hoa (số tạm, chưa đo); game chưa đổi (K-251231-925).
+- Tài liệu: chốt chỉ số Người Gọi Thú (Pháp Sư vẫn đánh mạnh nhất), nút Roi Trói chỉ trói thêm chút để quái không đứng yên mãi, và cách đo trước khi chỉnh sức mạnh; game chưa đổi (K-251231-920).
+- Tài liệu: xong kế hoạch làm Người Gọi Thú (nghề còn ẩn, bản 0.9.9): chia 13 phần việc, hai phần làm được ngay, nghề cũ và máy bản cũ không bị ảnh hưởng; game chưa đổi (Ben, K-251231-916).
+- Tài liệu: bảng số chiêu Người Gọi Thú (10 chiêu × 3 vũ khí, chiêu nhập môn, đòn thường), Pháp Sư vẫn mạnh nhất; số tạm, chưa đo, game chưa đổi.
+- Tài liệu: chốt bỏ nốt hình trái tim (thay bằng bình máu, lá, khiên) và cho khung món đồ hiện đủ thưởng bộ ở bản 0.9.9; tổ có bé rời mời thêm được bạn khác ở bản 1.0.1; game chưa đổi (K-251231-912).
+- Tài liệu: chốt 7 câu còn treo của 0.9.8: sẽ sửa hai chỗ trên màn bản đồ, chữ báo khi mất mạng lúc nhập ID và khi bản lưu hỏng, bỏ hình trái tim trên cây kỹ năng; giữ nguyên cách đỡ bạn khi mất kết nối và Rùa Long ở góc tường; game chưa đổi (K-251231-896).
+- Tài liệu: chốt cách chấm cân bằng cho vòng đo 3 (thêm trần từng vùng, đo mới hoàn toàn), giảm nhẹ Phi Tiêu của Sát Thủ, nhận bố cục khung món đồ mới trên điện thoại; game chưa đổi (K-251231-885).
+- Tài liệu: tìm ra vì sao chỉnh nghề ẩn hai lần vẫn chưa cân (chủ yếu do cách chấm điểm), đề xuất chỉ giảm thêm Phi Tiêu và đổi cách chấm; chờ duyệt, game chưa đổi (K-251231-884).
+- Tài liệu: chốt số mới cho Vạc Thuốc và 3 vũ khí Sát Thủ (nghề còn ẩn) để Pháp sư vẫn đánh mạnh nhất, giữ nguyên cách chấm điểm cũ; game chưa đổi (K-251231-873).
+- Tài liệu: đề xuất chỉnh số lần hai sau khi đo (Vạc Thuốc với xa hơn một chút, Sát Thủ đánh nhẹ hơn để Pháp sư vẫn mạnh nhất); chờ duyệt, game chưa đổi (K-251231-871).
+- Tài liệu: chốt màn chào mới có 6 nhân vật và đủ 5 boss, xếp lại để boss bớt che nhau, kèm bảng vị trí cho 4 cỡ màn; game chưa đổi (K-251231-865).
+- Tài liệu: chốt cho chiêu Sát Thủ (nghề còn ẩn): bấm mà chưa có quái thì có báo, đánh sau lưng được cả trùm, Phân Thân Bóng phải thấy 2 bóng; game chưa đổi (K-251231-858).
+- Tài liệu: chốt thêm cách giữ tiến trình khi kho trên máy hỏng: không mất vàng / đồ vừa kiếm, nhập đúng ID là lấy lại được bé, bản hỏng không đè bản tốt trên máy chủ; game chưa đổi (K-251231-853).
+- Tài liệu: duyệt 4 phần giao diện 0.9.8: Xưởng chưa mở và Màn thắng đạt; hình pet lớn (Cáo, Rùa bị cắt chân) và Balo / kệ ghim trống cần sửa 5 việc; game chưa đổi (Dom, K-251231-849).
+- Tài liệu: chốt đổi sách biến thể thành trang sách cho mọi nghề để bé không nhận món không dùng được (sách đã có cũng đổi), bản khôi phục từ bản sao cũ không được đè tiến trình tốt trên máy chủ, giữ nút 🔄 khi đang chơi mà không lưu được; game chưa đổi (K-251231-835).
+- Tài liệu: cách dùng hình Bệ Đổi Nghề và bù nhìn tập, trả lời 3 câu thiết kế của màn bản đồ to (nút sáng sẵn khi Dừng, cách tô vạch màn, bài thử ít chữ); game chưa đổi (K-251231-813).
+- Tài liệu: duyệt yêu cầu Người Gọi Thú, làm rõ 3 điểm của đổi nghề, dời tổ 6 bé ở làng sang 1.0.1 để đổi nghề kịp 1.0.0; game chưa đổi (K-251231-830).
+- Tài liệu: thiết kế kỹ thuật cho đổi nghề, Tủ đồ nghề và Phòng Thử Chiêu (cách giữ đồ và tiến độ khi đổi, cách dựng hình bé mặc đồ nghề khác, chia 14 việc cho hai bản 0.9.9 và 1.0.0); game chưa đổi (K-251231-812).
+- Tài liệu: yêu cầu Người Gọi Thú thêm chiêu «Gọi Sói» từ cấp 3, quà mốc và xưởng rèn có đồ đúng nghề, đồ Gọi Thú không lọt sang nghề khác, sách biến thể đổi thành trang sách; game chưa đổi (K-251231-822).
+- Tài liệu: chốt cách xử sách biến thể (nghề mới sẽ nhận trang sách thay sách không học được; hộp hướng dẫn sẽ nói rõ vũ khí nào dùng được) và đồ riêng của Người Gọi Thú; game chưa đổi (K-251231-826).
+- Tài liệu: ảnh mẫu chọn bé, chọn nghề, Bệ Đổi Nghề ở Làng, dấu bộ đồ nghề khác trong balo và Phòng Thử Chiêu cho 1.0.0; đã thử ghép đầu Sữa, Bơ, Kem lên thân các nghề, không phải vẽ thêm đầu; chờ Harry chọn 2 câu, game chưa đổi (Dom, K-251231-808).
+- Tài liệu: rà mọi chỗ tặng đồ cho 3 nghề mới, không chỗ nào làm bé kẹt; sách biến thể thì Sát Thủ, Dược Sĩ nhận mà chưa dùng được, đề xuất đổi thành trang sách; game chưa đổi (K-251231-823).
+- Tài liệu: hợp đồng máy chủ tài khoản ghi thêm luật không cho bản cũ ghi đè bản lưu mới (K-251231-817).
+- Tài liệu: chốt thêm chiêu nhập môn cấp 3 cho Sát Thủ, Dược Sĩ, Người Gọi Thú để bé không kẹt cốt truyện, chỉnh số Dược Sĩ và đo lại trước khi mở nghề; game chưa đổi (K-251231-820).
+- Tài liệu: chốt cách xử khi máy còn bản game cũ gặp bản lưu mới (vẫn vào chơi được, hiện 🔄, không màn mới) và quy tắc bản quay lui không làm mất tiến độ; game chưa đổi (K-251231-816).
+- Tài liệu: phát hiện bé Sát Thủ, Dược Sĩ chưa có chiêu nào trước cấp 10 (kẹt nhiệm vụ chính ở cấp 3), đề xuất thêm chiêu nhập môn và số mới cho Dược Sĩ; chờ duyệt, game chưa đổi (K-251231-814).
+- Tài liệu: chốt các câu còn mở của đổi nghề (US-100 v1.01): hình bé chỉ đổi khi bé tự bấm, quà đã nhận không mất, đang dở mê cung thì đi xong rồi mới đổi; game chưa đổi (K-251231-806).
+- Tài liệu: viết yêu cầu cho chọn bé (Bơ, Sữa, Kem) và đổi nghề tự do ở Làng, Tủ đồ nghề, Phòng Thử Chiêu (US-100, dự kiến bản 1.0.0); game chưa đổi.
+- Tài liệu: chốt lộ trình 0.9.8 tới 1.0.3: ván đông 4–6 bé làm sau 1.0.0, Phòng Đố Vui trở lại 1.0.1, máy chưa cập nhật không được đè tiến độ mới của bé; game chưa đổi (K-251231-803).
+- Tài liệu màn bản đồ to (US-098 v1.03): nói rõ cỡ bản đồ trên máy màn thường, nút được chọn sẵn khi bấm Dừng, việc phụ trong bài thử đông nhất và cách tô 8 vạch tiến độ.
+- Tài liệu: cập nhật yêu cầu màn bản đồ to (tên trùm, quầng sáng, chia trang, máy khách khi chơi chung) và Người Gọi Thú (thú ở lại đủ giây, đóng các câu đã chốt); game chưa đổi (K-251231-799).
+- Tài liệu: ước công các bản 0.9.8 tới 1.0.3, đề xuất làm sớm phần lõi đổi nghề và lùi ván đội 4–6 bé khỏi 1.0.0, thêm các bước kiểm để bé không mất tiến độ khi lên bản mới; game chưa đổi (K-251231-791).
+- Tài liệu: rà kế hoạch đã duyệt so với game, thấy nhiều việc chưa làm (nhất là chọn nhân vật và đổi nghề tự do) và xếp lại vào các bản; đổi nghề vào 1.0.0; game chưa đổi (K-251231-798).
+- Tài liệu: chốt các câu còn mở của màn bản đồ to (tên trùm, sang trang, quầng sáng, câu của quái) và Người Gọi Thú (3 vũ khí, cây 16 nút, thú của chiêu ở lại đủ giây); game chưa đổi (K-251231-795).
+- Tài liệu: soát bản gộp Dược Sĩ và Giáp Cỗ Máy cho 0.9.7: gộp được, tầng 4 vẫn khoá, các nghề cũ chơi như 0.9.6; còn 5 điểm nhỏ không chặn (K-251231-788).
+- Tài liệu: yêu cầu cho nghề Người Gọi Thú (0.9.9, chưa mở): 3 vũ khí, 10 chiêu gọi thú và cây, bộ Bạn Thú Giáp, cây riêng, chơi chung và an toàn cho trẻ; hình thú chờ chọn; game chưa đổi (K-251231-789).
+- Tài liệu: yêu cầu màn bản đồ to 0.9.8 cập nhật theo các chốt mới (tên bẫy từng vùng, tên nhóm thư, màn đua, số trang); 2 điểm vẫn chờ chọn; game chưa đổi (K-251231-786).
+- Tài liệu: xếp việc 0.9.8 (bản đồ phóng to, màn chào, bật T4) và tách Người Gọi Thú sang 0.9.9; ba nghề ẩn mở ở 1.0.0; thêm các bước kiểm trước lần đưa lên mạng sau 1.0.3; đặt lại tên bẫy từng vùng cho khớp hình; game chưa đổi (K-251231-785).
+- Tài liệu: ảnh mẫu màn chào mới cho 0.9.8, đủ 6 nhân vật bên trái và boss hiện trọn bên phải; chờ Harry chọn một rồng lớn hay cả 5 boss, game chưa đổi (Dom, K-251231-784).
+- Tài liệu: hình cho từng lời nhắc bẫy và cửa ở màn bản đồ to 0.9.8, chỗ đặt nút "Cài app", và tia sét tầng đầu của cỗ máy Sét vẽ lại cho dễ thấy; game chưa đổi (Heather, K-251231-783, K-251231-772).
+- Tài liệu: yêu cầu cho màn bản đồ to 0.9.8: nhiệm vụ đủ từng bước bên phải, quái, lời nhắc và việc phụ bên trái; còn 2 điểm chờ chọn (bước chưa tới lượt, nút Dừng); game chưa đổi (K-251231-782).
+- Tài liệu Dược Sĩ: nói rõ chỉ độc là không nhảy khi quái chết, bong bóng bên không mang độc vẫn nảy như trước; game không đổi (K-251231-768).
+- Tài liệu: câu chữ cho màn bản đồ to 0.9.8: cách đánh 22 quái và 5 boss soát lại theo game hôm nay, lời nhắc bẫy và cửa ở 5 vùng, chữ thay cho bước dễ lộ truyện; game chưa đổi (K-251231-781).
+- Tài liệu: ảnh mẫu màn bản đồ to cho 0.9.8, quái và chú ý bên trái, bản đồ ở giữa, nhiệm vụ đủ từng bước bên phải; chờ Harry duyệt, game chưa đổi (Heather, K-251231-770).
+- Tài liệu: soát loạt sửa cuối của 0.9.7 (chơi chung, Giày Gió, Khiên bong bóng, hiệu ứng) và gộp thử với nhánh Giáp: gộp được, các nghề cũ chơi y như 0.9.6, còn 1 điểm nên lấy thêm là thưởng bộ đồ khi chơi chung (K-251231-764).
+- Tài liệu: đã ký phần an toàn cho trẻ của chơi chung Dược Sĩ (xem ảnh thật); thưởng bộ đồ khi chơi chung dời 0.9.8, và việc đầu tiên của 0.9.8 là bản đồ phóng to có bảng nhiệm vụ, thông tin quái (K-251231-771).
+- Tài liệu: xét an toàn cho trẻ của nghề Dược Sĩ: còn đổi 1 câu mô tả (bỏ chữ «tự uống») và chụp thêm màn chơi chung trước khi phát hành 0.9.7; xếp các món không dùng được (La bàn, Bùa, Khiên bong bóng, đèn lồng bản 3D) vào 0.9.8 (K-251231-758).
+- Tài liệu: bố cục ô tầng 4 trên cây Trấn Phái (không còn đè nút và nhãn), Kho chiêu Pháp sư đủ 4 hàng trên điện thoại nhỏ, cách gộp 6 hình chiêu lớn; chờ nối vào game (K-251231-747).
+- Tài liệu Dược Sĩ: Vạc Độc ghi đúng tổng 2,3 lần sức đánh, đủ 12 nhịp độc dù tung lúc nào (K-251231-748).
+- Tài liệu: soát độc lập nghề Dược Sĩ lần cuối trước khi gộp (K-251231-743): các nghề cũ chơi y như 0.9.6, độc và 💤 chạy đúng cả khi chơi chung, tốc chạy trên máy khách khớp chủ phòng; gộp được vào 0.9.7, còn 7 điểm nhỏ.
+- Tài liệu: chốt bản 0.9.7 phát hành với tầng 4 còn khoá (dời sang 0.9.8 để làm xong giao diện và đo cân bằng boss); nghề Dược Sĩ và các bản sửa lỗi không phải chờ (K-251231-742).
+- Đề xuất số để 6 Lối Chơi không hạ boss quá nhanh khi mở tầng 4 (đã đo trước / sau, chờ chốt; game chưa đổi).
+- 📝 Tài liệu nghề Dược Sĩ (chưa mở): nói rõ tầm Ống Phun tính từ chỗ đạn bay ra, Bong Bóng Ngủ Gật cầm Vạc là vùng làm chậm, tắt nghề mới không lấy mất cây Trấn Phái của nhân vật đã tạo (Celine, K-251231-726).
+- 📝 Tài liệu nghề Dược Sĩ (chưa mở): viết lại cho rõ sau đợt chạy thử — Vạc Bong Bóng Lớn không kéo dài độc khi quái đã đủ lớp của vạc, Mưa Thuốc Thần vẫn buff mình khi chơi một mình, cách đo tầm đánh; kèm danh sách ca kiểm cần sửa (Celine, K-251231-726).
+- Tài liệu: chốt 6 điểm 0.9.7 (K-251231-735): 4 món của Dược Sĩ sẽ đổi tên (bỏ chữ «Tim», hình là dấu cộng), quà mốc tặng bộ Thầy Thuốc Đom Đóm còn bộ Pháp Chế Bong Bóng phải đi tìm, không thêm chấm hệ trên thẻ món, trận boss chơi chung đo với 2 và 3 bé; game chưa đổi.
+- Tài liệu: chốt 2 điểm Giáp Cỗ Máy (K-251231-723): chiêu do Lối Chuỗi tự bắn tính như chiêu bé bấm (tốn mana, chờ hồi), không bị giáp boss chặn trần, có ngưỡng đo để xét lại; lúc vỡ giáp chỉ có vòng nổ, không chớp thêm màu theo hệ.
+- Tài liệu: soát độc lập Giáp Cỗ Máy lên boss (bước C3–C5): khi chưa bật thì y như bản 0.9.6, gộp được vào 0.9.7; trước khi bật cần chỉnh số vì Dấu Chồng và Phép Kích Phép hạ boss nhanh quá ngưỡng (K-251231-724).
+- Tài liệu: sửa yêu cầu nghề Dược Sĩ (bản 1.09, K-251231-721): nút Độc Chồng thêm 1 lớp độc và chiêu nổ cần thêm 1 lớp mới nổ; mô tả chiêu chỉ ghi "đủ lớp thì nổ"; Bình Nổ không tăng đòn thường.
+- Dược Sĩ: chốt số nút Độc Chồng (chiêu có nổ cần thêm 1 lớp mới nổ, vạc lớn giữ nguyên) để mua nút không làm chiêu nào yếu đi; chờ sửa trong game.
+- Tài liệu: soát độc lập lần cuối nghề Dược Sĩ trước khi gộp (K-251231-713): 8 lỗi lần trước đã sửa xong, các nghề cũ chơi y như 0.9.6, gộp được vào 0.9.7; trước khi mở nghề cho bé cần chỉnh nút «Độc Chồng» (đang làm yếu vài chiêu khi dùng lẻ) và đổi 2 tên nút; game chưa đổi.
+- Tài liệu: chốt chữ nghề Dược Sĩ (K-251231-715): nút «Độc Gần» đổi thành «Độc Xa», «Phước Hồng» đổi thành «Vùng Hồi»; khi «Chơi tiếp» bị chặn vì có máy bản cũ thì hiện 🔒🔄; game chưa đổi.
+- Tài liệu: sửa yêu cầu nghề Dược Sĩ (bản 1.07, K-251231-712): bé được buff Chạy Nhanh trên máy khách chỉ trượt tối đa 6 px khi thả cần và không bị kéo lùi.
+- Tài liệu: sửa yêu cầu (bản 1.06) và bảng số (bản 1.05) nghề Dược Sĩ (K-251231-708): chùm bong bóng độc tỏa đúng 3 độ (mỗi viên cách nhau 0,75 độ), Dịch Bùng Phát nổ tối đa 3 lần mỗi lần dùng chiêu, Y dược màu hồng, Độc dược màu lime.
+- Tài liệu: soát độc lập nghề Dược Sĩ phần chiêu, độc, buff và chơi chung (K-251231-701): nghề cũ chơi y như 0.9.6; cần sửa trước khi gộp: Dịch Bùng Phát dạng Vạc nổ quá nhiều lần, bạn dùng bản cũ vẫn lọt vào ván kế có Dược Sĩ, bé được buff chạy nhanh bị trượt khi chơi chung, độc nổ dồn khi đổi chủ phòng.
+- Tài liệu: chốt hai điểm của Giáp Cỗ Máy 0.9.7: quái tinh anh ít máu vẫn bị cỗ máy trừ ít nhất 1 mỗi giây (không còn miễn nhiễm và choáng liên tục); phần công hạ boss chia tổng đúng 100 %, bé nào có đánh trúng thì được ít nhất 1 % (K-251231-703).
+- Tài liệu: sửa yêu cầu (bản 1.05) và bảng số (bản 1.04) nghề Dược Sĩ (K-251231-700): góc chùm bong bóng ghi theo góc toàn phần (chùm buff 60, tức lệch mỗi bên 30 độ), nói rõ cách đo vạc đặt lệch nhịp và đo Vạc Độc đến khi độc hết.
+- Tài liệu: soát độc lập Giáp Cỗ Máy bước C0..C2 (K-251231-693): "dấu vân tay" bản 0.9.6 là thật (chụp lại khớp từng byte), khi chưa bật Giáp bé chơi y như cũ; còn 2 việc cần làm trước khi bật: tinh anh máu rất thấp có thể miễn cỗ máy (chờ PO), và gom một chỗ điều kiện "đòn bị chặn".
+- Tài liệu: sửa yêu cầu nghề Dược Sĩ (bản 1.04, K-251231-688): vạc độc đếm nhịp riêng từ lúc đặt, Vạc Độc ghi 2,2 ± 0,1, Vạc Bong Bóng Lớn thêm lớp mỗi 950 / 1150 ms (tổng 8,9 / 7,4 / 7,4), Phước Hồng so đúng công thức hồi mỗi nhịp (bỏ dung sai 5 máu), phòng 2 Dược Sĩ kiểm sau commit C11; ghi các test case của Tiara bị kéo theo.
+- Tài liệu: US Giáp + T4 lên v1.03 (K-251231-690): biên chiêu lớn T4 Hộ vệ theo thời gian khiên chia hồi chiêu (0,194), đường mã mở T4, tên trường công `dmgShare`; ghi PD-681..684.
+- Tài liệu: sửa bảng số chiêu Dược Sĩ (bản 1.03, K-251231-689): vạc độc đếm nhịp riêng từ lúc đặt, Vạc Bong Bóng Lớn thêm lớp mỗi 950 / 1150 ms (giữ 6 / 5 lớp, tổng 8,9 / 7,4), Vạc Độc ghi 2,2 ± 0,1; liệt kê các điều kiện chấp nhận và ca thử cần sửa theo
+- Tài liệu: trả lời kỹ thuật cho QC (K-251231-684): vùng độc Dược Sĩ đếm nhịp từ lúc đặt vạc (không theo nhịp chung), tổng Vạc Độc đo được 2,1–2,3 nên đề xuất dung sai ±0,1; Vạc Bong Bóng Lớn với mã hiện tại chỉ lên 5 / 4 / 4 lớp, đề xuất đổi nhịp 950 / 1150 ms; cách mở chiêu cuối T4, cách đo chiêu cuối của Hộ vệ theo khiên, tên trường công khi hạ boss; chưa đổi mã game.
+- Tài liệu: sửa yêu cầu nghề Dược Sĩ (bản 1.03) theo kế hoạch kỹ thuật: Vạc Độc không làm chậm quái, Phước Hồng hồi 1 % máu mỗi nhịp có làm tròn (sai số tối đa 5 máu, bé ngã không được hồi, hai vùng chồng nhau lấy mức lớn nhất), thêm luật mốc độc khi ở trần, và ghi các ca chơi chung chỉ kiểm sau khi luật phòng (C11) xong; chưa đổi mã game.
+- Tài liệu: soát kỹ thuật phần nền nghề Dược Sĩ (2 commit đầu): đạt có điều kiện, còn chế độ 3D sập khi chọn Dược Sĩ và luật phòng chơi chung chưa làm; trả lời 2 câu số: Vạc Độc không làm chậm quái, vùng hồi Phước Hồng chồng nhau lấy mức lớn nhất (K-251231-673).
+- Tài liệu: sửa yêu cầu Giáp Cỗ Máy và chiêu cuối T4 của 0.9.7 (v1.02) theo kế hoạch kỹ thuật: boss bất tử hoặc có khiên thì không tích giáp và không vỡ giáp, thống nhất tên khoá hồi vỡ giáp, ghi lại 7 đề xuất của QC; chưa đổi mã game.
+- Tài liệu: sửa yêu cầu nghề Dược Sĩ (bản 1.02) theo bảng số mới: tầm của nút Độc Gần / Ống Dài chỉ tăng 5 %, điền số 2 chiêu phụ của cây, chùm bong bóng độc xòe hẹp (chỉ bong bóng giữa mang độc), Vạc Bong Bóng Lớn tính tổng 9,0 / 7,4; chưa đổi mã game.
+- Tài liệu: sửa bảng số chiêu Dược Sĩ (bản 1.02) theo soát kỹ thuật: ghi rõ số combo và số một lần dùng, tính lại Vạc Bong Bóng Lớn (9,0 / 7,4), thêm số 2 chiêu phụ của cây (Vạc Độc, Phước Hồng), giảm tầm thưởng nút Độc Gần / Ống Dài từ +50 % xuống +5 % cho khỏi vượt biên; chưa đổi mã game.
+- Tài liệu: sửa yêu cầu Giáp Cỗ Máy và chiêu cuối T4 của 0.9.7 theo soát chéo (v1.01): chiêu cuối tự mở theo cấp 40 không tốn điểm, bỏ đường mở sớm không còn tác dụng, chốt cách tính quái tinh anh, boss bất tử không nạp thanh, trần tính theo từng giây cố định; xử lý đủ 26 chỗ, 7 chỗ nặng đều đã sửa.
+- Sửa tài liệu yêu cầu nghề Dược Sĩ (bản 1.01): số cho từng dạng vũ khí, buff cộng dồn tới +30 %, trần độc 6 lớp, bình ném cho 1 bạn gần nhất; chưa đổi mã game.
+- Tài liệu: kế hoạch kỹ thuật Giáp Cỗ Máy và mở chiêu cuối T4 của 0.9.7: Giáp chỉ chặn sát thương cỗ máy lên boss và tinh anh, tắt cờ thì game giống hệt 0.9.6; phát hiện T4 hiện chưa mở được dù bật cờ; boss vỡ giáp chỉ hiện hình, không choáng (theo quyết định PO); ước 9 ngày công.
+- Tài liệu: soát chéo yêu cầu Giáp Cỗ Máy và mở chiêu cuối T4 của 0.9.7 với kế hoạch sprint, các quyết định và mã hiện tại: 26 chỗ cần sửa (7 nặng: T4 đã tự mở theo Thử Luyện chứ không mua bằng điểm, định nghĩa tinh anh sai với mã, boss chưa có đường choáng, boss bất tử vẫn nạp thanh vỡ giáp, tiêu chí bé nghề cũ tự mâu thuẫn, cách đếm giây của trần), chờ người viết sửa (K-251231-659).
+- Tài liệu: sửa bảng số nghề Dược Sĩ 0.9.7 (v1.01): buff Giáp bỏ hệ số giảm sát thương nhận, ghi theo hướng phòng thủ ×1,25 chờ kỹ thuật chốt; ghi rõ buff cộng dồn tới trần +30 %, độc tối đa 6 lớp, bình ném cho 1 bạn gần nhất, số Mưa Thuốc Thần và Phước Vô Tận (K-251231-663).
+- Tài liệu: chốt các điểm mở của nghề Dược Sĩ 0.9.7 (buff cộng dồn tới trần +30 %, độc tối đa 6 lớp, bình buff ném cho bạn gần nhất, bỏ hai chi tiết thêm ngoài nguồn) để sửa yêu cầu và bảng số, sửa chữ thẻ mở chiêu cuối T4 trong kế hoạch sprint.
+- Tài liệu: Tech Lead trả lời 17 câu kỹ thuật của nghề Dược Sĩ (độc, bình buff, giáp, cây nghề), chốt giáp tính vào phòng thủ và cách bình buff chọn bạn, soát 30 ô số chiêu (không ô nào làm lệch bản chơi một mình), và đề xuất cách thêm cờ mạng cho 0.9.8 Gọi Thú khi danh sách cờ đã đầy (K-251231-656).
+- Tài liệu: viết yêu cầu Giáp Cỗ Máy và mở chiêu cuối T4 cho 0.9.7: cỗ máy rất mạnh với quái thường nhưng bị trần mỗi giây lên boss và tinh anh, phần dư thành vỡ giáp (boss choáng ngắn và nổ lớn), T4 chỉ bật khi đo trần boss đạt, nghề cũ chơi một mình giữ y như trước (PD-662..665, K-251231-654).
+- Tài liệu: soát chéo yêu cầu nghề Dược Sĩ 0.9.7 với số chiêu, kế hoạch sprint và các quyết định: 34 chỗ cần sửa (6 nặng: số chiêu theo từng vũ khí, trần lớp độc, cách cộng buff, buff Giáp, cách chọn bạn nhận bình), chờ người viết sửa (K-251231-657).
+- Tài liệu: định nghĩa lại ngưỡng đo cân bằng cho các nghề ẩn (sức đánh đo bằng bot, số lần bị hạ tính theo từng ô, tối thiểu 3 lần đo, ngưỡng riêng cho Dược Sĩ) để Sát Thủ và Dược Sĩ có thước rõ trước lần đo đầu 0.9.7 (PD-661, K-251231-653).
+- Tài liệu: viết yêu cầu nghề Dược Sĩ cho 0.9.7 (ẩn sau cờ `?cls3`): 12 nhóm, 149 tiêu chí đo được cho độc bám quái, bình buff cho bạn (một mình tự buff), buff đi đúng đường đỡ đòn / boss / pet, 3 vũ khí, 10 chiêu, 2 bộ đồ, cây 13 nút, chơi chung và bảng 10 điểm gắn hình thật; câu chưa rõ kèm mặc định tạm (K-251231-648, S97-01).
+- Tài liệu: số liệu 10 chiêu × 3 vũ khí nghề Dược Sĩ (30 ô mana, hồi chiêu, tầm, sát thương, độc / buff, đòn thường, trần), nằm trong biên các nghề hiện có, kèm 10 câu hành vi chuyển Ben (S97-03, K-251231-650).
+- Tài liệu: Ben lập kế hoạch kỹ thuật nghề Dược Sĩ 0.9.7: bật bằng cờ riêng `?cls3`, độc bám quái, bình buff (cả khi chơi một mình), đi qua mọi chỗ tính sát thương mà không lặp lỗi đỡ đòn của 0.9.6, pet không ăn buff; 12 bước code, ước 18,5 ngày công thay 3 số cũ; độc có lên boss nhưng không làm boss chậm (K-251231-649).
+- Tài liệu: lập kế hoạch sprint 0.9.7 nghề Dược Sĩ (ẩn sau cờ riêng, như Sát Thủ) kèm Giáp Cỗ Máy và mở chiêu cuối T4: 25 thẻ 3 pha, rút bài học 0.9.6 (hình tạm, đo cân bằng, đỡ đòn), 4 thẻ tồn đọng đã gộp (PD-656..660, K-251231-647).
+- Tài liệu: sửa tiêu chí Sát Thủ cho khớp mã: Lướt Liên Hoàn dạng phi tiêu ném 1 chùm 3 viên ở cuối chuỗi lướt (tổng vẫn 3,6), không phải mỗi lần lướt 1 viên (PD-655, K-251231-637).
+- Tài liệu: tiêu chí Sát Thủ sửa theo chỉnh cân bằng: Lướt Liên Hoàn dạng phi tiêu ném 3 lần (mỗi lần lướt 1, tổng 3,6); Chẻ Đôi giữ 1 lượt (PD-653, US-096 v1.11).
+- Tài liệu: chốt chỉnh cân bằng Sát Thủ theo bản đo: dao và phi tiêu đánh nhẹ hơn (0,7), vuốt mạnh hơn (1,5), Lướt Liên Hoàn dạng phi tiêu ném 3 lần; soát TC-096-12-10 đạt (PD-653, PD-654, K-251231-630).
+- Tài liệu: Ben soát lần 3 trước phát hành 0.9.6: đạt có điều kiện, còn 1 lỗi phải sửa (Hộ vệ bị đánh trúng lần nào cũng tính là đỡ đòn nên không bị đẩy lùi và Lối khiên lên tầng liên tục); chơi một mình và chơi chung với máy 0.9.5 vẫn an toàn (K-251231-623).
+- Tài liệu: bộ Bóng Đêm Sao chốt số thưởng "+% sát thương hệ": mốc 6 món +8% hệ Ám, chỉ có hiệu lực khi bật hệ; theo thang bộ cũ (PD-652, K-251231-618).
+- Tài liệu: tiêu chí Sát Thủ sửa cho khớp bản kỹ thuật: tin trạng thái ẩn gửi `st = [stealthUntil, veilUntil]` khi > 0; mốc golden cho phép đúng 1 dòng kiểu dữ liệu đã duyệt (PD-651, K-251231-616).
+- Tài liệu: bảng số Sát Thủ sửa cho khớp tiêu chí: Lướt Chẻ Đôi và Lướt Liên Hoàn dạng phi tiêu chỉ ném 1 lượt cho cả chuỗi lướt (sát thương 1,1 và 1,2), code vốn đã đúng (PD-650, K-251231-606).
+- Tài liệu: màu nghề Sát Thủ đổi sang tím sáng hơn để đọc rõ trên nền tối; chữ tên nghề phải đủ rõ (PD-649, US-096 v1.07).
+- Tài liệu: Ben soát lại phần sửa Sát Thủ: các lỗi lớn đã sửa đúng, nhưng lần sửa hồi chiêu / hồi mana mới làm nút cây Trấn Phái tính gấp đôi (cả Hộ vệ, Pháp sư), phải hoàn tác trước khi QC chạy (K-251231-594).
+- Tài liệu: Ben soát code Sát Thủ trước khi gộp: đạt có điều kiện, còn 3 lỗi phải sửa (dùng chiêu khi đang ẩn chưa làm hiện hình, Nhát Sau Lưng không có quái vẫn lướt và mất mana, nút vũ khí của cây Trấn Phái Sát Thủ chưa có tác dụng) (K-251231-586).
+- Tài liệu: chốt Sát Thủ vẫn chưa có Lối riêng; cây Trấn Phái của Sát Thủ phải hiện được mà không cần Lối, 2 nhánh Bóng và Nhát là nhánh thường (PD-648, US-096 v1.06, K-251231-580).
+- Tài liệu: kế hoạch kỹ thuật Sát Thủ v1.01 chốt luật còn trống: 3 loại vũ khí riêng để nghề khác không mặc nhầm, bóng đánh theo chọn quái gần nhất, Phân Thân Bóng nổ sau 4 s, Hóa Bóng và Màn Đêm không cộng dồn, đòn của bóng không làm hết tàng hình; game không đổi (Ben, K-251231-568).
+- Tài liệu: cập nhật tiêu chí nghề Sát Thủ theo luật cố định của kế hoạch kỹ thuật (3 loại vũ khí riêng, Bóng Đánh Theo, nổ Phân Thân Bóng chỉ dạng a gây sát thương, đòn của bóng không phá ẩn, Màn Đêm tính riêng, hướng nhìn quái, 26 ô chiêu có tầm) (K-251231-567).
+- Tài liệu: sửa chữ tiêu chí nghề Sát Thủ (v1.04): dữ liệu Sát Thủ luôn được nạp, cờ chỉ ẩn thẻ nghề và ghế; số ô lướt theo bảng số; sửa lỗi chính tả bảng số (K-251231-563).
+- Tài liệu: sửa tiêu chí nghề Sát Thủ cho khớp kế hoạch kỹ thuật (khoá lưu lên bản 4 có chuyển từ bản 3 không mất dữ liệu, nghề Sát Thủ bật bằng `?cls2` giống `?coop`, bóng không phải thực thể, Phân Thân Bóng chỉ là hình); game không đổi (Celine, K-251231-561)
+- Tài liệu: chốt số lần lướt của Lướt Liên Hoàn (3 lần) và đối chiếu bảng số Sát Thủ với kế hoạch kỹ thuật của Ben (K-251231-557).
+- Tài liệu: chủ sản phẩm chốt 8 câu mở của nghề Sát Thủ (tàng hình hết khi nào, ẩn thẻ khi chưa bật, chưa gán hệ cho quái, chưa có Lối riêng, bộ Bóng Đêm Sao 10 đồ + 3 vũ khí, đòn hiểm trong Màn Đêm chỉ tính từ sau lưng); game không đổi (Mia, K-251231-553)
+- Tài liệu: kế hoạch kỹ thuật nghề Sát Thủ cho 0.9.6 (tệp cần sửa, thứ tự làm, ước khoảng 17,5 ngày công, giữ nguyên golden, máy cũ không vào phòng có Sát Thủ) và cách làm lực hút Lốc Dao, vùng Màn Đêm, chiêu bóng.
+- Tài liệu: lập bảng số 10 chiêu × 3 vũ khí cho nghề Sát Thủ (mana, hồi chiêu, tầm, sát thương, mốc 10–50, đều trong biên của 3 nghề cũ, số [tạm] chờ đo cân bằng); game không đổi (Kane, K-251231-550)
+- Tài liệu: viết User Story và tiêu chí nghiệm thu cho nghề Sát Thủ ở bản 0.9.6 (13 mục: chọn nghề, tàng hình, quái bỏ mục tiêu, lướt, đòn hiểm, hệ Ám, 3 vũ khí, 10 chiêu, bộ đồ, cây Trấn Phái, chơi nhóm, giao diện); game chưa đổi
+- Tài liệu: dời lộ trình nghề mới (0.9.6 Sát Thủ, 0.9.7 Dược Sĩ, 0.9.8 Gọi Thú, 1.0.0 ván đội) và lập kế hoạch sprint 0.9.6 cho Sát Thủ; giữ Pháp sư nguyên, chơi nhóm khoá Balo giữa ván; game chưa đổi (Mia, K-251231-547)
 - Tài liệu: rà 3 chỗ đổi đồ / lên cấp không áp lại chỉ số: chế độ 3D chỉ là bản thử, lên cấp vẫn đúng; chơi chung thì bé ở máy khách đổi đồ giữa ván chưa có tác dụng tới hết ván (mức vừa, chờ chọn cách sửa); game không đổi (Ben, K-251230-544)
 - Tài liệu: soát lại phần sửa cây Trấn Phái vòng tròn (nút lớn của Lối, 23 nút Vũ khí / Hỗ trợ, save cũ giữ ô chiêu): đủ điều kiện phát hành 0.9.5; còn một lỗi nhỏ khi đổi vũ khí giữa màn (chí mạng / đòn thường của nút Vũ khí chỉ đúng lại khi lên cấp); game không đổi (Ben, K-251230-535)
 - Tài liệu: tìm vì sao Pháp sư vẫn bị quái đánh trúng gần gấp đôi Xạ thủ ở Đầm (Pháp sư hạ quái chậm hơn, không phải do đánh gần); Pháp sư đã đạt ngưỡng 5 lần hạ nên đề xuất giữ nguyên; game không đổi (Ben, K-251230-538)
@@ -53,24 +401,6 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Chốt đợt 0.9.3 sau ước lượng: dời Thử Đội chơi chung và Xe Mỏ sang 0.9.4 (còn khoảng 54 agent-ngày), giữ luật rơi đồ 15 % khi hạ quái và chỉ làm phần hiển thị phần thưởng, đặt tên 4 boss tinh anh Trấn Phái (Hổ Vuốt Thép, Bọ Cạp Pha Lê, Rắn Độc Sương, Nhện Máy Bánh Răng); chỉ tài liệu, game không đổi (Mia, K-251230-410)
 - Bản giao việc cho Dev đợt 1 của 0.9.3 (DEVREADY-093-D1): 6 việc "vào game dễ" (nút Chơi to và tên điền sẵn, nút cảm ứng không chữ phím, HUD gọn, nhật ký nhiệm vụ 3 cột, tăng rơi đồ, dữ liệu cây Trấn Phái) có 73 tiêu chí kiểm bằng máy và 13 câu còn mở có người quyết.
 - Ước lượng đợt 0.9.3 (EST-093): 31 việc chia 4 đợt, tổng khoảng 58 agent-ngày, lịch chạy song song tối đa 6 agent, rủi ro lớn nhất là khung nhiệm vụ đội chạm phần mô phỏng; đề xuất dời Thử Đội chơi chung và nhiệm vụ Xe Mỏ sang 0.9.4 nếu quá tải; game không đổi (Ben, K-251230-409)
-- Chạy thử hồi quy bản 0.9.5 trước phát hành: trần quái chơi một mình (Đầm đúng 45 con), cây Trấn Phái vòng của Hộ vệ, Pháp sư, Xạ thủ, mua nút lớn đổi chỉ số trong Balo, golden 35/35 giữ nguyên: không có lỗi mới, phát hành được; 2 ca đỏ có sẵn từ bản trước, đã ghi để sửa (Tiara, K-251230-543)
-- Đo lại trần quái chơi một mình (Đầm 45, Thành 55) trên trình duyệt thật (20 lượt, bé chỉ đánh quái nhìn thấy): không lượt nào kẹt, bị hạ nhiều nhất 6 (trước đó có lượt hạ 8), nên mục AC-4 đạt (K540).
-- Đo lại bản cân bằng 0.9.4 trên trình duyệt thật (45 lượt, bé chỉ đánh quái nhìn thấy): Nhật Nguyệt hạ trung vị 0/0/1 (trước 8/7/8), Thành hết chậm, mọi ngưỡng số hạ và thời gian đạt; còn 3 lượt kẹt 8 hạ ở hai mê cung quái dày (Đầm s3, Thành s2) nên chưa đạt cổng.
-- Xác nhận sửa quái Mỏ→Thành bớt mạnh trên trình duyệt thật (30 lượt bé biết đánh, đồ đúng cấp): số lần bị hạ trung vị Mỏ 0,5, Đầm 1,5, Thành 2,5, Rừng cấp 5: 1 (trước đó 4–8); còn 6 lượt chưa xong màn, Nhật Nguyệt vẫn 8 (chuyển thẻ 0.9.4); bé cấp 1 ở rừng vẫn 0 lần bị hạ.
-- Bộ test case 0.9.3 đợt 2 lên bản 1.06: chốt theo quyết định mới của chủ sản phẩm, tổ nhiều bé không vào Thử Luyện, thua ở tổ thì về điểm an toàn, chỉ chơi một mình mới về Làng và tiến độ về 0 (bỏ chỗ chờ trả lời).
-- Bộ test case 0.9.3 đợt 2 lên bản 1.05: ca thua màn của tổ 2 bé ghi theo quan sát thật (tổ chưa vào được Thử Luyện, thua thì về điểm an toàn, chỉ chơi một mình mới về Làng; đích cuối chờ Mia chốt), ca golden 9-14 trỏ đúng bản ghi Ben soát; vẫn 107 / 107, không thêm ca (June, K-251230-500).
-- Xác nhận sửa lỗi bé cấp 1 bị hạ liên tục ở camp đầu rừng: bé biết đánh và uống máu không còn bị hạ lần nào ở 3 nghề × 3 hạt giống (trước đó 6–8 lần); riêng bé chỉ chạy không đánh vẫn bị hạ 5–8 lần, và ở màn đầu các vùng 2–5 bé biết đánh vẫn bị hạ trên 5 lần ở hầu hết lượt đo (Helen, K-251230-495).
-- Bộ test case 0.9.3 khớp bản story mới: thẻ nhiệm vụ đội «Hai Đèn» chỉ hiện biểu tượng 🎁, không in số kinh nghiệm / vàng (test case đợt 2 lên 1.04, đợt 1 lên 1.02; không thêm ca, vẫn 107 / 107 và 82 / 82 yêu cầu có ca) (June, K-251230-494)
-- Bộ test case 0.9.3 đợt 2 lên bản 1.03, khớp bản story mới: ca đếm chữ hộp cảnh báo boss, bảng nhiệm vụ 8 ca, thưởng nhiệm vụ đội chỉ lần đầu (làm lại không cộng, không phạt), và 4 biểu tượng vai ✋ 💡 🚩 👀 (June, K-251230-491)
-- Chạy thử đợt 2 của 0.9.3 phần boss tinh anh, bảng buff trên màn hình và dòng thưởng ở khung chọn màn: 38 / 41 ca đã chạy, 0 lỗi game, 2 ca điểm Trấn Phái chờ chủ dự án duyệt, 1 ca nhiều bé chờ lượt sau (Tiara, K-251230-467).
-- Báo cáo bé cấp 1 ở camp đầu rừng đầu tiên: bé chơi biết lùi và uống máu vẫn bị hạ 6–8 lần trong chưa tới 3 phút ở cả 3 hạt giống và 3 nghề, không qua được camp; hồi sinh ở cách quái 8 ô, bất tử 2 giây, quái được đặt lại đầy máu; ghi bug để Mia cân bằng (Helen, K-251230-469).
-- Bộ test case 0.9.3 đợt 2 bản 1.02 đã được trưởng nhóm kiểm thử duyệt (June): đối chiếu 34 ca cây Trấn Phái với bản vẽ cây mới, chốt tổng điểm mở hết 24 / 22 / 22 và ngưỡng 1 % khác biệt ảnh, ghi 5 chỗ lệch chữ giữa bản vẽ và yêu cầu để sửa; vẫn chờ chủ dự án duyệt nên chưa chạy (K-251230-476).
-- Báo cáo dò sàn kiểm thử 0.9.3: các ca đỏ là do kỳ vọng/đo của bài kiểm và tải máy, không phải lỗi game; còn bot E3 chập chờn từ 0.9.2 (June K-251230-420).
-- Bộ test case 0.9.3 đợt 2 bản 1.01 (khớp yêu cầu bản 1.01: sửa 13 ca theo yêu cầu đã đổi, viết 34 ca cho cây Trấn Phái vòng 1 cây mỗi nghề và bảng so sánh chỉ số, đánh dấu chờ chủ dự án duyệt nên chưa chạy, thêm ca chạy lại bài kiểm HUD buff; còn 138 ca, 107/107 yêu cầu có ca, game không đổi) (Anna, K-251230-471).
-- Bộ test case 0.9.3 đợt 2 bản 1.00 (73 yêu cầu → 102 ca: 73 ca theo từng yêu cầu, 10 ca chéo, 13 ca hồi quy, 6 ca cổng phát hành; chia 3 lô): 4 boss tinh anh và hộp cảnh báo thử luyện, HUD buff, dòng thưởng ở khung chọn màn phụ / boss, nhiệm vụ đội, nhiệm vụ Rừng, huy hiệu vai, kiểm không rò phần dời 0.9.4; phần tab Trấn Phái và so sánh chỉ số chờ thiết kế cây mới; sửa bộ test case đợt 1 lên bản 1.01 (6 ca theo góp ý vòng chạy lô 1 và các quyết định mới); game không đổi, chỉ thêm tài liệu
-- Kiểm thử 0.9.3 đợt 1 lô 2 (37 ca: số rơi đồ / bình / sách / vàng / kinh nghiệm và mảnh boss, dữ liệu Trấn Phái mới, bảo toàn bản lưu 0.9.2, golden, nền kiểm): 25 đạt, 12 đạt có ghi chú, 0 lỗi, không mở lỗi mới; game không đổi, chỉ thêm tài liệu và bằng chứng
-- Kiểm thử 0.9.3 đợt 1 lô 1 (45 ca: chọn người / đăng ký, nút cảm ứng, bảng nhiệm vụ, tài khoản, tab Căn cứ): 35 đạt, 7 đạt có ghi chú, 3 chưa đạt (đăng ký khi đủ 3 tên có hồ sơ thì ô tên rỗng và không báo gì; nút cửa bảng nhiệm vụ thiếu tên vùng khi đọc bằng trình đọc màn hình; màn chọn người 812×375 cuộn 15 px từ 4 hồ sơ, có sẵn từ 0.9.2); game không đổi, chỉ thêm báo cáo và bằng chứng.
-- Bộ test case 0.9.3 đợt 1 bản 1.00 (82 yêu cầu → 118 ca: 82 ca theo từng yêu cầu, 14 ca chéo, 16 ca hồi quy, 6 ca cổng phát hành; chia 3 lô cho người kiểm thử): vào game một chạm, nút kỹ năng cảm ứng, HUD gọn, nhật ký nhiệm vụ 3 cột, số rơi mới, dữ liệu Trấn Phái; chưa chạy, game không đổi, chỉ thêm tài liệu
 - Bộ test case đợt 0.9.2 bản 1.03: sửa 12 ca theo 5 yêu cầu sửa của vòng 1 và bản yêu cầu 1.04 (ca xoay vòng 3 bé nhận tập không thứ tự, ca băng thông chỉ kiểm byte, ca kiểm cờ chạy đủ mọi spec, tên tệp kiểm thử thật, ca `lan_lobby` chạy khi máy tải dưới 8); số ca vẫn 132, không đổi kết quả đã chạy
 - Kết quả chạy lượt 1 bộ test case 0.9.2 phần Tiara (44 ca): 31 đạt, 11 đạt có ghi chú, 2 lỗi; mở 3 lỗi mới (số sát thương nổi chồng nhau, câu mô tả Lối bị cắt chữ, sảnh 6 bé nút chồng nhau); game không đổi, chỉ thêm tài liệu, ảnh và bài kiểm tự động
 - Kiểm thử 0.9.2 vòng 1, phần của June (45 ca + 5 ca cổng phát hành): 31 đạt, 11 đạt có ghi chú, 2 chưa đạt (mốc lên ⭐ của Lối Phép Kích Phép lệch ~10 lần so mục tiêu; 1 commit thiếu dòng CHANGELOG), 1 chờ cắt bản; thêm báo cáo, 4 lỗi và các bài kiểm tự động mới cho đổi đồ trong tổ 6 bé, game không đổi (June, K-251229-371)
@@ -88,6 +418,48 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Chốt 10 quyết định còn thiếu cho đợt 0.9.2 và điền số vào bản yêu cầu (gợi ý Lối bằng 3 biểu tượng, huy hiệu vai, thưởng nhiệm vụ đội, giây hạ bước khi rớt mạng, chia nhóm tổ 6 bé, số đích 4 khoản nợ): chỉ tài liệu, game không đổi (Mia, K-251229-342).
 - Viết yêu cầu đợt 0.9.2 (19 mục: chuỗi phép nối nhau, 3 Lối thứ hai, đổi Lối, gợi ý Lối, nhiệm vụ đội Hội Đom Đóm, huy hiệu vai, tổ 6 bé ở làng, 4 việc còn nợ từ 0.9.1): chỉ thêm tài liệu, game không đổi (Celine, K-251229-338).
 - Chốt phạm vi đợt 0.9.2 (chỉ tài liệu, game không đổi): tách 0.9.2a (Lối thứ hai cho 3 nghề, đổi Lối, gợi ý Lối) và 0.9.2b (tổ 6 bé ở làng, nhiệm vụ Hội Đom Đóm, huy hiệu vai), đặt mục tiêu đo cho 4 khoản nợ của 0.9.1, và sửa lại quyết định cũ: tính năng Lối đã bật từ 0.9.1, chỉ chiêu cuối tầng 4 còn khoá (Mia, B-K-251229-337)
+
+## [1.0.0] · 2027-01-02
+
+**Đổi nghề và ba nghề mới**
+- Bé đổi được nghề: ở Làng có Bệ Đổi Nghề để xem trước, thử chiêu rồi đổi, không mất gì. Mỗi nghề giữ bộ đồ riêng. Bé cũ giữ nguyên nghề, đồ, vàng.
+- Mở Sát Thủ, Dược Sĩ và Người Gọi Thú cho mọi bé. Tạo bé mới theo hai bước: chọn bé, rồi chọn nghề.
+- Phòng Thử có ba bù nhìn để thử 6 nghề, 30 Lối và chọn chiêu. Trong phòng bé không mất máu, không có thưởng; ra phòng thì về đúng chỗ cũ, nhân vật thật giữ nguyên.
+- Tạo bé mới: đã bấm «Nữ» hoặc «Nam» thì giữ nguyên khi đổi thẻ bé hay thẻ nghề.
+- Mỗi bé có hình riêng ở cả 6 nghề: trong màn, chân dung, balo, màn thắng và khi chơi cùng bạn.
+- Đang chơi với bạn, kể cả ngồi ở sảnh, thì chưa vào được Phòng Thử: nút «Thử» hiện 🔒.
+- Sát Thủ: Phi Tiêu đánh nhẹ hơn một chút để Pháp Sư vẫn có đòn mạnh nhất; nút «Hồi Bóng» có hình mới; lướt ra sau lưng quái không còn làm game đứng hình; bạn nam và bạn nữ có khung mặt riêng.
+- Dược Sĩ: chơi một mình, chùm thuốc của Ống Phun phun ra sương hồng thấy rõ; chiêu Độc có màu xanh lá mạ riêng.
+- Người Gọi Thú: sói và Chim Sáng vẽ gọn trong một ô đường.
+
+**Tải nhẹ hơn, mạng chậm vẫn chơi được**
+- Hình của ba nghề mới chỉ tải khi có bé dùng nghề đó, bớt khoảng 32 MB cho bé không dùng; hình Bệ và Phòng Thử cũng chỉ tải khi cần.
+- Mạng chậm: bé vào ngay Làng hay mê cung bằng hình tạm, tải xong thì tự đổi sang hình đúng. Màn tạo bé, Bệ và Balo không còn ô trống khi chờ hình.
+- Sảnh đăng ký: đổi Nam / Nữ hay pet lúc hình chưa tải xong không còn để lại ô trống.
+- Khung mặt góc trái trong ván không còn trống khi hình tải chậm.
+
+**Chơi chung**
+- Đổi đồ với bạn: đưa được cả món nằm trong bộ đồ của nghề khác; đổi xong bộ đó trống ô ấy. Đồ đang mặc, món khoá ⭐, đồ nhiệm vụ và pet vẫn không đổi được.
+- Ở làng chung, chạm được mọi ô ➕ khi đổi đồ trên điện thoại; trước đây nút ẩn đè lên hai ô đầu.
+- Thẻ thông tin bạn hiện đủ 12 ô đồ, thêm Nhẫn 2 và Áo choàng.
+- Hình nghề của bạn chưa tải được thì bạn tạm hiện là Hộ Vệ, không còn bị vẽ bằng hình của mình.
+- Trong phòng có bạn mang nghề mà máy khác chưa chơi được: nút «Bắt đầu» hiện ổ khoá và nhắc đổi nhân vật, đổi được ngay trong phòng, có giọng đọc.
+- Bạn rớt mạng rồi vào lại ngay trước khi đổi chủ phòng không còn bị đứng hình tới hết ván.
+- Chủ phòng mới dùng máy bản cũ thì thanh máu quái không còn hiện sai; bạn cùng phòng nhận ít dữ liệu hơn.
+- Sảnh: dòng bạn không còn lòi nút ra ngoài khung, thanh trên không bị đè chữ trên điện thoại nhỏ; đổi nhân vật trước khi vào phòng không còn hiện «⚠️ Lỗi».
+
+**Đồ, màn hình và độ khó**
+- Tự mặc đồ và nút «Mặc đồ tốt nhất» chỉ nâng cùng loại vũ khí bé đang cầm; muốn đổi loại thì bé tự bấm Mặc.
+- Mức Dễ: khi trùm ra liền ba đòn, hai đòn đầu báo trước lâu hơn (0,6 giây thay vì 0,4).
+- Vừa tới lối ra mà bấm Dừng rồi «Về làng» thì Làng không còn hiện nhầm bảng hoàn thành.
+- Máy tính: rê chuột lên nút chiêu J, K, L là hiện thẻ mô tả chiêu.
+- Máy đã bật «giảm chuyển động» thì game theo ngay; bé hay bố mẹ đã tự bấm công tắc thì giữ đúng lựa chọn đó.
+- Cây Trấn Phái: Lối hệ Lửa của Pháp Sư hiện đúng màu cam Lửa; ô «Kích Hạ» không còn lọt mã nội bộ.
+- Ô Nhẫn 2 và nút lọc Vũ khí khi đổi đồ hiện đúng hình; nút ✕ của thẻ kỷ niệm không còn chui vào chỗ tai thỏ.
+
+**Nội bộ**
+- Dây chuyền hình xuất được 30 cặp «bé + nghề khác» ra WebP không mất nét, sổ riêng, chỉ tải khi cần.
+- 115 tệp bài kiểm trên trình duyệt chuyển theo màn tạo bé hai bước; thêm bài giữ bản lưu từ 0.9.6, 0.9.8, 0.9.9 và bài quét 36 cặp bé × nghề.
 
 ## [0.9.9] · 2027-01-01
 

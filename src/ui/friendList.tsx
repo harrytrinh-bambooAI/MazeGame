@@ -1,5 +1,6 @@
 // Danh sách bạn (US-092-14, AC-092-14-3): tổ 6 bé, nhiều bạn đứng chồng → thay cho chạm trúng một bạn; chọn một bạn mở thẻ thông tin (đổi đồ ở đó).
 // Chỉ icon (không chữ), mỗi nút ≥ 44 px. Chỉ hiện khi phiên bật `party6` (MazeScene chỉ mở khi cờ bật).
+import { portraitFrame } from '@/domain/character/look';
 import { useEffect, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import { friendPick, infoCard } from '@/app/infoCardApi';
@@ -45,7 +46,7 @@ function FriendList({ list }: { list: NonNullable<ReturnType<typeof friendPick.c
               infoCard.open(t);
             }}
           >
-            <Icon atlas="icons_portraits" frame={`${t.cls}_${t.g === 'f' ? 'female' : 'male'}`} size={44} />
+            <Icon atlas="icons_portraits" frame={portraitFrame(t.cls, t.g, t.lk)} size={44} />
           </button>
         ))}
         <button class="fl-btn fl-x" data-nav data-autofocus data-testid="friend-list-close" aria-label="Đóng" onClick={close}>

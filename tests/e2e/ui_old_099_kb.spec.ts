@@ -39,10 +39,12 @@ for (const { w, h, vv } of SIZES) {
     await page.waitForTimeout(500);
     await page.screenshot({ path: `../wi939-tmp/a-register-${w}.png` });
     await usable(page, 'register-name', vv);
-    await usable(page, 'start', vv);
+    await usable(page, 'next-step', vv); // US-100-1: nút chính của bước chọn bé
     await name.fill('Mia');
-    await page.getByTestId('start').tap();
+    await page.getByTestId('next-step').tap();
     await keyboard(page, null);
+    await expect(page.getByTestId('start')).toBeInViewport({ ratio: 1 });
+    await page.getByTestId('start').tap();
     await waitForMaze(page);
 
     await run(page, "const id = app.store.get().charId; await app.cmd('dev.grant', { flags: ['item:cart_tag'] }); await app.openBase(id, 'collection');");

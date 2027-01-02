@@ -1,7 +1,7 @@
 // NET-PING-01: sảnh LAN hiện cột sóng + ms của TỪNG bạn (xanh/vàng/đỏ), không cuộn dọc ở 667×375 và 932×430. Ảnh ở test-results-ping/.
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 
 let relay: LanServer;
@@ -20,7 +20,7 @@ async function player(browser: Browser, name: string, size: { width: number; hei
   await skipTutorials(page);
   await page.goto('/?res=1');
   await page.getByTestId('register-name').fill(name);
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   await page.goto(url());
   await expect(page.getByTestId('lobby')).toBeVisible({ timeout: 30_000 });

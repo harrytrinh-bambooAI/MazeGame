@@ -1,0 +1,26 @@
+/* US-102 M3: bảng chọn đè phần phòng, và các nút ảnh ở thanh dưới (mẫu CHON-CHE-DO-102 thanh_duoi). */
+.lb-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.lb-bottom .lm-pick { position: relative; flex: 0 1 auto; display: flex; align-items: center; gap: 8px; min-width: 44px; min-height: 56px; padding: 0 10px 0 0; border: 3px solid var(--cyan); font-family: var(--font-title); font-weight: 800; white-space: nowrap; margin-right: 8px; }
+.lm-pick .mp-pic { width: 84px; flex: none; border-radius: 10px 0 0 10px; }
+.lm-pick .mp-ph { font-size: 26px; }
+.lm-pick .lm-emoji { min-width: 44px; padding-left: 10px; font-size: 26px; text-align: center; }
+.lb-bottom .lm-place { padding: 0; }
+.lm-place .mp-pic { border-radius: 10px; }
+.lm-place .lm-emoji { padding: 0 20px; }
+.lb-bottom .lm-pick.lb-follow { border-color: var(--gold); }
+.lm-pick .lb-tick { position: absolute; right: -6px; top: -6px; }
+.lm-lock { align-self: center; }
+/* Màn hẹp: ảnh trên nút trò nhỏ lại để 📜 + ⭐ + 🚀 vẫn một hàng. */
+@media (max-width: 760px) { .lm-pick .mp-pic { width: 64px; } }
+/* Hàng dưới đứng yên khi đổi trò: hai đầu rộng theo phần trăm của hàng (không theo chữ), vùng / ⭐ / số màn nằm ở ô giữa.
+   Theo phần trăm để máy có tai thỏ hai bên (hàng hẹp hơn ~118 px) vẫn không đè nhau. */
+.lb-bottom.lm-fixed > .lm-pick { flex: 0 0 42%; min-width: 0; overflow: hidden; }
+.lb-bottom.lm-fixed > [data-testid='lobby-pick'] { flex-basis: 30%; overflow: visible; }
+.lb-bottom.lm-fixed > [data-testid='lobby-pick'] .mp-pic { flex: 0 1 auto; min-width: 0; }
+.lb-bottom.lm-fixed > .lb-btn.big.lb-go { flex: 0 0 23%; min-width: 112px; }
+.lm-mid { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 4px; }
+.lm-mid .lb-diffs { gap: 2px; }
+.lm-mid .lb-story { margin-right: 0; gap: 4px; }
+/* Có ba mức ⭐ thì số màn bỏ hình nhỏ cho đủ chỗ. */
+.lm-mid .lb-diffs ~ .lb-story .lb-fthumb { display: none; }
+.lm-mid .lb-btn.lb-diff { flex: none; width: 44px; padding: 0; font-size: 12px; }

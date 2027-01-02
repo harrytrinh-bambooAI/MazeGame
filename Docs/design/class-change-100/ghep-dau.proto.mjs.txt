@@ -1,0 +1,48 @@
+// Ghép đầu bé lên thân nghề: thay def đầu trong khung SVG đã sinh. Chỉ để thử, không đụng rig.
+import fs from 'node:fs';
+export const S='art/sprites/';
+export const KID={sua:{name:'Sữa',cls:'guardian'},bo:{name:'Bơ',cls:'ranger'},kem:{name:'Kem',cls:'mage'}};
+const SC={guardian:.6,ranger:.6,mage:.56,assassin:.6,alchemist:.6,summoner:.6};
+const HEAD={guardian:{down:'gF-head',up:'gB-head',side:'gmA-head'},ranger:{down:'rF-head',up:'rB-head',side:'rmA-head'},mage:{down:'mg-headF',up:'mg-headB',side:'mmA-head'}};
+HEAD.assassin=HEAD.alchemist=HEAD.summoner=HEAD.guardian;
+export const headId=(cls,g,f)=>f==='side'&&g==='f'&&cls==='ranger'?'rfA-head':f==='side'&&g==='f'&&cls==='mage'?'mfA-head':HEAD[cls][f];
+export const HAIR=['gfA-sec','rfA-braid','rfA-head-back','rF-braid','rB-braid','mfA-braid','mg-braidF','mg-braidB'];
+export function getDef(svg,id){ // khối <g id=…>…</g> cân thẻ
+  const i=svg.indexOf(`<g id="${id}"`); if(i<0) return null; let d=0; const re=/<g\b|<\/g>/g; re.lastIndex=i; let m;
+  while((m=re.exec(svg))){ d+=m[0]==='</g>'?-1:1; if(!d) return [i,re.lastIndex]; } }
+const anyDef=(svg,id)=>{ const m=new RegExp(`<(\\w+) id="${id}"`).exec(svg); if(!m) return ''; if(m[1]==='g'){const r=getDef(svg,id);return svg.slice(...r);} const e=svg.indexOf(`</${m[1]}>`,m.index); return svg.slice(m.index,e+m[1].length+3); };
+const u=(id,t='')=>`<use href="#${id}"${t?` transform="${t}"`:''}/>`;
+const PARTS={
+ guardian:{m:{side:u('gmA-head'),down:u('gF-head'),up:u('gB-head')},f:{side:u('gfA-sec','translate(-15,-24) rotate(0)')+u('gmA-head'),down:u('gfA-sec','translate(13,-36) rotate(22) scale(-1,1)')+u('gF-head'),up:u('gB-head')+u('gfA-sec','translate(0,-24) rotate(-87)')}},
+ ranger:{m:{side:u('rmA-head'),down:u('rF-head'),up:u('rB-head')},f:{side:`${u('rfA-braid','translate(-13,-12) rotate(20) scale(.86)')}<g transform="scale(.86)">${u('rfA-head-back')}${u('rfA-head')}</g>`,down:u('rF-head')+u('rF-braid','translate(17,-19) rotate(2)'),up:u('rB-head')+u('rB-braid','translate(14,-5) rotate(2)')}},
+ mage:{m:{side:u('mmA-head'),down:u('mg-headF'),up:u('mg-headB')},f:{side:u('mfA-braid','translate(-14.8,-5.5) rotate(6)')+u('mfA-head'),down:u('mg-headF')+u('mg-braidF','translate(-21.6,-6) rotate(4)'),up:u('mg-headB')+u('mg-braidB','translate(0,-2.4) scale(1.15)')}}};
+/** Tỉ lệ thật từ khung ảnh tới cổ (nhân mọi scale cha của <use đầu>). */
+function chain(svg,id){ const b=svg.indexOf('</defs>')+7, at=svg.indexOf(`href="#${id}"`,b); if(at<0) throw new Error('không thấy use '+id);
+  const st=[]; for(const m of svg.slice(b,at).matchAll(/<g\b([^>]*)>|<\/g>/g)) m[0]==='</g>'?st.pop():st.push(m[1]);
+  const tag=svg.slice(svg.lastIndexOf('<use',at),svg.indexOf('/>',at)); return {st,self:/transform="([^"]*)"/.exec(tag)?.[1]??''}; }
+const scaleOf=(c)=>[...c.st,`transform="${c.self}"`].reduce((a,t)=>{ for(const m of t.matchAll(/scale\(([-\d.]+)/g)) a*=Math.abs(+m[1]); return a;},1);
+const std={}; const stdScale=(cls,g,f)=>std[cls+g+f]??=(()=>{const p=cls==='summoner'?'art/src/summoner/idle_side/00.svg':`${S}${cls}_${g}/idle_${f}/00.svg`; const v=scaleOf(chain(fs.readFileSync(p,'utf8'),headId(cls,g,f))); return v;})();
+const cache={};
+/** Gói đầu của một bé: { inner, defs } trong hệ toạ độ cổ của chính nó. */
+export function headPack(kid,g,f){ const k=kid+g+f; if(cache[k]) return cache[k]; const cls=KID[kid].cls;
+  const svg=fs.readFileSync(`${S}${cls}_${g}/idle_${f}/00.svg`,'utf8'); const P=`k-${kid}${g}${f}-`; let inner=PARTS[cls][g][f];
+  const seen=new Map(); const walk=(s)=>{ for(const m of s.matchAll(/(?:href="#|url\(#)([\w-]+)/g)) if(!seen.has(m[1])){ seen.set(m[1],''); const d=anyDef(svg,m[1]); if(!d) throw new Error(k+' thiếu '+m[1]); seen.set(m[1],d); walk(d);} }; walk(inner);
+  const pre=(s)=>s.replace(/id="/g,`id="${P}`).replace(/href="#/g,`href="#${P}`).replace(/url\(#/g,`url(#${P}`);
+  return cache[k]={inner:pre(inner),defs:pre([...seen.values()].join('')),sc:stdScale(cls,g,f)/(cls==='ranger'&&g==='f'&&f==='side'?.86:1)}; }
+/** mode: 'in' = đầu đúng chỗ trong lớp; 'none' = thân không đầu; 'top' = đầu là lớp riêng đè trên cùng. */
+export function swap(svg,cls,g,f,kid,mode='in'){
+  const id=headId(cls,g,f), H=headPack(kid,g,f), kk=+(H.sc/stdScale(cls,g,f)).toFixed(4);
+  const grp=`<g transform="scale(${kk})">${H.inner}</g>`;
+  const own=svg.slice(svg.indexOf('</defs>'));
+  for(const h of HAIR){ const r=getDef(svg,h); if(r) svg=svg.slice(0,r[0])+`<g id="${h}"></g>`+svg.slice(r[1]); }
+  const r=getDef(svg,id); if(!r) throw new Error(`${cls}_${g} ${f}: không có ${id}`);
+  svg=svg.slice(0,r[0])+`<g id="${id}">${mode==='in'?grp:''}</g>`+svg.slice(r[1]);
+  svg=svg.replace('</defs>',H.defs+'</defs>');
+  if(mode==='top'||mode==='head'){ // lấy đúng chuỗi transform cha của <use đầu>
+    const {st,self}=chain(svg,id);
+    const tr=st.map(a=>/transform="([^"]*)"/.exec(a)?.[1]).filter(Boolean); const fil=st.map(a=>/filter="([^"]*)"/.exec(a)?.[1]).filter(Boolean).pop();
+    const op=st.map(a=>/opacity="([^"]*)"/.exec(a)?.[1]).filter(Boolean).pop();
+    // mép viền tính ở hệ ngoài như thân: lồng filter ở cấp nhóm khung.
+    svg=svg.replace(/<\/svg>\s*$/,`<g${op?` opacity="${op}"`:''}><g transform="${tr[0]}"><g filter="${fil}"><g transform="${[...tr.slice(1),self].join(' ')}">${grp}</g></g></g></g></svg>`);
+    if(mode==='head'){ const b=svg.indexOf('</defs>')+7; svg=svg.slice(0,b)+svg.slice(svg.lastIndexOf('<g'+(op?` opacity="${op}"`:'')+`><g transform="${tr[0]}"><g filter`)); } }
+  return svg; }

@@ -164,7 +164,7 @@ export function InfoColumn({ app, data, tier }: { app: App; data: MapScreenData;
           },
         ]
       : []),
-    {
+    ...(data.hold ? [] : [{
       key: 'sides',
       head: <h3>Việc phụ từ map này</h3>,
       rows: [
@@ -183,7 +183,7 @@ export function InfoColumn({ app, data, tier }: { app: App; data: MapScreenData;
           : [<div class="mf-row mf-empty" key="none">{empty.sides}</div>]),
         ...(data.lockedSides ? [<div class="mf-row mf-locked" key="locked" data-testid="map-locked-sides">🔒 {data.lockedSides}</div>] : []),
       ],
-    },
+    }]),
   ];
   return <Paged name="map-info" blocks={blocks} sig={JSON.stringify([tier, data.foes, data.notes, data.sides, data.lockedSides])} />;
 }

@@ -1,10 +1,11 @@
 // Đọc & kiểm tra art/spec/<atlas>.json và file SVG nguồn. Mọi lỗi gom lại, báo tiếng Việt.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { KIDS, loadPairStyle, pairClip } from './pair.mjs';
 
 export const FACINGS = ['down', 'side', 'up'];
 export const FRAME_EVENTS = ['hit', 'release', 'step', 'block', 'core'];
-export const KIND_SIZE = { sprite: 128, tile: 64, icon: 64, scene: 480 };
+export const KIND_SIZE = { sprite: 128, still: 128, tile: 64, icon: 64, scene: 480 };
 /** Chiều cao khung khi khác chiều rộng (tranh cảnh 16:9 — cảnh kết X-33). Loại khác: vuông. */
 export const KIND_H = { scene: 270 };
 export const kindH = (kind) => KIND_H[kind] ?? KIND_SIZE[kind];
@@ -29,16 +30,37 @@ function listDir(dir) {
   return existsSync(dir) ? readdirSync(dir).filter((f) => !f.startsWith('.')).sort() : [];
 }
 
+/** Ghép đầu bé vào mọi khung của thân: điền `svg` cho từng khung (DN-7). Khung của cặp không có file riêng trên đĩa. */
+export function composePair(artDir, spec, frames, clips, style = loadPairStyle(artDir)) {
+  const spriteDir = join(artDir, 'sprites');
+  const read = (name) => readFileSync(join(spriteDir, spec.body, `${name}.svg`), 'utf8');
+  const byName = new Map(frames.map((f) => [f.name, f]));
+  for (const c of clips) {
+    const svgs = pairClip({ body: spec.body, kid: spec.kid, facing: c.facing, clip: c.clip, loop: c.loop, svgs: c.frames.map(read), rest: read(`idle_${c.facing}/00`), spriteDir, style });
+    c.frames.forEach((n, i) => (byName.get(n).svg = svgs[i]));
+  }
+}
+
+/** Khung đứng yên mặt trước của một nhân vật: thân gốc ("mage_f") hoặc cặp ("mage_f_sua"). Dùng cho hero_stills và chân dung. */
+export function stillSvg(artDir, hero) {
+  const [, body, kid] = /^(.+?_[mf])(?:_([a-z]+))?$/.exec(hero) ?? [];
+  if (!body || (kid && !KIDS[kid])) throw new Error(`không hiểu tên nhân vật "${hero}"`);
+  const svg = readFileSync(join(artDir, 'sprites', body, 'idle_down/00.svg'), 'utf8');
+  if (!kid) return svg;
+  return pairClip({ body, kid, facing: 'down', clip: 'idle', loop: false, svgs: [svg], rest: svg, spriteDir: join(artDir, 'sprites'), style: loadPairStyle(artDir) })[0];
+}
+
 /**
- * Đọc mọi spec, kiểm hợp lệ, liệt kê khung nguồn.
+ * Đọc mọi spec, kiểm hợp lệ, liệt kê khung nguồn. `only` = chỉ đọc các atlas này.
  * @returns {{atlases: object[], errors: string[], warnings: string[]}}
  */
-export function loadArt(artDir) {
+export function loadArt(artDir, only) {
   const errors = [];
   const warnings = [];
   const atlases = [];
   const specDir = join(artDir, 'spec');
-  const specFiles = listDir(specDir).filter((f) => f.endsWith('.json'));
+  const specFiles = listDir(specDir).filter((f) => f.endsWith('.json') && (!only || only.includes(f.slice(0, -5))));
+  for (const a of only ?? []) if (!specFiles.includes(`${a}.json`)) errors.push(`--only: không có art/spec/${a}.json`);
   if (specFiles.length === 0) errors.push(`Không có file spec nào trong ${specDir}`);
 
   for (const file of specFiles) {
@@ -59,6 +81,33 @@ export function loadArt(artDir) {
     if (typeof spec.bundle !== 'string' || !NAME_RE.test(spec.bundle))
       errors.push(`${where}: "bundle" phải là chuỗi (core, forest…), đang là ${JSON.stringify(spec.bundle)}`);
 
+    // Ảnh đứng yên của nhân vật (DN-7): một khung 128×128 mỗi nhân vật, không có clip.
+    if (spec.stills !== undefined) {
+      const frames = [];
+      for (const hero of Array.isArray(spec.stills) ? spec.stills : []) {
+        try {
+          frames.push({ name: hero, file: '', rel: `${where} › ${hero}`, group: hero, svg: stillSvg(artDir, hero) });
+        } catch (e) {
+          errors.push(`${where} › "${hero}": ${e.message}`);
+        }
+      }
+      if (!frames.length) errors.push(`${where}: "stills" phải là danh sách tên nhân vật`);
+      for (const fr of frames) [fr.w, fr.h] = [KIND_SIZE.still, kindH('still')];
+      atlases.push({ atlas, bundle: spec.bundle, kind: 'still', size: KIND_SIZE.still, h: kindH('still'), frames, clips: [] });
+      continue;
+    }
+    // Cặp "bé + nghề khác" (DN-7): mượn clip của thân, khung ghép trong bộ nhớ.
+    const pair = spec.body !== undefined;
+    if (pair) {
+      const bodySpec = join(specDir, `${spec.body}.json`);
+      if (!KIDS[spec.kid] || atlas !== `${spec.body}_${spec.kid}` || !/_[mf]$/.test(spec.body) || !existsSync(bodySpec)) {
+        errors.push(`${where}: cặp cần "body" là thân nghề có spec, "kid" là ${Object.keys(KIDS).join(' | ')}, tên atlas "<body>_<kid>"`);
+        continue;
+      }
+      spec.kind = 'sprite';
+      spec.clips = JSON.parse(readFileSync(bodySpec, 'utf8')).clips;
+    }
+
     // Xác định loại atlas theo thư mục nguồn tồn tại.
     const kinds = Object.keys(KIND_DIR).filter((k) => existsSync(join(artDir, KIND_DIR[k], atlas)));
     if (spec.kind !== undefined && !KIND_DIR[spec.kind])
@@ -70,7 +119,7 @@ export function loadArt(artDir) {
     }
     if (!spec.kind && !spec.clips && kinds.length > 1)
       errors.push(`${where}: atlas "${atlas}" có ở nhiều thư mục (${kinds.join(', ')}) — thêm "kind" vào spec để chọn`);
-    const srcDir = join(artDir, KIND_DIR[kind], atlas);
+    const srcDir = join(artDir, KIND_DIR[kind], pair ? spec.body : atlas);
     if (!existsSync(srcDir)) {
       errors.push(`${where}: thiếu thư mục nguồn art/${KIND_DIR[kind]}/${atlas}`);
       continue;
@@ -164,11 +213,22 @@ export function loadArt(artDir) {
     }
 
     // Kiểm viewBox + đọc nội dung.
+    if (pair) {
+      try {
+        composePair(artDir, spec, frames, clips);
+      } catch (e) {
+        errors.push(`${where}: không ghép được — ${e.message}`);
+        continue;
+      }
+    }
     for (const fr of frames) {
-      fr.svg = readFileSync(fr.file, 'utf8');
-      const err = checkViewBox(fr.svg, size, h);
+      fr.svg ??= readFileSync(fr.file, 'utf8');
+      // `sizes`: { "<khung>": [rộng, cao] } cho khung khác cỡ chung của loại (vd icon đứng 48×96 trong atlas ô 64) — K-260101-216.
+      [fr.w, fr.h] = spec.sizes?.[fr.name] ?? [size, h];
+      const err = checkViewBox(fr.svg, fr.w, fr.h);
       if (err) errors.push(`${fr.rel}: ${err}`);
     }
+    for (const n of Object.keys(spec.sizes ?? {})) if (!frames.some((f) => f.name === n)) errors.push(`${where}: "sizes" có khung "${n}" không tồn tại`);
     // `group`: atlas riêng nhưng tra khung chung tên với atlas khác (vd icons_skills_beastmaster thuộc nhóm icons_skills) — S99-05.
     if (spec.group !== undefined && (typeof spec.group !== 'string' || !NAME_RE.test(spec.group))) errors.push(`${where}: "group" phải là chuỗi chữ thường/số/gạch dưới`);
     atlases.push({ atlas, group: spec.group, bundle: spec.bundle, kind, size, h, frames, clips });

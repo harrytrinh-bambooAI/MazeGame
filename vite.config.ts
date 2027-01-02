@@ -31,6 +31,8 @@ function offlinePlugin(): Plugin {
         .filter((f) => !f.startsWith('assets/splash/'))
         // Giọng đọc tạo sẵn (~7 MB mp3, tools/tts-gen.mjs): không lưu sẵn lúc cài; phát lần nào thì service worker lưu lần đó (cacheFirst).
         .filter((f) => !f.startsWith('audio/voice/'))
+        // Tranh màn chọn trò (~1 MB): chỉ tải khi mở màn đó, xem rồi thì service worker tự lưu (cacheFirst).
+        .filter((f) => !f.startsWith('ui/modes/'))
         // Font: chỉ woff2 bộ latin + tiếng Việt (bộ chữ khác không cần cho game).
         .filter((f) => !/\.(woff2?|ttf)$/.test(f) || (f.endsWith('.woff2') && /(latin|vietnamese)/.test(f)))
         .sort();

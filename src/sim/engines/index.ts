@@ -51,6 +51,14 @@ export class Engines implements EngineCtx {
     this.armor = opts.armor ? new Armor(opts.armor) : null;
   }
 
+  /** G1: chỗ `seat` đổi sang bé khác → bỏ hàng đợi, lớp tích, trần giây và lane của bé cũ (người gọi gán lane mới sau). */
+  forgetSeat(seat: number) {
+    if (this.queues[seat]) this.queues[seat] = [];
+    for (const arr of [this.layers, this.secUsed, this.tickProcessed]) if (seat < arr.length) arr[seat] = 0;
+    for (const arr of this.stacks.values()) if (seat < arr.length) arr[seat] = 0;
+    if (seat < this.lanes.length) this.lanes[seat] = null;
+  }
+
   private laneOf(seat: number): EngineLane | null {
     return this.lanes[seat] ?? null;
   }

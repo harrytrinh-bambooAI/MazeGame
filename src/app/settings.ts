@@ -10,8 +10,10 @@ export interface Settings {
   sfxOn: boolean;
   /** Hệ số cỡ chữ giao diện (Input 18.1: chữ phóng to được). */
   textScale: number;
-  /** Tắt rung màn hình & chớp (bảng boss: tùy chọn "Giảm chuyển động"). */
+  /** Tắt rung màn hình & chớp (bảng boss: tùy chọn "Giảm chuyển động"). Chưa tự chọn thì theo cài đặt của máy. */
   reduceMotion: boolean;
+  /** Bé / bố mẹ đã tự bấm công tắc «Giảm chuyển động» → giữ lựa chọn đó, không theo máy nữa. */
+  reduceMotionChosen?: boolean;
   /** "Chữ đầy đủ" ở khung mục tiêu HUD (DQ-UI-02): mặc định BẬT (IN-04); tắt = hàng icon + số. */
   fullGoalText: boolean;
   /** Giữ J để đánh lặp (Input 3.1: hỗ trợ đánh lặp). */
@@ -90,6 +92,9 @@ export const DEFAULT_SETTINGS: Settings = {
 
 const KEY = 'mca.settings.v1';
 
+export const REDUCE_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+export const systemReducedMotion = () => !!globalThis.matchMedia?.(REDUCE_MOTION_QUERY).matches;
+
 /** Gộp bản lưu với mặc định; trường mới sai kiểu (hỏng/sửa tay) → về mặc định, không ném lỗi. */
 export function parseSettings(raw: unknown): Settings {
   const o = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Partial<Settings>) : {};
@@ -105,21 +110,26 @@ export function parseSettings(raw: unknown): Settings {
   // IN-39 (Harry 27/12): chữ đầy đủ là mặc định cho MỌI máy — bản lưu cũ (trước 0.7.1, từng mặc định tắt) bật lại một lần; sau đó bé vẫn tắt được.
   if ((o as { goalTextV2?: boolean }).goalTextV2 !== true) m.fullGoalText = true;
   (m as Settings & { goalTextV2?: boolean }).goalTextV2 = true;
+  // K-260101-111: mọi bản lưu cũ đều ghi sẵn `false` dù chưa ai chọn; chỉ `true` mới chắc là do người bấm.
+  m.reduceMotionChosen = o.reduceMotionChosen === true || o.reduceMotion === true;
+  m.reduceMotion = m.reduceMotionChosen ? o.reduceMotion === true : systemReducedMotion();
   return m;
 }
 
 export function loadSettings(): Settings {
   try {
     const raw = globalThis.localStorage?.getItem(KEY);
-    return raw ? parseSettings(JSON.parse(raw)) : { ...DEFAULT_SETTINGS };
+    if (raw) return parseSettings(JSON.parse(raw));
   } catch {
-    return { ...DEFAULT_SETTINGS };
+    // Bản lưu hỏng / trình duyệt chặn đọc → mặc định.
   }
+  return { ...DEFAULT_SETTINGS, reduceMotion: systemReducedMotion() };
 }
 
 export function saveSettings(s: Settings) {
   try {
-    globalThis.localStorage?.setItem(KEY, JSON.stringify(s));
+    // Chưa tự chọn thì không ghi giá trị lấy theo máy — ghi vào là thành «đã bật» mãi.
+    globalThis.localStorage?.setItem(KEY, JSON.stringify(s.reduceMotionChosen ? s : { ...s, reduceMotion: false }));
   } catch {
     // Trình duyệt chặn lưu — vẫn chơi được với cài đặt trong phiên.
   }

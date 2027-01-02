@@ -37,6 +37,11 @@ const LAN = {
   rateBurst: 600,
   rateRefill: 500,
   maxRooms: 50,
+  /** Xô của phòng `cap` > 3 (TECH-101 §4.2): 6 khách × ~60 tin phím/giây + ảnh; lớp dự phòng, app tự giãn tin. */
+  capRateBurst: 1000,
+  capRateRefill: 800,
+  /** Tắt nhanh (biến `ROOM_CAP_MAX` ở relay-server): trần lớn nhất của phòng MỚI, kẹp 3..6. */
+  capMax: 6,
   /** Số lần thử vào/tạo phòng tối đa trên một kết nối (chống dò mã). */
   maxJoinTries: 12,
   /** Gộp các thay đổi danh sách phòng trong khoảng này rồi mới đẩy cho các máy đang xem sảnh. */
@@ -129,8 +134,8 @@ export class Bucket {
 }
 
 const isSeat = (v) => Number.isInteger(v) && v >= 0 && v < ROOM_MAX_P6;
-/** Sức chứa hiện tại: 6 chỉ khi phòng xin 6 và MỌI máy (kể cả máy đang mất sóng, còn giữ chỗ) là v7; ngược lại 3. */
-const capOf = (room) => (room.max === ROOM_MAX_P6 && [...room.members.values()].every((m) => m.v >= PROTOCOL_P6) ? ROOM_MAX_P6 : MAX_MEMBERS);
+/** Sức chứa hiện tại: trần của phòng (> 3) chỉ khi MỌI máy (kể cả máy đang mất sóng, còn giữ chỗ) là v7; ngược lại 3. */
+const capOf = (room) => (room.max > MAX_MEMBERS && [...room.members.values()].every((m) => m.v >= PROTOCOL_P6) ? room.max : MAX_MEMBERS);
 
 /** Origin có được nhận không. `internet`: chỉ trong danh sách (hoặc '*'), không có Origin = từ chối. `lan`: nhận hết (xem ghi chú ở lan-server). */
 export function originAllowed(mode, origin, allowed) {
@@ -158,6 +163,7 @@ export function createRelayCore(options = {}) {
   const mode = options.mode === 'internet' ? 'internet' : 'lan';
   const o = { ...LAN, ...(mode === 'internet' ? INTERNET : {}), ...stripUndefined(options) };
   const internet = mode === 'internet';
+  const capMax = Math.min(ROOM_MAX_P6, Math.max(MAX_MEMBERS, Math.floor(o.capMax)));
   const now = o.now ?? (() => Date.now());
   /** @type {Map<string, any>} */
   const rooms = new Map();
@@ -176,6 +182,10 @@ export function createRelayCore(options = {}) {
   const broadcast = (room, msg, exceptSeat = -1) => {
     for (const m of room.members.values()) if (m.seat !== exceptSeat) send(m.ws, msg);
   };
+  /** `join` / `leave` / nối lại (`away`): phòng `cap` báo thêm trần hiện tại cho máy v7 (máy cũ vào / rời làm đổi); còn lại đúng từng byte như cũ. */
+  const memberNews = (room, t, seat, exceptSeat = -1, extra = {}) => {
+    for (const m of room.members.values()) if (m.seat !== exceptSeat) send(m.ws, { t, seat, ...extra, ...(room.byCap && m.v >= PROTOCOL_P6 ? { max: capOf(room) } : {}) });
+  };
   const joinedMsg = (room, seat, token, ver) => ({
     t: 'joined',
     v: ver,
@@ -187,6 +197,8 @@ export function createRelayCore(options = {}) {
     locked: room.locked,
     ...(ver >= 4 && room.locked && room.party ? { party: [...room.party] } : {}),
     max: capOf(room),
+    // Chỉ phòng tạo bằng `cap`, chỉ máy v7: máy cũ nhận tin y như trước.
+    ...(room.byCap && ver >= PROTOCOL_P6 ? { cap: room.max } : {}),
   });
   /** Trạng thái đoán mật khẩu của một địa chỉ ở một phòng (chỉ RAM). */
   const pinEntry = (room, ip) => {
@@ -206,6 +218,7 @@ export function createRelayCore(options = {}) {
     room.closed = true;
     if (internet) recentCodes.set(room.code, now());
     clearTimeout(room.pauseTimer);
+    clearTimeout(room.yieldTimer);
     scheduleList();
     for (const m of room.members.values()) {
       clearTimeout(m.timer);
@@ -222,6 +235,12 @@ export function createRelayCore(options = {}) {
     const m = room.members.get(seat);
     if (!m) return;
     clearTimeout(m.timer);
+    // PD-1047 b: chủ được trả quyền lúc đang vắng mà hết 150 s vẫn chưa về: không còn ai chạy được ván.
+    if (room.held === seat) {
+      broadcast(room, { t: 'hostLeft' });
+      closeRoom(room, 'host');
+      return;
+    }
     room.members.delete(seat);
     room.queue = room.queue.filter((s) => s !== seat);
     // IN-57: đội trưởng hết ân hạn mà còn bạn đang nối → chuyển quyền (như bấm rời), đội không giải tán; hết người mới đóng phòng.
@@ -234,15 +253,16 @@ export function createRelayCore(options = {}) {
     if (seat === room.hostSeat) {
       // Host bấm rời (bye): như rớt mạng — chuyển quyền cho bạn còn nối (client dựng lại như `lan_host_transfer`);
       // không còn ai nối thì `pickHost` báo hostLeft + đóng phòng. Cả phòng sảnh lẫn phòng đang chơi.
-      broadcast(room, { t: 'leave', seat });
+      memberNews(room, 'leave', seat);
       if (room.party) room.party.delete(seat);
       room.declined = new Set([seat]);
+      room.owner = null;
       if (!pickHost(room)) return;
       if (room.members.size === 0) closeRoom(room, 'empty');
       scheduleList();
       return;
     }
-    broadcast(room, { t: 'leave', seat });
+    memberNews(room, 'leave', seat);
     if (room.party) room.party.delete(seat);
     if (room.members.size === 0) closeRoom(room, 'empty');
     scheduleList();
@@ -261,16 +281,18 @@ export function createRelayCore(options = {}) {
     broadcast(room, { t: 'away', seat: m.seat, on: true });
     m.lostAt = now();
     if (room.idleSince === null && ![...room.members.values()].some((x) => x.ws)) room.idleSince = now();
+    // C9 (PD-927): ván một ghế mà phòng chỉ còn đúng bé đó: không có ai để chuyển quyền, giữ phòng đủ `graceMs` (150 s).
+    const alone = room.solo && room.members.size === 1;
     // Chủ phòng đang tạm nghỉ (ẩn trang, iOS đóng băng rồi cắt socket): KHÔNG chuyển quyền — cả đội đang chờ đúng máy này; hạn là `pauseTimer`.
-    if (room.locked && m.seat === room.hostSeat && o.hostGraceMs < o.graceMs && !m.paused) m.timer = setTimeout(() => migrateHost(room, m.seat), o.hostGraceMs);
+    if (room.locked && m.seat === room.hostSeat && o.hostGraceMs < o.graceMs && !m.paused && !alone) m.timer = setTimeout(() => migrateHost(room, m.seat), o.hostGraceMs);
     else m.timer = setTimeout(() => dropMember(room, m.seat), o.graceMs);
     m.timer.unref?.();
   }
 
   /** Chọn chủ phòng mới: bạn còn nối, chưa từ chối, đang trong ván trước (K-876: bé đang chờ không có ván để chạy), rồi chỗ nhỏ nhất. Không còn ai → báo hostLeft + đóng phòng ("đội nghỉ"). */
-  function pickHost(room) {
+  function pickHost(room, back = null) {
     const waits = (x) => (room.locked && room.party && !room.party.has(x.seat) ? 1 : 0);
-    const next = [...room.members.values()].filter((x) => x.ws && !room.declined.has(x.seat)).sort((a, b) => waits(a) - waits(b) || a.seat - b.seat)[0];
+    const next = [...room.members.values()].filter((x) => x.ws && !room.declined.has(x.seat)).sort((a, b) => waits(a) - waits(b) || a.seat - b.seat)[0] ?? back;
     if (!next) {
       broadcast(room, { t: 'hostLeft' });
       closeRoom(room, 'host');
@@ -287,12 +309,31 @@ export function createRelayCore(options = {}) {
   function migrateHost(room, oldSeat) {
     const old = room.members.get(oldSeat);
     if (!old || old.ws || room.closed || room.hostSeat !== oldSeat) return;
+    // R-3 (PD-927) + PD-1041: ván một ghế, hoặc ván «Giữ Cổng» mấy ghế cũng vậy, mà lúc hết hạn chờ không còn bạn nào đang nối: không có ai để chuyển quyền, giữ đủ `graceMs`.
+    if ((room.solo || room.hold) && ![...room.members.values()].some((x) => x.ws)) {
+      old.timer = setTimeout(() => dropMember(room, oldSeat), Math.max(0, o.graceMs - (now() - (old.lostAt ?? now()))));
+      old.timer.unref?.();
+      return;
+    }
     room.declined = new Set([oldSeat]);
+    room.owner = oldSeat;
     if (!pickHost(room)) return;
     // Chủ phòng cũ giờ là thành viên thường: vẫn giữ chỗ (token cũ) tới hết ân hạn tính từ lúc rớt.
     const left = Math.max(0, o.graceMs - (now() - (old.lostAt ?? now())));
     old.timer = setTimeout(() => dropMember(room, oldSeat), left);
     old.timer.unref?.();
+  }
+
+  /** Chủ ván một ghế đang tạm nghỉ nhường chủ cho bạn đang nối; không có ai thì giữ nguyên (hạn là `pauseTimer`). */
+  function yieldHost(room, seat) {
+    const h = room.members.get(seat);
+    if (room.closed || !h?.paused || !room.solo || room.hostSeat !== seat) return;
+    if (![...room.members.values()].some((x) => x.seat !== seat && x.ws)) return;
+    clearTimeout(room.pauseTimer);
+    room.pauseTimer = null;
+    room.declined = new Set([seat]);
+    room.owner = null;
+    pickHost(room);
   }
 
   function attach(ws, room, seat) {
@@ -302,6 +343,7 @@ export function createRelayCore(options = {}) {
     ws.ctx.browse = false;
     m.ws = ws;
     clearTimeout(m.timer);
+    if (room.held === seat) room.held = null;
   }
 
   /** Phòng quá tuổi (internet): không nhận bé mới. */
@@ -353,6 +395,10 @@ export function createRelayCore(options = {}) {
       if (rooms.size >= o.maxRooms) return send(ws, { t: 'err', c: 'busy' });
       const code = newCode(rooms, { len: o.codeLen, recent: recentCodes, now, cooldownMs: internet ? o.codeCooldownMs : 0 });
       if (!code) return send(ws, { t: 'err', c: 'busy' });
+      // TECH-101: `cap` 3..6 = mọi vùng cùng trần; `max: 6` (0.9.x `?party6`) giữ luật cũ (chỉ làng tới 6).
+      const asked = c.v >= PROTOCOL_P6 && Number.isInteger(msg.cap) && msg.cap >= MAX_MEMBERS && msg.cap <= ROOM_MAX_P6 ? msg.cap : null;
+      const max = Math.min(capMax, asked ?? (c.v >= PROTOCOL_P6 && msg.max === ROOM_MAX_P6 ? ROOM_MAX_P6 : MAX_MEMBERS));
+      const big = asked !== null && max > MAX_MEMBERS;
       const room = {
         code,
         members: new Map(),
@@ -363,23 +409,31 @@ export function createRelayCore(options = {}) {
         pinTries: new Map(),
         locked: false,
         party: null,
+        /** C9 (TECH-102, PD-927): ván được khoá với đúng MỘT ghế (một bé chơi một mình). */
+        solo: false,
         /** Hàng chờ xoay vòng chọn bé vào ván khi phòng > 3 bé (PD-541): chỗ bé thường, đầu hàng vào trước. Chỉ RAM, không gửi đi. */
         queue: [],
         region: null,
-        /** Sức chứa phòng xin lúc tạo: 6 chỉ cho chủ phòng v7 gửi `max: 6`. */
-        max: c.v >= PROTOCOL_P6 && msg.max === ROOM_MAX_P6 ? ROOM_MAX_P6 : MAX_MEMBERS,
+        /** Sức chứa phòng xin lúc tạo (đã kẹp `capMax`); > 3 chỉ cho chủ phòng v7. */
+        max,
+        /** Phòng tạo bằng `cap`. */
+        byCap: asked !== null,
         closed: false,
         declined: null,
+        /** PD-1047: chủ vừa mất quyền vì rớt mạng, để trả lại khi không bạn nào dựng được ván. */
+        owner: null,
+        /** PD-1047: chủ vắng mặt vừa được trả quyền; hết hạn mà chưa về thì đóng phòng. */
+        held: null,
         createdAt: now(),
         idleSince: null,
-        bucket: new Bucket(o.rateBurst, o.rateRefill, now),
+        bucket: big ? new Bucket(o.capRateBurst, o.capRateRefill, now) : new Bucket(o.rateBurst, o.rateRefill, now),
       };
       const token = randomBytes(8).toString('hex');
       room.members.set(0, { seat: 0, token, ws: null, timer: null, v: c.v });
       rooms.set(code, room);
       attach(ws, room, 0);
       scheduleList();
-      send(ws, { t: 'created', v: msg.v, code, seat: 0, token, max: room.max });
+      send(ws, { t: 'created', v: msg.v, code, seat: 0, token, max: room.max, ...(room.byCap ? { cap: room.max } : {}) });
       return;
     }
     // join / rejoin: ở internet, bị khoá theo địa chỉ thì từ chối NGAY, không tra mã (không lộ phòng có hay không; mã đúng cũng từ chối).
@@ -402,6 +456,8 @@ export function createRelayCore(options = {}) {
         return send(ws, { t: 'err', c: 'nocode' });
       }
       if (internet) guessOk(c.ip);
+      // T1b (soát A-1): chỗ đã giữ nhưng nối lại bằng bản < v7 khi phòng có ghế 4–6: máy đó không parse được ghế ≥ 3 và lần khoá sau sẽ cắt ảnh của các bé cuối. Không phải đoán mã sai.
+      if (c.v < PROTOCOL_P6 && [...room.members.keys()].some((s) => s >= MAX_MEMBERS)) return send(ws, { t: 'err', c: 'full' });
       const old = m.ws;
       if (old) {
         // Hai máy cùng một chỗ: máy mới thắng, máy cũ được báo "đã vào từ máy khác".
@@ -412,7 +468,8 @@ export function createRelayCore(options = {}) {
       m.v = c.v;
       attach(ws, room, seat);
       send(ws, joinedMsg(room, seat, m.token, c.v));
-      broadcast(room, { t: 'away', seat, on: false }, seat);
+      // T1b (soát A-2): bản khác nối lại làm trần đổi → báo như `join` / `leave`.
+      memberNews(room, 'away', seat, seat, { on: false });
       return;
     }
     // join
@@ -449,7 +506,7 @@ export function createRelayCore(options = {}) {
     room.queue.push(seat);
     attach(ws, room, seat);
     send(ws, joinedMsg(room, seat, token, c.v));
-    broadcast(room, { t: 'join', seat }, seat);
+    memberNews(room, 'join', seat, seat);
     scheduleList();
   }
 
@@ -497,7 +554,13 @@ export function createRelayCore(options = {}) {
         broadcast(room, { t: 'pause', seat, on }, seat);
         if (seat !== room.hostSeat) return;
         clearTimeout(room.pauseTimer);
+        clearTimeout(room.yieldTimer);
         room.pauseTimer = null;
+        // PD-944 (AC-102-8-1): «Giữ Cổng» một ghế có bạn đang chờ: chủ khoá máy quá `hostGraceMs` thì bạn lên chủ, như khi mất mạng.
+        if (on && room.locked && room.solo && room.hold && o.hostGraceMs < o.graceMs) {
+          room.yieldTimer = setTimeout(() => yieldHost(room, seat), o.hostGraceMs);
+          room.yieldTimer.unref?.();
+        }
         if (on && room.locked) {
           room.pauseTimer = setTimeout(() => {
             const h = room.members.get(room.hostSeat);
@@ -513,7 +576,14 @@ export function createRelayCore(options = {}) {
         // Chủ phòng vừa được chọn không dựng lại được ván → chọn bạn kế tiếp.
         if (seat === room.hostSeat && room.locked && room.declined) {
           room.declined.add(seat);
-          pickHost(room);
+          // PD-1047 b: «Giữ Cổng», không còn ai nhận được ván mà chủ cũ còn trong hạn → trả quyền (hạn 150 s tính từ lúc rớt vẫn chạy).
+          const back = room.hold ? room.members.get(room.owner) : undefined;
+          if (back) room.declined.delete(back.seat); // chủ cũ mà cũng từ chối thì đóng như thường
+          pickHost(room, back);
+          if (back && room.hostSeat === back.seat) {
+            room.owner = null;
+            if (!back.ws) room.held = back.seat;
+          }
         }
         return;
       case 'lock':
@@ -521,6 +591,9 @@ export function createRelayCore(options = {}) {
           const on = !!msg.on;
           const wasLocked = room.locked;
           room.locked = on;
+          // Theo nhóm máy gửi, không theo nhóm sau khi lọc / bạn rời: ván thường luôn khoá ≥ 2 ghế nên không đổi luật.
+          room.solo = on && Array.isArray(msg.party) && msg.party.length === 1;
+          room.hold = on && msg.hold === true;
           if (on) {
             // Nhóm chơi: `party` (chỗ hợp lệ, đang có trong phòng); không gửi thì mặc định = mọi người đang có mặt lúc khoá.
             const given = ws.ctx.v >= PROTOCOL_FEATURES && Array.isArray(msg.party) ? msg.party.filter((s) => isSeat(s) && room.members.has(s)) : [...room.members.keys()];
@@ -528,9 +601,9 @@ export function createRelayCore(options = {}) {
             const uniq = [...new Set(given)];
             const rest = uniq.filter((s) => s !== seat);
             const ordered = [...room.queue.filter((s) => rest.includes(s)), ...rest.filter((s) => !room.queue.includes(s))];
-            // Riêng làng chung của phòng 6 bé (mọi máy v7): tới 6 bé, snap `*` tới cả 6 (K-251229-366).
+            // Phòng `cap`: mọi vùng cùng trần (PD-887). Phòng `max: 6` cũ: chỉ làng chung (K-251229-366).
             const region = typeof msg.r === 'string' && /^[\w-]{1,24}$/.test(msg.r) ? msg.r : null;
-            const cap = region === VILLAGE_REGION && capOf(room) === ROOM_MAX_P6 ? ROOM_MAX_P6 : MAX_MEMBERS;
+            const cap = room.byCap || region === VILLAGE_REGION ? capOf(room) : MAX_MEMBERS;
             const chosen = uniq.length <= cap ? uniq : [...(uniq.includes(seat) ? [seat] : []), ...ordered].slice(0, cap);
             room.party = new Set(chosen);
             // Ván mới (không phải khoá lại giữa ván) ở phòng > 3 bé: các bé thường vừa vào ván xuống cuối hàng (làng chung không xoay).

@@ -13,6 +13,7 @@ test('ERR · lỗi chưa bắt vào nhật ký, hiện trong Cài đặt, xóa �
   await expect(page.getByTestId('notice-error')).toContainText('Tải lại');
   await page.evaluate(() => window.__mca!.app.pause());
   await page.evaluate(() => window.__mca!.app.openSettings());
+  await page.getByTestId('settings-tab-adv').click(); // nhật ký lỗi nằm ở thẻ Phụ huynh
   await page.getByTestId('errorlog-open').click();
   await expect(page.getByTestId('errorlog-list')).toContainText('thử nghiệm-lỗi-e2e');
   await expect(page.getByTestId('app-version')).toContainText('Phiên bản');

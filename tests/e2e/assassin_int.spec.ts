@@ -1,7 +1,7 @@
 // K-251231-579 (S96-14): ?cls2 Sát Thủ trong ván — Hóa Bóng → mờ 50 %; Nhát Sau Lưng ra đòn hiểm ×2,5; không cuộn dọc.
 // Chạy: PW_PORT=5402 npx playwright test --project=chromium --workers=1 tests/e2e/assassin_int.spec.ts
 import { expect, test, type Page } from '@playwright/test';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 const SIZES = [{ w: 667, h: 375 }, { w: 932, h: 430 }];
 const app = <T = unknown>(page: Page, code: string) => page.evaluate(`(async () => { const app = window.__mca.app; ${code} })()`) as Promise<T>;
@@ -14,10 +14,9 @@ for (const { w, h } of SIZES) {
       test.setTimeout(120_000);
       await skipTutorials(page);
       await page.goto('/?res=1&cls2');
-      await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible({ timeout: 30_000 });
-      await page.locator('.class-card').nth(3).click();
+      await expect(page.getByTestId('register-name')).toBeVisible({ timeout: 30_000 });
       await page.getByTestId('register-name').fill('Bong');
-      await page.getByTestId('start').click();
+      await submitCreate(page, 'click', 'assassin');
       await waitForMaze(page);
       await app(page, "app.updateSettings({ cheats: true }); await app.runCheat('level 50');");
       await page.waitForTimeout(6500);

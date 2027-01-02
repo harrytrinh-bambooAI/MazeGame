@@ -59,6 +59,7 @@ function MapCanvas({ live, cell }: { live: MapLive; cell: number }) {
       {live.mates.map((m, i) => (
         <span class="mf-mate" key={i} data-testid="map-mate" style={{ ...at(m, mate), background: m.color }}>
           {m.frame && <Icon atlas="icons_portraits" frame={m.frame} size={mate - 4} />}
+          {m.n && <b class="mf-no">{m.n}</b>}
         </span>
       ))}
       {live.goal && <span class="mf-goal" data-testid="map-goal" style={at(live.goal, cell * 2.8)} />}
@@ -96,7 +97,7 @@ export function MapScreen({ app, onClose, bar, autoClose }: { app: App; onClose:
       <div class="mf-center" onClick={backdrop}>{live && cell > 0 && <MapCanvas live={live} cell={cell} />}</div>
       <section class="mf-col mf-quests" role="region" aria-label="Nhiệm vụ" data-testid="map-quests">
         <div class="mf-head">
-          <h3>Nhiệm vụ</h3>
+          {!live?.data.hold && <h3>Nhiệm vụ</h3>}
           {!bar && unsaved && <ReloadButton app={app} class="upd-chip mf-unsaved" testId="update-chip" />}
           {bar ? (
             <small class="mf-ver" data-testid="pause-version">v{APP_VERSION}</small>

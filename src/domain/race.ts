@@ -11,8 +11,16 @@ export type RaceKind = 'race' | 'trap' | 'cart';
 /** Vùng có đường xe mỏ tốc hành (3 đường, như đường đua). */
 export const CART_REGIONS: readonly string[] = ['crystal_mine'];
 
-/** Màn ngắn chơi một mình, không lưu lượt dở (không xóa mê cung đang dở của bé). */
-export const isShortRun = (levelId: string | null | undefined) => !!levelId && (levelId.startsWith('quick:') || levelId.startsWith('race:'));
+/** Màn ngắn (Nhanh, đua) và «Giữ Cổng»: không lưu lượt dở (không xóa mê cung đang dở của bé). */
+export const isShortRun = (levelId: string | null | undefined) => !!levelId && /^(quick|race|hold):/.test(levelId);
+/** Màn «Giữ Cổng» (US-102). */
+export const isHoldLevel = (levelId: string | null | undefined) => !!levelId?.startsWith('hold:');
+/** Trò giữ của màn: Giữ Cổng (`gate`) hay Giữ Đèn (`lamp`), đọc từ mã màn (TECH-102-GIU-DEN 3.1). */
+export type HoldMode = 'gate' | 'lamp';
+export const holdModeOf = (levelId: string): HoldMode => (levelId.startsWith('hold:lamp:') ? 'lamp' : 'gate');
+export const holdLevelId = (regionId: string, seed: string, mode: HoldMode = 'gate') => `hold:${mode}:${regionId}:${seed}`;
+/** Cờ danh hiệu của từng trò giữ; cũng là dấu «đã thắng lần đầu» nên hai trò tính riêng. Không cộng chỉ số (AC-102-6-2, 102D-6-5). */
+export const HOLD_TITLE_FLAGS: Readonly<Record<HoldMode, string>> = { gate: 'title:nguoi_giu_cong', lamp: 'title:nguoi_giu_den' };
 export const quickLevelId = (regionId: string, seed: string) => `quick:${regionId}:${seed}`;
 /** `trap`: true = hành lang bẫy (giữ chữ ký cũ) hoặc loại đường; 'race' / false = đường đua thường. */
 export const raceLevelId = (regionId: string, track: number, trap: boolean | RaceKind = false) => {

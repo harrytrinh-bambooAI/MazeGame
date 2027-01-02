@@ -110,7 +110,7 @@ async function rig(level: string, lv: number, n: number, classes: readonly Cls[]
     await back();
   };
   const hostIdx = () => ctx.findIndex((c, i) => c.isHost && !out.has(i));
-  return { ctx, worlds, tick, blip, leave, back, hostIdx };
+  return { ctx, worlds, sessions, tick, blip, leave, back, hostIdx };
 }
 
 
@@ -156,5 +156,31 @@ describe('K-251231-976 thanh máu quái ở máy khách', () => {
       expect([d.missing, d.maxOff, d.hpOff]).toEqual([0, 0, 0]);
       if (h.boss) expect(d.boss.split(' vs ')[1]).toBe(d.boss.split(' vs ')[0]);
     }
+  });
+});
+
+// K-260101-01 (lỗi B4 của Ben): chủ phòng mới là máy 0.9.6 (không gửi `eh`) thì máy khách không giữ máu tối đa của chủ cũ.
+describe('K-260101-01 chủ phòng mới không gửi máu tối đa', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('máu tối đa và thanh máu quái còn nguyên trở về số lúc dựng màn', async () => {
+    const r = await rig('gen:sun_moon_castle:sz0', lvOf('sun_moon_castle'), 3, ['guardian', 'mage', 'mage']);
+    const guest = r.worlds[2]!;
+    const built = new Map(new World(resolveLevel(content, 'gen:sun_moon_castle:sz0', lvOf('sun_moon_castle'), undefined, 3).level, content, { seed: 'rehost-seed', party: r.worlds[1]!.heroes.map((_, k) => seatFromBase(baseOf(r.ctx[0]!.sums[k]!))), foeRespawn: true, classKit: true, creepLive: true, castRefund: true, buffDrops: true }).enemies.map((e) => [e.uid, e.maxHp]));
+    // Phải có chênh thật thì bài mới có nghĩa.
+    expect(guest.enemies.some((e) => built.has(e.uid) && e.maxHp !== built.get(e.uid))).toBe(true);
+    const old = r.sessions[1]!;
+    const send = old.sendApp.bind(old);
+    old.sendApp = (d, to) => {
+      if (d.k === 'snap') delete (d.d as { eh?: unknown }).eh; // như 0.9.6
+      return send(d, to);
+    };
+    await r.leave(0);
+    expect(r.hostIdx()).toBe(1);
+    await r.tick(40);
+    const off = guest.enemies.filter((e) => e.alive && built.has(e.uid) && e.maxHp !== built.get(e.uid));
+    expect(off.map((e) => e.uid)).toEqual([]);
+    expect(guest.enemies.filter((e) => e.alive && e.hp < e.maxHp).length).toBe(0); // quái còn nguyên hiện đầy máu
   });
 });

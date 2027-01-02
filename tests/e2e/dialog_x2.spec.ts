@@ -3,7 +3,7 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
-import { newGameByKeyboard, skipTutorials, waitForMaze } from './helpers';
+import { newGameByKeyboard, skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 mkdirSync('test-results-dlg2', { recursive: true });
 const SIZES = [
@@ -55,7 +55,7 @@ for (const { w, h } of SIZES) {
 
     test('Cảnh kết: [X] đóng, Esc đóng', async ({ page }) => {
       await newGameByKeyboard(page, 'End');
-      await app(page, `app.store.set({ ending: { id: 9301, mode: 'replay' } });`);
+      await app(page, `await app.openBase(app.store.get().charId, 'collection'); app.store.set({ ending: { id: 9301, mode: 'replay' } });`); // đường thật: Bộ sưu tập → Album → Xem lại
       await big(page.getByTestId('ending-close'), 'ending', w);
       await page.waitForTimeout(1200);
       await page.screenshot({ path: `test-results-dlg2/ending-${w}x${h}.png` });
@@ -92,12 +92,14 @@ for (const { w, h } of SIZES) {
       await skipTutorials(page);
       await page.goto('/?res=1');
       await page.getByTestId('register-name').fill('Bao');
-      await page.keyboard.press('Enter');
+      await submitCreate(page);
       await waitForMaze(page);
       await page.addInitScript(() => localStorage.removeItem('mca.partyGuide.seen'));
       await page.goto(`/?res=1&lan=127.0.0.1:${relay.port}`);
       await page.getByTestId('open-lobby').click();
       await expect(page.getByTestId('lobby')).toBeVisible({ timeout: 30_000 });
+      // Thẻ đang phóng 0,97 → 1 thì ✕ đo ra ~42 px: chờ hết hiệu ứng rồi mới đo.
+      await page.locator('[data-testid=party-guide] .pg-card').evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished)));
       await big(page.getByTestId('party-guide-skip'), 'party-guide', w * 0.6);
       expect(await noScroll(page)).toBe(true);
       await page.screenshot({ path: `test-results-dlg2/party-guide-${w}x${h}.png` });

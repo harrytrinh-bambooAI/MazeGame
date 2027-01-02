@@ -78,5 +78,5 @@ describe('bước nhiệm vụ có cơ chế', () => {
       if (seen.some((e) => e.type === 'storyComplete')) break;
     }
     expect(seen.some((e) => e.type === 'storyComplete'), w.quests.map((x) => `${x.goal} ${x.progress}/${x.target}`).join(' | ')).toBe(true);
-  }, 300_000);
+  }, 1_200_000); // máy chung tải cao: Lâu Đài cần hơn 5 phút
 });

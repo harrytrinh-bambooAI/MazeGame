@@ -13,6 +13,8 @@ export class InputMap {
   private queued = { attack: false, interact: false, skill: null as 'K' | 'L' | 'SPACE' | null };
   /** Cần điều khiển ảo + nút đánh đang giữ (ghi bởi TouchControls). */
   touch = { mx: 0, my: 0, active: false, attackHeld: false, interactHeld: false };
+  /** Lần bấm «tương tác» gần nhất là nút «Dùng» cảm ứng («Giữ Cổng»: nút đó không bắt đầu đợt). */
+  interactByTouch = false;
   /** Test/bot ghi đè input (window.__mca). */
   override: HeroInput | null = null;
   onPause: (() => void) | null = null;
@@ -30,7 +32,7 @@ export class InputMap {
     const offPad = onPadButton((b) => {
       const a = GAME_ACT[b];
       if (a === 'attack') this.queued.attack = true;
-      else if (a === 'interact') this.queued.interact = true;
+      else if (a === 'interact') (this.queued.interact = true), (this.interactByTouch = false);
       else if (a === 'K' || a === 'L' || a === 'SPACE') this.queued.skill = a;
       else if (a === 'pause') this.onPause?.();
       else if (a === 'bag') this.onBag?.();
@@ -46,7 +48,7 @@ export class InputMap {
       this.keys.set(action, list);
       for (const k of list) {
         if (action === 'attack') k.on('down', () => (this.queued.attack = true));
-        if (action === 'interact') k.on('down', () => (this.queued.interact = true));
+        if (action === 'interact') k.on('down', () => ((this.queued.interact = true), (this.interactByTouch = false)));
         if (action === 'pause') k.on('down', () => this.onPause?.());
         if (action === 'bag') k.on('down', () => this.onBag?.());
         if (action === 'potion') k.on('down', () => this.onPotion?.());
@@ -102,7 +104,7 @@ export class InputMap {
   /** Nút cảm ứng (DOM, xem TouchControls) gọi vào đây — cùng hàng chờ với phím nên bấm nhanh không mất. */
   press(action: 'attack' | 'interact' | 'K' | 'L' | 'SPACE') {
     if (action === 'attack') this.queued.attack = true;
-    else if (action === 'interact') this.queued.interact = true;
+    else if (action === 'interact') (this.queued.interact = true), (this.interactByTouch = true);
     else this.queued.skill = action;
   }
 }

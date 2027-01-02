@@ -1,10 +1,14 @@
 // Thẻ kỷ niệm 📸: vẽ một ảnh tĩnh PNG bằng canvas (nhân vật + boss + 3 đom đóm + tên + ngày). Hoàn toàn cục bộ, không mạng.
+import { portraitFrame } from '@/domain/character/look';
+import { baseAtlas, ensurePair, PAIR_PORTRAITS, pairUrl, withPairs } from '@/assets/pairs';
 import type { AssetManifest } from '@/assets/types';
 
 export interface MemoryCardInput {
   name: string;
   classId: string;
   gender: string;
+  /** Khung chân dung (`portraitFrame`); vắng = theo nghề + giới. */
+  portrait?: string;
   bossName: string;
   bossEmoji: string;
   /** Mỗi mục tiêu đạt (true) = một đom đóm sáng. */
@@ -22,16 +26,26 @@ export const memoryFileName = (name: string, date: Date) => {
   return `ky-niem-${safe}-${date.toISOString().slice(0, 10)}.png`;
 };
 
-async function loadPortrait(classId: string, gender: string): Promise<{ img: HTMLImageElement; x: number; y: number; w: number; h: number } | null> {
+async function loadPortrait(name: string): Promise<{ img: HTMLImageElement; x: number; y: number; w: number; h: number } | null> {
   try {
     const m = (await (await fetch('assets/manifest.json')).json()) as AssetManifest;
-    const a = m.atlases.find((x) => (x.group ?? x.key) === 'icons_portraits');
-    if (!a) return null;
-    const json = (await (await fetch(`assets/${a.json['2']}`)).json()) as { frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }> };
-    const f = json.frames[`${classId}_${gender}`]?.frame;
+    const frames = async (a: AssetManifest['atlases'][number], url: (rel: string) => string) => {
+      const json = (await (await fetch(url(a.json['2']))).json()) as { frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }> };
+      return { png: url(a.png['2']), frames: json.frames };
+    };
+    // Bé đổi nghề: khung nằm ở tờ chân dung cặp; không tải được thì khung nghề.
+    const pair = name !== baseAtlas(name) && (await ensurePair(PAIR_PORTRAITS)) ? withPairs(m).atlases.find((x) => (x.group ?? x.key) === PAIR_PORTRAITS) : undefined;
+    let sheet = pair && (await frames(pair, pairUrl));
+    let f = sheet?.frames[name]?.frame;
+    if (!f) {
+      const a = m.atlases.find((x) => (x.group ?? x.key) === 'icons_portraits');
+      if (!a) return null;
+      sheet = await frames(a, (rel) => `assets/${rel}`);
+      f = (sheet.frames[name] ?? sheet.frames[baseAtlas(name)])?.frame;
+    }
     if (!f) return null;
     const img = new Image();
-    img.src = `assets/${a.png['2']}`;
+    img.src = sheet!.png;
     await img.decode();
     return { img, ...f };
   } catch {
@@ -79,7 +93,7 @@ export async function renderMemoryCard(c: MemoryCardInput): Promise<HTMLCanvasEl
   ctx.strokeRect(20, 20, CARD_W - 40, CARD_H - 40);
 
   // nhân vật (trái)
-  const p = await loadPortrait(c.classId, c.gender);
+  const p = await loadPortrait(c.portrait ?? portraitFrame(c.classId, c.gender));
   ctx.fillStyle = '#ffffff14';
   ctx.beginPath();
   ctx.arc(300, 300, 190, 0, Math.PI * 2);

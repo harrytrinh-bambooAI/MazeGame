@@ -40,7 +40,7 @@
     "h": 64
    }
   },
-  "beastmaster_female": {
+  "assassin_female": {
    "frame": {
     "x": 126,
     "y": 2,
@@ -60,7 +60,7 @@
     "h": 64
    }
   },
-  "beastmaster_male": {
+  "assassin_male": {
    "frame": {
     "x": 188,
     "y": 2,
@@ -80,27 +80,7 @@
     "h": 64
    }
   },
-  "guardian_female": {
-   "frame": {
-    "x": 250,
-    "y": 2,
-    "w": 58,
-    "h": 64
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 3,
-    "y": 0,
-    "w": 58,
-    "h": 64
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "guardian_male": {
+  "beastmaster_female": {
    "frame": {
     "x": 2,
     "y": 70,
@@ -120,7 +100,7 @@
     "h": 64
    }
   },
-  "mage_female": {
+  "beastmaster_male": {
    "frame": {
     "x": 64,
     "y": 70,
@@ -140,7 +120,7 @@
     "h": 64
    }
   },
-  "mage_male": {
+  "guardian_female": {
    "frame": {
     "x": 126,
     "y": 70,
@@ -160,7 +140,7 @@
     "h": 64
    }
   },
-  "ranger_female": {
+  "guardian_male": {
    "frame": {
     "x": 188,
     "y": 70,
@@ -180,10 +160,70 @@
     "h": 64
    }
   },
+  "mage_female": {
+   "frame": {
+    "x": 2,
+    "y": 138,
+    "w": 58,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 3,
+    "y": 0,
+    "w": 58,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "mage_male": {
+   "frame": {
+    "x": 64,
+    "y": 138,
+    "w": 58,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 3,
+    "y": 0,
+    "w": 58,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "ranger_female": {
+   "frame": {
+    "x": 126,
+    "y": 138,
+    "w": 58,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 3,
+    "y": 0,
+    "w": 58,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
   "ranger_male": {
    "frame": {
-    "x": 250,
-    "y": 70,
+    "x": 188,
+    "y": 138,
     "w": 58,
     "h": 64
    },
@@ -207,8 +247,8 @@
   "image": "icons_portraits.png",
   "format": "RGBA8888",
   "size": {
-   "w": 320,
-   "h": 136
+   "w": 256,
+   "h": 204
   },
   "scale": "1"
  }

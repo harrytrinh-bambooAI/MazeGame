@@ -143,5 +143,7 @@ export type SimEvent =
   /** Chỗ bị gỡ (rớt mạng): anh hùng đứng yên như bóng, quái bỏ qua, không tính vào "cả đội ngã". */
   | { type: 'seatLost'; seat: number }
   | { type: 'seatBack'; seat: number }
+  /** G1: chỗ này vừa đổi sang bé khác → số liệu theo chỗ (Thẻ Đội) đếm lại. */
+  | { type: 'seatReplaced'; seat: number }
   /** Thành Cổ (US-M4GEAR-08): một đoạn tường đổi chỗ vừa xong (đóng hoặc mở) tại ô tx,ty; bản đồ nhỏ chớp vàng tới `untilMs` (giờ sim). */
   | { type: 'wallShift'; tx: number; ty: number; closed: boolean; untilMs: number };

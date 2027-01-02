@@ -5,7 +5,7 @@
 import { createServer, connect as tcpConnect, type Server, type Socket } from 'node:net';
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 
 const RELAY_PORT = Number(process.env.LAN_RELAY_PORT ?? 4180);
@@ -115,7 +115,7 @@ async function newPlayer(browser: Browser, name: string, size: { width: number; 
   }, [...ALL_TUTORIALS, 'partyHelp', 'partyRevive']);
   await page.goto('/?res=1');
   await page.getByTestId('register-name').fill(name);
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   await page.goto(`/?res=1&lobby&lan=127.0.0.1:${proxy.port}`);
   await expect(page.getByTestId('lobby')).toBeVisible();

@@ -1,6 +1,6 @@
 // K-251231-902 · S98-37..40 (PD-813, 815, 816, 818). 667×375 và 932×430. Ảnh: đặt PO_SHOTS=<thư mục>.
 import { expect, test, type Page } from '@playwright/test';
-import { newGameByKeyboard, skipTutorials, waitForMaze } from './helpers';
+import { newGameByKeyboard, skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 test.setTimeout(400_000);
 const SHOTS = process.env['PO_SHOTS'];
@@ -43,7 +43,7 @@ for (const vp of SIZES) {
     await page.goto('/?res=1&id');
     await expect(page.getByTestId('register-name')).toBeVisible({ timeout: 60_000 });
     await page.keyboard.type('Kem');
-    await page.keyboard.press('Enter');
+    await submitCreate(page);
     await page.getByTestId('id-continue').click();
     await waitForMaze(page);
     await page.reload();
@@ -76,15 +76,20 @@ for (const vp of SIZES) {
     page.on('console', (m) => logs.push(m.text()));
     await newGameByKeyboard(page, 'Bao');
     await waitForMaze(page);
+    // PD-806 (K-251231-861): bản ghi mồ côi là rác, bị bỏ êm; muốn không khôi phục được thì phải hỏng đồ của chính bé.
     await page.evaluate(
       () =>
         new Promise<void>((done, fail) => {
           const open = indexedDB.open('me-cung-anh-sang');
           open.onerror = () => fail(open.error);
           open.onsuccess = () => {
-            const tx = open.result.transaction(['stacks', 'backups'], 'readwrite');
+            const tx = open.result.transaction(['characters', 'stacks', 'backups'], 'readwrite');
             tx.objectStore('backups').clear();
-            tx.objectStore('stacks').put({ charId: 'khong-co', key: 'mat:moss_shard', qty: -1 }, 'khong-co:mat:moss_shard');
+            const ids = tx.objectStore('characters').getAll();
+            ids.onsuccess = () => {
+              const charId = (ids.result as { id: string }[])[0]!.id;
+              tx.objectStore('stacks').put({ charId, key: 'mat:moss_shard', qty: -1 }, `${charId}:mat:moss_shard`);
+            };
             tx.oncomplete = () => (open.result.close(), done());
           };
         }),
@@ -95,7 +100,7 @@ for (const vp of SIZES) {
     await shot(page, 's39-banner');
     await expect(banner).toHaveText('🛠️ Bản lưu bị lỗi. Nhờ bố mẹ bật mạng rồi mở lại game.');
     await expect(page.getByText('đã được khôi phục từ bản sao lưu')).toHaveCount(0); // khôi phục không được thì không báo đã khôi phục
-    expect(logs.join('\n')).toMatch(/khong-co|qty|✖/);
+    expect(logs.join('\n')).toMatch(/qty|✖/);
     expect(await noScroll(page)).toBe(true);
   });
 

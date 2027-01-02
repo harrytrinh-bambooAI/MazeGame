@@ -16,8 +16,11 @@ export interface TeamSeatStats {
 
 export interface TeamCardHero extends TeamSeatStats {
   seat: number;
+  /** Màu + số (0–5) cùng nguồn với trong ván; vắng = theo `seat`. */
+  no?: number;
   cls: string;
   g: 'm' | 'f';
+  lk?: 'bo' | 'sua' | 'kem';
   /** Tên tự chọn; vắng = bé bật 🙈 ẩn tên. */
   n?: string;
   lv: number;
@@ -26,6 +29,8 @@ export interface TeamCardHero extends TeamSeatStats {
 export interface TeamCardData {
   heroes: TeamCardHero[];
   totals: TeamSeatStats;
+  /** Chỗ phòng theo ghế của ván (`PartyInfo.party`, −1 = đã rời); vắng ở sảnh. */
+  party?: number[];
 }
 
 const zero = (): TeamSeatStats => ({ revives: 0, helps: 0, keys: 0, chests: 0, defeated: 0 });
@@ -39,6 +44,9 @@ export class TeamTally {
   note(ev: SimEvent) {
     const s = (i: number | undefined) => (typeof i === 'number' && i >= 0 && i < ROOM_MAX_P6 ? (this.seats[i] ??= zero()) : undefined);
     switch (ev.type) {
+      case 'seatReplaced':
+        if (this.seats[ev.seat]) this.seats[ev.seat] = zero(); // bé mới ngồi chỗ cũ không nhận số của bé trước
+        return;
       case 'heroRevived': {
         const by = s(ev.by);
         if (by && ev.by !== ev.seat) by.revives++;
@@ -94,7 +102,7 @@ export function teamCard(profiles: readonly (HeroProfile | null)[], stats?: read
   profiles.forEach((p, seat) => {
     const st = stats?.[seat] ?? zero();
     for (const k of Object.keys(totals) as (keyof TeamSeatStats)[]) totals[k] += st[k];
-    heroes.push({ seat, cls: p?.cls ?? 'guardian', g: p?.g ?? 'm', ...(p?.n ? { n: p.n } : {}), lv: p?.lv ?? 1, ...st });
+    heroes.push({ seat, cls: p?.cls ?? 'guardian', g: p?.g ?? 'm', ...(p?.lk ? { lk: p.lk } : {}), ...(p?.n ? { n: p.n } : {}), lv: p?.lv ?? 1, ...st });
   });
   return { heroes, totals };
 }

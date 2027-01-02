@@ -49,6 +49,8 @@ export interface MapSide {
 }
 
 export interface MapScreenData {
+  /** «Giữ Cổng»: chỉ còn tên map, «Quái ở đây» và bản đồ. */
+  hold?: boolean;
   title: string;
   /** "Màn x/y": chỉ màn cốt truyện chính. */
   stage?: { no: number; total: number };

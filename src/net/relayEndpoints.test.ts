@@ -58,7 +58,7 @@ describe('protocol v4 (khai báo)', () => {
     expect(AppMsg.safeParse({ k: 'pick', r: 'x'.repeat(25) }).success).toBe(false);
     expect(AppMsg.safeParse({ k: 'count', r: 'forest', party: [0, 1], at: 1234567 }).success).toBe(true);
     expect(AppMsg.safeParse({ k: 'count', cancel: true }).success).toBe(true);
-    expect(AppMsg.safeParse({ k: 'count', r: 'forest', party: [0], at: 1 }).success).toBe(false);
+    expect(AppMsg.safeParse({ k: 'count', r: 'forest', party: [], at: 1 }).success).toBe(false); // 1 chỗ hợp lệ từ TECH-102 mục 2.3 (một bé bấm 🚀)
     expect(AppMsg.safeParse({ k: 'wait', r: 'mine' }).success).toBe(true);
   });
   it('tin giao dịch: đúng dạng qua, quá 20 món / vàng âm bị từ chối', () => {

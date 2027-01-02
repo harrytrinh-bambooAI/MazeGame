@@ -1,0 +1,34 @@
+/* Hình cổng ghép khúc (dùng chung với khung HUD). */
+.hg-pic { position: relative; overflow: hidden; background: #6a72b8; border-radius: 4px; }
+.hg-slice { position: absolute; left: 0; }
+/* «Giữ Cổng»: bảng Thắng / Thua (mẫu GIU-CONG-HUD-102 mục 3): 560×232 (3 bé cao 270), từ 400 px cao 640×260. */
+.hold-veil { background: rgba(10, 8, 24, 0.6); }
+.panel.hold-end { width: 560px; max-width: calc(100vw - 16px); height: 232px; box-sizing: border-box; display: grid; grid-template-columns: 110px 1fr 222px; grid-template-rows: 1fr; gap: 8px 12px; padding: 12px; overflow: hidden; }
+.panel.hold-end.won.team { height: 270px; }
+.he-gate { grid-row: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
+.he-gate .hg-pic { background: none; border-radius: 0; overflow: visible; }
+/* «Giữ Đèn» (mẫu K-237 ảnh 15, 16): cột hình rộng hơn cho Đèn Trụ; thắng thì quầng sáng đứng yên sau Đèn. */
+.panel.hold-end.lamp { grid-template-columns: 118px 1fr 222px; }
+.panel.hold-end.lamp.won .he-gate .hg-pic { background: radial-gradient(closest-side, rgba(155, 255, 60, 0.35), transparent); }
+.he-body { grid-row: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; min-width: 0; }
+.he-title { margin: 0; color: #ffd23f; font-size: 30px; line-height: 1.1; }
+.he-reward, .he-badge { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border-radius: 12px; background: #1c2045; color: #f4f1e8; font-weight: 700; white-space: nowrap; }
+.he-reward { font-size: 24px; color: #ffd23f; }
+.he-badge { font-size: 15px; }
+.he-buttons { grid-row: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px; min-height: 0; }
+.panel.hold-end.team .he-buttons { gap: 8px; }
+.panel.hold-end .btn.vic-big { width: 222px; height: 67px; margin: 0; }
+.panel.hold-end .he-again[aria-disabled='true'] { filter: saturate(0.3) brightness(0.7); }
+.hold-end .vic-mates { justify-content: center; margin: 0; }
+.he-marks { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.he-marks i { width: 28px; height: 28px; box-sizing: border-box; border-radius: 50%; border: 3px solid #8f96d8; display: flex; align-items: center; justify-content: center; font-style: normal; }
+.he-marks i.boss { width: 36px; height: 36px; }
+.he-marks i.now { border: 4px solid #fff; }
+.he-marks i.done { border-color: #9bff3c; background: #9bff3c; color: #14122b; }
+.he-marks i.done:not(.boss)::after { content: '✓'; font-weight: 900; }
+@media (min-height: 400px) {
+  .panel.hold-end { width: 640px; height: 260px; grid-template-columns: 120px 1fr 257px; }
+  .panel.hold-end.won.team { height: 270px; }
+  .panel.hold-end.lamp { grid-template-columns: 124px 1fr 257px; }
+  .panel.hold-end .btn.vic-big { width: 257px; }
+}

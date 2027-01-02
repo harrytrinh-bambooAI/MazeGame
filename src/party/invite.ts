@@ -3,7 +3,6 @@
 import type { AppMsg } from '@/net/protocol';
 
 export const INVITE_MS = 30_000;
-export const MAX_TEAM = 3;
 /** Vì sao một lời mời kết thúc không vào tổ. */
 export type InviteEnd = 'declined' | 'expired' | 'lost';
 

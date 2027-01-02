@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { ALL_TUTORIALS, newGameByKeyboard } from './helpers';
+import { ALL_TUTORIALS, newGameByKeyboard, submitCreate } from './helpers';
 
 // S97-20 C8 · AC-097G-5-9, 6-1 (PD-674 / 680 / 682): bật `t4Live` trong test → nút T4 trên cây vòng (đã mở / chưa đủ cấp / thiếu Thử Lòng / thiếu nút) và chiêu lớn trong Kho chiêu.
 const SIZES = [
@@ -135,7 +135,7 @@ test('3D: cỗ máy chỉ được tạo khi t4Live bật', async ({ page }) => 
   await page.addInitScript((ids) => localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids, coachDone: ['*'] })), ALL_TUTORIALS);
   await page.goto('/?r3d=cel');
   await page.getByTestId('register-name').fill('Kem');
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await page.waitForFunction(() => !!window.__mca3d?.run(), null, { timeout: 60_000 });
   for (const on of [false, true]) {
     await page.evaluate(`(async () => { const app = window.__mca3d.run().app; app.content.talents.live = true; app.content.talents.t4Live = ${on}; window.__old = window.__mca3d.run(); await app.play(app.character.id, 'gen:forest:tm891-${on}'); })()`);

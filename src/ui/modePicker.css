@@ -1,0 +1,76 @@
+/* US-102 M1/M2: bảng chọn trò + cách chơi. Nằm trong khung `.lobby` (đã trừ --sa-*). Không hiệu ứng chuyển động nào (AC-102A-6-3). */
+.mp { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; color: var(--text); font-family: var(--font); }
+.mp-cards { flex: none; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 176px)); justify-content: center; gap: 8px; padding-top: 4px; }
+.mp-card { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 44px; padding: 0; border: 3px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); font: 700 14px/1 var(--font); cursor: pointer; }
+.mp-card.on { border-color: var(--cyan); background: #1f4d66; box-shadow: 0 0 0 3px #fff; }
+.mp-card:focus-visible, .mp-steps:focus-visible, .mp-view:focus-visible { outline: 3px solid var(--cyan); outline-offset: 4px; }
+.mp-card.locked { cursor: default; }
+.mp-card.locked .mp-pic { filter: grayscale(0.8) brightness(0.6); }
+.mp-pic { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: repeating-linear-gradient(135deg, #1a1d3d 0 10px, #20244a 10px 20px); }
+.mp-card .mp-pic { border-radius: 10px 10px 0 0; }
+.mp-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mp-ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 40px; }
+.mp-n { position: absolute; left: 3px; top: 3px; padding: 4px 5px; border-radius: 8px; background: #000b; font: 800 12px/1 var(--font); }
+.mp-lb { display: flex; align-items: center; justify-content: center; gap: 4px; height: 28px; white-space: nowrap; overflow: hidden; }
+.mp-lb i { font-style: normal; font-size: 17px; }
+.mp-badge { position: absolute; right: -8px; top: -9px; width: 26px; height: 26px; border-radius: 50%; background: var(--lime); color: #04210f; font: 900 17px/26px var(--font); text-align: center; font-style: normal; }
+.mp-badge.lock { background: #000c; border: 2px solid var(--gold); box-sizing: border-box; font-size: 13px; line-height: 22px; }
+.mp-mid { flex: 1; min-height: 0; container-type: size; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.mp-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; }
+.mp-side { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mp-side.end { margin-left: auto; }
+/* Nút hai đầu rộng cố định: phông chữ chưa tải xong thì chữ đo khác, nút không được đẩy nhau (từng lệch 7,9–9,4 px). */
+.mp-foot .lb-btn:not(.icon):not(.small) { width: 108px; padding: 0; white-space: nowrap; }
+.mp-foot .mp-side.end .lb-btn { width: 164px; }
+.mp-pager { display: flex; align-items: center; gap: 8px; }
+.mp-dots { font-size: 14px; letter-spacing: 3px; }
+.mp .lb-btn[aria-disabled='true'] { opacity: 0.45; cursor: default; }
+
+/* M2 · ba hình cách chơi */
+.mp-board { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.mp-board.zoomed > .mp { display: none; }
+.mp-say { flex: none; width: 52px; height: 64px; border: 2px solid var(--gold); border-radius: 14px; background: linear-gradient(#ffe27a, #e0a51c); color: #14122b; font-size: 28px; cursor: pointer; }
+.mp-say.off { border-color: var(--line); background: #d5d7e6; } /* nền xám, không lọc màu: gạch đỏ của 🔇 phải thấy rõ */
+.mp-steps { display: flex; align-items: center; gap: 4px; min-width: 0; min-height: 44px; flex: 0 1 auto; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--text); cursor: pointer; }
+.mp-step { position: relative; display: block; flex: 0 1 224px; width: 224px; min-width: 0; border: 3px solid var(--line); border-radius: 12px; background: #0a0c20; }
+.mp-step b { position: absolute; left: 4px; top: 4px; width: 22px; height: 22px; border-radius: 50%; background: var(--gold); color: #14122b; font: 900 15px/22px var(--font); text-align: center; }
+/* Màn thấp: hình co theo chiều cao còn lại (viền 3 + 3, tỉ lệ 16:9), không đè hàng nút dưới. */
+.mp-mid .mp-step { width: min(224px, calc((100cqh - 6px) * 16 / 9 + 6px)); }
+.mp-ar { flex: none; color: var(--gold); font: 900 16px/1 var(--font); }
+
+/* Màn C · phóng to */
+.mp-zoom { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; color: var(--text); font-family: var(--font); }
+.mp-zoom h3 { margin: 0; display: flex; align-items: center; justify-content: center; gap: 10px; font: 800 22px/1.1 var(--font-title); }
+.mp-zoom h3 em { padding: 6px 8px; border-radius: 10px; background: #000a; font: 800 15px/1 var(--font); font-style: normal; }
+.mp-zoom-row { flex: 1; min-height: 0; container-type: size; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 6px; }
+.mp-zoom .mp-step { flex: 0 1 300px; width: min(300px, calc((100cqh - 16px) * 16 / 9 + 6px)); }
+.mp-zoom-row .mp-step b { left: -6px; top: -10px; width: 30px; height: 30px; border: 2px solid #14122b; font-size: 20px; line-height: 30px; }
+.mp-zoom .mp-ar { font-size: 20px; }
+/* Khối dưới: 🔊 · hình vùng + câu chữ · ✔. Cao cố định cho mọi trò / vùng. */
+.mp-zoom-foot { flex: none; display: flex; align-items: center; gap: 10px; height: 96px; }
+.mp-zoom-cap { align-self: stretch; flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.mp-region { flex: none; margin: 0; }
+.mp-zoom .mp-region .mp-step { display: block; width: 150px; border-color: var(--lime); }
+.mp-text { flex: 1; min-width: 0; max-height: 96px; margin: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 4px; font: 700 15px/1.25 var(--font); text-wrap: balance; }
+.mp-text b { color: var(--lime); }
+.mp-zoom-foot .mp-say { width: 72px; height: 56px; }
+.mp-zoom-foot .lb-btn { flex: none; min-width: 80px; }
+
+/* Màn B · chọn vùng: lưới 3×2 bên trái, một hình to + 🔊 bên phải */
+.mp-reg { flex: 1; min-height: 0; display: flex; gap: 14px; }
+.mp-rg { flex: 1.15; min-width: 0; align-self: center; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.mp-rg .mp-pic { aspect-ratio: 16 / 8.6; }
+.mp-rg .mp-lb { height: 26px; }
+.mp-big { flex: 1; min-width: 0; container-type: size; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 6px; }
+/* 54 = 🔊 48 + khe 6; viền 3 + 3. */
+.mp-big .mp-step { flex: none; padding: 0; cursor: pointer; width: min(100%, calc((100cqh - 60px) * 16 / 9 + 6px)); border-color: var(--lime); border-radius: 14px; }
+.mp-big .mp-say { height: 48px; }
+
+/* Máy không có đơn vị cqh (iOS < 16): dòng `width: …cqh` ở trên bị bỏ, nên tính cỡ hình theo màn. */
+@supports not (height: 1cqh) {
+  .mp-mid .mp-step { width: min(224px, 21vw, 36vh); }
+  .mp-zoom .mp-step { width: min(300px, 27vw, 55vh); }
+  .mp-big .mp-step { width: min(100%, 58vh); }
+}
+/* Phòng đông hơn số bé tối đa của trò. */
+.mp-n.over { background: var(--orange); color: #1d1030; }

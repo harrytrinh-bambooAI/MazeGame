@@ -6,9 +6,20 @@ import type { HeroInput } from './types';
 
 export type PartyScaleRow = CombatDef['partyScale']['1'];
 
-/** Hàng `partyScale` cho n người (n kẹp 1..3). */
+/** Hàng `partyScale` cho n người (1..6). Thiếu hàng (4–6 là tuỳ chọn trong dữ liệu) → ném lỗi, không mượn hàng khác. */
 export function partyScaleRow(combat: CombatDef, n: number): PartyScaleRow {
-  return combat.partyScale[String(Math.min(3, Math.max(1, Math.round(n)))) as '1' | '2' | '3'];
+  const k = Math.max(1, Math.round(n));
+  const row = combat.partyScale[String(k) as keyof CombatDef['partyScale']];
+  if (!row) throw new Error(`combat.partyScale thiếu hàng "${k}"`);
+  return row;
+}
+
+/** Hệ số máu quái thường của đội n bé (`liveRules.partyCreepMul`, chỉ số 0 = 2 bé). Đội trên 3 thiếu số → ném lỗi (nhân 1 sẽ là máu gấp 3). */
+export function partyCreepMul(combat: CombatDef, n: number): number {
+  if (n < 2) return 1;
+  const v = combat.liveRules.partyCreepMul[n - 2];
+  if (v === undefined && n > MAX_PARTY) throw new Error(`combat.liveRules.partyCreepMul thiếu số cho đội ${n} bé`);
+  return v ?? 1;
 }
 
 const scaleVer = new WeakMap<object, string>();
@@ -31,7 +42,7 @@ export function partyScaleVersion(combat: CombatDef): string {
 
 /** Số chỗ tối đa trong đội (mọi ván chiến đấu; làng khi cờ `party6` tắt). */
 export const MAX_PARTY = 3;
-/** 0.9.2b (US-092-11, PD-521): làng chung của tổ 6 bé khi cờ `party6` bật. Ván chiến đấu vẫn `MAX_PARTY`; `partyScale` không có hàng 4–6 (kẹp "3"). */
+/** 0.9.2b (US-092-11, PD-521): làng chung của tổ 6 bé khi cờ `party6` bật. Ván chiến đấu vẫn `MAX_PARTY` trừ khi `WorldOptions.partyCap` mở (TECH-101). */
 export const MAX_VILLAGE_PARTY = 6;
 
 /** Bạn ngã chờ cứu bấy lâu (ms); hết giờ tự dậy ở dấu an toàn gần nhất, KHÔNG đặt lại quái/boss. */

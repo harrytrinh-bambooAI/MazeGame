@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { ALL_TUTORIALS, newGameByKeyboard } from './helpers';
+import { ALL_TUTORIALS, newGameByKeyboard, submitCreate } from './helpers';
 
 // x13 mở rộng (C9, S97-20) · AC-097G-6-5, 6-6, 6-7, AC-092-17-3: cỗ máy T4 của 6 Lối, đi đúng đường sự kiện `enemyHit eng` của ván (2D) và của renderer 3D.
 // `t4Live` chỉ bật trong trang test. X13_OUT=<thư mục> → lưu ảnh T3 / T4 từng Lối.
@@ -109,7 +109,7 @@ for (const vp of [{ width: 667, height: 375 }, { width: 932, height: 430 }]) {
       await page.addInitScript((ids) => localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids, coachDone: ['*'] })), ALL_TUTORIALS);
       await page.goto('/?r3d=cel');
       await page.getByTestId('register-name').fill('Kem');
-      await page.keyboard.press('Enter');
+      await submitCreate(page);
       await page.waitForFunction(() => !!window.__mca3d?.run(), null, { timeout: 60_000 });
       await page.waitForTimeout(600);
       await app(page, `app.content.talents.live = true; app.content.talents.t4Live = true; app.character.flags = { ...app.character.flags };`);
@@ -180,7 +180,7 @@ for (const vp of [{ width: 667, height: 375 }, { width: 932, height: 430 }]) {
       await page.addInitScript((ids) => localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids, coachDone: ['*'] })), ALL_TUTORIALS);
       await page.goto('/?r3d=cel');
       await page.getByTestId('register-name').fill('Kem');
-      await page.keyboard.press('Enter');
+      await submitCreate(page);
       await page.waitForFunction(() => !!window.__mca3d?.run(), null, { timeout: 60_000 });
       await app(page, `app.content.talents.live = true; app.content.talents.t4Live = true; app.character.flags = { ...app.character.flags }; app.character.classId = 'mage';`);
       await setTier(page, 'mage', 'set_nhay', 4);

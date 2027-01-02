@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { expect, devices, test, type Browser, type Page } from '@playwright/test';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 // IN-51: web (màn rộng, chuột + bàn phím) có cụm nút hành động như điện thoại ngang (đánh, 3 chiêu, E, bình máu, Balo, Dừng, Gợi ý),
 // bấm chuột được, nhãn theo chế độ điều khiển (bàn phím: phím; tay cầm PS / Xbox / chưa rõ: nút). Ảnh: Docs/qa/web-parity/<máy>-<chế độ>.png
@@ -40,7 +40,7 @@ async function open(browser: Browser, vp: { w: number; h: number }, touch: boole
   await expect(page.getByTestId('register-name')).toBeVisible();
   await page.getByTestId('register-name').click();
   await page.keyboard.type('Bao');
-  await page.getByTestId('start').click();
+  await submitCreate(page, 'click');
   await waitForMaze(page);
   await page.waitForTimeout(900);
   return { page, errors, close: () => ctx.close() };
@@ -139,7 +139,7 @@ for (const vp of PHONE) {
     await clusterOk(page, vp);
     expect(await page.locator('.tj-hint').isVisible()).toBe(true);
     expect(await page.locator('.tb-kb:visible').count()).toBe(0);
-    expect(await keyText(page, 'touch-j')).toBe('J');
+    expect(await keyText(page, 'touch-j')).toBe(''); // PD-562 (e54596c9): cảm ứng không in J/K/L/␣
     await page.screenshot({ path: `Docs/qa/web-parity/${vp.id}-maze-touch.png` });
     expect(errors).toEqual([]);
     await close();

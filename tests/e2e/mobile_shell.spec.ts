@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { expect, devices, test, type Browser, type Page } from '@playwright/test';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 // Luồng B (Docs/platform/MOBILE.md D6–D8): mọi bảng DOM trên điện thoại ngang (667×375 → 932×430) không bị cắt, không cuộn ngang,
 // nút ≥ 44px; vỏ web app: nút "Cài app" (beforeinstallprompt), tấm hướng dẫn iOS (một lần), giữ màn hình sáng khi chơi.
@@ -124,7 +124,8 @@ async function auditLayout(page: Page, scope = '#ui'): Promise<string[]> {
       if (el.closest('canvas, .splash-art, .rotate-hint .phone, .debug-chip')) continue;
       // Tràn ra ngoài màn (ngang). Dọc: chỉ phần tử không nằm trong khung cuộn.
       if (r.right > vw + 1 || r.left < -1) {
-        if (!el.closest('.splash-ch')) out.push(`tràn ngang ${label(el)} [${Math.round(r.left)},${Math.round(r.right)}]`);
+        // .ts-hero (overflow hidden) cắt viền trong suốt của khung hình bé; K-247 đo 6 nghề × nam/nữ, phần hình đặc còn cách mép cắt ≥ 16 px.
+        if (!el.closest('.splash-ch, .ts-hero')) out.push(`tràn ngang ${label(el)} [${Math.round(r.left)},${Math.round(r.right)}]`);
       }
       const interactive = el.matches('button, .btn, select, input:not([type=checkbox]):not([type=range]), summary, a[href], .card-btn');
       if (!interactive) continue;
@@ -191,6 +192,8 @@ for (const ph of PHONES) {
     await check(page, ph.id, '02-register');
     await page.getByTestId('register-name').tap();
     await page.keyboard.type('Bao');
+    await expect(page.getByTestId('next-step')).toBeInViewport({ ratio: 1 });
+    await page.getByTestId('next-step').tap(); // US-100-1: bước chọn nghề
     await expect(page.getByTestId('start')).toBeInViewport({ ratio: 1 });
     await page.getByTestId('start').tap();
     await waitForMaze(page);
@@ -373,7 +376,7 @@ test('MOBILE · Android: beforeinstallprompt → nút "Cài app" ở splash/đă
   await shot(page, 'android', 'install-register');
   await page.getByTestId('register-name').tap();
   await page.keyboard.type('Cai');
-  await page.getByTestId('start').tap();
+  await submitCreate(page, 'tap');
   await waitForMaze(page);
   await expect(page.getByTestId('install-app')).toHaveCount(0); // không che màn chơi
   await page.evaluate(() => window.__mca!.app.pause());
@@ -407,7 +410,7 @@ test('MOBILE · iOS Safari (chưa thêm vào MH chính): tấm hướng dẫn hi
   // Vẫn mở lại được từ menu tạm dừng (nút "Cài app" trên iOS mở lại tấm hướng dẫn).
   await page.getByTestId('register-name').tap();
   await page.keyboard.type('Ios');
-  await page.getByTestId('start').tap();
+  await submitCreate(page, 'tap');
   await waitForMaze(page);
   await page.evaluate(() => window.__mca!.app.pause());
   await page.getByTestId('install-app').tap();
@@ -437,7 +440,7 @@ test('MOBILE · giữ màn hình sáng khi chơi, nhả khi tạm dừng/ẩn ap
   await page.evaluate(() => localStorage.setItem('mca.iosHint.v1', '1'));
   await page.getByTestId('register-name').tap();
   await page.keyboard.type('Sang');
-  await page.getByTestId('start').tap();
+  await submitCreate(page, 'tap');
   await waitForMaze(page);
   const shell = () => page.evaluate(() => (window as unknown as { __shell: { wake: number; released: number } }).__shell);
   await expect.poll(async () => (await shell()).wake).toBe(1);
@@ -626,6 +629,8 @@ for (const d of DEVICES) {
     await checkScreen(page, d, '1-register');
     await page.getByTestId('register-name').tap();
     await page.keyboard.type('Bao');
+    await expect(page.getByTestId('next-step')).toBeInViewport({ ratio: 1 });
+    await page.getByTestId('next-step').tap(); // US-100-1: bước chọn nghề
     await expect(page.getByTestId('start')).toBeInViewport({ ratio: 1 });
     await page.getByTestId('start').tap();
     await waitForMaze(page);
@@ -727,7 +732,7 @@ test('MATRIX · xoay 180° (tai thỏ đổi bên) + Android vào/ra toàn màn 
   await page.goto(`/?res=1&sa=${saQ(d.sa)}`);
   await page.getByTestId('register-name').tap();
   await page.keyboard.type('Xoay');
-  await page.getByTestId('start').tap();
+  await submitCreate(page, 'tap');
   await waitForMaze(page);
   await page.waitForTimeout(600);
   await checkHud(page, d, 'pixel7 thuận');
@@ -791,7 +796,7 @@ test('MATRIX · iPad: dọc → nhắc xoay; Split View cửa sổ dọc trên m
     await checkScreen(page, half, '1-register');
     await page.getByTestId('register-name').tap();
     await page.keyboard.type('Chia');
-    await page.getByTestId('start').tap();
+    await submitCreate(page, 'tap');
     await waitForMaze(page);
     await page.waitForTimeout(700);
     await checkHud(page, half, 'split 678');

@@ -1,15 +1,17 @@
 // Tra màn theo id: màn làm tay trong content ("forest_01") hoặc mê cung sinh ngẫu nhiên ("gen:<vùng>:<seed>").
+import { PRACTICE_ID, practiceLevel } from './practice';
 import type { Content } from '@/content';
 import { clampEnemyLevel } from '@/domain/combat/enemyStats';
 import { parseAsciiLevel, type LevelDef } from './level';
 import { bossArena } from './bossArenas';
+import { HOLD_PREFIX, holdLevel } from './holdMap';
 import { villageLevel, VILLAGE_ID, type VillageVisitor } from './village';
 import { generateMaze } from './maze/generate';
 import { buildQuestPlans, buildStoryPlans, decodeQuests, type QuestPlan } from './quests';
 import { REGION_MAZE_PARAMS } from './maze/params';
 import { generateRaceTrack, quickMazeParams, RACE_TRACKS } from './maze/race';
 import { partyScaleRow } from './party';
-import { CART_REGIONS, type RaceKind } from '@/domain/race';
+import { CART_REGIONS, holdModeOf, type RaceKind } from '@/domain/race';
 
 export interface ResolvedLevel {
   level: LevelDef;
@@ -24,10 +26,11 @@ export const bossLevelId = (regionId: string, difficulty: string) => (difficulty
 
 /**
  * `who`: người chơi vào màn — làng dùng để chọn NPC trạm vùng/trang trí theo tiến độ.
- * `partyN`: số người lúc dựng màn (1–3, mặc định 1): mê cung sinh ngẫu nhiên to hơn/nhiều quái hơn/lối rộng hơn theo `combat.partyScale[n]`.
+ * `partyN`: số người lúc dựng màn (1–6, mặc định 1): mê cung sinh ngẫu nhiên to hơn/nhiều quái hơn/lối rộng hơn theo `combat.partyScale[n]`.
  * Cùng id + cùng seed + n = 1 cho đúng màn cũ; màn làm tay, làng và phòng boss không đổi bố cục (boss/quái tự nhân chỉ số ở `World`).
  */
 export function resolveLevel(content: Content, levelId: string, playerLevel: number, who?: VillageVisitor, partyN = 1): ResolvedLevel {
+  if (levelId === PRACTICE_ID) return { level: practiceLevel(), name: 'Phòng Thử', generated: false };
   if (levelId === VILLAGE_ID) return { level: villageLevel(content, who), name: content.regionById.get(VILLAGE_ID)?.name ?? 'Làng Đom Đóm', generated: false };
   const hand = content.levels.get(levelId);
   if (hand) return { level: parseAsciiLevel(hand.id, hand.regionId, hand.level, hand.rows), name: hand.name, generated: false };
@@ -54,6 +57,12 @@ export function resolveLevel(content: Content, levelId: string, playerLevel: num
       arena.name = `${arena.name} · ${boss[3] === 'hard' ? 'Khó' : 'Rất khó'}`;
     }
     return { level: arena.level, name: arena.name, generated: false };
+  }
+  if (levelId.startsWith(HOLD_PREFIX)) {
+    const h = /^hold:(?:gate|lamp):([a-z_]+):[A-Za-z0-9-]+$/.exec(levelId);
+    const region = h ? content.regionById.get(h[1]!) : undefined;
+    if (!region?.levelRange) throw new Error(`Màn không tồn tại: ${levelId}`);
+    return { level: holdLevel(levelId, region.id, clampEnemyLevel(region, playerLevel)), name: holdModeOf(levelId) === 'lamp' ? `💡 ${region.name} · Giữ Đèn` : `🏰 ${region.name} · Giữ Cổng`, generated: false };
   }
   const short = resolveShortRun(content, levelId, playerLevel);
   if (short) return short;
@@ -116,5 +125,5 @@ function placeInArena(level: LevelDef, plans: QuestPlan[]) {
 /** Vùng của màn (để tải đúng bundle ảnh trước khi sinh). */
 export function levelRegion(content: Content, levelId: string): string {
   if (levelId === VILLAGE_ID) return 'village';
-  return content.levels.get(levelId)?.regionId ?? /^(?:gen|boss|quick|race):([a-z_]+)/.exec(levelId)?.[1] ?? 'forest';
+  return content.levels.get(levelId)?.regionId ?? /^(?:gen|boss|quick|race|hold:gate|hold:lamp):([a-z_]+)/.exec(levelId)?.[1] ?? 'forest';
 }

@@ -119,6 +119,8 @@ export interface SaveBridge {
   exportSave(charId: string): Promise<{ save: object; updatedAt: number; restored?: RestoreMark } | null>;
   /** Nhân vật còn dữ liệu trên máy (vắng hàm = luôn còn). */
   exists?(charId: string): Promise<boolean>;
+  /** Đang thử nghề (Phòng Thử): không hỏi máy chủ, không đẩy, không kéo. */
+  trial?(): boolean;
   /** Đã đối chiếu xong với máy chủ: xoá dấu tự khôi phục. */
   restoreDone?(charId: string): Promise<void>;
   /** Nhập save tải về thành nhân vật mới trên máy này; trả id nhân vật. */
@@ -143,6 +145,7 @@ export function serviceBridge(service: () => GameService): SaveBridge {
     restoreDone: (charId) => service().clearAutoRestored(charId),
     importSave: async (save) => (await service().importCharacter(JSON.stringify(save))).id,
     frozen: () => !!service().newerData,
+    trial: () => service().inTrial,
   };
 }
 
@@ -313,7 +316,7 @@ export class SyncedAccountStore implements AccountStore {
    * `canApply` false (đang trong ván…) thì không ghi đè gì. Offline/lỗi → 'offline', không ném lỗi.
    */
   async sync(charId: string, canApply: () => boolean = () => true, pull = true, login = false): Promise<SyncResult> {
-    if (!canApply()) return 'skipped';
+    if (!canApply() || this.bridge.trial?.()) return 'skipped';
     if (this.bridge.frozen?.()) {
       this.onNewer();
       return 'newer';

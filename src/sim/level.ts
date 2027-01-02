@@ -3,6 +3,7 @@ import { Grid, Tile } from './grid';
 
 export type SpawnKind =
   | 'hero'
+  | 'hold'
   | 'safe'
   | 'exit'
   | 'chest'

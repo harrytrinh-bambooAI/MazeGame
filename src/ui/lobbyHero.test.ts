@@ -50,6 +50,7 @@ async function lobby() {
   };
   const listeners: ((s: typeof state) => void)[] = [];
   const app = {
+    collectLate: async () => {},
     content: getContent(),
     store: { get: () => state, subscribe: (f: (s: typeof state) => void) => (listeners.push(f), () => {}) },
     lobbySess: { kind: 'internet' },

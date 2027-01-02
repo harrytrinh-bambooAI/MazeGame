@@ -1,4 +1,5 @@
 // Màn thắng: thẻ Ba Đom Đóm, câu hỏi lớn "🏡 Về làng?" / "▶ Chơi tiếp", nút 📸 thẻ kỷ niệm sau boss.
+import { charAtlas, portraitOf } from '@/domain/character/look';
 import { useEffect, useState } from 'preact/hooks';
 import type { App, RunSummary } from '@/app/App';
 import { titleOf } from '@/domain/character/collection';
@@ -144,6 +145,7 @@ export function Victory({ app }: { app: App }) {
         name: c.name,
         classId: c.classId,
         gender: c.gender,
+        portrait: portraitOf(c),
         bossName: region.bossName ?? '',
         bossEmoji: BOSS_EMOJI[summary.bossId ?? ''] ?? '⭐',
         fireflies: ff ? ff.goals.map((g) => g.ok) : [true, true, true],
@@ -166,10 +168,14 @@ export function Victory({ app }: { app: App }) {
   // [X] và Esc/○ = Về làng (an toàn: phần thưởng đã lưu lúc thắng, không mất tiến trình). Hộp thông tin con (thẻ đội/kỷ niệm) tự đóng trước.
   const ref = useKeyboardNav(team ? undefined : cardUrl ? closeCard : pk === 'guest' ? undefined : village);
   if (!summary) return null;
+  // Đội 4–6 bé: hàng ảnh đội lên đầu bảng, chạy hết bề ngang (PARTY-101-4-6 mục 4).
+  const bigTeam = inParty && party.mates.length > 3;
+  const strip = inParty ? <MateStrip mates={party.mates} order={summary.team?.party} roomSeat={party.roomSeat} onKick={pk === 'guest' ? undefined : (seat) => { if (!party.kick(seat)) app.toast('👢…', 'info'); }} /> : null;
   return (
     <div class="overlay center dim" ref={ref}>
-      <div class="panel victory" data-testid="victory" data-busy={nav ?? undefined}>
+      <div class={`panel victory${bigTeam ? ` p6${pk === 'guest' ? ' guest' : ''}` : ''}`} data-testid="victory" data-busy={nav ?? undefined}>
         {pk !== 'guest' && <CloseX onClose={village} label="Về làng" />}
+        {bigTeam && strip}
         <div class="vic-left">
           <div class="eyebrow vic-eyebrow"><small>Hoàn thành</small><span class="vic-where">{summary.levelName}{playedRegion ? <span class="chip vic-badge" data-testid="victory-map">{mapBadge(playedRegion)}</span> : null}</span></div>
           {stageNote && <div class="vic-stage" data-testid="victory-progress"><span>{stageNote}</span> <span class="vic-prog">📜 {prog}</span></div>}
@@ -186,7 +192,7 @@ export function Victory({ app }: { app: App }) {
           {/* S98-23: anh hùng (và pet) ăn mừng ở khoảng trống trên nút; chơi chung đã có MateStrip. */}
           {!inParty && c && (
             <div class="vic-cheer" aria-hidden="true" data-testid="vic-cheer" data-cls={c.classId}>
-              <AtlasSprite group={`${c.classId}_${c.gender === 'female' ? 'f' : 'm'}`} names={['levelup_down']} size={112} still={calm} />
+              <AtlasSprite group={charAtlas(c)} names={['levelup_down']} size={112} still={calm} />
               {c.petId && <AtlasSprite group={`pet_${c.petId}`} names={['idle_down']} size={80} still={calm} />}
             </div>
           )}
@@ -202,7 +208,7 @@ export function Victory({ app }: { app: App }) {
           {pk === 'guest' && playedRegionNext && (
             <div class="vic-maps" data-testid="vic-maps-guest"><span class="chip vic-map selected" data-testid="vic-map-picked" aria-label={`${playedRegionNext.name} · Màn ${playedRegionNext.index}`}>{playedRegionNext.index} <small>Cấp {playedRegionNext.levelRange![0]}–{playedRegionNext.levelRange![1]}</small></span></div>
           )}
-          {inParty ? <MateStrip mates={party.mates} onKick={pk === 'guest' ? undefined : (seat) => { if (!party.kick(seat)) app.toast('👢…', 'info'); }} /> : null}
+          {!bigTeam && strip}
           {pk !== 'guest' && (
             <button class={`btn vic-big ${rest ? 'primary' : 'ghost'}`} data-nav data-testid="victory-village" aria-label="Về làng" aria-disabled={nav ? 'true' : undefined} onClick={village}>
               <span class="vic-ico">🏡</span> Về làng

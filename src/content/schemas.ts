@@ -143,6 +143,9 @@ export const RegionSchema = z.object({
   lairName: z.string().nullable().default(null),
   /** Một dòng mô tả cơ chế riêng của vùng (Hành trình / Cẩm nang). */
   blurb: z.string().default(''),
+  /** PD-916 (1.0.2): câu đọc + chữ của vùng ở màn chọn chế độ, và tên hình «điểm riêng». Chỉ vùng chiến đấu; `blurb` giữ cho chỗ khác. */
+  modeLine: z.string().min(1).optional(),
+  modeArt: z.string().min(1).optional(),
   hasDayNight: z.boolean(),
   /** PD-402: đòn boss vùng này bị trần theo máu tối đa bé (`BOSS_MAX_HIT_PCT`). Vắng = không áp. */
   bossHitCap: z.boolean().optional(),
@@ -150,6 +153,78 @@ export const RegionSchema = z.object({
   repairCart: z.boolean().optional(),
 });
 export type RegionDef = z.infer<typeof RegionSchema>;
+
+/** US-102 mục 6: một chế độ phòng chơi chung = một mục `modes.json` (thứ tự mảng = thứ tự thẻ). */
+export const ModeSchema = z.object({
+  /** Mã đi trên dây (`pick.md`), nên ≤ 8. */
+  id: z.string().min(1).max(8),
+  icon: z.string().min(1),
+  name: z.string().min(1),
+  /** Câu đọc khi chạm thẻ (≤ 20 từ). */
+  line: z.string().min(1),
+  /** Tên hình trong `ui/modes/`: thẻ và ba bước cách chơi. */
+  card: z.string().min(1),
+  steps: z.tuple([z.string().min(1), z.string().min(1), z.string().min(1)]),
+  /** false = có chỗ nhưng chưa ra mắt: không hiện cho bé. */
+  open: z.boolean(),
+  /** Cờ app phải bật (null = không cần). */
+  app: z.enum(['coop', 'gate', 'lamp']).nullable(),
+  /** Cờ `hello` để biết ghế nào chơi được (null = máy nào cũng chơi được); ≤ 8. */
+  peer: z.string().min(1).max(8).nullable(),
+  min: z.number().int().min(1),
+  max: z.number().int().min(1),
+  /** Đội trưởng có chọn vùng / mức trùm không. */
+  region: z.boolean(),
+  boss: z.boolean(),
+  /** Sau ván phòng vẫn chọn trò này (PD-941). */
+  keep: z.boolean().optional(),
+});
+export type ModeDef = z.infer<typeof ModeSchema>;
+
+/** US-102 «Giữ Cổng»: bảng đợt quái (`hold.json`). Bộ ba luôn theo thứ tự cận chiến / bắn xa / giáp. */
+const holdTriple = z.tuple([z.number().int().nonnegative(), z.number().int().nonnegative(), z.number().int().nonnegative()]);
+const gateHit = z.tuple([z.number().int().positive(), z.number().int().positive()]);
+const scaledGold = z.object({ base: z.number().int().nonnegative(), perLevel: z.number().int().nonnegative() });
+/** Phía quái tới theo [đợt 1, đợt 2, đợt 3, boss] (BALANCE 3.2): 'A' trái, 'B' phải; 'BA' = xen kẽ theo nhóm, bắt đầu từ B. */
+const holdSide = z.string().regex(/^[AB]+$/);
+const holdSides = z.tuple([holdSide, holdSide, holdSide, holdSide]);
+const HoldNumbers = z.object({
+  /** Chỉ Giữ Đèn; vắng = các cửa xoay vòng theo nhóm. */
+  sides: z.object({ solo: holdSides, team: holdSides }).optional(),
+  note: z.string(),
+  /** Khoá = số bé "1".."6"; mỗi mục là các đợt theo thứ tự. */
+  waves: z.record(z.string(), z.array(holdTriple).min(1)),
+  /** Vàng thắng ván: lần đầu (kèm danh hiệu) và thắng lại. */
+  reward: z.object({ first: scaledGold, again: scaledGold }),
+  groupsPerWave: z.array(z.number().int().positive()).min(1),
+  /** Mốc muộn nhất giữa hai nhóm của một đợt. */
+  groupIntervalMs: z.number().int().positive(),
+  /** Sân hết quái sống thì nhóm kế ra sau chừng này (AC-102-4-16). */
+  groupClearDelayMs: z.number().int().positive(),
+  /** Quái phá cổng mỗi đợt theo số bé (AC-102-4-18), lấy từ số cận chiến của đợt. */
+  rushers: z.record(z.string(), z.array(z.number().int().nonnegative())),
+  /** Quái phá cổng đánh cổng gấp chừng này (BALANCE 2.9, bước chỉnh sau khi số con tới trần). */
+  rusherDamageMul: z.number().int().positive(),
+  enemyByRegion: z.record(z.string(), z.tuple([z.string(), z.string(), z.string()])),
+  /** Cổng: máu, và [điểm, mỗi bao nhiêu ms] theo loại quái đứng đánh. */
+  gate: z.object({ hp: z.number().int().positive(), damage: z.object({ normal: gateHit, shield: gateHit, boss: gateHit }) }),
+  /** Đòn lên bé: phần nghìn máu tối đa của bé bị đánh. */
+  hitPermille: z.object({ normal: z.number().int().positive(), shield: z.number().int().positive(), boss: z.number().int().positive() }),
+  aggro: z.object({ enterTiles: z.number(), meleeLeaveTiles: z.number(), rangedLeaveTiles: z.number(), minChaseMs: z.number().int() }),
+  /** Máu quái tính bằng giây đánh thường; boss theo 1 / 2 / 3 bé. */
+  hpSeconds: z.object({ normal: z.number().positive(), shield: z.number().positive(), boss: z.tuple([z.number().positive(), z.number().positive(), z.number().positive()]) }),
+  /** Đi hết đường từ cửa tới cổng. */
+  pathSeconds: z.number().positive(),
+  slotAtTiles: z.number().int(),
+  waitAtTiles: z.number().int(),
+  stuckMs: z.number().int().positive(),
+  bossTelegraphMs: z.number().int().positive(),
+  /** Đứng yên trong ô vai bao lâu thì được tính. */
+  readyHoldMs: z.number().int().positive(),
+});
+/** `lamp` = số Giữ Đèn KHÁC Giữ Cổng (đè cả khoá cấp một); đọc qua `holdNumbers`. Khoá gõ sai thì báo lỗi, không bỏ qua. */
+export const HoldSchema = HoldNumbers.extend({ lamp: HoldNumbers.partial().strict().optional() });
+export type HoldDef = z.infer<typeof HoldSchema>;
 
 const scaled = z.object({ base: z.number(), perLevel: z.number() });
 
@@ -453,7 +528,7 @@ export const CombatSchema = z.object({
       heavyEnemies: z.array(z.string()).default([]),
       heavyMul: z.number().positive().default(1),
       /** Khiên cầm tay đỡ đòn 💨 (hệ số nhận sát thương; 0 = dùng shieldBlock.damageTaken). */
-      /** Đội 2 / 3 người: nhân thêm lên máu quái cơ bản và sàn minHits (partyScale đã nhân máu theo người; thiếu = ×1). */
+      /** Đội 2..6 người: nhân thêm lên máu quái cơ bản và sàn minHits (partyScale đã nhân máu theo người; thiếu = ×1). */
       partyCreepMul: z.array(z.number().positive()).default([]),
       /** Hồi chiêu đòn chí tử của boss (ms): đòn đến sớm hơn thì chỉ là đòn mạnh 💨 (không chí tử). */
       lethalCdMs: z.number().int().min(0).default(0),
@@ -492,6 +567,8 @@ export const CombatSchema = z.object({
         hitHeavyPct: z.number().min(0).max(1).default(0),
         healPct: z.number().min(0).max(1).default(0),
         comboEveryMs: z.number().int().min(0).default(0),
+        /** PD-982: báo trước đòn 1–2 của combo (ms); đòn 3 luôn 800. */
+        comboTeleMs: z.number().int().positive().default(400),
         atkSpeed: z.number().positive().default(1),
         moveSpeed: z.number().positive().default(1),
         /** K-251227-234 (0.7.12, creepLive): chiêu 🛡 Gọi giáp (báo trước `armorWarnMs`, bất tử `armorMs`, hồi `armorCdMs`; 0 = tắt) và hồi máu khi yên (`idleHealPct` máu tối đa mỗi giây sau `idleHealAfterMs` không nhận sát thương). */
@@ -503,7 +580,6 @@ export const CombatSchema = z.object({
       }),
     )
     .default({}),
-  /** Cân bằng theo số người (khóa "1" "2" "3"). */
   /** PD-634: trần tổng quái thường khi chơi một mình, theo id vùng (vắng = không trần). */
   soloEnemyCap: z.record(z.string(), z.number().int().positive()).default({}),
   /** 0.9.6 (S96-08): tàng hình — boss chỉ giảm ưu tiên bé đang ẩn (hệ số nhân lên đe dọa); đòn hiểm tính khi góc quái nhìn ↔ quái → bé lớn hơn `backstabArcDeg`. */
@@ -518,7 +594,8 @@ export const CombatSchema = z.object({
     breakCdMsBoss: z.number().int().min(0),
     breakCdMsElite: z.number().int().min(0),
   }).strict(),
-  partyScale: z.object({ '1': PartyScaleRow, '2': PartyScaleRow, '3': PartyScaleRow }),
+  /** Cân bằng theo số người (khóa "1".."6"; 4–6 tuỳ chọn, thiếu hàng thì lỗi lúc dựng màn đội cỡ đó). */
+  partyScale: z.object({ '1': PartyScaleRow, '2': PartyScaleRow, '3': PartyScaleRow, '4': PartyScaleRow.optional(), '5': PartyScaleRow.optional(), '6': PartyScaleRow.optional() }),
 });
 export type CombatDef = z.infer<typeof CombatSchema>;
 export type RangedKind = keyof CombatDef['ranged'];

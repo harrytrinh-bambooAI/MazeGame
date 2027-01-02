@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { expect, devices, test, type Browser } from '@playwright/test';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 // IN-22 (K-251226-91): chạm dòng mục tiêu → bảng nhiệm vụ chính; IN-04 mặc định chữ đầy đủ; IN-02 không còn nút emote.
 const OUT = 'Docs/design-art/in02-06';
@@ -20,7 +20,7 @@ for (const v of [{ w: 667, h: 375 }, { w: 932, h: 430 }]) {
     await page.goto('/?res=1');
     await page.getByTestId('register-name').tap();
     await page.keyboard.type('Kem');
-    await page.getByTestId('start').tap();
+    await submitCreate(page, 'tap');
     await waitForMaze(page);
     await page.waitForTimeout(600);
     // IN-04: mặc định chữ đầy đủ.

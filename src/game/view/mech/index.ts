@@ -13,3 +13,4 @@ import './minecart';
 import './layers';
 import './cartrun';
 import './valve';
+import './hold';

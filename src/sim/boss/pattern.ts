@@ -54,6 +54,11 @@ export class PatternBoss extends BossBase {
     this.P = { ...this.P, restMs: Math.round(this.P.restMs * 0.7), walkSpeed: Math.round(this.P.walkSpeed * 1.15) };
   }
 
+  override refit(f: BossBase) {
+    super.refit(f);
+    this.P = (f as PatternBoss).P;
+  }
+
   protected override onPartyRest(mul: number) {
     this.P = { ...this.P, restMs: Math.round(this.P.restMs * mul) };
   }

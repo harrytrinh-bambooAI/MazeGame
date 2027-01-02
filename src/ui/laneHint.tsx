@@ -7,6 +7,8 @@ import { talentLaneOf } from '@/domain/character/talents';
 import { hintSetOf, suggestLanes } from './laneHintModel';
 import { elClass, loiIcon } from './talentTab';
 import { elOf } from './talentModel';
+import { TRY_LOCK_TEXT } from './classPad';
+import { HERO_GATE } from '@/domain/commands/heroCommands';
 import './laneHint.css';
 
 const LABEL: Record<string, string> = { '👥': 'Đông quái', '💥': 'Đòn to', '🛡': 'Chắc bền' };
@@ -14,7 +16,8 @@ const QUESTION = ['⚔ Bạn thích gì?', '✨ Còn gì nữa?'];
 
 export function LaneHint({ app, c, onClose, onPicked }: { app: App; c: CharacterRecord; onClose: () => void; onPicked: () => void }) {
   const set = hintSetOf(app.content, c.classId);
-  const [answers, setAnswers] = useState<string[]>([]);
+  const [answers, setAnswers] = useState<string[]>(() => app.hintReturn ?? []);
+  useEffect(() => void (app.hintReturn = null), []);
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
@@ -34,6 +37,13 @@ export function LaneHint({ app, c, onClose, onPicked }: { app: App; c: Character
       onPicked();
     }
     onClose();
+  };
+  // DN-12 (AC-100-6-6): «Thử» vào Phòng Thử với Lối đó, ra thì về đúng màn này. Cờ tắt: không có nút.
+  const tryLane = (laneId: string) => {
+    app.hintReturn = answers;
+    void app.enterPractice({ classId: c.classId, lane: laneId }).then((ok) => {
+      if (!ok) app.hintReturn = null;
+    });
   };
   return (
     <div class="tp-veil lh-veil" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -55,13 +65,25 @@ export function LaneHint({ app, c, onClose, onPicked }: { app: App; c: Character
         )}
         {res && (
           <div class="lh-res" data-testid="lane-hint-result">
-            {[res.pick, ...res.alt].map((l, n) => (
-              <button type="button" key={l.id} class={`tp-btn lh-lane ${elClass(elOf(l.element))}${n === 0 ? ' pick' : ''}`} data-nav data-testid={n === 0 ? 'lane-hint-pick' : 'lane-hint-alt'} data-lane={l.id} aria-label={`${n === 0 ? 'Gợi ý' : 'Dự phòng'}: ${l.name}`} onClick={() => choose(l.id)}>
-                <span class="tag" aria-hidden="true">{n === 0 ? '⭐' : '↔'}</span>
-                <img src={loiIcon(l.id, 'loi')} alt="" />
-                <span class="tx"><b>{l.name}</b><small>{l.desc}</small></span>
-              </button>
-            ))}
+            {[res.pick, ...res.alt].map((l, n) => {
+              const card = (
+                <button type="button" key={l.id} class={`tp-btn lh-lane ${elClass(elOf(l.element))}${n === 0 ? ' pick' : ''}`} data-nav data-testid={n === 0 ? 'lane-hint-pick' : 'lane-hint-alt'} data-lane={l.id} aria-label={`${n === 0 ? 'Gợi ý' : 'Dự phòng'}: ${l.name}`} onClick={() => choose(l.id)}>
+                  <span class="tag" aria-hidden="true">{n === 0 ? '⭐' : '↔'}</span>
+                  <img src={loiIcon(l.id, 'loi')} alt="" />
+                  <span class="tx"><b>{l.name}</b><small>{l.desc}</small></span>
+                </button>
+              );
+              return HERO_GATE.live ? (
+                <div class="lh-row" key={l.id}>
+                  {card}
+                  <button type="button" class="tp-btn lh-try" data-nav data-testid="lane-hint-try" data-lane={l.id} aria-label={`Thử ${l.name}`} aria-disabled={app.tryLock()} onClick={() => (app.tryLock() ? app.toast(`🔒 ${TRY_LOCK_TEXT}`, 'warn') : tryLane(l.id))}>
+                    <span aria-hidden="true">{app.tryLock() ? '🔒👫' : '🎯'}</span> Thử
+                  </button>
+                </div>
+              ) : (
+                card
+              );
+            })}
           </div>
         )}
       </div>

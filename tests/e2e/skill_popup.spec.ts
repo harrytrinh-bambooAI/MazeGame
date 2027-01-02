@@ -1,5 +1,5 @@
 import { expect, devices, test, type Browser, type CDPSession, type Page } from '@playwright/test';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
 // K-251226-42 · Pop-up mô tả chiêu (DES-SKILL-01 mục 3, SKL-UI-01/02): hover ô chiêu HUD (máy tính), giữ ~0,5 s nút cảm ứng
 // (thả ra KHÔNG ra chiêu, game không dừng), 🔊 đọc tên + mô tả, chiêu khoá hiện 🔒 + cấp; icon đòn J `atk_<vũ khí>` ở nút cảm ứng.
@@ -53,11 +53,11 @@ async function open(browser: Browser, v: { w: number; h: number }, touch: boolea
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/?res=1');
-  await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible();
+  await expect(page.getByTestId('register-name')).toBeVisible();
   if (touch) await page.getByTestId('register-name').tap();
   await page.keyboard.type('Kem');
-  if (touch) await page.getByTestId('start').tap();
-  else await page.keyboard.press('Enter');
+  if (touch) await submitCreate(page, 'tap');
+  else await submitCreate(page);
   await waitForMaze(page);
   await page.waitForTimeout(600);
   // Lên cấp 3 (cheat) → có chiêu K nhập môn; L vẫn khoá (cấp 40).
@@ -99,11 +99,9 @@ for (const v of SIZES) {
   test.describe(`${v.w}×${v.h}`, () => {
     test('máy tính: hover ô J/K/L hiện pop-up đúng chiêu, rời chuột ẩn, 🔊 đọc, không cuộn', async ({ browser }) => {
       const { ctx, page, errors } = await open(browser, v, false);
+      // Từ 0.7.2 máy tính dùng cụm nút DOM (ô chiêu vẽ trên HUD bị ẩn): rê chuột lên đúng nút đang thấy.
       const hover = async (slot: 'skillJ' | 'skillK' | 'skillL') => {
-        const r = await page.evaluate((s) => {
-          const h = window.__mca!.hud() as unknown as Record<string, { x: number; y: number }> & { toCss(x: number, y: number, w: number, h: number): R };
-          return h.toCss(h[s]!.x - 32, h[s]!.y - 32, 64, 64);
-        }, slot);
+        const r = await rectOf(page, `touch-${slot.slice(-1).toLowerCase()}`);
         await page.mouse.move(0, 0);
         await page.mouse.move(r.x + r.w / 2, r.y + r.h / 2);
       };

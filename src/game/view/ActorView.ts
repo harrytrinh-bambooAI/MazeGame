@@ -1,4 +1,5 @@
 // Sprite cho anh hùng & quái: chọn clip theo trạng thái + hướng, nội suy vị trí giữa các bước mô phỏng.
+import { holdModeOf } from '@/domain/race';
 import Phaser from 'phaser';
 import type { BossBase } from '@/sim/boss';
 import type { Enemy } from '@/sim/enemy';
@@ -53,6 +54,35 @@ abstract class BaseView {
       this.currentAnim = key;
       this.sprite.play(key);
     }
+  }
+
+  /** Tên hình đang vẽ (bỏ số trang); null = hình tạm. */
+  get art(): string | null {
+    return this.atlas?.replace(/-\d+$/, '') ?? null;
+  }
+
+  /** HP-3: thay hình tại chỗ (cùng sprite: không nháy, không đổi vị trí), giữ clip và tiến độ đang chạy.
+   * Hình mới chưa nạp thì giữ nguyên. false = đang là hình tạm mà giờ đã có hình → người gọi dựng lại. */
+  reskin(name: string): boolean {
+    const t = this.scene.textures;
+    const key = t.exists(name) ? name : `${name}-0`;
+    const from = this.art;
+    if (from === name || !t.exists(key)) return true;
+    if (!from) return false;
+    this.atlas = key;
+    const old = this.currentAnim;
+    const next = old.startsWith(`${from}.`) ? name + old.slice(from.length) : '';
+    this.currentAnim = '';
+    if (next && this.scene.anims.exists(next)) {
+      const a = this.sprite.anims;
+      const at = a.getProgress();
+      const playing = a.isPlaying;
+      this.sprite.play(next);
+      a.setProgress(at);
+      if (!playing) a.stop();
+      this.currentAnim = next;
+    } else this.play('idle', 'down');
+    return true;
   }
 
   flash(now: number, ms = 90) {
@@ -198,6 +228,16 @@ export class HeroView extends BaseView {
     this.shieldFx?.destroy();
     this.auraGfx?.destroy();
     super.destroy();
+  }
+
+  /** Ẩn / hiện cả bé: thanh máu, vòng chân bộ, vòng bóng, khiên đi theo hình (bé đã rời không được để lại gì giữa màn). Gọi sau `update`. */
+  show(on: boolean) {
+    this.sprite.setVisible(on);
+    this.hpBar.setVisible(on);
+    if (on) return;
+    this.auraGfx?.setVisible(false);
+    this.stealthRing?.setVisible(false);
+    this.shieldFx?.setVisible(false);
   }
 
   update(h: Hero, alpha: number, now: number) {
@@ -419,6 +459,7 @@ export class EnemyView extends BaseView {
       this.hpBar.destroy();
       this.lvText.setVisible(false);
       this.nameText.setVisible(false);
+      this.rushTag?.setVisible(false);
       this.wardFx?.setVisible(false);
       this.shellBadge?.setVisible(false);
       this.shellSwap?.setVisible(false);
@@ -448,6 +489,9 @@ export class EnemyView extends BaseView {
     const barY = this.sprite.y - (this.atlas ? 86 : 56);
     this.lvText.setVisible(visible && (this.shown ?? 1) > 0.3).setPosition(this.sprite.x, barY - 3);
     this.nameText.setVisible(this.lvText.visible).setPosition(this.sprite.x, barY - 17);
+    // «Giữ Cổng» (AC-102-4-19): quái phá cổng đội hình cổng nhỏ (rộng 0,4 ô, trên dòng tên) suốt lúc sống; đứng yên, nhận ra bằng dáng. Chủ lẫn khách (`ru`).
+    if (e.rusher && !this.rushTag) this.rushTag = this.rushIcon();
+    this.rushTag?.setVisible(this.lvText.visible).setPosition(this.sprite.x, barY - 34);
     if (e.hp < e.maxHp && visible) {
       const x = this.sprite.x - 20;
       const y = barY;
@@ -455,6 +499,14 @@ export class EnemyView extends BaseView {
       this.hpBar.fillStyle(0xff4d4d).fillRect(x, y, 40 * (e.hp / e.maxHp), 5);
     }
     return false;
+  }
+
+  private rushTag: Phaser.GameObjects.Image | null = null;
+
+  private rushIcon() {
+    const level = (this.scene as unknown as { world?: { level: { id: string } } }).world?.level.id ?? '';
+    const src = frameSource(this.scene, 'props_hold', `${holdModeOf(level)}_icon_whole`);
+    return src ? this.scene.add.image(0, 0, src.key, src.frame).setOrigin(0.5, 1).setDisplaySize(26, 52).setDepth(DEPTH.fx - 1).setName('rush-tag') : null;
   }
 
   private wardFx: Phaser.GameObjects.Sprite | null = null;
@@ -550,6 +602,7 @@ export class EnemyView extends BaseView {
     this.hpBar.destroy();
     this.lvText.destroy();
     this.nameText.destroy();
+    this.rushTag?.destroy();
     this.lostMark?.destroy();
     this.marks?.destroy();
     this.claws?.destroy();

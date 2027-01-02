@@ -1,0 +1,68 @@
+/* MẪU CSS đội 4–6 bé · Dom (DES-1) · K-260101-130 · v1.00 · 2027-01-01
+   Mọi luật nằm sau .p6 / [data-n='4'|'5'|'6'] → phòng và ván 1–3 bé không đổi điểm ảnh nào.
+   N = số ô đang vẽ. Sảnh: N = trần phòng. Màn kết quả, Thẻ Đội: N = số bé được vẽ. */
+:root { --s1: #2de2ff; --s2: #ff7ab8; --s3: #b8ff3c; --s4: #ffffff; --s5: #3f7dff; --s6: #12a577; --seat-ink: #14122b; }
+.st-1 { --st: var(--s1) } .st-2 { --st: var(--s2) } .st-3 { --st: var(--s3) } .st-4 { --st: var(--s4) } .st-5 { --st: var(--s5) } .st-6 { --st: var(--s6) }
+
+/* Chấm số ghế: đĩa 18 px, chữ số 15 px (nét số cao ≥ 9 px) */
+.seat-no { position: absolute; left: -7px; top: -7px; z-index: 1; width: 18px; height: 18px; border-radius: 50%; background: var(--st); color: var(--seat-ink); border: 1.5px solid var(--seat-ink); box-sizing: content-box;
+  font: 800 15px/19px var(--font-title); text-align: center; font-style: normal; pointer-events: none }
+
+/* ---------- Sảnh: 2 cột, 2 hàng (4 ô) hoặc 3 hàng (5, 6 ô) ---------- */
+.lb-members.p6[data-n] .lb-member { position: relative; border: 2px solid var(--st, var(--line)); border-left-width: 6px; padding: 0 6px 0 10px; min-height: 0; box-sizing: border-box }
+.lb-members.p6[data-n] .lb-member.me { border-width: 3px 3px 3px 7px; background: color-mix(in srgb, var(--st) 16%, var(--card)) }
+.lb-members.p6[data-n] .lb-member.away { opacity: 1; border-style: dashed }
+.lb-members.p6[data-n] .lb-member.away > :not(.lb-status):not(.lb-pwrap) { opacity: .45 }
+.lb-members.p6[data-n] .lb-member.away .lb-pwrap > :not(.seat-no) { opacity: .45 }
+.lb-members.p6[data-n] .lb-member.empty { border: 2px dashed #5a62a0; opacity: 1 }
+.lb-members.p6[data-n] .lb-empty-slot { filter: brightness(0) invert(.75) }
+.lb-members.p6[data-n] .lb-name { display: block; flex: 1 1 0; min-width: 0; font-size: 15px }
+.lb-members.p6[data-n] .lb-crown { left: auto; right: -8px; top: -9px }
+.lb-members.p6[data-n='4'] { grid-auto-rows: 64px; gap: 8px }
+.lb-members.p6[data-n='5'], .lb-members.p6[data-n='6'] { grid-auto-rows: 50px; gap: 5px 8px }
+@media (min-height: 401px) { .lb-members.p6[data-n='4'] { grid-auto-rows: 76px } .lb-members.p6[data-n='5'], .lb-members.p6[data-n='6'] { grid-auto-rows: 58px; gap: 8px } }
+/* Hỏi lại khi 👢: ✔ ✖ phủ bên phải ô, không đẩy ô bên cạnh */
+.lb-members.p6[data-n] .party-ask { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); z-index: 2; background: var(--card); border-radius: 12px; padding-left: 6px }
+
+/* ---------- Màn kết quả 4–6 bé: hàng ảnh đội lên đầu bảng, chạy hết bề ngang ---------- */
+.panel.victory.p6 { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); column-gap: 14px; row-gap: 6px; width: 760px; max-height: 100% }
+.victory.p6 .vic-mates { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; min-height: 0; padding: 8px 52px 0 0 } /* 52 px = nút ✖ */
+.victory.p6.guest .vic-mates { padding-right: 0 }
+.victory.p6 .vic-mate { position: relative; width: auto; height: 50px; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 2px; border-radius: 12px; border: 2px solid var(--st); background: #1c2045; box-sizing: border-box }
+.victory.p6 .vic-mate.me { border-width: 3px; background: color-mix(in srgb, var(--st) 22%, #1c2045) }
+.victory.p6 .vic-mate .vic-name { font: 700 13px var(--font); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.victory.p6 .vic-mates.can-kick { padding-bottom: 0 }
+.victory.p6 .vic-mates.can-kick .vic-name { display: none }
+.victory.p6 .vic-mate .party-ctl.kick { position: static; transform: none; margin: 0; border: 0; background: transparent; min-width: 44px; min-height: 44px }
+.victory.p6 .vic-mate .party-ask { position: absolute; inset: 0; justify-content: center; align-items: center; background: #1c2045; border-radius: 10px; z-index: 2; gap: 0 }
+.victory.p6 .vic-crown { top: -12px; left: 62%; font-size: 17px }
+.victory.p6 .vic-lock { right: auto; left: 28px; bottom: 1px; font-size: 18px }
+.victory.p6 .vic-left, .victory.p6 .vic-right { gap: 7px; padding-top: 0; justify-content: center; min-height: 0 }
+.victory.p6 .vic-right { min-width: 0 }
+.victory.p6 .btn.vic-big { min-height: 50px; padding-block: 4px; font-size: 20px }
+.victory.p6 .vic-ico { font-size: 24px }
+.victory.p6 .vic-maps { flex-wrap: nowrap; gap: 4px }
+.victory.p6 .vic-map { padding: 0; flex: 1 1 44px; min-width: 44px; height: 44px; min-height: 44px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 6px }
+.victory.p6:not(.guest) .vic-map small { display: none } /* 5 vùng vẫn một hàng; cấp đọc ở aria-label như nay */
+.victory.p6 .vic-small { gap: 6px }
+.victory.p6 .btn.vic-mini { min-width: 48px; flex: 1 1 48px; padding: 0 4px }
+.victory.p6 .stats { gap: 5px }
+.victory.p6 .stats div { padding: 5px 2px }
+.victory.p6 .vic-eyebrow .vic-where { font-size: 16px }
+@media (min-height: 401px) { .victory.p6 .vic-mate { height: 58px } .victory.p6 .vic-left, .victory.p6 .vic-right { gap: 9px } .victory.p6 .btn.vic-big { min-height: 54px } }
+
+/* ---------- Thẻ Đội 4–6 bé: 2 hàng, mỗi thẻ nằm ngang; ✔ lên cùng hàng tiêu đề ---------- */
+.tc-card.p6 { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; padding: 8px 10px; max-width: 760px }
+.tc-card.p6 .tc-head { justify-self: start; font-size: 20px }
+.tc-card.p6 .tc-ok { grid-column: 2; grid-row: 1; min-width: 72px; min-height: 44px }
+.tc-card.p6 .tc-heroes { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px }
+.tc-card.p6 .tc-hero { grid-column: span 2; max-width: none; position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 6px; row-gap: 2px; align-items: center; padding: 6px; min-height: 104px; box-sizing: border-box; border-color: var(--st) }
+.tc-card.p6[data-n='4'] .tc-hero { grid-column: span 3 }
+.tc-card.p6[data-n='5'] .tc-hero:nth-child(4) { grid-column: 2 / span 2 }
+.tc-card.p6 .tc-face { position: relative; grid-row: 1 / 3; display: flex; flex-direction: column; align-items: center; gap: 3px }
+.tc-card.p6 .tc-name { justify-self: start; font-size: 16px; line-height: 1.15 }
+.tc-card.p6 .tc-cls { font-size: 13px; white-space: nowrap }
+.tc-card.p6 .tc-stats { grid-column: 2; justify-self: stretch; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px 4px; margin: 0; font-size: 14px; line-height: 1.35 }
+.tc-card.p6 .tc-stat { white-space: nowrap }
+.tc-card.p6:not(.full) .tc-hero { min-height: 84px }
+@media (min-height: 401px) { .tc-card.p6 .tc-hero { min-height: 124px } .tc-card.p6 .tc-stats { font-size: 16px } }

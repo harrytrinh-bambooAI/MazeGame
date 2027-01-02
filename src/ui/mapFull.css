@@ -22,6 +22,7 @@ div.mf-center { display: flex; align-items: center; justify-content: center; min
 .mf-map canvas { display: block; image-rendering: pixelated; }
 .mf-dot, .mf-npc, .mf-goal, .mf-mate { position: absolute; pointer-events: none; }
 .mf-mate { display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 2px solid #fff; box-sizing: border-box; }
+.mf-no { font: 800 15px / 1 var(--font-title); color: #14122b; }
 .mf-dot { border-radius: 50%; background: #fff; border: 2px solid var(--bg); box-shadow: 0 0 0 2px #fff8; }
 .mf-goal { border-radius: 50%; border: 3px solid var(--gold); }
 .mf h3 { margin: 0; font: 800 var(--fh) / 1.05 var(--font-title); }

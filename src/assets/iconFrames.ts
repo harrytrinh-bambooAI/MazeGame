@@ -1,6 +1,7 @@
 // Khung icon (atlas icons_*) cho giao diện DOM: nạp một lần từ manifest, dùng chung cho <Icon> (ui) và nút cảm ứng (game).
 import type { AssetManifest } from '@/assets/types';
 import { ATLAS_RES } from '@/assets/atlasRes';
+import { ensurePair, PAIR_PORTRAITS, pairUrl, withPairs } from '@/assets/pairs';
 
 export interface IconFrame {
   url: string;
@@ -22,28 +23,57 @@ export function onIconsLoaded(l: () => void): () => void {
   return () => void listeners.delete(l);
 }
 
+/** Tờ hình của game cần vẽ trong DOM (hình trong ván «Giữ Cổng»): nạp thêm theo nhóm, tra chung `nhóm/khung`. */
+export async function loadAtlasFrames(groups: readonly string[]): Promise<void> {
+  try {
+    const m = (await (await fetch('assets/manifest.json')).json()) as AssetManifest;
+    await addSheets(m.atlases.filter((a) => groups.includes(a.group ?? a.key)), (rel) => `assets/${rel}`);
+    for (const l of listeners) l();
+  } catch (e) {
+    console.warn('Không tải được hình', e);
+  }
+}
+
+/** Đọc khung của các trang vào `iconFrames`; `as` = tên nhóm dùng khi tra (mặc định tên của trang). */
+async function addSheets(atlases: AssetManifest['atlases'], url: (rel: string) => string, as?: string) {
+  await Promise.all(
+    atlases.map(async (a) => {
+      const json = (await (await fetch(url(a.json[scale]))).json()) as {
+        frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }>;
+        meta: { size: { w: number; h: number } };
+      };
+      for (const [name, f] of Object.entries(json.frames)) {
+        iconFrames.set(`${as ?? a.group ?? a.key}/${name}`, { url: url(a.png[scale]), ...f.frame, sheetW: json.meta.size.w, sheetH: json.meta.size.h });
+      }
+    }),
+  );
+}
+
+let pairFaces: Promise<void> | null = null;
+
+/** Chân dung cặp "bé + nghề khác" nằm ở tờ riêng: tải khi có nơi cần vẽ, tra chung tên `icons_portraits/…`. Hỏng thì lần sau thử lại. */
+export function loadPairPortraits(): Promise<void> {
+  return (pairFaces ??= (async () => {
+    try {
+      if (!(await ensurePair(PAIR_PORTRAITS))) {
+        pairFaces = null;
+        return;
+      }
+      const m = withPairs({ version: 1, atlases: [], clips: [], bundles: {} } as unknown as AssetManifest);
+      await addSheets(m.atlases.filter((a) => (a.group ?? a.key) === PAIR_PORTRAITS), pairUrl, 'icons_portraits');
+      for (const l of listeners) l();
+    } catch (e) {
+      pairFaces = null;
+      console.warn('Không tải được chân dung', e);
+    }
+  })());
+}
+
 export function loadIconFrames(): Promise<void> {
   return (loading ??= (async () => {
     try {
       const m = (await (await fetch('assets/manifest.json')).json()) as AssetManifest;
-      await Promise.all(
-        m.atlases
-          .filter((a) => (a.group ?? a.key).startsWith('icons_'))
-          .map(async (a) => {
-            const json = (await (await fetch(`assets/${a.json[scale]}`)).json()) as {
-              frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }>;
-              meta: { size: { w: number; h: number } };
-            };
-            for (const [name, f] of Object.entries(json.frames)) {
-              iconFrames.set(`${a.group ?? a.key}/${name}`, {
-                url: `assets/${a.png[scale]}`,
-                ...f.frame,
-                sheetW: json.meta.size.w,
-                sheetH: json.meta.size.h,
-              });
-            }
-          }),
-      );
+      await addSheets(m.atlases.filter((a) => (a.group ?? a.key).startsWith('icons_')), (rel) => `assets/${rel}`);
     } catch (e) {
       console.warn('Không tải được icon', e);
     }

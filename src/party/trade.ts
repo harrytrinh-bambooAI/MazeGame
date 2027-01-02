@@ -431,7 +431,9 @@ export class TradeEngine {
     if (!this.port.enabled() || !this.port.canTrade() || !this.port.present(deal.a) || !this.port.present(deal.b)) return this.stop(deal, 'no');
     deal.stage = 'prep';
     this.arm(deal, TRADE_READY_MS, () => this.stop(deal, 'fail'));
-    this.both(deal, { k: 'tPrep', id: deal.id });
+    // K-260101-156: bên được mời (commit trước) giữ chỗ TRƯỚC, xong mới tới bên mời → bé mời không bao giờ bị giữ đồ khi bạn chưa có sổ
+    // (bạn không có sổ thì không ai biết đường trả: đồ kẹt mãi). Bé được mời giữ một mình thì tự hoàn sau 24 giờ.
+    this.sendTo(deal.b, { k: 'tPrep', id: deal.id });
   }
 
   private hostReady(from: number, id: string, ok: boolean, why?: 'bagFull') {
@@ -439,6 +441,7 @@ export class TradeEngine {
     if (!deal || deal.stage !== 'prep' || (from !== deal.a && from !== deal.b)) return;
     if (!ok) return this.stop(deal, why === 'bagFull' ? 'bagFull' : 'fail');
     deal.ready.set(from, true);
+    if (from === deal.b && !deal.ready.has(deal.a)) return this.sendTo(deal.a, { k: 'tPrep', id: deal.id });
     if (deal.ready.size < 2) return;
     deal.stage = 'do';
     // BUG-041-08: hai pha thật. tDo tới bên được mời (commit TRƯỚC); bên kia chỉ nhận tDo khi bên đó đã commit xong (tDone). Nhờ vậy không bao giờ có

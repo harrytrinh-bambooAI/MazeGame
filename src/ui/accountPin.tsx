@@ -1,4 +1,5 @@
 // Hồ sơ bé: đặt PIN, đăng nhập bằng PIN, quên PIN (cổng phụ huynh). Ô nhập hiện ●, không lộ số (ACC-01, bước 1 trên máy).
+import { portraitOf } from '@/domain/character/look';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import { PIN_LEN } from '@/app/accountPin';
@@ -77,7 +78,7 @@ function Who({ app, c }: { app: App; c: CharacterRecord }) {
   const cls = app.content.classes.get(c.classId);
   return (
     <div class="ap-who" data-testid="pin-who">
-      <Icon atlas="icons_portraits" frame={`${c.classId}_${c.gender}`} size={40} title={cls?.name ?? ''} />
+      <Icon atlas="icons_portraits" frame={portraitOf(c)} size={40} title={cls?.name ?? ''} />
       <span>{c.name}</span>
     </div>
   );

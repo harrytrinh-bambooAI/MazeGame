@@ -1,0 +1,46 @@
+{
+  "atlas": "props_hold",
+  "bundle": "core",
+  "sizes": {
+    "gate_icon_whole": [
+      48,
+      96
+    ],
+    "gate_icon_cracked": [
+      48,
+      96
+    ],
+    "gate_icon_breaking": [
+      48,
+      96
+    ],
+    "lamp_whole": [
+      128,
+      168
+    ],
+    "lamp_cracked": [
+      128,
+      168
+    ],
+    "lamp_breaking": [
+      128,
+      168
+    ],
+    "lamp_icon_whole": [
+      48,
+      96
+    ],
+    "lamp_icon_cracked": [
+      48,
+      96
+    ],
+    "lamp_icon_breaking": [
+      48,
+      96
+    ],
+    "side_arrow": [
+      62,
+      46
+    ]
+  }
+}

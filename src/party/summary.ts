@@ -138,6 +138,12 @@ export function classHostLock(room: Pick<RoomView, 'me' | 'host' | 'members'>, c
   return !!h?.hero && !h.f?.includes(flag);
 }
 
+/** PD-869: nghề mới mà trong phòng có máy (kể cả máy này) thiếu cờ → thẻ nhân vật nghề đó 🔒 trong hàng đổi. */
+export function classRoomLock(room: Pick<RoomView, 'me' | 'members'>, mine: ClassFlags, cls: string): boolean {
+  const flag = CLASS_FLAG[cls];
+  return !!flag && room.members.some((m) => !!m.hero && (m.seat === room.me ? !mine[flag] : !m.f?.includes(flag)));
+}
+
 export const cls2ForParty = (room: Pick<RoomView, 'me' | 'members'>, meCls2: boolean) => classReady(room, 'assassin', meCls2);
 export const cls2HostLock = (room: Pick<RoomView, 'me' | 'host' | 'members'>) => classHostLock(room, 'assassin');
 export const cls3ForParty = (room: Pick<RoomView, 'me' | 'members'>, meCls3: boolean) => classReady(room, 'alchemist', meCls3);

@@ -127,6 +127,8 @@ export abstract class BossBase {
   lastHealAt = -1e9;
   /** Đội: bit i = bé chỗ i đã làm boss hồi máu một lần (mỗi bé 1 lần). */
   healedMask = 0;
+  /** PD-901/911 (ván từ 4 bé): tổng máu đã hồi vì bé ngã trong lượt này (≤ 3 × healPct); 1–3 bé luôn 0 nên không vào ảnh mạng. */
+  healedHp = 0;
   /** 🛡 Gọi giáp (0.7.12, live): giờ bắt đầu báo trước, giờ giáp hết, giờ được gọi lại. */
   private armorWarnAt = 0;
   private armorUntil = 0;
@@ -180,14 +182,32 @@ export abstract class BossBase {
       this.hp = this.maxHp = Math.round(this.maxHp * bd.hp);
       this.atk = Math.round(this.atk * bd.atk);
       Object.assign(this.live, { lethalMs: bd.lethalMs, lethalCdMs: bd.lethalCdMs, exposedMs: bd.exposedMs, teleMul: bd.teleMul, hitPct: bd.hitPct, hitPctParty: bd.hitPctParty, d: bd });
-      const u = bd.ults[Math.min(bd.ults.length, Math.max(1, w.partyN)) - 1];
-      if (u) this.ults = { count: u[0], conc: Math.min(2, u[1]) };
+      this.setUlts(bd.ults, w.powerN);
     } else {
       const k = d === 'very_hard' ? { hp: 1.1, atk: 1.2 } : { hp: 1, atk: 1.1 }; // khó hơn nhờ đòn/nhịp, không chỉ dày máu
       this.hp = this.maxHp = Math.round(this.maxHp * k.hp);
       this.atk = Math.round(this.atk * k.atk);
     }
     this.onDifficulty(w, d);
+  }
+
+  private setUlts(ults: readonly (readonly number[])[], n: number) {
+    const u = ults[Math.min(ults.length, Math.max(1, n)) - 1];
+    if (u) this.ults = { count: u[0]!, conc: Math.min(2, u[1]!) };
+  }
+
+  /**
+   * PD-888 (BALANCE 1.5): lấy sức mạnh của `f` — trùm y hệt nếu dựng lúc này theo số bé còn lại — rồi về mốc đầu pha đang đánh.
+   * Chỉ World gọi, khi trùm còn ngủ hoặc sắp đặt lại. Không chia ngược số cũ: trùm nhân máu qua nhiều lần làm tròn.
+   */
+  refit(f: BossBase) {
+    this.maxHp = f.maxHp;
+    this.atk = f.atk;
+    this.restMul = f.restMul;
+    this.partyAdds = f.partyAdds;
+    this.ults = f.ults;
+    this.extra = f.extra && (this.extra ?? f.extra);
+    this.hp = this.phaseHp();
   }
 
   /** Tốc chạy ×(live, theo mức); 1 khi không live. */
@@ -224,7 +244,9 @@ export abstract class BossBase {
 
   /** Rất khó: 2 quái vùng (cận chiến + đánh xa) xuất hiện ở mép phòng, xa người chơi, khi boss sang giai đoạn 2. */
   private spawnAdds(w: World) {
-    const count = Math.max(this.difficulty === 'very_hard' ? 2 : 0, this.partyAdds);
+    // Số quái phụ theo số bé đang tính sức mạnh: ván có bé đã rời hoặc từ 4 bé; 1–3 bé không ai rời giữ số lúc dựng màn.
+    const party = w.weakened || w.partyN >= 4 ? w.power.bossAdds : this.partyAdds;
+    const count = Math.max(this.difficulty === 'very_hard' ? 2 : 0, party);
     if (count === 0 || this.addsDone) return;
     this.addsDone = true;
     const defs = [...w.content.enemies.values()].filter((e) => e.regionId === this.spec.regionId);
@@ -344,7 +366,7 @@ export abstract class BossBase {
       this.lethalArmed = now >= this.lethalReadyAt;
       if (this.lethalArmed) this.lethalReadyAt = now + Math.max(ms, this.live.lethalMs) + this.live.lethalCdMs;
     }
-    // Combo 3 đòn (0.7.11, live): mỗi comboEveryMs; đòn 1–2 báo 400 ms, đòn 3 (💨) báo 800 ms; đòn chí tử không vào combo.
+    // Combo 3 đòn (0.7.11, live): mỗi comboEveryMs; đòn 1–2 báo `comboTeleMs` (Dễ 600, Vừa / Khó 400), đòn 3 (💨) báo 800 ms; đòn chí tử không vào combo.
     const d = this.live?.d;
     let combo = false;
     if (d && d.comboEveryMs > 0 && ms > 0 && state.startsWith('telegraph_')) {
@@ -356,7 +378,7 @@ export abstract class BossBase {
         else if (now >= this.nextComboAt) this.comboStep = 1;
         if (this.comboStep > 0) {
           this.comboAt = now;
-          ms = this.comboStep >= 3 ? 800 : 400;
+          ms = this.comboStep >= 3 ? 800 : d.comboTeleMs;
           combo = true;
         }
       }
@@ -432,6 +454,14 @@ export abstract class BossBase {
     return this.applyDamage(w, dmg, seat);
   }
 
+  /** G1: chỗ `seat` đổi sang bé khác → bỏ công trùm, dấu đã hồi máu, mục tiêu và độc của bé cũ. Lớp trùm có nhớ theo chỗ thì ghi đè. */
+  forgetSeat(seat: number) {
+    if (this.targetSeat === seat) this.targetSeat = -1;
+    this.healedMask &= ~(1 << seat);
+    if (seat < this.dealt.length) this.dealt[seat] = 0;
+    if (this.poisonStacks > 0 && this.poisonSeat === seat) this.poisonStacks = this.poisonDmg = this.poisonUntil = this.poisonNextAt = this.poisonSeat = 0;
+  }
+
   /** Máu thực mỗi ghế đã trừ (chỉ đếm khi có Giáp), để chia `dmgShare` lúc hạ. */
   private readonly dealt: number[] = [];
 
@@ -465,6 +495,8 @@ export abstract class BossBase {
         this.phase++;
         w.clearDangers(this);
         this.extra?.cancel();
+        const bd = this.live && this.difficulty !== 'medium' ? w.content.combat.bossDifficulty[this.difficulty] : undefined;
+        if (bd && (w.weakened || w.partyN >= 4)) this.setUlts(bd.ults, w.powerN); // chiêu cuối theo số bé còn lại, như quái phụ
         this.set('phase_change', w.time, this.spec.phaseChangeMs + (this.live?.phaseMs ?? 0) + (this.ults.count - 1) * this.ultGap);
         w.emit({ type: 'bossPhase', phase: this.phase });
         if (this.phase === 2) this.spawnAdds(w);
@@ -495,9 +527,11 @@ export abstract class BossBase {
         if (lv) {
           if (this.ultSched.length === 0) {
             const gap = this.ultGap;
+            // Từ 4 bé: vòng nhắm bé bắt đầu từ một bé ngẫu nhiên, không cố định hai bé đầu.
+            const from = w.partyN >= 4 ? w.rng.int(0, w.heroes.length - 1) : 0;
             for (let k = 0; k < this.ults.count; k++) {
               const hitAt = this.stateUntil - (this.ults.count - 1 - k) * gap;
-              this.ultSched.push({ warnAt: hitAt - lv.lethalMs, hitAt, warned: false, fired: false, seat: k, c: null });
+              this.ultSched.push({ warnAt: hitAt - lv.lethalMs, hitAt, warned: false, fired: false, seat: k && k + from, c: null });
             }
           }
           for (const u of this.ultSched) {
@@ -559,6 +593,7 @@ export abstract class BossBase {
     this.pos = { ...this.home };
     this.prev = { ...this.home };
     this.hp = this.phaseHp();
+    this.healedHp = 0; // PD-911: đặt lại là một lượt trùm mới
     this.targetSeat = -1;
     this.extra?.cancel();
     this.armorOn = false;
@@ -637,6 +672,7 @@ export interface LiveD {
   hitHeavyPct: number;
   healPct: number;
   comboEveryMs: number;
+  comboTeleMs: number;
   atkSpeed: number;
   moveSpeed: number;
   armorMs: number;

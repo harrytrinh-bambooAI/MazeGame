@@ -47,7 +47,7 @@ describe('Giao thức v7 (FC-092-11-10: chỉ THÊM có điều kiện)', () => 
     expect(RoomCard.safeParse({ code: '4827', host: null, n: 6, max: 6, full: true }).success).toBe(true);
     expect(ServerMsg.safeParse({ t: 'created', v: 7, code: '4827', seat: 0, token: 'x', max: 6 }).success).toBe(true);
   });
-  it('dạng dây tới 6 chỗ CHỈ cho làng chung (K-251229-366): start/count/lock.party, StartInfo.seats, seat.i; 7 chỗ bị từ chối; helpUse.t vẫn ≤ 2', () => {
+  it('dạng dây tới 6 chỗ CHỈ cho làng chung (K-251229-366): start/count/lock.party, StartInfo.seats, seat.i; 7 chỗ bị từ chối; helpUse.t tới ghế 5 (TECH-101 T2)', () => {
     const seatBase = { stats: {}, weapon: 'sword', shield: false, pet: null };
     const six = [0, 1, 2, 3, 4, 5];
     expect(AppMsg.safeParse({ k: 'start', party: [0, 1, 2] }).success).toBe(true);
@@ -63,7 +63,8 @@ describe('Giao thức v7 (FC-092-11-10: chỉ THÊM có điều kiện)', () => 
     expect(AppMsg.safeParse({ k: 'seat', i: 5, ls: 5, base: seatBase }).success).toBe(true);
     expect(AppMsg.safeParse({ k: 'seat', i: 6, ls: 5, base: seatBase }).success).toBe(false);
     expect(ServerMsg.safeParse({ t: 'joined', v: 7, code: '4827', seat: 5, token: 'x', host: 0, members: six.map((s) => ({ seat: s, away: false })), locked: true, party: six, max: 6 }).success).toBe(true);
-    expect(AppMsg.safeParse({ k: 'helpUse', t: 3 }).success).toBe(false);
+    expect(AppMsg.safeParse({ k: 'helpUse', t: 5 }).success).toBe(true);
+    expect(AppMsg.safeParse({ k: 'helpUse', t: 6 }).success).toBe(false);
   });
 });
 

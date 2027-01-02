@@ -5,7 +5,7 @@ const RELAY_PORT = Number(process.env['RELAY_PORT'] ?? 5253);
 test.skip(!RELAY_URL, 'đặt VITE_RELAY_URL=ws://127.0.0.1:5253/lan');
 import { expect, test, type Page } from '@playwright/test';
 import { startRelayServer } from '../../tools/relay/relay-server.mjs';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate } from './helpers';
 
 test.use({ viewport: { width: 667, height: 375 }, hasTouch: true, isMobile: true });
 
@@ -20,7 +20,7 @@ test('chơi chung: 2 người cấp 20 có ≥2 chiêu hệ mới và tung đư�
       await skipTutorials(page);
       await page.goto('/?res=1');
       await page.getByTestId('register-name').fill(name);
-      await page.keyboard.press('Enter');
+      await submitCreate(page);
       await waitForMaze(page);
       await page.evaluate(`(async () => { const app = window.__mca.app; app.updateSettings({ cheats: true }); await app.runCheat('movung'); await app.runCheat('level 20'); })()`);
       await page.goto('/?res=1&lobby');

@@ -10,6 +10,8 @@ export interface LifecycleTarget {
 export interface PausableSession {
   setPaused(on: boolean): void;
   kick(): void;
+  /** Trang đóng hẳn (tải lại / đóng tab). */
+  closing?(): void;
 }
 
 /**
@@ -35,6 +37,7 @@ export function watchPageLifecycle(session: PausableSession, doc: LifecycleTarge
     if ((ev as { persisted?: boolean }).persisted !== false) return hide();
     session.setPaused(false);
     gone = true;
+    session.closing?.();
   };
   const online = () => session.kick();
   doc.addEventListener('visibilitychange', sync);

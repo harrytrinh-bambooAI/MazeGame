@@ -6,7 +6,7 @@ test.skip(!RELAY_URL, 'đặt VITE_RELAY_URL=ws://127.0.0.1:5268/lan');
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
 import { startRelayServer } from '../../tools/relay/relay-server.mjs';
-import { skipTutorials, waitForMaze } from './helpers';
+import { skipTutorials, waitForMaze, submitCreate, pickMode, pickRegion } from './helpers';
 
 mkdirSync('test-results-partystory', { recursive: true });
 const SIZES = [
@@ -32,7 +32,7 @@ for (const { w, h, touch } of SIZES) {
         await skipTutorials(page);
         await page.goto('/?res=1');
         await page.getByTestId('register-name').fill(name);
-        await page.keyboard.press('Enter');
+        await submitCreate(page);
         await waitForMaze(page);
         // `low`: bé này dưới cấp tối thiểu của màn đội (cấp 1, chỉ có cờ MQ01-01, không cộng EXP) — đội vẫn phải ghi được nhiệm vụ cho bé.
         const xong = i === low ? `await app.cmd('cheat.apply', { ops: [{ op: 'flag', flag: 'story:MQ01-01' }] });` : MAIN.slice(0, done[i]!).map((id) => `await app.runCheat('xong ${id}');`).join(' ');
@@ -79,18 +79,20 @@ for (const { w, h, touch } of SIZES) {
       const ps = await lobby(browser, ['Bo', 'Sua', 'Kem'], [1, 4, 6], 0);
       const [A, B, C] = ps as [(typeof ps)[0], (typeof ps)[0], (typeof ps)[0]];
       // Nút chế độ ≥ 44 px, mặc định 🌀 Tự do.
-      const storyBtn = A.page.getByTestId('lobby-mode-story');
+      await expect(A.page.getByTestId('lobby-pick')).toHaveAttribute('data-mode', 'free');
+      await hit(A.page.getByTestId('lobby-pick'));
+      const storyBtn = A.page.getByTestId('mode-card-story');
       const box = (await storyBtn.boundingBox())!;
       expect(box.width).toBeGreaterThanOrEqual(44);
       expect(box.height).toBeGreaterThanOrEqual(44);
-      await expect(A.page.getByTestId('lobby-mode-free')).toHaveAttribute('aria-checked', 'true');
       await hit(storyBtn);
+      await hit(A.page.getByTestId('mode-ok'));
       // Chỉ màn 2/8: đội trưởng không còn chọn được màn khác; mọi bé thấy chế độ + màn.
       const tgt = A.page.getByTestId('lobby-story-target');
       await expect(tgt).toHaveAttribute('data-quest', 'MQ01-02', { timeout: 15_000 });
       await expect(tgt).toHaveAttribute('data-no', '2');
       await expect(tgt).toHaveAttribute('data-total', '8');
-      await expect(A.page.getByTestId('lobby-regions')).toHaveCount(0);
+      await expect(A.page.getByTestId('lobby-place')).toHaveCount(0);
       for (const p of [B, C]) {
         await expect(p.page.getByTestId('lobby-follow')).toHaveAttribute('data-mode', 's', { timeout: 15_000 });
         await expect(p.page.getByTestId('lobby-follow')).toHaveAttribute('data-stage', '2/8');
@@ -125,12 +127,12 @@ for (const { w, h, touch } of SIZES) {
       const relay = await startRelayServer({ port: RELAY_PORT, host: '127.0.0.1', allowedOrigins: ['*'], lockMs: 20_000 });
       const ps = await lobby(browser, ['Bo', 'Sua', 'Kem'], [1, 4, 6]);
       const [A, B, C] = ps as [(typeof ps)[0], (typeof ps)[0], (typeof ps)[0]];
-      await hit(A.page.getByTestId('lobby-mode-story'));
+      await pickMode(A.page, 'story');
       await expect(A.page.getByTestId('lobby-story-target')).toBeVisible({ timeout: 15_000 });
-      await hit(A.page.getByTestId('lobby-mode-free'));
+      await pickMode(A.page, 'free');
       await expect(A.page.getByTestId('lobby-story-target')).toHaveCount(0);
-      await expect(A.page.getByTestId('lobby-regions')).toBeVisible();
-      await hit(A.page.getByTestId('lobby-region-crystal_mine'));
+      await expect(A.page.getByTestId('lobby-place')).toBeVisible();
+      await pickRegion(A.page, 'crystal_mine');
       for (const p of [B, C]) {
         await expect(p.page.getByTestId('lobby-follow')).toHaveAttribute('data-mode', 'f', { timeout: 15_000 });
         await expect(p.page.getByTestId('lobby-follow')).toHaveAttribute('data-region', 'crystal_mine');
