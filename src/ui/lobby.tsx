@@ -16,7 +16,7 @@ import { createPartyContext } from '@/party/context';
 import { pingLevel, PING_BARS } from '@/party/pingLevel';
 import { baseOf, buildSummary, classesForParty, classHostLock, classRoomLock, cls2ForParty, cls3ForParty, cls4ForParty, coopForParty } from '@/party/summary';
 import { appModes, modeOfPick, peerCodes } from '@/party/modes';
-import { hostGroup, lackingSeats, regionOf, type Member, type RoomError, lobbyNo, roomSeatLook } from '@/net/room';
+import { hostGroup, lackingSeats, pickNeed, regionOf, type Member, type RoomError, lobbyNo, roomSeatLook } from '@/net/room';
 import { partyStoryQuest, stageOf, storyIndex } from '@/domain/story/partyStory';
 import { useKeyboardNav, useStore } from './hooks';
 import { speech } from '@/app/speech';
@@ -325,7 +325,7 @@ function MemberRow({ m, row, s, started, app, onTrade, tradeWhy, nope, noMap }: 
   const inGame = room.waiting && room.party.includes(m.seat) && !s.leftSeats.has(m.seat); // K-875: số ghế bé cũ cấp lại cho bé đang chờ
   const state = m.away ? 'away' : started || inGame ? 'play' : 'wait';
   // US-102 AC-102A-4-6: đội trưởng thấy bé nào máy không chơi được trò đang chọn (bản cũ / cờ tắt).
-  const lacks = !started && room.me === room.host && lackingSeats(room, app.content.modes.find((x) => x.id === room.picks[room.host]?.md)?.peer ?? null).includes(m.seat);
+  const lacks = !started && room.me === room.host && lackingSeats(room, pickNeed(room) ?? app.content.modes.find((x) => x.id === room.picks[room.host]?.md)?.peer ?? null).includes(m.seat);
   // ✅ chỉ còn cho máy cũ còn gửi "sẵn sàng" (AC-25-2 bỏ nút; Will K-48 gỡ hẳn).
   const status = state === 'away' ? <Icon atlas="icons_ui" frame="net" size={20} /> : state === 'play' ? '🟢' : !isHost && m.ready ? <Icon atlas="icons_ui" frame="ok" size={20} /> : '⏳';
   const stateName = state === 'away' ? 'Mất sóng' : state === 'play' ? 'Đang trong ván' : 'Đang chờ ở sảnh';
@@ -599,7 +599,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
     } catch {
       storage = undefined;
     }
-    sref.current = app.takeLobbySession(endpoint.kind) ?? new LanSession({ url: endpoint.url, kind: endpoint.kind, WebSocketCtor: WebSocket as never, hero, storage, party6: app.party6, cap: app.partyCap, coop: app.coop, cls2: app.cls2, cls3: app.cls3, cls4: app.cls4, modes: peerCodes(app.content.modes, { coop: app.coop, gate: app.gate, lamp: app.lamp }), rules: Object.fromEntries(app.content.modes.map((m) => [m.id, { min: m.min, max: m.max }])), holdStages: app.content.regions.flatMap((r) => (r.levelRange ? [{ id: r.id, from: r.levelRange[0], to: r.levelRange[1] }] : [])) });
+    sref.current = app.takeLobbySession(endpoint.kind) ?? new LanSession({ url: endpoint.url, kind: endpoint.kind, WebSocketCtor: WebSocket as never, hero, storage, party6: app.party6, cap: app.partyCap, coop: app.coop, cls2: app.cls2, cls3: app.cls3, cls4: app.cls4, modes: peerCodes(app.content.modes, { coop: app.coop, gate: app.gate, lamp: app.lamp }, app.content.coopQuests), quests: app.content.coopQuests, rules: Object.fromEntries(app.content.modes.map((m) => [m.id, { min: m.min, max: m.max }])), holdStages: app.content.regions.flatMap((r) => (r.levelRange ? [{ id: r.id, from: r.levelRange[0], to: r.levelRange[1] }] : [])) });
   }
   const s = sref.current;
   // K-591 / S97-18 / GT-4: host thiếu cờ nghề mới → thẻ nghề đó khoá 🔒 trong phòng; đang cầm thì tự đổi sang nhân vật khác (không có thì vẫn bị chặn bắt đầu ở starter).
@@ -687,7 +687,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
   const isLead = roomNow.me < 0 || roomNow.me === roomNow.host;
   // E2-10 (PD-614): thẻ nhiệm vụ đội hiện khi cờ `coop` của app bật + mọi bé trong ván có cờ `coop`; CHỈ chủ phòng bấm chọn, không tự chọn, không đụng bốc thăm quest cũ.
   const coopQ = app.coop ? app.content.coopQuests[0] : undefined;
-  const coopShow = !!coopQ && isLead && coopForParty(roomNow.members.filter((m) => !m.away).map((m) => m.seat), roomNow, s.coop);
+  const coopShow = !!coopQ && isLead && coopForParty(roomNow.count?.party ?? roomNow.members.filter((m) => !m.away).map((m) => m.seat), roomNow, s.coop); // đang đếm: chỉ xét nhóm đã chốt, bạn thiếu cờ nối lại không làm đổi trò
   const myId = pickId === 'coop' && !coopShow ? baseId : pickId;
   const coopOn = isLead && myId === 'coop';
   const wantStory = isLead ? myId === 'story' : (roomNow.picks[roomNow.host]?.m ?? 'f') === 's';
@@ -747,8 +747,10 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
       if (!classesForParty({ me: s.room.me, members }, s)) return null; // có ghế nghề mới mà host/khách thiếu cờ của nghề đó thì không bắt đầu (máy cũ sẽ ném lỗi)
       // Cốt truyện: màn = nhiệm vụ chính thấp nhất trong các bé SẼ vào ván (mỗi máy tự nhận thưởng nhiệm vụ khi xong).
       const sq = hostRef.current.story ? partyStoryQuest(app.content, members.map((m) => s.room.story[m.seat]).filter((n): n is number => n !== undefined)) : null;
+      const coop = hostRef.current.coop && r !== VILLAGE_REGION;
+      if (coop && !coopForParty(party, s.room, s.coop)) return null; // TECH-103: thiếu cờ thì «chưa được», không đổi sang mê cung thường
       return {
-        level: r === VILLAGE_REGION ? 'village' : hostRef.current.coop && coopForParty(party, s.room, s.coop) ? app.storyLevelId(app.content.coopQuests[0]!) : sq ? app.storyLevelId(sq, hostRef.current.diff) : app.newMazeId(r, undefined, c), // 🏡 làng chung (tổ 6, AC-092-11-5): màn 'village'
+        level: r === VILLAGE_REGION ? 'village' : coop ? app.storyLevelId(app.content.coopQuests[0]!) : sq ? app.storyLevelId(sq, hostRef.current.diff) : app.newMazeId(r, undefined, c), // 🏡 làng chung (tổ 6, AC-092-11-5): màn 'village'
         lv: Math.max(1, Math.min(999, c.level)),
         seed: Array.from({ length: 12 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join(''),
         seats: members.map((m) => baseOf(m.sum!)),
@@ -843,7 +845,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
   // US-102 AC-102A-4-6, 5-2: trò máy này không mở, hoặc có bạn máy không chơi được → 🚀 mờ 🔒, đổi trò thì sáng lại. Không bé nào kẹt: đội trưởng luôn đổi được.
   const shown = appModes(app.content.modes, { coop: app.coop, gate: app.gate, lamp: app.lamp });
   const myMode = shown.find((m) => m.id === myId);
-  const modeLocked = isLead && (!myMode || lackingSeats(room, myMode.peer).length > 0);
+  const modeLocked = isLead && (!myMode || lackingSeats(room, pickNeed(room) ?? myMode.peer).length > 0);
   const startLocked = classLocked || modeLocked;
   const [nope, setNope] = useState(false);
   useEffect(() => {

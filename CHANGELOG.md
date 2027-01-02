@@ -5,6 +5,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 ## [Chưa phát hành]
 - Nội bộ (bản 1.0.3): chuẩn bị hệ trong lõi (hai vòng khắc chế, hệ của quái và chiêu, chiêu không còn rơi hệ giữa đường); chưa bật, game không đổi (K-260101-287).
 - Nội bộ (bản 1.0.3): nối hai số Giáp Cỗ Máy cho tầng 4 (trần lên trùm, hệ số Phép Kích Phép); tầng 4 vẫn tắt, game không đổi (K-260101-287).
+- Nội bộ (bản 1.0.3, nhiệm vụ đội): mọi cửa vào ván dùng chung một luật; máy bạn thiếu trò không bị kéo vào khi bấm Chơi tiếp, chơi lại hay vào giữa ván Hai Đèn (trước đó cả đội có thể kẹt, không làm xong được), và game không tự đổi sang mê cung thường (K-260101-272, K-260101-256).
 - Sửa lỗi chơi chung: bé đứt mạng hoặc tải lại đúng lúc đội làm xong nhiệm vụ, khi quay lại vẫn nhận thưởng, đúng một lần.
 - Sửa lỗi chơi chung: bạn vừa rớt mạng rồi đội trưởng rớt theo thì đội không còn bị kẹt ở bước cần đúng vai.
 - Nội bộ (bản 1.0.2, Giữ Đèn): có người chơi giả lập biết vào vòng sáng, chạy về phía có quái và kiểu cả đội dính nhau, cùng bảng đo độ khó; số trong game chưa đổi (K-260101-246).
