@@ -18,6 +18,12 @@ import { applyMinor, engineLoadoutOf, engineOptionsFor, laneOfLoadout } from './
 import type { LaneParams } from './types';
 
 const live = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: true } });
+// K-260101-431: tầng 3 Phép Kích Phép nay có `threshold: 2`, ảnh chụp lấy trước đó (không có khoá này) và không được chụp lại.
+// Khi so, CHỈ bỏ đúng khoá đó; mọi số khác lấy từ dữ liệu thật. Số thật (2) do chainT3.test.ts khẳng định.
+const RAW_OLD_T3 = structuredClone(RAW_CONTENT);
+delete (RAW_OLD_T3.engines as { lanes: { id: string; tiers: { params: { threshold?: number } }[] }[] }).lanes.find((l) => l.id === 'phep_kich_phep')!.tiers[3]!.params.threshold;
+/** Chỉ dùng ở G1, G2, G4 (chỗ so với ảnh chụp). */
+const old = buildContent({ ...RAW_OLD_T3, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: true } });
 const snap = JSON.parse(readFileSync(fileURLToPath(new URL('./lanesMinor.fa718cd2.json', import.meta.url)), 'utf8')) as { loadouts: Record<string, unknown>; lanes: Record<string, unknown> };
 const CLASSES: ClassId[] = ['guardian', 'ranger', 'mage'];
 const lanesOf = (cls: ClassId) => talentTreeOf(live, cls)!.branches.filter((b) => b.laneId);
@@ -53,7 +59,7 @@ describe('G1 · bảng 6 Lối x tầng 0–3 x ⭐ 0–3, không nút nhỏ = �
       for (const b of lanesOf(cls))
         for (let t = 0; t <= 3; t++)
           for (let s = 0; s <= 3; s++) {
-            const got = engineLoadoutOf(live, cls, flagsFor(cls, b.laneId!, t, s))!;
+            const got = engineLoadoutOf(old, cls, flagsFor(cls, b.laneId!, t, s))!;
             const want = withBoss(snap.loadouts[`${cls}|${b.laneId}|${t}|${s}`] as { params: Record<string, number> }, b.laneId!, t);
             // Cờ tầng t ≥ 1 cho thêm các nút của chuỗi Lối (quy đổi cờ cũ, nhỏ lẫn lớn): chỉ khác ảnh chụp ở khoá `m` + khoá của các nút đó.
             const ids = got.m ? got.m.split(',') : [];
@@ -68,7 +74,7 @@ describe('G1 · bảng 6 Lối x tầng 0–3 x ⭐ 0–3, không nút nhỏ = �
 
 describe('G2 · laneOfLoadout không m = ảnh chụp fa718cd2', () => {
   it('96 ca toStrictEqual', () => {
-    for (const cls of CLASSES) for (const b of lanesOf(cls)) for (let t = 0; t <= 3; t++) for (let s = 0; s <= 3; s++) expect(laneOfLoadout(live, { id: b.laneId!, t, s }), `${b.laneId}|${t}|${s}`).toStrictEqual(withBoss(snap.lanes[`${b.laneId}|${t}|${s}`] as { params: object }, b.laneId!, t));
+    for (const cls of CLASSES) for (const b of lanesOf(cls)) for (let t = 0; t <= 3; t++) for (let s = 0; s <= 3; s++) expect(laneOfLoadout(old, { id: b.laneId!, t, s }), `${b.laneId}|${t}|${s}`).toStrictEqual(withBoss(snap.lanes[`${b.laneId}|${t}|${s}`] as { params: object }, b.laneId!, t));
   });
 });
 
@@ -85,12 +91,12 @@ describe('G3 · cờ nút nhánh phụ không chạm params của Lối', () => 
 describe('G4 · ván n=1 Rừng có engines từ save T1–T3, băm = giá trị ghi ở fa718cd2', () => {
   const EXPECT: Record<string, string> = { guardian: 'f41a1760cbcec517:3', mage: 'd4018141579729aa:0', ranger: 'a3aa94f2298f1b3b:3' };
   it.each([['guardian', 'khien_day_len'], ['mage', 'phep_kich_phep'], ['ranger', 'dau_chong']] as [ClassId, string][])('%s', (cls, laneId) => {
-    const raw = engineOptionsFor(live, [{ classId: cls, flags: flagsFor(cls, laneId, 3, 0) }])!;
+    const raw = engineOptionsFor(old, [{ classId: cls, flags: flagsFor(cls, laneId, 3, 0) }])!;
     // Bỏ nút đầu chuỗi do quy đổi cờ tầng cũ: ván này khoá phần cơ sở (tầng T3, không nút nhỏ) như ghi ở fa718cd2.
-    const engines = { ...raw, lanes: raw.lanes!.map((l) => ({ ...l!, params: laneOfLoadout(live, { id: laneId, t: 3, s: 0 })!.params })) };
-    const level = resolveLevel(live, 'gen:forest:g1', 10, undefined, 1).level;
-    const w = new World(level, live, { seed: 'a1', heroStats: referenceHeroStats(live, cls, 10), heroGear: referenceHeroGear(live, cls, 10), petId: null, engines });
-    w.heroes[0]!.skills = skillsFor(live, cls, 10);
+    const engines = { ...raw, lanes: raw.lanes!.map((l) => ({ ...l!, params: laneOfLoadout(old, { id: laneId, t: 3, s: 0 })!.params })) };
+    const level = resolveLevel(old, 'gen:forest:g1', 10, undefined, 1).level;
+    const w = new World(level, old, { seed: 'a1', heroStats: referenceHeroStats(old, cls, 10), heroGear: referenceHeroGear(old, cls, 10), petId: null, engines });
+    w.heroes[0]!.skills = skillsFor(old, cls, 10);
     const bot = new Bot(w);
     let ev = 2166136261;
     let hits = 0;

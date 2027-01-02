@@ -79,6 +79,7 @@
 .ta-mana { width: 90px; height: 14px; border-radius: 7px; background: #0b1020; border: 2px solid #4aa3ff; overflow: hidden; }
 .ta-mana span { display: block; height: 100%; background: #4aa3ff; animation: ta-mana 3s ease-in-out infinite; }
 .ta-key { display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; font-size: 28px; font-weight: 800; color: #fff; background: #1f6b3a; border: 3px solid #3ddc84; animation: ta-tap 1.6s infinite; }
+.ta-key.long { font-size: 18px; } /* K-260101-428: chữ «Dùng» nằm trong nút tròn */
 
 /* ------------------------------------------------------------------ thẻ hướng dẫn dạng tranh */
 .panel.tutorial.pic {
