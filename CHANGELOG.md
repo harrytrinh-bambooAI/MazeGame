@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Kiểm thử: chạy 16 ca nhiệm vụ đội trên trình duyệt (10 đạt, 4 đỏ chưa kết luận, 2 chưa chạy) và sửa các bài sai cách đo.
 - Kiểm thử: sửa ca «bạn rớt lúc đang đếm 3-2-1» cho khớp luật: còn một bé thì đếm huỷ, đội trưởng bấm lại.
 - Kiểm thử: thêm 16 ca chạy trên trình duyệt cho nhiệm vụ đội (màn xem cách chơi, tải lại trang, phòng 3–6 bé, thưởng).
 - Kiểm thử: thêm 17 ca tự động cho nhiệm vụ đội (bạn rớt mạng, đổi đội trưởng, thưởng đúng một lần, ba vùng sau).

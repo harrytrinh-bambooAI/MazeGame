@@ -407,25 +407,26 @@ for (const muted of [false, true])
 test('TC-103M-1-6-3: đổi Rừng → Mỏ → Rừng, «Hai Đèn» giữ hình, tên, câu, tiếng như cũ', async ({ browser }) => {
   const A = await host(browser);
   await create(A.page);
-  const look = async (region: string, tag: string) => {
+  const look = async (region: string, tag: string, lines: string[]) => {
     await choose(A.page, region);
     await listen(A.page);
     const z = await openZoom(A.page);
     await listen(A.page);
     await A.page.getByTestId('mode-say').last().tap();
-    await expect.poll(async () => (await said(A.page)).length, { timeout: 30_000 }).toBeGreaterThanOrEqual(2);
-    const voice = (await said(A.page)).map(([t]) => t).slice(0, 2);
+    // «Hai Đèn» chỉ có một câu; nhiệm vụ đội khác đọc tên rồi câu.
+    await expect.poll(async () => (await said(A.page)).filter(([, ok]) => ok).map(([t]) => t), { timeout: 30_000 }).toEqual(lines);
+    const voice = (await said(A.page)).map(([t]) => t);
     await shot(A.page, `k354_M-1-6-3_${tag}`);
     await closeZoom(A.page);
     return { ...z, voice };
   };
-  const first = await look('forest', 'rung1');
+  const first = await look('forest', 'rung1', [LAMPS.line]);
   expect(first.name).toContain(LAMPS.name);
   expect(first.text).toContain(LAMPS.line);
   expect(first.arts).toEqual(LAMPS.arts);
-  const mine = await look('crystal_mine', 'mo');
+  const mine = await look('crystal_mine', 'mo', [MINE_NAME, MINE_LINE]);
   expect(mine.arts).toEqual(MINE_ARTS);
-  const again = await look('forest', 'rung2');
+  const again = await look('forest', 'rung2', [LAMPS.line]);
   expect(again).toEqual(first);
   expect(`${again.name} ${again.text} ${again.voice.join(' ')}`).not.toMatch(/Xe Mỏ|đường ray/);
   expect(A.errors).toEqual([]);

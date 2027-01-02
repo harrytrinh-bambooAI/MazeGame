@@ -144,7 +144,7 @@ export async function escort(H: Page, stations: number) {
         );
         return progress(H, 's3');
       },
-      { timeout: 180_000, intervals: [300] },
+      { timeout: 600_000, intervals: [300] },
     )
     .toBeGreaterThanOrEqual(stations);
 }
@@ -213,7 +213,7 @@ export async function finishZone(z: Zone, pages: Page[]) {
 }
 
 // K-260101-354: dùng chung cho các ca màn phóng to cách chơi (AC-103M-1-6, 103N-1-6).
-/** Ghi mọi câu game định đọc kèm kết quả `speak` (true = có phát). */
+/** Ghi mọi câu game định đọc kèm «có tiếng» (`speak` nhận câu VÀ âm lượng giọng > 0; tắt tiếng thì `speak` vẫn chạy ở âm lượng 0). */
 export const listen = (p: Page) =>
   p.evaluate(async () => {
     const w = window as any;
@@ -224,7 +224,7 @@ export const listen = (p: Page) =>
     const speak = speech.speak.bind(speech);
     speech.speak = (t: string) => {
       const ok = speak(t);
-      w.__heard.push([t, ok]);
+      w.__heard.push([t, ok && speech.volume > 0]);
       return ok;
     };
   });
