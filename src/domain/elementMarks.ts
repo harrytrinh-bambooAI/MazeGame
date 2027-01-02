@@ -24,3 +24,8 @@ export function reactElements(content: Content, id: string): string[] {
   return content.combat.reactions?.pairs.find((p) => p.id === id)?.els.map((el) => ELEMENT_ICON[el] ?? '') ?? [];
 }
 export const reactIcons = (content: Content, id: string): string => reactElements(content, id).join('');
+
+/** Hai hệ có ghép thành một phản ứng không (thứ tự nào cũng được). */
+export function reactPair(content: Content, a: string | null | undefined, b: string | undefined): boolean {
+  return !!a && !!b && a !== b && !!content.combat.reactions?.pairs.some((p) => p.els.includes(a) && p.els.includes(b));
+}

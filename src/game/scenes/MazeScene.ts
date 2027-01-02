@@ -90,6 +90,7 @@ import { sayHold } from '@/app/holdVoice';
 import { PartyMarks } from '../view/partyMarks';
 import { lookSeat } from '../view/seatLook';
 import { markReactions } from '@/app/reactionSeen';
+import { sayFirst } from '@/app/elementVoice';
 import { bigParty, leftSeat, SEAT_COLORS } from '../view/seats';
 import type { HudScene } from './HudScene';
 import { BeastView } from '../view/beastView';
@@ -505,6 +506,7 @@ export class MazeScene extends Phaser.Scene {
         clsOf: (seat) => (seat === this.mySeat ? app.character?.classId : this.party?.info.profiles[seat]?.cls),
         toast: (t) => app.toast(t, 'reward'),
         heroSprite: (seat) => this.heroViews[seat]?.sprite,
+        hint: (kind) => void sayFirst(app, kind),
         seatColor: (seat) => SEAT_COLORS[this.party ? lookSeat(this.party.lookParty, seat) : seat]!,
       },
       content.juice,
@@ -596,6 +598,11 @@ export class MazeScene extends Phaser.Scene {
     if (!this.isVillage) this.time.delayedCall(600, () => app.tutorial('move'));
     if (party) this.startParty(party);
     this.perf.reset();
+  }
+
+  /** Nút chiêu (HUD): quái `uid` đang chờ hệ nào để ghép phản ứng. */
+  reactWaiting(uid: number): string | null {
+    return this.feel.waiting(uid);
   }
 
   /** Dựng World: một mình như xưa; host = World chuẩn từ tóm tắt đầy đủ của mọi bạn; client = World phản chiếu (không bao giờ `step`). */

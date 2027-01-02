@@ -62,6 +62,8 @@ export class ReactFx {
   private bursts: Timed<Phaser.GameObjects.Sprite>[] = [];
   private rings = new Map<number, Timed<Phaser.GameObjects.Graphics>>();
   private recent: number[] = [];
+  /** Quái vừa nổ: giờ được nổ lại (sim khoá `lockMs`), để nút không báo «sắp ghép được» lúc đang khoá. */
+  private locks = new Map<number, number>();
 
   constructor(
     private h: ReactHost,
@@ -86,7 +88,16 @@ export class ReactFx {
     this.place(uid, m, now);
   }
 
+  /** Hệ mà quái `uid` đang chờ ghép; null = không chờ hoặc đang khoá. */
+  waiting(uid: number): string | null {
+    const now = this.h.now();
+    const m = this.marks.get(uid);
+    return m && now < m.until && now >= (this.locks.get(uid) ?? 0) ? m.el : null;
+  }
+
   react(ev: Extract<SimEvent, { type: 'react' }>) {
+    for (const [uid, until] of this.locks) if (this.h.now() >= until) this.locks.delete(uid);
+    this.locks.set(ev.uid, this.h.now() + (this.content.combat.reactions?.lockMs ?? 2000));
     const look = CLIP[ev.id];
     if (!look) return;
     const now = this.h.now();
@@ -131,6 +142,7 @@ export class ReactFx {
   /** Phản ứng tắt giữa ván (đổi chủ): bỏ mọi hình ngay. */
   clear() {
     for (const uid of [...this.marks.keys()]) this.unmark(uid);
+    this.locks.clear();
     for (const b of this.badges) {
       b.until = 0;
       for (const o of [b.o.frame, ...b.o.icons]) o?.setVisible(false);
