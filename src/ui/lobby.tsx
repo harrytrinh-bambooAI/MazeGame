@@ -11,11 +11,12 @@ import { HERO_GATE } from '@/domain/commands/heroCommands';
 import { defaultLanUrl, LAN_ENABLED, LanSession, LAST_KIND_KEY, netChoices, probeLanPing, type Endpoint, type RelayKind, type SavedSeat } from '@/net/session';
 import { ensurePair } from '@/assets/pairs';
 import { lookOf, profileAtlas, kidOf, portraitFrame, type Kid } from '@/domain/character/look';
-import { CODE_LEN, CODE_LEN_INTERNET, COOP_FLAG, VILLAGE_REGION, type HeroProfile, type RoomCard, type SeatSummary, type StartInfo } from '@/net/protocol';
+import { CODE_LEN, CODE_LEN_INTERNET, VILLAGE_REGION, type HeroProfile, type RoomCard, type SeatSummary, type StartInfo } from '@/net/protocol';
 import { createPartyContext } from '@/party/context';
 import { pingLevel, PING_BARS } from '@/party/pingLevel';
 import { baseOf, buildSummary, classesForParty, classHostLock, classRoomLock, cls2ForParty, cls3ForParty, cls4ForParty, coopForParty } from '@/party/summary';
-import { appModes, modeOfPick, peerCodes, modeFlags } from '@/party/modes';
+import { openRegionLine, SOON_PART } from '@/domain/lockLines';
+import { appModes, modeOfPick, peerCodes, modeFlags, shutNeeds, soonModes } from '@/party/modes';
 import { coopAt, coopFace, coopRegions } from '@/party/coopQuest';
 import { hostGroup, lackingSeats, pickNeed, regionOf, type Member, type RoomError, lobbyNo, roomSeatLook } from '@/net/room';
 import { partyStoryQuest, stageOf, storyIndex } from '@/domain/story/partyStory';
@@ -602,7 +603,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
     } catch {
       storage = undefined;
     }
-    sref.current = app.takeLobbySession(endpoint.kind) ?? new LanSession({ url: endpoint.url, kind: endpoint.kind, WebSocketCtor: WebSocket as never, hero, storage, party6: app.party6, cap: app.partyCap, coop: app.coop, he: app.he, hx: app.hx, cls2: app.cls2, cls3: app.cls3, cls4: app.cls4, modes: peerCodes(app.content.modes, modeFlags(app), app.content.coopQuests), quests: app.content.coopQuests, rules: Object.fromEntries(app.content.modes.map((m) => [m.id, { min: m.min, max: m.max }])), holdStages: app.content.regions.flatMap((r) => (r.levelRange ? [{ id: r.id, from: r.levelRange[0], to: r.levelRange[1] }] : [])) });
+    sref.current = app.takeLobbySession(endpoint.kind) ?? new LanSession({ url: endpoint.url, kind: endpoint.kind, WebSocketCtor: WebSocket as never, hero, storage, party6: app.party6, cap: app.partyCap, coop: app.coop, shut: shutNeeds(app.content.modes, modeFlags(app), app.content.coopQuests, new Set(app.content.coopQuests.filter((q) => app.coopOpen?.has(q.id) ?? app.coop).map((q) => q.id))), he: app.he, hx: app.hx, cls2: app.cls2, cls3: app.cls3, cls4: app.cls4, modes: peerCodes(app.content.modes, modeFlags(app), app.content.coopQuests.filter((q) => app.coopOpen?.has(q.id) ?? app.coop)), quests: app.content.coopQuests, rules: Object.fromEntries(app.content.modes.map((m) => [m.id, { min: m.min, max: m.max }])), holdStages: app.content.regions.flatMap((r) => (r.levelRange ? [{ id: r.id, from: r.levelRange[0], to: r.levelRange[1] }] : [])) });
   }
   const s = sref.current;
   // K-591 / S97-18 / GT-4: host thiếu cờ nghề mới → thẻ nghề đó khoá 🔒 trong phòng; đang cầm thì tự đổi sang nhân vật khác (không có thì vẫn bị chặn bắt đầu ở starter).
@@ -692,11 +693,16 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
   const isLead = roomNow.me < 0 || roomNow.me === roomNow.host;
   // E2-10 (PD-614): thẻ nhiệm vụ đội hiện khi cờ `coop` của app bật + mọi bé trong ván có cờ `coop`; CHỈ chủ phòng bấm chọn, không tự chọn, không đụng bốc thăm quest cũ.
   // TECH-103 N4: nhiệm vụ đội = nhiệm vụ của vùng đang chọn, trong các vùng đội trưởng đã mở.
-  const coopPlaces = coopRegions(app.content.coopQuests, regions);
-  const coopQ = app.coop ? coopAt(app.content.coopQuests.filter((q) => coopPlaces.some((r) => r.id === q.region)), region) : undefined;
-  // PD-1098: nhiệm vụ có cờ riêng thì giữ thẻ, bạn thiếu cờ chỉ làm 🚀 mờ + 🔒🔄; «Hai Đèn» vẫn ẩn thẻ (PD-897).
-  const coopShow = !!coopQ && isLead && (coopQ.peer !== COOP_FLAG || coopForParty(roomNow.count?.party ?? roomNow.members.filter((m) => !m.away).map((m) => m.seat), roomNow, s.coop)); // đang đếm: chỉ xét nhóm đã chốt, bạn thiếu cờ nối lại không làm đổi trò
-  const myId = pickId === 'coop' && !coopShow ? baseId : pickId;
+  // K-310: mỗi nhiệm vụ đội một công tắc (`app.coopOpen`); nhiệm vụ chưa mở không bao giờ là trò đang chọn.
+  const questOpen = (id: string) => app.coopOpen?.has(id) ?? app.coop;
+  const openTeam = app.content.coopQuests.filter((q) => questOpen(q.id));
+  const coopPlaces = coopRegions(openTeam, regions);
+  const coopQ = coopAt(openTeam.filter((q) => coopPlaces.some((r) => r.id === q.region)), region);
+  // PD-1154: bạn thiếu cờ (kể cả Hai Đèn) vẫn giữ thẻ, chỉ 🚀 mờ + 🔒🔄 (thay phần ẩn của PD-897).
+  const coopShow = !!coopQ && isLead;
+  // AC-103K-2-2: trò giữ lại từ phòng trước mà máy này không còn mở → về 🌀, không thẻ khoá nào được chọn sẵn.
+  const shutPick = app.content.modes.some((m) => m.id === pickId && soonModes([m], modeFlags(app)).length > 0);
+  const myId = shutPick || (pickId === 'coop' && !coopShow) ? baseId : pickId;
   const coopOn = isLead && myId === 'coop';
   const wantStory = isLead ? myId === 'story' : (roomNow.picks[roomNow.host]?.m ?? 'f') === 's';
   // Mã trò không thuộc 📜 / 🌀 đi ở `pick.md` (kể cả mã máy này chưa biết, khi được trao quyền đội trưởng).
@@ -757,7 +763,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
       const sq = hostRef.current.story ? partyStoryQuest(app.content, members.map((m) => s.room.story[m.seat]).filter((n): n is number => n !== undefined)) : null;
       const coop = hostRef.current.coop && r !== VILLAGE_REGION;
       const cq = coop ? app.content.coopQuests.find((q) => q.region === r) : undefined;
-      if (coop && (!cq || !coopForParty(party, s.room, s.coop))) return null; // TECH-103: thiếu cờ thì «chưa được», không đổi sang mê cung thường
+      if (coop && (!cq || !questOpen(cq.id) || !coopForParty(party, s.room, s.coop))) return null; // TECH-103: thiếu cờ thì «chưa được», không đổi sang mê cung thường
       return {
         level: r === VILLAGE_REGION ? 'village' : cq ? app.storyLevelId(cq) : sq ? app.storyLevelId(sq, hostRef.current.diff) : app.newMazeId(r, undefined, c), // 🏡 làng chung (tổ 6, AC-092-11-5): màn 'village'
         lv: Math.max(1, Math.min(999, c.level)),
@@ -908,6 +914,20 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
   const readAloud = useStore(app.store, (st) => st.settings.readAloud);
   // 🌀: vùng bé đã mở (kể cả chỉ một, AC-102A-2-7), thêm 🏡 khi tổ 6.
   const placeOpts = [...regions, ...(p6 ? app.content.regions.filter((r) => r.id === VILLAGE_REGION) : [])];
+  // US-103-PHAN-KHOA: vùng chưa mở hiện khoá (C2, nói cách mở); nhiệm vụ đội chưa mở thì vùng đó khoá «Phần này…» (L5).
+  const maps = app.content.regions.filter((r) => r.levelRange && r.id !== VILLAGE_REGION);
+  const shutMaps = maps.filter((r) => !regions.includes(r));
+  const coopMaps = coopRegions(app.content.coopQuests, maps);
+  const locks = new Map((coopOn ? coopMaps : shutMaps).flatMap((r): [string, string][] => {
+    if (coopOn && !openTeam.some((q) => q.region === r.id)) return [[r.id, SOON_PART]];
+    return regions.includes(r) ? [] : [[r.id, openRegionLine(app.content.regions, r.id)]];
+  }));
+  // C9: có nhiệm vụ mở nhưng không ở vùng đội trưởng đã mở → thẻ 🔦 khoá, nói cách mở vùng gần nhất.
+  const farMap = coopQ ? undefined : coopRegions(openTeam, [...maps].sort((a, b) => a.index - b.index))[0];
+  const soonOf = (list: typeof app.content.modes) => [
+    ...soonModes(list, modeFlags(app)),
+    ...(farMap ? list.filter((m) => m.id === 'coop' && app.coop).map((m) => ({ ...m, lockLine: openRegionLine(app.content.regions, farMap.id) })) : []),
+  ];
   const picked = leadPick ? modeOfPick(app.content.modes, leadPick) : null;
   const leadMode = picked && coopFace(picked, faceQ);
   const partyMembers = started ? room.members.filter((m) => room.party.includes(m.seat)) : room.members;
@@ -1106,7 +1126,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
         <CreateRoom
           lock={createLock}
           setLock={setCreateLock}
-          board={{ modes: capModes(app.content.modes, app.partyCap).map((m) => coopFace(m, coopQ)), on: modeFlags(app), value: pickId, onPick: (m) => choose(m.id), readAloud }}
+          board={{ modes: capModes(app.content.modes, app.partyCap).map((m) => coopFace(m, coopQ)), on: { ...modeFlags(app), coop: !!coopQ }, soon: soonOf(capModes(app.content.modes, app.partyCap)), value: pickId, onPick: (m) => choose(m.id), readAloud }}
           onCancel={() => (choose('free'), setCreating(false))}
           onCreate={(p) => {
             setCreating(false);
@@ -1146,9 +1166,11 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
           on={{ coop: coopShow, gate: app.gate, lamp: app.lamp }}
           modeId={myId}
           onMode={choose}
-          regions={placeOpts}
+          regions={[...placeOpts, ...shutMaps]}
+          locks={locks}
+          soon={soonOf(roomModes)}
           region={coopOn ? coopQ!.region : isLead ? region : (leadRegion ?? '')}
-          coopPlaces={coopOn ? coopPlaces : undefined}
+          coopPlaces={coopOn ? coopMaps : undefined}
           coopZoom={(r) => coopFace(capModes(app.content.modes, cap).find((m) => m.id === 'coop')!, coopAt(app.content.coopQuests, r.id))}
           onRegion={setRegion}
           lead={leadMode}
@@ -1214,7 +1236,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
                   <span class={`lb-fthumb`} style={{ borderColor: app.content.regionById.get(storyQ.region)?.gateColor, ...thumb(storyQ.region) }} /> {myMode?.icon} {storyStage.no}/{storyStage.total}
                 </span>
               )}
-              {(myMode?.region || (coopOn && coopPlaces.length > 1)) && <PlaceButton region={app.content.regions.find((r) => r.id === pickRegion)} locked={!!room.count} onClick={() => setPanel('place')} />}
+              {(myMode?.region || (coopOn && coopMaps.length > 1)) && <PlaceButton region={app.content.regions.find((r) => r.id === pickRegion)} locked={!!room.count} onClick={() => setPanel('place')} />}
               </span>
               <button data-nav class={`lb-btn big primary lb-go${nope ? ' nope' : ''}`} data-testid="lobby-start" data-alone={s.canStart ? '0' : '1'} data-autofocus aria-disabled={!s.canStart || startLocked} aria-label={!s.canStart ? 'Bắt đầu: cần thêm bạn' : startLocked ? 'Bắt đầu: có bạn chưa vào được' : 'Bắt đầu cho cả đội'} onClick={startParty}>
                 🚀 <span>Bắt đầu</span>

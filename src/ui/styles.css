@@ -3480,7 +3480,7 @@ body:has(.jn-sub) .reload-chip { display: none; }
 .mapskin .ms-cards { display: flex; gap: 10px; }
 .mapskin .ms-card { position: relative; box-sizing: border-box; width: 140px; height: 120px; min-width: 140px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 2px solid rgba(255, 255, 255, 0.25); border-radius: 12px; background: rgba(255, 255, 255, 0.06); color: inherit; transition: none; animation: none; }
 .mapskin .ms-card.selected { border: 4px solid #ffc857; }
-.mapskin .ms-card.locked { opacity: 0.5; }
+.mapskin .ms-card.locked { border-color: #555; background: rgba(255, 255, 255, 0.03); color: #c4c4c4; } /* xám; 🔒 giữ màu */
 .mapskin .ms-card.ms-empty { opacity: 0.25; border-style: dashed; font-size: 1.8em; }
 .mapskin .ms-ico { font-size: 2.2em; line-height: 1; }
 .mapskin .ms-name { font-weight: 700; }

@@ -119,6 +119,9 @@ export async function collectTexts() {
   // 5b. Câu trong ván «Giữ Cổng» và «Giữ Đèn» (US-102 mục 5)
   const { HOLD_LINES, LAMP_LINES } = await import(pathToFileURL(join(ROOT, 'src/domain/holdGate.ts')).href);
   for (const [id, t] of Object.entries({ ...HOLD_LINES, ...LAMP_LINES })) add(t, `hold:${id}`);
+  // 5c. Thẻ khoá (US-103-PHAN-KHOA): hai câu hẹn + mọi câu nói cách mở (chữ đọc, không hình)
+  const { lockVoiceTexts } = await import(pathToFileURL(join(ROOT, 'src/domain/lockLines.ts')).href);
+  for (const t of lockVoiceTexts({ regions: json('src/content/data/regions.json'), story: json('src/content/data/story.json'), coopQuests: json('src/content/data/coopQuests.json').quests })) add(t, 'lock');
   // 6. Màn chọn trò, chọn vùng (US-102): câu của trò; tên vùng rồi câu của vùng (đọc thành hai câu, = regionLines trong src/ui/modeHow.tsx)
   for (const m of json('src/content/data/modes.json')) add(m.line, `mode:${m.id}`);
   for (const r of json('src/content/data/regions.json')) {

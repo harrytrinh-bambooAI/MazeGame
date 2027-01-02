@@ -5,7 +5,7 @@
 .mp-card.on { border-color: var(--cyan); background: #1f4d66; box-shadow: 0 0 0 3px #fff; }
 .mp-card:focus-visible, .mp-steps:focus-visible, .mp-view:focus-visible { outline: 3px solid var(--cyan); outline-offset: 4px; }
 .mp-card.locked { cursor: default; }
-.mp-card.locked .mp-pic { filter: grayscale(0.8) brightness(0.6); }
+.mp-card.locked .mp-pic { filter: grayscale(1); opacity: .6; }
 .mp-pic { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: repeating-linear-gradient(135deg, #1a1d3d 0 10px, #20244a 10px 20px); }
 .mp-card .mp-pic { border-radius: 10px 10px 0 0; }
 .mp-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }

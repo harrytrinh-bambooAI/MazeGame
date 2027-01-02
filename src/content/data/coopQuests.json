@@ -36,6 +36,7 @@
     ]
    },
    "flag": "coopQuests",
+   "open": false,
    "peer": "coop",
    "card": "coop_card"
   },
@@ -87,6 +88,7 @@
     "note": "CHỜ KANE (US-103-XE-MO mục 7, số TẠM chưa đo): stages[2].ambush = số ga đầu có 2 quái phục."
    },
    "flag": "coopQuests",
+   "open": false,
    "peer": "qmine",
    "card": "coop_mine_card",
    "line": "Bạn mở đường ray, bạn canh đường, rồi cùng đưa xe đi!"
@@ -133,6 +135,7 @@
     ]
    },
    "flag": "coopQuests",
+   "open": false,
    "peer": "qswamp",
    "card": "coop_swamp_card",
    "line": "Bạn thắp đèn, bạn giữ chốt cầu, rồi cùng đóng cổng quái."
@@ -183,6 +186,7 @@
     ]
    },
    "flag": "coopQuests",
+   "open": false,
    "peer": "qcitadel",
    "card": "coop_citadel_card",
    "line": "Cùng giữ tường đứng yên. Bạn giữ then, bạn dẫn đường."
@@ -243,6 +247,7 @@
     ]
    },
    "flag": "coopQuests",
+   "open": false,
    "peer": "qcastle",
    "card": "coop_castle_card",
    "line": "Xoay gương, thắp đèn, rồi hai bạn cùng gạt một lúc!"

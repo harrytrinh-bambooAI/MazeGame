@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Thẻ khoá (bản 1.0.3): xám hẳn cả hình và chữ, ổ khoá giữ màu; Đua Kỷ Lục và học chéo dùng hình mới. Bạn cùng phòng dùng bản cũ thì thẻ Hai Đèn không còn biến mất (🚀 mờ, 🔒🔄); nhiệm vụ đội nằm ở vùng chưa tới thì thẻ khoá nói cách mở. Công tắc thử trên đường dẫn: `=0` là tắt (K-260101-336).
+- Phần chưa mở (bản 1.0.3): trò, nhiệm vụ đội, ô Trấn Phái tầng 4, Đua Kỷ Lục, học chéo hiện trước ở dạng khoá mờ có 🔒; bấm vào thì nghe hẹn ở phiên bản tiếp theo. Chỗ mở được bằng cách chơi (vùng, boss, mức khó, nhiệm vụ, bộ map) thì bấm vào nghe cách mở. Mỗi nhiệm vụ đội có công tắc riêng, đang tắt; `?coop=0` nay là tắt thật (K-260101-336, K-260101-310).
 - Nội bộ (bản 1.0.3): hình và tiếng Phản Ứng Hệ (hình hệ quay quanh quái đang chờ, hai hệ ghép kèm hiệu ứng nổ và tiếng riêng, viền màu ghế khi hai bé ghép, gộp khi nổ dồn, bản đứng yên khi giảm chuyển động); hình nổ còn là hình tạm; công tắc còn TẮT (K-260101-339).
 - Nội bộ (bản 1.0.3): Phản Ứng Hệ trong phòng chơi chung: chỉ bật khi mọi máy trong ván đều hiểu, thiếu một máy thì tắt phản ứng nhưng hệ vẫn chạy; đổi chủ phòng không nổ lại phản ứng cũ. Công tắc còn TẮT (K-260101-330, #17 P3).
 - Hình mới cho phần chưa mở (bản 1.0.3): thẻ 🏆 Đua Kỷ Lục (bé chạy, đồng hồ bấm giờ, cúp) và ô học chéo ở Kho chiêu (hai nghề trao chiêu cho nhau); chưa nối vào màn (K-260101-337).

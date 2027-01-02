@@ -75,6 +75,8 @@ export interface SessionOptions {
   cap?: number;
   /** Cờ `coop` (0.9.3, E2-9, mặc định TẮT): bật thì báo cờ `coop` trong `hello.f`. Tắt = y như 0.9.2 (không có cờ). */
   coop?: boolean;
+  /** US-103-PHAN-KHOA: cờ của phần chưa mở (`shutNeeds`): máy này làm chủ cũng không dựng ván cần cờ đó. */
+  shut?: readonly string[];
   /** Cờ `he` (hệ khắc chế) — báo qua `hello.x`. */
   he?: boolean;
   /** Cờ `hx` (phản ứng hệ) — báo qua `hello.x`. */
@@ -201,6 +203,7 @@ export class LanSession {
   private rejoinPick: RoomPick | null = null;
   /** Cờ `coop` của phiên này (cố định lúc tạo). */
   readonly coop: boolean;
+  private readonly shut: readonly string[];
   readonly he: boolean;
   readonly hx: boolean;
   readonly cls2: boolean;
@@ -325,6 +328,7 @@ export class LanSession {
     this.cap = Math.min(ROOM_MAX_P6, Math.max(MAX_MEMBERS, opts.cap ?? MAX_MEMBERS));
     this.party6 = opts.party6 === true || this.cap > MAX_MEMBERS;
     this.coop = opts.coop === true;
+    this.shut = opts.shut ?? [];
     this.he = opts.he === true;
     this.hx = opts.hx === true;
     this.modes = opts.modes ?? [];
@@ -942,7 +946,7 @@ export class LanSession {
    */
   replayHold(mode: string): boolean {
     const room = this.room;
-    if (room.me !== room.host) return false;
+    if (room.me !== room.host || this.shut.includes(mode)) return false;
     return this.startWith({ ...room, members: room.members.filter((m) => !lacks(room, m, mode)) });
   }
   private startWith(view: RoomView, info?: StartInfo): boolean {
@@ -950,6 +954,7 @@ export class LanSession {
     if (this.conn.state !== 'open') return false;
     // ▶ / 🔁 (TECH-103, lỗi 256): màn đã dựng sẵn thì bạn thiếu cờ của màn đó đứng ngoài và ở lại chờ.
     const need = view.quests ? matchNeed(view, info) : null; // phiên không có bảng (bài cũ dựng tay): như trước
+    if (need && this.shut.includes(need)) return false; // US-103-PHAN-KHOA: phần chưa mở thì không khởi động (🚀, 🔁, ván tiếp)
     if (need) view = { ...view, members: view.members.filter((m) => !lacks(view, m, need)) };
     const party = hostGroup(view, !!this.starter, info?.seats.length === 1); // 1 chỗ: giữ phòng cho bạn vắng (K-147)
     if (!party) return false;
@@ -971,6 +976,7 @@ export class LanSession {
     const hold = !!mode && HOLD_MODES.includes(mode);
     const quiz = mode === QUIZ_MODE;
     const need = hold || quiz ? mode : matchNeed(room, info);
+    if (need && this.shut.includes(need)) return null;
     if (room.members.some((m) => party.includes(m.seat) && lacks(room, m, need))) return null; // thiếu cờ: «chưa được», không đổi sang màn khác
     // Đố Vui: một phòng cố định, không theo vùng hay cấp của ai.
     if (quiz) return { ...info, level: `${QUIZ_LEVEL}crystal_mine:${info.seed}` };

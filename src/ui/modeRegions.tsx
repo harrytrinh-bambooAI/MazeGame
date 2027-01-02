@@ -2,6 +2,7 @@
 // Câu của vùng không in trên màn: nằm sau 🔊; chạm hình to (hoặc 🔇) thì mở màn phóng to có chữ. Người gọi giữ `value`, đưa danh sách vùng bé đã mở và hai nút dưới.
 import { useEffect, useRef } from 'preact/hooks';
 import { getContent, type ModeDef, type RegionDef } from '@/content';
+import { lockAttrs } from './lockNote';
 import { ModeZoom, regionLines, SayButton, sayLines, useZoom } from './modeHow';
 import { ModePic, type ModePickerProps } from './modePicker';
 
@@ -19,7 +20,8 @@ export function ModeRegions({
   footEnd,
   testid = 'region-',
   zoomMode,
-}: Pick<ModePickerProps, 'footStart' | 'footEnd'> & { regions: readonly RegionDef[]; value: string; readAloud: boolean; onPick: (r: RegionDef) => void; /** Đầu testid của ô vùng (sảnh giữ `lobby-region-`). */ testid?: string; /** Nhiệm vụ đội: màn phóng to của trò đội ở vùng đó thay cho 🌀. */ zoomMode?: ((r: RegionDef) => ModeDef) | undefined }) {
+  locks,
+}: Pick<ModePickerProps, 'footStart' | 'footEnd'> & { regions: readonly RegionDef[]; value: string; readAloud: boolean; onPick: (r: RegionDef) => void; /** Đầu testid của ô vùng (sảnh giữ `lobby-region-`). */ testid?: string; /** Nhiệm vụ đội: màn phóng to của trò đội ở vùng đó thay cho 🌀. */ zoomMode?: ((r: RegionDef) => ModeDef) | undefined; /** US-103-PHAN-KHOA: vùng khoá → câu khi bấm; không chọn được. */ locks?: ReadonlyMap<string, string> | undefined }) {
   const { zoom, root, open, close } = useZoom<RegionDef>('[data-testid=region-zoom]');
   const stop = useRef(() => {});
   const say = (r: RegionDef) => {
@@ -28,7 +30,8 @@ export function ModeRegions({
   };
   useEffect(() => () => stop.current(), []);
   const shown = [...regions].sort((a, b) => (a.index || 99) - (b.index || 99)); // Làng (0) xuống cuối
-  const picked = shown.find((r) => r.id === value) ?? shown[0];
+  const usable = shown.filter((r) => !locks?.has(r.id));
+  const picked = usable.find((r) => r.id === value) ?? usable[0];
   // Màn phóng to của trò chọn vùng (🌀): ba hình cách chơi + hình và câu của vùng.
   const free = getContent().modes.find((m) => m.region)!;
   const zoomIn = (r: RegionDef) => {
@@ -40,7 +43,13 @@ export function ModeRegions({
       <div class="mp">
         <div class="mp-reg">
           <div class="mp-rg" role="radiogroup" aria-label="Chọn bản đồ cho cả đội">
-            {shown.map((r) => (
+            {shown.map((r) => locks?.has(r.id) ? (
+              <button key={r.id} type="button" data-nav role="radio" class="mp-card is-locked" data-testid={`${testid}${r.id}`} aria-label={`${r.name}, chưa mở`} aria-checked={false} {...lockAttrs(locks.get(r.id)!)}>
+                <ModePic art={r.id} dir="regions" icon="🗺" />
+                <span class="mp-lb">{SHORT[r.id] ?? r.name}</span>
+                <i class="mp-badge lock">🔒</i>
+              </button>
+            ) : (
               <button
                 key={r.id}
                 type="button"

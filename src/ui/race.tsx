@@ -1,5 +1,7 @@
 // Đợt 2 · giao diện màn ngắn: chọn đường (🏁 Đường đua · ⚡ Hành lang bẫy · ⏱ Nhanh 3 phút), đồng hồ trong màn, bảng kết quả,
 // tem ⏱ trên màn thắng "Nhanh". Icon trước, chữ ngắn; kỷ lục chỉ trên máy này, so với anh em cùng máy (không bảng xếp hạng chung).
+import { SOON_MODE } from '@/domain/lockLines';
+import { SoonTile } from './lockNote';
 import { useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import { queueCartLane, raceLive, raceRecords, type RaceLive, type RaceOutcome, type RaceRecord } from '@/app/raceStore';
@@ -82,6 +84,8 @@ export function RaceHub({ app, regionId, onClose }: { app: App; regionId: string
         <div class="race-bar">
           <h2>🏁 {region.name}</h2>
           <span class="grow" />
+          {/* US-103-PHAN-KHOA L7: 1.1.0. */}
+          <SoonTile testid="race-record" icon={<img src="ui/modes/record_card.webp" alt="" draggable={false} />} name="Đua Kỷ Lục" line={SOON_MODE} />
           <button class="btn ghost race-icon-btn" data-nav aria-label="Quay lại" data-testid="race-back" onClick={onClose}>
             ◀
           </button>

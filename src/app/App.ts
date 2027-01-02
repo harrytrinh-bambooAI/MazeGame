@@ -43,7 +43,7 @@ import { PRACTICE_ID, practiceView } from '@/domain/character/practice';
 import { heldItemIds } from '@/domain/trade/trade';
 import { buildSummary } from '@/party/summary';
 import { PARTY_CAP, partyCapFromQuery } from '@/party/cap';
-import { trialModes } from '@/party/modes';
+import { appSwitches, openQuests, trialModes } from '@/party/modes';
 import { changeLock, type ChangeLock } from './changeLock';
 import { CLASS_PAD } from './classPad';
 import { loadSettings, REDUCE_MOTION_QUERY, saveSettings, systemReducedMotion, type Settings } from './settings';
@@ -327,7 +327,7 @@ export class App {
   /** Cờ `party6` (0.9.2b, PD-538/540): tổ 6 bé ở làng / sảnh (ván vẫn ≤ 3). Mặc định TẮT = y như 0.9.1; bật thử bằng `?party6`. */
   /** TECH-101: trần phòng (`PARTY_CAP`, thử bằng `?party=5`). `?party6` giữ luật cũ (chỉ làng tới 6) tới khi sim nhận ghế 4–6 trong mê cung (T4). */
   readonly partyCap = typeof location !== 'undefined' ? partyCapFromQuery(location.search) : PARTY_CAP;
-  readonly party6 = this.partyCap > 3 || (typeof location !== 'undefined' && new URLSearchParams(location.search).has('party6'));
+  readonly party6: boolean;
   /** Cờ `coop` (0.9.3, E2-9/E2-10): nhiệm vụ đội — máy báo cờ `coop` cho phòng + chủ phòng thấy thẻ «Hai Đèn». Mặc định TẮT; bật thử bằng `?coop`. */
   /** Cờ `cls2` (0.9.6, S96-07): nghề Sát Thủ (thẻ chọn nghề + cờ `hello.f`). Mở mặc định (`CLASS_OPEN`); `?cls2=0` ép tắt. */
   readonly cls2 = classFlag('cls2', typeof location !== 'undefined' ? location.search : '');
@@ -335,19 +335,22 @@ export class App {
   readonly cls3 = classFlag('cls3', typeof location !== 'undefined' ? location.search : '');
   /** Cờ `cls4` (0.9.9, GT-1): nghề Người Gọi Thú. Mở mặc định (`CLASS_OPEN`); `?cls4=0` ép tắt. */
   readonly cls4 = classFlag('cls4', typeof location !== 'undefined' ? location.search : '');
-  readonly coop = typeof location !== 'undefined' && new URLSearchParams(location.search).has('coop');
+  /** K-310: nhiệm vụ đội đã mở trên máy này (công tắc riêng từng nhiệm vụ; `?coop` mở hết, `?coop=0` tắt). */
+  readonly coopOpen: ReadonlySet<string>;
+  /** Có ít nhất một nhiệm vụ đội mở → máy báo cờ `coop`, thẻ trò đội sáng. */
+  readonly coop: boolean;
   /** Cờ `he` (TECH-103-HE E2): ván của máy này mở có hệ; máy báo `he` cho phòng. */
   readonly he = heFlag(typeof location !== 'undefined' ? location.search : '');
   /** Cờ `hx` (TECH-103-HE P3): ván của máy này mở có phản ứng hệ (cùng `he`); máy báo `hx` cho phòng. */
   readonly hx = hxFlag(typeof location !== 'undefined' ? location.search : '');
   /** Cờ `gate` (US-102 🏰 Giữ Cổng): chưa ra mắt, sảnh không có dấu vết; bật thử bằng `?gate`. */
-  readonly gate = typeof location !== 'undefined' && new URLSearchParams(location.search).has('gate');
+  readonly gate: boolean;
   /** Cờ `lamp` (US-102 💡 Giữ Đèn), tách riêng với `gate`: chưa ra mắt; bật thử bằng `?lamp`. */
-  readonly lamp = typeof location !== 'undefined' && new URLSearchParams(location.search).has('lamp');
+  readonly lamp: boolean;
   /** #55c (PD-1122): 🐾 pet đi nhặt vật bổ trợ, chưa ra mắt; bật thử bằng `?petpick`. Ván chung theo máy chủ phòng. */
-  readonly petPick = typeof location !== 'undefined' && new URLSearchParams(location.search).has('petpick');
+  readonly petPick: boolean;
   /** Cờ `quiz` (#66 🧩 Đố Vui, PD-1119): chưa ra mắt; bật thử bằng `?quiz`. */
-  readonly quiz = typeof location !== 'undefined' && new URLSearchParams(location.search).has('quiz');
+  readonly quiz: boolean;
   private lobbyKeepTimer: ReturnType<typeof setTimeout> | null = null;
   /** Chỉ hook test (`__mca.load`): hạt giống cho màn kế tiếp (dùng một lần) — cùng hạt giống + cùng input → cùng ván. */
   nextRunSeed: string | null = null;
@@ -358,6 +361,14 @@ export class App {
     saveMode: AppState['saveMode'],
     readonly devMode: boolean,
   ) {
+    const sw = appSwitches(typeof location !== 'undefined' ? location.search : '', content.modes);
+    this.gate = sw.gate;
+    this.lamp = sw.lamp;
+    this.quiz = sw.quiz;
+    this.petPick = sw.petPick;
+    this.party6 = this.partyCap > 3 || sw.party6;
+    this.coopOpen = openQuests(content.coopQuests, typeof location !== 'undefined' ? location.search : '');
+    this.coop = this.coopOpen.size > 0;
     // Cổng của lệnh `character.change` theo cờ của app: công tắc chung + nghề chưa mở (cls2/3/4).
     const trial = [...(this.gate ? ['gate'] : []), ...(this.lamp ? ['lamp'] : []), ...(this.quiz ? ['quiz'] : [])];
     if (trial.length) this.content = { ...content, modes: trialModes(content.modes, trial) };

@@ -144,8 +144,8 @@ export interface RingT4 {
   laneName: string;
   /** Tên tầng 4 trong dữ liệu Lối. */
   name: string;
-  /** `level` = chưa đủ cấp, `quest` = thiếu Thử Luyện, `prev` = chưa đạt T3 theo nút. */
-  state: 'owned' | 'level' | 'quest' | 'prev';
+  /** `level` = chưa đủ cấp, `quest` = thiếu Thử Luyện, `prev` = chưa đạt T3 theo nút, `soon` = chưa mở ở bản này (`t4Live` tắt). */
+  state: 'owned' | 'level' | 'quest' | 'prev' | 'soon';
   lvl: number;
   /** Tên Thử Luyện cấp `lvl`, vd "Thử Lòng". */
   trial: string;
@@ -267,11 +267,12 @@ export function ringModel(content: Content, c: { classId: ClassId; level: number
 }
 
 function ringT4(content: Content, c: { classId: ClassId; level: number; flags: Flags }, laneId: string | undefined): RingT4 | undefined {
-  if (!talentT4Live(content)) return undefined;
   const lane = content.engines.lanes.find((l) => l.id === laneId);
   const node = talentTreeOf(content, c.classId)?.branches.find((b) => b.laneId === laneId)?.nodes.find((n) => n.tier === 4);
   if (!lane || !node) return undefined;
   const q = node.gate.story ? content.storyById.get(node.gate.story) : undefined;
+  // US-103-PHAN-KHOA L6: tầng 4 chưa mở bản này → ô khoá «chờ bản mới», không theo cấp / Thử Luyện.
+  if (!talentT4Live(content)) return { laneId: lane.id, laneName: lane.name, name: lane.tiers[4]!.name, state: 'soon', lvl: node.gate.level, trial: '', trialDone: false, nodesOk: false };
   const trialDone = !q || storyDone(content, { level: c.level, flags: c.flags }, q);
   const nodesOk = talentNodesReachT3(content, c.classId, lane.id, c.flags);
   const open = (talentLaneTier(content, c.classId, lane.id, c.flags) ?? 0) >= 4;
