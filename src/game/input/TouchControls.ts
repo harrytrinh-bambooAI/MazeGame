@@ -4,6 +4,7 @@
 // • Vị trí tính bằng JS theo chiều cao màn (tối thiểu 52px), cỡ Nhỏ/Vừa/Lớn, độ đậm, đổi bên cho tay trái.
 // • Vùng chạm phủ lên HUD: bản đồ nhỏ (chạm = bản đồ lớn) và khung mục tiêu (chạm = mở/thu) — HUD báo vị trí.
 // Ghi vào InputMap — cùng đường với bàn phím.
+import { FLY } from '../view/lootFly';
 import { domIcon } from '@/assets/iconFrames';
 export { domIcon }; // render3d chỉ được dùng lớp DOM game/input (luật phân lớp): sao choáng K-643 lấy icon qua đây
 import { joystickVector } from './joystick';
@@ -680,6 +681,18 @@ export class TouchControls {
         const b = el.getBoundingClientRect();
         return { id: el.dataset['testid'] ?? el.className, r: { x: b.left, y: b.top, w: b.width, h: b.height } };
       });
+  }
+
+  /** #63: khung (CSS px) nút Balo — đích của món bay; null = nút đang ẩn. */
+  bagRect(): Rect | null {
+    const el = this.root.querySelector<HTMLElement>('.tb-bag');
+    const b = el?.getBoundingClientRect();
+    return b && b.width > 0 ? { x: b.left, y: b.top, w: b.width, h: b.height } : null;
+  }
+
+  /** #63: nảy một nhịp khi món tới; chỉ phóng hình bên trong, vùng chạm giữ nguyên. */
+  bumpBag() {
+    this.root.querySelector('.tb-bag .tb-key')?.animate?.([{ scale: '1' }, { scale: '1.08' }, { scale: '1' }], FLY.bumpMs - 20);
   }
 
   /** Màn bản đồ to mở: ẩn mọi nút (đóng bằng ✕ của màn đó). */

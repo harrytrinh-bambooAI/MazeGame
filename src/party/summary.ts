@@ -8,7 +8,7 @@ import { characterGear, characterStats } from '@/domain/items/equipment';
 import type { ItemRecord } from '@/domain/records';
 import type { HeroWeapon } from '@/sim/hero';
 import type { PartySeat } from '@/sim/world';
-import { CLS2_FLAG, CLS3_FLAG, CLS4_FLAG, COOP_FLAG, ENG_FLAG, SeatBase, SeatSummary } from '@/net/protocol';
+import { CLS2_FLAG, CLS3_FLAG, CLS4_FLAG, COOP_FLAG, HE_FLAG, ENG_FLAG, SeatBase, SeatSummary } from '@/net/protocol';
 import type { RoomView } from '@/net/room';
 import { talentEffectsOf, talentLive } from '@/domain/character/talents';
 import { armorOption, engineLoadoutOf, laneOfLoadout } from '@/sim/engines/lanes';
@@ -100,6 +100,11 @@ export function enginesForParty(content: Content, sums: readonly (SeatSummary | 
  */
 export function coopForParty(party: readonly number[], room: Pick<RoomView, 'me' | 'members'>, meCoop: boolean): boolean {
   return meCoop && party.every((ls) => ls === room.me || !!room.members.find((m) => m.seat === ls)?.f?.includes(COOP_FLAG));
+}
+
+/** Hệ khắc chế (TECH-103-HE 3.3, host): cùng khuôn `coopForParty` — một máy trong ván thiếu cờ `he` → cả ván tắt, không chặn 🚀. */
+export function heForParty(party: readonly number[], room: Pick<RoomView, 'me' | 'members'>, meHe: boolean): boolean {
+  return meHe && party.every((ls) => ls === room.me || !!room.members.find((m) => m.seat === ls)?.f?.includes(HE_FLAG));
 }
 
 /**

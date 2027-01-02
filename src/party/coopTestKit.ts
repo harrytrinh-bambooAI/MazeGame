@@ -11,7 +11,7 @@ import { NO_INPUT } from '@/sim/types';
 import type { World, WorldOptions } from '@/sim/world';
 import type { SimEvent } from '@/sim/types';
 import { PartyContext } from './context';
-import { buildPartyWorld, partyCoop, partyInfoFromSession } from './link';
+import { buildPartyWorld, partyCoop, partyHe, partyInfoFromSession } from './link';
 import { baseOf, seatFromBase, seatFromSummary } from './summary';
 
 const content = getContent();
@@ -23,7 +23,7 @@ export const flush = async () => {
 };
 
 /** `who` = mã nhân vật từng máy (sảnh đặt `session.who`). */
-export async function rig(who: readonly (string | undefined)[] = []) {
+export async function rig(who: readonly (string | undefined)[] = [], levelId = LEVEL, midJoin = false, he: boolean[] = []) {
   const net = new FakeNetwork();
   net.hostGraceMs = 2000;
   const now = { t: 1000 };
@@ -36,17 +36,17 @@ export async function rig(who: readonly (string | undefined)[] = []) {
     const m = new Map<string, string>();
     return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) };
   });
-  const page = (i: number) => Object.assign(new LanSession({ url: 'ws://x/lan', WebSocketCtor: net.WebSocketCtor, hero: { cls: CLASSES[i]!, g: 'm', n: ['Bơ', 'Sữa', 'Kem'][i]!, lv }, summary: sums[i]!, storage: stores[i]!, pingMs: 1000, graceMs: 150_000, coop: true }), { who: who[i] });
+  const page = (i: number) => Object.assign(new LanSession({ url: 'ws://x/lan', WebSocketCtor: net.WebSocketCtor, hero: { cls: CLASSES[i]!, g: 'm', n: ['Bơ', 'Sữa', 'Kem'][i]!, lv }, summary: sums[i]!, storage: stores[i]!, pingMs: 1000, graceMs: 150_000, coop: true, he: he[i] === true }), { who: who[i] });
   const sessions = sums.map((_, i) => page(i));
   sessions[0]!.create();
   await flush();
-  for (const s of sessions.slice(1)) {
+  for (const s of sessions.slice(1, midJoin ? 2 : 3)) {
     s.join(sessions[0]!.room.code!);
     await flush();
     s.setReady(true);
     await flush();
   }
-  expect(sessions[0]!.start({ level: LEVEL, lv, seed: 'hai-den', seats: sums.map(baseOf) })).toBe(true);
+  expect(sessions[0]!.start({ level: levelId, lv, seed: 'hai-den', seats: sums.slice(0, midJoin ? 2 : 3).map(baseOf) })).toBe(true);
   await flush();
   const ctx: PartyContext[] = [];
   /** Tín hiệu thưởng `storyComplete` mỗi máy đưa tới app, như `MazeScene`. */
@@ -59,16 +59,26 @@ export async function rig(who: readonly (string | undefined)[] = []) {
     const info = partyInfoFromSession(s)!;
     const c = new PartyContext(s, info, info.party.map((ls) => s.room.members.find((m) => m.seat === ls)?.sum), clock);
     const seats = info.start.seats.map((b, k) => (c.isHost ? seatFromSummary(c.sums[k]!) : seatFromBase(b)));
-    const level = resolveLevel(content, LEVEL, lv, undefined, seats.length).level;
-    const opts: WorldOptions = { seed: info.start.seed, party: seats, foeRespawn: true, classKit: true, creepLive: true, ...(partyCoop(info, s.room, s.coop) ? { coopQuests: true } : {}) };
+    const level = resolveLevel(content, levelId, lv, undefined, seats.length).level;
+    const opts: WorldOptions = { seed: info.start.seed, party: seats, foeRespawn: true, classKit: true, creepLive: true, ...(partyCoop(info, s.room, s.coop) ? { coopQuests: true } : {}), ...(c.isHost && partyHe(info, s.room, s.he) ? { elements: true } : {}), ...(c.isHost && partyHe(info, s.room, s.he) ? { elements: true } : {}) };
     ctx[i] = c;
     buildPartyWorld(level, content, opts, info.baseN, (w) => (c.host ? c.host.attach(w) : c.client!.attach(w)));
     c.onStory((id) => got[i]!.push(id));
     (c as Partial<PartyContext>).onReward?.((e) => seen[i]!.push(e));
     c.onEnd(() => seen[i]!.push('END'));
   };
-  for (let i = 0; i < sessions.length; i++) mount(i);
+  for (let i = 0; i < (midJoin ? 2 : 3); i++) mount(i);
   await flush();
+  if (midJoin) {
+    // Bé ghế 2 xin vào khi ván đang chạy (như `MazeScene` của chủ phòng gọi `addMember`).
+    sessions[2]!.join(sessions[0]!.room.code!);
+    await flush();
+    const sum = sessions[0]!.room.members.find((m) => m.seat === 2)!.sum!;
+    expect(ctx[0]!.host!.addMember(2, seatFromSummary(sum), baseOf(sum), sum)).toBe(true);
+    await flush();
+    mount(2);
+    await flush();
+  }
   const record = (i: number, evs: { type: string; storyId?: string }[]) => {
     for (const e of evs) {
       seen[i]!.push(e as SimEvent);

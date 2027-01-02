@@ -98,6 +98,7 @@ async function lobby(hostCls: ClassId, guestCls: ClassId) {
     content,
     store: { get: () => state, subscribe: () => () => {} },
     lobbySess: { kind: 'internet' },
+    collectLate: async () => {},
     takeLobbySession: () => host,
     service: { openCharacter: async () => {}, view: () => ({ character: char, items: new Map() }) },
     coop: false,

@@ -377,7 +377,12 @@ export class Bot {
     }
     const questTargets = w.quests
       .filter((q) => !isComplete(q) && !w.stageLocked(q))
-      .flatMap((q) => questLogic(q.templateId).pending(q, w.level.spawns, w.questDone))
+      .flatMap((q) => {
+        const left = questLogic(q.templateId).pending(q, w.level.spawns, w.questDone);
+        // Gương Nhật Nguyệt: hai đĩa phải do hai bé gạt → đội bot chia đĩa theo thứ tự bé đang có mặt.
+        if (q.storyId !== 'coop_castle' || q.templateId !== 'st_together' || q.vals?.['solo'] || left.length < 2) return left;
+        return [left[w.heroes.filter((x, i) => i < this.seat && !x.removed).length % left.length]!];
+      })
       .filter((sp) => sp.kind !== 'enemy' || w.enemies.some((e) => e.alive && e.spawnId === sp.id));
     const questGoals = questTargets.map((sp) => {
       const e = w.enemies.find((x) => x.spawnId === sp.id);

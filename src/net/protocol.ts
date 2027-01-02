@@ -25,6 +25,8 @@ export const VILLAGE_REGION = 'village';
 export const ENG_FLAG = 'eng';
 /** Cờ `hello.f` (0.9.3, E2-9): máy này hiểu nhiệm vụ đội (`together` / `role`). CHỈ THÊM cờ, không đổi `PROTOCOL_VERSION`: host bật `coopQuests` khi MỌI bé có cờ; một máy thiếu cờ → nhiệm vụ thường. */
 export const COOP_FLAG = 'coop';
+/** Cờ `hello.x` (1.0.3, TECH-103-HE 3.3): máy này tính được hệ khắc chế. Chủ phòng bật hệ khi MỌI bé trong ván có cờ; khách theo `he` trong ảnh. */
+export const HE_FLAG = 'he';
 /** Cờ `hello.f` (0.9.6, S96-07): máy này hiểu nghề Sát Thủ (`assassin`: hành vi `stealth`/`shadow`, hình). CHỈ THÊM cờ, không đổi `PROTOCOL_VERSION`; phòng có ghế Sát Thủ chỉ nhận máy có cờ này. */
 export const CLS2_FLAG = 'cls2';
 /** Cờ `hello.f` (0.9.7, S97-12): máy này hiểu nghề Dược Sĩ (`alchemist`, 3 vũ khí `flask`/`cauldron`/`bubbler`). CHỈ THÊM cờ, không đổi `PROTOCOL_VERSION`; luật phòng (`cls3ForParty`) làm ở S97-18. */

@@ -12,6 +12,7 @@ import { coopBridgeFrame, coopBridgeSpot, coopCartOf, coopPropOf } from './coopP
 import { DEPTH, FONT, RES } from '../config';
 import { towerSegments, type TowerSegment } from '@/domain/story/progress';
 import { npcCoreLook, NPC_CORE } from './npcCore';
+import { VillageView } from './villageView';
 import { npcIcon } from './npcIcons';
 import { CLASS_PAD } from '@/app/classPad';
 import { knightNpcShapes, questMarkerBob, questMarkerLook, QUEST_MARKER_BOB } from './gearProps';
@@ -48,6 +49,8 @@ export class LevelView {
   private questImgs = new Map<string, Phaser.GameObjects.Image>();
   /** Bản ghi lớp trang trí (test đo A-04 bằng log). */
   readonly decor: DecorDump;
+  /** #60: thảm, biển, lối sáng, nhãn NPC — chỉ có ở Làng. */
+  village: VillageView | undefined;
 
   constructor(
     private scene: Phaser.Scene,
@@ -141,6 +144,7 @@ export class LevelView {
       this.spikes.set(t.spawn.id, this.img(p.x, p.y, 'spike_0', 0xff7a1a).setDepth(DEPTH.floorObjects));
     }
     // Làng: NPC (hình tạm + tên), cổng vùng màu theo vùng, tháp Đèn Trụ 5 đoạn.
+    if (w.level.id === 'village') this.village = new VillageView(this.scene, w);
     for (const n of w.npcs) {
       const p = c(n);
       if (n.kind === 'tower') {
@@ -170,7 +174,7 @@ export class LevelView {
           const pad = this.scene.add.sprite(p.x, p.y + 16, 'props_class', locked ? 'class_pad_locked_side/00' : 'class_pad_side/00').setScale(1 / RES).setDepth(DEPTH.actors + p.y);
           if (!locked && !this.reduceMotion() && this.scene.anims.exists('props_class.class_pad.side')) pad.play('props_class.class_pad.side');
         });
-        this.label(p.x, p.y - 90, 'Đổi nghề', '#2DE2FF');
+        this.npcLabel(p, 90, 'Đổi nghề', '#2DE2FF');
         continue;
       }
       // Tên + nhãn đọc từ npcs.json (đổi tên trong file cấu hình, không sửa code).
@@ -178,7 +182,7 @@ export class LevelView {
       const npcLabel = def ? `${npcIcon(def)} ${def.label ? `${def.name} · ${def.label}` : def.name}`.trim() : '';
       if (n.npcId === 'pedestal' && this.fs('pedestal')) {
         this.img(p.x, p.y, 'pedestal').setDepth(DEPTH.actors + p.y);
-        this.label(p.x, p.y - 50, npcLabel, '#C08BFF');
+        this.npcLabel(p, 50, npcLabel, '#C08BFF');
         continue;
       }
       // Trạm nhiệm vụ vùng: cột trạm tô màu cổng vùng cạnh NPC (khung `outpost` nếu có).
@@ -192,7 +196,7 @@ export class LevelView {
       // Hiệp Sĩ Máy (US-M4GEAR-19): có atlas npc_knight (PD-455) → sprite như NPC khác; thiếu → vẽ hình đồng + mắt cyan (dự phòng).
       if (n.npcId === 'knight' && !this.scene.textures.exists(atlas)) {
         paintShapes(this.scene.add.graphics().setDepth(DEPTH.actors + p.y), knightNpcShapes(p.x, p.y + 16));
-        this.label(p.x, p.y - 60, npcLabel, region?.gateColor ?? '#FFFFFF');
+        this.npcLabel(p, 60, npcLabel, region?.gateColor ?? '#FFFFFF');
         continue;
       }
       const spr = this.scene.textures.exists(atlas)
@@ -208,7 +212,7 @@ export class LevelView {
         g.fillStyle(core.color, core.alpha).fillCircle(p.x, p.y + NPC_CORE.chestDy, NPC_CORE.radius);
         g.lineStyle(1, 0x1a1c22, 0.9).strokeCircle(p.x, p.y + NPC_CORE.chestDy, NPC_CORE.radius);
       }
-      this.label(p.x, p.y - 60, npcLabel, region?.gateColor ?? '#FFFFFF');
+      this.npcLabel(p, 60, npcLabel, region?.gateColor ?? '#FFFFFF');
     }
     // Trang trí làng (phần thưởng nhiệm vụ): khung `<deco>` nếu có, thiếu thì bỏ qua.
     for (const d of w.level.spawns.filter((x) => x.kind === 'deco')) {
@@ -335,9 +339,15 @@ export class LevelView {
   private tower?: Phaser.GameObjects.Graphics;
   private towerPos?: { x: number; y: number };
 
+  /** Nhãn NPC / Bệ: đứng trên đầu `up` đơn vị; ở Làng được dời xuống chân khi bị HUD che. */
+  private npcLabel(p: { x: number; y: number }, up: number, text: string, color: string) {
+    const t = this.label(p.x, p.y - up, text, color);
+    if (t) this.village?.labels.push({ text: t, x: p.x, y: p.y - up, footY: p.y, side: 'above' });
+  }
+
   private label(x: number, y: number, text: string, color: string) {
     if (!text) return;
-    this.scene.add
+    return this.scene.add
       .text(x, y, text, { fontFamily: FONT, fontSize: '14px', fontStyle: '800', color, stroke: '#14122B', strokeThickness: 4 })
       .setOrigin(0.5)
       .setResolution(RES)
@@ -411,6 +421,17 @@ export class LevelView {
     else if (kind === 'light') this.setFrame(img, 'light_pillar_on');
     else if (kind === 'cage' && frameSource(this.scene, 'props_quest', 'cage_open')) this.setFrame(img, 'cage_open');
     else this.scene.tweens.add({ targets: img, alpha: 0, y: img.y - 30, duration: 350, onComplete: () => img.setVisible(false) });
+  }
+
+  /** N8: bé bấm vào vật vai của bạn — vật rung nhẹ, chỉ vẽ ở máy này; giảm chuyển động thì đứng yên. */
+  nudge(id: string) {
+    const img = this.questImgs.get(id);
+    const o = this.world.questObjects.find((x) => x.id === id);
+    if (!img || !o || this.reduceMotion()) return;
+    const home = (o.tx + 0.5) * TILE;
+    this.scene.tweens.killTweensOf(img);
+    img.x = home - 4;
+    this.scene.tweens.add({ targets: img, x: home + 4, duration: 60, yoyo: true, repeat: 2, onComplete: () => (img.x = home) });
   }
 
   private cartImg: Phaser.GameObjects.Image | null = null;
