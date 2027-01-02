@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (bản 1.0.2, Giữ Đèn): trong ván đã thấy Đèn Trụ ba mức, hai đường có mũi chỉ, quái chờ đúng cửa, vòng sáng quanh Đèn, dấu trúng ở mép Đèn và hình Đèn trên đầu quái phá Đèn; Giữ Cổng hiện như cũ, chế độ vẫn khoá (K-260101-241).
 - Nội bộ (bản 1.0.2, Giữ Đèn): màn thắng, thua và câu dẫn trong ván đổi theo trò (hình Đèn Trụ, «Người Giữ Đèn», năm câu mới còn chờ thu giọng); Giữ Cổng như cũ, chế độ vẫn khoá (K-260101-241).
 - Nội bộ (bản 1.0.2, Giữ Đèn): có bài kiểm luật trong ván của Đèn: 90 ván thử không con quái nào đứng yên quá 5 giây, kể cả khi bé chạy vòng quanh Đèn hoặc nấp sau Đèn; Đèn che đạn của bé; ngã một lần không làm tắt Đèn (K-260101-240).
 - Nội bộ (bản 1.0.2, Giữ Đèn): có bản đồ Đèn với quái tới từ hai phía, vòng sáng quanh Đèn, sáu chỗ quái đứng đánh và bé vào ván ở bên cạnh Đèn; trò chưa mở cho bé (K-260101-239).

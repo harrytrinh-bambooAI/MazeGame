@@ -1,0 +1,75 @@
+<!doctype html>
+<!-- Trang xem thử Đ6 (K-260101-241): hình trong ván «Giữ Đèn» với dữ liệu GIẢ. Chỉ chạy ở máy chủ dev, không vào bản dựng. -->
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<base href="/" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Giữ Đèn · xem thử</title>
+<style>html, body { margin: 0; height: 100%; background: #080a12; overflow: hidden } #g { width: 100vw; height: 100vh } body.gray #g { filter: grayscale(1) }</style>
+</head>
+<body>
+<div id="g"></div>
+<script type="module">
+  import Phaser from 'phaser';
+  import { getContent } from '/src/content/index.ts';
+  import { holdLayoutOf, holdLevel } from '/src/sim/holdMap.ts';
+  import { Tile, TILE } from '/src/sim/grid.ts';
+  import { createHoldView, holdLayout } from '/src/game/view/mech/hold.ts';
+  import { RES } from '/src/game/config.ts';
+
+  const q = new URLSearchParams(location.search);
+  if (q.has('gray')) document.body.classList.add('gray');
+  const manifest = await (await fetch('assets/manifest.json')).json();
+  const content = getContent();
+  const region = q.get('region') ?? 'forest';
+  const ID = `hold:lamp:${region}:1`;
+  const level = holdLevel(ID, region, 1);
+  const at = (tx, ty) => ({ x: (tx + 0.5) * TILE, y: (ty + 0.5) * TILE });
+  const prep = (q.get('ph') ?? 'prep') === 'prep';
+  // Chuẩn bị: hai bé trong vòng, một bé còn ở chỗ vào ván.
+  const heroes = (prep ? [[12, 11], [17, 8], [11, 8]] : [[12, 10], [17, 10], [15, 13]]).map(([tx, ty], seat) => ({ seat, removed: false, pos: at(tx, ty) }));
+  const foes = content.hold.enemyByRegion[region];
+  // Quái đứng ở chỗ đánh: hai con cận chiến hai bên, một con đánh xa.
+  const enemies = prep ? [] : [[0, 13, 9], [2, 16, 10], [1, 12, 10]].map(([role, tx, ty], i) => ({ uid: i + 1, alive: true, def: content.enemies.get(foes[role]), pos: at(tx, ty) }));
+  const snap = { ph: q.get('ph') ?? 'prep', wave: 1, round: 1, hp: Number(q.get('hp') ?? 100), size: 3, sent: Number(q.get('sent') ?? 0), counted: [true, prep, false], slots: enemies.map((e) => e.uid) };
+  const WANT = new Set([`tiles_${region}`, 'props_hold', 'icons_ui', 'icons_portraits', 'mage_f', 'guardian_m', ...foes.map((id) => content.enemies.get(id).atlas)]);
+
+  class Preview extends Phaser.Scene {
+    preload() {
+      this.load.json('asset-manifest', 'assets/manifest.json');
+      for (const a of manifest.atlases) if (WANT.has(a.group ?? a.key)) this.load.atlas(a.key, `assets/${a.png[RES]}`, `assets/${a.json[RES]}`);
+    }
+    create() {
+      this.app = { store: { get: () => ({ settings: { reduceMotion: q.has('reduce') } }) }, character: { classId: 'mage', gender: 'female' } };
+      this.mySeat = 0;
+      this.party = { info: { profiles: [null, { cls: 'guardian', g: 'm' }, { cls: 'mage', g: 'f' }] } };
+      const has = (key, frame) => this.textures.exists(key) && this.textures.get(key).has(frame);
+      const put = (group, frame, x, y, depth) => {
+        const a = manifest.atlases.find((a) => (a.group ?? a.key) === group && has(a.key, frame));
+        return a && this.add.image(x, y, a.key, frame).setScale(1 / RES).setDepth(depth);
+      };
+      const g = level.grid;
+      for (let y = 0; y < g.h; y++)
+        for (let x = 0; x < g.w; x++)
+          put(`tiles_${region}`, g.get(x, y) === Tile.Wall ? 'wall_top_15' : `floor_${(x * 7 + y * 3) % 3}`, (x + 0.5) * TILE, (y + 0.5) * TILE, 0);
+      for (const [i, group] of ['mage_f', 'guardian_m', 'mage_f'].entries()) put(group, 'idle_down/00', heroes[i].pos.x, heroes[i].pos.y - 24, 100 + heroes[i].pos.y);
+      for (const e of enemies) put(e.def.atlas, 'idle_down/00', e.pos.x, e.pos.y - 12, 100 + e.pos.y);
+      const world = { content, level, heroes, enemies };
+      const view = createHoldView(this, world, snap, holdLayout(holdLayoutOf(ID), 'lamp'));
+      const cam = this.cameras.main;
+      // `map`: thấy cả map (hai cửa). Mặc định: canh vào Đèn, cỡ gần như trong ván.
+      if (q.has('map')) cam.setZoom(1280 / (g.w * TILE)).centerOn((g.w * TILE) / 2, (g.h * TILE) / 2);
+      else cam.setZoom(1.2).centerOn(15 * TILE, 10 * TILE);
+      view.update(0, 1000);
+      window.__lamp = {
+        snap,
+        step: (now) => (view.update(0, now), view.state()),
+        hit: () => enemies.forEach((e) => view.onEvent({ type: 'enemyAttack', uid: e.uid })),
+      };
+    }
+  }
+  new Phaser.Game({ type: Phaser.CANVAS, parent: 'g', backgroundColor: '#080a12', scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, width: 1280, height: 720 }, scene: Preview });
+</script>
+</body>
+</html>

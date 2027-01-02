@@ -1,4 +1,5 @@
 // Sprite cho anh hùng & quái: chọn clip theo trạng thái + hướng, nội suy vị trí giữa các bước mô phỏng.
+import { holdModeOf } from '@/domain/race';
 import Phaser from 'phaser';
 import type { BossBase } from '@/sim/boss';
 import type { Enemy } from '@/sim/enemy';
@@ -503,7 +504,8 @@ export class EnemyView extends BaseView {
   private rushTag: Phaser.GameObjects.Image | null = null;
 
   private rushIcon() {
-    const src = frameSource(this.scene, 'props_hold', 'gate_icon_whole');
+    const level = (this.scene as unknown as { world?: { level: { id: string } } }).world?.level.id ?? '';
+    const src = frameSource(this.scene, 'props_hold', `${holdModeOf(level)}_icon_whole`);
     return src ? this.scene.add.image(0, 0, src.key, src.frame).setOrigin(0.5, 1).setDisplaySize(26, 52).setDepth(DEPTH.fx - 1).setName('rush-tag') : null;
   }
 
