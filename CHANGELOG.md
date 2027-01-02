@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Làng (bản 1.0.3): cổng Đầm Lầy Sương và Thành Cổ Bánh Răng khi đã mở có màu sáng hơn, dễ thấy hơn trên sàn (K-260101-468).
 - Làng (bản 1.0.3): bỏ hai ngũ giác vàng ở viền vùng Lâu Đài Nhật Nguyệt vì bé dễ tưởng là đồ nhặt được (K-260101-464).
 - Chơi chung: ở Làng cùng cả đội, mở sảnh rồi bấm «↩ Về đội» không còn làm bé bị tách khỏi đội.
 - Ô vật phẩm: giữ để đổi món rồi chạm ngay thì dùng được, không còn bị bỏ qua lần chạm đầu (K-260101-455).

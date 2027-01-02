@@ -127,6 +127,9 @@ for (const p of Object.values(GATE_PATHS))
 export const decoBlocked = (tx: number, ty: number) =>
   laneCells.has(`${tx},${ty}`) || ZONES.some((z) => z.rugs.some(({ r: [x, y, w, h] }) => tx >= x && tx < x + w && ty >= y && ty < y + h));
 
+/** Màu cổng ĐANG MỞ khi màu vùng quá gần sàn kiểu Gốc (cửa dưới 3:1): pha trắng 40 % (Đầm), 30 % (Thành Cổ). Cổng khoá, lối, biển, nhãn giữ màu vùng. */
+export const GATE_OPEN_TINT: Readonly<Record<string, number>> = { mist_swamp: 0xffa9d3, gear_citadel: 0xdead83 };
+
 // ---------- Bệ biểu tượng giữa làng ----------
 /** Tâm bệ (điểm sân) = tâm ô tháp (13, 8); bệ 192 × 192. */
 export const PLAZA = { x: 13 * 64 + 32, y: 8 * 64 + 32, size: 192 } as const;
