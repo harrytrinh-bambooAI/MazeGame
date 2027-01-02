@@ -8,6 +8,7 @@
 import type { Content, HoldDef } from '@/content';
 import { holdModeOf, type HoldMode } from '@/domain/race';
 import { Grid, Tile } from './grid';
+import { LAMP_LAYOUT } from './holdLampMap';
 import type { LevelDef } from './level';
 
 export const HOLD_PREFIX = 'hold:';
@@ -73,7 +74,7 @@ export const HOLD_LAYOUT = {
   safe: { tx: 16, ty: 11 } as Cell,
 } satisfies HoldLayoutDef;
 
-const LAYOUTS: Partial<Record<HoldMode, HoldLayoutDef>> = { gate: HOLD_LAYOUT };
+const LAYOUTS: Partial<Record<HoldMode, HoldLayoutDef>> = { gate: HOLD_LAYOUT, lamp: LAMP_LAYOUT };
 
 export function holdLayoutOf(levelId: string): HoldLayoutDef {
   const layout = LAYOUTS[holdModeOf(levelId)];
@@ -85,7 +86,11 @@ export function holdLayoutOf(levelId: string): HoldLayoutDef {
 export const holdNumbers = (content: Content, mode: HoldMode = 'gate'): HoldDef => (mode === 'lamp' ? { ...content.hold, ...content.hold.lamp } : content.hold);
 
 /** Cửa ra (chỉ số trong `doors`) của nhóm `group` trong đợt `wave`; boss là `wave` sau đợt cuối, nhóm 0. */
-export const holdDoor = (_numbers: HoldDef, _kids: number, _wave: number, group: number, doors: number): number => group % doors;
+export function holdDoor(numbers: HoldDef, kids: number, wave: number, group: number, doors: number): number {
+  const side = numbers.sides?.[kids === 1 ? 'solo' : 'team'][wave];
+  // Có bảng phía (Giữ Đèn): chuỗi 'A' / 'B' xoay vòng theo nhóm, A = cửa 0. Không có: các cửa xoay vòng.
+  return side ? (side[group % side.length] === 'A' ? 0 : 1) : group % doors;
+}
 
 export function holdLevel(id: string, regionId: string, level: number): LevelDef {
   const L = holdLayoutOf(id);

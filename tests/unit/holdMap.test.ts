@@ -30,7 +30,7 @@ describe('map «Giữ Cổng»', () => {
       expect(isShortRun(id)).toBe(true);
     }
     expect(() => resolveLevel(content, 'hold:gate:village:a', 1)).toThrow();
-    expect(() => resolveLevel(content, 'hold:lamp:forest:a', 1)).toThrow();
+    expect(() => resolveLevel(content, 'hold:lamp:village:a', 1)).toThrow();
   });
 
   it('mọi ô cửa quái đi tới cổng, và lối ngắn nhất nằm trọn trên đường vẽ', () => {

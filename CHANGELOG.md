@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (bản 1.0.2, Giữ Đèn): có bản đồ Đèn với quái tới từ hai phía, vòng sáng quanh Đèn, sáu chỗ quái đứng đánh và bé vào ván ở bên cạnh Đèn; trò chưa mở cho bé (K-260101-239).
 - Nội bộ (bản 1.0.2, Giữ Đèn): phần lõi của trò giữ đọc bản đồ và số theo từng trò, để làm Giữ Đèn mà Giữ Cổng không đổi (K-260101-239).
 - Nội bộ (bản 1.0.2, Giữ Đèn): vẽ Đèn Trụ ba mức (sáng, mờ, tối), ba icon Đèn nhỏ, vòng sáng nét đứt / nét liền, thẻ mũi báo phía quái tới; thẻ 💡 và ba hình cách chơi vẽ lại theo Đèn mới; chưa nối vào màn chơi, chế độ vẫn khoá (K-260101-238).
 - Công cụ xuất hình: ảnh chân dung hero xuất lại được sau khi thêm cỡ riêng cho icon Cổng (không đổi hình trong game).
