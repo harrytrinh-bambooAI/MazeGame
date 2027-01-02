@@ -1,7 +1,7 @@
 // Icon nghề SÁT THỦ (hệ Ám + Gió) cho 0.9.6 · thẻ S96-05 · Heather (DES-2), 31/12/2026.
 // Nguồn: GAMEPLAY-NEXT-PLAN §0B.1 (3 vũ khí) + §0B.2 (10 chiêu) · TRAN-PHAI-ASCENDANCY v1.07 §Sát Thủ (16 nút) · SPRINT-096 S96-05 (dấu 🌙 / "?").
 // Luật K-395 / K-519: icon = HỌ HÌNH theo hệ × cách bay. Hệ Ám là họ hình MỚI, khác 7 hệ cũ:
-//   H-Ám = trăng lưỡi liềm + bóng mũ trùm tai nhọn (mắt khe sáng) + khói chàm + sao 4 cánh; màu chàm / tím xanh / bạc trăng
+//   H-Ám = trăng lưỡi liềm + bóng mũ trùm tròn không tai (mắt khe sáng) + khói chàm + sao 4 cánh; màu chàm / tím xanh / bạc trăng
 //   (hướng tím-xanh 245°, tránh tím Sét 275°). Dòng Gió của Sát Thủ = vệt gió bạc hà (họ Gió) + lưỡi đoản đao (khác Xạ thủ: mũi tên).
 // Tên khung (64×64, atlas icons_skills → 64 + @2x 128) đặt TẠM theo mẫu có sẵn, Dev đổi tên khung dễ nếu id thật khác:
 //   atk_<vũ khí> · kit_assassin_<am|gio>_<mốc> · tp_assassin_<id nút, '.' → '_'> · mark_stealth (🌙) · mark_lost ("?").
@@ -26,10 +26,10 @@ const spark = (x, y, r, col = AM.l, sw = 1.4) => poly(star(x, y, r, r * 0.34, 4,
 /** Khói chàm: 3–4 cụm tròn. */
 const smoke = (x, y, s, col = AM.m, op = 0.85) => g(null,
   ...[[-1, 0.2, 0.62], [0, -0.25, 0.8], [1, 0.15, 0.6], [0.45, 0.45, 0.5], [-0.5, 0.5, 0.45]].map(([dx, dy, r]) => circle(x + dx * s, y + dy * s, r * s, col, { sw: 2.2, op })));
-/** Bóng mũ trùm tai nhọn nhìn thẳng: đầu + vai, mắt khe sáng. ghost = viền đứt mờ (đang tàng hình). */
+/** Bóng mũ trùm tròn nhìn thẳng (cùng dáng mũ trong assassin_rig.mjs, không tai K-260101-263): đầu + vai, mắt khe sáng. ghost = viền đứt mờ (đang tàng hình). */
 const hood = (x, y, s, { fill = AM.d, eye = AM.e, ghost = false, op = 1 } = {}) => {
   const P = (pts) => pts.map(([a, b]) => [x + a * s, y + b * s]);
-  const head = P([[-0.52, 0.05], [-0.6, -0.66], [-0.34, -0.38], [0, -0.46], [0.34, -0.38], [0.6, -0.66], [0.52, 0.05], [0.36, 0.36], [0, 0.5], [-0.36, 0.36]]);
+  const head = P([[-0.52, 0.05], [-0.58, -0.3], [-0.4, -0.56], [0, -0.7], [0.4, -0.56], [0.58, -0.3], [0.52, 0.05], [0.36, 0.36], [0, 0.5], [-0.36, 0.36]]);
   const band = P([[-0.54, -0.16], [0.54, -0.16], [0.52, 0.14], [-0.52, 0.14]]);
   const body = P([[-0.5, 0.36], [0.5, 0.36], [0.95, 1.05], [-0.95, 1.05]]);
   const o = ghost ? { sw: 2.2, stroke: AM.c, op: op * 0.55 } : { sw: 2.8, op };
@@ -268,7 +268,7 @@ export function addAssassinIcons(icon0) {
   // ht1.1 Áo Chàm: áo choàng chàm trùm đầu tai nhọn (không mặt), sao rải trên vạt áo.
   icon('tp_assassin_ht1_1', (s) => {
     s.add(s.glow(32, 34, 28, AM.m, 0.35));
-    s.add(poly([[32, 6], [40, 10], [46, 4], [46, 18], [56, 58], [32, 52], [8, 58], [18, 18], [18, 4], [24, 10]], AM.d, { sw: 3 }));
+    s.add(poly([[32, 6], [41, 8], [48, 16], [56, 58], [32, 52], [8, 58], [16, 16], [23, 8]], AM.d, { sw: 3 }));
     s.add(path('M22 20 Q32 30 42 20 Q38 12 32 12 Q26 12 22 20Z', '#0D0B26', { sw: 0 }));
     s.add(...inkLine([[18, 20], [8, 58]], AM.c, 2.2), ...inkLine([[46, 20], [56, 58]], AM.c, 2.2));
     s.add(circle(32, 32, 4.5, AM.s, { sw: 2.2 }));

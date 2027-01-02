@@ -3,7 +3,7 @@
 //
 // Cách dựng (đường rẻ của PLAN §3.4 "dùng khung búp bê có sẵn, vẽ riêng chi tiết"):
 //  - Khung xương, tư thế, số khung, fps, sự kiện: dùng lại rig Hộ vệ (guardian_rig.mjs, không sửa tệp đó).
-//  - Bộ phận vẽ mới (ghi đè theo id): mũ trùm tai nhọn viền neon tím nhạt, mặt nạ chàm, mắt khe sáng, áo choàng khói
+//  - Bộ phận vẽ mới (ghi đè theo id): mũ trùm tròn viền neon tím nhạt, mặt nạ chàm, mắt khe sáng, áo choàng khói
 //    chàm điểm sao, bao tay móng bạc, Đoản Đao lưỡi trăng liềm (tay chính) + đao cầm ngược (tay phụ, thay khiên),
 //    Móng Vuốt Bóng (thay búa, cùng hitbox vùng), Phi Tiêu Bóng sao 4 cánh (clip *_gun, suy từ clip kiếm).
 //  - Màu: đổi bảng màu Hộ vệ sang chàm đen + tím nhạt (PAL) cho cả thân lẫn hiệu ứng có sẵn (vệt chém, bụi, lóe).
@@ -66,22 +66,22 @@ export function assassinDefs({ hair }) {
   const shin = (L) => `<path d="M-6.5 0 L7 0 L7.5 23 L-7 23 Z" fill="${L.main}"/><path d="M-6 9 L6 13" stroke="${A.ne}" stroke-width="2"/><path d="M-6.5 16 L7 16 L7.5 23 L-7 23 Z" fill="${L.shade}" stroke-width="2"/>`;
   const foot = (L) => `<path d="M-8 -3 L6 -3 L17 4 L16 8 L-9 8 Z" fill="${L.main}"/><path d="M-9 5 L16 5 L16 8 L-9 8 Z" fill="${A.dk}" stroke-width="2"/>`;
   const g = (id, body, sw = 3) => `<g id="${id}" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round">${body}</g>`;
-  // Mũ trùm hướng ngang (nhìn phải): khối mũ, 2 tai nhọn, viền neon, mặt + mặt nạ + mắt khe.
+  // Mũ trùm hướng ngang (nhìn phải): khối mũ tròn, sống mũ thấp dọc đỉnh (không tai: hai tai nhọn nhỏ lại giống tai mèo, K-260101-151), viền neon, mặt + mặt nạ + mắt khe.
   const sideHood =
-    `<path d="M-6 -40 L-3 -55 L5 -42 Z M5 -42 L12 -53 L15 -36 Z" fill="${A.ch}"/><path d="M-3 -50 L-1 -44 M11 -48 L12.5 -40" stroke="${A.ne}" stroke-width="1.8"/>` +
+    `<path d="M-21 -28 L-15 -43 L2 -49.5 L13 -43 L8 -38 L-10 -36 Z" fill="${A.chL}"/>` +
     `<path d="M-20 -26 L-14 -40 L2 -45 L16 -38 L22 -24 L21 -8 L8 2 L-14 -4 L-24 -8 L-19 -16 Z" fill="${A.ch}"/><path d="M-19 -26 L-13 -39 L-4 -42 L-8 -6 L-14 -4 L-22 -8 L-18 -16 Z" fill="${A.chD}" stroke="none"/><path d="M-20 -26 L-14 -40 L2 -45 L16 -38 L22 -24 L21 -8 L8 2 L-14 -4 L-24 -8 L-19 -16 Z" fill="none"/>` +
     `<path d="M5 -27 L20 -27 L20 -3 L6 0 Z" fill="${A.skin}" stroke-width="2.5"/><path d="M5 -27 L20 -27 L19 -22 L13 -24 L8 -20 L5 -22 Z" fill="${hair}" stroke-width="2"/>` +
     `<path d="M5 -12 L21 -12 L20 -3 L7 1 Z" fill="${A.dk}" stroke-width="2.5"/>`;
   const sideHoodFx = `<path d="M3 -30 L17 -36 L22 -24 L21 -10" fill="none" stroke="${A.ne}" stroke-width="2" stroke-linecap="round"/><path d="M9 -19 L19 -18 L18.5 -15.5 L10 -16.5 Z" fill="${A.ne}" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 -18.5 L17 -17.8" stroke="#FFFFFF" stroke-width="1.2"/><path d="M8 -21.5 L19 -21" stroke="${INK}" stroke-width="2" stroke-linecap="round"/><path d="M8 -7 L19 -8" stroke="${A.ne}" stroke-width="1.5"/>`;
   // Mũ trùm mặt trước.
   const frontHood =
-    `<path d="M-13 -38 L-11 -56 L-3 -43 Z M13 -38 L11 -56 L3 -43 Z" fill="${A.ch}"/><path d="M-11 -51 L-9 -44 M11 -51 L9 -44" stroke="${A.ne}" stroke-width="1.8"/>` +
+    `<path d="M-16 -38 L-9 -46.5 L0 -50 L9 -46.5 L16 -38 Z" fill="${A.chL}"/>` +
     `<path d="M-21 -26 L-15 -40 L0 -46 L15 -40 L21 -26 L21 -10 L12 0 L0 3 L-12 0 L-21 -10 Z" fill="${A.ch}"/><path d="M0 -46 L15 -40 L21 -26 L21 -10 L12 0 L0 3 Z" fill="${A.chD}" stroke="none"/><path d="M-21 -26 L-15 -40 L0 -46 L15 -40 L21 -26 L21 -10 L12 0 L0 3 L-12 0 L-21 -10 Z" fill="none"/>` +
     `<path d="M-13 -28 L13 -28 L12 -6 L0 -1 L-12 -6 Z" fill="${A.skin}" stroke-width="2.5"/><path d="M-13 -28 L13 -28 L13 -23 L8 -25.5 L3 -21.5 L-2 -25.5 L-8 -22 L-13 -24 Z" fill="${hair}" stroke-width="2"/>` +
     `<path d="M-13 -12 L13 -12 L11 -4 L0 1 L-11 -4 Z" fill="${A.dk}" stroke-width="2.5"/>`;
   const frontHoodFx = `<path d="M-18 -30 L-13 -39 L0 -44 L13 -39 L18 -30" fill="none" stroke="${A.ne}" stroke-width="2" stroke-linecap="round"/><path d="M-11 -19 L-3.5 -17.5 L-4 -15 L-10.5 -16 Z M11 -19 L3.5 -17.5 L4 -15 L10.5 -16 Z" fill="${A.ne}" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/><path d="M-9.5 -17.6 L-5 -16.8 M9.5 -17.6 L5 -16.8" stroke="#FFFFFF" stroke-width="1.2"/><path d="M-12 -21.5 L-4 -19.5 M12 -21.5 L4 -19.5" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/><path d="M-9 -7 L9 -7" stroke="${A.ne}" stroke-width="1.5"/>`;
   const backHood =
-    `<path d="M-13 -38 L-11 -56 L-3 -43 Z M13 -38 L11 -56 L3 -43 Z" fill="${A.ch}"/>` +
+    `<path d="M-16 -38 L-9 -46.5 L0 -50 L9 -46.5 L16 -38 Z" fill="${A.chL}"/>` +
     `<path d="M-21 -26 L-15 -40 L0 -46 L15 -40 L21 -26 L21 -10 L12 0 L0 3 L-12 0 L-21 -10 Z" fill="${A.ch}"/><path d="M0 -46 L15 -40 L21 -26 L21 -10 L12 0 L0 3 Z" fill="${A.chD}" stroke="none"/><path d="M-21 -26 L-15 -40 L0 -46 L15 -40 L21 -26 L21 -10 L12 0 L0 3 L-12 0 L-21 -10 Z" fill="none"/>` +
     `<path d="M0 -45 L0 -4" stroke-width="2"/><path d="M-6 -4 L0 10 L6 -4 Z" fill="${A.chD}" stroke-width="2.5"/>`;
   const backHoodFx = `<path d="M-3 -44 L-3 -6 M3 -44 L3 -6" stroke="${A.ne}" stroke-width="1.5"/>${star4(-10, -24, 2.6)}${star4(11, -16, 2)}`;

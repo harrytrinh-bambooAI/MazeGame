@@ -534,9 +534,10 @@ function scepterVolcano(i) {
 }
 // Bão Tuyết Lớn — 3 tảng băng to rơi vào vòng phép, vỡ thành 3 nổ băng + bông tuyết xoáy.
 function scepterBlizzard(i) {
-  const PTS = [[CX - 22, CY - 8], [CX + 20, CY - 10], [CX, CY + 18]];
+  // Một đám trên, hai đám dưới, hơi lệch: hai trên một dưới nhìn ra trái tim (K-260101-151).
+  const PTS = [[CX + 18, CY + 13], [CX - 22, CY + 8], [CX + 5, CY - 18]];
   return scepterStrike(i, 8, PAL.bang, (s, k) => {
-    for (const [m, [x, y]] of PTS.entries()) { const xx = x + (2 - k) * 12, yy = y - (2 - k) * 22; s.add(line(xx + 4, yy - 6, xx + 22, yy - 30, B1, 5, { op: 0.5 }), poly(ngon(xx, yy, 9 - m, 6, k * 20), B1, { sw: 2.6 }), poly(ngon(xx, yy, 4, 4, 45), B0, { sw: 0 })); }
+    for (const [m, [x, y]] of PTS.entries()) { const xx = x + (2 - k) * 12, yy = y - (2 - k) * (m === 2 ? 17 : 22); s.add(line(xx + 4, yy - 6, xx + 22, yy - 30, B1, 5, { op: 0.5 }), poly(ngon(xx, yy, 9 - m, 6, k * 20), B1, { sw: 2.6 }), poly(ngon(xx, yy, 4, 4, 45), B0, { sw: 0 })); }
   }, (s, u, op) => {
     for (const [m, [x, y]] of PTS.entries()) {
       const r = 22 * (0.4 + 0.6 * u);

@@ -40,26 +40,6 @@
     "h": 64
    }
   },
-  "heart": {
-   "frame": {
-    "x": 114,
-    "y": 198,
-    "w": 52,
-    "h": 51
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 6,
-    "y": 7,
-    "w": 52,
-    "h": 51
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
   "hint_arrow": {
    "frame": {
     "x": 126,
@@ -202,7 +182,7 @@
   },
   "rarity_common": {
    "frame": {
-    "x": 216,
+    "x": 160,
     "y": 198,
     "w": 40,
     "h": 40
@@ -262,7 +242,7 @@
   },
   "rarity_rare": {
    "frame": {
-    "x": 170,
+    "x": 114,
     "y": 198,
     "w": 42,
     "h": 48
@@ -347,7 +327,7 @@
   "image": "icons_core.png",
   "format": "RGBA8888",
   "size": {
-   "w": 272,
+   "w": 256,
    "h": 253
   },
   "scale": "1"
