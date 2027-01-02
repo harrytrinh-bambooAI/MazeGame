@@ -128,6 +128,11 @@ export const decoBlocked = (tx: number, ty: number) =>
 // ---------- Bệ biểu tượng giữa làng ----------
 /** Tâm bệ (điểm sân) = tâm ô tháp (13, 8); bệ 192 × 192. */
 export const PLAZA = { x: 13 * 64 + 32, y: 8 * 64 + 32, size: 192 } as const;
+/** Độ lệch dọc thường của khung nhìn; lúc vào Làng lệch thêm để hàng nút trên không che biểu tượng (K-373 S1). */
+export const CAM_Y = 30;
+export const villageCamY = (heroY: number) => Math.max(CAM_Y, heroY - PLAZA.y - 96);
+/** Bé đã đi xa bệ: khung nhìn về thường và giữ tới khi ra khỏi Làng. */
+export const leftPlaza = (x: number, y: number) => Math.abs(x - PLAZA.x) > 320 || Math.abs(y - PLAZA.y) > 320;
 /** Bé ở ô liền cạnh bệ (không tính ô chéo góc). */
 export const nearPlaza = (x: number, y: number) => {
   const tx = Math.floor(x / 64), ty = Math.floor(y / 64);

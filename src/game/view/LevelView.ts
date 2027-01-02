@@ -13,7 +13,7 @@ import { DEPTH, FONT, RES } from '../config';
 import { towerSegments, type TowerSegment } from '@/domain/story/progress';
 import { npcCoreLook, NPC_CORE } from './npcCore';
 import { VillageView } from './villageView';
-import { decoBlocked, FIXED_DECOS, regionCell } from './villageArt';
+import { decoBlocked, FIXED_DECOS, regionCell, regionOpen } from './villageArt';
 import { npcIcon } from './npcIcons';
 import { CLASS_PAD } from '@/app/classPad';
 import { isQuizLevel } from '@/domain/race';
@@ -163,10 +163,10 @@ export class LevelView {
       if (n.kind === 'gate') {
         const region = this.world.content.regionById.get(n.regionId ?? '');
         const color = Phaser.Display.Color.HexStringToColor(region?.gateColor ?? '#9BFF3C').color;
-        const open = n.regionId === 'forest';
+        const open = regionOpen(n.regionId ?? '', []); // vùng mở thêm của bé: `setGates`
         const g = this.img(p.x, p.y, open ? 'exit_open' : 'exit_closed', color).setTint(color).setDepth(DEPTH.actors + p.y);
         this.label(p.x, p.y - 46, region?.name ?? '', region?.gateColor ?? '#FFFFFF');
-        void g;
+        this.gates.set(n.regionId ?? '', g);
         continue;
       }
       // DN-10: Bệ Đổi Nghề (hình props_class, neo chân như nhân vật). Khoá thì tắt cột sáng.
@@ -348,6 +348,13 @@ export class LevelView {
       const src = frameSource(this.scene, 'props_village_floor', `${region}_deco_${n}`);
       if (src) this.scene.add.image(tx * TILE, ty * TILE, src.key, src.frame).setScale(1 / RES).setDepth(DEPTH.floorObjects + 1);
     }
+  }
+
+  private gates = new Map<string, Phaser.GameObjects.Image>();
+
+  /** Cổng ở Làng: vùng đã mở vẽ hình mở, cùng điều kiện với lối sáng (K-373 S2). */
+  setGates(unlocked: readonly string[]) {
+    for (const [region, img] of this.gates) this.setFrame(img, regionOpen(region, unlocked) ? 'exit_open' : 'exit_closed');
   }
 
   private tower?: Phaser.GameObjects.Graphics;
