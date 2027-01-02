@@ -10,6 +10,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Kiểm thử: bài trình duyệt mới cho luật hai ô vật phẩm (chờ theo loại bình, món còn tác dụng không trừ) và sửa bài hồi bình.
 - Chơi chung: đang mở bảng nhiệm vụ lúc đội thắng thì bảng tự đóng; đang ở góc phụ huynh thì đóng xong mới hiện màn thắng, không còn đè nút.
 - Thêm bài tự kiểm cho 1.0.3: Kích Phép tầng 3, tắt tầng 4, câu thẻ khoá, hình bé theo giới, hệ mặc định tắt (K-260101-444).
+- Sửa lỗi lưu: đang lấy bản lưu của một bé từ máy chủ về thì việc bé khác (hay chính bé) vừa làm không còn bị mất.
 - Lối Phép tầng 3: cứ 2 lần tung chiêu phép kia mới tự bắn; đồng hồ trên góc đếm đúng từng lần, chơi chung hai máy thấy như nhau.
 - Bộ đo cân bằng thêm phép đo đợt quái thường và thử số Lối, dùng để soát sức đánh của Pháp Sư (game chưa đổi).
 - Chơi chung: hộp thoại kết truyện hay thẻ hướng dẫn không còn đè lên màn thắng; đọc xong thì màn thắng hiện trọn.

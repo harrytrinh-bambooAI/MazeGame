@@ -60,7 +60,7 @@ export interface GameService {
   /** Kiểm JSON nhân vật mà không ghi. */
   checkCharacter(text: string): Promise<{ id: string; name: string; replaces: boolean }>;
   /** Nhập JSON nhân vật: cùng id → thay, id mới → thêm. */
-  importCharacter(text: string): Promise<{ id: string; name: string }>;
+  importCharacter(text: string, opts?: { unchangedFrom?: object }): Promise<{ id: string; name: string }>;
   /** Dấu «app tự khôi phục» (PD-791), còn tới khi đồng bộ xong hoặc nhập tệp; undefined: không. */
   autoRestored(charId: string): Promise<RestoreMark | undefined>;
   clearAutoRestored(charId: string): Promise<void>;
