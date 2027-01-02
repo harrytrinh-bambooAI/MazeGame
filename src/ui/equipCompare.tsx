@@ -19,7 +19,7 @@ const sign = (n: number) => {
 const cls = (n: number) => (n > 0 ? 'up' : n < 0 ? 'down' : '');
 
 /** IN-44 (K-251228-246): bảng so với món đang mặc cùng ô. Chỉ trình bày kết quả `compareEquip`; icon trước, chữ ngắn. */
-export function EquipCompareBox({ c, itemId, statName }: { c: EquipCompare; itemId: string; statName: (k: string) => string }) {
+export function EquipCompareBox({ c, itemId, statName, setLines = true }: { c: EquipCompare; itemId: string; statName: (k: string) => string; setLines?: boolean }) {
   const changed = c.stats.filter((s) => s.delta !== 0);
   return (
     <div class="eq-cmp" data-testid="equip-compare" data-item={itemId}>
@@ -37,15 +37,24 @@ export function EquipCompareBox({ c, itemId, statName }: { c: EquipCompare; item
           ))}
         </div>
       )}
-      {c.setsBroken.map((x) => (
-        <div key={x.setId} class="eq-cmp-row down" data-testid="ec-set-broken">⚠️ {x.name} {x.piecesBefore}→{x.piecesAfter}</div>
-      ))}
-      {c.setsGained.map((x) => (
-        <div key={x.setId} class="eq-cmp-row up" data-testid="ec-set-gained">✨ {x.name} {x.piecesBefore}→{x.piecesAfter}</div>
-      ))}
+      {setLines && <SetDeltaLines c={c} />}
       <div class={`eq-cmp-row ${c.canEquip ? 'up' : 'down'}`} data-testid="ec-can" data-can={c.canEquip}>
         {c.canEquip ? '✅ Mặc được' : `🚫 ${WHY[c.reason ?? ''] ?? 'Không mặc được'}`}
       </div>
     </div>
+  );
+}
+
+/** Dòng bộ thêm / mất. Khung chi tiết đưa xuống vùng cuộn (#62) nên tách khỏi bảng so. */
+export function SetDeltaLines({ c }: { c: EquipCompare }) {
+  return (
+    <>
+      {c.setsBroken.map((x) => (
+        <div key={x.setId} class="eq-cmp-row eq-cmp-set down" data-testid="ec-set-broken">⚠️ {x.name} {x.piecesBefore}→{x.piecesAfter}</div>
+      ))}
+      {c.setsGained.map((x) => (
+        <div key={x.setId} class="eq-cmp-row eq-cmp-set up" data-testid="ec-set-gained">✨ {x.name} {x.piecesBefore}→{x.piecesAfter}</div>
+      ))}
+    </>
   );
 }

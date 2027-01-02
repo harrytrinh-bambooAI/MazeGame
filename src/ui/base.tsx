@@ -18,9 +18,10 @@ import type { CraftResult } from '@/domain/commands/craftCommands';
 import { recipesFor, recipeStatus, WORKSHOP_FLAG, type RecipeStatus } from '@/domain/craft/craft';
 import { BAG_GROUPS, bagCounts, isRecommended, querySales, queryEquipment, queryStacks, type EquipmentFilter } from '@/domain/inventory/query';
 import { compareEquip, equipPowerDelta } from '@/domain/autoequip/autoequip';
-import { EquipCompareBox } from './equipCompare';
+import { EquipCompareBox, SetDeltaLines } from './equipCompare';
+import { DtScroll, PowerChip, SetRow } from './itemDetail';
 import { statValue } from './statText';
-import { SetBenefits, SetChip, SetTierMark } from './setBenefits';
+import { SetBenefits, SetTierMark } from './setBenefits';
 import { OutfitMark, OutfitNote, outfitClasses } from './outfitMark';
 import { boundIds, characterStats, equipmentBonuses, equippedItems, SET_TIER_LIVE, setTierOfRarity, shieldLocked, wornSlotOf, type SetStatus } from '@/domain/items/equipment';
 import { unlockedSet, unlockLevel, unlockReady } from '@/domain/character/skills';
@@ -232,11 +233,38 @@ function powerDelta(app: App, view: NonNullable<ReturnType<typeof useChar>>, it:
   return equipPowerDelta(app.content, view.character, view.items, it, CLASS_KIT_LIVE, SET_TIER_LIVE) ?? undefined;
 }
 
-/** IN-44: bảng so với món đang mặc cùng ô (Balo + Cửa hàng; món cửa hàng = offer, id = offerId). Không hiện khi chính món đang mặc. */
-function compareBox(app: App, view: NonNullable<ReturnType<typeof useChar>>, it: Readonly<ItemRecord> | OfferRecord) {
+/** IN-44: so với món đang mặc cùng ô (Balo + Cửa hàng; món cửa hàng = offer, id = offerId). Chính món đang mặc thì không so. */
+function compareOf(app: App, view: NonNullable<ReturnType<typeof useChar>>, it: Readonly<ItemRecord> | OfferRecord) {
   const item = ('id' in it ? it : { ...it, id: it.offerId }) as Readonly<ItemRecord>;
   if (view.character.equipment[item.slot] === item.id) return null;
-  return <EquipCompareBox itemId={item.id} c={compareEquip(app.content, view.character, view.items, item, CLASS_KIT_LIVE, SET_TIER_LIVE)} statName={(k) => statName(app, k)} />;
+  return { itemId: item.id, c: compareEquip(app.content, view.character, view.items, item, CLASS_KIT_LIVE, SET_TIER_LIVE) };
+}
+
+/** #62: phần đầu khung chi tiết — hình + tên + «độ hiếm · loại · cấp», rồi chip Chiến lực và bảng so (món đang mặc thì không có). */
+function DetailTop({ app, item, icon, extra, cmp }: { app: App; item: { templateId: string; slot: SlotId; rarity: ItemRecord['rarity']; level: number }; icon: preact.ComponentChildren; extra?: string; cmp: ReturnType<typeof compareOf> }) {
+  const r = app.content.rarityById.get(item.rarity)!;
+  const w = app.content.weaponTypes.get(app.content.itemTemplates.get(item.templateId)?.weaponType ?? ('' as never));
+  const name = itemName(app.content, item as ItemRecord);
+  return (
+    <>
+      <div class="detail-head">
+        <span class="dt-ico" style={{ '--rc': r.color }}>{icon}</span>
+        <div class="detail-title">
+          <h3 class={name.length > 18 ? 'long' : ''} style={{ color: r.color }}>{name}</h3>
+          <p class="muted dt-sub">
+            <RarityBadge content={app.content} rarity={item.rarity} /> · {w ? `${w.name} ${w.hands} tay` : app.content.slots.find((s) => s.id === item.slot)?.name} · Cấp {item.level}
+            {extra}
+          </p>
+        </div>
+      </div>
+      {cmp && (
+        <div class="dt-top">
+          <PowerChip c={cmp.c} />
+          <EquipCompareBox itemId={cmp.itemId} c={cmp.c} statName={(k) => statName(app, k)} setLines={false} />
+        </div>
+      )}
+    </>
+  );
 }
 
 /** 🧥 Mặc đồ tốt nhất ngay trong Balo (EQ-AUTO-03). Công tắc Tự mặc đồ nằm ở Cài đặt (IN-12). */
@@ -742,7 +770,10 @@ function ItemDetail({ app, item }: { app: App; item: Readonly<ItemRecord> }) {
   const wslot = wornSlotOf(c, item);
   const current = worn.get(wslot ?? item.slot);
   const isWorn = !!wslot;
-  const t = app.content.itemTemplates.get(item.templateId);
+  // #62: bảng mốc đóng mặc định; đổi món thì gọn lại (khoá theo id món).
+  const [openSet, setOpenSet] = useState<string | null>(null);
+  const set = SET_TIER_LIVE && item.setId ? tipSet(app, view, item) : null;
+  const cmp = compareOf(app, view, item);
   const keep = protection(app.content, c, view.items, item);
   useEffect(() => {
     if (item.isNew) void app.cmd('item.setFlags', { itemIds: [item.id], isNew: false });
@@ -764,35 +795,25 @@ function ItemDetail({ app, item }: { app: App; item: Readonly<ItemRecord> }) {
     await app.cmd('item.sell', { itemIds: [item.id], confirm: rare });
   };
   return (
-    <div class="detail">
-      <div class="detail-head">
-        <Sparkle on={item.sparkle}>
-          <Icon atlas="icons_items" frame={itemIconFrame(app.content, item)} size={64} />
-        </Sparkle>
-        <div class="detail-title">
-          <h3 style={{ color: app.content.rarityById.get(item.rarity)!.color }}>{itemName(app.content, item)}</h3>
-          <RarityBadge content={app.content} rarity={item.rarity} />
-          <p class="muted">
-            {app.content.slots.find((s) => s.id === item.slot)?.name}
-            {t?.weaponType ? ` · ${app.content.weaponTypes.get(t.weaponType)?.name} (${app.content.weaponTypes.get(t.weaponType)?.hands === 2 ? '2 tay' : '1 tay'})` : ''} · Cấp yêu cầu {item.level}
-            {item.setId ? ` · Bộ ${app.content.sets.get(item.setId)?.name ?? ''}` : ''}
+    <div class="detail dt">
+      <DetailTop app={app} item={item} cmp={cmp} icon={<Sparkle on={item.sparkle}><Icon atlas="icons_items" frame={itemIconFrame(app.content, item)} size={44} /></Sparkle>} />
+      {set && <SetRow app={app} s={set} open={openSet === item.id} onToggle={() => setOpenSet(openSet === item.id ? null : item.id)} />}
+      <DtScroll key={item.id}>
+        {set && openSet === item.id && (
+          <div class="set-tip" data-testid="set-tip">
+            <SetBenefits app={app} sets={[set]} />
+          </div>
+        )}
+        {cmp && <SetDeltaLines c={cmp.c} />}
+        {item.level > c.level && (
+          <p class="warn">
+            Bạn đang cấp {c.level}. Món này được giữ trong balo để dùng sau.
           </p>
-        </div>
-      </div>
-      {SET_TIER_LIVE && item.setId && (
-        <div class="set-tip" data-testid="set-tip">
-          <SetBenefits app={app} sets={[tipSet(app, view, item)]} fit />
-        </div>
-      )}
-      {item.level > c.level && (
-        <p class="warn">
-          Bạn đang cấp {c.level}. Món này được giữ trong balo để dùng sau.
-        </p>
-      )}
-      <OutfitNote c={c} classes={outfit} />
-      <StatsBlock app={app} item={item} compareTo={!isWorn ? current : undefined} />
-      {!isWorn && current && <p class="muted small more-text">So với {itemName(app.content, current)} đang mặc.</p>}
-      {compareBox(app, view, item)}
+        )}
+        <OutfitNote c={c} classes={outfit} />
+        <StatsBlock app={app} item={item} compareTo={!isWorn ? current : undefined} />
+        {!isWorn && current && <p class="muted small more-text">So với {itemName(app.content, current)} đang mặc.</p>}
+      </DtScroll>
       <div class="row wrap actions">
         {isWorn ? (
           <button class="btn" data-nav onClick={() => void app.cmd('item.unequip', { slot: wslot ?? item.slot })}>Tháo ra</button>
@@ -1022,30 +1043,13 @@ interface ShopStateView {
   pins: OfferRecord[];
 }
 
-/** So sánh cửa hàng, dòng Bộ: nấc/mốc TRƯỚC → SAU khi mặc món này (mũi tên xanh tăng, đỏ giảm). */
-function ShopSetLine({ app, view, offer }: { app: App; view: NonNullable<ReturnType<typeof useChar>>; offer: OfferRecord }) {
-  const cmp = compareEquip(app.content, view.character, view.items, { ...offer, id: offer.offerId } as unknown as ItemRecord, CLASS_KIT_LIVE, SET_TIER_LIVE);
-  const { before, after } = cmp.setLine ?? {};
-  if (!cmp.setLine) return null;
-  const order = app.content.setTiers.tierOrder;
-  const score = (s: SetStatus | null | undefined) => (s ? s.active.reduce((a, k) => a + 1 + order.indexOf(s.tiers?.[k] ?? order[0]!), 0) : 0);
-  const d = score(after) - score(before);
-  return (
-    <p class="set-cmp" data-testid="shop-set-cmp" data-delta={d > 0 ? 'up' : d < 0 ? 'down' : 'same'} aria-label={`Bộ ${cmp.setLine.name}`}>
-      <span aria-hidden="true">⭐</span>
-      <SetChip app={app} s={before ?? null} />
-      <b class={`arr ${d > 0 ? 'up' : d < 0 ? 'down' : ''}`} aria-hidden="true">{d > 0 ? '▲' : d < 0 ? '▼' : '→'}</b>
-      <SetChip app={app} s={after ?? null} />
-    </p>
-  );
-}
-
 function ShopTab({ app }: { app: App }) {
   const view = useChar(app)!;
   const c = view.character;
   const [opened, setOpened] = useState(false);
   const [selId, setSelId] = useState<string | null>(null);
   const [sub, setSub] = useState<'offers' | 'pins' | 'counter'>('offers');
+  const [openSet, setOpenSet] = useState<string | null>(null);
   const compact = useCompact();
   const land = usePhoneLand();
   useEffect(() => {
@@ -1062,6 +1066,8 @@ function ShopTab({ app }: { app: App }) {
   );
   const all = [...shop.offers, ...shop.pins];
   const sel = all.find((o) => o.offerId === selId);
+  const set = SET_TIER_LIVE && sel?.setId ? tipSet(app, view, sel) : null;
+  const cmp = sel ? compareOf(app, view, sel) : null;
   const pinned = (o: OfferRecord) => shop.pins.some((p) => p.offerId === o.offerId);
   return (
     <div class="base-body">
@@ -1147,18 +1153,18 @@ function ShopTab({ app }: { app: App }) {
       </section>
       <DetailCol compact={compact} open={!!sel} onClose={() => setSelId(null)} empty="Chọn một món để xem chi tiết. Đóng rồi mở lại cửa hàng sẽ có hàng mới.">
         {sel && (
-          <div class="detail">
-            <div class="detail-head">
-              <Icon atlas="icons_items" frame={itemIconFrame(app.content, sel)} size={64} />
-              <div class="detail-title">
-                <h3 style={{ color: app.content.rarityById.get(sel.rarity)!.color }}>{itemName(app.content, sel)}</h3>
-                <RarityBadge content={app.content} rarity={sel.rarity} />
-                <p class="muted">Cấp yêu cầu {sel.level}{sel.level > c.level ? ` · bạn đang cấp ${c.level}` : ''}</p>
-              </div>
-            </div>
-            <StatsBlock app={app} item={sel} compareTo={equippedItems(c, view.items).get(sel.slot)} />
-            {SET_TIER_LIVE && sel.setId && <ShopSetLine app={app} view={view} offer={sel} />}
-            {compareBox(app, view, sel)}
+          <div class="detail dt">
+            <DetailTop app={app} item={sel} cmp={cmp} extra={sel.level > c.level ? ` · bạn đang cấp ${c.level}` : ''} icon={<Icon atlas="icons_items" frame={itemIconFrame(app.content, sel)} size={44} />} />
+            {set && <SetRow app={app} s={set} open={openSet === sel.offerId} onToggle={() => setOpenSet(openSet === sel.offerId ? null : sel.offerId)} />}
+            <DtScroll key={sel.offerId}>
+              {set && openSet === sel.offerId && (
+                <div class="set-tip" data-testid="set-tip">
+                  <SetBenefits app={app} sets={[set]} />
+                </div>
+              )}
+              {cmp && <SetDeltaLines c={cmp.c} />}
+              <StatsBlock app={app} item={sel} compareTo={equippedItems(c, view.items).get(sel.slot)} />
+            </DtScroll>
             <p class="price-line more-text">
               Giá <b class="gold">{fmt(sel.price)}</b> vàng
             </p>
