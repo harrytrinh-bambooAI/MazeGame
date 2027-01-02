@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chạy lượt đầu bài kiểm Làng mới và sửa các bài viết sai (K-260101-392).
 - Thêm bài kiểm trình duyệt cho Làng mới và sáu ca hai ô vật phẩm (chưa chạy, chờ máy nhẹ).
 - Sửa: bán món từ ngăn chi tiết xong thì ngăn đóng, không còn hiện món đã bán với nút «Mặc vào» / «Bán».
 - Sửa: thẻ phòng trong danh sách và hình nhỏ «Về đội» vẽ đúng bé đang mang nghề (thẻ phòng cần cập nhật máy chủ phòng).

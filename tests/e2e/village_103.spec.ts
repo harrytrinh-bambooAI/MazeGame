@@ -33,7 +33,7 @@ const SKIN_FLAGS: Record<Skin, string[]> = { goc: [], neon: ['mapskin:village:ne
 type Bait = 'B0' | 'B3' | 'B5';
 const UNLOCKED: Record<Bait, string[]> = { B0: ['village', 'forest'], B3: ['village', 'forest', 'crystal_mine'], B5: ['village', ...REGIONS] };
 
-test.use({ trace: 'off', video: 'off' });
+test.use({ trace: 'off', video: 'off', screenshot: 'only-on-failure' });
 test.beforeEach(() => test.setTimeout(600_000));
 const slow = expect.configure({ timeout: 60_000 });
 
@@ -147,7 +147,9 @@ const domRects = (p: Page, ids: string[]) =>
     const r = document.querySelector<HTMLElement>(`[data-testid="${id}"]`)?.getBoundingClientRect();
     return r && r.width ? [{ id, x: r.x, y: r.y, w: r.width, h: r.height }] : [];
   }), ids);
-const BUTTONS = ['touch-pause', 'touch-bag', 'touch-hint', 'touch-e', 'touch-j', 'touch-k', 'touch-l', 'touch-space', 'touch-potion', 'touch-lantern', 'touch-skillswap', 'touch-help', 'touch-joystick'];
+const BUTTONS = ['touch-pause', 'touch-bag', 'touch-hint', 'touch-e', 'touch-j', 'touch-k', 'touch-l', 'touch-space', 'touch-potion', 'touch-lantern', 'touch-skillswap', 'touch-help'];
+/** `touch-joystick` là vùng kéo trong suốt phủ nửa màn (không che hình): khi xét đè chỉ tính vòng cần đang vẽ. */
+const ring = (p: Page) => p.evaluate(() => [...document.querySelectorAll<HTMLElement>('.tj-base')].map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => ({ id: 'vòng cần', x: r.x, y: r.y, w: r.width, h: r.height })));
 const TOP = ['touch-pause', 'touch-bag', 'touch-hint'];
 const panels = (p: Page) => p.evaluate(() => (window.__mca!.hud() as any).panelRects().map((x: any) => ({ id: x.id, ...x.r })) as (R & { id: string })[]);
 const camY = (p: Page) => p.evaluate(() => Math.round((window.__mca!.maze() as any).cameras.main.followOffset.y));
@@ -186,7 +188,8 @@ async function close(p: Page) {
 /** Nhiều khung hình và 0,3 s game trôi mà không có màn nào mở. */
 async function staysClosed(p: Page, why: string) {
   const t = await p.evaluate(() => window.__mca!.maze()!.world.time);
-  await p.waitForFunction((from) => window.__mca!.maze()!.world.time > from + 300, t, { timeout: 60_000 });
+  // Màn mở thì ván tạm dừng (world.time đứng): dừng chờ ngay để lời báo đỏ đúng chỗ.
+  await p.waitForFunction((from) => window.__mca!.maze()!.world.time > from + 300 || window.__mca!.app.store.get().screen !== 'playing', t, { timeout: 60_000 });
   expect(await screen(p), why).toBe('playing');
 }
 const PAD = { a: 0, b: 1, r1: 5 } as const;
@@ -232,11 +235,12 @@ const VIEWS: [number, number][] = [[13, 4], [21, 10], [17, 15], [6, 15], [4, 7],
 async function laneContrast(p: Page, tag: string) {
   const got: Record<string, number[]> = {};
   for (const goal of REGIONS) {
-    await target(p, goal);
+    if (!(tag === 'cay' && goal === 'forest')) await target(p, goal); // K-Cây có cờ hạ Gấu Rêu: mục tiêu đã qua Rừng
+    const lit = await hot(p);
     await goto(p, ...VIEWS[REGIONS.indexOf(goal)]!);
     const scale = await p.evaluate(() => { const m = window.__mca!.maze() as any; return (m.game.canvas.getBoundingClientRect().width * m.cameras.main.zoom) / m.cameras.main.width; });
     for (const r of REGIONS) {
-      const [rim, outer] = r === goal ? [19.5, 27.5] : [13, 18]; // bán kính giữa vòng màu và mép ngoài viền (spec: lối đích 55, thường 36)
+      const [rim, outer] = r === lit ? [19.5, 27.5] : [13, 18]; // bán kính giữa vòng màu và mép ngoài viền (spec: lối đích 55, thường 36)
       const ring: [number, number][] = [];
       const floor: [number, number][] = [];
       const path = LANES[r].map(([x, y]) => [x * T + 32, y * T + 32] as [number, number]);
@@ -439,7 +443,7 @@ test.describe('một máy', () => {
         expect(Math.abs(e.y + e.h - y1), `${tag}: y cuối ${e.y + e.h}`).toBeLessThanOrEqual(3);
         expect(e.y, tag).toBeGreaterThanOrEqual(top);
         expect(e.x >= 0 && e.x + e.w <= vp.width, `${tag}: trong khung`).toBe(true);
-        for (const u of [...(await domRects(page, BUTTONS)), ...(await panels(page))]) expect.soft(overlap(e, u), `${tag}: bị ${u.id} đè`).toBe(false);
+        for (const u of [...(await domRects(page, BUTTONS)), ...(await ring(page)), ...(await panels(page))]) expect.soft(overlap(e, u), `${tag}: bị ${u.id} đè`).toBe(false);
         expect(await page.evaluate(() => !!(window.__mca!.maze() as any).levelView.tower), `${tag}: không còn tháp`).toBe(false);
         await shot(page, `lang-${tc}-${bait}-${skin}`);
         await ctx.close();
@@ -513,6 +517,8 @@ test.describe('một máy', () => {
           far = [10, ty];
         }
         await goto(page, ...far);
+        // Vùng chết của khung nhìn: đi lên lại có thể lệch hơn lúc đi xuống, nhích tới khi biểu tượng trọn trên màn.
+        while ((await emblem(page)).y < 0 && far[1] > 11) { far = [far[0], far[1] - 1]; await goto(page, ...far); }
         const at = await page.evaluate(() => ({ ...window.__mca!.maze()!.world.hero.pos }));
         await tapPlaza(page);
         await opened(page);
@@ -529,7 +535,12 @@ test.describe('một máy', () => {
         await page.mouse.up();
         await staysClosed(page, 'giữ 1 s không mở');
         await page.mouse.click(c![0], c![1], { button: 'right' });
-        await staysClosed(page, 'chuột phải không mở');
+        const t = await page.evaluate(() => window.__mca!.maze()!.world.time);
+        await page.waitForFunction((from) => window.__mca!.maze()!.world.time > from + 300 || window.__mca!.app.store.get().screen !== 'playing', t, { timeout: 60_000 });
+        const right = await screen(page);
+        await shot(page, 'lang-2-2-3-chuot-phai');
+        expect.soft(right, 'chuột phải không mở').toBe('playing');
+        if (right !== 'playing') await close(page);
         await page.mouse.click(c![0], c![1]);
         await opened(page);
       }
@@ -612,7 +623,8 @@ test.describe('một máy', () => {
         for (const r of REGIONS) {
           const node = page.getByTestId(`journey-region-${r}`);
           await node.focus();
-          await press(page, PAD.a);
+          // A trên vùng ĐANG chọn là «vào chơi», nên chỉ bấm vùng chưa chọn.
+          if ((await node.getAttribute('data-state')) !== 'cur') await press(page, PAD.a);
           if (bait === 'B0' && r !== 'forest') await expect(node).toHaveAttribute('data-state', 'locked');
           else await slow(node).toHaveAttribute('data-state', 'cur');
         }
