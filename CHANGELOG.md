@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- (Kiểm thử) Kiểm lại trên trình duyệt: máy còn bản 0.9.6 không còn đè được bản lưu mới trên máy chủ.
 - Sửa lỗi lưu: máy còn bản game cũ nhập lại ID không còn đè mất phần bé vừa chơi trên máy đã lên bản mới. Máy cũ vẫn chơi được trên máy, lưu lên máy chủ lại sau khi lên bản mới.
 - Thêm bài kiểm tự động cho 17 ca chặn còn thiếu (Làng 5 vùng và hai ô vật phẩm); một ca đang đỏ: mảng sàn vùng nằm dưới thảm khu dịch vụ.
 - Làng (bản 1.0.3): bỏ hai ngũ giác vàng ở viền vùng Lâu Đài Nhật Nguyệt vì bé dễ tưởng là đồ nhặt được (K-260101-464).
