@@ -3,7 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
-- Nội bộ (bản 1.0.3, nhiệm vụ đội): thắng xong hiện một hàng huy hiệu vai, mỗi bé một ô (chân dung, số ghế, hình, tên vai; chạm thì đọc tên); dấu vai tạm trên màn chơi và trên vật đổi sang hình mới; một bé thì không hiện, không đụng thưởng hay bản lưu (K-260101-265).
+- Nội bộ (bản 1.0.3, nhiệm vụ đội): thắng xong hiện một hàng huy hiệu vai, mỗi bé một ô (chân dung, số ghế, hình, tên vai; chạm thì đọc tên); dấu vai tạm trên màn chơi và trên vật đổi sang hình mới; một bé thì không hiện, không đụng thưởng hay bản lưu ; bài thử dấu vai qua relay đổi theo hình mới (K-260101-265).
 - Nội bộ (bản 1.0.3, nhiệm vụ đội): vẽ xong hình Xe Mỏ, Cầu Gãy, Tường Đổi Chỗ, Gương Nhật Nguyệt và huy hiệu bốn vai, chưa nối vào màn chơi; mũ trùm Sát Thủ ở tranh chọn trò và icon chiêu cũng bỏ hai chóp nhọn (K-260101-263).
 - Bé đổi sang Hộ Vệ, Dược Sĩ, Sát Thủ: đứng nhìn ngang cầm búa, nồi, vuốt thì vũ khí ngả ra trước, không che mặt nữa (16 cặp); Kem làm Sát Thủ có mũ tím sáng hơn, tách rõ khỏi áo (K-260101-125).
 - Mũ trùm Sát Thủ thành mũ tròn, bỏ hai chóp nhọn giống tai mèo (cả hình nhân vật và chân dung); ba đám băng của chiêu băng mốc 50 (gậy) xếp lại cho khỏi giống trái tim; bỏ hình trái tim không dùng (K-260101-151).
