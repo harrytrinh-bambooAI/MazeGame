@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { underDrawer } from '@/app/drawerCover';
 import type { Store } from '@/app/store';
+import { hintText } from '@/domain/input/controlHint';
 import { controlMode, onTouchDetected, type TouchSetting } from '@/app/touch';
 
 /** Chế độ điều khiển đang dùng (bàn phím / cảm ứng / tay cầm); cắm hay rút tay cầm thì đổi ngay (IN-49). */
@@ -12,6 +13,12 @@ export function useControlMode(setting: TouchSetting | undefined) {
     return onTouchDetected(f);
   }, [setting]);
   return mode;
+}
+
+/** Đổi câu nhắc phím theo cách chơi đang dùng; đổi cách chơi thì vẽ lại (K-260101-422). */
+export function useSay(setting: TouchSetting | undefined) {
+  const mode = useControlMode(setting);
+  return (text: string) => hintText(text, mode);
 }
 
 export function useStore<T extends object, R>(store: Store<T>, select: (s: T) => R): R {

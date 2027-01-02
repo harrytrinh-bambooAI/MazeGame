@@ -83,7 +83,7 @@ describe('thẻ thu gọn khi có việc đội', () => {
     expect(t.text.startsWith('◇ việc một\n◇ việc hai\nTìm chìa')).toBe(true);
     expect(t.getWrappedText().length).toBeLessThanOrEqual(4);
   });
-  it('gợi ý đang hiện trong thẻ cũng tính vào 4 dòng, thẻ không phình xuống nút vật phẩm', () => {
+  it('gợi ý đang hiện trong thẻ cũng tính vào số dòng, thẻ không phình xuống nút vật phẩm (K-417: trần 5 dòng)', () => {
     expect(card(['◇ việc một', '◇ việc hai'], main, 40, 2).text).toBe('◇ việc một\n◇ việc hai');
   });
   it('việc đội đã chiếm chỗ thì bỏ câu chìa / cửa (hàng hình vẫn báo chìa, cửa), không cắt «…»', () => {

@@ -851,7 +851,7 @@ export class MazeScene extends Phaser.Scene {
   private watchPlazaTaps() {
     const downs = new Map<number, { x: number; y: number; t: number }>();
     const down = (e: PointerEvent) => {
-      if (e.target === this.game.canvas || (e.target instanceof Element && e.target.classList.contains('tj-zone'))) downs.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.timeStamp });
+      if (!e.button && (e.target === this.game.canvas || (e.target instanceof Element && e.target.classList.contains('tj-zone')))) downs.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.timeStamp });
     };
     const up = (e: PointerEvent) => {
       const q = downs.get(e.pointerId);
@@ -1076,7 +1076,7 @@ export class MazeScene extends Phaser.Scene {
   /** Nghe chạm nhanh lên canvas / vùng cần ảo (lớp DOM che nửa trái màn). Trả hàm hủy; scene tắt thì tự hủy. */
   private watchMateTaps(): () => void {
     let d: { id: number; x: number; y: number; t: number } | null = null;
-    const ok = (e: PointerEvent) => e.target === this.game.canvas || (e.target instanceof Element && e.target.classList.contains('tj-zone'));
+    const ok = (e: PointerEvent) => !e.button && (e.target === this.game.canvas || (e.target instanceof Element && e.target.classList.contains('tj-zone')));
     const down = (e: PointerEvent) => {
       d = ok(e) ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp } : null;
     };
@@ -2295,7 +2295,9 @@ export class MazeScene extends Phaser.Scene {
   /** Món dùng trong mê cung có tác dụng không (hỏi TRƯỚC khi trừ món). */
   private probeUse(type: 'speed' | 'shield' | 'vision'): boolean | Promise<boolean | null> {
     // AC-VP-6-4: ở Làng không dùng; AC-VP-6-1: còn tác dụng thì không dùng thêm (không làm mới).
-    if (this.isVillage || this.itemActive(type)) return false;
+    // AC-VP-4-8 (PD-1200): Phòng Đố Vui không quái, không món nào dùng như ở Làng. AC-VP-4-7: màn tính giờ có bóng ma không dùng giày gió.
+    const level = this.data_.levelId;
+    if (this.isVillage || isQuizLevel(level) || (type === 'speed' && raceKindOf(level)) || this.itemActive(type)) return false;
     if (type === 'vision') return true;
     // K-746: khách chỉ dùng được khi chủ phòng đã gửi `wb` (hiểu Giày Gió).
     const client = this.clientLink;
