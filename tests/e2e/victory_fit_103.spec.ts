@@ -12,6 +12,7 @@ const win = (page: Page, n: number, withRoles: boolean, guest: boolean) =>
   page.evaluate(
     async ([n, withRoles, guest]) => {
       const app = window.__mca!.app as unknown as { store: { set(p: unknown): void }; character: { unlockedRegions: string[] }; lobbySess: unknown };
+      await import('/src/ui/lobby.tsx' as string); // như ván thật: phiên phòng do sảnh tạo nên lobby.css (👢 ✔✖) đã nạp
       const { roleBadges } = await import('/src/party/roleBadge.ts' as string);
       const { teamCard } = await import('/src/party/teamCard.ts' as string);
       // Trường hợp rộng nhất: đội trưởng đã mở đủ 5 vùng.
@@ -74,6 +75,10 @@ for (const vp of [
             expect(m.small, 'nút < 44').toEqual([]);
             expect(m.overlaps, 'nút đè nhau').toEqual([]);
             expect(m.clipped, 'chữ bị cắt trong nút').toEqual([]);
+            if (withRoles) {
+              const gap = await panel.evaluate((p) => p.querySelector('.vic-eyebrow')!.getBoundingClientRect().top - p.querySelector('.vic-roles')!.getBoundingClientRect().bottom);
+              expect(gap, 'huy hiệu đè chữ «HOÀN THÀNH»').toBeGreaterThanOrEqual(-0.5);
+            }
           });
         }
   });

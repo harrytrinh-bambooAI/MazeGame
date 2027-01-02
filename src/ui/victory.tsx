@@ -203,13 +203,13 @@ export function Victory({ app }: { app: App }) {
             <div class="vic-maps" role="tablist" data-testid="vic-maps">
               {party.regions.map((r) => (
                 <button key={r.id} class={`chip vic-map${party.region === r.id ? ' selected' : ''}`} data-nav data-testid={`vic-map-${r.id}`} aria-pressed={party.region === r.id} aria-label={`${r.name} · Màn ${r.index}`} onClick={() => party.choose(r.id)}>
-                  {r.index} <small>Cấp {r.range[0]}–{r.range[1]}</small>
+                  {r.index} <small>Cấp <span class="vic-range">{r.range[0]}–{r.range[1]}</span></small>
                 </button>
               ))}
             </div>
           )}
           {pk === 'guest' && playedRegionNext && (
-            <div class="vic-maps" data-testid="vic-maps-guest"><span class="chip vic-map selected" data-testid="vic-map-picked" aria-label={`${playedRegionNext.name} · Màn ${playedRegionNext.index}`}>{playedRegionNext.index} <small>Cấp {playedRegionNext.levelRange![0]}–{playedRegionNext.levelRange![1]}</small></span></div>
+            <div class="vic-maps" data-testid="vic-maps-guest"><span class="chip vic-map selected" data-testid="vic-map-picked" aria-label={`${playedRegionNext.name} · Màn ${playedRegionNext.index}`}>{playedRegionNext.index} <small>Cấp <span class="vic-range">{playedRegionNext.levelRange![0]}–{playedRegionNext.levelRange![1]}</span></small></span></div>
           )}
           {!bigTeam && strip}
           {/* K-284: màn thấp chơi chung đặt hai nút chính cạnh nhau; màn khác khung này không tạo hộp (display: contents). */}

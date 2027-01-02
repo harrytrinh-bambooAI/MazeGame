@@ -121,6 +121,7 @@
 /* IN-08: chọn bản đồ chơi tiếp của đội trưởng */
 .vic-maps { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap }
 .vic-map { min-height: 44px; min-width: 44px }
+.vic-range { white-space: nowrap } /* «1–10» không gãy giữa khoảng số */
 
 /* IN-34: dòng "Đã hoàn thành <màn> · 📜 x/y" ở màn thắng */
 .vic-stage { font-weight: 800; font-size: 15px; color: var(--lime, #9bff3c); line-height: 1.25 }
@@ -139,7 +140,7 @@
 /* US-103H: hàng huy hiệu vai — một hàng ngang hết bề rộng bảng, mọi ô bằng nhau; không hoạt ảnh (giảm chuyển động không cần nhánh riêng). */
 .panel.victory.has-roles:not(.p6) { flex-wrap: wrap; row-gap: 6px; align-content: flex-start }
 .panel.victory.p6.has-roles { grid-template-rows: auto auto minmax(0, 1fr) }
-.vic-roles { flex: 0 0 100%; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); justify-content: center; gap: 6px; padding-right: 52px; /* nút ✖ */ min-width: 0 }
+.vic-roles { flex: 0 0 100%; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); justify-content: center; gap: 6px; padding-right: 52px; /* nút ✖ */ min-width: 0; box-sizing: border-box /* flex-basis 100% gồm cả lề chừa ✖ */ }
 .victory.p6 .vic-roles { padding-right: 0 }
 .vic-role-cell { display: flex; min-width: 0 }
 .vic-role { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 44px; min-height: 44px; padding: 3px 2px; border: 2px solid var(--st); border-radius: 12px; background: #1c2045; color: var(--text); cursor: pointer }
@@ -160,11 +161,12 @@
   .victory.vic-party .vic-ico { font-size: 22px }
   .victory.vic-party:not(.p6) .vic-maps { flex-wrap: nowrap; gap: 3px }
   .victory.vic-party:not(.p6) .vic-map { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1 1 44px; min-width: 44px; padding: 0 1px; line-height: 1 }
-  .victory.vic-party:not(.p6) .vic-map small { font-size: 10px; line-height: 1.05 }
+  .victory.vic-party:not(.p6) .vic-map small { font-size: 11px; line-height: 1.05 }
   .victory.vic-party:not(.p6) .vic-mates { flex-wrap: wrap; gap: 4px 10px; min-height: 44px; padding: 0 }
   .victory.vic-party:not(.p6) .vic-mate { width: auto; height: 44px; gap: 2px }
   .victory.vic-party:not(.p6) .vic-mate .party-ctl.kick { position: static; transform: none; margin: 0 }
-  .victory.vic-party:not(.p6) .vic-crown { left: 18px }
+  .victory.vic-party:not(.p6) .vic-crown { left: 18px; top: -4px } /* -9 px thì 👑 đè chip màn phía trên */
+  .victory.vic-party:not(.p6) .vic-mates:has(.party-ask) .party-ctl.kick { display: none } /* đang hỏi: cất 👢 khác, hàng không xuống dòng */
   .victory.vic-party:not(.p6) .vic-lock { right: auto; left: 22px }
   .victory.p6.vic-party .vic-mates { padding-top: 6px }
   .victory.p6.vic-party .vic-mate { height: 44px }
@@ -178,6 +180,7 @@
   .victory.vic-party .ff-slot { width: 48px; height: 52px; border-radius: 12px }
   .victory.vic-party .ff-slot .ff-goal { font-size: 18px }
   .victory.vic-party .ff-slot .ff { width: 24px; height: 24px }
+  .victory.vic-party.p6.has-roles .vic-left { gap: 3px } /* đội 6 có huy hiệu: cột trái không trồi lên đè «HOÀN THÀNH» */
   .victory.vic-party .vic-roles { gap: 4px }
   .victory.vic-party .vic-role { gap: 0; padding: 1px 2px }
 }
