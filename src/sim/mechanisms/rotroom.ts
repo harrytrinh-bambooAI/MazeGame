@@ -172,7 +172,7 @@ registerMechanism({
       r.rot = (((r.rot + t.delta) % 4) + 4) % 4;
       // Vị trí cuối quay đúng k·90° (dùng phép quay nguyên để không trôi số thực).
       const c = center(r.spawn);
-      for (const m of t.carried) {
+      for (const m of t.carried ?? []) {
         let dx = m.start.x - c.x;
         let dy = m.start.y - c.y;
         for (let i = 0; i < ((t.delta % 4) + 4) % 4; i++) [dx, dy] = rotCW(dx, dy);
@@ -180,7 +180,7 @@ registerMechanism({
         m.pos().y = c.y + dy;
       }
       apply(r);
-      for (const m of t.carried) unstick(r, m.pos(), m.radius);
+      for (const m of t.carried ?? []) unstick(r, m.pos(), m.radius);
       // Ai không được chở mà bước lên đĩa giữa lúc xoay cũng không bị kẹt.
       for (const h of w.heroes) unstick(r, h.pos, h.radius);
       for (const e of w.enemies) if (e.alive && Math.abs(Grid.tileOf(e.pos.x) - r.cx) <= 2 && Math.abs(Grid.tileOf(e.pos.y) - r.cy) <= 2) unstick(r, e.pos, e.radius);
@@ -219,6 +219,8 @@ registerMechanism({
             finishTurn(r);
             continue;
           }
+          // K-260101-46: ảnh mạng không mang danh sách người đang được chở → máy vừa lên chủ phòng giữa lúc xoay có `carried` trống.
+          r.turn.carried ??= [];
           // Chở người/quái trên đĩa theo góc hiện tại (bỏ qua bước đi của họ trong lúc xoay).
           const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
           const ang = r.turn.delta * e * (Math.PI / 2);

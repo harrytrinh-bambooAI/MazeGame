@@ -41,6 +41,8 @@ registerMechanism({
       pendingClose: false,
     }));
     for (const v of valves) for (const s of v.gates) w.grid.set(s.tx, s.ty, Tile.Gate);
+    // K-260101-46: nhớ cần phía trong từ lúc dựng màn — ảnh mạng cắt `data` của cần, đọc lại ở máy khách là mất.
+    const inner = new Set(spawns.filter((s) => s.kind === 'vlever' && s.data?.opens === undefined).map((s) => s.id));
     const occupied = (world: World, v: Valve) =>
       v.gates.some((s) => {
         const c = center(s);
@@ -98,7 +100,7 @@ registerMechanism({
           if (v.open || !v.gates[0]) continue;
           const g = v.gates[0];
           const worth = world.chests.some((c) => !c.opened && !c.hidden && Math.hypot(c.spawn.tx - g.tx, c.spawn.ty - g.ty) <= 8);
-          for (const l of v.levers) if (l.data?.opens === undefined || worth) out.push({ tx: l.tx, ty: l.ty, label: 'Cần gạt van', interact: true });
+          for (const l of v.levers) if (inner.has(l.id) || worth) out.push({ tx: l.tx, ty: l.ty, label: 'Cần gạt van', interact: true });
         }
         return out;
       },

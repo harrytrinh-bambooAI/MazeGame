@@ -12,6 +12,10 @@ export type SunMoon = 'sun' | 'moon';
 export interface SunMoonInstance extends MechanismInstance {
   phase: SunMoon;
   doors: { tx: number; ty: number; when: SunMoon; closed: boolean }[];
+  /** K-260101-46: đĩa chủ phòng đang chỉ (chỉ số trong các `pdisk`, -1 = không chỉ) — phụ thuộc chỗ đội đã đi qua nên máy khách không tự tính được. */
+  hint: number | null;
+  /** Lúc đổi pha gần nhất (giờ sim), cho thời gian chờ của chỉ dẫn. */
+  toggledAt: number | null;
 }
 
 registerMechanism({
@@ -89,6 +93,8 @@ registerMechanism({
     const inst: SunMoonInstance = {
       phase: 'sun',
       doors,
+      hint: null,
+      toggledAt: null,
       update(w: World) {
         let changed = false;
         for (const d of doors) {
@@ -110,7 +116,10 @@ registerMechanism({
           w.refreshFlow(true);
           w.vision.bakeStatic();
         }
-        if (w.tick % 20 === 0) analyse(w);
+        if (w.tick % 20 === 0) {
+          analyse(w);
+          inst.hint = blocked && bestDisk ? disks.indexOf(bestDisk) : -1;
+        }
       },
       netRefresh(w: World) {
         if (inst.phase !== seenPhase) {
@@ -122,12 +131,19 @@ registerMechanism({
           seenSlot = slot;
           analyse(w);
         }
+        // Chủ phòng bản cũ không gửi (null) → giữ kết quả tự tính.
+        if (inst.hint !== null) {
+          bestDisk = disks[inst.hint] ?? null;
+          blocked = !!bestDisk;
+        }
+        if (inst.toggledAt !== null) lastToggle = inst.toggledAt;
+        cacheToggle = lastToggle; // lên chủ phòng thì giữ đĩa đang chỉ
       },
       interact(w: World, near) {
         const d = disks.find(near);
         if (!d || otherNear(w, near)) return false; // cửa khóa / rương / lối thoát ở gần được ưu tiên
         if (w.time - lastToggle < TOGGLE_COOLDOWN_MS) return true; // chống bấm dồn (cửa cần thời gian đổi)
-        lastToggle = w.time;
+        lastToggle = inst.toggledAt = w.time;
         inst.phase = inst.phase === 'sun' ? 'moon' : 'sun';
         w.emit({ type: 'bossFx', fx: 'disk', x: center(d).x, y: center(d).y, radius: inst.phase === 'sun' ? 1 : 0 });
         return true;
