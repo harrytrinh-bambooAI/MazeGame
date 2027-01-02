@@ -101,8 +101,14 @@ async function settle(p: Page) {
     return w.__same >= 5;
   }, null, { timeout: 60_000, polling: 'raf' });
 }
+/** Máy khách → máy chủ phòng: chỉ chủ phòng dời được anh hùng (`partyMove` ở khách không làm gì). */
+const hostOf = new WeakMap<Page, Page>();
+/** Mã phòng của đội (máy chủ phòng ở trong Làng không còn giữ `lobbySess`). */
+const roomOf = new WeakMap<Page, string>();
 async function goto(p: Page, tx: number, ty: number) {
-  await p.evaluate(([x, y]) => (window.__mca!.party() ? window.__mca!.partyMove((window.__mca!.maze() as any).mySeat, x!, y!) : window.__mca!.teleport(x!, y!)), [tx, ty] as const);
+  const host = hostOf.get(p);
+  if (host) await host.evaluate(([seat, x, y]) => window.__mca!.partyMove(seat!, x!, y!), [await p.evaluate(() => (window.__mca!.maze() as any).mySeat as number), tx, ty] as const);
+  else await p.evaluate(([x, y]) => (window.__mca!.party() ? window.__mca!.partyMove((window.__mca!.maze() as any).mySeat, x!, y!) : window.__mca!.teleport(x!, y!)), [tx, ty] as const);
   await p.waitForFunction(([x, y]) => { const h = window.__mca!.maze()!.world.hero; return Math.floor(h.pos.x / 64) === x && Math.floor(h.pos.y / 64) === y; }, [tx, ty] as const, { timeout: 30_000 });
   await frames(p, 4);
   await settle(p);
@@ -1124,6 +1130,8 @@ async function party(browser: Browser, n: number, o: { sizes?: { width: number; 
   const q = n > 3 ? '&party=6' : '';
   for (let i = 0; i < n; i++) team.push(await player(browser, guestName[i]!, { query: q, size: o.sizes?.[i], ...(i === 0 ? { setup: o.setup ?? openAll } : {}) }));
   const code = await create(team[0]!.page);
+  roomOf.set(team[0]!.page, code);
+  for (const p of team.slice(1)) hostOf.set(p.page, team[0]!.page);
   for (const p of team.slice(1)) await join(p.page, code);
   await slow(team[0]!.page.getByTestId('lobby-start')).toHaveAttribute('aria-disabled', 'false');
   await team[0]!.page.getByTestId('lobby-start').tap();
@@ -1216,7 +1224,7 @@ test.describe('nhiều máy', () => {
   test('TC-103L-2-8-5: khách mở từ biểu tượng vào «Cùng bạn», đội trưởng chọn ván: hai máy vào cùng ván; bé đang chờ ⏳ mở / đóng vẫn giữ phiên', async ({ browser }) => {
     const [A, B] = (await party(browser, 2)) as [P, P];
     const C = await player(browser, 'Kem');
-    await join(C.page, await A.page.evaluate(() => (window.__mca!.app as any).lobbySess.room.code as string));
+    await join(C.page, roomOf.get(A.page)!);
     await slow.poll(() => C.page.evaluate(() => !!(window.__mca!.app as any).lobbySess)).toBe(true);
     if (await C.page.evaluate(() => window.__mca!.maze()?.world.level.id === 'village')) {
       await tapPlaza(C.page);
