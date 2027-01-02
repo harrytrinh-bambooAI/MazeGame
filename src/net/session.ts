@@ -187,7 +187,7 @@ export class LanSession {
   /** V1c: phiên này đã chơi một ván trong phòng. */
   private played = false;
   private lastGroup = new Set<number>();
-  /** Ghế trong nhóm của ván liền trước (chủ phòng xét bé bấm «↩ Về đội»). */
+  /** Ghế đã chơi trong phòng và còn giữ chỗ (chủ phòng xét bé bấm «↩ Về đội»). */
   get lastParty(): ReadonlySet<number> {
     return this.lastGroup;
   }
@@ -445,8 +445,8 @@ export class LanSession {
     this.room = reduceRoom(this.room, ev);
     if (this.room.phase === 'started' && wasHost >= 0 && this.room.host !== wasHost) this.exHosts.add(wasHost);
     const { phase, waiting, party, members, code, startInfo: g, lateAt } = this.room;
-    // K-147: ván một ghế (giữ chỗ cho bạn vắng) không làm bạn đó thôi là bé của đội.
-    if (before.length && !party.length) this.lastGroup = new Set(before.length > 1 ? before : [...before, ...this.lastGroup]);
+    // K-147, K-248: ván không có bạn vắng (một hay nhiều ghế, mấy ván liền) không làm bạn đó thôi là bé của đội; rời phòng / số đổi người thì bỏ (dưới).
+    if (before.length && !party.length) this.lastGroup = new Set([...before, ...this.lastGroup]);
     // Số ghế đổi người thì không còn là bé của ván trước.
     if (ev.type === 'server' && (ev.msg.t === 'join' || ev.msg.t === 'leave')) this.lastGroup.delete(ev.msg.seat);
     if (ev.type === 'leave' || ev.type === 'connecting') {

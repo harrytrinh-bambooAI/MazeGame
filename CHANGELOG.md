@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Chơi chung từ 3 bé: bạn vắng qua hai mê cung liền, nối lại trong hạn thì nút ↩ Về đội vẫn đưa được bạn vào (Justin, K-260101-248).
 - Chơi chung: màu và số của mỗi bé theo chỗ ngồi trong phòng suốt ván, trên đầu bé, bản đồ nhỏ, màn thắng và Thẻ Đội giống nhau; bạn vào hay rời không làm ai đổi màu (Justin, K-260101-199, L-5, L-7).
 - Nội bộ (bản 1.0.1, tổ từ 4 bé): sảnh không ghi số cho bé đang chờ ⏳ (K-260101-199, L-8).
 - Nội bộ (bản 1.0.1, tổ từ 4 bé): hai bé cùng bấm ↩ khi còn một chỗ thì bé chưa vào được sẽ vào khi có chỗ trống lại (K-260101-199, L-9).
