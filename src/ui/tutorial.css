@@ -173,6 +173,7 @@ body.touch-on .coach-bubble { left: var(--tc-free-l, 25%); right: var(--tc-free-
 @media (prefers-reduced-motion: reduce) { .coach-ring, .coach-arrow svg, .coach-hand, .coach-hand.drag { animation: none; } .coach-hand { transform: translate(8px, 10px); } }
 .coach.static .coach-ring, .coach.static .coach-arrow svg, .coach.static .coach-hand, .coach.static .coach-hand.drag { animation: none; }
 .coach.static .coach-hand { transform: translate(8px, 10px); }
+@media (prefers-reduced-motion: reduce) { .coach-tick { animation: none; } }
 
 /* giảm chuyển động: tranh chỉ còn khung kết quả (pha 3), tĩnh */
 @media (prefers-reduced-motion: reduce) {

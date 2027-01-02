@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bật «giảm chuyển động»: nút bấm, vòng chỉ chỗ đặt ngón, dấu ✔ hướng dẫn và nút đóng không còn trượt hay nảy; vòng giữ nút đầy dần theo bốn nấc; bé và quái trúng đòn không chớp trắng mà ám màu cam đậm đứng yên (K-260101-276).
 - Nội bộ (bản 1.0.3): thêm bài kiểm trình duyệt cho công tắc giảm chuyển động, Balo và danh hiệu; bài nhiệm vụ đội kiểm danh hiệu theo cách tính thưởng.
 - Bản 1.0.3: Bộ sưu tập (mục Kỷ vật) hiện thêm các danh hiệu bé đã có: Người Thắp Hai Đèn, Người Đưa Thư, Người Giữ Cổng, Người Giữ Đèn.
 - Bản 1.0.3: mở Balo lần đầu không còn ô trống chờ hình bé (hình được nạp sẵn lúc vào chơi).

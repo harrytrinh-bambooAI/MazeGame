@@ -101,6 +101,7 @@ button.btn.primary:disabled { background: #2a2d55; border-color: var(--line); co
 }
 .btn.close-x, .btn.close-x.dlg, .btn.close-x.inbar, .btn.pc-x { position: absolute; top: 0; right: 0; width: 44px; min-width: 44px; height: 44px; min-height: 44px; margin: 0; padding: 0 6px 0 0; box-sizing: border-box; display: flex; align-items: center; justify-content: flex-end; font-size: 24px; line-height: 1; z-index: 5 }
 .btn.close-x, .btn.pc-x, .rn-btn.rn-x, .coach-bubble .coach-skip, .tr-btn.icon.tr-x { color: #fff; opacity: .7; text-shadow: 0 0 2px #000, 0 1px 3px #000, 0 0 8px #000c; transition: opacity .12s }
+@media (prefers-reduced-motion: reduce) { .btn.close-x, .btn.pc-x, .rn-btn.rn-x, .coach-bubble .coach-skip, .tr-btn.icon.tr-x { transition: none; } }
 .btn.close-x:hover, .btn.close-x:focus-visible, .btn.close-x:focus, .btn.pc-x:hover, .btn.pc-x:focus-visible, .rn-btn.rn-x:hover, .rn-btn.rn-x:focus-visible, .coach-bubble .coach-skip:hover, .coach-bubble .coach-skip:focus-visible, .tr-btn.icon.tr-x:hover, .tr-btn.icon.tr-x:focus-visible {
   opacity: 1; text-shadow: 0 0 2px #000, 0 0 10px var(--cyan);
 }

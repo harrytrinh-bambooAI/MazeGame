@@ -16,7 +16,7 @@ import { enemyTargetAlpha, stepEnemyFade } from './enemyFade';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-export const CALM_HIT_TINT = 0xffb38a;
+export const CALM_HIT_TINT = 0xff7a2e; // cam đậm: đọc được trên nền cả năm vùng (K-274)
 const CALM_HIT_MS = 300;
 
 abstract class BaseView {

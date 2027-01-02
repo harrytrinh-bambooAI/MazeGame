@@ -1436,7 +1436,7 @@ export class MazeScene extends Phaser.Scene {
           if (mine && !app.store.get().settings.reduceMotion) this.cameras.main.flash(250, 255, 40, 40);
         }
         if (mine) this.shake(ev.lethal ? 240 : 120, ev.lethal ? 0.01 : 0.004);
-        (this.heroViews[seat ?? this.mySeat] ?? this.heroView).flash(now, 70);
+        (this.heroViews[seat ?? this.mySeat] ?? this.heroView).flash(now, 70, !!app.store.get().settings.reduceMotion);
         if (mine) {
           haptic(app.store.get().settings, [30, 30, 40]);
           this.events.emit('heroHurt');
