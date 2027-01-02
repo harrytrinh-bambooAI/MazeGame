@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Thiết kế Làng (bản 1.0.3): spec v1.02 sau khi soát bản dựng, vào Làng thấy trọn biểu tượng giữa, cổng đã mở phải sáng khác cổng khoá; chưa sửa vào game (K-260101-373).
 - Thu giọng hai câu chỉ đường của Làng mới: đi theo lối sáng nhất, hoặc chạm biểu tượng ở giữa.
 - Bài kiểm chiêu Dược Sĩ theo luật hệ mới: chiêu Y dược đứng ngoài hai vòng hệ.
 - Tắt «Nút cảm ứng» vẫn đổi được món: giữ phím H/U (hoặc L2/L1) là bảng hiện. Bình máu và bình năng lượng hết vẫn phân biệt được bằng màu.

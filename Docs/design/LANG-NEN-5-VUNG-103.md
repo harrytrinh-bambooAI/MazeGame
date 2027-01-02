@@ -1,8 +1,8 @@
-Phiên bản: v1.01 · 2027-01-02
+Phiên bản: v1.02 · 2027-01-02
 
 # Design spec — Làng: sàn 5 vùng, biểu tượng giữa, 5 lối (1.0.3)
 Mẫu: mẫu design_spec v1.01 (giữ dòng này; `scripts/check_design_spec.py` dựa vào đây để kiểm)
-Thẻ K-260101-324, K-260101-360 · (Designer) Heather (DES-2).
+Thẻ K-260101-324, K-260101-360, K-260101-373 · (Designer) Heather (DES-2).
 - Mục tiêu: nhìn sàn là biết đang ở phía vùng nào; đứng giữa làng chọn được mọi cổng; theo lối màu tới đúng cổng.
 - Nguồn: lời chủ dự án 02/01/2027 (hai tin, ảnh `harry-goc.png`, `harry-pc-rung.jpg`); mã `origin/wip/103-next` @ `3f3baa3f`; `LANG-BIEN-KHU-103.md`.
 - **Đã duyệt 02/01/2027 18:44: mức A.** Mức B bỏ, không dựng.
@@ -64,6 +64,9 @@ Chữ trên canvas luôn có viền mực đang có, nên nền của chữ là 
 | N3 Năm lối | Lối đích | `size/lane-hot`, `time/arrow` | Viền trắng, mũi tên 0,7 cách 96, chạy. Vẽ sau cùng | Giảm chuyển động: mũi tên đứng yên, mũi đầu cách 62; vẫn nổi nhờ viền trắng, bề rộng và vòng trắng ở đầu lối | N/A: hình trang trí | Một lối duy nhất có viền trắng |
 | N3 Năm lối | Lối thường | `size/lane` | Mũi tên 0,4, cách 192, alpha 0,8, đứng yên | Đã mở | N/A: hình trang trí | Dịu hơn, không tranh mắt |
 | N3 Năm lối | Lối khoá | `size/lane-off` | Không mũi tên | Chưa mở: huy hiệu tint #6A6F8C + `icons_ui/lock` cỡ 29 ở góc phải dưới (lệch +15, +14). Cổng khoá: thêm `icons_ui/lock` cỡ 32 giữa cổng, lệch +6 xuống dưới, độ sâu ngay trên cổng | N/A: hình trang trí | AC-103L-3-5: cổng khoá có ổ khoá |
+| N2 Bệ biểu tượng | Khung nhìn lúc vào Làng | `size/plaza` | Độ lệch dọc của khung nhìn lúc vào = lớn hơn giữa 30 và (y của bé − 544 − 96); ô sinh ra (13,11) ra **96** (đang là 30). Bé rời tâm bệ quá 5 ô (320) theo x hoặc y thì về 30 và giữ 30 tới khi ra khỏi Làng | Tâm bệ luôn nằm trên giữa màn 96 đơn vị, đủ 6 ghế chơi chung. Chỉ Làng; mê cung giữ 30 | N/A: chỉ là khung nhìn | AC-103L-2-1: hàng nút trên che logo. Không đổi ô sinh ra (AC-103L-4-4), không đổi HUD |
+| N2 Bệ biểu tượng | Chữ trên nút Dùng | nút có sẵn | Đứng sát bệ: «Chọn» | Câu nhắc dưới màn vẫn ghi đủ «Chọn cổng» | button «Chọn cổng» | «Chọn cổng» rộng 69 px ở 667, nút 61 px (68 px khi sáng) nên bị cắt; một chữ như «Mở», «Nói», «Gạt» |
+| N3 Năm lối | Hình cổng | `exit_open`, `exit_closed` | Vùng đã mở (`regionOpen`): `exit_open` màu cổng. Vùng khoá: `exit_closed` + ổ khoá. Cùng điều kiện với lối | Đang dựng: chỉ Rừng dùng `exit_open` | N/A: hình có sẵn | Cổng đã mở mà vẽ tối thì giống cổng khoá, thân chỉ 1,3–2,3 so với sàn |
 | N3 Năm lối | Huy hiệu đầu lối `head_<vùng>` | N/A: giữ màu gốc | Ở điểm đầu lối, 48; lối đích 60 kèm vòng trắng r 34 nét 4 | Mở, khoá, đích | N/A: hình trang trí | Cùng hình với biển vùng nên không chỉ dựa vào màu |
 
 Mở màn chọn cổng: gọi `app.openJourneys(<vùng của lối đích>)`; không có lối đích thì không kèm vùng, màn tự đứng ở vùng đang chọn. Gọi ở `MazeScene` khi `nearbyInteractable()` trả null; không thêm sự kiện vào `src/sim`. NPC và cổng ở gần luôn được ưu tiên. Bệ nằm trên 9 ô vốn đã chặn nên không cản thêm đường. Làng chung: mỗi máy tự mở màn của mình.
@@ -192,6 +195,7 @@ Chấm AC-103L-1-5 theo số ghi trong bảng, làm tròn một chữ số, cho 
 
 - NPC chỉ đứng trên thảm của mình nên mỗi NPC có một số cho mỗi kiểu. Năm NPC dịch vụ đứng ở chỗ sàn pha: lấy số thấp hơn giữa hai loại sàn. Cua Xe Khoan và Nấm Lò Phản Ứng chưa có hình riêng nên không đo.
 - **Chữ:** trắng trên viền mực 18,2; thấp nhất trong các nhãn NPC và cổng là Thành Cổ 6,5. Đạt ở mọi sàn vì viền mực luôn đi kèm.
+- **Cổng so với sàn vùng:** màu cổng mở (`exit_open`) thấp nhất 3,5 (Đầm, Thành Cổ kiểu Gốc). Cổng khoá cố ý tối, thân 1,0–2,2; nhận ra nhờ ổ khoá vàng (thấp nhất 6,3) và nhãn tên.
 - **Lối, biển, huy hiệu:** thấp nhất 3,1 (biển Đổi Nghề hoặc Xưởng trên sàn làng Gốc). Đạt.
 - **Nhiễu sàn** (sáng nhất chia tối nhất trong một ô): sàn vùng 1,05–1,54, đều thấp hơn sàn làng Gốc 1,70.
 
@@ -214,6 +218,7 @@ Kiểu Neon và Nhà Cây không cần atlas mới.
 3. Bé mới: 1 lối đích, 4 lối khoá, 4 cổng có ổ khoá. Nhiệm vụ trỏ vùng chưa mở: 0 lối đích. Mở đủ 5 vùng, nhiệm vụ ở Đầm: 1 lối đích, 4 lối thường.
 4. Đứng ở ô sinh ra (13,11): nút Dùng chưa sáng. Bước lên một ô (13,10): sáng, bấm ra màn Hành trình. Ô chéo góc (11,10): không sáng. Chạm bệ 0,4 giây, trượt 11 px: mở; 0,5 giây hoặc trượt 12 px: không mở. Đứng cạnh Bệ hoặc NPC: Dùng vẫn nói với NPC.
 5. Đổi ba kiểu ở Căn cứ: sàn vùng, bệ, lối còn đủ.
+   Vào Làng ở 667×375 và 932×430: logo và tấm Rừng nằm hẳn dưới hàng nút trên (667: logo y 88–157, nút hết ở 64; 932: 101–180, nút hết ở 73), cả 6 ghế. Tới cổng Mỏ ở 932: khung nhìn đã về 30, ô bình không đè cổng. Mở đủ 5 vùng: 5 cổng sáng.
 6. Giảm chuyển động: không gì chạy, lối đích vẫn là lối duy nhất có viền trắng.
 7. `src/sim` không đổi; golden không đổi.
 
@@ -245,11 +250,13 @@ Sàn Neon 23, 29, 56 giống nhau ở cả 5 vùng; tường sáng gấp **5,9 l
 | DQ-2 | N2 | Bỏ cột 5 màu, chuyển tin thành chấm trắng | Được | PO (Mia) | CHỐT, PD-1167 |
 | DQ-3 | N2 | Chạm bệ từ xa có mở màn chọn cổng không | Có, ≤ 0,4 giây, < 12 px | PO (Mia) | CHỐT, PD-1168 |
 | DQ-4 | N3 | Nhiệm vụ trỏ vùng chưa mở | Không lối nào là đích | PO (Mia) | CHỐT, PD-1169 |
-| DQ-5 | N3 | US ghi «đường đi giữ `GATE_PATHS`», spec đổi năm đường. Giữ năm đường cũ thì đoạn đầu chồng nhau và lối Mỏ đi dưới biển Đổi Nghề | Dùng năm đường ở mục 5.3, đúng ảnh đã duyệt | PO (Mia) | TẠM |
+| DQ-5 | N3 | US ghi «đường đi giữ `GATE_PATHS`», spec đổi năm đường. Giữ năm đường cũ thì đoạn đầu chồng nhau và lối Mỏ đi dưới biển Đổi Nghề | Dùng năm đường ở mục 5.3, đúng ảnh đã duyệt | PO (Mia) | CHỐT, PD-1190: theo mục 5.3 |
+| DQ-6 | N3 | Cổng vùng khoá tối hơn mức 3:1 của AC-103L-1-4, có cần sáng lên không | Không: ổ khoá vàng và nhãn đã đạt, tối để khác cổng mở | PO (Mia) | TẠM |
 
 ## 13. Căn cứ quyết định
 Đã đọc mã vẽ Làng, màn Hành trình, ba kiểu bản đồ; dựng thử trong game thật ở 667×375 và 932×430. Chọn lấy lại ô sàn của vùng thay vì vẽ mới để bé gặp đúng chất liệu khi vào mê cung. Mép lục giác thay cho mờ dần vì hợp nét viền đậm và trùng dáng logo. Kéo năm sàn về cùng độ đậm vì sàn Đầm gốc sáng gấp đôi, đặt cạnh nhau sẽ chói. Chưa kiểm: máy thật, tay cầm, Làng chung nhiều bé, số lượt vẽ đo bằng máy, bản 3D. Tin cậy: cao với sàn và lối (đã thấy trong game), khá với cách bấm bệ (chưa có mã).
 
 ## Lịch sử
+- v1.02 · 2027-01-02 · (Designer) Heather · sau soát bản dựng K-260101-373: khung nhìn lúc vào Làng lệch 96, cổng đã mở dùng hình mở, nút ghi «Chọn»; DQ-5 chốt, thêm DQ-6.
 - v1.01 · 2027-01-02 · (Designer) Heather · chỉ còn mức A (chủ dự án duyệt), bản đồ ô đối chiếu, atlas gọn; ngưỡng chạm, chấm trắng, không lối đích khi vùng chưa mở (PD-1167..1169); ổ khoá ở cổng (AC-103L-3-5); bảng tương phản từng nghề, từng NPC; K-260101-360.
 - v1.00 · 2027-01-02 · (Designer) Heather · bản đầu, K-260101-324.
