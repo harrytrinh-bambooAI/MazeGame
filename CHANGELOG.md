@@ -4,10 +4,19 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Nội bộ (bản 1.0.3, Phòng Đố Vui, đang khoá, thử bằng `?quiz`): thêm cách chơi 🧩 Đố Vui trong phòng cho 1 tới 6 bé: xoay 2 gương, bật 3 đèn theo số (bấm sai thì tắt, làm lại), xong cả hai thì cổng mở, cả đội ra cổng là thắng; không quái, không thưởng; đội trưởng chơi lại được; rớt mạng nối lại vẫn thấy đúng (K-260101-302).
+- Mẫu thiết kế (bản 1.0.3): thẻ giới thiệu boss 1,5 giây, có hình và tên boss, không che nút và không dừng game (chưa nối vào game) (K-260101-298, #58).
+- Hình mới và mẫu thiết kế cho Làng (bản 1.0.3): 12 biển khu, thảm màu mỗi khu, lối sáng dẫn tới cổng (hình đã sẵn, chưa nối vào game) (K-260101-298, #60).
+- Mẫu thiết kế (bản 1.0.3): vàng và đồ bay vào ô vàng, nút Balo thay cho chữ; lên cấp có vòng sáng trên nhân vật và số cấp to (chưa nối vào game) (K-260101-298, #63).
+- Xe Mỏ Hộ Tống: đã đo số quái phục ở ga cho đội 1–6 bé (cấp 20), giữ nguyên số hiện tại (Docs/balance/XE-MO-QUAI-PHUC.md).
+- Nội bộ (bản 1.0.3): viết bài trình duyệt cho «Cầu Gãy», «Tường Đổi Chỗ», «Gương Nhật Nguyệt»; chưa chạy trên trình duyệt (K-260101-314, N15).
+- Nội bộ (bản 1.0.3): viết bài trình duyệt cho «Xe Mỏ Hộ Tống» (một máy, hai máy, tải lại, vào giữa ván, đổi đội trưởng, đứt mạng lúc xong, máy bản cũ); chưa chạy trên trình duyệt (K-260101-313, N14).
+- «Gương Nhật Nguyệt» (bản 1.0.3): phải là hai bạn gạt hai đĩa khác nhau; hai bạn cùng gạt một đĩa thì chưa xong (K-260101-313).
 - Nội bộ (bản 1.0.3): bài luật cho nhiệm vụ đội «Gương Nhật Nguyệt» (1 tới 6 bé, hai đĩa trong 1,5 giây với hai bé bất kỳ, đổi đội trưởng lúc đang gạt dở, bạn rớt ở mọi bước, cỡ tin mạng) (K-260101-309, N11).
 - Nội bộ (bản 1.0.3): bài luật cho hai nhiệm vụ đội «Cầu Gãy» và «Tường Đổi Chỗ» (1 tới 6 bé, bạn rớt ở mọi bước, ngã, tường đã neo thấy đúng trên máy vào sau, cỡ tin mạng) (K-260101-309, N10).
 - Nhiệm vụ đội ba vùng và Xe Mỏ (bản 1.0.3): chạm vào vật của vai bạn thì vật rung nhẹ trên máy của mình; tắt khi bật giảm chuyển động (K-260101-309, N8).
 - Bài kiểm sảnh chơi chung theo kịp cách nhận thưởng mới (chỉ sửa bài, game không đổi).
+- Nội bộ (bản 1.0.3): bộ đo cân bằng dùng đúng luật hệ trong game, đo được tới 6 bé và tự chấm từng mục Đạt / Không đạt; game không đổi (K-260101-306).
+- Sửa lỗi: lướt đánh và Sấm Rền lên trùm giờ ăn thưởng bộ đồ theo hệ như mọi đòn khác (chỉ khi ván bật hệ; công tắc còn tắt nên game chưa đổi) (K-260101-304).
 - Nội bộ (bản 1.0.3, bật hệ): khi ván bật hệ, quái có vòng màu dưới chân và hình hệ trên đầu (bản thường và bản 3D), đứng yên, mỗi hệ một hình. Công tắc hệ vẫn tắt, game không đổi (K-260101-305).
 - Nội bộ (bản 1.0.3, bật hệ): cả phòng cùng bật hoặc cùng tắt hệ; máy thiếu thì cả ván chơi như cũ; vào giữa ván, tải lại, đổi chủ phòng đều theo ván đang chạy. Công tắc hệ vẫn tắt, game không đổi (K-260101-305).
 - Giọng đọc mới: tên và câu giới thiệu của các nhiệm vụ đội, tên bốn vai ở màn thắng, câu nhắc về hệ nguyên tố (25 câu).

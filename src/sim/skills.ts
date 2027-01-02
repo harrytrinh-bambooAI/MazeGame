@@ -183,7 +183,7 @@ registerSkill('slam', {
     if (dmg > 0 && b?.alive && !b.invulnerable && Math.hypot(b.pos.x - h.pos.x, b.pos.y - h.pos.y) <= r + b.radius) {
       const exposed = b.exposed;
       const cm = w.critMulFor(h.seat);
-      const got = b.takeHit(w, Math.round(dmg * cm * h.kitDmgMul), h.seat);
+      const got = b.takeHit(w, Math.round(dmg * cm * h.kitDmgMul * w.elementGearMul({ element: s.element, seat: h.seat })), h.seat);
       if (got > 0) w.skillHeal(healPct, h);
       w.emit(got > 0 || !b.alive ? { type: 'bossHit', damage: got, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: h.seat, ...(cm > 1 ? { crit: true } : {}), ...(b.backstab ? { backstab: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
       if (got > 0 && w.engines?.armor) w.engines.onHit(w, b, h.seat, got, !b.alive);
@@ -283,7 +283,7 @@ registerSkill('dash', {
       const b = w.boss!;
       const exposed = b.exposed;
       const cm = w.critMulFor(h.seat);
-      const got = b.takeHit(w, Math.round(dashDmg * cm * h.kitDmgMul), h.seat, false, stealthed);
+      const got = b.takeHit(w, Math.round(dashDmg * cm * h.kitDmgMul * w.elementGearMul({ element: s.element, seat: h.seat })), h.seat, false, stealthed);
       w.emit(got > 0 || !b.alive ? { type: 'bossHit', damage: got, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: h.seat, ...(cm > 1 ? { crit: true } : {}), ...(b.backstab ? { backstab: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
       if (got > 0 && w.engines?.armor) w.engines.onHit(w, b, h.seat, got, !b.alive);
     };

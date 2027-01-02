@@ -114,6 +114,31 @@ describe('Gương Nhật Nguyệt · hai đĩa trong 1,5 giây (AC-103N-2-5)', (
     expect(stage(w, 's4').progress).toBe(2);
   });
 
+  it('hai bé gạt CÙNG một đĩa không được xong; một bé chuyển sang đĩa kia thì xong', () => {
+    for (const disc of [0, 1]) {
+      const w = open(mk(3));
+      const [same, other] = [discs(w)[disc]!, discs(w)[1 - disc]!];
+      use(w, 0, same);
+      use(w, 1, same);
+      expect([stage(w, 's4').progress, discs(w).some((d) => w.questDone.has(d.id))]).toEqual([1, false]);
+      put(w, 0, same);
+      put(w, 2, same);
+      safe(w);
+      w.step(press(3, 0, 2));
+      expect(discs(w).some((d) => w.questDone.has(d.id))).toBe(false);
+      use(w, 1, other);
+      expect(discs(w).every((d) => w.questDone.has(d.id))).toBe(true);
+      w.step(idle(3));
+      expect(completes(w)).toBe(1);
+    }
+  });
+
+  it('đĩa kia gạt quá 1,5 s sau: chưa xong', () => {
+    const w = open(mk(2));
+    expect(pull(w, 0, 1, 1700)).toBe(false);
+    expect(stage(w, 's4').progress).toBe(1);
+  });
+
   it('một bé gạt hai đĩa liên tiếp không tính; quá 1,5 s thì gạt lại được, không phạt', () => {
     const w = open(mk(2));
     expect(pull(w, 0, 0, 200)).toBe(false);
@@ -198,6 +223,18 @@ describe('Gương Nhật Nguyệt · đổi đội trưởng (AC-103N-3-5)', () 
     expect(pull(w, 1, 2, 300)).toBe(true);
     w.step(idle(3));
     expect(completes(w)).toBe(1);
+  });
+
+  it('đang gạt dở đĩa Mặt Trăng: chủ mới bỏ dấu, cùng đĩa vẫn không xong, khác đĩa thì xong', () => {
+    const host = open(mk(3));
+    use(host, 2, discs(host)[1]!);
+    const w = rehost(host, 3);
+    use(w, 1, discs(w)[0]!);
+    expect(discs(w).some((d) => w.questDone.has(d.id))).toBe(false);
+    use(w, 2, discs(w)[0]!);
+    expect(discs(w).some((d) => w.questDone.has(d.id))).toBe(false);
+    use(w, 2, discs(w)[1]!);
+    expect(discs(w).every((d) => w.questDone.has(d.id))).toBe(true);
   });
 
   it('nấc gương đang xoay dở và vật đã bật giữ nguyên', () => {

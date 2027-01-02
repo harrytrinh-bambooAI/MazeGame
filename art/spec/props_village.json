@@ -1,0 +1,54 @@
+{
+  "atlas": "props_village",
+  "bundle": "core",
+  "sizes": {
+    "sign_shop": [
+      80,
+      112
+    ],
+    "sign_craft": [
+      80,
+      112
+    ],
+    "sign_board": [
+      80,
+      112
+    ],
+    "sign_help": [
+      80,
+      112
+    ],
+    "sign_bag": [
+      80,
+      112
+    ],
+    "sign_pet": [
+      80,
+      112
+    ],
+    "sign_class": [
+      80,
+      112
+    ],
+    "sign_forest": [
+      80,
+      112
+    ],
+    "sign_crystal_mine": [
+      80,
+      112
+    ],
+    "sign_mist_swamp": [
+      80,
+      112
+    ],
+    "sign_gear_citadel": [
+      80,
+      112
+    ],
+    "sign_sun_moon_castle": [
+      80,
+      112
+    ]
+  }
+}
