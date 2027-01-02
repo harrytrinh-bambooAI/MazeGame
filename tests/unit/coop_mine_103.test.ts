@@ -424,7 +424,7 @@ async function mineLobby(n: number) {
 
 describe('TC-103X-C-2 · bạn nối lại đúng lúc đếm 3-2-1', () => {
   for (const n of [2, 3, 6])
-    it(`${n} bé: đếm không huỷ, bạn vào cùng nhóm đúng ghế và vai`, async () => {
+    it(n === 2 ? '2 bé còn 1: đếm bị huỷ; bạn về thì đội trưởng bấm 🚀 lại và vào được đúng ghế' : `${n} bé: đếm không huỷ, bạn vào cùng nhóm đúng ghế và vai`, async () => {
       const { sessions, absent, wait } = await mineLobby(n);
       const [host] = sessions;
       expect(host!.go()).toBe(true);
@@ -436,13 +436,21 @@ describe('TC-103X-C-2 · bạn nối lại đúng lúc đếm 3-2-1', () => {
       absent.add(n - 1);
       (b.conn as unknown as { ws: { drop(): void } }).ws.drop();
       await flush();
+      if (n === 2) expect(host!.room.count, 'nhóm còn 1 bé: huỷ').toBeNull();
       const during = host!.room.count;
       await wait(300);
       absent.delete(n - 1);
       b.conn.kick();
       await flush();
       await wait(200);
-      expect({ count: host!.room.count?.party, at: host!.room.count?.at, luc_vang: during?.party ?? 'huỷ' }).toMatchObject({ count: Array.from({ length: n }, (_, i) => i), at });
+      if (n === 2) {
+        // Không tự đếm lại, không tự vào ván: đội trưởng bấm 🚀 lần nữa.
+        await wait(4000);
+        expect([host!.room.count, host!.room.phase]).toEqual([null, 'lobby']);
+        expect(host!.go()).toBe(true);
+        await flush();
+        expect(host!.room.count?.party).toEqual([0, 1]);
+      } else expect({ count: host!.room.count?.party, at: host!.room.count?.at, luc_vang: during?.party ?? 'huỷ' }).toMatchObject({ count: Array.from({ length: n }, (_, i) => i), at });
       await wait(4000);
       expect(b.room.phase).toBe('started');
       expect(b.room.me).toBe(seat);
