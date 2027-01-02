@@ -1,4 +1,4 @@
-Phiên bản: v1.00 · 2027-01-02
+Phiên bản: v1.01 · 2027-01-02
 
 # Tranh màn chọn trò (1.0.2): phiếu tự chấm 20 hình
 Thẻ K-260101-68 · (Designer) Heather (DES-2) · Nguồn: `CHON-CHE-DO-102.md` v1.00, `US-102-CHON-CHE-DO.md` v1.05, `US-102-GIU-DEN.md` v1.05 (nhánh `docs/us-093`). Harry chưa trả lời H-66.
@@ -39,10 +39,19 @@ Thẻ K-260101-68 · (Designer) Heather (DES-2) · Nguồn: `CHON-CHE-DO-102.md`
 
 **Khi lập trình:** góc trái trên của thẻ và của hình bước bị nhãn che; tranh đã chừa chỗ đó, đừng dời nhãn sang phải.
 
+## Hai hình cho phần chưa mở ở 1.0.3 (K-260101-337, US-103-PHAN-KHOA L7, L8)
+| Hình | Tệp / khung | Chỗ hiện | Kể gì |
+|---|---|---|---|
+| `record_card` | `public/ui/modes/record_card.webp`, 960×540 (cùng bộ thẻ, không nằm trong atlas) | Màn 🏁 Đua, thẻ 🏆 Đua Kỷ Lục | Bé lao về vạch ca-rô, đồng hồ bấm giờ, cúp vàng |
+| `kit_cross_learn` | atlas `icons_skills`, khung 64×64, hiện 36 px trong ô 44 px | Kho chiêu, một ô học chéo | Khiên và bình thuốc, hai mũi tên trao nhau |
+
+Không có bản xám riêng: mã tự làm mờ. Đã thử `grayscale(0.8) brightness(0.6)` và `grayscale(1)` đục 0,6 ở cỡ 667×375. «Dễ hiểu» là tự đoán, chưa thử với bé. Dựng lại: `node art/src/mode_cards.mjs record_card`; `node art/src/skills_packs.mjs` (trả lại `fireball_1_v_side`) rồi `npm run assets -- --only icons_skills`.
+
 ## Căn cứ quyết định
 Ghép từ SVG thật của game để bé vào ván gặp lại đúng thứ vừa thấy. Hai Đèn giữ nguyên Sữa và Kem ở cả bốn hình để bé theo được ai làm gì. Giả định: đèn trụ của Giữ Đèn cùng dáng đèn trụ hiện có; map thật vẽ khác thì dựng lại bốn hình `lamp_*`. Tin cậy: cỡ, tên, dung lượng cao (đã đo); dễ hiểu khá (chưa thử với bé).
 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2027-01-02 | Thêm `record_card`, `kit_cross_learn` | (Designer) Dom |
 | v1.00 | 2027-01-02 | 20 hình đầu đủ bộ | (Designer) Heather |

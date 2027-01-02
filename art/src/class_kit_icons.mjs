@@ -358,4 +358,16 @@ export function addClassKitIcons(icon) {
     s.add(poly([[21, 26], [26, 16], [31, 25], [27, 28]], EARTH_L, { sw: 1.5 }));
     s.add(polyline([[24, 48], [27, 40], [24, 34]], C.ink, 2));
   });
+
+  // ⇄ Học chéo (K-260101-337, US-103K L8, một ô ở Kho chiêu, hiện 36 px): huy hiệu khiên (nghề này) và bình thuốc
+  // (nghề kia), hai mũi tên vòng trao chiêu. Một huy hiệu tối hình sáng, một huy hiệu sáng hình tối để còn tách nhau khi khoá mất màu.
+  icon('kit_cross_learn', (s) => drawCross(s));
+}
+
+function drawCross(s) {
+  const arrow = (d, tip, color) => [path(d, 'none', { sw: 11, stroke: C.ink }), poly(tip, color, { sw: 3 }), path(d, 'none', { sw: 5.5, stroke: color })];
+  s.add(...arrow('M35 7 Q54 6 54 19', [[45, 18], [63, 18], [54, 29]], C.gold), ...arrow('M29 57 Q10 58 10 45', [[1, 46], [19, 46], [10, 35]], C.gold));
+  s.add(circle(20, 20, 17.5, C.cyan, { sw: 3 }), circle(20, 20, 14.5, '#12306E'), circle(44, 44, 17.5, C.leaf, { sw: 3 }), circle(44, 44, 14.5, '#C9FF8A'));
+  s.add(poly([[20, 8], [30, 12], [29, 23], [20, 32], [11, 23], [10, 12]], C.white, { sw: 2.5 }), poly([[20, 12], [26, 14.5], [25.5, 22], [20, 27.5]], C.cyan, { sw: 0 }));
+  s.add(path('M40 32 H48 V39 L55 52 Q56 56 52 56 H36 Q32 56 33 52 L40 39 Z', C.white, { sw: 2.5 }), path('M38.5 45 H49.5 L53 52 Q53.5 54 51 54 H37 Q34.5 54 35 52 Z', C.toxic, { sw: 0 }), rect(37.5, 29.5, 13, 4.5, C.wood, { sw: 2 }));
 }
