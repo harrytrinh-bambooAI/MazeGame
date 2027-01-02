@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Bài kiểm màn điện thoại không còn báo nhầm ở màn tạo bé: phần lấn mép chỉ là viền trong suốt quanh hình bé, đã đo đủ 6 nghề nam, nữ không bị cắt (K-260101-247).
 - Tạo bé mới: đã bấm «Nữ» (hoặc «Nam») thì giữ nguyên khi chạm thẻ bé hay thẻ nghề khác; trước đây chạm thẻ Sữa, Bơ là tự về Nam mà không báo (K-260101-264).
 - Máy tính: rê chuột lên nút chiêu J, K, L là hiện thẻ mô tả chiêu, không cần giữ chuột (K-260101-225).
 - Bé nghề thêm sau vào màn không còn giữ thừa bộ hình nghề gốc trong bộ nhớ khi hình riêng của bé đã có sẵn (K-260101-225).
