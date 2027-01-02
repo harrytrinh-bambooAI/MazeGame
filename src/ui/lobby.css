@@ -240,3 +240,11 @@
   .lb-digits.six.big { gap: 2px; }
   .lb-digits.six.big i { box-sizing: border-box; } /* ô số mã vẫn 44 px nhưng tính cả viền + đệm (trước đó 52 px/ô → cột trái 330 px đẩy cột bé tràn ở vùng an toàn 59) */
 }
+
+/* K-260101-459: 667×375 + lề an toàn bên 59 px: hàng bé thêm hình vai (24 px) nên nút ⇄ thò ra ngoài. Giữ đủ chỗ cho hàng bé (296 px),
+   cột mã nhường: ô số 6 chữ 44 → 40 px (chỉ để nhìn, không phải nút). Còn đủ chỗ thì chia cột như cũ. */
+@media (max-width: 700px) {
+  .lb-members:not(.p6) { min-width: 296px; }
+  .lb-room:not(.p6) .lb-digits.six.big { gap: 1px; }
+  .lb-room:not(.p6) .lb-digits.six.big i { min-width: 40px; }
+}
