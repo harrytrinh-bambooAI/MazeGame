@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Bấm bình máu và bình năng lượng gần như cùng lúc thì được cả hai (trước đây bình sau bị bỏ qua); khách xin giày rồi khiên ngay cũng vậy.
+- Bộ đo cân bằng biết cho bé uống bình, để so độ khó khi lượt chờ bình máu / năng lượng tách hay chung.
 - Sửa ở Làng: chạm vào bạn đứng trên bệ giữa chỉ mở thẻ bạn, không mở thêm Hành trình.
 - Sửa ở Làng: về làng ở chỗ xa thì thấy bé ngay, khung nhìn không còn trượt vào.
 - Sửa lỗi (bản 1.0.3): chơi nhiệm vụ đội, khung mục tiêu hiện việc của đội phải làm (trước đó trên điện thoại chỉ thấy câu chìa / cửa) (K-260101-404).
