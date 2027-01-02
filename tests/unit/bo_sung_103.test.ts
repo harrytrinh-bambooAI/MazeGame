@@ -1,10 +1,11 @@
-// TC-103-BO-SUNG (K-260101-444): Phép Kích Phép tầng 3 (S-1-1) và các tầng / Lối khác (S-1-2). Đường tung chiêu thật: phím K → `world.step`.
+// TC-103-BO-SUNG (K-260101-444, K-260101-455: S-2-1, S-2-4): Phép Kích Phép tầng 3 (S-1-1) và các tầng / Lối khác (S-1-2). Đường tung chiêu thật: phím K → `world.step`.
 import { describe, expect, it, vi } from 'vitest';
 import { buildContent, RAW_CONTENT, type SkillDef } from '@/content';
 import { laneOfLoadout } from '@/sim/engines/lanes';
 import { content, idle, mkWorld } from '@/sim/engines/testkit';
 import { getSkill } from '@/sim/skills';
 import { NO_INPUT } from '@/sim/types';
+import { factories, harness } from '@/services/local/testkit';
 
 const t4on = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: true } });
 const shield = [...content.skills.values()].find((s) => s.behavior === 'shield')!;
@@ -69,4 +70,68 @@ describe('TC-103S-1-2 · tầng khác và Lối khác không đổi', () => {
     const none = Array(5).fill([null, null, null]);
     expect(got).toEqual({ khien_day_len: stack(4, 4, 3, 2, 6), set_nhay: none, dau_chong: stack(1, 1, 1, 1, 1), giao_xuyen_nay: none, ha_mot_no_nhieu: Array(5).fill([null, null, 1]) });
   });
+});
+
+/** Một máy, bé A và bé B, kho ghi bản sao chậm `ms`. */
+async function twoKids(make: (typeof factories)[number]['make']) {
+  const storage = await make();
+  const a = await harness(storage);
+  const svc = a.svc;
+  const charB = (await svc.createCharacter({ name: 'Bạn', classId: 'mage', gender: 'male' })).id;
+  await svc.openCharacter(charB);
+  let seq = 0;
+  const ok = async <R>(type: string, args: Record<string, unknown>) => {
+    const r = await svc.dispatch({ type, charId: charB, requestId: `s2-${++seq}`, ...args });
+    if (!r.ok) throw new Error(`${type}: ${r.error.message}`);
+    return r.value as R;
+  };
+  const write = storage.writeBackup.bind(storage);
+  const gate: { during: (() => Promise<unknown>)[]; ms: number } = { during: [], ms: 20 };
+  // Mỗi lượt ghi bản sao chậm: việc của bé B chạy đúng lúc lượt đó đang treo.
+  storage.writeBackup = async (x) => {
+    await gate.during.shift()?.();
+    await new Promise((r) => setTimeout(r, gate.ms));
+    return write(x);
+  };
+  const row = async (id: string) => (await storage.listCharacters()).find((c) => c.id === id)!;
+  const owns = async (id: string) => (await storage.exportData()).items.filter((i) => i.charId === charB && i.id === id && i.state === 'OWNED').length;
+  /** Bé B nhận vàng rồi bán một món vừa nhận; trả về số vàng và mã món phải còn đúng sau lượt nhận bản lưu. */
+  const play = async () => {
+    const { itemIds } = await ok<{ itemIds: string[] }>('dev.grant', { gold: 7, items: [{ templateId: 'forest_sword', level: 1, rarity: 'common' }] });
+    await ok('item.sell', { itemIds, confirm: true });
+    return itemIds[0]!;
+  };
+  /** Bản máy chủ của bé A: vàng 999. */
+  const pull = async () => {
+    const snap = JSON.parse(await svc.exportCharacter(a.charId)) as { character: { gold: number } };
+    return () => svc.importCharacter(JSON.stringify({ ...snap, character: { ...snap.character, gold: 999 } }), { unchangedFrom: snap });
+  };
+  return { storage, svc, charA: a.charId, charB, gate, play, pull, row, owns };
+}
+
+describe.each(factories)('TC-103S-2 · nhận bản lưu không nuốt việc của bé khác ($name)', ({ make }) => {
+  it.each([
+    ['TC-103S-2-1', false],
+    ['TC-103S-2-4', true],
+  ] as const)('%s: A là bản máy chủ, B giữ đủ lệnh vừa ghi, 12 lượt không mất lần nào (đang sao lưu dở: %s)', async (_, busy) => {
+    const t = await twoKids(make);
+    for (let round = 0; round < 12; round++) {
+      const receive = await t.pull();
+      const before = (await t.row(t.charB)).gold;
+      let sold = '';
+      let got = 0;
+      const during = async () => {
+        sold = await t.play();
+        got = (await t.row(t.charB)).gold - before;
+      };
+      t.gate.ms = 5 + round * 3;
+      // 2-4: một lượt sao lưu đang treo sẵn, lượt nhận xếp hàng sau nó → cửa sổ dài hơn; bé B ghi trong lượt đang treo.
+      t.gate.during = [during];
+      const running = busy ? t.svc.backupNow() : undefined;
+      await receive();
+      await running;
+      expect(got, `lượt ${round}: bé B đã nhận vàng và bán`).toBeGreaterThan(7);
+      expect([(await t.row(t.charA)).gold, (await t.row(t.charB)).gold, await t.owns(sold)], `lượt ${round}`).toEqual([999, before + got, 0]);
+    }
+  }, 60_000);
 });

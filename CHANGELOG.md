@@ -5,6 +5,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 ## [Chưa phát hành]
 - Làng (bản 1.0.3): bỏ hai ngũ giác vàng ở viền vùng Lâu Đài Nhật Nguyệt vì bé dễ tưởng là đồ nhặt được (K-260101-464).
 - Chơi chung: ở Làng cùng cả đội, mở sảnh rồi bấm «↩ Về đội» không còn làm bé bị tách khỏi đội.
+- Ô vật phẩm: giữ để đổi món rồi chạm ngay thì dùng được, không còn bị bỏ qua lần chạm đầu (K-260101-455).
 - Kiểm thử 1.0.3: chạy lại 8 ca chặn còn đỏ, cả 8 đạt; sửa hai bài viết sai (Chế tạo / bán đồ ở ngăn Balo, đường về sảnh sau ván đội). Game không đổi.
 - Bản tải nhẹ hơn khoảng 27 MB: nén lại hình PNG, từng điểm ảnh giữ nguyên; lần dựng hình sau cũng nén kiểu này (K-260101-449).
 - Sảnh chơi cùng trên điện thoại có lề tai thỏ: nút đổi đồ không còn thò ra ngoài mép an toàn (K-260101-459).

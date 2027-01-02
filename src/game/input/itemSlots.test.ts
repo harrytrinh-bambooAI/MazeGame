@@ -129,6 +129,22 @@ describe('nút ô vật phẩm', () => {
     expect(t.used).toEqual([0]);
   });
 
+  it('TC-103V-1-4-2: nhấc sau khi giữ không dùng món nên không tính vào nghỉ 0,6 s — chạm ngay sau đó vẫn dùng', () => {
+    const t = ui();
+    const tapAt = (at: number) => {
+      t.btn(1).fire('pointerdown', { timeStamp: at });
+      t.btn(1).fire('pointerup', { timeStamp: at });
+    };
+    t.btn(1).fire('pointerdown');
+    vi.advanceTimersByTime(500);
+    t.btn(1).fire('pointerup', { timeStamp: 500 });
+    t.choice('lantern').fire('click');
+    tapAt(640);
+    expect(t.used).toEqual([1]);
+    tapAt(700); // chạm dồn sau một lần dùng thật: vẫn bị chặn (HOTFIX-0421)
+    expect(t.used).toEqual([1]);
+  });
+
   it('bảng đủ 5 món: số, món hết mờ, món đang gắn được đánh dấu; chọn thì báo và đóng, không dùng', () => {
     const t = ui();
     t.tc.openPick(1);
