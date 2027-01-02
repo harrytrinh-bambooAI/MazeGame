@@ -154,8 +154,8 @@ const domRects = (p: Page, ids: string[]) =>
     return r && r.width ? [{ id, x: r.x, y: r.y, w: r.width, h: r.height }] : [];
   }), ids);
 const BUTTONS = ['touch-pause', 'touch-bag', 'touch-hint', 'touch-e', 'touch-j', 'touch-k', 'touch-l', 'touch-space', 'touch-potion', 'touch-lantern', 'touch-skillswap', 'touch-help'];
-/** `touch-joystick` là vùng kéo trong suốt phủ nửa màn (không che hình): khi xét đè chỉ tính vòng cần đang vẽ. */
-const ring = (p: Page) => p.evaluate(() => [...document.querySelectorAll<HTMLElement>('.tj-base')].map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => ({ id: 'vòng cần', x: r.x, y: r.y, w: r.width, h: r.height })));
+/** `touch-joystick` là vùng kéo trong suốt phủ nửa màn (không che hình): khi xét đè chỉ tính vòng cần đang vẽ (nghỉ: `.tj-hint`, đang kéo: `.tj-base`). */
+const ring = (p: Page) => p.evaluate(() => [...document.querySelectorAll<HTMLElement>('.tj-hint, .tj-base')].map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => ({ id: 'vòng cần', x: r.x, y: r.y, w: r.width, h: r.height })));
 const TOP = ['touch-pause', 'touch-bag', 'touch-hint'];
 const panels = (p: Page) => p.evaluate(() => (window.__mca!.hud() as any).panelRects().map((x: any) => ({ id: x.id, ...x.r })) as (R & { id: string })[]);
 const camY = (p: Page) => p.evaluate(() => Math.round((window.__mca!.maze() as any).cameras.main.followOffset.y));
