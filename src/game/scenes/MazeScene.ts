@@ -5,7 +5,8 @@ import Phaser from 'phaser';
 import type { App, AppEvents } from '@/app/App';
 import type { NudgeData, NudgeSnap } from '@/app/voiceNudge';
 import voiceNudgeData from '@/content/data/voiceNudge.json';
-import { raceKindOf, holdModeOf, isHoldLevel } from '@/domain/race';
+import { raceKindOf, holdModeOf, isHoldLevel, isQuizLevel } from '@/domain/race';
+import { resetQuiz } from '@/sim/quizMap';
 import { Tile } from '@/sim/grid';
 import { uuidFrom } from '@/core/ids';
 import { Rng } from '@/core/rng';
@@ -198,6 +199,7 @@ export class MazeScene extends Phaser.Scene {
   private villageMs = 0;
   /** «Giữ Cổng»: ván đã thắng và đã xử lý (thưởng nhận một lần). */
   private holdWon = false;
+  private quizWon = false;
   /** Đang xem bản đồ lớn (HUD) — dừng mô phỏng như tạm dừng nhưng không mở bảng Dừng. */
   private mapPaused = false;
   /** HUD gắn khi bản đồ lớn mở: Esc gọi để đóng. */
@@ -306,7 +308,8 @@ export class MazeScene extends Phaser.Scene {
     this.villageMs = 200;
     this.finished = false;
     this.holdWon = false;
-    data.app.store.set({ holdEnd: null });
+    this.quizWon = false;
+    data.app.store.set({ holdEnd: null, quizEnd: null });
     this.engHits = 0;
     this.gaugeHit = { uid: -1, pending: 0, shown: 0, engSeen: false };
     this.exitArrow = null; // cảnh dùng lại giữa các lượt → bỏ mũi tên đã huỷ của lượt trước
@@ -456,7 +459,7 @@ export class MazeScene extends Phaser.Scene {
     this.bossView = null;
     this.bossProps = null;
     this.bossPropSprites = null;
-    this.questProps = new QuestPropsView(this, this.world, () => !!app.store.get().settings.reduceMotion);
+    this.questProps = new QuestPropsView(this, this.world, () => !!app.store.get().settings.reduceMotion, () => this.sfx.key());
     this.slowDrawn = 0;
     this.stunTipShown = false;
     this.beastStuns.clear();
@@ -517,6 +520,7 @@ export class MazeScene extends Phaser.Scene {
     // US-MAZE-05: Esc khi bản đồ lớn đang mở → đóng bản đồ (không mở bảng dừng).
     // K-939: một bảng đang giữ ván dừng (`paused`) thì phím của ván không mở thêm màn khác đè dưới nó; bảng tự đóng bằng Esc của nó.
     this.input2.onPause = () => (this.mapPaused && this.mapCloser ? this.mapCloser() : this.paused || this.holdOver ? undefined : app.pause());
+    if (isQuizLevel(this.data_.levelId)) this.startQuiz();
     if (isHoldLevel(this.data_.levelId)) {
       const retry = () => this.holdRetry();
       app.holdRetry = retry;
@@ -650,6 +654,10 @@ export class MazeScene extends Phaser.Scene {
       void this.app.nextParty(this.data_.charId);
       return;
     }
+    if (why === 'win' && isQuizLevel(this.data_.levelId)) {
+      this.finishQuiz();
+      return;
+    }
     if (why === 'win' && isHoldLevel(this.data_.levelId)) {
       this.finishHold();
       return;
@@ -663,6 +671,33 @@ export class MazeScene extends Phaser.Scene {
     this.finished = true;
     this.app.toast(this.party?.solo ? '😴 Ván nghỉ rồi' : '😴 Đội nghỉ rồi', 'info');
     void this.app.enterVillage(this.data_.charId);
+  }
+
+  /** #66 Đố Vui: đọc câu của chế độ một lần (AC-103Q-2-11); gắn lệnh «Chơi lại» cho menu tạm dừng (chỉ chủ ván lúc bấm). */
+  private startQuiz() {
+    const app = this.app;
+    const st = app.store.get().settings;
+    const line = app.content.modes.find((m) => m.id === 'quiz')?.line;
+    if (line && shouldAutoRead({ readAloud: !!st.readAloud, status: speech.status, unlocked: speech.unlocked })) speech.speak(line);
+    const reset = {
+      can: () => this.holdCaptain && !this.finished,
+      run: () => void (reset.can() && resetQuiz(this.world)),
+    };
+    app.quizReset = reset;
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => void (app.quizReset === reset && (app.quizReset = null)));
+  }
+
+  /** Thắng Đố Vui: chủ phòng kết ván cho cả đội; bảng riêng, không thưởng. */
+  private finishQuiz() {
+    if (this.quizWon) return;
+    this.quizWon = true;
+    this.finished = true;
+    this.partyEnded = true;
+    this.endLog('complete');
+    this.sfx.win();
+    const captain = this.holdCaptain;
+    this.hostLink?.end('win');
+    this.app.quizWin(captain);
   }
 
   /** Thẻ hướng dẫn bằng hình khi đội bắt đầu (lần đầu của từng bé): 🤝 Giúp, rồi giữ E để đỡ bạn dậy. */
@@ -718,7 +753,7 @@ export class MazeScene extends Phaser.Scene {
   nudgeSnap(): NudgeSnap | null {
     const w = this.world;
     const rk = w ? raceKindOf(w.level.id) : null;
-    if (!w || this.isPractice || (rk && rk !== 'quick') || isHoldLevel(w.level.id)) return null; // «Giữ Cổng» không có lối thoát để nhắc
+    if (!w || this.isPractice || (rk && rk !== 'quick') || isHoldLevel(w.level.id) || isQuizLevel(w.level.id)) return null; // «Giữ Cổng» không có lối thoát để nhắc
     if (w.level.id !== this.nudgeLevel) (this.nudgeLevel = w.level.id), (this.nudgeMinAlive = Infinity);
     this.nudgeMinAlive = Math.min(this.nudgeMinAlive, w.aliveEnemies);
     const lv = w.level.id;
@@ -1599,6 +1634,10 @@ export class MazeScene extends Phaser.Scene {
           app.toast('👥 Chờ cả đội ra cổng nhé!', 'info');
           break;
         }
+        if (isQuizLevel(this.data_.levelId)) {
+          this.finishQuiz();
+          break;
+        }
         this.finished = true;
         this.partyEnded = true;
         this.endLog('complete');
@@ -1628,6 +1667,7 @@ export class MazeScene extends Phaser.Scene {
       case 'questComplete':
         sfx.win();
         this.levelView.questDoneAll(this.world.questDone);
+        if (isQuizLevel(this.data_.levelId)) break; // không thưởng (PD-1117)
         // Bước của nhiệm vụ cốt truyện: thưởng nhận một lần khi xong cả nhiệm vụ (storyComplete).
         if (ev.storyId || ev.stepOf) {
           const sq = this.world.quests.find((q) => q.id === ev.questId);
@@ -1715,6 +1755,10 @@ export class MazeScene extends Phaser.Scene {
       case 'exitLocked':
         sfx.locked();
         if (!mine) break;
+        if (isQuizLevel(this.data_.levelId)) {
+          app.toast('🪞 💡 ➜ 🚪', 'warn');
+          break;
+        }
         app.toast(`Cổng còn bị Bóng Tối khóa — hãy thanh tẩy ${this.world.boss?.displayName ?? 'boss'} trước!`, 'warn');
         break;
       case 'bossFx':

@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Giọng đọc mới: câu giới thiệu Phòng Đố Vui (bản 1.0.3, đang khoá).
 - Nội bộ (bản 1.0.3, Pet đi nhặt): thú cưng tự chạy đi nhặt vật bổ trợ cách bạn không quá 3 ô và cho bạn hưởng như tự nhặt; không lấy chìa, rương, vật nhiệm vụ, không giành vật gần bạn khác hơn. Chưa bật, chỉ thử được bằng `?petpick` (K-260101-308).
 - Xem món ở Balo, Cửa hàng, Chế tạo (bản 1.0.3): ngăn chi tiết đang mở vẫn chạm được món khác còn nhìn thấy để đổi nội dung; phím và tay cầm không đi vào phần bị ngăn che; đổi sang Sách thì ngăn «Bộ» tự đóng; đóng ngăn thì về đúng món (K-260101-308).
 - Giọng đọc mới: tên và câu giới thiệu của các nhiệm vụ đội, tên bốn vai ở màn thắng, câu nhắc về hệ nguyên tố (25 câu).
@@ -11,6 +12,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Làng (bản 1.0.3): có lối sáng dẫn tới cổng của mục tiêu hiện tại (khung mục tiêu chỉ đúng cổng đó), mỗi khu một thảm màu và một biển hình; tên NPC không còn bị khung và nút che (K-260101-315, #60).
 - Đang chơi (bản 1.0.3): vào trận boss có thẻ hình + tên boss 1,5 giây (không dừng game, không che nút); ở hang boss thanh máu hiện từ đầu; bật giảm chuyển động thì chỉ còn thanh máu (K-260101-315, #58).
 - Đang chơi (bản 1.0.3): vàng bay vào ô vàng và cộng dồn «+N», đồ bay về nút Balo thay cho dòng chữ; lên cấp có vòng sáng, cột sáng và số cấp to; bật giảm chuyển động thì hiện đứng yên (K-260101-315, #63).
+- Nội bộ (bản 1.0.3, Phòng Đố Vui, đang khoá, thử bằng `?quiz`): thêm cách chơi 🧩 Đố Vui trong phòng cho 1 tới 6 bé: xoay 2 gương, bật 3 đèn theo số (bấm sai thì tắt, làm lại), xong cả hai thì cổng mở, cả đội ra cổng là thắng; không quái, không thưởng; đội trưởng chơi lại được; rớt mạng nối lại vẫn thấy đúng (K-260101-302).
 - Mẫu thiết kế (bản 1.0.3): thẻ giới thiệu boss 1,5 giây, có hình và tên boss, không che nút và không dừng game (chưa nối vào game) (K-260101-298, #58).
 - Hình mới và mẫu thiết kế cho Làng (bản 1.0.3): 12 biển khu, thảm màu mỗi khu, lối sáng dẫn tới cổng (hình đã sẵn, chưa nối vào game) (K-260101-298, #60).
 - Mẫu thiết kế (bản 1.0.3): vàng và đồ bay vào ô vàng, nút Balo thay cho chữ; lên cấp có vòng sáng trên nhân vật và số cấp to (chưa nối vào game) (K-260101-298, #63).

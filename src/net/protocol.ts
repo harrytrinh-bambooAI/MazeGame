@@ -48,6 +48,9 @@ export const RSEAT_FLAG = 'rseat';
 /** US-102 hai trò giữ: mã trò trên dây (`pick.md`) cũng là cờ khả năng trong `hello.x`; màn của ván là `hold:<mã>:<vùng>:<hạt>`. */
 export const HOLD_MODES: readonly string[] = ['gate', 'lamp'];
 export const HOLD_LEVEL = 'hold:';
+/** #66 Phòng Đố Vui: mã trò trên dây (`pick.md`, cờ `hello.x`); màn của ván là `quiz:<vùng>:<hạt>`. */
+export const QUIZ_MODE = 'quiz';
+export const QUIZ_LEVEL = 'quiz:';
 /** Độ dài mã phòng theo đường nối: LAN 4 số, Internet 6 số (bàn phím lấy theo `kind`, không đoán theo mã). */
 export const CODE_LEN = 4;
 export const CODE_LEN_INTERNET = 6;

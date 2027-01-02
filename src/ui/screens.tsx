@@ -55,6 +55,7 @@ const ATLAS_HERO: ReadonlySet<string> = new Set<ClassId>(['assassin', 'alchemist
 import { Splash } from './splash';
 import { Victory } from './victory';
 import { HoldResult } from './holdResult';
+import { QuizResult } from './quizResult';
 import { RaceHub, RaceLayer } from './race';
 import { BossPick } from './bossPick';
 import { EndingOverlay } from './ending';
@@ -101,6 +102,7 @@ export function Root({ app }: { app: App }) {
       <QuestBoard />
       {screen === 'playing' && <MapFullHost app={app} />}
       {screen === 'playing' && <HoldResult app={app} />}
+      {screen === 'playing' && <QuizResult app={app} />}
       <PracticeBar app={app} />
       {screen === 'practicepick' && <PracticePick app={app} />}
       <TierUnlocked app={app} />
@@ -795,6 +797,12 @@ function Pause({ app }: { app: App }) {
         <button class="mf-b mf-coop" data-nav data-testid="pause-party" aria-label="Chơi cùng bạn" disabled={inBoss} onClick={() => void app.openPartyFromMaze()}>
           <CoopIcon size={ic} />
           <span class="lb">Chơi cùng</span>
+        </button>
+      )}
+      {app.quizReset?.can() && (
+        <button class="mf-b" data-nav data-testid="quiz-reset" aria-label="Chơi lại" onClick={() => (app.quizReset?.run(), resume())}>
+          <span class="em" aria-hidden="true">🔁</span>
+          <span class="lb">Chơi lại</span>
         </button>
       )}
       <button class="mf-b" data-nav aria-label="Cài đặt" onClick={() => app.openSettings()}>

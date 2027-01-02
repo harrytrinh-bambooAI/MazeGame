@@ -168,7 +168,7 @@ export const ModeSchema = z.object({
   /** false = có chỗ nhưng chưa ra mắt: không hiện cho bé. */
   open: z.boolean(),
   /** Cờ app phải bật (null = không cần). */
-  app: z.enum(['coop', 'gate', 'lamp']).nullable(),
+  app: z.enum(['coop', 'gate', 'lamp', 'quiz']).nullable(),
   /** Cờ `hello` để biết ghế nào chơi được (null = máy nào cũng chơi được); ≤ 8. */
   peer: z.string().min(1).max(8).nullable(),
   min: z.number().int().min(1),
