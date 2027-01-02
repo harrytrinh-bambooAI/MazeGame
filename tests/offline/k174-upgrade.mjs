@@ -52,6 +52,7 @@ const steps = {
     await p.getByTestId('register-name').press('Enter');
     await p.getByTestId('id-continue').click({ timeout: 30_000 });
     await ready(p);
+    await p.waitForFunction(() => window.__mca.app.store.get().characters.length > 0, undefined, { timeout: 90_000 }); // máy tải cao thì bé vừa đăng ký hiện chậm
     await sleep(3000);
     const info = await ui(p, async ([k1, k2]) => {
       const app = window.__mca.app;
@@ -324,6 +325,7 @@ const steps = {
     writes();
     say('6c-may1-ghi', { lenh: await ghi(p1, 1000), be: await kids(p1), mayChu: onServer(), api: writes() });
     // Máy hai vẫn chạy mã 0.9.6 (tab mở sẵn) chơi tiếp.
+    await shot(p2, '6_may-hai_0.9.6_truoc-khi-ghi');
     say('6d-may2-ghi', { ban: await version(p2), lenh: await ghi(p2, 1), be: await kids(p2), mayChu: onServer(), api: writes(), ...(await view(p2)) });
     await shot(p2, '6_may-hai_0.9.6_sau-khi-may-mot-doi');
     // Máy hai (vẫn mã 0.9.6) nhập lại ID: đọc bản lưu số bản mới.
@@ -332,6 +334,8 @@ const steps = {
     await sleep(1500);
     await login(p2).catch((e) => say('6e-nhapLai-loi', e.message.split('\n')[0]));
     await shot(p2, '6_may-hai_0.9.6_nhap-lai-id');
+    await sleep(6000);
+    await shot(p2, '6_may-hai_0.9.6_bi-tu-choi-sau-14s');
     say('6e-may2-0.9.6-nhapLaiID', { ban: await version(p2), be: await kids(p2), mayChu: onServer(), api: writes(), ...(await view(p2)) });
     say('6e-may2-ghi', { lenh: await ghi(p2, 5), be: await kids(p2), mayChu: onServer(), api: writes() });
     // Máy hai đóng mở lại → lên bản mới.
@@ -341,6 +345,14 @@ const steps = {
     await sleep(8000);
     await shot(q, '6_may-hai_mo-lai');
     say('6f-may2-moLai', { ban: await version(q), be: await kids(q), mayChu: onServer(), ...(await view(q)), loi: [...m1b.errors, ...m2b.errors].slice(0, 5) });
+    // Máy hai (đã lên bản mới) nhập lại ID: nhận bản nào?
+    await q.reload();
+    await ready(q);
+    await sleep(2500);
+    if (await q.getByTestId('splash-start').isVisible().catch(() => false)) await q.getByTestId('splash-start').click({ timeout: 8000 }).catch(() => {});
+    await login(q).catch((e) => say('6h-nhapLai-loi', e.message.split('\n')[0]));
+    await shot(q, '6_may-hai_ban-moi_nhap-lai-id');
+    say('6h-may2-banMoi-nhapLaiID', { be: await kids(q), mayChu: onServer() });
     // Máy một (đang giữ phần chơi thêm) nhập lại ID: phần đó còn không?
     const truocKhiNhap = await kids(p1);
     await p1.reload();

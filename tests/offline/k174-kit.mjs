@@ -26,13 +26,15 @@ const api = { O: (await load(OLD)), N: (await load(NEW)) };
 const handlers = Object.fromEntries(Object.entries(api).map(([k, m]) => [k, [m.makeHandler(false, { env, store }), m.makeHandler(true, { env, store })]]));
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
-export const server = { live: 'O', down: false, log: [] };
+// `api`: máy chủ tài khoản đang chạy, mặc định đi cùng bản web (`live`); `loginDelay`: ms chờ thêm cho GET ?login=1.
+export const server = { live: 'O', api: null, down: false, loginDelay: 0, log: [] };
 const http = createServer((req, res) => {
   if (server.down) return void req.socket.destroy(); // mất mạng: cắt ngang
   const url = new URL(req.url, ORIGIN);
   if (url.pathname.startsWith('/api/accounts')) {
     res.on('finish', () => server.log.push(`${req.method} ${url.pathname.replace(/[A-Z]\d{4}$/, ':id')} → ${res.statusCode}`));
-    return void handlers[server.live][url.pathname === '/api/accounts' ? 0 : 1](req, res);
+    const run = () => handlers[server.api ?? server.live][url.pathname === '/api/accounts' ? 0 : 1](req, res);
+    return void (server.loginDelay && url.searchParams.get('login') ? setTimeout(run, server.loginDelay) : run());
   }
   let p = normalize(decodeURIComponent(url.pathname)).replace(/^\/+/, '');
   if (!p || p.endsWith('/')) p += 'index.html';
