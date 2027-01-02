@@ -8,8 +8,8 @@
 //   src/app/tutorials.ts (thẻ hướng dẫn: `tiêu đề. short` và `tiêu đề. body`; biến thể chạm của thẻ 'move'),
 //   src/ui/coach.tsx (META touch/keys + 'Giỏi quá!'), src/content/data/story.json + npcs.json (thoại nhiệm vụ: `Tên người nói. câu`, giữ NGUYÊN VĂN),
 //   câu ghép của App.ts (src/app/storySpeech.ts), chọn quà boss, bật Đọc to, lối thoát từng vùng, dấu giả.
-// Phiên bản: v1.01 · 2026-12-26 · Mason (Dev FE)
-// Lịch sử: v1.01 · thêm câu ghép của App.ts (storySpeech.ts) ‖ v1.00 · tạo
+// Phiên bản: v1.02 · 2027-01-02 · Jarvis
+// Lịch sử: v1.02 · thêm câu 1.0.3 (VOICE-103) ‖ v1.01 · thêm câu ghép của App.ts (storySpeech.ts) ‖ v1.00 · tạo
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -125,6 +125,26 @@ export async function collectTexts() {
     add(r.name, `modeRegion:${r.id}`);
     add(r.modeLine ?? r.blurb, `modeRegion:${r.id}`);
   }
+  // 7. Bản 1.0.3 (Docs/product/VOICE-103.md): tên rồi câu của nhiệm vụ đội; tên vai ở màn thắng; câu về hệ, Phản Ứng Hệ, Thử Đội
+  for (const q of json('src/content/data/coopQuests.json').quests) {
+    add(q.title, `coopName:${q.id}`);
+    if (q.line) add(q.line, `coopLine:${q.id}`);
+  }
+  const { ROLE_MARKS } = await import(pathToFileURL(join(ROOT, 'src/party/roleBadge.ts')).href);
+  for (const [id, b] of Object.entries(ROLE_MARKS)) add(b.label, `role:${id}`);
+  for (const [t, src] of [
+    ['Mũi tên lên là đánh mạnh đó!', 'he:V1'],
+    ['Nhìn hình dưới chân quái, rồi chọn chiêu.', 'he:V2'],
+    ['Thuốc giúp bạn nào cũng được.', 'he:V3'],
+    ['Hai màu gặp nhau, nổ vui chưa!', 'react:V1'],
+    ['Hơi Nước', 'react:V2'],
+    ['Cuộn Lửa', 'react:V3'],
+    ['Giật Lan', 'react:V4'],
+    ['Thú Bóng', 'react:V5'],
+    ['Bong Bóng Bay', 'react:V6'],
+    ['Thuốc Lâu', 'react:V7'],
+    ['Cùng nhau hạ Rắn Độc Sương, mỗi bạn một việc!', 'coopTrial'],
+  ]) add(t, src);
   return out;
 }
 
