@@ -57,7 +57,7 @@ describe('AC-103G-57-1, 57-6 · chưa chọn món', () => {
 });
 
 describe('AC-103G-57-2, 57-4 · mở và đổi món', () => {
-  it('chạm món: ngăn có nút đóng + nội dung; lưới đứng yên (vẫn còn, bị khoá dưới ngăn ở Balo); chạm món khác chỉ đổi nội dung', () => {
+  it('chạm món: ngăn có nút đóng + nội dung; lưới đứng yên và không bị khoá cả khối; chạm món khác chỉ đổi nội dung', () => {
     resetHooks();
     click(tile('a'));
     const t = bag();
@@ -68,7 +68,7 @@ describe('AC-103G-57-2, 57-4 · mở và đổi món', () => {
     expect(byName(c, 'ItemDetail')[0]!.props!.item).toMatchObject({ id: 'a' });
     expect(byId(t, 'bag-item')).toHaveLength(2);
     expect(byId(t, 'bag-groups')).toHaveLength(1);
-    expect(all(t, (x) => x.props?.inert === true)).toHaveLength(1);
+    expect(all(t, (x) => x.props?.inert === true)).toHaveLength(0);
     click(tile('b'));
     const c2 = col(bag())!;
     expect(c2.props!.key ?? null).toBe(c.props!.key ?? null);
@@ -116,6 +116,26 @@ describe('AC-103G-57-3 · đóng ngăn', () => {
     click(tile('a'));
     expect(col(bag())).not.toBeNull();
   });
+  it('đóng xong focus về đúng món đang chọn, kể cả khi đang lọc theo ô (ô trên hình nhân vật cũng sáng)', () => {
+    vi.useFakeTimers();
+    const focused: string[] = [];
+    const has = ['.bag-item.selected', '.doll-slot.chosen'];
+    // Như DOM: selector gộp bằng dấu phẩy trả phần tử đứng trước trong trang (ô trên hình đứng trước lưới).
+    const querySelector = (sel: string) => {
+      const hit = [...has].reverse().find((x) => sel.split(', ').includes(x));
+      return hit ? { focus: () => focused.push(hit) } : null;
+    };
+    const ref = { closest: () => ({ querySelector }) };
+    resetHooks();
+    click(tile('a'));
+    const node = byName(bag(), 'DetailCol')[0]!;
+    hooks.ref = ref;
+    const c = render('DetailCol', node) as Node;
+    click(byId(c, 'detail-back')[0]!);
+    vi.runAllTimers();
+    vi.useRealTimers();
+    expect(focused).toEqual(['.bag-item.selected']);
+  });
   it('Esc (nút quay lại tay cầm phát cùng phím này): chỉ đóng ngăn, chặn lại để không đóng cả Balo', () => {
     const keys: ((e: unknown) => void)[] = [];
     vi.stubGlobal('window', { addEventListener: (_: string, f: (e: unknown) => void) => keys.push(f), removeEventListener: () => {} });
@@ -134,12 +154,43 @@ describe('AC-103G-57-3 · đóng ngăn', () => {
   });
 });
 
-describe('AC-103G-57-5 · Sách không có ngăn chung', () => {
-  it('đổi sang mục Sách: không còn ngăn, không còn cột', () => {
+describe('AC-103G-57-5 · Sách, Trấn Phái không có ngăn chung', () => {
+  const chip = (label: string) => all(bag(), (x) => x.type === 'button' && String(x.props?.['aria-label']).includes(label))[0]!;
+  const noDrawer = () => {
+    const t = bag();
+    expect(col(t)).toBeNull();
+    expect(byId(t, 'detail-pane')).toHaveLength(0);
+    return t;
+  };
+  it('mở ngăn «Bộ» rồi đổi sang Sách: ngăn đóng, không còn treo trên màn Sách', () => {
+    // Nút «⭐ Bộ» chỉ mở ngăn khi đang mặc ít nhất một món bộ.
+    const view = (app as unknown as { service: { view: () => { items: Map<string, { setId?: string | null }>; character: { equipment: { weapon: string } } } } }).service.view();
+    const worn = view.items.get(view.character.equipment.weapon)!;
+    const before = worn.setId;
+    worn.setId = [...content.sets.values()].find((x) => x.slots.includes('weapon'))!.id;
+    try {
+      resetHooks();
+      (byName(bag(), 'PaperDoll')[0]!.props!.onSetToggle as () => void)();
+      expect(byId(col(bag()), 'set-detail')).toHaveLength(1);
+      click(chip('Sách'));
+      noDrawer();
+    } finally {
+      worn.setId = before;
+    }
+  });
+  it('tab Trấn Phái trong Sách: không cột, không ngăn, không khoá từ ngăn trước', () => {
     resetHooks();
     click(tile('a'));
-    click(all(bag(), (x) => String(x.props?.['aria-label']).includes('Sách'))[0]!);
-    expect(col(bag())).toBeNull();
+    click(chip('Sách'));
+    const books = render('SkillBooksPanel', byName(noDrawer(), 'SkillBooksPanel')[0]!);
+    const subTabs = () => render('BookWithTalent', byName(books, 'BookWithTalent')[0]!);
+    click(byId(subTabs(), 'book-sub-talent')[0]!);
+    const t = subTabs();
+    expect(byId(t, 'book-sub-talent')[0]?.props!['aria-selected'] ?? byName(t, 'RingBook')[0]?.props!.subTabs).toBeTruthy();
+    expect(byName(t, 'DetailCol')).toHaveLength(0);
+    expect(byId(t, 'detail-pane')).toHaveLength(0);
+    expect(all(t, (x) => x.props?.inert === true)).toHaveLength(0);
+    noDrawer();
   });
 });
 

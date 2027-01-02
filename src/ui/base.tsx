@@ -32,6 +32,7 @@ import { shouldAutoRead, speech } from '@/app/speech';
 import { offerUsableNow, savingProgress } from '@/domain/shop/shop';
 import type { ItemRecord, OfferRecord } from '@/domain/records';
 import { useCompact, useKeyboardNav, useMedia860, usePhoneLand, useStore } from './hooks';
+import { underDrawer } from '@/app/drawerCover';
 import { PaperDoll } from './paperDoll';
 import { PetDetail } from './petDetail';
 import { MapSkinTab } from './mapSkinTab';
@@ -152,7 +153,8 @@ function DetailCol({ compact, open, onClose, empty, children }: { compact: boole
   const close = () => {
     const root = ref.current?.closest('.base-body');
     onClose();
-    if (root) setTimeout(() => root.querySelector<HTMLElement>('.bag-item.selected, .item-line.selected, .doll-slot.chosen')?.focus(), 0);
+    // Món trong danh sách trước: ô trên hình nhân vật cũng sáng khi đang lọc theo ô.
+    if (root) setTimeout(() => (root.querySelector<HTMLElement>('.bag-item.selected, .item-line.selected') ?? root.querySelector<HTMLElement>('.doll-slot.chosen'))?.focus(), 0);
   };
   const covering = open && (drawer || (compact && !land));
   useEffect(() => {
@@ -167,11 +169,11 @@ function DetailCol({ compact, open, onClose, empty, children }: { compact: boole
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
   }, [covering, onClose]);
-  // Món đang focus nằm dưới ngăn (Balo: lưới bị khoá) hoặc vừa biến mất → đưa focus vào nút đầu của ngăn cho phím / tay cầm.
+  // Món đang focus bị ngăn che hoặc vừa biến mất → đưa focus vào nút đầu của ngăn cho phím / tay cầm.
   useEffect(() => {
     if (!drawer || !open) return;
     const a = document.activeElement;
-    if (a && a !== document.body && !a.closest('[inert]')) return;
+    if (a && a !== document.body && !underDrawer(a)) return;
     (ref.current?.querySelector<HTMLElement>('.actions [data-nav]') ?? ref.current?.querySelector<HTMLElement>('[data-nav]'))?.focus();
   });
   if (drawer) {
@@ -497,7 +499,6 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
   const [limit, setLimit] = useState(PAGE);
   const { selId, shown, pick: pickItem, hide } = usePick();
   const [setOpen, setSetOpen] = useState(false);
-  const drawer = useDrawer();
   const counts = bagCounts(view);
   const worn = equippedItems(c, view.items);
   const stats = characterStats(app.content, { ...c, classKit: CLASS_KIT_LIVE, setTier: SET_TIER_LIVE }, view.items);
@@ -543,10 +544,10 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
         onWorn={(it) => (setGroup('equipment'), pick(it.id), setFilter({ ...filter, slot: undefined }))}
         onEmpty={(slot) => (setGroup('equipment'), pick(null), setFilter({ ...filter, slot: filter.slot === (slot === 'ring2' ? 'ring' : slot) ? undefined : slot === 'ring2' ? 'ring' : slot }))}
       />
-      <section class="col bag-right" inert={drawer && detailOpen}>
+      <section class="col bag-right">
         <nav class="bag-groups-row" data-testid="bag-groups">
           {BAG_GROUPS.filter((g) => g.id !== 'pet' && g.id !== 'quest').map((g) => (
-            <button key={g.id} class={`chip ${group === g.id ? 'selected' : ''}`} data-nav aria-label={g.name} title={g.name} onClick={() => (setGroup(g.id), pickItem(null))}>
+            <button key={g.id} class={`chip ${group === g.id ? 'selected' : ''}`} data-nav aria-label={g.name} title={g.name} onClick={() => (setGroup(g.id), pick(null))}>
               <span class="gi"><Icon atlas="icons_ui" frame={GROUP_FRAME[g.id] ?? 'bag_gear'} size={30} /></span>
               <small>{counts[g.id]}</small>
             </button>
