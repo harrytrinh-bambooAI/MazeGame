@@ -1,5 +1,7 @@
 // IN-27 · Chọn hành trình (Docs/design/MAP-SELECT-REDESIGN.md v1.00): một màn — đường vùng + thẻ "Chơi tiếp" + 3 thẻ phụ + 2 màn con.
 // Chỉ trình bày lại luật có sẵn (startStory, newMazeId, bossRunId, độ khó, khoá vùng); không thêm chế độ.
+import { levelLine, PREREQ_LINE, questsLine, VERY_HARD_LINE } from '@/domain/lockLines';
+import { lockAttrs, showLock } from './lockNote';
 import { portraitOf } from '@/domain/character/look';
 import { useEffect, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
@@ -165,8 +167,8 @@ export function Journeys({ app, character, onBack, onRace, onParty, partyLive }:
             {DIFFS.map((d) => {
               const locked = boss && d.id === 'very_hard' && vhLocked;
               return (
-                <button key={d.id} class={`jn-diff${diff === d.id ? ' selected' : ''}`} data-nav data-testid={`journey-diff-${d.tid}`} aria-pressed={diff === d.id} disabled={locked}
-                  aria-label={`${d.name} · ${boss ? rewardShort(rewardRowOf(content, character, bossTarget(d.id))) : `thưởng ${d.mul.replace('🎁', '')}`}`} onClick={() => (boss ? playBoss(d.id) : playMaze(d.id))}>
+                <button key={d.id} class={`jn-diff${diff === d.id ? ' selected' : ''}`} data-nav data-testid={`journey-diff-${d.tid}`} aria-pressed={diff === d.id} aria-disabled={locked}
+                  aria-label={`${d.name} · ${boss ? rewardShort(rewardRowOf(content, character, bossTarget(d.id))) : `thưởng ${d.mul.replace('🎁', '')}`}`} onClick={(e) => (locked ? showLock(VERY_HARD_LINE, e?.currentTarget) : boss ? playBoss(d.id) : playMaze(d.id))}>
                   <span class="sk" aria-hidden="true">{d.skulls}</span>
                   <i class="jn-dn">{d.name}</i>
                   <b>{d.mul}</b>
@@ -209,7 +211,7 @@ export function Journeys({ app, character, onBack, onRace, onParty, partyLive }:
   }
 
   if (sub?.k === 'side') {
-    const rows = sideRows(content, character, region.id, app.coop);
+    const rows = sideRows(content, character, region.id, app.coopOpen ?? app.coop);
     return (
       <div class="overlay center" ref={ref}>
         <div class="jn jn-sub" style={jstyle} data-testid="journey-side-panel">
@@ -221,8 +223,9 @@ export function Journeys({ app, character, onBack, onRace, onParty, partyLive }:
           <div class="jn-rows">
             {rows.map(({ quest: q, status, need }) => {
               const target: RewardTarget = { kind: 'side', quest: q };
+              const how = status === 'need_level' ? levelLine(q.minLevel) : status === 'need_prereq' ? PREREQ_LINE : null;
               return (
-                <button key={q.id} class={`jn-row ${status}`} data-nav data-testid={`story-start-${q.id}`} disabled={status !== 'available' && !('flag' in q && status === 'done')} title={need ? `Xong "${need}" trước` : undefined} aria-label={`${q.title} · ${rewardShort(rewardRowOf(content, character, target))}${status === 'need_level' ? ` · cần cấp ${q.minLevel}` : need ? ` · xong ${need} trước` : ''}`} onClick={() => app.startStory(character.id, q.id)}>
+                <button key={q.id} class={`jn-row ${status}`} data-nav data-testid={`story-start-${q.id}`} disabled={status === 'done' && !('flag' in q)} title={need ? `Xong "${need}" trước` : undefined} aria-label={`${q.title} · ${rewardShort(rewardRowOf(content, character, target))}${status === 'need_level' ? ` · cần cấp ${q.minLevel}` : need ? ` · xong ${need} trước` : ''}`} {...(how ? lockAttrs(how) : { onClick: () => app.startStory(character.id, q.id) })}>
                   {'flag' in q && <ModePic art={coopCardArt(q.id)} icon="🤝" />}
                   <span class="jn-rl">
                     <span class="jn-rt"><i aria-hidden="true">◆</i> {q.title}</span>
@@ -351,7 +354,7 @@ export function Journeys({ app, character, onBack, onRace, onParty, partyLive }:
               <span class="grow"><b>Mê cung tự do</b><span class="jn-chips"><small title="Bố cục mới mỗi lần">🎲 mới</small><small title="Lên cấp, kiếm đồ, vàng">💰 đồ</small><small title="Không tính cốt truyện">📜<s>✕</s></small></span></span>
               <span class="jn-arrow" aria-hidden="true">▶</span>
             </button>
-            <button class={`jn-card boss${bossLocked ? ' jlocked' : ''}`} data-nav data-testid="journey-boss" disabled={bossLocked} aria-label={`Boss ${region.bossName} · ${bossLong}`} title={`${region.lairName} · ${bossLong}`} onClick={() => setSub({ k: 'diff', target: 'boss' })}>
+            <button class={`jn-card boss${bossLocked ? ' jlocked' : ''}`} data-nav data-testid="journey-boss" aria-disabled={bossLocked} aria-label={`Boss ${region.bossName} · ${bossLong}`} title={`${region.lairName} · ${bossLong}`} onClick={(e) => (bossLocked ? showLock(questsLine(left), e?.currentTarget) : setSub({ k: 'diff', target: 'boss' }))}>
               <span class="jn-ico boss" aria-hidden="true">👑</span>
               <span class="grow"><b>{region.bossName}{bossDone ? ' ✓' : ''}</b><span class="jn-chips"><small>{bossSub}</small></span></span>
               <span class="jn-arrow" aria-hidden="true">{bossLocked ? '🔒' : '▶'}</span>

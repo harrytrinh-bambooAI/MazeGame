@@ -16,7 +16,7 @@ export interface MapScreenCtx {
   /** Nhân vật của máy này (việc phụ); null = không có việc phụ. */
   character: ({ classId: ClassId } & StoryActor) | null;
   /** Cờ nhiệm vụ đội (`app.coop`), như màn Chọn hành trình. */
-  coop?: boolean;
+  coop?: boolean | ReadonlySet<string>;
   /** Bước chuỗi Lời Nhắn của ván này (`app.chainRun(levelId)`). */
   chain?: ChainRef | null | undefined;
   /** Làng: cổng mà lối sáng đang dẫn tới (#60); null = không có lối; bỏ trống = chưa tính. */

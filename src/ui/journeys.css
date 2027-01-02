@@ -88,12 +88,12 @@
 .jn-diff b { font-size: 18px }
 .jn-go-sm { width: 44px; height: 32px; display: grid; place-items: center; border-radius: 999px; background: var(--cyan); color: #0b0d22; font-weight: 900 }
 .jn-lockic { font-size: 24px }
-.jn-diff:disabled { color: var(--muted) }
+.jn-diff:disabled, .jn-diff[aria-disabled='true'] { color: var(--muted) }
 .jn-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px 0; overflow: hidden }
 .jn-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 48px; padding: 4px 10px; border: 2px solid var(--line); border-radius: 12px; background: #14122b; cursor: pointer; min-width: 0 }
 .jn-row .jn-rt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 800; font-size: 15px; min-width: 0 }
 .jn-row .jn-rr { white-space: nowrap; font-size: 13px; font-weight: 800; flex: none; color: var(--cyan) }
-.jn-row.done, .jn-row:disabled { opacity: .55 }
+.jn-row.done, .jn-row:disabled, .jn-row[aria-disabled='true'] { opacity: .55 }
 .jn-row.done .jn-rr { color: var(--lime, #9bff3c) }
 @media (max-height: 420px) { .jn-mhead b { font-size: 18px } .jn-go { width: 64px; height: 64px; font-size: 28px } .jn-mfoot strong { font-size: 18px } }
 @media (min-width: 800px) { .jn-go { width: 88px; height: 88px; font-size: 40px } }

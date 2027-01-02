@@ -1,4 +1,5 @@
 import { portraitOf, heroAtlas, portraitFrame, type Kid } from '@/domain/character/look';
+import { LockNoteHost } from './lockNote';
 import { PRACTICE_ID } from '@/domain/character/practice';
 import { HERO_GATE } from '@/domain/commands/heroCommands';
 import { CreateTwoStep, KID_PRESET } from './createTwoStep';
@@ -98,6 +99,7 @@ export function Root({ app }: { app: App }) {
       {screen === 'station' && <StationScreen app={app} />}
       {screen === 'classpad' && <ClassPad app={app} />}
       <RaceLayer app={app} />
+      <LockNoteHost app={app} />
       <RestNudge app={app} />
       <QuestBoard />
       {screen === 'playing' && <MapFullHost app={app} />}

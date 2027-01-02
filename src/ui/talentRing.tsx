@@ -1,5 +1,7 @@
 // Tab Trấn Phái dạng cây vòng tròn (TRAN-PHAI-RING v1.02, TRAN-PHAI-ASCENDANCY v1.07): mỗi nghề một hình, vẽ từ dữ liệu cây (nhánh, chuỗi, rẽ),
 // vị trí nút theo `RING_LAYOUT` của nghề. Luật ở domain/character/talents (`talentBuyCheck`), state đổi tên ở `ringModel`; chỗ này không tự tính luật.
+import { SOON_PART } from '@/domain/lockLines';
+import { lockAttrs } from './lockNote';
 import { kidOf, portraitFrame } from '@/domain/character/look';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -200,8 +202,8 @@ function Detail({ v, n, village, onBuy }: { v: RingView; n: RingNode; village: b
   );
 }
 
-const T4_VIS: Record<RingT4['state'], string> = { owned: 'v-owned', level: 'v-gate', quest: 'v-gate', prev: 'v-dim' };
-const t4Badge = (t: RingT4) => (t.state === 'owned' ? '✔' : t.state === 'level' ? `🔒${t.lvl}` : t.state === 'quest' ? `📜${t.lvl}` : '⛓');
+const T4_VIS: Record<RingT4['state'], string> = { owned: 'v-owned', level: 'v-gate', quest: 'v-gate', prev: 'v-dim', soon: 'v-dim' };
+const t4Badge = (t: RingT4) => (t.state === 'owned' ? '✔' : t.state === 'level' ? `🔒${t.lvl}` : t.state === 'quest' ? `📜${t.lvl}` : t.state === 'soon' ? '🔒' : '⛓');
 
 /** Bảng chi tiết nút T4: 2 điều kiện mở (✔ = đã đạt), không có nút Mở (T4 tự mở). */
 function T4Detail({ t }: { t: RingT4 }) {
@@ -231,7 +233,7 @@ function T4Detail({ t }: { t: RingT4 }) {
       </div>
       {t.state === 'owned' ? (
         <div class="done" data-testid="talent-owned">✔ Đã mở</div>
-      ) : (
+      ) : t.state === 'soon' ? null : (
         <div class="why" data-testid="talent-reason" data-reason={t.state}>
           <span class="ico">{REASON[t.state].icon}</span>
           {t.state === 'prev' ? '2 nút Lối' : t.lvl}
@@ -360,17 +362,17 @@ export function RingBook({ app, c, v, rv, village, subTabs, onSwapped }: RingBoo
               {rv.t4 && (
                 <button
                   type="button"
-                  class={`nd t4${(t4Pos?.at[1] ?? 0) < 0 ? ' up' : ''} ${T4_VIS[rv.t4.state]} el-${rv.nodes.find((n) => n.laneId === rv.t4!.laneId)?.el ?? 'kim'}${t4Sel ? ' sel' : ''}`}
+                  class={`nd t4${(t4Pos?.at[1] ?? 0) < 0 ? ' up' : ''} ${T4_VIS[rv.t4.state]} el-${rv.nodes.find((n) => n.laneId === rv.t4!.laneId)?.el ?? 'kim'}${t4Sel ? ' sel' : ''}${rv.t4.state === 'soon' ? ' is-locked' : ''}`}
                   style={{ left: at(t4Pos?.at ?? [0, 0])[0], top: at(t4Pos?.at ?? [0, 0])[1] }}
                   data-nav
                   data-testid="talent-node-t4"
                   data-state={rv.t4.state}
                   data-lane={rv.t4.laneId}
                   aria-pressed={t4Sel}
-                  aria-label={`${rv.t4.name} · tầng 4 · ${rv.t4.state === 'owned' ? 'đã mở' : rv.t4.state === 'level' ? `cần cấp ${rv.t4.lvl}` : rv.t4.state === 'quest' ? `cần ${rv.t4.trial}` : 'cần 2 nút Lối'}`}
-                  onClick={() => setSel('t4')}
+                  aria-label={`${rv.t4.name} · tầng 4 · ${rv.t4.state === 'owned' ? 'đã mở' : rv.t4.state === 'level' ? `cần cấp ${rv.t4.lvl}` : rv.t4.state === 'quest' ? `cần ${rv.t4.trial}` : rv.t4.state === 'soon' ? 'chưa mở' : 'cần 2 nút Lối'}`}
+                  {...(rv.t4.state === 'soon' ? lockAttrs(SOON_PART) : { onClick: () => setSel('t4') })}
                 >
-                  <span class="face">
+                  <span class="face lock-dim-face">
                     <Icon atlas="icons_skills" frame={`tal_${rv.t4.laneId}_t4`} size={z.t4} />
                   </span>
                   <span class={`bd ${rv.t4.state === 'owned' ? 'ok' : 'lv'}`} aria-hidden="true">{t4Badge(rv.t4)}</span>

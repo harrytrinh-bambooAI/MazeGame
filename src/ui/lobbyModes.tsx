@@ -104,13 +104,16 @@ export interface RoomPanelProps {
   readAloud: boolean;
   /** Số bé đang trong phòng. */
   party: number;
+  /** US-103-PHAN-KHOA: trò chưa mở (thẻ khoá ở màn A) và vùng khoá → câu khi bấm (màn B). */
+  soon?: readonly ModeDef[] | undefined;
+  locks?: ReadonlyMap<string, string> | undefined;
   /** Nhiệm vụ đội đang chọn (`modeId` = coop): chỉ các vùng này, màn phóng to theo nhiệm vụ của vùng. */
   coopPlaces?: readonly RegionDef[] | undefined;
   coopZoom?: ((r: RegionDef) => ModeDef) | undefined;
 }
 
 /** Màn A / B trong phòng giữ lựa chọn nháp: ✔ mới áp, ✖ / Esc / ⬅ giữ cái cũ. */
-export function RoomPanel({ panel, setPanel, modes, on, modeId, onMode, regions, region, onRegion, lead, readAloud, party, coopPlaces, coopZoom }: RoomPanelProps) {
+export function RoomPanel({ panel, setPanel, modes, on, modeId, onMode, regions, region, onRegion, lead, readAloud, party, coopPlaces, coopZoom, soon, locks }: RoomPanelProps) {
   const [mode, setMode] = useState(modeId);
   const [place, setPlace] = useState(region);
   const at = regions.find((r) => r.id === place) ?? regions[0];
@@ -130,6 +133,7 @@ export function RoomPanel({ panel, setPanel, modes, on, modeId, onMode, regions,
         testid="lobby-region-"
         regions={coopPlaces ?? regions}
         zoomMode={coopPlaces ? coopZoom : undefined}
+        locks={locks}
         value={place}
         readAloud={readAloud}
         onPick={(r) => (stop.current(), setPlace(r.id))}
@@ -151,6 +155,7 @@ export function RoomPanel({ panel, setPanel, modes, on, modeId, onMode, regions,
       <ModeBoard
         modes={modes}
         on={on}
+        soon={soon}
         value={mode}
         party={party}
         onPick={(m) => setMode(m.id)}

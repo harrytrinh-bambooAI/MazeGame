@@ -6,6 +6,21 @@ import type { RoomView } from '@/net/room';
 /** Chế độ máy này hiện cho bé: đã ra mắt và cờ app (nếu cần) đang bật. */
 export const appModes = (modes: readonly ModeDef[], on: Partial<Record<NonNullable<ModeDef['app']>, boolean>>): ModeDef[] => modes.filter((m) => m.open && (!m.app || on[m.app] === true));
 
+/** US-103-PHAN-KHOA: trò máy này chưa mở (chưa ra mắt hoặc cờ tắt) → thẻ khoá, đứng sau các thẻ mở. */
+export const soonModes = (modes: readonly ModeDef[], on: Parameters<typeof appModes>[1]): ModeDef[] => modes.filter((m) => !appModes([m], on).length);
+
+/** K-310: công tắc riêng từng nhiệm vụ đội (`open` trong coopQuests.json). `?coop` mở hết để thử; `?coop=0` tắt hết. */
+export const openQuests = (quests: readonly { id: string; open?: boolean }[], search: string): ReadonlySet<string> => {
+  const v = new URLSearchParams(search).get('coop');
+  return new Set(v === '0' ? [] : quests.filter((q) => v !== null || q.open).map((q) => q.id));
+};
+
+/** Cờ máy của phần chưa mở: máy đội trưởng không dựng ván cần cờ này (kể cả 🔁 sau khi đổi chủ phòng). */
+export const shutNeeds = (modes: readonly ModeDef[], on: Parameters<typeof appModes>[1], quests: readonly { id: string; peer: string }[], open: ReadonlySet<string>): string[] => [
+  ...soonModes(modes, on).flatMap((m) => (m.peer && m.peer !== COOP_FLAG ? [m.peer] : [])),
+  ...quests.filter((q) => !open.has(q.id)).map((q) => q.peer),
+];
+
 /** Cờ app của các chế độ phòng, đọc từ các công tắc của App. */
 export const modeFlags = (a: Parameters<typeof appModes>[1]): Parameters<typeof appModes>[1] => ({ coop: a.coop === true, gate: a.gate === true, lamp: a.lamp === true, quiz: a.quiz === true });
 

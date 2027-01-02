@@ -43,7 +43,7 @@ import { PRACTICE_ID, practiceView } from '@/domain/character/practice';
 import { heldItemIds } from '@/domain/trade/trade';
 import { buildSummary } from '@/party/summary';
 import { PARTY_CAP, partyCapFromQuery } from '@/party/cap';
-import { trialModes } from '@/party/modes';
+import { openQuests, trialModes } from '@/party/modes';
 import { changeLock, type ChangeLock } from './changeLock';
 import { CLASS_PAD } from './classPad';
 import { loadSettings, REDUCE_MOTION_QUERY, saveSettings, systemReducedMotion, type Settings } from './settings';
@@ -332,7 +332,10 @@ export class App {
   readonly cls3 = classFlag('cls3', typeof location !== 'undefined' ? location.search : '');
   /** Cờ `cls4` (0.9.9, GT-1): nghề Người Gọi Thú. Mở mặc định (`CLASS_OPEN`); `?cls4=0` ép tắt. */
   readonly cls4 = classFlag('cls4', typeof location !== 'undefined' ? location.search : '');
-  readonly coop = typeof location !== 'undefined' && new URLSearchParams(location.search).has('coop');
+  /** K-310: nhiệm vụ đội đã mở trên máy này (công tắc riêng từng nhiệm vụ; `?coop` mở hết, `?coop=0` tắt). */
+  readonly coopOpen: ReadonlySet<string>;
+  /** Có ít nhất một nhiệm vụ đội mở → máy báo cờ `coop`, thẻ trò đội sáng. */
+  readonly coop: boolean;
   /** Cờ `he` (TECH-103-HE E2): ván của máy này mở có hệ; máy báo `he` cho phòng. */
   readonly he = heFlag(typeof location !== 'undefined' ? location.search : '');
   /** Cờ `gate` (US-102 🏰 Giữ Cổng): chưa ra mắt, sảnh không có dấu vết; bật thử bằng `?gate`. */
@@ -353,6 +356,8 @@ export class App {
     saveMode: AppState['saveMode'],
     readonly devMode: boolean,
   ) {
+    this.coopOpen = openQuests(content.coopQuests, typeof location !== 'undefined' ? location.search : '');
+    this.coop = this.coopOpen.size > 0;
     // Cổng của lệnh `character.change` theo cờ của app: công tắc chung + nghề chưa mở (cls2/3/4).
     const trial = [...(this.gate ? ['gate'] : []), ...(this.lamp ? ['lamp'] : []), ...(this.quiz ? ['quiz'] : [])];
     if (trial.length) this.content = { ...content, modes: trialModes(content.modes, trial) };

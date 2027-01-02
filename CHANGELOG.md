@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Phần chưa mở (bản 1.0.3): trò, nhiệm vụ đội, ô Trấn Phái tầng 4, Đua Kỷ Lục, học chéo hiện trước ở dạng khoá mờ có 🔒; bấm vào thì nghe hẹn ở phiên bản tiếp theo. Chỗ mở được bằng cách chơi (vùng, boss, mức khó, nhiệm vụ, bộ map) thì bấm vào nghe cách mở. Mỗi nhiệm vụ đội có công tắc riêng, đang tắt; `?coop=0` nay là tắt thật (K-260101-336, K-260101-310).
 - Giọng đọc mới: câu nhắc ở Làng theo lối sáng (bản 1.0.3).
 - Nội bộ (bản 1.0.3): sửa hai bài trình duyệt cũ theo cách chơi mới và viết thêm bài cho vàng bay, thẻ boss, lối sáng Làng; chưa chạy (K-260101-321).
 - Làng (bản 1.0.3): câu nhắc giọng, khung mục tiêu và bản đồ to nói đúng cổng mà lối sáng đang dẫn tới, không còn luôn nói «cổng Rừng»; không có lối sáng thì không nhắc (K-260101-321).

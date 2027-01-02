@@ -60,8 +60,8 @@ describe('ringModel · nút T4 (AC-097G-5-9)', () => {
     expect(t4(40, flags(c, all))).toMatchObject({ state: 'prev', trialDone: true, nodesOk: false });
     expect(t4(40, flags(c, all, nodes)).trial).toMatch(/^Thử /);
   });
-  it('t4Live tắt → không có t4; nghề không có Lối T4 (Sát Thủ, Dược Sĩ) → không có t4', () => {
-    expect(ringModel(t4off, { classId: 'mage', level: 40, flags: flags('mage', [10, 20, 30, 40], ['loi1.1', 'loi1.2']) })!.t4).toBeUndefined();
+  it('t4Live tắt → ô t4 khoá «soon» (US-103-PHAN-KHOA L6); nghề không có Lối T4 (Sát Thủ, Dược Sĩ) → không có t4', () => {
+    expect(ringModel(t4off, { classId: 'mage', level: 40, flags: flags('mage', [10, 20, 30, 40], ['loi1.1', 'loi1.2']) })!.t4).toMatchObject({ state: 'soon' });
     for (const classId of ['assassin', 'alchemist'] as const) expect(ringModel(content, { classId, level: 40, flags: {} })?.t4).toBeUndefined();
   });
 });

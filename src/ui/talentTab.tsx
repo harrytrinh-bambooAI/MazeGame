@@ -1,5 +1,7 @@
 // Tab "Trấn Phái ⭐" trong Balo → Sách (US-091-12, SPEC-091 v1.00 mục 5): hàng tab, ô điểm 8 kim cương, thẻ Lối, cây ngang T0–T4,
 // dòng chi tiết, hộp tẩy điểm / đổi Lối (US-092-4, 092-5: 2 Lối mỗi nghề, chip chọn Lối xem, Đổi Lối chỉ ở Làng), thông báo từ chối. Luật ở domain/character/talents; lệnh talent.buy / talent.respec / talent.pick.
+import { SOON_PART } from '@/domain/lockLines';
+import { lockAttrs } from './lockNote';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
@@ -73,7 +75,7 @@ function TalentBody({ app, c, v, inMaze, onSwapped }: { app: App; c: CharacterRe
   const [hint, setHint] = useState(() => !!app.hintReturn);
   const village = inVillageNow(app, inMaze);
   const t4Live = talentT4Live(app.content);
-  const sel = picked ?? (v.tiers.find((t) => t.state !== 'owned')?.idx ?? 4);
+  const sel = picked ?? (v.tiers.find((t) => t.state !== 'owned')?.idx ?? (talentT4Live(app.content) ? 4 : 3));
   const t = v.tiers[sel]!;
   useEffect(() => {
     if (!toast) return;
@@ -113,7 +115,7 @@ function TalentBody({ app, c, v, inMaze, onSwapped }: { app: App; c: CharacterRe
         </div>
         {v.tiers.map((x) => (
           <div class="tp-cell" key={x.idx}>
-            <button type="button" class={`tp-node ${x.state}${x.idx === sel ? ' sel' : ''}`} data-nav data-testid={`talent-node-t${x.idx}`} aria-label={nodeLabel(x, x.idx === 4 && !t4Live)} aria-pressed={x.idx === sel} onClick={() => setPicked(x.idx)}>
+            <button type="button" class={`tp-node ${x.state}${x.idx === sel ? ' sel' : ''}${x.idx === 4 && !t4Live ? ' is-locked' : ''}`} data-nav data-testid={`talent-node-t${x.idx}`} aria-label={nodeLabel(x, x.idx === 4 && !t4Live)} aria-pressed={x.idx === sel} {...(x.idx === 4 && !t4Live ? lockAttrs(SOON_PART) : { onClick: () => setPicked(x.idx) })}>
               <img src={loiIcon(v.key, `t${x.idx}`)} alt="" />
               <Badge t={x} noLv={x.idx === 4 && !t4Live} />
               {x.bigSkill && <span class="big">✨</span>}

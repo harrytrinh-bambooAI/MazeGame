@@ -2,7 +2,9 @@
 import { useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import { skinFlag, skinFailed, skinsOfRegion, skinUnlocked } from '@/domain/mapSkin';
+import { bossLine } from '@/domain/lockLines';
 import { useStore } from './hooks';
+import { showLock } from './lockNote';
 
 const REGION_ICON: Record<string, string> = { village: '🏠', forest: '🌲', crystal_mine: '💎', mist_swamp: '🌫️', gear_citadel: '⚙️', sun_moon_castle: '🏰' };
 
@@ -16,7 +18,7 @@ export function MapSkinTab({ app }: { app: App }) {
   const skins = skinsOfRegion(app.content, region);
   const chosen = skins.find((s) => c.flags[skinFlag(region, s.id)] === true && skinUnlocked(s, c.flags))?.id ?? null;
   const pick = (skinId: string | null) => void app.cmd('mapskin.choose', { regionId: region, skinId });
-  const cards = [{ id: 'orig', name: 'Gốc', icon: '✓', open: true, warn: false }, ...skins.map((s) => ({ id: s.id, name: s.name, icon: s.icon, open: skinUnlocked(s, c.flags), warn: skinFailed(region, s.id) }))];
+  const cards = [{ id: 'orig', name: 'Gốc', icon: '✓', open: true, warn: false, how: '' }, ...skins.map((s) => ({ id: s.id, name: s.name, icon: s.icon, open: skinUnlocked(s, c.flags), warn: skinFailed(region, s.id), how: bossLine(app.content.regions.find((x) => `boss:${x.bossId}` === s.unlock?.flag)?.bossName ?? 'boss') }))];
   return (
     <div class="base-body single mapskin" data-testid="mapskin">
       <h3 class="ms-title">
@@ -41,7 +43,8 @@ export function MapSkinTab({ app }: { app: App }) {
               aria-label={`Bộ map ${k.name}, vùng ${R.name}, ${on ? 'đang chọn' : k.open ? 'chọn' : 'chưa mở'}`}
               data-nav
               data-testid={`mapskin-card-${k.id}`}
-              onClick={() => k.open && pick(k.id === 'orig' ? null : k.id)}
+              aria-disabled={!k.open}
+              onClick={(e) => (k.open ? pick(k.id === 'orig' ? null : k.id) : showLock(k.how, e?.currentTarget))}
             >
               <span class="ms-ico" aria-hidden="true">{k.open ? k.icon : '🔒'}</span>
               <span class="ms-name">{k.name}</span>

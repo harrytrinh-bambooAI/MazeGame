@@ -1235,7 +1235,7 @@ export class HudScene extends Phaser.Scene {
     const character = charId ? (this.app.service.view(charId)?.character ?? null) : null;
     const tile = (p: { x: number; y: number }) => ({ x: p.x / 64, y: p.y / 64 });
     const goal = this.hintLevel >= 2 ? w.nextGoal() : null;
-    const data = buildMapScreen(w, { character, coop: this.app.coop, chain: levelId ? this.app.chainRun(levelId) : undefined, gate: this.maze.villageGate });
+    const data = buildMapScreen(w, { character, coop: this.app.coopOpen ?? this.app.coop, chain: levelId ? this.app.chainRun(levelId) : undefined, gate: this.maze.villageGate });
     if (this.holdHud) delete data.lockedSides; // «Giữ Cổng» (mẫu HUD DQ-4): không Nhiệm vụ, Chú ý, Việc phụ
     return {
       data: this.holdHud ? { ...data, hold: true, groups: [], notes: [], sides: [] } : data,
