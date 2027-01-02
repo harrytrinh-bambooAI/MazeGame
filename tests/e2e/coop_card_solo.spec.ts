@@ -33,6 +33,10 @@ for (const { w, h, sa } of SIZES) {
       await expect(row).toBeVisible();
       await expect(row).toContainText('Hai Đèn');
       await expect(row).toBeEnabled();
+      // N7 (AC-103M-1-1): hình trước tên, 🎁 không ghi số (PD-619).
+      await expect.poll(() => row.locator('.mp-pic img').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+      expect((await row.locator('.mp-pic').boundingBox())!.x).toBeLessThan((await row.locator('.jn-rt').boundingBox())!.x);
+      await expect(row.getByTestId('coop-gift')).toHaveText('🎁');
       const m = await page.evaluate(() => {
         const b = document.querySelector<HTMLElement>('[data-testid=story-start-coop_forest]')!.getBoundingClientRect();
         const ov = [document.documentElement, ...document.querySelectorAll<HTMLElement>('.overlay')];

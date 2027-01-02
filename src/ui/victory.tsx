@@ -174,7 +174,7 @@ export function Victory({ app }: { app: App }) {
   const strip = inParty ? <MateStrip mates={party.mates} order={summary.team?.party} roomSeat={party.roomSeat} onKick={pk === 'guest' ? undefined : (seat) => { if (!party.kick(seat)) app.toast('👢…', 'info'); }} /> : null;
   return (
     <div class="overlay center dim" ref={ref}>
-      <div class={`panel victory${bigTeam ? ` p6${pk === 'guest' ? ' guest' : ''}` : ''}${summary.roles ? ' has-roles' : ''}`} data-testid="victory" data-busy={nav ?? undefined}>
+      <div class={`panel victory${inParty ? ` vic-party${pk === 'guest' ? ' vic-guest' : ''}` : ''}${bigTeam ? ` p6${pk === 'guest' ? ' guest' : ''}` : ''}${summary.roles ? ' has-roles' : ''}`} data-testid="victory" data-busy={nav ?? undefined}>
         {pk !== 'guest' && <CloseX onClose={village} label="Về làng" />}
         {bigTeam && strip}
         {summary.roles && <RoleRow badges={summary.roles} />}
@@ -211,29 +211,32 @@ export function Victory({ app }: { app: App }) {
             <div class="vic-maps" data-testid="vic-maps-guest"><span class="chip vic-map selected" data-testid="vic-map-picked" aria-label={`${playedRegionNext.name} · Màn ${playedRegionNext.index}`}>{playedRegionNext.index} <small>Cấp {playedRegionNext.levelRange![0]}–{playedRegionNext.levelRange![1]}</small></span></div>
           )}
           {!bigTeam && strip}
-          {pk !== 'guest' && (
-            <button class={`btn vic-big ${rest ? 'primary' : 'ghost'}`} data-nav data-testid="victory-village" aria-label="Về làng" aria-disabled={nav ? 'true' : undefined} onClick={village}>
-              <span class="vic-ico">🏡</span> Về làng
-            </button>
-          )}
-          {pk === 'guest' ? (
-            <button class="btn vic-big ghost" data-nav data-autofocus data-testid="victory-wait-lead" aria-label="Chờ đội trưởng" aria-disabled="true" onClick={() => undefined}>
-              <span class="vic-ico">⏳</span> <small class="vic-wait-txt">Chờ đội trưởng…</small>
-            </button>
-          ) : (
-            <button
-              class={`btn vic-big ${rest ? 'ghost' : 'primary'}${pk === 'blocked' || pk === 'wait' ? ' dim' : ''}`}
-              data-nav
-              data-autofocus
-              data-testid="new-maze"
-              data-next={pk}
-              aria-label={freeNext ? 'Mê cung nữa' : 'Đi tiếp'}
-              aria-disabled={nav || pk === 'blocked' || pk === 'wait' ? 'true' : undefined}
-              onClick={again}
-            >
-              <span class="vic-ico">{freeNext ? '🌀' : '▶'}</span> {pk === 'blocked' ? '🔒' : freeNext ? 'Mê cung nữa' : 'Đi tiếp'}
-            </button>
-          )}
+          {/* K-284: màn thấp chơi chung đặt hai nút chính cạnh nhau; màn khác khung này không tạo hộp (display: contents). */}
+          <div class="vic-go">
+            {pk !== 'guest' && (
+              <button class={`btn vic-big ${rest ? 'primary' : 'ghost'}`} data-nav data-testid="victory-village" aria-label="Về làng" aria-disabled={nav ? 'true' : undefined} onClick={village}>
+                <span class="vic-ico">🏡</span> Về làng
+              </button>
+            )}
+            {pk === 'guest' ? (
+              <button class="btn vic-big ghost" data-nav data-autofocus data-testid="victory-wait-lead" aria-label="Chờ đội trưởng" aria-disabled="true" onClick={() => undefined}>
+                <span class="vic-ico">⏳</span> <small class="vic-wait-txt">Chờ đội trưởng…</small>
+              </button>
+            ) : (
+              <button
+                class={`btn vic-big ${rest ? 'ghost' : 'primary'}${pk === 'blocked' || pk === 'wait' ? ' dim' : ''}`}
+                data-nav
+                data-autofocus
+                data-testid="new-maze"
+                data-next={pk}
+                aria-label={freeNext ? 'Mê cung nữa' : 'Đi tiếp'}
+                aria-disabled={nav || pk === 'blocked' || pk === 'wait' ? 'true' : undefined}
+                onClick={again}
+              >
+                <span class="vic-ico">{freeNext ? '🌀' : '▶'}</span> {pk === 'blocked' ? '🔒' : freeNext ? 'Mê cung nữa' : 'Đi tiếp'}
+              </button>
+            )}
+          </div>
           {nav && <DlgWait text={nav === 'village' ? '🏡' : '▶'} />}
           <div class="vic-small">
             {pk === 'guest' && <ConfirmBtn icon="🚪" label="Rời đội" testid="victory-leave" cls="btn ghost vic-mini" onYes={() => { app.keptLobby?.leave(); goHome(); }} />}

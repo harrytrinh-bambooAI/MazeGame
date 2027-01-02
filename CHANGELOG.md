@@ -6,6 +6,9 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ (bản 1.0.3, nhiệm vụ đội): mọi cửa vào ván dùng chung một luật; máy bạn thiếu trò không bị kéo vào khi bấm Chơi tiếp, chơi lại hay vào giữa ván Hai Đèn (trước đó cả đội có thể kẹt, không làm xong được), và game không tự đổi sang mê cung thường (K-260101-272, K-260101-256).
 - Sửa lỗi chơi chung: bé đứt mạng hoặc tải lại đúng lúc đội làm xong nhiệm vụ, khi quay lại vẫn nhận thưởng, đúng một lần.
 - Sửa lỗi chơi chung: bạn vừa rớt mạng rồi đội trưởng rớt theo thì đội không còn bị kẹt ở bước cần đúng vai.
+- Màn thắng chơi cùng bạn trên điện thoại gọn lại để vừa một màn, không phải cuộn: hai nút Về làng / Đi tiếp nằm cạnh nhau, vùng chơi tiếp một hàng (K-260101-284).
+- Bảng đua: nút ◀ không còn bị nút ✖ che. Chơi đội: đồng hồ cỗ máy không còn bị hàng đồng đội che, chạm được cả hai (K-260101-284).
+- Thắng nhiệm vụ đội lần đầu thì có danh hiệu trong Bộ sưu tập và dưới tên bé (Người Thắp Hai Đèn; bốn tên còn lại chờ nhiệm vụ mở); thẻ nhiệm vụ đội ở bảng nhiệm vụ có hình và 🎁 (K-260101-284).
 - Nội bộ (bản 1.0.2, Giữ Đèn): có người chơi giả lập biết vào vòng sáng, chạy về phía có quái và kiểu cả đội dính nhau, cùng bảng đo độ khó; số trong game chưa đổi (K-260101-246).
 - Thêm 12 hình «cách chơi» cho bốn nhiệm vụ đội mới (Xe Mỏ Hộ Tống, Cầu Gãy, Tường Đổi Chỗ, Gương Nhật Nguyệt): việc cần làm, chia vai, lúc thắng. Hình chưa nối vào màn chọn (K-260101-274).
 - Nội bộ (bản 1.0.3, nhiệm vụ đội): nối hình vật nhiệm vụ Xe Mỏ, Cầu Gãy, Tường Đổi Chỗ, Gương Nhật Nguyệt: vật đã bật đổi hình chứ không biến mất, xe gương, cầu gãy thành cầu liền, đứng yên khi giảm chuyển động; bốn nhiệm vụ chưa mở cho bé (K-260101-276).
