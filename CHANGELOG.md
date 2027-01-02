@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu (bản 1.0.2, Giữ Đèn): kế hoạch kỹ thuật dùng lại lõi Giữ Cổng, chia 12 thẻ, 11 câu hỏi chờ chốt; game chưa đổi gì (K-260101-231).
 - Chốt thêm ba luật nhỏ: phòng Giữ Cổng không đóng oan khi chủ mất mạng, thông báo không che nút ▶, hình nghề lỗi tải sẽ đúng lại ở lần vào sau.
 - Giữ Cổng: chốt các câu còn mở (quái phá cổng, cách đo, phòng chơi, giọng đọc); hai lỗi nhỏ của bản 1.0.0 xếp sửa ở 1.0.3.
 - Luật (bản 1.0.2, «Giữ Cổng»): chốt thêm «quái phá cổng» lao thẳng vào cổng và nhóm quái sau ra sớm khi sân sạch; chưa có trong game (K-260101-218).
