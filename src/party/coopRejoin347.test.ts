@@ -24,7 +24,7 @@ const flush = async () => {
 };
 
 /** Đội `n` bé: ghế 0 là đội trưởng, ghế 1 là «B» (bé sẽ tải lại). `oldSeat` = máy không có cờ `coop`. */
-async function team(n: number, oldSeat = -1, levelId = LEVEL) {
+async function team(n: number, oldSeat = -1, levelId = LEVEL, first = n) {
   const net = new FakeNetwork();
   net.hostGraceMs = 2000;
   const now = { t: 1000 };
@@ -45,13 +45,13 @@ async function team(n: number, oldSeat = -1, levelId = LEVEL) {
   const ends = sums.map(() => 0);
   ss[0]!.create();
   await flush();
-  for (const s of ss.slice(1)) {
+  for (const s of ss.slice(1, first)) {
     s.join(ss[0]!.room.code!);
     await flush();
     s.setReady(true);
     await flush();
   }
-  expect(ss[0]!.start({ level: levelId, lv: LV, seed: 'hai-den', seats: sums.map(baseOf) })).toBe(true);
+  expect(ss[0]!.start({ level: levelId, lv: LV, seed: 'hai-den', seats: sums.slice(0, first).map(baseOf) })).toBe(true);
   await flush();
   const ctx: PartyContext[] = [];
   const out = new Set<number>();
@@ -65,7 +65,7 @@ async function team(n: number, oldSeat = -1, levelId = LEVEL) {
     const engines = c.isHost ? enginesForParty(content, c.sums, info.party, s.room) : null;
     buildPartyWorld(level, content, { ...(engines ? { engines } : {}), seed: info.start.seed, party: seats, foeRespawn: true, classKit: true, creepLive: true, partyCap: partyWorldCap(s.room), ...(s.party6 ? { party6: true } : {}), ...(partyCoop(info, s.room, s.coop) ? { coopQuests: true } : {}) }, info.baseN, (w) => (c.host ? c.host.attach(w) : c.client!.attach(w)));
   };
-  ss.forEach((_, i) => mount(i));
+  for (let i = 0; i < first; i++) mount(i);
   await flush();
   const world = (i: number): World => ctx[i]!.host?.attached ?? (ctx[i]!.client as unknown as { mirror: { w: World } }).mirror.w;
   const tick = async (count = 20) => {
@@ -96,7 +96,55 @@ async function team(n: number, oldSeat = -1, levelId = LEVEL) {
     await flush();
     out.add(i);
   };
+  /** Chủ phòng nhận bé `i` vào giữa ván. */
+  const join = async (i: number) => {
+    const h = hostAt();
+    net.down = false;
+    ss[i]!.join(ss[h]!.room.code!);
+    await flush();
+    expect(ctx[h]!.host!.addMember(ss[i]!.room.me, seatFromSummary(sums[i]!), baseOf(sums[i]!), sums[i]!)).toBe(true);
+    await flush();
+    mount(i);
+    out.delete(i);
+    await tick(10);
+  };
+  /** Mất sóng mà trang còn mở: sau `ms` tự nối lại. */
+  const blip = async (i: number, ms: number) => {
+    ss[i]!.conn.rest(ms);
+    await flush();
+    await tick(3);
+  };
+  const time = async (ms: number) => {
+    await vi.advanceTimersByTimeAsync(ms);
+    await flush();
+    await tick(20);
+  };
+  /** Bé `i` (anh hùng `seat`) tự lái 4 giây: quãng xa nhất anh hùng đi được trên World chủ. */
+  const walk = async (i: number, seat: number) => {
+    const h = hostAt();
+    const w = world(h);
+    const from = { ...w.heroes[seat]!.pos };
+    let far = 0;
+    for (let k = 0; k < 80; k++) {
+      now.t += 50;
+      const a = (k / 20) | 0;
+      ctx[i]!.client?.frame(50);
+      ctx[i]!.client?.push({ ...NO_INPUT, mx: [1, -1, 0, 0][a]!, my: [0, 0, 1, -1][a]! }, false);
+      await flush();
+      for (let j = 0; j < 3; j++) {
+        w.step(ctx[h]!.host!.inputs(NO_INPUT));
+        ctx[h]!.host!.afterStep();
+      }
+      far = Math.max(far, Math.hypot(w.heroes[seat]!.pos.x - from.x, w.heroes[seat]!.pos.y - from.y));
+    }
+    return far;
+  };
   const ops = {
+    join,
+    blip,
+    time,
+    walk,
+    net,
     /** Mất mạng hẳn (trang không tự nối lại), như điện thoại tắt màn hình. */
     off: async (i: number) => {
       await drop(i);
@@ -164,7 +212,7 @@ async function team(n: number, oldSeat = -1, levelId = LEVEL) {
       await tick(40);
     },
   };
-  return { ...ops, tick, hostAt, world, ctx, ss, ends };
+  return { ...ops, tick, hostAt, world, ctx, ss, ends, sums };
 }
 
 const look = (w: World) => ({
@@ -288,5 +336,62 @@ describe('K-347', () => {
     expect([lit(w), lit(t.world(1))]).toEqual([1, 1]);
     await press(nodes[2]!.id);
     expect([lit(w), lit(t.world(1))]).toEqual([0, 0]);
+  });
+
+  // K-260101-369 (soát K-357)
+  it('C-2: C mất sóng (trang còn mở), B vào giữa ván rồi lên chủ: C về thấy B và đi được', async () => {
+    const t = await team(3, -1, LEVEL, 2);
+    await t.blip(1, 20_000);
+    await t.join(2);
+    await t.off(0);
+    await t.time(2100);
+    t.net.down = false;
+    await t.time(25_000);
+    expect(t.world(1).heroes.length).toBe(3);
+    expect(t.ctx[1]!.info.party).toEqual(t.ctx[2]!.info.party);
+    expect(await t.walk(1, 1)).toBeGreaterThan(60);
+  });
+
+  it('V-5: đội 4 bé, D vào lúc C mất sóng, B tải lại rồi lên chủ: C về thấy D', async () => {
+    const t = await team(4, -1, LEVEL, 3);
+    await t.blip(2, 90_000);
+    await t.join(3);
+    await t.reload(1);
+    await t.off(0);
+    await t.time(2100);
+    t.net.down = false;
+    await t.time(95_000);
+    expect(t.world(2).heroes.length).toBe(4);
+    expect(t.ctx[2]!.info.party).toEqual(t.ctx[1]!.info.party);
+    expect(await t.walk(2, 2)).toBeGreaterThan(60);
+  });
+
+  it.each(['bé vào giữa ván', 'quái bị thương'])('V-4: %s, đổi chủ, bạn vắng về: quái đang sống giữ nguyên máu và sức đánh', async (mode) => {
+    const late = mode === 'bé vào giữa ván';
+    const t = await team(3, -1, LEVEL, late ? 2 : 3);
+    const than = (x: World) => x.enemies.filter((e) => e.alive).map((e) => [e.uid, Math.round(e.hp), e.maxHp, e.atk]);
+    if (late) await t.join(2);
+    else t.world(0).enemies.forEach((e, i) => i % 2 && (e.hp = Math.round(e.maxHp * 0.4)));
+    await t.tick(5);
+    const vang = late ? 1 : 2;
+    const taiLai = late ? 2 : 1;
+    await t.off(vang);
+    await t.reload(taiLai);
+    await t.dropHost();
+    const w = t.world(t.hostAt());
+    const truoc = than(w);
+    expect(truoc.length).toBeGreaterThan(0);
+    await t.reload(vang);
+    await t.tick(20);
+    expect(than(w)).toEqual(truoc);
+  });
+
+  it('Th-5: chủ mới vừa tải lại tô màu theo ghế phòng như máy khác, cả khi bạn còn vắng', async () => {
+    const t = await team(3);
+    const mau = [...t.ctx[0]!.lookParty];
+    await t.off(2);
+    await t.reload(1);
+    await t.dropHost();
+    expect(t.ctx[t.hostAt()]!.lookParty).toEqual(mau);
   });
 });
