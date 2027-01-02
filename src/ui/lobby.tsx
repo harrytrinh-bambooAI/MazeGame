@@ -4,6 +4,7 @@ import { InviteCard, ReturnButton } from './partyInvite';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import type { App } from '@/app/App';
+import { awayKids } from '@/app/accountServer';
 import type { Content } from '@/content';
 import type { ClassId } from '@/content/schemas';
 import type { CharacterRecord } from '@/domain/records';
@@ -554,12 +555,14 @@ export function Lobby(props: LobbyProps) {
 
 function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherOk, onSwitch }: LobbyProps & { endpoint: Endpoint; otherOk: boolean; onSwitch: () => void }) {
   const characters = useStore(app.store, (s) => s.characters);
-  // K-260101-465: bé đã nhập lại ID mà chưa nhận bản máy chủ thì chưa chơi được, kể cả từ sảnh đội.
+  // K-260101-465 (PD-1224): bé bị máy khác lấy chỗ (chưa nhập lại ID, hoặc còn nợ bản máy chủ) không chơi được từ sảnh đội.
   const [owed, setOwed] = useState<ReadonlySet<string>>(new Set());
+  const seat = useRef<{ id?: string; inRoom: boolean }>({ inRoom: false });
   useEffect(() => {
-    void Promise.all(characters.map(async (c) => ((await app.accounts.owes?.(c.id)) ? c.id : ''))).then((ids) => {
-      setOwed(new Set(ids.filter(Boolean)));
-      if (ids.length && ids.every(Boolean)) onClose(); // không còn bé nào chơi được: về màn chọn bé
+    void awayKids(app.accounts, characters.map((c) => c.id), () => app.store.get().screen === 'title').then((ids) => {
+      setOwed(new Set(ids));
+      // Không còn bé nào chơi được, hoặc bé đang ngồi trong phòng vừa bị lấy chỗ (AC-103ID-4-4): rời sảnh, ghế trống.
+      if (ids.length && (ids.length === characters.length || (seat.current.inRoom && ids.includes(seat.current.id ?? '')))) onClose();
     });
   }, [app, characters]);
   const mine = useMemo(() => characters.filter((c) => !owed.has(c.id)).sort((a, b) => b.updatedAt - a.updatedAt), [characters, owed]);
@@ -599,6 +602,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
   const handedOff = useRef(false);
   const sref = useRef<LanSession | null>(null);
   const char = mine.find((c) => c.id === charId) ?? mine[0];
+  seat.current.id = char?.id;
   const hero = char ? profileOf(char, hide) : { cls: 'guardian', g: 'm' as const, lv: 1 };
   // DN-6: đổi nghề được thì tóm tắt phải đúng bản nhân vật đang chọn (khoá theo nghề + updatedAt); cờ tắt → khoá rỗng, y như trước.
   const sumKey = HERO_GATE.live ? `${char?.id}:${char?.classId}:${char?.updatedAt}` : '';
@@ -893,6 +897,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
   // Số ô = trần phòng (PD-900); đã vào ván thì = nhóm của ván, tối thiểu 3 (TECH-101 3.5).
   const slots = started ? Math.max(3, room.party.length) : room.max;
   // Đổi đồ (PD-477): engine chỉ sống ở pha sảnh; nút Đổi ẩn khi chơi một mình hoặc công tắc phụ huynh tắt.
+  seat.current.inRoom = room.phase === 'lobby';
   const trade = useTrade({ app, s, charId: char?.id, active: room.phase === 'lobby' && !room.waiting });
   // HP-4: hồ sơ bạn tới là tải sẵn hình cặp của bạn, trước khi vào ván (bạn giữ bé gốc thì không tải gì).
   const mates = room.members.flatMap((m) => (m.hero && m.seat !== room.me ? [profileAtlas(m.hero)] : [])).join();

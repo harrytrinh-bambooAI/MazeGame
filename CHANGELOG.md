@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa lỗi lưu: máy bị máy khác lấy chỗ không còn vào game bằng bản cũ dù chọn bé, gõ ID, hay mở «Chơi cùng»; bấm nhập ID lại lúc đang chờ cũng không làm mất phần vừa chơi.
 - Sửa lỗi lưu: máy từng bị máy khác đăng nhập thay, khi nhập lại ID, chờ tải xong phần chơi mới rồi mới cho vào game (mạng chậm hoặc mất mạng thì thử lại, hoặc chọn bé khác), nên không còn mất phần vừa chơi.
 - Sửa lỗi lưu: máy còn bản game cũ nhập lại ID không còn đè mất phần bé vừa chơi trên máy đã lên bản mới. Máy cũ vẫn chơi được trên máy, lưu lên máy chủ lại sau khi lên bản mới.
 - Thêm bài kiểm tự động cho 17 ca chặn còn thiếu (Làng 5 vùng và hai ô vật phẩm); một ca đang đỏ: mảng sàn vùng nằm dưới thảm khu dịch vụ.

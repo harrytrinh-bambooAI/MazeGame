@@ -263,7 +263,7 @@ describe('K-465 B-1 · máy vừa nhập lại ID chỉ vào chơi khi đã nh�
     expect(await store.needsLogin(charId)).toBe(false);
   });
 
-  it('AC-103N-1-4 · còn nợ, mở lại app khi mất mạng: chọn bé đó trong danh sách vẫn phải qua nhập ID', async () => {
+  it('AC-103ID-1-4 · còn nợ, mở lại app khi mất mạng: chọn bé đó trong danh sách vẫn phải qua nhập ID', async () => {
     const { a, charId, id } = await kickedPlayed();
     await a.via(net({ down: true })).login(id);
     const reopened = a.via(net({ down: true }));
@@ -272,7 +272,7 @@ describe('K-465 B-1 · máy vừa nhập lại ID chỉ vào chơi khi đã nh�
     expect(await server(id)).toEqual({ so: 6, vang: 124456 });
   });
 
-  it('AC-103N-1-8 · nhập bản máy chủ lỗi mãi: không vào, không đẩy, một dòng nhật ký, bé khác vẫn vào được', async () => {
+  it('AC-103ID-1-8 · nhập bản máy chủ lỗi mãi: không vào, không đẩy, một dòng nhật ký, bé khác vẫn vào được', async () => {
     const { a, charId, id } = await kickedPlayed();
     const other = (await a.svc.createCharacter({ name: 'Lam', classId: 'ranger', gender: 'female' })).id;
     await a.now.ensure(other, 'Lam');
@@ -288,7 +288,7 @@ describe('K-465 B-1 · máy vừa nhập lại ID chỉ vào chơi khi đã nh�
     expect(await a.now.needsLogin(charId)).toBe(false);
   });
 
-  it('AC-103N-1-7 · máy chủ trả 409 khi đăng nhập (bản app mới hơn): «🔄», vào bằng bản trên máy', async () => {
+  it('AC-103ID-1-7 · máy chủ trả 409 khi đăng nhập (bản app mới hơn): «🔄», vào bằng bản trên máy', async () => {
     const { a, charId, id } = await kickedPlayed();
     const store = a.via(net({ status: 409 }));
     const newer = vi.fn();
@@ -298,7 +298,7 @@ describe('K-465 B-1 · máy vừa nhập lại ID chỉ vào chơi khi đã nh�
     expect(newer).toHaveBeenCalled();
   });
 
-  it('AC-103N-1-7 · máy chủ chưa có bản nào: vào ngay', async () => {
+  it('AC-103ID-1-7 · máy chủ chưa có bản nào: vào ngay', async () => {
     const { a, charId, id } = await kickedPlayed();
     const empty = (async (url: string, init?: RequestInit) =>
       init?.method && init.method !== 'GET' ? fetch(url, init) : new Response(JSON.stringify({ id, save: null, updatedAt: 1, token: 't' }))) as typeof fetch;

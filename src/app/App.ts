@@ -266,7 +266,9 @@ export class App {
   private onKicked(charId: string) {
     this.toast('🔒 📱', 'warn');
     const st = this.store.get();
-    if (st.screen === 'base' && st.charId === charId) void this.quitToTitle();
+    // Đang ở căn cứ hoặc Làng (không phải ván đội) thì về màn đầu (AC-103ID-2-5). Ở màn đầu / sảnh: báo danh sách đổi để sảnh bỏ bé này.
+    if (st.charId === charId && (st.screen === 'base' || (st.inVillage && st.screen === 'playing' && !this.party))) void this.quitToTitle();
+    else if (st.screen === 'title') this.store.set({ characters: [...st.characters] });
   }
   /** PIN 4 số: viết sẵn, CHƯA nối vào luồng (bước sau, phụ huynh bật tuỳ chọn — ACC-03). */
   readonly pins: PinVault = new LocalPinVault({ get: (k) => localStorage.getItem(k), set: (k, v) => localStorage.setItem(k, v) });
@@ -667,10 +669,11 @@ export class App {
     }
   }
   /** Chọn người chơi ở sảnh: kéo bản mới hơn của đúng ID đó về trước khi mở (tối đa 3 giây, offline bỏ qua). */
-  private async pullFor(charId: string) {
-    if (this.service.newerData) return this.onNewer(); // chọn nhân vật: nhắc 🔄 lại
-    if (this.store.get().screen !== 'title' || !(this.accounts instanceof SyncedAccountStore)) return;
-    await Promise.race([this.accounts.sync(charId, this.canApplySync), new Promise((ok) => setTimeout(ok, 3000))]);
+  private async pullFor(charId: string): Promise<boolean> {
+    if (this.service.newerData) return (this.onNewer(), true); // chọn nhân vật: nhắc 🔄 lại
+    if (this.store.get().screen !== 'title' || !(this.accounts instanceof SyncedAccountStore)) return true;
+    // false = máy khác đã lấy chỗ: không vào bằng bản trên máy, màn chọn bé đưa về nhập ID (AC-103ID-2-2).
+    return (await Promise.race([this.accounts.sync(charId, this.canApplySync), new Promise((ok) => setTimeout(ok, 3000))])) !== 'kicked';
   }
 
   async refreshCharacters() {
@@ -749,7 +752,7 @@ export class App {
   }
 
   async resumeMaze(charId: string) {
-    await this.pullFor(charId);
+    if (!(await this.pullFor(charId))) return;
     await this.service.openCharacter(charId);
     const m = this.activeMaze(charId);
     // K-260101-331: lượt dở loại máy này không dựng được (lùi bản, lưu từ máy mới hơn) → bỏ lượt đó (`play` mới tự xoá), không ném lỗi trong ván.
@@ -779,7 +782,7 @@ export class App {
     const seq = this.partySeq;
     this.leavePractice();
     this.endParty(levelId === 'village'); // ván chung thoát về làng: giữ phòng cho sảnh
-    await this.pullFor(charId);
+    if (!(await this.pullFor(charId))) return;
     await this.service.openCharacter(charId);
     if (seq !== this.partySeq) return;
     this.store.set({ inVillage: false });
@@ -1262,7 +1265,7 @@ export class App {
 
   /** Căn cứ (giữa các hành trình): balo, cửa hàng, xưởng. Làng thật ở E12. */
   async openBase(charId: string, tab: BaseTab = 'bag') {
-    await this.pullFor(charId);
+    if (!(await this.pullFor(charId))) return;
     await this.service.openCharacter(charId);
     this.beginLog(charId);
     this.logs.log.event('ui.base', { tab });
@@ -1293,6 +1296,7 @@ export class App {
     this.restDismiss();
     await this.play(charId, 'village');
     if (this.party) return; // đã được đưa vào ván chung trong lúc Làng đang dựng
+    if (this.store.get().screen === 'title') return; // không vào được (bé bị máy khác lấy chỗ, AC-103ID-2-2)
     this.store.set({ inVillage: true });
     this.offerPendingBossPick(1500);
   }
