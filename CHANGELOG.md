@@ -11,6 +11,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ (bản 1.0.2, Giữ Đèn): có người chơi giả lập biết vào vòng sáng, chạy về phía có quái và kiểu cả đội dính nhau, cùng bảng đo độ khó; số trong game chưa đổi (K-260101-246).
 - Nội bộ (bản 1.0.2, Giữ Đèn): thắng Giữ Đèn được vàng cố định theo cấp và danh hiệu «Người Giữ Đèn», lần đầu tính riêng với Giữ Cổng, không cộng chỉ số; trò chưa mở cho bé (K-260101-240).
 - Nội bộ (bản 1.0.2, Giữ Đèn): phòng và mạng nhận ván Giữ Đèn theo trò đang chọn; máy có Giữ Cổng mà thiếu Giữ Đèn không vào được ván Đèn, kể cả xin vào giữa ván; trò chưa mở cho bé (K-260101-240).
+- Giữ Cổng, Giữ Đèn (bản 1.0.2): đội trưởng mới là bạn vừa vào giữa ván thì máy chưa có trò cũng không còn thấy nút «Về đội» bấm không ăn.
+- Giữ Cổng, Giữ Đèn (bản 1.0.2): phòng chờ không còn hiện ảnh vùng cho đội trưởng lẫn bạn; máy chưa có trò lỡ ván chỉ thấy ⏳, không còn nút «Về đội» bấm không ăn.
 - Nội bộ (bản 1.0.2): nếu sau này khai số vàng riêng cho Giữ Đèn thì thưởng sẽ đọc đúng số đó.
 - Giữ Cổng, Giữ Đèn (bản 1.0.2): loại quái và cấp màn theo bé cấp thấp nhất lúc bắt đầu, không theo vùng đội trưởng đang chọn, nên bạn nhỏ không gặp quái quá lạ.
 - Giữ Cổng, Giữ Đèn (bản 1.0.2): bạn dùng máy chưa có trò nối lại lúc đang đếm 3-2-1 không còn làm huỷ lượt đếm.
@@ -118,6 +120,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ (bản 1.0.2): bé chơi một mình qua phòng, mất mạng quá 150 giây thì câu báo là «😴 Ván nghỉ rồi» (K-260101-90).
 - Nội bộ (bản 1.0.2): bé chơi một mình qua phòng mà mất mạng được giữ chỗ đủ 150 giây (trước chỉ 15 giây); phòng đông bạn như cũ (K-260101-81).
 - Nội bộ (bản 1.0.1): bé tải lại bằng bản cũ không còn làm các bạn ghế 4–6 đứng hình, và phòng đông báo đúng số chỗ khi bạn đổi bản (K-260101-75).
+- Tạo bé mới: đã bấm «Nữ» (hoặc «Nam») thì giữ nguyên khi chạm thẻ bé hay thẻ nghề khác; trước đây chạm thẻ Sữa, Bơ là tự về Nam mà không báo (K-260101-264).
 - Máy tính: rê chuột lên nút chiêu J, K, L là hiện thẻ mô tả chiêu, không cần giữ chuột (K-260101-225).
 - Bé nghề thêm sau vào màn không còn giữ thừa bộ hình nghề gốc trong bộ nhớ khi hình riêng của bé đã có sẵn (K-260101-225).
 - Thẻ thông tin bạn hiện đủ 12 ô đồ: trước đây thiếu ô Nhẫn 2 và Áo choàng nên món bạn đang mặc ở hai ô đó không thấy (K-260101-225).
