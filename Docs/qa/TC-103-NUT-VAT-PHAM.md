@@ -1,15 +1,16 @@
 # TC · 1.0.3 Hai nút vật phẩm đổi được · AC-VP
-Phiên bản: v1.01 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-359 · trạng thái: chờ QC lead duyệt; chưa chạy ca nào
+Phiên bản: v1.02 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-359 · trạng thái: chờ QC lead duyệt; chưa chạy ca nào
 
-Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `c55c6831`: `US-NUT-VAT-PHAM.md` v1.02 @ `55427e4b`, PD-1177..1188. Mã và testid: `origin/feat/103-item-slots` @ `b931fba7` (chưa gộp).
+Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `936f85f1`: `US-NUT-VAT-PHAM.md` v1.03, PD-1177..1197. Mã và testid: `origin/feat/103-item-slots` @ `b931fba7` (chưa gộp).
 
-**42 ca** · AC 21 / 21 · CHẶN 38 (163 phút) · SAU 4 (17 phút) · tổng ước tính **180 phút** (chưa đo).
+**70 ca** · AC 29 / 29 · CHẶN 65 (281 phút) · SAU 5 (20 phút) · tổng ước tính **301 phút** (chưa đo).
 
 ## 0. Quy ước
 
 - Cách, Tầng, 1.0.3 như `TC-103-PHAN-KHOA.md`.
 - **testid:** ô 1 `touch-potion`, ô 2 `touch-lantern` (luôn hiện khi HUD báo món), `data-item` = món đang gắn, `data-potion-kind` chỉ khi là bình; bảng `touch-potion-pick`, nút món `touch-potion-pick-hp|mana|lantern|wind_boots|bubble_shield`. Phím H / U; tay cầm L2 / L1. Khoá lưu `mz.potionPick.<bé>` (ô 1), `mz.itemSlot2.<bé>` (ô 2).
-- **[H-e · ĐỔI NẾU TÁCH]:** chủ dự án chưa chọn tách lượt chờ máu / mana. Các ca mang nhãn này viết theo US (chung 25 s); chọn tách thì phải viết lại, theo US mục 7.
+- **Lượt chờ (PD-1195):** máu và năng lượng mỗi loại 25 s riêng, theo loại bình, không theo ô. **Món còn tác dụng (PD-1196):** bấm thêm không trừ. **Làng (PD-1197):** đèn, giày, khiên không dùng, không trừ.
+- **Đo độ khó** sau khi tách (US mục 7) là việc đo cân bằng, không nằm trong bộ ca này.
 
 ## 1. Ca kiểm
 
@@ -20,12 +21,12 @@ Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `c55c6831`: `US-NUT-VAT-PHAM
 | TC-103V-1-3-1 | AC-VP-1-3 | cả hai món số 0 | nhìn; chạm, H / U, L2 / L1; rồi giữ để mở bảng | hai ô mờ, số 0, VẪN hiện; không trừ, không lỗi console; bảng vẫn mở được | ES | High | Một máy | 5 | CHẶN |
 | TC-103V-1-4-1 | AC-VP-1-4 | ô 1 Bình hồi phục, ô 2 Khiên bong bóng; máu thiếu, khiên dùng được | bấm ô 1 rồi ô 2 trong < 1 s | cả hai tác dụng, mỗi món trừ đúng 1 | ES | High | Một máy | 4 | CHẶN |
 | TC-103V-1-4-2 | AC-VP-1-4 | ô 1 Đèn lồng, ô 2 Bình năng lượng ở màn tối; thiếu mana | bấm liền hai ô < 1 s bằng hai ngón | tầm nhìn tăng và mana hồi; mỗi món trừ đúng 1 | ES | Medium | Một máy | 4 | SAU |
-| TC-103V-1-5-1 | AC-VP-1-5 | cặp mặc định, chơi một mình, máu và mana thiếu | [H-e · ĐỔI NẾU TÁCH] dùng ô 1, ngay sau đó bấm ô 2; bấm lại ở giây 24 và giây 26 | cả hai ô cùng vòng hồi 25 s; ô 2 không trừ, báo còn mấy giây; sau 25 s dùng được | ES | High | Một máy | 4 | CHẶN |
-| TC-103V-1-5-2 | AC-VP-1-5 | phòng 2 bé, CHỦ phòng | [H-e · ĐỔI NẾU TÁCH] như ca trên trên máy chủ | như trên; máy khách không đổi vòng hồi của mình | ES | High | Nhiều máy | 5 | CHẶN |
-| TC-103V-1-5-3 | AC-VP-1-5 | phòng 2 bé, KHÁCH (thẻ 367, lỗi có từ 0.9.6) | [H-e · ĐỔI NẾU TÁCH] khách dùng ô 1, bấm ô 2 ngay, bấm dồn 10 lần, bấm lại ở giây 26 | khách CŨNG phải chờ 25 s: hai ô có vòng hồi, trong 25 s không trừ thêm bình nào, chủ phòng chỉ nhận một lần uống; sau 25 s uống được | ES | High | Nhiều máy | 6 | CHẶN |
-| TC-103V-1-5-4 | AC-VP-1-5 | khách và chủ phòng cùng dùng trong 1 s | [H-e · ĐỔI NẾU TÁCH] hai máy cùng bấm ô 1 | mỗi bé một lượt chờ riêng: bé này uống không làm bé kia phải chờ | ES | Medium | Nhiều máy | 4 | CHẶN |
-| TC-103V-1-5-5 | AC-VP-1-5 | khách: lượt chờ bình | [H-e · ĐỔI NẾU TÁCH] vitest `lostPotion156`: uống xong, hết giờ, chủ mất sóng | uống xong thì chờ; hết giờ uống lại được; chủ mất sóng thì KHÔNG đặt lượt chờ, bình còn | VM | High | Đơn vị | 1 | CHẶN |
-| TC-103V-1-5-6 | AC-VP-1-5 | ô 1 Bình hồi phục đang hồi, ô 2 Khiên hoặc Đèn | bấm ô 2 | món không phải bình dùng bình thường, ô đó không có vòng hồi | ES | High | Một máy | 3 | CHẶN |
+| TC-103V-1-5-1 | AC-VP-1-5 | cặp mặc định, một mình, máu và năng lượng thiếu | uống máu (ô 1), ngay sau đó uống năng lượng (ô 2) | cả hai trừ đúng 1; ô máu và ô năng lượng mỗi ô một vòng hồi riêng, đếm từ lúc uống loại đó (PD-1195) | ES | High | Một máy | 4 | CHẶN |
+| TC-103V-1-5-2 | AC-VP-5-2 | phòng 2 bé, CHỦ phòng; máu, năng lượng thiếu ở cả hai bé | chủ uống máu rồi năng lượng; bấm lại từng loại trong 25 s | chủ trừ đúng 1 mỗi loại, hai vòng riêng; bấm lại không trừ; máy khách không có vòng hồi nào và uống được ngay | ES | High | Nhiều máy | 6 | CHẶN |
+| TC-103V-1-5-3 | AC-VP-5-3 | phòng 2 bé, KHÁCH; trễ mạng 0 và 220 ms | khách uống máu rồi năng lượng ngay; bấm dồn từng ô 10 lần trong 25 s; bấm lại ở giây 26 | mỗi loại trừ đúng 1 và chủ phòng áp đúng một lần mỗi món; hai vòng riêng; trong 25 s không trừ thêm; sau đó uống được | ES | High | Nhiều máy | 7 | CHẶN |
+| TC-103V-1-5-4 | AC-VP-5-2 | khách và chủ phòng cùng dùng trong 1 s | chủ uống máu; khách uống máu và năng lượng | mỗi bé lượt chờ riêng theo loại của mình; không ai khoá lượt của ai | ES | Medium | Nhiều máy | 4 | CHẶN |
+| TC-103V-1-5-5 | AC-VP-5-3 | khách: lượt chờ bình (vitest `lostPotion156`) | uống máu; uống năng lượng; hết giờ; chủ mất sóng | máu chờ không chặn năng lượng và ngược lại; hết giờ uống lại được; chủ mất sóng thì KHÔNG đặt lượt chờ, bình còn | VM | High | Đơn vị | 1 | CHẶN |
+| TC-103V-1-5-6 | AC-VP-5-4 | ô 1 Bình hồi phục đang hồi, ô 2 Khiên hoặc Đèn | bấm ô 2 | món không phải bình dùng bình thường; ô gắn loại không chờ thì không có vòng hồi (PD-1195) | ES | High | Một máy | 3 | CHẶN |
 | TC-103V-2-1-1 | AC-VP-2-1 | máy tính, chuột | rê lên ô 1, rồi ô 2 | bảng đúng 5 món (hình + số), món 0 mờ, món đang gắn ở ô đó được đánh dấu; không có La bàn, Bùa ổn định | ES | High | Một máy | 3 | CHẶN |
 | TC-103V-2-1-2 | AC-VP-2-1 | cảm ứng 667×375 | giữ ô 1 ≥ 0,5 s, rồi ô 2 | như trên; giữ không dùng món | ES | High | Một máy | 3 | CHẶN |
 | TC-103V-2-1-3 | AC-VP-2-1 | bàn phím | giữ H ≥ 0,5 s; giữ U | như trên | ES | High | Một máy | 3 | CHẶN |
@@ -57,6 +58,34 @@ Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `c55c6831`: `US-NUT-VAT-PHAM
 | TC-103V-4-4-1 | AC-VP-4-4 | mọi nơi nay cấm / ẩn nút bình (đua, xe mỏ một mình, đố vui, phòng thử nếu có) | vào từng nơi; thử H, U, L2, L1 | hai ô cùng ẩn hoặc cùng không dùng được, đúng như nút bình cũ | ES | High | Một máy | 8 | CHẶN |
 | TC-103V-4-5-1 | AC-VP-4-5 | hai ô gắn món khác Bình hồi phục | «Giúp bạn»; dùng món từ Balo | «Giúp bạn» vẫn đếm Bình hồi phục như cũ; Balo dùng được mọi món | VM | High | Đơn vị | 1 | CHẶN |
 | TC-103V-4-5-2 | AC-VP-4-5 | như trên trên trình duyệt | bấm «Giúp bạn», mở Balo dùng đèn | không đổi so với trước | ES | Medium | Nhiều máy | 5 | SAU |
+| TC-103V-5-1-1 | AC-VP-5-1 | một mình; máu, năng lượng thiếu | uống máu; bấm lại máu ở giây 10 và 24; uống năng lượng ở giây 11; bấm lại máu ở giây 26; rồi lượt ngược lại (năng lượng trước) | trong 25 s máu không trừ và báo số giây còn lại CỦA MÁU; năng lượng uống được, có số giây riêng; đủ 25 s uống lại được; hai loại không ảnh hưởng nhau | ES | High | Một máy | 5 | CHẶN |
+| TC-103V-5-1-2 | AC-VP-5-1 | một mình; đang chờ máu còn khoảng 15 s | Tạm dừng 30 s (và mở Balo 30 s), rồi chơi tiếp | thời gian dừng không tính: còn khoảng 15 s như trước khi dừng | ES | High | Một máy | 3 | CHẶN |
+| TC-103V-5-1-3 | AC-VP-5-1 | vitest lượt chờ theo loại | uống ở 0; hỏi lại ở 24 999 và 25 000 ms cho từng loại, xen kẽ loại kia | 24 999 còn chờ, 25 000 uống được; khoá theo loại bình, không theo số ô | VM | High | Đơn vị | 1 | CHẶN |
+| TC-103V-5-3-1 | AC-VP-5-3 | khách bản cũ (1.0.2 thật) trong phòng chủ bản mới; và khách bản mới trong phòng chủ bản cũ | uống máu, năng lượng, bấm lại trong 25 s | khách cũ uống theo luật của bản cũ, kể cả liên tục: chấp nhận (PD-1188), không ghi lỗi; khách mới chờ riêng từng loại; 0 lỗi console, số bình hai máy khớp | ES | Medium | Nhiều máy | 8 | CHẶN |
+| TC-103V-5-4-1 | AC-VP-5-4 | một mình; máu đang chờ còn khoảng 20 s; 667×375 | giữ ô 1 đổi sang khiên (gỡ máu), đợi 3 s; gắn máu vào ô 2; đổi chỗ hai ô; gắn lại ô 1 | vòng hồi luôn đi theo bình máu, số giây chỉ giảm theo thời gian; không lần nào uống thêm được | ES | High | Một máy | 5 | CHẶN |
+| TC-103V-5-4-2 | AC-VP-5-4 | một mình; máu đang chờ | mở Balo, thử dùng Bình hồi phục từ đó (nếu có nút); đóng Balo, bấm ô máu | không lấy được thêm lượt: không trừ bình nào; vòng hồi giữ nguyên số giây. Balo không có nút dùng bình thì ghi vậy, đạt | ES | High | Một máy | 4 | CHẶN |
+| TC-103V-5-4-3 | AC-VP-5-4 | vitest lượt chờ và đổi ô | uống máu; `setSlot` gỡ, chuyển ô, gắn lại; đọc thời gian còn theo từng ô | ô nào gắn máu đều thấy cùng số giây; ô gắn món không chờ thì 0 | VM | High | Đơn vị | 1 | CHẶN |
+| TC-103V-6-1-1 | AC-VP-6-1 | vitest sim: giày, khiên (khiên mới và khiên đã mòn còn chắn) | dùng, rồi dùng lại ở +0, +50, +600, +3000 ms | lần sau trả «không áp được»: chỉ trừ 1, hạn và lượng khiên không đổi, không làm mới (PD-1196) | VM | High | Đơn vị | 1 | CHẶN |
+| TC-103V-6-1-2 | AC-VP-6-1 | vitest app: lệnh đang chạy / khách chờ chủ phòng | gọi dùng hai lần khi lần đầu chưa xong; chủ trả lời chậm, và chủ mất sóng | tổng trừ tối đa 1; chủ mất sóng thì 0 và lần sau bấm được | VM | High | Đơn vị | 1 | CHẶN |
+| TC-103V-6-1-3 | AC-VP-6-1 | một mình; ô 1 Giày gió, ô 2 Khiên, cấp 3 mỗi món | bấm nút cảm ứng, rồi bấm chuột, lặp ở 0, 50, 600, 3000 ms cho từng món | mỗi món chỉ trừ 1 trong cả chuỗi; hạn không đổi; 0 lỗi console; ván không khựng | ES | High | Một máy | 6 | CHẶN |
+| TC-103V-6-1-4 | AC-VP-6-1 | như 6-1-3, bàn phím | H và U: nhấn nhả nhanh ở cùng các khoảng cách | như 6-1-3 | ES | High | Một máy | 4 | CHẶN |
+| TC-103V-6-1-5 | AC-VP-6-1 | như 6-1-3, tay cầm giả | L2 và L1 ở cùng các khoảng cách; rồi trộn nút / phím / tay cầm trong 1 s | như 6-1-3 | ES | High | Một máy | 5 | CHẶN |
+| TC-103V-6-1-6 | AC-VP-6-1 | một mình; Balo có 3 giày, 3 khiên | Balo → Dùng; mở lại Balo bấm Dùng lần nữa; rồi trộn: dùng từ Balo, về ván bấm nút / H ngay (và ngược lại) | chỉ trừ 1 mỗi món khi còn tác dụng, dù dùng đường nào; lần bị chặn không trừ, không làm mới | ES | High | Một máy | 6 | CHẶN |
+| TC-103V-6-1-7 | AC-VP-6-1 | phòng 2 bé, CHỦ phòng; giày ở ô 1, khiên ở ô 2 | bấm nút, H / U, L2 / L1 ở 0, 50, 600, 3000 ms | như 6-1-3; máy khách thấy đúng tác dụng, không có thông báo lạ | ES | High | Nhiều máy | 6 | CHẶN |
+| TC-103V-6-1-8 | AC-VP-6-1 | phòng 2 bé, KHÁCH; trễ mạng 0 và 220 ms | như 6-1-7 trên máy khách, dồn trước khi chủ kịp trả lời | khách trừ đúng 1 mỗi món, chủ phòng áp đúng một lần; khiên / tốc không đặt lại | ES | High | Nhiều máy | 8 | CHẶN |
+| TC-103V-6-1-9 | AC-VP-6-1 | phòng 2 bé, giữa ván: chủ và khách | mở Balo (nút, phím Tab) | cả hai máy hiện 🔒, Balo không mở (K-545): đường «Balo × chơi chung» không tồn tại; số món không đổi | ES | Medium | Nhiều máy | 3 | CHẶN |
+| TC-103V-6-1-10 | AC-VP-6-1 | một mình; (a) đang chạy 👟 nhặt trên map; (b) khiên bộ đồ đang bật, chưa dùng khiên món; (c) nhặt 👟 / khiên trên map khi món đang chạy | bấm ô giày / khiên; đọc số món và hạn | (a) không trừ (không nhanh thêm được); (b) dùng được nếu không bị khiên lớn hơn chặn; (c) vật nhặt trên map vẫn làm mới như cũ, không cộng dồn | ES | Medium | Một máy | 5 | CHẶN |
+| TC-103V-6-2-1 | AC-VP-6-2 | vitest sim: giày hết 20 s; khiên hết 15 s; khiên bị đánh vỡ ở giây 3 | dùng lại ngay sau mốc | được, trừ 1, hạn và lượng khiên mới đủ | VM | High | Đơn vị | 1 | CHẶN |
+| TC-103V-6-2-2 | AC-VP-6-2 | KHIÊN VỠ SỚM: một mình và khách (2 máy); quái đánh hết khiên trước 15 s | thấy khiên hết trên thanh máu thì bấm ô khiên ngay (nút và H) | dùng được ngay: trừ đúng 1, có khiên mới; không phải chờ hết 15 s | ES | High | Nhiều máy | 8 | CHẶN |
+| TC-103V-6-2-3 | AC-VP-6-2 | MÓN HẾT HẠN ĐÚNG LÚC BẤM: vitest, đúng mốc hạn −1, 0, +1 ms cho giày và khiên | bấm tại từng mốc | −1: không trừ; từ mốc hết trở đi: trừ 1 và chạy đủ hạn mới; không có trường hợp trừ mà không có tác dụng | VM | High | Đơn vị | 1 | CHẶN |
+| TC-103V-6-2-4 | AC-VP-6-2 | như trên, trên trình duyệt: chủ và khách (220 ms), nút / H / L2 | bấm dồn quanh lúc icon sắp tắt; khách bấm khi khiên vừa vỡ ở chủ mà HUD chưa kịp đổi | mỗi lần trừ đều đi kèm tác dụng mới; tối đa 1 món cho một lần hết hạn; không trừ 2; 0 lỗi console | ES | High | Nhiều máy | 8 | CHẶN |
+| TC-103V-6-3-1 | AC-VP-6-3 | vitest: đèn đang sáng, rồi tắt | dùng lại khi sáng; dùng lại sau khi tắt | còn sáng: không trừ; đã tắt: trừ 1, sáng lại | VM | High | Đơn vị | 1 | CHẶN |
+| TC-103V-6-3-2 | AC-VP-6-3 | một mình, màn tối; đèn ở ô 1 rồi ô 2; Balo có 3 đèn | khi đèn còn sáng bấm lại bằng nút, chuột, H / U, L2 / L1, Balo | không trừ thêm ở mọi đường; thời gian sáng không đặt lại | ES | High | Một máy | 6 | CHẶN |
+| TC-103V-6-3-3 | AC-VP-6-3 | phòng 2 bé, chủ và khách, màn tối | bấm lại đèn bằng nút, H / U, L2 / L1 | không trừ thêm trên máy nào (Balo khoá khi chơi chung, xem 6-1-9) | ES | High | Nhiều máy | 6 | CHẶN |
+| TC-103V-6-4-1 | AC-VP-6-4 | vitest: cảnh Làng, có đèn, giày, khiên | gọi dùng từng món | không gửi lệnh trừ, không đặt hiệu ứng (PD-1197) | VM | High | Đơn vị | 1 | CHẶN |
+| TC-103V-6-4-2 | AC-VP-6-4 | một mình ở Làng; 2 đèn, 2 giày, 2 khiên | mỗi món: nút, chuột, H / U, L2 / L1, Balo → Dùng; giữ để mở bảng đổi món; rồi vào một ván và bấm lại | ở Làng: số món không đổi, không hiệu ứng, 0 lỗi console, bảng đổi món vẫn mở được; vào ván: dùng được ngay | ES | High | Một máy | 7 | CHẶN |
+| TC-103V-6-4-3 | AC-VP-6-4 | Làng chung 2 bé: chủ và khách | mỗi máy bấm ba món bằng nút, H / U, L2 / L1 | không máy nào trừ món hay có hiệu ứng | ES | High | Nhiều máy | 5 | CHẶN |
+| TC-103V-6-4-4 | AC-VP-6-4 | ở Làng, máu và năng lượng đầy, rồi (nếu dựng được) thiếu | bấm hai ô bình | giữ luật bình hiện nay: đầy thì không trừ; thiếu thì ghi đúng hành vi đang có, không đổi so 1.0.2 | ES | Medium | Một máy | 3 | SAU |
 
 ## 2. Bài trình duyệt cũ lệch mã mới (chỉ ghi, chưa sửa)
 
@@ -66,7 +95,7 @@ Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `c55c6831`: `US-NUT-VAT-PHAM
 |---|---|---|
 | `lantern.spec.ts` (ca «chạm 🏮», 667 và 932) | đòi `touch-lantern` ẩn khi hết đèn (`toBeHidden` trước khi cấp và sau khi dùng) và tên bài «hết đèn thì nút ẩn»; ô 2 nay mặc định là bình năng lượng và luôn hiện | gắn Đèn vào ô 2 qua bảng (hoặc đặt `mz.itemSlot2.<bé>` = `lantern`) trước; đổi hai `toBeHidden` thành «hiện, mờ, số 0»; đổi tên bài; ca «không đè» giữ nguyên |
 | `potion_pick.spec.ts` | bảng nay 5 món; chọn «năng lượng» ở ô 1 làm hai ô đổi chỗ; có thêm khoá `mz.itemSlot2.` | thêm kiểm 5 món và kích thước cả 5 nút `touch-potion-pick-*`; sau khi chọn mana kiểm ô 2 thành máu; dòng lọc khoá `mz.potionPick.` giữ, thêm kiểm khoá ô 2; `data-potion-kind`, phím h giữ |
-| `potion_cd.spec.ts` | cả hai ô mặc định là bình nên cùng có vòng hồi | kiểm `cooling` ở CẢ `touch-lantern`; bấm ô 2 trong lúc hồi không trừ bình; thêm nhánh khách chơi chung (thẻ 367) |
+| `potion_cd.spec.ts` | (đã lỗi thời, xem mục 2b) cả hai ô mặc định là bình nên cùng có vòng hồi | kiểm `cooling` ở CẢ `touch-lantern`; bấm ô 2 trong lúc hồi không trừ bình; thêm nhánh khách chơi chung (thẻ 367) |
 | `touch_potion.spec.ts` (HOTFIX-0421) | chỉ canh `touch-potion`; ô 2 nay cũng uống được bình | `r.down` không chứa cả `touch-lantern`; số lần dùng tính cả hai ô; lặp ca chạm dồn 0,6 s cho ô 2 |
 | `dr20_potion_row.spec.ts` | tên và lời báo ghi «Máu», «đèn lồng»; ô 2 có sẵn không cần cấp đèn | đổi lời thành «ô 1», «ô 2»; thêm kiểm ô 2 không giao giữa vùng chơi ở cả các khổ của ca đầu; ca hai bỏ phần cấp đèn hoặc gắn Đèn vào ô 2 |
 | `zz_pad_in47.spec.ts` | gán `m.input2.onPotion` nhưng 2D nay gọi `onItem(i)`: `calls` không còn `potion`, bài đỏ | gán `onItem = (i) => calls.push('item' + i)`; đòi `item0` khi bấm L2 (thêm L1 → `item1`); nhấn 160 ms < 500 ms vẫn là «dùng»; nhãn trang thử tay cầm là «Vật phẩm 1 / 2» |
@@ -74,14 +103,27 @@ Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `c55c6831`: `US-NUT-VAT-PHAM
 
 Bản 3D (`src/render3d`) vẫn dùng `onPotion`, một ô; ngoài phạm vi US.
 
+## 2b. Bài đã viết còn theo luật cũ (chung lượt chờ hoặc K-746 «dùng lại làm mới»), Tester / Dev sửa trước khi chạy
+
+| Tệp (`origin/wip/103-next`) | Bài | Đòi gì (cũ) | Sửa theo |
+|---|---|---|---|
+| `tests/e2e/item_slots_103.spec.ts` | TC-103V-1-5-1 | hai ô chung vòng hồi | ca 1-5-1, 5-1-1 |
+| `tests/e2e/item_slots_103.spec.ts` | TC-103V-1-5-2, 1-5-3 | ô 2 (năng lượng) bị khoá theo ô 1 | ca 1-5-2, 1-5-3; soát luôn 1-5-4 |
+| `tests/e2e/potion_cd.spec.ts` | K-236 (uống ô 1, ô 2 cũng `cooling`), K-367 (cả hai ô hồi) | chung lượt chờ | AC-VP-5-1, 5-3 |
+| `src/game/scenes/lostPotion156.test.ts` | K-367 «cả máu lẫn năng lượng phải chờ» | chung lượt chờ | ca 1-5-5 |
+| `src/sim/windBoots.test.ts` | «dùng lại → làm mới hạn 20 giây» | K-746 | ca 6-1-1 (vật nhặt map vẫn làm mới) |
+| `src/sim/bubbleShield.test.ts` | «dùng lại → đầy lại 30 % và 15 giây mới» | K-753 | ca 6-1-1, 6-2-1 |
+
+Tệp ca cũ: TC-097-R-2 (a) và TC-097-W-6 (a) trong `TC-097-DUOC-SI.md` đã đánh dấu hết hiệu lực.
+
 ## 3. Điểm cần Mia
 
 | # | Vướng |
 |---|---|
 | Q-V1 | **ĐÃ ĐÓNG (PD-1186, US v1.02):** mọi bé, gồm khách, chờ 25 s; ca 1-5-3 đúng |
-| H-e | Chủ dự án chưa chọn tách lượt chờ máu / mana |
+| H-e | **ĐÃ ĐÓNG (PD-1195):** tách, mỗi loại 25 s |
 
-## 4. Ma trận AC ↔ TC (21 / 21)
+## 4. Ma trận AC ↔ TC (29 / 29)
 
 | AC | Số ca | TC |
 |---|---|---|
@@ -89,7 +131,7 @@ Bản 3D (`src/render3d`) vẫn dùng `onPotion`, một ô; ngoài phạm vi US.
 | AC-VP-1-2 | 1 | TC-103V-1-2-1 |
 | AC-VP-1-3 | 1 | TC-103V-1-3-1 |
 | AC-VP-1-4 | 2 | TC-103V-1-4-1, TC-103V-1-4-2 |
-| AC-VP-1-5 | 6 | TC-103V-1-5-1, TC-103V-1-5-2, TC-103V-1-5-3, TC-103V-1-5-4, TC-103V-1-5-5, TC-103V-1-5-6 |
+| AC-VP-1-5 | 1 | TC-103V-1-5-1 |
 | AC-VP-2-1 | 5 | TC-103V-2-1-1, TC-103V-2-1-2, TC-103V-2-1-3, TC-103V-2-1-4, TC-103V-2-1-5 |
 | AC-VP-2-2 | 1 | TC-103V-2-2-1 |
 | AC-VP-2-3 | 2 | TC-103V-2-3-1, TC-103V-2-3-2 |
@@ -106,8 +148,17 @@ Bản 3D (`src/render3d`) vẫn dùng `onPotion`, một ô; ngoài phạm vi US.
 | AC-VP-4-3 | 2 | TC-103V-4-3-1, TC-103V-4-3-2 |
 | AC-VP-4-4 | 1 | TC-103V-4-4-1 |
 | AC-VP-4-5 | 2 | TC-103V-4-5-1, TC-103V-4-5-2 |
+| AC-VP-5-1 | 3 | TC-103V-5-1-1, TC-103V-5-1-2, TC-103V-5-1-3 |
+| AC-VP-5-2 | 2 | TC-103V-1-5-2, TC-103V-1-5-4 |
+| AC-VP-5-3 | 3 | TC-103V-1-5-3, TC-103V-1-5-5, TC-103V-5-3-1 |
+| AC-VP-5-4 | 4 | TC-103V-1-5-6, TC-103V-5-4-1, TC-103V-5-4-2, TC-103V-5-4-3 |
+| AC-VP-6-1 | 10 | TC-103V-6-1-1, TC-103V-6-1-2, TC-103V-6-1-3, TC-103V-6-1-4, TC-103V-6-1-5, TC-103V-6-1-6, TC-103V-6-1-7, TC-103V-6-1-8, TC-103V-6-1-9, TC-103V-6-1-10 |
+| AC-VP-6-2 | 4 | TC-103V-6-2-1, TC-103V-6-2-2, TC-103V-6-2-3, TC-103V-6-2-4 |
+| AC-VP-6-3 | 3 | TC-103V-6-3-1, TC-103V-6-3-2, TC-103V-6-3-3 |
+| AC-VP-6-4 | 4 | TC-103V-6-4-1, TC-103V-6-4-2, TC-103V-6-4-3, TC-103V-6-4-4 |
 
 ## Lịch sử
 
 - v1.00 · 2027-01-02 · (QC) June · bản đầu, K-260101-359: 40 ca, 20 AC. Chưa chạy.
 - v1.01 (2027-01-02, K-260101-372, June): theo US v1.02: +2 ca AC-VP-3-5, đóng Q-V1; 42 ca.
+- v1.02 (2027-01-02, K-260101-413, June): theo US v1.03: viết lại ca lượt chờ (tách máu / năng lượng), +ca AC-5-1..5-4, 6-1..6-4, danh sách bài lỗi thời; 70 ca.

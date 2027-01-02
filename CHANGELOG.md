@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Ca kiểm tách lượt chờ bình máu / năng lượng, món còn tác dụng không trừ, Làng không trừ đồ (chưa chạy); lịch 1.0.3 nay 523 ca chặn
 - Ca kiểm đội trưởng mất sóng ở bảng thắng, sàn Đầm và cổng khoá (chưa chạy); lịch 1.0.3 nay 496 ca chặn
 - Ca kiểm Làng lối mới, khung nhìn, cổng mở và đổi món khi tắt nút cảm ứng (chưa chạy); lịch 1.0.3 nay 492 ca chặn
 - Ca kiểm hai nút vật phẩm, thẻ «Hệ» khoá và nút chiêu nhấp sáng (chưa chạy); lịch 1.0.3 nay 481 ca chặn
