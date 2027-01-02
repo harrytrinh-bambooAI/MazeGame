@@ -8,11 +8,11 @@ import { appModes, modeOfPick, peerCodes, trialModes } from './modes';
 const modes = buildContent(RAW_CONTENT).modes;
 
 describe('danh sách chế độ', () => {
-  it('đủ 5 chỗ theo thứ tự US; Giữ Cổng, Giữ Đèn tắt và không hiện cho bé', () => {
-    expect(modes.map((m) => m.id)).toEqual(['story', 'free', 'coop', 'gate', 'lamp']);
+  it('đủ 6 chỗ theo thứ tự US; Giữ Cổng, Giữ Đèn, Đố Vui tắt và không hiện cho bé', () => {
+    expect(modes.map((m) => m.id)).toEqual(['story', 'free', 'coop', 'gate', 'lamp', 'quiz']);
     expect(appModes(modes, { coop: true }).map((m) => m.id)).toEqual(['story', 'free', 'coop']);
     expect(appModes(modes, { coop: false }).map((m) => m.id)).toEqual(['story', 'free']);
-    expect(modes.filter((m) => !m.open).map((m) => m.name)).toEqual(['Giữ Cổng', 'Giữ Đèn']);
+    expect(modes.filter((m) => !m.open).map((m) => m.name)).toEqual(['Giữ Cổng', 'Giữ Đèn', 'Đố Vui']);
   });
   it('công tắc thử ?gate: chỉ khi bật mới hiện 🏰 và báo mã `gate`; Giữ Đèn vẫn tắt', () => {
     const trial = trialModes(modes, ['gate']);
@@ -25,6 +25,13 @@ describe('danh sách chế độ', () => {
     const trial = trialModes(modes, ['lamp']);
     expect(appModes(trial, { coop: false, lamp: true }).map((m) => m.id)).toEqual(['story', 'free', 'lamp']);
     expect(peerCodes(trial, { coop: true, lamp: true })).toEqual(['lamp']);
+  });
+  it('?quiz (PD-1119): cờ tắt thì không thẻ, không mã trên dây; bật thì thẻ 🧩 1–6 bé', () => {
+    expect(appModes(modes, { coop: false, quiz: true }).map((m) => m.id)).toEqual(['story', 'free']);
+    const trial = trialModes(modes, ['quiz']);
+    expect(peerCodes(trial, { coop: true })).toEqual([]);
+    expect(peerCodes(trial, { coop: false, quiz: true })).toEqual(['quiz']);
+    expect(appModes(trial, { coop: false, quiz: true }).at(-1)).toMatchObject({ id: 'quiz', icon: '🧩', name: 'Đố Vui', min: 1, max: 6, region: false, boss: false });
   });
   it('hai thẻ không trùng mã, icon, tên hình; câu đọc ≤ 20 từ; chữ ≤ 3 từ', () => {
     const uniq = (a: unknown[]) => expect(new Set(a).size).toBe(a.length);

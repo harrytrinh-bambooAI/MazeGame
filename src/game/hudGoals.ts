@@ -35,6 +35,13 @@ export function questChips(qs: QuestChip[]): string {
   return qs.map((q) => (q.done ? '✓' : `◇ ${Math.min(q.progress, q.target)}/${q.target}`)).join('  ');
 }
 
+/** Đố Vui (AC-103Q-2-9): 🪞 gương đúng / 2 · 💡 đèn sáng / 3; xong cả hai thì thêm cổng. */
+export function quizIcons(qs: readonly (QuestChip & { templateId: string })[]): string {
+  const part = (icon: string, templateId: string) => qs.filter((q) => q.templateId === templateId).map((q) => `${icon} ${Math.min(q.progress, q.target)}/${q.target}`);
+  const line = [...part('🪞', 'st_rotate'), ...part('💡', 'st_sequence')].join('  ');
+  return qs.every((q) => q.done) ? `${line} → 🚪` : line;
+}
+
 /** Tóm tắt thu gọn: số nhiệm vụ đã xong / tổng. */
 export function questSummary(qs: QuestChip[]): string {
   return qs.length ? `📜 ${qs.filter((q) => q.done).length}/${qs.length}` : '';

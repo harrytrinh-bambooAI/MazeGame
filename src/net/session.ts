@@ -1,7 +1,7 @@
 // Phiên LAN: ghép LanConnection + máy trạng thái phòng + phát hello/ready tự động. UI chỉ gọi hàm ở đây.
 import { LanConnection, type ConnState, type WebSocketCtor } from './connection';
 import { z } from 'zod';
-import { Code, CLS2_FLAG, CLS3_FLAG, CLS4_FLAG, COOP_FLAG, HE_FLAG, ENG_FLAG, G6_FLAG, HOLD_LEVEL, HOLD_MODES, LAN_PATH, MAX_MEMBERS, P6_FLAG, PROTOCOL_VERSION_P6, RSEAT_FLAG, ROOM_MAX_P6, SOC_FLAG, VILLAGE_REGION, parseAppMsg, Seat, type AppMsg, type ClientMsg, type RoomPick, type SeatBase, type SeatSummary, type StartInfo } from './protocol';
+import { Code, CLS2_FLAG, CLS3_FLAG, CLS4_FLAG, COOP_FLAG, HE_FLAG, ENG_FLAG, G6_FLAG, HOLD_LEVEL, HOLD_MODES, LAN_PATH, MAX_MEMBERS, P6_FLAG, PROTOCOL_VERSION_P6, QUIZ_LEVEL, QUIZ_MODE, RSEAT_FLAG, ROOM_MAX_P6, SOC_FLAG, VILLAGE_REGION, parseAppMsg, Seat, type AppMsg, type ClientMsg, type RoomPick, type SeatBase, type SeatSummary, type StartInfo } from './protocol';
 import { canJoinMatch, canStart, holdMatch, hostGroup, initialRoom, joinCount, lacks, matchNeed, holdStage, type HoldStage, pickNeed, planCount, reduceRoom, regionOf, seatSlot, type CoopNeed, type ModeRules, type RoomEvent, type RoomView, soloMatch, vacate } from './room';
 import type { HeroProfile } from './protocol';
 
@@ -965,8 +965,11 @@ export class LanSession {
     const mode = room.picks[room.host]?.md;
     if (!info) return info;
     const hold = !!mode && HOLD_MODES.includes(mode);
-    const need = hold ? mode : matchNeed(room, info);
+    const quiz = mode === QUIZ_MODE;
+    const need = hold || quiz ? mode : matchNeed(room, info);
     if (room.members.some((m) => party.includes(m.seat) && lacks(room, m, need))) return null; // thiếu cờ: «chưa được», không đổi sang màn khác
+    // Đố Vui: một phòng cố định, không theo vùng hay cấp của ai.
+    if (quiz) return { ...info, level: `${QUIZ_LEVEL}crystal_mine:${info.seed}` };
     if (!hold) return info;
     const lvs = room.members.flatMap((m) => (party.includes(m.seat) && m.hero ? [m.hero.lv] : []));
     const stage = holdStage(this.holdStages, Math.min(...lvs));

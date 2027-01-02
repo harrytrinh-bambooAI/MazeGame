@@ -8,6 +8,7 @@ import { DEPTH, FONT, RES } from '../config';
 import { frameSource } from '../assets/AssetLoader';
 import { MechFrames } from './mech/frames';
 import { isNewCoopObject } from './coopProps';
+import { isQuizLevel } from '@/domain/race';
 
 const LIME = 0x9bff3c;
 const CYAN = 0x2de2ff;
@@ -19,13 +20,21 @@ export class QuestPropsView {
   private readonly F: MechFrames;
   private readonly portals = new Map<string, Phaser.GameObjects.Image>();
   private readonly gates = new Map<string, Phaser.GameObjects.Sprite>();
+  /** Đố Vui: đèn dùng cột sáng của gạch vùng (ART-103-DO-VUI), không vẽ ô vuông dưới chân. */
+  private readonly lamps = new Map<string, Phaser.GameObjects.Image>();
+  private readonly quiz: boolean;
+  private seen: string | null = null;
+  private seenDone = 0;
 
   constructor(
     scene: Phaser.Scene,
     private readonly world: World,
     /** Giảm chuyển động: gương, neo, cổng quái của nhiệm vụ đội 1.0.3 đứng yên (AC-103N-2-10). */
     private readonly reduceMotion: () => boolean = () => false,
+    /** Đố Vui: gương vừa xoay / đèn vừa bật (tiếng sẵn có; nấc chưa trúng không có sự kiện sim). */
+    private readonly onTurn: () => void = () => {},
   ) {
+    this.quiz = isQuizLevel(world.level.id);
     this.g = scene.add.graphics().setDepth(DEPTH.floorObjects + 4);
     this.objs = world.questObjects.filter((o) => ['rotor', 'node', 'spawner', 'anchor'].includes(o.kind));
     this.F = new MechFrames(scene, world);
@@ -41,6 +50,12 @@ export class QuestPropsView {
       const src = frameSource(scene, 'props_echo', 'spawner_side/00');
       if (src) this.gates.set(o.id, scene.add.sprite(c.x, c.y + 16, src.key, src.frame).setScale(0.8 / RES).setDepth(DEPTH.actors + c.y));
     }
+    for (const o of this.quiz ? this.objs : []) {
+      if (o.kind !== 'node') continue;
+      const c = center(o);
+      const im = this.F.img('light_pillar_off', c.x, c.y - 8, DEPTH.actors + c.y);
+      if (im) this.lamps.set(o.id, im);
+    }
     for (const o of this.objs) {
       const c = center(o);
       let text = '';
@@ -48,7 +63,7 @@ export class QuestPropsView {
       if (o.kind === 'rotor' && Number(o.data?.states) > 4) text = `→${o.data?.target}`;
       if (!text) continue;
       const t = scene.add
-        .text(c.x, c.y - 34, text, { fontFamily: FONT, fontSize: '18px', fontStyle: '800', color: '#FFFFFF', stroke: '#14122B', strokeThickness: 4 })
+        .text(c.x, c.y - (this.quiz ? 50 : 34), text, { fontFamily: FONT, fontSize: this.quiz ? '32px' : '18px', fontStyle: '800', color: '#FFFFFF', stroke: '#14122B', strokeThickness: this.quiz ? 7 : 4 })
         .setOrigin(0.5)
         .setResolution(RES)
         .setDepth(DEPTH.fx);
@@ -61,7 +76,7 @@ export class QuestPropsView {
     const g = this.g.clear();
     const reduce = this.reduceMotion();
     for (const o of this.objs) {
-      const still = reduce && isNewCoopObject(w, o);
+      const still = reduce && (this.quiz || isNewCoopObject(w, o));
       const now = still ? 0 : time;
       const blink = still ? 1 : 0.55 + 0.45 * Math.sin(now / 160);
       const c = center(o);
@@ -84,6 +99,11 @@ export class QuestPropsView {
           break;
         }
         case 'node': {
+          const lamp = this.lamps.get(o.id);
+          if (lamp) {
+            this.F.set(lamp, done ? 'light_pillar_on' : 'light_pillar_off');
+            break;
+          }
           g.fillStyle(0x232a45, 1).fillRoundedRect(c.x - 20, c.y - 20, 40, 40, 8);
           g.lineStyle(3, done ? LIME : CYAN, done ? 1 : blink).strokeRoundedRect(c.x - 20, c.y - 20, 40, 40, 8);
           if (done) g.fillStyle(LIME, 0.8).fillCircle(c.x, c.y, 8);
@@ -125,5 +145,16 @@ export class QuestPropsView {
       const t = this.labels.get(o.id);
       if (t) t.setAlpha(done && o.kind === 'rotor' ? 0.5 : 1);
     }
+    if (this.quiz) this.watchTurns();
+  }
+
+  private watchTurns() {
+    const w = this.world;
+    const done = this.objs.filter((o) => w.questDone.has(o.id)).length;
+    const sig = `${done}|${JSON.stringify(w.quests.map((q) => q.vals ?? {}))}`;
+    // Đèn tắt vì bấm sai đã có tiếng «khoá»: chỉ kêu khi không tắt bớt.
+    if (this.seen !== null && sig !== this.seen && done >= this.seenDone) this.onTurn();
+    this.seen = sig;
+    this.seenDone = done;
   }
 }
