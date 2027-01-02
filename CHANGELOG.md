@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Bài thử tự động của vòng đỏ và khiên quái tinh anh cho bé lên cấp trước khi thử, đúng luật quái mạnh chỉ bật từ màn cấp 3 (K-260101-178).
 - Kiểm thử: bài đòn trùm Rừng tính đúng việc Hộ Vệ chỉ nhận nửa sát thương theo phần trăm máu.
 - Chơi chung: khi hình nghề mới của bạn chưa tải được thì bạn tạm hiện là Hộ Vệ, không còn bị vẽ bằng hình của mình; có mạng lại thì tự thay đúng hình ngay trong ván (K-260101-223).
 - Bài thử tự động của bản lưu hỏng, tải hình nghề và nút cảm ứng theo đúng cách game 1.0.0 chạy (K-260101-178)
