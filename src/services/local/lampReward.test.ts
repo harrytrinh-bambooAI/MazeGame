@@ -110,3 +110,19 @@ describe('thưởng Giữ Đèn (PD-908, 909, 1060 · số chưa đo)', () => {
     expect(t.ch()).toEqual(before);
   });
 });
+
+describe('số thưởng riêng của Đèn (K-260101-253 lỗi 8, PD-1060)', () => {
+  it('`hold.lamp.reward` có khai thì Đèn dùng số đó, Cổng giữ số chung', async () => {
+    const hold = content.hold;
+    const mine = { first: { base: 7, perLevel: 1 }, again: { base: 3, perLevel: 1 } };
+    const lamp = hold.lamp;
+    hold.lamp = { ...lamp, reward: mine };
+    try {
+      const t = await setup(10);
+      expect((await value(t.claim(t.svc, win('a')))).gold).toBe(17);
+      expect((await value(t.claim(t.svc, win('b'), 'gate'))).gold).toBe(600);
+    } finally {
+      hold.lamp = lamp;
+    }
+  });
+});

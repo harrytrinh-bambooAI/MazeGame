@@ -1,7 +1,7 @@
 // Máy trạng thái phòng chờ phía client: thuần dữ liệu, không I/O. Mỗi bạn tự phát hello/ready/pick cho cả phòng;
 // mọi máy dựng cùng danh sách từ cùng chuỗi tin. Chế độ đội trưởng (PARTY-MAP-01): khách tự theo `pick` của chủ phòng, không cần ✅;
 // đội trưởng bấm 🚀 → host phát `count` 3-2-1 cho các bạn đang nối cùng bản đồ rồi `start`; bạn ngoài nhóm (hoặc vào muộn) ở dạng chờ ⏳.
-import { G6_FLAG, HOLD_LEVEL, RSEAT_FLAG, MAX_MEMBERS, VILLAGE_REGION, parseAppMsg, type HeroProfile, type RoomPick, type RoomCard, type SeatSummary, type ServerMsg, type StartInfo, ROOM_MAX_P6 } from './protocol';
+import { G6_FLAG, HOLD_LEVEL, RSEAT_FLAG, MAX_MEMBERS, VILLAGE_REGION, parseAppMsg, type HeroProfile, type RoomPick, type RoomCard, type SeatSummary, type ServerMsg, type StartInfo, ROOM_MAX_P6, HOLD_MODES } from './protocol';
 
 export type RoomPhase = 'idle' | 'connecting' | 'browsing' | 'lobby' | 'started' | 'closed';
 export type CloseReason = 'host' | 'other' | 'error' | 'left' | 'server' | 'kicked';
@@ -303,6 +303,21 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
 /** Ghế bạn bè KHÔNG chơi được chế độ cần cờ `peer` (máy cũ / cờ tắt). Không cần cờ → rỗng. */
 export const lackingSeats = (v: RoomView, peer: string | null): number[] => (peer ? v.members.filter((m) => m.seat !== v.me && !m.away && !m.f?.includes(peer)).map((m) => m.seat) : []);
 
+/** Máy bạn `m` thiếu trò giữ `mode` (bản cũ / công tắc tắt): không bao giờ được đưa vào ván của trò đó. Máy mình đương nhiên có. */
+export const lacksMode = (v: RoomView, m: Member, mode: string): boolean => m.seat !== v.me && !m.f?.includes(mode);
+
+/** Dải cấp của một vùng (bản đồ vùng của `content`; lớp mạng không đọc content nên sảnh đưa vào). */
+export interface HoldStage {
+  id: string;
+  from: number;
+  to: number;
+}
+/** AC-102-2-12, BALANCE 2.3 (PD-937): ván giữ lấy vùng (hình, kiểu đánh quái) và cấp màn theo bé cấp THẤP NHẤT, kẹp trong dải vùng. */
+export function holdStage(stages: readonly HoldStage[], low: number): { region: string; lv: number } | null {
+  const s = stages.find((x) => low <= x.to) ?? stages.at(-1);
+  return s ? { region: s.id, lv: Math.max(s.from, Math.min(s.to, low)) } : null;
+}
+
 /** C9: ván qua phòng chỉ có một ghế (một bé chơi một mình). Ván thường bắt đầu từ ≥ 2 ghế và `party` không ngắn lại. */
 export function soloMatch(v: RoomView): boolean {
   return v.party.length === 1;
@@ -354,7 +369,9 @@ export function hostGroup(v: RoomView, needSum = false, alone = false): number[]
 export function joinCount(v: RoomView, back: ReadonlySet<number>, needSum = false): number[] | null {
   const c = v.count;
   if (!c || v.phase !== 'lobby' || v.me !== v.host) return null;
-  const more = v.members.filter((m) => back.has(m.seat) && !c.party.includes(m.seat) && !m.away && m.hero !== null && (!needSum || !!m.sum) && regionOf(v, m.seat) === c.r).map((m) => m.seat);
+  const md = v.picks[v.host]?.md;
+  const mode = md && HOLD_MODES.includes(md) ? md : null; // trò giữ: bạn thiếu trò về cũng không vào nhóm (thêm vào là huỷ cả lượt đếm)
+  const more = v.members.filter((m) => back.has(m.seat) && !(mode && lacksMode(v, m, mode)) && !c.party.includes(m.seat) && !m.away && m.hero !== null && (!needSum || !!m.sum) && regionOf(v, m.seat) === c.r).map((m) => m.seat);
   const add = more.slice(0, Math.max(0, matchCap(v, c.r) - c.party.length));
   return add.length ? [...c.party, ...add].sort((a, b) => a - b) : null;
 }
