@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nhiệm vụ đội ba vùng và Xe Mỏ (bản 1.0.3): chạm vào vật của vai bạn thì vật rung nhẹ trên máy của mình; tắt khi bật giảm chuyển động (K-260101-309, N8).
 - Nội bộ: thêm bài kiểm ngăn chi tiết ở màn Chế tạo (K-260101-303).
 - Balo, Cửa hàng, Chế tạo trên điện thoại (bản 1.0.3): hết cột trống, danh sách rộng hết màn; chạm món thì ngăn chi tiết trượt vào từ phải, đóng bằng ✖, phím Esc hoặc nút quay lại của tay cầm và vẫn đứng ở món đang chọn (K-260101-303).
 - Xem món gọn hơn (bản 1.0.3): một dấu to cho biết món mạnh hơn hay yếu hơn bao nhiêu %, đồ bộ chỉ còn một dòng «Bộ n/12», chạm mới mở bảng mốc (K-260101-303).
