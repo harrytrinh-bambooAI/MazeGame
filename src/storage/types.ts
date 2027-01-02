@@ -58,6 +58,8 @@ export interface StorageAdapter {
   exportData(): Promise<SaveData>;
   /** Xóa sạch và ghi lại toàn bộ (dùng khi nhập save / khôi phục backup) — nguyên tử. */
   replaceAll(data: SaveData): Promise<void>;
+  /** Đọc cả kho rồi ghi lại trong MỘT giao dịch, không lệnh nào chen giữa được. `next` trả `undefined` = không ghi gì (kết quả `false`). */
+  rewrite(next: (current: SaveData) => SaveData | undefined): Promise<boolean>;
   getMeta<T>(key: string): Promise<T | undefined>;
   setMeta(key: string, value: unknown): Promise<void>;
   readBackups(): Promise<BackupRecord[]>;
