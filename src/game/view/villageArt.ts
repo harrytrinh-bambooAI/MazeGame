@@ -20,7 +20,7 @@ export const ZONES: readonly Zone[] = [
   z('help', 0x7fe0c2, [6, 13], [6, 13, 4, 2], ['lan']),
   z('bag', 0x8fa8ff, [3, 9], [3, 9, 4, 2], ['bin']),
   z('pet', 0xc08bff, [20, 12], [19, 12, 2, 3], ['pedestal']),
-  z('class', 0x3e8bff, [18, 11], [15, 12, 3, 2], ['classpad']),
+  z('class', 0x3e8bff, [18, 11], [15, 12, 3, 2], ['class_pad']),
   z('forest', 0x9bff3c, [7, 2], [7, 2, 5, 2], ['bear']),
   z('crystal_mine', 0x2de2ff, [19, 8], [19, 6, 5, 4], ['crab', 'da']),
   {

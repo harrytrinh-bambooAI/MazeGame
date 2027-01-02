@@ -1,6 +1,6 @@
 /* US-103-PHAN-KHOA: hình mờ không màu (AC-103K-1-1); chữ xám nhưng không mờ để còn đọc được (#c4c4c4 trên #222 ≈ 9:1). */
 .is-locked { cursor: default; }
-.mp-card.is-locked, .soon-tile.is-locked { border-color: #555; background: #222; color: #c4c4c4; }
+.mp-card.is-locked, .soon-tile.is-locked, button.chip.is-locked { border-color: #555; background: #222; color: #c4c4c4; }
 .is-locked .mp-lb, .is-locked .mp-n, .is-locked .soon-name { filter: grayscale(1); }
 .is-locked .mp-badge.lock { font-size: 16px; } /* ổ khoá giữ màu, đủ to */
 .is-locked .mp-pic, .is-locked .lock-dim, .is-locked .lock-dim-face, .is-locked img { filter: grayscale(1); opacity: .6; }

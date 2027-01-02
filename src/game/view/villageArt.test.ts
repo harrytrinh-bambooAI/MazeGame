@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('../assets/AssetLoader', () => ({ frameSource: (_s: unknown, atlas: string, frame: string) => ({ key: atlas, frame }) }));
 vi.mock('../config', () => ({ DEPTH: { actors: 100 }, RES: 2 }));
 
+import { CLASS_PAD, withClassPad } from '@/app/classPad';
 import { getContent } from '@/content';
 import { villageLevel } from '@/sim/village';
 import { goalIcons, villageObjective } from '../hudGoals';
@@ -26,6 +27,27 @@ describe('khu (AC-103G-60-2)', () => {
     for (const z of ZONES) expect(atlas, z.sign).toContain(z.sign.slice(5));
     const zoned = new Set(ZONES.flatMap((z) => z.npcs));
     for (const s of level.spawns.filter((s) => s.kind === 'npc')) expect(zoned.has(s.npcId!), s.npcId).toBe(true);
+  });
+  it('mọi mã trong bảng khu đều có thật (npcs.json hoặc Bệ Đổi Nghề)', () => {
+    const real = new Set<string>([...content.npcs.keys(), CLASS_PAD]);
+    for (const z of ZONES) {
+      for (const id of z.npcs) expect(real.has(id), `${z.sign} ${id}`).toBe(true);
+      for (const id of z.rugs.flatMap((r) => r.npcs ?? [])) expect(z.npcs, `${z.sign} ${id}`).toContain(id);
+    }
+  });
+  it('Làng có Bệ Đổi Nghề thì khu đó có thảm và biển', () => {
+    const made: string[] = [];
+    const obj = (frame: string) => {
+      made.push(frame);
+      const o: Record<string, unknown> = {};
+      for (const k of ['setScale', 'setAngle', 'setTint', 'setAlpha', 'setDepth', 'setOrigin']) o[k] = () => o;
+      return o;
+    };
+    const scene = { add: { graphics: () => ({ setDepth: () => ({ clear() {} }) }), image: (_x: number, _y: number, _key: string, frame: string) => obj(frame) } };
+    const npcs = withClassPad({ spawns: [] as { id: string; kind: string; tx: number; ty: number }[] }, false, false).spawns.map((s) => ({ npcId: (s as { npcId?: string }).npcId }));
+    new VillageView(scene as never, { npcs } as never);
+    expect(made.filter((f) => f === 'sign_class')).toHaveLength(1);
+    expect(made.filter((f) => f.startsWith('rug_'))).toHaveLength(6);
   });
   it('thảm không phủ tường, không chồng nhau; chân biển ở ô sàn', () => {
     const used = new Set<string>();

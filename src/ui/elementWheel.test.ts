@@ -1,4 +1,5 @@
 // AC-103E-2-5 (bánh xe hệ) + US-103-PHAN-UNG-HE mục 2 (sáu ô phản ứng). Gọi thẳng component, đi cây vnode.
+import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 
 const hooks = vi.hoisted(() => {
@@ -112,6 +113,12 @@ describe('thẻ «Hệ» trong Cẩm nang', () => {
     const { setTab, t } = tab(true);
     t.props.onClick();
     expect(setTab).toHaveBeenCalledWith('wheel');
+  });
+
+  it('thẻ khoá xám như thẻ khoá khác (AC-103K-1-1): nền #222, chữ #c4c4c4', () => {
+    const css = readFileSync('src/ui/lockNote.css', 'utf8');
+    expect(css).toMatch(/button\.chip\.is-locked[^{]*\{[^}]*background: #222;[^}]*color: #c4c4c4/);
+    expect(tab(false).t.props.class).toBe('chip is-locked');
   });
 
   it('hệ tắt: vẫn hiện, khoá, không đổi trang (US-103-PHAN-KHOA)', () => {
