@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (bản 1.0.3, Pet đi nhặt): thú cưng tự chạy đi nhặt vật bổ trợ cách bạn không quá 3 ô và cho bạn hưởng như tự nhặt; không lấy chìa, rương, vật nhiệm vụ, không giành vật gần bạn khác hơn. Chưa bật, chỉ thử được bằng `?petpick` (K-260101-308).
 - Xem món ở Balo, Cửa hàng, Chế tạo (bản 1.0.3): ngăn chi tiết đang mở vẫn chạm được món khác còn nhìn thấy để đổi nội dung; phím và tay cầm không đi vào phần bị ngăn che; đổi sang Sách thì ngăn «Bộ» tự đóng; đóng ngăn thì về đúng món (K-260101-308).
 - Giọng đọc mới: tên và câu giới thiệu của các nhiệm vụ đội, tên bốn vai ở màn thắng, câu nhắc về hệ nguyên tố (25 câu).
 - Nội bộ: thêm bài kiểm ngăn chi tiết ở màn Chế tạo (K-260101-303).
