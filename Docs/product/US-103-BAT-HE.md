@@ -1,4 +1,4 @@
-Phiên bản: v1.03 · 2027-01-02
+Phiên bản: v1.04 · 2027-01-02
 
 # 1.0.3 · Bật hệ và hai vòng khắc chế (#15) · User Story + AC Dev-Ready
 
@@ -90,7 +90,7 @@ Hạn chế biết trước: ở Rừng, Xạ thủ, Sát Thủ, Gọi Thú khô
 | AC-103E-2-3 | PLAN 3.2 | Trúng mạnh / yếu | — | Dấu tại quái + tiếng tương ứng; nhiều đòn cùng lúc chỉ 1 tiếng mỗi 300 ms; tắt tiếng thì còn hình | e2e + nghe |
 | AC-103E-2-4 | Luật giao diện | Giảm chuyển động | — | Dấu hiện tĩnh, không nảy, không nhấp nháy | e2e |
 | AC-103E-2-5 | G2 | Mở cẩm nang | Chạm mục hệ | Hình hai vòng + Y dược ngoài; mỗi quái trong cẩm nang có hình hệ; không cuộn dọc | e2e |
-| AC-103E-2-6 | PD-1024 tương tự | Lần đầu một hồ sơ thấy ▲ | — | Phát câu giọng V1 đúng một lần; không hộp chặn, không dừng ván | e2e |
+| AC-103E-2-6 | PD-1024 tương tự · PD-1173, 1175 | Mỗi nhân vật (trên máy này), lần đầu thấy ▲; «Đọc to» bật, không tắt tiếng | — | Phát câu giọng V1 đúng một lần; không hộp chặn, không dừng ván, không cắt câu đang đọc; chưa đọc được thì lần sau đọc. «Đọc to» tắt: không đọc và **không** đánh dấu đã nghe | vitest + e2e |
 
 ### US-103E-3 · Đội và máy bản cũ
 
@@ -189,3 +189,4 @@ Không còn câu mở.
 - v1.01 · 2027-01-02 · (PO) Mia · PD-1081..1085; bản đích 1.0.3. K-260101-262.
 - v1.02 · 2027-01-02 · (PO) Mia · PD-1107: sửa AC-103E-3-4. K-260101-275.
 - v1.03 · 2027-01-02 · (PO) Mia · PD-1133, 1134: sửa AC-103E-3-4, +AC-103E-3-5. K-260101-293.
+- v1.04 · 2027-01-02 · (PO) Mia · AC-103E-2-6: theo «Đọc to», mỗi nhân vật một lần (PD-1173, 1175), K-260101-356.

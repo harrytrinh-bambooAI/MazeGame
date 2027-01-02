@@ -1,4 +1,4 @@
-Phiên bản: v1.03 · 2027-01-02
+Phiên bản: v1.04 · 2027-01-02
 
 # 1.0.3 · Phản Ứng Hệ (#17) · User Story + AC Dev-Ready
 
@@ -60,6 +60,10 @@ Quá 6 phản ứng trên màn trong 1 s thì gộp hình, vẫn tính đủ tro
 | AC-103R-2-2 | G2 | Phản ứng nổ | — | Sáu hình và sáu tiếng phân biệt được; 0 chữ, 0 số thêm | e2e + Dom soát |
 | AC-103R-2-3 | Luật giao diện | Giảm chuyển động | — | Hình tĩnh hiện rồi mờ, không xoay, không rung màn | e2e |
 | AC-103R-2-4 | hiệu năng | 6 bé, 40 quái, liên tục phản ứng | Đo bench | Bước sim không chậm quá 10 % so phản ứng tắt | bench |
+| AC-103R-2-5 | PD-1174 | Phản ứng bật; quái đang nhắm đang chờ hệ A; một nút chiêu có hệ B đúng cặp, đã mở, hết hồi, đủ mana | Nhìn nút (cảm ứng và phím) | Nút nhấp sáng và hiện hai hình hệ ghép; nút khác không đổi | vitest + e2e 2 khổ |
+| AC-103R-2-6 | PD-1174 | Một trong: chiêu đang hồi · thiếu mana · chiêu chưa mở · không hệ hoặc không đúng cặp · quái đang khoá 2 s sau phản ứng · hệ chờ đã quá 3 s · không nhắm quái nào · phản ứng tắt | Nhìn nút | Không nhấp, không hình ghép; điều kiện hết thì theo AC-103R-2-5 | vitest từng trường hợp |
+| AC-103R-2-7 | Luật giao diện · PD-1174 | Giảm chuyển động, đủ điều kiện 2-5 | Nhìn nút | Sáng đứng yên, vẫn có hai hình hệ | e2e ảnh |
+| AC-103R-2-8 | PD-1173, 1175 | Mỗi nhân vật (trên máy này), lần đầu thấy một phản ứng nổ; «Đọc to» bật, không tắt tiếng | — | Đọc V1 «Hai màu gặp nhau, nổ vui chưa!» đúng một lần; không hộp, không dừng ván, không cắt câu đang đọc; chưa đọc được thì lần nổ sau. «Đọc to» tắt: không đọc, không đánh dấu | vitest |
 | AC-103R-3-1 | mẫu `eng` | Phòng 2–6 bé đủ cờ `he` | Hai bé khác hệ đánh một quái | Một phản ứng, mọi máy thấy | vitest snapshot + e2e |
 | AC-103R-3-2 | mẫu `eng` | Có máy thiếu cờ khả năng phản ứng (`hx`) | Bắt đầu ván | Cả ván tắt phản ứng, hệ vẫn theo AC-103E-3 | vitest relay |
 | AC-103R-3-3 | PD-703 | Đổi chủ / vào giữa ván | — | Không nổ lại phản ứng cũ; hệ nhớ mất cùng lắm một lần, không crash | vitest |
@@ -138,3 +142,4 @@ Không còn câu mở.
 - v1.01 · 2027-01-02 · (PO) Mia · PD-1086..1089; một bé chơi một mình theo mặc định của Kane. K-260101-262.
 - v1.02 · 2027-01-02 · (PO) Mia · PD-1136 (R3: 2 quái gần nhất, không nối tiếp), PD-1137 (đòn kích nổ được nhớ). K-260101-323.
 - v1.03 · 2027-01-02 · (PO) Mia · PD-1164: bản 3D không cần hình quay, tiếng, viền ở 1.0.3. K-260101-346.
+- v1.04 · 2027-01-02 · (PO) Mia · AC-103R-2-5..2-8: nút chiêu nhấp sáng và câu lần đầu (PD-1173..1175), K-260101-356.

@@ -1,4 +1,4 @@
-Phiên bản: v1.03 · 2027-01-02
+Phiên bản: v1.04 · 2027-01-02
 
 # 1.0.3 · Phần chưa mở: hiện khoá, mờ, không màu, bấm được để nghe hẹn · User Story + AC
 
@@ -31,6 +31,8 @@ Hai câu hẹn do Jarvis chốt với chủ dự án: có loa đọc, không ghi
 | L7 | Màn 🏁 Đua: 🏆 Đua Kỷ Lục (1.1.0) | một thẻ khoá | chế độ | cả 1.0.3 | **Dom vẽ 1** |
 | L8 | Kho chiêu: chiêu học chéo (đề xuất 1.1.0) | một ô khoá, không liệt kê tám chiêu | phần | cả 1.0.3; chủ dự án giữ #37 ở 1.0.3 thì mở thật, bỏ ô này | **Dom vẽ 1** |
 | L9 | Hành trình → bảng nhiệm vụ vùng: dòng nhiệm vụ đội (PD-1162) | dòng khoá (tên, hình vẫn thấy) | phần | nhiệm vụ đó chưa mở trên máy (khoá riêng tắt, `?coop=0`) | có `coop_*_card` |
+| L10 | Cẩm nang: thẻ «Hệ» (PD-1172) | thẻ khoá | phần | bật hệ (`he`) tắt | icon sẵn có |
+| L11 | Cẩm nang, trang «bánh xe hệ»: 6 ô phản ứng (PD-1172) | ô khoá | phần | hệ bật, phản ứng (`hx`) tắt | có `fx_react` |
 
 Mờ, mất màu làm bằng kiểu hiển thị, không vẽ thêm hình xám.
 
@@ -54,7 +56,7 @@ Khoá do đang ở tổ (đổi đồ, đổi / thử nghề, Thử Luyện, tr�
 |---|---|
 | ⚔ Thử Đội (#10) | Nút nằm trong thẻ nhiệm vụ đội; thêm nút khoá trong thẻ làm rối; còn chờ chủ dự án chọn bản |
 | Truyện tranh (#55d) | Chưa có màn xem, chưa có kịch bản (H-75): chưa chắc có |
-| Pet đi nhặt, bật hệ, Phản Ứng Hệ, Giáp Cỗ Máy | Là luật trong ván, không có chỗ để bấm; ô cẩm nang phản ứng chỉ hiện khi luật bật |
+| Pet đi nhặt, Giáp Cỗ Máy; **luật trong ván** của bật hệ và Phản Ứng Hệ | Không có chỗ để bấm. Riêng thẻ «Hệ» và 6 ô phản ứng trong Cẩm nang thì hiện khoá (L10, L11, PD-1172) |
 | Trần phòng 4–6 bé | Không phải thẻ hay nút |
 | Tầng 4 của Sát Thủ, Dược Sĩ, Gọi Thú | Ba nghề này không có Lối nên không có tầng 4 (PD-663, PD-729), chưa bản nào có kế hoạch; bày ô khoá là hẹn thứ chưa chắc có (PD-1166) |
 
@@ -89,6 +91,7 @@ Khoá do đang ở tổ (đổi đồ, đổi / thử nghề, Thử Luyện, tr�
 | AC-103K-4-3 | Thẻ đội mở, một nhiệm vụ vùng chưa đạt (mỗi nhiệm vụ một khoá riêng, trường `open` của nhiệm vụ) | Hàng nút vùng của 🔦 | Riêng vùng đó khoá, câu «Phần này…» (kể cả khi vùng cũng chưa hạ trùm, PD-1155); vùng khác chơi bình thường | vitest + e2e |
 | AC-103K-4-4 | `t4Live` tắt; Hộ vệ, Xạ thủ, Pháp sư, cả hai Lối (PD-1166) | Mở Trấn Phái (vòng và hàng) | Ô tầng 4 hiện khoá, bấm nghe câu «Phần này…»; bật `t4Live` thì về khoá theo cấp / Thử Luyện như thiết kế. Sát Thủ, Dược Sĩ, Gọi Thú **không có** ô tầng 4 | vitest + bản dựng đổi cấu hình (không có công tắc đường dẫn, PD-1160) |
 | AC-103K-4-5 | Vùng đã mở, nhiệm vụ đội của vùng chưa mở trên máy · PD-1162 | Mở bảng nhiệm vụ vùng; bấm dòng đó (chạm, phím, tay cầm) | Dòng vẫn có, xám mờ, 🔒 giữ màu; câu «Phần này…»; không vào ván, không ghi bản lưu, không gửi tin; nhiệm vụ phụ khác như cũ. Mở (hoặc `?coop`) thì sáng, một mình vào được. Chưa mở thắng thiếu cấp | e2e 5 vùng |
+| AC-103K-4-6 | `he` tắt; hoặc `he` bật và `hx` tắt · PD-1172 | Mở Cẩm nang; bấm thẻ «Hệ» / bấm từng ô phản ứng (chạm, phím, tay cầm) | `he` tắt: thẻ «Hệ» xám mờ (**cả chữ**), 🔒, không đổi trang. `hx` tắt: đủ 6 ô, xám mờ, 🔒. Bấm thì nghe câu «Phần này…». Bật `?he` / `?hx` thì sáng, `=0` thì khoá. Khi đã bật, ô chưa từng nổ chỉ mờ, **không** 🔒, bấm đọc tên | e2e 3 cấu hình |
 | AC-103K-5-1 | Mọi chỗ C2, C4..C7, C9 | Bấm | Hiện đúng cách mở ở bảng 2.2; loa đọc bằng giọng thu sẵn cùng giọng, bỏ hình 👑 📜 (PD-1158); không đổi màn, không đổi lựa chọn | e2e |
 | AC-103K-5-2 | Mọi khoá «mở bằng chơi» | Soát | Không nơi nào dùng câu hẹn phiên bản | vitest |
 | AC-103K-5-3 | Bé vừa đạt điều kiện | Mở lại màn | Hết mờ, hết 🔒, dùng được | e2e |
@@ -103,3 +106,4 @@ Khoá do đang ở tổ (đổi đồ, đổi / thử nghề, Thử Luyện, tr�
 - v1.01 · 2027-01-02 · (PO) Mia · trả lời Q-1..Q-8 của June (PD-1154..1161): AC 1-1, 2-4, 4-1, 4-3, 4-4, 5-1; +C9. K-260101-340.
 - v1.02 · 2027-01-02 · (PO) Mia · L9 + AC-103K-4-5: bảng nhiệm vụ vùng hiện khoá (PD-1162). 23 AC. K-260101-346.
 - v1.03 · 2027-01-02 · (PO) Mia · tầng 4 khoá chỉ ba nghề có Lối (PD-1166), L6, AC-103K-4-4. K-260101-349.
+- v1.04 · 2027-01-02 · (PO) Mia · Cẩm nang «Hệ» và 6 ô phản ứng hiện khoá: L10, L11, mục 2.3, AC-103K-4-6 (PD-1172). 24 AC. K-260101-356.
