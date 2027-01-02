@@ -29,6 +29,7 @@ import { CloseX } from './closeX';
 import './uiShared.css';
 import { ModeBoard } from './modeHow';
 import { capModes, FollowBar, PickButton, PlaceButton, RoomPanel, type Panel } from './lobbyModes';
+import { RoleHint, RoleIcon } from './lobbyRoles';
 import { teamCard } from '@/party/teamCard';
 import { Icon } from './icons';
 import { PartyGuide, partyGuideSeen } from './partyGuide';
@@ -369,6 +370,7 @@ function MemberRow({ m, row, s, started, app, onTrade, tradeWhy, nope, noMap }: 
         )}
       </span>
       <b class="lb-name">{m.hero ? (m.hero.n ?? '🙈') : '…'}</b>
+      {m.hero && <RoleIcon cls={m.hero.cls} />}
       {m.seat === room.me && <span class="lb-you">⭐</span>}
       {/* 🔀 nằm đè góc ảnh bản đồ, 🔒🔄 nằm đè chân dung: dòng không dài thêm khi đủ biểu tượng (K-260101-57). */}
       {!started && (
@@ -1172,6 +1174,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
                 ) : (
                   <span class="lb-hint">🔑 ➜ 📱📱</span>
                 )}
+                <RoleHint max={slots} classes={room.members.flatMap((m) => (m.hero ? [m.hero.cls] : []))} />
               </>
             )}
             {started && (
