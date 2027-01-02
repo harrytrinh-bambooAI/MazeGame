@@ -21,6 +21,11 @@ describe('danh sách chế độ', () => {
     expect(peerCodes(modes, { coop: true, gate: true })).toEqual([]);
     expect(peerCodes(trial, { coop: true, gate: true })).toEqual(['gate']);
   });
+  it('?lamp tách riêng với ?gate: chỉ bật 💡 thì chỉ có 💡 và mã `lamp`', () => {
+    const trial = trialModes(modes, ['lamp']);
+    expect(appModes(trial, { coop: false, lamp: true }).map((m) => m.id)).toEqual(['story', 'free', 'lamp']);
+    expect(peerCodes(trial, { coop: true, lamp: true })).toEqual(['lamp']);
+  });
   it('hai thẻ không trùng mã, icon, tên hình; câu đọc ≤ 20 từ; chữ ≤ 3 từ', () => {
     const uniq = (a: unknown[]) => expect(new Set(a).size).toBe(a.length);
     uniq(modes.map((m) => m.id));

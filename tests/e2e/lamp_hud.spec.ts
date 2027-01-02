@@ -206,17 +206,6 @@ for (const v of [{ width: 667, height: 375 }, { width: 932, height: 430 }]) {
   });
 }
 
-/** Thẻ 💡 ở sảnh là việc của Đ9 (chưa mở): chỉ trong bài này, mở thẻ bằng cách sửa dữ liệu trò khi tải trang. */
-const openLamp = async (page: Page) => {
-  await page.route(/\/content\/data\/modes\.json/, async (route) => {
-    const res = await route.fetch();
-    const body = await res.text();
-    const patched = body.replace(/(export default\s*\[[\s\S]*?)$/, (all) => all.replace(/("?id"?:\s*"lamp"[\s\S]*?"?open"?:\s*)(false|!1)([\s\S]*?"?app"?:\s*)"lamp"/, '$1true$3null'));
-    expect(patched, 'mở được thẻ Đèn').not.toBe(body);
-    await route.fulfill({ response: res, body: patched });
-  });
-};
-
 test.describe('đội', () => {
   test.beforeAll(startRelay);
   test.afterEach(closeAll);
@@ -225,7 +214,7 @@ test.describe('đội', () => {
   for (const n of [2, 3]) {
     test(`${n} bé: hàng đội không đè mũi phía, mũi đúng phía theo nhóm, khách cũng thấy (AC-102D-4-3, 8-1)`, async ({ browser }) => {
       const all: P[] = [];
-      for (let i = 0; i < n; i++) all.push(await player(browser, ['Bơ', 'Sữa', 'Kem'][i]!, { size: i === 1 ? { width: 932, height: 430 } : { width: 667, height: 375 }, before: openLamp }));
+      for (let i = 0; i < n; i++) all.push(await player(browser, ['Bơ', 'Sữa', 'Kem'][i]!, { size: i === 1 ? { width: 932, height: 430 } : { width: 667, height: 375 }, query: '&lamp' }));
       const A = all[0]!.page;
       const code = await create(A);
       for (const p of all.slice(1)) await join(p.page, code);
