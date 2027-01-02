@@ -1082,6 +1082,8 @@ export const CoopQuestSchema = StoryQuestSchema.extend({
   peer: z.string().min(1).max(8),
   /** Tên hình thẻ ở sảnh. */
   card: z.string().min(1),
+  /** Câu giới thiệu đọc thành tiếng (PD-1109); vắng = dùng câu của trò 🔦. */
+  line: z.string().min(1).optional(),
 });
 export type CoopQuest = z.infer<typeof CoopQuestSchema>;
 

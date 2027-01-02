@@ -5,6 +5,7 @@ import type { App, RunSummary } from '@/app/App';
 import { titleOf } from '@/domain/character/collection';
 import { regionOf } from '@/net/room';
 import { classesForParty } from '@/party/summary';
+import { againLacks } from '@/party/nextRound';
 import { useKeyboardNav, useStore } from './hooks';
 import { Icon } from './icons';
 import { AtlasSprite } from './atlasSprite';
@@ -118,21 +119,21 @@ export function Victory({ app }: { app: App }) {
     if (pk !== 'ready') return nextStory ? playNextStory(nextStory) : storyRun ? app.openJourneys(storyRun.region) : soloAgain();
     startTeam(party.next);
   };
-  // PD-688: ván kế bị chặn vì máy trong nhóm thiếu cờ nghề mới (cùng nhóm như `buildNextStart`) → 🔒🔄 như sảnh.
-  const startTeam = (start: () => boolean) =>
+  // PD-688 / N13: ván kế bị chặn vì máy trong nhóm thiếu cờ nghề mới, hoặc 🔁 mà thiếu trò → 🔒🔄 như sảnh.
+  const startTeam = (start: () => boolean, again?: string | null) =>
     go('again', async () => {
       if (start()) return;
       const s = app.keptLobby;
       const r = s?.room;
       const group = r && { me: r.me, members: r.members.filter((m) => !m.away && m.hero && regionOf(r, m.seat) === regionOf(r, r.host)) };
-      if (!group || classesForParty(group, s)) throw new Error('đội chưa sẵn sàng');
+      if (!group || (classesForParty(group, s) && !againLacks(r, again))) throw new Error('đội chưa sẵn sàng');
       setNav(null);
       app.toast('🔒🔄', 'info');
     });
   const replay = () => {
     if (pk === 'guest') return;
     if (pk === 'ready' || pk === 'blocked' || pk === 'wait') {
-      startTeam(party.replay);
+      startTeam(party.replay, levelId); // N13: còn một mình đủ trò → 🔒🔄
     } else if (charId) void app.play(charId, levelId ?? undefined);
   };
   const ff = summary?.fireflies;
