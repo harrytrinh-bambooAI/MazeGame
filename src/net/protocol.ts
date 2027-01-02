@@ -34,7 +34,7 @@ export const CLS4_FLAG = 'cls4';
 /** Cờ tính năng trong `hello.f`: máy này hiểu thẻ thông tin, lời mời và cửa sổ đổi đồ (v6). Máy không có cờ → các nút xã hội xám, không gửi tin mới. */
 export const SOC_FLAG = 'soc';
 /** Thẻ thông tin: tối đa 10 ô đồ (10 loại ô, Dom chốt nới 9 → 10). */
-export const INFO_CARD_MAX_EQ = 10;
+export const INFO_CARD_MAX_EQ = 12;
 /** Số bản có tính năng v4 (relay so với `v` của máy để bật `to:'all'`, `lock.party`…). Chi tiết: Docs/platform/INTERNET-PLAY.md §3.2. */
 export const PROTOCOL_FEATURES = 4;
 /** Số bé tối đa trong MỘT VÁN chiến đấu và trong phòng thường (không đổi ở 0.9.2b: partyScale khoá "1".."3"). Phòng 6 bé: `ROOM_MAX_P6`. */

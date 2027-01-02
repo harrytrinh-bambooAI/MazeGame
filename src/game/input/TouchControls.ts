@@ -14,7 +14,7 @@ import { isPcLayout, PC_MARGIN_MAX, PC_TB_MAX } from '../viewport';
 import { actLabel, type ControlMode } from '@/domain/input/controlHint';
 import type { InputMap } from './InputMap';
 import type { PotionKind } from '@/app/potionPick';
-import { HOLD_MS, hideSkillPopup, hideSkillPopupSoon, showSkillPopup, type PopupInfo } from '@/app/skillPopupApi';
+import { HOLD_MS, HOVER_MS, hideSkillPopup, hideSkillPopupGrace, hideSkillPopupSoon, showSkillPopup, type PopupInfo } from '@/app/skillPopupApi';
 
 export interface SlotView {
   label: string;
@@ -179,6 +179,7 @@ export class TouchControls {
       this.slots.set(key, { el, label, canvas, icon: '', cd: -1 });
       if (key === 'J') this.hold(el, () => ((this.input.touch.attackHeld = true), this.input.press('attack')), () => (this.input.touch.attackHeld = false), 12);
       else this.holdSkill(el, key, 16);
+      this.hoverSkill(el, key);
     }
     this.interactEl = this.button('tb tb-e', TOUCH_PATHS.interact, 'E', 'Dùng', { atlas: 'icons_ui', frame: 'interact', size: 34 });
     // Giữ nút E cạnh bạn đã ngã = cứu (đội); một chạm vẫn là tương tác như cũ.
@@ -264,6 +265,30 @@ export class TouchControls {
     } catch {
       // Trình duyệt chặn rung — bỏ qua.
     }
+  }
+
+  /** SKL-UI-01: máy tính rê chuột lên nút chiêu ~0,4 s → thẻ mô tả; rời chuột hoặc bấm nút → thôi. */
+  private hoverSkill(el: HTMLElement, key: SlotKey) {
+    let timer = 0;
+    el.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      timer = window.setTimeout(() => {
+        const info = this.cb.skillInfo?.(key);
+        if (!info) return;
+        const r = el.getBoundingClientRect();
+        showSkillPopup(info, { kind: 'above', rect: { x: r.x, y: r.y, w: r.width, h: r.height } });
+      }, HOVER_MS);
+    });
+    el.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      window.clearTimeout(timer);
+      hideSkillPopupGrace();
+    });
+    el.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      window.clearTimeout(timer);
+      hideSkillPopup();
+    });
   }
 
   /**
