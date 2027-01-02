@@ -1,4 +1,4 @@
-Phiên bản: v1.02 · 2027-01-02
+Phiên bản: v1.03 · 2027-01-02
 
 # 1.0.3 «Làng mới» · sàn theo 5 vùng, biểu tượng game ở giữa, 5 lối sáng · User Story + AC
 
@@ -84,6 +84,8 @@ Lối Rừng (xanh) hiện có là mẫu; bốn lối kia cùng kiểu, theo mà
 Bản đồ 5 vùng, màn Hành trình, luật mở vùng, thưởng, mạng, vị trí NPC / cổng, khu dịch vụ, bản thử 3D.
 
 ## 4. Hình cần (Heather, K-324)
+> **Chủ dự án đã chọn mức hoà A** (gọn: quanh cổng và khu nhiệm vụ), PD-1176. Ô thuộc vùng theo cột A, `LANG-NEN-5-VUNG-103.md` mục 5.2; đồ cố định nằm ngoài vùng A thì bỏ (mục 5.3).
+
 Sàn 5 vùng + mối nối với sàn giữa; biểu tượng ở tháp (thường, sáng khi đứng sát); 3 trạng thái lối; 🔒 ở cổng.
 
 ## 5. Hỏi chủ dự án (không chờ; làm theo mặc định)
@@ -97,3 +99,4 @@ Sàn 5 vùng + mối nối với sàn giữa; biểu tượng ở tháp (thườ
 - v1.00 · 2027-01-02 · (PO) Mia · bản đầu, K-260101-327: 4 US, 26 AC (PD-1140..1144).
 - v1.01 · 2027-01-02 · (PO) Mia · AC-2-8 theo mã (PD-1152); 2-3, 2-5, 4-3 rõ hơn (PD-1153; câu Q-5, Q-7, Q-9 của June). Q-1..Q-4, Q-6 chờ mẫu Heather. K-260101-333.
 - v1.02 · 2027-01-02 · (PO) Mia · trả lời DQ-2..4 của Heather (PD-1167..1169), tương phản nhân vật (PD-1170): AC 1-5, 2-1, 2-2, 2-10, 3-4; +H-d. 28 AC. K-260101-349.
+- v1.03 · 2027-01-02 · (PO) Mia · DQ-1 = A (PD-1176), K-260101-362.

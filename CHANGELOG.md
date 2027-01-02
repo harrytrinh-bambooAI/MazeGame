@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Tài liệu 1.0.3: viết yêu cầu cho hai nút vật phẩm trong ván, rê chuột hoặc giữ nút để đổi món; Làng chọn mức sàn A (chưa đổi gì trong game).
 - Tài liệu 1.0.3: thẻ «Hệ» và sáu ô phản ứng trong Cẩm nang hiện khoá khi chưa mở; chốt khi nào đọc câu dạy lần đầu và khi nào nút chiêu nhấp sáng (chưa đổi gì trong game).
 - Tài liệu 1.0.3: chốt ô tầng 4 khoá chỉ ở ba nghề có Lối, cách bày bệ giữa Làng và mức độ nổi của nhân vật trên sàn mới (chưa đổi gì trong game).
 - Tài liệu 1.0.3: nhiệm vụ đội chưa mở hiện khoá cả ở bảng nhiệm vụ vùng; tính lại ngày phát hành 1.0.3 (chưa đổi gì trong game).
