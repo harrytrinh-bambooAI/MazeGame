@@ -101,4 +101,21 @@ describe.each(['gate', 'lamp'] as const)('🔁 sau thắng · %s', (mode) => {
     expect(friend.room).toMatchObject({ phase: 'started', party: [1] });
     expect(friend.room.startInfo!.level.startsWith(`hold:${mode}:`)).toBe(true);
   });
+
+  it('lỗi 6: bạn máy thiếu trò nối lại lúc đếm 3-2-1 không huỷ lượt đếm', async () => {
+    const m = await rig(mode);
+    const old = await m.add(mode === 'lamp' ? ['gate'] : []);
+    old.line.down = true;
+    m.net.drop(old);
+    await pass(0.2);
+    expect(m.h.go()).toBe(true);
+    await pass(1);
+    old.line.down = false;
+    old.kick();
+    await pass(0.5);
+    expect(m.h.room.count?.party).toEqual([0]);
+    await pass(5);
+    expect(m.h.room).toMatchObject({ phase: 'started', party: [0] });
+    expect(old.room).toMatchObject({ phase: 'lobby', waiting: true });
+  });
 });

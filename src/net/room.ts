@@ -1,7 +1,7 @@
 // Máy trạng thái phòng chờ phía client: thuần dữ liệu, không I/O. Mỗi bạn tự phát hello/ready/pick cho cả phòng;
 // mọi máy dựng cùng danh sách từ cùng chuỗi tin. Chế độ đội trưởng (PARTY-MAP-01): khách tự theo `pick` của chủ phòng, không cần ✅;
 // đội trưởng bấm 🚀 → host phát `count` 3-2-1 cho các bạn đang nối cùng bản đồ rồi `start`; bạn ngoài nhóm (hoặc vào muộn) ở dạng chờ ⏳.
-import { G6_FLAG, HOLD_LEVEL, RSEAT_FLAG, MAX_MEMBERS, VILLAGE_REGION, parseAppMsg, type HeroProfile, type RoomPick, type RoomCard, type SeatSummary, type ServerMsg, type StartInfo, ROOM_MAX_P6 } from './protocol';
+import { G6_FLAG, HOLD_LEVEL, RSEAT_FLAG, MAX_MEMBERS, VILLAGE_REGION, parseAppMsg, type HeroProfile, type RoomPick, type RoomCard, type SeatSummary, type ServerMsg, type StartInfo, ROOM_MAX_P6, HOLD_MODES } from './protocol';
 
 export type RoomPhase = 'idle' | 'connecting' | 'browsing' | 'lobby' | 'started' | 'closed';
 export type CloseReason = 'host' | 'other' | 'error' | 'left' | 'server' | 'kicked';
@@ -357,7 +357,9 @@ export function hostGroup(v: RoomView, needSum = false, alone = false): number[]
 export function joinCount(v: RoomView, back: ReadonlySet<number>, needSum = false): number[] | null {
   const c = v.count;
   if (!c || v.phase !== 'lobby' || v.me !== v.host) return null;
-  const more = v.members.filter((m) => back.has(m.seat) && !c.party.includes(m.seat) && !m.away && m.hero !== null && (!needSum || !!m.sum) && regionOf(v, m.seat) === c.r).map((m) => m.seat);
+  const md = v.picks[v.host]?.md;
+  const mode = md && HOLD_MODES.includes(md) ? md : null; // trò giữ: bạn thiếu trò về cũng không vào nhóm (thêm vào là huỷ cả lượt đếm)
+  const more = v.members.filter((m) => back.has(m.seat) && !(mode && lacksMode(v, m, mode)) && !c.party.includes(m.seat) && !m.away && m.hero !== null && (!needSum || !!m.sum) && regionOf(v, m.seat) === c.r).map((m) => m.seat);
   const add = more.slice(0, Math.max(0, matchCap(v, c.r) - c.party.length));
   return add.length ? [...c.party, ...add].sort((a, b) => a - b) : null;
 }
