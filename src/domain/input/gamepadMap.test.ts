@@ -74,7 +74,7 @@ describe('IN-49 hintText', () => {
     expect(hintText(s, 'keyboard')).toBe(s);
     const p = hintText(s, 'pad');
     expect(p).toBe('Nhấn R1 để mở rương. Kỹ năng ○. Đi bằng cần trái hoặc D-pad. Nhấn ✕ để đánh, GIỮ R1.');
-    expect(hintText('Nhấn E · gạt cần, phím M', 'touch')).toBe('Chạm nút E · gạt cần, nút M');
+    expect(hintText('Nhấn E · gạt cần, phím M', 'touch')).toBe('Chạm nút Dùng · gạt cần, bản đồ nhỏ'); // K-260101-422: gọi đúng tên nút trên màn
     expect(hintText('Mở balo: Tab; Kỹ năng mới: phím K', 'pad')).toBe('Mở balo: Share; Kỹ năng mới: ○');
   });
 });

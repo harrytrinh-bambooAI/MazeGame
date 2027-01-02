@@ -89,8 +89,8 @@ function CoachBody({ app }: { app: App }) {
   // Chỉ chỉ vào nút khi lớp nút cảm ứng đang hiện; bước E chỉ chỉ khi có thứ để bấm.
   const wantTarget = !!meta && (touch || step === 'equip') && !st.finished && (step !== 'interact' || st.interactNear);
   const { target, others, vw, vh } = useTargets(meta?.sel ?? [], wantTarget);
-  const text = st.finished ? 'Giỏi quá!' : meta ? (touch ? meta.touch : hintText(meta.keys, mode)) : '';
-  useAutoRead(app, text);
+  const text = st.finished ? 'Giỏi quá!' : meta ? hintText(touch ? meta.touch : meta.keys, touch ? 'touch' : mode) : '';
+  useAutoRead(app, st.finished || !meta ? text : touch ? meta.touch : meta.keys); // đọc chữ gốc: tệp giọng tra theo nó
   const skip = useCallback(() => app.coach.skip(), [app]);
   const arrow = target ? placeArrow(target, others, vw, vh) : null;
   const pad = 10;

@@ -1,6 +1,8 @@
 // Tranh minh họa nhỏ, lặp, cho từng thẻ hướng dẫn: ghép từ sprite icon của game (atlas qua `Icon`) và SVG/CSS thuần.
 // Quy ước hoạt họa (tutorial.css): chu kỳ 4 giây chia 3 pha — .ph1 .ph2 .ph3 (và .ph12 = pha 1–2). Pha 3 luôn là KẾT QUẢ
 // (có dấu tích xanh) nên khi "giảm chuyển động" chỉ còn khung kết quả, tĩnh.
+import { actLabel } from '@/domain/input/controlHint';
+import { useControlMode, useSay } from './hooks';
 import type { ComponentChildren } from 'preact';
 import { Icon } from './icons';
 
@@ -44,13 +46,20 @@ function Check({ x, y, cls = 'ta-ph3' }: { x: number; y: number; cls?: string })
   );
 }
 
+/** Chữ trên phím vẽ trong tranh: chạm thì đúng chữ trên nút màn, tay cầm thì nút tay cầm (K-260101-422). */
+function useCap() {
+  const mode = useControlMode(undefined);
+  return (k: 'E' | 'J' | 'K') => (mode === 'keyboard' ? k : mode === 'pad' ? actLabel(k === 'E' ? 'interact' : k === 'J' ? 'attack' : 'K', 'pad') : { E: 'Dùng', J: '⚔', K: '✨' }[k]);
+}
+
 /** Nút E tròn (giống nút cảm ứng E). */
 function EBtn({ x, y, cls = '' }: { x: number; y: number; cls?: string }) {
+  const cap = useCap();
   return (
     <g transform={`translate(${x} ${y})`}>
       <g class={`ta-tap ${cls}`}>
-        <circle r={13} fill="#1f6b3a" stroke={C.green} stroke-width={2.5} />
-        <text y={5} text-anchor="middle" font-size={15} font-weight={800} fill="#fff" font-family="inherit">E</text>
+        <circle r={cap('E').length > 2 ? 15 : 13} fill="#1f6b3a" stroke={C.green} stroke-width={2.5} />
+        <text y={5} text-anchor="middle" font-size={cap('E').length > 2 ? 9 : 15} font-weight={800} fill="#fff" font-family="inherit">{cap('E')}</text>
       </g>
     </g>
   );
@@ -96,8 +105,9 @@ function Hourglass({ x, y, cls = 'ta-ph2' }: { x: number; y: number; cls?: strin
 }
 
 function Scene({ children, label }: { children: ComponentChildren; label: string }) {
+  const say = useSay(undefined);
   return (
-    <svg class="ta-svg" viewBox="0 0 200 130" role="img" aria-label={label}>
+    <svg class="ta-svg" viewBox="0 0 200 130" role="img" aria-label={say(label)}>
       {children}
     </svg>
   );
@@ -331,7 +341,10 @@ function LayersArt() {
   );
 }
 
-function MoveArt({ touch }: { touch: boolean }) {
+function MoveArt({ touch: onTouch }: { touch: boolean }) {
+  const cap = useCap();
+  const pad = useControlMode(undefined) === 'pad';
+  const touch = onTouch || pad; // tay cầm: vẽ cần, không vẽ W A S D
   return (
     <Scene label={touch ? 'Kéo cần để đi, chạm nút để đánh' : 'Dùng W A S D để đi, J để đánh, E để mở'}>
       <Floor />
@@ -346,7 +359,7 @@ function MoveArt({ touch }: { touch: boolean }) {
         </g>
       )}
       <Hero x={130} y={78} cls="ta-roam" />
-      <g transform="translate(176 36)"><circle r={13} fill="#7a3b12" stroke={C.orange} stroke-width={2.5} class="ta-tap" /><text y={5} text-anchor="middle" font-size={14} font-weight={800} fill="#fff" font-family="inherit">J</text></g>
+      <g transform="translate(176 36)"><circle r={13} fill="#7a3b12" stroke={C.orange} stroke-width={2.5} class="ta-tap" /><text y={5} text-anchor="middle" font-size={cap('J').length > 2 ? 10 : 14} font-weight={800} fill="#fff" font-family="inherit">{cap('J')}</text></g>
     </Scene>
   );
 }
@@ -354,8 +367,9 @@ function MoveArt({ touch }: { touch: boolean }) {
 // ---------------------------------------------------------------- cảnh dựng bằng icon (sprite atlas)
 
 function Row({ children, label }: { children: ComponentChildren; label: string }) {
+  const say = useSay(undefined);
   return (
-    <div class="ta-row" role="img" aria-label={label}>
+    <div class="ta-row" role="img" aria-label={say(label)}>
       {children}
     </div>
   );
@@ -374,9 +388,10 @@ function LootArt() {
   );
 }
 function SkillKArt() {
+  const cap = useCap();
   return (
     <Row label="Kỹ năng tốn mana, cần chờ hồi chiêu">
-      <div class="ta-skillbtn ta-pulse"><I atlas="icons_skills" frame="fireball_1" size={52} /><b>K</b></div>
+      <div class="ta-skillbtn ta-pulse"><I atlas="icons_skills" frame="fireball_1" size={52} /><b>{cap('K')}</b></div>
       <div class="ta-mana"><span /></div>
       <Big>⏳</Big>
     </Row>
@@ -463,10 +478,11 @@ function PetArt() {
   );
 }
 function StationArt() {
+  const cap = useCap();
   return (
     <Row label="Bấm E để nhận nhiệm vụ của vùng">
       <I atlas="icons_core" frame="quest_marker" size={48} />
-      <Big cls="ta-key">E</Big>
+      <Big cls={cap('E').length > 2 ? 'ta-key long' : 'ta-key'}>{cap('E')}</Big>
       <Big>📜</Big>
     </Row>
   );
@@ -491,10 +507,11 @@ function PartyHelpArt() {
   );
 }
 function PartyReviveArt() {
+  const cap = useCap();
   return (
     <Row label="Giữ E cạnh bạn đang ngủ để đỡ bạn dậy">
       <Big>💤</Big>
-      <Big cls="ta-key">E</Big>
+      <Big cls={cap('E').length > 2 ? 'ta-key long' : 'ta-key'}>{cap('E')}</Big>
       <Big>⏳</Big>
       <Big cls="ta-bob d2">🙌</Big>
     </Row>

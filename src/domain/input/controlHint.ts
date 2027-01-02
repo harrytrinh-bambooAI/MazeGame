@@ -37,33 +37,50 @@ export function actLabel(act: string, mode: ControlMode): string {
   return padOf(act);
 }
 
+/** Phím bàn phím được nhắc trong lời hướng dẫn; đứng riêng (không dính chữ, số). */
+const K = '(E|J|K|L|H|U|M|G|F|Tab|Esc|Space|␣)(?![\\p{L}\\p{N}])';
+const rx = (src: string) => new RegExp(src, 'gu');
 /** Không dùng lookbehind (Safari cũ không chạy): bắt ký tự đứng trước ở nhóm 1 rồi trả lại bằng $1. */
-const NOT_LETTER = '(^|[^\\p{L}\\p{N}])';
-const NOT_LETTER_AFTER = '(?![\\p{L}\\p{N}])';
-const key = (k: string) => new RegExp(`${NOT_LETTER}${k}${NOT_LETTER_AFTER}`, 'gu');
+const BEFORE = '(^|[^\\p{L}\\p{N}])';
 
-/** Đổi mọi chỗ nhắc phím trong câu hướng dẫn sang chế độ đang dùng. Bàn phím: giữ nguyên. */
+const TOUCH_NAME: Record<string, string> = { E: 'nút Dùng', J: 'nút đánh', K: 'nút kỹ năng', L: 'nút kỹ năng', SPACE: 'nút kỹ năng', Space: 'nút kỹ năng', '␣': 'nút kỹ năng', H: 'nút Máu', U: 'nút Đèn lồng', M: 'bản đồ nhỏ', G: 'nút Gợi ý', F: 'nút 🤝', Tab: 'nút Balo', Esc: 'nút Dừng' };
+const PAD_ACT: Record<string, string> = { E: 'interact', J: 'attack', K: 'K', L: 'L', Space: 'SPACE', '␣': 'SPACE', H: 'potion', U: 'lantern', M: 'map', Tab: 'bag', Esc: 'pause' };
+const TOUCH_VERB: Record<string, string> = { Nhấn: 'Chạm', nhấn: 'chạm', Bấm: 'Chạm', bấm: 'chạm' };
+
+/**
+ * Đổi mọi chỗ nhắc phím trong câu hướng dẫn sang chế độ đang dùng. Bàn phím: giữ nguyên. Chỉ đổi khi chữ cái rõ ràng là phím
+ * (sau «nhấn / bấm / chạm / giữ / nút / phím», trong ngoặc, trước «để», hoặc cả chuỗi là một phím) nên «khu E», «nhóm K» giữ nguyên.
+ * Câu đưa cho giọng đọc là câu GỐC (tệp giọng tra theo chữ gốc), không phải câu đã đổi.
+ */
 export function hintText(text: string, mode: ControlMode): string {
   if (mode === 'keyboard') return text;
-  if (mode === 'touch') {
-    return text
-      .replace(/Nhấn E/g, 'Chạm nút E')
-      .replace(/W A S D hoặc phím mũi tên/g, 'cần điều khiển bên trái')
-      .replace(/W A S D/g, 'cần điều khiển bên trái')
-      .replace(/phím (?=[EJKLMF](?![\p{L}\p{N}]))/gu, 'nút ');
-  }
+  const touch = mode === 'touch';
+  // Gợi ý và trợ giúp không có nút tay cầm riêng → gọi tên nút trên màn.
+  const name = (k: string) => (touch ? TOUCH_NAME[k]! : padOf(PAD_ACT[k] ?? '') || TOUCH_NAME[k]!);
+  const move = touch ? 'cần điều khiển bên trái' : 'cần trái hoặc D-pad';
+  if (new RegExp(`^${K}$`, 'u').test(text)) return name(text);
+  const cap = (n: string) => n.charAt(0).toUpperCase() + n.slice(1);
   return text
-    .replace(/nút E \(hoặc phím E\)/g, padOf('interact'))
-    .replace(/W A S D hoặc phím mũi tên/g, 'cần trái hoặc D-pad')
-    .replace(/W A S D/g, 'cần trái hoặc D-pad')
-    .replace(/phím (?=[EJKLMF](?![\p{L}\p{N}]))/gu, '')
-    .replace(/nút (?=E(?![\p{L}\p{N}]))/gu, '')
-    .replace(key('Tab'), '$1' + padOf('bag'))
-    .replace(key('E'), '$1' + padOf('interact'))
-    .replace(key('J'), '$1' + padOf('attack'))
-    .replace(key('K'), '$1' + padOf('K'))
-    .replace(key('L'), '$1' + padOf('L'))
-    .replace(/␣/g, padOf('SPACE'))
-    .replace(key('M'), '$1' + padOf('map'))
-    .replace(key('H'), '$1' + padOf('potion'));
+    .replace(/nút E \(hoặc phím E\)/g, name('E'))
+    .replace(/([Bb]ấm|[Nn]hấn) (?=W A S D)/g, (v) => (/^[BN]/.test(v) ? (touch ? 'Kéo ' : 'Gạt ') : touch ? 'kéo ' : 'gạt '))
+    .replace(/W A S D hoặc phím mũi tên|W A S D/g, move)
+    .replace(/ \(phím F\)/g, '')
+    .replace(/ô K L ␣/g, touch ? 'ô nút kỹ năng' : `ô ${name('K')} ${name('L')} ${name('␣')}`)
+    .replace(rx(`([Bb]ình máu|[Bb]ản đồ) ${K}`), (_, what: string, k: string) => (touch ? what : `${what} ${name(k)}`))
+    // phím đứng đầu câu: «E ở xe để đẩy», «K (Gói I…)»
+    .replace(rx(`(^|[.!?] )${K}(?= ở | \\()`), (_, b: string, k: string) => `${b}${cap(name(k))}`)
+    .replace(rx(`([Kk])ỹ năng (?:phím )?${K}`), (_, c: string, k: string) => {
+      if (!touch) return `${c}ỹ năng ${name(k)}`;
+      return c === 'K' ? 'Nút kỹ năng' : 'nút kỹ năng';
+    })
+    .replace(rx(`${BEFORE}(Nhấn|nhấn|Bấm|bấm|Chạm|chạm|GIỮ|Giữ|giữ)( nút| phím)? ${K}`), (_, b: string, verb: string, _noun: string | undefined, k: string) =>
+      `${b}${touch ? (TOUCH_VERB[verb] ?? verb) : verb} ${name(k)}`)
+    .replace(rx(`${BEFORE}([Nn]út|[Pp]hím) ${K}`), (_, b: string, noun: string, k: string) => {
+      const n = name(k);
+      return `${b}${touch && /^[NP]/.test(noun) ? cap(n) : n}`;
+    })
+    .replace(rx(`\\(${K}\\)`), (_, k: string) => `(${name(k)})`)
+    .replace(rx(`([,·:] )${K}(?=[ ;,.]|$)`), (_, b: string, k: string) => `${b}${name(k)}`)
+    .replace(rx(`${BEFORE}${K}(?= để )`), (_, b: string, k: string) => `${b}${name(k)}`)
+    .replace(/(^|[^n] )([Pp])hím /g, (_, b: string, p: string) => `${b}${p === 'P' ? 'Nút' : 'nút'} `);
 }

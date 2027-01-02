@@ -851,7 +851,7 @@ export class MazeScene extends Phaser.Scene {
   private watchPlazaTaps() {
     const downs = new Map<number, { x: number; y: number; t: number }>();
     const down = (e: PointerEvent) => {
-      if (e.target === this.game.canvas || (e.target instanceof Element && e.target.classList.contains('tj-zone'))) downs.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.timeStamp });
+      if (!e.button && (e.target === this.game.canvas || (e.target instanceof Element && e.target.classList.contains('tj-zone')))) downs.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.timeStamp });
     };
     const up = (e: PointerEvent) => {
       const q = downs.get(e.pointerId);
@@ -1076,7 +1076,7 @@ export class MazeScene extends Phaser.Scene {
   /** Nghe chạm nhanh lên canvas / vùng cần ảo (lớp DOM che nửa trái màn). Trả hàm hủy; scene tắt thì tự hủy. */
   private watchMateTaps(): () => void {
     let d: { id: number; x: number; y: number; t: number } | null = null;
-    const ok = (e: PointerEvent) => e.target === this.game.canvas || (e.target instanceof Element && e.target.classList.contains('tj-zone'));
+    const ok = (e: PointerEvent) => !e.button && (e.target === this.game.canvas || (e.target instanceof Element && e.target.classList.contains('tj-zone')));
     const down = (e: PointerEvent) => {
       d = ok(e) ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp } : null;
     };
@@ -2197,7 +2197,8 @@ export class MazeScene extends Phaser.Scene {
   }
 
   /** HOTFIX-0421: đang trừ bình (lệnh chạy bất đồng bộ) thì không nhận lệnh uống thứ hai — chạm dồn không mất 2 bình. */
-  private drinking = false;
+  /** Loại bình đang trừ dở: khoá riêng từng loại (K-418), lệnh trừ xếp hàng ở processor nên không đè số của nhau. */
+  private potionBusy?: Set<PotionKind>;
   /** K-260101-363: dùng món đang gắn ở ô; luật từng món giữ như trước. */
   useSlot(i: SlotIndex) {
     const item = getSlots(this.app.store.get().charId)[i];
@@ -2224,12 +2225,13 @@ export class MazeScene extends Phaser.Scene {
 
   private async drinkPotion(kind: PotionKind = 'hp_potion') {
     const h = this.world.hero;
-    if (this.isPractice || this.paused || h.state === 'down' || this.drinking) return;
-    this.drinking = true;
+    const busy = (this.potionBusy ??= new Set());
+    if (this.isPractice || this.paused || h.state === 'down' || busy.has(kind)) return;
+    busy.add(kind);
     try {
       await this.drinkPotionNow(kind);
     } finally {
-      this.drinking = false;
+      busy.delete(kind);
     }
   }
 
@@ -2293,7 +2295,9 @@ export class MazeScene extends Phaser.Scene {
   /** Món dùng trong mê cung có tác dụng không (hỏi TRƯỚC khi trừ món). */
   private probeUse(type: 'speed' | 'shield' | 'vision'): boolean | Promise<boolean | null> {
     // AC-VP-6-4: ở Làng không dùng; AC-VP-6-1: còn tác dụng thì không dùng thêm (không làm mới).
-    if (this.isVillage || this.itemActive(type)) return false;
+    // AC-VP-4-8 (PD-1200): Phòng Đố Vui không quái, không món nào dùng như ở Làng. AC-VP-4-7: màn tính giờ có bóng ma không dùng giày gió.
+    const level = this.data_.levelId;
+    if (this.isVillage || isQuizLevel(level) || (type === 'speed' && raceKindOf(level)) || this.itemActive(type)) return false;
     if (type === 'vision') return true;
     // K-746: khách chỉ dùng được khi chủ phòng đã gửi `wb` (hiểu Giày Gió).
     const client = this.clientLink;

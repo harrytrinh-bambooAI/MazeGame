@@ -4,6 +4,18 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Sửa lỗi lưu: đang lấy bản lưu của một bé từ máy chủ về thì việc bé khác (hay chính bé) vừa làm không còn bị mất.
+- Giọng đọc: 39 câu hướng dẫn không còn nói tên phím bàn phím, đúng cho cả chạm, tay cầm và bàn phím; tay cầm ghi «Gạt cần trái để đi» (K-260101-427, 428).
+- Kiểm thử: thêm công tắc `PW_GPU=1` để bài tự động vẽ bằng GPU khi máy bận (mặc định tắt, game không đổi) (K-260101-432).
+- Kiểm thử: sửa bài tự động nhiệm vụ đội (xe mỏ đứng giữa đường, đo rung, về phòng sau ván) — các ca đỏ nay đạt, game không đổi (K-260101-405).
+- Giọng đọc không còn nêu tên phím (39 câu mới; chưa có tệp giọng mới thì vẫn phát tệp cũ). Chữ «Dùng» trong tranh hướng dẫn nằm gọn trong nút tròn.
+- Sửa lỗi ở Làng và khi chơi chung: bấm chuột phải không còn mở Hành trình hay thẻ bạn, chỉ chạm hoặc chuột trái mới mở (K-260101-429).
+- Bài kiểm Làng đo viền lối đúng theo vùng mục tiêu, thêm kiểm vòng cần và chỗ đặt ngón (K-260101-392, soát K-421).
+- Chạy lượt đầu bài kiểm Làng mới và sửa các bài viết sai (K-260101-392).
+- Màn tính giờ (đua, bẫy, xe tốc hành, mê cung nhanh) không dùng giày gió; Phòng Đố Vui không dùng đèn, giày, khiên. Bấm vào không mất món.
+- Sửa lỗi (bản 1.0.3): chơi chạm hoặc tay cầm, lời nhắc gọi đúng tên nút (vd. «chạm nút Dùng») thay cho phím bàn phím (K-260101-422).
+- Sửa lỗi (bản 1.0.3): ở nhiệm vụ đội, khi đang hiện gợi ý thì thẻ mục tiêu gọn lại, không còn đè xuống hàng vật phẩm trên màn nhỏ (K-260101-417).
+- Bấm bình máu và bình năng lượng gần như cùng lúc thì được cả hai (trước đây bình sau bị bỏ qua); khách xin giày rồi khiên ngay cũng vậy.
+- Bộ đo cân bằng biết cho bé uống bình, để so độ khó khi lượt chờ bình máu / năng lượng tách hay chung.
 - Sửa ở Làng: chạm vào bạn đứng trên bệ giữa chỉ mở thẻ bạn, không mở thêm Hành trình.
 - Sửa ở Làng: về làng ở chỗ xa thì thấy bé ngay, khung nhìn không còn trượt vào.
 - Sửa lỗi (bản 1.0.3): chơi nhiệm vụ đội, khung mục tiêu hiện việc của đội phải làm (trước đó trên điện thoại chỉ thấy câu chìa / cửa) (K-260101-404).
@@ -17,9 +29,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Làng (bản 1.0.3): thẻ nhiệm vụ dùng đúng huy hiệu vùng trên lối và biển (cây, pha lê, nấm, bánh răng, nhật nguyệt) thay hình của máy (K-260101-398).
 - Làng (bản 1.0.3): thẻ nhiệm vụ khi thu gọn hiện trọn tên cổng cần tới, không còn bị cắt «…» (K-260101-393).
 - Sửa lỗi: mở lượt chơi dở mà máy này chưa hỗ trợ (vd. sau khi game lùi bản) thì bắt đầu màn mới, không còn báo lỗi; bé, đồ và vàng giữ nguyên.
-
 - Kiểm thử 1.0.3: viết sẵn các bài trình duyệt còn thiếu (thẻ khoá, pet đi nhặt, gọn mắt, đội trưởng mất kết nối) — chưa chạy.
-
 - Thêm bài kiểm trình duyệt cho Làng mới và sáu ca hai ô vật phẩm (chưa chạy, chờ máy nhẹ).
 - Sửa: bán món từ ngăn chi tiết xong thì ngăn đóng, không còn hiện món đã bán với nút «Mặc vào» / «Bán».
 - Sửa: thẻ phòng trong danh sách và hình nhỏ «Về đội» vẽ đúng bé đang mang nghề (thẻ phòng cần cập nhật máy chủ phòng).
@@ -59,7 +69,6 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ (bản 1.0.3): hình và tiếng Phản Ứng Hệ (hình hệ quay quanh quái đang chờ, hai hệ ghép kèm hiệu ứng nổ và tiếng riêng, viền màu ghế khi hai bé ghép, gộp khi nổ dồn, bản đứng yên khi giảm chuyển động); hình nổ còn là hình tạm; công tắc còn TẮT (K-260101-339).
 - Nội bộ (bản 1.0.3): Phản Ứng Hệ trong phòng chơi chung: chỉ bật khi mọi máy trong ván đều hiểu, thiếu một máy thì tắt phản ứng nhưng hệ vẫn chạy; đổi chủ phòng không nổ lại phản ứng cũ. Công tắc còn TẮT (K-260101-330, #17 P3).
 - Hình mới cho phần chưa mở (bản 1.0.3): thẻ 🏆 Đua Kỷ Lục (bé chạy, đồng hồ bấm giờ, cúp) và ô học chéo ở Kho chiêu (hai nghề trao chiêu cho nhau); chưa nối vào màn (K-260101-337).
-- Sửa lỗi nhiệm vụ đội: bạn rớt mạng hoặc rời đội rồi đổi đội trưởng thì nhiệm vụ đội không còn bị kẹt, vẫn làm xong và nhận thưởng.
 - Nội bộ (bản 1.0.3): khi bật hệ, nút chiêu có hình hệ ở góc; đánh trúng quái yếu hệ hiện ▲ số to kèm tiếng «ting», trúng quái kháng hiện ▽ số xám nhỏ kèm tiếng «bụp»; giảm chuyển động thì dấu đứng yên. Công tắc hệ còn TẮT (K-260101-334).
 - Giọng đọc mới: câu nhắc ở Làng theo lối sáng (bản 1.0.3).
 - Nội bộ (bản 1.0.3): sửa hai bài trình duyệt cũ theo cách chơi mới và viết thêm bài cho vàng bay, thẻ boss, lối sáng Làng; chưa chạy (K-260101-321).
@@ -91,8 +100,6 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Sửa lỗi: lướt đánh và Sấm Rền lên trùm giờ ăn thưởng bộ đồ theo hệ như mọi đòn khác (chỉ khi ván bật hệ; công tắc còn tắt nên game chưa đổi) (K-260101-304).
 - Nội bộ (bản 1.0.3, bật hệ): khi ván bật hệ, quái có vòng màu dưới chân và hình hệ trên đầu (bản thường và bản 3D), đứng yên, mỗi hệ một hình. Công tắc hệ vẫn tắt, game không đổi (K-260101-305).
 - Nội bộ (bản 1.0.3, bật hệ): cả phòng cùng bật hoặc cùng tắt hệ; máy thiếu thì cả ván chơi như cũ; vào giữa ván, tải lại, đổi chủ phòng đều theo ván đang chạy. Công tắc hệ vẫn tắt, game không đổi (K-260101-305).
-- Giọng đọc mới: tên và câu giới thiệu của các nhiệm vụ đội, tên bốn vai ở màn thắng, câu nhắc về hệ nguyên tố (25 câu).
-- Xem món ở Balo, Cửa hàng, Chế tạo (bản 1.0.3): ngăn chi tiết đang mở vẫn chạm được món khác còn nhìn thấy để đổi nội dung; phím và tay cầm không đi vào phần bị ngăn che; đổi sang Sách thì ngăn «Bộ» tự đóng; đóng ngăn thì về đúng món (K-260101-308).
 - Nội bộ: thêm bài kiểm ngăn chi tiết ở màn Chế tạo (K-260101-303).
 - Balo, Cửa hàng, Chế tạo trên điện thoại (bản 1.0.3): hết cột trống, danh sách rộng hết màn; chạm món thì ngăn chi tiết trượt vào từ phải, đóng bằng ✖, phím Esc hoặc nút quay lại của tay cầm và vẫn đứng ở món đang chọn (K-260101-303).
 - Xem món gọn hơn (bản 1.0.3): một dấu to cho biết món mạnh hơn hay yếu hơn bao nhiêu %, đồ bộ chỉ còn một dòng «Bộ n/12», chạm mới mở bảng mốc (K-260101-303).
@@ -103,6 +110,47 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ (bản 1.0.3): chuẩn bị hệ trong lõi (hai vòng khắc chế, hệ của quái và chiêu, chiêu không còn rơi hệ giữa đường); chưa bật, game không đổi (K-260101-287).
 - Nội bộ (bản 1.0.3): nối hai số Giáp Cỗ Máy cho tầng 4 (trần lên trùm, hệ số Phép Kích Phép); tầng 4 vẫn tắt, game không đổi (K-260101-287).
 - Nội bộ (bản 1.0.3, nhiệm vụ đội): mọi cửa vào ván dùng chung một luật; máy bạn thiếu trò không bị kéo vào khi bấm Chơi tiếp, chơi lại hay vào giữa ván Hai Đèn (trước đó cả đội có thể kẹt, không làm xong được), và game không tự đổi sang mê cung thường (K-260101-272, K-260101-256).
+- Ở sảnh, mỗi bạn có icon vai theo nghề (🛡 ⚔️ 🧪 🐾) và có dãy ô gợi ý đội hình; đủ 🛡 🧪 ⚔️ thì hiện ✔. Chỉ là gợi ý, thiếu vai vẫn chơi được.
+- Bản đồ Hành trình: vùng còn khoá có màu cổng riêng và bóng boss đang chờ (thay cho 4 ảnh xám giống nhau), vẫn có 🔒.
+- Balo gọn hơn: món yếu hơn món đang mặc chỉ tối nhẹ (không còn mũi tên đỏ và dấu «=»), mỗi ô chỉ một dấu (▲ hơn dấu bộ, hơn ★), thuốc và nguyên liệu có 1 cái không ghi «× 1».
+- Ba nhiệm vụ đội mới (bản 1.0.3): «Cầu Gãy» ở Đầm Lầy Sương, «Tường Đổi Chỗ» ở Thành Cổ, «Gương Nhật Nguyệt» ở Lâu Đài, có câu giới thiệu và thoại. Còn sau công tắc thử, chưa mở cho bé; giọng đọc chưa thu (K-260101-289).
+- Nhiệm vụ đội Mỏ Pha Lê «Xe Mỏ Hộ Tống» (bản 1.0.3): một bạn chuyển ghi ray, bạn kia canh đường, rồi cùng đưa xe gương qua ba ga; một mình vẫn làm được. Còn sau công tắc thử, chưa mở cho bé (K-260101-289).
+- Màn thắng chơi cùng bạn trên điện thoại gọn lại để vừa một màn, không phải cuộn: hai nút Về làng / Đi tiếp nằm cạnh nhau, vùng chơi tiếp một hàng (K-260101-284).
+- Bảng đua: nút ◀ không còn bị nút ✖ che. Chơi đội: đồng hồ cỗ máy không còn bị hàng đồng đội che, chạm được cả hai (K-260101-284).
+- Thắng nhiệm vụ đội lần đầu thì có danh hiệu trong Bộ sưu tập và dưới tên bé (Người Thắp Hai Đèn; bốn tên còn lại chờ nhiệm vụ mở); thẻ nhiệm vụ đội ở bảng nhiệm vụ có hình và 🎁 (K-260101-284).
+- Thêm 12 hình «cách chơi» cho bốn nhiệm vụ đội mới (Xe Mỏ Hộ Tống, Cầu Gãy, Tường Đổi Chỗ, Gương Nhật Nguyệt): việc cần làm, chia vai, lúc thắng. Hình chưa nối vào màn chọn (K-260101-274).
+- Nội bộ (bản 1.0.3, nhiệm vụ đội): nối hình vật nhiệm vụ Xe Mỏ, Cầu Gãy, Tường Đổi Chỗ, Gương Nhật Nguyệt: vật đã bật đổi hình chứ không biến mất, xe gương, cầu gãy thành cầu liền, đứng yên khi giảm chuyển động; bốn nhiệm vụ chưa mở cho bé (K-260101-276).
+- Nội bộ (bản 1.0.3, nhiệm vụ đội): thắng xong hiện một hàng huy hiệu vai, mỗi bé một ô (chân dung, số ghế, hình, tên vai; chạm thì đọc tên); dấu vai tạm trên màn chơi và trên vật đổi sang hình mới; một bé thì không hiện, không đụng thưởng hay bản lưu ; bài thử dấu vai qua relay đổi theo hình mới (K-260101-265).
+- Nội bộ (bản 1.0.3, nhiệm vụ đội): vẽ xong hình Xe Mỏ, Cầu Gãy, Tường Đổi Chỗ, Gương Nhật Nguyệt và huy hiệu bốn vai, chưa nối vào màn chơi; mũ trùm Sát Thủ ở tranh chọn trò và icon chiêu cũng bỏ hai chóp nhọn (K-260101-263).
+- Bé đổi sang Hộ Vệ, Dược Sĩ, Sát Thủ: đứng nhìn ngang cầm búa, nồi, vuốt thì vũ khí ngả ra trước, không che mặt nữa (16 cặp); Kem làm Sát Thủ có mũ tím sáng hơn, tách rõ khỏi áo (K-260101-125).
+- Mũ trùm Sát Thủ thành mũ tròn, bỏ hai chóp nhọn giống tai mèo (cả hình nhân vật và chân dung); ba đám băng của chiêu băng mốc 50 (gậy) xếp lại cho khỏi giống trái tim; bỏ hình trái tim không dùng (K-260101-151).
+- Đã rà mọi icon trong game: không còn hình trái tim nào; nút «Giúp» lúc xám dùng ✅ 🔍 🧪 ⏳ 💤 (K-260101-44).
+- Nội bộ: chuyển bài kiểm danh hiệu Hai Đèn về đúng lớp để luật phân lớp sạch; game không đổi (K-260101-276).
+- Bật «giảm chuyển động»: nút bấm, vòng chỉ chỗ đặt ngón, dấu ✔ hướng dẫn và nút đóng không còn trượt hay nảy; vòng giữ nút đầy dần theo bốn nấc; bé và quái trúng đòn không chớp trắng mà ám màu cam đậm đứng yên (K-260101-276).
+- Nội bộ (bản 1.0.3): thêm bài kiểm trình duyệt cho công tắc giảm chuyển động, Balo và danh hiệu; bài nhiệm vụ đội kiểm danh hiệu theo cách tính thưởng.
+- Bản 1.0.3: Bộ sưu tập (mục Kỷ vật) hiện thêm các danh hiệu bé đã có: Người Thắp Hai Đèn, Người Đưa Thư, Người Giữ Cổng, Người Giữ Đèn.
+- Bản 1.0.3: mở Balo lần đầu không còn ô trống chờ hình bé (hình được nạp sẵn lúc vào chơi).
+- Bản 1.0.3: bật «Giảm chuyển động» trong game thì hiệu ứng trên màn hình cũng tắt như khi bật trong cài đặt máy; quái trúng đòn không còn chớp trắng, chỉ ngả màu cam nhạt đứng yên.
+- Nội bộ: bài kiểm tài khoản tự xoá thư mục tạm của mình, kể cả khi đỏ (K-260101-250).
+- Dấu bùa, dấu vai và dấu ẩn không còn vẽ đè lên Balo và các cửa sổ khác (K-260101-250).
+- Màn Gợi ý Lối: bé vào phòng lúc màn đang mở thì nút «Thử» đổi sang 🔒 ngay (BUG-B6, K-260101-250).
+- Màn tạo bé: thông báo «Đã tải xong» hiện ở mép trên, không còn che nút «Chọn nghề» / «▶ Chơi» (PD-1046, K-260101-250).
+- Có mạng trở lại thì hình nghề mới của bạn (và của bạn chơi chung) được tải lại ngay, không còn chờ hàng phút (PD-1045, K-260101-250).
+
+## [1.0.2] · 2027-01-02
+**Tóm tắt**
+
+- 🗺️ Tạo phòng là chọn cách chơi và nơi chơi bằng hình, có giọng đọc.
+- 👑 Bạn vào phòng nhìn thấy đúng trò đội trưởng đang chọn.
+- ⏳ Vào phòng lúc cả đội đang chơi: thấy thẻ trò của ván đó, chạm để xem cách chơi.
+- 💾 Đội trưởng rời đội hay tải lại, trò và mức trùm đã chọn ở sảnh vẫn còn.
+- 🌀 Tạo phòng mới thì bắt đầu ở Mê cung tự do, không dính lựa chọn của phòng cũ.
+- 🎁 Tải lại trang hay đứt mạng khi đội vừa thắng, hạ trùm hoặc mở rương: vẫn nhận đủ thưởng, đúng một lần.
+- 📱 Điện thoại có tai thỏ: các nút ở sảnh không còn đè nhau, nút 🚀 đứng yên một chỗ.
+- 🔒 Giữ Cổng và Giữ Đèn: **chưa mở**.
+
+**Chi tiết**
+
 - Sửa lỗi chơi chung: bé vào giữa ván rồi tải lại và đổi nhân vật thì nhân vật mới không nhận lại thưởng của bạn trước.
 - Sửa lỗi chơi chung: bé lên làm đội trưởng sau khi đội thắng vẫn nhận đủ thưởng nhiệm vụ đội.
 - Sửa lỗi chơi chung: tải lại trang rồi mở "Chơi cùng" ngay từ màn đầu tiên vẫn nhận đủ thưởng, vào đúng nhân vật đã chơi ván đó.
@@ -112,39 +160,18 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Sửa lỗi chơi chung: đội thắng đúng lúc màn chơi còn đang tải thì tải xong vẫn thấy màn thắng và nhận thưởng.
 - Nội bộ: sửa bài kiểm quà trùm tới trước tin thắng cho khớp thông tin ván đội.
 - Sửa lỗi chơi chung: tải lại trang khi ván đội vừa đóng, vào lại phòng vẫn nhận đủ thưởng của ván đó (quái, rương, trùm, hợp đồng, bước Lời Nhắn, đom đóm, cổng vùng), đúng một lần.
-- Ở sảnh, mỗi bạn có icon vai theo nghề (🛡 ⚔️ 🧪 🐾) và có dãy ô gợi ý đội hình; đủ 🛡 🧪 ⚔️ thì hiện ✔. Chỉ là gợi ý, thiếu vai vẫn chơi được.
-- Bản đồ Hành trình: vùng còn khoá có màu cổng riêng và bóng boss đang chờ (thay cho 4 ảnh xám giống nhau), vẫn có 🔒.
-- Balo gọn hơn: món yếu hơn món đang mặc chỉ tối nhẹ (không còn mũi tên đỏ và dấu «=»), mỗi ô chỉ một dấu (▲ hơn dấu bộ, hơn ★), thuốc và nguyên liệu có 1 cái không ghi «× 1».
-- Ba nhiệm vụ đội mới (bản 1.0.3): «Cầu Gãy» ở Đầm Lầy Sương, «Tường Đổi Chỗ» ở Thành Cổ, «Gương Nhật Nguyệt» ở Lâu Đài, có câu giới thiệu và thoại. Còn sau công tắc thử, chưa mở cho bé; giọng đọc chưa thu (K-260101-289).
-- Nhiệm vụ đội Mỏ Pha Lê «Xe Mỏ Hộ Tống» (bản 1.0.3): một bạn chuyển ghi ray, bạn kia canh đường, rồi cùng đưa xe gương qua ba ga; một mình vẫn làm được. Còn sau công tắc thử, chưa mở cho bé (K-260101-289).
-- Sửa lỗi chơi chung: bé đứt mạng hoặc tải lại đúng lúc đội làm xong nhiệm vụ, khi quay lại vẫn nhận thưởng, đúng một lần.
-- Sửa lỗi chơi chung: bạn vừa rớt mạng rồi đội trưởng rớt theo thì đội không còn bị kẹt ở bước cần đúng vai.
-- Màn thắng chơi cùng bạn trên điện thoại gọn lại để vừa một màn, không phải cuộn: hai nút Về làng / Đi tiếp nằm cạnh nhau, vùng chơi tiếp một hàng (K-260101-284).
-- Bảng đua: nút ◀ không còn bị nút ✖ che. Chơi đội: đồng hồ cỗ máy không còn bị hàng đồng đội che, chạm được cả hai (K-260101-284).
-- Thắng nhiệm vụ đội lần đầu thì có danh hiệu trong Bộ sưu tập và dưới tên bé (Người Thắp Hai Đèn; bốn tên còn lại chờ nhiệm vụ mở); thẻ nhiệm vụ đội ở bảng nhiệm vụ có hình và 🎁 (K-260101-284).
 - Chơi chung: đứt mạng đúng lúc đội hạ quái thì nối lại vẫn được cộng điểm kinh nghiệm và vàng, không nổ tiếng dồn dập.
 - Chơi chung: đứt mạng đúng lúc đội nhận quà trùm, hợp đồng, bước Lời Nhắn hay mở rương thì nối lại vẫn nhận đủ một lần, cổng vùng kế vẫn mở.
+- Sửa lỗi chơi chung: bé đứt mạng hoặc tải lại đúng lúc đội làm xong nhiệm vụ, khi quay lại vẫn nhận thưởng, đúng một lần.
+- Sửa lỗi chơi chung: bạn vừa rớt mạng rồi đội trưởng rớt theo thì đội không còn bị kẹt ở bước cần đúng vai.
 - Nội bộ (bản 1.0.2, Giữ Đèn): thêm bài chơi trọn ván qua sảnh trên 1, 2, 3 máy (rớt mạng, đổi đội trưởng, tải lại, tạm dừng) và phòng có máy thiếu trò hoặc bản 0.9.6; đều đạt.
 - Nội bộ (bản 1.0.2, Giữ Đèn): mở game với `?lamp` thì sảnh có thẻ 💡 Giữ Đèn để chơi thử (tách riêng với `?gate`; không có thì sảnh như cũ).
 - Nội bộ (bản 1.0.2, Giữ Đèn): trong ván, khung máu là Đèn ba mức, có mũi báo phía nhóm quái kế (cả lúc đang đánh), chấm Đèn trên bản đồ nhỏ, khung mờ đi khi trùm ở cửa bị che, lời đọc theo trò Đèn; đã chụp màn thắng, thua và đội 2–3 bé.
-- Nội bộ (bản 1.0.2, Giữ Đèn): có người chơi giả lập biết vào vòng sáng, chạy về phía có quái và kiểu cả đội dính nhau, cùng bảng đo độ khó; số trong game chưa đổi (K-260101-246).
-- Thêm 12 hình «cách chơi» cho bốn nhiệm vụ đội mới (Xe Mỏ Hộ Tống, Cầu Gãy, Tường Đổi Chỗ, Gương Nhật Nguyệt): việc cần làm, chia vai, lúc thắng. Hình chưa nối vào màn chọn (K-260101-274).
-- Nội bộ (bản 1.0.3, nhiệm vụ đội): nối hình vật nhiệm vụ Xe Mỏ, Cầu Gãy, Tường Đổi Chỗ, Gương Nhật Nguyệt: vật đã bật đổi hình chứ không biến mất, xe gương, cầu gãy thành cầu liền, đứng yên khi giảm chuyển động; bốn nhiệm vụ chưa mở cho bé (K-260101-276).
-- Nội bộ (bản 1.0.3, nhiệm vụ đội): thắng xong hiện một hàng huy hiệu vai, mỗi bé một ô (chân dung, số ghế, hình, tên vai; chạm thì đọc tên); dấu vai tạm trên màn chơi và trên vật đổi sang hình mới; một bé thì không hiện, không đụng thưởng hay bản lưu ; bài thử dấu vai qua relay đổi theo hình mới (K-260101-265).
-- Nội bộ (bản 1.0.3, nhiệm vụ đội): vẽ xong hình Xe Mỏ, Cầu Gãy, Tường Đổi Chỗ, Gương Nhật Nguyệt và huy hiệu bốn vai, chưa nối vào màn chơi; mũ trùm Sát Thủ ở tranh chọn trò và icon chiêu cũng bỏ hai chóp nhọn (K-260101-263).
-- Bé đổi sang Hộ Vệ, Dược Sĩ, Sát Thủ: đứng nhìn ngang cầm búa, nồi, vuốt thì vũ khí ngả ra trước, không che mặt nữa (16 cặp); Kem làm Sát Thủ có mũ tím sáng hơn, tách rõ khỏi áo (K-260101-125).
-- Mũ trùm Sát Thủ thành mũ tròn, bỏ hai chóp nhọn giống tai mèo (cả hình nhân vật và chân dung); ba đám băng của chiêu băng mốc 50 (gậy) xếp lại cho khỏi giống trái tim; bỏ hình trái tim không dùng (K-260101-151).
-- Đã rà mọi icon trong game: không còn hình trái tim nào; nút «Giúp» lúc xám dùng ✅ 🔍 🧪 ⏳ 💤 (K-260101-44).
-- Nội bộ (bản 1.0.2, Giữ Đèn): thắng Giữ Đèn được vàng cố định theo cấp và danh hiệu «Người Giữ Đèn», lần đầu tính riêng với Giữ Cổng, không cộng chỉ số; trò chưa mở cho bé (K-260101-240).
-- Nội bộ (bản 1.0.2, Giữ Đèn): phòng và mạng nhận ván Giữ Đèn theo trò đang chọn; máy có Giữ Cổng mà thiếu Giữ Đèn không vào được ván Đèn, kể cả xin vào giữa ván; trò chưa mở cho bé (K-260101-240).
 - Nội bộ (bản 1.0.2, Giữ Đèn): trong ván đã thấy Đèn Trụ ba mức, hai đường có mũi chỉ, quái chờ đúng cửa, vòng sáng quanh Đèn, dấu trúng ở mép Đèn và hình Đèn trên đầu quái phá Đèn; Giữ Cổng hiện như cũ, chế độ vẫn khoá (K-260101-241).
 - Nội bộ (bản 1.0.2, Giữ Đèn): màn thắng, thua và câu dẫn trong ván đổi theo trò (hình Đèn Trụ, «Người Giữ Đèn», năm câu mới còn chờ thu giọng); Giữ Cổng như cũ, chế độ vẫn khoá (K-260101-241).
-- Nội bộ: chuyển bài kiểm danh hiệu Hai Đèn về đúng lớp để luật phân lớp sạch; game không đổi (K-260101-276).
-- Bật «giảm chuyển động»: nút bấm, vòng chỉ chỗ đặt ngón, dấu ✔ hướng dẫn và nút đóng không còn trượt hay nảy; vòng giữ nút đầy dần theo bốn nấc; bé và quái trúng đòn không chớp trắng mà ám màu cam đậm đứng yên (K-260101-276).
-- Nội bộ (bản 1.0.3): thêm bài kiểm trình duyệt cho công tắc giảm chuyển động, Balo và danh hiệu; bài nhiệm vụ đội kiểm danh hiệu theo cách tính thưởng.
-- Bản 1.0.3: Bộ sưu tập (mục Kỷ vật) hiện thêm các danh hiệu bé đã có: Người Thắp Hai Đèn, Người Đưa Thư, Người Giữ Cổng, Người Giữ Đèn.
-- Bản 1.0.3: mở Balo lần đầu không còn ô trống chờ hình bé (hình được nạp sẵn lúc vào chơi).
-- Bản 1.0.3: bật «Giảm chuyển động» trong game thì hiệu ứng trên màn hình cũng tắt như khi bật trong cài đặt máy; quái trúng đòn không còn chớp trắng, chỉ ngả màu cam nhạt đứng yên.
+- Nội bộ (bản 1.0.2, Giữ Đèn): có người chơi giả lập biết vào vòng sáng, chạy về phía có quái và kiểu cả đội dính nhau, cùng bảng đo độ khó; số trong game chưa đổi (K-260101-246).
+- Nội bộ (bản 1.0.2, Giữ Đèn): thắng Giữ Đèn được vàng cố định theo cấp và danh hiệu «Người Giữ Đèn», lần đầu tính riêng với Giữ Cổng, không cộng chỉ số; trò chưa mở cho bé (K-260101-240).
+- Nội bộ (bản 1.0.2, Giữ Đèn): phòng và mạng nhận ván Giữ Đèn theo trò đang chọn; máy có Giữ Cổng mà thiếu Giữ Đèn không vào được ván Đèn, kể cả xin vào giữa ván; trò chưa mở cho bé (K-260101-240).
 - Giữ Cổng, Giữ Đèn (bản 1.0.2): đội trưởng mới là bạn vừa vào giữa ván thì máy chưa có trò cũng không còn thấy nút «Về đội» bấm không ăn.
 - Giữ Cổng, Giữ Đèn (bản 1.0.2): phòng chờ không còn hiện ảnh vùng cho đội trưởng lẫn bạn; máy chưa có trò lỡ ván chỉ thấy ⏳, không còn nút «Về đội» bấm không ăn.
 - Nội bộ (bản 1.0.2): nếu sau này khai số vàng riêng cho Giữ Đèn thì thưởng sẽ đọc đúng số đó.
@@ -154,17 +181,11 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Giữ Cổng, Giữ Đèn (bản 1.0.2): chơi một mình rồi bấm chơi lại thì phòng vẫn còn, bạn gõ mã vẫn vào được.
 - Giữ Cổng, Giữ Đèn (bản 1.0.2): nút chơi lại sau khi thắng không còn đứng im khi trong đội có bạn chưa mở vùng hoặc chưa đủ cấp.
 - Giữ Cổng, Giữ Đèn (bản 1.0.2): đội trưởng chơi lại sau khi thắng không còn kéo bạn dùng máy chưa có trò vào ván; bạn đó ở lại chờ.
-- Giữ Cổng, Giữ Đèn (bản 1.0.2): đội trưởng chơi lại sau khi thắng không còn kéo bạn dùng máy chưa có trò vào ván; bạn đó ở lại chờ.
 - Nội bộ (bản 1.0.2, Giữ Đèn): có bài kiểm luật trong ván của Đèn: 90 ván thử không con quái nào đứng yên quá 5 giây, kể cả khi bé chạy vòng quanh Đèn hoặc nấp sau Đèn; Đèn che đạn của bé; ngã một lần không làm tắt Đèn (K-260101-240).
 - Nội bộ (bản 1.0.2, Giữ Đèn): có bản đồ Đèn với quái tới từ hai phía, vòng sáng quanh Đèn, sáu chỗ quái đứng đánh và bé vào ván ở bên cạnh Đèn; trò chưa mở cho bé (K-260101-239).
 - Nội bộ (bản 1.0.2, Giữ Đèn): phần lõi của trò giữ đọc bản đồ và số theo từng trò, để làm Giữ Đèn mà Giữ Cổng không đổi (K-260101-239).
 - Nội bộ (bản 1.0.2, Giữ Cổng): chạy đạt đủ các ca đội 3 máy đổi đội trưởng, máy thiếu trò, tạm dừng khi bạn vắng, đứt mạng đúng lúc thắng; công tắc thử `?gate` không còn làm trò chưa ra mắt tự hiện khi chỉ bật cờ (K-260101-226).
 - Nội bộ (bản 1.0.2, Giữ Cổng): trong ván giữ, câu «Một bạn mất sóng» và «Bạn dẫn đội!» hiện ngay trên nút ▶, không còn bị nút đè và không còn viền cam (K-260101-226).
-- Nội bộ: bài kiểm tài khoản tự xoá thư mục tạm của mình, kể cả khi đỏ (K-260101-250).
-- Dấu bùa, dấu vai và dấu ẩn không còn vẽ đè lên Balo và các cửa sổ khác (K-260101-250).
-- Màn Gợi ý Lối: bé vào phòng lúc màn đang mở thì nút «Thử» đổi sang 🔒 ngay (BUG-B6, K-260101-250).
-- Màn tạo bé: thông báo «Đã tải xong» hiện ở mép trên, không còn che nút «Chọn nghề» / «▶ Chơi» (PD-1046, K-260101-250).
-- Có mạng trở lại thì hình nghề mới của bạn (và của bạn chơi chung) được tải lại ngay, không còn chờ hàng phút (PD-1045, K-260101-250).
 - Nội bộ (bản 1.0.2, Giữ Đèn): vẽ Đèn Trụ ba mức (sáng, mờ, tối), ba icon Đèn nhỏ, vòng sáng nét đứt / nét liền, thẻ mũi báo phía quái tới; thẻ 💡 và ba hình cách chơi vẽ lại theo Đèn mới; chưa nối vào màn chơi, chế độ vẫn khoá (K-260101-238).
 - Công cụ xuất hình: ảnh chân dung hero xuất lại được sau khi thêm cỡ riêng cho icon Cổng (không đổi hình trong game).
 - Nội bộ (bản 1.0.2, Giữ Cổng): thêm bài chơi trọn ván qua sảnh trên 1, 2, 3 máy (ván 1 máy và 2 máy đã đạt; ca 3 máy, máy thiếu trò và tạm dừng còn chờ chạy hết) (K-260101-226).
@@ -213,18 +234,33 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ (bản 1.0.2): «Giữ Cổng» có map riêng và bảng đợt quái cho 1–6 bé (số chưa đo); chưa mở, bé chưa thấy gì mới (K-260101-82).
 - Chơi chung: ở sảnh, đội trưởng rời đội hoặc tải lại trang thì 📜 Cốt truyện, 🔦 Hai Đèn và mức trùm đã chọn còn nguyên, không còn tự về 🌀 Tự do (K-260101-60).
 - Nội bộ (bản 1.0.2): danh sách chế độ chơi chung thành một bảng dữ liệu, máy trong phòng nhận được chế độ chủ chọn và nhớ khi tải lại; chưa đổi gì bé thấy (K-260101-60).
-- Nội bộ (bản 1.0.1): game đã hiểu phòng 4–6 bé nhưng vẫn đặt trần 3; phòng có bạn dùng bản cũ thì sảnh hiện đúng 3 ô cho mọi máy (K-260101-53).
-- Nội bộ (bản 1.0.1): ở phòng đông, bạn vào sau thứ hai trở đi dựng đúng mê cung của chủ phòng (K-260101-53).
-- Nội bộ (bản 1.0.1): máy chủ phòng nhận được trần 3–6 bé và có công tắc hạ trần; phòng 3 bé như cũ, chưa mở đội đông trong game (K-260101-53).
 - Thêm 20 tranh cho màn tạo phòng (chưa gắn vào game): ảnh trò và ba hình chỉ cách chơi của Cốt truyện, Tự do, Hai Đèn, Giữ Đèn; hình điểm riêng của Mỏ Pha Lê, Đầm Lầy Sương, Thành Cổ Bánh Răng, Lâu Đài Nhật Nguyệt (K-260101-68).
 - Tranh mới cho màn tạo phòng (chưa gắn vào game): ảnh trò «Giữ Cổng», ba hình chỉ cách chơi và hình điểm riêng của Rừng Đom Đóm (K-260101-59).
 - Nội bộ (bản 1.0.2, «Giữ Cổng», chưa bật trong game): phần lõi đã sẵn chỗ cắm cho chế độ mới (quái tự đi về cổng, bé ngã tự dậy, đội tối đa 3) và đã thử ba loại quái đi hết đường không kẹt; các màn đang chơi không đổi (Justin, K-260101-195).
+
+## [1.0.1] · 2027-01-02
+**Tóm tắt**
+
+- 📶 Rớt mạng rồi quay lại: bé vẫn thấy đủ bạn, đi được, đánh được, còn đủ đồ và chiêu.
+- ↩ Lỡ mất một ván vì mất mạng: ở Làng và sảnh có nút ↩ để về lại đội.
+- 🏆 Mất mạng đúng lúc thắng: phần thưởng vẫn tới, đúng một lần.
+- 👫 Chơi hai bé: bạn lỡ mất mạng thì đội trưởng vẫn đi tiếp được, phòng không mất.
+- 🤝 Nhiệm vụ đội không còn bị kẹt khi có bạn rời đi hoặc đổi đội trưởng.
+- 🎨 Mỗi bé giữ một màu và một số suốt ván, máy nào cũng thấy giống nhau.
+- 👾 Lúc đông quái, hình và tiếng không còn biến mất giữa chừng.
+- 🧪 Đang chờ đội trưởng mà bấm bình thì bình vẫn còn nguyên.
+- 🔁 Đổi đồ lỡ mất mạng: đồ và vàng không còn bị giữ mãi. Nhớ cập nhật cả nhà.
+- 🔒 Đội 4–6 bé: **chưa mở**. Phòng vẫn tối đa 3 bé.
+
+**Chi tiết**
+
 - Sửa lỗi chơi chung: bé mất sóng rồi về lại, đúng lúc có bạn mới vào và đổi đội trưởng, vẫn thấy đủ các bạn và đi lại được.
 - Sửa lỗi chơi chung: bạn vắng về lại không còn làm quái đang đánh dở tự nhiên tăng máu.
 - Sửa lỗi chơi chung: đội trưởng mới tải lại trang vẫn tô màu các bạn giống máy khác.
 - Sửa lỗi chơi chung: bé rớt mạng rồi về lại đội sau khi đổi đội trưởng vẫn bấm được chiêu, đủ đồ và lối đánh của nghề; cả đội không bị mất lối đánh.
 - Sửa lỗi chơi chung: lúc đánh đông quái không còn bị mất hình, tiếng và thưởng hợp đồng do ảnh mạng tới lệch thứ tự.
 - Sửa lỗi chơi chung: bật đèn sai thứ tự thì đèn tắt ở mọi máy, đổi đội trưởng vẫn bật lại được.
+- Sửa lỗi nhiệm vụ đội: bạn rớt mạng hoặc rời đội rồi đổi đội trưởng thì nhiệm vụ đội không còn bị kẹt, vẫn làm xong và nhận thưởng.
 
 - Nội bộ: người chơi giả lập đã đi cứu bạn thì đi tới cùng, không còn đi qua đi lại khi đường vòng xa (Justin, K-260101-113).
 - Chơi chung: bé vào giữa ván và các bạn thấy đúng cần gạt công tắc pha lê, đĩa Nhật / Nguyệt được chỉ, van, bạn đang đứng trên cầu; máy lên làm chủ phòng đúng lúc phòng đang xoay không còn bị lỗi (Justin, K-260101-46).
@@ -264,6 +300,9 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ (bản 1.0.2): bé chơi một mình qua phòng, mất mạng quá 150 giây thì câu báo là «😴 Ván nghỉ rồi» (K-260101-90).
 - Nội bộ (bản 1.0.2): bé chơi một mình qua phòng mà mất mạng được giữ chỗ đủ 150 giây (trước chỉ 15 giây); phòng đông bạn như cũ (K-260101-81).
 - Nội bộ (bản 1.0.1): bé tải lại bằng bản cũ không còn làm các bạn ghế 4–6 đứng hình, và phòng đông báo đúng số chỗ khi bạn đổi bản (K-260101-75).
+- Nội bộ (bản 1.0.1): game đã hiểu phòng 4–6 bé nhưng vẫn đặt trần 3; phòng có bạn dùng bản cũ thì sảnh hiện đúng 3 ô cho mọi máy (K-260101-53).
+- Nội bộ (bản 1.0.1): ở phòng đông, bạn vào sau thứ hai trở đi dựng đúng mê cung của chủ phòng (K-260101-53).
+- Nội bộ (bản 1.0.1): máy chủ phòng nhận được trần 3–6 bé và có công tắc hạ trần; phòng 3 bé như cũ, chưa mở đội đông trong game (K-260101-53).
 - Đội có máy đang dùng bản cũ thì màu các bé vẫn giống nhau trên mọi máy; thêm bài kiểm nhiều máy cho việc bạn vắng, bạn về.
 - Đi tiếp cùng đội mà có bạn vắng thì mỗi bé vẫn giữ đúng màu và số của mình (trước đây bé đứng sau bạn vắng bị đổi màu, đổi số).
 - Phòng hai bé: bạn lỡ mất mạng mà đội trưởng bấm đi tiếp thì đội trưởng chơi ngay, phòng vẫn giữ; bạn nối lại thấy nút ↩ để về đội (trước đây phòng bị bỏ, bạn không còn đường về).
