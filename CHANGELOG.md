@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (bản 1.0.2, Giữ Cổng): bài đo độ khó tự chấm đạt / không theo ngưỡng mới, không đổi số cân bằng (K-260101-227).
 - Nội bộ (bản 1.0.2, Giữ Cổng): 2–3 bé mất mạng hoặc rời đúng lúc chủ phòng mất mạng thì máy chủ vẫn giữ phòng đủ 150 giây, không đóng sau 15 giây; bạn nối lại lúc chủ đang tạm dừng thì ván chạy tiếp (K-260101-227).
 - Nội bộ (bản 1.0.2, Giữ Cổng): quái phá cổng đội hình cổng nhỏ; trò đọc câu dẫn ở từng mốc (phần lớn còn chờ thu giọng); bảng thắng thua hiện cổng nguyên vẹn, đĩa báo cổng yếu dùng hình cổng, bản đồ nhỏ có chấm cổng, khung máu mờ đi khi trùm ở cửa nằm dưới nó; chế độ vẫn khoá (K-260101-222).
 - Nội bộ (bản 1.0.2, Giữ Cổng): trong phòng, một bé bấm 🚀 là vào được ván; hai, ba bé cùng một map, phòng đông thì ba bé mỗi lượt; máy không chơi được trò này không bị mời vào; bạn rời hẳn thì bé còn lại được tính là chơi một mình; khoá máy lúc chơi một mình mà có bạn đang chờ thì sau 15 giây bạn lên làm chủ; chế độ vẫn khoá (K-260101-88).
