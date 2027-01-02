@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bấm bình máu và bình năng lượng gần như cùng lúc thì được cả hai (trước đây bình sau bị bỏ qua); khách xin giày rồi khiên ngay cũng vậy.
 - Sửa ở Làng: chạm vào bạn đứng trên bệ giữa chỉ mở thẻ bạn, không mở thêm Hành trình.
 - Sửa ở Làng: về làng ở chỗ xa thì thấy bé ngay, khung nhìn không còn trượt vào.
 - Sửa lỗi (bản 1.0.3): chơi nhiệm vụ đội, khung mục tiêu hiện việc của đội phải làm (trước đó trên điện thoại chỉ thấy câu chìa / cửa) (K-260101-404).

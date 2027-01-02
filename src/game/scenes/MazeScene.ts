@@ -2197,7 +2197,8 @@ export class MazeScene extends Phaser.Scene {
   }
 
   /** HOTFIX-0421: đang trừ bình (lệnh chạy bất đồng bộ) thì không nhận lệnh uống thứ hai — chạm dồn không mất 2 bình. */
-  private drinking = false;
+  /** Loại bình đang trừ dở: khoá riêng từng loại (K-418), lệnh trừ xếp hàng ở processor nên không đè số của nhau. */
+  private potionBusy?: Set<PotionKind>;
   /** K-260101-363: dùng món đang gắn ở ô; luật từng món giữ như trước. */
   useSlot(i: SlotIndex) {
     const item = getSlots(this.app.store.get().charId)[i];
@@ -2224,12 +2225,13 @@ export class MazeScene extends Phaser.Scene {
 
   private async drinkPotion(kind: PotionKind = 'hp_potion') {
     const h = this.world.hero;
-    if (this.isPractice || this.paused || h.state === 'down' || this.drinking) return;
-    this.drinking = true;
+    const busy = (this.potionBusy ??= new Set());
+    if (this.isPractice || this.paused || h.state === 'down' || busy.has(kind)) return;
+    busy.add(kind);
     try {
       await this.drinkPotionNow(kind);
     } finally {
-      this.drinking = false;
+      busy.delete(kind);
     }
   }
 
