@@ -9,11 +9,16 @@ export interface GoalState {
   locked: number;
   /** Số chìa cả đội đang giữ. */
   keys: number;
+  /** Làng: cổng của mục tiêu hiện tại (#60); null = không trỏ cổng nào; bỏ trống = chưa tính (cổng Rừng). */
+  gate?: string | null;
 }
+
+/** Icon vùng (như tab bản đồ) + hướng tới cổng của nó trong Làng. */
+const GATE_ICONS: Record<string, string> = { forest: '🌲 ⬆️', crystal_mine: '💎 ➡️', mist_swamp: '🌫️ ⬇️', gear_citadel: '⚙️ ↙️', sun_moon_castle: '🏰 ⬅️' };
 
 /** Hàng icon mục tiêu chính: 🔑 giữ/cần → 🚪; boss ⚔️ → 🚪; làng 🌲⬆️; hết cửa khóa 🏁. */
 export function goalIcons(s: GoalState): string {
-  if (s.village) return '🌲 ⬆️';
+  if (s.village) return s.gate === null ? '🚪' : (GATE_ICONS[s.gate ?? 'forest'] ?? '🚪');
   if (s.boss) return '⚔️ → 🚪';
   if (s.locked > 0) return `🔑 ${s.keys}/${s.locked} → 🚪`;
   return '🏁 🚪';
@@ -34,3 +39,5 @@ export function questChips(qs: QuestChip[]): string {
 export function questSummary(qs: QuestChip[]): string {
   return qs.length ? `📜 ${qs.filter((q) => q.done).length}/${qs.length}` : '';
 }
+
+export const villageObjective = (gateName: string | undefined) => (gateName ? `Làng Đom Đóm · đi theo lối sáng tới cổng ${gateName}` : 'Làng Đom Đóm');
