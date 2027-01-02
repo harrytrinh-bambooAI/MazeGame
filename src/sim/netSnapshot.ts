@@ -26,8 +26,8 @@ export interface NetSnap {
   /** `world.time` (ms) của ảnh — trục thời gian để nội suy. */
   t: number;
   full?: 1;
-  /** TECH-103-HE 3.3: ván đang bật hệ khắc chế. Đi ở mọi ảnh khi bật; ảnh ĐẦY ĐỦ vắng = tắt. */
-  he?: 1;
+  /** TECH-103-HE 3.3: ván đang bật hệ khắc chế (1), hoặc hệ và phản ứng (2). Đi ở mọi ảnh khi bật; ảnh ĐẦY ĐỦ vắng = tắt. */
+  he?: 1 | 2;
   /** Anh hùng theo chỗ. */
   h?: Record<string, Rec>;
   /** Quái theo uid. `c` = [spawnId, enemyId, level, elite] cho quái sinh thêm giữa màn (không có trong màn dựng sẵn). */
@@ -375,7 +375,7 @@ export class NetEncoder {
     const L = this.last;
     const out: NetSnap = { tick: w.tick, t: q2(w.time) };
     if (full) out.full = 1;
-    if (w.elements) out.he = 1; // mọi ảnh, không chỉ ảnh đầy đủ: ảnh đầy đủ đầu tiên của phát sóng tới sau 8 s
+    if (w.elements) out.he = w.reactions ? 2 : 1; // mọi ảnh, không chỉ ảnh đầy đủ: ảnh đầy đủ đầu tiên của phát sóng tới sau 8 s
 
     // Anh hùng / quái / pet: bản ghi theo trường, chỉ trường đổi.
     const h: Record<string, Rec> = {};
@@ -591,9 +591,10 @@ export interface NetFrame {
   /** Ảnh này là ảnh đầy đủ. */
   full: boolean;
   he: boolean;
+  hx: boolean;
 }
 
-export const emptyFrame = (): NetFrame => ({ tick: 0, t: 0, h: {}, e: {}, eh: {}, ea: {}, pt: {}, b: null, br: {}, m: {}, pr: [], hs: [], g: new Map(), ch: [], hd: [], kg: [], us: [], qd: [], sl: [], q: {}, tr: [], ct: null, bd: [], bt: [], full: false, he: false });
+export const emptyFrame = (): NetFrame => ({ tick: 0, t: 0, h: {}, e: {}, eh: {}, ea: {}, pt: {}, b: null, br: {}, m: {}, pr: [], hs: [], g: new Map(), ch: [], hd: [], kg: [], us: [], qd: [], sl: [], q: {}, tr: [], ct: null, bd: [], bt: [], full: false, he: false, hx: false });
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const num = (v: unknown, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
@@ -615,7 +616,8 @@ export function mergeSnap(prev: NetFrame, snap: Record<string, unknown>): NetFra
     tick: num(snap['tick'], prev.tick),
     t: num(snap['t'], prev.t),
     full,
-    he: snap['he'] === 1 || (!full && prev.he),
+    he: snap['he'] === 1 || snap['he'] === 2 || (!full && prev.he),
+    hx: snap['he'] === 2 || (!full && snap['he'] === undefined && prev.hx),
     h: mergeRecs(base.h, snap['h'] as Record<string, unknown>, full),
     e: mergeRecs(base.e, snap['e'] as Record<string, unknown>, full),
     pt: mergeRecs(base.pt, snap['pt'] as Record<string, unknown>, full),
@@ -724,6 +726,7 @@ export class NetMirror {
     w.time = time;
     w.tick = a.tick;
     (w as { elements: boolean }).elements = a.he; // khách không tự suy: theo chủ phòng, chủ mới giữ giá trị ảnh cuối (PD-1107)
+    (w as { reactions: boolean }).reactions = a.hx;
     // Anh hùng
     for (const hero of w.heroes) {
       const ra = a.h[hero.seat];
@@ -1027,6 +1030,10 @@ export function promoteMirror(mirror: NetMirror, frame: NetFrame, seats: readonl
     e.poisonStacks = 0;
     e.poisonUntil = 0;
     e.slowUntil = 0; // chỉ có hạn, không có mức: không giữ 💤 cho quái không còn chậm
+    // TECH-103-HE 3.6: hệ nhớ không đi trong ảnh → chủ mới xoá, mất nhiều nhất một phản ứng, không nổ lại phản ứng cũ.
+    e.reactEl = undefined;
+    e.reactAt = e.reactBy = e.reactLockUntil = e.splashLockUntil = 0;
+    e.poisonNoKit = false;
   }
   w.projectiles.length = 0;
   w.heroShots.length = 0;

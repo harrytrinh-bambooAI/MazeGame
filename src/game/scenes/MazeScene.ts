@@ -30,7 +30,7 @@ import type { Pet } from '@/sim/pet';
 import type { PartyContext } from '@/party/context';
 import { PARTY_EASE } from '@/party/cap';
 import { buildPartyWorld, partyCoop, partyHe, partyWorldCap, type ClientLink, type HostLink } from '@/party/link';
-import { buildSummary, enginesForParty, seatFromBase, seatFromSummary } from '@/party/summary';
+import { buildSummary, enginesForParty, seatFromBase, seatFromSummary, hxForParty } from '@/party/summary';
 import { REVIVE_RANGE } from '@/sim/party';
 import type { WorldTrace } from '@/sim/trace';
 import { NO_INPUT, type HeroInput } from '@/sim/types';
@@ -606,6 +606,7 @@ export class MazeScene extends Phaser.Scene {
         seed: this.runId,
         ...(engines ? { engines } : {}),
         ...(app.he ? { elements: true } : {}),
+        ...(app.hx ? { reactions: true } : {}),
         heroStats: characterStats(content, { ...char, classKit: CLASS_KIT_LIVE, setTier: SET_TIER_LIVE }, app.service.view(this.data_.charId)!.items),
         petId: char.petId,
         // Nghề + chiêu mốc mới (cờ classKit); ván chơi chung bật cùng cờ ở nhánh party (kit từng chỗ đi theo SeatSummary.kit).
@@ -622,7 +623,7 @@ export class MazeScene extends Phaser.Scene {
     const seats = start.seats.map((b, i) => (party.isHost && party.sums[i] ? seatFromSummary(party.sums[i]!) : seatFromBase(b)));
     // foeRespawn: ván chơi chung (PARTY-MAP-01, US-PARTY-24); chơi một mình / golden không truyền cờ → giữ nguyên.
     const engines = party.isHost ? enginesForParty(content, party.sums, party.info.party, party.session.room) : null; // US-091-15: host tính cỗ máy cho mọi ghế; máy cũ trong phòng / TALENT_LIVE tắt → null
-    const w = buildPartyWorld(level, content, { seed: start.seed, party: seats, ...(engines ? { engines } : {}), ...(party.isHost && partyHe(party.info, party.session.room, party.session.he) ? { elements: true } : {}), foeRespawn: true, classKit: CLASS_KIT_LIVE, creepLive: true, castRefund: true, buffDrops: BUFF_DROPS_LIVE, ...(this.app.petPick ? { petPickup: true } : {}), ...(party.session.party6 ? { party6: true } : {}), partyCap: partyWorldCap(party.session.room), ...(PARTY_EASE ? { partyEase: true } : {}), ...(partyCoop(party.info, party.session.room, party.session.coop) ? { coopQuests: true } : {}) }, party.info.baseN, (world) => (party.host ? party.host.attach(world) : party.client!.attach(world))); // BAL-08: chơi chung cũng quái live (máu theo số người đã chia sẵn trong partyScale)
+    const w = buildPartyWorld(level, content, { seed: start.seed, party: seats, ...(engines ? { engines } : {}), ...(party.isHost && partyHe(party.info, party.session.room, party.session.he) ? { elements: true } : {}), ...(party.isHost && hxForParty(party.info, party.session.room, party.session.hx) ? { reactions: true } : {}), foeRespawn: true, classKit: CLASS_KIT_LIVE, creepLive: true, castRefund: true, buffDrops: BUFF_DROPS_LIVE, ...(this.app.petPick ? { petPickup: true } : {}), ...(party.session.party6 ? { party6: true } : {}), partyCap: partyWorldCap(party.session.room), ...(PARTY_EASE ? { partyEase: true } : {}), ...(partyCoop(party.info, party.session.room, party.session.coop) ? { coopQuests: true } : {}) }, party.info.baseN, (world) => (party.host ? party.host.attach(world) : party.client!.attach(world))); // BAL-08: chơi chung cũng quái live (máu theo số người đã chia sẵn trong partyScale)
     this.unsubs.push(
       party.onEnd((why) => this.onPartyEnd(why)),
       party.onRole((role, ok) => this.onPartyRole(role, ok)),
