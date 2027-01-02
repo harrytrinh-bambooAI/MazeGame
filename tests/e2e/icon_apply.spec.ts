@@ -27,8 +27,11 @@ for (const v of SIZES) {
     await waitForMaze(page);
     await page.waitForTimeout(1200);
     await page.screenshot({ path: `${OUT}/after-hud-${v.w}x${v.h}.png` });
-    for (const id of ['touch-pause', 'touch-bag', 'touch-hint', 'touch-e', 'touch-potion']) {
-      const n = await page.locator(`[data-testid="${id}"] .icon:not(.ph)`).count();
+    await expect(page.getByTestId('touch-lantern')).toBeVisible();
+    for (const id of ['touch-pause', 'touch-bag', 'touch-hint', 'touch-e', 'touch-potion', 'touch-lantern']) {
+      // K-260101-363: ô vật phẩm có thêm dấu ⇄ nên chỉ đếm hình món trong `.tb-key`.
+      const key = id === 'touch-potion' || id === 'touch-lantern' ? ' .tb-key' : '';
+      const n = await page.locator(`[data-testid="${id}"]${key} .icon:not(.ph)`).count();
       expect.soft(n, `${id} có icon`).toBe(1);
     }
     await page.getByTestId('touch-bag').tap();

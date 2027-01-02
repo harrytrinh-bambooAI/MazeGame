@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Sửa: tải lại trang hoặc vừa được làm chủ phòng mà trò đang chọn chưa mở trên máy mình thì phòng về chơi thường, nút 🚀 bấm được (trước đó mờ và kẹt).
+- Thêm bài kiểm trình duyệt cho hai ô vật phẩm và sửa bảy bài cũ theo luật mới (chưa chạy, chờ máy nhẹ).
 - Hai ô vật phẩm dễ hiểu hơn: dấu đổi món to và luôn sáng, số 0 không còn nền vàng, món đang gắn có dấu tích.
 - Thu giọng hai câu chỉ đường của Làng mới: đi theo lối sáng nhất, hoặc chạm biểu tượng ở giữa.
 - Bài kiểm chiêu Dược Sĩ theo luật hệ mới: chiêu Y dược đứng ngoài hai vòng hệ.

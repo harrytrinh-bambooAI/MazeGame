@@ -1,6 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { expect, devices, test, type Browser, type Page } from '@playwright/test';
 import { ALL_TUTORIALS, waitForMaze, submitCreate, lowHp } from './helpers';
+import { closeAll, create, join, player, startRelay, stopRelay } from './lobby102';
 
 // K-251227-236 (REL-0.7.11): bình máu hồi chiêu cố định 25 s, giờ thật (đồng hồ tường) không quá 30 s kể cả khi máy giật.
 const OUT = 'Docs/qa/potion-cd';
@@ -54,6 +55,11 @@ for (const vp of [
       await potion.tap();
       await expect(potion).toHaveClass(/cooling/, { timeout: 8000 });
       const t0 = Date.now();
+      // K-260101-363: ô 2 mặc định cũng là bình → cùng vòng hồi, bấm vào không dùng thêm.
+      const second = page.getByTestId('touch-lantern');
+      await expect(second).toHaveClass(/cooling/, { timeout: 8000 });
+      await page.evaluate(() => { const h = (window.__mca!.maze() as any).world.hero; h.mana = 0; });
+      await second.tap();
       expect(await used(page)).toBe(1);
       const cd = await potion.evaluate((el) => parseInt((el as HTMLElement).style.getPropertyValue('--cd')));
       expect(cd).toBeGreaterThan(300);
@@ -101,3 +107,51 @@ for (const vp of [
     await ctx.close();
   });
 }
+
+// K-260101-367 (b931fba7): khách chơi chung cũng chờ 25 s như chủ phòng.
+test.describe('khách chơi chung', () => {
+  test.beforeAll(startRelay);
+  test.afterEach(closeAll);
+  test.afterAll(stopRelay);
+
+  test('K-367 · khách uống ô 1 → cả hai ô hồi, bấm dồn không trừ thêm, chủ phòng nhận một lần; hết hồi uống lại được', async ({ browser }) => {
+    test.setTimeout(600_000);
+    const A = await player(browser, 'Bơ');
+    const B = await player(browser, 'Sữa');
+    await join(B.page, await create(A.page));
+    await A.page.getByTestId('lobby-start').tap();
+    for (const p of [A, B]) await p.page.waitForFunction(() => !!window.__mca?.party() && window.__mca.party()!.net === 'ok' && (window.__mca.maze() as any)?.world.level.id !== 'village', undefined, { timeout: 180_000 });
+    await A.page.evaluate(() => window.__mca!.partyCalm());
+    const page = B.page;
+    await page.evaluate(async () => {
+      const app = window.__mca!.app as any;
+      await app.service.dispatch({ type: 'dev.grant', charId: app.store.get().charId, requestId: crypto.randomUUID(), stacks: { 'use:hp_potion': 3, 'use:mana_potion': 3 } });
+    });
+    const left = () => page.evaluate(() => { const app = window.__mca!.app as any; const s = app.service.view(app.store.get().charId).stacks; return [s.get('use:hp_potion')?.qty ?? 0, s.get('use:mana_potion')?.qty ?? 0] as number[]; });
+    // Máu của khách do chủ phòng giữ: hạ ở máy chủ phòng rồi chờ máy khách thấy.
+    const hurt = async () => {
+      await A.page.evaluate(() => { const h = (window.__mca!.maze() as any).world.heroes[1]; h.hp = Math.max(1, Math.floor(h.maxHp * 0.2)); h.mana = 0; });
+      await page.waitForFunction(() => { const h = (window.__mca!.maze() as any).world.hero; return h.hp < h.maxHp; }, null, { timeout: 30_000 });
+    };
+    const drinks = () => B.sent.filter((m) => m.includes('"k":"potion"')).length;
+    const [hp, mana] = await left();
+    const e1 = page.getByTestId('touch-potion');
+    const e2 = page.getByTestId('touch-lantern');
+    await hurt();
+    await e1.tap();
+    await expect(e1).toHaveClass(/cooling/, { timeout: 30_000 });
+    await expect(e2).toHaveClass(/cooling/, { timeout: 30_000 });
+    for (let i = 0; i < 10; i++) {
+      await hurt();
+      await (i % 2 ? e1 : e2).tap();
+    }
+    expect(await left()).toEqual([hp! - 1, mana]);
+    expect(drinks()).toBe(1);
+    await page.waitForFunction(() => (window.__mca!.maze() as any).potionCdFrac() === 0, null, { timeout: 120_000, polling: 250 });
+    await hurt();
+    await expect(e1).not.toHaveClass(/cooling/);
+    await e1.tap();
+    await expect.poll(left, { timeout: 30_000 }).toEqual([hp! - 2, mana]);
+    await expect.poll(drinks, { timeout: 30_000 }).toBe(2);
+  });
+});
