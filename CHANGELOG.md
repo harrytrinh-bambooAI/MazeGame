@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa lỗi nhiệm vụ đội: bạn rớt mạng hoặc rời đội rồi đổi đội trưởng thì nhiệm vụ đội không còn bị kẹt, vẫn làm xong và nhận thưởng.
 - Sửa lỗi chơi chung: bé vào giữa ván rồi tải lại và đổi nhân vật thì nhân vật mới không nhận lại thưởng của bạn trước.
 - Sửa lỗi chơi chung: bé lên làm đội trưởng sau khi đội thắng vẫn nhận đủ thưởng nhiệm vụ đội.
 - Sửa lỗi chơi chung: tải lại trang rồi mở "Chơi cùng" ngay từ màn đầu tiên vẫn nhận đủ thưởng, vào đúng nhân vật đã chơi ván đó.
