@@ -1,4 +1,4 @@
-Phiên bản: v1.07 · 2027-01-03
+Phiên bản: v1.08 · 2027-01-03
 
 # 1.0.3 «Làng mới» · sàn theo 5 vùng, biểu tượng game ở giữa, 5 lối sáng · User Story + AC
 
@@ -74,7 +74,7 @@ Lối Rừng (xanh) hiện có là mẫu; bốn lối kia cùng kiểu, theo mà
 | ID | Given | When | Then | Cách kiểm |
 |---|---|---|---|---|
 | AC-103L-4-1 | 667×375 và 932×430 | Đi khắp Làng, mở màn từ biểu tượng | Vùng chạm biểu tượng ≥ 44×44 px; không cuộn dọc; không bị tai thỏ / mép (`--sa-*`) che | e2e 2 khổ |
-| AC-103L-4-2 | Như trên | Đứng gần NPC, cổng, tháp | Biểu tượng, 🔒, biển không che nhãn NPC, HUD, cụm nút | e2e đo hộp + ảnh |
+| AC-103L-4-2 | Như trên | Đứng gần NPC, cổng, tháp | **Nhãn tên** (NPC, vùng, trò) không bao giờ bị biểu tượng, 🔒, biển, HUD hay cụm nút che, và không bị ẩn. **Bệ / ổ khoá bé đang đứng sát** (bệ: ô liền cạnh; ổ khoá: ô cuối lối cạnh cổng) không nằm dưới HUD hay nút khi khung nhìn đã dừng. Vật trên sân ở xa trôi dưới nút khi bé đi là bình thường; không đổi bố cục nút (PD-1227) | e2e đo hộp + ảnh |
 | AC-103L-4-3 | Bật giảm chuyển động (công tắc trong game; bé chưa chọn thì theo máy, PD-1153) | Ở Làng | Mọi mũi tên đứng yên, biểu tượng không nhấp nháy / xoay; lối hiện tại vẫn phân biệt được nhờ độ sáng và độ rộng | ảnh |
 | AC-103L-4-4 | Trước và sau đổi | So | Lưới đi được, vị trí NPC, 5 cổng, chỗ xuất phát không đổi; golden không đổi | vitest |
 | AC-103L-4-5 | Đứng yên ở Làng đủ giờ nhắc, có lối hiện tại | Nghe câu nhắc | «Đi theo lối sáng nhất tới cổng, hoặc chạm biểu tượng ở giữa nhé!», chữ và giọng khớp | vitest + kiểm manifest giọng |
@@ -104,3 +104,4 @@ Sàn 5 vùng + mối nối với sàn giữa; biểu tượng ở tháp (thườ
 - v1.05 · 2027-01-02 · (PO) Mia · AC-1-4 ngoại lệ cổng khoá (DQ-6, PD-1193); AC-1-5 ngưỡng 1,80 không làm tròn, chỉnh tint sàn Đầm Gốc (PD-1194). K-260101-379.
 - v1.06 · 2027-01-03 · (PO) Mia · AC-1-5: lối sáng để 1.0.4 (PD-1216). K-260101-458.
 - v1.07 · 2027-01-03 · (PO) Mia · AC-1-2: thảm dịch vụ phủ trên mảng vùng là đúng (PD-1221). K-260101-476.
+- v1.08 · 2027-01-03 · (PO) Mia · AC-4-2: chỉ bệ / ổ khoá đang đứng sát phải trống nút, nhãn luôn trống (PD-1227). K-260101-491.

@@ -1,4 +1,4 @@
-Phiên bản: v1.07 · 2027-01-03 · (PO) Mia · thẻ K-260101-486
+Phiên bản: v1.08 · 2027-01-03 · (PO) Mia · thẻ K-260101-491
 
 # Sổ tay ngày deploy 1.0.3
 
@@ -34,7 +34,7 @@ Phiên bản: v1.07 · 2027-01-03 · (PO) Mia · thẻ K-260101-486
 | C22 | Từ lúc thắng tới màn kết quả ≤ 1,5 giây trên điện thoại yếu | Đo; quá thì sửa trước khi deploy | Tester | Chưa | Đã sửa mã: hiện kết quả trước, sao lưu sau (K-260101-409, soát Đạt ở K-416); **chưa đo trên điện thoại** · K-260101-153 |
 | C23 | Trần phòng 3 bé ở máy chủ khi chưa mở đội 4–6 | Đặt `ROOM_CAP_MAX=3` lúc deploy máy chủ | Jarvis | Chưa | Làm ở bước 2 mục 2 · K-260101-201 |
 | C24 | Lỗi C-2 (bé có sóng lại thì đứng im) đã vá | Soát độc lập | Justin, Ben | Đạt | 1.0.1, 1.0.2, 1.0.3 đều Đạt (`review/K-370.md`) |
-| C25 | 368 ca chặn của 1.0.3 (số Jarvis 03/01; `CA-103-DOI-104.md` còn ghi 332) có kết quả trên bản ứng viên | Bảng chạy | QC, Tester | Chưa | Theo `M4-103.md` ở `docs/tc-093` @ `9f9233a8`: số lúc còn 334 ca (K-2-2-4, G-57-5-2 sau đó sang 1.0.4): 102 đạt, 9 đỏ, 9 chưa tính, 214 chưa chạy; 26 ca chưa có bài; chưa phải bản ứng viên |
+| C25 | 372 ca chặn (theo `M4-103.md` v1.17, `docs/tc-093` @ `25302bf2`, lúc 03/01) có kết quả trên bản ứng viên | Bảng chạy | QC, Tester | Chưa | Chưa có bản ứng viên nên cả 372 ca phải chạy (lại) trên bản đó; kết quả trên mã cũ không chép sang. Số đổi theo M4-103, đếm lại ở đó |
 | C26 | Khi lùi, máy chủ tài khoản đi theo bản lùi vẫn đọc, ghi được bản lưu của 1.0.3 | Redis riêng trước deploy; ngày deploy: bản lùi dựng chưa gắn tên miền, đọc và ghi đúng ID thử (mục 2a) | Justin | Chưa | Đạt thử ở bài hai cây mã (`review/K-406.md`); còn thử trên kho thật bằng ID thử. Lùi web là lùi luôn máy chủ tài khoản |
 | C27 | Nâng và lùi trên iPhone / iPad thật (app đã cài) | Một vòng trên bản xem thử | Tester, Harry | Chưa | `review/K-400.md`: rủi ro còn lại chính |
 | C28 | 23 tệp kiểm nặng chạy đủ trên bản ứng viên | Chạy lúc máy rảnh (thẻ 456), không chạy chung khi máy đang tải nặng | Jarvis, Tester | Chưa | Bắt buộc; chưa chạy trên bản ứng viên |
@@ -145,3 +145,4 @@ Một câu cần trả lời trước ngày deploy (trả lời trên điện th
 | v1.05 | 2027-01-03 | H-61 đóng, không có kho thử: C17, C04, C13, C26 đổi cách kiểm; bước 3-4 `--skip-domain` rồi `promote`; +mục 2a; 3 Đạt / 23 Chưa / 1 Chờ Harry (PD-1220) | (PO) Mia, K-260101-471 |
 | v1.06 | 2027-01-03 | 332 ca chặn; C13 sửa 413; mục 3 +dòng 9 (`sv`, 413) | (PO) Mia, K-260101-476 |
 | v1.07 | 2027-01-03 | +việc cho bé hai máy; C02, C10 theo K-473; 368 ca; +C28 (23 tệp nặng); bản lùi phải Đạt | (PO) Mia, K-260101-486 |
+| v1.08 | 2027-01-03 | C25: 372 ca theo M4-103 lúc 03/01 | (PO) Mia, K-260101-491 |

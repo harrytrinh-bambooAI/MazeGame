@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chốt cách chấm 1.0.3: tên trong Làng luôn nhìn thấy, đồ trên sân ở xa được trôi dưới nút; khách chờ sau ván thắng luôn có nút thoát.
 - Ngày phát hành: bé chơi hai máy phải đóng rồi mở lại game trên cả hai máy và thấy đúng số bản mới rồi mới chơi.
 - Chốt cho 1.0.3: bé bị máy khác lấy chỗ phải nhập lại ID trước khi chơi, kể cả chơi cùng bạn; không vào bản cũ rồi mất phần vừa chơi.
 - Chốt cho 1.0.3: máy vừa nhập lại ID phải nhận được bản lưu mới rồi mới cho bé vào chơi; thảm khu dịch vụ trong Làng nằm trên sàn vùng là đúng.
