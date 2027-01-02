@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Ca kiểm thử (K-260101-233): Giữ Cổng thêm ca đứt mạng đúng lúc thắng vẫn có thưởng đúng một lần, từ chối làm chủ phòng, thông báo không đè nút ▶; Giữ Đèn cập nhật theo luật mới chốt và xếp đợt chạy theo thẻ Đ1..Đ12; sửa ca hình nghề khi tệp hình lỗi (PD-1047..1060).
 - Tài liệu kiểm thử (K-260101-228): thêm ca «Giữ Cổng» theo các câu mới chốt (quái phá cổng, mất mạng, tạm dừng, giọng đọc), hai ca cho bản 1.0.3 (hình nghề về nhanh, bong bóng không che nút Chơi) và một trang «chơi thử Giữ Cổng» cho Harry.
 - Ca kiểm thử: thêm ca cho quái phá cổng ở Giữ Cổng, cập nhật nhịp ra nhóm quái và mức chấp nhận thanh tải khi mất mạng lúc đổi nghề (PD-1029..1033).
 - Tài liệu kiểm thử (K-260101-204): thêm và sửa ca cho «Giữ Cổng» theo luật mới (bé đỡ đòn, quái giữ chỗ ở cổng và rẽ sang bé, thắng / thua / thử lại) và theo mẫu màn hình đã duyệt.
