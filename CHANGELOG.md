@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa lỗi nhiệm vụ đội: bạn rớt mạng hoặc rời đội rồi đổi đội trưởng thì nhiệm vụ đội không còn bị kẹt, vẫn làm xong và nhận thưởng.
 
 - Chơi chung từ 3 bé: bạn vắng qua hai mê cung liền, nối lại trong hạn thì nút ↩ Về đội vẫn đưa được bạn vào (Justin, K-260101-248).
 - Chơi chung: màu và số của mỗi bé theo chỗ ngồi trong phòng suốt ván, trên đầu bé, bản đồ nhỏ, màn thắng và Thẻ Đội giống nhau; bạn vào hay rời không làm ai đổi màu (Justin, K-260101-199, L-5, L-7).
