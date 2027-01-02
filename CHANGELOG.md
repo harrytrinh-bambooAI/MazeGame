@@ -4,6 +4,9 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Kiểm thử 1.0.3: chạy lại 8 ca chặn còn đỏ, cả 8 đạt; sửa hai bài viết sai (Chế tạo / bán đồ ở ngăn Balo, đường về sảnh sau ván đội). Game không đổi.
+- Nội bộ (bản 1.0.3): soát sàn Lâu Đài ở Làng, sàn trong game đúng màu thiết kế nên giữ nguyên; spec Làng v1.04 ghi rõ ô nào dùng để đo (K-260101-452).
+- Kiểm thử: chạy nhóm bài bắt buộc trước phát hành, sửa 6 chỗ bài đo sai — game không đổi (K-260101-432).
+- Kiểm thử: bài phòng có máy bản 1.0.2 tạo bé đúng hai bước; thêm bài Xe Mỏ đi thật (dở, cho 1.0.4) — game không đổi (K-260101-432).
 - Bài kiểm chơi chung theo luật mới: dùng hai món khác nhau cùng lúc thì cả hai đều chạy, mỗi món trừ đúng một (K-260101-418).
 - Máy cảm ứng: đặt ngón ngay cạnh ô vật phẩm (ngoài nút) rồi kéo thì bé đi, ô không còn giành mất ngón (K-260101-453).
 - Giữ Cổng / Giữ Đèn: ô đứng hiện đúng mặt bé đã đổi nghề, không còn ra mặt bé khác.
