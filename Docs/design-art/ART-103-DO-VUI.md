@@ -5,6 +5,7 @@ Thẻ K-260101-294 · (Designer) Dom (DES-1) · Nguồn: `US-103-PHONG-DO-VUI.md
 
 - **Tệp mới:** `public/ui/modes/quiz_card.webp`, `quiz_step_1..3.webp` (960×540). Nguồn: `art/scenes/mode_cards/`. Dựng lại: `node art/src/mode_cards.mjs quiz_card quiz_step_1 quiz_step_2 quiz_step_3`.
 - Số 1, 2, 3 trên đèn vẽ bằng nét vì AC-103Q-1-2 cần «bật đèn theo số»; ngoài ra không có chữ.
+- **Ảnh cỡ thật:** `do-vui-103-co-that.webp` (khung ghép, chưa phải màn của Dev).
 
 | Hình | Kể gì |
 |---|---|
