@@ -895,6 +895,8 @@ export class NetMirror {
       us.clear();
       for (const id of a.us) us.add(id);
     }
+    // Thay cả danh sách: bật đèn sai thứ tự thì chủ phòng TẮT lại, chỉ thêm thì máy khách còn đèn sáng (AC-103Q-2-5).
+    w.questDone.clear();
     for (const id of a.qd) w.questDone.add(id);
     for (const qs of w.quests) {
       const r = a.q[qs.id];

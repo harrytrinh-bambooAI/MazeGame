@@ -1,5 +1,6 @@
 // Thế giới mô phỏng một màn: bước cố định 60 Hz, xác định (cùng seed + cùng input → cùng kết quả).
 // Không phụ thuộc Phaser → chạy được trong test/bot. Phaser chỉ đọc trạng thái để vẽ.
+import { isQuizLevel } from '@/domain/race';
 import { regionKeyName } from '@/domain/regionKeys';
 import type { Content } from '@/content';
 import { Rng } from '@/core/rng';
@@ -578,7 +579,7 @@ export class World {
       if (seat.petId && petDef) this.pets.push(new Pet(seat.petId, { x: hh.pos.x - TILE * 0.6, y: hh.pos.y }, petDef, i));
     });
     this.dayNight = content.combat.dayNight ?? DAY_NIGHT;
-    this.hasDayNight = content.regionById.get(level.regionId)?.hasDayNight ?? false;
+    this.hasDayNight = !isQuizLevel(level.id) && (content.regionById.get(level.regionId)?.hasDayNight ?? false);
     this.clock = clockAt(0, this.hasDayNight, this.dayNight);
     this.initRespawnSlots();
     this.vision = new Vision(this.grid, [
@@ -589,7 +590,7 @@ export class World {
       // Phòng boss luôn sáng — trẻ phải thấy rõ đòn và cột để nấp.
       ...level.spawns.filter((s) => s.kind === 'boss').map((s) => ({ pos: center(s), radius: 9 })),
     ]);
-    if (level.regionId === 'village' || this.mechs.some((m) => m.inst.lightAll)) this.vision.lightAll();
+    if (level.regionId === 'village' || isQuizLevel(level.id) || this.mechs.some((m) => m.inst.lightAll)) this.vision.lightAll();
     this.updateVision();
   }
 
@@ -3358,7 +3359,7 @@ export class World {
     }
     const exit = this.exits.find(near);
     if (exit) {
-      if (this.boss?.alive) this.emit({ type: 'exitLocked', spawnId: exit.id, seat: h.seat });
+      if (this.boss?.alive || this.exitSealed) this.emit({ type: 'exitLocked', spawnId: exit.id, seat: h.seat });
       else this.emit({ type: 'exitReached', spawnId: exit.id, seat: h.seat });
     }
   }
@@ -3591,8 +3592,14 @@ export class World {
     this.updateVision();
   }
 
+  /** Phòng Đố Vui: cổng đóng tới khi xong cả gương lẫn đèn (AC-103Q-2-6). */
+  get exitSealed(): boolean {
+    return isQuizLevel(this.level.id) && this.quests.some((q) => !isComplete(q));
+  }
+
   /** Mục tiêu chính hiện tại (chữ cho HUD). */
   mainObjective(): string {
+    if (isQuizLevel(this.level.id)) return this.exitSealed ? 'Cùng xoay gương và bật đèn theo thứ tự.' : 'Xong cả hai, cả đội ra cổng';
     if (this.level.id === 'village') return 'Làng Đom Đóm · đi tới cổng Rừng (phía trên) để lên đường';
     if (this.boss?.alive) return this.boss.echo ? `Thắng ${this.boss.displayName}, rồi ra cổng` : `Thanh tẩy ${this.boss.spec.name}, rồi ra cổng`;
     const locked = this.doors.filter((d) => this.grid.get(d.tx, d.ty) === Tile.Door).length;

@@ -1,7 +1,7 @@
 // Máy trạng thái phòng chờ phía client: thuần dữ liệu, không I/O. Mỗi bạn tự phát hello/ready/pick cho cả phòng;
 // mọi máy dựng cùng danh sách từ cùng chuỗi tin. Chế độ đội trưởng (PARTY-MAP-01): khách tự theo `pick` của chủ phòng, không cần ✅;
 // đội trưởng bấm 🚀 → host phát `count` 3-2-1 cho các bạn đang nối cùng bản đồ rồi `start`; bạn ngoài nhóm (hoặc vào muộn) ở dạng chờ ⏳.
-import { G6_FLAG, HOLD_LEVEL, RSEAT_FLAG, MAX_MEMBERS, VILLAGE_REGION, parseAppMsg, type HeroProfile, type RoomPick, type RoomCard, type SeatSummary, type ServerMsg, type StartInfo, ROOM_MAX_P6, HOLD_MODES } from './protocol';
+import { G6_FLAG, HOLD_LEVEL, RSEAT_FLAG, MAX_MEMBERS, VILLAGE_REGION, parseAppMsg, type HeroProfile, type RoomPick, type RoomCard, type SeatSummary, type ServerMsg, type StartInfo, ROOM_MAX_P6, HOLD_MODES, QUIZ_LEVEL, QUIZ_MODE } from './protocol';
 
 export type RoomPhase = 'idle' | 'connecting' | 'browsing' | 'lobby' | 'started' | 'closed';
 export type CloseReason = 'host' | 'other' | 'error' | 'left' | 'server' | 'kicked';
@@ -54,12 +54,13 @@ const NOBODY = '?';
 export function matchNeed(v: RoomView, start: StartInfo | null | undefined): string | null {
   if (!start) return null;
   if (holdMatch(start)) return start.level.split(':')[1]!;
+  if (start.level.startsWith(QUIZ_LEVEL)) return QUIZ_MODE;
   const id = /\|s=(coop_[^|]*)/.exec(start.level)?.[1];
   return id && v.quests ? (v.quests.find((q) => q.id === id)?.peer ?? NOBODY) : null;
 }
 export function pickNeed(v: RoomView): string | null {
   const p = v.picks[v.host];
-  if (p?.md && HOLD_MODES.includes(p.md)) return p.md;
+  if (p?.md && (HOLD_MODES.includes(p.md) || p.md === QUIZ_MODE)) return p.md;
   return p?.md === 'coop' && v.quests ? (v.quests.find((q) => q.region === p.r)?.peer ?? NOBODY) : null;
 }
 /** Máy bạn `m` thiếu cờ `need`: không bao giờ được đưa vào ván. Máy mình: trò giữ đương nhiên có; nhiệm vụ đội theo `v.own` (`?coop=0`). */

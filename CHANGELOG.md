@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (bản 1.0.3, Phòng Đố Vui, đang khoá, thử bằng `?quiz`): thêm cách chơi 🧩 Đố Vui trong phòng cho 1 tới 6 bé: xoay 2 gương, bật 3 đèn theo số (bấm sai thì tắt, làm lại), xong cả hai thì cổng mở, cả đội ra cổng là thắng; không quái, không thưởng; đội trưởng chơi lại được; rớt mạng nối lại vẫn thấy đúng (K-260101-302).
 - Nội bộ (bản 1.0.3, nhiệm vụ đội): sảnh chọn nhiệm vụ đội theo vùng (thẻ, tên, ba hình đổi theo vùng, đội trưởng và khách thấy giống nhau); «Hai Đèn» nhận 2 tới 6 bé. Hiện mới có Hai Đèn nên màn chưa có nút vùng.
 - Chơi chung: thắng nhiệm vụ đội rồi bấm 🔁 mà chỉ còn một bé đủ trò thì hiện 🔒🔄 (cần cập nhật game), không còn báo lỗi chung chung.
 - Nội bộ (bản 1.0.3, Gọn mắt): mẫu ngăn xem món ở Balo, Cửa hàng, Chế tạo: danh sách rộng hết màn, chạm món mới mở ngăn, một dấu ▲ / ▼ to cho biết mạnh hơn hay yếu hơn, phần đồ bộ gọn một dòng. Chưa lập trình (K-260101-294).

@@ -21,7 +21,7 @@ import { mapFull, type MapLive } from '@/app/mapFullApi';
 import { buildMapScreen } from '../mapScreen';
 import { quickObjective, raceKindOf } from '@/domain/race';
 import { pathRegions, playingStage } from '@/domain/story/journeyView';
-import { goalIcons, questChips, questSummary } from '../hudGoals';
+import { goalIcons, questChips, questSummary, quizIcons } from '../hudGoals';
 import { questKeyText, regionKeyName } from '@/domain/regionKeys';
 import { questBoard, QUEST_REGION_ICON, type QuestBoardStory } from '@/app/questBoardApi';
 import { charPanel } from '@/app/charPanelApi';
@@ -39,7 +39,7 @@ import { BUFF_LABEL, buffTexKey, ensureBuffTextures } from '../view/buffIcons';
 import { roleMarkOf } from '../view/roleMark';
 import { propIcon } from '../view/propIcon';
 import { HoldHud, type HoldHudState } from '../view/holdHud';
-import { holdModeOf, isHoldLevel } from '@/domain/race';
+import { holdModeOf, isHoldLevel, isQuizLevel } from '@/domain/race';
 import { holdOf } from '@/sim/mechanisms/hold';
 import { gateStage, waveMarks } from '@/domain/holdGate';
 import { HoldVoice, PlateQueue, nextFoes, nextSide } from '../view/holdHudModel';
@@ -559,7 +559,7 @@ export class HudScene extends Phaser.Scene {
     if (isHoldLevel(this.maze.world.level.id)) this.buildHoldHud();
     this.objHead = this.text(0, 0, 12 * os, '#C9C6E0').setOrigin(1, 0.5);
     // IN-56: cấp của màn đang chơi (LevelDef.level — chính cấp sim dùng sinh quái); làng không có cấp. DR-03: chip 👾 + số, thay chữ "Quái Lv".
-    this.mobLv = this.maze.world.level.id !== 'village' ? this.text(0, 0, 14 * os, '#FFD23F', true).setOrigin(1, 0.5).setText(`👾${this.maze.world.level.level}`) : null;
+    this.mobLv = this.maze.world.level.id !== 'village' && !isQuizLevel(this.maze.world.level.id) ? this.text(0, 0, 14 * os, '#FFD23F', true).setOrigin(1, 0.5).setText(`👾${this.maze.world.level.level}`) : null;
     this.objective = this.text(ox, T, 20 * os).setWordWrapWidth(this.objW - 16 * os).setLineSpacing(4);
     this.goalRow = this.text(ox, T, 20 * os);
     this.objKey = this.keyIcon(ox, T, 24).setOrigin(0, 0.5).setVisible(false);
@@ -567,7 +567,7 @@ export class HudScene extends Phaser.Scene {
     const stage = playingStage(this.maze.world.content, this.maze.world.level.id);
     const lid = this.maze.world.level.id;
     const rk = raceKindOf(lid);
-    const modeLabel = stage ? `📜${stage.no ? ` ${stage.no}/${stage.total}` : ''}` : lid === 'village' ? '' : rk === 'quick' ? '⚡' : rk ? '🏁' : '🌀';
+    const modeLabel = stage ? `📜${stage.no ? ` ${stage.no}/${stage.total}` : ''}` : lid === 'village' ? '' : isQuizLevel(lid) ? '🧩' : rk === 'quick' ? '⚡' : rk ? '🏁' : '🌀';
     this.modeText = null; // HUD dựng lại (đổi cỡ / làng sau ván tự do) → bỏ tham chiếu dấu chế độ cũ
     this.powerVal = -1;
     this.powerTween = undefined;
@@ -2152,7 +2152,8 @@ export class HudScene extends Phaser.Scene {
     // Chữ đầy đủ (công tắc Cài đặt) hoặc câu đọc to / aria-label; mặc định hàng icon + số (màn đua / Nhanh đã là icon sẵn).
     this.objFullText = mainFull;
     const doorsLeft = w.doors.filter((d) => w.grid.get(d.tx, d.ty) === Tile.Door).length;
-    const mainIcons = raceObjective(w.level.id) ?? (quick ? quickObjective(locked, w.partyKeys) : goalIcons({ village: w.level.id === 'village', boss: !!w.boss?.alive, locked: doorsLeft, keys: teamBag(w).keys }));
+    const quiz = isQuizLevel(w.level.id);
+    const mainIcons = quiz ? quizIcons(w.quests.map((q) => ({ templateId: q.templateId, done: q.done, progress: q.progress, target: q.target }))) : raceObjective(w.level.id) ?? (quick ? quickObjective(locked, w.partyKeys) : goalIcons({ village: w.level.id === 'village', boss: !!w.boss?.alive, locked: doorsLeft, keys: teamBag(w).keys }));
     // Mục tiêu dạng icon: 🔑 thay bằng khoảng trống em + hình chìa từ atlas đặt đúng chỗ (chữ không nhúng được ảnh).
     const keyAtIcon = mainIcons.includes('🔑');
     const keysNow = teamBag(w).keys;
@@ -2165,13 +2166,13 @@ export class HudScene extends Phaser.Scene {
     this.prevKeys = keysNow;
     const iconsLine = keyAtIcon ? mainIcons.replace('🔑', '\u2003') : mainIcons;
     const lines = [full ? mainFull : iconsLine];
-    const chips = w.quests.map((q) => ({ done: q.step === 'Hoàn thành!', progress: q.progress, target: q.target }));
+    const chips = quiz ? [] : w.quests.map((q) => ({ done: q.step === 'Hoàn thành!', progress: q.progress, target: q.target }));
     if (!full && chips.length) lines.push(questChips(chips));
     // US-091-10 AC-4: đủ cấp mà chưa xong Thử Luyện của Trấn Phái → nhắc tên (cờ TALENT_LIVE tắt → không có).
-    const trial = this.app.character ? talentPendingRitual(this.app.content, this.app.character.classId, this.app.character.level, this.app.character.flags) : null;
+    const trial = this.app.character && !quiz ? talentPendingRitual(this.app.content, this.app.character.classId, this.app.character.level, this.app.character.flags) : null;
     if (trial) lines.push(`📜 ${trial}`);
     let lastStory = '';
-    for (const q of full ? w.quests : []) {
+    for (const q of full && !quiz ? w.quests : []) {
       const done = q.step === 'Hoàn thành!';
       const group = q.storyId ?? q.group?.id;
       if (group) {

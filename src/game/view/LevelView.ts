@@ -14,6 +14,7 @@ import { towerSegments, type TowerSegment } from '@/domain/story/progress';
 import { npcCoreLook, NPC_CORE } from './npcCore';
 import { npcIcon } from './npcIcons';
 import { CLASS_PAD } from '@/app/classPad';
+import { isQuizLevel } from '@/domain/race';
 import { knightNpcShapes, questMarkerBob, questMarkerLook, QUEST_MARKER_BOB } from './gearProps';
 import { paintShapes } from './gearPaint';
 
@@ -222,7 +223,9 @@ export class LevelView {
     }
     for (const s of w.exits) {
       const p = c(s);
-      this.img(p.x, p.y, 'exit_open', 0x9bff3c).setDepth(DEPTH.actors + p.y);
+      // Đố Vui: cổng đóng tới khi giải xong, `sync()` đổi hình.
+      const img = this.img(p.x, p.y, w.exitSealed ? 'exit_closed' : 'exit_open', 0x9bff3c).setDepth(DEPTH.actors + p.y);
+      if (isQuizLevel(w.level.id)) this.quizExit = img;
     }
     for (const s of w.doors) {
       const p = c(s);
@@ -387,12 +390,14 @@ export class LevelView {
   private readonly pillarImgs: [Spawn, Phaser.GameObjects.Image][] = [];
 
   private bridgeImg?: Phaser.GameObjects.Image;
+  private quizExit?: Phaser.GameObjects.Image;
 
   /** Đồng bộ trạng thái vật thể với mô phỏng (gọi mỗi khung hình). */
   sync() {
     const w = this.world;
     for (const [s, img] of this.pillarImgs) img.setVisible(w.isPillar(s.tx, s.ty)); // cột vỡ / dựng lại (boss Mỏ)
     if (this.bridgeImg) this.setFrame(this.bridgeImg, coopBridgeFrame(w));
+    if (this.quizExit) this.setFrame(this.quizExit, w.exitSealed ? 'exit_closed' : 'exit_open');
     for (const t of w.traps) {
       const frame = { hidden: 'spike_0', warn: 'spike_1', active: 'spike_2', retract: 'spike_3' }[t.phase];
       this.setFrame(this.spikes.get(t.spawn.id), frame);
