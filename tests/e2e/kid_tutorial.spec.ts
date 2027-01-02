@@ -164,16 +164,18 @@ for (const sz of SIZES) {
     await bubbleOk(page);
     await expectPointsAt(page, '.touch-controls .tj-hint', `kid-${sz.w}-1-move`);
     const rest = ctr(await rect(page, '.touch-controls .tj-hint'));
-    const start = await page.evaluate(() => window.__mca!.heroTile()!);
+    const x = () => page.evaluate(() => window.__mca!.maze()!.world.hero.pos.x);
+    const x0 = await x();
+    let far = 0; // K-260101-432: ngón lắc trái / phải nên ô cuối có thể trùng ô đầu; đo độ dời xa nhất theo điểm ảnh.
     const f = new Fingers(await ctx.newCDPSession(page));
     await f.down(1, rest.x, rest.y);
     for (let i = 1; i <= 40 && (await step(page)) === 'move'; i++) {
       await f.move(1, rest.x + (i % 2 ? 40 : -40), rest.y);
       await page.waitForTimeout(110);
+      far = Math.max(far, Math.abs((await x()) - x0));
     }
     await f.up(1);
-    const end = await page.evaluate(() => window.__mca!.heroTile()!);
-    expect(Math.abs(end.tx - start.tx) + Math.abs(end.ty - start.ty)).toBeGreaterThan(0);
+    expect(far, 'bé đi được khi kéo cần').toBeGreaterThan(8);
     await expect(page.getByTestId('coach')).toHaveAttribute('data-step', 'attack', { timeout: 6000 });
     // 2 · đánh
     await expectPointsAt(page, tid('touch-j'), `kid-${sz.w}-2-attack`);
@@ -358,10 +360,10 @@ test('KID · đọc to: bật ở Tạm dừng → thẻ và hội thoại gọi
   const n = (await spk(page)).calls.length;
   await page.evaluate(() => window.__mca!.app.store.set({ tutorial: 'bridge' }));
   await expect.poll(async () => (await spk(page)).calls.length).toBeGreaterThan(n);
-  expect((await spk(page)).calls.at(-1)).toMatchObject({ text: 'Cầu gãy. Nhặt bộ phận cầu, quay lại chỗ gãy, nhấn E.', lang: 'vi-VN' });
+  expect((await spk(page)).calls.at(-1)).toMatchObject({ text: 'Cầu gãy. Nhặt mảnh cầu, quay lại chỗ gãy, bấm Dùng.', lang: 'vi-VN' });
   const c0 = (await spk(page)).cancels;
   await page.getByTestId('tutorial-ok').tap();
-  expect((await spk(page)).cancels).toBeGreaterThan(c0);
+  await expect.poll(async () => (await spk(page)).cancels).toBeGreaterThan(c0); // K-260101-432: huỷ đọc chạy sau khi thẻ gỡ khỏi màn
   // Hội thoại: nguyên văn "tên người nói. câu thoại".
   await page.evaluate(() => window.__mca!.app.openDialogue({ title: 'Thử', lines: [{ who: 'Lan', text: 'Câu một.' }, { who: 'Lan', text: 'Câu hai!' }], doneLabel: 'Xong' }));
   const who = (await page.getByTestId('story-dialog').locator('h2').innerText()).replace(/[🔊🔇]/g, '').trim();
@@ -373,7 +375,7 @@ test('KID · đọc to: bật ở Tạm dừng → thẻ và hội thoại gọi
   await page.screenshot({ path: 'test-results-touch/kid-667-dialogue-read.png' });
   const c1 = (await spk(page)).cancels;
   await page.getByTestId('story-next').tap();
-  expect((await spk(page)).cancels).toBeGreaterThan(c1);
+  await expect.poll(async () => (await spk(page)).cancels).toBeGreaterThan(c1); // K-260101-432: huỷ đọc chạy sau khi thẻ gỡ khỏi màn
   // Coach đọc lời nhắc bước.
   await page.evaluate(() => window.__mca!.app.coach.start(true));
   await expect.poll(async () => (await spk(page)).calls.at(-1)?.text).toBe('Kéo cần bên trái để đi');

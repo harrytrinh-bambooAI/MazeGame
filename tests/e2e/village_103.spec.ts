@@ -101,8 +101,14 @@ async function settle(p: Page) {
     return w.__same >= 5;
   }, null, { timeout: 60_000, polling: 'raf' });
 }
+/** Máy khách → máy chủ phòng: chỉ chủ phòng dời được anh hùng (`partyMove` ở khách không làm gì). */
+const hostOf = new WeakMap<Page, Page>();
+/** Mã phòng của đội (máy chủ phòng ở trong Làng không còn giữ `lobbySess`). */
+const roomOf = new WeakMap<Page, string>();
 async function goto(p: Page, tx: number, ty: number) {
-  await p.evaluate(([x, y]) => (window.__mca!.party() ? window.__mca!.partyMove((window.__mca!.maze() as any).mySeat, x!, y!) : window.__mca!.teleport(x!, y!)), [tx, ty] as const);
+  const host = hostOf.get(p);
+  if (host) await host.evaluate(([seat, x, y]) => window.__mca!.partyMove(seat!, x!, y!), [await p.evaluate(() => (window.__mca!.maze() as any).mySeat as number), tx, ty] as const);
+  else await p.evaluate(([x, y]) => (window.__mca!.party() ? window.__mca!.partyMove((window.__mca!.maze() as any).mySeat, x!, y!) : window.__mca!.teleport(x!, y!)), [tx, ty] as const);
   await p.waitForFunction(([x, y]) => { const h = window.__mca!.maze()!.world.hero; return Math.floor(h.pos.x / 64) === x && Math.floor(h.pos.y / 64) === y; }, [tx, ty] as const, { timeout: 30_000 });
   await frames(p, 4);
   await settle(p);
@@ -148,8 +154,8 @@ const domRects = (p: Page, ids: string[]) =>
     return r && r.width ? [{ id, x: r.x, y: r.y, w: r.width, h: r.height }] : [];
   }), ids);
 const BUTTONS = ['touch-pause', 'touch-bag', 'touch-hint', 'touch-e', 'touch-j', 'touch-k', 'touch-l', 'touch-space', 'touch-potion', 'touch-lantern', 'touch-skillswap', 'touch-help'];
-/** `touch-joystick` là vùng kéo trong suốt phủ nửa màn (không che hình): khi xét đè chỉ tính vòng cần đang vẽ. */
-const ring = (p: Page) => p.evaluate(() => [...document.querySelectorAll<HTMLElement>('.tj-base')].map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => ({ id: 'vòng cần', x: r.x, y: r.y, w: r.width, h: r.height })));
+/** `touch-joystick` là vùng kéo trong suốt phủ nửa màn (không che hình): khi xét đè chỉ tính vòng cần đang vẽ (nghỉ: `.tj-hint`, đang kéo: `.tj-base`). */
+const ring = (p: Page) => p.evaluate(() => [...document.querySelectorAll<HTMLElement>('.tj-hint, .tj-base')].map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => ({ id: 'vòng cần', x: r.x, y: r.y, w: r.width, h: r.height })));
 const TOP = ['touch-pause', 'touch-bag', 'touch-hint'];
 const panels = (p: Page) => p.evaluate(() => (window.__mca!.hud() as any).panelRects().map((x: any) => ({ id: x.id, ...x.r })) as (R & { id: string })[]);
 const camY = (p: Page) => p.evaluate(() => Math.round((window.__mca!.maze() as any).cameras.main.followOffset.y));
@@ -244,11 +250,14 @@ const VIEWS: [number, number][] = [[13, 4], [21, 10], [17, 15], [6, 15], [4, 7],
 /** TC-103L-1-4-1/4/7: vòng màu của lối so sàn cách 4 px ngoài viền, theo từng mảng sàn; trạng thái đích và đã mở. */
 async function laneContrast(p: Page, tag: string) {
   const got: Record<string, number[]> = {};
-  for (const goal of REGIONS) {
-    if (!(tag === 'cay' && goal === 'forest')) await target(p, goal); // K-Cây có cờ hạ Gấu Rêu: mục tiêu đã qua Rừng
+  // TC 1-4-7: K-Cây đã hạ Gấu Rêu → mục tiêu chỉ 4 vùng, nhưng mỗi lượt đo đủ 5 mảng (đi cả 5 chỗ đứng).
+  for (const goal of tag === 'cay' ? REGIONS.filter((r) => r !== 'forest') : REGIONS) {
+    await target(p, goal);
     // Đo theo lối ĐÚNG của yêu cầu (vùng mục tiêu), không theo lối game đang làm nổi (soát K-421).
     expect.soft(await hot(p), `${tag}: lối nổi phải là vùng mục tiêu ${goal}`).toBe(goal);
-    await goto(p, ...VIEWS[REGIONS.indexOf(goal)]!);
+    const seen = new Set<string>();
+    for (const view of tag === 'cay' ? VIEWS.slice(0, 5) : [VIEWS[REGIONS.indexOf(goal)]!]) {
+    await goto(p, ...view);
     const scale = await p.evaluate(() => { const m = window.__mca!.maze() as any; return (m.game.canvas.getBoundingClientRect().width * m.cameras.main.zoom) / m.cameras.main.width; });
     for (const r of REGIONS) {
       const [rim, outer] = r === goal ? [19.5, 27.5] : [13, 18]; // bán kính giữa vòng màu và mép ngoài viền (spec: lối đích 55, thường 36)
@@ -259,7 +268,7 @@ async function laneContrast(p: Page, tag: string) {
         const [a, b] = [path[i - 1]!, path[i]!];
         const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
         const [ux, uy] = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
-        for (let d = 40; d < len - 40; d += 24) {
+        for (let d = 40; d < len - 40; d += 12) { // bước 12: Rừng đủ ≥ 20 cặp
           for (const side of [1, -1]) {
             ring.push([a[0] + ux * d - uy * rim * side, a[1] + uy * d + ux * rim * side]);
             floor.push([a[0] + ux * d - uy * (outer + 4 / scale) * side, a[1] + uy * d + ux * (outer + 4 / scale) * side]);
@@ -271,16 +280,19 @@ async function laneContrast(p: Page, tag: string) {
       const b = await toPage(p, floor);
       const ok = await visibleMask(p, [...a, ...b]);
       const px = await pixels(p, [...a, ...b].map(([x, y], i) => (ok[i] ? [x, y] : [0, 0])));
-      a.forEach((_, i) => { if (ok[i] && ok[a.length + i]) (got[zones[i]!] ??= []).push(ratio(lum(px[i]!), lum(px[a.length + i]!))); });
+      a.forEach((_, i) => { if (ok[i] && ok[a.length + i]) (got[zones[i]!] ??= []).push(ratio(lum(px[i]!), lum(px[a.length + i]!))); seen.add(zones[i]!); });
     }
+    }
+    if (tag === 'cay') expect.soft(REGIONS.filter((r) => !seen.has(r)), `lượt ${goal}: đủ số đo của 5 vùng`).toEqual([]);
     await shot(p, `lang-loi-${tag}-${goal}`);
   }
-  const out = Object.fromEntries(Object.entries(got).map(([k, v]) => [k, { n: v.length, median: +median(v).toFixed(2), min: +Math.min(...v).toFixed(2) }]));
+  const out = Object.fromEntries(Object.entries(got).map(([k, v]) => [k, { n: v.length, median: +median(v).toFixed(2), min: +Math.min(...v).toFixed(2), ge180: +((100 * v.filter((x) => x >= 1.8).length) / v.length).toFixed(1) }]));
   test.info().annotations.push({ type: 'tương phản lối', description: `${tag} ${JSON.stringify(out)}` });
   console.log(`TƯƠNG PHẢN LỐI ${tag}`, JSON.stringify(out));
   for (const z of [...REGIONS, 'mid']) {
-    expect(out[z]?.n ?? 0, `${z}: đủ 20 cặp điểm`).toBeGreaterThanOrEqual(20);
+    expect.soft(out[z]?.n ?? 0, `${z}: đủ 20 cặp điểm`).toBeGreaterThanOrEqual(20);
     expect.soft(out[z]?.median ?? 0, `${z}: trung vị ≥ 3:1`).toBeGreaterThanOrEqual(3);
+    expect.soft(out[z]?.ge180 ?? 0, `${z}: ≥ 90 % số điểm ≥ 1,80`).toBeGreaterThanOrEqual(90);
   }
 }
 
@@ -424,6 +436,7 @@ test.describe('một máy', () => {
 
   for (const [tc, skin] of [['1-4-1', 'goc'], ['1-4-4', 'neon'], ['1-4-7', 'cay']] as const)
     test(`TC-103L-${tc}: ${SKIN_NAME[skin]} — viền lối so sàn, trung vị ≥ 3:1 ở 5 mảng và sàn giữa`, async ({ browser }) => {
+      test.setTimeout(1_800_000); // đo 5–20 chỗ đứng: trần 30 phút
       const { ctx, page } = await start(browser, { bait: 'B5', skin, vp: { width: 1280, height: 720 }, touch: false });
       await laneContrast(page, skin);
       await ctx.close();
@@ -892,6 +905,22 @@ test.describe('một máy', () => {
     await tapPlaza(page);
     await opened(page);
     expect(await selected(page)).toBe('crystal_mine');
+    await page.getByTestId('journeys-close').click();
+    await slow.poll(() => screen(page)).toBe('playing');
+    // Một lượt ra mê cung rồi quay lại Làng.
+    await page.evaluate(async () => { const app = window.__mca!.app as any; await app.play(app.store.get().charId, 'gen:forest:l332'); });
+    await page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'gen:forest:l332', null, { timeout: 120_000 });
+    await page.evaluate(async () => {
+      const app = window.__mca!.app as any;
+      await app.runCheat(`xong ${app.content.story.quests.filter((q: any) => q.kind === 'main' && q.region === 'crystal_mine').map((q: any) => q.id).join(' ')}`);
+      await app.endMaze();
+      await app.enterVillage(app.store.get().charId);
+    });
+    await inVillage(page);
+    await slow.poll(() => hot(page)).toBe('mist_swamp');
+    await tapPlaza(page);
+    await opened(page);
+    expect(await selected(page)).toBe('mist_swamp');
     await ctx.close();
   });
   test('TC-103L-3-3-3: đổi bé trên cùng máy (bé A mục tiêu Đầm, bé B mới): lối và khoá theo bé B', async ({ browser }) => {
@@ -1101,6 +1130,8 @@ async function party(browser: Browser, n: number, o: { sizes?: { width: number; 
   const q = n > 3 ? '&party=6' : '';
   for (let i = 0; i < n; i++) team.push(await player(browser, guestName[i]!, { query: q, size: o.sizes?.[i], ...(i === 0 ? { setup: o.setup ?? openAll } : {}) }));
   const code = await create(team[0]!.page);
+  roomOf.set(team[0]!.page, code);
+  for (const p of team.slice(1)) hostOf.set(p.page, team[0]!.page);
   for (const p of team.slice(1)) await join(p.page, code);
   await slow(team[0]!.page.getByTestId('lobby-start')).toHaveAttribute('aria-disabled', 'false');
   await team[0]!.page.getByTestId('lobby-start').tap();
@@ -1193,7 +1224,7 @@ test.describe('nhiều máy', () => {
   test('TC-103L-2-8-5: khách mở từ biểu tượng vào «Cùng bạn», đội trưởng chọn ván: hai máy vào cùng ván; bé đang chờ ⏳ mở / đóng vẫn giữ phiên', async ({ browser }) => {
     const [A, B] = (await party(browser, 2)) as [P, P];
     const C = await player(browser, 'Kem');
-    await join(C.page, await A.page.evaluate(() => (window.__mca!.app as any).lobbySess.room.code as string));
+    await join(C.page, roomOf.get(A.page)!);
     await slow.poll(() => C.page.evaluate(() => !!(window.__mca!.app as any).lobbySess)).toBe(true);
     if (await C.page.evaluate(() => window.__mca!.maze()?.world.level.id === 'village')) {
       await tapPlaza(C.page);

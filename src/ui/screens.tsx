@@ -86,7 +86,7 @@ export function Root({ app }: { app: App }) {
   const screen = useStore(app.store, (s) => s.screen);
   const splash = useStore(app.store, (s) => s.splash);
   // K-260101-433: chơi chung không tạm dừng ván, thoại / thẻ hướng dẫn có thể còn mở lúc thắng: đọc xong mới hiện bảng thắng (như chơi một mình).
-  const talking = useStore(app.store, (s) => !!(s.dialogue || s.tutorial));
+  const talking = useStore(app.store, (s) => !!(s.dialogue || s.tutorial || s.parentOpen)); // K-260101-441: góc phụ huynh cũng vậy
   useEffect(() => {
     // iOS trình duyệt: hướng dẫn "Thêm vào Màn hình chính" một lần, ở màn tiêu đề (không chen vào splash/màn chơi).
     if (screen === 'title' && !splash) maybeShowIosHint();

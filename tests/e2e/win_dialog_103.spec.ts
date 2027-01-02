@@ -35,3 +35,37 @@ for (const [name, open, close] of [
       await expect(page.getByTestId('victory')).toBeVisible();
       expect(await covered(page)).toBe(0);
     });
+
+// K-260101-441: bảng bé tự mở lúc đồng đội thắng. Chơi chung không dừng ván; ở đây gọi thắng trong lúc bảng đang mở (cùng đường `completeLevel`).
+const hud = (page: Page, call: string) => page.evaluate(`window.__mca.hud().${call}`);
+
+for (const [name, open, panel] of [
+  ['bảng nhiệm vụ', (p: Page) => hud(p, 'openQuestBoard()'), '.qb-panel'],
+  ['bản đồ phóng to', (p: Page) => hud(p, 'toggleMap(true)'), '[data-testid="map-full"]'],
+] as const)
+  test(`${name} đang mở lúc thắng: tự đóng, nút màn thắng bấm được`, async ({ page }) => {
+    test.setTimeout(240_000);
+    await page.setViewportSize({ width: 667, height: 375 });
+    await newGameByKeyboard(page, 'Bao');
+    await expect.poll(() => page.evaluate(() => !!window.__mca?.hud())).toBe(true);
+    await open(page);
+    await expect(page.locator(panel)).toBeVisible();
+    await run(page, 'await app.completeLevel()');
+    await expect(page.getByTestId('victory')).toBeVisible();
+    await expect(page.locator(panel)).toHaveCount(0);
+    expect(await covered(page)).toBe(0);
+  });
+
+test('góc phụ huynh đang mở lúc thắng: không đè, đóng xong thì màn thắng hiện trọn', async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.setViewportSize({ width: 667, height: 375 });
+  await newGameByKeyboard(page, 'Bao');
+  await run(page, 'app.pause(); app.openParent()');
+  await expect(page.getByTestId('parent-close')).toBeVisible();
+  await run(page, 'await app.completeLevel()');
+  await expect.poll(() => run(page, 'return app.store.get().screen')).toBe('victory');
+  await expect(page.getByTestId('victory')).toHaveCount(0);
+  await page.getByTestId('parent-close').click();
+  await expect(page.getByTestId('victory')).toBeVisible();
+  expect(await covered(page)).toBe(0);
+});

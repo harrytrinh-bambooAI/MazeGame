@@ -133,7 +133,10 @@ export class IdbStorage implements StorageAdapter {
   }
 
   async exportData(): Promise<SaveData> {
-    const tx = this.db.transaction([...STORE_NAMES], 'readonly');
+    return this.readAll(this.db.transaction([...STORE_NAMES], 'readonly'));
+  }
+
+  private async readAll(tx: IDBTransaction): Promise<SaveData> {
     const out = emptySaveData();
     await Promise.all(
       STORE_NAMES.map(async (s) => {
@@ -143,18 +146,30 @@ export class IdbStorage implements StorageAdapter {
     return out;
   }
 
+  private putAll(tx: IDBTransaction, data: SaveData) {
+    for (const n of STORE_NAMES) {
+      const os = tx.objectStore(n);
+      os.clear();
+      for (const v of data[n]) os.put(v, recordKey(n, v as never));
+    }
+  }
+
   async replaceAll(data: SaveData) {
+    await this.write([...STORE_NAMES], (tx) => this.putAll(tx, data), 'strict');
+  }
+
+  async rewrite(next: (current: SaveData) => SaveData | undefined) {
+    let written = false;
     await this.write(
       [...STORE_NAMES],
-      (tx) => {
-        for (const n of STORE_NAMES) {
-          const os = tx.objectStore(n);
-          os.clear();
-          for (const v of data[n]) os.put(v, recordKey(n, v as never));
-        }
+      async (tx) => {
+        const data = next(await this.readAll(tx));
+        if (data) this.putAll(tx, data);
+        written = !!data;
       },
       'strict',
     );
+    return written;
   }
 
   async getMeta<T>(key: string) {

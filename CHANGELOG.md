@@ -4,7 +4,21 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Bản tải nhẹ hơn khoảng 27 MB: nén lại hình PNG, từng điểm ảnh giữ nguyên; lần dựng hình sau cũng nén kiểu này (K-260101-449).
+- Nội bộ (bản 1.0.3): soát sàn Lâu Đài ở Làng, sàn trong game đúng màu thiết kế nên giữ nguyên; spec Làng v1.04 ghi rõ ô nào dùng để đo (K-260101-452).
+- Kiểm thử: chạy nhóm bài bắt buộc trước phát hành, sửa 6 chỗ bài đo sai — game không đổi (K-260101-432).
+- Kiểm thử: bài phòng có máy bản 1.0.2 tạo bé đúng hai bước; thêm bài Xe Mỏ đi thật (dở, cho 1.0.4) — game không đổi (K-260101-432).
+- Bài kiểm chơi chung theo luật mới: dùng hai món khác nhau cùng lúc thì cả hai đều chạy, mỗi món trừ đúng một (K-260101-418).
+- Máy cảm ứng: đặt ngón ngay cạnh ô vật phẩm (ngoài nút) rồi kéo thì bé đi, ô không còn giành mất ngón (K-260101-453).
+- Giữ Cổng / Giữ Đèn: ô đứng hiện đúng mặt bé đã đổi nghề, không còn ra mặt bé khác.
+- Chơi chung: bạn vừa nhường vai đội trưởng thì đồng hồ Lối chơi của Pháp Sư vẫn đếm tiếp, không đứng yên (K-260101-440).
+- Bài kiểm Làng: xét đè đúng vòng cần ảo đang hiện lúc nghỉ (K-260101-430).
+- Bài kiểm Làng chơi chung: dời được bé ở máy khách và lấy đúng mã phòng (K-260101-430).
+- Bài kiểm Làng: đo viền lối theo tiêu chí mới, thêm lượt ra mê cung rồi về Làng (K-260101-430).
+- Kiểm thử: thêm công tắc `PW_GPU=1` để bài tự động vẽ bằng GPU khi máy bận (mặc định tắt, game không đổi) (K-260101-432).
+- Kiểm thử: bài trình duyệt mới cho luật hai ô vật phẩm (chờ theo loại bình, món còn tác dụng không trừ) và sửa bài hồi bình.
+- Chơi chung: đang mở bảng nhiệm vụ lúc đội thắng thì bảng tự đóng; đang ở góc phụ huynh thì đóng xong mới hiện màn thắng, không còn đè nút.
 - Thêm bài tự kiểm cho 1.0.3: Kích Phép tầng 3, tắt tầng 4, câu thẻ khoá, hình bé theo giới, hệ mặc định tắt (K-260101-444).
+- Sửa lỗi lưu: đang lấy bản lưu của một bé từ máy chủ về thì việc bé khác (hay chính bé) vừa làm không còn bị mất.
 - Lối Phép tầng 3: cứ 2 lần tung chiêu phép kia mới tự bắn; đồng hồ trên góc đếm đúng từng lần, chơi chung hai máy thấy như nhau.
 - Bộ đo cân bằng thêm phép đo đợt quái thường và thử số Lối, dùng để soát sức đánh của Pháp Sư (game chưa đổi).
 - Chơi chung: hộp thoại kết truyện hay thẻ hướng dẫn không còn đè lên màn thắng; đọc xong thì màn thắng hiện trọn.
