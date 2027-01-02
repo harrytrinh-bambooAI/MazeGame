@@ -111,6 +111,7 @@ async function lobbyWith(quests: readonly CoopQuest[], { unlocked = ['crystal_mi
     party6: false,
     partyCap: 3,
     toast: () => {},
+    collectLate: () => {},
   };
   hooks.slots = [];
   let tree: unknown;

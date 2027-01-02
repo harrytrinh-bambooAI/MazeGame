@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ: sửa bài kiểm sảnh chọn nhiệm vụ đội đang đỏ vì ứng dụng giả thiếu một hàm mới (K-260101-309).
 - Nội bộ (bản 1.0.3): bài luật cho nhiệm vụ đội «Gương Nhật Nguyệt» (1 tới 6 bé, hai đĩa trong 1,5 giây với hai bé bất kỳ, đổi đội trưởng lúc đang gạt dở, bạn rớt ở mọi bước, cỡ tin mạng) (K-260101-309, N11).
 - Nội bộ (bản 1.0.3): bài luật cho hai nhiệm vụ đội «Cầu Gãy» và «Tường Đổi Chỗ» (1 tới 6 bé, bạn rớt ở mọi bước, ngã, tường đã neo thấy đúng trên máy vào sau, cỡ tin mạng) (K-260101-309, N10).
 - Nhiệm vụ đội ba vùng và Xe Mỏ (bản 1.0.3): chạm vào vật của vai bạn thì vật rung nhẹ trên máy của mình; tắt khi bật giảm chuyển động (K-260101-309, N8).
