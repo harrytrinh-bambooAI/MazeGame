@@ -118,7 +118,8 @@ describe('GET / PUT save', () => {
     const big = { blob: 'x'.repeat(600 * 1024) };
     expect((await reg('Kem', { save: big }).catch(() => ({ status: 413 }))).status).toBe(413); // server ngắt kết nối sau 413: client có thể thấy EPIPE
     const { body } = await reg('Kem');
-    expect((await put(body.id, body.token, { save: big, updatedAt: 9 }).catch(() => ({ status: 413 }))).status).toBe(413);
+    const huge = { blob: 'x'.repeat(4 * 1024 * 1024) }; // PUT nhận thân thường tới 4 MB (K-260101-451)
+    expect((await put(body.id, body.token, { save: huge, updatedAt: 9 }).catch(() => ({ status: 413 }))).status).toBe(413);
     expect((await (await call(`/${body.id}`)).json()).save).toBeNull();
   });
 });

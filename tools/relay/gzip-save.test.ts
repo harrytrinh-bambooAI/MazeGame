@@ -66,9 +66,10 @@ describe('phía máy chủ', () => {
     expect((await a.put(ok))[1].saved).toBe(true);
   });
 
-  it('thân thường quá 512 KB vẫn 413 như cũ', async () => {
+  it('PUT thân thường: đã xác thực thì nhận tới 4 MB (K-260101-451), quá thì 413', async () => {
     const a = await account();
-    expect((await a.put(JSON.stringify({ save: { p: 'a'.repeat(600 * 1024) }, updatedAt: 10 })))[0]).toBe(413);
+    expect((await a.put(JSON.stringify({ save: { saveVersion: 6, p: 'a'.repeat(600 * 1024) }, updatedAt: 10 })))[1].saved).toBe(true);
+    expect((await a.put(JSON.stringify({ save: { saveVersion: 6, p: 'a'.repeat(4 * 1024 * 1024) }, updatedAt: 11 })))[0]).toBe(413);
   });
 
   it('hàm Vercel: req.body là Buffer nén (application/octet-stream) vẫn nhận', async () => {
