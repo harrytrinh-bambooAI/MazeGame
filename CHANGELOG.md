@@ -3,6 +3,9 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Làng (bản 1.0.3): có lối sáng dẫn tới cổng của mục tiêu hiện tại (khung mục tiêu chỉ đúng cổng đó), mỗi khu một thảm màu và một biển hình; tên NPC không còn bị khung và nút che (K-260101-315, #60).
+- Đang chơi (bản 1.0.3): vào trận boss có thẻ hình + tên boss 1,5 giây (không dừng game, không che nút); ở hang boss thanh máu hiện từ đầu; bật giảm chuyển động thì chỉ còn thanh máu (K-260101-315, #58).
+- Đang chơi (bản 1.0.3): vàng bay vào ô vàng và cộng dồn «+N», đồ bay về nút Balo thay cho dòng chữ; lên cấp có vòng sáng, cột sáng và số cấp to; bật giảm chuyển động thì hiện đứng yên (K-260101-315, #63).
 - Mẫu thiết kế (bản 1.0.3): thẻ giới thiệu boss 1,5 giây, có hình và tên boss, không che nút và không dừng game (chưa nối vào game) (K-260101-298, #58).
 - Hình mới và mẫu thiết kế cho Làng (bản 1.0.3): 12 biển khu, thảm màu mỗi khu, lối sáng dẫn tới cổng (hình đã sẵn, chưa nối vào game) (K-260101-298, #60).
 - Mẫu thiết kế (bản 1.0.3): vàng và đồ bay vào ô vàng, nút Balo thay cho chữ; lên cấp có vòng sáng trên nhân vật và số cấp to (chưa nối vào game) (K-260101-298, #63).

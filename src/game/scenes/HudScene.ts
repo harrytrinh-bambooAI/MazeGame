@@ -12,7 +12,7 @@ import Phaser from 'phaser';
 import { pendingRitual } from '@/domain/character/skills';
 import { talentLaneOf, talentPendingRitual, talentQuestsFor, talentTreeOf } from '@/domain/character/talents';
 import { atkFrame, attackPopupInfo, kitIconFrame, HOVER_MS, hideSkillPopup, hideSkillPopupGrace, lockedPopupInfo, showSkillPopup, skillPopupInfo, type PopupInfo } from '@/app/skillPopupApi';
-import type { App } from '@/app/App';
+import type { App, AppEvents } from '@/app/App';
 import { expToNext } from '@/domain/character/progression';
 import { Tile } from '@/sim/grid';
 import { mapSpecials, paintMapPixels } from '../view/minimapPixels';
@@ -21,7 +21,7 @@ import { mapFull, type MapLive } from '@/app/mapFullApi';
 import { buildMapScreen } from '../mapScreen';
 import { quickObjective, raceKindOf } from '@/domain/race';
 import { pathRegions, playingStage } from '@/domain/story/journeyView';
-import { goalIcons, questChips, questSummary } from '../hudGoals';
+import { goalIcons, villageObjective, questChips, questSummary } from '../hudGoals';
 import { questKeyText, regionKeyName } from '@/domain/regionKeys';
 import { questBoard, QUEST_REGION_ICON, type QuestBoardStory } from '@/app/questBoardApi';
 import { charPanel } from '@/app/charPanelApi';
@@ -58,6 +58,10 @@ import { doorNeedsKey, KEY_ICON, pickupChip, teamBag, type PickupChip } from '..
 import { KEY_SPRITE } from '../view/LevelView';
 import type { MazeScene } from './MazeScene';
 import { underUi } from '../view/underUi';
+import { FLY, LootFly } from '../view/lootFly';
+import { LootFlyView } from '../view/lootFlyView';
+import { cardSpot } from '../view/bossCard';
+import { BossCardView } from '../view/bossCardView';
 
 /** Màn đua cố định (không tính "Nhanh" — đó là mê cung thật, vẫn cần mục tiêu tìm cổng). */
 /** Nút DOM trong suốt phủ icon HUD (AC-E1-3-4/-17): nhận chạm, cạnh ≥ 44 CSS px. */
@@ -118,6 +122,11 @@ export class HudScene extends Phaser.Scene {
   private powerVal = -1;
   private powerTween?: Phaser.Tweens.Tween;
   private goldText!: Phaser.GameObjects.Text;
+  private loot!: LootFly;
+  private lootView!: LootFlyView;
+  private bossCardView: BossCardView | null = null;
+  /** Bề rộng tối đa của chữ ô vàng (tới icon chìa). */
+  private goldMaxW = 0;
   private keyText!: Phaser.GameObjects.Text;
   /** Vị trí ô chìa (toạ độ HUD) — chip nhặt của đội bay về đây (PD-475). */
   private keyAt = { x: 0, y: 0 };
@@ -377,6 +386,7 @@ export class HudScene extends Phaser.Scene {
     this.hud6 = !!sess && sess.party6 && bigParty(this.maze.party!.info.party);
     this.t6 = undefined;
     this.bossBar = undefined;
+    this.bossCardView = null; // dựng lại HUD: thẻ đang hiện thì bỏ, không phát lại
     this.bigMap = false;
     this.mini = undefined;
     this.measureCanvas();
@@ -531,6 +541,8 @@ export class HudScene extends Phaser.Scene {
     this.coinIcon = st(this.icon(130, 122, 'coin', 24));
     this.goldText = st(this.text(148, 122, 19, '#FFD23F').setOrigin(0, 0.5));
     st(this.keyIcon(keyX, 122, 24));
+    this.goldMaxW = keyX - 16 - 148;
+    this.buildLoot();
     this.keyText = st(this.text(keyX + 18, 122, 19, '#9BFF3C').setOrigin(0, 0.5));
     this.keyAt = { x: L - 20 + keyX, y: T - 18 + 122 };
     this.gaugeG = st(this.add.graphics());
@@ -787,6 +799,69 @@ export class HudScene extends Phaser.Scene {
       return;
     }
     this.tweens.add({ targets: c, y, duration: 650, ease: 'Cubic.easeOut', onComplete: () => this.time.delayedCall(450, () => c.destroy()) });
+  }
+
+  /** #63: nghe thưởng / lên cấp của bé này; mỗi lần vào màn một bộ mới, rời màn là xoá hết. */
+  private buildLoot() {
+    const calm = () => !!this.app.store.get().settings.reduceMotion;
+    this.loot = new LootFly(() => {
+      if (calm()) return;
+      if (this.touchOn && this.touchUi?.bagRect()) this.touchUi.bumpBag();
+      else this.tweens.add({ targets: this.lvChip, scale: 1.08, duration: FLY.bumpMs / 2 - 10, yoyo: true });
+    });
+    this.lootView = new LootFlyView(this, RES * this.K);
+    const offLoot = this.app.bus.on('loot', (e) => this.onLoot(e));
+    const offLevel = this.app.bus.on('levelUp', (e) => this.loot.level(e.level));
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      offLoot();
+      offLevel();
+    });
+  }
+
+  /** HUD đơn vị cho 1 px CSS. */
+  private get cssUnit(): number {
+    return this.W / this.canvasRect.width;
+  }
+
+  /** Giữa cạnh dưới nút Balo (toạ độ HUD); null = không có nút Balo cảm ứng. */
+  private bagSpot(): { x: number; y: number } | null {
+    const r = this.touchOn ? this.touchUi?.bagRect() : null;
+    if (!r) return null;
+    const q = this.fromCss(r);
+    return { x: q.x + q.w / 2, y: q.y + q.h };
+  }
+
+  private onLoot(e: AppEvents['loot']) {
+    const cam = this.maze.cameras.main;
+    const at = e.at ?? this.maze.world.hero.pos;
+    const sx = (at.x - cam.worldView.x) * (this.W / cam.worldView.width);
+    const sy = (at.y - cam.worldView.y) * (this.H / cam.worldView.height);
+    const o = this.statusC!;
+    const coin = this.coinIcon as Phaser.GameObjects.Image;
+    const chip = { x: o.x + this.lvChip.x, y: o.y + this.lvChip.y };
+    const bag = this.bagSpot();
+    this.loot.add(
+      { x: sx, y: sy, gold: e.gold, items: e.items },
+      { k: this.cssUnit, gold: { x: o.x + coin.x, y: o.y + coin.y }, bag: bag ?? chip, ...(bag ? {} : { chip }), frameRight: o.x + 20 + this.panelW, reduce: !!this.app.store.get().settings.reduceMotion },
+    );
+  }
+
+  private updateLoot(gold: number) {
+    if (!this.maze.frozen) this.loot.step(this.game.loop.delta);
+    const calm = !!this.app.store.get().settings.reduceMotion;
+    const pop = this.loot.goldLabel();
+    this.goldText.setText(pop ?? gold.toLocaleString('vi-VN'));
+    const fit = Math.min(1, this.goldMaxW / Math.max(1, this.goldText.width));
+    this.goldText.setScale(fit * this.loot.goldScale(calm));
+    const k = this.cssUnit;
+    this.lootView.draw(this.loot, k);
+    const look = this.loot.levelLook(calm);
+    if (!look) return this.lootView.drawLevel(0, null, 0, 0, 0, k);
+    const wide = this.canvasRect.width >= 900 ? 1.1 : 1;
+    const boss = this.bossCover().top; // 0 = không có thanh trùm
+    const bag = this.bagSpot();
+    const y = boss ? (boss + 22) * k : (bag?.y ?? this.T + 40 * k) + 36 * k;
+    this.lootView.drawLevel(this.loot.levelN, look, bag?.x ?? this.cx, y, (boss ? 40 : 60) * wide, k);
   }
 
   /** Chơi chung mỗi khung hình: ô bạn đồng đội, trạng thái nút Giúp, 📡 khi ảnh của host chậm. */
@@ -1183,6 +1258,12 @@ export class HudScene extends Phaser.Scene {
   }
 
   /** Khung các mảng HUD (CSS px) — test kiểm nút cảm ứng không đè HUD. */
+  /** #60: mọi khung HUD và nút trên màn (px CSS) mà nhãn NPC phải né. */
+  blockRects(): Rect[] {
+    const g = this.touchOn ? this.touchUi?.geometry() : null;
+    return [...this.panelRects().map((p) => p.r), ...(this.touchOn ? (this.touchUi?.buttonRects().map((b) => b.r) ?? []) : []), ...(g && g.rest.w > 8 && g.rest.h > 0 ? [g.rest] : [])];
+  }
+
   panelRects(): { id: string; r: Rect; cards?: number }[] {
     const out: { id: string; r: Rect; cards?: number }[] = [
       { id: 'status', r: this.toCss(this.L, this.T, this.panelW, 128) },
@@ -1495,10 +1576,10 @@ export class HudScene extends Phaser.Scene {
     const b = this.maze.world.boss;
     const bar = this.bossBar;
     if (!b || !bar) return;
-    const show = b.state !== 'dormant' && b.alive;
+    const show = (b.state !== 'dormant' || this.maze.isBossHang) && b.alive; // AC-103G-58-2: hang hiện từ đầu
     bar.g.setVisible(show);
     bar.name.setVisible(show);
-    const tip = show ? b.allTip(this.maze.world) : null;
+    const tip = show && b.state !== 'dormant' ? b.allTip(this.maze.world) : null;
     bar.tip.setVisible(!!tip);
     if (tip) bar.tip.setText(tip);
     if (!show) return;
@@ -1510,6 +1591,45 @@ export class HudScene extends Phaser.Scene {
     for (const th of b.spec.phases) g.lineStyle(2, 0xffffff, 0.8).lineBetween(x + w * th, y - 3, x + w * th, y + 17); // mốc giai đoạn
     const label = b.state === 'phase_change' ? 'BIẾN HÌNH!' : b.exposed ? 'LÕI LỘ — ĐÁNH NGAY!' : `${b.displayName} · Lv ${b.level} · Giai đoạn ${b.phase}`;
     bar.name.setText(label).setColor(b.exposed ? '#FFD23F' : '#FFFFFF');
+  }
+
+  /** AC-103G-58: thẻ boss 1,5 s; giảm chuyển động thì không hiện. Đồng hồ đứng theo ván. */
+  private updateBossCard() {
+    const b = this.maze.world.boss;
+    if (!b) return;
+    const k = this.cssUnit;
+    if (this.maze.takeBossCard() && !this.app.store.get().settings.reduceMotion) {
+      const color = this.app.content.regionById.get(this.maze.world.level.regionId)?.gateColor ?? '#FFFFFF';
+      this.bossCardView?.destroy();
+      this.bossCardView = new BossCardView(
+        this,
+        { atlas: b.spec.atlas, frame: b.id === 'moss_bear' ? 'idle_side/00' : 'idle_down/00', name: b.displayName, color: parseInt(color.slice(1), 16) },
+        this.bossCardSpot(),
+        k,
+        RES * this.K,
+      );
+      return;
+    }
+    if (!this.bossCardView) return;
+    if (!b.alive) {
+      this.bossCardView.destroy();
+      this.bossCardView = null;
+    } else if (!this.bossCardView.step(this.maze.frozen ? 0 : this.game.loop.delta, k)) this.bossCardView = null;
+  }
+
+  private bossCardSpot() {
+    const c = this.canvasRect;
+    const u = this.cssUnit;
+    const rel = (r: Rect): Rect => ({ x: r.x - c.left, y: r.y - c.top, w: r.w, h: r.h });
+    const g = this.touchOn ? this.touchUi?.geometry() : null;
+    const at = this.t6?.at;
+    return cardSpot({
+      w: c.width,
+      h: c.height,
+      safeB: this.B / u,
+      touch: g ? { rest: rel(g.rest), cluster: rel(g.cluster), lefty: g.lefty } : null,
+      grid: at ? { l: at.x / u, r: at.x / u + 103 } : null,
+    });
   }
 
   private updateHint() {
@@ -2140,7 +2260,7 @@ export class HudScene extends Phaser.Scene {
       }
     }
     this.hpText.setText(h.gearShield > 0 && h.gearShieldUntil > w.time ? `${Math.ceil(h.hp)} / ${h.maxHp} (+${Math.ceil(h.gearShield)})` : `${Math.ceil(h.hp)} / ${h.maxHp}`);
-    this.goldText.setText((c?.gold ?? 0).toLocaleString('vi-VN'));
+    this.updateLoot(c?.gold ?? 0);
     this.keyText.setText(`× ${teamBag(w).keys}`); // kho đội: chìa của cả đội (n=1 = chìa của bé)
     this.updateSkillSlots();
     if (this.maze.party) this.updateParty();
@@ -2148,11 +2268,12 @@ export class HudScene extends Phaser.Scene {
     const quick = raceKindOf(w.level.id) === 'quick';
     const locked = quick ? w.doors.filter((d) => w.grid.get(d.tx, d.ty) === Tile.Door).length : 0;
     const full = !!this.app.store.get().settings.fullGoalText;
-    const mainFull = raceObjective(w.level.id) ?? (quick ? quickObjective(locked, w.partyKeys) : w.mainObjective());
+    const gate = w.level.id === 'village' ? this.maze.villageGate : undefined;
+    const mainFull = raceObjective(w.level.id) ?? (quick ? quickObjective(locked, w.partyKeys) : gate !== undefined ? villageObjective(this.app.content.regionById.get(gate ?? '')?.name) : w.mainObjective());
     // Chữ đầy đủ (công tắc Cài đặt) hoặc câu đọc to / aria-label; mặc định hàng icon + số (màn đua / Nhanh đã là icon sẵn).
     this.objFullText = mainFull;
     const doorsLeft = w.doors.filter((d) => w.grid.get(d.tx, d.ty) === Tile.Door).length;
-    const mainIcons = raceObjective(w.level.id) ?? (quick ? quickObjective(locked, w.partyKeys) : goalIcons({ village: w.level.id === 'village', boss: !!w.boss?.alive, locked: doorsLeft, keys: teamBag(w).keys }));
+    const mainIcons = raceObjective(w.level.id) ?? (quick ? quickObjective(locked, w.partyKeys) : goalIcons({ village: w.level.id === 'village', boss: !!w.boss?.alive, locked: doorsLeft, keys: teamBag(w).keys, ...(gate !== undefined ? { gate } : {}) }));
     // Mục tiêu dạng icon: 🔑 thay bằng khoảng trống em + hình chìa từ atlas đặt đúng chỗ (chữ không nhúng được ảnh).
     const keyAtIcon = mainIcons.includes('🔑');
     const keysNow = teamBag(w).keys;
@@ -2269,6 +2390,7 @@ export class HudScene extends Phaser.Scene {
     this.updateRoleMark(w);
     this.updateStealthMark(w);
     this.updateBossBar();
+    this.updateBossCard();
 
     const near = h.state !== 'down' ? w.nearbyInteractable() : null;
     const LABELLED: Record<string, string> = { beacon: '', rotor: 'Xoay một nấc · ', node: 'Bật số ', spawner: 'Đóng cổng · ', anchor: 'Bật điểm neo · ' };

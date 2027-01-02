@@ -68,6 +68,9 @@ import { haptic } from '@/app/haptics';
 import { getPotionPick } from '@/app/potionPick';
 import { FogView } from '../view/FogView';
 import { FxView } from '../view/FxView';
+import { LevelGlow } from '../view/levelGlow';
+import { BossCardGate } from '../view/bossCard';
+import { pathGate, type Box } from '../view/villageArt';
 import { CombatFeel } from '../view/CombatFeel';
 import { trialAllowed, trialSkillFor } from '../skillTrial';
 import { addDummies, DUMMY_ID, pinDummies, PRACTICE_ID } from '@/sim/practice';
@@ -187,6 +190,12 @@ export class MazeScene extends Phaser.Scene {
   private sfx!: Sfx;
   private acc = 0;
   private paused = false;
+  private levelGlow: LevelGlow | undefined;
+  /** #58: thẻ boss một lần trong ván (giữ ở cảnh, HUD dựng lại không phát lại). */
+  private bossCard = new BossCardGate();
+  /** #60: cổng của mục tiêu bé này (null = không trỏ cổng mở nào); tính lại mỗi 0,2 s. */
+  villageGate: string | null | undefined;
+  private villageMs = 0;
   /** «Giữ Cổng»: ván đã thắng và đã xử lý (thưởng nhận một lần). */
   private holdWon = false;
   /** Đang xem bản đồ lớn (HUD) — dừng mô phỏng như tạm dừng nhưng không mở bảng Dừng. */
@@ -291,6 +300,10 @@ export class MazeScene extends Phaser.Scene {
     this.acc = 0;
     this.paused = false;
     this.mapPaused = false;
+    this.levelGlow = undefined;
+    this.bossCard = new BossCardGate();
+    this.villageGate = undefined;
+    this.villageMs = 200;
     this.finished = false;
     this.holdWon = false;
     data.app.store.set({ holdEnd: null });
@@ -526,7 +539,10 @@ export class MazeScene extends Phaser.Scene {
         this.acc = 0;
         clearCartLane();
       }),
-      app.bus.on('levelUp', () => this.onLevelUp()),
+      app.bus.on('levelUp', () => {
+        this.onLevelUp();
+        this.levelLight();
+      }),
       app.bus.on('characterChanged', () => this.refreshStats()),
       app.bus.on('saveNow', () => this.saveProgress()),
       app.bus.on('cheat', (c) => {
@@ -720,6 +736,43 @@ export class MazeScene extends Phaser.Scene {
     return { kind, goalKey: `${goalKey}|${kind}`, sig: `${locked}|${w.partyKeys}|${qsig}|${this.nudgeMinAlive}` };
   }
 
+  /** Hang boss (`boss:<vùng>…`): thanh máu + thẻ boss có ngay từ đầu. */
+  get isBossHang(): boolean {
+    return this.data_.levelId.startsWith('boss:');
+  }
+
+  takeBossCard(): boolean {
+    return this.bossCard.take();
+  }
+
+  /** AC-103G-60-1/3/6: lối sáng theo mục tiêu của bé trên máy này (không gửi mạng) + nhãn NPC né HUD. */
+  private updateVillage(dt: number) {
+    const v = this.levelView?.village;
+    if (!v) return;
+    const reduce = !!this.app.store.get().settings.reduceMotion;
+    if ((this.villageMs += dt) >= 200) {
+      this.villageMs = 0;
+      this.villageGate = pathGate(this.app.storyHint().region, this.app.character?.unlockedRegions ?? []);
+      v.setGate(this.villageGate);
+      this.placeVillageLabels(v);
+    }
+    v.update(dt, reduce);
+  }
+
+  private placeVillageLabels(v: NonNullable<LevelView['village']>) {
+    const cam = this.cameras.main;
+    const c = this.game.canvas.getBoundingClientRect();
+    const hud = this.scene.get('Hud') as HudScene | undefined;
+    const blocks: Box[] = hud?.scene.isActive() ? hud.blockRects() : [];
+    const scale = c.width / cam.worldView.width;
+    v.placeLabels(blocks, (x, y) => ({ x: c.left + (x - cam.worldView.x) * scale, y: c.top + (y - cam.worldView.y) * scale }), scale, this.world.hero.pos);
+  }
+
+  /** Ván đang đứng (tạm dừng / Balo / bản đồ lớn) — chơi chung thì không đứng được cho cả đội. */
+  get frozen(): boolean {
+    return (this.paused || this.mapPaused) && (!this.party || (isHoldLevel(this.data_.levelId) && this.holdAlone() && this.party.isHost));
+  }
+
   override update(_time: number, delta: number) {
     // Giờ tường thật giữa 2 khung (delta của Phaser bị làm mượt/chặn trần khi máy giật nên không dùng).
     const nowMs = performance.now();
@@ -733,7 +786,9 @@ export class MazeScene extends Phaser.Scene {
     this.engineFx.update(this.world.time);
     // Chơi một mình: tạm dừng/bản đồ lớn dừng sim như xưa. Chơi chung: sim host KHÔNG dừng được cho cả đội (chỉ bé đó đứng yên).
     // «Giữ Cổng» một ghế (kể cả trong phòng, hoặc bạn đã rời hẳn) dừng được như chơi một mình (AC-102-8-1).
-    if ((this.paused || this.mapPaused) && (!this.party || (isHoldLevel(this.data_.levelId) && this.holdAlone() && this.party.isHost))) return;
+    if (this.frozen) return;
+    if (!client || client.ready) this.bossCard?.look(this.isBossHang, this.world.boss);
+    this.updateVillage(delta);
     this.playMs += real;
     const t0 = performance.now();
     let alpha: number;
@@ -1111,6 +1166,7 @@ export class MazeScene extends Phaser.Scene {
     this.fx.syncTethers(this.world.enemies);
     this.fx.syncHeroShots(this.world.heroShots, alpha, (seat) => this.world.heroes[seat]?.weapon);
     this.fx.update(now);
+    this.levelGlow?.update(this.game.loop.delta, this.heroView.sprite.x, this.heroView.sprite.y);
     this.beasts.sync(this.world, alpha);
     if (this.shadows.length) this.shadows = this.shadows.filter((x) => this.world.time < x.until || (x.s.destroy(), false));
     this.feel.frame();
@@ -1435,11 +1491,10 @@ export class MazeScene extends Phaser.Scene {
         if (!this.credited(ev.credit)) break;
         const eliteDiff = ev.elite ? this.world.level.quests?.find((q) => q.id === this.world.level.spawns.find((x) => x.id === ev.spawnId)?.questId)?.difficulty : undefined; // K-251: mức ⭐ tinh anh theo nhiệm vụ (không có = Dễ)
         void app
-          .claim({ kind: 'enemy', key: this.key(ev.spawnId), enemyId: ev.enemyId, level: ev.level, elite: ev.elite, ...(eliteDiff ? { difficulty: eliteDiff } : {}), ...(ev.rewardPct !== undefined ? { rewardPct: ev.rewardPct } : {}), ...(ev.noLoot ? { noLoot: true } : {}) })
+          .claim({ kind: 'enemy', key: this.key(ev.spawnId), enemyId: ev.enemyId, level: ev.level, elite: ev.elite, ...(eliteDiff ? { difficulty: eliteDiff } : {}), ...(ev.rewardPct !== undefined ? { rewardPct: ev.rewardPct } : {}), ...(ev.noLoot ? { noLoot: true } : {}) }, undefined, replay ? 'silent' : { x: ev.x, y: ev.y })
           .then((r) => {
             if (!r || r.duplicate) return;
             fx.number(ev.x, ev.y - 24, `+${r.exp} EXP`, '#9BFF3C');
-            if (r.gold) this.time.delayedCall(180, () => fx.number(ev.x + 20, ev.y - 10, `+${r.gold} vàng`, '#FFD23F'));
             sfx.coin();
           });
         break;
@@ -1519,10 +1574,9 @@ export class MazeScene extends Phaser.Scene {
         }
         fx.burst(ev.x, ev.y, 0xffd23f, 18);
         void app
-          .claim({ kind: 'chest', key: this.key(ev.spawnId), regionId: this.world.level.regionId, level: this.world.level.level })
+          .claim({ kind: 'chest', key: this.key(ev.spawnId), regionId: this.world.level.regionId, level: this.world.level.level }, undefined, { x: ev.x, y: ev.y })
           .then((r) => {
             if (!r || r.duplicate) return;
-            fx.number(ev.x, ev.y - 20, `+${r.gold} vàng`, '#FFD23F', true);
             this.time.delayedCall(200, () => fx.number(ev.x, ev.y, `+${r.exp} EXP`, '#9BFF3C'));
           });
         break;
@@ -1771,6 +1825,7 @@ export class MazeScene extends Phaser.Scene {
       case 'bossAwake':
         app.toast(`${ev.name} thức giấc! Đi ra khỏi vùng cam để né đòn.`, 'warn');
         this.shake(400, 0.006);
+        this.bossCard?.awake();
         this.events.emit('bossAwake');
         break;
       case 'bossHit': {
@@ -1824,11 +1879,10 @@ export class MazeScene extends Phaser.Scene {
         app.toast(purifyToast(ev.bossId, this.world.boss?.displayName ?? 'Boss'), 'level'); // S2-b MINE-18: lời báo theo từng boss
         for (const b of purifyBursts(ev.bossId)) this.fx.burst(ev.x, ev.y, b.color, b.count); // S3-b SWAMP-18: sương tím → đốm sáng
         if (!this.credited(ev.credit)) break;
-        void app.bossDefeated({ bossId: ev.bossId, key: this.key(ev.spawnId), regionId: this.world.level.regionId, level: ev.level, ...(ev.difficulty ? { difficulty: ev.difficulty } : {}) }).then((r) => {
+        void app.bossDefeated({ bossId: ev.bossId, key: this.key(ev.spawnId), regionId: this.world.level.regionId, level: ev.level, ...(ev.difficulty ? { difficulty: ev.difficulty } : {}) }, undefined, undefined, { x: ev.x, y: ev.y }).then((r) => {
           if (!r || fx.dead) return; // đã qua màn: không chỉ cổng của màn cũ lên màn mới
           if (r.pendingRegion) this.showExitGuide(r.pendingRegion);
           fx.number(ev.x, ev.y - 60, `+${r.exp} EXP`, '#9BFF3C', true);
-          this.time.delayedCall(250, () => fx.number(ev.x, ev.y - 30, `+${r.gold} vàng`, '#FFD23F', true));
         });
         break;
       case 'hint':
@@ -2259,6 +2313,13 @@ export class MazeScene extends Phaser.Scene {
     s.setHero({ ...hero, lv: char.level }, sum);
   }
 
+  /** AC-103G-63-3: vòng sáng + cột sáng trên nhân vật của bé này. */
+  private levelLight() {
+    const cam = this.cameras.main;
+    const css = this.game.canvas.getBoundingClientRect().width || cam.width;
+    (this.levelGlow ??= new LevelGlow(this)).start(cam.worldView.width / css, !!this.app.store.get().settings.reduceMotion);
+  }
+
   private onLevelUp() {
     const char = this.app.character;
     if (!char) return;
@@ -2270,7 +2331,7 @@ export class MazeScene extends Phaser.Scene {
       const k = kitCombat(this.app.content, char.classId, char.level, talentEffectsOf(this.app.content, char.classId, char.flags, kitWeaponOf(this.app.content, char, this.app.service.view(char.id)?.items ?? new Map())));
       if (k) h.applyKit(k); // chí mạng tăng theo cấp
     }
-    this.fx.burst(h.pos.x, h.pos.y, 0xffd23f, 24);
+    if (!this.app.store?.get().settings.reduceMotion) this.fx.burst(h.pos.x, h.pos.y, 0xffd23f, 24);
     this.sfx.levelUp();
     this.shareSeat();
   }
