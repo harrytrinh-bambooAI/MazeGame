@@ -72,6 +72,15 @@ export function petSkins(content: Content, c: Pick<CharacterRecord, 'flags'>): C
   return content.pets.skins.map((s) => ({ id: s.id, name: s.name, icon: `skin_${s.id}`, owned: !!c.flags[s.flag], bonus: ACHIEVEMENT_BONUS.skin, how: sourceOf(content, s.flag, 'Nhiệm vụ của bạn đồng hành') }));
 }
 
+/** Danh hiệu ngoài bảng kỷ vật (không cộng chỉ số). Mục tiêu là hiện khi đã có; chưa có thì không nhắc (trò chưa mở không lộ trước). */
+const TITLES: readonly (readonly [flag: string, name: string])[] = [
+  ['title:nguoi_chuyen_thu', 'Người Đưa Thư'],
+  ['title:giu_den', 'Người Thắp Hai Đèn'], // PD-1067: nhiệm vụ đội «Hai Đèn»
+  [HOLD_TITLE_FLAGS.gate, 'Người Giữ Cổng'],
+  [HOLD_TITLE_FLAGS.lamp, 'Người Giữ Đèn'],
+];
+export const earnedTitles = (c: Pick<CharacterRecord, 'flags'>): { id: string; name: string; icon: string }[] => TITLES.filter(([f]) => c.flags[f]).map(([id, name]) => ({ id, name, icon: 'title_badge' }));
+
 /** Danh hiệu đang có (hiện dưới tên ở màn chọn người chơi). */
 export function titleOf(c: Pick<CharacterRecord, 'flags'>): string | null {
   if (c.flags['title:nguoi_mo_loi']) return 'Người Mở Lối';

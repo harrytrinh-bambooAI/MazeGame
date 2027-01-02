@@ -14,6 +14,12 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ (bản 1.0.2, Giữ Đèn): phòng và mạng nhận ván Giữ Đèn theo trò đang chọn; máy có Giữ Cổng mà thiếu Giữ Đèn không vào được ván Đèn, kể cả xin vào giữa ván; trò chưa mở cho bé (K-260101-240).
 - Nội bộ (bản 1.0.2, Giữ Đèn): trong ván đã thấy Đèn Trụ ba mức, hai đường có mũi chỉ, quái chờ đúng cửa, vòng sáng quanh Đèn, dấu trúng ở mép Đèn và hình Đèn trên đầu quái phá Đèn; Giữ Cổng hiện như cũ, chế độ vẫn khoá (K-260101-241).
 - Nội bộ (bản 1.0.2, Giữ Đèn): màn thắng, thua và câu dẫn trong ván đổi theo trò (hình Đèn Trụ, «Người Giữ Đèn», năm câu mới còn chờ thu giọng); Giữ Cổng như cũ, chế độ vẫn khoá (K-260101-241).
+- Nội bộ: chuyển bài kiểm danh hiệu Hai Đèn về đúng lớp để luật phân lớp sạch; game không đổi (K-260101-276).
+- Bật «giảm chuyển động»: nút bấm, vòng chỉ chỗ đặt ngón, dấu ✔ hướng dẫn và nút đóng không còn trượt hay nảy; vòng giữ nút đầy dần theo bốn nấc; bé và quái trúng đòn không chớp trắng mà ám màu cam đậm đứng yên (K-260101-276).
+- Nội bộ (bản 1.0.3): thêm bài kiểm trình duyệt cho công tắc giảm chuyển động, Balo và danh hiệu; bài nhiệm vụ đội kiểm danh hiệu theo cách tính thưởng.
+- Bản 1.0.3: Bộ sưu tập (mục Kỷ vật) hiện thêm các danh hiệu bé đã có: Người Thắp Hai Đèn, Người Đưa Thư, Người Giữ Cổng, Người Giữ Đèn.
+- Bản 1.0.3: mở Balo lần đầu không còn ô trống chờ hình bé (hình được nạp sẵn lúc vào chơi).
+- Bản 1.0.3: bật «Giảm chuyển động» trong game thì hiệu ứng trên màn hình cũng tắt như khi bật trong cài đặt máy; quái trúng đòn không còn chớp trắng, chỉ ngả màu cam nhạt đứng yên.
 - Giữ Cổng, Giữ Đèn (bản 1.0.2): đội trưởng mới là bạn vừa vào giữa ván thì máy chưa có trò cũng không còn thấy nút «Về đội» bấm không ăn.
 - Giữ Cổng, Giữ Đèn (bản 1.0.2): phòng chờ không còn hiện ảnh vùng cho đội trưởng lẫn bạn; máy chưa có trò lỡ ván chỉ thấy ⏳, không còn nút «Về đội» bấm không ăn.
 - Nội bộ (bản 1.0.2, Giữ Đèn): mở game với `?lamp` thì sảnh có thẻ 💡 Giữ Đèn để chơi thử (tách riêng với `?gate`; không có thì sảnh như cũ).

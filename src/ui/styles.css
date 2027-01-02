@@ -1229,6 +1229,10 @@ kbd {
   transition: transform 0.08s, filter 0.08s, opacity 0.12s;
   -webkit-tap-highlight-color: transparent;
 }
+@media (prefers-reduced-motion: reduce) {
+  .tb,
+  .tj-hint { transition: none; }
+}
 .tb.down {
   transform: scale(0.9);
   filter: brightness(1.4);

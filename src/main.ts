@@ -23,6 +23,8 @@ import { installViewport } from '@/ui/viewport';
 import { install as installSafeArea } from '@/app/safeArea';
 import { installAppShell } from '@/ui/appShell';
 import { installTapGuard } from '@/app/tapGuard';
+import { followCalmCss } from '@/ui/motionCss';
+import { warmPlayingHero } from '@/ui/atlasSprite';
 
 const devMode =
   import.meta.env.DEV || import.meta.env.MODE === 'test' || new URLSearchParams(location.search).has('dev');
@@ -69,6 +71,7 @@ async function main() {
   const content = getContent();
   const service = new LocalGameService(storage, content, { allowDev: devMode });
   const app = new App(service, content, mode, devMode);
+  followCalmCss(app.store); // công tắc «giảm chuyển động» tắt cả hiệu ứng CSS (K-260101-129)
   setErrorContext(() => {
     const st = app.store.get();
     return { screen: st.screen, charId: st.charId ?? null };
@@ -80,6 +83,7 @@ async function main() {
   installAppShell(app);
   if (shouldShowSplash()) app.store.set({ splash: true });
   mountUi(app, document.getElementById('ui')!);
+  warmPlayingHero(app); // K-260101-171
   // Bản thử renderer 3D (Docs/design-art/RENDER3D.md): chỉ khi có ?r3d=cel|voxel|painted — tải lười three.js thay cho Phaser.
   const r3d = new URLSearchParams(location.search).get('r3d');
   if (r3d) (await import('@/render3d')).installRender3d(app, r3d);

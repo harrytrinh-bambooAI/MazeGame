@@ -16,6 +16,9 @@ import { enemyTargetAlpha, stepEnemyFade } from './enemyFade';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
+export const CALM_HIT_TINT = 0xff7a2e; // cam đậm: đọc được trên nền cả năm vùng (K-274)
+const CALM_HIT_MS = 300;
+
 abstract class BaseView {
   readonly sprite: Phaser.GameObjects.Sprite;
   private currentAnim = '';
@@ -85,9 +88,11 @@ abstract class BaseView {
     return true;
   }
 
-  flash(now: number, ms = 90) {
-    this.flashUntil = now + ms;
-    this.sprite.setTintFill(0xffffff);
+  /** `calm` (giảm chuyển động): không chớp trắng, chỉ ám màu đứng yên, giữ lâu hơn để đòn dồn không nhấp nháy. */
+  flash(now: number, ms = 90, calm = false) {
+    this.flashUntil = now + (calm ? Math.max(ms, CALM_HIT_MS) : ms);
+    if (calm) this.sprite.setTint(CALM_HIT_TINT);
+    else this.sprite.setTintFill(0xffffff);
   }
 
   /** Đợt 1A: lùi hình theo hướng (dx,dy) px trong `ms` (thời gian sim). */

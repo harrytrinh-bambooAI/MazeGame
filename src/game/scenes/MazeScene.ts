@@ -1442,7 +1442,7 @@ export class MazeScene extends Phaser.Scene {
           if (mine && !app.store.get().settings.reduceMotion) this.cameras.main.flash(250, 255, 40, 40);
         }
         if (mine) this.shake(ev.lethal ? 240 : 120, ev.lethal ? 0.01 : 0.004);
-        (this.heroViews[seat ?? this.mySeat] ?? this.heroView).flash(now, 70);
+        (this.heroViews[seat ?? this.mySeat] ?? this.heroView).flash(now, 70, !!app.store.get().settings.reduceMotion);
         if (mine) {
           haptic(app.store.get().settings, [30, 30, 40]);
           this.events.emit('heroHurt');
@@ -1762,13 +1762,13 @@ export class MazeScene extends Phaser.Scene {
         const st = ev.eng && mine && app.character ? engineStyleOf(app.content, app.character.classId, app.character.flags) : null;
         if (st) {
           this.engineFx.hit({ ...ev, uid: -1 }, st, now);
-          this.bossView?.flash(now);
+          this.bossView?.flash(now, undefined, !!app.store.get().settings.reduceMotion);
           break;
         }
         if (ev.crit) fx.number(ev.x, ev.y - 40, `${ev.damage}!`, '#FF4D6D', true, 1.5); // chí mạng: to hơn + đỏ hồng
         else fx.number(ev.x, ev.y - 40, ev.exposed ? `${ev.damage}!` : String(ev.damage), ev.exposed ? '#FFD23F' : '#FFFFFF', ev.exposed);
         fx.burst(ev.x, ev.y - 20, ev.exposed ? 0xc08bff : 0x2de2ff, ev.exposed ? 14 : 8);
-        this.bossView?.flash(now);
+        this.bossView?.flash(now, undefined, !!app.store.get().settings.reduceMotion);
         sfx.hit();
         break;
       }
