@@ -870,7 +870,7 @@ export class LanSession {
     // K-199: đang nối lại thì lệnh khoá phòng không tới ai — đừng vào ván một mình.
     if (this.conn.state !== 'open') return false;
     // ▶ / 🔁 (TECH-103, lỗi 256): màn đã dựng sẵn thì bạn thiếu cờ của màn đó đứng ngoài và ở lại chờ.
-    const need = matchNeed(view, info);
+    const need = view.quests ? matchNeed(view, info) : null; // phiên không có bảng (bài cũ dựng tay): như trước
     if (need) view = { ...view, members: view.members.filter((m) => !lacks(view, m, need)) };
     const party = hostGroup(view, !!this.starter, info?.seats.length === 1); // 1 chỗ: giữ phòng cho bạn vắng (K-147)
     if (!party) return false;

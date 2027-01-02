@@ -63,7 +63,7 @@ export function canShareVillage(room: RoomView): boolean {
  */
 export function buildNextStart(full: RoomView, level: string, lv: number, seed: string, me: ClassFlags = {}): StartInfo | null {
   // TECH-103: bạn thiếu cờ của màn này đứng ngoài nhóm (cùng cách lọc như `LanSession.start`).
-  const need = matchNeed(full, { level, lv, seed, seats: [] });
+  const need = full.quests ? matchNeed(full, { level, lv, seed, seats: [] }) : null;
   const room = need ? { ...full, members: full.members.filter((m) => !lacks(full, m, need)) } : full;
   // TECH-101 3.5: phòng đông hơn trần ván → đúng nhóm `hostGroup` (cũng là nhóm `start` gửi đi), không lệch người.
   const group = hostGroup(room, false, true);
