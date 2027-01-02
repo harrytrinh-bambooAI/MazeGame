@@ -26,7 +26,7 @@ import { setDrops, SET_WARN_MS, type SetDrop } from '@/domain/items/setWarning';
 import { PACK_REVEAL_HOLD_MS, PACK_REVEAL_MS, packRevealFor, type PackReveal } from '@/domain/character/packReveal';
 import { activeChain, chainById, chainFlag, type ChainRef } from '@/domain/quest/chain';
 import { decodeQuests, encodeQuests, pickQuests } from '@/domain/quest/specs';
-import { isShortRun } from '@/domain/race';
+import { holdModeOf, isShortRun } from '@/domain/race';
 import { dropGatesOnStart, gatesToConfirm, type RunKind } from '@/domain/regionGate';
 import { storyMarkFlag } from '@/domain/commands/storyCommands';
 import { bossQuestFor, isBossOnly, missingPrereqs, nextMain, storyFlag, storyStatus } from '@/domain/story/story';
@@ -1855,22 +1855,23 @@ export class App {
   }
 
   /** Nhận thưởng từ nguồn trong màn — domain tính số, chống nhận trùng theo key. */
-  /** «Giữ Cổng» (C10): thưởng đã nhận theo khoá ván — nghe tin thắng hai lần vẫn hiện đúng số. */
+  /** Trò giữ (C10): thưởng đã nhận theo khoá ván — nghe tin thắng hai lần vẫn hiện đúng số. */
   private holdPaid = new Map<string, { gold: number; first: boolean }>();
   /** 🔁 ở màn thua: cảnh đang chơi gắn vào (chỉ máy chủ phòng có tác dụng). */
   holdRetry: (() => void) | null = null;
 
   /**
-   * Kết ván thắng của «Giữ Cổng»: đường riêng, KHÔNG gọi `completeLevel` (không đom đóm, không chuỗi Lời Nhắn, không rương, không EXP).
+   * Kết ván thắng của trò giữ (Cổng hoặc Đèn, đọc từ mã màn): đường riêng, KHÔNG gọi `completeLevel` (không đom đóm, không chuỗi Lời Nhắn, không rương, không EXP).
    * Chỉ lệnh thưởng `hold` (vàng cố định + danh hiệu, một lần mỗi khoá). Thua thì không ghi gì.
    */
   async holdWin(key: string, captain: boolean) {
     const run = this.run;
+    const mode = holdModeOf(this.store.get().levelId ?? '');
     this.store.set({ holdEnd: { won: true, captain, pending: true } });
     if (this.party) this.endParty(true); // ván đội xong: giữ phòng cho 🔁 (ván mới)
     let paid = this.holdPaid.get(key);
     if (!paid) {
-      const r = await this.claim({ kind: 'hold', mode: 'gate', key });
+      const r = await this.claim({ kind: 'hold', mode, key });
       if (r && !r.duplicate) {
         paid = { gold: r.gold, first: !!r.holdFirst };
         this.holdPaid.set(key, paid);
