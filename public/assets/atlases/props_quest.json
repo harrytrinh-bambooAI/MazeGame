@@ -2,7 +2,7 @@
  "frames": {
   "cage_closed": {
    "frame": {
-    "x": 2,
+    "x": 102,
     "y": 2,
     "w": 64,
     "h": 64
@@ -22,7 +22,7 @@
   },
   "cage_open": {
    "frame": {
-    "x": 70,
+    "x": 170,
     "y": 2,
     "w": 64,
     "h": 64
@@ -42,8 +42,348 @@
   },
   "clue": {
    "frame": {
+    "x": 2,
+    "y": 102,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "coop_bar_off": {
+   "frame": {
+    "x": 70,
+    "y": 102,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "coop_bar_on": {
+   "frame": {
     "x": 138,
+    "y": 102,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "coop_bridge_broken": {
+   "frame": {
+    "x": 206,
+    "y": 102,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "coop_bridge_fixed": {
+   "frame": {
+    "x": 2,
+    "y": 170,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "coop_latch_off": {
+   "frame": {
+    "x": 70,
+    "y": 170,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "coop_latch_on": {
+   "frame": {
+    "x": 138,
+    "y": 170,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "coop_mirror_cart": {
+   "frame": {
+    "x": 2,
     "y": 2,
+    "w": 96,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 96
+   }
+  },
+  "coop_moon_off": {
+   "frame": {
+    "x": 206,
+    "y": 170,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "coop_moon_on": {
+   "frame": {
+    "x": 2,
+    "y": 238,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "coop_room_off": {
+   "frame": {
+    "x": 70,
+    "y": 238,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "coop_room_on": {
+   "frame": {
+    "x": 138,
+    "y": 238,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "coop_sun_off": {
+   "frame": {
+    "x": 206,
+    "y": 238,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "coop_sun_on": {
+   "frame": {
+    "x": 2,
+    "y": 306,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "coop_switch_off": {
+   "frame": {
+    "x": 70,
+    "y": 306,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "coop_switch_on": {
+   "frame": {
+    "x": 138,
+    "y": 306,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "coop_watch_off": {
+   "frame": {
+    "x": 206,
+    "y": 306,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "coop_watch_on": {
+   "frame": {
+    "x": 2,
+    "y": 374,
     "w": 64,
     "h": 64
    },
@@ -62,8 +402,8 @@
   },
   "pickup_blueprint": {
    "frame": {
-    "x": 206,
-    "y": 2,
+    "x": 70,
+    "y": 374,
     "w": 64,
     "h": 64
    },
@@ -82,8 +422,8 @@
   },
   "pickup_gem": {
    "frame": {
-    "x": 274,
-    "y": 2,
+    "x": 138,
+    "y": 374,
     "w": 64,
     "h": 64
    },
@@ -102,8 +442,8 @@
   },
   "pickup_key": {
    "frame": {
-    "x": 342,
-    "y": 2,
+    "x": 206,
+    "y": 374,
     "w": 64,
     "h": 64
    },
@@ -122,8 +462,8 @@
   },
   "pickup_letter": {
    "frame": {
-    "x": 410,
-    "y": 2,
+    "x": 2,
+    "y": 442,
     "w": 64,
     "h": 64
    },
@@ -142,8 +482,8 @@
   },
   "pickup_material": {
    "frame": {
-    "x": 478,
-    "y": 2,
+    "x": 70,
+    "y": 442,
     "w": 64,
     "h": 64
    },
@@ -162,8 +502,8 @@
   },
   "pickup_parcel": {
    "frame": {
-    "x": 546,
-    "y": 2,
+    "x": 138,
+    "y": 442,
     "w": 64,
     "h": 64
    },
@@ -182,8 +522,8 @@
   },
   "pickup_part": {
    "frame": {
-    "x": 614,
-    "y": 2,
+    "x": 206,
+    "y": 442,
     "w": 64,
     "h": 64
    },
@@ -202,8 +542,8 @@
   },
   "pickup_record": {
    "frame": {
-    "x": 682,
-    "y": 2,
+    "x": 2,
+    "y": 510,
     "w": 64,
     "h": 64
    },
@@ -222,8 +562,8 @@
   },
   "pickup_sign": {
    "frame": {
-    "x": 2,
-    "y": 70,
+    "x": 70,
+    "y": 510,
     "w": 64,
     "h": 64
    },
@@ -242,8 +582,88 @@
   },
   "pickup_wheel": {
    "frame": {
+    "x": 138,
+    "y": 510,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "role_guard": {
+   "frame": {
+    "x": 206,
+    "y": 510,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "role_guide": {
+   "frame": {
+    "x": 2,
+    "y": 578,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "role_hold_door": {
+   "frame": {
     "x": 70,
-    "y": 70,
+    "y": 578,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "role_light": {
+   "frame": {
+    "x": 138,
+    "y": 578,
     "w": 64,
     "h": 64
    },
@@ -262,8 +682,8 @@
   },
   "stop_flag": {
    "frame": {
-    "x": 138,
-    "y": 70,
+    "x": 206,
+    "y": 578,
     "w": 64,
     "h": 64
    },
@@ -282,8 +702,8 @@
   },
   "supply_crate": {
    "frame": {
-    "x": 206,
-    "y": 70,
+    "x": 2,
+    "y": 646,
     "w": 64,
     "h": 64
    },
@@ -302,8 +722,8 @@
   },
   "supply_crate_crystal_mine": {
    "frame": {
-    "x": 274,
-    "y": 70,
+    "x": 70,
+    "y": 646,
     "w": 64,
     "h": 64
    },
@@ -322,8 +742,8 @@
   },
   "supply_crate_forest": {
    "frame": {
-    "x": 342,
-    "y": 70,
+    "x": 138,
+    "y": 646,
     "w": 64,
     "h": 64
    },
@@ -342,8 +762,8 @@
   },
   "supply_crate_gear_citadel": {
    "frame": {
-    "x": 410,
-    "y": 70,
+    "x": 206,
+    "y": 646,
     "w": 64,
     "h": 64
    },
@@ -362,8 +782,8 @@
   },
   "supply_crate_mist_swamp": {
    "frame": {
-    "x": 478,
-    "y": 70,
+    "x": 2,
+    "y": 714,
     "w": 64,
     "h": 64
    },
@@ -382,8 +802,8 @@
   },
   "supply_crate_sun_moon_castle": {
    "frame": {
-    "x": 546,
-    "y": 70,
+    "x": 70,
+    "y": 714,
     "w": 64,
     "h": 64
    },
@@ -402,8 +822,8 @@
   },
   "treasure_chest_closed": {
    "frame": {
-    "x": 614,
-    "y": 70,
+    "x": 138,
+    "y": 714,
     "w": 64,
     "h": 64
    },
@@ -422,8 +842,8 @@
   },
   "treasure_chest_open": {
    "frame": {
-    "x": 682,
-    "y": 70,
+    "x": 206,
+    "y": 714,
     "w": 64,
     "h": 64
    },
@@ -447,8 +867,8 @@
   "image": "props_quest.png",
   "format": "RGBA8888",
   "size": {
-   "w": 752,
-   "h": 136
+   "w": 272,
+   "h": 780
   },
   "scale": "1"
  }

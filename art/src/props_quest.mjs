@@ -4,10 +4,12 @@
 //   clue                  — mảnh bản đồ hologram cam trên bệ nhỏ
 //   supply_crate          — thùng vật tư kim loại, đèn lime, đai ốc (xe hộ tống + vật tư khi vùng chưa có thùng riêng)
 //   supply_crate_<vùng>, pickup_*, stop_flag — vật nhặt riêng từng loại: art/src/props_pickups.mjs (K-251227-192)
+//   coop_*, role_*         — vật nhiệm vụ đội và huy hiệu 4 vai: art/src/props_coop.mjs (K-260101-263)
 //   treasure_chest_closed / _open — rương kho báu lớn, viền vàng #FFD23F (khác rương thép thường)
 // Chạy: node art/src/props_quest.mjs
 import { Svg, C, poly, path, line, polyline, circle, ellipse, rect, g, ngon, star, bolt, writeArt, cleanDir } from './lib.mjs';
 import { addPickups } from './props_pickups.mjs';
+import { addCoop, COOP_SIZES } from './props_coop.mjs';
 
 const ATLAS = 'props_quest';
 const OUT = `tiles/${ATLAS}`;
@@ -175,8 +177,9 @@ put('treasure_chest_closed', treasure(false));
 put('treasure_chest_open', treasure(true));
 
 addPickups(put);
+addCoop(put, Svg);
 
 cleanDir(OUT);
 for (const [name, svg] of Object.entries(files)) writeArt(`${OUT}/${name}.svg`, svg);
-writeArt(`spec/${ATLAS}.json`, JSON.stringify({ atlas: ATLAS, bundle: 'core' }, null, 2) + '\n');
+writeArt(`spec/${ATLAS}.json`, JSON.stringify({ atlas: ATLAS, bundle: 'core', sizes: COOP_SIZES }, null, 2) + '\n');
 console.log(`${ATLAS}: ${Object.keys(files).length} ô`);
