@@ -7,6 +7,7 @@
 //  • Lỗi "ngắt sau từ đầu" (Chrome/Safari): speak() ngay sau cancel() bị cắt + utterance bị GC giữa chừng →
 //    nếu synth đang bận thì cancel rồi ĐỢI một nhịp mới speak, và giữ tham chiếu utterance đến khi đọc xong.
 //  • iOS chỉ cho nói sau một thao tác chạm: tự đọc chỉ khi đã có thao tác (`unlocked`); không bao giờ ném lỗi.
+import voiceKeys from './voiceKeys.json';
 import { voicePack } from './voiceOffline';
 export interface VoiceLike {
   lang: string;
@@ -47,6 +48,8 @@ export interface AudioLike {
 
 /** Chuẩn hóa câu như lúc tạo tệp (tools/tts-gen.mjs): gộp khoảng trắng, bỏ đầu/cuối. */
 export const normalizeVoiceText = (t: string) => t.replace(/\s+/g, ' ').trim();
+/** K-260101-428: câu đưa cho giọng đọc (không nêu tên phím); câu không có trong bảng giữ nguyên. */
+const voiceLine = (t: string) => (voiceKeys as Record<string, string>)[normalizeVoiceText(t)] ?? t;
 
 /** Manifest giọng tạo sẵn: câu (chuẩn hóa) → tên tệp. Tải lười một lần; lỗi (offline) thì coi như không có. */
 export class VoiceFiles {
@@ -171,7 +174,7 @@ export class Speech {
   /** Bé có nghe được câu này không: chưa tắt tiếng, và có tệp giọng cho đúng câu hoặc có giọng máy dùng được lúc này. */
   canSay(text: string): boolean {
     if (this.volume <= 0 || this.suspended) return false;
-    if (this.files?.has(text)) return true;
+    if (this.files?.has(voiceLine(text)) || this.files?.has(text)) return true;
     return !!this.synth && !!this.voice && !(this.net && !this.net.online() && this.voice.localService === false);
   }
   /** Báo đổi mạng/bộ giọng để UI vẽ lại icon 🔇. */
@@ -225,11 +228,13 @@ export class Speech {
   /** Nói `text` (hủy câu đang nói). Trả về true nếu đã giao cho tệp giọng hoặc synth. Không bao giờ ném lỗi. */
   speak(text: string): boolean {
     this.stop();
-    const chunks = chunkText(text);
+    // K-260101-428: giọng đọc câu không nêu tên phím; chữ trên màn (`this.text`) giữ câu gốc.
+    const voiced = voiceLine(text);
+    const chunks = chunkText(voiced);
     if (!chunks.length) return false;
     if (this.suspended) return false; // offline + chưa đủ bộ giọng: bỏ qua ngay, không chờ gì
     const my = ++this.token;
-    const file = this.tryAudio(text);
+    const file = this.tryAudio(voiced) ?? (voiced !== text ? this.tryAudio(text) : null); // chưa có tệp mới: phát tệp đang có
     if (file) {
       this._text = text;
       this._speaking = true;

@@ -28,8 +28,10 @@ const json = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 /** Gom mọi câu cần đọc: Map câu (đã chuẩn hóa) → nguồn. */
 export async function collectTexts() {
   const out = new Map();
+  // K-260101-428: câu nào có trong bảng thì giọng đọc câu mới (bảng dùng chung với src/app/speech.ts).
+  const voiced = json('src/app/voiceKeys.json');
   const add = (t, src) => {
-    const n = normalize(t);
+    const n = normalize(voiced[normalize(t)] ?? t);
     if (n && !out.has(n)) out.set(n, src);
   };
   // 1. Thẻ hướng dẫn
