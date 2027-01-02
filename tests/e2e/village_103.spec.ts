@@ -1271,6 +1271,7 @@ test.describe('nhiều máy', () => {
   /** Bé đang ở Làng riêng: mở Hành trình (biểu tượng bệ / cổng Rừng) → «Cùng bạn» → «Ở nhà». */
   async function partyFrom(p: Page, from: 'biểu tượng' | 'cổng') {
     await p.goto(`/?res=1&nocount&lan=127.0.0.1:${process.env['RELAY_PORT']}`);
+    await p.getByTestId('continue').tap(); // màn chọn bé: ▶ Chơi
     await inVillage(p);
     if (from === 'cổng') { await goto(p, 13, 2); await p.keyboard.down('e'); await p.waitForTimeout(700); await p.keyboard.up('e'); }
     else await tapPlaza(p);

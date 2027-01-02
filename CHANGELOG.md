@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bài kiểm 2-8-5a: bé bấm ▶ Chơi ở màn chọn bé rồi mới mở Hành trình (K-260101-467).
 - Bài kiểm Phép Kích Phép đếm cả ở máy khách, câu tả tầng 3 đọc ở gợi ý Lối; 2-8-5a đi từ Làng riêng (K-260101-467).
 - Bài kiểm bảng đổi món: dùng bàn phím thật, bé quay về phía quái khi đánh; in trạng thái khi đội trưởng nối lại bị kẹt (K-260101-467).
 - Bài kiểm hai ô vật phẩm theo luật hiện hành: mỗi loại bình một vòng hồi, chỉ tính vòng cần đang vẽ (K-260101-467).
