@@ -115,6 +115,19 @@ describe('AC-103Q-3-1 / 3-2 · đội 2–6 bé, không chia vai', () => {
     use(w, 'rotor1', 3);
     expect(q(w, 'mirror').progress).toBe(1);
   });
+  it('hai bé cùng bật một đèn đúng trong một lượt: ghi một lần, không tính là bật sai', () => {
+    const w = mk(2);
+    for (const [order, id] of ['node1', 'node2'].entries()) {
+      put(w, 0, id);
+      put(w, 1, id);
+      w.drainEvents();
+      w.step(idle(2).map((x) => ({ ...x, interact: true })));
+      const progress = w.drainEvents().flatMap((e) => (e.type === 'questProgress' ? [e.step] : []));
+      expect(progress).toEqual(['Bật đèn theo thứ tự']);
+      expect([q(w, 'lamp').progress, w.questDone.has(id)]).toEqual([order + 1, true]);
+      w.step(idle(2));
+    }
+  });
   it('cổng không chờ bé đã rời', () => {
     const w = mk(3);
     solve(w);

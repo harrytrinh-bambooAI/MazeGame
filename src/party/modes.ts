@@ -6,6 +6,9 @@ import type { RoomView } from '@/net/room';
 /** Chế độ máy này hiện cho bé: đã ra mắt và cờ app (nếu cần) đang bật. */
 export const appModes = (modes: readonly ModeDef[], on: Partial<Record<NonNullable<ModeDef['app']>, boolean>>): ModeDef[] => modes.filter((m) => m.open && (!m.app || on[m.app] === true));
 
+/** Cờ app của các chế độ phòng, đọc từ các công tắc của App. */
+export const modeFlags = (a: Parameters<typeof appModes>[1]): Parameters<typeof appModes>[1] => ({ coop: a.coop === true, gate: a.gate === true, lamp: a.lamp === true, quiz: a.quiz === true });
+
 /** Công tắc thử (`?gate`, `?lamp`): coi trò chưa ra mắt là đã ra mắt ở máy này; cờ app vẫn phải bật (AC-102A-4-7 giữ nguyên). */
 export const trialModes = (modes: readonly ModeDef[], ids: readonly string[]): ModeDef[] => modes.map((m) => (ids.includes(m.id) ? { ...m, open: true } : m));
 

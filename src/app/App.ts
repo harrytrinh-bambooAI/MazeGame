@@ -334,10 +334,6 @@ export class App {
   readonly lamp = typeof location !== 'undefined' && new URLSearchParams(location.search).has('lamp');
   /** Cờ `quiz` (#66 🧩 Đố Vui, PD-1119): chưa ra mắt; bật thử bằng `?quiz`. */
   readonly quiz = typeof location !== 'undefined' && new URLSearchParams(location.search).has('quiz');
-  /** Cờ app của các chế độ phòng trên máy này (xem `appModes`). */
-  get modeFlags() {
-    return { coop: this.coop, gate: this.gate, lamp: this.lamp, quiz: this.quiz };
-  }
   private lobbyKeepTimer: ReturnType<typeof setTimeout> | null = null;
   /** Chỉ hook test (`__mca.load`): hạt giống cho màn kế tiếp (dùng một lần) — cùng hạt giống + cùng input → cùng ván. */
   nextRunSeed: string | null = null;
@@ -1904,8 +1900,8 @@ export class App {
     await this.service.backupNow().catch(() => {});
   }
 
-  /** «Chơi lại» ở menu tạm dừng của Đố Vui (cảnh đang chơi gắn vào; chỉ máy chủ phòng). */
-  quizReset: (() => void) | null = null;
+  /** «Chơi lại» ở menu tạm dừng của Đố Vui (cảnh đang chơi gắn vào; `can` = máy này đang là chủ ván, đổi được giữa ván). */
+  quizReset: { can: () => boolean; run: () => void } | null = null;
 
   /** Thắng Đố Vui (AC-103Q-2-7): KHÔNG gọi `completeLevel` / `claim` — không EXP, vàng, đồ, đom đóm, danh hiệu, tiến độ. */
   quizWin(captain: boolean) {

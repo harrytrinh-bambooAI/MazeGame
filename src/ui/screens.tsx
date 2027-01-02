@@ -799,8 +799,8 @@ function Pause({ app }: { app: App }) {
           <span class="lb">Chơi cùng</span>
         </button>
       )}
-      {app.quizReset && (
-        <button class="mf-b" data-nav data-testid="quiz-reset" aria-label="Chơi lại" onClick={() => (app.quizReset?.(), resume())}>
+      {app.quizReset?.can() && (
+        <button class="mf-b" data-nav data-testid="quiz-reset" aria-label="Chơi lại" onClick={() => (app.quizReset?.run(), resume())}>
           <span class="em" aria-hidden="true">🔁</span>
           <span class="lb">Chơi lại</span>
         </button>

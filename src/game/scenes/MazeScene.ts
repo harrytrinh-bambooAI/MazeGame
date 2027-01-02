@@ -653,15 +653,15 @@ export class MazeScene extends Phaser.Scene {
     void this.app.enterVillage(this.data_.charId);
   }
 
-  /** #66 Đố Vui: đọc câu của chế độ một lần (AC-103Q-2-11); máy chủ phòng gắn lệnh «Chơi lại» cho menu tạm dừng. */
+  /** #66 Đố Vui: đọc câu của chế độ một lần (AC-103Q-2-11); gắn lệnh «Chơi lại» cho menu tạm dừng (chỉ chủ ván lúc bấm). */
   private startQuiz() {
     const app = this.app;
     const st = app.store.get().settings;
     const line = app.content.modes.find((m) => m.id === 'quiz')?.line;
     if (line && shouldAutoRead({ readAloud: !!st.readAloud, status: speech.status, unlocked: speech.unlocked })) speech.speak(line);
-    if (!this.holdCaptain) return;
-    const reset = () => {
-      if (!this.finished) resetQuiz(this.world);
+    const reset = {
+      can: () => this.holdCaptain && !this.finished,
+      run: () => void (reset.can() && resetQuiz(this.world)),
     };
     app.quizReset = reset;
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => void (app.quizReset === reset && (app.quizReset = null)));

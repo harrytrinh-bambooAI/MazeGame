@@ -196,7 +196,7 @@ describe('AC-103Q-3 · đội 2–6 bé', () => {
     expect(m.state(1)).toEqual(m.state(0));
   });
 
-  it('chủ phòng rời giữa ván: chủ mới giữ nguyên câu đố và giải tiếp được, không treo (AC-3-5)', async () => {
+  it('chủ phòng rời giữa ván: chuyển chủ, chủ mới giữ câu đố và giải tiếp được, không «đội nghỉ» (AC-3-5)', async () => {
     const m = await match(3);
     await m.use(1, 'rotor1');
     await m.use(1, 'rotor1');
@@ -211,6 +211,33 @@ describe('AC-103Q-3 · đội 2–6 bé', () => {
     await m.use(h, 'node2');
     await m.use(h, 'node3');
     for (const i of [1, 2]) expect(m.state(i)).toMatchObject({ q: [1, 3] });
+    expect([m.ends[1], m.ends[2]]).toEqual([[], []]);
+  });
+
+  it('hai máy cùng bấm một đèn đúng: ghi một lần trên mọi máy, đèn không tắt', async () => {
+    const m = await match(2);
+    m.put(0, 'node1');
+    m.put(1, 'node1');
+    await m.tick(6, [0, 1]);
+    await m.tick(6);
+    for (const i of [0, 1]) expect(m.state(i), `máy ${i}`).toMatchObject({ done: ['node1'], q: [0, 1] });
+  });
+
+  it('chủ phòng rớt mạng giữa ván: chuyển chủ, ván tiếp tục, không «đội nghỉ»', async () => {
+    const m = await match(3);
+    await m.use(1, 'node1');
+    m.net.down = true;
+    [...m.net.rooms.values()][0]!.members.get(m.sessions[0]!.room.me)!.sock!.drop();
+    m.out.add(0);
+    await flush();
+    await vi.advanceTimersByTimeAsync(2100);
+    await flush();
+    await m.tick(40);
+    const h = m.host();
+    expect(h).toBeGreaterThan(0);
+    expect([m.ends[1], m.ends[2]]).toEqual([[], []]);
+    await m.use(h, 'node2');
+    for (const i of [1, 2]) expect(m.state(i)).toMatchObject({ done: ['node1', 'node2'], q: [0, 2] });
   });
 
   it('thắng: cả đội nhận tin kết ván; 🔁 mở lại phòng ở trạng thái đầu (AC-2-7, 2-8)', async () => {
