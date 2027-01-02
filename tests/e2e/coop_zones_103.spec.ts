@@ -442,21 +442,55 @@ test('TC-103N-1-6-4: tắt tiếng — cả ba nhiệm vụ không có tiếng, 
 
 /** Chữ đang vẽ trong khung mục tiêu (gồm số tiến độ từng bước); `aria-label` chỉ mang câu chính nên không đổi khi bật vật. */
 const goal = (p: Page) => p.evaluate(() => (window.__mca!.hud() as any).objective.text as string);
-/** Đồng hồ trong trang (cùng một máy thật nên so được): lúc tiến độ và khung mục tiêu đổi lần đầu. Đo trong trang để không cộng giờ đi về của bài. */
+/**
+ * Đồng hồ trong trang (cùng một máy thật nên so được). K-260101-405: ghi theo từng khung hình lúc tiến độ / khung mục tiêu đổi, lúc chủ GỬI ảnh mang
+ * tiến độ mới, lúc khách NHẬN ảnh đó, số khung hình mỗi máy vẽ giữa các mốc và độ trễ vẽ của máy khách.
+ */
 const stamp = (p: Page) =>
   p.evaluate(() => {
     const w = window as any;
-    const q = () => JSON.stringify((window.__mca!.maze() as any).world.quests.map((x: any) => x.progress));
+    const maze = window.__mca!.maze() as any;
+    const party = (window.__mca!.app as any).party;
+    const q = () => JSON.stringify(maze.world.quests.map((x: any) => x.progress));
     const g = () => (window.__mca!.hud() as any).objective.text as string;
     const [q0, g0] = [q(), g()];
-    w.__at = { q: 0, goal: 0 };
-    const timer = setInterval(() => {
-      if (!w.__at.q && q() !== q0) w.__at.q = Date.now();
-      if (!w.__at.goal && g() !== g0) w.__at.goal = Date.now();
-      if (w.__at.q && w.__at.goal) clearInterval(timer);
-    }, 50);
+    const at: any = (w.__at = { q: 0, goal: 0, send: 0, recv: 0, frames: [] as number[], interp: 0, behind: 0 });
+    const moved = (data: unknown) => {
+      if (typeof data !== 'string' || !data.includes('"snap"')) return false;
+      const recs = JSON.parse(data)?.d?.d?.q;
+      return !!recs && Object.values(recs).some((r: any) => r.p > 0);
+    };
+    const ws = party.session.conn.ws as WebSocket;
+    const send = ws.send.bind(ws);
+    ws.send = (d: any) => {
+      if (!at.send && moved(d)) at.send = Date.now();
+      return send(d);
+    };
+    ws.addEventListener('message', (e: MessageEvent) => {
+      if (at.recv || !moved(e.data)) return;
+      at.recv = Date.now();
+      const l = party.link as any;
+      if (l.jitter) {
+        at.interp = Math.round(l.jitter.interpMs());
+        at.behind = Math.round(l.newest.t - l.renderT);
+      }
+    });
+    const tick = () => {
+      const now = Date.now();
+      at.frames.push(now);
+      if (!at.q && q() !== q0) at.q = now;
+      if (!at.goal && g() !== g0) at.goal = now;
+      if (!at.q || !at.goal) requestAnimationFrame(tick);
+    };
+    tick();
   });
-const stamped = (p: Page) => p.evaluate(() => (window as any).__at as { q: number; goal: number });
+type At = { q: number; goal: number; send: number; recv: number; frames: number[]; interp: number; behind: number };
+const stamped = (p: Page) => p.evaluate(() => (window as any).__at as At);
+/** Số khung hình và khoảng hở dài nhất trong đoạn [từ, đến]. */
+const between = (a: At, from: number, to: number) => {
+  const f = [from, ...a.frames.filter((t) => t > from && t <= to)];
+  return `${f.length - 1} khung / ${to - from} ms, hở dài nhất ${Math.max(0, ...f.slice(1).map((t, i) => t - f[i]!))} ms`;
+};
 for (const z of ZONES)
   test(`TC-103N-2-11-1: «${z.title}» máy A bật một vật, máy B thấy cùng tiến độ trong ≤ 2 s`, async ({ browser }) => {
     const { team } = await zoneTeam(browser, z.region, 2);
@@ -470,6 +504,8 @@ for (const z of ZONES)
     await expect.poll(async () => (await stamped(B.page)).goal, { timeout: 60_000 }).toBeGreaterThan(0);
     const [a, b] = [await stamped(A.page), await stamped(B.page)];
     console.log(`[N-2-11] ${z.story}: tiến độ máy B trễ ${b.q - a.q} ms, khung mục tiêu trễ ${b.goal - a.q} ms so với máy A`);
+    console.log(`[N-2-11] ${z.story}: chủ đổi→gửi ${a.send - a.q} ms; dây ${b.recv - a.send} ms; khách nhận→áp ${b.q - b.recv} ms (${between(b, b.recv, b.q)}; interp ${b.interp} ms, đang sau ${b.behind} ms); áp→vẽ chữ ${b.goal - b.q} ms`);
+    console.log(`[N-2-11] ${z.story}: nhịp chủ ${between(a, a.frames[0]!, a.frames.at(-1)!)} · nhịp khách ${between(b, b.frames[0]!, b.frames.at(-1)!)}`);
     expect(b.q - a.q).toBeLessThanOrEqual(2000);
     expect(b.goal - a.q).toBeLessThanOrEqual(2000);
     expect([(await view(B.page)).q, (await view(B.page)).done]).toEqual([(await view(A.page)).q, (await view(A.page)).done]);
