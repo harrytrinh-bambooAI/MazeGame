@@ -1316,7 +1316,11 @@ test.describe('nhiều máy', () => {
     await A.page.getByTestId('new-maze').tap();
     await A.page.waitForFunction(() => { const w = window.__mca!.maze()?.world; return !!w && w.level.id !== 'village' && w.time > 2000 && (window.__mca!.app as any).store.get().screen === 'playing'; }, null, { timeout: 90_000 });
     px.plug();
-    await B.page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'village', null, { timeout: 120_000 });
+    await B.page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'village', null, { timeout: 60_000 }).catch(async (e) => {
+      const dump = (p: Page) => p.evaluate(() => { const app = window.__mca!.app as any; const s = app.party?.session ?? app.lobbySess; return JSON.stringify({ screen: app.store.get().screen, level: window.__mca!.maze()?.world.level.id, net: window.__mca!.party()?.net, phase: s?.room?.phase, code: s?.room?.code, members: s?.room?.members?.map((m: any) => ({ seat: m.seat, away: !!m.away })) }); });
+      console.log('2-8-5b kẹt · chủ', await dump(A.page), '· khách', await dump(B.page), '· lỗi khách', JSON.stringify(B.errors.slice(-4)));
+      throw e;
+    });
     await inVillage(B.page);
     await expect(B.page.getByTestId('victory'), 'không kẹt ở màn thắng cũ').toHaveCount(0);
     await slow(B.page.getByTestId('return-team')).toBeVisible();
