@@ -27,6 +27,13 @@ describe('engineGauge (US-091-13)', () => {
       expect(jumpsText(120)).toBe('↗×99+');
     }
   });
+  it('K-260101-431: Lối Phép đếm số lần tung chiêu trên cùng hàng chấm của đồng hồ', () => {
+    const flags: Record<string, true> = {};
+    for (let i = 0; i <= 3; i++) flags[talentFlag('mage' as never, `phep_kich_phep.t${i}`)] = true;
+    const m = gaugeModel(content, { ...base, classId: 'mage', flags, stacks: null, casts: 1 })!;
+    expect([m.kind, m.max, m.layers]).toEqual(['stack', 2, 1]);
+    expect(m.label).toContain('1 trên 2 lần tung chiêu');
+  });
   // R1 (REVIEW-E2-2a): số max lấy cùng nguồn với sim, có nút nhỏ.
   const tFlags = (cls: string, lane: string, t: number) => {
     const f: Record<string, true> = {};

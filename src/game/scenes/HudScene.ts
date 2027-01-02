@@ -10,7 +10,7 @@ import { kitFormIds, kitNextLevel, kitWeaponOf } from '@/domain/character/classK
 import { GEAR_LIGHTS } from '../view/gearLights';
 import Phaser from 'phaser';
 import { pendingRitual } from '@/domain/character/skills';
-import { talentLaneOf, talentPendingRitual, talentQuestsFor, talentTreeOf } from '@/domain/character/talents';
+import { talentLaneDesc, talentLaneOf, talentPendingRitual, talentQuestsFor, talentTreeOf } from '@/domain/character/talents';
 import { atkFrame, attackPopupInfo, kitIconFrame, HOVER_MS, hideSkillPopup, hideSkillPopupGrace, lockedPopupInfo, showSkillPopup, skillPopupInfo, type PopupInfo } from '@/app/skillPopupApi';
 import type { App, AppEvents } from '@/app/App';
 import { expToNext } from '@/domain/character/progression';
@@ -484,7 +484,8 @@ export class HudScene extends Phaser.Scene {
       const m = this.maze.gauge();
       const gi = this.gaugeInfo();
       if (!m || !gi) return closeTip();
-      const desc = this.app.content.engines.lanes.find((l) => l.id === m.laneId)?.desc ?? '';
+      const ch = this.app.character;
+      const desc = ch ? talentLaneDesc(this.app.content, ch.classId, m.laneId, ch.flags) : '';
       show(gaugeBtn, gi.rect, `${m.name} · ${desc}`, { kim: '#2de2ff', set: '#b266ff', tv: '#9bff3c' }[m.el], `${import.meta.env.BASE_URL}icons/talent/${m.laneId}_loi.svg`);
     });
     const tipAway = (e: PointerEvent) => {

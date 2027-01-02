@@ -93,6 +93,18 @@ describe('E2: cờ hệ giữa các máy', () => {
     expect(flags(r)).toEqual([false, false, false]);
   });
 
+  it('TC-103E-1-1-1: mặc định (không máy nào khai `he`) → phòng tắt hệ; đổi chủ hai lần vẫn tắt', async () => {
+    const r = await rig();
+    expect(flags(r)).toEqual([false, false, false]);
+    const next = await hostLeaves(r, 0);
+    expect(next).toBeGreaterThan(0);
+    await r.back();
+    expect(flags(r)).toEqual([false, false, false]);
+    await hostLeaves(r, next);
+    await r.back();
+    expect(flags(r)).toEqual([false, false, false]);
+  });
+
   it('ảnh chia phần (không đầy đủ) thiếu `he` giữ giá trị cũ; chỉ ảnh đầy đủ thiếu `he` mới là tắt', () => {
     const on = mergeSnap(emptyFrame(), { tick: 1, t: 1, full: 1, he: 1 });
     expect(on.he).toBe(true);

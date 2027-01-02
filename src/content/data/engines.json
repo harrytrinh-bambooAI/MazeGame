@@ -608,6 +608,7 @@
           "params": {
             "onCast": 1,
             "onKill": 0,
+            "threshold": 2,
             "burstMul": 2,
             "bossBurstMul": 1.4
           }
