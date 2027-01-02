@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chơi chung: đang mở bảng nhiệm vụ lúc đội thắng thì bảng tự đóng; đang ở góc phụ huynh thì đóng xong mới hiện màn thắng, không còn đè nút.
 - Chơi chung: hộp thoại kết truyện hay thẻ hướng dẫn không còn đè lên màn thắng; đọc xong thì màn thắng hiện trọn.
 - Giọng đọc: 39 câu hướng dẫn không còn nói tên phím bàn phím, đúng cho cả chạm, tay cầm và bàn phím; tay cầm ghi «Gạt cần trái để đi» (K-260101-427, 428).
 - Kiểm thử: thêm công tắc `PW_GPU=1` để bài tự động vẽ bằng GPU khi máy bận (mặc định tắt, game không đổi) (K-260101-432).
