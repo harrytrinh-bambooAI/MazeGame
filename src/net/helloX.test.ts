@@ -75,3 +75,14 @@ describe('hello.x', () => {
     expect(PROTOCOL_VERSION).toBe(6);
   });
 });
+
+// K-260101-448 (cổng C11 / G11): bật HẾT công tắc mạng một lúc, đếm cờ.
+describe('C11 · bật hết công tắc thì `hello.f` vẫn ≤ 8', () => {
+  it('máy 0.9.6 vẫn nhận tin hello', async () => {
+    const { msg } = await join({ ...all, cls4: true, he: true, hx: true, cap: 6, modes: ['gate', 'lamp', 'quiz', 'c-forest', 'c-mine', 'c-swamp', 'c-citdl', 'c-castl'] } as never);
+    console.log(`C11 f=${msg.f!.length} [${msg.f!.join(' ')}] x=${msg.x!.length} [${msg.x!.join(' ')}]`);
+    expect(msg.f!.length).toBeLessThanOrEqual(8);
+    expect(msg.x!.length).toBeLessThanOrEqual(16);
+    expect(OldHello.safeParse(msg).success).toBe(true);
+  });
+});
