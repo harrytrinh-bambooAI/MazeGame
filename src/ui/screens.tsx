@@ -172,7 +172,13 @@ function Title({ app }: { app: App }) {
 function CharacterList({ app, characters, onNew, onLobby }: { app: App; characters: CharacterRecord[]; onNew: () => void; onLobby: () => void }) {
   const [reveal, setReveal] = useState<CharacterRecord | null>(null); // lần đầu có ID: hiện cho bé nhớ (ACC-02)
   const [byId, setById] = useState(false);
-  const enter = (c: CharacterRecord) => (enterAppMode(), void app.enterVillage(c.id));
+  const enter = (c: CharacterRecord) => {
+    enterAppMode();
+    // Vẫn ở màn chọn bé và máy đã bị lấy chỗ (biết trong lúc mở) → màn nhập ID (AC-103ID-2-2).
+    void app.enterVillage(c.id).then(async () => {
+      if (app.store.get().screen === 'title' && (await app.accounts.needsLogin?.(c.id))) setById(true);
+    });
+  };
   if (reveal) return <IdReveal app={app} character={reveal} onContinue={() => (setReveal(null), enter(reveal))} />;
   if (byId) return <IdLogin app={app} onBack={() => setById(false)} onOk={(id) => { const c = characters.find((x) => x.id === id); setById(false); if (c) enter(c); }} />;
   const pick = (c: CharacterRecord) => {

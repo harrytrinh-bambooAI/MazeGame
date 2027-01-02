@@ -63,6 +63,8 @@ export function IdLogin({ app, onBack, onOk }: { app: App; onBack: () => void; o
   const sending = useRef(false);
   const cur = useRef('');
   cur.current = val;
+  const alive = useRef(true); // bấm ⬅ chọn bé khác trong lúc chờ: trả lời tới muộn không được kéo bé vào game
+  useEffect(() => () => void (alive.current = false), []);
   const ref = useKeyboardNav(onBack);
 
   useEffect(() => {
@@ -78,7 +80,11 @@ export function IdLogin({ app, onBack, onOk }: { app: App; onBack: () => void; o
 
   const submit = useCallback(
     async (id: string) => {
+      const slow = setTimeout(() => setMsg('⏳ Chờ một chút'), 1000);
       const r = await app.accounts.login(id);
+      clearTimeout(slow);
+      if (!alive.current) return;
+      setMsg('');
       sending.current = false;
       setVal('');
       if (r.ok) return onOk(r.charId);
