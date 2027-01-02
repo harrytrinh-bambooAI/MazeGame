@@ -228,6 +228,9 @@ const ACTIVE_MAZE = 'active';
 
 /** Đổi nghề / bé (EPIC 100): BẬT từ 1.0.0 (PD-756). Tắt = không có đường nào đổi được, tin phòng y như trước. */
 export const HERO_PICK_LIVE: boolean = true;
+/** TECH-103-HE: công tắc bật hệ khắc chế (#15), còn TẮT tới khi đo đạt (thẻ E7). `?he` bật thử, `?he=0` tắt; chỉ xét lúc mở ván. */
+export const HE_LIVE: boolean = false;
+export const heFlag = (search: string): boolean => (new URLSearchParams(search).get('he') ?? (HE_LIVE ? '1' : '0')) !== '0';
 
 export class App {
   readonly store: Store<AppState>;
@@ -326,6 +329,8 @@ export class App {
   /** Cờ `cls4` (0.9.9, GT-1): nghề Người Gọi Thú. Mở mặc định (`CLASS_OPEN`); `?cls4=0` ép tắt. */
   readonly cls4 = classFlag('cls4', typeof location !== 'undefined' ? location.search : '');
   readonly coop = typeof location !== 'undefined' && new URLSearchParams(location.search).has('coop');
+  /** Cờ `he` (TECH-103-HE E2): ván của máy này mở có hệ; máy báo `he` cho phòng. */
+  readonly he = heFlag(typeof location !== 'undefined' ? location.search : '');
   /** Cờ `gate` (US-102 🏰 Giữ Cổng): chưa ra mắt, sảnh không có dấu vết; bật thử bằng `?gate`. */
   readonly gate = typeof location !== 'undefined' && new URLSearchParams(location.search).has('gate');
   /** Cờ `lamp` (US-102 💡 Giữ Đèn), tách riêng với `gate`: chưa ra mắt; bật thử bằng `?lamp`. */
