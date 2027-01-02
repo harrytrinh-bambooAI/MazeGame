@@ -49,3 +49,26 @@
 .hg-foes.tight { gap: 1px; }
 .hg-foe .hg-rush { position: absolute; right: -3px; bottom: -4px; outline: 1px solid #14122b; }
 .hg-plate .hg-crown { position: absolute; top: -9px; left: 9px; }
+
+/* PD-1049 (mẫu K-237 mục 4): trong ván giữ, thông báo nhanh đứng ngay trên ▶, tối đa 2 dòng, không viền cam (cam để dành cho báo đòn). */
+body.hold-game .toast.info, body.hold-game .toast.warn { border-color: #8f96d8; }
+body.hold-game .toasts .toast:nth-last-child(n+3), body.hold-game .toasts.one .toast:not(:last-child) { display: none; }
+body.touch-on.hold-game.hold-toast .toasts {
+  top: auto;
+  bottom: calc(var(--hold-toast-b) / var(--ui-z, 1));
+  left: calc(var(--hold-toast-x) / var(--ui-z, 1));
+  right: auto;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 291px; /* câu dài nhất đo được 290,125 px */
+  flex-direction: column-reverse;
+}
+body.touch-on.hold-game.hold-toast .toast {
+  box-sizing: border-box;
+  max-width: 100%;
+  font-size: calc(13px * var(--scale, 1));
+  font-weight: 700;
+  line-height: calc(18px * var(--scale, 1));
+  padding: 5px 10px;
+  text-align: center;
+}

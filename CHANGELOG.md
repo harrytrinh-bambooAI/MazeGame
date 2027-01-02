@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (bản 1.0.2, Giữ Cổng): trong ván giữ, câu «Một bạn mất sóng» và «Bạn dẫn đội!» hiện ngay trên nút ▶, không còn bị nút đè và không còn viền cam (K-260101-226).
 - Nội bộ (bản 1.0.2, Giữ Cổng): thêm bài chơi trọn ván qua sảnh trên 1, 2, 3 máy (ván 1 máy và 2 máy đã đạt; ca 3 máy, máy thiếu trò và tạm dừng còn chờ chạy hết) (K-260101-226).
 - Nội bộ (bản 1.0.2, Giữ Cổng): thử được cả ván từ sảnh khi mở game với `?gate` trên địa chỉ (không có thì sảnh như cũ); hình cổng trên đầu quái phá cổng to hơn và không đè tên quái; chế độ vẫn khoá (K-260101-226).
 - Nội bộ (bản 1.0.2, Giữ Cổng): bài đo độ khó tự chấm đạt / không theo ngưỡng mới, không đổi số cân bằng (K-260101-227).

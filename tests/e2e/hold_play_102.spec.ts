@@ -244,7 +244,7 @@ test('⏸ khi bạn chỉ vắng tạm (PD-1043): ván dừng được; bạn n�
   const t0 = await time();
   await expect.poll(time, { timeout: 20_000 }).toBeGreaterThan(t0);
   // Bạn mất sóng: ván đang ⏸ dừng lại.
-  await B.page.evaluate(() => (window as any).__mca.party().session.conn.rest(20_000));
+  await B.page.evaluate(() => (window as any).__mca.app.party.session.conn.rest(20_000));
   await expect.poll(() => A.page.evaluate(() => (window as any).__mca.maze().holdAlone()), { timeout: 30_000 }).toBe(true);
   await A.page.waitForTimeout(500);
   const t1 = await time();
@@ -256,4 +256,73 @@ test('⏸ khi bạn chỉ vắng tạm (PD-1043): ván dừng được; bạn n�
   await expect.poll(time, { timeout: 30_000 }).toBeGreaterThan(t1);
   await shot(A.page, 'dung-02-ban-ve');
   clean(A, B);
+});
+
+/** Khung ▶ và mọi thông báo đang hiện: giao với ▶ / nút nào không, chữ có bị cắt không. */
+const toastFit = (page: Page) =>
+  page.evaluate(() => {
+    const box = (e: Element) => e.getBoundingClientRect();
+    const toasts = [...document.querySelectorAll<HTMLElement>('.toasts .toast')].filter((t) => box(t).width);
+    const buttons = [...document.querySelectorAll<HTMLElement>('button, [role="button"], .tb')].filter((b) => !b.closest('.toast') && box(b).width && getComputedStyle(b).visibility !== 'hidden');
+    const out: string[] = [];
+    for (const t of toasts) {
+      const r = box(t);
+      for (const b of buttons) {
+        const q = box(b);
+        if (q.left < r.right && r.left < q.right && q.top < r.bottom && r.top < q.bottom) out.push(`đè ${b.className}`);
+      }
+      if (r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight) out.push('ra ngoài màn');
+      if (t.scrollWidth > t.clientWidth + 1 || t.scrollHeight > t.clientHeight + 1) out.push('cắt chữ');
+      if (r.height > 40 || r.width > 290.5) out.push(`không trọn một dòng ${Math.round(r.width)}×${Math.round(r.height)}`);
+    }
+    const g = document.querySelector('.hg-go');
+    const go = g ? box(g) : null;
+    const t = toasts[0] ? box(toasts[0]) : null;
+    return { out, go: go && [go.x, go.y, go.width, go.height], gap: go && t ? Math.round(go.top - t.bottom) : null, off: go && t ? Math.round(t.x + t.width / 2 - go.x - go.width / 2) : null, edge: toasts[0] ? getComputedStyle(toasts[0]).borderTopColor : null };
+  });
+
+async function checkToast(page: Page, text: string, go: unknown, name: string) {
+  await expect(page.locator('.toasts .toast', { hasText: text })).toBeVisible({ timeout: 45_000 });
+  await page.waitForTimeout(300); // hết hiệu ứng trượt vào
+  await shot(page, name);
+  const m = await toastFit(page);
+  expect(m.out, name).toEqual([]);
+  expect(m.go, '▶ không bị dời hay ẩn').toEqual(go);
+  expect([m.gap, Math.abs(m.off!)], 'đáy trên ▶ 8 px, cùng tâm').toEqual([8, 0]);
+  expect(m.edge).toBe('rgb(143, 150, 216)');
+}
+
+test('thông báo trong ván giữ đứng ngay trên ▶, không đè nút (PD-1049, TC-102-7-4-5)', async ({ browser }) => {
+  test.setTimeout(600_000);
+  const [A, B, C] = (await room(browser, ['Bơ', 'Sữa', 'Kem'])) as [P, P, P];
+  await A.page.getByTestId('lobby-start').tap();
+  for (const p of [A, B, C]) {
+    await inGame(p.page);
+    await god(p.page);
+  }
+  await expect(B.page.locator('.hg-go')).toBeVisible({ timeout: 60_000 });
+  // Giữ thông báo 30 s thay vì 3,2 s để kịp đo và chụp trên máy chậm (chỉ đổi thời gian, không đổi bố cục).
+  for (const p of [A, B])
+    await p.page.evaluate(() => {
+      const st = window.setTimeout.bind(window);
+      (window as any).setTimeout = (fn: TimerHandler, ms?: number, ...a: unknown[]) => st(fn, ms === 3200 ? 30_000 : ms, ...a);
+    });
+  for (const p of [A, B]) await expect(p.page.locator('.toasts .toast')).toHaveCount(0, { timeout: 30_000 });
+  const goA = (await toastFit(A.page)).go;
+  const goB = (await toastFit(B.page)).go;
+  await C.page.evaluate(() => (window as any).__mca.app.party.session.conn.rest(110_000));
+  await Promise.all([checkToast(A.page, 'Một bạn mất sóng', goA, 'toast-mat-song'), checkToast(B.page, 'Một bạn mất sóng', goB, 'toast-mat-song')]);
+  await expect(B.page.locator('.toasts .toast')).toHaveCount(0, { timeout: 60_000 });
+  await A.page.context().close();
+  await checkToast(B.page, 'Bạn dẫn đội', goB, 'toast-doi-truong'); // 932
+  await B.page.setViewportSize({ width: 667, height: 375 });
+  await expect.poll(async () => (await toastFit(B.page)).gap, { timeout: 5_000 }).toBe(8);
+  await expect(B.page.locator('.toasts .toast', { hasText: 'Bạn dẫn đội' }), '667 vẫn còn câu đội trưởng').toBeVisible();
+  await shot(B.page, 'toast-doi-truong');
+  expect((await toastFit(B.page)).out).toEqual([]);
+  // Chạm ▶ lúc thông báo còn hiện vẫn ra đợt.
+  await expect(B.page.locator('.toasts .toast')).not.toHaveCount(0);
+  await B.page.locator('.hg-go').tap();
+  await expect.poll(() => phase(B.page), { timeout: 30_000 }).not.toBe('prep');
+  clean(B);
 });
