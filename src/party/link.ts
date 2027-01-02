@@ -481,9 +481,11 @@ export class HostLink implements LinkCommon {
     this.stats.fulls++;
     // Ảnh đầy đủ gửi riêng một máy KHÔNG tiêu số thứ tự phát sóng (máy khác sẽ thấy lỗ hổng → xin ảnh đầy đủ lại → bão `need`): mang số của tin phát sóng gần nhất.
     const n = lobbySeat === '*' ? this.seq++ : Math.max(0, this.seq - 1);
-    this.send({ k: 'snap', n, full: true, d: this.fittingFull(w) as unknown as Record<string, unknown>, ...this.tallyField() }, lobbySeat);
+    const d = this.fittingFull(w) as unknown as Record<string, unknown>;
+    this.send({ k: 'snap', n, full: true, d, ...this.tallyField() }, lobbySeat);
+    // TECH-103: sổ thưởng đi thành một phần chỉ trộn thêm (như phần chia của K-915): không loại tin mới, không đẩy ảnh quá trần.
     const rw = this.rewards.dump();
-    if (rw.length) this.session.sendApp({ k: 'rw', rw }, lobbySeat);
+    if (rw.length) this.send({ k: 'snap', n, full: true, d: { tick: d['tick'], t: d['t'] }, rw }, lobbySeat);
   }
 
   /** K-260101-16: bé vào giữa / tải lại không tự đếm được phần đã qua. Phòng không ai vào giữa: không gửi gì thêm. */
@@ -705,7 +707,6 @@ export class ClientLink implements LinkCommon {
       }
       return;
     }
-    if (d.k === 'rw') return this.laterRewards(d.rw);
     if (d.k === 'seat' && d.n) return this.swapSeat(d.i, d.ls, d.base, d.n);
     if (d.k === 'seat') {
       // v5: bạn vào giữa ván. Idempotent: chỉ nhận đúng chỗ kế tiếp (bạn mới tự dựng đủ chỗ từ `start`, nên `seat` tới trễ bị bỏ qua).
@@ -756,6 +757,7 @@ export class ClientLink implements LinkCommon {
       if (d.ev?.length) this.pendingEv.push({ t: frame.t, ev: d.ev as unknown as SimEvent[] });
       for (const e of d.ev ?? []) this.tally.note(e as unknown as SimEvent);
       if (d.ev?.length) this.rewards.note(d.ev as unknown as SimEvent[], w.heroes.length);
+      this.laterRewards(d.rw);
       if (d.tl) this.tally.load(d.tl); // sau `ev`: bảng của chủ phòng đã gồm sự kiện trong chính tin này
       this.itemWait?.();
     } catch {
@@ -831,7 +833,7 @@ export class ClientLink implements LinkCommon {
   }
 
   /** Sổ gửi bù: bé thay chỗ người khác không nhận phần của bé cũ. */
-  private laterRewards(list: Extract<AppMsg, { k: 'rw' }>['rw'] | undefined) {
+  private laterRewards(list: Extract<AppMsg, { k: 'snap' }>['rw']) {
     const i = this.info.mySeat;
     if (list && !this.session.room.swaps?.[i]) this.rewards.later(list, i);
   }

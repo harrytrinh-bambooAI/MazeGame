@@ -232,6 +232,8 @@ export const AppMsg = z.discriminatedUnion('k', [
     ev: z.array(z.record(z.string(), z.unknown())).max(200).optional(),
     /** K-260101-16: Thẻ Đội của chủ phòng (mỗi ghế 5 số), chỉ gửi khi ván đã có bé vào giữa. Máy cũ bỏ qua. */
     tl: z.array(z.array(z.number().int().min(0)).max(5)).max(ROOM_MAX_P6).optional(),
+    /** TECH-103: sổ thưởng gửi bù cho bạn vừa nối lại (một phần ảnh đầy đủ đi riêng). Máy cũ bỏ qua khoá này. */
+    rw: Rewards.optional(),
   }),
   /** v5: host → nhóm đang chơi: có chỗ mới giữa ván. `i` = chỗ trong ván (≥ 1), `ls` = chỗ trong phòng, `base` = chỉ số của bạn mới. Máy v4 bỏ qua. */
   /** `n` = lần thay thứ mấy của chỗ `i` (G2): có `n` là thay bé đã rời hẳn, vắng là thêm chỗ mới. */
@@ -239,8 +241,6 @@ export const AppMsg = z.discriminatedUnion('k', [
   /** Host → mọi máy: báo ván kết thúc (về sảnh/làng). */
   /** `g` (K-199, máy cũ bỏ khoá này): tin GỬI BÙ kết quả của đúng một ván (mã phòng|mê cung|hạt giống) khi `end` lỡ lúc đứt mạng: chủ phòng → bạn vừa nối lại, hoặc chủ cũ → chủ mới. Không phải ván đang chơi thì bỏ qua. */
   z.object({ k: z.literal('end'), why: z.enum(['win', 'quit']), g: z.string().min(1).max(200).optional(), q: z.array(z.string().min(1).max(64)).max(8).optional(), rw: Rewards.optional() }),
-  /** TECH-103: chủ phòng gửi bù sổ thưởng cho bạn vừa nối lại (đi sau ảnh đầy đủ). Máy cũ bỏ qua. */
-  z.object({ k: z.literal('rw'), rw: Rewards }),
   // ----- v4: sảnh theo bản đồ
   /** Mọi máy → tất cả (`to:'all'`): bản đồ bé đang chọn; gửi lại khi đổi / có người vào / nối lại. */
   z.object({ k: z.literal('pick'), /** 1.0.2 (US-102): mã chế độ KHÔNG nói được bằng `m` (vd 'coop'). Vắng = theo `m`. Mã lạ vẫn nhận; máy cũ bỏ khoá này. */ md: z.string().min(1).max(24).optional(), r: z.string().min(1).max(24), lv: z.number().int().min(1).max(999).optional(), /** HOTFIX 0.7.8: chế độ của đội trưởng, 's' = 📜 Cốt truyện, 'f' (hoặc vắng) = 🌀 Tự do. Máy cũ bỏ qua. */ m: z.enum(['s', 'f']).optional(), /** 0.7.10: mức boss do đội trưởng chọn ('hard' = Vừa, 'very_hard' = Khó; vắng = Dễ). Máy cũ bỏ qua. */ d: z.enum(['hard', 'very_hard']).optional() }),

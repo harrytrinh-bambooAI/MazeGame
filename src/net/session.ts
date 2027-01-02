@@ -333,7 +333,7 @@ export class LanSession {
       const m = e.msg;
       if (m.t === 'm') {
         const d = parseAppMsg(m.d);
-        if (d && (d.k === 'in' || d.k === 'snap' || d.k === 'helpUse' || d.k === 'potion' || d.k === 'end' || d.k === 'need' || d.k === 'rw' || d.k === 'seat' || TRADE_KINDS.has(d.k))) {
+        if (d && (d.k === 'in' || d.k === 'snap' || d.k === 'helpUse' || d.k === 'potion' || d.k === 'end' || d.k === 'need' || d.k === 'seat' || TRADE_KINDS.has(d.k))) {
           for (const l of [...this.appListeners]) l(m.from, d);
           if (d.k !== 'need' && d.k !== 'end' && d.k !== 'seat') return;
         }
