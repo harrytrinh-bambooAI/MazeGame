@@ -101,7 +101,7 @@ export class KeyInput {
 /** Lớp nút cảm ứng của game (cần ảo + J/K/L/Space/E/bình + Dừng/Balo/Gợi ý), gắn vào #touch như HudScene làm. */
 export function makeTouch(input: KeyInput, cb: { onPause: () => void; onBag: () => void; onPotion: () => void; onHint: () => void; onMap: () => void }, opts: TouchOptions): TouchControls {
   const host = document.getElementById('touch') ?? document.body;
-  const tc = new TouchControls(input as unknown as InputMap, { ...cb, onObjective: () => {} }, host);
+  const tc = new TouchControls(input as unknown as InputMap, { ...cb, onItem: () => cb.onPotion(), onObjective: () => {} }, host); // bản 3D chỉ có nút bình (ô 2 ẩn vì không gọi setSlots)
   tc.setOptions(opts);
   return tc;
 }

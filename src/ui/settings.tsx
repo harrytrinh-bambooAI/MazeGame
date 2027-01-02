@@ -24,7 +24,8 @@ const ACTIONS: { id: string; name: string; def: string[] }[] = [
   { id: 'attack', name: 'Đánh thường', def: ['J'] },
   { id: 'skillK', name: 'Kỹ năng K', def: ['K'] },
   { id: 'interact', name: 'Tương tác', def: ['E'] },
-  { id: 'potion', name: 'Bình máu', def: ['H'] },
+  { id: 'potion', name: 'Vật phẩm 1', def: ['H'] },
+  { id: 'item2', name: 'Vật phẩm 2', def: ['U'] },
   { id: 'bag', name: 'Balo', def: ['TAB'] },
 ];
 

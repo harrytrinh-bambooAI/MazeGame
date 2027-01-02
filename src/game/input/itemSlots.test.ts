@@ -1,0 +1,236 @@
+// K-260101-363 · nút và bảng chọn trên DOM giả (chạm, chuột) + luật dùng món.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+class El {
+  children: El[] = [];
+  parent: El | null = null;
+  dataset: Record<string, string> = {};
+  hidden = false;
+  textContent = '';
+  className = '';
+  offsetWidth = 300;
+  offsetHeight = 60;
+  width = 0;
+  height = 0;
+  style: Record<string, unknown> = { setProperty: () => {}, removeProperty: () => {} };
+  on: Record<string, ((e: unknown) => void)[]> = {};
+  classes = new Set<string>();
+  classList = {
+    add: (c: string) => void this.classes.add(c),
+    remove: (c: string) => void this.classes.delete(c),
+    toggle: (c: string, v: boolean) => void (v ? this.classes.add(c) : this.classes.delete(c)),
+    contains: (c: string) => this.classes.has(c),
+  };
+  addEventListener(t: string, f: (e: unknown) => void) {
+    (this.on[t] ??= []).push(f);
+  }
+  fire(t: string, e: Record<string, unknown> = {}) {
+    this.on[t]?.forEach((f) => f({ preventDefault() {}, pointerId: 1, pointerType: 'touch', timeStamp: 0, clientX: 530, clientY: 230, ...e }));
+  }
+  append(...els: El[]) {
+    for (const e of els) {
+      e.parent = this;
+      this.children.push(e);
+    }
+  }
+  replaceChildren(...els: El[]) {
+    this.children = [];
+    this.append(...els);
+  }
+  querySelector(sel: string): El | null {
+    const has = (e: El) => `${e.className}`.split(' ').includes(sel.slice(1));
+    for (const c of this.children) {
+      const hit = has(c) ? c : c.querySelector(sel);
+      if (hit) return hit;
+    }
+    return null;
+  }
+  querySelectorAll() {
+    return [];
+  }
+  contains(t: unknown): boolean {
+    return t === this || this.children.some((c) => c.contains(t));
+  }
+  getBoundingClientRect() {
+    return { left: 500, top: 200, right: 560, bottom: 260, width: 60, height: 60, x: 500, y: 200 };
+  }
+  setAttribute() {}
+  removeAttribute() {}
+  setPointerCapture() {}
+  getContext() {
+    return null;
+  }
+  remove() {}
+}
+
+const windowOn: Record<string, (e: unknown) => void> = {};
+vi.hoisted(() => {
+  const g = globalThis as unknown as Record<string, unknown>;
+  g['location'] ??= { search: '', hash: '', hostname: 'localhost', pathname: '/', href: 'http://x/' };
+  g['window'] ??= { devicePixelRatio: 2, innerWidth: 932, innerHeight: 430, location: { search: '' }, addEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {} }) };
+  g['screen'] ??= { width: 932, height: 430 };
+  g['addEventListener'] ??= () => {};
+  g['document'] ??= { createElement: () => ({ style: {}, getContext: () => null }), addEventListener() {}, documentElement: { style: {}, classList: { add() {}, remove() {}, toggle() {} } }, body: { classList: { add() {}, remove() {} } } };
+});
+vi.mock('phaser', () => {
+  const mk = (): unknown => new Proxy(class {}, { get: (t: unknown, k) => { const o = t as Record<PropertyKey, unknown>; return k in o || typeof k === 'symbol' || k === 'prototype' ? o[k] : (o[k] = mk()); } });
+  return { default: mk(), __esModule: true };
+});
+vi.mock('@/assets/iconFrames', async (orig) => ({ ...(await orig<object>()), domIcon: (atlas: string, frame: string) => Object.assign(new El(), { className: 'icon', dataset: { icon: `${atlas}/${frame}` } }) }));
+
+Object.assign(globalThis, {
+  window: Object.assign(globalThis, {
+    innerWidth: 932,
+    innerHeight: 430,
+    devicePixelRatio: 2,
+    addEventListener: (t: string, f: (e: unknown) => void) => void (windowOn[t] = f),
+    removeEventListener: () => {},
+    matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
+  }),
+  document: { createElement: () => new El(), addEventListener() {}, removeEventListener() {}, documentElement: new El(), body: new El() },
+  getComputedStyle: () => ({ getPropertyValue: () => '0' }),
+});
+
+import { TouchControls } from './TouchControls';
+import { MazeScene } from '../scenes/MazeScene';
+import { setSlot } from '@/app/potionPick';
+
+/* eslint-disable @typescript-eslint/no-explicit-any -- DOM / cảnh giả */
+const qty = { hp_potion: 2, mana_potion: 0, lantern: 3, wind_boots: 1, bubble_shield: 0 };
+
+function ui() {
+  const used: number[] = [];
+  const picked: [number, string][] = [];
+  const cb = { onPause() {}, onBag() {}, onHint() {}, onMap() {}, onObjective() {}, onItem: (i: number) => void used.push(i), onItemPick: (i: number, it: string) => void picked.push([i, it]) };
+  const tc = new TouchControls({ touch: {} } as any, cb, new El() as any) as any;
+  tc.active = true;
+  tc.setSlots(['hp_potion', 'lantern'], qty, false);
+  const btn = (i: number) => tc.itemEls[i] as El;
+  const choice = (id: string) => tc.pickBtns.get(id).el as El;
+  return { tc, used, picked, btn, choice, box: tc.pickBox as El };
+}
+
+describe('nút ô vật phẩm', () => {
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+
+  it('AC-VP-2-4: chạm nhanh dùng đúng một lần; giữ ≥ 0,5 s mở bảng, nhấc ngón không dùng', () => {
+    const t = ui();
+    t.btn(0).fire('pointerdown');
+    vi.advanceTimersByTime(499);
+    t.btn(0).fire('pointerup', { timeStamp: 499 });
+    expect(t.used).toEqual([0]);
+    expect(t.box.hidden).toBe(true);
+    t.btn(1).fire('pointerdown', { timeStamp: 1000 });
+    vi.advanceTimersByTime(500);
+    expect(t.box.hidden).toBe(false);
+    t.btn(1).fire('pointerup', { timeStamp: 1500 });
+    expect(t.used).toEqual([0]);
+  });
+
+  it('bảng đủ 5 món: số, món hết mờ, món đang gắn được đánh dấu; chọn thì báo và đóng, không dùng', () => {
+    const t = ui();
+    t.tc.openPick(1);
+    expect(t.tc.pickBtns.size).toBe(5);
+    expect(t.choice('lantern').classes.has('on')).toBe(true);
+    expect(t.choice('mana_potion').classes.has('dim')).toBe(true);
+    t.choice('mana_potion').fire('click'); // món số 0 vẫn chọn được
+    expect(t.picked).toEqual([[1, 'mana_potion']]);
+    expect(t.box.hidden).toBe(true);
+    expect(t.used).toEqual([]);
+  });
+
+  it('rê chuột mở, rời 0,35 s đóng; chạm ra ngoài đóng; đều không đổi lựa chọn', () => {
+    const t = ui();
+    t.btn(0).fire('pointerenter', { pointerType: 'mouse' });
+    expect(t.box.hidden).toBe(false);
+    t.btn(0).fire('pointerleave', { pointerType: 'mouse' });
+    vi.advanceTimersByTime(350);
+    expect(t.box.hidden).toBe(true);
+    t.tc.openPick(0);
+    windowOn['pointerdown']!({ target: new El() });
+    expect(t.box.hidden).toBe(true);
+    expect(t.picked).toEqual([]);
+  });
+
+  it('phím / D-pad: trỏ vòng qua 5 món, nhả là chốt đúng ô', () => {
+    const t = ui();
+    t.tc.openPick(0);
+    t.tc.movePick(-1);
+    t.tc.commitPick(1); // nhả phím ô kia: bỏ qua
+    expect(t.picked).toEqual([]);
+    t.tc.commitPick(0);
+    expect(t.picked).toEqual([[0, 'bubble_shield']]);
+  });
+
+  it('vòng hồi bình hiện ở ô đang gắn bình; đèn đang sáng / hết món thì nút mờ nhưng vẫn hiện', () => {
+    const t = ui();
+    t.tc.setSlots(['hp_potion', 'mana_potion'], qty, false);
+    t.tc.setPotionCd(() => 0.5);
+    expect([t.btn(0).classes.has('cooling'), t.btn(1).classes.has('cooling')]).toEqual([true, true]);
+    expect([t.btn(1).classes.has('dim'), t.btn(1).hidden]).toEqual([true, false]);
+    t.tc.setSlots(['hp_potion', 'lantern'], qty, true);
+    t.tc.setPotionCd(() => 0.4);
+    expect([t.btn(1).classes.has('cooling'), t.btn(1).classes.has('dim')]).toEqual([false, true]);
+  });
+});
+
+describe('dùng món theo ô; Giúp bạn và Balo không đổi', () => {
+  const store = new Map<string, string>();
+  beforeEach(() => {
+    store.clear();
+    (globalThis as any).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) };
+  });
+
+  function scene(stacks: Record<string, number>, over: Record<string, unknown> = {}) {
+    const useInMaze = vi.fn(async () => true);
+    const cmd = vi.fn();
+    const toast = vi.fn();
+    const hero = { state: 'idle', hp: 1, maxHp: 100, mana: 0, maxMana: 100 };
+    const app = {
+      store: { get: () => ({ charId: 'a' }) },
+      service: { view: () => ({ stacks: new Map(Object.entries(stacks).map(([k, n]) => [`use:${k}`, { qty: n }])) }) },
+      canUseInMaze: () => true,
+      useInMaze,
+      cmd,
+      toast,
+    };
+    const s = Object.create(MazeScene.prototype) as any;
+    const own = { app, world: { hero, lanternActive: () => false }, paused: false, drinking: false, isPractice: false, clientLink: null, hostLink: null, ...over };
+    for (const [k, value] of Object.entries(own)) Object.defineProperty(s, k, { value, writable: true });
+    return { s, useInMaze, cmd, toast, hero };
+  }
+
+  it('món không phải bình đi đường của Balo; hết món thì không hỏi, không trừ', async () => {
+    setSlot('a', 0, 'wind_boots');
+    setSlot('a', 1, 'lantern');
+    const t = scene({ wind_boots: 1, lantern: 0 });
+    t.s.useSlot(0);
+    t.s.useSlot(1);
+    await Promise.resolve();
+    expect(t.useInMaze.mock.calls).toEqual([['wind_boots']]);
+  });
+
+  it('AC-VP-4-3: chủ phòng mất sóng → chờ, món còn nguyên; bé ngã / tạm dừng → không dùng', async () => {
+    setSlot('a', 1, 'lantern');
+    const t = scene({ lantern: 2 }, { clientLink: { hostReachable: () => false } });
+    t.s.useSlot(1);
+    expect(t.useInMaze).not.toHaveBeenCalled();
+    expect(t.toast.mock.calls[0]![0]).toContain('Chờ chủ phòng');
+    const down = scene({ lantern: 2 });
+    down.hero.state = 'down';
+    down.s.useSlot(1);
+    expect(down.useInMaze).not.toHaveBeenCalled();
+  });
+
+  it('AC-VP-4-5: «Giúp bạn» vẫn đếm Bình hồi phục dù hai ô gắn món khác', () => {
+    setSlot('a', 0, 'bubble_shield');
+    setSlot('a', 1, 'wind_boots');
+    const helpLocal = vi.fn();
+    const t = scene({ hp_potion: 1 }, { party: {}, time: { now: 10 }, helpPending: 0, hostLink: { helpLocal } });
+    Object.assign(t.s.world, { time: 5, hero: { state: 'idle', helpCdUntil: 0 }, helpTargetFor: () => ({ to: { seat: 2 } }) });
+    expect(t.s.potionCount()).toBe(1);
+    expect(t.s.useHelp()).toBeNull();
+    expect(helpLocal).toHaveBeenCalledWith(2);
+  });
+});

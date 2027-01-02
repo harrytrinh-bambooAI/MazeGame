@@ -66,7 +66,7 @@ import { QuestPropsView } from '../view/QuestProps';
 import { GearView } from '../view/GearView';
 import { CastleView } from '../view/CastleView';
 import { haptic } from '@/app/haptics';
-import { getPotionPick } from '@/app/potionPick';
+import { getSlots, isPotion, type PotionKind, type SlotIndex, type SlotItem } from '@/app/potionPick';
 import { FogView } from '../view/FogView';
 import { FxView } from '../view/FxView';
 import { LevelGlow } from '../view/levelGlow';
@@ -533,7 +533,7 @@ export class MazeScene extends Phaser.Scene {
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => void (app.holdRetry === retry && (app.holdRetry = null)));
     }
     this.input2.onBag = () => (this.paused ? undefined : app.openBag());
-    this.input2.onPotion = () => void this.drinkPotion();
+    this.input2.onItem = (i) => this.useSlot(i);
     this.unsubs.push(
       app.bus.on('pause', () => {
         app.logs.log.event('ui.pause', { on: 1 }, this.world.time);
@@ -2121,12 +2121,36 @@ export class MazeScene extends Phaser.Scene {
 
   /** HOTFIX-0421: đang trừ bình (lệnh chạy bất đồng bộ) thì không nhận lệnh uống thứ hai — chạm dồn không mất 2 bình. */
   private drinking = false;
-  private async drinkPotion() {
+  /** K-260101-363: dùng món đang gắn ở ô; luật từng món giữ như trước. */
+  useSlot(i: SlotIndex) {
+    const item = getSlots(this.app.store.get().charId)[i];
+    void (isPotion(item) ? this.drinkPotion(item) : this.useItem(item));
+  }
+
+  /** Đèn lồng / giày gió / khiên từ nút HUD. */
+  private async useItem(id: SlotItem) {
+    const w = this.world;
+    const h = w.hero;
+    if (this.isPractice || this.paused || h.state === 'down') return;
+    // US-VIS-05: đèn đang sáng thì không tốn thêm đèn.
+    if (id === 'lantern' && w.lanternActive(h)) return;
+    const charId = this.app.store.get().charId;
+    // Hết món: bỏ qua TRƯỚC khi hỏi hiệu ứng (khách hỏi là chủ phòng áp ngay).
+    if (!charId || !this.app.service.view(charId)?.stacks.get(`use:${id}`)?.qty) return;
+    if (!this.app.canUseInMaze(id)) return;
+    if (this.clientLink && !this.clientLink.hostReachable()) {
+      this.app.toast('📡 Chờ chủ phòng. Món còn nguyên.', 'info');
+      return;
+    }
+    await this.app.useInMaze(id);
+  }
+
+  private async drinkPotion(kind: PotionKind = 'hp_potion') {
     const h = this.world.hero;
     if (this.isPractice || this.paused || h.state === 'down' || this.drinking) return;
     this.drinking = true;
     try {
-      await this.drinkPotionNow();
+      await this.drinkPotionNow(kind);
     } finally {
       this.drinking = false;
     }
@@ -2140,21 +2164,27 @@ export class MazeScene extends Phaser.Scene {
   private potionReadyPlay = 0;
 
   /** Phần hồi chiêu bình máu còn lại 0..1 (cho vòng hồi chiêu trên nút). */
-  potionCdFrac(): number {
+  potionCdFrac(_kind: PotionKind = 'hp_potion'): number {
+    // Máu và năng lượng đang chung một lượt hồi: muốn tách thì chỉ sửa ở đây và `startPotionCd`.
     const left = Math.min(this.potionReadyAt - this.world.time, this.potionReadyPlay - this.playMs);
     return Math.max(0, Math.min(1, left / Math.max(1, this.app.content.combat.liveRules.potionCdMs)));
   }
 
-  private async drinkPotionNow() {
+  private startPotionCd(_kind: PotionKind) {
+    const ms = this.app.content.combat.liveRules.potionCdMs;
+    this.potionReadyAt = this.world.time + ms;
+    this.potionReadyPlay = this.playMs + ms;
+  }
+
+  private async drinkPotionNow(kind: PotionKind) {
     const h = this.world.hero;
-    const kind = getPotionPick(this.app.store.get().charId); // K-276: loại bé chọn trên nút bình
     const mana = kind === 'mana_potion';
     if (mana ? h.mana >= h.maxMana : h.hp >= h.maxHp) {
       this.app.toast(mana ? 'Năng lượng đang đầy.' : 'Máu đang đầy.', 'info');
       return;
     }
-    if (this.potionCdFrac() > 0) {
-      this.app.toast(`Bình máu hồi chiêu ${Math.ceil((this.potionCdFrac() * this.app.content.combat.liveRules.potionCdMs) / 1000)} giây.`, 'info');
+    if (this.potionCdFrac(kind) > 0) {
+      this.app.toast(`Bình máu hồi chiêu ${Math.ceil((this.potionCdFrac(kind) * this.app.content.combat.liveRules.potionCdMs) / 1000)} giây.`, 'info');
       return;
     }
     // K-260101-156: khách không trừ bình khi chủ phòng đang mất sóng / đang đổi chủ.
@@ -2171,8 +2201,7 @@ export class MazeScene extends Phaser.Scene {
       this.app.toast(`${mana ? 'Bình năng lượng' : 'Bình hồi phục'}: còn ${r.left}.`, 'info');
       return;
     }
-    this.potionReadyAt = this.world.time + this.app.content.combat.liveRules.potionCdMs;
-    this.potionReadyPlay = this.playMs + this.app.content.combat.liveRules.potionCdMs;
+    this.startPotionCd(kind);
     if (mana) {
       const gain = Math.round(h.maxMana * r.effect.amount);
       h.mana = Math.min(h.maxMana, h.mana + gain);

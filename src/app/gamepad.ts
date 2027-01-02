@@ -5,11 +5,12 @@ import { navDir, pressedEdges, readPad, type PadBtn } from '@/domain/input/gamep
 import { underDrawer } from './drawerCover';
 import { setPadActive } from './touch';
 
-export const pad = { connected: false, mx: 0, my: 0, attackHeld: false };
+export const pad = { connected: false, mx: 0, my: 0, attackHeld: false, /** Bảng chọn món mở bằng tay cầm: D-pad ← → để chọn, không đi. */ lockDpadX: false };
 
 type Listener = (b: PadBtn) => void;
 const buttonListeners = new Set<Listener>();
 const changeListeners = new Set<() => void>();
+const releaseListeners = new Set<Listener>();
 let prev: ReadonlySet<PadBtn> = new Set();
 let navHeldDir: string | null = null;
 let navNext = 0;
@@ -21,6 +22,11 @@ let actuator: { playEffect?: (t: string, p: object) => Promise<unknown> } | null
 export function onPadButton(fn: Listener): () => void {
   buttonListeners.add(fn);
   return () => buttonListeners.delete(fn);
+}
+/** Nghe nút vừa nhả (kể cả khi menu đang mở). */
+export function onPadRelease(fn: Listener): () => void {
+  releaseListeners.add(fn);
+  return () => releaseListeners.delete(fn);
 }
 export function onPadChange(fn: () => void): () => void {
   changeListeners.add(fn);
@@ -84,14 +90,18 @@ export function pollGamepad(now = performance.now()) {
     delete document.documentElement.dataset['padNav'];
     pad.mx = pad.my = 0;
     pad.attackHeld = false;
+    const gone = prev;
     prev = new Set();
+    for (const b of gone) for (const f of releaseListeners) f(b);
     actuator = null;
     return;
   }
   actuator = (p as unknown as { vibrationActuator?: typeof actuator }).vibrationActuator ?? null;
-  const r = readPad(p);
+  const r = readPad(p, pad.lockDpadX);
   const edges = pressedEdges(prev, r.down);
+  const released = pressedEdges(r.down, prev);
   prev = r.down;
+  for (const b of released) for (const f of releaseListeners) f(b);
   if (menuOpen()) {
     pad.mx = pad.my = 0;
     pad.attackHeld = false;

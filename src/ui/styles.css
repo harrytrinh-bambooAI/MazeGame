@@ -1472,20 +1472,33 @@ kbd {
 .tb-hint .tb-key {
   color: #ffd23f;
 }
-.tb-potion {
+.tb-item {
   --rim: #ff5a6e;
   --core: #5c1020;
 }
-.tb-potion .tb-key {
+.tb-item .tb-key {
   color: #ff8a98;
+  font-size: calc(var(--tb) * 0.42);
 }
-.tb-potion.cooling::after {
+.tb-item.cooling::after {
   z-index: 2; /* vòng hồi chiêu 30 s nằm trên mặt nút để thấy rõ */
 }
-.tb-potion .tb-badge {
+.tb-item .tb-badge {
   z-index: 3;
 }
-.tb-potion-pick {
+.tb-item .tb-chg {
+  position: absolute;
+  bottom: 2%;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 3;
+  font: 700 12px/1 system-ui, sans-serif;
+  font-style: normal;
+  color: #fff;
+  text-shadow: 0 1px 2px #000;
+  pointer-events: none;
+}
+.tb-item-pick {
   position: absolute;
   z-index: 6;
   display: flex;
@@ -1493,10 +1506,10 @@ kbd {
   padding: 4px;
   border-radius: 16px;
   background: rgba(10, 14, 30, 0.88);
-  border: 2px solid #ff5a6e;
+  border: 2px solid #ffd23f;
   pointer-events: auto;
 }
-.tb-potion-pick[hidden] {
+.tb-item-pick[hidden] {
   display: none;
 }
 .tb-pp {
@@ -1515,17 +1528,37 @@ kbd {
 .tb-pp.on {
   border-color: #ffd23f;
 }
-.tb-pp.dim {
+.tb-pp.cur {
+  background: rgba(255, 210, 63, 0.4);
+  box-shadow: 0 0 0 2px #fff;
+}
+.tb-pp.dim .icon {
   filter: grayscale(0.8) brightness(0.75);
 }
+/* Số nhỏ ở góc, không theo cỡ nút HUD: ô bảng chỉ 52 px nên số to che mất hình. */
 .tb-pp .tb-badge {
   z-index: 3;
+  top: -2px;
+  right: -2px;
+  font-size: 12px;
 }
-.tb-potion[data-potion-kind='mana_potion'] {
+.tb-item[data-item='mana_potion'] {
   --rim: #4fc3ff;
   --core: #10305c;
 }
-.tb-potion.dim {
+.tb-item[data-item='lantern'] {
+  --rim: #ffd27f;
+  --core: #4a3010;
+}
+.tb-item[data-item='wind_boots'] {
+  --rim: #8fe3ff;
+  --core: #10404a;
+}
+.tb-item[data-item='bubble_shield'] {
+  --rim: #2de2ff;
+  --core: #10304a;
+}
+.tb-item.dim {
   filter: grayscale(0.8) brightness(0.75);
 }
 .tb-help {
@@ -1544,19 +1577,6 @@ kbd {
     inset 0 0 0 6px #0b0d1fcc,
     0 0 16px #ff7ab8cc,
     0 4px 10px #000a;
-}
-.tb-lantern {
-  --rim: #ffd27f;
-  --core: #4a3010;
-}
-.tb-lantern[hidden] {
-  display: none;
-}
-.tb-lantern.dim {
-  filter: grayscale(0.6) brightness(0.8);
-}
-.tb-lantern .tb-key {
-  font-size: calc(var(--tb) * 0.42);
 }
 .tb-swap {
   --rim: #6fd6ff;

@@ -63,14 +63,14 @@ export interface PadRead {
 }
 
 /** Đọc một tay cầm: D-pad ưu tiên hơn cần trái; cần trái qua vùng chết. */
-export function readPad(p: PadLike): PadRead {
+export function readPad(p: PadLike, skipDpadX = false): PadRead {
   const down = new Set<PadBtn>();
   for (const [b, i] of Object.entries(BTN_INDEX) as [PadBtn, number][]) {
     const bt = p.buttons[i];
     if (bt && (bt.pressed || (bt.value ?? 0) > 0.5)) down.add(b);
   }
   let { x, y } = applyDeadzone(p.axes[0] ?? 0, p.axes[1] ?? 0);
-  const dx = (down.has('right') ? 1 : 0) - (down.has('left') ? 1 : 0);
+  const dx = skipDpadX ? 0 : (down.has('right') ? 1 : 0) - (down.has('left') ? 1 : 0);
   const dy = (down.has('down') ? 1 : 0) - (down.has('up') ? 1 : 0);
   if (dx || dy) {
     const n = Math.hypot(dx, dy);

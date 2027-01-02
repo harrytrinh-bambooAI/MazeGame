@@ -30,7 +30,7 @@ import { SET_TIER_LIVE } from '@/domain/items/equipment';
 import { clusterActive, controlMode, onTouchDetected, padActive } from '@/app/touch';
 import { actLabel, hintText } from '@/domain/input/controlHint';
 import { onSafeAreaChange, safeArea } from '@/app/safeArea';
-import { getPotionPick, setPotionPick } from '@/app/potionPick';
+import { getSlots, setSlot, SLOT_ITEMS } from '@/app/potionPick';
 import { frameSource } from '../assets/AssetLoader';
 import { domIcon } from '@/assets/iconFrames';
 import { PAIR_PORTRAITS } from '@/assets/pairs';
@@ -1364,19 +1364,15 @@ export class HudScene extends Phaser.Scene {
     });
   }
 
-  /** US-VIS-05: nút 🏮 cảm ứng — đèn đang sáng thì bỏ qua (chạm hai lần không tốn thêm đèn), đang gửi lệnh thì chờ. */
-  private lanternBusy = false;
-  private quickLantern() {
-    const w = this.maze.world;
-    if (this.lanternBusy || !w || w.lanternActive(w.hero)) return;
-    this.lanternBusy = true;
-    void this.app.useInMaze('lantern').finally(() => (this.lanternBusy = false));
-  }
-
   /** Tạo lớp nút cảm ứng sớm (trước bản đồ nhỏ) để HUD biết chỗ các nút. */
   private createTouch() {
     const input = this.maze.input2;
-    input.onLantern = () => this.quickLantern(); // L1 trên tay cầm (PAD-01)
+    input.picker = {
+      open: (i) => this.touchUi?.openPick(i),
+      move: (d) => this.touchUi?.movePick(d),
+      commit: (i) => this.touchUi?.commitPick(i),
+      close: () => this.touchUi?.closePick(),
+    };
     input.onMap = () => this.toggleMap(); // R2 trên tay cầm (IN-48)
     const host = document.getElementById('touch') ?? document.body;
     const st = this.app.store.get().settings;
@@ -1385,10 +1381,10 @@ export class HudScene extends Phaser.Scene {
       {
         onPause: () => input.onPause?.(),
         onBag: () => input.onBag?.(),
-        onPotion: () => input.onPotion?.(),
-        onPotionPick: (k) => {
+        onItem: (i) => input.onItem?.(i),
+        onItemPick: (i, item) => {
           const cid = this.app.store.get().charId;
-          if (cid) setPotionPick(cid, k);
+          if (cid) setSlot(cid, i, item);
           this.potionAt = 0;
         },
         onHint: () => this.cycleHint(),
@@ -1396,7 +1392,6 @@ export class HudScene extends Phaser.Scene {
         onObjective: () => this.openQuestBoard(),
         onStatus: () => this.openCharPanel(),
         onHelp: () => this.maze.useHelp(),
-        onLantern: () => this.quickLantern(),
         onSkillSwap: () => this.openCharPanel(true),
         skillInfo: (k) => this.popupInfo(k),
       },
@@ -2431,16 +2426,20 @@ export class HudScene extends Phaser.Scene {
     this.placePrompt();
     this.touchUi?.setInteractReady(!!near, near ? (E_LABEL[near.kind] ?? 'Dùng') : 'Dùng');
     this.app.coach.signal('near', near ? 1 : 0);
-    this.touchUi?.setPotionCd(this.maze.potionCdFrac());
+    this.touchUi?.setPotionCd((kind) => this.maze.potionCdFrac(kind));
+    // Bé ngã → đóng bảng chọn món, không đổi lựa chọn.
+    if (h.state === 'down') {
+      this.maze.input2.cancelItems();
+      this.touchUi?.closePick();
+    }
     if (this.touchOn && this.time.now - this.potionAt > 400) {
       this.potionAt = this.time.now;
       const id = this.app.store.get().charId;
       const stacks = id ? this.app.service.view(id)?.stacks : undefined;
-      this.touchUi?.setPotions(getPotionPick(id), id ? (stacks?.get('use:hp_potion')?.qty ?? 0) : -1, id ? (stacks?.get('use:mana_potion')?.qty ?? 0) : -1);
-      this.touchUi?.setLanternLit(w.lanternActive(h));
+      const qty = SLOT_ITEMS.map((it) => [it, id ? (stacks?.get(`use:${it}`)?.qty ?? 0) : -1] as const);
+      this.touchUi?.setSlots(getSlots(id), Object.fromEntries(qty), w.lanternActive(h));
       const ch = id ? this.app.service.view(id) : undefined;
       this.touchUi?.setSkillSwap(!!ch && this.maze.isVillage && kitFormIds(this.app.content, ch.character.classId, ch.character.level, ch.character.flags, kitWeaponOf(this.app.content, ch.character, ch.items)).length > 0);
-      this.touchUi?.setLanternCount(this.app.canUseInMaze('lantern') ? (stacks?.get('use:lantern')?.qty ?? 0) : 0);
     }
 
     if (this.showPerf) {

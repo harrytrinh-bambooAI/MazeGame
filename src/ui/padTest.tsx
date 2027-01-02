@@ -10,7 +10,7 @@ import { useStore } from './hooks';
 const L3 = 10;
 const R3 = 11;
 const NAME = BTN_INDEX;
-const ACT: Record<GameAct, string> = { attack: 'Đánh', K: 'Chiêu K', L: 'Chiêu L', SPACE: 'Chiêu 3', interact: 'Tương tác', lantern: 'Đèn', potion: 'Bình máu', map: 'Bản đồ', pause: 'Tạm dừng', bag: 'Balo' };
+const ACT: Record<GameAct, string> = { attack: 'Đánh', K: 'Chiêu K', L: 'Chiêu L', SPACE: 'Chiêu 3', interact: 'Tương tác', lantern: 'Vật phẩm 2', potion: 'Vật phẩm 1', map: 'Bản đồ', pause: 'Tạm dừng', bag: 'Balo' };
 const SHOWN: PadBtn[] = ['cross', 'circle', 'square', 'triangle', 'r1', 'l1', 'l2', 'r2', 'options', 'share'];
 
 interface Snap {
