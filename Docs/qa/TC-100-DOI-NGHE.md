@@ -1,5 +1,5 @@
 # TC · 0.9.9 Chọn bé, đổi nghề, Tủ đồ (US-100, chỉ DN-1..DN-6, khoá bằng cờ)
-Phiên bản: v1.08 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-221 · trước đó K-260101-196 · trước đó K-260101-192 · trước đó K-260101-170 · trước đó K-260101-127 · trước đó K-260101-96 · trước đó K-251231-983 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
+Phiên bản: v1.09 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-228 · trước đó K-260101-221 · trước đó K-260101-196 · trước đó K-260101-192 · trước đó K-260101-170 · trước đó K-260101-127 · trước đó K-260101-96 · trước đó K-251231-983 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
 
 Nguồn (đọc 01/01/2027, `origin/docs/us-093` @ `eb7b7e88`): `US-100-DOI-NGHE.md` v1.02, `TECH-100-DOI-NGHE.md` v1.01 (bảng thẻ mục 8, AC ↔ thẻ mục 9), PD-760, 765..772, 785..787. Mã: `wk/jv099b` @ `9c28a914` (có DN-1..DN-5) và `origin/feat/change-hero-099` @ `e0005930` (DN-6, **chưa gộp vào `wk/jv099b`** lúc viết). **v1.01:** áp PD-860..863 (`0174cf96`) và lỗi A1..A4 của Ben (`K984-DN6-HPBAR.md` v1.00, soát `e0005930`).
 
@@ -13,7 +13,9 @@ Nguồn (đọc 01/01/2027, `origin/docs/us-093` @ `eb7b7e88`): `US-100-DOI-NGHE
 
 **v1.05:** theo `origin/docs/us-093` @ `43146f23`, `US-100-DOI-NGHE.md` v1.06 (PD-972, 989: AC-100-7-3 kiểm bằng lệnh, giao diện không có đường từ sảnh tới Bệ); sửa 6-5, 6-6, 6-7, 8-2; thêm mục 7e (nạp hình theo nghề `fd5ce9cd` / `e2abc825`, và sáu nghề mở mặc định). Danh sách chạy trên bản cuối: `Docs/qa/M4-100.md`.
 
-95 TC · ưu tiên High 77 / Medium 18 / Low 0 · cách: VS 37, VM 21, ES 0, TB 37, MT 0 · trỏ bài tự động: số đếm cũ ở v1.03 (41 / 56), chưa đếm lại
+97 TC · ưu tiên High 77 / Medium 20 / Low 0 · cách: VS 37, VM 21, ES 0, TB 39, MT 0 · trỏ bài tự động: số đếm cũ ở v1.03 (41 / 56), chưa đếm lại
+
+**v1.09:** theo `origin/docs/us-093` @ `3129a649`, `US-100-DOI-NGHE.md` v1.10 (PD-1045, 1046); ghi nhận của Helen (K-260101-206, CR-1, OBS-2). Sửa 10-2, 10-6; +10-8, 10-9 (1.0.3).
 
 ## 0. Quy ước
 
@@ -172,12 +174,14 @@ Nạp hình theo nghề: `fix/100-lazy-class-hero` `fd5ce9cd` + `e2abc825` (K-26
 | TC | AC | Dữ liệu | Bước | Kết quả mong đợi | Cách | Ưu |
 |---|---|---|---|---|---|---|
 | TC-100-10-1 | AC-100-9-4, AC-100-9-3 | bé Hộ vệ nam, máy chưa từng tải hình nghề mới; đích lần lượt Sát Thủ, Dược Sĩ, Người Gọi Thú | TB: đợi phần tải trước xong; đổi ở Bệ rồi cắt mạng trong ≤ 1 s (chặn luôn yêu cầu hình); vào Làng, mê cung, đánh, dùng chiêu; đổi về Hộ vệ khi vẫn mất mạng; đổi lại nghề mới; mở mạng, không đổi cảnh | 0 lỗi, 0 khối màu, 0 đứng game. Màn chờ (PD-1033): mất mạng đúng lúc hình đang tải thì được thanh tải ≤ 6 s (đo từ lúc thanh hiện tới lúc vào được) rồi vào bằng hình lùi, quá 6 s là Fail; lượt có mạng: 0 màn chờ. Lúc chưa tải được: thân Hộ vệ cùng giới (PD-1009, được), chân dung và tên đúng nghề mới. Đổi về Hộ vệ đúng hình, đủ bộ đồ. Mở mạng: đúng hình nghề mới trong ≤ 30 s (TẠM), không đổi màn, không tải lại trang | TB | High |
-| TC-100-10-2 | AC-100-9-3, AC-100-9-4 | 2 máy; A bé nghề cũ, chưa có hình nghề mới; B nghề mới (3 lượt: Gọi Thú, Dược Sĩ, Sát Thủ) vào **khi ván đang chạy** | TB: A vào mê cung trước; B vào; ở A đọc hình bé B, thú, chiêu mỗi 1 s trong 30 s; lặp một lượt chặn tệp hình nghề mới ở A rồi mở | A không đứng, không màn chờ, 0 lỗi, 0 khối màu; đang tải thì thân bé B là Hộ vệ cùng giới (được), 0 lần là hình bé khác ở chân dung / tên; mạng thường ≤ 30 s đúng nghề, thú, hiệu ứng của B; chặn tệp thì A vẫn chơi được, mở mạng thì thay đúng mà không đổi cảnh | TB | High |
+| TC-100-10-2 | AC-100-9-3, AC-100-9-4 | 3 máy: A bé nghề cũ (máy được đo), chưa có hình nghề mới; C bé nghề cũ, vào cùng A để ván bắt đầu (cần 2 bé); B nghề mới (3 lượt: Gọi Thú, Dược Sĩ, Sát Thủ) vào **khi ván đang chạy** | TB (3 máy): A và C vào mê cung trước; B vào; ở A đọc hình bé B, thú, chiêu mỗi 1 s trong 30 s; lặp một lượt chặn tệp hình nghề mới ở A rồi mở | A không đứng, không màn chờ, 0 lỗi, 0 khối màu; đang tải thì thân bé B là Hộ vệ cùng giới (được), 0 lần là hình bé khác ở chân dung / tên; mạng thường ≤ 30 s đúng nghề, thú, hiệu ứng của B; chặn tệp thì A vẫn chơi được, mở mạng thì thay đúng mà không đổi cảnh | TB | High |
 | TC-100-10-3 | AC-100-9-3 | 3 máy, ván ba bé: (a) Sát Thủ + Dược Sĩ + Gọi Thú; (b) Hộ vệ + Dược Sĩ + Gọi Thú; mỗi máy lúc đầu chỉ có hình nghề của mình | TB: tạo phòng, vào đủ 3, bắt đầu, mỗi bé đánh và dùng chiêu; chụp cả 3 máy, 667×375 và 932×430 | Trên cả 3 máy: 3 / 3 bé đúng nghề, đúng giới; thú và hiệu ứng hiện; 0 khối màu; 0 lỗi console; vào được ván không phải bấm lại | TB | High |
 | TC-100-10-4 | AC-100-2-1, AC-100-9-4 | máy đã cài bản đang phát (`v0.9.6`) có service worker: 2 bé (Hộ vệ, Xạ thủ) có đồ, vàng, nhiệm vụ dở | TB: cùng địa chỉ, thay bản dựng cuối; mở lại, bấm 🔄; so hai bé; đổi một bé sang Gọi Thú lúc có mạng, đợi tải; cắt mạng, mở lại app | Hai bé y nguyên cấp, vàng, đồ, nhiệm vụ, đúng hình; bản mới có 6 nghề; bé nghề cũ không tải hình nghề mới; mất mạng mở lại: đúng nghề, thú, 0 khối màu, 0 lỗi | TB | High |
 | TC-100-10-5 | AC-100-9-3 | 3 bé cấp 40 nghề mới (Sát Thủ, Dược Sĩ, Gọi Thú; Gọi Thú cả nam và nữ), đã mở một lần lúc có mạng rồi đợi 10 s | TB: cắt mạng, mở lại; vào mê cung; đánh, dùng đủ 3 ô chiêu, đổi sang chiêu còn lại trong kho rồi dùng; gọi hết loại thú; ngã rồi đứng dậy | 0 khối màu, 0 hiệu ứng hay đạn trống, 0 thú thiếu hình, 0 lỗi console; mọi chiêu chạy như lúc có mạng | TB | High |
-| TC-100-10-6 | AC-100-9-1 | bản cuối, cờ mặc định, không tham số | TB: mở màn tạo bé (chọn bé rồi chọn nghề), Bệ Đổi Nghề, «Chọn chiêu» trong Phòng Thử ở 667×375, 932×430, 812×375 sa21; tạo thật 1 bé Gọi Thú | 6 nghề ở cả 3 chỗ, 0 «Sắp có», không đòi cấp, không trả tiền; ba thẻ mới đúng tên, phụ đề, icon như TC-096-1-3, 097-1-4, 099-1-4; tương phản chữ tên ≥ 4,5 : 1; 0 cuộn dọc, thẻ ≥ 44 px; bé mới vào Làng đúng nghề | TB | High |
+| TC-100-10-6 | AC-100-9-1 | bản cuối, cờ mặc định, không tham số | TB (1 máy): mở màn tạo bé (chọn bé rồi chọn nghề), Bệ Đổi Nghề, «Chọn chiêu» trong Phòng Thử ở 667×375, 932×430, 812×375 sa21; tạo thật 1 bé Gọi Thú | 6 nghề ở cả 3 chỗ, 0 «Sắp có», không đòi cấp, không trả tiền; mỗi thẻ có hình anh hùng, icon vũ khí của nghề và tên đúng nghề (ở Phòng Thử tên rút gọn, bỏ chữ «Người»), không đòi phụ đề hay icon emoji (AC-100-1-1); tương phản chữ tên ≥ 4,5 : 1; 0 cuộn dọc, thẻ ≥ 44 px; bé mới vào Làng đúng nghề | TB | High |
 | TC-100-10-7 | AC-100-9-2 | **Chỉ chạy nếu bản cuối khoá một nghề** (cờ mặc định tắt); có sẵn một bé đang là nghề đó | TB: mở màn tạo bé, Bệ, Phòng Thử; mở bé đang là nghề đó và chơi một ván | Nghề khoá không xuất hiện ở cả 3 chỗ (không thẻ «Sắp có»); bé nghề đó vẫn mở, giữ đồ và cấp, chơi được. Không khoá nghề nào: ghi UT | TB | High |
+| TC-100-10-8 | AC-100-9-4 | **Từ 1.0.3.** máy A chưa có hình nghề mới của bé B (Gọi Thú); 2 nhánh: (a) A mất mạng lúc đang tải rồi có mạng lại; (b) chỉ chặn tệp hình rồi mở lại | TB (3 máy, như TC-100-10-2): A đang thấy B bằng hình lùi; có mạng lại (hoặc mở tệp), không đổi cảnh, không bấm gì; đọc hình bé B ở A mỗi 1 s trong 30 s; 3 lượt mỗi nhánh | Mọi lượt: hình đúng nghề của B thay trong ≤ 15 giây kể từ lúc có mạng lại / mở tệp, không đổi cảnh, 0 lỗi (PD-1045). Trên bản 1.0.0 dự kiến Fail (đo được 46–73 s), không tính vào điều kiện 1.0.0 | TB | Medium |
+| TC-100-10-9 | AC-100-9-4 | **Từ 1.0.3.** màn tạo bé, bước 2, lúc bong bóng «Đã tải xong» hiện; 667×375 (`&sa=0,59,21,59`) và 932×430 | TB (1 máy): chụp lúc bong bóng hiện; đo khung bong bóng và khung nút ▶ Chơi; bấm ▶ Chơi khi bong bóng còn đó | Cả hai cỡ: hai khung không giao nhau (0 px), nút ▶ Chơi thấy đủ, bấm một lần là vào (PD-1046). Trên bản 1.0.0 dự kiến Fail, không tính vào điều kiện 1.0.0 | TB | Medium |
 
 ## 8. Chia lô chạy
 
@@ -190,6 +194,7 @@ Nạp hình theo nghề: `fix/100-lazy-class-hero` `fd5ce9cd` + `e2abc825` (K-26
 | L5 · chờ DN-7, DN-8, DN-13 (hình cặp), không thuộc điều kiện đóng 0.9.9 | 4 | TBD · PIC Tester; bản có ảnh cặp và tải trễ | TC-100-7-1, TC-100-7-2, TC-100-7-3, TC-100-7-4 |
 | L6 · Phòng Thử và Bệ (1.0.0, trước khi bật cờ) | 18 | PIC Tester; bản gộp 1.0.0 có Bệ + Phòng Thử; 2 máy cho 8-1..8-3, 8-5, 9-7, 9-9; dựng bản cũ cho 9-9 | TC-100-8-1, TC-100-8-2, TC-100-8-3, TC-100-8-4, TC-100-8-5, TC-100-8-6, TC-100-9-1, TC-100-9-2, TC-100-9-3, TC-100-9-4, TC-100-9-5, TC-100-9-6, TC-100-9-7, TC-100-9-8, TC-100-9-9, TC-100-9-10, TC-100-9-11, TC-100-9-12 |
 | L7 · bản cuối, nạp hình theo nghề và 6 nghề (v1.05) | 7 | bản dựng PROD của `rc/1.0.0` đã gộp `e2abc825`; 10-4 cần thêm bản dựng `v0.9.6`; 10-2, 10-3 cần 2–3 máy | TC-100-10-1, TC-100-10-2, TC-100-10-3, TC-100-10-4, TC-100-10-5, TC-100-10-6, TC-100-10-7 |
+| L8 · 1.0.3, không thuộc điều kiện 1.0.0 | 2 | TBD · PIC Tester, chờ Dev FE làm PD-1045, 1046; 10-8 cần 3 máy | TC-100-10-8, TC-100-10-9 |
 
 Lệnh gốc L1:
 
@@ -247,7 +252,7 @@ npx vitest run src/services/local/heroChange.test.ts src/services/local/heroLook
 | AC-100-9-1 | TC-100-10-6 |
 | AC-100-9-2 | TC-100-10-7 |
 | AC-100-9-3 | TC-100-7-4, TC-100-9-12, TC-100-10-1, TC-100-10-2, TC-100-10-3, TC-100-10-5 |
-| AC-100-9-4 | TC-100-7-1, TC-100-7-2, TC-100-7-3, TC-100-9-12, TC-100-10-1, TC-100-10-2, TC-100-10-4 |
+| AC-100-9-4 | TC-100-7-1, TC-100-7-2, TC-100-7-3, TC-100-9-12, TC-100-10-1, TC-100-10-2, TC-100-10-4, TC-100-10-8, TC-100-10-9 |
 
 ## 10. AC không có ca trong tệp này: đã phủ bằng bài tự động trên `rc/1.0.0` (M1)
 
@@ -275,6 +280,7 @@ Ghép AC ↔ bài dựa trên tên bài và dòng đầu tệp; QC chưa chạy,
 | Q-QC-100-7 | AC-100-5-11 cho đổi vũ khí của bộ nghề khác rồi «thấy ô trống»; AC-100-5-4 ghi «không ô vũ khí trống» và đồ khởi đầu chỉ phát 1 lần. Bé đổi sang nghề đó không có vũ khí thì sao? | Mia | **Đóng (PD-1019, US-100 v1.08): ô để trống, vẫn đánh được, không thêm mã (TC-100-4-12, 3-4)** |
 | Q-QC-100-8 | PD-1009 cấm hình lùi ở màn tạo bé và xem trước ở Bệ; `rc/1.0.0` @ `104fd0ae` (K-172) vẽ hình lùi Hộ vệ ở hai chỗ đó và ở Balo để khỏi ô trống. Nới AC hay bỏ? | Mia | **Đóng (PD-1020): hình lùi được thêm ở ô xem trước của màn tạo bé, Bệ, Balo (TC-100-9-12)** |
 | Q-QC-100-9 | AC-100-6-6 đòi «Thử» 🔒 ở Gợi ý khi có bạn, nhưng giao diện không mở được màn đó ở trạng thái nào (Balo khoá trong tổ; chờ ⏳ không có 💡; đếm / giữ chỗ ở sảnh). Giữ cách kiểm bằng lệnh? | Mia | **Đóng (PD-1021): giữ kiểm bằng lệnh (TC-100-8-3)** |
+| Q-QC-100-10 | PD-1045 đo 15 giây «sau khi máy có mạng lại». Tệp hình bị lỗi mà máy không mất mạng (không có sự kiện `online`) thì đo từ đâu, có bắt buộc ≤ 15 giây không? | Mia | **Mở.** Mặc định: có, đo từ lúc tệp mở lại được (TC-100-10-8 nhánh b) |
 
 ## 12. Lệnh đếm (chạy ở gốc repo)
 
@@ -296,7 +302,7 @@ print(f'AC {len(ac)} · trong phạm vi {len(ac-wait)} · có TC {len(got&ac)} �
 PY
 ```
 
-Kết quả (02/01/2027, v1.07): `AC 65 · trong phạm vi 47 · có TC 47 · thiếu [] · chờ 1.0.0 18 · TC 95 · ngoài phạm vi 0`. 18 AC «chờ 1.0.0» kiểm bằng bài tự động, xem bảng ở mục 10
+Kết quả (02/01/2027, v1.09): `AC 65 · trong phạm vi 47 · có TC 47 · thiếu [] · chờ 1.0.0 18 · TC 97 · ngoài phạm vi 0`. 18 AC «chờ 1.0.0» kiểm bằng bài tự động, xem bảng ở mục 10
 
 ## Lịch sử
 
@@ -311,3 +317,4 @@ Kết quả (02/01/2027, v1.07): `AC 65 · trong phạm vi 47 · có TC 47 · th
 | v1.02 | 2027-01-01 | K-260101-06: TC-100-X-2 và quy ước mốc: golden so `v0.9.6` (C8) | (QC) June (QT-4) |
 | v1.01 | 2027-01-01 | K-251231-999: TC-100-6-10 theo PD-862; +TC-100-6-15..18 (lỗi A1..A4 của Ben, chờ 1.0.0 trước khi bật cờ, K-260101-01); đóng Q-QC-100-1..4 | (QC) June (QT-4) |
 | v1.00 | 2027-01-01 | Tạo mới: US-100 v1.02 phần DN-1..DN-6, bảng chờ 1.0.0. Thẻ K-251231-983 | (QC) June (QT-4) |
+| v1.09 | 2027-01-02 | K-260101-228: US-100 v1.10; sửa 10-2 (3 máy), 10-6 (thẻ nghề: hình, icon vũ khí, tên); +10-8, 10-9 (AC-100-9-4, 1.0.3); mở Q-QC-100-10. 95 → 97 TC, mã và thứ tự ca cũ không đổi | (QC) June (QT-4) |
