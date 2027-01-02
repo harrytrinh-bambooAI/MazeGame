@@ -136,14 +136,21 @@ for (const s of SIZES) {
     const lay = await layoutOf(page);
     if (s.id === 'phone932') ref.v = lay;
     else if (ref.v) {
+      // DR-05 (9675df31): máy tính chặn nút ở 88 px (nút đánh 132 px) → cụm đánh so theo cỡ nút đánh, không theo cạnh ngắn màn.
+      const pcK = s.touch ? 1 : lay['touch-j']!.w / ref.v['touch-j']!.w;
+      if (!s.touch) expect(Math.round(lay['touch-j']!.w * Math.min(s.w, s.h)), `${s.id}: nút đánh trên máy tính`).toBe(132);
+      // DR-05: khung HUD máy tính ≤ 1,13 px/đơn vị, nên nhỏ hơn theo tỉ lệ; mọi khung phải thu cùng một hệ số (theo bản đồ nhỏ), không được to hơn điện thoại.
+      const hudK = s.touch ? 1 : lay['hud-minimap']!.w / ref.v['hud-minimap']!.w;
+      expect(hudK, `${s.id}: hệ số HUD máy tính`).toBeLessThanOrEqual(1.02);
       for (const [k, p] of Object.entries(lay)) {
         const q = ref.v[k];
         if (!q) continue;
         // Khung HUD ở 4:3 hẹp hơn nên chỉ so vị trí; cỡ (w) chỉ so cho nút cảm ứng.
         const hud = k.startsWith('hud-') || k === 'touch-pause' || k === 'touch-bag'; // hàng nút giữa nằm trong khe HUD nên co theo HUD
         const tol = hud ? 0.13 : TOL; // HUD thu theo bề rộng ở 4:3 (hẹp hơn điện thoại)
-        const dw = hud ? 0 : Math.abs(p.w - q.w);
-        if (Math.abs(p.x - q.x) > tol || Math.abs(p.y - q.y) > tol || dw > TOL) bad.push(`${s.id}: ${k} lệch mobile (${p.x.toFixed(2)},${p.y.toFixed(2)},w${p.w.toFixed(2)}) so (${q.x.toFixed(2)},${q.y.toFixed(2)},w${q.w.toFixed(2)})`);
+        const f = k.startsWith('hud-') ? hudK : hud ? 1 : pcK;
+        const dw = hud ? 0 : Math.abs(p.w / f - q.w);
+        if (Math.abs(p.x / f - q.x) > tol || Math.abs(p.y / f - q.y) > tol || dw > TOL) bad.push(`${s.id}: ${k} lệch mobile (${p.x.toFixed(2)},${p.y.toFixed(2)},w${p.w.toFixed(2)}) so (${q.x.toFixed(2)},${q.y.toFixed(2)},w${q.w.toFixed(2)})`);
       }
     }
     for (const id of ['touch-j', 'touch-k', 'touch-l', 'touch-space', 'touch-pause', 'touch-bag']) {

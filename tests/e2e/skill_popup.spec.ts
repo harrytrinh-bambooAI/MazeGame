@@ -57,7 +57,7 @@ async function open(browser: Browser, v: { w: number; h: number }, touch: boolea
   if (touch) await page.getByTestId('register-name').tap();
   await page.keyboard.type('Kem');
   if (touch) await submitCreate(page, 'tap');
-  else await page.keyboard.press('Enter');
+  else await submitCreate(page);
   await waitForMaze(page);
   await page.waitForTimeout(600);
   // Lên cấp 3 (cheat) → có chiêu K nhập môn; L vẫn khoá (cấp 40).
