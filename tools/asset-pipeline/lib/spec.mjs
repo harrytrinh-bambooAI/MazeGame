@@ -92,6 +92,7 @@ export function loadArt(artDir, only) {
         }
       }
       if (!frames.length) errors.push(`${where}: "stills" phải là danh sách tên nhân vật`);
+      for (const fr of frames) [fr.w, fr.h] = [KIND_SIZE.still, kindH('still')];
       atlases.push({ atlas, bundle: spec.bundle, kind: 'still', size: KIND_SIZE.still, h: kindH('still'), frames, clips: [] });
       continue;
     }

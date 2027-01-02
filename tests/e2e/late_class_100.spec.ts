@@ -39,7 +39,7 @@ async function player(browser: Browser, port: number, name: string, opts: { cls?
   page.on('pageerror', (e) => errs.push(e.message));
   page.on('request', (r) => LATE_FILE.test(r.url()) && asked.push(r.url()));
   await skipTutorials(page);
-  await page.goto('/?res=2'); // không bật cờ: màn tạo bé không kéo hình nghề mới
+  await page.goto('/?res=2&cls2=0&cls3=0&cls4=0'); // 1.0.0 mở nghề mặc định: đóng cờ để màn tạo bé không kéo hình nghề mới
   await page.getByTestId('register-name').fill(name);
   await submitCreate(page);
   await waitForMaze(page);

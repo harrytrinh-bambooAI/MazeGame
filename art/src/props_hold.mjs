@@ -8,6 +8,11 @@
 //   road_arrow                            mũi chỉ đường, hướng sang phải (xoay khi vẽ)
 //   gate_icon_<whole|cracked|breaking>    cổng thu nhỏ cho khung HUD, 48×96, nền sáng liền hình (hiện ở 24×50)
 //   hit_gate                              dấu trúng cổng · title_gate  huy hiệu «Người Giữ Cổng» (K-260101-216)
+// «Giữ Đèn» (K-260101-238), ba mức dùng chung tên mức với cổng:
+//   lamp_<whole|cracked|breaking>         Đèn Trụ sáng / mờ / tối, MỘT khung 128×168, chân phủ đúng 2×2 ô (đáy khung = đáy ô dưới)
+//   lamp_icon_<whole|cracked|breaking>    Đèn thu nhỏ 48×96, cùng khuôn gate_icon_*
+//   ring_<off|on>_<corner|edge>           vòng sáng: nét đứt / nét liền; góc TRÁI TRÊN và cạnh TRÁI, xoay 90° cho các phía kia
+//   side_arrow                            thẻ báo phía nhóm kế 62×46, nhọn sang phải (lật ngang cho phía trái), chừa ô 31×31 cho mặt quái
 // Không dùng màu cam: cam chỉ dành cho báo nguy của quái. Chạy: node art/src/props_hold.mjs
 import { Svg, C, path, poly, line, polyline, rect, g, ngon, writeArt, cleanDir } from './lib.mjs';
 
@@ -220,5 +225,131 @@ one('title_gate', () => {
   ];
 });
 
-const sizes = Object.fromEntries(['whole', 'cracked', 'breaking'].map((s) => [`gate_icon_${s}`, [48, 96]]));
+// ---------- Giữ Đèn: Đèn Trụ ba mức (K-260101-238) ----------
+// Khác cột đèn nhọn phủ rêu của Rừng: bệ giáp rộng, hai chân chống, hai vấu thép kẹp viên pha lê lục giác.
+// Nửa trên hay khuất sau hàng nút nên chỗ vỡ nằm ở nửa dưới (y > 84): liền khối / gãy trượt / rời hẳn hai khúc.
+const sized = (name, w, h, draw) => writeArt(`${OUT}/${name}.svg`,
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${draw.flat(Infinity).filter(Boolean).join('')}</svg>\n`);
+const mirror = (w, ...c) => [g('', c), g(`translate(${w} 0) scale(-1 1)`, c)];
+const LAMP = {
+  whole: { hi: C.steelHi, mid: C.steelL, low: C.steel, gem: C.lime, core: C.white, slot: '#D9FF8A' },
+  cracked: { hi: '#BCC6DA', mid: '#7C879E', low: '#525B70', gem: '#86B04A', core: '#DDF0B4', slot: '#86B04A' },
+  breaking: { hi: '#77819C', mid: '#565F78', low: '#3E465E', gem: '#333B58', core: '#4E5670', slot: '#1A1030' },
+};
+function lampArt(stage) {
+  const K = LAMP[stage];
+  const whole = stage === 'whole', gone = stage === 'breaking';
+  // Bệ + hai chân chống
+  const base = [
+    `<ellipse cx="64" cy="159" rx="63" ry="8" fill="${C.ink}" fill-opacity="0.4"/>`,
+    poly([[24, 138], [32, 120], [96, 120], [104, 138]], K.low, INK),
+    poly([[5, 158], [5, 146], [18, 134], ...(stage === 'cracked' ? [[106, 134], [102, 145], [112, 149], [107, 158], [111, 165]] : [[110, 134], [123, 146], [123, 158], [115, 165]]), [13, 165]], K.mid, INK),
+    poly([[20, 137], [stage === 'cracked' ? 103 : 108, 137], [stage === 'cracked' ? 101 : 116, 145], [12, 145]], K.hi, { sw: 0 }),
+    poly([[30, 162], [35, 150], [93, 150], [98, 162]], C.armor, { sw: 2.5 }),
+    line(45, 156, 83, 156, whole ? C.lime : gone ? '#3E4A6E' : K.gem, 4),
+  ];
+  const leg = poly([[41, 90], [23, 108], [15, 136], [32, 136], [41, 122]], K.mid, INK);
+  const legHi = poly([[37, 98], [27, 109], [20, 132], [24, 132], [31, 112]], K.hi, { sw: 0 });
+  // Đầu đèn: đai, hai vấu, viên pha lê
+  const claw = poly([[38, 64], [20, 50], [15, 30], [22, 11], [37, 3], [35, 16], [30, 28], [34, 42], [47, 54]], K.mid, INK);
+  const clawHi = poly([[24, 46], [19, 30], [25, 14], [32, 9], [31, 15], [26, 28], [29, 43]], K.hi, { sw: 0 });
+  const stub = poly([[38, 64], [20, 47], [19, 36], [26, 40], [32, 35], [33, 40], [47, 54]], K.mid, INK); // vấu gãy
+  const head = [
+    poly([[64, 3], [84, 18], [84, 42], [64, 58], [44, 42], [44, 18]], K.gem, INK),
+    poly([[64, 6], [64, 55], [47, 41], [47, 19.5]], gone ? '#454E6C' : whole ? '#C8FF7A' : '#A3C96A', { sw: 0 }),
+    poly([[64, 14], [75, 23], [75, 37], [64, 46], [53, 37], [53, 23]], K.core, { sw: 0 }),
+    whole ? [g('', claw, clawHi), g('translate(128 0) scale(-1 1)', claw, clawHi)] : [g('', claw, clawHi), g('translate(128 0) scale(-1 1)', stub)],
+    !whole && crack(gone ? [[50, 12], [60, 26], [54, 34], [66, 44], [62, 54]] : [[78, 17], [68, 28], [74, 36], [64, 48]], 4),
+    gone && crack([[60, 26], [76, 22]], 3.5),
+    poly([[30, 66], [38, 53], [90, 53], [98, 66], [89, 76], [39, 76]], K.mid, INK),
+    poly([[40, 56], [88, 56], [94, 65], [34, 65]], K.hi, { sw: 0 }),
+  ];
+  const slot = (p, fill = K.slot) => poly(p, fill, { sw: 3 });
+  if (whole) {
+    return [
+      base, mirror(128, leg, legHi),
+      poly([[41, 128], [43, 74], [85, 74], [87, 128]], K.mid, INK),
+      poly([[72, 76], [83.5, 76], [85.5, 126], [72, 126]], K.low, { sw: 0 }),
+      poly([[45, 78], [50, 78], [48.5, 126], [43, 126]], K.hi, { sw: 0 }),
+      slot([[64, 82], [74, 91], [74, 117], [64, 126], [54, 117], [54, 91]], C.lime),
+      poly([[64, 89], [69, 94], [69, 114], [64, 119], [59, 114], [59, 94]], C.white, { sw: 0 }),
+      head,
+    ];
+  }
+  if (!gone) {
+    // Mờ: một vết gãy chéo ở nửa dưới, khúc trên trượt sang trái và nghiêng; khe sáng đứt đôi; bệ nứt, mẻ góc phải
+    return [
+      base, mirror(128, leg, legHi),
+      poly([[44, 128], [40, 90], [80, 86], [84, 126]], '#1A1030', INK), // ruột tối lộ ra ở chỗ gãy
+      poly([[40, 130], [41, 114], [52, 108], [60, 121], [73, 105], [87, 112], [88, 130]], K.mid, INK),
+      poly([[74, 108], [85, 113.5], [86, 128], [74, 128]], K.low, { sw: 0 }),
+      slot([[56, 117], [60, 122], [72, 108], [73, 120], [64, 129], [55, 121]], '#3E4A6E'),
+      crack([[40, 133], [33, 144], [42, 150], [34, 164]], 5),
+      poly([[115, 165], [117, 154], [124, 157], [124, 165]], K.mid, { sw: 2.5 }),
+      g('translate(-6 1) rotate(-6 64 90)',
+        poly([[43, 74], [85, 74], [87, 96], [73, 89], [60, 106], [52, 93], [41, 99]], K.mid, INK),
+        poly([[74, 76], [83.5, 76], [85, 92], [74, 87]], K.low, { sw: 0 }),
+        slot([[64, 79], [73, 86], [73, 89], [60, 106], [55, 97], [55, 86]]),
+        head),
+    ];
+  }
+  // Tối: khúc trên gãy rời, đổ nghiêng sang trái tựa lên bệ; gốc còn lởm chởm; mảnh vỡ quanh chân
+  return [
+    base, g('translate(128 0) scale(-1 1)', leg, legHi),
+    poly([[41, 133], [43, 118], [54, 126], [64, 110], [71, 120], [80, 94], [87, 104], [88, 133]], K.mid, INK),
+    poly([[76, 112], [80.5, 99], [85, 106], [86, 131], [76, 131]], K.low, { sw: 0 }),
+    g('translate(-2 33) rotate(-36 64 62) translate(5 5) scale(0.92)', poly([[46, 72], [84, 72], [82, 84], [72, 79], [62, 86], [47, 82]], K.mid, INK), head),
+    poly([[96, 150], [108, 139], [120, 149], [113, 160], [99, 159]], K.hi, { sw: 2.5 }),
+    crack([[72, 134], [65, 143], [74, 151], [68, 164]], 5),
+  ];
+}
+for (const stage of ['whole', 'cracked', 'breaking']) sized(`lamp_${stage}`, 128, 168, lampArt(stage));
+
+// Đèn thu nhỏ cho HUD: cùng khuôn gate_icon_*, ít nét, ba DÁNG khác nhau. Mức tối chừa góc phải trên cho dấu «!».
+const lampIcon = (name, ...c) => sized(`lamp_icon_${name}`, 48, 96, [rect(0, 0, 48, 96, '#8790D6', { sw: 0, rx: 7 }), c]);
+const gem = [[24, 5], [41, 17], [41, 34], [24, 46], [7, 34], [7, 17]];
+const foot = [[4, 91], [4, 82], [12, 73], [36, 73], [44, 82], [44, 91]];
+lampIcon('whole',
+  poly([[16, 76], [17, 44], [31, 44], [32, 76]], C.steelHi, ICON),
+  poly(gem, C.lime, ICON), poly(ngon(24, 25.5, 11, 6), C.white, { sw: 0 }),
+  poly([[9, 46], [39, 46], [36, 54], [12, 54]], C.steelHi, ICON),
+  poly(foot, C.steelHi, ICON), line(14, 83, 34, 83, C.lime, 5));
+lampIcon('cracked',
+  
+  poly([[4, 91], [4, 82], [12, 73], [36, 73], [39, 77], [33, 83], [40, 86], [37, 91]], '#A4AFC6', ICON),
+  poly([[17, 70], [16, 54], [32, 52], [31, 66]], '#1A1030', ICON),
+  g('translate(1.5 1.5) rotate(-8 24 50) translate(2.4 3) scale(0.9)',
+    poly([[16, 65], [17, 44], [31, 44], [32, 55]], '#A4AFC6', ICON),
+    poly(gem, '#86B04A', ICON), polyline([[35, 13], [24, 22], [31, 29], [22, 42]], C.ink, 4.5),
+    poly([[9, 46], [39, 46], [36, 54], [12, 54]], '#A4AFC6', ICON)),
+  poly([[16, 76], [16, 71], [32, 62], [32, 76]], '#A4AFC6', { sw: 3 }));
+lampIcon('breaking',
+  poly([[15, 76], [15, 64], [21, 69], [27, 58], [33, 66], [33, 76]], '#4E5670', ICON),
+  poly(foot, '#4E5670', ICON),
+  g('translate(-4 14) rotate(-42 24 30)',
+    poly([[17, 44], [31, 44], [30, 55], [24, 49], [18, 56]], '#4E5670', ICON),
+    poly([[24, 9], [38, 19], [38, 33], [24, 43], [10, 33], [10, 19]], '#333B58', ICON),
+    poly([[11, 42], [37, 42], [34, 49], [14, 49]], '#4E5670', ICON)),
+  poly([[36, 55], [45, 51], [44, 62]], '#4E5670', { sw: 3 }));
+
+// ---------- Vòng sáng quanh Đèn: tâm nét cách mép ngoài 8 px, góc bo bán kính 48. Nền trong vòng do view tô. ----------
+// Nhịp nét đứt 32 px (20 nét + 12 hở), mỗi ô bắt đầu và kết thúc giữa chỗ hở nên ghép ô nào cạnh ô nào cũng liền.
+const RING = { corner: ['M8 64V56A48 48 0 0 1 56 8H64', 8 + 24 * Math.PI + 8], edge: ['M8 0V64', 64] };
+const RING_C = '#9FE8FF';
+for (const [part, [d, len]] of Object.entries(RING)) {
+  const wire = (c, w, dash = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"${dash}/>`;
+  const n = Math.round(len / 32);
+  const on = (len - 12 * n) / n;
+  one(`ring_off_${part}`, () => [wire(C.ink, 12), wire(RING_C, 6, ` stroke-dasharray="${on.toFixed(3)} 12" stroke-dashoffset="-6"`)]);
+  one(`ring_on_${part}`, () => [wire(C.ink, 14), wire(RING_C, 9), wire(C.white, 3)]);
+}
+
+// ---------- Thẻ báo phía nhóm kế ----------
+sized('side_arrow', 62, 46, [
+  `<polygon points="3,8 8,3 42,3 59,23 42,43 8,43 3,38" fill="${C.ink}" fill-opacity="0.92" stroke="#F4F1E8" stroke-width="3" stroke-linejoin="round"/>`,
+  polyline([[42, 13], [50, 23], [42, 33]], '#F4F1E8', 5.5),
+]);
+
+const sizes = Object.fromEntries([['gate_icon', 48, 96], ['lamp', 128, 168], ['lamp_icon', 48, 96]].flatMap(([n, w, h]) => ['whole', 'cracked', 'breaking'].map((s) => [`${n}_${s}`, [w, h]])));
+sizes.side_arrow = [62, 46];
 writeArt('spec/props_hold.json', JSON.stringify({ atlas: 'props_hold', bundle: 'core', sizes }, null, 2) + '\n');

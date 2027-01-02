@@ -4,8 +4,11 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Nội bộ (bản 1.0.2, Giữ Cổng): trong ván giữ, câu «Một bạn mất sóng» và «Bạn dẫn đội!» hiện ngay trên nút ▶, không còn bị nút đè và không còn viền cam (K-260101-226).
+- Nội bộ (bản 1.0.2, Giữ Đèn): vẽ Đèn Trụ ba mức (sáng, mờ, tối), ba icon Đèn nhỏ, vòng sáng nét đứt / nét liền, thẻ mũi báo phía quái tới; thẻ 💡 và ba hình cách chơi vẽ lại theo Đèn mới; chưa nối vào màn chơi, chế độ vẫn khoá (K-260101-238).
+- Công cụ xuất hình: ảnh chân dung hero xuất lại được sau khi thêm cỡ riêng cho icon Cổng (không đổi hình trong game).
 - Nội bộ (bản 1.0.2, Giữ Cổng): thêm bài chơi trọn ván qua sảnh trên 1, 2, 3 máy (ván 1 máy và 2 máy đã đạt; ca 3 máy, máy thiếu trò và tạm dừng còn chờ chạy hết) (K-260101-226).
 - Nội bộ (bản 1.0.2, Giữ Cổng): thử được cả ván từ sảnh khi mở game với `?gate` trên địa chỉ (không có thì sảnh như cũ); hình cổng trên đầu quái phá cổng to hơn và không đè tên quái; chế độ vẫn khoá (K-260101-226).
+- Nội bộ (bản 1.0.2, Giữ Cổng): đội trưởng mất mạng đúng lúc bạn đang tải lại trang thì phòng không đóng ngay nữa, đội trưởng có 150 giây để về chơi tiếp (PD-1047, K-260101-232).
 - Nội bộ (bản 1.0.2, Giữ Cổng): bài đo độ khó tự chấm đạt / không theo ngưỡng mới, không đổi số cân bằng (K-260101-227).
 - Nội bộ (bản 1.0.2, Giữ Cổng): 2–3 bé mất mạng hoặc rời đúng lúc chủ phòng mất mạng thì máy chủ vẫn giữ phòng đủ 150 giây, không đóng sau 15 giây; bạn nối lại lúc chủ đang tạm dừng thì ván chạy tiếp (K-260101-227).
 - Nội bộ (bản 1.0.2, Giữ Cổng): quái phá cổng đội hình cổng nhỏ; trò đọc câu dẫn ở từng mốc (phần lớn còn chờ thu giọng); bảng thắng thua hiện cổng nguyên vẹn, đĩa báo cổng yếu dùng hình cổng, bản đồ nhỏ có chấm cổng, khung máu mờ đi khi trùm ở cửa nằm dưới nó; chế độ vẫn khoá (K-260101-222).
@@ -94,8 +97,13 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ (bản 1.0.2): bé chơi một mình qua phòng, mất mạng quá 150 giây thì câu báo là «😴 Ván nghỉ rồi» (K-260101-90).
 - Nội bộ (bản 1.0.2): bé chơi một mình qua phòng mà mất mạng được giữ chỗ đủ 150 giây (trước chỉ 15 giây); phòng đông bạn như cũ (K-260101-81).
 - Nội bộ (bản 1.0.1): bé tải lại bằng bản cũ không còn làm các bạn ghế 4–6 đứng hình, và phòng đông báo đúng số chỗ khi bạn đổi bản (K-260101-75).
+- Ở làng chơi chung, mở cửa sổ đổi đồ trên điện thoại chạm được mọi ô ➕; trước đây nút ẩn của thẻ đồng đội nằm đè lên hai ô đầu (K-260101-225).
+- Kiểm thử: bài đòn trùm Rừng tính đúng việc Hộ Vệ chỉ nhận nửa sát thương theo phần trăm máu.
+- Bài thử tự động của bản lưu hỏng, tải hình nghề và nút cảm ứng theo đúng cách game 1.0.0 chạy (K-260101-178)
+- Bài thử bình máu đợi máu bé đứng yên ở mức thấp rồi mới chạm (Làng hồi đầy máu vài nhịp sau khi vào).
 - Sát Thủ nam và nữ có khung mặt riêng như các nghề khác; khung mặt góc trái trong ván không còn trống khi hình nhân vật tải chậm (K-260101-205).
 - Tự mặc đồ và nút «Mặc đồ tốt nhất» không còn đổi loại vũ khí bé đang cầm (ví dụ Còi thành Trượng): chỉ nâng cùng loại; muốn đổi loại thì bé tự bấm Mặc (K-260101-191).
+- Bài thử bảng mô tả chiêu trên máy tính đi theo màn tạo bé hai bước.
 - Ô Nhẫn 2 trên hình nhân vật và nút lọc Vũ khí khi đổi đồ hiện đúng hình, không còn ô trống.
 - Bài kiểm tra tự động (115 tệp) chuyển sang màn tạo bé hai bước của 1.0.0: chọn bé, rồi chọn nghề (K-260101-178). Game không đổi.
 - Bài kiểm giọng đọc và tầm nhìn ban đêm đo theo khung hình, máy chậm vẫn đo đúng.
