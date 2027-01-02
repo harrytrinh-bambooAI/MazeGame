@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Kế hoạch 1.0.0 → 1.0.3: tính lại ngày theo thời gian chờ máy kiểm, thêm thứ tự dùng máy và công phần bật hệ.
 - Tài liệu 1.0.3: kế hoạch kỹ thuật cho bật hệ và khắc chế, chiêu tầng 4, Phản Ứng Hệ, kèm bảng đo cân bằng (chưa đổi gì trong game).
 - Tài liệu 1.0.3: chốt cách bốn nhiệm vụ đội mới hiện và đọc cho bé (ba hình, câu giới thiệu), danh sách 24 câu cần thu giọng, khung «Thử Đội» chơi chung (đề xuất dời 1.1.0, chờ chủ dự án).
 - Tài liệu 1.0.3: kế hoạch kỹ thuật cho chọn nhiệm vụ đội theo vùng, Xe Mỏ Hộ Tống và ba nhiệm vụ Đầm, Thành Cổ, Lâu Đài (chưa đổi gì trong game).
