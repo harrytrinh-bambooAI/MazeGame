@@ -215,8 +215,8 @@ export class LocalGameService implements GameService {
 
   async deleteCharacter(charId: string) {
     this.refuseTrial();
-    await this.processor.close(charId); // lệnh đang ghi dở mà xong sau khi xoá thì nhân vật sống lại
-    await this.storage.deleteCharacter(charId);
+    // Lệnh đang ghi dở (hay phiên mở lại trong lúc đó) mà ghi sau khi xoá thì nhân vật sống lại.
+    await this.processor.exclusive([charId], () => this.storage.deleteCharacter(charId));
   }
 
   async openCharacter(charId: string) {
@@ -315,8 +315,8 @@ export class LocalGameService implements GameService {
     if (errors.length) throw new SaveFormatError(errors.join('\n'));
     await this.backupNow(); // giữ đường lui trước khi ghi đè
     keepForward(data, await this.storage.listCharacters());
-    for (const c of await this.storage.listCharacters()) this.processor.close(c.id);
-    await this.storage.replaceAll(data);
+    const ids = [...(await this.storage.listCharacters()), ...data.characters].map((c) => c.id);
+    await this.processor.exclusive([...new Set(ids)], () => this.storage.replaceAll(data));
     for (const c of data.characters) await this.clearAutoRestored(c.id); // phụ huynh cố ý nhập tệp: tệp là bản đúng (PD-791)
   }
 
@@ -353,11 +353,14 @@ export class LocalGameService implements GameService {
     merge(await this.storage.exportData()); // bản nhập không qua kiểm thì dừng trước khi sao lưu
     await this.backupNow();
     const wasOpen = !!this.processor.view(id);
-    await this.processor.close(id);
-    const written = await this.storage.rewrite((cur) => (unchangedFrom && !sameCharacter(cur, id, unchangedFrom) ? undefined : merge(cur)));
-    if (!written) {
-      if (wasOpen) await this.processor.open(id);
-      throw new LocalChangedError();
+    try {
+      const written = await this.processor.exclusive([id], () =>
+        this.storage.rewrite((cur) => (unchangedFrom && !sameCharacter(cur, id, unchangedFrom) ? undefined : merge(cur))),
+      );
+      if (!written) throw new LocalChangedError();
+    } finally {
+      // Bé đang mở thì mở lại (kể cả khi không ghi được), không để màn đang chơi báo «chưa mở».
+      if (wasOpen) await this.processor.open(id).catch(() => {});
     }
     // Xoá dấu SAU khi thay (phụ huynh nhập tệp, hoặc vừa kéo bản máy chủ về): đóng app giữa chừng thì dấu còn.
     await this.clearAutoRestored(id);
