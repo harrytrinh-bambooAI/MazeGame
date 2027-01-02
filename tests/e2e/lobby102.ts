@@ -6,7 +6,7 @@ import { ALL_TUTORIALS, submitCreate, waitForMaze } from './helpers';
 const SHOTS = process.env['SHOTS'];
 export let relay: LanServer;
 export async function startRelay() {
-  relay = await startLanServer({ port: 0, host: '127.0.0.1' });
+  relay = await startLanServer({ port: Number(process.env['RELAY_PORT'] ?? 0), host: '127.0.0.1' });
 }
 export const stopRelay = () => relay.close();
 
