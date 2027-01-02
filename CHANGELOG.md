@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa lỗi chơi chung: bé đứt mạng hoặc tải lại đúng lúc đội làm xong nhiệm vụ, khi quay lại vẫn nhận thưởng, đúng một lần.
+- Sửa lỗi chơi chung: bạn vừa rớt mạng rồi đội trưởng rớt theo thì đội không còn bị kẹt ở bước cần đúng vai.
 - Nội bộ (bản 1.0.2, Giữ Đèn): có người chơi giả lập biết vào vòng sáng, chạy về phía có quái và kiểu cả đội dính nhau, cùng bảng đo độ khó; số trong game chưa đổi (K-260101-246).
 - Thêm 12 hình «cách chơi» cho bốn nhiệm vụ đội mới (Xe Mỏ Hộ Tống, Cầu Gãy, Tường Đổi Chỗ, Gương Nhật Nguyệt): việc cần làm, chia vai, lúc thắng. Hình chưa nối vào màn chọn (K-260101-274).
 - Nội bộ (bản 1.0.3, nhiệm vụ đội): nối hình vật nhiệm vụ Xe Mỏ, Cầu Gãy, Tường Đổi Chỗ, Gương Nhật Nguyệt: vật đã bật đổi hình chứ không biến mất, xe gương, cầu gãy thành cầu liền, đứng yên khi giảm chuyển động; bốn nhiệm vụ chưa mở cho bé (K-260101-276).

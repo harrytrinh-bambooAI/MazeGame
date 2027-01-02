@@ -1030,6 +1030,7 @@ export function promoteMirror(mirror: NetMirror, frame: NetFrame, seats: readonl
   w.reseedRng(rngSeed);
   w.restoreSpawnerCounts();
   w.restoreBuffSeq();
+  w.restoreAbsences();
   w.netRefresh();
   return w;
 }

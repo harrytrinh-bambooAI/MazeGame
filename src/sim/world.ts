@@ -2889,6 +2889,19 @@ export class World {
     this.netEnc?.forgetSeat(i);
   }
 
+  /**
+   * TECH-103 N2: chủ mới dựng World từ ảnh mạng, ảnh không mang mốc vắng → ghế đang bị gỡ tính vắng từ bây giờ (chờ thêm tối đa
+   * `COOP_AWAY_MS`), không thì bé đó «có mặt mãi» và bước đội kẹt. Dấu gạt dở (`p0`..`p5`) xoá; «một người» và nấc gương giữ.
+   */
+  restoreAbsences() {
+    if (!this.coopQuests) return;
+    this.seatGoneAt.clear();
+    this.heroes.forEach((h, i) => {
+      if (h.removed) this.seatGoneAt.set(i, this.time);
+    });
+    for (const q of this.quests) for (const k of Object.keys(q.vals ?? {})) if (/^p\d$/.test(k)) delete q.vals![k];
+  }
+
   rejoinSeat(seat: number) {
     const h = this.heroes[seat];
     if (!h || !h.removed) return;
