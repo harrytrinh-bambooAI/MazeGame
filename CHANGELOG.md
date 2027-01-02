@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bộ đo cân bằng thêm phép đo đợt quái thường và thử số Lối, dùng để soát sức đánh của Pháp Sư (game chưa đổi).
 - Bấm bình máu và bình năng lượng gần như cùng lúc thì được cả hai (trước đây bình sau bị bỏ qua); khách xin giày rồi khiên ngay cũng vậy.
 - Bộ đo cân bằng biết cho bé uống bình, để so độ khó khi lượt chờ bình máu / năng lượng tách hay chung.
 - Sửa ở Làng: chạm vào bạn đứng trên bệ giữa chỉ mở thẻ bạn, không mở thêm Hành trình.
