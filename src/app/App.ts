@@ -1473,7 +1473,7 @@ export class App {
     const view = charId ? this.service.view(charId) : undefined;
     if (!view) return false;
     const worn = new Set(Object.values(view.character.equipment));
-    for (const it of view.items.values()) if (!worn.has(it.id) && it.level <= view.character.level && it.slot !== 'pet') return true;
+    for (const it of view.items.values()) if (it.state === 'OWNED' && !worn.has(it.id) && it.level <= view.character.level && it.slot !== 'pet') return true;
     return false;
   }
 

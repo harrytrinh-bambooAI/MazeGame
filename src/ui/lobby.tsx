@@ -439,7 +439,7 @@ function ReadCode({ code }: { code: string }) {
 }
 
 function savedPreview(sv: SavedSeat) {
-  return sv.roster.map((r) => <Portrait key={r.seat} cls={r.cls} g={r.g} size={28} />);
+  return sv.roster.map((r) => <Portrait key={r.seat} cls={r.cls} g={r.g} lk={r.lk} size={28} />);
 }
 
 interface LobbyProps {
