@@ -1,8 +1,8 @@
-Phiên bản: v1.00 · 2027-01-02
+Phiên bản: v1.01 · 2027-01-02
 
 # 1.0.3 · «Pet đi nhặt» (#55c) · User Story + AC Dev-Ready
 
-Thẻ K-260101-292 · (BA) Celine (BA-1). Trạng thái: **Dev-Ready theo mặc định TẠM của mục 4**. Chỉ tài liệu, chưa sửa mã, chưa chạy test.
+Thẻ K-260101-292 · (BA) Celine (BA-1). Trạng thái: **Dev-Ready; không còn câu mở** (PD-1120..1123, mục 4). Chỉ tài liệu, chưa sửa mã, chưa chạy test.
 
 **Story:** là bé có thú cưng, con muốn thú tự chạy đi nhặt vật nhỏ giúp con, để thấy thú cưng của con biết làm việc.
 
@@ -39,7 +39,7 @@ Quái rơi vật bổ trợ gần bé; pet bay hoặc chạy tới, chạm vật
 
 | ID | Nguồn | Given | When | Then | Cách kiểm |
 |---|---|---|---|---|---|
-| AC-103P-2-1 | PD-627 · FUN-IDEAS §4 | Cờ tắt | Chơi một mình hoặc đội | Giống bản trước từng bit; golden, bitparity 0 khác biệt | golden |
+| AC-103P-2-1 | PD-627 · FUN-IDEAS §4 | Cờ tắt (mặc định của sim; app bật khi ca đạt, PD-1122) | Chơi một mình hoặc đội | Giống bản trước từng bit; golden, bitparity 0 khác biệt | golden |
 | AC-103P-2-2 | luật sim | Cờ bật, cùng seed và cùng thao tác | Chạy hai lần | Kết quả giống nhau; việc nhặt không rút thêm số ngẫu nhiên, không dùng giờ máy; `check-boundaries` sạch | vitest |
 | AC-103P-2-3 | Q-4 | 2–6 bé, vật nằm gần bé B hơn chủ pet A | Pet A thấy vật | Pet A không lấy; bé B chạm vẫn nhặt được | vitest 2 và 6 bé |
 | AC-103P-2-4 | mặc định | Hai pet cùng nhắm một vật | Tới nơi | Đúng một pet nhặt, theo thứ tự ghế; vật không nhân đôi | vitest |
@@ -53,15 +53,18 @@ Quái rơi vật bổ trợ gần bé; pet bay hoặc chạy tới, chạm vật
 
 Nhánh mới trong `Pet.update` sau cờ; hero đã nhặt trong lượt cập nhật của hero trước pet, nên bé luôn được trước. Bán kính 3 ô để thành số trong `pets.json`.
 
-## 4. Câu hỏi cho Mia (mặc định đang dùng trong AC)
+## 4. Câu đã chốt
 
-| ID | Câu hỏi | Mặc định TẠM | Đụng AC |
+Không còn câu mở.
+
+| # | Câu | Đã chốt | PD |
 |---|---|---|---|
-| Q-1 | «Vật nhỏ» là gì, tầm bao xa? (nguồn không nói) | Chỉ vật bổ trợ K-393; cách chủ ≤ 3 ô | 1-1, 1-2, 1-4 |
-| Q-2 | Vật có hiệu lực tức thời hoặc ngắn (⭐ bất tử, 🔄 hồi chiêu): pet nhặt luôn có phí không? | Nhặt mọi loại, y như bé tự chạm | 1-3 |
-| Q-3 | Bật cờ khi phát hành 1.0.3? | Bật; thử trước bằng `?petpick` | 1-1 |
-| Q-4 | Chơi chung: pet có được lấy vật gần bạn hơn? | Không | 2-3 |
+| Q-1 | «Vật nhỏ», tầm? | Chỉ vật bổ trợ K-393, cách chủ ≤ 3 ô. | PD-1120 |
+| Q-2 | ⭐, 🔄 có nhặt? | Nhặt mọi loại, y như bé tự chạm. | PD-1121 |
+| Q-3 | Bật khi phát hành 1.0.3? | Bật khi ca đạt; sim mặc định tắt; thử bằng `?petpick`. | PD-1122 |
+| Q-4 | Lấy vật gần bạn hơn? | Không. | PD-1123 |
 
 ## Lịch sử
 
 - v1.00 · 2027-01-02 · (BA) Celine · bản đầu, thẻ K-260101-292. 17 AC.
+- v1.01 · 2027-01-02 · (PO) Mia · PD-1120..1123. K-260101-293.

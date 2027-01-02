@@ -1,4 +1,4 @@
-Phiên bản: v1.02 · 2027-01-02
+Phiên bản: v1.03 · 2027-01-02
 
 # 1.0.3 · Bật hệ và hai vòng khắc chế (#15) · User Story + AC Dev-Ready
 
@@ -99,7 +99,8 @@ Hạn chế biết trước: ở Rừng, Xạ thủ, Sát Thủ, Gọi Thú khô
 | AC-103E-3-1 | mẫu `eng` | Phòng 2–6 bé, mọi máy có cờ `he` trong `hello.x` | Bắt đầu ván | Ván bật hệ; chủ phòng tính sát thương; mỗi máy tự vẽ ▲ / ▽ cho bé của mình | vitest relay + e2e |
 | AC-103E-3-2 | mẫu `eng` | Một máy trong phòng thiếu cờ | Bắt đầu ván | Cả ván tắt hệ, không vòng, không ▲; mọi bé vẫn chơi; không báo lỗi | vitest relay |
 | AC-103E-3-3 | mẫu `eng` | Máy cũ vào **giữa** ván đang bật hệ | Vào | Ván giữ luật đang chạy; máy cũ chơi được, không thấy dấu, không crash | e2e 2 bản |
-| AC-103E-3-4 | PD-703 | Đổi chủ phòng giữa ván | Chuyển chủ | Luật hệ giữ nguyên tới hết ván. **Trừ khi chủ mới là máy không có mã hệ** (PD-1107): ván tiếp tục, hệ tắt tới hết ván; mọi máy bỏ vòng chân quái và ▲ / ▽, sát thương ×1, phản ứng thôi nổ; tiến độ, đồ, thưởng giữ nguyên; không hộp báo, không lỗi; không sửa máy chủ | vitest + e2e 2 bản |
+| AC-103E-3-4 | PD-703 | Đổi chủ phòng giữa ván | Chuyển chủ | Luật hệ giữ nguyên tới hết ván. **Trừ khi chủ mới là máy không có mã hệ** (PD-1107): ván tiếp tục, hệ tắt tới hết ván; mọi máy bỏ vòng chân quái và ▲ / ▽, sát thương ×1, phản ứng thôi nổ; choáng, độc, bùa tốc đang có giữ tới hết hạn, không tạo mới (PD-1133); trạng thái máy cũ không biết thì mất, không báo lỗi; tiến độ, đồ, thưởng giữ nguyên; không hộp báo, không lỗi; không sửa máy chủ | vitest + e2e 2 bản |
+| AC-103E-3-5 | PD-1134 · TECH-103-HE 3.3 | Ván đang bật hệ; một máy bản mới mở `?he=0` | Máy đó nhận làm chủ phòng | Hệ **giữ** theo ảnh cuối tới hết ván; `?he=0` chỉ xét lúc máy đó mở ván mới | vitest |
 
 ### US-103E-4 · Không làm lệch nghề (cổng đo, mục 7)
 
@@ -178,6 +179,8 @@ Không còn câu mở.
 | Q-3 | Phòng có máy thiếu cờ hệ? | Cả ván tắt hệ. | PD-1083 |
 | Q-4 | Nấm Đèn hệ Lửa, Golem Thạch Anh hệ Ám có lạ mắt? | Giữ; Dom soát hình. | PD-1084 |
 | Q-5 | Bản đích 1.0.2 hay 1.0.3? | 1.0.3 (PD-1097); ba câu giọng V1..V3 nhận. | PD-1085 |
+| Q-7 (June) | Đổi chủ sang máy không có hệ: trạng thái đang có? | Giữ tới hết hạn, không tạo mới. | PD-1133 |
+| Q-8 (June) | Máy `?he=0` nhận chủ ván đang bật hệ? | Giữ hệ theo ảnh cuối. | PD-1134 |
 
 ## Lịch sử
 
@@ -185,3 +188,4 @@ Không còn câu mở.
 
 - v1.01 · 2027-01-02 · (PO) Mia · PD-1081..1085; bản đích 1.0.3. K-260101-262.
 - v1.02 · 2027-01-02 · (PO) Mia · PD-1107: sửa AC-103E-3-4. K-260101-275.
+- v1.03 · 2027-01-02 · (PO) Mia · PD-1133, 1134: sửa AC-103E-3-4, +AC-103E-3-5. K-260101-293.

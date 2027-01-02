@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Tài liệu 1.0.3: chốt các câu còn mở của Phòng Đố Vui, Pet đi nhặt, các mục làm gọn giao diện và bật hệ, xếp thứ tự giao việc (chưa đổi gì trong game).
 - Tài liệu 1.0.3: viết yêu cầu cho Phòng Đố Vui, Pet đi nhặt và bảy mục làm gọn giao diện; ghi phần còn thiếu của truyện tranh (chưa đổi gì trong game).
 - Kế hoạch 1.0.0 → 1.0.3: tính lại ngày theo thời gian chờ máy kiểm, thêm thứ tự dùng máy và công phần bật hệ.
 - Tài liệu 1.0.3: kế hoạch kỹ thuật cho bật hệ và khắc chế, chiêu tầng 4, Phản Ứng Hệ, kèm bảng đo cân bằng (chưa đổi gì trong game).
