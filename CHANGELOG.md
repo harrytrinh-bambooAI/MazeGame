@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Kiểm thử 1.0.3: chạy lại 8 ca chặn còn đỏ, cả 8 đạt; sửa hai bài viết sai (Chế tạo / bán đồ ở ngăn Balo, đường về sảnh sau ván đội). Game không đổi.
 - Bài kiểm chơi chung theo luật mới: dùng hai món khác nhau cùng lúc thì cả hai đều chạy, mỗi món trừ đúng một (K-260101-418).
 - Máy cảm ứng: đặt ngón ngay cạnh ô vật phẩm (ngoài nút) rồi kéo thì bé đi, ô không còn giành mất ngón (K-260101-453).
 - Giữ Cổng / Giữ Đèn: ô đứng hiện đúng mặt bé đã đổi nghề, không còn ra mặt bé khác.

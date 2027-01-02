@@ -379,18 +379,13 @@ test('2-2-4 xong ván, sảnh dựng lại, quyền sang máy có lựa chọn c
   const { ms: [A, B, C] } = await roomOf(browser, [{ query: '&gate' }, {}, {}]);
   await startFree(A!.page, [B!.page, C!.page]);
   await win(A!.page);
-  await id(A!.page, 'victory-village').click();
-  // Đội trưởng về làng, cả đội theo; ai ở màn thắng thì tự về làng rồi mở lại phòng.
+  // K-260101-457: từ K-251227-223, đội trưởng bấm «Về làng» đưa CẢ ĐỘI vào làng chung (không còn sảnh). Sảnh dựng lại = mở Hành trình
+  // ngay từ màn thắng (phiên phòng còn giữ), đúng lệnh `openJourneys` mà màn thắng dùng.
   for (const m of [A!, B!, C!]) {
-    await m.page.waitForTimeout(3000);
-    if (await id(m.page, 'victory-village').count()) await id(m.page, 'victory-village').click().catch(() => {});
-    await m.page.waitForFunction(() => window.__mca!.app.store.get().screen === 'playing', undefined, { timeout: 90_000 });
-    await m.page.evaluate(() => window.__mca!.app.store.set({ screen: 'journeys', partyAutoOpen: true }));
-    // Sảnh dựng lại có thể dừng ở màn chọn «Ở nhà / Qua Internet».
+    await expect(id(m.page, 'victory')).toBeVisible({ timeout: 90_000 });
+    await m.page.evaluate(() => window.__mca!.app.openJourneys());
     await expect(id(m.page, 'lobby-code').or(id(m.page, 'net-pick-lan')).first()).toBeVisible({ timeout: 60_000 });
     if (await id(m.page, 'net-pick-lan').isVisible()) await id(m.page, 'net-pick-lan').click();
-    await expect(id(m.page, 'lobby-code').or(id(m.page, 'lobby-rejoin')).first()).toBeVisible({ timeout: 60_000 });
-    if (await id(m.page, 'lobby-rejoin').isVisible()) await id(m.page, 'lobby-rejoin').click(); // «↩ Về đội»
     await expect(id(m.page, 'lobby-code')).toBeVisible({ timeout: 30_000 }).catch(async (e) => {
       console.log('2-2-4 KHÔNG VỀ PHÒNG', [A, B, C].indexOf(m), await m.page.evaluate(() => JSON.stringify({ screen: window.__mca!.app.store.get().screen, level: window.__mca!.maze()?.world.level.id, text: document.body.innerText.replace(/\s+/g, ' ').slice(0, 200) })));
       await shot(m.page, `2-2-4_khong-ve-phong_may${[A, B, C].indexOf(m)}`);
