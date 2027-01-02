@@ -37,3 +37,22 @@ describe('K-909 P1 — mời bé mới trùng số ghế bằng cổng của nú
     inbox.dispose();
   });
 });
+
+describe('K-260101-88 — mời giữa ván Giữ Cổng (AC-102-7-8)', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('bé mới dùng máy không có trò → 🔄, không gửi lời mời; máy có trò → mời được', async () => {
+    const r = await playingPair();
+    const c = r.newSession('Kem');
+    c.join(r.host.room.code!);
+    await flush();
+    const app = { party: r.ctx, toast: () => {} } as unknown as App;
+    expect(inviteBlock(app, 2)).toBeNull(); // mê cung thường
+    r.host.room = { ...r.host.room, startInfo: { ...r.host.room.startInfo!, level: 'hold:gate:forest:s' } };
+    expect(inviteBlock(app, 2)).toBe('🔄');
+    expect(inviteToParty(app, 2)).toBe(false);
+    r.host.room = { ...r.host.room, members: r.host.room.members.map((m) => (m.seat === 2 ? { ...m, f: [...m.f!, 'gate'] } : m)) };
+    expect(inviteBlock(app, 2)).toBeNull();
+  });
+});

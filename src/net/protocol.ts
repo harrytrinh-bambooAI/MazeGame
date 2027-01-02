@@ -43,6 +43,9 @@ export const MAX_MEMBERS = 3;
 export const G6_FLAG = 'g6';
 /** Cờ `hello.x` (1.0.1, TECH-101 G2): máy này hiểu tin `seat` THAY CHỖ bé đã rời hẳn. Một máy trong phòng thiếu → không thay chỗ. */
 export const RSEAT_FLAG = 'rseat';
+/** US-102 «Giữ Cổng»: mã trò trên dây (`pick.md`) cũng là cờ khả năng trong `hello.x`; màn của ván bắt đầu bằng `HOLD_LEVEL`. */
+export const HOLD_MODE = 'gate';
+export const HOLD_LEVEL = 'hold:';
 /** Độ dài mã phòng theo đường nối: LAN 4 số, Internet 6 số (bàn phím lấy theo `kind`, không đoán theo mã). */
 export const CODE_LEN = 4;
 export const CODE_LEN_INTERNET = 6;
@@ -242,7 +245,7 @@ export const AppMsg = z.discriminatedUnion('k', [
   z.object({
     k: z.literal('count'),
     r: z.string().min(1).max(24).optional(),
-    party: z.array(Seat).min(2).max(ROOM_MAX_P6).optional(),
+    party: z.array(Seat).min(1).max(ROOM_MAX_P6).optional(), // 1 chỗ: trò một bé chơi được (AC-102-2-1); máy cũ bỏ tin này, không ảnh hưởng vì không có trong nhóm
     at: z.number().int().min(0).optional(),
     cancel: z.literal(true).optional(),
   }),
@@ -306,7 +309,7 @@ export const ClientMsg = z.discriminatedUnion('t', [
   /** `to`: chỗ · `'*'` (khi khoá = chỉ nhóm chơi) · `'all'` (v4: mọi người trong phòng, kể cả bé đang chờ). */
   z.object({ t: z.literal('m'), to: z.union([Seat, z.literal('*'), z.literal('all')]).optional(), d: AppMsg }),
   /** `party` (v4): các chỗ trong ván khi khoá; vắng = mọi chỗ như bản cũ. */
-  z.object({ t: z.literal('lock'), on: z.boolean(), party: z.array(Seat).max(ROOM_MAX_P6).optional(), r: z.string().min(1).max(24).optional() }),
+  z.object({ t: z.literal('lock'), on: z.boolean(), party: z.array(Seat).max(ROOM_MAX_P6).optional(), r: z.string().min(1).max(24).optional(), /** Ván «Giữ Cổng»: ván một ghế có bạn đang chờ thì chủ khoá máy cũng nhường chủ (PD-944). Máy chủ cũ bỏ qua. */ hold: z.literal(true).optional() }),
   z.object({ t: z.literal('bye') }),
   /** HOTFIX 0.7.3: chỉ chủ phòng (đội trưởng) — mời một bạn ra khỏi đội; bạn đó nhận `closed` why 'kick'. Relay cũ trả `bad`. */
   z.object({ t: z.literal('kick'), seat: Seat }),

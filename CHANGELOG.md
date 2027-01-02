@@ -4,6 +4,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Nội bộ (bản 1.0.2, Giữ Cổng): quái phá cổng đội hình cổng nhỏ; trò đọc câu dẫn ở từng mốc (phần lớn còn chờ thu giọng); bảng thắng thua hiện cổng nguyên vẹn, đĩa báo cổng yếu dùng hình cổng, bản đồ nhỏ có chấm cổng, khung máu mờ đi khi trùm ở cửa nằm dưới nó; chế độ vẫn khoá (K-260101-222).
+- Nội bộ (bản 1.0.2, Giữ Cổng): trong phòng, một bé bấm 🚀 là vào được ván; hai, ba bé cùng một map, phòng đông thì ba bé mỗi lượt; máy không chơi được trò này không bị mời vào; bạn rời hẳn thì bé còn lại được tính là chơi một mình; khoá máy lúc chơi một mình mà có bạn đang chờ thì sau 15 giây bạn lên làm chủ; chế độ vẫn khoá (K-260101-88).
+- Nội bộ (bản 1.0.2, Giữ Cổng): một ván của trò có trần 3 bé không nhận quá 3 bé, kể cả khi vào giữa ván; trò cho phép một bé thì đội trưởng một mình bắt đầu được (phần mạng lấy từ K-260101-84); chế độ vẫn khoá (K-260101-88).
 - Nội bộ (bản 1.0.2, Giữ Cổng): có màn hình trong ván (thanh máu cổng, dấu đợt, hình quái sắp tới, nút ▶, đĩa báo, đạn bắn vào cổng) và màn thắng, thua, tạm dừng; thắng nhận vàng và danh hiệu một lần, thua không mất gì; chế độ vẫn khoá (K-260101-209).
 - Nội bộ (bản 1.0.2, Giữ Cổng): chỉnh số theo bot (thêm quái cận chiến và quái phá cổng, quái phá cổng đánh cổng gấp đôi); quái bị làm chậm không còn bị nhấc về đường; chế độ vẫn khoá (K-260101-220, 219).
 - Nội bộ (bản 1.0.2, Giữ Cổng): bài đo độ khó có thêm bot «quên cổng», «bé nhỏ», «đứng yên»; chế độ vẫn khoá (K-260101-220).
