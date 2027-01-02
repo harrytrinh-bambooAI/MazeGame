@@ -319,7 +319,7 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
     const title = HOLD_TITLE_FLAGS[src.mode];
     // Vàng cố định theo cấp của bé; không EXP, không đồ, không nhân +%. Bé vắng không gửi lệnh nên lần đầu còn nguyên.
     holdFirst = !cs.character.flags[title];
-    const row = content.hold.reward[holdFirst ? 'first' : 'again'];
+    const row = ((src.mode === 'lamp' && content.hold.lamp?.reward) || content.hold.reward)[holdFirst ? 'first' : 'again'];
     level = heroLevel;
     exp = 0;
     gold = row.base + row.perLevel * heroLevel;
