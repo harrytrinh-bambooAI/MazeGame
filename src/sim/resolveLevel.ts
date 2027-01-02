@@ -60,7 +60,7 @@ export function resolveLevel(content: Content, levelId: string, playerLevel: num
     return { level: arena.level, name: arena.name, generated: false };
   }
   if (isQuizLevel(levelId)) {
-    if (!/^quiz:crystal_mine:[A-Za-z0-9-]+$/.test(levelId)) throw new Error(`Màn không tồn tại: ${levelId}`);
+    if (!/^quiz:[a-z_]+:[A-Za-z0-9-]+$/.test(levelId)) throw new Error(`Màn không tồn tại: ${levelId}`);
     return { level: quizLevel(levelId), name: '🧩 Đố Vui', generated: false };
   }
   if (levelId.startsWith(HOLD_PREFIX)) {
