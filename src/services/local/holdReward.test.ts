@@ -82,12 +82,10 @@ describe('thưởng Giữ Cổng (BALANCE v1.02 mục 2.5 · chưa đo)', () => 
     for (const [flag, name] of [['title:nguoi_mo_loi', 'Người Mở Lối'], ['title:nguoi_chuyen_thu', 'Người Đưa Thư']]) expect(titleOf({ flags: { [TITLE]: true, [flag!]: true } })).toBe(name);
   });
 
-  it('khóa sai dạng hoặc chế độ chưa có → từ chối, bản lưu không đổi', async () => {
+  it('khóa sai dạng → từ chối, bản lưu không đổi', async () => {
     const t = await setup(10);
     const before = structuredClone(t.ch());
     for (const key of ['run:hold-s1:win', 'story:MQ01-01', 'run:hold-a:b-1:win']) expect((await t.claim(t.svc, key)).ok, key).toBe(false);
-    const lamp = await t.svc.dispatch({ type: 'reward.claim', charId: t.id, requestId: newRequestId(), source: { kind: 'hold', mode: 'lamp', key: win('s1') } });
-    expect(lamp.ok).toBe(false);
     expect(t.ch()).toEqual(before);
   });
 });
