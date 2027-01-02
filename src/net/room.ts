@@ -111,6 +111,8 @@ export interface RoomView {
   count: { r: string; party: number[]; at: number } | null;
   /** Phòng đang chơi mà mình KHÔNG trong nhóm: ở sảnh dạng chờ ⏳ (vào muộn hoặc bản đồ khác). */
   waiting: boolean;
+  /** Đang chờ ⏳: trò giữ của ván đang chạy, đọc từ mã màn trong `start` (đội trưởng mới có thể chưa hề gửi `pick`). Vắng = không biết / ván thường. */
+  waitMd?: string;
   /** Vùng của ván đang chơi (từ `start.r` / `wait.r`). */
   playRegion: string | null;
   /** Số giây còn lại của lỗi `wait` (khoá đoán mã) do relay báo. */
@@ -152,7 +154,7 @@ export function reduceRoom(v: RoomView, ev: RoomEvent): RoomView {
       return { ...initialRoom(), phase: 'browsing', rooms: v.rooms };
     case 'lobbyAgain':
       // Ván xong: cả phòng về sảnh, giữ chỗ + bản đồ đã chọn (vào ván kế); sẵn sàng đặt lại.
-      return v.phase === 'started' || v.phase === 'lobby' ? { ...v, phase: 'lobby', locked: false, waiting: false, lateAt: undefined, swaps: undefined, party: [], startInfo: null, count: null, playRegion: null, members: v.members.map((m) => ({ ...m, ready: false })) } : v;
+      return v.phase === 'started' || v.phase === 'lobby' ? { ...v, phase: 'lobby', locked: false, waiting: false, waitMd: undefined, lateAt: undefined, swaps: undefined, party: [], startInfo: null, count: null, playRegion: null, members: v.members.map((m) => ({ ...m, ready: false })) } : v;
     case 'leave':
       return { ...initialRoom(), phase: 'idle', closeReason: v.phase === 'idle' ? null : 'left' };
     case 'fail':
@@ -269,7 +271,7 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
           // PD-541: phòng > 3 bé, ván mới bắt đầu → các bé thường vừa được chọn xuống cuối hàng (theo thứ tự hàng).
           if (v.phase === 'lobby' && !v.locked && v.members.length > MAX_MEMBERS && (holdMatch(d.g) ? MAX_MEMBERS : matchCap(v, d.r)) === MAX_MEMBERS) v = { ...v, queue: [...v.queue.filter((s) => !d.party.includes(s)), ...v.queue.filter((s) => d.party.includes(s))] };
           if (d.party.includes(v.me)) return { ...v, ...(d.sn ? { swaps: mergeSwaps(v.swaps, d.sn) } : {}), ...(d.bn ? { lateAt: d.bn } : {}), elig: {}, phase: 'started', party: d.party, startInfo: d.g ?? v.startInfo, count: null, waiting: false, playRegion: d.r ?? v.playRegion };
-          return v.phase === 'lobby' ? { ...v, waiting: true, locked: true, party: d.party, count: null, playRegion: d.r ?? v.playRegion } : v;
+          return v.phase === 'lobby' ? { ...v, ...(d.g ? { waitMd: holdMatch(d.g) ? d.g.level.split(':')[1] : undefined } : {}), waiting: true, locked: true, party: d.party, count: null, playRegion: d.r ?? v.playRegion } : v;
         case 'seat':
           // v5: host thêm chỗ giữa ván — nhóm và danh sách chỗ dài thêm (idempotent: đã có thì bỏ qua).
           if (msg.from === v.host && d.n) {
@@ -286,7 +288,7 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
           return { ...v, party: [...vacate(v.party, (s) => s === d.ls, v.members, v.max), d.ls], startInfo: v.startInfo ? { ...v.startInfo, seats: [...v.startInfo.seats, d.base] } : v.startInfo };
         case 'end':
           // Ván kết thúc: bạn đang chờ về sảnh (sẵn sàng đặt lại). Tin gửi bù (`g`) là của ván đã qua, không đụng ván phòng đang chạy.
-          return v.waiting && !d.g ? { ...v, lateAt: undefined, swaps: undefined, waiting: false, locked: false, party: [], count: null, playRegion: null, members: v.members.map((m) => ({ ...m, ready: false })) } : v;
+          return v.waiting && !d.g ? { ...v, waitMd: undefined, lateAt: undefined, swaps: undefined, waiting: false, locked: false, party: [], count: null, playRegion: null, members: v.members.map((m) => ({ ...m, ready: false })) } : v;
         case 'need':
           return v;
         case 'ping':

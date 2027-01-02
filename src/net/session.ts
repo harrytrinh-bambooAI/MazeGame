@@ -667,7 +667,7 @@ export class LanSession {
    */
   get canReturn(): boolean {
     const r = this.room;
-    const md = r.picks[r.host]?.md;
+    const md = r.waitMd ?? r.picks[r.host]?.md;
     if (md && HOLD_MODES.includes(md) && !this.modes.includes(md)) return false;
     return this.played && !this.owed && r.phase === 'lobby' && r.waiting && !!r.members.find((m) => m.seat === r.host)?.f?.includes(RSEAT_FLAG);
   }

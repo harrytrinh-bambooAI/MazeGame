@@ -46,7 +46,7 @@ async function lateBack(mode: 'gate' | 'lamp', friendModes: ('gate' | 'lamp')[])
   expect(h.room.phase).toBe('started');
   friend.line.down = false;
   await pass(20);
-  return { h, friend };
+  return { h, friend, net, add };
 }
 
 describe.each(['gate', 'lamp'] as const)('«↩ Về đội» · %s', (mode) => {
@@ -58,6 +58,35 @@ describe.each(['gate', 'lamp'] as const)('«↩ Về đội» · %s', (mode) => 
   it('máy đủ trò đang chờ: vẫn có nút', async () => {
     const { friend } = await lateBack(mode, ['gate', 'lamp']);
     expect(friend.room).toMatchObject({ phase: 'lobby', waiting: true });
+    expect(friend.canReturn).toBe(true);
+  });
+});
+
+/** K-260101-271 lỗi 1: đội trưởng mới là bé vào giữa ván (chưa hề gửi trò đang chơi). */
+describe.each(['gate', 'lamp'] as const)('«↩ Về đội» khi đội trưởng mới vào giữa ván · %s', (mode) => {
+  async function newLeader(friendModes: ('gate' | 'lamp')[]) {
+    const { h, friend, net, add } = await lateBack(mode, friendModes);
+    const late = await add(2, ['gate', 'lamp']);
+    late.join(h.room.code!);
+    await tick();
+    expect(late.room.waiting).toBe(true);
+    expect(h.addToParty(late.room.me, { stats: SUM.stats, weapon: SUM.weapon, shield: false, pet: null })).toBe(true);
+    await tick();
+    expect(late.room.phase).toBe('started');
+    h.line.down = true;
+    net.drop(h);
+    await pass(20);
+    expect(late.room.host).toBe(late.room.me);
+    expect(late.room.phase).toBe('started');
+    expect(friend.room).toMatchObject({ host: late.room.me, waiting: true });
+    return { late, friend };
+  }
+  it('máy thiếu trò: không có nút', async () => {
+    const { friend } = await newLeader(mode === 'lamp' ? ['gate'] : []);
+    expect(friend.canReturn).toBe(false);
+  });
+  it('máy đủ trò: vẫn có nút', async () => {
+    const { friend } = await newLeader(['gate', 'lamp']);
     expect(friend.canReturn).toBe(true);
   });
 });
