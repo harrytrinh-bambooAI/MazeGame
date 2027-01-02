@@ -1,4 +1,4 @@
-Phiên bản: v1.01 · 2027-01-02
+Phiên bản: v1.02 · 2027-01-02
 
 # 1.0.3 «Làng mới» · sàn theo 5 vùng, biểu tượng game ở giữa, 5 lối sáng · User Story + AC
 
@@ -35,19 +35,21 @@ PD-1129 (một lối) hết hiệu lực do yêu cầu (b).
 | AC-103L-1-2 | Ở Làng | Nhìn khu nhận nhiệm vụ của từng vùng | Khu (kể cả chỗ NPC vùng đứng) dùng cùng chất liệu với cổng vùng đó; khu vẫn phân ô rõ, không lẫn sang khu bên | vitest: ô cổng và ô khu thuộc đúng vùng, 5 mảng không chồng + ảnh |
 | AC-103L-1-3 | Bé chỉ mở Rừng | Vào Làng | Cả 5 mảng sàn vẫn hiện (để biết nơi sẽ đến); khoá thể hiện ở lối và cổng, không đổi sàn | ảnh |
 | AC-103L-1-4 | Sàn mới | Nhìn bé, NPC, nhãn, biển, cổng, lối trên từng mảng | Viền lối và cổng so với sàn kề tương phản ≥ 3:1; chữ nhãn ≥ 4,5:1 | đo điểm ảnh trên ảnh 5 mảng |
+| AC-103L-1-5 | Sàn mới, ba kiểu bản đồ, sáu nghề và NPC · PD-1170 | Đo như `LANG-NEN-5-VUNG-103.md` mục 7 | Không nhân vật nào thấp hơn số trong bảng mục 7 quá 0,1 và không ô nào dưới 1,8 (mức thấp nhất đang chơi). **Giới hạn đã biết, không phải lỗi:** Sát Thủ, Pháp sư, Dược Sĩ, Robot Bin còn dưới 3:1 ở một số sàn | đo điểm ảnh |
 
 ### US-103L-2 · Biểu tượng game ở giữa: chọn cổng mà không phải đi tới
 | ID | Given | When | Then | Cách kiểm |
 |---|---|---|---|---|
-| AC-103L-2-1 | Ở Làng | Nhìn giữa Làng | Trên tháp Đèn Trụ có biểu tượng chung của game, rõ là bấm được; thấy được ngay từ chỗ xuất phát ở 667×375 và 932×430 | ảnh 2 khổ |
-| AC-103L-2-2 | Biểu tượng đang ở trên màn, bé đứng đâu cũng được | Chạm (hoặc bấm chuột) vào nó: nhấc tay sau ≤ 0,4 s, xê dịch < 12 px | Mở màn Hành trình sẵn có (`app.openJourneys`); vùng chọn sẵn = vùng nhiệm vụ hiện tại nếu đã mở, không thì như màn Hành trình vẫn làm | e2e chạm + nhiệm vụ ở 2 vùng |
-| AC-103L-2-3 | Bé đứng sát tháp (ô liền cạnh, không tính ô chéo góc; đang trong tầm NPC thì NPC được trước) · PD-1153 | Nhìn nút, bấm «Dùng» / phím E | Nút «Dùng» sáng; bấm mở đúng màn ở 2-2 | e2e 4 cạnh |
-| AC-103L-2-4 | Tay cầm | Đứng sát tháp, bấm nút «Dùng» của tay cầm | Mở màn Hành trình; chọn vùng và đóng được bằng tay cầm như khi vào từ cổng | e2e giả tay cầm |
+| AC-103L-2-1 | Ở Làng · PD-1167 | Nhìn giữa Làng | Bệ 3×3 ô có biểu tượng chung của game thay tháp và cột 5 màu, rõ là bấm được; thấy được ngay từ chỗ xuất phát ở 667×375 và 932×430 | ảnh 2 khổ |
+| AC-103L-2-2 | Bệ đang ở trên màn, bé đứng đâu cũng được · PD-1168 | Chạm (hoặc bấm chuột) vào bệ, không trúng nút HUD: nhấc tay sau ≤ 0,4 s, xê dịch < 12 px | Mở màn Hành trình sẵn có (`app.openJourneys`); vùng chọn sẵn = vùng nhiệm vụ hiện tại nếu đã mở, không thì như màn Hành trình vẫn làm | e2e chạm + nhiệm vụ ở 2 vùng |
+| AC-103L-2-3 | Bé đứng sát bệ (ô liền cạnh, không tính ô chéo góc; đang trong tầm NPC thì NPC được trước) · PD-1153 | Nhìn nút, bấm «Dùng» / phím E | Nút «Dùng» sáng; bấm mở đúng màn ở 2-2 | e2e 4 cạnh |
+| AC-103L-2-4 | Tay cầm | Đứng sát bệ, bấm nút «Dùng» của tay cầm | Mở màn Hành trình; chọn vùng và đóng được bằng tay cầm như khi vào từ cổng | e2e giả tay cầm |
 | AC-103L-2-5 | Đang giữ ngón để đi (cần ảo) | Kéo bắt đầu từ trên biểu tượng | Bé đi bình thường, không mở màn; đang giữ cần mà ngón **khác** chạm biểu tượng thì mở màn và nhả cần (PD-1153); bấm nút HUD nằm đè biểu tượng thì chỉ nút HUD chạy | e2e |
 | AC-103L-2-6 | Bé chỉ mở Rừng | Mở từ biểu tượng, chạm vùng khoá | Vùng vẫn khoá, cùng lời báo như màn Hành trình hiện có; không vào được | e2e |
 | AC-103L-2-7 | Màn mở từ biểu tượng | So với màn mở từ cổng Rừng, Mỏ… | Cùng nội dung, cùng khoá, cùng cách đóng (về đúng chỗ đang đứng trong Làng) | e2e so DOM |
 | AC-103L-2-8 | Làng chung 2–6 bé · PD-1152 | Một bé mở từ biểu tượng | Chỉ máy bé đó mở; không thêm tin mạng nào. Bé đang ở tổ: màn Hành trình **không khoá**, y như khi qua cổng; bấm ▶ là bé rời tổ và vào ván một mình (`openLevel` gọi `endParty`). PD-620 chỉ khoá trạm vùng và Thử Luyện, không đổi | e2e 2 máy |
 | AC-103L-2-9 | Năm cổng cũ | Đi tới cổng, bấm «Dùng» | Vẫn như trước, kể cả lời báo cổng khoá | e2e |
+| AC-103L-2-10 | Các vùng ở ba trạng thái: chưa mở, đã mở, đã hạ boss · PD-1167 | Nhìn bệ | Tấm màu của vùng chưa mở bị phủ tối; vùng đã hạ boss có chấm trắng giữa tấm; vùng đã mở chưa hạ thì không chấm; biểu tượng không bị che | vitest + ảnh |
 
 ### US-103L-3 · Năm lối sáng
 Lối Rừng (xanh) hiện có là mẫu; bốn lối kia cùng kiểu, theo màu cổng (`gateColor`). Đường đi giữ `GATE_PATHS`.
@@ -63,7 +65,7 @@ Lối Rừng (xanh) hiện có là mẫu; bốn lối kia cùng kiểu, theo mà
 | AC-103L-3-1 | Bất kỳ bé nào | Vào Làng | Đủ 5 lối từ khu xuất phát tới 5 cổng cùng hiện | vitest + ảnh |
 | AC-103L-3-2 | Nhiệm vụ hiện tại thuộc vùng đã mở | Nhìn sàn | Đúng một lối «hiện tại»; ở đoạn trùng, lối hiện tại vẽ trên cùng | vitest + ảnh |
 | AC-103L-3-3 | Nhiệm vụ đổi sang vùng khác | Quay lại Làng | Lối nổi đổi theo | e2e |
-| AC-103L-3-4 | Không có vùng nhiệm vụ, hoặc vùng đó chưa mở | Vào Làng | Không lối nào ở mức «hiện tại»; lối đã mở và khoá vẫn vẽ đúng | vitest |
+| AC-103L-3-4 | Không có vùng nhiệm vụ, hoặc vùng đó chưa mở (PD-1169) | Vào Làng | Không lối nào ở mức «hiện tại»; lối đã mở và khoá vẫn vẽ đúng | vitest |
 | AC-103L-3-5 | Bé mới | Vào Làng lần đầu | Lối Rừng nổi; 4 lối kia mờ, 4 cổng có 🔒 | e2e + ảnh |
 | AC-103L-3-6 | Vừa mở thêm một vùng | Vào lại Làng | Lối vùng đó hết mờ, hết 🔒 | e2e |
 | AC-103L-3-7 | Làng chung, hai bé tiến độ khác nhau | Mỗi máy nhìn | Lối nổi và lối khoá theo bé của máy đó; không gửi gì qua mạng | e2e 2 máy |
@@ -88,8 +90,10 @@ Sàn 5 vùng + mối nối với sàn giữa; biểu tượng ở tháp (thườ
 | # | Câu | Mặc định |
 |---|---|---|
 | H-a | Biểu tượng game ở giữa là hình nào? | Đúng icon app đang cài trên điện thoại; anh đổi khi duyệt mẫu |
+| H-d | Một số nhân vật còn dưới 3:1 (thấp nhất Sát Thủ 1,8; ở Neon, Nhà Cây sàn mới làm Sát Thủ kém hơn sàn làng cũ chút: 3,2 → 2,9 và 2,7 → 2,3). Có thêm viền sáng quanh nhân vật không? | Không ở 1.0.3; nếu anh muốn thì làm thẻ riêng (PO đoán thêm khoảng 0,5 agent-ngày Dev FE và đo lại) |
 | H-b | Chạm biểu tượng từ xa là mở ngay, hay phải đi tới gần? | Mở ngay khi thấy trên màn; nút «Dùng» / tay cầm thì đứng sát |
 
 ## Lịch sử
 - v1.00 · 2027-01-02 · (PO) Mia · bản đầu, K-260101-327: 4 US, 26 AC (PD-1140..1144).
 - v1.01 · 2027-01-02 · (PO) Mia · AC-2-8 theo mã (PD-1152); 2-3, 2-5, 4-3 rõ hơn (PD-1153; câu Q-5, Q-7, Q-9 của June). Q-1..Q-4, Q-6 chờ mẫu Heather. K-260101-333.
+- v1.02 · 2027-01-02 · (PO) Mia · trả lời DQ-2..4 của Heather (PD-1167..1169), tương phản nhân vật (PD-1170): AC 1-5, 2-1, 2-2, 2-10, 3-4; +H-d. 28 AC. K-260101-349.

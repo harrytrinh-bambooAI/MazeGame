@@ -1,4 +1,4 @@
-Phiên bản: v1.02 · 2027-01-02
+Phiên bản: v1.03 · 2027-01-02
 
 # 1.0.3 · Phần chưa mở: hiện khoá, mờ, không màu, bấm được để nghe hẹn · User Story + AC
 
@@ -27,7 +27,7 @@ Hai câu hẹn do Jarvis chốt với chủ dự án: có loa đọc, không ghi
 | L3 | 🧩 Đố Vui | thẻ khoá | chế độ | như L1 | có `quiz_card` |
 | L4 | 🔦 nhiệm vụ đội (Hai Đèn) | thẻ khoá | chế độ | cờ `coop` chưa mở | có `coop_card` |
 | L5 | Nút vùng của nhiệm vụ đội chưa đạt (Xe Mỏ, Cầu Gãy, Tường Đổi Chỗ, Gương Nhật Nguyệt), khi thẻ đội đã mở | nút vùng khoá | phần | nhiệm vụ đó chưa qua kiểm; **cần cờ riêng từng nhiệm vụ** (K-260101-310) | có `coop_*_card` |
-| L6 | Trấn Phái: ô tầng 4 (vòng và dạng hàng) | ô khoá | phần | `talents.t4Live` tắt (đo không đạt). Nay vòng đang **giấu** ô này | có `tal_*_t4` |
+| L6 | Trấn Phái của Hộ vệ, Xạ thủ, Pháp sư: ô tầng 4 (vòng và dạng hàng) | ô khoá | phần | `talents.t4Live` tắt (đo không đạt). Nay vòng đang **giấu** ô này | có `tal_*_t4` |
 | L7 | Màn 🏁 Đua: 🏆 Đua Kỷ Lục (1.1.0) | một thẻ khoá | chế độ | cả 1.0.3 | **Dom vẽ 1** |
 | L8 | Kho chiêu: chiêu học chéo (đề xuất 1.1.0) | một ô khoá, không liệt kê tám chiêu | phần | cả 1.0.3; chủ dự án giữ #37 ở 1.0.3 thì mở thật, bỏ ô này | **Dom vẽ 1** |
 | L9 | Hành trình → bảng nhiệm vụ vùng: dòng nhiệm vụ đội (PD-1162) | dòng khoá (tên, hình vẫn thấy) | phần | nhiệm vụ đó chưa mở trên máy (khoá riêng tắt, `?coop=0`) | có `coop_*_card` |
@@ -56,6 +56,7 @@ Khoá do đang ở tổ (đổi đồ, đổi / thử nghề, Thử Luyện, tr�
 | Truyện tranh (#55d) | Chưa có màn xem, chưa có kịch bản (H-75): chưa chắc có |
 | Pet đi nhặt, bật hệ, Phản Ứng Hệ, Giáp Cỗ Máy | Là luật trong ván, không có chỗ để bấm; ô cẩm nang phản ứng chỉ hiện khi luật bật |
 | Trần phòng 4–6 bé | Không phải thẻ hay nút |
+| Tầng 4 của Sát Thủ, Dược Sĩ, Gọi Thú | Ba nghề này không có Lối nên không có tầng 4 (PD-663, PD-729), chưa bản nào có kế hoạch; bày ô khoá là hẹn thứ chưa chắc có (PD-1166) |
 
 **Khi hai lý do cùng đúng:** vùng 🔦 vừa chưa hạ trùm vừa nhiệm vụ chưa đạt → «Phần này…» (PD-1155). Nhiệm vụ ở Hành trình vừa thiếu cấp vừa thiếu nhiệm vụ trước → «Lên cấp {n} để mở» (PD-1159).
 
@@ -86,7 +87,7 @@ Khoá do đang ở tổ (đổi đồ, đổi / thử nghề, Thử Luyện, tr�
 | AC-103K-4-1 | Công tắc trên đường dẫn: `?gate`, `?lamp`, `?quiz`, `?coop`; và cùng tên với `=0` (PD-1156, PD-1161) | Xem thẻ tương ứng | Bật: thẻ sáng, không 🔒, chơi được; `?coop` mở cả năm nhiệm vụ đội; thẻ khác không đổi. `=0`: **tắt** (thẻ khoá, kể cả khi bản phát hành đã mở) | e2e |
 | AC-103K-4-2 | Lúc phát hành một chế độ L1..L4 không qua kiểm | Chỉ để nguyên `open: false` / cờ tắt | Chế độ đó tự hiện khoá, không phải sửa mã giao diện; chế độ đã qua thì sáng | vitest 2 cấu hình |
 | AC-103K-4-3 | Thẻ đội mở, một nhiệm vụ vùng chưa đạt (mỗi nhiệm vụ một khoá riêng, trường `open` của nhiệm vụ) | Hàng nút vùng của 🔦 | Riêng vùng đó khoá, câu «Phần này…» (kể cả khi vùng cũng chưa hạ trùm, PD-1155); vùng khác chơi bình thường | vitest + e2e |
-| AC-103K-4-4 | `t4Live` tắt | Mở Trấn Phái (vòng và hàng) | Ô tầng 4 hiện khoá, bấm nghe câu «Phần này…»; bật `t4Live` thì về khoá theo cấp / Thử Luyện như thiết kế | vitest + bản dựng đổi cấu hình (không có công tắc đường dẫn, PD-1160) |
+| AC-103K-4-4 | `t4Live` tắt; Hộ vệ, Xạ thủ, Pháp sư, cả hai Lối (PD-1166) | Mở Trấn Phái (vòng và hàng) | Ô tầng 4 hiện khoá, bấm nghe câu «Phần này…»; bật `t4Live` thì về khoá theo cấp / Thử Luyện như thiết kế. Sát Thủ, Dược Sĩ, Gọi Thú **không có** ô tầng 4 | vitest + bản dựng đổi cấu hình (không có công tắc đường dẫn, PD-1160) |
 | AC-103K-4-5 | Vùng đã mở, nhiệm vụ đội của vùng chưa mở trên máy · PD-1162 | Mở bảng nhiệm vụ vùng; bấm dòng đó (chạm, phím, tay cầm) | Dòng vẫn có, xám mờ, 🔒 giữ màu; câu «Phần này…»; không vào ván, không ghi bản lưu, không gửi tin; nhiệm vụ phụ khác như cũ. Mở (hoặc `?coop`) thì sáng, một mình vào được. Chưa mở thắng thiếu cấp | e2e 5 vùng |
 | AC-103K-5-1 | Mọi chỗ C2, C4..C7, C9 | Bấm | Hiện đúng cách mở ở bảng 2.2; loa đọc bằng giọng thu sẵn cùng giọng, bỏ hình 👑 📜 (PD-1158); không đổi màn, không đổi lựa chọn | e2e |
 | AC-103K-5-2 | Mọi khoá «mở bằng chơi» | Soát | Không nơi nào dùng câu hẹn phiên bản | vitest |
@@ -101,3 +102,4 @@ Khoá do đang ở tổ (đổi đồ, đổi / thử nghề, Thử Luyện, tr�
 - v1.00 · 2027-01-02 · (PO) Mia · bản đầu, K-260101-335: 22 AC (PD-1146..1151).
 - v1.01 · 2027-01-02 · (PO) Mia · trả lời Q-1..Q-8 của June (PD-1154..1161): AC 1-1, 2-4, 4-1, 4-3, 4-4, 5-1; +C9. K-260101-340.
 - v1.02 · 2027-01-02 · (PO) Mia · L9 + AC-103K-4-5: bảng nhiệm vụ vùng hiện khoá (PD-1162). 23 AC. K-260101-346.
+- v1.03 · 2027-01-02 · (PO) Mia · tầng 4 khoá chỉ ba nghề có Lối (PD-1166), L6, AC-103K-4-4. K-260101-349.
