@@ -3,6 +3,14 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa lỗi chơi chung: bé vào giữa ván rồi tải lại và đổi nhân vật thì nhân vật mới không nhận lại thưởng của bạn trước.
+- Sửa lỗi chơi chung: bé lên làm đội trưởng sau khi đội thắng vẫn nhận đủ thưởng nhiệm vụ đội.
+- Sửa lỗi chơi chung: tải lại trang rồi mở "Chơi cùng" ngay từ màn đầu tiên vẫn nhận đủ thưởng, vào đúng nhân vật đã chơi ván đó.
+- Sửa lỗi chơi chung: tải lại giữa ván rồi đổi sang nhân vật khác thì nhân vật đó không nhận lại thưởng mà bạn trước đã nhận.
+- Sửa lỗi chơi chung: thắng Giữ Cổng / Giữ Đèn rồi tải lại trang vẫn nhận vàng và danh hiệu, đúng một lần.
+- Sửa lỗi chơi chung: đội trưởng đi mất sau khi đội thắng thì bé chưa kịp nhận thưởng vẫn được bạn khác gửi cho.
+- Sửa lỗi chơi chung: đội thắng đúng lúc màn chơi còn đang tải thì tải xong vẫn thấy màn thắng và nhận thưởng.
+- Nội bộ: sửa bài kiểm quà trùm tới trước tin thắng cho khớp thông tin ván đội.
 - Sửa lỗi chơi chung: tải lại trang khi ván đội vừa đóng, vào lại phòng vẫn nhận đủ thưởng của ván đó (quái, rương, trùm, hợp đồng, bước Lời Nhắn, đom đóm, cổng vùng), đúng một lần.
 - Chơi chung: đứt mạng đúng lúc đội hạ quái thì nối lại vẫn được cộng điểm kinh nghiệm và vàng, không nổ tiếng dồn dập.
 - Chơi chung: đứt mạng đúng lúc đội nhận quà trùm, hợp đồng, bước Lời Nhắn hay mở rương thì nối lại vẫn nhận đủ một lần, cổng vùng kế vẫn mở.

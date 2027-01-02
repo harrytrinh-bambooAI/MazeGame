@@ -60,6 +60,7 @@ async function room(hostCls: string, guestCls: string, guestFlags: Flags, hostFl
   const chars = [hostCls, 'mage'].map((classId, i) => ({ id: `c${i}`, name: `Bé${i}`, classId, gender: 'male', level: 10, updatedAt: 1, unlockedRegions: [], flags: {} }));
   const state = { characters: chars, settings: { internetPlay: true } };
   const app = {
+    collectLate: async () => {},
     content: getContent(),
     newMazeId: () => 'gen:forest:x',
     store: { get: () => state, subscribe: () => () => {} },

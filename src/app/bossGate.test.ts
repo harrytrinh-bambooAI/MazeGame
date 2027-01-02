@@ -9,7 +9,7 @@ describe('quà trùm ngay trước tin kết ván', () => {
       run: { exp: 0, gold: 0, defeated: 0, chests: 0, rescues: 0 },
       runGates: [] as string[],
       runStart: 0,
-      party: { teamCard: () => null },
+      party: { teamCard: () => null, info: { start: { level: 'gen:forest:x', seed: 's' } } },
       chainRuns: new Map(),
       chainDone: new Set(),
       store: { get: () => ({ levelId: 'gen:forest:x', charId: 'c' }), set: () => {} },
