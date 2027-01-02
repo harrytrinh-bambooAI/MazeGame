@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Tài liệu: viết khối «Tóm tắt» cho bố mẹ và bé của bản 1.0.2 và bản nháp 1.0.3.
 - Tài liệu: viết khối «Tóm tắt» cho bố mẹ và bé của bản 1.0.1.
 - Tài liệu 1.0.3: đội trưởng mất mạng ở bảng thắng thì sau 2,5 phút bạn khác lên dẫn đội; cổng khoá giữ màu tối; sàn Đầm sẽ tối hơn chút để Sát Thủ dễ nhìn.
 - Kế hoạch: 1.0.3 dự kiến 16/01 (trước là 14/01); bạn chơi chung cũng chờ 25 giây giữa hai lần uống bình; cập nhật tài liệu năm lối ở Làng mới.

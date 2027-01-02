@@ -1,5 +1,5 @@
 # Ghi chú phát hành 1.0.3 (bố mẹ, bé, soát CHANGELOG)
-Phiên bản: v1.01 · 2027-01-02 · (PO) Mia · thẻ K-260101-97 · bản nháp, chưa gửi cho ai
+Phiên bản: v1.02 · 2027-01-02 · (PO) Mia · thẻ K-260101-97 · bản nháp, chưa gửi cho ai
 
 Nguồn (02/01): `CHANGELOG.md` ở `origin/wk/100i` (c832e29c) và `origin/wk/101-int` (60de64c9); mã `v0.9.6`; `K115-MIX-VERSION.md` (`origin/docs/tc-093`); PD-776, 855, 949, 988; `PLAN-100-103.md` v1.06; `modes.json` (`origin/feat/102-mode-ui`). Không chạy game trong thẻ này.
 
@@ -107,8 +107,75 @@ Nguồn: `CHANGELOG.md` «Chưa phát hành» ở `origin/fix/101-rejoin-skills`
 | 9 | 24 «không còn bị giữ mãi» |
 | 10 | 39 «(mặc định vẫn 3)» · 57 «(Đội 4–6 bé, đang tắt)» |
 
+## 5. Tóm tắt 1.0.2 (phần mới so với 1.0.1)
+
+Nguồn: dòng có ở `origin/fix/102-rejoin-skills` @ `39a3d84d` mà chưa có ở 1.0.1. Cờ đọc từ mã: `gate`, `lamp` đang `open: false`; Hai Đèn chỉ mở bằng công tắc thử `?coop`.
+
+<!-- SUMMARY-102 -->
+**Tóm tắt**
+
+- 🗺️ Tạo phòng là chọn cách chơi và nơi chơi bằng hình, có giọng đọc.
+- 👑 Bạn vào phòng nhìn thấy đúng trò đội trưởng đang chọn.
+- ⏳ Vào phòng lúc cả đội đang chơi: thấy thẻ trò của ván đó, chạm để xem cách chơi.
+- 💾 Đội trưởng rời đội hay tải lại, trò và mức trùm đã chọn ở sảnh vẫn còn.
+- 🌀 Tạo phòng mới thì bắt đầu ở Mê cung tự do, không dính lựa chọn của phòng cũ.
+- 🎁 Tải lại trang hay đứt mạng khi đội vừa thắng, hạ trùm hoặc mở rương: vẫn nhận đủ thưởng, đúng một lần.
+- 📱 Điện thoại có tai thỏ: các nút ở sảnh không còn đè nhau, nút 🚀 đứng yên một chỗ.
+- 🔒 Giữ Cổng và Giữ Đèn: **chưa mở**.
+<!-- /SUMMARY-102 -->
+
+Đối chiếu (số = thứ tự gạch đầu dòng trong phần mới của bản):
+
+| Dòng | CHANGELOG |
+|---|---|
+| 1 | 70 «chọn trò bằng hình ngay» · 72 «có giọng đọc cho mọi trò» |
+| 2 | 70 «khách thấy trò có 👑» |
+| 3 | 57 «thấy thẻ trò của ván đó» |
+| 4 | 83 «còn nguyên, không còn tự về» |
+| 5 | 76 «phòng mới mở ở 🌀» |
+| 6 | 9 «vẫn nhận đủ thưởng của ván đó» · 11 «đội nhận quà trùm» |
+| 7 | 54 «tai thỏ» · 59 «nút 🚀 và nút trò không còn xê dịch» |
+| 8 | 55 «(hai trò này còn khoá)» |
+
+## 6. Tóm tắt 1.0.3 (bản nháp, phần mới so với 1.0.2)
+
+Nguồn: dòng có ở `origin/wip/103-next` @ `b212b94e` mà chưa có ở 1.0.1, 1.0.2. **Bản nháp:** ⏳ = còn chờ kiểm trên bản cuối, chưa được đưa cho bố mẹ. Cờ đọc từ mã: hệ và phản ứng tắt, cả năm nhiệm vụ đội đang `open: false`.
+
+<!-- SUMMARY-103 -->
+**Tóm tắt**
+
+- 🏡 Làng mới: sàn quanh mỗi cổng giống vùng đó, biểu tượng game ở giữa để chọn cổng, lối sáng chỉ đường. ⏳
+- 🧪 Hai nút vật phẩm, nút nào cũng đổi được món: giữ nút hoặc rê chuột. Ban đầu là bình máu và bình năng lượng. ⏳
+- ⚡ Bình năng lượng có hình mới, nhìn là khác bình máu. ⏳
+- 🎒 Balo và Cửa hàng gọn hơn: chạm món là thấy mạnh hơn hay yếu hơn bao nhiêu. ⏳
+- ✨ Vàng và đồ bay vào ô của bé; lên cấp có vòng sáng. ⏳
+- 👹 Vào đánh trùm có thẻ hình và tên trùm. ⏳
+- 🛡 Ở sảnh, mỗi bạn có hình vai theo nghề để cả đội dễ chia việc. ⏳
+- 🏆 Màn thắng chơi cùng trên điện thoại vừa một màn, không phải cuộn. ⏳
+- ⚔️ Nhân vật nghề mới nhìn rõ mặt hơn khi cầm vũ khí. ⏳
+- 🌙 Bật «Giảm chuyển động» thì nút bấm và quái trúng đòn dịu lại. ⏳
+- 🔒 **Chưa mở:** nhiệm vụ đội, Đua Kỷ Lục, học chiêu nghề khác, tầng chiêu thứ 4. Thẻ khoá xám có 🔒, chạm vào nghe hẹn ở phiên bản sau hoặc cách mở. ⏳
+<!-- /SUMMARY-103 -->
+
+Đối chiếu (số = thứ tự gạch đầu dòng trong phần mới của bản):
+
+| Dòng | CHANGELOG |
+|---|---|
+| 1 | 20 «Làng mới (bản 1.0.3): sàn quanh mỗi cổng» |
+| 2 | 19 «Hai nút vật phẩm trong ván» |
+| 3 | 16 «Bình năng lượng có dáng mới» |
+| 4 | 72 «Balo, Cửa hàng, Chế tạo trên điện thoại» · 73 «Xem món gọn hơn» |
+| 5 | 52 «vàng bay vào ô vàng» |
+| 6 | 51 «thẻ hình + tên boss» |
+| 7 | 81 «mỗi bạn có icon vai theo nghề» |
+| 8 | 86 «gọn lại để vừa một màn» |
+| 9 | 93 «không che mặt nữa» |
+| 10 | 97 «không còn trượt hay nảy» |
+| 11 | 33 «Phần chưa mở (bản 1.0.3)» |
+
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
 | v1.00 | 2027-01-02 | Bản đầu (PD-993..995) | (PO) Mia |
 | v1.01 | 2027-01-02 | +mục 4 tóm tắt 1.0.1 (K-260101-397) | (PO) Mia |
+| v1.02 | 2027-01-02 | +mục 5 (1.0.2), mục 6 (1.0.3 bản nháp) (K-260101-397) | (PO) Mia |
