@@ -1,6 +1,64 @@
 {
  "_note": "Nhiệm vụ cốt truyện: 40 MQ + 30 SQ + EP01 theo Story/06_Du_lieu_quest_va_tap.json (bible v1.2, 22/10/2026). Thoại = \"Thoại gợi ý\" nguyên văn trong Story/01_Kich_ban_tap_chinh.md và 02_Kich_ban_tap_phu.md. Stage/grants sửa tay được.",
  "dialogues": {
+  "coop_swamp": {
+   "intro": [
+    {
+     "who": "Bà Sậy",
+     "text": "Mang từng bước thôi. Cầu còn chưa có chỗ đặt."
+    },
+    {
+     "who": "Bơ",
+     "text": "Kế hoạch trước, đồ đạc sau."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Bà Sậy",
+     "text": "Cầu liền rồi. Mình qua từng bước nhé."
+    }
+   ]
+  },
+  "coop_citadel": {
+   "intro": [
+    {
+     "who": "Sữa",
+     "text": "Cái ghế bình tĩnh hơn mình."
+    },
+    {
+     "who": "Kem",
+     "text": "Vì nó đang ở điểm neo."
+    },
+    {
+     "who": "Bơ",
+     "text": "Mình học cái ghế ở điểm đó thôi nhé."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Cô Bông",
+     "text": "Đã tới nơi, lại có đường về."
+    }
+   ]
+  },
+  "coop_castle": {
+   "intro": [
+    {
+     "who": "Tí Tách",
+     "text": "Tớ sáng thế này đủ chưa?"
+    },
+    {
+     "who": "Bơ",
+     "text": "Đủ thấy đường rồi."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Kem",
+     "text": "Lần này, không ai phải làm một mình."
+    }
+   ]
+  },
   "coop_mine": {
    "intro": [
     {

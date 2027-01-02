@@ -56,10 +56,10 @@ describe('bảng cờ', () => {
 describe('dữ liệu và cờ trên dây', () => {
   it('`coop` vẫn ở `hello.f`; `peer` của nhiệm vụ mới vào `hello.x` chỉ khi cờ `coop` bật; mỗi nhiệm vụ mới một cờ', () => {
     const { modes, coopQuests } = getContent();
-    expect(peerCodes(modes, { coop: true }, coopQuests)).toEqual(['qmine']);
+    expect(peerCodes(modes, { coop: true }, coopQuests)).toEqual(['qmine', 'qswamp', 'qcitadel', 'qcastle']);
     expect(peerCodes(modes, { coop: true }, QUESTS)).toEqual(['qmine', 'qswamp']);
     expect(peerCodes(modes, { coop: false }, QUESTS)).toEqual([]);
-    expect(coopQuests.map((q) => [q.id, q.peer, q.card])).toEqual([['coop_forest', 'coop', 'coop_card'], ['coop_mine', 'qmine', 'coop_mine_card']]);
+    expect(coopQuests.map((q) => [q.id, q.peer, q.card])).toEqual([['coop_forest', 'coop', 'coop_card'], ['coop_mine', 'qmine', 'coop_mine_card'], ['coop_swamp', 'qswamp', 'coop_swamp_card'], ['coop_citadel', 'qcitadel', 'coop_citadel_card'], ['coop_castle', 'qcastle', 'coop_castle_card']]);
   });
 
   it('nạp dữ liệu báo lỗi khi trùng vùng, trùng `peer`, hoặc `peer` dài quá 8 chữ', () => {

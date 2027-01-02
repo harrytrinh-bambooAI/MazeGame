@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Ba nhiệm vụ đội mới (bản 1.0.3): «Cầu Gãy» ở Đầm Lầy Sương, «Tường Đổi Chỗ» ở Thành Cổ, «Gương Nhật Nguyệt» ở Lâu Đài, có câu giới thiệu và thoại. Còn sau công tắc thử, chưa mở cho bé; giọng đọc chưa thu (K-260101-289).
 - Nhiệm vụ đội Mỏ Pha Lê «Xe Mỏ Hộ Tống» (bản 1.0.3): một bạn chuyển ghi ray, bạn kia canh đường, rồi cùng đưa xe gương qua ba ga; một mình vẫn làm được. Còn sau công tắc thử, chưa mở cho bé (K-260101-289).
 - Nội bộ (bản 1.0.3, nhiệm vụ đội): sảnh chọn nhiệm vụ đội theo vùng (thẻ, tên, ba hình đổi theo vùng, đội trưởng và khách thấy giống nhau); «Hai Đèn» nhận 2 tới 6 bé. Hiện mới có Hai Đèn nên màn chưa có nút vùng.
 - Chơi chung: thắng nhiệm vụ đội rồi bấm 🔁 mà chỉ còn một bé đủ trò thì hiện 🔒🔄 (cần cập nhật game), không còn báo lỗi chung chung.
