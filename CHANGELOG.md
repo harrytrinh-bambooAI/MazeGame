@@ -5,6 +5,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 ## [Chưa phát hành]
 - Nội bộ (bản 1.0.3, nhiệm vụ đội): sảnh chọn nhiệm vụ đội theo vùng (thẻ, tên, ba hình đổi theo vùng, đội trưởng và khách thấy giống nhau); «Hai Đèn» nhận 2 tới 6 bé. Hiện mới có Hai Đèn nên màn chưa có nút vùng.
 - Chơi chung: thắng nhiệm vụ đội rồi bấm 🔁 mà chỉ còn một bé đủ trò thì hiện 🔒🔄 (cần cập nhật game), không còn báo lỗi chung chung.
+- Nội bộ (bản 1.0.3, Gọn mắt): mẫu ngăn xem món ở Balo, Cửa hàng, Chế tạo: danh sách rộng hết màn, chạm món mới mở ngăn, một dấu ▲ / ▼ to cho biết mạnh hơn hay yếu hơn, phần đồ bộ gọn một dòng. Chưa lập trình (K-260101-294).
+- Nội bộ (bản 1.0.3, Phòng Đố Vui): vẽ ảnh thẻ và ba hình cách chơi (xoay gương, bật đèn theo số, cả đội ra cổng); vật trong phòng dùng lại hình có sẵn. Chưa nối vào màn chọn (K-260101-294).
 - Nội bộ (bản 1.0.3, nhiệm vụ đội): mọi cửa vào ván dùng chung một luật; máy bạn thiếu trò không bị kéo vào khi bấm Chơi tiếp, chơi lại hay vào giữa ván Hai Đèn (trước đó cả đội có thể kẹt, không làm xong được), và game không tự đổi sang mê cung thường (K-260101-272, K-260101-256).
 - Sửa lỗi chơi chung: tải lại trang khi ván đội vừa đóng, vào lại phòng vẫn nhận đủ thưởng của ván đó (quái, rương, trùm, hợp đồng, bước Lời Nhắn, đom đóm, cổng vùng), đúng một lần.
 - Sửa lỗi chơi chung: bé đứt mạng hoặc tải lại đúng lúc đội làm xong nhiệm vụ, khi quay lại vẫn nhận thưởng, đúng một lần.
