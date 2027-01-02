@@ -8,6 +8,7 @@ import { frameSource, whenLazy } from '../assets/AssetLoader';
 import { pickupFrame } from './pickupLook';
 import { floorFrame } from './floorPattern';
 import { CART_BAR, cartBar } from './swampMechs';
+import { coopBridgeFrame, coopBridgeSpot, coopCartOf, coopPropOf } from './coopProps';
 import { DEPTH, FONT, RES } from '../config';
 import { towerSegments, type TowerSegment } from '@/domain/story/progress';
 import { npcCoreLook, NPC_CORE } from './npcCore';
@@ -247,7 +248,10 @@ export class LevelView {
     for (const o of w.questObjects) {
       const p = c(o);
       let img: Phaser.GameObjects.Image | null = null;
-      if (o.kind === 'light') img = this.img(p.x, p.y - 8, w.questDone.has(o.id) ? 'light_pillar_on' : 'light_pillar_off', 0x9bff3c);
+      // Vật của nhiệm vụ đội 1.0.3 (TECH-103 mục 4): hình tắt/bật, đứng yên, xong thì đổi hình chứ không ẩn.
+      const coop = coopPropOf(w, o);
+      if (coop) img = this.img(p.x, coop[0].startsWith('light_pillar') ? p.y - 8 : p.y, coop[w.questDone.has(o.id) ? 1 : 0], 0x9bff3c);
+      else if (o.kind === 'light') img = this.img(p.x, p.y - 8, w.questDone.has(o.id) ? 'light_pillar_on' : 'light_pillar_off', 0x9bff3c);
       else if (o.kind === 'cage') img = frameSource(this.scene, 'props_quest', 'cage_closed') ? this.img(p.x, p.y, 'cage_closed') : this.img(p.x, p.y, 'door_locked', 0xff7a1a).setTint(0xffb36b);
       else if (o.kind === 'supply') {
         // K-251227-192: hình theo vật của bước (chìa, bản vẽ, lá thư…) / thùng vật tư theo vùng (pickupLook.ts).
@@ -273,7 +277,7 @@ export class LevelView {
         this.bob(img, p.y, questMarkerBob(this.reduceMotion(), 8), 800);
       }
       if (!img) continue;
-      if (o.kind !== 'light' && w.questDone.has(o.id)) img.setVisible(false);
+      if (!coop && o.kind !== 'light' && w.questDone.has(o.id)) img.setVisible(false);
       img.setDepth(DEPTH.actors + p.y);
       this.questImgs.set(o.id, img);
     }
@@ -287,9 +291,17 @@ export class LevelView {
       flag.setDepth(DEPTH.floorObjects);
       this.questImgs.set(sp.id, flag);
     }
+    const bridge = coopBridgeSpot(w);
+    if (bridge) {
+      const p = c({ tx: bridge.tx, ty: bridge.ty } as Spawn);
+      this.bridgeImg = this.img(p.x, p.y, coopBridgeFrame(w), 0x8a5426).setDepth(DEPTH.floorObjects);
+    }
     if (w.cart) {
       const p = w.cart.pos;
-      this.cartImg = frameSource(this.scene, 'props_quest', 'supply_crate')
+      const mirror = coopCartOf(w);
+      this.cartImg = mirror
+        ? this.img(p.x, p.y, mirror, 0xd0a050)
+        : frameSource(this.scene, 'props_quest', 'supply_crate')
         ? this.img(p.x, p.y, 'supply_crate').setScale(1.5 / RES)
         : this.img(p.x, p.y, 'chest_closed', 0xd0a050).setTint(0xd0a050);
       this.cartImg.setDepth(DEPTH.actors + p.y);
@@ -369,10 +381,13 @@ export class LevelView {
 
   private readonly pillarImgs: [Spawn, Phaser.GameObjects.Image][] = [];
 
+  private bridgeImg?: Phaser.GameObjects.Image;
+
   /** Đồng bộ trạng thái vật thể với mô phỏng (gọi mỗi khung hình). */
   sync() {
     const w = this.world;
     for (const [s, img] of this.pillarImgs) img.setVisible(w.isPillar(s.tx, s.ty)); // cột vỡ / dựng lại (boss Mỏ)
+    if (this.bridgeImg) this.setFrame(this.bridgeImg, coopBridgeFrame(w));
     for (const t of w.traps) {
       const frame = { hidden: 'spike_0', warn: 'spike_1', active: 'spike_2', retract: 'spike_3' }[t.phase];
       this.setFrame(this.spikes.get(t.spawn.id), frame);
@@ -383,7 +398,12 @@ export class LevelView {
   questDone(id: string, kind: string) {
     const img = this.questImgs.get(id);
     if (!img) return;
-    if (kind === 'light') this.setFrame(img, 'light_pillar_on');
+    const o = this.world.questObjects.find((x) => x.id === id);
+    const coop = o && coopPropOf(this.world, o);
+    if (coop) this.setFrame(img, coop[1]);
+    // Xe Mỏ, giảm chuyển động: cờ ga ẩn ngay, không trôi lên (AC-103M-2-10).
+    else if (kind === 'stop' && coopCartOf(this.world) && this.reduceMotion()) img.setVisible(false);
+    else if (kind === 'light') this.setFrame(img, 'light_pillar_on');
     else if (kind === 'cage' && frameSource(this.scene, 'props_quest', 'cage_open')) this.setFrame(img, 'cage_open');
     else this.scene.tweens.add({ targets: img, alpha: 0, y: img.y - 30, duration: 350, onComplete: () => img.setVisible(false) });
   }

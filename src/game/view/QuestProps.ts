@@ -7,6 +7,7 @@ import { center, type World } from '@/sim/world';
 import { DEPTH, FONT, RES } from '../config';
 import { frameSource } from '../assets/AssetLoader';
 import { MechFrames } from './mech/frames';
+import { isNewCoopObject } from './coopProps';
 
 const LIME = 0x9bff3c;
 const CYAN = 0x2de2ff;
@@ -22,6 +23,8 @@ export class QuestPropsView {
   constructor(
     scene: Phaser.Scene,
     private readonly world: World,
+    /** Giảm chuyển động: gương, neo, cổng quái của nhiệm vụ đội 1.0.3 đứng yên (AC-103N-2-10). */
+    private readonly reduceMotion: () => boolean = () => false,
   ) {
     this.g = scene.add.graphics().setDepth(DEPTH.floorObjects + 4);
     this.objs = world.questObjects.filter((o) => ['rotor', 'node', 'spawner', 'anchor'].includes(o.kind));
@@ -53,11 +56,14 @@ export class QuestPropsView {
     }
   }
 
-  update(now: number) {
+  update(time: number) {
     const w = this.world;
     const g = this.g.clear();
-    const blink = 0.55 + 0.45 * Math.sin(now / 160);
+    const reduce = this.reduceMotion();
     for (const o of this.objs) {
+      const still = reduce && isNewCoopObject(w, o);
+      const now = still ? 0 : time;
+      const blink = still ? 1 : 0.55 + 0.45 * Math.sin(now / 160);
       const c = center(o);
       const done = w.questDone.has(o.id);
       switch (o.kind) {
@@ -94,7 +100,8 @@ export class QuestPropsView {
             if (done) {
               const off = frameSource(gate.scene, 'props_echo', 'spawner_off_side/00');
               if (off && gate.frame.name !== off.frame) gate.stop().setTexture(off.key, off.frame);
-            } else if (gate.scene.anims.exists('props_echo.spawner.side')) gate.play('props_echo.spawner.side', true);
+            } else if (still) gate.stop();
+            else if (gate.scene.anims.exists('props_echo.spawner.side')) gate.play('props_echo.spawner.side', true);
             break;
           }
           if (done) {

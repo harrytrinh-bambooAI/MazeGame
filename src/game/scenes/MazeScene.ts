@@ -440,7 +440,7 @@ export class MazeScene extends Phaser.Scene {
     this.bossView = null;
     this.bossProps = null;
     this.bossPropSprites = null;
-    this.questProps = new QuestPropsView(this, this.world);
+    this.questProps = new QuestPropsView(this, this.world, () => !!app.store.get().settings.reduceMotion);
     this.slowDrawn = 0;
     this.stunTipShown = false;
     this.beastStuns.clear();
