@@ -1,4 +1,4 @@
-Phiên bản: v1.01 · 2027-01-02
+Phiên bản: v1.02 · 2027-01-02
 
 # 1.0.3 · Bật hệ và hai vòng khắc chế (#15) · User Story + AC Dev-Ready
 
@@ -99,7 +99,7 @@ Hạn chế biết trước: ở Rừng, Xạ thủ, Sát Thủ, Gọi Thú khô
 | AC-103E-3-1 | mẫu `eng` | Phòng 2–6 bé, mọi máy có cờ `he` trong `hello.x` | Bắt đầu ván | Ván bật hệ; chủ phòng tính sát thương; mỗi máy tự vẽ ▲ / ▽ cho bé của mình | vitest relay + e2e |
 | AC-103E-3-2 | mẫu `eng` | Một máy trong phòng thiếu cờ | Bắt đầu ván | Cả ván tắt hệ, không vòng, không ▲; mọi bé vẫn chơi; không báo lỗi | vitest relay |
 | AC-103E-3-3 | mẫu `eng` | Máy cũ vào **giữa** ván đang bật hệ | Vào | Ván giữ luật đang chạy; máy cũ chơi được, không thấy dấu, không crash | e2e 2 bản |
-| AC-103E-3-4 | PD-703 | Đổi chủ phòng giữa ván | Chuyển chủ | Luật hệ giữ nguyên tới hết ván | vitest |
+| AC-103E-3-4 | PD-703 | Đổi chủ phòng giữa ván | Chuyển chủ | Luật hệ giữ nguyên tới hết ván. **Trừ khi chủ mới là máy không có mã hệ** (PD-1107): ván tiếp tục, hệ tắt tới hết ván; mọi máy bỏ vòng chân quái và ▲ / ▽, sát thương ×1, phản ứng thôi nổ; tiến độ, đồ, thưởng giữ nguyên; không hộp báo, không lỗi; không sửa máy chủ | vitest + e2e 2 bản |
 
 ### US-103E-4 · Không làm lệch nghề (cổng đo, mục 7)
 
@@ -184,3 +184,4 @@ Không còn câu mở.
 - v1.00 · 2027-01-02 · (BA) Kane · bản đầu, thẻ K-260101-260.
 
 - v1.01 · 2027-01-02 · (PO) Mia · PD-1081..1085; bản đích 1.0.3. K-260101-262.
+- v1.02 · 2027-01-02 · (PO) Mia · PD-1107: sửa AC-103E-3-4. K-260101-275.

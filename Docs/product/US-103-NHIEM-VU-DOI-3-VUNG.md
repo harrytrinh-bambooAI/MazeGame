@@ -1,4 +1,4 @@
-Phiên bản: v1.01 · 2027-01-02
+Phiên bản: v1.02 · 2027-01-02
 
 # 1.0.3 · Nhiệm vụ đội Đầm Lầy Sương, Thành Cổ, Lâu Đài · User Story + AC Dev-Ready
 
@@ -51,6 +51,8 @@ Chung: `kind: side`, `giver: lam`, `minLevel: 1`, `prereq: []`, cờ `coopQuests
 
 ## 3. Bé làm gì, thấy gì, nghe gì
 
+**Câu giới thiệu ở sảnh (PD-1109):** Cầu Gãy «Bạn thắp đèn, bạn giữ chốt cầu, rồi cùng đóng cổng quái.» · Tường Đổi Chỗ «Cùng giữ tường đứng yên. Bạn giữ then, bạn dẫn đường.» · Gương Nhật Nguyệt «Xoay gương, thắp đèn, rồi hai bạn cùng gạt một lúc!». Ván đội **không** phát thoại mở đầu (PD-1101): cột «Mở đầu» chỉ dùng khi chơi một mình như đang có.
+
 | Nhiệm vụ | Mở đầu (nguyên văn, có giọng) | Bé làm | Bé thấy | Kết (nguyên văn) |
 |---|---|---|---|---|
 | Cầu Gãy | Bà Sậy: «Mang từng bước thôi. Cầu còn chưa có chỗ đặt.» · Bơ: «Kế hoạch trước, đồ đạc sau.» (MQ05-03) | một bạn thắp ba đèn, bạn kia giữ chốt cầu, đóng cổng quái | đèn sáng dần, cầu liền lại khi đủ ba bước | Bà Sậy: «Cầu liền rồi. Mình qua từng bước nhé.» (N5, lời mới) |
@@ -70,6 +72,7 @@ Ghi chú soát: câu MQ10-03 nằm gần cuối truyện, bé có thể nghe tr�
 | AC-103N-1-3 | PD-1064 | Khách chưa mở vùng, cấp thấp | 🚀 | Vẫn vào, làm được, nhận thưởng nhiệm vụ; vùng không được mở khoá cho khách | e2e |
 | AC-103N-1-4 | PD-618 | 1 bé | Mở từ bảng nhiệm vụ | Vào được không cần phòng | e2e |
 | FC-103N-1-5 | AC-092-7-10 | Cờ `coop` tắt | Mở bảng, tạo phòng, chơi nhiệm vụ cũ | Không thấy ba nhiệm vụ; golden không đổi | vitest golden |
+| AC-103N-1-6 | PD-1100, 1109 | Chọn một trong ba nhiệm vụ ở sảnh | Chạm ba hình / 🔊 | Màn phóng to đúng ba hình cách chơi của nhiệm vụ đó, không thẻ to; in tên và câu giới thiệu; đọc tên rồi câu; tắt tiếng thì chữ vẫn có | e2e + ảnh |
 
 ### US-103N-2 · Chơi: một, hai, ba và tới sáu bé
 
@@ -182,3 +185,4 @@ Không còn câu mở.
 - v1.00 · 2027-01-02 · (BA) Celine · bản đầu, thẻ K-260101-257.
 
 - v1.01 · 2027-01-02 · (PO) Mia · PD-1066, 1067, 1073..1077, 1093: lời N1..N5, danh hiệu, chốt 5 câu, +AC-103N-4-7. 30 AC. K-260101-262.
+- v1.02 · 2027-01-02 · (PO) Mia · PD-1100, 1101, 1109: ba câu giới thiệu, +AC-103N-1-6. 31 AC. Lời thu giọng: `VOICE-103.md`. K-260101-275.

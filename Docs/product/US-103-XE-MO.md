@@ -1,4 +1,4 @@
-Phiên bản: v1.01 · 2027-01-02
+Phiên bản: v1.02 · 2027-01-02
 
 # 1.0.3 · Nhiệm vụ đội Mỏ Pha Lê «Xe Mỏ Hộ Tống» · User Story + AC Dev-Ready
 
@@ -32,11 +32,11 @@ Nguồn đọc 02/01 (`origin/docs/us-093` @ `900f13cd`): `PLAN-100-103.md` v1.1
 
 | # | Bé làm | Bé thấy | Bé nghe |
 |---|---|---|---|
-| 1 | Mở bảng nhiệm vụ hoặc thẻ nhiệm vụ đội, chọn Mỏ | xe mỏ trên thẻ, icon vai | Cô Bông: «Gương đủ rồi. Chỉ cần một cậu chỉ đường.» Bơ: «Xe chờ ở đây. Mình mở ga trước.» |
+| 1 | Mở bảng nhiệm vụ hoặc thẻ nhiệm vụ đội, chọn Mỏ | xe mỏ trên thẻ, icon vai | Tên nhiệm vụ rồi «Bạn mở đường ray, bạn canh đường, rồi cùng đưa xe đi!» (PD-1100, 1109). Ván đội không phát thoại mở đầu; một mình thì nghe như đang có (PD-1101) |
 | 2 | Vào màn | dấu vai của mình trên đầu và ở ghi ray / mốc canh | tiếng sẵn có |
 | 3 | Dẫn Đường chuyển 2 ghi ray; Canh Gác bật 2 mốc canh dọc đường | ghi bật sáng, mốc sáng, đếm chấm | tiếng gạt sẵn có |
 | 4 | Cả đội dẫn xe qua 3 ga, đánh quái phục ở ga | xe chạy khi có bạn ở gần, dừng khi xa; ga loé sáng | tiếng ga sẵn có |
-| 5 | Xe tới ga cuối | màn thắng, EXP + vàng (lần đầu), huy hiệu vai khi ≥ 2 bé | Cô Bông: «Cảm ơn các cháu. Gương còn nguyên!» |
+| 5 | Xe tới ga cuối | nhận EXP + vàng (lần đầu) và nghe thoại kết, cả đội ra cổng rồi tới màn thắng, huy hiệu vai khi ≥ 2 bé (PD-1102) | Cô Bông: «Cảm ơn các cháu. Gương còn nguyên!» |
 
 Câu thoại lấy nguyên văn từ `story.json` (MQ04-02 mở đầu, SQ-BUON-02 kết), đã có tệp giọng.
 
@@ -61,6 +61,7 @@ Câu thoại lấy nguyên văn từ `story.json` (MQ04-02 mở đầu, SQ-BUON-
 | AC-103M-1-3 | PD-528 | Đội trưởng chưa mở Mỏ | Chọn vùng nhiệm vụ đội | Không có nút Mỏ; không chữ «sắp có» | e2e |
 | AC-103M-1-4 | PD-1064 | Khách chưa mở Mỏ hoặc cấp thấp | Đội trưởng bấm 🚀 | Khách vẫn vào, làm được mọi việc và nhận thưởng nhiệm vụ; không mở khoá vùng cho khách | e2e |
 | FC-103M-1-5 | AC-092-7-10 | Cờ `coop` tắt | Mở bảng nhiệm vụ, tạo phòng | Không thấy Xe Mỏ; nhiệm vụ Mỏ cũ chạy như trước, golden không đổi | vitest golden + e2e |
+| AC-103M-1-6 | PD-1100, 1109 | Chọn Xe Mỏ ở sảnh | Chạm ba hình / 🔊 | Màn phóng to đúng ba hình cách chơi của Xe Mỏ, không thẻ to; in tên và câu «Bạn mở đường ray, bạn canh đường, rồi cùng đưa xe đi!»; đọc tên rồi câu; tắt tiếng thì chữ vẫn có; «Hai Đèn» không đổi | e2e + ảnh |
 
 ### US-103M-2 · Chơi: một, hai, ba và tới sáu bé
 
@@ -169,3 +170,4 @@ Không còn câu mở.
 - v1.00 · 2027-01-02 · (BA) Celine · bản đầu, thẻ K-260101-257.
 
 - v1.01 · 2027-01-02 · (PO) Mia · PD-1067..1072, 1093: chốt 5 câu, danh hiệu, +AC-103M-4-5, sửa AC-103M-3-8 theo PD-1061. 28 AC. K-260101-262.
+- v1.02 · 2027-01-02 · (PO) Mia · PD-1100..1102, 1109: câu giới thiệu, bỏ thoại mở đầu ở ván đội, thứ tự thưởng rồi ra cổng, +AC-103M-1-6. 29 AC. Lời thu giọng: `VOICE-103.md`. K-260101-275.

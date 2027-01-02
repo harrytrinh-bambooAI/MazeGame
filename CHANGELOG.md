@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Tài liệu 1.0.3: chốt cách bốn nhiệm vụ đội mới hiện và đọc cho bé (ba hình, câu giới thiệu), danh sách 24 câu cần thu giọng, khung «Thử Đội» chơi chung (đề xuất dời 1.1.0, chờ chủ dự án).
 - Tài liệu 1.0.3: kế hoạch kỹ thuật cho chọn nhiệm vụ đội theo vùng, Xe Mỏ Hộ Tống và ba nhiệm vụ Đầm, Thành Cổ, Lâu Đài (chưa đổi gì trong game).
 
 - Tài liệu 1.0.3: đặt tên bước và danh hiệu cho các nhiệm vụ đội mới, chốt các câu còn mở, sửa luật giữ giới tính khi tạo bé, tính lại kế hoạch và ngày dự kiến.
