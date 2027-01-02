@@ -15,6 +15,8 @@ export interface HoldHudState {
   gate: { hp: number; max: number; stage: GateStage; marks: MarkState[]; foes: { atlas: string; boss: boolean; rush: boolean }[]; prep: boolean } | null;
   go: { x: number; y: number; size: number; captain: boolean } | null;
   plate: { kind: Plate; x: number; y: number; foe: string | null; stage: GateStage } | null;
+  /** PD-1049: chỗ thông báo nhanh của ván (CSS px). 'top' = máy không có nút cảm ứng (giữ chỗ cũ); null = không ở trong ván. */
+  toast: { x: number; bottom: number } | 'top' | null;
   /** Bảng kết quả đang che ván: khung cất đi, không đè góc bảng. */
   hidden: boolean;
   reduce: boolean;
@@ -32,6 +34,7 @@ export class HoldHud {
   private sig = '';
   private goSig = '';
   private plateSig = '';
+  private toastSig = '';
   private hp: number | null = null;
   private flashAt = -1e9;
   private trail: { from: number; to: number; until: number } | null = null;
@@ -49,6 +52,7 @@ export class HoldHud {
     this.frame.remove();
     this.goBtn?.remove();
     this.plateEl?.remove();
+    this.placeToasts(null);
   }
 
   update(s: HoldHudState) {
@@ -56,6 +60,21 @@ export class HoldHud {
     this.frame.style.visibility = s.hidden ? 'hidden' : '';
     this.drawGo(s);
     this.drawPlate(s);
+    this.placeToasts(s.toast);
+  }
+
+  /** Thông báo nhanh là khung chung của app: chỉ đặt lớp và biến trên <body>, kiểu nằm ở holdHud.css. */
+  private placeToasts(t: HoldHudState['toast']) {
+    const sig = JSON.stringify(t);
+    if (sig === this.toastSig) return;
+    this.toastSig = sig;
+    const { classList, style } = document.body;
+    classList.toggle('hold-game', !!t);
+    classList.toggle('hold-toast', typeof t === 'object' && !!t);
+    if (typeof t === 'object' && t) {
+      style.setProperty('--hold-toast-x', `${t.x}px`);
+      style.setProperty('--hold-toast-b', `${t.bottom}px`);
+    }
   }
 
   private drawFrame(s: HoldHudState) {

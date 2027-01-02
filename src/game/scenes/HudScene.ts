@@ -174,6 +174,7 @@ export class HudScene extends Phaser.Scene {
   private objPanel!: Phaser.GameObjects.Rectangle;
   /** «Giữ Cổng»: khung cổng thay khung nhiệm vụ, kèm ▶ và đĩa báo (mẫu GIU-CONG-HUD-102). */
   private holdHud: HoldHud | null = null;
+  private goCache: { key: string; x: number; y: number } | null = null;
   private plates = new PlateQueue();
   private holdVoice = new HoldVoice();
   private holdFaded = false;
@@ -875,6 +876,7 @@ export class HudScene extends Phaser.Scene {
     const playing = this.app.store.get().screen === 'playing' && !this.mapOpen && !this.maze.holdOver;
     const plate = this.plates.update(snap, this.time.now);
     const anchor = this.markAnchor();
+    const spot = playing ? this.holdGoSpot() : null; // ▶ đang ẩn vẫn tính chỗ, để thông báo không nhảy
     const melee = w.content.hold.enemyByRegion[w.level.regionId]?.[0] ?? '';
     const state: HoldHudState = {
       right: corner.x,
@@ -893,7 +895,8 @@ export class HudScene extends Phaser.Scene {
             prep: snap.ph === 'prep',
           }
         : null,
-      go: ready && playing && snap.ph === 'prep' ? this.holdGoSpot() : null,
+      go: ready && playing && snap.ph === 'prep' ? spot : null,
+      toast: !playing ? null : this.touchOn ? { x: spot!.x + spot!.size / 2, bottom: window.innerHeight - spot!.y + 8 } : 'top',
       plate: plate && playing ? { kind: plate, x: anchor.x - 23, y: anchor.y, foe: plate === 'boss' ? (w.content.enemies.get(melee)?.atlas ?? null) : null, stage: gateStage(snap.hp) } : null,
     };
     this.holdHud!.update(state);
@@ -937,10 +940,15 @@ export class HudScene extends Phaser.Scene {
     const size = window.innerHeight >= 400 ? 72 : 64;
     const captain = this.maze.holdCaptain;
     const g = this.touchOn ? this.touchUi?.geometry() : null;
-    const e = g ? document.querySelector('.tb-e')?.getBoundingClientRect() : null;
-    if (g && e?.width) {
-      const inner = g.lefty ? [e.right, g.rest.x] : [g.rest.x + g.rest.w, e.left];
-      return { x: Math.round((inner[0]! + inner[1]!) / 2 - size / 2), y: Math.round(e.bottom - size), size, captain };
+    if (g) {
+      // Gọi mỗi khung (K-590 L7): chỉ đọc DOM lại khi kích thước màn hay chỗ cần ảo đổi.
+      const key = `${window.innerWidth}x${window.innerHeight}:${g.rest.x}:${g.lefty}`;
+      if (this.goCache?.key !== key) {
+        const e = document.querySelector('.tb-e')?.getBoundingClientRect();
+        const inner = e?.width ? (g.lefty ? [e.right, g.rest.x] : [g.rest.x + g.rest.w, e.left]) : null;
+        if (inner) this.goCache = { key, x: Math.round((inner[0]! + inner[1]!) / 2 - size / 2), y: Math.round(e!.bottom - size) };
+      }
+      if (this.goCache?.key === key) return { x: this.goCache.x, y: this.goCache.y, size, captain };
     }
     const mid = this.toCss(this.cx, this.H - this.B - 120);
     return { x: Math.round(mid.x - size / 2), y: Math.round(mid.y - size / 2), size, captain };
