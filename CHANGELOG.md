@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (bản 1.0.2, Giữ Cổng): thêm bài chơi trọn ván qua sảnh trên 1, 2, 3 máy (ván 1 máy và 2 máy đã đạt; ca 3 máy, máy thiếu trò và tạm dừng còn chờ chạy hết) (K-260101-226).
 - Nội bộ (bản 1.0.2, Giữ Cổng): thử được cả ván từ sảnh khi mở game với `?gate` trên địa chỉ (không có thì sảnh như cũ); hình cổng trên đầu quái phá cổng to hơn và không đè tên quái; chế độ vẫn khoá (K-260101-226).
 - Nội bộ (bản 1.0.2, Giữ Cổng): quái phá cổng đội hình cổng nhỏ; trò đọc câu dẫn ở từng mốc (phần lớn còn chờ thu giọng); bảng thắng thua hiện cổng nguyên vẹn, đĩa báo cổng yếu dùng hình cổng, bản đồ nhỏ có chấm cổng, khung máu mờ đi khi trùm ở cửa nằm dưới nó; chế độ vẫn khoá (K-260101-222).
 - Nội bộ (bản 1.0.2, Giữ Cổng): trong phòng, một bé bấm 🚀 là vào được ván; hai, ba bé cùng một map, phòng đông thì ba bé mỗi lượt; máy không chơi được trò này không bị mời vào; bạn rời hẳn thì bé còn lại được tính là chơi một mình; khoá máy lúc chơi một mình mà có bạn đang chờ thì sau 15 giây bạn lên làm chủ; chế độ vẫn khoá (K-260101-88).
