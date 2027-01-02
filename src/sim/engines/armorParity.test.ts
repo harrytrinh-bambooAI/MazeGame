@@ -17,7 +17,11 @@ import { resolveLevel } from '../resolveLevel';
 import { World } from '../world';
 import { engineOptionsFor } from './lanes';
 
-const off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: false } });
+// K-260101-431: tầng 3 Phép Kích Phép nay có `threshold: 2`, ảnh chụp lấy trước đó (không có khoá này) và không được chụp lại.
+// Khi so, CHỈ bỏ đúng khoá đó; mọi số khác lấy từ dữ liệu thật. Số thật (2) do chainT3.test.ts khẳng định.
+const RAW_OLD_T3 = structuredClone(RAW_CONTENT);
+delete (RAW_OLD_T3.engines as { lanes: { id: string; tiers: { params: { threshold?: number } }[] }[] }).lanes.find((l) => l.id === 'phep_kich_phep')!.tiers[3]!.params.threshold;
+const off = buildContent({ ...RAW_OLD_T3, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: false } });
 const GEN = process.env.ARMOR_PARITY_GEN;
 const GEN_SWARM = process.env.ARMOR_PARITY_GEN_SWARM;
 const GEN_WEAPON = process.env.ARMOR_PARITY_GEN_WEAPON;

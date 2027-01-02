@@ -151,6 +151,14 @@ export function talentNodesReachT3(content: Content, classId: ClassId, laneId: s
   return !!branch && nodeCap(branch, talentOwned(content, classId, flags)) === 3;
 }
 
+/** Mô tả Lối theo tầng bé đang có (K-260101-431): Lối đếm lần tung chiêu thì nói đúng số lần, còn lại giữ mô tả trong dữ liệu. */
+export function talentLaneDesc(content: Content, classId: ClassId, laneId: string, flags: Flags): string {
+  const lane = content.engines.lanes.find((l) => l.id === laneId);
+  if (!lane) return '';
+  const every = lane.engine === 'chain' ? lane.tiers[talentLaneTier(content, classId, laneId, flags) ?? 0]?.params.threshold : undefined;
+  return every && every > 1 ? `Cứ ${every} lần tung chiêu, phép kia tự bắn` : lane.desc;
+}
+
 /**
  * Tầng thật của Lối theo cây vòng tròn (TRAN-PHAI L5): chưa mua nút = T0; ≥ 1 nút = trần T2; ≥ 2 nút hoặc 1 nút giá ≥ 2 = trần T3;
  * T4 (PD-680 / 682) không có luật nút riêng: đã đạt T3 theo nút thì trần là 4, và cổng T4 chỉ mở bằng Thử Luyện (cờ T4 cũ không tính).

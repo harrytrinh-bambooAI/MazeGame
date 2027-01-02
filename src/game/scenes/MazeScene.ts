@@ -223,7 +223,8 @@ export class MazeScene extends Phaser.Scene {
     const ch = this.app.character;
     if (!ch) return null;
     const g = this.gaugeHit;
-    return gaugeModel(this.app.content, { classId: ch.classId, flags: ch.flags, seat: this.mySeat, stacks: this.world.engines?.stacks ?? null, lastHitUid: g.uid, jumps: g.shown, engineOn: !!this.world.engines || g.engSeen });
+    const casts = (this.world.engines?.layers ?? this.world.castCounts)[this.mySeat] ?? 0;
+    return gaugeModel(this.app.content, { classId: ch.classId, flags: ch.flags, seat: this.mySeat, stacks: this.world.engines?.stacks ?? null, lastHitUid: g.uid, jumps: g.shown, casts, engineOn: !!this.world.engines || g.engSeen || casts > 0 });
   }
   private runId = '';
   private unsubs: (() => void)[] = [];
@@ -2295,7 +2296,9 @@ export class MazeScene extends Phaser.Scene {
   /** Món dùng trong mê cung có tác dụng không (hỏi TRƯỚC khi trừ món). */
   private probeUse(type: 'speed' | 'shield' | 'vision'): boolean | Promise<boolean | null> {
     // AC-VP-6-4: ở Làng không dùng; AC-VP-6-1: còn tác dụng thì không dùng thêm (không làm mới).
-    if (this.isVillage || this.itemActive(type)) return false;
+    // AC-VP-4-8 (PD-1200): Phòng Đố Vui không quái, không món nào dùng như ở Làng. AC-VP-4-7: màn tính giờ có bóng ma không dùng giày gió.
+    const level = this.data_.levelId;
+    if (this.isVillage || isQuizLevel(level) || (type === 'speed' && raceKindOf(level)) || this.itemActive(type)) return false;
     if (type === 'vision') return true;
     // K-746: khách chỉ dùng được khi chủ phòng đã gửi `wb` (hiểu Giày Gió).
     const client = this.clientLink;

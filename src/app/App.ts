@@ -2225,6 +2225,7 @@ export class App {
     // K-260101-409: thưởng đã ghi xong; bản sao lưu chạy sau để bé thấy kết quả ngay. Tắt app giữa chừng thì lần mở sau sao lưu bù (`init`).
     void this.service.backupNow().catch(() => {});
     if (this.run !== run) return; // đã sang ván khác (về Làng): thưởng đã ghi, không đè bảng lên
+    questBoard.close(); // K-260101-441: chơi chung không dừng ván, bảng nhiệm vụ còn mở thì nằm đè nút màn thắng (một mình không thể vừa mở bảng vừa thắng).
     this.store.set({ screen: 'victory', summary: { ...run } });
     // US-M4X-33: thanh tẩy Rồng + Đèn Trụ cuối → cảnh kết thúc tuyến chính (một lần; bảng thắng nằm dưới, hiện ra khi xong/bỏ qua).
     if (this.character && !this.party && shouldPlayEnding(this.content, this.character.flags, levelId)) this.store.set({ ending: { id: toastSeq++, mode: 'auto' } });
