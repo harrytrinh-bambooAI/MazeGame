@@ -2210,10 +2210,23 @@ export class HudScene extends Phaser.Scene {
     if (wl.length > 2) this.objective.setText(`${wl[0]}\n${wl[1]!.replace(/\s*\S?$/, '')}…`);
   }
 
-  /** Thẻ thu gọn có việc đội: việc đội hiện trọn; câu chính xuống dưới khi cả thẻ còn trong 4 dòng (hàng hình vẫn báo chìa, cửa). */
+  /**
+   * Thẻ thu gọn có việc đội. Không gợi ý: việc đội hiện trọn, câu chính xuống dưới khi cả phần chữ còn trong 4 dòng (hàng hình vẫn báo chìa, cửa).
+   * Có gợi ý (K-260101-417): chữ + gợi ý tối đa 5 dòng để đáy thẻ không lấn hàng vật phẩm; bỏ câu chính, rồi dòng ✓, rồi việc chưa xong từ dưới lên,
+   * luôn giữ việc đầu tiên chưa xong.
+   */
   private setTeamGoal(team: readonly string[], main: string, hintLines = 0) {
-    this.objective.setText([...team, main].join('\n'));
-    if (this.objective.getWrappedText().length + hintLines > 4) this.objective.setText(team.join('\n'));
+    const max = hintLines ? 5 : 4;
+    const fits = (list: readonly string[]) => {
+      this.objective.setText(list.join('\n'));
+      return this.objective.getWrappedText().length + hintLines <= max;
+    };
+    if (fits([...team, main])) return;
+    const list = [...team];
+    while (!fits(list) && hintLines && list.length > 1) {
+      const done = list.map((l) => l[0]).lastIndexOf('✓');
+      list.splice(done >= 0 ? done : list.length - 1, 1);
+    }
   }
 
   private plazaShown = false;

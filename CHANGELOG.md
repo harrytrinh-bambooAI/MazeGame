@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa lỗi (bản 1.0.3): ở nhiệm vụ đội, khi đang hiện gợi ý thì thẻ mục tiêu gọn lại, không còn đè xuống hàng vật phẩm trên màn nhỏ (K-260101-417).
 - Sửa lỗi (bản 1.0.3): chơi nhiệm vụ đội, khung mục tiêu hiện việc của đội phải làm (trước đó trên điện thoại chỉ thấy câu chìa / cửa) (K-260101-404).
 - Bình máu và bình năng lượng nay chờ hồi riêng: uống bình này không phải chờ mới uống được bình kia.
 - Đèn, giày gió, khiên đang còn tác dụng thì bấm thêm không mất món; ở Làng không dùng ba món này.
