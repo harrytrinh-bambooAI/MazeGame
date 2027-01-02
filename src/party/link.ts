@@ -6,6 +6,7 @@ import { ENG_FLAG, MAX_MEMBERS, type AppMsg, type HeroProfile, type SeatBase, ty
 import { foldEngEvents } from './eng';
 import { TeamTally } from './teamCard';
 import { doneStories, StoryOnce } from './storyOnce';
+import { RewardLog } from './rewardLog';
 import { isMelee } from '@/sim/hero';
 import { coopForParty, enginesForParty, seatFromBase, seatFromSummary } from './summary';
 import { EXTRAP_MAX_MS, extrapolate, INTERP_MIN_MS, JitterMeter } from './interp';
@@ -161,6 +162,7 @@ export class HostLink implements LinkCommon {
   tally = new TeamTally();
   /** TECH-103 N3: như `tally`. */
   stories = new StoryOnce();
+  rewards = new RewardLog();
   private offs: (() => void)[] = [];
   private endFns = new Set<(why: 'win' | 'quit' | 'closed') => void>();
   private ticks = 0;
@@ -450,6 +452,8 @@ export class HostLink implements LinkCommon {
     for (const e of ev) this.tally.note(e as unknown as SimEvent);
     // N3: chủ phòng nhận sự kiện thẳng từ World; ghi «đã trao» để lỡ xuống làm khách không trao lần nữa.
     for (const e of ev as unknown as SimEvent[]) if (e.type === 'storyComplete') this.stories.first(e.storyId);
+    this.rewards.note(ev as unknown as SimEvent[], w.heroes.length);
+    for (const e of ev as unknown as SimEvent[]) this.rewards.first(e);
     let whole = false;
     let rest: Record<string, unknown> | null = null;
     if (full) {
@@ -477,7 +481,11 @@ export class HostLink implements LinkCommon {
     this.stats.fulls++;
     // Ảnh đầy đủ gửi riêng một máy KHÔNG tiêu số thứ tự phát sóng (máy khác sẽ thấy lỗ hổng → xin ảnh đầy đủ lại → bão `need`): mang số của tin phát sóng gần nhất.
     const n = lobbySeat === '*' ? this.seq++ : Math.max(0, this.seq - 1);
-    this.send({ k: 'snap', n, full: true, d: this.fittingFull(w) as unknown as Record<string, unknown>, ...this.tallyField() }, lobbySeat);
+    const d = this.fittingFull(w) as unknown as Record<string, unknown>;
+    this.send({ k: 'snap', n, full: true, d, ...this.tallyField() }, lobbySeat);
+    // TECH-103: sổ thưởng đi thành một phần chỉ trộn thêm (như phần chia của K-915): không loại tin mới, không đẩy ảnh quá trần.
+    const rw = this.rewards.dump();
+    if (rw.length) this.send({ k: 'snap', n, full: true, d: { tick: d['tick'], t: d['t'] }, rw }, lobbySeat);
   }
 
   /** K-260101-16: bé vào giữa / tải lại không tự đếm được phần đã qua. Phòng không ai vào giữa: không gửi gì thêm. */
@@ -508,7 +516,7 @@ export class HostLink implements LinkCommon {
   end(why: 'win' | 'quit') {
     if (this.closed) return;
     // 'all': bé đang chờ ⏳ cũng nghe; mở khoá phòng ở relay để cả phòng về sảnh (không rời phòng).
-    this.session.ended(why, this.info.start, doneStories(this.world?.quests ?? [])); // K-199: hai tin dưới gửi một lần — đứt mạng thì phiên gửi bù
+    this.session.ended(why, this.info.start, doneStories(this.world?.quests ?? []), this.rewards.dump()); // K-199: hai tin dưới gửi một lần — đứt mạng thì phiên gửi bù
     this.session.sendApp({ k: 'end', why }, 'all');
     this.session.unlock();
     this.finish(why);
@@ -534,6 +542,7 @@ export class ClientLink implements LinkCommon {
   readonly role = 'client' as const;
   tally = new TeamTally();
   stories = new StoryOnce();
+  rewards = new RewardLog();
   private frames: NetFrame[] = [];
   private newest: NetFrame | null = null;
   /** Ảnh liền trước `newest` (để tính vận tốc đoán trước). */
@@ -692,6 +701,8 @@ export class ClientLink implements LinkCommon {
       if (!d.g || d.g === this.session.gameId(this.info.start)) {
         this.stories.pending(this.pendingEvents());
         this.stories.later(d.q ?? [], this.fromStart());
+        this.rewards.pending(this.pendingEvents());
+        this.laterRewards(d.rw);
         this.finish(d.why);
       }
       return;
@@ -745,6 +756,8 @@ export class ClientLink implements LinkCommon {
       if (this.frames.length > 16) this.frames.shift();
       if (d.ev?.length) this.pendingEv.push({ t: frame.t, ev: d.ev as unknown as SimEvent[] });
       for (const e of d.ev ?? []) this.tally.note(e as unknown as SimEvent);
+      if (d.ev?.length) this.rewards.note(d.ev as unknown as SimEvent[], w.heroes.length);
+      this.laterRewards(d.rw);
       if (d.tl) this.tally.load(d.tl); // sau `ev`: bảng của chủ phòng đã gồm sự kiện trong chính tin này
       this.itemWait?.();
     } catch {
@@ -809,7 +822,7 @@ export class ClientLink implements LinkCommon {
     const out: SimEvent[] = [];
     while (this.pendingEv.length && this.pendingEv[0]!.t <= this.renderT) out.push(...this.pendingEv.shift()!.ev);
     // N3: nối lại thì ảnh đủ bước mà sự kiện đã lỡ → tự trao; sự kiện thật của chuyện đã trao thì bỏ.
-    const fresh = out.filter((e) => e.type !== 'storyComplete' || this.stories.first(e.storyId));
+    const fresh = [...this.rewards.take(), ...out.filter((e) => (e.type === 'storyComplete' ? this.stories.first(e.storyId) : this.rewards.first(e)))];
     for (const id of this.stories.see(w.quests, this.fromStart())) fresh.push({ type: 'storyComplete', storyId: id });
     return fresh;
   }
@@ -817,6 +830,12 @@ export class ClientLink implements LinkCommon {
   /** Sự kiện đã nhận, chưa tới giờ hiện. */
   pendingEvents(): SimEvent[] {
     return this.pendingEv.flatMap((p) => p.ev);
+  }
+
+  /** Sổ gửi bù: bé thay chỗ người khác không nhận phần của bé cũ. */
+  private laterRewards(list: Extract<AppMsg, { k: 'snap' }>['rw']) {
+    const i = this.info.mySeat;
+    if (list && !this.session.room.swaps?.[i]) this.rewards.later(list, i);
   }
 
   /** Bé này ngồi ghế từ lúc dựng màn (không phải vào giữa ván). */
