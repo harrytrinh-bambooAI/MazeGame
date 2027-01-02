@@ -5,6 +5,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 ## [Chưa phát hành]
 - Bình máu và bình năng lượng nay chờ hồi riêng: uống bình này không phải chờ mới uống được bình kia.
 - Đèn, giày gió, khiên đang còn tác dụng thì bấm thêm không mất món; ở Làng không dùng ba món này.
+- Thử trước khi phát hành: lùi bản thì máy chủ tài khoản vẫn đọc, ghi được bản lưu của bản mới.
 - Thử trước khi phát hành: nếu bản mới lỡ hỏng và ta lùi bản, máy bé tự nhận bản lùi ở lần mở kế tiếp (có mạng, đã đóng hẳn app).
 - Công cụ làm sách hướng dẫn chạy được với màn tạo bé hai bước, Làng mới và hai ô vật phẩm (K-260101-185).
 - Bản 1.0.3: bảng nhiệm vụ và tab Trang trí map dùng đúng huy hiệu vùng như trong Làng; Đầm Lầy Sương không còn hiện ô sương xám (K-260101-399).
