@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+
+- Kiểm thử: bài trình duyệt mới cho luật hai ô vật phẩm (chờ theo loại bình, món còn tác dụng không trừ) và sửa bài hồi bình.
 - Sửa lỗi ở Làng và khi chơi chung: bấm chuột phải không còn mở Hành trình hay thẻ bạn, chỉ chạm hoặc chuột trái mới mở (K-260101-429).
 - Bài kiểm Làng đo viền lối đúng theo vùng mục tiêu, thêm kiểm vòng cần và chỗ đặt ngón (K-260101-392, soát K-421).
 - Chạy lượt đầu bài kiểm Làng mới và sửa các bài viết sai (K-260101-392).
