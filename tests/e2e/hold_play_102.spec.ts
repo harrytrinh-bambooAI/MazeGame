@@ -326,3 +326,48 @@ test('thông báo trong ván giữ đứng ngay trên ▶, không đè nút (PD-
   await expect.poll(() => phase(B.page), { timeout: 30_000 }).not.toBe('prep');
   clean(B);
 });
+
+const titled = (page: Page) => page.evaluate(() => !!(window as any).__mca.app.character.flags['title:nguoi_giu_cong']);
+const cut = (page: Page, ms: number) => page.evaluate((t) => (window as any).__mca.app.party.session.conn.rest(t), ms);
+
+for (const [rest, label] of [[45_000, 'giây 45'], [135_000, 'giây 135']] as const)
+  test(`đứt mạng đúng lúc thắng, nối lại ở ${label}: vẫn nhận thưởng đúng một lần (PD-1058)`, async ({ browser }) => {
+    test.setTimeout(900_000);
+    const [A, B] = (await room(browser, ['Bơ', 'Sữa'])) as [P, P];
+    await A.page.getByTestId('lobby-start').tap();
+    for (const p of [A, B]) {
+      await inGame(p.page);
+      await god(p.page);
+    }
+    await go(A.page);
+    await fight(A.page, 'boss');
+    const before = [await gold(A.page), await gold(B.page)];
+    expect(await titled(B.page)).toBe(false);
+    const at = Date.now();
+    await cut(B.page, rest);
+    await expect.poll(() => A.page.evaluate(() => (window as any).__mca.maze().holdAlone()), { timeout: 30_000 }).toBe(true);
+    await fight(A.page, 'won');
+    await paidOnce(A.page, before[0]!);
+    expect(Date.now() - at, 'bạn còn đang đứt lúc đội thắng').toBeLessThan(rest);
+    await expect(B.page.getByTestId('hold-result')).toHaveCount(0);
+    expect(await gold(B.page)).toBe(before[1]);
+    await B.page.waitForTimeout(Math.max(0, at + rest - Date.now())); // bạn tự nối lại đúng mốc
+    await paidOnce(B.page, before[1]!);
+    await expect(B.page.getByTestId('hold-title')).toBeVisible();
+    expect(await titled(B.page)).toBe(true);
+    await shot(B.page, `thang-khi-dut-${rest / 1000}s`);
+    const after = await gold(B.page);
+    // Nối lại lần nữa rồi tải lại trang: không cộng thêm.
+    await B.page.evaluate(() => (window as any).__mca.app.party?.session.conn.rest(2_000));
+    await B.page.waitForTimeout(8_000);
+    expect(await gold(B.page)).toBe(after);
+    await B.page.reload();
+    // Tải lại thì về màn tiêu đề, chưa chọn bé: đọc bản lưu trong danh sách bé.
+    await B.page.waitForFunction(() => !!(window as any).__mca?.app.store.get().characters.length, undefined, { timeout: 120_000 });
+    const saved = await B.page.evaluate(() => {
+      const c = (window as any).__mca.app.store.get().characters[0];
+      return [c.gold, !!c.flags['title:nguoi_giu_cong']];
+    });
+    expect(saved).toEqual([after, true]);
+    clean(A, B);
+  });

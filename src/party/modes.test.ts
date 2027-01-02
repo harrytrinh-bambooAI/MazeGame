@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import modesJson from '@/content/data/modes.json';
 import regionsJson from '@/content/data/regions.json';
 import { buildContent, RAW_CONTENT } from '@/content';
-import { appModes, modeOfPick, peerCodes } from './modes';
+import { appModes, modeOfPick, peerCodes, trialModes } from './modes';
 
 const modes = buildContent(RAW_CONTENT).modes;
 
@@ -15,10 +15,11 @@ describe('danh sách chế độ', () => {
     expect(modes.filter((m) => !m.open).map((m) => m.name)).toEqual(['Giữ Cổng', 'Giữ Đèn']);
   });
   it('công tắc thử ?gate: chỉ khi bật mới hiện 🏰 và báo mã `gate`; Giữ Đèn vẫn tắt', () => {
-    expect(appModes(modes, { coop: false, gate: false }).map((m) => m.id)).toEqual(['story', 'free']);
-    expect(appModes(modes, { coop: false, gate: true }).map((m) => m.id)).toEqual(['story', 'free', 'gate']);
-    expect(peerCodes(modes, { coop: true, gate: false })).toEqual([]);
-    expect(peerCodes(modes, { coop: true, gate: true })).toEqual(['gate']);
+    const trial = trialModes(modes, ['gate']);
+    expect(appModes(modes, { coop: false, gate: true }).map((m) => m.id)).toEqual(['story', 'free']);
+    expect(appModes(trial, { coop: false, gate: true }).map((m) => m.id)).toEqual(['story', 'free', 'gate']);
+    expect(peerCodes(modes, { coop: true, gate: true })).toEqual([]);
+    expect(peerCodes(trial, { coop: true, gate: true })).toEqual(['gate']);
   });
   it('hai thẻ không trùng mã, icon, tên hình; câu đọc ≤ 20 từ; chữ ≤ 3 từ', () => {
     const uniq = (a: unknown[]) => expect(new Set(a).size).toBe(a.length);
