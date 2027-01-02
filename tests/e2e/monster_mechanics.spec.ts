@@ -19,6 +19,15 @@ async function start(browser: Browser, viewport: { width: number; height: number
   await expect(page.getByTestId('register-msg')).toContainText('Tên dùng được');
   await submitCreate(page, 'tap');
   await waitForMaze(page);
+  // Bé mới (cấp 1) chơi màn cấp 1: quái live chỉ bật từ màn cấp 3 (creepLiveScale.fromLevel, K-251230-490) nên tinh anh không có vòng đỏ / khiên.
+  await page.evaluate(async () => {
+    const app = window.__mca!.app;
+    const charId = app.store.get().charId!;
+    await app.service.dispatch({ type: 'dev.grant', charId, requestId: crypto.randomUUID(), exp: 3000 });
+    await app.play(charId, 'gen:forest:m07');
+  });
+  await page.waitForFunction(() => (window.__mca!.maze() as any)?.world?.creep);
+  await waitForMaze(page);
   await page.waitForTimeout(600);
   return { ctx, page };
 }
