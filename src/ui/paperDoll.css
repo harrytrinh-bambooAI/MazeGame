@@ -38,6 +38,7 @@
 .bag-groups-row .chip.selected { box-shadow: inset 0 0 0 2px var(--cyan); background: #2de2ff26 }
 .bag-grid { display: grid; grid-template-columns: repeat(6, 44px); grid-auto-rows: 44px; gap: 6px; align-content: start; justify-content: start; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain }
 .bag-item { position: relative; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; background: var(--card); border: 3px solid var(--rc, var(--line)); border-radius: 10px; cursor: pointer }
+.bag-item.weak { opacity: .6 } /* DR-11: yếu hơn món đang mặc; đặt trước .dim để lọc theo ô vẫn mờ hơn */
 .bag-item.dim { opacity: .25 }
 .bag-item.selected { outline: 3px solid var(--cyan); outline-offset: -3px } /* K-245 UR-06: khung chọn nằm trong ô, không lệch ra góc */
 .bag-item .up { position: absolute; right: 3px; top: 3px; font-size: 11px; color: var(--lime) }
@@ -103,8 +104,6 @@ p.bag-empty { flex: none; box-sizing: border-box; height: 144px; margin: 0; disp
 /* IN-35: dấu so Chiến lực nếu mặc thay. */
 .bag-item .pw { position: absolute; right: 3px; top: 3px; /* K-245 UR-06: mũi tên nằm trong ô */ font: 800 13px/1 var(--font); font-style: normal; text-shadow: 0 0 3px #000 }
 .pw.up { color: var(--lime, #6f6) }
-.pw.same { color: var(--muted, #aaa) }
-.pw.down { color: #f55 }
 .quicksell .qs-head { display: flex; align-items: center; justify-content: space-between; gap: 10px }
 .quicksell .qs-head p { margin: 0 }
 .quicksell .qs-cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px }

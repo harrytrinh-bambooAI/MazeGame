@@ -11,12 +11,14 @@ import { bossMissing, coopCardArt, mainDoneCount, mainQuests, nextCard, pathRegi
 import type { Content } from '@/content';
 import { CoopIcon, Icon } from './icons';
 import { CloseX } from './closeX';
+import { AtlasSprite } from './atlasSprite';
 import { useKeyboardNav, useStore } from './hooks';
 import { PityDots } from './pityDots';
 import { ModePic } from './modePicker';
 import './journeys.css';
 
 const thumbUrl = (id: string) => `url(${import.meta.env.BASE_URL}ui/regions/${id}.webp)`;
+const BOSS_IDLE = ['idle_down'];
 const lvl = (r: { levelRange: readonly [number, number] | null | undefined }) => (r.levelRange ? `Cấp ${r.levelRange[0]}–${r.levelRange[1]}` : '');
 const DIFFS = [
   { id: 'medium', tid: 'normal', skulls: '⭐', name: 'Dễ', mul: '×1' },
@@ -305,7 +307,8 @@ export function Journeys({ app, character, onBack, onRace, onParty, partyLive }:
             return (
               <button key={r.id} class={`jn-node ${st}${prevDone ? ' after-done' : ''}`} style={{ '--g': r.gateColor, '--gp': i > 0 ? path[i - 1]!.gateColor : r.gateColor } as Record<string, string>} data-nav data-testid={`journey-region-${r.id}`} data-state={st === 'cur' ? 'cur' : isDone ? 'done' : isOpen ? 'open' : 'locked'}
                 aria-current={st === 'cur' ? 'true' : undefined} aria-label={`${r.name} · ${lvl(r).toLowerCase()}${isOpen ? ` · cốt truyện ${nm}/8${st === 'cur' ? ' · bấm để vào' : ''}` : ' · khoá'}`} onClick={() => nodeClick(r)}>
-                <span class="jn-circ" style={{ backgroundImage: thumbUrl(r.id) }}>
+                <span class="jn-circ" style={isOpen ? { backgroundImage: thumbUrl(r.id) } : undefined}>
+                  {!isOpen && r.bossId && <AtlasSprite group={`boss_${r.bossId}`} names={BOSS_IDLE} size={48} silhouette still />}
                   <i class="jn-badge" aria-hidden="true">{isDone ? '👑' : isOpen ? '📜' : '🔒'}</i>
                 </span>
                 <span class="jn-nlv">{lvl(r)}</span>

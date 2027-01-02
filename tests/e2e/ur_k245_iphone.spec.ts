@@ -80,6 +80,12 @@ for (const size of SIZES) {
     await page.evaluate(() => window.__mca!.app.openBag());
     await expect(page.getByTestId('base-close')).toBeVisible();
     // UR-06: mũi tên thấy được và nằm trong ô đồ. Đo TRƯỚC khi bấm: ở màn cao ≤ 500 px tấm chi tiết thay chỗ lưới (K-251231-900).
+    await page.evaluate(async () => { // DR-11: chỉ còn ▲ → phát thêm một món mạnh hơn hẳn để có mũi tên mà đo
+      const app = window.__mca!.app;
+      const t = [...app.content.itemTemplates.values()].find((x) => !x.craftOnly && x.slot === 'boots' && x.minLevel <= 1)!;
+      await app.cmd('dev.grant', { items: [{ templateId: t.id, level: 1, rarity: 'legendary' }] });
+      app.bump();
+    });
     await expect(page.locator('.bag-item .pw').first()).toBeVisible();
     const pw = await page.evaluate(() =>
       Array.from(document.querySelectorAll<HTMLElement>('.bag-item .pw')).map((e) => { const a = e.getBoundingClientRect(); const b = e.parentElement!.getBoundingClientRect(); return a.width > 0 && a.height > 0 && a.left >= b.left && a.right <= b.right && a.top >= b.top && a.bottom <= b.bottom; }),

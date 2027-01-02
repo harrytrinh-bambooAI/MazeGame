@@ -9,6 +9,9 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ (bản 1.0.3, Phòng Đố Vui): vẽ ảnh thẻ và ba hình cách chơi (xoay gương, bật đèn theo số, cả đội ra cổng); vật trong phòng dùng lại hình có sẵn. Chưa nối vào màn chọn (K-260101-294).
 - Nội bộ (bản 1.0.3, nhiệm vụ đội): mọi cửa vào ván dùng chung một luật; máy bạn thiếu trò không bị kéo vào khi bấm Chơi tiếp, chơi lại hay vào giữa ván Hai Đèn (trước đó cả đội có thể kẹt, không làm xong được), và game không tự đổi sang mê cung thường (K-260101-272, K-260101-256).
 - Sửa lỗi chơi chung: tải lại trang khi ván đội vừa đóng, vào lại phòng vẫn nhận đủ thưởng của ván đó (quái, rương, trùm, hợp đồng, bước Lời Nhắn, đom đóm, cổng vùng), đúng một lần.
+- Ở sảnh, mỗi bạn có icon vai theo nghề (🛡 ⚔️ 🧪 🐾) và có dãy ô gợi ý đội hình; đủ 🛡 🧪 ⚔️ thì hiện ✔. Chỉ là gợi ý, thiếu vai vẫn chơi được.
+- Bản đồ Hành trình: vùng còn khoá có màu cổng riêng và bóng boss đang chờ (thay cho 4 ảnh xám giống nhau), vẫn có 🔒.
+- Balo gọn hơn: món yếu hơn món đang mặc chỉ tối nhẹ (không còn mũi tên đỏ và dấu «=»), mỗi ô chỉ một dấu (▲ hơn dấu bộ, hơn ★), thuốc và nguyên liệu có 1 cái không ghi «× 1».
 - Sửa lỗi chơi chung: bé đứt mạng hoặc tải lại đúng lúc đội làm xong nhiệm vụ, khi quay lại vẫn nhận thưởng, đúng một lần.
 - Sửa lỗi chơi chung: bạn vừa rớt mạng rồi đội trưởng rớt theo thì đội không còn bị kẹt ở bước cần đúng vai.
 - Màn thắng chơi cùng bạn trên điện thoại gọn lại để vừa một màn, không phải cuộn: hai nút Về làng / Đi tiếp nằm cạnh nhau, vùng chơi tiếp một hàng (K-260101-284).

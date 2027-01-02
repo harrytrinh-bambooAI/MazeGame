@@ -43,6 +43,7 @@ import { AtlasSprite } from './atlasSprite';
 import { CollectionTab } from './collection';
 import { ForgeGame, Sparkle, type ForgeItem } from './forgeGame';
 import { petStageOf } from '@/domain/album';
+import { bagMark } from './bagMarks';
 import './uiShared.css';
 
 const fmt = (n: number) => n.toLocaleString('vi-VN');
@@ -177,7 +178,7 @@ function statName(app: App, stat: string) {
   return app.content.itemization.affixes[stat as ItemStatId]?.name ?? stat;
 }
 
-function ItemLine({ app, item, onPick, selected, extra }: { app: App; item: Readonly<ItemRecord> | OfferRecord; onPick: () => void; selected: boolean; extra?: preact.ComponentChildren }) {
+function ItemLine({ app, item, onPick, selected, extra, setMark = true }: { app: App; item: Readonly<ItemRecord> | OfferRecord; onPick: () => void; selected: boolean; extra?: preact.ComponentChildren; setMark?: boolean }) {
   const r = app.content.rarityById.get(item.rarity)!;
   const land = usePhoneLand();
   return (
@@ -193,7 +194,7 @@ function ItemLine({ app, item, onPick, selected, extra }: { app: App; item: Read
         {land && extra && <span class="meta-row">{extra}</span>}
       </span>
       {!land && extra}
-      {SET_TIER_LIVE && item.setId && <span class="il-setmark"><SetTierMark app={app} tier={setTierOfRarity(app.content, item.rarity)} setId={item.setId} testid="item-set-mark" /></span>}
+      {setMark && SET_TIER_LIVE && item.setId && <span class="il-setmark"><SetTierMark app={app} tier={setTierOfRarity(app.content, item.rarity)} setId={item.setId} testid="item-set-mark" /></span>}
     </button>
   );
 }
@@ -219,9 +220,8 @@ function StatsBlock({ app, item, compareTo }: { app: App; item: { stats: readonl
   );
 }
 
-/** IN-35: dấu so Chiến lực nếu mặc thay món đang mặc: ↑ xanh tăng, = ngang, ↓ đỏ giảm. Logic so sánh ở autoequip.equipPowerDelta. */
+/** IN-35 / DR-11: so Chiến lực với món đang mặc. Chỉ vẽ ▲; yếu hơn thì ô tối nhẹ, ngang không có dấu. Logic so sánh ở autoequip.equipPowerDelta. */
 type PowerDelta = 'up' | 'same' | 'down';
-const POWER_MARK: Record<PowerDelta, string> = { up: 'cmp_up', same: 'cmp_same', down: 'cmp_down' };
 /** K-245 (IN-38): khung icons_ui thay emoji nhóm Balo. */
 const GROUP_FRAME: Record<string, string> = { equipment: 'bag_gear', consumable: 'bag_potion', book: 'bag_book', material: 'bag_material', favorite: 'bag_favorite', sold: 'bag_history' };
 /** S98-23: nhóm Balo trống trên điện thoại = icon nhóm + chữ ngắn. */
@@ -250,7 +250,7 @@ function AutoEquipBar({ app }: { app: App }) {
   );
 }
 
-function BagTab({ app, inMaze }: { app: App; inMaze: boolean }) {
+export function BagTab({ app, inMaze }: { app: App; inMaze: boolean }) {
   return usePhoneLand() ? <BagLand app={app} inMaze={inMaze} /> : <BagTabClassic app={app} inMaze={inMaze} />;
 }
 
@@ -499,13 +499,16 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
               {page.items.map((it) => {
                 const r = app.content.rarityById.get(it.rarity)!;
                 const dim = !!filter.slot && it.slot !== filter.slot;
+                const delta = powerDelta(app, view, it);
+                const mark = bagMark(delta, SET_TIER_LIVE && !!it.setId);
                 return (
                   <button
                     key={it.id}
-                    class={`bag-item${it.id === selId ? ' selected' : ''}${dim ? ' dim' : ''}`}
+                    class={`bag-item${it.id === selId ? ' selected' : ''}${dim ? ' dim' : ''}${delta === 'down' ? ' weak' : ''}`}
                     style={{ '--rc': r.color } as never}
                     data-nav
                     data-testid="bag-item"
+                    data-item={it.id}
                     aria-label={itemName(app.content, it)}
                     onClick={() => pick(it.id)}
                   >
@@ -513,10 +516,10 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
                       <Icon atlas="icons_items" frame={itemIconFrame(app.content, it)} size={34} />
                     </Sparkle>
                     <i class="lv" aria-hidden="true" data-testid="bag-item-lv">{it.level}</i>
-                    {(() => { const d = powerDelta(app, view, it); return d && <i class={`pw ${d}`} data-testid="bag-item-power" data-delta={d} aria-hidden="true"><Icon atlas="icons_ui" frame={POWER_MARK[d]} size={16} /></i>; })()}
+                    {mark === 'up' && <i class="pw up" data-testid="bag-item-power" data-delta="up" aria-hidden="true"><Icon atlas="icons_ui" frame="cmp_up" size={16} /></i>}
                     {it.level > c.level && <i class="lk" aria-hidden="true"><Icon atlas="icons_ui" frame="lock" size={14} /></i>}
                     <OutfitMark classes={outfitClasses(app, c, it.id)} />
-                    {SET_TIER_LIVE && it.setId && <span class="il-setmark tile"><SetTierMark app={app} tier={setTierOfRarity(app.content, it.rarity)} setId={it.setId} testid="item-set-mark" /></span>}
+                    {mark === 'set' && it.setId && <span class="il-setmark tile"><SetTierMark app={app} tier={setTierOfRarity(app.content, it.rarity)} setId={it.setId} testid="item-set-mark" /></span>}
                   </button>
                 );
               })}
@@ -684,23 +687,28 @@ function BagTabClassic({ app, inMaze }: { app: App; inMaze: boolean }) {
             </div>
             <div class="item-list" data-testid="bag-list">
               {page.items.length === 0 && <p class="muted">{land ? 'Trống' : `Chưa có món nào ở đây.${compact && worn.size > 0 ? ' Đồ đang mặc nằm ở mục "Đang mặc".' : ''}`}</p>}
-              {page.items.map((it) => (
+              {page.items.map((it) => {
+                const delta = powerDelta(app, view, it);
+                const mark = bagMark(delta, SET_TIER_LIVE && !!it.setId, it.locked || it.favorite);
+                return (
                 <ItemLine
                   key={it.id}
                   app={app}
                   item={it}
                   selected={it.id === selId}
+                  setMark={mark === 'set'}
                   onPick={() => setSelId(it.id)}
                   extra={
                     <span class="tags">
                       {it.isNew && <em class="tag new">Mới</em>}
-                      {(() => { const d = powerDelta(app, view, it); return d && <em class={`tag pw ${d}`} data-testid="bag-item-power" data-delta={d}><Icon atlas="icons_ui" frame={POWER_MARK[d]} size={16} /></em>; })()}
+                      {mark === 'up' && <em class="tag pw up" data-testid="bag-item-power" data-delta="up"><Icon atlas="icons_ui" frame="cmp_up" size={16} /></em>}
                       {it.level > c.level && <em class="tag">{land ? `🔒${it.level}` : `Cần cấp ${it.level}`}</em>}
-                      {(it.locked || it.favorite) && <em class="tag">★</em>}
+                      {mark === 'star' && <em class="tag">★</em>}
                     </span>
                   }
                 />
-              ))}
+                );
+              })}
               {page.total > page.items.length && (
                 <button class="btn ghost" data-nav onClick={() => setLimit(limit + PAGE)}>
                   Xem thêm ({fmt(page.total - page.items.length)} món)
@@ -943,7 +951,7 @@ function SkillBooksPanel({ app, inMaze }: { app: App; inMaze: boolean }) {
   );
 }
 
-function StackList({ app, group, inMaze = false }: { app: App; group: 'consumable' | 'material' | 'book'; inMaze?: boolean }) {
+export function StackList({ app, group, inMaze = false }: { app: App; group: 'consumable' | 'material' | 'book'; inMaze?: boolean }) {
   const view = useChar(app)!;
   const list = queryStacks(app.content, view, group);
   const land = usePhoneLand();
@@ -964,7 +972,7 @@ function StackList({ app, group, inMaze = false }: { app: App; group: 'consumabl
             <span class="grow">
               <b>{s.name}</b>
             </span>
-            <b>× {fmt(s.qty)}</b>
+            {s.qty > 1 && <b>× {fmt(s.qty)}</b>}
             {useId && (
               <button class="btn" data-nav data-testid={`use-${useId}`} onClick={() => void app.useInMaze(useId).then((ok) => ok && app.closeBag())}>
                 {useId === 'lantern' ? '🏮 ' : ''}Dùng

@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { newGameByKeyboard } from './helpers';
 
 // IN-30: MỘT nút sắp xếp → bảng chọn kiểu + chiều. IN-33: 💰 Bán nhanh chọn theo màu, bỏ chọn món muốn giữ, xác nhận.
-// IN-35: thanh công cụ đúng 3 nút + dấu so Chiến lực ↑/=/↓.
+// IN-35: thanh công cụ đúng 3 nút + dấu so Chiến lực (DR-11: chỉ còn ▲, yếu hơn thì ô tối nhẹ).
 test.setTimeout(120_000);
 test.use({ actionTimeout: 15_000, hasTouch: true, isMobile: true });
 const app = <T,>(page: Page, body: string) => page.evaluate(`(async () => { const app = window.__mca.app; ${body} })()`) as Promise<T>;
@@ -29,8 +29,10 @@ for (const vp of [{ width: 667, height: 375 }, { width: 932, height: 430 }]) {
     const deltas = new Set(await marks());
     await app(page, `await app.equipBest(); await app.cmd('dev.grant', { items: [${[0, 1, 2].map((i) => `{ templateId: '${tpl[i]}', level: 1, rarity: 'common' }`).join(',')}] }); app.bump();`);
     for (const d of await marks()) deltas.add(d);
-    expect(deltas.has('up')).toBe(true);
-    expect(deltas.has('down')).toBe(true);
+    expect([...deltas]).toEqual(['up']); // AC-103G-61-2: không còn ↓ và «=»
+    const weak = page.locator('[data-testid=bag-item].weak');
+    await expect(weak.first()).toBeVisible();
+    expect(await weak.first().evaluate((e) => Number(getComputedStyle(e).opacity))).toBeGreaterThan(0.25);
     await page.screenshot({ path: `${SHOT}/power-${vp.width}.png` });
 
     // Sắp xếp

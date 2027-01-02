@@ -1,0 +1,7 @@
+/* US-103G-30: icon vai ≥ 24 px, chỉ để nhìn (không chạm). */
+.lb-role { flex: none; width: 24px; height: 24px; display: inline-grid; place-items: center; font-size: 22px; line-height: 1 }
+.lb-roles { display: inline-flex; flex: none; align-items: center; gap: 3px }
+.lb-roles i { font-style: normal; font-size: 18px; line-height: 1 }
+.lb-role-slot { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 8px; border: 2px dashed var(--line); opacity: .4; filter: grayscale(1) }
+.lb-role-slot.on { border: 2px solid var(--cyan); opacity: 1; filter: none }
+.lb-role-full { color: var(--lime, #9bff3c); font-weight: 900 }
