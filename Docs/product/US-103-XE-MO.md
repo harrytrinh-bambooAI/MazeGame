@@ -1,8 +1,8 @@
-Phiên bản: v1.00 · 2027-01-02
+Phiên bản: v1.01 · 2027-01-02
 
 # 1.0.3 · Nhiệm vụ đội Mỏ Pha Lê «Xe Mỏ Hộ Tống» · User Story + AC Dev-Ready
 
-Thẻ K-260101-257 · (BA) Celine (BA-1) · mục #8. Trạng thái: chờ Mia nghiệm thu, Ben ước. Chỉ tài liệu, chưa sửa mã, chưa chạy test. Tệp này thay US-092-9 (`US-092.md`, AC-092-9-*) làm bản đang dùng.
+Thẻ K-260101-257 · (BA) Celine (BA-1) · mục #8. Trạng thái: Mia đã chốt câu mở (v1.01), chờ Ben ước. Chỉ tài liệu, chưa sửa mã, chưa chạy test. Tệp này thay US-092-9 (`US-092.md`, AC-092-9-*) làm bản đang dùng.
 
 **Story:** là bé, con muốn cùng bạn đưa xe gương qua ba ga, mỗi bạn một việc, để thấy việc của con có ích.
 
@@ -21,7 +21,7 @@ Nguồn đọc 02/01 (`origin/docs/us-093` @ `900f13cd`): `PLAN-100-103.md` v1.1
 | Khai báo nhiệm vụ | `coopQuests.json` (mới có `coop_forest` «Hai Đèn»; Mỏ **chưa có** nhiệm vụ đội) | thêm 1 mục `coop_mine` |
 | Chia vai | bước `role`, vai `guide` 🚩 Dẫn Đường, `guard` 👀 Canh Gác, `seatHasRole` tới 6 ghế | 0 |
 | Xe, ga | bước `escort`: xe theo bé đứng gần xe nhất (cách 2–9 ô), xa thì chờ; xe nhiệm vụ cốt truyện không có máu | 0 |
-| Quái phục ở ga | `ambush` có trong bộ đặt bước hộ tống, nhưng đường nhiệm vụ cốt truyện (`buildStoryPlans`) chưa chuyển trường này | chuyển trường `ambush` (Ben xác nhận) |
+| Quái phục ở ga | `ambush` có trong bộ đặt bước hộ tống, nhưng đường nhiệm vụ cốt truyện (`buildStoryPlans`) chưa chuyển trường này | chuyển trường `ambush` (Ben trả lời khi ước) |
 | Một mình / thiếu bạn | hạ bước về dạng một người: n = 1, thiếu bạn, bạn vắng ≥ 5 s | 0 |
 | Thưởng một lần | cờ `story:<id>`, thưởng theo cấp (`contractReward` mức Trung bình) | 0 |
 | Dấu vai trên HUD | `roleMark.ts` | 0 (icon mới do Dom vẽ) |
@@ -47,7 +47,7 @@ Câu thoại lấy nguyên văn từ `story.json` (MQ04-02 mở đầu, SQ-BUON-
 | Bước | Loại | Vai | Số | Sau bước | Nhãn |
 |---|---|---|---|---|---|
 | s1 | `role` | `guide` | 2 ghi ray | — | «Chuyển hai ghi đường ray» (nguyên văn MQ03-01) |
-| s2 | `role` | `guard` | 2 mốc canh | — | «Canh đường ray» [TẠM] |
+| s2 | `role` | `guard` | 2 mốc canh | — | «Canh đường ray» |
 | s3 | `escort` | cả đội | 3 ga | s1, s2 | «Hộ tống xe chở gương qua ba ga» (nguyên văn MQ04-02) |
 
 ## 4. User Story và AC
@@ -88,7 +88,7 @@ Câu thoại lấy nguyên văn từ `story.json` (MQ04-02 mở đầu, SQ-BUON-
 | AC-103M-3-5 | PD-703 · AC-101-6-5 | Đội trưởng rời hoặc vắng quá 15 s giữa ván | Chuyển chủ | Tiến độ, vị trí xe, dạng một người, mốc 5 s vắng được giữ; không đặt lại màn; thưởng không nhận hai lần; 0 lỗi console | vitest + e2e |
 | AC-103M-3-6 | PD-613 | Bé tải lại trang giữa ván | Mở lại và về phòng | Như AC-103M-3-3; không mất vàng, đồ | e2e |
 | AC-103M-3-7 | PD-869 | Phòng có máy không có nội dung Xe Mỏ (bản 1.0.0 / 1.0.2, kể cả đã có cờ `coop`) | Đội trưởng đang chọn Xe Mỏ, hoặc máy đó xin vào giữa ván Xe Mỏ | Trước ván: nút «Bắt đầu» mờ kèm 🔒, dòng bé đó hiện 🔒🔄. Giữa ván: không vào, thấy 🔒🔄, ván đang chơi không đổi. Không máy nào lỗi console | e2e hai bản |
-| AC-103M-3-8 | PD-1061 | Chủ phòng máy cũ được đưa lên giữa ván | Chuyển chủ | Không đưa máy thiếu nội dung lên làm chủ; còn máy đủ thì máy đó nhận | vitest relay |
+| AC-103M-3-8 | PD-1061 | Phòng đang chơi Xe Mỏ, có bé máy cũ đang chờ ngoài ván | Đội trưởng rời giữa ván | Bé đang chờ xếp sau mọi bé trong ván (luật máy chủ đang có, không sửa máy chủ); còn bé trong ván thì bé đó nhận | vitest relay |
 
 ### US-103M-4 · Thưởng đúng một lần
 
@@ -98,6 +98,7 @@ Câu thoại lấy nguyên văn từ `story.json` (MQ04-02 mở đầu, SQ-BUON-
 | AC-103M-4-2 | PD-616 | Bé đã nhận | Chơi lại, tải lại ở màn thắng, mở hai tab, đổi chủ | Không nhận thêm EXP / vàng; màn thắng vẫn hiện | vitest + e2e |
 | AC-103M-4-3 | PD-1058 | Bé đứt mạng đúng lúc xong, nối lại trong 150 s | Vào lại | Nhận thưởng một lần | e2e |
 | AC-103M-4-4 | PD-928 | Bé rời hẳn trước lúc xong; hoặc bé vào sau khi đã xong | — | Không nhận thưởng lượt đó; lần đầu vẫn còn nguyên cho lượt sau | vitest |
+| AC-103M-4-5 | PD-528 · PD-1067 | Bé xong Xe Mỏ lần đầu | Mở Bộ sưu tập | Có «Danh hiệu Người Dẫn Xe» (một lần, không cộng chỉ số); «Xe Mỏ Hộ Tống» vẫn chơi lại được | vitest |
 
 ## Tự soát trạng thái (việc 1 của thẻ)
 
@@ -134,7 +135,7 @@ Câu thoại lấy nguyên văn từ `story.json` (MQ04-02 mở đầu, SQ-BUON-
 | «Canh đường ray», «Chuyển hai ghi đường ray», «Hộ tống xe chở gương qua ba ga» (chạm dòng mục tiêu, nếu mục tiêu được đọc) | Dev kiểm `tts-gen`; chưa có thì **tối đa 3** |
 | Câu giới thiệu hai vai lúc vào màn | chưa có trong kịch bản: **không đặt**, xem Q-2 |
 
-## 7. Số cần Kane chốt
+## 7. Số cần Kane chốt (người trả lời: Kane, sau lượt đo)
 
 | Số | Đề xuất [TẠM, chưa đo] |
 |---|---|
@@ -147,20 +148,24 @@ Câu thoại lấy nguyên văn từ `story.json` (MQ04-02 mở đầu, SQ-BUON-
 
 1. Quái phục ở ga (đỡ phải chuyển trường `ambush`).
 2. Câu giọng tên nhiệm vụ và nhãn bước.
-3. Bước s2 mốc canh: chỉ còn s1 + xe; khi đó mất vai Canh Gác và huy hiệu của vai đó (cắt cuối cùng, cần Mia đồng ý).
+3. Bước s2 mốc canh: chỉ còn s1 + xe; khi đó mất vai Canh Gác và huy hiệu của vai đó (cắt cuối cùng; PD-1095: chưa đồng ý cắt).
 
 Không cắt: một mình không kẹt, thưởng một lần, chặn máy cũ.
 
-## 9. Câu chờ Mia (đã chọn mặc định, không chặn)
+## 9. Câu đã chốt
 
-| # | Câu | Mặc định | Vì sao |
+Không còn câu mở.
+
+| # | Câu | Đã chốt | PD |
 |---|---|---|---|
-| Q-1 | Ghi ray bấm một lần (bước `role`) hay xoay nhiều nấc (`rotate`)? | Bấm một lần | `rotate` chưa khoá theo vai; dùng `role` thì 0 luật mới, bé nhỏ dễ hiểu. Muốn xoay nấc thì Ben thêm khoá vai cho `rotate` |
-| Q-2 | Bạn còn nối mà đứng yên không làm việc của vai? | Giữ như Hai Đèn: chờ, không tự chuyển | Không thêm luật riêng; đổi thì đổi cho mọi nhiệm vụ đội |
-| Q-3 | Danh hiệu hình trang trí lần đầu (PD-528 đòi 1 món)? | Chưa trao tới khi có tên từ người viết | Không tự đặt tên |
-| Q-4 | Nhiều nhiệm vụ đội thì thẻ sảnh bày sao? | Một thẻ, hàng nút vùng | Giữ danh sách chế độ không dài thêm, không cuộn |
-| Q-5 | Bản đích: thẻ ghi 1.0.3, `PLAN-100-103.md` v1.11 còn xếp 1.0.1 | Viết cho 1.0.3 theo thẻ | Mia sửa PLAN hoặc thẻ |
+| Q-1 | Ghi ray bấm một lần hay xoay nhiều nấc? | Bấm một lần (bước `role`). | PD-1068 |
+| Q-2 | Bạn còn nối mà đứng yên không làm việc của vai? | Chờ, không tự chuyển, như Hai Đèn. | PD-1069 |
+| Q-3 | Danh hiệu lần đầu của Xe Mỏ? | Trao «Người Dẫn Xe» (PD-1067). | PD-1070 |
+| Q-4 | Nhiều nhiệm vụ đội thì thẻ sảnh bày sao? | Một thẻ, hàng nút vùng. | PD-1071 |
+| Q-5 | Bản đích của Xe Mỏ? | 1.0.3 (PD-1097). | PD-1072 |
 
 ## Lịch sử
 
 - v1.00 · 2027-01-02 · (BA) Celine · bản đầu, thẻ K-260101-257.
+
+- v1.01 · 2027-01-02 · (PO) Mia · PD-1067..1072, 1093: chốt 5 câu, danh hiệu, +AC-103M-4-5, sửa AC-103M-3-8 theo PD-1061. 28 AC. K-260101-262.

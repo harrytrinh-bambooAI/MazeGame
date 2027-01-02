@@ -1,8 +1,8 @@
-Phiên bản: v1.00 · 2027-01-02
+Phiên bản: v1.01 · 2027-01-02
 
 # 1.0.3 · Bật chiêu tầng 4 (#35b) · User Story + AC Dev-Ready
 
-Thẻ K-260101-260 · (BA) Kane (BA-2). Chờ Mia nghiệm thu, Ben ước. Tệp này chỉ nói **điều kiện bật**; luật Giáp Cỗ Máy và T4 đã có AC ở `US-097-GIAP-T4.md` (không chép lại).
+Thẻ K-260101-260 · (BA) Kane (BA-2). Mia đã chốt câu mở (v1.01), chờ Ben ước. Tệp này chỉ nói **điều kiện bật**; luật Giáp Cỗ Máy và T4 đã có AC ở `US-097-GIAP-T4.md` (không chép lại).
 
 **Story:** là bé đã đi đủ đường, con muốn chiêu cuối của Lối tự mở, để có một khoảnh khắc thật đã.
 
@@ -93,13 +93,17 @@ Cắt nếu trễ: giữ tắt cả mục (đường có sẵn, AC-097G-8-7). Kh
 | Pháp sư: T4 yếu hơn T3 thì mất «phép vượt trội» | Vừa | S98-10 |
 | Lẫn với hệ (#15): T4 mang hệ của Lối, ăn ×1,25 lên quái thường | Thấp | trùm không hệ; đo AC-103T-1-4 **sau** khi bật hệ |
 
-## 9. Câu chờ Mia
+## 9. Câu đã chốt
 
-| # | Câu | Mặc định | Vì sao |
+Không còn câu mở.
+
+| # | Câu | Đã chốt | PD |
 |---|---|---|---|
-| Q-1 | Ngưỡng chậm hơn 16,7 % có chặn bật không? | Có (K-749 đòi) | bé mở tầng 4 mà yếu đi là hỏng ý |
-| Q-2 | Làm trước hay sau #15? | Nối số trước, đo lượt cuối sau khi #15 bật | khỏi đo hai lần |
+| Q-1 | Ngưỡng «chậm hơn 16,7 %» có chặn bật tầng 4 không? | Có (K-749). | PD-1090 |
+| Q-2 | Làm trước hay sau #15? | Nối số trước, đo lượt cuối sau khi #15 bật. | PD-1091 |
 
 ## Lịch sử
 
 - v1.00 · 2027-01-02 · (BA) Kane · bản đầu, thẻ K-260101-260.
+
+- v1.01 · 2027-01-02 · (PO) Mia · PD-1090, 1091. K-260101-262.

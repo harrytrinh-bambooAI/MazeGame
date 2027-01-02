@@ -4,6 +4,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Tài liệu 1.0.3: đặt tên bước và danh hiệu cho các nhiệm vụ đội mới, chốt các câu còn mở, sửa luật giữ giới tính khi tạo bé, tính lại kế hoạch và ngày dự kiến.
+
 - Tài liệu: yêu cầu và số đề xuất cho bật hệ, Phản Ứng Hệ, chiêu tầng 4 và tám chiêu học chéo, kèm bài đo (chưa đổi gì trong game).
 - Viết yêu cầu chi tiết cho ba mục bản 1.0.3: nhiệm vụ đội Xe Mỏ Hộ Tống, huy hiệu vai lúc thắng, nhiệm vụ đội ở Đầm, Thành Cổ, Lâu Đài (K-260101-257).
 - Hai trò giữ: chốt nút 🔁 sau thắng (ván mới, cùng luật với 🚀), không chọn vùng ở sảnh, đội trưởng đổi giữa chừng không làm bé kẹt; cập nhật ngày dự kiến bốn bản (K-260101-254).

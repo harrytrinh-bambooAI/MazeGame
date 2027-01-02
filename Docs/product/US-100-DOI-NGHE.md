@@ -1,4 +1,4 @@
-Phiên bản: v1.11 · 2027-01-02
+Phiên bản: v1.12 · 2027-01-02
 
 # 1.0.0 · Chọn bé + nghề tự do · User Story + AC Dev-Ready
 
@@ -40,11 +40,13 @@ Chỗ nguồn không nói ghi **[TẠM]** và có câu hỏi ở mục 14. Khôn
 |---|---|---|---|---|---|
 | AC-100-1-1 | PLAN 4.2 · Q4 | Cờ bật, màn đăng ký | Mở màn | Bước 1 chọn bé: đúng **3** thẻ Bơ, Sữa, Kem (hình + tên) và 2 nút 👦 Nam / 👧 Nữ. Bước 2 chọn nghề: mỗi nghề đang mở một thẻ. Có nút quay lại bước 1, giữ lựa chọn **[TẠM cách chia 2 bước]** | e2e + ảnh |
 | AC-100-1-2 | PLAN 4.2 | Đã chọn bé | Chọn nghề bất kỳ | 0 nghề bị khóa theo bé: 6 ngoại hình × số nghề đang mở đều tạo được. Không đòi cấp, không trả tiền (PD-730) | vitest quét mọi cặp |
-| AC-100-1-3 | `HERO_PRESET` **[TẠM]** | Chưa chạm gì | Mở màn | Chọn sẵn Sữa, nam, Hộ vệ (như hiện nay). Chọn Bơ / Sữa thì giới đặt sẵn nam, Kem đặt sẵn nữ; bé đổi giới được | e2e |
+| AC-100-1-3 | `HERO_PRESET` **[TẠM]** | Chưa chạm gì | Mở màn | Chọn sẵn Sữa, nam, Hộ vệ (như hiện nay). Khi bé **chưa tự bấm** Nam / Nữ: giới đặt sẵn theo bé (Bơ, Sữa nam; Kem nữ). Bé **đã tự bấm** thì giữ đúng lựa chọn khi đổi thẻ bé, đổi thẻ nghề, qua lại giữa hai bước, tới khi bé bấm nút kia hoặc rời màn tạo; nhân vật tạo ra đúng giới đó (PD-1096) | e2e: bấm Nữ rồi đổi đủ 3 bé × mọi nghề đang mở |
 | AC-100-1-4 | PD-561 · PLAN 4.2 **[TẠM]** | Bé chưa gõ tên | Đổi thẻ bé | Tên điền sẵn đi theo **bé** (hiện nay theo nghề); đổi nghề không đổi tên. Đã gõ tên thì giữ nguyên. 🎲 và kiểm trùng tên như hiện nay | e2e |
 | AC-100-1-5 | PLAN 4.2 · D1-a · PD-947 | Tạo Bơ nữ + Pháp sư | Vào Làng | Thân và vũ khí theo Pháp sư, đầu và bảng màu theo Bơ nữ; cùng hình ở chân dung HUD, trong mê cung khi cặp đã tải; màn chọn người chơi (danh sách bạn đã lưu) và lúc đang tải theo AC-100-9-4 **[TẠM]** | e2e + ảnh |
 | AC-100-1-6 | `starterKit` | D2, nghề bất kỳ | Tạo xong | Đồ khởi đầu theo nghề đã chọn như hiện nay, 3 bình máu cấp **một** lần | vitest |
 | AC-100-1-7 | EST 4 | Cờ `HERO_PICK_LIVE` tắt | Mở màn đăng ký, vào Làng | Y như bản trước: không bước chọn bé, không Bệ Đổi Nghề, không Phòng Thử | e2e |
+| AC-100-1-8 | PD-1096 | Nhân vật đã lưu, 3 bé × Nam / Nữ × nghề đang mở | Vào Làng, mê cung, mở bản đồ, thẻ người chơi, sảnh, màn thắng | Mọi hình chân dung trong ván đúng bé + nghề + **giới đã lưu**; đổi giới ở Bệ Đổi Nghề thì đúng ngay, không cần tải lại (hình chưa tải theo AC-100-9-4, hình lùi vẫn đúng giới) | e2e + ảnh |
+| AC-100-1-9 | PD-1096 | Như AC-100-1-8 | Mở Balo, chọn từng ngăn, mặc / cởi một món | Hình nhân vật trong Balo đúng giới đã lưu và trùng với hình trong ván; cùng giới sau khi đóng mở lại và tải lại trang | e2e `doll-hero` + ảnh |
 
 ## 3. US-100-2 · Nhân vật cũ sau khi nâng cấp
 
@@ -224,6 +226,7 @@ Q-Mia đã đóng hết (PD-760, 765..772); Q-Ben, Q-Dom còn mở.
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.12 | 2027-01-02 | K-260101-262: PD-1096 (Harry K-264): sửa AC-100-1-3 (đã bấm Nam / Nữ thì giữ), +AC-100-1-8, 1-9 (chân dung, Balo đúng giới). 67 AC | (PO) Mia |
 | v1.11 | 2027-01-02 | K-260101-230: PD-1048 (AC-100-9-4, tệp hình lỗi khi còn mạng). Số AC không đổi (65). June sửa TC-100-10-8 nhánh b | (PO) Mia |
 | v1.10 | 2027-01-02 | K-260101-224: PD-1045, 1046 (AC-100-9-4 thêm hai vế cho 1.0.3). Số AC không đổi (65) | (PO) Mia |
 | v1.09 | 2027-01-02 | K-260101-218: PD-1033 (AC-100-9-4: mất mạng lúc đang tải được thanh tải ≤ 6 s). Số AC không đổi (65) | (PO) Mia |

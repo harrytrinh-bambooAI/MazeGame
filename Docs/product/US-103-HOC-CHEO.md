@@ -1,10 +1,10 @@
-Phiên bản: v1.00 · 2027-01-02
+Phiên bản: v1.01 · 2027-01-02
 
 # 1.0.3 · Tám chiêu học chéo (#37) · User Story + AC Dev-Ready
 
-Thẻ K-260101-260 · (BA) Kane (BA-2). Chờ Mia nghiệm thu, Ben ước. Chỉ tài liệu và bài đo tạm.
+Thẻ K-260101-260 · (BA) Kane (BA-2). Mia đã chốt câu mở (v1.01): đề xuất 1.1.0 (PD-1092). Chỉ tài liệu và bài đo tạm.
 
-> **Đề xuất của BA: KHÔNG giữ #37 trước deploy; dời sang 1.1.0.** Lý do ở mục 9. Jarvis và Mia quyết; tệp này đủ để làm ở bản nào cũng được.
+> **Đề xuất của BA: KHÔNG giữ #37 trước deploy; dời sang 1.1.0.** Lý do ở mục 9. Mia đã ghi đề xuất 1.1.0 (PD-1092); chủ dự án nói giữ thì giữ.
 
 **Story:** là bé chơi nghề cũ, con muốn mang thêm một chiêu hệ mới, để nhân vật quen thuộc có trò mới.
 
@@ -44,7 +44,7 @@ Mana và hồi chiêu theo 0B.3. Luật đặt số: **tổng sát thương mộ
 
 Hệ số nghề giữ nguyên (Pháp sư ×2, Hộ vệ ×1,3, Xạ thủ ×0,85) nên cùng một chiêu Pháp sư đánh mạnh nhất.
 
-**Mở khoá (mặc định):** đạt cấp 30 / 50 **và** đã xong Thử Luyện cùng mốc của nghề mình. PLAN viết «Thử Luyện của hệ đó hoặc sách hệ»: cả hai chưa tồn tại, làm mới là thêm nội dung (Q-1).
+**Mở khoá (mặc định):** đạt cấp 30 / 50 **và** đã xong Thử Luyện cùng mốc của nghề mình. PLAN viết «Thử Luyện của hệ đó hoặc sách hệ»: cả hai chưa tồn tại, làm mới là thêm nội dung (chốt PD-1093).
 
 ## 3. Bé nhìn, nghe, đội, máy cũ
 
@@ -130,14 +130,18 @@ Cắt nếu trễ, theo thứ tự: `man_dem`, `buoc_bong` (cần hành vi ghép
 
 **Đề xuất:** deploy 1.0.3 không kèm #37; chủ dự án chơi thử ba nghề mới; làm #37 ở 1.1.0 cùng lượt cân ba nghề mới. Được: Dev 5, một lượt đo, đường deploy sạch. Mất: nghề cũ chưa có chiêu hệ mới lúc deploy (bé chưa từng thấy nên không mất gì đang có). `PLAN-100-103.md` mục 6 đã liệt #37 là ứng viên để sau; mặc định H-57 vẫn là «giữ», nên cần Jarvis / Mia đổi bằng một PD.
 
-## 10. Câu chờ Mia
+## 10. Câu đã chốt
 
-| # | Câu | Mặc định | Vì sao |
+Không còn câu mở.
+
+| # | Câu | Đã chốt | PD |
 |---|---|---|---|
-| Q-0 | Giữ trước deploy? | **Dời 1.1.0** | mục 9 |
-| Q-1 | Mở khoá bằng gì? | Cấp + Thử Luyện sẵn có | 0 nội dung mới; đổi so chữ PLAN, cần Mia ký |
-| Q-2 | Đủ 8 chiêu ngay hay 4 chiêu mốc 30 trước? | 8 (PD-748) | đã duyệt |
+| Q-0 | #37 tám chiêu học chéo giữ trước deploy? | Đề xuất dời 1.1.0; chưa làm ở 1.0.3 trừ khi Harry nói giữ. | PD-1092 |
+| Q-1 | Mở khoá chiêu học chéo bằng gì? | Đủ cấp 30 / 50 + đã xong Thử Luyện cùng mốc của nghề mình. | PD-1093 |
+| Q-2 | Đủ 8 chiêu hay 4 chiêu mốc 30 trước? | 8 chiêu (PD-748). | PD-1094 |
 
 ## Lịch sử
 
 - v1.00 · 2027-01-02 · (BA) Kane · bản đầu, thẻ K-260101-260.
+
+- v1.01 · 2027-01-02 · (PO) Mia · PD-1092..1094; đề xuất dời 1.1.0. K-260101-262.

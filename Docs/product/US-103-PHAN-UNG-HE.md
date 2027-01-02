@@ -1,8 +1,8 @@
-Phiên bản: v1.00 · 2027-01-02
+Phiên bản: v1.01 · 2027-01-02
 
 # 1.0.3 · Phản Ứng Hệ (#17) · User Story + AC Dev-Ready
 
-Thẻ K-260101-260 · (BA) Kane (BA-2). Chờ Mia nghiệm thu, Ben ước. Chỉ tài liệu và bài đo tạm.
+Thẻ K-260101-260 · (BA) Kane (BA-2). Mia đã chốt câu mở (v1.01), chờ Ben ước. Chỉ tài liệu và bài đo tạm.
 
 **Story:** là bé, con muốn chiêu của con chạm chiêu khác thì nổ ra trò mới, để thử ghép và rủ bạn ghép cùng.
 
@@ -31,7 +31,7 @@ Quái nhớ hệ chiêu trúng gần nhất và lúc trúng. Chiêu **hệ khác
 
 R6 viết vậy vì Y dược không đánh quái, nên không «chạm quái» được.
 
-**Điều phải biết:** một bé chơi một mình chỉ Pháp sư ra được phản ứng (R1, R3). Câu F1 «dùng được một mình» **chưa đạt** cho năm nghề còn lại (Sát Thủ có Ám và Gió nhưng hai hệ đó không thành cặp). Thêm cặp là thêm luật, không tự thêm: câu Q-1.
+**Điều phải biết:** một bé chơi một mình chỉ Pháp sư ra được phản ứng (R1, R3). Câu F1 «dùng được một mình» **chưa đạt** cho năm nghề còn lại (Sát Thủ có Ám và Gió nhưng hai hệ đó không thành cặp). Thêm cặp là thêm luật, không tự thêm: đã chốt không thêm (PD-1086).
 
 ## 2. Bé nhìn vào đâu
 
@@ -118,15 +118,19 @@ Cắt nếu trễ, theo thứ tự: ô cẩm nang → nút nhấp sáng → R6 �
 | Đổi sau khi đã cân #15 → đo lại toàn bộ | Vừa | đo chung một lượt |
 | Độ tin ước công thấp (EST 55 %) | Cao | van PD-757: cho dời |
 
-## 8. Câu chờ Mia
+## 8. Câu đã chốt
 
-| # | Câu | Mặc định | Vì sao |
+Không còn câu mở.
+
+| # | Câu | Đã chốt | PD |
 |---|---|---|---|
-| Q-1 | Thêm cặp cho nghề chơi một mình (Kim+Thổ, Thực vật+Gió, Ám+Gió, Sinh Vật+Thực vật)? | Không | ngoài sáu cặp đã duyệt; là luật mới, cần chủ dự án |
-| Q-2 | Trùm có phản ứng? | Không | đụng cân bằng trùm vừa đo xong |
-| Q-3 | Tên phản ứng | Dùng tên [TẠM] mục 1 | người viết soát trước khi thu giọng |
-| Q-4 | Chờ #20 mới làm? | Có | cùng sửa `world.ts` |
+| Q-1 | Thêm cặp phản ứng cho nghề chơi một mình? | Không thêm (mặc định của Kane): một bé chỉ Pháp sư tự ra phản ứng (R1, R3). Câu F1 «dùng được một mình» chưa đạt cho năm nghề còn lại; ghi là giới hạn đã biết. | PD-1086 |
+| Q-2 | Trùm có phản ứng? | Không. | PD-1087 |
+| Q-3 | Tên sáu phản ứng và câu giọng V1..V7? | Nhận tên và câu ở mục 1, 4. | PD-1088 |
+| Q-4 | Chờ nền 4–6 bé (#20) mới làm? | Có: dựng trên nhánh đã có #20, sau #15 và #35b. | PD-1089 |
 
 ## Lịch sử
 
 - v1.00 · 2027-01-02 · (BA) Kane · bản đầu, thẻ K-260101-260.
+
+- v1.01 · 2027-01-02 · (PO) Mia · PD-1086..1089; một bé chơi một mình theo mặc định của Kane. K-260101-262.

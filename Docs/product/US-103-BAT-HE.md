@@ -1,8 +1,8 @@
-Phiên bản: v1.00 · 2027-01-02
+Phiên bản: v1.01 · 2027-01-02
 
 # 1.0.3 · Bật hệ và hai vòng khắc chế (#15) · User Story + AC Dev-Ready
 
-Thẻ K-260101-260 · (BA) Kane (BA-2). Chờ Mia nghiệm thu, Ben ước. Chỉ tài liệu và bài đo tạm; chưa sửa mã sản phẩm, chưa chạy lượt đo cân bằng.
+Thẻ K-260101-260 · (BA) Kane (BA-2). Mia đã chốt câu mở (v1.01), chờ Ben ước. Chỉ tài liệu và bài đo tạm; chưa sửa mã sản phẩm, chưa chạy lượt đo cân bằng.
 
 **Story:** là bé, con muốn nhìn màu và hình là biết chiêu nào đánh quái này mạnh hơn, để chọn chiêu có ý.
 
@@ -14,7 +14,7 @@ Nguồn đọc 02/01: `origin/docs/us-093` @ `fa521786` (`PLAN-100-103.md` v1.11
 
 **Luật cứng:** golden Rừng, Làng, lõi **không đổi** (cờ tắt trong sim, golden dựng World riêng); không thêm lượt gọi RNG; hình trước chữ; nút ≥ 44 px; không cuộn dọc ở 667×375, 932×430; giảm chuyển động; không trái tim, không máu. Giữ: Hộ vệ trâu, Xạ thủ nhanh, Pháp sư phép vượt trội.
 
-**Ghi chú bản đích:** thẻ ghi 1.0.3, `PLAN-100-103.md` v1.11 xếp 1.0.2 (câu Q-5).
+**Ghi chú bản đích:** thẻ ghi 1.0.3, `PLAN-100-103.md` v1.11 xếp 1.0.2 (đã chốt 1.0.3, PD-1085).
 
 ## 1. Hiện trạng (đọc mã)
 
@@ -44,7 +44,7 @@ Không dùng riêng màu: 10 hệ đánh phải khác nhau bằng **hình** (bé
 
 Vòng chính: Lửa → Thổ → Kim → Băng-Nước → Thực vật → Lửa. Vòng phụ: Gió → Độc dược → Sinh Vật → Ám → Sét → Gió. Mũi tên = «mạnh với». Hệ số giữ dữ liệu đang có: mạnh 1,25, yếu 0,8, còn lại 1. Y dược không đánh, đứng ngoài. Hệ của chiêu = `line` của chiêu mốc (`yduoc` để trống); chiêu nhập môn không hệ.
 
-### 3.1 Bảng hệ 22 quái (Mia chốt, Ben soát golden)
+### 3.1 Bảng hệ 22 quái (Mia đã nhận, PD-1082; Ben soát golden)
 
 | Vùng | Quái → hệ |
 |---|---|
@@ -122,7 +122,7 @@ Tiếng hiệu ứng (không phải giọng): «ting» mạnh, «bụp» yếu =
 
 ## 6. Câu cần thu giọng
 
-| Mã | Câu [TẠM, người viết soát] | Khi |
+| Mã | Câu (PO nhận, PD-1085) | Khi |
 |---|---|---|
 | V1 | «Mũi tên lên là đánh mạnh đó!» | lần đầu thấy ▲ |
 | V2 | «Nhìn hình dưới chân quái, rồi chọn chiêu.» | chạm bánh xe hệ |
@@ -167,16 +167,20 @@ Cắt nếu trễ, theo thứ tự: bánh xe cẩm nang và V2, V3 → tiếng �
 | Thưởng bộ `am` / `doc` / `sinhvat` bắt đầu chạy thật, ba nghề mới mạnh lên | Thấp | tối đa +8 %; chủ dự án chơi thử rồi cân |
 | Hộ vệ ít chiêu gây sát thương nên ít được lợi | Thấp | đòn thường là chính |
 
-## 10. Câu chờ Mia (đã có mặc định, không chặn)
+## 10. Câu đã chốt
 
-| # | Câu | Mặc định | Vì sao |
+Không còn câu mở.
+
+| # | Câu | Đã chốt | PD |
 |---|---|---|---|
-| Q-1 | Trùm có hệ không? | Không | đường đòn lên trùm chưa tính khắc chế; thêm là đổi cân bằng trùm |
-| Q-2 | Bảng hệ 3.1 | Nhận như bảng | sáu nghề chênh nhau ≤ 0,04 trên bảng tĩnh |
-| Q-3 | Máy thiếu cờ trong phòng | Cả ván tắt hệ | giống cỗ máy Lối, không ai chơi lệch luật |
-| Q-4 | Nấm Đèn hệ Lửa, Golem Thạch Anh hệ Ám có lạ mắt không? | Giữ | cần cho Xạ thủ / Gọi Thú / Sát Thủ có ▲; Dom soát hình |
-| Q-5 | Bản đích 1.0.2 (PLAN) hay 1.0.3 (thẻ)? | Viết theo thẻ | Mia sửa một chỗ |
+| Q-1 | Trùm có hệ không? | Không. | PD-1081 |
+| Q-2 | Bảng hệ 22 quái mục 3.1? | Nhận như bảng; chỉnh theo cổng đo mục 7 nếu không đạt. | PD-1082 |
+| Q-3 | Phòng có máy thiếu cờ hệ? | Cả ván tắt hệ. | PD-1083 |
+| Q-4 | Nấm Đèn hệ Lửa, Golem Thạch Anh hệ Ám có lạ mắt? | Giữ; Dom soát hình. | PD-1084 |
+| Q-5 | Bản đích 1.0.2 hay 1.0.3? | 1.0.3 (PD-1097); ba câu giọng V1..V3 nhận. | PD-1085 |
 
 ## Lịch sử
 
 - v1.00 · 2027-01-02 · (BA) Kane · bản đầu, thẻ K-260101-260.
+
+- v1.01 · 2027-01-02 · (PO) Mia · PD-1081..1085; bản đích 1.0.3. K-260101-262.

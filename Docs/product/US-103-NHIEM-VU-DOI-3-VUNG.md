@@ -1,8 +1,8 @@
-Phiên bản: v1.00 · 2027-01-02
+Phiên bản: v1.01 · 2027-01-02
 
 # 1.0.3 · Nhiệm vụ đội Đầm Lầy Sương, Thành Cổ, Lâu Đài · User Story + AC Dev-Ready
 
-Thẻ K-260101-257 · (BA) Celine (BA-1) · mục #23. Trạng thái: chờ Mia nghiệm thu, Ben ước, người viết kịch bản bổ câu thiếu (mục 6). Chỉ tài liệu.
+Thẻ K-260101-257 · (BA) Celine (BA-1) · mục #23. Trạng thái: Mia đã viết lời thiếu và chốt câu mở (v1.01), chờ Ben ước. Chỉ tài liệu.
 
 **Story:** là bé, con muốn ở ba vùng sau cũng có việc chia cho từng bạn, để cả đội cùng mở được đường.
 
@@ -29,7 +29,7 @@ Chung: `kind: side`, `giver: lam`, `minLevel: 1`, `prereq: []`, cờ `coopQuests
 | Bước | Loại | Vai | Số | Sau | Nhãn (nguồn) |
 |---|---|---|---|---|---|
 | s1 | `role` | `light` | 3 đèn | — | «Thắp 3 đèn trụ» (`coop_forest`) |
-| s2 | `role` | `guard` | 1 chốt cầu | — | **thiếu** (N1) |
+| s2 | `role` | `guard` | 1 chốt cầu | — | «Giữ chốt cầu» (N1) |
 | s3 | `spawner` | cả đội | 1 cổng quái | — | «Tắt một nguồn nhiễu» (MQ03-03) |
 
 ### 2.2 `coop_citadel` «Tường Đổi Chỗ» (Thành Cổ)
@@ -37,7 +37,7 @@ Chung: `kind: side`, `giver: lam`, `minLevel: 1`, `prereq: []`, cờ `coopQuests
 | Bước | Loại | Vai | Số | Sau | Nhãn (nguồn) |
 |---|---|---|---|---|---|
 | s1 | `anchor` | cả đội | 2 điểm neo | — | «Dùng hai điểm neo giữ đường» (MQ07-02) |
-| s2 | `role` | `hold_door` | 1 then cửa | — | **thiếu** (N2) |
+| s2 | `role` | `hold_door` | 1 then cửa | — | «Giữ then cửa» (N2) |
 | s3 | `role` | `guide` | 3 mốc phòng | s1 | «Vượt ba phòng xoay» (MQ07-02) |
 
 ### 2.3 `coop_castle` «Gương Nhật Nguyệt» (Lâu Đài)
@@ -46,18 +46,18 @@ Chung: `kind: side`, `giver: lam`, `minLevel: 1`, `prereq: []`, cờ `coopQuests
 |---|---|---|---|---|---|
 | s1 | `rotate` (gương) | cả đội | 3 gương | — | «Điều chỉnh gương ngày/đêm» (MQ09-02) |
 | s2 | `role` | `light` | 3 đèn | — | «Mở ba trụ đèn thấp» (MQ09-02) |
-| s3 | `role` | `hold_door` | 1 then | — | **thiếu** (N3) |
-| s4 | `together` | 2 bé cùng lúc | 2 đĩa nhật / nguyệt | s1, s2, s3 | **thiếu** (N4) |
+| s3 | `role` | `hold_door` | 1 then | — | «Giữ then cổng» (N3) |
+| s4 | `together` | 2 bé cùng lúc | 2 đĩa nhật / nguyệt | s1, s2, s3 | «Cùng gạt đĩa Mặt Trời, Mặt Trăng» (N4) |
 
 ## 3. Bé làm gì, thấy gì, nghe gì
 
 | Nhiệm vụ | Mở đầu (nguyên văn, có giọng) | Bé làm | Bé thấy | Kết (nguyên văn) |
 |---|---|---|---|---|
-| Cầu Gãy | Bà Sậy: «Mang từng bước thôi. Cầu còn chưa có chỗ đặt.» · Bơ: «Kế hoạch trước, đồ đạc sau.» (MQ05-03) | một bạn thắp ba đèn, bạn kia giữ chốt cầu, đóng cổng quái | đèn sáng dần, cầu liền lại khi đủ ba bước | **thiếu** (N5) |
+| Cầu Gãy | Bà Sậy: «Mang từng bước thôi. Cầu còn chưa có chỗ đặt.» · Bơ: «Kế hoạch trước, đồ đạc sau.» (MQ05-03) | một bạn thắp ba đèn, bạn kia giữ chốt cầu, đóng cổng quái | đèn sáng dần, cầu liền lại khi đủ ba bước | Bà Sậy: «Cầu liền rồi. Mình qua từng bước nhé.» (N5, lời mới) |
 | Tường Đổi Chỗ | Sữa: «Cái ghế bình tĩnh hơn mình.» · Kem: «Vì nó đang ở điểm neo.» · Bơ: «Mình học cái ghế ở điểm đó thôi nhé.» (MQ07-02) | neo tường, bạn giữ then, bạn dẫn đi qua ba phòng | tường quanh điểm neo đứng yên, đường mở | Cô Bông: «Đã tới nơi, lại có đường về.» (SQ-BUON-04) |
 | Gương Nhật Nguyệt | Tí Tách: «Tớ sáng thế này đủ chưa?» · Bơ: «Đủ thấy đường rồi.» (MQ09-02) | xoay gương, thắp đèn, giữ then, rồi hai bạn cùng gạt hai đĩa | tia sáng chạy qua gương, cổng mở | Kem: «Lần này, không ai phải làm một mình.» (MQ10-03) |
 
-Ghi chú soát: câu MQ10-03 nằm gần cuối truyện, bé có thể nghe trước (Q-4).
+Ghi chú soát: câu MQ10-03 nằm gần cuối truyện, bé có thể nghe trước (chấp nhận, PD-1076).
 
 ## 4. User Story và AC
 
@@ -97,7 +97,7 @@ Ghi chú soát: câu MQ10-03 nằm gần cuối truyện, bé có thể nghe tr�
 | AC-103N-3-4 | AC-101-2-5 | Bé mới vào giữa ván | Vào | Thấy đúng đèn, gương, neo đã xong; tường đã neo đứng yên trên máy đó; nhận vai theo ghế | e2e |
 | AC-103N-3-5 | PD-703 | Đội trưởng rời / vắng quá 15 s | Chuyển chủ | Tiến độ, nấc gương, dạng một người giữ nguyên; lần gạt `together` dở được bỏ, gạt lại; không nhận thưởng hai lần; 0 lỗi console | vitest + e2e |
 | AC-103N-3-6 | PD-613 | Tải lại trang giữa ván | Về phòng trong 150 s | Như 3-3 | e2e |
-| AC-103N-3-7 | PD-869 | Máy không có nội dung ba nhiệm vụ này trong phòng | Trước ván / xin vào giữa ván | Trước ván: «Bắt đầu» mờ 🔒, dòng bé đó 🔒🔄. Giữa ván: không vào, ván không đổi; không lỗi; không được đưa lên làm chủ | e2e hai bản |
+| AC-103N-3-7 | PD-869 | Máy không có nội dung ba nhiệm vụ này trong phòng | Trước ván / xin vào giữa ván | Trước ván: «Bắt đầu» mờ 🔒, dòng bé đó 🔒🔄. Giữa ván: không vào, ván không đổi; không lỗi; đội trưởng rời thì bé này xếp sau mọi bé trong ván (PD-1061, không sửa máy chủ) | e2e hai bản |
 
 ### US-103N-4 · Thưởng đúng một lần
 
@@ -108,7 +108,8 @@ Ghi chú soát: câu MQ10-03 nằm gần cuối truyện, bé có thể nghe tr�
 | AC-103N-4-3 | PD-1058 | Đứt đúng lúc xong, nối lại trong 150 s | Vào lại | Nhận một lần | e2e |
 | AC-103N-4-4 | PD-928 | Rời hẳn trước khi xong, hoặc vào sau khi xong | — | Không nhận; lần đầu còn cho lượt sau | vitest |
 | AC-103N-4-5 | PD-520 | Bảng thắng ≥ 2 bé | Xong | Huy hiệu vai theo `US-103-HUY-HIEU-VAI.md` | e2e |
-| FC-103N-4-6 | AC-092-8-6 | Mọi chữ và thoại của ba nhiệm vụ | Quét | Thoại chỉ là câu nguyên văn ở mục 3; câu còn thiếu thì không hiện khung thoại, không chữ giữ chỗ | vitest quét |
+| FC-103N-4-6 | AC-092-8-6 | Mọi chữ và thoại của ba nhiệm vụ | Quét | Thoại chỉ là câu ở mục 3 (gồm N5); nhãn đúng mục 2; không chữ giữ chỗ | vitest quét |
+| AC-103N-4-7 | PD-528 · PD-1067 | Bé xong lần đầu một nhiệm vụ đội (kể cả «Hai Đèn») | Mở Bộ sưu tập | Có đúng danh hiệu của nhiệm vụ đó: «Người Thắp Hai Đèn», «Người Nối Cầu», «Người Neo Tường», «Người Xoay Gương»; một lần, không cộng chỉ số | vitest |
 
 ## Tự soát trạng thái (việc 1 của thẻ)
 
@@ -137,24 +138,20 @@ Ghi chú soát: câu MQ10-03 nằm gần cuối truyện, bé có thể nghe tr�
 | Đèn, gương, điểm neo, cổng quái | dùng hình sẵn có | — |
 | **Tổng** | **15** | |
 
-## 6. Câu thiếu và câu cần thu giọng
+## 6. Lời mới do PO viết (PD-1066, 1067) và câu cần thu giọng
 
-**Thiếu trong kịch bản, không tự đặt** (người viết kịch bản bổ, mỗi câu ≤ 20 từ):
-
-| Mã | Cần gì |
+| Mã | Lời |
 |---|---|
-| N1 | nhãn bước giữ chốt cầu |
-| N2 | nhãn bước giữ then cửa (Tường) |
-| N3 | nhãn bước giữ then (Gương) |
-| N4 | nhãn bước hai bạn cùng gạt đĩa nhật / nguyệt |
-| N5 | câu kết Cầu Gãy |
-| N6–N8 | 3 tên danh hiệu lần đầu (PD-528), nếu Mia giữ |
+| N1 | «Giữ chốt cầu» |
+| N2 | «Giữ then cửa» |
+| N3 | «Giữ then cổng» |
+| N4 | «Cùng gạt đĩa Mặt Trời, Mặt Trăng» |
+| N5 | Bà Sậy: «Cầu liền rồi. Mình qua từng bước nhé.» |
+| N6–N8 | danh hiệu «Người Nối Cầu», «Người Neo Tường», «Người Xoay Gương» (Hai Đèn: «Người Thắp Hai Đèn») |
 
-Chưa có N1–N4 thì không ra được ba nhiệm vụ (bước cần nhãn): đây là việc chặn duy nhất.
+Đây là lời mới, không có trong kịch bản gốc. **Thu giọng:** N5 (1) + 3 tên nhiệm vụ + N1–N4 nếu mục tiêu được đọc; danh hiệu chỉ là chữ trong Bộ sưu tập. Tối đa 8 câu; thoại nguyên văn đã có giọng.
 
-**Thu giọng:** 0 câu cho thoại nguyên văn (9 câu đã có). Mới: N5 (1) + 3 tên nhiệm vụ (3) + N1–N4 nếu mục tiêu được đọc (4) + danh hiệu (0–3) = **4 tới 11 câu**.
-
-## 7. Số cần Kane chốt
+## 7. Số cần Kane chốt (người trả lời: Kane, sau lượt đo)
 
 | Số | Đề xuất [TẠM, chưa đo] |
 |---|---|
@@ -166,18 +163,22 @@ Chưa có N1–N4 thì không ra được ba nhiệm vụ (bước cần nhãn):
 
 ## 8. Cắt được nếu trễ (theo thứ tự cắt)
 
-1. Danh hiệu lần đầu (N6–N8). 2. Hình riêng cầu / đĩa / then: dùng hình mốc sẵn có. 3. s4 «cùng gạt» của Gương. 4. Cả nhiệm vụ, cắt theo thứ tự Lâu Đài, Thành Cổ, Đầm (mỗi vùng một thẻ Dev riêng được; cần Mia đồng ý vì PD-750 hẹn đủ ba). Không cắt: một mình không kẹt, thưởng một lần, chặn máy cũ.
+1. Danh hiệu lần đầu (N6–N8). 2. Hình riêng cầu / đĩa / then: dùng hình mốc sẵn có. 3. s4 «cùng gạt» của Gương. 4. Cả nhiệm vụ, cắt theo thứ tự Lâu Đài, Thành Cổ, Đầm (mỗi vùng một thẻ Dev riêng được; PD-1095: chưa đồng ý cắt, cắt phải hỏi chủ dự án). Không cắt: một mình không kẹt, thưởng một lần, chặn máy cũ.
 
-## 9. Câu chờ Mia
+## 9. Câu đã chốt
 
-| # | Câu | Mặc định | Vì sao |
+Không còn câu mở.
+
+| # | Câu | Đã chốt | PD |
 |---|---|---|---|
-| Q-1 | Kế hoạch 2.3 gán vai cho cả bước thứ tự / neo / gương; mã chỉ khoá vai ở bước `role`. | Giữ mã: 2 bước `role` mỗi nhiệm vụ, bước kia ai cũng làm; đèn Cầu Gãy không cần thứ tự | 0 luật mới. Muốn đúng nguyên kế hoạch thì Ben thêm khoá vai cho `sequence` / `rotate` / `anchor` |
-| Q-2 | `handoff` (mang lõi, bé này nhặt bé kia đặt) của Tường | Bỏ, thay bằng then cửa + mốc phòng | Mã chưa có `handoff`; thẻ yêu cầu dùng cơ chế cũ |
-| Q-3 | Kế hoạch ghi 3 vai cho Gương | 2 vai (Thắp Đèn, Giữ Cửa); gương ai cũng xoay | như Q-1 |
-| Q-4 | Dùng lại câu thoại cốt truyện (MQ10-03 gần cuối truyện)? | Dùng | Câu không lộ tình tiết; đã có giọng |
-| Q-5 | Bản đích: thẻ ghi 1.0.3, `PLAN-100-103.md` v1.11 xếp #23 ở 1.0.1 | Viết cho 1.0.3 theo thẻ | Mia sửa PLAN hoặc thẻ |
+| Q-1 | Kế hoạch gán vai cho cả bước thứ tự / neo / gương, mã chỉ khoá vai ở bước `role`? | Giữ mã: 2 bước `role` mỗi nhiệm vụ, bước kia ai cũng làm; đèn Cầu Gãy không cần thứ tự. | PD-1073 |
+| Q-2 | `handoff` (bé này nhặt bé kia đặt) của Tường? | Bỏ, thay bằng then cửa + mốc phòng. | PD-1074 |
+| Q-3 | Gương Nhật Nguyệt 3 vai hay 2? | 2 vai (Thắp Đèn, Giữ Cửa); gương ai cũng xoay. | PD-1075 |
+| Q-4 | Dùng lại câu cốt truyện, kể cả MQ10-03 gần cuối truyện? | Dùng. | PD-1076 |
+| Q-5 | Bản đích của ba nhiệm vụ? | 1.0.3 (PD-1097). | PD-1077 |
 
 ## Lịch sử
 
 - v1.00 · 2027-01-02 · (BA) Celine · bản đầu, thẻ K-260101-257.
+
+- v1.01 · 2027-01-02 · (PO) Mia · PD-1066, 1067, 1073..1077, 1093: lời N1..N5, danh hiệu, chốt 5 câu, +AC-103N-4-7. 30 AC. K-260101-262.

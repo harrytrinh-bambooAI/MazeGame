@@ -1,8 +1,8 @@
-Phiên bản: v1.00 · 2027-01-02
+Phiên bản: v1.01 · 2027-01-02
 
 # 1.0.3 · Huy hiệu vai kết trận · User Story + AC Dev-Ready
 
-Thẻ K-260101-257 · (BA) Celine (BA-1) · mục #9. Trạng thái: chờ Mia nghiệm thu, Ben ước. Chỉ tài liệu. Tệp này thay US-092-10 (`US-092.md`, AC-092-10-*) làm bản đang dùng.
+Thẻ K-260101-257 · (BA) Celine (BA-1) · mục #9. Trạng thái: Mia đã chốt câu mở (v1.01), chờ Ben ước. Chỉ tài liệu. Tệp này thay US-092-10 (`US-092.md`, AC-092-10-*) làm bản đang dùng.
 
 **Story:** là bé, con muốn lúc thắng thấy huy hiệu của việc con làm, để biết bạn nào cũng góp sức, không ai hơn ai.
 
@@ -94,7 +94,7 @@ Giao vai (`seatHasRole`, `coopRoles`), tên 4 vai (`ROLE_MARKS`), màu / số gh
 
 «Giữ Cửa», «Thắp Đèn», «Dẫn Đường», «Canh Gác»: **4 câu** (tên đã có trong mã; chưa thấy tệp giọng, Dev kiểm `tts-gen`). Không thêm câu khen.
 
-## 6. Số cần Kane chốt
+## 6. Số (không câu mở)
 
 Không có số cân bằng. Một số trình bày cho Dom: huy hiệu ≥ 44 px (đích 56 px khi ≤ 3 bé).
 
@@ -102,14 +102,18 @@ Không có số cân bằng. Một số trình bày cho Dom: huy hiệu ≥ 44 p
 
 1. Đọc tên khi chạm (bỏ 4 câu giọng). 2. Viền sáng ô của mình. 3. Hiện lại cho bé nối lại đúng sau lúc xong (AC-103H-2-2 nửa sau). Không cắt: ai cũng có, một mình không có gì thiếu, không lưu, không xếp hạng.
 
-## 8. Câu chờ Mia
+## 8. Câu đã chốt
 
-| # | Câu | Mặc định | Vì sao |
+Không còn câu mở.
+
+| # | Câu | Đã chốt | PD |
 |---|---|---|---|
-| Q-1 | PD-527 nói lấy vai «giữ lâu nhất» khi vai gộp; cần đo thời gian không? | Không đo: luôn lấy vai lúc đầu | Vai gộp chỉ thêm vai, vai lúc đầu luôn được giữ lâu nhất hoặc hoà (hoà lấy vai đầu, đúng PD-527) |
-| Q-2 | «≥ 2 bé thật» tính lúc nào? | Ván đã từng có ≥ 2 bé cùng lúc | Bạn rớt không làm bé còn lại mất huy hiệu |
-| Q-3 | Chữ «Huy hiệu» trùng nguyên liệu; màn thắng có cần tiêu đề? | Không tiêu đề, chỉ hình + tên vai | Hình trước chữ, tránh lẫn |
+| Q-1 | Vai gộp có đo thời gian giữ vai không? | Không đo: luôn lấy vai lúc đầu. | PD-1078 |
+| Q-2 | «≥ 2 bé thật» tính lúc nào? | Ván đã từng có ≥ 2 bé cùng lúc. | PD-1079 |
+| Q-3 | Màn thắng có tiêu đề «Huy hiệu» không? | Không tiêu đề, chỉ hình + tên vai. | PD-1080 |
 
 ## Lịch sử
 
 - v1.00 · 2027-01-02 · (BA) Celine · bản đầu, thẻ K-260101-257.
+
+- v1.01 · 2027-01-02 · (PO) Mia · PD-1078..1080. K-260101-262.
