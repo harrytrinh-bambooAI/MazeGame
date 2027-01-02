@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bài kiểm số của sáu Lối nhận con số riêng khi đánh trùm của Phép Kích Phép tầng 3 (không đổi cách chơi).
 - Nội bộ (bản 1.0.3): luật Phản Ứng Hệ trong lõi (hai chiêu khác hệ đúng cặp thì nổ; đã có tác dụng cho Hơi Nước và Giật Lan, ba cặp còn lại chưa); công tắc còn TẮT, người chơi chưa thấy gì (K-260101-316, #17 P1).
 - Làng (bản 1.0.3): có lối sáng dẫn tới cổng của mục tiêu hiện tại (khung mục tiêu chỉ đúng cổng đó), mỗi khu một thảm màu và một biển hình; tên NPC không còn bị khung và nút che (K-260101-315, #60).
 - Đang chơi (bản 1.0.3): vào trận boss có thẻ hình + tên boss 1,5 giây (không dừng game, không che nút); ở hang boss thanh máu hiện từ đầu; bật giảm chuyển động thì chỉ còn thanh máu (K-260101-315, #58).
