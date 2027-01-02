@@ -95,8 +95,8 @@ describe('S97-15 · dữ liệu 10 chiêu + 30 ô (AC-097-7-1, 7-2, 5-5)', () =>
       expect(/giết/i.test(`${s.name} ${s.desc} ${s.descShort}`), id).toBe(false);
     }
   });
-  it('AC-097-5-5: 10/10 chiêu có hệ — 5 Độc = doc, 5 Y dược = yduoc (khớp nhãn dòng); đủ 30 ô', () => {
-    for (const [id, k] of CELLS) expect(get(id).element, id).toBe(k.startsWith('doc') ? 'doc' : 'yduoc');
+  it('AC-097-5-5: 5 chiêu Độc mang hệ doc, 5 chiêu Y dược không mang hệ (AC-103E-1-4); đủ 30 ô', () => {
+    for (const [id, k] of CELLS) expect(get(id).element, id).toBe(k.startsWith('doc') ? 'doc' : undefined);
     expect(content.classKit.classes.find((c) => c.id === 'alchemist')!.lines.map((l) => l.id)).toEqual(['doc', 'yduoc']);
   });
   it('30 / 30 ô có tầm > 0; 15 ô Y dược không có sát thương trực tiếp, 0 chiêu hồi tức thì (AC-097-3-8)', () => {
