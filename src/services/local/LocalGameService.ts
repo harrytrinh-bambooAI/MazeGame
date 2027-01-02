@@ -27,6 +27,9 @@ const TRIAL = 'Đang thử nghề: không lưu gì.';
 const AUTO_RESTORED = 'autoRestored';
 const restoredKey = (charId: string) => `${AUTO_RESTORED}:${charId}`;
 
+/** Đang kéo bản máy chủ về thì bé ghi thêm trên máy: không đè (K-260101-419). */
+export class LocalChangedError extends Error {}
+
 export class NameTakenError extends Error {
   override name = 'NameTakenError';
 }
@@ -100,7 +103,11 @@ export class LocalGameService implements GameService {
         const next = migrateData(old, version);
         data = next as unknown as SaveData;
         // Bước rỗng (4→5→6) trả đúng đối tượng cũ: không có gì để ghi lại.
-        if (next !== old && !validateData(data).length) await this.storage.replaceAll(data).catch(() => void (upgradeUnsaved = true));
+        // K-260101-419: nâng lại trên bản đọc TRONG giao dịch ghi, thẻ khác vừa ghi gì cũng được giữ.
+        if (next !== old && !validateData(data).length)
+          await this.storage
+            .rewrite((cur) => migrateData(cur as unknown as Record<string, unknown[]>, version) as unknown as SaveData)
+            .catch(() => void (upgradeUnsaved = true));
       } catch (e) {
         migrateError = `Nâng cấp dữ liệu lỗi: ${e instanceof Error ? e.message : String(e)}`;
       }
@@ -147,6 +154,7 @@ export class LocalGameService implements GameService {
       });
     let next: SaveData | undefined = good[0];
     let taken = next?.characters ?? [];
+    let build: (cur: SaveData) => SaveData | undefined = () => next;
     if (!wholeStore) {
       const have = new Set(data.characters.map((c) => c.id));
       const lost = STORE_NAMES.flatMap((s) => (s === 'characters' || s === 'ledger' ? [] : data[s].map((x) => (x as { charId: string }).charId))).filter((id) => !have.has(id));
@@ -156,8 +164,13 @@ export class LocalGameService implements GameService {
         if (d) from.set(id, d);
       }
       taken = [...from].map(([id, d]) => d.characters.find((c) => c.id === id)!);
-      next = withCopies(data, from);
-      if (validateData(next).length) next = withoutJunk(next);
+      const heal = (cur: SaveData) => {
+        const out = withCopies(cur, from);
+        return validateData(out).length ? withoutJunk(out) : out;
+      };
+      next = heal(data);
+      // K-260101-419: ghép vào bản đọc TRONG giao dịch ghi; thẻ khác đã chữa xong thì thôi.
+      build = (cur) => (validateData(cur).length ? heal(cur) : undefined);
     }
     let restored = false;
     if (next && (taken.length || STORE_NAMES.some((s) => next![s].length !== data[s].length))) {
@@ -170,7 +183,7 @@ export class LocalGameService implements GameService {
           const before = !prev ? c.updatedAt : prev.from === undefined ? undefined : Math.min(prev.from, c.updatedAt);
           await this.storage.setMeta(restoredKey(c.id), { at, ...(before === undefined ? {} : { from: before }) });
         }
-        await this.storage.replaceAll(next);
+        await this.storage.rewrite(build);
         restored = true;
       } catch {
         // chưa ghi được: coi như chưa khôi phục, lần mở sau làm lại
@@ -202,8 +215,8 @@ export class LocalGameService implements GameService {
 
   async deleteCharacter(charId: string) {
     this.refuseTrial();
-    this.processor.close(charId);
-    await this.storage.deleteCharacter(charId);
+    // Lệnh đang ghi dở (hay phiên mở lại trong lúc đó) mà ghi sau khi xoá thì nhân vật sống lại.
+    await this.processor.exclusive([charId], () => this.storage.deleteCharacter(charId));
   }
 
   async openCharacter(charId: string) {
@@ -302,8 +315,8 @@ export class LocalGameService implements GameService {
     if (errors.length) throw new SaveFormatError(errors.join('\n'));
     await this.backupNow(); // giữ đường lui trước khi ghi đè
     keepForward(data, await this.storage.listCharacters());
-    for (const c of await this.storage.listCharacters()) this.processor.close(c.id);
-    await this.storage.replaceAll(data);
+    const ids = [...(await this.storage.listCharacters()), ...data.characters].map((c) => c.id);
+    await this.processor.exclusive([...new Set(ids)], () => this.storage.replaceAll(data));
     for (const c of data.characters) await this.clearAutoRestored(c.id); // phụ huynh cố ý nhập tệp: tệp là bản đúng (PD-791)
   }
 
@@ -322,21 +335,43 @@ export class LocalGameService implements GameService {
     return { id: b.character.id, name: b.character.name, replaces: current.characters.some((c) => c.id === b.character.id) };
   }
 
-  /** Nhập JSON nhân vật: cùng id → thay dữ liệu nhân vật đó, id mới → thêm nhân vật. Sao lưu trước khi ghi, ghi nguyên tử. */
-  async importCharacter(text: string) {
+  /**
+   * Nhập JSON nhân vật: cùng id → thay dữ liệu nhân vật đó, id mới → thêm nhân vật. Sao lưu trước khi ghi, ghi nguyên tử.
+   * Đọc và ghi trong một giao dịch (K-260101-419): bé khác ghi gì trong lúc đó đều còn.
+   * `unchangedFrom` (đồng bộ): bản của chính bé lúc quyết định kéo về; bé đã đổi từ đó thì không đè, ném lỗi để lượt sau chọn lại.
+   */
+  async importCharacter(text: string, { unchangedFrom }: { unchangedFrom?: object } = {}) {
     this.refuseTrial();
     const b = readCharacterBundle(parseJson(text));
-    const current = await this.storage.exportData();
-    // Dữ liệu trên máy đang hỏng (PD-797): chỉ kiểm bản nhập, không để bản ghi hỏng khác chặn việc lấy lại.
-    const data = mergeCharacterInto(current, b, { trustRest: validateData(current).length > 0 });
-    keepForward(data, current.characters);
+    const id = b.character.id;
+    const merge = (current: SaveData) => {
+      // Dữ liệu trên máy đang hỏng (PD-797): chỉ kiểm bản nhập, không để bản ghi hỏng khác chặn việc lấy lại.
+      const data = mergeCharacterInto(current, b, { trustRest: validateData(current).length > 0 });
+      keepForward(data, current.characters);
+      return data;
+    };
+    merge(await this.storage.exportData()); // bản nhập không qua kiểm thì dừng trước khi sao lưu
     await this.backupNow();
-    this.processor.close(b.character.id);
-    await this.storage.replaceAll(data);
+    const wasOpen = !!this.processor.view(id);
+    try {
+      const written = await this.processor.exclusive([id], () =>
+        this.storage.rewrite((cur) => (unchangedFrom && !sameCharacter(cur, id, unchangedFrom) ? undefined : merge(cur))),
+      );
+      if (!written) throw new LocalChangedError();
+    } finally {
+      // Bé đang mở thì mở lại (kể cả khi không ghi được), không để màn đang chơi báo «chưa mở».
+      if (wasOpen) await this.processor.open(id).catch(() => {});
+    }
     // Xoá dấu SAU khi thay (phụ huynh nhập tệp, hoặc vừa kéo bản máy chủ về): đóng app giữa chừng thì dấu còn.
-    await this.clearAutoRestored(b.character.id);
-    return { id: b.character.id, name: b.character.name };
+    await this.clearAutoRestored(id);
+    return { id, name: b.character.name };
   }
+}
+
+/** Nhân vật trên máy còn đúng như bản `snapshot` (bản JSON của `exportCharacter`), không kể giờ xuất. */
+function sameCharacter(data: SaveData, id: string, snapshot: object): boolean {
+  if (!data.characters.some((c) => c.id === id)) return false; // đã bị xoá: không dựng lại
+  return JSON.stringify(makeCharacterBundle(data, id, 0)) === JSON.stringify({ ...snapshot, exportedAt: 0 });
 }
 
 /** Nhân vật có dữ liệu riêng (phần được gửi đi, không kể sổ giao dịch) không qua kiểm. Bản ghi mồ côi không thuộc ai. */

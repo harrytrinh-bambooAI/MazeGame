@@ -111,8 +111,12 @@ for (const { w, h, touch } of SIZES) {
       expect(await flags(C.page)).toEqual(MAIN.slice(0, 6).map((i) => `story:${i}`).sort());
       // Thắng → Chơi tiếp: màn kế = tính lại theo bé thấp nhất (nay 3/8 = MQ01-03).
       await A.page.evaluate(`(() => { const m = window.__mca.maze(); m.finished = true; m.partyEnded = true; m.hostLink?.end('win'); return window.__mca.app.completeLevel(); })()`);
-      for (const p of ps) await expect(p.page.getByTestId('victory')).toBeVisible({ timeout: 30_000 });
-      for (const p of ps) await dismiss(p.page);
+      // K-260101-433: còn hộp thoại thì bảng thắng chờ sau.
+      for (const p of ps) {
+        await expect(p.page.getByTestId('victory').or(p.page.getByTestId('story-dialog'))).toBeVisible({ timeout: 30_000 });
+        await dismiss(p.page);
+        await expect(p.page.getByTestId('victory')).toBeVisible();
+      }
       await expect(A.page.getByTestId('new-maze')).toHaveAttribute('data-next', 'ready', { timeout: 20_000 });
       await expect(A.page.getByTestId('vic-maps')).toHaveCount(0); // Cốt truyện: không chọn màn
       await A.page.screenshot({ path: `test-results-partystory/victory-${w}x${h}.png` });

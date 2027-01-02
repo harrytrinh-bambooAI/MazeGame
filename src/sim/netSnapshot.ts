@@ -381,7 +381,10 @@ export class NetEncoder {
     const h: Record<string, Rec> = {};
     for (const x of w.heroes) {
       const swap = this.swapped.has(x.seat);
-      const cur: Rec = swap ? { isu: 0, st: [0, 0], sdu: 0, ab: [0, 0, 0, 0], abs: '[]', ...heroRec(x, w.time) } : heroRec(x, w.time);
+      const cur: Rec = swap ? { isu: 0, st: [0, 0], sdu: 0, ab: [0, 0, 0, 0], abs: '[]', cc: 0, ...heroRec(x, w.time) } : heroRec(x, w.time);
+      // K-260101-431: số lần tung chiêu đã đếm của Lối CHUỖI (đồng hồ máy khách + chủ mới đếm tiếp). Máy cũ bỏ qua khoá lạ.
+      const cc = w.engines?.lanes[x.seat]?.kind === 'chain' ? (w.engines.layers[x.seat] ?? 0) : 0;
+      if (cc || L.h.get(x.seat)?.['cc'] !== undefined) cur['cc'] = cc; // đã gửi một lần thì gửi tiếp cả số 0: ảnh đủ và ảnh delta ra cùng bản ghi
       if (!cur['st'] && L.h.get(x.seat)?.['st']) cur['st'] = [0, 0];
       if (!cur['sdu'] && L.h.get(x.seat)?.['sdu']) cur['sdu'] = 0;
       if (!cur['ab'] && L.h.get(x.seat)?.['ab']) cur['ab'] = [0, 0, 0, 0];
@@ -763,6 +766,7 @@ export class NetMirror {
       const st = arr<number>(ra['st'], [0, 0]); // S96-13: thiếu/rác = không ẩn (máy cũ gửi ảnh không có `st`)
       hero.stealthUntil = num(st[0]);
       hero.veilUntil = num(st[1]);
+      w.castCounts[hero.seat] = num(ra['cc']);
       hero.shadowUntil = num(ra['sdu']); // K-602: thiếu = không có bóng
       // S97-18: `ab` → vòng / icon buff trên máy khách + % tốc độ cho bước đoán D10 (mức sát thương / giáp không gửi: chỉ host tính). Thiếu / rác = 0.
       // Chỉ ghi đè khi ảnh CÓ `ab` (host cũ / chưa từng buff: giữ nguyên, bước đoán D10 vẫn dùng nguồn cục bộ).
@@ -1042,6 +1046,7 @@ export function promoteMirror(mirror: NetMirror, frame: NetFrame, seats: readonl
   w.beasts.length = 0; // TECH-099 §3.2: ảnh thiếu sát thương, nhịp, sức kéo nên không dựng lại được; giữ là còn hình mà hết tác dụng (PD-746)
   // Dựng mới theo nhóm hiện tại (khách không có cỗ máy; máy từng làm chủ còn lane / thanh Giáp cũ) → Giáp, lớp TÍCH bắt đầu từ 0.
   (w as { engines: Engines | null }).engines = engines ? new Engines(engines) : null;
+  for (const h of w.heroes) if (w.engines?.lanes[h.seat]?.kind === 'chain') w.engines.layers[h.seat] = num(frame.h[h.seat]?.['cc']); // K-260101-431: đếm tiếp
   w.reseedRng(rngSeed);
   w.restoreSpawnerCounts();
   w.restoreBuffSeq();

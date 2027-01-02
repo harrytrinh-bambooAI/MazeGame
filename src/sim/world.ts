@@ -342,6 +342,8 @@ export class World {
   readonly enemies: Enemy[] = [];
   /** Cỗ máy (cờ `WorldOptions.engines`); `null` khi tắt. */
   readonly engines: Engines | null;
+  /** Chỉ máy khách: số lần tung chiêu đã đếm của Lối CHUỖI theo chỗ, đọc từ ảnh của chủ (K-260101-431). */
+  readonly castCounts: number[] = [];
   readonly projectiles: Projectile[] = [];
   readonly heroShots: HeroShot[] = [];
   readonly chests: Chest[] = [];

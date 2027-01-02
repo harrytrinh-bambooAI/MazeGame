@@ -46,9 +46,9 @@ function fakeScene(opts: { reduce?: boolean } = {}) {
       image: (x: number, y: number, key: string, frame: string) => make('image', { x, y, key, frame }),
       text: (x: number, y: number, text: string) => make('text', { x, y, text }),
     },
-    cache: { json: { get: () => ({ atlases: ['tiles_forest', 'props_hold', 'creep_soi_thep', 'creep_bo_phao', 'creep_te_te'].map((key) => ({ key })) }) } },
+    cache: { json: { get: () => ({ atlases: ['tiles_forest', 'props_hold', 'creep_soi_thep', 'creep_bo_phao', 'creep_te_te', 'icons_portraits'].map((key) => ({ key })) }) } },
     textures: { exists: () => true, get: () => ({ has: () => true }) },
-    app: { store: { get: () => ({ settings: { reduceMotion: !!opts.reduce } }) }, character: { classId: 'mage', gender: 'female' } },
+    app: { store: { get: () => ({ settings: { reduceMotion: !!opts.reduce } }) }, character: { classId: 'mage', gender: 'female', flags: {} } },
     mySeat: 0,
     sfx: new Proxy({}, { get: (_t, k: string) => () => sounds.push(k) }),
   };
@@ -223,5 +223,25 @@ describe('luật chung', () => {
     const f = fakeScene();
     expect(createMechViews(f.scene, { mechs: [] } as never)).toEqual([]);
     expect(f.objs).toEqual([]);
+  });
+});
+
+// K-260101-278: ô đứng phải vẽ đúng bé (giới, nghề, bé đổi nghề `lk`), không chỉ nghề + giới.
+describe('chân dung trong ô là đúng bé', () => {
+  const faces = (app: unknown, party: unknown, counted: boolean[], mySeat = 0) => {
+    const f = fakeScene();
+    Object.assign(f.scene as object, { party, mySeat });
+    (f.scene as unknown as { app: { character: unknown } }).app.character = app;
+    const stand = layout.zones.map((z) => z.cells[0]!); // ghế k đứng trong ô thứ k
+    createHoldView(f.scene, world(stand), snap({ counted }), layout).update(0, 1000);
+    return f.live().filter((o) => o['name'] === 'portrait').map((o) => o['frame']);
+  };
+  it('bé của mình đã đổi nghề: khung có tên bé', () => {
+    expect(faces({ classId: 'mage', gender: 'female', flags: { 'look:bo': true } }, null, [true])).toEqual(['mage_female_bo']);
+  });
+  it('bé của bạn: theo `lk` trong hồ sơ phòng; bé gốc thì khung như cũ', () => {
+    const party = { info: { profiles: [null, { cls: 'guardian', g: 'm', lk: 'kem' }, { cls: 'ranger', g: 'f' }] } };
+    expect(faces({ classId: 'mage', gender: 'female', flags: {} }, party, [false, true, false])).toEqual(['guardian_male_kem']);
+    expect(faces({ classId: 'mage', gender: 'female', flags: {} }, party, [false, false, true])).toEqual(['ranger_female']);
   });
 });
