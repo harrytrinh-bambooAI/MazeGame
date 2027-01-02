@@ -4,7 +4,10 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Làng (bản 1.0.3): vào Làng trên điện thoại, biểu tượng giữa không còn bị hàng nút che; cổng của vùng đã mở vẽ hình cổng mở, không chỉ riêng Rừng (K-260101-380).
+- Thiết kế Làng (bản 1.0.3): spec v1.03, sàn Đầm ở kiểu bản đồ Gốc tối đi 5 % để thấy rõ Sát Thủ hơn; chưa sửa vào game (K-260101-382).
 - Thiết kế Làng (bản 1.0.3): spec v1.02 sau khi soát bản dựng, vào Làng thấy trọn biểu tượng giữa, cổng đã mở phải sáng khác cổng khoá; chưa sửa vào game (K-260101-373).
+- Sửa: tải lại trang hoặc vừa được làm chủ phòng mà trò đang chọn chưa mở trên máy mình thì phòng về chơi thường, nút 🚀 bấm được (trước đó mờ và kẹt).
+- Thêm bài kiểm trình duyệt cho hai ô vật phẩm và sửa bảy bài cũ theo luật mới (chưa chạy, chờ máy nhẹ).
 - Hai ô vật phẩm dễ hiểu hơn: dấu đổi món to và luôn sáng, số 0 không còn nền vàng, món đang gắn có dấu tích.
 - Thu giọng hai câu chỉ đường của Làng mới: đi theo lối sáng nhất, hoặc chạm biểu tượng ở giữa.
 - Bài kiểm chiêu Dược Sĩ theo luật hệ mới: chiêu Y dược đứng ngoài hai vòng hệ.
@@ -20,6 +23,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ (bản 1.0.3): Cẩm nang có thẻ «Hệ»: bánh xe hai vòng khắc chế, Y dược đứng ngoài, hình hệ của 22 quái, sáu ô phản ứng (chưa thấy nổ thì mờ, chạm đọc tên); công tắc còn TẮT nên thẻ hiện khoá (K-260101-353).
 - Nội bộ (bản 1.0.3): Phản Ứng Hệ dùng hình thật (hơi nước, cuộn lửa, tia giật lan, sói bóng, bong bóng, khung ghép hai hệ) thay hình tạm; công tắc còn TẮT (K-260101-343).
 - Phần khoá (bản 1.0.3): ô Học chéo không còn bị nút tab đè; phím Space bấm được nút trong các màn menu; Phòng Đố Vui không còn biến mất trong phòng khi bật thử; ổ khoá tầng 4 Trấn Phái to hơn; nhiệm vụ đội chưa mở hiện khoá trong bảng nhiệm vụ vùng (K-260101-348).
+- Thêm bài kiểm trình duyệt: không lọt được vào ván của phần chưa mở (tải lại, đổi đội trưởng, bạn dùng bản cũ) và chín ca huy hiệu vai ở màn thắng đội.
 - Màn thắng chơi đội (bản 1.0.3): nút ✖ không còn đè huy hiệu vai; đội 6 bé huy hiệu không đè chữ «HOÀN THÀNH»; khoảng cấp trên nút chọn màn không còn bị gãy đôi; 👑 không đè nút màn; khi hỏi mời bạn ra vẫn thấy số và màu ghế của bạn đó, hàng ảnh đội không xuống dòng (K-260101-344).
 - Nội bộ (bản 1.0.3): thêm bài trình duyệt cho phần chưa mở (thẻ khoá); bài đang báo đỏ vài chỗ: ô Học chéo bị che trong Balo, thẻ Đố Vui mất trong phòng khi mở, phím cách không bấm được ở vài màn.
 - Thẻ khoá (bản 1.0.3): xám hẳn cả hình và chữ, ổ khoá giữ màu; Đua Kỷ Lục và học chéo dùng hình mới. Bạn cùng phòng dùng bản cũ thì thẻ Hai Đèn không còn biến mất (🚀 mờ, 🔒🔄); nhiệm vụ đội nằm ở vùng chưa tới thì thẻ khoá nói cách mở. Công tắc thử trên đường dẫn: `=0` là tắt (K-260101-336).

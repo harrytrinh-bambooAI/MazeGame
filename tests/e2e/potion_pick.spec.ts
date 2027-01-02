@@ -2,7 +2,7 @@ import { mkdirSync } from 'node:fs';
 import { expect, devices, test, type Browser, type Page } from '@playwright/test';
 import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
-// K-276: nút bình có bảng chọn loại (hp_potion / mana_potion): rê chuột (máy tính) hoặc giữ nút (cảm ứng).
+// K-276 / K-260101-363: ô vật phẩm có bảng chọn 5 món; chọn món đang ở ô kia thì hai ô đổi chỗ: rê chuột (máy tính) hoặc giữ nút (cảm ứng).
 mkdirSync('test-results-touch', { recursive: true });
 const { defaultBrowserType: _d, ...IPAD } = devices['iPad (gen 7) landscape']!;
 void _d;
@@ -55,10 +55,13 @@ test('K-276 · máy tính: rê chuột mở bảng, chọn bình năng lượng,
   await page.getByTestId('touch-potion').hover();
   await expect(pick).toBeVisible();
   await expect(page.getByTestId('touch-potion-pick-mana')).toContainText('2');
+  await expect(page.locator('[data-testid^="touch-potion-pick-"]')).toHaveCount(5);
   await page.getByTestId('touch-potion-pick-mana').click();
   await expect(pick).toBeHidden();
   await expect.poll(() => kind(page)).toBe('mana_potion');
   await expect(page.getByTestId('touch-potion').locator('.tb-badge')).toHaveText('2');
+  await expect(page.getByTestId('touch-lantern')).toHaveAttribute('data-item', 'hp_potion'); // đổi chỗ
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('mz.itemSlot2.')).map((k) => localStorage.getItem(k)))).toEqual(['hp_potion']);
   const key = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('mz.potionPick.')));
   expect(key.length, 'lưu theo nhân vật').toBe(1);
   await page.mouse.move(5, 5);
@@ -120,7 +123,7 @@ for (const vp of [
     await expect(pick).toBeVisible();
     await page.waitForTimeout(900);
     expect(await used(page), 'giữ để mở bảng không uống bình').toEqual([]);
-    for (const id of ['touch-potion-pick-hp', 'touch-potion-pick-mana', 'touch-potion']) {
+    for (const id of ['touch-potion-pick-hp', 'touch-potion-pick-mana', 'touch-potion-pick-lantern', 'touch-potion-pick-wind_boots', 'touch-potion-pick-bubble_shield', 'touch-potion']) {
       const r = (await page.getByTestId(id).boundingBox())!;
       expect(r.width, id).toBeGreaterThanOrEqual(44);
       expect(r.height, id).toBeGreaterThanOrEqual(44);
@@ -133,6 +136,7 @@ for (const vp of [
     await page.getByTestId('touch-potion-pick-mana').tap();
     await expect(pick).toBeHidden();
     await expect.poll(() => kind(page)).toBe('mana_potion');
+    await expect(page.getByTestId('touch-lantern')).toHaveAttribute('data-item', 'hp_potion');
     const sc = await page.evaluate(() => ({ h: document.documentElement.scrollHeight, w: window.innerHeight, b: document.body.scrollHeight }));
     expect(sc.h, 'không cuộn dọc').toBeLessThanOrEqual(sc.w);
     expect(sc.b).toBeLessThanOrEqual(sc.w);
