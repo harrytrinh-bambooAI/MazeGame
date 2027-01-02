@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa lỗi ở Làng và khi chơi chung: bấm chuột phải không còn mở Hành trình hay thẻ bạn, chỉ chạm hoặc chuột trái mới mở (K-260101-429).
 - Sửa lỗi (bản 1.0.3): chơi chạm hoặc tay cầm, lời nhắc gọi đúng tên nút (vd. «chạm nút Dùng») thay cho phím bàn phím (K-260101-422).
 - Sửa lỗi (bản 1.0.3): ở nhiệm vụ đội, khi đang hiện gợi ý thì thẻ mục tiêu gọn lại, không còn đè xuống hàng vật phẩm trên màn nhỏ (K-260101-417).
 - Bấm bình máu và bình năng lượng gần như cùng lúc thì được cả hai (trước đây bình sau bị bỏ qua); khách xin giày rồi khiên ngay cũng vậy.

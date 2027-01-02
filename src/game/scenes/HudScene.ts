@@ -670,7 +670,7 @@ export class HudScene extends Phaser.Scene {
       t.flag.push(this.add.text(0, 0, '', { fontSize: '22px' }).setOrigin(0.5).setResolution(RES * this.K));
     }
     let d: { id: number; x: number; y: number; t: number } | null = null;
-    const ok = (e: PointerEvent) => e.target === this.game.canvas || (e.target instanceof Element && e.target.classList.contains('tj-zone'));
+    const ok = (e: PointerEvent) => !e.button && (e.target === this.game.canvas || (e.target instanceof Element && e.target.classList.contains('tj-zone')));
     const down = (e: PointerEvent) => void (d = ok(e) ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp } : null);
     const up = (e: PointerEvent) => {
       const q = d;
