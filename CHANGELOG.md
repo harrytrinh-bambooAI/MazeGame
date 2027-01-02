@@ -4,6 +4,13 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Làng (bản 1.0.3): cổng Đầm Lầy Sương và Thành Cổ Bánh Răng khi đã mở có màu sáng hơn, dễ thấy hơn trên sàn (K-260101-468).
+- Bài kiểm đồng bộ: bé B ở Căn cứ; bé A nhận bản mới sau khi nhập lại ID (K-260101-467).
+- Bài kiểm đồng bộ hai bé / hai máy trong lúc đang ghi, chạy với relay cục bộ (K-260101-467).
+- Bài kiểm 2-8-5b theo PD-1218: đội trưởng đi tiếp khi khách mất mạng, khách nối lại về làng riêng rồi bấm ↩ Về đội (K-260101-467).
+- Bài kiểm 2-8-5a: bé bấm ▶ Chơi ở màn chọn bé rồi mới mở Hành trình (K-260101-467).
+- Bài kiểm Phép Kích Phép đếm cả ở máy khách, câu tả tầng 3 đọc ở gợi ý Lối; 2-8-5a đi từ Làng riêng (K-260101-467).
+- Bài kiểm bảng đổi món: dùng bàn phím thật, bé quay về phía quái khi đánh; in trạng thái khi đội trưởng nối lại bị kẹt (K-260101-467).
+- Bài kiểm hai ô vật phẩm theo luật hiện hành: mỗi loại bình một vòng hồi, chỉ tính vòng cần đang vẽ (K-260101-467).
 - Sửa lỗi lưu: máy còn bản game cũ nhập lại ID không còn đè mất phần bé vừa chơi trên máy đã lên bản mới. Máy cũ vẫn chơi được trên máy, lưu lên máy chủ lại sau khi lên bản mới.
 - Thêm bài kiểm tự động cho 17 ca chặn còn thiếu (Làng 5 vùng và hai ô vật phẩm); một ca đang đỏ: mảng sàn vùng nằm dưới thảm khu dịch vụ.
 - Làng (bản 1.0.3): bỏ hai ngũ giác vàng ở viền vùng Lâu Đài Nhật Nguyệt vì bé dễ tưởng là đồ nhặt được (K-260101-464).

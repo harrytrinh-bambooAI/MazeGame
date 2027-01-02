@@ -174,8 +174,14 @@ for (const n of [2, 3])
     await A.page.context().setOffline(false);
     await expect.poll(() => isHost(A.page), { timeout: 50_000 }).toBe(true).catch(() => {});
     tc('B-7-3', (await isHost(A.page)) && (await Promise.all(mates.map((m) => isHost(m.page)))).every((x) => !x), { at: 'vẫn là đội trưởng' });
+    const dump = () => Promise.all(all.map((m) => ev<string>(m.page, `const s = app.store.get(); return JSON.stringify({ screen: s.screen, level: w && w.level.id, t: w && Math.round(w.time), seat: mca.party()?.seat, net: mca.party()?.net, next: document.querySelector('[data-testid=new-maze]')?.getAttribute('data-next'), dis: document.querySelector('[data-testid=new-maze]')?.getAttribute('aria-disabled'), wait: !!document.querySelector('[data-testid=victory-wait-lead]'), story: !!document.querySelector('[data-testid=story-dialog]') });`).catch((e) => String(e))));
+    console.log('B-7-3 trước khi bấm', JSON.stringify(await dump()));
     await A.page.getByTestId('new-maze').tap();
-    for (const m of all) await until(m.page, inMaze, 120_000);
+    for (const m of all) await until(m.page, inMaze, 60_000).catch(async (e) => {
+      console.log('B-7-3 sau khi bấm', JSON.stringify(await dump()));
+      for (const [i, x] of all.entries()) await snap(x.page, `B-7-3_${n}_ket_${i}`);
+      throw e;
+    });
     tc('B-7-3', true, { at: 'cả đội vào ván mới' });
     const now = await Promise.all(all.map((m) => gold(m.page)));
     tc('B-7-3', JSON.stringify(now) === JSON.stringify(paid), { at: 'không nhận thưởng ván cũ lần hai', paid, now });

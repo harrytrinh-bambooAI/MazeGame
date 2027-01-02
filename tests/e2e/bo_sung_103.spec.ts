@@ -13,20 +13,20 @@ const run = <T = unknown>(p: Page, code: string) => p.evaluate(`(async () => { c
 /** Bé Pháp Sư cấp 40, Phép Kích Phép tới tầng 3 (dựng bằng cờ như khi đã mua: `tal:mage:phep_kich_phep.tN`, đủ Thử Luyện). */
 async function mageT3(page: Page) {
   const id = await run<string>(page, `app.updateSettings({ cheats: true }); const c = await app.createCharacter({ name: 'Kem', classId: 'mage', gender: 'male' }); app.content.talents.live = true; app.store.set({ charId: c.id }); return c.id;`);
-  await run(page, `await app.openBase('${id}', 'bag'); await app.runCheat('level 40'); for (const l of [10, 20, 30, 40]) await app.runCheat('flag story:TL-mage-' + l); for (const t of [0, 1, 2, 3]) await app.runCheat('flag tal:mage:${LANE}.t' + t);`);
+  await run(page, `await app.openBase('${id}', 'bag'); await app.runCheat('level 40'); for (const l of [10, 20, 30, 40]) await app.runCheat('flag story:TL-mage-' + l); for (const t of [0, 1, 2, 3]) await app.runCheat('flag tal:mage:${LANE}.t' + t); await app.runCheat('flag tal:mage:loi2.1');`);
   const flags = await run<string[]>(page, `return Object.keys(app.service.view('${id}').character.flags).filter((f) => f.startsWith('tal:'));`);
   expect(flags, 'cờ Trấn Phái đã ghi').toContain(`tal:mage:${LANE}.t3`);
   return id;
 }
 
-/** Ghi lại mọi `skillCast` của cảnh đang chơi. */
+/** Ghi lại mọi `skillCast` cảnh nhận được: `onSimEvent` là chỗ vẽ chung của máy chủ lẫn máy khách (máy khách không đi qua `world.emit`). */
 const watch = (p: Page) => p.evaluate(() => {
-  const w = window.__mca!.maze()!.world as any;
+  const m = window.__mca!.maze() as any;
   (window as any).__casts = [] as { key: string; seat: number }[];
-  if (w.__watched) return;
-  w.__watched = true;
-  const emit = w.emit.bind(w);
-  w.emit = (e: any) => { if (e.type === 'skillCast') (window as any).__casts.push({ key: e.key, seat: e.seat }); return emit(e); };
+  if (m.__watched) return;
+  m.__watched = true;
+  const draw = m.onSimEvent.bind(m);
+  m.onSimEvent = (e: any) => { if (e.type === 'skillCast') (window as any).__casts.push({ key: e.key, seat: e.seat }); return draw(e); };
 });
 const casts = (p: Page, seat: number) => p.evaluate((s) => ((window as any).__casts as { key: string; seat: number }[]).filter((c) => c.seat === s).map((c) => c.key), seat);
 const seatOf = (p: Page) => p.evaluate(() => ((window.__mca!.maze() as any).mySeat ?? 0) as number);
@@ -83,45 +83,29 @@ test.describe('một máy', () => {
   });
 
   for (const [w, h] of [[667, 375], [932, 430]] as const)
-    // DỞ: vòng Trấn Phái không có nút «Phép Dồn»; câu tả tầng 3 nằm ở gợi ý chọn Lối (LaneHint), cần dựng bé mua nút vòng. Chưa tính.
-    test.fixme(`TC-103S-1-6 ${w}×${h}: mô tả tầng 3 nói «mỗi 2 lần tung», không cắt chữ, không cuộn`, async ({ page }) => {
+    test(`TC-103S-1-6 ${w}×${h}: câu tả tầng 3 nói «mỗi 2 lần tung», không cắt chữ, không cuộn`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
       await newGameByKeyboard(page, 'Bo');
       await mageT3(page);
       await page.getByLabel('Sách kỹ năng').first().click();
       await page.getByTestId('book-sub-talent').click();
-      // Vòng Trấn Phái: nút Lối mang tên tầng; tầng 3 của Phép Kích Phép là «Phép Dồn».
-      const tree = page.getByTestId('talent-ring');
-      await expect(tree).toBeVisible();
-      const seen: string[] = [];
-      let text = '';
-      // Vòng mở ở Lối kia: đổi Lối (miễn phí ở Làng) nếu chưa thấy.
-      for (let lane = 0; lane < 2 && !text; lane++) {
-        if (lane) {
-          await page.getByTestId('talent-swap').click();
-          const ok = page.getByTestId('talent-swap-ok');
-          if (await ok.isVisible()) await ok.click();
-          await page.waitForTimeout(1000);
-        }
-        for (const node of await page.locator('[data-testid^="talent-node-loi"]').all()) {
-          await node.click({ timeout: 15_000 });
-          const name = (await page.getByTestId('talent-node-name').first().innerText()).trim();
-          seen.push(name);
-          if (name === 'Phép Dồn') {
-            text = (await page.locator('body').innerText()).replace(/\s+/g, ' ');
-            await shot(page, `s-1-6_${w}`);
-            break;
-          }
-        }
-      }
-      console.log(`S-1-6 ${w}: nút Lối ${seen.join(' | ')} · ${text}`);
-      expect(text, `thấy nút tầng 3 «Phép Dồn» trong ${seen.join(', ')}`).not.toBe('');
-      expect.soft(text, 'nói đúng «mỗi 2 lần tung»').toMatch(/(mỗi|cứ) 2 lần (tung|phép)/i);
-      const cut = await tree.evaluate((root) => [root, ...root.querySelectorAll<HTMLElement>('*')].filter((e) => {
+      await shot(page, `s-1-6-vong_${w}`);
+      const ring = (await page.locator('body').innerText()).replace(/\s+/g, ' ');
+      expect.soft(ring, 'bảng Trấn Phái không còn nghĩa «mỗi lần tung»').not.toMatch(/(mỗi|cứ) lần tung/i);
+      // Chỗ tả tầng của Lối: gợi ý chọn Lối (💡).
+      await page.getByTestId('lane-hint-open').click();
+      const dlg = page.getByTestId('lane-hint');
+      for (let i = 0; i < 6 && !(await page.getByTestId('lane-hint-result').isVisible()); i++) await page.getByTestId('lane-hint-answer').first().click();
+      await expect(page.getByTestId('lane-hint-result')).toBeVisible();
+      const text = (await dlg.innerText()).replace(/\s+/g, ' ');
+      await shot(page, `s-1-6_${w}`);
+      console.log(`S-1-6 ${w}: ${text}`);
+      expect.soft(text, 'nói đúng «cứ 2 lần tung»').toMatch(/(mỗi|cứ) 2 lần tung/i);
+      const cut = await dlg.evaluate((root) => [root, ...root.querySelectorAll<HTMLElement>('*')].filter((e) => {
         const c = getComputedStyle(e);
-        return (e as HTMLElement).innerText && ((c.overflow !== 'visible' && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1)));
+        return (e as HTMLElement).innerText && c.overflow !== 'visible' && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1);
       }).map((e) => `${e.className}: ${(e as HTMLElement).innerText.slice(0, 40)}`));
-      expect.soft(cut, 'không cắt chữ, không cuộn').toEqual([]);
+      expect(cut, 'không cắt chữ, không cuộn').toEqual([]);
     });
 });
 
