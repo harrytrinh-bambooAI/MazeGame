@@ -54,7 +54,7 @@ const enter = async (p: Page, id: string, level: string) => {
   await run(p, `await app.play('${id}', '${level}');`);
   await p.waitForFunction((l) => window.__mca?.maze()?.world.level.id === l && window.__mca.app.store.get().screen === 'playing', level, { timeout: 120_000 });
   await run(p, `window.__mca.god(true);`);
-  expect(await p.evaluate(() => JSON.stringify((window.__mca!.maze()!.world as any).engines?.lanes ?? null)), 'ván đã dựng Lối Phép Kích Phép').toContain(LANE);
+  expect(await p.evaluate(() => JSON.stringify((window.__mca!.maze()!.world as any).engines?.lanes ?? null)), 'ván đã dựng Lối Phép Kích Phép tầng 3').toMatch(/"kind":"chain","params":\{"threshold":2,"burstMul":2/);
   await watch(p);
 };
 
