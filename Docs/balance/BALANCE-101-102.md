@@ -1,4 +1,4 @@
-Phiên bản: v1.05 · 2027-01-02
+Phiên bản: v1.06 · 2027-01-02
 
 # Số cân bằng · 1.0.1 (đội 4–6 bé) và 1.0.2 (Giữ Cổng, Giữ Đèn)
 
@@ -287,25 +287,32 @@ Số quái, máu quái thường và giáp, máu cổng, sát thương lên cổ
 
 Trước khi chỉnh số cũng 8 lần, cùng loại quái, đợt 3 (một bé `giu-3`, hai bé `giu-0`, `giu-3`, `giu-4`, `giu-6`, ba bé `giu-7`). Lặp lại: `HOLD_PROBE=1 HOLD_ONLY=2:40 npx vitest run src/sim/holdProbe.test.ts -t "bảng đo"`, ghi lại con nào làm `holdOf(w).rescued` tăng.
 
-### 2.9 Quái phá cổng và nhịp nhóm mới (v1.05, PD-1029..1031): số [TẠM], CHƯA ĐO
+### 2.9 Quái phá cổng và nhịp nhóm (v1.06, PD-1029..1031, 1037, 1039, 1040): số [TẠM], đã đo bằng bot, CHƯA chơi thử
 
-Thay ngưỡng «cổng còn giữa 30–80» và sàn 3 phút của 2.6, và mốc nhóm cố định của 2.2.
+Thay ngưỡng cổng còn và sàn 3 phút của 2.6, và mốc nhóm cố định của 2.2. Số đo: `.claude/boards/K-208/DO-GIU-CONG-2.md` v1.00 (324 ván). Riêng Giữ Cổng, đợt quái và `rushers` dưới đây thay bảng 3.3; Giữ Đèn giữ 3.3 tới khi đo.
 
-| Khoá `hold.json` | Khởi điểm | Nghĩa |
+| Khoá `hold.json` | Đang dùng (`0ae01842`) | Nghĩa |
 |---|---|---|
-| `rushers` | 1 bé `[1, 2, 2]` · 2 bé `[2, 3, 4]` · 3 bé `[3, 4, 5]` | số quái phá cổng mỗi đợt, lấy từ số cận chiến của đợt (không cộng thêm quái) |
-| `groupClearDelayMs` | 3000 | sân hết quái sống thì nhóm kế ra sau chừng này; `groupIntervalMs` 15000 thành mốc muộn nhất |
+| `waves` (cận chiến / bắn xa / giáp, đợt 1 · 2 · 3) | 1 bé 5/0/0 · 6/1/0 · 5/2/2; 2 bé 8/0/0 · 9/2/0 · 8/3/3; 3 bé 11/0/0 · 12/3/0 · 11/4/4 | số quái mỗi đợt |
+| `rushers` | 1 bé `[2, 3, 2]` · 2 bé `[4, 4, 4]` · 3 bé `[5, 5, 5]` | số quái phá cổng mỗi đợt, lấy từ số cận chiến (không cộng thêm) |
+| `rusherDamageMul` | 2 | quái phá cổng đánh cổng gấp đôi quái thường |
+| `groupClearDelayMs` | 3000 | sân hết quái sống thì nhóm kế ra sau chừng này; `groupIntervalMs` 15000 là mốc muộn nhất |
 
-**Đo lại** (9 hạt giống mỗi ô, 1 / 2 / 3 bé × cấp 5 / 20 / 40):
+**Ngưỡng máy** (9 hạt giống mỗi ô, 1 / 2 / 3 bé × cấp 5 / 20 / 40, 81 ván mỗi loại bot; chỉ để bắt lùi):
 
-| Bot | Đạt khi |
-|---|---|
-| Thường (đánh con gần nhất) | thắng ≥ 7; **cổng còn giữa 40–95**; thời gian giữa 2,5–5 phút; ngã giữa ≤ 3 mỗi bé |
-| «Bé nhỏ» | thắng ≥ 5 |
-| «Quên cổng» (mới: chỉ đánh quái phá cổng khi không còn con nào khác) | cổng còn giữa ≤ 70 |
-| Đứng yên | thua 9 / 9 |
+| Bot | Đạt khi | Đo vòng 6 |
+|---|---|---|
+| Thường | thắng ≥ 7 / 9 mỗi ô; thời gian giữa 2,3–5 phút; ngã giữa ≤ 3 mỗi bé | đạt |
+| «Bé nhỏ» | thắng ≥ 5 / 9 mỗi ô | đạt (thấp nhất 8) |
+| «Quên cổng» (chỉ đánh quái phá cổng khi không còn con nào khác) | **≥ 5 / 81 ván cổng < 100** | 12 / 81 (chỉ ở 1–2 bé) |
+| Đứng yên | cổng về 0 ở 81 / 81 | 81 / 81 |
 
-**Chỉnh theo thứ tự:** cổng giữa > 95 thì thêm 1 quái phá cổng mỗi đợt (trần: một nửa số cận chiến của đợt); tới trần vẫn > 95 thì quái phá cổng đánh cổng gấp đôi. Cổng giữa < 40 hoặc «bé nhỏ» trượt thì bớt 1 quái phá cổng mỗi đợt, bắt đầu từ đợt 1. Thời gian giữa < 2,5 phút thì thêm 1 cận chiến mỗi bé mỗi đợt rồi đo lại.
+Đã dừng chỉnh số. **Chơi thử quan sát:**
+1. Quái có hình cổng đi tới: bé có nhận ra và quay lại chặn không.
+2. Cổng có tụt lần nào không (chơi 3 ván; đội 2–3 bé riêng), và bé có thấy mình đang giữ cổng không.
+3. Một bé cấp thấp: có ngã nhiều hay thua đến chán không.
+4. Một ván khoảng 2–4 phút: có quãng đứng chờ chán, hoặc dài quá không.
+5. Quái đi xuyên qua bé, đứng kẹt, nhảy chỗ: có trông lạ không.
 
 ## Phần 3 · «Giữ Đèn» (1.0.2) — mọi số CHƯA ĐO
 
@@ -435,6 +442,7 @@ Một bé: 16 × 2,5 + 2 × 4 = 48 s quái + 30 s boss = 78 s đánh; × 2 đi l
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.06 | 2027-01-02 | K-260101-224: mục 2.9 ghi số đang dùng, ngưỡng máy mới (PD-1037, 1039, 1040), 5 điều quan sát khi chơi thử | (PO) Mia |
 | v1.05 | 2027-01-02 | K-260101-218: +2.9 (quái phá cổng, nhịp nhóm, ngưỡng đo mới) theo PD-1029..1031 | (PO) Mia |
 | v1.04 | 2027-01-02 | K-260101-215: chỉnh số Giữ Cổng theo số đo (2.2, 2.3, thêm 2.8); ngưỡng cổng 30–80 chưa đạt | (BA) Kane |
 | v1.03 | 2027-01-02 | K-260101-200: quái cận chiến cũng đuổi ít nhất 3 s sau khi trúng đòn (2.2); giảm đòn trỏ AC-102-2-10, 2-11 (2.3) | (BA) Kane |
