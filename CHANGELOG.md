@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+
+- Kiểm thử 1.0.3: viết sẵn bài trình duyệt cho hệ, phản ứng hệ và Đố Vui (chưa chạy).
 - Sửa: tải lại trang hoặc vừa được làm chủ phòng mà trò đang chọn chưa mở trên máy mình thì phòng về chơi thường, nút 🚀 bấm được (trước đó mờ và kẹt).
 - Thêm bài kiểm trình duyệt cho hai ô vật phẩm và sửa bảy bài cũ theo luật mới (chưa chạy, chờ máy nhẹ).
 - Hai ô vật phẩm dễ hiểu hơn: dấu đổi món to và luôn sáng, số 0 không còn nền vàng, món đang gắn có dấu tích.
