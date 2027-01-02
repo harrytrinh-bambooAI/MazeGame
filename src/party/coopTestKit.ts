@@ -23,7 +23,7 @@ export const flush = async () => {
 };
 
 /** `who` = mã nhân vật từng máy (sảnh đặt `session.who`). */
-export async function rig(who: readonly (string | undefined)[] = []) {
+export async function rig(who: readonly (string | undefined)[] = [], levelId = LEVEL) {
   const net = new FakeNetwork();
   net.hostGraceMs = 2000;
   const now = { t: 1000 };
@@ -46,7 +46,7 @@ export async function rig(who: readonly (string | undefined)[] = []) {
     s.setReady(true);
     await flush();
   }
-  expect(sessions[0]!.start({ level: LEVEL, lv, seed: 'hai-den', seats: sums.map(baseOf) })).toBe(true);
+  expect(sessions[0]!.start({ level: levelId, lv, seed: 'hai-den', seats: sums.map(baseOf) })).toBe(true);
   await flush();
   const ctx: PartyContext[] = [];
   /** Tín hiệu thưởng `storyComplete` mỗi máy đưa tới app, như `MazeScene`. */
@@ -59,7 +59,7 @@ export async function rig(who: readonly (string | undefined)[] = []) {
     const info = partyInfoFromSession(s)!;
     const c = new PartyContext(s, info, info.party.map((ls) => s.room.members.find((m) => m.seat === ls)?.sum), clock);
     const seats = info.start.seats.map((b, k) => (c.isHost ? seatFromSummary(c.sums[k]!) : seatFromBase(b)));
-    const level = resolveLevel(content, LEVEL, lv, undefined, seats.length).level;
+    const level = resolveLevel(content, levelId, lv, undefined, seats.length).level;
     const opts: WorldOptions = { seed: info.start.seed, party: seats, foeRespawn: true, classKit: true, creepLive: true, ...(partyCoop(info, s.room, s.coop) ? { coopQuests: true } : {}) };
     ctx[i] = c;
     buildPartyWorld(level, content, opts, info.baseN, (w) => (c.host ? c.host.attach(w) : c.client!.attach(w)));
