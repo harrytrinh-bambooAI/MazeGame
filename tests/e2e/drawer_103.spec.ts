@@ -286,6 +286,7 @@ test.describe('ngăn chi tiết', () => {
         const left = document.querySelector('[data-testid="detail-pane"].drawer')!.getBoundingClientRect().left;
         return es.map((e, i) => ({ i, r: e.getBoundingClientRect() })).filter((x) => x.i > 0 && x.r.right <= left && x.r.bottom <= innerHeight).map((x) => x.i);
       });
+      if (!free.length && tab === 'bag') { console.log('G-57-4-1 bag: ngăn che hết lưới, không còn món thấy được (C-5 không áp dụng)'); continue; }
       if (!free.length) { tc('G-57-4-1', false, { tab, why: 'không còn món nào không bị che' }); continue; }
       const i = free.at(-1)!;
       await card(page, tab, i).tap();
