@@ -138,14 +138,11 @@ test.describe('nhiều máy', () => {
   });
 
   async function pair(browser: Browser, mageIsHost: boolean) {
-    const A = await player(browser, 'Bơ');
-    const B = await player(browser, 'Sữa');
-    const mage = mageIsHost ? A : B;
-    const id = await mageT3(mage.page);
-    await run(mage.page, `await app.endMaze?.(); await app.title?.();`).catch(() => {});
-    await mage.page.reload();
-    await mage.page.waitForFunction(() => !!window.__mca);
-    return { A, B, mage, id };
+    // Dựng Pháp Sư trong `setup` (trước khi vào sảnh).
+    const setup = async (p: Page) => void (await mageT3(p));
+    const A = await player(browser, 'Bơ', mageIsHost ? { setup } : {});
+    const B = await player(browser, 'Sữa', mageIsHost ? {} : { setup });
+    return { A, B, mage: mageIsHost ? A : B };
   }
 
   for (const mageIsHost of [true, false])

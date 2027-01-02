@@ -1275,12 +1275,16 @@ test.describe('nhiều máy', () => {
     await B.page.getByTestId('journey-party').tap();
     // «Chơi cùng» mở màn chọn đường (Ở nhà / Qua Internet) trước sảnh.
     await B.page.getByTestId('net-pick-lan').tap({ timeout: 20_000 }).catch(() => {});
+    // Đội đang ở Làng: phòng còn giữ hiện thành «↩ Về đội».
+    await B.page.getByTestId('return-team').first().tap({ timeout: 20_000 }).catch(() => {});
     await slow(B.page.getByTestId('lobby')).toBeVisible();
     await tapPlaza(A.page);
     await opened(A.page);
     await A.page.getByTestId('journey-party').tap();
     // «Chơi cùng» mở màn chọn đường (Ở nhà / Qua Internet) trước sảnh.
     await A.page.getByTestId('net-pick-lan').tap({ timeout: 20_000 }).catch(() => {});
+    // Đội đang ở Làng: phòng còn giữ hiện thành «↩ Về đội».
+    await A.page.getByTestId('return-team').first().tap({ timeout: 20_000 }).catch(() => {});
     await slow(A.page.getByTestId('lobby-start')).toBeVisible();
     await A.page.getByTestId('lobby-start').tap();
     for (const p of [A, B]) await p.page.waitForFunction(() => window.__mca!.party()?.net === 'ok' && window.__mca!.maze()?.world.level.id !== 'village', undefined, { timeout: 180_000 });
