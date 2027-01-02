@@ -29,6 +29,8 @@ export type LayerTile = 0 | 1 | 2;
 
 export interface LayersInstance extends MechanismInstance {
   bridges: LayerBridge[];
+  /** K-260101-46: tầng từng chỗ chủ phòng gửi theo ảnh mạng; đứng giữa cầu thì ô không đủ để suy ra. null = chưa ai lên cầu. */
+  up: number[] | null;
   /** Tầng hiện tại của anh hùng chỗ 0 (0 dưới, 1 trên) — giữ cho mã/giao diện cũ; mỗi bé có tầng riêng: `layerOf`. */
   readonly layer: number;
   layerOf(seat: number): number;
@@ -95,8 +97,15 @@ registerMechanism({
       if (kOf(last[s]!) === 2) layer[s] = 1;
     };
     for (const h of w.heroes) reset(h);
-    return {
+    /** Bám theo bước đi; bị dịch chuyển (kịch bản, hồi sinh, ảnh mạng nhảy) ra ngoài cầu khi đang ở tầng 1 → về tầng 0. */
+    const follow = (h: Hero) => {
+      sync(h);
+      const c = heroTile(h);
+      if (c !== last[h.seat] && kOf(c) === 0) reset(h);
+    };
+    const inst: LayersInstance = {
       bridges,
+      up: null,
       get layer() {
         return layer[0]!;
       },
@@ -117,11 +126,20 @@ registerMechanism({
       heroLayer: (_w, h) => layer[h.seat]!,
       heroSafe: (_w, h) => layer[h.seat] === 1 && kOf(last[h.seat]!) === 1,
       update(world) {
+        for (const h of world.heroes) follow(h);
+        const now = world.heroes.map((h) => layer[h.seat] ?? 0);
+        if (now.join() !== (inst.up ?? now.map(() => 0)).join()) inst.up = now;
+      },
+      // Máy khách không chạy `update`: tự bám bước đi; trên mặt cầu (hai tầng cùng ô) thì lấy tầng của chủ phòng.
+      netRefresh(world) {
         for (const h of world.heroes) {
-          sync(h);
-          // Bị dịch chuyển (kịch bản, hồi sinh…) ra ngoài cầu khi đang ở tầng 1 → về tầng 0.
+          follow(h);
+          const up = inst.up?.[h.seat];
           const c = heroTile(h);
-          if (c !== last[h.seat] && kOf(c) === 0) reset(h);
+          if (up !== undefined && kOf(c) === 1) {
+            layer[h.seat] = up;
+            last[h.seat] = c;
+          }
         }
       },
       onRespawn: (world, h) => {
@@ -134,5 +152,6 @@ registerMechanism({
         for (const h of world.heroes) reset(h);
       },
     };
+    return inst;
   },
 });

@@ -6,7 +6,7 @@
 import { Tile } from '../grid';
 import type { Spawn } from '../level';
 import { center, type World } from '../world';
-import { registerMechanism } from './registry';
+import { registerMechanism, type MechanismInstance } from './registry';
 
 export const CRYSTAL_ID = 'crystal';
 
@@ -14,6 +14,11 @@ export interface CrystalInstance {
   open: ReadonlySet<string>;
   /** Công tắc đang bật (spawn) — view vẽ cần gạt theo từng công tắc (chuỗi N: bật một nửa thì cửa còn đóng). */
   on: ReadonlySet<Spawn>;
+}
+
+/** K-260101-46: `onIds` = công tắc đang bật, đi theo ảnh mạng (`on` giữ tham chiếu spawn nên không gửi được); null = chưa ai gạt (hoặc chủ phòng bản cũ). */
+interface CrystalNet {
+  onIds: string[] | null;
 }
 
 interface CrystalSnap {
@@ -40,6 +45,7 @@ registerMechanism({
     const group = (s: { data?: Record<string, string | number> }) => String(s.data?.blocks ?? s.data?.opens);
     const keyOf = (s: Spawn, i: number) => s.id || `#${i}`;
     for (const d of doors) w.grid.set(d.tx, d.ty, Tile.Wall);
+    const onKeys = () => switches.flatMap((s, i) => (on.has(s) ? [keyOf(s, i)] : []));
 
     const allOn = (g: string) => switches.every((s) => group(s) !== g || on.has(s));
     const doorBusy = (world: World, g: string) =>
@@ -77,17 +83,24 @@ registerMechanism({
       return world.heroes.some((h) => !h.removed && h.state !== 'down' && Math.hypot(c.x - h.pos.x, c.y - h.pos.y) <= 40);
     };
 
-    return {
+    const inst: CrystalNet & CrystalInstance & MechanismInstance = {
       open,
       on,
+      onIds: null,
       // K-260101-25: ảnh mạng không mang `on` → máy khách tự theo dõi bước chân như chủ phòng (chỉ công tắc, cửa lấy từ ảnh).
+      // K-260101-46: chủ phòng đã gửi `onIds` thì lấy đúng theo đó (bé vào sau không thấy các lần gạt trước); cửa chờ đóng suy từ đó.
       netRefresh(world: World) {
-        for (const s of switches) {
+        const sent = inst.onIds && new Set(inst.onIds);
+        switches.forEach((s, i) => {
           const here = standing(world, s);
-          if (here && !occ.has(s)) on.has(s) ? on.delete(s) : on.add(s);
+          if (sent) sent.has(keyOf(s, i)) ? on.add(s) : on.delete(s);
+          else if (here && !occ.has(s)) on.has(s) ? on.delete(s) : on.add(s);
           if (here) occ.add(s);
           else occ.delete(s);
-        }
+        });
+        if (!sent) return;
+        pending.clear();
+        for (const g of open) if (!allOn(g)) pending.add(g);
       },
       update(world: World) {
         const fresh = primed;
@@ -102,9 +115,11 @@ registerMechanism({
           const g = group(s);
           if (on.has(s)) {
             on.delete(s);
+            inst.onIds = onKeys();
             closeGroup(world, g);
           } else {
             on.add(s);
+            inst.onIds = onKeys();
             if (allOn(g) && !open.has(g)) {
               openGroup(world, g);
               world.emit({ type: 'hint', text: 'crystal_door' });
@@ -130,7 +145,7 @@ registerMechanism({
       snapshot: () => {
         const simple = pending.size === 0 && switches.every((s) => on.has(s) === open.has(group(s)));
         if (simple) return [...open];
-        const snap: CrystalSnap = { open: [...open], on: switches.flatMap((s, i) => (on.has(s) ? [keyOf(s, i)] : [])), pending: [...pending] };
+        const snap: CrystalSnap = { open: [...open], on: onKeys(), pending: [...pending] };
         return snap;
       },
       restore(world: World, data: unknown) {
@@ -149,6 +164,7 @@ registerMechanism({
             for (const s of switches) if (group(s) === g) on.add(s);
             openGroup(world, g, true);
           }
+          if (on.size) inst.onIds = onKeys();
           return;
         }
         const d = data as CrystalSnap;
@@ -158,7 +174,9 @@ registerMechanism({
         });
         for (const g of d.open) openGroup(world, g, true);
         for (const g of d.pending) pending.add(g);
+        inst.onIds = onKeys();
       },
     };
+    return inst;
   },
 });

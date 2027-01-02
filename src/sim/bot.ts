@@ -1,6 +1,7 @@
 // Bot tự chơi (kiểm thử màn chơi): đi theo BFS tới mục tiêu gần nhất (chìa → cửa → rương → lối thoát),
 // đánh quái chặn đường. Không gian lận: dùng đúng HeroInput như người chơi.
 import type { Enemy } from './enemy';
+import type { Hero } from './hero';
 import { isComplete, questLogic } from './quests';
 import { Grid, Tile, TILE, type Vec } from './grid';
 import type { HeroInput } from './types';
@@ -66,24 +67,29 @@ export class Bot {
     return this.w.heroes[this.seat]!;
   }
 
+  /** Bạn đang đi cứu: đã nhận thì đi tới cùng (K-260101-113: xét lại ranh 12 ô mỗi bước thì đường vòng làm bot đi qua đi lại). */
+  private rescuing: Hero | null = null;
+
   /** Bạn đồng đội đang ngã gần nhất (đội ≥ 2): bot chạy tới đứng sát và giữ nút cứu. */
   private reviveStep(): HeroInput | null {
     const w = this.w;
     const h = this.h;
     if (w.partyN < 2) return null;
-    let best: { x: number; y: number } | null = null;
-    let bd = 12 * TILE;
-    for (const o of w.heroes) {
-      if (o === h || o.state !== 'down' || o.removed) continue;
-      const d = Math.hypot(o.pos.x - h.pos.x, o.pos.y - h.pos.y);
-      if (d < bd) {
-        bd = d;
-        best = o.pos;
-      }
+    const dist = (o: Hero) => Math.hypot(o.pos.x - h.pos.x, o.pos.y - h.pos.y);
+    const down = (o: Hero) => o !== h && o.state === 'down' && !o.removed;
+    let mate = this.rescuing && down(this.rescuing) ? this.rescuing : null;
+    if (!mate) {
+      let near = 12 * TILE;
+      for (const o of w.heroes) if (down(o) && dist(o) < near) (near = dist(o)), (mate = o);
     }
-    if (!best) return null;
+    this.rescuing = mate;
+    if (!mate) return null;
+    const best = mate.pos;
+    const bd = dist(mate);
     if (bd <= REVIVE_RANGE * 0.8) return { mx: 0, my: 0, attack: false, interact: false, revive: true };
     const step = this.bfsNext([{ tx: Grid.tileOf(best.x), ty: Grid.tileOf(best.y) }], true);
+    // Ngoài 12 ô mà hết đường (cửa vừa đóng) → thôi, đừng húc tường mãi.
+    if (!step && bd >= 12 * TILE) return (this.rescuing = null);
     const aim = step && step.dist > 0 ? step.next : best;
     const dx = aim.x - h.pos.x;
     const dy = aim.y - h.pos.y;
