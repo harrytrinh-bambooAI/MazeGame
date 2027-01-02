@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bản tải nhẹ hơn khoảng 27 MB: nén lại hình PNG, từng điểm ảnh giữ nguyên; lần dựng hình sau cũng nén kiểu này (K-260101-449).
 - Thêm bài tự kiểm cho 1.0.3: Kích Phép tầng 3, tắt tầng 4, câu thẻ khoá, hình bé theo giới, hệ mặc định tắt (K-260101-444).
 - Lối Phép tầng 3: cứ 2 lần tung chiêu phép kia mới tự bắn; đồng hồ trên góc đếm đúng từng lần, chơi chung hai máy thấy như nhau.
 - Bộ đo cân bằng thêm phép đo đợt quái thường và thử số Lối, dùng để soát sức đánh của Pháp Sư (game chưa đổi).
