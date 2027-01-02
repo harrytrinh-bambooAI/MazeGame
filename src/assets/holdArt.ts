@@ -49,6 +49,12 @@ function frameBox(f: IconFrame, w: number): HTMLDivElement {
   return s;
 }
 
+/** Một khung atlas rộng `w`; null = chưa tải. */
+export function holdPic(name: string, w: number): HTMLDivElement | null {
+  const f = iconFrames.get(name);
+  return f ? frameBox(f, w) : null;
+}
+
 /**
  * Vật phải giữ. `small`: icon `<gate|lamp>_icon_<mức>` (`w`×`2w`) cho khung HUD và đĩa báo; không thì hình to cho bảng kết quả:
  * cổng `w`×`4w`, Đèn Trụ một khung 128×168.

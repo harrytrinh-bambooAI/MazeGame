@@ -1,6 +1,7 @@
 // «Giữ Cổng» (US-102, mẫu GIU-CONG-HUD-102 mục 5): phần thuần của HUD trong ván. Chỉ đọc ảnh chụp cơ chế `hold`.
 import type { Content } from '@/content';
-import { holdRushers, holdWave } from '@/sim/holdMap';
+import type { HoldMode } from '@/domain/race';
+import { holdDoor, holdNumbers, holdRushers, holdWave } from '@/sim/holdMap';
 import { gateStage, type HoldLine } from '@/domain/holdGate';
 import type { HoldInstance } from '@/sim/mechanisms/hold';
 
@@ -15,20 +16,40 @@ export interface NextFoe {
 const ROLE_ORDER = ['melee', 'ranged', 'shield'];
 
 /** Loại quái của đợt sắp tới (chuẩn bị: đợt này; đang đánh: đợt kế), không kèm số. */
-export function nextFoes(content: Content, regionId: string, s: Snap): NextFoe[] {
+export function nextFoes(content: Content, regionId: string, s: Snap, mode: HoldMode = 'gate'): NextFoe[] {
   if (s.ph !== 'prep' && s.ph !== 'wave') return [];
   const at = s.ph === 'prep' ? s.wave : s.wave + 1;
-  const counts = content.hold.waves[String(s.size)]?.[at];
-  if (!counts) return [{ enemy: content.hold.enemyByRegion[regionId]![0]!, boss: true }];
+  const numbers = holdNumbers(content, mode);
+  const counts = numbers.waves[String(s.size)]?.[at];
+  if (!counts) return [{ enemy: numbers.enemyByRegion[regionId]![0]!, boss: true }];
   const rank = (id: string) => ROLE_ORDER.indexOf(content.enemies.get(id)?.role ?? '');
-  const melee = content.hold.enemyByRegion[regionId]![0]!;
-  const rush = Math.min(holdRushers(content, s.size, at), counts[0]!);
-  return [...new Set(holdWave(content, regionId, s.size, at).flat())]
+  const melee = numbers.enemyByRegion[regionId]![0]!;
+  const rush = Math.min(holdRushers(content, s.size, at, mode), counts[0]!);
+  return [...new Set(holdWave(content, regionId, s.size, at, mode).flat())]
     .sort((a, b) => rank(a) - rank(b))
     .flatMap((enemy): NextFoe[] => {
       if (enemy !== melee || !rush) return [{ enemy }];
       return rush < counts[0]! ? [{ enemy }, { enemy, rush: true }] : [{ enemy, rush: true }];
     });
+}
+
+export interface NextSide {
+  /** Cửa A nằm bên trái map, cửa B bên phải. */
+  side: 'L' | 'R';
+  enemy: string;
+  boss?: true;
+}
+
+/** «Giữ Đèn» (PD-1051): phía của nhóm quái sẽ ra kế tiếp; null = không còn nhóm nào (ẩn mũi). */
+export function nextSide(content: Content, regionId: string, s: Snap & Pick<HoldInstance, 'sent'>): NextSide | null {
+  if (s.ph !== 'prep' && s.ph !== 'wave') return null;
+  const numbers = holdNumbers(content, 'lamp');
+  const boss = !numbers.waves[String(s.size)]?.[s.wave];
+  const group = s.ph === 'prep' ? 0 : s.sent;
+  const enemy = boss ? (s.ph === 'prep' ? numbers.enemyByRegion[regionId]![0] : undefined) : holdWave(content, regionId, s.size, s.wave, 'lamp')[group]?.[0];
+  if (!enemy) return null;
+  const side = holdDoor(numbers, s.size, s.wave, group, 2) === 0 ? 'L' : 'R';
+  return boss ? { side, enemy, boss: true } : { side, enemy };
 }
 
 const LEVELS = ['whole', 'cracked', 'breaking'];
