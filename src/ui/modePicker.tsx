@@ -33,7 +33,7 @@ export interface ModePickerProps {
   on: Parameters<typeof appModes>[1];
   value: string | null;
   /** US-103-PHAN-KHOA: trò chưa mở (`soonModes`) — thẻ khoá đứng sau, bấm nghe câu hẹn, không bao giờ được chọn. */
-  soon?: readonly ModeDef[] | undefined;
+  soon?: readonly (ModeDef & { lockLine?: string })[] | undefined;
   onPick: (m: ModeDef) => void;
   /** Đang đếm 3-2-1 hoặc đang trong ván: thẻ xám + 🔒, chạm không đổi. */
   locked?: boolean;
@@ -69,7 +69,7 @@ export function ModePicker({ modes, on, value, onPick, locked, party = 0, childr
     <div class="mp">
       <div class="mp-cards" role="radiogroup" aria-label="Chọn cách chơi" style={{ '--n': Math.min(cards.length, MODE_PAGE) }}>
         {cards.slice(p * MODE_PAGE, (p + 1) * MODE_PAGE).map((m) => !shown.includes(m) ? (
-          <button key={m.id} type="button" data-nav role="radio" class="mp-card is-locked" data-testid={`mode-card-${m.id}`} aria-label={`${m.name}, chưa mở`} aria-checked={false} {...lockAttrs(SOON_MODE)}>
+          <button key={m.id} type="button" data-nav role="radio" class="mp-card is-locked" data-testid={`mode-card-${m.id}`} aria-label={`${m.name}, chưa mở`} aria-checked={false} {...lockAttrs(soon.find((x) => x.id === m.id)?.lockLine ?? SOON_MODE)}>
             <ModePic art={m.card} icon={m.icon} />
             <span class="mp-n">👤 {seatText(m)}</span>
             <span class="mp-lb">

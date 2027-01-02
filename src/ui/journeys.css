@@ -66,7 +66,8 @@
 .jn-arrow { flex: none; color: var(--cyan); font-size: 20px }
 .jn-new { position: absolute; top: -8px; left: 14px; background: var(--orange); color: #14122b; font-style: normal; font-weight: 900; font-size: 12px; padding: 1px 8px; border-radius: 999px }
 .jn-card.jlocked, .jn-card:disabled { color: var(--muted); opacity: 1 }
-.jn-card.jlocked .jn-ico { filter: grayscale(1); opacity: .8 }
+.jn-card.jlocked .jn-ico { filter: grayscale(1); opacity: .6 }
+.jn-row[aria-disabled='true'] .mp-pic, .jn-diff[aria-disabled='true'] .sk { filter: grayscale(1); opacity: .6 }
 .jn-card.nudge { border-color: var(--orange); box-shadow: 0 0 0 3px color-mix(in srgb, var(--orange) 40%, transparent) }
 @media (prefers-reduced-motion: no-preference) {
   .jn-go { animation: jn-pulse 1.8s ease-in-out infinite }

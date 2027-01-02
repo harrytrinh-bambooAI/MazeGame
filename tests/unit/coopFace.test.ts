@@ -210,16 +210,23 @@ describe('N4 · sảnh của đội trưởng', () => {
     await l.open();
     expect((l.one('RoomPanel')!['soon'] as { id: string }[]).map((m) => m.id)).toContain('coop');
   });
-  it('PD-1098: bạn thiếu hẳn `coop`: Hai Đèn ẩn thẻ như cũ; đang ở Mỏ thì giữ thẻ Xe Mỏ, 🚀 mờ', async () => {
+  it('PD-1154 (AC-103K-2-4): bạn thiếu hẳn `coop` → vẫn giữ thẻ Hai Đèn, 🚀 mờ, không câu hẹn, không dựng ván', async () => {
     const l = await lobbyWith([FOREST, MINE], { guestCoop: false, guestModes: [] });
     await l.open();
-    expect((l.one('RoomPanel')!['on'] as { coop: boolean }).coop).toBe(false);
+    expect((l.one('RoomPanel')!['on'] as { coop: boolean }).coop).toBe(true);
+    expect((l.one('RoomPanel')!['soon'] as { id: string }[]).map((m) => m.id)).not.toContain('coop');
     await l.closePanel();
-    await l.pickRegion('crystal_mine'); // đang 🌀, chọn Mỏ trước
     await l.pickCoop();
-    expect(pickedMode(l)!.name).toBe('Xe Mỏ Hộ Tống');
+    expect(pickedMode(l)!.name).toBe('Hai Đèn');
     expect(l.startButton()!['aria-disabled']).toBe(true);
     expect(l.start()).toBeNull();
+  });
+  it('C9 (PD-1154): nhiệm vụ mở không nằm ở vùng đội trưởng đã mở → thẻ 🔦 khoá, nói cách mở vùng gần nhất', async () => {
+    const l = await lobbyWith([FOREST, MINE], { unlocked: [], coopOpen: ['coop_mine'] });
+    await l.open();
+    const soon = (l.one('RoomPanel')!['soon'] as { id: string; lockLine?: string }[]).find((m) => m.id === 'coop')!;
+    expect(soon.lockLine).toMatch(/^Hạ 👑 .+ để mở$/);
+    expect((l.one('RoomPanel')!['on'] as { coop: boolean }).coop).toBe(false);
   });
   it('bạn có `coop` nhưng thiếu `qmine`: thẻ giữ, 🚀 mờ', async () => {
     const l = await lobbyWith([FOREST, MINE], { guestModes: [] });

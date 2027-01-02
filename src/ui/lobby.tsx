@@ -11,7 +11,7 @@ import { HERO_GATE } from '@/domain/commands/heroCommands';
 import { defaultLanUrl, LAN_ENABLED, LanSession, LAST_KIND_KEY, netChoices, probeLanPing, type Endpoint, type RelayKind, type SavedSeat } from '@/net/session';
 import { ensurePair } from '@/assets/pairs';
 import { lookOf, profileAtlas, kidOf, portraitFrame, type Kid } from '@/domain/character/look';
-import { CODE_LEN, CODE_LEN_INTERNET, COOP_FLAG, VILLAGE_REGION, type HeroProfile, type RoomCard, type SeatSummary, type StartInfo } from '@/net/protocol';
+import { CODE_LEN, CODE_LEN_INTERNET, VILLAGE_REGION, type HeroProfile, type RoomCard, type SeatSummary, type StartInfo } from '@/net/protocol';
 import { createPartyContext } from '@/party/context';
 import { pingLevel, PING_BARS } from '@/party/pingLevel';
 import { baseOf, buildSummary, classesForParty, classHostLock, classRoomLock, cls2ForParty, cls3ForParty, cls4ForParty, coopForParty } from '@/party/summary';
@@ -698,8 +698,8 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
   const openTeam = app.content.coopQuests.filter((q) => questOpen(q.id));
   const coopPlaces = coopRegions(openTeam, regions);
   const coopQ = coopAt(openTeam.filter((q) => coopPlaces.some((r) => r.id === q.region)), region);
-  // PD-1098: nhiệm vụ có cờ riêng thì giữ thẻ, bạn thiếu cờ chỉ làm 🚀 mờ + 🔒🔄; «Hai Đèn» vẫn ẩn thẻ (PD-897).
-  const coopShow = !!coopQ && isLead && (coopQ.peer !== COOP_FLAG || coopForParty(roomNow.count?.party ?? roomNow.members.filter((m) => !m.away).map((m) => m.seat), roomNow, s.coop)); // đang đếm: chỉ xét nhóm đã chốt, bạn thiếu cờ nối lại không làm đổi trò
+  // PD-1154: bạn thiếu cờ (kể cả Hai Đèn) vẫn giữ thẻ, chỉ 🚀 mờ + 🔒🔄 (thay phần ẩn của PD-897).
+  const coopShow = !!coopQ && isLead;
   // AC-103K-2-2: trò giữ lại từ phòng trước mà máy này không còn mở → về 🌀, không thẻ khoá nào được chọn sẵn.
   const shutPick = app.content.modes.some((m) => m.id === pickId && soonModes([m], modeFlags(app)).length > 0);
   const myId = shutPick || (pickId === 'coop' && !coopShow) ? baseId : pickId;
@@ -922,6 +922,12 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
     if (coopOn && !openTeam.some((q) => q.region === r.id)) return [[r.id, SOON_PART]];
     return regions.includes(r) ? [] : [[r.id, openRegionLine(app.content.regions, r.id)]];
   }));
+  // C9: có nhiệm vụ mở nhưng không ở vùng đội trưởng đã mở → thẻ 🔦 khoá, nói cách mở vùng gần nhất.
+  const farMap = coopQ ? undefined : coopRegions(openTeam, [...maps].sort((a, b) => a.index - b.index))[0];
+  const soonOf = (list: typeof app.content.modes) => [
+    ...soonModes(list, modeFlags(app)),
+    ...(farMap ? list.filter((m) => m.id === 'coop' && app.coop).map((m) => ({ ...m, lockLine: openRegionLine(app.content.regions, farMap.id) })) : []),
+  ];
   const picked = leadPick ? modeOfPick(app.content.modes, leadPick) : null;
   const leadMode = picked && coopFace(picked, faceQ);
   const partyMembers = started ? room.members.filter((m) => room.party.includes(m.seat)) : room.members;
@@ -1120,7 +1126,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
         <CreateRoom
           lock={createLock}
           setLock={setCreateLock}
-          board={{ modes: capModes(app.content.modes, app.partyCap).map((m) => coopFace(m, coopQ)), on: modeFlags(app), soon: soonModes(capModes(app.content.modes, app.partyCap), modeFlags(app)), value: pickId, onPick: (m) => choose(m.id), readAloud }}
+          board={{ modes: capModes(app.content.modes, app.partyCap).map((m) => coopFace(m, coopQ)), on: { ...modeFlags(app), coop: !!coopQ }, soon: soonOf(capModes(app.content.modes, app.partyCap)), value: pickId, onPick: (m) => choose(m.id), readAloud }}
           onCancel={() => (choose('free'), setCreating(false))}
           onCreate={(p) => {
             setCreating(false);
@@ -1162,7 +1168,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
           onMode={choose}
           regions={[...placeOpts, ...shutMaps]}
           locks={locks}
-          soon={soonModes(roomModes, modeFlags(app))}
+          soon={soonOf(roomModes)}
           region={coopOn ? coopQ!.region : isLead ? region : (leadRegion ?? '')}
           coopPlaces={coopOn ? coopMaps : undefined}
           coopZoom={(r) => coopFace(capModes(app.content.modes, cap).find((m) => m.id === 'coop')!, coopAt(app.content.coopQuests, r.id))}

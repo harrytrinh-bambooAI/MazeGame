@@ -84,8 +84,8 @@ export function RaceHub({ app, regionId, onClose }: { app: App; regionId: string
         <div class="race-bar">
           <h2>🏁 {region.name}</h2>
           <span class="grow" />
-          {/* US-103-PHAN-KHOA L7: 1.1.0. Icon tạm, CHỜ HÌNH của Dom. */}
-          <SoonTile testid="race-record" icon="🏆" name="Đua Kỷ Lục" line={SOON_MODE} />
+          {/* US-103-PHAN-KHOA L7: 1.1.0. */}
+          <SoonTile testid="race-record" icon={<img src="ui/modes/record_card.webp" alt="" draggable={false} />} name="Đua Kỷ Lục" line={SOON_MODE} />
           <button class="btn ghost race-icon-btn" data-nav aria-label="Quay lại" data-testid="race-back" onClick={onClose}>
             ◀
           </button>

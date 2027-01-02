@@ -9,6 +9,18 @@ export const appModes = (modes: readonly ModeDef[], on: Partial<Record<NonNullab
 /** US-103-PHAN-KHOA: trò máy này chưa mở (chưa ra mắt hoặc cờ tắt) → thẻ khoá, đứng sau các thẻ mở. */
 export const soonModes = (modes: readonly ModeDef[], on: Parameters<typeof appModes>[1]): ModeDef[] => modes.filter((m) => !appModes([m], on).length);
 
+/** PD-1156: công tắc trên đường dẫn — `=0` là tắt, có tham số (trống hoặc giá trị khác) là bật; không có thì theo bản phát hành. */
+export const switchOn = (search: string, name: string, released = false): boolean => {
+  const v = new URLSearchParams(search).get(name);
+  return v === null ? released : v !== '0';
+};
+
+/** Bảng công tắc thử của App. Chế độ đã phát hành (`open` trong modes.json) tự bật, không cần tham số. */
+export const appSwitches = (search: string, modes: readonly ModeDef[]) => {
+  const mode = (id: string) => switchOn(search, id, modes.some((m) => m.id === id && m.open));
+  return { gate: mode('gate'), lamp: mode('lamp'), quiz: mode('quiz'), petPick: switchOn(search, 'petpick'), party6: switchOn(search, 'party6') };
+};
+
 /** K-310: công tắc riêng từng nhiệm vụ đội (`open` trong coopQuests.json). `?coop` mở hết để thử; `?coop=0` tắt hết. */
 export const openQuests = (quests: readonly { id: string; open?: boolean }[], search: string): ReadonlySet<string> => {
   const v = new URLSearchParams(search).get('coop');

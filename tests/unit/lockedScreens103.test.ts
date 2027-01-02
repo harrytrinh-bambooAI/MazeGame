@@ -114,8 +114,8 @@ describe('AC-103K-4-4 · Trấn Phái tầng 4', () => {
 
 describe('L7 / L8 · mỗi thứ một ô', () => {
   it('Đua Kỷ Lục ở màn Đua, học chéo ở Kho chiêu, dùng khuôn chung', () => {
-    expect(readFileSync('src/ui/race.tsx', 'utf8')).toMatch(/<SoonTile testid="race-record"[^>]*name="Đua Kỷ Lục" line=\{SOON_MODE\}/);
-    expect(readFileSync('src/ui/kitVault.tsx', 'utf8')).toMatch(/<SoonTile testid="kit-cross"[^>]*line=\{SOON_PART\}/);
+    expect(readFileSync('src/ui/race.tsx', 'utf8')).toMatch(/<SoonTile testid="race-record"[\s\S]{0,200}?name="Đua Kỷ Lục" line=\{SOON_MODE\}/);
+    expect(readFileSync('src/ui/kitVault.tsx', 'utf8')).toMatch(/<SoonTile testid="kit-cross"[\s\S]{0,200}?line=\{SOON_PART\}/);
   });
 });
 

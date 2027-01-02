@@ -223,7 +223,7 @@ export function Journeys({ app, character, onBack, onRace, onParty, partyLive }:
           <div class="jn-rows">
             {rows.map(({ quest: q, status, need }) => {
               const target: RewardTarget = { kind: 'side', quest: q };
-              const how = status === 'need_level' ? levelLine(q.minLevel) : status === 'need_prereq' ? PREREQ_LINE : null;
+              const how = status === 'need_level' || status === 'need_prereq' ? (character.level < q.minLevel ? levelLine(q.minLevel) : PREREQ_LINE) : null; // PD-1159: thiếu cấp nói trước
               return (
                 <button key={q.id} class={`jn-row ${status}`} data-nav data-testid={`story-start-${q.id}`} disabled={status === 'done' && !('flag' in q)} title={need ? `Xong "${need}" trước` : undefined} aria-label={`${q.title} · ${rewardShort(rewardRowOf(content, character, target))}${status === 'need_level' ? ` · cần cấp ${q.minLevel}` : need ? ` · xong ${need} trước` : ''}`} {...(how ? lockAttrs(how) : { onClick: () => app.startStory(character.id, q.id) })}>
                   {'flag' in q && <ModePic art={coopCardArt(q.id)} icon="🤝" />}

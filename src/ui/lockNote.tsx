@@ -1,5 +1,6 @@
 // US-103-PHAN-KHOA (PD-1146..1151): MỘT khuôn cho mọi thẻ / nút / ô khoá. Nút không `disabled` (bàn phím, tay cầm vẫn tới),
 // bấm thì hiện một thông báo và đọc câu. Chỗ nào khoá chỉ cần `lockAttrs(câu)` + lớp `is-locked`; ô khoá lẻ dùng `SoonTile`.
+import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import { speech } from '@/app/speech';
@@ -34,7 +35,7 @@ export const lockAttrs = (text: string) => ({
 });
 
 /** Ô khoá lẻ cho phần chưa có gì phía sau (Đua Kỷ Lục, học chéo). */
-export function SoonTile({ testid, icon, name, line: text, class: cls }: { testid: string; icon: string; name: string; line: string; class?: string }) {
+export function SoonTile({ testid, icon, name, line: text, class: cls }: { testid: string; icon: ComponentChildren; name: string; line: string; class?: string }) {
   return (
     <button type="button" data-nav class={`soon-tile is-locked${cls ? ` ${cls}` : ''}`} data-testid={testid} aria-label={`${name}, chưa mở`} {...lockAttrs(text)}>
       <span class="lock-dim" aria-hidden="true">{icon}</span>

@@ -105,7 +105,7 @@ export interface RoomPanelProps {
   /** Số bé đang trong phòng. */
   party: number;
   /** US-103-PHAN-KHOA: trò chưa mở (thẻ khoá ở màn A) và vùng khoá → câu khi bấm (màn B). */
-  soon?: readonly ModeDef[] | undefined;
+  soon?: readonly (ModeDef & { lockLine?: string })[] | undefined;
   locks?: ReadonlyMap<string, string> | undefined;
   /** Nhiệm vụ đội đang chọn (`modeId` = coop): chỉ các vùng này, màn phóng to theo nhiệm vụ của vùng. */
   coopPlaces?: readonly RegionDef[] | undefined;

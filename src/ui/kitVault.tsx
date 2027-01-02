@@ -97,8 +97,8 @@ export function KitVault({ app, c, inMaze, qty, initialPick }: { app: App; c: Ch
             {combat.cdr > 0 && <li title="Giảm hồi chiêu">⏱ <b>−{pct(combat.cdr)}</b></li>}
           </ul>
         )}
-        {/* US-103-PHAN-KHOA L8: một ô, không liệt kê chiêu. Icon tạm, CHỜ HÌNH của Dom. */}
-        <SoonTile testid="kit-cross" icon="🎓" name="Học chéo" line={SOON_PART} />
+        {/* US-103-PHAN-KHOA L8: một ô, không liệt kê chiêu. */}
+        <SoonTile testid="kit-cross" icon={<Icon atlas="icons_skills" frame="kit_cross_learn" size={32} />} name="Học chéo" line={SOON_PART} />
       </div>
       <p class="muted small kit-hint" data-testid="kit-hint">
         {inMaze ? 'Đổi chiêu ở làng.' : picked ? `Chạm ô 1, 2 hoặc 3 để đặt ${picked.skill.name.split(' ·')[0]}.` : 'Chạm một chiêu, rồi chạm ô cần thay.'}
