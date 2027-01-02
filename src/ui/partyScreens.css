@@ -33,6 +33,11 @@
 .victory.p6 .vic-mates.can-kick .vic-name { display: none }
 .victory.p6 .vic-mate .party-ctl.kick { position: static; transform: none; margin: 0; border: 0; background: transparent; min-width: 44px; min-height: 44px }
 .victory.p6 .vic-mate .party-ask { position: absolute; inset: 0; justify-content: center; align-items: center; background: #1c2045; border-radius: 10px; z-index: 2; gap: 0 }
+.victory.p6 .vic-mates .vic-face .seat-no { left: -5px } /* -7 px thì lấn ô bên trái 1 px */
+/* Đang hỏi mời ra: ✔✖ phủ ô, nên số ghế nhảy lên mép trên và ô viền màu ghế → bé vẫn thấy đang mời ai. */
+.victory.p6 .vic-mate:has(.party-ask) { box-shadow: 0 0 0 3px var(--st) }
+.victory.p6 .vic-mate:has(.party-ask) .vic-face { position: static }
+.victory.p6 .vic-mate:has(.party-ask) .seat-no { left: 50%; top: -18px; transform: translateX(-50%); z-index: 3; width: 14px; height: 14px; border-width: 1px; font-size: 13px; line-height: 14px }
 .victory.p6 .vic-crown { top: -12px; left: 62%; font-size: 17px }
 .victory.p6 .vic-lock { right: auto; left: 28px; bottom: 1px; font-size: 18px }
 .victory.p6 .vic-left, .victory.p6 .vic-right { gap: 7px; padding-top: 0; justify-content: center; min-height: 0 }
