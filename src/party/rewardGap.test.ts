@@ -2,7 +2,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SimEvent } from '@/sim/types';
 import type { World } from '@/sim/world';
+import { wireBytes } from '@/net/connection';
 import { flush, rig } from './coopTestKit';
+import { RewardLog } from './rewardLog';
+import { MAX_SNAP_BYTES } from './snapSplit';
 
 type Rig = Awaited<ReturnType<typeof rig>>;
 const at = (w: World) => ({ x: w.heroes[0]!.pos.x, y: w.heroes[0]!.pos.y });
@@ -11,6 +14,7 @@ const REWARDS: Record<string, (w: World) => SimEvent> = {
   'quà trùm + mở cổng': (w) => ({ type: 'bossDefeated', bossId: 'moss_bear', spawnId: 'boss', level: 5, ...at(w), credit: w.creditSeats(at(w)) }),
   'hợp đồng / bước Lời Nhắn': (w) => ({ type: 'questComplete', questId: 'q1', templateId: 't', difficulty: 'medium', name: 'Hợp đồng', credit: w.creditSeats(at(w)) }),
   rương: (w) => ({ type: 'chestOpened', spawnId: 'c1', treasure: false, ...at(w) }),
+  'EXP quái': (w) => ({ type: 'enemyDefeated', uid: 999, enemyId: 'x', spawnId: 'm1:r2', level: 5, elite: false, ...at(w), credit: w.creditSeats(at(w)) }),
 };
 const NAMES = Object.keys(REWARDS);
 const TYPES = ['bossDefeated', 'questComplete', 'chestOpened', 'enemyDefeated'];
@@ -95,5 +99,28 @@ describe('thưởng rơi đúng khe đứt mạng', () => {
     const boss = r.seen[1]!.find((e) => e !== 'END' && e.type === 'bossDefeated') as Extract<SimEvent, { type: 'bossDefeated' }> | undefined;
     expect(boss?.credit ?? []).not.toContain(1);
     expect(paid(r, 1)).toContain('chestOpened');
+  });
+});
+
+describe('sổ thưởng', () => {
+  const kill = (k: number): SimEvent => ({ type: 'enemyDefeated', uid: k, enemyId: 'slime_green_forest', spawnId: `forest_m${k}:r12`, level: 12, x: 1234, y: 5678, elite: false, seat: 2, credit: [0, 1, 2, 3, 4, 5], rewardPct: 35, noLoot: true });
+
+  it('có trần và vừa một tin; đầy thì bỏ quái cũ trước, quà trùm và rương còn nguyên', () => {
+    const log = new RewardLog();
+    log.note([{ type: 'chestOpened', spawnId: 'c1', x: 0, y: 0, treasure: false }], 6);
+    for (let k = 0; k < 300; k++) log.note([kill(k)], 6);
+    const out = log.dump();
+    expect(out[0]!.e['type']).toBe('chestOpened');
+    expect(out.length).toBeLessThanOrEqual(80);
+    expect(out.at(-1)!.e['uid']).toBe(299);
+    expect(wireBytes(JSON.stringify({ t: 'm', d: { k: 'end', why: 'win', rw: out }, to: 'all' }))).toBeLessThanOrEqual(MAX_SNAP_BYTES);
+  });
+
+  it('bé vào sau (ghế chưa có lúc thưởng) không nhận bù', () => {
+    const log = new RewardLog();
+    log.later([{ n: 2, e: kill(1) as unknown as Record<string, unknown> }], 2);
+    expect(log.take()).toEqual([]);
+    log.later([{ n: 3, e: kill(1) as unknown as Record<string, unknown> }], 2);
+    expect(log.take()).toHaveLength(1);
   });
 });

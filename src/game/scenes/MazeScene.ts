@@ -1204,6 +1204,8 @@ export class MazeScene extends Phaser.Scene {
     const seat = 'seat' in ev && typeof ev.seat === 'number' ? ev.seat : undefined;
     const mine = seat === undefined || seat === this.mySeat;
     const actor = this.world.heroes[seat ?? this.mySeat] ?? this.world.hero;
+    // TECH-103: quái gửi bù sau khi nối lại đến cả loạt → chỉ trao thưởng, không dồn tiếng / rung.
+    const replay = 'replay' in ev && ev.type === 'enemyDefeated';
     // Cỗ máy (US-091-13/15): đòn của mình gộp số ×N + hạt có trần; sự kiện `eng` của bạn vẽ lại từ n/p. Không qua CombatFeel (không rung / khựng).
     if (ev.type === 'enemyHit' && ev.eng) {
       const ch = app.character;
@@ -1214,12 +1216,12 @@ export class MazeScene extends Phaser.Scene {
       const ch = app.character;
       const st = ev.s === this.mySeat && ch ? engineStyleOf(app.content, ch.classId, ch.flags) : prof ? engineStyleOf(app.content, prof.cls as ClassId) : null;
       if (st && ev.n > 0) this.engineFx.remote(ev, st);
-    } else if (!(ev.type === 'bossHit' && ev.eng)) this.feel.onEvent(ev, mine, actor);
+    } else if (!(ev.type === 'bossHit' && ev.eng) && !replay) this.feel.onEvent(ev, mine, actor);
     // Tiếng đánh / trúng / nhặt / cảnh báo theo sự kiện (US-AUD-03, hàm thuần `eventSfx`).
     // Vật nhiệm vụ chung đội (PD-475): mọi máy báo HUD vẽ chip "ai nhặt" (HUD tự lọc n=1 / sự kiện không phải nhặt).
     if (ev.type === 'keyTaken' || ev.type === 'questProgress') this.events.emit('teamPickupEv', ev);
     const cue = eventSfx(ev.type, actor.ranged);
-    if (cue) sfx.play(cue);
+    if (cue && !replay) sfx.play(cue);
     switch (ev.type) {
       case 'heroAttack': {
         if (mine) app.coach.signal('attack');
@@ -1409,7 +1411,7 @@ export class MazeScene extends Phaser.Scene {
         sfx.clang();
         break;
       case 'enemyDefeated':
-        sfx.defeat();
+        if (!replay) sfx.defeat();
         fx.clearTelegraphsAt(ev.x, ev.y); // nổ mảnh lớn: CombatFeel
         // Chơi chung: EXP/rơi đồ chỉ cho các bé được ghi công (còn đứng gần + bé hạ); mỗi máy tự nhận phần của mình (khóa chống nhận trùng giữ nguyên).
         if (!this.credited(ev.credit)) break;

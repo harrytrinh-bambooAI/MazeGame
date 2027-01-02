@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chơi chung: đứt mạng đúng lúc đội hạ quái thì nối lại vẫn được cộng điểm kinh nghiệm và vàng, không nổ tiếng dồn dập.
 - Chơi chung: đứt mạng đúng lúc đội nhận quà trùm, hợp đồng, bước Lời Nhắn hay mở rương thì nối lại vẫn nhận đủ một lần, cổng vùng kế vẫn mở.
 - Sửa lỗi chơi chung: bé đứt mạng hoặc tải lại đúng lúc đội làm xong nhiệm vụ, khi quay lại vẫn nhận thưởng, đúng một lần.
 - Sửa lỗi chơi chung: bạn vừa rớt mạng rồi đội trưởng rớt theo thì đội không còn bị kẹt ở bước cần đúng vai.

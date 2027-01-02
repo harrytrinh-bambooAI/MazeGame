@@ -10,11 +10,14 @@ export interface RewardEntry {
   e: Record<string, unknown>;
 }
 
-/** Trần số mục và cỡ sổ gửi đi (chừa chỗ trong tin 16 KB của relay). */
+/** Trần số mục (quái đông nên tính riêng) và cỡ sổ gửi đi (chừa chỗ trong tin 16 KB của relay). */
 const CAP = 32;
+const CAP_ENEMY = 48;
 const MAX_BYTES = 12_000;
 
 function keyOf(e: SimEvent): string | null {
+  // Quái kèm uid: số đợt hồi đếm lại sau khi đổi chủ phòng (chống nhận trùng thưởng vẫn do khoá của app).
+  if (e.type === 'enemyDefeated') return `e:${e.spawnId}:${e.uid}`;
   if (e.type === 'questComplete') return e.storyId || e.stepOf ? null : `q:${e.questId}`;
   if (e.type === 'bossDefeated' || (e.type === 'chestOpened' && !e.treasure)) return `${e.type}:${e.spawnId}`;
   return null;
@@ -31,7 +34,9 @@ export class RewardLog {
       const k = keyOf(e);
       if (!k || this.log.has(k)) continue;
       this.log.set(k, { n, e: e as unknown as Record<string, unknown> });
-      if (this.log.size > CAP) this.log.delete(this.log.keys().next().value!);
+      const enemy = k.startsWith('e:');
+      const same = [...this.log.keys()].filter((x) => x.startsWith('e:') === enemy);
+      if (same.length > (enemy ? CAP_ENEMY : CAP)) this.log.delete(same[0]!);
     }
   }
 
@@ -59,11 +64,14 @@ export class RewardLog {
     }
   }
 
-  /** Bản gửi đi: mới nhất được giữ khi quá trần. */
+  /** Bản gửi đi. Quá cỡ thì bỏ quái cũ nhất trước (nhẹ nhất), rồi mới tới mục khác. */
   dump(): RewardEntry[] {
     const out = [...this.log.values()];
     let size = wireBytes(JSON.stringify(out));
-    while (size > MAX_BYTES) size -= wireBytes(JSON.stringify(out.shift())) + 1;
+    while (size > MAX_BYTES) {
+      const i = Math.max(0, out.findIndex((x) => x.e['type'] === 'enemyDefeated'));
+      size -= wireBytes(JSON.stringify(out.splice(i, 1)[0])) + 1;
+    }
     return out;
   }
 
