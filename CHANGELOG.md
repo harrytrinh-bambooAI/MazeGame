@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Làng mới (bản 1.0.3): sàn quanh mỗi cổng mang chất liệu bản đồ của vùng đó; giữa làng là biểu tượng game, chạm vào hoặc đứng sát bấm Dùng để chọn cổng; năm lối tới năm cổng, lối của nhiệm vụ sáng nhất, vùng chưa mở có ổ khoá (K-260101-361).
 - Nền Làng mới (bản 1.0.3): chủ dự án đã duyệt mức A, 5 vùng chỉ phủ quanh cổng và giữ nền thép ở giữa; bộ hình gọn lại, spec v1.01 đủ để dựng, chưa nối vào game (K-260101-360).
 - Mẫu cho chủ dự án duyệt (bản 1.0.3): nền Làng mang chất liệu 5 vùng, biểu tượng game ở giữa bấm vào chọn được mọi cổng, 5 lối màu tới 5 cổng, dùng được ở ba kiểu Gốc, Neon, Nhà Cây; lòng thảm đậm hơn cho NPC rõ. Mới có hình và spec, chưa nối vào game (K-260101-324).
 - Làng: khu Đổi Nghề nay có thảm và biển như các khu khác; Cẩm nang: thẻ «Hệ» khi khoá có màu xám như các thẻ khoá khác (K-260101-358).

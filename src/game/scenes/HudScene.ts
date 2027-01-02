@@ -2427,9 +2427,11 @@ export class HudScene extends Phaser.Scene {
     let prompt = near ? (PROMPT[near.kind] ?? lab) : '';
     if (near?.kind === 'door' && doorNeedsKey(w)) prompt = `Cửa khóa — cần ${regionKeyName(w.level.regionId)}`;
     prompt = hintText(prompt, controlMode(this.app.store.get().settings.touchControls)); // IN-49
+    const plaza = this.maze.plazaNear; // bệ giữa làng: không phải vật của sim
+    if (plaza) prompt = hintText('Nhấn E · Chọn cổng', controlMode(this.app.store.get().settings.touchControls));
     this.prompt.setVisible(!!prompt && !this.mapOpen).setText(prompt);
     this.placePrompt();
-    this.touchUi?.setInteractReady(!!near, near ? (E_LABEL[near.kind] ?? 'Dùng') : 'Dùng');
+    this.touchUi?.setInteractReady(!!near || plaza, near ? (E_LABEL[near.kind] ?? 'Dùng') : plaza ? 'Chọn cổng' : 'Dùng');
     this.app.coach.signal('near', near ? 1 : 0);
     this.touchUi?.setPotionCd(this.maze.potionCdFrac());
     if (this.touchOn && this.time.now - this.potionAt > 400) {
