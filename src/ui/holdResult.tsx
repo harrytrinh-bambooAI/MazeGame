@@ -1,4 +1,4 @@
-// «Giữ Cổng» (US-102 5-x, 6-x; mẫu GIU-CONG-HUD-102 ảnh 10–13): bảng Thắng / Thua trên ván. Icon trước, không đếm ngược, không mua bán.
+// «Giữ Cổng», «Giữ Đèn» (US-102 5-x, 6-x; mẫu GIU-CONG-HUD-102 ảnh 10–13): bảng Thắng / Thua trên ván. Icon trước, không đếm ngược, không mua bán.
 // Thắng: túi vàng + số, danh hiệu lần đầu, 🔁 = ván mới. Thua: 4 dấu đợt, 🔁 Thử lại. Khách: 🔁 mờ ⏳, 🏠 rời riêng.
 import { useEffect, useState } from 'preact/hooks';
 import type { App, HoldEnd } from '@/app/App';
@@ -6,6 +6,7 @@ import { onIconsLoaded, loadAtlasFrames } from '@/assets/iconFrames';
 import { gatePicture, holdSprite } from '@/assets/holdArt';
 import { sayHold } from '@/app/holdVoice';
 import { waveMarks } from '@/domain/holdGate';
+import { holdModeOf } from '@/domain/race';
 import { useKeyboardNav, useStore } from './hooks';
 import { MateStrip, useVictoryParty, type VictoryParty } from './victoryParty';
 import { replayRegionOf } from './replayRegion';
@@ -33,10 +34,12 @@ function Board({ app, end }: { app: App; end: HoldEnd }) {
   const levelId = useStore(app.store, (s) => s.levelId);
   const [, force] = useState(0);
   const [going, setGoing] = useState(false);
+  const mode = holdModeOf(levelId ?? '');
+  const lamp = mode === 'lamp';
   useEffect(() => {
     const off = onIconsLoaded(() => force((n) => n + 1));
     void loadAtlasFrames(['props_hold', 'icons_ui', 'icons_portraits']);
-    sayHold(app.store.get().settings, end.won ? 'V6' : 'V7'); // một lần mỗi lần bảng hiện (đổi chủ, thưởng về không đọc lại)
+    sayHold(app.store.get().settings, end.won ? 'V6' : 'V7', mode); // một lần mỗi lần bảng hiện (đổi chủ, thưởng về không đọc lại)
     return off;
   }, []);
   const home = () => {
@@ -49,7 +52,7 @@ function Board({ app, end }: { app: App; end: HoldEnd }) {
   const guest = !end.captain || party.st.kind === 'guest';
   const busy = !!end.pending || party.st.kind === 'wait' || party.st.kind === 'blocked' || party.moving;
   const again = () => {
-    if (guest) return sayHold(app.store.get().settings, 'V8');
+    if (guest) return sayHold(app.store.get().settings, 'V8', mode);
     if (going || !charId) return;
     if (!end.won) return app.holdRetry?.();
     if (busy) return;
@@ -62,11 +65,12 @@ function Board({ app, end }: { app: App; end: HoldEnd }) {
   const snap = app.holdMarks();
   // Cổng nguyên vẹn (cao = 4 × rộng) cao bằng lòng bảng (232 / 260 / 270 trừ lề).
   const tall = window.innerHeight >= 400;
-  const picW = end.won && mates.length ? 60 : tall ? 58 : 51;
+  // Đèn Trụ một khung 128×168: rộng theo cột hình của bảng.
+  const picW = lamp ? (tall ? 118 : 108) : end.won && mates.length ? 60 : tall ? 58 : 51;
   return (
     <div class="overlay center hold-veil" ref={ref}>
-      <div class={`panel hold-end ${end.won ? 'won' : 'lost'}${mates.length ? ' team' : ''}`} role="dialog" aria-label={end.won ? 'Thắng!' : 'Cổng tối'} data-testid="hold-result" data-won={end.won ? '1' : '0'}>
-        <Dom cls="he-gate" make={() => gatePicture(end.won ? 'whole' : 'breaking', picW)} />
+      <div class={`panel hold-end ${end.won ? 'won' : 'lost'}${mates.length ? ' team' : ''}${lamp ? ' lamp' : ''}`} role="dialog" aria-label={end.won ? 'Thắng!' : lamp ? 'Đèn tắt' : 'Cổng tối'} data-testid="hold-result" data-won={end.won ? '1' : '0'}>
+        <Dom cls="he-gate" make={() => gatePicture(end.won ? 'whole' : 'breaking', picW, false, mode)} />
         <div class="he-body">
           {end.won && <h2 class="he-title">Thắng!</h2>}
           {end.won && (
@@ -77,8 +81,8 @@ function Board({ app, end }: { app: App; end: HoldEnd }) {
           )}
           {end.won && end.first && (
             <div class="he-badge" data-testid="hold-title">
-              <Dom cls="he-badge-art" make={() => holdSprite(['props_hold/title_gate', 'icons_ui/title_gate', 'props_hold/role_shield'], 28)} />
-              <span>Người Giữ Cổng</span>
+              <Dom cls="he-badge-art" make={() => (lamp ? gatePicture('whole', 16, true, 'lamp') : holdSprite(['props_hold/title_gate', 'icons_ui/title_gate', 'props_hold/role_shield'], 28))} />
+              <span>{lamp ? 'Người Giữ Đèn' : 'Người Giữ Cổng'}</span>
             </div>
           )}
           {!end.won && snap && (
