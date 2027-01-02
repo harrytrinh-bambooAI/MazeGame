@@ -60,13 +60,15 @@ function elementsOf(arm: string): boolean {
 
 function one(arm: string, cls: ClassId, region: string, level: number, n: number, seed: string, kind: string) {
   const [mode, a, t] = arm.split(':');
-  (content.talents as any).t4Live = mode === 'lane';
+  // K_GIAP=0: trạng thái đang phát hành (`t4Live` tắt → không Giáp, chiêu chuỗi dùng `burstMul`, Lối tối đa tầng 3).
+  const giap = mode === 'lane' && env.K_GIAP !== '0';
+  (content.talents as any).t4Live = giap;
   if (mode === 'lane' && env.K_CAP) (content.combat.engineArmor as any).capPctBoss = Number(env.K_CAP);
   const elements = elementsOf(arm);
   const team = [...new Set<ClassId>([cls, 'guardian', 'ranger', 'mage', 'assassin', 'alchemist', 'beastmaster'])].slice(0, n);
   const seats = team.map((c) => ({ stats: referenceHeroStats(content, c, level, undefined, undefined, true), petId: null, kit: kitCombat(content, c, level) }));
   const lv = resolveLevel(content, kind === 'boss' ? `boss:${region}` : `gen:${region}:${seed}`, level, undefined, n).level;
-  const engines = mode === 'lane' ? { lanes: team.map((_, i) => (i === 0 ? laneOfLoadout(content, { id: a!, t: Number(t), s: 0 }) : null)), armor: content.combat.engineArmor } : undefined;
+  const engines = mode === 'lane' ? { lanes: team.map((_, i) => (i === 0 ? laneOfLoadout(content, { id: a!, t: Number(t), s: 0 }) : null)), ...(giap ? { armor: content.combat.engineArmor } : {}) } : undefined;
   const w = new World(lv, content, { seed, classKit: true, creepLive: true, elements, ...(n > 3 ? { partyCap: n } : {}), ...(engines ? { engines } : {}), ...(n === 1 ? { heroStats: seats[0]!.stats, heroKit: seats[0]!.kit } : { party: seats }) } as any);
   w.heroes.forEach((h, i) => {
     const c = team[i]!;
@@ -144,7 +146,7 @@ function one(arm: string, cls: ClassId, region: string, level: number, n: number
     }
   }
   const secs = +((w.time - (kind === 'boss' ? Math.max(0, engaged) : 0)) / 1000).toFixed(1);
-  return { arm, kind, cls, region, level, n, seed, won, secs, downs, hpLostPerMin: +((lost / w.hero.maxHp) * 100 * (60 / Math.max(1, secs))).toFixed(1), casts, strong, weak, stunSecs: +(stunMs / 1000).toFixed(1), he: elements, order: env.K_ORDER ?? '', adds: kind === 'boss' && adds, rev: env.K_REV ?? '' };
+  return { arm, kind, cls, region, level, n, seed, won, secs, downs, hpLostPerMin: +((lost / w.hero.maxHp) * 100 * (60 / Math.max(1, secs))).toFixed(1), casts, strong, weak, stunSecs: +(stunMs / 1000).toFixed(1), he: elements, giap, order: env.K_ORDER ?? '', adds: kind === 'boss' && adds, rev: env.K_REV ?? '' };
 }
 
 /** Khoá một ván: ván đã có trong K_OUT cùng khoá (cùng mã) thì bỏ qua. */

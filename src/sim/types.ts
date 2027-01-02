@@ -109,7 +109,7 @@ export type SimEvent =
   | { type: 'skillBounce'; fromX: number; fromY: number; toX: number; toY: number; fx?: string; seat?: number }
   /** Quái bị choáng/trói (Sấm Rền, Dây Trói, Ấn Choáng). */
   /** 1.0.3 #17: phản ứng hệ `id` (R1..R5) nổ trên quái `uid`; `seat` = bé kích, `by` = bé đặt hệ trước. */
-  | { type: 'react'; id: string; uid: number; x: number; y: number; seat: number; by: number }
+  | { type: 'react'; id: string; uid: number; x: number; y: number; seat: number; by: number; /** R6: bùa Dược Sĩ của bé kích vừa dài thêm */ ext?: true }
   | { type: 'enemyStunned'; uid: number; x: number; y: number; ms: number }
   /** Ấn Hồi: hồi máu khi đòn kỹ năng trúng. */
   | { type: 'heroHeal'; amount: number; x: number; y: number; seat?: number }
