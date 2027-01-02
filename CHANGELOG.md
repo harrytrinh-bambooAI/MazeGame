@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bài kiểm Phép Kích Phép tầng 3 (K-260101-445).
 - Bài kiểm 1.0.3: sửa bài theo kỳ vọng mới (đội trưởng mất sóng, 2–3 bé, bé nữ) và thêm bài chạm bệ ở Làng (K-260101-445).
 - Bài kiểm Làng: xét đè đúng vòng cần ảo đang hiện lúc nghỉ (K-260101-430).
 - Bài kiểm Làng chơi chung: dời được bé ở máy khách và lấy đúng mã phòng (K-260101-430).
