@@ -52,7 +52,8 @@ export class HeroArt {
   /** K-260101-189: nghề thêm sau chưa có trong bộ nhớ → tải ở nền rồi gắn; `sync` của khung sau thay hình tại chỗ. */
   fetchLate(name: string) {
     const base = baseAtlas(name);
-    if (!isLateHero(base) || this.has(base) || this.askedBase.has(base)) return;
+    // K-260101-225: cảnh đã nạp sẵn đúng cặp thì không cần hình gốc; nạp vào là không ai trả.
+    if (!isLateHero(base) || this.has(name) || this.has(base) || this.askedBase.has(base)) return;
     this.askedBase.add(base);
     ensurePair(base)
       .then((ok) => {

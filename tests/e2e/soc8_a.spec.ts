@@ -237,7 +237,7 @@ for (const _ of [0]) {
       });
       const num = (x: string | null) => Number((x ?? '').replace(/\D/g, ''));
       await expect(A.page.getByTestId('pcard-item')).toHaveCount(truth.eq);
-      await expect(A.page.getByTestId('pcard-empty')).toHaveCount(10 - truth.eq);
+      await expect(A.page.getByTestId('pcard-empty')).toHaveCount(12 - truth.eq);
       await expect(A.page.getByTestId('pcard-name')).toHaveText(truth.n);
       expect(num(await A.page.getByTestId('pcard-power').textContent())).toBe(truth.pw);
       const sts = (await A.page.getByTestId('pcard-stats').locator('li b').allTextContents()).map(num);

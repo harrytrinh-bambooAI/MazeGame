@@ -6,13 +6,13 @@ import { CLASS_KIT_LIVE } from '@/domain/character/classKit';
 import { newCharacter } from '@/domain/character/character';
 import { characterPower } from '@/domain/character/power';
 import { characterStats, SET_TIER_LIVE } from '@/domain/items/equipment';
-import { getTemplate, rollItemSpec } from '@/domain/items/items';
+import { EQUIP_SLOTS, getTemplate, rollItemSpec } from '@/domain/items/items';
 import type { ItemRecord } from '@/domain/records';
 import { AppMsg, INFO_CARD_MAX_EQ, type InfoCard } from '@/net/protocol';
-import { acceptInfoCard, buildInfoCard, INFO_ASK_GAP_MS, serveInfoCards } from './infoCard';
+import { acceptInfoCard, buildInfoCard, cardCells, INFO_ASK_GAP_MS, serveInfoCards } from './infoCard';
 
 const content = getContent();
-const SLOTS = ['weapon', 'shield', 'helmet', 'armor', 'pants', 'gloves', 'boots', 'belt', 'ring', 'necklace'] as const;
+const SLOTS = EQUIP_SLOTS; // 12 ô mặc, không pet
 
 function sample(slotsWorn: readonly string[] = ['helmet', 'armor', 'belt']) {
   const char = { ...newCharacter(content, { name: 'Bơ Siêu Dũng Sĩ Dài', classId: 'guardian', gender: 'male' }, 'c1', 1), level: 5, gold: 777, flags: { secret_flag: true as const } };
@@ -20,7 +20,7 @@ function sample(slotsWorn: readonly string[] = ['helmet', 'armor', 'belt']) {
   const equipment: Record<string, string> = {};
   const tmpls = [...content.itemTemplates.values()].filter((t) => !t.quest && !t.questOnly && t.slot !== 'pet');
   for (const slot of slotsWorn) {
-    const t = tmpls.find((x) => x.slot === slot);
+    const t = tmpls.find((x) => x.slot === (slot === 'ring2' ? 'ring' : slot)); // Nhẫn 2 dùng mẫu Nhẫn
     if (!t) continue;
     const spec = rollItemSpec(content, new Rng(`s-${slot}`), { template: getTemplate(content, t.id), level: Math.max(t.minLevel, Math.min(5, t.maxLevel)), rarity: 'rare', forClass: 'guardian' });
     const rec = { id: `i-${slot}`, charId: 'c1', templateId: t.id, level: spec.level, rarity: spec.rarity, slot: t.slot, setId: t.setId, stats: spec.stats, affixes: spec.affixes, source: { kind: 'drop' }, paidPrice: null, locked: false, favorite: false, junk: false, isNew: false, state: 'OWNED', acquiredAt: 1 } as unknown as ItemRecord;
@@ -66,11 +66,20 @@ describe('SOC-4 · dựng thẻ thông tin', () => {
     expect(json).not.toContain('i-bag');
     expect(c.eq).toHaveLength(3); // món trong balo không mặc không ra thẻ
   });
-  it('đủ 10 ô đồ: ≤ 10, không pet', () => {
+  it('AC-SOC-2-2: mọi ô đang mặc đều lên thẻ (kể cả Nhẫn 2, Áo choàng), không pet', () => {
     const { char, items } = sample(SLOTS);
+    const worn = Object.keys(char.equipment).length;
+    expect(worn).toBe(SLOTS.length);
     const c = buildInfoCard(content, char, items, false);
+    expect(c.eq).toHaveLength(worn);
     expect(c.eq.length).toBeLessThanOrEqual(INFO_CARD_MAX_EQ);
-    expect(c.eq.length).toBeGreaterThan(5);
+    expect(AppMsg.safeParse({ k: 'iCard', c }).success).toBe(true);
+  });
+  it('thẻ máy nhận: 12 ô đồ → 12 ô đầy, hai nhẫn vào hai ô', () => {
+    const { char, items } = sample(SLOTS);
+    const cells = cardCells(content, buildInfoCard(content, char, items, false).eq);
+    expect(cells).toHaveLength(SLOTS.length);
+    expect(cells.filter(Boolean)).toHaveLength(SLOTS.length);
   });
   it('nhân vật trống đồ: eq rỗng, vẫn hợp lệ', () => {
     const { char, items } = sample([]);
@@ -78,15 +87,15 @@ describe('SOC-4 · dựng thẻ thông tin', () => {
     expect(c.eq).toEqual([]);
     expect(AppMsg.safeParse({ k: 'iCard', c }).success).toBe(true);
   });
-  it('giới hạn gói: 10 ô đầy + chỉ số vẫn < 16 KB (giới hạn relay), và gói trong ngân sách ~6 KB', () => {
+  it('giới hạn gói: 12 ô đầy + chỉ số vẫn < 16 KB (giới hạn relay), và gói trong ngân sách ~6 KB', () => {
     const { char, items } = sample(SLOTS);
     const c = buildInfoCard(content, char, items, false);
     expect(JSON.stringify({ t: 'm', d: { k: 'iCard', c } }).length).toBeLessThan(6000);
-    // trường hợp xấu nhất theo schema: 10 món × 8 dòng dài tối đa + 24 chỉ số
+    // trường hợp xấu nhất theo schema: 12 món × 8 dòng dài tối đa + 24 chỉ số
     const worst: InfoCard = {
       n: 'x'.repeat(12), cls: 'c'.repeat(24), g: 'm', lv: 999, pw: 99_999_999,
       st: Object.fromEntries(Array.from({ length: 24 }, (_, i) => [`stat${String(i).padStart(11, '0')}`, 123456789.123456])),
-      eq: Array.from({ length: 10 }, () => ({ id: 'i'.repeat(40), rarity: 'r'.repeat(16), lv: 999, star: 9, lines: Array.from({ length: 8 }, () => ({ s: 's'.repeat(24), v: 123456789.123456 })) })),
+      eq: Array.from({ length: INFO_CARD_MAX_EQ }, () => ({ id: 'i'.repeat(40), rarity: 'r'.repeat(16), lv: 999, star: 9, lines: Array.from({ length: 8 }, () => ({ s: 's'.repeat(24), v: 123456789.123456 })) })),
     };
     expect(AppMsg.safeParse({ k: 'iCard', c: worst }).success).toBe(true);
     expect(JSON.stringify({ t: 'm', to: 0, d: { k: 'iCard', c: worst } }).length).toBeLessThan(16 * 1024);

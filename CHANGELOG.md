@@ -46,7 +46,13 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ (bản 1.0.1): game đã hiểu phòng 4–6 bé nhưng vẫn đặt trần 3; phòng có bạn dùng bản cũ thì sảnh hiện đúng 3 ô cho mọi máy (K-260101-53).
 - Nội bộ (bản 1.0.1): ở phòng đông, bạn vào sau thứ hai trở đi dựng đúng mê cung của chủ phòng (K-260101-53).
 - Nội bộ (bản 1.0.1): máy chủ phòng nhận được trần 3–6 bé và có công tắc hạ trần; phòng 3 bé như cũ, chưa mở đội đông trong game (K-260101-53).
+- Tạo bé mới: đã bấm «Nữ» (hoặc «Nam») thì giữ nguyên khi chạm thẻ bé hay thẻ nghề khác; trước đây chạm thẻ Sữa, Bơ là tự về Nam mà không báo (K-260101-264).
+- Máy tính: rê chuột lên nút chiêu J, K, L là hiện thẻ mô tả chiêu, không cần giữ chuột (K-260101-225).
+- Bé nghề thêm sau vào màn không còn giữ thừa bộ hình nghề gốc trong bộ nhớ khi hình riêng của bé đã có sẵn (K-260101-225).
+- Thẻ thông tin bạn hiện đủ 12 ô đồ: trước đây thiếu ô Nhẫn 2 và Áo choàng nên món bạn đang mặc ở hai ô đó không thấy (K-260101-225).
 - Ở làng chơi chung, mở cửa sổ đổi đồ trên điện thoại chạm được mọi ô ➕; trước đây nút ẩn của thẻ đồng đội nằm đè lên hai ô đầu (K-260101-225).
+- Bài thử tự động của phòng Internet: bé đang chờ thấy đúng bản đồ đội trưởng đang chọn (K-260101-178).
+- Bài thử tự động của vòng đỏ và khiên quái tinh anh cho bé lên cấp trước khi thử, đúng luật quái mạnh chỉ bật từ màn cấp 3 (K-260101-178).
 - Kiểm thử: bài đòn trùm Rừng tính đúng việc Hộ Vệ chỉ nhận nửa sát thương theo phần trăm máu.
 - Chơi chung: khi hình nghề mới của bạn chưa tải được thì bạn tạm hiện là Hộ Vệ, không còn bị vẽ bằng hình của mình; có mạng lại thì tự thay đúng hình ngay trong ván (K-260101-223).
 - Bài thử tự động của bản lưu hỏng, tải hình nghề và nút cảm ứng theo đúng cách game 1.0.0 chạy (K-260101-178)
