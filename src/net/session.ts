@@ -1,9 +1,8 @@
 // Phiên LAN: ghép LanConnection + máy trạng thái phòng + phát hello/ready tự động. UI chỉ gọi hàm ở đây.
 import { LanConnection, type ConnState, type WebSocketCtor } from './connection';
 import { z } from 'zod';
-import { Code, CLS2_FLAG, CLS3_FLAG, CLS4_FLAG, COOP_FLAG, HE_FLAG, HX_FLAG, ENG_FLAG, G6_FLAG, HOLD_LEVEL, HOLD_MODES, LAN_PATH, MAX_MEMBERS, P6_FLAG, PROTOCOL_VERSION_P6, QUIZ_LEVEL, QUIZ_MODE, RSEAT_FLAG, ROOM_MAX_P6, SOC_FLAG, VILLAGE_REGION, parseAppMsg, Seat, type AppMsg, type ClientMsg, type RoomPick, type SeatBase, type SeatSummary, type StartInfo } from './protocol';
+import { Code, HeroProfile, CLS2_FLAG, CLS3_FLAG, CLS4_FLAG, COOP_FLAG, HE_FLAG, HX_FLAG, ENG_FLAG, G6_FLAG, HOLD_LEVEL, HOLD_MODES, LAN_PATH, MAX_MEMBERS, P6_FLAG, PROTOCOL_VERSION_P6, QUIZ_LEVEL, QUIZ_MODE, RSEAT_FLAG, ROOM_MAX_P6, SOC_FLAG, VILLAGE_REGION, parseAppMsg, Seat, type AppMsg, type ClientMsg, type RoomPick, type SeatBase, type SeatSummary, type StartInfo } from './protocol';
 import { canJoinMatch, canStart, holdMatch, hostGroup, initialRoom, joinCount, lacks, matchNeed, holdStage, type HoldStage, pickNeed, planCount, reduceRoom, regionOf, seatSlot, type CoopNeed, type ModeRules, type RoomEvent, type RoomView, soloMatch, vacate } from './room';
-import type { HeroProfile } from './protocol';
 
 /** Nơi nhớ chỗ ngồi để "↩ Về đội" (localStorage; rỗng/lỗi thì bỏ qua). */
 export interface SeatStorage {
@@ -17,7 +16,7 @@ const SavedSeat = z.object({
   seat: Seat,
   token: z.string().min(1).max(64),
   at: z.number(),
-  roster: z.array(z.object({ seat: Seat, cls: z.string().max(24), g: z.enum(['m', 'f']) })).max(ROOM_MAX_P6),
+  roster: z.array(z.object({ seat: Seat, cls: z.string().max(24), g: z.enum(['m', 'f']), lk: HeroProfile.shape.lk })).max(ROOM_MAX_P6),
   /** K-260101-16: số ghế lúc bắt đầu của ván `game` (mã phòng + mê cung + hạt giống). Bản cũ / số hỏng: bỏ qua, vẫn về đội. */
   base: z.object({ game: z.string().max(200), n: z.number().int().min(1).max(ROOM_MAX_P6), s: z.boolean().optional(), i: Seat.optional(), w: z.string().max(64).optional(), x: z.boolean().optional() }).optional().catch(undefined),
   /** US-102: bản đồ + chế độ đang chọn của máy này (giữ qua lần tải lại). */
@@ -756,7 +755,7 @@ export class LanSession {
     if (!this.storage || !c) return;
     // C9 (AC-102-8-4): ván một mình thì tải lại là về Làng, không giữ chỗ trên máy; có bạn vào phòng thì lưu lại.
     if (this.room.phase === 'started' && this.aloneNow() && this.room.members.length === 1) return this.forget();
-    const roster = this.room.members.flatMap((m) => (m.hero ? [{ seat: m.seat, cls: m.hero.cls, g: m.hero.g }] : []));
+    const roster = this.room.members.flatMap((m) => (m.hero ? [{ seat: m.seat, cls: m.hero.cls, g: m.hero.g, lk: m.hero.lk }] : []));
     try {
       this.storage.setItem(SAVED_SEAT_KEY, JSON.stringify({ ...c, at: this.wallNow(), roster, base: this.base, ...(this.myPick ? { pick: this.myPick } : {}), ...(this.owed ? { done: this.done } : {}) }));
     } catch {

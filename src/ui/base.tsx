@@ -510,7 +510,8 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
         : null,
     [view, filter, group, limit, view.items.size, c.equipment],
   );
-  const sel = selId ? view.items.get(selId) : undefined;
+  const picked = selId ? view.items.get(selId) : undefined;
+  const sel = picked?.state === 'OWNED' ? picked : undefined; // đã bán / đã đổi đi: ngăn đóng, không còn nút Mặc / Bán
   const lockedShield = shieldLocked(app.content, c, view.items);
   const recSlots = useMemo(() => {
     const out = new Set<SlotId>();
@@ -638,7 +639,8 @@ function BagTabClassic({ app, inMaze }: { app: App; inMaze: boolean }) {
         : null,
     [view, filter, group, limit, view.items.size, c.equipment],
   );
-  const sel = selId ? view.items.get(selId) : undefined;
+  const picked = selId ? view.items.get(selId) : undefined;
+  const sel = picked?.state === 'OWNED' ? picked : undefined; // đã bán / đã đổi đi: ngăn đóng, không còn nút Mặc / Bán
 
   // Màn nhỏ: cột trái là thanh nhóm dọc (thêm "Đang mặc" = cột trang bị), nội dung một cột, chi tiết là tấm trượt.
   const showEquip = !compact || group === 'worn';
