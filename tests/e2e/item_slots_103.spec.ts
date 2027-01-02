@@ -844,7 +844,7 @@ test.describe('nhiều máy', () => {
       expect(ps.flatMap((p) => p.errors)).toEqual([]);
     });
 
-  test('TC-103V-4-5-2: hai ô không gắn máu → «Giúp bạn» vẫn dùng bình hồi phục; Balo vẫn dùng được đèn', async ({ browser }) => {
+  test('TC-103V-4-5-2: hai ô không gắn máu → «Giúp bạn» vẫn dùng bình hồi phục; Balo khoá trong ván đội', async ({ browser }) => {
     const [A, B] = (await team(browser, 2)) as [P, P];
     await setQty(B.page, { hp_potion: 2, mana_potion: 1, lantern: 2 });
     await choose(B.page, 0, 'lantern'); // ô 1 đèn, ô 2 năng lượng
@@ -861,10 +861,11 @@ test.describe('nhiều máy', () => {
     await slow.poll(() => qty(B.page, 'hp_potion')).toBe(1);
     await slow.poll(hpA).toBeGreaterThan(low);
     await taps(B.page, ['touch-bag']);
-    await B.page.getByTestId('bag-groups').getByRole('button', { name: 'Vật phẩm dùng' }).click();
-    await B.page.getByTestId('use-lantern').click();
-    await slow.poll(() => qty(B.page, 'lantern')).toBe(1);
-    await slow.poll(() => items(B.page)).toEqual(['lantern', 'mana_potion']);
+    // PD-1201 / K-545: trong ván đội chạm Balo chỉ hiện 🔒 — không mở, không trừ món. Phần (a) một mình chưa có bài ở đây.
+    await frames(B.page, 30);
+    await expect(B.page.getByTestId('bag-groups')).toHaveCount(0);
+    expect([await qty(B.page, 'lantern'), await qty(B.page, 'hp_potion')]).toEqual([2, 1]);
+    expect(await items(B.page)).toEqual(['lantern', 'mana_potion']);
     expect([...A.errors, ...B.errors]).toEqual([]);
   });
 
