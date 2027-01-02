@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (bản 1.0.3): chuẩn bị hệ trong lõi (hai vòng khắc chế, hệ của quái và chiêu, chiêu không còn rơi hệ giữa đường); chưa bật, game không đổi (K-260101-287).
 - Nội bộ (bản 1.0.3): nối hai số Giáp Cỗ Máy cho tầng 4 (trần lên trùm, hệ số Phép Kích Phép); tầng 4 vẫn tắt, game không đổi (K-260101-287).
 - Sửa lỗi chơi chung: bé đứt mạng hoặc tải lại đúng lúc đội làm xong nhiệm vụ, khi quay lại vẫn nhận thưởng, đúng một lần.
 - Sửa lỗi chơi chung: bạn vừa rớt mạng rồi đội trưởng rớt theo thì đội không còn bị kẹt ở bước cần đúng vai.

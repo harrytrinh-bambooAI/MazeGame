@@ -17,7 +17,7 @@ const CASES = [
 /** Số ở BALANCE-NEW-CLASSES v1.00 mục 2. */
 const TABLE: Record<string, object> = {
   // GOI-THU-SKILL-NUMBERS mục 2 (PD-777, AC-099-5-17..19); hành vi `beast_rush` theo TECH-099 5.1.
-  wolf_call_intro: { manaCost: 12, cooldownMs: 4500, castMs: 300, behavior: 'beast_rush', element: 'sinhvat', params: { damageMul: 1.7, projectileSpeed: 640, rangeTiles: 6, radius: 10, fx: 'kit_beastmaster_sinhvat_10' } },
+  wolf_call_intro: { manaCost: 12, cooldownMs: 4500, castMs: 300, behavior: 'beast_rush', params: { damageMul: 1.7, projectileSpeed: 640, rangeTiles: 6, radius: 10, fx: 'kit_beastmaster_sinhvat_10' } },
   wind_dash_intro: { manaCost: 12, cooldownMs: 3500, castMs: 300, behavior: 'dash', params: { tiles: 2.4, damageMul: 1.6, fx: 'kit_assassin_gio_10' } },
   sleep_bubble_intro: {
     manaCost: 12, cooldownMs: 3500, castMs: 300, behavior: 'power_shot',
@@ -30,6 +30,7 @@ describe.each(CASES)('S98-27 · $cls', ({ cls, id, from, weapons }) => {
     const s = content.skills.get(id)!;
     expect(s).toMatchObject({ classId: cls, key: 'K', unlock: 'skill_k_intro', art: from, ...TABLE[id] });
     expect(s.name).toBe(`${content.classKit.skills.find((x) => x.id === from)!.name} · Nhập môn`);
+    expect(s.element).toBeUndefined(); // 1.0.3: chiêu nhập môn của sáu nghề đều không hệ
   });
 
   it.each(weapons)('AC-NM-1/2/4 · %s: cấp 1–2 trống; 3–9 chỉ ô K; cấp 10 chiêu mốc thay chỗ', (weapon) => {

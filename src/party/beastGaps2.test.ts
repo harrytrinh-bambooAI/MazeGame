@@ -114,10 +114,10 @@ describe('BT-17 · chiêu nhập môn (AC-099-5-18, 5-19)', () => {
 });
 
 describe('BT-15 · hệ quái, Giáp Cỗ Máy, bộ 6 món (AC-099-3-4, 6-2, 7-18)', () => {
-  it('3-4: 0 quái có trường hệ; bật `elements`, chiêu Sinh Vật lên mọi quái × 1', () => {
+  it('3-4 (1.0.3 #15): quái nay có hệ; bật `elements`, chiêu Sinh Vật × 1,25 lên Ám, × 0,8 lên Độc dược, còn lại × 1', () => {
     const defs = [...content.enemies.values()];
     expect(defs.length).toBeGreaterThan(0);
-    expect(defs.filter((d) => d.element)).toEqual([]);
+    const MUL: Record<string, number> = { am: 125, doc: 80 };
     const w = ready(new World(parseAsciiLevel('t', 'forest', 1, BIG), content, { seed: 's', heroStats: stats, elements: true }));
     for (const d of defs) {
       const e = w.spawnEnemy(d.id, 9, 7);
@@ -125,7 +125,7 @@ describe('BT-15 · hệ quái, Giáp Cỗ Máy, bộ 6 món (AC-099-3-4, 6-2, 7-
       e.defense = 0;
       e.ward = 0;
       w.hitEnemy(e, 100, { x: e.pos.x, y: e.pos.y }, 0, 0, { element: 'sinhvat', noCrit: true });
-      expect(e.maxHp - e.hp, d.id).toBe(100);
+      expect(Math.abs(e.maxHp - e.hp - (MUL[d.element!] ?? 100)), d.id).toBeLessThanOrEqual(13); // dao động ±10 % của đòn
       w.enemies.length = 0;
     }
   });

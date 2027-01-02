@@ -70,6 +70,7 @@ registerSkill('shield', {
     h.starCounterFx = String(s.params['counterFx'] ?? 'arrow_pierce');
     h.starCounterStunMs = num(s, 'stunMs');
     h.starCounterHealPct = num(s, 'healPct');
+    h.starCounterElement = s.element;
     // Hộ Thần (chiêu mốc 50): hồi % máu tối đa cho mọi bạn còn đứng (không dùng chung khoá 1 giây của Ấn Hồi). Vắng tham số → không hồi.
     const team = num(s, 'healTeamPct');
     if (team > 0) for (const o of w.heroes) if (!o.removed) w.skillHeal(team, o, true);
@@ -196,7 +197,7 @@ registerSkill('root_zone', {
   release(w, s, h) {
     const p = ahead(w, h, num(s, 'aheadTiles', 2) * TILE);
     // Dây Trói (chiêu mốc): damageMul = đòn một lần lúc bẫy sập lên quái bị trói; vắng = không (Dây Trói cũ).
-    w.addRoot(p.x, p.y, num(s, 'radius', 44), num(s, 'durationMs', 6000), num(s, 'rootMs', 2000) + num(s, 'stunMs'), Math.round(h.atk * num(s, 'damageMul', 0)), h.seat, num(s, 'healPct'));
+    w.addRoot(p.x, p.y, num(s, 'radius', 44), num(s, 'durationMs', 6000), num(s, 'rootMs', 2000) + num(s, 'stunMs'), Math.round(h.atk * num(s, 'damageMul', 0)), h.seat, num(s, 'healPct'), s.element);
   },
 });
 
@@ -211,7 +212,7 @@ registerSkill('stealth', {
     const n = num(s, 'throwCount');
     if (n > 0) getSkill('power_shot').release(w, { ...s, params: { rangeTiles: num(s, 'rangeTiles', 7), count: n, spreadDeg: num(s, 'spreadDeg', 12), damageMul: num(s, 'damageMul', 1), fx: s.params['fx'] ?? 'arrow', shadow: 1 } }, h);
     const r = num(s, 'burstRadius');
-    if (r > 0) w.strikes.push({ at: w.time, x: h.pos.x, y: h.pos.y, r, dmg: Math.round(h.atk * num(s, 'damageMul', 1)), fx: String(s.params['fx'] ?? 'slash'), seat: h.seat, shadow: true });
+    if (r > 0) w.strikes.push({ at: w.time, x: h.pos.x, y: h.pos.y, r, dmg: Math.round(h.atk * num(s, 'damageMul', 1)), fx: String(s.params['fx'] ?? 'slash'), seat: h.seat, shadow: true, ...elOf(s) });
   },
 });
 
@@ -326,7 +327,7 @@ registerSkill('dash', {
     const n = num(s, 'throwCount');
     if (n > 0) getSkill('power_shot').release(w, { ...s, params: { rangeTiles: num(s, 'rangeTiles', 7), count: n, spreadDeg: num(s, 'spreadDeg', 12), damageMul: num(s, 'damageMul', 1), fx: s.params['fx'] ?? 'arrow', ...(behindQ ? { backstab: 1 } : {}) } }, h);
     const br = num(s, 'burstRadius');
-    if (br > 0) w.strikes.push({ at: w.time, x: h.pos.x, y: h.pos.y, r: br, dmg: Math.round(h.atk * num(s, 'damageMul', 1)), fx: String(s.params['fx'] ?? 'slash'), seat: h.seat, ...(behindQ ? { behind: true } : {}) });
+    if (br > 0) w.strikes.push({ at: w.time, x: h.pos.x, y: h.pos.y, r: br, dmg: Math.round(h.atk * num(s, 'damageMul', 1)), fx: String(s.params['fx'] ?? 'slash'), seat: h.seat, ...(behindQ ? { behind: true } : {}), ...elOf(s) });
     h.prev = { ...h.pos };
     h.iframesUntil = Math.max(h.iframesUntil, w.time + 350);
     w.emit({ type: 'zoneOn', x: h.pos.x, y: h.pos.y, radius: 48, ms: 300, fx: 'dash' });
@@ -402,7 +403,7 @@ registerSkill('shadow', {
     const rangePx = num(s, 'rangeTiles', 1.5) * TILE;
     const dmg = Math.round(h.atk * num(s, 'damageMul', 1));
     const job = (k: number, ox: number, oy: number, fromHero: boolean, rank: number) =>
-      h.shadowJobs.push({ at: t0 + (k * dur) / hits, ox, oy, fromHero, rank, rangePx, radius: num(s, 'radius', 0), dmg, fx: String(s.params['fx'] ?? 'kit_assassin_am_30') });
+      h.shadowJobs.push({ at: t0 + (k * dur) / hits, ox, oy, fromHero, rank, rangePx, radius: num(s, 'radius', 0), dmg, fx: String(s.params['fx'] ?? 'kit_assassin_am_30'), ...elOf(s) });
     if (s.params['spacingTiles'] === undefined) {
       const n = Math.max(1, Math.round(num(s, 'count', 1)));
       for (let k = 1; k <= hits; k++) for (let r = 0; r < n; r++) job(k, 0, 0, true, r);
@@ -417,7 +418,7 @@ registerSkill('shadow', {
       const at = w.grid.lineOfSight(h.pos.x, h.pos.y, cand.x, cand.y, true) ? cand : { ...h.pos };
       pts.push({ x: at.x, y: at.y });
       for (let k = 1; k <= hits; k++) job(k, at.x, at.y, false, 0);
-      w.strikes.push({ at: t0 + dur, x: at.x, y: at.y, r: num(s, 'burstRadius', 160), dmg: Math.round(h.atk * num(s, 'burstMul', 0)), fx: String(s.params['fx'] ?? 'kit_assassin_am_50'), seat: h.seat, stunMs: num(s, 'stunMs'), shadow: true });
+      w.strikes.push({ at: t0 + dur, x: at.x, y: at.y, r: num(s, 'burstRadius', 160), dmg: Math.round(h.atk * num(s, 'burstMul', 0)), fx: String(s.params['fx'] ?? 'kit_assassin_am_50'), seat: h.seat, stunMs: num(s, 'stunMs'), shadow: true, ...elOf(s) });
     }
     w.emit({ type: 'shadowOn', pts, ms: dur, seat: h.seat });
   },

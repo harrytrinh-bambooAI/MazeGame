@@ -1,7 +1,7 @@
 {
   "minTelegraphMs": 600,
   "elements": {
-    "cycle": ["gio", "doc", "sinhvat", "am", "set"],
+    "cycles": [["lua", "tho", "kim", "bang", "thucvat"], ["gio", "doc", "sinhvat", "am", "set"]],
     "strongMul": 1.25,
     "weakMul": 0.8
   },

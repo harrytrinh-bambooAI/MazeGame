@@ -26,6 +26,7 @@ function foe(w: World): Enemy {
   const e = w.spawnEnemy('moss_wolf', Math.floor((h.pos.x + 3 * TILE) / TILE), Math.floor(h.pos.y / TILE));
   e.hp = e.maxHp = 1e9;
   e.defense = 0;
+  (e as { def: unknown }).def = { ...e.def, element: undefined }; // bài này đo thưởng bộ, không đo khắc chế
   w.step(NO_INPUT);
   w.drainEvents();
   return e;
