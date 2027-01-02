@@ -23,6 +23,15 @@ const REGIONS = {
   gear_citadel: ['#D08A4E', ['#5A3A22', 0.24]],
   sun_moon_castle: ['#FFD23F', ['#5B4BA8', 0.16]],
 };
+/** Chỉ đóng khung mức A dùng (bảng ô ở mục 5.2 của spec): ô đầy, ô mép, đồ trang trí. Đổi bảng ô thì tính lại danh sách này. */
+const USED = {
+  forest: { floor: [0, 1, 2, 3], edge: [1, 2, 3, 6, 9], deco: [0, 1, 2, 5] },
+  crystal_mine: { floor: [0, 1, 2, 3], edge: [2, 3, 4, 6, 12], deco: [0, 1, 2, 4] },
+  mist_swamp: { floor: [0, 1, 2, 3], edge: [4, 6, 12, 14], deco: [0, 1] },
+  gear_citadel: { floor: [0, 1], edge: [8, 9, 12], deco: [0, 4, 5] },
+  sun_moon_castle: { floor: [0, 1, 2, 3], edge: [1, 3, 8, 9, 12], deco: [0, 1, 4, 5] },
+};
+const RIMS = [...new Set(Object.values(USED).flatMap((u) => u.edge))].sort((a, b) => a - b);
 const inner = (region, name, pre) => {
   const s = readFileSync(join(ART_ROOT, `tiles/tiles_${region}/${name}.svg`), 'utf8').replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
   return s.replace(/id="/g, `id="${pre}`).replace(/url\(#/g, `url(#${pre}`);
@@ -46,13 +55,13 @@ function chips(mask) {
     }
   return out;
 }
-for (let m = 1; m < 15; m++) writeArt(`${OUT}/rim_m${m}.svg`, svg(chips(m).filter((c) => c.s < 0.97).map((c) => poly(c.p, 'none', { sw: 1.3, stroke: '#FFFFFF' })).join('')));
+for (const m of RIMS) writeArt(`${OUT}/rim_m${m}.svg`, svg(chips(m).filter((c) => c.s < 0.97).map((c) => poly(c.p, 'none', { sw: 1.3, stroke: '#FFFFFF' })).join('')));
 for (const [id, [, tone]] of Object.entries(REGIONS)) {
-  for (const n of ['0', '1', '2', '3']) writeArt(`${OUT}/${id}_${n}.svg`, svg(inner(id, `floor_${n}`, 'a') + veil(tone)));
-  for (let n = 0; n < 6; n++) writeArt(`${OUT}/${id}_deco_${n}.svg`, readFileSync(join(ART_ROOT, `tiles/tiles_${id}/deco_${n}.svg`), 'utf8'));
+  for (const n of USED[id].floor) writeArt(`${OUT}/${id}_${n}.svg`, svg(inner(id, `floor_${n}`, 'a') + veil(tone)));
+  for (const n of USED[id].deco) writeArt(`${OUT}/${id}_deco_${n}.svg`, readFileSync(join(ART_ROOT, `tiles/tiles_${id}/deco_${n}.svg`), 'utf8'));
   const sign = readFileSync(join(ART_ROOT, `tiles/props_village/sign_${id}.svg`), 'utf8').replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
   writeArt(`${OUT}/head_${id}.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><defs><clipPath id="h"><polygon points="${pts(ngon(40, 42, 40, 6, -90))}"/></clipPath></defs><g transform="translate(0 -1.6) scale(0.8)"><g clip-path="url(#h)">${sign}</g></g></svg>\n`);
-  for (let m = 1; m < 15; m++) {
+  for (const m of USED[id].edge) {
     const cs = chips(m);
     const clip = `<defs><clipPath id="k">${cs.map((c) => `<polygon points="${pts(c.p)}"/>`).join('')}</clipPath></defs>`;
     writeArt(`${OUT}/${id}_m${m}.svg`, svg(`${clip}<g clip-path="url(#k)">${inner(id, 'floor_0', 'a')}${veil(tone)}</g>`));
