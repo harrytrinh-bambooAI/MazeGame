@@ -27,6 +27,8 @@ export interface GaugeInput {
   stacks: ReadonlyMap<number, number[]> | null;
   lastHitUid: number;
   jumps: number;
+  /** Số lần tung chiêu đã đếm của Lối CHUỖI (K-260101-431). */
+  casts?: number;
   /** Cỗ máy tắt cả ván (máy cũ trong phòng, cờ tắt) → ẩn. */
   engineOn: boolean;
 }
@@ -41,9 +43,10 @@ export function gaugeModel(content: Content, g: GaugeInput): GaugeModel | null {
   const params = ld.params as Record<string, number | undefined>;
   const kind = lane.engine === 'spread' ? 'chain' : 'stack';
   const max = Math.max(0, Math.round((kind === 'chain' ? params['jumps'] : params['threshold']) ?? 0));
-  const layers = kind === 'stack' ? Math.min(max, g.stacks?.get(g.lastHitUid)?.[g.seat] ?? 0) : 0;
+  const chain = lane.engine === 'chain';
+  const layers = kind === 'stack' ? Math.min(max, (chain ? g.casts : g.stacks?.get(g.lastHitUid)?.[g.seat]) ?? 0) : 0;
   const jumps = kind === 'chain' ? Math.max(0, g.jumps) : 0;
-  const label = kind === 'stack' ? `Cỗ máy ${lane.name}: ${layers} trên ${max} lớp, ${stars} sao` : `Cỗ máy ${lane.name}: nhảy ${jumps} lần, ${stars} sao`;
+  const label = kind === 'stack' ? `Cỗ máy ${lane.name}: ${layers} trên ${max} ${chain ? 'lần tung chiêu' : 'lớp'}, ${stars} sao` : `Cỗ máy ${lane.name}: nhảy ${jumps} lần, ${stars} sao`;
   return { laneId: lane.id, name: lane.name, el: EL[lane.element] ?? 'kim', kind, max, layers, jumps, stars, label };
 }
 

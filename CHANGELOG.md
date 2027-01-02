@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Lối Phép tầng 3: cứ 2 lần tung chiêu phép kia mới tự bắn; đồng hồ trên góc đếm đúng từng lần, chơi chung hai máy thấy như nhau.
 - Bộ đo cân bằng thêm phép đo đợt quái thường và thử số Lối, dùng để soát sức đánh của Pháp Sư (game chưa đổi).
 - Sửa lỗi ở Làng và khi chơi chung: bấm chuột phải không còn mở Hành trình hay thẻ bạn, chỉ chạm hoặc chuột trái mới mở (K-260101-429).
 - Bài kiểm Làng đo viền lối đúng theo vùng mục tiêu, thêm kiểm vòng cần và chỗ đặt ngón (K-260101-392, soát K-421).

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildContent, RAW_CONTENT } from '@/content';
 import { ringModel, talentModel } from './talentModel';
+import { talentFlag, talentLaneDesc } from '@/domain/character/talents';
 
 const content = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: true } });
 const off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: false } });
@@ -63,5 +64,14 @@ describe('ringModel · nút T4 (AC-097G-5-9)', () => {
   it('t4Live tắt → ô t4 khoá «soon» (US-103-PHAN-KHOA L6); nghề không có Lối T4 (Sát Thủ, Dược Sĩ) → không có t4', () => {
     expect(ringModel(t4off, { classId: 'mage', level: 40, flags: flags('mage', [10, 20, 30, 40], ['loi1.1', 'loi1.2']) })!.t4).toMatchObject({ state: 'soon' });
     for (const classId of ['assassin', 'alchemist'] as const) expect(ringModel(content, { classId, level: 40, flags: {} })?.t4).toBeUndefined();
+  });
+});
+
+describe('mô tả Lối theo tầng đang có (K-260101-431)', () => {
+  const flags = (t: number) => Object.fromEntries(Array.from({ length: t + 1 }, (_, i) => [talentFlag('mage', `phep_kich_phep.t${i}`), true as const]));
+  it('Lối Phép: tầng 0 cứ 3 lần, tầng 3 cứ 2 lần; Lối khác giữ mô tả cũ', () => {
+    expect(talentLaneDesc(content, 'mage', 'phep_kich_phep', {})).toBe('Cứ 3 lần tung chiêu, phép kia tự bắn');
+    expect(talentLaneDesc(content, 'mage', 'phep_kich_phep', flags(3))).toBe('Cứ 2 lần tung chiêu, phép kia tự bắn');
+    expect(talentLaneDesc(content, 'mage', 'set_nhay', {})).toBe(content.engines.lanes.find((l) => l.id === 'set_nhay')!.desc);
   });
 });
