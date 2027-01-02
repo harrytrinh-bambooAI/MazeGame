@@ -152,6 +152,46 @@ describe('ga phục quái (AC-103M-2-4) — số chờ Kane', () => {
   });
 });
 
+describe('ga phục quái theo đường xe đi, không theo thứ tự sinh (K-318)', () => {
+  /** Ga xếp theo đường xe đi: từ chỗ xe tới ga gần nhất theo đường thật, rồi ga gần ga đó nhất. */
+  const byRoute = (w: World) => {
+    for (let y = 0; y < w.grid.h; y++) for (let x = 0; x < w.grid.w; x++) if (!w.grid.isWall(x, y) && w.grid.get(x, y) !== Tile.Floor) w.grid.set(x, y, Tile.Floor);
+    let at: { tx: number; ty: number } = of(w, 's3', 'cart')[0]!;
+    const left = [...of(w, 's3', 'stop')];
+    const out: { stop: Spawn; lead: number }[] = [];
+    while (left.length) {
+      const d = left.map((s) => ({ s, n: route(w, at, s).length })).sort((a, b) => a.n - b.n);
+      out.push({ stop: d[0]!.s, lead: d[1] ? d[1].n - d[0]!.n : Infinity });
+      left.splice(left.indexOf(d[0]!.s), 1);
+      at = d[0]!.s;
+    }
+    return out;
+  };
+
+  for (const n of [1, 2, 3, 4, 5, 6])
+    it(`${n} bé: quái chờ ở hai ga đầu đường đi, ga cuối trống, kể cả khi thứ tự sinh ngược đường`, () => {
+      let reversed = 0;
+      let checked = 0;
+      for (let seed = 0; seed < 200 && (reversed < 3 || checked < 8); seed++) {
+        const w = mk(n, `route${seed}`);
+        const order = byRoute(w);
+        // Chỉ chấm hạt mà thứ tự theo đường không mập mờ (hai ga cách nhau rõ, đo theo ô).
+        if (order.some((o) => o.lead < 8)) continue;
+        checked++;
+        const spawned = of(w, 's3', 'stop');
+        if (spawned.indexOf(order[2]!.stop) < 2) reversed++;
+        const guards = of(w, 's3', 'enemy');
+        // Mỗi quái tính cho ga gần nó nhất (hai ga ở hai ô kề nhau có thể cùng nằm trong tầm).
+        const far = (g: Spawn, s: Spawn) => Math.max(Math.abs(g.tx - s.tx), Math.abs(g.ty - s.ty));
+        const home = guards.map((g) => [...spawned].sort((x, y) => far(g, x) - far(g, y))[0]!);
+        const counts = order.map((o) => home.filter((h) => h.id === o.stop.id).length);
+        expect([counts[0]! > 0, counts[1]! > 0, counts[2]], `hạt route${seed}: ${counts.join('/')}`).toEqual([true, true, 0]);
+      }
+      expect(checked).toBeGreaterThan(5);
+      expect(reversed).toBeGreaterThan(0);
+    });
+});
+
 describe('xe theo bé trong khoảng 2–9 ô, không máu (AC-103M-2-3)', () => {
   const ROWS = ['##########################', '#........................#', '#.P......................#', '#........................#', '##########################'];
   const flat = () => {

@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Làng (bản 1.0.3): câu nhắc giọng, khung mục tiêu và bản đồ to nói đúng cổng mà lối sáng đang dẫn tới, không còn luôn nói «cổng Rừng»; không có lối sáng thì không nhắc (K-260101-321).
+- Xe Mỏ Hộ Tống (bản 1.0.3): quái phục chờ ở hai ga đầu theo đường xe đi, không còn rơi vào ga cuối (K-260101-318).
 - Làng (bản 1.0.3): có lối sáng dẫn tới cổng của mục tiêu hiện tại (khung mục tiêu chỉ đúng cổng đó), mỗi khu một thảm màu và một biển hình; tên NPC không còn bị khung và nút che (K-260101-315, #60).
 - Đang chơi (bản 1.0.3): vào trận boss có thẻ hình + tên boss 1,5 giây (không dừng game, không che nút); ở hang boss thanh máu hiện từ đầu; bật giảm chuyển động thì chỉ còn thanh máu (K-260101-315, #58).
 - Đang chơi (bản 1.0.3): vàng bay vào ô vàng và cộng dồn «+N», đồ bay về nút Balo thay cho dòng chữ; lên cấp có vòng sáng, cột sáng và số cấp to; bật giảm chuyển động thì hiện đứng yên (K-260101-315, #63).
