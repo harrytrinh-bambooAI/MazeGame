@@ -10,6 +10,8 @@ import { seatFromBase, seatFromSummary } from './summary';
 import { EmoteBoard } from './emote';
 import { TeamTally, type TeamCardData } from './teamCard';
 import { doneStories, StoryOnce } from './storyOnce';
+import { RewardLog } from './rewardLog';
+import type { SimEvent } from '@/sim/types';
 
 /** Giữa ván: máy tự nối lại bằng đúng thời gian relay giữ chỗ (máy rớt lâu — kể cả host cũ — vẫn tự về đội). */
 export const IN_GAME_RECONNECT_MS = 150_000;
@@ -45,6 +47,7 @@ export class PartyContext {
   readonly tally = new TeamTally();
   /** TECH-103 N3: nhiệm vụ nào máy này đã nhận tín hiệu xong. */
   private readonly stories = new StoryOnce();
+  private readonly rewards = new RewardLog();
   private lastEmoteId: number;
 
   constructor(
@@ -152,13 +155,21 @@ export class PartyContext {
     this.storyFns.add(fn);
     return () => this.storyFns.delete(fn);
   }
+  private rewardFns = new Set<(e: SimEvent) => void>();
+  /** TECH-103: thưởng gửi bù phải trao ngoài khung hình (ván đóng, vừa lên chủ). */
+  onReward(fn: (e: SimEvent) => void): () => void {
+    this.rewardFns.add(fn);
+    return () => this.rewardFns.delete(fn);
+  }
   private grantStories() {
+    for (const e of this.rewards.take()) for (const f of [...this.rewardFns]) f(e);
     for (const id of this.stories.take()) for (const f of [...this.storyFns]) f(id);
   }
 
   private wire<L extends PartyLink>(link: L): L {
     (link as unknown as HostLink | ClientLink).tally = this.tally;
     (link as unknown as HostLink | ClientLink).stories = this.stories;
+    (link as unknown as HostLink | ClientLink).rewards = this.rewards;
     link.onEnd((why) => {
       if (link !== this.link) return;
       this.ending = true;
@@ -249,6 +260,7 @@ export class PartyContext {
     // N3: đọc trước khi đóng dây khách; chủ mới không phát lại `storyComplete`.
     const fromStart = c.fromStart();
     this.stories.pending(c.pendingEvents());
+    this.rewards.pending(c.pendingEvents());
     this.stories.later(doneStories(t.world.quests), fromStart);
     c.close();
     this.sums = sums;

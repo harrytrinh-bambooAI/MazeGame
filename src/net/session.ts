@@ -23,7 +23,7 @@ const SavedSeat = z.object({
   /** US-102: bản đồ + chế độ đang chọn của máy này (giữ qua lần tải lại). */
   pick: z.object({ r: z.string().min(1).max(24), lv: z.number().int().optional(), m: z.enum(['s', 'f']).optional(), d: z.enum(['hard', 'very_hard']).optional(), md: z.string().min(1).max(24).optional() }).optional().catch(undefined),
   /** K-199 L-3: ván mình làm chủ đã xong mà chưa chắc relay / đội đã nghe (tải lại trang vẫn gửi bù). */
-  done: z.object({ g: z.string().max(200), why: z.enum(['win', 'quit']), r: z.string().max(24).nullable(), party: z.array(Seat).max(ROOM_MAX_P6), q: z.array(z.string().max(64)).max(8).optional() }).optional().catch(undefined),
+  done: z.object({ g: z.string().max(200), why: z.enum(['win', 'quit']), r: z.string().max(24).nullable(), party: z.array(Seat).max(ROOM_MAX_P6), q: z.array(z.string().max(64)).max(8).optional(), rw: z.array(z.object({ n: z.number(), e: z.record(z.string(), z.unknown()) })).max(80).optional() }).optional().catch(undefined),
 });
 export type SavedSeat = z.infer<typeof SavedSeat>;
 
@@ -247,8 +247,8 @@ export class LanSession {
     return `${this.room.code}|${start.level}|${start.seed}`;
   }
   /** Chủ phòng sắp phát `end` (gọi TRƯỚC khi gửi): nhớ kết quả phòng khi tin không tới nơi. */
-  ended(why: 'win' | 'quit', start: { level: string; seed: string }, q: readonly string[] = []) {
-    this.done = { g: this.gameId(start), why, r: this.room.playRegion, party: [...this.room.party], ...(q.length ? { q: q.slice(0, 8) } : {}) };
+  ended(why: 'win' | 'quit', start: { level: string; seed: string }, q: readonly string[] = [], rw: NonNullable<SavedSeat['done']>['rw'] = []) {
+    this.done = { g: this.gameId(start), why, r: this.room.playRegion, party: [...this.room.party], ...(q.length ? { q: q.slice(0, 8) } : {}), ...(rw.length ? { rw } : {}) };
     this.owed = true;
     this.persist();
   }
@@ -760,9 +760,9 @@ export class LanSession {
   sendApp(d: AppMsg, to?: number | '*' | 'all'): boolean {
     // Chưa ở trong phòng (đang xem sảnh) thì relay trả `bad` → bé thấy «⚠️ Lỗi». Hồ sơ / bản đồ đã nhớ trong máy, vào phòng sẽ gửi.
     if (this.room.phase === 'browsing') return false;
-    // TECH-103 N3: tin `end` của ván đã xong (kể cả mọi lần gửi bù) mang thêm dấu nhiệm vụ đã đủ bước; máy bản cũ bỏ qua khoá lạ.
-    const q = d.k === 'end' && d.why === this.done?.why && (d.g ? d.g === this.done.g : this.owed) ? this.done.q : undefined;
-    const msg: ClientMsg = { t: 'm', d: q ? ({ ...d, q } as AppMsg) : d, ...(to === undefined ? {} : { to }) };
+    // TECH-103: tin `end` của ván đã xong (kể cả mọi lần gửi bù) mang thêm dấu nhiệm vụ đủ bước + sổ thưởng; máy bản cũ bỏ qua khoá lạ.
+    const done = d.k === 'end' && d.why === this.done?.why && (d.g ? d.g === this.done.g : this.owed) ? this.done : undefined;
+    const msg: ClientMsg = { t: 'm', d: done?.q || done?.rw ? ({ ...d, q: done.q, rw: done.rw } as AppMsg) : d, ...(to === undefined ? {} : { to }) };
     return this.conn.send(msg);
   }
 
