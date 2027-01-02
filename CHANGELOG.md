@@ -5,6 +5,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 ## [Chưa phát hành]
 - Nội bộ (bản 1.0.3, bật hệ): khi ván bật hệ, quái có vòng màu dưới chân và hình hệ trên đầu (bản thường và bản 3D), đứng yên, mỗi hệ một hình. Công tắc hệ vẫn tắt, game không đổi (K-260101-305).
 - Nội bộ (bản 1.0.3, bật hệ): cả phòng cùng bật hoặc cùng tắt hệ; máy thiếu thì cả ván chơi như cũ; vào giữa ván, tải lại, đổi chủ phòng đều theo ván đang chạy. Công tắc hệ vẫn tắt, game không đổi (K-260101-305).
+- Giọng đọc mới: tên và câu giới thiệu của các nhiệm vụ đội, tên bốn vai ở màn thắng, câu nhắc về hệ nguyên tố (25 câu).
 - Nội bộ: thêm bài kiểm ngăn chi tiết ở màn Chế tạo (K-260101-303).
 - Balo, Cửa hàng, Chế tạo trên điện thoại (bản 1.0.3): hết cột trống, danh sách rộng hết màn; chạm món thì ngăn chi tiết trượt vào từ phải, đóng bằng ✖, phím Esc hoặc nút quay lại của tay cầm và vẫn đứng ở món đang chọn (K-260101-303).
 - Xem món gọn hơn (bản 1.0.3): một dấu to cho biết món mạnh hơn hay yếu hơn bao nhiêu %, đồ bộ chỉ còn một dòng «Bộ n/12», chạm mới mở bảng mốc (K-260101-303).
@@ -19,6 +20,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Ở sảnh, mỗi bạn có icon vai theo nghề (🛡 ⚔️ 🧪 🐾) và có dãy ô gợi ý đội hình; đủ 🛡 🧪 ⚔️ thì hiện ✔. Chỉ là gợi ý, thiếu vai vẫn chơi được.
 - Bản đồ Hành trình: vùng còn khoá có màu cổng riêng và bóng boss đang chờ (thay cho 4 ảnh xám giống nhau), vẫn có 🔒.
 - Balo gọn hơn: món yếu hơn món đang mặc chỉ tối nhẹ (không còn mũi tên đỏ và dấu «=»), mỗi ô chỉ một dấu (▲ hơn dấu bộ, hơn ★), thuốc và nguyên liệu có 1 cái không ghi «× 1».
+- Ba nhiệm vụ đội mới (bản 1.0.3): «Cầu Gãy» ở Đầm Lầy Sương, «Tường Đổi Chỗ» ở Thành Cổ, «Gương Nhật Nguyệt» ở Lâu Đài, có câu giới thiệu và thoại. Còn sau công tắc thử, chưa mở cho bé; giọng đọc chưa thu (K-260101-289).
+- Nhiệm vụ đội Mỏ Pha Lê «Xe Mỏ Hộ Tống» (bản 1.0.3): một bạn chuyển ghi ray, bạn kia canh đường, rồi cùng đưa xe gương qua ba ga; một mình vẫn làm được. Còn sau công tắc thử, chưa mở cho bé (K-260101-289).
 - Sửa lỗi chơi chung: bé đứt mạng hoặc tải lại đúng lúc đội làm xong nhiệm vụ, khi quay lại vẫn nhận thưởng, đúng một lần.
 - Sửa lỗi chơi chung: bạn vừa rớt mạng rồi đội trưởng rớt theo thì đội không còn bị kẹt ở bước cần đúng vai.
 - Màn thắng chơi cùng bạn trên điện thoại gọn lại để vừa một màn, không phải cuộn: hai nút Về làng / Đi tiếp nằm cạnh nhau, vùng chơi tiếp một hàng (K-260101-284).

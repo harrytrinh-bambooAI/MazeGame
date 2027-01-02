@@ -523,6 +523,7 @@ export function buildStoryPlans(content: import('@/content').Content, storyId: s
     mark: st.mark,
     ...(st.states ? { states: st.states } : {}),
     ...(st.goal !== undefined ? { goalState: st.goal } : {}),
+    ...(st.ambush ? { ambush: st.ambush } : {}),
     ...(st.windowMs ? { windowMs: st.windowMs } : {}),
   }));
 }
