@@ -1,6 +1,24 @@
 {
  "_note": "Nhiệm vụ cốt truyện: 40 MQ + 30 SQ + EP01 theo Story/06_Du_lieu_quest_va_tap.json (bible v1.2, 22/10/2026). Thoại = \"Thoại gợi ý\" nguyên văn trong Story/01_Kich_ban_tap_chinh.md và 02_Kich_ban_tap_phu.md. Stage/grants sửa tay được.",
  "dialogues": {
+  "coop_mine": {
+   "intro": [
+    {
+     "who": "Cô Bông",
+     "text": "Gương đủ rồi. Chỉ cần một cậu chỉ đường."
+    },
+    {
+     "who": "Bơ",
+     "text": "Xe chờ ở đây. Mình mở ga trước."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Cô Bông",
+     "text": "Cảm ơn các cháu. Gương còn nguyên!"
+    }
+   ]
+  },
   "MQ01-01": {
    "intro": [
     {

@@ -38,6 +38,58 @@
    "flag": "coopQuests",
    "peer": "coop",
    "card": "coop_card"
+  },
+  {
+   "id": "coop_mine",
+   "kind": "side",
+   "chapter": 3,
+   "episode": "0.0",
+   "region": "crystal_mine",
+   "title": "Xe Mỏ Hộ Tống",
+   "giver": "lam",
+   "minLevel": 1,
+   "prereq": [],
+   "exp": 40,
+   "gold": 207,
+   "steps": [
+    "Chuyển hai ghi đường ray",
+    "Canh đường ray",
+    "Hộ tống xe chở gương qua ba ga"
+   ],
+   "stages": [
+    {
+     "type": "role",
+     "label": "Chuyển hai ghi đường ray",
+     "target": 2,
+     "mark": "guide"
+    },
+    {
+     "type": "role",
+     "label": "Canh đường ray",
+     "target": 2,
+     "mark": "guard"
+    },
+    {
+     "type": "escort",
+     "label": "Hộ tống xe chở gương qua ba ga",
+     "target": 3,
+     "after": [
+      0,
+      1
+     ],
+     "ambush": 2
+    }
+   ],
+   "grants": {
+    "flags": [
+     "title:dan_xe"
+    ],
+    "note": "CHỜ KANE (US-103-XE-MO mục 7, số TẠM chưa đo): stages[2].ambush = số ga đầu có 2 quái phục."
+   },
+   "flag": "coopQuests",
+   "peer": "qmine",
+   "card": "coop_mine_card",
+   "line": "Bạn mở đường ray, bạn canh đường, rồi cùng đưa xe đi!"
   }
  ]
 }

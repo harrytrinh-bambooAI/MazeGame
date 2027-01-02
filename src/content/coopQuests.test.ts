@@ -6,8 +6,8 @@ import { COOP_ROLES } from '@/core/coop';
 const content = getContent();
 
 describe('E2-10 dữ liệu coop_forest (AC-E2-10-1)', () => {
-  it('đúng 1 nhiệm vụ đội, id coop_forest «Hai Đèn», side, Rừng, cờ coopQuests, qua zod', () => {
-    expect(content.coopQuests).toHaveLength(1);
+  it('nhiệm vụ đội đầu tiên là coop_forest «Hai Đèn» (side, Rừng, cờ coopQuests); thêm Xe Mỏ (TECH-103 N5)', () => {
+    expect(content.coopQuests.map((x) => x.id)).toEqual(['coop_forest', 'coop_mine']);
     const q = content.coopQuests[0]!;
     expect([q.id, q.title, q.kind, q.region, q.flag]).toEqual(['coop_forest', 'Hai Đèn', 'side', 'forest', 'coopQuests']);
     expect(content.storyById.get('coop_forest')).toBe(q);
@@ -34,7 +34,7 @@ describe('E2-10 dữ liệu coop_forest (AC-E2-10-1)', () => {
 
   it('thoại rỗng, không đếm ngược/xếp hạng (AC-E2-10-7/8)', () => {
     expect(content.story.dialogues['coop_forest']).toBeUndefined();
-    const txt = JSON.stringify(content.coopQuests);
+    const txt = JSON.stringify(content.coopQuests[0]);
     expect(txt).not.toMatch(/đếm ngược|streak|xếp hạng/i);
   });
 });
