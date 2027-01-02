@@ -3,6 +3,9 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa lỗi chơi chung: bé mất sóng rồi về lại, đúng lúc có bạn mới vào và đổi đội trưởng, vẫn thấy đủ các bạn và đi lại được.
+- Sửa lỗi chơi chung: bạn vắng về lại không còn làm quái đang đánh dở tự nhiên tăng máu.
+- Sửa lỗi chơi chung: đội trưởng mới tải lại trang vẫn tô màu các bạn giống máy khác.
 - Sửa lỗi chơi chung: bé rớt mạng rồi về lại đội sau khi đổi đội trưởng vẫn bấm được chiêu, đủ đồ và lối đánh của nghề; cả đội không bị mất lối đánh.
 - Sửa lỗi chơi chung: lúc đánh đông quái không còn bị mất hình, tiếng và thưởng hợp đồng do ảnh mạng tới lệch thứ tự.
 - Sửa lỗi chơi chung: bật đèn sai thứ tự thì đèn tắt ở mọi máy, đổi đội trưởng vẫn bật lại được.

@@ -328,7 +328,14 @@ export class LanSession {
       this.dispatch({ type: 'server', msg: e.msg });
       const r = this.room;
       if (stranger !== null) this.sendApp(this.helloMsg(), stranger);
-      if (unmet !== null && r.me === r.host && r.phase === 'lobby') this.sendResult(unmet);
+      if (unmet !== null && r.me === r.host) {
+        if (r.phase === 'lobby') this.sendResult(unmet);
+        // K-260101-369: ván đang chạy thì bạn đó có thể lỡ tin thêm chỗ → gửi bù, rồi ảnh đầy đủ (đi qua đường `need` sẵn có).
+        else if (r.phase === 'started' && r.party.includes(unmet)) {
+          this.sendSwaps(unmet);
+          for (const l of [...this.appListeners]) l(unmet, { k: 'need' });
+        }
+      }
       if (m.t === 'created' || m.t === 'joined') {
         // Giới thiệu mình (và trạng thái sẵn sàng) cho cả phòng; nối lại cũng phát lại.
         this.dispatch({ type: 'localHello', hero: this.hero, sum: this.summary });

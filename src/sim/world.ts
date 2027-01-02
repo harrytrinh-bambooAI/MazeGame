@@ -638,7 +638,7 @@ export class World {
   /** Đòn và nhịp quái theo chủ phòng cũ (`ea` của ảnh mạng), chờ `rebuildCreep` áp. */
   hostHits: Record<string, string> = {};
   /** K-739: chủ phòng mới (World dựng từ phản chiếu chỉ có phần cơ bản) tính lại sàn quái sau khi đã gán đủ kit + chỉ số cho anh hùng. */
-  rebuildCreep(hostMaxHp: Record<string, number> = {}) {
+  rebuildCreep(hostMaxHp: Record<string, number> = {}, newOnly = false) {
     if (!this.creepBase) return;
     const hits = this.hostHits;
     this.hostHits = {};
@@ -646,6 +646,7 @@ export class World {
     if (Object.keys(hits).length) this.weakened = true;
     this.creep = this.buildCreep(this.creepBase);
     this.refitBoss();
+    if (newOnly) return; // K-260101-369: bù đồ cho bạn vắng giữa ván → chỉ quái sinh sau theo sàn mới, quái đang sống giữ nguyên
     // K-892 H2: quái có sẵn trên bản phản chiếu dựng theo sàn thiếu kit → đặt lại máu tối đa; chưa bị đánh thì đầy máu, đã bị đánh giữ máu từ chủ cũ.
     // K-909: lấy đúng số chủ cũ gửi (quái sinh trước khi đòn mạnh nhất đổi không bị nâng); chủ cũ máy chưa gửi → tính theo sàn hiện tại, chỉ nâng.
     for (const e of this.enemies) {

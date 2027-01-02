@@ -374,7 +374,7 @@ export class HostLink implements LinkCommon {
     if (h.state !== 'down') h.hp = Math.max(1, Math.round(t.hp * hpRatio));
     h.mana = Math.min(h.mana, t.mana);
     this.engJoin(w, i, ls, sum);
-    w.rebuildCreep();
+    w.rebuildCreep({}, true);
   }
 
   private applySum(w: World, m: { seat: number; hero: HeroProfile | null; sum?: SeatSummary }) {
