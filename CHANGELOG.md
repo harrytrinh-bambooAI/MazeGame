@@ -3,6 +3,23 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+
+## [1.0.1] · 2027-01-02
+**Tóm tắt**
+
+- 📶 Rớt mạng rồi quay lại: bé vẫn thấy đủ bạn, đi được, đánh được, còn đủ đồ và chiêu.
+- ↩ Lỡ mất một ván vì mất mạng: ở Làng và sảnh có nút ↩ để về lại đội.
+- 🏆 Mất mạng đúng lúc thắng: phần thưởng vẫn tới, đúng một lần.
+- 👫 Chơi hai bé: bạn lỡ mất mạng thì đội trưởng vẫn đi tiếp được, phòng không mất.
+- 🤝 Nhiệm vụ đội không còn bị kẹt khi có bạn rời đi hoặc đổi đội trưởng.
+- 🎨 Mỗi bé giữ một màu và một số suốt ván, máy nào cũng thấy giống nhau.
+- 👾 Lúc đông quái, hình và tiếng không còn biến mất giữa chừng.
+- 🧪 Đang chờ đội trưởng mà bấm bình thì bình vẫn còn nguyên.
+- 🔁 Đổi đồ lỡ mất mạng: đồ và vàng không còn bị giữ mãi. Nhớ cập nhật cả nhà.
+- 🔒 Đội 4–6 bé: **chưa mở**. Phòng vẫn tối đa 3 bé.
+
+**Chi tiết**
+
 - Sửa lỗi chơi chung: bé mất sóng rồi về lại, đúng lúc có bạn mới vào và đổi đội trưởng, vẫn thấy đủ các bạn và đi lại được.
 - Sửa lỗi chơi chung: bạn vắng về lại không còn làm quái đang đánh dở tự nhiên tăng máu.
 - Sửa lỗi chơi chung: đội trưởng mới tải lại trang vẫn tô màu các bạn giống máy khác.
