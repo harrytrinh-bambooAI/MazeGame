@@ -43,6 +43,9 @@ const preOf = (cls: ClassId, laneId: string, id: string): string[] => {
 };
 const effectNodes = (cls: ClassId, laneId: string): TalentNode[] => talentTreeOf(live, cls)!.branches.find((b) => b.laneId === laneId)!.nodes.filter((n) => n.effect);
 
+/** Số thêm sau ảnh chụp: `bossBurstMul` của Phép Kích Phép T3 (PD-699), chỉ có tác dụng khi có Giáp; mọi số khác phải giữ nguyên ảnh chụp. */
+const withBoss = <T extends { params: object }>(want: T, laneId: string, t: number): T => (laneId === 'phep_kich_phep' && t === 3 ? { ...want, params: { ...want.params, bossBurstMul: 1.4 } } : want);
+
 describe('G1 · bảng 6 Lối x tầng 0–3 x ⭐ 0–3, không nút nhỏ = ảnh chụp fa718cd2', () => {
   it('engineLoadoutOf toStrictEqual, không có khoá m', () => {
     let n = 0;
@@ -51,7 +54,7 @@ describe('G1 · bảng 6 Lối x tầng 0–3 x ⭐ 0–3, không nút nhỏ = �
         for (let t = 0; t <= 3; t++)
           for (let s = 0; s <= 3; s++) {
             const got = engineLoadoutOf(live, cls, flagsFor(cls, b.laneId!, t, s))!;
-            const want = snap.loadouts[`${cls}|${b.laneId}|${t}|${s}`] as { params: Record<string, number> };
+            const want = withBoss(snap.loadouts[`${cls}|${b.laneId}|${t}|${s}`] as { params: Record<string, number> }, b.laneId!, t);
             // Cờ tầng t ≥ 1 cho thêm các nút của chuỗi Lối (quy đổi cờ cũ, nhỏ lẫn lớn): chỉ khác ảnh chụp ở khoá `m` + khoá của các nút đó.
             const ids = got.m ? got.m.split(',') : [];
             const nodes = effectNodes(cls, b.laneId!).filter((x) => ids.includes(x.id));
@@ -65,7 +68,7 @@ describe('G1 · bảng 6 Lối x tầng 0–3 x ⭐ 0–3, không nút nhỏ = �
 
 describe('G2 · laneOfLoadout không m = ảnh chụp fa718cd2', () => {
   it('96 ca toStrictEqual', () => {
-    for (const cls of CLASSES) for (const b of lanesOf(cls)) for (let t = 0; t <= 3; t++) for (let s = 0; s <= 3; s++) expect(laneOfLoadout(live, { id: b.laneId!, t, s }), `${b.laneId}|${t}|${s}`).toStrictEqual(snap.lanes[`${b.laneId}|${t}|${s}`]);
+    for (const cls of CLASSES) for (const b of lanesOf(cls)) for (let t = 0; t <= 3; t++) for (let s = 0; s <= 3; s++) expect(laneOfLoadout(live, { id: b.laneId!, t, s }), `${b.laneId}|${t}|${s}`).toStrictEqual(withBoss(snap.lanes[`${b.laneId}|${t}|${s}`] as { params: object }, b.laneId!, t));
   });
 });
 
