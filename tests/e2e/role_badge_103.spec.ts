@@ -133,8 +133,12 @@ test.describe('US-103H · ca thêm, một máy', () => {
     await page.screenshot({ path: `${SHOTS}/H-1-3-1_3be-cung-vai-667x375.png` });
   });
 
-  test('H-1-4-1 · 4, 5, 6 bé ở 667×375 (chừa dưới 21) và 932×430: 1–2 hàng, ≥ 44, không cuộn, nút tiếp tục bấm được', async ({ page }) => {
+  test('H-1-4-1 · 4, 5, 6 bé ở 667×375 (chừa dưới 21) và 932×430: 1–2 hàng, ≥ 44, không cuộn, nút tiếp tục bấm được', async ({ browser, baseURL }) => {
+    test.setTimeout(400_000);
     for (const vp of VPS) {
+      // Mỗi cỡ một máy mới: bé đã tạo thì không còn màn đăng ký.
+      const ctx = await browser.newContext({ baseURL: baseURL!, viewport: { width: vp.width, height: vp.height }, hasTouch: true, isMobile: true });
+      const page = await ctx.newPage();
       await newKid(page, vp);
       for (const n of [4, 5, 6]) {
         await win(page, n);
@@ -162,6 +166,7 @@ test.describe('US-103H · ca thêm, một máy', () => {
         expect(m.bottom, tag).toBeLessThanOrEqual(vp.height - vp.sa + 0.5);
         expect(m.reach, `${tag}: nút tiếp tục không bị che`).toBe(true);
       }
+      await ctx.close();
     }
   });
 
@@ -223,10 +228,18 @@ async function pressAt(host: Page, p: Page, seat: number, id: string) {
   await p.waitForTimeout(500);
   await p.keyboard.up('e');
 }
+/** Giữ E tới khi bước `mark` đạt `n` (máy tải cao thì một lần giữ có khi chưa đủ nhịp mô phỏng). */
+async function until(A: Page, p: Page, seat: number, id: string, mark: string, n: number) {
+  for (let i = 0; i < 4; i++) {
+    await pressAt(A, p, seat, id);
+    if (await expect.poll(async () => (await quests(A)).find((q) => q.mark === mark)!.progress, { timeout: 5_000 }).toBeGreaterThanOrEqual(n).then(() => true, () => false)) return;
+  }
+  throw new Error(`giữ E bốn lần vẫn chưa đạt ${mark} ${n}: ${JSON.stringify(await quests(A))}`);
+}
 const lamps = async (A: Page, B: Page) => {
-  for (const l of (await beacons(A)).filter((b) => b.role === 'light')) await pressAt(A, B, 1, l.id);
+  for (const [i, l] of (await beacons(A)).filter((b) => b.role === 'light').entries()) await until(A, B, 1, l.id, 'light', i + 1);
 };
-const door = async (A: Page) => pressAt(A, A, 0, (await beacons(A)).find((b) => b.role === 'hold_door')!.id);
+const door = async (A: Page) => until(A, A, 0, (await beacons(A)).find((b) => b.role === 'hold_door')!.id, 'hold_door', 1);
 const done = (A: Page) => expect.poll(async () => (await quests(A)).every((q) => q.progress >= q.target), { timeout: 20_000 }).toBe(true);
 const exit = (A: Page) => A.evaluate(() => {
   const w = window.__mca!.maze()!.world;
@@ -246,6 +259,11 @@ async function haiDen(browser: Browser, a: Opts = {}, b: Opts = {}) {
   await inMaze(A.page);
   await inMaze(B.page);
   await A.page.evaluate(() => window.__mca!.partyCalm());
+  // Bé mới: hộp thoại giao nhiệm vụ «Hai Đèn» che phím giữ; đóng ở cả hai máy.
+  for (const m of [A, B]) {
+    const later = m.page.getByRole('button', { name: 'Để sau' });
+    if (await later.waitFor({ timeout: 8_000 }).then(() => true, () => false)) await later.click();
+  }
   expect((await quests(A.page)).length, 'ván Hai Đèn').toBe(2);
   return [A, B] as const;
 }
@@ -271,7 +289,10 @@ test.describe('US-103H · ca thêm, nhiều máy', () => {
     // Cắt: tải lại trang máy bạn (đứt kết nối), bước cuối làm khi bạn đang vắng.
     await B.page.goto(lobbyUrl());
     await door(A.page);
-    await done(A.page);
+    await done(A.page).catch(async (e) => {
+      console.log('H-2-2-2 bước khi bạn vắng', JSON.stringify(await quests(A.page)));
+      throw e;
+    });
     await B.page.getByTestId('net-pick-lan').click({ timeout: 60_000 });
     await B.page.getByTestId('lobby-rejoin').click({ timeout: 60_000 });
     await inMaze(B.page);
