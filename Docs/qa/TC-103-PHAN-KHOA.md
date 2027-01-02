@@ -1,16 +1,16 @@
 # TC · 1.0.3 Phần chưa mở: hiện khoá, mờ, không màu · AC-103K
-Phiên bản: v1.01 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-338 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
+Phiên bản: v1.02 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-338 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
 
-Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `1c922ff5`: `US-103-PHAN-KHOA.md` v1.00, PD-1146..1151. Chuẩn là US. Mã chỉ để đối chiếu: `origin/wip/103-next` @ `8176ff6d` (trước khi dựng); không lấy mã `feat/103-locked-cards` làm chuẩn.
+Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `1c922ff5`: `US-103-PHAN-KHOA.md` v1.00, PD-1146..1151 (cập nhật tới v1.03 @ `e97610fe`, PD-1154..1166). Chuẩn là US. Mã chỉ để đối chiếu: `origin/wip/103-next` @ `8176ff6d` (trước khi dựng); không lấy mã `feat/103-locked-cards` làm chuẩn.
 
-**95 ca** · AC 22 / 22 · L1..L8 và C1..C9 đều có ca · CHẶN 85 (490 phút) · SAU 10 (57 phút) · tổng ước tính **547 phút** (chưa đo).
-Tầng chạy: Đơn vị 7, Một máy 63, Nhiều máy 17, Mắt người 4, Máy thật 4.
+**99 ca** · AC 23 / 23 · L1..L9 và C1..C9 đều có ca · CHẶN 89 (521 phút) · SAU 10 (57 phút) · tổng ước tính **578 phút** (chưa đo).
+Tầng chạy: Đơn vị 7, Một máy 67, Nhiều máy 17, Mắt người 4, Máy thật 4.
 
 ## 0. Quy ước
 
 - **Cách:** `VM` vitest · `ES` trình duyệt theo kịch bản · `TB` trình duyệt làm theo bước · `MN` mắt người · `MT` máy thật.
 - **1.0.3:** `CHẶN` = chưa Đạt thì không gắn nhãn · `SAU` = chạy sau được, lỗi thì mở thẻ.
-- **Chỗ:** L1..L8 = chờ bản mới (US mục 2.1), C1..C8 = mở bằng chơi (mục 2.2), QUÉT = mọi màn.
+- **Chỗ:** L1..L9 = chờ bản mới (US mục 2.1), C1..C8 = mở bằng chơi (mục 2.2), QUÉT = mọi màn.
 - **Bé thử:** `B0` mới, chỉ mở Rừng · `B5` mở đủ 5 vùng. Relay chỉ `ws://localhost`, ID thử. Bản cũ = bản 1.0.2 thật. Tay cầm giả lập bằng `navigator.getGamepads`.
 - «Khoá» mặc định = bản không có `?gate`, `?lamp`, `?quiz`, `?coop`.
 - Ca phụ thuộc câu Q-n (mục 2): đo và ghi; tiêu chí chưa chốt thì ghi TBD + Q-n, không ghi Đạt. L7, L8 chờ hình Dom vẽ.
@@ -21,14 +21,14 @@ Tầng chạy: Đơn vị 7, Một máy 63, Nhiều máy 17, Mắt người 4, M
 
 | TC | AC | Chỗ | Dữ liệu | Bước | Kết quả mong đợi | Cách | Ưu | Tầng | Phút | 1.0.3 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| TC-103K-1-1-1 | AC-103K-1-1 | L1 | **GỘP → K-2-1-3 (M4-103 v1.04, không chạy riêng).** bản phát hành, không công tắc thử; 🏰 Giữ Cổng, hàng thẻ chọn trò | mở màn, đo kiểu đã tính của thẻ, chụp | hình VÀ chữ của thẻ `grayscale(1)`, độ đục hiệu dụng (nhân dồn cha) ≤ 0,6; tên ≥ 4,5:1; 🔒 GIỮ màu, cạnh ≥ 16 px, ≥ 3:1 (PD-1157) | ES | High | Một máy | 4 | CHẶN |
-| TC-103K-1-1-2 | AC-103K-1-1 | L2 | **GỘP → K-2-1-3 (M4-103 v1.04, không chạy riêng).** bản phát hành, không công tắc thử; 💡 Giữ Đèn | mở màn, đo kiểu đã tính của thẻ, chụp | hình VÀ chữ của thẻ `grayscale(1)`, độ đục hiệu dụng (nhân dồn cha) ≤ 0,6; tên ≥ 4,5:1; 🔒 GIỮ màu, cạnh ≥ 16 px, ≥ 3:1 (PD-1157) | ES | High | Một máy | 4 | CHẶN |
-| TC-103K-1-1-3 | AC-103K-1-1 | L3 | **GỘP → K-2-1-3 (M4-103 v1.04, không chạy riêng).** bản phát hành, không công tắc thử; 🧩 Đố Vui | mở màn, đo kiểu đã tính của thẻ, chụp | hình VÀ chữ của thẻ `grayscale(1)`, độ đục hiệu dụng (nhân dồn cha) ≤ 0,6; tên ≥ 4,5:1; 🔒 GIỮ màu, cạnh ≥ 16 px, ≥ 3:1 (PD-1157) | ES | High | Một máy | 4 | CHẶN |
-| TC-103K-1-1-4 | AC-103K-1-1 | L4 | **GỘP → K-2-1-3 (M4-103 v1.04, không chạy riêng).** bản phát hành, không công tắc thử; 🔦 Hai Đèn (cờ `coop` chưa mở) | mở màn, đo kiểu đã tính của thẻ, chụp | hình VÀ chữ của thẻ `grayscale(1)`, độ đục hiệu dụng (nhân dồn cha) ≤ 0,6; tên ≥ 4,5:1; 🔒 GIỮ màu, cạnh ≥ 16 px, ≥ 3:1 (PD-1157); đúng một thẻ, không ẩn | ES | High | Một máy | 4 | CHẶN |
-| TC-103K-1-1-5 | AC-103K-1-1 | L5 | **GỘP → K-2-1-3 (M4-103 v1.04, không chạy riêng).** bản phát hành, không công tắc thử; nút vùng nhiệm vụ đội chưa đạt (Xe Mỏ, Cầu Gãy, Tường Đổi Chỗ, Gương Nhật Nguyệt) | mở màn, đo kiểu đã tính của thẻ, chụp | hình VÀ chữ của thẻ `grayscale(1)`, độ đục hiệu dụng (nhân dồn cha) ≤ 0,6; tên ≥ 4,5:1; 🔒 GIỮ màu, cạnh ≥ 16 px, ≥ 3:1 (PD-1157); đủ 4 nút vùng nhiệm vụ (cả 4 khi chưa đạt), kiểm từng nút | ES | High | Một máy | 4 | CHẶN |
-| TC-103K-1-1-6 | AC-103K-1-1 | L6 | **GỘP → K-2-1-3 (M4-103 v1.04, không chạy riêng).** bản phát hành, không công tắc thử; Trấn Phái ô tầng 4 (vòng và hàng) | mở màn, đo kiểu đã tính của thẻ, chụp | hình VÀ chữ của thẻ `grayscale(1)`, độ đục hiệu dụng (nhân dồn cha) ≤ 0,6; tên ≥ 4,5:1; 🔒 GIỮ màu, cạnh ≥ 16 px, ≥ 3:1 (PD-1157); ô không bị giấu ở dạng vòng, đủ ở cả hai dạng, đủ mọi nghề | ES | High | Một máy | 4 | CHẶN |
-| TC-103K-1-1-7 | AC-103K-1-1 | L7 | **GỘP → K-2-1-3 (M4-103 v1.04, không chạy riêng).** bản phát hành, không công tắc thử; màn Đua, 🏆 Đua Kỷ Lục | mở màn, đo kiểu đã tính của thẻ, chụp | hình VÀ chữ của thẻ `grayscale(1)`, độ đục hiệu dụng (nhân dồn cha) ≤ 0,6; tên ≥ 4,5:1; 🔒 GIỮ màu, cạnh ≥ 16 px, ≥ 3:1 (PD-1157); đúng một thẻ | ES | High | Một máy | 4 | CHẶN |
-| TC-103K-1-1-8 | AC-103K-1-1 | L8 | **GỘP → K-2-1-3 (M4-103 v1.04, không chạy riêng).** bản phát hành, không công tắc thử; Kho chiêu, ô chiêu học chéo | mở màn, đo kiểu đã tính của thẻ, chụp | hình VÀ chữ của thẻ `grayscale(1)`, độ đục hiệu dụng (nhân dồn cha) ≤ 0,6; tên ≥ 4,5:1; 🔒 GIỮ màu, cạnh ≥ 16 px, ≥ 3:1 (PD-1157); đúng MỘT ô, không liệt kê tám chiêu | ES | High | Một máy | 4 | CHẶN |
+| TC-103K-1-1-1 | AC-103K-1-1 | L1 | **GỘP → K-2-1-3 (M4-103 v1.04, không chạy riêng).** bản phát hành, không công tắc thử; 🏰 Giữ Cổng, hàng thẻ chọn trò | mở màn, đo kiểu đã tính của thẻ, chụp | hình `grayscale(1)`, độ đục hiệu dụng (nhân dồn cha) ≤ 0,6; chữ xám (không màu), KHÔNG bắt độ đục ≤ 0,6, tên ≥ 4,5:1; 🔒 GIỮ màu, cạnh ≥ 16 px, ≥ 3:1 (PD-1157) | ES | High | Một máy | 4 | CHẶN |
+| TC-103K-1-1-2 | AC-103K-1-1 | L2 | **GỘP → K-2-1-3 (M4-103 v1.04, không chạy riêng).** bản phát hành, không công tắc thử; 💡 Giữ Đèn | mở màn, đo kiểu đã tính của thẻ, chụp | hình `grayscale(1)`, độ đục hiệu dụng (nhân dồn cha) ≤ 0,6; chữ xám (không màu), KHÔNG bắt độ đục ≤ 0,6, tên ≥ 4,5:1; 🔒 GIỮ màu, cạnh ≥ 16 px, ≥ 3:1 (PD-1157) | ES | High | Một máy | 4 | CHẶN |
+| TC-103K-1-1-3 | AC-103K-1-1 | L3 | **GỘP → K-2-1-3 (M4-103 v1.04, không chạy riêng).** bản phát hành, không công tắc thử; 🧩 Đố Vui | mở màn, đo kiểu đã tính của thẻ, chụp | hình `grayscale(1)`, độ đục hiệu dụng (nhân dồn cha) ≤ 0,6; chữ xám (không màu), KHÔNG bắt độ đục ≤ 0,6, tên ≥ 4,5:1; 🔒 GIỮ màu, cạnh ≥ 16 px, ≥ 3:1 (PD-1157) | ES | High | Một máy | 4 | CHẶN |
+| TC-103K-1-1-4 | AC-103K-1-1 | L4 | **GỘP → K-2-1-3 (M4-103 v1.04, không chạy riêng).** bản phát hành, không công tắc thử; 🔦 Hai Đèn (cờ `coop` chưa mở) | mở màn, đo kiểu đã tính của thẻ, chụp | hình `grayscale(1)`, độ đục hiệu dụng (nhân dồn cha) ≤ 0,6; chữ xám (không màu), KHÔNG bắt độ đục ≤ 0,6, tên ≥ 4,5:1; 🔒 GIỮ màu, cạnh ≥ 16 px, ≥ 3:1 (PD-1157); đúng một thẻ, không ẩn | ES | High | Một máy | 4 | CHẶN |
+| TC-103K-1-1-5 | AC-103K-1-1 | L5 | **GỘP → K-2-1-3 (M4-103 v1.04, không chạy riêng).** bản phát hành, không công tắc thử; nút vùng nhiệm vụ đội chưa đạt (Xe Mỏ, Cầu Gãy, Tường Đổi Chỗ, Gương Nhật Nguyệt) | mở màn, đo kiểu đã tính của thẻ, chụp | hình `grayscale(1)`, độ đục hiệu dụng (nhân dồn cha) ≤ 0,6; chữ xám (không màu), KHÔNG bắt độ đục ≤ 0,6, tên ≥ 4,5:1; 🔒 GIỮ màu, cạnh ≥ 16 px, ≥ 3:1 (PD-1157); đủ 4 nút vùng nhiệm vụ (cả 4 khi chưa đạt), kiểm từng nút | ES | High | Một máy | 4 | CHẶN |
+| TC-103K-1-1-6 | AC-103K-1-1 | L6 | **GỘP → K-2-1-3 (M4-103 v1.04, không chạy riêng).** bản phát hành, không công tắc thử; Trấn Phái ô tầng 4 của Hộ vệ, Xạ thủ, Pháp sư (vòng và hàng) | mở màn, đo kiểu đã tính của thẻ, chụp | hình `grayscale(1)`, độ đục hiệu dụng (nhân dồn cha) ≤ 0,6; chữ xám (không màu), KHÔNG bắt độ đục ≤ 0,6, tên ≥ 4,5:1; 🔒 GIỮ màu, cạnh ≥ 16 px, ≥ 3:1 (PD-1157); ô không bị giấu ở dạng vòng, đủ ở cả hai dạng, đủ mọi nghề | ES | High | Một máy | 4 | CHẶN |
+| TC-103K-1-1-7 | AC-103K-1-1 | L7 | **GỘP → K-2-1-3 (M4-103 v1.04, không chạy riêng).** bản phát hành, không công tắc thử; màn Đua, 🏆 Đua Kỷ Lục | mở màn, đo kiểu đã tính của thẻ, chụp | hình `grayscale(1)`, độ đục hiệu dụng (nhân dồn cha) ≤ 0,6; chữ xám (không màu), KHÔNG bắt độ đục ≤ 0,6, tên ≥ 4,5:1; 🔒 GIỮ màu, cạnh ≥ 16 px, ≥ 3:1 (PD-1157); đúng một thẻ | ES | High | Một máy | 4 | CHẶN |
+| TC-103K-1-1-8 | AC-103K-1-1 | L8 | **GỘP → K-2-1-3 (M4-103 v1.04, không chạy riêng).** bản phát hành, không công tắc thử; Kho chiêu, ô chiêu học chéo | mở màn, đo kiểu đã tính của thẻ, chụp | hình `grayscale(1)`, độ đục hiệu dụng (nhân dồn cha) ≤ 0,6; chữ xám (không màu), KHÔNG bắt độ đục ≤ 0,6, tên ≥ 4,5:1; 🔒 GIỮ màu, cạnh ≥ 16 px, ≥ 3:1 (PD-1157); đúng MỘT ô, không liệt kê tám chiêu | ES | High | Một máy | 4 | CHẶN |
 | TC-103K-1-1-9 | AC-103K-1-1 | L1–L8 | ảnh đủ 8 chỗ ở 667×375; bản mô phỏng mù màu | đưa người soát, không giải thích | 8/8 chỗ nhận ra là «chưa dùng được», 🔒 thấy rõ, phân biệt được với thẻ mở; L7, L8 dùng hình Dom vẽ, không ô trống / ảnh vỡ | MN | High | Mắt người | 8 | CHẶN |
 | TC-103K-1-2-1 | AC-103K-1-2 | L1–L4, L7 | chạm cảm ứng và chuột; đang ở trong phòng có 2 bé | chạm từng thẻ khoá 1 lần, rồi bấm dồn 5 lần | không chọn (`aria-checked` giữ nguyên), không đổi màn, 0 tin mạng mới, 0 ghi bản lưu (so IndexedDB trước / sau), 0 điểm Trấn Phái bị tiêu; chỉ hiện thông báo | ES | High | Nhiều máy | 6 | CHẶN |
 | TC-103K-1-2-2 | AC-103K-1-2 | L1–L4, L7 | chỉ bàn phím | Tab / mũi tên tới thẻ, Enter rồi Space | không chọn (`aria-checked` giữ nguyên), không đổi màn, 0 tin mạng mới, 0 ghi bản lưu (so IndexedDB trước / sau), 0 điểm Trấn Phái bị tiêu; chỉ hiện thông báo; Space không cuộn trang | ES | High | Một máy | 5 | CHẶN |
@@ -84,7 +84,7 @@ Tầng chạy: Đơn vị 7, Một máy 63, Nhiều máy 17, Mắt người 4, M
 | TC-103K-2-4-3 | AC-103K-2-4 | L1–L3 | bạn cùng bản mới nhưng không bật công tắc, đội trưởng bật | chọn trò đã bật | xử như bạn thiếu khả năng: 🔒🔄, không câu hẹn, không ai vào ván lỗi | ES | Medium | Nhiều máy | 5 | SAU |
 | TC-103K-2-4-4 | AC-103K-2-4 | L1–L3 | một máy thật bản cũ (chưa cập nhật) + một máy thật bản 1.0.3 | vào cùng phòng, đội trưởng 1.0.3 chọn trò | bé bản cũ thấy 🔒🔄, không thấy câu hẹn | MT | Medium | Máy thật | 10 | SAU |
 | TC-103K-2-5-1 | AC-103K-2-5 | L1–L4 | khách bản 1.0.2 trong phòng của đội trưởng 1.0.3 | đội trưởng xem bảng, bấm từng thẻ khoá; ghi log tin hai đầu | máy cũ không nhận tin mới hay khoá mới trong tin, 0 lỗi console, không thẻ lạ | ES | High | Nhiều máy | 8 | CHẶN |
-| TC-103K-2-1-3 | AC-103K-2-1 | QUÉT | bé mới, bản phát hành, 667×375, chạy kịch bản đi qua MỌI màn: tạo phòng, trong phòng (chủ, khách), chọn vùng, xem to cách chơi, Hành trình (3 bảng con), Đua, Làng, Căn cứ (mọi tab), Trấn Phái (vòng, hàng), album, cẩm nang, cài đặt, bảng thắng / thua; lặp bằng B5 | ở mỗi màn liệt kê phần tử có 🔒 / `aria-disabled` / `disabled` và đo `filter`, độ đục; đối chiếu danh sách L1–L8 + C2 | đo cả 8 chỗ L1..L8 theo tiêu chí AC-103K-1-1 (gồm trạng thái 🔦 đã mở mà một nhiệm vụ chưa đạt cho L5); đọc `disabled` / `aria-disabled`; 0 thẻ khoá 2.1 còn màu hoặc độ đục > 0,6; 0 mục L1–L8, C2 bị ẩn (`display:none`, không dựng, giấu ở vòng); 0 nút khoá bấm im (`disabled`) ở C4, C5, C7; mục 2.3 (Thử Đội, truyện tranh, luật trong ván, trần phòng) không có thẻ khoá | ES | High | Một máy | 20 | CHẶN |
+| TC-103K-2-1-3 | AC-103K-2-1 | QUÉT | bé mới, bản phát hành, 667×375, chạy kịch bản đi qua MỌI màn: tạo phòng, trong phòng (chủ, khách), chọn vùng, xem to cách chơi, Hành trình (3 bảng con), Đua, Làng, Căn cứ (mọi tab), Trấn Phái (vòng, hàng), album, cẩm nang, cài đặt, bảng thắng / thua; lặp bằng B5 | ở mỗi màn liệt kê phần tử có 🔒 / `aria-disabled` / `disabled` và đo `filter`, độ đục; đối chiếu danh sách L1–L8 + C2 | đo cả 8 chỗ L1..L9 theo tiêu chí AC-103K-1-1 (gồm trạng thái 🔦 đã mở mà một nhiệm vụ chưa đạt cho L5); đọc `disabled` / `aria-disabled`; 0 thẻ khoá 2.1 còn màu (hình hoặc chữ) hoặc hình có độ đục > 0,6; 0 mục L1–L8, C2 bị ẩn (`display:none`, không dựng, giấu ở vòng); 0 nút khoá bấm im (`disabled`) ở C4, C5, C7; mục 2.3 (Thử Đội, truyện tranh, luật trong ván, trần phòng) không có thẻ khoá | ES | High | Một máy | 20 | CHẶN |
 | TC-103K-2-1-4 | AC-103K-2-1 | QUÉT | bộ ảnh của ca quét | người soát lật từng ảnh | không thẻ khoá nào còn màu; không chỗ nào «thiếu» so với mục 2.1, 2.2; không có thẻ khoá ngoài danh sách | MN | High | Mắt người | 12 | CHẶN |
 
 ### 1.3 Khổ màn, giảm chuyển động
@@ -113,8 +113,12 @@ Tầng chạy: Đơn vị 7, Một máy 63, Nhiều máy 17, Mắt người 4, M
 | TC-103K-4-2-2 | AC-103K-4-2 | L1–L4 | bản dựng sẽ phát hành, danh sách trò đã qua / chưa qua kiểm trước deploy | mở bản dựng không tham số, đối chiếu từng thẻ | trò qua kiểm sáng, trò không qua khoá; không trò nào biến mất | TB | High | Một máy | 8 | CHẶN |
 | TC-103K-4-3-1 | AC-103K-4-3 | L5 | mỗi nhiệm vụ vùng một khoá (`open` của nhiệm vụ): lần lượt tắt từng cái | đọc danh sách nút vùng | đúng một vùng khoá, các vùng kia mở | VM | High | Đơn vị | 2 | CHẶN |
 | TC-103K-4-3-2 | AC-103K-4-3 | L5 | bé B5, 🔦 mở, một nhiệm vụ chưa đạt, 2 bé; lặp với bé chưa hạ trùm vùng đó | bấm vùng khoá; rồi chọn và chơi một vùng khác | vùng khoá đọc «Phần này sẽ mở ở phiên bản tiếp theo. Hẹn gặp lại nhé!» kể cả khi cũng chưa hạ trùm (PD-1155); vùng khác vào ván bình thường | ES | High | Nhiều máy | 10 | CHẶN |
-| TC-103K-4-4-1 | AC-103K-4-4 | L6 | `t4Live` tắt; 6 nghề, cả hai Lối, vòng và hàng | mở Trấn Phái, bấm ô tầng 4 | mọi ô tầng 4 hiện khoá và đọc «Phần này sẽ mở ở phiên bản tiếp theo. Hẹn gặp lại nhé!», kể cả bé chưa đủ cấp (không hiện «Cấp n») | ES | High | Một máy | 10 | CHẶN |
+| TC-103K-4-4-1 | AC-103K-4-4 | L6 | `t4Live` tắt; Hộ vệ, Xạ thủ, Pháp sư, cả hai Lối (6 Lối), vòng và hàng; đối chứng Sát Thủ, Dược Sĩ, Gọi Thú (PD-1166) | mở Trấn Phái, bấm ô tầng 4 | 6 Lối đều có ô tầng 4 khoá, đọc «Phần này sẽ mở ở phiên bản tiếp theo. Hẹn gặp lại nhé!», kể cả bé chưa đủ cấp (không hiện «Cấp n»); Sát Thủ, Dược Sĩ, Gọi Thú KHÔNG có ô tầng 4 | ES | High | Một máy | 10 | CHẶN |
 | TC-103K-4-4-2 | AC-103K-4-4 | L6 | bản dựng đổi cấu hình `t4Live` bật (không có công tắc đường dẫn, PD-1160): bé thiếu cấp, thiếu Thử Luyện, đủ cả hai | mở Trấn Phái, bấm ô tầng 4 | về đúng khoá theo cấp / Thử Luyện, có màu theo thiết kế, không câu hẹn; đủ điều kiện thì dùng được | ES | High | Một máy | 8 | CHẶN |
+| TC-103K-4-5-1 | AC-103K-4-5 | L9 | đã mở 5 vùng (B5), không công tắc; và lần nữa với `?coop=0`; 667×375 | Hành trình → bảng nhiệm vụ của lần lượt 5 vùng, chụp | mỗi vùng có nhiệm vụ đội chưa mở: dòng VẪN CÓ (tên, hình thấy), xám mờ, 🔒 giữ màu, không bị ẩn; nhiệm vụ phụ khác như cũ | ES | High | Một máy | 10 | CHẶN |
+| TC-103K-4-5-2 | AC-103K-4-5 | L9 | như trên; chạm, Enter, Space, tay cầm; Đọc to bật | bấm dòng khoá của từng vùng | đọc và hiện đúng «Phần này sẽ mở ở phiên bản tiếp theo. Hẹn gặp lại nhé!» trong ≤ 0,3 s; nút không `disabled`; không vào ván, không ghi bản lưu, không gửi tin; đóng thì tiêu điểm về dòng vừa bấm | ES | High | Một máy | 10 | CHẶN |
+| TC-103K-4-5-3 | AC-103K-4-5 | L9 | `?coop`; và cấu hình nhiệm vụ đã mở; một bé | mở bảng 5 vùng, bấm dòng nhiệm vụ đội | dòng sáng, không 🔒, một mình vào được ván | ES | High | Một máy | 8 | CHẶN |
+| TC-103K-4-5-4 | AC-103K-4-5 | L9 | bé thiếu cấp VÀ nhiệm vụ chưa mở | bấm dòng | nói câu «chưa mở» («Phần này sẽ mở ở phiên bản tiếp theo. Hẹn gặp lại nhé!»), không phải «Lên cấp {n} để mở» | ES | High | Một máy | 3 | CHẶN |
 
 ### 1.5 Khoá mở bằng chơi
 
@@ -154,7 +158,7 @@ Tầng chạy: Đơn vị 7, Một máy 63, Nhiều máy 17, Mắt người 4, M
 
 H-c (bày L7, L8) còn chờ chủ dự án; ca viết theo mặc định.
 
-## 3. Ma trận AC ↔ TC (22 / 22, AC chưa phủ: 0)
+## 3. Ma trận AC ↔ TC (23 / 23, AC chưa phủ: 0)
 
 | AC | Số ca | TC |
 |---|---|---|
@@ -177,6 +181,7 @@ H-c (bày L7, L8) còn chờ chủ dự án; ca viết theo mặc định.
 | AC-103K-4-2 | 2 | TC-103K-4-2-1, TC-103K-4-2-2 |
 | AC-103K-4-3 | 2 | TC-103K-4-3-1, TC-103K-4-3-2 |
 | AC-103K-4-4 | 2 | TC-103K-4-4-1, TC-103K-4-4-2 |
+| AC-103K-4-5 | 4 | TC-103K-4-5-1, TC-103K-4-5-2, TC-103K-4-5-3, TC-103K-4-5-4 |
 | AC-103K-5-1 | 11 | TC-103K-5-1-1, TC-103K-5-1-2, TC-103K-5-1-3, TC-103K-5-1-4, TC-103K-5-1-5, TC-103K-5-1-6, TC-103K-5-1-7, TC-103K-5-1-8, TC-103K-5-1-9, TC-103K-5-1-10, TC-103K-5-1-11 |
 | AC-103K-5-2 | 2 | TC-103K-5-2-1, TC-103K-5-2-2 |
 | AC-103K-5-3 | 3 | TC-103K-5-3-1, TC-103K-5-3-2, TC-103K-5-3-3 |
@@ -193,3 +198,4 @@ grep '^| TC-103K' Docs/qa/TC-103-PHAN-KHOA.md | awk -F'|' '{print $2}' | sort | 
 - v1.01 · 2027-01-02 · (QC) June · K-260101-341: theo US v1.01 (PD-1154..1161); +3 ca (4-1-6, 5-1-10 C9, 5-1-11); 95 ca.
 - v1.00 · 2027-01-02 · (QC) June · bản đầu, thẻ K-260101-338: 92 ca, 22 AC. Chưa chạy.
 - GỘP (2027-01-02, K-260101-341, June): 19 ca đánh dấu «GỘP →», chi tiết ở M4-103 mục 4.3.
+- v1.02 (2027-01-02, K-260101-352, June): theo US v1.03: +4 ca AC-103K-4-5 (L9), 1-1-x chữ xám không bắt mờ, 4-4-1 ba nghề (PD-1162, 1166); 99 ca.
