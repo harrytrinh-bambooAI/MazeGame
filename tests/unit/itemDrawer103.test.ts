@@ -4,7 +4,8 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { content, now } from '@/services/local/testkit';
 import { LocalGameService } from '@/services/local/LocalGameService';
 import { MemoryStorage } from '@/storage/memoryStorage';
-import { BagTab, ShopTab } from '@/ui/base';
+import { BagTab, CraftTab, ShopTab } from '@/ui/base';
+import { WORKSHOP_FLAG } from '@/domain/craft/craft';
 import { all, byId, byName, hooks, render, resetHooks, text, type Node } from './uiDrawerKit';
 
 vi.mock('preact/hooks', async () => (await import('./uiDrawerKit')).preactHooks);
@@ -80,6 +81,21 @@ describe('AC-103G-57-2, 57-4 · mở và đổi món', () => {
     expect(byId(c, 'detail-back')).toHaveLength(1);
     expect(byId(c, 'buy')).toHaveLength(1);
     expect(text(c)).toContain('Ghim để tích góp');
+  });
+});
+
+describe('AC-103G-57-1, 57-2 · Chế tạo cùng khung', () => {
+  it('chưa chọn: không có cột; chạm công thức: ngăn giữ nút «Chế tạo» và có nút đóng', () => {
+    const a = app as unknown as { service: { view: () => { character: { flags: Record<string, unknown> } } } };
+    a.service.view().character.flags[WORKSHOP_FLAG] = true;
+    resetHooks();
+    const craft = () => render('CraftTab', { type: CraftTab, props: { app } } as Node);
+    expect(col(craft())).toBeNull();
+    expect(String(craft().props!.class)).toContain('drawer-body');
+    click(all(byId(craft(), 'recipes')[0]!, (x) => x.type === 'button')[0]!);
+    const c = col(craft())!;
+    expect(byId(c, 'craft')).toHaveLength(1);
+    expect(byId(c, 'detail-back')).toHaveLength(1);
   });
 });
 

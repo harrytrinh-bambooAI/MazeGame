@@ -1262,7 +1262,7 @@ function RuneCraft({ app }: { app: App }) {
 }
 
 
-function CraftTab({ app }: { app: App }) {
+export function CraftTab({ app }: { app: App }) {
   const view = useChar(app)!;
   const c = view.character;
   const { selId, shown, pick, hide } = usePick();
