@@ -7,7 +7,7 @@ Thẻ K-260101-324, K-260101-360 · (Designer) Heather (DES-2).
 - Nguồn: lời chủ dự án 02/01/2027 (hai tin, ảnh `harry-goc.png`, `harry-pc-rung.jpg`); mã `origin/wip/103-next` @ `3f3baa3f`; `LANG-BIEN-KHU-103.md`.
 - **Đã duyệt 02/01/2027 18:44: mức A.** Mức B bỏ, không dựng.
 - AC: `US-103-LANG-5-VUNG.md` v1.02 (PD-1167..1170).
-- Xong khi: dựng đúng ảnh trong `.claude/boards/K-360/` (bản trong kho: `Docs/design-art/lang-nen-103/`); kiểm theo mục 9.
+- Xong khi: dựng đúng ảnh trong `.claude/boards/K-360/` (bản trong kho: `Docs/design-art/lang-nen-103/`, tệp `1`–`5-muc-A-*.webp`: Gốc, Neon, Nhà Cây đủ 5 vùng; Gốc, Neon bé mới); kiểm theo mục 9.
 - Ngoài phạm vi: `src/sim`, ô đi, ô chặn, chỗ đứng NPC, chỗ cổng; khu, NPC, cổng, màn mới; bản 3D; vẽ lại mê cung.
 
 **Khi lệch nhau:** spec này thắng ảnh; với `LANG-BIEN-KHU-103.md` thì spec này thắng ở phần lối sáng, màu lòng thảm và chỗ biển Đổi Nghề. Ảnh là game thật chạy trong trình duyệt, hình mới được đặt thử vào cảnh Làng lúc chạy; chưa có dòng mã nào trong `src`.
@@ -234,7 +234,7 @@ Sàn Neon 23, 29, 56 giống nhau ở cả 5 vùng; tường sáng gấp **5,9 l
 - **Đề xuất** (chờ duyệt thành thẻ riêng): (1) mỗi vùng một sắc sàn Neon bằng tint như Làng; (2) hạ lòng tường 134 xuống khoảng 80, giữ viền sáng, để mắt nhìn sàn trước; (3) viền sáng mảnh cho bẫy lúc nghỉ và ba quái nấm.
 
 ## 11. Vì sao chủ dự án thấy sàn khác
-Ảnh `so-sanh-san.png`: bốn ảnh cùng chỗ đứng, cùng tỉ lệ.
+Ảnh `6-so-sanh-san.webp`: bốn ảnh cùng chỗ đứng, cùng tỉ lệ.
 1. **Nguyên nhân chính: kiểu bản đồ Neon.** Chụp game thật với Neon bật cho đúng sàn xanh đen, ốc lấm tấm, tường tím sáng như ảnh PC của chủ dự án. Sàn Neon sáng 30, Gốc 69: tối hơn hơn một nửa. Mẫu cũ vẽ trên kiểu Gốc. Còn cách một bước: chưa đọc được bản lưu của chủ dự án, kết luận dựa trên đối chiếu hình.
 2. **Mẫu cũ của Designer cũng sai ba chỗ so với game Gốc:** rải đều bốn loại ô sàn (game: 70 % ô trơn) nên lưới thoát hơi dày gấp 2,5 lần; thiếu đồ trang trí rải và cột năm màu ở tháp; góc nhìn phóng gần hơn game 1,25 lần. Màu từng ô thì đúng.
 
