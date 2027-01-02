@@ -140,7 +140,8 @@ export class FxView {
     for (const t of this.telegraphs) if (Math.hypot(t.shape.from.x - x, t.shape.from.y - y) < 200) t.duration = 0;
   }
 
-  number(x: number, y: number, text: string, color: string, big = false, scale = 1) {
+  /** `still` (dấu hệ khi giảm chuyển động): đặt thẳng chỗ nghỉ, không phóng, không nảy; hết giờ thì mờ. */
+  number(x: number, y: number, text: string, color: string, big = false, scale = 1, still = false) {
     if (this.dead) return;
     let t = this.numbers.find((n) => !n.active);
     if (!t && this.numbers.length >= this.maxNumbers) {
@@ -172,18 +173,20 @@ export class FxView {
       }
     }
     t.setData('ax', x0).setData('ay', y0);
-    t.setPosition(x0, y0).setAlpha(1).setScale(0.6);
-    this.scene.tweens.add({ targets: t, scale: 1, duration: 90, ease: 'Back.out' });
-    // Nảy: vọt lên rồi rơi xuống nảy nhẹ, sau đó mờ dần.
-    const side = (Math.random() - 0.5) * 24;
-    this.scene.tweens.add({ targets: t, x: x0 + side, duration: 520, ease: 'Sine.out' });
-    this.scene.tweens.add({
-      targets: t,
-      y: y0 - 34,
-      duration: 200,
-      ease: 'Quad.out',
-      onComplete: () => this.scene.tweens.add({ targets: t, y: y0 - 14, duration: 320, ease: 'Bounce.out' }),
-    });
+    t.setPosition(x0, still ? y0 - 14 : y0).setAlpha(1).setScale(still ? 1 : 0.6);
+    if (!still) {
+      this.scene.tweens.add({ targets: t, scale: 1, duration: 90, ease: 'Back.out' });
+      // Nảy: vọt lên rồi rơi xuống nảy nhẹ, sau đó mờ dần.
+      const side = (Math.random() - 0.5) * 24;
+      this.scene.tweens.add({ targets: t, x: x0 + side, duration: 520, ease: 'Sine.out' });
+      this.scene.tweens.add({
+        targets: t,
+        y: y0 - 34,
+        duration: 200,
+        ease: 'Quad.out',
+        onComplete: () => this.scene.tweens.add({ targets: t, y: y0 - 14, duration: 320, ease: 'Bounce.out' }),
+      });
+    }
     const tt = t;
     this.scene.tweens.add({
       targets: t,

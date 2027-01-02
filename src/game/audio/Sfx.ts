@@ -133,6 +133,18 @@ export class Sfx {
     });
   }
 
+  /** AC-103E-2-3: trúng yếu hệ «ting» cao dần · trúng kháng «bụp» đục. */
+  elemUp() {
+    this.sound('elemUp', () => {
+      this.tone(1568, 0.09, 'triangle', 2093, 0, 0.045);
+      this.tone(2349, 0.14, 'sine', 3136, 0.06, 0.04);
+    });
+  }
+  elemDown() {
+    this.sound('elemDown', () => {
+      this.tone(170, 0.12, 'sine', 60, 0, 0.1);
+    });
+  }
   /** Đợt 1A: tiếng chuỗi đòn — cao dần theo `pitch` (×1 = nốt gốc). */
   combo(pitch: number) {
     this.sound('combo', () => {

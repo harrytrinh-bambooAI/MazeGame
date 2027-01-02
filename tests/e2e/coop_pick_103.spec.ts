@@ -1,6 +1,5 @@
 // TECH-103 N4 (AC-103M-1-2, 1-3, AC-103N-1-2; PD-1099, PD-1100): chọn nhiệm vụ đội theo vùng ở sảnh, hai máy.
-// Nhiệm vụ Xe Mỏ chưa có dữ liệu (N5): bài tự thay `coopQuests.json` trong máy chủ vite của bài, sản phẩm không đổi.
-// Chạy: PW_PORT=5376 npx playwright test --project=chromium --workers=1 --trace=off tests/e2e/coop_pick_103.spec.ts  (ảnh: SHOTS=<thư mục>)
+// Dùng dữ liệu thật. Riêng «bạn chạy bản cũ» bài bỏ `coop_mine` khỏi `coopQuests.json` của máy khách.
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { BIG, SMALL, closeAll, create, fits, join, pick, player, shot, startRelay, stopRelay, type P } from './lobby102';
@@ -10,9 +9,10 @@ test.afterEach(closeAll);
 test.afterAll(stopRelay);
 
 const data = JSON.parse(readFileSync('src/content/data/coopQuests.json', 'utf8')) as { quests: Record<string, unknown>[] };
-const MINE = { ...data.quests[0], id: 'coop_mine', region: 'crystal_mine', title: 'Xe Mỏ Hộ Tống', peer: 'qmine', card: 'coop_mine_card', line: 'Bạn mở đường ray, bạn canh đường, rồi cùng đưa xe đi!' };
-const withMine = (page: Page) =>
-  page.route(/\/content\/data\/coopQuests\.json/, (route) => route.fulfill({ contentType: 'text/javascript', body: `export default ${JSON.stringify({ quests: [...data.quests, MINE] })};` }));
+const MINE = data.quests.find((q) => q.id === 'coop_mine') as { line: string };
+const REGIONS = new Set(data.quests.map((q) => q.region)).size;
+const withoutMine = (page: Page) =>
+  page.route(/\/content\/data\/coopQuests\.json/, (route) => route.fulfill({ contentType: 'text/javascript', body: `export default ${JSON.stringify({ quests: data.quests.filter((q) => q.id !== 'coop_mine') })};` }));
 const openMine = (page: Page) => page.evaluate(`(async () => { const app = window.__mca.app; app.updateSettings({ cheats: true }); await app.runCheat('movung'); })()`);
 
 async function box(page: Page, ids: string[]) {
@@ -28,32 +28,17 @@ async function both(P: P, name: string) {
   await P.page.setViewportSize(SMALL);
 }
 
-test('hôm nay chỉ có Hai Đèn: không nút vùng, đội trưởng và khách thấy thẻ như cũ', async ({ browser }) => {
-  test.setTimeout(500_000);
-  const A = await player(browser, 'Bơ', { query: '&coop', setup: openMine });
-  const B = await player(browser, 'Sữa', { query: '&coop' });
-  await join(B.page, await create(A.page));
-  await pick(A.page, 'coop');
-  await expect(A.page.getByTestId('lobby-pick')).toContainText('Hai Đèn');
-  await expect(A.page.getByTestId('lobby-place')).toHaveCount(0);
-  await expect(A.page.getByTestId('lobby-start')).toHaveAttribute('aria-disabled', 'false', { timeout: 20_000 });
-  await expect(B.page.getByTestId('lobby-follow')).toContainText('Hai Đèn');
-  await both(A, 'n4_hom-nay_doi-truong');
-  await both(B, 'n4_hom-nay_khach');
-  expect([...A.errors, ...B.errors]).toEqual([]);
-});
-
 test('AC-103M-1-2: chọn vùng Mỏ → thẻ Xe Mỏ ở hai máy, không xô bố cục', async ({ browser }) => {
   test.setTimeout(600_000);
-  const A = await player(browser, 'Bơ', { query: '&coop', before: withMine, setup: openMine });
-  const B = await player(browser, 'Sữa', { query: '&coop', before: withMine });
+  const A = await player(browser, 'Bơ', { query: '&coop', setup: openMine });
+  const B = await player(browser, 'Sữa', { query: '&coop' });
   await join(B.page, await create(A.page));
   await pick(A.page, 'coop');
   await expect(A.page.getByTestId('lobby-start')).toHaveAttribute('aria-disabled', 'false', { timeout: 20_000 });
   const before = await box(A.page, ['lobby-pick', 'lobby-place', 'lobby-start']);
   await A.page.getByTestId('lobby-place').tap();
   // AC-103N-1-2: chỉ vùng có nhiệm vụ đội và đội trưởng đã mở.
-  await expect(A.page.locator('[data-testid^="lobby-region-"]')).toHaveCount(2);
+  await expect(A.page.locator('[data-testid^="lobby-region-"]')).toHaveCount(REGIONS); // movung mở mọi vùng
   await expect(A.page.getByTestId('region-back')).toContainText('🔦');
   await A.page.getByTestId('lobby-region-crystal_mine').tap();
   await both(A, 'n4_chon-vung');
@@ -77,18 +62,21 @@ test('AC-103M-1-2: chọn vùng Mỏ → thẻ Xe Mỏ ở hai máy, không xô 
 
 test('AC-103M-1-3: đội trưởng chưa mở Mỏ thì không có nút vùng; bạn thiếu cờ nhiệm vụ thì 🔒🔄', async ({ browser }) => {
   test.setTimeout(600_000);
-  const A = await player(browser, 'Bơ', { query: '&coop', before: withMine });
-  const B = await player(browser, 'Sữa', { query: '&coop', before: withMine });
+  const A = await player(browser, 'Bơ', { query: '&coop' });
+  const B = await player(browser, 'Sữa', { query: '&coop' });
   await join(B.page, await create(A.page));
   await pick(A.page, 'coop');
   await expect(A.page.getByTestId('lobby-place')).toHaveCount(0);
   await expect(A.page.getByTestId('lobby-pick')).toContainText('Hai Đèn');
+  await expect(B.page.getByTestId('lobby-follow')).toContainText('Hai Đèn');
+  await both(A, 'n4_chua-mo_doi-truong');
+  await both(B, 'n4_chua-mo_khach');
   expect([...A.errors, ...B.errors]).toEqual([]);
 
   // Khách chạy bản không có Xe Mỏ (thiếu `qmine`).
   await closeAll({ browser });
-  const C = await player(browser, 'Bơ', { query: '&coop', before: withMine, setup: openMine });
-  const D = await player(browser, 'Sữa', { query: '&coop' });
+  const C = await player(browser, 'Bơ', { query: '&coop', setup: openMine });
+  const D = await player(browser, 'Sữa', { query: '&coop', before: withoutMine });
   await join(D.page, await create(C.page));
   await pick(C.page, 'coop');
   await C.page.getByTestId('lobby-place').tap();

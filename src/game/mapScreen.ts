@@ -19,6 +19,8 @@ export interface MapScreenCtx {
   coop?: boolean;
   /** Bước chuỗi Lời Nhắn của ván này (`app.chainRun(levelId)`). */
   chain?: ChainRef | null | undefined;
+  /** Làng: cổng mà lối sáng đang dẫn tới (#60); null = không có lối; bỏ trống = chưa tính. */
+  gate?: string | null | undefined;
 }
 
 export function buildMapScreen(w: World, ctx: MapScreenCtx): MapScreenData {
@@ -39,7 +41,11 @@ const group = (id: string, name: string, rows: MapStep[]): MapGroup => ({ id, na
 
 function groupsOf(w: World, ctx: MapScreenCtx): MapGroup[] {
   const t = w.content.mapGuide;
-  if (w.level.regionId === 'village') return [group('village', t.village.title, [{ id: 'village:gate', text: t.village.step, state: 'next' }])];
+  if (w.level.regionId === 'village') {
+    if (ctx.gate === null) return [];
+    const text = ctx.gate && ctx.gate !== 'forest' ? `Đi tới cổng ${w.content.regionById.get(ctx.gate)!.name}` : t.village.step;
+    return [group('village', t.village.title, [{ id: 'village:gate', text, state: 'next' }])];
+  }
 
   const byId = new Map<string, { name: string; rows: MapStep[] }>();
   for (const q of w.quests) {

@@ -1341,6 +1341,18 @@ kbd {
   pointer-events: none;
 }
 .tb .tb-adv[hidden] { display: none }
+/* AC-103E-2-2: hình hệ ở góc trên trái (phím tay cầm ở góc phải, số đếm / hồi chiêu ở đáy); ▲ / ▽ dời xuống mép trái. */
+.tb .tb-el {
+  position: absolute;
+  top: 9%;
+  left: 10%;
+  font-size: max(13px, calc(var(--tb) * 0.22));
+  line-height: 1;
+  text-shadow: 0 0 4px #000;
+  pointer-events: none;
+}
+.tb .tb-el[hidden] { display: none }
+.tb.has-el .tb-adv { top: 35%; left: 4% }
 .tb.adv-up { box-shadow: 0 0 0 3px #ffd23f, 0 0 10px #ffd23f }
 .tb.adv-down { opacity: calc(var(--tb-alpha) * 0.55) }
 .tb.adv-down .tb-adv { color: #c9c6e0 }

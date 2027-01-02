@@ -306,6 +306,12 @@ describe('Làng, phòng trùm, chơi chung', () => {
     expect(v.groups).toEqual([{ id: 'village', name: 'Lên đường', done: 0, total: 1, rows: [{ id: 'village:gate', text: 'Đi tới cổng Rừng (phía trên)', state: 'next' }] }]);
     expect(v.foes).toEqual([]);
   });
+  it('K-321: lối sáng trỏ cổng nào thì dòng "Lên đường" nói cổng đó; không có lối thì không có dòng', () => {
+    const rows = (gate: string | null) => view(world('village', 1), { ...KID, gate }).groups.flatMap((g) => g.rows.map((r) => r.text));
+    expect(rows('forest')).toEqual(['Đi tới cổng Rừng (phía trên)']);
+    expect(rows('crystal_mine')).toEqual([`Đi tới cổng ${content.regionById.get('crystal_mine')!.name}`]);
+    expect(rows(null)).toEqual([]);
+  });
   it('phòng trùm: dòng cuối "Ra cổng", khóa khi trùm còn sống, mở khi trùm hạ; trùm hạ rồi vẫn trong danh sách quái', () => {
     const w = world('boss:forest');
     expect(gate(w).rows.at(-1)).toEqual({ id: 'gate:exit', text: 'Ra cổng', state: 'lock' });

@@ -331,6 +331,27 @@ registerQuestLogic('st_defeat', {
   },
 });
 
+/** Xếp ô theo đường đi: ô gần `from` nhất theo đường mê cung, rồi ô gần ô đó nhất. */
+function byRoute(ctx: QuestPlaceCtx, from: number, cells: readonly number[]): number[] {
+  const left = new Set(cells);
+  const out: number[] = [];
+  for (let at: number | undefined = from; at !== undefined && left.size; ) {
+    const queue: number[] = [at];
+    const seen = new Set(queue);
+    at = undefined;
+    for (let i = 0; i < queue.length && at === undefined; i++) {
+      for (const nb of ctx.near(queue[i]!)) {
+        if (seen.has(nb)) continue;
+        seen.add(nb);
+        queue.push(nb);
+        if (at === undefined && left.has(nb)) at = nb;
+      }
+    }
+    if (at !== undefined) (left.delete(at), out.push(at));
+  }
+  return out;
+}
+
 /** Hộ tống xe: xe theo người chơi khi ở gần, chờ khi xa; tiến độ = số điểm dừng xe đã qua. */
 registerQuestLogic('st_escort', {
   targetKey: '',
@@ -340,7 +361,9 @@ registerQuestLogic('st_escort', {
     const stops = ctx.spread(q.target, (c) => ctx.dist(c) > 2);
     for (const c of stops) ctx.put('stop', c);
     // Phục kích (hợp đồng Khó, US-M4SWAMP-19): 2 quái thuộc bước nằm chờ ở các ga đầu.
-    for (const c of stops.slice(0, q.ambush ?? 0)) ctx.guard(c, 2);
+    // Xe Mỏ (US-103-XE-MO mục 7): «ga đầu» là theo đường xe đi, không theo thứ tự sinh. Hợp đồng Khó giữ nguyên từng bit.
+    const order = q.storyId && start !== undefined ? byRoute(ctx, start, stops) : stops;
+    for (const c of order.slice(0, q.ambush ?? 0)) ctx.guard(c, 2);
   },
   pending: (q, spawns, done) => mine(q, spawns, 'stop').filter((s) => !done.has(s.id)),
   on(q, h, spawn, ctx) {
