@@ -4,6 +4,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Thử trước khi phát hành: nếu bản mới lỡ hỏng và ta lùi bản, máy bé tự nhận bản lùi ở lần mở kế tiếp (có mạng, đã đóng hẳn app).
+- Công cụ làm sách hướng dẫn chạy được với màn tạo bé hai bước, Làng mới và hai ô vật phẩm (K-260101-185).
+- Bản 1.0.3: bảng nhiệm vụ và tab Trang trí map dùng đúng huy hiệu vùng như trong Làng; Đầm Lầy Sương không còn hiện ô sương xám (K-260101-399).
 - Làng (bản 1.0.3): thẻ nhiệm vụ dùng đúng huy hiệu vùng trên lối và biển (cây, pha lê, nấm, bánh răng, nhật nguyệt) thay hình của máy (K-260101-398).
 - Làng (bản 1.0.3): thẻ nhiệm vụ khi thu gọn hiện trọn tên cổng cần tới, không còn bị cắt «…» (K-260101-393).
 - Sửa lỗi: mở lượt chơi dở mà máy này chưa hỗ trợ (vd. sau khi game lùi bản) thì bắt đầu màn mới, không còn báo lỗi; bé, đồ và vàng giữ nguyên.

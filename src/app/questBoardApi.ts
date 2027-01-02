@@ -14,12 +14,12 @@ export interface QuestBoardStory {
   name: string;
   steps: QuestBoardStep[];
   /** US-093-2: ô 📍 (icon + tên vùng), 🧑 (tên người giao), 🎁 (số thưởng từ dữ liệu); thiếu thì thẻ ẩn ô đó. */
-  where?: { icon: string; name: string };
+  where?: { icon: string; name: string; region?: string };
   giver?: string;
   reward?: { exp: number; gold: number; grants: boolean };
 }
 /** Icon vùng cho ô 📍 và nút cửa (đủ 6 vùng của story.json). */
-export const QUEST_REGION_ICON: Record<string, string> = { village: '🏠', forest: '🌲', crystal_mine: '💎', mist_swamp: '🌫️', gear_citadel: '⚙️', sun_moon_castle: '🏰' };
+export const QUEST_REGION_ICON: Record<string, string> = { village: '🏠', forest: '🌲', crystal_mine: '💎', mist_swamp: '🍄', gear_citadel: '⚙️', sun_moon_castle: '🏰' };
 /** IN-40: bản đồ màn đang chơi + cửa sang các bản đồ (vùng) đã mở; chọn cửa rồi bấm Đi → `onGo`. */
 export interface QuestBoardMap {
   /** Tên màn (cốt truyện hoặc tên vùng) + "Màn x/y" nếu có. */

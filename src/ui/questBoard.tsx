@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { TALENT_GAIN } from '@/domain/character/talents';
 import { QUEST_REGION_ICON, questBoard, type QuestBoardMap, type QuestBoardTrial } from '@/app/questBoardApi';
+import { RegionBadge } from './regionBadge';
 import { CloseX } from './closeX';
 import { useKeyboardNav } from './hooks';
 import { useAutoRead } from './readAloud';
@@ -52,7 +53,7 @@ function Doors({ m }: { m: QuestBoardMap }) {
     <div class="qb-doors" data-testid="quest-doors" role="group" aria-label="Cửa sang bản đồ khác">
       {m.doors.map((dr) => (
         <button key={dr.id} class={`btn qb-door${pick === dr.id ? ' selected' : ''}`} data-nav data-testid={`quest-door-${dr.id}`} aria-pressed={pick === dr.id} aria-label={`${dr.name} · ${dr.label}`} onClick={() => setPick(dr.id)}>
-          <span aria-hidden="true">{QUEST_REGION_ICON[dr.id] ?? '🚪'}</span>
+          <RegionBadge region={dr.id} icon={QUEST_REGION_ICON[dr.id] ?? '🚪'} size={22} />
           <span class="qb-dtx"><b>{dr.name}</b><small>{dr.label}</small></span>
         </button>
       ))}
@@ -160,7 +161,7 @@ function Panel({ onClose }: { onClose: () => void }) {
                 <b class="qb-count" data-testid="quest-count">{done}/{s.steps.length}</b>
               </div>
               <div class="qb-meta">
-                {s.where && <span data-testid="quest-where"><span aria-hidden="true">{s.where.icon}</span> {s.where.name}</span>}
+                {s.where && <span data-testid="quest-where"><RegionBadge region={s.where.region ?? ''} icon={s.where.icon} size={18} /> {s.where.name}</span>}
                 {s.giver && <span data-testid="quest-giver"><span aria-hidden="true">🧑</span> {s.giver}</span>}
                 {rw && (
                   <span data-testid="quest-reward">
