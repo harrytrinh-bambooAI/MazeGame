@@ -62,7 +62,7 @@ async function register(page: Page, name: string) {
 }
 
 /** Máy A: bé cấp 1. Máy B nhập ID, chơi lên cấp 9 → A bị đá. Trả về trang A đang ở màn chọn bé. */
-async function owed(browser: Browser, size = SIZES[0]!, second = false) {
+async function owed(browser: Browser, size = SIZES[0]!, second = false, o: { unaware?: boolean; before?: (page: Page) => Promise<unknown> } = {}) {
   const a = await browser.newContext({ viewport: size, isMobile: true, hasTouch: true });
   const net = await api(a);
   const page = await open(a);
@@ -75,6 +75,7 @@ async function owed(browser: Browser, size = SIZES[0]!, second = false) {
       await app.accounts.markShown(c.id);
     });
   }
+  await o.before?.(page);
   const b = await browser.newContext({ viewport: size, isMobile: true, hasTouch: true });
   const other = await open(b);
   await other.getByTestId('login-by-id').click();
@@ -90,9 +91,11 @@ async function owed(browser: Browser, size = SIZES[0]!, second = false) {
   const want = { level: (await level(other))!, gold: await other.evaluate(() => window.__mca!.app.character!.gold) };
   expect(want.level).toBeGreaterThanOrEqual(9);
   await b.close();
-  await page.reload();
-  await page.waitForFunction(() => window.__mca?.app.store.get().screen === 'title');
-  await page.evaluate(() => window.__mca!.app.syncAccounts());
+  if (!o.unaware) {
+    await page.reload();
+    await page.waitForFunction(() => window.__mca?.app.store.get().screen === 'title');
+    await page.evaluate(() => window.__mca!.app.syncAccounts());
+  }
   return { ctx: a, page, id, net, want };
 }
 const pickKid = (p: Page, name: string) => p.getByTestId('continue').filter({ hasText: name }).click();
@@ -199,3 +202,121 @@ for (const size of SIZES)
     await expect(s.page.getByTestId('id-login')).toBeVisible();
     await neverOld(s.page, s.want.level, 3_000);
   });
+
+// ---- K-260101-484 · AC-103ID-2, 4: TC-103I-4-2-2, 6-1-2, 6-2-1, 6-3-1, 6-4-1. ----
+const LAN = `${URL}&lan=127.0.0.1:${ACC}`;
+const toTitle = async (p: Page) => {
+  await p.goto(LAN);
+  await p.waitForFunction(() => window.__mca?.app.store.get().screen === 'title');
+};
+const openLobby = async (p: Page) => {
+  await p.getByTestId('net-pick-lan').click();
+  await expect(p.getByTestId('lobby-create')).toBeVisible();
+};
+/** Máy chủ phòng: bé riêng, mở phòng LAN, trả mã phòng. */
+async function host(browser: Browser) {
+  const ctx = await browser.newContext({ viewport: SIZES[0]!, isMobile: true, hasTouch: true });
+  const page = await open(ctx);
+  await register(page, 'Chủ');
+  await toTitle(page);
+  await page.getByTestId('open-lobby').click();
+  await openLobby(page);
+  await page.getByTestId('lobby-create').click();
+  await page.getByTestId('create-ok').click();
+  await expect(page.getByTestId('lobby-code')).toBeVisible();
+  const code = (await page.getByTestId('lobby-code').textContent())!.replace(/\D/g, '');
+  return { page, code };
+}
+const onlyHost = async (p: Page) => {
+  await expect(p.getByTestId('lobby')).toBeVisible();
+  await expect(p.getByTestId('lobby')).not.toContainText('Bơ');
+};
+
+test('TC-103I-4-2-2: chọn bé ngay khi danh sách hiện, lượt đồng bộ đầu chậm, 667×375 → màn nhập ID, không thấy Làng bằng bé cấp 1', async ({ browser }) => {
+  // Không cho máy A đồng bộ trước: nó chưa biết mình bị lấy chỗ.
+  const s = await owed(browser, SIZES[0]!, false, { unaware: true });
+  s.net.delay = 2500;
+  await s.page.reload();
+  await s.page.getByTestId('continue').filter({ hasText: 'Bơ' }).click();
+  await neverOld(s.page, s.want.level, 12_000);
+  await expect(s.page.getByTestId('id-login')).toBeVisible();
+});
+
+test('TC-103I-6-1-2: «Chơi cùng» từ màn chọn bé, Hành trình (cổng, biểu tượng giữa Làng) và Tạm dừng đều không có bé đã bị lấy chỗ', async ({ browser }) => {
+  const s = await owed(browser, SIZES[0]!, true);
+  await toTitle(s.page);
+  const check = async (way: string) => {
+    await openLobby(s.page);
+    await expect(s.page.locator('.lb-chars [aria-label="Bơ"]'), `${way}: không có bé A`).toHaveCount(0);
+    await s.page.getByTestId('lobby-create').click();
+    await s.page.getByTestId('create-ok').click();
+    await expect(s.page.getByTestId('lobby'), `${way}: bé B được chọn sẵn`).toContainText('Sữa');
+    await expect(s.page.getByTestId('lobby')).not.toContainText('Bơ');
+  };
+  await s.page.getByTestId('open-lobby').click();
+  await check('màn chọn bé');
+  await toTitle(s.page);
+  await pickKid(s.page, 'Sữa');
+  await waitForMaze(s.page);
+  await s.page.evaluate(() => window.__mca!.app.openJourneys('forest'));
+  await s.page.getByTestId('journey-party').click();
+  await check('Hành trình');
+  await toTitle(s.page);
+  await pickKid(s.page, 'Sữa');
+  await waitForMaze(s.page);
+  await s.page.evaluate(async () => {
+    const app = window.__mca!.app;
+    await app.play(app.store.get().charId!, 'forest_01');
+  });
+  await waitForMaze(s.page);
+  await s.page.evaluate(() => window.__mca!.app.bus.emit('pause', undefined));
+  await s.page.getByTestId('pause-party').click();
+  await check('Tạm dừng');
+});
+
+test('TC-103I-6-2-1: mọi bé trên máy đều bị lấy chỗ → mở «Chơi cùng» thì sảnh đóng; chọn bé thì tới màn nhập ID', async ({ browser }) => {
+  const s = await owed(browser);
+  await toTitle(s.page);
+  await s.page.getByTestId('open-lobby').click();
+  await s.page.getByTestId('net-pick-lan').click();
+  await expect(s.page.getByTestId('lobby')).toBeHidden();
+  await pickKid(s.page, 'Bơ');
+  await expect(s.page.getByTestId('id-login')).toBeVisible();
+});
+
+test('TC-103I-6-3-1: máy có bé bị lấy chỗ không vào được phòng, chủ phòng không thấy gì mới', async ({ browser }) => {
+  const h = await host(browser);
+  const s = await owed(browser);
+  const before = await h.page.getByTestId('lobby').innerText();
+  await toTitle(s.page);
+  await s.page.getByTestId('open-lobby').click();
+  await s.page.getByTestId('net-pick-lan').click();
+  const card = s.page.getByTestId(`room-card-${h.code}`);
+  if (await card.isVisible().catch(() => false)) await card.click().catch(() => {});
+  await expect(s.page.getByTestId('lobby')).toBeHidden();
+  await h.page.waitForTimeout(3000);
+  await onlyHost(h.page);
+  expect(await h.page.getByTestId('lobby').innerText(), 'không có thông báo mới').toBe(before);
+});
+
+test('TC-103I-6-4-1: đang ở sảnh của phòng thì bị lấy chỗ → rời sảnh trước khi ván bắt đầu, chủ phòng thấy ghế trống', async ({ browser }) => {
+  const h = await host(browser);
+  const s = await owed(browser, SIZES[0]!, false, {
+    unaware: true,
+    before: async (p) => {
+      await toTitle(p);
+      await p.getByTestId('open-lobby').click();
+      await openLobby(p);
+      await p.getByTestId(`room-card-${h.code}`).click();
+      await expect(h.page.getByTestId('lobby')).toContainText('Bơ');
+    },
+  });
+  await s.page.evaluate(() => window.__mca!.app.syncAccounts());
+  await expect(s.page.getByTestId('lobby')).toBeHidden();
+  await onlyHost(h.page);
+  await h.page.getByTestId('lobby-start').click();
+  await h.page.waitForTimeout(3000);
+  expect(await s.page.evaluate(() => !!window.__mca!.party()), 'máy A không vào ván').toBe(false);
+  await pickKid(s.page, 'Bơ');
+  await expect(s.page.getByTestId('id-login')).toBeVisible();
+});
