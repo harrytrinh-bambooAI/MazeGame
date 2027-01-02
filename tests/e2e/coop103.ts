@@ -48,20 +48,21 @@ export async function choose(A: Page, region: string) {
   await A.getByTestId('region-ok').tap();
 }
 
-/** Đội `n` máy vào ván Xe Mỏ. Máy 0 là đội trưởng (đã mở mọi vùng); `guest` cho các máy còn lại. */
-export async function mineTeam(browser: Browser, n: number, o: Opts = {}, guest: Opts = o) {
+/** Đội `n` máy vào ván nhiệm vụ đội của vùng `region`. Máy 0 là đội trưởng (đã mở mọi vùng); `guest` cho các máy còn lại. */
+export async function zoneTeam(browser: Browser, region: string, n: number, o: Opts = {}, guest: Opts = o) {
   const names = ['Bơ', 'Sữa', 'Kem', 'Na', 'Bí', 'Su'];
   const team: P[] = [];
   for (let i = 0; i < n; i++) team.push(await player(browser, names[i]!, { ...(i ? guest : o), query: `&coop${(i ? guest : o).query ?? ''}`, ...(i ? {} : { setup: openRegions }) }));
   const code = await create(team[0]!.page);
   for (const p of team.slice(1)) await join(p.page, code);
-  await choose(team[0]!.page, 'crystal_mine');
+  await choose(team[0]!.page, region);
   await expect(team[0]!.page.getByTestId('lobby-start')).toHaveAttribute('aria-disabled', 'false', { timeout: 30_000 });
   await team[0]!.page.getByTestId('lobby-start').tap();
   for (const p of team) await inMatch(p.page);
   await calm(team[0]!.page);
   return { team, code };
 }
+export const mineTeam = (browser: Browser, n: number, o: Opts = {}, guest: Opts = o) => zoneTeam(browser, 'crystal_mine', n, o, guest);
 
 /** Quái đứng yên (gọi lại sau khi đổi chủ phòng). */
 export const calm = (H: Page) => H.evaluate(() => window.__mca!.partyCalm());
@@ -89,6 +90,7 @@ export async function use(H: Page, P: Page, seat: number, id: string) {
 /** Bấm tới khi vật đã bật ở máy chủ phòng. */
 export async function turnOn(H: Page, P: Page, seat: number, id: string) {
   await expect(async () => {
+    if (await H.evaluate(() => !!window.__mca!.party())) await calm(H);
     if (!(await view(H)).done.includes(id)) await use(H, P, seat, id);
     expect((await view(H)).done).toContain(id);
   }).toPass({ timeout: 60_000 });
@@ -147,15 +149,15 @@ export async function escort(H: Page, stations: number) {
     .toBeGreaterThanOrEqual(stations);
 }
 
-export const purse = (p: Page) =>
-  p.evaluate(() => {
+export const purse = (p: Page, story = 'coop_mine') =>
+  p.evaluate((id) => {
     const c = window.__mca!.app.character as any;
-    return { gold: c.gold as number, exp: c.exp as number, level: c.level as number, done: c.flags['story:coop_mine'] === true, regions: [...c.unlockedRegions] as string[] };
-  });
-export async function rewarded(p: Page, before: Awaited<ReturnType<typeof purse>>) {
-  await expect.poll(async () => (await purse(p)).done, { timeout: 60_000 }).toBe(true);
+    return { gold: c.gold as number, exp: c.exp as number, level: c.level as number, done: c.flags[`story:${id}`] === true, regions: [...c.unlockedRegions] as string[] };
+  }, story);
+export async function rewarded(p: Page, before: Awaited<ReturnType<typeof purse>>, story = 'coop_mine') {
+  await expect.poll(async () => (await purse(p, story)).done, { timeout: 60_000 }).toBe(true);
   await p.waitForTimeout(2000);
-  const after = await purse(p);
+  const after = await purse(p, story);
   expect(after.gold, 'nhận vàng').toBeGreaterThan(before.gold);
   return after;
 }
@@ -166,4 +168,46 @@ export async function closeDialogue(p: Page) {
     await p.waitForTimeout(300);
   }
   await expect(d).toHaveCount(0);
+}
+
+/** Ba vùng sau: nhiệm vụ, vùng, câu nhận diện, vai theo thứ tự bước, số vật mỗi bước. */
+export const ZONES = [
+  { story: 'coop_swamp', region: 'mist_swamp', title: 'Cầu Gãy', roles: ['light', 'guard'], count: { s1: 3, s2: 1, s3: 1 } },
+  { story: 'coop_citadel', region: 'gear_citadel', title: 'Tường Đổi Chỗ', roles: ['hold_door', 'guide'], count: { s1: 2, s2: 1, s3: 3 } },
+  { story: 'coop_castle', region: 'sun_moon_castle', title: 'Gương Nhật Nguyệt', roles: ['light', 'hold_door'], count: { s1: 3, s2: 3, s3: 1, s4: 2 } },
+] as const;
+export type Zone = (typeof ZONES)[number];
+export const zoneObjs = async (p: Page, q: string) => (await view(p)).objs.filter((o) => o.q === q);
+
+/** Hai bé gạt hai đĩa cùng lúc (máy `pages[i]` là ghế `seats[i]`; `disc` = đĩa mỗi bé tới). */
+export async function pullDiscs(H: Page, pages: [Page, Page], seats: [number, number], disc: [number, number] = [0, 1]) {
+  const discs = await zoneObjs(H, 's4');
+  for (const i of [0, 1] as const) await move(H, seats[i], discs[disc[i]]!.tx, discs[disc[i]]!.ty);
+  await H.waitForTimeout(800);
+  await Promise.all(pages.map((p) => p.keyboard.down('e')));
+  await H.waitForTimeout(400);
+  await Promise.all(pages.map((p) => p.keyboard.up('e')));
+}
+
+/**
+ * Làm vật của MỘT bước. Bước vai: bé đúng vai (ghế 0 = vai đầu, ghế 1 = vai sau); bước khác: ghế 0.
+ * `pages[seat]` = máy của bé ở ghế đó; một mình truyền `[page]`.
+ */
+export async function doStep(z: Zone, pages: Page[], q: string, count = 99) {
+  const H = pages[0]!;
+  const list = (await zoneObjs(H, q)).slice(0, count);
+  if (z.story === 'coop_castle' && q === 's4' && pages.length > 1) {
+    await expect(async () => {
+      await pullDiscs(H, [pages[0]!, pages[1]!], [0, 1]);
+      await expect.poll(() => progress(H, 's4'), { timeout: 3000 }).toBe(2);
+    }).toPass({ timeout: 90_000 });
+    return;
+  }
+  const roleAt: Record<string, number> = { [z.story === 'coop_swamp' ? 's2' : 's3']: 1 }; // bước của vai thứ hai
+  const seat = pages.length > 1 ? (roleAt[q] ?? 0) : 0;
+  for (const o of list) await turnOn(H, pages[seat]!, seat, o.id);
+}
+export async function finishZone(z: Zone, pages: Page[]) {
+  for (const q of Object.keys(z.count)) await doStep(z, pages, q);
+  for (const q of Object.keys(z.count)) await expect.poll(async () => (await view(pages[0]!)).q[q]![0], { timeout: 30_000 }).toBe((z.count as Record<string, number>)[q]);
 }
