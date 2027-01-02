@@ -77,7 +77,12 @@ export class PartyContext {
   get lookParty(): readonly number[] {
     const { me, members } = this.session.room;
     const party = this.info.party;
-    if (!party.every((s) => s < 0 || s === me || !!members.find((m) => m.seat === s)?.f?.includes(RSEAT_FLAG))) return [];
+    // K-260101-369: bạn đang vắng mà trang này chưa nghe chào (`f` chưa có) thì chưa coi là máy cũ, kẻo chủ mới tô màu khác cả đội.
+    const old = (s: number) => {
+      const m = members.find((x) => x.seat === s);
+      return !m || (!!m.f && !m.f.includes(RSEAT_FLAG));
+    };
+    if (party.some((s) => s >= 0 && s !== me && old(s))) return [];
     party.forEach((ls, i) => {
       if (ls >= 0) this.looks[i] = ls;
     });

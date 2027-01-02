@@ -1103,7 +1103,7 @@ export class HudScene extends Phaser.Scene {
         id: q.storyId,
         name: kt(q.name),
         steps: [],
-        ...(rg ? { where: { icon: QUEST_REGION_ICON[rg.id] ?? '🗺️', name: rg.name } } : {}),
+        ...(rg ? { where: { icon: QUEST_REGION_ICON[rg.id] ?? '🗺️', name: rg.name, region: rg.id } } : {}),
         ...(gv ? { giver: gv } : {}),
         ...(sq && 'flag' in sq ? (hasGrants ? { reward: { exp: 0, gold: 0, grants: true } } : {}) : sq && (sq.exp > 0 || sq.gold > 0 || hasGrants) ? { reward: { exp: sq.exp, gold: sq.gold, grants: hasGrants } } : {}), // PD-619: nhiệm vụ đội chỉ hiện đúng 1 🎁, không số, không ⭐/🪙
       };

@@ -30,6 +30,9 @@ describe('thẻ Làng: huy hiệu vùng', () => {
       expect(b.line).toBe(`\u2003 ${raw.split(' ')[1]}`);
     }
   });
+  it('atlas chưa tải: Đầm Lầy lùi về 🍄, không phải ô sương', () => {
+    expect(goalIcons({ village: true, boss: false, locked: 0, keys: 0, gate: 'mist_swamp' })).toBe('🍄 ⬇️');
+  });
   it('không trỏ cổng nào thì giữ nguyên 🚪', () => {
     expect(villageBadge('🚪', null)).toBeUndefined();
     expect(villageBadge('🏁 🚪', undefined)).toBeUndefined();

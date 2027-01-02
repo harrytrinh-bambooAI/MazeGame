@@ -1499,11 +1499,12 @@ export class App {
     try {
       const type = (this.content.consumables.get(consumableId)?.effect as { type?: string } | undefined)?.type;
       if (type === 'vision' && this.noVision) return false;
-      if (type === 'speed' || type === 'shield') {
-        const ok = await this.useProbe?.(type);
+      if (type === 'speed' || type === 'shield' || type === 'vision') {
+        // Màn chơi trả lời: còn tác dụng / ở Làng / không áp được thì không trừ (PD-1196, PD-1197). Đèn: không có màn nghe thì như cũ.
+        const ok = type === 'vision' ? (this.useProbe ? await this.useProbe(type) : true) : await this.useProbe?.(type);
         if (!ok) {
           // K-796: null = đang chờ chủ phòng (hoặc đã rời ván) → im lặng.
-          if (ok !== null) this.toast(type === 'speed' ? '👟 Chưa nhanh thêm được, để dành nhé.' : '🛡️ Chưa cần thêm khiên, để dành nhé.', 'info');
+          if (ok !== null) this.toast({ speed: '👟 Chưa nhanh thêm được, để dành nhé.', shield: '🛡️ Chưa cần thêm khiên, để dành nhé.', vision: '🏮 Chưa cần thêm đèn, để dành nhé.' }[type], 'info');
           return false;
         }
       }
@@ -1539,7 +1540,7 @@ export class App {
   readonly nudge = new VoiceNudge(voiceNudgeData as NudgeData);
   nudgeProbe: (() => NudgeSnap | null) | null = null;
   /** K-746/753: màn chơi trả lời "món này (loại hiệu ứng) dùng lúc này có tác dụng không" (hỏi TRƯỚC khi trừ món). null = không màn nào áp được. */
-  useProbe: ((type: 'speed' | 'shield') => boolean | Promise<boolean | null>) | null = null;
+  useProbe: ((type: 'speed' | 'shield' | 'vision') => boolean | Promise<boolean | null>) | null = null;
   /** Một nhịp của bộ nhắc (tách ra để test giả lập thời gian). */
   nudgeTick(dt: number) {
     const st = this.store.get();

@@ -14,6 +14,7 @@ vi.mock('phaser', () => {
   return { default: mk(), __esModule: true };
 });
 
+import { potionCooldowns } from '@/domain/potionCd';
 import { MazeScene } from './MazeScene';
 
 const press = async (reachable: boolean) => {
@@ -27,8 +28,7 @@ const press = async (reachable: boolean) => {
   set('isPractice', false);
   set('paused', false);
   set('drinking', false);
-  set('potionReadyAt', 0);
-  set('potionReadyPlay', 0);
+  set('potionCd', potionCooldowns(() => 1000));
   set('playMs', 0);
   set('sfx', { heal() {} });
   set('app', { toast, cmd, content: { combat: { liveRules: { potionCdMs: 1000 } } }, store: { get: () => ({ charId: 'c' }) } });
@@ -52,17 +52,16 @@ describe('K-260101-156 nút bình của khách', () => {
 });
 
 describe('K-260101-367 khách chơi chung có lượt chờ bình như chủ phòng', () => {
-  it('uống xong thì cả máu lẫn năng lượng phải chờ, vòng hồi hiện; hết giờ uống lại được', async () => {
+  it('uống xong thì loại đó phải chờ, vòng hồi hiện; hết giờ uống lại được', async () => {
     const r = await press(true);
     expect(r.scene.potionCdFrac()).toBe(1);
     await r.scene.drinkPotion();
-    await r.scene.drinkPotion('mana_potion');
     expect(r.cmd).toHaveBeenCalledTimes(1);
     expect(r.potion).toHaveBeenCalledTimes(1);
     r.scene.world.time = 1000;
     r.scene.playMs = 1000;
     expect(r.scene.potionCdFrac()).toBe(0);
-    await r.scene.drinkPotion('mana_potion');
+    await r.scene.drinkPotion();
     expect(r.cmd).toHaveBeenCalledTimes(2);
   });
   it('chủ phòng mất sóng: không đặt lượt chờ, bình còn nguyên', async () => {

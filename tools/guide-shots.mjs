@@ -11,8 +11,9 @@ import { spawn } from 'node:child_process';
 import { chromium } from '@playwright/test';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const OUT = join(ROOT, 'Docs/guides/guide-shots');
-const PORT = 5199;
+// GUIDE_OUT / GUIDE_PORT: chạy thử không đè ảnh sách đang lưu, không đụng cổng của phiên khác.
+const OUT = process.env.GUIDE_OUT || join(ROOT, 'Docs/guides/guide-shots');
+const PORT = Number(process.env.GUIDE_PORT || 5199);
 const BASE = `http://localhost:${PORT}`;
 const ONLY = (process.argv.find((a) => a.startsWith('--only=')) ?? '').slice(7).split(',').filter(Boolean);
 const QUALITY = 80;
@@ -44,7 +45,7 @@ async function up() {
 }
 let server = null;
 if (!(await up())) {
-  console.log('… bật dev server vite :5199');
+  console.log(`… bật dev server vite :${PORT}`);
   server = spawn('npx', ['vite', '--port', String(PORT), '--strictPort'], { cwd: ROOT, stdio: 'ignore', detached: true });
   for (let i = 0; i < 120 && !(await up()); i++) await sleep(500);
   if (!(await up())) throw new Error('Không bật được dev server');
@@ -207,10 +208,12 @@ const SCENES = {
     await page.getByTestId('splash-start').click();
     await page.getByTestId('register-name').waitFor();
     await page.keyboard.type('Bơ');
-    const cards = page.locator('.classes .class-card');
-    if ((await cards.count()) > 1) await cards.nth(1).click();
     await sleep(500);
-    await shot(page, 'register', 'Tạo hồ sơ: đặt tên, chọn nghề và nhân vật nam/nữ.', { group: 'menu' });
+    await shot(page, 'register', 'Tạo hồ sơ bước 1: đặt tên và chọn bé.', { group: 'menu' });
+    await page.getByTestId('next-step').click();
+    await page.getByTestId('class-ranger').click();
+    await sleep(900);
+    await shot(page, 'register-class', 'Tạo hồ sơ bước 2: chọn nghề rồi bấm Chơi.', { group: 'menu' });
     await ctx.close();
   },
 
@@ -220,9 +223,9 @@ const SCENES = {
     await page.evaluate(async () => window.__mca.app.enterVillage(window.__mca.app.character.id));
     await page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'village');
     await sleep(1200);
-    await page.evaluate(() => window.__mca.teleport(11, 9));
+    await page.evaluate(() => window.__mca.teleport(13, 11));
     await sleep(1200);
-    await shot(page, 'village', 'Làng Đom Đóm: tháp Đèn Trụ, cư dân và các dịch vụ quanh quảng trường.', { group: 'village' });
+    await shot(page, 'village', 'Làng Đom Đóm: bệ biểu tượng giữa làng, năm lối sáng tới năm cổng vùng, cư dân và các dịch vụ xung quanh.', { group: 'village' });
     // Thoại cốt truyện với Bác Lâm.
     await page.evaluate(() => window.__mca.app.startStory(window.__mca.app.character.id, 'MQ01-01'));
     await sleep(900);
@@ -491,7 +494,7 @@ const SCENES = {
       await face(page, 1, 0);
       await press(page, { skill: 'K' });
       await sleep(300);
-      await shot(page, 'phone-maze', 'Điện thoại cầm ngang: cần điều khiển ảo bên trái, nút J/K/L/Space, E và bình máu bên phải.', { group: 'mobile', kind: 'phone' });
+      await shot(page, 'phone-maze', 'Điện thoại cầm ngang: cần điều khiển ảo bên trái, nút J/K/L/Space, E và hai ô vật phẩm bên phải.', { group: 'mobile', kind: 'phone' });
       await page.evaluate(async () => window.__mca.app.openBase(window.__mca.app.character.id, 'bag'));
       await sleep(900);
       await shot(page, 'phone-bag', 'Balo trên điện thoại: bố cục một cột, nút lớn dễ chạm.', { group: 'mobile', kind: 'phone' });
