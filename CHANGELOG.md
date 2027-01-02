@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chơi chung: thắng nhiệm vụ đội rồi bấm 🔁 mà chỉ còn một bé đủ trò thì hiện 🔒🔄 (cần cập nhật game), không còn báo lỗi chung chung.
 - Nội bộ (bản 1.0.3, nhiệm vụ đội): mọi cửa vào ván dùng chung một luật; máy bạn thiếu trò không bị kéo vào khi bấm Chơi tiếp, chơi lại hay vào giữa ván Hai Đèn (trước đó cả đội có thể kẹt, không làm xong được), và game không tự đổi sang mê cung thường (K-260101-272, K-260101-256).
 - Sửa lỗi chơi chung: bé đứt mạng hoặc tải lại đúng lúc đội làm xong nhiệm vụ, khi quay lại vẫn nhận thưởng, đúng một lần.
 - Sửa lỗi chơi chung: bạn vừa rớt mạng rồi đội trưởng rớt theo thì đội không còn bị kẹt ở bước cần đúng vai.

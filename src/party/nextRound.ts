@@ -57,6 +57,15 @@ export function canShareVillage(room: RoomView): boolean {
   return g.length >= 2 && g.every((m) => !!m.sum && (m.seat === room.me || !!m.f?.includes('vlg'))) // máy mình đương nhiên có cờ (không tự nhận hello của mình);
 }
 
+/** 🔁 không dựng được VÌ trò: màn `level` cần cờ máy mà trong nhóm chỉ còn dưới 2 bé có (TECH-103 3.2, N13). */
+export function againLacks(room: RoomView, level: string | null | undefined): boolean {
+  const need = level && room.quests ? matchNeed(room, { level, lv: 1, seed: '', seats: [] }) : null;
+  if (!need) return false;
+  const group = room.members.filter((m) => !m.away && m.hero && regionOf(room, m.seat) === regionOf(room, room.host));
+  const fit = group.filter((m) => !lacks(room, m, need));
+  return fit.length < group.length && fit.length < 2;
+}
+
 /**
  * Thông tin ván cho lệnh Bắt đầu của đội trưởng (`level` = màn mới hoặc đúng màn vừa chơi); null nếu thiếu tóm tắt nhân vật của ai đó,
  * hoặc trong nhóm có nghề mới mà có máy thiếu cờ (cùng luật như sảnh; `me` = cờ của máy đội trưởng).
