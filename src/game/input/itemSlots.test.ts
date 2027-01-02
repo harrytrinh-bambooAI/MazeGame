@@ -302,3 +302,22 @@ describe('K-260101-375 · dấu đổi, số 0, dấu đang gắn (ART-103-O-VAT
     expect(rule('.tb-badge.zero')).toContain('#14122b');
   });
 });
+
+describe('K-260101-411 · vòng hồi đi theo món, cả trong bảng đổi', () => {
+  it('đổi món giữa chừng thì vòng đi theo loại bình; bảng hiện vòng đúng loại', () => {
+    const t = ui();
+    const cd = (kind: string) => (kind === 'hp_potion' ? 0.5 : 0);
+    const ring = (el: El) => el.classes.has('cooling');
+    t.tc.setSlots(['hp_potion', 'mana_potion'], qty, false);
+    t.tc.setPotionCd(cd);
+    expect([ring(t.btn(0)), ring(t.btn(1))]).toEqual([true, false]);
+    expect([ring(t.choice('hp_potion')), ring(t.choice('mana_potion')), ring(t.choice('lantern'))]).toEqual([true, false, false]);
+    t.tc.setSlots(['mana_potion', 'hp_potion'], qty, false);
+    t.tc.setPotionCd(cd);
+    expect([ring(t.btn(0)), ring(t.btn(1))]).toEqual([false, true]);
+    t.tc.setSlots(['lantern', 'mana_potion'], qty, false);
+    t.tc.setPotionCd(cd);
+    expect([ring(t.btn(0)), ring(t.btn(1)), ring(t.choice('hp_potion'))]).toEqual([false, false, true]);
+    expect(readFileSync('src/ui/styles.css', 'utf8')).toContain('.tb-pp.cooling::after');
+  });
+});

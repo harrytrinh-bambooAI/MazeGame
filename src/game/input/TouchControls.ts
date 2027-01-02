@@ -1017,8 +1017,9 @@ export class TouchControls {
 
   /** Vòng hồi bình (0..1 phần còn lại theo loại), hiện ở mọi ô đang gắn bình. */
   setPotionCd(cdOf: (kind: PotionKind) => number) {
-    for (const el of this.itemEls) {
-      const kind = el.dataset['potionKind'] as PotionKind | undefined;
+    const rings: [HTMLElement, PotionKind | undefined][] = this.itemEls.map((el) => [el, el.dataset['potionKind'] as PotionKind | undefined]);
+    for (const [item, b] of this.pickBtns) if (isPotion(item)) rings.push([b.el, item]);
+    for (const [el, kind] of rings) {
       const deg = kind ? Math.round(Math.max(0, Math.min(1, cdOf(kind))) * 360) : 0;
       if (el.dataset['cdDeg'] === String(deg)) continue;
       el.dataset['cdDeg'] = String(deg);

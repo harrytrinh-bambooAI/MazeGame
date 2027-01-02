@@ -66,6 +66,7 @@ import { QuestPropsView } from '../view/QuestProps';
 import { GearView } from '../view/GearView';
 import { CastleView } from '../view/CastleView';
 import { haptic } from '@/app/haptics';
+import { potionCooldowns } from '@/domain/potionCd';
 import { getSlots, isPotion, type PotionKind, type SlotIndex, type SlotItem } from '@/app/potionPick';
 import { FogView } from '../view/FogView';
 import { FxView } from '../view/FxView';
@@ -2222,24 +2223,15 @@ export class MazeScene extends Phaser.Scene {
     }
   }
 
-  /** Bình máu hồi chiêu chung (liveRules.potionCdMs): giờ trong game được uống lại. */
-  private potionReadyAt = 0;
+  /** Lượt chờ bình: máu và năng lượng mỗi loại một lượt (liveRules.potionCdMs). */
+  private potionCd = potionCooldowns(() => this.app.content.combat.liveRules.potionCdMs);
   /** Giờ thật đã trôi trong ván (không tính lúc tạm dừng/menu): máy giật thì world.time chậm hơn, hồi chiêu vẫn không quá potionCdMs giờ thật. */
   private playMs = 0;
   private lastNowMs = performance.now();
-  private potionReadyPlay = 0;
 
-  /** Phần hồi chiêu bình máu còn lại 0..1 (cho vòng hồi chiêu trên nút). */
-  potionCdFrac(_kind: PotionKind = 'hp_potion'): number {
-    // Máu và năng lượng đang chung một lượt hồi: muốn tách thì chỉ sửa ở đây và `startPotionCd`.
-    const left = Math.min(this.potionReadyAt - this.world.time, this.potionReadyPlay - this.playMs);
-    return Math.max(0, Math.min(1, left / Math.max(1, this.app.content.combat.liveRules.potionCdMs)));
-  }
-
-  private startPotionCd(_kind: PotionKind) {
-    const ms = this.app.content.combat.liveRules.potionCdMs;
-    this.potionReadyAt = this.world.time + ms;
-    this.potionReadyPlay = this.playMs + ms;
+  /** Phần hồi chiêu còn lại 0..1 của một loại bình (cho vòng hồi trên nút). */
+  potionCdFrac(kind: PotionKind = 'hp_potion'): number {
+    return this.potionCd.frac(kind, this.world.time, this.playMs);
   }
 
   private async drinkPotionNow(kind: PotionKind) {
@@ -2250,7 +2242,7 @@ export class MazeScene extends Phaser.Scene {
       return;
     }
     if (this.potionCdFrac(kind) > 0) {
-      this.app.toast(`Bình máu hồi chiêu ${Math.ceil((this.potionCdFrac(kind) * this.app.content.combat.liveRules.potionCdMs) / 1000)} giây.`, 'info');
+      this.app.toast(`${mana ? 'Bình năng lượng' : 'Bình máu'} hồi chiêu ${Math.ceil((this.potionCdFrac(kind) * this.app.content.combat.liveRules.potionCdMs) / 1000)} giây.`, 'info');
       return;
     }
     // K-260101-156: khách không trừ bình khi chủ phòng đang mất sóng / đang đổi chủ.
@@ -2263,12 +2255,12 @@ export class MazeScene extends Phaser.Scene {
     if (this.clientLink) {
       // Client chơi chung: máu là của host — báo host hồi (máy này đã trừ bình); số hồi/tim bay tới bằng sự kiện heroHeal.
       this.clientLink.potion(mana);
-      this.startPotionCd(kind); // K-260101-367: khách cũng chờ như chủ phòng / một mình
+      this.potionCd.start(kind, this.world.time, this.playMs); // K-260101-367: khách cũng chờ như chủ phòng / một mình
       this.sfx.heal();
       this.app.toast(`${mana ? 'Bình năng lượng' : 'Bình hồi phục'}: còn ${r.left}.`, 'info');
       return;
     }
-    this.startPotionCd(kind);
+    this.potionCd.start(kind, this.world.time, this.playMs);
     if (mana) {
       const gain = Math.round(h.maxMana * r.effect.amount);
       h.mana = Math.min(h.maxMana, h.mana + gain);
@@ -2289,7 +2281,10 @@ export class MazeScene extends Phaser.Scene {
   }
 
   /** Món dùng trong mê cung có tác dụng không (hỏi TRƯỚC khi trừ món). */
-  private probeUse(type: 'speed' | 'shield'): boolean | Promise<boolean | null> {
+  private probeUse(type: 'speed' | 'shield' | 'vision'): boolean | Promise<boolean | null> {
+    // AC-VP-6-4: ở Làng không dùng; AC-VP-6-1: còn tác dụng thì không dùng thêm (không làm mới).
+    if (this.isVillage || this.itemActive(type)) return false;
+    if (type === 'vision') return true;
     // K-746: khách chỉ dùng được khi chủ phòng đã gửi `wb` (hiểu Giày Gió).
     const client = this.clientLink;
     if (client && !this.world.hero.boots) return false;
@@ -2297,6 +2292,17 @@ export class MazeScene extends Phaser.Scene {
     // K-774: khách xin host áp trước, ảnh của host xác nhận rồi mới trừ món.
     if (ok && client) return type === 'shield' ? client.useShield() : client.useBoots();
     return ok;
+  }
+
+  /** Món bổ trợ trong túi của bé còn tác dụng không. Khiên: còn hạn VÀ còn chắn (khiên bộ đồ mọc lại sau khi vỡ không tính). */
+  private itemActive(type: 'speed' | 'shield' | 'vision'): boolean {
+    const w = this.world;
+    const h = w.hero;
+    if (type === 'vision') return w.lanternActive(h);
+    // Khách: hạn khiên món chỉ chủ phòng giữ → đọc ảnh mới nhất.
+    if (this.clientLink) return this.clientLink.itemLive(type === 'speed' ? 2 : 3);
+    if (type === 'speed') return !!h.boots && w.time < h.boots.until;
+    return h.gearShield > 0 && w.time < h.itemShieldUntil && h.gearShieldUntil >= h.itemShieldUntil;
   }
 
   /** US-VIS-05: áp hiệu ứng vật phẩm dùng trong mê cung (balo đã trừ món). Đèn lồng: +ô tầm nhìn theo consumables.json. */

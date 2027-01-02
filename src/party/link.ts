@@ -1072,6 +1072,16 @@ export class ClientLink implements LinkCommon {
     return this.useItem(3);
   }
 
+  /** K-411: Giày Gió (2) / Khiên bong bóng (3) của mình còn tác dụng theo ảnh mới nhất của chủ phòng. */
+  itemLive(m: 2 | 3): boolean {
+    const mine = this.newest?.h[this.info.mySeat];
+    if (!mine) return false;
+    const t = this.newest!.t;
+    if (m === 2) return Number((mine['wb'] as number[] | undefined)?.[0] ?? 0) > t;
+    const until = Number(mine['isu'] ?? 0);
+    return until > t && Number(mine['gs'] ?? 0) > 0 && Number(mine['gu'] ?? 0) >= until;
+  }
+
   /** K-774: món đang chờ host xác nhận (mỗi lúc một món); gọi sau mỗi ảnh mới, `stop` = bỏ chờ. */
   private itemWait: ((stop?: boolean) => void) | null = null;
   private useItem(m: 2 | 3): Promise<boolean | null> {
