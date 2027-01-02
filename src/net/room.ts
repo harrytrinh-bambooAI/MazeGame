@@ -42,8 +42,34 @@ const modeRule = (v: RoomView) => {
 const matchCap = (v: RoomView, r: string | null | undefined): number => Math.min(partyCap(r, v.max, wideRoom(v)), modeRule(v)?.max ?? Infinity);
 /** Ván Giữ Cổng tối đa 3 bé (PD-884), tính theo màn đang chơi: chủ mới chưa chắc có `pick` của trò. */
 export const holdMatch = (start: StartInfo | null | undefined): boolean => !!start?.level.startsWith(HOLD_LEVEL);
-/** Bạn `seat` chơi được ván đang chạy không: ván giữ cần cờ của đúng trò đó, đọc từ mã màn (AC-102-7-8, AC-102D-7-8). */
-export const canJoinMatch = (v: RoomView, seat: number): boolean => !holdMatch(v.startInfo) || !!v.members.find((m) => m.seat === seat)?.f?.includes(v.startInfo!.level.split(':')[1]!);
+
+// TECH-103 3.2 · MỘT luật cho mọi cửa vào ván: «màn này» / «lựa chọn này» cần cờ máy nào. Hai trò giữ: mã trò; nhiệm vụ đội: `peer` trong bảng sảnh đưa vào.
+export interface CoopNeed {
+  id: string;
+  region: string;
+  peer: string;
+}
+/** Nhiệm vụ đội không có trong bảng: coi là không máy nào chơi được. */
+const NOBODY = '?';
+export function matchNeed(v: RoomView, start: StartInfo | null | undefined): string | null {
+  if (!start) return null;
+  if (holdMatch(start)) return start.level.split(':')[1]!;
+  const id = /\|s=(coop_[^|]*)/.exec(start.level)?.[1];
+  return id && v.quests ? (v.quests.find((q) => q.id === id)?.peer ?? NOBODY) : null;
+}
+export function pickNeed(v: RoomView): string | null {
+  const p = v.picks[v.host];
+  if (p?.md && HOLD_MODES.includes(p.md)) return p.md;
+  return p?.md === 'coop' && v.quests ? (v.quests.find((q) => q.region === p.r)?.peer ?? NOBODY) : null;
+}
+/** Máy bạn `m` thiếu cờ `need`: không bao giờ được đưa vào ván. Máy mình: trò giữ đương nhiên có; nhiệm vụ đội theo `v.own` (`?coop=0`). */
+export const lacks = (v: RoomView, m: Member, need: string | null): boolean => !!need && (m.seat === v.me ? !HOLD_MODES.includes(need) && v.own?.includes(need) === false : !m.f?.includes(need));
+/** Bạn `seat` chơi được ván đang chạy không (AC-102-7-8, AC-102D-7-8, AC-103M-3-7). */
+export const canJoinMatch = (v: RoomView, seat: number): boolean => {
+  const need = matchNeed(v, v.startInfo);
+  const m = v.members.find((x) => x.seat === seat);
+  return !need || (!!m && !lacks(v, m, need));
+};
 export const wideRoom = (v: RoomView): boolean => v.cap !== undefined && v.members.every((m) => m.seat === v.me || !!m.f?.includes(G6_FLAG));
 
 /**
@@ -113,6 +139,11 @@ export interface RoomView {
   waiting: boolean;
   /** Đang chờ ⏳: trò giữ của ván đang chạy, đọc từ mã màn trong `start` (đội trưởng mới có thể chưa hề gửi `pick`). Vắng = không biết / ván thường. */
   waitMd?: string;
+  /** Cờ mà ván đang chạy đòi, ghi lúc bé ⏳ nhận lệnh `start`. */
+  waitNeed?: string;
+  /** Bảng nhiệm vụ đội → cờ, và cờ của chính máy này; sảnh đưa vào (`SessionOptions.quests`). */
+  quests?: readonly CoopNeed[];
+  own?: readonly string[];
   /** Vùng của ván đang chơi (từ `start.r` / `wait.r`). */
   playRegion: string | null;
   /** Số giây còn lại của lỗi `wait` (khoá đoán mã) do relay báo. */
@@ -154,7 +185,7 @@ export function reduceRoom(v: RoomView, ev: RoomEvent): RoomView {
       return { ...initialRoom(), phase: 'browsing', rooms: v.rooms };
     case 'lobbyAgain':
       // Ván xong: cả phòng về sảnh, giữ chỗ + bản đồ đã chọn (vào ván kế); sẵn sàng đặt lại.
-      return v.phase === 'started' || v.phase === 'lobby' ? { ...v, phase: 'lobby', locked: false, waiting: false, waitMd: undefined, lateAt: undefined, swaps: undefined, party: [], startInfo: null, count: null, playRegion: null, members: v.members.map((m) => ({ ...m, ready: false })) } : v;
+      return v.phase === 'started' || v.phase === 'lobby' ? { ...v, phase: 'lobby', locked: false, waiting: false, waitMd: undefined, waitNeed: undefined, lateAt: undefined, swaps: undefined, party: [], startInfo: null, count: null, playRegion: null, members: v.members.map((m) => ({ ...m, ready: false })) } : v;
     case 'leave':
       return { ...initialRoom(), phase: 'idle', closeReason: v.phase === 'idle' ? null : 'left' };
     case 'fail':
@@ -271,7 +302,7 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
           // PD-541: phòng > 3 bé, ván mới bắt đầu → các bé thường vừa được chọn xuống cuối hàng (theo thứ tự hàng).
           if (v.phase === 'lobby' && !v.locked && v.members.length > MAX_MEMBERS && (holdMatch(d.g) ? MAX_MEMBERS : matchCap(v, d.r)) === MAX_MEMBERS) v = { ...v, queue: [...v.queue.filter((s) => !d.party.includes(s)), ...v.queue.filter((s) => d.party.includes(s))] };
           if (d.party.includes(v.me)) return { ...v, ...(d.sn ? { swaps: mergeSwaps(v.swaps, d.sn) } : {}), ...(d.bn ? { lateAt: d.bn } : {}), elig: {}, phase: 'started', party: d.party, startInfo: d.g ?? v.startInfo, count: null, waiting: false, playRegion: d.r ?? v.playRegion };
-          return v.phase === 'lobby' ? { ...v, ...(d.g ? { waitMd: holdMatch(d.g) ? d.g.level.split(':')[1] : undefined } : {}), waiting: true, locked: true, party: d.party, count: null, playRegion: d.r ?? v.playRegion } : v;
+          return v.phase === 'lobby' ? { ...v, ...(d.g ? { waitMd: holdMatch(d.g) ? d.g.level.split(':')[1] : undefined, waitNeed: matchNeed(v, d.g) ?? undefined } : {}), waiting: true, locked: true, party: d.party, count: null, playRegion: d.r ?? v.playRegion } : v;
         case 'seat':
           // v5: host thêm chỗ giữa ván — nhóm và danh sách chỗ dài thêm (idempotent: đã có thì bỏ qua).
           if (msg.from === v.host && d.n) {
@@ -288,7 +319,7 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
           return { ...v, party: [...vacate(v.party, (s) => s === d.ls, v.members, v.max), d.ls], startInfo: v.startInfo ? { ...v.startInfo, seats: [...v.startInfo.seats, d.base] } : v.startInfo };
         case 'end':
           // Ván kết thúc: bạn đang chờ về sảnh (sẵn sàng đặt lại). Tin gửi bù (`g`) là của ván đã qua, không đụng ván phòng đang chạy.
-          return v.waiting && !d.g ? { ...v, waitMd: undefined, lateAt: undefined, swaps: undefined, waiting: false, locked: false, party: [], count: null, playRegion: null, members: v.members.map((m) => ({ ...m, ready: false })) } : v;
+          return v.waiting && !d.g ? { ...v, waitMd: undefined, waitNeed: undefined, lateAt: undefined, swaps: undefined, waiting: false, locked: false, party: [], count: null, playRegion: null, members: v.members.map((m) => ({ ...m, ready: false })) } : v;
         case 'need':
           return v;
         case 'ping':
@@ -304,9 +335,6 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
 
 /** Ghế bạn bè KHÔNG chơi được chế độ cần cờ `peer` (máy cũ / cờ tắt). Không cần cờ → rỗng. */
 export const lackingSeats = (v: RoomView, peer: string | null): number[] => (peer ? v.members.filter((m) => m.seat !== v.me && !m.away && !m.f?.includes(peer)).map((m) => m.seat) : []);
-
-/** Máy bạn `m` thiếu trò giữ `mode` (bản cũ / công tắc tắt): không bao giờ được đưa vào ván của trò đó. Máy mình đương nhiên có. */
-export const lacksMode = (v: RoomView, m: Member, mode: string): boolean => m.seat !== v.me && !m.f?.includes(mode);
 
 /** Dải cấp của một vùng (bản đồ vùng của `content`; lớp mạng không đọc content nên sảnh đưa vào). */
 export interface HoldStage {
@@ -371,9 +399,8 @@ export function hostGroup(v: RoomView, needSum = false, alone = false): number[]
 export function joinCount(v: RoomView, back: ReadonlySet<number>, needSum = false): number[] | null {
   const c = v.count;
   if (!c || v.phase !== 'lobby' || v.me !== v.host) return null;
-  const md = v.picks[v.host]?.md;
-  const mode = md && HOLD_MODES.includes(md) ? md : null; // trò giữ: bạn thiếu trò về cũng không vào nhóm (thêm vào là huỷ cả lượt đếm)
-  const more = v.members.filter((m) => back.has(m.seat) && !(mode && lacksMode(v, m, mode)) && !c.party.includes(m.seat) && !m.away && m.hero !== null && (!needSum || !!m.sum) && regionOf(v, m.seat) === c.r).map((m) => m.seat);
+  const need = pickNeed(v); // bạn thiếu cờ nối lại cũng không vào nhóm (thêm vào là huỷ cả lượt đếm)
+  const more = v.members.filter((m) => back.has(m.seat) && !lacks(v, m, need) && !c.party.includes(m.seat) && !m.away && m.hero !== null && (!needSum || !!m.sum) && regionOf(v, m.seat) === c.r).map((m) => m.seat);
   const add = more.slice(0, Math.max(0, matchCap(v, c.r) - c.party.length));
   return add.length ? [...c.party, ...add].sort((a, b) => a - b) : null;
 }

@@ -383,6 +383,7 @@ export function buildContent(raw: RawContent): Content {
     storyById.set(q.id, q);
     if (!regionById.has(q.region)) errors.push(`coopQuests ${q.id}: vùng ${q.region} không tồn tại`);
   }
+  for (const key of ['region', 'peer'] as const) if (new Set(coopQuests.map((q) => q[key])).size !== coopQuests.length) errors.push(`coopQuests: trùng ${key}`);
   const laneIds = new Set(engines.lanes.map((l) => l.id));
   for (const id of talents.trees.flatMap((t) => t.trials ?? [])) if (!storyById.has(id)) errors.push(`talents: nhiệm vụ ${id} không tồn tại`);
   for (const t of talents.trees)
