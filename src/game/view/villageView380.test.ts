@@ -60,11 +60,13 @@ describe('S1 · khung nhìn lúc vào Làng', () => {
 });
 
 describe('S2 · cổng đã mở vẽ hình mở', () => {
+  const tints: Record<string, number> = {};
   const frames = (unlocked: string[]) => {
+    for (const k of Object.keys(tints)) delete tints[k];
     const got: Record<string, string> = {};
     const v: any = Object.create(LevelView.prototype);
-    v.gates = new Map(['forest', 'crystal_mine', 'mist_swamp', 'gear_citadel', 'sun_moon_castle'].map((r) => [r, r]));
-    v.setFrame = (img: string, f: string) => void (got[img] = f);
+    v.gates = new Map(['forest', 'crystal_mine', 'mist_swamp', 'gear_citadel', 'sun_moon_castle'].map((r) => [r, { r, setTint: (c: number) => void (tints[r] = c) }]));
+    v.setFrame = (img: { r: string }, f: string) => void (got[img.r] = f);
     v.setGates(unlocked);
     return Object.values(got);
   };
@@ -72,5 +74,11 @@ describe('S2 · cổng đã mở vẽ hình mở', () => {
     expect(frames([])).toEqual(['exit_open', 'exit_closed', 'exit_closed', 'exit_closed', 'exit_closed']);
     expect(frames(['mist_swamp'])[2]).toBe('exit_open');
     expect(frames(['crystal_mine', 'mist_swamp', 'gear_citadel', 'sun_moon_castle'])).toEqual(Array(5).fill('exit_open'));
+  });
+  it('K-468: cổng Đầm, Thành Cổ chỉ sáng màu hơn khi mở; cổng khoá và vùng khác giữ màu vùng', () => {
+    frames(['crystal_mine', 'sun_moon_castle']);
+    expect(tints).toEqual({});
+    frames(['crystal_mine', 'mist_swamp', 'gear_citadel', 'sun_moon_castle']);
+    expect(tints).toEqual({ mist_swamp: 0xffa9d3, gear_citadel: 0xdead83 });
   });
 });

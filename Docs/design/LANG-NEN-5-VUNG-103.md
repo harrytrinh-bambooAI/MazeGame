@@ -1,4 +1,4 @@
-Phiên bản: v1.06 · 2027-01-03
+Phiên bản: v1.07 · 2027-01-03
 
 # Design spec — Làng: sàn 5 vùng, biểu tượng giữa, 5 lối (1.0.3)
 Mẫu: mẫu design_spec v1.01 (giữ dòng này; `scripts/check_design_spec.py` dựa vào đây để kiểm)
@@ -65,6 +65,7 @@ Chữ trên canvas luôn có viền mực đang có, nên nền của chữ là 
 | N3 Năm lối | Lối thường | `size/lane` | Mũi tên 0,4, cách 192, alpha 0,8, đứng yên | Đã mở | N/A: hình trang trí | Dịu hơn, không tranh mắt |
 | N3 Năm lối | Lối khoá | `size/lane-off` | Không mũi tên | Chưa mở: huy hiệu tint #6A6F8C + `icons_ui/lock` cỡ 29 ở góc phải dưới (lệch +15, +14). Cổng khoá: thêm `icons_ui/lock` cỡ 32 giữa cổng, lệch +6 xuống dưới, độ sâu ngay trên cổng | N/A: hình trang trí | AC-103L-3-5: cổng khoá có ổ khoá |
 | N2 Bệ biểu tượng | Khung nhìn lúc vào Làng | `size/plaza` | Độ lệch dọc của khung nhìn lúc vào = lớn hơn giữa 30 và (y của bé − 544 − 96); ô sinh ra (13,11) ra **96** (đang là 30). Bé rời tâm bệ quá 5 ô (320) theo x hoặc y thì về 30 và giữ 30 tới khi ra khỏi Làng | Tâm bệ luôn nằm trên giữa màn 96 đơn vị, đủ 6 ghế chơi chung. Chỉ Làng; mê cung giữ 30 | N/A: chỉ là khung nhìn | AC-103L-2-1: hàng nút trên che logo. Không đổi ô sinh ra (AC-103L-4-4), không đổi HUD |
+| N2 Bệ biểu tượng | Bệ, ổ khoá so với nút trên màn | | Vật trên sân trôi dưới nút khi bé đi qua là bình thường, nút được trước. Khi bé đứng ở ô liền cạnh bệ, hoặc ở ô cuối lối cạnh một cổng, thì bệ hoặc ổ khoá cổng đó không được bị nút hay khung HUD đè | Áp cho 667×375 và 932×430 | N/A: luật bố cục | AC-103L-4-2; khung nhìn theo bé nên không thể giữ mọi vật trống nút |
 | N2 Bệ biểu tượng | Chữ trên nút Dùng | nút có sẵn | Đứng sát bệ: «Chọn» | Câu nhắc dưới màn vẫn ghi đủ «Chọn cổng» | button «Chọn cổng» | «Chọn cổng» rộng 69 px ở 667, nút 61 px (68 px khi sáng) nên bị cắt; một chữ như «Mở», «Nói», «Gạt» |
 | N3 Năm lối | Hình cổng | `exit_open`, `exit_closed` | Vùng đã mở (`regionOpen`): `exit_open` màu cổng. Vùng khoá: `exit_closed` + ổ khoá. Cùng điều kiện với lối | Đang dựng: chỉ Rừng dùng `exit_open` | N/A: hình có sẵn | Cổng đã mở mà vẽ tối thì giống cổng khoá, thân chỉ 1,3–2,3 so với sàn |
 | N3 Năm lối | Huy hiệu đầu lối `head_<vùng>` | N/A: giữ màu gốc | Ở điểm đầu lối, 48; lối đích 60 kèm vòng trắng r 34 nét 4 | Mở, khoá, đích | N/A: hình trang trí | Cùng hình với biển vùng nên không chỉ dựa vào màu |
@@ -200,7 +201,7 @@ Chấm AC-103L-1-5 theo số hai chữ số lẻ trong bảng: cho lệch 0,1 v�
 
 - NPC chỉ đứng trên thảm của mình nên mỗi NPC có một số cho mỗi kiểu. Năm NPC dịch vụ đứng ở chỗ sàn pha: lấy số thấp hơn giữa hai loại sàn. Cua Xe Khoan và Nấm Lò Phản Ứng chưa có hình riêng nên không đo.
 - **Chữ:** trắng trên viền mực 18,2; thấp nhất trong các nhãn NPC và cổng là Thành Cổ 6,5. Đạt ở mọi sàn vì viền mực luôn đi kèm.
-- **Cổng so với sàn vùng:** màu cổng mở (`exit_open`) thấp nhất 3,5 (Thành Cổ kiểu Gốc). Cổng khoá cố ý tối, thân 1,0–2,2; nhận ra nhờ ổ khoá vàng (thấp nhất 6,3) và nhãn tên.
+- **Cổng so với sàn vùng:** đo phần sáng của cửa `exit_open` (phân vị 80 trong hộp hình) so với ô sàn trống của vùng, không lấy điểm cạnh cổng: cổng Mỏ và Lâu Đài nằm sát tường. Cửa vẽ chuyển sắc nên tối hơn màu vùng; Đầm và Thành Cổ kiểu Gốc chỉ 2,5–2,6, nên khi mở hai cổng này dùng tint sáng hơn: Đầm `#FFA9D3`, Thành Cổ `#DEAD83` (`GATE_OPEN_TINT` trong `villageArt.ts`), chung cả ba kiểu. Cổng khoá, lối, biển, nhãn giữ màu vùng. Cổng khoá cố ý tối, thân 1,0–2,2; nhận ra nhờ ổ khoá vàng (thấp nhất 6,3) và nhãn tên.
 - **Lối, biển, huy hiệu:** thấp nhất 3,1 (biển Đổi Nghề hoặc Xưởng trên sàn làng Gốc). Đạt.
 - **Nhiễu sàn** (sáng nhất chia tối nhất trong một ô): sàn vùng 1,05–1,54, đều thấp hơn sàn làng Gốc 1,70.
 
@@ -262,6 +263,7 @@ Sàn Neon 23, 29, 56 giống nhau ở cả 5 vùng; tường sáng gấp **5,9 l
 Đã đọc mã vẽ Làng, màn Hành trình, ba kiểu bản đồ; dựng thử trong game thật ở 667×375 và 932×430. Chọn lấy lại ô sàn của vùng thay vì vẽ mới để bé gặp đúng chất liệu khi vào mê cung. Mép lục giác thay cho mờ dần vì hợp nét viền đậm và trùng dáng logo. Kéo năm sàn về cùng độ đậm vì sàn Đầm gốc sáng gấp đôi, đặt cạnh nhau sẽ chói. Chưa kiểm: máy thật, tay cầm, Làng chung nhiều bé, số lượt vẽ đo bằng máy, bản 3D. Tin cậy: cao với sàn và lối (đã thấy trong game), khá với cách bấm bệ (chưa có mã).
 
 ## Lịch sử
+- v1.07 · 2027-01-03 · (Designer) Heather · cổng Đầm, Thành Cổ khi mở dùng tint sáng hơn để cửa đạt 3:1 ở kiểu Gốc; cách đo cổng; K-260101-468.
 - v1.06 · 2027-01-03 · (Designer) Dom · bỏ hai ngũ giác vàng ở viền Lâu Đài; K-260101-464.
 - v1.05 · 2027-01-03 · (Designer) Dom · Lâu Đài ở Làng: cột trắng thành cờ, bỏ quả cầu tím; K-260101-460.
 - v1.04 · 2027-01-03 · (Designer) Heather · mục 7 thêm dòng «Lâu Đài, ô tím» và danh sách ô để đo; số cũ và hình sàn giữ nguyên; K-260101-452.
