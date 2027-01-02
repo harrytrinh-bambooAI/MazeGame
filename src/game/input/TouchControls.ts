@@ -85,6 +85,15 @@ const ITEM_LOOK: Record<SlotItem, { atlas: string; frame: string; label: string 
 /** Khoảng cách đáy màn của bảng chọn khi nút cảm ứng tắt (CSS px). */
 const PICK_ALONE_BOTTOM = 120;
 
+/** Dấu nhỏ 20 px trên ô / món. Bọc ngoài vì `domIcon` ghi đè class của nó khi atlas nạp xong. */
+function markIcon(cls: string, frame: string) {
+  const el = document.createElement('i');
+  el.className = cls;
+  el.setAttribute('aria-hidden', 'true');
+  el.append(domIcon('icons_ui', frame, 20));
+  return el;
+}
+
 function union(rs: Rect[]): Rect {
   const x0 = Math.min(...rs.map((r) => r.x));
   const y0 = Math.min(...rs.map((r) => r.y));
@@ -836,10 +845,7 @@ export class TouchControls {
     badge.className = 'tb-badge';
     badge.hidden = true;
     // Dấu «đổi được».
-    const chg = document.createElement('i');
-    chg.className = 'tb-chg';
-    chg.textContent = '⇄';
-    chg.setAttribute('aria-hidden', 'true');
+    const chg = markIcon('tb-chg', 'slot_swap');
     el.append(badge, chg);
     this.tap(el, () => (this.itemHeld ? (this.itemHeld = false) : this.cb.onItem(i)), 14, 600);
     el.hidden = i === 1; // hiện khi HUD báo món (setSlots); bản 3D không gọi
@@ -863,7 +869,8 @@ export class TouchControls {
       el.append(domIcon(ITEM_LOOK[item].atlas, ITEM_LOOK[item].frame, 34));
       const badge = document.createElement('b');
       badge.className = 'tb-badge';
-      el.append(badge);
+      // Dấu «đang gắn»: CSS chỉ hiện ở món có lớp `on`.
+      el.append(badge, markIcon('tb-on', 'slot_on'));
       el.addEventListener('click', () => this.choose(item));
       box.append(el);
       this.pickBtns.set(item, { el, badge });
@@ -996,11 +1003,13 @@ export class TouchControls {
       const n = qty[item] ?? 0;
       this.itemBadges[i]!.hidden = n < 0;
       this.itemBadges[i]!.textContent = text(n);
+      this.itemBadges[i]!.classList.toggle('zero', n === 0);
       el.classList.toggle('dim', n === 0 || (item === 'lantern' && lit));
     });
     this.pickBtns.forEach((b, k) => {
       const n = qty[k] ?? 0;
       b.badge.textContent = text(n);
+      b.badge.classList.toggle('zero', n === 0);
       b.el.classList.toggle('dim', n === 0);
     });
     this.markPick();

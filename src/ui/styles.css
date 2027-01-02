@@ -1475,6 +1475,7 @@ kbd {
 .tb-item {
   --rim: #ff5a6e;
   --core: #5c1020;
+  overflow: visible; /* dấu «đổi được» lệch ra ngoài góc 3 px */
 }
 .tb-item .tb-key {
   color: #ff8a98;
@@ -1486,16 +1487,14 @@ kbd {
 .tb-item .tb-badge {
   z-index: 3;
 }
+.tb-item .tb-key {
+  translate: 0 -1px;
+}
 .tb-item .tb-chg {
   position: absolute;
-  bottom: 2%;
-  left: 50%;
-  translate: -50% 0;
+  left: -3px;
+  bottom: -3px;
   z-index: 3;
-  font: 700 12px/1 system-ui, sans-serif;
-  font-style: normal;
-  color: #fff;
-  text-shadow: 0 1px 2px #000;
   pointer-events: none;
 }
 .tb-item-pick {
@@ -1532,7 +1531,7 @@ kbd {
   background: rgba(255, 210, 63, 0.4);
   box-shadow: 0 0 0 2px #fff;
 }
-.tb-pp.dim .icon {
+.tb-pp.dim > .icon {
   filter: saturate(0.75) brightness(0.65);
 }
 /* Số nhỏ ở góc, không theo cỡ nút HUD: ô bảng chỉ 52 px nên số to che mất hình. */
@@ -1558,8 +1557,21 @@ kbd {
   --rim: #2de2ff;
   --core: #10304a;
 }
-/* Hết món: mờ nhưng giữ màu, để bình máu (đỏ) và bình năng lượng (xanh) không giống nhau (AC-VP-3-3). */
+/* Hết món: chỉ mờ nền và hình, giữ màu để bình máu / năng lượng không giống nhau (AC-VP-3-3); số và dấu đổi vẫn sáng. */
 .tb-item.dim {
+  filter: none;
+}
+.tb-item.dim::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(11, 13, 31, 0.4);
+  pointer-events: none;
+}
+.tb-item.dim .tb-key {
+  position: relative;
+  z-index: 1;
   filter: saturate(0.75) brightness(0.65);
 }
 .touch-controls.pick-only > :not(.tb-item-pick) {
@@ -1604,6 +1616,22 @@ kbd {
   font-size: max(11px, calc(var(--tb) * 0.2));
   line-height: 1.5;
   z-index: 2;
+}
+.tb-badge.zero {
+  background: #14122b;
+  color: #c9d1de;
+  box-shadow: inset 0 0 0 1px #8c97ad;
+}
+.tb-pp .tb-on {
+  position: absolute;
+  left: -3px;
+  bottom: -3px;
+  z-index: 3;
+  display: none;
+  pointer-events: none;
+}
+.tb-pp.on .tb-on {
+  display: block;
 }
 .tb-badge[hidden] {
   display: none;

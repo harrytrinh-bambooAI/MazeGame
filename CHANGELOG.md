@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Hai ô vật phẩm dễ hiểu hơn: dấu đổi món to và luôn sáng, số 0 không còn nền vàng, món đang gắn có dấu tích.
 - Thu giọng hai câu chỉ đường của Làng mới: đi theo lối sáng nhất, hoặc chạm biểu tượng ở giữa.
 - Bài kiểm chiêu Dược Sĩ theo luật hệ mới: chiêu Y dược đứng ngoài hai vòng hệ.
 - Bình năng lượng có dáng mới (bản 1.0.3): thân hình thoi với tia sét, khác hẳn bình máu cả khi nút mờ; đổi ở ô vật phẩm, bảng đổi món, Balo và cửa hàng. Thêm hình dấu «đổi được» và «đang gắn», chưa nối vào nút (K-260101-364).

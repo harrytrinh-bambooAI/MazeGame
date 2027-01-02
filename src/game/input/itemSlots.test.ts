@@ -267,11 +267,38 @@ describe('K-260101-368 · tắt «Nút cảm ứng»; mờ vẫn phân biệt m�
 
   it('AC-VP-3-3: kiểu mờ giữ lại màu (không xám hẳn); chỉ hiện bảng khi pick-only', () => {
     const css = readFileSync('src/ui/styles.css', 'utf8');
-    for (const sel of ['.tb-item.dim {', '.tb-pp.dim .icon {']) {
+    for (const sel of ['.tb-item.dim .tb-key {', '.tb-pp.dim > .icon {']) {
       const rule = css.slice(css.indexOf(sel), css.indexOf('}', css.indexOf(sel)));
       expect(rule, sel).toContain('filter:');
       expect(rule, sel).not.toContain('grayscale');
     }
     expect(css).toContain('.touch-controls.pick-only > :not(.tb-item-pick) {\n  display: none;');
+  });
+});
+
+describe('K-260101-375 · dấu đổi, số 0, dấu đang gắn (ART-103-O-VAT-PHAM)', () => {
+  const icon = (el: El) => el.children.filter((c) => /^tb-(chg|on)$/.test(c.className)).map((c) => c.children[0]!.dataset['icon']);
+
+  it('mỗi nút có dấu slot_swap, mỗi món trong bảng có dấu slot_on', () => {
+    const t = ui();
+    expect([icon(t.btn(0)), icon(t.btn(1))]).toEqual([['icons_ui/slot_swap'], ['icons_ui/slot_swap']]);
+    expect(icon(t.choice('lantern'))).toEqual(['icons_ui/slot_on']);
+  });
+
+  it('số 0 mang lớp zero ở cả nút và bảng; số khác 0 thì không', () => {
+    const t = ui();
+    t.tc.setSlots(['hp_potion', 'mana_potion'], qty, false);
+    const zero = (el: El) => el.querySelector('.tb-badge')!.classes.has('zero');
+    expect([zero(t.btn(0)), zero(t.btn(1))]).toEqual([false, true]);
+    expect([zero(t.choice('lantern')), zero(t.choice('bubble_shield'))]).toEqual([false, true]);
+  });
+
+  it('hết món chỉ mờ nền và hình; dấu đổi và số giữ sáng, dấu không bị cắt', () => {
+    const css = readFileSync('src/ui/styles.css', 'utf8');
+    const rule = (sel: string) => css.slice(css.indexOf(`\n${sel} {`), css.indexOf('}', css.indexOf(`\n${sel} {`)));
+    expect(rule('.tb-item.dim')).toContain('filter: none');
+    expect(rule('.tb-item.dim .tb-key')).toContain('brightness');
+    expect(rule('.tb-item')).toContain('overflow: visible');
+    expect(rule('.tb-badge.zero')).toContain('#14122b');
   });
 });
