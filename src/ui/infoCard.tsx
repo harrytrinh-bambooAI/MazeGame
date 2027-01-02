@@ -1,4 +1,4 @@
-// Thẻ thông tin bạn (US-SOC-2, LAN-SOCIAL-UI Màn 1): chạm bạn trong ván chung → gửi iAsk → thẻ 10 ô đồ + ⚡ + chỉ số (chụp lúc hỏi).
+// Thẻ thông tin bạn (US-SOC-2, LAN-SOCIAL-UI Màn 1): chạm bạn trong ván chung → gửi iAsk → thẻ 12 ô đồ + ⚡ + chỉ số (chụp lúc hỏi).
 // Trạng thái: loading ⏳ (≤ 3 s) → full | few (🙈 ẩn tên) | error ❓ (gói sai / quá 3 s) | old 📵 (máy bạn chưa có tin v6). Không chat, không nhập chữ.
 // Máy mình trả iCard cho bạn hỏi qua serveInfoCards (InfoCardHost, gắn vào screens.tsx). Nút ➕ Mời / 🔁 Đổi gọi qua infoCardActions (một chỗ).
 import { portraitFrame } from '@/domain/character/look';
@@ -8,14 +8,13 @@ import type { App } from '@/app/App';
 import { inviteBlock } from './partyInvite';
 import { infoCard, infoCardActions, type InfoCardTarget } from '@/app/infoCardApi';
 import { SOC_FLAG, type InfoCard, type ItemWire } from '@/net/protocol';
-import { acceptInfoCard, buildInfoCard, serveInfoCards } from '@/party/infoCard';
+import { acceptInfoCard, buildInfoCard, cardCells, serveInfoCards } from '@/party/infoCard';
 import { useKeyboardNav, useStore } from './hooks';
 import { Icon, itemIconFrame } from './icons';
 import './infoCard.css';
 
 /** Thẻ chờ tối đa bấy lâu rồi hiện ❓ (spec: quá 3 s). */
 export const INFO_CARD_WAIT_MS = 3000;
-const SLOTS = ['weapon', 'shield', 'helmet', 'armor', 'pants', 'gloves', 'boots', 'belt', 'ring', 'necklace'] as const;
 const HIDE_KEY = 'mca.lan.hidename'; // cùng công tắc 🙈 của sảnh (lobby.tsx)
 const fmt = (n: number) => n.toLocaleString('vi-VN');
 
@@ -87,11 +86,6 @@ function Cell({ app, w }: { app: App; w: ItemWire }) {
 }
 
 function Body({ app, card, portrait }: { app: App; card: InfoCard; portrait: ComponentChildren }) {
-  const bySlot = new Map<string, ItemWire>();
-  for (const w of card.eq) {
-    const slot = app.content.itemTemplates.get(w.id)?.slot;
-    if (slot) bySlot.set(slot, w);
-  }
   const st = card.st;
   return (
     <>
@@ -105,10 +99,7 @@ function Body({ app, card, portrait }: { app: App; card: InfoCard; portrait: Com
       </div>
       <div class="ic-mid">
         <div class="ic-equip" data-testid="pcard-equip" role="list" aria-label="Đồ đang mặc">
-          {SLOTS.map((s) => {
-            const w = bySlot.get(s);
-            return w ? <Cell key={s} app={app} w={w} /> : <span key={s} class="ic-cell empty" data-testid="pcard-empty" aria-hidden="true" />;
-          })}
+          {cardCells(app.content, card.eq).map((w, i) => (w ? <Cell key={i} app={app} w={w} /> : <span key={i} class="ic-cell empty" data-testid="pcard-empty" aria-hidden="true" />))}
         </div>
         <ul class="ic-stats" data-testid="pcard-stats" aria-label="Chỉ số">
           <li title="HP"><Icon atlas="icons_core" frame="potion_hp" size={18} /><b>{fmt(st['hp'] ?? 0)}</b></li>

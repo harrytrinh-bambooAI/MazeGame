@@ -99,11 +99,9 @@ for (const v of SIZES) {
   test.describe(`${v.w}×${v.h}`, () => {
     test('máy tính: hover ô J/K/L hiện pop-up đúng chiêu, rời chuột ẩn, 🔊 đọc, không cuộn', async ({ browser }) => {
       const { ctx, page, errors } = await open(browser, v, false);
+      // Từ 0.7.2 máy tính dùng cụm nút DOM (ô chiêu vẽ trên HUD bị ẩn): rê chuột lên đúng nút đang thấy.
       const hover = async (slot: 'skillJ' | 'skillK' | 'skillL') => {
-        const r = await page.evaluate((s) => {
-          const h = window.__mca!.hud() as unknown as Record<string, { x: number; y: number }> & { toCss(x: number, y: number, w: number, h: number): R };
-          return h.toCss(h[s]!.x - 32, h[s]!.y - 32, 64, 64);
-        }, slot);
+        const r = await rectOf(page, `touch-${slot.slice(-1).toLowerCase()}`);
         await page.mouse.move(0, 0);
         await page.mouse.move(r.x + r.w / 2, r.y + r.h / 2);
       };
