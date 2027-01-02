@@ -4,8 +4,10 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Kiểm thử: bài phòng có máy bản 1.0.2 tạo bé đúng hai bước; thêm bài Xe Mỏ đi thật (dở, cho 1.0.4) — game không đổi (K-260101-432).
+- Giọng đọc: 39 câu hướng dẫn không còn nói tên phím bàn phím, đúng cho cả chạm, tay cầm và bàn phím; tay cầm ghi «Gạt cần trái để đi» (K-260101-427, 428).
 - Kiểm thử: thêm công tắc `PW_GPU=1` để bài tự động vẽ bằng GPU khi máy bận (mặc định tắt, game không đổi) (K-260101-432).
 - Kiểm thử: sửa bài tự động nhiệm vụ đội (xe mỏ đứng giữa đường, đo rung, về phòng sau ván) — các ca đỏ nay đạt, game không đổi (K-260101-405).
+- Giọng đọc không còn nêu tên phím (39 câu mới; chưa có tệp giọng mới thì vẫn phát tệp cũ). Chữ «Dùng» trong tranh hướng dẫn nằm gọn trong nút tròn.
 - Sửa lỗi ở Làng và khi chơi chung: bấm chuột phải không còn mở Hành trình hay thẻ bạn, chỉ chạm hoặc chuột trái mới mở (K-260101-429).
 - Bài kiểm Làng đo viền lối đúng theo vùng mục tiêu, thêm kiểm vòng cần và chỗ đặt ngón (K-260101-392, soát K-421).
 - Chạy lượt đầu bài kiểm Làng mới và sửa các bài viết sai (K-260101-392).
