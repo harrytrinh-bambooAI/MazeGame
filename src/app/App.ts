@@ -337,6 +337,8 @@ export class App {
   readonly gate = typeof location !== 'undefined' && new URLSearchParams(location.search).has('gate');
   /** Cờ `lamp` (US-102 💡 Giữ Đèn), tách riêng với `gate`: chưa ra mắt; bật thử bằng `?lamp`. */
   readonly lamp = typeof location !== 'undefined' && new URLSearchParams(location.search).has('lamp');
+  /** #55c (PD-1122): 🐾 pet đi nhặt vật bổ trợ, chưa ra mắt; bật thử bằng `?petpick`. Ván chung theo máy chủ phòng. */
+  readonly petPick = typeof location !== 'undefined' && new URLSearchParams(location.search).has('petpick');
   private lobbyKeepTimer: ReturnType<typeof setTimeout> | null = null;
   /** Chỉ hook test (`__mca.load`): hạt giống cho màn kế tiếp (dùng một lần) — cùng hạt giống + cùng input → cùng ván. */
   nextRunSeed: string | null = null;
