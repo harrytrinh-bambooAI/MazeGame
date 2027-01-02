@@ -204,6 +204,13 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Thêm 20 tranh cho màn tạo phòng (chưa gắn vào game): ảnh trò và ba hình chỉ cách chơi của Cốt truyện, Tự do, Hai Đèn, Giữ Đèn; hình điểm riêng của Mỏ Pha Lê, Đầm Lầy Sương, Thành Cổ Bánh Răng, Lâu Đài Nhật Nguyệt (K-260101-68).
 - Tranh mới cho màn tạo phòng (chưa gắn vào game): ảnh trò «Giữ Cổng», ba hình chỉ cách chơi và hình điểm riêng của Rừng Đom Đóm (K-260101-59).
 - Nội bộ (bản 1.0.2, «Giữ Cổng», chưa bật trong game): phần lõi đã sẵn chỗ cắm cho chế độ mới (quái tự đi về cổng, bé ngã tự dậy, đội tối đa 3) và đã thử ba loại quái đi hết đường không kẹt; các màn đang chơi không đổi (Justin, K-260101-195).
+- Sửa lỗi chơi chung: bé mất sóng rồi về lại, đúng lúc có bạn mới vào và đổi đội trưởng, vẫn thấy đủ các bạn và đi lại được.
+- Sửa lỗi chơi chung: bạn vắng về lại không còn làm quái đang đánh dở tự nhiên tăng máu.
+- Sửa lỗi chơi chung: đội trưởng mới tải lại trang vẫn tô màu các bạn giống máy khác.
+- Sửa lỗi chơi chung: bé rớt mạng rồi về lại đội sau khi đổi đội trưởng vẫn bấm được chiêu, đủ đồ và lối đánh của nghề; cả đội không bị mất lối đánh.
+- Sửa lỗi chơi chung: lúc đánh đông quái không còn bị mất hình, tiếng và thưởng hợp đồng do ảnh mạng tới lệch thứ tự.
+- Sửa lỗi chơi chung: bật đèn sai thứ tự thì đèn tắt ở mọi máy, đổi đội trưởng vẫn bật lại được.
+
 - Nội bộ: người chơi giả lập đã đi cứu bạn thì đi tới cùng, không còn đi qua đi lại khi đường vòng xa (Justin, K-260101-113).
 - Chơi chung: bé vào giữa ván và các bạn thấy đúng cần gạt công tắc pha lê, đĩa Nhật / Nguyệt được chỉ, van, bạn đang đứng trên cầu; máy lên làm chủ phòng đúng lúc phòng đang xoay không còn bị lỗi (Justin, K-260101-46).
 - Chơi chung từ 3 bé: bạn vắng qua hai mê cung liền, nối lại trong hạn thì nút ↩ Về đội vẫn đưa được bạn vào (Justin, K-260101-248).

@@ -50,6 +50,7 @@ async function team(n: number, oldSeat = -1) {
   await flush();
   const ctx: PartyContext[] = [];
   const out = new Set<number>();
+  const away = new Set<number>();
   /** Như `createPartyContext` + `MazeScene.makeWorld`. */
   const mount = (i: number) => {
     const s = ss[i]!;
@@ -88,7 +89,9 @@ async function team(n: number, oldSeat = -1) {
     net.down = true;
     [...net.rooms.values()][0]!.members.get(ss[i]!.room.me)!.sock!.drop();
     await flush();
+    ss[i]!.conn.stop(); // rớt thật: không tự nối lại khi `reload` của máy khác bật lại mạng chung (K-328 V-2)
     out.add(i);
+    away.add(i);
   };
   const ops = {
     drop: async (...is: number[]) => {
@@ -126,6 +129,7 @@ async function team(n: number, oldSeat = -1) {
       }
       expect(s.room.phase).toBe('started');
       out.delete(i);
+      away.delete(i);
       mount(i);
       await tick(40);
     },
@@ -140,13 +144,9 @@ async function team(n: number, oldSeat = -1) {
       await ops.leave(hostAt());
       await tick(10);
     },
-    /** Mọi máy đang rớt có mạng lại. */
+    /** Mọi máy đang rớt mở lại trang và về đội. */
     back: async () => {
-      net.down = false;
-      for (const i of [...out]) if (ss[i]!.room.phase === 'started') out.delete(i);
-      await vi.advanceTimersByTimeAsync(5000);
-      await flush();
-      await tick(40);
+      for (const i of [...away]) await ops.reload(i);
     },
   };
   /** Đội đang chơi làm nhiệm vụ trên World chủ; trả về chuyện đã được lõi báo xong. */
