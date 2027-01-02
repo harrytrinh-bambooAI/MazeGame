@@ -663,9 +663,12 @@ export class LanSession {
   /**
    * V1c (AC-101-6-10): bé đã chơi trong phòng, nay ⏳ vì vắng lúc chủ bấm ván kế → được xin vào lại.
    * Chủ phòng bản cũ (thiếu cờ `rseat`) không hiểu lời xin nên không hiện.
+   * Trò giữ mà máy này thiếu: chủ phòng không đưa vào được (`joinCount`) nên cũng không hiện, bé chỉ chờ ⏳.
    */
   get canReturn(): boolean {
     const r = this.room;
+    const md = r.waitMd ?? r.picks[r.host]?.md;
+    if (md && HOLD_MODES.includes(md) && !this.modes.includes(md)) return false;
     return this.played && !this.owed && r.phase === 'lobby' && r.waiting && !!r.members.find((m) => m.seat === r.host)?.f?.includes(RSEAT_FLAG);
   }
   /** «↩ Về đội»: gửi tin `ready` sẵn có, chủ phòng đưa vào như khi bé bấm ✔ lời mời. */
