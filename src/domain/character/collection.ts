@@ -72,12 +72,28 @@ export function petSkins(content: Content, c: Pick<CharacterRecord, 'flags'>): C
   return content.pets.skins.map((s) => ({ id: s.id, name: s.name, icon: `skin_${s.id}`, owned: !!c.flags[s.flag], bonus: ACHIEVEMENT_BONUS.skin, how: sourceOf(content, s.flag, 'Nhiệm vụ của bạn đồng hành') }));
 }
 
+/** Cờ danh hiệu của năm nhiệm vụ đội (PD-1067), theo mã nhiệm vụ; dữ liệu nhiệm vụ phải cấp đúng cờ này. */
+export const COOP_TITLE_FLAGS = {
+  coop_forest: 'title:giu_den',
+  coop_mine: 'title:dan_xe',
+  coop_swamp: 'title:noi_cau',
+  coop_citadel: 'title:neo_tuong',
+  coop_castle: 'title:xoay_guong',
+} as const;
+const COOP_TITLES: readonly (readonly [flag: string, name: string])[] = [
+  [COOP_TITLE_FLAGS.coop_forest, 'Người Thắp Hai Đèn'],
+  [COOP_TITLE_FLAGS.coop_mine, 'Người Dẫn Xe'],
+  [COOP_TITLE_FLAGS.coop_swamp, 'Người Nối Cầu'],
+  [COOP_TITLE_FLAGS.coop_citadel, 'Người Neo Tường'],
+  [COOP_TITLE_FLAGS.coop_castle, 'Người Xoay Gương'],
+];
+
 /** Danh hiệu ngoài bảng kỷ vật (không cộng chỉ số). Mục tiêu là hiện khi đã có; chưa có thì không nhắc (trò chưa mở không lộ trước). */
 const TITLES: readonly (readonly [flag: string, name: string])[] = [
   ['title:nguoi_chuyen_thu', 'Người Đưa Thư'],
-  ['title:giu_den', 'Người Thắp Hai Đèn'], // PD-1067: nhiệm vụ đội «Hai Đèn»
   [HOLD_TITLE_FLAGS.gate, 'Người Giữ Cổng'],
   [HOLD_TITLE_FLAGS.lamp, 'Người Giữ Đèn'],
+  ...COOP_TITLES,
 ];
 export const earnedTitles = (c: Pick<CharacterRecord, 'flags'>): { id: string; name: string; icon: string }[] => TITLES.filter(([f]) => c.flags[f]).map(([id, name]) => ({ id, name, icon: 'title_badge' }));
 
@@ -86,7 +102,8 @@ export function titleOf(c: Pick<CharacterRecord, 'flags'>): string | null {
   if (c.flags['title:nguoi_mo_loi']) return 'Người Mở Lối';
   if (c.flags['title:nguoi_chuyen_thu']) return 'Người Đưa Thư'; // US-090-10 (PD-486): quà L5, không phải kỷ vật nên không cộng chỉ số
   if (c.flags[HOLD_TITLE_FLAGS.gate]) return 'Người Giữ Cổng'; // US-102 (PD-934): xếp cuối, cũng không cộng chỉ số
-  return c.flags[HOLD_TITLE_FLAGS.lamp] ? 'Người Giữ Đèn' : null; // US-102D: sau Giữ Cổng (AC-102D-6-1)
+  if (c.flags[HOLD_TITLE_FLAGS.lamp]) return 'Người Giữ Đèn'; // US-102D: sau Giữ Cổng (AC-102D-6-1)
+  return COOP_TITLES.find(([f]) => c.flags[f])?.[1] ?? null; // thẻ 277: nhiệm vụ đội xếp sau cùng
 }
 
 /** Thuộc tính cộng từ thành tựu đã mở (IN-17) — đưa vào `characterStats` (⚡ Chiến lực). Chưa có cờ nào → rỗng, nên n=1 golden không đổi. */
