@@ -1,4 +1,4 @@
-Phiên bản: v1.04 · 2027-01-02
+Phiên bản: v1.05 · 2027-01-02
 
 # 1.0.3 · Phần chưa mở: hiện khoá, mờ, không màu, bấm được để nghe hẹn · User Story + AC
 
@@ -22,6 +22,7 @@ Hai câu hẹn do Jarvis chốt với chủ dự án: có loa đọc, không ghi
 ### 2.1 Chờ bản mới
 | # | Chỗ | Hiện gì khi chưa mở | Câu | Khi nào khoá | Hình |
 |---|---|---|---|---|---|
+| L0 | **Phạm vi 1.0.3 (PD-1206):** L1–L11 đều khoá ở bản deploy; phần không có chỗ bấm (Pet đi nhặt, đội 4–6 bé) chỉ tắt. Từng mục mở ở 1.0.4 khi ca của nó đạt | — | — | — | — |
 | L1 | Hàng thẻ chọn trò (tạo phòng, trong phòng): 🏰 Giữ Cổng | thẻ khoá | chế độ | chưa qua kiểm trước deploy | có `gate_card` |
 | L2 | 💡 Giữ Đèn | thẻ khoá | chế độ | như L1 | có `lamp_card` |
 | L3 | 🧩 Đố Vui | thẻ khoá | chế độ | như L1 | có `quiz_card` |
@@ -107,3 +108,4 @@ Khoá do đang ở tổ (đổi đồ, đổi / thử nghề, Thử Luyện, tr�
 - v1.02 · 2027-01-02 · (PO) Mia · L9 + AC-103K-4-5: bảng nhiệm vụ vùng hiện khoá (PD-1162). 23 AC. K-260101-346.
 - v1.03 · 2027-01-02 · (PO) Mia · tầng 4 khoá chỉ ba nghề có Lối (PD-1166), L6, AC-103K-4-4. K-260101-349.
 - v1.04 · 2027-01-02 · (PO) Mia · Cẩm nang «Hệ» và 6 ô phản ứng hiện khoá: L10, L11, mục 2.3, AC-103K-4-6 (PD-1172). 24 AC. K-260101-356.
+- v1.05 · 2027-01-02 · (PO) Mia · +L0 phạm vi 1.0.3 (PD-1206). K-260101-435.

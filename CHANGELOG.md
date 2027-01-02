@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Kế hoạch: 1.0.3 ra trước (dự kiến 10/01), các trò chưa kiểm xong để khoá và mở dần ở 1.0.4.
 - Tài liệu 1.0.3: viết lại 39 câu giọng đọc để không đọc tên phím.
 - Tài liệu 1.0.3: nói rõ nơi nào dùng được vật phẩm (giày gió không dùng khi đua tính giờ; Đố Vui không mất đồ).
 - Tài liệu 1.0.3: bình máu và bình năng lượng hồi riêng; giày và khiên đang còn tác dụng thì bấm thêm không mất món; ở Làng không mất đèn, giày, khiên.

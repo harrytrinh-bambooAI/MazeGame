@@ -1,5 +1,5 @@
 # Ghi chú phát hành 1.0.3 (bố mẹ, bé, soát CHANGELOG)
-Phiên bản: v1.02 · 2027-01-02 · (PO) Mia · thẻ K-260101-97 · bản nháp, chưa gửi cho ai
+Phiên bản: v1.03 · 2027-01-02 · (PO) Mia · thẻ K-260101-97 · bản nháp, chưa gửi cho ai
 
 Nguồn (02/01): `CHANGELOG.md` ở `origin/wk/100i` (c832e29c) và `origin/wk/101-int` (60de64c9); mã `v0.9.6`; `K115-MIX-VERSION.md` (`origin/docs/tc-093`); PD-776, 855, 949, 988; `PLAN-100-103.md` v1.06; `modes.json` (`origin/feat/102-mode-ui`). Không chạy game trong thẻ này.
 
@@ -154,7 +154,7 @@ Nguồn: dòng có ở `origin/wip/103-next` @ `b212b94e` mà chưa có ở 1.0.
 - 🏆 Màn thắng chơi cùng trên điện thoại vừa một màn, không phải cuộn. ⏳
 - ⚔️ Nhân vật nghề mới nhìn rõ mặt hơn khi cầm vũ khí. ⏳
 - 🌙 Bật «Giảm chuyển động» thì nút bấm và quái trúng đòn dịu lại. ⏳
-- 🔒 **Chưa mở:** nhiệm vụ đội, Đua Kỷ Lục, học chiêu nghề khác, tầng chiêu thứ 4. Thẻ khoá xám có 🔒, chạm vào nghe hẹn ở phiên bản sau hoặc cách mở. ⏳
+- 🔒 **Chưa mở:** nhiệm vụ đội, Giữ Cổng, Giữ Đèn, Đố Vui, hệ và phản ứng, đội 4–6 bé, tầng chiêu thứ 4, Đua Kỷ Lục, học chiêu nghề khác. Chỗ có thẻ thì thẻ xám có 🔒. ⏳
 <!-- /SUMMARY-103 -->
 
 Đối chiếu (số = thứ tự gạch đầu dòng trong phần mới của bản):
@@ -179,3 +179,4 @@ Nguồn: dòng có ở `origin/wip/103-next` @ `b212b94e` mà chưa có ở 1.0.
 | v1.00 | 2027-01-02 | Bản đầu (PD-993..995) | (PO) Mia |
 | v1.01 | 2027-01-02 | +mục 4 tóm tắt 1.0.1 (K-260101-397) | (PO) Mia |
 | v1.02 | 2027-01-02 | +mục 5 (1.0.2), mục 6 (1.0.3 bản nháp) (K-260101-397) | (PO) Mia |
+| v1.03 | 2027-01-02 | mục 6 khớp phạm vi 1.0.3 mới (PD-1206) | (PO) Mia |

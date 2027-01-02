@@ -1,4 +1,4 @@
-Phiên bản: v1.04 · 2027-01-02
+Phiên bản: v1.05 · 2027-01-02
 
 # Hai nút vật phẩm trong ván, đổi món bằng bảng chọn · User Story + AC
 
@@ -106,3 +106,4 @@ Game **dễ hơn** (suy luận, chưa đo): trong 25 s bé dùng được cả b
 - v1.02 · 2027-01-02 · (PO) Mia · AC-1-5: mọi bé chờ 25 s (b931fba7, PD-1186); +AC-VP-3-5 bảng đổi khi tắt nút cảm ứng (PD-1187); khách bản cũ chấp nhận (PD-1188). 21 AC. K-260101-371.
 - v1.03 · 2027-01-02 · (PO) Mia · tách lượt chờ máu / năng lượng (chủ dự án duyệt, PD-1195); món còn tác dụng không trừ (PD-1196); Làng không trừ đèn, giày, khiên (PD-1197); AC 1-4, 1-5, +5-1..5-4, 6-1..6-4; mục 7 thành phép đo. 29 AC. K-260101-413.
 - v1.04 · 2027-01-02 · (PO) Mia · K-394: vùng cần ảo (AC-3-1, +3-6, PD-1199); chế độ nào dùng được món (AC-4-4, +4-6..4-8, PD-1200); Balo khi chơi chung (AC-4-5, PD-1201). 33 AC. K-260101-420.
+- v1.05 · 2027-01-02 · (PO) Mia · AC-4-7 hết TẠM: đo 70 lượt, giày làm nhanh hơn 12,5 % (PD-1210). K-260101-435.

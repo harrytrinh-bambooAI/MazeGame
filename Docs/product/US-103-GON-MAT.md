@@ -1,4 +1,4 @@
-Phiên bản: v1.03 · 2027-01-02
+Phiên bản: v1.04 · 2027-01-02
 
 # 1.0.3 «Gọn mắt» · US + AC cho các mục giao diện còn thiếu (#30, #57..#63; #55d chỉ ghi phần thiếu)
 
@@ -137,9 +137,15 @@ Không còn câu mở cho #30, #57..#63. Mục 8 (#55d) vẫn thiếu nguồn, c
 | Q-8 | DR-12: % thay số? | Chip % thêm ở đầu; bảng so giữ số. | PD-1131 |
 | Q-9 | DR-13: toast nào giữ; vàng bay về đâu? | Bỏ toast nhặt và «Lên cấp»; vàng về ô vàng HUD. | PD-1132 |
 
+### Thẻ hướng dẫn mở đúng lúc thắng (PD-1208)
+| ID | Nguồn | Given | When | Then | Cách kiểm |
+|---|---|---|---|---|---|
+| AC-103G-64-1 | PD-1208 · K-260101-433 | Thẻ hướng dẫn đang mở đúng lúc thắng (một mình hoặc chơi chung) | Bé đóng thẻ | Màn thắng hiện ngay sau khi đóng, không có hai lớp đè nhau; thưởng đã ghi từ lúc thắng, tải lại không mất; máy bạn không phải chờ bé này | vitest + e2e |
+
 ## Lịch sử
 
 - v1.00 · 2027-01-02 · (BA) Celine · bản đầu, thẻ K-260101-292. 46 AC.
 - v1.01 · 2027-01-02 · (PO) Mia · PD-1124..1132; sửa AC 30-3, 30-4, 60-1, 61-1..3, 63-1, 63-2. K-260101-293.
 - v1.02 · 2027-01-02 · (PO) Mia · mục 5: ghi AC #60 bị thay bởi US-103-LANG-5-VUNG (PD-1140). K-260101-327.
 - v1.03 · 2027-01-02 · (PO) Mia · AC-57-1, 57-2 (PD-1202, 1203). K-260101-424.
+- v1.04 · 2027-01-02 · (PO) Mia · +AC-103G-64-1 (PD-1208). K-260101-435.
