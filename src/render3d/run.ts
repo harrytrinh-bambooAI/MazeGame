@@ -19,6 +19,7 @@ import { STEP_MS, World, type WorldSnapshot } from '@/sim/world';
 import { BossView3, EnemyView3, HeroView3, PetView3 } from './actors';
 import { FollowCamera } from './camera';
 import { domIcon } from '@/game/input/TouchControls';
+import { elementMark } from '@/game/view/elementMarks';
 import { engineClipRadius, EngineParticleBudget, engineStyleOf, tierFx, type EngineStyle } from '@/game/view/engineFx';
 import { FxView } from './fx';
 import { Hud3 } from './hud';
@@ -101,6 +102,7 @@ export class Render3dRun {
     this.world = new World(resolved.level, content, {
       seed: this.runId,
       ...(engines ? { engines } : {}),
+      ...(app.he ? { elements: true } : {}),
       heroStats: characterStats(content, { ...char, classKit: CLASS_KIT_LIVE, setTier: SET_TIER_LIVE }, view.items),
       petId: char.petId,
       heroGear: characterGear(content, char, view.items, SET_TIER_LIVE),
@@ -249,7 +251,7 @@ export class Render3dRun {
         this.addEnemy(e.uid);
         v = this.enemies.get(e.uid)!;
       }
-      if (v.update(e, alpha, now, dt, w.vision.isVisible(e.pos.x, e.pos.y))) {
+      if (v.update(e, alpha, now, dt, w.vision.isVisible(e.pos.x, e.pos.y), elementMark(w, e))) {
         v.dispose();
         this.enemies.delete(e.uid);
       }

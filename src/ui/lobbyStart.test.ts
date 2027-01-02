@@ -56,6 +56,7 @@ async function starterOf(cls: 'alchemist' | 'assassin' | 'beastmaster', guestFla
     newMazeId: () => 'gen:forest:x',
     store: { get: () => state, subscribe: () => () => {} },
     lobbySess: { kind: 'internet' },
+    collectLate: async () => {},
     takeLobbySession: () => host,
     service: { openCharacter: async () => {}, view: () => ({ character: char, items: new Map() }) },
     coop: false,
