@@ -116,6 +116,8 @@ export async function escort(H: Page, stations: number) {
             if (q.progress >= n!) return;
             if (window.__mca!.party()) window.__mca!.partyCalm();
             for (let y = 0; y < w.grid.h; y++) for (let x = 0; x < w.grid.w; x++) if (!w.grid.isWall(x, y) && w.grid.get(x, y) !== floor) w.grid.set(x, y, floor);
+            // K-260101-405: cửa pha lê được lưu là tường; không mở thì ~5/6 bản đồ không có đường từ xe tới ga, bài đưa bé ra xa và xe đứng chờ mãi.
+            for (const d of w.level.spawns) if (d.kind === 'cdoor') w.grid.set(d.tx, d.ty, floor);
             const stop = w.level.spawns.find((s: any) => s.questId === 's3' && s.kind === 'stop' && !w.questDone.has(s.id));
             const cart = w.cart.pos;
             const key = (x: number, y: number) => y * w.grid.w + x;
@@ -146,7 +148,7 @@ export async function escort(H: Page, stations: number) {
         );
         return progress(H, 's3');
       },
-      { timeout: 600_000, intervals: [300] },
+      { timeout: 180_000, intervals: [300] },
     )
     .toBeGreaterThanOrEqual(stations);
 }

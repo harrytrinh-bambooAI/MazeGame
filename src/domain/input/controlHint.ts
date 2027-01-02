@@ -62,6 +62,7 @@ export function hintText(text: string, mode: ControlMode): string {
   const cap = (n: string) => n.charAt(0).toUpperCase() + n.slice(1);
   return text
     .replace(/nút E \(hoặc phím E\)/g, name('E'))
+    .replace(/([Bb]ấm|[Nn]hấn) (?=W A S D)/g, (v) => (/^[BN]/.test(v) ? (touch ? 'Kéo ' : 'Gạt ') : touch ? 'kéo ' : 'gạt '))
     .replace(/W A S D hoặc phím mũi tên|W A S D/g, move)
     .replace(/ \(phím F\)/g, '')
     .replace(/ô K L ␣/g, touch ? 'ô nút kỹ năng' : `ô ${name('K')} ${name('L')} ${name('␣')}`)

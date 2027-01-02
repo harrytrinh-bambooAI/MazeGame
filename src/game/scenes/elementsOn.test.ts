@@ -50,6 +50,17 @@ describe('công tắc hệ', () => {
     expect([heFlag(''), heFlag('?he'), heFlag('?he=1'), heFlag('?he=0')]).toEqual([false, true, true, false]);
   });
 
+  // TC-103E-1-1-1 (ca đổi theo CA-103-DOI-104): mặc định TẮT ở mọi nơi. «Đổi chủ vẫn tắt» ở `src/party/elementsParty.test.ts`.
+  it.each(['', '?he=0'])('TC-103E-1-1-1: địa chỉ «%s» → một mình (mê cung, hợp đồng) và phòng 2 bé đều tắt hệ', (search) => {
+    const he = heFlag(search);
+    for (const id of ['gen:forest:abc12345', 'gen:forest:abc12345|q=']) expect(build(id, he).elements).toBe(false);
+    for (const isHost of [true, false]) {
+      const p = party(isHost, false);
+      p.session.he = he;
+      expect(build('gen:forest:abc12345', he, p).elements).toBe(false);
+    }
+  });
+
   for (const [name, id] of [
     ['mê cung', 'gen:forest:abc12345'],
     ['hợp đồng', 'gen:forest:abc12345|q='],

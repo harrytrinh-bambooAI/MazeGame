@@ -9,6 +9,7 @@ import { QUEST_ITEM_REASON } from '../src/domain/items/items';
 import story from '../src/content/data/story.json';
 import npcs from '../src/content/data/npcs.json';
 
+import voiceKeys from '../src/app/voiceKeys.json';
 const manifest = JSON.parse(readFileSync('public/audio/voice/manifest.json', 'utf8')) as { files: Record<string, string> };
 
 describe('giọng tạo sẵn · độ phủ', () => {
@@ -19,8 +20,9 @@ describe('giọng tạo sẵn · độ phủ', () => {
   });
   it('thẻ hướng dẫn: mỗi thẻ có câu tóm tắt và câu đầy đủ', () => {
     for (const t of Object.values(TUTORIALS)) {
-      expect(manifest.files[`${t.title}. ${t.short}`], t.id).toBeTruthy();
-      expect(manifest.files[`${t.title}. ${t.body}`], t.id).toBeTruthy();
+      // K-260101-428: tệp mang chữ của câu giọng đọc; chưa tạo thì game phát tệp câu cũ.
+      for (const line of [`${t.title}. ${t.short}`, `${t.title}. ${t.body}`])
+        expect(manifest.files[(voiceKeys as Record<string, string>)[line] ?? line], t.id).toBeTruthy();
     }
   });
   it('câu ghép của App.ts (bảng nhiệm vụ, Hướng dẫn, rương, EP01, mất mạng, vật nhiệm vụ) có giọng', () => {
@@ -34,7 +36,7 @@ describe('giọng tạo sẵn · độ phủ', () => {
     }
     const keys = Object.keys(manifest.files);
     for (const t of must) {
-      if (typeof t === 'string') expect(manifest.files[t], t).toBeTruthy();
+      if (typeof t === 'string') expect(manifest.files[(voiceKeys as Record<string, string>)[t] ?? t], t).toBeTruthy();
       else expect(keys.some((k) => (t as { asymmetricMatch(k: string): boolean }).asymmetricMatch(k))).toBe(true);
     }
     // Mỗi MQ chính có câu "Nhiệm vụ chính: …" cho bảng nhiệm vụ.

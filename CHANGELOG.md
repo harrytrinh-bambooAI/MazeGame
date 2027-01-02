@@ -7,9 +7,19 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Bài kiểm Làng chơi chung: dời được bé ở máy khách và lấy đúng mã phòng (K-260101-430).
 - Bài kiểm Làng: đo viền lối theo tiêu chí mới, thêm lượt ra mê cung rồi về Làng (K-260101-430).
 - Kiểm thử: thêm công tắc `PW_GPU=1` để bài tự động vẽ bằng GPU khi máy bận (mặc định tắt, game không đổi) (K-260101-432).
+- Chơi chung: đang mở bảng nhiệm vụ lúc đội thắng thì bảng tự đóng; đang ở góc phụ huynh thì đóng xong mới hiện màn thắng, không còn đè nút.
+- Thêm bài tự kiểm cho 1.0.3: Kích Phép tầng 3, tắt tầng 4, câu thẻ khoá, hình bé theo giới, hệ mặc định tắt (K-260101-444).
+- Lối Phép tầng 3: cứ 2 lần tung chiêu phép kia mới tự bắn; đồng hồ trên góc đếm đúng từng lần, chơi chung hai máy thấy như nhau.
+- Bộ đo cân bằng thêm phép đo đợt quái thường và thử số Lối, dùng để soát sức đánh của Pháp Sư (game chưa đổi).
+- Chơi chung: hộp thoại kết truyện hay thẻ hướng dẫn không còn đè lên màn thắng; đọc xong thì màn thắng hiện trọn.
+- Giọng đọc: 39 câu hướng dẫn không còn nói tên phím bàn phím, đúng cho cả chạm, tay cầm và bàn phím; tay cầm ghi «Gạt cần trái để đi» (K-260101-427, 428).
+- Kiểm thử: thêm công tắc `PW_GPU=1` để bài tự động vẽ bằng GPU khi máy bận (mặc định tắt, game không đổi) (K-260101-432).
+- Kiểm thử: sửa bài tự động nhiệm vụ đội (xe mỏ đứng giữa đường, đo rung, về phòng sau ván) — các ca đỏ nay đạt, game không đổi (K-260101-405).
+- Giọng đọc không còn nêu tên phím (39 câu mới; chưa có tệp giọng mới thì vẫn phát tệp cũ). Chữ «Dùng» trong tranh hướng dẫn nằm gọn trong nút tròn.
 - Sửa lỗi ở Làng và khi chơi chung: bấm chuột phải không còn mở Hành trình hay thẻ bạn, chỉ chạm hoặc chuột trái mới mở (K-260101-429).
 - Bài kiểm Làng đo viền lối đúng theo vùng mục tiêu, thêm kiểm vòng cần và chỗ đặt ngón (K-260101-392, soát K-421).
 - Chạy lượt đầu bài kiểm Làng mới và sửa các bài viết sai (K-260101-392).
+- Màn tính giờ (đua, bẫy, xe tốc hành, mê cung nhanh) không dùng giày gió; Phòng Đố Vui không dùng đèn, giày, khiên. Bấm vào không mất món.
 - Sửa lỗi (bản 1.0.3): chơi chạm hoặc tay cầm, lời nhắc gọi đúng tên nút (vd. «chạm nút Dùng») thay cho phím bàn phím (K-260101-422).
 - Sửa lỗi (bản 1.0.3): ở nhiệm vụ đội, khi đang hiện gợi ý thì thẻ mục tiêu gọn lại, không còn đè xuống hàng vật phẩm trên màn nhỏ (K-260101-417).
 - Bấm bình máu và bình năng lượng gần như cùng lúc thì được cả hai (trước đây bình sau bị bỏ qua); khách xin giày rồi khiên ngay cũng vậy.

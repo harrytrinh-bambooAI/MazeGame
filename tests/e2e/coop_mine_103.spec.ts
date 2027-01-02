@@ -6,7 +6,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { goalText, choose, closeDialogue, escort, inMatch, mineTeam, objs, openRegions, progress, purse, rewarded, rolesDone, turnOn, use, view, calm, closeZoom, listen, openZoom, said, zoneTeam, zoomFits } from './coop103';
 import { skipTutorials, newGameByKeyboard } from './helpers';
-import { BIG, SMALL, backToRoom, closeAll, create, join, pick, player, relay, shot, startRelay, stopRelay, win, type P } from './lobby102';
+import { BIG, SMALL, closeAll, create, join, pick, player, relay, shot, startRelay, stopRelay, win, type P } from './lobby102';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 test.use({ trace: 'off', video: 'off' });
@@ -125,9 +125,20 @@ test('AC-103M-2-1, 2-2, 1-4: sai vai thì vật rung ở máy bé đó; xe đứ
   expect((await view(A.page)).done).not.toContain(sw!.id);
 
   await B.page.evaluate(() => window.__mca!.app.updateSettings({ reduceMotion: true }));
+  // K-260101-405: lần rung trước phải xong rồi mới đo lần sau (máy chậm thì nhịp rung 360 ms kéo dài hơn 800 ms chờ ở trên).
+  const shakeState = () =>
+    B.page.evaluate((id) => {
+      const m = window.__mca!.maze() as any;
+      const img = m.levelView.questImgs.get(id);
+      const o = m.world.questObjects.find((x: any) => x.id === id);
+      return { offset: img.x - (o.tx + 0.5) * 64, tweening: m.tweens.isTweening(img), fps: Math.round(m.game.loop.actualFps * 10) / 10 };
+    }, sw!.id);
+  console.log(`[M-2-1] khách, ngay trước khi đo «giảm chuyển động»: ${JSON.stringify(await shakeState())}`);
+  await expect.poll(async () => (await shakeState()).tweening, { timeout: 120_000 }).toBe(false);
   await watchShake(B.page, sw!.id);
   await use(A.page, B.page, 1, sw!.id);
   await B.page.waitForTimeout(800);
+  console.log(`[M-2-1] khách, giảm chuyển động: lệch lớn nhất ${await shaken(B.page)} px; sau đó ${JSON.stringify(await shakeState())}`);
   expect(await shaken(B.page), 'giảm chuyển động: không rung').toBe(0);
   await use(A.page, A.page, 0, wt!.id);
   expect((await view(A.page)).done).toEqual([]);
@@ -513,6 +524,17 @@ test('TC-103M-3-6-1: tải lại trang lúc hộ tống → đúng ghế, đúng
   expect(errorsOf(A)).toEqual([]);
 });
 
+/** Bấm hết hộp thoại kết truyện (nếu đang hiện). */
+const finishTalk = async (p: Page) => {
+  const next = p.getByTestId('story-next');
+  for (let i = 0; i < 20 && (await next.isVisible()); i++) {
+    if (i === 0) await shot(p, 'k405_B-3-5_thoai-de-man-thang');
+    await next.click();
+    await p.waitForTimeout(300);
+  }
+  await expect(next).toHaveCount(0);
+};
+
 test('TC-103B-3-5: bé vào giữa ván rồi tải lại đúng lúc xong → không nhận lượt đó; lượt sau nhận đủ', async ({ browser }) => {
   const { team, code } = await mineTeam(browser, 2);
   const [A, B] = team as [P, P];
@@ -532,16 +554,20 @@ test('TC-103B-3-5: bé vào giữa ván rồi tải lại đúng lúc xong → k
   await C.page.waitForTimeout(8000);
   expect((await purse(C.page)).done, 'không nhận lượt đó').toBe(false);
   expect((await purse(C.page)).gold).toBe(before.gold);
-  // Lượt sau: cả ba về phòng, đội trưởng bấm 🚀 ván Xe Mỏ mới.
+  // Lượt sau: đội trưởng bấm 🔁 trên màn thắng → cả phòng vào ván Xe Mỏ mới. K-260101-405: đội đủ cờ thì «Về làng» đưa CẢ ĐỘI vào làng chung
+  // (K-251227-223), không còn đường về phòng chờ như bản bài cũ.
   await win(A.page);
-  await expect(B.page.getByTestId('victory')).toBeVisible({ timeout: 90_000 });
-  await backToRoom(A.page);
-  await backToRoom(B.page);
-  if (await C.page.getByTestId('victory').isVisible()) await backToRoom(C.page);
-  await expect(C.page.getByTestId('lobby-code')).toBeVisible({ timeout: 60_000 });
-  await expect(A.page.getByTestId('lobby-start')).toHaveAttribute('aria-disabled', 'false', { timeout: 30_000 });
-  await A.page.getByTestId('lobby-start').tap();
-  for (const p of [A, B, C]) await inMatch(p.page);
+  // K-260101-433: còn hộp thoại thì bảng thắng chờ sau.
+  for (const p of [A, B]) {
+    await expect(p.page.getByTestId('victory').or(p.page.getByTestId('story-next'))).toBeVisible({ timeout: 90_000 });
+    await finishTalk(p.page);
+    await expect(p.page.getByTestId('victory')).toBeVisible();
+  }
+  await A.page.getByTestId('replay').click();
+  for (const p of [A, B, C]) {
+    await inMatch(p.page);
+    await expect.poll(async () => (await view(p.page)).q['s3']?.[0], { timeout: 60_000 }).toBe(0);
+  }
   await calm(A.page);
   await rolesDone(A.page, B.page);
   await escort(A.page, 3);
