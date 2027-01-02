@@ -69,6 +69,7 @@ import { getPotionPick } from '@/app/potionPick';
 import { FogView } from '../view/FogView';
 import { FxView } from '../view/FxView';
 import { LevelGlow } from '../view/levelGlow';
+import { BossCardGate } from '../view/bossCard';
 import { CombatFeel } from '../view/CombatFeel';
 import { trialAllowed, trialSkillFor } from '../skillTrial';
 import { addDummies, DUMMY_ID, pinDummies, PRACTICE_ID } from '@/sim/practice';
@@ -189,6 +190,8 @@ export class MazeScene extends Phaser.Scene {
   private acc = 0;
   private paused = false;
   private levelGlow: LevelGlow | undefined;
+  /** #58: thẻ boss một lần trong ván (giữ ở cảnh, HUD dựng lại không phát lại). */
+  private bossCard = new BossCardGate();
   /** «Giữ Cổng»: ván đã thắng và đã xử lý (thưởng nhận một lần). */
   private holdWon = false;
   /** Đang xem bản đồ lớn (HUD) — dừng mô phỏng như tạm dừng nhưng không mở bảng Dừng. */
@@ -294,6 +297,7 @@ export class MazeScene extends Phaser.Scene {
     this.paused = false;
     this.mapPaused = false;
     this.levelGlow = undefined;
+    this.bossCard = new BossCardGate();
     this.finished = false;
     this.holdWon = false;
     data.app.store.set({ holdEnd: null });
@@ -726,6 +730,15 @@ export class MazeScene extends Phaser.Scene {
     return { kind, goalKey: `${goalKey}|${kind}`, sig: `${locked}|${w.partyKeys}|${qsig}|${this.nudgeMinAlive}` };
   }
 
+  /** Hang boss (`boss:<vùng>…`): thanh máu + thẻ boss có ngay từ đầu. */
+  get isBossHang(): boolean {
+    return this.data_.levelId.startsWith('boss:');
+  }
+
+  takeBossCard(): boolean {
+    return this.bossCard.take();
+  }
+
   /** Ván đang đứng (tạm dừng / Balo / bản đồ lớn) — chơi chung thì không đứng được cho cả đội. */
   get frozen(): boolean {
     return (this.paused || this.mapPaused) && (!this.party || (isHoldLevel(this.data_.levelId) && this.holdAlone() && this.party.isHost));
@@ -745,6 +758,7 @@ export class MazeScene extends Phaser.Scene {
     // Chơi một mình: tạm dừng/bản đồ lớn dừng sim như xưa. Chơi chung: sim host KHÔNG dừng được cho cả đội (chỉ bé đó đứng yên).
     // «Giữ Cổng» một ghế (kể cả trong phòng, hoặc bạn đã rời hẳn) dừng được như chơi một mình (AC-102-8-1).
     if (this.frozen) return;
+    if (!client || client.ready) this.bossCard?.look(this.isBossHang, this.world.boss);
     this.playMs += real;
     const t0 = performance.now();
     let alpha: number;
@@ -1781,6 +1795,7 @@ export class MazeScene extends Phaser.Scene {
       case 'bossAwake':
         app.toast(`${ev.name} thức giấc! Đi ra khỏi vùng cam để né đòn.`, 'warn');
         this.shake(400, 0.006);
+        this.bossCard?.awake();
         this.events.emit('bossAwake');
         break;
       case 'bossHit': {

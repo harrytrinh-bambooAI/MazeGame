@@ -60,6 +60,8 @@ import type { MazeScene } from './MazeScene';
 import { underUi } from '../view/underUi';
 import { FLY, LootFly } from '../view/lootFly';
 import { LootFlyView } from '../view/lootFlyView';
+import { cardSpot } from '../view/bossCard';
+import { BossCardView } from '../view/bossCardView';
 
 /** Màn đua cố định (không tính "Nhanh" — đó là mê cung thật, vẫn cần mục tiêu tìm cổng). */
 /** Nút DOM trong suốt phủ icon HUD (AC-E1-3-4/-17): nhận chạm, cạnh ≥ 44 CSS px. */
@@ -122,6 +124,7 @@ export class HudScene extends Phaser.Scene {
   private goldText!: Phaser.GameObjects.Text;
   private loot!: LootFly;
   private lootView!: LootFlyView;
+  private bossCardView: BossCardView | null = null;
   /** Bề rộng tối đa của chữ ô vàng (tới icon chìa). */
   private goldMaxW = 0;
   private keyText!: Phaser.GameObjects.Text;
@@ -383,6 +386,7 @@ export class HudScene extends Phaser.Scene {
     this.hud6 = !!sess && sess.party6 && bigParty(this.maze.party!.info.party);
     this.t6 = undefined;
     this.bossBar = undefined;
+    this.bossCardView = null; // dựng lại HUD: thẻ đang hiện thì bỏ, không phát lại
     this.bigMap = false;
     this.mini = undefined;
     this.measureCanvas();
@@ -1566,10 +1570,10 @@ export class HudScene extends Phaser.Scene {
     const b = this.maze.world.boss;
     const bar = this.bossBar;
     if (!b || !bar) return;
-    const show = b.state !== 'dormant' && b.alive;
+    const show = (b.state !== 'dormant' || this.maze.isBossHang) && b.alive; // AC-103G-58-2: hang hiện từ đầu
     bar.g.setVisible(show);
     bar.name.setVisible(show);
-    const tip = show ? b.allTip(this.maze.world) : null;
+    const tip = show && b.state !== 'dormant' ? b.allTip(this.maze.world) : null;
     bar.tip.setVisible(!!tip);
     if (tip) bar.tip.setText(tip);
     if (!show) return;
@@ -1581,6 +1585,45 @@ export class HudScene extends Phaser.Scene {
     for (const th of b.spec.phases) g.lineStyle(2, 0xffffff, 0.8).lineBetween(x + w * th, y - 3, x + w * th, y + 17); // mốc giai đoạn
     const label = b.state === 'phase_change' ? 'BIẾN HÌNH!' : b.exposed ? 'LÕI LỘ — ĐÁNH NGAY!' : `${b.displayName} · Lv ${b.level} · Giai đoạn ${b.phase}`;
     bar.name.setText(label).setColor(b.exposed ? '#FFD23F' : '#FFFFFF');
+  }
+
+  /** AC-103G-58: thẻ boss 1,5 s; giảm chuyển động thì không hiện. Đồng hồ đứng theo ván. */
+  private updateBossCard() {
+    const b = this.maze.world.boss;
+    if (!b) return;
+    const k = this.cssUnit;
+    if (this.maze.takeBossCard() && !this.app.store.get().settings.reduceMotion) {
+      const color = this.app.content.regionById.get(this.maze.world.level.regionId)?.gateColor ?? '#FFFFFF';
+      this.bossCardView?.destroy();
+      this.bossCardView = new BossCardView(
+        this,
+        { atlas: b.spec.atlas, frame: b.id === 'moss_bear' ? 'idle_side/00' : 'idle_down/00', name: b.displayName, color: parseInt(color.slice(1), 16) },
+        this.bossCardSpot(),
+        k,
+        RES * this.K,
+      );
+      return;
+    }
+    if (!this.bossCardView) return;
+    if (!b.alive) {
+      this.bossCardView.destroy();
+      this.bossCardView = null;
+    } else if (!this.bossCardView.step(this.maze.frozen ? 0 : this.game.loop.delta, k)) this.bossCardView = null;
+  }
+
+  private bossCardSpot() {
+    const c = this.canvasRect;
+    const u = this.cssUnit;
+    const rel = (r: Rect): Rect => ({ x: r.x - c.left, y: r.y - c.top, w: r.w, h: r.h });
+    const g = this.touchOn ? this.touchUi?.geometry() : null;
+    const at = this.t6?.at;
+    return cardSpot({
+      w: c.width,
+      h: c.height,
+      safeB: this.B / u,
+      touch: g ? { rest: rel(g.rest), cluster: rel(g.cluster), lefty: g.lefty } : null,
+      grid: at ? { l: at.x / u, r: at.x / u + 103 } : null,
+    });
   }
 
   private updateHint() {
@@ -2340,6 +2383,7 @@ export class HudScene extends Phaser.Scene {
     this.updateRoleMark(w);
     this.updateStealthMark(w);
     this.updateBossBar();
+    this.updateBossCard();
 
     const near = h.state !== 'down' ? w.nearbyInteractable() : null;
     const LABELLED: Record<string, string> = { beacon: '', rotor: 'Xoay một nấc · ', node: 'Bật số ', spawner: 'Đóng cổng · ', anchor: 'Bật điểm neo · ' };
