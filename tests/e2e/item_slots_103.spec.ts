@@ -406,7 +406,7 @@ test.describe('một máy', () => {
     const { ctx, page } = await start(browser, { vp: { width: 932, height: 430 } });
     const hero = () => page.evaluate(() => { const w = window.__mca!.maze()!.world as any; return { x: w.hero.pos.x as number, y: w.hero.pos.y as number, hp: w.hero.hp as number, t: w.time as number }; });
     // Giữ một con quái sát bé, giữ máu đủ để không ngã.
-    const near = () => page.evaluate(() => { const w = window.__mca!.maze()!.world as any; const h = w.hero; h.hp = h.maxHp; h.iframesUntil = 0; const e = w.enemies.find((x: any) => x.alive); e.pos.x = h.pos.x + 36; e.pos.y = h.pos.y; e.hp = e.maxHp; });
+    const near = () => page.evaluate(() => { const w = window.__mca!.maze()!.world as any; const h = w.hero; h.hp = h.maxHp; h.iframesUntil = 0; const e = w.enemies.find((x: any) => x.alive); e.pos.x = h.pos.x + 36; e.pos.y = h.pos.y; e.hp = e.maxHp; h.setFacing(1, 0); });
     const opens: [string, () => Promise<unknown>][] = [
       ['chuột', () => page.getByTestId(E[0]).hover()],
       ['giữ chạm', () => holdOpen(page, 0)],
@@ -679,22 +679,23 @@ test.describe('một máy', () => {
       const { ctx, page } = await off(browser);
       await setQty(page, { hp_potion: 2, mana_potion: 2, lantern: 1 });
       await hurt(page);
+      const real: Record<number, string> = { [KEY.h]: 'h', [KEY.u]: 'u' };
       for (const [i, code, want] of [[0, KEY.h, 'mana_potion'], [1, KEY.u, 'lantern']] as const) {
-        await holdKey(page, code);
+        await page.keyboard.down(real[code]!); await slow(pickBox(page)).toBeVisible();
         await checkPick(page, i);
         const from = ITEMS.indexOf((await items(page))[i] as Item);
         for (let n = 1; n <= 5; n++) { // trỏ đủ 5 món
-          await tapKey(page, KEY.right);
+          await page.keyboard.press('ArrowRight', { delay: 80 });
           await slow(page.getByTestId(pickId(ITEMS[(from + n) % 5]!))).toHaveClass(/cur/);
         }
-        for (let n = 0; n < (ITEMS.indexOf(want) - from + 5) % 5; n++) await tapKey(page, KEY.right);
+        for (let n = 0; n < (ITEMS.indexOf(want) - from + 5) % 5; n++) await page.keyboard.press('ArrowRight', { delay: 80 });
         await slow(page.getByTestId(pickId(want))).toHaveClass(/cur/);
-        await keyEv(page, 'keyup', code);
+        await page.keyboard.up(real[code]!);
         await slow(pickBox(page)).toBeHidden();
-        await holdKey(page, code); // mở lại: dấu «đang gắn» và ô trên HUD theo món mới
+        await page.keyboard.down(real[code]!); await slow(pickBox(page)).toBeVisible(); // mở lại: dấu «đang gắn» và ô trên HUD theo món mới
         await slow(page.getByTestId(pickId(want))).toHaveClass(/\bon\b/);
         await slow.poll(async () => (await items(page))[i]).toBe(want);
-        await keyEv(page, 'keyup', code);
+        await page.keyboard.up(real[code]!);
         await slow(pickBox(page)).toBeHidden();
       }
       expect([await qty(page, 'hp_potion'), await qty(page, 'mana_potion'), await qty(page, 'lantern')]).toEqual([2, 2, 1]);
