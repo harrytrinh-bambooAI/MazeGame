@@ -1660,7 +1660,7 @@ export class HudScene extends Phaser.Scene {
     const w = this.maze.world;
     const g = this.hintGfx.clear();
     const pendingQuest = w.quests.find((q) => q.step !== 'Hoàn thành!');
-    this.hintText.setText(this.hintLevel >= 1 && pendingQuest && w.hero.state !== 'down' ? `Gợi ý: ${pendingQuest.hint}` : '').setVisible(this.hintLevel >= 1 && !this.mapOpen);
+    this.hintText.setText(this.hintLevel >= 1 && pendingQuest && w.hero.state !== 'down' ? `Gợi ý: ${this.say(pendingQuest.hint)}` : '').setVisible(this.hintLevel >= 1 && !this.mapOpen);
     if (this.hintLevel < 2) return;
     const goal = w.nextGoal();
     if (!goal) return;
@@ -2229,6 +2229,11 @@ export class HudScene extends Phaser.Scene {
     }
   }
 
+  /** Câu nhắc phím đổi theo cách chơi đang dùng ngay lúc vẽ (K-260101-422); câu đọc to vẫn là câu gốc. */
+  private say(text: string) {
+    return hintText(text, controlMode(this.app.store.get().settings.touchControls));
+  }
+
   private plazaShown = false;
   private useName: string | null = null;
   /** Đứng sát bệ thì nút Dùng mang tên «Chọn cổng» (LANG-NEN-5-VUNG-103 mục 5). */
@@ -2378,14 +2383,14 @@ export class HudScene extends Phaser.Scene {
     const badge = w.level.id === 'village' ? villageBadge(mainIcons, gate) : undefined;
     const badgeSrc = badge && frameSource(this, 'props_village_floor', badge.frame);
     const iconsLine = badge && badgeSrc ? badge.line : keyAtIcon ? mainIcons.replace('🔑', '\u2003') : mainIcons;
-    const lines = [full ? mainFull : iconsLine];
+    const lines = [full ? this.say(mainFull) : iconsLine];
     const chips = quiz ? [] : w.quests.map((q) => ({ done: q.step === 'Hoàn thành!', progress: q.progress, target: q.target }));
     if (!full && chips.length) lines.push(questChips(chips));
     // US-091-10 AC-4: đủ cấp mà chưa xong Thử Luyện của Trấn Phái → nhắc tên (cờ TALENT_LIVE tắt → không có).
     const trial = this.app.character && !quiz ? talentPendingRitual(this.app.content, this.app.character.classId, this.app.character.level, this.app.character.flags) : null;
     if (trial) lines.push(`📜 ${trial}`);
     const isTeam = (id: string) => this.app.content.coopQuests.some((c) => c.id === id);
-    const team = full ? teamLines(w.quests, isTeam) : [];
+    const team = full ? teamLines(w.quests, isTeam).map((l) => this.say(l)) : [];
     let lastStory = '';
     for (const q of full && !quiz ? w.quests : []) {
       if (q.storyId && isTeam(q.storyId)) continue; // đã có ở `team`, đứng trên câu chính
@@ -2396,14 +2401,14 @@ export class HudScene extends Phaser.Scene {
         const kt = (t: string) => questKeyText(t, q.group?.templateId, w.level.regionId);
         if (group !== lastStory) {
           lastStory = group;
-          lines.push(`${q.storyId ? '★' : '◆'} ${kt(q.name)}`);
+          lines.push(`${q.storyId ? '★' : '◆'} ${this.say(kt(q.name))}`);
         }
         const locked = !done && !!q.after?.some((id) => w.quests.find((x) => x.id === id)?.step !== 'Hoàn thành!');
         const n = q.target > 1 ? ` · ${Math.min(q.progress, q.target)}/${q.target}` : '';
-        lines.push(`  ${done ? '✓' : locked ? '▫' : '◇'} ${q.templateId === 'st_chest' && q.revealed && !done ? 'Mở rương kho báu' : kt(q.goal)}${done ? '' : n}`);
+        lines.push(`  ${done ? '✓' : locked ? '▫' : '◇'} ${q.templateId === 'st_chest' && q.revealed && !done ? 'Mở rương kho báu' : this.say(kt(q.goal))}${done ? '' : n}`);
         continue;
       }
-      const prog = q.templateId === 'treasure' && q.revealed ? q.step : `${q.goal} · ${Math.min(q.progress, q.target)}/${q.target}`;
+      const prog = q.templateId === 'treasure' && q.revealed ? q.step : `${this.say(q.goal)} · ${Math.min(q.progress, q.target)}/${q.target}`;
       lines.push(`${done ? '✓' : '◇'} ${q.name}${done ? ' — xong' : `: ${prog}`}`);
     }
     // Khung mục tiêu (DR-03): hàng 1 luôn là icon; chữ đầy đủ (công tắc) ở hàng 2, tối đa 2 dòng khi thu gọn, chạm để mở hết.
@@ -2428,7 +2433,7 @@ export class HudScene extends Phaser.Scene {
       this.objective.setFontSize(fs1).setLineSpacing(6).setWordWrapWidth(this.objW - 2 * pad);
       this.objective.setText(open || more === 0 ? lines.join('\n') : `${lines[0]}  ${sum}${trial ? ' 📜' : ''}`);
     }
-    this.objHead.setText(this.touchOn ? (more > 0 ? (open ? '▲' : '▼') : '') : '💡 G');
+    this.objHead.setText(this.touchOn ? (more > 0 ? (open ? '▲' : '▼') : '') : padActive() ? '💡' : '💡 G');
     // Bề ngang: chữ bật → đủ khung; chữ tắt → co theo hàng icon (hiện gợi ý thì đủ khung để chữ gợi ý không bị bóp).
     const gap = 6 * os;
     const rightW = (this.clockOn ? 26 * os + 4 * os : 0) + (this.objHead.text ? this.objHead.width + 4 * os : 0) + (this.mobLv ? this.mobLv.width + gap : 0);
