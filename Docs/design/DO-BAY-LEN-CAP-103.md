@@ -74,7 +74,7 @@ Mọi số px là px màn hình (CSS); trong `HudScene` nhân với `W / canvasR
 
 **Cỡ màn:** 667 và 932 dùng cùng quy tắc; toạ độ lấy từ ô vàng, nút Balo và khung thật nên tự theo `--sa-*`, tay trái và máy tính. Máy tính không có nút Balo cảm ứng: D là chỗ nút Balo của HUD máy tính; không có thì chip cấp trên khung nhân vật (chạm vào đó mở Balo).
 
-**2–6 bé:** không đổi chỗ nào. Đồng vàng có thể lướt trên góc lưới 6 chân dung dưới 0,2 s khi chỗ rơi ở thấp bên trái. Chip nhặt của bạn (`onTeamPickup`) giữ nguyên.
+**2–6 bé:** không đổi chỗ nào. Với lưới 6 chân dung, 7/154 đường ở 667 và 15/420 ở 932 lướt qua mép lưới, lâu nhất 0,11 s. Chip nhặt của bạn (`onTeamPickup`) giữ nguyên.
 
 ## 6. Ma trận data × UI
 | Khối | Có data | Vắng | Xoá sau khi có | Quá dài | Rỗng | Đang tải | Lỗi tải | Không quyền |
