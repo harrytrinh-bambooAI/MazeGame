@@ -3,10 +3,10 @@
 // Máy bản cũ (AC-103M-3-7): git archive <tag> src index.html vite.config.ts tsconfig.json package.json tools | tar -x -C <thư mục>, liên kết
 // node_modules và public vào đó, rồi OLD096_SRC=<thư mục v0.9.6> OLD102_SRC=<thư mục v1.0.2>. Thiếu biến nào thì ca đó BỎ QUA (không đạt).
 import { spawn, type ChildProcess } from 'node:child_process';
-import { expect, test, type Page } from '@playwright/test';
-import { choose, closeDialogue, escort, inMatch, mineTeam, objs, openRegions, progress, purse, rewarded, rolesDone, turnOn, use, view, calm } from './coop103';
+import { expect, test, type Browser, type Page } from '@playwright/test';
+import { choose, closeDialogue, escort, inMatch, mineTeam, objs, openRegions, progress, purse, rewarded, rolesDone, turnOn, use, view, calm, closeZoom, listen, openZoom, said, zoneTeam, zoomFits } from './coop103';
 import { skipTutorials, newGameByKeyboard } from './helpers';
-import { BIG, SMALL, closeAll, create, join, pick, player, relay, shot, startRelay, stopRelay, win, type P } from './lobby102';
+import { BIG, SMALL, backToRoom, closeAll, create, join, pick, player, relay, shot, startRelay, stopRelay, win, type P } from './lobby102';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 test.use({ trace: 'off', video: 'off' });
@@ -366,3 +366,252 @@ for (const [ver, env, port] of [['0.9.6', 'OLD096_SRC', 5481], ['1.0.2', 'OLD102
       expect([...A.errors, ...B.errors, ...own(C)]).toEqual([]);
     });
   });
+
+// ---- K-260101-354 · TC-103-NHIEM-VU-DOI v1.03: 9 ca «Phải viết (e2e)» của Xe Mỏ (M4-103 v1.05 mục 4.2). ----
+const MINE_NAME = 'Xe Mỏ Hộ Tống';
+const MINE_LINE = 'Bạn mở đường ray, bạn canh đường, rồi cùng đưa xe đi!';
+const MINE_ARTS = ['coop_mine_step_1', 'coop_mine_step_2', 'coop_mine_step_3'];
+/** Thẻ «Hai Đèn» của bản trước thay đổi (`modes.json` ở 1.0.2, 258d9bb7). */
+const LAMPS = { name: 'Hai Đèn', line: 'Một bạn giữ công tắc, bạn kia thắp ba ngọn đèn.', arts: ['coop_step_1', 'coop_step_2', 'coop_step_3'] };
+const SA = '&sa=0,59,21,59';
+const host = (browser: Browser, extra = '') => player(browser, 'Bơ', { query: `&coop${extra}`, setup: openRegions });
+
+for (const muted of [false, true])
+  test(muted ? 'TC-103M-1-6-2: tắt tiếng — không có tiếng, tên và câu vẫn in đủ' : 'TC-103M-1-6-1: chạm ba hình ra đúng hình Xe Mỏ, đọc tên trước câu sau', async ({ browser }) => {
+    const A = await host(browser, SA);
+    await create(A.page);
+    if (muted) await A.page.evaluate(() => window.__mca!.app.updateSettings({ muted: true }));
+    await listen(A.page);
+    await choose(A.page, 'crystal_mine');
+    for (const size of muted ? [SMALL] : [SMALL, BIG]) {
+      await A.page.setViewportSize(size);
+      const z = await openZoom(A.page);
+      expect(z.name).toContain(MINE_NAME);
+      expect(z.text).toContain(MINE_LINE);
+      expect(z.arts).toEqual(MINE_ARTS);
+      expect(z.cards, 'không thẻ to').toBe(0);
+      await zoomFits(A.page);
+      await listen(A.page);
+      await A.page.getByTestId('mode-say').last().tap({ force: true });
+      if (muted) {
+        await A.page.waitForTimeout(1500);
+        expect((await said(A.page)).filter(([, ok]) => ok), 'không có tiếng').toEqual([]);
+        await expect(A.page.getByTestId('mode-say').last()).toHaveText('🔇');
+      } else await expect.poll(async () => (await said(A.page)).filter(([, ok]) => ok).map(([t]) => t).slice(0, 2), { timeout: 30_000 }).toEqual([MINE_NAME, MINE_LINE]);
+      await shot(A.page, `k354_M-1-6-${muted ? 2 : 1}`);
+      await closeZoom(A.page);
+    }
+    expect(A.errors).toEqual([]);
+  });
+
+test('TC-103M-1-6-3: đổi Rừng → Mỏ → Rừng, «Hai Đèn» giữ hình, tên, câu, tiếng như cũ', async ({ browser }) => {
+  const A = await host(browser);
+  await create(A.page);
+  const look = async (region: string, tag: string) => {
+    await choose(A.page, region);
+    await listen(A.page);
+    const z = await openZoom(A.page);
+    await listen(A.page);
+    await A.page.getByTestId('mode-say').last().tap();
+    await expect.poll(async () => (await said(A.page)).length, { timeout: 30_000 }).toBeGreaterThanOrEqual(2);
+    const voice = (await said(A.page)).map(([t]) => t).slice(0, 2);
+    await shot(A.page, `k354_M-1-6-3_${tag}`);
+    await closeZoom(A.page);
+    return { ...z, voice };
+  };
+  const first = await look('forest', 'rung1');
+  expect(first.name).toContain(LAMPS.name);
+  expect(first.text).toContain(LAMPS.line);
+  expect(first.arts).toEqual(LAMPS.arts);
+  const mine = await look('crystal_mine', 'mo');
+  expect(mine.arts).toEqual(MINE_ARTS);
+  const again = await look('forest', 'rung2');
+  expect(again).toEqual(first);
+  expect(`${again.name} ${again.text} ${again.voice.join(' ')}`).not.toMatch(/Xe Mỏ|đường ray/);
+  expect(A.errors).toEqual([]);
+});
+
+/** Theo dõi rung / chớp màn ở mọi khung hình của máy này. */
+const watchCamera = (p: Page) =>
+  p.evaluate(() => {
+    const w = window as any;
+    w.__cam = { frames: 0, shake: 0, flash: 0 };
+    const tick = () => {
+      for (const s of [window.__mca!.maze() as any, window.__mca!.hud() as any]) {
+        const c = s?.cameras?.main;
+        if (c?.shakeEffect.isRunning) w.__cam.shake++;
+        if (c?.flashEffect.isRunning) w.__cam.flash++;
+      }
+      w.__cam.frames++;
+      requestAnimationFrame(tick);
+    };
+    tick();
+  });
+const camera = (p: Page) => p.evaluate(() => (window as any).__cam as { frames: number; shake: number; flash: number });
+const look = (p: Page, id: string) =>
+  p.evaluate((i) => {
+    const img = (window.__mca!.maze() as any).levelView.questImgs.get(i);
+    return img ? `${img.texture.key}/${img.frame.name}` : 'mất';
+  }, id);
+
+test('TC-103M-2-10-1: giảm chuyển động — gạt ghi, qua ga, xong không rung, không chớp; vật đã bật đổi hình', async ({ browser }) => {
+  const { team } = await mineTeam(browser, 2);
+  const [A, B] = team as [P, P];
+  for (const p of team) {
+    await p.page.evaluate(() => window.__mca!.app.updateSettings({ reduceMotion: true }));
+    await watchCamera(p.page);
+  }
+  const before = await purse(A.page);
+  const things = [...(await objs(A.page, 's1')), ...(await objs(A.page, 's2'))];
+  const off = await Promise.all(things.map((o) => look(B.page, o.id)));
+  await shot(B.page, 'k354_M-2-10_truoc-gat');
+  await rolesDone(A.page, B.page);
+  for (const [i, o] of things.entries()) await expect.poll(() => look(B.page, o.id), { message: `vật ${o.id} đổi hình` }).not.toBe(off[i]);
+  await shot(B.page, 'k354_M-2-10_da-gat');
+  await escort(A.page, 1);
+  await shot(B.page, 'k354_M-2-10_qua-ga');
+  await escort(A.page, 3);
+  await rewarded(A.page, before);
+  await shot(B.page, 'k354_M-2-10_xong');
+  for (const p of team) {
+    const c = await camera(p.page);
+    expect(c.frames).toBeGreaterThan(30);
+    expect({ shake: c.shake, flash: c.flash }).toEqual({ shake: 0, flash: 0 });
+  }
+  expect(errorsOf(A, B)).toEqual([]);
+});
+
+const bag = (p: Page) => p.evaluate(() => {
+  const app = window.__mca!.app as any;
+  return app.service.view(app.store.get().charId).items.size as number;
+});
+const rejoin = async (p: Page) => {
+  await p.goto(lobbyUrl());
+  await p.getByTestId('net-pick-lan').click();
+  await p.getByTestId('lobby-rejoin').click();
+};
+
+test('TC-103M-3-6-1: tải lại trang lúc hộ tống → đúng ghế, đúng tiến độ, vàng và đồ không mất', async ({ browser }) => {
+  const { team } = await mineTeam(browser, 2);
+  const [A, B] = team as [P, P];
+  await rolesDone(A.page, B.page);
+  await escort(A.page, 1);
+  await expect.poll(() => progress(B.page, 's3'), { timeout: 30_000 }).toBe(1);
+  const had = { ...(await purse(B.page)), items: await bag(B.page) };
+  const kept = await view(A.page);
+  await rejoin(B.page);
+  await inMatch(B.page);
+  expect((await view(B.page)).seat).toBe(1);
+  await expect.poll(async () => [(await view(B.page)).q, (await view(B.page)).done], { timeout: 30_000 }).toEqual([kept.q, kept.done]);
+  const [a, b] = [(await view(A.page)).cart!, (await view(B.page)).cart!];
+  expect(Math.hypot(a[0] - b[0], a[1] - b[1])).toBeLessThan(64);
+  const now = { ...(await purse(B.page)), items: await bag(B.page) };
+  expect(now.gold).toBe(had.gold);
+  expect(now.items).toBeGreaterThanOrEqual(had.items);
+  await escort(A.page, 3);
+  await rewarded(B.page, had);
+  expect(errorsOf(A)).toEqual([]);
+});
+
+test('TC-103B-3-5: bé vào giữa ván rồi tải lại đúng lúc xong → không nhận lượt đó; lượt sau nhận đủ', async ({ browser }) => {
+  const { team, code } = await mineTeam(browser, 2);
+  const [A, B] = team as [P, P];
+  const C = await player(browser, 'Kem', { query: '&coop' });
+  await join(C.page, code);
+  await A.page.locator('[data-testid^="party-invite-"]').tap({ timeout: 60_000 });
+  await C.page.getByTestId('req-accept').tap();
+  await inMatch(C.page);
+  await calm(A.page);
+  const before = await purse(C.page);
+  await rolesDone(A.page, B.page);
+  await escort(A.page, 2);
+  await C.page.evaluate(() => window.__mca!.partyDrop(60_000));
+  await escort(A.page, 3);
+  await rewarded(B.page, { ...before, gold: 0 });
+  await rejoin(C.page);
+  await C.page.waitForTimeout(8000);
+  expect((await purse(C.page)).done, 'không nhận lượt đó').toBe(false);
+  expect((await purse(C.page)).gold).toBe(before.gold);
+  // Lượt sau: cả ba về phòng, đội trưởng bấm 🚀 ván Xe Mỏ mới.
+  await win(A.page);
+  await expect(B.page.getByTestId('victory')).toBeVisible({ timeout: 90_000 });
+  await backToRoom(A.page);
+  await backToRoom(B.page);
+  if (await C.page.getByTestId('victory').isVisible()) await backToRoom(C.page);
+  await expect(C.page.getByTestId('lobby-code')).toBeVisible({ timeout: 60_000 });
+  await expect(A.page.getByTestId('lobby-start')).toHaveAttribute('aria-disabled', 'false', { timeout: 30_000 });
+  await A.page.getByTestId('lobby-start').tap();
+  for (const p of [A, B, C]) await inMatch(p.page);
+  await calm(A.page);
+  await rolesDone(A.page, B.page);
+  await escort(A.page, 3);
+  await rewarded(C.page, before);
+  expect(errorsOf(A, B)).toEqual([]);
+});
+
+const roleMark = (p: Page) => p.getByTestId('role-mark');
+
+test('TC-103X-S-3: 🚀 phòng 3 trang → cùng vào, đúng 3 dấu vai, cùng mã màn', async ({ browser }) => {
+  const { team } = await mineTeam(browser, 3);
+  for (const [i, p] of team.entries()) {
+    await expect(roleMark(p.page)).toHaveCount(1, { timeout: 30_000 });
+    await expect(roleMark(p.page)).toHaveAttribute('data-role', i % 2 ? 'guard' : 'guide');
+  }
+  const ids = await Promise.all(team.map(async (p) => (await view(p.page)).level));
+  expect(new Set(ids).size).toBe(1);
+  expect(ids[0]).toContain('s=coop_mine');
+  expect((await Promise.all(team.map(async (p) => (await view(p.page)).seat)))).toEqual([0, 1, 2]);
+  await shot(team[2]!.page, 'k354_X-S-3_ghe3');
+  expect(errorsOf(...team)).toEqual([]);
+});
+
+for (const [story, region] of [['coop_mine', 'crystal_mine'], ['coop_forest', 'forest']] as const)
+  for (const n of [4, 5, 6])
+    test(`TC-103X-S-6: 🚀 phòng ${n} trang (${story}) → cùng vào, 0 bé chờ${n === 6 ? '; bé thứ 7 không vào' : ''}`, async ({ browser }) => {
+      const { team, code } = await zoneTeam(browser, region, n, { query: '&party=6' });
+      const views = await Promise.all(team.map((p) => view(p.page)));
+      expect(views.map((v) => v.seat)).toEqual(team.map((_, i) => i));
+      expect(new Set(views.map((v) => v.level)).size).toBe(1);
+      expect(views[0]!.level).toContain(`s=${story}`);
+      expect(views[0]!.heroes).toHaveLength(n);
+      for (const p of team) await expect(p.page.getByTestId('lobby-waiting')).toHaveCount(0);
+      if (n === 6) {
+        const G = await player(browser, 'Ti', { query: '&coop&party=6' });
+        const card = G.page.getByTestId(`room-card-${code}`);
+        if (await card.isVisible()) await card.click({ force: true });
+        await G.page.waitForTimeout(5000);
+        expect(await G.page.evaluate(() => !!window.__mca!.party())).toBe(false);
+        expect((await view(team[0]!.page)).heroes).toHaveLength(6);
+        await shot(G.page, `k354_X-S-6_be-thu-7_${story}`);
+      }
+      await shot(team[n - 1]!.page, `k354_X-S-6_${story}_${n}be`);
+      expect(errorsOf(...team)).toEqual([]);
+    });
+
+test('TC-103X-C-R: bé tải lại đúng lúc đang đếm → vào đúng ván đội hoặc chờ, không tự đổi trò', async ({ browser }) => {
+  const opt = { query: '&coop', count: true };
+  const A = await player(browser, 'Bơ', { ...opt, setup: openRegions });
+  const B = await player(browser, 'Sữa', opt);
+  await join(B.page, await create(A.page));
+  await choose(A.page, 'crystal_mine');
+  await expect(A.page.getByTestId('lobby-start')).toHaveAttribute('aria-disabled', 'false', { timeout: 30_000 });
+  await A.page.getByTestId('lobby-start').tap();
+  await B.page.waitForTimeout(500);
+  await B.page.goto(`/?res=1&lobby&coop&lan=127.0.0.1:${relay.port}`);
+  await B.page.getByTestId('net-pick-lan').click();
+  await B.page.getByTestId('lobby-rejoin').click({ timeout: 30_000 });
+  await A.page.waitForTimeout(8000);
+  const state = async (p: Page) =>
+    p.evaluate(() => {
+      const m = window.__mca!.party() ? (window.__mca!.maze() as any)?.world.level.id : null;
+      return { level: m as string | null, pick: document.querySelector('[data-testid="lobby-pick"], [data-testid="lobby-follow"]')?.textContent ?? '', waiting: !!document.querySelector('[data-testid="lobby-waiting"]') };
+    });
+  const [a, b] = [await state(A.page), await state(B.page)];
+  console.log('[X-C-R]', JSON.stringify({ a, b }));
+  await shot(B.page, 'k354_X-C-R_khach');
+  if (a.level) expect(a.level).toContain('s=coop_mine');
+  else expect(a.pick).toContain(MINE_NAME);
+  if (b.level) expect(b.level).toBe(a.level);
+  else expect(b.waiting || b.pick.includes(MINE_NAME), 'chờ, hoặc ở phòng với đúng Xe Mỏ').toBe(true);
+  expect(errorsOf(A)).toEqual([]);
+});

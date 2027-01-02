@@ -188,3 +188,19 @@ describe('TC-103N-4-6-1 · quét chữ và thoại của ba nhiệm vụ', () =>
       expect(q.line).toBeTruthy();
     });
 });
+
+// Phần «VM 3, 6 bé» của TC-103N-2-11-1 (phần hai máy là bài e2e).
+describe('TC-103N-2-11-1 · 3 và 6 bé: mọi máy thấy cùng tiến độ trong ≤ 2 s', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+  for (const id of THREE)
+    for (const n of [3, 6])
+      it(`${id} ${n} bé`, async () => {
+        const r = await team(n, id);
+        const w = r.world();
+        expect(act(w)).toBe(true);
+        const key = (x: World) => JSON.stringify([[...x.questDone].sort(), x.quests.map((q) => q.progress)]);
+        await r.secs(2);
+        for (let i = 0; i < n; i++) expect(key(r.worldOf(i)), `máy ${i}`).toBe(key(w));
+      });
+});

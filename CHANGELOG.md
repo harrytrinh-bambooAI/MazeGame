@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Kiểm thử: thêm 16 ca chạy trên trình duyệt cho nhiệm vụ đội (màn xem cách chơi, tải lại trang, phòng 3–6 bé, thưởng).
 - Kiểm thử: thêm 17 ca tự động cho nhiệm vụ đội (bạn rớt mạng, đổi đội trưởng, thưởng đúng một lần, ba vùng sau).
 - Màn thắng chơi đội (bản 1.0.3): nút ✖ không còn đè huy hiệu vai; đội 6 bé huy hiệu không đè chữ «HOÀN THÀNH»; khoảng cấp trên nút chọn màn không còn bị gãy đôi; 👑 không đè nút màn; khi hỏi mời bạn ra vẫn thấy số và màu ghế của bạn đó, hàng ảnh đội không xuống dòng (K-260101-344).
 - Nội bộ (bản 1.0.3): thêm bài trình duyệt cho phần chưa mở (thẻ khoá); bài đang báo đỏ vài chỗ: ô Học chéo bị che trong Balo, thẻ Đố Vui mất trong phòng khi mở, phím cách không bấm được ở vài màn.

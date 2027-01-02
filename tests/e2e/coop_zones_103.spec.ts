@@ -2,8 +2,8 @@
 // Chạy: PW_PORT=5412 npx playwright test --project=chromium --workers=1 --trace=off tests/e2e/coop_zones_103.spec.ts ; ảnh: SHOTS=<thư mục>.
 // Máy bản cũ (AC-103N-3-7): OLD096_SRC, OLD102_SRC (cách dựng ở đầu coop_mine_103.spec.ts). Thiếu biến nào thì ca đó BỎ QUA (không đạt).
 import { spawn, type ChildProcess } from 'node:child_process';
-import { expect, test, type Page } from '@playwright/test';
-import { ZONES, calm, choose, closeDialogue, doStep, finishZone, inMatch, openRegions, progress, pullDiscs, purse, rewarded, turnOn, view, zoneObjs, zoneTeam, type Zone } from './coop103';
+import { expect, test, type Browser, type Page } from '@playwright/test';
+import { ZONES, calm, choose, closeDialogue, doStep, finishZone, inMatch, openRegions, progress, pullDiscs, purse, rewarded, turnOn, view, zoneObjs, zoneTeam, closeZoom, listen, openZoom, said, zoomFits, type Zone } from './coop103';
 import { newGameByKeyboard, skipTutorials } from './helpers';
 import { BIG, SMALL, closeAll, create, join, player, relay, shot, startRelay, stopRelay, win, type P } from './lobby102';
 
@@ -377,4 +377,130 @@ for (const [ver, env, port] of [['0.9.6', 'OLD096_SRC', 5481], ['1.0.2', 'OLD102
       await shot(C.page, `n15_may-${ver}_giua-van`);
       expect([...A.errors, ...B.errors, ...own(C)]).toEqual([]);
     });
+  });
+
+// ---- K-260101-354 · TC-103-NHIEM-VU-DOI v1.03: 7 ca «Phải viết (e2e)» của ba vùng (M4-103 v1.05 mục 4.2). ----
+const SAYS: Record<string, string> = {
+  coop_swamp: 'Bạn thắp đèn, bạn giữ chốt cầu, rồi cùng đóng cổng quái.',
+  coop_citadel: 'Cùng giữ tường đứng yên. Bạn giữ then, bạn dẫn đường.',
+  coop_castle: 'Xoay gương, thắp đèn, rồi hai bạn cùng gạt một lúc!',
+};
+const arts = (story: string) => [1, 2, 3].map((i) => `${story}_step_${i}`);
+/** Nhiệm vụ chọn trước đó, để chắc hình không lẫn. */
+const BEFORE = ['crystal_mine', 'mist_swamp', 'gear_citadel'];
+
+async function zoomHost(browser: Browser, extra = '') {
+  const A = await player(browser, 'Bơ', { query: `&coop${extra}`, setup: openRegions });
+  await create(A.page);
+  await listen(A.page);
+  return A;
+}
+
+for (const [i, z] of ZONES.entries())
+  test(`TC-103N-1-6-${i + 1}: «${z.title}» đổi từ nhiệm vụ khác, ba hình đúng, đọc tên trước câu sau`, async ({ browser }) => {
+    const A = await zoomHost(browser, '&sa=0,59,21,59');
+    for (const size of [SMALL, BIG]) {
+      await A.page.setViewportSize(size);
+      await choose(A.page, BEFORE[i]!);
+      await openZoom(A.page);
+      await closeZoom(A.page);
+      await choose(A.page, z.region);
+      const got = await openZoom(A.page);
+      expect(got.name).toContain(z.title);
+      expect(got.text).toContain(SAYS[z.story]!);
+      expect(got.arts).toEqual(arts(z.story));
+      expect(got.cards, 'không thẻ to').toBe(0);
+      await zoomFits(A.page);
+      await listen(A.page);
+      await A.page.getByTestId('mode-say').last().tap();
+      await expect.poll(async () => (await said(A.page)).filter(([, ok]) => ok).map(([t]) => t).slice(0, 2), { timeout: 30_000 }).toEqual([z.title, SAYS[z.story]]);
+      await shot(A.page, `k354_N-1-6-${i + 1}`);
+      await closeZoom(A.page);
+    }
+    expect(errorsOf(A)).toEqual([]);
+  });
+
+test('TC-103N-1-6-4: tắt tiếng — cả ba nhiệm vụ không có tiếng, vẫn in đúng tên và câu', async ({ browser }) => {
+  const A = await zoomHost(browser);
+  await A.page.evaluate(() => window.__mca!.app.updateSettings({ muted: true }));
+  for (const z of ZONES) {
+    await choose(A.page, z.region);
+    await listen(A.page);
+    const got = await openZoom(A.page);
+    expect(got.name).toContain(z.title);
+    expect(got.text).toContain(SAYS[z.story]!);
+    expect(got.arts).toEqual(arts(z.story));
+    await A.page.getByTestId('mode-say').last().tap({ force: true });
+    await A.page.waitForTimeout(1500);
+    expect((await said(A.page)).filter(([, ok]) => ok), 'không có tiếng').toEqual([]);
+    await zoomFits(A.page);
+    await shot(A.page, `k354_N-1-6-4_${z.story}`);
+    await closeZoom(A.page);
+  }
+  expect(errorsOf(A)).toEqual([]);
+});
+
+const goal = (p: Page) => p.getByTestId('touch-objective').getAttribute('aria-label');
+for (const z of ZONES)
+  test(`TC-103N-2-11-1: «${z.title}» máy A bật một vật, máy B thấy cùng tiến độ trong ≤ 2 s`, async ({ browser }) => {
+    const { team } = await zoneTeam(browser, z.region, 2);
+    const [A, B] = team as [P, P];
+    const before = [await goal(A.page), await goal(B.page)];
+    expect(before[0]).toBe(before[1]);
+    await doStep(z, [A.page, B.page], 's1', 1);
+    // Tính từ lúc máy chủ phòng đã thấy vật bật.
+    const t0 = Date.now();
+    await expect.poll(async () => [(await view(B.page)).q, (await view(B.page)).done], { timeout: 2000, intervals: [100] }).toEqual([(await view(A.page)).q, (await view(A.page)).done]);
+    await expect.poll(() => goal(B.page), { timeout: Math.max(100, 2000 - (Date.now() - t0)), intervals: [100] }).toBe(await goal(A.page));
+    expect(await goal(B.page), 'khung mục tiêu đã đổi').not.toBe(before[1]);
+    console.log(`[N-2-11] ${z.story} ${Date.now() - t0} ms`);
+    await shot(B.page, `k354_N-2-11_${z.story}_may-B`);
+    expect(errorsOf(A, B)).toEqual([]);
+  });
+
+const back = async (p: Page) => {
+  await p.goto(`/?res=1&lobby&coop&nocount&lan=127.0.0.1:${relay.port}`);
+  await p.getByTestId('net-pick-lan').click();
+  await p.getByTestId('lobby-rejoin').click();
+  await inMatch(p);
+};
+
+for (const z of ZONES)
+  test(`TC-103N-3-6-1: «${z.title}» tải lại trang giữa ván → đúng ghế, đúng tiến độ, vàng không mất`, async ({ browser }) => {
+    const { team } = await zoneTeam(browser, z.region, 2);
+    const [A, B] = team as [P, P];
+    await doStep(z, [A.page, B.page], 's1', z.story === 'coop_citadel' ? 2 : 1);
+    const had = await purse(B.page, z.story);
+    await back(B.page);
+    expect((await view(B.page)).seat).toBe(1);
+    await expect.poll(async () => [(await view(B.page)).q, (await view(B.page)).done], { timeout: 30_000 }).toEqual([(await view(A.page)).q, (await view(A.page)).done]);
+    expect((await purse(B.page, z.story)).gold).toBe(had.gold);
+    await calm(A.page);
+    await finishZone(z, [A.page, B.page]);
+    await rewarded(B.page, had, z.story);
+    await shot(B.page, `k354_N-3-6_${z.story}`);
+    expect(errorsOf(A)).toEqual([]);
+  });
+
+// Gương: ba bé để bé đứt là bé thứ ba, hai đĩa vẫn cần hai bạn cùng gạt (bước cuối `together`).
+for (const [z, n] of [[SWAMP, 2], [CASTLE, 3]] as const)
+  test(`TC-103N-4-3-1: «${z.title}» đứt đúng lúc xong, nối lại trong 150 s → nhận đúng một lần`, async ({ browser }) => {
+    const { team } = await zoneTeam(browser, z.region, n);
+    const pages = team.map((p) => p.page);
+    const A = pages[0]!;
+    const lost = pages[n - 1]!;
+    const before = await purse(lost, z.story);
+    const steps = Object.keys(z.count);
+    for (const q of steps.slice(0, -1)) await doStep(z, pages, q);
+    await lost.evaluate(() => window.__mca!.partyDrop(20_000));
+    await doStep(z, pages, steps.at(-1)!);
+    await expect.poll(() => progress(A, steps.at(-1)!), { timeout: 10_000 }).toBe((z.count as Record<string, number>)[steps.at(-1)!]);
+    expect((await purse(lost, z.story)).done, 'lúc đứt chưa nhận').toBe(false);
+    const got = await rewarded(lost, before, z.story);
+    await lost.waitForTimeout(8000);
+    expect((await purse(lost, z.story)).gold).toBe(got.gold);
+    await back(lost);
+    await lost.waitForTimeout(5000);
+    expect((await purse(lost, z.story)).gold).toBe(got.gold);
+    expect(errorsOf(team[0]!, team[1]!)).toEqual([]);
   });
