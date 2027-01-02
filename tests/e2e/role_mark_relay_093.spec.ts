@@ -67,14 +67,13 @@ for (const vp of VPS) {
 
       // Cờ coopQuests phải bật ở CẢ HAI World (khách là World phản chiếu).
       for (const p of pages) expect(await p.evaluate(() => window.__mca!.maze()!.world.coopQuests)).toBe(true);
-      // Ghế 0 giữ cửa ✋, ghế 1 thắp đèn 💡 (coop_forest: 2 bước, 1 vai mỗi bước).
+      // Ghế 0 giữ cửa, ghế 1 thắp đèn (coop_forest: 2 bước, 1 vai mỗi bước).
       const roles = ['hold_door', 'light'];
-      const icons = ['✋', '💡'];
       for (const [i, p] of pages.entries()) {
         const mark = p.getByTestId('role-mark');
         await expect(mark, `ghế ${i} phải thấy role-mark`).toHaveCount(1, { timeout: 15_000 });
         await expect(mark).toHaveAttribute('data-role', roles[i]!);
-        expect(await mark.textContent()).toBe(icons[i]);
+        await expect(mark.locator(`[data-frame="role_${roles[i]}"]`)).toHaveCount(1); // US-103H mục 4: hình huy hiệu thu nhỏ
       }
       // BUG-093-D2-L2-02 · PD-619: thẻ «Hai Đèn» ở Nhật ký có đúng 1 🎁, không số, không ⭐/🪙.
       await A.evaluate(() => (window.__mca!.hud() as unknown as { openQuestBoard(): void }).openQuestBoard());

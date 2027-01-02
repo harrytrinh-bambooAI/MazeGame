@@ -59,7 +59,8 @@ for (const vp of VPS) {
       await expect(mark).toHaveAttribute('data-role', 'hold_door');
       await expect(mark).toHaveAttribute('aria-label', 'Việc của bạn: Giữ Cửa');
       expect(await mark.getAttribute('role')).toBe('img');
-      expect(await mark.textContent(), 'chỉ một icon, không chữ').toBe('✋');
+      expect(await mark.textContent(), 'chỉ một hình, không chữ').toBe('');
+      await expect(mark.locator('[data-frame="role_hold_door"]')).toHaveCSS('background-image', /props_quest/);
       expect(await mark.evaluate((e) => getComputedStyle(e).pointerEvents), 'không nhận chạm').toBe('none');
       const r = await mark.evaluate((e) => e.getBoundingClientRect().toJSON());
       expect(r.width).toBeGreaterThanOrEqual(44);
@@ -87,9 +88,9 @@ for (const vp of VPS) {
       await hudSettled(page);
       await expect(page.getByTestId('role-mark')).toHaveCount(0);
       await clearQuest(page);
-      for (const [role, icon] of [['hold_door', '✋'], ['guide', '🚩'], ['guard', '👀'], ['light', '💡']] as const) { // vai đứng đầu danh sách → ghế 0
+      for (const role of ['hold_door', 'guide', 'guard', 'light'] as const) { // vai đứng đầu danh sách → ghế 0
         await setupRole(page, role, true, { role: role === 'light' ? 'guide' : 'light', at: 'after' });
-        await expect(page.getByTestId('role-mark')).toHaveText(icon);
+        await expect(page.getByTestId('role-mark').locator(`[data-frame="role_${role}"]`)).toHaveCount(1);
         await clearQuest(page);
         await expect(page.getByTestId('role-mark')).toHaveCount(0);
       }

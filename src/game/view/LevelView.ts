@@ -259,6 +259,11 @@ export class LevelView {
         const frame = frameSource(this.scene, 'props_quest', want) ? want : 'supply_crate';
         img = frameSource(this.scene, 'props_quest', frame) ? this.img(p.x, p.y, frame) : this.img(p.x, p.y, 'chest_closed', 0x9bff3c).setTint(0xb8ff7a).setScale(0.7 / RES);
       }
+      else if (o.kind === 'beacon' && o.data?.mark === 'role' && frameSource(this.scene, 'props_quest', `role_${String(o.data['role'])}`)) {
+        // US-103H mục 4: vật của bước vai mang huy hiệu vai thu nhỏ của Dom (48 px thế giới), nhấp nhô như dấu nhiệm vụ.
+        img = this.img(p.x, p.y, `role_${String(o.data['role'])}`).setScale(0.75 / RES);
+        this.bob(img, p.y, questMarkerBob(this.reduceMotion(), QUEST_MARKER_BOB), 700);
+      }
       else if (o.kind === 'beacon') {
         // Điểm tương tác của bước cốt truyện: dấu hiệu xanh ngọc nhấp nháy (hình tạm tới khi có art riêng).
         // BUG-H-13: ô cơ cấu tắt bẫy (Thành Cổ) → "!" nhỏ đỏ lệch góc, không che màu trạng thái GearView.

@@ -1,4 +1,5 @@
 // Scene chơi một màn: chạy mô phỏng bước cố định, đồng bộ hình ảnh, chuyển sự kiện sang App (thưởng, lưu).
+import { teamRoles } from '@/party/roleBadge';
 import { holdOf } from '@/sim/mechanisms/hold';
 import Phaser from 'phaser';
 import type { App, AppEvents } from '@/app/App';
@@ -1873,6 +1874,7 @@ export class MazeScene extends Phaser.Scene {
       chestsOpened: w.chests.filter((c) => c.opened).length,
       questsTotal: w.quests.length,
       questsDone: w.quests.filter((q) => q.done).length,
+      roles: teamRoles(w),
     };
   }
 

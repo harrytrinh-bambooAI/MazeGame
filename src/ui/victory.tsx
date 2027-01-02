@@ -17,6 +17,7 @@ import { mapBadge, playingRegion } from './mapBadge';
 import { mainDoneCount, mainQuests } from '@/domain/story/journeyView';
 import { bossQuestFor, nextMain, storyDone, storyStatus } from '@/domain/story/story';
 import { MateStrip, useVictoryParty } from './victoryParty';
+import { RoleRow } from './roleRow';
 import { ConfirmBtn } from './partyControls';
 import { useAutoRead } from './readAloud';
 import { BOSS_EMOJI, canvasToBlob, memoryFileName, renderMemoryCard, shareOrSave } from './memoryCard';
@@ -173,9 +174,10 @@ export function Victory({ app }: { app: App }) {
   const strip = inParty ? <MateStrip mates={party.mates} order={summary.team?.party} roomSeat={party.roomSeat} onKick={pk === 'guest' ? undefined : (seat) => { if (!party.kick(seat)) app.toast('👢…', 'info'); }} /> : null;
   return (
     <div class="overlay center dim" ref={ref}>
-      <div class={`panel victory${bigTeam ? ` p6${pk === 'guest' ? ' guest' : ''}` : ''}`} data-testid="victory" data-busy={nav ?? undefined}>
+      <div class={`panel victory${bigTeam ? ` p6${pk === 'guest' ? ' guest' : ''}` : ''}${summary.roles ? ' has-roles' : ''}`} data-testid="victory" data-busy={nav ?? undefined}>
         {pk !== 'guest' && <CloseX onClose={village} label="Về làng" />}
         {bigTeam && strip}
+        {summary.roles && <RoleRow badges={summary.roles} />}
         <div class="vic-left">
           <div class="eyebrow vic-eyebrow"><small>Hoàn thành</small><span class="vic-where">{summary.levelName}{playedRegion ? <span class="chip vic-badge" data-testid="victory-map">{mapBadge(playedRegion)}</span> : null}</span></div>
           {stageNote && <div class="vic-stage" data-testid="victory-progress"><span>{stageNote}</span> <span class="vic-prog">📜 {prog}</span></div>}

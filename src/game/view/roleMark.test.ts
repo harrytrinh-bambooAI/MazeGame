@@ -1,16 +1,17 @@
 // E2-9 AC-E2-9-11 (SPEC-093-D2 D7 `role-mark`): dấu vai của MÌNH trong ván nhiệm vụ đội — chỉ đọc trạng thái sim.
 import { newQuestState } from '@/sim/quests';
 import { mkCoop, quest } from '@/sim/quests/coopKit';
-import { roleMarkOf, ROLE_MARKS } from './roleMark';
+import { ROLE_MARKS } from '@/party/roleBadge';
+import { roleMarkOf } from './roleMark';
 
 const ROLE = (mark: string) => ({ templateId: 'st_role', target: 1, mark }) as const;
 
 describe('roleMarkOf', () => {
-  it('1 bước/vai (k = 1): mọi bé đều có vai, thấy dấu (icon + nhãn)', () => {
+  it('1 bước/vai (k = 1): mọi bé đều có vai, thấy dấu (hình + nhãn)', () => {
     const w = mkCoop(2, ROLE('hold_door'));
-    expect(roleMarkOf(w, 0)).toEqual({ role: 'hold_door', icon: '✋', label: 'Giữ Cửa' });
-    expect(roleMarkOf(w, 1)).toEqual({ role: 'hold_door', icon: '✋', label: 'Giữ Cửa' });
-    expect(roleMarkOf(mkCoop(3, ROLE('light')), 2)).toMatchObject({ role: 'light', icon: '💡', label: 'Thắp Đèn' });
+    expect(roleMarkOf(w, 0)).toEqual({ role: 'hold_door', frame: 'role_hold_door', label: 'Giữ Cửa' });
+    expect(roleMarkOf(w, 1)).toEqual({ role: 'hold_door', frame: 'role_hold_door', label: 'Giữ Cửa' });
+    expect(roleMarkOf(mkCoop(3, ROLE('light')), 2)).toMatchObject({ role: 'light', frame: 'role_light', label: 'Thắp Đèn' });
   });
 
   it('3 bé / 2 vai (k = 2, Q6): Giữ Cửa → ghế 0 và 2, Thắp Đèn → ghế 1', () => {
@@ -38,8 +39,8 @@ describe('roleMarkOf', () => {
     expect(roleMarkOf(d, 0)).toBeNull();
   });
 
-  it('đủ 4 vai, icon khác nhau', () => {
+  it('đủ 4 vai, hình khác nhau', () => {
     expect(Object.keys(ROLE_MARKS)).toEqual(['hold_door', 'light', 'guide', 'guard']);
-    expect(new Set(Object.values(ROLE_MARKS).map((m) => m.icon)).size).toBe(4);
+    expect(new Set(Object.values(ROLE_MARKS).map((m) => m.frame)).size).toBe(4);
   });
 });
