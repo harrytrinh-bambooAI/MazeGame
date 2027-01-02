@@ -3,8 +3,8 @@ import type { ModeDef } from '@/content';
 import { COOP_FLAG, type RoomPick } from '@/net/protocol';
 import type { RoomView } from '@/net/room';
 
-/** Chế độ máy này hiện cho bé: đã ra mắt và cờ app (nếu cần) đang bật. */
-export const appModes = (modes: readonly ModeDef[], on: Partial<Record<NonNullable<ModeDef['app']>, boolean>>): ModeDef[] => modes.filter((m) => m.open && (!m.app || on[m.app] === true));
+/** Chế độ máy này hiện cho bé: trò có cờ app thì theo cờ (công tắc thử mở được cả trò chưa ra mắt), không thì theo `open`. */
+export const appModes = (modes: readonly ModeDef[], on: Partial<Record<NonNullable<ModeDef['app']>, boolean>>): ModeDef[] => modes.filter((m) => (m.app ? on[m.app] === true : m.open));
 
 /** Mã khả năng MỚI gửi trong `hello.x` (`coop` đã có sẵn trong `hello.f`). Chế độ mới đều tắt → rỗng, dây không đổi. */
 export const peerCodes = (modes: readonly ModeDef[], on: Parameters<typeof appModes>[1]): string[] => appModes(modes, on).flatMap((m) => (m.peer && m.peer !== COOP_FLAG ? [m.peer] : []));

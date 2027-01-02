@@ -599,7 +599,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
     } catch {
       storage = undefined;
     }
-    sref.current = app.takeLobbySession(endpoint.kind) ?? new LanSession({ url: endpoint.url, kind: endpoint.kind, WebSocketCtor: WebSocket as never, hero, storage, party6: app.party6, cap: app.partyCap, coop: app.coop, cls2: app.cls2, cls3: app.cls3, cls4: app.cls4, modes: peerCodes(app.content.modes, { coop: app.coop }), rules: Object.fromEntries(app.content.modes.map((m) => [m.id, { min: m.min, max: m.max }])) });
+    sref.current = app.takeLobbySession(endpoint.kind) ?? new LanSession({ url: endpoint.url, kind: endpoint.kind, WebSocketCtor: WebSocket as never, hero, storage, party6: app.party6, cap: app.partyCap, coop: app.coop, cls2: app.cls2, cls3: app.cls3, cls4: app.cls4, modes: peerCodes(app.content.modes, { coop: app.coop, gate: app.gate }), rules: Object.fromEntries(app.content.modes.map((m) => [m.id, { min: m.min, max: m.max }])) });
   }
   const s = sref.current;
   // K-591 / S97-18 / GT-4: host thiếu cờ nghề mới → thẻ nghề đó khoá 🔒 trong phòng; đang cầm thì tự đổi sang nhân vật khác (không có thì vẫn bị chặn bắt đầu ở starter).
@@ -839,7 +839,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
   const group = hostGroup(room, true);
   const classLocked = !!group && !classesForParty({ me: room.me, members: room.members.filter((m) => group.includes(m.seat)) }, s);
   // US-102 AC-102A-4-6, 5-2: trò máy này không mở, hoặc có bạn máy không chơi được → 🚀 mờ 🔒, đổi trò thì sáng lại. Không bé nào kẹt: đội trưởng luôn đổi được.
-  const shown = appModes(app.content.modes, { coop: app.coop });
+  const shown = appModes(app.content.modes, { coop: app.coop, gate: app.gate });
   const myMode = shown.find((m) => m.id === myId);
   const modeLocked = isLead && (!myMode || lackingSeats(room, myMode.peer).length > 0);
   const startLocked = classLocked || modeLocked;
@@ -1091,7 +1091,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
         <CreateRoom
           lock={createLock}
           setLock={setCreateLock}
-          board={{ modes: capModes(app.content.modes, app.partyCap), on: { coop: app.coop }, value: pickId, onPick: (m) => choose(m.id), readAloud }}
+          board={{ modes: capModes(app.content.modes, app.partyCap), on: { coop: app.coop, gate: app.gate }, value: pickId, onPick: (m) => choose(m.id), readAloud }}
           onCancel={() => (choose('free'), setCreating(false))}
           onCreate={(p) => {
             setCreating(false);
@@ -1128,7 +1128,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
           panel={shownPanel}
           setPanel={setPanel}
           modes={roomModes}
-          on={{ coop: coopShow }}
+          on={{ coop: coopShow, gate: app.gate }}
           modeId={myId}
           onMode={choose}
           regions={placeOpts}

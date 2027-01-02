@@ -488,9 +488,9 @@ export class EnemyView extends BaseView {
     const barY = this.sprite.y - (this.atlas ? 86 : 56);
     this.lvText.setVisible(visible && (this.shown ?? 1) > 0.3).setPosition(this.sprite.x, barY - 3);
     this.nameText.setVisible(this.lvText.visible).setPosition(this.sprite.x, barY - 17);
-    // «Giữ Cổng» (AC-102-4-19): quái phá cổng đội hình cổng nhỏ (cao nửa ô) suốt lúc sống; đứng yên, nhận ra bằng dáng. Chủ lẫn khách (`ru`).
+    // «Giữ Cổng» (AC-102-4-19): quái phá cổng đội hình cổng nhỏ (rộng 0,4 ô, trên dòng tên) suốt lúc sống; đứng yên, nhận ra bằng dáng. Chủ lẫn khách (`ru`).
     if (e.rusher && !this.rushTag) this.rushTag = this.rushIcon();
-    this.rushTag?.setVisible(this.lvText.visible).setPosition(this.sprite.x, barY - 30);
+    this.rushTag?.setVisible(this.lvText.visible).setPosition(this.sprite.x, barY - 34);
     if (e.hp < e.maxHp && visible) {
       const x = this.sprite.x - 20;
       const y = barY;
@@ -504,7 +504,7 @@ export class EnemyView extends BaseView {
 
   private rushIcon() {
     const src = frameSource(this.scene, 'props_hold', 'gate_icon_whole');
-    return src ? this.scene.add.image(0, 0, src.key, src.frame).setOrigin(0.5, 1).setDisplaySize(16, 32).setDepth(DEPTH.fx - 1).setName('rush-tag') : null;
+    return src ? this.scene.add.image(0, 0, src.key, src.frame).setOrigin(0.5, 1).setDisplaySize(26, 52).setDepth(DEPTH.fx - 1).setName('rush-tag') : null;
   }
 
   private wardFx: Phaser.GameObjects.Sprite | null = null;

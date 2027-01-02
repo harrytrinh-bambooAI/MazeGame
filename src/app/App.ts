@@ -319,6 +319,8 @@ export class App {
   /** Cờ `cls4` (0.9.9, GT-1): nghề Người Gọi Thú. Mở mặc định (`CLASS_OPEN`); `?cls4=0` ép tắt. */
   readonly cls4 = classFlag('cls4', typeof location !== 'undefined' ? location.search : '');
   readonly coop = typeof location !== 'undefined' && new URLSearchParams(location.search).has('coop');
+  /** Cờ `gate` (US-102 🏰 Giữ Cổng): chưa ra mắt, sảnh không có dấu vết; bật thử bằng `?gate`. */
+  readonly gate = typeof location !== 'undefined' && new URLSearchParams(location.search).has('gate');
   private lobbyKeepTimer: ReturnType<typeof setTimeout> | null = null;
   /** Chỉ hook test (`__mca.load`): hạt giống cho màn kế tiếp (dùng một lần) — cùng hạt giống + cùng input → cùng ván. */
   nextRunSeed: string | null = null;
