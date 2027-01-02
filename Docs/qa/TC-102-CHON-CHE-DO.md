@@ -1,5 +1,5 @@
 # TC · 1.0.2 «Chọn chế độ» (US-102A, #55a) · AC-102A-1..6
-Phiên bản: v1.02 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-192 · trước đó K-260101-96 · trước đó K-260101-86 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
+Phiên bản: v1.03 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-259 · trước đó K-260101-192 · trước đó K-260101-96 · trước đó K-260101-86 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
 
 Nguồn (đọc 01/01/2027): `origin/docs/us-093` @ `63781e8a`: `US-102-CHON-CHE-DO.md` v1.04 (41 AC), `PO-DECISIONS.md` v1.117 (PD-892..898, 912, 916, 941, TẠM), `Docs/tech/TECH-102-GIU-CONG.md` v1.00. Mã: `origin/feat/102-modes` @ `a7b6342e` (chỉ bước 1: dữ liệu `src/content/data/modes.json`, `pick.md`, `hello.x`, giữ chế độ khi đổi chủ / tải lại; **chưa có giao diện thẻ**).
 
@@ -7,7 +7,9 @@ Nguồn (đọc 01/01/2027): `origin/docs/us-093` @ `63781e8a`: `US-102-CHON-CHE
 
 **v1.01:** theo `origin/docs/us-093` @ `875e5b95`, `US-102-CHON-CHE-DO.md` v1.05 (PD-943, 946); lỗi M-1, M-2, M-3 đã sửa ở `origin/feat/102-modes` @ `8dc2fda7`.
 
-61 TC · ưu tiên High 49 / Medium 12 / Low 0 · cách: VS 8, VM 2, ES 0, TB 49, MT 2 · AC 42 / 42
+63 TC · ưu tiên High 50 / Medium 13 / Low 0 · cách: VS 8, VM 2, ES 0, TB 51, MT 2 · AC 43 / 43
+
+**v1.03:** theo `origin/docs/us-093` @ `900f13cd`: `US-102-CHON-CHE-DO.md` v1.07 (PD-1062). +3-5-1, 3-5-2 (AC-102A-3-5); mã đọc `515fc3a4`. 63 TC, AC 43 / 43.
 
 ## 0. Quy ước
 - **Cách:** `VS` = vitest (hoặc lệnh) có sẵn · `VM` = vitest cần viết · `ES` = e2e có sẵn · `TB` = trình duyệt cần viết · `MT` = máy thật hoặc soát tay.
@@ -45,6 +47,8 @@ Nguồn (đọc 01/01/2027): `origin/docs/us-093` @ `63781e8a`: `US-102-CHON-CHE
 | TC-102A-3-2-1 | AC-102A-3-2 | giữ chậm tin chọn tới khách 5 s | TB: khách vào, chụp ở giây 2; rồi thả tin | Trước khi có tin: ⏳, 0 thẻ chế độ, 0 ảnh đoán; có tin: thẻ đúng hiện ra | TB | High | L4 | #55a |
 | TC-102A-3-3-1 | AC-102A-3-3 | khách thấy 🌀 Đầm; rồi 🌀 Làng; rồi 📜 | TB: khách chạm thẻ, ghi giọng đọc; đọc chữ màn khách; đọc lựa chọn phía đội trưởng | Mở màn phóng to (`mode-zoom`): 3 hình + đọc câu chế độ; Đầm: thêm hình vùng, đọc câu M9 sau câu chế độ, không chồng; câu thành chữ chỉ ở màn này, 0 câu dài ở màn khách; Làng không thêm hình; ✔ đóng, lựa chọn phòng không đổi | TB | High | L4 | #55a, K-181/190 |
 | TC-102A-3-4-1 | AC-102A-3-4 | khách trong phòng | TB: chạm thẻ, vùng; ghi tin khách gửi đi | 0 nút đổi; 0 tin đổi lựa chọn; đọc M6 «Chờ đội trưởng chọn nhé.» | TB | High | L4 | #55a |
+| TC-102A-3-5-1 | AC-102A-3-5 | phòng 2 máy, đang 🌀 Mỏ; 667×375 và 932×430 | TB: đội trưởng đổi 🏰, rồi 💡, rồi về 🌀; chụp máy khách mỗi bước, đếm ảnh vùng | 🏰, 💡: khách **không** thấy ảnh vùng cạnh thẻ; về 🌀: ảnh vùng Mỏ hiện lại. Game ở `515fc3a4` (đầu nhánh mới nhất) **chưa làm**: thanh khách vẫn vẽ ảnh vùng khi có `regionId`, không xét trò có chọn vùng hay không; chờ việc Dev FE (PD-1062) | TB (2 máy) | High | L4 | Dev FE (PD-1062) |
+| TC-102A-3-5-2 | AC-102A-3-5 | như trên; thêm bé thứ 3 vào khi ván 🏰 đang chạy | TB: đội trưởng ở 🏰 / 💡 tìm nút vùng; bé thứ 3 nhìn phòng | Đội trưởng: không có nút vùng (không khoá, không 🔒). Bé chờ ⏳ vẫn thấy ảnh bản đồ của ván đang chạy (AC-102A-4-3) | TB (3 máy) | Medium | L4 | Dev FE (PD-1062) |
 | TC-102A-4-1-1 | AC-102A-4-1 | phòng ở sảnh, khách đã ✅ | TB: đội trưởng đổi 🌀 → 📜 → 🔦 → 🌀 | Mã phòng không đổi; khách thấy thẻ mới ≤ 2 s; khách bị bỏ ✅ sau mỗi lần đổi | TB | High | L4 | #55a |
 | TC-102A-4-1-2 | AC-102A-4-1 | chế độ chỉ đi ở trường riêng | VS: máy giả, đổi chế độ khi khách đã sẵn sàng | Khách bỏ sẵn sàng; chế độ đi ở `md`, `pick.m` chỉ còn `s` / `f` | VS | High | L3 | #55a (bước 1: `src/net/modePick.test.ts`) |
 | TC-102A-4-2-1 | AC-102A-4-2 | (a) đang đếm 3-2-1, (b) đội đang trong ván, khách mới chờ | TB: đội trưởng (ở (b): mở lại phòng nếu vào được) chạm thẻ khác | Thẻ khoá; lựa chọn và chế độ vào ván không đổi; 0 tin đổi gửi đi | TB | High | L4 | #55a |
@@ -96,13 +100,13 @@ Nguồn (đọc 01/01/2027): `origin/docs/us-093` @ `63781e8a`: `US-102-CHON-CHE
 | L1 · đơn vị (sim, dữ liệu, soát) | 5 | 2 | 3 | 0 | worktree mã; từng tệp, `--maxWorkers=2`; golden `--maxWorkers=1` | TC-102A-1-7-2, TC-102A-2-1-1, TC-102A-2-6-2, TC-102A-4-5-2, TC-102A-6-5-1 |
 | L2 · relay + sim | 0 | 0 | 0 | 0 | như L1; relay trong tiến trình, đồng hồ giả | (không có) |
 | L3 · nhiều máy giả | 5 | 5 | 0 | 0 | như L1; `src/party/testkit.ts`, `src/net/fake.ts` | TC-102A-4-1-2, TC-102A-5-1-2, TC-102A-5-8-1, TC-102A-5-4-2, TC-102A-5-5-2 |
-| L4 · trình duyệt | 50 | 42 | 8 | 0 | tới 6 trang; PW_PORT riêng, `--workers=1`, relay `ws://localhost`; bản `v0.9.6` cho ca hai bản | TC-102A-1-1-1, TC-102A-1-1-2, TC-102A-1-2-1, TC-102A-1-3-1, TC-102A-1-4-1, TC-102A-1-5-1, TC-102A-1-6-1, TC-102A-1-7-1, TC-102A-2-1-2, TC-102A-2-2-1, TC-102A-2-3-1, TC-102A-2-4-1, TC-102A-2-5-1, TC-102A-2-6-1, TC-102A-2-7-1, TC-102A-2-8-1, TC-102A-2-8-2, TC-102A-3-1-1, TC-102A-3-2-1, TC-102A-3-3-1, TC-102A-3-4-1, TC-102A-4-1-1, TC-102A-4-2-1, TC-102A-4-3-1, TC-102A-4-4-1, TC-102A-4-5-1, TC-102A-4-6-1, TC-102A-4-6-2, TC-102A-4-7-1, TC-102A-4-7-2, TC-102A-4-8-1, TC-102A-4-9-1, TC-102A-5-1-1, TC-102A-5-2-1, TC-102A-5-3-1, TC-102A-5-4-1, TC-102A-5-5-1, TC-102A-5-6-1, TC-102A-5-7-1, TC-102A-5-8-2, TC-102A-5-9-1, TC-102A-5-9-2, TC-102A-5-9-3, TC-102A-5-9-4, TC-102A-6-1-1, TC-102A-6-2-1, TC-102A-6-3-1, TC-102A-6-4-1, TC-102A-5-5-3, TC-102A-5-9-5 |
+| L4 · trình duyệt | 52 | 43 | 9 | 0 | tới 6 trang; PW_PORT riêng, `--workers=1`, relay `ws://localhost`; bản `v0.9.6` cho ca hai bản | TC-102A-1-1-1, TC-102A-1-1-2, TC-102A-1-2-1, TC-102A-1-3-1, TC-102A-1-4-1, TC-102A-1-5-1, TC-102A-1-6-1, TC-102A-1-7-1, TC-102A-2-1-2, TC-102A-2-2-1, TC-102A-2-3-1, TC-102A-2-4-1, TC-102A-2-5-1, TC-102A-2-6-1, TC-102A-2-7-1, TC-102A-2-8-1, TC-102A-2-8-2, TC-102A-3-1-1, TC-102A-3-2-1, TC-102A-3-3-1, TC-102A-3-4-1, TC-102A-4-1-1, TC-102A-4-2-1, TC-102A-4-3-1, TC-102A-4-4-1, TC-102A-4-5-1, TC-102A-4-6-1, TC-102A-4-6-2, TC-102A-4-7-1, TC-102A-4-7-2, TC-102A-4-8-1, TC-102A-4-9-1, TC-102A-5-1-1, TC-102A-5-2-1, TC-102A-5-3-1, TC-102A-5-4-1, TC-102A-5-5-1, TC-102A-5-6-1, TC-102A-5-7-1, TC-102A-5-8-2, TC-102A-5-9-1, TC-102A-5-9-2, TC-102A-5-9-3, TC-102A-5-9-4, TC-102A-6-1-1, TC-102A-6-2-1, TC-102A-6-3-1, TC-102A-6-4-1, TC-102A-5-5-3, TC-102A-5-9-5, TC-102A-3-5-1, TC-102A-3-5-2 |
 | L5 · máy thật (CHỈ kiểm được trên máy thật) | 1 | 0 | 1 | 0 | điện thoại thật; Tester + người cầm máy | TC-102A-6-1-2 |
-| **Tổng** | **61** | **49** | **12** | **0** | - | - |
+| **Tổng** | **63** | **50** | **13** | **0** | - | - |
 
 Thứ tự: L1 → L3 → L4 → L5.
 
-## 4. Ma trận AC ↔ TC (42 / 42, AC chưa phủ: 0)
+## 4. Ma trận AC ↔ TC (43 / 43, AC chưa phủ: 0)
 
 | AC | Số TC | Tầng | TC |
 |---|---|---|---|
@@ -125,6 +129,7 @@ Thứ tự: L1 → L3 → L4 → L5.
 | AC-102A-3-2 | 1 | L4 | TC-102A-3-2-1 |
 | AC-102A-3-3 | 1 | L4 | TC-102A-3-3-1 |
 | AC-102A-3-4 | 1 | L4 | TC-102A-3-4-1 |
+| AC-102A-3-5 | 2 | L4 | TC-102A-3-5-1, TC-102A-3-5-2 |
 | AC-102A-4-1 | 2 | L3, L4 | TC-102A-4-1-1, TC-102A-4-1-2 |
 | AC-102A-4-2 | 1 | L4 | TC-102A-4-2-1 |
 | AC-102A-4-3 | 1 | L4 | TC-102A-4-3-1 |
@@ -169,3 +174,4 @@ PY
 | v1.00 | 2027-01-01 | K-260101-86: tạo mới, 41 AC, 55 TC | (QC) June (QT-4) |
 | v1.01 | 2027-01-01 | K-260101-96: PD-943, 946; sửa 5-2-1, 5-9-2, 5-9-4; +5-4-2, 5-5-2, 5-5-3 (lỗi M-1..M-3), 5-9-5. 59 TC | (QC) June (QT-4) |
 | v1.02 | 2027-01-02 | K-260101-192: US-102 v1.06 (PD-1010); sửa 2-4-1, 2-6-1, 2-7-1, 3-3-1; +2-8-1, 2-8-2 (AC-102A-2-8). 59 → 61 TC | (QC) June (QT-4) |
+| v1.03 | 2027-01-02 | K-260101-259: US-102 v1.07 (PD-1062). +3-5-1, 3-5-2. 61 → 63 TC | (QC) June (QT-4) |
