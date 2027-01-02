@@ -1,4 +1,4 @@
-// SOC-5 (US-SOC-2): chạm bạn trong ván chung → thẻ thông tin (10 ô đồ + ⚡ + chỉ số, không vàng/balo/pet); máy v5 → 📵; vừa khung, nút ≥ 44 px, không cuộn dọc.
+// SOC-5 (US-SOC-2): chạm bạn trong ván chung → thẻ thông tin (12 ô đồ + ⚡ + chỉ số, không vàng/balo/pet); máy v5 → 📵; vừa khung, nút ≥ 44 px, không cuộn dọc.
 // 2 trình duyệt ngầm + relay trong tiến trình. Ảnh: Docs/qa/info-card/. Chạy: PW_PORT=5335 npx playwright test --project=chromium --workers=1 tests/e2e/info_card.spec.ts
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Browser, type Page } from '@playwright/test';
@@ -112,7 +112,7 @@ for (const { w, h } of SIZES) {
       await expect(card).toBeVisible();
       await expect(A.getByTestId('pcard-power')).toBeVisible({ timeout: 6_000 });
       await expect(A.getByTestId('pcard-item')).toHaveCount(truth.eq);
-      await expect(A.getByTestId('pcard-empty')).toHaveCount(10 - truth.eq);
+      await expect(A.getByTestId('pcard-empty')).toHaveCount(12 - truth.eq);
       await expect(A.getByTestId('pcard-name')).toHaveText(truth.n!);
       const num = (s: string | null) => Number((s ?? '').replace(/\D/g, ''));
       expect(num(await A.getByTestId('pcard-power').textContent())).toBe(truth.pw);
@@ -132,7 +132,7 @@ for (const { w, h } of SIZES) {
       await expect(B.getByTestId('pcard-power')).toBeVisible({ timeout: 6_000 });
       const tA = await truthOf(A);
       await expect(B.getByTestId('pcard-item')).toHaveCount(tA.eq);
-      await expect(B.getByTestId('pcard-empty')).toHaveCount(10 - tA.eq);
+      await expect(B.getByTestId('pcard-empty')).toHaveCount(12 - tA.eq);
       expect(Number((await B.getByTestId('pcard-power').textContent())!.replace(/\D/g, ''))).toBe(tA.pw);
       await expect(B.getByTestId('pcard-name')).toHaveText('Bo');
       await fits(B);
