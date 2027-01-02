@@ -85,6 +85,7 @@ for (const vp of [
     });
     await page.screenshot({ path: `test-results-touch/hotfix0421-${vp.width}.png` });
     expect(r.down, 'nút nhận chạm').not.toContain('touch-potion');
+    expect(r.down, 'nút nhận chạm').not.toContain('touch-lantern');
     expect(r.potion, 'số lần dùng bình').toBe(0);
     await ctx.close();
   });
@@ -136,6 +137,30 @@ for (const vp of [
     // Ba lần chạm liền nhau trong cùng một khung (máy tải nặng làm ngón CDP trễ → dùng sự kiện tổng hợp để đo đúng cửa 0,6 s).
     await page.evaluate(() => {
       const el = document.querySelector('[data-testid=touch-potion]') as HTMLElement;
+      const r = el.getBoundingClientRect();
+      const o = { pointerId: 7, pointerType: 'touch', bubbles: true, cancelable: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
+      for (let i = 0; i < 3; i++) {
+        el.dispatchEvent(new PointerEvent('pointerdown', o));
+        el.dispatchEvent(new PointerEvent('pointerup', o));
+      }
+    });
+    await page.waitForTimeout(400);
+    expect(await count()).toBe(1);
+    await ctx.close();
+  });
+
+  test(`HOTFIX-0421 · ${vp.width}x${vp.height}: chạm ô 2 dồn 3 lần trong 0,3 s → chỉ 1 bình`, async ({ browser }) => {
+    const { ctx, page, count } = await potionRig(browser, vp);
+    // K-260101-363: ô 2 mặc định là bình năng lượng → cấp bình, cho bé thiếu năng lượng.
+    await page.evaluate(async () => {
+      const app = window.__mca!.app;
+      await app.service.dispatch({ type: 'dev.grant', charId: app.store.get().charId!, requestId: crypto.randomUUID(), stacks: { 'use:mana_potion': 2 } });
+      window.__mca!.maze()!.world.hero.mana = 0;
+    });
+    await expect(page.getByTestId('touch-lantern')).toHaveAttribute('data-item', 'mana_potion');
+    // Ba lần chạm liền nhau trong cùng một khung (máy tải nặng làm ngón CDP trễ → dùng sự kiện tổng hợp để đo đúng cửa 0,6 s).
+    await page.evaluate(() => {
+      const el = document.querySelector('[data-testid=touch-lantern]') as HTMLElement;
       const r = el.getBoundingClientRect();
       const o = { pointerId: 7, pointerType: 'touch', bubbles: true, cancelable: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
       for (let i = 0; i < 3; i++) {
