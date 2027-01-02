@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+
+- Tài liệu: yêu cầu và số đề xuất cho bật hệ, Phản Ứng Hệ, chiêu tầng 4 và tám chiêu học chéo, kèm bài đo (chưa đổi gì trong game).
 - Viết yêu cầu chi tiết cho ba mục bản 1.0.3: nhiệm vụ đội Xe Mỏ Hộ Tống, huy hiệu vai lúc thắng, nhiệm vụ đội ở Đầm, Thành Cổ, Lâu Đài (K-260101-257).
 - Hai trò giữ: chốt nút 🔁 sau thắng (ván mới, cùng luật với 🚀), không chọn vùng ở sảnh, đội trưởng đổi giữa chừng không làm bé kẹt; cập nhật ngày dự kiến bốn bản (K-260101-254).
 - Chốt cách chơi «Giữ Đèn»: có quái chỉ đi phá Đèn như Giữ Cổng; rớt mạng đúng lúc thắng rồi vào lại vẫn có thưởng; 🔁 giữ nguyên loại quái (K-260101-234).
