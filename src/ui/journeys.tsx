@@ -1,6 +1,6 @@
 // IN-27 · Chọn hành trình (Docs/design/MAP-SELECT-REDESIGN.md v1.00): một màn — đường vùng + thẻ "Chơi tiếp" + 3 thẻ phụ + 2 màn con.
 // Chỉ trình bày lại luật có sẵn (startStory, newMazeId, bossRunId, độ khó, khoá vùng); không thêm chế độ.
-import { levelLine, PREREQ_LINE, questsLine, VERY_HARD_LINE } from '@/domain/lockLines';
+import { levelLine, PREREQ_LINE, questsLine, SOON_PART, VERY_HARD_LINE } from '@/domain/lockLines';
 import { lockAttrs, showLock } from './lockNote';
 import { portraitOf } from '@/domain/character/look';
 import { useEffect, useState } from 'preact/hooks';
@@ -211,7 +211,7 @@ export function Journeys({ app, character, onBack, onRace, onParty, partyLive }:
   }
 
   if (sub?.k === 'side') {
-    const rows = sideRows(content, character, region.id, app.coopOpen ?? app.coop);
+    const rows = sideRows(content, character, region.id, true) // L9 (PD-1162): nhiệm vụ đội chưa mở vẫn hiện, dạng khoá;
     return (
       <div class="overlay center" ref={ref}>
         <div class="jn jn-sub" style={jstyle} data-testid="journey-side-panel">
@@ -223,9 +223,10 @@ export function Journeys({ app, character, onBack, onRace, onParty, partyLive }:
           <div class="jn-rows">
             {rows.map(({ quest: q, status, need }) => {
               const target: RewardTarget = { kind: 'side', quest: q };
-              const how = status === 'need_level' || status === 'need_prereq' ? (character.level < q.minLevel ? levelLine(q.minLevel) : PREREQ_LINE) : null; // PD-1159: thiếu cấp nói trước
+              const shut = 'flag' in q && !(app.coopOpen?.has(q.id) ?? app.coop); // AC-103K-4-5: chưa mở thắng thiếu cấp
+              const how = shut ? SOON_PART : status === 'need_level' || status === 'need_prereq' ? (character.level < q.minLevel ? levelLine(q.minLevel) : PREREQ_LINE) : null; // PD-1159: thiếu cấp nói trước
               return (
-                <button key={q.id} class={`jn-row ${status}`} data-nav data-testid={`story-start-${q.id}`} disabled={status === 'done' && !('flag' in q)} title={need ? `Xong "${need}" trước` : undefined} aria-label={`${q.title} · ${rewardShort(rewardRowOf(content, character, target))}${status === 'need_level' ? ` · cần cấp ${q.minLevel}` : need ? ` · xong ${need} trước` : ''}`} {...(how ? lockAttrs(how) : { onClick: () => app.startStory(character.id, q.id) })}>
+                <button key={q.id} class={`jn-row ${shut ? 'shut is-locked' : status}`} data-nav data-testid={`story-start-${q.id}`} disabled={status === 'done' && !('flag' in q)} title={need && !shut ? `Xong "${need}" trước` : undefined} aria-label={`${q.title} · ${rewardShort(rewardRowOf(content, character, target))}${shut ? ' · chưa mở' : status === 'need_level' ? ` · cần cấp ${q.minLevel}` : need ? ` · xong ${need} trước` : ''}`} {...(how ? lockAttrs(how) : { onClick: () => app.startStory(character.id, q.id) })}>
                   {'flag' in q && <ModePic art={coopCardArt(q.id)} icon="🤝" />}
                   <span class="jn-rl">
                     <span class="jn-rt"><i aria-hidden="true">◆</i> {q.title}</span>
@@ -234,7 +235,7 @@ export function Journeys({ app, character, onBack, onRace, onParty, partyLive }:
                     {'flag' in q && <span class="reward-row" data-testid="coop-gift" role="img" aria-label="Có quà">🎁</span>}
                   </span>
                   <span class="jn-rr">
-                    {status === 'done' ? '✓' : status === 'available' ? <b class="jn-go-sm" aria-hidden="true">▶</b> : status === 'need_level' ? `🔒 Cấp ${q.minLevel}` : '🔒 📜'}
+                    {shut ? '🔒' : status === 'done' ? '✓' : status === 'available' ? <b class="jn-go-sm" aria-hidden="true">▶</b> : status === 'need_level' ? `🔒 Cấp ${q.minLevel}` : '🔒 📜'}
                   </span>
                 </button>
               );

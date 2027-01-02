@@ -66,4 +66,17 @@
   .tp-book:has(.kit-vault) { position: relative }
   .tp-book:has(.kit-vault) > .tp-head { position: absolute; left: 172px; top: 2px; height: 44px; z-index: 1 }
   .tp-book:has(.kit-vault) .tp-sub button { min-width: 44px; padding: 0 6px }
+  /* K-348: ô Học chéo không nằm dưới thanh tab — ba ô sít lại, tab lùi theo, ô khoá thành cột hẹp 44 px ở mép phải. */
+  .tp-book:has(.kit-vault) > .tp-head { left: 145px }
+  .tp-book:has(.kit-vault) .tp-sub button { padding: 0 2px; gap: 0 }
+  .tp-book:has(.kit-vault) .tp-sub img { width: 22px; height: 22px }
+  .tp-book:has(.kit-vault) .kit-slots { gap: 4px }
+  .tp-book:has(.kit-vault) .kit-slot { min-width: 44px }
+  .tp-book:has(.kit-vault) .kit-head { gap: 2px }
+  .tp-book:has(.kit-vault) .kit-combat { margin-left: auto; font-size: 11px }
+  .tp-book:has(.kit-vault) .kit-head .soon-tile { position: relative; flex: none; flex-direction: column; gap: 0; width: 44px; height: 44px; min-height: 44px; margin-left: 0; padding: 0; font-size: 9px; line-height: 10px }
+  .tp-book:has(.kit-vault) .kit-head .soon-tile .lock-dim { height: 22px }
+  .tp-book:has(.kit-vault) .kit-head .soon-tile .lock-dim > * { transform: scale(.7); transform-origin: top center }
+  .tp-book:has(.kit-vault) .kit-head .soon-tile i { position: absolute; right: -4px; top: -5px; font-size: 16px; line-height: 16px }
+  .tp-book:has(.kit-vault) .kit-head:not(:has(.kit-combat)) .soon-tile { margin-left: auto }
 }

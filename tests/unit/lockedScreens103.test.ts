@@ -72,7 +72,7 @@ describe('AC-103K-5-1 · Hành trình: bấm khoá thì nói cách mở (C4, C5,
   });
   it('nhiệm vụ phụ khoá cấp / 📜: bấm nghe cách mở, không vào nhiệm vụ', () => {
     const v = journeys({}, 1, [null, { k: 'side' }]);
-    const rows = all(v).filter((n) => /^story-start-/.test(String(n.props['data-testid'])) && n.props['aria-disabled'] === true);
+    const rows = all(v).filter((n) => /^story-start-(?!coop_)/.test(String(n.props['data-testid'])) && n.props['aria-disabled'] === true); // dòng nhiệm vụ đội: AC-103K-4-5, xem lockedK348
     expect(rows.length).toBeGreaterThan(0);
     for (const r of rows) {
       expect(r.props['disabled']).toBeFalsy();

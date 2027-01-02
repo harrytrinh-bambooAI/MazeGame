@@ -76,8 +76,19 @@ export function useKeyboardNav(onBack?: () => void, opts: { tab?: boolean } = {}
       const i = list.indexOf(document.activeElement as HTMLElement);
       list[(i + dir + list.length) % list.length]!.focus();
     };
+    // Space trên nút trong khung là của nút: không cho lan tới window, nơi cảnh mê cung giữ phím (capture → preventDefault làm nút không bấm được).
+    // Trong ván (không đứng trên nút của khung) thì Space vẫn tới game.
+    const onSpace = (e: KeyboardEvent) => {
+      if (e.key === ' ' && (e.target as HTMLElement).closest('button')) e.stopPropagation();
+    };
+    root.addEventListener('keydown', onSpace);
+    root.addEventListener('keyup', onSpace);
     root.addEventListener('keydown', onKey);
-    return () => root.removeEventListener('keydown', onKey);
+    return () => {
+      root.removeEventListener('keydown', onSpace);
+      root.removeEventListener('keyup', onSpace);
+      root.removeEventListener('keydown', onKey);
+    };
   }, [onBack, tab]);
   return ref;
 }

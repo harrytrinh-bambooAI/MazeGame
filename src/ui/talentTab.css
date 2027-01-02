@@ -45,6 +45,7 @@
 .tp-node .bd { position: absolute; right: -6px; top: -7px; min-width: 22px; height: 22px; border-radius: 11px; padding: 0 4px; display: grid; place-items: center; font: 800 11px/1 var(--font); background: #14122b; border: 2px solid var(--line); white-space: nowrap }
 .tp-node .bd.ok { color: #14122b; background: #6dff9a; border-color: #14122b }
 .tp-node .bd.q { border-color: var(--eyebrow) }
+.tp-node.is-locked .bd { min-width: 24px; height: 24px; border-radius: 12px; font-size: 16px; padding: 0 } /* AC-103K-1-1 */
 .tp-node .big { position: absolute; left: -5px; bottom: -6px; font-size: 13px; line-height: 1; background: #14122b; border-radius: 8px; padding: 1px 2px }
 .tp-cost { display: flex; gap: 3px; height: 9px; align-items: center }
 .tp-cost i { width: 7px; height: 7px; transform: rotate(45deg); background: var(--el-main); border-radius: 1px; opacity: 0.85 }

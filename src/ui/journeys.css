@@ -134,3 +134,8 @@
 .jn-diff:has(.reward-row) .jn-go-sm { width: 100% }
 .jn-diff:has(.reward-row) .reward-row { justify-content: center; padding: 0 4px }
 .jn-diff:has(.reward-row) { min-height: 0; padding: 6px }
+
+/* AC-103K-4-5: dòng nhiệm vụ đội chưa mở — xám, tên vẫn rõ (#c4c4c4), 🔒 giữ màu, ≥ 16 px. */
+.jn-row.is-locked[aria-disabled='true'] { opacity: 1; color: #c4c4c4; border-color: #555; background: #222 }
+.jn-row.is-locked .jn-rl { filter: grayscale(1) }
+.jn-row.is-locked .jn-rr { font-size: 16px }
