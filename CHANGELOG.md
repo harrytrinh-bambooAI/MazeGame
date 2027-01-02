@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bài kiểm khách mất mạng: tạo bé hai bước (K-260101-445).
 - Bài thẻ trùm chơi chung: không bật giảm chuyển động (bật thì game không hiện thẻ) (K-260101-445).
 - Bài kiểm Làng 2-8-5a: nút «Về đội» đúng chỗ (K-260101-445).
 - Bài kiểm chơi chung: dựng Pháp Sư trước khi vào sảnh, 2-8-5a bấm «Về đội» (K-260101-445).

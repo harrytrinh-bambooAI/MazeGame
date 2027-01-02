@@ -4,7 +4,7 @@
 import { connect, createServer, type Server, type Socket } from 'node:net';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
-import { ALL_TUTORIALS, waitForMaze } from './helpers';
+import { ALL_TUTORIALS, submitCreate, waitForMaze } from './helpers';
 
 const OUT = process.env['SHOT_DIR'] ?? 'test-results/pull-guest101';
 const SIZES = [{ width: 667, height: 375 }, { width: 932, height: 430 }];
@@ -25,7 +25,7 @@ async function member(browser: Browser, port: number, name: string, i: number): 
   await page.goto('/?res=1');
   await expect(page.getByTestId('register-name')).toBeVisible({ timeout: 180_000 });
   await page.getByTestId('register-name').fill(name);
-  await page.keyboard.press('Enter');
+  await submitCreate(page);
   await waitForMaze(page);
   await page.goto(`/?res=1&lobby&lan=127.0.0.1:${port}`);
   await expect(page.getByTestId('lobby')).toBeVisible({ timeout: 120_000 });
