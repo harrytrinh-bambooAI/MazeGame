@@ -1,5 +1,5 @@
 # Ghi chú phát hành 1.0.3 (bố mẹ, bé, soát CHANGELOG)
-Phiên bản: v1.00 · 2027-01-02 · (PO) Mia · thẻ K-260101-97 · bản nháp, chưa gửi cho ai
+Phiên bản: v1.01 · 2027-01-02 · (PO) Mia · thẻ K-260101-97 · bản nháp, chưa gửi cho ai
 
 Nguồn (02/01): `CHANGELOG.md` ở `origin/wk/100i` (c832e29c) và `origin/wk/101-int` (60de64c9); mã `v0.9.6`; `K115-MIX-VERSION.md` (`origin/docs/tc-093`); PD-776, 855, 949, 988; `PLAN-100-103.md` v1.06; `modes.json` (`origin/feat/102-mode-ui`). Không chạy game trong thẻ này.
 
@@ -73,7 +73,42 @@ Số dòng = thứ tự gạch đầu dòng trong mục «Chưa phát hành» c�
 ## Việc còn lại
 Tester: bốn câu chưa kiểm. Người giữ nhánh 1.0.3: sửa CHANGELOG theo mục 3 khi dàn bản. Cổng deploy: lọc lại mục 1, 2 theo cờ thật.
 
+## 4. Tóm tắt 1.0.1 (phần mới so với 1.0.0)
+
+Nguồn: `CHANGELOG.md` «Chưa phát hành» ở `origin/fix/101-rejoin-skills` @ `097e225b`. Chưa chạy game trong thẻ này; dòng nào chỉ dựa vào CHANGELOG.
+
+<!-- SUMMARY-101 -->
+**Tóm tắt**
+
+- 📶 Rớt mạng rồi quay lại: bé vẫn thấy đủ bạn, đi được, đánh được, còn đủ đồ và chiêu.
+- ↩ Lỡ mất một ván vì mất mạng: ở Làng và sảnh có nút ↩ để về lại đội.
+- 🏆 Mất mạng đúng lúc thắng: phần thưởng vẫn tới, đúng một lần.
+- 👫 Chơi hai bé: bạn lỡ mất mạng thì đội trưởng vẫn đi tiếp được, phòng không mất.
+- 🤝 Nhiệm vụ đội không còn bị kẹt khi có bạn rời đi hoặc đổi đội trưởng.
+- 🎨 Mỗi bé giữ một màu và một số suốt ván, máy nào cũng thấy giống nhau.
+- 👾 Lúc đông quái, hình và tiếng không còn biến mất giữa chừng.
+- 🧪 Đang chờ đội trưởng mà bấm bình thì bình vẫn còn nguyên.
+- 🔁 Đổi đồ lỡ mất mạng: đồ và vàng không còn bị giữ mãi. Nhớ cập nhật cả nhà.
+- 🔒 Đội 4–6 bé: **chưa mở**. Phòng vẫn tối đa 3 bé.
+<!-- /SUMMARY-101 -->
+
+Đối chiếu (số = thứ tự gạch đầu dòng trong phần mới của bản):
+
+| Dòng | CHANGELOG |
+|---|---|
+| 1 | 1 «vẫn thấy đủ các bạn và đi lại được» · 4 «vẫn bấm được chiêu, đủ đồ» |
+| 2 | 54 «có nút ↩ để về lại đội» |
+| 3 | 16 «bạn đứt mạng đúng lúc thắng vẫn được thưởng» · 15 «cả đội vẫn nhận kết quả khi mạng có lại» |
+| 4 | 51 «đội trưởng chơi ngay, phòng vẫn giữ» |
+| 5 | 7 «nhiệm vụ đội không còn bị kẹt» |
+| 6 | 11 «màu và số của mỗi bé theo chỗ ngồi» |
+| 7 | 5 «không còn bị mất hình, tiếng» |
+| 8 | 23 «bình còn nguyên» |
+| 9 | 24 «không còn bị giữ mãi» |
+| 10 | 39 «(mặc định vẫn 3)» · 57 «(Đội 4–6 bé, đang tắt)» |
+
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
 | v1.00 | 2027-01-02 | Bản đầu (PD-993..995) | (PO) Mia |
+| v1.01 | 2027-01-02 | +mục 4 tóm tắt 1.0.1 (K-260101-397) | (PO) Mia |
