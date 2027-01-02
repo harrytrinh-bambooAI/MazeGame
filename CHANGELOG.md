@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (bản 1.0.3): Cẩm nang có thẻ «Hệ»: bánh xe hai vòng khắc chế, Y dược đứng ngoài, hình hệ của 22 quái, sáu ô phản ứng (chưa thấy nổ thì mờ, chạm đọc tên); công tắc còn TẮT nên thẻ hiện khoá (K-260101-353).
 - Nội bộ (bản 1.0.3): Phản Ứng Hệ dùng hình thật (hơi nước, cuộn lửa, tia giật lan, sói bóng, bong bóng, khung ghép hai hệ) thay hình tạm; công tắc còn TẮT (K-260101-343).
 - Màn thắng chơi đội (bản 1.0.3): nút ✖ không còn đè huy hiệu vai; đội 6 bé huy hiệu không đè chữ «HOÀN THÀNH»; khoảng cấp trên nút chọn màn không còn bị gãy đôi; 👑 không đè nút màn; khi hỏi mời bạn ra vẫn thấy số và màu ghế của bạn đó, hàng ảnh đội không xuống dòng (K-260101-344).
 - Nội bộ (bản 1.0.3): thêm bài trình duyệt cho phần chưa mở (thẻ khoá); bài đang báo đỏ vài chỗ: ô Học chéo bị che trong Balo, thẻ Đố Vui mất trong phòng khi mở, phím cách không bấm được ở vài màn.

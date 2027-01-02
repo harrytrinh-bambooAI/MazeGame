@@ -89,6 +89,7 @@ import { shouldAutoRead, speech } from '@/app/speech';
 import { sayHold } from '@/app/holdVoice';
 import { PartyMarks } from '../view/partyMarks';
 import { lookSeat } from '../view/seatLook';
+import { markReactions } from '@/app/reactionSeen';
 import { bigParty, leftSeat, SEAT_COLORS } from '../view/seats';
 import type { HudScene } from './HudScene';
 import { BeastView } from '../view/beastView';
@@ -1333,6 +1334,7 @@ export class MazeScene extends Phaser.Scene {
       const st = ev.s === this.mySeat && ch ? engineStyleOf(app.content, ch.classId, ch.flags) : prof ? engineStyleOf(app.content, prof.cls as ClassId) : null;
       if (st && ev.n > 0) this.engineFx.remote(ev, st);
     } else if (!(ev.type === 'bossHit' && ev.eng) && !replay) this.feel.onEvent(ev, mine, actor);
+    if (ev.type === 'react' && app.character) markReactions(app.character.id, ev.ext ? [ev.id, 'R6'] : [ev.id]); // ô Cẩm nang hết mờ
     // Tiếng đánh / trúng / nhặt / cảnh báo theo sự kiện (US-AUD-03, hàm thuần `eventSfx`).
     // Vật nhiệm vụ chung đội (PD-475): mọi máy báo HUD vẽ chip "ai nhặt" (HUD tự lọc n=1 / sự kiện không phải nhặt).
     if (ev.type === 'keyTaken' || ev.type === 'questProgress') this.events.emit('teamPickupEv', ev);
