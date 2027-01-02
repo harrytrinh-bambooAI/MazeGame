@@ -1,4 +1,4 @@
-Phiên bản: v1.02 · 2027-01-02
+Phiên bản: v1.03 · 2027-01-02
 
 # 1.0.3 · Phản Ứng Hệ (#17) · User Story + AC Dev-Ready
 
@@ -63,6 +63,8 @@ Quá 6 phản ứng trên màn trong 1 s thì gộp hình, vẫn tính đủ tro
 | AC-103R-3-1 | mẫu `eng` | Phòng 2–6 bé đủ cờ `he` | Hai bé khác hệ đánh một quái | Một phản ứng, mọi máy thấy | vitest snapshot + e2e |
 | AC-103R-3-2 | mẫu `eng` | Có máy thiếu cờ khả năng phản ứng (`hx`) | Bắt đầu ván | Cả ván tắt phản ứng, hệ vẫn theo AC-103E-3 | vitest relay |
 | AC-103R-3-3 | PD-703 | Đổi chủ / vào giữa ván | — | Không nổ lại phản ứng cũ; hệ nhớ mất cùng lắm một lần, không crash | vitest |
+
+> **Bản 3D (PD-1164):** AC-103R-2-1..2-3 chỉ áp cho bản 2D ở 1.0.3. Bản thử 3D chỉ mở bằng `?r3d` trên đường dẫn, không có lối vào trong game; giữ hai hình hệ lúc nổ, phần còn lại làm khi 3D thành bản chơi thật.
 
 ## 4. Hình, giọng
 
@@ -135,3 +137,4 @@ Không còn câu mở.
 
 - v1.01 · 2027-01-02 · (PO) Mia · PD-1086..1089; một bé chơi một mình theo mặc định của Kane. K-260101-262.
 - v1.02 · 2027-01-02 · (PO) Mia · PD-1136 (R3: 2 quái gần nhất, không nối tiếp), PD-1137 (đòn kích nổ được nhớ). K-260101-323.
+- v1.03 · 2027-01-02 · (PO) Mia · PD-1164: bản 3D không cần hình quay, tiếng, viền ở 1.0.3. K-260101-346.

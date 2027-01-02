@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Tài liệu 1.0.3: nhiệm vụ đội chưa mở hiện khoá cả ở bảng nhiệm vụ vùng; tính lại ngày phát hành 1.0.3 (chưa đổi gì trong game).
 - Tài liệu 1.0.3: làm rõ cách hiện phần chưa mở (hình và chữ xám, ổ khoá giữ màu, Hai Đèn không còn bị ẩn, câu nói nào khi có hai lý do) (chưa đổi gì trong game).
 - Tài liệu 1.0.3: phần chưa mở sẽ hiện mờ có ổ khoá, bấm vào nghe lời hẹn hoặc cách mở; làm rõ bốn điểm của yêu cầu Làng mới (chưa đổi gì trong game).
 - Tài liệu 1.0.3: viết yêu cầu cho Làng mới (sàn theo năm vùng, biểu tượng game ở giữa để chọn cổng, năm lối sáng), chốt ba điểm còn treo và tính lại ngày (chưa đổi gì trong game).

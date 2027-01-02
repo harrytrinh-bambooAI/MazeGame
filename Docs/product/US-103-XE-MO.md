@@ -1,4 +1,4 @@
-Phiên bản: v1.03 · 2027-01-02
+Phiên bản: v1.04 · 2027-01-02
 
 # 1.0.3 · Nhiệm vụ đội Mỏ Pha Lê «Xe Mỏ Hộ Tống» · User Story + AC Dev-Ready
 
@@ -60,7 +60,7 @@ Câu thoại lấy nguyên văn từ `story.json` (MQ04-02 mở đầu, SQ-BUON-
 | AC-103M-1-2 | PD-614 | Đội trưởng, mọi bé trong phòng đủ cờ, đã mở Rừng và Mỏ | Chạm thẻ nhiệm vụ đội ở tạo phòng | Có một hàng nút hình vùng (chỉ vùng có nhiệm vụ đội và đội trưởng đã mở); chọn Mỏ thì thẻ đổi thành Xe Mỏ; khách thấy đúng lựa chọn, không tự đổi được; 667×375 và 932×430 không cuộn dọc | e2e hai máy + ảnh |
 | AC-103M-1-3 | PD-528 | Đội trưởng chưa mở Mỏ | Chọn vùng nhiệm vụ đội | Không có nút Mỏ; không chữ «sắp có» | e2e |
 | AC-103M-1-4 | PD-1064 | Khách chưa mở Mỏ hoặc cấp thấp | Đội trưởng bấm 🚀 | Khách vẫn vào, làm được mọi việc và nhận thưởng nhiệm vụ; không mở khoá vùng cho khách | e2e |
-| FC-103M-1-5 | AC-092-7-10 | Cờ `coop` tắt | Mở bảng nhiệm vụ, tạo phòng | Không thấy Xe Mỏ; nhiệm vụ Mỏ cũ chạy như trước, golden không đổi | vitest golden + e2e |
+| FC-103M-1-5 | AC-092-7-10 · PD-1162 | Cờ `coop` tắt | Mở bảng nhiệm vụ, tạo phòng | Xe Mỏ hiện **khoá** (`US-103-PHAN-KHOA` L4, L5, L9), không vào được; nhiệm vụ Mỏ cũ chạy như trước, golden không đổi | vitest golden + e2e |
 | AC-103M-1-6 | PD-1100, 1109 | Chọn Xe Mỏ ở sảnh | Chạm ba hình / 🔊 | Màn phóng to đúng ba hình cách chơi của Xe Mỏ, không thẻ to; in tên và câu «Bạn mở đường ray, bạn canh đường, rồi cùng đưa xe đi!»; đọc tên rồi câu; tắt tiếng thì chữ vẫn có; «Hai Đèn» không đổi | e2e + ảnh |
 
 ### US-103M-2 · Chơi: một, hai, ba và tới sáu bé
@@ -172,3 +172,4 @@ Không còn câu mở.
 - v1.01 · 2027-01-02 · (PO) Mia · PD-1067..1072, 1093: chốt 5 câu, danh hiệu, +AC-103M-4-5, sửa AC-103M-3-8 theo PD-1061. 28 AC. K-260101-262.
 - v1.02 · 2027-01-02 · (PO) Mia · PD-1100..1102, 1109: câu giới thiệu, bỏ thoại mở đầu ở ván đội, thứ tự thưởng rồi ra cổng, +AC-103M-1-6. 29 AC. Lời thu giọng: `VOICE-103.md`. K-260101-275.
 - v1.03 · 2027-01-02 · (PO) Mia · PD-1138: mục 7, số quái phục theo cỡ đội và «ga đầu» theo đường xe. K-260101-323.
+- v1.04 · 2027-01-02 · (PO) Mia · FC-103M-1-5: ẩn đổi thành khoá (PD-1162), K-260101-346.

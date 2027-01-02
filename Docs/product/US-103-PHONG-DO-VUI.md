@@ -1,4 +1,4 @@
-Phiên bản: v1.02 · 2027-01-02
+Phiên bản: v1.03 · 2027-01-02
 
 # 1.0.3 · «Phòng Đố Vui» (#66) · User Story + AC Dev-Ready
 
@@ -49,7 +49,7 @@ Nguồn: `PLAN-100-103.md` v1.14 (#66, cỡ M, Dev FE + QC), PD-626, 630, 758, 8
 | AC-103Q-1-1 | FUN-IDEAS §3 · US-102 mục 6 · Q-1 | Cờ `quiz` bật | Mở danh sách chế độ | Có đúng 1 thẻ Đố Vui: ảnh, icon trước chữ ≤ 3 từ, icon số bé 1–6; chạm chọn được như thẻ khác | e2e + ảnh |
 | AC-103Q-1-2 | US-102 AC-102A-2-1 | Đang xem thẻ | Xem cách chơi | 3 hình không chữ: xoay gương, bật đèn theo số, cả đội ra cổng | soát ảnh |
 | AC-103Q-1-3 | PD-627 · FUN-IDEAS §4 | Cờ `quiz` tắt hoặc `open: false` không có `?quiz` (PD-1119) | Tạo phòng, chơi | Danh sách, tin mạng và game y như trước; golden, bitparity 0 khác biệt | e2e + golden |
-| AC-103Q-1-4 | EST-POST10 §2.3 | Một ghế trong phòng không có mã `quiz` (bản cũ hoặc cờ tắt) | Đội trưởng nhìn thẻ | Thẻ mờ theo đúng luật US-102 cho chế độ mới; `pick.m` không thêm giá trị; máy cũ không lỗi, không mất tin chọn bản đồ | e2e hai bản |
+| AC-103Q-1-4 | EST-POST10 §2.3 · PD-1163 | Đố Vui đã mở trên máy đội trưởng; một ghế không có mã `quiz` (bản cũ hoặc cờ tắt) | Đội trưởng nhìn thẻ, 🚀 | Thẻ Đố Vui vẫn sáng, có màu, không 🔒, chọn được; 🚀 mờ 🔒, dòng bạn đó 🔒🔄 (AC-102A-4-6); không câu hẹn; `pick.m` không thêm giá trị; máy cũ không lỗi, không mất tin chọn bản đồ | e2e hai bản |
 | AC-103Q-1-5 | FUN-IDEAS §3 | 667×375 và 932×430, đủ thẻ chế độ | Mở danh sách | Không cuộn dọc; mọi thẻ tới được (lật trang nếu cần); nút ≥ 44 px; không đè `--sa-*` | e2e đo DOM + ảnh |
 | AC-103Q-1-6 | US-102 AC-102A-4-4 · Q-2 | Bé một mình trong phòng, chọn Đố Vui | Nhìn 🚀 | 🚀 sáng, bấm vào được phòng đố | e2e |
 
@@ -97,3 +97,4 @@ Không còn câu mở.
 - v1.00 · 2027-01-02 · (BA) Celine · bản đầu, thẻ K-260101-292. 23 AC.
 - v1.01 · 2027-01-02 · (PO) Mia · PD-1115..1119; `open: false` tới khi ca đạt. K-260101-293.
 - v1.02 · 2027-01-02 · (PO) Mia · PD-1139: sửa AC-103Q-3-5 (chủ rời thì chuyển chủ). K-260101-323.
+- v1.03 · 2027-01-02 · (PO) Mia · AC-103Q-1-4: «thẻ mờ» nghĩa là 🚀 mờ, không phải thẻ khoá (PD-1163), K-260101-346.
