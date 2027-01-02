@@ -7,6 +7,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Bài kiểm Làng chơi chung: dời được bé ở máy khách và lấy đúng mã phòng (K-260101-430).
 - Bài kiểm Làng: đo viền lối theo tiêu chí mới, thêm lượt ra mê cung rồi về Làng (K-260101-430).
 - Kiểm thử: thêm công tắc `PW_GPU=1` để bài tự động vẽ bằng GPU khi máy bận (mặc định tắt, game không đổi) (K-260101-432).
+- Kiểm thử: bài trình duyệt mới cho luật hai ô vật phẩm (chờ theo loại bình, món còn tác dụng không trừ) và sửa bài hồi bình.
 - Chơi chung: đang mở bảng nhiệm vụ lúc đội thắng thì bảng tự đóng; đang ở góc phụ huynh thì đóng xong mới hiện màn thắng, không còn đè nút.
 - Thêm bài tự kiểm cho 1.0.3: Kích Phép tầng 3, tắt tầng 4, câu thẻ khoá, hình bé theo giới, hệ mặc định tắt (K-260101-444).
 - Lối Phép tầng 3: cứ 2 lần tung chiêu phép kia mới tự bắn; đồng hồ trên góc đếm đúng từng lần, chơi chung hai máy thấy như nhau.
