@@ -3176,7 +3176,9 @@ export class World {
     const h = this.heroes[i];
     if (!h) return false;
     if (!h.removed) return true;
-    return this.time - (this.seatGoneAt.get(i) ?? this.time) < COOP_AWAY_MS;
+    // K-260101-329: máy vừa lên làm chủ chỉ thấy cờ `removed` từ ảnh mạng, chưa có giờ rời → tính từ lần xét đầu (không thì ghế đã rời «còn mặt» mãi).
+    if (!this.seatGoneAt.has(i)) this.seatGoneAt.set(i, this.time);
+    return this.time - this.seatGoneAt.get(i)! < COOP_AWAY_MS;
   }
 
   /** E2-9: bước đội đã (hoặc phải) hạ về dạng một người: đã chốt, hoặc thiếu bé có mặt (n = 1, đội thiếu người, rớt ≥ 5 s). */

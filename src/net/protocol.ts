@@ -169,6 +169,8 @@ export const StartInfo = z.object({
   seed: z.string().min(1).max(64),
   /** 1 chỗ: chủ phòng chơi ván một mình trong lúc giữ chỗ cho bạn đang vắng (K-260101-147). */
   seats: z.array(SeatBase).min(1).max(ROOM_MAX_P6),
+  /** K-260101-329: luật nhiệm vụ đội của ván, chủ phòng chốt lúc Bắt đầu. Máy vào lại không suy được từ cờ của bạn đang vắng / đã rời. Vắng (chủ bản cũ): tự tính. */
+  cq: z.boolean().optional(),
 });
 export type StartInfo = z.infer<typeof StartInfo>;
 
