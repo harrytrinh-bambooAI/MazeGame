@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bản 1.0.3: mở Balo lần đầu không còn ô trống chờ hình bé (hình được nạp sẵn lúc vào chơi).
 - Bản 1.0.3: bật «Giảm chuyển động» trong game thì hiệu ứng trên màn hình cũng tắt như khi bật trong cài đặt máy; quái trúng đòn không còn chớp trắng, chỉ ngả màu cam nhạt đứng yên.
 - Giữ Cổng, Giữ Đèn (bản 1.0.2): đội trưởng mới là bạn vừa vào giữa ván thì máy chưa có trò cũng không còn thấy nút «Về đội» bấm không ăn.
 - Giữ Cổng, Giữ Đèn (bản 1.0.2): phòng chờ không còn hiện ảnh vùng cho đội trưởng lẫn bạn; máy chưa có trò lỡ ván chỉ thấy ⏳, không còn nút «Về đội» bấm không ăn.

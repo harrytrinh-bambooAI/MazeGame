@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AssetManifest } from '@/assets/types';
 import { ATLAS_RES } from '@/assets/atlasRes';
+import type { App } from '@/app/App';
 import { baseAtlas, ensurePair, isLateHero, isPair, pairUrl, withPairs } from '@/assets/pairs';
-import { guardianLike } from '@/domain/character/look';
+import { charAtlas, guardianLike } from '@/domain/character/look';
 import { loadSettings } from '@/app/settings';
 
 export interface SFrame {
@@ -41,8 +42,11 @@ export function loadGroup(group: string): Promise<void> {
         const clips = new Map<string, SFrame[]>();
         // HP-5: cặp đã tải xong nằm ở sổ riêng; lấy đúng đường dẫn đã tải (kèm ?h=).
         const url = (rel: string) => (isPair(group) ? pairUrl(rel) : `assets/${rel}`);
-        for (const a of (isPair(group) ? withPairs(m) : m).atlases.filter((x) => (x.group ?? x.key) === group)) {
-          const j = (await (await fetch(url(a.json[scale]))).json()) as Json;
+        // K-260101-171: mọi tờ json và ảnh của nhóm xin cùng lúc, không tờ nào đợi tờ trước.
+        const pages = (isPair(group) ? withPairs(m) : m).atlases.filter((x) => (x.group ?? x.key) === group);
+        for (const a of pages) void loadImage(url(a.png[scale])).catch(() => {}); // chỉ xin sớm; hỏng thì lúc vẽ xin lại
+        const sheets = await Promise.all(pages.map(async (a) => ({ a, j: (await (await fetch(url(a.json[scale]))).json()) as Json })));
+        for (const { a, j } of sheets) {
           for (const [name, f] of Object.entries(j.frames)) {
             // Sprite: "<clip>/<số khung>"; tranh cảnh/icon: tên trơn = một khung.
             const i = name.lastIndexOf('/');
@@ -125,6 +129,19 @@ function paint(group: string): Promise<boolean> {
     painting.set(group, job);
   }
   return job;
+}
+
+/** K-260101-171: vào chơi thì nạp sẵn hình bé đang chơi (đọc lại khi đổi màn / đổi bé), mở Balo lần đầu không phải chờ. */
+export function warmPlayingHero(app: Pick<App, 'store' | 'character'>) {
+  let seen = '';
+  app.store.subscribe((s) => {
+    const at = `${s.screen} ${s.charId}`;
+    if (at === seen) return;
+    seen = at;
+    const c = s.screen === 'playing' ? app.character : undefined;
+    const group = c && charAtlas(c);
+    if (group && !painted.has(group)) void paint(group);
+  });
 }
 
 /** HP-5 / K-260101-172: nhóm để vẽ ngay. Hình không tải sẵn (cặp, nghề thêm sau) chưa về → hình gốc đúng nghề, chưa có nữa thì Hộ Vệ cùng giới. */
