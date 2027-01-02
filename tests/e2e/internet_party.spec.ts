@@ -150,7 +150,7 @@ test('Internet: khách tự theo bản đồ đội trưởng, 🚀 → vào; v�
   await test.step('C vào phòng đang chơi: ở sảnh dạng chờ ⏳ kèm bản đồ của đội (không phải lỗi)', async () => {
     await typeCode(C, code);
     await expect(C.page.getByTestId('lobby-waiting')).toBeVisible({ timeout: 15_000 });
-    await expect(C.page.getByTestId('lobby-waiting')).toHaveAttribute('data-region', mapA);
+    await expect(C.page.getByTestId('lobby-waiting')).toHaveAttribute('data-region', mapB); // đội trưởng đã đổi sang mapB trước khi 🚀
     await expect(C.page.getByTestId('lobby-error')).toHaveCount(0);
     await expect(C.page.getByTestId('member-status-0')).toHaveText('🟢');
     await expect(C.page.getByTestId('lobby-start')).toHaveCount(0);
