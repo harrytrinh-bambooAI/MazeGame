@@ -5,14 +5,16 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 ## [Chưa phát hành]
 - Sửa lỗi chơi chung: bé đứt mạng hoặc tải lại đúng lúc đội làm xong nhiệm vụ, khi quay lại vẫn nhận thưởng, đúng một lần.
 - Sửa lỗi chơi chung: bạn vừa rớt mạng rồi đội trưởng rớt theo thì đội không còn bị kẹt ở bước cần đúng vai.
+- Nội bộ (bản 1.0.2, Giữ Đèn): thêm bài chơi trọn ván qua sảnh trên 1, 2, 3 máy (rớt mạng, đổi đội trưởng, tải lại, tạm dừng) và phòng có máy thiếu trò hoặc bản 0.9.6; đều đạt.
+- Nội bộ (bản 1.0.2, Giữ Đèn): mở game với `?lamp` thì sảnh có thẻ 💡 Giữ Đèn để chơi thử (tách riêng với `?gate`; không có thì sảnh như cũ).
+- Nội bộ (bản 1.0.2, Giữ Đèn): trong ván, khung máu là Đèn ba mức, có mũi báo phía nhóm quái kế (cả lúc đang đánh), chấm Đèn trên bản đồ nhỏ, khung mờ đi khi trùm ở cửa bị che, lời đọc theo trò Đèn; đã chụp màn thắng, thua và đội 2–3 bé.
+- Nội bộ (bản 1.0.2, Giữ Đèn): trong ván đã thấy Đèn Trụ ba mức, hai đường có mũi chỉ, quái chờ đúng cửa, vòng sáng quanh Đèn, dấu trúng ở mép Đèn và hình Đèn trên đầu quái phá Đèn; Giữ Cổng hiện như cũ, chế độ vẫn khoá (K-260101-241).
+- Nội bộ (bản 1.0.2, Giữ Đèn): màn thắng, thua và câu dẫn trong ván đổi theo trò (hình Đèn Trụ, «Người Giữ Đèn», năm câu mới còn chờ thu giọng); Giữ Cổng như cũ, chế độ vẫn khoá (K-260101-241).
 - Nội bộ (bản 1.0.2, Giữ Đèn): có người chơi giả lập biết vào vòng sáng, chạy về phía có quái và kiểu cả đội dính nhau, cùng bảng đo độ khó; số trong game chưa đổi (K-260101-246).
 - Nội bộ (bản 1.0.2, Giữ Đèn): thắng Giữ Đèn được vàng cố định theo cấp và danh hiệu «Người Giữ Đèn», lần đầu tính riêng với Giữ Cổng, không cộng chỉ số; trò chưa mở cho bé (K-260101-240).
 - Nội bộ (bản 1.0.2, Giữ Đèn): phòng và mạng nhận ván Giữ Đèn theo trò đang chọn; máy có Giữ Cổng mà thiếu Giữ Đèn không vào được ván Đèn, kể cả xin vào giữa ván; trò chưa mở cho bé (K-260101-240).
-- Nội bộ (bản 1.0.2, Giữ Đèn): trong ván đã thấy Đèn Trụ ba mức, hai đường có mũi chỉ, quái chờ đúng cửa, vòng sáng quanh Đèn, dấu trúng ở mép Đèn và hình Đèn trên đầu quái phá Đèn; Giữ Cổng hiện như cũ, chế độ vẫn khoá (K-260101-241).
-- Nội bộ (bản 1.0.2, Giữ Đèn): màn thắng, thua và câu dẫn trong ván đổi theo trò (hình Đèn Trụ, «Người Giữ Đèn», năm câu mới còn chờ thu giọng); Giữ Cổng như cũ, chế độ vẫn khoá (K-260101-241).
 - Giữ Cổng, Giữ Đèn (bản 1.0.2): đội trưởng mới là bạn vừa vào giữa ván thì máy chưa có trò cũng không còn thấy nút «Về đội» bấm không ăn.
 - Giữ Cổng, Giữ Đèn (bản 1.0.2): phòng chờ không còn hiện ảnh vùng cho đội trưởng lẫn bạn; máy chưa có trò lỡ ván chỉ thấy ⏳, không còn nút «Về đội» bấm không ăn.
-- Nội bộ (bản 1.0.2, Giữ Đèn): mở game với `?lamp` thì sảnh có thẻ 💡 Giữ Đèn để chơi thử (tách riêng với `?gate`; không có thì sảnh như cũ).
 - Nội bộ (bản 1.0.2): nếu sau này khai số vàng riêng cho Giữ Đèn thì thưởng sẽ đọc đúng số đó.
 - Giữ Cổng, Giữ Đèn (bản 1.0.2): loại quái và cấp màn theo bé cấp thấp nhất lúc bắt đầu, không theo vùng đội trưởng đang chọn, nên bạn nhỏ không gặp quái quá lạ.
 - Giữ Cổng, Giữ Đèn (bản 1.0.2): bạn dùng máy chưa có trò nối lại lúc đang đếm 3-2-1 không còn làm huỷ lượt đếm.
@@ -21,7 +23,6 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Giữ Cổng, Giữ Đèn (bản 1.0.2): nút chơi lại sau khi thắng không còn đứng im khi trong đội có bạn chưa mở vùng hoặc chưa đủ cấp.
 - Giữ Cổng, Giữ Đèn (bản 1.0.2): đội trưởng chơi lại sau khi thắng không còn kéo bạn dùng máy chưa có trò vào ván; bạn đó ở lại chờ.
 - Giữ Cổng, Giữ Đèn (bản 1.0.2): đội trưởng chơi lại sau khi thắng không còn kéo bạn dùng máy chưa có trò vào ván; bạn đó ở lại chờ.
-- Nội bộ (bản 1.0.2, Giữ Đèn): trong ván, khung máu là Đèn ba mức, có mũi báo phía nhóm quái kế (cả lúc đang đánh), chấm Đèn trên bản đồ nhỏ, khung mờ đi khi trùm ở cửa bị che, lời đọc theo trò Đèn; đã chụp màn thắng, thua và đội 2–3 bé.
 - Nội bộ (bản 1.0.2, Giữ Đèn): có bài kiểm luật trong ván của Đèn: 90 ván thử không con quái nào đứng yên quá 5 giây, kể cả khi bé chạy vòng quanh Đèn hoặc nấp sau Đèn; Đèn che đạn của bé; ngã một lần không làm tắt Đèn (K-260101-240).
 - Nội bộ (bản 1.0.2, Giữ Đèn): có bản đồ Đèn với quái tới từ hai phía, vòng sáng quanh Đèn, sáu chỗ quái đứng đánh và bé vào ván ở bên cạnh Đèn; trò chưa mở cho bé (K-260101-239).
 - Nội bộ (bản 1.0.2, Giữ Đèn): phần lõi của trò giữ đọc bản đồ và số theo từng trò, để làm Giữ Đèn mà Giữ Cổng không đổi (K-260101-239).
