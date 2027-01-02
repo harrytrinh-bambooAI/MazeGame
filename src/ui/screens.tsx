@@ -342,7 +342,7 @@ function JourneysHost({ app, character, onBack }: { app: App; character: Charact
   const region = regions.find((r) => r.id === picked) ?? regions[regions.length - 1] ?? app.content.regionById.get('forest')!;
   if (partyLobby) return <LobbyHost app={app} region={region.id} onClose={() => setPartyLobby(false)} onBackToMaze={fromMaze && active ? () => void app.resumeMaze(character.id) : undefined} />;
   if (raceHub) return <RaceHub app={app} regionId={region.id} onClose={() => setRaceHub(false)} />;
-  return <Journeys app={app} character={character} onBack={onBack} onRace={() => setRaceHub(true)} onParty={() => setPartyLobby(true)} partyLive={partyLive} />;
+  return <Journeys app={app} character={character} onBack={onBack} onRace={() => setRaceHub(true)} onParty={() => void (app.endVillageForLobby() || setPartyLobby(true))} partyLive={partyLive} />;
 }
 
 const fmtPlay = (ms: number) => {

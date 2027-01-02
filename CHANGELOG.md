@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- (1.0.4) Đội trưởng đang ở Làng chung bấm «Cùng bạn»: cả đội về sảnh của phòng để chọn trò khác; chọn 🏡 thì cùng quay lại Làng (K-260101-470).
 - Làng (bản 1.0.3): cổng Đầm Lầy Sương và Thành Cổ Bánh Răng khi đã mở có màu sáng hơn, dễ thấy hơn trên sàn (K-260101-468).
 - Bài kiểm đồng bộ: bé B ở Căn cứ; bé A nhận bản mới sau khi nhập lại ID (K-260101-467).
 - Bài kiểm đồng bộ hai bé / hai máy trong lúc đang ghi, chạy với relay cục bộ (K-260101-467).

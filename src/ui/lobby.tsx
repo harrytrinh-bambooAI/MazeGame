@@ -915,8 +915,8 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
   const faceQ = isLead ? coopQ : coopAt(app.content.coopQuests, leadRegion);
   const roomModes = capModes(app.content.modes, cap).map((m) => coopFace(m, faceQ));
   const readAloud = useStore(app.store, (st) => st.settings.readAloud);
-  // 🌀: vùng bé đã mở (kể cả chỉ một, AC-102A-2-7), thêm 🏡 khi tổ 6.
-  const placeOpts = [...regions, ...(p6 ? app.content.regions.filter((r) => r.id === VILLAGE_REGION) : [])];
+  // 🌀: vùng bé đã mở (kể cả chỉ một, AC-102A-2-7), thêm 🏡 khi tổ 6 hoặc phòng vừa từ làng chung về (K-260101-470).
+  const placeOpts = [...regions, ...(p6 || app.villageRoom === s ? app.content.regions.filter((r) => r.id === VILLAGE_REGION) : [])];
   // US-103-PHAN-KHOA: vùng chưa mở hiện khoá (C2, nói cách mở); nhiệm vụ đội chưa mở thì vùng đó khoá «Phần này…» (L5).
   const maps = app.content.regions.filter((r) => r.levelRange && r.id !== VILLAGE_REGION);
   const shutMaps = maps.filter((r) => !regions.includes(r));

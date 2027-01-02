@@ -690,7 +690,10 @@ export class MazeScene extends Phaser.Scene {
       return;
     }
     this.finished = true;
-    this.app.toast(this.party?.solo ? '😴 Ván nghỉ rồi' : '😴 Đội nghỉ rồi', 'info');
+    const rest = () => this.app.toast(this.party?.solo ? '😴 Ván nghỉ rồi' : '😴 Đội nghỉ rồi', 'info');
+    // K-260101-470 (PD-1217): ván làng chung «quit» = đội trưởng chọn «Cùng bạn» → về sảnh của phòng. Phòng không còn thì báo như cũ.
+    if (why === 'quit' && this.data_.levelId === 'village') return void this.app.villageToLobby(this.data_.charId).then((ok) => void (ok || rest()));
+    rest();
     void this.app.enterVillage(this.data_.charId);
   }
 

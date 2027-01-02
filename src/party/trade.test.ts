@@ -35,6 +35,12 @@ class Net {
   code = 'R';
   /** Trả true = tin bị rớt (mô phỏng mất mạng đúng lúc đó). */
   intercept: ((from: number, to: number, k: string) => boolean) | null = null;
+  private ledgers = new Map<number, NonNullable<TradePort['ledger']>>();
+  private ledger(me: number) {
+    const l = this.ledgers.get(me) ?? new Map();
+    this.ledgers.set(me, l);
+    return l;
+  }
   port(me: number): TradePort {
     return {
       me: () => me,
@@ -55,6 +61,7 @@ class Net {
         void Promise.resolve().then(() => this.apps.get(to)?.forEach((f) => f(me, d)));
       },
       roomCode: () => this.code,
+      ledger: this.ledger(me),
       newId: () => `${this.code}-${++this.ids}`,
       wallNow: () => this.wall,
       after: (ms, fn) => {
@@ -1592,4 +1599,26 @@ describe('K-260101-156 cắt ở mọi bước đổi đồ', () => {
             expect(x.r.v[A]!.commits).toBe(x.r.v[B]!.commits); // cả hai xong, hoặc cả hai không
           });
         }
+});
+
+// K-260101-470: máy chủ phòng dựng lại bộ đổi đồ (làng chung → sảnh) khi một đôi đang giữ chỗ.
+describe('đổi đồ khi chủ phòng rời làng chung về sảnh (K-260101-470)', () => {
+  it('đang giữ chỗ chưa chốt: bộ mới trả lời «dừng», đồ và vàng về đủ, không ai còn treo', async () => {
+    const r = rig();
+    r.net.host = 2;
+    r.net.intercept = (from, _to, k) => from === 0 && k === 'tReady'; // chủ chưa nhận đủ hai «đã giữ»
+    const id = await toCount(r);
+    await r.net.advance(TRADE_COUNT_MS);
+    expect([r.v[0]!.state(id), r.v[1]!.state(id)]).toEqual(['prep', 'prep']);
+    swap(r, 2);
+    r.net.intercept = null;
+    for (let i = 0; i < 3; i++) {
+      r.net.roomChanged();
+      await flush();
+      r.net.wall += 6000;
+      await r.net.advance(6000);
+    }
+    expect([r.v[0]!.state(id), r.v[1]!.state(id)]).toEqual(['void', 'void']);
+    expect([r.v[0]!.hasItem, r.v[1]!.gold]).toEqual([true, 500]);
+  });
 });

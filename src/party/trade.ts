@@ -28,6 +28,9 @@ export function itemKey(w: ItemWire): string {
 }
 
 /** Cổng ra thế giới ngoài (LanSession qua `tradePortFromSession`, hoặc giả trong test). */
+/** Quyết định của chủ phòng cho một giao dịch (trả lời tAsk). */
+export type Decision = { seats: [number, number]; d: 'do' | 'stop'; first?: number; firstDone?: boolean };
+
 export interface TradePort {
   me(): number;
   host(): number;
@@ -45,6 +48,8 @@ export interface TradePort {
   /** Giờ tường (ms, Date.now) — để tính hạn 24 giờ của giao dịch dở. */
   wallNow(): number;
   after(ms: number, fn: () => void): () => void;
+  /** K-260101-470: sổ quyết định của chủ phòng, sống theo PHIÊN: bộ đổi đồ dựng lại (làng ↔ sảnh) vẫn trả lời được tAsk. */
+  ledger?: Map<string, Decision>;
   /** Gọi khi phòng đổi (người ra/vào, đổi host, đổi pha). Trả hàm huỷ. */
   onRoom(fn: () => void): () => void;
   onApp(fn: (from: number, d: AppMsg) => void): () => void;
@@ -136,7 +141,7 @@ interface Local {
 export class TradeEngine {
   private deals = new Map<string, Deal>();
   /** Quyết định đã biết. `do`: `first` = bên được mời, commit TRƯỚC; bên kia chỉ được tDo sau khi `first` báo tDone (`firstDone`). */
-  private decisions = new Map<string, { seats: [number, number]; d: 'do' | 'stop'; first?: number; firstDone?: boolean }>();
+  private decisions: Map<string, Decision>;
   private locals = new Map<string, Local>();
   /** Lời đề nghị mình vừa gửi, chưa có id (host chưa trả lời). */
   private pendingOffer: { to: number; give: TradeSide; want: TradeSide } | null = null;
@@ -153,6 +158,7 @@ export class TradeEngine {
     private vault: TradeVault,
     private content: Content,
   ) {
+    this.decisions = port.ledger ?? new Map();
     this.wasHost = port.me() === port.host();
     this.lastHost = port.host();
     this.lastCode = port.roomCode?.();
@@ -172,7 +178,11 @@ export class TradeEngine {
   close() {
     this.closed = true;
     for (const o of this.offs) o();
-    for (const d of this.deals.values()) d.cancel();
+    for (const d of this.deals.values()) {
+      d.cancel();
+      // Chưa phát tDo thì chưa ai được chốt → ghi «dừng» để hai bé đang giữ chỗ hỏi lại là được trả đồ.
+      if (d.stage === 'prep') this.decisions.set(d.id, { seats: [d.a, d.b], d: 'stop' });
+    }
     this.deals.clear();
   }
 
@@ -742,6 +752,8 @@ export class TradeEngine {
   }
 }
 
+const LEDGERS = new WeakMap<object, Map<string, Decision>>();
+
 /** Cổng thật từ phiên chơi chung: tin đi qua `sendApp`/`onApp`, phòng đổi qua `subscribe`. `extra` = nối thêm điều kiện của UI (công tắc phụ huynh, đang đếm 3-2-1). */
 export function tradePortFromSession(
   s: Pick<LanSession, 'room' | 'sendApp' | 'onApp' | 'subscribe' | 'connState'>,
@@ -749,7 +761,10 @@ export function tradePortFromSession(
 ): TradePort {
   let n = 0;
   const rand = extra.rand ?? Math.random;
+  const ledger = LEDGERS.get(s) ?? new Map<string, Decision>();
+  LEDGERS.set(s, ledger);
   return {
+    ledger,
     me: () => s.room.me,
     host: () => s.room.host,
     roomCode: () => s.room.code ?? 'room',

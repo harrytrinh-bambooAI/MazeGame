@@ -820,6 +820,7 @@ export class App {
     this.endParty();
     this.partySeq++;
     this.party = ctx;
+    this.villageRoom = null;
     ctx.session.play(charId); // K-260101-307: thưởng của ván thuộc nhân vật vào màn
     const d = globalThis.document;
     if (d && typeof window !== 'undefined') this.partyLife = watchPageLifecycle(ctx.session, d, window, () => d.hidden);
@@ -938,6 +939,31 @@ export class App {
     mapFull.close();
     infoCard.close();
     friendPick.close();
+  }
+
+  /** K-260101-470: phòng đã đi từ làng chung về sảnh → sảnh đó cho chọn lại 🏡 (AC-102A-4-10). Quên khi vào ván kế. */
+  villageRoom: LanSession | null = null;
+
+  /**
+   * K-260101-470 (PD-1217): đội trưởng đang ở làng chung chọn «Cùng bạn» → kết ván làng cho cả đội.
+   * Mọi máy nhận tin qua `onPartyEnd('quit')` rồi tự về sảnh (`villageToLobby`). Khách / một mình / đang trong ván: false, giữ đường cũ.
+   */
+  endVillageForLobby(): boolean {
+    const host = this.party?.host;
+    if (!host || this.store.get().levelId !== 'village') return false;
+    host.end('quit');
+    return true;
+  }
+
+  /** Đóng bảng đang mở, dựng làng riêng (giữ phòng) rồi mở sảnh của phòng. false = phòng không còn. */
+  async villageToLobby(charId: string): Promise<boolean> {
+    this.closeVillageOverlays();
+    await this.enterVillage(charId);
+    if (!this.lobbySess) return false;
+    this.villageRoom = this.lobbySess;
+    this.store.set({ partyAutoOpen: true });
+    this.openJourneys();
+    return true;
   }
 
   /** Hồ sơ + tóm tắt nhân vật đang chọn cho phòng giữ lại (đi trong một tin `hello`). */
