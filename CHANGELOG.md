@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Thêm ca kiểm nhập lại ID, gói lưu lớn và máy bản cũ ghi đè cho 1.0.3.
 - Chuẩn bị sẵn kế hoạch kiểm theo lô cho bản ứng viên 1.0.3.
 - Cập nhật ca kiểm 1.0.3: ngón sát mép ô vật phẩm, phòng 3 bé, kết quả kiểm mới nhất.
 - Chia ca kiểm thành 1.0.3 và 1.0.4, có kế hoạch chạy theo lô cho 1.0.3.
