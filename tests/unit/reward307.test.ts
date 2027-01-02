@@ -130,6 +130,23 @@ describe('K-307', () => {
       expect(await k.granted()).toEqual([]);
     });
 
+    it('bé vào GIỮA ván cũng là chủ thưởng: đổi nhân vật không nhận lại (K-312 S-1)', async () => {
+      const k = await device();
+      const who = [undefined, undefined, k.id] as (string | undefined)[];
+      const r = await rig(who, undefined, true);
+      await k.app.playParty(r.ctx[2]!, k.id);
+      rewards(r);
+      await r.tick(20);
+      expect(paid(r, 2)).toEqual(TYPES);
+      who[2] = k.sib;
+      await r.reload(2);
+      await k.app.playParty(r.ctx[2]!, k.sib);
+      await r.tick(10);
+      expect(paid(r, 2)).toEqual([]);
+      await win(r);
+      expect(paid(r, 2)).toEqual([]);
+    });
+
     it('vẫn nhân vật cũ tải lại giữa ván: nhận bù như trước', async () => {
       const k = await device();
       const r = await rig([undefined, k.id]);
@@ -207,6 +224,25 @@ describe('K-307', () => {
       expect(isHost(r.sessions[1]!)).toBe(true);
       await k.app.collectLate(s);
       expect(await k.granted()).toEqual([...KEYS].sort());
+    });
+
+    it('bé thiếu thưởng lên làm chủ: nhận cả thưởng nhiệm vụ đội (K-312 S-2)', async () => {
+      const k = await device();
+      const r = await rig([undefined, k.id]);
+      r.cut(1);
+      rewards(r);
+      for (const seat of [0, 1, 2]) tryAll(r.world(0), seat);
+      await r.tick(10);
+      await r.drop(1);
+      await win(r);
+      await r.drop(0);
+      r.sessions[0]!.conn.stop();
+      const s = await r.reload(1);
+      await hostGone(r, 1);
+      expect(isHost(s)).toBe(true);
+      await k.app.collectLate(s);
+      await flush();
+      expect(await k.granted()).toContain('story:coop_forest');
     });
 
     it.each([1, 2])('chỉ rớt mạng (màn chơi còn), máy %i lên làm chủ: bé vẫn nhận thưởng và tin thắng', async (to) => {

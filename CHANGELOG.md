@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa lỗi chơi chung: bé vào giữa ván rồi tải lại và đổi nhân vật thì nhân vật mới không nhận lại thưởng của bạn trước.
+- Sửa lỗi chơi chung: bé lên làm đội trưởng sau khi đội thắng vẫn nhận đủ thưởng nhiệm vụ đội.
 - Sửa lỗi chơi chung: tải lại trang rồi mở "Chơi cùng" ngay từ màn đầu tiên vẫn nhận đủ thưởng, vào đúng nhân vật đã chơi ván đó.
 - Sửa lỗi chơi chung: tải lại giữa ván rồi đổi sang nhân vật khác thì nhân vật đó không nhận lại thưởng mà bạn trước đã nhận.
 - Sửa lỗi chơi chung: thắng Giữ Cổng / Giữ Đèn rồi tải lại trang vẫn nhận vàng và danh hiệu, đúng một lần.

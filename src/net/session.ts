@@ -351,10 +351,11 @@ export class LanSession {
           if (d.k !== 'need' && d.k !== 'end' && d.k !== 'seat') return;
         }
         if (m.from === this.room.host && d?.k === 'end' && (!d.g || d.g === this.done?.g)) this.owed = false;
+        // K-260101-307: mình vừa lên chủ ở sảnh thì sổ và dấu nhiệm vụ đến từ bạn giữ nó (tin phải mang `g`, dưới đây so đúng ván của mình).
+        const fromTeam = m.from === this.room.host || (this.room.me === this.room.host && this.room.phase === 'lobby' && d?.k === 'end' && !!d.g);
         // N3: chỉ bé ngồi từ lúc dựng đúng ván đó (`base.s`); bé vào sau không nhận (AC 4-4).
-        if (m.from === this.room.host && d?.k === 'end' && d.q && this.resumed && this.room.phase === 'lobby' && this.base?.s && (!d.g || d.g === this.base.game)) this.missed = [...d.q];
-        // K-260101-307: mình vừa lên chủ ở sảnh thì sổ đến từ bạn giữ nó; `keepResult` chỉ nhận khi `g` đúng ván của mình.
-        if (d?.k === 'end' && d.rw && (m.from === this.room.host || (this.room.me === this.room.host && this.room.phase === 'lobby'))) this.keepResult(d, d.rw, inMatch, team);
+        if (fromTeam && d?.k === 'end' && d.q && this.resumed && this.room.phase === 'lobby' && this.base?.s && (!d.g || d.g === this.base.game)) this.missed = [...d.q];
+        if (fromTeam && d?.k === 'end' && d.rw) this.keepResult(d, d.rw, inMatch, team);
         if (m.from === this.room.host && d?.k === 'start' && d.g && this.done) {
           if (this.gameId(d.g) !== this.done.g) this.owed = false;
           else if (this.owed) {
@@ -527,7 +528,7 @@ export class LanSession {
         const n = lateAt ?? g.seats.length;
         const i = party.indexOf(this.room.me);
         this.fresh = game;
-        this.base = { game, n, ...(i >= 0 && i < n && !this.room.swaps?.[i] ? { s: true, i, ...(this.who ? { w: this.who } : {}) } : {}) };
+        this.base = { game, n, ...(i >= 0 && i < n && !this.room.swaps?.[i] ? { s: true, i } : {}), ...(this.who ? { w: this.who } : {}) };
         this.exHosts.clear();
       }
     }
@@ -812,7 +813,7 @@ export class LanSession {
   play(charId: string) {
     this.who = charId;
     const b = this.base;
-    if (!b?.s) return;
+    if (!b) return; // bé vào giữa ván (không có `s`) cũng là chủ thưởng mình nhận trực tiếp
     if (this.fresh === b.game) b.w = charId;
     else if (b.w && b.w !== charId) b.x = true;
     this.fresh = undefined;
