@@ -2222,7 +2222,8 @@ export class App {
         run.regionId = region.id;
       }
     }
-    await this.service.backupNow().catch(() => {});
+    // K-260101-409: thưởng đã ghi xong; bản sao lưu chạy sau để bé thấy kết quả ngay. Tắt app giữa chừng thì lần mở sau sao lưu bù (`init`).
+    void this.service.backupNow().catch(() => {});
     if (this.run !== run) return; // đã sang ván khác (về Làng): thưởng đã ghi, không đè bảng lên
     this.store.set({ screen: 'victory', summary: { ...run } });
     // US-M4X-33: thanh tẩy Rồng + Đèn Trụ cuối → cảnh kết thúc tuyến chính (một lần; bảng thắng nằm dưới, hiện ra khi xong/bỏ qua).

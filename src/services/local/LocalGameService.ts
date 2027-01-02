@@ -123,7 +123,11 @@ export class LocalGameService implements GameService {
       if (mark?.broken) await this.storage.setMeta(restoredKey(c.id), { at: mark.at });
     }
     if (!upgradeUnsaved) await this.storage.setMeta('saveVersion', SAVE_VERSION);
-    if ((await this.storage.readBackups()).length === 0 && data.characters.length) await this.backupNow();
+    const saved = (await this.storage.readBackups()).reduce((m, b) => Math.max(m, b.at), 0);
+    if (!data.characters.length) return;
+    if (!saved) await this.backupNow();
+    // K-260101-409: có nhân vật đổi sau bản sao mới nhất (app tắt trước khi sao lưu xong) → sao lưu bù, không giữ màn mở app.
+    else if (data.characters.some((c) => c.updatedAt > saved)) void this.backupNow().catch(() => {});
   }
 
   /**
@@ -256,7 +260,16 @@ export class LocalGameService implements GameService {
     if (await this.isAutoRestored(charId)) await this.storage.setMeta(restoredKey(charId), 0);
   }
 
-  async backupNow() {
+  private backupTail: Promise<unknown> = Promise.resolve();
+
+  /** Các lượt sao lưu xếp hàng: hai lượt chồng nhau sẽ chọn cùng một chỗ ghi. Lượt lỗi không chặn lượt sau. */
+  backupNow(): Promise<void> {
+    const run = this.backupTail.then(() => this.writeBackupCopy());
+    this.backupTail = run.catch(() => {});
+    return run;
+  }
+
+  private async writeBackupCopy() {
     if (this.trial) return;
     const backups = await this.storage.readBackups();
     const newest = backups.sort((a, b) => b.at - a.at)[0];
