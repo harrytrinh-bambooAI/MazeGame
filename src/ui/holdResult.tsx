@@ -57,7 +57,7 @@ function Board({ app, end }: { app: App; end: HoldEnd }) {
     if (going || !charId) return;
     if (!end.won) return app.holdRetry?.();
     if (busy) return;
-    const r = holdReplay(app.keptLobby, mode, party.region);
+    const r = holdReplay(app.keptLobby, mode);
     if (r !== 'solo') return;
     setGoing(true);
     void app.play(charId, levelId ?? undefined);

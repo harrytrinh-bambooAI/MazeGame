@@ -71,12 +71,11 @@ export function buildNextStart(room: RoomView, level: string, lv: number, seed: 
 }
 
 /**
- * 🔁 ở bảng THẮNG của hai trò giữ. `room` = đã gửi lệnh vào ván qua phòng; `solo` = không có phòng, App tự mở màn; `none` = chưa làm được.
+ * 🔁 ở bảng THẮNG của hai trò giữ. `room` = đã gửi lệnh vào ván qua phòng (một bé cũng vậy: phòng còn, bạn gõ mã vẫn vào);
+ * `solo` = không còn phòng, App tự mở màn; `none` = chưa làm được (khách, đang nối lại).
+ * Không dùng `nextState`: trò giữ mở sẵn cho mọi cấp (PD-882) nên không xét tin `elig` của mê cung thường.
  */
-export function holdReplay(s: LanSession | null, mode: string, region: string): 'room' | 'solo' | 'none' {
-  const st = s ? nextState(s.room, region, true) : { kind: 'solo' as const };
-  if (st.kind === 'solo') return 'solo';
-  // Trò giữ mở sẵn cho mọi cấp (PD-882): không xét tin `elig` của mê cung thường.
-  if (st.kind === 'guest') return 'none';
-  return s!.replayHold(mode) ? 'room' : 'none';
+export function holdReplay(s: LanSession | null, mode: string): 'room' | 'solo' | 'none' {
+  if (!s || s.room.me < 0) return 'solo';
+  return s.replayHold(mode) ? 'room' : 'none';
 }

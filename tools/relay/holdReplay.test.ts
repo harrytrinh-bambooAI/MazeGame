@@ -37,7 +37,7 @@ async function rig(mode: Mode) {
   const win = async (s: LanSession = h) => (s.backToLobby(), await pass(0.2));
   /** Nút 🔁 ở bảng thắng. */
   const again = async (s: LanSession = h) => {
-    const r = holdReplay(s, mode, 'forest');
+    const r = holdReplay(s, mode);
     await pass(0.2);
     return r;
   };
@@ -69,5 +69,19 @@ describe.each(['gate', 'lamp'] as const)('🔁 sau thắng · %s', (mode) => {
     expect(await m.again()).toBe('room');
     expect(m.h.room).toMatchObject({ phase: 'started', party: [0, 1] });
     expect(friend.room.phase).toBe('started');
+  });
+
+  it('lỗi 3: một bé chơi một mình bấm 🔁 thì phòng vẫn còn, bạn gõ mã vẫn vào được', async () => {
+    const m = await rig(mode);
+    await m.go();
+    const code = m.h.room.code!;
+    const first = m.h.room.startInfo!.seed;
+    await m.win();
+    expect(await m.again()).toBe('room');
+    expect(m.h.room).toMatchObject({ phase: 'started', party: [0], code });
+    expect(m.h.room.startInfo!.seed).not.toBe(first);
+    const friend = await m.add();
+    expect(friend.room).toMatchObject({ code, waiting: true });
+    expect(friend.room.error).toBeFalsy();
   });
 });
