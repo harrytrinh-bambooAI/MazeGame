@@ -19,24 +19,19 @@ test('mốc thưởng hiện đủ ở 667, 932, iPad', async ({ page }) => {
     for (const [w, h] of [[667, 375], [932, 430], [1180, 820]] as const) {
       await page.setViewportSize({ width: w, height: h });
       await page.waitForTimeout(500);
-      if (!(await page.getByTestId('set-tip').isVisible())) await page.locator('[data-testid=bag-item]:has([data-testid=item-set-mark])').first().click();
+      if (!(await page.getByTestId('set-row').isVisible())) await page.locator('[data-testid=bag-item]:has([data-testid=item-set-mark])').first().click();
+      // #62: bảng mốc gọn sẵn, chạm dòng bộ mới mở (bảng cuộn trong khung nên không còn dạng rút gọn).
+      if (!(await page.getByTestId('set-tip').isVisible())) await page.getByTestId('set-row').click();
       const tip = page.getByTestId('set-tip');
       await expect(tip).toBeVisible();
       const at = `${set} ${w}x${h}`;
-      await expect
-        .poll(() => tip.evaluate((el) => {
-          const top = el.closest('.detail')!.querySelector('.actions')!.getBoundingClientRect().top;
-          return Math.max(...[...el.querySelectorAll('.sb-row')].map((r) => r.getBoundingClientRect().bottom)) - top;
-        }), { message: `${at}: mốc cuối khuất dưới hàng nút` })
-        .toBeLessThanOrEqual(1);
       const m = await tip.evaluate((el) => ({
         rows: el.querySelectorAll('.sb-row').length,
-        dots: el.querySelectorAll('.std u').length,
         font: Math.min(...[...el.querySelectorAll('.sb-row, .sb-row *')].map((e) => parseFloat(getComputedStyle(e).fontSize))),
         clip: Math.max(...[...el.querySelectorAll('.sb-row')].map((r) => r.scrollWidth - r.clientWidth)),
         btn: Math.min(...[...el.closest('.detail')!.querySelectorAll('.actions button')].map((b) => b.getBoundingClientRect().height)),
       }));
-      expect(m.rows === 6 || (h <= 500 && m.rows >= 1 && m.dots === 6), `${at}: ${m.rows} mốc, ${m.dots} chấm`).toBe(true);
+      expect(m.rows, `${at}: ${m.rows} mốc`).toBe(6);
       expect(m.font, at).toBeGreaterThanOrEqual(12);
       expect(m.clip, `${at}: chữ bị cắt ngang`).toBeLessThanOrEqual(1);
       expect(m.btn, at).toBeGreaterThanOrEqual(44);

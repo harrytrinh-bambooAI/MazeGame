@@ -138,11 +138,11 @@ for (const size of SIZES) {
       await show(page, { items: [f.worn, sel], equipment: eq });
       await click('[data-testid=bag-item]');
       await check(name, phone);
-      // AC-KM-1: điện thoại có ◀ ≥ 44 px ở góc phải khung.
+      // AC-KM-1 + #57: điện thoại có ✖ ≥ 44 px ở góc TRÁI ngăn (NGAN-GON-103).
       if (phone) {
         const back = (await page.getByTestId('detail-back').boundingBox())!;
         const pane = (await page.getByTestId('detail-pane').boundingBox())!;
-        if (back.width < 43.5 || back.height < 43.5 || pane.x + pane.width - back.x - back.width > 16) bad.push(`${name}: ◀ sai cỡ / chỗ`);
+        if (back.width < 43.5 || back.height < 43.5 || back.x - pane.x > 16) bad.push(`${name}: ✖ sai cỡ / chỗ`);
       }
     }
     if (await page.getByTestId('detail-back').isVisible()) await click('[data-testid=detail-back]');

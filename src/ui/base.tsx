@@ -18,9 +18,10 @@ import type { CraftResult } from '@/domain/commands/craftCommands';
 import { recipesFor, recipeStatus, WORKSHOP_FLAG, type RecipeStatus } from '@/domain/craft/craft';
 import { BAG_GROUPS, bagCounts, isRecommended, querySales, queryEquipment, queryStacks, type EquipmentFilter } from '@/domain/inventory/query';
 import { compareEquip, equipPowerDelta } from '@/domain/autoequip/autoequip';
-import { EquipCompareBox } from './equipCompare';
+import { EquipCompareBox, SetDeltaLines } from './equipCompare';
+import { DtScroll, PowerChip, SetRow } from './itemDetail';
 import { statValue } from './statText';
-import { SetBenefits, SetChip, SetTierMark } from './setBenefits';
+import { SetBenefits, SetTierMark } from './setBenefits';
 import { OutfitMark, OutfitNote, outfitClasses } from './outfitMark';
 import { boundIds, characterStats, equipmentBonuses, equippedItems, SET_TIER_LIVE, setTierOfRarity, shieldLocked, wornSlotOf, type SetStatus } from '@/domain/items/equipment';
 import { unlockedSet, unlockLevel, unlockReady } from '@/domain/character/skills';
@@ -135,22 +136,56 @@ export function BaseScreen({ app, inMaze }: { app: App; inMaze: boolean }) {
   );
 }
 
-/** Cột chi tiết bên phải; màn nhỏ: tấm trượt phủ lên danh sách khi đã chọn món, có nút quay lại (D6). */
+/** #57: điện thoại ngang (667, 932) — chi tiết là ngăn phủ từ phải; màn máy tính giữ cột riêng (PD-1126). */
+function useDrawer(): boolean {
+  const land = usePhoneLand();
+  const wide = useMedia860();
+  return land && !wide;
+}
+
+/** Khung «Chạm một món»: ngăn (điện thoại ngang) · cột luôn hiện (máy tính) · tấm trượt có nút quay lại (màn dưới 600 px). */
 function DetailCol({ compact, open, onClose, empty, children }: { compact: boolean; open: boolean; onClose: () => void; empty: string; children: preact.ComponentChildren }) {
   const land = usePhoneLand();
+  const drawer = useDrawer();
+  const ref = useRef<HTMLElement>(null);
+  // AC-103G-57-3: đóng xong, focus về đúng món đang chọn (viền chọn vẫn giữ).
+  const close = () => {
+    const root = ref.current?.closest('.base-body');
+    onClose();
+    if (root) setTimeout(() => root.querySelector<HTMLElement>('.bag-item.selected, .item-line.selected, .doll-slot.chosen')?.focus(), 0);
+  };
+  const covering = open && (drawer || (compact && !land));
   useEffect(() => {
-    if (!compact || !open || land) return;
-    // Esc / nút Quay lại trên tấm đóng tấm trước (không đóng cả balo).
+    if (!covering) return;
+    // Esc / nút quay lại tay cầm đóng ngăn trước (không đóng cả Balo).
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       e.preventDefault();
       e.stopImmediatePropagation();
-      onClose();
+      close();
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [compact, open, onClose, land]);
-  // Điện thoại ngang: chi tiết luôn nằm cột phải (không phủ lên danh sách), nút hành động dính đáy.
+  }, [covering, onClose]);
+  // Món đang focus nằm dưới ngăn (Balo: lưới bị khoá) hoặc vừa biến mất → đưa focus vào nút đầu của ngăn cho phím / tay cầm.
+  useEffect(() => {
+    if (!drawer || !open) return;
+    const a = document.activeElement;
+    if (a && a !== document.body && !a.closest('[inert]')) return;
+    (ref.current?.querySelector<HTMLElement>('.actions [data-nav]') ?? ref.current?.querySelector<HTMLElement>('[data-nav]'))?.focus();
+  });
+  if (drawer) {
+    if (!open) return null;
+    return (
+      <section class="col detail-col pane drawer" data-testid="detail-pane" role="region" aria-label="Chi tiết món" ref={ref}>
+        <button class="btn drawer-x" data-nav data-testid="detail-back" aria-label="Đóng chi tiết" onClick={close}>
+          ✖
+        </button>
+        {children}
+      </section>
+    );
+  }
+  // Máy tính: cột riêng, luôn hiện.
   if (land) {
     return (
       <section class="col detail-col pane" data-testid="detail-pane">
@@ -161,8 +196,8 @@ function DetailCol({ compact, open, onClose, empty, children }: { compact: boole
   if (compact) {
     if (!open) return null;
     return (
-      <section class="col detail-col sheet" data-testid="detail-sheet">
-        <button class="btn ghost sheet-back" data-nav data-testid="detail-back" onClick={onClose}>
+      <section class="col detail-col sheet" data-testid="detail-sheet" ref={ref}>
+        <button class="btn ghost sheet-back" data-nav data-testid="detail-back" onClick={close}>
           ‹ Quay lại danh sách
         </button>
         {children}
@@ -170,6 +205,15 @@ function DetailCol({ compact, open, onClose, empty, children }: { compact: boole
     );
   }
   return <section class="col detail-col">{open ? children : <p class="muted">{empty}</p>}</section>;
+}
+
+/** Món đang chọn (viền giữ nguyên sau khi đóng ngăn) và ngăn đang mở hay không. */
+function usePick() {
+  const [selId, setSelId] = useState<string | null>(null);
+  const [shown, setShown] = useState(false);
+  const pick = useCallback((id: string | null) => (setSelId(id), setShown(id !== null)), []);
+  const hide = useCallback(() => setShown(false), []);
+  return { selId, shown, pick, hide };
 }
 
 // ---------------------------------------------------------------- Balo
@@ -232,11 +276,38 @@ function powerDelta(app: App, view: NonNullable<ReturnType<typeof useChar>>, it:
   return equipPowerDelta(app.content, view.character, view.items, it, CLASS_KIT_LIVE, SET_TIER_LIVE) ?? undefined;
 }
 
-/** IN-44: bảng so với món đang mặc cùng ô (Balo + Cửa hàng; món cửa hàng = offer, id = offerId). Không hiện khi chính món đang mặc. */
-function compareBox(app: App, view: NonNullable<ReturnType<typeof useChar>>, it: Readonly<ItemRecord> | OfferRecord) {
+/** IN-44: so với món đang mặc cùng ô (Balo + Cửa hàng; món cửa hàng = offer, id = offerId). Chính món đang mặc thì không so. */
+function compareOf(app: App, view: NonNullable<ReturnType<typeof useChar>>, it: Readonly<ItemRecord> | OfferRecord) {
   const item = ('id' in it ? it : { ...it, id: it.offerId }) as Readonly<ItemRecord>;
   if (view.character.equipment[item.slot] === item.id) return null;
-  return <EquipCompareBox itemId={item.id} c={compareEquip(app.content, view.character, view.items, item, CLASS_KIT_LIVE, SET_TIER_LIVE)} statName={(k) => statName(app, k)} />;
+  return { itemId: item.id, c: compareEquip(app.content, view.character, view.items, item, CLASS_KIT_LIVE, SET_TIER_LIVE) };
+}
+
+/** #62: phần đầu khung chi tiết — hình + tên + «độ hiếm · loại · cấp», rồi chip Chiến lực và bảng so (món đang mặc thì không có). */
+function DetailTop({ app, item, icon, extra, cmp }: { app: App; item: { templateId: string; slot: SlotId; rarity: ItemRecord['rarity']; level: number }; icon: preact.ComponentChildren; extra?: string; cmp: ReturnType<typeof compareOf> }) {
+  const r = app.content.rarityById.get(item.rarity)!;
+  const w = app.content.weaponTypes.get(app.content.itemTemplates.get(item.templateId)?.weaponType ?? ('' as never));
+  const name = itemName(app.content, item as ItemRecord);
+  return (
+    <>
+      <div class="detail-head">
+        <span class="dt-ico" style={{ '--rc': r.color }}>{icon}</span>
+        <div class="detail-title">
+          <h3 class={name.length > 18 ? 'long' : ''} style={{ color: r.color }}>{name}</h3>
+          <p class="muted dt-sub">
+            <RarityBadge content={app.content} rarity={item.rarity} /> · {w ? `${w.name} ${w.hands} tay` : app.content.slots.find((s) => s.id === item.slot)?.name} · Cấp {item.level}
+            {extra}
+          </p>
+        </div>
+      </div>
+      {cmp && (
+        <div class="dt-top">
+          <PowerChip c={cmp.c} />
+          <EquipCompareBox itemId={cmp.itemId} c={cmp.c} statName={(k) => statName(app, k)} setLines={false} />
+        </div>
+      )}
+    </>
+  );
 }
 
 /** 🧥 Mặc đồ tốt nhất ngay trong Balo (EQ-AUTO-03). Công tắc Tự mặc đồ nằm ở Cài đặt (IN-12). */
@@ -424,9 +495,9 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
   const [group, setGroup] = useState<string>(app.hintReturn ? 'book' : 'equipment');
   const [filter, setFilter] = useState<EquipmentFilter>({ sort: 'newest' });
   const [limit, setLimit] = useState(PAGE);
-  const [selId, setSelId] = useState<string | null>(null);
+  const { selId, shown, pick: pickItem, hide } = usePick();
   const [setOpen, setSetOpen] = useState(false);
-  const wide = useMedia860();
+  const drawer = useDrawer();
   const counts = bagCounts(view);
   const worn = equippedItems(c, view.items);
   const stats = characterStats(app.content, { ...c, classKit: CLASS_KIT_LIVE, setTier: SET_TIER_LIVE }, view.items);
@@ -448,23 +519,12 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
   const best = bonuses.sets.reduce((m, s) => Math.max(m, s.pieces), 0);
     const slotName = filter.slot ? app.content.slots.find((s) => s.id === filter.slot)?.name ?? '' : '';
   const showSet = setOpen && !sel && best > 0;
-  const showSheet = !wide && ((!!sel && (group === 'equipment' || group === 'favorite')) || showSet);
-  const pick = (id: string | null) => (setSelId(id), setSetOpen(false));
-  const closeSheet = () => (setSelId(null), setSetOpen(false));
-  useEffect(() => {
-    if (!showSheet) return;
-    // Esc đóng tấm chi tiết trước (không đóng cả balo).
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      closeSheet();
-    };
-    window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
-  }, [showSheet]);
+  const showItem = shown && !!sel && (group === 'equipment' || group === 'favorite');
+  const detailOpen = showItem || showSet;
+  const pick = (id: string | null) => (pickItem(id), setSetOpen(false));
+  const closeSheet = useCallback(() => (hide(), setSetOpen(false)), []);
   return (
-    <div class="base-body bag-doll-body" data-testid="bag-body">
+    <div class="base-body bag-doll-body drawer-host" data-testid="bag-body">
       <PaperDoll
         app={app}
         c={c}
@@ -479,20 +539,20 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
         setPieces={best > 0 ? `⭐ ${best}/6` : ''}
         setInfo={bonuses.sets}
         setOpen={showSet}
-        onSetToggle={() => (setSetOpen(!showSet), setSelId(null))}
+        onSetToggle={() => (setSetOpen(!showSet), pickItem(null))}
         onWorn={(it) => (setGroup('equipment'), pick(it.id), setFilter({ ...filter, slot: undefined }))}
         onEmpty={(slot) => (setGroup('equipment'), pick(null), setFilter({ ...filter, slot: filter.slot === (slot === 'ring2' ? 'ring' : slot) ? undefined : slot === 'ring2' ? 'ring' : slot }))}
       />
-      <section class="col bag-right">
-        {!showSheet && <nav class="bag-groups-row" data-testid="bag-groups">
+      <section class="col bag-right" inert={drawer && detailOpen}>
+        <nav class="bag-groups-row" data-testid="bag-groups">
           {BAG_GROUPS.filter((g) => g.id !== 'pet' && g.id !== 'quest').map((g) => (
-            <button key={g.id} class={`chip ${group === g.id ? 'selected' : ''}`} data-nav aria-label={g.name} title={g.name} onClick={() => (setGroup(g.id), setSelId(null))}>
+            <button key={g.id} class={`chip ${group === g.id ? 'selected' : ''}`} data-nav aria-label={g.name} title={g.name} onClick={() => (setGroup(g.id), pickItem(null))}>
               <span class="gi"><Icon atlas="icons_ui" frame={GROUP_FRAME[g.id] ?? 'bag_gear'} size={30} /></span>
               <small>{counts[g.id]}</small>
             </button>
           ))}
-        </nav>}
-        {page && !showSheet && (
+        </nav>
+        {page && (
           <>
             <div class="bag-grid" data-testid="bag-list">
               {page.items.length === 0 && <BagEmpty group={group} />}
@@ -548,20 +608,10 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
         {group === 'book' && <SkillBooksPanel app={app} inMaze={inMaze} />}
         {(group === 'consumable' || group === 'material' || (group === 'book' && !CLASS_KIT_LIVE)) && <StackList app={app} group={group} inMaze={inMaze} />}
         {group === 'sold' && <SalesList app={app} />}
-        {showSheet && (sel || showSet) && (
-          <section class="col detail-col pane bag-sheet" data-testid="detail-pane">
-            <button class="btn ghost sheet-back" data-nav data-testid="detail-back" aria-label="Quay lại" onClick={closeSheet}>
-              ◀
-            </button>
-            {sel ? <ItemDetail app={app} item={sel} /> : <div class="detail set-detail" data-testid="set-detail"><SetBenefits app={app} sets={bonuses.sets} /></div>}
-          </section>
-        )}
       </section>
-      {wide && (
-        <DetailCol compact open={!!sel || showSet} onClose={closeSheet} empty="">
-          {sel ? <ItemDetail app={app} item={sel} /> : showSet && <div class="detail set-detail" data-testid="set-detail"><SetBenefits app={app} sets={bonuses.sets} /></div>}
-        </DetailCol>
-      )}
+      <DetailCol compact open={detailOpen} onClose={closeSheet} empty="">
+        {showItem && sel ? <ItemDetail app={app} item={sel} /> : showSet && <div class="detail set-detail" data-testid="set-detail"><SetBenefits app={app} sets={bonuses.sets} /></div>}
+      </DetailCol>
     </div>
   );
 }
@@ -742,7 +792,10 @@ function ItemDetail({ app, item }: { app: App; item: Readonly<ItemRecord> }) {
   const wslot = wornSlotOf(c, item);
   const current = worn.get(wslot ?? item.slot);
   const isWorn = !!wslot;
-  const t = app.content.itemTemplates.get(item.templateId);
+  // #62: bảng mốc đóng mặc định; đổi món thì gọn lại (khoá theo id món).
+  const [openSet, setOpenSet] = useState<string | null>(null);
+  const set = SET_TIER_LIVE && item.setId ? tipSet(app, view, item) : null;
+  const cmp = compareOf(app, view, item);
   const keep = protection(app.content, c, view.items, item);
   useEffect(() => {
     if (item.isNew) void app.cmd('item.setFlags', { itemIds: [item.id], isNew: false });
@@ -764,35 +817,25 @@ function ItemDetail({ app, item }: { app: App; item: Readonly<ItemRecord> }) {
     await app.cmd('item.sell', { itemIds: [item.id], confirm: rare });
   };
   return (
-    <div class="detail">
-      <div class="detail-head">
-        <Sparkle on={item.sparkle}>
-          <Icon atlas="icons_items" frame={itemIconFrame(app.content, item)} size={64} />
-        </Sparkle>
-        <div class="detail-title">
-          <h3 style={{ color: app.content.rarityById.get(item.rarity)!.color }}>{itemName(app.content, item)}</h3>
-          <RarityBadge content={app.content} rarity={item.rarity} />
-          <p class="muted">
-            {app.content.slots.find((s) => s.id === item.slot)?.name}
-            {t?.weaponType ? ` · ${app.content.weaponTypes.get(t.weaponType)?.name} (${app.content.weaponTypes.get(t.weaponType)?.hands === 2 ? '2 tay' : '1 tay'})` : ''} · Cấp yêu cầu {item.level}
-            {item.setId ? ` · Bộ ${app.content.sets.get(item.setId)?.name ?? ''}` : ''}
+    <div class="detail dt">
+      <DetailTop app={app} item={item} cmp={cmp} icon={<Sparkle on={item.sparkle}><Icon atlas="icons_items" frame={itemIconFrame(app.content, item)} size={44} /></Sparkle>} />
+      {set && <SetRow app={app} s={set} open={openSet === item.id} onToggle={() => setOpenSet(openSet === item.id ? null : item.id)} />}
+      <DtScroll key={item.id}>
+        {set && openSet === item.id && (
+          <div class="set-tip" data-testid="set-tip">
+            <SetBenefits app={app} sets={[set]} />
+          </div>
+        )}
+        {cmp && <SetDeltaLines c={cmp.c} />}
+        {item.level > c.level && (
+          <p class="warn">
+            Bạn đang cấp {c.level}. Món này được giữ trong balo để dùng sau.
           </p>
-        </div>
-      </div>
-      {SET_TIER_LIVE && item.setId && (
-        <div class="set-tip" data-testid="set-tip">
-          <SetBenefits app={app} sets={[tipSet(app, view, item)]} fit />
-        </div>
-      )}
-      {item.level > c.level && (
-        <p class="warn">
-          Bạn đang cấp {c.level}. Món này được giữ trong balo để dùng sau.
-        </p>
-      )}
-      <OutfitNote c={c} classes={outfit} />
-      <StatsBlock app={app} item={item} compareTo={!isWorn ? current : undefined} />
-      {!isWorn && current && <p class="muted small more-text">So với {itemName(app.content, current)} đang mặc.</p>}
-      {compareBox(app, view, item)}
+        )}
+        <OutfitNote c={c} classes={outfit} />
+        <StatsBlock app={app} item={item} compareTo={!isWorn ? current : undefined} />
+        {!isWorn && current && <p class="muted small more-text">So với {itemName(app.content, current)} đang mặc.</p>}
+      </DtScroll>
       <div class="row wrap actions">
         {isWorn ? (
           <button class="btn" data-nav onClick={() => void app.cmd('item.unequip', { slot: wslot ?? item.slot })}>Tháo ra</button>
@@ -1022,30 +1065,14 @@ interface ShopStateView {
   pins: OfferRecord[];
 }
 
-/** So sánh cửa hàng, dòng Bộ: nấc/mốc TRƯỚC → SAU khi mặc món này (mũi tên xanh tăng, đỏ giảm). */
-function ShopSetLine({ app, view, offer }: { app: App; view: NonNullable<ReturnType<typeof useChar>>; offer: OfferRecord }) {
-  const cmp = compareEquip(app.content, view.character, view.items, { ...offer, id: offer.offerId } as unknown as ItemRecord, CLASS_KIT_LIVE, SET_TIER_LIVE);
-  const { before, after } = cmp.setLine ?? {};
-  if (!cmp.setLine) return null;
-  const order = app.content.setTiers.tierOrder;
-  const score = (s: SetStatus | null | undefined) => (s ? s.active.reduce((a, k) => a + 1 + order.indexOf(s.tiers?.[k] ?? order[0]!), 0) : 0);
-  const d = score(after) - score(before);
-  return (
-    <p class="set-cmp" data-testid="shop-set-cmp" data-delta={d > 0 ? 'up' : d < 0 ? 'down' : 'same'} aria-label={`Bộ ${cmp.setLine.name}`}>
-      <span aria-hidden="true">⭐</span>
-      <SetChip app={app} s={before ?? null} />
-      <b class={`arr ${d > 0 ? 'up' : d < 0 ? 'down' : ''}`} aria-hidden="true">{d > 0 ? '▲' : d < 0 ? '▼' : '→'}</b>
-      <SetChip app={app} s={after ?? null} />
-    </p>
-  );
-}
-
-function ShopTab({ app }: { app: App }) {
+export function ShopTab({ app }: { app: App }) {
   const view = useChar(app)!;
   const c = view.character;
   const [opened, setOpened] = useState(false);
-  const [selId, setSelId] = useState<string | null>(null);
+  const { selId, shown, pick, hide } = usePick();
+  const drawer = useDrawer();
   const [sub, setSub] = useState<'offers' | 'pins' | 'counter'>('offers');
+  const [openSet, setOpenSet] = useState<string | null>(null);
   const compact = useCompact();
   const land = usePhoneLand();
   useEffect(() => {
@@ -1062,9 +1089,11 @@ function ShopTab({ app }: { app: App }) {
   );
   const all = [...shop.offers, ...shop.pins];
   const sel = all.find((o) => o.offerId === selId);
+  const set = SET_TIER_LIVE && sel?.setId ? tipSet(app, view, sel) : null;
+  const cmp = sel ? compareOf(app, view, sel) : null;
   const pinned = (o: OfferRecord) => shop.pins.some((p) => p.offerId === o.offerId);
   return (
-    <div class="base-body">
+    <div class={`base-body${drawer ? ' drawer-host drawer-body' : ''}`}>
       <section class={`col list-col wide${land ? ' shop-land' : ''}`}>
         {land && (
           <nav class="tabs small shop-subtabs" data-testid="shop-subtabs">
@@ -1094,7 +1123,7 @@ function ShopTab({ app }: { app: App }) {
               app={app}
               item={o}
               selected={o.offerId === selId}
-              onPick={() => setSelId(o.offerId)}
+              onPick={() => pick(o.offerId)}
               extra={
                 <span class="tags">
                   {o.purchased ? <em class="tag">Đã bán</em> : <b class="price">{fmt(o.price)}</b>}
@@ -1120,7 +1149,7 @@ function ShopTab({ app }: { app: App }) {
                 app={app}
                 item={o}
                 selected={o.offerId === selId}
-                onPick={() => setSelId(o.offerId)}
+                onPick={() => pick(o.offerId)}
                 extra={land ? <b class="price">{fmt(o.price)}</b> : <small>{sp.missing > 0 ? `Bạn có ${fmt(sp.have)} / ${fmt(sp.price)} vàng — còn thiếu ${fmt(sp.missing)}` : `Đủ vàng · ${fmt(o.price)}`}</small>}
               />
             );
@@ -1145,24 +1174,24 @@ function ShopTab({ app }: { app: App }) {
         </div>
         </>}
       </section>
-      <DetailCol compact={compact} open={!!sel} onClose={() => setSelId(null)} empty="Chọn một món để xem chi tiết. Đóng rồi mở lại cửa hàng sẽ có hàng mới.">
+      <DetailCol compact={compact} open={shown && !!sel} onClose={hide} empty="Chọn một món để xem chi tiết. Đóng rồi mở lại cửa hàng sẽ có hàng mới.">
         {sel && (
-          <div class="detail">
-            <div class="detail-head">
-              <Icon atlas="icons_items" frame={itemIconFrame(app.content, sel)} size={64} />
-              <div class="detail-title">
-                <h3 style={{ color: app.content.rarityById.get(sel.rarity)!.color }}>{itemName(app.content, sel)}</h3>
-                <RarityBadge content={app.content} rarity={sel.rarity} />
-                <p class="muted">Cấp yêu cầu {sel.level}{sel.level > c.level ? ` · bạn đang cấp ${c.level}` : ''}</p>
-              </div>
-            </div>
-            <StatsBlock app={app} item={sel} compareTo={equippedItems(c, view.items).get(sel.slot)} />
-            {SET_TIER_LIVE && sel.setId && <ShopSetLine app={app} view={view} offer={sel} />}
-            {compareBox(app, view, sel)}
+          <div class="detail dt">
+            <DetailTop app={app} item={sel} cmp={cmp} extra={sel.level > c.level ? ` · bạn đang cấp ${c.level}` : ''} icon={<Icon atlas="icons_items" frame={itemIconFrame(app.content, sel)} size={44} />} />
+            {set && <SetRow app={app} s={set} open={openSet === sel.offerId} onToggle={() => setOpenSet(openSet === sel.offerId ? null : sel.offerId)} />}
+            <DtScroll key={sel.offerId}>
+              {set && openSet === sel.offerId && (
+                <div class="set-tip" data-testid="set-tip">
+                  <SetBenefits app={app} sets={[set]} />
+                </div>
+              )}
+              {cmp && <SetDeltaLines c={cmp.c} />}
+              <StatsBlock app={app} item={sel} compareTo={equippedItems(c, view.items).get(sel.slot)} />
+            </DtScroll>
             <p class="price-line more-text">
               Giá <b class="gold">{fmt(sel.price)}</b> vàng
             </p>
-            <div class="row wrap actions">
+            <div class="row wrap actions two">
               <button
                 class="btn primary"
                 data-nav
@@ -1233,10 +1262,11 @@ function RuneCraft({ app }: { app: App }) {
 }
 
 
-function CraftTab({ app }: { app: App }) {
+export function CraftTab({ app }: { app: App }) {
   const view = useChar(app)!;
   const c = view.character;
-  const [selId, setSelId] = useState<string | null>(null);
+  const { selId, shown, pick, hide } = usePick();
+  const drawer = useDrawer();
   const [variant, setVariant] = useState<string | undefined>(undefined);
   const [forge, setForge] = useState<ForgeItem | null>(null);
   const compact = useCompact();
@@ -1275,12 +1305,12 @@ function CraftTab({ app }: { app: App }) {
   const sel = statuses.find((s) => s.recipe.id === selId);
   const regions = [...new Set([...app.content.materials.values()].map((m) => m.regionId))];
   return (
-    <div class="base-body">
+    <div class={`base-body${drawer ? ' drawer-host drawer-body' : ''}`}>
       <section class="col list-col wide">
         <h3>Công thức</h3>
         <div class="item-list" data-testid="recipes">
           {statuses.map((s) => (
-            <button key={s.recipe.id} class={`item-line ${s.recipe.id === selId ? 'selected' : ''} ${s.unlocked ? '' : 'dim'}`} data-nav onClick={() => setSelId(s.recipe.id)}>
+            <button key={s.recipe.id} class={`item-line ${s.recipe.id === selId ? 'selected' : ''} ${s.unlocked ? '' : 'dim'}`} data-nav onClick={() => pick(s.recipe.id)}>
               <Icon atlas="icons_items" frame={itemIconFrame(app.content, s.output)} size={36} />
               <span class="grow">
                 <b style={{ color: app.content.rarityById.get(s.output.rarity)!.color }}>{itemName(app.content, s.output)}</b>
@@ -1315,7 +1345,7 @@ function CraftTab({ app }: { app: App }) {
           })}
         </div>
       </section>
-      <DetailCol compact={compact} open={!!sel} onClose={() => setSelId(null)} empty="Chọn công thức để xem nguyên liệu và kết quả trước khi chế tạo.">
+      <DetailCol compact={compact} open={shown && !!sel} onClose={hide} empty="Chọn công thức để xem nguyên liệu và kết quả trước khi chế tạo.">
         {sel && (
           <div class="detail split">
             {/* BUG-H-17: nội dung cuộn trong khung riêng, nút Chế tạo nằm dưới khung (không đè dòng chỉ số cuối). */}

@@ -13,15 +13,9 @@ button.doll-set { background: #0b0a19cc; border: 2px solid var(--gold); border-r
 .stm.none { opacity: .5 }
 .stc { display: inline-flex; align-items: center; gap: 3px; vertical-align: middle }
 .stc > b { font-size: 13px; color: var(--text) }
-.std { display: inline-flex; gap: 2px }
-.std u { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--tc, #888); background: transparent; opacity: .5; text-decoration: none }
-.std u.on { background: var(--tc, #fff); opacity: 1 }
 .sb-need { font-size: 12px; opacity: .8; margin-left: auto; white-space: nowrap }
 .sb-row .stm { height: 16px; min-width: 16px; font-size: 12px; padding: 0 }
 .il-setmark { position: absolute; left: 3px; bottom: 3px; pointer-events: none }
-.set-cmp { display: flex; align-items: center; gap: 6px; margin: 6px 0; font-size: 13px }
-.set-cmp .arr.up { color: #4cf06a }
-.set-cmp .arr.down { color: #ff5a5a }
 .bag-item .il-setmark.tile { left: -4px; top: -4px; bottom: auto }
 .bag-item .il-setmark .stm { height: 16px; min-width: 16px; font-size: 10px; padding: 0 2px }
 button.doll-set { flex-direction: column; justify-content: center; gap: 2px; padding: 2px 3px }

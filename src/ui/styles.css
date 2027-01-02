@@ -3418,8 +3418,6 @@ html[data-pad-nav] [data-nav]:focus {
   .detail-col.pane .detail .stats-list { font-size: 14px; gap: 2px 14px; }
   .detail-col.pane .detail .stats-list li { min-height: 20px; line-height: 20px; }
   .detail-col.pane .detail .actions { grid-auto-rows: 44px; gap: 6px; }
-  /* BUG-R3-02: thẻ bộ (set-tip) + khung so sánh thêm từ 0.8.0 đứng SAU chỉ số → chỉ số luôn thấy đủ, phần phụ cuộn trong khung */
-  .detail-col.pane .detail .set-tip, .detail-col.pane .detail .eq-cmp { order: 1; }
   /* S99-17 (PD-820): số + mũi tên so sánh luôn cùng dòng; nhãn dài tự xuống dòng trong ô của nó. */
   .detail-col.pane .detail .stats-list li { flex-wrap: nowrap; column-gap: 4px; align-items: center; }
   .detail-col.pane .detail .stats-list li span { flex: 1 1 0; min-width: 0; }
@@ -3479,11 +3477,6 @@ body:has(.jn-sub) .reload-chip { display: none; }
 
 /* K-251231-878: điện thoại ngang — mọi hàng chỉ số thấy đủ khi chưa cuộn (tới 7 hàng khi so với món đang mặc). Không đổi cỡ chữ, nút vẫn 44 px. */
 @media (min-width: 600px) and (max-height: 500px) {
-  /* Balo: lời "chưa đủ cấp" xuống sau chỉ số. Tấm chi tiết (< 860 px, rộng 340): 4 nút chung một hàng, ◀ nằm ở góc đầu khung. */
-  .bag-doll-body .detail-col.pane .detail .warn { order: 1; }
-  .bag-doll-body .bag-sheet > .detail .actions { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: auto; }
-  .bag-doll-body .bag-sheet > .sheet-back { position: absolute; top: 4px; right: 8px; margin: 0; z-index: 2; }
-  .bag-doll-body .bag-sheet .detail-head { padding-right: 52px; }
   /* Cửa hàng: "Thiếu … vàng" dài thì xuống dòng trong nút 44 px, không cắt chữ. */
   .detail-col.pane .detail .actions .btn[data-testid='buy'] { white-space: normal; }
   /* Lò Rèn: 3 chip hướng chế một hàng (icon trên chữ) thay vì 3 hàng đẩy mất tên món và hàng chỉ số. */
