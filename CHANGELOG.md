@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Sửa ca kiểm Làng: đo lối trên kiểu Nhà Cây và đổi mục tiêu khi đang ở Làng.
 - Ca kiểm ô vật phẩm trên iPad, chế độ nào cấm bình / giày / đồ, Balo khi chơi chung (chưa chạy); lịch 1.0.3 nay 533 ca chặn
 - Ca kiểm tách lượt chờ bình máu / năng lượng, món còn tác dụng không trừ, Làng không trừ đồ (chưa chạy); lịch 1.0.3 nay 523 ca chặn
 - Ca kiểm đội trưởng mất sóng ở bảng thắng, sàn Đầm và cổng khoá (chưa chạy); lịch 1.0.3 nay 496 ca chặn
