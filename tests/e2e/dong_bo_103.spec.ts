@@ -68,7 +68,21 @@ async function setup(browser: Browser) {
   await M2.page.evaluate(() => (window.__mca!.app as any).syncAccounts());
   await reload(M2.page);
   await expect.poll(() => serverGold(idA), { timeout: 60_000, message: 'máy chủ nhận bản bé A của máy 2' }).toBe(510);
+  // «đang chơi bé B ở Căn cứ»: đồng bộ chỉ ghi đè ở sảnh / Căn cứ, không giữa ván.
+  await M1.page.evaluate(() => (window.__mca!.app as any).openBase((window.__mca!.app as any).store.get().charId));
+  await M1.page.waitForFunction(() => window.__mca!.app.store.get().screen === 'base');
   return { M1, M2, idA, idB };
+}
+
+/** Bé B còn đủ; bé A: phiên trên máy 1 đã bị máy 2 thay («mỗi ID một phiên») nên bé chọn lại A và nhập ID thì nhận bản mới. */
+async function openA(page: Page, idA: string, n: number) {
+  await expect.poll(() => kids(page), { message: 'bé B còn đủ, không nhân đôi bé' }).toContain(`Na:${n}`);
+  console.log(`bé A trên máy 1 trước khi nhập lại ID: ${JSON.stringify(await kids(page))}`);
+  await page.getByTestId('continue').filter({ hasText: 'Kem' }).click();
+  await expect(page.getByTestId('id-login'), 'bé A bị máy khác thay phiên: hỏi lại ID').toBeVisible();
+  for (const c of idA) await page.getByTestId(`id-key-${c}`).click();
+  await page.waitForFunction(() => window.__mca?.app.character?.name === 'Kem');
+  await expect.poll(() => kids(page), { timeout: 90_000, message: 'A đúng bản máy 2, B đủ, không nhân đôi' }).toEqual(['Kem:510', `Na:${n}`]);
 }
 
 /** Bé B ghi dồn trong `ms`; `during` chạy xen giữa. Trả về số vàng đã ghi được. */
@@ -84,7 +98,7 @@ async function busy(page: Page, ms: number, during: (n: number) => Promise<unkno
 
 test('TC-103S-2-2 hai bé một máy: đồng bộ tự chạy trong lúc bé B ghi liên tục 2 phút; bé B không mất việc, bé A nhận bản mới', async ({ browser }) => {
   test.setTimeout(600_000);
-  const { M1, M2, idB } = await setup(browser);
+  const { M1, M2, idA, idB } = await setup(browser);
   const gets: number[] = [];
   M1.page.on('request', (r) => void (r.url().includes('/api/accounts/') && gets.push(Date.now())));
   const t0 = Date.now();
@@ -94,8 +108,9 @@ test('TC-103S-2-2 hai bé một máy: đồng bộ tự chạy trong lúc bé B 
   expect(calls, 'đồng bộ tự chạy trong lúc ghi').toBeGreaterThan(0);
   expect(await M1.page.evaluate(() => window.__mca!.app.character!.gold), 'bé B đủ mọi việc trước khi tải lại').toBe(n);
   await reload(M1.page);
-  await expect.poll(() => kids(M1.page), { timeout: 90_000, message: 'sau tải lại: B đủ, A bản mới, không nhân đôi' }).toEqual(['Kem:510', `Na:${n}`]);
+  await openA(M1.page, idA, n);
   await expect.poll(() => serverGold(idB), { timeout: 90_000, message: 'máy chủ có bản bé B' }).toBe(n);
+  expect(await serverGold(idA), 'bản bé A trên máy chủ không bị máy 1 đè').toBe(510);
   expect(M1.errors, '0 lỗi console').toEqual([]);
   await M1.ctx.close();
   await M2.ctx.close();
@@ -112,7 +127,7 @@ test('TC-103S-2-3 hai máy: máy 1 đồng bộ trong lúc bé B đang ghi; bé 
   await M1.page.evaluate(() => (window.__mca!.app as any).syncAccounts());
   expect(await M1.page.evaluate(() => window.__mca!.app.character!.gold), 'không việc nào của bé B bị nuốt').toBe(n);
   await reload(M1.page);
-  await expect.poll(() => kids(M1.page), { timeout: 90_000, message: 'A đúng bản máy 2, B đủ, không nhân đôi' }).toEqual(['Kem:510', `Na:${n}`]);
+  await openA(M1.page, idA, n);
   await expect.poll(() => serverGold(idB), { timeout: 90_000 }).toBe(n);
   expect(await serverGold(idA), 'bản bé A trên máy chủ không bị máy 1 đè').toBe(510);
   expect(M1.errors, '0 lỗi console').toEqual([]);
