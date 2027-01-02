@@ -5,6 +5,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 ## [Chưa phát hành]
 - Nội bộ (bản 1.0.2, Giữ Đèn): có người chơi giả lập biết vào vòng sáng, chạy về phía có quái và kiểu cả đội dính nhau, cùng bảng đo độ khó; số trong game chưa đổi (K-260101-246).
 - Thêm 12 hình «cách chơi» cho bốn nhiệm vụ đội mới (Xe Mỏ Hộ Tống, Cầu Gãy, Tường Đổi Chỗ, Gương Nhật Nguyệt): việc cần làm, chia vai, lúc thắng. Hình chưa nối vào màn chọn (K-260101-274).
+- Nội bộ (bản 1.0.3, nhiệm vụ đội): nối hình vật nhiệm vụ Xe Mỏ, Cầu Gãy, Tường Đổi Chỗ, Gương Nhật Nguyệt: vật đã bật đổi hình chứ không biến mất, xe gương, cầu gãy thành cầu liền, đứng yên khi giảm chuyển động; bốn nhiệm vụ chưa mở cho bé (K-260101-276).
 - Nội bộ (bản 1.0.3, nhiệm vụ đội): vẽ xong hình Xe Mỏ, Cầu Gãy, Tường Đổi Chỗ, Gương Nhật Nguyệt và huy hiệu bốn vai, chưa nối vào màn chơi; mũ trùm Sát Thủ ở tranh chọn trò và icon chiêu cũng bỏ hai chóp nhọn (K-260101-263).
 - Bé đổi sang Hộ Vệ, Dược Sĩ, Sát Thủ: đứng nhìn ngang cầm búa, nồi, vuốt thì vũ khí ngả ra trước, không che mặt nữa (16 cặp); Kem làm Sát Thủ có mũ tím sáng hơn, tách rõ khỏi áo (K-260101-125).
 - Mũ trùm Sát Thủ thành mũ tròn, bỏ hai chóp nhọn giống tai mèo (cả hình nhân vật và chân dung); ba đám băng của chiêu băng mốc 50 (gậy) xếp lại cho khỏi giống trái tim; bỏ hình trái tim không dùng (K-260101-151).
