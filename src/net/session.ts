@@ -2,7 +2,7 @@
 import { LanConnection, type ConnState, type WebSocketCtor } from './connection';
 import { z } from 'zod';
 import { Code, CLS2_FLAG, CLS3_FLAG, CLS4_FLAG, COOP_FLAG, ENG_FLAG, G6_FLAG, HOLD_LEVEL, HOLD_MODES, LAN_PATH, MAX_MEMBERS, P6_FLAG, PROTOCOL_VERSION_P6, RSEAT_FLAG, ROOM_MAX_P6, SOC_FLAG, VILLAGE_REGION, parseAppMsg, Seat, type AppMsg, type ClientMsg, type RoomPick, type SeatBase, type SeatSummary, type StartInfo } from './protocol';
-import { canJoinMatch, canStart, holdMatch, hostGroup, initialRoom, joinCount, lacksMode, holdStage, type HoldStage, planCount, reduceRoom, regionOf, seatSlot, type ModeRules, type RoomEvent, type RoomView, soloMatch, vacate } from './room';
+import { canJoinMatch, canStart, holdMatch, hostGroup, initialRoom, joinCount, lacks, matchNeed, holdStage, type HoldStage, pickNeed, planCount, reduceRoom, regionOf, seatSlot, type CoopNeed, type ModeRules, type RoomEvent, type RoomView, soloMatch, vacate } from './room';
 import type { HeroProfile } from './protocol';
 
 /** Nơi nhớ chỗ ngồi để "↩ Về đội" (localStorage; rỗng/lỗi thì bỏ qua). */
@@ -19,11 +19,11 @@ const SavedSeat = z.object({
   at: z.number(),
   roster: z.array(z.object({ seat: Seat, cls: z.string().max(24), g: z.enum(['m', 'f']) })).max(ROOM_MAX_P6),
   /** K-260101-16: số ghế lúc bắt đầu của ván `game` (mã phòng + mê cung + hạt giống). Bản cũ / số hỏng: bỏ qua, vẫn về đội. */
-  base: z.object({ game: z.string().max(200), n: z.number().int().min(1).max(ROOM_MAX_P6) }).optional().catch(undefined),
+  base: z.object({ game: z.string().max(200), n: z.number().int().min(1).max(ROOM_MAX_P6), s: z.boolean().optional() }).optional().catch(undefined),
   /** US-102: bản đồ + chế độ đang chọn của máy này (giữ qua lần tải lại). */
   pick: z.object({ r: z.string().min(1).max(24), lv: z.number().int().optional(), m: z.enum(['s', 'f']).optional(), d: z.enum(['hard', 'very_hard']).optional(), md: z.string().min(1).max(24).optional() }).optional().catch(undefined),
   /** K-199 L-3: ván mình làm chủ đã xong mà chưa chắc relay / đội đã nghe (tải lại trang vẫn gửi bù). */
-  done: z.object({ g: z.string().max(200), why: z.enum(['win', 'quit']), r: z.string().max(24).nullable(), party: z.array(Seat).max(ROOM_MAX_P6) }).optional().catch(undefined),
+  done: z.object({ g: z.string().max(200), why: z.enum(['win', 'quit']), r: z.string().max(24).nullable(), party: z.array(Seat).max(ROOM_MAX_P6), q: z.array(z.string().max(64)).max(8).optional() }).optional().catch(undefined),
 });
 export type SavedSeat = z.infer<typeof SavedSeat>;
 
@@ -71,6 +71,8 @@ export interface SessionOptions {
   holdStages?: readonly HoldStage[];
   /** US-102: số bé tối thiểu / tối đa theo trò. */
   rules?: ModeRules;
+  /** TECH-103: bảng nhiệm vụ đội → cờ máy bạn phải có (lớp mạng không đọc content nên sảnh đưa vào). */
+  quests?: readonly CoopNeed[];
   /** Cờ `cls2` (0.9.6, S96-07, mặc định TẮT): bật thì báo cờ `cls2` trong `hello.f`. Tắt = y như 0.9.5. */
   cls2?: boolean;
   /** Cờ `cls4` (0.9.8, KT-1, mặc định TẮT): bật thì báo cờ `cls4` trong `hello.x`. Tắt = tin `hello` không có khoá `x`. */
@@ -194,9 +196,10 @@ export class LanSession {
     return this.view;
   }
   set room(v: RoomView) {
-    this.view = this.rules && !v.rules ? { ...v, rules: this.rules } : v;
+    this.view = (this.rules && !v.rules) || (this.quests && !v.quests) ? { ...v, rules: this.rules, ...(this.quests ? { quests: this.quests, own: [...(this.coop ? [COOP_FLAG] : []), ...this.modes] } : {}) } : v;
   }
   private rules: ModeRules | undefined;
+  private quests: readonly CoopNeed[] | undefined;
   readonly conn: LanConnection;
   private listeners = new Set<() => void>();
   /** K-879: ghế trong nhóm của ván mà bé đã rời hẳn. `room.party` còn giữ số đó, relay có thể cấp lại cho bé mới. Hết ván thì quên. */
@@ -247,8 +250,8 @@ export class LanSession {
     return `${this.room.code}|${start.level}|${start.seed}`;
   }
   /** Chủ phòng sắp phát `end` (gọi TRƯỚC khi gửi): nhớ kết quả phòng khi tin không tới nơi. */
-  ended(why: 'win' | 'quit', start: { level: string; seed: string }) {
-    this.done = { g: this.gameId(start), why, r: this.room.playRegion, party: [...this.room.party] };
+  ended(why: 'win' | 'quit', start: { level: string; seed: string }, q: readonly string[] = []) {
+    this.done = { g: this.gameId(start), why, r: this.room.playRegion, party: [...this.room.party], ...(q.length ? { q: q.slice(0, 8) } : {}) };
     this.owed = true;
     this.persist();
   }
@@ -309,6 +312,7 @@ export class LanSession {
     this.modes = opts.modes ?? [];
     this.holdStages = opts.holdStages ?? [];
     this.rules = opts.rules;
+    this.quests = opts.quests;
     this.cls2 = opts.cls2 === true;
     this.cls4 = opts.cls4 === true;
     this.cls3 = opts.cls3 === true;
@@ -338,6 +342,8 @@ export class LanSession {
           if (d.k !== 'need' && d.k !== 'end' && d.k !== 'seat') return;
         }
         if (m.from === this.room.host && d?.k === 'end' && (!d.g || d.g === this.done?.g)) this.owed = false;
+        // N3: chỉ bé ngồi từ lúc dựng đúng ván đó (`base.s`); bé vào sau không nhận (AC 4-4).
+        if (m.from === this.room.host && d?.k === 'end' && d.q && this.resumed && this.room.phase === 'lobby' && this.base?.s && (!d.g || d.g === this.base.game)) this.missed = [...d.q];
         if (m.from === this.room.host && d?.k === 'start' && d.g && this.done) {
           if (this.gameId(d.g) !== this.done.g) this.owed = false;
           else if (this.owed) {
@@ -505,7 +511,9 @@ export class LanSession {
     if (phase === 'started' && g) {
       const game = `${code}|${g.level}|${g.seed}`;
       if (this.base?.game !== game) {
-        this.base = { game, n: lateAt ?? g.seats.length };
+        const n = lateAt ?? g.seats.length;
+        const i = party.indexOf(this.room.me);
+        this.base = { game, n, ...(i >= 0 && i < n && !this.room.swaps?.[i] ? { s: true } : {}) };
         this.exHosts.clear();
       }
     }
@@ -667,8 +675,8 @@ export class LanSession {
    */
   get canReturn(): boolean {
     const r = this.room;
-    const md = r.waitMd ?? r.picks[r.host]?.md;
-    if (md && HOLD_MODES.includes(md) && !this.modes.includes(md)) return false;
+    const need = r.waitNeed ?? pickNeed(r);
+    if (need && !this.modes.includes(need) && !(need === COOP_FLAG && this.coop)) return false;
     return this.played && !this.owed && r.phase === 'lobby' && r.waiting && !!r.members.find((m) => m.seat === r.host)?.f?.includes(RSEAT_FLAG);
   }
   /** «↩ Về đội»: gửi tin `ready` sẵn có, chủ phòng đưa vào như khi bé bấm ✔ lời mời. */
@@ -756,8 +764,16 @@ export class LanSession {
   sendApp(d: AppMsg, to?: number | '*' | 'all'): boolean {
     // Chưa ở trong phòng (đang xem sảnh) thì relay trả `bad` → bé thấy «⚠️ Lỗi». Hồ sơ / bản đồ đã nhớ trong máy, vào phòng sẽ gửi.
     if (this.room.phase === 'browsing') return false;
-    const msg: ClientMsg = { t: 'm', d, ...(to === undefined ? {} : { to }) };
+    // TECH-103 N3: tin `end` của ván đã xong (kể cả mọi lần gửi bù) mang thêm dấu nhiệm vụ đã đủ bước; máy bản cũ bỏ qua khoá lạ.
+    const q = d.k === 'end' && d.why === this.done?.why && (d.g ? d.g === this.done.g : this.owed) ? this.done.q : undefined;
+    const msg: ClientMsg = { t: 'm', d: q ? ({ ...d, q } as AppMsg) : d, ...(to === undefined ? {} : { to }) };
     return this.conn.send(msg);
+  }
+
+  /** N3: dấu trong `end` tới khi máy tải lại trang không còn màn chơi (ván đã đóng): sảnh lấy một lần rồi trao thưởng. */
+  private missed: string[] = [];
+  takeMissed(): string[] {
+    return this.missed.splice(0);
   }
 
   /** Nghe tin giữa ván từ bạn khác (`from` = chỗ trong phòng). Trả hàm hủy. */
@@ -848,11 +864,14 @@ export class LanSession {
   replayHold(mode: string): boolean {
     const room = this.room;
     if (room.me !== room.host) return false;
-    return this.startWith({ ...room, members: room.members.filter((m) => !lacksMode(room, m, mode)) });
+    return this.startWith({ ...room, members: room.members.filter((m) => !lacks(room, m, mode)) });
   }
   private startWith(view: RoomView, info?: StartInfo): boolean {
     // K-199: đang nối lại thì lệnh khoá phòng không tới ai — đừng vào ván một mình.
     if (this.conn.state !== 'open') return false;
+    // ▶ / 🔁 (TECH-103, lỗi 256): màn đã dựng sẵn thì bạn thiếu cờ của màn đó đứng ngoài và ở lại chờ.
+    const need = view.quests ? matchNeed(view, info) : null; // phiên không có bảng (bài cũ dựng tay): như trước
+    if (need) view = { ...view, members: view.members.filter((m) => !lacks(view, m, need)) };
     const party = hostGroup(view, !!this.starter, info?.seats.length === 1); // 1 chỗ: giữ phòng cho bạn vắng (K-147)
     if (!party) return false;
     const r = regionOf(view, view.me) ?? undefined;
@@ -869,8 +888,11 @@ export class LanSession {
     const info = this.starter?.(party, r);
     const room = this.room;
     const mode = room.picks[room.host]?.md;
-    if (!info || !mode || !HOLD_MODES.includes(mode)) return info;
-    if (room.members.some((m) => m.seat !== room.me && party.includes(m.seat) && !m.f?.includes(mode))) return null;
+    if (!info) return info;
+    const hold = !!mode && HOLD_MODES.includes(mode);
+    const need = hold ? mode : matchNeed(room, info);
+    if (room.members.some((m) => party.includes(m.seat) && lacks(room, m, need))) return null; // thiếu cờ: «chưa được», không đổi sang màn khác
+    if (!hold) return info;
     const lvs = room.members.flatMap((m) => (party.includes(m.seat) && m.hero ? [m.hero.lv] : []));
     const stage = holdStage(this.holdStages, Math.min(...lvs));
     const region = stage?.region ?? (r === VILLAGE_REGION ? 'forest' : r);

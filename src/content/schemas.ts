@@ -1076,7 +1076,13 @@ export const StoryQuestSchema = z.object({
 export type StoryQuest = z.infer<typeof StoryQuestSchema>;
 
 /** Nhiệm vụ đội (E2-10, PD-610): như nhiệm vụ cốt truyện, kèm cờ tính năng `coopQuests` (chỉ hiện khi mọi bé trong ván có cờ `coop`). */
-export const CoopQuestSchema = StoryQuestSchema.extend({ flag: z.literal('coopQuests') });
+export const CoopQuestSchema = StoryQuestSchema.extend({
+  flag: z.literal('coopQuests'),
+  /** TECH-103: cờ máy bạn phải có (đi trên dây, ≤ 8 chữ); mỗi vùng tối đa một nhiệm vụ đội. */
+  peer: z.string().min(1).max(8),
+  /** Tên hình thẻ ở sảnh. */
+  card: z.string().min(1),
+});
 export type CoopQuest = z.infer<typeof CoopQuestSchema>;
 
 export const StoryLineSchema = z.object({ who: z.string(), text: z.string() });

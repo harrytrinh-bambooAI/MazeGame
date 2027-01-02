@@ -35,7 +35,9 @@
      "title:giu_den"
     ]
    },
-   "flag": "coopQuests"
+   "flag": "coopQuests",
+   "peer": "coop",
+   "card": "coop_card"
   }
  ]
 }

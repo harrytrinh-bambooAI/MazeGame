@@ -3,7 +3,7 @@
 import type { Content } from '@/content';
 import type { StartInfo } from '@/net/protocol';
 import type { LanSession } from '@/net/session';
-import { holdsAway, hostGroup, regionOf, type RoomView } from '@/net/room';
+import { holdsAway, hostGroup, lacks, matchNeed, regionOf, type RoomView } from '@/net/room';
 import { baseOf, classesForParty, type ClassFlags } from './summary';
 
 /** Chờ tin `elig` của bạn này tối đa bao lâu (ms) trước khi coi là máy cũ (không gửi) → giữ hành vi cũ. */
@@ -61,7 +61,10 @@ export function canShareVillage(room: RoomView): boolean {
  * Thông tin ván cho lệnh Bắt đầu của đội trưởng (`level` = màn mới hoặc đúng màn vừa chơi); null nếu thiếu tóm tắt nhân vật của ai đó,
  * hoặc trong nhóm có nghề mới mà có máy thiếu cờ (cùng luật như sảnh; `me` = cờ của máy đội trưởng).
  */
-export function buildNextStart(room: RoomView, level: string, lv: number, seed: string, me: ClassFlags = {}): StartInfo | null {
+export function buildNextStart(full: RoomView, level: string, lv: number, seed: string, me: ClassFlags = {}): StartInfo | null {
+  // TECH-103: bạn thiếu cờ của màn này đứng ngoài nhóm (cùng cách lọc như `LanSession.start`).
+  const need = full.quests ? matchNeed(full, { level, lv, seed, seats: [] }) : null;
+  const room = need ? { ...full, members: full.members.filter((m) => !lacks(full, m, need)) } : full;
   // TECH-101 3.5: phòng đông hơn trần ván → đúng nhóm `hostGroup` (cũng là nhóm `start` gửi đi), không lệch người.
   const group = hostGroup(room, false, true);
   const party = room.members.filter((m) => !m.away && m.hero && regionOf(room, m.seat) === regionOf(room, room.host) && (!group || group.includes(m.seat))).sort((a, b) => a.seat - b.seat);
