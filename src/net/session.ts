@@ -1,7 +1,7 @@
 // Phiên LAN: ghép LanConnection + máy trạng thái phòng + phát hello/ready tự động. UI chỉ gọi hàm ở đây.
 import { LanConnection, type ConnState, type WebSocketCtor } from './connection';
 import { z } from 'zod';
-import { Code, CLS2_FLAG, CLS3_FLAG, CLS4_FLAG, COOP_FLAG, ENG_FLAG, G6_FLAG, HOLD_LEVEL, HOLD_MODE, LAN_PATH, MAX_MEMBERS, P6_FLAG, PROTOCOL_VERSION_P6, RSEAT_FLAG, ROOM_MAX_P6, SOC_FLAG, VILLAGE_REGION, parseAppMsg, Seat, type AppMsg, type ClientMsg, type RoomPick, type SeatBase, type SeatSummary, type StartInfo } from './protocol';
+import { Code, CLS2_FLAG, CLS3_FLAG, CLS4_FLAG, COOP_FLAG, ENG_FLAG, G6_FLAG, HOLD_LEVEL, HOLD_MODES, LAN_PATH, MAX_MEMBERS, P6_FLAG, PROTOCOL_VERSION_P6, RSEAT_FLAG, ROOM_MAX_P6, SOC_FLAG, VILLAGE_REGION, parseAppMsg, Seat, type AppMsg, type ClientMsg, type RoomPick, type SeatBase, type SeatSummary, type StartInfo } from './protocol';
 import { canJoinMatch, canStart, holdMatch, hostGroup, initialRoom, joinCount, planCount, reduceRoom, regionOf, seatSlot, type ModeRules, type RoomEvent, type RoomView, soloMatch, vacate } from './room';
 import type { HeroProfile } from './protocol';
 
@@ -843,15 +843,16 @@ export class LanSession {
     return true;
   }
   /**
-   * Thông tin ván: hàm của sảnh dựng, riêng «Giữ Cổng» đổi sang map giữ cổng của vùng đang chọn (🏡 làng thì lấy Rừng).
+   * Thông tin ván: hàm của sảnh dựng, riêng hai trò giữ đổi sang map của trò đó ở vùng đang chọn (🏡 làng thì lấy Rừng).
    * null = chưa dựng được, hoặc có bạn trong nhóm dùng máy không chơi được trò này.
    */
   private makeStart(party: number[], r: string): StartInfo | null | undefined {
     const info = this.starter?.(party, r);
     const room = this.room;
-    if (!info || room.picks[room.host]?.md !== HOLD_MODE) return info;
-    if (room.members.some((m) => m.seat !== room.me && party.includes(m.seat) && !m.f?.includes(HOLD_MODE))) return null;
-    return { ...info, level: `${HOLD_LEVEL}${HOLD_MODE}:${r === VILLAGE_REGION ? 'forest' : r}:${info.seed}` };
+    const mode = room.picks[room.host]?.md;
+    if (!info || !mode || !HOLD_MODES.includes(mode)) return info;
+    if (room.members.some((m) => m.seat !== room.me && party.includes(m.seat) && !m.f?.includes(mode))) return null;
+    return { ...info, level: `${HOLD_LEVEL}${mode}:${r === VILLAGE_REGION ? 'forest' : r}:${info.seed}` };
   }
   private lock(party: number[], r: string | undefined, hold: boolean) {
     this.conn.send({ t: 'lock', on: true, party, ...(r ? { r } : {}), ...(hold ? { hold: true } : {}) });
