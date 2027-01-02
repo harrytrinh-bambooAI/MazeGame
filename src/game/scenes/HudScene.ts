@@ -21,7 +21,7 @@ import { mapFull, type MapLive } from '@/app/mapFullApi';
 import { buildMapScreen } from '../mapScreen';
 import { quickObjective, raceKindOf } from '@/domain/race';
 import { pathRegions, playingStage } from '@/domain/story/journeyView';
-import { goalIcons, villageObjective, villageObjectiveShort, villageBadge, questChips, questSummary, quizIcons } from '../hudGoals';
+import { goalIcons, villageObjective, villageObjectiveShort, villageBadge, teamLines, questChips, questSummary, quizIcons } from '../hudGoals';
 import { questKeyText, regionKeyName } from '@/domain/regionKeys';
 import { questBoard, QUEST_REGION_ICON, type QuestBoardStory } from '@/app/questBoardApi';
 import { charPanel } from '@/app/charPanelApi';
@@ -2210,6 +2210,12 @@ export class HudScene extends Phaser.Scene {
     if (wl.length > 2) this.objective.setText(`${wl[0]}\n${wl[1]!.replace(/\s*\S?$/, '')}…`);
   }
 
+  /** Thẻ thu gọn có việc đội: việc đội hiện trọn; câu chính xuống dưới khi cả thẻ còn trong 4 dòng (hàng hình vẫn báo chìa, cửa). */
+  private setTeamGoal(team: readonly string[], main: string, hintLines = 0) {
+    this.objective.setText([...team, main].join('\n'));
+    if (this.objective.getWrappedText().length + hintLines > 4) this.objective.setText(team.join('\n'));
+  }
+
   private plazaShown = false;
   private useName: string | null = null;
   /** Đứng sát bệ thì nút Dùng mang tên «Chọn cổng» (LANG-NEN-5-VUNG-103 mục 5). */
@@ -2365,8 +2371,11 @@ export class HudScene extends Phaser.Scene {
     // US-091-10 AC-4: đủ cấp mà chưa xong Thử Luyện của Trấn Phái → nhắc tên (cờ TALENT_LIVE tắt → không có).
     const trial = this.app.character && !quiz ? talentPendingRitual(this.app.content, this.app.character.classId, this.app.character.level, this.app.character.flags) : null;
     if (trial) lines.push(`📜 ${trial}`);
+    const isTeam = (id: string) => this.app.content.coopQuests.some((c) => c.id === id);
+    const team = full ? teamLines(w.quests, isTeam) : [];
     let lastStory = '';
     for (const q of full && !quiz ? w.quests : []) {
+      if (q.storyId && isTeam(q.storyId)) continue; // đã có ở `team`, đứng trên câu chính
       const done = q.step === 'Hoàn thành!';
       const group = q.storyId ?? q.group?.id;
       if (group) {
@@ -2399,7 +2408,8 @@ export class HudScene extends Phaser.Scene {
     if (full) {
       this.objective.setFontSize(14 * os).setLineSpacing(-6).setWordWrapWidth(this.objW - 2 * pad);
       const short = gate !== undefined ? villageObjectiveShort(this.app.content.regionById.get(gate ?? '')?.name) : undefined;
-      if (open && more > 0) this.objective.setText(lines.join('\n'));
+      if (open && (more > 0 || team.length)) this.objective.setText([...team, ...lines].join('\n'));
+      else if (team.length) this.setTeamGoal(team, lines[0]!, this.touchOn && this.hintText.visible && this.hintText.text ? this.hintText.getWrappedText().length : 0); // gợi ý nằm trong cùng thẻ
       else this.setFoldedGoal(lines[0]!, short); // thu gọn, hoặc không có dòng nào để mở
     } else {
       this.objective.setFontSize(fs1).setLineSpacing(6).setWordWrapWidth(this.objW - 2 * pad);
@@ -2429,9 +2439,10 @@ export class HudScene extends Phaser.Scene {
     this.placeObjBadge(iconT.visible ? badgeSrc : undefined, iconT);
     if (full) this.objective.setPosition(ox + pad, this.T + pad + rowH);
     let objH = Math.max(minH, full ? this.objective.y + this.objective.height - this.T + pad : Math.max(2 * pad + rowH, row1Y + this.objective.height - this.T + pad));
-    if (this.ariaGoal !== mainFull) {
-      this.ariaGoal = mainFull;
-      document.querySelector('[data-testid="touch-objective"]')?.setAttribute('aria-label', `Mục tiêu: ${mainFull}`);
+    const said = [...team, mainFull].join('. ');
+    if (this.ariaGoal !== said) {
+      this.ariaGoal = said;
+      document.querySelector('[data-testid="touch-objective"]')?.setAttribute('aria-label', `Mục tiêu: ${said}`);
     }
     this.updateHint();
     // Cảm ứng: gợi ý nằm trong khung mục tiêu (giữa màn dành cho nhân vật + nút).
