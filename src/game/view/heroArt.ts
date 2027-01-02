@@ -20,12 +20,34 @@ export class HeroArt {
   /** Hình cũ của chính bé, giữ tới khi hình mới vào bộ nhớ. */
   private held: readonly string[] = [];
   private dead = false;
+  /** PD-1045: số lần mạng đã trở lại, hình nghề đang xin dở, hình đang chờ hết nhịp chậm. */
+  private nets = 0;
+  private flying = new Set<string>();
+  private slow = new Map<string, ReturnType<typeof setTimeout>>();
+  private readonly back = () => this.online();
 
   /** `undress`: đổi mọi hình đang vẽ các nhóm sắp trả sang hình khác. */
   constructor(
     private scene: Phaser.Scene,
     private undress: (groups: readonly string[]) => void,
-  ) {}
+    private onBack?: () => void,
+  ) {
+    globalThis.addEventListener?.('online', this.back);
+  }
+
+  /** PD-1045: có mạng lại → hỏi lại ngay mọi hình chưa có, không chờ nhịp `ART_SLOW_MS`. */
+  private online() {
+    this.nets++;
+    this.asked.clear();
+    this.failed.clear();
+    for (const b of this.askedBase) if (!this.flying.has(b) && !this.has(b)) this.askedBase.delete(b);
+    for (const [base, timer] of this.slow) {
+      clearTimeout(timer);
+      this.fetchLate(base);
+    }
+    this.slow.clear();
+    this.onBack?.();
+  }
 
   private has(k: string) {
     return this.scene.textures.exists(k) || this.scene.textures.exists(`${k}-0`);
@@ -54,11 +76,20 @@ export class HeroArt {
     const base = baseAtlas(name);
     if (!isLateHero(base) || this.has(base) || this.askedBase.has(base)) return;
     this.askedBase.add(base);
+    this.flying.add(base);
+    const at = this.nets;
+    const again = () => {
+      this.slow.delete(base);
+      this.askedBase.delete(base);
+      if (!this.dead) this.fetchLate(base);
+    };
     ensurePair(base)
       .then((ok) => {
+        this.flying.delete(base);
         if (this.dead) return;
         if (ok) return attachLateHero(this.scene, base, () => !this.dead);
-        setTimeout(() => (this.askedBase.delete(base), this.dead || this.fetchLate(name)), ART_SLOW_MS); // có mạng lại thì thay ngay trong ván
+        if (at !== this.nets) again(); // lượt này xin từ trước khi có mạng lại
+        else this.slow.set(base, setTimeout(again, ART_SLOW_MS));
       })
       .catch((e) => console.warn(`[hình] không gắn được ${base}`, e));
   }
@@ -76,7 +107,8 @@ export class HeroArt {
       const ready = pairReady(n);
       if (!ready && !this.asked.has(n)) {
         this.asked.add(n);
-        void ensurePair(n);
+        const at = this.nets;
+        void ensurePair(n).then((ok) => { if (!ok && at !== this.nets) this.asked.delete(n); });
       }
       if (ready && !this.busy.has(n) && !this.failed.has(n)) this.attach(n);
       const base = baseAtlas(n);
@@ -124,5 +156,8 @@ export class HeroArt {
   /** Đổi cảnh: việc tải đang dở không được gắn vào cảnh đã đóng. */
   dispose() {
     this.dead = true;
+    globalThis.removeEventListener?.('online', this.back);
+    for (const t of this.slow.values()) clearTimeout(t);
+    this.slow.clear();
   }
 }

@@ -45,7 +45,7 @@ describe('chân dung HUD theo đúng bé đang ngồi ghế', () => {
   });
 });
 
-function maze(profiles: any[], opts: { fail?: number; members?: any[] } = {}) {
+function maze(profiles: any[], opts: { fail?: number; members?: any[]; dropFrom?: number } = {}) {
   const tex = new Set<string>(manifest.atlases.filter((a: any) => /^guardian_m/.test(a.key)).map((a: any) => a.key));
   const files = new Set<string>();
   const done: (() => void)[] = [];
@@ -61,7 +61,7 @@ function maze(profiles: any[], opts: { fail?: number; members?: any[] } = {}) {
     cache: { json: { get: (k: string) => (k === 'asset-manifest' ? manifest : undefined) } },
     textures: { exists: (k: string) => tex.has(k), remove: (k: string) => tex.delete(k) },
     anims: { exists: () => true, create() {}, remove() {} },
-    time: { delayedCall: (ms: number, f: () => void) => (waits.push(ms), timers.push(f)) },
+    time: { delayedCall: (ms: number, f: () => void) => (waits.push(ms), ms < opts.dropFrom! || !opts.dropFrom ? timers.push(f) : 0) },
     load: { atlas: (k: string) => files.add(k), once: (_: string, f: () => void) => done.push(f), isLoading: () => loading, start: () => { count.starts++; loading = true; } },
     party: { info, session: { room: { members: opts.members ?? [] } } },
     askedArt: new Set(), artFails: new Map(), otherPetViews: new Map(), localPet: null,
@@ -98,6 +98,18 @@ describe('hình của bạn tải hỏng', () => {
     expect([...new Set(r.waits)]).toEqual([3000, 30000]);
     r.heal();
     for (let i = 0; i < 3; i++) r.round();
+    expect(r.m.heroViews[1].cls).toBe('assassin_f');
+  });
+  it('PD-1045: có mạng lại thì hỏi ngay, không chờ nhịp 30 giây; còn hỏng thì lại thử nhanh 3 giây', () => {
+    const r = maze([me, { cls: 'assassin', g: 'f' }], { fail: 99, dropFrom: 30_000 }); // nhịp 30 giây coi như chưa tới
+    for (let i = 0; i < 6; i++) r.round();
+    expect(r.count.starts).toBe(3);
+    r.waits.length = 0;
+    r.m.artBackOnline();
+    r.round();
+    expect(r.waits).toContain(3000); // đếm lỗi làm lại từ đầu
+    r.heal();
+    r.round();
     expect(r.m.heroViews[1].cls).toBe('assassin_f');
   });
   it('bạn nghề thêm sau: nạp kèm Hộ Vệ cùng giới với bạn để có hình lùi đúng', () => {

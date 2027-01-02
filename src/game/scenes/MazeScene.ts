@@ -398,7 +398,7 @@ export class MazeScene extends Phaser.Scene {
       const prof = party?.info.profiles[seat];
       return seat === this.mySeat || !prof ? this.myArt : profileAtlas(prof);
     };
-    const art = (this.art = new HeroArt(this, (gone) => this.undress(gone)));
+    const art = (this.art = new HeroArt(this, (gone) => this.undress(gone), () => this.artBackOnline()));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => art.dispose());
     art.hold(this.heldArt.filter((k) => k !== this.myArt));
     if (!party) art.fetchLate(this.myArt); // chơi chung: loadMateArt nạp bù cả hình của mình
@@ -932,6 +932,12 @@ export class MazeScene extends Phaser.Scene {
     // Tổ 6 (cờ party6): ≥ 2 bạn chồng nhau → danh sách bạn (AC-092-14-3). Cờ tắt: như 0.9.1 (bạn gần nhất).
     if (party.session.party6 && hits.length >= 2) return friendPick.open(hits.sort((a, b) => a.d - b.d).map(target));
     infoCard.open(target(best));
+  }
+
+  /** PD-1045: có mạng lại thì `loadMateArt` của khung sau hỏi lại ngay hình còn thiếu, đếm lỗi làm lại từ đầu. */
+  private artBackOnline() {
+    for (const k of this.askedArt) if (!this.hasArt(k)) this.askedArt.delete(k);
+    this.artFails.clear();
   }
 
   /** K-401 / K-831: hình nghề của bạn chưa nạp (vào giữa ván, đang chờ chỗ) → nạp bù rồi dựng lại bạn đúng nghề. Tải hỏng thì hỏi lại 2 lần cách 3 s, rồi 30 s một lần. Gồm hình pet của bạn; không trả hình nào giữa ván. */
