@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bài kiểm Làng 2-8-5: chọn đường Ở nhà trước khi vào sảnh (K-260101-445).
 - Bài Phép Kích Phép: sửa lỗi tên biến (K-260101-445).
 - Bài mô tả tầng 3 để dở, chờ dựng đúng chỗ đọc (K-260101-445).
 - Bài Phép Kích Phép: nhận đúng tầng 3 trong ván (K-260101-445).
