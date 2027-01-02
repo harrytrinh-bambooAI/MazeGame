@@ -43,10 +43,15 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ (bản 1.0.1): game đã hiểu phòng 4–6 bé nhưng vẫn đặt trần 3; phòng có bạn dùng bản cũ thì sảnh hiện đúng 3 ô cho mọi máy (K-260101-53).
 - Nội bộ (bản 1.0.1): ở phòng đông, bạn vào sau thứ hai trở đi dựng đúng mê cung của chủ phòng (K-260101-53).
 - Nội bộ (bản 1.0.1): máy chủ phòng nhận được trần 3–6 bé và có công tắc hạ trần; phòng 3 bé như cũ, chưa mở đội đông trong game (K-260101-53).
+- Kiểm thử: bài đòn trùm Rừng tính đúng việc Hộ Vệ chỉ nhận nửa sát thương theo phần trăm máu.
+- Chơi chung: khi hình nghề mới của bạn chưa tải được thì bạn tạm hiện là Hộ Vệ, không còn bị vẽ bằng hình của mình; có mạng lại thì tự thay đúng hình ngay trong ván (K-260101-223).
+- Bài thử tự động của bản lưu hỏng, tải hình nghề và nút cảm ứng theo đúng cách game 1.0.0 chạy (K-260101-178)
+- Bài thử bình máu đợi máu bé đứng yên ở mức thấp rồi mới chạm (Làng hồi đầy máu vài nhịp sau khi vào).
 - Sát Thủ lướt ra sau lưng quái không còn làm game đứng hình (trước khi sửa, khoảng 1 trong 400 lần lướt) (K-260101-214).
 - Sát Thủ nam và nữ có khung mặt riêng như các nghề khác; khung mặt góc trái trong ván không còn trống khi hình nhân vật tải chậm (K-260101-205).
 - Sảnh chờ có giọng đọc cho câu «Có bạn chưa vào được. Đổi nhân vật nhé».
 - Tự mặc đồ và nút «Mặc đồ tốt nhất» không còn đổi loại vũ khí bé đang cầm (ví dụ Còi thành Trượng): chỉ nâng cùng loại; muốn đổi loại thì bé tự bấm Mặc (K-260101-191).
+- Bài thử bảng mô tả chiêu trên máy tính đi theo màn tạo bé hai bước.
 - Ô Nhẫn 2 trên hình nhân vật và nút lọc Vũ khí khi đổi đồ hiện đúng hình, không còn ô trống.
 - Bài kiểm tra tự động (115 tệp) chuyển sang màn tạo bé hai bước của 1.0.0: chọn bé, rồi chọn nghề (K-260101-178). Game không đổi.
 - Bài kiểm giọng đọc và tầm nhìn ban đêm đo theo khung hình, máy chậm vẫn đo đúng.

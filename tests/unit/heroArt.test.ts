@@ -263,3 +263,14 @@ describe('HP-4 · hình của bạn trong phòng', () => {
     expect(gone).toEqual([]);
   });
 });
+
+describe('K-260101-223 · hình lùi của bạn', () => {
+  it('bạn nghề thêm sau chưa có hình: vẽ Hộ Vệ cùng giới với bạn, không vẽ bằng hình của mình', () => {
+    const s = fakeScene();
+    queueHeroAtlases(s.scene, ['mage_f', 'guardian_m']);
+    s.finish();
+    const art = new HeroArt(s.scene, () => {});
+    expect(art.pick('beastmaster_m', 'mage_f', true)).toBe('guardian_m');
+    expect(art.pick('mage_f', 'mage_f')).toBe('mage_f');
+  });
+});

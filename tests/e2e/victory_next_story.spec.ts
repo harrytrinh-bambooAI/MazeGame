@@ -84,18 +84,19 @@ test.describe('K-386 · Chơi tiếp sau màn cốt truyện', () => {
 });
 
 // Một phiên mỗi ID (K-383): máy đã bị đá thì "Chơi tiếp" về màn chọn người chơi (rồi nhập lại ID như `pick`), không vào ván.
-// Cần relay thật: VITE_RELAY_URL=ws://localhost:5432/lan trước khi bật dev server (như account_id.spec).
+// Cần relay thật: VITE_RELAY_URL=ws://localhost:<cổng>/lan trước khi bật dev server (cổng 5432 hay bị Postgres của máy chiếm).
+const RELAY_PORT = /^ws:\/\/localhost:(\d+)\/lan$/.exec(process.env['VITE_RELAY_URL'] ?? '')?.[1] ?? '';
 test('K-386 · máy bị đá (máy B nhập cùng ID) → Chơi tiếp về màn chọn người chơi, không vào ván', async ({ browser }) => {
-  test.skip(!(process.env['VITE_RELAY_URL'] ?? '').includes(':5432'), 'cần VITE_RELAY_URL=ws://localhost:5432/lan');
+  test.skip(!RELAY_PORT, 'cần VITE_RELAY_URL=ws://localhost:<cổng>/lan');
   test.setTimeout(180_000);
   const { spawn } = await import('node:child_process');
   const { mkdtempSync } = await import('node:fs');
   const { tmpdir } = await import('node:os');
   const { join } = await import('node:path');
-  const relay = spawn('node', ['tools/relay/relay-server.mjs'], { env: { ...process.env, PORT: '5432', ACCOUNTS_DIR: mkdtempSync(join(tmpdir(), 'acc-')) }, stdio: 'ignore' });
+  const relay = spawn('node', ['tools/relay/relay-server.mjs'], { env: { ...process.env, PORT: RELAY_PORT, ACCOUNTS_DIR: mkdtempSync(join(tmpdir(), 'acc-')) }, stdio: 'ignore' });
   try {
     for (let i = 0; i < 50; i++) {
-      if (await fetch('http://localhost:5432/api/accounts/K0000').then((r) => r.status === 404, () => false)) break;
+      if (await fetch(`http://localhost:${RELAY_PORT}/api/accounts/K0000`).then((r) => r.status === 404, () => false)) break;
       await new Promise((r) => setTimeout(r, 200));
     }
     const mk = async () => {

@@ -29,7 +29,7 @@ async function open(browser: Browser, v: { w: number; h: number }, touch: boolea
   if (touch) await page.getByTestId('register-name').tap();
   await page.keyboard.type('Kem');
   if (touch) await submitCreate(page, 'tap');
-  else await page.keyboard.press('Enter');
+  else await submitCreate(page);
   await waitForMaze(page);
   await page.waitForTimeout(600);
   await page.evaluate(`(async () => { const app = window.__mca.app; app.updateSettings({ cheats: true }); await app.runCheat('level 3'); })()`);

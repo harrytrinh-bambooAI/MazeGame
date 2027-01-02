@@ -42,9 +42,9 @@ import type { SimEvent } from '@/sim/types';
 import { STEP_MS, World, center, type WorldSnapshot } from '@/sim/world';
 import { WorldLogger } from '@/sim/worldLogger';
 import { attachAtlases, createAnimations, queueBundle, queueHeroAtlases, queueSceneHeroes, type AtlasFile } from '../assets/AssetLoader';
-import { HeroArt } from '../view/heroArt';
+import { ART_SLOW_MS, HeroArt } from '../view/heroArt';
 import { baseAtlas, isLateHero, pairReady, waitPair } from '@/assets/pairs';
-import { charAtlas, profileAtlas } from '@/domain/character/look';
+import { charAtlas, guardianLike, profileAtlas } from '@/domain/character/look';
 import { activeSkin, markSkinFailed } from '@/domain/mapSkin';
 import { tileGroupFor } from '../view/tileGroupFor';
 import { pickMazeMusic } from '../audio/musicSelect';
@@ -397,7 +397,7 @@ export class MazeScene extends Phaser.Scene {
     art.hold(this.heldArt.filter((k) => k !== this.myArt));
     if (!party) art.fetchLate(this.myArt); // chơi chung: loadMateArt nạp bù cả hình của mình
     this.mkHeroView = (h) => {
-      const v = new HeroView(this, art.pick(this.wantArt(h.seat), this.myArt), h);
+      const v = new HeroView(this, art.pick(this.wantArt(h.seat), this.myArt, h.seat !== this.mySeat), h);
       v.shieldTint = (fx) => {
         const hex = !this.app.content.talents.live ? undefined : this.app.content.engines.elementStyles[/^kit_[a-z]+_([a-z]+)_\d+$/.exec(fx)?.[1] ?? '']?.colors[0];
         return hex ? parseInt(hex.slice(1), 16) : null;
@@ -848,7 +848,7 @@ export class MazeScene extends Phaser.Scene {
     infoCard.open(target(best));
   }
 
-  /** K-401 / K-831: hình nghề của bạn chưa nạp (vào giữa ván, đang chờ chỗ) → nạp bù rồi dựng lại bạn đúng nghề. Tải hỏng thì hỏi lại tối đa 2 lần, cách nhau 3 s. Gồm hình pet của bạn; không trả hình nào giữa ván. */
+  /** K-401 / K-831: hình nghề của bạn chưa nạp (vào giữa ván, đang chờ chỗ) → nạp bù rồi dựng lại bạn đúng nghề. Tải hỏng thì hỏi lại 2 lần cách 3 s, rồi 30 s một lần. Gồm hình pet của bạn; không trả hình nào giữa ván. */
   private loadMateArt() {
     const { info, session } = this.party!;
     const want: string[] = [];
@@ -859,6 +859,11 @@ export class MazeScene extends Phaser.Scene {
       if (!k || this.askedArt.has(k) || this.hasArt(k)) continue;
       this.askedArt.add(k);
       want.push(k);
+      // Hình lùi của bạn nghề thêm sau là Hộ Vệ cùng giới (AC-100-9-4).
+      const spare = guardianLike(k);
+      if (!isLateHero(k) || this.askedArt.has(spare) || this.hasArt(spare)) continue;
+      this.askedArt.add(spare);
+      want.push(spare);
     }
     if (!want.length) return;
     queueHeroAtlases(this, want, pets, true);
@@ -867,7 +872,7 @@ export class MazeScene extends Phaser.Scene {
         if (this.hasArt(k)) continue;
         const n = (this.artFails.get(k) ?? 0) + 1;
         this.artFails.set(k, n);
-        if (n <= ART_RETRIES) this.time.delayedCall(ART_RETRY_MS, () => this.askedArt.delete(k));
+        this.time.delayedCall(n <= ART_RETRIES ? ART_RETRY_MS : ART_SLOW_MS, () => this.askedArt.delete(k));
       }
       createAnimations(this);
       this.world.heroes.forEach((h, i) => {
@@ -892,7 +897,7 @@ export class MazeScene extends Phaser.Scene {
     art.sync(this.world.heroes.filter((h) => !h.removed || h.seat === this.mySeat).map((h) => this.wantArt(h.seat)));
     this.world.heroes.forEach((h, i) => {
       const v = this.heroViews[i];
-      if (!v || v.reskin(art.pick(this.wantArt(h.seat), this.myArt))) return;
+      if (!v || v.reskin(art.pick(this.wantArt(h.seat), this.myArt, h.seat !== this.mySeat))) return;
       v.destroy();
       this.heroViews[i] = this.mkHeroView!(h);
       this.camSeat = -1; // buộc camera bám lại hình mới
@@ -903,7 +908,7 @@ export class MazeScene extends Phaser.Scene {
   private undress(gone: readonly string[]) {
     for (const v of this.heroViews) {
       const k = v?.art;
-      if (k && gone.includes(k)) v.reskin(this.art!.pick(baseAtlas(k), this.myArt));
+      if (k && gone.includes(k)) v.reskin(this.art!.pick(baseAtlas(k), this.myArt, true));
     }
   }
 
@@ -1044,7 +1049,7 @@ export class MazeScene extends Phaser.Scene {
 
   private camSeat = -1;
   private askedArt = new Set<string>();
-  /** Số lần tải hỏng từng hình (L1): hỏi lại tối đa ART_RETRIES lần. */
+  /** Số lần tải hỏng từng hình (L1): ART_RETRIES lần đầu hỏi nhanh, sau đó hỏi thưa. */
   private artFails = new Map<string, number>();
   /** Chỗ mà camera đang bám (test/giao diện). */
   get cameraSeat() {
