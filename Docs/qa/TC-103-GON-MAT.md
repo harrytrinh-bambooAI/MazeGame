@@ -1,5 +1,5 @@
 # TC · 1.0.3 Phòng Đố Vui, Pet đi nhặt, Gọn mắt · AC-103Q, 103P, 103G
-Phiên bản: v1.05 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-297 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
+Phiên bản: v1.06 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-297 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
 
 Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `344a2c67`: `US-103-PHONG-DO-VUI.md` v1.01, `US-103-PET-DI-NHAT.md` v1.01, `US-103-GON-MAT.md` v1.01, PD-1115..1135. Mẫu Dom trên `origin/wip/103-next`: `Docs/design/NGAN-GON-103.md` v1.00, `Docs/design-art/ART-103-DO-VUI.md` v1.00. Bảng AC của Dev: K-295 (#61, #59, #30), K-303 (#57, #62). Mẫu ca: `TC-103-HE-TANG4.md`.
 
@@ -108,7 +108,7 @@ Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `344a2c67`: `US-103-PHONG-DO
 | TC-103G-30-1-1 | AC-103G-30-1 | 6 nghề | VM hàm icon vai; mỗi nghề một bé | Hộ vệ 🛡; Xạ thủ, Pháp sư, Sát Thủ ⚔️; Dược Sĩ 🧪; Người Gọi Thú 🐾; đúng 1 icon, không 💚 | VM | High | L1 | 1 | CHẶN |
 | TC-103G-30-2-1 | AC-103G-30-2 | 2 máy ở sảnh | bé B đổi nghề; vào; rời; đo giờ | máy kia đổi icon ≤ 1 s | ES | High | L3 | 4 | CHẶN |
 | TC-103G-30-2-2 | AC-103G-30-2 | 3 bé, đội trưởng rời | 2 máy còn lại | đội trưởng mới: icon vai, số ô gợi ý, ✔ đúng theo đội hiện tại | ES | Medium | L3 | 4 | SAU |
-| TC-103G-30-3-1 | AC-103G-30-3 | trần 3, 4, 5, 6 | VM và ảnh trần 3 và 6 | ô: 3 🛡🧪⚔️ · 4 🛡🧪⚔️⚔️ · 5 🛡🛡🧪⚔️⚔️ · 6 🛡🛡🧪⚔️⚔️⚔️; ô sáng khi có bé vai đó; 🐾 không lấp ô | VM | High | L1 | 1 | CHẶN |
+| TC-103G-30-3-1 | AC-103G-30-3 | trần 3 (mặc định 1.0.3) | VM và ảnh trần 3 | ô: 🛡🧪⚔️; ô sáng khi có bé vai đó; 🐾 không lấp ô. Trần 4, 5, 6 xem `M4-104.md` | VM | High | L1 | 1 | CHẶN |
 | TC-103G-30-3-2 | AC-103G-30-3 | khách và đội trưởng, trần 3 và 6 | ảnh 2 máy | cả hai thấy cùng dòng gợi ý, hiểu được không cần đọc | MN | Medium | L4 | 5 | SAU |
 | TC-103G-30-4-1 | AC-103G-30-4 | đội đủ 🛡🧪⚔️; đội thiếu từng vai | VM + nhìn | đủ thì ✔; thiếu thì không ✔, không ✗, không đỏ | VM | High | L1 | 1 | CHẶN |
 | TC-103G-30-5-1 | AC-103G-30-5 | đội 3 Xạ thủ | đội trưởng bấm 🚀 | vào ván ngay, không hộp hỏi | ES | High | L4 | 4 | CHẶN |
@@ -313,3 +313,4 @@ grep '^| TC-103' Docs/qa/TC-103-GON-MAT.md | awk -F'|' '{print $2}' | sort | uni
 - v1.03 (2027-01-02, K-260101-352, June): Q-1-4-1, 1-4-2: thẻ vẫn sáng, 🚀 mờ + 🔒🔄 (PD-1163).
 - v1.04 (2027-01-02, K-260101-387, June): ghi chú Anna (K-350): G-57-1-1, 2-1, 4-1, 5-2 theo đúng thao tác bé làm được.
 - v1.05 (2027-01-02, K-260101-443, June): theo CA-103-DOI-104: G-58-5-1, G-63-6-1 còn 2–3 bé.
+- v1.06 (2027-01-03, K-260101-446, June): G-30-3-1 chỉ còn trần 3 (4–6 sang M4-104).

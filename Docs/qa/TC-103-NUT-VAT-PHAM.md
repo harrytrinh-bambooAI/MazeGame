@@ -1,5 +1,5 @@
 # TC · 1.0.3 Hai nút vật phẩm đổi được · AC-VP
-Phiên bản: v1.04 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-359 · trạng thái: chờ QC lead duyệt; chưa chạy ca nào
+Phiên bản: v1.05 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-359 · trạng thái: chờ QC lead duyệt; chưa chạy ca nào
 
 Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `a3c82103`: `US-NUT-VAT-PHAM.md` v1.04, PD-1177..1201. Mã và testid: `origin/feat/103-item-slots` @ `b931fba7` (chưa gộp).
 
@@ -50,7 +50,7 @@ Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `a3c82103`: `US-NUT-VAT-PHAM
 | TC-103V-3-5-1 | AC-VP-3-5 | Cài đặt «Nút cảm ứng: Tắt», có bàn phím; 667×375 và 1280×720 | giữ H ≥ 0,5 s, ← → chọn, thả; làm lại với U | bảng đổi món VẪN hiện, trỏ được 5 món, thả phím là chốt đúng ô, HUD đổi hình và số; không dùng món (PD-1187) | ES | High | Một máy | 5 | CHẶN |
 | TC-103V-3-5-2 | AC-VP-3-5 | như trên | nhấn H / U rồi nhả ở 0,3 s; rồi bật lại «Nút cảm ứng» | nhả sớm dùng đúng một lần, không mở bảng; bật lại thì nút cảm ứng và bảng hoạt động như thường | ES | High | Một máy | 3 | CHẶN |
 | TC-103V-3-6-1 | AC-VP-3-6 | iPad 1024×768, 1180×820, cảm ứng, tay phải và tay trái | chạm, rồi giữ trên ô 2, gồm điểm nằm trong nửa màn nhận cần ảo (đo hộp ô và hộp vùng cần) | ô nhận: chạm thì dùng đúng một lần, giữ thì mở bảng; cần ảo không khởi động, bé không đi | ES | High | Một máy | 6 | CHẶN |
-| TC-103V-3-6-2 | AC-VP-3-6 | như trên | chạm và kéo ngay ngoài mép ô (4 cạnh, cách 2 px); đo khoảng cách ô tới vòng cần đang vẽ | cần ảo khởi động, bé đi, không món nào bị dùng; ô cách vòng cần nhìn thấy ≥ 16 px | ES | High | Một máy | 5 | CHẶN |
+| TC-103V-3-6-2 | AC-VP-3-6 | iPad 1024×768 và 1180×820, cảm ứng, hai tay; mỗi điểm cách mép ô 2 px (PD-1212). ô 2, 8 điểm TRONG vùng cần (x,y) · 1024 tay phải (444,547) (498,493) (498,601) · 1024 tay trái (581,547) (527,493) (527,601) · 1180 tay phải (561,584) · 1180 tay trái (619,584). 8 điểm NGOÀI vùng cần · 1024 tay phải (552,547) · 1024 tay trái (473,547) · 1180 tay phải (676,584) (618,527) (618,642) · 1180 tay trái (504,584) (562,527) (562,642). Toạ độ tính từ công thức bố cục @ `bcdb56e0`, vùng an toàn 0; khi chạy đo lại hộp ô và hộp `touch-joystick`. 16 điểm quanh ô 1 đều ngoài vùng, theo luật điểm ngoài | ở mỗi điểm: đặt ngón, kéo 60 px, nhấc; đo khoảng cách ô 2 tới vòng cần đang vẽ | điểm TRONG: cần ảo khởi động, bé đi theo hướng kéo. Điểm NGOÀI: cần không khởi động, bé không cần đi. Cả hai: nút không nhận (không món nào bị dùng), bảng chọn món không bật; nhấc thì cần nhả. Ô cách vòng cần nhìn thấy ≥ 16 px | ES | High | Một máy | 5 | CHẶN |
 | TC-103V-4-1-1 | AC-VP-4-1 | hai nhân vật cùng máy | đặt lựa chọn khác nhau; đọc khoá lưu; so bản lưu nhân vật trước / sau | mỗi bé nhớ riêng (khoá trên máy), bản lưu nhân vật không đổi một byte | VM | High | Đơn vị | 1 | CHẶN |
 | TC-103V-4-1-2 | AC-VP-4-1 | như trên trên trình duyệt | tải lại, đổi nhân vật qua lại | mỗi bé thấy đúng hai món đã chọn | ES | High | Một máy | 5 | CHẶN |
 | TC-103V-4-2-1 | AC-VP-4-2 | phòng 2 bé và 3 bé | một bé mở bảng, đổi, dùng; ghi tin hai đầu | bạn không thấy bảng, không loại tin mới; dùng món đi đường đang có | ES | High | Nhiều máy | 6 | CHẶN |
@@ -179,3 +179,4 @@ Tệp ca cũ: TC-097-R-2 (a) và TC-097-W-6 (a) trong `TC-097-DUOC-SI.md` đã �
 - v1.02 (2027-01-02, K-260101-413, June): theo US v1.03: viết lại ca lượt chờ (tách máu / năng lượng), +ca AC-5-1..5-4, 6-1..6-4, danh sách bài lỗi thời; 70 ca.
 - v1.03 (2027-01-02, K-260101-420, June): US v1.04, PD-1199..1201: sửa 3-1-3, 4-4-1, 4-5-2, +ca AC-3-6, 4-6, 4-7, 4-8; 79 ca.
 - v1.04 (2027-01-02, K-260101-443, June): theo CA-103-DOI-104: V-4-2-1 2–3 bé; V-4-6-2 bỏ Xe Mỏ; V-4-6-3 Mê cung tự do / Cốt truyện.
+- v1.05 (2027-01-03, K-260101-446, June): V-3-6-2 theo PD-1212: 8 điểm trong / 8 điểm ngoài vùng cần.
