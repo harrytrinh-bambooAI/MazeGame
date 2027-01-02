@@ -302,7 +302,7 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
           if (msg.from !== v.host) return v;
           // PD-541: phòng > 3 bé, ván mới bắt đầu → các bé thường vừa được chọn xuống cuối hàng (theo thứ tự hàng).
           if (v.phase === 'lobby' && !v.locked && v.members.length > MAX_MEMBERS && (holdMatch(d.g) ? MAX_MEMBERS : matchCap(v, d.r)) === MAX_MEMBERS) v = { ...v, queue: [...v.queue.filter((s) => !d.party.includes(s)), ...v.queue.filter((s) => d.party.includes(s))] };
-          if (d.party.includes(v.me)) return { ...v, ...(d.sn ? { swaps: mergeSwaps(v.swaps, d.sn) } : {}), ...(d.bn ? { lateAt: d.bn } : {}), elig: {}, phase: 'started', party: d.party, startInfo: d.g ?? v.startInfo, count: null, waiting: false, playRegion: d.r ?? v.playRegion };
+          if (d.party.includes(v.me)) return { ...v, ...(d.sn ? { swaps: mergeSwaps(v.swaps, d.sn) } : {}), ...(d.bn ? { lateAt: d.bn } : {}), elig: {}, homeCall: 0, phase: 'started', party: d.party, startInfo: d.g ?? v.startInfo, count: null, waiting: false, playRegion: d.r ?? v.playRegion };
           return v.phase === 'lobby' ? { ...v, ...(d.g ? { waitMd: holdMatch(d.g) ? d.g.level.split(':')[1] : undefined, waitNeed: matchNeed(v, d.g) ?? undefined } : {}), waiting: true, locked: true, party: d.party, count: null, playRegion: d.r ?? v.playRegion } : v;
         case 'seat':
           // v5: host thêm chỗ giữa ván — nhóm và danh sách chỗ dài thêm (idempotent: đã có thì bỏ qua).

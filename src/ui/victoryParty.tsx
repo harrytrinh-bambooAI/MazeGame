@@ -44,7 +44,8 @@ export function useVictoryParty(app: App, regionFallback: string, levelId: strin
   const [, force] = useState(0);
   const [due, setDue] = useState(false);
   const s = app.keptLobby;
-  const homeSeen = useRef(s?.room.homeCall ?? 0);
+  // K-260101-466: `homeCall` về 0 mỗi lần bắt đầu ván, nên > 0 là đội trưởng đã về làng sau ván này — kể cả tin tới trước khi màn thắng dựng.
+  const homeSeen = useRef(0);
   const launched = useRef(false);
   useEffect(() => {
     const t = setTimeout(() => setDue(true), ELIG_WAIT_MS);
@@ -52,7 +53,6 @@ export function useVictoryParty(app: App, regionFallback: string, levelId: strin
   }, []);
   useEffect(() => {
     if (!s) return;
-    homeSeen.current = s.room.homeCall;
     return s.subscribe(() => force((n) => n + 1));
   }, [s]);
   const room = s?.room;
@@ -91,6 +91,12 @@ export function useVictoryParty(app: App, regionFallback: string, levelId: strin
     homeSeen.current = room.homeCall;
     if (room.me !== room.host) onHome();
   }, [room?.homeCall]);
+
+  // K-260101-466 (PD-1218): đội đã sang ván mới mà máy này không trong nhóm (vừa nối lại) → đóng màn thắng, về Làng, ở đó có «↩ Về đội».
+  const leftBehind = !!room && room.waiting && room.me !== room.host;
+  useEffect(() => {
+    if (leftBehind) onHome();
+  }, [leftBehind]);
 
   let st: NextState = room ? nextState(room, region, due) : { kind: 'solo' };
   // Chờ mọi máy nhận xong nhiệm vụ vừa thắng (tiến độ mới tới phòng) rồi mới tính màn kế; quá hạn thì thôi chờ.

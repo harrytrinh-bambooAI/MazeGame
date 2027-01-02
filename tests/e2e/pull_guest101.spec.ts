@@ -151,6 +151,10 @@ test('V1a · 2 máy: khách đang ở Balo rồi Cửa hàng vẫn được đư
     px.cut();
     await awayCount(A, 1);
     await win([A]);
+    // PD-1218 (K-260101-466): đội trưởng còn ở màn thắng thì khách chờ ở màn thắng (ca «o-man-thang» bên dưới). Muốn khách ở Làng
+    // (để mở Balo / Cửa hàng) thì đội trưởng về làng trước, rồi bắt đầu ván kế ở sảnh.
+    await A.page.getByTestId('victory-village').tap();
+    await inVillage(A);
     await backToVillage(B, px);
     if (what === 'balo') await B.page.getByTestId('touch-bag').tap();
     else await talk(B, 'bao');
@@ -158,7 +162,9 @@ test('V1a · 2 máy: khách đang ở Balo rồi Cửa hàng vẫn được đư
     const before = await char(B);
     await shot(`v1a-${what}-1-truoc`, [B]);
     const t0 = Date.now();
-    await next(A);
+    await openLobby(A);
+    await expect(A.page.getByTestId('lobby-start')).toHaveAttribute('aria-disabled', 'false', { timeout: 60_000 });
+    await A.page.getByTestId('lobby-start').tap();
     await inMaze(A);
     await inMaze(B);
     console.log(`@@ v1a ${what}: khách vào sau ${Date.now() - t0} ms`);
@@ -349,28 +355,32 @@ test('TC 6-10-6 + 6-10-16 · 3 máy: đi cùng ván kế giữ đúng màu, kể
   await A.page.waitForTimeout(3000);
   const first = await looks(A);
   expect(new Set(Object.values(first)).size).toBe(3);
-  // Ca 6: B nối đủ, chờ ở màn thắng; C rớt lúc thắng, về Làng, đang mở Balo.
+  // Ca 6: B nối đủ, chờ ở màn thắng; C rớt lúc thắng, nối lại thì cũng chờ đội trưởng ở màn thắng (PD-1218).
   pc.cut();
   await awayCount(A, 1);
   await win([A, B]);
-  await backToVillage(C, pc);
-  await C.page.getByTestId('touch-bag').tap();
-  await C.page.waitForTimeout(1000);
+  pc.plug();
+  await expect(C.page.getByTestId('victory-wait-lead')).toBeVisible({ timeout: 60_000 });
   const before = await char(C);
   await next(A);
+  // Màn thắng cũ còn cảnh mê cung cũ phía sau: chờ chủ thật sự vào ván mới rồi mới đếm anh hùng.
+  await expect.poll(() => ev(A, 'return app.store.get().screen === "playing" && !!window.__mca.maze()?.world;'), { timeout: 120_000 }).toBe(true);
   for (const p of [A, B, C]) await inMaze(p);
   await expect.poll(() => heroes(A), { timeout: 30_000 }).toBe(3);
   await C.page.waitForTimeout(6000);
   expect(await char(C)).toBe(before);
   for (const p of [A, B, C]) expect(await looks(p), p.name).toEqual(first);
   expect(await ev(C, 'return [app.party.mySeat, app.store.get().screen];')).toEqual([2, 'playing']);
-  // Ca 16: B vắng lúc chủ bấm; C nối đủ, đang ở Làng.
+  // Ca 16: B vắng lúc chủ bấm; C nối đủ, đang chờ ở màn thắng.
   pb.cut();
   pc.cut();
   await awayCount(A, 2);
   await win([A]);
-  await backToVillage(C, pc);
+  pc.plug();
+  await expect(C.page.getByTestId('victory-wait-lead')).toBeVisible({ timeout: 60_000 });
   await next(A);
+  // Màn thắng cũ còn cảnh mê cung cũ phía sau: chờ chủ thật sự vào ván mới rồi mới đếm anh hùng.
+  await expect.poll(() => ev(A, 'return app.store.get().screen === "playing" && !!window.__mca.maze()?.world;'), { timeout: 120_000 }).toBe(true);
   await inMaze(A);
   await inMaze(C);
   await expect.poll(() => heroes(A), { timeout: 30_000 }).toBe(2);
@@ -420,3 +430,40 @@ test('TC 6-10-11 · 3 máy: rớt giữa lúc đếm thì chủ và bạn vẫn 
   pb.close();
   pc.close();
 });
+
+// K-260101-466 (PD-1218, AC-101-6-10): khách mất mạng đúng lúc thắng rồi cắm lại thì đi theo đội, không kẹt ở màn thắng cũ.
+for (const cap of ['o-man-thang', 've-lang', 'da-vao-van-moi'] as const)
+  test(`K-466 ${cap} · 2 máy: khách nối lại sau khi thắng lúc mất mạng`, async ({ browser }) => {
+    test.setTimeout(400_000);
+    const px = await proxy(relay.port);
+    const A = await member(browser, relay.port, 'Bo', 0), B = await member(browser, px.port, 'Sua', 1);
+    await room([A, B]);
+    px.cut();
+    await awayCount(A, 1);
+    await win([A]);
+    if (cap === 've-lang') {
+      await A.page.getByTestId('victory-village').tap();
+      await inVillage(A);
+    }
+    if (cap === 'da-vao-van-moi') {
+      await againSolo(A);
+      await inMaze(A);
+    }
+    px.plug();
+    if (cap === 'o-man-thang') {
+      await expect(B.page.getByTestId('victory-wait-lead')).toBeVisible({ timeout: 60_000 });
+      await expect(B.page.getByTestId('victory-leave')).toBeVisible();
+      await next(A);
+      await inMaze(B);
+    } else {
+      await inVillage(B);
+      await expect(B.page.getByTestId('victory')).toHaveCount(0);
+      if (cap === 'da-vao-van-moi') {
+        await B.page.getByTestId('return-team').tap();
+        await inMaze(B);
+        await expect.poll(() => heroes(A), { timeout: 30_000 }).toBe(2);
+      }
+    }
+    expect([...A.errors, ...B.errors]).toEqual([]);
+    px.close();
+  });

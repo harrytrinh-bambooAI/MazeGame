@@ -365,6 +365,7 @@ export class LanSession {
           for (const l of [...this.appListeners]) l(m.from, d);
           if (d.k !== 'need' && d.k !== 'end' && d.k !== 'seat') return;
         }
+        if (d?.k === 'ready' && !d.on) this.catchUp(m.from);
         if (m.from === this.room.host && d?.k === 'end' && (!d.g || d.g === this.done?.g)) this.owed = false;
         // K-260101-307: mình vừa lên chủ ở sảnh thì sổ và dấu nhiệm vụ đến từ bạn giữ nó (tin phải mang `g`, dưới đây so đúng ván của mình).
         const fromTeam = m.from === this.room.host || (this.room.me === this.room.host && this.room.phase === 'lobby' && d?.k === 'end' && !!d.g);
@@ -647,7 +648,21 @@ export class LanSession {
   }
   /** PARTY-NEXT-01: đội trưởng báo cả đội về làng. */
   homeAll(): boolean {
-    return this.room.me >= 0 && this.room.me === this.room.host && this.sendApp({ k: 'home' }, 'all');
+    if (this.room.me < 0 || this.room.me !== this.room.host) return false;
+    this.atHome = true;
+    return this.sendApp({ k: 'home' }, 'all');
+  }
+  /** K-260101-466: đội trưởng đã bấm «Về làng» sau ván vừa rồi (ván mới thì thôi). */
+  private atHome = false;
+  /**
+   * K-260101-466 (PD-1218): bạn nối lại sau khi thắng lúc mất mạng, nhận kết quả xong thì báo `ready: false` khi về sảnh.
+   * Đội đã đi tiếp thì nhắc riêng bạn đó: ván mới đang chạy → `wait`; cả đội đã về làng → `home`.
+   */
+  private catchUp(to: number) {
+    const r = this.room;
+    if (r.me < 0 || r.me !== r.host) return;
+    if (r.phase === 'started' && r.playRegion && !r.party.includes(to)) this.sendApp({ k: 'wait', r: r.playRegion }, to);
+    else if (r.phase === 'lobby' && this.atHome) this.sendApp({ k: 'home' }, to);
   }
   private announcePick() {
     if (!this.myPick) return;
@@ -1003,6 +1018,7 @@ export class LanSession {
     this.resumed = false;
     this.owed = false;
     this.exHosts.clear();
+    this.atHome = false;
     const outside = this.room.members.filter((m) => !party.includes(m.seat)).map((m) => m.seat);
     if (holdMatch(info)) r = info!.level.split(':')[2];
     this.lock(party, r, holdMatch(info));
