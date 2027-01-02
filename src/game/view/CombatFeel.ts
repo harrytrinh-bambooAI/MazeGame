@@ -28,6 +28,9 @@ const DEBRIS: Record<string, number> = {
   village: 0xc9a36b,
 };
 
+/** AC-103E-2-3: nhiều đòn cùng lúc chỉ một tiếng hệ mỗi chừng này (ms, chung cho hai tiếng). */
+const ELEMENT_CUE_GAP_MS = 300;
+
 /** Hệ màu hạt hạ quái theo nghề (palette skillFx): Sát Thủ = đom đóm tím Ám (AC-096-12-7), Dược Sĩ = đom đóm lime Độc dược (DUOC-SI-ART-097 §2 #9), Gọi Thú = hổ phách Sinh Vật; nghề khác = màu mặc định. */
 export const KILL_ELEMENT: Partial<Record<string, string>> = { assassin: 'am', alchemist: 'doc', beastmaster: 'sinhvat' };
 
@@ -64,6 +67,7 @@ export class CombatFeel {
   private zoomTarget = 0;
   /** Số lần né hoàn hảo trong lượt (test/thống kê, chỉ hình). */
   perfectDodges = 0;
+  private elementCueAt = -Infinity;
   // Pin kỹ năng
   readonly trial = new TrialTimer();
   trialPos: { x: number; y: number } | null = null;
@@ -97,8 +101,15 @@ export class CombatFeel {
     const j = this.j;
     switch (ev.type) {
       case 'enemyHit': {
-        if (ev.crit) fx.number(ev.x, ev.y, `${ev.damage}!`, '#FF4D6D', true, Math.max(1.5, ev.killed ? j.numbers.killScale : 1)); // chí mạng: to hơn + đỏ hồng, có dấu "!" (không chỉ dựa màu)
-        else fx.number(ev.x, ev.y, String(ev.damage), ev.killed ? '#FFD23F' : '#FFFFFF', ev.killed, ev.killed ? j.numbers.killScale : 1);
+        // AC-103E-2-3: đòn có hệ của bé máy này → ▲ số to / ▽ số xám nhỏ + tiếng riêng. `el` chỉ có khi ván bật hệ.
+        const foe = mine && ev.el ? this.h.world().enemies.find((e) => e.uid === ev.uid) : undefined;
+        const adv = foe ? Math.sign(this.h.world().elementMul(ev.el, foe) - 1) : 0;
+        const sign = adv > 0 ? '▲' : adv < 0 ? '▽' : '';
+        const size = adv > 0 ? 1.35 : adv < 0 ? 0.8 : 1;
+        const still = adv !== 0 && this.h.reduceMotion(); // AC-103E-2-4: dấu đứng yên
+        if (ev.crit) fx.number(ev.x, ev.y, `${sign}${ev.damage}!`, '#FF4D6D', true, Math.max(1.5, ev.killed ? j.numbers.killScale : 1) * size, still); // chí mạng: to hơn + đỏ hồng, có dấu "!" (không chỉ dựa màu)
+        else fx.number(ev.x, ev.y, `${sign}${ev.damage}`, adv < 0 ? '#9AA0B5' : ev.killed ? '#FFD23F' : '#FFFFFF', ev.killed, (ev.killed ? j.numbers.killScale : 1) * size, still);
+        if (adv) this.elementCue(adv > 0 ? 'elemUp' : 'elemDown');
         fx.debris(ev.x, ev.y, this.debrisColor(), j.particles.hit);
         const v = this.h.enemyView(ev.uid);
         v?.flash(now, j.flashMs, this.h.reduceMotion());
@@ -136,6 +147,13 @@ export class CombatFeel {
       default:
         return false;
     }
+  }
+
+  private elementCue(cue: 'elemUp' | 'elemDown') {
+    const t = performance.now();
+    if (t - this.elementCueAt < ELEMENT_CUE_GAP_MS) return;
+    this.elementCueAt = t;
+    this.h.sfx().play(cue);
   }
 
   private onMyHit(now: number, killed: boolean) {

@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (bản 1.0.3): khi bật hệ, nút chiêu có hình hệ ở góc; đánh trúng quái yếu hệ hiện ▲ số to kèm tiếng «ting», trúng quái kháng hiện ▽ số xám nhỏ kèm tiếng «bụp»; giảm chuyển động thì dấu đứng yên. Công tắc hệ còn TẮT (K-260101-334).
 - Giọng đọc mới: câu nhắc ở Làng theo lối sáng (bản 1.0.3).
 - Nội bộ (bản 1.0.3): sửa hai bài trình duyệt cũ theo cách chơi mới và viết thêm bài cho vàng bay, thẻ boss, lối sáng Làng; chưa chạy (K-260101-321).
 - Làng (bản 1.0.3): câu nhắc giọng, khung mục tiêu và bản đồ to nói đúng cổng mà lối sáng đang dẫn tới, không còn luôn nói «cổng Rừng»; không có lối sáng thì không nhắc (K-260101-321).
