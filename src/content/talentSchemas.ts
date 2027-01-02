@@ -18,6 +18,7 @@ const Params = z
     cap: z.number(),
     radius: z.number(),
     burstMul: z.number(),
+    bossBurstMul: z.number(),
     onBlock: z.number(),
     /** CHUỖI (US-092-2): > 0 = tung chiêu / hạ quái kích chiêu khác của chính bé. */
     onCast: z.number(),

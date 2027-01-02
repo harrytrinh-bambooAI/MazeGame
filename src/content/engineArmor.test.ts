@@ -9,7 +9,7 @@ const without = (k: string) => Object.fromEntries(Object.entries(base.engineArmo
 describe('combat.engineArmor (AC-097G-1-1)', () => {
   it('giá trị mặc định [TẠM] của US-097G-1, khoá phẳng', () => {
     expect(getContent().combat.engineArmor).toEqual({
-      capPctBoss: 0.04, capPctElite: 0.1, diff: { medium: 1, hard: 0.75, very_hard: 0.5 }, breakMul: 3, stunMs: 1000, breakCdMsBoss: 8000, breakCdMsElite: 5000,
+      capPctBoss: 0.0015, capPctElite: 0.1, diff: { medium: 1, hard: 0.75, very_hard: 0.5 }, breakMul: 3, stunMs: 1000, breakCdMsBoss: 8000, breakCdMsElite: 5000,
     });
   });
 

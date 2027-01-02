@@ -311,7 +311,7 @@ describe('C4 · boss làm mục tiêu và nguồn kích', () => {
     w.heroes.forEach((h) => (h.pos = { x: b.pos.x - b.facing.x * 60, y: b.pos.y - b.facing.y * 60 }));
     return { w, b };
   }
-  const capB = (M: number, d: Diff = 'medium') => Math.floor(M * CFG.capPctBoss * CFG.diff[d]);
+  const capB = (M: number, d: Diff = 'medium') => Math.max(1, Math.floor(M * CFG.capPctBoss * CFG.diff[d]));
   const bossHits = (w: World) => w.drainEvents().filter((x) => x.type === 'bossHit').length;
 
   it.each(REG)('1-2 · %s: ngập 10 × cap trong một cửa sổ → trừ đúng floor(M × 0,04)', (r, lv) => {
@@ -360,6 +360,7 @@ describe('C4 · boss làm mục tiêu và nguồn kích', () => {
     expect(b.maxHp - b.hp).toBe(cap);
     const { w: w2, b: b2 } = mkBoss('forest', 10);
     b2.liveExposedUntil = 1e12;
+    b2.hp = b2.maxHp = 1e6; // trần 1 500 > đòn 100
     w2.engines!.damage(w2, b2, 100, 0, FROM);
     expect(b2.maxHp - b2.hp).toBe(Math.round(100 * b2.spec.exposedDamageMul));
   });
@@ -446,6 +447,7 @@ describe('C4 · boss làm mục tiêu và nguồn kích', () => {
   it('3-3 · đòn cỗ máy KHÔNG nhân kitDmgMul', () => {
     const { w, b } = mkBoss('forest', 10);
     w.hero.kitDmgMul = 2;
+    b.hp = b.maxHp = 1e6; // trần 1 500 > đòn 100
     const hp = b.hp;
     w.engines!.damage(w, b, 100, 0, FROM);
     expect(hp - b.hp).toBe(100);
@@ -465,6 +467,7 @@ describe('C4 · boss làm mục tiêu và nguồn kích', () => {
   it('H6 · đòn cỗ máy lên boss nhân hệ số thử thách (trial.damageMul)', () => {
     const { w, b } = mkBoss('forest', 10);
     b.trial = { damageMul: () => 0.5 } as unknown as BossBase['trial'];
+    b.hp = b.maxHp = 1e6; // trần 1 500 > đòn 100
     const hp = b.hp;
     w.engines!.damage(w, b, 100, 0, FROM);
     expect(hp - b.hp).toBe(50);
@@ -480,10 +483,21 @@ describe('C4 · boss làm mục tiêu và nguồn kích', () => {
 
   it('H6 · dọn trạng thái quái rời ván không xoá thanh dư của boss (uid −1)', () => {
     const { w, b } = mkBoss('forest', 10);
+    b.hp = b.maxHp = 1e5; // thanh vỡ (3 × trần) phải lớn hơn phần dư 50
     const cap = capB(b.maxHp);
     w.engines!.damage(w, b, cap + 50, 0, FROM);
     w.engines!.tick(w);
     expect(w.engines!.armor!.barOf(-1)).toBe(50);
+  });
+
+  it('sàn 1: boss máu nhỏ (trần tính ra 0) vẫn mất 1 máu mỗi giây, không vỡ giáp từ đòn đầu', () => {
+    const { w, b } = mkBoss('forest', 10);
+    b.hp = b.maxHp = 100;
+    w.drainEvents();
+    w.engines!.damage(w, b, 2, 0, FROM);
+    expect(b.maxHp - b.hp).toBe(1);
+    expect(w.drainEvents().some((e) => e.type === 'armorBreak')).toBe(false);
+    expect(w.engines!.armor!.barOf(-1)).toBe(1);
   });
 
   it('3-2 / 3-7 · LAN: đòn lên quái nhảy sang boss, có sát thương engine > 0 và ≤ cap', () => {

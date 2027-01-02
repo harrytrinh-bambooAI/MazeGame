@@ -32,7 +32,7 @@ function setup(id: string, t: number) {
   h.pos = { x: b.pos.x - b.facing.x * 60, y: b.pos.y - b.facing.y * 60 };
   h.mana = h.maxMana = 1000;
   h.manaRegenBase = 0;
-  const mul = lane.params.burstMul ?? 1;
+  const mul = lane.params.bossBurstMul ?? lane.params.burstMul ?? 1; // setup có Giáp và boss đã thức
   // Chiêu đích đủ to để vượt trần 400 (≈ 1 000 trước giáp) sau `burstMul` của tầng.
   const big: SkillDef = { ...slam, id: 't_big', manaCost: 40, cooldownMs: 8000, params: { radius: 300, damageMul: 1000 / (h.atk * mul) } };
   const src: SkillDef = { ...shield, id: 't_src', key: 'K', manaCost: 0, cooldownMs: 0 };
@@ -126,5 +126,28 @@ describe('CHUỖI lên boss là sát thương chiêu (AC-097G-3-9, PD-689)', () 
     expect(w.engines!.stats.dropped).toBe(id === HA ? 0 : 1);
     expect(w.engines!.queues[0] ?? []).toEqual([]);
     expect(casts(w)).toHaveLength(id === HA ? 1 : ENGINE_CAP.maxDepth + 1);
+  });
+});
+
+describe('bossBurstMul (PD-699, AC-103T-1-1)', () => {
+  it.each(['phep_kich_phep.t3', 'phep_kich_phep.t4'])('%s có bossBurstMul 1,4, burstMul giữ 2', (tierId) => {
+    const lane = laneOfLoadout(content, { id: PKP, t: Number(tierId.slice(-1)), s: 0 })!;
+    expect(lane.params).toMatchObject({ burstMul: 2, bossBurstMul: 1.4 });
+  });
+
+  it.each([
+    ['boss thức + Giáp', true, false, 1.4],
+    ['boss còn ngủ', true, true, 2],
+    ['không Giáp (t4Live tắt)', false, false, 2],
+  ] as const)('%s → hệ số chiêu chuỗi đúng', (_n, withArmor, dormant, want) => {
+    const { w, b, h, kick } = setup(PKP, 3);
+    if (!withArmor) (w.engines as unknown as { armor?: unknown }).armor = undefined;
+    if (dormant) Object.defineProperty(b, 'state', { get: () => 'dormant', set: () => {} });
+    const dm = Number(h.skills.L!.params.damageMul);
+    const spy = vi.spyOn(getSkill(h.skills.L!.behavior), 'release').mockImplementation(() => {});
+    kick();
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(Number(spy.mock.calls[0]![1].params.damageMul) / dm).toBeCloseTo(want);
+    spy.mockRestore();
   });
 });
