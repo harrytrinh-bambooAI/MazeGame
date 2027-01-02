@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Máy cảm ứng: đặt ngón ngay cạnh ô vật phẩm (ngoài nút) rồi kéo thì bé đi, ô không còn giành mất ngón (K-260101-453).
+- Giữ Cổng / Giữ Đèn: ô đứng hiện đúng mặt bé đã đổi nghề, không còn ra mặt bé khác.
 - Chơi chung: bạn vừa nhường vai đội trưởng thì đồng hồ Lối chơi của Pháp Sư vẫn đếm tiếp, không đứng yên (K-260101-440).
 - Bài kiểm Làng: xét đè đúng vòng cần ảo đang hiện lúc nghỉ (K-260101-430).
 - Bài kiểm Làng chơi chung: dời được bé ở máy khách và lấy đúng mã phòng (K-260101-430).
