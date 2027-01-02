@@ -1,4 +1,4 @@
-Phiên bản: v1.00 · 2027-01-02
+Phiên bản: v1.01 · 2027-01-02
 
 # 1.0.3 · Phần chưa mở: hiện khoá, mờ, không màu, bấm được để nghe hẹn · User Story + AC
 
@@ -44,6 +44,7 @@ Mờ, mất màu làm bằng kiểu hiển thị, không vẽ thêm hình xám.
 | C6 | Hành trình: nhiệm vụ 🔒 cấp / 📜 | hiện 🔒 | «Lên cấp {n} để mở» / «Xong nhiệm vụ trước để mở» |
 | C7 | Căn cứ: bộ trang trí map khoá | 🔒, bấm im | «Hạ 👑 {boss} để mở» (cả ba bộ khoá đều theo cờ trùm) |
 | C8 | Chiêu khoá cấp, tầng Trấn Phái khoá cấp / Thử Luyện, đồ 🔒 cấp, lò rèn, ô thú, tem album | đã nói cách mở hoặc có tiến độ | không sửa |
+| C9 | Phòng: thẻ 🔦 khi có nhiệm vụ mở nhưng không nằm ở vùng đội trưởng đã mở (PD-1154) | ẩn → thẻ khoá | «Hạ 👑 {boss} để mở» của vùng gần nhất có nhiệm vụ mở |
 
 Khoá do đang ở tổ (đổi đồ, đổi / thử nghề, Thử Luyện, trạm vùng) không thuộc thẻ này. Ba nghề mới đã mở từ 1.0.0, không có thẻ nghề khoá.
 
@@ -55,12 +56,18 @@ Khoá do đang ở tổ (đổi đồ, đổi / thử nghề, Thử Luyện, tr�
 | Pet đi nhặt, bật hệ, Phản Ứng Hệ, Giáp Cỗ Máy | Là luật trong ván, không có chỗ để bấm; ô cẩm nang phản ứng chỉ hiện khi luật bật |
 | Trần phòng 4–6 bé | Không phải thẻ hay nút |
 
+**Khi hai lý do cùng đúng:** vùng 🔦 vừa chưa hạ trùm vừa nhiệm vụ chưa đạt → «Phần này…» (PD-1155). Nhiệm vụ ở Hành trình vừa thiếu cấp vừa thiếu nhiệm vụ trước → «Lên cấp {n} để mở» (PD-1159).
+
+**Giọng:** mọi câu ở 2.1, 2.2 là một tập hữu hạn, thu sẵn cùng một giọng (PD-1158).
+
+**Rủi ro đã nhận (PD-1161):** bản phát hành vẫn nhận công tắc trên đường dẫn; ai biết tên thì mở được trò chưa qua kiểm. Bé không biết.
+
 ## 3. AC
 «Thẻ khoá» = thẻ, nút hoặc ô ở mục 2.1.
 
 | ID | Given | When | Then | Cách kiểm |
 |---|---|---|---|---|
-| AC-103K-1-1 | Có thẻ khoá | Nhìn | Hình `grayscale(1)`, độ đục ≤ 0,6; 🔒 rõ; tên đọc được (tương phản ≥ 4,5:1) | e2e đo kiểu + ảnh |
+| AC-103K-1-1 | Có thẻ khoá | Nhìn | Hình và chữ của thẻ không màu và mờ hơn thẻ mở (hình `grayscale(1)`, độ đục ≤ 0,6; tên vẫn tương phản ≥ 4,5:1); 🔒 **giữ màu**, cạnh ≥ 16 px, tương phản ≥ 3:1 (PD-1157) | e2e đo kiểu + ảnh |
 | AC-103K-1-2 | Thẻ khoá | Chạm / bấm chuột / Enter / Space / nút chọn tay cầm | Không chọn, không đổi màn, không gửi tin mạng, không ghi bản lưu, không tiêu điểm Trấn Phái | e2e 3 kiểu nhập |
 | AC-103K-1-3 | Như trên | Như trên | Nút **không** có thuộc tính `disabled` (dùng `aria-disabled`), tới được bằng bàn phím / tay cầm; thông báo hiện ≤ 0,3 s | e2e |
 | AC-103K-1-4 | Thẻ khoá là chế độ (L1..L4, L7) | Bấm | Đúng từng chữ câu «Chế độ này…» | e2e |
@@ -71,15 +78,15 @@ Khoá do đang ở tổ (đổi đồ, đổi / thử nghề, Thử Luyện, tr�
 | AC-103K-2-1 | Hàng thẻ chọn trò | Nhìn | Thẻ mở đứng trước, thẻ khoá đứng sau; ◀ ▶ tới được thẻ khoá | e2e |
 | AC-103K-2-2 | Trò đang chọn không còn mở | Mở lại phòng | Không thẻ khoá nào được chọn sẵn; chọn về 🌀; ✔ và 🚀 không bao giờ chạy trò khoá | vitest + e2e |
 | AC-103K-2-3 | Phòng 2–6 bé | Đội trưởng bấm thẻ khoá | Chỉ máy đội trưởng hiện thông báo; bạn trong phòng không đổi gì; ai không phải đội trưởng vẫn chỉ thấy trò đội trưởng chọn như nay | e2e 2 máy |
-| AC-103K-2-4 | Trò đã mở trên máy đội trưởng, bạn dùng bản cũ | Chọn trò | Giữ luật cũ: 🚀 mờ, 🔒🔄 ở dòng bạn (AC-102A-4-6, PD-897); **không** hiện câu hẹn | e2e bản cũ + mới |
+| AC-103K-2-4 | Trò đã mở trên máy đội trưởng, bạn dùng bản cũ | Chọn trò | Giữ thẻ, 🚀 mờ, 🔒🔄 ở dòng bạn; **không** câu hẹn. Áp cả «Hai Đèn»: thẻ 🔦 không còn bị ẩn khi bạn thiếu cờ `coop` (PD-1154, thay phần ẩn của PD-897) | e2e bản cũ + mới |
 | AC-103K-2-5 | Máy bản cũ trong phòng của máy 1.0.3 | Đội trưởng xem và bấm thẻ khoá | Máy cũ không nhận tin gì mới, không lỗi, không thẻ lạ | e2e bản cũ + mới |
 | AC-103K-3-1 | 667×375 và 932×430 | Mở mọi chỗ ở mục 2, bấm thẻ khoá | Không cuộn dọc; vùng chạm ≥ 44 px; thông báo nằm trọn màn, không bị `--sa-*` cắt | e2e 2 khổ + ảnh |
 | AC-103K-3-2 | Giảm chuyển động | Bấm thẻ khoá | Không rung, không trượt, không nhấp nháy; thông báo hiện thẳng | ảnh |
-| AC-103K-4-1 | Bật `?gate`, `?lamp`, `?quiz` hoặc `?coop` | Xem thẻ tương ứng | Sáng như thường, không 🔒, chọn và chơi được; các thẻ khác không đổi | e2e |
+| AC-103K-4-1 | Công tắc trên đường dẫn: `?gate`, `?lamp`, `?quiz`, `?coop`; và cùng tên với `=0` (PD-1156, PD-1161) | Xem thẻ tương ứng | Bật: thẻ sáng, không 🔒, chơi được; `?coop` mở cả năm nhiệm vụ đội; thẻ khác không đổi. `=0`: **tắt** (thẻ khoá, kể cả khi bản phát hành đã mở) | e2e |
 | AC-103K-4-2 | Lúc phát hành một chế độ L1..L4 không qua kiểm | Chỉ để nguyên `open: false` / cờ tắt | Chế độ đó tự hiện khoá, không phải sửa mã giao diện; chế độ đã qua thì sáng | vitest 2 cấu hình |
-| AC-103K-4-3 | Thẻ đội mở, một nhiệm vụ vùng chưa đạt | Hàng nút vùng của 🔦 | Riêng vùng đó khoá, câu «Phần này…»; vùng khác chơi bình thường | vitest + e2e |
-| AC-103K-4-4 | `t4Live` tắt | Mở Trấn Phái (vòng và hàng) | Ô tầng 4 hiện khoá, bấm nghe câu «Phần này…»; bật `t4Live` thì về khoá theo cấp / Thử Luyện như thiết kế | e2e 2 cấu hình |
-| AC-103K-5-1 | Mọi chỗ C2, C4..C7 | Bấm | Hiện đúng cách mở ở bảng 2.2, loa đọc được; không đổi màn, không đổi lựa chọn | e2e |
+| AC-103K-4-3 | Thẻ đội mở, một nhiệm vụ vùng chưa đạt (mỗi nhiệm vụ một khoá riêng, trường `open` của nhiệm vụ) | Hàng nút vùng của 🔦 | Riêng vùng đó khoá, câu «Phần này…» (kể cả khi vùng cũng chưa hạ trùm, PD-1155); vùng khác chơi bình thường | vitest + e2e |
+| AC-103K-4-4 | `t4Live` tắt | Mở Trấn Phái (vòng và hàng) | Ô tầng 4 hiện khoá, bấm nghe câu «Phần này…»; bật `t4Live` thì về khoá theo cấp / Thử Luyện như thiết kế | vitest + bản dựng đổi cấu hình (không có công tắc đường dẫn, PD-1160) |
+| AC-103K-5-1 | Mọi chỗ C2, C4..C7, C9 | Bấm | Hiện đúng cách mở ở bảng 2.2; loa đọc bằng giọng thu sẵn cùng giọng, bỏ hình 👑 📜 (PD-1158); không đổi màn, không đổi lựa chọn | e2e |
 | AC-103K-5-2 | Mọi khoá «mở bằng chơi» | Soát | Không nơi nào dùng câu hẹn phiên bản | vitest |
 | AC-103K-5-3 | Bé vừa đạt điều kiện | Mở lại màn | Hết mờ, hết 🔒, dùng được | e2e |
 
@@ -90,3 +97,4 @@ Khoá do đang ở tổ (đổi đồ, đổi / thử nghề, Thử Luyện, tr�
 
 ## Lịch sử
 - v1.00 · 2027-01-02 · (PO) Mia · bản đầu, K-260101-335: 22 AC (PD-1146..1151).
+- v1.01 · 2027-01-02 · (PO) Mia · trả lời Q-1..Q-8 của June (PD-1154..1161): AC 1-1, 2-4, 4-1, 4-3, 4-4, 5-1; +C9. K-260101-340.
