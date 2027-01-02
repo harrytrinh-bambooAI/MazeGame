@@ -1,23 +1,28 @@
 // TECH-103-HE thẻ P4 (US-103-PHAN-UNG-HE mục 2): hình và tiếng của Phản Ứng Hệ. Chỉ đọc sự kiện, không đổi mô phỏng.
 // Vật được dùng lại từ bể có trần, mỗi khung chỉ dời / mờ, không tạo thêm; hết giờ theo đồng hồ sim (tạm dừng thì đứng).
-// Dom chưa vẽ hình riêng: năm hiệu ứng nổ dùng tạm clip có sẵn, khung ghép dùng nền chữ; thay khoá `CLIP` khi có atlas.
+// Hình của Dom (atlas `fx_react`, bundle `core`); cách đặt: Docs/design-art/ART-103-PHAN-UNG.md.
 import type Phaser from 'phaser';
 import type { Content } from '@/content';
 import type { SimEvent } from '@/sim/types';
 import type { Sfx } from '../audio/Sfx';
 import type { SfxCue } from '../audio/sfxCues';
 import { DEPTH, RES } from '../config';
-import { ELEMENT_ICON, reactIcons } from './elementMarks';
+import { ELEMENT_ICON, reactElements } from './elementMarks';
 
-/** Hiệu ứng nổ theo phản ứng + tiếng riêng; R6 «Thuốc Lâu» là vòng bùa Dược Sĩ kèm mũi tên. */
-const CLIP: Readonly<Record<string, { clips: readonly string[]; cue: SfxCue }>> = {
-  R1: { clips: ['fx_enemies.spore_cloud.side'], cue: 'react1' },
-  R2: { clips: ['fx_magic.fire_burst.side'], cue: 'react2' },
-  R3: { clips: ['fx_enemies.shockwave.side'], cue: 'react3' },
-  R4: { clips: ['fx_enemies.transform.side'], cue: 'react4' },
-  R5: { clips: ['fx_enemies.ward_break.side'], cue: 'react5' },
+/** Hiệu ứng nổ theo phản ứng + tiếng riêng. R6 «Thuốc Lâu» = khung ghép bản dài (có vòng bùa và mũi tên) + tiếng thứ sáu. */
+const CLIP: Readonly<Record<string, { clip: string; cue: SfxCue }>> = {
+  R1: { clip: 'fx_react.r1_steam.side', cue: 'react1' },
+  R2: { clip: 'fx_react.r2_fire_spin.side', cue: 'react2' },
+  R3: { clip: 'fx_react.r3_chain.side', cue: 'react3' },
+  R4: { clip: 'fx_react.r4_shadow_wolf.side', cue: 'react4' },
+  R5: { clip: 'fx_react.r5_bubbles.side', cue: 'react5' },
 };
-const R6 = { clips: ['fx_weapons.alc_buff_ring.side'], cue: 'react6' as const };
+const FRAME = 'fx_react.pair_frame.side';
+const FRAME_LONG = 'fx_react.pair_frame_long.side';
+/** Cỡ vẽ; neo atlas ở (64,112) nên muốn tâm khung 128 đúng chỗ thì hạ neo xuống 48 × cỡ (như `FxView.skillClip`). */
+const SIZE = 1.2;
+const TO_CENTER = 48 * SIZE;
+const ICON_DX = 24;
 const SHOW_MS = 800;
 const FADE_MS = 200;
 const POP_MS = 120;
@@ -37,6 +42,11 @@ export interface ReactHost {
   seatColor: (seat: number) => number;
 }
 
+interface Pair {
+  frame: Phaser.GameObjects.Sprite | null;
+  icons: Phaser.GameObjects.Text[];
+}
+
 interface Timed<T> {
   o: T;
   born: number;
@@ -48,7 +58,7 @@ const alphaAt = (until: number, now: number) => Math.min(1, Math.max(0, (until -
 export class ReactFx {
   private marks = new Map<number, Timed<Phaser.GameObjects.Text> & { el: string }>();
   private spare: Phaser.GameObjects.Text[] = [];
-  private badges: Timed<Phaser.GameObjects.Text>[] = [];
+  private badges: Timed<Pair>[] = [];
   private bursts: Timed<Phaser.GameObjects.Sprite>[] = [];
   private rings = new Map<number, Timed<Phaser.GameObjects.Graphics>>();
   private recent: number[] = [];
@@ -85,12 +95,10 @@ export class ReactFx {
     if (this.recent.length >= (still ? PER_SEC_STILL : PER_SEC)) return; // gộp: sim vẫn tính đủ
     this.recent.push(now);
 
-    const badge = this.slot(this.badges, PER_SEC, now, () => this.text(26).setBackgroundColor('#14122bcc').setPadding(6, 4, 6, 4));
-    badge.o.setText(`${reactIcons(this.content, ev.id)}${ev.ext ? '⬆️' : ''}`).setPosition(ev.x, ev.y - 96).setVisible(true).setAlpha(1).setScale(still ? 1 : 0.6);
-    for (const b of ev.ext ? [look, R6] : [look]) {
-      this.burst(b.clips, ev.x, ev.y - 24, now, still);
-      this.h.sfx().play(b.cue);
-    }
+    this.pair(ev, now, still);
+    this.burst(look.clip, ev.x, ev.y - 24, now, still);
+    this.h.sfx().play(look.cue);
+    if (ev.ext) this.h.sfx().play('react6');
     if (ev.seat !== ev.by) {
       for (const seat of [ev.seat, ev.by]) this.ring(seat, now);
       this.h.sfx().play('sparkle'); // tiếng cổ vũ sẵn có
@@ -106,7 +114,11 @@ export class ReactFx {
       else this.place(uid, m, now);
     }
     for (const b of this.badges) {
-      b.o.setVisible(now < b.until).setAlpha(alphaAt(b.until, now)).setScale(still ? 1 : Math.min(1, 0.6 + (0.4 * (now - b.born)) / POP_MS));
+      const k = still ? 1 : Math.min(1, 0.6 + (0.4 * (now - b.born)) / POP_MS);
+      const on = now < b.until;
+      const a = alphaAt(b.until, now);
+      b.o.frame?.setVisible(on).setAlpha(a).setScale((SIZE / RES) * k);
+      for (const t of b.o.icons) t.setVisible(on).setAlpha(a).setScale(k);
     }
     for (const b of this.bursts) b.o.setVisible(now < b.until).setAlpha(alphaAt(b.until, now));
     for (const [seat, r] of this.rings) {
@@ -119,7 +131,11 @@ export class ReactFx {
   /** Phản ứng tắt giữa ván (đổi chủ): bỏ mọi hình ngay. */
   clear() {
     for (const uid of [...this.marks.keys()]) this.unmark(uid);
-    for (const t of [...this.badges, ...this.bursts, ...this.rings.values()]) {
+    for (const b of this.badges) {
+      b.until = 0;
+      for (const o of [b.o.frame, ...b.o.icons]) o?.setVisible(false);
+    }
+    for (const t of [...this.bursts, ...this.rings.values()]) {
       t.until = 0;
       t.o.setVisible(false);
     }
@@ -155,16 +171,30 @@ export class ReactFx {
     return s;
   }
 
-  private burst(clips: readonly string[], x: number, y: number, now: number, still: boolean) {
-    const anims = this.h.scene.anims;
-    const key = clips.find((c) => anims.exists(c));
-    if (!key) return;
-    const frames = anims.get(key).frames;
-    const s = this.slot(this.bursts, PER_SEC * 2, now, () => this.h.scene.add.sprite(0, 0, frames[0]!.textureKey).setScale(1.2 / RES).setDepth(DEPTH.fx)).o;
-    s.setPosition(x, y).setVisible(true).setAlpha(1).play(key);
+  private sprite(key: string, depth: number) {
+    if (!this.h.scene.anims.exists(key)) return null;
+    return this.h.scene.add.sprite(0, 0, this.h.scene.anims.get(key).frames[0]!.textureKey).setDepth(depth);
+  }
+
+  /** Khung ghép hai hệ: khung atlas, trên đó là hai hình hệ lệch trái / phải. */
+  private pair(ev: Extract<SimEvent, { type: 'react' }>, now: number, still: boolean) {
+    const y = ev.y - 96;
+    const s = this.slot(this.badges, PER_SEC, now, () => ({ frame: this.sprite(FRAME, DEPTH.fx + 1), icons: [this.text(26), this.text(26)] })).o;
+    const key = ev.ext ? FRAME_LONG : FRAME;
+    const k = still ? 1 : 0.6;
+    if (s.frame && this.h.scene.anims.exists(key)) s.frame.setPosition(ev.x, y + TO_CENTER).setVisible(true).setAlpha(1).setScale((SIZE / RES) * k).play(key);
+    const els = reactElements(this.content, ev.id);
+    s.icons.forEach((t, i) => t.setText(els[i] ?? '').setPosition(ev.x + (i ? ICON_DX : -ICON_DX), y).setVisible(true).setAlpha(1).setScale(k));
+  }
+
+  private burst(key: string, x: number, y: number, now: number, still: boolean) {
+    if (!this.h.scene.anims.exists(key)) return;
+    const frames = this.h.scene.anims.get(key).frames;
+    const s = this.slot(this.bursts, PER_SEC, now, () => this.sprite(key, DEPTH.fx)!).o;
+    s.setPosition(x, y + TO_CENTER).setScale(SIZE / RES).setVisible(true).setAlpha(1).play(key);
     if (still) {
       s.anims.stop();
-      s.setFrame(frames[Math.floor(frames.length / 2)]!.frame);
+      s.setFrame(frames[Math.min(3, frames.length - 1)]!.frame); // khung 03 (ART-103-PHAN-UNG)
     }
   }
 

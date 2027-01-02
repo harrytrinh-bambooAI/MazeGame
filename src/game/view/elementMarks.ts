@@ -20,6 +20,7 @@ export function elementMark(w: { elements: boolean; content: Content }, e: { def
 }
 
 /** Hai hình hệ ghép của phản ứng `id` (`combat.reactions.pairs`); không có phản ứng đó → ''. */
-export function reactIcons(content: Content, id: string): string {
-  return content.combat.reactions?.pairs.find((p) => p.id === id)?.els.map((el) => ELEMENT_ICON[el] ?? '').join('') ?? '';
+export function reactElements(content: Content, id: string): string[] {
+  return content.combat.reactions?.pairs.find((p) => p.id === id)?.els.map((el) => ELEMENT_ICON[el] ?? '') ?? [];
 }
+export const reactIcons = (content: Content, id: string): string => reactElements(content, id).join('');
