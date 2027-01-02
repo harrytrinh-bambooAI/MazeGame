@@ -2,6 +2,9 @@
 // Chỉ ĐỌC ảnh chụp cơ chế `hold`; luật ở sim (`sim/mechanisms/hold.ts`).
 // Bố cục là dữ liệu (nhiều cửa, vùng đứng hình bất kỳ) để «Giữ Đèn» dùng lại. Hình: atlas `props_hold`
 // (art/src/props_hold.mjs, K-260101-184). Cam chỉ dành cho báo nguy của quái nên không dùng ở đây.
+import { PAIR_PORTRAITS } from '@/assets/pairs';
+import { kidOf, portraitFrame, type Kid } from '@/domain/character/look';
+import type { ClassId } from '@/content';
 import type Phaser from 'phaser';
 import type { Content } from '@/content';
 import { TILE } from '@/sim/grid';
@@ -127,8 +130,8 @@ const SLOT_GAP = 56;
 const SLOT_R = 24;
 
 type Host = {
-  app?: { store: { get(): { settings: { reduceMotion?: boolean } } }; character?: { classId: string; gender: string } | null };
-  party?: { info: { profiles: readonly ({ cls: string; g: string } | null | undefined)[] } } | null;
+  app?: { store: { get(): { settings: { reduceMotion?: boolean } } }; character?: { classId: ClassId; gender: string; flags: Record<string, true> } | null };
+  party?: { info: { profiles: readonly ({ cls: string; g: string; lk?: Kid | undefined } | null | undefined)[] } } | null;
   mySeat?: number;
   sfx?: Sfx;
 };
@@ -221,7 +224,11 @@ export function createHoldView(scene: Phaser.Scene, world: World, snap: HoldSnap
     const mate = host.party?.info.profiles[seat];
     const cls = prof?.classId ?? mate?.cls;
     const female = prof ? prof.gender === 'female' : mate?.g === 'f';
-    const face = cls ? img('icons_portraits', `${cls}_${female ? 'female' : 'male'}`, x, y, DEPTH.floorObjects + 3) : null;
+    // K-260101-278: đúng bé đã đổi nghề (khung ở tờ cặp); khung chưa tải được thì lùi về khung nghề, như HUD.
+    const name = cls ? portraitFrame(cls, female ? 'f' : 'm', prof ? kidOf(prof) : mate?.lk) : '';
+    const face = cls
+      ? (img('icons_portraits', name, x, y, DEPTH.floorObjects + 3) ?? img(PAIR_PORTRAITS, name, x, y, DEPTH.floorObjects + 3) ?? img('icons_portraits', portraitFrame(cls, female ? 'f' : 'm'), x, y, DEPTH.floorObjects + 3))
+      : null;
     const size = lamp ? SLOT_R * 2 - 4 : 48;
     portraits.push((face?.setDisplaySize(size, size) ?? label(x, y, String(seat + 1), 28, DEPTH.floorObjects + 3)).setName('portrait'));
   };

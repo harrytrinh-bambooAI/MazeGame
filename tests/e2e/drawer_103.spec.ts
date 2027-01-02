@@ -44,7 +44,7 @@ const stock = (page: Page) => run<{ set: string | null }>(page, `
   if (set) items.push({ templateId: set.id, level: 1, rarity: 'mythic' });
   const stacks = {};
   for (const m of app.content.materials.values()) stacks['mat:' + m.id] = 999;
-  await app.service.dispatch({ type: 'dev.grant', charId: c, requestId: crypto.randomUUID(), exp: 5000000, gold: 500000, stacks, flags: ['workshop_unlocked'], items });
+  await app.service.dispatch({ type: 'dev.grant', charId: c, requestId: crypto.randomUUID(), exp: 5000000, gold: 500000, stacks, flags: ['workshop_unlocked', ...[...app.content.recipes.values()].flatMap((r) => (r.unlockFlag ? [r.unlockFlag] : []))], items });
   return { set: set?.id ?? null };
 `);
 async function boot(page: Page, w: number, h: number, query = '', motion: 'reduce' | 'no-preference' = 'reduce') {
@@ -54,7 +54,11 @@ async function boot(page: Page, w: number, h: number, query = '', motion: 'reduc
   await newGameByKeyboard(page, 'Mi', { query });
   await page.waitForFunction('!!window.__mca.maze()', undefined, { timeout: 60_000 });
   await run(page, 'await app.endMaze();');
-  return stock(page);
+  const out = await stock(page);
+  // K-260101-457: đồ cấp thêm được tự mặc ở nền; đọc danh sách Balo khi đang mặc dở thì món biến mất giữa chừng. Chờ số món đang mặc đứng yên.
+  let worn = -1;
+  await expect.poll(async () => { const n = await run<number>(page, 'return Object.keys(app.service.view(app.store.get().charId).character.equipment).length;'); const still = n === worn; worn = n; return still; }, { intervals: [600], timeout: 30_000 }).toBe(true);
+  return out;
 }
 async function openTab(page: Page, tab: Tab) {
   await run(page, `app.store.set({ screen: 'title' }); await new Promise((r) => setTimeout(r, 150)); await app.openBase(app.store.get().charId, '${tab}'); app.store.set({ toasts: [] });`);
@@ -177,9 +181,12 @@ test.describe('ngăn chi tiết', () => {
     const info = () => page.evaluate(() => ({ toasts: (window.__mca!.app as unknown as { store: { get(): { toasts: { text?: string; message?: string }[] } } }).store.get().toasts.map((t) => t.text ?? t.message), ngan: document.querySelector<HTMLElement>('[data-testid="detail-pane"]')?.innerText.replace(/\s+/g, ' ').slice(0, 160) ?? null }));
     tc('G-57-2-2', e.ok, { at: 'Mặc vào', a, ms: e.ms, nut: await id(page, 'equip').count(), ...(await info()) });
     await openTab(page, 'bag');
-    const n = await page.locator(CARD.bag).count();
-    const cardB = card(page, 'bag', Math.min(2, n - 1)); // món thường, đang thấy
-    const bid = await cardB.getAttribute('data-item');
+    // K-260101-457: đồ hiếm / ưa thích hỏi lại trước khi bán (Playwright tự bấm «Huỷ»): chọn đúng một món THƯỜNG chưa mặc.
+    const commons = await run<string[]>(page, `const v = app.service.view(app.store.get().charId); const on = new Set(Object.values(v.character.equipment)); return [...v.items.values()].filter((i) => i.rarity === 'common' && !on.has(i.id) && !i.favorite).map((i) => i.id);`);
+    const shown = await page.locator(CARD.bag).evaluateAll((es) => es.map((e) => e.getAttribute('data-item')!));
+    const bid = shown.find((x) => commons.includes(x))!;
+    expect(bid, 'có món thường trong Balo để bán').toBeTruthy();
+    const cardB = page.locator(`${CARD.bag}[data-item="${bid}"]`);
     await pickCard(page, cardB);
     const truoc = (await drawer(page).innerText()).replace(/\s+/g, ' ').slice(0, 70);
     const m0 = await money(page);

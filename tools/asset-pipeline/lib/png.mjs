@@ -66,18 +66,21 @@ export function encodePng(img) {
   ihdr[11] = 0;
   ihdr[12] = 0;
   const stride = width * 4;
-  const raw = Buffer.alloc((stride + 1) * height);
-  // Bộ lọc "Sub" cho mỗi dòng: nén tốt với ảnh nhiều mảng màu phẳng, vẫn xác định.
-  for (let y = 0; y < height; y++) {
-    const o = y * (stride + 1);
-    raw[o] = 1;
-    const row = y * stride;
-    for (let x = 0; x < stride; x++) {
-      const left = x >= 4 ? data[row + x - 4] : 0;
-      raw[o + 1 + x] = (data[row + x] - left) & 0xff;
+  // Thử hai bộ lọc, giữ bản nhỏ hơn (cùng điểm ảnh → cùng byte): "None" thường thắng với mảng màu phẳng + viền mịn, "Sub" thắng với chuyển màu.
+  const pack = (filter) => {
+    const raw = Buffer.alloc((stride + 1) * height);
+    for (let y = 0; y < height; y++) {
+      const o = y * (stride + 1);
+      raw[o] = filter;
+      const row = y * stride;
+      if (filter === 0) data.copy(raw, o + 1, row, row + stride);
+      else for (let x = 0; x < stride; x++) raw[o + 1 + x] = (data[row + x] - (x >= 4 ? data[row + x - 4] : 0)) & 0xff;
     }
-  }
-  const idat = deflateSync(raw, { level: 9 });
+    return deflateSync(raw, { level: 9, memLevel: 9 });
+  };
+  const none = pack(0);
+  const sub = pack(1);
+  const idat = none.length <= sub.length ? none : sub;
   return Buffer.concat([SIGNATURE, chunk('IHDR', ihdr), chunk('IDAT', idat), chunk('IEND', Buffer.alloc(0))]);
 }
 

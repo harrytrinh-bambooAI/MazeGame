@@ -472,9 +472,9 @@ test.describe('đồ bay và lên cấp', () => {
     const gold = (p: Page) => ev<number>(p, 'return app.character.gold;');
     const openChest = async (all: P[]) => {
       const host = all[0]!.page;
-      await ev(host, `const c = w.chests.find((x) => !x.opened && !x.hidden); const x = c.spawn.tx * 32 + 16, y = c.spawn.ty * 32 + 16; w.enemies.length = 0;
-        for (const [i, h] of w.heroes.entries()) mca.partyMove ? mca.partyMove(i, c.spawn.tx, c.spawn.ty + 1) : (h.pos = { x, y: y + 32 });
-        w.hero.pos = { x, y: y + 24 }; w.hero.facing = { x: 0, y: -1 };`);
+      await ev(host, `const c = w.chests.find((x) => !x.opened && !x.hidden); const x = c.spawn.tx * 64 + 32, y = c.spawn.ty * 64 + 32; w.enemies.length = 0; // ô rộng 64 px (K-260101-432: trước dùng 32 nên bé đứng xa rương)
+        for (const [i, h] of w.heroes.entries()) mca.partyMove ? mca.partyMove(i, c.spawn.tx, c.spawn.ty + 1) : (h.pos = { x, y: y + 64 });
+        w.hero.pos = { x, y: y + 48 }; w.hero.facing = { x: 0, y: -1 };`);
       await ticks(host, 600);
       await host.keyboard.press('e');
       await ticks(host, 4000);
@@ -486,22 +486,34 @@ test.describe('đồ bay và lên cấp', () => {
         const all = await squad(browser, n, 'gen:forest:c63');
         for (const m of all) await record(m.page);
         const before = await Promise.all(all.map((m) => gold(m.page)));
+        const bag = (p: Page) => ev<number>(p, 'return app.service.view(app.store.get().charId).items.size;');
+        const had = await Promise.all(all.map((m) => bag(m.page)));
+        let chestItems = 0;
         await openChest(all);
         for (const [i, m] of all.entries()) {
           const ev_ = await m.page.evaluate(() => (window as any).__loot as { gold: number; items: number }[]);
           const flown = ev_.reduce((s, e) => s + e.gold, 0);
           tc('G-63-6-1', flown > 0 && flown === (await gold(m.page)) - before[i]!, { n, may: i, flown, vang: (await gold(m.page)) - before[i]! });
+          // K-260101-432: phần đồ — số món bay ở máy nào đúng bằng số món bé đó nhận.
+          const items = ev_.reduce((s, e) => s + e.items, 0);
+          chestItems += items;
+          tc('G-63-6-1', items === (await bag(m.page)) - had[i]!, { n, may: i, doBay: items, doNhan: (await bag(m.page)) - had[i]! });
         }
+        tc('G-63-6-1', chestItems > 0, { n, at: 'rương có đồ bay', chestItems });
         // Bạn (ghế khách) tự hạ quái rồi nhặt: mỗi máy vẫn chỉ bay đúng phần vàng của bé mình.
         for (const m of all) await clearFly(m.page);
         const mid = await Promise.all(all.map((m) => gold(m.page)));
+        const midBag = await Promise.all(all.map((m) => bag(m.page)));
         const seat = await ev<number>(all[1]!.page, 'return mca.party().seat;');
-        await ev(all[0]!.page, `const h = w.heroes[${seat}]; const e = w.spawnEnemy('${foe}', Math.floor(h.pos.x / 32) + 1, Math.floor(h.pos.y / 32)); w.hitEnemy(e, 1e9, h.pos, 0, 0, { seat: ${seat} });`);
+        await ev(all[0]!.page, `const h = w.heroes[${seat}]; const e = w.spawnEnemy('${foe}', Math.floor(h.pos.x / 64) + 1, Math.floor(h.pos.y / 64)); w.hitEnemy(e, 1e9, h.pos, 0, 0, { seat: ${seat} });`);
         await ticks(all[0]!.page, 4000);
         for (const [i, m] of all.entries()) {
           const got = await m.page.evaluate(() => (window as any).__loot as { gold: number; items: number }[]);
           const flown = got.reduce((s, e) => s + e.gold, 0);
-          tc('G-63-6-1', flown === (await gold(m.page)) - mid[i]!, { n, at: 'bạn nhặt', may: i, flown, vang: (await gold(m.page)) - mid[i]! });
+          // Bé hạ quái (ghế 1) phải thấy vàng bay thật, không chỉ «0 = 0».
+          tc('G-63-6-1', flown === (await gold(m.page)) - mid[i]! && (i !== 1 || flown > 0), { n, at: 'bạn nhặt', may: i, flown, vang: (await gold(m.page)) - mid[i]! });
+          const items = got.reduce((s, e) => s + e.items, 0);
+          tc('G-63-6-1', items === (await bag(m.page)) - midBag[i]!, { n, at: 'bạn nhặt, đồ', may: i, doBay: items, doNhan: (await bag(m.page)) - midBag[i]! });
         }
       });
 

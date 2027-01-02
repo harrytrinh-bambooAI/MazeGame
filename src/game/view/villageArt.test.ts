@@ -9,7 +9,7 @@ import { CLASS_PAD, withClassPad } from '@/app/classPad';
 import { getContent } from '@/content';
 import { villageLevel } from '@/sim/village';
 import { goalIcons, villageObjective } from '../hudGoals';
-import { FIXED_DECOS, GATE_PATHS, PLAZA, REGION_FLOORS, ZONES, decoBlocked, floorTint, isTap, labelSide, laneOrder, laneState, nearPlaza, onPlaza, pathGate, pathLength, pointOn, regionCell, rugPieces, type Box } from './villageArt';
+import { FIXED_DECOS, GATE_PATHS, HIDDEN_DECOS, PLAZA, REGION_FLOORS, ZONES, decoBlocked, floorTint, isTap, labelSide, laneOrder, laneState, nearPlaza, onPlaza, pathGate, pathLength, pointOn, regionCell, rugPieces, type Box } from './villageArt';
 import { floorFrame } from './floorPattern';
 import { FLOOR_FRAMES, VillageView } from './villageView';
 
@@ -226,6 +226,11 @@ describe('sàn 5 vùng (AC-103L-1-1/1-2)', () => {
     expect(floorTint('tiles_neon_village', 'forest')).toBe(0x8f8f8f);
     expect(floorTint('tiles_treebase_village', 'sun_moon_castle')).toBe(0xffffff);
     expect(floorTint('tiles_treebase_village', 'gear_citadel')).toBe(0xb8b8b8);
+  });
+  it('K-260101-460: Lâu Đài ở Làng không còn cột trắng và quả cầu tím', () => {
+    const castle = FIXED_DECOS.filter(([r]) => r === 'sun_moon_castle').map(([, , , n]) => n);
+    expect(castle).toEqual([0, 0]);
+    expect([...HIDDEN_DECOS]).toEqual(['sun_moon_castle_deco_5']);
   });
   it('không đồ rải trên thảm và trên lối', () => {
     expect(decoBlocked(6, 4)).toBe(true);

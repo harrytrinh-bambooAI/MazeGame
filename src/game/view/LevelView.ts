@@ -13,7 +13,7 @@ import { DEPTH, FONT, RES } from '../config';
 import { towerSegments, type TowerSegment } from '@/domain/story/progress';
 import { npcCoreLook, NPC_CORE } from './npcCore';
 import { VillageView } from './villageView';
-import { decoBlocked, FIXED_DECOS, regionCell, regionOpen } from './villageArt';
+import { decoBlocked, FIXED_DECOS, HIDDEN_DECOS, regionCell, regionOpen } from './villageArt';
 import { npcIcon } from './npcIcons';
 import { CLASS_PAD } from '@/app/classPad';
 import { isQuizLevel } from '@/domain/race';
@@ -337,6 +337,7 @@ export class LevelView {
         if (this.village && decoBlocked(x, y)) continue; // Làng: không đồ nào trên thảm / lối
         let frame = `deco_${Math.floor(hash(y, x + 5) * 6)}`;
         const own = this.village && regionCell(x, y);
+        if (own && HIDDEN_DECOS.has(`${own.region}_${frame}`)) continue;
         const src = own ? frameSource(this.scene, 'props_village_floor', `${own.region}_${frame}`) : null;
         if (src) frame = `${own!.region}_${frame}`;
         (src ? this.scene.add.image(px, py, src.key, src.frame).setScale(1 / RES) : this.img(px, py, frame, 0x3a6b3a)).setDepth(DEPTH.floorObjects + 1).setAlpha(0.95);
