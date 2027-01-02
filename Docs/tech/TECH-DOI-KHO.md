@@ -1,8 +1,8 @@
-Phiên bản: v1.00 · 2027-01-02 · (Dev BE) Justin · thẻ K-260101-448
+Phiên bản: v1.01 · 2027-01-03 · (PO) Mia · thẻ K-260101-471 · bản đầu (Dev BE) Justin, K-260101-448
 
 # Dời khoá `mcas_` sang kho riêng
 
-**Trạng thái:** chỉ chuẩn bị. Chủ dự án chưa tạo kho mới, chưa chốt tách. Chưa gọi Upstash hay Vercel lần nào; mọi số đo dưới đây lấy trên `redis-server` riêng của máy phát triển.
+**Trạng thái:** backlog, chưa xếp bản (PD-1220): chủ dự án quyết 03/01 không tạo kho riêng, game tiếp tục chung `sos-gm2-kv`. Các bước dưới chỉ dùng khi chủ dự án mở lại. Chưa gọi Upstash hay Vercel lần nào; mọi số đo dưới đây lấy trên `redis-server` riêng của máy phát triển.
 
 Hiện game dùng chung kho Upstash `sos-gm2-kv` với SOS GM2, tiền tố `mcas_`. Dự định: kho mới trả theo lượt dùng, thử 1.0.3 trên đó trước, đạt rồi dời game sang.
 
@@ -146,3 +146,4 @@ Chưa thay được C04, C17 chính thức: đó là bài trên kho thử cùng 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
 | v1.00 | 2027-01-02 | Bản đầu: khoá, các bước dời, ghi muộn, bước lùi, số lệnh và tiền, kịch bản kho trống | (Dev BE) Justin, K-260101-448 |
+| v1.01 | 2027-01-03 | Chuyển backlog (H-61 đóng, PD-1220); nội dung kỹ thuật giữ nguyên | (PO) Mia, K-260101-471 |
