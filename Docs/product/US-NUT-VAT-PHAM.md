@@ -1,4 +1,4 @@
-Phiên bản: v1.00 · 2027-01-02
+Phiên bản: v1.01 · 2027-01-02
 
 # Hai nút vật phẩm trong ván, đổi món bằng bảng chọn · User Story + AC
 
@@ -7,6 +7,8 @@ Thẻ K-260101-362 · (PO) Mia. Bản đích: **1.0.3** (PD-1182). Chỉ tài li
 ## 0. Lời chủ dự án (02/01 18:44, nguyên văn)
 «các nút dùng vật phẩm khi hover vào sẽ có thể đổi vật phẩm cần dùng, nên mở ra một pop-up để thay thế vật phẩm cần dùng như dùng máu, dùng mana, dùng đèn đom đóm, dùng các cái khác nữa, và sẽ có được dùng 2 vật phẩm một lúc, 2 nút vừa một phẩm.»
 Cách hiểu (giọng đọc): hai nút, mỗi nút một vật phẩm.
+
+Chủ dự án nói rõ thêm (02/01): «Ý tao là có 2 ô hiện tại, một ô dùng để đèn đom đóm, một ô dùng để bình máu. Thì mình vẫn để 2 ô đấy, nhưng có thể thay thế 2 ô đấy bằng 2 vật phẩm khác nhau. Bình thường ta muốn là một cái dùng máu, một cái dùng mana, hoặc là 2 item gì đó khác.»
 
 ## 1. Đang có gì (đọc mã)
 | Thứ | Hiện trạng |
@@ -19,7 +21,8 @@ Cách hiểu (giọng đọc): hai nút, mỗi nút một vật phẩm.
 
 ## 2. Quy tắc
 - **Món chọn được (5):** Bình hồi phục, Bình năng lượng, Đèn lồng, Giày gió, Khiên bong bóng. La bàn và Bùa ổn định không hiện (PD-1177).
-- **Nút 1** thay nút bình, **nút 2** thay nút đèn, đúng chỗ cũ. Mặc định: nút 1 = Bình hồi phục (hoặc loại bé đã chọn trước đây), nút 2 = Đèn lồng. Cả hai **luôn hiện**, kể cả khi số bằng 0.
+- **Nút 1** thay nút bình, **nút 2** thay nút đèn, đúng hai chỗ cũ. Mặc định: **nút 1 = Bình hồi phục, nút 2 = Bình năng lượng** (PD-1183). Bé đã chọn năng lượng ở bản cũ: nút 1 = năng lượng, nút 2 = máu. Cả hai **luôn hiện**, kể cả khi số bằng 0.
+- Đèn lồng đổi vào một trong hai nút qua bảng chọn, hoặc dùng từ Balo như hiện nay. **Không thêm câu nhắc đổi món** ở vùng tối (PD-1184).
 - Không hai nút cùng một món: chọn món đang ở nút kia thì **hai nút đổi chỗ**.
 - Dùng món: luật từng món giữ nguyên (hồi bình, đèn đang sáng thì không trừ, giày / khiên «chưa cần» thì để dành).
 - Bảng chọn **không dừng ván**, một mình cũng vậy.
@@ -34,11 +37,11 @@ Cách hiểu (giọng đọc): hai nút, mỗi nút một vật phẩm.
 ## 3. AC
 | ID | Given | When | Then | Cách kiểm |
 |---|---|---|---|---|
-| AC-VP-1-1 | Nhân vật chưa chọn gì | Vào ván | Hai nút: Bình hồi phục và Đèn lồng, mỗi nút icon + số | e2e |
-| AC-VP-1-2 | Nhân vật đã chọn «năng lượng» ở bản cũ | Vào ván | Nút 1 là Bình năng lượng | vitest |
+| AC-VP-1-1 | Nhân vật chưa chọn gì | Vào ván | Nút 1 Bình hồi phục, nút 2 Bình năng lượng, mỗi nút icon + số | e2e |
+| AC-VP-1-2 | Nhân vật đã chọn «năng lượng» ở bản cũ, chưa chọn theo hai ô | Vào ván | Nút 1 Bình năng lượng, nút 2 Bình hồi phục | vitest |
 | AC-VP-1-3 | Số của món = 0 | Nhìn, bấm | Nút mờ, số 0, vẫn hiện; bấm không trừ gì, không lỗi; bảng vẫn mở được | e2e |
-| AC-VP-1-4 | Đủ món | Bấm nút 1 rồi nút 2 trong < 1 s (Máu + Đèn) | Cả hai tác dụng, mỗi món trừ đúng 1 | e2e |
-| AC-VP-1-5 | Nút 1 máu, nút 2 năng lượng | Dùng một món | Cả hai nút cùng hiện vòng hồi 25 s; bấm nút kia không trừ món | e2e |
+| AC-VP-1-4 | Đã đặt hai món không chung lượt chờ (vd Bình hồi phục + Khiên bong bóng), cả hai dùng được | Bấm nút 1 rồi nút 2 trong < 1 s | Cả hai tác dụng, mỗi món trừ đúng 1 | e2e |
+| AC-VP-1-5 | Cặp mặc định (máu, năng lượng); một mình hoặc chủ phòng | Dùng một món | Cả hai nút cùng hiện vòng hồi 25 s; bấm nút kia không trừ món, báo còn mấy giây. Khách chơi chung: như hiện nay (xem ghi chú dưới bảng) | e2e |
 | AC-VP-2-1 | Đang trong ván | Mở bảng bằng từng cách ở mục 2 | Bảng hiện đúng 5 món: hình, số còn lại; món số 0 mờ; món đang gắn ở nút này được đánh dấu | e2e 4 cách |
 | AC-VP-2-2 | Bảng đang mở | Chọn một món (kể cả món số 0) | Nút đổi hình, số ngay; bảng đóng; **không dùng** món, không trừ | e2e |
 | AC-VP-2-3 | Chọn món đang ở nút kia | — | Hai nút đổi chỗ | vitest |
@@ -54,6 +57,8 @@ Cách hiểu (giọng đọc): hai nút, mỗi nút một vật phẩm.
 | AC-VP-4-3 | Khách, chủ phòng đang mất sóng | Dùng món | «Chờ chủ phòng», món còn nguyên (như bình hiện nay) | e2e |
 | AC-VP-4-4 | Nơi nay cấm hoặc không hiện nút bình | Vào đó | Hai nút cũng không hiện hoặc không dùng được, đúng như nút bình | e2e |
 | AC-VP-4-5 | Nút «Giúp bạn», Balo | Dùng như cũ | Không đổi, không phụ thuộc lựa chọn ở hai nút | vitest |
+
+**Ghi chú (lỗi có sẵn, đọc mã, chưa chạy):** khách trong phòng chơi chung hiện **không có** lượt chờ bình: `MazeScene.drinkPotionNow` trả về trước khi đặt `potionReadyAt`, chủ phòng (`link.drink`) cũng không chặn. Thẻ này không sửa; cần thẻ riêng.
 
 ## 4. Ngoài phạm vi
 Vật phẩm mới, đổi số cân bằng hay thời gian hồi, hộp may rủi, tác dụng cho La bàn / Bùa ổn định, bản thử 3D, chọn món ngoài ván.
@@ -71,8 +76,18 @@ Vật phẩm mới, đổi số cân bằng hay thời gian hồi, hộp may r�
 ## 6. Hỏi chủ dự án (không chờ; làm theo mặc định)
 | # | Câu | Mặc định |
 |---|---|---|
-| H-e | Máu và năng lượng đang chung 25 s hồi nên không uống cùng lúc được. Có tách ra không? | Không tách (giữ cân bằng); hai nút vẫn dùng cùng lúc được với các cặp khác |
+| H-e | Cặp mặc định (máu, năng lượng) chung 25 s hồi nên dùng món này thì món kia phải chờ. Có tách ra không? | Không tách tới khi anh trả lời; phương án tách ở mục 7 |
 | H-f | La bàn đom đóm và Bùa ổn định chưa có tác dụng. Có cần bày trong bảng dạng khoá không? | Không bày: chưa bản nào có kế hoạch làm tác dụng |
+
+## 7. Phương án tách lượt chờ (H-e) · CHƯA áp dụng, đợi chủ dự án
+**Đổi gì:** mỗi loại bình một lượt chờ riêng, vẫn 25 s mỗi loại; vòng hồi trên từng nút theo loại của nút đó. Mã: hai mốc thay cho `potionReadyAt` trong `MazeScene`, HUD / `TouchControls` nhận hai giá trị. Giá, số bình, lượng hồi giữ nguyên. Nên làm cùng lúc: lượt chờ cho khách (ghi chú mục 3), nếu không khách vẫn không phải chờ.
+
+**Ảnh hưởng độ khó (suy luận, chưa đo):** game **dễ hơn**. Trong 25 s nay được một bình (hồi 35 % máu **hoặc** 40 % mana); tách ra được cả hai. Rõ nhất ở trận boss dài và với nghề tốn mana. Bị chặn bởi số bình đang có. Máu tối đa hồi được mỗi 25 s không đổi, nhưng bé không còn phải chọn.
+
+**Cần đo:** bot hiện không uống bình trong balo (theo đọc `sim/bot.ts`, chưa chạy), nên phải thêm luật uống vào bộ đo (máu < 35 %, mana < 20 %). So chung / tách, cùng hạt: boss vùng 4 và 5, 6 nghề, ≥ 3 hạt (≈ 72 trận, đoán 30–60 phút máy). Đề xuất ngưỡng đạt: thời gian hạ boss không nhanh hơn quá 10 %, số lần ngã không giảm quá một nửa.
+
+**Ước công:** Dev FE 0,25 · bộ đo 0,5 · QC / Tester 0,25 agent-ngày (khoảng 1 agent-ngày) + 1 giờ máy. Lượt chờ cho khách: thêm khoảng 0,25. Các số đều là ước.
 
 ## Lịch sử
 - v1.00 · 2027-01-02 · (PO) Mia · bản đầu, K-260101-362: 20 AC (PD-1177..1182).
+- v1.01 · 2027-01-02 · (PO) Mia · mặc định máu + năng lượng (PD-1183), không thêm câu nhắc đèn (PD-1184), AC 1-1, 1-2, 1-4, 1-5, +mục 7 phương án H-e (PD-1185). 20 AC. K-260101-366.
