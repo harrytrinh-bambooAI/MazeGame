@@ -1,4 +1,4 @@
-Phiên bản: v1.17 · 2027-01-02
+Phiên bản: v1.18 · 2027-01-02
 
 # 1.0.2 · Chế độ «Giữ Cổng» (map riêng kiểu thủ thành) · User Story + AC Dev-Ready
 
@@ -197,7 +197,7 @@ Không mở ở bản này (PD-884). Không viết AC chơi 4–6; chỉ có AC 
 | Mã | Gốc | Cho | Khi | Thì | Kiểm |
 |---|---|---|---|---|---|
 | AC-102-7-1 | PD-529 · PD-613 | Đội ≥ 2, một bé khách rớt mạng giữa đợt | Trong lúc vắng | Bé đó đứng yên, quái không đánh; đợt và cổng chạy tiếp; cỡ đội của quái đang sống không đổi; không hiện đếm ngược | e2e đóng socket |
-| AC-102-7-2 | PD-613 | Bé đó nối lại trong 150 s | Bấm «↩ Về đội» | Vào đúng chỗ cũ, đứng dậy cạnh cổng, thấy đúng đợt và máu cổng hiện tại **Ngoại lệ (PD-1047):** chủ bấm rời lúc không còn bạn nào đang nối thì phòng đóng ngay; bạn về thì ở Làng: không thưởng, không hiện «thua», không mất đồ, vàng, EXP | e2e |
+| AC-102-7-2 | PD-613 | Bé đó nối lại trong 150 s | Bấm «↩ Về đội» | Vào đúng chỗ cũ, đứng dậy cạnh cổng, thấy đúng đợt và máu cổng hiện tại **Ngoại lệ (PD-1047):** chủ bấm rời lúc không còn bạn nào đang nối thì phòng đóng ngay; bạn về thì ở Làng: không thưởng, không hiện «thua», không mất đồ, vàng, EXP **Ngoại lệ (PD-1189):** phòng 2 bé, đội trưởng rớt mạng đúng lúc bạn đang vắng thì phòng đóng (không còn máy nào giữ ván); ai về thấy «😴 Đội nghỉ rồi», về Làng, không thưởng ván đó. | e2e |
 | AC-102-7-3 | PD-613 | Bé đó về sau 150 s, ván còn đang chạy | Vào lại bằng mã phòng | Vào như bé mới (AC-102-7-7), không nhân đôi nhân vật | e2e |
 | AC-102-7-4 | PD-703 · PD-529 | Chủ phòng rớt hoặc rời giữa đợt, còn khách | Khách lên làm chủ | Giữ đúng máu cổng, số đợt, quái đang sống (không sinh lại đủ đợt, không mất đợt), máu boss nhỏ; 0 lỗi console. **PD-1047:** bạn được chọn làm chủ mà không dựng được ván, không còn ai khác đang nối, chủ cũ còn trong hạn: trả quyền cho chủ cũ, giữ phòng đủ 150 s tính từ lúc rớt. **PD-1049:** thông báo («Một bạn mất sóng», «Đội trưởng mới») không đè ▶ hay nút nào và đọc được trọn câu ở 667×375, 932×430; ▶ không đổi chỗ | e2e đổi chủ |
 | AC-102-7-5 | PD-703 | Chủ phòng đổi đúng lúc chuẩn bị, hoặc đúng lúc đợt cuối quái chạm cổng | Chủ mới nhận ván | Không kẹt: ▶ hiện cho chủ mới; thắng / thua xảy ra đúng một lần | e2e đổi chủ |
@@ -476,6 +476,7 @@ Tổng 84 AC; AC không có gốc Harry / PD: 0.
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.18 | 2027-01-02 | K-260101-371: AC-102-7-2 thêm ngoại lệ phòng 2 bé (PD-1189) | (PO) Mia |
 | v1.17 | 2027-01-02 | AC-102-1-7 thay bởi US-103-PHAN-KHOA (PD-1146), K-260101-335 | (PO) Mia |
 | v1.16 | 2027-01-02 | K-260101-254: PD-1061..1065: +AC-102-2-14..2-17, +5-12, 5-13, 7-11; sửa 2-12, 7-7. 93 AC | (PO) Mia |
 | v1.15 | 2027-01-02 | K-260101-234: PD-1058 (AC-102-6-1, 7-9: đứt đúng lúc thắng vẫn nhận), PD-1059 (AC-102-7-7: 🔁 giữ loại quái). Không sửa mã. Số AC không đổi (86) | (PO) Mia |

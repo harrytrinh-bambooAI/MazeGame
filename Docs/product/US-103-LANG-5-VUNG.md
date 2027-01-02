@@ -1,4 +1,4 @@
-Phiên bản: v1.03 · 2027-01-02
+Phiên bản: v1.04 · 2027-01-02
 
 # 1.0.3 «Làng mới» · sàn theo 5 vùng, biểu tượng game ở giữa, 5 lối sáng · User Story + AC
 
@@ -18,7 +18,7 @@ Năm vùng: Rừng, Mỏ Pha Lê, Đầm Sương, Thành Cổ Cơ Quan, Lâu Đ�
 | AC cũ | Nay |
 |---|---|
 | 60-1 (chỉ một lối, chỉ khi mục tiêu trỏ cổng) | **Thay** bằng US-103L-3 (5 lối luôn hiện) |
-| 60-2 (thảm màu + biển mỗi khu) | **Sửa**: năm khu nhiệm vụ vùng lấy sàn vùng (US-103L-1), biển giữ; khu dịch vụ (tiệm, rèn, bảng, giúp, balo, thú, đổi nghề) giữ thảm và biển như cũ |
+| 60-2 (thảm màu + biển mỗi khu) | **Giữ thảm và biển** của mọi khu (13 thảm, 12 biển, theo `LANG-BIEN-KHU-103.md` v1.01), kể cả năm khu nhiệm vụ vùng; sàn vùng (US-103L-1) nằm dưới, thảm trong 70 % nên vẫn thấy (PD-1190) |
 | 60-3 (nhãn NPC né HUD) | Giữ |
 | 60-4 (giảm chuyển động) | **Thay** bằng AC-103L-4-3 |
 | 60-5 (va chạm, NPC, cổng không đổi) | Giữ; nhắc lại ở AC-103L-4-4 |
@@ -52,7 +52,7 @@ PD-1129 (một lối) hết hiệu lực do yêu cầu (b).
 | AC-103L-2-10 | Các vùng ở ba trạng thái: chưa mở, đã mở, đã hạ boss · PD-1167 | Nhìn bệ | Tấm màu của vùng chưa mở bị phủ tối; vùng đã hạ boss có chấm trắng giữa tấm; vùng đã mở chưa hạ thì không chấm; biểu tượng không bị che | vitest + ảnh |
 
 ### US-103L-3 · Năm lối sáng
-Lối Rừng (xanh) hiện có là mẫu; bốn lối kia cùng kiểu, theo màu cổng (`gateColor`). Đường đi giữ `GATE_PATHS`.
+Lối Rừng (xanh) hiện có là mẫu; bốn lối kia cùng kiểu, theo màu cổng (`gateColor`). Đường đi theo bảng mục 5.3 của `Docs/design/LANG-NEN-5-VUNG-103.md` v1.01 (`art/103-village-floor` @ `08db9549`), **thay** `GATE_PATHS` cũ (PD-1190). Điểm gấp (tâm ô): Rừng (13,6)→(15,6)→(15,2)→(13,2); Mỏ (15,8)→(17,8)→(17,10)→(24,10)→(24,8); Đầm (14,10)→(14,17)→(19,17); Thành Cổ (12,10)→(12,17)→(7,17); Lâu Đài (11,7)→(2,7)→(2,8). Năm lối không chạm nhau. Biển Đổi Nghề dời từ ô (18,11) xuống (18,12) để khỏi che lối Mỏ. Chỉ đổi hình, không đổi ô đi.
 
 | Trạng thái lối | Vẽ | Cổng cuối lối |
 |---|---|---|
@@ -63,7 +63,7 @@ Lối Rừng (xanh) hiện có là mẫu; bốn lối kia cùng kiểu, theo mà
 | ID | Given | When | Then | Cách kiểm |
 |---|---|---|---|---|
 | AC-103L-3-1 | Bất kỳ bé nào | Vào Làng | Đủ 5 lối từ khu xuất phát tới 5 cổng cùng hiện | vitest + ảnh |
-| AC-103L-3-2 | Nhiệm vụ hiện tại thuộc vùng đã mở | Nhìn sàn | Đúng một lối «hiện tại»; ở đoạn trùng, lối hiện tại vẽ trên cùng | vitest + ảnh |
+| AC-103L-3-2 | Nhiệm vụ hiện tại thuộc vùng đã mở | Nhìn sàn | Đúng một lối «hiện tại»; năm lối không đè lên nhau (PD-1190) | vitest + ảnh |
 | AC-103L-3-3 | Nhiệm vụ đổi sang vùng khác | Quay lại Làng | Lối nổi đổi theo | e2e |
 | AC-103L-3-4 | Không có vùng nhiệm vụ, hoặc vùng đó chưa mở (PD-1169) | Vào Làng | Không lối nào ở mức «hiện tại»; lối đã mở và khoá vẫn vẽ đúng | vitest |
 | AC-103L-3-5 | Bé mới | Vào Làng lần đầu | Lối Rừng nổi; 4 lối kia mờ, 4 cổng có 🔒 | e2e + ảnh |
@@ -100,3 +100,4 @@ Sàn 5 vùng + mối nối với sàn giữa; biểu tượng ở tháp (thườ
 - v1.01 · 2027-01-02 · (PO) Mia · AC-2-8 theo mã (PD-1152); 2-3, 2-5, 4-3 rõ hơn (PD-1153; câu Q-5, Q-7, Q-9 của June). Q-1..Q-4, Q-6 chờ mẫu Heather. K-260101-333.
 - v1.02 · 2027-01-02 · (PO) Mia · trả lời DQ-2..4 của Heather (PD-1167..1169), tương phản nhân vật (PD-1170): AC 1-5, 2-1, 2-2, 2-10, 3-4; +H-d. 28 AC. K-260101-349.
 - v1.03 · 2027-01-02 · (PO) Mia · DQ-1 = A (PD-1176), K-260101-362.
+- v1.04 · 2027-01-02 · (PO) Mia · DQ-5: năm lối theo spec v1.01, bỏ `GATE_PATHS`, biển Đổi Nghề dời ô; dòng 60-2 và AC-3-2 khớp spec (PD-1190). K-260101-371.

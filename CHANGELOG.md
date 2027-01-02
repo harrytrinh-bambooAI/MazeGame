@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Kế hoạch: 1.0.3 dự kiến 16/01 (trước là 14/01); bạn chơi chung cũng chờ 25 giây giữa hai lần uống bình; cập nhật tài liệu năm lối ở Làng mới.
 - Tài liệu 1.0.3: hai ô vật phẩm mặc định là bình máu và bình năng lượng; viết sẵn phương án tách thời gian chờ, chưa áp dụng (chưa đổi gì trong game).
 - Tài liệu 1.0.3: viết yêu cầu cho hai nút vật phẩm trong ván, rê chuột hoặc giữ nút để đổi món; Làng chọn mức sàn A (chưa đổi gì trong game).
 - Tài liệu 1.0.3: thẻ «Hệ» và sáu ô phản ứng trong Cẩm nang hiện khoá khi chưa mở; chốt khi nào đọc câu dạy lần đầu và khi nào nút chiêu nhấp sáng (chưa đổi gì trong game).

@@ -1,4 +1,4 @@
-Phiên bản: v1.01 · 2027-01-02
+Phiên bản: v1.02 · 2027-01-02
 
 # Hai nút vật phẩm trong ván, đổi món bằng bảng chọn · User Story + AC
 
@@ -41,7 +41,7 @@ Chủ dự án nói rõ thêm (02/01): «Ý tao là có 2 ô hiện tại, một
 | AC-VP-1-2 | Nhân vật đã chọn «năng lượng» ở bản cũ, chưa chọn theo hai ô | Vào ván | Nút 1 Bình năng lượng, nút 2 Bình hồi phục | vitest |
 | AC-VP-1-3 | Số của món = 0 | Nhìn, bấm | Nút mờ, số 0, vẫn hiện; bấm không trừ gì, không lỗi; bảng vẫn mở được | e2e |
 | AC-VP-1-4 | Đã đặt hai món không chung lượt chờ (vd Bình hồi phục + Khiên bong bóng), cả hai dùng được | Bấm nút 1 rồi nút 2 trong < 1 s | Cả hai tác dụng, mỗi món trừ đúng 1 | e2e |
-| AC-VP-1-5 | Cặp mặc định (máu, năng lượng); một mình hoặc chủ phòng | Dùng một món | Cả hai nút cùng hiện vòng hồi 25 s; bấm nút kia không trừ món, báo còn mấy giây. Khách chơi chung: như hiện nay (xem ghi chú dưới bảng) | e2e |
+| AC-VP-1-5 | Cặp mặc định (máu, năng lượng); một mình, chủ phòng hoặc khách | Dùng một món | Cả hai nút cùng hiện vòng hồi 25 s; bấm nút kia không trừ món, báo còn mấy giây. **Mọi bé** (một mình, chủ phòng, khách) đều chờ 25 s (PD-1186) | e2e |
 | AC-VP-2-1 | Đang trong ván | Mở bảng bằng từng cách ở mục 2 | Bảng hiện đúng 5 món: hình, số còn lại; món số 0 mờ; món đang gắn ở nút này được đánh dấu | e2e 4 cách |
 | AC-VP-2-2 | Bảng đang mở | Chọn một món (kể cả món số 0) | Nút đổi hình, số ngay; bảng đóng; **không dùng** món, không trừ | e2e |
 | AC-VP-2-3 | Chọn món đang ở nút kia | — | Hai nút đổi chỗ | vitest |
@@ -52,13 +52,14 @@ Chủ dự án nói rõ thêm (02/01): «Ý tao là có 2 ô hiện tại, một
 | AC-VP-3-2 | Máy tính, không cảm ứng | Vào ván | Hai ô vật phẩm trên HUD, ghi phím H, U (tay cầm ghi L2, L1); bấm và rê được | e2e |
 | AC-VP-3-3 | Bé chưa đọc chữ | Nhìn nút và bảng | Hiểu được chỉ bằng hình và số: mỗi món một hình khác nhau, nút có dấu nhỏ «đổi được»; không chữ bắt buộc | Designer + ảnh |
 | AC-VP-3-4 | Giảm chuyển động | Mở / đóng bảng | Bảng hiện và tắt thẳng, không trượt, không nhấp nháy | ảnh |
+| AC-VP-3-5 | Cài đặt «Nút cảm ứng: Tắt», có bàn phím | Giữ H hoặc U ≥ 0,5 s | Bảng đổi món vẫn hiện, chọn bằng ← → và thả phím để chốt như mục 2; nhả trước 0,5 s thì dùng đúng một lần (PD-1187) | e2e |
 | AC-VP-4-1 | Đã chọn hai món, hai nhân vật trên cùng máy | Tải lại game, đổi nhân vật | Mỗi nhân vật nhớ lựa chọn riêng; bản lưu **không đổi** (lưu trên máy, không đồng bộ sang máy khác) | vitest + e2e |
 | AC-VP-4-2 | Chơi chung 2–6 bé | Một bé mở bảng, đổi, dùng | Bạn không thấy bảng, không tin mạng mới; dùng món theo đường đang có; máy bản cũ chơi chung bình thường | e2e bản cũ + mới |
 | AC-VP-4-3 | Khách, chủ phòng đang mất sóng | Dùng món | «Chờ chủ phòng», món còn nguyên (như bình hiện nay) | e2e |
 | AC-VP-4-4 | Nơi nay cấm hoặc không hiện nút bình | Vào đó | Hai nút cũng không hiện hoặc không dùng được, đúng như nút bình | e2e |
 | AC-VP-4-5 | Nút «Giúp bạn», Balo | Dùng như cũ | Không đổi, không phụ thuộc lựa chọn ở hai nút | vitest |
 
-**Ghi chú (lỗi có sẵn, đọc mã, chưa chạy):** khách trong phòng chơi chung hiện **không có** lượt chờ bình: `MazeScene.drinkPotionNow` trả về trước khi đặt `potionReadyAt`, chủ phòng (`link.drink`) cũng không chặn. Thẻ này không sửa; cần thẻ riêng.
+**Ghi chú (PD-1186, 1188):** lỗi cũ (khách chơi chung không có lượt chờ bình, uống liên tục được) đã vá ở thẻ K-260101-367 (`feat/103-item-slots` @ `b931fba7`, chưa gộp): khách chờ 25 s như chủ phòng. Chủ phòng không kiểm lại lượt chờ của khách, nên máy khách còn chạy bản cũ vẫn uống liên tục tới khi tải bản mới: chấp nhận (PD-1188).
 
 ## 4. Ngoài phạm vi
 Vật phẩm mới, đổi số cân bằng hay thời gian hồi, hộp may rủi, tác dụng cho La bàn / Bùa ổn định, bản thử 3D, chọn món ngoài ván.
@@ -91,3 +92,4 @@ Vật phẩm mới, đổi số cân bằng hay thời gian hồi, hộp may r�
 ## Lịch sử
 - v1.00 · 2027-01-02 · (PO) Mia · bản đầu, K-260101-362: 20 AC (PD-1177..1182).
 - v1.01 · 2027-01-02 · (PO) Mia · mặc định máu + năng lượng (PD-1183), không thêm câu nhắc đèn (PD-1184), AC 1-1, 1-2, 1-4, 1-5, +mục 7 phương án H-e (PD-1185). 20 AC. K-260101-366.
+- v1.02 · 2027-01-02 · (PO) Mia · AC-1-5: mọi bé chờ 25 s (b931fba7, PD-1186); +AC-VP-3-5 bảng đổi khi tắt nút cảm ứng (PD-1187); khách bản cũ chấp nhận (PD-1188). 21 AC. K-260101-371.

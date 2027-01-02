@@ -1,4 +1,4 @@
-Phiên bản: v1.07 · 2027-01-02
+Phiên bản: v1.08 · 2027-01-02
 
 # 1.0.2 · Chế độ «Giữ Đèn» (giữ Đèn Trụ giữa map) · User Story + AC Dev-Ready
 
@@ -152,7 +152,7 @@ Một ván của 3 bé dài 3–5 phút (PD-907). Chơi một mình thì mỗi �
 | Mã | Gốc | Cho | Khi | Thì | Kiểm |
 |---|---|---|---|---|---|
 | AC-102D-7-1 | PD-529 · PD-613 · GC 7-1 | Đội ≥ 2, một khách rớt mạng giữa đợt | Trong lúc vắng | Bé đứng yên, quái không đánh; đợt và Đèn chạy tiếp; cỡ đội của quái đang sống không đổi; không đếm ngược | e2e đóng socket |
-| AC-102D-7-2 | PD-613 · GC 7-2 · PD-1054 | Bé đó nối lại trong 150 s | Bấm «↩ Về đội» | Vào đúng chỗ cũ, đứng dậy cạnh Đèn, thấy đúng đợt và máu Đèn **Ngoại lệ (PD-1047, 1054):** chủ bấm rời lúc không còn bạn nào đang nối thì phòng đóng ngay; bạn về thì ở Làng: không thưởng, không hiện «thua», không mất đồ, vàng, EXP. | e2e |
+| AC-102D-7-2 | PD-613 · GC 7-2 · PD-1054 | Bé đó nối lại trong 150 s | Bấm «↩ Về đội» | Vào đúng chỗ cũ, đứng dậy cạnh Đèn, thấy đúng đợt và máu Đèn **Ngoại lệ (PD-1047, 1054):** chủ bấm rời lúc không còn bạn nào đang nối thì phòng đóng ngay; bạn về thì ở Làng: không thưởng, không hiện «thua», không mất đồ, vàng, EXP. **Ngoại lệ (PD-1189):** phòng 2 bé, đội trưởng rớt mạng đúng lúc bạn đang vắng thì phòng đóng (không còn máy nào giữ ván); ai về thấy «😴 Đội nghỉ rồi», về Làng, không thưởng ván đó. | e2e |
 | AC-102D-7-3 | PD-613 · GC 7-3 | Bé về sau 150 s, ván còn chạy | Vào lại bằng mã phòng | Vào như bé mới (AC-102D-7-7), không nhân đôi nhân vật | e2e |
 | AC-102D-7-4 | PD-703 · PD-529 · GC 7-4 | Chủ phòng rớt hoặc rời giữa đợt, còn khách | Khách lên làm chủ | Giữ đúng máu Đèn, số đợt, quái đang sống (không sinh lại đủ đợt, không mất đợt), máu boss nhỏ; 0 lỗi console. **PD-1049:** thông báo («Một bạn mất sóng», «Đội trưởng mới») không đè ▶ hay nút nào và đọc được trọn câu ở 667×375, 932×430; ▶ không đổi chỗ | e2e đổi chủ |
 | AC-102D-7-5 | PD-703 · GC 7-5 | Đổi chủ đúng lúc chuẩn bị, hoặc đúng lúc quái chạm Đèn ở đợt cuối | Chủ mới nhận ván | Không kẹt: ▶ hiện cho chủ mới; thắng / thua xảy ra đúng một lần | e2e đổi chủ |
@@ -337,6 +337,7 @@ Chưa chạy game. Mã «Giữ Cổng» ở `origin/wk/102-int`; phần «dùng 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.08 | 2027-01-02 | K-260101-371: AC-102D-7-2 thêm ngoại lệ phòng 2 bé (PD-1189) | (PO) Mia |
 | v1.07 | 2027-01-02 | K-260101-254: PD-1061..1065: +AC-102D-2-10..2-13, +5-9, 5-10, 7-11; 7-4 thêm PD-1049; 7-7 (PD-1063). 70 AC | (PO) Mia |
 | v1.06 | 2027-01-02 | K-260101-234: PD-1050..1060 (quái phá Đèn, nhịp nhóm, ngưỡng, kẹt, phòng, ⏸, giọng, vòng sáng, thưởng khi đứt lúc thắng, 🔁, trỏ số). Số AC không đổi (63) | (PO) Mia |
 | v1.05 | 2027-01-01 | K-260101-95: PD-944 (AC-102D-7-6, 8-1: một bé chơi, bạn đang chờ), PD-945 (AC-102D-6-1: thứ tự danh hiệu, «Người Thắp Đèn»). Số AC không đổi (63) | (BA) Celine |
