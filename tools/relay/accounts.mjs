@@ -100,9 +100,11 @@ export function createAccountApi(o) {
     }
   };
 
-  /** `cap`: trần riêng của đường này, áp cho cả thân trên đường truyền lẫn thân sau giải nén. */
-  const readBody = async (req, res, cap = MAX_INFLATED_BYTES) => {
-    const raw = await readRaw(req, res, Math.min(maxBytes, cap));
+  /** `cap`: trần riêng của đường này, áp cho cả thân trên đường truyền lẫn thân sau giải nén. `plain`: trần thân KHÔNG nén trên đường truyền. */
+  const readBody = async (req, res, cap = MAX_INFLATED_BYTES, plain = Math.min(maxBytes, cap)) => {
+    const raw = await readRaw(req, res, Math.max(plain, Math.min(maxBytes, cap)));
+    const zip = Buffer.isBuffer(raw) && raw[0] === 0x1f && raw[1] === 0x8b;
+    if (Buffer.byteLength(raw) > (zip ? Math.min(maxBytes, cap) : plain)) throw tooLarge();
     const text = Buffer.isBuffer(raw) ? decode(raw, cap) : raw;
     if (tooDeep(text)) throw Object.assign(new Error('bad'), { code: 'bad' });
     return text;
@@ -285,7 +287,9 @@ export function createAccountApi(o) {
       // PUT với ID có thật: không token → 404; token sai/cũ (đã bị đá) → 409 session_replaced; cả hai KHÔNG tính là "đoán sai" (R4) và không ghi.
       if (!authed) return hasBearer ? (err(req, res, 409, 'session_replaced'), true) : (err(req, res, 404, 'not_found'), true);
       let body;
-      try { body = JSON.parse(await readBody(req, res)); } catch (e) {
+      // K-260101-451: máy không nén được (iOS < 16.4, app 0.9.6) gửi thô. Đã xác thực thì nhận thô tới trần sau giải nén: bị 413 ở đây
+      // là máy chủ giữ bản cũ, rồi lần nhập lại ID đè mất đồ trên máy.
+      try { body = JSON.parse(await readBody(req, res, MAX_INFLATED_BYTES, o.maxBytes ?? MAX_INFLATED_BYTES)); } catch (e) {
         return err(req, res, e?.code === 'too_large' ? 413 : 400, e?.code === 'too_large' ? 'too_large' : 'bad_request'), true;
       }
       if (!validSave(body?.save) || !validTs(body?.updatedAt)) return err(req, res, 400, 'bad_request'), true;
