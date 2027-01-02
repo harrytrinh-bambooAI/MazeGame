@@ -3,7 +3,7 @@
 // Máy bản cũ (AC-103N-3-7): OLD096_SRC, OLD102_SRC (cách dựng ở đầu coop_mine_103.spec.ts). Thiếu biến nào thì ca đó BỎ QUA (không đạt).
 import { spawn, type ChildProcess } from 'node:child_process';
 import { expect, test, type Page } from '@playwright/test';
-import { ZONES, calm, choose, closeDialogue, doStep, finishZone, inMatch, openRegions, progress, pullDiscs, purse, rewarded, turnOn, view, zoneObjs, zoneTeam, type Zone } from './coop103';
+import { ZONES, calm, choose, closeDialogue, doStep, finishZone, goalText, inMatch, openRegions, progress, pullDiscs, purse, rewarded, turnOn, view, zoneObjs, zoneTeam, type Zone } from './coop103';
 import { newGameByKeyboard, skipTutorials } from './helpers';
 import { BIG, SMALL, closeAll, create, join, player, relay, shot, startRelay, stopRelay, win, type P } from './lobby102';
 
@@ -110,9 +110,9 @@ test('AC-103N-2-2, 2-11: Cầu Gãy hai bé — cổng quái, đèn, chốt theo
   for (const q of ['s3', 's2', 's1']) {
     await doStep(SWAMP, [A.page, B.page], q, q === 's1' ? 1 : 99);
     await expect.poll(async () => (await view(B.page)).q, { timeout: 15_000 }).toEqual((await view(A.page)).q);
-    const label = async (p: Page) => p.getByTestId('touch-objective').getAttribute('aria-label');
-    await expect.poll(() => label(B.page), { timeout: 15_000 }).toBe(await label(A.page));
+    await expect.poll(() => goalText(B.page), { timeout: 15_000 }).toBe(await goalText(A.page));
   }
+  expect(await goalText(B.page), 'chữ thật có tiến độ đèn').toContain('Thắp 3 đèn trụ · 1/3');
   expect((await purse(A.page, SWAMP.story)).done, 'còn 2 đèn thì chưa xong').toBe(false);
   await doStep(SWAMP, [A.page, B.page], 's1');
   await rewarded(A.page, before, SWAMP.story);

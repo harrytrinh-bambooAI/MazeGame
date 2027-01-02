@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa lỗi (bản 1.0.3): chơi nhiệm vụ đội, khung mục tiêu hiện việc của đội phải làm (trước đó trên điện thoại chỉ thấy câu chìa / cửa) (K-260101-404).
 - Làng (bản 1.0.3): thẻ nhiệm vụ dùng đúng huy hiệu vùng trên lối và biển (cây, pha lê, nấm, bánh răng, nhật nguyệt) thay hình của máy (K-260101-398).
 - Làng (bản 1.0.3): thẻ nhiệm vụ khi thu gọn hiện trọn tên cổng cần tới, không còn bị cắt «…» (K-260101-393).
 - Sửa lỗi: mở lượt chơi dở mà máy này chưa hỗ trợ (vd. sau khi game lùi bản) thì bắt đầu màn mới, không còn báo lỗi; bé, đồ và vàng giữ nguyên.
