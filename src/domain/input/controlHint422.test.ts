@@ -63,4 +63,9 @@ describe('không lọt tên phím', () => {
       for (const mode of ['touch', 'pad'] as const) expect(hintText(t, mode)).toBe(t);
     expect(hintText('nhấn E', 'keyboard')).toBe('nhấn E');
   });
+
+  it('cần điều khiển thì kéo / gạt, không «bấm» (K-428)', () => {
+    expect(hintText('Bấm W A S D để đi, J để đánh.', 'pad')).toMatch(/^Gạt cần trái hoặc D-pad để đi/);
+    expect(hintText('Bấm W A S D để đi, J để đánh.', 'touch')).toMatch(/^Kéo cần điều khiển bên trái để đi/);
+  });
 });

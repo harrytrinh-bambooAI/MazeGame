@@ -22,7 +22,7 @@ describe('giọng tạo sẵn · độ phủ', () => {
     for (const t of Object.values(TUTORIALS)) {
       // K-260101-428: tệp mang chữ của câu giọng đọc; chưa tạo thì game phát tệp câu cũ.
       for (const line of [`${t.title}. ${t.short}`, `${t.title}. ${t.body}`])
-        expect(manifest.files[(voiceKeys as Record<string, string>)[line] ?? line] ?? manifest.files[line], t.id).toBeTruthy();
+        expect(manifest.files[(voiceKeys as Record<string, string>)[line] ?? line], t.id).toBeTruthy();
     }
   });
   it('câu ghép của App.ts (bảng nhiệm vụ, Hướng dẫn, rương, EP01, mất mạng, vật nhiệm vụ) có giọng', () => {
@@ -36,7 +36,7 @@ describe('giọng tạo sẵn · độ phủ', () => {
     }
     const keys = Object.keys(manifest.files);
     for (const t of must) {
-      if (typeof t === 'string') expect(manifest.files[t], t).toBeTruthy();
+      if (typeof t === 'string') expect(manifest.files[(voiceKeys as Record<string, string>)[t] ?? t], t).toBeTruthy();
       else expect(keys.some((k) => (t as { asymmetricMatch(k: string): boolean }).asymmetricMatch(k))).toBe(true);
     }
     // Mỗi MQ chính có câu "Nhiệm vụ chính: …" cho bảng nhiệm vụ.
