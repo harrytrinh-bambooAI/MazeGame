@@ -1,4 +1,4 @@
-Phiên bản: v1.00 · 2027-01-02 · (PO) Mia · thẻ K-260101-402
+Phiên bản: v1.01 · 2027-01-02 · (PO) Mia · thẻ K-260101-402
 
 # Sổ tay ngày deploy 1.0.3
 
@@ -69,6 +69,7 @@ Chọn giờ không ai đang chơi. Bước nào không đạt dấu hiệu thì
 5. Dấu hiệu đạt: màn chào và Cài đặt ghi **v1.0.0-safe**; bé Thử còn đủ.
 6. Dặn người lớn: có mạng, **đóng hẳn app** (vuốt bỏ khỏi danh sách app đang chạy) rồi mở lại. Không xoá dữ liệu trang, không gỡ app.
 7. Bản lùi bỏ lượt dở của bốn nhiệm vụ đội mới và không hiện tên danh hiệu mới; bé, đồ, vàng giữ nguyên.
+8. Bé rớt khỏi ván đội, đội xong nhiệm vụ Rừng «Hai Đèn» lúc bé vắng, bé về bằng bản lùi: **không có thưởng** của lượt đó, lên lại 1.0.3 cũng không còn. Nhiệm vụ chưa ghi là xong nên chơi lại vẫn nhận được; bé, đồ, vàng giữ nguyên (`review/K-391.md` Th-1; chỉ xảy ra khi công tắc Hai Đèn đang mở, PD-1198).
 
 ## 4. Việc Harry làm trên điện thoại / iPad thật
 
@@ -98,3 +99,4 @@ Ba câu cần trả lời trước ngày deploy (trả lời trên điện tho�
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
 | v1.00 | 2027-01-02 | Bản đầu: 27 dòng cổng, thứ tự deploy, bước lùi, việc của Harry, lời nhắn | (PO) Mia, K-260101-402 |
+| v1.01 | 2027-01-02 | mục 3 +dòng 8 mất thưởng khi lùi (K-391 Th-1) | (PO) Mia, K-260101-413 |
