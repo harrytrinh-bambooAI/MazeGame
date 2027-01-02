@@ -1,4 +1,4 @@
-Phiên bản: v1.00 · 2027-01-02
+Phiên bản: v1.01 · 2027-01-02
 
 # TECH-102-GIU-DEN · Kế hoạch kỹ thuật «Giữ Đèn» (#21), bản 1.0.2
 Thẻ K-260101-231 · (Tech Lead) Ben (TL-1). Chỉ tài liệu, chưa sửa mã game.
@@ -190,6 +190,8 @@ Làm được trước khi có hình: Đ1..Đ5, Đ8 (trừ ảnh), Đ10. Đ6, Đ
 Hình mới vào atlas `props_hold` để không thêm lượt tải.
 
 ## 7. Chỗ US lệch với quyết định mới
+**Đã chốt (Mia, K-260101-234, TẠM): Q-L1..Q-L11 = PD-1050..1060, đều theo cột «Mặc định»; US-102-GIU-DEN v1.06 đã sửa. Bảng dưới giữ làm lịch sử.**
+
 Nếu Mia hoặc Kane không trả lời, Dev làm theo cột «Mặc định».
 
 | Mã | Chỗ trong US | Lệch với | Câu hỏi bằng lời thường | Mặc định | Cho |
@@ -267,4 +269,5 @@ Nguồn: US-102-GIU-DEN v1.05, BALANCE v1.06, PD-1029..1049, mã `6c4c0cde`. L�
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2027-01-02 | K-260101-234: mục 7 ghi đã chốt PD-1050..1060 | (PO) Mia |
 | v1.00 | 2027-01-02 | K-260101-231: bản đầu; 12 thẻ, Dev 6,75, ma trận 63 AC, 11 câu hỏi kèm mặc định. Thay mục 6, 7.2, 8.2 của TECH-102-GIU-CONG v1.01 | (Tech Lead) Ben |
