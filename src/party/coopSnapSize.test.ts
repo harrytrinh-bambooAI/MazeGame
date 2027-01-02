@@ -6,7 +6,7 @@ import { splitSnap, snapBytes } from './snapSplit';
 const CAP = 16_384;
 const wire = <T,>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 
-for (const id of ['coop_swamp', 'coop_citadel'])
+for (const id of ['coop_swamp', 'coop_citadel', 'coop_castle'])
   for (const n of [3, 6])
     it(`${id} ${n} bé: mọi tin dưới 16 KB, ghép lại đủ quái`, () => {
       const w = hurtAll(mkZone(id, n));

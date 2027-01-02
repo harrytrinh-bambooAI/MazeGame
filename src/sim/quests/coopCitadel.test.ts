@@ -90,6 +90,18 @@ describe('Tường Đổi Chỗ · ma trận bước × bạn rớt (AC-103N-3-1
       }
   });
 
+  it('3 bé, bé duy nhất của vai thứ hai rớt ở mọi mốc: hai bé còn lại làm xong (ghế lẻ)', () => {
+    for (let k = 0; k < actions(ID, 3); k++) {
+      const w = mk(3);
+      for (let i = 0; i < k; i++) expect(act(w)).toBe(true);
+      w.removeSeat(1);
+      step(w, 5100);
+      expect(finish(w), `sau ${k} việc`).toBe(true);
+      step(w);
+      expect(completes(w)).toBe(1);
+    }
+  });
+
   it('3 và 6 bé: còn một bé cũng làm xong', () => {
     for (const n of [3, 6]) {
       const w = mk(n);
