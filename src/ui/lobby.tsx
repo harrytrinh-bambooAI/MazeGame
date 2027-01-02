@@ -554,7 +554,15 @@ export function Lobby(props: LobbyProps) {
 
 function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherOk, onSwitch }: LobbyProps & { endpoint: Endpoint; otherOk: boolean; onSwitch: () => void }) {
   const characters = useStore(app.store, (s) => s.characters);
-  const mine = useMemo(() => [...characters].sort((a, b) => b.updatedAt - a.updatedAt), [characters]);
+  // K-260101-465: bé đã nhập lại ID mà chưa nhận bản máy chủ thì chưa chơi được, kể cả từ sảnh đội.
+  const [owed, setOwed] = useState<ReadonlySet<string>>(new Set());
+  useEffect(() => {
+    void Promise.all(characters.map(async (c) => ((await app.accounts.owes?.(c.id)) ? c.id : ''))).then((ids) => {
+      setOwed(new Set(ids.filter(Boolean)));
+      if (ids.length && ids.every(Boolean)) onClose(); // không còn bé nào chơi được: về màn chọn bé
+    });
+  }, [app, characters]);
+  const mine = useMemo(() => characters.filter((c) => !owed.has(c.id)).sort((a, b) => b.updatedAt - a.updatedAt), [characters, owed]);
   const [charId, setCharId] = useState(mine[0]?.id ?? '');
   const [hide, setHide] = useState(readHide);
   const [, force] = useState(0);
