@@ -1293,7 +1293,7 @@ test.describe('nhiều máy', () => {
       expect([...A.errors, ...B.errors].filter((e) => !/WebSocket|ERR_/.test(e)), '0 lỗi console').toEqual([]);
     });
 
-  test('TC-103L-2-8-5b: rút mạng khách lúc thắng, cắm lại: khách ở làng riêng còn giữ phòng; mở / đóng từ biểu tượng và từ cổng không mất phiên; vào cùng ván kế đúng ghế', async ({ browser }) => {
+  test('TC-103L-2-8-5b: rút mạng khách lúc thắng, đội trưởng đi tiếp, cắm lại: khách ở làng riêng có «↩ Về đội»; mở / đóng không mất phiên; bấm thì vào giữa ván đúng ghế', async ({ browser }) => {
     const port = Number(process.env['RELAY_PORT']);
     const px = await proxy(port);
     const A = await player(browser, 'Bơ', { setup: openAll });
@@ -1310,10 +1310,19 @@ test.describe('nhiều máy', () => {
     await A.page.waitForFunction(() => (window.__mca!.app as any).party.session.room.members.filter((m: any) => m.away).length === 1, null, { timeout: 60_000 });
     await A.page.evaluate(`(() => { const m = window.__mca.maze(); m.finished = true; m.partyEnded = true; m.hostLink?.end('win'); return window.__mca.app.completeLevel(); })()`);
     await slow(A.page.getByTestId('victory')).toBeVisible();
+    // PD-1218: đội trưởng đi tiếp khi khách còn mất mạng, cắm lại sau khi ván mới đã chạy (trong 150 s).
+    await expect(A.page.getByTestId('new-maze')).toHaveAttribute('data-next', 'ready', { timeout: 60_000 });
+    const gold = () => B.page.evaluate(() => (window.__mca!.app as any).character?.gold as number);
+    await A.page.getByTestId('new-maze').tap();
+    await A.page.waitForFunction(() => { const w = window.__mca!.maze()?.world; return !!w && w.level.id !== 'village' && w.time > 2000 && (window.__mca!.app as any).store.get().screen === 'playing'; }, null, { timeout: 90_000 });
     px.plug();
-    await B.page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'village' && !!(window.__mca!.app as any).lobbySess, null, { timeout: 120_000 });
+    await B.page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'village', null, { timeout: 120_000 });
     await inVillage(B.page);
-    const room = () => B.page.evaluate(() => { const s = (window.__mca!.app as any).openLobby ?? (window.__mca!.app as any).lobbySess; return s ? `${s.room.code}/${s.room.me}` : 'mất phiên'; });
+    await expect(B.page.getByTestId('victory'), 'không kẹt ở màn thắng cũ').toHaveCount(0);
+    await slow(B.page.getByTestId('return-team')).toBeVisible();
+    await shot(B.page, 'lang-2-8-5b-lang-rieng');
+    const won = await gold();
+    const room = () => B.page.evaluate(() => { const s = (window.__mca!.app as any).openLobby ?? (window.__mca!.app as any).lobbySess ?? (window.__mca!.app as any).party?.session; return s ? `${s.room.code}/${s.room.me}` : 'mất phiên'; });
     const before = await room();
     expect(before, 'khách còn giữ phòng sau khi về làng riêng').not.toBe('mất phiên');
     /** Màn mở ra là Hành trình hoặc thẳng sảnh đang giữ: đóng lại, không bấm rời. */
@@ -1324,14 +1333,15 @@ test.describe('nhiều máy', () => {
       for (let i = 0; i < 3 && (await screen(B.page)) !== 'playing'; i++) { await B.page.keyboard.press('Escape'); await B.page.waitForTimeout(1500); }
       await slow.poll(() => screen(B.page)).toBe('playing');
       expect.soft(await room(), `còn phiên phòng sau khi mở / đóng ${via}`).toBe(before);
+      await expect.soft(B.page.getByTestId('return-team'), `«↩ Về đội» còn sau khi mở / đóng ${via}`).toBeVisible();
     };
     await openShut(() => tapPlaza(B.page), 'bieu-tuong');
     await openShut(async () => { await goto(B.page, 13, 2); await B.page.keyboard.down('e'); await B.page.waitForTimeout(700); await B.page.keyboard.up('e'); }, 'cong');
-    await expect(A.page.getByTestId('new-maze')).toHaveAttribute('data-next', 'ready', { timeout: 60_000 });
-    await A.page.getByTestId('new-maze').tap();
-    for (const p of [A, B]) await p.page.waitForFunction(() => !!window.__mca?.party() && window.__mca.maze()?.world.level.id !== 'village', undefined, { timeout: 180_000 });
+    await B.page.getByTestId('return-team').tap();
+    await B.page.waitForFunction(() => !!window.__mca?.party() && window.__mca.maze()?.world.level.id !== 'village' && (window.__mca!.app as any).store.get().screen === 'playing', null, { timeout: 120_000 });
     expect(await B.page.evaluate(() => (window.__mca!.app as any).party.mySeat)).toBe(1);
     expect(await B.page.evaluate(() => window.__mca!.maze()!.world.level.id)).toBe(await A.page.evaluate(() => window.__mca!.maze()!.world.level.id));
+    expect(await gold(), 'thưởng ván thắng đúng một lần (không cộng thêm khi vào lại)').toBe(won);
     expect([...A.errors, ...B.errors].filter((e) => !/WebSocket|ERR_/.test(e)), '0 lỗi console').toEqual([]);
     px.close();
   });
