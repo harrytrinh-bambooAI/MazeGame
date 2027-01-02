@@ -1,0 +1,100 @@
+Phiên bản: v1.00 · 2027-01-02 · (PO) Mia · thẻ K-260101-402
+
+# Sổ tay ngày deploy 1.0.3
+
+Đang chạy thật: **0.9.6**. Bản sẽ lên: 1.0.3 (chưa gắn nhãn; mã `origin/wip/103-next` @ `dea8b13f` lúc viết). Bản lùi: `rollback/1.0.0-safe` @ `fe151cba`. Lệnh dừng deploy của chủ dự án còn hiệu lực tới khi xong 1.0.3.
+
+**Trạng thái:** «Đạt» = có bằng chứng ghi ở cột cuối · «Chưa» = thiếu việc hoặc thiếu bằng chứng · «Chờ Harry» = chỉ chủ dự án gỡ được. Bài chạy trên bản giữa chừng chỉ là chạy thử; kết quả chính thức phải trên bản ứng viên cuối.
+
+## 1. Bảng cổng
+
+| # | Điều kiện | Cách kiểm | Ai | Trạng thái | Bằng chứng · thẻ gốc |
+|---|---|---|---|---|---|
+| C01 | G1: bản lưu 0.9.6 mở thẳng 1.0.3, đủ bé, đồ, vàng | Chạy bài nâng bản lưu trên bản ứng viên | QC, Justin | Chưa | Có bài và dữ liệu mẫu (`bagAndMigration.test.ts`, `save-v096-v4.json`), chưa có kết quả trên bản cuối · K-251231-794 |
+| C02 | G2: app 0.9.6 đã cài tự lên bản mới | Điện thoại thật Android, iPhone, bản xem thử https; bấm 🔄 một lần; đủ bé, đồ, vàng | Tester | Chưa | Chỉ thử Chromium trên máy bàn (K-400) · K-260101-174, 794 |
+| C03 | G3: máy cũ chơi chung máy mới; độ trễ bản đồ hai máy, cả lúc hạ trùm | 2 máy thật, máy tải thấp | Tester, Ben | Chưa | K-251231-940, K-260101-94 chờ máy rảnh |
+| C04 | G4: máy chủ lên trước hoặc cùng app; gói lưu trên 512 KB lưu được, kéo 3.000 món về đủ; bản lùi nhận được gói nén | Bản xem thử, ID thử | Justin, Ben, Jarvis | Chưa | Chưa có lượt chạy · K-251231-975 |
+| C05 | G5: chạy với cờ mặc định | Chạy ca chặn trên bản ứng viên, không công tắc thử | Tester | Chưa | Lượt đầu các bài mới còn đang chạy hoặc chờ (K-260101-390, 392, 394, 395) |
+| C06 | G6: golden và bitparity so v0.9.6 | Chạy trên bản ứng viên | Ben | Chưa | Đạt trên `6ad2bbbd` (38 đạt, 3 bỏ qua, `review/K-370.md`), chưa chạy trên bản cuối |
+| C07 | G7: dung lượng, thời gian vào Làng ≤ 0.9.6 + 10 %, 30 khung/giây với 6 bé | Điện thoại yếu thật | Helen | Chưa | Bộ nhớ hình nghề đã giảm còn 78,5 MB (K-260101-168, đã gộp); thời gian vào Làng chưa đo · K-251231-953 |
+| C08 | G8: có bản lùi dựng sẵn, lùi không mất nhân vật | Bài dữ liệu đi về, phòng lẫn bản | Jarvis, QC, Justin | Đạt | `fe151cba` = v1.0.0 + vá V-1; dữ liệu đi về đủ, phòng lẫn 8/8 (`review/K-331.md`) · K-260101-396, K-251231-959, 960 (cách dựng ở 960 thay bằng 396) |
+| C09 | G9: an toàn trẻ và hồi quy | Soát trên điện thoại, bản ứng viên | Mia, Tester | Chưa | Chưa soát trên bản cuối |
+| C10 | G10: máy cũ không đè bản lưu mới | 2 máy, kho thử | Tester, Ben | Chưa | Đã có mã chặn (`b8f75ef2` đã gộp; K-251231-936), chưa thử hai máy |
+| C11 | G11: không quá 8 cờ mạng | Bài đếm cờ | Justin, Tester | Chưa | Không tìm thấy kết quả |
+| C12 | G12: bật mọi cờ sẽ mở, 6 nghề × 5 vùng × 1 / 3 / 6 bé | Máy rảnh | Helen | Chưa | Chưa chạy |
+| C13 | G13: bản lưu ≤ 70 % trần; tin mạng lúc dồn quái | Máy chủ phòng bản thử, 4 bé | Justin | Chưa | Chưa có số · K-260101-08 |
+| C14 | G14: tắt nhanh từng tính năng | Thử từng công tắc | Dev FE | Chưa | Chưa có bảng thử |
+| C15 | G15: chạy toàn bộ test ở 1.0.0 và 1.0.3 | Trả lời H-58 | Harry, rồi QC | Chờ Harry | Mặc định: không chạy toàn bộ |
+| C16 | G16: lùi sau khi đã lên 1.0.3 không kẹt, danh sách bé không trống | 3 đường nâng / lùi trong trình duyệt | Justin, Hank | Đạt | Chromium: nhận bản lùi ở lần mở đầu, đủ hai bé (`review/K-400.md`, K-260101-109, 396, 400). iOS chưa thử (xem C27) |
+| C17 | Kho dữ liệu thử để thử lệnh ghi nguyên tử, cả trường hợp bị từ chối | Bước 2 trên kho thử cùng nhà cung cấp | Harry tạo kho, Justin chạy | Chờ Harry | H-61. Bước 1 đạt 18/18 · K-251231-840 |
+| C18 | Hạn dung lượng nơi deploy đủ cho bản khoảng 283 MB | Harry xem gói (H-70) | Harry, Jarvis | Chờ Harry | Gói miễn phí giới hạn 100 MB, gói trả tiền 1 GB; chưa xác nhận gói · K-251231-832 |
+| C19 | Các lỗi chặn đã sửa mã được kiểm lại trên bản ứng viên | Như C01, C03 | Tester | Chưa | K-251231-936, 956, 964, 967, 972, 982, 989, K-260101-03: sửa xong, chưa kiểm lại trên bản cuối |
+| C20 | iPhone / iPad dưới iOS 16.4 với bản lưu lớn; app lùi bản có hiện 🔄 | Thử tay | Dev, Tester | Chưa | K-251231-991 (mức thấp) |
+| C21 | Đổi nghề ≤ 2 giây trên điện thoại thật | Đồng hồ bấm giờ | Tester hoặc Harry (việc H4) | Chưa | Máy không GPU đo 5–7 giây · K-260101-135 |
+| C22 | Từ lúc thắng tới màn kết quả ≤ 1,5 giây trên điện thoại yếu | Đo; quá thì sửa trước khi deploy | Tester | Chưa | Máy bàn không GPU 11,5–12,4 giây, có từ 0.9.6 · K-260101-153 |
+| C23 | Trần phòng 3 bé ở máy chủ khi chưa mở đội 4–6 | Đặt `ROOM_CAP_MAX=3` lúc deploy máy chủ | Jarvis | Chưa | Làm ở bước 2 mục 2 · K-260101-201 |
+| C24 | Lỗi C-2 (bé có sóng lại thì đứng im) đã vá | Soát độc lập | Justin, Ben | Đạt | 1.0.1, 1.0.2, 1.0.3 đều Đạt (`review/K-370.md`) |
+| C25 | Mọi ca chặn M4-103 có kết quả trên bản ứng viên | Bảng chạy | QC, Tester | Chưa | Còn hàng trăm ca chưa ghi kết quả (M4-103 v1.06: 456) · PLAN mục 8 |
+| C26 | Khi lùi, máy chủ tài khoản đi theo bản lùi vẫn đọc, ghi được bản lưu của 1.0.3 | Thử trên bản xem thử, ID thử | Justin | Chưa | `review/K-331.md` ghi chưa thử. Máy chủ tài khoản nằm cùng gói deploy với web nên **lùi web là lùi luôn nó** |
+| C27 | Nâng và lùi trên iPhone / iPad thật (app đã cài) | Một vòng trên bản xem thử | Tester, Harry | Chưa | `review/K-400.md`: rủi ro còn lại chính |
+
+## 2. Thứ tự ngày deploy
+
+Chọn giờ không ai đang chơi. Bước nào không đạt dấu hiệu thì **dừng, không làm bước sau**.
+
+| Bước | Làm | Dấu hiệu đạt | Dừng khi |
+|---|---|---|---|
+| 0 | Soát bảng mục 1; chốt bản ứng viên; bản lùi đã đẩy; Harry làm việc H1 (tạo bé Thử trên bản đang chạy) | Không còn «Chưa» nào mà Harry chưa chấp nhận bằng lời; C08, C16 Đạt | Còn C01, C02, C04, C17, C18 chưa đạt |
+| 1 | Đổi mục CHANGELOG, đặt số 1.0.3, gắn nhãn; `npm run release:check`; build từ một worktree sạch đúng nhãn | Lệnh kiểm và build sạch | Đỏ, hoặc mã khác bản đã kiểm |
+| 2 | Deploy **máy chủ phòng trước** từ đúng nhãn (`fly deploy --ha=false --remote-only`), đặt `ROOM_CAP_MAX=3` | Máy chủ chạy; hai máy 0.9.6 vẫn mở phòng và chơi được | Máy cũ không vào được phòng: deploy lại máy chủ phòng bản trước |
+| 3 | Lên bản xem thử (không phải trang thật) với ID thử; kiểm C04 và C26 | Lưu báo `saved:true`, kéo về đủ | Lỗi 503 hoặc mất món |
+| 4 | `npm run deploy:vercel -- --dry-run`, đọc lệnh, rồi `npm run deploy:vercel` (web và máy chủ tài khoản lên cùng lúc) | Màn chào và Cài đặt ghi **v1.0.3**; bé thử đăng nhập và lưu được | Màn trắng, không lưu được, sai số bản |
+| 5 | Harry làm H2..H5 | Bé Thử còn đủ; chơi chung được | Danh sách trống, mất đồ hoặc vàng, không vào được ván |
+| 6 | Gửi lời nhắn mục 5 cho bố mẹ | Đã gửi | Chưa qua bước 5 thì chưa gửi |
+| 7 | Theo dõi một ngày: phòng, lưu, lời báo của nhà | Không có báo mất dữ liệu | Có một báo mất dữ liệu: lùi ngay (mục 3) |
+
+## 3. Bước lùi
+
+1. **Không** dùng nút lùi tức thì (Instant Rollback) của Vercel: nó trả về 0.9.6 và danh sách bé **trống**.
+2. **Không** lùi về 0.9.6, 0.9.7, 0.9.8. Bé tạo thêm ở các bản đó mất khi tải lại. Dữ liệu 1.0.3 vẫn nằm trên máy, lên lại 1.0.3 thì đọc được.
+3. Giữ máy chủ phòng đang chạy (bản lùi nối được, thử trên máy phát triển).
+4. Deploy web từ worktree sạch của nhánh lùi:
+   ```
+   git fetch origin && git worktree add ../mca-lui origin/rollback/1.0.0-safe
+   cd ../mca-lui && npm ci
+   npm run deploy:vercel -- --dry-run
+   npm run deploy:vercel
+   ```
+   (Cần đã đăng nhập và liên kết đúng dự án trang thật ngay trong thư mục đó; kiểm tên dự án trước khi chạy.)
+5. Dấu hiệu đạt: màn chào và Cài đặt ghi **v1.0.0-safe**; bé Thử còn đủ.
+6. Dặn người lớn: có mạng, **đóng hẳn app** (vuốt bỏ khỏi danh sách app đang chạy) rồi mở lại. Không xoá dữ liệu trang, không gỡ app.
+7. Bản lùi bỏ lượt dở của bốn nhiệm vụ đội mới và không hiện tên danh hiệu mới; bé, đồ, vàng giữ nguyên.
+
+## 4. Việc Harry làm trên điện thoại / iPad thật
+
+Chỉ dùng bé thử, đặt tên «Thử». Mỗi việc không quá 2 phút. Làm trên cả iPad và một điện thoại.
+
+| # | Khi nào | Làm gì | Đúng là |
+|---|---|---|---|
+| H1 | Trước khi deploy | Mở game đang dùng, tạo bé «Thử», vào một màn, nhặt ít vàng, đóng hẳn game | Bé «Thử» có trong danh sách |
+| H2 | Ngay sau deploy | Có mạng, mở game, thấy 🔄 thì bấm; xem số bản | Ghi 1.0.3, bé «Thử» còn đủ vàng và đồ |
+| H3 | Sau H2 | Đóng hẳn game, tắt mạng, mở lại | Vẫn vào được, bé còn |
+| H4 | Có mạng lại | Đổi nghề cho bé «Thử», đếm giây | Xong trong khoảng 2 giây |
+| H5 | Có hai máy | Hai bé thử vào chung một phòng, đi một đoạn, một máy tắt mạng 10 giây rồi bật | Cả hai thấy nhau và đi được |
+
+Ba câu cần trả lời trước ngày deploy (trả lời trên điện thoại được): **H-70** gói nơi deploy (miễn phí hay trả tiền) · **H-61** tạo kho dữ liệu thử · **H-58** có chạy toàn bộ test không.
+
+## 5. Lời nhắn cho bố mẹ
+
+> Game vừa có bản mới 1.0.3. Nhờ bố mẹ cập nhật **tất cả máy trong nhà cùng một lúc**:
+> 1. Nối mạng.
+> 2. **Đóng hẳn game** (vuốt bỏ khỏi các app đang chạy) rồi mở lại. Thấy nút 🔄 thì bấm.
+> 3. Xem màn chào ghi 1.0.3.
+>
+> Nếu danh sách bé trống: **đừng xoá dữ liệu trang web, đừng tạo bé mới**, nhắn lại cho chúng tôi. Máy chưa cập nhật có thể không chơi chung được với máy đã cập nhật.
+
+## Lịch sử
+
+| Phiên bản | Ngày | Thay đổi | Ai |
+|---|---|---|---|
+| v1.00 | 2027-01-02 | Bản đầu: 27 dòng cổng, thứ tự deploy, bước lùi, việc của Harry, lời nhắn | (PO) Mia, K-260101-402 |

@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Tài liệu: sổ tay ngày đưa bản 1.0.3 lên mạng (việc phải kiểm, thứ tự làm, cách lùi lại, lời nhắn bố mẹ).
 - Tài liệu: viết khối «Tóm tắt» cho bố mẹ và bé của bản 1.0.2 và bản nháp 1.0.3.
 - Tài liệu: viết khối «Tóm tắt» cho bố mẹ và bé của bản 1.0.1.
 - Tài liệu 1.0.3: đội trưởng mất mạng ở bảng thắng thì sau 2,5 phút bạn khác lên dẫn đội; cổng khoá giữ màu tối; sàn Đầm sẽ tối hơn chút để Sát Thủ dễ nhìn.
