@@ -552,12 +552,22 @@ function plaza(s, seed) {
 }
 const sides = (s, dim) => [
   poly([[-10, 206], [490, 206], [490, 252], [-10, 252]], s.grad([[0, '#8890C4'], [1, '#585E98']]), { sw: 3 }),
-  [[6, 1], [62, 1], [474, -1], [418, -1]].map(([x, d]) => poly([[0, -13], [13, -13], [29, 0], [13, 13], [0, 13], [15, 0]].map(([a, b]) => [x + a * d, 229 + b]), C.orange, { sw: 2, op: dim ? 0.55 : 0.95 })),
+  [[6, 1], [62, 1], [474, -1], [418, -1]].map(([x, d]) => poly([[0, -13], [13, -13], [29, 0], [13, 13], [0, 13], [15, 0]].map(([a, b]) => [x + a * d, 229 + b]), '#E3D4FF', { sw: 2, op: dim ? 0.55 : 0.95 })),
 ];
-const ring = (s, rx = 128, y = 228) => [s.glow(240, y, rx * 1.4, C.lime, 0.7, 50), ellipse(240, y, rx, rx * 0.26, C.ink, { op: 0.9 }), ellipse(240, y, rx - 3, rx * 0.26 - 3, '#E6FFB0'), ellipse(240, y, rx - 12, rx * 0.26 - 7, '#5E7A6A', { sw: 2 })];
+const ring = (s, rx = 128, y = 228) => [s.glow(240, y, rx * 1.4, C.lime, 0.7, 50), ellipse(240, y, rx, rx * 0.26, C.ink, { op: 0.9 }), ellipse(240, y, rx - 3, rx * 0.26 - 3, '#9FE8FF'), ellipse(240, y, rx - 12, rx * 0.26 - 7, '#5E7A6A', { sw: 2 })];
+/** Đèn Trụ trong ván (props_hold/lamp_whole, K-260101-238): cột sáng + quầng như `pillar`, loé ở viên pha lê. */
+const lamp = (s, x, y, k) => {
+  const gy = y - 130 * k;
+  return [
+    poly([[x - 12 * k, gy], [x + 12 * k, gy], [x + 42 * k, -10], [x - 42 * k, -10]], s.grad([[0, C.lime, 0.05], [1, C.lime, 0.55]]), { sw: 0 }),
+    s.glow(x, gy, 104 * k, C.lime, 0.85), s.glow(x, y, 90 * k, C.lime, 0.5, 20 * k),
+    s.sprite('tiles/props_hold/lamp_whole.svg', x, y, k, { ax: 64, ay: 161 }),
+    s.glow(x, gy, 26 * k, C.white, 0.95), poly(star(x, gy, 32 * k, 5 * k, 4), C.white, { sw: 0, op: 0.95 }),
+  ];
+};
 function lampCard() {
   const s = new Scene();
-  s.add(plaza(s, 191), rays(240, 70, 28, C.lime, 0.14, 3, 30), s.glow(20, 180, 130, '#B04DFF', 0.9), s.glow(460, 180, 130, '#B04DFF', 0.9), sides(s), ring(s, 120), pillar(s, 240, 226, 3.2, true));
+  s.add(plaza(s, 191), rays(240, 70, 28, C.lime, 0.14, 3, 30), s.glow(20, 180, 130, '#B04DFF', 0.9), s.glow(460, 180, 130, '#B04DFF', 0.9), sides(s), ring(s, 120), lamp(s, 240, 226, 1.2));
   s.add(foe(s, 'creep_nam_dam', 'move_side/02', 44, 250, 1.65), foe(s, 'creep_golem_dam', 'move_side/02', 436, 250, 1.65, true));
   s.add(sua(s, 'block_side/02', 160, 260, 1.65, true), hero(s, 'alchemist_f', 'attack_gun_side/02', 324, 260, 1.65));
   s.add(vignette(s));
@@ -565,14 +575,14 @@ function lampCard() {
 }
 function lampStep1() {
   const s = new Scene();
-  s.add(plaza(s, 201), sides(s, true), ring(s, 168), pillar(s, 240, 222, 3, true));
+  s.add(plaza(s, 201), sides(s, true), ring(s, 168), lamp(s, 240, 222, 1.15));
   s.add(sua(s, 'idle_down/00', 150, 254, 1.55), bo(s, 'run_side/02', 428, 258, 1.5, true), [392, 378, 364].map((x, i) => ellipse(x, 252, 5, 3, C.gold, { op: 0.9 - i * 0.2, sw: 1 })));
   s.add(here(s, 330, 232, 1.1), vignette(s));
   return s;
 }
 function lampStep2() {
   const s = new Scene();
-  s.add(plaza(s, 211), sides(s), ring(s, 110), pillar(s, 240, 222, 2.8, true));
+  s.add(plaza(s, 211), sides(s), ring(s, 110), lamp(s, 240, 222, 1.08));
   s.add(foe(s, 'creep_linh_cot', 'move_side/02', 24, 246, 1.35), foe(s, 'creep_nam_dam', 'hurt_side/01', 446, 250, 1.4, true));
   s.add(bo(s, 'attack_bow_side/02', 172, 258, 1.6, true), sua(s, 'attack_hammer_side/04', 330, 260, 1.7));
   s.add(line(70, 176, 130, 176, C.ink, 8), line(72, 176, 130, 176, C.white, 3.5), hit(s, 60, 176, 20), hit(s, 396, 236, 27), vignette(s));
@@ -580,7 +590,7 @@ function lampStep2() {
 }
 function lampStep3() {
   const s = new Scene();
-  s.add(plaza(s, 221), rays(240, 70, 30, '#FFF4C2', 0.3, 5, 40), s.glow(240, 90, 260, C.gold, 0.55, 150), ring(s, 200), pillar(s, 240, 226, 3.5, true));
+  s.add(plaza(s, 221), rays(240, 70, 30, '#FFF4C2', 0.3, 5, 40), s.glow(240, 90, 260, C.gold, 0.55, 150), ring(s, 200), lamp(s, 240, 226, 1.28));
   s.add(hero(s, 'alchemist_m', 'levelup_down/05', 72, 254, 1.55), sua(s, 'levelup_down/05', 156, 264, 1.6), hero(s, 'beastmaster_m', 'levelup_down/05', 372, 260, 1.6));
   s.add(sparks(16, 29, C.gold, [[10, 8, 140, 90], [330, 8, 140, 90]]), vignette(s));
   return s;

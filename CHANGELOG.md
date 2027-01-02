@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (bản 1.0.2, Giữ Đèn): vẽ Đèn Trụ ba mức (sáng, mờ, tối), ba icon Đèn nhỏ, vòng sáng nét đứt / nét liền, thẻ mũi báo phía quái tới; thẻ 💡 và ba hình cách chơi vẽ lại theo Đèn mới; chưa nối vào màn chơi, chế độ vẫn khoá (K-260101-238).
 - Nội bộ (bản 1.0.2, Giữ Cổng): thêm bài chơi trọn ván qua sảnh trên 1, 2, 3 máy (ván 1 máy và 2 máy đã đạt; ca 3 máy, máy thiếu trò và tạm dừng còn chờ chạy hết) (K-260101-226).
 - Nội bộ (bản 1.0.2, Giữ Cổng): thử được cả ván từ sảnh khi mở game với `?gate` trên địa chỉ (không có thì sảnh như cũ); hình cổng trên đầu quái phá cổng to hơn và không đè tên quái; chế độ vẫn khoá (K-260101-226).
 - Nội bộ (bản 1.0.2, Giữ Cổng): đội trưởng mất mạng đúng lúc bạn đang tải lại trang thì phòng không đóng ngay nữa, đội trưởng có 150 giây để về chơi tiếp (PD-1047, K-260101-232).
