@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Thêm bài kiểm khách mất mạng lúc thắng khi đội trưởng rời đi; đang đỏ: khách chưa nhận được thưởng nếu mạng đứt trước lúc thưởng tới.
 
 - Chơi cùng: bạn mất mạng đúng lúc đội thắng, cắm lại thì không còn đứng mãi ở màn thắng: đội đã về làng hoặc đã sang ván mới thì bạn cũng về Làng (ván đang chạy có nút «↩ Về đội»).- Làng (bản 1.0.3): bỏ hai ngũ giác vàng ở viền vùng Lâu Đài Nhật Nguyệt vì bé dễ tưởng là đồ nhặt được (K-260101-464).
 - Sửa lỗi lưu: máy còn bản game cũ nhập lại ID không còn đè mất phần bé vừa chơi trên máy đã lên bản mới. Máy cũ vẫn chơi được trên máy, lưu lên máy chủ lại sau khi lên bản mới.

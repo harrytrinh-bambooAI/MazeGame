@@ -467,3 +467,44 @@ for (const cap of ['o-man-thang', 've-lang', 'da-vao-van-moi'] as const)
     expect([...A.errors, ...B.errors]).toEqual([]);
     px.close();
   });
+
+// K-260101-493 · TC-103W-1-4, AC-101-6-12 (PD-1228): đội trưởng rời màn thắng bằng đường khác; khách được chờ, 🚪 bấm được, thưởng đúng một lần.
+// Đội trưởng không có nút 🚪 ở màn thắng: «đường khác» (a) là «Đổi người chơi», (b) là đóng app.
+const purse = (p: P) => ev<{ gold: number; exp: number; level: number; grants: number }>(p, 'const c = app.character; const v = app.service.view(c.id); return { gold: c.gold, exp: c.exp, level: c.level, grants: [...v.grants.keys()].filter((k) => /^(run|ff|story):/.test(k)).length };');
+for (const how of ['doi-nguoi-choi', 'dong-app'] as const)
+  test(`TC-103W-1-4 ${how} · 2 máy: khách cắm lại, chờ tới 170 s, 🚪 bấm được thì về Làng, thưởng đúng một lần`, async ({ browser }) => {
+    test.setTimeout(600_000);
+    const px = await proxy(relay.port);
+    const A = await member(browser, relay.port, 'Bo', 0), B = await member(browser, px.port, 'Sua', 1);
+    await room([A, B]);
+    const id = await ev<string>(B, 'return app.store.get().charId;');
+    const before = await ev<number>(B, 'return app.character.gold;');
+    px.cut();
+    await awayCount(A, 1);
+    await win([A]);
+    if (how === 'doi-nguoi-choi') await A.page.getByTestId('victory-switch').tap();
+    else await A.page.context().close();
+    px.plug();
+    await B.page.waitForTimeout(170_000);
+    const leave = B.page.getByTestId('victory-leave');
+    if (await B.page.getByTestId('victory').isVisible()) {
+      const lead = B.page.getByTestId('new-maze');
+      if (await lead.isVisible()) await expect(lead).toBeEnabled();
+      else {
+        await expect(leave).toBeVisible();
+        await leave.tap();
+        await B.page.getByTestId('victory-leave-yes').tap();
+        await inVillage(B);
+      }
+    }
+    const once = await purse(B);
+    expect(once.gold, 'có thưởng ván vừa thắng').toBeGreaterThan(before);
+    expect(once.grants).toBeGreaterThan(0);
+    await B.page.reload();
+    await B.page.waitForFunction(() => window.__mca?.app.store.get().screen === 'title', null, { timeout: 180_000 });
+    await ev(B, `return app.service.openCharacter('${id}');`);
+    await ev(B, `app.store.set({ charId: '${id}' });`);
+    expect(await purse(B), 'mở lại: không mất, không nhân đôi').toEqual(once);
+    expect([...B.errors, ...(how === 'doi-nguoi-choi' ? A.errors : [])]).toEqual([]);
+    px.close();
+  });
