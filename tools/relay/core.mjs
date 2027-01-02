@@ -538,7 +538,7 @@ export function createRelayCore(options = {}) {
           const h = msg.d.hero;
           const cls = typeof h?.cls === 'string' ? h.cls.slice(0, 24) : '';
           if (cls) {
-            room.hostHero = { cls, g: h.g === 'f' ? 'f' : 'm', ...(typeof h.n === 'string' && h.n ? { n: h.n.slice(0, 12) } : {}), lv: Number.isInteger(h.lv) ? h.lv : 1 };
+            room.hostHero = { cls, g: h.g === 'f' ? 'f' : 'm', ...(typeof h.n === 'string' && h.n ? { n: h.n.slice(0, 12) } : {}), lv: Number.isInteger(h.lv) ? h.lv : 1, ...(['bo', 'sua', 'kem'].includes(h.lk) ? { lk: h.lk } : {}) };
             scheduleList();
           }
         }
