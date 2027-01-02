@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Giọng đọc mới: câu nhắc ở Làng theo lối sáng (bản 1.0.3).
 - Nội bộ (bản 1.0.3): sửa hai bài trình duyệt cũ theo cách chơi mới và viết thêm bài cho vàng bay, thẻ boss, lối sáng Làng; chưa chạy (K-260101-321).
 - Làng (bản 1.0.3): câu nhắc giọng, khung mục tiêu và bản đồ to nói đúng cổng mà lối sáng đang dẫn tới, không còn luôn nói «cổng Rừng»; không có lối sáng thì không nhắc (K-260101-321).
 - Xe Mỏ Hộ Tống (bản 1.0.3): quái phục chờ ở hai ga đầu theo đường xe đi, không còn rơi vào ga cuối (K-260101-318).
