@@ -1,4 +1,4 @@
-Phiên bản: v1.00 · 2027-01-02
+Phiên bản: v1.01 · 2027-01-02
 
 # Lời cần thu giọng cho 1.0.3
 
@@ -50,8 +50,17 @@ Thoại kịch bản mở / kết của bốn nhiệm vụ (`US-103-XE-MO.md` m�
 
 Cùng loại: «Canh đường ray», «Chuyển hai ghi đường ray», «Hộ tống xe chở gương qua ba ga». Năm danh hiệu chỉ là chữ.
 
+## Thu thêm: Làng mới (2 câu, PD-1144)
+| Mã | Câu (khoá) | Giọng | Khi phát | Nguồn |
+|---|---|---|---|---|
+| `village.tip` | «Đi theo lối sáng nhất tới cổng, hoặc chạm biểu tượng ở giữa nhé!» | Charon | câu nhắc ở Làng, có lối hiện tại | `voiceNudge.json`; AC-103L-4-5 |
+| `village.tip_none` | «Chạm biểu tượng ở giữa để chọn cổng nhé!» | Charon | câu nhắc ở Làng, không có lối hiện tại | AC-103L-4-6 |
+
+Thay câu «Đi theo lối sáng dưới đất tới cổng nhé!» (5 lối cùng sáng nên «lối sáng» không còn chỉ được một lối).
+
 ## Chưa rõ
 Tên và mô tả 6 chiêu lớn tầng 4 (`US-103-BAT-TANG-4.md` mục 5): thẻ chiêu đọc «tên. mô tả» có số tính theo bé, PO chưa thấy câu cố định để thu. Dev kiểm khi làm #35b. Không chặn lượt thu này.
 
 ## Lịch sử
 - v1.00 · 2027-01-02 · (PO) Mia · bản đầu, K-260101-275.
+- v1.01 · 2027-01-02 · (PO) Mia · +2 câu Làng mới (PD-1144), K-260101-327.

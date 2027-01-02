@@ -1,4 +1,4 @@
-Phiên bản: v1.01 · 2027-01-02
+Phiên bản: v1.02 · 2027-01-02
 
 # 1.0.3 · «Phòng Đố Vui» (#66) · User Story + AC Dev-Ready
 
@@ -77,7 +77,7 @@ Nguồn: `PLAN-100-103.md` v1.14 (#66, cỡ M, Dev FE + QC), PD-626, 630, 758, 8
 | AC-103Q-3-2 | `st_rotate` | Không chia vai | Bất kỳ bé nào tương tác | Được; hai bé bấm cùng một gương thì máy chủ phòng xử lý lần lượt, mỗi lần 1 nấc, không đếm đôi khi đã khoá | vitest |
 | AC-103Q-3-3 | US-101 nhiệm vụ đội · mặc định | Một bé (không phải chủ phòng) rớt mạng | Đội chơi tiếp | Tiến độ đố giữ nguyên, đội vẫn thắng được; cổng không chờ bé đã mất kết nối | e2e cắt mạng |
 | AC-103Q-3-4 | mặc định | Bé nối lại hoặc vào muộn khi phòng còn chỗ | Vào ván đang chơi | Thấy đúng gương đã khoá và đèn đang bật | e2e |
-| AC-103Q-3-5 | luật phòng hiện có | Chủ phòng rời | Các máy còn lại | Xử lý y như chế độ phòng khác (báo đội nghỉ), không treo, không mất bản lưu | e2e |
+| AC-103Q-3-5 | luật phòng hiện có · PD-1139 | Chủ phòng rời hoặc rớt mạng giữa ván | Các máy còn lại | Chuyển chủ như chế độ phòng khác; chủ mới giữ gương đã khoá và đèn đang bật, đội giải tiếp; không báo «đội nghỉ», không treo, không mất bản lưu | vitest `party/quizRoom.test.ts` + e2e |
 | AC-103Q-3-6 | FUN-IDEAS §4 | Trong phòng đố | Chơi | Không ô gõ chữ, không chat, không bảng so ai giải nhiều | soát DOM |
 
 ## 5. Câu đã chốt
@@ -96,3 +96,4 @@ Không còn câu mở.
 
 - v1.00 · 2027-01-02 · (BA) Celine · bản đầu, thẻ K-260101-292. 23 AC.
 - v1.01 · 2027-01-02 · (PO) Mia · PD-1115..1119; `open: false` tới khi ca đạt. K-260101-293.
+- v1.02 · 2027-01-02 · (PO) Mia · PD-1139: sửa AC-103Q-3-5 (chủ rời thì chuyển chủ). K-260101-323.

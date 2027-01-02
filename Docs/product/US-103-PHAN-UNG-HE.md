@@ -1,4 +1,4 @@
-Phiên bản: v1.01 · 2027-01-02
+Phiên bản: v1.02 · 2027-01-02
 
 # 1.0.3 · Phản Ứng Hệ (#17) · User Story + AC Dev-Ready
 
@@ -18,13 +18,13 @@ Nguồn đọc 02/01: `origin/docs/us-093` @ `fa521786` (`PLAN-100-103.md` v1.11
 
 ## 1. Luật chung [TẠM]
 
-Quái nhớ hệ chiêu trúng gần nhất và lúc trúng. Chiêu **hệ khác** trúng trong **3 s** và đúng cặp thì nổ phản ứng; hai chiêu của một bé hay của hai bé đều được. Phản ứng không chí mạng, không khắc chế, không gọi phản ứng khác, không nạp cỗ máy Lối, không tính là đòn thường. Trùm: không.
+Quái nhớ hệ chiêu trúng gần nhất và lúc trúng. Chiêu **hệ khác** trúng trong **3 s** và đúng cặp thì nổ phản ứng; hai chiêu của một bé hay của hai bé đều được. Phản ứng không chí mạng, không khắc chế, không gọi phản ứng khác, không nạp cỗ máy Lối, không tính là đòn thường. Trùm: không. Đòn kích nổ vẫn được nhớ làm hệ trúng gần nhất của quái đó (hết khoá mà còn trong 3 s thì hệ khác đúng cặp nổ tiếp); đòn của phản ứng, kể cả tia nảy, không được nhớ (PD-1137).
 
 | # | Cặp | Tên [TẠM] | Tác dụng (H = sát thương đòn vừa kích, trước khắc chế) | Một bé tự làm được |
 |---|---|---|---|---|
 | R1 | Lửa + Băng-Nước | Hơi Nước | +0,4 × H; quái hoa mắt 0,8 s | Pháp sư |
 | R2 | Gió + Lửa | Cuộn Lửa | +0,6 × H mọi quái trong 1,5 ô | không (cần 2 bé) |
-| R3 | Sét + Băng-Nước | Giật Lan | 0,5 × H nảy tối đa 2 quái trong 3 ô | Pháp sư |
+| R3 | Sét + Băng-Nước | Giật Lan | 0,5 × H nảy tới tối đa 2 quái gần quái bị kích nhất, trong 3 ô quanh nó; không nảy nối tiếp (PD-1136) | Pháp sư |
 | R4 | Ám + Sinh Vật | Thú Bóng | +0,4 × H; bé kích chạy nhanh +20 % trong 3 s | không |
 | R5 | Gió + Độc dược | Bong Bóng Bay | +0,4 × H; lây 1 lớp độc cho quái trong 2 ô | không |
 | R6 | Y dược + hệ bất kỳ | Thuốc Lâu | bé đang có bùa Dược Sĩ mà kích một phản ứng R1–R5 thì bùa dài thêm 2 s | Dược Sĩ khi có bạn hệ khác |
@@ -134,3 +134,4 @@ Không còn câu mở.
 - v1.00 · 2027-01-02 · (BA) Kane · bản đầu, thẻ K-260101-260.
 
 - v1.01 · 2027-01-02 · (PO) Mia · PD-1086..1089; một bé chơi một mình theo mặc định của Kane. K-260101-262.
+- v1.02 · 2027-01-02 · (PO) Mia · PD-1136 (R3: 2 quái gần nhất, không nối tiếp), PD-1137 (đòn kích nổ được nhớ). K-260101-323.

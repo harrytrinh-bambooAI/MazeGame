@@ -1,4 +1,4 @@
-Phiên bản: v1.02 · 2027-01-02
+Phiên bản: v1.03 · 2027-01-02
 
 # 1.0.3 · Nhiệm vụ đội Mỏ Pha Lê «Xe Mỏ Hộ Tống» · User Story + AC Dev-Ready
 
@@ -141,7 +141,7 @@ Câu thoại lấy nguyên văn từ `story.json` (MQ04-02 mở đầu, SQ-BUON-
 | Số | Đề xuất [TẠM, chưa đo] |
 |---|---|
 | Số ghi ray / mốc canh / ga | 2 / 2 / 3 |
-| Quái phục: mấy ga đầu, mỗi ga mấy con | 2 ga, 2 con (như hợp đồng Khó hiện có); giảm cho 1 bé nếu đo thấy khó |
+| Quái phục: mấy ga đầu, mỗi ga mấy con | **Chốt (PD-1138):** 2 ga đầu theo đường xe đi; mỗi ga 2 / 3 / 4 / 5 / 5 / 6 con cho 1..6 bé (2 × `partyScale.guardCountMul`, làm tròn). `Docs/balance/XE-MO-QUAI-PHUC.md`, nhánh `docs/mine-ambush` |
 | Cỡ mê cung và thời gian một ván | mê cung vùng Mỏ như nhiệm vụ cốt truyện; đích 5–8 phút cho 2 bé |
 | Hệ số thưởng | 1,0 × hợp đồng Trung bình (PD-528) |
 
@@ -171,3 +171,4 @@ Không còn câu mở.
 
 - v1.01 · 2027-01-02 · (PO) Mia · PD-1067..1072, 1093: chốt 5 câu, danh hiệu, +AC-103M-4-5, sửa AC-103M-3-8 theo PD-1061. 28 AC. K-260101-262.
 - v1.02 · 2027-01-02 · (PO) Mia · PD-1100..1102, 1109: câu giới thiệu, bỏ thoại mở đầu ở ván đội, thứ tự thưởng rồi ra cổng, +AC-103M-1-6. 29 AC. Lời thu giọng: `VOICE-103.md`. K-260101-275.
+- v1.03 · 2027-01-02 · (PO) Mia · PD-1138: mục 7, số quái phục theo cỡ đội và «ga đầu» theo đường xe. K-260101-323.

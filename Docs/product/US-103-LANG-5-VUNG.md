@@ -1,0 +1,94 @@
+Phiên bản: v1.00 · 2027-01-02
+
+# 1.0.3 «Làng mới» · sàn theo 5 vùng, biểu tượng game ở giữa, 5 lối sáng · User Story + AC
+
+Thẻ K-260101-327 (dựng theo K-260101-324) · (PO) Mia. Trạng thái: **nội dung đủ để dựng; hình (sàn, biểu tượng, trạng thái lối) chờ chủ dự án duyệt mẫu của Heather** (`art/103-village-floor`). Chỉ tài liệu, chưa sửa mã, chưa chạy test.
+
+Vì sao tách tệp riêng, không thêm mục vào `US-103-GON-MAT.md`: đây là yêu cầu mới của chủ dự án (ưu tiên cao nhất), có thẻ, bộ ca và ngày riêng; tệp Gọn mắt đã xong mã.
+
+Nguồn: lời chủ dự án 02/01/2027; mã `origin/wip/103-next` (`sim/village.ts`, `game/view/villageArt.ts`, `villageView.ts`, `App.openJourneys`), `fix/103-village-tip` @ `9cb4e91f` (câu nhắc); PD-1140..1144.
+
+## 0. Lời chủ dự án (nguyên văn)
+- (a) «Background đây không đặc sắc lắm, hãy vẽ lại để từng ô area như thế rất là tốt, nhưng vẽ lại có thể là một cái dung hợp cùng với background của 5 bản đồ theo main quest sẽ đặc trưng hơn cho việc là đi đến đâu, quest nhận là chỗ nào. Và ở giữa thì là một cái biểu tượng của game, cái biểu tượng chung, và có thể kích vào đó, lựa chọn tương tự như đi tất cả các cổng, chứ không phải đi đến từng cổng nữa.»
+- (b) «có biểu tượng đường đi màu xanh rất tốt. Hãy làm tương tự các đường khác cho các cổng khác, 4 cổng còn lại.»
+
+Năm vùng: Rừng, Mỏ Pha Lê, Đầm Sương, Thành Cổ Cơ Quan, Lâu Đài Nhật Nguyệt. «Vùng đã mở» = đúng điều kiện cổng đang dùng (`forest` luôn mở; còn lại theo `unlockedRegions` của bé trên máy đó). «Lối hiện tại» = lối tới vùng của nhiệm vụ hiện tại (`storyHint().region`) khi vùng đó đã mở.
+
+## 1. Đổi so với #60 (`US-103-GON-MAT.md` mục 5)
+| AC cũ | Nay |
+|---|---|
+| 60-1 (chỉ một lối, chỉ khi mục tiêu trỏ cổng) | **Thay** bằng US-103L-3 (5 lối luôn hiện) |
+| 60-2 (thảm màu + biển mỗi khu) | **Sửa**: năm khu nhiệm vụ vùng lấy sàn vùng (US-103L-1), biển giữ; khu dịch vụ (tiệm, rèn, bảng, giúp, balo, thú, đổi nghề) giữ thảm và biển như cũ |
+| 60-3 (nhãn NPC né HUD) | Giữ |
+| 60-4 (giảm chuyển động) | **Thay** bằng AC-103L-4-3 |
+| 60-5 (va chạm, NPC, cổng không đổi) | Giữ; nhắc lại ở AC-103L-4-4 |
+| 60-6 (mỗi máy theo mục tiêu của bé mình) | **Thay** bằng AC-103L-3-7 |
+
+PD-1129 (một lối) hết hiệu lực do yêu cầu (b).
+
+## 2. User Story và AC
+
+### US-103L-1 · Nhìn sàn là biết đường nào đi đâu
+| ID | Given | When | Then | Cách kiểm |
+|---|---|---|---|---|
+| AC-103L-1-1 | Ở Làng | Nhìn quanh từng cổng | Sàn quanh mỗi trong 5 cổng dùng chất liệu sàn của bản đồ vùng đó; 5 loại khác nhau | ảnh Làng cạnh ảnh 5 bản đồ, Designer soát |
+| AC-103L-1-2 | Ở Làng | Nhìn khu nhận nhiệm vụ của từng vùng | Khu (kể cả chỗ NPC vùng đứng) dùng cùng chất liệu với cổng vùng đó; khu vẫn phân ô rõ, không lẫn sang khu bên | vitest: ô cổng và ô khu thuộc đúng vùng, 5 mảng không chồng + ảnh |
+| AC-103L-1-3 | Bé chỉ mở Rừng | Vào Làng | Cả 5 mảng sàn vẫn hiện (để biết nơi sẽ đến); khoá thể hiện ở lối và cổng, không đổi sàn | ảnh |
+| AC-103L-1-4 | Sàn mới | Nhìn bé, NPC, nhãn, biển, cổng, lối trên từng mảng | Viền lối và cổng so với sàn kề tương phản ≥ 3:1; chữ nhãn ≥ 4,5:1 | đo điểm ảnh trên ảnh 5 mảng |
+
+### US-103L-2 · Biểu tượng game ở giữa: chọn cổng mà không phải đi tới
+| ID | Given | When | Then | Cách kiểm |
+|---|---|---|---|---|
+| AC-103L-2-1 | Ở Làng | Nhìn giữa Làng | Trên tháp Đèn Trụ có biểu tượng chung của game, rõ là bấm được; thấy được ngay từ chỗ xuất phát ở 667×375 và 932×430 | ảnh 2 khổ |
+| AC-103L-2-2 | Biểu tượng đang ở trên màn, bé đứng đâu cũng được | Chạm (hoặc bấm chuột) vào nó: nhấc tay sau ≤ 0,4 s, xê dịch < 12 px | Mở màn Hành trình sẵn có (`app.openJourneys`); vùng chọn sẵn = vùng nhiệm vụ hiện tại nếu đã mở, không thì như màn Hành trình vẫn làm | e2e chạm + nhiệm vụ ở 2 vùng |
+| AC-103L-2-3 | Bé đứng sát tháp (cạnh bất kỳ) | Nhìn nút, bấm «Dùng» / phím E | Nút «Dùng» sáng; bấm mở đúng màn ở 2-2 | e2e 4 cạnh |
+| AC-103L-2-4 | Tay cầm | Đứng sát tháp, bấm nút «Dùng» của tay cầm | Mở màn Hành trình; chọn vùng và đóng được bằng tay cầm như khi vào từ cổng | e2e giả tay cầm |
+| AC-103L-2-5 | Đang giữ ngón để đi (cần ảo) | Kéo bắt đầu từ trên biểu tượng | Bé đi bình thường, không mở màn; bấm nút HUD nằm đè biểu tượng thì chỉ nút HUD chạy | e2e |
+| AC-103L-2-6 | Bé chỉ mở Rừng | Mở từ biểu tượng, chạm vùng khoá | Vùng vẫn khoá, cùng lời báo như màn Hành trình hiện có; không vào được | e2e |
+| AC-103L-2-7 | Màn mở từ biểu tượng | So với màn mở từ cổng Rừng, Mỏ… | Cùng nội dung, cùng khoá, cùng cách đóng (về đúng chỗ đang đứng trong Làng) | e2e so DOM |
+| AC-103L-2-8 | Làng chung 2–6 bé | Một bé mở từ biểu tượng | Chỉ máy bé đó mở; không thêm tin mạng nào; luật tổ (khoá lối một mình khi ≥ 2 bé), vào ván và chờ nhau y như đi qua cổng hôm nay | e2e 2 máy |
+| AC-103L-2-9 | Năm cổng cũ | Đi tới cổng, bấm «Dùng» | Vẫn như trước, kể cả lời báo cổng khoá | e2e |
+
+### US-103L-3 · Năm lối sáng
+Lối Rừng (xanh) hiện có là mẫu; bốn lối kia cùng kiểu, theo màu cổng (`gateColor`). Đường đi giữ `GATE_PATHS`.
+
+| Trạng thái lối | Vẽ | Cổng cuối lối |
+|---|---|---|
+| Hiện tại | Sáng và rộng nhất, mũi tên chạy | như nay |
+| Đã mở, không phải hiện tại | Cùng kiểu, dịu hơn, mũi tên đứng yên | như nay |
+| Chưa mở | Mờ, không mũi tên | có 🔒 |
+
+| ID | Given | When | Then | Cách kiểm |
+|---|---|---|---|---|
+| AC-103L-3-1 | Bất kỳ bé nào | Vào Làng | Đủ 5 lối từ khu xuất phát tới 5 cổng cùng hiện | vitest + ảnh |
+| AC-103L-3-2 | Nhiệm vụ hiện tại thuộc vùng đã mở | Nhìn sàn | Đúng một lối «hiện tại»; ở đoạn trùng, lối hiện tại vẽ trên cùng | vitest + ảnh |
+| AC-103L-3-3 | Nhiệm vụ đổi sang vùng khác | Quay lại Làng | Lối nổi đổi theo | e2e |
+| AC-103L-3-4 | Không có vùng nhiệm vụ, hoặc vùng đó chưa mở | Vào Làng | Không lối nào ở mức «hiện tại»; lối đã mở và khoá vẫn vẽ đúng | vitest |
+| AC-103L-3-5 | Bé mới | Vào Làng lần đầu | Lối Rừng nổi; 4 lối kia mờ, 4 cổng có 🔒 | e2e + ảnh |
+| AC-103L-3-6 | Vừa mở thêm một vùng | Vào lại Làng | Lối vùng đó hết mờ, hết 🔒 | e2e |
+| AC-103L-3-7 | Làng chung, hai bé tiến độ khác nhau | Mỗi máy nhìn | Lối nổi và lối khoá theo bé của máy đó; không gửi gì qua mạng | e2e 2 máy |
+
+### US-103L-4 · Màn nhỏ, giảm chuyển động, câu nhắc
+| ID | Given | When | Then | Cách kiểm |
+|---|---|---|---|---|
+| AC-103L-4-1 | 667×375 và 932×430 | Đi khắp Làng, mở màn từ biểu tượng | Vùng chạm biểu tượng ≥ 44×44 px; không cuộn dọc; không bị tai thỏ / mép (`--sa-*`) che | e2e 2 khổ |
+| AC-103L-4-2 | Như trên | Đứng gần NPC, cổng, tháp | Biểu tượng, 🔒, biển không che nhãn NPC, HUD, cụm nút | e2e đo hộp + ảnh |
+| AC-103L-4-3 | Bật giảm chuyển động (công tắc game hoặc máy) | Ở Làng | Mọi mũi tên đứng yên, biểu tượng không nhấp nháy / xoay; lối hiện tại vẫn phân biệt được nhờ độ sáng và độ rộng | ảnh |
+| AC-103L-4-4 | Trước và sau đổi | So | Lưới đi được, vị trí NPC, 5 cổng, chỗ xuất phát không đổi; golden không đổi | vitest |
+| AC-103L-4-5 | Đứng yên ở Làng đủ giờ nhắc, có lối hiện tại | Nghe câu nhắc | «Đi theo lối sáng nhất tới cổng, hoặc chạm biểu tượng ở giữa nhé!», chữ và giọng khớp | vitest + kiểm manifest giọng |
+| AC-103L-4-6 | Như trên, không có lối hiện tại | Nghe câu nhắc | «Chạm biểu tượng ở giữa để chọn cổng nhé!» | vitest |
+
+## 3. Ngoài phạm vi
+Bản đồ 5 vùng, màn Hành trình, luật mở vùng, thưởng, mạng, vị trí NPC / cổng, khu dịch vụ, bản thử 3D.
+
+## 4. Hình cần (Heather, K-324)
+Sàn 5 vùng + mối nối với sàn giữa; biểu tượng ở tháp (thường, sáng khi đứng sát); 3 trạng thái lối; 🔒 ở cổng.
+
+## 5. Hỏi chủ dự án (không chờ; làm theo mặc định)
+| # | Câu | Mặc định |
+|---|---|---|
+| H-a | Biểu tượng game ở giữa là hình nào? | Đúng icon app đang cài trên điện thoại; anh đổi khi duyệt mẫu |
+| H-b | Chạm biểu tượng từ xa là mở ngay, hay phải đi tới gần? | Mở ngay khi thấy trên màn; nút «Dùng» / tay cầm thì đứng sát |
+
+## Lịch sử
+- v1.00 · 2027-01-02 · (PO) Mia · bản đầu, K-260101-327: 4 US, 26 AC (PD-1140..1144).

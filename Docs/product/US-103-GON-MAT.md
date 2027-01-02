@@ -1,4 +1,4 @@
-Phiên bản: v1.01 · 2027-01-02
+Phiên bản: v1.02 · 2027-01-02
 
 # 1.0.3 «Gọn mắt» · US + AC cho các mục giao diện còn thiếu (#30, #57..#63; #55d chỉ ghi phần thiếu)
 
@@ -74,6 +74,8 @@ Là bé trong phòng, con muốn thấy mỗi bạn lo việc gì bằng icon, �
 
 ## 5. US-103G-60 · Làng: lối sáng, biển khu NPC (DR-10; cần Dom vẽ)
 
+> **Đổi 02/01 (chủ dự án, PD-1140):** 60-1, 60-4, 60-6 bị thay, 60-2 sửa; 60-3, 60-5 giữ. Xem `US-103-LANG-5-VUNG.md` mục 1.
+
 | ID | Nguồn | Given | When | Then | Cách kiểm |
 |---|---|---|---|---|---|
 | AC-103G-60-1 | DR-10 · PD-1129 | Ở Làng, mục tiêu đang trỏ tới một cổng vùng | Nhìn sàn | Lối sáng có mũi tên chạy dẫn từ khu xuất phát tới đúng cổng đó; mục tiêu đổi thì lối đổi; mục tiêu không trỏ cổng thì không vẽ lối | e2e + ảnh |
@@ -139,3 +141,4 @@ Không còn câu mở cho #30, #57..#63. Mục 8 (#55d) vẫn thiếu nguồn, c
 
 - v1.00 · 2027-01-02 · (BA) Celine · bản đầu, thẻ K-260101-292. 46 AC.
 - v1.01 · 2027-01-02 · (PO) Mia · PD-1124..1132; sửa AC 30-3, 30-4, 60-1, 61-1..3, 63-1, 63-2. K-260101-293.
+- v1.02 · 2027-01-02 · (PO) Mia · mục 5: ghi AC #60 bị thay bởi US-103-LANG-5-VUNG (PD-1140). K-260101-327.
