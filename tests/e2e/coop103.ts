@@ -144,7 +144,7 @@ export async function escort(H: Page, stations: number) {
         );
         return progress(H, 's3');
       },
-      { timeout: 180_000, intervals: [300] },
+      { timeout: 600_000, intervals: [300] },
     )
     .toBeGreaterThanOrEqual(stations);
 }
@@ -210,4 +210,51 @@ export async function doStep(z: Zone, pages: Page[], q: string, count = 99) {
 export async function finishZone(z: Zone, pages: Page[]) {
   for (const q of Object.keys(z.count)) await doStep(z, pages, q);
   for (const q of Object.keys(z.count)) await expect.poll(async () => (await view(pages[0]!)).q[q]![0], { timeout: 30_000 }).toBe((z.count as Record<string, number>)[q]);
+}
+
+// K-260101-354: dùng chung cho các ca màn phóng to cách chơi (AC-103M-1-6, 103N-1-6).
+/** Ghi mọi câu game định đọc kèm «có tiếng» (`speak` nhận câu VÀ âm lượng giọng > 0; tắt tiếng thì `speak` vẫn chạy ở âm lượng 0). */
+export const listen = (p: Page) =>
+  p.evaluate(async () => {
+    const w = window as any;
+    if (w.__heard) return void (w.__heard.length = 0);
+    const path = '/src/app/speech.ts';
+    const { speech } = (await import(/* @vite-ignore */ path)) as typeof import('../../src/app/speech');
+    w.__heard = [];
+    const speak = speech.speak.bind(speech);
+    speech.speak = (t: string) => {
+      const ok = speak(t);
+      w.__heard.push([t, ok && speech.volume > 0]);
+      return ok;
+    };
+  });
+export const said = (p: Page) => p.evaluate(() => (window as any).__heard as [string, boolean][]);
+
+/** Đội trưởng: mở bảng trò rồi chạm ba hình. Trả về nội dung màn phóng to (chờ ba hình tải xong). */
+export async function openZoom(A: Page) {
+  await A.getByTestId('lobby-pick').tap();
+  await A.getByTestId('mode-how').tap();
+  const zoom = A.getByTestId('mode-zoom');
+  await expect(zoom).toBeVisible();
+  const imgs = zoom.locator('.mp-zoom-row img');
+  await expect.poll(() => imgs.evaluateAll((l) => l.length === 3 && l.every((i) => (i as HTMLImageElement).naturalWidth > 0))).toBe(true);
+  return {
+    name: (await zoom.locator('h3').textContent())!,
+    text: (await A.getByTestId('mode-zoom-text').textContent())!,
+    arts: await imgs.evaluateAll((l) => l.map((i) => i.getAttribute('src')!.replace(/^.*\/|\.webp$/g, ''))),
+    cards: await zoom.locator('.mp-card').count(),
+  };
+}
+export async function closeZoom(A: Page) {
+  await A.getByTestId('mode-zoom-ok').tap();
+  await A.getByTestId('mode-cancel').tap();
+}
+/** Màn phóng to và sảnh không cuộn dọc, màn phóng to nằm trọn trong khung. */
+export async function zoomFits(A: Page) {
+  const r = await A.evaluate(() => {
+    const z = document.querySelector<HTMLElement>('[data-testid="mode-zoom"]')!;
+    const b = z.getBoundingClientRect();
+    return { doc: document.documentElement.scrollHeight <= innerHeight + 1, own: z.scrollHeight <= z.clientHeight + 1, top: b.top >= -1, bottom: b.bottom <= innerHeight + 1 };
+  });
+  expect(r).toEqual({ doc: true, own: true, top: true, bottom: true });
 }

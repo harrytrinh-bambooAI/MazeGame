@@ -1,5 +1,6 @@
 // Tầng ứng dụng: giữ GameService, nhân vật đang chơi, màn hình hiện tại, và điều phối giữa game ↔ UI.
 // Game (Phaser) và UI (Preact) không gọi nhau trực tiếp — chỉ qua App (store + bus).
+import { canOpenRun } from '@/party/savedRun';
 import { roleBadges, type RoleBadge } from '@/party/roleBadge';
 import { lookOf } from '@/domain/character/look';
 import { charPanel } from './charPanelApi';
@@ -751,7 +752,8 @@ export class App {
     await this.pullFor(charId);
     await this.service.openCharacter(charId);
     const m = this.activeMaze(charId);
-    if (!m) return this.play(charId);
+    // K-260101-331: lượt dở loại máy này không dựng được (lùi bản, lưu từ máy mới hơn) → bỏ lượt đó (`play` mới tự xoá), không ném lỗi trong ván.
+    if (!m || !canOpenRun(this.content, m.levelId)) return this.play(charId);
     return this.play(charId, m.levelId, { runId: m.runId, state: m.state });
   }
 

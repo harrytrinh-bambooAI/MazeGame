@@ -20,6 +20,7 @@ page.on('pageerror', (e) => console.log('PAGEERROR', e.message));
 await page.goto(BASE + '/?res=1&perf=1&dev');
 await page.getByTestId('register-name').waitFor();
 await page.keyboard.type('Perf'); await page.keyboard.press('Enter');
+await page.getByTestId('start').press('Enter'); // màn tạo bé hai bước: chọn bé → chọn nghề
 await page.waitForFunction(() => !!window.__mca?.maze(), null, { timeout: 30000 });
 const load1 = (await import('node:os')).loadavg()[0];
 if (scene === 'probe') {
