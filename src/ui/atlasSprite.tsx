@@ -172,7 +172,7 @@ const HERO = /^(guardian|ranger|mage|assassin|alchemist|beastmaster)_[mf]/;
  * Một clip lặp. `names` = tên clip theo thứ tự ưu tiên; `silhouette` = bóng đen (tem chưa mở).
  * Hộp vuông `size` px theo khung gốc (128) — chân sprite luôn ở cùng chỗ giữa các clip.
  */
-export function AtlasSprite({ group, names, size = 96, fps = 6, silhouette = false, loop = true, still = false, testid }: { group: string; names: string[]; size?: number; fps?: number; silhouette?: boolean; loop?: boolean; still?: boolean; testid?: string }) {
+export function AtlasSprite({ group, names, size = 96, fps = 6, silhouette = false, loop = true, still = false, at = 0, testid }: { group: string; names: string[]; size?: number; fps?: number; silhouette?: boolean; loop?: boolean; still?: boolean; /** khung đứng yên khi `still` */ at?: number; testid?: string }) {
   const shown = useHeroGroup(group);
   const ready = useGroup(shown);
   const [i, setI] = useState(0);
@@ -184,12 +184,12 @@ export function AtlasSprite({ group, names, size = 96, fps = 6, silhouette = fal
   const frames = clip ? groups.get(draw)!.get(clip)!.filter(Boolean) : [];
   const n = frames.length;
   useEffect(() => {
-    setI(0);
+    setI(still ? at : 0);
     if (n < 2 || still || reducedMotion()) return;
     const t = setInterval(() => setI((k) => (loop ? (k + 1) % n : Math.min(k + 1, n - 1))), 1000 / fps);
     return () => clearInterval(t);
   }, [draw, clip, n, fps, loop, still]);
-  const f = frames[Math.min(i, n - 1)];
+  const f = frames[Math.min(still ? at : i, n - 1)];
   const style = { width: `${size}px`, height: `${size}px` };
   if (!f) return <span class="asprite ph" style={style} data-testid={testid} />;
   const k = size / f.sw;

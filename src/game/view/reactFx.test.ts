@@ -14,9 +14,10 @@ vi.mock('phaser', () => {
   return { default: mk(), __esModule: true };
 });
 
+import { readFileSync } from 'node:fs';
 import { getContent } from '@/content';
 import { CombatFeel } from './CombatFeel';
-import { ELEMENT_ICON, reactIcons } from './elementMarks';
+import { ELEMENT_ICON } from './elementMarks';
 import { ReactFx } from './reactFx';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- cảnh Phaser giả */
@@ -43,7 +44,7 @@ function rig(o: { still?: boolean } = {}) {
   };
   const scene = {
     add: { text: () => obj('text'), graphics: () => obj('ring'), sprite: () => obj('sprite') },
-    anims: { exists: () => true, get: (k: string) => ({ frames: [0, 1, 2, 3].map((i) => ({ frame: i, textureKey: k })) }) },
+    anims: { exists: () => true, get: (k: string) => ({ frames: [0, 1, 2, 3, 4, 5].map((i) => ({ frame: i, textureKey: k })) }) },
   };
   let time = 0;
   const foes = new Map<number, { x: number; y: number }>();
@@ -93,34 +94,51 @@ describe('AC-103R-2-1 · quái đang chờ', () => {
 });
 
 describe('AC-103R-2-2 · phản ứng nổ', () => {
-  it('năm phản ứng + «Thuốc Lâu»: sáu hình (hai hệ ghép + hiệu ứng riêng) và sáu tiếng khác nhau', () => {
+  it('năm phản ứng + «Thuốc Lâu»: đúng clip của Dom, khung ghép + hai hình hệ, sáu tiếng khác nhau', () => {
     const r = rig();
-    const badges: string[] = [];
+    const icons: string[] = [];
     const clips: string[] = [];
     pairs.forEach((p, i) => {
       r.at(i * 2000);
       r.react(p.id);
       r.at(i * 2000 + 100);
-      badges.push(...r.shown('text').map((t: any) => t.text));
+      icons.push(r.shown('text').map((t: any) => t.text).join(''));
+      expect(r.shown('text').map((t: any) => [t.x, t.y])).toEqual([[-14, 4], [34, 4]]);
       clips.push(...r.shown('sprite').map((s: any) => s.key));
     });
-    expect(badges).toEqual(pairs.map((p) => p.els.map((e) => ELEMENT_ICON[e]).join('')));
-    expect(new Set(clips).size).toBe(5);
+    expect(icons).toEqual(pairs.map((p) => p.els.map((e) => ELEMENT_ICON[e]).join('')));
+    expect(clips.filter((c) => c === 'fx_react.pair_frame.side')).toHaveLength(5);
+    expect(clips.filter((c) => c !== 'fx_react.pair_frame.side')).toEqual(['r1_steam', 'r2_fire_spin', 'r3_chain', 'r4_shadow_wolf', 'r5_bubbles'].map((n) => `fx_react.${n}.side`));
     expect(new Set(r.cues()).size).toBe(5);
     r.at(20000);
     r.react('R1', { ext: true });
     r.at(20100);
-    expect(r.shown('text')[0].text).toBe(`${reactIcons(content, 'R1')}⬆️`);
-    expect(r.shown('sprite')).toHaveLength(2);
+    expect(r.shown('sprite').map((s: any) => s.key).sort()).toEqual(['fx_react.pair_frame_long.side', 'fx_react.r1_steam.side']);
+    expect(r.shown('text').map((t: any) => t.text).join('')).toBe(icons[0]);
     expect(r.cues().slice(-2)).toEqual(['react1', 'react6']);
-    for (const t of badges) expect(t).not.toMatch(/[0-9A-Za-zÀ-ỹ]/);
+    for (const t of icons) expect(t).not.toMatch(/[0-9A-Za-zÀ-ỹ⬆]/);
+  });
+
+  it('tâm khung 128 đặt đúng chỗ: hiệu ứng cao hơn quái 24, khung ghép 96 (neo atlas 64,112)', () => {
+    const r = rig();
+    r.react('R2');
+    const at = (key: string) => r.made.find((o) => o.key === key);
+    expect(at('fx_react.r2_fire_spin.side').y).toBeCloseTo(100 - 24 + 57.6);
+    expect(at('fx_react.pair_frame.side').y).toBeCloseTo(100 - 96 + 57.6);
+  });
+
+  it('atlas fx_react thuộc bó `core` (nạp ở mọi màn) và đủ bảy clip', () => {
+    const manifest = JSON.parse(readFileSync('public/assets/manifest.json', 'utf8'));
+    expect(manifest.bundles.core).toContain('fx_react');
+    const all = JSON.stringify(manifest.clips);
+    for (const n of ['r1_steam', 'r2_fire_spin', 'r3_chain', 'r4_shadow_wolf', 'r5_bubbles', 'pair_frame', 'pair_frame_long']) expect(all).toContain(`fx_react.${n}.side`);
   });
 
   it('hai hình hệ hiện to 0,8 giây rồi tắt', () => {
     const r = rig();
     r.react('R2');
     r.at(799);
-    expect(r.shown('text')).toHaveLength(1);
+    expect(r.shown('text')).toHaveLength(2);
     r.at(800);
     expect(r.shown('text')).toHaveLength(0);
     expect(r.shown('sprite')).toHaveLength(0);
@@ -146,7 +164,7 @@ describe('AC-103R-2-2 · phản ứng nổ', () => {
       r.react('R3', { seat: 1, by: 0 });
     }
     expect(r.cues().filter((c) => c === 'react3')).toHaveLength(6);
-    expect(r.made.filter((m) => m.kind === 'text')).toHaveLength(6);
+    expect(r.made.filter((m) => m.kind === 'text')).toHaveLength(12);
     expect(r.made.filter((m) => m.kind === 'sprite').length).toBeLessThanOrEqual(12);
     expect(r.made.filter((m) => m.kind === 'ring')).toHaveLength(2);
     r.at(1200);
@@ -167,8 +185,9 @@ describe('AC-103R-2-3 · giảm chuyển động', () => {
     for (let i = 0; i < 10; i++) r.react('R4', { uid: 99 });
     expect(r.cues().filter((c) => c === 'react4')).toHaveLength(3);
     const badge = r.made.filter((o) => o.kind === 'text').at(-1);
-    const sprite = r.made.find((o) => o.kind === 'sprite');
+    const sprite = r.made.find((o) => o.key === 'fx_react.r4_shadow_wolf.side');
     expect(sprite.playing).toBe(false);
+    expect(sprite.frame).toBe(3);
     r.at(720);
     expect(badge.scale).toBe(1);
     r.at(1400);

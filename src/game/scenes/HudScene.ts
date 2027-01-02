@@ -35,7 +35,8 @@ import { frameSource } from '../assets/AssetLoader';
 import { domIcon } from '@/assets/iconFrames';
 import { PAIR_PORTRAITS } from '@/assets/pairs';
 import { BUFFS, BUFF_IDS, type BuffId } from '@/sim/buffs';
-import { ELEMENT_ICON } from '../view/elementMarks';
+import { ELEMENT_ICON, reactPair } from '../view/elementMarks';
+import { sayFirst } from '@/app/elementVoice';
 import { BUFF_LABEL, buffTexKey, ensureBuffTextures } from '../view/buffIcons';
 import { roleMarkOf } from '../view/roleMark';
 import { propIcon } from '../view/propIcon';
@@ -1882,13 +1883,17 @@ export class HudScene extends Phaser.Scene {
         aim = e;
       }
     }
+    // P5: quái đang nhắm đang chờ một hệ → nút có cặp (dùng được ngay) nhấp sáng, hiện hai hình hệ ghép.
+    const waitEl = aim && w.reactions ? this.maze.reactWaiting(aim.uid) : null;
     for (const [slot, key, locked] of slots) {
       const sk = h.skills[key];
       const label = slot.list[2] as Phaser.GameObjects.Text;
       const advT = slot.getData('adv') as Phaser.GameObjects.Text;
-      const el = this.slotElement(slot, w.elements ? sk?.element : undefined);
+      const ready = !!sk && (h.cooldownUntil[key] ?? 0) <= now && h.mana >= h.skillCost(sk) && reactPair(this.app.content, waitEl, sk.element);
+      const el = this.slotElement(slot, w.elements ? sk?.element : undefined, ready ? waitEl : null);
       const adv: -1 | 0 | 1 = sk && aim ? (Math.sign(w.elementMul(sk.element, aim) - 1) as -1 | 0 | 1) : 0;
       advT.setText(adv > 0 ? '▲' : adv < 0 ? '▽' : '');
+      if (adv > 0) sayFirst(this.app, 'he');
       if (!sk) {
         this.setSlotIcon(slot, null);
         slot.setAlpha(key === 'K' ? 0.45 : 0.3);
@@ -1905,7 +1910,12 @@ export class HudScene extends Phaser.Scene {
       slot.setAlpha(adv < 0 ? 0.5 : h.mana < h.skillCost(sk) ? 0.6 : 1);
       if (left > 0) label.setData('want', null).setText(`${(left / 1000).toFixed(1).replace('.', ',')}s`);
       else this.fitLabel(label, sk.name.split(' ·')[0]!, ` · ${h.skillCost(sk)}`);
-      tv?.setSlot(key, { label: left > 0 ? `${(left / 1000).toFixed(1).replace('.', ',')}s` : sk.name.split(' ·')[0]!, icon: tv ? this.iconFrame(iconId) : null, cd: left > 0 ? left / Math.max(1, h.skillCooldown(sk)) : 0, dim: h.mana < h.skillCost(sk), locked: false, adv, el });
+      tv?.setSlot(key, { label: left > 0 ? `${(left / 1000).toFixed(1).replace('.', ',')}s` : sk.name.split(' ·')[0]!, icon: tv ? this.iconFrame(iconId) : null, cd: left > 0 ? left / Math.max(1, h.skillCooldown(sk)) : 0, dim: h.mana < h.skillCost(sk), locked: false, adv, el, ready });
+      if (ready && !this.touchOn) {
+        // Giảm chuyển động: vòng đứng yên.
+        const a = this.app.store.get().settings.reduceMotion ? 1 : 0.6 + 0.4 * Math.sin((now / 1000) * Math.PI * 2);
+        g.lineStyle(5, 0x2de2ff, a).strokeCircle(slot.x, slot.y, 36);
+      }
       if (left > 0 && !this.touchOn) g.fillStyle(0x000000, 0.55).slice(slot.x, slot.y, 30, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (left / Math.max(1, h.skillCooldown(sk)))).fillPath();
     }
   }
@@ -1925,9 +1935,10 @@ export class HudScene extends Phaser.Scene {
     }
   }
 
-  /** AC-103E-2-2: hình hệ ở góc trên trái ô chiêu; ▲ / ▽ dời xuống mép trái. Không hệ (hoặc ván tắt hệ) → ô y như cũ. */
-  private slotElement(slot: Phaser.GameObjects.Container, element: string | undefined): string {
-    const icon = (element && ELEMENT_ICON[element]) || '';
+  /** AC-103E-2-2: hình hệ ở góc trên trái ô chiêu (kèm hệ quái đang chờ khi ghép được); ▲ / ▽ dời xuống mép trái. Không hệ (hoặc ván tắt hệ) → ô y như cũ. */
+  private slotElement(slot: Phaser.GameObjects.Container, element: string | undefined, partner?: string | null): string {
+    const own = (element && ELEMENT_ICON[element]) || '';
+    const icon = own && partner ? `${ELEMENT_ICON[partner] ?? ''}${own}` : own;
     let t = slot.getData('el') as Phaser.GameObjects.Text | undefined;
     if (!t) {
       if (!icon) return '';

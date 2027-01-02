@@ -1,5 +1,9 @@
 import { portraitOf, heroAtlas, portraitFrame, type Kid } from '@/domain/character/look';
+import { ElementWheel } from './elementWheel';
+import { seenReactions } from '@/app/reactionSeen';
+import { speech } from '@/app/speech';
 import { LockNoteHost } from './lockNote';
+import { HelpTabs, type HelpTab } from './helpTabs';
 import { PRACTICE_ID } from '@/domain/character/practice';
 import { HERO_GATE } from '@/domain/commands/heroCommands';
 import { CreateTwoStep, KID_PRESET } from './createTwoStep';
@@ -239,36 +243,28 @@ function HelpGallery({ app }: { app: App }) {
   );
 }
 
-function HelpTabs({ pics, setPics }: { pics: boolean; setPics: (v: boolean) => void }) {
-  return (
-    <div class="row help-tabs" role="tablist">
-      <button type="button" role="tab" class={`chip ${pics ? '' : 'selected'}`} aria-selected={!pics} data-nav data-testid="help-tab-rules" onClick={() => setPics(false)}>
-        📜 Luật
-      </button>
-      <button type="button" role="tab" class={`chip ${pics ? 'selected' : ''}`} aria-selected={pics} data-nav data-testid="help-tab-pics" onClick={() => setPics(true)}>
-        🖼️ Tranh
-      </button>
-    </div>
-  );
+function HelpWheel({ app }: { app: App }) {
+  const charId = useStore(app.store, (s) => s.charId);
+  return <ElementWheel content={app.content} seen={charId ? seenReactions(charId) : []} hx={app.hx} say={(line) => speech.speak(line)} />;
 }
 
 function HelpScreen({ app }: { app: App }) {
   const back = useCallback(() => app.backToVillageOr('title'), [app]);
   const ref = useKeyboardNav(back);
   const phone = usePhoneLand();
-  const [pics, setPics] = useState(false);
+  const [tab, setTab] = useState<HelpTab>('rules');
   if (phone)
     return (
       <div class="overlay center dim" ref={ref}>
         <div class="panel wide help-phone">
           <div class="help-bar">
             <h2>❓ Cẩm nang</h2>
-            <HelpTabs pics={pics} setPics={setPics} />
+            <HelpTabs tab={tab} setTab={setTab} he={app.he} />
             <button class="btn close-x inbar" data-nav data-autofocus data-testid="help-done" aria-label="Đóng" onClick={back}>
               ✖
             </button>
           </div>
-          {pics ? <HelpGallery app={app} /> : <div class="help-tiles">
+          {tab === 'wheel' ? <HelpWheel app={app} /> : tab === 'pics' ? <HelpGallery app={app} /> : <div class="help-tiles">
             <section>
               <h3>🕹 Điều khiển</h3>
               <p>Cần ảo bên trái để đi. Nút to để đánh. Nút nhỏ: kỹ năng, nói chuyện, bình máu, gợi ý.</p>
@@ -296,8 +292,8 @@ function HelpScreen({ app }: { app: App }) {
       <div class="panel wide">
         <div class="eyebrow">Kỹ sư Lan · Hướng dẫn</div>
         <h2>Cẩm nang Đội Thám Hiểm</h2>
-        <HelpTabs pics={pics} setPics={setPics} />
-        {pics ? <HelpGallery app={app} /> : <div class="settings-grid">
+        <HelpTabs tab={tab} setTab={setTab} he={app.he} />
+        {tab === 'wheel' ? <HelpWheel app={app} /> : tab === 'pics' ? <HelpGallery app={app} /> : <div class="settings-grid">
           <section>
             <h3>Điều khiển</h3>
             <Help />

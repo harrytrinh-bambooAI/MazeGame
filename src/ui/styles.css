@@ -1353,6 +1353,17 @@ kbd {
 }
 .tb .tb-el[hidden] { display: none }
 .tb.has-el .tb-adv { top: 35%; left: 4% }
+/* P5: sắp ghép được phản ứng — nhấp sáng 1 lần mỗi giây; giảm chuyển động thì sáng đứng yên. */
+.tb.react-ready {
+  box-shadow: 0 0 0 3px #fff, 0 0 14px 5px #2de2ff;
+  animation: tb-react 1s ease-in-out infinite;
+}
+@keyframes tb-react {
+  50% { box-shadow: 0 0 0 3px #fff, 0 0 3px 1px #2de2ff }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tb.react-ready { animation: none }
+}
 .tb.adv-up { box-shadow: 0 0 0 3px #ffd23f, 0 0 10px #ffd23f }
 .tb.adv-down { opacity: calc(var(--tb-alpha) * 0.55) }
 .tb.adv-down .tb-adv { color: #c9c6e0 }

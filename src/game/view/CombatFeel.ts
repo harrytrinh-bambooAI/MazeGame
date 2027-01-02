@@ -51,6 +51,8 @@ export interface FeelHost {
   /** Phản ứng hệ: hình bé ở chỗ `seat` và màu ghế của bé đó (viền khi hai bé ghép). */
   heroSprite?: (seat: number) => { x: number; y: number } | undefined;
   seatColor?: (seat: number) => number;
+  /** Lần đầu thấy ▲ / nổ phản ứng: lớp ngoài đọc câu một lần mỗi hồ sơ. */
+  hint?: (kind: 'he' | 'react') => void;
 }
 
 export interface TrialSetup {
@@ -106,9 +108,14 @@ export class CombatFeel {
     const fx = this.h.fx();
     const j = this.j;
     switch (ev.type) {
-      case 'react':
-        this.reactFx()?.react(ev);
+      case 'react': {
+        const r = this.reactFx();
+        if (r) {
+          r.react(ev);
+          this.h.hint?.('react');
+        }
         return true;
+      }
       case 'enemyHit': {
         // AC-103R-2-2: sát thương phản ứng không thêm số, không tính là đòn của bé (không khựng / rung / chuỗi).
         if (ev.rx) {
@@ -126,6 +133,7 @@ export class CombatFeel {
         if (ev.crit) fx.number(ev.x, ev.y, `${sign}${ev.damage}!`, '#FF4D6D', true, Math.max(1.5, ev.killed ? j.numbers.killScale : 1) * size, still); // chí mạng: to hơn + đỏ hồng, có dấu "!" (không chỉ dựa màu)
         else fx.number(ev.x, ev.y, `${sign}${ev.damage}`, adv < 0 ? '#9AA0B5' : ev.killed ? '#FFD23F' : '#FFFFFF', ev.killed, (ev.killed ? j.numbers.killScale : 1) * size, still);
         if (adv) this.elementCue(adv > 0 ? 'elemUp' : 'elemDown');
+        if (adv > 0) this.h.hint?.('he');
         fx.debris(ev.x, ev.y, this.debrisColor(), j.particles.hit);
         const v = this.h.enemyView(ev.uid);
         v?.flash(now, j.flashMs, this.h.reduceMotion());
@@ -163,6 +171,11 @@ export class CombatFeel {
       default:
         return false;
     }
+  }
+
+  /** Hệ mà quái `uid` đang chờ ghép phản ứng (null: không chờ, hoặc ván không có phản ứng). */
+  waiting(uid: number): string | null {
+    return this.reactFx()?.waiting(uid) ?? null;
   }
 
   /** Chỉ tạo khi ván có phản ứng hệ (`hx`); tắt thì không thêm vật nào. */

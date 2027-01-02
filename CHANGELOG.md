@@ -5,6 +5,10 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 ## [Chưa phát hành]
 - Nền Làng mới (bản 1.0.3): chủ dự án đã duyệt mức A, 5 vùng chỉ phủ quanh cổng và giữ nền thép ở giữa; bộ hình gọn lại, spec v1.01 đủ để dựng, chưa nối vào game (K-260101-360).
 - Mẫu cho chủ dự án duyệt (bản 1.0.3): nền Làng mang chất liệu 5 vùng, biểu tượng game ở giữa bấm vào chọn được mọi cổng, 5 lối màu tới 5 cổng, dùng được ở ba kiểu Gốc, Neon, Nhà Cây; lòng thảm đậm hơn cho NPC rõ. Mới có hình và spec, chưa nối vào game (K-260101-324).
+- Làng: khu Đổi Nghề nay có thảm và biển như các khu khác; Cẩm nang: thẻ «Hệ» khi khoá có màu xám như các thẻ khoá khác (K-260101-358).
+- Nội bộ (bản 1.0.3): khi bật hệ / phản ứng, nút chiêu nhấp sáng kèm hai hình hệ lúc sắp ghép được (giảm chuyển động thì đứng yên); nghe một lần câu về mũi tên lên và câu lần đầu nổ phản ứng khi bật «Đọc to»; công tắc còn TẮT (K-260101-355).
+- Nội bộ (bản 1.0.3): Cẩm nang có thẻ «Hệ»: bánh xe hai vòng khắc chế, Y dược đứng ngoài, hình hệ của 22 quái, sáu ô phản ứng (chưa thấy nổ thì mờ, chạm đọc tên); công tắc còn TẮT nên thẻ hiện khoá (K-260101-353).
+- Nội bộ (bản 1.0.3): Phản Ứng Hệ dùng hình thật (hơi nước, cuộn lửa, tia giật lan, sói bóng, bong bóng, khung ghép hai hệ) thay hình tạm; công tắc còn TẮT (K-260101-343).
 - Màn thắng chơi đội (bản 1.0.3): nút ✖ không còn đè huy hiệu vai; đội 6 bé huy hiệu không đè chữ «HOÀN THÀNH»; khoảng cấp trên nút chọn màn không còn bị gãy đôi; 👑 không đè nút màn; khi hỏi mời bạn ra vẫn thấy số và màu ghế của bạn đó, hàng ảnh đội không xuống dòng (K-260101-344).
 - Nội bộ (bản 1.0.3): thêm bài trình duyệt cho phần chưa mở (thẻ khoá); bài đang báo đỏ vài chỗ: ô Học chéo bị che trong Balo, thẻ Đố Vui mất trong phòng khi mở, phím cách không bấm được ở vài màn.
 - Thẻ khoá (bản 1.0.3): xám hẳn cả hình và chữ, ổ khoá giữ màu; Đua Kỷ Lục và học chéo dùng hình mới. Bạn cùng phòng dùng bản cũ thì thẻ Hai Đèn không còn biến mất (🚀 mờ, 🔒🔄); nhiệm vụ đội nằm ở vùng chưa tới thì thẻ khoá nói cách mở. Công tắc thử trên đường dẫn: `=0` là tắt (K-260101-336).

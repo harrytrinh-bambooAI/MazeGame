@@ -29,6 +29,8 @@ export interface SlotView {
   adv?: -1 | 0 | 1;
   /** AC-103E-2-2: hình hệ của chiêu (góc trên trái); vắng / rỗng = không vẽ. */
   el?: string;
+  /** P5: sắp ghép được phản ứng → nút nhấp sáng. */
+  ready?: boolean;
 }
 
 export interface TouchOptions {
@@ -756,6 +758,7 @@ export class TouchControls {
     const elIcon = v.locked ? '' : (v.el ?? '');
     const elEl = s.el.querySelector<HTMLElement>('.tb-el')!;
     s.el.classList.toggle('has-el', !!elIcon);
+    s.el.classList.toggle('react-ready', !v.locked && !!v.ready);
     elEl.hidden = !elIcon;
     if (elEl.textContent !== elIcon) elEl.textContent = elIcon;
     const advEl = s.el.querySelector<HTMLElement>('.tb-adv')!;
