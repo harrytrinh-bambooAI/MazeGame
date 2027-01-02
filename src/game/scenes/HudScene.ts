@@ -2180,6 +2180,19 @@ export class HudScene extends Phaser.Scene {
     this.hintGfx.clear();
   }
 
+  private plazaShown = false;
+  private useName: string | null = null;
+  /** Đứng sát bệ thì nút Dùng mang tên «Chọn cổng» (LANG-NEN-5-VUNG-103 mục 5). */
+  private namePlazaButton(on: boolean) {
+    const b = document.querySelector('.tb-e');
+    if (!b) return;
+    this.plazaShown = on;
+    if (on) this.useName = b.getAttribute('aria-label');
+    const name = on ? 'Chọn cổng' : this.useName;
+    if (name) b.setAttribute('aria-label', name);
+    else b.removeAttribute('aria-label');
+  }
+
   override update() {
     const w = this.maze.world;
     if (!w) return;
@@ -2431,7 +2444,8 @@ export class HudScene extends Phaser.Scene {
     if (plaza) prompt = hintText('Nhấn E · Chọn cổng', controlMode(this.app.store.get().settings.touchControls));
     this.prompt.setVisible(!!prompt && !this.mapOpen).setText(prompt);
     this.placePrompt();
-    this.touchUi?.setInteractReady(!!near || plaza, near ? (E_LABEL[near.kind] ?? 'Dùng') : plaza ? 'Chọn cổng' : 'Dùng');
+    this.touchUi?.setInteractReady(!!near || plaza, near ? (E_LABEL[near.kind] ?? 'Dùng') : plaza ? 'Chọn' : 'Dùng'); // «Chọn cổng» dài quá nút: chữ ngắn, tên đọc đủ
+    if (plaza !== this.plazaShown) this.namePlazaButton(plaza);
     this.app.coach.signal('near', near ? 1 : 0);
     this.touchUi?.setPotionCd(this.maze.potionCdFrac());
     if (this.touchOn && this.time.now - this.potionAt > 400) {

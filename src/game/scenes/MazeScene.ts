@@ -841,11 +841,12 @@ export class MazeScene extends Phaser.Scene {
     };
     addEventListener('pointerdown', down, true);
     addEventListener('pointerup', up, true);
-    addEventListener('pointercancel', up, true);
+    const cancel = (e: PointerEvent) => void downs.delete(e.pointerId);
+    addEventListener('pointercancel', cancel, true);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       removeEventListener('pointerdown', down, true);
       removeEventListener('pointerup', up, true);
-      removeEventListener('pointercancel', up, true);
+      removeEventListener('pointercancel', cancel, true);
     });
   }
 
