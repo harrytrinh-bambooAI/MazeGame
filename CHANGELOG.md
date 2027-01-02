@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Thiết kế Làng (bản 1.0.3): spec v1.03, sàn Đầm ở kiểu bản đồ Gốc tối đi 5 % để thấy rõ Sát Thủ hơn; chưa sửa vào game (K-260101-382).
 - Thiết kế Làng (bản 1.0.3): spec v1.02 sau khi soát bản dựng, vào Làng thấy trọn biểu tượng giữa, cổng đã mở phải sáng khác cổng khoá; chưa sửa vào game (K-260101-373).
 - Sửa: tải lại trang hoặc vừa được làm chủ phòng mà trò đang chọn chưa mở trên máy mình thì phòng về chơi thường, nút 🚀 bấm được (trước đó mờ và kẹt).
 - Thêm bài kiểm trình duyệt cho hai ô vật phẩm và sửa bảy bài cũ theo luật mới (chưa chạy, chờ máy nhẹ).
