@@ -26,7 +26,7 @@ function foe(w: World, dx: number, element?: string): Enemy {
   e.home = { ...e.pos };
   e.hp = e.maxHp = 1e9;
   e.defense = 0;
-  (e as { def: unknown }).def = { ...e.def, ...(element ? { element } : {}) };
+  (e as { def: unknown }).def = { ...e.def, element }; // vắng = quái không hệ (dữ liệu thật nay đã có hệ)
   return e;
 }
 const hide = (w: World) => getSkill('stealth').release(w, { id: 'x', key: 'K', behavior: 'stealth', params: { durationMs: 3000 }, castMs: 0 } as unknown as SkillDef, w.hero);
@@ -41,7 +41,7 @@ const dmgOf = (elements: boolean, el: string | undefined, target: string | undef
 describe('S96-09 hệ Ám', () => {
   it('dữ liệu: vòng Gió → Độc dược → Sinh Vật → Ám → Sét, ×1,25 / ×0,8', () => {
     const el = content.combat.elements!;
-    expect(el.cycle).toEqual(['gio', 'doc', 'sinhvat', 'am', 'set']);
+    expect(el.cycles[1]).toEqual(['gio', 'doc', 'sinhvat', 'am', 'set']);
     expect([el.strongMul, el.weakMul]).toEqual([1.25, 0.8]);
   });
   it('cờ bật: Ám đánh Sét ×1,25 (PD-647), Ám đánh Sinh Vật ×0,8, hệ ngoài cặp ×1', () => {
@@ -57,6 +57,25 @@ describe('S96-09 hệ Ám', () => {
     expect(dmgOf(true, 'doc', 'gio')).toBe(Math.round(base * 0.8));
     expect(dmgOf(true, 'doc', 'lua')).toBe(base);
     for (const t of ['sinhvat', 'gio', 'am', 'set', undefined]) expect(dmgOf(true, 'yduoc', t)).toBe(base);
+  });
+  // AC-103E-1-5: hai vòng, mỗi vòng 5 cặp mạnh + 5 cặp yếu; quái thường và tinh anh.
+  const RINGS = [['lua', 'tho', 'kim', 'bang', 'thucvat'], ['gio', 'doc', 'sinhvat', 'am', 'set']];
+  const PAIRS = RINGS.flatMap((r) => r.map((a, i) => [a, r[(i + 1) % 5]!] as const));
+  it.each(PAIRS)('cờ bật: %s mạnh với %s ×1,25, chiều ngược ×0,8 (thường và tinh anh)', (a, d) => {
+    for (const elite of [false, true]) {
+      const w = mk(true);
+      const mul = (el: string, target: string) => {
+        const e = foe(w, 3 * TILE, target);
+        (e as { elite: boolean }).elite = elite;
+        return w.elementMul(el, e);
+      };
+      expect([mul(a, d), mul(d, a)]).toEqual([1.25, 0.8]);
+    }
+  });
+  it('khác vòng, cùng hệ, hoặc cách hai bậc = ×1', () => {
+    const w = mk(true);
+    for (const a of RINGS[0]!) for (const d of RINGS[1]!) expect([w.elementMul(a, foe(w, 3 * TILE, d)), w.elementMul(d, foe(w, 3 * TILE, a))], `${a}/${d}`).toEqual([1, 1]);
+    for (const r of RINGS) r.forEach((a, i) => expect([w.elementMul(a, foe(w, 3 * TILE, a)), w.elementMul(a, foe(w, 3 * TILE, r[(i + 2) % 5]!))]).toEqual([1, 1]));
   });
   it('quái không hệ (mặc định 0.9.6) hoặc chiêu không hệ: ×1 đường cũ', () => {
     const plain = dmgOf(false, undefined, undefined);

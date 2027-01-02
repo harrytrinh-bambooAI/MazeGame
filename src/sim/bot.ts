@@ -301,7 +301,7 @@ export class Bot {
         const l = Math.hypot(to.x - h.pos.x, to.y - h.pos.y) || 1;
         return { mx: ((to.x - h.pos.x) / l) * 0.05, my: ((to.y - h.pos.y) / l) * 0.05, attack: false, interact: false, skill: potion };
       }
-      const skill = this.readyBeast() ?? this.readySkill((s) => s.element === 'doc') ?? (this.opts.holdPersona !== 'child' && h.skills.K && h.mana >= h.skillCost(h.skills.K) && w.time >= (h.cooldownUntil.K ?? 0) ? ('K' as const) : null);
+      const skill = this.readyBeast() ?? this.readySkill((s) => s.element === 'doc' || s.id === 'sleep_bubble_intro') ?? (this.opts.holdPersona !== 'child' && h.skills.K && h.mana >= h.skillCost(h.skills.K) && w.time >= (h.cooldownUntil.K ?? 0) ? ('K' as const) : null);
       if (h.ranged) {
         // Giữ khoảng 2–4 ô, bắn khi nhìn thấy. Quái giáp trước đang chặn: lại gần dụ nó húc, chờ giáp mở rồi bắn.
         const shielded = this.frontBlocked(target.enemy);

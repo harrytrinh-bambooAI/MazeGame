@@ -291,12 +291,19 @@ export function buildContent(raw: RawContent): Content {
     }
     for (const kc of classKit.classes) if (!classesList.some((c) => c.id === kc.id)) skillErrors.push(`classKit: nghề lạ ${kc.id}`);
   }
+  // 1.0.3 #15: hệ của chiêu mốc = dòng (`line`), suy một chỗ lúc nạp nên không lệch được; Y dược đứng ngoài vòng nên không hệ.
+  for (const sk of [...classKit.skills, ...classKit.weaponSkills]) {
+    if (sk.line === 'yduoc') delete sk.element;
+    else sk.element = sk.line;
+  }
   const weaponTypes = byId(weaponList, 'weaponTypes');
   byId(slots, 'slots');
   const rarityById = byId(rarities, 'rarities');
   const regionById = byId(regions, 'regions');
 
   const errors: string[] = [...skillErrors];
+  const ringElements = new Set(combat.elements?.cycles.flat() ?? []);
+  for (const e of enemyList) if (e.element && !ringElements.has(e.element)) errors.push(`Quái ${e.id}: hệ lạ ${e.element}`);
   for (const c of classesList) {
     for (const w of c.weapons) if (!weaponTypes.has(w)) errors.push(`Nghề ${c.id}: vũ khí ${w} chưa khai báo`);
     if (!c.weapons.includes(c.starterWeapon)) errors.push(`Nghề ${c.id}: vũ khí khởi đầu không nằm trong danh sách`);
@@ -385,6 +392,7 @@ export function buildContent(raw: RawContent): Content {
   }
   for (const key of ['region', 'peer'] as const) if (new Set(coopQuests.map((q) => q[key])).size !== coopQuests.length) errors.push(`coopQuests: trùng ${key}`);
   const laneIds = new Set(engines.lanes.map((l) => l.id));
+  for (const l of engines.lanes) for (const t of l.tiers) if (t.skill) t.skill.element = l.element; // chiêu T4 lấy hệ của Lối
   for (const id of talents.trees.flatMap((t) => t.trials ?? [])) if (!storyById.has(id)) errors.push(`talents: nhiệm vụ ${id} không tồn tại`);
   for (const t of talents.trees)
     for (const b of t.branches) {

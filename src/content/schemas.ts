@@ -238,7 +238,7 @@ export const EnemySchema = z.object({
   role: EnemyRole,
   /** Khóa AI trong BehaviorRegistry của sim. */
   behavior: z.string(),
-  /** 0.9.6 S96-09: hệ của quái (id trong `combat.elements`); vắng = không hệ (×1). Chỉ đọc khi `WorldOptions.elements` bật. */
+  /** 0.9.6 S96-09: hệ của quái (phải nằm trong `combat.elements.cycles`, kiểm khi nạp); vắng = không hệ (×1). Chỉ đọc khi `WorldOptions.elements` bật. */
   element: z.string().optional(),
   /** Atlas sprite (manifest); null = hình tạm. */
   atlas: z.string().nullable(),
@@ -387,8 +387,14 @@ export type PartyScaleRowDef = z.infer<typeof PartyScaleRow>;
 export const CombatSchema = z.object({
   /** Mọi đòn quái phải báo trước ít nhất chừng này (Docs/PLAN 4.5) — kiểm khi nạp nội dung. */
   minTelegraphMs: z.number().int(),
-  /** 0.9.6 S96-09: vòng khắc chế hệ. `cycle[i]` mạnh với `cycle[i+1]` (vòng khép kín); `strongMul` khi mạnh, `weakMul` khi yếu (bị hệ đứng trước khắc). Hệ ngoài vòng / quái không hệ = ×1. */
-  elements: z.object({ cycle: z.array(z.string()).min(2), strongMul: z.number().gt(1), weakMul: z.number().gt(0).lt(1) }).optional(),
+  /** 1.0.3 #15: hai vòng khắc chế hệ, mỗi vòng 5 hệ; `cycles[v][i]` mạnh với `cycles[v][i+1]` (vòng khép kín). `strongMul` khi mạnh, `weakMul` khi yếu (bị hệ đứng trước khắc). Khác vòng, hệ ngoài vòng, quái không hệ = ×1. */
+  elements: z.object({
+    cycles: z.array(z.array(z.string()).length(5)).length(2)
+      .refine((c) => new Set(c.flat()).size === c.flat().length, 'một hệ chỉ được nằm một chỗ trong hai vòng')
+      .refine((c) => !c.flat().includes('yduoc'), 'Y dược (yduoc) đứng ngoài vòng'),
+    strongMul: z.number().gt(1),
+    weakMul: z.number().gt(0).lt(1),
+  }).optional(),
   hero: z.object({
     radius: z.number(),
     iframesMs: z.number().int(),
@@ -621,7 +627,7 @@ export const SkillSchema = z.object({
   variantOf: z.string().optional(),
   /** S98-27: chiêu mượn hình (icon, clip hiệu ứng) của chiêu này (chiêu nhập môn lấy chiêu mốc 10). */
   art: z.string().optional(),
-  /** 0.9.6 S96-09: hệ của chiêu (id trong `combat.elements`); chỉ đọc khi `WorldOptions.elements` bật. */
+  /** 0.9.6 S96-09: hệ của chiêu (id trong `combat.elements`); chỉ đọc khi `WorldOptions.elements` bật. Chiêu mốc và chiêu T4 được ghi đè lúc nạp (`content/index.ts`): suy từ `line` / Lối. */
   element: z.string().optional(),
 });
 export type SkillDef = z.infer<typeof SkillSchema>;

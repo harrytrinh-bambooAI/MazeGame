@@ -55,12 +55,12 @@ export class Armor {
     if (this.charge(w, e.uid, dmg - allowed, cap, this.cfg.breakCdMsElite)) w.stunEnemy(e, this.cfg.stunMs);
   }
 
-  /** Một đòn cỗ máy `dmg` lên boss (GA3): số thật sau lộ lõi / thử thách (`engineDamage`, 0 nếu bất tử / khiên chặn), kẹp phần còn lại của trần `floor(maxHp × capPctBoss × diff[mức])`, dư vào thanh. */
+  /** Một đòn cỗ máy `dmg` lên boss (GA3): số thật sau lộ lõi / thử thách (`engineDamage`, 0 nếu bất tử / khiên chặn), kẹp phần còn lại của trần `max(1, floor(maxHp × capPctBoss × diff[mức]))`, dư vào thanh. */
   hitBoss(w: World, b: BossBase, dmg: number, seat: number) {
     const real = b.engineDamage(w, dmg, seat);
     if (real <= 0) return;
     const u = this.window(w, b.uid);
-    const cap = Math.floor(b.maxHp * this.cfg.capPctBoss * (this.cfg.diff[b.difficulty] ?? this.cfg.diff.medium));
+    const cap = Math.max(1, Math.floor(b.maxHp * this.cfg.capPctBoss * (this.cfg.diff[b.difficulty] ?? this.cfg.diff.medium))); // sàn 1: trần 0 thì thanh nào cũng vỡ ngay
     const allowed = Math.min(real, Math.max(0, cap - u.n));
     if (allowed > 0) {
       const exposed = b.exposed;
