@@ -41,6 +41,7 @@ import { PRACTICE_ID, practiceView } from '@/domain/character/practice';
 import { heldItemIds } from '@/domain/trade/trade';
 import { buildSummary } from '@/party/summary';
 import { PARTY_CAP, partyCapFromQuery } from '@/party/cap';
+import { trialModes } from '@/party/modes';
 import { changeLock, type ChangeLock } from './changeLock';
 import { CLASS_PAD } from './classPad';
 import { loadSettings, REDUCE_MOTION_QUERY, saveSettings, systemReducedMotion, type Settings } from './settings';
@@ -332,6 +333,7 @@ export class App {
     readonly devMode: boolean,
   ) {
     // Cổng của lệnh `character.change` theo cờ của app: công tắc chung + nghề chưa mở (cls2/3/4).
+    if (this.gate) this.content = { ...content, modes: trialModes(content.modes, ['gate']) };
     HERO_GATE.live = HERO_PICK_LIVE;
     for (const [id, on] of [['assassin', this.cls2], ['alchemist', this.cls3], ['beastmaster', this.cls4]] as const) HERO_GATE.locked[on ? 'delete' : 'add'](id);
     this.store = createStore<AppState>({
