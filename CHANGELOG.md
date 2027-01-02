@@ -11,6 +11,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ (bản 1.0.3, bật hệ): khi ván bật hệ, quái có vòng màu dưới chân và hình hệ trên đầu (bản thường và bản 3D), đứng yên, mỗi hệ một hình. Công tắc hệ vẫn tắt, game không đổi (K-260101-305).
 - Nội bộ (bản 1.0.3, bật hệ): cả phòng cùng bật hoặc cùng tắt hệ; máy thiếu thì cả ván chơi như cũ; vào giữa ván, tải lại, đổi chủ phòng đều theo ván đang chạy. Công tắc hệ vẫn tắt, game không đổi (K-260101-305).
 - Giọng đọc mới: tên và câu giới thiệu của các nhiệm vụ đội, tên bốn vai ở màn thắng, câu nhắc về hệ nguyên tố (25 câu).
+- Xem món ở Balo, Cửa hàng, Chế tạo (bản 1.0.3): ngăn chi tiết đang mở vẫn chạm được món khác còn nhìn thấy để đổi nội dung; phím và tay cầm không đi vào phần bị ngăn che; đổi sang Sách thì ngăn «Bộ» tự đóng; đóng ngăn thì về đúng món (K-260101-308).
 - Nội bộ: thêm bài kiểm ngăn chi tiết ở màn Chế tạo (K-260101-303).
 - Balo, Cửa hàng, Chế tạo trên điện thoại (bản 1.0.3): hết cột trống, danh sách rộng hết màn; chạm món thì ngăn chi tiết trượt vào từ phải, đóng bằng ✖, phím Esc hoặc nút quay lại của tay cầm và vẫn đứng ở món đang chọn (K-260101-303).
 - Xem món gọn hơn (bản 1.0.3): một dấu to cho biết món mạnh hơn hay yếu hơn bao nhiêu %, đồ bộ chỉ còn một dòng «Bộ n/12», chạm mới mở bảng mốc (K-260101-303).
@@ -21,6 +22,14 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ (bản 1.0.3): chuẩn bị hệ trong lõi (hai vòng khắc chế, hệ của quái và chiêu, chiêu không còn rơi hệ giữa đường); chưa bật, game không đổi (K-260101-287).
 - Nội bộ (bản 1.0.3): nối hai số Giáp Cỗ Máy cho tầng 4 (trần lên trùm, hệ số Phép Kích Phép); tầng 4 vẫn tắt, game không đổi (K-260101-287).
 - Nội bộ (bản 1.0.3, nhiệm vụ đội): mọi cửa vào ván dùng chung một luật; máy bạn thiếu trò không bị kéo vào khi bấm Chơi tiếp, chơi lại hay vào giữa ván Hai Đèn (trước đó cả đội có thể kẹt, không làm xong được), và game không tự đổi sang mê cung thường (K-260101-272, K-260101-256).
+- Sửa lỗi chơi chung: bé vào giữa ván rồi tải lại và đổi nhân vật thì nhân vật mới không nhận lại thưởng của bạn trước.
+- Sửa lỗi chơi chung: bé lên làm đội trưởng sau khi đội thắng vẫn nhận đủ thưởng nhiệm vụ đội.
+- Sửa lỗi chơi chung: tải lại trang rồi mở "Chơi cùng" ngay từ màn đầu tiên vẫn nhận đủ thưởng, vào đúng nhân vật đã chơi ván đó.
+- Sửa lỗi chơi chung: tải lại giữa ván rồi đổi sang nhân vật khác thì nhân vật đó không nhận lại thưởng mà bạn trước đã nhận.
+- Sửa lỗi chơi chung: thắng Giữ Cổng / Giữ Đèn rồi tải lại trang vẫn nhận vàng và danh hiệu, đúng một lần.
+- Sửa lỗi chơi chung: đội trưởng đi mất sau khi đội thắng thì bé chưa kịp nhận thưởng vẫn được bạn khác gửi cho.
+- Sửa lỗi chơi chung: đội thắng đúng lúc màn chơi còn đang tải thì tải xong vẫn thấy màn thắng và nhận thưởng.
+- Nội bộ: sửa bài kiểm quà trùm tới trước tin thắng cho khớp thông tin ván đội.
 - Sửa lỗi chơi chung: tải lại trang khi ván đội vừa đóng, vào lại phòng vẫn nhận đủ thưởng của ván đó (quái, rương, trùm, hợp đồng, bước Lời Nhắn, đom đóm, cổng vùng), đúng một lần.
 - Ở sảnh, mỗi bạn có icon vai theo nghề (🛡 ⚔️ 🧪 🐾) và có dãy ô gợi ý đội hình; đủ 🛡 🧪 ⚔️ thì hiện ✔. Chỉ là gợi ý, thiếu vai vẫn chơi được.
 - Bản đồ Hành trình: vùng còn khoá có màu cổng riêng và bóng boss đang chờ (thay cho 4 ảnh xám giống nhau), vẫn có 🔒.

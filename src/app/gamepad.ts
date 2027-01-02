@@ -2,6 +2,7 @@
 // đang hiện thì D-pad/cần trái = mũi tên, ✕ = bấm, ○ = Esc (dùng lại useKeyboardNav). Tay cầm đầu tiên là của máy này.
 import { padKindOf, setPadKind } from '@/domain/input/controlHint';
 import { navDir, pressedEdges, readPad, type PadBtn } from '@/domain/input/gamepadMap';
+import { underDrawer } from './drawerCover';
 import { setPadActive } from './touch';
 
 export const pad = { connected: false, mx: 0, my: 0, attackHeld: false };
@@ -32,7 +33,7 @@ export function menuOpen(): boolean {
 }
 
 function visibleNav(): HTMLElement[] {
-  return [...document.querySelectorAll<HTMLElement>('[data-nav]:not([disabled])')].filter((e) => e.getClientRects().length > 0 && !e.closest('[inert]'));
+  return [...document.querySelectorAll<HTMLElement>('[data-nav]:not([disabled])')].filter((e) => e.getClientRects().length > 0 && !e.closest('[inert]') && !underDrawer(e));
 }
 
 function key(target: Element, k: string) {

@@ -23,13 +23,13 @@ describe('E2: cờ hệ giữa các máy', () => {
   afterEach(() => vi.useRealTimers());
 
   it('AC-103E-3-1: mọi máy khai `he` → ván bật hệ, khách bật theo ảnh ngay từ giây đầu', async () => {
-    const r = await rig([], ALL);
+    const r = await rig([], undefined, false, ALL);
     expect(r.sessions[0]!.room.members.filter((m) => m.seat !== r.sessions[0]!.room.me).every((m) => m.f?.includes('he'))).toBe(true);
     expect(flags(r)).toEqual(ALL);
   });
 
   it('AC-103E-3-2: một máy thiếu cờ → cả ván tắt, mọi bé vẫn chơi', async () => {
-    const r = await rig([], [true, false, true]);
+    const r = await rig([], undefined, false, [true, false, true]);
     expect(flags(r)).toEqual([false, false, false]);
     const t = r.world(1).time;
     await r.tick(20);
@@ -37,12 +37,12 @@ describe('E2: cờ hệ giữa các máy', () => {
   });
 
   it('chủ phòng thiếu cờ → cả ván tắt', async () => {
-    const r = await rig([], [false, true, true]);
+    const r = await rig([], undefined, false, [false, true, true]);
     expect(flags(r)).toEqual([false, false, false]);
   });
 
   it('AC-103E-3-3: máy cũ vào lại giữa ván đang bật → ván giữ luật', async () => {
-    const r = await rig([], ALL);
+    const r = await rig([], undefined, false, ALL);
     const s = await r.reload(1);
     // Trang mới bỏ cờ (máy cũ): chủ phòng không tính lại.
     Object.defineProperty(s, 'he', { value: false });
@@ -52,13 +52,13 @@ describe('E2: cờ hệ giữa các máy', () => {
   });
 
   it('khách tải lại trang: ảnh đầy đủ đầu tiên đã mang hệ', async () => {
-    const r = await rig([], ALL);
+    const r = await rig([], undefined, false, ALL);
     await r.reload(2);
     expect(flags(r)).toEqual(ALL);
   });
 
   it('chủ phòng tải lại trang: chủ mới giữ hệ, chủ cũ về làm khách thấy hệ', async () => {
-    const r = await rig([], ALL);
+    const r = await rig([], undefined, false, ALL);
     const next = await hostLeaves(r, 0); // trang chủ phòng đóng → máy kế nhận chủ
     expect(next).toBeGreaterThan(0);
     await r.reload(0); // trang mới bấm «Về đội»
@@ -67,7 +67,7 @@ describe('E2: cờ hệ giữa các máy', () => {
   });
 
   it('AC-103E-3-4/3-5: đổi chủ sang máy bản mới (kể cả mở ?he=0) → giữ hệ theo ảnh cuối, hai lần liền', async () => {
-    const r = await rig([], ALL);
+    const r = await rig([], undefined, false, ALL);
     for (const s of r.sessions) Object.defineProperty(s, 'he', { value: false }); // ?he=0 chỉ xét lúc mở ván
     const next = await hostLeaves(r, 0);
     expect(next).toBeGreaterThan(0);
@@ -81,7 +81,7 @@ describe('E2: cờ hệ giữa các máy', () => {
   });
 
   it('PD-1107: chủ mới là máy cũ → mọi máy tắt; chủ đổi lại sang máy mới vẫn tắt', async () => {
-    const r = await rig([], ALL);
+    const r = await rig([], undefined, false, ALL);
     oldBuild(r.world(1));
     expect(await hostLeaves(r, 0)).toBe(1);
     expect(r.world(2).elements).toBe(false);
