@@ -4,6 +4,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Kiểm thử 1.0.3: viết sẵn các bài trình duyệt còn thiếu (thẻ khoá, pet đi nhặt, gọn mắt, đội trưởng mất kết nối, đổi món bằng phím) — chưa chạy.
+
 - Kiểm thử 1.0.3: viết sẵn bài trình duyệt cho hệ, phản ứng hệ và Đố Vui (chưa chạy).
 - Làng (bản 1.0.3): sàn vùng Đầm ở kiểu Gốc tối nhẹ hơn để nhìn rõ nhân vật (K-260101-382).
 - Làng (bản 1.0.3): vào Làng trên điện thoại, biểu tượng giữa không còn bị hàng nút che; cổng của vùng đã mở vẽ hình cổng mở, không chỉ riêng Rừng (K-260101-380).

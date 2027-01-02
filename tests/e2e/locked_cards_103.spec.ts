@@ -4,7 +4,7 @@
 import { appendFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { newGameByKeyboard } from './helpers';
-import { BIG, closeAll, create, player, SMALL, spy, heard, startRelay, stopRelay, type Opts } from './lobby102';
+import { BIG, closeAll, create, join, player, SMALL, spy, heard, startRelay, stopRelay, type Opts } from './lobby102';
 
 test.beforeAll(startRelay);
 test.afterEach(closeAll);
@@ -1153,3 +1153,200 @@ for (const [tag, ids, size, sas] of [
     }
   });
 }
+
+// ───────────── K-260101-389: 10 ca còn thiếu (M4-103 v1.08 §4.5). Chưa chạy. ─────────────
+const REGION_IDS = ['forest', 'crystal_mine', 'mist_swamp', 'gear_citadel', 'sun_moon_castle'] as const;
+const HOWS: readonly How[] = ['tap', 'enter', 'space', 'pad'];
+const coopRow = (page: Page) => page.locator('[data-testid^=story-start-coop_]');
+async function board(page: Page, region: string) {
+  await run(page, `app.openJourneys('${region}');`);
+  await id(page, 'journey-side').click();
+  await expect(id(page, 'journey-side-panel')).toBeVisible();
+}
+/** Một bé đã mở đủ 5 vùng, đứng ở bảng Hành trình. */
+async function five(page: Page, query = '', level = 40) {
+  await page.setViewportSize({ width: 667, height: 375 });
+  await solo(page, { pad: true, query });
+  await run(page, `await app.runCheat('movung'); await app.runCheat('level ${level}');`);
+}
+
+test('1-2-1 thẻ khoá L1–L4 (phòng 2 bé) và L7: chạm rồi bấm dồn 5 lần không chọn, không gửi tin, không ghi', async ({ browser }) => {
+  test.setTimeout(600_000);
+  for (const how of ['tap', 'click'] as const) {
+    const A = await room(browser, { size: SMALL });
+    const code = await run<string>(A.page, 'return app.keptLobby?.room?.code ?? document.querySelector("[data-testid=lobby]")?.textContent?.replace(/\\D/g, "").slice(0, 4);');
+    const B = await player(browser, 'Kem', {});
+    await join(B.page, code);
+    for (const m of LOCKED_MODES) {
+      await toCard(A.page, `mode-card-${m}`);
+      const one = await probe(A.page, `mode-card-${m}`, MODE, how, { sent: A.sent });
+      tc('1-2-1', one.bad.length === 0, { how, m, bad: one.bad });
+      const before = { save: await saves(A.page), view: await view(A.page), sent: A.sent.filter((s) => !/"(k|t)":"(ping|pong|tBusy)"/.test(s)).length };
+      for (let i = 0; i < 5; i++) await at(A.page, id(A.page, `mode-card-${m}`), how).catch(() => {});
+      if (await note(A.page).count()) await id(A.page, 'lock-note-close').click();
+      const after = { save: await saves(A.page), view: await view(A.page), sent: A.sent.filter((s) => !/"(k|t)":"(ping|pong|tBusy)"/.test(s)).length };
+      tc('1-2-1', JSON.stringify(before) === JSON.stringify(after), { how, m, at: 'dồn 5 lần', before: before.view, after: after.view, tin: after.sent - before.sent });
+    }
+    await closeAll({ browser });
+  }
+});
+test('1-2-1 L7 tầng Trấn Phái khoá: bấm dồn không tiêu điểm, không ghi bản lưu', async ({ page }) => {
+  test.setTimeout(400_000);
+  await solo(page, { cls: 'mage', level: 40 });
+  await openTalent(page);
+  const node = id(page, 'talent-node-t4');
+  await node.waitFor({ timeout: 30_000 });
+  const before = await saves(page);
+  for (let i = 0; i < 6; i++) await at(page, node, 'click');
+  tc('1-2-1', (await saves(page)) === before, { L7: true });
+});
+
+test('4-1-4 `?coop`: thẻ 🔦 sáng, cả năm vùng sáng, vào được ván; L1–L3 vẫn khoá', async ({ browser }) => {
+  test.setTimeout(600_000);
+  const A = await room(browser, { all: true, query: '&coop' });
+  const B = await player(browser, 'Kem', { query: '&coop' });
+  await join(B.page, await run<string>(A.page, 'return app.keptLobby?.room?.code ?? document.querySelector("[data-testid=lobby]")?.textContent?.replace(/\\D/g, "").slice(0, 4);'));
+  const seen = await allCards(A.page);
+  tc('4-1-4', seen.includes('lamp') && ['gate', 'quiz'].every((m) => !seen.includes(m) || seen.includes(`${m}*`)), { cards: seen });
+  await toCard(A.page, 'mode-card-lamp');
+  await id(A.page, 'mode-card-lamp').click();
+  await id(A.page, 'mode-ok').click();
+  await id(A.page, 'lobby-place').click();
+  const locked = await A.page.locator('[data-testid^=lobby-region-].is-locked').count();
+  tc('4-1-4', locked === 0 && (await A.page.locator('[data-testid^=lobby-region-]').count()) === 5, { locked });
+  await A.page.keyboard.press('Escape');
+  await id(A.page, 'lobby-start').click();
+  for (const p of [A.page, B.page]) await p.waitForFunction(() => !!window.__mca?.party() && window.__mca.maze()?.world.level.id !== 'village', undefined, { timeout: 120_000 });
+  tc('4-1-4', true, { at: 'vào ván' });
+});
+
+test('4-3-2 một nhiệm vụ chưa đạt: bấm vùng khoá đọc câu «Phần này», vùng khác vào ván bình thường', async ({ browser }) => {
+  test.setTimeout(700_000);
+  for (const boss of [true, false]) {
+    const open = openQuest(['coop_forest', 'coop_mine', 'coop_swamp', 'coop_citadel']);
+    const A = await room(browser, { all: boss, before: open });
+    const B = await player(browser, 'Kem', { before: open });
+    await join(B.page, await run<string>(A.page, 'return app.keptLobby?.room?.code ?? document.querySelector("[data-testid=lobby]")?.textContent?.replace(/\\D/g, "").slice(0, 4);'));
+    await toCard(A.page, 'mode-card-lamp');
+    await id(A.page, 'mode-card-lamp').click();
+    await id(A.page, 'mode-ok').click();
+    await id(A.page, 'lobby-place').click();
+    const r = await probe(A.page, 'lobby-region-sun_moon_castle', PART, 'tap', { sent: A.sent });
+    tc('4-3-2', r.bad.length === 0, { daHaTrum: boss, bad: r.bad });
+    await at(A.page, id(A.page, 'lobby-region-forest'));
+    await A.page.keyboard.press('Escape');
+    await id(A.page, 'lobby-start').click();
+    await B.page.waitForFunction(() => !!window.__mca?.party() && window.__mca.maze()?.world.level.id !== 'village', undefined, { timeout: 120_000 });
+    tc('4-3-2', true, { daHaTrum: boss, at: 'vùng khác vào ván' });
+    await closeAll({ browser });
+  }
+});
+
+for (const q of ['', '&coop=0']) {
+  test(`4-5-1 bảng nhiệm vụ 5 vùng ${q || 'không công tắc'} 667×375: dòng nhiệm vụ đội vẫn có, xám mờ, 🔒`, async ({ page }) => {
+    test.setTimeout(500_000);
+    await five(page, q);
+    for (const r of REGION_IDS) {
+      await board(page, r);
+      const row = coopRow(page);
+      const m = (await row.count()) === 1 ? await row.evaluate((e) => ({ locked: e.classList.contains('is-locked'), title: e.querySelector('.jn-rt, b, span')?.textContent ?? e.textContent, pic: !!e.querySelector('img, .mp-pic, [style*=background]'), lock: (e.textContent ?? '').includes('🔒'), disabled: (e as HTMLButtonElement).disabled, gray: getComputedStyle(e).filter + [...e.querySelectorAll('*')].map((x) => getComputedStyle(x).filter).join('') })) : null;
+      tc('4-5-1', !!m && m.locked && !!m.title && m.pic && m.lock && !m.disabled && /grayscale/.test(m.gray), { q, r, count: await row.count(), m });
+      await snap(page, `4-5-1_${q ? 'coop0_' : ''}${r}`);
+    }
+  });
+}
+for (const how of HOWS) {
+  test(`4-5-2 bấm dòng khoá bằng ${how}: đúng câu ≤ 0,3 s, đọc, không vào ván, tiêu điểm về dòng`, async ({ page }) => {
+    test.setTimeout(500_000);
+    await five(page);
+    for (const r of REGION_IDS) {
+      await board(page, r);
+      const tid = (await coopRow(page).first().getAttribute('data-testid'))!;
+      const res = await probe(page, tid, PART, how);
+      const focus = await page.evaluate(() => (document.activeElement as HTMLElement)?.dataset['testid']);
+      tc('4-5-2', res.bad.length === 0 && res.ms <= 300 && (how === 'tap' || focus === tid) && !(await id(page, tid).isDisabled()), { how, r, ...res, focus });
+    }
+  });
+}
+test('4-5-3 `?coop` và cấu hình nhiệm vụ đã mở: dòng sáng, không 🔒, một mình vào được ván', async ({ page }) => {
+  test.setTimeout(700_000);
+  for (const cfg of ['&coop', 'data'] as const) {
+    if (cfg === 'data') await openQuest(['coop_forest', 'coop_mine', 'coop_swamp', 'coop_citadel', 'coop_castle'])(page);
+    await five(page, cfg === 'data' ? '' : cfg);
+    for (const r of REGION_IDS) {
+      await board(page, r);
+      const row = coopRow(page).first();
+      const ok = await row.evaluate((e) => !e.classList.contains('is-locked') && !(e.textContent ?? '').includes('🔒'));
+      tc('4-5-3', ok, { cfg, r });
+    }
+    await board(page, 'forest');
+    await coopRow(page).first().click();
+    await page.waitForFunction(() => !!window.__mca?.maze() && window.__mca.maze()!.world.level.id !== 'village', undefined, { timeout: 120_000 });
+    tc('4-5-3', (await note(page).count()) === 0, { cfg, at: 'vào ván' });
+  }
+});
+test('4-5-4 bé thiếu cấp VÀ nhiệm vụ chưa mở: nói câu «chưa mở», không phải «Lên cấp»', async ({ page }) => {
+  test.setTimeout(400_000);
+  await five(page, '', 1);
+  for (const r of REGION_IDS) {
+    await board(page, r);
+    const tid = (await coopRow(page).first().getAttribute('data-testid'))!;
+    const res = await probe(page, tid, PART, 'tap');
+    tc('4-5-4', res.bad.length === 0, { r, bad: res.bad });
+  }
+});
+
+async function openWheel(page: Page) {
+  await run(page, 'app.openHelp();');
+  await id(page, 'help-tab-wheel').waitFor();
+}
+test('4-6-1 hệ tắt (`?he=0`): thẻ «Hệ» xám cả chữ, 🔒, không disabled, không đổi trang, đọc câu «Phần này»', async ({ page }) => {
+  test.setTimeout(400_000);
+  await page.setViewportSize({ width: 667, height: 375 });
+  await solo(page, { pad: true, query: '&he=0' });
+  await openWheel(page);
+  for (const how of HOWS) {
+    const r = await probe(page, 'help-tab-wheel', PART, how);
+    tc('4-6-1', r.bad.length === 0, { how, bad: r.bad });
+  }
+  const m = await id(page, 'help-tab-wheel').evaluate((e) => ({ locked: e.classList.contains('is-locked'), disabled: (e as HTMLButtonElement).disabled, lock: (e.textContent ?? '').includes('🔒'), name: getComputedStyle(e.querySelector('.soon-name') ?? e).filter + getComputedStyle(e.querySelector('.soon-name') ?? e).opacity + getComputedStyle(e).filter }));
+  tc('4-6-1', m.locked && !m.disabled && m.lock && (await id(page, 'element-wheel').count()) === 0, m);
+  await snap(page, '4-6-1_the-he');
+});
+test('4-6-2 hệ bật, phản ứng tắt (`?he&hx=0`): đủ 6 ô xám 🔒, bấm đọc «Phần này», không đọc tên phản ứng', async ({ page }) => {
+  test.setTimeout(500_000);
+  await page.setViewportSize({ width: 667, height: 375 });
+  await solo(page, { pad: true, query: '&he&hx=0' });
+  await openWheel(page);
+  await id(page, 'help-tab-wheel').click();
+  const cells = id(page, 'ew-react');
+  tc('4-6-2', (await cells.count()) === 6, { n: await cells.count() });
+  for (let i = 0; i < 6; i++) {
+    const rid = (await cells.nth(i).getAttribute('data-id'))!;
+    await cells.nth(i).evaluate((e, v) => e.setAttribute('data-testid', `ew-react-${v}`), rid);
+    const how = HOWS[i % HOWS.length]!;
+    const r = await probe(page, `ew-react-${rid}`, PART, how);
+    const m = await id(page, `ew-react-${rid}`).evaluate((e) => ({ dim: e.classList.contains('dim'), lock: (e.textContent ?? '').includes('🔒') }));
+    tc('4-6-2', r.bad.length === 0 && m.dim && m.lock, { rid, how, bad: r.bad, ...m });
+    await id(page, `ew-react-${rid}`).evaluate((e) => e.setAttribute('data-testid', 'ew-react'));
+  }
+  await snap(page, '4-6-2_o-phan-ung');
+});
+test('4-6-3 `?he&hx`: thẻ sáng mở trang, ô chưa nổ chỉ mờ không 🔒 và đọc tên; đặt `=0` thì khoá lại', async ({ page }) => {
+  test.setTimeout(500_000);
+  await page.setViewportSize({ width: 667, height: 375 });
+  await solo(page, { query: '&he&hx' });
+  await openWheel(page);
+  await id(page, 'help-tab-wheel').click();
+  await expect(id(page, 'element-wheel')).toBeVisible();
+  const first = id(page, 'ew-react').first();
+  const m = await first.evaluate((e) => ({ dim: e.classList.contains('dim'), lock: (e.textContent ?? '').includes('🔒') }));
+  await page.evaluate(() => { (window as unknown as { __said: string[] }).__said = []; });
+  await first.click();
+  await expect.poll(async () => (await heard(page)).length, { timeout: 10_000 }).toBeGreaterThan(0).catch(() => {});
+  tc('4-6-3', m.dim && !m.lock && (await note(page).count()) === 0 && (await heard(page)).some((x) => /Hơi Nước/.test(x)), { ...m, said: await heard(page) });
+  await page.goto('/?res=1&he=0&hx=0');
+  await page.waitForFunction(() => !!window.__mca && window.__mca.app.store.get().screen !== 'loading', undefined, { timeout: 120_000 });
+  await openWheel(page);
+  tc('4-6-3', (await id(page, 'help-tab-wheel').getAttribute('class'))!.includes('is-locked'), { at: '=0 khoá lại' });
+});
