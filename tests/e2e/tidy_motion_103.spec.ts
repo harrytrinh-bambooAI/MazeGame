@@ -468,6 +468,7 @@ test.describe('đồ bay và lên cấp', () => {
     test.beforeAll(startRelay);
     test.afterEach(closeAll);
     test.afterAll(stopRelay);
+    const foe = 'leaf_beetle';
     const gold = (p: Page) => ev<number>(p, 'return app.character.gold;');
     const openChest = async (all: P[]) => {
       const host = all[0]!.page;
@@ -491,14 +492,16 @@ test.describe('đồ bay và lên cấp', () => {
           const flown = ev_.reduce((s, e) => s + e.gold, 0);
           tc('G-63-6-1', flown > 0 && flown === (await gold(m.page)) - before[i]!, { n, may: i, flown, vang: (await gold(m.page)) - before[i]! });
         }
-        // Một bạn nhặt riêng: chỉ máy bạn đó có hiệu ứng.
+        // Bạn (ghế khách) tự hạ quái rồi nhặt: mỗi máy vẫn chỉ bay đúng phần vàng của bé mình.
         for (const m of all) await clearFly(m.page);
-        const B = all[1]!;
-        await ev(B.page, "app.bus.emit('loot', { gold: 7, items: [] });"); // chỉ máy này
-        await ticks(all[0]!.page, 1500);
+        const mid = await Promise.all(all.map((m) => gold(m.page)));
+        const seat = await ev<number>(all[1]!.page, 'return mca.party().seat;');
+        await ev(all[0]!.page, `const h = w.heroes[${seat}]; const e = w.spawnEnemy('${foe}', Math.floor(h.pos.x / 32) + 1, Math.floor(h.pos.y / 32)); w.hitEnemy(e, 1e9, h.pos, 0, 0, { seat: ${seat} });`);
+        await ticks(all[0]!.page, 4000);
         for (const [i, m] of all.entries()) {
-          const got = (await frames(m.page)).some((x) => x.on.length > 0);
-          tc('G-63-6-1', got === (i === 1), { n, at: 'bạn nhặt', may: i, got });
+          const got = await m.page.evaluate(() => (window as any).__loot as { gold: number; items: number }[]);
+          const flown = got.reduce((s, e) => s + e.gold, 0);
+          tc('G-63-6-1', flown === (await gold(m.page)) - mid[i]!, { n, at: 'bạn nhặt', may: i, flown, vang: (await gold(m.page)) - mid[i]! });
         }
       });
 
