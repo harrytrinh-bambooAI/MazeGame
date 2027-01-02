@@ -33,7 +33,7 @@ for (const n of [2, 3])
     for (const p of ps) await inVillage(p.page);
 
     // Khách đang mở bảng nhiệm vụ lúc đội trưởng kéo cả đội đi: bảng phải đóng, vàng giữ nguyên.
-    const gold = (p: Page) => p.evaluate(() => window.__mca!.state().gold);
+    const gold = (p: Page) => p.evaluate(() => (window.__mca!.state() as { gold: number }).gold);
     const before = await Promise.all(guests.map((g) => gold(g.page)));
     await guests[0]!.page.evaluate(() => (window.__mca!.hud() as unknown as { openQuestBoard(): void }).openQuestBoard());
 
