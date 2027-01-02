@@ -75,7 +75,7 @@ body.touch-on.hold-game.hold-toast .toast {
 
 /* «Giữ Đèn» (mẫu K-237): vạch đứng trước icon quái; mũi phía nhóm kế 54×40 (× 1,15 ở màn cao). */
 .hg-sep { width: 2px; height: calc(22px * var(--k)); margin-right: 2px; background: #8f96d8; }
-.hg-side { position: fixed; z-index: 5; width: calc(54px * var(--k)); height: calc(40px * var(--k)); pointer-events: none; }
+.hg-side { position: fixed; width: calc(54px * var(--k)); height: calc(40px * var(--k)); pointer-events: none; }
 .hg-side .hg-card { position: absolute; left: 0; top: 0; }
 .hg-side[data-side='L'] .hg-card { transform: scaleX(-1); }
 .hg-face { position: absolute; left: calc(6px * var(--k)); top: calc(6.5px * var(--k)); width: calc(27px * var(--k)); height: calc(27px * var(--k)); background: #6a72b8; border-radius: 5px; }

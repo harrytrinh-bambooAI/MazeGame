@@ -219,7 +219,7 @@ export class HoldHud {
       this.sideEl = el(`hg-side${s.reduce ? '' : ' nudge'}`, 'hold-side');
       this.sideEl.setAttribute('role', 'img');
       this.sideEl.dataset['side'] = d.side;
-      document.body.append(this.sideEl);
+      underUi(this.sideEl);
     }
     const e = this.sideEl;
     e.setAttribute('aria-label', `${d.boss ? 'Trùm' : 'Quái'} tới từ bên ${d.side === 'L' ? 'trái' : 'phải'}`);
