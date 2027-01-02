@@ -1,4 +1,4 @@
-Phiên bản: v1.06 · 2027-01-02
+Phiên bản: v1.07 · 2027-01-02
 
 # 1.0.2 · Chọn chế độ và kiểu map khi tạo phòng · User Story + AC Dev-Ready
 
@@ -95,6 +95,7 @@ Mặc định hôm nay: 2 thẻ (📜, 🌀); 3 khi bật `coop`; đủ 1.0.2 l�
 | AC-102A-3-2 | H3 | Khách vừa vào, chưa nhận được lựa chọn | Nhìn phòng | Chỗ thẻ hiện ⏳; không hiện chế độ đoán | e2e trễ tin |
 | AC-102A-3-3 | H4 · PD-894 · PD-916 · PD-1010 | Khách đang thấy thẻ | Chạm thẻ | Mở màn phóng to: 3 hình cách chơi của chế độ đó, đọc câu giải thích; 🌀 thì thêm hình «điểm riêng» của vùng đang chọn và đọc câu vùng (M9) sau câu chế độ, không chồng tiếng (Làng: không thêm hình, giữ câu cũ). Câu thành chữ chỉ ở màn phóng to này. Không đổi lựa chọn của phòng | e2e hai máy |
 | AC-102A-3-4 | H3 | Khách đang thấy thẻ | Muốn đổi chế độ hoặc vùng | Không có nút đổi; chạm vùng / thẻ không gửi tin đổi lựa chọn; đọc «Chờ đội trưởng chọn nhé.» | e2e hai máy |
+| AC-102A-3-5 | H3 · PD-1062 | Đội trưởng chọn 🏰 hoặc 💡 trong phòng | Đội trưởng và khách nhìn phòng | Hai trò giữ không chọn vùng: đội trưởng không có nút vùng (ẩn, không khoá, không 🔒); khách không thấy ảnh vùng cạnh thẻ. Đổi về 🌀 thì hàng vùng hiện lại, đúng vùng đã chọn trước. Bé chờ ⏳ khi ván đang chạy vẫn thấy ảnh bản đồ của ván đó (AC-102A-4-3) | e2e hai máy + ảnh 667, 932 |
 
 ### US-102A-4 · Đổi chế độ trong phòng và bắt đầu
 
@@ -265,6 +266,7 @@ PD-892 (Giữ Đèn 1–3 bé) nằm ở mục 1.1, 4; PD-898 (tên danh hiệu)
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.07 | 2027-01-02 | K-260101-254: PD-1062: +AC-102A-3-5 (hai trò giữ không chọn vùng, khách không thấy ảnh vùng) | (PO) Mia |
 | v1.06 | 2027-01-02 | K-260101-186: PD-1010 theo Harry 02/01 (lưu ý qua loa, không lệch bố cục): AC-102A-2-4, 2-6, 2-7, 3-3, thêm 2-8; mục 5 (M9). 42 AC | (PO) Mia |
 | v1.05 | 2027-01-01 | K-260101-95: PD-943 (AC-102A-5-9: 🏠 sau thua về Làng), PD-946 (AC-102A-5-2: app không có bảng thẻ được miễn vế 🔄). Số AC không đổi (41) | (BA) Celine |
 | v1.04 | 2027-01-01 | K-260101-85: PD-941, thêm AC-102A-5-9 (phòng giữ thẻ 🏰 / 💡 sau ván); mục 8. 41 AC | (BA) Celine |

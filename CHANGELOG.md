@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Hai trò giữ: chốt nút 🔁 sau thắng (ván mới, cùng luật với 🚀), không chọn vùng ở sảnh, đội trưởng đổi giữa chừng không làm bé kẹt; cập nhật ngày dự kiến bốn bản (K-260101-254).
 - Chốt cách chơi «Giữ Đèn»: có quái chỉ đi phá Đèn như Giữ Cổng; rớt mạng đúng lúc thắng rồi vào lại vẫn có thưởng; 🔁 giữ nguyên loại quái (K-260101-234).
 - Tài liệu (bản 1.0.2, Giữ Đèn): kế hoạch kỹ thuật dùng lại lõi Giữ Cổng, chia 12 thẻ, 11 câu hỏi chờ chốt; game chưa đổi gì (K-260101-231).
 - Chốt thêm ba luật nhỏ: phòng Giữ Cổng không đóng oan khi chủ mất mạng, thông báo không che nút ▶, hình nghề lỗi tải sẽ đúng lại ở lần vào sau.

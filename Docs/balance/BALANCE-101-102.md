@@ -1,4 +1,4 @@
-Phiên bản: v1.07 · 2027-01-02
+Phiên bản: v1.08 · 2027-01-02
 
 # Số cân bằng · 1.0.1 (đội 4–6 bé) và 1.0.2 (Giữ Cổng, Giữ Đèn)
 
@@ -154,7 +154,7 @@ Mặc định 6 ô của US và TECH bằng đúng `triggerTiles` 6, chưa «l�
 - Cấp chỉ chọn **hình và kiểu đánh** của quái, lấy theo bé cấp **thấp nhất** trong đội: 1–10 Rừng, 11–20 Mỏ, 21–30 Đầm, 31–40 Thành Cổ, 41–50 Lâu Đài.
 - Chiêu, pet, cây, đồ tốt là phần làm ván dễ hơn cho bé đã chơi lâu. Có quá dễ hay không phải đo (2.6).
 - Bé vào giữa chừng hoặc rời: số quái, boss và trung bình sát thương tính lại **từ đợt sau**; quái đang sống giữ nguyên (AC-102-7-7, PD-888).
-- **Chốt loại quái (PD-937):** vùng hình và kiểu đánh chọn **một lần lúc bấm 🚀**, theo bé cấp thấp nhất đang có mặt, giữ tới hết ván (kể cả boss nhỏ). Bé cấp thấp hơn vào giữa **không** đổi loại. 🔁 Thử lại **giữ loại quái đã chốt** (PD-1059); máu, đòn vẫn tính theo bé đang có mặt; ván mới từ sảnh mới chọn lại.
+- **Chốt loại quái (PD-937):** vùng hình và kiểu đánh chọn **một lần lúc bấm 🚀**, theo bé cấp thấp nhất đang có mặt, giữ tới hết ván (kể cả boss nhỏ). Bé cấp thấp hơn vào giữa **không** đổi loại. 🔁 Thử lại **giữ loại quái đã chốt** (PD-1059); máu, đòn vẫn tính theo bé đang có mặt; ván mới (từ sảnh hoặc 🔁 ở bảng thắng, PD-1063) mới chọn lại.
 - **Giảm đòn (PD-936):** đòn quái và boss nhỏ = % máu tối đa. **Giảm được:** chiêu khiên bé bấm, và phần tự đỡ của Hộ vệ (`shieldBlock`: đòn trước mặt trong 120°, không đang đánh, nhận 50 %). **Không giảm:** chỉ số Phòng thủ (giáp từ đồ, cấp). v1.03: công thức, bản sắc nghề Hộ vệ × 0,5, khiên đeo và khiên hút, bảng ví dụ ở AC-102-2-10, 2-11 (khiên đeo ở nghề khác và khiên bộ đồ: [TẠM], Q-200-1). **Ngoại lệ PD-401:** đòn dưới chân khiên không đỡ.
 
 ### 2.4 Một ván dài bao lâu
@@ -445,6 +445,7 @@ Một bé: 16 × 2,5 + 2 × 4 = 48 s quái + 30 s boss = 78 s đánh; × 2 đi l
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
 | v1.07 | 2027-01-02 | K-260101-234: 2.3 🔁 giữ loại quái (PD-1059); đầu phần 3 ghi chốt PD-1050, 1051, 1057 | (PO) Mia |
+| v1.08 | 2027-01-02 | K-260101-254: 2.3 🔁 sau thắng là ván mới (PD-1063); không đổi số | (PO) Mia |
 | v1.06 | 2027-01-02 | K-260101-224: mục 2.9 ghi số đang dùng, ngưỡng máy mới (PD-1037, 1039, 1040), 5 điều quan sát khi chơi thử | (PO) Mia |
 | v1.05 | 2027-01-02 | K-260101-218: +2.9 (quái phá cổng, nhịp nhóm, ngưỡng đo mới) theo PD-1029..1031 | (PO) Mia |
 | v1.04 | 2027-01-02 | K-260101-215: chỉnh số Giữ Cổng theo số đo (2.2, 2.3, thêm 2.8); ngưỡng cổng 30–80 chưa đạt | (BA) Kane |
