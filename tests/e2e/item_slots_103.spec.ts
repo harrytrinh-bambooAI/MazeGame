@@ -1,5 +1,5 @@
 // K-260101-377 · TC-103-NUT-VAT-PHAM v1.00 (AC-VP, US-NUT-VAT-PHAM v1.02): ca trình duyệt của hai ô vật phẩm.
-// Viết theo mã `origin/wip/103-next` @ e884b108. Ca nhãn [H-e · ĐỔI NẾU TÁCH] (1-5-1..1-5-4) CHƯA viết, chờ chủ dự án.
+// Viết theo mã `origin/wip/103-next` @ e884b108. K-260101-381: +1-5-1..4 ([H-e] viết theo chung 25 s, chọn tách thì viết lại), +3-5-1/2 (TC v1.01).
 // Chờ theo trạng thái game (thuộc tính nút, số lượng, world.time), không theo số giây; chỗ có giây là luật của game (giữ 0,5 s, nghỉ chạm 0,6 s, rời chuột 0,35 s).
 // Chạy: PW_PORT=5383 npx playwright test --project=chromium --workers=1 --trace=off tests/e2e/item_slots_103.spec.ts ; ảnh: SHOTS=<thư mục>.
 // Ca 4-2-2 cần OLD102_SRC=<thư mục nguồn v1.0.2> (dựng như coop_mine_103.spec.ts); thiếu thì ca đó BỎ QUA (không đạt).
@@ -642,6 +642,92 @@ test.describe('một máy', () => {
       expect([await qty(page, 'hp_potion'), await qty(page, 'mana_potion')]).toEqual([2, 2]);
       await ctx.close();
     });
+
+  /** Giây còn lại của lượt hồi bình (0 = hết). */
+  const cdSec = (p: Page) => p.evaluate(() => (window.__mca!.maze() as any).potionCdFrac() * (window.__mca!.app as any).content.combat.liveRules.potionCdMs / 1000);
+
+  // [H-e · ĐỔI NẾU TÁCH]: máu và năng lượng chung 25 s.
+  test('TC-103V-1-5-1: dùng ô 1 rồi ô 2: chung vòng hồi 25 s; giây 24 chưa được, sau 25 s được', async ({ browser }) => {
+    const { ctx, page } = await start(browser);
+    await quiet(page);
+    await setQty(page, { hp_potion: 3, mana_potion: 3 });
+    await hurt(page);
+    await taps(page, [E[0]]);
+    await slow.poll(() => cooling(page)).toEqual([true, true]);
+    await taps(page, [E[1]]);
+    await slow(page.getByText(/hồi chiêu \d+ giây/).first()).toBeVisible();
+    expect([await qty(page, 'hp_potion'), await qty(page, 'mana_potion')]).toEqual([2, 3]);
+    await slow.poll(() => cdSec(page), { timeout: 60_000 }).toBeLessThanOrEqual(1.2);
+    await hurt(page);
+    if ((await cdSec(page)) > 0) {
+      await taps(page, [E[1]]);
+      await frames(page, 4);
+      expect(await qty(page, 'mana_potion'), 'giây 24: chưa uống được').toBe(3);
+    }
+    await slow.poll(() => cdSec(page), { timeout: 60_000 }).toBe(0);
+    await hurt(page);
+    await page.waitForTimeout(700); // nghỉ chạm 0,6 s của nút
+    await taps(page, [E[1]]);
+    await slow.poll(() => qty(page, 'mana_potion'), 'sau 25 s').toBe(2);
+    await ctx.close();
+  });
+
+  for (const vp of [{ width: 667, height: 375 }, { width: 1280, height: 720 }]) {
+    const off = async (browser: Browser) => {
+      const got = await start(browser, { touch: false, vp });
+      await got.page.evaluate(() => (window.__mca!.app as any).updateSettings({ touchControls: 'off' }));
+      await slow(got.page.getByTestId(E[0])).toBeHidden();
+      await quiet(got.page);
+      return got;
+    };
+    test(`TC-103V-3-5-1: ${vp.width}×${vp.height}, «Nút cảm ứng: Tắt»: giữ H / U vẫn hiện bảng, ← → chọn, thả là chốt, không dùng món`, async ({ browser }) => {
+      const { ctx, page } = await off(browser);
+      await setQty(page, { hp_potion: 2, mana_potion: 2, lantern: 1 });
+      await hurt(page);
+      for (const [i, code, want] of [[0, KEY.h, 'mana_potion'], [1, KEY.u, 'lantern']] as const) {
+        await holdKey(page, code);
+        await checkPick(page, i);
+        const from = ITEMS.indexOf((await items(page))[i] as Item);
+        for (let n = 1; n <= 5; n++) { // trỏ đủ 5 món
+          await tapKey(page, KEY.right);
+          await slow(page.getByTestId(pickId(ITEMS[(from + n) % 5]!))).toHaveClass(/cur/);
+        }
+        for (let n = 0; n < (ITEMS.indexOf(want) - from + 5) % 5; n++) await tapKey(page, KEY.right);
+        await slow(page.getByTestId(pickId(want))).toHaveClass(/cur/);
+        await keyEv(page, 'keyup', code);
+        await slow(pickBox(page)).toBeHidden();
+        await holdKey(page, code); // mở lại: dấu «đang gắn» và ô trên HUD theo món mới
+        await slow(page.getByTestId(pickId(want))).toHaveClass(/\bon\b/);
+        await slow.poll(async () => (await items(page))[i]).toBe(want);
+        await keyEv(page, 'keyup', code);
+        await slow(pickBox(page)).toBeHidden();
+      }
+      expect([await qty(page, 'hp_potion'), await qty(page, 'mana_potion'), await qty(page, 'lantern')]).toEqual([2, 2, 1]);
+      await ctx.close();
+    });
+    test(`TC-103V-3-5-2: ${vp.width}×${vp.height}, «Nút cảm ứng: Tắt»: nhả H ở 0,3 s dùng đúng một, không mở bảng; bật lại thì như thường`, async ({ browser }) => {
+      const { ctx, page } = await off(browser);
+      await setQty(page, { hp_potion: 2, mana_potion: 2 });
+      await hurt(page);
+      await page.evaluate(async (c) => {
+        const ev = (t: string) => window.dispatchEvent(new KeyboardEvent(t, { keyCode: c, bubbles: true } as KeyboardEventInit));
+        ev('keydown');
+        await new Promise((r) => setTimeout(r, 300)); // ca: nhả ở 0,3 s
+        ev('keyup');
+      }, KEY.h);
+      await slow.poll(() => qty(page, 'hp_potion')).toBe(1);
+      await frames(page, 6);
+      await expect(pickBox(page)).toBeHidden();
+      expect(await qty(page, 'hp_potion')).toBe(1);
+      await page.evaluate(() => (window.__mca!.app as any).updateSettings({ touchControls: 'on' }));
+      await slow(page.getByTestId(E[0])).toBeVisible();
+      await page.getByTestId(E[0]).hover();
+      await checkPick(page, 0);
+      await page.getByTestId(pickId('lantern')).click();
+      await slow(page.getByTestId(E[0])).toHaveAttribute('data-item', 'lantern');
+      await ctx.close();
+    });
+  }
 });
 
 /** Bỏ hết quái trừ một con, đưa con đó ra xa (còn quái cho lượt mở bảng sau). */
@@ -685,6 +771,55 @@ test.describe('nhiều máy', () => {
   test.afterEach(closeAll);
   test.afterAll(stopRelay);
   test.beforeEach(() => test.setTimeout(900_000));
+
+  test('TC-103V-1-5-2: chủ phòng dùng ô 1: hai ô của chủ hồi, ô 2 không trừ; máy khách không có vòng hồi', async ({ browser }) => {
+    const [A, B] = (await team(browser, 2)) as [P, P];
+    await setQty(A.page, { hp_potion: 2, mana_potion: 2 });
+    await hurtSeat(A.page, A.page, 0);
+    await taps(A.page, [E[0]]);
+    await slow.poll(() => cooling(A.page)).toEqual([true, true]);
+    await taps(A.page, [E[1]]);
+    await slow(A.page.getByText(/hồi chiêu \d+ giây/).first()).toBeVisible();
+    expect([await qty(A.page, 'hp_potion'), await qty(A.page, 'mana_potion')]).toEqual([1, 2]);
+    expect(await cooling(B.page)).toEqual([false, false]);
+    await A.page.waitForFunction(() => (window.__mca!.maze() as any).potionCdFrac() === 0, null, { timeout: 120_000 });
+    await hurtSeat(A.page, A.page, 0);
+    await taps(A.page, [E[1]]);
+    await slow.poll(() => qty(A.page, 'mana_potion')).toBe(1);
+  });
+
+  test('TC-103V-1-5-3: khách dùng ô 1, bấm dồn 10 lần: chờ 25 s như chủ, chủ chỉ nhận một lần uống; sau đó uống được', async ({ browser }) => {
+    const [A, B] = (await team(browser, 2)) as [P, P];
+    await setQty(B.page, { hp_potion: 3, mana_potion: 3 });
+    await hurtSeat(A.page, B.page, 1);
+    const drinks = () => B.sent.filter((m) => m.includes('"k":"potion"')).length;
+    await taps(B.page, [E[0]]);
+    await slow.poll(() => cooling(B.page)).toEqual([true, true]);
+    for (let i = 0; i < 10; i++) {
+      await hurtSeat(A.page, B.page, 1);
+      await taps(B.page, [E[(i + 1) % 2]!]);
+    }
+    await frames(B.page, 6);
+    expect([await qty(B.page, 'hp_potion'), await qty(B.page, 'mana_potion')]).toEqual([2, 3]);
+    expect(drinks()).toBe(1);
+    await B.page.waitForFunction(() => (window.__mca!.maze() as any).potionCdFrac() === 0, null, { timeout: 120_000 });
+    await hurtSeat(A.page, B.page, 1);
+    await taps(B.page, [E[0]]);
+    await slow.poll(() => qty(B.page, 'hp_potion')).toBe(1);
+    await slow.poll(drinks).toBe(2);
+  });
+
+  test('TC-103V-1-5-4: khách và chủ cùng bấm ô 1: mỗi bé một lượt chờ riêng, cả hai đều uống được', async ({ browser }) => {
+    const [A, B] = (await team(browser, 2)) as [P, P];
+    for (const p of [A, B]) await setQty(p.page, { hp_potion: 2 });
+    await hurtSeat(A.page, A.page, 0);
+    await hurtSeat(A.page, B.page, 1);
+    await Promise.all([taps(A.page, [E[0]]), taps(B.page, [E[0]])]);
+    for (const p of [A, B]) {
+      await slow.poll(() => qty(p.page, 'hp_potion')).toBe(1);
+      await slow.poll(async () => (await cooling(p.page))[0]).toBe(true);
+    }
+  });
 
   for (const n of [2, 6])
     test(`TC-103V-4-2-1: ${n} bé — một bé mở bảng, đổi, dùng; bạn không thấy bảng, không loại tin mới`, async ({ browser }) => {
