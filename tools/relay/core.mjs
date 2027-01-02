@@ -302,8 +302,8 @@ export function createRelayCore(options = {}) {
   function migrateHost(room, oldSeat) {
     const old = room.members.get(oldSeat);
     if (!old || old.ws || room.closed || room.hostSeat !== oldSeat) return;
-    // R-3 (PD-927): ván một ghế mà lúc hết hạn chờ không còn bạn nào đang nối (bạn ghé rồi rời / rớt): không có ai để chuyển quyền, giữ đủ `graceMs`.
-    if (room.solo && ![...room.members.values()].some((x) => x.ws)) {
+    // R-3 (PD-927) + PD-1041: ván một ghế, hoặc ván «Giữ Cổng» mấy ghế cũng vậy, mà lúc hết hạn chờ không còn bạn nào đang nối: không có ai để chuyển quyền, giữ đủ `graceMs`.
+    if ((room.solo || room.hold) && ![...room.members.values()].some((x) => x.ws)) {
       old.timer = setTimeout(() => dropMember(room, oldSeat), Math.max(0, o.graceMs - (now() - (old.lostAt ?? now()))));
       old.timer.unref?.();
       return;

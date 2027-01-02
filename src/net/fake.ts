@@ -21,6 +21,8 @@ interface FRoom {
   party?: Set<number> | null;
   /** C9: ván khoá với đúng một ghế (như relay thật). */
   solo?: boolean;
+  /** Ván «Giữ Cổng» (tin `lock.hold`, như relay thật). */
+  hold?: boolean;
   members: Map<number, FMember>;
   /** Sức chứa xin lúc tạo: 6 chỉ khi chủ phòng v7 gửi `create.max: 6` (như relay thật). */
   max: number;
@@ -187,8 +189,8 @@ export class FakeNetwork {
   private migrate(r: FRoom, old: number) {
     const m = r.members.get(old);
     if (!m || m.sock || r.host !== old || !this.rooms.has(r.code)) return;
-    // R-3, như relay thật: ván một ghế không còn ai đang nối thì giữ đủ `graceMs`.
-    if (r.solo && ![...r.members.values()].some((x) => x.sock)) {
+    // R-3 + PD-1041, như relay thật: ván một ghế hoặc «Giữ Cổng» không còn ai đang nối thì giữ đủ `graceMs`.
+    if ((r.solo || r.hold) && ![...r.members.values()].some((x) => x.sock)) {
       m.timer = setTimeout(() => this.drop(r, old), Math.max(0, this.graceMs - this.hostGraceMs));
       return;
     }
@@ -239,7 +241,7 @@ export class FakeNetwork {
 
   onClient(s: FakeSocket, text: string, sent = false) {
     if (s.readyState !== 1 && !sent) return;
-    const msg = JSON.parse(text) as { t: string; v?: number; max?: number; cap?: number; code?: string; seat?: number; token?: string; to?: number | '*' | 'all'; d?: unknown; c?: number; on?: boolean; party?: number[]; r?: string };
+    const msg = JSON.parse(text) as { t: string; v?: number; max?: number; cap?: number; code?: string; seat?: number; token?: string; to?: number | '*' | 'all'; d?: unknown; c?: number; on?: boolean; party?: number[]; r?: string; hold?: boolean };
     if (msg.t === 'ping') return s.deliver({ t: 'pong', c: msg.c, s: this.serverTime });
     const r = s.room;
     if (r) {
@@ -276,6 +278,7 @@ export class FakeNetwork {
       } else if (msg.t === 'lock' && s.seat === r.host) {
         r.locked = !!msg.on;
         r.solo = r.locked && msg.party?.length === 1;
+        r.hold = r.locked && msg.hold === true;
         // Ván tối đa 3 bé (PD-538, như relay thật): chủ phòng trước, rồi theo thứ tự đã gửi; bạn thừa chờ ⏳.
         const given = r.locked ? [...new Set(Array.isArray(msg.party) ? msg.party.filter((x) => r.members.has(x)) : [...r.members.keys()])] : [];
         // Riêng làng chung của phòng 6 bé (mọi máy v7): tới 6 bé, snap `*` tới cả 6 (K-251229-366).
