@@ -39,7 +39,7 @@ export type TelegraphShape =
 export type SimEvent =
   | { type: 'heroAttack'; facing: Vec; seat?: number }
   | { type: 'heroStep'; seat?: number }
-  | { type: 'enemyHit'; uid: number; damage: number; x: number; y: number; killed: boolean; seat?: number; crit?: boolean; /** đòn hiểm 0.9.6 (chỉ đọc, chỉ khi ×backstabMul > 1) */ backstab?: true; /** đòn của cỗ máy (US-091) */ eng?: true; /** 1.0.3: hệ của đòn, chỉ khi cờ `elements` bật (đòn không hệ, đòn cỗ máy: vắng) */ el?: string }
+  | { type: 'enemyHit'; uid: number; damage: number; x: number; y: number; killed: boolean; seat?: number; crit?: boolean; /** đòn hiểm 0.9.6 (chỉ đọc, chỉ khi ×backstabMul > 1) */ backstab?: true; /** đòn của cỗ máy (US-091) */ eng?: true; /** 1.0.3: hệ của đòn, chỉ khi cờ `elements` bật (đòn không hệ, đòn cỗ máy: vắng) */ el?: string; /** 1.0.3 #17: sát thương của phản ứng hệ */ rx?: true }
   /** Cỗ máy chơi chung (B-K-251229-319): host gộp mọi đòn `eng` của một bé trong một ảnh thành 1 sự kiện — `s` ghế, `k` loại động cơ, `n` tổng đòn, `p` ≤ 8 toạ độ (ô lưới, x,y xen kẽ). Chỉ có trên dây tới khách; sim không phát. */
   | { type: 'eng'; s: number; k: string; n: number; p: number[]; /** số kích hoạt đã xử (⭐ Thuần Thục đếm theo đây, AC-091-9-1); vắng = 0 */ a?: number }
   /** Một kích hoạt cỗ máy vừa được xử (US-091-9): host/solo ghi, `foldEngEvents` gộp vào `eng.a` cho khách. Chỉ phát khi cỗ máy bật. */
@@ -108,6 +108,8 @@ export type SimEvent =
   /** Lửa Nảy nảy sang quái kế tiếp. */
   | { type: 'skillBounce'; fromX: number; fromY: number; toX: number; toY: number; fx?: string; seat?: number }
   /** Quái bị choáng/trói (Sấm Rền, Dây Trói, Ấn Choáng). */
+  /** 1.0.3 #17: phản ứng hệ `id` (R1..R5) nổ trên quái `uid`; `seat` = bé kích, `by` = bé đặt hệ trước. */
+  | { type: 'react'; id: string; uid: number; x: number; y: number; seat: number; by: number }
   | { type: 'enemyStunned'; uid: number; x: number; y: number; ms: number }
   /** Ấn Hồi: hồi máu khi đòn kỹ năng trúng. */
   | { type: 'heroHeal'; amount: number; x: number; y: number; seat?: number }

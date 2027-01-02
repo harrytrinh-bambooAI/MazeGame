@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (bản 1.0.3): luật Phản Ứng Hệ trong lõi (hai chiêu khác hệ đúng cặp thì nổ; đã có tác dụng cho Hơi Nước và Giật Lan, ba cặp còn lại chưa); công tắc còn TẮT, người chơi chưa thấy gì (K-260101-316, #17 P1).
 - Mẫu thiết kế (bản 1.0.3): thẻ giới thiệu boss 1,5 giây, có hình và tên boss, không che nút và không dừng game (chưa nối vào game) (K-260101-298, #58).
 - Hình mới và mẫu thiết kế cho Làng (bản 1.0.3): 12 biển khu, thảm màu mỗi khu, lối sáng dẫn tới cổng (hình đã sẵn, chưa nối vào game) (K-260101-298, #60).
 - Mẫu thiết kế (bản 1.0.3): vàng và đồ bay vào ô vàng, nút Balo thay cho chữ; lên cấp có vòng sáng trên nhân vật và số cấp to (chưa nối vào game) (K-260101-298, #63).
