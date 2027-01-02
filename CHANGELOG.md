@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (bản 1.0.3): hình và tiếng Phản Ứng Hệ (hình hệ quay quanh quái đang chờ, hai hệ ghép kèm hiệu ứng nổ và tiếng riêng, viền màu ghế khi hai bé ghép, gộp khi nổ dồn, bản đứng yên khi giảm chuyển động); hình nổ còn là hình tạm; công tắc còn TẮT (K-260101-339).
 - Nội bộ (bản 1.0.3): Phản Ứng Hệ trong phòng chơi chung: chỉ bật khi mọi máy trong ván đều hiểu, thiếu một máy thì tắt phản ứng nhưng hệ vẫn chạy; đổi chủ phòng không nổ lại phản ứng cũ. Công tắc còn TẮT (K-260101-330, #17 P3).
 - Nội bộ (bản 1.0.3): khi bật hệ, nút chiêu có hình hệ ở góc; đánh trúng quái yếu hệ hiện ▲ số to kèm tiếng «ting», trúng quái kháng hiện ▽ số xám nhỏ kèm tiếng «bụp»; giảm chuyển động thì dấu đứng yên. Công tắc hệ còn TẮT (K-260101-334).
 - Giọng đọc mới: câu nhắc ở Làng theo lối sáng (bản 1.0.3).
