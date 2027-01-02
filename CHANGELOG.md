@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Công cụ làm sách hướng dẫn chạy được với màn tạo bé hai bước, Làng mới và hai ô vật phẩm (K-260101-185).
 - Bản 1.0.3: bảng nhiệm vụ và tab Trang trí map dùng đúng huy hiệu vùng như trong Làng; Đầm Lầy Sương không còn hiện ô sương xám (K-260101-399).
 - Làng (bản 1.0.3): thẻ nhiệm vụ dùng đúng huy hiệu vùng trên lối và biển (cây, pha lê, nấm, bánh răng, nhật nguyệt) thay hình của máy (K-260101-398).
 - Làng (bản 1.0.3): thẻ nhiệm vụ khi thu gọn hiện trọn tên cổng cần tới, không còn bị cắt «…» (K-260101-393).
