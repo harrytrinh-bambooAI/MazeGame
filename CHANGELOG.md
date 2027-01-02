@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chơi chung: ở Làng cùng cả đội, mở sảnh rồi bấm «↩ Về đội» không còn làm bé bị tách khỏi đội.
 - Kiểm thử 1.0.3: chạy lại 8 ca chặn còn đỏ, cả 8 đạt; sửa hai bài viết sai (Chế tạo / bán đồ ở ngăn Balo, đường về sảnh sau ván đội). Game không đổi.
 - Nội bộ (bản 1.0.3): soát sàn Lâu Đài ở Làng, sàn trong game đúng màu thiết kế nên giữ nguyên; spec Làng v1.04 ghi rõ ô nào dùng để đo (K-260101-452).
 - Kiểm thử: chạy nhóm bài bắt buộc trước phát hành, sửa 6 chỗ bài đo sai — game không đổi (K-260101-432).

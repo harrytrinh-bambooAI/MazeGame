@@ -1087,7 +1087,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
             </button>
             {saved && (
               <div class="lb-rejoin" data-testid="lobby-rejoin-box">
-                <button data-nav class="lb-btn big warn" data-testid="lobby-rejoin" onClick={() => s.rejoinSaved()}>
+                <button data-nav class="lb-btn big warn" data-testid="lobby-rejoin" onClick={() => (app.party ? app.backToVillageOr('title') : s.rejoinSaved())}>
                   ↩ <span>Về đội</span>
                   <Digits code={saved.code} />
                   <span class="lb-saved-icons">{savedPreview(saved)}</span>
