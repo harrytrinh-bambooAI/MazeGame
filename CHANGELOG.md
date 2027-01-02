@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Chuẩn bị sẵn kế hoạch kiểm theo lô cho bản ứng viên 1.0.3.
 - Cập nhật ca kiểm 1.0.3: ngón sát mép ô vật phẩm, phòng 3 bé, kết quả kiểm mới nhất.
 - Chia ca kiểm thành 1.0.3 và 1.0.4, có kế hoạch chạy theo lô cho 1.0.3.
 - Ca kiểm thêm cho Phép Kích Phép và bản lưu; bảng kết quả mới nhất của từng ca 1.0.3; lịch 1.0.3 nay 543 ca chặn

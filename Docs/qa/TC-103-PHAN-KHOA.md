@@ -1,5 +1,5 @@
 # TC · 1.0.3 Phần chưa mở: hiện khoá, mờ, không màu · AC-103K
-Phiên bản: v1.06 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-338 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
+Phiên bản: v1.07 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-338 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
 
 Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `1c922ff5`: `US-103-PHAN-KHOA.md` v1.00, PD-1146..1151 (cập nhật tới v1.03 @ `e97610fe`, PD-1154..1166). Chuẩn là US. Mã chỉ để đối chiếu: `origin/wip/103-next` @ `8176ff6d` (trước khi dựng); không lấy mã `feat/103-locked-cards` làm chuẩn.
 
@@ -70,7 +70,7 @@ Tầng chạy: Đơn vị 7, Một máy 70, Nhiều máy 17, Mắt người 4, M
 | TC-103K-2-2-1 | AC-103K-2-2 | L1–L4 | hàm chọn trò: giá trị đã lưu = `gate`, `lamp`, `quiz`, `coop`, mã lạ, rỗng; cờ tắt | gọi hàm chọn | không thẻ khoá nào được chọn; chọn về 🌀; ✔ và 🚀 chạy 🌀, không bao giờ vào ván của trò khoá | VM | High | Đơn vị | 1 | CHẶN |
 | TC-103K-2-2-2 | AC-103K-2-2 | L1–L3 | bé vừa chơi trò giữ bằng `?gate` (lựa chọn còn trong phiên phòng); tải lại không tham số | mở lại phòng, bấm ✔ rồi 🚀 | không thẻ khoá nào được chọn; chọn về 🌀; ✔ và 🚀 chạy 🌀, không bao giờ vào ván của trò khoá | ES | High | Nhiều máy | 6 | CHẶN |
 | TC-103K-2-2-3 | AC-103K-2-2 | L1–L3 | 🔁 chơi lại: chủ phòng có công tắc rời ở bảng thắng / thua, quyền sang máy không công tắc; và nhánh chơi một mình (không còn phòng) | ở máy nhận quyền bấm 🔁; rồi bấm «Về làng» (đội đủ cờ: cả đội vào Làng chung, K-251227-223) và mở lại bảng chọn trò | không vào được ván trò khoá bằng 🔁; nút 🔁 mờ hoặc đưa về chỗ chọn trò với 🌀; không treo bảng; nếu quyền sang vì đội trưởng mất sóng (PD-1192): trong hạn giữ chỗ 150 s bạn «⏳ Chờ đội trưởng…», 🚪 bấm được; ≤ 170 s thì bạn đang nối ở chỗ nhỏ nhất lên đội trưởng và có nút đi tiếp (TC-103B-7-1) | ES | High | Nhiều máy | 8 | CHẶN |
-| TC-103K-2-2-4 | AC-103K-2-2 | L1–L4 | ván tiếp: xong ván 📜 / 🌀 / 🔦, sảnh dựng lại; đổi chủ phòng sang máy có lựa chọn cũ là trò khoá | xem trò đang chọn, bấm 🚀 | không thẻ khoá nào được chọn; chọn về 🌀; ✔ và 🚀 chạy 🌀, không bao giờ vào ván của trò khoá | ES | High | Nhiều máy | 6 | CHẶN |
+| TC-103K-2-2-4 | AC-103K-2-2 | L1–L4 | ván tiếp: xong ván 📜 / 🌀 / 🔦, sảnh dựng lại; đổi chủ phòng sang máy có lựa chọn cũ là trò khoá **Bản 1.0.4 (PD-1217):** đường bấm thật là «Cùng bạn» từ làng chung (AC-102A-4-10); mở sảnh bằng lệnh `openJourneys()` không được ghi Đạt thay | xem trò đang chọn, bấm 🚀 | không thẻ khoá nào được chọn; chọn về 🌀; ✔ và 🚀 chạy 🌀, không bao giờ vào ván của trò khoá | ES | High | Nhiều máy | 6 | CHẶN |
 | TC-103K-2-2-5 | AC-103K-2-2 | L1–L4 | mời vào: bé mới vào phòng đang mở (qua danh sách phòng và mã / mật khẩu) sau khi phòng từng chọn trò khoá bằng công tắc rồi chủ có công tắc rời | vào phòng, thành chủ nếu là người còn lại | không thẻ khoá nào được chọn; chọn về 🌀; ✔ và 🚀 chạy 🌀, không bao giờ vào ván của trò khoá; khách thấy đúng trò chủ chọn, không thẻ lạ | ES | High | Nhiều máy | 7 | CHẶN |
 | TC-103K-2-2-6 | AC-103K-2-2 | L1–L5 | màn Hành trình: Chơi cùng, thẻ tiếp tục ván dở, bảng nhiệm vụ Làng, biểu tượng giữa Làng, nút Chơi cùng ở bảng Tạm dừng | đi từng lối tới sảnh / ván | không lối nào đặt sẵn hay khởi chạy trò khoá, vùng nhiệm vụ khoá | ES | High | Một máy | 10 | CHẶN |
 | TC-103K-2-2-7 | AC-103K-2-2 | L1–L5 | đường dẫn cũ: dấu trang có tham số lạ / cũ (`?md=gate`, `?mode=quiz`, `?gate=0`), lượt chơi dở lưu từ bản có công tắc | mở app bằng từng đường, bấm vào tiếp | tham số lạ không mở trò; `?gate=0` là TẮT: thẻ khoá (PD-1161); lượt dở của trò khoá không vào lại được, app không lỗi | ES | High | Một máy | 7 | CHẶN |
@@ -207,3 +207,4 @@ grep '^| TC-103K' Docs/qa/TC-103-PHAN-KHOA.md | awk -F'|' '{print $2}' | sort | 
 - v1.04 (2027-01-02, K-260101-372, June): K-2-2-3 gắn «chờ 379».
 - v1.05 (2027-01-02, K-260101-387, June): K-2-2-3 nối PD-1192; K-5-1-9 thử ở 🌀 (ghi chú K-350).
 - v1.06 (2027-01-02, K-260101-434, June): K-2-2-3 theo K-251227-223.
+- v1.07 (2027-01-03, K-260101-472, June): K-2-2-4 dời 1.0.4 (PD-1217).
