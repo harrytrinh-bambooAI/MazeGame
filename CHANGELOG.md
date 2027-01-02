@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (bản 1.0.3): bộ đo cân bằng dùng đúng luật hệ trong game, đo được tới 6 bé và tự chấm từng mục Đạt / Không đạt; game không đổi (K-260101-306).
 - Sửa lỗi: lướt đánh và Sấm Rền lên trùm giờ ăn thưởng bộ đồ theo hệ như mọi đòn khác (chỉ khi ván bật hệ; công tắc còn tắt nên game chưa đổi) (K-260101-304).
 - Nội bộ (bản 1.0.3, bật hệ): khi ván bật hệ, quái có vòng màu dưới chân và hình hệ trên đầu (bản thường và bản 3D), đứng yên, mỗi hệ một hình. Công tắc hệ vẫn tắt, game không đổi (K-260101-305).
 - Nội bộ (bản 1.0.3, bật hệ): cả phòng cùng bật hoặc cùng tắt hệ; máy thiếu thì cả ván chơi như cũ; vào giữa ván, tải lại, đổi chủ phòng đều theo ván đang chạy. Công tắc hệ vẫn tắt, game không đổi (K-260101-305).
