@@ -13,6 +13,7 @@ const win = (page: Page, n: number, roles: readonly string[] = ROLES) =>
   page.evaluate(
     async ([n, roles]) => {
       const app = window.__mca!.app as unknown as { store: { set(p: unknown): void; get(): { charId: string } }; lobbySess: unknown };
+      await import('/src/ui/lobby.tsx' as string); // như ván thật: lobby.css đã nạp từ sảnh
       const { roleBadges } = await import('/src/party/roleBadge.ts' as string);
       const { teamCard } = await import('/src/party/teamCard.ts' as string);
       const { speech } = await import('/src/app/speech.ts' as string);
@@ -81,7 +82,7 @@ for (const vp of [
     });
 
     test('AC-103H-1-5/-8/-9/-2-8 · một bé / bản cũ không có hàng; giảm chuyển động đứng yên; tắt tiếng không đọc', async ({ page }) => {
-      await win(page, 1);
+      await win(page, 1, []); // một bé: teamRoles (cổng ≥ 2 bé) trả null nên bảng thắng không nhận huy hiệu
       await expect(page.getByTestId('victory')).toBeVisible();
       await expect(page.getByTestId('vic-roles')).toHaveCount(0);
       expect(await page.getByTestId('victory').textContent()).not.toMatch(/rủ bạn/i);
@@ -92,7 +93,8 @@ for (const vp of [
       await win(page, 3);
       await expect(page.locator('.vic-role')).toHaveCount(3);
       expect(await page.getByTestId('vic-roles').evaluate((e) => e.getAnimations({ subtree: true }).length)).toBe(0);
-      await page.evaluate(async () => ((await import('/src/app/speech.ts' as string)).speech.volume = 0));
+      // Tắt tiếng bằng cài đặt: AudioDirector đặt lại speech.volume theo cài đặt mỗi khi store đổi.
+      await page.evaluate(() => (window.__mca!.app as unknown as { updateSettings(p: unknown): void }).updateSettings({ muted: true }));
       await page.getByTestId('vic-role-2').tap();
       expect(await page.evaluate(() => (window as unknown as { said: string[] }).said)).toEqual([]);
       await expect(page.getByTestId('vic-role-2')).toContainText('Dẫn Đường');
