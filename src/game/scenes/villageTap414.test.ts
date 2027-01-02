@@ -61,7 +61,7 @@ describe('T-7 · chạm vào bạn đứng trên bệ', () => {
   afterAll(() => vi.unstubAllGlobals());
 
   /** Cảnh Làng chung: bạn ghế 1 đứng giữa bệ; toạ độ trang = toạ độ thế giới. */
-  function tap(at: { x: number; y: number }, { mates = 1, party6 = false, ms = 100 } = {}) {
+  function tap(at: { x: number; y: number }, { mates = 1, party6 = false, ms = 100, button = 0 } = {}) {
     for (const k of Object.keys(L)) delete L[k];
     const canvas = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 2000 }) };
     const opened: string[] = [];
@@ -83,7 +83,7 @@ describe('T-7 · chạm vào bạn đứng trên bệ', () => {
     s.openPlaza = () => opened.push('Hành trình');
     s.watchMateTaps();
     s.watchPlazaTaps();
-    const ev = (timeStamp: number) => ({ target: canvas, pointerId: 1, clientX: at.x, clientY: at.y, timeStamp });
+    const ev = (timeStamp: number) => ({ target: canvas, pointerId: 1, clientX: at.x, clientY: at.y, timeStamp, button });
     const down = ev(0), up = ev(ms);
     for (const f of L['pointerdown'] ?? []) f(down);
     for (const f of L['pointerup'] ?? []) f(up);
@@ -93,5 +93,9 @@ describe('T-7 · chạm vào bạn đứng trên bệ', () => {
   it('trúng bạn trên bệ: chỉ mở thẻ bạn', () => expect(tap({ x: PLAZA.x, y: PLAZA.y })).toEqual(['bạn']));
   it('tổ 6, nhiều bạn chồng trên bệ: chỉ mở danh sách bạn', () => expect(tap({ x: PLAZA.x, y: PLAZA.y }, { mates: 2, party6: true })).toEqual(['danh sách bạn']));
   it('chạm chỗ trống trên bệ: vẫn mở Hành trình', () => expect(tap({ x: PLAZA.x + 80, y: PLAZA.y + 80 })).toEqual(['Hành trình']));
+  it.each([1, 2])('chuột giữa / chuột phải (nút %i) không mở gì, trúng bạn hay trúng bệ (TC-103L-2-2-3)', (button) => {
+    expect(tap({ x: PLAZA.x, y: PLAZA.y }, { button })).toEqual([]);
+    expect(tap({ x: PLAZA.x + 80, y: PLAZA.y + 80 }, { button })).toEqual([]);
+  });
   it('một mình trong phòng (không có bạn): vẫn mở Hành trình', () => expect(tap({ x: PLAZA.x, y: PLAZA.y }, { mates: 0 })).toEqual(['Hành trình']));
 });

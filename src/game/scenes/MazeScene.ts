@@ -851,7 +851,7 @@ export class MazeScene extends Phaser.Scene {
   private watchPlazaTaps() {
     const downs = new Map<number, { x: number; y: number; t: number }>();
     const down = (e: PointerEvent) => {
-      if (e.target === this.game.canvas || (e.target instanceof Element && e.target.classList.contains('tj-zone'))) downs.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.timeStamp });
+      if (!e.button && (e.target === this.game.canvas || (e.target instanceof Element && e.target.classList.contains('tj-zone')))) downs.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.timeStamp });
     };
     const up = (e: PointerEvent) => {
       const q = downs.get(e.pointerId);
@@ -1076,7 +1076,7 @@ export class MazeScene extends Phaser.Scene {
   /** Nghe chạm nhanh lên canvas / vùng cần ảo (lớp DOM che nửa trái màn). Trả hàm hủy; scene tắt thì tự hủy. */
   private watchMateTaps(): () => void {
     let d: { id: number; x: number; y: number; t: number } | null = null;
-    const ok = (e: PointerEvent) => e.target === this.game.canvas || (e.target instanceof Element && e.target.classList.contains('tj-zone'));
+    const ok = (e: PointerEvent) => !e.button && (e.target === this.game.canvas || (e.target instanceof Element && e.target.classList.contains('tj-zone')));
     const down = (e: PointerEvent) => {
       d = ok(e) ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp } : null;
     };
