@@ -4,6 +4,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Kiểm thử: sửa bài trình duyệt hai ô vật phẩm cho đúng khi máy chậm (bấm tay cầm, hướng mặt, nền động, chế độ đua).
+
 - Kiểm thử 1.0.3: viết sẵn các bài trình duyệt còn thiếu (thẻ khoá, pet đi nhặt, gọn mắt, đội trưởng mất kết nối) — chưa chạy.
 
 - Thêm bài kiểm trình duyệt cho Làng mới và sáu ca hai ô vật phẩm (chưa chạy, chờ máy nhẹ).

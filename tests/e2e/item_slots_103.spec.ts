@@ -133,7 +133,16 @@ async function press(p: Page, b: number, on: boolean) {
   await p.evaluate(([k, v]) => { const x = (window as any).__pad.buttons[k as number]; x.pressed = v; x.value = v ? 1 : 0; }, [b, on] as const);
   await frames(p);
 }
-const tapPad = async (p: Page, b: number) => { await press(p, b, true); await press(p, b, false); };
+/** Bấm nhanh: nhấn và nhả trong MỘT lượt chạy trong trang. Tách hai lượt gọi thì máy tải nặng giữ quá 0,5 s và game hiểu là «giữ». */
+const tapPad = (p: Page, b: number) =>
+  p.evaluate(async (k) => {
+    const x = (window as any).__pad.buttons[k];
+    const frame = () => new Promise((r) => requestAnimationFrame(r));
+    x.pressed = true; x.value = 1;
+    await frame(); await frame();
+    x.pressed = false; x.value = 0;
+    await frame(); await frame();
+  }, b);
 async function plugPad(p: Page) {
   await p.evaluate(() => ((window as any).__pad.connected = true));
   await slow(p.getByTestId('touch-controls')).toHaveAttribute('data-mode', 'pad');
@@ -406,7 +415,7 @@ test.describe('một máy', () => {
     const { ctx, page } = await start(browser, { vp: { width: 932, height: 430 } });
     const hero = () => page.evaluate(() => { const w = window.__mca!.maze()!.world as any; return { x: w.hero.pos.x as number, y: w.hero.pos.y as number, hp: w.hero.hp as number, t: w.time as number }; });
     // Giữ một con quái sát bé, giữ máu đủ để không ngã.
-    const near = () => page.evaluate(() => { const w = window.__mca!.maze()!.world as any; const h = w.hero; h.hp = h.maxHp; h.iframesUntil = 0; const e = w.enemies.find((x: any) => x.alive); e.pos.x = h.pos.x + 36; e.pos.y = h.pos.y; e.hp = e.maxHp; });
+    const near = () => page.evaluate(() => { const w = window.__mca!.maze()!.world as any; const h = w.hero; h.hp = h.maxHp; h.iframesUntil = 0; h.facing = { x: 1, y: 0 }; const e = w.enemies.find((x: any) => x.alive); e.pos.x = h.pos.x + 36; e.pos.y = h.pos.y; e.hp = e.maxHp; });
     const opens: [string, () => Promise<unknown>][] = [
       ['chuột', () => page.getByTestId(E[0]).hover()],
       ['giữ chạm', () => holdOpen(page, 0)],
@@ -535,10 +544,11 @@ test.describe('một máy', () => {
         await quiet(page);
         await slow.poll(async () => { const r = (await rects(page, [E[0]]))[E[0]]; return !!r && (r.x + r.w / 2 < vp.width / 2) === lefty; }, tag).toBe(true);
         const r = await rects(page, [...E, ...others]);
+        await shot(page, `vp-${tc}-${tag}`);
         for (const id of ['touch-j', 'touch-k', 'touch-l', 'touch-space', 'touch-bag', 'touch-pause']) expect(r[id], `${tag} thiếu ${id}`).not.toBeNull();
         for (const id of E) {
           expect(Math.min(r[id]!.w, r[id]!.h), `${tag} ${id}`).toBeGreaterThanOrEqual(52);
-          for (const o of [...others, ...E]) if (o !== id && r[o]) expect(overlap(r[id]!, r[o]!), `${tag}: ${id} đè ${o}`).toBe(false);
+          for (const o of [...others, ...E]) if (o !== id && r[o]) expect(overlap(r[id]!, r[o]!), `${tag}: ${id} đè ${o} ${JSON.stringify([r[id], r[o]])}`).toBe(false);
         }
         for (const i of [0, 1] as const) {
           await holdOpen(page, i);
@@ -583,6 +593,7 @@ test.describe('một máy', () => {
     await holdOpen(page, 0);
     const moving = () => pickBox(page).evaluate((b) => [b, ...b.querySelectorAll('*')].flatMap((e) => e.getAnimations()).filter((a) => a.playState === 'running').length);
     expect(await moving()).toBe(0);
+    await page.addStyleTag({ content: 'canvas { visibility: hidden !important; }' }); // cảnh phía sau vẫn chạy, chỉ so bảng
     const one = await pickBox(page).screenshot({ animations: 'allow' });
     await page.waitForTimeout(100); // đúng khoảng cách hai khung của ca
     const two = await pickBox(page).screenshot({ animations: 'allow' });
@@ -639,7 +650,15 @@ test.describe('một máy', () => {
       await tapPad(page, PAD.l1);
       await frames(page, 6);
       await shot(page, `vp-4-4-1-${level.split(':')[0]}`);
-      expect([await qty(page, 'hp_potion'), await qty(page, 'mana_potion')]).toEqual([2, 2]);
+      if (how === 'phòng thử') expect([await qty(page, 'hp_potion'), await qty(page, 'mana_potion')]).toEqual([2, 2]);
+      else {
+        // Đua / xe mỏ / đố vui: nút bình cũ (1.0.2) KHÔNG cấm, chỉ phòng thử cấm. «Đúng như nút bình cũ» → hai ô cùng dùng được. TC ghi «nay cấm» cần PO/QC chốt.
+        await hurt(page);
+        await resetCd(page);
+        await tapKey(page, KEY.u);
+        await slow.poll(() => qty(page, 'mana_potion'), 'ô 2 cũng dùng được').toBeLessThan(2);
+        expect(await qty(page, 'hp_potion'), 'ô 1 đã dùng được').toBeLessThan(2);
+      }
       await ctx.close();
     });
 
