@@ -59,6 +59,17 @@ export class MemoryStorage implements StorageAdapter {
   }
 
   async exportData(): Promise<SaveData> {
+    return this.snapshot();
+  }
+
+  async rewrite(next: (current: SaveData) => SaveData | undefined) {
+    const data = next(this.snapshot()); // đọc và ghi liền nhau, không `await` ở giữa
+    if (!data) return false;
+    await this.replaceAll(data);
+    return true;
+  }
+
+  private snapshot(): SaveData {
     const out = emptySaveData();
     for (const s of STORE_NAMES) (out[s] as unknown[]) = this.all(s);
     return out;

@@ -36,6 +36,8 @@ async function rig(page: Page) {
     app.cmd = (t: string, p: unknown) => (t === 'inventory.useConsumable' && w.__potion++, orig(t, p));
   });
   await lowHp(page, 0.2);
+  // Đủ bình: hết bình thì ô chỉ mờ, không có vòng hồi để soát.
+  await page.evaluate(async () => { const app = window.__mca!.app as any; await app.service.dispatch({ type: 'dev.grant', charId: app.store.get().charId, requestId: crypto.randomUUID(), stacks: { 'use:hp_potion': 3, 'use:mana_potion': 3 } }); });
 }
 const used = (page: Page) => page.evaluate(() => (window as any).__potion as number);
 const cdLeft = (page: Page) => page.evaluate(() => (window.__mca!.maze() as any).potionCdFrac() as number);
@@ -55,12 +57,13 @@ for (const vp of [
       await potion.tap();
       await expect(potion).toHaveClass(/cooling/, { timeout: 8000 });
       const t0 = Date.now();
-      // K-260101-363: ô 2 mặc định cũng là bình → cùng vòng hồi, bấm vào không dùng thêm.
+      // PD-1195: lượt chờ theo loại bình — ô 2 (năng lượng) không có vòng hồi, uống được khi máu đang chờ.
       const second = page.getByTestId('touch-lantern');
-      await expect(second).toHaveClass(/cooling/, { timeout: 8000 });
+      await expect(second).not.toHaveClass(/cooling/);
       await page.evaluate(() => { const h = (window.__mca!.maze() as any).world.hero; h.mana = 0; });
       await second.tap();
-      expect(await used(page)).toBe(1);
+      await expect.poll(() => used(page)).toBe(2);
+      await expect(second).toHaveClass(/cooling/, { timeout: 8000 });
       const cd = await potion.evaluate((el) => parseInt((el as HTMLElement).style.getPropertyValue('--cd')));
       expect(cd).toBeGreaterThan(300);
       await page.screenshot({ path: `${OUT}/cooling-${tag}${slow ? '-slow' : ''}.png` });
@@ -114,7 +117,7 @@ test.describe('khách chơi chung', () => {
   test.afterEach(closeAll);
   test.afterAll(stopRelay);
 
-  test('K-367 · khách uống ô 1 → cả hai ô hồi, bấm dồn không trừ thêm, chủ phòng nhận một lần; hết hồi uống lại được', async ({ browser }) => {
+  test('K-367 · khách: mỗi loại bình một lượt chờ, bấm dồn không trừ thêm, chủ phòng nhận mỗi loại một lần; hết hồi uống lại được', async ({ browser }) => {
     test.setTimeout(600_000);
     const A = await player(browser, 'Bơ');
     const B = await player(browser, 'Sữa');
@@ -140,18 +143,18 @@ test.describe('khách chơi chung', () => {
     await hurt();
     await e1.tap();
     await expect(e1).toHaveClass(/cooling/, { timeout: 30_000 });
-    await expect(e2).toHaveClass(/cooling/, { timeout: 30_000 });
+    await expect(e2).not.toHaveClass(/cooling/); // PD-1195: uống máu không khoá năng lượng
     for (let i = 0; i < 10; i++) {
       await hurt();
       await (i % 2 ? e1 : e2).tap();
     }
-    expect(await left()).toEqual([hp! - 1, mana]);
-    expect(drinks()).toBe(1);
+    await expect.poll(left, { timeout: 30_000 }).toEqual([hp! - 1, mana! - 1]);
+    expect(drinks()).toBe(2);
     await page.waitForFunction(() => (window.__mca!.maze() as any).potionCdFrac() === 0, null, { timeout: 120_000, polling: 250 });
     await hurt();
     await expect(e1).not.toHaveClass(/cooling/);
     await e1.tap();
-    await expect.poll(left, { timeout: 30_000 }).toEqual([hp! - 2, mana]);
-    await expect.poll(drinks, { timeout: 30_000 }).toBe(2);
+    await expect.poll(left, { timeout: 30_000 }).toEqual([hp! - 2, mana! - 1]);
+    await expect.poll(drinks, { timeout: 30_000 }).toBe(3);
   });
 });
