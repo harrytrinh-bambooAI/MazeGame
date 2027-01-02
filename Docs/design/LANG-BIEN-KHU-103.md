@@ -1,4 +1,4 @@
-Phiên bản: v1.00 · 2027-01-02
+Phiên bản: v1.01 · 2027-01-02
 
 # Design spec — Làng: lối sáng, thảm, biển khu · #60 (1.0.3)
 Mẫu: mẫu design_spec v1.01 (giữ dòng này; `scripts/check_design_spec.py` dựa vào đây để kiểm)
@@ -7,6 +7,8 @@ Thẻ K-260101-298 · (Designer) Heather (DES-2).
 - Nguồn: `US-103-GON-MAT.md` v1.01 mục 5; PD-1129; `UX-REVIEW-093.md` UX-13; `npcs.json`, `regions.json`, `sim/village.ts`, `classPad.ts` ở `wip/103-next` @ `0b503959`.
 - Xong khi: dựng đúng ảnh mẫu `.claude/boards/K-298/60-*`; ca TC-103G-60-2-1 đối chiếu bảng ở mục 5.
 - Ngoài phạm vi: đổi ô tường, ô đi, chỗ đứng NPC, cổng; ngày đêm; hình NPC.
+
+**v1.01:** sàn, biểu tượng giữa làng và năm lối nay theo `LANG-NEN-5-VUNG-103.md`. Chỗ bị thay ở tệp này: màn V1 Lối sáng (một lối → năm lối), bảng điểm gấp, ô biển Đổi Nghề, màu lòng thảm. Khu, biển, màu khu và nhãn NPC giữ nguyên.
 
 **Khi lệch nhau:** spec này thắng ảnh mẫu. Ảnh ghép từ hình thật của game bằng công cụ vẽ, chưa phải ảnh chụp game. US giao Designer lập danh sách khu: 12 khu, phủ đủ 15 NPC có chỗ đứng và Bệ Đổi Nghề.
 
@@ -52,7 +54,7 @@ Thẻ K-260101-298 · (Designer) Heather (DES-2).
 | Hướng dẫn | `sign_help` | sách sáng, lấy từ `help` | #7FE0C2 | 6,13 | 6, 13, 4, 2 | Kỹ sư Lan (8,13) |
 | Tự bán | `sign_bag` | túi vàng có tia, lấy từ `tb_quicksell` | #8FA8FF | 3,9 | 3, 9, 4, 2 | Robot Bin (5,9) |
 | Bệ Đồng Hành | `sign_pet` | vuốt pha lê, lấy từ `pet` | #C08BFF | 20,12 | 19, 12, 2, 3 | Bệ Đồng Hành (20,14) |
-| Bệ Đổi Nghề | `sign_class` | mặt nạ và vòng đổi, lấy từ `switch_player` | #3E8BFF | 18,11 | 15, 12, 3, 2 | Bệ Đổi Nghề (16,12) |
+| Bệ Đổi Nghề | `sign_class` | mặt nạ và vòng đổi, lấy từ `switch_player` | #3E8BFF | 18,12 | 15, 12, 3, 2 | Bệ Đổi Nghề (16,12) |
 | Rừng Đom Đóm | `sign_forest` | cây hai tầng, **vẽ mới** | #9BFF3C | 7,2 | 7, 2, 5, 2 | Gấu Rêu (10,2) |
 | Mỏ Pha Lê | `sign_crystal_mine` | cụm tinh thể, **vẽ mới** | #2DE2FF | 19,8 | 19, 6, 5, 4 | Cua Xe Khoan (22,6), Thợ mỏ Đá (22,9) |
 | Đầm Lầy Sương | `sign_mist_swamp` | nấm thép, **vẽ mới** | #FF6FB5 | 23,13 | 16, 15, 3, 2 và 22, 13, 4, 4 | Bà Sậy (17,16), Miên (23,16), Nấm Lò Phản Ứng (25,15) |
@@ -61,13 +63,7 @@ Thẻ K-260101-298 · (Designer) Heather (DES-2).
 
 Mọi số là ô (1 ô = 64). Chân biển đặt ở **giữa cạnh dưới** của ô, tức `x = tx·64 + 32`, `y = ty·64 + 64`, gốc hình (0,5; 1).
 
-| Cổng | Các điểm gấp của lối (ô) |
-|---|---|
-| Rừng Đom Đóm (13,1) | (13,11) → (15,11) → (15,2) → (13,2) |
-| Mỏ Pha Lê (25,8) | (13,11) → (15,11) → (15,10) → (24,10) → (24,8) |
-| Đầm Lầy Sương (20,17) | (13,11) → (13,17) → (19,17) |
-| Thành Cổ Bánh Răng (6,17) | (13,11) → (11,11) → (11,17) → (7,17) |
-| Lâu Đài Nhật Nguyệt (1,8) | (13,11) → (2,11) → (2,8) |
+Điểm gấp của năm lối: bảng ở mục 5.3 của `LANG-NEN-5-VUNG-103.md` (v1.01 bỏ bảng cũ ở đây để không có hai nguồn).
 
 Điểm gấp là tâm ô. Lối nối các điểm bằng đoạn thẳng, góc bo tròn.
 
@@ -108,4 +104,5 @@ Atlas `props_village` (bundle `core`, kiểu tile như `props_hold`): 15 khung, 
 Đã đọc US, PD, mã Làng, và dựng lại cả Làng từ hình thật. Máy soát vị trí: 12 khu, **0 lỗi** (thảm không phủ tường, không chồng nhau; tấm biển không chạm nhãn hay biển khác; lối không qua tường, NPC, chân biển). Hình dịch vụ lấy từ icon đang dùng ở bản đồ nhỏ và Balo để bé gặp lại đúng hình; năm vùng chưa có hình nên vẽ mới. Phương án khác: biển treo trên đầu NPC; bỏ vì cao 3 ô, che NPC hàng trên. Khung game thật có thể lệch do máy quay trượt theo bé; chưa chạy trong trình duyệt. Tin cậy: khá (80 %).
 
 ## Lịch sử
+- v1.01 · 2027-01-02 · (Designer) Heather · lối, sàn, giữa làng chuyển sang `LANG-NEN-5-VUNG-103.md`; biển Đổi Nghề xuống ô (18,12); lòng thảm đậm hơn (#3A3E50) cho NPC rõ; K-260101-324.
 - v1.00 · 2027-01-02 · (Designer) Heather · bản đầu, K-260101-298.
