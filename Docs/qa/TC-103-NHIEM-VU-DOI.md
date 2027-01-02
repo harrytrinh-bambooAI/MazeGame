@@ -1,9 +1,9 @@
 # TC · 1.0.3 nhiệm vụ đội (Xe Mỏ, huy hiệu vai, ba vùng) · AC-103M, 103H, 103N
-Phiên bản: v1.00 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-268 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
+Phiên bản: v1.01 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-268 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
 
-Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `7dd76732`: `US-103-XE-MO.md` v1.01, `US-103-HUY-HIEU-VAI.md` v1.01, `US-103-NHIEM-VU-DOI-3-VUNG.md` v1.01, `TECH-103-NHIEM-VU-DOI.md` v1.00, `PO-DECISIONS.md` (PD-1066..1097). Mẫu: `TC-102-GIU-CONG.md` @ `a4fbd582`.
+Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `7dd76732`: `US-103-XE-MO.md` v1.01, `US-103-HUY-HIEU-VAI.md` v1.01, `US-103-NHIEM-VU-DOI-3-VUNG.md` v1.01, `TECH-103-NHIEM-VU-DOI.md` v1.00, `PO-DECISIONS.md` (PD-1066..1097). Mẫu: `TC-102-GIU-CONG.md` @ `a4fbd582`. Ca `TC-103M-1-6-*`, `TC-103N-1-6-*` (v1.01) theo `@ 0ba38d21`: `US-103-XE-MO.md` v1.02, `US-103-NHIEM-VU-DOI-3-VUNG.md` v1.02, PD-1100, 1109.
 
-109 TC · ưu tiên High 89 / Medium 18 / Low 2 · cách: VS 13, VM 42, ES 41, TB 13 · tầng: L1 28, L2 25, L3 2, L4 54 · AC 78 / 78
+116 TC · ưu tiên High 93 / Medium 21 / Low 2 · cách: VS 13, VM 42, ES 45, TB 16 · tầng: L1 28, L2 25, L3 2, L4 61 · AC 80 / 80
 
 ## 0. Quy ước
 
@@ -23,6 +23,9 @@ Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `7dd76732`: `US-103-XE-MO.md
 | TC-103M-1-3-1 | AC-103M-1-3 | đội trưởng chưa mở Mỏ, khách đã mở | TB: chạm thẻ nhiệm vụ đội | 0 nút Mỏ, 0 chữ «sắp có», 0 nút mờ; khách không kéo được vùng Mỏ vào phòng | TB | High | L4 | N4 |
 | TC-103M-1-4-1 | AC-103M-1-4 | khách cấp 1, chưa mở Mỏ; đội trưởng chọn Xe Mỏ | ES: chơi tới xong; đọc bản lưu khách trước / sau | Khách vào được, làm được vai, nhận EXP + vàng nhiệm vụ đúng 1 lần; vùng Mỏ vẫn khoá ở bản lưu khách | ES | High | L4 | N14 |
 | TC-103M-1-5-1 | FC-103M-1-5 | cờ coop tắt | VS golden + bitparity; ES: mở bảng nhiệm vụ Mỏ, tạo phòng, chơi 1 nhiệm vụ Mỏ cũ | Không thấy Xe Mỏ; nhiệm vụ cũ chạy tới kết quả; golden 0 bit đổi | VS | High | L1 | N5 |
+| TC-103M-1-6-1 | AC-103M-1-6 | cờ coop bật; đội trưởng đã mở Rừng + Mỏ, chọn Xe Mỏ ở sảnh; bật tiếng; 667×375 (`&sa=0,59,21,59`) và 932×430 | ES: chạm ba hình, đóng; chạm 🔊; ghi thứ tự tiếng và chụp | Màn phóng to đúng ba hình cách chơi của Xe Mỏ (không phải hình Hai Đèn), không thẻ to; in «Xe Mỏ Hộ Tống» và «Bạn mở đường ray, bạn canh đường, rồi cùng đưa xe đi!»; đọc tên trước, câu sau; không cuộn dọc ở 667×375 và 932×430; 0 lỗi console | ES | High | L4 | N4, N6, N12, N14 |
+| TC-103M-1-6-2 | AC-103M-1-6 | như TC-103M-1-6-1 nhưng tắt tiếng | TB: chạm ba hình và 🔊 | Không có tiếng; tên và câu giới thiệu vẫn in đủ, đọc được ở 667×375; 0 lỗi console | TB | Medium | L4 | N4, N6, N12 |
+| TC-103M-1-6-3 | AC-103M-1-6 | đội trưởng đã mở Rừng + Mỏ; có ảnh màn phóng to «Hai Đèn» của bản trước thay đổi | TB: chọn Rừng, mở màn phóng to; chọn Mỏ, mở; chọn lại Rừng, mở; so ảnh | «Hai Đèn» giữ hình, tên, câu, tiếng như cũ; không còn hình / câu của Xe Mỏ sau khi đổi về Rừng | TB | Medium | L4 | N4, N6 |
 | TC-103M-2-1-1 | AC-103M-2-1 | 2 bé, Xe Mỏ | VM `coopMine`: đọc vai theo ghế; ghế 2 chạm 2 ghi ray, ghế 1 chạm 2 mốc canh, rồi đúng vai làm | Ghế 1 = 🚩, ghế 2 = 👀; chạm sai vai: trạng thái và đếm không đổi; đúng vai: 2/2 và 2/2 | VM | High | L1 | N5 |
 | TC-103M-2-1-2 | AC-103M-2-1 | 2 máy; lặp với giảm chuyển động | ES: ghế 2 chạm ghi ray; quan sát cả 2 máy | Vật rung nhẹ chỉ trên máy bé chạm; giảm chuyển động: 0 rung; không gửi trạng thái đổi | ES | Medium | L4 | N8, N14 |
 | TC-103M-2-2-1 | AC-103M-2-2 | 2 bé, s1 xong 2/2, s2 mới 1/2 | ES: cả 2 đứng cạnh xe 10 s | Xe đứng yên; khung mục tiêu chỉ còn dòng s2 đang mở (và không có dòng s3) | ES | High | L4 | N14 |
@@ -86,6 +89,10 @@ Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `7dd76732`: `US-103-XE-MO.md
 | TC-103N-1-3-1 | AC-103N-1-3 | khách cấp 1 chưa mở vùng; cả 3 vùng | ES: chơi xong Cầu Gãy; VM 2 vùng còn lại | Khách vào, làm được, nhận thưởng; vùng không mở khoá cho khách | ES | High | L4 | N15 |
 | TC-103N-1-4-1 | AC-103N-1-4 | 1 bé, không phòng, 3 nhiệm vụ | ES: mở từ bảng nhiệm vụ | Vào được cả 3 mà không cần phòng | ES | High | L4 | N7, N15 |
 | TC-103N-1-5-1 | FC-103N-1-5 | cờ coop tắt | VS golden + TB: bảng, tạo phòng, nhiệm vụ cũ | Không thấy 3 nhiệm vụ; golden 0 bit đổi | VS | High | L1 | N9 |
+| TC-103N-1-6-1 | AC-103N-1-6 | cờ coop bật; đội trưởng đã mở vùng, chọn «Cầu Gãy» ở sảnh; bật tiếng; 667×375 (`&sa=0,59,21,59`) và 932×430 | ES: đổi từ nhiệm vụ khác sang nhiệm vụ này; chạm ba hình, đóng; chạm 🔊; ghi thứ tự tiếng và chụp | Đúng ba hình cách chơi của «Cầu Gãy» (không lẫn hình nhiệm vụ vừa chọn trước), không thẻ to; in «Cầu Gãy» và «Bạn thắp đèn, bạn giữ chốt cầu, rồi cùng đóng cổng quái.»; đọc tên trước, câu sau; không cuộn dọc ở 667×375 và 932×430; 0 lỗi console | ES | High | L4 | N4, N6, N12, N15 |
+| TC-103N-1-6-2 | AC-103N-1-6 | cờ coop bật; đội trưởng đã mở vùng, chọn «Tường Đổi Chỗ» ở sảnh; bật tiếng; 667×375 (`&sa=0,59,21,59`) và 932×430 | ES: đổi từ nhiệm vụ khác sang nhiệm vụ này; chạm ba hình, đóng; chạm 🔊; ghi thứ tự tiếng và chụp | Đúng ba hình cách chơi của «Tường Đổi Chỗ» (không lẫn hình nhiệm vụ vừa chọn trước), không thẻ to; in «Tường Đổi Chỗ» và «Cùng giữ tường đứng yên. Bạn giữ then, bạn dẫn đường.»; đọc tên trước, câu sau; không cuộn dọc ở 667×375 và 932×430; 0 lỗi console | ES | High | L4 | N4, N6, N12, N15 |
+| TC-103N-1-6-3 | AC-103N-1-6 | cờ coop bật; đội trưởng đã mở vùng, chọn «Gương Nhật Nguyệt» ở sảnh; bật tiếng; 667×375 (`&sa=0,59,21,59`) và 932×430 | ES: đổi từ nhiệm vụ khác sang nhiệm vụ này; chạm ba hình, đóng; chạm 🔊; ghi thứ tự tiếng và chụp | Đúng ba hình cách chơi của «Gương Nhật Nguyệt» (không lẫn hình nhiệm vụ vừa chọn trước), không thẻ to; in «Gương Nhật Nguyệt» và «Xoay gương, thắp đèn, rồi hai bạn cùng gạt một lúc!»; đọc tên trước, câu sau; không cuộn dọc ở 667×375 và 932×430; 0 lỗi console | ES | High | L4 | N4, N6, N12, N15 |
+| TC-103N-1-6-4 | AC-103N-1-6 | tắt tiếng; lần lượt ba nhiệm vụ | TB: mỗi nhiệm vụ chạm ba hình và 🔊 | Không có tiếng; cả 3 vẫn in đúng tên và câu giới thiệu của mình; 0 lỗi console | TB | Medium | L4 | N4, N6, N12 |
 | TC-103N-2-1-1 | AC-103N-2-1 | 2 bé × 3 nhiệm vụ | VM `coopSwamp`, `coopCitadel`, `coopCastle` | Ghế 1 = vai bước `role` đầu (Đầm: 💡; Thành: ✋; Lâu: 💡), ghế 2 = vai sau (👀; 🚩; ✋); chạm sai vai không đổi; bước khác ai cũng làm | VM | High | L1 | N10, N11 |
 | TC-103N-2-2-1 | AC-103N-2-2 | Cầu Gãy 2 bé, làm 3 bước theo 3 thứ tự khác nhau | ES: 1 thứ tự; VM: 3 thứ tự | Xong ở mọi thứ tự; cổng quái còn mở thì còn sinh quái, đóng thì ngừng; cầu liền khi đủ 3 bước | ES | High | L4 | N10, N15 |
 | TC-103N-2-3-1 | AC-103N-2-3 | Tường Đổi Chỗ, neo 0, 1, 2 | VM: đếm tường đổi quanh neo; chạm mốc phòng trước khi đủ 2 neo | Tường quanh neo đã bật đứng yên như nhiệm vụ cốt truyện; mốc phòng chỉ dùng được sau 2 neo | VM | High | L1 | N10 |
@@ -185,7 +192,7 @@ Ca áp cho Xe Mỏ; ba vùng lặp bằng `TC-103N-3-*` và bài `coopDoors` (c�
 | Q-3 | US Xe Mỏ mục 2: bé nghe thoại mở đầu. Ván đội hiện không phát thoại mở đầu. Có phải làm thêm? | Giữ như nay: đội chỉ nghe thoại kết, một bé nghe cả hai; không ghi lỗi | M-2-5-1 |
 | Q-4 | US ghi «xe tới ga cuối thì màn thắng»; mã: nhận thưởng, thoại, rồi ra cổng mới tới màn thắng. Chấp nhận? | Giữ như nay (giống Hai Đèn); thưởng tính lúc bước cuối xong | M-4-1-1, H-1-1-1 |
 
-## 7. Ma trận AC ↔ TC (78 / 78, AC chưa phủ: 0)
+## 7. Ma trận AC ↔ TC (80 / 80, AC chưa phủ: 0)
 
 | AC | Số TC | Tầng | TC |
 |---|---|---|---|
@@ -194,6 +201,7 @@ Ca áp cho Xe Mỏ; ba vùng lặp bằng `TC-103N-3-*` và bài `coopDoors` (c�
 | AC-103M-1-3 | 2 | L4 | TC-103M-1-3-1, TC-103X-S-H |
 | AC-103M-1-4 | 1 | L4 | TC-103M-1-4-1 |
 | FC-103M-1-5 | 1 | L1 | TC-103M-1-5-1 |
+| AC-103M-1-6 | 3 | L4 | TC-103M-1-6-1, TC-103M-1-6-2, TC-103M-1-6-3 |
 | AC-103M-2-1 | 2 | L1, L4 | TC-103M-2-1-1, TC-103M-2-1-2 |
 | AC-103M-2-2 | 1 | L4 | TC-103M-2-2-1 |
 | AC-103M-2-3 | 1 | L1 | TC-103M-2-3-1 |
@@ -242,6 +250,7 @@ Ca áp cho Xe Mỏ; ba vùng lặp bằng `TC-103N-3-*` và bài `coopDoors` (c�
 | AC-103N-1-3 | 1 | L4 | TC-103N-1-3-1 |
 | AC-103N-1-4 | 1 | L4 | TC-103N-1-4-1 |
 | FC-103N-1-5 | 1 | L1 | TC-103N-1-5-1 |
+| AC-103N-1-6 | 4 | L4 | TC-103N-1-6-1, TC-103N-1-6-2, TC-103N-1-6-3, TC-103N-1-6-4 |
 | AC-103N-2-1 | 1 | L1 | TC-103N-2-1-1 |
 | AC-103N-2-2 | 1 | L4 | TC-103N-2-2-1 |
 | AC-103N-2-3 | 1 | L1 | TC-103N-2-3-1 |
@@ -275,18 +284,18 @@ Ca áp cho Xe Mỏ; ba vùng lặp bằng `TC-103N-3-*` và bài `coopDoors` (c�
 | N1 | 14 | M-3-7-1, M-3-7-2, M-3-7-3, M-3-7-4, M-3-8-1, N-3-7-1, N-3-7-2, B-6-1, B-6-2, X-S-D, X-C-2, X-C-H, X-C-R, X-R-H |
 | N2 | 8 | M-3-5-1, N-3-5-1, B-2-1, B-2-2, B-2-3, B-2-4, X-C-H, X-V-2 |
 | N3 | 16 | M-4-1-1, M-4-2-1, M-4-3-1, M-4-4-1, H-2-2-2, N-4-1-1, N-4-2-1, N-4-3-1, N-4-4-1, B-2-4, B-3-1, B-3-2, B-3-3, B-3-4, B-3-5, B-3-6 |
-| N4 | 10 | M-1-2-1, M-1-3-1, M-2-7-1, N-1-2-1, X-S-1, X-S-3, X-S-6, X-S-D, X-S-H, X-S-R |
+| N4 | 17 | M-1-2-1, M-1-3-1, M-2-7-1, N-1-2-1, X-S-1, X-S-3, X-S-6, X-S-D, X-S-H, X-S-R, M-1-6-1, M-1-6-2, M-1-6-3, N-1-6-1, N-1-6-2, N-1-6-3, N-1-6-4 |
 | N5 | 12 | M-1-5-1, M-2-1-1, M-2-3-1, M-2-4-1, M-2-5-1, M-2-6-1, M-2-7-1, M-2-8-1, M-3-1-1, M-3-2-1, X-B-R, X-V-2 |
-| N6 | 3 | M-2-9-1, M-2-10-1, N-2-10-1 |
+| N6 | 10 | M-2-9-1, M-2-10-1, N-2-10-1, M-1-6-1, M-1-6-2, M-1-6-3, N-1-6-1, N-1-6-2, N-1-6-3, N-1-6-4 |
 | N7 | 5 | M-1-1-1, M-4-5-1, N-1-1-1, N-1-4-1, N-4-7-1 |
 | N8 | 1 | M-2-1-2 |
 | N9 | 2 | N-1-5-1, N-4-6-1 |
 | N10 | 8 | N-2-1-1, N-2-2-1, N-2-3-1, N-2-6-1, N-2-7-1, N-2-8-1, N-2-9-1, N-3-1-1 |
 | N11 | 11 | N-2-1-1, N-2-4-1, N-2-5-1, N-2-6-1, N-2-7-1, N-2-8-1, N-2-9-1, N-3-1-1, N-3-2-1, N-3-5-1, B-2-3 |
-| N12 | 0 | — (giọng: kiểm bằng lệnh của thẻ, mục 6 của hai US) |
+| N12 | 6 | M-1-6-1, M-1-6-2, N-1-6-1, N-1-6-2, N-1-6-3, N-1-6-4; giọng kiểm thêm bằng lệnh của thẻ, mục 6 của hai US |
 | N13 | 3 | M-3-7-3, N-3-7-1, X-R-2 |
-| N14 | 15 | M-1-1-1, M-1-4-1, M-2-1-2, M-2-2-1, M-2-5-1, M-2-9-1, M-3-1-1, M-3-3-1, M-3-4-1, M-3-5-1, M-3-6-1, M-3-7-1, M-4-2-1, B-3-2, X-S-3 |
-| N15 | 22 | H-1-1-1, H-1-4-1, H-2-2-2, H-2-6-1, H-2-8-1, N-1-1-1, N-1-2-1, N-1-3-1, N-1-4-1, N-2-2-1, N-2-4-1, N-2-6-1, N-2-10-1, N-2-11-1, N-3-3-1, N-3-4-1, N-3-5-1, N-3-6-1, N-3-7-1, N-4-2-1, N-4-3-1, N-4-5-1 |
+| N14 | 16 | M-1-1-1, M-1-4-1, M-2-1-2, M-2-2-1, M-2-5-1, M-2-9-1, M-3-1-1, M-3-3-1, M-3-4-1, M-3-5-1, M-3-6-1, M-3-7-1, M-4-2-1, B-3-2, X-S-3, M-1-6-1 |
+| N15 | 25 | H-1-1-1, H-1-4-1, H-2-2-2, H-2-6-1, H-2-8-1, N-1-1-1, N-1-2-1, N-1-3-1, N-1-4-1, N-2-2-1, N-2-4-1, N-2-6-1, N-2-10-1, N-2-11-1, N-3-3-1, N-3-4-1, N-3-5-1, N-3-6-1, N-3-7-1, N-4-2-1, N-4-3-1, N-4-5-1, N-1-6-1, N-1-6-2, N-1-6-3 |
 | 265 | 22 | H-1-1-1, H-1-2-1, H-1-3-1, H-1-4-1, H-1-5-1, H-1-6-1, H-1-7-1, H-1-8-1, H-1-9-1, H-2-1-1, H-2-2-1, H-2-3-1, H-2-4-1, H-2-5-1, H-2-6-1, H-2-7-1, H-2-8-1, H-3-1-1, H-3-2-1, H-3-3-1, N-4-5-1, X-R-2 |
 
 ## Lệnh đếm (chạy ở gốc repo)
@@ -299,3 +308,4 @@ grep '^| TC-103' Docs/qa/TC-103-NHIEM-VU-DOI.md | awk -F'|' '{print $2}' | sort 
 ## Lịch sử
 
 - v1.00 · 2027-01-02 · (QC) June · bản đầu, thẻ K-260101-268: 109 ca, 78 AC, ma trận cửa vào ván, ca lỗi N2 / N3 / 256.
+- v1.01 · 2027-01-02 · (QC) June · thẻ K-260101-282: +7 ca cho AC-103M-1-6 (3) và AC-103N-1-6 (4); 116 ca, 80 AC. Chưa chạy.

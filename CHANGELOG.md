@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Thêm 14 ca kiểm cho bản 1.0.3 (chưa chạy): màn xem cách chơi của bốn nhiệm vụ đội mới, và đổi chủ phòng giữa ván giữa máy có hệ với máy không có hệ.
 - Ca kiểm 1.0.3: bật hệ, chiêu tầng 4, Phản Ứng Hệ, và lô kiểm cuối có một lượt máy thật.
 - Ca kiểm 1.0.3: nhiệm vụ đội (Xe Mỏ, ba vùng, huy hiệu vai) và lỗi chọn Nữ / hình theo giới.
 - Tài liệu kiểm thử (K-260101-259): thêm ca cho nút 🔁 chơi lại, đội trưởng mới, bạn vào giữa ván và «↩ Về đội» ở Giữ Cổng, Giữ Đèn; sảnh hai trò này không cho chọn vùng.

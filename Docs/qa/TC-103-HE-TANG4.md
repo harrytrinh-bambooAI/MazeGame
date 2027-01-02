@@ -1,9 +1,9 @@
 # TC · 1.0.3 bật hệ, bật tầng 4, Phản Ứng Hệ (và khung học chéo) · AC-103E, 103T, 103R
-Phiên bản: v1.00 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-268 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
+Phiên bản: v1.01 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-268 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
 
-Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `7dd76732`: `US-103-BAT-HE.md` v1.01, `US-103-BAT-TANG-4.md` v1.01, `US-103-PHAN-UNG-HE.md` v1.01, `US-103-HOC-CHEO.md` v1.01 (chỉ khung), PD-1081..1094. TECH-103 **không** phủ ba mục này. Mẫu: `TC-102-GIU-CONG.md` @ `a4fbd582`.
+Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `7dd76732`: `US-103-BAT-HE.md` v1.01, `US-103-BAT-TANG-4.md` v1.01, `US-103-PHAN-UNG-HE.md` v1.01, `US-103-HOC-CHEO.md` v1.01 (chỉ khung), PD-1081..1094. TECH-103 **không** phủ ba mục này. Mẫu: `TC-102-GIU-CONG.md` @ `a4fbd582`. Ca `TC-103E-3-4-2..8` (v1.01) theo `@ 0ba38d21`: `US-103-BAT-HE.md` v1.02, `Docs/tech/TECH-103-HE.md` mục 3.3, PD-1107, 1113.
 
-43 TC · ưu tiên High 31 / Medium 12 · cách: VS 9, VM 21, ES 8, TB 4, MT 1 · tầng: L1 24, L2 6, L4 12, L5 1 · AC 41 / 41
+50 TC · ưu tiên High 35 / Medium 15 · cách: VS 9, VM 26, ES 10, TB 4, MT 1 · tầng: L1 24, L2 11, L4 14, L5 1 · AC 41 / 41
 
 ## 0. Quy ước
 
@@ -37,6 +37,13 @@ Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `7dd76732`: `US-103-BAT-HE.m
 | TC-103E-3-2-1 | AC-103E-3-2 | 1 máy thiếu cờ (bản 1.0.2; `?he=0`), cả vai đội trưởng và khách | VM relay | Cả ván tắt hệ: không vòng, không ▲, sát thương ×1; ai cũng chơi; 0 lỗi | VM | High | L2 | #15 |
 | TC-103E-3-3-1 | AC-103E-3-3 | ván đang bật hệ; máy 1.0.2 vào giữa | ES 2 bản | Ván giữ luật; máy cũ chơi được, không thấy dấu, không crash | ES | High | L4 | #15 |
 | TC-103E-3-4-1 | AC-103E-3-4 | đổi đội trưởng giữa ván bật hệ, chủ mới là máy đủ cờ và máy thiếu cờ | VM | Hệ số giữ nguyên tới hết ván; máy cũ làm chủ: ghi hành vi thật, AC đòi giữ luật | VM | High | L2 | #15 |
+| TC-103E-3-4-2 | AC-103E-3-4 | CÓ HỆ → KHÔNG HỆ · ván mê cung bật hệ; đội trưởng A (bản mới), bé B bản mới, máy C bản 1.0.2 thật vào giữa ván (C là ghế nhỏ nhất trong ván sau A, để C nhận chủ) | ES 2 bản: đánh một cặp mạnh, ghi máu; A bấm 🏠 rời; C thành chủ; đánh lại cặp đó | Ván tiếp tục; mọi máy mất vòng chân quái và ▲ / ▽ ngay ảnh đầu của chủ mới; đòn về ×1 (cặp mạnh / yếu mất đúng số máu như đòn thường); phản ứng thôi nổ; máu quái, vị trí, tiến độ, đồ, thưởng giữ nguyên; không hộp báo, không bị đẩy khỏi ván, 0 lỗi console | ES | High | L4 | #15 (E2, E6) |
+| TC-103E-3-4-3 | AC-103E-3-4 | CÓ HỆ → KHÔNG HỆ · ván mê cung bật hệ; đội trưởng A (bản mới), bé B bản mới, máy C bản 1.0.2 thật vào giữa ván (C là ghế nhỏ nhất trong ván sau A, để C nhận chủ); A mất mạng | ES 2 bản: tắt mạng A > 15 s cho C nhận chủ; đánh; A nối lại trong 150 s | Ván tiếp tục; mọi máy mất vòng chân quái và ▲ / ▽ ngay ảnh đầu của chủ mới; đòn về ×1 (cặp mạnh / yếu mất đúng số máu như đòn thường); phản ứng thôi nổ; máu quái, vị trí, tiến độ, đồ, thưởng giữ nguyên; không hộp báo, không bị đẩy khỏi ván, 0 lỗi console; A về làm khách cũng không thấy dấu, hệ vẫn tắt | ES | High | L4 | #15 (E2, E6) |
+| TC-103E-3-4-4 | AC-103E-3-4 | CÓ → KHÔNG → CÓ · tiếp TC-103E-3-4-2: còn B (bản mới) và C | VM `rehost`: C (chủ, không có mã hệ) rời; B nhận chủ; đánh một cặp mạnh | Hệ vẫn tắt tới hết ván: ×1, không vòng, không ▲ / ▽, không phản ứng, dù mọi máy còn lại đủ cờ | VM | High | L2 | #15 (E2) |
+| TC-103E-3-4-5 | AC-103E-3-4 | sau TC-103E-3-4-4, máy thiếu cờ đã rời hết | VM: hết ván, ▶ / 🔁 dựng ván mới | Chủ phòng xét lại từ đầu: mọi bé đủ cờ thì ván mới bật hệ (PD-1083) | VM | Medium | L2 | #15 (E2) |
+| TC-103E-3-4-6 | AC-103E-3-4 | KHÔNG HỆ → CÓ HỆ · ván bắt đầu đã tắt hệ vì có máy 1.0.2: (a) máy cũ làm đội trưởng rồi rời; (b) máy cũ là khách, rời trước, rồi đội trưởng bản mới rời | VM `rehost`: chủ mới là máy đủ cờ; đánh một cặp mạnh | Cả (a), (b): hệ vẫn tắt tới hết ván (chủ mới giữ giá trị của ảnh cuối, không tính lại, TECH-103-HE mục 3.3): ×1, không dấu, 0 lỗi | VM | High | L2 | #15 (E2) |
+| TC-103E-3-4-7 | AC-103E-3-4 | CÓ HỆ → KHÔNG HỆ · như TC-103E-3-4-2 nhưng đổi chủ đúng lúc quái / bé đang chịu hiệu ứng do phản ứng gây ra (choáng, độc, bùa tốc) (cần #17) | VM `rehost`: đổi chủ trong lúc hiệu ứng còn hạn; ghi hành vi | TBD (Q-7, Mia): nguồn chỉ nói phản ứng thôi nổ, không nói hiệu ứng đã áp còn hay mất. Ghi hành vi thật; không kết luận Pass / Fail phần này. Vẫn đòi: không phản ứng mới, 0 crash | VM | Medium | L2 | #15, #17 |
+| TC-103E-3-4-8 | AC-103E-3-4 | ván bật hệ; máy bản mới mở với `?he=0` (có mã hệ, cờ tắt) vào giữa ván rồi nhận chủ; chiều ngược: ván do máy `?he=0` có mặt lúc bắt đầu (hệ tắt) thì theo TC-103E-3-4-6 | VM: đổi chủ sang máy `?he=0`; ghi hệ còn bật hay tắt trên mọi máy | TBD (Q-8, Mia): PD-1107 chỉ nói «máy không có mã hệ»; nguồn không nói máy có mã nhưng tắt cờ tính là loại nào. Ghi hành vi thật; vẫn đòi mọi máy thấy giống nhau (dấu khớp với sát thương), 0 lỗi | VM | Medium | L2 | #15 (E2) |
 | TC-103E-4-1-1 | AC-103E-4-1 | lượt đo US mục 7: 6 nghề × 5 vùng × 1, 3 bé × 3 hạt | Helen: `run.sh` + `sum.py` | Trung vị mỗi nghề 0,92–1,05× số cũ; chênh giữa nghề ≤ 0,08; không ô > 1,15× hay < 0,85× | VS | High | L1 | #15 |
 | TC-103E-4-2-1 | AC-103E-4-2 | cùng lượt đo | `sum.py` + VM | Pháp sư ≤ trung vị 3 nghề cũ; tốc chạy / đánh Xạ thủ không đổi; máu mất Hộ vệ ≤ 1,10×; không ô nào giảm số ván thắng | VM | High | L1 | #15 |
 
@@ -94,6 +101,10 @@ Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `7dd76732`: `US-103-BAT-HE.m
 | # | Câu | Mặc định |
 |---|---|---|
 | Q-5 | AC-103E-3-4 đòi giữ luật hệ khi đổi chủ. Nếu chủ mới là máy cũ không có mã hệ thì không giữ được. Xử lý sao? | Chủ mới chọn trong máy đủ cờ trước; chỉ còn máy cũ thì ván tắt hệ, không lỗi, không ghi Fail |
+| Q-7 | Đổi chủ sang máy không có mã hệ lúc choáng / độc / bùa tốc do phản ứng còn hạn: giữ tới hết hạn hay mất ngay? | TBD: ca chỉ ghi hành vi, chưa kết luận (TC-103E-3-4-7) |
+| Q-8 | Máy bản mới mở `?he=0` nhận chủ một ván đang bật hệ: hệ giữ hay tắt? | TBD: ca chỉ ghi hành vi, chưa kết luận (TC-103E-3-4-8) |
+
+Q-5 đã được trả lời bằng PD-1107 (AC-103E-3-4, US-103-BAT-HE v1.02): không chọn máy đủ cờ trước, không sửa máy chủ. Phần «máy cũ làm chủ: AC đòi giữ luật» trong TC-103E-3-4-1 không còn đúng; khi chạy lấy kết quả mong đợi của TC-103E-3-4-2..4. Nửa «chủ mới đủ cờ» của ca đó giữ nguyên.
 
 ## 6. Ma trận AC ↔ TC (41 / 41, AC chưa phủ: 0; HOC-CHEO ngoài đếm)
 
@@ -115,7 +126,7 @@ Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `7dd76732`: `US-103-BAT-HE.m
 | AC-103E-3-1 | 1 | L2 | TC-103E-3-1-1 |
 | AC-103E-3-2 | 1 | L2 | TC-103E-3-2-1 |
 | AC-103E-3-3 | 1 | L4 | TC-103E-3-3-1 |
-| AC-103E-3-4 | 1 | L2 | TC-103E-3-4-1 |
+| AC-103E-3-4 | 8 | L2, L4 | TC-103E-3-4-1, TC-103E-3-4-2, TC-103E-3-4-3, TC-103E-3-4-4, TC-103E-3-4-5, TC-103E-3-4-6, TC-103E-3-4-7, TC-103E-3-4-8 |
 | AC-103E-4-1 | 1 | L1 | TC-103E-4-1-1 |
 | AC-103E-4-2 | 1 | L1 | TC-103E-4-2-1 |
 | AC-103T-1-1 | 1 | L1 | TC-103T-1-1-1 |
@@ -151,3 +162,4 @@ grep '^| TC-103' Docs/qa/TC-103-HE-TANG4.md | awk -F'|' '{print $2}' | sort | un
 ## Lịch sử
 
 - v1.00 · 2027-01-02 · (QC) June · bản đầu, thẻ K-260101-268: 43 ca, 41 AC, khung tên 13 ca học chéo.
+- v1.01 · 2027-01-02 · (QC) June · thẻ K-260101-282: +7 ca đổi chủ phòng giữa ván hai chiều có hệ / không hệ (2 ca TBD: Q-7, Q-8); 50 ca, 41 AC. Chưa chạy.
