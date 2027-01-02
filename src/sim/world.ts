@@ -252,6 +252,8 @@ export interface WorldOptions {
    * Mặc định TẮT → không gọi RNG, không thêm vật (golden không đổi một bit). Ván nhiều người: host quyết định, khách nhận qua ảnh (`bd`, `bf`).
    */
   buffDrops?: boolean;
+  /** #55c: pet đi nhặt vật bổ trợ cho chủ (`pet.ts`). Mặc định TẮT → pet đi y như cũ. Ván nhiều người: máy chủ phòng quyết. */
+  petPickup?: boolean;
   /**
    * E2-9 nhiệm vụ đội (US-092-7): bật bước `together` / `role` + `coop` trong ctx của `QuestLogic.on`. Mặc định TẮT → bước đội không hoạt động,
    * `on` nhận đúng như 0.9.1, không thêm việc mỗi tick (golden không đổi một bit). Host bật khi MỌI bé trong ván có cờ `coop`.
@@ -430,6 +432,7 @@ export class World {
     this.reactions = !!opts.reactions;
     this.coopQuests = !!opts.coopQuests;
     this.castRefund = !!opts.castRefund;
+    this.petPickup = !!opts.petPickup;
     this.buffRng = opts.buffDrops && level.regionId !== VILLAGE_ID ? new Rng(`${opts.seed}:buff`) : null;
     if (this.buffRng) this.buffNext = this.buffRng.int(0, BUFF_IDS.length - 1);
     this.engines = opts.engines ? new Engines(opts.engines) : null;
@@ -1754,6 +1757,7 @@ export class World {
   readonly classKit: boolean;
   /** Hệ số quái cơ bản CREEP-X3 (null = tắt). */
   private readonly castRefund: boolean;
+  readonly petPickup: boolean;
   creep: CreepScale | null;
   /** Cấu hình quái gốc (trước khi nhân theo số người): `addSeat` dựng lại `creep` từ đây. */
   private readonly creepBase: CreepScale | null;
@@ -3051,11 +3055,16 @@ export class World {
   private pickUpBuffs(h: Hero) {
     for (let i = this.buffDrops.length - 1; i >= 0; i--) {
       const d = this.buffDrops[i]!;
-      if (Math.hypot(d.x - h.pos.x, d.y - h.pos.y) > h.radius + BUFF_PICKUP_PAD) continue;
-      this.buffDrops.splice(i, 1);
-      this.applyBuff(h, d.kind);
-      this.emit({ type: 'buffTaken', id: d.id, kind: d.kind, x: d.x, y: d.y, seat: h.seat });
+      if (Math.hypot(d.x - h.pos.x, d.y - h.pos.y) <= h.radius + BUFF_PICKUP_PAD) this.takeBuff(h, i);
     }
+  }
+
+  /** K-393: `h` nhận vật thứ `i` (bé tự chạm, hoặc pet nhặt hộ chủ — #55c). */
+  takeBuff(h: Hero, i: number) {
+    const [d] = this.buffDrops.splice(i, 1);
+    if (!d) return;
+    this.applyBuff(h, d.kind);
+    this.emit({ type: 'buffTaken', id: d.id, kind: d.kind, x: d.x, y: d.y, seat: h.seat });
   }
 
   /** K-393: áp vật bổ trợ cho `h`. Có thời lượng: nhặt lại = làm mới hạn từ bây giờ (không chồng). */

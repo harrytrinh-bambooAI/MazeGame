@@ -3,6 +3,7 @@
 // Tí Tách bay phía trước như dẫn đường. Chung: cộng vùng sáng, báo bí mật gần ("!"), tia hỗ trợ nhẹ.
 // Số liệu ở content `pets.json` [cân bằng].
 import type { PetDef } from '@/content';
+import { BUFF_PICKUP_PAD, type BuffDrop } from './buffs';
 import { Grid, TILE, type Vec } from './grid';
 import type { World } from './world';
 
@@ -12,6 +13,9 @@ export const PET_SECRET_TILES = 5;
 const BEAM_EVERY_MS = 2500;
 const BEAM_RANGE = 4 * TILE;
 const TELEPORT_TILES = 6;
+/** #55c (PD-1120): pet chỉ đi nhặt vật bổ trợ cách chủ không quá ngần này ô. */
+const PET_LOOT_TILES = 3;
+const RADIUS = 10;
 
 export class Pet {
   pos: Vec;
@@ -43,11 +47,14 @@ export class Pet {
       x: h.pos.x - h.facing.x * d.behind * TILE + -h.facing.y * d.side * TILE,
       y: h.pos.y - h.facing.y * d.behind * TILE + h.facing.x * d.side * TILE,
     };
-    const dx = target.x - this.pos.x;
-    const dy = target.y - this.pos.y;
-    const dist = Math.hypot(dx, dy);
     const farFromHero = Math.hypot(h.pos.x - this.pos.x, h.pos.y - this.pos.y) > TELEPORT_TILES * TILE;
-    if (!d.flies && (farFromHero || (dist > 2 * TILE && !w.grid.lineOfSight(this.pos.x, this.pos.y, h.pos.x, h.pos.y) && this.kind === 'turtle'))) {
+    // Vật đang nhắm chọn lại mỗi nhịp: không nhớ gì thêm nên đổi chủ phòng hay nối lại không cần đồng bộ.
+    const loot = w.petPickup && !farFromHero && !h.removed ? this.lootTarget(w) : null;
+    const to = loot ?? target;
+    const dx = to.x - this.pos.x;
+    const dy = to.y - this.pos.y;
+    const dist = Math.hypot(dx, dy);
+    if (!d.flies && (farFromHero || (!loot && dist > 2 * TILE && !w.grid.lineOfSight(this.pos.x, this.pos.y, h.pos.x, h.pos.y) && this.kind === 'turtle'))) {
       // Bắt kịp bằng vệt sáng dịch chuyển.
       this.pos = { x: h.pos.x - h.facing.x * TILE * 0.5, y: h.pos.y - h.facing.y * TILE * 0.5 };
       if (w.grid.isSolid(Grid.tileOf(this.pos.x), Grid.tileOf(this.pos.y))) this.pos = { ...h.pos };
@@ -55,18 +62,20 @@ export class Pet {
       w.emit({ type: 'petTeleport', x: this.pos.x, y: this.pos.y });
     } else if (dist > 6) {
       const step = Math.min(dist, ((dist > 2 * TILE ? d.speed * 1.4 : d.speed) * dt) / 1000);
-      let goal = target;
-      if (this.kind === 'fox' && !w.grid.clearPath(this.pos, target, 10)) goal = w.flow.nextStep(this.pos.x, this.pos.y) ?? target;
+      let goal: Vec = to;
+      if (!loot && this.kind === 'fox' && !w.grid.clearPath(this.pos, target, RADIUS)) goal = w.flow.nextStep(this.pos.x, this.pos.y) ?? target;
       const gx = goal.x - this.pos.x;
       const gy = goal.y - this.pos.y;
       const gl = Math.hypot(gx, gy) || 1;
       if (d.flies) {
         this.pos.x += (gx / gl) * step;
         this.pos.y += (gy / gl) * step;
-      } else w.grid.moveCircle(this.pos, 10, (gx / gl) * step, (gy / gl) * step);
+      } else w.grid.moveCircle(this.pos, RADIUS, (gx / gl) * step, (gy / gl) * step);
       this.face(gx, gy);
       this.moving = true;
     } else this.moving = false;
+
+    if (loot && Math.hypot(loot.x - this.pos.x, loot.y - this.pos.y) <= RADIUS + BUFF_PICKUP_PAD) w.takeBuff(h, w.buffDrops.indexOf(loot));
 
     const now = w.time;
     if (now >= this.stateUntil) this.state = 'follow';
@@ -85,6 +94,26 @@ export class Pet {
         w.hitEnemy(e, Math.max(1, Math.round(h.atk * 0.25)), this.pos, 60, 30, { seat: this.ownerSeat, noCrit: true, shadow: true, noKit: true }); // đòn pet coi như bóng: không đòn hiểm, không phá ẩn chủ
       }
     }
+  }
+
+  /**
+   * Vật bổ trợ gần pet nhất trong số: cách chủ ≤ 3 ô, không bạn nào còn đi được đứng gần nó hơn chủ (PD-1123),
+   * và pet đi bộ phải tới thẳng được (không lao vào tường). Chìa, rương, thùng vật tư, manh mối không nằm trong danh sách này.
+   */
+  private lootTarget(w: World): BuffDrop | null {
+    const owner = w.heroes[this.ownerSeat]!;
+    let best: BuffDrop | null = null;
+    let bestD = Infinity;
+    for (const drop of w.buffDrops) {
+      const mine = Math.hypot(drop.x - owner.pos.x, drop.y - owner.pos.y);
+      if (mine > PET_LOOT_TILES * TILE) continue;
+      if (w.heroes.some((o) => o !== owner && !o.removed && o.state !== 'down' && Math.hypot(drop.x - o.pos.x, drop.y - o.pos.y) < mine)) continue;
+      const near = Math.hypot(drop.x - this.pos.x, drop.y - this.pos.y);
+      if (near >= bestD || (!this.def.flies && !w.grid.clearPath(this.pos, drop, RADIUS))) continue;
+      best = drop;
+      bestD = near;
+    }
+    return best;
   }
 
   /** Báo hướng bí mật gần (rương chưa mở, mảnh bản đồ, thùng vật tư) — chỉ báo, không tự mở. */
