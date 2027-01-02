@@ -2,7 +2,8 @@ import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { newGameByKeyboard } from './helpers';
 
-// 🧥 Tự mặc đồ (EQ-AUTO-01): đồ rơi từ boss tốt hơn → đã mặc + toast; công tắc tắt → không mặc; công tắc trong Cài đặt.
+// 🧥 Tự mặc đồ (EQ-AUTO-01): đồ rơi từ boss tốt hơn → đã mặc, trong ván không toast (AC-103G-63-2); công tắc tắt → không mặc; công tắc trong Cài đặt.
+// Toast 🧥 ngoài ván (Balo) do `auto_equip_bag` đo.
 // Chạy: PW_PORT=5301 npx playwright test auto_equip --project=chromium --output=/tmp/mason-k38 (ảnh: test-results-autoequip/).
 mkdirSync('test-results-autoequip', { recursive: true });
 test.setTimeout(120_000);
@@ -24,7 +25,7 @@ for (const { w, h } of SIZES) {
   test.describe(`Tự mặc đồ ${w}x${h}`, () => {
     test.use({ viewport: { width: w, height: h } });
 
-    test('mặc định BẬT: đồ rơi vào ô trống → đã mặc + toast 🧥', async ({ page }) => {
+    test('mặc định BẬT: đồ rơi vào ô trống → đã mặc, trong ván không toast', async ({ page }) => {
       await newGameByKeyboard(page, 'Bo');
       expect(await app<boolean>(page, 'return app.store.get().settings.autoEquip;')).toBe(true);
       await stripAll(page);
@@ -33,8 +34,8 @@ for (const { w, h } of SIZES) {
       await claim(page, 'ae-1');
       expect(await owned(page)).toBeGreaterThan(o0);
       expect(await worn(page)).toBeGreaterThan(w0);
-      await expect(page.getByTestId('toast-autoequip').first()).toContainText('🧥');
-      await page.screenshot({ path: `test-results-autoequip/toast-${w}x${h}.png` });
+      await expect(page.getByTestId('toast-autoequip')).toHaveCount(0);
+      await page.screenshot({ path: `test-results-autoequip/worn-${w}x${h}.png` });
     });
 
     test('tắt công tắc → đồ rơi vào balo, không tự mặc', async ({ page }) => {

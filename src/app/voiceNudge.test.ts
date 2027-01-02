@@ -60,6 +60,10 @@ describe('VoiceNudge', () => {
     expect(run(n, 100_000, () => ({ on: true, snap: null }))).toEqual([]);
     expect(n.idleMs).toBe(0);
   });
+  it('K-321: câu nhắc ở Làng chỉ theo lối sáng, không ghi cứng một cổng', () => {
+    const tip = (data as { kinds: Record<string, { tip: string }> }).kinds.village!.tip;
+    expect(tip).toBe('Đi theo lối sáng dưới đất tới cổng nhé!');
+  });
   it('mọi câu ≤ 14 từ hướng dẫn, mọi questKind trỏ tới loại có thật', () => {
     const d = data as { kinds: Record<string, { tip: string }>; questKind: Record<string, string> };
     for (const [k, e] of Object.entries(d.kinds)) expect(e.tip.split(/\s+/).length, k).toBeLessThanOrEqual(14);

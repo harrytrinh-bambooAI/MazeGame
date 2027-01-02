@@ -762,7 +762,10 @@ export class MazeScene extends Phaser.Scene {
     const qsig = w.quests.map((q) => `${q.progress}${q.step === 'Hoàn thành!' ? 'd' : ''}`).join(',');
     let kind: string;
     let goalKey = lv;
-    if (lv === 'village') kind = 'village';
+    if (lv === 'village') {
+      if (!this.villageGate) return null; // câu nhắc chỉ đúng khi đang vẽ lối sáng (LANG-BIEN-KHU-103)
+      kind = 'village';
+    }
     else if (w.boss?.alive) return null;
     else if (locked > 0) kind = w.partyKeys > 0 ? 'door' : 'key';
     else if (open[0]) {

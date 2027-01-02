@@ -4,6 +4,10 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Nội bộ (bản 1.0.3): khi bật hệ, nút chiêu có hình hệ ở góc; đánh trúng quái yếu hệ hiện ▲ số to kèm tiếng «ting», trúng quái kháng hiện ▽ số xám nhỏ kèm tiếng «bụp»; giảm chuyển động thì dấu đứng yên. Công tắc hệ còn TẮT (K-260101-334).
+- Giọng đọc mới: câu nhắc ở Làng theo lối sáng (bản 1.0.3).
+- Nội bộ (bản 1.0.3): sửa hai bài trình duyệt cũ theo cách chơi mới và viết thêm bài cho vàng bay, thẻ boss, lối sáng Làng; chưa chạy (K-260101-321).
+- Làng (bản 1.0.3): câu nhắc giọng, khung mục tiêu và bản đồ to nói đúng cổng mà lối sáng đang dẫn tới, không còn luôn nói «cổng Rừng»; không có lối sáng thì không nhắc (K-260101-321).
+- Xe Mỏ Hộ Tống (bản 1.0.3): quái phục chờ ở hai ga đầu theo đường xe đi, không còn rơi vào ga cuối (K-260101-318).
 - Giọng đọc mới: câu giới thiệu Phòng Đố Vui (bản 1.0.3, đang khoá).
 - Nội bộ (bản 1.0.3): Phản Ứng Hệ đủ tác dụng trong lõi (Cuộn Lửa lan quanh, Thú Bóng cho bé kích chạy nhanh, Bong Bóng Bay lây độc, Thuốc Lâu kéo dài bùa Dược Sĩ); công tắc còn TẮT. Bộ đo thêm cách đo khi chưa bật Giáp (K-260101-322).
 - Nội bộ (bản 1.0.3, Pet đi nhặt): thú cưng tự chạy đi nhặt vật bổ trợ cách bạn không quá 3 ô và cho bạn hưởng như tự nhặt; không lấy chìa, rương, vật nhiệm vụ, không giành vật gần bạn khác hơn. Chưa bật, chỉ thử được bằng `?petpick` (K-260101-308).

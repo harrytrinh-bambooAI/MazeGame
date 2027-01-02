@@ -1236,7 +1236,7 @@ export class HudScene extends Phaser.Scene {
     const character = charId ? (this.app.service.view(charId)?.character ?? null) : null;
     const tile = (p: { x: number; y: number }) => ({ x: p.x / 64, y: p.y / 64 });
     const goal = this.hintLevel >= 2 ? w.nextGoal() : null;
-    const data = buildMapScreen(w, { character, coop: this.app.coop, chain: levelId ? this.app.chainRun(levelId) : undefined });
+    const data = buildMapScreen(w, { character, coop: this.app.coop, chain: levelId ? this.app.chainRun(levelId) : undefined, gate: this.maze.villageGate });
     if (this.holdHud) delete data.lockedSides; // «Giữ Cổng» (mẫu HUD DQ-4): không Nhiệm vụ, Chú ý, Việc phụ
     return {
       data: this.holdHud ? { ...data, hold: true, groups: [], notes: [], sides: [] } : data,
@@ -2285,7 +2285,7 @@ export class HudScene extends Phaser.Scene {
     const quick = raceKindOf(w.level.id) === 'quick';
     const locked = quick ? w.doors.filter((d) => w.grid.get(d.tx, d.ty) === Tile.Door).length : 0;
     const full = !!this.app.store.get().settings.fullGoalText;
-    const gate = w.level.id === 'village' ? this.maze.villageGate : undefined;
+    const gate = w.level.id === 'village' ? (this.maze.villageGate ?? null) : undefined; // chưa tính lối → không nhắc cổng nào
     const mainFull = raceObjective(w.level.id) ?? (quick ? quickObjective(locked, w.partyKeys) : gate !== undefined ? villageObjective(this.app.content.regionById.get(gate ?? '')?.name) : w.mainObjective());
     // Chữ đầy đủ (công tắc Cài đặt) hoặc câu đọc to / aria-label; mặc định hàng icon + số (màn đua / Nhanh đã là icon sẵn).
     this.objFullText = mainFull;
