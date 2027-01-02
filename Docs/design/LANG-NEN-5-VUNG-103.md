@@ -5,7 +5,7 @@ Mẫu: mẫu design_spec v1.01 (giữ dòng này; `scripts/check_design_spec.py`
 Thẻ K-260101-324 · (Designer) Heather (DES-2).
 - Mục tiêu: nhìn sàn là biết đang ở phía vùng nào; đứng giữa làng chọn được mọi cổng; theo lối màu tới đúng cổng.
 - Nguồn: lời chủ dự án 02/01/2027 (hai tin, ảnh `harry-goc.png`, `harry-pc-rung.jpg`); mã `origin/wip/103-next` @ `3f3baa3f`; `LANG-BIEN-KHU-103.md`.
-- Xong khi: dựng đúng ảnh trong `.claude/boards/K-324/`; kiểm theo mục 9.
+- Xong khi: dựng đúng ảnh trong `.claude/boards/K-324/` (bản trong kho: `Docs/design-art/lang-nen-103/`); kiểm theo mục 9.
 - Ngoài phạm vi: `src/sim`, ô đi, ô chặn, chỗ đứng NPC, chỗ cổng; khu, NPC, cổng, màn mới; bản 3D; vẽ lại mê cung.
 
 **Khi lệch nhau:** spec này thắng ảnh; với `LANG-BIEN-KHU-103.md` thì spec này thắng ở phần lối sáng, màu lòng thảm và chỗ biển Đổi Nghề. Ảnh là game thật chạy trong trình duyệt, hình mới được đặt thử vào cảnh Làng lúc chạy; chưa có dòng mã nào trong `src`.
@@ -57,14 +57,14 @@ Chữ trên canvas luôn có viền mực đang có, nên nền của chữ là 
 | N1 Sàn vùng | Viền mảnh `rim_m1..14` | `color/region` | Lớp tilemap thứ hai, độ sâu 0,6, tint màu vùng; alpha 0,5 (Neon 0,85) | Đứng yên | N/A: hình trang trí | Sàn tan thành mảnh lục giác, cùng dáng với logo và biển |
 | N1 Sàn vùng | Đồ trang trí `<vùng>_deco_0..5` | N/A: giữ màu gốc | Đồ rải đang có: cùng chỗ, đổi sang hình của vùng. Bỏ các món nằm trong thảm hoặc trên lối. Thêm 15 món cố định, mục 5.3 | Đứng yên | N/A: hình trang trí | Không chặn đường; đồ rải đang đè lên NPC Ốc Vít và lối Mỏ |
 | N2 Bệ biểu tượng | `plaza` | `size/plaza` | Thay 9 khung `tower_*` và cột 5 đoạn. Lót 9 ô `floor_0` của kiểu đang dùng (độ sâu 11), rồi `plaza` (11,1) | Mở, khoá: tấm màu của vùng khoá phủ mực 72 %. Vùng đã hạ boss: chấm trắng giữa tấm | N/A: chỉ là hình của nút dưới | Giữ tin «vùng nào đã xong» của cột cũ |
-| N2 Bệ biểu tượng | `emblem` (logo màn chào) + `emblem_glow` | `color/ink` | Cỡ 102, tâm bệ. Bé cách mép bệ ≤ 61 đơn vị (bằng `INTERACT_RANGE`): quầng sáng đầy, hiện bong bóng `icons_ui/interact`, nút Dùng sáng | Thường: quầng 35 %. Gần tới: quầng 100 %, nhịp 1,2 s. Đang chọn: logo còn 90 %, quầng 112 % trong 120 ms | button «Chọn cổng» (nút Dùng mang tên này khi đứng gần) | Bé chưa biết đọc: bàn tay giống hệt hình trên nút Dùng |
+| N2 Bệ biểu tượng | `emblem` (logo màn chào) + `emblem_glow` | `color/ink` | Cỡ 102, tâm bệ. Bé cách mép bệ ≤ 61 đơn vị (bằng `INTERACT_RANGE`): quầng sáng đầy, hiện bong bóng `icons_ui/interact` (tâm lệch +74, +22 so với tâm bệ, để không bị hàng nút trên che), nút Dùng sáng | Thường: quầng 35 %. Gần tới: quầng 100 %, nhịp 1,2 s. Đang chọn: logo còn 90 %, quầng 112 % trong 120 ms | button «Chọn cổng» (nút Dùng mang tên này khi đứng gần) | Bé chưa biết đọc: bàn tay giống hệt hình trên nút Dùng |
 | N2 Bệ biểu tượng | Vùng chạm | `size/plaza` | Chạm thẳng vào bệ từ xa cũng mở; chỉ nhận cú chạm < 250 ms, trượt < 10 px, không trúng nút HUD | Như trên | button «Chọn cổng» | 100 px ở 667, lớn hơn 44 px |
 | N3 Năm lối | Lối đích | `size/lane-hot`, `time/arrow` | Viền trắng, mũi tên 0,7 cách 96, chạy. Vẽ sau cùng | Giảm chuyển động: mũi tên đứng yên, mũi đầu cách 62; vẫn nổi nhờ viền trắng, bề rộng và vòng trắng ở đầu lối | N/A: hình trang trí | Một lối duy nhất có viền trắng |
 | N3 Năm lối | Lối thường | `size/lane` | Mũi tên 0,4, cách 192, alpha 0,8, đứng yên | Đã mở | N/A: hình trang trí | Dịu hơn, không tranh mắt |
 | N3 Năm lối | Lối khoá | `size/lane-off` | Không mũi tên | Chưa mở: huy hiệu tint #6A6F8C + `icons_ui/lock` cỡ 29 ở góc phải dưới | N/A: hình trang trí | |
 | N3 Năm lối | Huy hiệu đầu lối `head_<vùng>` | N/A: giữ màu gốc | Ở điểm đầu lối, 48; lối đích 60 kèm vòng trắng r 34 nét 4 | Mở, khoá, đích | N/A: hình trang trí | Cùng hình với biển vùng nên không chỉ dựa vào màu |
 
-Mở màn chọn cổng: gọi `app.openJourneys()` không kèm vùng, màn tự đứng ở vùng đang chọn. Gọi ở `MazeScene` khi `nearbyInteractable()` trả null; không thêm sự kiện vào `src/sim`. NPC và cổng ở gần luôn được ưu tiên. Bệ nằm trên 9 ô vốn đã chặn nên không cản thêm đường. Làng chung: mỗi máy tự mở màn của mình.
+Mở màn chọn cổng: gọi `app.openJourneys(<vùng của lối đích>)`; không có lối đích thì không kèm vùng, màn tự đứng ở vùng đang chọn. Gọi ở `MazeScene` khi `nearbyInteractable()` trả null; không thêm sự kiện vào `src/sim`. NPC và cổng ở gần luôn được ưu tiên. Bệ nằm trên 9 ô vốn đã chặn nên không cản thêm đường. Làng chung: mỗi máy tự mở màn của mình.
 
 ### 5.1 Tint ô sàn theo kiểu bản đồ
 Số nhân đều ba kênh (0,56 = #8F8F8F). Viền, lối, bệ không tint.
@@ -100,7 +100,7 @@ Biển Đổi Nghề dời từ ô (18,11) xuống (18,12): chỗ cũ che lối 
 
 Máy soát: 5 lối, 15 NPC và Bệ, 12 biển, 13 mảnh thảm: **0 lỗi** (không qua tường, không trùng ô, không chạm nhau, không đè thảm, biển, NPC).
 
-Đồ cố định, toạ độ ô của tâm, độ sâu như đồ rải:
+Đồ cố định, toạ độ ô của tâm, độ sâu như đồ rải (chọn mức A thì bỏ món nằm ngoài vùng; ảnh mức A còn sót vài món):
 | Vùng | Chỗ và hình |
 |---|---|
 | Rừng | (17,5; 1,6) deco_1 · (16,4; 3,3) deco_0 · (12; 1,5) deco_5 |
