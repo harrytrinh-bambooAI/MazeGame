@@ -124,7 +124,8 @@ async function auditLayout(page: Page, scope = '#ui'): Promise<string[]> {
       if (el.closest('canvas, .splash-art, .rotate-hint .phone, .debug-chip')) continue;
       // Tràn ra ngoài màn (ngang). Dọc: chỉ phần tử không nằm trong khung cuộn.
       if (r.right > vw + 1 || r.left < -1) {
-        if (!el.closest('.splash-ch')) out.push(`tràn ngang ${label(el)} [${Math.round(r.left)},${Math.round(r.right)}]`);
+        // .ts-hero (overflow hidden) cắt viền trong suốt của khung hình bé; K-247 đo 6 nghề × nam/nữ, phần hình đặc còn cách mép cắt ≥ 16 px.
+        if (!el.closest('.splash-ch, .ts-hero')) out.push(`tràn ngang ${label(el)} [${Math.round(r.left)},${Math.round(r.right)}]`);
       }
       const interactive = el.matches('button, .btn, select, input:not([type=checkbox]):not([type=range]), summary, a[href], .card-btn');
       if (!interactive) continue;
