@@ -55,6 +55,13 @@ describe('thưởng trong ván', () => {
     await app.claim({ kind: 'quest', key: 'q' }, 'c');
     expect(emit.mock.calls[0]![1].gold).toBe(25);
   });
+  it('bản thử 3D (không có HUD này): giữ toast, không phát loot', async () => {
+    const { app, toast, emit } = make();
+    app.noVision = true;
+    await app.claim(enemy, 'c');
+    expect(toast).toHaveBeenCalled();
+    expect(emit).not.toHaveBeenCalled();
+  });
   it('AC-63-4: toast cảnh báo / gợi ý khác vẫn hiện trong ván', async () => {
     const { app, toast } = make('playing', result({ items: [], expCapped: true }));
     await app.claim(enemy, 'c');

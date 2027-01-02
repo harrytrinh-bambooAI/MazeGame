@@ -464,9 +464,14 @@ export class App {
     return n;
   }
 
+  /** Đang ở màn ván có HUD đồ bay (#63). Bản thử 3D (`noVision`) không có HUD này nên giữ toast. */
+  private get lootHud(): boolean {
+    return this.store.get().screen === 'playing' && !this.noVision;
+  }
+
   /** AC-103G-63-2/3: toast nhặt đồ, tự mặc, lên cấp chỉ hiện ngoài ván (trong ván đã có hình bay / hiệu ứng). */
   private wornToast(text: string, tone: Toast['tone'], item?: Toast['item']) {
-    if (this.store.get().screen !== 'playing') this.toast(text, tone, item);
+    if (!this.lootHud) this.toast(text, tone, item);
   }
 
   private sweepSoon(ms: number) {
@@ -1933,7 +1938,7 @@ export class App {
       const flags = source.kind === 'story' ? (this.content.storyById.get(source.storyId)?.grants.flags ?? []) : [];
       if (flags.some((f) => /^(item|deco|pet_skin|title|outfit):/.test(f) && f !== 'item:compass')) setTimeout(() => this.tutorial('collection'), 1600);
     }
-    if (!out.value.duplicate && at !== 'silent' && this.store.get().screen === 'playing' && charId === this.store.get().charId) this.emitLoot(source.kind, out.value, at);
+    if (!out.value.duplicate && at !== 'silent' && this.lootHud && charId === this.store.get().charId) this.emitLoot(source.kind, out.value, at);
     if (!out.value.duplicate && out.value.items.length > 0) {
       this.wornToast(out.value.summary.text, 'reward');
       // IN-25: hiện cấp từng món giữ lại (tối đa 3 món đầu).
