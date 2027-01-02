@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa lỗi lưu: máy đời cũ (iPhone, iPad dưới iOS 16.4) có rất nhiều đồ nay vẫn gửi được bản lưu lên máy chủ, không còn nguy cơ mất đồ khi nhập lại ID.
 
 ## [1.0.0-safe] · bản lùi dự phòng, chỉ dùng khi phải lùi (chưa gắn nhãn, chưa deploy)
 - Sửa lỗi lưu: đang lấy bản lưu của một bé từ máy chủ về, hay đang xoá bé, thì việc vừa làm không còn bị mất.
