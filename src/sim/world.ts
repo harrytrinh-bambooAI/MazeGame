@@ -381,7 +381,7 @@ export class World {
   /** Tường kỹ năng tạm (biến thể Khiên Neo / Tường Băng). */
   readonly barriers: Barrier[] = [];
   /** Bẫy trói (Dây Trói): quái đầu tiên chạm bị trói `ms`, rồi bẫy mất. */
-  readonly roots: { id: number; x: number; y: number; r: number; until: number; ms: number; dmg?: number; seat?: number; healPct?: number }[] = [];
+  readonly roots: { id: number; x: number; y: number; r: number; until: number; ms: number; dmg?: number; seat?: number; healPct?: number; element?: string }[] = [];
   /** Mây bào tử của quái (Nấm Phun Bào Tử): anh hùng đi chậm trong vùng, không gây sát thương. */
   readonly heroSlowZones: { x: number; y: number; r: number; until: number; mul: number }[] = [];
   private nextZoneId = 1;
@@ -1505,7 +1505,7 @@ export class World {
       if (!e.targetable || p.hit.has(e.uid)) continue;
       if (Math.hypot(e.pos.x - p.pos.x, e.pos.y - p.pos.y) > p.aoeRadius + e.radius) continue;
       if (!this.grid.lineOfSight(p.prev.x, p.prev.y, e.pos.x, e.pos.y)) continue;
-      this.hitEnemy(e, p.aoeDamage, p.pos, 160, 40, { stunMs: p.stunMs, healPct: p.healPct, seat: p.ownerSeat, ...(p.poison ? { poison: p.poison, element: p.element } : {}), ...(p.slow ? { slow: p.slow } : {}) });
+      this.hitEnemy(e, p.aoeDamage, p.pos, 160, 40, { stunMs: p.stunMs, healPct: p.healPct, seat: p.ownerSeat, ...(p.element ? { element: p.element } : {}), ...(p.poison ? { poison: p.poison } : {}), ...(p.slow ? { slow: p.slow } : {}) });
     }
   }
 
@@ -1932,7 +1932,7 @@ export class World {
         if (bs?.alive && !bs.invulnerable) cands.push({ uid: -1, x: bs.pos.x, y: bs.pos.y, d: Math.hypot(bs.pos.x - o.x, bs.pos.y - o.y) - bs.radius });
         const ok = cands.filter((c) => c.d <= j.rangePx && (c.uid < 0 || this.enemies.some((e) => e.uid === c.uid && e.targetable)) && this.grid.lineOfSight(o.x, o.y, c.x, c.y)).sort((a, b) => a.d - b.d || a.uid - b.uid);
         const c = ok[j.rank];
-        if (c) this.strikes.push({ at: this.time, x: c.x, y: c.y, r: j.radius, dmg: j.dmg, fx: j.fx, seat: h.seat, shadow: true });
+        if (c) this.strikes.push({ at: this.time, x: c.x, y: c.y, r: j.radius, dmg: j.dmg, fx: j.fx, seat: h.seat, shadow: true, ...(j.element ? { element: j.element } : {}) });
       }
     }
   }
@@ -2039,10 +2039,12 @@ export class World {
   elementMul(el: string | undefined, e: Enemy): number {
     const cfg = this.content.combat.elements;
     if (!this.elements || !cfg || !el || !e.def.element) return 1;
-    const n = cfg.cycle.length;
-    const a = cfg.cycle.indexOf(el);
-    const d = cfg.cycle.indexOf(e.def.element);
-    if (a < 0 || d < 0) return 1;
+    const ring = cfg.cycles.find((c) => c.includes(el)); // hai vòng: khác vòng = ×1
+    if (!ring) return 1;
+    const n = ring.length;
+    const a = ring.indexOf(el);
+    const d = ring.indexOf(e.def.element);
+    if (d < 0) return 1;
     if (d === (a + 1) % n) return cfg.strongMul;
     if (a === (d + 1) % n) return cfg.weakMul;
     return 1;
@@ -2100,7 +2102,7 @@ export class World {
     const seat = mods?.seat ?? 0;
     if (!mods?.dot) (e.struckAt = now), (e.struckBy = seat);
     this.heroes[seat]!.lastCombatAt = now;
-    this.emit({ type: 'enemyHit', uid: e.uid, damage: dmg, x: e.pos.x, y: e.pos.y, killed, seat, ...(cm > 1 ? { crit: true } : {}), ...(bs > 1 ? { backstab: true } : {}), ...(mods?.engine ? { eng: true } : {}) });
+    this.emit({ type: 'enemyHit', uid: e.uid, damage: dmg, x: e.pos.x, y: e.pos.y, killed, seat, ...(cm > 1 ? { crit: true } : {}), ...(bs > 1 ? { backstab: true } : {}), ...(mods?.engine ? { eng: true } : {}), ...(this.elements && mods?.element && !mods.engine ? { el: mods.element } : {}) });
     if (this.engines && !mods?.engine) this.engines.onHit(this, e, seat, dmg, killed);
     if (dmg > 0 && mods?.healPct) this.skillHeal(mods.healPct, this.heroes[seat]);
     if (killed) {
@@ -2320,9 +2322,9 @@ export class World {
   }
 
   /** Đặt bẫy trói (Dây Trói). */
-  addRoot(x: number, y: number, r: number, durationMs: number, rootMs: number, dmg = 0, seat = 0, healPct = 0) {
+  addRoot(x: number, y: number, r: number, durationMs: number, rootMs: number, dmg = 0, seat = 0, healPct = 0, element?: string) {
     const id = this.nextZoneId++;
-    this.roots.push({ id, x, y, r, until: this.time + durationMs, ms: rootMs, dmg, seat, healPct });
+    this.roots.push({ id, x, y, r, until: this.time + durationMs, ms: rootMs, dmg, seat, healPct, ...(element ? { element } : {}) });
     this.emit({ type: 'rootOn', id, x, y, radius: r, ms: durationMs });
   }
 
@@ -2338,7 +2340,7 @@ export class World {
       const e = this.enemies.find((q) => q.targetable && Math.hypot(q.pos.x - z.x, q.pos.y - z.y) <= z.r + q.radius);
       if (!e) continue;
       this.stunEnemy(e, z.ms);
-      if (z.dmg) this.hitEnemy(e, z.dmg, { x: z.x, y: z.y }, 0, 60, { healPct: z.healPct, seat: z.seat ?? 0 }); // Dây Trói chiêu mốc: đòn một lần lúc bẫy sập
+      if (z.dmg) this.hitEnemy(e, z.dmg, { x: z.x, y: z.y }, 0, 60, { healPct: z.healPct, seat: z.seat ?? 0, ...(z.element ? { element: z.element } : {}) }); // Dây Trói chiêu mốc: đòn một lần lúc bẫy sập
       this.roots.splice(i, 1);
       this.emit({ type: 'rootOff', id: z.id, x: e.pos.x, y: e.pos.y, hit: true });
     }
@@ -2501,7 +2503,7 @@ export class World {
         const dx = from.x - h.pos.x;
         const dy = from.y - h.pos.y;
         const len = Math.hypot(dx, dy) || 1;
-        this.fireHeroShot({ x: dx / len, y: dy / len }, { speed: 620, rangeTiles: h.starCounterRange, radius: 10, damageMul: h.starCounterMul, fx: h.starCounterFx, pierce: 1, aoeRadius: 0, aoeMul: 0, stunMs: h.starCounterStunMs, healPct: h.starCounterHealPct }, h);
+        this.fireHeroShot({ x: dx / len, y: dy / len }, { speed: 620, rangeTiles: h.starCounterRange, radius: 10, damageMul: h.starCounterMul, fx: h.starCounterFx, pierce: 1, aoeRadius: 0, aoeMul: 0, stunMs: h.starCounterStunMs, healPct: h.starCounterHealPct, element: h.starCounterElement }, h);
       }
       return;
     }

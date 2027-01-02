@@ -141,8 +141,8 @@ describe('P6 · đòn nổ và nổ lan của độc giữ hệ Độc dược (
     expect(splash(1, true)).toBeGreaterThan(0);
     expect(splash(1.5, true) / splash(1, true)).toBeCloseTo(1.5, 1);
   });
-  it('đạn nổ không mang độc (nghề cũ): nổ lan y như cũ', () => {
-    expect(splash(1.5, false)).toBe(splash(1, false));
+  it('đạn nổ không mang độc: nổ lan cũng giữ hệ (1.0.3 #15), chiêu Ám ăn thưởng bộ ×1,5', () => {
+    expect(splash(1.5, false) / splash(1, false)).toBeCloseTo(1.5, 1);
   });
 });
 

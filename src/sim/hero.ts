@@ -59,7 +59,7 @@ export class Hero {
   bloomReadyAt = 0;
   /** Bóng Đánh Theo: hạn của bóng (t0 + durationMs; 0 = không có). Chỉ snapshot `sdu` khi > time. */
   shadowUntil = 0;
-  shadowJobs: { at: number; ox: number; oy: number; fromHero: boolean; rank: number; rangePx: number; radius: number; dmg: number; fx: string }[] = [];
+  shadowJobs: { at: number; ox: number; oy: number; fromHero: boolean; rank: number; rangePx: number; radius: number; dmg: number; fx: string; element?: string }[] = [];
   /** Khiên Sao đang bật tới thời điểm này. */
   starShieldUntil = 0;
   starShieldArcDeg = 170;
@@ -72,6 +72,8 @@ export class Hero {
   /** Ấn gắn vào Khiên Sao truyền sang tia phản công. */
   starCounterStunMs = 0;
   starCounterHealPct = 0;
+  /** Hệ của chiêu khiên: đòn bắn trả mang theo (chỉ có tác dụng khi cờ `elements`). */
+  starCounterElement: string | undefined;
   blockUntil = 0;
   checkpoint: Vec;
 

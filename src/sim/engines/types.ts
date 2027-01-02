@@ -22,6 +22,8 @@ export interface LaneParams {
   radius?: number;
   /** CHUỖI (K-251229-354): `burstMul` = hệ số sát thương (`damageMul`) của chiêu kích qua chuỗi; vắng = 1. */
   burstMul?: number;
+  /** CHUỖI (PD-699): thay `burstMul` khi có Giáp (chỉ khi `t4Live`) và boss đã thức. */
+  bossBurstMul?: number;
   /** TÍCH kiểu Khiên Dày Lên: > 0 = lớp chồng lên BÉ mỗi lần bé chặn đòn (không chồng lên quái); nổ quanh bé, sát thương = công của bé × burstMul. */
   onBlock?: number;
   /** CHUỖI (US-092-2): > 0 = bé TUNG chiêu thì xếp hàng kích chiêu kế (ô K → L → SPACE, bỏ ô nguồn) của chính bé. */

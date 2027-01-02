@@ -608,7 +608,8 @@
           "params": {
             "onCast": 1,
             "onKill": 0,
-            "burstMul": 2
+            "burstMul": 2,
+            "bossBurstMul": 1.4
           }
         },
         {
@@ -619,7 +620,8 @@
           "params": {
             "onCast": 1,
             "onKill": 0,
-            "burstMul": 2
+            "burstMul": 2,
+            "bossBurstMul": 1.4
           },
           "skill": {
             "id": "tal_phep_kich_phep_t4",

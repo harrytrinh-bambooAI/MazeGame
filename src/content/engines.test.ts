@@ -11,7 +11,7 @@ describe('engines.json', () => {
     const r = raw() as unknown as { lanes: { tiers: { params: Record<string, number> }[] }[] };
     r.lanes[1]!.tiers[0]!.params.jumpMul = 1;
     expect(EnginesSchema.safeParse(r).success).toBe(false);
-    for (const l of lanes) for (const t of l.tiers) for (const k of Object.keys(t.params)) expect(['jumps', 'growMul', 'decay', 'range', 'threshold', 'cap', 'radius', 'burstMul', 'onBlock', 'onCast', 'onKill']).toContain(k);
+    for (const l of lanes) for (const t of l.tiers) for (const k of Object.keys(t.params)) expect(['jumps', 'growMul', 'decay', 'range', 'threshold', 'cap', 'radius', 'burstMul', 'bossBurstMul', 'onBlock', 'onCast', 'onKill']).toContain(k);
   });
   it('AC-091-6-1 / AC-092-3-1 · đúng 6 Lối, mỗi nghề đúng 2 (Lối cũ trước), classId có trong classes, không trùng id', () => {
     expect(lanes.map((l) => l.id)).toEqual(['khien_day_len', 'set_nhay', 'dau_chong', 'giao_xuyen_nay', 'phep_kich_phep', 'ha_mot_no_nhieu']);

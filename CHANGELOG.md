@@ -8,6 +8,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Chơi chung: thắng nhiệm vụ đội rồi bấm 🔁 mà chỉ còn một bé đủ trò thì hiện 🔒🔄 (cần cập nhật game), không còn báo lỗi chung chung.
 - Nội bộ (bản 1.0.3, Gọn mắt): mẫu ngăn xem món ở Balo, Cửa hàng, Chế tạo: danh sách rộng hết màn, chạm món mới mở ngăn, một dấu ▲ / ▼ to cho biết mạnh hơn hay yếu hơn, phần đồ bộ gọn một dòng. Chưa lập trình (K-260101-294).
 - Nội bộ (bản 1.0.3, Phòng Đố Vui): vẽ ảnh thẻ và ba hình cách chơi (xoay gương, bật đèn theo số, cả đội ra cổng); vật trong phòng dùng lại hình có sẵn. Chưa nối vào màn chọn (K-260101-294).
+- Nội bộ (bản 1.0.3): chuẩn bị hệ trong lõi (hai vòng khắc chế, hệ của quái và chiêu, chiêu không còn rơi hệ giữa đường); chưa bật, game không đổi (K-260101-287).
+- Nội bộ (bản 1.0.3): nối hai số Giáp Cỗ Máy cho tầng 4 (trần lên trùm, hệ số Phép Kích Phép); tầng 4 vẫn tắt, game không đổi (K-260101-287).
 - Nội bộ (bản 1.0.3, nhiệm vụ đội): mọi cửa vào ván dùng chung một luật; máy bạn thiếu trò không bị kéo vào khi bấm Chơi tiếp, chơi lại hay vào giữa ván Hai Đèn (trước đó cả đội có thể kẹt, không làm xong được), và game không tự đổi sang mê cung thường (K-260101-272, K-260101-256).
 - Sửa lỗi chơi chung: tải lại trang khi ván đội vừa đóng, vào lại phòng vẫn nhận đủ thưởng của ván đó (quái, rương, trùm, hợp đồng, bước Lời Nhắn, đom đóm, cổng vùng), đúng một lần.
 - Ở sảnh, mỗi bạn có icon vai theo nghề (🛡 ⚔️ 🧪 🐾) và có dãy ô gợi ý đội hình; đủ 🛡 🧪 ⚔️ thì hiện ✔. Chỉ là gợi ý, thiếu vai vẫn chơi được.
