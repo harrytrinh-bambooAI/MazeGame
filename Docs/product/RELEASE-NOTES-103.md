@@ -1,5 +1,5 @@
 # Ghi chú phát hành 1.0.3 (bố mẹ, bé, soát CHANGELOG)
-Phiên bản: v1.04 · 2027-01-02 · (PO) Mia · thẻ K-260101-97 · bản nháp, chưa gửi cho ai
+Phiên bản: v1.05 · 2027-01-03 · (PO) Mia · thẻ K-260101-497 · trước đó v1.04, K-260101-97 · bản nháp, chưa gửi cho ai
 
 Nguồn (02/01): `CHANGELOG.md` ở `origin/wk/100i` (c832e29c) và `origin/wk/101-int` (60de64c9); mã `v0.9.6`; `K115-MIX-VERSION.md` (`origin/docs/tc-093`); PD-776, 855, 949, 988; `PLAN-100-103.md` v1.06; `modes.json` (`origin/feat/102-mode-ui`). Không chạy game trong thẻ này.
 
@@ -154,8 +154,20 @@ Nguồn: `CHANGELOG.md` «Chưa phát hành» ở `origin/wip/103-next` @ `f0d79
 - 🏆 Màn thắng gọn trên điện thoại, không còn bị bảng hay lời thoại đè lên. (chờ kiểm bản cuối)
 - 💾 Thắng là thấy thưởng ngay; đang lấy bản lưu về cũng không mất việc bé vừa làm. (chờ kiểm bản cuối)
 - ⚔️ Nhân vật nghề mới nhìn rõ mặt hơn; bật «Giảm chuyển động» thì hiệu ứng dịu lại. (chờ kiểm bản cuối)
+- 🎒 Bé có rất nhiều món đổi máy không còn mất đồ, kể cả iPhone, iPad đời cũ. (chờ kiểm bản cuối)
+- 📱 Máy chưa cập nhật không còn đè được bản lưu mới. Phần chơi trên máy cũ đó sẽ không được giữ, nhà mình nhớ cập nhật mọi máy. (chờ kiểm bản cuối)
+- 🚪 Cổng Đầm Lầy Sương và Thành Cổ khi đã mở sáng rõ hơn. (chờ kiểm bản cuối)
+- 🤝 Đang ở Làng cùng đội, bấm «Về đội» không còn bị tách khỏi đội. (chờ kiểm bản cuối)
+- 👆 Giữ ô vật phẩm để đổi món xong, chạm tiếp là dùng được ngay. (chờ kiểm bản cuối)
 - 🔒 **Chưa mở:** nhiệm vụ đội, Giữ Cổng, Giữ Đèn, Đố Vui, hệ và phản ứng, đội 4–6 bé, tầng chiêu thứ 4, Đua Kỷ Lục, học chiêu nghề khác. Chỗ có thẻ thì thẻ xám có 🔒. (chờ kiểm bản cuối)
 <!-- /SUMMARY-103 -->
+
+### Chờ gộp (chưa xong, KHÔNG đưa cho bố mẹ)
+
+Chỉ chuyển lên khối tóm tắt khi đã gộp và kiểm đạt.
+
+- Dùng hai máy: nhập lại ID thì nhận bản mới rồi mới vào chơi, không mất phần vừa chơi (thẻ 465, phần app).
+- Khách rớt mạng đúng lúc thắng, nối lại thì đi theo đội và nhận thưởng khi đội trưởng còn ở lại (thẻ 466). Đội trưởng rời thì vẫn mất thưởng, sửa ở 1.0.4 (K-494).
 
 Đối chiếu (số = thứ tự gạch đầu dòng trong «Chưa phát hành» ở mã nguồn trên):
 
@@ -181,3 +193,4 @@ Nguồn: `CHANGELOG.md` «Chưa phát hành» ở `origin/wip/103-next` @ `f0d79
 | v1.02 | 2027-01-02 | +mục 5 (1.0.2), mục 6 (1.0.3 bản nháp) (K-260101-397) | (PO) Mia |
 | v1.03 | 2027-01-02 | mục 6 khớp phạm vi 1.0.3 mới (PD-1206) | (PO) Mia |
 | v1.04 | 2027-01-03 | mục 6 thêm tên nút, ngón sát ô, màn thắng, lưu; gộp dòng | (PO) Mia |
+| v1.05 | 2027-01-03 | Khối tóm tắt 1.0.3 +5 dòng đã gộp; +mục «Chờ gộp» (465, 466) | (PO) Mia, K-260101-497 |

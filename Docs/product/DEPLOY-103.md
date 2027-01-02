@@ -1,4 +1,4 @@
-Phiên bản: v1.08 · 2027-01-03 · (PO) Mia · thẻ K-260101-491
+Phiên bản: v1.09 · 2027-01-03 · (PO) Mia · thẻ K-260101-497
 
 # Sổ tay ngày deploy 1.0.3
 
@@ -34,7 +34,7 @@ Phiên bản: v1.08 · 2027-01-03 · (PO) Mia · thẻ K-260101-491
 | C22 | Từ lúc thắng tới màn kết quả ≤ 1,5 giây trên điện thoại yếu | Đo; quá thì sửa trước khi deploy | Tester | Chưa | Đã sửa mã: hiện kết quả trước, sao lưu sau (K-260101-409, soát Đạt ở K-416); **chưa đo trên điện thoại** · K-260101-153 |
 | C23 | Trần phòng 3 bé ở máy chủ khi chưa mở đội 4–6 | Đặt `ROOM_CAP_MAX=3` lúc deploy máy chủ | Jarvis | Chưa | Làm ở bước 2 mục 2 · K-260101-201 |
 | C24 | Lỗi C-2 (bé có sóng lại thì đứng im) đã vá | Soát độc lập | Justin, Ben | Đạt | 1.0.1, 1.0.2, 1.0.3 đều Đạt (`review/K-370.md`) |
-| C25 | 372 ca chặn (theo `M4-103.md` v1.17, `docs/tc-093` @ `25302bf2`, lúc 03/01) có kết quả trên bản ứng viên | Bảng chạy | QC, Tester | Chưa | Chưa có bản ứng viên nên cả 372 ca phải chạy (lại) trên bản đó; kết quả trên mã cũ không chép sang. Số đổi theo M4-103, đếm lại ở đó |
+| C25 | 374 ca chặn (theo `M4-103.md` v1.18, `docs/tc-093` @ `f9fa7ca7`, lúc 03/01) có kết quả trên bản ứng viên | Bảng chạy | QC, Tester | Chưa | Chưa có bản ứng viên nên cả 374 ca phải chạy (lại) trên bản đó; kết quả trên mã cũ không chép sang. Số đổi theo M4-103, đếm lại ở đó. W-1-6 là nợ đã biết (mục 1c), sẽ sang 1.0.4, không chặn deploy |
 | C26 | Khi lùi, máy chủ tài khoản đi theo bản lùi vẫn đọc, ghi được bản lưu của 1.0.3 | Redis riêng trước deploy; ngày deploy: bản lùi dựng chưa gắn tên miền, đọc và ghi đúng ID thử (mục 2a) | Justin | Chưa | Đạt thử ở bài hai cây mã (`review/K-406.md`); còn thử trên kho thật bằng ID thử. Lùi web là lùi luôn máy chủ tài khoản |
 | C27 | Nâng và lùi trên iPhone / iPad thật (app đã cài) | Một vòng trên bản xem thử | Tester, Harry | Chưa | `review/K-400.md`: rủi ro còn lại chính |
 | C28 | 23 tệp kiểm nặng chạy đủ trên bản ứng viên | Chạy lúc máy rảnh (thẻ 456), không chạy chung khi máy đang tải nặng | Jarvis, Tester | Chưa | Bắt buộc; chưa chạy trên bản ứng viên |
@@ -51,6 +51,11 @@ Không cổng nào về dữ liệu của bé bị bỏ: C01, C02, C04, C08, C10
 | Đội tự làm được ngay | C01, C05, C06, C09, C10 (kho giả cục bộ), C11, C12, C14, C19, C25 | chạy trên bản ứng viên |
 | Đội làm được trước ngày deploy hoặc khi có bản chưa gắn tên miền | C04, C17, C18, C26, C13 | C13 không cần kho dữ liệu; C04, C17, C26 thử thật bằng ID thử ở bước 3 |
 | Làm lúc deploy | C23 | đặt `ROOM_CAP_MAX=3`, giữ đội 4–6 bé khoá |
+
+## 1c. Biết trước, chưa sửa ở 1.0.3
+
+1. **Mất thưởng một ván (K-494, sửa ở 1.0.4, PD-1229):** khách rớt mạng đúng lúc đội thắng, đội trưởng bấm 🚪 hoặc đóng app trước khi khách về (đội 2 máy, hoặc mọi bạn còn lại đều rời). Khách không nhận thưởng ván đó; bé, đồ, vàng đã có giữ nguyên. Bản 1.0.2 cũng vậy.
+2. **Máy đầy bộ nhớ, bé chỉ thấy 📶 (B-4):** bé phải nhập lại ID mà máy không lưu nổi bản từ máy chủ (hoặc trùng tên bé khác trên máy) thì chưa vào được, game chỉ báo «📶 Chưa có mạng» dù mạng tốt. Đồ vẫn an toàn trên máy chủ; dọn bộ nhớ hoặc chơi trên máy khác. Đi cùng phần app của thẻ 465.
 
 ## 2. Thứ tự ngày deploy
 
@@ -146,3 +151,4 @@ Một câu cần trả lời trước ngày deploy (trả lời trên điện th
 | v1.06 | 2027-01-03 | 332 ca chặn; C13 sửa 413; mục 3 +dòng 9 (`sv`, 413) | (PO) Mia, K-260101-476 |
 | v1.07 | 2027-01-03 | +việc cho bé hai máy; C02, C10 theo K-473; 368 ca; +C28 (23 tệp nặng); bản lùi phải Đạt | (PO) Mia, K-260101-486 |
 | v1.08 | 2027-01-03 | C25: 372 ca theo M4-103 lúc 03/01 | (PO) Mia, K-260101-491 |
+| v1.09 | 2027-01-03 | +mục 1c (K-494, B-4); C25 374 ca, W-1-6 là nợ | (PO) Mia, K-260101-497 |
