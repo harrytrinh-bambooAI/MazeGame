@@ -32,6 +32,8 @@ export const view = (p: Page) =>
       objs: w.level.spawns.filter((s: any) => s.questId && s.kind !== 'enemy').map((s: any) => ({ id: s.id, q: s.questId, kind: s.kind, tx: s.tx, ty: s.ty })),
     };
   });
+/** Chữ THẬT bé đang thấy trong khung mục tiêu (`aria-label` chỉ để trình đọc màn hình). */
+export const goalText = (p: Page) => p.evaluate(() => ((window.__mca!.maze() as any).scene.get('Hud').objective.text as string).replace(/\s+/g, ' '));
 export const objs = async (p: Page, q: string, kind = 'beacon') => (await view(p)).objs.filter((o) => o.q === q && o.kind === kind);
 export const progress = async (p: Page, q: string) => (await view(p)).q[q]![0];
 
