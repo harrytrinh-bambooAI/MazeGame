@@ -2,7 +2,7 @@
 // Dữ liệu: do MÃ 1.0.3 tạo (save-v103-rollback.json, b212b94e), đóng gói thành bản lưu một bé rồi đẩy lên.
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { LocalAccountStore } from '../../src/app/accountId';
 import { HttpAccountApi, SyncedAccountStore, serviceBridge } from '../../src/app/accountServer';
 import { getContent } from '../../src/content';
@@ -39,7 +39,7 @@ async function device(seed?: SaveData) {
   const kv = { get: (k: string) => m.get(k) ?? null, set: (k: string, v: string) => void m.set(k, v) };
   const store = new SyncedAccountStore(new LocalAccountStore(kv), new HttpAccountApi(base), serviceBridge(() => svc), kv);
   const me = async () => (await disk.exportData()).characters.find((c) => c.id === kid.id)!;
-  return { disk, svc, store, me };
+  return { disk, svc, store, me, kv };
 }
 /** Bản lưu một bé của 1.0.3 đã nằm trên máy chủ, ghi với số bản lưu `version`. */
 async function onServer(version: number) {
@@ -79,3 +79,23 @@ describe('K-474 · bản lùi đọc bản lưu trên máy chủ do 1.0.3 ghi', 
     expect((await server(seven)).saveVersion).toBe(7);
   });
 });
+
+describe('K-474 · máy còn nợ bản máy chủ khi lùi bản', () => {
+  it('sổ nợ do 1.0.3 để lại (cùng khoá mca.acc.owed): bản lùi chưa nhận được thì chưa cho vào, nhận được thì dùng bản máy chủ', async () => {
+    const id = await onServer(6);
+    const a = await device();
+    expect((await a.store.login(id)).ok).toBe(true);
+    await a.svc.openCharacter(kid.id);
+    await a.svc.dispatch({ type: 'dev.grant', charId: kid.id, requestId: crypto.randomUUID(), gold: 99 }); // bản cũ trên máy
+    a.kv.set('mca.acc.owed', JSON.stringify({ [id]: true }));
+    a.kv.set('mca.acc.kicked', JSON.stringify({ [id]: true }));
+    const full = vi.spyOn(a.svc, 'importCharacter').mockRejectedValue(new Error('QuotaExceededError'));
+    expect((await a.store.login(id)).ok).toBe(false);
+    expect(await a.store.needsLogin(kid.id)).toBe(true);
+    full.mockRestore();
+    expect((await a.store.login(id)).ok).toBe(true);
+    expect((await a.me()).gold).toBe(kid.gold);
+    expect((await server(id)).character.gold).toBe(kid.gold);
+  });
+});
+
