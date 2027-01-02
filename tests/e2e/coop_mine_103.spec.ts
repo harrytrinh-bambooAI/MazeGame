@@ -4,7 +4,7 @@
 // node_modules và public vào đó, rồi OLD096_SRC=<thư mục v0.9.6> OLD102_SRC=<thư mục v1.0.2>. Thiếu biến nào thì ca đó BỎ QUA (không đạt).
 import { spawn, type ChildProcess } from 'node:child_process';
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { choose, closeDialogue, escort, inMatch, mineTeam, objs, openRegions, progress, purse, rewarded, rolesDone, turnOn, use, view, calm, closeZoom, listen, openZoom, said, zoneTeam, zoomFits } from './coop103';
+import { goalText, choose, closeDialogue, escort, inMatch, mineTeam, objs, openRegions, progress, purse, rewarded, rolesDone, turnOn, use, view, calm, closeZoom, listen, openZoom, said, zoneTeam, zoomFits } from './coop103';
 import { skipTutorials, newGameByKeyboard } from './helpers';
 import { BIG, SMALL, backToRoom, closeAll, create, join, pick, player, relay, shot, startRelay, stopRelay, win, type P } from './lobby102';
 
@@ -138,10 +138,9 @@ test('AC-103M-2-1, 2-2, 1-4: sai vai thì vật rung ở máy bé đó; xe đứ
   for (const seat of [0, 1]) await A.page.evaluate(([s, x, y]) => window.__mca!.partyMove(s!, x!, y!), [seat, Math.floor(cart[0] / 64) + 2, Math.floor(cart[1] / 64)] as const);
   await A.page.waitForTimeout(3000);
   expect((await view(A.page)).cart).toEqual(cart);
-  const goal = B.page.getByTestId('touch-objective');
-  await expect(goal).toHaveAttribute('aria-label', /ghi đường ray/);
-  await expect(goal).toHaveAttribute('aria-label', /Canh đường ray/);
-  await expect(goal).not.toHaveAttribute('aria-label', /Hộ tống/);
+  await expect.poll(() => goalText(B.page)).toContain('ghi đường ray · 1/2');
+  expect(await goalText(B.page)).toContain('Canh đường ray');
+  expect(await goalText(B.page)).not.toContain('Hộ tống');
 
   // AC-103M-1-4: khách (chưa mở Mỏ) bật mốc, nhận thưởng, không được mở vùng.
   await turnOn(A.page, A.page, 0, sw2!.id);
