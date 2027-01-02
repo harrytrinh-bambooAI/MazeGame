@@ -37,6 +37,11 @@ export class FreezableStorage implements StorageAdapter {
   commit: StorageAdapter['commit'] = (changes) => this.write((s) => s.commit(changes));
   deleteCharacter: StorageAdapter['deleteCharacter'] = (id) => this.write((s) => s.deleteCharacter(id));
   replaceAll: StorageAdapter['replaceAll'] = (data) => this.write((s) => s.replaceAll(data));
+  rewrite: StorageAdapter['rewrite'] = async (next) => {
+    let written = false;
+    await this.write(async (s) => void (written = await s.rewrite(next)));
+    return written;
+  };
   setMeta: StorageAdapter['setMeta'] = (k, v) => this.write((s) => s.setMeta(k, v));
   writeBackup: StorageAdapter['writeBackup'] = (b) => this.write((s) => s.writeBackup(b));
 
