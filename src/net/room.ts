@@ -303,6 +303,9 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
 /** Ghế bạn bè KHÔNG chơi được chế độ cần cờ `peer` (máy cũ / cờ tắt). Không cần cờ → rỗng. */
 export const lackingSeats = (v: RoomView, peer: string | null): number[] => (peer ? v.members.filter((m) => m.seat !== v.me && !m.away && !m.f?.includes(peer)).map((m) => m.seat) : []);
 
+/** Máy bạn `m` thiếu trò giữ `mode` (bản cũ / công tắc tắt): không bao giờ được đưa vào ván của trò đó. Máy mình đương nhiên có. */
+export const lacksMode = (v: RoomView, m: Member, mode: string): boolean => m.seat !== v.me && !m.f?.includes(mode);
+
 /** C9: ván qua phòng chỉ có một ghế (một bé chơi một mình). Ván thường bắt đầu từ ≥ 2 ghế và `party` không ngắn lại. */
 export function soloMatch(v: RoomView): boolean {
   return v.party.length === 1;

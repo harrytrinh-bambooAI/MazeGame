@@ -2,6 +2,7 @@
 // Thuần dữ liệu: quyết định nút theo `elig` (mỗi máy tự báo đủ điều kiện vào bản đồ kế) + dựng thông tin ván cho lệnh Bắt đầu.
 import type { Content } from '@/content';
 import type { StartInfo } from '@/net/protocol';
+import type { LanSession } from '@/net/session';
 import { holdsAway, hostGroup, regionOf, type RoomView } from '@/net/room';
 import { baseOf, classesForParty, type ClassFlags } from './summary';
 
@@ -67,4 +68,14 @@ export function buildNextStart(room: RoomView, level: string, lv: number, seed: 
   if (party.length < (holdsAway(room) ? 1 : 2) || party.some((m) => !m.sum)) return null;
   if (!classesForParty({ me: room.me, members: party }, me)) return null;
   return { level, lv: Math.max(1, Math.min(999, lv)), seed, seats: party.map((m) => baseOf(m.sum!)) };
+}
+
+/**
+ * 🔁 ở bảng THẮNG của hai trò giữ. `room` = đã gửi lệnh vào ván qua phòng; `solo` = không có phòng, App tự mở màn; `none` = chưa làm được.
+ */
+export function holdReplay(s: LanSession | null, mode: string, region: string, due: boolean): 'room' | 'solo' | 'none' {
+  const st = s ? nextState(s.room, region, due) : { kind: 'solo' as const };
+  if (st.kind === 'solo') return 'solo';
+  if (st.kind !== 'ready') return 'none';
+  return s!.replayHold(mode) ? 'room' : 'none';
 }

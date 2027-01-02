@@ -7,6 +7,7 @@ import { gatePicture, holdSprite } from '@/assets/holdArt';
 import { sayHold } from '@/app/holdVoice';
 import { waveMarks } from '@/domain/holdGate';
 import { holdModeOf } from '@/domain/race';
+import { holdReplay } from '@/party/nextRound';
 import { useKeyboardNav, useStore } from './hooks';
 import { MateStrip, useVictoryParty, type VictoryParty } from './victoryParty';
 import { replayRegionOf } from './replayRegion';
@@ -56,7 +57,8 @@ function Board({ app, end }: { app: App; end: HoldEnd }) {
     if (going || !charId) return;
     if (!end.won) return app.holdRetry?.();
     if (busy) return;
-    if (party.st.kind === 'ready') return void party.replay();
+    const r = holdReplay(app.keptLobby, mode, party.region, party.st.kind !== 'wait');
+    if (r !== 'solo') return;
     setGoing(true);
     void app.play(charId, levelId ?? undefined);
   };

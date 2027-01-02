@@ -2,7 +2,7 @@
 import { LanConnection, type ConnState, type WebSocketCtor } from './connection';
 import { z } from 'zod';
 import { Code, CLS2_FLAG, CLS3_FLAG, CLS4_FLAG, COOP_FLAG, ENG_FLAG, G6_FLAG, HOLD_LEVEL, HOLD_MODES, LAN_PATH, MAX_MEMBERS, P6_FLAG, PROTOCOL_VERSION_P6, RSEAT_FLAG, ROOM_MAX_P6, SOC_FLAG, VILLAGE_REGION, parseAppMsg, Seat, type AppMsg, type ClientMsg, type RoomPick, type SeatBase, type SeatSummary, type StartInfo } from './protocol';
-import { canJoinMatch, canStart, holdMatch, hostGroup, initialRoom, joinCount, planCount, reduceRoom, regionOf, seatSlot, type ModeRules, type RoomEvent, type RoomView, soloMatch, vacate } from './room';
+import { canJoinMatch, canStart, holdMatch, hostGroup, initialRoom, joinCount, lacksMode, planCount, reduceRoom, regionOf, seatSlot, type ModeRules, type RoomEvent, type RoomView, soloMatch, vacate } from './room';
 import type { HeroProfile } from './protocol';
 
 /** Nơi nhớ chỗ ngồi để "↩ Về đội" (localStorage; rỗng/lỗi thì bỏ qua). */
@@ -832,11 +832,23 @@ export class LanSession {
   }
   /** Host: khóa phòng + báo cả phòng bắt đầu (kèm thông tin ván nếu có). */
   start(info?: StartInfo): boolean {
+    return this.startWith(this.room, info);
+  }
+  /**
+   * 🔁 sau thắng của trò giữ `mode`: cùng luật vào ván với 🚀 ở sảnh (không đòi mở vùng / đủ cấp, một bé cũng được, giữ phòng).
+   * Bạn máy thiếu trò (vào giữa ván trước, đang ⏳) đứng ngoài nhóm và ở lại chờ.
+   */
+  replayHold(mode: string): boolean {
+    const room = this.room;
+    if (room.me !== room.host) return false;
+    return this.startWith({ ...room, members: room.members.filter((m) => !lacksMode(room, m, mode)) });
+  }
+  private startWith(view: RoomView, info?: StartInfo): boolean {
     // K-199: đang nối lại thì lệnh khoá phòng không tới ai — đừng vào ván một mình.
     if (this.conn.state !== 'open') return false;
-    const party = hostGroup(this.room, !!this.starter, info?.seats.length === 1); // 1 chỗ: giữ phòng cho bạn vắng (K-147)
+    const party = hostGroup(view, !!this.starter, info?.seats.length === 1); // 1 chỗ: giữ phòng cho bạn vắng (K-147)
     if (!party) return false;
-    const r = regionOf(this.room, this.room.me) ?? undefined;
+    const r = regionOf(view, view.me) ?? undefined;
     const made = info ?? (r ? this.makeStart(party, r) : undefined);
     if (this.starter && !made) return false; // chưa dựng được ván: không bắt đầu
     this.begin(party, r, made ?? undefined);

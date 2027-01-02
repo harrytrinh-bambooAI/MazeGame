@@ -1,0 +1,59 @@
+// K-260101-253 (soát K-251) · 🔁 sau thắng của hai trò giữ đi cùng luật vào ván với 🚀 ở sảnh. `core.mjs` thật + `LanSession` thật.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { getContent } from '../../src/content';
+import { referenceHeroStats } from '../../src/domain/testing/heroes';
+import { SeatSummary } from '../../src/net/protocol';
+import type { LanSession } from '../../src/net/session';
+import { holdReplay } from '../../src/party/nextRound';
+import { coreNet } from './coreBridge';
+
+beforeEach(() => vi.useFakeTimers({ now: 1_000_000 }));
+afterEach(() => vi.useRealTimers());
+const tick = () => vi.advanceTimersByTimeAsync(100);
+const pass = (s: number) => vi.advanceTimersByTimeAsync(s * 1000);
+
+const RULES = { story: { min: 2, max: 6 }, free: { min: 2, max: 6 }, gate: { min: 1, max: 3 }, lamp: { min: 1, max: 3 } };
+const SUM = SeatSummary.parse({ stats: referenceHeroStats(getContent(), 'guardian', 5), weapon: 'sword', shield: false, pet: null, skills: {}, gear: { rangedDamage: 0, skillCost: 0, cdr: 0, manaRegen: 0, specials: [] }, potionPct: 0.35 });
+type Mode = 'gate' | 'lamp';
+
+async function rig(mode: Mode) {
+  const net = coreNet();
+  const all: LanSession[] = [];
+  /** `modes` = cờ trò của máy đó (rỗng = bản cũ / công tắc tắt). */
+  const add = async (modes: Mode[] = ['gate', 'lamp']) => {
+    const s = net.make(all.length, { summary: SUM, rules: RULES, modes });
+    let game = 0;
+    s.setStarter((party, r) => ({ level: `gen:${r}:mid1`, lv: 5, seed: `v${++game}`, seats: party.map(() => ({ stats: SUM.stats, weapon: SUM.weapon, shield: false, pet: null })) }));
+    if (all.length === 0) s.create();
+    else s.join(all[0]!.room.code!);
+    await tick();
+    all.push(s);
+    return s;
+  };
+  const h = await add();
+  h.setPick('forest', undefined, undefined, undefined, mode);
+  await tick();
+  const go = async () => (h.go(), await pass(4));
+  const win = async (s: LanSession = h) => (s.backToLobby(), await pass(0.2));
+  /** Nút 🔁 ở bảng thắng: `due` = đã quá hạn chờ tin `elig`. */
+  const again = async (s: LanSession = h, due = true) => {
+    const r = holdReplay(s, mode, 'forest', due);
+    await pass(0.2);
+    return r;
+  };
+  return { net, all, h, add, go, win, again };
+}
+
+describe.each(['gate', 'lamp'] as const)('🔁 sau thắng · %s', (mode) => {
+  it('lỗi 1: bạn máy thiếu trò đang chờ ⏳ ở lại chờ, không bị kéo vào', async () => {
+    const m = await rig(mode);
+    await m.go();
+    const old = await m.add(mode === 'lamp' ? ['gate'] : []);
+    expect(old.room).toMatchObject({ phase: 'lobby', waiting: true });
+    await m.win();
+    expect(await m.again()).toBe('room');
+    expect(m.h.room).toMatchObject({ phase: 'started', party: [0] });
+    expect(m.h.room.startInfo!.level.startsWith(`hold:${mode}:`)).toBe(true);
+    expect(old.room).toMatchObject({ phase: 'lobby', waiting: true });
+  });
+});
