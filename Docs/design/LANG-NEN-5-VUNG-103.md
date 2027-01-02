@@ -1,4 +1,4 @@
-Phiên bản: v1.05 · 2027-01-03
+Phiên bản: v1.06 · 2027-01-03
 
 # Design spec — Làng: sàn 5 vùng, biểu tượng giữa, 5 lối (1.0.3)
 Mẫu: mẫu design_spec v1.01 (giữ dòng này; `scripts/check_design_spec.py` dựa vào đây để kiểm)
@@ -140,7 +140,7 @@ Máy soát: 5 lối, 15 NPC và Bệ, 12 biển, 13 mảnh thảm: **0 lỗi** (
 | Mỏ | (25,4; 6,5) deco_0 |
 | Đầm | (25,4; 17,4) deco_1 · (19,6; 15,6) deco_0 · (21,4; 15,6) deco_1 |
 | Thành Cổ | (1,6; 17,3) deco_0 · (11,3; 16,4) deco_4 · (1,5; 15,4) deco_5 |
-| Lâu Đài | (1,5; 4,4) deco_0 · (1,5; 9,5) deco_0 (K-260101-460: thay cột trắng deco_1). Đồ rải deco_5 (quả cầu tím) không vẽ ở Làng |
+| Lâu Đài | (1,5; 4,4) deco_0 · (1,5; 9,5) deco_0 (K-260101-460: thay cột trắng deco_1). Đồ rải deco_4 (ngũ giác vàng, K-260101-464) và deco_5 (quả cầu tím) không vẽ ở Làng |
 
 Đồ rải đang có (công thức băm trong `LevelView`): ô nào thuộc vùng, kể cả ô mép, thì lấy hình cùng số của vùng; ô trong 13 mảnh thảm hoặc trên đường lối thì bỏ, kể cả khi NPC của khu chưa có mặt; ô còn lại giữ nguyên hình của kiểu bản đồ đang dùng.
 
@@ -262,6 +262,7 @@ Sàn Neon 23, 29, 56 giống nhau ở cả 5 vùng; tường sáng gấp **5,9 l
 Đã đọc mã vẽ Làng, màn Hành trình, ba kiểu bản đồ; dựng thử trong game thật ở 667×375 và 932×430. Chọn lấy lại ô sàn của vùng thay vì vẽ mới để bé gặp đúng chất liệu khi vào mê cung. Mép lục giác thay cho mờ dần vì hợp nét viền đậm và trùng dáng logo. Kéo năm sàn về cùng độ đậm vì sàn Đầm gốc sáng gấp đôi, đặt cạnh nhau sẽ chói. Chưa kiểm: máy thật, tay cầm, Làng chung nhiều bé, số lượt vẽ đo bằng máy, bản 3D. Tin cậy: cao với sàn và lối (đã thấy trong game), khá với cách bấm bệ (chưa có mã).
 
 ## Lịch sử
+- v1.06 · 2027-01-03 · (Designer) Dom · bỏ hai ngũ giác vàng ở viền Lâu Đài; K-260101-464.
 - v1.05 · 2027-01-03 · (Designer) Dom · Lâu Đài ở Làng: cột trắng thành cờ, bỏ quả cầu tím; K-260101-460.
 - v1.04 · 2027-01-03 · (Designer) Heather · mục 7 thêm dòng «Lâu Đài, ô tím» và danh sách ô để đo; số cũ và hình sàn giữ nguyên; K-260101-452.
 - v1.03 · 2027-01-02 · (Designer) Heather · tint sàn Đầm kiểu Gốc 1 → 0,95 (PD-1194), bảng mục 7 đo lại hai số lẻ; DQ-6 chốt PD-1193; K-260101-382.

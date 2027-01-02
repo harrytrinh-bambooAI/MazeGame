@@ -113,8 +113,8 @@ export const FIXED_DECOS: readonly (readonly [string, number, number, number])[]
   ['gear_citadel', 1.6, 17.3, 0], ['gear_citadel', 11.3, 16.4, 4], ['gear_citadel', 1.5, 15.4, 5],
   ['sun_moon_castle', 1.5, 4.4, 0], ['sun_moon_castle', 1.5, 9.5, 0], // cờ như phía trên cổng, thay cột trắng trông như hình tạm (K-260101-460)
 ];
-/** Đồ rải không vẽ ở Làng: quả cầu tím Lâu Đài trơn, không tác dụng, bé dễ tưởng là đồ nhặt được (K-260101-460). */
-export const HIDDEN_DECOS: ReadonlySet<string> = new Set(['sun_moon_castle_deco_5']);
+/** Đồ rải không vẽ ở Làng: ngũ giác vàng (4) và quả cầu tím (5) của Lâu Đài, không tác dụng, bé dễ tưởng là đồ nhặt được (K-260101-460, 464). */
+export const HIDDEN_DECOS: ReadonlySet<string> = new Set(['sun_moon_castle_deco_4', 'sun_moon_castle_deco_5']);
 
 const laneCells = new Set<string>();
 for (const p of Object.values(GATE_PATHS))
