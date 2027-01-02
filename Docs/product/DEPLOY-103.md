@@ -1,4 +1,4 @@
-Phiên bản: v1.03 · 2027-01-02 · (PO) Mia · thẻ K-260101-402
+Phiên bản: v1.04 · 2027-01-02 · (PO) Mia · thẻ K-260101-402
 
 # Sổ tay ngày deploy 1.0.3
 
@@ -11,7 +11,7 @@ Phiên bản: v1.03 · 2027-01-02 · (PO) Mia · thẻ K-260101-402
 | # | Điều kiện | Cách kiểm | Ai | Trạng thái | Bằng chứng · thẻ gốc |
 |---|---|---|---|---|---|
 | C01 | G1: bản lưu 0.9.6 mở thẳng 1.0.3, đủ bé, đồ, vàng | Chạy bài nâng bản lưu trên bản ứng viên | QC, Justin | Chưa | Có bài và dữ liệu mẫu (`bagAndMigration.test.ts`, `save-v096-v4.json`), chưa có kết quả trên bản cuối · K-251231-794 |
-| C02 | G2: app 0.9.6 đã cài tự lên bản mới | Điện thoại thật Android, iPhone, bản xem thử https; bấm 🔄 một lần; đủ bé, đồ, vàng | Tester | Chưa | Chỉ thử Chromium trên máy bàn (K-400) · K-260101-174, 794 |
+| C02 | G2: app 0.9.6 đã cài tự lên bản mới | Điện thoại thật Android, iPhone, bản xem thử https; bấm 🔄 một lần; đủ bé, đồ, vàng | Tester | Chưa | **CHƯA ĐẠT** (`review/K-174.md`, K-260101-174): mục 1–5 không mất dữ liệu trên Chromium; mục 6 (máy hai còn 0.9.6, cùng ID) **mất dữ liệu**, chờ K-260101-465. Điện thoại thật chưa thử |
 | C03 | G3: máy cũ chơi chung máy mới; độ trễ bản đồ hai máy, cả lúc hạ trùm | 2 máy thật, máy tải thấp | Tester, Ben | Chưa | Chạy thử với máy 1.0.2 thật trên máy bàn: K-2-4-1, 2-4-2, 2-5-1 đạt 3/3 (`review/K-432.md`); hai máy thật và độ trễ chưa đo · K-251231-940, K-260101-94 |
 | C04 | G4: máy chủ lên trước hoặc cùng app; gói lưu trên 512 KB lưu được, kéo 3.000 món về đủ; bản lùi nhận được gói nén | Bản xem thử, ID thử | Justin, Ben, Jarvis | Chưa | Đạt thử trên Redis riêng: 3.000 món, nén 25.954 B, kéo về đủ (`review/K-448.md`, nhánh chưa gộp); chưa chạy ở bản xem thử; bản lùi nhận gói nén chưa ghi · K-251231-975 |
 | C05 | Chạy với cờ mặc định: đúng cấu hình sẽ deploy (trò ở PLAN mục 0 khoá / tắt) | Chạy ca chặn trên bản ứng viên, không công tắc thử | Tester | Chưa | Thẻ 326 chạy thử: 66 ca, 61 đạt, 5 đỏ (`review/K-432.md`); nút đổi đồ ở sảnh thò ngoài lề an toàn đang sửa (K-260101-459); chưa chạy trên bản ứng viên |
@@ -19,7 +19,7 @@ Phiên bản: v1.03 · 2027-01-02 · (PO) Mia · thẻ K-260101-402
 | C07 | G7: dung lượng, thời gian vào Làng ≤ 0.9.6 + 10 %, 30 khung/giây với 3 bé (6 bé chuyển 1.0.4) | Điện thoại yếu thật | Helen | Chưa | Bộ nhớ hình nghề đã giảm còn 78,5 MB (K-260101-168, đã gộp); thời gian vào Làng chưa đo · K-251231-953 |
 | C08 | G8: có bản lùi dựng sẵn, lùi không mất nhân vật | Bài dữ liệu đi về, phòng lẫn bản | Jarvis, QC, Justin | Đạt | Bản lùi nay ở `64520700` (v1.0.0 + vá V-1, thêm vá lưu; soát **Đạt**, `review/K-440.md`); dữ liệu đi về đủ ở `fe151cba` (`review/K-331.md`) · K-260101-396, 439 |
 | C09 | G9: an toàn trẻ và hồi quy | Soát trên điện thoại, bản ứng viên | Mia, Tester | Chưa | Chưa soát trên bản cuối |
-| C10 | G10: máy cũ không đè bản lưu mới | 2 máy, kho thử | Tester, Ben | Chưa | Đạt thử trên Redis riêng: bản lưu giờ cũ hoặc số bản thấp không đè, máy bị đá nhận 409 (`review/K-448.md`); chưa thử hai máy thật |
+| C10 | G10: máy cũ không đè bản lưu mới | Bài hai máy cùng ID, một máy còn 0.9.6 (như K-174 mục 6): bản máy mới trên máy chủ giữ nguyên (PD-1219) | Tester, Ben | Chưa | **CHƯA ĐẠT:** 0.9.6 nhập lại ID rồi ghi đè, mất vàng, lặp 3/3 (`review/K-174.md`), chờ K-260101-465. Lượt đạt trên Redis riêng (K-448) không phủ đường này |
 | C11 | G11: không quá 8 cờ mạng | Bài đếm cờ | Justin, Tester | Chưa | Đạt thử: bật hết công tắc là 8/8, máy 0.9.6 vẫn đọc (`review/K-448.md`). **Hết chỗ:** thêm một cờ nữa là hỏng; chạy lại trên bản ứng viên |
 | C12 | G12: các cờ **mở ở 1.0.3**, 6 nghề × 5 vùng × 1 / 3 bé (phần 6 bé và cờ khoá chuyển 1.0.4) | Máy rảnh | Helen | Chưa | Chưa chạy |
 | C13 | G13: bản lưu ≤ 70 % trần; tin mạng lúc dồn quái, phòng 3 bé | Máy chủ phòng bản thử, 4 bé | Justin | Chưa | Bản lưu đạt thử: 3.002 món, 31,4 % trần thô, 28,5 % trần nén (`review/K-448.md`); tin mạng lúc dồn quái chưa đo; máy iOS < 16.4 gửi thô 1,3 MB bị từ chối (K-260101-451) |
@@ -27,7 +27,7 @@ Phiên bản: v1.03 · 2027-01-02 · (PO) Mia · thẻ K-260101-402
 | C15 | G15: chạy toàn bộ test ở 1.0.0 và 1.0.3 | Trả lời H-58 | Harry, rồi QC | Chờ Harry | Mặc định: không chạy toàn bộ |
 | C16 | G16: lùi sau khi đã lên 1.0.3 không kẹt, danh sách bé không trống | 3 đường nâng / lùi trong trình duyệt | Justin, Hank | Đạt | Chromium: nhận bản lùi ở lần mở đầu, đủ hai bé (`review/K-400.md`, thử với `fe151cba`; `64520700` chỉ thêm vá lưu). iOS chưa thử (xem C27) |
 | C17 | Kho dữ liệu thử để thử lệnh ghi nguyên tử, cả trường hợp bị từ chối | Bước 2 trên kho thử cùng nhà cung cấp | Harry tạo kho, Justin chạy | Chờ Harry | H-61. Đường lùi khi cấm lệnh `EVAL` đạt trên máy phát triển (`review/K-448.md`); kho thử cùng nhà cung cấp chưa có. Không dời dữ liệu cùng lúc deploy (PD-1214) |
-| C18 | Hạn dung lượng nơi deploy đủ cho bản khoảng 283 MB | Tải thử một bản xem thử (thẻ 447) | Harry, Jarvis | Chưa | Gói đã xác nhận là miễn phí (PD-1215, đóng H-70); ghi trần 100 MB, bản 1.0.2 là 290 MB; đang giảm dung lượng (K-260101-449) |
+| C18 | Hạn dung lượng nơi deploy đủ cho bản khoảng 283 MB | Tải thử một bản xem thử (thẻ 447) | Harry, Jarvis | Chưa | **Chưa kết luận** (`review/K-463.md`): trần 100 MB không đọc được từ mã; bản 1.0.3 có khoảng 252 MB tệp mới. Thử tải thật, không đổi tên miền (`--skip-domain`), ở thẻ 447 · gói Hobby (PD-1215) |
 | C19 | Các lỗi chặn đã sửa mã được kiểm lại trên bản ứng viên | Như C01, C03 | Tester | Chưa | K-251231-936, 956, 964, 967, 972, 982, 989, K-260101-03: sửa xong, chưa kiểm lại trên bản cuối |
 | C20 | iPhone / iPad dưới iOS 16.4 với bản lưu lớn; app lùi bản có hiện 🔄 | Thử tay | Dev, Tester | Chưa | K-251231-991 (mức thấp) |
 | C21 | Đổi nghề ≤ 2 giây trên điện thoại thật | Đồng hồ bấm giờ | Tester hoặc Harry (việc H4) | Chưa | Máy không GPU đo 5–7 giây · K-260101-135 |
@@ -37,6 +37,8 @@ Phiên bản: v1.03 · 2027-01-02 · (PO) Mia · thẻ K-260101-402
 | C25 | 334 ca chặn của 1.0.3 (`CA-103-DOI-104.md`) có kết quả trên bản ứng viên | Bảng chạy | QC, Tester | Chưa | Theo `M4-103.md` ở `docs/tc-093` @ `9f9233a8`: 334 ca: 102 đạt, 9 đỏ, 9 chưa tính, 214 chưa chạy; 26 ca chưa có bài; chưa phải bản ứng viên |
 | C26 | Khi lùi, máy chủ tài khoản đi theo bản lùi vẫn đọc, ghi được bản lưu của 1.0.3 | Thử trên bản xem thử, ID thử | Justin | Chưa | Đạt thử ở bài hai cây mã (`review/K-406.md`); còn thử trên bản xem thử thật. Lùi web là lùi luôn máy chủ tài khoản |
 | C27 | Nâng và lùi trên iPhone / iPad thật (app đã cài) | Một vòng trên bản xem thử | Tester, Harry | Chưa | `review/K-400.md`: rủi ro còn lại chính |
+
+**Đếm 03/01 (PD-1219): 3 Đạt · 22 Chưa · 2 Chờ Harry**, trong đó C02 và C10 đang đỏ (mất dữ liệu, K-465).
 
 ## 1b. Ai gỡ được (phạm vi mới, PD-1206)
 Không cổng nào về dữ liệu của bé bị bỏ: C01, C02, C04, C08, C10, C13, C16, C17, C19, C20, C26, C27 giữ nguyên.
@@ -88,7 +90,7 @@ Chọn giờ không ai đang chơi. Bước nào không đạt dấu hiệu thì
 1. Trả lời **H-61** (tạo kho dữ liệu thử, trống, cùng nhà cung cấp) và **H-58** (có chạy toàn bộ test không; mặc định không).
 2. Trước ngày deploy: việc H1 (tạo bé «Thử» trên bản đang chơi).
 3. Ngày deploy: việc H2–H5, cần một iPad và một điện thoại.
-H-70 đã xong. Dời kho dữ liệu là việc của 1.0.4, chưa cần làm gì.
+H-70 đã xong; dự án thừa «rel096» đã xoá 03/01 (H-52). Dời kho dữ liệu là việc của 1.0.4, chưa cần làm gì.
 
 Chỉ dùng bé thử, đặt tên «Thử». Mỗi việc không quá 2 phút. Làm trên cả iPad và một điện thoại.
 
@@ -119,3 +121,4 @@ Hai câu cần trả lời trước ngày deploy (trả lời trên điện tho�
 | v1.01 | 2027-01-02 | mục 3 +dòng 8 mất thưởng khi lùi (K-391 Th-1) | (PO) Mia, K-260101-413 |
 | v1.02 | 2027-01-02 | phạm vi mới: C05, C07, C12, C13, C14, C22, C25; +mục 1b | (PO) Mia, K-260101-435 |
 | v1.03 | 2027-01-03 | trạng thái cổng theo K-440, K-448, K-432, K-278; C18 đổi cách kiểm; bản lùi `64520700`; +mục việc của Harry | (PO) Mia, K-260101-458 |
+| v1.04 | 2027-01-03 | C02, C10 chưa đạt (K-174, chờ 465); C18 chưa kết luận (K-463); rel096 đã xoá | (PO) Mia, K-260101-465 |

@@ -1,4 +1,4 @@
-Phiên bản: v1.08 · 2027-01-02
+Phiên bản: v1.09 · 2027-01-02
 
 # 1.0.2 · Chọn chế độ và kiểu map khi tạo phòng · User Story + AC Dev-Ready
 
@@ -112,6 +112,7 @@ Mặc định hôm nay: 2 thẻ (📜, 🌀); 3 khi bật `coop`; đủ 1.0.2 l�
 | AC-102A-4-7 | **Thay bởi US-103-PHAN-KHOA (PD-1146): hiện thẻ khoá, không ẩn** · H3 · PD-631 | Một chế độ chưa ra mắt hoặc cờ tắt trên máy đội trưởng | Mở tạo phòng, vào phòng | Không có thẻ đó, không có thẻ mờ «sắp có» (khớp AC-102-1-7) | e2e |
 | AC-102A-4-8 | H3 · PD-614 · PD-897 | Cờ nhiệm vụ đội bật nhưng chưa đủ điều kiện của PD-614 (có ghế thiếu cờ `coop`, hoặc chưa mở Rừng) | Nhìn danh sách | Thẻ 🔦 Hai Đèn không hiện (màn tạo phòng: chỉ xét máy đội trưởng); đang chọn 🔦 mà bạn thiếu cờ vào phòng thì phòng về 📜 / 🌀 đã chọn trước đó (chưa chọn gì thì 🌀) và thẻ đó sáng lên | e2e hai bản |
 | AC-102A-4-9 | H3 · PD-632 | Đội trưởng chọn chế độ có trùm (📜 ở màn trùm) | Nhìn phòng | Ba mức trùm ⭐ hiện và chạy như hiện nay; chế độ không có trùm chọn mức thì không hiện | e2e |
+| AC-102A-4-10 | PD-1217 · K-462 · **bản 1.0.4** | Cả đội đang ở làng chung sau ván | Đội trưởng bấm «Cùng bạn» | Cả đội về sảnh của phòng hiện có (không tạo phòng mới, không ai phải nhập mã lại), đội trưởng đổi trò và bấm 🚀 như thường; khách đang mở bảng hay trạm thì bảng đóng, không mất đồ, vàng; chọn nơi 🏡 thì cả đội quay lại làng chung | e2e 2 và 3 máy |
 
 ### US-102A-5 · Đổi chủ phòng, tải lại, máy bản cũ
 
@@ -266,6 +267,7 @@ PD-892 (Giữ Đèn 1–3 bé) nằm ở mục 1.1, 4; PD-898 (tên danh hiệu)
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.09 | 2027-01-03 | +AC-102A-4-10 (PD-1217, bản 1.0.4) | (PO) Mia |
 | v1.08 | 2027-01-02 | K-260101-335: AC-102A-2-6, 4-7 bị thay một phần / toàn phần bởi US-103-PHAN-KHOA (PD-1146) | (PO) Mia |
 | v1.07 | 2027-01-02 | K-260101-254: PD-1062: +AC-102A-3-5 (hai trò giữ không chọn vùng, khách không thấy ảnh vùng) | (PO) Mia |
 | v1.06 | 2027-01-02 | K-260101-186: PD-1010 theo Harry 02/01 (lưu ý qua loa, không lệch bố cục): AC-102A-2-4, 2-6, 2-7, 3-3, thêm 2-8; mục 5 (M9). 42 AC | (PO) Mia |
