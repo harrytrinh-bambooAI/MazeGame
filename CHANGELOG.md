@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Máy cảm ứng: đặt ngón ngay cạnh ô vật phẩm (ngoài nút) rồi kéo thì bé đi, ô không còn giành mất ngón (K-260101-453).
 - Bài kiểm Làng: xét đè đúng vòng cần ảo đang hiện lúc nghỉ (K-260101-430).
 - Bài kiểm Làng chơi chung: dời được bé ở máy khách và lấy đúng mã phòng (K-260101-430).
 - Bài kiểm Làng: đo viền lối theo tiêu chí mới, thêm lượt ra mê cung rồi về Làng (K-260101-430).
