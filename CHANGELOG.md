@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Màn Gợi ý Lối: bé vào phòng lúc màn đang mở thì nút «Thử» đổi sang 🔒 ngay (BUG-B6, K-260101-250).
 - Màn tạo bé: thông báo «Đã tải xong» hiện ở mép trên, không còn che nút «Chọn nghề» / «▶ Chơi» (PD-1046, K-260101-250).
 - Có mạng trở lại thì hình nghề mới của bạn (và của bạn chơi chung) được tải lại ngay, không còn chờ hàng phút (PD-1045, K-260101-250).
 - Nội bộ (bản 1.0.2, Giữ Đèn): vẽ Đèn Trụ ba mức (sáng, mờ, tối), ba icon Đèn nhỏ, vòng sáng nét đứt / nét liền, thẻ mũi báo phía quái tới; thẻ 💡 và ba hình cách chơi vẽ lại theo Đèn mới; chưa nối vào màn chơi, chế độ vẫn khoá (K-260101-238).

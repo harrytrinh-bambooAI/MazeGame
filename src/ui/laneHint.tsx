@@ -18,6 +18,12 @@ export function LaneHint({ app, c, onClose, onPicked }: { app: App; c: Character
   const set = hintSetOf(app.content, c.classId);
   const [answers, setAnswers] = useState<string[]>(() => app.hintReturn ?? []);
   useEffect(() => void (app.hintReturn = null), []);
+  // BUG-B6: bé vào / rời phòng không đổi gì trong store → vẽ lại đều như Bệ để nút «Thử» đổi khoá.
+  const [, tick] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => tick((n) => n + 1), 400);
+    return () => clearInterval(t);
+  }, []);
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
