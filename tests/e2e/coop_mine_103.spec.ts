@@ -557,8 +557,12 @@ test('TC-103B-3-5: bé vào giữa ván rồi tải lại đúng lúc xong → k
   // Lượt sau: đội trưởng bấm 🔁 trên màn thắng → cả phòng vào ván Xe Mỏ mới. K-260101-405: đội đủ cờ thì «Về làng» đưa CẢ ĐỘI vào làng chung
   // (K-251227-223), không còn đường về phòng chờ như bản bài cũ.
   await win(A.page);
-  await expect(B.page.getByTestId('victory')).toBeVisible({ timeout: 90_000 });
-  for (const p of [A, B]) await finishTalk(p.page);
+  // K-260101-433: còn hộp thoại thì bảng thắng chờ sau.
+  for (const p of [A, B]) {
+    await expect(p.page.getByTestId('victory').or(p.page.getByTestId('story-next'))).toBeVisible({ timeout: 90_000 });
+    await finishTalk(p.page);
+    await expect(p.page.getByTestId('victory')).toBeVisible();
+  }
   await A.page.getByTestId('replay').click();
   for (const p of [A, B, C]) {
     await inMatch(p.page);

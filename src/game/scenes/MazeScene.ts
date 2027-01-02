@@ -223,7 +223,8 @@ export class MazeScene extends Phaser.Scene {
     const ch = this.app.character;
     if (!ch) return null;
     const g = this.gaugeHit;
-    return gaugeModel(this.app.content, { classId: ch.classId, flags: ch.flags, seat: this.mySeat, stacks: this.world.engines?.stacks ?? null, lastHitUid: g.uid, jumps: g.shown, engineOn: !!this.world.engines || g.engSeen });
+    const casts = (this.world.engines?.layers ?? this.world.castCounts)[this.mySeat] ?? 0;
+    return gaugeModel(this.app.content, { classId: ch.classId, flags: ch.flags, seat: this.mySeat, stacks: this.world.engines?.stacks ?? null, lastHitUid: g.uid, jumps: g.shown, casts, engineOn: !!this.world.engines || g.engSeen || casts > 0 });
   }
   private runId = '';
   private unsubs: (() => void)[] = [];

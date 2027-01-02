@@ -4,6 +4,9 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Sửa lỗi lưu: đang lấy bản lưu của một bé từ máy chủ về thì việc bé khác (hay chính bé) vừa làm không còn bị mất.
+- Lối Phép tầng 3: cứ 2 lần tung chiêu phép kia mới tự bắn; đồng hồ trên góc đếm đúng từng lần, chơi chung hai máy thấy như nhau.
+- Bộ đo cân bằng thêm phép đo đợt quái thường và thử số Lối, dùng để soát sức đánh của Pháp Sư (game chưa đổi).
+- Chơi chung: hộp thoại kết truyện hay thẻ hướng dẫn không còn đè lên màn thắng; đọc xong thì màn thắng hiện trọn.
 - Giọng đọc: 39 câu hướng dẫn không còn nói tên phím bàn phím, đúng cho cả chạm, tay cầm và bàn phím; tay cầm ghi «Gạt cần trái để đi» (K-260101-427, 428).
 - Kiểm thử: thêm công tắc `PW_GPU=1` để bài tự động vẽ bằng GPU khi máy bận (mặc định tắt, game không đổi) (K-260101-432).
 - Kiểm thử: sửa bài tự động nhiệm vụ đội (xe mỏ đứng giữa đường, đo rung, về phòng sau ván) — các ca đỏ nay đạt, game không đổi (K-260101-405).

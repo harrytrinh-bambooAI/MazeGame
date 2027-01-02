@@ -1,12 +1,13 @@
 // K-260101-260 · bài đo tạm (KHÔNG commit vào src). Chép vào worktree đo: src/sim/zzk260.test.ts. Không sửa dữ liệu trên đĩa.
 // K_ARMS=base,elem,cross:<id>,lane:<laneId>:<tier> K_CELLS=forest:10:1 (vùng:cấp:số bé 1..6) K_CLS=guardian,mage,ranger
-// K_KIND=maze|boss K_SEEDS=3 K_SEED0=0 K_MIN=10 K_CAP=0.0015 K_OUT=tệp.jsonl (tuyệt đối)
+// K_KIND=maze|boss|pack (K-317 pack: 10 đợt 6 quái thường của vùng, trong sân trùm trống (đã bỏ trùm); đo riêng sức đánh, nhanh hơn chạy cả mê cung) K_SEEDS=3 K_SEED0=0 K_MIN=10 K_CAP=0.0015 K_OUT=tệp.jsonl (tuyệt đối)
 // K-260101-306 (M1, TECH-103-HE 4.1): dùng hệ THẬT của lõi, không vá. Núm thêm:
 //   K_HE=1      bật cờ `elements` cho mọi nhánh của lượt (nhánh `elem` luôn bật)
 //   K_ORDER=A|B|C  thứ tự bấm kiểu K-740 (A = SPACE>K>L, B = K>L>SPACE, C = L>K>SPACE): bấm chiêu đầu tiên dùng được; trùm: chỉ khi trong 5 ô; giữ đầy máu bé
 //   K_ADDS=1    trận trùm thêm 1 quái 1 máu mỗi 3 s
 //   K_POT=hp,mana  (K-412) bé uống bình: máu < 35 % uống máu, năng lượng < 20 % uống năng lượng, mang đúng số bình này; bỏ trống = không uống
 //   K_POTCD=shared|split  lượt chờ chung (luật cũ) hay tách (H-78), cùng `potionCooldowns` của game
+//   K_SET=khoá=số[,khoá=số]  (K-317) thử số khác cho `params` của tầng Lối đang đo (nhánh lane:), ví dụ burstMul=1.4; không sửa dữ liệu trên đĩa
 //   K_BUDGET=1200  giây thật; quá thì không mở ván mới, in «K260 con=N»; chạy lại đúng lệnh là chạy tiếp (bỏ ván đã có trong K_OUT cùng mã)
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { getContent, type ClassId } from '@/content';
@@ -71,6 +72,21 @@ function elementsOf(arm: string): boolean {
   return mode === 'elem' || env.K_HE === '1';
 }
 
+const setKnob = env.K_SET ?? '';
+const tuned = setKnob ? Object.fromEntries(setKnob.split(',').map((kv) => [kv.split('=')[0]!, Number(kv.split('=')[1])])) : null;
+
+/** K-317: một đợt quái thường (máu thật) ở các ô trống quanh bé. */
+function addPack(w: World, region: string, size: number) {
+  const hx = Grid.tileOf(w.hero.pos.x);
+  const hy = Grid.tileOf(w.hero.pos.y);
+  const out: ReturnType<World['spawnEnemy']>[] = [];
+  for (let r = 2; r <= 5 && out.length < size; r++)
+    for (let dx = -r; dx <= r && out.length < size; dx++)
+      for (let dy = -r; dy <= r && out.length < size; dy++)
+        if (Math.max(Math.abs(dx), Math.abs(dy)) === r && !w.grid.isSolid(hx + dx, hy + dy)) out.push(w.spawnEnemy(ADD_ID[region]!, hx + dx, hy + dy));
+  return out;
+}
+
 function one(arm: string, cls: ClassId, region: string, level: number, n: number, seed: string, kind: string) {
   const [mode, a, t] = arm.split(':');
   // K_GIAP=0: trạng thái đang phát hành (`t4Live` tắt → không Giáp, chiêu chuỗi dùng `burstMul`, Lối tối đa tầng 3).
@@ -78,9 +94,10 @@ function one(arm: string, cls: ClassId, region: string, level: number, n: number
   (content.talents as any).t4Live = giap;
   if (mode === 'lane' && env.K_CAP) (content.combat.engineArmor as any).capPctBoss = Number(env.K_CAP);
   const elements = elementsOf(arm);
+  if (mode === 'lane' && tuned) Object.assign(content.engines.lanes.find((l) => l.id === a)!.tiers[Number(t)]!.params, tuned);
   const team = [...new Set<ClassId>([cls, 'guardian', 'ranger', 'mage', 'assassin', 'alchemist', 'beastmaster'])].slice(0, n);
   const seats = team.map((c) => ({ stats: referenceHeroStats(content, c, level, undefined, undefined, true), petId: null, kit: kitCombat(content, c, level) }));
-  const lv = resolveLevel(content, kind === 'boss' ? `boss:${region}` : `gen:${region}:${seed}`, level, undefined, n).level;
+  const lv = resolveLevel(content, kind === 'boss' || kind === 'pack' ? `boss:${region}` : `gen:${region}:${seed}`, level, undefined, n).level;
   const engines = mode === 'lane' ? { lanes: team.map((_, i) => (i === 0 ? laneOfLoadout(content, { id: a!, t: Number(t), s: 0 }) : null)), ...(giap ? { armor: content.combat.engineArmor } : {}) } : undefined;
   const w = new World(lv, content, { seed, classKit: true, creepLive: true, elements, ...(n > 3 ? { partyCap: n } : {}), ...(engines ? { engines } : {}), ...(n === 1 ? { heroStats: seats[0]!.stats, heroKit: seats[0]!.kit } : { party: seats }) } as any);
   w.heroes.forEach((h, i) => {
@@ -96,11 +113,19 @@ function one(arm: string, cls: ClassId, region: string, level: number, n: number
   const t4skill = mode === 'lane' && Number(t) === 4 ? content.engines.lanes.find((l) => l.id === a)!.tiers[4]!.skill : null;
   if (t4skill) w.hero.skills.K = t4skill as any;
   if (w.heroes.length !== n) throw new Error(`Ô ${n} bé nhưng ván chỉ có ${w.heroes.length}`);
+  if (kind === 'pack') {
+    // Sân trùm không tường che: bé đứng chỗ trùm, trùm bỏ khỏi trận.
+    w.hero.pos = { ...w.boss!.pos };
+    w.hero.prev = { ...w.boss!.pos };
+    (w as any).boss = null;
+  }
   const bots = w.heroes.map((_, i) => new Bot(w, {}, i));
   let won = false;
   let downs = 0;
   let lost = 0;
   let casts = 0;
+  /** Số lần bé ghế 0 tung từng chiêu, kể cả chiêu do CHUỖI kích. */
+  const sk0: Record<string, number> = {};
   let turn = 0;
   let engaged = -1;
   let stunMs = 0;
@@ -114,7 +139,9 @@ function one(arm: string, cls: ClassId, region: string, level: number, n: number
   /** Số đợt bé cần bình (đã hết lượt chờ) mà trong túi không còn; tính một lần mỗi đợt thiếu. */
   const empty = [0, 0];
   const wanting = [false, false];
-  const max = 60 * 60 * Number(env.K_MIN ?? (kind === 'boss' ? 8 : 10));
+  const max = 60 * 60 * Number(env.K_MIN ?? (kind === 'boss' ? 8 : kind === 'pack' ? 5 : 10));
+  let pack: ReturnType<typeof addPack> = [];
+  let waves = 0;
   for (let i = 0; i < max && !won; i++) {
     const ins = bots.map((b) => b.input());
     const h = w.hero;
@@ -160,6 +187,14 @@ function one(arm: string, cls: ClassId, region: string, level: number, n: number
         drunk[j]!++;
         cd.start(kind, w.time);
       });
+    if (kind === 'pack' && pack.every((e) => e.hp <= 0 || !w.enemies.includes(e))) {
+      if (waves === 10) {
+        won = true;
+        break;
+      }
+      pack = addPack(w, region, 6);
+      waves++;
+    }
     w.step(n === 1 ? ins[0]! : ins);
     if (engaged < 0 && w.boss && w.boss.state !== 'dormant') engaged = w.time;
     if (kind === 'boss' && w.boss?.alive) {
@@ -177,16 +212,17 @@ function one(arm: string, cls: ClassId, region: string, level: number, n: number
         else if (m < 1) weak++;
       }
       if (e.type === 'heroDown') downs++;
+      if (e.type === 'skillCast' && (e.seat ?? 0) === 0) sk0[e.skillId] = (sk0[e.skillId] ?? 0) + 1;
       if (e.type === 'heroHurt' && (e.seat ?? 0) === 0) lost += e.damage;
       if (kind === 'boss' ? e.type === 'bossDefeated' : e.type === 'exitReached' && w.allAtExit()) won = true;
     }
   }
   const secs = +((w.time - (kind === 'boss' ? Math.max(0, engaged) : 0)) / 1000).toFixed(1);
-  return { arm, kind, cls, region, level, n, seed, won, secs, downs, hpLostPerMin: +((lost / w.hero.maxHp) * 100 * (60 / Math.max(1, secs))).toFixed(1), casts, strong, weak, stunSecs: +(stunMs / 1000).toFixed(1), he: elements, giap, order: env.K_ORDER ?? '', adds: kind === 'boss' && adds, rev: env.K_REV ?? '', pot: potKey, drunkHp: drunk[0], drunkMana: drunk[1], emptyHp: empty[0], emptyMana: empty[1] };
+  return { arm, kind, cls, region, level, n, seed, won, secs, downs, hpLostPerMin: +((lost / w.hero.maxHp) * 100 * (60 / Math.max(1, secs))).toFixed(1), casts, strong, weak, stunSecs: +(stunMs / 1000).toFixed(1), he: elements, giap, order: env.K_ORDER ?? '', adds: kind === 'boss' && adds, rev: env.K_REV ?? '', set: mode === 'lane' ? setKnob : '', sk: sk0, pot: potKey, drunkHp: drunk[0], drunkMana: drunk[1], emptyHp: empty[0], emptyMana: empty[1] };
 }
 
 /** Khoá một ván: ván đã có trong K_OUT cùng khoá (cùng mã) thì bỏ qua. */
-const keyOf = (r: any) => [r.kind, r.arm, r.cls, r.region, r.level, r.n, r.seed, r.order, r.adds, r.he, r.rev, r.pot ?? ''].join('|');
+const keyOf = (r: any) => [r.kind, r.arm, r.cls, r.region, r.level, r.n, r.seed, r.order, r.adds, r.he, r.rev, r.pot ?? '', r.set ?? ''].join('|');
 
 describe.runIf(env.K260 === '1')('K-260 đo cặp cùng hạt giống', () => {
   it('đo', () => {
@@ -210,7 +246,7 @@ describe.runIf(env.K260 === '1')('K-260 đo cặp cùng hạt giống', () => {
         for (const cls of (env.K_CLS ?? 'guardian,mage,ranger').split(',') as ClassId[])
           for (let k = Number(env.K_SEED0 ?? 0), end = k + Number(env.K_SEEDS ?? 3); k < end; k++) {
             const [r, l, n] = cell.split(':') as [string, string, string];
-            if (done.has(keyOf({ kind, arm, cls, region: r, level: Number(l), n: Number(n), seed: `k${k}`, order: env.K_ORDER ?? '', adds: kind === 'boss' && adds, he: elementsOf(arm), rev: env.K_REV ?? '', pot: potKey }))) continue;
+            if (done.has(keyOf({ kind, arm, cls, region: r, level: Number(l), n: Number(n), seed: `k${k}`, order: env.K_ORDER ?? '', adds: kind === 'boss' && adds, he: elementsOf(arm), rev: env.K_REV ?? '', pot: potKey, set: arm.startsWith('lane:') ? setKnob : '' }))) continue;
             if (Date.now() - t0 > budget) {
               left++;
               continue;

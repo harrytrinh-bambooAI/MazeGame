@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import type { CharacterRecord } from '@/domain/records';
-import { talentLaneOf } from '@/domain/character/talents';
+import { talentLaneDesc, talentLaneOf } from '@/domain/character/talents';
 import { hintSetOf, suggestLanes } from './laneHintModel';
 import { elClass, loiIcon } from './talentTab';
 import { elOf } from './talentModel';
@@ -76,7 +76,7 @@ export function LaneHint({ app, c, onClose, onPicked }: { app: App; c: Character
                 <button type="button" key={l.id} class={`tp-btn lh-lane ${elClass(elOf(l.element))}${n === 0 ? ' pick' : ''}`} data-nav data-testid={n === 0 ? 'lane-hint-pick' : 'lane-hint-alt'} data-lane={l.id} aria-label={`${n === 0 ? 'Gợi ý' : 'Dự phòng'}: ${l.name}`} onClick={() => choose(l.id)}>
                   <span class="tag" aria-hidden="true">{n === 0 ? '⭐' : '↔'}</span>
                   <img src={loiIcon(l.id, 'loi')} alt="" />
-                  <span class="tx"><b>{l.name}</b><small>{l.desc}</small></span>
+                  <span class="tx"><b>{l.name}</b><small>{talentLaneDesc(app.content, c.classId, l.id, c.flags)}</small></span>
                 </button>
               );
               return HERO_GATE.live ? (
