@@ -94,7 +94,8 @@ Object.assign(globalThis, {
 
 import { TouchControls } from './TouchControls';
 import { MazeScene } from '../scenes/MazeScene';
-import { setSlot } from '@/app/potionPick';
+import { getSlots, setSlot } from '@/app/potionPick';
+import { potionCooldowns } from '@/domain/potionCd';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- DOM / cảnh giả */
 const qty = { hp_potion: 2, mana_potion: 0, lantern: 3, wind_boots: 1, bubble_shield: 0 };
@@ -335,5 +336,43 @@ describe('K-260101-411 · vòng hồi đi theo món, cả trong bảng đổi', 
     t.tc.setPotionCd(cd);
     expect([ring(t.btn(0)), ring(t.btn(1)), ring(t.choice('hp_potion'))]).toEqual([false, false, true]);
     expect(readFileSync('src/ui/styles.css', 'utf8')).toContain('.tb-pp.cooling::after');
+  });
+});
+
+// K-260101-475
+describe('TC-103V-2-1-5 · bảng đủ 5 món với số 0, 1, 99, 100', () => {
+  it('đúng thứ tự, số đúng (> 99 ghi 99+), đánh dấu món đang gắn', () => {
+    const t = ui();
+    const stock = { hp_potion: 0, mana_potion: 1, lantern: 99, wind_boots: 100, bubble_shield: 1 };
+    t.tc.setSlots(['hp_potion', 'lantern'], stock, false);
+    t.tc.openPick(1);
+    expect([...t.tc.pickBtns.keys()]).toEqual(['hp_potion', 'mana_potion', 'lantern', 'wind_boots', 'bubble_shield']);
+    const badge = (id: string) => t.choice(id).querySelector('.tb-badge')!.textContent;
+    expect([...t.tc.pickBtns.keys()].map((id) => badge(id as string))).toEqual(['0', '1', '99', '99+', '1']);
+    expect([...t.tc.pickBtns.keys()].filter((id) => t.choice(id as string).classes.has('on'))).toEqual(['lantern']);
+  });
+});
+
+describe('TC-103V-5-4-3 · lượt chờ và đổi ô', () => {
+  it('uống máu rồi gỡ, chuyển ô, gắn lại: ô nào gắn máu cũng còn cùng số giây; món không chờ thì 0', () => {
+    const disk = new Map<string, string>();
+    vi.stubGlobal('localStorage', { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, v) });
+    const cd = potionCooldowns(() => 25_000);
+    cd.start('hp_potion', 0, 0);
+    const t = ui();
+    const left = (item: string) => (item === 'hp_potion' || item === 'mana_potion' ? cd.frac(item, 5000, 5000) * 25 : 0);
+    const read = (i: 0 | 1, item: Parameters<typeof setSlot>[2]) => {
+      setSlot('c475', i, item);
+      const slots = getSlots('c475');
+      t.tc.setSlots(slots, qty, false);
+      t.tc.setPotionCd((k: 'hp_potion' | 'mana_potion') => cd.frac(k, 5000, 5000));
+      return slots.map((it, n) => [it, left(it), t.btn(n).classes.has('cooling')]);
+    };
+    expect(read(0, 'hp_potion')).toEqual([['hp_potion', 20, true], ['mana_potion', 0, false]]);
+    expect(read(0, 'bubble_shield')).toEqual([['bubble_shield', 0, false], ['mana_potion', 0, false]]);
+    expect(read(1, 'hp_potion')).toEqual([['bubble_shield', 0, false], ['hp_potion', 20, true]]);
+    expect(read(0, 'hp_potion')).toEqual([['hp_potion', 20, true], ['bubble_shield', 0, false]]);
+    expect(read(1, 'lantern')).toEqual([['hp_potion', 20, true], ['lantern', 0, false]]);
+    vi.unstubAllGlobals();
   });
 });

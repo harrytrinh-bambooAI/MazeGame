@@ -20,6 +20,8 @@ const MAX_TOKENS = 1;
 /** Khoá IP trong kho là BĂM (sha256, cắt 24 hex) của ipKey, không bao giờ lưu IP thô; khoá có TTL nên tự hết. */
 /** Muối mặc định cố định trong mã (đặt ACCOUNTS_IP_SALT để đổi); chống dò ngược IPv4 từ khoá băm. */
 export const DEFAULT_IP_SALT = 'mca-ip-v1';
+/** App đang chạy thật (0.9.6) không gửi `sv`: đọc được tới bản lưu số 4 (K-260101-465). */
+const SV_UNSTATED = 4;
 const sha = (t) => createHash('sha256').update(t).digest('hex');
 const sameHex = (a, b) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
@@ -100,9 +102,11 @@ export function createAccountApi(o) {
     }
   };
 
-  /** `cap`: trần riêng của đường này, áp cho cả thân trên đường truyền lẫn thân sau giải nén. */
-  const readBody = async (req, res, cap = MAX_INFLATED_BYTES) => {
-    const raw = await readRaw(req, res, Math.min(maxBytes, cap));
+  /** `cap`: trần riêng của đường này, áp cho cả thân trên đường truyền lẫn thân sau giải nén. `plain`: trần thân KHÔNG nén trên đường truyền. */
+  const readBody = async (req, res, cap = MAX_INFLATED_BYTES, plain = Math.min(maxBytes, cap)) => {
+    const raw = await readRaw(req, res, Math.max(plain, Math.min(maxBytes, cap)));
+    const zip = Buffer.isBuffer(raw) && raw[0] === 0x1f && raw[1] === 0x8b;
+    if (Buffer.byteLength(raw) > (zip ? Math.min(maxBytes, cap) : plain)) throw tooLarge();
     const text = Buffer.isBuffer(raw) ? decode(raw, cap) : raw;
     if (tooDeep(text)) throw Object.assign(new Error('bad'), { code: 'bad' });
     return text;
@@ -271,6 +275,9 @@ export function createAccountApi(o) {
           return true;
         }
         if (hasBearer) return err(req, res, 409, 'session_replaced'), true;
+        // K-260101-465: app không đọc được bản đang giữ (`sv` = số bản lưu app đọc được) thì không cấp phiên, không thu hồi phiên đang
+        // dùng. Cấp rồi thì app cũ không nhập được nhưng giữ phiên, lên bản mới là đẩy dữ liệu cũ đè lên. 409 để 0.9.6 giữ cờ «bị đá».
+        if (loginFlag && saveVersionOf(cur.save) > (Number(query.get('sv')) || SV_UNSTATED)) return err(req, res, 409, 'session_replaced'), true;
         // Đăng nhập (GET ?login=1, không token hợp lệ): cấp token mới và THU HỒI token cũ (MAX_TOKENS = 1) → máy đang dùng ID bị đá.
         // GET không login và không token: chỉ đọc (không cấp token, không ghi được) — máy bản cũ không đá được ai.
         let token;
@@ -285,7 +292,9 @@ export function createAccountApi(o) {
       // PUT với ID có thật: không token → 404; token sai/cũ (đã bị đá) → 409 session_replaced; cả hai KHÔNG tính là "đoán sai" (R4) và không ghi.
       if (!authed) return hasBearer ? (err(req, res, 409, 'session_replaced'), true) : (err(req, res, 404, 'not_found'), true);
       let body;
-      try { body = JSON.parse(await readBody(req, res)); } catch (e) {
+      // K-260101-451: máy không nén được (iOS < 16.4, app 0.9.6) gửi thô. Đã xác thực thì nhận thô tới trần sau giải nén: bị 413 ở đây
+      // là máy chủ giữ bản cũ, rồi lần nhập lại ID đè mất đồ trên máy.
+      try { body = JSON.parse(await readBody(req, res, MAX_INFLATED_BYTES, o.maxBytes ?? MAX_INFLATED_BYTES)); } catch (e) {
         return err(req, res, e?.code === 'too_large' ? 413 : 400, e?.code === 'too_large' ? 'too_large' : 'bad_request'), true;
       }
       if (!validSave(body?.save) || !validTs(body?.updatedAt)) return err(req, res, 400, 'bad_request'), true;

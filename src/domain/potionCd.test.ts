@@ -24,4 +24,15 @@ describe('potionCooldowns', () => {
     cd.clear();
     expect(cd.frac('hp_potion', 0, 60_000)).toBe(0);
   });
+  it('TC-103V-5-1-3: uống ở 0, hỏi ở 24 999 còn chờ, 25 000 uống được; khoá theo loại bình, loại kia xen kẽ không ảnh hưởng', () => {
+    for (const [a, b] of [['hp_potion', 'mana_potion'], ['mana_potion', 'hp_potion']] as const) {
+      const cd = potionCooldowns(() => 25_000);
+      cd.start(a, 0, 0);
+      cd.start(b, 10, 10);
+      expect(cd.frac(a, 24_999, 24_999), `${a} 24 999`).toBeGreaterThan(0);
+      expect(cd.frac(a, 25_000, 25_000), `${a} 25 000`).toBe(0);
+      expect(cd.frac(b, 25_009, 25_009), `${b} 24 999`).toBeGreaterThan(0);
+      expect(cd.frac(b, 25_010, 25_010), `${b} 25 000`).toBe(0);
+    }
+  });
 });
