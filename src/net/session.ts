@@ -402,7 +402,14 @@ export class LanSession {
       if (stranger !== null) this.sendApp(this.helloMsg(), stranger);
       // K-260101-307: đổi chủ khi phòng đã ở sảnh — bạn giữ sổ gửi cho chủ mới; chủ mới có sổ thì gửi cho mọi bạn.
       if (m.t === 'host' && this.done && r.phase === 'lobby') for (const x of r.members) if (x.seat !== r.me && !x.away && (m.seat === r.me || x.seat === m.seat)) this.sendResult(x.seat);
-      if (unmet !== null && r.me === r.host && r.phase === 'lobby') this.sendResult(unmet);
+      if (unmet !== null && r.me === r.host) {
+        if (r.phase === 'lobby') this.sendResult(unmet);
+        // K-260101-369: ván đang chạy thì bạn đó có thể lỡ tin thêm chỗ → gửi bù, rồi ảnh đầy đủ (đi qua đường `need` sẵn có).
+        else if (r.phase === 'started' && r.party.includes(unmet)) {
+          this.sendSwaps(unmet);
+          for (const l of [...this.appListeners]) l(unmet, { k: 'need' });
+        }
+      }
       if (m.t === 'created' || m.t === 'joined') {
         // Giới thiệu mình (và trạng thái sẵn sàng) cho cả phòng; nối lại cũng phát lại.
         this.dispatch({ type: 'localHello', hero: this.hero, sum: this.summary });
