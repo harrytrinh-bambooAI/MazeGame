@@ -1,5 +1,5 @@
 # Ghi chú phát hành 1.0.3 (bố mẹ, bé, soát CHANGELOG)
-Phiên bản: v1.03 · 2027-01-02 · (PO) Mia · thẻ K-260101-97 · bản nháp, chưa gửi cho ai
+Phiên bản: v1.04 · 2027-01-02 · (PO) Mia · thẻ K-260101-97 · bản nháp, chưa gửi cho ai
 
 Nguồn (02/01): `CHANGELOG.md` ở `origin/wk/100i` (c832e29c) và `origin/wk/101-int` (60de64c9); mã `v0.9.6`; `K115-MIX-VERSION.md` (`origin/docs/tc-093`); PD-776, 855, 949, 988; `PLAN-100-103.md` v1.06; `modes.json` (`origin/feat/102-mode-ui`). Không chạy game trong thẻ này.
 
@@ -139,39 +139,39 @@ Nguồn: dòng có ở `origin/fix/102-rejoin-skills` @ `39a3d84d` mà chưa có
 
 ## 6. Tóm tắt 1.0.3 (bản nháp, phần mới so với 1.0.2)
 
-Nguồn: dòng có ở `origin/wip/103-next` @ `b212b94e` mà chưa có ở 1.0.1, 1.0.2. **Bản nháp:** ⏳ = còn chờ kiểm trên bản cuối, chưa được đưa cho bố mẹ. Cờ đọc từ mã: hệ và phản ứng tắt, cả năm nhiệm vụ đội đang `open: false`.
+Nguồn: `CHANGELOG.md` «Chưa phát hành» ở `origin/wip/103-next` @ `f0d79014`. **Bản nháp:** mọi dòng đã có mã, **chờ kiểm bản cuối**, chưa đưa cho bố mẹ. Bỏ chữ trong ngoặc khi bản cuối đạt.
 
 <!-- SUMMARY-103 -->
 **Tóm tắt**
 
-- 🏡 Làng mới: sàn quanh mỗi cổng giống vùng đó, biểu tượng game ở giữa để chọn cổng, lối sáng chỉ đường. ⏳
-- 🧪 Hai nút vật phẩm, nút nào cũng đổi được món: giữ nút hoặc rê chuột. Ban đầu là bình máu và bình năng lượng. ⏳
-- ⚡ Bình năng lượng có hình mới, nhìn là khác bình máu. ⏳
-- 🎒 Balo và Cửa hàng gọn hơn: chạm món là thấy mạnh hơn hay yếu hơn bao nhiêu. ⏳
-- ✨ Vàng và đồ bay vào ô của bé; lên cấp có vòng sáng. ⏳
-- 👹 Vào đánh trùm có thẻ hình và tên trùm. ⏳
-- 🛡 Ở sảnh, mỗi bạn có hình vai theo nghề để cả đội dễ chia việc. ⏳
-- 🏆 Màn thắng chơi cùng trên điện thoại vừa một màn, không phải cuộn. ⏳
-- ⚔️ Nhân vật nghề mới nhìn rõ mặt hơn khi cầm vũ khí. ⏳
-- 🌙 Bật «Giảm chuyển động» thì nút bấm và quái trúng đòn dịu lại. ⏳
-- 🔒 **Chưa mở:** nhiệm vụ đội, Giữ Cổng, Giữ Đèn, Đố Vui, hệ và phản ứng, đội 4–6 bé, tầng chiêu thứ 4, Đua Kỷ Lục, học chiêu nghề khác. Chỗ có thẻ thì thẻ xám có 🔒. ⏳
+- 🏡 Làng mới: sàn quanh mỗi cổng giống vùng đó, biểu tượng game ở giữa để chọn cổng, lối sáng chỉ đường. (chờ kiểm bản cuối)
+- 🧪 Hai nút vật phẩm, nút nào cũng đổi được món. Bình máu và bình năng lượng có hình khác nhau. (chờ kiểm bản cuối)
+- 👆 Đặt ngón ngay cạnh ô vật phẩm rồi kéo thì bé vẫn đi. (chờ kiểm bản cuối)
+- 🗣 Lời nhắc, cả chữ và giọng, gọi đúng cái nút bé đang dùng. (chờ kiểm bản cuối)
+- 🎒 Balo và Cửa hàng gọn hơn: chạm món là thấy mạnh hơn hay yếu hơn bao nhiêu. (chờ kiểm bản cuối)
+- ✨ Vàng và đồ bay vào ô của bé, lên cấp có vòng sáng, đánh trùm có thẻ hình và tên. (chờ kiểm bản cuối)
+- 🛡 Ở sảnh, mỗi bạn có hình vai theo nghề để cả đội dễ chia việc. (chờ kiểm bản cuối)
+- 🏆 Màn thắng gọn trên điện thoại, không còn bị bảng hay lời thoại đè lên. (chờ kiểm bản cuối)
+- 💾 Thắng là thấy thưởng ngay; đang lấy bản lưu về cũng không mất việc bé vừa làm. (chờ kiểm bản cuối)
+- ⚔️ Nhân vật nghề mới nhìn rõ mặt hơn; bật «Giảm chuyển động» thì hiệu ứng dịu lại. (chờ kiểm bản cuối)
+- 🔒 **Chưa mở:** nhiệm vụ đội, Giữ Cổng, Giữ Đèn, Đố Vui, hệ và phản ứng, đội 4–6 bé, tầng chiêu thứ 4, Đua Kỷ Lục, học chiêu nghề khác. Chỗ có thẻ thì thẻ xám có 🔒. (chờ kiểm bản cuối)
 <!-- /SUMMARY-103 -->
 
-Đối chiếu (số = thứ tự gạch đầu dòng trong phần mới của bản):
+Đối chiếu (số = thứ tự gạch đầu dòng trong «Chưa phát hành» ở mã nguồn trên):
 
 | Dòng | CHANGELOG |
 |---|---|
-| 1 | 20 «Làng mới (bản 1.0.3): sàn quanh mỗi cổng» |
-| 2 | 19 «Hai nút vật phẩm trong ván» |
-| 3 | 16 «Bình năng lượng có dáng mới» |
-| 4 | 72 «Balo, Cửa hàng, Chế tạo trên điện thoại» · 73 «Xem món gọn hơn» |
-| 5 | 52 «vàng bay vào ô vàng» |
-| 6 | 51 «thẻ hình + tên boss» |
-| 7 | 81 «mỗi bạn có icon vai theo nghề» |
-| 8 | 86 «gọn lại để vừa một màn» |
-| 9 | 93 «không che mặt nữa» |
-| 10 | 97 «không còn trượt hay nảy» |
-| 11 | 33 «Phần chưa mở (bản 1.0.3)» |
+| 1 | 62 «Làng mới (bản 1.0.3): sàn quanh mỗi cổng» |
+| 2 | 61 «Hai nút vật phẩm trong ván» · 58 «Bình năng lượng có dáng mới» |
+| 3 | 5 «đặt ngón ngay cạnh ô vật phẩm» |
+| 4 | 27 «lời nhắc gọi đúng tên nút» · 19 «39 câu hướng dẫn không còn nói tên phím» |
+| 5 | 116 «Balo, Cửa hàng, Chế tạo trên điện thoại» · 117 «Xem món gọn hơn» |
+| 6 | 98 «vàng bay vào ô vàng» · 97 «thẻ hình + tên boss» |
+| 7 | 125 «mỗi bạn có icon vai theo nghề» |
+| 8 | 130 «gọn lại để vừa một màn» · 18 «không còn đè lên màn thắng» · 13 «bảng tự đóng» |
+| 9 | 37 «Thắng ván là thấy ngay bảng kết quả» · 15 «không còn bị mất.» |
+| 10 | 137 «không che mặt nữa» · 141 «không còn trượt hay nảy» |
+| 11 | 79 «Phần chưa mở (bản 1.0.3)» |
 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
@@ -180,3 +180,4 @@ Nguồn: dòng có ở `origin/wip/103-next` @ `b212b94e` mà chưa có ở 1.0.
 | v1.01 | 2027-01-02 | +mục 4 tóm tắt 1.0.1 (K-260101-397) | (PO) Mia |
 | v1.02 | 2027-01-02 | +mục 5 (1.0.2), mục 6 (1.0.3 bản nháp) (K-260101-397) | (PO) Mia |
 | v1.03 | 2027-01-02 | mục 6 khớp phạm vi 1.0.3 mới (PD-1206) | (PO) Mia |
+| v1.04 | 2027-01-03 | mục 6 thêm tên nút, ngón sát ô, màn thắng, lưu; gộp dòng | (PO) Mia |

@@ -1,4 +1,4 @@
-Phiên bản: v1.05 · 2027-01-02
+Phiên bản: v1.06 · 2027-01-02
 
 # Hai nút vật phẩm trong ván, đổi món bằng bảng chọn · User Story + AC
 
@@ -53,6 +53,7 @@ Chủ dự án nói rõ thêm (02/01): «Ý tao là có 2 ô hiện tại, một
 | AC-VP-2-6 | Bảng đang mở | Bấm ra ngoài / rời chuột / mở Balo / Tạm dừng / bé ngã | Bảng đóng, không đổi lựa chọn | e2e |
 | AC-VP-3-1 | 667×375 và 932×430, tay phải và tay trái, có vùng an toàn | Hiện hai nút và bảng | Nút ≥ 52 px; hai nút không đè J/K/L/␣, E, Giúp, Balo, Dừng, **vòng cần ảo nhìn thấy** (PD-1199); bảng nằm trọn màn, không đè J/K/L/␣ và E; không cuộn | e2e đo hộp + ảnh |
 | AC-VP-3-6 | iPad 1024×768, 1180×820, cảm ứng, tay phải và tay trái | Chạm hoặc giữ trên ô 2 (kể cả phần nằm trong nửa màn nhận cần ảo); rồi chạm ngay ngoài mép ô | Trên ô: ô nhận (dùng / mở bảng), cần ảo không khởi động; ngoài ô: cần ảo khởi động, không món nào bị dùng. Ô cách vòng cần nhìn thấy ≥ 16 px (PD-1199) | e2e đo hộp |
+| AC-VP-3-7 | Máy cảm ứng | Đặt ngón ngoài nút, cách mép ô 2 px, rồi kéo | Điểm nằm trong vùng cần: bé đi, ô không giành ngón. Điểm ngoài vùng cần: ô không nhận, không bật bảng, bé không cần đi (PD-1212) | e2e |
 | AC-VP-3-2 | Máy tính, không cảm ứng | Vào ván | Hai ô vật phẩm trên HUD, ghi phím H, U (tay cầm ghi L2, L1); bấm và rê được | e2e |
 | AC-VP-3-3 | Bé chưa đọc chữ | Nhìn nút và bảng | Hiểu được chỉ bằng hình và số: mỗi món một hình khác nhau, nút có dấu nhỏ «đổi được»; không chữ bắt buộc | Designer + ảnh |
 | AC-VP-3-4 | Giảm chuyển động | Mở / đóng bảng | Bảng hiện và tắt thẳng, không trượt, không nhấp nháy | ảnh |
@@ -107,3 +108,4 @@ Game **dễ hơn** (suy luận, chưa đo): trong 25 s bé dùng được cả b
 - v1.03 · 2027-01-02 · (PO) Mia · tách lượt chờ máu / năng lượng (chủ dự án duyệt, PD-1195); món còn tác dụng không trừ (PD-1196); Làng không trừ đèn, giày, khiên (PD-1197); AC 1-4, 1-5, +5-1..5-4, 6-1..6-4; mục 7 thành phép đo. 29 AC. K-260101-413.
 - v1.04 · 2027-01-02 · (PO) Mia · K-394: vùng cần ảo (AC-3-1, +3-6, PD-1199); chế độ nào dùng được món (AC-4-4, +4-6..4-8, PD-1200); Balo khi chơi chung (AC-4-5, PD-1201). 33 AC. K-260101-420.
 - v1.05 · 2027-01-02 · (PO) Mia · AC-4-7 hết TẠM: đo 70 lượt, giày làm nhanh hơn 12,5 % (PD-1210). K-260101-435.
+- v1.06 · 2027-01-03 · (PO) Mia · +AC-VP-3-7 (PD-1212). K-260101-458.

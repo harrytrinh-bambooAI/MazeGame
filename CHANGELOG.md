@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu 1.0.3: cập nhật tóm tắt cho bố mẹ và bé, và bảng việc phải kiểm trước khi đưa lên mạng.
 - Tài liệu cách dời kho tài khoản sang kho riêng mà không mất bé nào, kèm ước tiền mỗi tháng (chưa dời, chờ chủ dự án quyết).
 
 - Kế hoạch: 1.0.3 ra trước (dự kiến 10/01), các trò chưa kiểm xong để khoá và mở dần ở 1.0.4.

@@ -1,4 +1,4 @@
-Phiên bản: v1.05 · 2027-01-02
+Phiên bản: v1.06 · 2027-01-02
 
 # 1.0.3 «Làng mới» · sàn theo 5 vùng, biểu tượng game ở giữa, 5 lối sáng · User Story + AC
 
@@ -35,7 +35,7 @@ PD-1129 (một lối) hết hiệu lực do yêu cầu (b).
 | AC-103L-1-2 | Ở Làng | Nhìn khu nhận nhiệm vụ của từng vùng | Khu (kể cả chỗ NPC vùng đứng) dùng cùng chất liệu với cổng vùng đó; khu vẫn phân ô rõ, không lẫn sang khu bên | vitest: ô cổng và ô khu thuộc đúng vùng, 5 mảng không chồng + ảnh |
 | AC-103L-1-3 | Bé chỉ mở Rừng | Vào Làng | Cả 5 mảng sàn vẫn hiện (để biết nơi sẽ đến); khoá thể hiện ở lối và cổng, không đổi sàn | ảnh |
 | AC-103L-1-4 | Sàn mới | Nhìn bé, NPC, nhãn, biển, cổng, lối trên từng mảng | Viền lối và cổng so với sàn kề tương phản ≥ 3:1; chữ nhãn ≥ 4,5:1. **Cổng vùng khoá (PD-1193):** thân cổng tối được dưới 3:1; ổ khoá ≥ 3:1 và nhãn ≥ 4,5:1 | đo điểm ảnh trên ảnh 5 mảng |
-| AC-103L-1-5 | Sàn mới, ba kiểu bản đồ, sáu nghề và NPC · PD-1170 | Đo như `LANG-NEN-5-VUNG-103.md` mục 7 | Không nhân vật nào thấp hơn số trong bảng mục 7 quá 0,1 và không ô nào dưới **1,80, đo hai số lẻ, không làm tròn** (mức thấp nhất đang chơi). Sàn Đầm kiểu Gốc chỉnh tint từ 1 xuống khoảng 0,96 (Designer chốt số bằng bộ đo; PD-1194) và bảng mục 7 đo lại. **Giới hạn đã biết, không phải lỗi:** Sát Thủ, Pháp sư, Dược Sĩ, Robot Bin còn dưới 3:1 ở một số sàn | đo điểm ảnh |
+| AC-103L-1-5 | Sàn mới, ba kiểu bản đồ, sáu nghề và NPC · PD-1170 | Đo như `LANG-NEN-5-VUNG-103.md` mục 7 | Không nhân vật nào thấp hơn số trong bảng mục 7 quá 0,1 và không ô nào dưới **1,80, đo hai số lẻ, không làm tròn** (mức thấp nhất đang chơi). Sàn Đầm kiểu Gốc chỉnh tint từ 1 xuống khoảng 0,96 (Designer chốt số bằng bộ đo; PD-1194) và bảng mục 7 đo lại. **Giới hạn đã biết, không phải lỗi:** Sát Thủ, Pháp sư, Dược Sĩ, Robot Bin còn dưới 3:1 ở một số sàn Lòng lối sáng nằm ngoài AC này ở 1.0.3 (PD-1216). | đo điểm ảnh |
 
 ### US-103L-2 · Biểu tượng game ở giữa: chọn cổng mà không phải đi tới
 | ID | Given | When | Then | Cách kiểm |
@@ -102,3 +102,4 @@ Sàn 5 vùng + mối nối với sàn giữa; biểu tượng ở tháp (thườ
 - v1.03 · 2027-01-02 · (PO) Mia · DQ-1 = A (PD-1176), K-260101-362.
 - v1.04 · 2027-01-02 · (PO) Mia · DQ-5: năm lối theo spec v1.01, bỏ `GATE_PATHS`, biển Đổi Nghề dời ô; dòng 60-2 và AC-3-2 khớp spec (PD-1190). K-260101-371.
 - v1.05 · 2027-01-02 · (PO) Mia · AC-1-4 ngoại lệ cổng khoá (DQ-6, PD-1193); AC-1-5 ngưỡng 1,80 không làm tròn, chỉnh tint sàn Đầm Gốc (PD-1194). K-260101-379.
+- v1.06 · 2027-01-03 · (PO) Mia · AC-1-5: lối sáng để 1.0.4 (PD-1216). K-260101-458.
