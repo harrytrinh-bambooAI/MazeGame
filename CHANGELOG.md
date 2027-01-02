@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bài mô tả tầng 3 để dở, chờ dựng đúng chỗ đọc (K-260101-445).
 - Bài Phép Kích Phép: nhận đúng tầng 3 trong ván (K-260101-445).
 - Bài kiểm Làng: đo màu sàn ở ô trống (K-452), 2-8-5 theo ca mới có rút mạng khách (K-260101-445).
 - Bài kiểm Phép Kích Phép tầng 3 (K-260101-445).
