@@ -4,6 +4,9 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Nội bộ (bản 1.0.2, Giữ Đèn): có người chơi giả lập biết vào vòng sáng, chạy về phía có quái và kiểu cả đội dính nhau, cùng bảng đo độ khó; số trong game chưa đổi (K-260101-246).
+- Bé đổi sang Hộ Vệ, Dược Sĩ, Sát Thủ: đứng nhìn ngang cầm búa, nồi, vuốt thì vũ khí ngả ra trước, không che mặt nữa (16 cặp); Kem làm Sát Thủ có mũ tím sáng hơn, tách rõ khỏi áo (K-260101-125).
+- Mũ trùm Sát Thủ thành mũ tròn, bỏ hai chóp nhọn giống tai mèo (cả hình nhân vật và chân dung); ba đám băng của chiêu băng mốc 50 (gậy) xếp lại cho khỏi giống trái tim; bỏ hình trái tim không dùng (K-260101-151).
+- Đã rà mọi icon trong game: không còn hình trái tim nào; nút «Giúp» lúc xám dùng ✅ 🔍 🧪 ⏳ 💤 (K-260101-44).
 - Nội bộ (bản 1.0.2, Giữ Đèn): thắng Giữ Đèn được vàng cố định theo cấp và danh hiệu «Người Giữ Đèn», lần đầu tính riêng với Giữ Cổng, không cộng chỉ số; trò chưa mở cho bé (K-260101-240).
 - Nội bộ (bản 1.0.2, Giữ Đèn): phòng và mạng nhận ván Giữ Đèn theo trò đang chọn; máy có Giữ Cổng mà thiếu Giữ Đèn không vào được ván Đèn, kể cả xin vào giữa ván; trò chưa mở cho bé (K-260101-240).
 - Nội bộ (bản 1.0.2, Giữ Đèn): trong ván đã thấy Đèn Trụ ba mức, hai đường có mũi chỉ, quái chờ đúng cửa, vòng sáng quanh Đèn, dấu trúng ở mép Đèn và hình Đèn trên đầu quái phá Đèn; Giữ Cổng hiện như cũ, chế độ vẫn khoá (K-260101-241).

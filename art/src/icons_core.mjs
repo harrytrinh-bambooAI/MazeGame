@@ -20,17 +20,6 @@ const RARITY = {
 };
 
 {
-  // heart: tim giáp vát
-  const s = new Svg(S);
-  const h = [[32, 56], [8, 32], [8, 18], [16, 9], [26, 9], [32, 16], [38, 9], [48, 9], [56, 18], [56, 32]];
-  s.add(poly(h, '#FF4D6D', { sw: 4 }));
-  s.add(poly([[32, 56], [32, 16], [38, 9], [48, 9], [56, 18], [56, 32]], '#C42A4A', { sw: 0 }));
-  s.add(poly(h, 'none', { sw: 4 }));
-  s.add(polyline([[13, 28], [13, 20], [18, 14], [24, 14]], '#FFC2CF', 3));
-  s.add(poly(ngon(32, 30, 7, 6), C.white, { sw: 0, op: 0.35 }));
-  put('heart', s);
-}
-{
   // mana: pha lê năng lượng cyan
   const s = new Svg(S);
   s.add(s.glow(32, 32, 30, C.cyan, 0.45));
