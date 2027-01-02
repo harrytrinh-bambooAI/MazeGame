@@ -495,8 +495,7 @@ export class MazeScene extends Phaser.Scene {
     const mx = TILE * 3 * layout.hudK;
     const my = TILE * 2.5 * layout.hudK;
     cam.setBounds(-mx, -my, level.grid.w * TILE + mx * 2, level.grid.h * TILE + my * 2);
-    this.camY = this.isVillage ? villageCamY(this.world.hero.pos.y) : CAM_Y;
-    this.camHome = false;
+    this.startCam();
     cam.startFollow(this.heroView.sprite, false, 0.14, 0.14, 0, this.camY);
     this.race?.applyCamera(cam); // sau startFollow (startFollow đặt lại độ lệch)
     cam.setDeadzone(48, 32);
@@ -824,6 +823,14 @@ export class MazeScene extends Phaser.Scene {
     v.update(dt, reduce);
   }
 
+  /** Độ lệch khung nhìn lúc dựng cảnh (K-373 S1); gọi trước `startFollow`. */
+  private startCam() {
+    const p = this.world.hero.pos;
+    // K-414: dựng ở chỗ đã đi xa bệ thì khung về thường luôn, không lệch rồi trượt về (bé nằm ngoài khung một thoáng).
+    this.camHome = this.isVillage && leftPlaza(p.x, p.y);
+    this.camY = this.isVillage && !this.camHome ? villageCamY(p.y) : CAM_Y;
+  }
+
   /** K-373 S1: bé đi xa bệ thì khung nhìn trả độ lệch về thường (êm; giảm chuyển động thì đổi thẳng). */
   private followVillage(dt: number, reduce: boolean) {
     const p = this.world.hero.pos;
@@ -849,7 +856,7 @@ export class MazeScene extends Phaser.Scene {
     const up = (e: PointerEvent) => {
       const q = downs.get(e.pointerId);
       downs.delete(e.pointerId);
-      if (!q || this.finished || this.app.store.get().screen !== 'playing') return;
+      if (!q || e === this.mateTap || this.finished || this.app.store.get().screen !== 'playing') return;
       if (!isTap(e.timeStamp - q.t, Math.hypot(e.clientX - q.x, e.clientY - q.y))) return;
       const hud = this.scene.get('Hud') as HudScene | undefined;
       const covered = hud?.scene.isActive() && hud.panelRects().some(({ r }) => e.clientX >= r.x && e.clientX <= r.x + r.w && e.clientY >= r.y && e.clientY <= r.y + r.h);
@@ -1063,6 +1070,8 @@ export class MazeScene extends Phaser.Scene {
   }
 
   private tapOff: (() => void) | null = null;
+  /** K-414: cú chạm đã mở thẻ bạn thì bệ giữa Làng bỏ qua (chỉ mở một thứ). */
+  private mateTap: Event | null = null;
 
   /** Nghe chạm nhanh lên canvas / vùng cần ảo (lớp DOM che nửa trái màn). Trả hàm hủy; scene tắt thì tự hủy. */
   private watchMateTaps(): () => void {
@@ -1075,7 +1084,7 @@ export class MazeScene extends Phaser.Scene {
       const q = d;
       if (!q || e.pointerId !== q.id) return;
       d = null;
-      if (Math.hypot(e.clientX - q.x, e.clientY - q.y) <= 10 && e.timeStamp - q.t <= 300) this.tapMate(e.clientX, e.clientY);
+      if (Math.hypot(e.clientX - q.x, e.clientY - q.y) <= 10 && e.timeStamp - q.t <= 300 && this.tapMate(e.clientX, e.clientY)) this.mateTap = e;
     };
     addEventListener('pointerdown', down, true);
     addEventListener('pointerup', up, true);
@@ -1088,9 +1097,9 @@ export class MazeScene extends Phaser.Scene {
   }
 
   /** Chạm (toạ độ trang) trúng hình một bạn (không phải mình, không rớt mạng; vùng ≥ 44 px) → mở thẻ thông tin của bạn đó. */
-  private tapMate(cx: number, cy: number) {
+  private tapMate(cx: number, cy: number): boolean {
     const party = this.party;
-    if (!party || this.finished) return;
+    if (!party || this.finished) return false;
     const cam = this.cameras.main;
     const r = this.game.canvas.getBoundingClientRect();
     const k = cam.width / r.width / cam.zoom; // px trang → px thế giới
@@ -1110,14 +1119,15 @@ export class MazeScene extends Phaser.Scene {
       hits.push({ h, lan, d });
       if (!best || d < best.d) best = { h, lan, d };
     }
-    if (!best) return;
+    if (!best) return false;
     const target = (x: { h: World['heroes'][number]; lan: number }): InfoCardTarget => {
       const prof = party.info.profiles[x.h.seat];
       return { lan: x.lan, cls: prof?.cls ?? 'guardian', g: prof?.g === 'f' ? 'f' : 'm', lk: prof?.lk };
     };
     // Tổ 6 (cờ party6): ≥ 2 bạn chồng nhau → danh sách bạn (AC-092-14-3). Cờ tắt: như 0.9.1 (bạn gần nhất).
-    if (party.session.party6 && hits.length >= 2) return friendPick.open(hits.sort((a, b) => a.d - b.d).map(target));
-    infoCard.open(target(best));
+    if (party.session.party6 && hits.length >= 2) friendPick.open(hits.sort((a, b) => a.d - b.d).map(target));
+    else infoCard.open(target(best));
+    return true;
   }
 
   /** PD-1045: có mạng lại thì `loadMateArt` của khung sau hỏi lại ngay hình còn thiếu, đếm lỗi làm lại từ đầu. */
@@ -2187,7 +2197,8 @@ export class MazeScene extends Phaser.Scene {
   }
 
   /** HOTFIX-0421: đang trừ bình (lệnh chạy bất đồng bộ) thì không nhận lệnh uống thứ hai — chạm dồn không mất 2 bình. */
-  private drinking = false;
+  /** Loại bình đang trừ dở: khoá riêng từng loại (K-418), lệnh trừ xếp hàng ở processor nên không đè số của nhau. */
+  private potionBusy?: Set<PotionKind>;
   /** K-260101-363: dùng món đang gắn ở ô; luật từng món giữ như trước. */
   useSlot(i: SlotIndex) {
     const item = getSlots(this.app.store.get().charId)[i];
@@ -2214,12 +2225,13 @@ export class MazeScene extends Phaser.Scene {
 
   private async drinkPotion(kind: PotionKind = 'hp_potion') {
     const h = this.world.hero;
-    if (this.isPractice || this.paused || h.state === 'down' || this.drinking) return;
-    this.drinking = true;
+    const busy = (this.potionBusy ??= new Set());
+    if (this.isPractice || this.paused || h.state === 'down' || busy.has(kind)) return;
+    busy.add(kind);
     try {
       await this.drinkPotionNow(kind);
     } finally {
-      this.drinking = false;
+      busy.delete(kind);
     }
   }
 

@@ -5,10 +5,13 @@
 //   K_HE=1      bật cờ `elements` cho mọi nhánh của lượt (nhánh `elem` luôn bật)
 //   K_ORDER=A|B|C  thứ tự bấm kiểu K-740 (A = SPACE>K>L, B = K>L>SPACE, C = L>K>SPACE): bấm chiêu đầu tiên dùng được; trùm: chỉ khi trong 5 ô; giữ đầy máu bé
 //   K_ADDS=1    trận trùm thêm 1 quái 1 máu mỗi 3 s
+//   K_POT=hp,mana  (K-412) bé uống bình: máu < 35 % uống máu, năng lượng < 20 % uống năng lượng, mang đúng số bình này; bỏ trống = không uống
+//   K_POTCD=shared|split  lượt chờ chung (luật cũ) hay tách (H-78), cùng `potionCooldowns` của game
 //   K_BUDGET=1200  giây thật; quá thì không mở ván mới, in «K260 con=N»; chạy lại đúng lệnh là chạy tiếp (bỏ ván đã có trong K_OUT cùng mã)
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { getContent, type ClassId } from '@/content';
 import { kitCombat, kitSkillsFor } from '@/domain/character/classKit';
+import { potionCooldowns, type PotionCdKind, type PotionCdMode } from '@/domain/potionCd';
 import { referenceHeroStats } from '@/domain/testing/heroes';
 import { Bot } from './bot';
 import { Grid, TILE } from './grid';
@@ -34,6 +37,16 @@ const ORDERS = { A: ['SPACE', 'K', 'L'], B: ['K', 'L', 'SPACE'], C: ['L', 'K', '
 const order = env.K_ORDER ? ORDERS[env.K_ORDER as keyof typeof ORDERS] : null;
 if (env.K_ORDER && !order) throw new Error(`K_ORDER lạ: ${env.K_ORDER}`);
 const adds = env.K_ADDS === '1';
+const pot = env.K_POT ? env.K_POT.split(',').map(Number) : null;
+const potCd = (env.K_POTCD ?? 'split') as PotionCdMode;
+/** K_SIP=máu,năng lượng: ngưỡng uống (mặc định 0.35,0.2 của US). Nới lên để đo trần: bé bấm bình sớm. */
+const sip = (env.K_SIP ?? '0.35,0.2').split(',').map(Number);
+const potKey = pot ? `${potCd}:${pot.join('/')}${env.K_SIP ? `@${sip.join('/')}` : ''}` : '';
+/** Ngưỡng uống và loại bình (US-NUT-VAT-PHAM mục 7). */
+const SIP: [PotionCdKind, 'hp' | 'mana', 'maxHp' | 'maxMana', number][] = [
+  ['hp_potion', 'hp', 'maxHp', sip[0]!],
+  ['mana_potion', 'mana', 'maxMana', sip[1]!],
+];
 const ADD_ID: Record<string, string> = { forest: 'moss_wolf', crystal_mine: 'golem_dam', mist_swamp: 'nam_dam', gear_citadel: 'linh_cot', sun_moon_castle: 'long_giap' };
 /** Trạng thái trùm bị choáng (cột, quỳ, lật ngửa, kẹt, ngã). */
 const STUN = new Set(['stunned', 'kneel', 'flipped', 'stuck', 'fallen']);
@@ -95,6 +108,12 @@ function one(arm: string, cls: ClassId, region: string, level: number, n: number
   let strong = 0;
   let weak = 0;
   const foeEl = new Map<number, string | undefined>();
+  const cd = potionCooldowns(() => content.combat.liveRules.potionCdMs, potCd);
+  const stock = pot ? [...pot] : [0, 0];
+  const drunk = [0, 0];
+  /** Số đợt bé cần bình (đã hết lượt chờ) mà trong túi không còn; tính một lần mỗi đợt thiếu. */
+  const empty = [0, 0];
+  const wanting = [false, false];
   const max = 60 * 60 * Number(env.K_MIN ?? (kind === 'boss' ? 8 : 10));
   for (let i = 0; i < max && !won; i++) {
     const ins = bots.map((b) => b.input());
@@ -124,6 +143,23 @@ function one(arm: string, cls: ClassId, region: string, level: number, n: number
       }
     }
     if (ins[0]!.skill === 'K' && sk && w.time >= (h.cooldownUntil.K ?? 0) && h.mana >= h.skillCost(sk)) casts++;
+    if (pot && h.state !== 'down' && !h.removed)
+      SIP.forEach(([kind, cur, top, under], j) => {
+        const low = h[cur] < h[top] * under;
+        if (!low) return void (wanting[j] = false);
+        if (cd.frac(kind, w.time) > 0) return;
+        if (!stock[j]) {
+          if (!wanting[j]) empty[j]!++;
+          wanting[j] = true;
+          return;
+        }
+        // Như `MazeScene.drinkPotionNow`: hồi theo `amount` của consumables.json.
+        const amount = (content.consumables.get(kind)!.effect as { amount: number }).amount;
+        h[cur] = Math.min(h[top], h[cur] + Math.round(h[top] * amount));
+        stock[j]!--;
+        drunk[j]!++;
+        cd.start(kind, w.time);
+      });
     w.step(n === 1 ? ins[0]! : ins);
     if (engaged < 0 && w.boss && w.boss.state !== 'dormant') engaged = w.time;
     if (kind === 'boss' && w.boss?.alive) {
@@ -146,11 +182,11 @@ function one(arm: string, cls: ClassId, region: string, level: number, n: number
     }
   }
   const secs = +((w.time - (kind === 'boss' ? Math.max(0, engaged) : 0)) / 1000).toFixed(1);
-  return { arm, kind, cls, region, level, n, seed, won, secs, downs, hpLostPerMin: +((lost / w.hero.maxHp) * 100 * (60 / Math.max(1, secs))).toFixed(1), casts, strong, weak, stunSecs: +(stunMs / 1000).toFixed(1), he: elements, giap, order: env.K_ORDER ?? '', adds: kind === 'boss' && adds, rev: env.K_REV ?? '' };
+  return { arm, kind, cls, region, level, n, seed, won, secs, downs, hpLostPerMin: +((lost / w.hero.maxHp) * 100 * (60 / Math.max(1, secs))).toFixed(1), casts, strong, weak, stunSecs: +(stunMs / 1000).toFixed(1), he: elements, giap, order: env.K_ORDER ?? '', adds: kind === 'boss' && adds, rev: env.K_REV ?? '', pot: potKey, drunkHp: drunk[0], drunkMana: drunk[1], emptyHp: empty[0], emptyMana: empty[1] };
 }
 
 /** Khoá một ván: ván đã có trong K_OUT cùng khoá (cùng mã) thì bỏ qua. */
-const keyOf = (r: any) => [r.kind, r.arm, r.cls, r.region, r.level, r.n, r.seed, r.order, r.adds, r.he, r.rev].join('|');
+const keyOf = (r: any) => [r.kind, r.arm, r.cls, r.region, r.level, r.n, r.seed, r.order, r.adds, r.he, r.rev, r.pot ?? ''].join('|');
 
 describe.runIf(env.K260 === '1')('K-260 đo cặp cùng hạt giống', () => {
   it('đo', () => {
@@ -174,7 +210,7 @@ describe.runIf(env.K260 === '1')('K-260 đo cặp cùng hạt giống', () => {
         for (const cls of (env.K_CLS ?? 'guardian,mage,ranger').split(',') as ClassId[])
           for (let k = Number(env.K_SEED0 ?? 0), end = k + Number(env.K_SEEDS ?? 3); k < end; k++) {
             const [r, l, n] = cell.split(':') as [string, string, string];
-            if (done.has(keyOf({ kind, arm, cls, region: r, level: Number(l), n: Number(n), seed: `k${k}`, order: env.K_ORDER ?? '', adds: kind === 'boss' && adds, he: elementsOf(arm), rev: env.K_REV ?? '' }))) continue;
+            if (done.has(keyOf({ kind, arm, cls, region: r, level: Number(l), n: Number(n), seed: `k${k}`, order: env.K_ORDER ?? '', adds: kind === 'boss' && adds, he: elementsOf(arm), rev: env.K_REV ?? '', pot: potKey }))) continue;
             if (Date.now() - t0 > budget) {
               left++;
               continue;

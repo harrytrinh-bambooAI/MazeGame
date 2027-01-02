@@ -823,7 +823,7 @@ export class ClientLink implements LinkCommon {
       if (d.ev?.length) this.rewards.note(d.ev as unknown as SimEvent[], w.heroes.length);
       this.laterRewards(d.rw);
       if (d.tl) this.tally.load(d.tl); // sau `ev`: bảng của chủ phòng đã gồm sự kiện trong chính tin này
-      this.itemWait?.();
+      this.ackItems();
     } catch {
       this.stats.applyErrors++;
       this.requestFull();
@@ -1082,10 +1082,14 @@ export class ClientLink implements LinkCommon {
     return until > t && Number(mine['gs'] ?? 0) > 0 && Number(mine['gu'] ?? 0) >= until;
   }
 
-  /** K-774: món đang chờ host xác nhận (mỗi lúc một món); gọi sau mỗi ảnh mới, `stop` = bỏ chờ. */
-  private itemWait: ((stop?: boolean) => void) | null = null;
+  /** K-774: món đang chờ host xác nhận, mỗi loại một chỗ (K-418: giày và khiên chờ cùng lúc được). */
+  private itemWait = new Map<2 | 3, (stop?: boolean) => void>();
+  /** Gọi sau mỗi ảnh mới; `stop` = bỏ chờ. */
+  private ackItems(stop?: boolean) {
+    for (const f of [...this.itemWait.values()]) f(stop);
+  }
   private useItem(m: 2 | 3): Promise<boolean | null> {
-    if (this.itemWait) return Promise.resolve(null);
+    if (this.itemWait.has(m)) return Promise.resolve(null);
     const mine = () => this.newest?.h[this.info.mySeat];
     // Hạn hiệu ứng trong ảnh: Giày Gió = `wb[0]`, khiên = `gu`.
     const until = () => Number((m === 2 ? (mine()?.['wb'] as number[] | undefined)?.[0] : mine()?.['gu']) ?? 0);
@@ -1097,14 +1101,14 @@ export class ClientLink implements LinkCommon {
     return new Promise((done) => {
       const end = (ok: boolean | null) => {
         clearTimeout(timer);
-        this.itemWait = null;
+        this.itemWait.delete(m);
         done(ok);
       };
       const timer = setTimeout(() => end(false), ITEM_ACK_MS);
-      this.itemWait = (stop) => {
+      this.itemWait.set(m, (stop) => {
         if (stop) end(null);
         else if (until() > before && fromItem()) end(true);
-      };
+      });
       this.session.sendApp({ k: 'potion', m }, this.info.party[this.hostSeatIndex()] ?? 0);
     });
   }
@@ -1122,7 +1126,7 @@ export class ClientLink implements LinkCommon {
 
   close() {
     this.closed = true;
-    this.itemWait?.(true);
+    this.ackItems(true);
     for (const o of this.offs) o();
     this.offs = [];
   }
