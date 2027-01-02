@@ -1268,30 +1268,32 @@ test.describe('nhiều máy', () => {
       await goto(A.page, 13, 11);
     });
 
-  test('TC-103L-2-8-5a: khách mở từ biểu tượng vào «Cùng bạn», đội trưởng chọn ván: hai máy vào cùng ván', async ({ browser }) => {
-    const [A, B] = (await party(browser, 2)) as [P, P];
-    await tapPlaza(B.page);
-    await opened(B.page);
-    await B.page.getByTestId('journey-party').tap();
-    // «Chơi cùng» mở màn chọn đường (Ở nhà / Qua Internet) trước sảnh.
-    await B.page.getByTestId('net-pick-lan').tap({ timeout: 20_000 }).catch(() => {});
-    // Đội đang ở Làng: phòng còn giữ hiện thành «↩ Về đội».
-    await B.page.getByTestId('lobby-rejoin').tap({ timeout: 20_000 }).catch(() => {});
-    await slow(B.page.getByTestId('lobby')).toBeVisible();
-    await tapPlaza(A.page);
-    await opened(A.page);
-    await A.page.getByTestId('journey-party').tap();
-    // «Chơi cùng» mở màn chọn đường (Ở nhà / Qua Internet) trước sảnh.
-    await A.page.getByTestId('net-pick-lan').tap({ timeout: 20_000 }).catch(() => {});
-    // Đội đang ở Làng: phòng còn giữ hiện thành «↩ Về đội».
-    await A.page.getByTestId('lobby-rejoin').tap({ timeout: 20_000 }).catch(() => {});
-    await slow(A.page.getByTestId('lobby-start')).toBeVisible();
-    await A.page.getByTestId('lobby-start').tap();
-    for (const p of [A, B]) await p.page.waitForFunction(() => window.__mca!.party()?.net === 'ok' && window.__mca!.maze()?.world.level.id !== 'village', undefined, { timeout: 180_000 });
-    expect(await A.page.evaluate(() => window.__mca!.maze()!.world.level.id)).toBe(await B.page.evaluate(() => window.__mca!.maze()!.world.level.id));
-  });
+  /** Bé đang ở Làng riêng: mở Hành trình (biểu tượng bệ / cổng Rừng) → «Cùng bạn» → «Ở nhà». */
+  async function partyFrom(p: Page, from: 'biểu tượng' | 'cổng') {
+    await p.goto(`/?res=1&nocount&lan=127.0.0.1:${process.env['RELAY_PORT']}`);
+    await p.getByTestId('continue').tap(); // màn chọn bé: ▶ Chơi
+    await inVillage(p);
+    if (from === 'cổng') { await goto(p, 13, 2); await p.keyboard.down('e'); await p.waitForTimeout(700); await p.keyboard.up('e'); }
+    else await tapPlaza(p);
+    await opened(p);
+    await p.getByTestId('journey-party').tap();
+    await p.getByTestId('net-pick-lan').tap({ timeout: 20_000 }).catch(() => {});
+    await slow(p.getByTestId('lobby-create')).toBeVisible();
+  }
+  for (const from of ['biểu tượng', 'cổng'] as const)
+    test(`TC-103L-2-8-5a: hai bé mở từ ${from}, vào «Cùng bạn», đội trưởng chọn ván: hai máy vào cùng ván`, async ({ browser }) => {
+      const A = await player(browser, 'Bơ', { setup: openAll });
+      const B = await player(browser, 'Sữa', { setup: openAll });
+      for (const p of [A, B]) await partyFrom(p.page, from);
+      await join(B.page, await create(A.page));
+      await slow(A.page.getByTestId('lobby-start')).toHaveAttribute('aria-disabled', 'false');
+      await A.page.getByTestId('lobby-start').tap();
+      for (const p of [A, B]) await p.page.waitForFunction(() => window.__mca!.party()?.net === 'ok' && window.__mca!.maze()?.world.level.id !== 'village', undefined, { timeout: 180_000 });
+      expect(await A.page.evaluate(() => window.__mca!.maze()!.world.level.id)).toBe(await B.page.evaluate(() => window.__mca!.maze()!.world.level.id));
+      expect([...A.errors, ...B.errors].filter((e) => !/WebSocket|ERR_/.test(e)), '0 lỗi console').toEqual([]);
+    });
 
-  test('TC-103L-2-8-5b: rút mạng khách lúc thắng, cắm lại: khách ở làng riêng còn giữ phòng; mở / đóng từ biểu tượng và từ cổng không mất phiên; vào cùng ván kế đúng ghế', async ({ browser }) => {
+  test('TC-103L-2-8-5b: rút mạng khách lúc thắng, đội trưởng đi tiếp, cắm lại: khách ở làng riêng có «↩ Về đội»; mở / đóng không mất phiên; bấm thì vào giữa ván đúng ghế', async ({ browser }) => {
     const port = Number(process.env['RELAY_PORT']);
     const px = await proxy(port);
     const A = await player(browser, 'Bơ', { setup: openAll });
@@ -1308,10 +1310,23 @@ test.describe('nhiều máy', () => {
     await A.page.waitForFunction(() => (window.__mca!.app as any).party.session.room.members.filter((m: any) => m.away).length === 1, null, { timeout: 60_000 });
     await A.page.evaluate(`(() => { const m = window.__mca.maze(); m.finished = true; m.partyEnded = true; m.hostLink?.end('win'); return window.__mca.app.completeLevel(); })()`);
     await slow(A.page.getByTestId('victory')).toBeVisible();
+    // PD-1218: đội trưởng đi tiếp khi khách còn mất mạng, cắm lại sau khi ván mới đã chạy (trong 150 s).
+    await expect(A.page.getByTestId('new-maze')).toHaveAttribute('data-next', 'ready', { timeout: 60_000 });
+    const gold = () => B.page.evaluate(() => (window.__mca!.app as any).character?.gold as number);
+    await A.page.getByTestId('new-maze').tap();
+    await A.page.waitForFunction(() => { const w = window.__mca!.maze()?.world; return !!w && w.level.id !== 'village' && w.time > 2000 && (window.__mca!.app as any).store.get().screen === 'playing'; }, null, { timeout: 90_000 });
     px.plug();
-    await B.page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'village' && !!(window.__mca!.app as any).lobbySess, null, { timeout: 120_000 });
+    await B.page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'village', null, { timeout: 60_000 }).catch(async (e) => {
+      const dump = (p: Page) => p.evaluate(() => { const app = window.__mca!.app as any; const s = app.party?.session ?? app.lobbySess; return JSON.stringify({ screen: app.store.get().screen, level: window.__mca!.maze()?.world.level.id, net: window.__mca!.party()?.net, phase: s?.room?.phase, code: s?.room?.code, members: s?.room?.members?.map((m: any) => ({ seat: m.seat, away: !!m.away })) }); });
+      console.log('2-8-5b kẹt · chủ', await dump(A.page), '· khách', await dump(B.page), '· lỗi khách', JSON.stringify(B.errors.slice(-4)));
+      throw e;
+    });
     await inVillage(B.page);
-    const room = () => B.page.evaluate(() => { const s = (window.__mca!.app as any).openLobby ?? (window.__mca!.app as any).lobbySess; return s ? `${s.room.code}/${s.room.me}` : 'mất phiên'; });
+    await expect(B.page.getByTestId('victory'), 'không kẹt ở màn thắng cũ').toHaveCount(0);
+    await slow(B.page.getByTestId('return-team')).toBeVisible();
+    await shot(B.page, 'lang-2-8-5b-lang-rieng');
+    const won = await gold();
+    const room = () => B.page.evaluate(() => { const s = (window.__mca!.app as any).openLobby ?? (window.__mca!.app as any).lobbySess ?? (window.__mca!.app as any).party?.session; return s ? `${s.room.code}/${s.room.me}` : 'mất phiên'; });
     const before = await room();
     expect(before, 'khách còn giữ phòng sau khi về làng riêng').not.toBe('mất phiên');
     /** Màn mở ra là Hành trình hoặc thẳng sảnh đang giữ: đóng lại, không bấm rời. */
@@ -1322,14 +1337,15 @@ test.describe('nhiều máy', () => {
       for (let i = 0; i < 3 && (await screen(B.page)) !== 'playing'; i++) { await B.page.keyboard.press('Escape'); await B.page.waitForTimeout(1500); }
       await slow.poll(() => screen(B.page)).toBe('playing');
       expect.soft(await room(), `còn phiên phòng sau khi mở / đóng ${via}`).toBe(before);
+      await expect.soft(B.page.getByTestId('return-team'), `«↩ Về đội» còn sau khi mở / đóng ${via}`).toBeVisible();
     };
     await openShut(() => tapPlaza(B.page), 'bieu-tuong');
     await openShut(async () => { await goto(B.page, 13, 2); await B.page.keyboard.down('e'); await B.page.waitForTimeout(700); await B.page.keyboard.up('e'); }, 'cong');
-    await expect(A.page.getByTestId('new-maze')).toHaveAttribute('data-next', 'ready', { timeout: 60_000 });
-    await A.page.getByTestId('new-maze').tap();
-    for (const p of [A, B]) await p.page.waitForFunction(() => !!window.__mca?.party() && window.__mca.maze()?.world.level.id !== 'village', undefined, { timeout: 180_000 });
+    await B.page.getByTestId('return-team').tap();
+    await B.page.waitForFunction(() => !!window.__mca?.party() && window.__mca.maze()?.world.level.id !== 'village' && (window.__mca!.app as any).store.get().screen === 'playing', null, { timeout: 120_000 });
     expect(await B.page.evaluate(() => (window.__mca!.app as any).party.mySeat)).toBe(1);
     expect(await B.page.evaluate(() => window.__mca!.maze()!.world.level.id)).toBe(await A.page.evaluate(() => window.__mca!.maze()!.world.level.id));
+    expect(await gold(), 'thưởng ván thắng đúng một lần (không cộng thêm khi vào lại)').toBe(won);
     expect([...A.errors, ...B.errors].filter((e) => !/WebSocket|ERR_/.test(e)), '0 lỗi console').toEqual([]);
     px.close();
   });

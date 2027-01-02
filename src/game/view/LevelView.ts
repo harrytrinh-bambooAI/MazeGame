@@ -13,7 +13,7 @@ import { DEPTH, FONT, RES } from '../config';
 import { towerSegments, type TowerSegment } from '@/domain/story/progress';
 import { npcCoreLook, NPC_CORE } from './npcCore';
 import { VillageView } from './villageView';
-import { decoBlocked, FIXED_DECOS, HIDDEN_DECOS, regionCell, regionOpen } from './villageArt';
+import { decoBlocked, FIXED_DECOS, GATE_OPEN_TINT, HIDDEN_DECOS, regionCell, regionOpen } from './villageArt';
 import { npcIcon } from './npcIcons';
 import { CLASS_PAD } from '@/app/classPad';
 import { isQuizLevel } from '@/domain/race';
@@ -355,7 +355,12 @@ export class LevelView {
 
   /** Cổng ở Làng: vùng đã mở vẽ hình mở, cùng điều kiện với lối sáng (K-373 S2). */
   setGates(unlocked: readonly string[]) {
-    for (const [region, img] of this.gates) this.setFrame(img, regionOpen(region, unlocked) ? 'exit_open' : 'exit_closed');
+    for (const [region, img] of this.gates) {
+      const open = regionOpen(region, unlocked);
+      this.setFrame(img, open ? 'exit_open' : 'exit_closed');
+      const bright = GATE_OPEN_TINT[region];
+      if (open && bright !== undefined) img.setTint(bright);
+    }
   }
 
   private tower?: Phaser.GameObjects.Graphics;
