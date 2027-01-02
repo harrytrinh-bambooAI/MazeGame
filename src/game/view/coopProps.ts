@@ -1,5 +1,5 @@
 // TECH-103 mục 4 (N6): hình vật của bốn nhiệm vụ đội 1.0.3 — tra theo nhiệm vụ + bước, không theo vai. Chỉ đọc sim.
-// Bước không có trong bảng (kể cả Hai Đèn, neo, gương, cổng quái) vẽ như cũ. Nhiệm vụ nào chưa có dữ liệu (N5, N9) thì bảng chờ sẵn.
+// Bước không có trong bảng (kể cả Hai Đèn, neo, gương, cổng quái) vẽ như cũ. Thứ tự bước khớp `coopQuests.json` (bài khoá ở coopProps.test).
 import { Tile } from '@/sim/grid';
 import type { Spawn } from '@/sim/level';
 import { isComplete } from '@/sim/quests';

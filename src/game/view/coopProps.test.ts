@@ -205,3 +205,20 @@ describe('gương, neo, cổng quái của nhiệm vụ đội khi giảm chuy�
     expect(draw('ep_story', true, 0)).not.toBe(draw('ep_story', true, 777));
   });
 });
+
+describe('dữ liệu thật khớp bảng hình (thứ tự bước trong US)', () => {
+  it('bước có hình trong bảng đúng là bước của vật đó', () => {
+    const FIT: Record<string, string> = { coop_switch: 'role:guide', coop_watch: 'role:guard', coop_latch: 'role:guard', coop_room: 'role:guide', coop_sun: 'together', coop_moon: 'together' };
+    for (const [quest, steps] of Object.entries(COOP_PROPS)) {
+      const stages = content.coopQuests.find((q) => q.id === quest)!.stages;
+      for (const [step, pairs] of Object.entries(steps)) {
+        const st = stages[Number(step.slice(1)) - 1]!;
+        for (const [off] of pairs) {
+          const name = off.replace(/_off$/, '');
+          const got = st.type === 'role' ? `role:${st.mark}` : st.type;
+          expect(got, `${quest} ${step} ${name}`).toBe(name === 'light_pillar' ? 'role:light' : name === 'coop_bar' ? 'role:hold_door' : FIT[name]);
+        }
+      }
+    }
+  });
+});

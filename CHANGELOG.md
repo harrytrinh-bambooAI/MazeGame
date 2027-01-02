@@ -17,6 +17,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Ở sảnh, mỗi bạn có icon vai theo nghề (🛡 ⚔️ 🧪 🐾) và có dãy ô gợi ý đội hình; đủ 🛡 🧪 ⚔️ thì hiện ✔. Chỉ là gợi ý, thiếu vai vẫn chơi được.
 - Bản đồ Hành trình: vùng còn khoá có màu cổng riêng và bóng boss đang chờ (thay cho 4 ảnh xám giống nhau), vẫn có 🔒.
 - Balo gọn hơn: món yếu hơn món đang mặc chỉ tối nhẹ (không còn mũi tên đỏ và dấu «=»), mỗi ô chỉ một dấu (▲ hơn dấu bộ, hơn ★), thuốc và nguyên liệu có 1 cái không ghi «× 1».
+- Ba nhiệm vụ đội mới (bản 1.0.3): «Cầu Gãy» ở Đầm Lầy Sương, «Tường Đổi Chỗ» ở Thành Cổ, «Gương Nhật Nguyệt» ở Lâu Đài, có câu giới thiệu và thoại. Còn sau công tắc thử, chưa mở cho bé; giọng đọc chưa thu (K-260101-289).
+- Nhiệm vụ đội Mỏ Pha Lê «Xe Mỏ Hộ Tống» (bản 1.0.3): một bạn chuyển ghi ray, bạn kia canh đường, rồi cùng đưa xe gương qua ba ga; một mình vẫn làm được. Còn sau công tắc thử, chưa mở cho bé (K-260101-289).
 - Sửa lỗi chơi chung: bé đứt mạng hoặc tải lại đúng lúc đội làm xong nhiệm vụ, khi quay lại vẫn nhận thưởng, đúng một lần.
 - Sửa lỗi chơi chung: bạn vừa rớt mạng rồi đội trưởng rớt theo thì đội không còn bị kẹt ở bước cần đúng vai.
 - Màn thắng chơi cùng bạn trên điện thoại gọn lại để vừa một màn, không phải cuộn: hai nút Về làng / Đi tiếp nằm cạnh nhau, vùng chơi tiếp một hàng (K-260101-284).

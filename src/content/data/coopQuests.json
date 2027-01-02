@@ -38,6 +38,214 @@
    "flag": "coopQuests",
    "peer": "coop",
    "card": "coop_card"
+  },
+  {
+   "id": "coop_mine",
+   "kind": "side",
+   "chapter": 3,
+   "episode": "0.0",
+   "region": "crystal_mine",
+   "title": "Xe Mỏ Hộ Tống",
+   "giver": "lam",
+   "minLevel": 1,
+   "prereq": [],
+   "exp": 40,
+   "gold": 207,
+   "steps": [
+    "Chuyển hai ghi đường ray",
+    "Canh đường ray",
+    "Hộ tống xe chở gương qua ba ga"
+   ],
+   "stages": [
+    {
+     "type": "role",
+     "label": "Chuyển hai ghi đường ray",
+     "target": 2,
+     "mark": "guide"
+    },
+    {
+     "type": "role",
+     "label": "Canh đường ray",
+     "target": 2,
+     "mark": "guard"
+    },
+    {
+     "type": "escort",
+     "label": "Hộ tống xe chở gương qua ba ga",
+     "target": 3,
+     "after": [
+      0,
+      1
+     ],
+     "ambush": 2
+    }
+   ],
+   "grants": {
+    "flags": [
+     "title:dan_xe"
+    ],
+    "note": "CHỜ KANE (US-103-XE-MO mục 7, số TẠM chưa đo): stages[2].ambush = số ga đầu có 2 quái phục."
+   },
+   "flag": "coopQuests",
+   "peer": "qmine",
+   "card": "coop_mine_card",
+   "line": "Bạn mở đường ray, bạn canh đường, rồi cùng đưa xe đi!"
+  },
+  {
+   "id": "coop_swamp",
+   "kind": "side",
+   "chapter": 5,
+   "episode": "0.0",
+   "region": "mist_swamp",
+   "title": "Cầu Gãy",
+   "giver": "lam",
+   "minLevel": 1,
+   "prereq": [],
+   "exp": 40,
+   "gold": 515,
+   "steps": [
+    "Thắp 3 đèn trụ",
+    "Giữ chốt cầu",
+    "Tắt một nguồn nhiễu"
+   ],
+   "stages": [
+    {
+     "type": "role",
+     "label": "Thắp 3 đèn trụ",
+     "target": 3,
+     "mark": "light"
+    },
+    {
+     "type": "role",
+     "label": "Giữ chốt cầu",
+     "target": 1,
+     "mark": "guard"
+    },
+    {
+     "type": "spawner",
+     "label": "Tắt một nguồn nhiễu",
+     "target": 1
+    }
+   ],
+   "grants": {
+    "flags": [
+     "title:noi_cau"
+    ]
+   },
+   "flag": "coopQuests",
+   "peer": "qswamp",
+   "card": "coop_swamp_card",
+   "line": "Bạn thắp đèn, bạn giữ chốt cầu, rồi cùng đóng cổng quái."
+  },
+  {
+   "id": "coop_citadel",
+   "kind": "side",
+   "chapter": 7,
+   "episode": "0.0",
+   "region": "gear_citadel",
+   "title": "Tường Đổi Chỗ",
+   "giver": "lam",
+   "minLevel": 1,
+   "prereq": [],
+   "exp": 40,
+   "gold": 962,
+   "steps": [
+    "Dùng hai điểm neo giữ đường",
+    "Giữ then cửa",
+    "Vượt ba phòng xoay"
+   ],
+   "stages": [
+    {
+     "type": "anchor",
+     "label": "Dùng hai điểm neo giữ đường",
+     "target": 2,
+     "mark": "anchor"
+    },
+    {
+     "type": "role",
+     "label": "Giữ then cửa",
+     "target": 1,
+     "mark": "hold_door"
+    },
+    {
+     "type": "role",
+     "label": "Vượt ba phòng xoay",
+     "target": 3,
+     "mark": "guide",
+     "after": [
+      0
+     ]
+    }
+   ],
+   "grants": {
+    "flags": [
+     "title:neo_tuong"
+    ]
+   },
+   "flag": "coopQuests",
+   "peer": "qcitadel",
+   "card": "coop_citadel_card",
+   "line": "Cùng giữ tường đứng yên. Bạn giữ then, bạn dẫn đường."
+  },
+  {
+   "id": "coop_castle",
+   "kind": "side",
+   "chapter": 9,
+   "episode": "0.0",
+   "region": "sun_moon_castle",
+   "title": "Gương Nhật Nguyệt",
+   "giver": "lam",
+   "minLevel": 1,
+   "prereq": [],
+   "exp": 40,
+   "gold": 1551,
+   "steps": [
+    "Điều chỉnh gương ngày/đêm",
+    "Mở ba trụ đèn thấp",
+    "Giữ then cổng",
+    "Cùng gạt đĩa Mặt Trời, Mặt Trăng"
+   ],
+   "stages": [
+    {
+     "type": "rotate",
+     "label": "Điều chỉnh gương ngày/đêm",
+     "target": 3,
+     "mark": "mirror",
+     "states": 4
+    },
+    {
+     "type": "role",
+     "label": "Mở ba trụ đèn thấp",
+     "target": 3,
+     "mark": "light"
+    },
+    {
+     "type": "role",
+     "label": "Giữ then cổng",
+     "target": 1,
+     "mark": "hold_door"
+    },
+    {
+     "type": "together",
+     "label": "Cùng gạt đĩa Mặt Trời, Mặt Trăng",
+     "target": 2,
+     "after": [
+      0,
+      1,
+      2
+     ],
+     "windowMs": 1500
+    }
+   ],
+   "grants": {
+    "flags": [
+     "title:xoay_guong"
+    ]
+   },
+   "flag": "coopQuests",
+   "peer": "qcastle",
+   "card": "coop_castle_card",
+   "line": "Xoay gương, thắp đèn, rồi hai bạn cùng gạt một lúc!"
   }
  ]
 }
