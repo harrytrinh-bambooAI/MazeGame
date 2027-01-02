@@ -1268,28 +1268,29 @@ test.describe('nhiều máy', () => {
       await goto(A.page, 13, 11);
     });
 
-  test('TC-103L-2-8-5a: khách mở từ biểu tượng vào «Cùng bạn», đội trưởng chọn ván: hai máy vào cùng ván', async ({ browser }) => {
-    const [A, B] = (await party(browser, 2)) as [P, P];
-    await tapPlaza(B.page);
-    await opened(B.page);
-    await B.page.getByTestId('journey-party').tap();
-    // «Chơi cùng» mở màn chọn đường (Ở nhà / Qua Internet) trước sảnh.
-    await B.page.getByTestId('net-pick-lan').tap({ timeout: 20_000 }).catch(() => {});
-    // Đội đang ở Làng: phòng còn giữ hiện thành «↩ Về đội».
-    await B.page.getByTestId('lobby-rejoin').tap({ timeout: 20_000 }).catch(() => {});
-    await slow(B.page.getByTestId('lobby')).toBeVisible();
-    await tapPlaza(A.page);
-    await opened(A.page);
-    await A.page.getByTestId('journey-party').tap();
-    // «Chơi cùng» mở màn chọn đường (Ở nhà / Qua Internet) trước sảnh.
-    await A.page.getByTestId('net-pick-lan').tap({ timeout: 20_000 }).catch(() => {});
-    // Đội đang ở Làng: phòng còn giữ hiện thành «↩ Về đội».
-    await A.page.getByTestId('lobby-rejoin').tap({ timeout: 20_000 }).catch(() => {});
-    await slow(A.page.getByTestId('lobby-start')).toBeVisible();
-    await A.page.getByTestId('lobby-start').tap();
-    for (const p of [A, B]) await p.page.waitForFunction(() => window.__mca!.party()?.net === 'ok' && window.__mca!.maze()?.world.level.id !== 'village', undefined, { timeout: 180_000 });
-    expect(await A.page.evaluate(() => window.__mca!.maze()!.world.level.id)).toBe(await B.page.evaluate(() => window.__mca!.maze()!.world.level.id));
-  });
+  /** Bé đang ở Làng riêng: mở Hành trình (biểu tượng bệ / cổng Rừng) → «Cùng bạn» → «Ở nhà». */
+  async function partyFrom(p: Page, from: 'biểu tượng' | 'cổng') {
+    await p.goto(`/?res=1&nocount&lan=127.0.0.1:${process.env['RELAY_PORT']}`);
+    await inVillage(p);
+    if (from === 'cổng') { await goto(p, 13, 2); await p.keyboard.down('e'); await p.waitForTimeout(700); await p.keyboard.up('e'); }
+    else await tapPlaza(p);
+    await opened(p);
+    await p.getByTestId('journey-party').tap();
+    await p.getByTestId('net-pick-lan').tap({ timeout: 20_000 }).catch(() => {});
+    await slow(p.getByTestId('lobby-create')).toBeVisible();
+  }
+  for (const from of ['biểu tượng', 'cổng'] as const)
+    test(`TC-103L-2-8-5a: hai bé mở từ ${from}, vào «Cùng bạn», đội trưởng chọn ván: hai máy vào cùng ván`, async ({ browser }) => {
+      const A = await player(browser, 'Bơ', { setup: openAll });
+      const B = await player(browser, 'Sữa', { setup: openAll });
+      for (const p of [A, B]) await partyFrom(p.page, from);
+      await join(B.page, await create(A.page));
+      await slow(A.page.getByTestId('lobby-start')).toHaveAttribute('aria-disabled', 'false');
+      await A.page.getByTestId('lobby-start').tap();
+      for (const p of [A, B]) await p.page.waitForFunction(() => window.__mca!.party()?.net === 'ok' && window.__mca!.maze()?.world.level.id !== 'village', undefined, { timeout: 180_000 });
+      expect(await A.page.evaluate(() => window.__mca!.maze()!.world.level.id)).toBe(await B.page.evaluate(() => window.__mca!.maze()!.world.level.id));
+      expect([...A.errors, ...B.errors].filter((e) => !/WebSocket|ERR_/.test(e)), '0 lỗi console').toEqual([]);
+    });
 
   test('TC-103L-2-8-5b: rút mạng khách lúc thắng, cắm lại: khách ở làng riêng còn giữ phòng; mở / đóng từ biểu tượng và từ cổng không mất phiên; vào cùng ván kế đúng ghế', async ({ browser }) => {
     const port = Number(process.env['RELAY_PORT']);
