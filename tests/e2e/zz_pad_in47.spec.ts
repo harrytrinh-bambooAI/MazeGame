@@ -29,6 +29,8 @@ for (const { w, h } of SIZES) {
     if (phoneLayout) await tab.click();
     else await page.getByTestId('pad-test').scrollIntoViewIfNeeded();
     await expect(page.getByTestId('pad-test')).toBeVisible();
+    await expect(page.getByTestId('pad-test')).toContainText('Vật phẩm 1');
+    await expect(page.getByTestId('pad-test')).toContainText('Vật phẩm 2');
     await expect(page.getByTestId('pad-status')).toContainText('Chưa thấy tay cầm');
     await page.screenshot({ path: `${OUT}/${w}-1-chua-thay.png` });
     // Cắm + nhấn ✕ giữ (đủ lâu để khung vẽ)
@@ -93,18 +95,27 @@ test('IN-48: nút tay cầm gọi đúng hành động + điều hướng Balo',
     const m = window.__mca!.maze() as any;
     const w = window as any;
     w.__calls = [];
-    m.input2.onPotion = () => w.__calls.push('potion');
+    m.input2.onItem = (i: number) => w.__calls.push('item' + i);
     m.input2.onBag = () => w.__calls.push('bag');
     const orig = m.input2.consume.bind(m.input2);
     m.input2.consume = () => { const o = orig(); if (o.interact) w.__calls.push('interact'); if (o.skill) w.__calls.push(o.skill); return o; };
     (window as any).__pad.connected = true;
   });
   const tap = async (i: number) => { await press(page, i, true); await page.waitForTimeout(160); await press(page, i, false); await page.waitForTimeout(160); };
-  await tap(6); // L2
+  // Nhả trước 0,5 s = dùng: nhấn và nhả ngay trong trang (cách nhau hai khung hình), máy tải không biến thành «giữ».
+  const tapItem = (i: number) => page.evaluate(async (k) => {
+    const b = (window as any).__pad.buttons[k];
+    const frame = () => new Promise((r) => requestAnimationFrame(r));
+    b.pressed = true; b.value = 1; await frame(); await frame();
+    b.pressed = false; b.value = 0; await frame(); await frame();
+  }, i);
+  await tapItem(6); // L2
+  await tapItem(4); // L1
   await tap(5); // R1
   await tap(2); // □
   const calls = await page.evaluate(() => (window as any).__calls as string[]);
-  expect(calls).toContain('potion');
+  expect(calls).toContain('item0');
+  expect(calls).toContain('item1');
   expect(calls).toContain('interact');
   expect(calls).toContain('L');
   await tap(6);

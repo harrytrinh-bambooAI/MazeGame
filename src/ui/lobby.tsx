@@ -701,7 +701,8 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
   // PD-1154: bạn thiếu cờ (kể cả Hai Đèn) vẫn giữ thẻ, chỉ 🚀 mờ + 🔒🔄 (thay phần ẩn của PD-897).
   const coopShow = !!coopQ && isLead;
   // AC-103K-2-2: trò giữ lại từ phòng trước mà máy này không còn mở → về 🌀, không thẻ khoá nào được chọn sẵn.
-  const shutPick = app.content.modes.some((m) => m.id === pickId && soonModes([m], modeFlags(app)).length > 0);
+  const shutMode = (id: string | undefined) => app.content.modes.some((m) => m.id === id && soonModes([m], modeFlags(app)).length > 0);
+  const shutPick = shutMode(pickId);
   const myId = shutPick || (pickId === 'coop' && !coopShow) ? baseId : pickId;
   const coopOn = isLead && myId === 'coop';
   const wantStory = isLead ? myId === 'story' : (roomNow.picks[roomNow.host]?.m ?? 'f') === 's';
@@ -721,9 +722,11 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
   const leadD = roomNow.picks[roomNow.host]?.d;
   const shownDiff = !bossStage ? 'medium' : isLead ? bossDiff : (leadD ?? 'medium');
   const sentD = isLead && bossStage && bossDiff !== 'medium' ? bossDiff : undefined;
+  // K-376: phòng còn giữ mã trò máy này khoá (chỗ đã lưu sau tải lại, lựa chọn đi theo chủ cũ) mà mấy giá trị dưới không đổi → vẫn phải gửi lại, không thì 🚀 kẹt.
+  const heldShut = isLead && shutMode(roomNow.picks[roomNow.me]?.md);
   useEffect(() => {
     s.setPick(pickRegion, undefined, storyQ ? 's' : 'f', sentD, md);
-  }, [pickRegion, !!storyQ, sentD, md]);
+  }, [pickRegion, !!storyQ, sentD, md, heldShut]);
   const leadPick = s.room.picks[s.room.host];
   const leadRegion = leadPick?.r;
   // Rời phòng (AC-102A-5-5, PD-893): phòng kế chọn sẵn 🌀, mức Dễ; khách lấy lại vùng của mình (vùng đội trưởng có thể bé chưa mở).

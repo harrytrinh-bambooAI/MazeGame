@@ -1,7 +1,7 @@
 import { expect, devices, test, type Browser } from '@playwright/test';
 import { ALL_TUTORIALS, waitForMaze, submitCreate } from './helpers';
 
-// K-251230-418 · 0.9.3 đợt 1 DR-20 (AC-E1-3-14/15: Máu + đèn lên hàng trên cụm nút khổ hẹp, DQ-5).
+// K-251230-418 · 0.9.3 đợt 1 DR-20 (AC-E1-3-14/15: ô 1 + ô 2 lên hàng trên cụm nút khổ hẹp, DQ-5).
 // Ảnh: /Users/harry/.claude/jobs/51cfd598/tmp/h418shots/
 const OUT = '/Users/harry/.claude/jobs/51cfd598/tmp/h418shots';
 test.setTimeout(120_000);
@@ -36,18 +36,20 @@ const hit = (a: { x: number; y: number; w: number; h: number }, b: typeof a) => 
 type R = { x: number; y: number; w: number; h: number };
 
 for (const { w, h, sa, narrow } of SIZES) {
-  test(`DR-20 Máu ${w}×${h}`, async ({ browser }) => {
+  test(`DR-20 ô 1 ${w}×${h}`, async ({ browser }) => {
     const { ctx, page } = await startTouch(browser, w, h, sa);
+    await expect(page.getByTestId('touch-lantern')).toBeVisible(); // ô 2 hiện khi HUD báo món
     const q = await page.evaluate(() => {
       const r = (id: string) => { const b = (document.querySelector(`[data-testid="${id}"]`) as HTMLElement).getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; };
-      return { potion: r('touch-potion'), sp: r('touch-space'), k: r('touch-k') };
+      return { potion: r('touch-potion'), item2: r('touch-lantern'), sp: r('touch-space'), k: r('touch-k') };
     });
     expect(Math.min(q.potion.w, q.potion.h)).toBeGreaterThanOrEqual(44);
     const centre: R = { x: w * 0.25, y: h * 0.25, w: w * 0.5, h: h * 0.5 };
+    expect(hit(q.item2, centre), 'ô 2 giao giữa vùng chơi').toBe(false);
     if (narrow) {
-      expect(q.potion.y + q.potion.h, 'Máu nằm trên ␣').toBeLessThanOrEqual(q.sp.y);
+      expect(q.potion.y + q.potion.h, 'ô 1 nằm trên ␣').toBeLessThanOrEqual(q.sp.y);
       expect(Math.abs(q.potion.x + q.potion.w - (q.sp.x + q.sp.w)), 'mép phải thẳng ␣').toBeLessThanOrEqual(2);
-      expect(hit(q.potion, centre), 'Máu giao giữa vùng chơi').toBe(false);
+      expect(hit(q.potion, centre), 'ô 1 giao giữa vùng chơi').toBe(false);
     } else {
       expect(q.potion.x + q.potion.w, 'giữ chỗ cũ ở khổ rộng').toBeLessThanOrEqual(q.k.x);
     }
@@ -56,13 +58,9 @@ for (const { w, h, sa, narrow } of SIZES) {
   });
 }
 
-test('DR-20 đèn lồng: cạnh Máu, cùng hàng, không giao (667×375)', async ({ browser }) => {
+test('DR-20 ô 2: cạnh ô 1, cùng hàng, không giao (667×375)', async ({ browser }) => {
   const { ctx, page } = await startTouch(browser, 667, 375, [0, 0, 0, 0]);
-  await page.evaluate(async () => {
-    const app = window.__mca!.app;
-    await app.service.dispatch({ type: 'dev.grant', charId: app.store.get().charId!, requestId: crypto.randomUUID(), stacks: { 'use:lantern': 3 } });
-  });
-  await page.waitForTimeout(800);
+  await expect(page.getByTestId('touch-lantern')).toBeVisible();
   const q = await page.evaluate(() => {
     const r = (id: string) => { const b = (document.querySelector(`[data-testid="${id}"]`) as HTMLElement).getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; };
     return { potion: r('touch-potion'), lantern: r('touch-lantern'), sp: r('touch-space') };
