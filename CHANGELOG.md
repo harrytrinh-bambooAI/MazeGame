@@ -14,6 +14,10 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Bài kiểm Làng: đo màu sàn ở ô trống (K-452), 2-8-5 theo ca mới có rút mạng khách (K-260101-445).
 - Bài kiểm Phép Kích Phép tầng 3 (K-260101-445).
 - Bài kiểm 1.0.3: sửa bài theo kỳ vọng mới (đội trưởng mất sóng, 2–3 bé, bé nữ) và thêm bài chạm bệ ở Làng (K-260101-445).
+- Kiểm thử 1.0.3: chạy lại 8 ca chặn còn đỏ, cả 8 đạt; sửa hai bài viết sai (Chế tạo / bán đồ ở ngăn Balo, đường về sảnh sau ván đội). Game không đổi.
+- Bản tải nhẹ hơn khoảng 27 MB: nén lại hình PNG, từng điểm ảnh giữ nguyên; lần dựng hình sau cũng nén kiểu này (K-260101-449).
+- Sảnh chơi cùng trên điện thoại có lề tai thỏ: nút đổi đồ không còn thò ra ngoài mép an toàn (K-260101-459).
+- Làng (bản 1.0.3): cạnh cổng Lâu Đài Nhật Nguyệt, cột trắng đổi thành lá cờ vàng, bỏ quả cầu tím nằm đất vì trông như hình tạm (K-260101-460).
 - Nội bộ (bản 1.0.3): soát sàn Lâu Đài ở Làng, sàn trong game đúng màu thiết kế nên giữ nguyên; spec Làng v1.04 ghi rõ ô nào dùng để đo (K-260101-452).
 - Kiểm thử: chạy nhóm bài bắt buộc trước phát hành, sửa 6 chỗ bài đo sai — game không đổi (K-260101-432).
 - Kiểm thử: bài phòng có máy bản 1.0.2 tạo bé đúng hai bước; thêm bài Xe Mỏ đi thật (dở, cho 1.0.4) — game không đổi (K-260101-432).
