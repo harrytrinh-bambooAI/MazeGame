@@ -598,6 +598,33 @@ test.describe('một máy', () => {
       await ctx.close();
     });
 
+  test('TC-103L-2-2-4: chạm bệ: nhấc sau 0,39 s / xê dịch 11 px thì mở; 0,45 s / 13 px thì không', async ({ browser }) => {
+    const { ctx, page } = await start(browser, { bait: 'B5' });
+    for (const [ms, dx, mo] of [[390, 0, true], [450, 0, false], [0, 11, true], [0, 13, false]] as const) {
+      const [x, y] = await plazaPoint(page);
+      // Giờ sự kiện đặt đúng số (máy bận thì setTimeout trễ, đo sai mốc 0,4 s).
+      await page.evaluate(([px, py, t, d]) => {
+        const el = document.elementFromPoint(px!, py!)!;
+        const o = { pointerId: 43, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true, button: 0 };
+        const down = new PointerEvent('pointerdown', { ...o, clientX: px, clientY: py });
+        const up = new PointerEvent('pointerup', { ...o, clientX: px! + d!, clientY: py });
+        const t0 = performance.now();
+        Object.defineProperty(down, 'timeStamp', { value: t0 });
+        Object.defineProperty(up, 'timeStamp', { value: t0 + t! });
+        el.dispatchEvent(down);
+        el.dispatchEvent(up);
+      }, [x, y, ms, dx] as const);
+      if (mo) {
+        await opened(page);
+        await close(page);
+      } else {
+        await staysClosed(page, `${ms} ms, ${dx} px: không mở`);
+      }
+      await shot(page, `lang-2-2-4-${ms}ms-${dx}px`);
+    }
+    await ctx.close();
+  });
+
   test('TC-103L-2-3-1: đứng sát 4 cạnh bệ (cả 12 ô): nút «Dùng» sáng, bấm mở Hành trình đúng vùng', async ({ browser }) => {
     const { ctx, page } = await start(browser, { bait: 'B5' });
     await target(page, 'crystal_mine');
@@ -1221,16 +1248,9 @@ test.describe('nhiều máy', () => {
       await goto(A.page, 13, 11);
     });
 
-  test('TC-103L-2-8-5: khách mở từ biểu tượng vào «Cùng bạn», đội trưởng chọn ván: hai máy vào cùng ván; bé đang chờ ⏳ mở / đóng vẫn giữ phiên', async ({ browser }) => {
+  test('TC-103L-2-8-5: khách mở từ biểu tượng vào «Cùng bạn», đội trưởng chọn ván: hai máy vào cùng ván (phần bé thứ ba chờ ⏳: không có đường ở 1.0.3)', async ({ browser }) => {
     const [A, B] = (await party(browser, 2)) as [P, P];
-    const C = await player(browser, 'Kem');
-    await join(C.page, roomOf.get(A.page)!);
-    await slow.poll(() => C.page.evaluate(() => !!(window.__mca!.app as any).lobbySess)).toBe(true);
-    if (await C.page.evaluate(() => window.__mca!.maze()?.world.level.id === 'village')) {
-      await tapPlaza(C.page);
-      if (await C.page.getByTestId('journeys').isVisible()) await close(C.page);
-    }
-    expect(await C.page.evaluate(() => (window.__mca!.app as any).lobbySess.room.phase)).not.toBe('idle');
+    // Phần «bé thứ ba chờ ⏳ về làng riêng» KHÔNG dựng được ở 1.0.3: tự về làng chỉ khi phòng > 3 bé (cờ thử party6).
     await tapPlaza(B.page);
     await opened(B.page);
     await B.page.getByTestId('journey-party').tap();

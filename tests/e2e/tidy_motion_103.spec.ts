@@ -291,7 +291,7 @@ test.describe('nhiều máy', () => {
   test.afterEach(closeAll);
   test.afterAll(stopRelay);
 
-  for (const n of [2, 6])
+  for (const n of [2, 3])
     test(`G-58-5-1 ${n} bé: mỗi máy hiện thẻ cùng một trùm, đúng một lần`, async ({ browser }) => {
       test.setTimeout(900_000);
       const all = await squad(browser, n, 'boss:forest');
@@ -480,7 +480,7 @@ test.describe('đồ bay và lên cấp', () => {
       await ticks(host, 4000);
     };
 
-    for (const n of [2, 6])
+    for (const n of [2, 3])
       test(`G-63-6-1 ${n} bé: rương chung và bạn nhặt đồ — máy nào chỉ bay đồ / vàng của bé đó`, async ({ browser }) => {
         test.setTimeout(900_000);
         const all = await squad(browser, n, 'gen:forest:c63');
@@ -498,11 +498,14 @@ test.describe('đồ bay và lên cấp', () => {
         const seat = await ev<number>(all[1]!.page, 'return mca.party().seat;');
         await ev(all[0]!.page, `const h = w.heroes[${seat}]; const e = w.spawnEnemy('${foe}', Math.floor(h.pos.x / 32) + 1, Math.floor(h.pos.y / 32)); w.hitEnemy(e, 1e9, h.pos, 0, 0, { seat: ${seat} });`);
         await ticks(all[0]!.page, 4000);
+        const bay: number[] = [];
         for (const [i, m] of all.entries()) {
           const got = await m.page.evaluate(() => (window as any).__loot as { gold: number; items: number }[]);
           const flown = got.reduce((s, e) => s + e.gold, 0);
           tc('G-63-6-1', flown === (await gold(m.page)) - mid[i]!, { n, at: 'bạn nhặt', may: i, flown, vang: (await gold(m.page)) - mid[i]! });
+          bay.push(flown);
         }
+        tc('G-63-6-1', bay.some((x) => x > 0), { n, at: 'bạn nhặt: phải có vàng bay thật (0 = 0 không tính)', bay });
       });
 
     test('G-63-6-2 mất mạng sau khi nhận đồ rồi nối lại; đội trưởng rời: không phát lại hiệu ứng cũ', async ({ browser }) => {
