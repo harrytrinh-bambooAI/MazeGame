@@ -209,3 +209,45 @@ describe('K-465 đợt 3 · bé bị lấy chỗ chưa nhập lại ID không v�
     expect(await awayKids(a.store, [charId, other], () => true)).toEqual([]); // nhận được rồi thì vào sảnh lại
   });
 });
+
+describe('K-465 đợt 4 · F-5: đã biết bị lấy chỗ, máy chủ giữ bản lưu số cao hơn app', () => {
+  it('AC-103ID-2-4 · nhập đúng ID: vào bằng bản trên máy, không bị trả về màn nhập ID; bản máy chủ nguyên', async () => {
+    const { a, b, charId, onB, id } = await taken();
+    expect(await a.store.sync(charId)).toBe('kicked');
+    // Máy B lên bản sau: bản lưu số 7 thật trong kho, đẩy bằng phiên của B.
+    const save = { ...(JSON.parse(await b.svc.exportCharacter(onB)) as object), saveVersion: 7 };
+    const token = (b.store as unknown as { token(id: string): string }).token(id);
+    expect((await new HttpAccountApi(base).put(id, save, Date.now() + 1000, token)).saved).toBe(true);
+    expect((await a.store.login(id)).ok).toBe(true);
+    const x = app(a);
+    await x.enterVillage(charId);
+    expect(x.store.get().screen).toBe('playing');
+    expect(((await new HttpAccountApi(base).get(id)).save as { saveVersion: number }).saveVersion).toBe(7);
+  });
+});
+
+describe('K-465 đợt 4 · F-6: biết bị lấy chỗ giữa mê cung thì cửa vào mới đều đóng', () => {
+  it.each(['Làng', 'căn cứ', 'chơi tiếp', 'mê cung mới'])('đang ở mê cung, mở %s: về màn đầu', async (door) => {
+    const { a, charId } = await taken();
+    const x = app(a);
+    const quit = vi.spyOn(x, 'quitToTitle').mockImplementation(async () => void x.store.set({ screen: 'title', inVillage: false }));
+    x.store.set({ screen: 'playing', charId, inVillage: false });
+    expect(await a.store.sync(charId)).toBe('kicked'); // lượt đẩy giữa mê cung
+    if (door === 'Làng') await x.enterVillage(charId);
+    else if (door === 'căn cứ') await x.openBase(charId);
+    else if (door === 'chơi tiếp') await x.resumeMaze(charId);
+    else await x.play(charId, 'forest_01');
+    expect(quit).toHaveBeenCalledTimes(1);
+    expect([x.store.get().screen, !!x.store.get().inVillage]).toEqual(['title', false]);
+  });
+
+  it('máy không bị đá, mất mạng: mở căn cứ từ Làng như cũ', async () => {
+    const { a } = await taken();
+    const other = (await a.svc.createCharacter({ name: 'Lam', classId: 'ranger', gender: 'female' })).id;
+    const x = app(a);
+    x.store.set({ screen: 'playing', charId: other, inVillage: true });
+    await x.openBase(other);
+    expect(x.store.get().screen).toBe('base');
+  });
+});
+

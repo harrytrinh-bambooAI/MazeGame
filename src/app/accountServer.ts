@@ -220,6 +220,12 @@ export class SyncedAccountStore implements AccountStore {
     return !!id && (!!this.readMap<boolean>(KICKED_KEY)[id] || !!this.readMap<boolean>(OWED_KEY)[id]);
   }
 
+  /** Máy ĐÃ BIẾT bé này bị máy khác lấy chỗ và chưa nhận lại (không gọi mạng). Trừ bản máy chủ app không đọc được, ID không còn. */
+  async away(charId: string): Promise<boolean> {
+    const id = await this.local.idOf(charId);
+    return !!id && !this.dead.has(id) && !this.unreadable.has(id) && (await this.needsLogin(charId));
+  }
+
   /** Đã nhập lại ID mà chưa nhận được bản máy chủ: chưa cho chơi bé này (chơi lúc đó sẽ bị bản máy chủ đè). */
   async owes(charId: string): Promise<boolean> {
     const id = await this.local.idOf(charId);
@@ -379,6 +385,7 @@ export class SyncedAccountStore implements AccountStore {
       const takeOver = login || !had; // chưa có token (đăng nhập lúc offline…) thì nhận phiên như một lần đăng nhập; đã bị đá thì đã dừng ở trên
       // Đọc trước khi nhận phiên: app này không đọc được bản máy chủ thì không đá máy đang chơi, giữ cờ «bị đá» để cập nhật xong còn theo K-389.
       if (takeOver && !had && isNewer((await this.api.get(id)).save)) {
+        if (wasKicked) this.unreadable.add(id); // F-5: nhập đúng ID mà bản máy chủ mới hơn app thì không phải «bị đá» (AC-103ID-2-4)
         this.onNewer();
         return 'newer';
       }

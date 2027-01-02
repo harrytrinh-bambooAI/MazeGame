@@ -671,7 +671,13 @@ export class App {
   /** Chọn người chơi ở sảnh: kéo bản mới hơn của đúng ID đó về trước khi mở (tối đa 3 giây, offline bỏ qua). */
   private async pullFor(charId: string): Promise<boolean> {
     if (this.service.newerData) return (this.onNewer(), true); // chọn nhân vật: nhắc 🔄 lại
-    if (this.store.get().screen !== 'title' || !(this.accounts instanceof SyncedAccountStore)) return true;
+    if (!(this.accounts instanceof SyncedAccountStore)) return true;
+    // F-6: đã biết bị lấy chỗ (từ giữa ván) thì mọi cửa vào mới (Làng, mê cung, căn cứ, chơi tiếp) đều về màn đầu; ván đang dở giữ nguyên.
+    if (await this.accounts.away(charId)) {
+      if (this.store.get().screen !== 'title') await this.quitToTitle();
+      return false;
+    }
+    if (this.store.get().screen !== 'title') return true;
     // false = máy khác đã lấy chỗ: không vào bằng bản trên máy, màn chọn bé đưa về nhập ID (AC-103ID-2-2).
     return (await Promise.race([this.accounts.sync(charId, this.canApplySync), new Promise((ok) => setTimeout(ok, 3000))])) !== 'kicked';
   }
@@ -1117,6 +1123,7 @@ export class App {
     this.holdStart = back.levelId === 'village' && back.screen !== 'playing';
     if (back.levelId === 'village') await this.play(charId, 'village', undefined, back.at);
     else this.bus.emit('quitToTitle', undefined); // không có cảnh nào phía sau màn cũ: chỉ dọn cảnh phòng thử
+    if (back.levelId === 'village' && this.store.get().screen === 'title') return; // không dựng lại được (bé bị lấy chỗ)
     this.store.set({ screen: back.screen, levelId: back.levelId, inVillage: back.inVillage });
     if (back.levelId === 'village' && back.screen !== 'playing') this.bus.emit('pause', undefined);
   }
@@ -1192,7 +1199,7 @@ export class App {
     if (this.store.get().inVillage && this.store.get().charId === charId && !this.party && !this.waitSess) {
       this.standAtPad = this.store.get().screen === 'classpad';
       await this.play(charId, 'village');
-      this.store.set({ inVillage: true });
+      if (this.store.get().screen !== 'title') this.store.set({ inVillage: true });
     }
     return true;
   }

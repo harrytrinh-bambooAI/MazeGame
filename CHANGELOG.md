@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa lỗi lưu: máy biết mình bị lấy chỗ lúc đang trong mê cung thì khi mở Làng, mê cung mới hoặc căn cứ sẽ về màn chọn bé; máy có game cũ hơn bản lưu nhập đúng ID không còn bị hỏi lại mãi.
 - Sửa lỗi lưu: máy bị máy khác lấy chỗ không còn vào game bằng bản cũ dù chọn bé, gõ ID, hay mở «Chơi cùng»; bấm nhập ID lại lúc đang chờ cũng không làm mất phần vừa chơi.
 - Sửa lỗi lưu: máy từng bị máy khác đăng nhập thay, khi nhập lại ID, chờ tải xong phần chơi mới rồi mới cho vào game (mạng chậm hoặc mất mạng thì thử lại, hoặc chọn bé khác), nên không còn mất phần vừa chơi.
 - Làng (bản 1.0.3): cổng Đầm Lầy Sương và Thành Cổ Bánh Răng khi đã mở có màu sáng hơn, dễ thấy hơn trên sàn (K-260101-468).
