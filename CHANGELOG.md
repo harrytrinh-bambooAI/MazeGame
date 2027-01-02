@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bài kiểm Làng: đo viền lối theo tiêu chí mới, thêm lượt ra mê cung rồi về Làng (K-260101-430).
 - Bài kiểm Làng đo viền lối đúng theo vùng mục tiêu, thêm kiểm vòng cần và chỗ đặt ngón (K-260101-392, soát K-421).
 - Chạy lượt đầu bài kiểm Làng mới và sửa các bài viết sai (K-260101-392).
 - Sửa lỗi (bản 1.0.3): chơi chạm hoặc tay cầm, lời nhắc gọi đúng tên nút (vd. «chạm nút Dùng») thay cho phím bàn phím (K-260101-422).
