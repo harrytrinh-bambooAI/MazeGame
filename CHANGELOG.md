@@ -4,6 +4,10 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Làng (bản 1.0.3): thẻ nhiệm vụ khi thu gọn hiện trọn tên cổng cần tới, không còn bị cắt «…» (K-260101-393).
+- Sửa lỗi: mở lượt chơi dở mà máy này chưa hỗ trợ (vd. sau khi game lùi bản) thì bắt đầu màn mới, không còn báo lỗi; bé, đồ và vàng giữ nguyên.
+
+- Kiểm thử 1.0.3: viết sẵn các bài trình duyệt còn thiếu (thẻ khoá, pet đi nhặt, gọn mắt, đội trưởng mất kết nối) — chưa chạy.
+
 - Thêm bài kiểm trình duyệt cho Làng mới và sáu ca hai ô vật phẩm (chưa chạy, chờ máy nhẹ).
 - Sửa: bán món từ ngăn chi tiết xong thì ngăn đóng, không còn hiện món đã bán với nút «Mặc vào» / «Bán».
 - Sửa: thẻ phòng trong danh sách và hình nhỏ «Về đội» vẽ đúng bé đang mang nghề (thẻ phòng cần cập nhật máy chủ phòng).
