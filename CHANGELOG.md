@@ -6,6 +6,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ (bản 1.0.3, Pet đi nhặt): thú cưng tự chạy đi nhặt vật bổ trợ cách bạn không quá 3 ô và cho bạn hưởng như tự nhặt; không lấy chìa, rương, vật nhiệm vụ, không giành vật gần bạn khác hơn. Chưa bật, chỉ thử được bằng `?petpick` (K-260101-308).
 - Xem món ở Balo, Cửa hàng, Chế tạo (bản 1.0.3): ngăn chi tiết đang mở vẫn chạm được món khác còn nhìn thấy để đổi nội dung; phím và tay cầm không đi vào phần bị ngăn che; đổi sang Sách thì ngăn «Bộ» tự đóng; đóng ngăn thì về đúng món (K-260101-308).
 - Giọng đọc mới: tên và câu giới thiệu của các nhiệm vụ đội, tên bốn vai ở màn thắng, câu nhắc về hệ nguyên tố (25 câu).
+- Bài kiểm số của sáu Lối nhận con số riêng khi đánh trùm của Phép Kích Phép tầng 3 (không đổi cách chơi).
 - Nội bộ (bản 1.0.3): luật Phản Ứng Hệ trong lõi (hai chiêu khác hệ đúng cặp thì nổ; đã có tác dụng cho Hơi Nước và Giật Lan, ba cặp còn lại chưa); công tắc còn TẮT, người chơi chưa thấy gì (K-260101-316, #17 P1).
 - Làng (bản 1.0.3): có lối sáng dẫn tới cổng của mục tiêu hiện tại (khung mục tiêu chỉ đúng cổng đó), mỗi khu một thảm màu và một biển hình; tên NPC không còn bị khung và nút che (K-260101-315, #60).
 - Đang chơi (bản 1.0.3): vào trận boss có thẻ hình + tên boss 1,5 giây (không dừng game, không che nút); ở hang boss thanh máu hiện từ đầu; bật giảm chuyển động thì chỉ còn thanh máu (K-260101-315, #58).
