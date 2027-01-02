@@ -20,8 +20,9 @@ const kid = data.characters[0]!;
 const urls: string[] = [];
 let base = '';
 let close = () => {};
+const accounts = memoryStore();
 beforeAll(async () => {
-  const api = createAccountApi({ store: memoryStore(), originAllowed: () => true, clientIp: () => '10.0.0.1', registerPerMin: 1000 });
+  const api = createAccountApi({ store: accounts, originAllowed: () => true, clientIp: () => '10.0.0.1', registerPerMin: 1000 });
   const server = createServer((q, s) => (urls.push(`${q.method} ${q.url}`), void api.handle(q, s, (q.url ?? '').split('?')[0]!)));
   await new Promise<void>((ok) => server.listen(0, '127.0.0.1', ok));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -37,9 +38,10 @@ async function device(seed?: SaveData) {
   await svc.init();
   const m = new Map<string, string>();
   const kv = { get: (k: string) => m.get(k) ?? null, set: (k: string, v: string) => void m.set(k, v) };
-  const store = new SyncedAccountStore(new LocalAccountStore(kv), new HttpAccountApi(base), serviceBridge(() => svc), kv);
+  const kicked: string[] = [];
+  const store = new SyncedAccountStore(new LocalAccountStore(kv), new HttpAccountApi(base), serviceBridge(() => svc), kv, (c) => void kicked.push(c));
   const me = async () => (await disk.exportData()).characters.find((c) => c.id === kid.id)!;
-  return { disk, svc, store, me };
+  return { disk, svc, store, me, kicked };
 }
 /** Bản lưu một bé của 1.0.3 đã nằm trên máy chủ, ghi với số bản lưu `version`. */
 async function onServer(version: number) {
@@ -53,7 +55,7 @@ const server = async (id: string) => (await new HttpAccountApi(base).get(id)).sa
 describe('K-474 · bản lùi đọc bản lưu trên máy chủ do 1.0.3 ghi', () => {
   it('bản lùi ghi và đọc bản lưu số 6, cùng số với 1.0.3', () => expect(SAVE_VERSION).toBe(6));
 
-  it.each([5, 6])('bản lưu số %i: đăng nhập vào được, đủ đồ, chơi rồi lưu lại được; app gửi đúng sv', async (version) => {
+  it.each([5, 6])('TC-103I-7-1-1 (máy mới) · bản lưu số %i: đăng nhập vào được, đủ đồ, chơi rồi lưu lại được; app gửi đúng sv', async (version) => {
     const id = await onServer(version);
     const a = await device();
     urls.length = 0;
@@ -77,5 +79,66 @@ describe('K-474 · bản lùi đọc bản lưu trên máy chủ do 1.0.3 ghi', 
     expect((await a.store.login(seven)).ok).toBe(false);
     expect((await fetch(`${base}/api/accounts/${seven}?login=1&sv=${SAVE_VERSION}`)).status).toBe(409);
     expect((await server(seven)).saveVersion).toBe(7);
+  });
+});
+
+// K-260101-493 · TC-103-NHAP-ID: 7-1-1 (máy từng bị lấy chỗ), 7-2-1 (máy còn phiên, kéo về ở máy khác). AC-103ID-5-1, 5-2.
+type Rec = { save: { saveVersion: number; character: { gold: number } }; updatedAt: number };
+/** Bản trên máy chủ vừa được 1.0.3 ghi tiếp (thêm 100 vàng), giữ số bản lưu `version`. */
+async function writtenBy103(id: string, version: number) {
+  const rec = (await accounts.getAccount(id)) as unknown as Rec;
+  rec.save.saveVersion = version;
+  rec.save.character.gold = kid.gold + 100;
+  rec.updatedAt += 1000;
+  await (accounts as unknown as { putAccount(id: string, rec: unknown): Promise<unknown> }).putAccount(id, rec);
+}
+const gear = async (d: Awaited<ReturnType<typeof device>>) => (await d.disk.exportData()).items.filter((i) => i.charId === kid.id).map((i) => i.id).sort();
+const want = data.items.filter((x) => x.charId === kid.id).map((i) => i.id).sort();
+const earn = async (d: Awaited<ReturnType<typeof device>>, gold: number) => {
+  await d.svc.openCharacter(kid.id);
+  expect((await d.svc.dispatch({ type: 'dev.grant', charId: kid.id, requestId: crypto.randomUUID(), gold })).ok).toBe(true);
+};
+
+describe('K-493 · bản lùi: máy từng bị lấy chỗ nhập lại ID', () => {
+  it.each([
+    [5, 'đã biết'],
+    [6, 'đã biết'],
+    [5, 'chưa biết'],
+    [6, 'chưa biết'],
+  ] as const)('TC-103I-7-1-1 · bản lưu số %i, máy %s mình bị lấy chỗ: vào được, đủ cấp vàng đồ; không 🔒; chơi thêm lưu được', async (version, knows) => {
+    const id = await onServer(version);
+    const a = await device();
+    expect((await a.store.login(id)).ok).toBe(true);
+    const b = await device();
+    expect((await b.store.login(id)).ok).toBe(true); // máy khác lấy chỗ
+    await writtenBy103(id, version);
+    if (knows === 'đã biết') expect(await a.store.sync(kid.id)).toBe('kicked');
+    a.kicked.length = 0;
+    expect(await a.store.login(id)).toEqual({ ok: true, charId: kid.id });
+    expect(a.kicked, 'không 🔒').toEqual([]);
+    expect(await a.me()).toMatchObject({ gold: kid.gold + 100, level: kid.level });
+    expect(await gear(a)).toEqual(want);
+    await earn(a, 7);
+    expect(await a.store.sync(kid.id), 'không 409, lưu được').toBe('pushed');
+    expect((await server(id)).character.gold).toBe(kid.gold + 107);
+  });
+});
+
+describe('K-493 · bản lùi: máy còn phiên', () => {
+  it.each([5, 6])('TC-103I-7-2-1 · bản lưu số %i: chọn bé, chơi, đồng bộ lưu được; máy khác kéo về đúng', async (version) => {
+    const id = await onServer(version);
+    const a = await device();
+    expect((await a.store.login(id)).ok).toBe(true);
+    await writtenBy103(id, version);
+    expect(await a.store.needsLogin(kid.id), 'chọn bé vào thẳng').toBe(false);
+    expect(await a.store.sync(kid.id)).toBe('pulled');
+    expect((await a.me()).gold).toBe(kid.gold + 100);
+    await earn(a, 7);
+    expect(await a.store.sync(kid.id)).toBe('pushed');
+    expect(a.kicked).toEqual([]);
+    const c = await device();
+    expect((await c.store.login(id)).ok).toBe(true);
+    expect(await c.me()).toMatchObject({ gold: kid.gold + 107, level: kid.level, equipment: kid.equipment });
+    expect(await gear(c)).toEqual(want);
   });
 });
