@@ -82,6 +82,20 @@ describe('AC-VP-6-1 / 6-3: còn tác dụng thì không trừ, không làm mới
     expect(t.spent).toHaveLength(3);
   });
 
+  it('TC-103V-6-3-1: đèn còn sáng bấm lại không trừ; đã tắt thì trừ 1 và sáng lại', async () => {
+    const t = rig();
+    const h = t.world.hero;
+    await t.use('lantern');
+    const first = h.visionBonusUntil;
+    t.world.time = first - 1;
+    expect(await t.use('lantern')).toBe(false);
+    expect([t.spent.length, h.visionBonusUntil]).toEqual([1, first]);
+    t.world.time = first + 1;
+    expect(await t.use('lantern')).toBe(true);
+    expect(t.spent).toEqual(['lantern', 'lantern']);
+    expect(h.visionBonusUntil).toBeGreaterThan(t.world.time);
+  });
+
   it('AC-VP-6-4: ở Làng không trừ, không hiệu ứng, có lời nhắc', async () => {
     const t = rig('village');
     for (const id of ITEMS) expect(await t.use(id), id).toBe(false);

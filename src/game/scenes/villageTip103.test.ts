@@ -14,6 +14,8 @@ vi.mock('phaser', () => {
   return { default: mk(), __esModule: true };
 });
 
+import { VoiceNudge } from '@/app/voiceNudge';
+import voiceData from '@/content/data/voiceNudge.json';
 import { MazeScene } from './MazeScene';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- cảnh Phaser giả */
@@ -33,5 +35,25 @@ describe('nhắc nhiệm vụ ở Làng', () => {
   it('không có lối (mục tiêu không trỏ cổng / cổng chưa mở) → câu chỉ vào biểu tượng giữa; chưa tính → im', () => {
     expect(snap(null)?.kind).toBe('village_plaza');
     expect(snap(undefined)).toBeNull();
+  });
+});
+
+// K-260101-475 · TC-103L-4-5-1 (4-5-2: tools/voiceVillageK475.test.ts).
+const TIP = 'Đi theo lối sáng nhất tới cổng, hoặc chạm biểu tượng ở giữa nhé!';
+
+describe('TC-103L-4-5-1 · đứng yên ở Làng, đồng hồ giả', () => {
+  it.each([
+    ['B0', 'forest'],
+    ['B5, mục tiêu vùng đã mở', 'sun_moon_castle'],
+  ])('%s: đọc ở 60 s rồi mỗi 90 s, đúng câu, tối đa 3 lần, không còn câu cũ', (_n, gate) => {
+    const nudge = new VoiceNudge(voiceData as never);
+    const said: [number, string][] = [];
+    for (let t = 5; t <= 1200; t += 5) {
+      const line = nudge.tick(5000, { on: true, snap: snap(gate) });
+      if (line) said.push([t, line]);
+    }
+    expect(said.map(([t]) => t)).toEqual([60, 150, 240]);
+    for (const [, line] of said) expect(line).toBe(`Lên đường thôi. ${TIP}`);
+    expect(JSON.stringify(voiceData)).not.toContain('Đi lên phía trên tới cổng Rừng nhé!');
   });
 });

@@ -45,7 +45,7 @@ function make(client?: { reachable: boolean }) {
 }
 
 for (const [role, client] of [['một mình / chủ phòng', undefined], ['khách', { reachable: true }]] as const) {
-  describe(`K-411 lượt chờ tách · ${role}`, () => {
+  describe(`K-411 lượt chờ tách · ${role} · TC-103V-1-5-5`, () => {
     it('uống máu chỉ máu chờ 25 s, năng lượng uống được ngay và ngược lại', async () => {
       const t = make(client);
       await t.s.drinkPotion('hp_potion');
@@ -77,7 +77,7 @@ for (const [role, client] of [['một mình / chủ phòng', undefined], ['khác
   });
 }
 
-describe('K-411 khách', () => {
+describe('K-411 khách · TC-103V-1-5-5', () => {
   it('chủ phòng mất sóng: không đặt lượt chờ loại nào, không trừ bình', async () => {
     const t = make({ reachable: false });
     await t.s.drinkPotion('hp_potion');

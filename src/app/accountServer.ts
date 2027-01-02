@@ -107,7 +107,7 @@ export class HttpAccountApi implements AccountApi {
     return this.call<{ id: string; name: string; updatedAt: number; token?: string }>('POST', '/api/accounts', { name, ...(save ? { save, updatedAt } : {}) });
   }
   get(id: string, o?: { token?: string; login?: boolean; rev?: boolean }) {
-    return this.call<{ id: string; name?: string; save?: object | null; updatedAt: number; token?: string; serverNow?: number }>('GET', `/api/accounts/${encodeURIComponent(id)}${o?.login ? '?login=1' : o?.rev ? '?rev=1' : ''}`, undefined, o?.token);
+    return this.call<{ id: string; name?: string; save?: object | null; updatedAt: number; token?: string; serverNow?: number }>('GET', `/api/accounts/${encodeURIComponent(id)}${o?.login ? `?login=1&sv=${SAVE_VERSION}` : o?.rev ? '?rev=1' : ''}`, undefined, o?.token);
   }
   put(id: string, save: object, updatedAt: number, token?: string) {
     return this.call<{ saved: boolean; save?: object; updatedAt: number; name?: string }>('PUT', `/api/accounts/${encodeURIComponent(id)}`, { save, updatedAt }, token);
