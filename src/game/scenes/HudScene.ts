@@ -21,7 +21,7 @@ import { mapFull, type MapLive } from '@/app/mapFullApi';
 import { buildMapScreen } from '../mapScreen';
 import { quickObjective, raceKindOf } from '@/domain/race';
 import { pathRegions, playingStage } from '@/domain/story/journeyView';
-import { goalIcons, villageObjective, villageObjectiveShort, questChips, questSummary, quizIcons } from '../hudGoals';
+import { goalIcons, villageObjective, villageObjectiveShort, villageBadge, questChips, questSummary, quizIcons } from '../hudGoals';
 import { questKeyText, regionKeyName } from '@/domain/regionKeys';
 import { questBoard, QUEST_REGION_ICON, type QuestBoardStory } from '@/app/questBoardApi';
 import { charPanel } from '@/app/charPanelApi';
@@ -135,6 +135,7 @@ export class HudScene extends Phaser.Scene {
   private objective!: Phaser.GameObjects.Text;
   /** Hình chìa (atlas, cùng frame ô "× N") thay emoji 🔑 trong dòng mục tiêu chính (ART-SYNC-01). */
   private objKey!: Phaser.GameObjects.Image;
+  private objBadge!: Phaser.GameObjects.Image;
   /** Câu mục tiêu đầy đủ (đọc to / aria-label / test), kể cả khi HUD chỉ hiện icon. */
   objFullText = '';
   private ariaGoal = '';
@@ -577,6 +578,7 @@ export class HudScene extends Phaser.Scene {
     this.objective = this.text(ox, T, 20 * os).setWordWrapWidth(this.objW - 16 * os).setLineSpacing(4);
     this.goalRow = this.text(ox, T, 20 * os);
     this.objKey = this.keyIcon(ox, T, 24).setOrigin(0, 0.5).setVisible(false);
+    this.objBadge = this.add.image(ox, T, '__DEFAULT').setVisible(false);
     // IN-34: tên màn cốt truyện + "Màn x/y" của vùng; IN-57: 🌀 tự do / 🏁 thử thách. DR-03: chỉ icon (cốt truyện: 📜 x/y), không chữ.
     const stage = playingStage(this.maze.world.content, this.maze.world.level.id);
     const lid = this.maze.world.level.id;
@@ -950,7 +952,7 @@ export class HudScene extends Phaser.Scene {
     const u = this.W / rect.width;
     const k = window.innerHeight >= 400 ? 1.15 : 1;
     this.objPanel.setSize(224 * k * u, 60 * k * u);
-    for (const o of [this.objective, this.goalRow, this.objHead, this.objKey, this.clockIcon]) o?.setVisible(false);
+    for (const o of [this.objective, this.goalRow, this.objHead, this.objKey, this.objBadge, this.clockIcon]) o?.setVisible(false);
     this.ringAt = null;
     this.clockOn = false;
     const snap = holdOf(w);
@@ -1190,6 +1192,17 @@ export class HudScene extends Phaser.Scene {
     const em = t.context.measureText('\u2003').width;
     const k = fs * (1 + 0.3 * this.keyPulse);
     this.objKey.setDisplaySize(k, k).setPosition(t.x + t.style.strokeThickness / 2 + em / 2 - k / 2, t.y + fs * 0.68 - (k - fs) / 2);
+  }
+
+  /** Huy hiệu vùng nằm đúng khoảng trống em ở đầu hàng, to hơn chữ một chút cho bé nhận ra. */
+  private placeObjBadge(src: { key: string; frame?: string | number } | null | undefined, t: Phaser.GameObjects.Text) {
+    this.objBadge.setVisible(!!src);
+    if (!src) return;
+    t.style.syncFont(t.canvas, t.context);
+    const fs = parseFloat(String(t.style.fontSize));
+    const em = t.context.measureText('\u2003').width;
+    const k = fs * 1.3;
+    this.objBadge.setTexture(src.key, src.frame).setDisplaySize(k, k).setPosition(t.x + t.style.strokeThickness / 2 + em / 2, t.y + fs * 0.68);
   }
 
   /** Chạm khung mục tiêu: mở hết / thu 1 dòng. */
@@ -2184,7 +2197,7 @@ export class HudScene extends Phaser.Scene {
 
   /** Phòng Thử: không mục tiêu, không bản đồ nhỏ, không đồng hồ — góc phải trên để cho nút Về Làng. */
   private hidePracticePanels() {
-    for (const o of [this.objPanel, this.objective, this.goalRow, this.objHead, this.objKey, this.modeText, this.mobLv, this.clockIcon, this.lanternText, this.lanternImg, this.mini?.bg, this.mini?.img, this.mini?.dot, ...(this.mini?.marks.map((m) => m.o) ?? []), this.hintText]) o?.setVisible(false);
+    for (const o of [this.objPanel, this.objective, this.goalRow, this.objHead, this.objKey, this.objBadge, this.modeText, this.mobLv, this.clockIcon, this.lanternText, this.lanternImg, this.mini?.bg, this.mini?.img, this.mini?.dot, ...(this.mini?.marks.map((m) => m.o) ?? []), this.hintText]) o?.setVisible(false);
     this.objPanel.disableInteractive();
     this.hintGfx.clear();
   }
@@ -2343,7 +2356,9 @@ export class HudScene extends Phaser.Scene {
       } else this.tweens.addCounter({ from: 0, to: 1, duration: 150, yoyo: true, onUpdate: (t) => (this.keyPulse = t.getValue() ?? 0), onComplete: () => (this.keyPulse = 0) });
     }
     this.prevKeys = keysNow;
-    const iconsLine = keyAtIcon ? mainIcons.replace('🔑', '\u2003') : mainIcons;
+    const badge = w.level.id === 'village' ? villageBadge(mainIcons, gate) : undefined;
+    const badgeSrc = badge && frameSource(this, 'props_village_floor', badge.frame);
+    const iconsLine = badge && badgeSrc ? badge.line : keyAtIcon ? mainIcons.replace('🔑', '\u2003') : mainIcons;
     const lines = [full ? mainFull : iconsLine];
     const chips = quiz ? [] : w.quests.map((q) => ({ done: q.step === 'Hoàn thành!', progress: q.progress, target: q.target }));
     if (!full && chips.length) lines.push(questChips(chips));
@@ -2411,6 +2426,7 @@ export class HudScene extends Phaser.Scene {
     const iconT = full ? this.goalRow : this.objective;
     iconT.setPosition(xl, row1Y);
     this.placeObjKey(keyAtIcon && iconT.visible, iconT);
+    this.placeObjBadge(iconT.visible ? badgeSrc : undefined, iconT);
     if (full) this.objective.setPosition(ox + pad, this.T + pad + rowH);
     let objH = Math.max(minH, full ? this.objective.y + this.objective.height - this.T + pad : Math.max(2 * pad + rowH, row1Y + this.objective.height - this.T + pad));
     if (this.ariaGoal !== mainFull) {

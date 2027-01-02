@@ -16,6 +16,11 @@ export interface GoalState {
 /** Icon vùng (như tab bản đồ) + hướng tới cổng của nó trong Làng. */
 const GATE_ICONS: Record<string, string> = { forest: '🌲 ⬆️', crystal_mine: '💎 ➡️', mist_swamp: '🌫️ ⬇️', gear_citadel: '⚙️ ↙️', sun_moon_castle: '🏰 ⬅️' };
 
+/** Thẻ Làng (K-260101-398): thay hình hệ thống đầu hàng bằng khoảng trống em để đặt huy hiệu trên lối (`props_village_floor`). */
+export function villageBadge(icons: string, gate: string | null | undefined): { line: string; frame: string } | undefined {
+  return gate && GATE_ICONS[gate] ? { line: icons.replace(/^\S+/, '\u2003'), frame: `head_${gate}` } : undefined;
+}
+
 /** Hàng icon mục tiêu chính: 🔑 giữ/cần → 🚪; boss ⚔️ → 🚪; làng 🌲⬆️; hết cửa khóa 🏁. */
 export function goalIcons(s: GoalState): string {
   if (s.village) return s.gate === null ? '🚪' : (GATE_ICONS[s.gate ?? 'forest'] ?? '🚪');
