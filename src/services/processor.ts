@@ -112,8 +112,11 @@ export class CommandProcessor {
     return this.sessions.get(charId);
   }
 
-  close(charId: string) {
+  /** Đóng phiên; lời hứa xong khi lệnh đang chạy dở đã ghi xong. */
+  close(charId: string): Promise<unknown> {
+    const s = this.sessions.get(charId);
     this.sessions.delete(charId);
+    return s?.queue ?? Promise.resolve();
   }
 
   /** Lệnh của cùng một nhân vật chạy tuần tự, kể cả khi bị gửi dồn dập. */
