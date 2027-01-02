@@ -161,6 +161,11 @@ test('R3D · voxel · boss + cảm ứng (iPad)', async ({ browser }) => {
   await submitCreate(page, 'tap');
   await page.waitForFunction(() => !!window.__mca3d?.run(), null, { timeout: 30_000 });
   await page.waitForTimeout(500);
+  console.log('[R3D-can]', JSON.stringify(await page.evaluate(() => {
+    const z = document.querySelector<HTMLElement>('[data-testid=touch-joystick]');
+    const r = z?.getBoundingClientRect();
+    return { mode: document.querySelector<HTMLElement>('.touch-controls')?.dataset['mode'], cls: document.querySelector('.touch-controls')?.className, body: document.body.className, rect: r && [r.x, r.y, r.width, r.height], display: z && getComputedStyle(z).display, vis: z && getComputedStyle(z).visibility, screen: window.__mca?.app.store.get().screen, overlay: [...document.querySelectorAll('.overlay')].map((o) => o.textContent?.slice(0, 40)) };
+  })));
   await expect(page.getByTestId('touch-joystick')).toBeVisible();
   await expect(page.getByTestId('touch-j')).toBeVisible();
   // Kéo cần ảo lên trên (đi tới boss) bằng chạm thật.

@@ -1,8 +1,8 @@
-Phiên bản: v1.03 · 2027-01-02
+Phiên bản: v1.04 · 2027-01-03
 
 # Design spec — Làng: sàn 5 vùng, biểu tượng giữa, 5 lối (1.0.3)
 Mẫu: mẫu design_spec v1.01 (giữ dòng này; `scripts/check_design_spec.py` dựa vào đây để kiểm)
-Thẻ K-260101-324, K-260101-360, K-260101-373, K-260101-382 · (Designer) Heather (DES-2).
+Thẻ K-260101-324, K-260101-360, K-260101-373, K-260101-382, K-260101-452 · (Designer) Heather (DES-2).
 - Mục tiêu: nhìn sàn là biết đang ở phía vùng nào; đứng giữa làng chọn được mọi cổng; theo lối màu tới đúng cổng.
 - Nguồn: lời chủ dự án 02/01/2027 (hai tin, ảnh `harry-goc.png`, `harry-pc-rung.jpg`); mã `origin/wip/103-next` @ `3f3baa3f`; `LANG-BIEN-KHU-103.md`.
 - **Đã duyệt 02/01/2027 18:44: mức A.** Mức B bỏ, không dựng.
@@ -157,7 +157,7 @@ Máy soát: 5 lối, 15 NPC và Bệ, 12 biển, 13 mảnh thảm: **0 lỗi** (
 ## 7. Tương phản đo được
 Cách đo: bộ đo `Docs/design-art/lang-nen-103/do_tuong_phan.py`, chạy ở gốc kho, in lại đúng hai bảng dưới. Độ sáng theo WCAG. Sàn = trung vị điểm ảnh ô trơn (`<vùng>_0`, Lâu Đài `_2`) nhân tint mục 5.1. Nhân vật = bách phân vị 80 của phần không phải viền mực, khung `idle_down/00` @2x. Mỗi nghề đo một hình: `guardian_m_bo`, `ranger_m`, `mage_m`, `assassin_m`, `alchemist_m`, `beastmaster_m`.
 
-Chấm AC-103L-1-5 theo số hai chữ số lẻ trong bảng: cho lệch 0,1 và không ô nào dưới 1,80, không làm tròn (PD-1194). Đo trên ô sàn trơn, tránh ô có đồ rải hoặc quầng sáng. **Chữ đậm** = dưới 3:1, là giới hạn đã biết (PD-1170), không phải lỗi.
+Chấm AC-103L-1-5 theo số hai chữ số lẻ trong bảng: cho lệch 0,1 và không ô nào dưới 1,80, không làm tròn (PD-1194). Đo trên ô sàn trơn, tránh ô có đồ rải, quầng sáng, thảm hoặc lối. Ô dùng được khi mở đủ 5 vùng: Giữa làng (10,11), Rừng (16,1), Mỏ (24,6), Đầm (20,16), Thành Cổ (2,17), Lâu Đài (3,8). Các ô (10,2), (22,7), (17,16), (4,16), (3,5) nằm dưới thảm khu nhiệm vụ nên không so được với bảng này. Lâu Đài có hai tông nên bảng có hai dòng; ô tím chiếm khoảng một phần năm. **Chữ đậm** = dưới 3:1, là giới hạn đã biết (PD-1170), không phải lỗi.
 
 | Kiểu | Sàn | RGB | Hộ vệ | Xạ thủ | Pháp sư | Sát Thủ | Dược Sĩ | Gọi Thú | Viền lối vùng | Viền lối khoá |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -167,18 +167,21 @@ Chấm AC-103L-1-5 theo số hai chữ số lẻ trong bảng: cho lệch 0,1 v�
 | Gốc | Đầm | 58, 72, 66 | 3,68 | 3,23 | **2,92** | **1,86** | 3,12 | 4,45 | 3,74 | 3,71 |
 | Gốc | Thành Cổ | 69, 66, 74 | 3,78 | 3,31 | **3,00** | **1,91** | 3,21 | 4,57 | 3,49 | 3,81 |
 | Gốc | Lâu Đài | 38, 39, 85 | 5,35 | 4,70 | 4,25 | **2,71** | 4,55 | 6,48 | 9,67 | 5,41 |
+| Gốc | Lâu Đài, ô tím | 50, 43, 94 | 4,90 | 4,30 | 3,89 | **2,48** | 4,16 | 5,93 | 8,85 | 4,95 |
 | Neon | Giữa làng | 23, 29, 56 | 6,34 | 5,56 | 5,03 | 3,21 | 5,39 | 7,68 | 5,85 | 6,40 |
 | Neon | Rừng | 22, 43, 28 | 5,76 | 5,05 | 4,57 | **2,91** | 4,89 | 6,97 | 11,99 | 5,82 |
 | Neon | Mỏ | 24, 40, 59 | 5,74 | 5,03 | 4,55 | **2,90** | 4,87 | 6,95 | 9,57 | 5,79 |
 | Neon | Đầm | 34, 42, 38 | 5,66 | 4,96 | 4,49 | **2,86** | 4,81 | 6,85 | 5,76 | 5,71 |
 | Neon | Thành Cổ | 32, 30, 34 | 6,32 | 5,55 | 5,02 | 3,20 | 5,37 | 7,66 | 5,83 | 6,38 |
 | Neon | Lâu Đài | 32, 33, 72 | 5,85 | 5,13 | 4,64 | **2,96** | 4,97 | 7,08 | 10,57 | 5,91 |
+| Neon | Lâu Đài, ô tím | 42, 37, 80 | 5,46 | 4,79 | 4,33 | **2,76** | 4,63 | 6,61 | 9,86 | 5,51 |
 | Nhà Cây | Giữa làng | 58, 40, 30 | 5,36 | 4,70 | 4,25 | **2,71** | 4,55 | 6,49 | 4,94 | 5,41 |
 | Nhà Cây | Rừng | 31, 62, 40 | 4,55 | 3,99 | 3,61 | **2,30** | 3,86 | 5,51 | 9,47 | 4,59 |
 | Nhà Cây | Mỏ | 32, 54, 80 | 4,71 | 4,13 | 3,74 | **2,38** | 4,00 | 5,71 | 7,86 | 4,76 |
 | Nhà Cây | Đầm | 46, 57, 52 | 4,60 | 4,04 | 3,65 | **2,33** | 3,91 | 5,57 | 4,68 | 4,65 |
 | Nhà Cây | Thành Cổ | 50, 48, 53 | 5,03 | 4,41 | 3,99 | **2,54** | 4,27 | 6,09 | 4,64 | 5,08 |
 | Nhà Cây | Lâu Đài | 38, 39, 85 | 5,35 | 4,70 | 4,25 | **2,71** | 4,55 | 6,48 | 9,67 | 5,41 |
+| Nhà Cây | Lâu Đài, ô tím | 50, 43, 94 | 4,90 | 4,30 | 3,89 | **2,48** | 4,16 | 5,93 | 8,85 | 4,95 |
 
 | NPC (trên thảm của mình) | Gốc | Neon | Nhà Cây |
 |---|---|---|---|
@@ -259,6 +262,7 @@ Sàn Neon 23, 29, 56 giống nhau ở cả 5 vùng; tường sáng gấp **5,9 l
 Đã đọc mã vẽ Làng, màn Hành trình, ba kiểu bản đồ; dựng thử trong game thật ở 667×375 và 932×430. Chọn lấy lại ô sàn của vùng thay vì vẽ mới để bé gặp đúng chất liệu khi vào mê cung. Mép lục giác thay cho mờ dần vì hợp nét viền đậm và trùng dáng logo. Kéo năm sàn về cùng độ đậm vì sàn Đầm gốc sáng gấp đôi, đặt cạnh nhau sẽ chói. Chưa kiểm: máy thật, tay cầm, Làng chung nhiều bé, số lượt vẽ đo bằng máy, bản 3D. Tin cậy: cao với sàn và lối (đã thấy trong game), khá với cách bấm bệ (chưa có mã).
 
 ## Lịch sử
+- v1.04 · 2027-01-03 · (Designer) Heather · mục 7 thêm dòng «Lâu Đài, ô tím» và danh sách ô để đo; số cũ và hình sàn giữ nguyên; K-260101-452.
 - v1.03 · 2027-01-02 · (Designer) Heather · tint sàn Đầm kiểu Gốc 1 → 0,95 (PD-1194), bảng mục 7 đo lại hai số lẻ; DQ-6 chốt PD-1193; K-260101-382.
 - v1.02 · 2027-01-02 · (Designer) Heather · sau soát bản dựng K-260101-373: khung nhìn lúc vào Làng lệch 96, cổng đã mở dùng hình mở, nút ghi «Chọn»; DQ-5 chốt, thêm DQ-6.
 - v1.01 · 2027-01-02 · (Designer) Heather · chỉ còn mức A (chủ dự án duyệt), bản đồ ô đối chiếu, atlas gọn; ngưỡng chạm, chấm trắng, không lối đích khi vùng chưa mở (PD-1167..1169); ổ khoá ở cổng (AC-103L-3-5); bảng tương phản từng nghề, từng NPC; K-260101-360.

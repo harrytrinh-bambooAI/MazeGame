@@ -223,7 +223,8 @@ export class MazeScene extends Phaser.Scene {
     const ch = this.app.character;
     if (!ch) return null;
     const g = this.gaugeHit;
-    const casts = (this.world.engines?.layers ?? this.world.castCounts)[this.mySeat] ?? 0;
+    // Máy vừa nhường vai chủ còn giữ `engines` cũ: máy khách chỉ tin số chủ gửi (K-440 C-1).
+    const casts = ((!this.party || this.party.isHost ? this.world.engines?.layers : undefined) ?? this.world.castCounts)[this.mySeat] ?? 0;
     return gaugeModel(this.app.content, { classId: ch.classId, flags: ch.flags, seat: this.mySeat, stacks: this.world.engines?.stacks ?? null, lastHitUid: g.uid, jumps: g.shown, casts, engineOn: !!this.world.engines || g.engSeen || casts > 0 });
   }
   private runId = '';

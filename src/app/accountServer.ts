@@ -3,6 +3,7 @@
 import { errorLog } from './errors';
 import { SAVE_VERSION } from '@/domain/records';
 import type { GameService, RestoreMark } from '@/services/GameService';
+import { LocalChangedError } from '@/services/local/LocalGameService';
 import { MAX_FAILS } from './accountPin';
 import { LocalAccountStore, normalizeId, type AccountStore, type LoginResult } from './accountId';
 
@@ -124,7 +125,8 @@ export interface SaveBridge {
   /** Đã đối chiếu xong với máy chủ: xoá dấu tự khôi phục. */
   restoreDone?(charId: string): Promise<void>;
   /** Nhập save tải về thành nhân vật mới trên máy này; trả id nhân vật. */
-  importSave(save: object): Promise<string | null>;
+  /** `unchangedFrom`: chỉ ghi khi nhân vật trên máy còn đúng bản này; đã đổi thì không ghi, trả `null`. */
+  importSave(save: object, unchangedFrom?: object): Promise<string | null>;
   /** Gọi sau khi đã gắn ID cho nhân vật vừa nhập (làm mới danh sách; không cấp ID thừa). */
   refresh?(): Promise<void>;
   /** Dữ liệu trên máy do bản mới hơn ghi: không gửi, không nhận bản lưu, không cấp ID. */
@@ -143,7 +145,14 @@ export function serviceBridge(service: () => GameService): SaveBridge {
     },
     exists: async (charId) => (await service().listCharacters()).some((c) => c.id === charId),
     restoreDone: (charId) => service().clearAutoRestored(charId),
-    importSave: async (save) => (await service().importCharacter(JSON.stringify(save))).id,
+    importSave: async (save, unchangedFrom) => {
+      try {
+        return (await service().importCharacter(JSON.stringify(save), { unchangedFrom })).id;
+      } catch (e) {
+        if (e instanceof LocalChangedError) return null;
+        throw e;
+      }
+    },
     frozen: () => !!service().newerData,
     trial: () => service().inTrial,
   };
@@ -381,10 +390,15 @@ export class SyncedAccountStore implements AccountStore {
       const pullFrom = async (x: { save?: unknown; updatedAt: number }): Promise<SyncResult> => {
         if (!pull) return 'same';
         if (!canApply()) return 'skipped'; // người chơi vào ván trong lúc chờ mạng
-        if (!(await this.bridge.importSave(x.save as object))) return 'offline';
+        // Bé ghi thêm trong lúc kéo về thì không đè, lượt sau so lại theo luật thường. Máy từng bị đá: bản máy chủ thắng như cũ.
+        if (!(await this.bridge.importSave(x.save as object, login && wasKicked ? undefined : (snap.save as object)))) return 'skipped';
         await this.bridge.refresh?.();
         const after = await this.bridge.exportSave(charId).catch(() => null);
-        this.setBase(charId, after?.updatedAt ?? snap.updatedAt, x.updatedAt);
+        // Mốc là giờ của bản VỪA GHI (theo `keepForward`), không phải giờ lúc đọc lại: lệnh ghi sau đó phải được đẩy lên.
+        const had = Number(characterUpdatedAt(snap.save) ?? snap.updatedAt);
+        const pulled = Number(characterUpdatedAt(x.save) ?? Infinity);
+        const written = had > pulled ? had + 1 : pulled;
+        this.setBase(charId, Math.min(after?.updatedAt ?? snap.updatedAt, written), x.updatedAt);
         return 'pulled';
       };
       if (login && wasKicked && r.save) return await pullFrom(r); // máy từng bị đá nhập lại ID: NHẬN bản máy chủ, bản cục bộ cũ không được đè lên (K-389)

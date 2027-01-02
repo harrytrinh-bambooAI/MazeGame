@@ -43,7 +43,8 @@ export async function player(browser: Browser, name: string, o: Opts = {}) {
   const base = o.base ?? '';
   await page.goto(`${base}/?res=1`);
   await page.getByTestId('register-name').fill(name);
-  if (base) await page.getByTestId('register-name').press('Enter'); // bản 0.9.6 tạo bé một bước
+  // Bản 0.9.6 tạo bé một bước; 1.0.2 đã hai bước như bản mới (K-260101-432: bấm Enter một lần thì máy 1.0.2 không bao giờ vào game).
+  if (base && !(await page.getByTestId('next-step').count())) await page.getByTestId('register-name').press('Enter');
   else await submitCreate(page);
   if (base) await page.waitForFunction(() => !!window.__mca?.maze(), null, { timeout: 240_000 });
   else await waitForMaze(page);

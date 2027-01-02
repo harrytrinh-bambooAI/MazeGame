@@ -165,6 +165,7 @@ export class TouchControls {
     this.thumb = this.add('div', 'tj-thumb');
     this.base.hidden = this.thumb.hidden = true;
     this.bindJoystick();
+    this.guardSlotEdges();
 
     // Vùng chạm trên HUD (thêm sau vùng cần ảo → nằm trên, chạm không thành kéo cần).
     for (const [id, testid, label] of [
@@ -473,19 +474,40 @@ export class TouchControls {
     el.addEventListener('lostpointercapture', (e) => end(e, false));
   }
 
+  /**
+   * K-260101-453: Chromium «chỉnh đích chạm» giao cho nút ô vật phẩm / ⇄ cả ngón đặt sát mép NGOÀI nút (đo được tới ~10 px).
+   * Toạ độ vẫn là chỗ ngón thật, nên chạm ngoài hộp nút thì nút không nhận: trong vùng cần ảo thì giao cho cần, ngoài vùng thì bỏ.
+   */
+  private guardSlotEdges() {
+    const inside = (el: Element, e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    };
+    this.root.addEventListener('pointerdown', (e) => {
+      const btn = (e.target as Element).closest('.tb-item, .tb-swap');
+      if (!btn || e.pointerType === 'mouse' || inside(btn, e)) return;
+      e.stopPropagation(); // nút (và bộ hẹn giữ mở bảng) không thấy lần chạm này
+      e.preventDefault();
+      this.closePick(); // chạm ra ngoài thì đóng bảng chọn món như mọi chỗ khác
+      if (inside(this.zone, e)) this.startStick(e);
+    }, true);
+  }
+
+  private startStick(e: PointerEvent) {
+    e.preventDefault();
+    if (this.joyPointer >= 0) return;
+    try {
+      this.zone.setPointerCapture(e.pointerId);
+    } catch {
+      /* bỏ qua */
+    }
+    this.beginJoystick(e.pointerId, e.clientX, e.clientY);
+    this.move(e);
+  }
+
   private bindJoystick() {
     const z = this.zone;
-    z.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      if (this.joyPointer >= 0) return;
-      try {
-        z.setPointerCapture(e.pointerId);
-      } catch {
-        /* bỏ qua */
-      }
-      this.beginJoystick(e.pointerId, e.clientX, e.clientY);
-      this.move(e);
-    });
+    z.addEventListener('pointerdown', (e) => this.startStick(e));
     z.addEventListener('pointermove', (e) => e.pointerId === this.joyPointer && this.move(e));
     const end = (e: PointerEvent) => e.pointerId === this.joyPointer && this.releaseJoystick();
     z.addEventListener('pointerup', end);
