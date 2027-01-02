@@ -79,3 +79,8 @@ export function holdReplay(s: LanSession | null, mode: string): 'room' | 'solo' 
   if (!s || s.room.me < 0) return 'solo';
   return s.replayHold(mode) ? 'room' : 'none';
 }
+
+/** Ở bảng thắng máy này có bấm 🔁 được không: còn trong phòng thì theo chủ phòng LÚC NÀY (chủ cũ rời thì bạn lên thay). */
+export function holdCaptain(room: RoomView | undefined, atWin: boolean): boolean {
+  return room && room.me >= 0 && room.phase === 'lobby' ? room.me === room.host : atWin;
+}

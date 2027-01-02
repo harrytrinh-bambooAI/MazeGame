@@ -7,7 +7,7 @@ import { gatePicture, holdSprite } from '@/assets/holdArt';
 import { sayHold } from '@/app/holdVoice';
 import { waveMarks } from '@/domain/holdGate';
 import { holdModeOf } from '@/domain/race';
-import { holdReplay } from '@/party/nextRound';
+import { holdCaptain, holdReplay } from '@/party/nextRound';
 import { useKeyboardNav, useStore } from './hooks';
 import { MateStrip, useVictoryParty, type VictoryParty } from './victoryParty';
 import { replayRegionOf } from './replayRegion';
@@ -50,7 +50,9 @@ function Board({ app, end }: { app: App; end: HoldEnd }) {
   };
   // Đội: sau khi thắng phòng đã về sảnh → 🔁 đi theo luật ván kế sẵn có (đội trưởng bắt đầu, mọi máy cùng vào).
   const party = useVictoryParty(app, replayRegionOf(app.content, levelId, app.character?.unlockedRegions ?? []), levelId, charId, home);
-  const guest = !end.captain || party.st.kind === 'guest';
+  // Thua thì cảnh đang chơi tự cập nhật `captain`; thắng thì ván đã đóng nên hỏi phòng.
+  const captain = end.won ? holdCaptain(app.keptLobby?.room, end.captain) : end.captain;
+  const guest = !captain || party.st.kind === 'guest';
   const busy = !!end.pending || party.moving;
   const again = () => {
     if (guest) return sayHold(app.store.get().settings, 'V8', mode);

@@ -4,7 +4,7 @@ import { getContent } from '../../src/content';
 import { referenceHeroStats } from '../../src/domain/testing/heroes';
 import { SeatSummary } from '../../src/net/protocol';
 import type { LanSession } from '../../src/net/session';
-import { holdReplay } from '../../src/party/nextRound';
+import { holdCaptain, holdReplay } from '../../src/party/nextRound';
 import { coreNet } from './coreBridge';
 
 beforeEach(() => vi.useFakeTimers({ now: 1_000_000 }));
@@ -83,5 +83,22 @@ describe.each(['gate', 'lamp'] as const)('🔁 sau thắng · %s', (mode) => {
     const friend = await m.add();
     expect(friend.room).toMatchObject({ code, waiting: true });
     expect(friend.room.error).toBeFalsy();
+  });
+
+  it('lỗi 5: chủ phòng rời sau khi thắng, bạn lên đội trưởng bấm 🔁 được', async () => {
+    const m = await rig(mode);
+    const friend = await m.add();
+    await m.go();
+    await m.win();
+    friend.backToLobby();
+    await tick();
+    expect(holdCaptain(friend.room, false)).toBe(false);
+    expect(await m.again(friend)).toBe('none');
+    m.h.leave();
+    await pass(0.2);
+    expect(holdCaptain(friend.room, false)).toBe(true);
+    expect(await m.again(friend)).toBe('room');
+    expect(friend.room).toMatchObject({ phase: 'started', party: [1] });
+    expect(friend.room.startInfo!.level.startsWith(`hold:${mode}:`)).toBe(true);
   });
 });
