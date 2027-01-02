@@ -18,6 +18,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Bài kiểm Phép Kích Phép tầng 3 (K-260101-445).
 - Bài kiểm 1.0.3: sửa bài theo kỳ vọng mới (đội trưởng mất sóng, 2–3 bé, bé nữ) và thêm bài chạm bệ ở Làng (K-260101-445).
 - (Kiểm thử) Thêm bài kiểm nâng bản 0.9.6 lên 1.0.3 trên cùng một máy: giữ nguyên bé, vàng, đồ; tìm ra một ca hai máy cùng ID có thể mất phần chơi.
+- Sửa lỗi lưu: máy đời cũ (iPhone, iPad dưới iOS 16.4) có rất nhiều đồ nay vẫn gửi được bản lưu lên máy chủ, không còn nguy cơ mất đồ khi nhập lại ID.
 - Kiểm thử 1.0.3: chạy lại 8 ca chặn còn đỏ, cả 8 đạt; sửa hai bài viết sai (Chế tạo / bán đồ ở ngăn Balo, đường về sảnh sau ván đội). Game không đổi.
 - Bản tải nhẹ hơn khoảng 27 MB: nén lại hình PNG, từng điểm ảnh giữ nguyên; lần dựng hình sau cũng nén kiểu này (K-260101-449).
 - Sảnh chơi cùng trên điện thoại có lề tai thỏ: nút đổi đồ không còn thò ra ngoài mép an toàn (K-260101-459).
