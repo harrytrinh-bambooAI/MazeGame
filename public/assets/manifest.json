@@ -683,6 +683,18 @@
       }
     },
     {
+      "key": "fx_react",
+      "group": "fx_react",
+      "png": {
+        "1": "atlases/fx_react.png",
+        "2": "atlases/fx_react@2x.png"
+      },
+      "json": {
+        "1": "atlases/fx_react.json",
+        "2": "atlases/fx_react@2x.json"
+      }
+    },
+    {
       "key": "fx_skills-0",
       "group": "fx_skills",
       "png": {
@@ -14113,6 +14125,94 @@
       "loop": false
     },
     {
+      "key": "fx_react.pair_frame.side",
+      "atlas": "fx_react",
+      "frames": [
+        "pair_frame_side/00"
+      ],
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "key": "fx_react.pair_frame_long.side",
+      "atlas": "fx_react",
+      "frames": [
+        "pair_frame_long_side/00"
+      ],
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "key": "fx_react.r1_steam.side",
+      "atlas": "fx_react",
+      "frames": [
+        "r1_steam_side/00",
+        "r1_steam_side/01",
+        "r1_steam_side/02",
+        "r1_steam_side/03",
+        "r1_steam_side/04",
+        "r1_steam_side/05"
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "key": "fx_react.r2_fire_spin.side",
+      "atlas": "fx_react",
+      "frames": [
+        "r2_fire_spin_side/00",
+        "r2_fire_spin_side/01",
+        "r2_fire_spin_side/02",
+        "r2_fire_spin_side/03",
+        "r2_fire_spin_side/04",
+        "r2_fire_spin_side/05"
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "key": "fx_react.r3_chain.side",
+      "atlas": "fx_react",
+      "frames": [
+        "r3_chain_side/00",
+        "r3_chain_side/01",
+        "r3_chain_side/02",
+        "r3_chain_side/03",
+        "r3_chain_side/04",
+        "r3_chain_side/05"
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "key": "fx_react.r4_shadow_wolf.side",
+      "atlas": "fx_react",
+      "frames": [
+        "r4_shadow_wolf_side/00",
+        "r4_shadow_wolf_side/01",
+        "r4_shadow_wolf_side/02",
+        "r4_shadow_wolf_side/03",
+        "r4_shadow_wolf_side/04",
+        "r4_shadow_wolf_side/05"
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "key": "fx_react.r5_bubbles.side",
+      "atlas": "fx_react",
+      "frames": [
+        "r5_bubbles_side/00",
+        "r5_bubbles_side/01",
+        "r5_bubbles_side/02",
+        "r5_bubbles_side/03",
+        "r5_bubbles_side/04",
+        "r5_bubbles_side/05"
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
       "key": "fx_skills.fireball_1.side",
       "atlas": "fx_skills-0",
       "frames": [
@@ -21839,6 +21939,7 @@
       "fx_enemies",
       "fx_magic",
       "fx_ranged",
+      "fx_react",
       "fx_skills-0",
       "fx_skills-1",
       "fx_skills-2",
