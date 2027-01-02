@@ -1,10 +1,10 @@
 # TC · 1.0.3 Phần chưa mở: hiện khoá, mờ, không màu · AC-103K
-Phiên bản: v1.02 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-338 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
+Phiên bản: v1.03 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-338 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
 
 Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `1c922ff5`: `US-103-PHAN-KHOA.md` v1.00, PD-1146..1151 (cập nhật tới v1.03 @ `e97610fe`, PD-1154..1166). Chuẩn là US. Mã chỉ để đối chiếu: `origin/wip/103-next` @ `8176ff6d` (trước khi dựng); không lấy mã `feat/103-locked-cards` làm chuẩn.
 
-**99 ca** · AC 23 / 23 · L1..L9 và C1..C9 đều có ca · CHẶN 89 (521 phút) · SAU 10 (57 phút) · tổng ước tính **578 phút** (chưa đo).
-Tầng chạy: Đơn vị 7, Một máy 67, Nhiều máy 17, Mắt người 4, Máy thật 4.
+**102 ca** · AC 24 / 24 · L1..L11 và C1..C9 đều có ca · CHẶN 92 (537 phút) · SAU 10 (57 phút) · tổng ước tính **594 phút** (chưa đo).
+Tầng chạy: Đơn vị 7, Một máy 70, Nhiều máy 17, Mắt người 4, Máy thật 4.
 
 ## 0. Quy ước
 
@@ -119,6 +119,9 @@ Tầng chạy: Đơn vị 7, Một máy 67, Nhiều máy 17, Mắt người 4, M
 | TC-103K-4-5-2 | AC-103K-4-5 | L9 | như trên; chạm, Enter, Space, tay cầm; Đọc to bật | bấm dòng khoá của từng vùng | đọc và hiện đúng «Phần này sẽ mở ở phiên bản tiếp theo. Hẹn gặp lại nhé!» trong ≤ 0,3 s; nút không `disabled`; không vào ván, không ghi bản lưu, không gửi tin; đóng thì tiêu điểm về dòng vừa bấm | ES | High | Một máy | 10 | CHẶN |
 | TC-103K-4-5-3 | AC-103K-4-5 | L9 | `?coop`; và cấu hình nhiệm vụ đã mở; một bé | mở bảng 5 vùng, bấm dòng nhiệm vụ đội | dòng sáng, không 🔒, một mình vào được ván | ES | High | Một máy | 8 | CHẶN |
 | TC-103K-4-5-4 | AC-103K-4-5 | L9 | bé thiếu cấp VÀ nhiệm vụ chưa mở | bấm dòng | nói câu «chưa mở» («Phần này sẽ mở ở phiên bản tiếp theo. Hẹn gặp lại nhé!»), không phải «Lên cấp {n} để mở» | ES | High | Một máy | 3 | CHẶN |
+| TC-103K-4-6-1 | AC-103K-4-6 | L10 | hệ tắt (`?he=0`); Cẩm nang, 667×375 | bấm thẻ «Hệ» bằng chạm, Enter, Space, tay cầm | thẻ xám mờ CẢ CHỮ, 🔒 giữ màu, không `disabled`; không đổi trang; hiện và đọc «Phần này sẽ mở ở phiên bản tiếp theo. Hẹn gặp lại nhé!» | ES | High | Một máy | 5 | CHẶN |
+| TC-103K-4-6-2 | AC-103K-4-6 | L11 | hệ bật, phản ứng tắt (`?he&hx=0`) | mở trang «Hệ», bấm từng ô phản ứng (chạm, phím, tay cầm) | đủ 6 ô, xám mờ, 🔒; bấm nghe «Phần này sẽ mở ở phiên bản tiếp theo. Hẹn gặp lại nhé!», không đọc tên phản ứng | ES | High | Một máy | 6 | CHẶN |
+| TC-103K-4-6-3 | AC-103K-4-6 | L10, L11 | `?he&hx` bật, bé chưa thấy phản ứng nào nổ; rồi `=0` | mở Cẩm nang, bấm thẻ và ô | thẻ sáng, mở trang; ô chưa nổ chỉ mờ, KHÔNG 🔒, bấm đọc tên; đặt `=0` thì khoá lại | ES | High | Một máy | 5 | CHẶN |
 
 ### 1.5 Khoá mở bằng chơi
 
@@ -158,7 +161,7 @@ Tầng chạy: Đơn vị 7, Một máy 67, Nhiều máy 17, Mắt người 4, M
 
 H-c (bày L7, L8) còn chờ chủ dự án; ca viết theo mặc định.
 
-## 3. Ma trận AC ↔ TC (23 / 23, AC chưa phủ: 0)
+## 3. Ma trận AC ↔ TC (24 / 24, AC chưa phủ: 0)
 
 | AC | Số ca | TC |
 |---|---|---|
@@ -182,6 +185,7 @@ H-c (bày L7, L8) còn chờ chủ dự án; ca viết theo mặc định.
 | AC-103K-4-3 | 2 | TC-103K-4-3-1, TC-103K-4-3-2 |
 | AC-103K-4-4 | 2 | TC-103K-4-4-1, TC-103K-4-4-2 |
 | AC-103K-4-5 | 4 | TC-103K-4-5-1, TC-103K-4-5-2, TC-103K-4-5-3, TC-103K-4-5-4 |
+| AC-103K-4-6 | 3 | TC-103K-4-6-1, TC-103K-4-6-2, TC-103K-4-6-3 |
 | AC-103K-5-1 | 11 | TC-103K-5-1-1, TC-103K-5-1-2, TC-103K-5-1-3, TC-103K-5-1-4, TC-103K-5-1-5, TC-103K-5-1-6, TC-103K-5-1-7, TC-103K-5-1-8, TC-103K-5-1-9, TC-103K-5-1-10, TC-103K-5-1-11 |
 | AC-103K-5-2 | 2 | TC-103K-5-2-1, TC-103K-5-2-2 |
 | AC-103K-5-3 | 3 | TC-103K-5-3-1, TC-103K-5-3-2, TC-103K-5-3-3 |
@@ -199,3 +203,4 @@ grep '^| TC-103K' Docs/qa/TC-103-PHAN-KHOA.md | awk -F'|' '{print $2}' | sort | 
 - v1.00 · 2027-01-02 · (QC) June · bản đầu, thẻ K-260101-338: 92 ca, 22 AC. Chưa chạy.
 - GỘP (2027-01-02, K-260101-341, June): 19 ca đánh dấu «GỘP →», chi tiết ở M4-103 mục 4.3.
 - v1.02 (2027-01-02, K-260101-352, June): theo US v1.03: +4 ca AC-103K-4-5 (L9), 1-1-x chữ xám không bắt mờ, 4-4-1 ba nghề (PD-1162, 1166); 99 ca.
+- v1.03 (2027-01-02, K-260101-365, June): +3 ca AC-103K-4-6 (L10, L11, PD-1172).

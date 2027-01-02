@@ -1,5 +1,5 @@
 # TC · 1.0.3 bật hệ, bật tầng 4, Phản Ứng Hệ (và khung học chéo) · AC-103E, 103T, 103R
-Phiên bản: v1.02 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-268 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
+Phiên bản: v1.03 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-268 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
 
 Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `7dd76732`: `US-103-BAT-HE.md` v1.01, `US-103-BAT-TANG-4.md` v1.01, `US-103-PHAN-UNG-HE.md` v1.01, `US-103-HOC-CHEO.md` v1.01 (chỉ khung), PD-1081..1094. TECH-103 **không** phủ ba mục này. Mẫu: `TC-102-GIU-CONG.md` @ `a4fbd582`. Ca `TC-103E-3-4-2..8` (v1.01) theo `@ 0ba38d21`: `US-103-BAT-HE.md` v1.02, `Docs/tech/TECH-103-HE.md` mục 3.3, PD-1107, 1113. Ca `TC-103E-3-4-1, 3-4-7, 3-4-8` (v1.02) theo `@ 344a2c67`: `US-103-BAT-HE.md` v1.03, PD-1133, 1134.
 
@@ -76,6 +76,13 @@ Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `7dd76732`: `US-103-BAT-HE.m
 | TC-103R-2-2-1 | AC-103R-2-2 | nổ đủ 6 phản ứng; 7 phản ứng trong 1 s | TB + Dom soát | 6 hình, 6 tiếng phân biệt được; 0 chữ, 0 số; > 6/s thì gộp hình, sim vẫn tính đủ | TB | Medium | L4 | #17 |
 | TC-103R-2-3-1 | AC-103R-2-3 | giảm chuyển động | TB | Hình tĩnh hiện rồi mờ; không xoay, không rung màn | TB | Medium | L4 | #17 |
 | TC-103R-2-4-1 | AC-103R-2-4 | 6 bé, 40 quái, phản ứng liên tục | bench (máy rảnh) | Bước sim chậm ≤ 10 % so tắt phản ứng | VS | High | L1 | #17 |
+| TC-103R-2-5-1 | AC-103R-2-5 | `?hx`, quái đang nhắm chờ hệ A, một nút chiêu hệ B đúng cặp (mở, hết hồi, đủ mana); 667×375 và 932×430, cảm ứng và phím | ES: nhìn nút | đúng nút đó nhấp sáng và hiện hai hình hệ ghép; nút khác không đổi | ES | High | L4 | K-260101-355 |
+| TC-103R-2-5-2 | AC-103R-2-5 | năm cặp, hai chiều | VM `reactHint` | có cặp thì hiện hai hình; cùng hệ hoặc không hệ thì không | VM | High | L1 | K-260101-355 |
+| TC-103R-2-6-1 | AC-103R-2-6 | quái khoá 2 s sau phản ứng; hệ chờ quá 3 s; không nhắm quái; phản ứng tắt; sai cặp | VM `reactHint`: từng trường hợp rồi cho điều kiện đúng lại | không nhấp, không hình ghép; điều kiện đúng lại thì theo 2-5 | VM | High | L1 | K-260101-355 |
+| TC-103R-2-6-2 | AC-103R-2-6 | nút: chiêu đang hồi, thiếu mana, chiêu chưa mở | VM: từng trường hợp | không nhấp, không hình ghép; hết điều kiện thì nhấp | VM | High | L1 | K-260101-355 |
+| TC-103R-2-7-1 | AC-103R-2-7 | giảm chuyển động, đủ điều kiện 2-5 | ES: 2 ảnh cách 0,3 s | sáng đứng yên (hai ảnh giống nhau), vẫn đủ hai hình hệ | ES | High | L4 | K-260101-355 |
+| TC-103R-2-8-1 | AC-103R-2-8 | nhân vật chưa thấy phản ứng nào; «Đọc to» bật; nổ 2 lần; rồi nhân vật khác cùng máy | VM: giả phát giọng | đọc «Hai màu gặp nhau, nổ vui chưa!» đúng một lần cho mỗi nhân vật; không hộp, không dừng ván | VM | High | L1 | K-260101-355 |
+| TC-103R-2-8-2 | AC-103R-2-8 | «Đọc to» tắt hoặc tắt tiếng; hoặc đang đọc câu khác lúc nổ | VM: nổ, rồi bật đọc / hết câu, nổ lại | không đọc và KHÔNG đánh dấu đã thấy; không cắt câu đang đọc; lần nổ sau mới đọc | VM | High | L1 | K-260101-355 |
 | TC-103R-3-1-1 | AC-103R-3-1 | 2, 6 bé đủ cờ; 2 bé khác hệ đánh 1 quái | VM snapshot + ES 2 máy | Đúng 1 phản ứng; mọi máy thấy cùng lúc (≤ 1 tin ảnh) | ES | High | L4 | #17 |
 | TC-103R-3-2-1 | AC-103R-3-2 | 1 máy thiếu `hx` | VM relay | Cả ván tắt phản ứng; hệ vẫn theo AC-103E-3 | VM | High | L2 | #17 |
 | TC-103R-3-3-1 | AC-103R-3-3 | đổi chủ / vào giữa khi quái đang chờ phản ứng | VM | Không nổ lại phản ứng cũ; hệ nhớ mất tối đa 1 lần; 0 crash | VM | High | L2 | #17 |
@@ -165,3 +172,4 @@ grep '^| TC-103' Docs/qa/TC-103-HE-TANG4.md | awk -F'|' '{print $2}' | sort | un
 - v1.00 · 2027-01-02 · (QC) June · bản đầu, thẻ K-260101-268: 43 ca, 41 AC, khung tên 13 ca học chéo.
 - v1.01 · 2027-01-02 · (QC) June · thẻ K-260101-282: +7 ca đổi chủ phòng giữa ván hai chiều có hệ / không hệ (2 ca TBD: Q-7, Q-8); 50 ca, 41 AC. Chưa chạy.
 - v1.02 · 2027-01-02 · (QC) June · thẻ K-260101-297: sửa TC-103E-3-4-1, 3-4-7, 3-4-8 theo PD-1133, 1134; 3-4-8 chuyển sang AC-103E-3-5; 50 ca, 42 AC. Chưa chạy.
+- v1.03 (2027-01-02, K-260101-365, June): +7 ca AC-103R-2-5..2-8 (PD-1173..1175).

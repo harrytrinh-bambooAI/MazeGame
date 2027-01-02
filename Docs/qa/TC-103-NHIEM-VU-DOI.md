@@ -1,5 +1,5 @@
 # TC · 1.0.3 nhiệm vụ đội (Xe Mỏ, huy hiệu vai, ba vùng) · AC-103M, 103H, 103N
-Phiên bản: v1.03 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-268 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
+Phiên bản: v1.04 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-268 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
 
 Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `7dd76732`: `US-103-XE-MO.md` v1.01, `US-103-HUY-HIEU-VAI.md` v1.01, `US-103-NHIEM-VU-DOI-3-VUNG.md` v1.01, `TECH-103-NHIEM-VU-DOI.md` v1.00, `PO-DECISIONS.md` (PD-1066..1097). Mẫu: `TC-102-GIU-CONG.md` @ `a4fbd582`. Ca `TC-103M-1-6-*`, `TC-103N-1-6-*` (v1.01) theo `@ 0ba38d21`: `US-103-XE-MO.md` v1.02, `US-103-NHIEM-VU-DOI-3-VUNG.md` v1.02, PD-1100, 1109.
 
@@ -126,7 +126,7 @@ Các ca `TC-103B-2-*` (N2: đổi đội trưởng quên bạn đang vắng), `T
 
 | TC | AC | Dữ liệu | Bước | Kết quả mong đợi | Cách | Ưu | Tầng | Thẻ chờ |
 |---|---|---|---|---|---|---|---|---|
-| TC-103B-2-1 | AC-103M-3-5 | LỖI N2 · Hai Đèn và Xe Mỏ, 2 bé; bạn vắng 3 s rồi đội trưởng rớt | VM `coopRehost` + chạy thật: bạn còn lại (chủ mới) chạm vật vai của bé vắng sau 5 s | Chờ thêm tối đa 5 s rồi bước hạ một người, làm xong được. Trên mã `f7ecec5b` kẹt 0/3 sau 150 s (Ben đã chạy): ca này phải đỏ trước khi sửa | VM | High | L2 | N2 |
+| TC-103B-2-1 | AC-103M-3-5 | LỖI N2 · Hai Đèn và Xe Mỏ, phòng 3 bé; bạn vắng 3 s rồi đội trưởng rớt | VM `coopRehost` + chạy thật: bạn còn lại (chủ mới) chạm vật vai của bé vắng sau 5 s | Chờ thêm tối đa 5 s rồi bước hạ một người, làm xong được. Trên mã `f7ecec5b` kẹt 0/3 sau 150 s (Ben đã chạy): ca này phải đỏ trước khi sửa | VM | High | L2 | N2 |
 | TC-103B-2-2 | AC-103M-3-5 | LỖI N2 · đối chứng: bạn vắng 7 s trước khi đội trưởng rớt; và vắng < 5 s rồi nối lại | VM `coopRehost` | 7 s: không kẹt, không hồi vai khi chủ đổi; nối lại < 5 s: vai trả đúng, chủ mới không làm thay | VM | High | L2 | N2 |
 | TC-103B-2-3 | AC-103N-3-5 | LỖI N2 · Gương: s4 mở, bạn vắng 3 s, đội trưởng rớt, bé còn 1 mình | VM `coopCastle` / `coopRehost` | Bé còn lại gạt 2 đĩa lần lượt được sau ≤ 5 s; dấu gạt dở `p0..p5` đã xoá | VM | High | L2 | N2, N11 |
 | TC-103B-2-4 | AC-103M-3-1 | LỖI N2 · chuỗi sự cố ngẫu nhiên: rớt, nối lại, đổi chủ chồng nhau trong 10 s, 50 hạt, 2–4 bé | VM (theo TECH mục 6: bài theo chuỗi) | 0 hạt nào kẹt bước vai hoặc mất tiến độ; mỗi bé còn lại đều xong được | VM | High | L2 | N2, N3 |
@@ -171,12 +171,12 @@ Ca áp cho Xe Mỏ; ba vùng lặp bằng `TC-103N-3-*` và bài `coopDoors` (c�
 |---|---|---|---|---|---|---|---|---|
 | TC-103X-S-1 | AC-103M-1-2 | 🚀 phòng 1 bé, chọn nhiệm vụ đội | TB | 🚀 mờ 👤+ (nhiệm vụ đội cần bạn); một mình chơi từ bảng nhiệm vụ | TB | Medium | L4 | N4 |
 | TC-103X-S-3 | AC-103M-2-6 | 🚀 phòng 3 trang, Xe Mỏ | ES: tạo phòng, 🚀 | 3 trang cùng vào, đúng 3 dấu vai, cùng mã màn | ES | High | L4 | N4, N14 |
-| TC-103X-S-6 | AC-103M-2-7 | 🚀 phòng 4, 5, 6 trang (và 7: bé thứ 7), Xe Mỏ và Hai Đèn | TB: 🚀; đối chiếu bài M7 cũ của Hai Đèn | 4–6 trang cùng vào, 0 bé chờ; bé thứ 7 không vào (trần phòng); Hai Đèn cũng nhận 6 (Q-2) | TB | High | L4 | N4 |
+| TC-103X-S-6 | AC-103M-2-7 | 🚀 phòng 4, 5, 6 trang (và 7: bé thứ 7), Xe Mỏ và Hai Đèn; mở với `?party=6` (trần phòng mặc định là 3) | TB: 🚀; đối chiếu bài M7 cũ của Hai Đèn | 4–6 trang cùng vào, 0 bé chờ; bé thứ 7 không vào (trần phòng); Hai Đèn cũng nhận 6 (Q-2) | TB | High | L4 | N4 |
 | TC-103X-S-D | AC-103M-3-7 | bạn rớt ở sảnh rồi đội trưởng bấm 🚀, và bạn nối lại sau đó | TB | Không đứng ở đếm; phòng chỉ còn 1 bé đang nối thì 🚀 mờ 👤+; bạn nối lại thấy đúng vùng đã chọn | TB | Medium | L4 | N1, N4 |
 | TC-103X-S-H | AC-103M-1-3 | đội trưởng chọn Mỏ rồi rời sảnh; đội trưởng mới chưa mở Mỏ | TB | Thẻ về vùng đội trưởng mới đã mở (Rừng); khách thấy cùng thẻ; 0 nút Mỏ; 0 lỗi console | TB | High | L4 | N4 |
 | TC-103X-S-R | AC-103M-1-2 | đội trưởng và khách tải lại trang ở sảnh khi đang chọn Mỏ | TB | Về đúng phòng; đội trưởng và khách cùng thẻ, không lệch nhau | TB | Medium | L4 | N4 |
 | TC-103X-B-R | AC-103M-2-5 | 1 bé chơi Xe Mỏ từ bảng nhiệm vụ, tải lại trang giữa chừng | TB | Không lỗi; vàng / đồ không mất; chơi lại được; chưa xong thì chưa nhận thưởng | TB | Medium | L4 | N5 |
-| TC-103X-C-2 | AC-103M-3-3 | bạn đủ cờ nối lại đúng lúc đếm 3-2-1; phòng 2, 3, 6 bé | VM `coopRoom` | Bé vào cùng nhóm, đúng ghế và vai; lượt đếm không huỷ | VM | High | L2 | N1 |
+| TC-103X-C-2 | AC-103M-3-3 | bạn đủ cờ rớt rồi nối lại đúng lúc đếm 3-2-1; phòng 2, 3, 6 bé (6 bé: `?party=6`) | VM `coopRoom` | Phòng 3, 6 bé: lượt đếm không huỷ, bé nối lại vào cùng nhóm, đúng ghế và vai. Phòng 2 bé còn 1: đếm BỊ HUỶ (luật đang có, `planCount` / `hostGroup`), bạn về lại thì đội trưởng bấm 🚀 lần nữa và vào được (K-354) | VM | High | L2 | N1 |
 | TC-103X-C-H | AC-103M-3-5 | đội trưởng rớt đúng lúc đang đếm Xe Mỏ | VM + TB | Đếm huỷ hoặc chủ mới đếm tiếp (ghi hành vi thật), không bao giờ vào mê cung thường; 0 lỗi console | TB | Medium | L4 | N1, N2 |
 | TC-103X-C-R | AC-103M-3-6 | bé tải lại đúng lúc đang đếm | TB | Vào đúng ván đội cùng nhóm hoặc chờ; không tự đổi trò | TB | Medium | L4 | N1 |
 | TC-103X-V-2 | AC-103M-3-4 | ván đội đang 1 bé nối (bạn đã rời), bạn mới vào giữa; ván 3 bé thêm bé thứ 4, 5, 6 | VM + TB | Bé vào nhận vai theo ghế cho bước chưa hạ; đội 4–6 đều có vai | VM | High | L2 | N5, N2 |
@@ -311,3 +311,4 @@ grep '^| TC-103' Docs/qa/TC-103-NHIEM-VU-DOI.md | awk -F'|' '{print $2}' | sort 
 - v1.01 · 2027-01-02 · (QC) June · thẻ K-260101-282: +7 ca cho AC-103M-1-6 (3) và AC-103N-1-6 (4); 116 ca, 80 AC. Chưa chạy.
 - v1.02 (2027-01-02, K-260101-341, June): 1 ca đánh dấu «GỘP →», chi tiết ở M4-103 mục 4.3.
 - v1.03 (2027-01-02, K-260101-352, June): M-1-5-1, N-1-5-1: «không thấy» đổi thành hiện khoá (PD-1162).
+- v1.04 (2027-01-02, K-260101-365, June): X-C-2 theo luật huỷ đếm khi phòng còn 1 bé; B-2-1 dùng phòng 3 bé; X-S-6 cần `?party=6` (K-354). Phòng 2 bé mà đội trưởng rớt khi bạn còn vắng thì phòng đóng: chờ Mia xác nhận.
