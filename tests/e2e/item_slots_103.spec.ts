@@ -680,6 +680,69 @@ async function hurtSeat(H: Page, P: Page, seat: number) {
 }
 const kinds = (list: string[]) => new Set(list.flatMap((s) => [...s.matchAll(/"(?:k|t)":"(\w+)"/g)].map((m) => m[1]!)));
 
+// K-260101-389: TC-103V-3-5-1 / 3-5-2 (PD-1187). CHƯA CHẠY.
+for (const vp of [{ width: 667, height: 375 }, { width: 1280, height: 720 }]) {
+  const open = async (browser: Browser) => {
+    const a = await start(browser, { vp, touch: false });
+    await quiet(a.page);
+    await setQty(a.page, { hp_potion: 3, mana_potion: 3, lantern: 2, wind_boots: 2, bubble_shield: 2 });
+    await a.page.evaluate(() => window.__mca!.app.updateSettings({ touchControls: 'off' }));
+    await slow(a.page.locator(`[data-testid="${E[0]}"]`)).toBeHidden();
+    return a;
+  };
+  test(`TC-103V-3-5-1: ${vp.width}×${vp.height} Nút cảm ứng Tắt → giữ H / U vẫn hiện bảng, ← → trỏ 5 món, thả là chốt, không dùng món`, async ({ browser }) => {
+    const { ctx, page: p, errors } = await open(browser);
+    for (const [i, code] of [[0, KEY.h], [1, KEY.u]] as const) {
+      const before = await Promise.all(ITEMS.map((it) => qty(p, it)));
+      await holdKey(p, code);
+      const seen = new Set<string>();
+      for (let n = 0; n < 5; n++) {
+        const on = await p.locator('[data-testid^="touch-potion-pick-"].cur').first().getAttribute('data-testid').catch(() => null);
+        if (on) seen.add(on);
+        await tapKey(p, KEY.right);
+        await frames(p);
+      }
+      expect(seen.size, 'trỏ đủ 5 món').toBe(5);
+      await tapKey(p, KEY.left);
+      await frames(p);
+      const aim = await p.locator('[data-testid^="touch-potion-pick-"].cur').first().getAttribute('data-testid');
+      await keyEv(p, 'keyup', code);
+      await slow(pickBox(p)).toBeHidden();
+      const want = ITEMS[NAMES.findIndex((n) => `touch-potion-pick-${n}` === aim)]!;
+      // Nút ẩn nhưng ô vẫn đổi; HUD chữ H / U đổi theo: xem ảnh.
+      expect((await items(p))[i]).toBe(want);
+      expect(await Promise.all(ITEMS.map((it) => qty(p, it))), 'không dùng món').toEqual(before);
+      if (process.env['SHOTS']) await p.screenshot({ path: `${process.env['SHOTS']}/V-3-5-1_${vp.width}_o${i + 1}.png` });
+    }
+    expect(errors).toEqual([]);
+    await ctx.close();
+  });
+  test(`TC-103V-3-5-2: ${vp.width}×${vp.height} Nút cảm ứng Tắt → nhả H / U ở 0,3 s dùng đúng một lần; bật lại thì nút và bảng như thường`, async ({ browser }) => {
+    const { ctx, page: p, errors } = await open(browser);
+    for (const [i, code] of [[0, KEY.h], [1, KEY.u]] as const) {
+      await hurt(p);
+      await resetCd(p);
+      const it = (await items(p))[i] as Item;
+      const n = await qty(p, it);
+      await keyEv(p, 'keydown', code);
+      await p.waitForTimeout(300); // TC: nhả ở 0,3 s, dưới ngưỡng giữ 0,5 s
+      await keyEv(p, 'keyup', code);
+      await slow.poll(() => qty(p, it)).toBe(n - 1);
+      await frames(p, 30);
+      expect(await qty(p, it), 'đúng một lần').toBe(n - 1);
+      await expect(pickBox(p)).toBeHidden();
+    }
+    await p.evaluate(() => window.__mca!.app.updateSettings({ touchControls: 'on' }));
+    await slow(p.getByTestId(E[0])).toBeVisible();
+    await resetCd(p);
+    await holdOpen(p, 0);
+    await checkPick(p, 0);
+    await closeOutside(p);
+    expect(errors).toEqual([]);
+    await ctx.close();
+  });
+}
+
 test.describe('nhiều máy', () => {
   test.beforeAll(startRelay);
   test.afterEach(closeAll);
