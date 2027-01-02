@@ -1,4 +1,10 @@
 {
   "atlas": "props_quest",
-  "bundle": "core"
+  "bundle": "core",
+  "sizes": {
+    "coop_mirror_cart": [
+      96,
+      96
+    ]
+  }
 }

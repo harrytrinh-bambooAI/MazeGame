@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import nodePath from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { Resvg } from '@resvg/resvg-js';
-import { ART_ROOT, C, circle, cleanDir, ellipse, line, ngon, path, poly, rect, rng, star, writeArt } from './lib.mjs';
+import { ART_ROOT, C, circle, cleanDir, ellipse, line, ngon, path, poly, polyline, rect, rng, star, writeArt } from './lib.mjs';
 
 const W = 480;
 const H = 270;
@@ -466,12 +466,15 @@ function coopStep3() {
 // ── Điểm riêng bốn vùng (câu vùng PD-916) ──
 /** Đống đá chặn đường ray, vỡ tung khi xe tới. */
 const boulder = (x, y, k) => [[-26, -2, 20], [18, -4, 22], [-6, -30, 20], [26, -34, 11], [-34, -32, 9]].map(([a, b, r], i) => [poly(ngon(x + a * k, y + b * k - r * k * 0.5, r * k, 6, i * 23), i % 2 ? '#7A86A8' : '#5B6478', { sw: 3 }), poly(ngon(x + (a - 4) * k, y + (b - 5) * k - r * k * 0.5, r * k * 0.45, 5, i * 31), '#A9B6D4', { sw: 0, op: 0.7 })]);
-function regionMine() {
-  const s = new Scene(), M = 'tiles_crystal_mine';
+function mineBack(s) {
   s.add(rect(0, 0, W, H, s.grad([[0, '#0E1236'], [0.6, '#2B3A86'], [1, '#1A2050']])), s.glow(240, 110, 260, C.cyan, 0.35, 120), ridge(120, 70, 30, 171, '#1B2358'));
   const r = rng(12);
   for (let i = 0; i < 9; i++) { const x = i * 58 + r() * 20, h = 34 + r() * 46; s.add(poly([[x - 9, 172], [x - 11, 172 - h * 0.6], [x, 172 - h], [x + 11, 172 - h * 0.6], [x + 9, 172]], i % 2 ? '#7B5CFF' : '#27B6DA', { sw: 2.5, op: 0.85 })); }
   s.add(rect(-10, 168, W + 20, 120, s.grad([[0, '#3A4474'], [1, '#141838']]), { sw: 3 }));
+}
+function regionMine() {
+  const s = new Scene(), M = 'tiles_crystal_mine';
+  mineBack(s);
   // Nửa trái: giẫm công tắc, cửa pha lê mở.
   s.add(s.glow(176, 130, 80, C.cyan, 0.7), rect(146, 92, 60, 92, '#BFF4FF'), T(s, M, 'crystal_door_open', 176, 190, 1.75));
   s.add(opens(176, 62, 6, 0.85), wire('M92 238 Q140 244 158 214 L164 194'), plate(s, 62, 234, 2), bo(s, 'idle_down/00', 62, 236, 1.5));
@@ -482,12 +485,15 @@ function regionMine() {
   s.add([[392, 150, 9], [418, 168, 6], [372, 146, 6]].map(([x, y, q], i) => poly(ngon(x, y, q, 5, i * 20), C.steelL, { sw: 2.5 })), vignette(s));
   return s;
 }
-function regionSwamp() {
-  const s = new Scene(), M = 'tiles_mist_swamp';
+function swampBack(s) {
   s.add(rect(0, 0, W, H, s.grad([[0, '#0F3A44'], [0.6, '#3F8F86'], [1, '#1B5A55']])), ridge(130, 50, 46, 181, '#1C5458'));
   for (const [x, h] of [[18, 120], [196, 96], [300, 110], [452, 130]]) s.add(line(x, 170, x + 4, 170 - h, '#12383C', 10), line(x + 2, 170 - h * 0.6, x + 26, 170 - h * 0.85, '#12383C', 5));
   // Mặt nước, bờ ván trái phải, khoảng cầu gãy.
   s.add(rect(-10, 168, W + 20, 120, s.grad([[0, '#2C8C7C'], [1, '#0F4440']]), { sw: 3 }));
+}
+function regionSwamp() {
+  const s = new Scene(), M = 'tiles_mist_swamp';
+  swampBack(s);
   for (const [x, y, w] of [[306, 190, 30], [352, 262, 40], [330, 206, 20], [372, 196, 20]]) s.add(line(x, y, x + w, y, '#8FE8D0', 3, { op: 0.6 }));
   const deck = (x0, x1) => [poly([[x0, 212], [x1, 212], [x1, 252], [x0, 252]], '#8A7A5C', { sw: 3.5 }), rect(x0, 252, x1 - x0, 10, '#4C4230', { sw: 3 }), Array.from({ length: Math.floor((x1 - x0) / 24) }, (_, i) => line(x0 + 14 + i * 24, 214, x0 + 14 + i * 24, 250, C.ink, 2, { op: 0.5 }))];
   s.add(deck(-10, 298), deck(410, 492));
@@ -596,12 +602,247 @@ function lampStep3() {
   return s;
 }
 
+// ── Bốn thẻ nhiệm vụ đội 1.0.3 (K-260101-263): hai bé hai việc, vật lấy từ props_quest/coop_* ──
+const Q = (s, n, x, y, k, o = {}) => T(s, 'props_quest', `coop_${n}`, x, y, k, o);
+function coopMineCard() {
+  const s = new Scene();
+  mineBack(s);
+  s.add(s.glow(240, 150, 190, '#9FE8FF', 0.6, 110), rays(240, 120, 24, '#9FE8FF', 0.1, 4, 60));
+  s.add(Array.from({ length: 18 }, (_, i) => rect(-6 + i * 28, 232, 10, 26, C.wood, { sw: 2 })), rect(-10, 237, 500, 5, C.steelHi, { sw: 2 }), rect(-10, 250, 500, 5, C.steelHi, { sw: 2 }));
+  s.add(Q(s, 'switch_on', 60, 226, 1.65), Q(s, 'watch_on', 418, 222, 1.75));
+  s.add(s.sprite('tiles/props_quest/coop_mirror_cart.svg', 232, 254, 1.95, { ax: 48, ay: 91 }), poly(star(252, 102, 28, 5, 4), C.white, { sw: 0 }));
+  s.add([[136, 176], [130, 190]].map(([x, y], i) => line(x - 22 - i * 4, y, x, y, C.white, 4, { op: 0.8 })));
+  s.add(bo(s, 'run_side/02', 122, 264, 1.4), sua(s, 'block_side/02', 344, 264, 1.45, true));
+  s.add(motes(s, 10, 33, C.cyan, 20, 150), vignette(s));
+  return s;
+}
+function coopSwampCard() {
+  const s = new Scene(), M = 'tiles_mist_swamp';
+  swampBack(s);
+  const deck = (x0, x1, bite) => [poly([[x0, 206], ...(bite > 0 ? [[x1, 206], [x1 - 14, 216], [x1 + 6, 224], [x1 - 10, 236], [x1, 246]] : [[x1, 206], [x1, 246]]), [x0, 246], ...(bite < 0 ? [[x0 + 12, 238], [x0 - 6, 226], [x0 + 10, 216]] : [])], '#A87B4E', { sw: 3.5 }), rect(x0 - (bite < 0 ? 0 : 4), 246, x1 - x0, 12, C.steelL, { sw: 3 }), Array.from({ length: 6 }, (_, i) => (bite > 0 ? x1 - 32 - i * 28 : x0 + 32 + i * 28)).map((x) => line(x, 208, x, 244, C.ink, 2.5, { op: 0.55 }))];
+  s.add(s.glow(240, 214, 120, C.cyan, 0.7, 60), deck(-14, 186, 1), deck(294, 494, -1));
+  // Nhịp cầu mới ghép lại giữa khoảng gãy
+  s.add([[208, 216, -10], [240, 226, 6], [272, 214, 12]].map(([x, y, a]) => `<g transform="translate(${x} ${y}) rotate(${a})">${rect(-11, -20, 22, 40, '#C99A66', { sw: 3 })}${line(-5, -15, -5, 15, '#F0CFA0', 2.5)}</g>`));
+  s.add(opens(240, 166, -74, 0.95));
+  s.add(s.glow(46, 84, 140, '#FFE9A8', 0.95, 110), T(s, M, 'fog_lamp_on', 46, 222, 3), Q(s, 'latch_on', 410, 222, 1.9));
+  s.add(kem(s, 'attack_wand_side/03', 128, 250, 1.6, true), sua(s, 'attack_sword_side/01', 336, 250, 1.6));
+  s.add(hit(s, 410, 126, 16), [[20, 44, 70, 20], [470, 60, 80, 26], [452, 30, 60, 16]].map(([x, y, a, b]) => ellipse(x, y, a, b, '#DDF5EE', { op: 0.35 })), motes(s, 8, 44, C.lime, 20, 150), vignette(s));
+  return s;
+}
+function coopCitadelCard() {
+  const s = new Scene();
+  const cog = (x, y, r, n, a = 0) => [poly(Array.from({ length: n }, (_, i) => [[-0.3, 0.82], [-0.2, 1], [0.2, 1], [0.3, 0.82]].map(([d, q]) => { const t = a + ((i + d) / n) * Math.PI * 2; return [x + Math.cos(t) * r * q, y + Math.sin(t) * r * q]; })).flat(), '#54434A', { sw: 3 }), circle(x, y, r * 0.4, '#2E2734', { sw: 3 })];
+  s.add(rect(0, 0, W, H, s.grad([[0, '#2A2436'], [0.6, '#7A5A4A'], [1, '#D9A06A']])), cog(36, 30, 56, 12), cog(446, 34, 60, 12, 0.1));
+  s.add(s.glow(240, 120, 170, '#FFE0A8', 0.8, 130), rect(-10, 186, W + 20, 100, s.grad([[0, '#5A5266'], [1, '#221E2E']]), { sw: 3 }));
+  // Hai khối tường trượt ngược chiều, lối sáng ở giữa
+  const slab = (x, y) => [rect(x, y, 74, 138, '#8A5527', { sw: 3.5 }), rect(x, y, 74, 20, '#C98A3C', { sw: 3 }), rect(x + 14, y + 36, 46, 84, '#3E4456', { sw: 3 })];
+  const shift = (x, y, d) => poly([[-9, 24], [-9, 0], [-20, 0], [0, -26], [20, 0], [9, 0], [9, 24]].map(([a, b]) => [x + a, y + b * d]), C.cyan, { sw: 3 });
+  s.add(rect(184, 46, 112, 146, '#FFF4C2'), s.glow(240, 120, 100, '#FFF4C2', 0.9), slab(112, 36), slab(294, 66), shift(149, 114, 1), shift(331, 144, -1));
+  s.add(poly([[184, 192], [296, 192], [350, 280], [130, 280]], s.grad([[0, '#FFF4C2', 0.75], [1, '#FFF4C2', 0]]), { sw: 0 }));
+  s.add(Q(s, 'bar_on', 64, 226, 1.7), Q(s, 'room_on', 412, 228, 1.85));
+  s.add(sua(s, 'block_side/02', 148, 262, 1.5, true), bo(s, 'run_side/02', 334, 262, 1.5), kem(s, 'run_up/02', 240, 258, 1.4), vignette(s));
+  return s;
+}
+function coopCastleCard() {
+  const s = new Scene(), M = 'tiles_sun_moon_castle';
+  s.add(rect(0, 0, W / 2, H, s.grad([[0, '#F2A93C'], [1, '#FFF1C2']])), rect(W / 2, 0, W / 2, H, s.grad([[0, '#150F4A'], [1, '#5B46C8']])), rays(240, 96, 30, C.white, 0.12, 9, 40));
+  const r = rng(6);
+  for (let i = 0; i < 14; i++) s.add(circle(255 + r() * 220, r() * 90, 1 + r() * 1.3, C.white, { op: 0.85 }));
+  s.add(rect(-10, 180, W + 20, 110, s.grad([[0, '#D5D4EA'], [1, '#6E6AA0']]), { sw: 3 }), s.glow(240, 130, 130, C.white, 0.8, 130));
+  // Cổng nhật nguyệt mở ở giữa, hai tia qua hai gương tới cổng
+  s.add(rect(200, 70, 80, 120, '#FFF9E0'), T(s, M, 'sun_gate_open', 240, 196, 2.3), rect(168, 48, 144, 22, '#F4F2FF', { sw: 3 }), circle(240, 56, 20, C.gold, { sw: 3 }), path('M240 36 A20 20 0 0 1 240 76 Z', '#3A2A9A', { sw: 3 }));
+  const beam = (pts, c) => [polyline(pts, C.ink, 12), polyline(pts, c, 8), polyline(pts, C.white, 3)];
+  s.add(beam([[62, 146], [62, 30], [218, 56]], C.gold), beam([[418, 146], [418, 30], [262, 56]], '#A98BFF'));
+  const glass = (x, y, a) => `<g transform="translate(${x} ${y}) rotate(${a})">${rect(-26, -8, 52, 16, C.gold, { sw: 3, rx: 4 })}${rect(-21, -4.5, 42, 9, '#CFF8FF', { sw: 2 })}</g>`;
+  s.add(glass(62, 28, -42), glass(418, 28, 42), Q(s, 'sun_on', 62, 232, 2.1), Q(s, 'moon_on', 418, 232, 2.1));
+  s.add(sua(s, 'attack_sword_side/01', 146, 260, 1.6, true), kem(s, 'attack_wand_side/03', 334, 260, 1.6), vignette(s));
+  return s;
+}
+
+// ── Ba hình «cách chơi» của bốn nhiệm vụ đội 1.0.3 (K-260101-274) ──
+// Hình 1 việc cần làm, hình 2 chia vai (hai ô chéo, huy hiệu vai trên đầu như trong ván), hình 3 lúc thắng.
+/** Đèn trụ riêng của vùng; sáng thì có quầng vàng và ba tia ở chóp, chừa ngọn lửa của đèn. */
+const post = (s, set, x, y, k, on) => [
+  on && [s.glow(x, y - 44 * k, 58 * k, '#FFE08A', 0.95), s.glow(x, y, 40 * k, '#FFE08A', 0.5, 9 * k)],
+  !on && s.glow(x, y - 30 * k, 46 * k, C.white, 0.5),
+  T(s, set, on ? 'light_pillar_on' : 'light_pillar_off', x, y, k),
+  on && [-52, 52].map((a) => line(x + Math.sin((a * Math.PI) / 180) * 18 * k, y - 44 * k - Math.cos((a * Math.PI) / 180) * 18 * k, x + Math.sin((a * Math.PI) / 180) * 27 * k, y - 44 * k - Math.cos((a * Math.PI) / 180) * 27 * k, '#FFF4C2', 3.5 * k)),
+  on && line(x, y - 67 * k, x, y - 76 * k, '#FFF4C2', 3.5 * k),
+];
+const role = (s, n, x, y, k = 1.1) => s.sprite(`tiles/props_quest/role_${n}.svg`, x, y, k, { ax: 32, ay: 32 });
+/** Ô bên phải của hình chia vai: nền đổi sắc và vạch chéo trắng viền mực. */
+const split = (s, tint) => [
+  poly([[262, -10], [500, -10], [500, 290], [218, 290]], tint, { sw: 0, op: 0.34 }),
+  line(262, -10, 218, 290, C.ink, 18), line(262, -10, 218, 290, C.white, 9),
+];
+const party = (s) => sparks(18, 37, C.gold, [[60, 10, 110, 90], [310, 10, 110, 90]]);
+const rails = (y) => [Array.from({ length: 18 }, (_, i) => rect(-6 + i * 28, y, 10, 26, C.wood, { sw: 2 })), rect(-10, y + 5, 500, 5, C.steelHi, { sw: 2 }), rect(-10, y + 18, 500, 5, C.steelHi, { sw: 2 })];
+const mineCart = (s, x, y, k) => [s.glow(x, y - 60 * k, 90 * k, '#9FE8FF', 0.7), s.sprite('tiles/props_quest/coop_mirror_cart.svg', x, y, k, { ax: 48, ay: 91 }), poly(star(x + 10 * k, y - 78 * k, 15 * k, 3 * k, 4), C.white, { sw: 0 })];
+const station = (s, x, y, k) => [s.glow(x + 6 * k, y - 40 * k, 40 * k, C.lime, 0.75), T(s, 'props_quest', 'stop_flag', x, y, k)];
+
+function coopMine1() {
+  const s = new Scene();
+  mineBack(s);
+  s.add(station(s, 318, 234, 1.5), station(s, 384, 234, 1.5), station(s, 450, 234, 1.5), rails(230));
+  s.add(mineCart(s, 158, 250, 1.6), [[72, 150], [66, 166]].map(([x, y]) => line(x - 26, y, x, y, C.white, 4, { op: 0.8 })));
+  // Đường vàng nhảy qua từng ga tới ga cuối.
+  s.add(trail('M232 128 Q276 70 318 118 Q350 70 384 118 Q414 72 440 108', 8), here(s, 450, 130, 0.95));
+  s.add(sua(s, 'run_side/02', 48, 264, 1.35), bo(s, 'run_side/02', 268, 264, 1.35), vignette(s));
+  return s;
+}
+function coopMine2() {
+  const s = new Scene();
+  mineBack(s);
+  s.add(split(s, '#7B3FE0'));
+  s.add(Q(s, 'switch_off', 204, 156, 1.05), Q(s, 'watch_off', 292, 156, 1.15));
+  s.add(s.glow(158, 206, 80, C.lime, 0.6), Q(s, 'switch_on', 158, 256, 1.7), s.glow(326, 190, 80, '#B79BFF', 0.7), Q(s, 'watch_on', 326, 254, 1.75));
+  s.add(bo(s, 'idle_side/00', 64, 260, 1.55), sua(s, 'block_side/02', 424, 260, 1.6, true), role(s, 'guide', 120, 58, 1.2), role(s, 'guard', 416, 58, 1.2));
+  s.add(vignette(s));
+  return s;
+}
+function coopMine3() {
+  const s = new Scene();
+  mineBack(s);
+  s.add(s.glow(240, 110, 240, '#FFE9A8', 0.7, 150), rays(240, 110, 28, '#FFF4C2', 0.26, 4, 50));
+  s.add(station(s, 148, 232, 1.5), station(s, 332, 232, 2.1), rails(230), mineCart(s, 240, 252, 1.9));
+  s.add(bo(s, 'levelup_down/05', 78, 262, 1.6), sua(s, 'levelup_down/05', 406, 262, 1.65), party(s), vignette(s));
+  return s;
+}
+
+/** Cầu đúng hình trong ván, nhìn từ trên: bờ xa, nước, cầu, bờ gần. */
+function bridgeBack(s, fixed) {
+  const M = 'tiles_mist_swamp';
+  s.add(rect(0, 0, W, H, s.grad([[0, '#0F3A44'], [1, '#3F8F86']])), ridge(56, 40, 46, 181, '#1C5458'));
+  for (const [x, h] of [[18, 60], [452, 62]]) s.add(line(x, 66, x + 4, 66 - h, '#12383C', 10), line(x + 2, 66 - h * 0.6, x + 26, 66 - h * 0.85, '#12383C', 5));
+  s.add(rect(-10, 62, W + 20, 44, s.grad([[0, '#6F8F5A'], [1, '#43603F']]), { sw: 3 }), rect(-10, 104, W + 20, 128, s.grad([[0, '#1F7468'], [1, '#0F4440']]), { sw: 3 }));
+  for (const [x, y, w] of [[40, 130, 46], [84, 172, 34], [20, 200, 40], [368, 126, 40], [404, 168, 52], [352, 200, 34]]) s.add(line(x, y, x + w, y, '#8FE8D0', 3.5, { op: 0.6 }));
+  s.add(rect(-10, 224, W + 20, 60, s.grad([[0, '#7FA064'], [1, '#3A5438']]), { sw: 3 }));
+  s.add(s.glow(240, 166, 130, fixed ? '#FFE08A' : C.cyan, 0.5, 90), s.sprite(`tiles/props_quest/coop_bridge_${fixed ? 'fixed' : 'broken'}.svg`, 240, 166, 2.55, { ax: 32, ay: 32 }));
+}
+function coopSwamp1() {
+  const s = new Scene();
+  bridgeBack(s, false);
+  // Hai mũi tên ép vào chỗ gãy: nối cầu lại. Bờ bên kia có cổng quái đang nhả quái.
+  const join = (y, d) => poly([[-10, -34], [10, -34], [10, -14], [24, -14], [0, 12], [-24, -14], [-10, -14]].map(([a, b]) => [240 + a * 1.15, y + b * d * 1.15]), C.cyan, { sw: 3.5 });
+  s.add(join(138, 1), join(196, -1));
+  s.add(s.glow(402, 70, 80, '#B04DFF', 0.9), s.sprite('sprites/props_echo/spawner_side/00.svg', 414, 112, 1.15), foe(s, 'creep_nam_dam', 'move_side/02', 346, 128, 1.1, true));
+  s.add(kem(s, 'run_side/02', 62, 262, 1.5), sua(s, 'run_side/02', 142, 266, 1.5), bo(s, 'run_side/02', 380, 264, 1.5, true), vignette(s));
+  return s;
+}
+function coopSwamp2() {
+  const s = new Scene(), M = 'tiles_mist_swamp';
+  swampBack(s);
+  s.add(rect(-10, 176, W + 20, 110, s.grad([[0, '#7FA064'], [1, '#2E4630']]), { sw: 3 }), split(s, '#3A1F8A'));
+  s.add(post(s, M, 148, 166, 1.15, false), post(s, M, 212, 166, 1.15, false), post(s, M, 170, 256, 2, true));
+  s.add(s.glow(324, 200, 90, C.cyan, 0.6), Q(s, 'latch_on', 322, 256, 1.75));
+  s.add(kem(s, 'attack_wand_side/03', 66, 260, 1.55), sua(s, 'attack_sword_side/01', 428, 260, 1.55, true), role(s, 'light', 120, 58, 1.2), role(s, 'guard', 416, 58, 1.2), vignette(s));
+  return s;
+}
+function coopSwamp3() {
+  const s = new Scene(), M = 'tiles_mist_swamp';
+  bridgeBack(s, true);
+  s.add(rays(240, 150, 28, '#FFF4C2', 0.2, 4, 110));
+  for (const x of [56, 128, 424]) s.add(post(s, M, x, 108, 1.35, true));
+  s.add(kem(s, 'levelup_down/05', 196, 236, 1.4), sua(s, 'levelup_down/05', 282, 240, 1.45), bo(s, 'levelup_down/05', 92, 264, 1.5), hero(s, 'alchemist_f', 'levelup_down/05', 388, 264, 1.5));
+  s.add(sparks(12, 37, C.gold, [[160, 8, 160, 50], [350, 120, 110, 90]]), vignette(s));
+  return s;
+}
+
+function citadelBack(s) {
+  const cog = (x, y, r, n, a = 0) => [poly(Array.from({ length: n }, (_, i) => [[-0.3, 0.82], [-0.2, 1], [0.2, 1], [0.3, 0.82]].map(([d, q]) => { const t = a + ((i + d) / n) * Math.PI * 2; return [x + Math.cos(t) * r * q, y + Math.sin(t) * r * q]; })).flat(), '#54434A', { sw: 3 }), circle(x, y, r * 0.4, '#2E2734', { sw: 3 })];
+  s.add(rect(0, 0, W, H, s.grad([[0, '#2A2436'], [0.6, '#7A5A4A'], [1, '#D9A06A']])), cog(36, 30, 56, 12), cog(446, 34, 60, 12, 0.1), rect(-10, 180, W + 20, 106, s.grad([[0, '#5A5266'], [1, '#221E2E']]), { sw: 3 }));
+}
+/** Khối tường đổi chỗ (shift_block của ván, kéo cao thành tường). `held`: đang được neo giữ, viền xanh lá. */
+const slab = (s, x, y, w, h, held) => [held && [s.glow(x + w / 2, y + h / 2, h * 0.75, C.lime, 0.6), rect(x - 6, y - 6, w + 12, h + 12, C.lime, { sw: 3 })], rect(x, y, w, h, '#8A5527', { sw: 3.5 }), rect(x, y, w, 20, '#C98A3C', { sw: 3 }), [0, 1, 2].map((i) => poly([[x + 4 + (i * w) / 3, y + 22], [x + 18 + (i * w) / 3, y + 22], [x + 4 + (i * w) / 3, y + 36]], C.gold, { sw: 0 }))];
+/** Điểm neo đúng hình trong ván: đĩa đồng, tám hạt; bật thì có vòng xanh lá toả ra. */
+const anchor = (s, x, y, r, on) => [
+  on && [s.glow(x, y, r * 3, C.lime, 0.7, r * 1.5), ellipse(x, y, r * 2.5, r * 1.15, C.lime, { op: 0.28 }), ellipse(x, y, r * 2.5, r * 1.15, 'none', { stroke: C.lime, sw: 5 })],
+  ellipse(x, y, r, r * 0.68, '#8A5426', { sw: 3.5 }), ellipse(x, y, r * 0.5, r * 0.34, on ? C.lime : '#3E4456', { sw: 3 }),
+  Array.from({ length: 8 }, (_, i) => { const a = (i / 8) * Math.PI * 2; return circle(x + Math.cos(a) * r * 1.12, y + Math.sin(a) * r * 0.76, r * 0.24, '#E0A060', { sw: 2.5 }); }),
+];
+function coopCitadel1() {
+  const s = new Scene();
+  citadelBack(s);
+  // Trái: neo đã bật, tường đứng yên (viền xanh lá), lối mở. Phải: tường còn trượt, neo chưa bật.
+  s.add(rect(156, 50, 78, 136, '#FFF4C2'), s.glow(195, 120, 90, '#FFF4C2', 0.9), poly([[156, 184], [234, 184], [262, 280], [128, 280]], s.grad([[0, '#FFF4C2', 0.8], [1, '#FFF4C2', 0]]), { sw: 0 }));
+  s.add(slab(s, 86, 46, 62, 138, true), slab(s, 242, 46, 62, 138, true));
+  s.add(slab(s, 372, 58, 66, 126, false), [[1, 72], [-1, 122]].map(([d, y]) => poly([[-10, 24], [-10, 0], [-23, 0], [0, -26], [23, 0], [10, 0], [10, 24]].map(([a, b]) => [405 + a, y + 26 + b * d]), C.cyan, { sw: 3 })));
+  s.add(anchor(s, 104, 236, 25, true), anchor(s, 410, 250, 22, false), here(s, 410, 226, 0.62));
+  s.add(sua(s, 'attack_sword_side/01', 40, 262, 1.45), kem(s, 'run_up/02', 196, 252, 1.3), bo(s, 'run_side/02', 318, 264, 1.45), vignette(s));
+  return s;
+}
+function coopCitadel2() {
+  const s = new Scene();
+  citadelBack(s);
+  s.add(split(s, '#1E7A4A'));
+  s.add(s.glow(164, 200, 90, C.gold, 0.7), Q(s, 'bar_on', 160, 254, 1.85));
+  s.add(Q(s, 'room_off', 300, 158, 1.1), Q(s, 'room_off', 364, 158, 1.1), s.glow(330, 200, 80, C.lime, 0.6), Q(s, 'room_on', 318, 258, 1.75));
+  s.add(sua(s, 'block_side/02', 60, 260, 1.6), bo(s, 'idle_side/00', 428, 260, 1.55, true), role(s, 'hold_door', 120, 58, 1.2), role(s, 'guide', 416, 58, 1.2), vignette(s));
+  return s;
+}
+function coopCitadel3() {
+  const s = new Scene();
+  citadelBack(s);
+  s.add(s.glow(240, 110, 240, '#FFE9A8', 0.8, 150), rays(240, 110, 28, '#FFF4C2', 0.26, 4, 60));
+  s.add(rect(176, 30, 128, 156, '#FFF4C2', { sw: 3 }), s.glow(240, 110, 110, C.white, 0.9), slab(s, 104, 36, 66, 148, true), slab(s, 310, 36, 66, 148, true));
+  s.add(poly([[176, 184], [304, 184], [360, 280], [120, 280]], s.grad([[0, '#FFF4C2', 0.85], [1, '#FFF4C2', 0]]), { sw: 0 }));
+  // Đủ ba mốc phòng.
+  s.add(Q(s, 'room_on', 54, 206, 1.5), Q(s, 'room_on', 240, 186, 1.5), Q(s, 'room_on', 424, 206, 1.5));
+  s.add(sua(s, 'levelup_down/05', 128, 262, 1.55), kem(s, 'levelup_down/05', 240, 266, 1.5), bo(s, 'levelup_down/05', 352, 262, 1.5), party(s), vignette(s));
+  return s;
+}
+
+function castleBack(s, y = 180) {
+  s.add(rect(0, 0, W / 2, H, s.grad([[0, '#F2A93C'], [1, '#FFF1C2']])), rect(W / 2, 0, W / 2, H, s.grad([[0, '#150F4A'], [1, '#5B46C8']])));
+  const r = rng(6);
+  for (let i = 0; i < 14; i++) s.add(circle(255 + r() * 220, r() * 90, 1 + r() * 1.3, C.white, { op: 0.85 }));
+  s.add(rect(-10, y, W + 20, H - y + 20, s.grad([[0, '#D5D4EA'], [1, '#6E6AA0']]), { sw: 3 }));
+}
+/** Gương xoay đúng hình trong ván: mặt tròn tối, kim, chấm đích xanh lá. `a` góc kim, `t` góc đích (độ, 0 = lên). */
+function dial(s, x, y, r, a, t) {
+  const on = a === t, at = (d, q) => [x + Math.sin((d * Math.PI) / 180) * q, y - Math.cos((d * Math.PI) / 180) * q], c = on ? C.lime : C.cyan;
+  return [on && s.glow(x, y, r * 2, C.lime, 0.9), circle(x, y, r + 5, C.ink), circle(x, y, r, on ? C.lime : '#8C97AD'), circle(x, y, r - 7, '#232A45', { sw: 2 }), line(x, y, ...at(a, r * 0.78), C.ink, r * 0.34), line(x, y, ...at(a, r * 0.78), c, r * 0.2), circle(x, y, r * 0.15, C.white, { sw: 2 }), circle(...at(t, r * 1.32), r * 0.24, C.lime, { sw: 3.5 })];
+}
+function coopCastle1() {
+  const s = new Scene();
+  castleBack(s, 96);
+  s.add(line(240, 98, 240, 280, C.ink, 2, { op: 0.25 }));
+  s.add(s.glow(244, 168, 120, C.cyan, 0.6), dial(s, 250, 186, 56, -90, 0));
+  // Mũi tên vàng: xoay kim tới chấm xanh.
+  const arc = 'M172 166 A80 80 0 0 1 208 116';
+  s.add(path(arc, 'none', { stroke: C.ink, sw: 19 }), path(arc, 'none', { stroke: C.gold, sw: 12 }), poly([[196, 93], [236, 102], [217, 138]], C.gold, { sw: 3.5 }));
+  s.add(dial(s, 414, 84, 32, 90, 90), dial(s, 414, 204, 32, 180, 0));
+  s.add(kem(s, 'attack_wand_side/03', 96, 260, 1.7), vignette(s));
+  return s;
+}
+function coopCastle2() {
+  const s = new Scene(), M = 'tiles_sun_moon_castle';
+  s.add(rect(0, 0, W, H, s.grad([[0, '#2A1F70'], [1, '#8A78E0']])), rect(-10, 180, W + 20, 110, s.grad([[0, '#D5D4EA'], [1, '#6E6AA0']]), { sw: 3 }), split(s, '#0B4A8A'));
+  s.add(post(s, M, 148, 170, 1.15, false), post(s, M, 212, 170, 1.15, false), post(s, M, 170, 256, 2, true));
+  s.add(s.glow(322, 200, 90, C.gold, 0.7), Q(s, 'bar_on', 326, 254, 1.85));
+  s.add(kem(s, 'attack_wand_side/03', 66, 260, 1.55), sua(s, 'block_side/02', 430, 260, 1.6, true), role(s, 'light', 120, 58, 1.2), role(s, 'hold_door', 416, 58, 1.2), vignette(s));
+  return s;
+}
+function coopCastle3() {
+  const s = new Scene(), M = 'tiles_sun_moon_castle';
+  castleBack(s);
+  s.add(s.glow(240, 120, 220, C.white, 0.85, 150), rays(240, 110, 28, C.white, 0.28, 9, 60));
+  s.add(rect(186, 54, 108, 142, '#FFF9E0'), s.glow(240, 130, 70, '#FFF4C2', 0.9), T(s, M, 'sun_gate_open', 240, 204, 2.9), rect(150, 30, 180, 24, '#F4F2FF', { sw: 3 }), circle(240, 42, 25, C.gold, { sw: 3 }), path('M240 17 A25 25 0 0 1 240 67 Z', '#3A2A9A', { sw: 3 }));
+  s.add(poly([[186, 196], [294, 196], [350, 280], [130, 280]], s.grad([[0, '#FFF9E0', 0.95], [1, '#FFF9E0', 0]]), { sw: 0 }), opens(240, 128, 4, 0.95));
+  s.add(Q(s, 'sun_on', 62, 226, 1.85), Q(s, 'moon_on', 418, 226, 1.85));
+  s.add(sua(s, 'levelup_down/05', 146, 262, 1.65), kem(s, 'levelup_down/05', 334, 262, 1.65), sparks(12, 41, C.gold, [[90, 60, 60, 60], [330, 60, 60, 60]]), vignette(s));
+  return s;
+}
+
 const ALL = {
   gate_card: gateCard, gate_step_1: gateStep1, gate_step_2: gateStep2, gate_step_3: gateStep3, region_forest: regionForest,
   story_card: storyCard, story_step_1: storyStep1, story_step_2: storyStep2, story_step_3: storyStep3,
   free_card: freeCard, free_step_1: freeStep1, free_step_2: freeStep2, free_step_3: freeStep3,
   coop_card: coopCard, coop_step_1: coopStep1, coop_step_2: coopStep2, coop_step_3: coopStep3,
   region_crystal_mine: regionMine, region_mist_swamp: regionSwamp, region_gear_citadel: regionGear, region_sun_moon_castle: regionCastle,
+  coop_mine_card: coopMineCard, coop_swamp_card: coopSwampCard, coop_citadel_card: coopCitadelCard, coop_castle_card: coopCastleCard,
+  coop_mine_step_1: coopMine1, coop_mine_step_2: coopMine2, coop_mine_step_3: coopMine3, coop_swamp_step_1: coopSwamp1, coop_swamp_step_2: coopSwamp2, coop_swamp_step_3: coopSwamp3,
+  coop_citadel_step_1: coopCitadel1, coop_citadel_step_2: coopCitadel2, coop_citadel_step_3: coopCitadel3, coop_castle_step_1: coopCastle1, coop_castle_step_2: coopCastle2, coop_castle_step_3: coopCastle3,
   lamp_card: lampCard, lamp_step_1: lampStep1, lamp_step_2: lampStep2, lamp_step_3: lampStep3,
 };
 // Thêm tên hình sau lệnh để chỉ dựng những hình đó.
