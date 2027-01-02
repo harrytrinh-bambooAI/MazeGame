@@ -1,0 +1,68 @@
+/* NGAN-GON-103 (#62): đầu khung, chip + bảng so, dòng bộ đứng yên; chỉ .dt-scroll cuộn; hàng nút dính đáy. */
+.detail.dt { display: flex; flex-direction: column; gap: 6px }
+.detail.dt > * { flex: none }
+.detail.dt > .dt-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 4px }
+.detail.dt > .dt-scroll.more { mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent) }
+.detail.dt > .dt-scroll > * { flex: none }
+.detail-col.pane > .detail.dt { overflow: hidden; gap: 6px; padding: 8px 10px 0 }
+
+.detail.dt .detail-head { display: flex; gap: 8px; align-items: center; min-height: 52px }
+.dt-ico { flex: none; width: 50px; height: 50px; box-sizing: border-box; display: grid; place-items: center; border: 2px solid var(--rc); border-radius: 12px }
+.detail.dt .detail-head .dt-ico .spark-wrap { zoom: 1 }
+.detail.dt .detail-title { min-width: 0 }
+.detail-col .detail.dt .detail-title h3 { font-family: var(--font-title); font-weight: 700; font-size: 18px; line-height: 1.15; margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+.detail-col .detail.dt .detail-title h3.long { font-size: 16px }
+.detail-col .detail.dt .detail-title p.muted.dt-sub { display: block; margin: 0; font-size: 12px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.dt-sub .rarity { font-size: 12px }
+.dt-sub .rarity .icon { vertical-align: -3px }
+
+.dt-top { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch }
+.dt-chip { flex: 1 0 126px; max-width: 126px; height: 44px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; border: 2px solid transparent; border-radius: 12px; font-weight: 800; font-size: 23px; white-space: nowrap }
+.dt-chip.big { font-size: 20px }
+.dt-chip.up { background: #9bff3c; color: #14122b }
+.dt-chip.down { background: #ff6b6b; color: #14122b }
+.dt-chip.same { background: #2f3566; color: #f4f1e8 }
+.dt-chip.no { background: #1c2045; border-color: currentColor }
+.dt-chip.no.up { color: #9bff3c }
+.dt-chip.no.down { color: #ff6b6b }
+.dt-chip i { border-left: 8px solid transparent; border-right: 8px solid transparent }
+.dt-chip.up i { border-bottom: 13px solid currentColor }
+.dt-chip.down i { border-top: 13px solid currentColor }
+.detail.dt .dt-top .eq-cmp { flex: 1 1 150px; min-width: 0; min-height: 44px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 2px; margin: 0; padding: 3px 8px; border-radius: 12px; background: #262a4c; font-size: 12px }
+.detail.dt .dt-top .eq-cmp-power { font-size: 14px; white-space: nowrap }
+.detail.dt .dt-top [data-testid='ec-can'].down { color: #ff6b6b }
+.dt-scroll .eq-cmp-set { font-size: 13px; display: flex; gap: 6px; align-items: center }
+
+.dt-set { min-height: 44px; width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 2px solid #2f3566; border-radius: 12px; background: #1c2045; color: #f4f1e8; font: inherit; font-size: 14px; cursor: pointer; white-space: nowrap; overflow: hidden }
+.dt-set b { font-size: 15px }
+.dt-set.open { border-color: #2de2ff }
+.dt-next { display: inline-flex; align-items: center; gap: 6px }
+.dt-tri { border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 11px solid #2de2ff }
+.dt-chev { margin-left: auto; width: 9px; height: 9px; border-right: 3px solid #2de2ff; border-bottom: 3px solid #2de2ff; transform: rotate(45deg); flex: none }
+.dt-set.open .dt-chev { transform: rotate(-135deg) }
+
+.detail-col .detail.dt .dt-scroll .stats-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; font-size: 12.5px; margin: 0 }
+.detail-col .detail.dt .dt-scroll .stats-list li { min-height: 19px; line-height: 19px }
+.detail-col .detail.dt .dt-scroll .stats-list b { font-size: 13px }
+@media (min-width: 860px) and (min-height: 501px) {
+  .detail-col .detail.dt .dt-scroll .stats-list { grid-template-columns: minmax(0, 1fr) }
+}
+
+/* #57: ngăn «Chạm một món» — rộng 342, từ dưới thanh đầu tới đáy bảng, không phủ tối, không xếp lại danh sách phía dưới. */
+.base-body.drawer-host { position: relative }
+.overlay.base .base-body.drawer-body { grid-template-columns: minmax(0, 1fr) }
+.overlay.base .base-body.drawer-body .list-col .item-list { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px }
+.overlay.base .base-body.drawer-body .item-list.shop-grid .item-line { min-height: 78px }
+.overlay.base .base-body > .detail-col.pane.drawer { position: absolute; top: 0; right: 0; bottom: 0; width: 342px; max-width: 100%; box-sizing: border-box; z-index: 5; display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden; background: #181b3c; border: 0; border-left: 2px solid #2de2ff; box-shadow: -26px 0 48px #000c; animation: sheet-in 0.18s ease-out }
+@media (prefers-reduced-motion: reduce) {
+  .overlay.base .base-body > .detail-col.pane.drawer { animation: none }
+}
+.drawer > .drawer-x { position: absolute; top: 8px; left: 8px; z-index: 2; width: 44px; height: 44px; min-height: 44px; padding: 0; background: #1c2045; border: 2px solid var(--line) }
+.drawer > .drawer-x:focus-visible, html[data-pad-nav] .drawer > .drawer-x:focus { border-color: #2de2ff }
+.drawer .detail.dt .detail-head { padding-left: 50px }
+.drawer .detail.split > .detail-scroll > h3 { min-height: 44px; padding-left: 50px }
+.detail-col.drawer > .detail.set-detail { padding-top: 60px }
+.drawer .detail.dt .actions { display: flex; flex-wrap: nowrap; gap: 6px }
+.drawer .detail.dt .actions .btn { flex: 1 1 auto; min-width: 0 }
+.drawer .detail.dt .actions.two .btn { flex-basis: 0 }
+.drawer .detail.dt .actions .btn.muted { white-space: normal }

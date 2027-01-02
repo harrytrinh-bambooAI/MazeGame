@@ -32,7 +32,7 @@ export function menuOpen(): boolean {
 }
 
 function visibleNav(): HTMLElement[] {
-  return [...document.querySelectorAll<HTMLElement>('[data-nav]:not([disabled])')].filter((e) => e.getClientRects().length > 0);
+  return [...document.querySelectorAll<HTMLElement>('[data-nav]:not([disabled])')].filter((e) => e.getClientRects().length > 0 && !e.closest('[inert]'));
 }
 
 function key(target: Element, k: string) {
