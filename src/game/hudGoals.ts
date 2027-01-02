@@ -48,3 +48,5 @@ export function questSummary(qs: QuestChip[]): string {
 }
 
 export const villageObjective = (gateName: string | undefined) => (gateName ? `Làng Đom Đóm · đi theo lối sáng tới cổng ${gateName}` : 'Làng Đom Đóm');
+/** Thẻ thu gọn quá 2 dòng: bỏ phần đầu của chính câu trên để tên cổng hiện trọn (K-260101-393). Loa vẫn đọc câu đầy đủ. */
+export const villageObjectiveShort = (gateName: string | undefined) => (gateName ? `Lối sáng tới cổng ${gateName}` : undefined);

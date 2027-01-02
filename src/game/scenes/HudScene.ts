@@ -21,7 +21,7 @@ import { mapFull, type MapLive } from '@/app/mapFullApi';
 import { buildMapScreen } from '../mapScreen';
 import { quickObjective, raceKindOf } from '@/domain/race';
 import { pathRegions, playingStage } from '@/domain/story/journeyView';
-import { goalIcons, villageObjective, questChips, questSummary, quizIcons } from '../hudGoals';
+import { goalIcons, villageObjective, villageObjectiveShort, questChips, questSummary, quizIcons } from '../hudGoals';
 import { questKeyText, regionKeyName } from '@/domain/regionKeys';
 import { questBoard, QUEST_REGION_ICON, type QuestBoardStory } from '@/app/questBoardApi';
 import { charPanel } from '@/app/charPanelApi';
@@ -2189,6 +2189,14 @@ export class HudScene extends Phaser.Scene {
     this.hintGfx.clear();
   }
 
+  /** Thẻ thu gọn: tối đa 2 dòng. Có câu ngắn (Làng) thì dùng nó trước khi phải cắt «…». */
+  private setFoldedGoal(full: string, short?: string) {
+    this.objective.setText(full);
+    if (short && this.objective.getWrappedText().length > 2) this.objective.setText(short);
+    const wl = this.objective.getWrappedText();
+    if (wl.length > 2) this.objective.setText(`${wl[0]}\n${wl[1]!.replace(/\s*\S?$/, '')}…`);
+  }
+
   private plazaShown = false;
   private useName: string | null = null;
   /** Đứng sát bệ thì nút Dùng mang tên «Chọn cổng» (LANG-NEN-5-VUNG-103 mục 5). */
@@ -2375,11 +2383,9 @@ export class HudScene extends Phaser.Scene {
     this.goalRow.setVisible(full).setFontSize(fs1).setText(full ? iconsLine : '');
     if (full) {
       this.objective.setFontSize(14 * os).setLineSpacing(-6).setWordWrapWidth(this.objW - 2 * pad);
-      this.objective.setText(open || more === 0 ? lines.join('\n') : lines[0]!);
-      if (!open) {
-        const wl = this.objective.getWrappedText();
-        if (wl.length > 2) this.objective.setText(`${wl[0]}\n${wl[1]!.replace(/\s*\S?$/, '')}…`);
-      }
+      const short = gate !== undefined ? villageObjectiveShort(this.app.content.regionById.get(gate ?? '')?.name) : undefined;
+      if (open && more > 0) this.objective.setText(lines.join('\n'));
+      else this.setFoldedGoal(lines[0]!, short); // thu gọn, hoặc không có dòng nào để mở
     } else {
       this.objective.setFontSize(fs1).setLineSpacing(6).setWordWrapWidth(this.objW - 2 * pad);
       this.objective.setText(open || more === 0 ? lines.join('\n') : `${lines[0]}  ${sum}${trial ? ' 📜' : ''}`);

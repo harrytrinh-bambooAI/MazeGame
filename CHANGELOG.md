@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Làng (bản 1.0.3): thẻ nhiệm vụ khi thu gọn hiện trọn tên cổng cần tới, không còn bị cắt «…» (K-260101-393).
 - Thêm bài kiểm trình duyệt cho Làng mới và sáu ca hai ô vật phẩm (chưa chạy, chờ máy nhẹ).
 - Sửa: bán món từ ngăn chi tiết xong thì ngăn đóng, không còn hiện món đã bán với nút «Mặc vào» / «Bán».
 - Sửa: thẻ phòng trong danh sách và hình nhỏ «Về đội» vẽ đúng bé đang mang nghề (thẻ phòng cần cập nhật máy chủ phòng).
