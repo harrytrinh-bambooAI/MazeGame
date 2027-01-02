@@ -1,9 +1,9 @@
 # TC · 1.0.3 bổ sung: Phép Kích Phép tầng 3 và nhận bản lưu
-Phiên bản: v1.01 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-434 · trạng thái: chờ QC lead duyệt; chưa chạy ca nào
+Phiên bản: v1.02 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-434 · trạng thái: chờ QC lead duyệt; chưa chạy ca nào
 
 Nguồn: `.claude/review/K-317.md` (đề xuất `threshold: 2` cho tầng 3; thẻ 431 đang làm, chưa thấy commit và chưa có PD: ca 1-x là **TẠM**), `.claude/review/K-416.md` V-2 (thẻ 419).
 
-**14 ca** · CHẶN 14 (90 phút, chưa đo). Cột AC ghi mã bản soát vì chưa có AC.
+**16 ca** · CHẶN 16 (101 phút, chưa đo). Cột AC ghi mã bản soát vì chưa có AC.
 
 ## 1. Phép Kích Phép tầng 3
 
@@ -34,8 +34,11 @@ Nguồn: `.claude/review/K-317.md` (đề xuất `threshold: 2` cho tầng 3; th
 | TC-103W-1-1 | AC-101-6-10 · PD-1218 | 2 máy, relay cục bộ + proxy rút mạng; khách rớt đúng lúc đội thắng; đội trưởng đã «Về làng» | cắm lại trong 150 s | màn thắng cũ đóng, khách về Làng, không kẹt; thưởng ván thắng đúng một lần | TB | High | Nhiều máy | 8 | CHẶN |
 | TC-103W-1-2 | AC-101-6-10 · PD-1218 | 2 máy, relay cục bộ + proxy rút mạng; khách rớt đúng lúc đội thắng; đội trưởng đã sang ván mới | cắm lại trong 150 s; chạm «↩ Về đội» | màn thắng cũ đóng, khách ở Làng có «↩ Về đội»; chạm thì vào giữa ván, đúng ghế; thưởng ván cũ đúng một lần | TB | High | Nhiều máy | 8 | CHẶN |
 | TC-103W-1-3 | AC-101-6-10 · PD-1022 | 2 máy, relay cục bộ + proxy rút mạng; khách rớt đúng lúc đội thắng; (a) đội trưởng còn ở màn thắng, (b) đã sang ván mới | cắm lại sau hơn 150 s | không bù thưởng, không kẹt: nút 🚪 / Làng dùng được, không có «↩ Về đội» sống mãi; đồ, vàng đã có trước còn nguyên | TB | High | Nhiều máy | 10 | CHẶN |
-| TC-103W-1-4 | AC-101-6-10 · PD-1192 · TẠM | 2 máy, relay cục bộ + proxy rút mạng; khách rớt đúng lúc đội thắng; đội trưởng rời màn thắng bằng đường khác: (a) bấm 🚪, (b) đóng app | cắm lại khách; chờ tới 170 s | khách không kẹt: 🚪 luôn bấm được; còn một mình trong phòng thì thành đội trưởng, có nút đi tiếp (PD-1192). Giới hạn Dev ghi ở K-466: khách có thể vẫn chờ; ghi hành vi thật, chờ Mia chốt | TB | High | Nhiều máy | 12 | CHẶN |
+| TC-103W-1-4 | AC-101-6-12 · PD-1228 · TẠM | 2 máy, relay cục bộ + proxy rút mạng; khách rớt đúng lúc đội thắng; đội trưởng rời màn thắng không qua «Về làng», không vào ván: (a) đóng app, (b) rời phòng (chỉ dựng được ở tầng đơn vị: đội trưởng không có nút 🚪 ở màn thắng, chỉ khách có) | cắm lại khách; chờ tới 170 s; khách bấm 🚪 | khách được phép vẫn chờ; 🚪 của khách luôn bấm được, bấm thì về Làng; được lên đội trưởng (PD-1192) thì có nút đi tiếp; không treo, không lỗi. Thưởng: ca W-1-6 | TB | High | Nhiều máy | 12 | CHẶN |
+| TC-103W-1-5 | AC-101-6-10 · PD-1218 · K-466-BEN F-1 | 2 máy, relay cục bộ + proxy rút mạng; khách **đã đứng ở màn thắng** («⏳ Chờ đội trưởng») rồi mới rớt mạng; đội trưởng «Về làng» khi khách vắng | cắm lại sau 5 s; lặp với 100 s | màn thắng cũ đóng, khách về Làng, không còn «⏳ Chờ đội trưởng»; đội trưởng mở ván kế thì khách vào được; thưởng không cộng lần hai | TB | High | Nhiều máy | 10 | CHẶN |
+| TC-103W-1-6 | AC-101-6-12 · PD-1022 | 2 máy; mạng khách chết trước khi thưởng tới, đội thắng, đội trưởng rời (đóng app, hoặc rời phòng); đối chứng: thưởng tới trước khi rớt, và đội trưởng không rời | cắm lại khách; đọc sổ thưởng, đóng mở lại game | khách nhận thưởng ván vừa thắng đúng một lần (không 0, không 2) ở mọi nhánh | VM | High | Đơn vị | 1 | CHẶN |
 
 ## Lịch sử
 - v1.00 · 2027-01-02 · (QC) June · bản đầu, K-260101-434.
 - v1.01 (2027-01-03, K-260101-487, June): +4 ca W (PD-1218); S-2-2, S-2-3: chỉ cho phép đúng dòng 409, bé A nhận bản sau khi nhập lại ID.
+- v1.02 (2027-01-03, K-260101-495, June): W-1-4 theo AC-101-6-12 (chỉ khách có 🚪), tách thưởng sang W-1-6; +W-1-5 (K-466-BEN F-1).

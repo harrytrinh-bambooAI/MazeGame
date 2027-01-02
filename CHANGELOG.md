@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Sửa ca kiểm màn thắng khi đội trưởng rời và bệ, cổng ở Làng.
 - Cập nhật ca kiểm khi bạn mất mạng đúng lúc đội thắng rồi vào lại.
 - Thêm ca kiểm khi bé bị máy khác lấy chỗ, vào ván đội và lùi bản.
 - Thêm ca kiểm nhập lại ID, gói lưu lớn và máy bản cũ ghi đè cho 1.0.3.
