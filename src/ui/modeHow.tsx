@@ -66,6 +66,9 @@ export function SayButton({ lines, onSay, onMuted }: { lines: string[]; onSay: (
 /** Câu của vùng: tên rồi câu, mỗi câu một tệp giọng. Làng không có câu riêng: giữ câu cũ. */
 export const regionLines = (r: RegionDef) => [r.name, r.modeLine ?? r.blurb];
 
+/** Câu đọc của một trò: nhiệm vụ đội mang tên rồi câu (`coopFace`), trò khác chỉ câu. */
+export const modeLines = (m: ModeDef & { say?: readonly string[] }): string[] => (m.say ? [...m.say] : [m.line]);
+
 /** Mở / đóng màn phóng to. Đóng thì đưa focus về chỗ đã mở (lúc màn mở, phần dưới bị ẩn nên trình duyệt đã bỏ focus). */
 export function useZoom<T>(back: string) {
   const [zoom, setZoom] = useState<T | null>(null);
@@ -100,7 +103,7 @@ const steps = (mode: ModeDef) =>
 export function ModeHow({ mode, onSay, onZoom }: { mode: ModeDef; onSay: () => void; onZoom: () => void }) {
   return (
     <>
-      <SayButton lines={[mode.line]} onSay={onSay} onMuted={onZoom} />
+      <SayButton lines={modeLines(mode)} onSay={onSay} onMuted={onZoom} />
       <button type="button" data-nav class="mp-steps" data-testid="mode-how" aria-label="Xem to cách chơi" onClick={onZoom}>
         {steps(mode)}
       </button>
@@ -113,7 +116,7 @@ export function ModeHow({ mode, onSay, onZoom }: { mode: ModeDef; onSay: () => v
 export function ModeZoom({ mode, region, readAloud, onClose }: { mode: ModeDef; region?: RegionDef | null; readAloud: boolean; onClose: () => void }) {
   const place = mode.region && region ? regionLines(region) : [];
   const art = mode.region ? region?.modeArt : undefined;
-  const lines = [mode.line, ...place];
+  const lines = [...modeLines(mode), ...place];
   const stop = useRef(() => {});
   const say = () => {
     stop.current();
@@ -165,7 +168,7 @@ export function ModeBoard({ readAloud, region, onPick, ...picker }: ModePickerPr
   const stop = useRef(() => {});
   const say = (m: ModeDef) => {
     stop.current();
-    stop.current = sayLines([m.line]);
+    stop.current = sayLines(modeLines(m));
   };
   useEffect(() => () => stop.current(), []);
   const shown = appModes(picker.modes, picker.on);

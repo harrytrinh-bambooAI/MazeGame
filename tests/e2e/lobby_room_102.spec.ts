@@ -214,10 +214,11 @@ test('M7 · 4-4 · M8 · 5-9: trò tối thiểu 1 thì một bé bấm 🚀 và
   expect(A.errors).toEqual([]);
 });
 
-test('M7 · 4-5: 4 bé chọn 🔦 (tối đa 3): thẻ vẫn chọn được, ván 3 bé, bé ở lại thấy ⏳ và nghe M10', async ({ browser }) => {
+test('M7 · 4-5: 4 bé chọn trò tối đa 3: thẻ vẫn chọn được, ván 3 bé, bé ở lại thấy ⏳ và nghe M10; 🔦 nay nhận cả 4 (PD-1099)', async ({ browser }) => {
   test.setTimeout(600_000);
   const q = '&coop&party=6';
-  const A = await player(browser, 'Bơ', { query: q });
+  const few = fakeMode({ min: 2, peer: null }); // trò giả tối đa 3: không trò đã mở nào còn trần 3
+  const A = await player(browser, 'Bơ', { query: q, before: few });
   const code = await create(A.page);
   // Hai bé giả (LanSession thật, không vẽ) trong trang đội trưởng, rồi một máy thật vào sau cùng.
   await A.page.evaluate(
@@ -238,21 +239,22 @@ test('M7 · 4-5: 4 bé chọn 🔦 (tối đa 3): thẻ vẫn chọn được, v
     },
     { port: relay.port, code },
   );
-  const B = await player(browser, 'Sữa', { query: q });
+  const B = await player(browser, 'Sữa', { query: q, before: few });
   await spy(B.page);
   await join(B.page, code);
   await expect(A.page.locator('[data-testid^="member-status-"]')).toHaveCount(4, { timeout: 30_000 });
   await A.page.getByTestId('lobby-pick').tap();
-  const coop = A.page.getByTestId('mode-card-coop');
-  await expect(coop.locator('.mp-n')).toHaveClass(/over/);
-  await expect(coop.locator('.mp-n')).toContainText('⏳');
+  const thu = A.page.getByTestId('mode-card-thu');
+  await expect(thu.locator('.mp-n')).toHaveClass(/over/);
+  await expect(thu.locator('.mp-n')).toContainText('⏳');
+  await expect(A.page.getByTestId('mode-card-coop').locator('.mp-n')).not.toHaveClass(/over/);
   await expect(A.page.getByTestId('mode-card-free').locator('.mp-n')).not.toHaveClass(/over/);
-  await coop.tap();
+  await thu.tap();
   await shot(A.page, 'm7_qua-so-be');
   await fits(A.page, 'quá số bé');
   await A.page.getByTestId('mode-ok').tap();
-  await expect(A.page.getByTestId('lobby-pick')).toHaveAttribute('data-mode', 'coop');
-  await expect(B.page.getByTestId('lobby-follow')).toHaveAttribute('data-pick', 'coop', { timeout: 10_000 });
+  await expect(A.page.getByTestId('lobby-pick')).toHaveAttribute('data-mode', 'thu');
+  await expect(B.page.getByTestId('lobby-follow')).toHaveAttribute('data-pick', 'thu', { timeout: 10_000 });
   await A.page.getByTestId('lobby-start').tap();
   await A.page.waitForFunction(() => window.__mca?.party()?.heroes.length === 3, undefined, { timeout: 120_000 });
   const chip = B.page.getByTestId('wait-village');
