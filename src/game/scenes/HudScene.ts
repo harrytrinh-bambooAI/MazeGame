@@ -411,7 +411,7 @@ export class HudScene extends Phaser.Scene {
     // `clock` (vòng ngày/đêm), `mob-level` (chip 👾), `team-card` (thẻ đội), `machine-gauge` (đồng hồ cỗ máy), `machine-gauge-tip` (hộp giải thích).
     const domRoot = document.createElement('div');
     domRoot.dataset['testid'] = 'hud-dom';
-    domRoot.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;z-index:8;pointer-events:none';
+    domRoot.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;pointer-events:none';
     const tipEl = document.createElement('div');
     tipEl.dataset['testid'] = 'machine-gauge-tip';
     tipEl.setAttribute('role', 'status');
@@ -453,7 +453,10 @@ export class HudScene extends Phaser.Scene {
     const mobEl = hitBtn('mob-level');
     const gaugeBtn = hitBtn('machine-gauge');
     domRoot.append(tipEl);
-    document.body.append(domRoot);
+    // Lớp này đứng ngay TRƯỚC #ui (không z-index): mọi cửa sổ DOM (đổi đồ, thẻ bạn, balo…) luôn nằm trên, nút ẩn không nuốt chạm (K-260101-225).
+    const ui = document.getElementById('ui');
+    if (ui) ui.before(domRoot);
+    else document.body.append(domRoot);
     this.hudDom = { clock: clockEl, mob: mobEl, gauge: gaugeBtn, cards: [], tip: tipEl, root: domRoot, show, hitBtn };
     this.tipUntil = 0;
     clockEl.addEventListener('click', () => this.ringAt && show(clockEl, this.toCss(this.ringAt.x - this.ringAt.r, this.ringAt.y - this.ringAt.r, this.ringAt.r * 2, this.ringAt.r * 2), this.clockLabel, '#8f96d8'));
@@ -469,7 +472,7 @@ export class HudScene extends Phaser.Scene {
       if (!tipEl.hidden && !(e.target instanceof HTMLElement && e.target.closest('[data-testid="hud-dom"]'))) closeTip();
     };
     addEventListener('pointerdown', tipAway, true);
-    // Có bảng DOM che màn chơi (Hành trình, Balo, Cài đặt, Tạm dừng, hội thoại…): lớp nút HUD (z-index 8) không được nằm trên nút ◀ / ✖ của bảng (K-251230-463).
+    // Có bảng DOM che màn chơi (Hành trình, Balo, Cài đặt, Tạm dừng, hội thoại…): lớp nút HUD không được nằm trên nút ◀ / ✖ của bảng (K-251230-463).
     const syncCover = () => {
       const st = this.app.store.get();
       domRoot.style.visibility = st.screen === 'playing' && !st.dialogue && !st.tutorial ? '' : 'hidden';

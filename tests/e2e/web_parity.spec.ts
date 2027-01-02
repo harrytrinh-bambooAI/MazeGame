@@ -139,7 +139,7 @@ for (const vp of PHONE) {
     await clusterOk(page, vp);
     expect(await page.locator('.tj-hint').isVisible()).toBe(true);
     expect(await page.locator('.tb-kb:visible').count()).toBe(0);
-    expect(await keyText(page, 'touch-j')).toBe('J');
+    expect(await keyText(page, 'touch-j')).toBe(''); // PD-562 (e54596c9): cảm ứng không in J/K/L/␣
     await page.screenshot({ path: `Docs/qa/web-parity/${vp.id}-maze-touch.png` });
     expect(errors).toEqual([]);
     await close();
