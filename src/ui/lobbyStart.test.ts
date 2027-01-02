@@ -52,11 +52,11 @@ async function starterOf(cls: 'alchemist' | 'assassin' | 'beastmaster', guestFla
   const char = { id: 'c1', name: 'Bong', classId: cls, gender: 'm', level: 10, updatedAt: 1, unlockedRegions: [], flags: {} };
   const state = { characters: [char], settings: { internetPlay: true } };
   const app = {
+    collectLate: async () => {},
     content: getContent(),
     newMazeId: () => 'gen:forest:x',
     store: { get: () => state, subscribe: () => () => {} },
     lobbySess: { kind: 'internet' },
-    collectLate: async () => {},
     takeLobbySession: () => host,
     service: { openCharacter: async () => {}, view: () => ({ character: char, items: new Map() }) },
     coop: false,
