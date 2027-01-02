@@ -464,11 +464,14 @@ registerQuestLogic('st_together', {
       return true;
     }
     const vals = (q.vals ??= {});
-    vals[`p${c.seat}`] = c.time + 1; // +1: 0 = chưa gạt
+    // Gương Nhật Nguyệt (AC-103N-2-5): hai bé khác nhau VÀ hai đĩa khác nhau — dấu của đĩa thứ hai mang số âm.
+    const discs = q.storyId === 'coop_castle';
+    const sign = discs && spawn.id !== ctx.nodesOf?.(q)[0] ? -1 : 1;
+    vals[`p${c.seat}`] = sign * (c.time + 1); // +1: 0 = chưa gạt
     const win = Math.max(TOGETHER_MIN_MS, q.windowMs ?? 0);
-    let n = 0;
-    for (const k of Object.keys(vals)) if (k[0] === 'p' && c.time + 1 - vals[k]! <= win) n++;
-    q.progress = Math.min(n, q.target);
+    const live = Object.entries(vals).filter(([k, v]) => k[0] === 'p' && c.time + 1 - Math.abs(v) <= win);
+    // Mỗi bé chỉ giữ một dấu (lần gạt mới nhất), nên đếm số đĩa khác nhau cũng là đếm bé khác nhau.
+    q.progress = Math.min(discs ? new Set(live.map(([, v]) => v < 0)).size : live.length, q.target);
     if (q.progress >= q.target) for (const id of ctx.nodesOf?.(q) ?? []) ctx.done.add(id);
     return true;
   },

@@ -5,6 +5,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 ## [Chưa phát hành]
 - Hình mới và mẫu thiết kế cho Làng (bản 1.0.3): 12 biển khu, thảm màu mỗi khu, lối sáng dẫn tới cổng (hình đã sẵn, chưa nối vào game) (K-260101-298, #60).
 - Mẫu thiết kế (bản 1.0.3): vàng và đồ bay vào ô vàng, nút Balo thay cho chữ; lên cấp có vòng sáng trên nhân vật và số cấp to (chưa nối vào game) (K-260101-298, #63).
+- Nội bộ (bản 1.0.3): viết bài trình duyệt cho «Xe Mỏ Hộ Tống» (một máy, hai máy, tải lại, vào giữa ván, đổi đội trưởng, đứt mạng lúc xong, máy bản cũ); chưa chạy trên trình duyệt (K-260101-313, N14).
+- «Gương Nhật Nguyệt» (bản 1.0.3): phải là hai bạn gạt hai đĩa khác nhau; hai bạn cùng gạt một đĩa thì chưa xong (K-260101-313).
 - Nội bộ (bản 1.0.3): bài luật cho nhiệm vụ đội «Gương Nhật Nguyệt» (1 tới 6 bé, hai đĩa trong 1,5 giây với hai bé bất kỳ, đổi đội trưởng lúc đang gạt dở, bạn rớt ở mọi bước, cỡ tin mạng) (K-260101-309, N11).
 - Nội bộ (bản 1.0.3): bài luật cho hai nhiệm vụ đội «Cầu Gãy» và «Tường Đổi Chỗ» (1 tới 6 bé, bạn rớt ở mọi bước, ngã, tường đã neo thấy đúng trên máy vào sau, cỡ tin mạng) (K-260101-309, N10).
 - Nhiệm vụ đội ba vùng và Xe Mỏ (bản 1.0.3): chạm vào vật của vai bạn thì vật rung nhẹ trên máy của mình; tắt khi bật giảm chuyển động (K-260101-309, N8).
