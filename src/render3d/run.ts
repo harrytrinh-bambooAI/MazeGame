@@ -372,7 +372,11 @@ export class Render3dRun {
         if (ev.absorbed === 0) fx.number(ev.x, ev.y, `Khiên +${ev.amount}`, '#2DE2FF');
         break;
       case 'enemyHit': {
-        fx.number(ev.x, ev.y, String(ev.damage), ev.killed ? '#FFD23F' : '#FFFFFF', ev.killed);
+        // AC-103E-2-3: đòn có hệ → ▲ chữ to / ▽ chữ xám. Bản 3D chưa có lớp tiếng trúng đòn.
+        const foe = ev.el ? w.enemies.find((e) => e.uid === ev.uid) : undefined;
+        const adv = foe ? Math.sign(w.elementMul(ev.el, foe) - 1) : 0;
+        const sign = adv > 0 ? '▲' : adv < 0 ? '▽' : '';
+        fx.number(ev.x, ev.y, `${sign}${ev.damage}`, adv < 0 ? '#9AA0B5' : ev.killed ? '#FFD23F' : '#FFFFFF', ev.killed || adv > 0, adv !== 0 && fx.reduceMotion);
         const eng = ev.eng && app.character ? engineStyleOf(app.content, app.character.classId, app.character.flags) : null;
         if (eng && eng.tier >= 4) this.engineT4(ev.x, ev.y, eng);
         else fx.burst(ev.x, ev.y, PAL.cyan, 8, 4);

@@ -22,14 +22,16 @@ export type SfxCue =
   | 'win'
   | 'rescued'
   | 'charge'
-  | 'sparkle';
+  | 'sparkle'
+  | 'elemUp'
+  | 'elemDown';
 
 export type SfxCategory = 'attack' | 'hit' | 'pickup' | 'warning';
 
 /** 4 nhóm của AUD-03 → tiếng thuộc nhóm. */
 export const SFX_CATEGORY: Record<SfxCategory, readonly SfxCue[]> = {
   attack: ['swing', 'shoot'],
-  hit: ['hit', 'clang'],
+  hit: ['hit', 'clang', 'elemUp', 'elemDown'],
   pickup: ['coin', 'key', 'chest', 'heal', 'charge'],
   warning: ['telegraph', 'hurt'],
 };

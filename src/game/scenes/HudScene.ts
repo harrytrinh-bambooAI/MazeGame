@@ -35,6 +35,7 @@ import { frameSource } from '../assets/AssetLoader';
 import { domIcon } from '@/assets/iconFrames';
 import { PAIR_PORTRAITS } from '@/assets/pairs';
 import { BUFFS, BUFF_IDS, type BuffId } from '@/sim/buffs';
+import { ELEMENT_ICON } from '../view/elementMarks';
 import { BUFF_LABEL, buffTexKey, ensureBuffTextures } from '../view/buffIcons';
 import { roleMarkOf } from '../view/roleMark';
 import { propIcon } from '../view/propIcon';
@@ -1885,6 +1886,7 @@ export class HudScene extends Phaser.Scene {
       const sk = h.skills[key];
       const label = slot.list[2] as Phaser.GameObjects.Text;
       const advT = slot.getData('adv') as Phaser.GameObjects.Text;
+      const el = this.slotElement(slot, w.elements ? sk?.element : undefined);
       const adv: -1 | 0 | 1 = sk && aim ? (Math.sign(w.elementMul(sk.element, aim) - 1) as -1 | 0 | 1) : 0;
       advT.setText(adv > 0 ? '▲' : adv < 0 ? '▽' : '');
       if (!sk) {
@@ -1903,7 +1905,7 @@ export class HudScene extends Phaser.Scene {
       slot.setAlpha(adv < 0 ? 0.5 : h.mana < h.skillCost(sk) ? 0.6 : 1);
       if (left > 0) label.setData('want', null).setText(`${(left / 1000).toFixed(1).replace('.', ',')}s`);
       else this.fitLabel(label, sk.name.split(' ·')[0]!, ` · ${h.skillCost(sk)}`);
-      tv?.setSlot(key, { label: left > 0 ? `${(left / 1000).toFixed(1).replace('.', ',')}s` : sk.name.split(' ·')[0]!, icon: tv ? this.iconFrame(iconId) : null, cd: left > 0 ? left / Math.max(1, h.skillCooldown(sk)) : 0, dim: h.mana < h.skillCost(sk), locked: false, adv });
+      tv?.setSlot(key, { label: left > 0 ? `${(left / 1000).toFixed(1).replace('.', ',')}s` : sk.name.split(' ·')[0]!, icon: tv ? this.iconFrame(iconId) : null, cd: left > 0 ? left / Math.max(1, h.skillCooldown(sk)) : 0, dim: h.mana < h.skillCost(sk), locked: false, adv, el });
       if (left > 0 && !this.touchOn) g.fillStyle(0x000000, 0.55).slice(slot.x, slot.y, 30, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (left / Math.max(1, h.skillCooldown(sk)))).fillPath();
     }
   }
@@ -1921,6 +1923,21 @@ export class HudScene extends Phaser.Scene {
       n = n.slice(0, -1).trimEnd();
       label.setText(`${n}…`);
     }
+  }
+
+  /** AC-103E-2-2: hình hệ ở góc trên trái ô chiêu; ▲ / ▽ dời xuống mép trái. Không hệ (hoặc ván tắt hệ) → ô y như cũ. */
+  private slotElement(slot: Phaser.GameObjects.Container, element: string | undefined): string {
+    const icon = (element && ELEMENT_ICON[element]) || '';
+    let t = slot.getData('el') as Phaser.GameObjects.Text | undefined;
+    if (!t) {
+      if (!icon) return '';
+      t = this.text(-24, -26, 15, '#FFFFFF').setOrigin(0.5);
+      slot.add(t); // cuối danh sách → list[1]/list[2] (phím/nhãn) giữ nguyên chỉ số
+      slot.setData('el', t);
+      (slot.getData('adv') as Phaser.GameObjects.Text).setPosition(-28, 2);
+    }
+    t.setText(icon);
+    return icon;
   }
 
   private skillSlot(x: number, y: number, key: string, label: string, enabled: boolean) {
