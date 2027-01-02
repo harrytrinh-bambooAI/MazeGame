@@ -5,8 +5,9 @@ import { skinFlag, skinFailed, skinsOfRegion, skinUnlocked } from '@/domain/mapS
 import { bossLine } from '@/domain/lockLines';
 import { useStore } from './hooks';
 import { showLock } from './lockNote';
+import { RegionBadge } from './regionBadge';
 
-const REGION_ICON: Record<string, string> = { village: '🏠', forest: '🌲', crystal_mine: '💎', mist_swamp: '🌫️', gear_citadel: '⚙️', sun_moon_castle: '🏰' };
+const REGION_ICON: Record<string, string> = { village: '🏠', forest: '🌲', crystal_mine: '💎', mist_swamp: '🍄', gear_citadel: '⚙️', sun_moon_castle: '🏰' };
 
 export function MapSkinTab({ app }: { app: App }) {
   useStore(app.store, (s) => s.rev);
@@ -27,7 +28,7 @@ export function MapSkinTab({ app }: { app: App }) {
       <div class="ms-regions" role="tablist" aria-label="Vùng">
         {app.content.regions.map((r) => (
           <button key={r.id} class={`chip ms-region ${r.id === region ? 'selected' : ''}`} role="tab" aria-selected={r.id === region} aria-label={`Vùng ${r.name}`} data-nav data-testid={`mapskin-region-${r.id}`} onClick={() => setRegion(r.id)}>
-            <span aria-hidden="true">{REGION_ICON[r.id] ?? '🗺️'}</span>
+            <RegionBadge region={r.id} icon={REGION_ICON[r.id] ?? '🗺️'} size={34} />
           </button>
         ))}
       </div>
