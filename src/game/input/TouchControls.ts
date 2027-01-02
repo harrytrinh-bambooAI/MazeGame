@@ -82,6 +82,9 @@ const ITEM_LOOK: Record<SlotItem, { atlas: string; frame: string; label: string 
   bubble_shield: { atlas: 'icons_items', frame: 'bubble_shield', label: 'Khiên bong bóng' },
 };
 
+/** Khoảng cách đáy màn của bảng chọn khi nút cảm ứng tắt (CSS px). */
+const PICK_ALONE_BOTTOM = 120;
+
 function union(rs: Rect[]): Rect {
   const x0 = Math.min(...rs.map((r) => r.x));
   const y0 = Math.min(...rs.map((r) => r.y));
@@ -110,6 +113,8 @@ export class TouchControls {
   private pickCur: SlotItem = 'hp_potion';
   private slotItems: Slots | null = null;
   private itemHeld = false;
+  /** «Nút cảm ứng: Tắt» mà đang chơi: giữ phím / nút tay cầm vẫn mở riêng bảng chọn (PD-1187). */
+  private keyPick = false;
   private pickCloseT = 0;
   private pickHoldT = 0;
   private onOutside: (e: PointerEvent) => void = () => {};
@@ -730,6 +735,7 @@ export class TouchControls {
   /** Hiện/ẩn (ẩn khi có bảng che: tạm dừng, balo, hội thoại…) — ẩn thì nhả mọi ngón. */
   setActive(on: boolean) {
     if (on === this.active) return;
+    this.closePick();
     this.active = on;
     this.root.hidden = !on;
     document.body.classList.toggle('touch-on', on);
@@ -901,7 +907,12 @@ export class TouchControls {
   }
 
   openPick(i: SlotIndex) {
-    if (!this.active || this.mapOpen || !this.slotItems || this.pickSlot === i) return;
+    if (!(this.active || this.keyPick) || this.mapOpen || !this.slotItems || this.pickSlot === i) return;
+    const alone = !this.active;
+    if (alone) {
+      this.root.classList.add('pick-only');
+      this.root.hidden = false;
+    }
     this.pickSlot = i;
     this.setCursor(this.slotItems[i]);
     this.markPick();
@@ -910,6 +921,12 @@ export class TouchControls {
     const rr = this.root.getBoundingClientRect();
     const w = this.pickBox.offsetWidth;
     const h = this.pickBox.offsetHeight;
+    if (alone) {
+      // Không có nút để bám: giữa màn, trên hàng ô kỹ năng của HUD.
+      this.pickBox.style.left = `${Math.round((rr.width - w) / 2)}px`;
+      this.pickBox.style.top = `${Math.round(rr.height - this.sa.b - h - PICK_ALONE_BOTTOM)}px`;
+      return;
+    }
     // Nằm ngay TRÊN hàng hai nút (không đè J/K/L/␣, E ở dưới); hết chỗ thì xuống dưới. Mép ngoài thẳng nút đang mở, kẹp trong màn.
     const x = this.opts.lefty ? r.left - rr.left : r.right - rr.left - w;
     const y = r.top - rr.top - h - 6;
@@ -933,6 +950,16 @@ export class TouchControls {
     clearTimeout(this.pickCloseT);
     this.pickSlot = null;
     this.pickBox.hidden = true;
+    if (this.root.classList.contains('pick-only')) {
+      this.root.classList.remove('pick-only');
+      this.root.hidden = !this.active;
+    }
+  }
+
+  setKeyPick(on: boolean) {
+    if (on === this.keyPick) return;
+    this.keyPick = on;
+    if (!on && !this.active) this.closePick();
   }
 
   private choose(item: SlotItem) {

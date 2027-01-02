@@ -1533,7 +1533,7 @@ kbd {
   box-shadow: 0 0 0 2px #fff;
 }
 .tb-pp.dim .icon {
-  filter: grayscale(0.8) brightness(0.75);
+  filter: saturate(0.75) brightness(0.65);
 }
 /* Số nhỏ ở góc, không theo cỡ nút HUD: ô bảng chỉ 52 px nên số to che mất hình. */
 .tb-pp .tb-badge {
@@ -1558,8 +1558,12 @@ kbd {
   --rim: #2de2ff;
   --core: #10304a;
 }
+/* Hết món: mờ nhưng giữ màu, để bình máu (đỏ) và bình năng lượng (xanh) không giống nhau (AC-VP-3-3). */
 .tb-item.dim {
-  filter: grayscale(0.8) brightness(0.75);
+  filter: saturate(0.75) brightness(0.65);
+}
+.touch-controls.pick-only > :not(.tb-item-pick) {
+  display: none;
 }
 .tb-help {
   --rim: #ff7ab8;

@@ -1,4 +1,5 @@
 // K-260101-363 · nút và bảng chọn trên DOM giả (chạm, chuột) + luật dùng món.
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 class El {
@@ -232,5 +233,45 @@ describe('dùng món theo ô; Giúp bạn và Balo không đổi', () => {
     expect(t.s.potionCount()).toBe(1);
     expect(t.s.useHelp()).toBeNull();
     expect(helpLocal).toHaveBeenCalledWith(2);
+  });
+});
+
+describe('K-260101-368 · tắt «Nút cảm ứng»; mờ vẫn phân biệt máu / năng lượng', () => {
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+
+  it('AC-VP-3-5: nút tắt, đang chơi → giữ phím vẫn hiện bảng (chỉ bảng, không hiện lại nút), chốt rồi ẩn', () => {
+    const t = ui();
+    t.tc.setActive(false);
+    t.tc.setKeyPick(true);
+    t.tc.openPick(1);
+    const root = t.tc.root as El;
+    expect([t.box.hidden, root.hidden, root.classes.has('pick-only')]).toEqual([false, false, true]);
+    t.tc.movePick(1);
+    t.tc.commitPick(1);
+    expect(t.picked).toEqual([[1, 'wind_boots']]);
+    expect([t.box.hidden, root.hidden, root.classes.has('pick-only')]).toEqual([true, true, false]);
+  });
+
+  it('đang có bảng che (tạm dừng, balo, hội thoại) → không mở, đang mở thì đóng', () => {
+    const t = ui();
+    t.tc.setActive(false);
+    t.tc.setKeyPick(true);
+    t.tc.openPick(0);
+    t.tc.setKeyPick(false);
+    expect([t.box.hidden, (t.tc.root as El).hidden]).toEqual([true, true]);
+    t.tc.openPick(0);
+    expect(t.box.hidden).toBe(true);
+    expect(t.picked).toEqual([]);
+  });
+
+  it('AC-VP-3-3: kiểu mờ giữ lại màu (không xám hẳn); chỉ hiện bảng khi pick-only', () => {
+    const css = readFileSync('src/ui/styles.css', 'utf8');
+    for (const sel of ['.tb-item.dim {', '.tb-pp.dim .icon {']) {
+      const rule = css.slice(css.indexOf(sel), css.indexOf('}', css.indexOf(sel)));
+      expect(rule, sel).toContain('filter:');
+      expect(rule, sel).not.toContain('grayscale');
+    }
+    expect(css).toContain('.touch-controls.pick-only > :not(.tb-item-pick) {\n  display: none;');
   });
 });

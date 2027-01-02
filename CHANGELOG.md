@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tắt «Nút cảm ứng» vẫn đổi được món: giữ phím H/U (hoặc L2/L1) là bảng hiện. Bình máu và bình năng lượng hết vẫn phân biệt được bằng màu.
 - Sửa lỗi chơi chung: bé vào phòng bạn giờ cũng phải chờ hồi bình như chủ phòng, không uống liên tục được nữa.
 - Hai nút vật phẩm trong ván: nút nào cũng đổi được món (rê chuột, giữ nút, giữ phím H/U hoặc L2/L1), mặc định một nút máu một nút năng lượng, nhớ theo từng nhân vật.
 - Làng: khu Đổi Nghề nay có thảm và biển như các khu khác; Cẩm nang: thẻ «Hệ» khi khoá có màu xám như các thẻ khoá khác (K-260101-358).

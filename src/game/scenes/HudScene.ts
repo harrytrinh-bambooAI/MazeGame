@@ -1345,6 +1345,7 @@ export class HudScene extends Phaser.Scene {
       this.touchUi?.setOptions({ size: st.settings.touchSize ?? 'M', opacity: st.settings.touchOpacity ?? 0.85, lefty: !!st.settings.touchLefty, haptics: st.settings.haptics ?? true });
       this.touchUi?.setHints(controlMode(st.settings.touchControls));
       this.touchUi?.setActive(enabled && playing);
+      this.touchUi?.setKeyPick(!enabled && playing);
       if (enabled !== this.touchOn) {
         this.touchOn = enabled;
         // Ô kỹ năng của HUD nhường chỗ cho nút cảm ứng (nút cảm ứng tự hiện icon + hồi chiêu).
@@ -1364,11 +1365,24 @@ export class HudScene extends Phaser.Scene {
     });
   }
 
+  /** Món, số còn lại và đèn đang sáng của hai ô vật phẩm. */
+  private refreshSlots() {
+    const w = this.maze.world;
+    const id = this.app.store.get().charId;
+    const stacks = id ? this.app.service.view(id)?.stacks : undefined;
+    const qty = SLOT_ITEMS.map((it) => [it, id ? (stacks?.get(`use:${it}`)?.qty ?? 0) : -1] as const);
+    this.touchUi?.setSlots(getSlots(id), Object.fromEntries(qty), w.lanternActive(w.hero));
+  }
+
   /** Tạo lớp nút cảm ứng sớm (trước bản đồ nhỏ) để HUD biết chỗ các nút. */
   private createTouch() {
     const input = this.maze.input2;
     input.picker = {
-      open: (i) => this.touchUi?.openPick(i),
+      open: (i) => {
+        if (this.maze.isPractice) return; // sân tập không dùng vật phẩm (AC-VP-4-4)
+        this.refreshSlots(); // nút cảm ứng tắt thì nhịp làm mới không chạy
+        this.touchUi?.openPick(i);
+      },
       move: (d) => this.touchUi?.movePick(d),
       commit: (i) => this.touchUi?.commitPick(i),
       close: () => this.touchUi?.closePick(),
@@ -2435,9 +2449,7 @@ export class HudScene extends Phaser.Scene {
     if (this.touchOn && this.time.now - this.potionAt > 400) {
       this.potionAt = this.time.now;
       const id = this.app.store.get().charId;
-      const stacks = id ? this.app.service.view(id)?.stacks : undefined;
-      const qty = SLOT_ITEMS.map((it) => [it, id ? (stacks?.get(`use:${it}`)?.qty ?? 0) : -1] as const);
-      this.touchUi?.setSlots(getSlots(id), Object.fromEntries(qty), w.lanternActive(h));
+      this.refreshSlots();
       const ch = id ? this.app.service.view(id) : undefined;
       this.touchUi?.setSkillSwap(!!ch && this.maze.isVillage && kitFormIds(this.app.content, ch.character.classId, ch.character.level, ch.character.flags, kitWeaponOf(this.app.content, ch.character, ch.items)).length > 0);
     }
