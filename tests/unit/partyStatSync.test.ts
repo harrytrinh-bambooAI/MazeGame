@@ -118,6 +118,7 @@ async function rig(rtt = 0, creepLive = false) {
   const scene = (seat: 0 | 1) => {
     const p = players[seat]!;
     const s = Object.create(MazeScene.prototype) as Record<string, unknown>;
+    s['data_'] = { levelId: 'party:forest:1' }; // K-260101-423: `probeUse` xem loại màn (ván thường)
     Object.assign(s, {
       world: seat === 0 ? hostWorld : mirror,
       app: { content, get character() { return p.char; }, service: { view: () => ({ items: p.items }) } },
@@ -246,6 +247,7 @@ async function migRig() {
   const scene = (i: number) => {
     const p = players[i]!;
     const s = Object.create(MazeScene.prototype) as Record<string, unknown>;
+    s['data_'] = { levelId: 'party:forest:1' }; // K-260101-423: `probeUse` xem loại màn (ván thường)
     Object.assign(s, {
       world: worlds[i],
       app: { content, get character() { return p.char; }, service: { view: () => ({ items: p.items }) } },
@@ -414,12 +416,14 @@ describe('K-774: khách dùng món, chỉ trừ khi chủ phòng đã áp', () =
 
   // K-796 (M3): đang chờ thì không báo gì — lần đầu vẫn sắp thành công.
   it.each([
-    ['bấm lại cùng món', ['wind_boots', 'wind_boots']],
-    ['bấm món kia', ['wind_boots', 'bubble_shield']],
-  ] as [string, Item[]][])('%s trong lúc chờ → không có câu báo "chưa cần"', async (_n, ids) => {
+    ['bấm lại cùng món', ['wind_boots', 'wind_boots'], 1],
+    // K-260101-418: hai món khác nhau cùng lúc thì món nào cũng chạy, mỗi món trừ đúng một (trước là 1).
+    ['bấm món kia', ['wind_boots', 'bubble_shield'], 2],
+  ] as [string, Item[], number][])('%s trong lúc chờ → không có câu báo "chưa cần"', async (_n, ids, used) => {
     const r = await itemRig();
     const toast = vi.fn();
-    expect(await press(r, 2, ids, 1, toast)).toBe(1);
+    expect(await press(r, 2, ids, 1, toast)).toBe(used);
+    for (const id of ids) expect(has(r.worlds[0]!, id), `${id} có tác dụng ở máy chủ`).toBe(true);
     expect(toast.mock.calls.flat().join(' ')).not.toMatch(/Chưa/);
   });
 
