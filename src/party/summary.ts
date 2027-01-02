@@ -8,7 +8,7 @@ import { characterGear, characterStats } from '@/domain/items/equipment';
 import type { ItemRecord } from '@/domain/records';
 import type { HeroWeapon } from '@/sim/hero';
 import type { PartySeat } from '@/sim/world';
-import { CLS2_FLAG, CLS3_FLAG, CLS4_FLAG, COOP_FLAG, HE_FLAG, ENG_FLAG, SeatBase, SeatSummary } from '@/net/protocol';
+import { CLS2_FLAG, CLS3_FLAG, CLS4_FLAG, COOP_FLAG, HE_FLAG, HX_FLAG, ENG_FLAG, SeatBase, SeatSummary } from '@/net/protocol';
 import type { RoomView } from '@/net/room';
 import { talentEffectsOf, talentLive } from '@/domain/character/talents';
 import { armorOption, engineLoadoutOf, laneOfLoadout } from '@/sim/engines/lanes';
@@ -105,6 +105,16 @@ export function coopForParty(party: readonly number[], room: Pick<RoomView, 'me'
 /** Hệ khắc chế (TECH-103-HE 3.3, host): cùng khuôn `coopForParty` — một máy trong ván thiếu cờ `he` → cả ván tắt, không chặn 🚀. */
 export function heForParty(party: readonly number[], room: Pick<RoomView, 'me' | 'members'>, meHe: boolean): boolean {
   return meHe && party.every((ls) => ls === room.me || !!room.members.find((m) => m.seat === ls)?.f?.includes(HE_FLAG));
+}
+
+/**
+ * Phản ứng hệ (TECH-103-HE 3.3, host): mọi máy trong ván có cờ `hx` (hệ thì xét riêng ở `heForParty`). Ván đã có bé vào giữa / thay chỗ thì bỏ ghế
+ * của bé đã rời hẳn, đúng như `countedSeats` của `link.ts`.
+ */
+export function hxForParty(info: { party: number[]; baseN?: number; start: { seats: readonly unknown[] } }, room: Pick<RoomView, 'me' | 'members' | 'swaps'>, meHx: boolean): boolean {
+  const late = (info.baseN ?? info.start.seats.length) < info.start.seats.length || !!room.swaps;
+  const party = late ? info.party.filter((ls) => room.members.some((m) => m.seat === ls)) : info.party;
+  return meHx && party.every((ls) => ls === room.me || !!room.members.find((m) => m.seat === ls)?.f?.includes(HX_FLAG));
 }
 
 /**

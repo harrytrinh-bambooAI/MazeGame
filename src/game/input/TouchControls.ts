@@ -27,6 +27,8 @@ export interface SlotView {
   locked: boolean;
   /** 0.9.6 US-096-6 (AC-096-6-7): hệ chiêu khắc quái đang nhắm → 1 = ▲ (sáng viền), -1 = ▽ (mờ), 0/vắng = không dấu. */
   adv?: -1 | 0 | 1;
+  /** AC-103E-2-2: hình hệ của chiêu (góc trên trái); vắng / rỗng = không vẽ. */
+  el?: string;
 }
 
 export interface TouchOptions {
@@ -176,7 +178,11 @@ export class TouchControls {
       adv.className = 'tb-adv';
       adv.hidden = true;
       adv.setAttribute('aria-hidden', 'true');
-      el.append(canvas, k, label, adv);
+      const elem = document.createElement('span');
+      elem.className = 'tb-el';
+      elem.hidden = true;
+      elem.setAttribute('aria-hidden', 'true');
+      el.append(canvas, k, label, adv, elem);
       this.slots.set(key, { el, label, canvas, icon: '', cd: -1 });
       if (key === 'J') this.hold(el, () => ((this.input.touch.attackHeld = true), this.input.press('attack')), () => (this.input.touch.attackHeld = false), 12);
       else this.holdSkill(el, key, 16);
@@ -747,6 +753,11 @@ export class TouchControls {
     const adv = v.locked ? 0 : (v.adv ?? 0);
     s.el.classList.toggle('adv-up', adv > 0);
     s.el.classList.toggle('adv-down', adv < 0);
+    const elIcon = v.locked ? '' : (v.el ?? '');
+    const elEl = s.el.querySelector<HTMLElement>('.tb-el')!;
+    s.el.classList.toggle('has-el', !!elIcon);
+    elEl.hidden = !elIcon;
+    if (elEl.textContent !== elIcon) elEl.textContent = elIcon;
     const advEl = s.el.querySelector<HTMLElement>('.tb-adv')!;
     advEl.hidden = adv === 0;
     const advTxt = adv > 0 ? '▲' : adv < 0 ? '▽' : '';

@@ -4,6 +4,9 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Phần chưa mở (bản 1.0.3): trò, nhiệm vụ đội, ô Trấn Phái tầng 4, Đua Kỷ Lục, học chéo hiện trước ở dạng khoá mờ có 🔒; bấm vào thì nghe hẹn ở phiên bản tiếp theo. Chỗ mở được bằng cách chơi (vùng, boss, mức khó, nhiệm vụ, bộ map) thì bấm vào nghe cách mở. Mỗi nhiệm vụ đội có công tắc riêng, đang tắt; `?coop=0` nay là tắt thật (K-260101-336, K-260101-310).
+- Nội bộ (bản 1.0.3): Phản Ứng Hệ trong phòng chơi chung: chỉ bật khi mọi máy trong ván đều hiểu, thiếu một máy thì tắt phản ứng nhưng hệ vẫn chạy; đổi chủ phòng không nổ lại phản ứng cũ. Công tắc còn TẮT (K-260101-330, #17 P3).
+- Hình mới cho phần chưa mở (bản 1.0.3): thẻ 🏆 Đua Kỷ Lục (bé chạy, đồng hồ bấm giờ, cúp) và ô học chéo ở Kho chiêu (hai nghề trao chiêu cho nhau); chưa nối vào màn (K-260101-337).
+- Nội bộ (bản 1.0.3): khi bật hệ, nút chiêu có hình hệ ở góc; đánh trúng quái yếu hệ hiện ▲ số to kèm tiếng «ting», trúng quái kháng hiện ▽ số xám nhỏ kèm tiếng «bụp»; giảm chuyển động thì dấu đứng yên. Công tắc hệ còn TẮT (K-260101-334).
 - Giọng đọc mới: câu nhắc ở Làng theo lối sáng (bản 1.0.3).
 - Nội bộ (bản 1.0.3): sửa hai bài trình duyệt cũ theo cách chơi mới và viết thêm bài cho vàng bay, thẻ boss, lối sáng Làng; chưa chạy (K-260101-321).
 - Làng (bản 1.0.3): câu nhắc giọng, khung mục tiêu và bản đồ to nói đúng cổng mà lối sáng đang dẫn tới, không còn luôn nói «cổng Rừng»; không có lối sáng thì không nhắc (K-260101-321).
