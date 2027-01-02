@@ -4,8 +4,10 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Thiết kế Làng (bản 1.0.3): spec v1.02 sau khi soát bản dựng, vào Làng thấy trọn biểu tượng giữa, cổng đã mở phải sáng khác cổng khoá; chưa sửa vào game (K-260101-373).
+- Hai ô vật phẩm dễ hiểu hơn: dấu đổi món to và luôn sáng, số 0 không còn nền vàng, món đang gắn có dấu tích.
 - Thu giọng hai câu chỉ đường của Làng mới: đi theo lối sáng nhất, hoặc chạm biểu tượng ở giữa.
 - Bài kiểm chiêu Dược Sĩ theo luật hệ mới: chiêu Y dược đứng ngoài hai vòng hệ.
+- Bình năng lượng có dáng mới (bản 1.0.3): thân hình thoi với tia sét, khác hẳn bình máu cả khi nút mờ; đổi ở ô vật phẩm, bảng đổi món, Balo và cửa hàng. Thêm hình dấu «đổi được» và «đang gắn», chưa nối vào nút (K-260101-364).
 - Tắt «Nút cảm ứng» vẫn đổi được món: giữ phím H/U (hoặc L2/L1) là bảng hiện. Bình máu và bình năng lượng hết vẫn phân biệt được bằng màu.
 - Sửa lỗi chơi chung: bé vào phòng bạn giờ cũng phải chờ hồi bình như chủ phòng, không uống liên tục được nữa.
 - Hai nút vật phẩm trong ván: nút nào cũng đổi được món (rê chuột, giữ nút, giữ phím H/U hoặc L2/L1), mặc định một nút máu một nút năng lượng, nhớ theo từng nhân vật.

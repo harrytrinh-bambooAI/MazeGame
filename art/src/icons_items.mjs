@@ -7,6 +7,7 @@
 //   nguyên liệu/sách — Design/06-vat-pham/2-nguyen-lieu/materials-books.dc.html option A
 // Khung 64×64, nền trong suốt, đọc rõ ở 48px (viền #14122B dày 3,5–4).
 // Chạy: node art/src/icons_items.mjs
+import { manaFlask } from './icons_ui_fullhd.mjs';
 import { Svg, C, poly, path, line, polyline, circle, ellipse, rect, g, ngon, star, writeArt, cleanDir, mix } from './lib.mjs';
 import { addCollectibleIcons } from './collectibles.mjs';
 import { addRegionSetIcons } from './set_regions.mjs';
@@ -244,7 +245,8 @@ function tube(s, liquid, dark, sym) {
   s.add(sym);
 }
 put('potion_hp', icon((s) => tube(s, '#FF5A3C', '#C8341E', poly([[29, 26], [35, 26], [35, 31], [40, 31], [40, 37], [35, 37], [35, 42], [29, 42], [29, 37], [24, 37], [24, 31], [29, 31]], C.white, { sw: 2.5 }))));
-put('potion_mana', icon((s) => tube(s, C.cyan, '#1597B8', poly([[35, 23], [26, 35], [32, 35], [28, 45], [39, 31], [33, 31], [37, 23]], C.white, { sw: 2.5 }))));
+// K-260101-364: cùng dáng thoi với bình năng lượng trên HUD (icons_core) để bé nhận ra cùng một món; không viền sáng như các hình Balo khác.
+put('potion_mana', icon((s) => { s.add(s.glow(32, 38, 28, C.cyan, 0.35)); s.body.push('<g transform="translate(32 33) scale(0.92) translate(-32 -32)">'); manaFlask(s, { rim: false, sw: 4, cap: ST.m }); s.body.push('</g>'); }));
 put('lantern', icon((s) => {
   s.add(s.glow(52, 30, 22, C.gold, 0.55));
   s.add(poly([[44, 18], [62, 10], [62, 50], [44, 42]], C.gold, { sw: 0, op: 0.35 }));

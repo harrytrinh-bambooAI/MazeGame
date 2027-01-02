@@ -1,7 +1,7 @@
 // Sinh icon cốt lõi → art/icons/icons_core/*.svg + art/spec/icons_core.json (bundle core)
 // Màu độ hiếm theo Design/06-vat-pham/3-do-hiem/rarity-frames.dc.html; khung kỹ năng kiểu B "Lõi Lục Giác" (DECISIONS).
 // Chạy: node art/src/icons_core.mjs
-import { potionHd } from './icons_ui_fullhd.mjs';
+import { manaFlask, potionHd } from './icons_ui_fullhd.mjs';
 import { leafKey } from './key_shapes.mjs';
 import { Svg, C, poly, path, line, polyline, circle, ellipse, rect, g, ngon, star, writeArt, cleanDir } from './lib.mjs';
 
@@ -76,7 +76,8 @@ put('potion_hp', potion('#FF4D6D', '#C42A4A', '#FFC2CF'));
 put('potion_mana', potion(C.cyan, '#1597B8', '#B8F7FF'));
 // Full HD lô 1 (Heather K-154): bình máu/mana vẽ lại to + viền sáng, cùng tên khung.
 put('potion_hp', potionHd('#FF4D6D', '#C42A4A', '#FFC2CF'));
-put('potion_mana', potionHd(C.cyan, '#1597B8', '#B8F7FF'));
+// K-260101-364: bình năng lượng dáng thoi + tia sét, khác dáng bình máu. `scale` chừa chỗ cho viền sáng.
+put('potion_mana', (() => { const s = manaFlask(new Svg(S)); s.body = [g('translate(32 32) scale(0.9) translate(-32 -32)', ...s.body)]; return s; })());
 {
   // return_scroll: Cuộn Về Làng — cuộn công nghệ có lõi lục giác dịch chuyển
   const s = new Svg(S);
