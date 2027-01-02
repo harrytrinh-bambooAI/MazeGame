@@ -1163,7 +1163,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
           panel={shownPanel}
           setPanel={setPanel}
           modes={roomModes}
-          on={{ coop: coopShow, gate: app.gate, lamp: app.lamp }}
+          on={{ ...modeFlags(app), coop: coopShow }}
           modeId={myId}
           onMode={choose}
           regions={[...placeOpts, ...shutMaps]}

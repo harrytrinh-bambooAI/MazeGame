@@ -86,7 +86,7 @@ const findAll = (n: unknown, name: string): Node[] => {
 };
 
 /** Sảnh thật của chủ phòng + một khách, phiên thật trên relay giả. `guestModes` = cờ máy bạn gửi trong `hello.x`. */
-async function lobbyWith(quests: readonly CoopQuest[], { unlocked = ['crystal_mine'], guestCoop = true, guestModes = ['qmine'], coopOpen = undefined as string[] | undefined } = {}) {
+async function lobbyWith(quests: readonly CoopQuest[], { unlocked = ['crystal_mine'], guestCoop = true, guestModes = ['qmine'], coopOpen = undefined as string[] | undefined, trial = {} as { gate?: boolean; lamp?: boolean; quiz?: boolean } } = {}) {
   const net = new FakeNetwork();
   const mk = (n: string, coop: boolean, modes: string[]) => new LanSession({ url: 'ws://x/lan', WebSocketCtor: net.WebSocketCtor, hero: { cls: 'mage', g: 'm', n, lv: 10 }, summary: SUM, pingMs: 1000, graceMs: 20_000, coop, modes, quests });
   const host = mk('chu', true, ['qmine']);
@@ -113,6 +113,7 @@ async function lobbyWith(quests: readonly CoopQuest[], { unlocked = ['crystal_mi
     ...(coopOpen ? { coopOpen: new Set(coopOpen) } : {}),
     party6: false,
     partyCap: 3,
+    ...trial,
     toast: () => {},
   };
   hooks.slots = [];
@@ -220,6 +221,13 @@ describe('N4 · sảnh của đội trưởng', () => {
     expect(pickedMode(l)!.name).toBe('Hai Đèn');
     expect(l.startButton()!['aria-disabled']).toBe(true);
     expect(l.start()).toBeNull();
+  });
+  it('K-348 · màn chọn trò trong phòng nhận đủ công tắc: trò bật thử (gate, lamp, quiz) không biến mất', async () => {
+    for (const id of ['gate', 'lamp', 'quiz'] as const) {
+      const l = await lobbyWith([FOREST, MINE], { trial: { [id]: true } });
+      await l.open();
+      expect((l.one('RoomPanel')!['on'] as Record<string, boolean>)[id], id).toBe(true);
+    }
   });
   it('C9 (PD-1154): nhiệm vụ mở không nằm ở vùng đội trưởng đã mở → thẻ 🔦 khoá, nói cách mở vùng gần nhất', async () => {
     const l = await lobbyWith([FOREST, MINE], { unlocked: [], coopOpen: ['coop_mine'] });

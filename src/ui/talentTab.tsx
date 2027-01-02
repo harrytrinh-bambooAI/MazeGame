@@ -47,6 +47,7 @@ function Points({ v }: { v: LoiView }) {
 
 function Badge({ t, noLv }: { t: TierView; noLv: boolean }) {
   if (t.state === 'owned') return <span class="bd ok">✔</span>;
+  if (noLv) return <span class="bd">🔒</span>; // tầng chưa mở ở bản này: luôn là ổ khoá
   if (t.state === 'lock') return <span class="bd">🔒{noLv ? '' : t.lockLevel}</span>;
   if (t.state === 'quest') return <span class="bd q">📜</span>;
   if (t.state === 'prev') return <span class="bd">⬅</span>;

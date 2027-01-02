@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Phần khoá (bản 1.0.3): ô Học chéo không còn bị nút tab đè; phím Space bấm được nút trong các màn menu; Phòng Đố Vui không còn biến mất trong phòng khi bật thử; ổ khoá tầng 4 Trấn Phái to hơn; nhiệm vụ đội chưa mở hiện khoá trong bảng nhiệm vụ vùng (K-260101-348).
 - Màn thắng chơi đội (bản 1.0.3): nút ✖ không còn đè huy hiệu vai; đội 6 bé huy hiệu không đè chữ «HOÀN THÀNH»; khoảng cấp trên nút chọn màn không còn bị gãy đôi; 👑 không đè nút màn; khi hỏi mời bạn ra vẫn thấy số và màu ghế của bạn đó, hàng ảnh đội không xuống dòng (K-260101-344).
 - Nội bộ (bản 1.0.3): thêm bài trình duyệt cho phần chưa mở (thẻ khoá); bài đang báo đỏ vài chỗ: ô Học chéo bị che trong Balo, thẻ Đố Vui mất trong phòng khi mở, phím cách không bấm được ở vài màn.
 - Thẻ khoá (bản 1.0.3): xám hẳn cả hình và chữ, ổ khoá giữ màu; Đua Kỷ Lục và học chéo dùng hình mới. Bạn cùng phòng dùng bản cũ thì thẻ Hai Đèn không còn biến mất (🚀 mờ, 🔒🔄); nhiệm vụ đội nằm ở vùng chưa tới thì thẻ khoá nói cách mở. Công tắc thử trên đường dẫn: `=0` là tắt (K-260101-336).

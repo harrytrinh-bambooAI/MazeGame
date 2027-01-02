@@ -78,6 +78,7 @@
 .tr-ring .nd.t4.sel::after { inset: -2px }
 .tr-ring .nd.t4 .bd { z-index: 1; box-sizing: border-box; min-width: 18px; height: 18px; padding: 0 3px; font-size: 10px; left: 0; right: auto; top: auto; bottom: 0 }
 .tr-ring .nd.t4.up .bd { top: 0; bottom: auto }
+.tr-ring .nd.t4.is-locked .bd { min-width: 24px; height: 24px; font-size: 16px; padding: 0 } /* AC-103K-1-1: ổ khoá ≥ 16 px */
 .tr-ring .ht { position: absolute; left: -6px; top: -6px; width: 18px; height: 18px; border-radius: 50%; background: #2a2410; border: 2px solid var(--gold); color: var(--gold); font: 800 11px/14px var(--font); text-align: center }
 .tr-ring .cost { position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); display: flex; gap: 3px; padding: 2px 4px; border-radius: 6px; background: #0b0d22; border: 1px solid #2f3566 }
 .tr-ring .cost i { width: 7px; height: 7px; transform: rotate(45deg); background: var(--el-main); border-radius: 1px }
