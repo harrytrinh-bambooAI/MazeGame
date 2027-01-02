@@ -29,7 +29,7 @@ export interface Opts {
 export async function player(browser: Browser, name: string, o: Opts = {}) {
   const ctx = await browser.newContext({ viewport: o.size ?? SMALL, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
   const page = await ctx.newPage();
-  page.setDefaultTimeout(60_000); // một bước hỏng thì đỏ sau 60 s, không treo tới hết giờ bài
+  page.setDefaultTimeout(o.base ? 240_000 : 60_000); // bản cũ chạy vite riêng, tải lần đầu lâu hơn; một bước hỏng thì đỏ sau 60 s, không treo tới hết giờ bài
   const errors: string[] = [];
   const sent: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -45,10 +45,11 @@ export async function player(browser: Browser, name: string, o: Opts = {}) {
   await page.getByTestId('register-name').fill(name);
   if (base) await page.getByTestId('register-name').press('Enter'); // bản 0.9.6 tạo bé một bước
   else await submitCreate(page);
-  await waitForMaze(page);
+  if (base) await page.waitForFunction(() => !!window.__mca?.maze(), null, { timeout: 240_000 });
+  else await waitForMaze(page);
   await o.setup?.(page);
   await page.goto(`${base}/?res=1&lobby${o.count ? '' : '&nocount'}&lan=127.0.0.1:${relay.port}${o.query ?? ''}`);
-  await expect(page.getByTestId('lobby')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId('lobby')).toBeVisible({ timeout: base ? 240_000 : 60_000 });
   await page.getByTestId('net-pick-lan').click();
   await expect(page.getByTestId('lobby-create')).toBeVisible();
   return { page, errors, sent };
