@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ: bài kiểm tài khoản tự xoá thư mục tạm của mình, kể cả khi đỏ (K-260101-250).
 - Dấu bùa, dấu vai và dấu ẩn không còn vẽ đè lên Balo và các cửa sổ khác (K-260101-250).
 - Màn Gợi ý Lối: bé vào phòng lúc màn đang mở thì nút «Thử» đổi sang 🔒 ngay (BUG-B6, K-260101-250).
 - Màn tạo bé: thông báo «Đã tải xong» hiện ở mép trên, không còn che nút «Chọn nghề» / «▶ Chơi» (PD-1046, K-260101-250).
