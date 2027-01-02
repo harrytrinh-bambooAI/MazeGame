@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Thắng ván là thấy ngay bảng kết quả: thưởng vẫn được ghi trước, còn bản sao lưu dự phòng chạy sau (tắt máy giữa chừng thì lần mở sau sao lưu bù).
 - Thử trước khi phát hành: nếu bản mới lỡ hỏng và ta lùi bản, máy bé tự nhận bản lùi ở lần mở kế tiếp (có mạng, đã đóng hẳn app).
 - Công cụ làm sách hướng dẫn chạy được với màn tạo bé hai bước, Làng mới và hai ô vật phẩm (K-260101-185).
 - Bản 1.0.3: bảng nhiệm vụ và tab Trang trí map dùng đúng huy hiệu vùng như trong Làng; Đầm Lầy Sương không còn hiện ô sương xám (K-260101-399).
