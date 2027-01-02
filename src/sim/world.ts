@@ -18,6 +18,7 @@ import { FlowField } from './flowField';
 import { beastLive, beastMarkAt, spawnCub, steerHome, whistleHit, updateBeasts, type Beast } from './beasts';
 import { Grid, Tile, TILE, type Vec } from './grid';
 import { behindPlan, getSkill } from './skills';
+import { elementReaction } from './reactions';
 import { COOP_AWAY_MS, COOP_TEMPLATES, isComplete, newQuestState, questLogic, seatHasRole, type CoopCtx, type QuestEventHook, type QuestState } from './quests';
 import { Hero, isMelee } from './hero';
 import type { LevelDef, Spawn } from './level';
@@ -227,6 +228,8 @@ export interface WorldOptions {
   classKit?: boolean;
   /** 0.9.6 S96-09: bật hệ số khắc chế hệ (mặc định tắt = đường cũ, không đọc `element`). */
   elements?: boolean;
+  /** 1.0.3 #17: phản ứng hệ; chỉ chạy khi `elements` cũng bật (mặc định tắt). */
+  reactions?: boolean;
   /** Chơi một mình + cờ classKit: phần chiến đấu nghề mới của anh hùng (domain `kitCombat`). Có `party` thì mỗi chỗ có `kit` riêng. */
   heroKit?: KitCombat | null;
   /** CREEP-X3 (IN-50): quái cơ bản mạnh hơn theo `combat.creepLiveScale`. Mặc định TẮT → bot / golden / cân bằng không đổi một bit. */
@@ -331,6 +334,8 @@ export class World {
   private healBeat = 0;
   /** 0.9.6 S96-09: cờ `WorldOptions.elements`. */
   readonly elements: boolean;
+  /** 1.0.3 #17: cờ `WorldOptions.reactions`; chỉ có tác dụng cùng `elements`. */
+  readonly reactions: boolean;
   readonly enemies: Enemy[] = [];
   /** Cỗ máy (cờ `WorldOptions.engines`); `null` khi tắt. */
   readonly engines: Engines | null;
@@ -422,6 +427,7 @@ export class World {
     this.maxSeats = this.rules.maxSeats ?? (opts.party6 && level.regionId === VILLAGE_ID ? MAX_VILLAGE_PARTY : Math.min(MAX_VILLAGE_PARTY, Math.max(MAX_PARTY, opts.partyCap ?? MAX_PARTY)));
     this.classKit = !!opts.classKit;
     this.elements = !!opts.elements;
+    this.reactions = !!opts.reactions;
     this.coopQuests = !!opts.coopQuests;
     this.castRefund = !!opts.castRefund;
     this.buffRng = opts.buffDrops && level.regionId !== VILLAGE_ID ? new Rng(`${opts.seed}:buff`) : null;
@@ -2104,37 +2110,7 @@ export class World {
     this.emit({ type: 'enemyHit', uid: e.uid, damage: dmg, x: e.pos.x, y: e.pos.y, killed, seat, ...(cm > 1 ? { crit: true } : {}), ...(bs > 1 ? { backstab: true } : {}), ...(mods?.engine ? { eng: true } : {}), ...(this.elements && mods?.element && !mods.engine ? { el: mods.element } : {}) });
     if (this.engines && !mods?.engine) this.engines.onHit(this, e, seat, dmg, killed);
     if (dmg > 0 && mods?.healPct) this.skillHeal(mods.healPct, this.heroes[seat]);
-    if (killed) {
-      e.setState('dead', now);
-      e.linkUid = -1;
-      if (this.engines) this.engines.onKill(this, e);
-      this.clearDangers(e); // không để vùng cam "ma" của quái đã hạ (bot cũng thôi né)
-      // Trụ Cộng Hưởng bị hạ → mọi khiên pha lê nó phủ vỡ theo.
-      for (const o of this.enemies) {
-        if (o.wardBy !== e.uid || !o.alive) continue;
-        o.ward = 0;
-        o.wardBy = -1;
-        this.emit({ type: 'enemyFx', uid: o.uid, fx: 'ward_break', x: o.pos.x, y: o.pos.y });
-      }
-      this.emit({
-        type: 'enemyDefeated',
-        uid: e.uid,
-        enemyId: e.def.id,
-        spawnId: e.spawnId,
-        level: e.level,
-        x: e.pos.x,
-        y: e.pos.y,
-        elite: e.elite,
-        seat,
-        credit: this.creditSeats(e.pos, seat),
-        ...(isRespawnId(e.spawnId) ? { rewardPct: FOE_RESPAWN.rewardPct, noLoot: true } : {}),
-        ...(this.rules.noKillReward ? { rewardPct: 0, noLoot: true } : {}),
-      });
-      const spawn = this.level.spawns.find((x) => x.id === e.spawnId);
-      if (spawn) this.questHook('enemyDefeated', spawn, seat);
-      if (this.buffRng && !this.rules.noKillReward) this.maybeDropBuff(e);
-      return;
-    }
+    if (killed) return this.killEnemy(e, seat, true);
     if (mods?.dot) return; // S97-13: nhịp độc chỉ trừ máu (không hit-stop, không đẩy, không hurt, không choáng)
     // S97-13 chiêu Độc: bám độc + chậm theo quái (vắng mods → không vào nhánh, đường cũ y nguyên).
     if (mods?.poison) this.applyPoison(e, mods.poison, seat, e);
@@ -2152,6 +2128,49 @@ export class World {
     // Đang báo trước/ra đòn thì không bị ngắt (đòn đã báo phải giữ lời) — chỉ bị đẩy.
     if (e.state !== 'telegraph' && e.state !== 'attack') e.setState('hurt', now, hitstopMs + k.enemyHurtStunMs);
     if (mods?.stunMs) this.stunEnemy(e, mods.stunMs);
+    if (this.reactions && this.elements && mods?.element && !mods.engine && e.hp > 0) elementReaction(this, e, mods.element, dmg, seat);
+  }
+
+  /** Quái hết máu. `kit` = false: không móc cỗ máy Lối (hạ bằng đòn phản ứng). */
+  private killEnemy(e: Enemy, seat: number, kit: boolean) {
+    e.setState('dead', this.time);
+    e.linkUid = -1;
+    if (kit && this.engines) this.engines.onKill(this, e);
+    this.clearDangers(e); // không để vùng cam "ma" của quái đã hạ (bot cũng thôi né)
+    // Trụ Cộng Hưởng bị hạ → mọi khiên pha lê nó phủ vỡ theo.
+    for (const o of this.enemies) {
+      if (o.wardBy !== e.uid || !o.alive) continue;
+      o.ward = 0;
+      o.wardBy = -1;
+      this.emit({ type: 'enemyFx', uid: o.uid, fx: 'ward_break', x: o.pos.x, y: o.pos.y });
+    }
+    this.emit({
+      type: 'enemyDefeated',
+      uid: e.uid,
+      enemyId: e.def.id,
+      spawnId: e.spawnId,
+      level: e.level,
+      x: e.pos.x,
+      y: e.pos.y,
+      elite: e.elite,
+      seat,
+      credit: this.creditSeats(e.pos, seat),
+      ...(isRespawnId(e.spawnId) ? { rewardPct: FOE_RESPAWN.rewardPct, noLoot: true } : {}),
+      ...(this.rules.noKillReward ? { rewardPct: 0, noLoot: true } : {}),
+    });
+    const spawn = this.level.spawns.find((x) => x.id === e.spawnId);
+    if (spawn) this.questHook('enemyDefeated', spawn, seat);
+    if (this.buffRng && !this.rules.noKillReward) this.maybeDropBuff(e);
+  }
+
+  /** 1.0.3 #17: sát thương của phản ứng hệ: không RNG, không chí mạng, không khắc chế, không hệ, không móc Lối, không đẩy. */
+  reactionHit(e: Enemy, dmg: number, seat: number) {
+    e.hp = Math.max(0, e.hp - dmg);
+    e.aggro = true;
+    const killed = e.hp <= 0;
+    this.heroes[seat]!.lastCombatAt = this.time;
+    this.emit({ type: 'enemyHit', uid: e.uid, damage: dmg, x: e.pos.x, y: e.pos.y, killed, seat, rx: true });
+    if (killed) this.killEnemy(e, seat, false);
   }
 
   /**

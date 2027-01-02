@@ -395,6 +395,21 @@ export const CombatSchema = z.object({
     strongMul: z.number().gt(1),
     weakMul: z.number().gt(0).lt(1),
   }).optional(),
+  /** 1.0.3 #17: phản ứng hệ (`sim/reactions.ts`). `mul` × H; `self` = cộng lên chính quái; `jumps` quái khác trong `rangeTiles` ô (mỗi quái nhận lan một lần mỗi `splashLockMs`). Cặp chưa khai tác dụng chỉ báo sự kiện. */
+  reactions: z.object({
+    windowMs: z.number().int().positive(),
+    lockMs: z.number().int().positive(),
+    splashLockMs: z.number().int().positive(),
+    pairs: z.array(z.object({
+      id: z.string(),
+      els: z.tuple([z.string(), z.string()]),
+      mul: z.number().positive(),
+      self: z.boolean().optional(),
+      stunMs: z.number().int().positive().optional(),
+      jumps: z.number().int().positive().optional(),
+      rangeTiles: z.number().positive().optional(),
+    })),
+  }).optional(),
   hero: z.object({
     radius: z.number(),
     iframesMs: z.number().int(),

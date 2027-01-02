@@ -68,6 +68,12 @@ export class Enemy {
   poisonSeat = 0;
   slowUntil = 0;
   slowMul = 1;
+  /** 1.0.3 #17 phản ứng hệ (`sim/reactions.ts`; chỉ ghi khi `elements` + `reactions`): hệ nhớ, lúc trúng, chỗ bé đặt; giờ được nổ lại, giờ được nhận sát thương lan. */
+  reactEl: string | undefined;
+  reactAt = 0;
+  reactBy = 0;
+  reactLockUntil = 0;
+  splashLockUntil = 0;
   knock = { vx: 0, vy: 0, until: 0 };
   shieldOpenUntil = 0;
   wanderTarget: Vec | null = null;

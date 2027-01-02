@@ -59,7 +59,7 @@ describe('E2: cỡ tin khi bật hệ', () => {
     console.log('HELLO byte [nghề: byte, số chiêu có hệ]', JSON.stringify(out));
   });
 
-  it('6 bé, mọi quái đã đổi, 60 đòn trúng mang hệ: mọi tin dưới trần, khách bật hệ', async () => {
+  it.each([false, true])('6 bé, mọi quái đã đổi, 60 đòn trúng mang hệ, phản ứng %s (true: 40 quái cùng nổ): mọi tin dưới trần, khách bật hệ', async (reactions) => {
     const sums = CLASSES.map(sumOf);
     const net = new FakeNetwork();
     const now = { t: 1000 };
@@ -82,7 +82,7 @@ describe('E2: cỡ tin khi bật hệ', () => {
     const level = resolveLevel(content, LEVEL, LV, undefined, 6).level;
     const ctx = ss.slice(0, 2).map((s) => new PartyContext(s, partyInfoFromSession(s)!, sums, clock));
     const opts = { seed: 's', creepLive: true, classKit: true, foeRespawn: true, party6: true, partyCap: 6 };
-    const host = new World(level, content, { ...opts, elements: true, party: sums.map(seatFromSummary) });
+    const host = new World(level, content, { ...opts, elements: true, reactions, party: sums.map(seatFromSummary) });
     const guest = new World(level, content, { ...opts, party: seats.map(seatFromBase) });
     expect(host.heroes).toHaveLength(6);
     ctx[0]!.host!.attach(host);
@@ -104,10 +104,18 @@ describe('E2: cỡ tin khi bật hệ', () => {
       e.hp -= 3;
       if (i < 60) emit({ type: 'enemyHit', uid: e.uid, damage: 120, x: e.pos.x, y: e.pos.y, killed: false, seat: i % 6, el: 'hoa' });
     });
+    // 1.0.3 #17 (TECH 3.5): ca xấu nhất — 40 quái cùng nổ trong một ảnh, mỗi phản ứng một sự kiện và hai đòn phản ứng.
+    if (reactions) {
+      expect(host.enemies.length).toBeGreaterThanOrEqual(40);
+      host.enemies.slice(0, 40).forEach((e, i) => {
+        emit({ type: 'react', id: 'R3', uid: e.uid, x: e.pos.x, y: e.pos.y, seat: i % 6, by: (i + 1) % 6 });
+        for (let k = 0; k < 2; k++) emit({ type: 'enemyHit', uid: e.uid, damage: 60, x: e.pos.x, y: e.pos.y, killed: false, seat: i % 6, rx: true });
+      });
+    }
     await run(8500);
     ctx[1]!.client!.requestFull();
     await run(1000);
-    console.log('6 BÉ: tin lớn nhất (byte)', Math.max(...sizes), 'số tin', sizes.length, 'quái', host.enemies.length);
+    console.log('6 BÉ: phản ứng', reactions, 'tin lớn nhất (byte)', Math.max(...sizes), 'số tin', sizes.length, 'quái', host.enemies.length);
     expect(Math.max(...sizes)).toBeLessThanOrEqual(MAX_WIRE_BYTES);
     expect(guest.elements).toBe(true);
   });
