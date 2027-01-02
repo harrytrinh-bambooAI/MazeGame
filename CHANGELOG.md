@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Lịch chạy kiểm thử 1.0.3 gộp (chưa chạy): 426 ca chặn xếp cho ba người, đánh dấu ca trùng và danh sách bài tự động còn phải viết.
 - Ca kiểm phần chưa mở (chưa chạy): 92 ca cho thẻ khoá mờ, thông báo hẹn gặp lại, không lọt vào ván khoá; dựng lại bảng 93 ca Làng bị trống ở bản trước và cập nhật năm ca theo câu trả lời mới.
 - Ca kiểm «Làng mới» (chưa chạy): 93 ca cho sàn 5 vùng, biểu tượng giữa Làng và 5 lối sáng, đủ ba kiểu Gốc, Neon, Nhà Cây; đánh dấu các ca Làng cũ bị thay.
 - Ca kiểm 1.0.3 (chưa chạy): 120 ca cho Phòng Đố Vui, pet đi nhặt và giao diện gọn mắt; sửa ba ca đổi chủ phòng khi đang bật hệ.

@@ -1,5 +1,5 @@
 # TC · 1.0.3 nhiệm vụ đội (Xe Mỏ, huy hiệu vai, ba vùng) · AC-103M, 103H, 103N
-Phiên bản: v1.01 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-268 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
+Phiên bản: v1.02 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-268 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
 
 Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `7dd76732`: `US-103-XE-MO.md` v1.01, `US-103-HUY-HIEU-VAI.md` v1.01, `US-103-NHIEM-VU-DOI-3-VUNG.md` v1.01, `TECH-103-NHIEM-VU-DOI.md` v1.00, `PO-DECISIONS.md` (PD-1066..1097). Mẫu: `TC-102-GIU-CONG.md` @ `a4fbd582`. Ca `TC-103M-1-6-*`, `TC-103N-1-6-*` (v1.01) theo `@ 0ba38d21`: `US-103-XE-MO.md` v1.02, `US-103-NHIEM-VU-DOI-3-VUNG.md` v1.02, PD-1100, 1109.
 
@@ -20,7 +20,7 @@ Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `7dd76732`: `US-103-XE-MO.md
 |---|---|---|---|---|---|---|---|---|
 | TC-103M-1-1-1 | AC-103M-1-1 | cờ coop bật, bé đã mở Mỏ; 667×375 (`&sa=0,59,21,59`) và 932×430 | TB: mở bảng nhiệm vụ Mỏ, đo thẻ | Đúng 1 thẻ «Xe Mỏ Hộ Tống»: hình xe trước, chữ sau, ô 🎁 không số; nút ≥ 44 px; không cuộn dọc; 0 lỗi console | TB | High | L4 | N7, N14 |
 | TC-103M-1-2-1 | AC-103M-1-2 | 2 máy đủ cờ; đội trưởng đã mở Rừng + Mỏ | ES `coop_pick_103`: tạo phòng, chạm thẻ nhiệm vụ đội, chọn nút Mỏ rồi Rừng rồi Mỏ; khách chạm nút | Hàng nút hình vùng chỉ có Rừng, Mỏ; thẻ đổi thành Xe Mỏ trên cả 2 máy ≤ 2 s; chạm của khách không đổi gì; không cuộn dọc ở 2 cỡ; 🚀 vào đúng mã màn `s=coop_mine` trên cả 2 máy | ES | High | L4 | N4 |
-| TC-103M-1-3-1 | AC-103M-1-3 | đội trưởng chưa mở Mỏ, khách đã mở | TB: chạm thẻ nhiệm vụ đội | 0 nút Mỏ, 0 chữ «sắp có», 0 nút mờ; khách không kéo được vùng Mỏ vào phòng | TB | High | L4 | N4 |
+| TC-103M-1-3-1 | AC-103M-1-3 | **GỘP → K-5-1-1 + K-5-1-9 (M4-103 v1.04, không chạy riêng).** đội trưởng chưa mở Mỏ, khách đã mở | TB: chạm thẻ nhiệm vụ đội | 0 nút Mỏ, 0 chữ «sắp có», 0 nút mờ; khách không kéo được vùng Mỏ vào phòng | TB | High | L4 | N4 |
 | TC-103M-1-4-1 | AC-103M-1-4 | khách cấp 1, chưa mở Mỏ; đội trưởng chọn Xe Mỏ | ES: chơi tới xong; đọc bản lưu khách trước / sau | Khách vào được, làm được vai, nhận EXP + vàng nhiệm vụ đúng 1 lần; vùng Mỏ vẫn khoá ở bản lưu khách | ES | High | L4 | N14 |
 | TC-103M-1-5-1 | FC-103M-1-5 | cờ coop tắt | VS golden + bitparity; ES: mở bảng nhiệm vụ Mỏ, tạo phòng, chơi 1 nhiệm vụ Mỏ cũ | Không thấy Xe Mỏ; nhiệm vụ cũ chạy tới kết quả; golden 0 bit đổi | VS | High | L1 | N5 |
 | TC-103M-1-6-1 | AC-103M-1-6 | cờ coop bật; đội trưởng đã mở Rừng + Mỏ, chọn Xe Mỏ ở sảnh; bật tiếng; 667×375 (`&sa=0,59,21,59`) và 932×430 | ES: chạm ba hình, đóng; chạm 🔊; ghi thứ tự tiếng và chụp | Màn phóng to đúng ba hình cách chơi của Xe Mỏ (không phải hình Hai Đèn), không thẻ to; in «Xe Mỏ Hộ Tống» và «Bạn mở đường ray, bạn canh đường, rồi cùng đưa xe đi!»; đọc tên trước, câu sau; không cuộn dọc ở 667×375 và 932×430; 0 lỗi console | ES | High | L4 | N4, N6, N12, N14 |
@@ -309,3 +309,4 @@ grep '^| TC-103' Docs/qa/TC-103-NHIEM-VU-DOI.md | awk -F'|' '{print $2}' | sort 
 
 - v1.00 · 2027-01-02 · (QC) June · bản đầu, thẻ K-260101-268: 109 ca, 78 AC, ma trận cửa vào ván, ca lỗi N2 / N3 / 256.
 - v1.01 · 2027-01-02 · (QC) June · thẻ K-260101-282: +7 ca cho AC-103M-1-6 (3) và AC-103N-1-6 (4); 116 ca, 80 AC. Chưa chạy.
+- v1.02 (2027-01-02, K-260101-341, June): 1 ca đánh dấu «GỘP →», chi tiết ở M4-103 mục 4.3.

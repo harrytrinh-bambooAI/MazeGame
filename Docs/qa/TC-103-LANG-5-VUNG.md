@@ -1,5 +1,5 @@
 # TC · 1.0.3 «Làng mới»: sàn 5 vùng, biểu tượng giữa, 5 lối sáng · AC-103L
-Phiên bản: v1.01 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-332 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
+Phiên bản: v1.02 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-332 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
 
 Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `f5499107`: `US-103-LANG-5-VUNG.md` v1.00 (v1.01 @ `1c922ff5` cho AC-2-3, 2-5, 2-8, 4-3), `US-103-GON-MAT.md` mục 5, PD-1140..1144. Mã `origin/wip/103-next` @ `f851ccfd` (bản TRƯỚC khi dựng, dùng làm mốc so): `sim/village.ts`, `game/view/villageArt.ts`, `villageView.ts`, `MazeScene.ts` (`gateUse`), `ui/journeys.tsx`, `ui/screens.tsx`, `App.ts`, `mapSkins.json`, `regions.json`, `voiceNudge.json`.
 
@@ -123,7 +123,7 @@ Tầng chạy: Đơn vị 12 (14 phút), Một máy 50 (224 phút), Nhiều máy
 | TC-103L-4-4-1 | AC-103L-4-4 | `villageLevel` với B0, B3, B5; so với bản f851ccfd | so lưới đi / chặn 27×19, danh sách spawn (NPC, 5 cổng, tháp, chỗ xuất phát, deco) | giống hệt 100 %: tháp 3×3 vẫn đặc, không ô nào đổi | VM | High | Đơn vị | 1 | CHẶN |
 | TC-103L-4-4-2 | AC-103L-4-4 | nhánh đã gộp | golden + bitparity `--maxWorkers=1`; `git diff --stat v0.9.6 -- src/sim/golden`; `node tools/check-boundaries.mjs` | xanh; chỉ 1 dòng scenarios.ts; ranh giới sạch | VS | High | Đơn vị | 3 | CHẶN |
 | TC-103L-4-4-3 | AC-103L-4-4 | B5 | đi thử: đâm vào 4 cạnh tháp và 4 bồn góc; đi trọn 5 lối tới cổng | bị chặn đúng chỗ cũ; đi trọn lối không vướng vật mới | ES | Medium | Một máy | 5 | CHẶN |
-| TC-103L-4-4-4 | AC-103L-4-4 | 5 cổng cũ | «Dùng» ở từng cổng với B5 | đã phủ ở TC-103L-2-9-1; ở đây chỉ soát vị trí cổng trên ảnh không đổi so với f851ccfd | MN | Medium | Mắt người | 3 | SAU |
+| TC-103L-4-4-4 | AC-103L-4-4 | **GỘP → L-2-9-1 (M4-103 v1.04, không chạy riêng).** 5 cổng cũ | «Dùng» ở từng cổng với B5 | đã phủ ở TC-103L-2-9-1; ở đây chỉ soát vị trí cổng trên ảnh không đổi so với f851ccfd | MN | Medium | Mắt người | 3 | SAU |
 | TC-103L-4-5-1 | AC-103L-4-5 | B0 và B5 (mục tiêu vùng đã mở); đồng hồ giả, đứng yên | chờ 60 s, rồi mỗi 90 s | đúng câu «Đi theo lối sáng nhất tới cổng, hoặc chạm biểu tượng ở giữa nhé!»; tối đa 3 lần; không còn câu «Đi lên phía trên tới cổng Rừng nhé!» | VM | High | Đơn vị | 1 | CHẶN |
 | TC-103L-4-5-2 | AC-103L-4-5 | manifest giọng + nguồn `tts-gen.mjs` | tra câu mới (cả hai câu AC-4-5, 4-6) | mỗi câu có đúng 1 mp3 trong manifest, tệp tồn tại, dung lượng > 0, chữ nguồn khớp từng ký tự | VM | High | Đơn vị | 1 | CHẶN |
 | TC-103L-4-5-3 | AC-103L-4-5 | điện thoại thật, bật tiếng, đứng yên 60 s ở Làng | nghe và đọc bong bóng | giọng đọc đúng chữ, cùng giọng các câu khác, không cắt câu; tắt tiếng thì chỉ có chữ | MT | Medium | Máy thật | 4 | SAU |
@@ -190,3 +190,4 @@ grep '^| TC-103L' Docs/qa/TC-103-LANG-5-VUNG.md | awk -F'|' '{print $2}' | sort 
 
 - v1.01 · 2027-01-02 · (QC) June · K-260101-338: DỰNG LẠI các bảng ca (bản v1.00 đã đẩy ở `50568b23` có bảng trống, chỉ còn tiêu đề và ma trận mã); sửa 2-3-3, 2-3-4, 2-5-4, 2-8-4, 4-3-2 theo US v1.01 (PD-1152, 1153); đánh dấu Q-5, Q-7, Q-8, Q-9 đã trả lời. Số ca không đổi (93).
 - v1.00 · 2027-01-02 · (QC) June · bản đầu, thẻ K-260101-332: 93 ca, 26 AC. Chưa chạy.
+- v1.02 (2027-01-02, K-260101-341, June): 1 ca đánh dấu «GỘP →», chi tiết ở M4-103 mục 4.3.
