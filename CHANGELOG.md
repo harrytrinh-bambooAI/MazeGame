@@ -3,13 +3,21 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
-- Sửa lỗi chơi chung: bé mất sóng rồi về lại, đúng lúc có bạn mới vào và đổi đội trưởng, vẫn thấy đủ các bạn và đi lại được.
-- Sửa lỗi chơi chung: bạn vắng về lại không còn làm quái đang đánh dở tự nhiên tăng máu.
-- Sửa lỗi chơi chung: đội trưởng mới tải lại trang vẫn tô màu các bạn giống máy khác.
-- Sửa lỗi chơi chung: bé rớt mạng rồi về lại đội sau khi đổi đội trưởng vẫn bấm được chiêu, đủ đồ và lối đánh của nghề; cả đội không bị mất lối đánh.
-- Sửa lỗi chơi chung: lúc đánh đông quái không còn bị mất hình, tiếng và thưởng hợp đồng do ảnh mạng tới lệch thứ tự.
-- Sửa lỗi chơi chung: bật đèn sai thứ tự thì đèn tắt ở mọi máy, đổi đội trưởng vẫn bật lại được.
-- Sửa lỗi nhiệm vụ đội: bạn rớt mạng hoặc rời đội rồi đổi đội trưởng thì nhiệm vụ đội không còn bị kẹt, vẫn làm xong và nhận thưởng.
+
+## [1.0.2] · 2027-01-02
+**Tóm tắt**
+
+- 🗺️ Tạo phòng là chọn cách chơi và nơi chơi bằng hình, có giọng đọc.
+- 👑 Bạn vào phòng nhìn thấy đúng trò đội trưởng đang chọn.
+- ⏳ Vào phòng lúc cả đội đang chơi: thấy thẻ trò của ván đó, chạm để xem cách chơi.
+- 💾 Đội trưởng rời đội hay tải lại, trò và mức trùm đã chọn ở sảnh vẫn còn.
+- 🌀 Tạo phòng mới thì bắt đầu ở Mê cung tự do, không dính lựa chọn của phòng cũ.
+- 🎁 Tải lại trang hay đứt mạng khi đội vừa thắng, hạ trùm hoặc mở rương: vẫn nhận đủ thưởng, đúng một lần.
+- 📱 Điện thoại có tai thỏ: các nút ở sảnh không còn đè nhau, nút 🚀 đứng yên một chỗ.
+- 🔒 Giữ Cổng và Giữ Đèn: **chưa mở**.
+
+**Chi tiết**
+
 - Sửa lỗi chơi chung: bé vào giữa ván rồi tải lại và đổi nhân vật thì nhân vật mới không nhận lại thưởng của bạn trước.
 - Sửa lỗi chơi chung: bé lên làm đội trưởng sau khi đội thắng vẫn nhận đủ thưởng nhiệm vụ đội.
 - Sửa lỗi chơi chung: tải lại trang rồi mở "Chơi cùng" ngay từ màn đầu tiên vẫn nhận đủ thưởng, vào đúng nhân vật đã chơi ván đó.
@@ -39,7 +47,6 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Giữ Cổng, Giữ Đèn (bản 1.0.2): đội trưởng rời sau khi thắng thì bạn lên thay bấm chơi lại được.
 - Giữ Cổng, Giữ Đèn (bản 1.0.2): chơi một mình rồi bấm chơi lại thì phòng vẫn còn, bạn gõ mã vẫn vào được.
 - Giữ Cổng, Giữ Đèn (bản 1.0.2): nút chơi lại sau khi thắng không còn đứng im khi trong đội có bạn chưa mở vùng hoặc chưa đủ cấp.
-- Giữ Cổng, Giữ Đèn (bản 1.0.2): đội trưởng chơi lại sau khi thắng không còn kéo bạn dùng máy chưa có trò vào ván; bạn đó ở lại chờ.
 - Giữ Cổng, Giữ Đèn (bản 1.0.2): đội trưởng chơi lại sau khi thắng không còn kéo bạn dùng máy chưa có trò vào ván; bạn đó ở lại chờ.
 - Nội bộ (bản 1.0.2, Giữ Đèn): có bài kiểm luật trong ván của Đèn: 90 ván thử không con quái nào đứng yên quá 5 giây, kể cả khi bé chạy vòng quanh Đèn hoặc nấp sau Đèn; Đèn che đạn của bé; ngã một lần không làm tắt Đèn (K-260101-240).
 - Nội bộ (bản 1.0.2, Giữ Đèn): có bản đồ Đèn với quái tới từ hai phía, vòng sáng quanh Đèn, sáu chỗ quái đứng đánh và bé vào ván ở bên cạnh Đèn; trò chưa mở cho bé (K-260101-239).
@@ -94,12 +101,33 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ (bản 1.0.2): «Giữ Cổng» có map riêng và bảng đợt quái cho 1–6 bé (số chưa đo); chưa mở, bé chưa thấy gì mới (K-260101-82).
 - Chơi chung: ở sảnh, đội trưởng rời đội hoặc tải lại trang thì 📜 Cốt truyện, 🔦 Hai Đèn và mức trùm đã chọn còn nguyên, không còn tự về 🌀 Tự do (K-260101-60).
 - Nội bộ (bản 1.0.2): danh sách chế độ chơi chung thành một bảng dữ liệu, máy trong phòng nhận được chế độ chủ chọn và nhớ khi tải lại; chưa đổi gì bé thấy (K-260101-60).
-- Nội bộ (bản 1.0.1): game đã hiểu phòng 4–6 bé nhưng vẫn đặt trần 3; phòng có bạn dùng bản cũ thì sảnh hiện đúng 3 ô cho mọi máy (K-260101-53).
-- Nội bộ (bản 1.0.1): ở phòng đông, bạn vào sau thứ hai trở đi dựng đúng mê cung của chủ phòng (K-260101-53).
-- Nội bộ (bản 1.0.1): máy chủ phòng nhận được trần 3–6 bé và có công tắc hạ trần; phòng 3 bé như cũ, chưa mở đội đông trong game (K-260101-53).
 - Thêm 20 tranh cho màn tạo phòng (chưa gắn vào game): ảnh trò và ba hình chỉ cách chơi của Cốt truyện, Tự do, Hai Đèn, Giữ Đèn; hình điểm riêng của Mỏ Pha Lê, Đầm Lầy Sương, Thành Cổ Bánh Răng, Lâu Đài Nhật Nguyệt (K-260101-68).
 - Tranh mới cho màn tạo phòng (chưa gắn vào game): ảnh trò «Giữ Cổng», ba hình chỉ cách chơi và hình điểm riêng của Rừng Đom Đóm (K-260101-59).
 - Nội bộ (bản 1.0.2, «Giữ Cổng», chưa bật trong game): phần lõi đã sẵn chỗ cắm cho chế độ mới (quái tự đi về cổng, bé ngã tự dậy, đội tối đa 3) và đã thử ba loại quái đi hết đường không kẹt; các màn đang chơi không đổi (Justin, K-260101-195).
+
+## [1.0.1] · 2027-01-02
+**Tóm tắt**
+
+- 📶 Rớt mạng rồi quay lại: bé vẫn thấy đủ bạn, đi được, đánh được, còn đủ đồ và chiêu.
+- ↩ Lỡ mất một ván vì mất mạng: ở Làng và sảnh có nút ↩ để về lại đội.
+- 🏆 Mất mạng đúng lúc thắng: phần thưởng vẫn tới, đúng một lần.
+- 👫 Chơi hai bé: bạn lỡ mất mạng thì đội trưởng vẫn đi tiếp được, phòng không mất.
+- 🤝 Nhiệm vụ đội không còn bị kẹt khi có bạn rời đi hoặc đổi đội trưởng.
+- 🎨 Mỗi bé giữ một màu và một số suốt ván, máy nào cũng thấy giống nhau.
+- 👾 Lúc đông quái, hình và tiếng không còn biến mất giữa chừng.
+- 🧪 Đang chờ đội trưởng mà bấm bình thì bình vẫn còn nguyên.
+- 🔁 Đổi đồ lỡ mất mạng: đồ và vàng không còn bị giữ mãi. Nhớ cập nhật cả nhà.
+- 🔒 Đội 4–6 bé: **chưa mở**. Phòng vẫn tối đa 3 bé.
+
+**Chi tiết**
+
+- Sửa lỗi chơi chung: bé mất sóng rồi về lại, đúng lúc có bạn mới vào và đổi đội trưởng, vẫn thấy đủ các bạn và đi lại được.
+- Sửa lỗi chơi chung: bạn vắng về lại không còn làm quái đang đánh dở tự nhiên tăng máu.
+- Sửa lỗi chơi chung: đội trưởng mới tải lại trang vẫn tô màu các bạn giống máy khác.
+- Sửa lỗi chơi chung: bé rớt mạng rồi về lại đội sau khi đổi đội trưởng vẫn bấm được chiêu, đủ đồ và lối đánh của nghề; cả đội không bị mất lối đánh.
+- Sửa lỗi chơi chung: lúc đánh đông quái không còn bị mất hình, tiếng và thưởng hợp đồng do ảnh mạng tới lệch thứ tự.
+- Sửa lỗi chơi chung: bật đèn sai thứ tự thì đèn tắt ở mọi máy, đổi đội trưởng vẫn bật lại được.
+- Sửa lỗi nhiệm vụ đội: bạn rớt mạng hoặc rời đội rồi đổi đội trưởng thì nhiệm vụ đội không còn bị kẹt, vẫn làm xong và nhận thưởng.
 
 - Nội bộ: người chơi giả lập đã đi cứu bạn thì đi tới cùng, không còn đi qua đi lại khi đường vòng xa (Justin, K-260101-113).
 - Chơi chung: bé vào giữa ván và các bạn thấy đúng cần gạt công tắc pha lê, đĩa Nhật / Nguyệt được chỉ, van, bạn đang đứng trên cầu; máy lên làm chủ phòng đúng lúc phòng đang xoay không còn bị lỗi (Justin, K-260101-46).
