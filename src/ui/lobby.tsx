@@ -599,7 +599,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
     } catch {
       storage = undefined;
     }
-    sref.current = app.takeLobbySession(endpoint.kind) ?? new LanSession({ url: endpoint.url, kind: endpoint.kind, WebSocketCtor: WebSocket as never, hero, storage, party6: app.party6, cap: app.partyCap, coop: app.coop, cls2: app.cls2, cls3: app.cls3, cls4: app.cls4, modes: peerCodes(app.content.modes, { coop: app.coop }) });
+    sref.current = app.takeLobbySession(endpoint.kind) ?? new LanSession({ url: endpoint.url, kind: endpoint.kind, WebSocketCtor: WebSocket as never, hero, storage, party6: app.party6, cap: app.partyCap, coop: app.coop, cls2: app.cls2, cls3: app.cls3, cls4: app.cls4, modes: peerCodes(app.content.modes, { coop: app.coop }), rules: Object.fromEntries(app.content.modes.map((m) => [m.id, { min: m.min, max: m.max }])) });
   }
   const s = sref.current;
   // K-591 / S97-18 / GT-4: host thiếu cờ nghề mới → thẻ nghề đó khoá 🔒 trong phòng; đang cầm thì tự đổi sang nhân vật khác (không có thì vẫn bị chặn bắt đầu ở starter).
@@ -671,7 +671,11 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
   // Bản đồ của mình: gửi cho cả phòng. Đội trưởng (chủ phòng) chọn; khách tự theo bản đồ của đội trưởng (LanSession bỏ qua pick tự chọn của khách).
   // HOTFIX 0.7.8 + US-102: trò của đội. 📜 Cốt truyện = màn chính tuyến thấp nhất mà mọi bé đang ở; 🌀 Tự do = đội trưởng chọn vùng.
   // `pickId` = trò đội trưởng đã chọn; `baseId` = 📜 / 🌀 chọn gần nhất, để 🔦 bị ẩn thì phòng về đó (PD-897).
-  const [pickId, setPickId] = useState('free');
+  // PD-941: xong ván 🏰 / 💡 sảnh dựng lại vẫn chọn trò vừa chơi (phiên phòng còn giữ lựa chọn của mình); trò khác về 🌀 như cũ.
+  const [pickId, setPickId] = useState(() => {
+    const md = s.room.me >= 0 ? s.room.picks[s.room.me]?.md : undefined;
+    return app.content.modes.find((m) => m.id === md)?.keep ? md! : 'free';
+  });
   const [baseId, setBaseId] = useState('free');
   const choose = (id: string) => {
     setPickId(id);
@@ -876,7 +880,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
   const [createLock, setCreateLock] = useState(false);
   const closePanel = () => setPanel(null);
   useEffect(closePanel, [room.phase, !!room.count, isLead, room.me, room.waiting]);
-  const shownPanel = room.phase === 'lobby' && !room.count && !room.waiting ? panel : null;
+  const shownPanel = room.phase === 'lobby' && !room.count && (!room.waiting || panel === 'zoom') ? panel : null;
   const lastPanel = useRef<Panel>(null);
   useEffect(() => {
     // Đóng bảng: focus về nút đã mở (bàn phím / tay cầm đi tiếp từ chỗ cũ).
@@ -1132,6 +1136,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
           onRegion={setRegion}
           lead={leadMode}
           readAloud={readAloud}
+          party={room.members.length}
         />
       )}
 
@@ -1179,10 +1184,12 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
       )}
 
       {room.phase === 'lobby' && !shownPanel && (
-        <div class="lb-bottom">
-          {room.waiting ? null : room.me === room.host ? (
+        <div class="lb-bottom lm-fixed">
+          {room.me === room.host ? (room.waiting ? null : (
             <>
               <PickButton mode={myMode ? roomModes.find((m) => m.id === myId) : undefined} locked={!!room.count} onClick={() => setPanel('mode')} />
+              {/* Ô giữa co giãn, nút trò và 🚀 rộng cố định: đổi trò không xê dịch nút nào (AC-102A-2-8). */}
+              <span class="lm-mid">
               {bossStage && <BossDiffChips value={shownDiff} disabled={!!room.count} onPick={setBossDiff} />}
               {storyQ && storyStage && (
                 <span class="lb-story" data-testid="lobby-story-target" data-quest={storyQ.id} data-region={storyQ.region} data-no={storyStage.no} data-total={storyStage.total} role="img" aria-label={`Màn ${storyStage.no} trên ${storyStage.total}: ${storyQ.title}`}>
@@ -1190,23 +1197,25 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
                 </span>
               )}
               {myMode?.region && <PlaceButton region={app.content.regions.find((r) => r.id === region)} locked={!!room.count} onClick={() => setPanel('place')} />}
+              </span>
               <button data-nav class={`lb-btn big primary lb-go${nope ? ' nope' : ''}`} data-testid="lobby-start" data-alone={s.canStart ? '0' : '1'} data-autofocus aria-disabled={!s.canStart || startLocked} aria-label={!s.canStart ? 'Bắt đầu: cần thêm bạn' : startLocked ? 'Bắt đầu: có bạn chưa vào được' : 'Bắt đầu cho cả đội'} onClick={startParty}>
                 🚀 <span>Bắt đầu</span>
                 {(!s.canStart || startLocked) && <i class="lb-need">{s.canStart ? '🔒' : '👤+'}</i>}
               </button>
             </>
-          ) : (
+          )) : (
+            // AC-102A-4-3: bé chờ ván kế vẫn thấy thẻ trò của ván đang chơi (bản đồ đã nằm cạnh ⏳ bên trái).
             <FollowBar
               mode={leadPick ? (leadMode ?? null) : undefined}
               story={!!storyQ}
-              stage={storyStage}
+              stage={room.waiting ? null : storyStage}
               region={lead}
-              regionId={leadRegion}
+              regionId={room.waiting ? undefined : leadRegion}
               onZoom={() => setPanel('zoom')}
               onNope={() => nudge('Chờ đội trưởng chọn nhé.')}
               onUnknown={() => nudge('Cách chơi mới, con cần cập nhật game.')}
             >
-              {bossStage && <BossDiffChips value={shownDiff} disabled />}
+              {bossStage && !room.waiting && <BossDiffChips value={shownDiff} disabled />}
             </FollowBar>
           )}
         </div>

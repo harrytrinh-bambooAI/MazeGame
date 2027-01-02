@@ -33,6 +33,8 @@ export interface ModePickerProps {
   onPick: (m: ModeDef) => void;
   /** Đang đếm 3-2-1 hoặc đang trong ván: thẻ xám + 🔒, chạm không đổi. */
   locked?: boolean;
+  /** Số bé đang trong phòng: đông hơn số bé tối đa thì nhãn đổi cam + ⏳, thẻ vẫn chọn được (PD-895). */
+  party?: number;
   /** Phần giữa (ba hình cách chơi). */
   children?: ComponentChildren;
   /** Hai đầu hàng nút dưới (✖ / 🔓 🔒 / ✔); ◀ ▶ nằm giữa nên thẻ không nhỏ đi. */
@@ -40,7 +42,7 @@ export interface ModePickerProps {
   footEnd?: ComponentChildren;
 }
 
-export function ModePicker({ modes, on, value, onPick, locked, children, footStart, footEnd }: ModePickerProps) {
+export function ModePicker({ modes, on, value, onPick, locked, party = 0, children, footStart, footEnd }: ModePickerProps) {
   const shown = appModes(modes, on);
   const picked = pickedMode(shown, value);
   const at = Math.max(0, shown.findIndex((m) => m === picked));
@@ -75,7 +77,7 @@ export function ModePicker({ modes, on, value, onPick, locked, children, footSta
             onClick={() => !locked && onPick(m)}
           >
             <ModePic art={m.card} icon={m.icon} />
-            <span class="mp-n">👤 {seatText(m)}</span>
+            <span class={`mp-n${party > m.max ? ' over' : ''}`}>👤 {seatText(m)}{party > m.max && ' ⏳'}</span>
             <span class="mp-lb">
               <i aria-hidden="true">{m.icon}</i>
               {m.name}

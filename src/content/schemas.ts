@@ -176,6 +176,8 @@ export const ModeSchema = z.object({
   /** Đội trưởng có chọn vùng / mức trùm không. */
   region: z.boolean(),
   boss: z.boolean(),
+  /** Sau ván phòng vẫn chọn trò này (PD-941). */
+  keep: z.boolean().optional(),
 });
 export type ModeDef = z.infer<typeof ModeSchema>;
 

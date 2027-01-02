@@ -8,6 +8,14 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ (bản 1.0.2, Giữ Cổng): bài đo độ khó có thêm bot «quên cổng», «bé nhỏ», «đứng yên»; chế độ vẫn khoá (K-260101-220).
 - Nội bộ (bản 1.0.2, Giữ Cổng): bé đứng chắn hay đánh bật không còn làm quái bị nhấc về đường (gốc của quái kẹt ở Thành Cổ); chế độ vẫn khoá (K-260101-219).
 - Nội bộ (bản 1.0.2, Giữ Cổng): một phần quái lao thẳng vào cổng không quay sang bé, và sân sạch thì nhóm quái kế ra sau 3 giây; chế độ vẫn khoá (K-260101-220).
+- Nội bộ: bài thử sảnh tạo được bé trên bản cũ để thử hai bản cùng phòng.
+- Nội bộ: đã thử thật một máy bản 0.9.6 chơi cùng máy mới (cả hai chiều), máy cũ vẫn theo đúng lựa chọn và vào ván được.
+- Sảnh trên máy có tai thỏ hai bên: nút trò, ba mức ⭐ và nút 🚀 không còn đè nhau.
+- Xong ván của trò Giữ Cổng / Giữ Đèn thì phòng vẫn chọn đúng trò đó (hai trò này còn khoá).
+- Chọn trò theo số bé: trò đông nhất 3 bé thì ván không quá 3, bé ở lại chờ thấy ⏳ và được nhắc; trò cho một bé thì 🚀 bấm được một mình (trò này còn khoá).
+- Vào phòng lúc cả đội đang chơi: bé chờ thấy thẻ trò của ván đó cạnh ⏳, chạm để xem cách chơi.
+- Chọn nơi chơi trong phòng: đã kiểm đủ năm vùng, chạm vùng nào màn cũng đứng yên, câu dài chỉ nghe qua loa hoặc xem ở màn phóng to.
+- Sảnh chơi cùng: đổi trò thì hàng nút dưới đứng yên, nút 🚀 và nút trò không còn xê dịch (ẩn sau cờ chọn trò, trò mới vẫn khoá).
 - Nội bộ (bản 1.0.2, Giữ Cổng): icon cổng nứt đổi sang vàng sậm để không lẫn với màu cam báo nguy của quái; chế độ vẫn khoá (K-260101-216).
 - Nội bộ (bản 1.0.2, Giữ Cổng): vẽ ba icon cổng nhỏ cho khung trên màn (lành, nứt, sắp vỡ), dấu trúng cổng và huy hiệu «Người Giữ Cổng»; chế độ vẫn khoá (K-260101-216).
 - Nội bộ (bản 1.0.2, Giữ Cổng): chỉnh độ khó theo số đo bot: ván dài khoảng 3–4 phút (trước khoảng 2), đòn quái nhẹ hơn, boss của một bé ít máu hơn; chế độ vẫn khoá (K-260101-215).

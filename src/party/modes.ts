@@ -1,6 +1,7 @@
 // US-102: đọc danh sách chế độ (`content.modes`) cho sảnh và mạng.
 import type { ModeDef } from '@/content';
 import { COOP_FLAG, type RoomPick } from '@/net/protocol';
+import type { RoomView } from '@/net/room';
 
 /** Chế độ máy này hiện cho bé: đã ra mắt và cờ app (nếu cần) đang bật. */
 export const appModes = (modes: readonly ModeDef[], on: Partial<Record<NonNullable<ModeDef['app']>, boolean>>): ModeDef[] => modes.filter((m) => m.open && (!m.app || on[m.app] === true));
@@ -10,3 +11,11 @@ export const peerCodes = (modes: readonly ModeDef[], on: Parameters<typeof appMo
 
 /** Chế độ của một tin `pick` (máy cũ chỉ có `m`). null = mã máy này chưa biết (thẻ 🔄, AC-102A-5-8). */
 export const modeOfPick = (modes: readonly ModeDef[], p: RoomPick): ModeDef | null => modes.find((m) => m.id === (p.md ?? (p.m === 's' ? 'story' : 'free'))) ?? null;
+
+/** M10 (PD-895): câu cho bé ở lại chờ vì trò chỉ nhận ít bé hơn số bé trong phòng. */
+export const TURN_LINE = 'Trò này mỗi lượt 3 bạn. Con chờ tới lượt nhé.';
+export const waitsTurn = (modes: readonly ModeDef[], v: RoomView): boolean => {
+  const p = v.picks[v.host];
+  const m = p && modeOfPick(modes, p);
+  return v.waiting && !!m && v.members.length > m.max;
+};
