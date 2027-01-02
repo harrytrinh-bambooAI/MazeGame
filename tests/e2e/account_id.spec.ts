@@ -88,6 +88,9 @@ for (const vp of [{ width: 667, height: 375 }, { width: 932, height: 430 }]) {
   });
 }
 
+// K-260101-432: 5432 thường là PostgreSQL trên máy dùng chung — đổi cổng relay thử bằng ACC_PORT (mặc định như cũ).
+const ACC = process.env['ACC_PORT'] ?? '5432';
+
 test('ACC-ID · save cũ (chưa ID) được cấp ID, hiện cho bé, dữ liệu giữ nguyên', async ({ page }) => {
   await page.setViewportSize({ width: 667, height: 375 });
   await skipTutorials(page);
@@ -118,15 +121,15 @@ test('ACC-ID · save cũ (chưa ID) được cấp ID, hiện cho bé, dữ li�
 
 // Máy chủ thật (relay cục bộ): chạy khi đặt VITE_RELAY_URL=ws://localhost:5432/lan trước khi bật dev server (xem ghi chú cuối spec).
 test('ACC-ID · máy chủ: đăng ký ở máy A, nhập ID ở máy B (trình duyệt mới) ra đúng nhân vật + save', async ({ browser }) => {
-  test.skip(!(process.env['VITE_RELAY_URL'] ?? '').includes(':5432'), 'cần VITE_RELAY_URL=ws://localhost:5432/lan');
+  test.skip(!(process.env['VITE_RELAY_URL'] ?? '').includes(`:${ACC}`), `cần VITE_RELAY_URL=ws://localhost:${ACC}/lan`);
   const { spawn } = await import('node:child_process');
   const { mkdtempSync } = await import('node:fs');
   const { tmpdir } = await import('node:os');
   const { join } = await import('node:path');
-  const relay = spawn('node', ['tools/relay/relay-server.mjs'], { env: { ...process.env, PORT: '5432', ACCOUNTS_DIR: mkdtempSync(join(tmpdir(), 'acc-')) }, stdio: 'ignore' });
+  const relay = spawn('node', ['tools/relay/relay-server.mjs'], { env: { ...process.env, PORT: ACC, ACCOUNTS_DIR: mkdtempSync(join(tmpdir(), 'acc-')) }, stdio: 'ignore' });
   try {
     for (let i = 0; i < 50; i++) {
-      if (await fetch('http://localhost:5432/api/accounts/K0000').then((r) => r.status === 404, () => false)) break;
+      if (await fetch(`http://localhost:${ACC}/api/accounts/K0000`).then((r) => r.status === 404, () => false)) break;
       await new Promise((r) => setTimeout(r, 200));
     }
     const mk = async () => {
@@ -141,7 +144,7 @@ test('ACC-ID · máy chủ: đăng ký ở máy A, nhập ID ở máy B (trình 
     await submitCreate(A.page);
     await expect(A.page.getByTestId('user-id')).toHaveText(/^K\d{4}$/);
     const id = (await A.page.getByTestId('user-id').innerText()).trim();
-    expect((await fetch(`http://localhost:5432/api/accounts/${id}`)).status).toBe(200); // máy chủ đã có tài khoản
+    expect((await fetch(`http://localhost:${ACC}/api/accounts/${id}`)).status).toBe(200); // máy chủ đã có tài khoản
     await A.page.getByTestId('id-continue').click();
     await waitForMaze(A.page);
     await A.page.evaluate(async () => {
@@ -150,7 +153,7 @@ test('ACC-ID · máy chủ: đăng ký ở máy A, nhập ID ở máy B (trình 
     });
     await A.page.reload(); // mở lại app → đồng bộ save mới lên máy chủ
     await A.page.waitForFunction(() => window.__mca?.app.store.get().screen === 'title');
-    await expect.poll(async () => JSON.stringify(await (await fetch(`http://localhost:5432/api/accounts/${id}`)).json()).includes('"gold":77')).toBe(true);
+    await expect.poll(async () => JSON.stringify(await (await fetch(`http://localhost:${ACC}/api/accounts/${id}`)).json()).includes('"gold":77')).toBe(true);
 
     const B = await mk(); // máy khác: chưa có nhân vật nào
     await B.page.goto(URL);
@@ -167,15 +170,15 @@ test('ACC-ID · máy chủ: đăng ký ở máy A, nhập ID ở máy B (trình 
 
 // K-251229-383: một phiên mỗi ID — B nhập ID thì A bị đá về màn đăng nhập, A không ghi đè được nữa, nhập lại ID thì vào lại.
 test('ACC-ID · một phiên mỗi ID: B đăng nhập cùng ID → A bị đá về màn nhập ID, không ghi đè được', async ({ browser }) => {
-  test.skip(!(process.env['VITE_RELAY_URL'] ?? '').includes(':5432'), 'cần VITE_RELAY_URL=ws://localhost:5432/lan');
+  test.skip(!(process.env['VITE_RELAY_URL'] ?? '').includes(`:${ACC}`), `cần VITE_RELAY_URL=ws://localhost:${ACC}/lan`);
   const { spawn } = await import('node:child_process');
   const { mkdtempSync } = await import('node:fs');
   const { tmpdir } = await import('node:os');
   const { join } = await import('node:path');
-  const relay = spawn('node', ['tools/relay/relay-server.mjs'], { env: { ...process.env, PORT: '5432', ACCOUNTS_DIR: mkdtempSync(join(tmpdir(), 'acc-')) }, stdio: 'ignore' });
+  const relay = spawn('node', ['tools/relay/relay-server.mjs'], { env: { ...process.env, PORT: ACC, ACCOUNTS_DIR: mkdtempSync(join(tmpdir(), 'acc-')) }, stdio: 'ignore' });
   try {
     for (let i = 0; i < 50; i++) {
-      if (await fetch('http://localhost:5432/api/accounts/K0000').then((r) => r.status === 404, () => false)) break;
+      if (await fetch(`http://localhost:${ACC}/api/accounts/K0000`).then((r) => r.status === 404, () => false)) break;
       await new Promise((r) => setTimeout(r, 200));
     }
     const mk = async () => {
@@ -184,7 +187,7 @@ test('ACC-ID · một phiên mỗi ID: B đăng nhập cùng ID → A bị đá 
       await skipTutorials(page);
       return { ctx, page };
     };
-    const serverGold = async (id: string) => JSON.stringify((await (await fetch(`http://localhost:5432/api/accounts/${id}`)).json()).save).match(/"gold":(\d+)/)?.[1];
+    const serverGold = async (id: string) => JSON.stringify((await (await fetch(`http://localhost:${ACC}/api/accounts/${id}`)).json()).save).match(/"gold":(\d+)/)?.[1];
     const A = await mk();
     await A.page.goto(URL);
     await A.page.getByTestId('register-name').fill('Kem');
@@ -227,15 +230,15 @@ test('ACC-ID · một phiên mỗi ID: B đăng nhập cùng ID → A bị đá 
 
 // K-251229-389: ✖ gỡ khỏi máy này: bản cục bộ mất, máy chủ còn nguyên; nhập ID lấy lại được. Máy bị đá nhập lại ID nhận bản máy chủ.
 test('ACC-ID · ✖ gỡ khỏi máy này (máy chủ còn) + máy bị đá nhập lại ID nhận bản máy chủ', async ({ browser }) => {
-  test.skip(!(process.env['VITE_RELAY_URL'] ?? '').includes(':5432'), 'cần VITE_RELAY_URL=ws://localhost:5432/lan');
+  test.skip(!(process.env['VITE_RELAY_URL'] ?? '').includes(`:${ACC}`), `cần VITE_RELAY_URL=ws://localhost:${ACC}/lan`);
   const { spawn } = await import('node:child_process');
   const { mkdtempSync } = await import('node:fs');
   const { tmpdir } = await import('node:os');
   const { join } = await import('node:path');
-  const relay = spawn('node', ['tools/relay/relay-server.mjs'], { env: { ...process.env, PORT: '5432', ACCOUNTS_DIR: mkdtempSync(join(tmpdir(), 'acc-')) }, stdio: 'ignore' });
+  const relay = spawn('node', ['tools/relay/relay-server.mjs'], { env: { ...process.env, PORT: ACC, ACCOUNTS_DIR: mkdtempSync(join(tmpdir(), 'acc-')) }, stdio: 'ignore' });
   try {
     for (let i = 0; i < 50; i++) {
-      if (await fetch('http://localhost:5432/api/accounts/K0000').then((r) => r.status === 404, () => false)) break;
+      if (await fetch(`http://localhost:${ACC}/api/accounts/K0000`).then((r) => r.status === 404, () => false)) break;
       await new Promise((r) => setTimeout(r, 200));
     }
     const mk = async () => {
@@ -244,7 +247,7 @@ test('ACC-ID · ✖ gỡ khỏi máy này (máy chủ còn) + máy bị đá nh�
       await skipTutorials(page);
       return { ctx, page };
     };
-    const serverGold = async (id: string) => JSON.stringify((await (await fetch(`http://localhost:5432/api/accounts/${id}`)).json()).save).match(/"gold":(\d+)/)?.[1];
+    const serverGold = async (id: string) => JSON.stringify((await (await fetch(`http://localhost:${ACC}/api/accounts/${id}`)).json()).save).match(/"gold":(\d+)/)?.[1];
     const A = await mk();
     await A.page.goto(URL);
     await A.page.getByTestId('register-name').fill('Kem');
@@ -311,4 +314,5 @@ test('ACC-ID · host công khai: đăng ký gọi /api cùng domain, hiện ID m
   await submitCreate(page);
   await expect(page.getByTestId('user-id')).toHaveText('K4821');
   expect(apiCalls).toContain('POST /api/accounts');
+  await page.unrouteAll({ behavior: 'ignoreErrors' }); // K-260101-432: tệp còn đang tải khi bài kết thúc làm route.fulfill ném lỗi
 });

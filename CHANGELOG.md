@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Kiểm thử: chạy nhóm bài bắt buộc trước phát hành, sửa 6 chỗ bài đo sai — game không đổi (K-260101-432).
 - Kiểm thử: bài phòng có máy bản 1.0.2 tạo bé đúng hai bước; thêm bài Xe Mỏ đi thật (dở, cho 1.0.4) — game không đổi (K-260101-432).
 - Giọng đọc: 39 câu hướng dẫn không còn nói tên phím bàn phím, đúng cho cả chạm, tay cầm và bàn phím; tay cầm ghi «Gạt cần trái để đi» (K-260101-427, 428).
 - Kiểm thử: thêm công tắc `PW_GPU=1` để bài tự động vẽ bằng GPU khi máy bận (mặc định tắt, game không đổi) (K-260101-432).
