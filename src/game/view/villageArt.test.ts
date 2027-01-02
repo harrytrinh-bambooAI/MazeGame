@@ -15,7 +15,7 @@ import { FLOOR_FRAMES, VillageView } from './villageView';
 
 const content = getContent();
 const all = ['forest', 'crystal_mine', 'mist_swamp', 'gear_citadel', 'sun_moon_castle'];
-const flags = Object.fromEntries([...content.npcs.values()].flatMap((n) => (n.rescuedFlag ? [[n.rescuedFlag, true]] : []))) as Record<string, true>;
+const flags = Object.fromEntries([...content.npcs.values()].flatMap((n) => [n.rescuedFlag, n.requires].filter(Boolean).map((f) => [f, true]))) as Record<string, true>;
 const level = villageLevel(content, { unlockedRegions: all, flags });
 const solid = (tx: number, ty: number) => level.grid.isSolid(tx, ty);
 
@@ -26,6 +26,8 @@ describe('khu (AC-103G-60-2)', () => {
     expect(new Set(ZONES.map((z) => z.color)).size).toBe(12);
     const atlas = readFileSync('art/src/props_village.mjs', 'utf8');
     for (const z of ZONES) expect(atlas, z.sign).toContain(z.sign.slice(5));
+    // K-260101-480: 4 NPC mở theo cờ boss (gấu, cua, nấm, hiệp sĩ) phải có trong Làng đủ tiến độ.
+    expect(level.spawns.map((q) => q.npcId)).toEqual(expect.arrayContaining(['bear', 'crab', 'mushroom', 'knight']));
     const zoned = new Set(ZONES.flatMap((z) => z.npcs));
     for (const s of level.spawns.filter((s) => s.kind === 'npc')) expect(zoned.has(s.npcId!), s.npcId).toBe(true);
   });

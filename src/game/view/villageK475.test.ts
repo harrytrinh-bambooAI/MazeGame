@@ -62,7 +62,7 @@ const fake = () => {
 };
 const village = () => {
   const f = fake();
-  const v = new VillageView(f.scene, { content, npcs: level.spawns.filter((s) => s.kind === 'npc' || s.kind === 'gate') } as any, 'tiles_village');
+  const v = new VillageView(f.scene, { content, npcs: withClassPad(level, false, false).spawns.filter((s) => s.kind === 'npc' || s.kind === 'gate') } as any, 'tiles_village');
   const graphics = f.made.filter((m) => m.id === 'graphics');
   return { ...f, v, band: graphics[0]!, panels: (v as any).panels };
 };
@@ -120,13 +120,29 @@ describe('TC-103L-1-2-1 · bố cục Làng đủ NPC (B5)', () => {
         expect([...patch(all[i]!)].filter((t) => b.has(t)), `${all[i]} ∩ ${all[j]}`).toEqual([]);
       }
   });
-  it('mảng vùng không đè thảm khu dịch vụ', () => {
-    const covered = all.flatMap((region) => {
-      const mine = patch(region);
-      return serviceZones.flatMap((q) => q.rugs.flatMap((rug) => rugPieces(rug.r).filter((p) => mine.has(`${p.tx},${p.ty}`)).map((p) => `${region} đè ${q.sign} ${p.tx},${p.ty}`)));
-    });
+  // PD-1221 (TC v1.15): thảm dịch vụ được phủ trên sàn vùng; điều phải giữ là thảm nằm trên sàn, đủ viền và có biển.
+  it('thảm dịch vụ vẽ đè trên sàn vùng, đủ viền, biển thấy rõ (PD-1221)', () => {
     expect(serviceZones).toHaveLength(7);
-    expect(covered).toEqual([]);
+    const t = village();
+    const op = (m: any, k: string) => (m.calls as [string, ...any[]][]).filter((c) => c[0] === k).at(-1)?.[1];
+    const FLOOR_TOP = 0.6; // sàn vùng 0,5 · viền mảng 0,6 (spec LANG-NEN-5-VUNG-103 N1)
+    for (const q of serviceZones) {
+      for (const { r, npcs } of q.rugs) {
+        if (npcs && !npcs.some((id) => level.spawns.some((s) => s.npcId === id))) continue;
+        for (const p of rugPieces(r)) {
+          const here = t.made.filter((m) => m.id === p.frame && m.x === p.tx * 64 + 32 && m.y === p.ty * 64 + 32);
+          expect(here, `${q.sign} thảm ${p.tx},${p.ty}`).toHaveLength(1);
+          expect(op(here[0], 'setDepth'), `${q.sign} trên sàn`).toBeGreaterThan(FLOOR_TOP);
+          expect(here[0].visible).toBe(true);
+        }
+        const frames = new Set(rugPieces(r).map((p) => p.frame));
+        expect(frames.has('rug_corner') && frames.has('rug_edge'), `${q.sign} có viền`).toBe(true);
+      }
+      const sign = t.made.filter((m) => m.id === q.sign);
+      expect(sign, q.sign).toHaveLength(1);
+      expect(sign[0].visible).toBe(true);
+      expect(op(sign[0], 'setDepth'), `${q.sign} trên thảm`).toBeGreaterThan(100); // cùng lớp nhân vật
+    }
   });
 });
 

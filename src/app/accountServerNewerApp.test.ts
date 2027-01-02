@@ -13,7 +13,7 @@ const kv = () => {
   return { get: (k: string) => m.get(k) ?? null, set: (k: string, v: string) => void m.set(k, v) };
 };
 
-describe('TC-100-1-4 · đăng nhập ID khi máy chủ giữ bản mới hơn app', () => {
+describe('TC-100-1-4 · TC-103I-1-7-2 · đăng nhập ID khi máy chủ giữ bản mới hơn app', () => {
   it('báo newer, không nhận phiên, không ghi gì ở máy hay máy chủ; bé đang có vẫn chơi được', async () => {
     const disk = new MemoryStorage();
     const svc = new LocalGameService(disk, content, { allowDev: true, now });
