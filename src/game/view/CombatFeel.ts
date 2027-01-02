@@ -101,7 +101,7 @@ export class CombatFeel {
         else fx.number(ev.x, ev.y, String(ev.damage), ev.killed ? '#FFD23F' : '#FFFFFF', ev.killed, ev.killed ? j.numbers.killScale : 1);
         fx.debris(ev.x, ev.y, this.debrisColor(), j.particles.hit);
         const v = this.h.enemyView(ev.uid);
-        v?.flash(now, j.flashMs);
+        v?.flash(now, j.flashMs, this.h.reduceMotion());
         if (mine && ev.backstab) fx.backstabStar(ev.x, ev.y - 30); // đòn hiểm: sao vàng khung fx_weapons.backstab_star (K-251231-640); không chữ "giết", không máu
         if (v && !this.h.reduceMotion()) {
           const dx = ev.x - actor.pos.x;
