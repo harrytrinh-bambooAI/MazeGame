@@ -1,5 +1,5 @@
 # SPRINT-098 · Phạm vi 0.9.8 (bản đồ phóng to, màn chào, bật T4 / Giáp, lỗi còn lại) và 0.9.9 (Người Gọi Thú)
-Phiên bản: v1.17 · 2027-01-01 · Mia (PO-1) · thẻ K-260101-23 (trước đó v1.16, K-251231-992; v1.15, K-251231-962; v1.14, K-251231-951; v1.13, K-251231-912; v1.12, K-251231-896; v1.11, K-251231-885; v1.10, K-251231-873; v1.09, K-251231-853; v1.08, K-251231-835; v1.07, K-251231-830; v1.06, K-251231-826; v1.05, K-251231-820; v1.04, K-251231-816; v1.03, K-251231-806; v1.02, K-251231-803; v1.01, K-251231-785 / 798)
+Phiên bản: v1.18 · 2027-01-03 · Mia (PO-1) · thẻ K-260101-481 (trước đó v1.17, K-260101-23; v1.16, K-251231-992; v1.15, K-251231-962; v1.14, K-251231-951; v1.13, K-251231-912; v1.12, K-251231-896; v1.11, K-251231-885; v1.10, K-251231-873; v1.09, K-251231-853; v1.08, K-251231-835; v1.07, K-251231-830; v1.06, K-251231-826; v1.05, K-251231-820; v1.04, K-251231-816; v1.03, K-251231-806; v1.02, K-251231-803; v1.01, K-251231-785 / 798)
 Nguồn (đọc 31/12, `origin/docs/us-093` @705ba0c8): `SPRINT-097.md` v1.05 (mẫu); `PO-DECISIONS.md` v1.88; `US-098-BAN-DO-LON.md` v1.00; `MAP-GUIDE-TEXT.md`; `Docs/design/MAP-FULL-098.md` v1.01, `SPLASH-098.md` v1.00, `T4-LAYOUT-098.md`; `GAMEPLAY-NEXT-PLAN.md` §3, §5, §7; `GAMEPLAY-NEXT-TECH.md`; `NGUONG-DO-NGHE-AN.md`; `.claude/queue.md` thẻ REL-0.9.8 và `.claude/DECISIONS.md` (tới 31/12 22:21).
 Tất cả là chốt TẠM. Không thêm tính năng: chỉ xếp việc Harry đã giao, việc trong PLAN và lỗi đã ghi thẻ. Cỡ và agent-ngày chỉ lấy từ Ben (`Docs/tech/EST-098-103.md` v1.00), chưa có thì ghi "chờ Ben". Lộ trình đủ sáu bản: mục 6.
 
@@ -74,10 +74,10 @@ Việc A, B, D, F không chờ nhau. Khi H-55 chưa trả lời: chỉ S98-01, 0
 | Mã | Cho | Khi | Thì | Kiểm bằng |
 |---|---|---|---|---|
 | AC-BL-1 | Máy có nhân vật; máy chủ giữ bản định dạng mới hơn | Chọn nhân vật ở màn chính | Vào được trong ≤ 3 s bằng bản trên máy; bản trên máy không bị bản máy chủ ghi vào; 0 lỗi không bắt; hiện 🔄 (không đoạn chữ) và hỏi bản mới | vitest + e2e |
-| AC-BL-2 | Như trên | Nhập ID của nhân vật đó trên bàn phím ID | Vào được; bàn phím không đơ (đồng bộ ném lỗi bất kỳ cũng vậy) | vitest + e2e |
+| AC-BL-2 | Như trên | Nhập ID của nhân vật đó trên bàn phím ID | Vào được bằng bản trên máy, hiện 🔄; bàn phím không đơ (đồng bộ ném lỗi bất kỳ cũng vậy). **409 do máy khác lấy chỗ không thuộc ca này:** theo AC-103ID-2-1..2-4 (PD-1225) | vitest + e2e |
 | AC-BL-3 | Hai nhân vật, đồng bộ cái đầu gặp bản mới hơn | Đồng bộ nền | Cái sau vẫn đồng bộ | vitest |
 | AC-BL-4 | Máy chưa có nhân vật; ID đang được máy khác dùng, bản máy chủ mới hơn | Nhập ID | Hiện 🔄, không «❓ ID chưa đúng», không tính lần sai, không tạo nhân vật; máy kia không bị đá (lần đồng bộ sau của nó vẫn được) | vitest relay + e2e |
-| AC-BL-5 | Mất mạng, sai ID, bị đá phiên | Như hiện nay | Hành vi và lời báo không đổi | test hiện có xanh |
+| AC-BL-5 | Mất mạng, sai ID, bị đá phiên | Như hiện nay | Hành vi và lời báo không đổi, trừ 409 do bị lấy chỗ lúc nhập ID / chọn bé: không vào bản cũ (AC-103ID-2, PD-1225) | test hiện có xanh |
 
 ### AC của S98-27 (chiêu nhập môn, PD-777; số ở `BALANCE-NEW-CLASSES.md` mục 2)
 | Mã | Cho | Khi | Thì | Kiểm bằng |
@@ -296,6 +296,7 @@ Bé chỉ có một nhân vật: giữ nút mờ và câu đọc; cách gỡ cò
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.18 | 2027-01-03 | AC-BL-2, AC-BL-5: tách 409 bị lấy chỗ khỏi app cũ (PD-1225) | Mia (PO-1), K-260101-481 |
 | v1.17 | 2027-01-01 | Mục 6 xếp lại 1.0.x; +mục 7 (AC-099-9-10..13), mục 8 (đo Gấu Rêu) (PD-868..872) | Mia (PO-1), K-260101-23 |
 | v1.16 | 2027-01-01 | +mục 3b điều kiện đóng 0.9.9 C1..C10; S99-06, S99-12, đo máy thật sang 1.0.0 (PD-856..867) | Mia (PO-1), K-251231-992 |
 | v1.15 | 2027-01-01 | +S99-18, S99-19; G8 theo PD-855, G13 theo PD-849 | Mia (PO-1), K-251231-962 |

@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chốt cho 1.0.3: bé bị máy khác lấy chỗ phải nhập lại ID trước khi chơi, kể cả chơi cùng bạn; không vào bản cũ rồi mất phần vừa chơi.
 - Chốt cho 1.0.3: máy vừa nhập lại ID phải nhận được bản lưu mới rồi mới cho bé vào chơi; thảm khu dịch vụ trong Làng nằm trên sàn vùng là đúng.
 - Không tạo kho dữ liệu thử: ngày phát hành kiểm bằng một tài khoản thử trên bản chưa gắn tên miền, đạt mới cho bé dùng; việc dời kho để lại sau.
 - Tài liệu 1.0.3: chốt máy còn bản cũ không được đè tiến độ của máy đã cập nhật; đổi trò từ làng chung để bản 1.0.4.
