@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Chia ca kiểm thành 1.0.3 và 1.0.4, có kế hoạch chạy theo lô cho 1.0.3.
 - Ca kiểm thêm cho Phép Kích Phép và bản lưu; bảng kết quả mới nhất của từng ca 1.0.3; lịch 1.0.3 nay 543 ca chặn
 - Sửa ca kiểm Làng: đo lối trên kiểu Nhà Cây và đổi mục tiêu khi đang ở Làng.
 - Ca kiểm ô vật phẩm trên iPad, chế độ nào cấm bình / giày / đồ, Balo khi chơi chung (chưa chạy); lịch 1.0.3 nay 533 ca chặn

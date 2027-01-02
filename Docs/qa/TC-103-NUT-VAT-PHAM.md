@@ -1,5 +1,5 @@
 # TC · 1.0.3 Hai nút vật phẩm đổi được · AC-VP
-Phiên bản: v1.03 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-359 · trạng thái: chờ QC lead duyệt; chưa chạy ca nào
+Phiên bản: v1.04 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-359 · trạng thái: chờ QC lead duyệt; chưa chạy ca nào
 
 Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `a3c82103`: `US-NUT-VAT-PHAM.md` v1.04, PD-1177..1201. Mã và testid: `origin/feat/103-item-slots` @ `b931fba7` (chưa gộp).
 
@@ -53,14 +53,14 @@ Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `a3c82103`: `US-NUT-VAT-PHAM
 | TC-103V-3-6-2 | AC-VP-3-6 | như trên | chạm và kéo ngay ngoài mép ô (4 cạnh, cách 2 px); đo khoảng cách ô tới vòng cần đang vẽ | cần ảo khởi động, bé đi, không món nào bị dùng; ô cách vòng cần nhìn thấy ≥ 16 px | ES | High | Một máy | 5 | CHẶN |
 | TC-103V-4-1-1 | AC-VP-4-1 | hai nhân vật cùng máy | đặt lựa chọn khác nhau; đọc khoá lưu; so bản lưu nhân vật trước / sau | mỗi bé nhớ riêng (khoá trên máy), bản lưu nhân vật không đổi một byte | VM | High | Đơn vị | 1 | CHẶN |
 | TC-103V-4-1-2 | AC-VP-4-1 | như trên trên trình duyệt | tải lại, đổi nhân vật qua lại | mỗi bé thấy đúng hai món đã chọn | ES | High | Một máy | 5 | CHẶN |
-| TC-103V-4-2-1 | AC-VP-4-2 | phòng 2 bé và 6 bé (`?party=6`) | một bé mở bảng, đổi, dùng; ghi tin hai đầu | bạn không thấy bảng, không loại tin mới; dùng món đi đường đang có | ES | High | Nhiều máy | 6 | CHẶN |
+| TC-103V-4-2-1 | AC-VP-4-2 | phòng 2 bé và 3 bé | một bé mở bảng, đổi, dùng; ghi tin hai đầu | bạn không thấy bảng, không loại tin mới; dùng món đi đường đang có | ES | High | Nhiều máy | 6 | CHẶN |
 | TC-103V-4-2-2 | AC-VP-4-2 | khách bản 1.0.2 thật trong phòng của máy mới, và ngược lại | đổi món, dùng món | chơi chung bình thường, 0 lỗi; máy cũ không nhận tin lạ; khách bản cũ vẫn uống bình liên tục được: chấp nhận (PD-1188), không ghi lỗi | ES | High | Nhiều máy | 8 | CHẶN |
 | TC-103V-4-3-1 | AC-VP-4-3 | khách, chủ phòng mất sóng; ô 1 bình, ô 2 đèn | bấm từng ô | «Chờ chủ phòng», món còn nguyên, không đặt lượt chờ | ES | High | Nhiều máy | 6 | CHẶN |
 | TC-103V-4-3-2 | AC-VP-4-3 | như trên, mức đơn vị | vitest `itemSlots` | chờ, món còn; bé ngã / tạm dừng không dùng | VM | High | Đơn vị | 1 | CHẶN |
 | TC-103V-4-4-1 | AC-VP-4-4 | Phòng Thử; ô có bình, đèn, giày, khiên | dùng bằng nút, chuột, H / U, L2 / L1; đọc số món | không món nào dùng được, không trừ, 0 lỗi console (PD-1200) | ES | High | Một máy | 6 | CHẶN |
 | TC-103V-4-6-1 | AC-VP-4-6 | Cốt truyện, Tự do; máu và năng lượng thiếu | uống bình máu rồi năng lượng ở từng chế độ | dùng được, mỗi loại trừ 1, chờ theo loại (AC-5-1); không chế độ nào ngoài Phòng Thử cấm bình | ES | High | Một máy | 6 | CHẶN |
-| TC-103V-4-6-2 | AC-VP-4-6 | Xe Mỏ một mình và đường tính giờ (đường đua, phòng bẫy, xe tốc hành, mê cung nhanh) | uống hai loại bình ở từng nơi | dùng được như trước, theo lượt chờ | ES | High | Một máy | 8 | CHẶN |
-| TC-103V-4-6-3 | AC-VP-4-6 | phòng 2 bé: nhiệm vụ đội, Xe Mỏ, Giữ Cổng, Giữ Đèn | chủ và khách uống hai loại | cả hai máy dùng được, trừ đúng 1 mỗi loại. Đua Kỷ Lục (bản sau) không thuộc ca này | ES | High | Nhiều máy | 10 | CHẶN |
+| TC-103V-4-6-2 | AC-VP-4-6 | đường tính giờ (đường đua, phòng bẫy, xe tốc hành, mê cung nhanh) | uống hai loại bình ở từng nơi | dùng được như trước, theo lượt chờ | ES | High | Một máy | 8 | CHẶN |
+| TC-103V-4-6-3 | AC-VP-4-6 | phòng 2 bé: Mê cung tự do, rồi Cốt truyện (1.0.3 khoá nhiệm vụ đội, Xe Mỏ, Giữ Cổng, Giữ Đèn) | chủ và khách uống hai loại | cả hai máy dùng được, trừ đúng 1 mỗi loại. Đua Kỷ Lục (bản sau) không thuộc ca này | ES | High | Nhiều máy | 10 | CHẶN |
 | TC-103V-4-7-1 | AC-VP-4-7 | vitest: 4 màn tính giờ có bóng ma; ô có giày gió | gọi dùng từ ô và từ Balo | không dùng, không trừ, tốc độ không đổi (PD-1200) | VM | High | Đơn vị | 1 | CHẶN |
 | TC-103V-4-7-2 | AC-VP-4-7 | một mình, đường tính giờ; có 2 giày gió | bấm nút, chuột, H / U, L2 / L1; mở Balo → Dùng; rồi ra ván thường và dùng lại | trong màn tính giờ số giày không đổi, tốc độ và đồng hồ như khi không bấm; ra ván thường dùng được ngay (đối chứng) | ES | High | Một máy | 8 | CHẶN |
 | TC-103V-4-8-1 | AC-VP-4-8 | vitest: cảnh Phòng Đố Vui; ô có đèn, giày, khiên | gọi dùng từng món | không dùng, không trừ, như ở Làng (PD-1200) | VM | High | Đơn vị | 1 | CHẶN |
@@ -178,3 +178,4 @@ Tệp ca cũ: TC-097-R-2 (a) và TC-097-W-6 (a) trong `TC-097-DUOC-SI.md` đã �
 - v1.01 (2027-01-02, K-260101-372, June): theo US v1.02: +2 ca AC-VP-3-5, đóng Q-V1; 42 ca.
 - v1.02 (2027-01-02, K-260101-413, June): theo US v1.03: viết lại ca lượt chờ (tách máu / năng lượng), +ca AC-5-1..5-4, 6-1..6-4, danh sách bài lỗi thời; 70 ca.
 - v1.03 (2027-01-02, K-260101-420, June): US v1.04, PD-1199..1201: sửa 3-1-3, 4-4-1, 4-5-2, +ca AC-3-6, 4-6, 4-7, 4-8; 79 ca.
+- v1.04 (2027-01-02, K-260101-443, June): theo CA-103-DOI-104: V-4-2-1 2–3 bé; V-4-6-2 bỏ Xe Mỏ; V-4-6-3 Mê cung tự do / Cốt truyện.

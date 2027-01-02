@@ -1,5 +1,5 @@
 # TC · 1.0.3 bật hệ, bật tầng 4, Phản Ứng Hệ (và khung học chéo) · AC-103E, 103T, 103R
-Phiên bản: v1.03 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-268 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
+Phiên bản: v1.04 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-268 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
 
 Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `7dd76732`: `US-103-BAT-HE.md` v1.01, `US-103-BAT-TANG-4.md` v1.01, `US-103-PHAN-UNG-HE.md` v1.01, `US-103-HOC-CHEO.md` v1.01 (chỉ khung), PD-1081..1094. TECH-103 **không** phủ ba mục này. Mẫu: `TC-102-GIU-CONG.md` @ `a4fbd582`. Ca `TC-103E-3-4-2..8` (v1.01) theo `@ 0ba38d21`: `US-103-BAT-HE.md` v1.02, `Docs/tech/TECH-103-HE.md` mục 3.3, PD-1107, 1113. Ca `TC-103E-3-4-1, 3-4-7, 3-4-8` (v1.02) theo `@ 344a2c67`: `US-103-BAT-HE.md` v1.03, PD-1133, 1134.
 
@@ -19,7 +19,7 @@ Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `7dd76732`: `US-103-BAT-HE.m
 
 | TC | AC | Dữ liệu | Bước | Kết quả mong đợi | Cách | Ưu | Tầng | Thẻ chờ |
 |---|---|---|---|---|---|---|---|---|
-| TC-103E-1-1-1 | AC-103E-1-1 | cờ `he` mặc định và `?he=0` | VM app: dựng World cho mê cung, hợp đồng, Giữ Cổng, Giữ Đèn | Mặc định `elements: true` ở cả 4; `?he=0` tắt ở cả 4 | VM | High | L1 | #15 |
+| TC-103E-1-1-1 | AC-103E-1-1 | không tham số (mặc định 1.0.3) và `?he=0`; mê cung một mình và phòng 2 bé | VM app: dựng World cho mê cung, hợp đồng; với phòng 2 bé dựng cả khi đổi chủ phòng | mặc định `elements` TẮT ở mọi nơi, một mình và chơi chung, đổi chủ vẫn tắt; `?he=0` cũng tắt | VM | High | L1 | #15 |
 | TC-103E-1-2-1 | AC-103E-1-2 | dữ liệu `combat.elements` | VM content | Đúng 2 vòng đúng thứ tự; không hệ nào nằm 2 vòng; `yduoc` ngoài vòng; khác vòng ×1 | VM | High | L1 | #15 |
 | TC-103E-1-3-1 | AC-103E-1-3 | `enemies.json` | VM content: đối chiếu bảng US 3.1 | 22/22 quái có `element` đúng bảng | VM | High | L1 | #15 |
 | TC-103E-1-4-1 | AC-103E-1-4 | mọi chiêu mốc 6 nghề, cả bản theo vũ khí | VM content | `element` = `line`; dòng `yduoc` không có; chiêu nhập môn không hệ | VM | High | L1 | #15 |
@@ -173,3 +173,4 @@ grep '^| TC-103' Docs/qa/TC-103-HE-TANG4.md | awk -F'|' '{print $2}' | sort | un
 - v1.01 · 2027-01-02 · (QC) June · thẻ K-260101-282: +7 ca đổi chủ phòng giữa ván hai chiều có hệ / không hệ (2 ca TBD: Q-7, Q-8); 50 ca, 41 AC. Chưa chạy.
 - v1.02 · 2027-01-02 · (QC) June · thẻ K-260101-297: sửa TC-103E-3-4-1, 3-4-7, 3-4-8 theo PD-1133, 1134; 3-4-8 chuyển sang AC-103E-3-5; 50 ca, 42 AC. Chưa chạy.
 - v1.03 (2027-01-02, K-260101-365, June): +7 ca AC-103R-2-5..2-8 (PD-1173..1175).
+- v1.04 (2027-01-02, K-260101-443, June): theo CA-103-DOI-104: E-1-1-1 mặc định tắt, thêm phòng 2 bé.

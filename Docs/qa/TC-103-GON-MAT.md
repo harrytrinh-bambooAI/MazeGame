@@ -1,5 +1,5 @@
 # TC · 1.0.3 Phòng Đố Vui, Pet đi nhặt, Gọn mắt · AC-103Q, 103P, 103G
-Phiên bản: v1.04 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-297 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
+Phiên bản: v1.05 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-297 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
 
 Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `344a2c67`: `US-103-PHONG-DO-VUI.md` v1.01, `US-103-PET-DI-NHAT.md` v1.01, `US-103-GON-MAT.md` v1.01, PD-1115..1135. Mẫu Dom trên `origin/wip/103-next`: `Docs/design/NGAN-GON-103.md` v1.00, `Docs/design-art/ART-103-DO-VUI.md` v1.00. Bảng AC của Dev: K-295 (#61, #59, #30), K-303 (#57, #62). Mẫu ca: `TC-103-HE-TANG4.md`.
 
@@ -142,7 +142,7 @@ Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `344a2c67`: `US-103-PHONG-DO
 | TC-103G-58-2-1 | AC-103G-58-2 | trận hang và mê cung | vào màn đứng xa | hang: thanh máu + tên có từ đầu; mê cung: hiện cùng lúc với thẻ | ES | High | L4 | 4 | CHẶN |
 | TC-103G-58-3-1 | AC-103G-58-3 | thẻ đang hiện, cảm ứng + bàn phím + tay cầm | di chuyển, đánh, chạm lên thẻ | game không dừng; thẻ không ăn chạm / phím; không che nút và máu bé | ES | High | L4 | 4 | CHẶN |
 | TC-103G-58-4-1 | AC-103G-58-4 | giảm chuyển động | vào trận | không thẻ; thanh máu boss vẫn hiện | ES | High | L4 | 4 | CHẶN |
-| TC-103G-58-5-1 | AC-103G-58-5 | 2 và 6 bé | bắt đầu trận | mỗi máy hiện thẻ cùng một boss | ES | High | L3 | 8 | CHẶN |
+| TC-103G-58-5-1 | AC-103G-58-5 | 2 và 3 bé | bắt đầu trận | mỗi máy hiện thẻ cùng một boss | ES | High | L3 | 8 | CHẶN |
 | TC-103G-58-5-2 | AC-103G-58-5 | boss đã thức | một bé mất mạng rồi nối lại; đội trưởng rời cho máy khác nhận | máy nối lại và mọi máy sau đổi chủ không hiện lại thẻ; thanh máu còn | ES | High | L3 | 4 | CHẶN |
 | TC-103G-58-6-1 | AC-103G-58-6 | boss tên dài nhất, 667×375 | ảnh | tên không tràn, ≤ 2 dòng | MN | Medium | L4 | 5 | SAU |
 
@@ -189,7 +189,7 @@ Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `344a2c67`: `US-103-PHONG-DO
 | TC-103G-63-3-1 | AC-103G-63-3 | lên cấp thường; lên cấp mở kỹ năng | lên cấp | hiệu ứng toàn thân + số cấp lớn 1 s phía trên; 0 toast «Lên cấp N!»; toast mở kỹ năng còn | ES | High | L4 | 4 | CHẶN |
 | TC-103G-63-4-1 | AC-103G-63-4 | balo đầy, thiếu tiền, hướng dẫn, mất mạng | gây từng cái | toast cảnh báo và hướng dẫn hiện như cũ | ES | High | L4 | 8 | CHẶN |
 | TC-103G-63-5-1 | AC-103G-63-5 | giảm chuyển động | được vàng, đồ, lên cấp; quay khung hình | không bay, nảy, hạt; «+N», icon món, số cấp tĩnh ≤ 1 s | ES | High | L4 | 4 | CHẶN |
-| TC-103G-63-6-1 | AC-103G-63-6 | 2 và 6 bé, mỗi bé phần riêng | rương chung; bạn nhặt đồ | máy nào chỉ bay đồ / vàng của bé đó; chip nhặt của bạn như cũ | ES | High | L3 | 8 | CHẶN |
+| TC-103G-63-6-1 | AC-103G-63-6 | 2 và 3 bé, mỗi bé phần riêng | rương chung; bạn nhặt đồ | máy nào chỉ bay đồ / vàng của bé đó; chip nhặt của bạn như cũ | ES | High | L3 | 8 | CHẶN |
 | TC-103G-63-6-2 | AC-103G-63-6 | bé mất mạng sau khi nhận đồ rồi nối lại; đội trưởng rời | nhìn hiệu ứng | không phát lại hiệu ứng cũ trên máy nối lại và sau đổi chủ | ES | High | L3 | 4 | CHẶN |
 | TC-103G-63-7-1 | AC-103G-63-7 | 667×375 đang đánh, 10 vật bay cùng lúc | ảnh + chạm nút lúc vật bay | không che joystick, nút chiêu, máu; vật bay không nhận chạm | ES | High | L4 | 4 | CHẶN |
 | TC-103G-63-7-2 | AC-103G-63-7 | máy thật (ghi tên máy), 10 vật bay | đo khung hình 10 s | không dưới 50 khung / s | MT | Medium | L5 | 5 | SAU |
@@ -312,3 +312,4 @@ grep '^| TC-103' Docs/qa/TC-103-GON-MAT.md | awk -F'|' '{print $2}' | sort | uni
 - v1.02 (2027-01-02, K-260101-341, June): 5 ca đánh dấu «GỘP →», chi tiết ở M4-103 mục 4.3.
 - v1.03 (2027-01-02, K-260101-352, June): Q-1-4-1, 1-4-2: thẻ vẫn sáng, 🚀 mờ + 🔒🔄 (PD-1163).
 - v1.04 (2027-01-02, K-260101-387, June): ghi chú Anna (K-350): G-57-1-1, 2-1, 4-1, 5-2 theo đúng thao tác bé làm được.
+- v1.05 (2027-01-02, K-260101-443, June): theo CA-103-DOI-104: G-58-5-1, G-63-6-1 còn 2–3 bé.

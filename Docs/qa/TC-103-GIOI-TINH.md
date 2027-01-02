@@ -1,5 +1,5 @@
 # TC · 1.0.3 giới tính khi tạo bé và hình theo giới (lỗi chủ dự án 02/01, K-264, PD-1096)
-Phiên bản: v1.00 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-268 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
+Phiên bản: v1.01 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-268 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
 
 Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `7dd76732`: `US-100-DOI-NGHE.md` v1.12 (AC-100-1-3 sửa; 1-8, 1-9 mới), PD-1096. Mã đọc: `af3f3f61` (`rc/1.0.0`). Mẫu: `TC-102-GIU-CONG.md` @ `a4fbd582`.
 
@@ -33,7 +33,7 @@ Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `7dd76732`: `US-100-DOI-NGHE
 | TC-103G-8-2 | AC-100-1-8 | NỮ: Bơ, Sữa, Kem × 6 nghề (18 bản lưu dựng sẵn); đối chứng 3 bản nam | TB vòng lặp: Làng, mê cung, mở bản đồ; đọc khung HUD + chụp | Chân dung HUD, chấm bản đồ, nhân vật trên sân đúng bé + nghề + nữ ở 18/18; nam 3/3 | TB | High | L4 | K-264 |
 | TC-103G-8-3 | AC-100-1-8 | 2 máy: chủ Kem nữ, khách Bơ nữ; đổi nghề qua đủ 6 | TB: vào phòng chờ; đọc khung ghế trên cả 2 máy; vào ván đội, đọc thẻ đồng đội HUD | Phòng chờ, danh sách phòng, chân dung đồng đội trên máy kia đúng giới và bé | TB | High | L4 | K-264 |
 | TC-103G-8-4 | AC-100-1-8 | bạn đã lưu là Sữa nữ, Kem nữ; 6 nghề mẫu | TB: mở danh sách bạn và thẻ người chơi | Thẻ bạn, thẻ thông tin đúng bé + nghề + nữ; bạn dùng `v0.9.6` (không gửi bé): đúng giới, hình theo nghề | TB | High | L4 | K-264 |
-| TC-103G-8-5 | AC-100-1-8 | thắng ván: một mình, và đội 3 bé gồm nữ (Hai Đèn cho hàng huy hiệu) | TB: màn thắng, thẻ kỷ niệm, hàng huy hiệu vai; lặp 3 bé nữ × 2 nghề mỗi bé | Mọi chân dung đúng giới đã lưu, gồm ảnh thẻ kỷ niệm lưu về | TB | High | L4 | K-264, 265 |
+| TC-103G-8-5 | AC-100-1-8 | thắng ván một mình; và phòng 2 bé nữ ở Mê cung tự do / Cốt truyện (1.0.3 khoá Hai Đèn: không có hàng huy hiệu vai) | TB: màn thắng, thẻ kỷ niệm; lặp 2 bé nữ × 2 nghề mỗi bé | Mọi chân dung (màn thắng, thẻ) đúng giới đã lưu, gồm ảnh thẻ kỷ niệm lưu về | TB | High | L4 | K-264, 265 |
 | TC-103G-8-6 | AC-100-1-8 | bé nam đổi sang nữ ở Bệ Đổi Nghề (và ngược lại) | TB: đổi, không tải lại; xem HUD, bản đồ, thẻ, sảnh | Đúng giới mới ngay; tải lại vẫn đúng | TB | High | L4 | K-264 |
 | TC-103G-8-7 | AC-100-1-8 | chặn tải ảnh chân dung cặp (`icons_portraits` cặp), nữ | TB: vào Làng, sảnh | Hình lùi vẫn đúng giới (không khung nam, không ô trống); có mạng lại thì hình đúng theo AC-100-9-4 | TB | Medium | L4 | K-264 |
 | TC-103G-8-8 | AC-100-1-8 | phòng đã lưu có bạn nữ: xem trước ở sảnh | TB: mở danh sách phòng đã vào | Hình nhỏ đúng giới nữ. Mã `af3f3f61` (`savedPreview`) không truyền bé nên đầu theo nghề: ghi lỗi Thấp nếu khác bé (Q-6) | TB | Low | L4 | K-264 |
@@ -80,3 +80,4 @@ grep '^| TC-103' Docs/qa/TC-103-GIOI-TINH.md | awk -F'|' '{print $2}' | sort | u
 ## Lịch sử
 
 - v1.00 · 2027-01-02 · (QC) June · bản đầu, thẻ K-260101-268: 15 ca, AC-100-1-3, 1-8, 1-9.
+- v1.01 (2027-01-02, K-260101-443, June): theo CA-103-DOI-104: G-8-5 bỏ đội 3 bé Hai Đèn.

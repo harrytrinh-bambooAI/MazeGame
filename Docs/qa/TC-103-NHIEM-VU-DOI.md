@@ -1,5 +1,5 @@
 # TC · 1.0.3 nhiệm vụ đội (Xe Mỏ, huy hiệu vai, ba vùng) · AC-103M, 103H, 103N
-Phiên bản: v1.08 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-268 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
+Phiên bản: v1.09 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-268 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
 
 Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `7dd76732`: `US-103-XE-MO.md` v1.01, `US-103-HUY-HIEU-VAI.md` v1.01, `US-103-NHIEM-VU-DOI-3-VUNG.md` v1.01, `TECH-103-NHIEM-VU-DOI.md` v1.00, `PO-DECISIONS.md` (PD-1066..1097). Mẫu: `TC-102-GIU-CONG.md` @ `a4fbd582`. Ca `TC-103M-1-6-*`, `TC-103N-1-6-*` (v1.01) theo `@ 0ba38d21`: `US-103-XE-MO.md` v1.02, `US-103-NHIEM-VU-DOI-3-VUNG.md` v1.02, PD-1100, 1109.
 
@@ -130,8 +130,8 @@ Các ca `TC-103B-2-*` (N2: đổi đội trưởng quên bạn đang vắng), `T
 | TC-103B-2-5 | AC-103M-3-5 | PD-1189 · phòng 2 bé, Hai Đèn đang chơi; bạn rớt, rồi đội trưởng rớt khi bạn còn vắng | ES 2 máy: bạn nối lại | phòng đã đóng: bạn thấy «😴 Đội nghỉ rồi», về Làng, KHÔNG có thưởng ván đó; tiến độ và đồ có từ trước còn nguyên; không treo, không lỗi | ES | High | L3 | K-354 |
 | TC-103B-2-6 | AC-103M-3-5 | PD-1189 · như trên với một nhiệm vụ đội mới (Xe Mỏ) | ES 2 máy: bạn nối lại | như ca 2-5: «😴 Đội nghỉ rồi», về Làng, không thưởng | ES | High | L3 | K-354 |
 | TC-103B-7-1 | AC-102-5-14 | PD-1192 · bảng thắng Giữ Cổng, phòng 2 bé | ES: cắt mạng đội trưởng (không bấm rời); đo tới ≥ 170 s, không dừng ở 150 s | trong 150 s: «⏳ Chờ đội trưởng…», không có nút đi tiếp, 🚪 «Rời đội» bấm được; ≤ 170 s từ lúc mất sóng: bạn đang nối ở chỗ nhỏ nhất lên đội trưởng, trong 2 s hết ⏳, nút đi tiếp (▶ / 🔁) bấm được và 🏡 «Về làng»; 0 lỗi console; không còn bạn nào đang nối thì là ca 2-5 (PD-1189); bấm đi tiếp vào được ván mới | ES | High | L3 | IN-57 |
-| TC-103B-7-2 | AC-102-5-14 | PD-1192 · bảng thắng, phòng 3 bé và 6 bé | như 7-1; thử thêm 🚪 ở giây ~60 trên một máy bạn | như 7-1; chỉ một bạn (chỗ nhỏ nhất) lên đội trưởng, bạn khác vẫn ⏳; bé bấm 🚪 về Làng, giữ nguyên thưởng ván vừa thắng | ES | High | L3 | IN-57 |
-| TC-103B-7-3 | AC-102-5-15 | PD-1192 · như 7-1, phòng 2 và 3 bé | ES: đội trưởng nối lại trước 150 s rồi bấm đi tiếp | vẫn là đội trưởng; bạn đang chờ vào ván mới cùng; không bé nào nhận thưởng ván cũ lần hai | ES | High | L3 | IN-57 |
+| TC-103B-7-2 | AC-102-5-14 | PD-1192 · bảng thắng Mê cung tự do, phòng 2 bé và 3 bé; đội trưởng mất sóng (không bấm rời) | ES: cắt mạng đội trưởng; một máy bạn thử bấm 🚪 ở giây ~60; đo tới ≥ 170 s | trong 150 s: «⏳ Chờ đội trưởng…», không có nút đi tiếp, 🚪 bấm được (về Làng, giữ thưởng ván vừa thắng); ≤ 170 s: bạn đang nối ở chỗ nhỏ nhất lên đội trưởng, trong 2 s hết ⏳, có nút đi tiếp; bạn khác vẫn ⏳; 0 lỗi console | ES | High | L3 | IN-57 |
+| TC-103B-7-3 | AC-102-5-15 | PD-1192 · bảng thắng Mê cung tự do, phòng 2 và 3 bé; đội trưởng nối lại | ES: đội trưởng nối lại trước 150 s rồi bấm đi tiếp | vẫn là đội trưởng (cùng luật AC-102-5-15); bạn đang chờ vào ván mới cùng; không bé nào nhận thưởng ván cũ lần hai | ES | High | L3 | IN-57 |
 | TC-103B-7-4 | AC-102D-5-11 | PD-1192 · bảng thắng Giữ Đèn, phòng 2 bé và 3 bé | ES: cắt mạng đội trưởng (không bấm rời); đo tới ≥ 170 s, không dừng ở 150 s | trong 150 s: «⏳ Chờ đội trưởng…», không có nút đi tiếp, 🚪 «Rời đội» bấm được; ≤ 170 s từ lúc mất sóng: bạn đang nối ở chỗ nhỏ nhất lên đội trưởng, trong 2 s hết ⏳, nút đi tiếp (▶ / 🔁) bấm được và 🏡 «Về làng»; 0 lỗi console; không còn bạn nào đang nối thì là ca 2-5 (PD-1189) | ES | High | L3 | IN-57 |
 | TC-103B-7-5 | AC-102D-5-12 | PD-1192 · như 7-4 | ES: đội trưởng nối lại trước 150 s rồi bấm đi tiếp | vẫn là đội trưởng; bạn chờ vào ván mới cùng; không nhận thưởng lần hai | ES | High | L3 | IN-57 |
 | TC-103B-2-2 | AC-103M-3-5 | LỖI N2 · đối chứng: bạn vắng 7 s trước khi đội trưởng rớt; và vắng < 5 s rồi nối lại | VM `coopRehost` | 7 s: không kẹt, không hồi vai khi chủ đổi; nối lại < 5 s: vai trả đúng, chủ mới không làm thay | VM | High | L2 | N2 |
@@ -327,3 +327,4 @@ grep '^| TC-103' Docs/qa/TC-103-NHIEM-VU-DOI.md | awk -F'|' '{print $2}' | sort 
 - v1.06 (2027-01-02, K-260101-387, June): PD-1192: B-7-1 viết theo luật, +B-7-2..7-5 (AC-102-5-14/15, AC-102D-5-11/12), bỏ nhãn chờ thẻ 379; K-354 B-2-5/2-6 vào ma trận; 123 ca.
 - v1.07 (2027-01-02, K-260101-434, June): B-3-5 theo K-251227-223 (Về làng đưa cả đội vào Làng).
 - v1.08 (2027-01-02, K-260101-434, June): M-3-6-1 ghi rõ cách vào lại ván sau khi tải lại.
+- v1.09 (2027-01-02, K-260101-443, June): theo CA-103-DOI-104: B-7-2, B-7-3 viết cho Mê cung tự do.
