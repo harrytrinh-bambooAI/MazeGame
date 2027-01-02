@@ -54,7 +54,8 @@ registerEngine('chain', {
     }
     w.emit({ type: 'skillCast', key, skillId: skill.id, behavior: skill.behavior, seat: h.seat });
     // `burstMul` (K-251229-354): hệ số sát thương của chiêu kích qua chuỗi theo tầng; vắng = 1 (nguyên chiêu). Chiêu không có `damageMul` số giữ nguyên.
-    const mul = lane.params.burstMul ?? 1;
+    // `bossBurstMul` (PD-699): chiêu chuỗi không đi qua trần Giáp, nên khi có Giáp và boss đã thức thì dùng số riêng. Giáp chỉ có khi `t4Live`.
+    const mul = (w.engines?.armor && w.boss?.alive && w.boss.state !== 'dormant' ? lane.params.bossBurstMul : undefined) ?? lane.params.burstMul ?? 1;
     const dm = skill.params['damageMul'];
     getSkill(skill.behavior).release(w, mul !== 1 && typeof dm === 'number' ? { ...skill, params: { ...skill.params, damageMul: dm * mul } } : skill, h);
     // Chiêu đích cũng là "tung chiêu": nối tiếp vòng với `from` = kích hoạt này (depth + 1).
