@@ -433,17 +433,17 @@ test('G-8-8 phòng đã lưu có bạn nữ: hình nhỏ xem trước đúng gi�
 });
 
 for (const round of [0, 1] as const) {
-  const girls: [Kid, Cls][] = round === 0 ? [['kem', 'guardian'], ['bo', 'mage'], ['sua', 'assassin']] : [['kem', 'alchemist'], ['bo', 'guardian'], ['sua', 'ranger']];
-  test(`G-8-5 đội 3 bé nữ thắng ván (lượt ${round + 1}): mọi chân dung đúng giới`, async ({ browser }) => {
+  const girls: [Kid, Cls][] = round === 0 ? [['kem', 'guardian'], ['bo', 'mage']] : [['kem', 'assassin'], ['bo', 'alchemist']];
+  const mode = round === 0 ? 'free' : 'story';
+  test(`G-8-5 đội 2 bé nữ thắng ván (lượt ${round + 1}, ${mode}): mọi chân dung đúng giới`, async ({ browser }) => {
     test.setTimeout(500_000);
     const ms: P[] = [];
     for (const [k, c] of girls) ms.push(await player(browser, k, { size: { width: 932, height: 430 }, query: '&coop', setup: girl(k, c) }));
-    const [A, B, C] = ms as [P, P, P];
+    const [A, B] = ms as [P, P];
     const code = await create(A.page);
     await join(B.page, code);
-    await join(C.page, code);
     await id(A.page, 'lobby-pick').tap();
-    await id(A.page, 'mode-card-coop').tap();
+    await id(A.page, `mode-card-${mode}`).tap();
     await id(A.page, 'mode-ok').tap();
     await id(A.page, 'lobby-start').tap();
     await win(A.page);

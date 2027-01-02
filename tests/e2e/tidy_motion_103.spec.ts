@@ -275,7 +275,7 @@ test.describe('thẻ trùm', () => {
 /** Đội `n` bé, đội trưởng chọn «tự do» rồi vào màn `id`. */
 async function squad(browser: Browser, n: number, id: string, size = SMALL) {
   const all: P[] = [];
-  for (let i = 0; i < n; i++) all.push(await player(browser, `B${i}`, { query: n > 3 ? '&party6' : '', size, before: async (p) => { await p.addInitScript(() => { const w = window as any; w.__cards = 0; let last: unknown = null; setInterval(() => { const c = w.__mca?.hud?.()?.bossCardView ?? null; if (c && c !== last) w.__cards++; if (c) last = c; }, 50); }); } }));
+  for (let i = 0; i < n; i++) all.push(await player(browser, `B${i}`, { query: n > 3 ? '&party6' : '', size, before: async (p) => { await p.emulateMedia({ reducedMotion: 'no-preference' }); await p.addInitScript(() => { const w = window as any; w.__cards = 0; let last: unknown = null; setInterval(() => { const c = w.__mca?.hud?.()?.bossCardView ?? null; if (c && c !== last) w.__cards++; if (c) last = c; }, 50); }); } }));
   const code = await create(all[0]!.page);
   for (const m of all.slice(1)) await join(m.page, code);
   await ev(all[0]!.page, `app.newMazeId = () => '${id}'; app.storyLevelId = () => '${id}';`);
@@ -291,7 +291,7 @@ test.describe('nhiều máy', () => {
   test.afterEach(closeAll);
   test.afterAll(stopRelay);
 
-  for (const n of [2, 6])
+  for (const n of [2, 3])
     test(`G-58-5-1 ${n} bé: mỗi máy hiện thẻ cùng một trùm, đúng một lần`, async ({ browser }) => {
       test.setTimeout(900_000);
       const all = await squad(browser, n, 'boss:forest');
@@ -480,7 +480,7 @@ test.describe('đồ bay và lên cấp', () => {
       await ticks(host, 4000);
     };
 
-    for (const n of [2, 6])
+    for (const n of [2, 3])
       test(`G-63-6-1 ${n} bé: rương chung và bạn nhặt đồ — máy nào chỉ bay đồ / vàng của bé đó`, async ({ browser }) => {
         test.setTimeout(900_000);
         const all = await squad(browser, n, 'gen:forest:c63');

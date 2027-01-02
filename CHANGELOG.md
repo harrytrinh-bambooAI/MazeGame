@@ -6,6 +6,17 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Làng (bản 1.0.3): bỏ hai ngũ giác vàng ở viền vùng Lâu Đài Nhật Nguyệt vì bé dễ tưởng là đồ nhặt được (K-260101-464).
 - Chơi chung: ở Làng cùng cả đội, mở sảnh rồi bấm «↩ Về đội» không còn làm bé bị tách khỏi đội.
 - Ô vật phẩm: giữ để đổi món rồi chạm ngay thì dùng được, không còn bị bỏ qua lần chạm đầu (K-260101-455).
+- Bài kiểm khách mất mạng: tạo bé hai bước (K-260101-445).
+- Bài thẻ trùm chơi chung: không bật giảm chuyển động (bật thì game không hiện thẻ) (K-260101-445).
+- Bài kiểm Làng 2-8-5a: nút «Về đội» đúng chỗ (K-260101-445).
+- Bài kiểm chơi chung: dựng Pháp Sư trước khi vào sảnh, 2-8-5a bấm «Về đội» (K-260101-445).
+- Bài kiểm Làng 2-8-5: chọn đường Ở nhà trước khi vào sảnh (K-260101-445).
+- Bài Phép Kích Phép: sửa lỗi tên biến (K-260101-445).
+- Bài mô tả tầng 3 để dở, chờ dựng đúng chỗ đọc (K-260101-445).
+- Bài Phép Kích Phép: nhận đúng tầng 3 trong ván (K-260101-445).
+- Bài kiểm Làng: đo màu sàn ở ô trống (K-452), 2-8-5 theo ca mới có rút mạng khách (K-260101-445).
+- Bài kiểm Phép Kích Phép tầng 3 (K-260101-445).
+- Bài kiểm 1.0.3: sửa bài theo kỳ vọng mới (đội trưởng mất sóng, 2–3 bé, bé nữ) và thêm bài chạm bệ ở Làng (K-260101-445).
 - Kiểm thử 1.0.3: chạy lại 8 ca chặn còn đỏ, cả 8 đạt; sửa hai bài viết sai (Chế tạo / bán đồ ở ngăn Balo, đường về sảnh sau ván đội). Game không đổi.
 - Bản tải nhẹ hơn khoảng 27 MB: nén lại hình PNG, từng điểm ảnh giữ nguyên; lần dựng hình sau cũng nén kiểu này (K-260101-449).
 - Sảnh chơi cùng trên điện thoại có lề tai thỏ: nút đổi đồ không còn thò ra ngoài mép an toàn (K-260101-459).
