@@ -619,6 +619,8 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
   useAutoRead(app, offline ? (endpoint.kind === 'lan' ? OFFLINE_SPEECH : OFFLINE_NET_SPEECH) : '');
   useEffect(() => {
     const off = s.subscribe(() => {
+      // TECH-103 N3: tải lại trang sau khi ván đội đã đóng → nhận nốt thưởng nhiệm vụ.
+      for (const id of s.takeMissed()) void app.storyComplete(id);
       // BUG-041-05: cùng một lỗi lặp lại (gõ sai mã lần 2+) không đổi `room.error` nên effect bên dưới không chạy → bắt phản hồi của lần vào phòng vừa gửi.
       const j = joinRef.current;
       const lp = lastPin.current ?? (lastCode.current ? { code: lastCode.current, sent: false } : null);

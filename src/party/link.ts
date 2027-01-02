@@ -5,6 +5,7 @@ import { hostPaused, seatSlot } from '@/net/room';
 import { ENG_FLAG, MAX_MEMBERS, type AppMsg, type HeroProfile, type SeatBase, type SeatSummary, type StartInfo } from '@/net/protocol';
 import { foldEngEvents } from './eng';
 import { TeamTally } from './teamCard';
+import { doneStories, StoryOnce } from './storyOnce';
 import { isMelee } from '@/sim/hero';
 import { coopForParty, enginesForParty, seatFromBase, seatFromSummary } from './summary';
 import { EXTRAP_MAX_MS, extrapolate, INTERP_MIN_MS, JitterMeter } from './interp';
@@ -158,6 +159,8 @@ export class HostLink implements LinkCommon {
   private seq = 0;
   /** Thẻ Đội của ván (PartyContext gán bản dùng chung qua các lần đổi vai). */
   tally = new TeamTally();
+  /** TECH-103 N3: như `tally`. */
+  stories = new StoryOnce();
   private offs: (() => void)[] = [];
   private endFns = new Set<(why: 'win' | 'quit' | 'closed') => void>();
   private ticks = 0;
@@ -445,6 +448,8 @@ export class HostLink implements LinkCommon {
     let d = w.netSnapshot();
     const ev = foldEngEvents(w.takeNetEvents(), (s) => w.engines?.lanes[s]?.kind ?? '').map((e) => (e['type'] === 'exitReached' && !this.exitOk() ? { type: 'hint', text: 'waitExit' } : e));
     for (const e of ev) this.tally.note(e as unknown as SimEvent);
+    // N3: chủ phòng nhận sự kiện thẳng từ World; ghi «đã trao» để lỡ xuống làm khách không trao lần nữa.
+    for (const e of ev as unknown as SimEvent[]) if (e.type === 'storyComplete') this.stories.first(e.storyId);
     let whole = false;
     let rest: Record<string, unknown> | null = null;
     if (full) {
@@ -503,7 +508,7 @@ export class HostLink implements LinkCommon {
   end(why: 'win' | 'quit') {
     if (this.closed) return;
     // 'all': bé đang chờ ⏳ cũng nghe; mở khoá phòng ở relay để cả phòng về sảnh (không rời phòng).
-    this.session.ended(why, this.info.start); // K-199: hai tin dưới gửi một lần — đứt mạng thì phiên gửi bù
+    this.session.ended(why, this.info.start, doneStories(this.world?.quests ?? [])); // K-199: hai tin dưới gửi một lần — đứt mạng thì phiên gửi bù
     this.session.sendApp({ k: 'end', why }, 'all');
     this.session.unlock();
     this.finish(why);
@@ -528,6 +533,7 @@ export class HostLink implements LinkCommon {
 export class ClientLink implements LinkCommon {
   readonly role = 'client' as const;
   tally = new TeamTally();
+  stories = new StoryOnce();
   private frames: NetFrame[] = [];
   private newest: NetFrame | null = null;
   /** Ảnh liền trước `newest` (để tính vận tốc đoán trước). */
@@ -683,7 +689,11 @@ export class ClientLink implements LinkCommon {
   private onMsg(from: number, d: AppMsg) {
     if (from !== this.session.room.host) return; // chỉ nghe host
     if (d.k === 'end') {
-      if (!d.g || d.g === this.session.gameId(this.info.start)) this.finish(d.why);
+      if (!d.g || d.g === this.session.gameId(this.info.start)) {
+        this.stories.pending(this.pendingEvents());
+        this.stories.later(d.q ?? [], this.fromStart());
+        this.finish(d.why);
+      }
       return;
     }
     if (d.k === 'seat' && d.n) return this.swapSeat(d.i, d.ls, d.base, d.n);
@@ -798,7 +808,21 @@ export class ClientLink implements LinkCommon {
     }
     const out: SimEvent[] = [];
     while (this.pendingEv.length && this.pendingEv[0]!.t <= this.renderT) out.push(...this.pendingEv.shift()!.ev);
-    return out;
+    // N3: nối lại thì ảnh đủ bước mà sự kiện đã lỡ → tự trao; sự kiện thật của chuyện đã trao thì bỏ.
+    const fresh = out.filter((e) => e.type !== 'storyComplete' || this.stories.first(e.storyId));
+    for (const id of this.stories.see(w.quests, this.fromStart())) fresh.push({ type: 'storyComplete', storyId: id });
+    return fresh;
+  }
+
+  /** Sự kiện đã nhận, chưa tới giờ hiện. */
+  pendingEvents(): SimEvent[] {
+    return this.pendingEv.flatMap((p) => p.ev);
+  }
+
+  /** Bé này ngồi ghế từ lúc dựng màn (không phải vào giữa ván). */
+  fromStart(): boolean {
+    const i = this.info.mySeat;
+    return i < (this.info.baseN ?? this.info.start.seats.length) && !this.session.room.swaps?.[i];
   }
 
   /** Bạn và quái: hết ảnh mới thì đẩy thêm `over` ms theo vận tốc giữa hai ảnh cuối (chính mình do smoothSelf lo). */

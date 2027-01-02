@@ -9,6 +9,7 @@ import { ClientLink, HostLink, partyInfoFromSession, type LinkClock, type PartyI
 import { seatFromBase, seatFromSummary } from './summary';
 import { EmoteBoard } from './emote';
 import { TeamTally, type TeamCardData } from './teamCard';
+import { doneStories, StoryOnce } from './storyOnce';
 
 /** Giữa ván: máy tự nối lại bằng đúng thời gian relay giữ chỗ (máy rớt lâu — kể cả host cũ — vẫn tự về đội). */
 export const IN_GAME_RECONNECT_MS = 150_000;
@@ -42,6 +43,8 @@ export class PartyContext {
   readonly emotes: EmoteBoard;
   /** Số liệu ván theo chỗ cho Thẻ Đội (dây nối đếm từ sự kiện mạng, K-260101-16). */
   readonly tally = new TeamTally();
+  /** TECH-103 N3: nhiệm vụ nào máy này đã nhận tín hiệu xong. */
+  private readonly stories = new StoryOnce();
   private lastEmoteId: number;
 
   constructor(
@@ -143,11 +146,23 @@ export class PartyContext {
     return () => this.roleFns.delete(fn);
   }
 
+  private storyFns = new Set<(id: string) => void>();
+  /** Chuyện cần trao ngoài sự kiện từng khung (ván đã đóng, vừa lên chủ). */
+  onStory(fn: (id: string) => void): () => void {
+    this.storyFns.add(fn);
+    return () => this.storyFns.delete(fn);
+  }
+  private grantStories() {
+    for (const id of this.stories.take()) for (const f of [...this.storyFns]) f(id);
+  }
+
   private wire<L extends PartyLink>(link: L): L {
     (link as unknown as HostLink | ClientLink).tally = this.tally;
+    (link as unknown as HostLink | ClientLink).stories = this.stories;
     link.onEnd((why) => {
       if (link !== this.link) return;
       this.ending = true;
+      this.grantStories();
       if (why !== 'closed') this.returned = this.session.backToLobby();
       for (const f of [...this.endFns]) f(why);
     });
@@ -231,6 +246,10 @@ export class PartyContext {
       for (const f of [...this.roleFns]) f('host', false);
       return;
     }
+    // N3: đọc trước khi đóng dây khách; chủ mới không phát lại `storyComplete`.
+    const fromStart = c.fromStart();
+    this.stories.pending(c.pendingEvents());
+    this.stories.later(doneStories(t.world.quests), fromStart);
     c.close();
     this.sums = sums;
     // K-756: atk / def / tốc không đi theo ảnh mạng (phản chiếu còn giữ số lúc vào ván) → lấy từ tóm tắt ghế mới nhất; máu / mana giữ theo ảnh, chỉ kẹp trần.
@@ -251,6 +270,7 @@ export class PartyContext {
     const h = new HostLink(this.session, this.info, sums, this.clock);
     this.link = this.wire(h);
     h.attach(t.world, t.base);
+    this.grantStories();
     for (const f of [...this.roleFns]) f('host', true);
   }
 

@@ -602,6 +602,7 @@ export class MazeScene extends Phaser.Scene {
     this.unsubs.push(
       party.onEnd((why) => this.onPartyEnd(why)),
       party.onRole((role, ok) => this.onPartyRole(role, ok)),
+      party.onStory((id) => void this.app.storyComplete(id)), // TECH-103 N3: thưởng mà sự kiện mạng không mang tới
     );
     return w;
   }
