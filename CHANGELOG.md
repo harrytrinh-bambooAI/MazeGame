@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bài kiểm Làng đo viền lối đúng theo vùng mục tiêu, thêm kiểm vòng cần và chỗ đặt ngón (K-260101-392, soát K-421).
 - Chạy lượt đầu bài kiểm Làng mới và sửa các bài viết sai (K-260101-392).
 - Thử trước khi phát hành: nếu bản mới lỡ hỏng và ta lùi bản, máy bé tự nhận bản lùi ở lần mở kế tiếp (có mạng, đã đóng hẳn app).
 - Công cụ làm sách hướng dẫn chạy được với màn tạo bé hai bước, Làng mới và hai ô vật phẩm (K-260101-185).

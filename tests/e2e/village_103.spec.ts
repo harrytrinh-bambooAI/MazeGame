@@ -170,9 +170,19 @@ const touchAt = (p: Page, x: number, y: number, ms = 0, dx = 0) =>
     if (t) await new Promise((r) => setTimeout(r, t));
     el.dispatchEvent(new PointerEvent('pointerup', { ...o, clientX: px! + d!, clientY: py }));
   }, [x, y, ms, dx] as const);
+/** Điểm trang nằm trên bệ, không bị nút / khung HUD che (ca: «chạm vào bệ, không trúng nút HUD»); gần tâm nhất. */
+async function plazaPoint(p: Page): Promise<[number, number]> {
+  const pts: [number, number][] = [];
+  for (const dy of [0, 40, -40, 70, -70]) for (const dx of [0, 40, -40, 70, -70]) pts.push([13 * T + 32 + dx, 8 * T + 32 + dy]);
+  const at = await toPage(p, pts);
+  const ok = await visibleMask(p, at);
+  const i = ok.indexOf(true);
+  expect(i, 'còn chỗ trên bệ không bị HUD che').toBeGreaterThanOrEqual(0);
+  return at[i]!;
+}
 async function tapPlaza(p: Page) {
-  const [c] = await toPage(p, [[13 * T + 32, 8 * T + 32]]);
-  await touchAt(p, c![0], c![1]);
+  const [x, y] = await plazaPoint(p);
+  await touchAt(p, x, y);
 }
 async function opened(p: Page) {
   await slow(p.getByTestId('journeys')).toBeVisible();
@@ -236,11 +246,12 @@ async function laneContrast(p: Page, tag: string) {
   const got: Record<string, number[]> = {};
   for (const goal of REGIONS) {
     if (!(tag === 'cay' && goal === 'forest')) await target(p, goal); // K-Cây có cờ hạ Gấu Rêu: mục tiêu đã qua Rừng
-    const lit = await hot(p);
+    // Đo theo lối ĐÚNG của yêu cầu (vùng mục tiêu), không theo lối game đang làm nổi (soát K-421).
+    expect.soft(await hot(p), `${tag}: lối nổi phải là vùng mục tiêu ${goal}`).toBe(goal);
     await goto(p, ...VIEWS[REGIONS.indexOf(goal)]!);
     const scale = await p.evaluate(() => { const m = window.__mca!.maze() as any; return (m.game.canvas.getBoundingClientRect().width * m.cameras.main.zoom) / m.cameras.main.width; });
     for (const r of REGIONS) {
-      const [rim, outer] = r === lit ? [19.5, 27.5] : [13, 18]; // bán kính giữa vòng màu và mép ngoài viền (spec: lối đích 55, thường 36)
+      const [rim, outer] = r === goal ? [19.5, 27.5] : [13, 18]; // bán kính giữa vòng màu và mép ngoài viền (spec: lối đích 55, thường 36)
       const ring: [number, number][] = [];
       const floor: [number, number][] = [];
       const path = LANES[r].map(([x, y]) => [x * T + 32, y * T + 32] as [number, number]);
@@ -443,7 +454,9 @@ test.describe('một máy', () => {
         expect(Math.abs(e.y + e.h - y1), `${tag}: y cuối ${e.y + e.h}`).toBeLessThanOrEqual(3);
         expect(e.y, tag).toBeGreaterThanOrEqual(top);
         expect(e.x >= 0 && e.x + e.w <= vp.width, `${tag}: trong khung`).toBe(true);
-        for (const u of [...(await domRects(page, BUTTONS)), ...(await ring(page)), ...(await panels(page))]) expect.soft(overlap(e, u), `${tag}: bị ${u.id} đè`).toBe(false);
+        const rings = await ring(page);
+        expect(rings.length, `${tag}: vòng cần đang được vẽ (không thì phép so đè với cần là rỗng)`).toBeGreaterThan(0);
+        for (const u of [...(await domRects(page, BUTTONS)), ...rings, ...(await panels(page))]) expect.soft(overlap(e, u), `${tag}: bị ${u.id} đè`).toBe(false);
         expect(await page.evaluate(() => !!(window.__mca!.maze() as any).levelView.tower), `${tag}: không còn tháp`).toBe(false);
         await shot(page, `lang-${tc}-${bait}-${skin}`);
         await ctx.close();
@@ -511,10 +524,10 @@ test.describe('một máy', () => {
         // Bé lùi xa bệ dần tới chỗ xa nhất mà biểu tượng còn trọn trên màn.
         let far: [number, number] = [13, 11];
         for (let ty = 12; ty <= 17; ty++) {
-          await goto(page, 10, ty);
+          await goto(page, 13, ty);
           const e = await emblem(page);
           if (e.y < 0) break;
-          far = [10, ty];
+          far = [13, ty];
         }
         await goto(page, ...far);
         // Vùng chết của khung nhìn: đi lên lại có thể lệch hơn lúc đi xuống, nhích tới khi biểu tượng trọn trên màn.
@@ -528,8 +541,8 @@ test.describe('một máy', () => {
         expect(Math.hypot(now.x - at.x, now.y - at.y), 'bé không đi về phía biểu tượng').toBeLessThan(2);
       }
       if (mouse) {
-        const [c] = await toPage(page, [[13 * T + 32, 8 * T + 32]]);
-        await page.mouse.move(c![0], c![1]);
+        const c = await plazaPoint(page);
+        await page.mouse.move(c[0], c[1]);
         await page.mouse.down();
         await page.waitForTimeout(1000); // ca: bấm giữ 1 s
         await page.mouse.up();
@@ -639,8 +652,17 @@ test.describe('một máy', () => {
   /** Giữ ngón trên biểu tượng rồi kéo; bé phải đi theo hướng kéo, không mở màn. */
   async function drags(page: Page, tag: string) {
     for (const [dx, dy] of [[60, 0], [-60, 0], [0, 60], [0, -60]] as const) {
-      await goto(page, 13, 12);
-      const [c] = await toPage(page, [[13 * T + 32, 8 * T + 32]]);
+      await goto(page, 13, 11); // ô sinh: biểu tượng nằm dưới hàng nút
+      // Cần ảo chỉ nhận ở nửa màn phía tay còn lại: đặt ngón lên nửa biểu tượng thuộc phía đó.
+      const lefty = await page.evaluate(() => !!window.__mca!.app.store.get().settings.touchLefty);
+      // Khung nhìn có vùng chết nên bệ có thể lệch lên dưới hàng nút: lấy điểm đầu tiên trên bệ thật sự thuộc vùng cần ảo.
+      const cands = await toPage(page, [0, 40, 70, -40].map((dy) => [13 * T + 32 + (lefty ? 30 : -30), 8 * T + 32 + dy] as [number, number]));
+      const k = await page.evaluate((list) => list.findIndex(([x, y]) => document.elementFromPoint(x!, y!)?.classList.contains('tj-zone')), cands);
+      expect(k, `${tag}: có điểm trên bệ thuộc vùng cần ảo`).toBeGreaterThanOrEqual(0);
+      const c = cands[k]!;
+      // TC: «đặt ngón trên biểu tượng» — kiểm điểm đã chọn nằm trong khung biểu tượng.
+      const em = await emblem(page);
+      expect.soft(c[0] >= em.x && c[0] <= em.x + em.w && c[1] >= em.y && c[1] <= em.y + em.h, `${tag}: ngón đặt trên biểu tượng (${Math.round(c[0])},${Math.round(c[1])} trong ${JSON.stringify(em)})`).toBe(true);
       const at = await page.evaluate(() => ({ ...window.__mca!.maze()!.world.hero.pos }));
       await page.evaluate(([x, y, ex, ey]) => {
         const el = document.elementFromPoint(x!, y!)!;
@@ -649,9 +671,11 @@ test.describe('một máy', () => {
         el.dispatchEvent(new PointerEvent('pointerdown', { ...o, clientX: x, clientY: y }));
         el.dispatchEvent(new PointerEvent('pointermove', { ...o, clientX: x! + ex!, clientY: y! + ey! }));
       }, [c![0], c![1], dx, dy] as const);
-      // Giữ tới khi bé đi được theo hướng kéo và ít nhất 2 s (ca: giữ 2 s).
-      const t0 = await page.evaluate(() => window.__mca!.maze()!.world.time);
-      await page.waitForFunction((t) => window.__mca!.maze()!.world.time > t + 2000, t0, { timeout: 60_000 });
+      // Ca: giữ 2 s (giờ đồng hồ). Chờ đủ 2 s VÀ bé đã đi theo hướng kéo; không đòi 2 s thời gian game (máy giật thì game trôi chậm hơn nhiều).
+      const w0 = Date.now();
+      await page.waitForTimeout(2000);
+      await page.waitForFunction(([x, y, sx, sy]) => { const h = window.__mca!.maze()!.world.hero.pos; return (h.x - x!) * sx! + (h.y - y!) * sy! > 20; }, [at.x, at.y, Math.sign(dx), Math.sign(dy)] as const, { timeout: 120_000 });
+      console.log(`kéo ${tag} ${dx},${dy}: giữ ${Math.round((Date.now() - w0) / 1000)} s máy`);
       const now = await page.evaluate(() => ({ ...window.__mca!.maze()!.world.hero.pos }));
       expect((now.x - at.x) * Math.sign(dx) + (now.y - at.y) * Math.sign(dy), `${tag} kéo ${dx},${dy}: bé đi theo`).toBeGreaterThan(20);
       expect(await screen(page), `${tag}: đang kéo`).toBe('playing');
@@ -703,7 +727,7 @@ test.describe('một máy', () => {
         expect(overlap({ x: c![0] - 2, y: c![1] - 2, w: 4, h: 4 }, b), `${id}: đã đè biểu tượng`).toBe(true);
         await touchAt(page, c![0], c![1]);
         if (id === 'touch-bag') {
-          await slow.poll(() => screen(page)).toBe('base');
+          await slow.poll(() => screen(page)).toBe('bag');
           await expect(page.getByTestId('journeys')).toHaveCount(0);
           await page.getByTestId('base-close').click();
           await slow.poll(() => screen(page)).toBe('playing');
@@ -756,7 +780,13 @@ test.describe('một máy', () => {
     const dom = async () => {
       await opened(page);
       await frames(page, 6);
-      const html = await page.getByTestId('journeys').evaluate((e) => e.outerHTML.replace(/\s(id|style)="[^"]*"/g, '').replace(/\d+:\d\d|\d+s\b/g, ''));
+      // Thứ tự thuộc tính và khung hình động không phải nội dung: xếp thuộc tính, bỏ id / style / data-frame.
+      const html = await page.getByTestId('journeys').evaluate((root) => {
+        const walk = (n: Node): string => n instanceof Element
+          ? `<${n.tagName} ${[...n.attributes].filter((a) => !['id', 'style', 'data-frame'].includes(a.name)).map((a) => `${a.name}=${a.name === 'class' ? a.value.split(/\s+/).sort().join(' ') : a.value}`).sort().join('|')}>${[...n.childNodes].map(walk).join('')}</>`
+          : (n.textContent ?? '');
+        return walk(root).replace(/\d+:\d\d|\d+s\b/g, '');
+      });
       await close(page);
       return html;
     };
@@ -847,16 +877,14 @@ test.describe('một máy', () => {
   test('TC-103L-3-3-2: đổi mục tiêu khi đang ở Làng (đóng hội thoại) → lối nổi và vùng chọn sẵn đổi trong ≤ 1 s game', async ({ browser }) => {
     const { ctx, page } = await start(browser, { bait: 'B5' });
     await slow.poll(() => hot(page)).toBe('forest');
-    await page.evaluate(() => window.__mca!.maze()!.world.emit({ type: 'npcTalk', npcId: 'hai', seat: 0 } as never));
-    await slow.poll(() => screen(page)).not.toBe('playing');
+    // Mở một màn che Làng (Balo), đổi mục tiêu trong lúc đó rồi đóng: không rời Làng, không vào lại.
+    await page.getByTestId('touch-bag').tap();
+    await slow.poll(() => screen(page)).toBe('bag');
     await page.evaluate(async () => {
       const app = window.__mca!.app as any;
       await app.runCheat(`xong ${app.content.story.quests.filter((q: any) => q.kind === 'main' && q.region === 'forest').map((q: any) => q.id).join(' ')}`);
     });
-    for (let i = 0; i < 20 && (await screen(page)) !== 'playing'; i++) {
-      await page.keyboard.press('Escape');
-      await frames(page, 6);
-    }
+    await page.getByTestId('base-close').click();
     await slow.poll(() => screen(page)).toBe('playing');
     const t = await page.evaluate(() => window.__mca!.maze()!.world.time);
     await page.waitForFunction(() => (window.__mca!.maze() as any).levelView.village.gate === 'crystal_mine', null, { timeout: 60_000 });
