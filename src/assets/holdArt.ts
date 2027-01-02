@@ -1,6 +1,8 @@
-// «Giữ Cổng»: hình của atlas game dựng thành phần tử DOM (khung HUD, đĩa báo, bảng kết quả).
+// «Giữ Cổng», «Giữ Đèn»: hình của atlas game dựng thành phần tử DOM (khung HUD, đĩa báo, bảng kết quả).
+import { iconFrames, iconStyle, type IconFrame } from './iconFrames';
+
 type GateStage = 'whole' | 'cracked' | 'breaking';
-import { iconFrames, iconStyle } from './iconFrames';
+type HoldMode = 'gate' | 'lamp';
 
 export const el = (cls: string, testid?: string): HTMLDivElement => {
   const e = document.createElement('div');
@@ -39,17 +41,29 @@ function wholeGate(stage: GateStage, w: number): HTMLCanvasElement | null {
   return c;
 }
 
-/** `small`: icon `gate_icon_<mức>` (`w`×`2w`) cho khung HUD và đĩa báo; không thì cổng to `w`×`4w` cho bảng kết quả. */
-export function gatePicture(stage: GateStage, w: number, small = false): HTMLDivElement {
+/** Một khung atlas cắt bằng nền CSS, rộng `w`, giữ tỉ lệ. */
+function frameBox(f: IconFrame, w: number): HTMLDivElement {
+  const k = w / f.w;
+  const s = el('');
+  s.style.cssText = `width:${w}px;height:${f.h * k}px;background:url(${f.url}) ${-f.x * k}px ${-f.y * k}px / ${f.sheetW * k}px ${f.sheetH * k}px`;
+  return s;
+}
+
+/**
+ * Vật phải giữ. `small`: icon `<gate|lamp>_icon_<mức>` (`w`×`2w`) cho khung HUD và đĩa báo; không thì hình to cho bảng kết quả:
+ * cổng `w`×`4w`, Đèn Trụ một khung 128×168.
+ */
+export function gatePicture(stage: GateStage, w: number, small = false, mode: HoldMode = 'gate'): HTMLDivElement {
   const box = el('hg-pic');
   box.style.width = `${w}px`;
-  const icon = small ? iconFrames.get(`props_hold/gate_icon_${stage}`) : undefined;
-  if (icon) {
-    const k = w / icon.w;
-    box.style.height = `${icon.h * k}px`;
-    const s = el('');
-    s.style.cssText = `width:${w}px;height:${icon.h * k}px;background:url(${icon.url}) ${-icon.x * k}px ${-icon.y * k}px / ${icon.sheetW * k}px ${icon.sheetH * k}px`;
-    box.append(s);
+  const one = small ? iconFrames.get(`props_hold/${mode}_icon_${stage}`) : mode === 'lamp' ? iconFrames.get(`props_hold/lamp_${stage}`) : undefined;
+  if (one) {
+    box.style.height = `${(one.h * w) / one.w}px`;
+    box.append(frameBox(one, w));
+    return box;
+  }
+  if (mode === 'lamp') {
+    box.style.height = `${w * (small ? 2 : 168 / 128)}px`; // chưa tải hình: giữ chỗ
     return box;
   }
   box.style.height = `${w * (small ? 2 : 4)}px`;
