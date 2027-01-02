@@ -48,7 +48,8 @@ export function PlaceButton({ region, locked, onClick }: { region: RegionDef | u
 
 /** Thẻ của khách. `mode` undefined = chưa nhận lựa chọn (⏳, không đoán); null = mã máy này chưa biết (🔄). */
 export function FollowBar({ mode, story, stage, region, regionId, onZoom, onNope, onUnknown, children }: { mode: ModeDef | null | undefined; story: boolean; stage: { no: number; total: number } | null; region: RegionDef | undefined; regionId: string | undefined; onZoom: () => void; onNope: () => void; onUnknown: () => void; children?: ComponentChildren }) {
-  const where = stage ? ` ${stage.no}/${stage.total}` : region ? `, ${region.name}` : '';
+  const noMap = !!mode?.keep; // trò giữ không chọn vùng: khách không thấy ảnh vùng (AC-102A-3-5)
+  const where = stage ? ` ${stage.no}/${stage.total}` : region && !noMap ? `, ${region.name}` : '';
   return (
     <>
       <button
@@ -75,7 +76,7 @@ export function FollowBar({ mode, story, stage, region, regionId, onZoom, onNope
         )}
       </button>
       <span class="lm-mid">
-        {mode && regionId && (
+        {mode && !noMap && regionId && (
           <button data-nav type="button" class="lb-btn lm-pick lm-place" data-testid="follow-region" style={{ borderColor: region?.gateColor }} aria-label={region?.name ?? regionId} onClick={onNope}>
             {regionPic(region, regionId)}
           </button>

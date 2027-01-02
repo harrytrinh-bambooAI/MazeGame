@@ -312,7 +312,7 @@ function lobbyCard(room: LanSession['room'], members: readonly Member[]) {
   return roomSeatLook(room) ? { ...card, heroes: card.heroes.map((h) => ({ ...h, no: list[h.seat]!.seat })) } : card;
 }
 
-function MemberRow({ m, row, s, started, app, onTrade, tradeWhy, nope }: { nope?: boolean; /** Thứ tự hàng khi vẽ kiểu 4–6; null = kiểu 3. */ row: number | null; m: Member | undefined; s: LanSession; started: boolean; app: App; onTrade?: (seat: number) => void; tradeWhy?: (seat: number) => '🔒' | '⏳' | null }) {
+function MemberRow({ m, row, s, started, app, onTrade, tradeWhy, nope, noMap }: { nope?: boolean; /** Trò giữ: không chọn vùng nên không ảnh vùng; chỗ vẫn chừa để hàng không xê dịch (PD-1062). */ noMap?: boolean; /** Thứ tự hàng khi vẽ kiểu 4–6; null = kiểu 3. */ row: number | null; m: Member | undefined; s: LanSession; started: boolean; app: App; onTrade?: (seat: number) => void; tradeWhy?: (seat: number) => '🔒' | '⏳' | null }) {
   if (!m)
     return (
       <div class="lb-member empty" data-testid="member-empty">
@@ -371,7 +371,7 @@ function MemberRow({ m, row, s, started, app, onTrade, tradeWhy, nope }: { nope?
       {m.seat === room.me && <span class="lb-you">⭐</span>}
       {/* 🔀 nằm đè góc ảnh bản đồ, 🔒🔄 nằm đè chân dung: dòng không dài thêm khi đủ biểu tượng (K-260101-57). */}
       {!started && (
-        <span class="lb-mwrap">
+        <span class="lb-mwrap" style={noMap ? { visibility: 'hidden' } : undefined}>
           <RegionThumb app={app} r={mine} seat={m.seat} small={!!onTrade} />
           {split && (
             <span class="lb-split" data-testid={`member-split-${m.seat}`} role="img" aria-label="Khác bản đồ với chủ phòng">
@@ -1171,7 +1171,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
           </div>
           <div class={`lb-members${slots > 3 ? ' p6' : ''}`} data-n={slots > 3 ? slots : undefined} data-testid="members">
             {Array.from({ length: slots }, (_, i) => i).map((i) => (
-              <MemberRow app={app} nope={nope} key={i} row={slots > 3 ? i : null} m={partyMembers.find((m) => m.seat === (started ? (room.party[i] ?? -1) : [...room.members].sort((a, b) => a.seat - b.seat)[i]?.seat))} s={s} started={started} onTrade={!started && room.members.length > 1 ? trade.open : undefined} tradeWhy={trade.block} />
+              <MemberRow app={app} nope={nope} noMap={!!app.content.modes.find((x) => x.id === (isLead ? myId : leadPick?.md))?.keep} key={i} row={slots > 3 ? i : null} m={partyMembers.find((m) => m.seat === (started ? (room.party[i] ?? -1) : [...room.members].sort((a, b) => a.seat - b.seat)[i]?.seat))} s={s} started={started} onTrade={!started && room.members.length > 1 ? trade.open : undefined} tradeWhy={trade.block} />
             ))}
           </div>
         </div>
