@@ -70,6 +70,7 @@ import { FogView } from '../view/FogView';
 import { FxView } from '../view/FxView';
 import { LevelGlow } from '../view/levelGlow';
 import { BossCardGate } from '../view/bossCard';
+import { pathGate, type Box } from '../view/villageArt';
 import { CombatFeel } from '../view/CombatFeel';
 import { trialAllowed, trialSkillFor } from '../skillTrial';
 import { addDummies, DUMMY_ID, pinDummies, PRACTICE_ID } from '@/sim/practice';
@@ -192,6 +193,9 @@ export class MazeScene extends Phaser.Scene {
   private levelGlow: LevelGlow | undefined;
   /** #58: thẻ boss một lần trong ván (giữ ở cảnh, HUD dựng lại không phát lại). */
   private bossCard = new BossCardGate();
+  /** #60: cổng của mục tiêu bé này (null = không trỏ cổng mở nào); tính lại mỗi 0,2 s. */
+  villageGate: string | null | undefined;
+  private villageMs = 0;
   /** «Giữ Cổng»: ván đã thắng và đã xử lý (thưởng nhận một lần). */
   private holdWon = false;
   /** Đang xem bản đồ lớn (HUD) — dừng mô phỏng như tạm dừng nhưng không mở bảng Dừng. */
@@ -298,6 +302,8 @@ export class MazeScene extends Phaser.Scene {
     this.mapPaused = false;
     this.levelGlow = undefined;
     this.bossCard = new BossCardGate();
+    this.villageGate = undefined;
+    this.villageMs = 200;
     this.finished = false;
     this.holdWon = false;
     data.app.store.set({ holdEnd: null });
@@ -739,6 +745,29 @@ export class MazeScene extends Phaser.Scene {
     return this.bossCard.take();
   }
 
+  /** AC-103G-60-1/3/6: lối sáng theo mục tiêu của bé trên máy này (không gửi mạng) + nhãn NPC né HUD. */
+  private updateVillage(dt: number) {
+    const v = this.levelView?.village;
+    if (!v) return;
+    const reduce = !!this.app.store.get().settings.reduceMotion;
+    if ((this.villageMs += dt) >= 200) {
+      this.villageMs = 0;
+      this.villageGate = pathGate(this.app.storyHint().region, this.app.character?.unlockedRegions ?? []);
+      v.setGate(this.villageGate);
+      this.placeVillageLabels(v);
+    }
+    v.update(dt, reduce);
+  }
+
+  private placeVillageLabels(v: NonNullable<LevelView['village']>) {
+    const cam = this.cameras.main;
+    const c = this.game.canvas.getBoundingClientRect();
+    const hud = this.scene.get('Hud') as HudScene | undefined;
+    const blocks: Box[] = hud?.scene.isActive() ? hud.blockRects() : [];
+    const scale = c.width / cam.worldView.width;
+    v.placeLabels(blocks, (x, y) => ({ x: c.left + (x - cam.worldView.x) * scale, y: c.top + (y - cam.worldView.y) * scale }), scale, this.world.hero.pos);
+  }
+
   /** Ván đang đứng (tạm dừng / Balo / bản đồ lớn) — chơi chung thì không đứng được cho cả đội. */
   get frozen(): boolean {
     return (this.paused || this.mapPaused) && (!this.party || (isHoldLevel(this.data_.levelId) && this.holdAlone() && this.party.isHost));
@@ -759,6 +788,7 @@ export class MazeScene extends Phaser.Scene {
     // «Giữ Cổng» một ghế (kể cả trong phòng, hoặc bạn đã rời hẳn) dừng được như chơi một mình (AC-102-8-1).
     if (this.frozen) return;
     if (!client || client.ready) this.bossCard?.look(this.isBossHang, this.world.boss);
+    this.updateVillage(delta);
     this.playMs += real;
     const t0 = performance.now();
     let alpha: number;

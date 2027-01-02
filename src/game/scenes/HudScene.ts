@@ -21,7 +21,7 @@ import { mapFull, type MapLive } from '@/app/mapFullApi';
 import { buildMapScreen } from '../mapScreen';
 import { quickObjective, raceKindOf } from '@/domain/race';
 import { pathRegions, playingStage } from '@/domain/story/journeyView';
-import { goalIcons, questChips, questSummary } from '../hudGoals';
+import { goalIcons, villageObjective, questChips, questSummary } from '../hudGoals';
 import { questKeyText, regionKeyName } from '@/domain/regionKeys';
 import { questBoard, QUEST_REGION_ICON, type QuestBoardStory } from '@/app/questBoardApi';
 import { charPanel } from '@/app/charPanelApi';
@@ -1258,6 +1258,12 @@ export class HudScene extends Phaser.Scene {
   }
 
   /** Khung các mảng HUD (CSS px) — test kiểm nút cảm ứng không đè HUD. */
+  /** #60: mọi khung HUD và nút trên màn (px CSS) mà nhãn NPC phải né. */
+  blockRects(): Rect[] {
+    const g = this.touchOn ? this.touchUi?.geometry() : null;
+    return [...this.panelRects().map((p) => p.r), ...(this.touchOn ? (this.touchUi?.buttonRects().map((b) => b.r) ?? []) : []), ...(g && g.rest.w > 8 && g.rest.h > 0 ? [g.rest] : [])];
+  }
+
   panelRects(): { id: string; r: Rect; cards?: number }[] {
     const out: { id: string; r: Rect; cards?: number }[] = [
       { id: 'status', r: this.toCss(this.L, this.T, this.panelW, 128) },
@@ -2262,11 +2268,12 @@ export class HudScene extends Phaser.Scene {
     const quick = raceKindOf(w.level.id) === 'quick';
     const locked = quick ? w.doors.filter((d) => w.grid.get(d.tx, d.ty) === Tile.Door).length : 0;
     const full = !!this.app.store.get().settings.fullGoalText;
-    const mainFull = raceObjective(w.level.id) ?? (quick ? quickObjective(locked, w.partyKeys) : w.mainObjective());
+    const gate = w.level.id === 'village' ? this.maze.villageGate : undefined;
+    const mainFull = raceObjective(w.level.id) ?? (quick ? quickObjective(locked, w.partyKeys) : gate !== undefined ? villageObjective(this.app.content.regionById.get(gate ?? '')?.name) : w.mainObjective());
     // Chữ đầy đủ (công tắc Cài đặt) hoặc câu đọc to / aria-label; mặc định hàng icon + số (màn đua / Nhanh đã là icon sẵn).
     this.objFullText = mainFull;
     const doorsLeft = w.doors.filter((d) => w.grid.get(d.tx, d.ty) === Tile.Door).length;
-    const mainIcons = raceObjective(w.level.id) ?? (quick ? quickObjective(locked, w.partyKeys) : goalIcons({ village: w.level.id === 'village', boss: !!w.boss?.alive, locked: doorsLeft, keys: teamBag(w).keys }));
+    const mainIcons = raceObjective(w.level.id) ?? (quick ? quickObjective(locked, w.partyKeys) : goalIcons({ village: w.level.id === 'village', boss: !!w.boss?.alive, locked: doorsLeft, keys: teamBag(w).keys, ...(gate !== undefined ? { gate } : {}) }));
     // Mục tiêu dạng icon: 🔑 thay bằng khoảng trống em + hình chìa từ atlas đặt đúng chỗ (chữ không nhúng được ảnh).
     const keyAtIcon = mainIcons.includes('🔑');
     const keysNow = teamBag(w).keys;
