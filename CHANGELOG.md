@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bảng đua: nút ◀ không còn bị nút ✖ che. Chơi đội: đồng hồ cỗ máy không còn bị hàng đồng đội che, chạm được cả hai (K-260101-284).
 - Thắng nhiệm vụ đội lần đầu thì có danh hiệu trong Bộ sưu tập và dưới tên bé (Người Thắp Hai Đèn; bốn tên còn lại chờ nhiệm vụ mở); thẻ nhiệm vụ đội ở bảng nhiệm vụ có hình và 🎁 (K-260101-284).
 - Nội bộ (bản 1.0.2, Giữ Đèn): có người chơi giả lập biết vào vòng sáng, chạy về phía có quái và kiểu cả đội dính nhau, cùng bảng đo độ khó; số trong game chưa đổi (K-260101-246).
 - Thêm 12 hình «cách chơi» cho bốn nhiệm vụ đội mới (Xe Mỏ Hộ Tống, Cầu Gãy, Tường Đổi Chỗ, Gương Nhật Nguyệt): việc cần làm, chia vai, lúc thắng. Hình chưa nối vào màn chọn (K-260101-274).
