@@ -19,11 +19,11 @@ const SavedSeat = z.object({
   at: z.number(),
   roster: z.array(z.object({ seat: Seat, cls: z.string().max(24), g: z.enum(['m', 'f']) })).max(ROOM_MAX_P6),
   /** K-260101-16: số ghế lúc bắt đầu của ván `game` (mã phòng + mê cung + hạt giống). Bản cũ / số hỏng: bỏ qua, vẫn về đội. */
-  base: z.object({ game: z.string().max(200), n: z.number().int().min(1).max(ROOM_MAX_P6) }).optional().catch(undefined),
+  base: z.object({ game: z.string().max(200), n: z.number().int().min(1).max(ROOM_MAX_P6), s: z.boolean().optional() }).optional().catch(undefined),
   /** US-102: bản đồ + chế độ đang chọn của máy này (giữ qua lần tải lại). */
   pick: z.object({ r: z.string().min(1).max(24), lv: z.number().int().optional(), m: z.enum(['s', 'f']).optional(), d: z.enum(['hard', 'very_hard']).optional(), md: z.string().min(1).max(24).optional() }).optional().catch(undefined),
   /** K-199 L-3: ván mình làm chủ đã xong mà chưa chắc relay / đội đã nghe (tải lại trang vẫn gửi bù). */
-  done: z.object({ g: z.string().max(200), why: z.enum(['win', 'quit']), r: z.string().max(24).nullable(), party: z.array(Seat).max(ROOM_MAX_P6) }).optional().catch(undefined),
+  done: z.object({ g: z.string().max(200), why: z.enum(['win', 'quit']), r: z.string().max(24).nullable(), party: z.array(Seat).max(ROOM_MAX_P6), q: z.array(z.string().max(64)).max(8).optional() }).optional().catch(undefined),
 });
 export type SavedSeat = z.infer<typeof SavedSeat>;
 
@@ -247,8 +247,8 @@ export class LanSession {
     return `${this.room.code}|${start.level}|${start.seed}`;
   }
   /** Chủ phòng sắp phát `end` (gọi TRƯỚC khi gửi): nhớ kết quả phòng khi tin không tới nơi. */
-  ended(why: 'win' | 'quit', start: { level: string; seed: string }) {
-    this.done = { g: this.gameId(start), why, r: this.room.playRegion, party: [...this.room.party] };
+  ended(why: 'win' | 'quit', start: { level: string; seed: string }, q: readonly string[] = []) {
+    this.done = { g: this.gameId(start), why, r: this.room.playRegion, party: [...this.room.party], ...(q.length ? { q: q.slice(0, 8) } : {}) };
     this.owed = true;
     this.persist();
   }
@@ -338,6 +338,8 @@ export class LanSession {
           if (d.k !== 'need' && d.k !== 'end' && d.k !== 'seat') return;
         }
         if (m.from === this.room.host && d?.k === 'end' && (!d.g || d.g === this.done?.g)) this.owed = false;
+        // N3: chỉ bé ngồi từ lúc dựng đúng ván đó (`base.s`); bé vào sau không nhận (AC 4-4).
+        if (m.from === this.room.host && d?.k === 'end' && d.q && this.resumed && this.room.phase === 'lobby' && this.base?.s && (!d.g || d.g === this.base.game)) this.missed = [...d.q];
         if (m.from === this.room.host && d?.k === 'start' && d.g && this.done) {
           if (this.gameId(d.g) !== this.done.g) this.owed = false;
           else if (this.owed) {
@@ -505,7 +507,9 @@ export class LanSession {
     if (phase === 'started' && g) {
       const game = `${code}|${g.level}|${g.seed}`;
       if (this.base?.game !== game) {
-        this.base = { game, n: lateAt ?? g.seats.length };
+        const n = lateAt ?? g.seats.length;
+        const i = party.indexOf(this.room.me);
+        this.base = { game, n, ...(i >= 0 && i < n && !this.room.swaps?.[i] ? { s: true } : {}) };
         this.exHosts.clear();
       }
     }
@@ -756,8 +760,16 @@ export class LanSession {
   sendApp(d: AppMsg, to?: number | '*' | 'all'): boolean {
     // Chưa ở trong phòng (đang xem sảnh) thì relay trả `bad` → bé thấy «⚠️ Lỗi». Hồ sơ / bản đồ đã nhớ trong máy, vào phòng sẽ gửi.
     if (this.room.phase === 'browsing') return false;
-    const msg: ClientMsg = { t: 'm', d, ...(to === undefined ? {} : { to }) };
+    // TECH-103 N3: tin `end` của ván đã xong (kể cả mọi lần gửi bù) mang thêm dấu nhiệm vụ đã đủ bước; máy bản cũ bỏ qua khoá lạ.
+    const q = d.k === 'end' && d.why === this.done?.why && (d.g ? d.g === this.done.g : this.owed) ? this.done.q : undefined;
+    const msg: ClientMsg = { t: 'm', d: q ? ({ ...d, q } as AppMsg) : d, ...(to === undefined ? {} : { to }) };
     return this.conn.send(msg);
+  }
+
+  /** N3: dấu trong `end` tới khi máy tải lại trang không còn màn chơi (ván đã đóng): sảnh lấy một lần rồi trao thưởng. */
+  private missed: string[] = [];
+  takeMissed(): string[] {
+    return this.missed.splice(0);
   }
 
   /** Nghe tin giữa ván từ bạn khác (`from` = chỗ trong phòng). Trả hàm hủy. */
