@@ -19,13 +19,23 @@ const SavedSeat = z.object({
   at: z.number(),
   roster: z.array(z.object({ seat: Seat, cls: z.string().max(24), g: z.enum(['m', 'f']) })).max(ROOM_MAX_P6),
   /** K-260101-16: số ghế lúc bắt đầu của ván `game` (mã phòng + mê cung + hạt giống). Bản cũ / số hỏng: bỏ qua, vẫn về đội. */
-  base: z.object({ game: z.string().max(200), n: z.number().int().min(1).max(ROOM_MAX_P6), s: z.boolean().optional() }).optional().catch(undefined),
+  base: z.object({ game: z.string().max(200), n: z.number().int().min(1).max(ROOM_MAX_P6), s: z.boolean().optional(), i: Seat.optional(), w: z.string().max(64).optional() }).optional().catch(undefined),
   /** US-102: bản đồ + chế độ đang chọn của máy này (giữ qua lần tải lại). */
   pick: z.object({ r: z.string().min(1).max(24), lv: z.number().int().optional(), m: z.enum(['s', 'f']).optional(), d: z.enum(['hard', 'very_hard']).optional(), md: z.string().min(1).max(24).optional() }).optional().catch(undefined),
   /** K-199 L-3: ván mình làm chủ đã xong mà chưa chắc relay / đội đã nghe (tải lại trang vẫn gửi bù). */
   done: z.object({ g: z.string().max(200), why: z.enum(['win', 'quit']), r: z.string().max(24).nullable(), party: z.array(Seat).max(ROOM_MAX_P6), q: z.array(z.string().max(64)).max(8).optional(), rw: z.array(z.object({ n: z.number(), e: z.record(z.string(), z.unknown()) })).max(80).optional() }).optional().catch(undefined),
 });
 export type SavedSeat = z.infer<typeof SavedSeat>;
+
+/** K-260101-291: kết quả một ván đã đóng cho máy tải lại trang (không còn màn chơi). */
+export interface LateResult {
+  why: 'win' | 'quit';
+  level: string;
+  seed: string;
+  /** Ghế của bé trong ván đó. */
+  seat: number;
+  rw: NonNullable<NonNullable<SavedSeat['done']>['rw']>;
+}
 
 /** Đọc chỗ đã lưu nếu còn trong thời gian giữ chỗ (mặc định 150 s = ân hạn của relay). */
 export function readSavedSeat(storage: SeatStorage | undefined, nowMs: number, reserveMs = 150_000): SavedSeat | null {
@@ -333,6 +343,9 @@ export class LanSession {
       const m = e.msg;
       if (m.t === 'm') {
         const d = parseAppMsg(m.d);
+        // Chụp TRƯỚC khi người nghe xử lý `end` (màn chơi đưa phòng về sảnh và xoá nhóm).
+        const inMatch = this.room.phase === 'started';
+        const team = [...this.room.party];
         if (d && (d.k === 'in' || d.k === 'snap' || d.k === 'helpUse' || d.k === 'potion' || d.k === 'end' || d.k === 'need' || d.k === 'seat' || TRADE_KINDS.has(d.k))) {
           for (const l of [...this.appListeners]) l(m.from, d);
           if (d.k !== 'need' && d.k !== 'end' && d.k !== 'seat') return;
@@ -340,6 +353,7 @@ export class LanSession {
         if (m.from === this.room.host && d?.k === 'end' && (!d.g || d.g === this.done?.g)) this.owed = false;
         // N3: chỉ bé ngồi từ lúc dựng đúng ván đó (`base.s`); bé vào sau không nhận (AC 4-4).
         if (m.from === this.room.host && d?.k === 'end' && d.q && this.resumed && this.room.phase === 'lobby' && this.base?.s && (!d.g || d.g === this.base.game)) this.missed = [...d.q];
+        if (m.from === this.room.host && d?.k === 'end' && d.rw) this.keepResult(d, d.rw, inMatch, team);
         if (m.from === this.room.host && d?.k === 'start' && d.g && this.done) {
           if (this.gameId(d.g) !== this.done.g) this.owed = false;
           else if (this.owed) {
@@ -509,7 +523,7 @@ export class LanSession {
       if (this.base?.game !== game) {
         const n = lateAt ?? g.seats.length;
         const i = party.indexOf(this.room.me);
-        this.base = { game, n, ...(i >= 0 && i < n && !this.room.swaps?.[i] ? { s: true } : {}) };
+        this.base = { game, n, ...(i >= 0 && i < n && !this.room.swaps?.[i] ? { s: true, i, ...(this.who ? { w: this.who } : {}) } : {}) };
         this.exHosts.clear();
       }
     }
@@ -768,8 +782,37 @@ export class LanSession {
 
   /** N3: dấu trong `end` tới khi máy tải lại trang không còn màn chơi (ván đã đóng): sảnh lấy một lần rồi trao thưởng. */
   private missed: string[] = [];
-  takeMissed(): string[] {
-    return this.missed.splice(0);
+  takeMissed(who?: string): string[] {
+    return this.isWho(who) ? this.missed.splice(0) : [];
+  }
+
+  /** Mã nhân vật đang dùng ở máy này (sảnh đặt); chỗ đã lưu nhớ mã của ván đang chơi để anh chị em chung máy không nhận hộ. */
+  who: string | undefined;
+  private isWho(who: string | undefined): boolean {
+    return who === undefined || !this.base?.w || this.base.w === who;
+  }
+
+  private late: LateResult | null = null;
+  /** K-260101-291: sổ thưởng của ván đã đóng, lấy một lần. */
+  takeResult(who?: string): LateResult | null {
+    if (!this.isWho(who)) return null;
+    const r = this.late;
+    this.late = null;
+    return r;
+  }
+
+  private keepResult(d: { why: 'win' | 'quit'; g?: string | undefined; q?: string[] | undefined }, rw: LateResult['rw'], inMatch: boolean, team: number[]) {
+    const b = this.base;
+    if (!b) return;
+    if (inMatch) {
+      // Máy nhận kết quả giữ một bản: sau ván mà lên làm chủ thì vẫn gửi bù được (`owed` giữ false: không phải tin mình nợ).
+      if (!this.owed && (d.g ?? b.game) === b.game) this.done = { g: b.game, why: d.why, r: this.room.playRegion, party: team, ...(d.q ? { q: d.q } : {}), rw };
+      return;
+    }
+    if (!this.resumed || this.room.phase !== 'lobby' || !b.s || b.i === undefined || d.g !== b.game) return;
+    // Id màn có dấu `|` bên trong: mã phòng ở đầu, hạt giống ở cuối.
+    const parts = b.game.split('|');
+    this.late = { why: d.why, level: parts.slice(1, -1).join('|'), seed: parts.at(-1)!, seat: b.i, rw };
   }
 
   /** Nghe tin giữa ván từ bạn khác (`from` = chỗ trong phòng). Trả hàm hủy. */
