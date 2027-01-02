@@ -107,15 +107,22 @@ describe('E2: cỡ tin khi bật hệ', () => {
     // 1.0.3 #17 (TECH 3.5): ca xấu nhất — 40 quái cùng nổ trong một ảnh, mỗi phản ứng một sự kiện và hai đòn phản ứng.
     if (reactions) {
       expect(host.enemies.length).toBeGreaterThanOrEqual(40);
+      // P2: sự kiện có `ext` (R6), 40 quái cùng dính độc lây (R5), 6 bé cùng có bùa Dược Sĩ và bùa tốc (R4).
+      host.heroes.forEach((h) => {
+        h.addAlchBuff('5:alchemist_speed_buff_long_name', 'damage', 0.2, host.time + 12000, host.time);
+        h.addAlchBuff('react', 'speed', 0.2, host.time + 12000, host.time);
+      });
       host.enemies.slice(0, 40).forEach((e, i) => {
-        emit({ type: 'react', id: 'R3', uid: e.uid, x: e.pos.x, y: e.pos.y, seat: i % 6, by: (i + 1) % 6 });
+        host.reactionPoison(e, 12000, i % 6);
+        emit({ type: 'react', id: 'R5', uid: e.uid, x: e.pos.x, y: e.pos.y, seat: i % 6, by: (i + 1) % 6, ext: true });
         for (let k = 0; k < 2; k++) emit({ type: 'enemyHit', uid: e.uid, damage: 60, x: e.pos.x, y: e.pos.y, killed: false, seat: i % 6, rx: true });
       });
     }
     await run(8500);
     ctx[1]!.client!.requestFull();
     await run(1000);
-    console.log('6 BÉ: phản ứng', reactions, 'tin lớn nhất (byte)', Math.max(...sizes), 'số tin', sizes.length, 'quái', host.enemies.length);
+    // Ảnh quá `MAX_SNAP_BYTES` được `splitSnap` chia thành nhiều tin (K-915): trần dưới đây là trần MỖI TIN; `chia` = số ảnh đã phải chia.
+    console.log('6 BÉ: phản ứng', reactions, 'chia', (ctx[0]!.host as unknown as { stats: { oversize: number } }).stats.oversize, 'tin lớn nhất (byte)', Math.max(...sizes), 'số tin', sizes.length, 'quái', host.enemies.length);
     expect(Math.max(...sizes)).toBeLessThanOrEqual(MAX_WIRE_BYTES);
     expect(guest.elements).toBe(true);
   });

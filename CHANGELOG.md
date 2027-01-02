@@ -7,6 +7,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Làng (bản 1.0.3): câu nhắc giọng, khung mục tiêu và bản đồ to nói đúng cổng mà lối sáng đang dẫn tới, không còn luôn nói «cổng Rừng»; không có lối sáng thì không nhắc (K-260101-321).
 - Xe Mỏ Hộ Tống (bản 1.0.3): quái phục chờ ở hai ga đầu theo đường xe đi, không còn rơi vào ga cuối (K-260101-318).
 - Giọng đọc mới: câu giới thiệu Phòng Đố Vui (bản 1.0.3, đang khoá).
+- Nội bộ (bản 1.0.3): Phản Ứng Hệ đủ tác dụng trong lõi (Cuộn Lửa lan quanh, Thú Bóng cho bé kích chạy nhanh, Bong Bóng Bay lây độc, Thuốc Lâu kéo dài bùa Dược Sĩ); công tắc còn TẮT. Bộ đo thêm cách đo khi chưa bật Giáp (K-260101-322).
 - Nội bộ (bản 1.0.3, Pet đi nhặt): thú cưng tự chạy đi nhặt vật bổ trợ cách bạn không quá 3 ô và cho bạn hưởng như tự nhặt; không lấy chìa, rương, vật nhiệm vụ, không giành vật gần bạn khác hơn. Chưa bật, chỉ thử được bằng `?petpick` (K-260101-308).
 - Xem món ở Balo, Cửa hàng, Chế tạo (bản 1.0.3): ngăn chi tiết đang mở vẫn chạm được món khác còn nhìn thấy để đổi nội dung; phím và tay cầm không đi vào phần bị ngăn che; đổi sang Sách thì ngăn «Bộ» tự đóng; đóng ngăn thì về đúng món (K-260101-308).
 - Giọng đọc mới: tên và câu giới thiệu của các nhiệm vụ đội, tên bốn vai ở màn thắng, câu nhắc về hệ nguyên tố (25 câu).

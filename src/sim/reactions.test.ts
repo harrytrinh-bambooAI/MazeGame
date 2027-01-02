@@ -97,15 +97,6 @@ describe('AC-103R-1-1: đúng một phản ứng theo bảng, 5 cặp × 2 chi�
     expect(mid.maxHp - mid.hp).toBeGreaterThan(lost);
   });
 
-  it('R2, R4, R5 ở P1 chỉ báo sự kiện (tác dụng ở P2)', () => {
-    for (const [, a, b] of [PAIRS[1], PAIRS[3], PAIRS[4]]) {
-      const w = mk();
-      const ev = pair(w, foe(w), a, b);
-      expect(of(ev, 'react')).toHaveLength(1);
-      expect(of(ev, 'enemyHit')).toHaveLength(1);
-    }
-  });
-
   it('hai bé ghép: `seat` là bé kích, `by` là bé đặt hệ', () => {
     const w = mk({ elements: true, reactions: true, party: [{ stats }, { stats }] as never });
     const e = foe(w);
