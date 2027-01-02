@@ -130,7 +130,7 @@ async function rig(n: 2 | 3, region = 'forest', lv = 5) {
     await tick(40);
     for (const i of gone) expect(ctx[i]!.session.connState).toBe('open');
   };
-  return { ctx, sizes, tick, settle, leave, drop, back, host, hostIdx, world: now_ };
+  return { net, ctx, sizes, tick, settle, leave, drop, back, host, hostIdx, world: now_ };
 }
 type Rig = Awaited<ReturnType<typeof rig>>;
 
@@ -196,6 +196,18 @@ const MOMENTS: Record<string, (r: Rig) => Promise<void>> = {
     expect(holdOf(r.host()).ph).toBe('won');
   },
 };
+
+describe('PD-1041 relay giả giữ phòng như relay thật', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+  it('2 bé cùng mất mạng: quá hạn chủ phòng vẫn còn phòng', async () => {
+    const r = await rig(2);
+    await r.drop(0);
+    await r.drop(1);
+    await vi.advanceTimersByTimeAsync(2100);
+    expect(r.net.rooms.size).toBe(1);
+  });
+});
 
 describe('AC-102-7-4, 7-5 đổi chủ phòng', () => {
   beforeEach(() => vi.useFakeTimers());

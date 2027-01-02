@@ -327,6 +327,73 @@ describe('ván một ghế có bạn đang chờ (AC-102-7-6, 8-1; PD-944)', () 
   });
 });
 
+describe('không còn bạn nào đang nối lúc hết 15 giây: giữ đủ 150 giây, dù ván mấy ghế (PD-1041, AC-102-7-6)', () => {
+  type M = Awaited<ReturnType<typeof lobby>>;
+  const playing = async (n = 2, o: Opts = {}) => {
+    const m = await lobby(n, o);
+    await m.go();
+    return m;
+  };
+  /** Chủ mất mạng lúc 0; ở giây 5 bạn làm `gone` (rời / rớt). */
+  const ways: [string, (m: M) => unknown][] = [
+    ['bạn rời hẳn', (m) => m.all[1]!.leave()],
+    ['bạn rớt mạng', (m) => m.lose(m.all[1]!)],
+  ];
+  for (const [name, gone] of ways) {
+    it.each([14, 16, 149])(`${name}: chủ có mạng lại ở giây %i → chạy tiếp đúng chỗ`, async (s) => {
+      const m = await playing();
+      const back = m.lose();
+      await pass(5);
+      gone(m);
+      await pass(s - 5);
+      expect(m.rooms.has(m.code)).toBe(true);
+      await back();
+      expect(m.h.room).toMatchObject({ phase: 'started', me: 0, code: m.code });
+      expect(m.room()).toMatchObject({ hostSeat: 0, locked: true });
+    });
+    it(`${name}: 151 giây → phòng đóng`, async () => {
+      const m = await playing();
+      m.lose();
+      await pass(5);
+      gone(m);
+      await pass(146);
+      expect(m.rooms.has(m.code)).toBe(false);
+    });
+  }
+  it('bạn rớt trước, chủ rớt sau; 3 bé cùng mất mạng cũng giữ', async () => {
+    const m = await playing(3);
+    m.lose(m.all[1]!);
+    m.lose(m.all[2]!);
+    await pass(2);
+    const back = m.lose();
+    await pass(140);
+    await back();
+    expect(m.h.room).toMatchObject({ phase: 'started', me: 0 });
+  });
+  it('bạn đã lên chủ rồi cũng mất mạng: phòng giữ đủ 150 giây của chủ mới, chủ cũ vẫn về được', async () => {
+    const m = await playing();
+    const back = m.lose();
+    await pass(20);
+    expect(m.room().hostSeat).toBe(1);
+    m.lose(m.all[1]!);
+    await pass(20);
+    expect(m.rooms.has(m.code)).toBe(true);
+    await pass(100);
+    await back();
+    expect(m.h.room).toMatchObject({ phase: 'started', me: 0, host: 1 });
+    await pass(45); // quá 150 giây của chủ mới: bé đang nối lên chủ
+    expect(m.room()).toMatchObject({ hostSeat: 0 });
+  });
+  it('trò khác giữ như nay: 2 ghế, bạn rời rồi hết 15 giây → đóng', async () => {
+    const m = await playing(2, { mode: undefined });
+    m.lose();
+    await pass(5);
+    m.all[1]!.leave();
+    await pass(11);
+    expect(m.rooms.has(m.code)).toBe(false);
+  });
+});
+
 describe('dây', () => {
   it('ván trò khác không có gì mới trong tin khoá phòng', async () => {
     const m = await lobby(2, { mode: undefined });
