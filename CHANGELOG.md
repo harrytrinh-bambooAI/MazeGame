@@ -4,6 +4,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Tài liệu 1.0.3: kế hoạch kỹ thuật cho chọn nhiệm vụ đội theo vùng, Xe Mỏ Hộ Tống và ba nhiệm vụ Đầm, Thành Cổ, Lâu Đài (chưa đổi gì trong game).
+
 - Tài liệu 1.0.3: đặt tên bước và danh hiệu cho các nhiệm vụ đội mới, chốt các câu còn mở, sửa luật giữ giới tính khi tạo bé, tính lại kế hoạch và ngày dự kiến.
 
 - Tài liệu: yêu cầu và số đề xuất cho bật hệ, Phản Ứng Hệ, chiêu tầng 4 và tám chiêu học chéo, kèm bài đo (chưa đổi gì trong game).
