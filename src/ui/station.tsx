@@ -1,5 +1,6 @@
 // Trạm nhiệm vụ vùng (B12): bấm E vào NPC cạnh cổng vùng ở làng → nhận nhiệm vụ cốt truyện của NPC đó
 // hoặc chọn một hợp đồng vùng (loại + độ khó) rồi vào mê cung mới có đúng hợp đồng ấy.
+import { hintText } from '@/domain/input/controlHint';
 import './uiShared.css';
 import { useCallback, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
@@ -7,7 +8,7 @@ import { activeChain } from '@/domain/quest/chain';
 import { stationContracts, stationStory } from '@/domain/story/station';
 import { AtlasSprite } from './atlasSprite';
 import { Icon } from './icons';
-import { useKeyboardNav, usePhoneLand, useStore } from './hooks';
+import { useKeyboardNav, usePhoneLand, useStore, useControlMode } from './hooks';
 
 /** Khung hội thoại: hình NPC bên trái, lời thoại bên phải. */
 function NpcSay({ npcId, name, text, size }: { npcId: string; name: string; text: string; size: number }) {
@@ -30,6 +31,7 @@ export function StationScreen({ app }: { app: App }) {
   const ref = useKeyboardNav(back);
   const phone = usePhoneLand();
   const [tabSel, setTab] = useState<'story' | 'contracts' | 'chain' | null>(null);
+  const mode = useControlMode(app.store.get().settings.touchControls);
   const c = app.character;
   const npc = npcId ? app.content.npcs.get(npcId) : undefined;
   if (!c || !npc) return null;
@@ -39,9 +41,10 @@ export function StationScreen({ app }: { app: App }) {
   const open = story.filter((s) => s.status !== 'done');
   const done = story.length - open.length;
   const diffName = app.content.quests.difficulties.find((d) => d.id === diff)?.name ?? diff;
+  const keyed = (text: string) => hintText(text, mode);
   const goal = (t: (typeof contracts)[number]) => {
     const n = Object.values(t.variants[diff])[0];
-    return t.goal.replace('{n}', String(n ?? ''));
+    return keyed(t.goal.replace('{n}', String(n ?? '')));
   };
   // Lời NPC = câu đầu của kịch bản nhiệm vụ đang mở (nguyên văn story.json), ưu tiên nhiệm vụ nhận được.
   const sayQuest = open[0]?.quest;
@@ -210,7 +213,7 @@ export function StationScreen({ app }: { app: App }) {
                 </b>
                 <small>
                   {status === 'need_level' ? `Cần cấp ${q.minLevel} (bạn cấp ${c.level}) · ` : status === 'need_prereq' ? 'Cần xong nhiệm vụ trước · ' : ''}
-                  {q.guide ?? q.steps.slice(0, 2).join(' · ')} · +{q.exp.toLocaleString('vi-VN')} EXP · +{q.gold.toLocaleString('vi-VN')} vàng
+                  {keyed(q.guide ?? q.steps.slice(0, 2).join(' · '))} · +{q.exp.toLocaleString('vi-VN')} EXP · +{q.gold.toLocaleString('vi-VN')} vàng
                 </small>
               </span>
               <span class="go">{status === 'available' ? 'Nhận ▶' : '🔒'}</span>

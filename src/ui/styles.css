@@ -1617,6 +1617,16 @@ kbd {
   line-height: 1.5;
   z-index: 2;
 }
+/* Vòng hồi bình trong bảng đổi món (cùng kiểu vòng trên nút). */
+.tb-pp.cooling::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: 50%;
+  background: conic-gradient(#000b var(--cd), transparent 0);
+  pointer-events: none;
+}
 .tb-badge.zero {
   background: #14122b;
   color: #c9d1de;

@@ -52,6 +52,17 @@ export function questSummary(qs: QuestChip[]): string {
   return qs.length ? `📜 ${qs.filter((q) => q.done).length}/${qs.length}` : '';
 }
 
+/** Dòng việc của nhiệm vụ đội (K-260101-404): mỗi việc đã mở một dòng, việc còn khoá chưa hiện (AC-103M-2-2). */
+export function teamLines(
+  quests: readonly { id: string; goal: string; step?: string; progress: number; target: number; after?: readonly string[]; storyId?: string }[],
+  isTeam: (storyId: string) => boolean,
+): string[] {
+  const done = (id: string) => quests.find((x) => x.id === id)?.step === 'Hoàn thành!';
+  return quests
+    .filter((q) => q.storyId && isTeam(q.storyId) && (done(q.id) || !q.after?.some((id) => !done(id))))
+    .map((q) => (done(q.id) ? `✓ ${q.goal}` : `◇ ${q.goal}${q.target > 1 ? ` · ${Math.min(q.progress, q.target)}/${q.target}` : ''}`));
+}
+
 export const villageObjective = (gateName: string | undefined) => (gateName ? `Làng Đom Đóm · đi theo lối sáng tới cổng ${gateName}` : 'Làng Đom Đóm');
 /** Thẻ thu gọn quá 2 dòng: bỏ phần đầu của chính câu trên để tên cổng hiện trọn (K-260101-393). Loa vẫn đọc câu đầy đủ. */
 export const villageObjectiveShort = (gateName: string | undefined) => (gateName ? `Lối sáng tới cổng ${gateName}` : undefined);

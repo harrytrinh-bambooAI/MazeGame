@@ -40,7 +40,7 @@ import { SpeakButton, useAutoRead } from './readAloud';
 import { ART_IDS, TutorialArt } from './tutorialArt';
 import { onTouchDetected, touchActive, windowAdvice } from '@/app/touch';
 import { hintText } from '@/domain/input/controlHint';
-import { useControlMode, useKeyboardNav, usePhoneLand, useStore } from './hooks';
+import { useControlMode, useSay, useKeyboardNav, usePhoneLand, useStore } from './hooks';
 import { Journeys } from './journeys';
 import { AtlasSprite } from './atlasSprite';
 import { PACK_REVEAL_VARIANT, revealSteps } from '@/domain/character/packReveal';
@@ -249,6 +249,7 @@ function HelpWheel({ app }: { app: App }) {
 }
 
 function HelpScreen({ app }: { app: App }) {
+  const say = useSay(app.store.get().settings.touchControls);
   const back = useCallback(() => app.backToVillageOr('title'), [app]);
   const ref = useKeyboardNav(back);
   const phone = usePhoneLand();
@@ -304,7 +305,7 @@ function HelpScreen({ app }: { app: App }) {
             <h3>Khám phá</h3>
             <p class="muted">Chìa khóa hình lá mở cửa khóa. Trạm sạc (vòng xanh) hồi máu và lưu. Bị hạ thì được đưa về trạm gần nhất — đồ và vàng vẫn còn. Ban đêm tầm nhìn hẹp hơn, đứng gần đèn để thấy rõ.</p>
             <h3>Đồ đạc</h3>
-            <p class="muted">Đồ rơi tự vào balo (Tab). Đồ hiếm luôn được giữ. Cửa hàng đổi hàng mỗi lần mở — ghim món muốn tích góp. Bấm G khi lạc để xem gợi ý.</p>
+            <p class="muted">{say('Đồ rơi tự vào balo (Tab). Đồ hiếm luôn được giữ. Cửa hàng đổi hàng mỗi lần mở — ghim món muốn tích góp. Bấm G khi lạc để xem gợi ý.')}</p>
           </section>
         </div>}
         <button class="btn primary" data-nav data-testid="help-done" onClick={back}>
@@ -749,6 +750,7 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
 }
 
 function Help() {
+  if (useControlMode(undefined) !== 'keyboard') return null; // chạm / tay cầm: không kê phím bàn phím (K-260101-422)
   return (
     <div class="help">
       <span><kbd>W A S D</kbd> / <kbd>←↑↓→</kbd> di chuyển</span>
@@ -855,9 +857,10 @@ function TutorialCardBody({ app, id }: { app: App; id: string }) {
   // Máy cảm ứng: đổi lời hướng dẫn phím thành thao tác chạm.
   const t0 = touch && id === 'move' ? { ...base, body: 'Đặt ngón tay ở nửa trái màn hình rồi kéo để đi. Chạm nút J để đánh; nút E để mở rương, cửa và nói chuyện.', keys: undefined } : base;
   // IN-49: nhãn nút theo chế độ đang dùng (tay cầm → ✕○□△ R1…).
-  const t = mode === 'pad' ? { ...t0, title: hintText(t0.title, mode), short: hintText(t0.short, mode), body: hintText(t0.body, mode), keys: t0.keys?.map((k) => hintText(k, mode)) } : t0;
+  const t = mode !== 'keyboard' ? { ...t0, title: hintText(t0.title, mode), short: hintText(t0.short, mode), body: hintText(t0.body, mode), keys: t0.keys?.map((k) => hintText(k, mode)) } : t0;
   const short = !touch && id === 'move' ? hintText('Bấm W A S D để đi, J để đánh.', mode) : t.short;
-  const spoken = `${t.title}. ${short}`;
+  // Giọng tra tệp theo chữ GỐC: chữ hiện thì đổi theo cách chơi, chữ đọc giữ nguyên.
+  const spoken = `${base.title}. ${!touch && id === 'move' ? 'Bấm W A S D để đi, J để đánh.' : base.short}`;
   useAutoRead(app, spoken);
   const art = <TutorialArt id={id} touch={touch} />;
   const hasArt = ART_IDS.includes(id);
@@ -877,7 +880,7 @@ function TutorialCardBody({ app, id }: { app: App; id: string }) {
             </div>
           )}
           <div class="tut-actions">
-            <SpeakButton text={reading ? `${t.title}. ${t.body}` : spoken} testid="tutorial-speak" />
+            <SpeakButton text={reading ? `${base.title}. ${base.body}` : spoken} testid="tutorial-speak" />
             {hasArt && (
               <button type="button" class="tut-read" data-nav data-testid="tutorial-read" aria-pressed={reading} onClick={() => setReading((v) => !v)}>
                 <span aria-hidden="true">{reading ? '🖼️' : '📖'}</span> {reading ? 'Xem hình' : 'Đọc'}
@@ -1013,6 +1016,7 @@ function TextScale({ app }: { app: App }) {
 
 function Toasts({ app }: { app: App }) {
   const toasts = useStore(app.store, (s) => s.toasts);
+  const say = useSay(useStore(app.store, (s) => s.settings.touchControls));
   const box = useRef<HTMLDivElement>(null);
   // PD-1049: trong ván giữ, câu dài phải xuống dòng thì chỉ hiện một thông báo.
   useLayoutEffect(() => {
@@ -1026,7 +1030,7 @@ function Toasts({ app }: { app: App }) {
     <div class="toasts" aria-live="polite" ref={box}>
       {toasts.map((t) => (
         <div key={t.id} class={`toast ${t.tone}${t.item ? ' with-item' : ''}`} data-testid={t.item || t.worn ? 'toast-autoequip' : undefined}>
-          {t.text}
+          {say(t.text)}
           {t.item && <Icon atlas="icons_items" frame={itemIconFrame(app.content, t.item as Pick<ItemRecord, 'templateId' | 'slot'>)} size={28} />}
         </div>
       ))}

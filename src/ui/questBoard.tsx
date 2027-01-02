@@ -4,7 +4,7 @@ import { TALENT_GAIN } from '@/domain/character/talents';
 import { QUEST_REGION_ICON, questBoard, type QuestBoardMap, type QuestBoardTrial } from '@/app/questBoardApi';
 import { RegionBadge } from './regionBadge';
 import { CloseX } from './closeX';
-import { useKeyboardNav } from './hooks';
+import { useKeyboardNav, useSay } from './hooks';
 import { useAutoRead } from './readAloud';
 import './questBoard.css';
 import './talentTab.css';
@@ -103,6 +103,7 @@ function TrialWarn({ t, onGo, onNo }: { t: QuestBoardTrial; onGo: () => void; on
 /** Thẻ Thử Luyện (SPEC-091 mục 5): tên, "👤 Một mình · nghề", bước, dòng thưởng "🔓 [icon tầng] tên", nút ▶ Đi / ✔ Xong. */
 function TrialCard({ t }: { t: QuestBoardTrial }) {
   const [warn, setWarn] = useState(false);
+  const say = useSay(questBoard.get()?.app?.store.get().settings.touchControls);
   return (
     <div class={`qj-card el-${t.el}`} data-testid="trial-card">
       <div class="hd">
@@ -114,7 +115,7 @@ function TrialCard({ t }: { t: QuestBoardTrial }) {
       </div>
       <div class="steps">
         {t.steps.map((x, i) => (
-          <div key={i}>{t.done ? '✔' : '▶'} {x}</div>
+          <div key={i}>{t.done ? '✔' : '▶'} {say(x)}</div>
         ))}
       </div>
       <div class="rw">
@@ -137,6 +138,7 @@ function TrialCard({ t }: { t: QuestBoardTrial }) {
 function Panel({ onClose }: { onClose: () => void }) {
   const d = questBoard.get()!;
   const trials = d.trials ?? [];
+  const say = useSay(d.app?.store.get().settings.touchControls);
   const [sel, setSel] = useState<string | null>(null);
   const picked = trials.find((t) => t.id === sel);
   const ref = useKeyboardNav(onClose);
@@ -150,14 +152,14 @@ function Panel({ onClose }: { onClose: () => void }) {
         <div class="qb-list" data-testid="quest-list">
         <div class="qb-title">📜</div>
         {picked && <TrialCard t={picked} />}
-        {d.stories.length === 0 && <div class="qb-goal">{d.fallback}</div>}
+        {d.stories.length === 0 && <div class="qb-goal">{say(d.fallback)}</div>}
         {d.stories.map((s) => {
           const done = s.steps.filter((x) => x.done).length;
           const rw = s.reward;
           return (
             <div class="qb-story" key={s.id} data-testid="quest-story">
               <div class="qb-head">
-                <span class="qb-name">★ {s.name}</span>
+                <span class="qb-name">★ {say(s.name)}</span>
                 <b class="qb-count" data-testid="quest-count">{done}/{s.steps.length}</b>
               </div>
               <div class="qb-meta">
@@ -174,7 +176,7 @@ function Panel({ onClose }: { onClose: () => void }) {
               <div class="qb-steps" data-testid="quest-steps">
               {s.steps.map((x, i) => (
                 <div class={`qb-step${x.done ? ' done' : ''}`} key={i}>
-                  <span aria-hidden="true">{x.done ? '✓' : '◇'}</span> {x.text}
+                  <span aria-hidden="true">{x.done ? '✓' : '◇'}</span> {say(x.text)}
                   {!x.done && x.target > 1 ? ` · ${Math.min(x.progress, x.target)}/${x.target}` : ''}
                 </div>
               ))}
