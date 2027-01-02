@@ -15,6 +15,8 @@ import { laneOfLoadout } from '@/sim/engines/lanes';
 import { assembleInputs } from '@/sim/party';
 import { BUFF_IDS } from '@/sim/buffs';
 import { MAX_SNAP_BYTES, snapBytes, splitSnap } from './snapSplit';
+import { isHoldLevel } from '@/domain/race';
+import { holdOf } from '@/sim/mechanisms/hold';
 import { emptyFrame, mergeExplored, mergeSnap, NetMirror, promoteMirror, type NetBase, type NetFrame } from '@/sim/netSnapshot';
 import { NO_INPUT, type HeroInput, type SimEvent } from '@/sim/types';
 import { TILE } from '@/sim/grid';
@@ -537,6 +539,7 @@ export class HostLink implements LinkCommon {
       questsTotal: w.quests.length,
       questsDone: w.quests.filter((q) => q.done).length,
       elite: Object.fromEntries(elite),
+      ...(isHoldLevel(w.level.id) ? { round: holdOf(w).round } : {}),
     });
   }
 
@@ -724,7 +727,9 @@ export class ClientLink implements LinkCommon {
   }
 
   private onMsg(from: number, d: AppMsg) {
-    if (from !== this.session.room.host) return; // chỉ nghe host
+    // Chỉ nghe host; K-260101-307: ở sảnh mà mình vừa lên chủ thì nghe tin kết ván (đúng `g`) của bạn giữ sổ.
+    const r = this.session.room;
+    if (from !== r.host && !(d.k === 'end' && d.g && r.phase === 'lobby' && r.me === r.host)) return;
     if (d.k === 'end') {
       if (!d.g || d.g === this.session.gameId(this.info.start)) {
         this.stories.pending(this.pendingEvents());
@@ -863,13 +868,13 @@ export class ClientLink implements LinkCommon {
   /** Sổ gửi bù: bé thay chỗ người khác không nhận phần của bé cũ. */
   private laterRewards(list: Extract<AppMsg, { k: 'snap' }>['rw']) {
     const i = this.info.mySeat;
-    if (list && !this.session.room.swaps?.[i]) this.rewards.later(list, i);
+    if (list && !this.session.room.swaps?.[i] && this.session.ownsSeat) this.rewards.later(list, i);
   }
 
   /** Bé này ngồi ghế từ lúc dựng màn (không phải vào giữa ván). */
   fromStart(): boolean {
     const i = this.info.mySeat;
-    return i < (this.info.baseN ?? this.info.start.seats.length) && !this.session.room.swaps?.[i];
+    return i < (this.info.baseN ?? this.info.start.seats.length) && !this.session.room.swaps?.[i] && this.session.ownsSeat;
   }
 
   /** Bạn và quái: hết ảnh mới thì đẩy thêm `over` ms theo vận tốc giữa hai ảnh cuối (chính mình do smoothSelf lo). */

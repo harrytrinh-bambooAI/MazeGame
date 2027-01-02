@@ -26,6 +26,8 @@ export interface MatchFacts {
   down: number[];
   /** Quái tinh anh gắn nhiệm vụ: spawnId → mức ⭐. */
   elite: Record<string, string>;
+  /** Số vòng lúc thắng của «Giữ Cổng / Giữ Đèn» (khoá thưởng của ván giữ). */
+  round?: number;
 }
 
 /** Khoá đom đóm của một ván đội: giống nhau ở màn chơi và ở sảnh, nên cũng là dấu «máy này đã đi hết ván thắng». */
