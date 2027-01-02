@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- Trang xem thử Đ8 (K-260101-241): bảng Thắng / Thua theo trò, App GIẢ. Chỉ chạy ở máy chủ dev, không vào bản dựng. -->
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<base href="/" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bảng kết quả · xem thử</title>
+</head>
+<body>
+<div id="ui"></div>
+<script type="module">
+  import { h, render } from 'preact';
+  import '/src/ui/styles.css';
+  import { getContent } from '/src/content/index.ts';
+  import { HoldResult } from '/src/ui/holdResult.tsx';
+
+  const q = new URLSearchParams(location.search);
+  const won = q.has('won');
+  const state = {
+    holdEnd: won ? { won: true, captain: true, pending: false, gold: 195, first: true } : { won: false, captain: true },
+    charId: 'x', levelId: `hold:${q.get('mode') ?? 'lamp'}:forest:1`, settings: { muted: true }, partyAutoOpen: false,
+  };
+  const app = {
+    store: { get: () => state, subscribe: () => () => {} },
+    content: getContent(), character: null, keptLobby: null, party: null,
+    holdMarks: () => ({ snap: { ph: 'lost', wave: 2 }, waves: 3 }),
+  };
+  render(h(HoldResult, { app }), document.getElementById('ui'));
+</script>
+</body>
+</html>

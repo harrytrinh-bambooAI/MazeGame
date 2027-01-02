@@ -6,10 +6,10 @@ import { characterPower } from '@/domain/character/power';
 import { characterStats, SET_TIER_LIVE } from '@/domain/items/equipment';
 import type { CharacterRecord, ItemRecord } from '@/domain/records';
 import { checkItemWire, itemToWire } from '@/domain/trade/trade';
-import { InfoCard, INFO_CARD_MAX_EQ, type AppMsg } from '@/net/protocol';
+import { InfoCard, INFO_CARD_MAX_EQ, type AppMsg, type ItemWire } from '@/net/protocol';
 
-/** Thứ tự 10 ô đồ trên thẻ (không có pet). */
-const EQUIP_SLOTS = ['weapon', 'shield', 'helmet', 'armor', 'pants', 'gloves', 'boots', 'belt', 'ring', 'necklace'] as const;
+/** Thứ tự 12 ô đồ trên thẻ: đủ mọi ô mặc được (không có pet). `ring` phải đứng trước `ring2` (xem `cardCells`). */
+const CARD_SLOTS = ['weapon', 'shield', 'helmet', 'armor', 'pants', 'gloves', 'boots', 'belt', 'ring', 'ring2', 'necklace', 'cloak'] as const;
 /** Tối thiểu 2 s giữa hai lần trả lời cho cùng một bạn (FC-SOC-2-9). */
 export const INFO_ASK_GAP_MS = 2000;
 
@@ -18,7 +18,7 @@ export function buildInfoCard(content: Content, char: CharacterRecord, items: Re
   const kc = { ...char, classKit: CLASS_KIT_LIVE, setTier: SET_TIER_LIVE };
   const stats = characterStats(content, kc, items);
   const st = Object.fromEntries(Object.entries(stats).map(([k, v]) => [k, Number.isFinite(v) ? v : 0]));
-  const eq = EQUIP_SLOTS.flatMap((slot) => {
+  const eq = CARD_SLOTS.flatMap((slot) => {
     const id = char.equipment[slot];
     const it = id ? items.get(id) : undefined;
     return it && it.state === 'OWNED' ? [itemToWire(it)] : [];
@@ -33,6 +33,16 @@ export function buildInfoCard(content: Content, char: CharacterRecord, items: Re
     eq,
   };
   return InfoCard.parse(card); // lỗi lập trình thì ném sớm ở máy gửi
+}
+
+/** Món trong gói xếp vào từng ô của thẻ. Nhẫn 2 dùng mẫu Nhẫn nên chiếc nhẫn thứ hai vào ô `ring2`. */
+export function cardCells(content: Content, eq: readonly ItemWire[]): (ItemWire | undefined)[] {
+  const by = new Map<string, ItemWire>();
+  for (const w of eq) {
+    const slot = content.itemTemplates.get(w.id)?.slot;
+    if (slot) by.set(slot === 'ring' && by.has('ring') ? 'ring2' : slot, w);
+  }
+  return CARD_SLOTS.map((s) => by.get(s));
 }
 
 /** Máy nhận kiểm gói `iCard`: sai dạng hoặc có món sai khoản → null (UI hiện ❓, không ném lỗi, không ghi nội dung). */

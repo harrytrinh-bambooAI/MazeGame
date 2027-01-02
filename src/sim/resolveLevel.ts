@@ -11,7 +11,7 @@ import { buildQuestPlans, buildStoryPlans, decodeQuests, type QuestPlan } from '
 import { REGION_MAZE_PARAMS } from './maze/params';
 import { generateRaceTrack, quickMazeParams, RACE_TRACKS } from './maze/race';
 import { partyScaleRow } from './party';
-import { CART_REGIONS, type RaceKind } from '@/domain/race';
+import { CART_REGIONS, holdModeOf, type RaceKind } from '@/domain/race';
 
 export interface ResolvedLevel {
   level: LevelDef;
@@ -59,10 +59,10 @@ export function resolveLevel(content: Content, levelId: string, playerLevel: num
     return { level: arena.level, name: arena.name, generated: false };
   }
   if (levelId.startsWith(HOLD_PREFIX)) {
-    const h = /^hold:gate:([a-z_]+):[A-Za-z0-9-]+$/.exec(levelId);
+    const h = /^hold:(?:gate|lamp):([a-z_]+):[A-Za-z0-9-]+$/.exec(levelId);
     const region = h ? content.regionById.get(h[1]!) : undefined;
     if (!region?.levelRange) throw new Error(`Màn không tồn tại: ${levelId}`);
-    return { level: holdLevel(levelId, region.id, clampEnemyLevel(region, playerLevel)), name: `🏰 ${region.name} · Giữ Cổng`, generated: false };
+    return { level: holdLevel(levelId, region.id, clampEnemyLevel(region, playerLevel)), name: holdModeOf(levelId) === 'lamp' ? `💡 ${region.name} · Giữ Đèn` : `🏰 ${region.name} · Giữ Cổng`, generated: false };
   }
   const short = resolveShortRun(content, levelId, playerLevel);
   if (short) return short;
@@ -125,5 +125,5 @@ function placeInArena(level: LevelDef, plans: QuestPlan[]) {
 /** Vùng của màn (để tải đúng bundle ảnh trước khi sinh). */
 export function levelRegion(content: Content, levelId: string): string {
   if (levelId === VILLAGE_ID) return 'village';
-  return content.levels.get(levelId)?.regionId ?? /^(?:gen|boss|quick|race|hold:gate):([a-z_]+)/.exec(levelId)?.[1] ?? 'forest';
+  return content.levels.get(levelId)?.regionId ?? /^(?:gen|boss|quick|race|hold:gate|hold:lamp):([a-z_]+)/.exec(levelId)?.[1] ?? 'forest';
 }

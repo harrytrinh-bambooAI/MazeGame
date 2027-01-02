@@ -185,7 +185,12 @@ export type ModeDef = z.infer<typeof ModeSchema>;
 const holdTriple = z.tuple([z.number().int().nonnegative(), z.number().int().nonnegative(), z.number().int().nonnegative()]);
 const gateHit = z.tuple([z.number().int().positive(), z.number().int().positive()]);
 const scaledGold = z.object({ base: z.number().int().nonnegative(), perLevel: z.number().int().nonnegative() });
-export const HoldSchema = z.object({
+/** Phía quái tới theo [đợt 1, đợt 2, đợt 3, boss] (BALANCE 3.2): 'A' trái, 'B' phải; 'BA' = xen kẽ theo nhóm, bắt đầu từ B. */
+const holdSide = z.string().regex(/^[AB]+$/);
+const holdSides = z.tuple([holdSide, holdSide, holdSide, holdSide]);
+const HoldNumbers = z.object({
+  /** Chỉ Giữ Đèn; vắng = các cửa xoay vòng theo nhóm. */
+  sides: z.object({ solo: holdSides, team: holdSides }).optional(),
   note: z.string(),
   /** Khoá = số bé "1".."6"; mỗi mục là các đợt theo thứ tự. */
   waves: z.record(z.string(), z.array(holdTriple).min(1)),
@@ -217,6 +222,8 @@ export const HoldSchema = z.object({
   /** Đứng yên trong ô vai bao lâu thì được tính. */
   readyHoldMs: z.number().int().positive(),
 });
+/** `lamp` = số Giữ Đèn KHÁC Giữ Cổng (đè cả khoá cấp một); đọc qua `holdNumbers`. Khoá gõ sai thì báo lỗi, không bỏ qua. */
+export const HoldSchema = HoldNumbers.extend({ lamp: HoldNumbers.partial().strict().optional() });
 export type HoldDef = z.infer<typeof HoldSchema>;
 
 const scaled = z.object({ base: z.number(), perLevel: z.number() });

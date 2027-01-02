@@ -3,7 +3,7 @@ import { PRACTICE_ID } from '@/domain/character/practice';
 import { HERO_GATE } from '@/domain/commands/heroCommands';
 import { CreateTwoStep, KID_PRESET } from './createTwoStep';
 import { PracticeBar, PracticePick } from './practicePick';
-import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import type { ClassId } from '@/content';
 import type { CharacterRecord, Gender } from '@/domain/records';
@@ -1002,8 +1002,17 @@ function TextScale({ app }: { app: App }) {
 
 function Toasts({ app }: { app: App }) {
   const toasts = useStore(app.store, (s) => s.toasts);
+  const box = useRef<HTMLDivElement>(null);
+  // PD-1049: trong ván giữ, câu dài phải xuống dòng thì chỉ hiện một thông báo.
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    el.classList.remove('one');
+    const limit = 40 * app.store.get().settings.textScale; // một dòng cao 32, hai dòng 50
+    if (document.body.classList.contains('hold-game') && [...el.children].some((c) => (c as HTMLElement).offsetHeight > limit)) el.classList.add('one');
+  }, [toasts]);
   return (
-    <div class="toasts" aria-live="polite">
+    <div class="toasts" aria-live="polite" ref={box}>
       {toasts.map((t) => (
         <div key={t.id} class={`toast ${t.tone}${t.item ? ' with-item' : ''}`} data-testid={t.item || t.worn ? 'toast-autoequip' : undefined}>
           {t.text}

@@ -34,7 +34,7 @@ export const CLS4_FLAG = 'cls4';
 /** Cờ tính năng trong `hello.f`: máy này hiểu thẻ thông tin, lời mời và cửa sổ đổi đồ (v6). Máy không có cờ → các nút xã hội xám, không gửi tin mới. */
 export const SOC_FLAG = 'soc';
 /** Thẻ thông tin: tối đa 10 ô đồ (10 loại ô, Dom chốt nới 9 → 10). */
-export const INFO_CARD_MAX_EQ = 10;
+export const INFO_CARD_MAX_EQ = 12;
 /** Số bản có tính năng v4 (relay so với `v` của máy để bật `to:'all'`, `lock.party`…). Chi tiết: Docs/platform/INTERNET-PLAY.md §3.2. */
 export const PROTOCOL_FEATURES = 4;
 /** Số bé tối đa trong MỘT VÁN chiến đấu và trong phòng thường (không đổi ở 0.9.2b: partyScale khoá "1".."3"). Phòng 6 bé: `ROOM_MAX_P6`. */
@@ -43,8 +43,8 @@ export const MAX_MEMBERS = 3;
 export const G6_FLAG = 'g6';
 /** Cờ `hello.x` (1.0.1, TECH-101 G2): máy này hiểu tin `seat` THAY CHỖ bé đã rời hẳn. Một máy trong phòng thiếu → không thay chỗ. */
 export const RSEAT_FLAG = 'rseat';
-/** US-102 «Giữ Cổng»: mã trò trên dây (`pick.md`) cũng là cờ khả năng trong `hello.x`; màn của ván bắt đầu bằng `HOLD_LEVEL`. */
-export const HOLD_MODE = 'gate';
+/** US-102 hai trò giữ: mã trò trên dây (`pick.md`) cũng là cờ khả năng trong `hello.x`; màn của ván là `hold:<mã>:<vùng>:<hạt>`. */
+export const HOLD_MODES: readonly string[] = ['gate', 'lamp'];
 export const HOLD_LEVEL = 'hold:';
 /** Độ dài mã phòng theo đường nối: LAN 4 số, Internet 6 số (bàn phím lấy theo `kind`, không đoán theo mã). */
 export const CODE_LEN = 4;

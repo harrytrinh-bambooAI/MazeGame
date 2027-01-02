@@ -1,7 +1,7 @@
 // Máy trạng thái phòng chờ phía client: thuần dữ liệu, không I/O. Mỗi bạn tự phát hello/ready/pick cho cả phòng;
 // mọi máy dựng cùng danh sách từ cùng chuỗi tin. Chế độ đội trưởng (PARTY-MAP-01): khách tự theo `pick` của chủ phòng, không cần ✅;
 // đội trưởng bấm 🚀 → host phát `count` 3-2-1 cho các bạn đang nối cùng bản đồ rồi `start`; bạn ngoài nhóm (hoặc vào muộn) ở dạng chờ ⏳.
-import { G6_FLAG, HOLD_LEVEL, HOLD_MODE, RSEAT_FLAG, MAX_MEMBERS, VILLAGE_REGION, parseAppMsg, type HeroProfile, type RoomPick, type RoomCard, type SeatSummary, type ServerMsg, type StartInfo, ROOM_MAX_P6 } from './protocol';
+import { G6_FLAG, HOLD_LEVEL, RSEAT_FLAG, MAX_MEMBERS, VILLAGE_REGION, parseAppMsg, type HeroProfile, type RoomPick, type RoomCard, type SeatSummary, type ServerMsg, type StartInfo, ROOM_MAX_P6 } from './protocol';
 
 export type RoomPhase = 'idle' | 'connecting' | 'browsing' | 'lobby' | 'started' | 'closed';
 export type CloseReason = 'host' | 'other' | 'error' | 'left' | 'server' | 'kicked';
@@ -42,8 +42,8 @@ const modeRule = (v: RoomView) => {
 const matchCap = (v: RoomView, r: string | null | undefined): number => Math.min(partyCap(r, v.max, wideRoom(v)), modeRule(v)?.max ?? Infinity);
 /** Ván Giữ Cổng tối đa 3 bé (PD-884), tính theo màn đang chơi: chủ mới chưa chắc có `pick` của trò. */
 export const holdMatch = (start: StartInfo | null | undefined): boolean => !!start?.level.startsWith(HOLD_LEVEL);
-/** Bạn `seat` chơi được ván đang chạy không: «Giữ Cổng» cần cờ của trò (AC-102-7-8). */
-export const canJoinMatch = (v: RoomView, seat: number): boolean => !holdMatch(v.startInfo) || !!v.members.find((m) => m.seat === seat)?.f?.includes(HOLD_MODE);
+/** Bạn `seat` chơi được ván đang chạy không: ván giữ cần cờ của đúng trò đó, đọc từ mã màn (AC-102-7-8, AC-102D-7-8). */
+export const canJoinMatch = (v: RoomView, seat: number): boolean => !holdMatch(v.startInfo) || !!v.members.find((m) => m.seat === seat)?.f?.includes(v.startInfo!.level.split(':')[1]!);
 export const wideRoom = (v: RoomView): boolean => v.cap !== undefined && v.members.every((m) => m.seat === v.me || !!m.f?.includes(G6_FLAG));
 
 /**

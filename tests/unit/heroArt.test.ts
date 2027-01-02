@@ -274,3 +274,18 @@ describe('K-260101-223 · hình lùi của bạn', () => {
     expect(art.pick('mage_f', 'mage_f')).toBe('mage_f');
   });
 });
+
+describe('K-260101-225 · nạp bù nghề thêm sau', () => {
+  it('cảnh đã nạp sẵn đúng cặp của bé thì không tải thêm hình gốc (không ai trả tờ đó)', async () => {
+    const s = fakeScene();
+    net.ready.add('assassin_m_kem');
+    s.tex.add('assassin_m_kem-0');
+    const art = new HeroArt(s.scene, () => {});
+    art.fetchLate('assassin_m_kem');
+    await flush();
+    art.sync(['assassin_m_kem']);
+    await flush();
+    expect(heroGroups(s.groups())).toEqual(['assassin_m_kem']);
+    expect(net.asked).not.toContain('assassin_m');
+  });
+});
