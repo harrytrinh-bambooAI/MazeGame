@@ -14,6 +14,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ (bản 1.0.3): bài luật cho hai nhiệm vụ đội «Cầu Gãy» và «Tường Đổi Chỗ» (1 tới 6 bé, bạn rớt ở mọi bước, ngã, tường đã neo thấy đúng trên máy vào sau, cỡ tin mạng) (K-260101-309, N10).
 - Nhiệm vụ đội ba vùng và Xe Mỏ (bản 1.0.3): chạm vào vật của vai bạn thì vật rung nhẹ trên máy của mình; tắt khi bật giảm chuyển động (K-260101-309, N8).
 - Bài kiểm sảnh chơi chung theo kịp cách nhận thưởng mới (chỉ sửa bài, game không đổi).
+- Nội bộ (bản 1.0.3): bộ đo cân bằng dùng đúng luật hệ trong game, đo được tới 6 bé và tự chấm từng mục Đạt / Không đạt; game không đổi (K-260101-306).
+- Sửa lỗi: lướt đánh và Sấm Rền lên trùm giờ ăn thưởng bộ đồ theo hệ như mọi đòn khác (chỉ khi ván bật hệ; công tắc còn tắt nên game chưa đổi) (K-260101-304).
 - Nội bộ (bản 1.0.3, bật hệ): khi ván bật hệ, quái có vòng màu dưới chân và hình hệ trên đầu (bản thường và bản 3D), đứng yên, mỗi hệ một hình. Công tắc hệ vẫn tắt, game không đổi (K-260101-305).
 - Nội bộ (bản 1.0.3, bật hệ): cả phòng cùng bật hoặc cùng tắt hệ; máy thiếu thì cả ván chơi như cũ; vào giữa ván, tải lại, đổi chủ phòng đều theo ván đang chạy. Công tắc hệ vẫn tắt, game không đổi (K-260101-305).
 - Giọng đọc mới: tên và câu giới thiệu của các nhiệm vụ đội, tên bốn vai ở màn thắng, câu nhắc về hệ nguyên tố (25 câu).
