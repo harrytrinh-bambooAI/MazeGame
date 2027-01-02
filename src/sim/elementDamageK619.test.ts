@@ -10,6 +10,7 @@ import { bossArena } from './bossArenas';
 import { Enemy } from './enemy';
 import { TILE } from './grid';
 import { parseAsciiLevel } from './level';
+import { getSkill } from './skills';
 import { NO_INPUT } from './types';
 import { World } from './world';
 
@@ -128,5 +129,42 @@ describe('K-619 elementDamage (PD-652)', () => {
     expect(bossDmg(via, true, 0.08, 'doc') / base).toBeCloseTo(1.08, 2);
     expect(bossDmg(via, false, 0.08, 'doc')).toBe(bossDmg(via, false, 0, 'doc'));
     expect(bossDmg(via, true, 0.08, 'yduoc')).toBe(bossDmg(via, true, 0, 'yduoc'));
+  });
+
+  // K-260101-304: Sấm Rền (`slam`) và lướt đánh (`dash`, cả ngang qua lẫn sau lưng) lên boss cũng phải ăn thưởng bộ theo hệ.
+  const skillBossDmg = (behavior: 'slam' | 'dash', behind: boolean, elements: boolean, elementDamage: number, element?: string) => {
+    const w = new World(bossArena('forest', 10)!.level, content, { seed: 'k304', heroStats: stats, ...(elements ? { elements: true } : {}) });
+    w.hero.applyGear({ ...NO_GEAR, elementDamage });
+    const b = w.boss!;
+    b.hp = b.maxHp = 1e9;
+    w.hero.pos.x = b.pos.x - 150;
+    w.hero.pos.y = b.pos.y;
+    for (let i = 0; i < 1800 && b.invulnerable; i++) {
+      w.hero.hp = w.hero.maxHp;
+      w.step(NO_INPUT);
+    }
+    expect(b.invulnerable).toBe(false);
+    w.drainEvents();
+    w.hero.pos.x = b.pos.x - (b.radius + 40);
+    w.hero.pos.y = b.pos.y;
+    w.hero.setFacing(1, 0);
+    const before = b.hp;
+    const params = behavior === 'slam' ? { radius: 96, damageMul: 20 } : { tiles: 2, damageMul: 20, ...(behind ? { behind: 1 } : {}) };
+    getSkill(behavior).release(w, { id: 'k304', behavior, params, ...(element ? { element } : {}) } as never, w.hero);
+    return before - b.hp;
+  };
+  it.each([
+    ['slam', false],
+    ['dash', false],
+    ['dash', true],
+  ] as const)('K-304 boss qua %s (sau lưng: %s): Ám / Độc dược +8 %; tắt / hệ khác / không hệ → ×1', (behavior, behind) => {
+    for (const el of ['am', 'doc', 'sinhvat']) {
+      const base = skillBossDmg(behavior, behind, true, 0, el);
+      expect(base).toBeGreaterThan(0);
+      expect(skillBossDmg(behavior, behind, true, 0.08, el) / base).toBeCloseTo(1.08, 2);
+      expect(skillBossDmg(behavior, behind, false, 0.08, el)).toBe(skillBossDmg(behavior, behind, false, 0, el));
+    }
+    expect(skillBossDmg(behavior, behind, true, 0.08, 'set')).toBe(skillBossDmg(behavior, behind, true, 0, 'set'));
+    expect(skillBossDmg(behavior, behind, true, 0.08, undefined)).toBe(skillBossDmg(behavior, behind, true, 0, undefined));
   });
 });
