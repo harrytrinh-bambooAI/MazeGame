@@ -123,6 +123,9 @@
 .reward-chip em.rr-mythic { background: #b0286a }
 .jn-rl { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; flex: 1 }
 .jn-rl .jn-rt { max-width: 100% }
+/* K-284 (N7): thẻ nhiệm vụ đội — hình trước, cao không quá hàng thường để khung không phải cuộn. */
+.jn-row .mp-pic { flex: 0 0 72px; width: 72px; height: 40px; aspect-ratio: auto }
+.jn-row .mp-ph { font-size: 22px }
 .jn-rows .jn-go-sm, .jn-diff:has(.reward-row) .jn-go-sm { height: 44px; min-width: 44px; border-radius: 12px; background: linear-gradient(180deg, #ffb054, #ff7a1a); color: #2a1200 }
 .jn-diff:has(.reward-row) .jn-go-sm { width: 100% }
 .jn-diff:has(.reward-row) .reward-row { justify-content: center; padding: 0 4px }

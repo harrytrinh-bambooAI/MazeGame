@@ -147,3 +147,37 @@
 .vic-role-pic { display: flex; align-items: center; gap: 3px }
 .vic-role-face { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px }
 .vic-role-name { font: 700 13px/1.1 var(--font); white-space: nowrap }
+
+/* K-284 (thẻ 266): màn thắng chơi chung trên điện thoại ngang vừa một màn — không cuộn, không cắt mép trên, không bỏ thông tin; nút giữ ≥ 44 px. */
+.vic-go { display: contents }
+@media (max-height: 450px) {
+  .panel.victory.vic-party { row-gap: 4px }
+  .victory.vic-party .vic-left, .victory.vic-party .vic-right { gap: 4px; min-height: 0 }
+  .victory.vic-party .vic-right { padding-top: 34px; min-width: 250px } /* 34 px + đệm bảng = chỗ nút ✖ */
+  .victory.vic-party.has-roles .vic-right, .victory.vic-party.vic-guest .vic-right, .victory.vic-party.p6 .vic-right { padding-top: 0 }
+  .victory.vic-party .vic-go { display: flex; gap: 6px }
+  .victory.vic-party .vic-go > .btn.vic-big { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 2px 4px; gap: 4px; font-size: 18px; line-height: 1.15 }
+  .victory.vic-party .vic-ico { font-size: 22px }
+  .victory.vic-party:not(.p6) .vic-maps { flex-wrap: nowrap; gap: 3px }
+  .victory.vic-party:not(.p6) .vic-map { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1 1 44px; min-width: 44px; padding: 0 1px; line-height: 1 }
+  .victory.vic-party:not(.p6) .vic-map small { font-size: 10px; line-height: 1.05 }
+  .victory.vic-party:not(.p6) .vic-mates { flex-wrap: wrap; gap: 4px 10px; min-height: 44px; padding: 0 }
+  .victory.vic-party:not(.p6) .vic-mate { width: auto; height: 44px; gap: 2px }
+  .victory.vic-party:not(.p6) .vic-mate .party-ctl.kick { position: static; transform: none; margin: 0 }
+  .victory.vic-party:not(.p6) .vic-crown { left: 18px }
+  .victory.vic-party:not(.p6) .vic-lock { right: auto; left: 22px }
+  .victory.p6.vic-party .vic-mates { padding-top: 6px }
+  .victory.p6.vic-party .vic-mate { height: 44px }
+  .victory.vic-party .vic-eyebrow { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0 8px }
+  .victory.vic-party .vic-stage { font-size: 13px; line-height: 1.2 }
+  .victory.vic-party .stats { margin: 0; gap: 4px }
+  .victory.vic-party .stats div { padding: 3px 2px }
+  .victory.vic-party .stats b { font-size: 17px; line-height: 1.15 }
+  .victory.vic-party .vic-stats small { font-size: 13px; line-height: 16px }
+  .victory.vic-party .ff-card { padding: 3px 10px }
+  .victory.vic-party .ff-slot { width: 48px; height: 52px; border-radius: 12px }
+  .victory.vic-party .ff-slot .ff-goal { font-size: 18px }
+  .victory.vic-party .ff-slot .ff { width: 24px; height: 24px }
+  .victory.vic-party .vic-roles { gap: 4px }
+  .victory.vic-party .vic-role { gap: 0; padding: 1px 2px }
+}

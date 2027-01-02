@@ -4,6 +4,7 @@
 // HUD vẽ trong "không gian HUD" W×H = (rộng logic / K) × (720 / K), camera zoom ZOOM×K → chữ to lên mà không đổi code vẽ.
 // Vùng an toàn (tai thỏ/Dynamic Island/lỗ camera/thanh home, `safeArea()`): đổi sang đơn vị HUD rồi dời mép các khung
 // (L/R/T = mép trái/phải/trên, B = phần đáy bị che). Máy tính (vùng an toàn 0) giữ y nguyên 20/20/18/0.
+import { GAUGE_H, gaugeHitTop, gaugeTop, STRIP_H, STRIP_TOP, stripHitTop } from '../view/hudStrip';
 import { kidOf, type Kid } from '@/domain/character/look';
 import { kitFormIds, kitNextLevel, kitWeaponOf } from '@/domain/character/classKit';
 import { GEAR_LIGHTS } from '../view/gearLights';
@@ -1984,8 +1985,8 @@ export class HudScene extends Phaser.Scene {
       this.statusC?.add(this.gaugeImg);
     }
     const x = 24;
-    const y = 18 + 128 + 1; // K-394: nằm hẳn dưới khung nhân vật (trước đè mép khung + hàng vàng/chìa)
-    const h = 18; // vừa khe giữa khung (T+128) và bản đồ nhỏ (bg từ T+146)
+    const y = 18 + gaugeTop(this.hasStrip()); // K-394: nằm hẳn dưới khung nhân vật; K-284: ván đội thì dưới hàng đồng đội
+    const h = GAUGE_H; // vừa khe trên bản đồ nhỏ
     let cx = x + 22;
     if (m.kind === 'chain') {
       this.gaugeT.setText(`↗×${m.jumps > 99 ? '99+' : m.jumps}`).setPosition(cx, y + h / 2).setOrigin(0, 0.5).setVisible(true);
@@ -2013,6 +2014,11 @@ export class HudScene extends Phaser.Scene {
     this.gaugeLabel = m.label;
   }
 
+  /** Đang có hàng thẻ đội dưới khung trạng thái (tổ 2–3 bé; HUD 6 bé và chơi một mình thì không). */
+  private hasStrip(): boolean {
+    return !!this.team && !this.t6 && this.team.seats.length > 0;
+  }
+
   /** QA / e2e: nhãn đọc + khung CSS của đồng hồ cỗ máy (null = đang ẩn). */
   gaugeInfo(): { label: string; rect: Rect } | null {
     const b = this.gaugeBox;
@@ -2037,15 +2043,17 @@ export class HudScene extends Phaser.Scene {
       if (gi) {
         // vùng chạm ≥ 44 × 44 CSS px căn giữa viên thuốc (tràn ra khe trống, không đẩy bản đồ nhỏ)
         const bw = Math.max(44, gi.rect.w);
-        const css = `${HUD_HIT_CSS};left:${gi.rect.x + gi.rect.w / 2 - bw / 2}px;top:${gi.rect.y + gi.rect.h / 2 - 22}px;width:${bw}px;height:44px`;
+        const unit = gi.rect.h / GAUGE_H; // px CSS mỗi đơn vị HUD
+        const top = gi.rect.y + (gaugeHitTop(0, 44 / unit, this.hasStrip())) * unit;
+        const css = `${HUD_HIT_CSS};left:${gi.rect.x + gi.rect.w / 2 - bw / 2}px;top:${top}px;width:${bw}px;height:44px`;
         if (dom.gauge.dataset['css'] !== css) (dom.gauge.dataset['css'] = css), (dom.gauge.style.cssText = css);
         if (dom.gauge.getAttribute('aria-label') !== gi.label) dom.gauge.setAttribute('aria-label', gi.label);
       }
       // AC-E1-3-17: chip 👾 và thẻ đội (hàng team-strip) cũng là nút ≥ 44 px có aria-label; chạm hiện hộp giải thích.
-      const place = (b: HTMLButtonElement, r: Rect | null, label: string) => {
+      const place = (b: HTMLButtonElement, r: Rect | null, label: string, top?: number) => {
         b.hidden = !r;
         if (!r) return;
-        const css = `${HUD_HIT_CSS};left:${r.x + r.w / 2 - Math.max(22, r.w / 2)}px;top:${r.y + r.h / 2 - 22}px;width:${Math.max(44, r.w)}px;height:44px`;
+        const css = `${HUD_HIT_CSS};left:${r.x + r.w / 2 - Math.max(22, r.w / 2)}px;top:${top ?? r.y + r.h / 2 - 22}px;width:${Math.max(44, r.w)}px;height:44px`;
         if (b.dataset['css'] !== css) (b.dataset['css'] = css), (b.style.cssText = css);
         if (b.getAttribute('aria-label') !== label) b.setAttribute('aria-label', label);
       };
@@ -2065,7 +2073,11 @@ export class HudScene extends Phaser.Scene {
       dom.cards.forEach((b, i) => {
         const seat = seats[i];
         const o = seat === undefined ? undefined : w.heroes[seat];
-        place(b, o ? this.toCss(this.L + i * (cw + 6), this.T + 128 + 6, cw, 28) : null, o ? `Bạn đồng đội ${i + 1}: máu ${Math.round(Math.max(0, Math.min(1, o.hp / (o.maxHp || 1))) * 100)}%` : '');
+        const r = o ? this.toCss(this.L + i * (cw + 6), this.T + STRIP_TOP, cw, STRIP_H) : null;
+        // Đáy vùng chạm = đáy thẻ, để viên đo ngay bên dưới chạm được.
+        const unit = r ? r.h / STRIP_H : 1;
+        const top = r ? r.y + (stripHitTop(44 / unit) - STRIP_TOP) * unit : 0;
+        place(b, r, o ? `Bạn đồng đội ${i + 1}: máu ${Math.round(Math.max(0, Math.min(1, o.hp / (o.maxHp || 1))) * 100)}%` : '', top);
       });
       if (!dom.tip.hidden && (!gi || this.time.now > this.tipUntil)) {
         dom.tip.hidden = true;
