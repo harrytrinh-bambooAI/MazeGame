@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Ca kiểm 1.0.3: nhiệm vụ đội (Xe Mỏ, ba vùng, huy hiệu vai) và lỗi chọn Nữ / hình theo giới.
 - Tài liệu kiểm thử (K-260101-259): thêm ca cho nút 🔁 chơi lại, đội trưởng mới, bạn vào giữa ván và «↩ Về đội» ở Giữ Cổng, Giữ Đèn; sảnh hai trò này không cho chọn vùng.
 - Ghi lô kiểm cuối cho bản 1.0.1 (chơi 4–6 bé) và 1.0.2 (chọn trò, Giữ Cổng, Giữ Đèn), sửa chữ vài ca kiểm.
 - Ca kiểm thử (K-260101-233): Giữ Cổng thêm ca đứt mạng đúng lúc thắng vẫn có thưởng đúng một lần, từ chối làm chủ phòng, thông báo không đè nút ▶; Giữ Đèn cập nhật theo luật mới chốt và xếp đợt chạy theo thẻ Đ1..Đ12; sửa ca hình nghề khi tệp hình lỗi (PD-1047..1060).
