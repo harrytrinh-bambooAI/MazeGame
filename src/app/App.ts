@@ -275,6 +275,8 @@ export class App {
   private run: RunSummary | null = null;
   /** US-M4X-02: cổng vùng chờ do boss của chính lượt đang chơi (ván chung / màn ngắn chỉ mở những cổng này). */
   private runGates: string[] = [];
+  /** TECH-103: quà trùm gửi bù có thể tới ngay trước tin thắng → `completeLevel` của ván đội chờ lệnh này rồi mới đọc cổng. */
+  private bossClaim: Promise<unknown> = Promise.resolve();
   /** US-090-9/10: ván (id màn) có bước chuỗi Lời Nhắn do newMazeId chọn → bước; `chainDone` = bước đã làm xong trong ván, ghi cờ + thưởng khi thắng. */
   private chainRuns = new Map<string, ChainRef>();
   private chainDone = new Set<string>();
@@ -1936,7 +1938,9 @@ export class App {
 
   /** Thanh tẩy boss: nhận thưởng boss (nguyên liệu bảo đảm…) rồi mốc nhiệm vụ "Ánh Lửa Trong Xưởng" (mở xưởng). */
   async bossDefeated(src: { bossId: string; key: string; regionId: string; level: number; difficulty?: 'hard' | 'very_hard' }): Promise<RewardResult | null> {
-    const r = await this.claim({ kind: 'boss', ...src });
+    const claim = this.claim({ kind: 'boss', ...src });
+    this.bossClaim = claim.catch(() => null);
+    const r = await claim;
     const charId = this.store.get().charId;
     // US-M4X-02: cổng vùng kế chỉ mở khi bé tới lối thoát và rời mê cung (completeLevel → region.leave).
     if (r?.pendingRegion) {
@@ -2036,6 +2040,7 @@ export class App {
     this.endParty(true); // ván chung xong: giữ phòng, về sảnh cùng bản đồ
     const leaveId = this.store.get().charId;
     // US-M4X-02: lượt một mình mở mọi cờ chờ của nó; ván chung / màn ngắn chỉ mở cổng do boss của chính ván (giữ cờ của lượt dở).
+    if (kind === 'party') await this.bossClaim;
     const gates = gatesToConfirm(kind, this.runGates);
     if (leaveId && (gates === 'all' || gates.length > 0)) await this.leaveRegion(leaveId, true, gates === 'all' ? undefined : gates);
     run.timeMs = performance.now() - runStart;

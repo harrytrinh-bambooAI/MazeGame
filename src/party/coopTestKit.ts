@@ -9,6 +9,7 @@ import { LanSession } from '@/net/session';
 import { resolveLevel } from '@/sim/resolveLevel';
 import { NO_INPUT } from '@/sim/types';
 import type { World, WorldOptions } from '@/sim/world';
+import type { SimEvent } from '@/sim/types';
 import { PartyContext } from './context';
 import { buildPartyWorld, partyCoop, partyInfoFromSession } from './link';
 import { baseOf, seatFromBase, seatFromSummary } from './summary';
@@ -49,6 +50,8 @@ export async function rig() {
   const ctx: PartyContext[] = [];
   /** Tín hiệu thưởng `storyComplete` mỗi máy đưa tới app, như `MazeScene`. */
   const got: string[][] = CLASSES.map(() => []);
+  /** Mọi sự kiện tới màn chơi của từng máy (kể cả gửi bù ngoài khung hình), theo thứ tự; `'END'` = màn nhận tin kết ván. */
+  const seen: (SimEvent | 'END')[][] = CLASSES.map(() => []);
   /** Như `createPartyContext` + `MazeScene.makeWorld`. */
   const mount = (i: number) => {
     const s = sessions[i]!;
@@ -60,11 +63,16 @@ export async function rig() {
     ctx[i] = c;
     buildPartyWorld(level, content, opts, info.baseN, (w) => (c.host ? c.host.attach(w) : c.client!.attach(w)));
     c.onStory((id) => got[i]!.push(id));
+    (c as Partial<PartyContext>).onReward?.((e) => seen[i]!.push(e));
+    c.onEnd(() => seen[i]!.push('END'));
   };
   for (let i = 0; i < sessions.length; i++) mount(i);
   await flush();
   const record = (i: number, evs: { type: string; storyId?: string }[]) => {
-    for (const e of evs) if (e.type === 'storyComplete') got[i]!.push(e.storyId!);
+    for (const e of evs) {
+      seen[i]!.push(e as SimEvent);
+      if (e.type === 'storyComplete') got[i]!.push(e.storyId!);
+    }
   };
   const out = new Set<number>();
   const world = (i: number): World => ctx[i]!.host?.attached ?? (ctx[i]!.client as unknown as { mirror: { w: World } }).mirror.w;
@@ -119,6 +127,7 @@ export async function rig() {
     net.down = false;
     out.delete(i);
     got[i]!.length = 0;
+    seen[i]!.length = 0;
     const s = (sessions[i] = page(i));
     out.add(i);
     if (!s.rejoinSaved()) throw new Error('không còn chỗ đã lưu');
@@ -133,7 +142,11 @@ export async function rig() {
     return s;
   };
   await tick(20);
-  return { ctx, sessions, got, tick, drop, back, reload, world, out };
+  /** Mạng của máy `i` chết im: tin không tới nơi mà relay chưa hay (bé vẫn được ghi công). */
+  const cut = (i: number) => {
+    (sessions[i]!.conn as unknown as { ws: { silent: boolean } }).ws.silent = true;
+  };
+  return { cut, seen, ctx, sessions, got, tick, drop, back, reload, world, out };
 }
 
 /** Bé `seat` đứng cạnh từng vật của nhiệm vụ rồi bấm (chạy thẳng trên World chủ). Trả tiến độ từng bước. */
