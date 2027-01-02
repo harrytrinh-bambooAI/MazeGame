@@ -4,6 +4,9 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+## [1.0.0-safe] · bản lùi dự phòng, chỉ dùng khi phải lùi (chưa gắn nhãn, chưa deploy)
+- Giống 1.0.0, thêm một sửa lỗi: mở lượt chơi dở mà bản này chưa hỗ trợ (nhiệm vụ đội mới của 1.0.3…) thì bắt đầu màn mới, không báo lỗi; bé, đồ và vàng giữ nguyên.
+
 ## [1.0.0] · 2027-01-02
 
 **Đổi nghề và ba nghề mới**
