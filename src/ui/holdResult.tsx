@@ -4,6 +4,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { App, HoldEnd } from '@/app/App';
 import { onIconsLoaded, loadAtlasFrames } from '@/assets/iconFrames';
 import { gatePicture, holdSprite } from '@/assets/holdArt';
+import { sayHold } from '@/app/holdVoice';
 import { waveMarks } from '@/domain/holdGate';
 import { useKeyboardNav, useStore } from './hooks';
 import { MateStrip, useVictoryParty, type VictoryParty } from './victoryParty';
@@ -35,6 +36,7 @@ function Board({ app, end }: { app: App; end: HoldEnd }) {
   useEffect(() => {
     const off = onIconsLoaded(() => force((n) => n + 1));
     void loadAtlasFrames(['props_hold', 'icons_ui', 'icons_portraits']);
+    sayHold(app.store.get().settings, end.won ? 'V6' : 'V7'); // một lần mỗi lần bảng hiện (đổi chủ, thưởng về không đọc lại)
     return off;
   }, []);
   const home = () => {
@@ -47,7 +49,8 @@ function Board({ app, end }: { app: App; end: HoldEnd }) {
   const guest = !end.captain || party.st.kind === 'guest';
   const busy = !!end.pending || party.st.kind === 'wait' || party.st.kind === 'blocked' || party.moving;
   const again = () => {
-    if (guest || going || !charId) return;
+    if (guest) return sayHold(app.store.get().settings, 'V8');
+    if (going || !charId) return;
     if (!end.won) return app.holdRetry?.();
     if (busy) return;
     if (party.st.kind === 'ready') return void party.replay();
@@ -57,9 +60,9 @@ function Board({ app, end }: { app: App; end: HoldEnd }) {
   const ref = useKeyboardNav(home);
   const mates = teamOf(app, party);
   const snap = app.holdMarks();
-  // Hình cổng (cao = 2,125 × rộng) vừa phần trên hàng ảnh đội.
-  const roomy = window.innerHeight >= 400;
-  const picW = !mates.length ? (roomy ? 104 : 96) : end.won ? 90 : roomy ? 80 : 70;
+  // Cổng nguyên vẹn (cao = 4 × rộng) cao bằng lòng bảng (232 / 260 / 270 trừ lề).
+  const tall = window.innerHeight >= 400;
+  const picW = end.won && mates.length ? 60 : tall ? 58 : 51;
   return (
     <div class="overlay center hold-veil" ref={ref}>
       <div class={`panel hold-end ${end.won ? 'won' : 'lost'}${mates.length ? ' team' : ''}`} role="dialog" aria-label={end.won ? 'Thắng!' : 'Cổng tối'} data-testid="hold-result" data-won={end.won ? '1' : '0'}>
@@ -89,6 +92,7 @@ function Board({ app, end }: { app: App; end: HoldEnd }) {
           )}
         </div>
         <div class="he-buttons">
+          {mates.length > 0 && <MateStrip mates={mates} roomSeat={party.roomSeat} />}
           <button class="btn primary vic-big he-again" data-nav {...(guest ? { 'aria-disabled': 'true' } : { 'data-autofocus': true })} aria-label="Thử lại" data-testid="hold-again" onClick={again}>
             <span aria-hidden="true">🔁</span>
             {!end.won && ' Thử lại'}
@@ -98,7 +102,6 @@ function Board({ app, end }: { app: App; end: HoldEnd }) {
             <span aria-hidden="true">🏠</span> Về làng
           </button>
         </div>
-        {mates.length > 0 && <MateStrip mates={mates} roomSeat={party.roomSeat} />}
       </div>
     </div>
   );

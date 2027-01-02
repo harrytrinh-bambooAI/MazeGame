@@ -17,7 +17,7 @@ test.setTimeout(240_000);
 async function register(page: Page, query = '') {
   await skipTutorials(page);
   await page.goto(`/?res=1${query}`);
-  await page.getByTestId('register-name').fill('Bo', { timeout: 60_000 });
+  await page.getByTestId('register-name').fill('Bo', { timeout: 150_000 }); // máy chung tải cao: trang đầu có khi quá 60 s
   const twoStep = (await page.getByTestId('next-step').count()) > 0;
   await page.keyboard.press('Enter');
   if (twoStep) await page.getByTestId('start').press('Enter');
@@ -69,7 +69,7 @@ async function checkLayout(page: Page) {
 const insideBoard = (page: Page) =>
   page.evaluate(() => {
     const board = document.querySelector('[data-testid="hold-result"]')!.getBoundingClientRect();
-    return [...document.querySelectorAll('[data-testid="hold-result"] :is(.hg-pic, button, .vic-mates, .he-reward, .he-badge)')]
+    return [...document.querySelectorAll('[data-testid="hold-result"] :is(.he-gate canvas, button, .vic-mates, .he-reward, .he-badge)')]
       .filter((e) => { const r = e.getBoundingClientRect(); return r.top < board.top + 2 || r.bottom > board.bottom - 2 || r.left < board.left || r.right > board.right; })
       .map((e) => e.className);
   });
@@ -93,6 +93,60 @@ const shoots = (page: Page, name: string) =>
     name,
   );
 
+/** Ghi lại mọi câu game giao cho giọng đọc (gọi sau khi trang đã vào game). */
+const listen = (page: Page) =>
+  page.evaluate(async () => {
+    const mod = '/src/app/speech.ts';
+    const { speech } = await import(/* @vite-ignore */ mod);
+    const w = window as any;
+    w.__said = [];
+    const real = speech.speak.bind(speech);
+    speech.speak = (t: string) => (w.__said.push(t), real(t));
+  });
+const said = (page: Page) => page.evaluate(() => (window as any).__said as string[]);
+const LINE = {
+  V2: 'Chọn chỗ đứng, rồi bấm nút tam giác nhé.',
+  V3: 'Quái đến rồi!',
+  V4: 'Trùm nhỏ tới. Cùng giữ cổng!',
+  V5: 'Cổng yếu rồi, mau về giữ cổng!',
+  V6: 'Cổng vẫn sáng. Con giữ giỏi lắm!',
+  V7: 'Cổng tối rồi. Mình thử lại nhé!',
+  V8: 'Chờ đội trưởng nhé.',
+};
+
+/** Số hình cổng đang hiện trên đầu quái, và số quái phá cổng còn sống. */
+const tags = (page: Page) =>
+  page.evaluate(() => {
+    const m = (window as any).__mca.maze();
+    return {
+      tags: m.children.list.filter((o: any) => o.name === 'rush-tag' && o.visible && o.alpha > 0.3).length,
+      rushers: m.world.enemies.filter((e: any) => e.rusher && e.alive).length,
+    };
+  });
+
+/** Đưa một quái phá cổng và một quái thường ra đường cạnh bé rồi dừng vòng vẽ để chụp (gọi `loop.wake()` sau đó). */
+async function nearHero(page: Page) {
+  const put = 'const put = (a, x, y) => a && ((a.pos = { x: x * 64, y: y * 64 }), (a.prev = { ...a.pos }));';
+  await hold(page, `${put} put(w.hero, 13, 11.5);`);
+  await page.waitForTimeout(1200); // máy quay theo tới nơi
+  await hold(page, `${put} put(w.hero, 13, 11.5); put(w.enemies.find((e) => e.alive && e.rusher), 14.5, 10.5); put(w.enemies.find((e) => e.alive && !e.rusher), 11.5, 10.5);`);
+  await page.waitForTimeout(150);
+  await page.evaluate(() => (window as any).__mca.game.loop.sleep());
+}
+
+/** Độ mờ của khung máu và hình cổng to trên bảng kết quả. */
+const statusAlpha = (page: Page) => page.evaluate(() => (window as any).__mca.hud().statusC.alpha as number);
+const bigGate = (page: Page) =>
+  page.evaluate(() => {
+    const c = document.querySelector<HTMLCanvasElement>('.he-gate canvas');
+    if (!c) return null;
+    const r = c.getBoundingClientRect();
+    const d = c.getContext('2d')!;
+    // Trụ trên và trụ dưới phải có nét vẽ.
+    const inked = (y: number) => d.getImageData(0, y, c.width, 4).data.some((v, i) => i % 4 === 3 && v > 0);
+    return { ratio: Math.round((r.height / r.width) * 10) / 10, top: inked(8), bottom: inked(c.height - 12), tall: r.height };
+  });
+
 /** Đặt cơ chế vào đợt `wave`, quái đứng yên để chụp. */
 const toWave = (page: Page, wave = 0) => hold(page, `if (h.ph !== 'prep') return; h.wave = ${wave}; h.go(w);`);
 
@@ -107,8 +161,8 @@ for (const v of [{ width: 667, height: 375 }, { width: 932, height: 430 }]) {
       await expect(gate).toHaveAttribute('aria-label', 'Cổng lành');
       await expect(page.locator('.hg-mark')).toHaveCount(4);
       await expect(page.locator('.hg-mark').first()).toHaveAttribute('data-state', 'next');
-      await expect(page.locator('.hg-foe')).toHaveCount(1);
-      await expect(page.locator('.hg-foe .icon')).toHaveCount(1, { timeout: 20_000 });
+      await expect(page.locator('.hg-foe')).toHaveCount(2);
+      await expect(page.locator('.hg-foe > .icon')).toHaveCount(2, { timeout: 20_000 });
       const go = page.getByRole('button', { name: 'Bắt đầu đợt' });
       await expect(go).toBeVisible();
       expect(await page.evaluate(() => (window as any).__mca.hud().objective.visible)).toBe(false);
@@ -156,6 +210,97 @@ for (const v of [{ width: 667, height: 375 }, { width: 932, height: 430 }]) {
       await shot(page, '09-nga');
     });
 
+    test('quái phá cổng: hình cổng trên đầu suốt lúc sống, icon riêng ở hàng chuẩn bị, chấm cổng trên bản đồ nhỏ (AC-102-4-19)', async ({ page }) => {
+      await register(page);
+      await enter(page);
+      const rush = page.locator('.hg-foe[data-rush="1"]');
+      await expect(rush).toHaveCount(1);
+      await expect(rush.locator('.hg-rush')).toHaveCount(1, { timeout: 20_000 });
+      await expect(page.locator('.hg-foe')).toHaveCount(2);
+      expect(await page.evaluate(() => (window as any).__mca.hud().mini.marks.filter((k: any) => k.o.name === 'mini-gate' && k.o.visible).length)).toBe(1);
+      await page.waitForTimeout(1000);
+      await checkLayout(page);
+      await shot(page, '16-icon-pha-cong');
+      await toWave(page);
+      await expect.poll(async () => (await tags(page)).rushers, { timeout: 45_000 }).toBeGreaterThan(0);
+      await expect.poll(async () => { const t = await tags(page); return t.tags - t.rushers; }).toBe(0);
+      await nearHero(page);
+      await shot(page, '17-quai-pha-cong');
+      await page.evaluate(() => (window as any).__mca.game.loop.wake());
+      const before = (await tags(page)).rushers;
+      await hold(page, 'const e = w.enemies.find((x) => x.rusher && x.alive); e.hp = 0; w.hitEnemy(e, 1e9, { x: e.pos.x, y: e.pos.y + 1 }, 0, 0);');
+      await expect.poll(async () => (await tags(page)).rushers).toBeLessThan(before);
+      await expect.poll(async () => { const t = await tags(page); return t.tags - t.rushers; }).toBe(0);
+    });
+
+    test('khung máu mờ đi khi boss ở cửa nằm dưới nó, rõ lại khi không che (AC-102-4-17)', async ({ page }) => {
+      await register(page);
+      await enter(page);
+      await page.waitForTimeout(600);
+      expect(await statusAlpha(page)).toBe(1);
+      // Màn rộng hơn thì bé đứng xa cửa hơn cửa mới trôi xuống dưới khung máu.
+      await hold(page, `h.wave = 3; w.hero.pos = { x: ${v.width > 800 ? 7 : 5} * 64, y: 3.5 * 64 }; w.hero.prev = { ...w.hero.pos };`);
+      await expect.poll(() => statusAlpha(page), { timeout: 15_000 }).toBeLessThan(0.5);
+      await page.waitForTimeout(800);
+      await shot(page, '04-truoc-boss');
+      await hold(page, 'h.go(w)');
+      await page.waitForTimeout(300);
+      expect(await statusAlpha(page)).toBeLessThan(0.5);
+      await hold(page, 'w.hero.pos = { x: 15 * 64, y: 11 * 64 }; w.hero.prev = { ...w.hero.pos };');
+      await expect.poll(() => statusAlpha(page), { timeout: 15_000 }).toBe(1);
+    });
+
+    test('giọng: mỗi mốc đọc đúng một lần V2, V3, V5, V4, V7, V2 lại, V6 (AC-102-9-2, C13)', async ({ page }) => {
+      await register(page);
+      await listen(page);
+      await enter(page);
+      await expect.poll(() => said(page)).toEqual([LINE.V2]);
+      await toWave(page);
+      await expect.poll(() => said(page)).toEqual([LINE.V2, LINE.V3]);
+      await hold(page, 'h.hp = 55');
+      await expect.poll(async () => (await said(page)).at(-1)).toBe(LINE.V5);
+      await page.waitForTimeout(600);
+      // Cổng yếu: đĩa báo vẽ icon cổng, không dùng emoji lâu đài.
+      const plate = page.getByRole('img', { name: 'Cổng yếu rồi' });
+      await expect(plate.locator('.hg-pic')).toHaveCount(1);
+      await expect(plate).not.toContainText('🏰');
+      await shot(page, '06-dia-bao');
+      await hold(page, "h.ph = 'prep'; h.wave = 3;");
+      await page.waitForTimeout(400);
+      await hold(page, 'h.go(w)');
+      await expect.poll(async () => (await said(page)).at(-1)).toBe(LINE.V4);
+      await page.waitForTimeout(600);
+      await hold(page, 'h.hp = 0');
+      await expect(page.getByTestId('hold-result')).toBeVisible();
+      await expect.poll(async () => (await said(page)).at(-1)).toBe(LINE.V7);
+      await page.waitForTimeout(800);
+      await expect.poll(async () => (await bigGate(page))?.ratio).toBe(4);
+      expect(await said(page)).toEqual([LINE.V2, LINE.V3, LINE.V5, LINE.V4, LINE.V7]);
+      await page.getByTestId('hold-again').tap();
+      await expect.poll(async () => (await said(page)).at(-1)).toBe(LINE.V2);
+      await toWave(page);
+      await hold(page, "h.ph = 'won'");
+      await expect(page.getByTestId('hold-result')).toBeVisible();
+      await expect.poll(async () => (await said(page)).at(-1)).toBe(LINE.V6);
+      await page.waitForTimeout(800);
+      expect(await said(page)).toEqual([LINE.V2, LINE.V3, LINE.V5, LINE.V4, LINE.V7, LINE.V2, LINE.V3, LINE.V6]);
+      // Cổng nguyên vẹn: đủ trụ trên và dưới, nằm trọn trong bảng.
+      await expect.poll(async () => { const g = await bigGate(page); return g && [g.ratio, g.top, g.bottom, g.tall > 150]; }).toEqual([4, true, true, true]);
+      expect(await insideBoard(page)).toEqual([]);
+    });
+
+    test('tắt tiếng thì không đọc câu nào', async ({ page }) => {
+      await register(page);
+      await page.evaluate(() => (window as any).__mca.app.updateSettings({ muted: true }));
+      await listen(page);
+      await enter(page);
+      await toWave(page);
+      await hold(page, 'h.hp = 0');
+      await expect(page.getByTestId('hold-result')).toBeVisible();
+      await page.waitForTimeout(800);
+      expect(await said(page)).toEqual([]);
+    });
+
     test('đợt cuối và boss: dấu đầy, icon boss ở khung và ở cửa quái (AC-102-4-7, 4-16, 4-17)', async ({ page }) => {
       await register(page);
       await enter(page);
@@ -163,8 +308,6 @@ for (const v of [{ width: 667, height: 375 }, { width: 932, height: 430 }]) {
       await expect(page.locator('.hg-foe[data-boss="1"]')).toHaveCount(1);
       await expect(page.locator('.hg-mark.boss')).toHaveAttribute('data-state', 'next');
       expect(await page.locator('.hg-mark[data-state="done"]').count()).toBe(3);
-      await page.waitForTimeout(1200);
-      await shot(page, '04-truoc-boss');
       await hold(page, 'h.go(w)');
       await expect(page.getByRole('img', { name: 'Trùm nhỏ tới' })).toBeVisible();
       await expect(page.locator('.hg-foe')).toHaveCount(0);
@@ -333,6 +476,38 @@ for (const v of [{ width: 667, height: 375 }, { width: 932, height: 430 }]) test
       { url: URL_, code, level: LEVEL },
     );
 
+  test('đội 3 bé: khung HUD, ▶ và bảng thắng có đủ ba ảnh, cổng nguyên vẹn nằm trọn trong bảng', async ({ browser }) => {
+    test.setTimeout(420_000);
+    const pages: Page[] = [];
+    for (let i = 0; i < 3; i++) {
+      const ctx = await browser.newContext({ viewport: v, hasTouch: true, isMobile: true });
+      const p = await ctx.newPage();
+      await register(p);
+      pages.push(p);
+    }
+    const [host, ...guests] = pages as [Page, Page, Page];
+    const code = await lobby(host, '');
+    for (const g of guests) await lobby(g, code);
+    await expect(host.getByTestId('lobby-start')).toBeEnabled({ timeout: 60_000 });
+    await host.getByTestId('lobby-start').tap();
+    for (const p of pages) await expect(p.getByTestId('hold-gate')).toHaveAttribute('data-hp', '100', { timeout: 90_000 });
+    await host.evaluate(() => (window as any).__mca.god(true));
+    await host.waitForTimeout(1500);
+    await checkLayout(host);
+    await shot(host, '20-doi3-chuan-bi');
+    await toWave(host);
+    await host.waitForTimeout(1500);
+    await shot(host, '21-doi3-dot');
+    await hold(host, "h.ph = 'won'");
+    for (const p of pages) await expect(p.getByTestId('hold-result')).toHaveAttribute('data-won', '1', { timeout: 30_000 });
+    await expect(host.getByTestId('hold-gold')).toContainText('+', { timeout: 20_000 });
+    await host.waitForTimeout(1200);
+    await expect(host.locator('.he-buttons .vic-mates > *')).toHaveCount(3);
+    for (const p of pages) expect(await insideBoard(p)).toEqual([]);
+    await shot(host, '22-doi3-thang');
+    for (const p of pages) await p.context().close();
+  });
+
   test('khách thấy bản của khách: ▶ mờ ⏳, 🔁 mờ ⏳, thắng nhận thưởng riêng; một ghế còn lại thì ẩn Giúp (AC-102-4-2, 5-11, 6-1)', async ({ browser }) => {
     const pages: Page[] = [];
     for (let i = 0; i < 2; i++) {
@@ -352,12 +527,15 @@ for (const v of [{ width: 667, height: 375 }, { width: 932, height: 430 }]) test
     const wait = guest.getByRole('button', { name: 'Chờ đội trưởng' });
     await expect(wait).toBeVisible();
     await expect(wait).toHaveAttribute('aria-disabled', 'true');
+    await listen(guest);
+    await expect(guest.locator('.hg-foe[data-rush="1"] .hg-rush')).toHaveCount(1, { timeout: 30_000 });
     await guest.waitForTimeout(1000);
     await shot(guest, '03-khach');
     await checkLayout(guest);
     await wait.tap({ force: true }); // nút mờ (aria-disabled) vẫn chạm được
     await guest.waitForTimeout(600);
     expect(await hold(host, 'return h.ph')).toBe('prep');
+    await expect.poll(() => said(guest)).toEqual([LINE.V8]);
 
     // Bé đứng yên trong ô vai: ô sáng kèm chân dung, đợt chờ bạn còn lại (ảnh 02).
     await hold(host, 'w.hero.pos = { x: 13.5 * 64, y: 7.5 * 64 }; w.hero.prev = { ...w.hero.pos };');
@@ -365,11 +543,18 @@ for (const v of [{ width: 667, height: 375 }, { width: 932, height: 430 }]) test
     await shot(host, '02-chon-o');
     await host.getByRole('button', { name: 'Bắt đầu đợt' }).tap();
     await expect(guest.getByTestId('hold-go')).toHaveCount(0);
+    // AC-102-4-19 trên máy khách: hình cổng trên đầu quái phá cổng.
+    await expect.poll(async () => (await tags(guest)).rushers, { timeout: 30_000 }).toBeGreaterThan(0);
+    await expect.poll(async () => { const t = await tags(guest); return t.tags - t.rushers; }).toBe(0);
+    await shot(guest, '17-khach-pha-cong');
+    expect((await said(guest)).filter((t) => t === LINE.V3)).toHaveLength(1);
     await hold(host, 'h.hp = 0');
     await expect(guest.getByTestId('hold-result')).toBeVisible();
     await expect(guest.getByTestId('hold-again')).toHaveAttribute('aria-disabled', 'true');
     await expect(host.getByTestId('hold-again')).not.toHaveAttribute('aria-disabled', 'true');
+    await expect.poll(async () => (await said(guest)).at(-1)).toBe(LINE.V7);
     await guest.getByTestId('hold-again').tap({ force: true });
+    await expect.poll(async () => (await said(guest)).at(-1)).toBe(LINE.V8);
     await guest.waitForTimeout(500);
     expect(await hold(host, 'return h.ph')).toBe('lost');
     for (const p of pages) expect(await insideBoard(p)).toEqual([]);

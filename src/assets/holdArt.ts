@@ -20,12 +20,30 @@ export function holdSprite(names: readonly string[], size: number, cls = ''): HT
   return s;
 }
 
-/** Hình cổng `w`×`2w`: `gate_icon_<mức>` nếu có, không thì khúc giữa bốn khung `gate_<mức>_0..3`. */
+const sheets = new Map<string, HTMLImageElement>();
+
+/** Cổng to nguyên vẹn: bốn khung `gate_<mức>_0..3` (trụ trên, thân, trụ dưới) vẽ vào MỘT canvas để không có vệt ghép. */
+function wholeGate(stage: GateStage, w: number): HTMLCanvasElement | null {
+  const frames = [0, 1, 2, 3].map((i) => iconFrames.get(`props_hold/gate_${stage}_${i}`));
+  const first = frames[0];
+  if (!first || frames.some((f) => !f)) return null;
+  const c = document.createElement('canvas');
+  c.width = first.w;
+  c.height = first.w * frames.length;
+  c.style.cssText = `display:block;width:${w}px;height:${w * frames.length}px`;
+  let sheet = sheets.get(first.url);
+  if (!sheet) sheets.set(first.url, (sheet = Object.assign(new Image(), { src: first.url })));
+  const paint = () => frames.forEach((f, i) => c.getContext('2d')!.drawImage(sheet, f!.x, f!.y, f!.w, f!.h, 0, i * first.w, first.w, first.w));
+  if (sheet.complete && sheet.naturalWidth) paint();
+  else sheet.addEventListener('load', paint, { once: true });
+  return c;
+}
+
+/** `small`: icon `gate_icon_<mức>` (`w`×`2w`) cho khung HUD và đĩa báo; không thì cổng to `w`×`4w` cho bảng kết quả. */
 export function gatePicture(stage: GateStage, w: number, small = false): HTMLDivElement {
   const box = el('hg-pic');
   box.style.width = `${w}px`;
-  box.style.height = `${(w * 272) / 128}px`;
-  const icon = small ? iconFrames.get(`props_hold/gate_icon_${stage}`) : undefined; // icon thu nhỏ chỉ dành cho khung HUD
+  const icon = small ? iconFrames.get(`props_hold/gate_icon_${stage}`) : undefined;
   if (icon) {
     const k = w / icon.w;
     box.style.height = `${icon.h * k}px`;
@@ -34,11 +52,8 @@ export function gatePicture(stage: GateStage, w: number, small = false): HTMLDiv
     box.append(s);
     return box;
   }
-  for (let i = 0; i < 4; i++) {
-    const piece = holdSprite([`props_hold/gate_${stage}_${i}`], w, 'hg-slice');
-    if (!piece) continue;
-    piece.style.top = `${((i * 128 - 120) * w) / 128}px`;
-    box.append(piece);
-  }
+  box.style.height = `${w * (small ? 2 : 4)}px`;
+  const art = wholeGate(stage, small ? w / 2 : w);
+  if (art) box.append(art);
   return box;
 }

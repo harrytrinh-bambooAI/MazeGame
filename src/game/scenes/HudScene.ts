@@ -40,7 +40,9 @@ import { HoldHud, type HoldHudState } from '../view/holdHud';
 import { isHoldLevel } from '@/domain/race';
 import { holdOf } from '@/sim/mechanisms/hold';
 import { gateStage, waveMarks } from '@/domain/holdGate';
-import { PlateQueue, nextFoes } from '../view/holdHudModel';
+import { HoldVoice, PlateQueue, nextFoes } from '../view/holdHudModel';
+import { sayHold } from '@/app/holdVoice';
+import { HOLD_LAYOUT } from '@/sim/holdMap';
 import { TouchControls, type Rect, type SlotView } from '../input/TouchControls';
 import { HUD_SHORTCUTS } from '../input/actions';
 import { COLORS, FONT, FONT_TITLE, LAYOUT_EVENT, RES, VIEW_H, ZOOM, layout } from '../config';
@@ -173,6 +175,8 @@ export class HudScene extends Phaser.Scene {
   /** «Giữ Cổng»: khung cổng thay khung nhiệm vụ, kèm ▶ và đĩa báo (mẫu GIU-CONG-HUD-102). */
   private holdHud: HoldHud | null = null;
   private plates = new PlateQueue();
+  private holdVoice = new HoldVoice();
+  private holdFaded = false;
   private hintText!: Phaser.GameObjects.Text;
   private hintGfx!: Phaser.GameObjects.Graphics;
   private mini?: {
@@ -189,7 +193,7 @@ export class HudScene extends Phaser.Scene {
     /** Số ô đang có màu (= ô đã khám phá). */
     drawn: number;
     /** Icon NPC + icon góc: toạ độ ô, đặt theo img (cùng phép chiếu với chấm mình; img.y đổi sau khi bố cục HUD). */
-    marks: { o: Phaser.GameObjects.Image; dx: number; dy: number }[];
+    marks: { o: Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle; dx: number; dy: number }[];
   };
   /** Bản đồ lớn (chạm bản đồ nhỏ / phím M) — mô phỏng dừng khi mở. */
   /** Màn bản đồ to (lớp DOM `ui/mapFull`) đang mở. */
@@ -539,6 +543,8 @@ export class HudScene extends Phaser.Scene {
     this.holdHud?.destroy();
     this.holdHud = null;
     this.plates = new PlateQueue();
+    this.holdVoice = new HoldVoice();
+    this.holdFaded = false;
     if (isHoldLevel(this.maze.world.level.id)) this.buildHoldHud();
     this.objHead = this.text(0, 0, 12 * os, '#C9C6E0').setOrigin(1, 0.5);
     // IN-56: cấp của màn đang chơi (LevelDef.level — chính cấp sim dùng sinh quái); làng không có cấp. DR-03: chip 👾 + số, thay chữ "Quái Lv".
@@ -880,14 +886,47 @@ export class HudScene extends Phaser.Scene {
             max: w.content.hold.gate.hp,
             stage: gateStage(snap.hp),
             marks: waveMarks(snap, w.content.hold.groupsPerWave.length),
-            foes: nextFoes(w.content, w.level.regionId, snap).map((f) => ({ atlas: w.content.enemies.get(f.enemy)!.atlas ?? '', boss: !!f.boss })),
+            foes: nextFoes(w.content, w.level.regionId, snap).map((f) => ({ atlas: w.content.enemies.get(f.enemy)!.atlas ?? '', boss: !!f.boss, rush: !!f.rush })),
             prep: snap.ph === 'prep',
           }
         : null,
       go: ready && playing && snap.ph === 'prep' ? this.holdGoSpot() : null,
-      plate: plate && playing ? { kind: plate, x: anchor.x - 23, y: anchor.y, foe: plate === 'boss' ? (w.content.enemies.get(melee)?.atlas ?? null) : null } : null,
+      plate: plate && playing ? { kind: plate, x: anchor.x - 23, y: anchor.y, foe: plate === 'boss' ? (w.content.enemies.get(melee)?.atlas ?? null) : null, stage: gateStage(snap.hp) } : null,
     };
     this.holdHud!.update(state);
+    const line = ready && this.app.store.get().screen === 'playing' ? this.holdVoice.update(snap) : null;
+    if (line) sayHold(this.app.store.get().settings, line);
+    this.fadeForBoss(w, snap);
+  }
+
+  /**
+   * Boss ở cửa (góc trái trên map) hay nằm dưới cột HUD trái: phần nào đang che nó thì mờ đi, hết che thì rõ lại.
+   * Chỉ đổi độ mờ, không dời khung, không đổi camera.
+   */
+  private fadeForBoss(w: MazeScene['world'], snap: ReturnType<typeof holdOf>) {
+    let box: { x: number; y: number; w: number; h: number } | null = null;
+    if (snap.ph === 'boss') {
+      const boss = w.enemies.find((e) => e.elite && e.alive);
+      if (boss) box = { x: boss.pos.x - 48, y: boss.pos.y - 110, w: 96, h: 130 };
+    } else if (snap.ph === 'prep' && nextFoes(w.content, w.level.regionId, snap)[0]?.boss) {
+      const c = HOLD_LAYOUT.doors[0]![0]!; // chỗ trùm đứng chờ (ô đầu cửa), kèm vương miện
+      box = { x: c.tx * 64, y: (c.ty - 1) * 64, w: 80, h: 128 };
+    }
+    const rects = box || this.holdFaded ? this.panelRects() : [];
+    const under = (ids: RegExp) => {
+      if (!box) return false;
+      const cam = this.maze.cameras.main;
+      const s = (cam.zoom * this.canvasRect.width) / this.scale.width;
+      const x = this.canvasRect.left + (box.x - cam.worldView.x) * s;
+      const y = this.canvasRect.top + (box.y - cam.worldView.y) * s;
+      return rects.some((p) => ids.test(p.id) && p.r.x < x + box!.w * s && x < p.r.x + p.r.w && p.r.y < y + box!.h * s && y < p.r.y + p.r.h);
+    };
+    const status = under(/^(status|team-strip)$/);
+    const map = under(/^minimap$/);
+    this.holdFaded = status || map;
+    this.statusC?.setAlpha(status ? 0.25 : 1);
+    if (this.team) for (const o of [this.team.g, ...this.team.glyph, ...this.team.flag]) o?.setAlpha(status ? 0.25 : 1);
+    if (this.mini) for (const o of [this.mini.bg, this.mini.img, this.mini.dot, ...this.partyDots, ...this.mini.marks.map((k) => k.o)]) o?.setAlpha(map ? 0.25 : 1);
   }
 
   /** ▶ giữa khe cần ảo và nút «Dùng», đáy bằng đáy nút «Dùng»; máy tính: giữa màn, chỗ dòng nhắc. */
@@ -1296,6 +1335,14 @@ export class HudScene extends Phaser.Scene {
       const dx = (n.tx + 0.5) * scale;
       const dy = (n.ty + 0.5) * scale;
       this.mini.marks.push({ o: this.icon(x + dx, y + dy, n.frame, Math.max(14, scale * 2.4), 'icons_ui'), dx, dy }); // IN-26 + K-245
+    }
+    // «Giữ Cổng»: chấm cổng như mẫu HUD (ô vuông xanh viền tối ở giữa cổng).
+    if (isHoldLevel(w.level.id)) {
+      const gate = HOLD_LAYOUT.gate;
+      const dx = (gate[0]!.tx + 0.5) * scale;
+      const dy = ((gate[0]!.ty + gate.at(-1)!.ty + 1) / 2) * scale;
+      const size = Math.max(8, scale * 1.8);
+      this.mini.marks.push({ o: this.add.rectangle(x + dx, y + dy, size, size, 0x2de2ff).setStrokeStyle(2, 0x14122b).setName('mini-gate'), dx, dy });
     }
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => tex.destroy());
   }

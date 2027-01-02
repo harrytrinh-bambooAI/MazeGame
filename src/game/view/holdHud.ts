@@ -12,9 +12,9 @@ export interface HoldHudState {
   top: number;
   k: number;
   /** null = khách chưa nhận ảnh đầu: khung trống. */
-  gate: { hp: number; max: number; stage: GateStage; marks: MarkState[]; foes: { atlas: string; boss: boolean }[]; prep: boolean } | null;
+  gate: { hp: number; max: number; stage: GateStage; marks: MarkState[]; foes: { atlas: string; boss: boolean; rush: boolean }[]; prep: boolean } | null;
   go: { x: number; y: number; size: number; captain: boolean } | null;
-  plate: { kind: Plate; x: number; y: number; foe: string | null } | null;
+  plate: { kind: Plate; x: number; y: number; foe: string | null; stage: GateStage } | null;
   /** Bảng kết quả đang che ván: khung cất đi, không đè góc bảng. */
   hidden: boolean;
   reduce: boolean;
@@ -107,7 +107,9 @@ export class HoldHud {
       marks.append(m);
     });
     const foes = el(`hg-foes${g.prep ? '' : ' later'}`, 'hold-foes');
-    const size = (g.prep ? 25 : 21) * k;
+    const tight = g.foes.length > 3; // bốn icon (ba vai + quái phá cổng) vẫn không chạm dấu đợt
+    if (tight) foes.classList.add('tight');
+    const size = (tight ? 20 : g.prep ? 25 : 21) * k;
     if (g.foes.length) foes.append(Object.assign(document.createElement('b'), { textContent: '>' }));
     for (const foe of g.foes) {
       const face = el('hg-foe');
@@ -118,6 +120,12 @@ export class HoldHud {
       if (art) face.append(art);
       const crown = foe.boss ? holdSprite(['icons_ui/crown'], size * 0.55, 'hg-crown') : null;
       if (crown) face.append(crown);
+      if (foe.rush) {
+        face.dataset['rush'] = '1';
+        const gate = gatePicture('whole', size * 0.5, true);
+        gate.classList.add('hg-rush');
+        face.append(gate);
+      }
       foes.append(face);
     }
     f.append(pic, bar, marks, foes);
@@ -172,12 +180,16 @@ export class HoldHud {
       document.body.append(this.plateEl);
     }
     const p = this.plateEl;
-    const { kind, x, y, foe } = s.plate;
+    const { kind, x, y, foe, stage } = s.plate;
     p.className = `hg-plate ${kind}`;
     p.dataset['kind'] = kind;
     p.setAttribute('aria-label', PLATE_LABEL[kind]);
     p.style.cssText = `left:${x}px;top:${y}px`;
-    p.textContent = kind === 'wave' ? '🌊' : kind === 'weak' ? '🏰❗' : '';
+    p.textContent = kind === 'wave' ? '🌊' : '';
+    if (kind === 'weak') {
+      p.dataset['stage'] = stage;
+      p.append(gatePicture(stage, 17, true), Object.assign(el('hg-alert'), { textContent: '!' }));
+    }
     if (kind === 'boss') {
       const face = foe ? holdSprite([`${foe}/idle_down/00`], 30) : null;
       const crown = holdSprite(['icons_ui/crown'], 22, 'hg-crown');

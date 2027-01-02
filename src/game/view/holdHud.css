@@ -43,5 +43,9 @@
 
 .hg-plate { width: 46px; height: 46px; border-radius: 50%; border: 3px solid #2de2ff; background: rgba(20, 18, 43, 0.88); display: flex; align-items: center; justify-content: center; pointer-events: none; font-size: 22px; line-height: 1; white-space: nowrap; }
 .hg-plate.boss { border-color: #b9a7ff; }
-.hg-plate.weak { border-color: #ffd23f; font-size: 17px; }
+.hg-plate.weak { border-color: #ffd23f; }
+.hg-plate.weak[data-stage='breaking'] { border-color: #ff4d4d; }
+.hg-alert { position: absolute; right: 3px; top: -3px; font: 900 20px / 1 var(--font, sans-serif); color: #fff; -webkit-text-stroke: 4px #b3121f; paint-order: stroke fill; }
+.hg-foes.tight { gap: 1px; }
+.hg-foe .hg-rush { position: absolute; right: -3px; bottom: -4px; outline: 1px solid #14122b; }
 .hg-plate .hg-crown { position: absolute; top: -9px; left: 9px; }

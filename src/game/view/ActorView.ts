@@ -458,6 +458,7 @@ export class EnemyView extends BaseView {
       this.hpBar.destroy();
       this.lvText.setVisible(false);
       this.nameText.setVisible(false);
+      this.rushTag?.setVisible(false);
       this.wardFx?.setVisible(false);
       this.shellBadge?.setVisible(false);
       this.shellSwap?.setVisible(false);
@@ -487,6 +488,9 @@ export class EnemyView extends BaseView {
     const barY = this.sprite.y - (this.atlas ? 86 : 56);
     this.lvText.setVisible(visible && (this.shown ?? 1) > 0.3).setPosition(this.sprite.x, barY - 3);
     this.nameText.setVisible(this.lvText.visible).setPosition(this.sprite.x, barY - 17);
+    // «Giữ Cổng» (AC-102-4-19): quái phá cổng đội hình cổng nhỏ (cao nửa ô) suốt lúc sống; đứng yên, nhận ra bằng dáng. Chủ lẫn khách (`ru`).
+    if (e.rusher && !this.rushTag) this.rushTag = this.rushIcon();
+    this.rushTag?.setVisible(this.lvText.visible).setPosition(this.sprite.x, barY - 30);
     if (e.hp < e.maxHp && visible) {
       const x = this.sprite.x - 20;
       const y = barY;
@@ -494,6 +498,13 @@ export class EnemyView extends BaseView {
       this.hpBar.fillStyle(0xff4d4d).fillRect(x, y, 40 * (e.hp / e.maxHp), 5);
     }
     return false;
+  }
+
+  private rushTag: Phaser.GameObjects.Image | null = null;
+
+  private rushIcon() {
+    const src = frameSource(this.scene, 'props_hold', 'gate_icon_whole');
+    return src ? this.scene.add.image(0, 0, src.key, src.frame).setOrigin(0.5, 1).setDisplaySize(16, 32).setDepth(DEPTH.fx - 1).setName('rush-tag') : null;
   }
 
   private wardFx: Phaser.GameObjects.Sprite | null = null;
@@ -589,6 +600,7 @@ export class EnemyView extends BaseView {
     this.hpBar.destroy();
     this.lvText.destroy();
     this.nameText.destroy();
+    this.rushTag?.destroy();
     this.lostMark?.destroy();
     this.marks?.destroy();
     this.claws?.destroy();

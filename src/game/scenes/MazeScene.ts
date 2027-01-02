@@ -79,6 +79,7 @@ import { FAKE_CLUE } from '../view/swampMechs';
 import { exitGuide, exitGuideText, resumeGateRegion } from '../view/exitGuide';
 import { frameSource } from '../assets/AssetLoader';
 import { shouldAutoRead, speech } from '@/app/speech';
+import { sayHold } from '@/app/holdVoice';
 import { PartyMarks } from '../view/partyMarks';
 import { lookSeat } from '../view/seatLook';
 import { bigParty, leftSeat } from '../view/seats';
@@ -804,7 +805,9 @@ export class MazeScene extends Phaser.Scene {
 
   /** ▶: chỉ đội trưởng, chỉ lúc chuẩn bị (luật tự chặn). */
   holdGo() {
-    if (this.holdCaptain && !this.paused && !this.mapPaused) holdOf(this.world).go(this.world);
+    if (this.paused || this.mapPaused) return;
+    if (this.holdCaptain) holdOf(this.world).go(this.world);
+    else if (holdOf(this.world).ph === 'prep') sayHold(this.app.store.get().settings, 'V8');
   }
 
   /** 🔁 ở màn thua. */
@@ -868,6 +871,7 @@ export class MazeScene extends Phaser.Scene {
     if (link.ready) this.levelView.syncFromWorld();
     this.events.emit('prestep');
     const input = this.partyInput(this.input2.consume());
+    if (input.interact) this.holdKey(input); // khách bấm E / R1 lúc chuẩn bị: chỉ nghe V8
     if (input.interact) this.app.coach.signal('interact');
     link.push(input, !!input.revive);
   }
