@@ -2197,6 +2197,7 @@ export class MazeScene extends Phaser.Scene {
     if (this.clientLink) {
       // Client chơi chung: máu là của host — báo host hồi (máy này đã trừ bình); số hồi/tim bay tới bằng sự kiện heroHeal.
       this.clientLink.potion(mana);
+      this.startPotionCd(kind); // K-260101-367: khách cũng chờ như chủ phòng / một mình
       this.sfx.heal();
       this.app.toast(`${mana ? 'Bình năng lượng' : 'Bình hồi phục'}: còn ${r.left}.`, 'info');
       return;
