@@ -21,8 +21,11 @@
 .jn-nprog.ok { color: var(--lime, #9bff3c) }
 .jn-node.cur .jn-circ { transform: scale(1.1); box-shadow: 0 0 0 4px color-mix(in srgb, var(--g) 35%, transparent), 0 0 14px var(--g) }
 .jn-node.cur .jn-nlv { color: #fff }
-.jn-node.locked .jn-circ { filter: grayscale(1) brightness(.55); border-color: #666 }
-.jn-node.locked .jn-badge { border-color: #666 }
+/* DR-09: vùng khoá = màu cổng + bóng đen boss + 🔒 (không còn 4 ảnh xám giống nhau) */
+.jn-node.locked .jn-circ { background-color: color-mix(in srgb, var(--g) 55%, #0b0d22) }
+.jn-circ .asprite { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) }
+.jn-circ .asprite > span { filter: brightness(0) }
+.jn-circ .asprite.ph { visibility: hidden }
 .jn-node.locked .jn-nlv, .jn-node.locked .jn-nprog { color: var(--muted) }
 .jn-body { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 1.55fr 1fr; gap: 8px }
 .jn-mainwrap { position: relative; min-height: 0; display: flex }

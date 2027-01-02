@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bản đồ Hành trình: vùng còn khoá có màu cổng riêng và bóng boss đang chờ (thay cho 4 ảnh xám giống nhau), vẫn có 🔒.
 - Balo gọn hơn: món yếu hơn món đang mặc chỉ tối nhẹ (không còn mũi tên đỏ và dấu «=»), mỗi ô chỉ một dấu (▲ hơn dấu bộ, hơn ★), thuốc và nguyên liệu có 1 cái không ghi «× 1».
 - Nội bộ (bản 1.0.3, nhiệm vụ đội): sảnh chọn nhiệm vụ đội theo vùng (thẻ, tên, ba hình đổi theo vùng, đội trưởng và khách thấy giống nhau); «Hai Đèn» nhận 2 tới 6 bé. Hiện mới có Hai Đèn nên màn chưa có nút vùng.
 - Chơi chung: thắng nhiệm vụ đội rồi bấm 🔁 mà chỉ còn một bé đủ trò thì hiện 🔒🔄 (cần cập nhật game), không còn báo lỗi chung chung.
