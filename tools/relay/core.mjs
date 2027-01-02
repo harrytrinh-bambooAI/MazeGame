@@ -235,6 +235,12 @@ export function createRelayCore(options = {}) {
     const m = room.members.get(seat);
     if (!m) return;
     clearTimeout(m.timer);
+    // PD-1047 b: chủ được trả quyền lúc đang vắng mà hết 150 s vẫn chưa về: không còn ai chạy được ván.
+    if (room.held === seat) {
+      broadcast(room, { t: 'hostLeft' });
+      closeRoom(room, 'host');
+      return;
+    }
     room.members.delete(seat);
     room.queue = room.queue.filter((s) => s !== seat);
     // IN-57: đội trưởng hết ân hạn mà còn bạn đang nối → chuyển quyền (như bấm rời), đội không giải tán; hết người mới đóng phòng.
@@ -250,6 +256,7 @@ export function createRelayCore(options = {}) {
       memberNews(room, 'leave', seat);
       if (room.party) room.party.delete(seat);
       room.declined = new Set([seat]);
+      room.owner = null;
       if (!pickHost(room)) return;
       if (room.members.size === 0) closeRoom(room, 'empty');
       scheduleList();
@@ -283,9 +290,9 @@ export function createRelayCore(options = {}) {
   }
 
   /** Chọn chủ phòng mới: bạn còn nối, chưa từ chối, đang trong ván trước (K-876: bé đang chờ không có ván để chạy), rồi chỗ nhỏ nhất. Không còn ai → báo hostLeft + đóng phòng ("đội nghỉ"). */
-  function pickHost(room) {
+  function pickHost(room, back = null) {
     const waits = (x) => (room.locked && room.party && !room.party.has(x.seat) ? 1 : 0);
-    const next = [...room.members.values()].filter((x) => x.ws && !room.declined.has(x.seat)).sort((a, b) => waits(a) - waits(b) || a.seat - b.seat)[0];
+    const next = [...room.members.values()].filter((x) => x.ws && !room.declined.has(x.seat)).sort((a, b) => waits(a) - waits(b) || a.seat - b.seat)[0] ?? back;
     if (!next) {
       broadcast(room, { t: 'hostLeft' });
       closeRoom(room, 'host');
@@ -309,6 +316,7 @@ export function createRelayCore(options = {}) {
       return;
     }
     room.declined = new Set([oldSeat]);
+    room.owner = oldSeat;
     if (!pickHost(room)) return;
     // Chủ phòng cũ giờ là thành viên thường: vẫn giữ chỗ (token cũ) tới hết ân hạn tính từ lúc rớt.
     const left = Math.max(0, o.graceMs - (now() - (old.lostAt ?? now())));
@@ -324,6 +332,7 @@ export function createRelayCore(options = {}) {
     clearTimeout(room.pauseTimer);
     room.pauseTimer = null;
     room.declined = new Set([seat]);
+    room.owner = null;
     pickHost(room);
   }
 
@@ -334,6 +343,7 @@ export function createRelayCore(options = {}) {
     ws.ctx.browse = false;
     m.ws = ws;
     clearTimeout(m.timer);
+    if (room.held === seat) room.held = null;
   }
 
   /** Phòng quá tuổi (internet): không nhận bé mới. */
@@ -410,6 +420,10 @@ export function createRelayCore(options = {}) {
         byCap: asked !== null,
         closed: false,
         declined: null,
+        /** PD-1047: chủ vừa mất quyền vì rớt mạng, để trả lại khi không bạn nào dựng được ván. */
+        owner: null,
+        /** PD-1047: chủ vắng mặt vừa được trả quyền; hết hạn mà chưa về thì đóng phòng. */
+        held: null,
         createdAt: now(),
         idleSince: null,
         bucket: big ? new Bucket(o.capRateBurst, o.capRateRefill, now) : new Bucket(o.rateBurst, o.rateRefill, now),
@@ -562,7 +576,14 @@ export function createRelayCore(options = {}) {
         // Chủ phòng vừa được chọn không dựng lại được ván → chọn bạn kế tiếp.
         if (seat === room.hostSeat && room.locked && room.declined) {
           room.declined.add(seat);
-          pickHost(room);
+          // PD-1047 b: «Giữ Cổng», không còn ai nhận được ván mà chủ cũ còn trong hạn → trả quyền (hạn 150 s tính từ lúc rớt vẫn chạy).
+          const back = room.hold ? room.members.get(room.owner) : undefined;
+          if (back) room.declined.delete(back.seat); // chủ cũ mà cũng từ chối thì đóng như thường
+          pickHost(room, back);
+          if (back && room.hostSeat === back.seat) {
+            room.owner = null;
+            if (!back.ws) room.held = back.seat;
+          }
         }
         return;
       case 'lock':
