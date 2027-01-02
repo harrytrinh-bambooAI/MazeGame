@@ -1,4 +1,4 @@
-Phiên bản: v1.02 · 2027-01-02
+Phiên bản: v1.03 · 2027-01-02
 
 # 1.0.3 «Gọn mắt» · US + AC cho các mục giao diện còn thiếu (#30, #57..#63; #55d chỉ ghi phần thiếu)
 
@@ -43,8 +43,8 @@ Là bé trong phòng, con muốn thấy mỗi bạn lo việc gì bằng icon, �
 
 | ID | Nguồn | Given | When | Then | Cách kiểm |
 |---|---|---|---|---|---|
-| AC-103G-57-1 | DR-06 · UX-09 | Balo, Cửa hàng, Chế tạo; chưa chọn món | Mở màn | Không còn cột trống «👈 Chạm một món để xem»; danh sách dùng cả bề ngang đó | e2e đo bề rộng + ảnh |
-| AC-103G-57-2 | DR-06 | Đang xem danh sách | Chạm một món | Ngăn chi tiết trượt vào từ phải, đủ nút hành động (Mặc / Bán / Mua / Chế) không bị cắt | e2e |
+| AC-103G-57-1 | DR-06 · UX-09 | Balo, Cửa hàng, Chế tạo; chưa chọn món | Mở màn | Không còn cột trống «👈 Chạm một món để xem»; danh sách dùng cả bề ngang đó. Ở 667×375 **có vùng an toàn hai bên** được còn 2 cột, miễn là vẫn hết bề ngang và không cuộn ngang (PD-1202) | e2e đo bề rộng + ảnh |
+| AC-103G-57-2 | DR-06 | Đang xem danh sách | Chạm một món | Ngăn chi tiết trượt vào từ phải, đủ nút hành động (Mặc / Bán / Mua / Chế) không bị cắt; lưới phía sau không xếp lại: cùng số cột, cùng thứ tự, xê dịch ≤ 2 px (PD-1203) | e2e |
 | AC-103G-57-3 | DR-06 | Ngăn đang mở | Bấm ✖, Esc hoặc nút quay lại tay cầm | Đóng ngăn, về đúng món đang chọn; không đóng cả Balo | e2e |
 | AC-103G-57-4 | DR-06 | Ngăn đang mở | Chạm món khác (còn thấy được) | Ngăn đổi nội dung, không đóng rồi mở lại | e2e |
 | AC-103G-57-5 | DR-06 «ẩn ở Sách / Trấn Phái» | Mở Sách hoặc Trấn Phái | Nhìn bên phải | Không có cột hay ngăn chung; ô chi tiết riêng của màn đó giữ nguyên | e2e |
@@ -142,3 +142,4 @@ Không còn câu mở cho #30, #57..#63. Mục 8 (#55d) vẫn thiếu nguồn, c
 - v1.00 · 2027-01-02 · (BA) Celine · bản đầu, thẻ K-260101-292. 46 AC.
 - v1.01 · 2027-01-02 · (PO) Mia · PD-1124..1132; sửa AC 30-3, 30-4, 60-1, 61-1..3, 63-1, 63-2. K-260101-293.
 - v1.02 · 2027-01-02 · (PO) Mia · mục 5: ghi AC #60 bị thay bởi US-103-LANG-5-VUNG (PD-1140). K-260101-327.
+- v1.03 · 2027-01-02 · (PO) Mia · AC-57-1, 57-2 (PD-1202, 1203). K-260101-424.

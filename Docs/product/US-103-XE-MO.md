@@ -1,4 +1,4 @@
-Phiên bản: v1.04 · 2027-01-02
+Phiên bản: v1.05 · 2027-01-02
 
 # 1.0.3 · Nhiệm vụ đội Mỏ Pha Lê «Xe Mỏ Hộ Tống» · User Story + AC Dev-Ready
 
@@ -90,6 +90,7 @@ Câu thoại lấy nguyên văn từ `story.json` (MQ04-02 mở đầu, SQ-BUON-
 | AC-103M-3-6 | PD-613 | Bé tải lại trang giữa ván | Mở lại và về phòng | Như AC-103M-3-3; không mất vàng, đồ | e2e |
 | AC-103M-3-7 | PD-869 | Phòng có máy không có nội dung Xe Mỏ (bản 1.0.0 / 1.0.2, kể cả đã có cờ `coop`) | Đội trưởng đang chọn Xe Mỏ, hoặc máy đó xin vào giữa ván Xe Mỏ | Trước ván: nút «Bắt đầu» mờ kèm 🔒, dòng bé đó hiện 🔒🔄. Giữa ván: không vào, thấy 🔒🔄, ván đang chơi không đổi. Không máy nào lỗi console | e2e hai bản |
 | AC-103M-3-8 | PD-1061 | Phòng đang chơi Xe Mỏ, có bé máy cũ đang chờ ngoài ván | Đội trưởng rời giữa ván | Bé đang chờ xếp sau mọi bé trong ván (luật máy chủ đang có, không sửa máy chủ); còn bé trong ván thì bé đó nhận | vitest relay |
+| AC-103M-3-9 | PD-1204 | Phòng 2 bé, đang đếm 3-2-1 | Một bé mất sóng, chỉ còn một bé | Huỷ đếm, không ai bị đưa vào ván; bạn nối lại thì đội trưởng bấm 🚀 đếm lại. Phòng còn ≥ 2 bé đang nối thì đếm tiếp | vitest |
 
 ### US-103M-4 · Thưởng đúng một lần
 
@@ -173,3 +174,4 @@ Không còn câu mở.
 - v1.02 · 2027-01-02 · (PO) Mia · PD-1100..1102, 1109: câu giới thiệu, bỏ thoại mở đầu ở ván đội, thứ tự thưởng rồi ra cổng, +AC-103M-1-6. 29 AC. Lời thu giọng: `VOICE-103.md`. K-260101-275.
 - v1.03 · 2027-01-02 · (PO) Mia · PD-1138: mục 7, số quái phục theo cỡ đội và «ga đầu» theo đường xe. K-260101-323.
 - v1.04 · 2027-01-02 · (PO) Mia · FC-103M-1-5: ẩn đổi thành khoá (PD-1162), K-260101-346.
+- v1.05 · 2027-01-02 · (PO) Mia · +AC-103M-3-9 (PD-1204). K-260101-424.
