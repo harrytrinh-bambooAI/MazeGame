@@ -4,7 +4,7 @@ import Phaser from 'phaser';
 import type { App, AppEvents } from '@/app/App';
 import type { NudgeData, NudgeSnap } from '@/app/voiceNudge';
 import voiceNudgeData from '@/content/data/voiceNudge.json';
-import { raceKindOf, isHoldLevel } from '@/domain/race';
+import { raceKindOf, holdModeOf, isHoldLevel } from '@/domain/race';
 import { Tile } from '@/sim/grid';
 import { uuidFrom } from '@/core/ids';
 import { Rng } from '@/core/rng';
@@ -807,7 +807,7 @@ export class MazeScene extends Phaser.Scene {
   holdGo() {
     if (this.paused || this.mapPaused) return;
     if (this.holdCaptain) holdOf(this.world).go(this.world);
-    else if (holdOf(this.world).ph === 'prep') sayHold(this.app.store.get().settings, 'V8');
+    else if (holdOf(this.world).ph === 'prep') sayHold(this.app.store.get().settings, 'V8', holdModeOf(this.data_.levelId));
   }
 
   /** 🔁 ở màn thua. */

@@ -2,6 +2,7 @@
 // Thuần dữ liệu: quyết định nút theo `elig` (mỗi máy tự báo đủ điều kiện vào bản đồ kế) + dựng thông tin ván cho lệnh Bắt đầu.
 import type { Content } from '@/content';
 import type { StartInfo } from '@/net/protocol';
+import type { LanSession } from '@/net/session';
 import { holdsAway, hostGroup, regionOf, type RoomView } from '@/net/room';
 import { baseOf, classesForParty, type ClassFlags } from './summary';
 
@@ -67,4 +68,19 @@ export function buildNextStart(room: RoomView, level: string, lv: number, seed: 
   if (party.length < (holdsAway(room) ? 1 : 2) || party.some((m) => !m.sum)) return null;
   if (!classesForParty({ me: room.me, members: party }, me)) return null;
   return { level, lv: Math.max(1, Math.min(999, lv)), seed, seats: party.map((m) => baseOf(m.sum!)) };
+}
+
+/**
+ * 🔁 ở bảng THẮNG của hai trò giữ. `room` = đã gửi lệnh vào ván qua phòng (một bé cũng vậy: phòng còn, bạn gõ mã vẫn vào);
+ * `solo` = không còn phòng, App tự mở màn; `none` = chưa làm được (khách, đang nối lại).
+ * Không dùng `nextState`: trò giữ mở sẵn cho mọi cấp (PD-882) nên không xét tin `elig` của mê cung thường.
+ */
+export function holdReplay(s: LanSession | null, mode: string): 'room' | 'solo' | 'none' {
+  if (!s || s.room.me < 0) return 'solo';
+  return s.replayHold(mode) ? 'room' : 'none';
+}
+
+/** Ở bảng thắng máy này có bấm 🔁 được không: còn trong phòng thì theo chủ phòng LÚC NÀY (chủ cũ rời thì bạn lên thay). */
+export function holdCaptain(room: RoomView | undefined, atWin: boolean): boolean {
+  return room && room.me >= 0 && room.phase === 'lobby' ? room.me === room.host : atWin;
 }

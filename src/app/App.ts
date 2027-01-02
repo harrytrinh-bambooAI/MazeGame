@@ -322,6 +322,8 @@ export class App {
   readonly coop = typeof location !== 'undefined' && new URLSearchParams(location.search).has('coop');
   /** Cờ `gate` (US-102 🏰 Giữ Cổng): chưa ra mắt, sảnh không có dấu vết; bật thử bằng `?gate`. */
   readonly gate = typeof location !== 'undefined' && new URLSearchParams(location.search).has('gate');
+  /** Cờ `lamp` (US-102 💡 Giữ Đèn), tách riêng với `gate`: chưa ra mắt; bật thử bằng `?lamp`. */
+  readonly lamp = typeof location !== 'undefined' && new URLSearchParams(location.search).has('lamp');
   private lobbyKeepTimer: ReturnType<typeof setTimeout> | null = null;
   /** Chỉ hook test (`__mca.load`): hạt giống cho màn kế tiếp (dùng một lần) — cùng hạt giống + cùng input → cùng ván. */
   nextRunSeed: string | null = null;
@@ -333,7 +335,8 @@ export class App {
     readonly devMode: boolean,
   ) {
     // Cổng của lệnh `character.change` theo cờ của app: công tắc chung + nghề chưa mở (cls2/3/4).
-    if (this.gate) this.content = { ...content, modes: trialModes(content.modes, ['gate']) };
+    const trial = [...(this.gate ? ['gate'] : []), ...(this.lamp ? ['lamp'] : [])];
+    if (trial.length) this.content = { ...content, modes: trialModes(content.modes, trial) };
     HERO_GATE.live = HERO_PICK_LIVE;
     for (const [id, on] of [['assassin', this.cls2], ['alchemist', this.cls3], ['beastmaster', this.cls4]] as const) HERO_GATE.locked[on ? 'delete' : 'add'](id);
     this.store = createStore<AppState>({

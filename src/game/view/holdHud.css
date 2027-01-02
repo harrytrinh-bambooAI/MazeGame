@@ -72,3 +72,17 @@ body.touch-on.hold-game.hold-toast .toast {
   padding: 5px 10px;
   text-align: center;
 }
+
+/* «Giữ Đèn» (mẫu K-237): vạch đứng trước icon quái; mũi phía nhóm kế 54×40 (× 1,15 ở màn cao). */
+.hg-sep { width: 2px; height: calc(22px * var(--k)); margin-right: 2px; background: #8f96d8; }
+.hg-side { position: fixed; z-index: 5; width: calc(54px * var(--k)); height: calc(40px * var(--k)); pointer-events: none; }
+.hg-side .hg-card { position: absolute; left: 0; top: 0; }
+.hg-side[data-side='L'] .hg-card { transform: scaleX(-1); }
+.hg-face { position: absolute; left: calc(6px * var(--k)); top: calc(6.5px * var(--k)); width: calc(27px * var(--k)); height: calc(27px * var(--k)); background: #6a72b8; border-radius: 5px; }
+.hg-side[data-side='L'] .hg-face { left: auto; right: calc(6px * var(--k)); }
+.hg-face .hg-crown { position: absolute; left: 22%; top: -34%; }
+.hg-side.nudge[data-side='L'] { animation: hg-nudge-l 300ms ease-out; }
+.hg-side.nudge[data-side='R'] { animation: hg-nudge-r 300ms ease-out; }
+@keyframes hg-nudge-l { 50% { transform: translateX(-4px); } }
+@keyframes hg-nudge-r { 50% { transform: translateX(4px); } }
+@media (prefers-reduced-motion: reduce) { .hg-side.nudge[data-side] { animation: none; } }
