@@ -107,7 +107,7 @@ export class HttpAccountApi implements AccountApi {
     return this.call<{ id: string; name: string; updatedAt: number; token?: string }>('POST', '/api/accounts', { name, ...(save ? { save, updatedAt } : {}) });
   }
   get(id: string, o?: { token?: string; login?: boolean; rev?: boolean }) {
-    return this.call<{ id: string; name?: string; save?: object | null; updatedAt: number; token?: string; serverNow?: number }>('GET', `/api/accounts/${encodeURIComponent(id)}${o?.login ? '?login=1' : o?.rev ? '?rev=1' : ''}`, undefined, o?.token);
+    return this.call<{ id: string; name?: string; save?: object | null; updatedAt: number; token?: string; serverNow?: number }>('GET', `/api/accounts/${encodeURIComponent(id)}${o?.login ? `?login=1&sv=${SAVE_VERSION}` : o?.rev ? '?rev=1' : ''}`, undefined, o?.token);
   }
   put(id: string, save: object, updatedAt: number, token?: string) {
     return this.call<{ saved: boolean; save?: object; updatedAt: number; name?: string }>('PUT', `/api/accounts/${encodeURIComponent(id)}`, { save, updatedAt }, token);
@@ -179,6 +179,8 @@ type Sent = { m: number; l: number; e: unknown };
 const exportedAt = (save: unknown) => (save as { exportedAt?: unknown } | null)?.exportedAt;
 /** ID đã bị đăng nhập nơi khác thay phiên (còn lưu qua lần mở app sau): phải nhập lại ID mới đồng bộ được. */
 const KICKED_KEY = 'mca.acc.kicked';
+/** Máy từng bị đá đã nhập lại ID mà CHƯA nhận được bản máy chủ: tới khi nhận được thì chỉ kéo, không đẩy (K-260101-465). */
+const OWED_KEY = 'mca.acc.owed';
 /** Mốc lần đồng bộ trước: l = updatedAt máy này, s = updatedAt máy chủ, cùng một thời điểm (dùng bù lệch giờ, ACC-04 C-2). */
 type Base = { l: number; s: number };
 
@@ -269,7 +271,7 @@ export class SyncedAccountStore implements AccountStore {
   /** Gỡ nhân vật khỏi máy này (K-389): xoá bản cục bộ + token/cờ đá/mốc của ID này; KHÔNG gọi máy chủ (bản trên máy chủ còn nguyên, nhập ID lấy lại được). */
   async clear(charId: string) {
     const id = await this.local.idOf(charId);
-    if (id) for (const k of [TOKEN_KEY, KICKED_KEY]) this.dropKey(k, id);
+    if (id) for (const k of [TOKEN_KEY, KICKED_KEY, OWED_KEY]) this.dropKey(k, id);
     this.dropKey(BASE_KEY, charId);
     this.dropKey(SENT_KEY, charId);
     return this.local.clear(charId);
@@ -352,7 +354,9 @@ export class SyncedAccountStore implements AccountStore {
         return 'newer';
       }
       // K-251231-972: đã có phiên và mốc thì chỉ hỏi số phiên bản; số khác mốc mới tải bản lưu (máy chủ cũ trả đủ ngay lượt đầu).
-      const known = takeOver || snap.restored ? undefined : this.base(charId);
+      if (login && wasKicked) this.writeMap(OWED_KEY, id, true);
+      const owed = !!this.readMap<boolean>(OWED_KEY)[id];
+      const known = takeOver || owed || snap.restored ? undefined : this.base(charId);
       let r = await this.api.get(id, { token: had || undefined, login: takeOver, rev: !!known });
       if (known && r.save === undefined && r.updatedAt !== known.s) {
         if (this.newerAt.get(id) === r.updatedAt) {
@@ -391,7 +395,7 @@ export class SyncedAccountStore implements AccountStore {
         if (!pull) return 'same';
         if (!canApply()) return 'skipped'; // người chơi vào ván trong lúc chờ mạng
         // Bé ghi thêm trong lúc kéo về thì không đè, lượt sau so lại theo luật thường. Máy từng bị đá: bản máy chủ thắng như cũ.
-        if (!(await this.bridge.importSave(x.save as object, login && wasKicked ? undefined : (snap.save as object)))) return 'skipped';
+        if (!(await this.bridge.importSave(x.save as object, owed ? undefined : (snap.save as object)))) return 'skipped';
         await this.bridge.refresh?.();
         const after = await this.bridge.exportSave(charId).catch(() => null);
         // Mốc là giờ của bản VỪA GHI (theo `keepForward`), không phải giờ lúc đọc lại: lệnh ghi sau đó phải được đẩy lên.
@@ -399,9 +403,12 @@ export class SyncedAccountStore implements AccountStore {
         const pulled = Number(characterUpdatedAt(x.save) ?? Infinity);
         const written = had > pulled ? had + 1 : pulled;
         this.setBase(charId, Math.min(after?.updatedAt ?? snap.updatedAt, written), x.updatedAt);
+        if (owed) this.writeMap(OWED_KEY, id!, false);
         return 'pulled';
       };
-      if (login && wasKicked && r.save) return await pullFrom(r); // máy từng bị đá nhập lại ID: NHẬN bản máy chủ, bản cục bộ cũ không được đè lên (K-389)
+      // Nhập bản lỗi hay quá giờ chờ thì còn nợ: các lượt sau vẫn kéo, không rơi về luật «bản mới hơn» rồi đẩy bản cũ đè lên.
+      if (owed && r.save) return await pullFrom(r); // máy từng bị đá nhập lại ID: NHẬN bản máy chủ, bản cục bộ cũ không được đè lên (K-389)
+      if (owed) this.writeMap(OWED_KEY, id, false); // máy chủ chưa có bản nào: không có gì để nợ
       // PD-791: bản tự khôi phục cũ hơn hay không, không xét giờ: máy chủ tiến độ ≥ máy này thì máy chủ thắng, cao hơn thì đẩy.
       // PD-797: bản hỏng không bao giờ đẩy; máy chủ có bản thì kéo về bất kể cấp / EXP.
       if (mark?.broken) return r.save ? await pullFrom(r) : 'same';
@@ -473,6 +480,7 @@ export class SyncedAccountStore implements AccountStore {
         await this.local.adopt(charId, id, true);
         this.saveToken(id, r.token);
         this.setKicked(id, false);
+        this.dropKey(OWED_KEY, id);
         const after = await this.bridge.exportSave(charId).catch(() => null);
         if (after) this.setBase(charId, after.updatedAt, r.updatedAt);
         await this.bridge.refresh?.();

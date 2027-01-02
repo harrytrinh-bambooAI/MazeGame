@@ -20,6 +20,8 @@ const MAX_TOKENS = 1;
 /** Khoá IP trong kho là BĂM (sha256, cắt 24 hex) của ipKey, không bao giờ lưu IP thô; khoá có TTL nên tự hết. */
 /** Muối mặc định cố định trong mã (đặt ACCOUNTS_IP_SALT để đổi); chống dò ngược IPv4 từ khoá băm. */
 export const DEFAULT_IP_SALT = 'mca-ip-v1';
+/** App đang chạy thật (0.9.6) không gửi `sv`: đọc được tới bản lưu số 4 (K-260101-465). */
+const SV_UNSTATED = 4;
 const sha = (t) => createHash('sha256').update(t).digest('hex');
 const sameHex = (a, b) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
@@ -271,6 +273,9 @@ export function createAccountApi(o) {
           return true;
         }
         if (hasBearer) return err(req, res, 409, 'session_replaced'), true;
+        // K-260101-465: app không đọc được bản đang giữ (`sv` = số bản lưu app đọc được) thì không cấp phiên, không thu hồi phiên đang
+        // dùng. Cấp rồi thì app cũ không nhập được nhưng giữ phiên, lên bản mới là đẩy dữ liệu cũ đè lên. 409 để 0.9.6 giữ cờ «bị đá».
+        if (loginFlag && saveVersionOf(cur.save) > (Number(query.get('sv')) || SV_UNSTATED)) return err(req, res, 409, 'session_replaced'), true;
         // Đăng nhập (GET ?login=1, không token hợp lệ): cấp token mới và THU HỒI token cũ (MAX_TOKENS = 1) → máy đang dùng ID bị đá.
         // GET không login và không token: chỉ đọc (không cấp token, không ghi được) — máy bản cũ không đá được ai.
         let token;
