@@ -100,7 +100,7 @@ export function regionCell(tx: number, ty: number): { region: string; m: number 
 /** Tint ô sàn theo kiểu bản đồ (mục 5.1): mức xám nhân đều ba kênh; viền, lối, bệ không tint. */
 export function floorTint(tileGroup: string, region: string): number {
   const i = Object.keys(REGION_FLOORS).indexOf(region);
-  const k = tileGroup.startsWith('tiles_neon') ? [0.56, 0.7, 0.55, 0.46, 0.85][i]! : tileGroup.startsWith('tiles_treebase') ? [0.8, 0.95, 0.75, 0.72, 1][i]! : 1;
+  const k = tileGroup.startsWith('tiles_neon') ? [0.56, 0.7, 0.55, 0.46, 0.85][i]! : tileGroup.startsWith('tiles_treebase') ? [0.8, 0.95, 0.75, 0.72, 1][i]! : [1, 1, 0.95, 1, 1][i]!;
   const v = Math.round(255 * k);
   return (v << 16) | (v << 8) | v;
 }

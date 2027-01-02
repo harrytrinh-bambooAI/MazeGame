@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Làng (bản 1.0.3): sàn vùng Đầm ở kiểu Gốc tối nhẹ hơn để nhìn rõ nhân vật (K-260101-382).
 - Làng (bản 1.0.3): vào Làng trên điện thoại, biểu tượng giữa không còn bị hàng nút che; cổng của vùng đã mở vẽ hình cổng mở, không chỉ riêng Rừng (K-260101-380).
 - Thiết kế Làng (bản 1.0.3): spec v1.03, sàn Đầm ở kiểu bản đồ Gốc tối đi 5 % để thấy rõ Sát Thủ hơn; chưa sửa vào game (K-260101-382).
 - Thiết kế Làng (bản 1.0.3): spec v1.02 sau khi soát bản dựng, vào Làng thấy trọn biểu tượng giữa, cổng đã mở phải sáng khác cổng khoá; chưa sửa vào game (K-260101-373).
