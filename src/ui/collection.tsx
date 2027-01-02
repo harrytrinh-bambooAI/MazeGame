@@ -2,7 +2,7 @@
 // IN-16: lưới đều, icon trước, đã mở/chưa mở rõ, tiến độ từng nhóm. IN-17: mỗi món mở khoá cộng thuộc tính nhỏ (bảng ở domain/character/collection.ts). Thẻ tên xe hàng: đặt tên hiện trên xe hộ tống.
 import { useState } from 'preact/hooks';
 import type { App } from '@/app/App';
-import { bonusText, decos, keepsakes, petSkins, stamps, STAT_LABEL, type Collectible } from '@/domain/character/collection';
+import { bonusText, decos, earnedTitles, keepsakes, petSkins, stamps, STAT_LABEL, type Collectible } from '@/domain/character/collection';
 import { albumTotals } from '@/domain/album';
 import { Album } from './album';
 import { Icon } from './icons';
@@ -25,7 +25,7 @@ function bonusTotal(list: Collectible[]): string {
   return parts.length ? parts.join(' · ') : 'Chưa mở món nào';
 }
 
-function Grid({ list, testid }: { list: Collectible[]; testid: string }) {
+function Grid({ list, testid, titles = [] }: { list: Collectible[]; testid: string; titles?: ReturnType<typeof earnedTitles> }) {
   const phone = usePhoneLand();
   return (
     <div class="collect-grid" data-testid={testid}>
@@ -35,6 +35,13 @@ function Grid({ list, testid }: { list: Collectible[]; testid: string }) {
           <b>{x.name}</b>
           <em class="collect-bonus" data-testid="collect-bonus">{x.owned ? '✓ ' : '🔒 '}{bonusText(x.bonus)}</em>
           {!x.owned && <small>{x.how}</small>}
+        </div>
+      ))}
+      {titles.map((x) => (
+        <div key={x.id} class="collect owned" data-testid="collect-title" title={`Danh hiệu ${x.name}`}>
+          <Icon atlas="icons_items" frame={x.icon} size={phone ? 36 : 52} />
+          <b>{x.name}</b>
+          <em class="collect-bonus">✓ Danh hiệu</em>
         </div>
       ))}
     </div>
@@ -52,6 +59,7 @@ export function CollectionTab({ app }: { app: App }) {
   const ks = keepsakes(app.content, c);
   const sk = petSkins(app.content, c);
   const dc = decos(app.content, c);
+  const titles = earnedTitles(c);
   const total = [...st, ...ks, ...sk, ...dc];
   const owned = total.filter((x) => x.owned).length;
   const al = albumTotals(app.content, c);
@@ -98,7 +106,7 @@ export function CollectionTab({ app }: { app: App }) {
             <Album app={app} />
           ) : (
             <>
-              <Grid list={cur[3]} testid={cur[4]} />
+              <Grid list={cur[3]} testid={cur[4]} titles={tab === 'keep' ? titles : undefined} />
               {tab === 'keep' && cartRow}
             </>
           )}
@@ -118,7 +126,7 @@ export function CollectionTab({ app }: { app: App }) {
       <h3>🗺 Sổ Tem Đường Về · {st.filter((x) => x.owned).length}/{st.length}</h3>
       <Grid list={st} testid="stamps" />
       <h3>🏅 Kỷ vật & danh hiệu · {ks.filter((x) => x.owned).length}/{ks.length}</h3>
-      <Grid list={ks} testid="keepsakes" />
+      <Grid list={ks} testid="keepsakes" titles={titles} />
       {cartRow}
       <h3>🐾 Ngoại hình pet · {sk.filter((x) => x.owned).length}/{sk.length}</h3>
       <Grid list={sk} testid="pet-skins" />
