@@ -620,8 +620,8 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
   useAutoRead(app, offline ? (endpoint.kind === 'lan' ? OFFLINE_SPEECH : OFFLINE_NET_SPEECH) : '');
   useEffect(() => {
     const off = s.subscribe(() => {
-      // TECH-103 N3: tải lại trang sau khi ván đội đã đóng → nhận nốt thưởng nhiệm vụ.
-      for (const id of s.takeMissed()) void app.storyComplete(id);
+      // TECH-103 N3 / K-260101-291: tải lại trang sau khi ván đội đã đóng → nhận nốt thưởng.
+      void app.collectLate(s);
       // BUG-041-05: cùng một lỗi lặp lại (gõ sai mã lần 2+) không đổi `room.error` nên effect bên dưới không chạy → bắt phản hồi của lần vào phòng vừa gửi.
       const j = joinRef.current;
       const lp = lastPin.current ?? (lastCode.current ? { code: lastCode.current, sent: false } : null);
@@ -665,8 +665,9 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
   }, [char?.id, char?.level, sumKey]);
   useEffect(() => {
     if (built && !sum) return; // tóm tắt còn của bản cũ: chờ bản mới rồi gửi hồ sơ + tóm tắt cùng lúc
+    s.who = char?.id;
     s.setHero(hero, sum);
-  }, [hero.cls, hero.g, hero.n, hero.lv, sum]);
+  }, [char?.id, hero.cls, hero.g, hero.n, hero.lv, sum]);
   // Thử nghiệm: `?nocount` tắt đếm tự động (test cũ bấm 🚀 thủ công).
   useEffect(() => {
     if (new URLSearchParams(location.search).has('nocount')) s.setAutoCount(false);

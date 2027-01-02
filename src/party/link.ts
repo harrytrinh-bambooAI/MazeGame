@@ -512,11 +512,30 @@ export class HostLink implements LinkCommon {
     }
   }
 
+  /** Sổ thưởng kèm số liệu ván: bé tải lại trang nhận đủ ở sảnh (K-260101-291). */
+  private finalRewards() {
+    const w = this.world;
+    if (!w) return this.rewards.dump();
+    const elite = w.level.spawns.flatMap((s) => {
+      const d = w.level.quests?.find((q) => q.id === s.questId)?.difficulty;
+      return d ? [[s.id, d] as const] : [];
+    });
+    return this.rewards.final(w.heroes.length, {
+      regionId: w.level.regionId,
+      level: w.level.level,
+      chestsTotal: w.chests.length,
+      chestsOpened: w.chests.filter((c) => c.opened).length,
+      questsTotal: w.quests.length,
+      questsDone: w.quests.filter((q) => q.done).length,
+      elite: Object.fromEntries(elite),
+    });
+  }
+
   /** Báo cả đội ván kết thúc. */
   end(why: 'win' | 'quit') {
     if (this.closed) return;
     // 'all': bé đang chờ ⏳ cũng nghe; mở khoá phòng ở relay để cả phòng về sảnh (không rời phòng).
-    this.session.ended(why, this.info.start, doneStories(this.world?.quests ?? []), this.rewards.dump()); // K-199: hai tin dưới gửi một lần — đứt mạng thì phiên gửi bù
+    this.session.ended(why, this.info.start, doneStories(this.world?.quests ?? []), this.finalRewards()); // K-199: hai tin dưới gửi một lần — đứt mạng thì phiên gửi bù
     this.session.sendApp({ k: 'end', why }, 'all');
     this.session.unlock();
     this.finish(why);

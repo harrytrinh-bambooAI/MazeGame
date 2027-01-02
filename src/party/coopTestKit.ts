@@ -22,7 +22,8 @@ export const flush = async () => {
   for (let i = 0; i < 25; i++) await Promise.resolve();
 };
 
-export async function rig() {
+/** `who` = mã nhân vật từng máy (sảnh đặt `session.who`). */
+export async function rig(who: readonly (string | undefined)[] = []) {
   const net = new FakeNetwork();
   net.hostGraceMs = 2000;
   const now = { t: 1000 };
@@ -35,7 +36,7 @@ export async function rig() {
     const m = new Map<string, string>();
     return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) };
   });
-  const page = (i: number) => new LanSession({ url: 'ws://x/lan', WebSocketCtor: net.WebSocketCtor, hero: { cls: CLASSES[i]!, g: 'm', n: ['Bơ', 'Sữa', 'Kem'][i]!, lv }, summary: sums[i]!, storage: stores[i]!, pingMs: 1000, graceMs: 150_000, coop: true });
+  const page = (i: number) => Object.assign(new LanSession({ url: 'ws://x/lan', WebSocketCtor: net.WebSocketCtor, hero: { cls: CLASSES[i]!, g: 'm', n: ['Bơ', 'Sữa', 'Kem'][i]!, lv }, summary: sums[i]!, storage: stores[i]!, pingMs: 1000, graceMs: 150_000, coop: true }), { who: who[i] });
   const sessions = sums.map((_, i) => page(i));
   sessions[0]!.create();
   await flush();

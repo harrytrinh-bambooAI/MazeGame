@@ -26,8 +26,9 @@ import { itemName } from '@/domain/items/items';
 import { setDrops, SET_WARN_MS, type SetDrop } from '@/domain/items/setWarning';
 import { PACK_REVEAL_HOLD_MS, PACK_REVEAL_MS, packRevealFor, type PackReveal } from '@/domain/character/packReveal';
 import { activeChain, chainById, chainFlag, type ChainRef } from '@/domain/quest/chain';
+import { partyRunKey, type LateResult, type MatchFacts, type SimEvent } from '@/party/rewardLog';
 import { decodeQuests, encodeQuests, pickQuests } from '@/domain/quest/specs';
-import { holdModeOf, isShortRun } from '@/domain/race';
+import { holdModeOf, isHoldLevel, isShortRun } from '@/domain/race';
 import { dropGatesOnStart, gatesToConfirm, type RunKind } from '@/domain/regionGate';
 import { storyMarkFlag } from '@/domain/commands/storyCommands';
 import { bossQuestFor, isBossOnly, missingPrereqs, nextMain, storyFlag, storyStatus } from '@/domain/story/story';
@@ -1770,7 +1771,7 @@ export class App {
   }
 
   /** Mọi bước xong → nhận thưởng cố định (một lần) và hội thoại kết thúc. */
-  async storyComplete(id: string, pick?: string) {
+  async storyComplete(id: string, pick?: string, party = !!this.party) {
     const q = this.content.storyById.get(id);
     if (!q) return null;
     const opts = q.grants.chest?.options;
@@ -1785,11 +1786,11 @@ export class App {
           choices: opts.map((o) => ({ label: this.chestOptionLabel(o), value: o, ...this.chestOptionArt(o) })),
         },
         undefined,
-        (v) => void this.storyComplete(id, v),
+        (v) => void this.storyComplete(id, v, party),
       );
       return null;
     }
-    const r = await this.claim({ kind: 'story', key: storyFlag(id), storyId: id, ...(pick ? { pick } : {}), ...(this.party ? { party: true } : {}) });
+    const r = await this.claim({ kind: 'story', key: storyFlag(id), storyId: id, ...(pick ? { pick } : {}), ...(party ? { party: true } : {}) });
     if (!r || r.duplicate) return r;
     this.toast(`Hoàn thành "${q.title}"! +${r.exp.toLocaleString('vi-VN')} EXP · +${r.baseGold.toLocaleString('vi-VN')} vàng`, 'reward');
     this.telemetry.count('questsDone');
@@ -1940,7 +1941,7 @@ export class App {
   }
 
   /** Thanh tẩy boss: nhận thưởng boss (nguyên liệu bảo đảm…) rồi mốc nhiệm vụ "Ánh Lửa Trong Xưởng" (mở xưởng). */
-  async bossDefeated(src: { bossId: string; key: string; regionId: string; level: number; difficulty?: 'hard' | 'very_hard' }): Promise<RewardResult | null> {
+  async bossDefeated(src: { bossId: string; key: string; regionId: string; level: number; difficulty?: 'hard' | 'very_hard' }, party = !!this.party): Promise<RewardResult | null> {
     const claim = this.claim({ kind: 'boss', ...src });
     this.bossClaim = claim.catch(() => null);
     const r = await claim;
@@ -1958,7 +1959,7 @@ export class App {
     // Thanh tẩy boss ở đấu trường thường cũng hoàn thành MQ "trận boss" của vùng (nếu đủ tiền đề).
     const bq = bossQuestFor(this.content, src.regionId);
     const c = this.character;
-    if (bq && c && isBossOnly(bq) && storyStatus(this.content, c, bq) !== 'done' && missingPrereqs(this.content, c, bq).length === 0) await this.storyComplete(bq.id);
+    if (bq && c && isBossOnly(bq) && storyStatus(this.content, c, bq) !== 'done' && missingPrereqs(this.content, c, bq).length === 0) await this.storyComplete(bq.id, undefined, party);
     // Lần thanh tẩy mới (không phải nhận trùng): mời bé chọn 1 trong 3 quà — sau hoạt ảnh thắng một nhịp.
     if (r && !r.duplicate && charId && !this.grantedKeys().has(bossPickKey(charId, src.bossId))) this.openBossPickWhenFree({ key: src.key, regionId: src.regionId, bossId: src.bossId, ...(r.pity ? { pity: r.pity } : {}) }, 1400);
     return r;
@@ -2025,6 +2026,67 @@ export class App {
     return r;
   }
 
+  private lateRun: Promise<void> = Promise.resolve();
+  /**
+   * K-260101-291: tải lại trang sau khi ván đội đã đóng — không còn màn chơi, trao phần của bé từ sổ thưởng của ván.
+   * Chạy nối đuôi (hai tin gửi bù đến liền nhau); mọi khoá thưởng trùng khoá của màn chơi nên không nhận hai lần.
+   */
+  partyResult(r: LateResult): Promise<void> {
+    return (this.lateRun = this.lateRun.then(() => this.grantLate(r)).catch((e) => console.error('partyResult', e)));
+  }
+
+  /** Sảnh gọi mỗi khi phiên đổi: lấy phần còn thiếu của ván đã đóng — chỉ đúng nhân vật đã chơi ván đó. */
+  collectLate(s: { takeMissed(who?: string): string[]; takeResult(who?: string): LateResult | null }): Promise<void> {
+    const who = this.store.get().charId ?? '';
+    for (const id of s.takeMissed(who)) void this.storyComplete(id, undefined, true);
+    const late = s.takeResult(who);
+    return late ? this.partyResult(late) : this.lateRun;
+  }
+
+  private async grantLate(r: LateResult) {
+    const charId = this.store.get().charId;
+    const me = this.character;
+    const facts = r.rw.find((x) => x.e['type'] === 'runFacts')?.e as unknown as MatchFacts | undefined;
+    const runKey = partyRunKey(r.level, r.seed);
+    // Đã có khoá đom đóm của ván = màn chơi máy này đã nhận tin thắng và trao xong (xét lại chuỗi Lời Nhắn sẽ nhảy sang bước kế).
+    if (!charId || !me || !facts || this.grantedKeys().has(`ff:${runKey}`)) return;
+    const { regionId, level } = facts;
+    const region = /^gen:([a-z_]+):/.exec(r.level)?.[1];
+    this.trackChain(r.level, region ? activeChain(this.content, me, region) : null);
+    const ref = this.chainRuns.get(r.level);
+    const variant = ref && chainById(this.content, ref.id)?.steps[ref.step - 1]?.variant;
+    const key = (id: string) => `run:${r.seed}:${id}`;
+    const gates: string[] = [];
+    let chainDone = false;
+    for (const { n, e } of r.rw) {
+      const ev = e as unknown as SimEvent;
+      if (r.seat >= n || ('credit' in ev && ev.credit && !ev.credit.includes(r.seat))) continue;
+      if (ev.type === 'enemyDefeated') {
+        const difficulty = ev.elite ? (facts.elite[ev.spawnId] as QuestDifficulty | undefined) : undefined;
+        await this.claim({ kind: 'enemy', key: key(ev.spawnId), enemyId: ev.enemyId, level: ev.level, elite: ev.elite, ...(difficulty ? { difficulty } : {}), ...(ev.rewardPct !== undefined ? { rewardPct: ev.rewardPct } : {}), ...(ev.noLoot ? { noLoot: true } : {}) });
+      } else if (ev.type === 'chestOpened' && !ev.treasure) await this.claim({ kind: 'chest', key: key(ev.spawnId), regionId, level });
+      else if (ev.type === 'questComplete') {
+        if (ev.templateId === variant) chainDone = true; // bước Lời Nhắn trả thưởng lúc thắng, không trả như hợp đồng thường
+        else await this.questComplete({ key: key(`quest:${ev.questId}`), templateId: ev.templateId, difficulty: ev.difficulty, regionId, level, name: ev.name });
+      } else if (ev.type === 'bossDefeated') {
+        await this.bossDefeated({ bossId: ev.bossId, key: key(ev.spawnId), regionId, level: ev.level, ...(ev.difficulty ? { difficulty: ev.difficulty } : {}) }, true);
+        const here = this.content.regionById.get(regionId);
+        const next = here && this.content.regions.find((x) => x.index === here.index + 1);
+        if (next) gates.push(next.id);
+      }
+    }
+    this.chainRuns.delete(r.level);
+    if (r.why !== 'win' || isHoldLevel(r.level)) return;
+    if (gates.length) await this.leaveRegion(charId, true, gates);
+    if (chainDone && ref) {
+      const got = await this.claim({ kind: 'chain', key: chainFlag(ref.id, ref.step), chainId: ref.id, step: ref.step });
+      if (got && !got.duplicate) this.toast(`Lời Nhắn ${ref.id} · bước ${ref.step}/3! +${got.exp} EXP · +${got.gold} vàng`, 'reward');
+    }
+    const goals = fireflyGoals({ ...facts, downs: facts.down.includes(r.seat) ? 1 : 0 });
+    await this.service.dispatch({ type: 'character.fireflies', charId, requestId: newRequestId(), amount: fireflyCount(goals), runKey });
+    this.emitCharacter();
+  }
+
   noteRescue() {
     this.telemetry.count('downs');
     if (this.run) this.run.rescues++;
@@ -2038,6 +2100,7 @@ export class App {
     const levelId = this.store.get().levelId ?? '';
     const runStart = this.runStart;
     const kind: RunKind = this.party ? 'party' : isShortRun(levelId) ? 'short' : 'solo';
+    const runKey = this.party ? partyRunKey(this.party.info.start.level, this.party.info.start.seed) : `${levelId}:${Math.round(runStart)}`;
     if (this.party) run.team = this.party.teamCard();
     const badges = this.party ? roleBadges(facts.roles, run.team, this.party.mySeat) : [];
     if (badges.length) run.roles = badges;
@@ -2057,7 +2120,7 @@ export class App {
     const charId = this.store.get().charId;
     let total = (this.character?.fireflies ?? 0) + earned;
     if (charId) {
-      const out = await this.service.dispatch<{ total: number }>({ type: 'character.fireflies', charId, requestId: newRequestId(), amount: earned, runKey: `${levelId}:${Math.round(runStart)}` });
+      const out = await this.service.dispatch<{ total: number }>({ type: 'character.fireflies', charId, requestId: newRequestId(), amount: earned, runKey });
       if (out.ok) total = out.value.total;
       this.emitCharacter();
     }
