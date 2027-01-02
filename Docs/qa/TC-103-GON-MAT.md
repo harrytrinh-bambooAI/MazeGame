@@ -1,5 +1,5 @@
 # TC · 1.0.3 Phòng Đố Vui, Pet đi nhặt, Gọn mắt · AC-103Q, 103P, 103G
-Phiên bản: v1.03 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-297 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
+Phiên bản: v1.04 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-297 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
 
 Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `344a2c67`: `US-103-PHONG-DO-VUI.md` v1.01, `US-103-PET-DI-NHAT.md` v1.01, `US-103-GON-MAT.md` v1.01, PD-1115..1135. Mẫu Dom trên `origin/wip/103-next`: `Docs/design/NGAN-GON-103.md` v1.00, `Docs/design-art/ART-103-DO-VUI.md` v1.00. Bảng AC của Dev: K-295 (#61, #59, #30), K-303 (#57, #62). Mẫu ca: `TC-103-HE-TANG4.md`.
 
@@ -120,16 +120,16 @@ Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `344a2c67`: `US-103-PHONG-DO
 
 | TC | AC | Dữ liệu | Bước | Kết quả mong đợi | Cách | Ưu | Tầng | Phút | 1.0.3 |
 |---|---|---|---|---|---|---|---|---|---|
-| TC-103G-57-1-1 | AC-103G-57-1 | Balo, Cửa hàng, Chế tạo; chưa chọn; 667×375, 932×430 | đo bề rộng danh sách, đếm cột | không cột trống «Chạm một món»; danh sách hết bề ngang; Cửa hàng 3 cột ở 667, 4 cột ở 932 (mẫu Dom) | ES | High | L4 | 4 | CHẶN |
-| TC-103G-57-2-1 | AC-103G-57-2 | 3 màn, món dài nhất, `?sa=0,44,21,44` | chạm món; đo hộp nút | ngăn vào từ phải; Mặc / Bán / Mua / Chế nằm trọn màn, ≥ 44 px; lưới không xếp lại | ES | High | L4 | 4 | CHẶN |
+| TC-103G-57-1-1 | AC-103G-57-1 | Balo, Cửa hàng, Chế tạo; chưa chọn; 667×375, 932×430, không tai thỏ | đo bề rộng danh sách, đếm cột | không cột trống «Chạm một món»; danh sách hết bề ngang; Cửa hàng 3 cột ở 667, 4 cột ở 932 (mẫu Dom); (667 có tai thỏ `?sa=0,44,21,44` còn 2 cột: chấp nhận, vẫn hết bề ngang) | ES | High | L4 | 4 | CHẶN |
+| TC-103G-57-2-1 | AC-103G-57-2 | 3 màn, món dài nhất, `?sa=0,44,21,44` | chạm món; đo hộp nút | ngăn vào từ phải; Mặc / Bán / Mua / Chế nằm trọn màn, ≥ 44 px; lưới không xếp lại (cùng số cột, cùng thứ tự; lệch ≤ 2 px do làm tròn không tính) | ES | High | L4 | 4 | CHẶN |
 | TC-103G-57-2-2 | AC-103G-57-2 | Balo, Cửa hàng, Chế tạo | bấm từng nút hành động trong ngăn (chạm thật) | hành động chạy đúng món; bán / dùng hết món thì ngăn tự đóng (mẫu Dom) | ES | High | L4 | 4 | CHẶN |
 | TC-103G-57-3-1 | AC-103G-57-3 | ngăn mở, 3 màn | ✖; Esc; nút quay lại tay cầm | đóng đúng ngăn, Balo / Cửa hàng vẫn mở; focus về món đang chọn, viền còn | ES | High | L4 | 4 | CHẶN |
 | TC-103G-57-3-2 | AC-103G-57-3 | ngăn mở, lưới phía sau bị khoá; bàn phím | Tab / Shift+Tab / 4 mũi tên 30 lần, Enter | focus chỉ trong ngăn (và phần không khoá), không bao giờ vào lưới bị che, không mua / bán nhầm món phía sau | ES | High | L4 | 4 | CHẶN |
 | TC-103G-57-3-3 | AC-103G-57-3 | như trên, tay cầm giả lập | d-pad 4 hướng 30 lần, A; B / ○ | như trên; B đóng ngăn trước, bấm B lần nữa mới đóng Balo | ES | High | L4 | 4 | CHẶN |
 | TC-103G-57-3-4 | AC-103G-57-3 | ngăn mở ở sảnh / trong ván 2 bé | đội trưởng 🚀 hoặc ván kết thúc; bé mất mạng rồi nối lại | ngăn đóng hoặc còn đúng món; đóng được; không màn khoá chết (lưới không kẹt `inert`) | ES | High | L3 | 4 | CHẶN |
-| TC-103G-57-4-1 | AC-103G-57-4 | ngăn mở, còn món không bị che (Cửa hàng, Chế tạo, Balo) | chạm món khác | nội dung đổi tại chỗ, không đóng mở / trượt lại; Balo: xem C-5 nếu lưới khoá | ES | High | L4 | 4 | CHẶN |
+| TC-103G-57-4-1 | AC-103G-57-4 | ngăn mở, còn món không bị che (Cửa hàng, Chế tạo); Balo N/A vì ngăn che hết lưới | chạm món khác | nội dung đổi tại chỗ, không đóng mở / trượt lại | ES | High | L4 | 4 | CHẶN |
 | TC-103G-57-5-1 | AC-103G-57-5 | Sách | mở, nhìn phải; mở chi tiết riêng | không cột / ngăn chung; ô chi tiết Sách như cũ | ES | Medium | L4 | 4 | SAU |
-| TC-103G-57-5-2 | AC-103G-57-5 | Trấn Phái (chưa có bài máy) | mở từ Balo đang có ngăn mở, và mở thẳng | không ngăn «Chạm một món», không cột trống; ô chi tiết Trấn Phái như cũ; không kẹt khoá từ ngăn trước | TB | High | L4 | 8 | CHẶN |
+| TC-103G-57-5-2 | AC-103G-57-5 | Trấn Phái (chưa có bài máy) | mở ngăn ở Balo, ✖ đóng ngăn rồi đổi sang Trấn Phái; và mở thẳng Trấn Phái (ngăn che hàng nhóm nên bé không đổi nhóm được khi ngăn còn mở) | không ngăn «Chạm một món», không cột trống; ô chi tiết Trấn Phái như cũ; không kẹt khoá từ ngăn trước | TB | High | L4 | 8 | CHẶN |
 | TC-103G-57-6-1 | AC-103G-57-6 | 667, 932, 1280×720 | ảnh 3 khổ | 667, 932 dùng ngăn; ≥ 1280 giữ cột như cũ; nội dung #62 vẫn có trong cột | MN | Medium | L4 | 5 | SAU |
 | TC-103G-57-7-1 | AC-103G-57-7 | giảm chuyển động | mở, đổi món, đóng; quay khung hình | hiện / ẩn ngay, không trượt | ES | High | L4 | 4 | CHẶN |
 
@@ -311,3 +311,4 @@ grep '^| TC-103' Docs/qa/TC-103-GON-MAT.md | awk -F'|' '{print $2}' | sort | uni
 - v1.00 · 2027-01-02 · (QC) June · bản đầu, thẻ K-260101-297: 120 ca, 86 AC. Chưa chạy.
 - v1.02 (2027-01-02, K-260101-341, June): 5 ca đánh dấu «GỘP →», chi tiết ở M4-103 mục 4.3.
 - v1.03 (2027-01-02, K-260101-352, June): Q-1-4-1, 1-4-2: thẻ vẫn sáng, 🚀 mờ + 🔒🔄 (PD-1163).
+- v1.04 (2027-01-02, K-260101-387, June): ghi chú Anna (K-350): G-57-1-1, 2-1, 4-1, 5-2 theo đúng thao tác bé làm được.

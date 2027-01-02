@@ -1,9 +1,9 @@
 # TC · 1.0.3 nhiệm vụ đội (Xe Mỏ, huy hiệu vai, ba vùng) · AC-103M, 103H, 103N
-Phiên bản: v1.05 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-268 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
+Phiên bản: v1.06 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-268 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
 
 Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `7dd76732`: `US-103-XE-MO.md` v1.01, `US-103-HUY-HIEU-VAI.md` v1.01, `US-103-NHIEM-VU-DOI-3-VUNG.md` v1.01, `TECH-103-NHIEM-VU-DOI.md` v1.00, `PO-DECISIONS.md` (PD-1066..1097). Mẫu: `TC-102-GIU-CONG.md` @ `a4fbd582`. Ca `TC-103M-1-6-*`, `TC-103N-1-6-*` (v1.01) theo `@ 0ba38d21`: `US-103-XE-MO.md` v1.02, `US-103-NHIEM-VU-DOI-3-VUNG.md` v1.02, PD-1100, 1109.
 
-116 TC · ưu tiên High 93 / Medium 21 / Low 2 · cách: VS 13, VM 42, ES 45, TB 16 · tầng: L1 28, L2 25, L3 2, L4 61 · AC 80 / 80
+123 TC · ưu tiên High 100 / Medium 21 / Low 2 · cách: VS 13, VM 42, ES 52, TB 16 · tầng: L1 28, L2 25, L3 9, L4 61 · AC 103: 80 / 80, thêm 4 AC của US-102 (PD-1192)
 
 ## 0. Quy ước
 
@@ -73,7 +73,7 @@ Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `7dd76732`: `US-103-XE-MO.md
 | TC-103H-2-3-1 | AC-103H-2-3 | 3 bé, 1 bé rời hẳn trước khi xong | VS `roleBadgeNet.test.ts` | Không ô của bé rời; 2 bé còn lại giữ nguyên vai | VS | High | L3 | 265 |
 | TC-103H-2-4-1 | AC-103H-2-4 | bé vào giữa ván; ghế dùng lại sau khi bạn cũ rời | VS `roleBadge.test.ts` | Bé mới có huy hiệu theo vai đầu của ghế lúc vào; không lấy huy hiệu bé cũ; bé khác không đổi | VS | High | L1 | 265 |
 | TC-103H-2-5-1 | AC-103H-2-5 | ván bắt đầu 1 bé, bạn vào giữa, xong khi 2 bé | VS + ES | Cả 2 có huy hiệu; bé đầu lấy vai đầu trong danh sách vai | VS | High | L1 | 265 |
-| TC-103H-2-6-1 | AC-103H-2-6 | đổi đội trưởng (a) giữa ván, (b) đúng lúc thắng | VS `roleBadgeNet` (a); ES (b) | Huy hiệu mỗi ghế như trước khi đổi chủ; 2 máy giống nhau · **chờ 379** (kỳ vọng quyền ở bảng thắng khi đội trưởng mất kết nối chưa chốt) | ES | High | L4 | 265, N15 |
+| TC-103H-2-6-1 | AC-103H-2-6 | đổi đội trưởng (a) giữa ván, (b) đúng lúc thắng | VS `roleBadgeNet` (a); ES (b) | Huy hiệu mỗi ghế như trước khi đổi chủ; 2 máy giống nhau; nhánh (b) nếu đội trưởng mất sóng (PD-1192): trong hạn giữ chỗ 150 s bạn «⏳ Chờ đội trưởng…», 🚪 bấm được; ≤ 170 s thì bạn đang nối ở chỗ nhỏ nhất lên đội trưởng và có nút đi tiếp (xem B-7-1..7-5) | ES | High | L4 | 265, N15 |
 | TC-103H-2-7-1 | AC-103H-2-7 | tải lại trang ở màn thắng | TB: reload | Không lỗi console; thưởng không đổi (không bắt buộc hiện lại huy hiệu) | TB | Low | L4 | 265 |
 | TC-103H-2-8-1 | AC-103H-2-8 | (a) đội trưởng mới + khách 1.0.2; (b) ngược lại; Hai Đèn | ES hai bản: chơi xong | Máy có huy hiệu hiện đủ ô; máy cũ thấy màn thắng cũ; 0 lỗi; không ai bị chặn vào ván vì huy hiệu | ES | High | L4 | 265, N15 |
 | TC-103H-3-1-1 | AC-103H-3-1 | 2 bé; chụp bản lưu trước / sau | VS `roleBadge.test.ts` + TB so bản lưu | Chỉ số, Chiến lực, túi, vàng, EXP, cờ lưu không đổi vì huy hiệu; 0 khoá mới về huy hiệu | VS | High | L1 | 265 |
@@ -129,7 +129,11 @@ Các ca `TC-103B-2-*` (N2: đổi đội trưởng quên bạn đang vắng), `T
 | TC-103B-2-1 | AC-103M-3-5 | LỖI N2 · Hai Đèn và Xe Mỏ, phòng 3 bé; bạn vắng 3 s rồi đội trưởng rớt | VM `coopRehost` + chạy thật: bạn còn lại (chủ mới) chạm vật vai của bé vắng sau 5 s | Chờ thêm tối đa 5 s rồi bước hạ một người, làm xong được. Trên mã `f7ecec5b` kẹt 0/3 sau 150 s (Ben đã chạy): ca này phải đỏ trước khi sửa | VM | High | L2 | N2 |
 | TC-103B-2-5 | AC-103M-3-5 | PD-1189 · phòng 2 bé, Hai Đèn đang chơi; bạn rớt, rồi đội trưởng rớt khi bạn còn vắng | ES 2 máy: bạn nối lại | phòng đã đóng: bạn thấy «😴 Đội nghỉ rồi», về Làng, KHÔNG có thưởng ván đó; tiến độ và đồ có từ trước còn nguyên; không treo, không lỗi | ES | High | L3 | K-354 |
 | TC-103B-2-6 | AC-103M-3-5 | PD-1189 · như trên với một nhiệm vụ đội mới (Xe Mỏ) | ES 2 máy: bạn nối lại | như ca 2-5: «😴 Đội nghỉ rồi», về Làng, không thưởng | ES | High | L3 | K-354 |
-| TC-103B-7-1 | AC-103M-3-5 | **chờ 379** · bảng thắng, đội trưởng mất kết nối, máy bạn còn ở bảng | ES 2 máy: cắt dây đội trưởng, chờ 150 s | TBD · chờ 379 (Mia đang chốt: máy bạn có được 🔁 / quyền đội trưởng không). Hiện trạng K-351: «⏳ Chờ đội trưởng», chỉ có 🚪 | ES | High | L3 | chờ 379 |
+| TC-103B-7-1 | AC-102-5-14 | PD-1192 · bảng thắng Giữ Cổng, phòng 2 bé | ES: cắt mạng đội trưởng (không bấm rời); đo tới ≥ 170 s, không dừng ở 150 s | trong 150 s: «⏳ Chờ đội trưởng…», không có nút đi tiếp, 🚪 «Rời đội» bấm được; ≤ 170 s từ lúc mất sóng: bạn đang nối ở chỗ nhỏ nhất lên đội trưởng, trong 2 s hết ⏳, nút đi tiếp (▶ / 🔁) bấm được và 🏡 «Về làng»; 0 lỗi console; không còn bạn nào đang nối thì là ca 2-5 (PD-1189); bấm đi tiếp vào được ván mới | ES | High | L3 | IN-57 |
+| TC-103B-7-2 | AC-102-5-14 | PD-1192 · bảng thắng, phòng 3 bé và 6 bé | như 7-1; thử thêm 🚪 ở giây ~60 trên một máy bạn | như 7-1; chỉ một bạn (chỗ nhỏ nhất) lên đội trưởng, bạn khác vẫn ⏳; bé bấm 🚪 về Làng, giữ nguyên thưởng ván vừa thắng | ES | High | L3 | IN-57 |
+| TC-103B-7-3 | AC-102-5-15 | PD-1192 · như 7-1, phòng 2 và 3 bé | ES: đội trưởng nối lại trước 150 s rồi bấm đi tiếp | vẫn là đội trưởng; bạn đang chờ vào ván mới cùng; không bé nào nhận thưởng ván cũ lần hai | ES | High | L3 | IN-57 |
+| TC-103B-7-4 | AC-102D-5-11 | PD-1192 · bảng thắng Giữ Đèn, phòng 2 bé và 3 bé | ES: cắt mạng đội trưởng (không bấm rời); đo tới ≥ 170 s, không dừng ở 150 s | trong 150 s: «⏳ Chờ đội trưởng…», không có nút đi tiếp, 🚪 «Rời đội» bấm được; ≤ 170 s từ lúc mất sóng: bạn đang nối ở chỗ nhỏ nhất lên đội trưởng, trong 2 s hết ⏳, nút đi tiếp (▶ / 🔁) bấm được và 🏡 «Về làng»; 0 lỗi console; không còn bạn nào đang nối thì là ca 2-5 (PD-1189) | ES | High | L3 | IN-57 |
+| TC-103B-7-5 | AC-102D-5-12 | PD-1192 · như 7-4 | ES: đội trưởng nối lại trước 150 s rồi bấm đi tiếp | vẫn là đội trưởng; bạn chờ vào ván mới cùng; không nhận thưởng lần hai | ES | High | L3 | IN-57 |
 | TC-103B-2-2 | AC-103M-3-5 | LỖI N2 · đối chứng: bạn vắng 7 s trước khi đội trưởng rớt; và vắng < 5 s rồi nối lại | VM `coopRehost` | 7 s: không kẹt, không hồi vai khi chủ đổi; nối lại < 5 s: vai trả đúng, chủ mới không làm thay | VM | High | L2 | N2 |
 | TC-103B-2-3 | AC-103N-3-5 | LỖI N2 · Gương: s4 mở, bạn vắng 3 s, đội trưởng rớt, bé còn 1 mình | VM `coopCastle` / `coopRehost` | Bé còn lại gạt 2 đĩa lần lượt được sau ≤ 5 s; dấu gạt dở `p0..p5` đã xoá | VM | High | L2 | N2, N11 |
 | TC-103B-2-4 | AC-103M-3-1 | LỖI N2 · chuỗi sự cố ngẫu nhiên: rớt, nối lại, đổi chủ chồng nhau trong 10 s, 50 hạt, 2–4 bé | VM (theo TECH mục 6: bài theo chuỗi) | 0 hạt nào kẹt bước vai hoặc mất tiến độ; mỗi bé còn lại đều xong được | VM | High | L2 | N2, N3 |
@@ -219,7 +223,11 @@ Ca áp cho Xe Mỏ; ba vùng lặp bằng `TC-103N-3-*` và bài `coopDoors` (c�
 | AC-103M-3-2 | 1 | L2 | TC-103M-3-2-1 |
 | AC-103M-3-3 | 2 | L2, L4 | TC-103M-3-3-1, TC-103X-C-2 |
 | AC-103M-3-4 | 2 | L2, L4 | TC-103M-3-4-1, TC-103X-V-2 |
-| AC-103M-3-5 | 4 | L2, L4 | TC-103M-3-5-1, TC-103B-2-1, TC-103B-2-2, TC-103X-C-H |
+| AC-103M-3-5 | 6 | L2, L3, L4 | TC-103M-3-5-1, TC-103B-2-1, TC-103B-2-5, TC-103B-2-6, TC-103B-2-2, TC-103X-C-H |
+| AC-102-5-14 | 2 | L3 | TC-103B-7-1, TC-103B-7-2 |
+| AC-102-5-15 | 1 | L3 | TC-103B-7-3 |
+| AC-102D-5-11 | 1 | L3 | TC-103B-7-4 |
+| AC-102D-5-12 | 1 | L3 | TC-103B-7-5 |
 | AC-103M-3-6 | 2 | L4 | TC-103M-3-6-1, TC-103X-C-R |
 | AC-103M-3-7 | 7 | L2, L4 | TC-103M-3-7-1, TC-103M-3-7-2, TC-103M-3-7-3, TC-103M-3-7-4, TC-103B-6-1, TC-103B-6-2, TC-103X-S-D |
 | AC-103M-3-8 | 2 | L2 | TC-103M-3-8-1, TC-103X-R-H |
@@ -316,3 +324,4 @@ grep '^| TC-103' Docs/qa/TC-103-NHIEM-VU-DOI.md | awk -F'|' '{print $2}' | sort 
 - v1.03 (2027-01-02, K-260101-352, June): M-1-5-1, N-1-5-1: «không thấy» đổi thành hiện khoá (PD-1162).
 - v1.04 (2027-01-02, K-260101-365, June): X-C-2 theo luật huỷ đếm khi phòng còn 1 bé; B-2-1 dùng phòng 3 bé; X-S-6 cần `?party=6` (K-354). Phòng 2 bé mà đội trưởng rớt khi bạn còn vắng thì phòng đóng: chờ Mia xác nhận.
 - v1.05 (2027-01-02, K-260101-372, June): +2 ca phòng 2 bé đóng (PD-1189), +1 chỗ trống «chờ 379» (B-7-1); H-2-6-1 và K-2-2-3 cũng chờ 379.
+- v1.06 (2027-01-02, K-260101-387, June): PD-1192: B-7-1 viết theo luật, +B-7-2..7-5 (AC-102-5-14/15, AC-102D-5-11/12), bỏ nhãn chờ thẻ 379; K-354 B-2-5/2-6 vào ma trận; 123 ca.
