@@ -7,12 +7,13 @@ import type { CharacterRecord } from '@/domain/records';
 import { bossQuestFor, missingPrereqs, storyDone } from '@/domain/story/story';
 import { regionLevelHint } from '@/domain/story/progress';
 import { bossRunId, veryHardLocked } from '@/domain/story/bossDifficulty';
-import { bossMissing, mainDoneCount, mainQuests, nextCard, pathRegions, playingStage, regionState, rewardRowOf, sideRows, sideStats, type RewardChip, type RewardTarget } from '@/domain/story/journeyView';
+import { bossMissing, coopCardArt, mainDoneCount, mainQuests, nextCard, pathRegions, playingStage, regionState, rewardRowOf, sideRows, sideStats, type RewardChip, type RewardTarget } from '@/domain/story/journeyView';
 import type { Content } from '@/content';
 import { CoopIcon, Icon } from './icons';
 import { CloseX } from './closeX';
 import { useKeyboardNav, useStore } from './hooks';
 import { PityDots } from './pityDots';
+import { ModePic } from './modePicker';
 import './journeys.css';
 
 const thumbUrl = (id: string) => `url(${import.meta.env.BASE_URL}ui/regions/${id}.webp)`;
@@ -220,9 +221,12 @@ export function Journeys({ app, character, onBack, onRace, onParty, partyLive }:
               const target: RewardTarget = { kind: 'side', quest: q };
               return (
                 <button key={q.id} class={`jn-row ${status}`} data-nav data-testid={`story-start-${q.id}`} disabled={status !== 'available' && !('flag' in q && status === 'done')} title={need ? `Xong "${need}" trước` : undefined} aria-label={`${q.title} · ${rewardShort(rewardRowOf(content, character, target))}${status === 'need_level' ? ` · cần cấp ${q.minLevel}` : need ? ` · xong ${need} trước` : ''}`} onClick={() => app.startStory(character.id, q.id)}>
+                  {'flag' in q && <ModePic art={coopCardArt(q.id)} icon="🤝" />}
                   <span class="jn-rl">
                     <span class="jn-rt"><i aria-hidden="true">◆</i> {q.title}</span>
                     <RewardRow content={content} character={character} target={target} />
+                    {/* PD-619: quà nhiệm vụ đội tính theo cấp lúc nhận → chỉ 🎁, không số. */}
+                    {'flag' in q && <span class="reward-row" data-testid="coop-gift" role="img" aria-label="Có quà">🎁</span>}
                   </span>
                   <span class="jn-rr">
                     {status === 'done' ? '✓' : status === 'available' ? <b class="jn-go-sm" aria-hidden="true">▶</b> : status === 'need_level' ? `🔒 Cấp ${q.minLevel}` : '🔒 📜'}

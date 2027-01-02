@@ -65,6 +65,9 @@ export function bossMissing(content: Content, c: StoryActor, regionId: string): 
   return mainQuests(content, regionId).filter((q) => q !== boss && !storyDone(content, c, q)).length;
 }
 
+/** Hình thẻ nhiệm vụ đội trong `ui/modes/` (TECH-103 mục 3.1). */
+export const coopCardArt = (questId: string): string => (questId === 'coop_forest' ? 'coop_card' : `${questId}_card`);
+
 /** Nhiệm vụ phụ: trạng thái hiển thị + lý do khoá (cấp / nhiệm vụ cần làm trước). */
 export function sideRows(content: Content, c: StoryActor, regionId: string, coop = false) {
   // PD-618a: thẻ quest đội («Hai Đèn») chỉ hiện khi cờ coop bật, ở đúng vùng; làm lại được (PD-616) nên đã xong vẫn bấm được.
