@@ -96,6 +96,11 @@ async function sellOne(d: Device, charId: string) {
   await cmd(d, charId, 'item.sell', { itemIds: [it.id], confirm: true });
 }
 
+/** Như ngoài đời: đồng bộ thấy mình bị thay phiên, rồi người lớn nhập lại ID. */
+async function retake(d: Device) {
+  for (const k of kids()) if ((await d.store.sync(k.charId)) === 'kicked') expect(await d.store.login(k.id), k.name).toMatchObject({ ok: true });
+}
+
 const phase = (name: string, title: string, fn: () => Promise<void>) => it.skipIf(!DIR || PHASE !== name)(title, fn, 60_000);
 
 describe('K-406', () => {
@@ -204,7 +209,7 @@ describe('K-406', () => {
   phase('p5', 'P5 [bản lùi] chính máy A bị lùi (cùng kho, cùng phiên): đọc, chơi, ghi', async () => {
     const a = await device('A');
     const ids = kids();
-    for (const k of ids) await a.store.login(k.id); // lấy lại phiên mà P4 đã chuyển sang B
+    await retake(a); // P4 đã chuyển phiên sang B
     await sellOne(a, ids[0]!.charId);
     expect(await a.store.sync(ids[0]!.charId)).toBe('pushed');
     expect((await serverSave(a, ids[0]!.id)).character.trades).toHaveProperty('K406TRADE01');
@@ -226,7 +231,7 @@ describe('K-406', () => {
   phase('p7', 'P7 [bản lùi] ghi cũ bị máy chủ từ chối; bản lưu số mới hơn thì không kéo, không đè', async () => {
     const a = await device('A');
     const k = kids()[0]!;
-    await a.store.login(k.id);
+    await retake(a);
     const now = await a.api.get(k.id, { token: a.token(k.id) });
     const old = await a.api.put(k.id, { ...(now.save as object), character: { ...(now.save as { character: object }).character, gold: 0 } }, now.updatedAt - 1000, a.token(k.id));
     expect(old.saved).toBe(false);
