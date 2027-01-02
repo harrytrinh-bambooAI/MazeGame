@@ -235,6 +235,9 @@ export const HERO_PICK_LIVE: boolean = true;
 /** TECH-103-HE: công tắc bật hệ khắc chế (#15), còn TẮT tới khi đo đạt (thẻ E7). `?he` bật thử, `?he=0` tắt; chỉ xét lúc mở ván. */
 export const HE_LIVE: boolean = false;
 export const heFlag = (search: string): boolean => (new URLSearchParams(search).get('he') ?? (HE_LIVE ? '1' : '0')) !== '0';
+/** TECH-103-HE: công tắc phản ứng hệ (#17), còn TẮT tới khi đo đạt (thẻ P7). `?hx` bật thử (cần cả `?he`), `?hx=0` tắt. */
+export const HX_LIVE: boolean = false;
+export const hxFlag = (search: string): boolean => (new URLSearchParams(search).get('hx') ?? (HX_LIVE ? '1' : '0')) !== '0';
 
 export class App {
   readonly store: Store<AppState>;
@@ -335,6 +338,8 @@ export class App {
   readonly coop = typeof location !== 'undefined' && new URLSearchParams(location.search).has('coop');
   /** Cờ `he` (TECH-103-HE E2): ván của máy này mở có hệ; máy báo `he` cho phòng. */
   readonly he = heFlag(typeof location !== 'undefined' ? location.search : '');
+  /** Cờ `hx` (TECH-103-HE P3): ván của máy này mở có phản ứng hệ (cùng `he`); máy báo `hx` cho phòng. */
+  readonly hx = hxFlag(typeof location !== 'undefined' ? location.search : '');
   /** Cờ `gate` (US-102 🏰 Giữ Cổng): chưa ra mắt, sảnh không có dấu vết; bật thử bằng `?gate`. */
   readonly gate = typeof location !== 'undefined' && new URLSearchParams(location.search).has('gate');
   /** Cờ `lamp` (US-102 💡 Giữ Đèn), tách riêng với `gate`: chưa ra mắt; bật thử bằng `?lamp`. */
