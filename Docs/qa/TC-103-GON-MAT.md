@@ -1,5 +1,5 @@
 # TC · 1.0.3 Phòng Đố Vui, Pet đi nhặt, Gọn mắt · AC-103Q, 103P, 103G
-Phiên bản: v1.00 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-297 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
+Phiên bản: v1.01 · 2027-01-02 · (QC) June (QT-4) · thẻ K-260101-297 · trạng thái: chờ QC lead duyệt; QC chỉ viết, chưa chạy ca nào
 
 Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `344a2c67`: `US-103-PHONG-DO-VUI.md` v1.01, `US-103-PET-DI-NHAT.md` v1.01, `US-103-GON-MAT.md` v1.01, PD-1115..1135. Mẫu Dom trên `origin/wip/103-next`: `Docs/design/NGAN-GON-103.md` v1.00, `Docs/design-art/ART-103-DO-VUI.md` v1.00. Bảng AC của Dev: K-295 (#61, #59, #30), K-303 (#57, #62). Mẫu ca: `TC-103-HE-TANG4.md`.
 
@@ -160,12 +160,12 @@ Nguồn (đọc 02/01/2027): `origin/docs/us-093` @ `344a2c67`: `US-103-PHONG-DO
 
 | TC | AC | Dữ liệu | Bước | Kết quả mong đợi | Cách | Ưu | Tầng | Phút | 1.0.3 |
 |---|---|---|---|---|---|---|---|---|---|
-| TC-103G-60-1-1 | AC-103G-60-1 | mục tiêu trỏ cổng A, đổi sang cổng B, rồi mục tiêu không trỏ cổng | ở Làng | lối mũi tên tới đúng cổng, đổi theo; không trỏ cổng thì không vẽ | ES | High | L4 | 4 | CHẶN |
-| TC-103G-60-2-1 | AC-103G-60-2 | mọi khu NPC | ảnh, đối chiếu mẫu Dom (chưa có thì TBD C-6) | mỗi khu một thảm màu + biển icon to, icon không trùng | MN | Medium | L4 | 5 | SAU |
+| TC-103G-60-1-1 | AC-103G-60-1 | **THAY (PD-1140, không chạy)** bởi TC-103L-3-1..3-6 trong TC-103-LANG-5-VUNG. Cũ: mục tiêu trỏ cổng A, đổi sang cổng B, rồi mục tiêu không trỏ cổng | ở Làng | lối mũi tên tới đúng cổng, đổi theo; không trỏ cổng thì không vẽ | ES | High | L4 | 4 | CHẶN |
+| TC-103G-60-2-1 | AC-103G-60-2 | **SỬA (PD-1140):** khu vùng chấm theo TC-103L-1-1, 1-2; ca này chỉ còn khu dịch vụ. Cũ: mọi khu NPC | ảnh, đối chiếu mẫu Dom (chưa có thì TBD C-6) | mỗi khu một thảm màu + biển icon to, icon không trùng | MN | Medium | L4 | 5 | SAU |
 | TC-103G-60-3-1 | AC-103G-60-3 | 667×375, 932×430 | đi để NPC vào mép trái và mép phải, đo hộp nhãn và HUD | nhãn NPC không bị HUD / nút che (xuống dưới chân ở mép) | ES | High | L4 | 4 | CHẶN |
-| TC-103G-60-4-1 | AC-103G-60-4 | giảm chuyển động | ở Làng | mũi tên đứng yên, chỉ đúng hướng | MN | Medium | L4 | 5 | SAU |
+| TC-103G-60-4-1 | AC-103G-60-4 | **THAY (PD-1140, không chạy)** bởi TC-103L-4-3. Cũ: giảm chuyển động | ở Làng | mũi tên đứng yên, chỉ đúng hướng | MN | Medium | L4 | 5 | SAU |
 | TC-103G-60-5-1 | AC-103G-60-5 | `sim/village.ts` | so va chạm, vị trí NPC, cổng trước / sau | không đổi | VM | High | L1 | 1 | CHẶN |
-| TC-103G-60-6-1 | AC-103G-60-6 | 2 bé, mục tiêu khác nhau; đổi chủ phòng | 2 máy ở Làng chung | mỗi máy lối của bé mình; không tin mạng mới; đổi chủ không đổi lối | ES | Medium | L3 | 4 | SAU |
+| TC-103G-60-6-1 | AC-103G-60-6 | **THAY (PD-1140, không chạy)** bởi TC-103L-3-7. Cũ: 2 bé, mục tiêu khác nhau; đổi chủ phòng | 2 máy ở Làng chung | mỗi máy lối của bé mình; không tin mạng mới; đổi chủ không đổi lối | ES | Medium | L3 | 4 | SAU |
 
 ## 11. US-103G-61, 62 · Balo gọn, đồ bộ
 
@@ -307,4 +307,5 @@ grep '^| TC-103' Docs/qa/TC-103-GON-MAT.md | awk -F'|' '{print $2}' | sort | uni
 
 ## Lịch sử
 
+- v1.01 · 2027-01-02 · (QC) June · K-260101-332: đánh dấu ca #60 bị thay / sửa theo US-103-LANG-5-VUNG (60-1-1, 60-4-1, 60-6-1 THAY; 60-2-1 SỬA; 60-3-1, 60-5-1 giữ). Không xoá ca; số đếm đầu tệp là số của v1.00.
 - v1.00 · 2027-01-02 · (QC) June · bản đầu, thẻ K-260101-297: 120 ca, 86 AC. Chưa chạy.

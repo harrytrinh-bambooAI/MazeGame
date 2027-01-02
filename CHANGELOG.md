@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Ca kiểm «Làng mới» (chưa chạy): 93 ca cho sàn 5 vùng, biểu tượng giữa Làng và 5 lối sáng, đủ ba kiểu Gốc, Neon, Nhà Cây; đánh dấu các ca Làng cũ bị thay.
 - Ca kiểm 1.0.3 (chưa chạy): 120 ca cho Phòng Đố Vui, pet đi nhặt và giao diện gọn mắt; sửa ba ca đổi chủ phòng khi đang bật hệ.
 - Thêm 14 ca kiểm cho bản 1.0.3 (chưa chạy): màn xem cách chơi của bốn nhiệm vụ đội mới, và đổi chủ phòng giữa ván giữa máy có hệ với máy không có hệ.
 - Ca kiểm 1.0.3: bật hệ, chiêu tầng 4, Phản Ứng Hệ, và lô kiểm cuối có một lượt máy thật.
