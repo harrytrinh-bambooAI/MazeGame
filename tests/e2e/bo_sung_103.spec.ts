@@ -27,7 +27,6 @@ const watch = (p: Page) => p.evaluate(() => {
   w.__watched = true;
   const emit = w.emit.bind(w);
   w.emit = (e: any) => { if (e.type === 'skillCast') (window as any).__casts.push({ key: e.key, seat: e.seat }); return emit(e); };
-  void log;
 });
 const casts = (p: Page, seat: number) => p.evaluate((s) => ((window as any).__casts as { key: string; seat: number }[]).filter((c) => c.seat === s).map((c) => c.key), seat);
 const seatOf = (p: Page) => p.evaluate(() => ((window.__mca!.maze() as any).mySeat ?? 0) as number);
@@ -46,7 +45,7 @@ async function castK(me: Page, host: Page, n: number) {
     await expect.poll(async () => (await casts(host, seat)).slice(before).includes('K'), { timeout: 60_000, message: `lần tung ${i}` }).toBe(true);
     await ticks(host, 2000);
     if ((await casts(host, seat)).slice(before).some((k) => k !== 'K')) fired.push(i);
-    console.log(`tung ${i}: ${(await casts(host, seat)).slice(before).join(',')} lớp ${await host.evaluate((s) => JSON.stringify((window.__mca!.maze()!.world as any).engines?.layers ?? null))}`);
+    console.log(`tung ${i}: ${(await casts(host, seat)).slice(before).join(',')} lớp ${await host.evaluate(() => JSON.stringify((window.__mca!.maze()!.world as any).engines?.layers ?? null))}`);
   }
   return fired;
 }
