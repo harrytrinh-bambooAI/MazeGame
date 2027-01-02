@@ -395,11 +395,14 @@ export class LanSession {
       // G2: hai bé cùng chờ ⏳ không nghe được lời chào phát chung của nhau (relay chỉ gửi nhóm đang chơi) → chào riêng lại một lần.
       if (m.t === 'away' && !m.on && this.room.count) this.back.add(m.seat);
       const stranger = m.t === 'm' && this.room.waiting && !this.room.party.includes(m.from) && !this.room.members.find((x) => x.seat === m.from)?.hero && parseAppMsg(m.d)?.k === 'hello' ? m.from : null;
+      // K-260101-347: chủ mới chưa biết cờ của bạn vắng lúc mình tải lại → lúc bạn «nối lại» chưa gửi bù được, đợi lời chào.
+      const unmet = m.t === 'm' && !this.room.members.find((x) => x.seat === m.from)?.f && parseAppMsg(m.d)?.k === 'hello' ? m.from : null;
       this.dispatch({ type: 'server', msg: e.msg });
       const r = this.room;
       if (stranger !== null) this.sendApp(this.helloMsg(), stranger);
       // K-260101-307: đổi chủ khi phòng đã ở sảnh — bạn giữ sổ gửi cho chủ mới; chủ mới có sổ thì gửi cho mọi bạn.
       if (m.t === 'host' && this.done && r.phase === 'lobby') for (const x of r.members) if (x.seat !== r.me && !x.away && (m.seat === r.me || x.seat === m.seat)) this.sendResult(x.seat);
+      if (unmet !== null && r.me === r.host && r.phase === 'lobby') this.sendResult(unmet);
       if (m.t === 'created' || m.t === 'joined') {
         // Giới thiệu mình (và trạng thái sẵn sàng) cho cả phòng; nối lại cũng phát lại.
         this.dispatch({ type: 'localHello', hero: this.hero, sum: this.summary });
@@ -1000,7 +1003,8 @@ export class LanSession {
     // K-260101-329: lúc này mọi bé trong nhóm đều đã chào, cờ đủ — chốt luật đội vào lệnh Bắt đầu.
     // Máy không bật nhiệm vụ đội không gửi gì thêm (dây trần 3 giữ từng byte, `capWire`).
     const cq = party.every((s) => s === this.room.me || !!this.room.members.find((m) => m.seat === s)?.f?.includes(COOP_FLAG));
-    const d: AppMsg = { k: 'start', party, ...(info ? { g: { ...info, ...(this.coop ? { cq } : {}) } } : {}), ...(r ? { r } : {}) };
+    const en = this.summary?.eng !== undefined ? party.every((s) => s === this.room.me || !!this.room.members.find((m) => m.seat === s)?.f?.includes(ENG_FLAG)) : undefined;
+    const d: AppMsg = { k: 'start', party, ...(info ? { g: { ...info, ...(this.coop ? { cq } : {}), ...(en === undefined ? {} : { en }) } } : {}), ...(r ? { r } : {}) };
     this.sendApp(d, '*');
     if (r) for (const seat of outside) this.sendApp({ k: 'wait', r }, seat);
     this.dispatch({ type: 'server', msg: { t: 'm', from: this.room.me, d } });

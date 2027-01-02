@@ -171,6 +171,11 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Thêm 20 tranh cho màn tạo phòng (chưa gắn vào game): ảnh trò và ba hình chỉ cách chơi của Cốt truyện, Tự do, Hai Đèn, Giữ Đèn; hình điểm riêng của Mỏ Pha Lê, Đầm Lầy Sương, Thành Cổ Bánh Răng, Lâu Đài Nhật Nguyệt (K-260101-68).
 - Tranh mới cho màn tạo phòng (chưa gắn vào game): ảnh trò «Giữ Cổng», ba hình chỉ cách chơi và hình điểm riêng của Rừng Đom Đóm (K-260101-59).
 - Nội bộ (bản 1.0.2, «Giữ Cổng», chưa bật trong game): phần lõi đã sẵn chỗ cắm cho chế độ mới (quái tự đi về cổng, bé ngã tự dậy, đội tối đa 3) và đã thử ba loại quái đi hết đường không kẹt; các màn đang chơi không đổi (Justin, K-260101-195).
+- Sửa lỗi chơi chung: bé rớt mạng rồi về lại đội sau khi đổi đội trưởng vẫn bấm được chiêu, đủ đồ và lối đánh của nghề; cả đội không bị mất lối đánh.
+- Sửa lỗi chơi chung: lúc đánh đông quái không còn bị mất hình, tiếng và thưởng hợp đồng do ảnh mạng tới lệch thứ tự.
+- Sửa lỗi chơi chung: bật đèn sai thứ tự thì đèn tắt ở mọi máy, đổi đội trưởng vẫn bật lại được.
+- Sửa lỗi nhiệm vụ đội: bạn rớt mạng hoặc rời đội rồi đổi đội trưởng thì nhiệm vụ đội không còn bị kẹt, vẫn làm xong và nhận thưởng.
+
 - Nội bộ: người chơi giả lập đã đi cứu bạn thì đi tới cùng, không còn đi qua đi lại khi đường vòng xa (Justin, K-260101-113).
 - Chơi chung: bé vào giữa ván và các bạn thấy đúng cần gạt công tắc pha lê, đĩa Nhật / Nguyệt được chỉ, van, bạn đang đứng trên cầu; máy lên làm chủ phòng đúng lúc phòng đang xoay không còn bị lỗi (Justin, K-260101-46).
 - Chơi chung từ 3 bé: bạn vắng qua hai mê cung liền, nối lại trong hạn thì nút ↩ Về đội vẫn đưa được bạn vào (Justin, K-260101-248).
@@ -209,6 +214,9 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nội bộ (bản 1.0.2): bé chơi một mình qua phòng, mất mạng quá 150 giây thì câu báo là «😴 Ván nghỉ rồi» (K-260101-90).
 - Nội bộ (bản 1.0.2): bé chơi một mình qua phòng mà mất mạng được giữ chỗ đủ 150 giây (trước chỉ 15 giây); phòng đông bạn như cũ (K-260101-81).
 - Nội bộ (bản 1.0.1): bé tải lại bằng bản cũ không còn làm các bạn ghế 4–6 đứng hình, và phòng đông báo đúng số chỗ khi bạn đổi bản (K-260101-75).
+- Nội bộ (bản 1.0.1): game đã hiểu phòng 4–6 bé nhưng vẫn đặt trần 3; phòng có bạn dùng bản cũ thì sảnh hiện đúng 3 ô cho mọi máy (K-260101-53).
+- Nội bộ (bản 1.0.1): ở phòng đông, bạn vào sau thứ hai trở đi dựng đúng mê cung của chủ phòng (K-260101-53).
+- Nội bộ (bản 1.0.1): máy chủ phòng nhận được trần 3–6 bé và có công tắc hạ trần; phòng 3 bé như cũ, chưa mở đội đông trong game (K-260101-53).
 - Đội có máy đang dùng bản cũ thì màu các bé vẫn giống nhau trên mọi máy; thêm bài kiểm nhiều máy cho việc bạn vắng, bạn về.
 - Đi tiếp cùng đội mà có bạn vắng thì mỗi bé vẫn giữ đúng màu và số của mình (trước đây bé đứng sau bạn vắng bị đổi màu, đổi số).
 - Phòng hai bé: bạn lỡ mất mạng mà đội trưởng bấm đi tiếp thì đội trưởng chơi ngay, phòng vẫn giữ; bạn nối lại thấy nút ↩ để về đội (trước đây phòng bị bỏ, bạn không còn đường về).

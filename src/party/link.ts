@@ -369,11 +369,36 @@ export class HostLink implements LinkCommon {
    * K-745: bạn lên cấp / đổi đồ giữa ván → máy đó gửi lại `hello.sum`; áp vào anh hùng chuẩn theo đúng luật máy chủ phòng dùng cho chính mình
    * (lên cấp: đầy máu + mana; đổi đồ: giữ tỉ lệ máu). Đang ngã thì không đụng máu.
    */
+  /**
+   * K-260101-347: chủ mới (vừa tải lại) chưa có tóm tắt của bạn đang vắng lúc lên thay, anh hùng đó mới dựng từ phần cơ bản.
+   * Lời chào đầu tiên tới thì trang bị đủ như `promoteMirror` (đồ, vũ khí, chiêu, nghề), trả lối cỗ máy và tính lại quái theo bé.
+   */
+  private fitSum(w: World, i: number, ls: number, hero: HeroProfile | null, sum: SeatSummary) {
+    (this.sums as (SeatSummary | undefined)[])[i] = sum;
+    this.info.profiles[i] = hero;
+    const h = w.heroes[i]!;
+    const s = seatFromSummary(sum);
+    const hpRatio = h.hp / h.maxHp;
+    h.applyGear(s.gear);
+    if (s.weapon) h.weapon = s.weapon;
+    if (s.hasShield !== undefined) h.hasShield = s.hasShield;
+    if (s.skills) h.skills = s.skills;
+    if (w.classKit && s.kit) h.applyKit(s.kit);
+    if (w.creep) h.gearShieldPct = Math.min(h.gearShieldPct, w.content.combat.liveRules.gearShieldMax);
+    const t = s.stats!;
+    Object.assign(h, { maxHp: t.hp, maxMana: t.mana, atk: t.atk, def: t.def, speed: t.speed });
+    if (h.state !== 'down') h.hp = Math.max(1, Math.round(t.hp * hpRatio));
+    h.mana = Math.min(h.mana, t.mana);
+    this.engJoin(w, i, ls, sum);
+    w.rebuildCreep();
+  }
+
   private applySum(w: World, m: { seat: number; hero: HeroProfile | null; sum?: SeatSummary }) {
     const r = this.remotes.get(m.seat);
     const old = r && this.sums[r.seat];
-    if (!r || !old || !m.sum || m.sum === old) return;
+    if (!r || !m.sum || m.sum === old) return;
     if (w.heroes[r.seat]!.removed) return; // K-774: bé đã rời hẳn, bé mới trùng số ghế không được đè tóm tắt (Thẻ Đội)
+    if (!old) return this.fitSum(w, r.seat, m.seat, m.hero, m.sum);
     const level = m.hero?.lv ?? 0;
     const up = level > (this.info.profiles[r.seat]?.lv ?? Infinity);
     (this.sums as (SeatSummary | undefined)[])[r.seat] = m.sum;
@@ -484,7 +509,8 @@ export class HostLink implements LinkCommon {
     }
     const n = this.seq++;
     this.send({ k: 'snap', n, ...(whole ? { full: true } : {}), d: d as unknown as Record<string, unknown>, ...(ev.length ? { ev } : {}), ...(full ? this.tallyField() : {}) }, '*');
-    if (rest) this.send({ k: 'snap', n, full: true, d: rest }, '*');
+    // K-260101-347: delta bị chia đã dùng thêm số → phần đầy đủ mang số MỚI NHẤT, kẻo khách tưởng mất tin, xin lại và bỏ sự kiện đang chờ.
+    if (rest) this.send({ k: 'snap', n: this.seq - 1, full: true, d: rest }, '*');
   }
 
   private sendFull(lobbySeat: number | '*') {
@@ -690,7 +716,11 @@ export class ClientLink implements LinkCommon {
     const f = this.newest!;
     // Cỗ máy như chủ phòng đầu (`enginesForParty`). Bạn đã rời phòng không còn cờ ở relay → suy từ tóm tắt đã gửi (có `eng` ⇔ có cờ).
     const { me, members } = this.session.room;
-    const all = this.info.party.map((ls, i) => members.find((m) => m.seat === ls) ?? ({ seat: ls, f: sums[i]?.eng !== undefined ? [ENG_FLAG] : [] } as unknown as (typeof members)[number]));
+    // K-260101-347: bạn chưa chào trang này (vắng lúc mình tải lại) thì theo chủ phòng lúc Bắt đầu (`en`), không tắt cỗ máy cả đội; lane trả khi bạn chào (`fitSum`).
+    const all = this.info.party.map((ls, i) => {
+      const m = members.find((x) => x.seat === ls);
+      return m?.f ? m : ({ seat: ls, f: sums[i]?.eng !== undefined || (!sums[i] && this.info.start.en) ? [ENG_FLAG] : [] } as unknown as (typeof members)[number]);
+    });
     const engines = enginesForParty(this.mirror!.w.content, sums, this.info.party, { me, members: all });
     const world = promoteMirror(this.mirror!, f, seats, `${this.info.start.seed}:host:${f.tick}`, engines);
     world.viewSeat = this.info.mySeat;
