@@ -104,10 +104,13 @@ export interface RoomPanelProps {
   readAloud: boolean;
   /** Số bé đang trong phòng. */
   party: number;
+  /** Nhiệm vụ đội đang chọn (`modeId` = coop): chỉ các vùng này, màn phóng to theo nhiệm vụ của vùng. */
+  coopPlaces?: readonly RegionDef[] | undefined;
+  coopZoom?: ((r: RegionDef) => ModeDef) | undefined;
 }
 
 /** Màn A / B trong phòng giữ lựa chọn nháp: ✔ mới áp, ✖ / Esc / ⬅ giữ cái cũ. */
-export function RoomPanel({ panel, setPanel, modes, on, modeId, onMode, regions, region, onRegion, lead, readAloud, party }: RoomPanelProps) {
+export function RoomPanel({ panel, setPanel, modes, on, modeId, onMode, regions, region, onRegion, lead, readAloud, party, coopPlaces, coopZoom }: RoomPanelProps) {
   const [mode, setMode] = useState(modeId);
   const [place, setPlace] = useState(region);
   const at = regions.find((r) => r.id === place) ?? regions[0];
@@ -125,13 +128,14 @@ export function RoomPanel({ panel, setPanel, modes, on, modeId, onMode, regions,
     body = (
       <ModeRegions
         testid="lobby-region-"
-        regions={regions}
+        regions={coopPlaces ?? regions}
+        zoomMode={coopPlaces ? coopZoom : undefined}
         value={place}
         readAloud={readAloud}
         onPick={(r) => (stop.current(), setPlace(r.id))}
         footStart={
           <button type="button" data-nav class="lb-btn" data-testid="region-back" aria-label="Về chọn trò" onClick={() => setPanel('mode')}>
-            ⬅ 🌀
+            ⬅ {coopPlaces ? modes.find((m) => m.id === modeId)?.icon : '🌀'}
           </button>
         }
         footEnd={
