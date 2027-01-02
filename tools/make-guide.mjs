@@ -380,7 +380,7 @@ function sCharacters() {
     '02',
     'Nhân vật',
     'Ba nghề · cư dân làng · bạn đồng hành',
-    `<p class="lead">Khi tạo hồ sơ, bé đặt tên, chọn <b>nghề</b> và <b>nhân vật nam hoặc nữ</b>. Nghề quyết định vũ khí, chỉ số và bộ kỹ năng; giới tính chỉ đổi ngoại hình. Cả ba nghề đều đi hết được tuyến truyện chính.</p>
+    `<p class="lead">Khi tạo hồ sơ, bé đặt tên và chọn <b>bé</b> (nhân vật nam hoặc nữ), rồi sang bước hai chọn <b>nghề</b>. Nghề quyết định vũ khí, chỉ số và bộ kỹ năng; giới tính chỉ đổi ngoại hình. Cả ba nghề đều đi hết được tuyến truyện chính.</p>
 ${cards}
 <p class="muted small">Chỉ số tăng đều mỗi cấp; con số trong ngoặc là cấp 1. Tốc độ chạy được thưởng thêm ${pct(P.speedBonusPerMilestone)} ở mỗi mốc cấp ${P.speedMilestones.join(', ')} (tối đa ×${num(P.speedMaxMultiplier, 1)}). Vũ khí hai tay chiếm luôn ô khiên.</p>
 <div class="page-break"></div>
@@ -402,7 +402,7 @@ function sHowTo() {
     ['Đánh thường (giữ để đánh liên tục)', ['attack'], 'Nút J'],
     ['Kỹ năng 1 · 2 · 3', ['skillK', 'skillL', 'skillSpace'], 'Nút K · L · Space'],
     ['Tương tác: mở rương, cửa, nói chuyện, gạt cần', ['interact'], 'Nút E (đổi chữ theo việc)'],
-    ['Uống bình hồi máu', ['potion'], 'Nút Máu (có số bình)'],
+    ['Uống bình hồi máu', ['potion'], 'Hai ô vật phẩm (có số bình, bé tự chọn món)'],
     ['Mở balo', ['bag'], 'Nút Balo (hàng trên)'],
     ['Tạm dừng', ['pause'], 'Nút Dừng (hàng trên)'],
   ];
@@ -906,7 +906,7 @@ const GALLERY = [
   ['boss-forest', 'Vào hang Gấu Rêu: tên boss và thanh máu hiện ở trên cùng.'],
   ['boss-crystal_mine', 'Cua Xe Khoan trúng đòn trên đường ray của Lò Khoan Pha Lê.'],
   ['bag', 'Balo: đồ rơi tự vào túi, xem chỉ số và mặc ngay.'],
-  ['phone-maze', 'Trên điện thoại: cần điều khiển ảo bên trái, nút J/K/L/Space, E và bình máu bên phải.', 'phone'],
+  ['phone-maze', 'Trên điện thoại: cần điều khiển ảo bên trái, nút J/K/L/Space, E và hai ô vật phẩm bên phải.', 'phone'],
 ];
 function sGallery() {
   const meta = existsSync(join(SHOTS_DIR, 'shots.json')) ? JSON.parse(readFileSync(join(SHOTS_DIR, 'shots.json'), 'utf8')) : {};
