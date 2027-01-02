@@ -3,6 +3,7 @@
 // Bài viết từ ca. Ca trái yêu cầu thì để ĐỎ, không đổi kỳ vọng cho khớp game. Mã ca trong tên bài, bỏ «TC-103V-».
 // Chạy: PW_PORT=5382 RELAY_PORT=5491 npx playwright test --project=chromium --workers=1 --trace=off tests/e2e/item_rules_103.spec.ts  (ảnh: SHOTS=<thư mục>)
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { spawn, type ChildProcess } from 'node:child_process';
 import { devices, expect, test, type Browser, type Page } from '@playwright/test';
 import { ALL_TUTORIALS, submitCreate, waitForMaze } from './helpers';
 import { closeAll, create, join, pick, player, startRelay, stopRelay, type P } from './lobby102';
@@ -697,4 +698,191 @@ test.describe('hai máy', () => {
       }
     }
   });
+});
+
+// ---- K-260101-475 · ba ca chạy trên trình duyệt còn thiếu bài: TC-103V-4-6-1, 5-3-1, 6-2-4. ----
+test.describe('một máy · K-475', () => {
+  test.beforeEach(() => test.setTimeout(420_000));
+
+  for (const [where, level] of [['cốt truyện', 'forest_01'], ['Mê cung tự do', 'gen:forest:k475']] as const)
+    test(`4-6-1 ${where}: máu, năng lượng thiếu → uống được cả hai, mỗi loại trừ 1 và chờ riêng`, async ({ browser }) => {
+      const { page: p, errors } = await start(browser);
+      await grant(p, { hp_potion: 3, mana_potion: 3 });
+      await enter(p, level);
+      await quiet(p);
+      await clearCd(p);
+      await hurt(p);
+      const before = [await qty(p, 'hp_potion'), await qty(p, 'mana_potion')];
+      await tap(p, 0);
+      await slow.poll(() => qty(p, 'hp_potion')).toBe(before[0]! - 1);
+      expect(await cd(p, 'mana_potion'), 'uống máu không làm năng lượng phải chờ').toBe(0);
+      await tap(p, 1);
+      await slow.poll(() => qty(p, 'mana_potion')).toBe(before[1]! - 1);
+      expect(await cd(p, 'hp_potion')).toBeGreaterThan(0);
+      expect(await cd(p, 'mana_potion')).toBeGreaterThan(0);
+      await hurt(p);
+      await p.waitForTimeout(700);
+      await tap(p, 0);
+      await tap(p, 1);
+      await ticks(p, 1500);
+      expect([await qty(p, 'hp_potion'), await qty(p, 'mana_potion')], 'đang chờ thì không trừ').toEqual([before[0]! - 1, before[1]! - 1]);
+      await shot(p, `4-6-1_${level.split(/[:_]/)[0]}`);
+      expect(errors).toEqual([]);
+    });
+});
+
+// Bản cũ: git archive v1.0.2 src index.html vite.config.ts tsconfig.json package.json tools | tar -x -C <thư mục>, liên kết
+// node_modules và public vào đó, rồi đặt OLD102_SRC=<thư mục>. Thiếu biến thì ca BỎ QUA (không đạt).
+test.describe('máy 1.0.2 thật · K-475', () => {
+  const dir = process.env['OLD102_SRC'] ?? '';
+  const port = Number(process.env['OLD102_PORT'] ?? 5483);
+  const base = `http://localhost:${port}`;
+  test.skip(!dir, 'đặt OLD102_SRC = thư mục nguồn v1.0.2');
+  let vite: ChildProcess | undefined;
+  test.beforeAll(async () => {
+    if (!dir) return;
+    await startRelay();
+    vite = spawn('node', ['node_modules/vite/bin/vite.js', '--port', String(port), '--strictPort'], { cwd: dir, env: { ...process.env, VITE_LAN: '1' }, stdio: 'ignore' });
+    for (let i = 0; i < 120; i++) {
+      if (await fetch(base).then((r) => r.ok, () => false)) return;
+      await new Promise((r) => setTimeout(r, 500));
+    }
+    throw new Error('bản 1.0.2 không mở được');
+  });
+  test.afterEach(closeAll);
+  test.afterAll(async () => {
+    vite?.kill();
+    if (dir) await stopRelay();
+  });
+  test.beforeEach(() => test.setTimeout(900_000));
+
+  for (const [id, oldSeat] of [['khách 1.0.2 trong phòng chủ bản mới', 1], ['khách bản mới trong phòng chủ 1.0.2', 0]] as const)
+    test(`5-3-1 ${id}: uống máu, năng lượng, bấm lại trong 25 s`, async ({ browser }) => {
+      const A = await player(browser, 'Bơ', oldSeat === 0 ? { base } : {});
+      const B = await player(browser, 'Sữa', oldSeat === 1 ? { base } : {});
+      await join(B.page, await create(A.page));
+      await A.page.getByTestId('lobby-start').tap();
+      for (const p of [A, B]) {
+        await until(p.page, `mca.party() && mca.party().net === 'ok' && w && w.level.id !== 'village' && w.time > 800`, 240_000);
+        await run(p.page, 'app.updateSettings({ cheats: true });');
+        await grant(p.page, { hp_potion: 5, mana_potion: 5 });
+      }
+      await run(A.page, 'mca.partyCalm();');
+      const seat = await run<number>(B.page, 'return mca.party().seat;');
+      const old = oldSeat === 1;
+      const guest = B.page;
+      // Khách bản cũ chỉ có một nút bình: chọn loại rồi gọi đúng hàm của nút.
+      const drink = (kind: 'hp_potion' | 'mana_potion') =>
+        old
+          ? run(guest, `localStorage.setItem('mz.potionPick.' + app.store.get().charId, '${kind}'); await m.drinkPotion();`)
+          : tap(guest, kind === 'hp_potion' ? 0 : 1);
+      const low = async () => {
+        await run(A.page, `const h = w.heroes[${seat}]; h.hp = Math.max(1, Math.floor(h.maxHp * 0.2)); h.mana = 0;`);
+        await until(guest, 'w.hero.hp < w.hero.maxHp && w.hero.mana < w.hero.maxMana');
+      };
+      const stock = async () => [await qty(guest, 'hp_potion'), await qty(guest, 'mana_potion')];
+      const onHost = (field: 'hp' | 'mana') => run<number>(A.page, `return w.heroes[${seat}].${field};`);
+      await low();
+      const before = await stock();
+      const start = { hp: await onHost('hp'), mana: await onHost('mana') };
+      await drink('hp_potion');
+      await slow.poll(() => qty(guest, 'hp_potion')).toBe(before[0]! - 1);
+      await slow.poll(() => onHost('hp'), 'chủ phòng áp máu').toBeGreaterThan(start.hp);
+      if (old) {
+        // Luật bản cũ (PD-1188): chỉ soát số bình và tác dụng khớp, không đặt kỳ vọng lượt chờ.
+        await until(guest, 'm.potionReadyAt <= w.time || m.potionReadyAt === undefined', 120_000);
+        await drink('mana_potion');
+        await slow.poll(() => qty(guest, 'mana_potion')).toBe(before[1]! - 1);
+        await slow.poll(() => onHost('mana'), 'chủ phòng áp năng lượng').toBeGreaterThan(start.mana);
+      } else {
+        await guest.waitForTimeout(700);
+        await drink('mana_potion');
+        await slow.poll(() => qty(guest, 'mana_potion'), 'máu đang chờ, năng lượng vẫn uống được').toBe(before[1]! - 1);
+        await slow.poll(() => onHost('mana'), 'chủ phòng áp năng lượng').toBeGreaterThan(start.mana);
+        await low();
+        await guest.waitForTimeout(700);
+        await drink('hp_potion');
+        await drink('mana_potion');
+        await ticks(guest, 1500);
+        expect(await stock(), 'trong 25 s không trừ thêm').toEqual([before[0]! - 1, before[1]! - 1]);
+      }
+      await shot(guest, `5-3-1_ghe${oldSeat}`);
+      // Bản cũ chạy từ thư mục tạm: Vite chặn (403) tệp qua liên kết, bỏ đúng loại lỗi đó ở máy cũ.
+      const own = (p: P, isOld: boolean) => p.errors.filter((e) => !(isOld && e.includes('status of 403')));
+      expect([...own(A, oldSeat === 0), ...own(B, oldSeat === 1)]).toEqual([]);
+    });
+});
+
+test.describe('hai máy, khách trễ 220 ms · K-475', () => {
+  test.beforeAll(startRelay);
+  test.afterEach(closeAll);
+  test.afterAll(stopRelay);
+  test.beforeEach(() => test.setTimeout(900_000));
+
+  const PAD = () => {
+    const g = { id: 'Wireless Controller (STANDARD GAMEPAD)', index: 0, connected: false, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 18 }, () => ({ pressed: false, value: 0 })), timestamp: 0 };
+    (window as any).__pad = g;
+    navigator.getGamepads = () => [g.connected ? (g as any) : null, null, null, null];
+  };
+  const prep = async (p: Page) => {
+    await p.addInitScript(PAD);
+    await p.routeWebSocket(new RegExp(`:${process.env['RELAY_PORT']}`), (ws) => {
+      const server = ws.connectToServer();
+      ws.onMessage((m) => void setTimeout(() => server.send(m), 110));
+      server.onMessage((m) => void setTimeout(() => ws.send(m), 110));
+    });
+  };
+
+  for (const [who, actor] of [['chủ phòng', 0], ['khách', 1]] as const)
+    for (const how of ['chạm', 'phím', 'tay cầm'] as const)
+      test(`6-2-4 ${who}, ${how}: bấm dồn quanh lúc giày, khiên sắp hết và khi khiên vừa vỡ → mỗi lần hết hạn trừ đúng 1, có tác dụng mới`, async ({ browser }) => {
+        expect(process.env['RELAY_PORT'], 'cần RELAY_PORT cố định để giả trễ').toBeTruthy();
+        const A = await player(browser, 'Bơ', { before: actor === 0 ? async (p) => void (await p.addInitScript(PAD)) : undefined });
+        const B = await player(browser, 'Sữa', { before: prep });
+        await join(B.page, await create(A.page));
+        await A.page.getByTestId('lobby-start').tap();
+        for (const p of [A, B]) {
+          await until(p.page, `mca.party() && mca.party().net === 'ok' && w && w.level.id !== 'village' && w.time > 800`, 240_000);
+          await run(p.page, 'app.updateSettings({ cheats: true });');
+          await grant(p.page, { wind_boots: 5, bubble_shield: 5 });
+        }
+        await run(A.page, 'mca.partyCalm();');
+        const me = [A, B][actor]!;
+        const p = me.page;
+        const seat = await run<number>(p, 'return mca.party().seat;');
+        await choose(p, 0, 'wind_boots');
+        await choose(p, 1, 'bubble_shield');
+        /** Hạn của món trên CHỦ PHÒNG và còn bao lâu. */
+        const left = (it: 'wind_boots' | 'bubble_shield') =>
+          run<number>(A.page, `const h = w.heroes[${seat}]; return ${it === 'wind_boots' ? '(h.boots?.until ?? 0)' : '(h.itemShieldUntil ?? 0)'} - w.time;`);
+        for (const [i, it] of [[0, 'wind_boots'], [1, 'bubble_shield']] as const) {
+          const n = await qty(p, it);
+          await PRESS[how](p, i);
+          await slow.poll(() => qty(p, it)).toBe(n - 1);
+          await slow.poll(() => left(it), `${it} có tác dụng ở chủ phòng`).toBeGreaterThan(0);
+          await until(A.page, `w.time >= ${(await run<number>(A.page, 'return w.time;')) + (await left(it)) - 1000}`, 180_000);
+          // Bấm dồn từ 1 s trước mốc tới 2,5 s sau mốc.
+          const end = (await run<number>(A.page, 'return w.time;')) + 3500;
+          while ((await run<number>(A.page, 'return w.time;')) < end) {
+            await PRESS[how](p, i);
+            await p.waitForTimeout(100);
+          }
+          await ticks(p, 2000);
+          expect(await qty(p, it), `${it}: một lần hết hạn chỉ trừ thêm 1`).toBe(n - 2);
+          expect(await left(it), `${it}: lần trừ đó có tác dụng mới`).toBeGreaterThan(0);
+        }
+        // Khiên vừa vỡ ở chủ, HUD khách chưa kịp đổi: bấm ngay.
+        const n = await qty(p, 'bubble_shield');
+        await p.waitForTimeout(700);
+        await run(A.page, `w.heroes[${seat}].gearShield = 0;`);
+        for (let k = 0; k < 8; k++) {
+          await PRESS[how](p, 1);
+          await p.waitForTimeout(150);
+        }
+        await ticks(p, 2000);
+        expect(await qty(p, 'bubble_shield'), 'khiên vỡ: trừ đúng 1').toBe(n - 1);
+        expect(await run<number>(A.page, `return w.heroes[${seat}].gearShield;`), 'có khiên mới ở chủ phòng').toBeGreaterThan(0);
+        await shot(p, `6-2-4_${actor}_${how}`);
+        expect([...A.errors, ...B.errors]).toEqual([]);
+      });
 });
