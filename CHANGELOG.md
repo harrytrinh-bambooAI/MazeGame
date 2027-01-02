@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa lỗi: mở lượt chơi dở mà máy này chưa hỗ trợ (vd. sau khi game lùi bản) thì bắt đầu màn mới, không còn báo lỗi; bé, đồ và vàng giữ nguyên.
 
 - Kiểm thử 1.0.3: viết sẵn các bài trình duyệt còn thiếu (thẻ khoá, pet đi nhặt, gọn mắt, đội trưởng mất kết nối) — chưa chạy.
 
