@@ -1,10 +1,11 @@
 // Bộ giả hook cho bài gọi thẳng component của `base.tsx` (không DOM): mỗi component giữ state riêng theo thứ tự gọi useState.
 export type Node = { type?: unknown; props?: Record<string, unknown> & { children?: unknown } };
 
-export const hooks = { land: true, wide: false, cur: '', i: 0, state: new Map<string, unknown[]>() };
+export const hooks = { land: true, wide: false, cur: '', i: 0, state: new Map<string, unknown[]>(), effects: [] as (() => unknown)[] };
 export function resetHooks() {
   Object.assign(hooks, { land: true, wide: false, cur: '', i: 0 });
   hooks.state.clear();
+  hooks.effects = [];
 }
 export function render(name: string, n: Node): Node {
   Object.assign(hooks, { cur: name, i: 0 });
@@ -21,7 +22,7 @@ export const preactHooks = {
   useRef: (v: unknown) => ({ current: v }),
   useMemo: (f: () => unknown) => f(),
   useCallback: (f: unknown) => f,
-  useEffect: () => {},
+  useEffect: (f: () => unknown) => void hooks.effects.push(f),
   useLayoutEffect: () => {},
 };
 export const uiHooks = {
