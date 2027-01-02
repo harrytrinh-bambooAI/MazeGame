@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nội bộ (bản 1.0.3, bật hệ): cả phòng cùng bật hoặc cùng tắt hệ; máy thiếu thì cả ván chơi như cũ; vào giữa ván, tải lại, đổi chủ phòng đều theo ván đang chạy. Công tắc hệ vẫn tắt, game không đổi (K-260101-305).
 - Nội bộ (bản 1.0.3, nhiệm vụ đội): sảnh chọn nhiệm vụ đội theo vùng (thẻ, tên, ba hình đổi theo vùng, đội trưởng và khách thấy giống nhau); «Hai Đèn» nhận 2 tới 6 bé. Hiện mới có Hai Đèn nên màn chưa có nút vùng.
 - Chơi chung: thắng nhiệm vụ đội rồi bấm 🔁 mà chỉ còn một bé đủ trò thì hiện 🔒🔄 (cần cập nhật game), không còn báo lỗi chung chung.
 - Nội bộ (bản 1.0.3, Gọn mắt): mẫu ngăn xem món ở Balo, Cửa hàng, Chế tạo: danh sách rộng hết màn, chạm món mới mở ngăn, một dấu ▲ / ▼ to cho biết mạnh hơn hay yếu hơn, phần đồ bộ gọn một dòng. Chưa lập trình (K-260101-294).

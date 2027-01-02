@@ -8,7 +8,7 @@ import { TeamTally } from './teamCard';
 import { doneStories, StoryOnce } from './storyOnce';
 import { RewardLog } from './rewardLog';
 import { isMelee } from '@/sim/hero';
-import { coopForParty, enginesForParty, seatFromBase, seatFromSummary } from './summary';
+import { coopForParty, enginesForParty, heForParty, seatFromBase, seatFromSummary } from './summary';
 import { EXTRAP_MAX_MS, extrapolate, INTERP_MIN_MS, JitterMeter } from './interp';
 import { SelfPredictor } from './predict';
 import { laneOfLoadout } from '@/sim/engines/lanes';
@@ -48,8 +48,17 @@ export const partyWorldCap = (room: LanSession['room']): number => room.cap ?? M
  * nên máy vào sau cũng bỏ qua (K-260101-10).
  */
 export function partyCoop(info: PartyInfo, room: LanSession['room'], meCoop: boolean): boolean {
+  return coopForParty(countedSeats(info, room), room, meCoop);
+}
+
+/** Hệ khắc chế của ván: chỉ máy dựng World chuẩn lúc mở ván dùng; khách và chủ mới theo `he` trong ảnh. */
+export function partyHe(info: PartyInfo, room: LanSession['room'], meHe: boolean): boolean {
+  return heForParty(countedSeats(info, room), room, meHe);
+}
+
+function countedSeats(info: PartyInfo, room: LanSession['room']): number[] {
   const late = (info.baseN ?? info.start.seats.length) < info.start.seats.length || !!room.swaps;
-  return coopForParty(late ? info.party.filter((ls) => room.members.some((m) => m.seat === ls)) : info.party, room, meCoop);
+  return late ? info.party.filter((ls) => room.members.some((m) => m.seat === ls)) : info.party;
 }
 
 /** K-774: chờ host xác nhận món tối đa từng này; quá hạn thì không trừ. */

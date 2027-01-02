@@ -101,6 +101,7 @@ export class Render3dRun {
     this.world = new World(resolved.level, content, {
       seed: this.runId,
       ...(engines ? { engines } : {}),
+      ...(app.he ? { elements: true } : {}),
       heroStats: characterStats(content, { ...char, classKit: CLASS_KIT_LIVE, setTier: SET_TIER_LIVE }, view.items),
       petId: char.petId,
       heroGear: characterGear(content, char, view.items, SET_TIER_LIVE),
